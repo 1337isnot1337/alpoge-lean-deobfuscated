@@ -26,6 +26,9 @@ def degreeParameter (j : ℕ) : ℕ := 10 * scaleParameter j * (2 * depthExponen
 def ambientDegree (j : ℕ) : ℕ := 2 * degreeParameter j + 77 * scaleParameter j
 def instanceSize (j : ℕ) : ℕ := requiredSize (rankParameter j) (ambientDegree j) (certificateDegreeBound 2 (depth j) (ambientDegree j))
 
+-- Project 11 · P.M09223 · lines 31–31
+def cutoffAt (B : ℕ → ℕ → ℕ → ℕ → ℕ) (j : ℕ) : ℕ := B (3 * rankParameter j + 5) 2 (depth j + 1) (instanceSize j) + 2
+
 -- Project 11 · P.M09223 · lines 51–51
 def SizeBound : Prop := ∀ j : ℕ, 2 ≤ j → instanceSize j ≤ 2 ^ (48 * j * (depth j + 1))
 

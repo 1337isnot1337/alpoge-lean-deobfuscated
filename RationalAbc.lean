@@ -1,3 +1,5 @@
+import RationalAbc.Harmonic
+import RationalAbc.Height
 import RationalAbc.LogGap
 import RationalAbc.Parameters
 
