@@ -12,7 +12,7 @@ There are **39,600 distinct file contents** by SHA-256. The [compressed inventor
 
 ## Drafts covering entire source passages
 
-These **nine** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
+There are **27 whole-file drafts**. The [18 entry files](EntryPoints/) show how published targets connect to their imported results. The following **nine** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -50,7 +50,7 @@ The last column counts paths whose contents are byte-identical to a file in the 
 
 ## Published statements
 
-A statement can have multiple [proof entry points](data/targets.tsv). A draft begins when a mathematical passage is translated. A checked result requires the complete readable proof to compile against the published statement with its dependencies and axioms reviewed.
+A statement can have multiple [proof entry points](data/targets.tsv). The table tracks standalone proof work separately from the [entry files](EntryPoints/). A checked result requires the complete readable proof to compile against the published statement with its dependencies and axioms reviewed.
 
 | Public statement | Project numbers or names | Reading edition |
 | --- | --- | --- |

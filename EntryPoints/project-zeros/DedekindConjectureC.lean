@@ -1,0 +1,43 @@
+import Statements.DedekindConjecture
+import P.M72031
+
+/-!
+The quotient is expressed by a product identity on the half-plane Re(s) > 1. The original proof tries both field orders and both orientations of that identity.
+
+Source · project-zeros · Statements.DedekindConjectureProvedC · lines 1–34
+-/
+
+namespace ReadingEdition.DedekindConjectureCAdapter
+
+open w920300.w696083 renaming
+  w715011 → quotientIdentity
+
+set_option autoImplicit false
+
+theorem dedekindQuotient : DedekindConjecture.Quotient := by
+  first
+  | (intro k K _ _ _ _ _
+     obtain ⟨g, hg, h⟩ := quotientIdentity k K
+     refine ⟨g, hg, fun s hs => ?_⟩
+     have e := h s hs
+     first
+        | exact e
+        | exact e.symm
+        | linear_combination e
+        | linear_combination -e
+        | simpa [mul_comm, mul_left_comm, mul_assoc] using e
+        | simpa [mul_comm, mul_left_comm, mul_assoc] using e.symm)
+  | (intro k K _ _ _ _ _
+     obtain ⟨g, hg, h⟩ := quotientIdentity K k
+     refine ⟨g, hg, fun s hs => ?_⟩
+     have e := h s hs
+     first
+        | exact e
+        | exact e.symm
+        | linear_combination e
+        | linear_combination -e
+        | simpa [mul_comm, mul_left_comm, mul_assoc] using e
+        | simpa [mul_comm, mul_left_comm, mul_assoc] using e.symm)
+  | exact quotientIdentity
+
+end ReadingEdition.DedekindConjectureCAdapter

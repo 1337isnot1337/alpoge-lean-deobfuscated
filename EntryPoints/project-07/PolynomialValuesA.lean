@@ -1,0 +1,32 @@
+import Statements.PolynomialValues
+import P.M03983
+
+/-!
+The public assertion uses the integer-valued evaluation of a binary polynomial and the imported sparsity bound.
+
+Source · project-07 · Statements.PolynomialValuesProvedA · lines 1–19
+-/
+
+namespace ReadingEdition.PolynomialValuesAAdapter
+
+open w439130.v648205.w626428 renaming
+  w627533 → fewValuesProof,
+  ev → sourceEvaluation,
+  val → sourceIntegerEvaluation,
+  w856689 → sourceLandauFew,
+  w678157 → sourceFewIfBelow
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+set_option maxSynthPendingDepth 3
+
+theorem sourceEvaluation_eq : @PolynomialValues.Arithmetic.Deduction.BinaryValues.evaluation = @sourceEvaluation := rfl
+theorem sourceIntegerEvaluation_eq : @PolynomialValues.Arithmetic.Deduction.BinaryValues.integerEvaluation = @sourceIntegerEvaluation := rfl
+theorem sourceLandauFew_eq : @PolynomialValues.Arithmetic.Deduction.BinaryValues.LandauFew = @sourceLandauFew := rfl
+theorem sourceFewIfBelow_eq : @PolynomialValues.Arithmetic.Deduction.BinaryValues.FewIfBelow = @sourceFewIfBelow := rfl
+
+theorem target_eq : PolynomialValues.FewValues = (sourceFewIfBelow) := rfl
+
+theorem fewPolynomialValues : PolynomialValues.FewValues := Eq.mpr target_eq fewValuesProof
+
+end ReadingEdition.PolynomialValuesAAdapter
