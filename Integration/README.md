@@ -2,14 +2,16 @@
 
 [The standalone draft](../RationalAbc.lean) exposes three hypotheses. This optional integration draft tries to supply them from project 11. It has not been compiled. The default Lake target only builds the standalone draft.
 
+Start with [the definitions](Predicates.lean) for the two-stage argument. This companion file names the mathematical objects independently. The proofs below still refer to the corresponding upstream definitions.
+
 1. [Construction](Construction.lean) takes an auxiliary polynomial and an elimination result and produces the certificate. It translates P.M58921.
 2. [Contradiction](Contradiction.lean) explains why vanishing modulo a prime that avoids the product bc rules out a counterexample. It translates P.M03901.
 3. [PointWeights](PointWeights.lean) normalizes the heights of the factors found by [Factorization](../RationalAbc/Factorization.lean). [PolynomialBounds](PolynomialBounds.lean) controls the degrees and coefficients.
-4. [FirstStage](FirstStage.lean) and [SecondStage](SecondStage.lean) put a polynomial in a submodule where its value must vanish. The argument tracks [substitutions](SubstitutionWeights.lean) and [changes of variables](WeightTransfer.lean).
+4. [FirstStage](FirstStage.lean) and [SecondStage](SecondStage.lean) put a polynomial in a submodule where its value must vanish. For each factor, [substitute its coordinates](CoordinateSubstitution.lean) and [expand in Taylor terms](FactorMembership.lean). The argument tracks [substitutions](SubstitutionWeights.lean) and [changes of variables](WeightTransfer.lean).
 5. [UniformSelection](UniformSelection.lean) combines [the local estimate](LocalEstimate.lean) with [the lifting argument](Lifts.lean).
 6. [RationalAbc](RationalAbc.lean) restores the original vanishing predicate, uses the upstream prime-selection estimate, and applies the readable cutoff proof. The last theorem targets the public statement and requests an axiom report.
 
-The integration still imports 2,489 project 11 modules transitively. The original final proof P.M51623 and its proof wrapper are absent from this dependency graph. Importing the untranslated lemmas lets us test the surrounding argument while we continue to explain them.
+The integration still imports 2,487 project 11 modules transitively. The original final proof P.M51623 and its proof wrapper are absent from this dependency graph. Importing the untranslated lemmas lets us test the surrounding argument while we continue to explain them.
 
 ## Checking the integration
 
@@ -21,7 +23,8 @@ lake build RationalAbc
 out=$(mktemp -d)
 mkdir -p "$out/Integration"
 export LEAN_PATH="$out:$PWD/.lake/build/lib/lean:${PROJECT11_LEAN_PATH:?set the original project search path}"
-for unit in Construction Contradiction FirstStage SecondStage PointWeights PolynomialBounds \
+for unit in Predicates CoordinateSubstitution FactorMembership \
+            Construction Contradiction FirstStage SecondStage PointWeights PolynomialBounds \
             LocalEstimate Lifts UniformSelection WeightTransfer SubstitutionWeights RationalAbc; do
   lean -o "$out/Integration/$unit.olean" "Integration/$unit.lean"
 done

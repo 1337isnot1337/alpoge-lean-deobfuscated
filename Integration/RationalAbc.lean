@@ -7,8 +7,8 @@ import Integration.Construction
 import Integration.Contradiction
 import Integration.FirstStage
 import Integration.SubstitutionWeights
-import P.M77618
-import P.M12917
+import Integration.CoordinateSubstitution
+import Integration.FactorMembership
 import Integration.SecondStage
 import Integration.PolynomialBounds
 import Integration.PointWeights
@@ -48,7 +48,7 @@ theorem construct : CertificateFromBalance homogeneousCertificate :=
 theorem radicalBound :
     LogBoundFromCertificate homogeneousCertificate (PrimeSelection terminalVanishing) := by
   have pointAndWeights := point_and_weights factorization_data
-  have factorMembership := w591879 w121350 substitution_weights
+  have factorMembership := factor_membership coordinate_substitution substitution_weights
   have firstStage := first_stage_membership weight_transfer factorMembership
   have secondStage := second_stage_membership weight_transfer firstStage
   exact radical_bound_of_membership polynomial_bounds pointAndWeights secondStage
