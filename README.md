@@ -19,6 +19,8 @@ Below the cutoff, $c < e^B \le 4^B$. The second estimate bounds $B$ by a double 
 
 Both factors are at least one, so their product works in both cases. The next step is to trace how the original proof obtains **both estimates for the same cutoff**.
 
+The [auxiliary size bound](RationalAbc/Size.lean) controls the factorial term in the cutoff calculation. It is a source-level transcription, pending compilation.
+
 ## Follow the source
 
 The [original archives and hashes](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) contain 15 projects. The [rational abc proof](https://math.mit.edu/~drew/alpoge-anon-claude/project-11/index.html#AbcInequalityRationalsProved) belongs to project 11.

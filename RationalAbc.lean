@@ -1,4 +1,5 @@
 import Mathlib
+import RationalAbc.Size
 
 /-!
 # Rational abc from a logarithmic bound above a cutoff
