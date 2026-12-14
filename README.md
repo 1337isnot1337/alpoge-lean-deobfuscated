@@ -4,7 +4,7 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 > **Work in progress.** **1 of 41 statements** has a standalone proof draft. **0 of 41** have a complete, checked reading edition. The rational abc draft is conditional and uncompiled. [MIT’s verification](https://math.mit.edu/~drew/alpoge-anon-claude/) covers the original projects.
 
-**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 27 whole-file drafts · 0 checked
+**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 36 whole-file drafts · 0 checked
 
 [Browse the translated entry files](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
 
@@ -31,7 +31,7 @@ Each segment represents one row below. The remaining mathematical inputs may acc
 
 The [entry theorem](RationalAbc.lean) states all three outstanding hypotheses explicitly. Its two abstract predicates stand in for the original certificate and vanishing conditions. A complete solution must instantiate those predicates and prove all three hypotheses.
 
-The [optional integration draft](Integration/) connects the three inputs to original project 11 lemmas. It translates the [certificate construction](Integration/Construction.lean) and [terminal contradiction](Integration/Contradiction.lean), and still depends on 2,499 upstream modules. Its build is pending.
+The [optional integration draft](Integration/) connects the three inputs to original project 11 lemmas. It translates the [prime-exponent factorization](RationalAbc/Factorization.lean), [construction of the weighted point](Integration/PointWeights.lean), [certificate construction](Integration/Construction.lean) and [terminal contradiction](Integration/Contradiction.lean), and still depends on 2,489 upstream modules. Its build is pending.
 
 ## Where does the exponent come from?
 

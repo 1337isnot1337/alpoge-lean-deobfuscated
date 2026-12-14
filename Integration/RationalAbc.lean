@@ -1,19 +1,18 @@
 import RationalAbc
 import Statements.AbcInequalityRationals
-import P.M95433
-import P.M02305
-import P.M98521
+import Integration.UniformSelection
+import Integration.LocalEstimate
+import Integration.Lifts
 import Integration.Construction
 import Integration.Contradiction
-import P.M10113
-import P.M41035
+import Integration.FirstStage
+import Integration.SubstitutionWeights
 import P.M77618
 import P.M12917
-import P.M34862
-import P.M94397
-import P.M63695
-import P.M53227
-import P.M65465
+import Integration.SecondStage
+import Integration.PolynomialBounds
+import Integration.PointWeights
+import Integration.WeightTransfer
 
 /-!
 # Connecting the reading edition to the original project
@@ -48,16 +47,16 @@ theorem construct : CertificateFromBalance homogeneousCertificate :=
 
 theorem radicalBound :
     LogBoundFromCertificate homogeneousCertificate (PrimeSelection terminalVanishing) := by
-  have pointAndWeights := w970533 w533247
-  have factorMembership := w591879 w121350 w026491
-  have firstStage := w441499 w439643 factorMembership
-  have secondStage := w483675 w439643 firstStage
-  exact radical_bound_of_membership w814634 pointAndWeights secondStage
+  have pointAndWeights := point_and_weights factorization_data
+  have factorMembership := w591879 w121350 substitution_weights
+  have firstStage := first_stage_membership weight_transfer factorMembership
+  have secondStage := second_stage_membership weight_transfer firstStage
+  exact radical_bound_of_membership polynomial_bounds pointAndWeights secondStage
 
 -- Project 11 · P.M95433 · lines 17–19 · adapted
 theorem uniformSelection :
     UniformFiniteBound (PrimeSelection terminalVanishing) (heightEnvelope explicitGrowth) :=
-  w873140.w586686 @w873140.w457980 @E.w969710.w323943
+  uniform_selection_of_inputs @local_estimate @provide_lifts
 
 -- Verify that the public target is definitionally equal to the reading target.
 set_option smartUnfolding false in

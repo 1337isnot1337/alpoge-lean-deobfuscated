@@ -1,3 +1,4 @@
+import RationalAbc.Factorization
 import RationalAbc.Cutoff
 import RationalAbc.LogGap
 import RationalAbc.PrimeSelection
