@@ -17,9 +17,11 @@ tar -xOzf Arithmetic_part10of14.tar.gz Arithmetic/project-11/src/P/M51623.lean |
 
 Record the source above each translated block, for example `-- Project 11 · P.M58480 · lines 6–93`. Mark a changed proof or statement with `· adapted` and explain the difference. Keep renames separate from new mathematical arguments. A local hypothesis can share a name with a global function. Check the scope before renaming.
 
-Use [the equality index](data/names.tsv) for correspondences established by the source. Explain inferred names in the relevant module. Leave missing estimates as explicit hypotheses. Introduce no placeholders or new axioms. Add new Lean modules to the import graph rooted at [RationalAbc](RationalAbc.lean).
+Use [the equality index](data/names.tsv) for correspondences established by the source. Explain inferred names in the relevant module. Leave missing estimates as explicit hypotheses. Introduce no placeholders or new axioms. Add new standalone abc modules to the import graph rooted at [RationalAbc](RationalAbc.lean).
 
 ## Report what you checked
+
+Run `python3 scripts/check.py` from the repository root with Python 3.11 or later. The same check runs on pushes and pull requests. It checks the entry files against the source inventory, traces the rational abc imports, checks source ranges and compares the draft counts with the progress tables. This check does not run Lean.
 
 For Lean changes, use the pinned toolchain and Mathlib revision. Fetching cached dependencies can save a long source build.
 
