@@ -127,8 +127,8 @@ theorem height_bound : HeightBound := by
     have h₂ : (4 * 2 + 14) * ((2 * 2 + 3) * a * n) + 10 * (2 + 2) ≤ 2776621 * (j * n) := by omega
     exact raise_exponent (pow_le_two_pow hX _) ((Nat.mul_le_mul_left _ h₂).trans_eq (by ring))
   have hD := auxiliaryHeight_upper (c := (2 * 2 + 3) * a) (E := inputScale 2 (1000 * k ^ 8)) hj (by omega) hn hn'
-    -- The lower bound will justify invoking the hypothesis on L.
     (raise_exponent (pow_le_two_pow hX (4 * 2 + 12)) (by omega))
+  -- The lower bound will justify invoking the hypothesis on L.
   have hD' := auxiliaryHeight_lower (c := (2 * 2 + 3) * a) (n := n) (E := inputScale 2 (1000 * k ^ 8))
     (by omega) (by omega) (Nat.pow_pos (by omega))
   generalize amplificationFactor a 2 n (1000 * k ^ 8) = R at *
