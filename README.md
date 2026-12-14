@@ -2,7 +2,7 @@
 
 An independent reading edition of the Alpöge–Anonymous–Claude proofs. The goal is to let readers follow the mathematics in Lean, with descriptive names, explanations of the key steps and references back to the original declarations.
 
-**Start with [rational abc](RationalAbc.lean).** The first excerpt explains how a bound for large values of $c$ gives an inequality for every $c$. It assumes two estimates from the original proof. The edited file has not been compiled. [Andrew Sutherland’s verification at MIT](https://math.mit.edu/~drew/alpoge-anon-claude/) covers the original projects.
+**Start with [rational abc](RationalAbc/Reduction.lean).** The first excerpt explains how a bound for large values of $c$ gives an inequality for every $c$. It assumes two estimates from the original proof. The edited file has not been compiled. [Andrew Sutherland’s verification at MIT](https://math.mit.edu/~drew/alpoge-anon-claude/) covers the original projects.
 
 ## Where does the exponent come from?
 
@@ -19,7 +19,7 @@ Below the cutoff, $c < e^B \le 4^B$. The second estimate bounds $B$ by a double 
 
 Both factors are at least one, so their product works in both cases. The next step is to trace how the original proof obtains **both estimates for the same cutoff**.
 
-The [auxiliary size bound](RationalAbc/Size.lean) controls the factorial term in the cutoff calculation. It is a source-level transcription, pending compilation.
+The [parameter choices](RationalAbc/Parameters.lean) and [size estimate](RationalAbc/Size.lean) control the auxiliary problem. The [triple logarithm argument](RationalAbc/LogGap.lean) obtains a second conclusion by choosing the exponent index as a function of c. These transcriptions await compilation.
 
 ## Follow the source
 
