@@ -12,13 +12,15 @@ There are **39,600 distinct file contents** by SHA-256. The [compressed inventor
 
 ## Drafts covering entire source passages
 
-These **seven** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
+These **nine** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
 
 | Original module | Reading edition |
 | --- | --- |
+| P.M03901 | [Terminal contradiction](Integration/Contradiction.lean) |
 | P.M06157 | [Height estimates](RationalAbc/Height.lean) |
 | P.M12122 | [Harmonic estimate](RationalAbc/Harmonic.lean) |
 | P.M58480 | [Size bound](RationalAbc/Size.lean) |
+| P.M58921 | [Certificate construction](Integration/Construction.lean) |
 | P.M59357 | [Admissibility](RationalAbc/Parameters.lean) |
 | P.M74499 | [Growth](RationalAbc/Growth.lean) and [explicit cutoff](RationalAbc/Cutoff.lean) |
 | P.M77181 | [Logarithmic gap](RationalAbc/LogGap.lean) |

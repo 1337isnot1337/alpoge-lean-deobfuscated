@@ -1,0 +1,26 @@
+# Using the original lemmas
+
+[The standalone draft](../RationalAbc.lean) exposes three hypotheses. This optional integration draft tries to supply them from project 11. It has not been compiled. The default Lake target only builds the standalone draft.
+
+1. [Construction](Construction.lean) takes an auxiliary polynomial and an elimination result and produces the certificate. It translates P.M58921.
+2. [Contradiction](Contradiction.lean) explains why vanishing modulo a prime that avoids the product bc rules out a counterexample. It translates P.M03901.
+3. [RationalAbc](RationalAbc.lean) restores the original vanishing predicate, uses the upstream prime-selection estimate, and applies the readable cutoff proof. The last theorem targets the public statement and requests an axiom report.
+
+The integration still imports 2,499 project 11 modules transitively. The original final proof P.M51623 and its proof wrapper are absent from this dependency graph. Importing the untranslated lemmas lets us test the surrounding argument while we continue to explain them.
+
+## Checking the integration
+
+Build the original project 11 with the pinned dependencies in a separate environment. Keep its source unchanged. Set `PROJECT11_LEAN_PATH` to the absolute search path from that build, including the original project libraries. From the root of this repository, run
+
+```sh
+set -eu
+lake build RationalAbc
+out=$(mktemp -d)
+mkdir -p "$out/Integration"
+export LEAN_PATH="$out:$PWD/.lake/build/lib/lean:${PROJECT11_LEAN_PATH:?set the original project search path}"
+for unit in Construction Contradiction RationalAbc; do
+  lean -o "$out/Integration/$unit.olean" "Integration/$unit.lean"
+done
+```
+
+Check the public theorem type and the axiom list. Record the two source revisions and any diagnostics. Even a successful integration still uses untranslated upstream mathematics.
