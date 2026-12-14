@@ -1,10 +1,33 @@
-# Alpöge’s Lean proofs, deobfuscated · Work in progress (WIP)
+# Alpöge’s Lean proofs, deobfuscated · WIP
 
-> **Work in progress.** The readable Lean files are uncompiled. The rational abc argument still depends on explicit hypotheses. [MIT verified the original projects](https://math.mit.edu/~drew/alpoge-anon-claude/). This edition has its own proof obligations.
+This independent reading edition gives the Alpöge–Anonymous–Claude proofs descriptive names, mathematical explanations and a trail back to the original Lean declarations.
 
-An independent reading edition of the Alpöge–Anonymous–Claude proofs. The goal is to let readers follow the mathematics in Lean, with descriptive names, explanations of the key steps and references back to the original declarations.
+> **Work in progress.** We’ve started **1 of 41 statements**. **0 of 41** have a complete, checked reading edition. The rational abc draft is conditional and uncompiled. [MIT’s verification](https://math.mit.edu/~drew/alpoge-anon-claude/) covers the original projects.
 
-**Start with [rational abc](RationalAbc/Reduction.lean).** The first excerpt explains how a bound for large values of $c$ gives an inequality for every $c$. It assumes two estimates from the original proof.
+[Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
+
+## Rational abc progress
+
+**6 of 10 milestones drafted** · 3 mathematical inputs open · 1 verification milestone open
+
+![Six of ten rational abc milestones drafted](.github/abc-progress.svg)
+
+Each segment represents one row below. The remaining mathematical inputs may account for most of the work. The bar tracks the reading plan, not the fraction of proof lines translated.
+
+| Milestone | Status | Read or contribute |
+| --- | --- | --- |
+| 1. Remove the cutoff for small values of c | Draft | [Reduction](RationalAbc/Reduction.lean) |
+| 2. Obtain a second estimate by varying the exponent | Draft | [Logarithmic gap](RationalAbc/LogGap.lean) |
+| 3. Choose admissible dimensions and control the factorial term | Draft | [Parameters](RationalAbc/Parameters.lean) · [Size](RationalAbc/Size.lean) |
+| 4. Bound the explicit cutoff by a double exponential | Draft | [Growth](RationalAbc/Growth.lean) · [Height](RationalAbc/Height.lean) · [Cutoff](RationalAbc/Cutoff.lean) |
+| 5. Establish the harmonic inequality at powers of two | Draft | [Harmonic estimate](RationalAbc/Harmonic.lean) |
+| 6. Combine the inputs using the same cutoff for both conclusions | Draft | [Large case](RationalAbc/LargeCase.lean) · [Prime selection](RationalAbc/PrimeSelection.lean) · [Final step](RationalAbc.lean) |
+| 7. Construct the homogeneous polynomial certificate | Open | Supply `build` for the original certificate predicate |
+| 8. Derive the radical bound from the certificate and prime selection | Open | Supply `deduce` by evaluating the polynomial at the chosen prime |
+| 9. Prove uniform prime selection with the original vanishing condition | Open | Supply `uniform` at the explicit height bound |
+| 10. Check the complete translated result against the public statement | Open | Compile, compare the statement and audit the axioms |
+
+The [entry theorem](RationalAbc.lean) states all three outstanding hypotheses explicitly. Its two abstract predicates stand in for the original certificate and vanishing conditions. A complete solution must instantiate those predicates and prove all three hypotheses.
 
 ## Where does the exponent come from?
 
@@ -21,11 +44,11 @@ Below the cutoff, $c < e^B \le 4^B$. The second estimate bounds $B$ by a double 
 
 Both factors are at least one, so their product works in both cases. The next step is to trace how the original proof obtains **both estimates for the same cutoff**.
 
-The [parameter choices](RationalAbc/Parameters.lean) and [size estimate](RationalAbc/Size.lean) control the auxiliary problem. The [triple logarithm argument](RationalAbc/LogGap.lean) obtains a second conclusion by choosing the exponent index as a function of c. These transcriptions await compilation.
+Why does the cutoff contain $12j+65$? Set $q=\lfloor j/11\rfloor$ and $h=4j-q-2$. Bounding a cubic polynomial over blocks of eleven costs $3q$ in the exponent. The depth contributes $3h$. These floor terms cancel, leaving $54+15+1+3q+3h=12j+64$, one below the published upper bound. See [the calculation](RationalAbc/Cutoff.lean).
 
 ## Follow the source
 
-The [original archives and hashes](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) contain 15 projects. The [rational abc proof](https://math.mit.edu/~drew/alpoge-anon-claude/project-11/index.html#AbcInequalityRationalsProved) belongs to project 11.
+The 14 [original archives and hashes](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) contain 15 projects. The [rational abc proof](https://math.mit.edu/~drew/alpoge-anon-claude/project-11/index.html#AbcInequalityRationalsProved) belongs to project 11.
 
 | Step | Original Lean module | Lines |
 | --- | --- | --- |
@@ -35,7 +58,7 @@ The [original archives and hashes](https://math.mit.edu/~drew/alpoge-anon-claude
 | Choose the exponent and cutoff | `P.M12451` | 19, 31–35 |
 | Remove the cutoff | `P.M86911` | 5–54 |
 
-The two helper lemmas and main reduction preserve the proof text after reversing the renames and removing the added comments. The final theorem, `abc_of_threshold_family`, makes the cutoff an explicit parameter. To check the excerpt locally, run `lake build RationalAbc` with the pinned Lean and Mathlib versions.
+The two helper lemmas and main reduction preserve the proof text after reversing the renames and removing the added comments. The specialization in the reduction module, `abc_of_threshold_family`, makes the cutoff an explicit parameter. To check the excerpt locally, run `lake build RationalAbc` with the pinned Lean and Mathlib versions.
 
 ## Source indexes
 
