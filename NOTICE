@@ -1,0 +1,13 @@
+Alpöge’s Lean proofs, deobfuscated
+
+Apache-2.0 applies to original contributions to this reading edition,
+including its explanations and tooling. The edition adapts Lean source
+credited to Levent Alpöge, Anonymous and Claude. Original proof text and
+other upstream material remain subject to their own terms. This project
+does not grant a new license to those portions.
+
+Original Lean source and archive checksums published by Andrew Sutherland
+https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html
+
+Verification of the original projects
+https://math.mit.edu/~drew/alpoge-anon-claude/

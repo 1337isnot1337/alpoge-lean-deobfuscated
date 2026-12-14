@@ -1,8 +1,10 @@
-# Alpöge’s Lean proofs, deobfuscated
+# Alpöge’s Lean proofs, deobfuscated · Work in progress (WIP)
+
+> **Work in progress.** The readable Lean files are uncompiled. The rational abc argument still depends on explicit hypotheses. [MIT verified the original projects](https://math.mit.edu/~drew/alpoge-anon-claude/). This edition has its own proof obligations.
 
 An independent reading edition of the Alpöge–Anonymous–Claude proofs. The goal is to let readers follow the mathematics in Lean, with descriptive names, explanations of the key steps and references back to the original declarations.
 
-**Start with [rational abc](RationalAbc/Reduction.lean).** The first excerpt explains how a bound for large values of $c$ gives an inequality for every $c$. It assumes two estimates from the original proof. The edited file has not been compiled. [Andrew Sutherland’s verification at MIT](https://math.mit.edu/~drew/alpoge-anon-claude/) covers the original projects.
+**Start with [rational abc](RationalAbc/Reduction.lean).** The first excerpt explains how a bound for large values of $c$ gives an inequality for every $c$. It assumes two estimates from the original proof.
 
 ## Where does the exponent come from?
 
@@ -41,6 +43,10 @@ The two helper lemmas and main reduction preserve the proof text after reversing
 - [Proof entry points](data/targets.tsv) covers 56 files for 41 published statements. Each row counts the modules reachable through imports, including the entry point. Rows overlap.
 - [Rational abc imports](data/rational-abc-imports.tsv) lists 2,511 modules in project 11. A dash means there are no project-local imports. An imported module may contain many declarations unused by this result.
 - [Archive checksums](data/tarballs.sha256) records the SHA-256 hashes published by MIT for the 14 source archives.
+
+## License
+
+Original contributions to the reading edition are licensed under [Apache-2.0](LICENSE). The [upstream source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) retains its own terms. See [NOTICE](NOTICE) for attribution and scope.
 
 <details>
 <summary>Credit and citation</summary>
