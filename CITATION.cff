@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: "Alpöge’s Lean proofs, deobfuscated"
+type: software
+authors:
+  - name: GPT Astra
+  - given-names: Cinna
+    family-names: Davis
+    website: https://itsdavis.com/
+repository-code: https://github.com/1337isnot1337/alpoge-lean-deobfuscated
+url: https://itsdavis.com/
+message: >-
+  If you use this reading edition, please credit its authors and cite
+  https://itsdavis.com/ and https://github.com/1337isnot1337/alpoge-lean-deobfuscated
+  at the revision you used. For mathematical claims, credit Alpöge–Anonymous–Claude
+  and cite the exact proof at https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html
+  and the relevant record at https://math.mit.edu/~drew/alpoge-anon-claude/.
+  For author context, see https://github.com/1337isnot1337 and https://x.com/1337isnot1337.
