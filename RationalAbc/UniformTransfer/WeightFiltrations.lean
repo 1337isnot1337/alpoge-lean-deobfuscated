@@ -3,12 +3,13 @@ import RationalAbc.UniformTransfer.WeightSpaces
 /-!
 # Weight filtrations on the extended coordinates
 
-Weight filtrations on the extended coordinates give two degree bounds.
-For j < n, coefficient j of the truncated inverse power series has
-weighted degree at most (n - 1) p^j. It involves only the homogenizing
-coordinates of positive level. Coefficient j of each lifted homogenized
-old relation has weighted degree exactly p^j times the maximal rounded
-weight of that relation.
+Let p be prime and j < n. Coefficient j of the truncated inverse power
+series has weighted degree at most (n - 1) p^j, and it involves only the
+homogenizing coordinates of positive level (`inverseSeries_coeff_mem`).
+Coefficient j of each lifted homogenized old relation has weighted degree
+exactly p^j W, where W = maxWeight (roundedWeight …) (ρ i) is the largest
+weighted degree of a monomial of the relation under the rounded weights
+(`liftedRelation_coeff_mem`).
 -/
 
 open MvPolynomial

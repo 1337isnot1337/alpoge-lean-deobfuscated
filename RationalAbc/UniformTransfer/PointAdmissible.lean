@@ -3,14 +3,17 @@ import RationalAbc.UniformTransfer.Pointwise
 /-!
 # Admissible exponents at the extended point
 
-Fix a prime q ≤ 2 (4kJ)^10 with J ≥ (10⁴ k⁸ (Q + 1))². Then
-log q ≤ J / (40 k⁶), Q log q ≤ J and Q k² ≤ J. The common exponent
-E = ⌈J / (4 (n + 1) k² log q)⌉ satisfies
-J / (4 (n + 1) k²) ≤ E log q ≤ J / (4 (n + 1) k²) + log q.
-The rounded weight ⌈4 (n + 1) k² τ_l⌉₊ rounds τ_l up to a multiple of
-1 / (4 (n + 1) k²), and E turns that step into a power of q. Each extended coordinate is checked separately: the old
-coordinates, the homogenizing coordinate, and the value, power of q,
-remainder and quotient attached to every factor.
+Fix k ≥ 1 and a prime q ≤ 2 (4kJ)^10 with J ≥ (10⁴ k⁸ (Q + 1))². Then
+log q ≤ J / (40 k⁶), Q log q ≤ J and Q k² ≤ J (`auxiliary_prime_bounds`).
+The common exponent E = ⌈J / (4 (n + 1) k² log q)⌉ satisfies
+J / (4 (n + 1) k²) ≤ E log q ≤ J / (4 (n + 1) k²) + log q when
+log q > 0 and J ≥ 0 (`exponentScale_bounds`). The rounded weight
+⌈4 (n + 1) k² τ_l⌉₊ rounds τ_l up to a multiple of 1 / (4 (n + 1) k²),
+and E turns that step into a power of q. Under the hypotheses of
+`ExtendedPointAdmissible`, `extended_point_admissible` checks each
+extended coordinate separately: the old coordinates, the homogenizing
+coordinate, and the value, power of q, remainder and quotient attached to
+every factor.
 -/
 
 open MvPolynomial

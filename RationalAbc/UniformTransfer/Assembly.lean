@@ -7,10 +7,12 @@ import RationalAbc.UniformTransfer.StageLift
 /-!
 # The pointwise transfer
 
-All four estimates used by the pointwise transfer are proved: the bounds
-for the preliminary data, the admissible exponents at the extended point,
-the extended relations and the descent of vanishing. The descent combines
-the stage lift with the descent from the substituted element.
+All four estimates used by the pointwise transfer are proved:
+`extended_input_bounds`, `extended_point_admissible`,
+`extended_relations_vanish` and `vanishing_transfer`. The hypotheses of
+`vanishing_transfer` are supplied by `stage_lift_holds` and
+`substitution_descent`. `pointwise_transfer_holds` proves
+`PointwiseTransfer` with no further hypotheses.
 -/
 
 namespace RationalAbcReading.UniformTransfer

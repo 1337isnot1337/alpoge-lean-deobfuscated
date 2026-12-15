@@ -5,14 +5,16 @@ import RationalAbc.UniformTransfer.WeightSpaces
 
 Let H be homogenizingPower, V the lift of the value coordinate of a
 factor, and R the p^(n-1)-th power of coefficient 0 of the lifted
-division relation. For all a and G,
+division relation. For 0 < n, every factor index and all a and G,
+`exists_auxiliary_bezout_identity` gives
 
   1 = H^a α + V^G β + R γ,
 
 where the multipliers α, β and γ have unit weight at most 2 (a + G). For
-0 < n, the file also shows that the p^(n-1)-th power of the head of each
-lifted extended relation is the lift of that relation; for 1 ≤ k, it lies
-in the extended relation space.
+0 < n, the p^(n-1)-th power of the head of each lifted extended relation
+is the lift of that relation (`extended_relation_coeff_zero_power`); for
+0 < n and 1 ≤ k, it lies in the extended relation space
+(`extended_relation_coeff_power_bound`).
 -/
 
 open MvPolynomial

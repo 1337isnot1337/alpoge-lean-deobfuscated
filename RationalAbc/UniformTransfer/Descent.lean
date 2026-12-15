@@ -3,21 +3,23 @@ import RationalAbc.UniformTransfer.Pointwise
 /-!
 # Descending vanishing from the extended system
 
-The original test asks that every polynomial in the last space of the
-null filtration vanish at the Witt point of z. Stage j + 1 is stage j
-plus stageIncrement … j, so by induction it suffices to treat an element
-P of the stage-(j + 1) increment, stageIncrement … j, for j < s.
+`vanishing_transfer` proves `VanishingTransfer` from the two hypotheses
+`StageLift` and `SubstitutionDescent`. The original test asks that every
+polynomial in the last space of the null filtration vanish at the Witt
+point of z. Stage j + 1 is stage j plus stageIncrement … j, so by
+induction it suffices to treat an element P of the stage-(j + 1)
+increment, stageIncrement … j, for j < s.
 
 Substitute each old variable by itself times a truncated inverse power
 series in the homogenizing coordinates, and homogenize to the degree
-p^(n-1) E_j for the stage degree bound E_j. The image lies in stage j + 1 of the extended filtration.
-It therefore vanishes at every compatible representative of the extended
-point modulo p^n. Such a representative exists because p does not divide
-q. Its vanishing gives vanishing of P at z.
+p^(n-1) E_j for the stage degree bound E_j. By `StageLift`, the image lies
+in stage j + 1 of the extended filtration. By the hypothesis of
+`VanishingTransfer`, it therefore vanishes at every compatible
+representative of the extended point modulo p^n. Such a representative
+exists because p does not divide q (`exists_compatibleRepresentative`).
+By `SubstitutionDescent`, its vanishing gives vanishing of P at z.
 
-This file takes two steps as hypotheses: the image lies in the extended
-stage, and its vanishing gives that of P. StageLift.lean and
-SubstitutionDescent.lean prove them.
+StageLift.lean and SubstitutionDescent.lean prove the two hypotheses.
 -/
 
 open MvPolynomial
@@ -164,6 +166,8 @@ def stageIncrement {ι κ φ : Type} (p : ℕ) [Fact p.Prime] (n k : ℕ)
       weightAtMost p _ _ 1 k
 
 -- Project 11 · P.M39741 · lines 60–73
+-- Assume 0 < J, the selection input at height J, the cardinalities at most
+-- k, 0 < n ≤ k and s ≤ k.
 -- For P in the stage-(i + 1) increment (stageIncrement … i) with i < s, its
 -- substitution has weight at most E_i for the coordinate weights, and its
 -- homogenization at E_i lies in stage i + 1 of the extended filtration.
@@ -183,9 +187,10 @@ def StageLift : Prop :=
           (extendedWeights (s := s) n k τ u) (extendedThreshold k γ) (extendedFactorPowers (s := s) p n g) (i + 1)
 
 -- Project 11 · P.M69435 · lines 158–168
--- Suppose p does not divide q and the substitution of P has weight at most
--- E for the coordinate weights. If its homogenization at E vanishes at
--- one compatible representative of the extended point, then P vanishes at z.
+-- Let 0 < n and p prime. Suppose p does not divide q and the substitution
+-- of P has weight at most E for the coordinate weights. If its
+-- homogenization at E vanishes at one compatible representative of the
+-- extended point, then P vanishes at z.
 def SubstitutionDescent : Prop :=
   ∀ {ι φ : Type} {s n : ℕ} (k : ℕ) (hn : 0 < n) (J : ℝ) (z : ι → ℤ)
     (u : ℕ → φ → MvPolynomial ι ℤ) (τ : ι → ℝ) {q p : ℕ} [Fact p.Prime], ¬ (p : ℤ) ∣ q →

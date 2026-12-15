@@ -3,22 +3,25 @@ import RationalAbc.UniformTransfer.ExtendedSystem
 /-!
 # From factor values back to factor polynomials
 
-The preliminary bound for the extended system at size 1000 k⁸, with
-thresholds J₀ and Q, implies prime selection for the original system at
-size k. The minimum height becomes max(J₀, (10⁴ k⁸ (Q + 1))²) and the
-coefficient bound becomes Q + 1. Inside the proof the preliminary bound
-is applied at height 4kJ.
+`PointwiseTransfer` states: assume the cardinalities are at most k,
+0 < n ≤ k and s ≤ k. Then the preliminary bound for the extended system
+at size 1000 k⁸, with thresholds J₀ and Q, implies prime selection for
+the original system at size k. The minimum height becomes
+max(J₀, (10⁴ k⁸ (Q + 1))²) and the coefficient bound becomes Q + 1.
+Inside the proof the preliminary bound is applied at height 4kJ.
 
-Given the original data at height J, apply the extended bound at height
-4kJ to the factor values. This gives an auxiliary prime q. The extended
-point satisfies the hypotheses at q, so we obtain a prime p avoiding q,
-M and every factor value, since p does not divide q times the extended
-modulus. Every z' with q^(e_l) z'_l ≡ y_l modulo p^n, where y is the
-extended point, passes the extended vanishing test. This implies the
-original test at z.
+`pointwise_transfer` argues as follows. Given the original data at height
+J, apply the extended bound at height 4kJ to the factor values. This
+gives an auxiliary prime q. The extended point satisfies the hypotheses
+at q, so we obtain a prime p avoiding q, M and every factor value, since
+p does not divide q times the extended modulus. Every z' with
+q^(e_l) z'_l ≡ y_l modulo p^n, where y is the extended point, passes the
+extended vanishing test. This implies the original test at z.
 
-Four estimates are used. The first bounds the extended weights, factor
-values and modulus. The second bounds the exponents of q at each extended
+Four estimates are used: `ExtendedInputBounds`,
+`ExtendedPointAdmissible`, `ExtendedRelationsVanish` and
+`VanishingTransfer`. The first bounds the extended weights, factor values
+and modulus. The second bounds the exponents of q at each extended
 coordinate. The third bounds the extended relations and shows they vanish
 at the rational point. The last transfers vanishing back through the
 filtration. This file assumes them, and pointwise_transfer_holds in the
@@ -40,8 +43,11 @@ theorem extendedPoint_factorSlot {ι φ : Type} {n s k q : ℕ} {J : ℝ} (z : �
   rfl
 
 -- Project 11 · P.M14996 · lines 100–114
--- The extended weights lie in [0, 1/4], and the factor values satisfy the
--- hypotheses of the extended bound at height 4kJ with modulus M times the product of the factor values.
+-- Assume the cardinalities are at most k, 0 < n ≤ k, s ≤ k, 0 < J, the
+-- selection input at height J, M ≠ 0 and h(M) ≤ kJ. Under these hypotheses,
+-- the extended weights lie in [0, 1/4], and the factor values satisfy the
+-- hypotheses of the extended bound at height 4kJ with modulus M times the
+-- product of the factor values.
 def ExtendedInputBounds : Prop :=
   ∀ {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ},
     Fintype.card ι ≤ k → Fintype.card κ ≤ k → Fintype.card φ ≤ k → 0 < n → n ≤ k → s ≤ k →
@@ -92,6 +98,8 @@ def ExtendedRelationsVanish : Prop :=
         (extendedRelations n k τ ρ u i) = 0
 
 -- Project 11 · P.M20350 · lines 27–36
+-- Assume the cardinalities at most k, 0 < n ≤ k, s ≤ k, 0 < J and the
+-- selection input at height J.
 -- If every z' with q^(e_l) z'_l ≡ y_l modulo p^n passes the extended
 -- vanishing test, where y is the extended point and p does not divide q,
 -- then z passes the original test.

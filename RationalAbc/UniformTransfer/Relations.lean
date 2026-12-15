@@ -6,14 +6,20 @@ import RationalAbc.UniformTransfer.Pointwise
 Each old relation is homogenized with respect to the rounded weights. Each
 factor gives two new relations: the homogenized factor equals the value
 coordinate times the power coordinate, and the remainder and quotient
-coordinates satisfy a division identity. All of them have degree at most
-1000 k⁸, and Q times the logarithmic height of each coefficient is at
-most 4kJ. The proof bounds these heights as follows. Homogenized old
-relations keep their coefficients. The product relation adds at most
-log 2 to the height of a coefficient of the factor. The division
-relation has coefficients of height at most 2 log 2. All the relations
-vanish at the rational point whose coordinates are the extended point
-divided by powers of q.
+coordinates satisfy a division identity. Assume the hypotheses of
+`ExtendedRelationsVanish`: the selection input with coefficient bound Q₀
+at height J, the cardinalities at most k, 0 < n ≤ k, s ≤ k,
+J ≥ (10⁴ k⁸ (Q + 1))², Q + 1 ≤ Q₀ and q a prime with q ≤ 2 (4kJ)^10. Then
+all the relations have degree at most 1000 k⁸, and Q times the
+logarithmic height of each coefficient is at most 4kJ. The proof bounds
+these heights as follows. Homogenized old relations keep their
+coefficients (`homogenize_coeff`). The product relation adds at most
+log 2 to the height of a coefficient of the factor
+(`height_coeff_sub_X_mul_X`). The division relation has coefficients of
+height at most 2 log 2 (`height_coeff_division_relation`). All the
+relations vanish at the rational point whose coordinates are the extended
+point divided by powers of q. `extended_relations_vanish` proves both
+conclusions.
 -/
 
 open MvPolynomial

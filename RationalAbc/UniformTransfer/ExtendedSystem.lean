@@ -3,27 +3,31 @@ import RationalAbc.UniformTransfer
 /-!
 # The extended system behind the pointwise transfer
 
-The preliminary problem takes factor values, not factor polynomials.
-It first gives an auxiliary prime q avoiding M. Then take an integer
-point y and exponents e. The point must satisfy the height bounds and
-carry the factor values, and the relations must vanish at y / q^e. For
-these it gives a prime p > k avoiding q M. The vanishing test then holds
-at every z with q^(e_l) z_l ≡ y_l modulo p^n.
+`PreliminarySelection` states the preliminary problem. It takes factor
+values, not factor polynomials. It first gives an auxiliary prime q
+avoiding M. Then take an integer point y and exponents e. The point must
+satisfy the height bounds and carry the factor values, and the relations
+must vanish at y / q^e. For these it gives a prime p > k avoiding q M.
+The vanishing test then holds at every z with q^(e_l) z_l ≡ y_l modulo
+p^n.
 
 To reach the original problem, each factor polynomial u j f gets four new
 coordinates and two new relations. The first coordinate stores its value
-v at z. For prime q and positive v, the second stores q^d with d = ⌊log_q v⌋, the
-largest power of q at most v. The remaining two store the remainder r
-and quotient t of q^(E + d + 1) divided by v. The homogenizing coordinate
-is 1. The exponents are d for v, E·W for q^d (W the maximal rounded
-weight of the factor), d + 1 for r, E + 1 for t and E for the
-homogenizing coordinate. The rational point is v / q^d, q^d / q^(EW),
-r / q^(d+1), t / q^(E+1) and 1 / q^E. The second new
-relation evaluates there to (r + t v) / q^(E+d+1) - 1 = 0. This identity
-does not make v a unit modulo the selected prime p. Instead p avoids v
-because p does not divide q times the extended modulus, which contains
-the product of all factor values. The homogenizing coordinate
-homogenizes the polynomials for the rounded weights.
+v at z. For prime q and positive v, the second stores q^d with
+d = ⌊log_q v⌋, the largest power of q at most v. The remaining two store
+the remainder r and quotient t of q^(E + d + 1) divided by v. The
+homogenizing coordinate is 1. The exponents are d for v, E·W for q^d, with
+W = maxWeight (roundedWeight …) (u j f) the largest weighted degree of a
+monomial of the factor under the rounded weights, d + 1 for r, E + 1 for
+t and E for the homogenizing coordinate. The rational point is v / q^d,
+q^d / q^(EW), r / q^(d+1), t / q^(E+1) and 1 / q^E. For q ≠ 0 and v ≠ 0
+the second new relation evaluates there to (r + t v) / q^(E+d+1) - 1 = 0
+(`division_relation_identity` in Relations.lean). This identity does not
+make v a unit modulo the selected prime p. Instead, in
+`pointwise_transfer`, p avoids v because p does not divide q times the
+extended modulus, which contains the product of all factor values. The
+homogenizing coordinate homogenizes the polynomials for the rounded
+weights.
 
 This file only states the data: the selection input of P.M35199 lines
 18–24 and the extended system of P.M44798 lines 8–85. The index types

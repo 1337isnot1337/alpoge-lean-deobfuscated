@@ -5,12 +5,14 @@ import RationalAbc.UniformTransfer.WeightSpaces
 
 The substitution multiplies each old variable by a truncated inverse
 power series in the tail of the homogenizing variable, that is, its Witt
-coordinates of positive level. Its image has
-factor-coordinate weight zero. Let n > 0 and suppose P has unit weight at most d and
-weight at most e for the rounded weights. Then its image has weight at
-most e + (n - 1) d for the coordinate weights, and unit weight at most
-n d. The substitution sends the lift of an integer polynomial U to the
-lift of U in the old coordinates of the extended system.
+coordinates of positive level. Let p be prime and K a field. The image
+has factor-coordinate weight zero (`substitution_aux_weight_zero`). Let
+n > 0 and suppose P has unit weight at most d and weight at most e for the
+rounded weights. Then its image has weight at most e + (n - 1) d for the
+coordinate weights, and unit weight at most n d
+(`substitution_degree_bound`). The substitution sends the lift of an
+integer polynomial U to the lift of U in the old coordinates of the
+extended system (`substitution_lift_map`).
 -/
 
 open MvPolynomial

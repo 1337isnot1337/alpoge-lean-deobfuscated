@@ -3,12 +3,14 @@ import RationalAbc.UniformTransfer.WeightSpaces
 /-!
 # Specializing the truncated inverse
 
-Below level n, the coefficients of a substituted old relation agree with
-those of the truncated inverse power series times the homogenized
-relation evaluated at the specialized variables. There the homogenizing
-variable becomes one plus the tail. Setting the homogenizing coordinate
-to one in the corresponding extended relation gives the same
-coefficients as the homogenized relation at the specialized variables.
+Let p be prime. For j < n, coefficient j of a substituted old relation
+agrees with coefficient j of the truncated inverse power series times
+the homogenized relation evaluated at the specialized variables
+(`transformed_relation_coeff`). There the homogenizing variable becomes
+one plus the tail. For 0 < n and j < n, setting the homogenizing
+coordinate to one in coefficient j of the corresponding extended relation
+gives coefficient j of the homogenized relation at the specialized
+variables (`dehomogenize_extended_relation_coeff`).
 -/
 
 open MvPolynomial

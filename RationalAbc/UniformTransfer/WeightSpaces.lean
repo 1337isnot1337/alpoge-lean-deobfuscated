@@ -5,8 +5,9 @@ import RationalAbc.UniformTransfer.Descent
 /-!
 # Products and powers in weight spaces
 
-Weights add under multiplication, so lower weight bounds add for
-products and both bounds scale for powers.
+Index weights add under multiplication, so lower weight bounds add for
+products (`mul_mem_weightAtLeast`) and both bounds scale for powers
+(`pow_mem_weightAtMost`, `pow_mem_weightAtLeast`).
 -/
 
 open MvPolynomial

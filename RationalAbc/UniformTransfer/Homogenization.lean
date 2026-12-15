@@ -3,16 +3,20 @@ import RationalAbc.UniformTransfer.WeightSpaces
 /-!
 # Homogenizing in the extended coordinates
 
-Homogenization to weighted degree N is additive and K-linear. It sends
-1 to the N-th power of the homogenizing coordinate. For F of weighted
-degree at most N and G at most N', the homogenization of F G to degree
-N + N' is the product of the homogenizations of F to N and G to N'. It sends a polynomial
-of weighted degree at most N to one of weighted degree exactly N. It
-raises the unit weight by at most N / p^(n-1) and does not raise the
-factor-coordinate weight. A polynomial has weight at most E for the
-coordinate weights exactly when its weighted degree is at most p^(n-1) E.
+Let p be prime, K a field and 0 < n. Homogenization to weighted degree N
+is additive and K-linear (`homogenizeWitt_add`, `homogenizeWitt_smul`).
+It sends 1 to the N-th power of the homogenizing coordinate
+(`homogenizeWitt_one`). For F of weighted degree at most N and G at most
+N', the homogenization of F G to degree N + N' is the product of the
+homogenizations of F to N and G to N' (`homogenizeWitt_mul`). It sends a
+polynomial of weighted degree at most N to one of weighted degree exactly
+N (`homogenizeWitt_mem_homogeneous`). It raises the unit weight by at most
+N / p^(n-1) (`homogenizeWitt_degree_bound`) and does not raise the
+factor-coordinate weight (`homogenizeWitt_aux_weight`). A polynomial has
+weight at most E for the coordinate weights exactly when its weighted
+degree is at most p^(n-1) E (`mem_weightAtMost_iff_weightedDegree`).
 Homogenizing after setting the homogenizing coordinate to one recovers
-any polynomial of weighted degree exactly N.
+any polynomial of weighted degree exactly N (`homogenize_dehomogenize`).
 -/
 
 open MvPolynomial

@@ -3,10 +3,10 @@ import RationalAbc.UniformTransfer.WeightSpaces
 /-!
 # Weights of products of Witt vectors
 
-Count the level-i variable of a Witt vector with weight p^i. Every
-monomial of the j-th Witt multiplication polynomial then has weight
-exactly p^j in each of the two inputs, and it involves no variable of
-level above j.
+Let p be prime and count the level-i variable of a Witt vector with
+weight p^i. Every monomial of the j-th Witt multiplication polynomial
+then has weight exactly p^j in each of the two inputs, and it involves no
+variable of level above j (`wittMul_support_weight_and_vanishing`).
 -/
 
 open MvPolynomial

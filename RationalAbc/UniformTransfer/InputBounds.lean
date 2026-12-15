@@ -4,12 +4,16 @@ import RationalAbc.UniformTransfer.Pointwise
 # The preliminary data of the pointwise transfer
 
 The pointwise transfer applies the preliminary bound at height 4kJ to the
-factor values. The rounded weights are at most (n + 1) k², and every
-extended weight lies in [0, 1/4]. At height 4kJ the stage condition
-γ_j + 1/k ≤ Σ g h / J becomes (γ_j + 1/k) / (4k) ≤ Σ g h / (4kJ). The new
-threshold (γ_j + 1/(2k)) / (4k) leaves the margin 1/(8k²), which is at
-least the required 1/(1000 k⁸). The modulus, M times the product of the factor values, has height at most
-k J + k² J / 4, which is at most 1000 k⁸ · 4kJ.
+factor values. Assume the cardinalities are at most k, 0 < n ≤ k, s ≤ k,
+0 < J, the selection input at height J, M ≠ 0 and h(M) ≤ kJ, as in
+`ExtendedInputBounds`. The rounded weights are at most (n + 1) k²
+(`roundedWeight_le`), and every extended weight lies in [0, 1/4]. At
+height 4kJ the stage condition γ_j + 1/k ≤ Σ g h / J becomes
+(γ_j + 1/k) / (4k) ≤ Σ g h / (4kJ). The new threshold
+(γ_j + 1/(2k)) / (4k) leaves the margin 1/(8k²), which is at least the
+required 1/(1000 k⁸). The modulus, M times the product of the factor
+values, has height at most k J + k² J / 4, which is at most
+1000 k⁸ · 4kJ. `extended_input_bounds` proves these conclusions.
 -/
 
 open MvPolynomial

@@ -6,10 +6,12 @@ import RationalAbc.UniformTransfer.SubmoduleBounds
 /-!
 # Lifting a stage to the extended filtration
 
-Let P lie in the stage-(i + 1) increment (stageIncrement … i) of the
-original null filtration, with i < s. The substitution of P has weight at most the stage degree
-bound for the coordinate weights. Its homogenization to that bound lies
-in stage i + 1 of the extended null filtration.
+Assume 0 < J, the selection input at height J, the cardinalities at most
+k, 0 < n ≤ k and s ≤ k, as in `stage_lift`. Let P lie in the
+stage-(i + 1) increment (stageIncrement … i) of the original null
+filtration, with i < s. The substitution of P has weight at most the stage
+degree bound for the coordinate weights. Its homogenization to that bound
+lies in stage i + 1 of the extended null filtration.
 -/
 
 open MvPolynomial

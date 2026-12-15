@@ -3,20 +3,30 @@ import RationalAbc.UniformTransfer.Descent
 /-!
 # Vanishing of the substituted element gives vanishing of P
 
-Let z' be a compatible representative of the extended point. Its
-homogenizing coordinate c satisfies q^E c ≡ 1 modulo p^n with n ≥ 1, so
-c is nonzero modulo p. Multiply coordinate v of the Witt point of z' by the
-Teichmüller representative of c^(-d_v), where d_v is its coordinate
-degree. The homogenizing coordinate then has head one. For a polynomial
-of weighted degree at most N, the value of its homogenization to degree
-N at the rescaled point is c^(-N) times the value of that homogenization
-at the Witt point of z'. Its value at the rescaled point is therefore zero.
-Since the head is one, the homogenization can be dropped there.
+`substitution_descent` proves `SubstitutionDescent`. Its hypotheses are
+0 < n, p prime with p ∤ q, the substitution of P of weight at most E for
+the coordinate weights, and a compatible representative z' of the
+extended point at which the homogenization to E vanishes.
+
+The homogenizing coordinate c of z' satisfies q^E c ≡ 1 modulo p^n with
+n ≥ 1, so c is nonzero modulo p. Multiply coordinate v of the Witt point
+of z' by the Teichmüller representative of c^(-d_v), where d_v is its
+coordinate degree. The homogenizing coordinate then has head one. For a
+polynomial of weighted degree at most N, the value of its homogenization
+to degree N at the rescaled point is c^(-N) times the value of that
+homogenization at the Witt point of z' (`evalWitt_scale_homogenized`).
+Apply this to the substitution of P. By the weight hypothesis it has
+weighted degree at most p^(n-1) E, and by hypothesis its homogenization
+vanishes at z'. So the homogenization also vanishes at the rescaled
+point. Since the head is one, the homogenization can be dropped there
+(`evalWitt_homogenized`).
 
 At the rescaled point, the truncations to length n of the substituted
-variables equal those of the Witt vectors of z. The truncated series
-inverts (1 + tail)^m after truncation, because the tail is a
-Verschiebung and its n-th power truncates to zero. Hence P vanishes at z.
+variables equal those of the Witt vectors of z
+(`substituted_variable_truncate`). The truncated series inverts
+(1 + tail)^m after truncation, because the tail is a Verschiebung and its
+n-th power truncates to zero (`homogenizingTail_truncate`,
+`one_add_pow_mul_inverse_sum`). Hence P vanishes at z.
 -/
 
 open MvPolynomial
