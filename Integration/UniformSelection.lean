@@ -1,5 +1,6 @@
 import P.M86123
-import P.M00169
+import P.M09223
+import RationalAbc.UniformTransfer.Assembly
 import P.M04963
 import P.M35315
 import P.M74499
@@ -39,7 +40,13 @@ open w439130.E.w969710 renaming w734085 → LiftFamily
 open w439130.w564828 renaming w877623 → UniformBound
 open w439130 renaming v285448 → PrimeSelectionBound
 open w403962.w895625 renaming w244005 → local_polynomial_bound
-open w403962.w089526 renaming w213371 → transfer_to_prime_selection
+
+-- Project 11 · P.M00169 · lines 23–61
+-- Apply the square envelope to any uniform preliminary estimate.
+-- The archived proposition is P.M09223, line 43.
+set_option smartUnfolding false in
+theorem transfer_to_prime_selection : w439130.w564828.w192611 :=
+  UniformTransfer.uniform_transfer UniformTransfer.pointwise_transfer_holds
 
 -- Project 11 · P.M95433 · lines 14–19
 -- The original section variables are explicit here, in their original order.

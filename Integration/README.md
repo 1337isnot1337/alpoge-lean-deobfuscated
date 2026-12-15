@@ -13,7 +13,7 @@ Start with [Witt coordinates](WittCoordinates.lean) for the polynomial variables
 
 The [half-scale distance bound](../RationalAbc/Lifts/HalfScaleDistance.md) is proved for any Hadamard metric cone. [Its application to filtrations](Lifts.lean#L157-L162) uses the original metric instances. The standalone checker compares the two metric structures and replays the general inequality. The specialization still needs an integration build.
 
-The integration still imports 2,445 project 11 modules transitively. The original final proof P.M51623 and its proof wrapper are absent from this dependency graph. Importing the untranslated lemmas lets us test the surrounding argument while we continue to explain them.
+The integration still imports 2,426 project 11 modules transitively. The original final proof P.M51623 and its proof wrapper are absent from this dependency graph. Importing the untranslated lemmas lets us test the surrounding argument while we continue to explain them.
 
 ## Checking the integration
 

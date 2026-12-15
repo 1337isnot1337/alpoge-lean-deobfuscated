@@ -57,7 +57,7 @@ import RationalAbc.Elimination.NegativeDigitFiltration
 import RationalAbc.Elimination.GridVanishingTransport
 import RationalAbc.Elimination.GridExtensionCore
 import RationalAbc.Lifts.HalfScaleDistance
-import RationalAbc.UniformTransfer
+import RationalAbc.UniformTransfer.Assembly
 
 /-!
 # Rational abc and the logarithmic gap
@@ -67,8 +67,8 @@ The numerical cutoff is explicit. The first theorem isolates three
 inputs. The second fixes the certificate predicate and reduces its
 construction to elimination. The third restores the original vanishing
 test and reduces the radical bound to second-stage membership.
-The last theorem supplies both membership stages, leaving elimination
-and uniform prime selection.
+The final theorem reduces both conclusions to elimination, two grid
+extensions and two estimates on the same local model.
 
 The same inequality for large c yields two results. In the first, j depends
 only on the requested exponent. In the second, j depends on c itself.
@@ -132,5 +132,19 @@ theorem abc_and_logGap_of_first_stage
     AbcInequality ∧ LogGap 12 78 :=
   abc_and_logGap_of_second_stage eliminate
     (Membership.second_stage_membership Membership.weight_transfer first) uniform
+
+-- Project 11 · P.M12451 · lines 25–28 and P.M51623 · lines 25–30
+-- Use both local estimates with the same length model. Pointwise transfer
+-- supplies the last input to the uniform selection theorem.
+theorem abc_and_logGap_of_grids_and_rules
+    (eliminate : Certificates.Elimination)
+    (D : Preliminary.LocalLengthModel) (lengths : Preliminary.LocalLengthEstimate D)
+    (rules : Preliminary.RawRuleEstimate D explicitGrowth)
+    (hRec : Preliminary.GridExtension Preliminary.recursiveGridBound)
+    (hGrid : Preliminary.GridExtension Preliminary.factorialGridBound) :
+    AbcInequality ∧ LogGap 12 78 :=
+  abc_and_logGap_of_elimination_and_selection eliminate
+    (Preliminary.uniform_prime_selection_of_rules D lengths rules hRec hGrid
+      UniformTransfer.pointwise_transfer_holds)
 
 end RationalAbcReading

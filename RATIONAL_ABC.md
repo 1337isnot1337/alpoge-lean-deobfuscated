@@ -123,7 +123,8 @@ with an additional vanishing property. The [uniformity requirement](RationalAbc/
 two thresholds to the same value $H(3r+5,2,m+1,k)$ before seeing the individual integer point.
 Increasing both by two only restricts permitted inputs, as [monotonicity](RationalAbc/PrimeSelection.lean#L55-L65) shows.
 
-The [integration](Integration/UniformSelection.lean#L12-L51) combines a [local estimate](Integration/LocalEstimate.lean)
+The [pointwise transfer](RationalAbc/UniformTransfer/Pointwise.md) turns a polynomial factor into four coordinates. It recovers the original vanishing test by reversing the substitution at a compatible Witt point.
+The [integration](Integration/UniformSelection.lean#L13-L58) combines a [local estimate](Integration/LocalEstimate.lean)
 with a [family of lifts](Integration/Lifts.lean#L165-L207). P.M67108 lines 54–61 and P.M54950 lines 17–19 state these inputs.
 The [local parameter choice](RationalAbc/LocalEstimate/Choice.lean) works for all subsequent scales and primes.
 [Why the explicit height suffices](RationalAbc/LocalEstimate.md) explains the product over the Witt coordinates and the four inequalities on this choice.
