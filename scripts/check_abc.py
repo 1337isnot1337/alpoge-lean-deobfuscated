@@ -31,6 +31,7 @@ run_cmd do
       ``Elimination.descend_from_ideal_power, ``Elimination.ideal_power_descent,
       ``Elimination.extract_irreducible_factor,
       ``Elimination.one_slot_grid_vanishing,
+      ``Elimination.one_slot_zero_criterion_of_reduction, ``Elimination.one_slot_zero_criterion,
       ``Elimination.dvd_exponent_of_pderiv_zero, ``Elimination.exists_frobenius_root_of_dvd_exponents,
       ``Elimination.irreducible_has_nonzero_partial,
       ``Elimination.homogeneous_lift_from_level_zero,
@@ -213,7 +214,7 @@ def certificate_definitions(directory):
     return "\n".join([
         original(directory, "P.M28689", (8, 14), (66, 66)),
         original(directory, "P.M58801", (9, 12), (17, 18), (162, 162)),
-        original(directory, "P.M18430", (3, 5), (13, 18), (34, 39), (47, 47)),
+        original(directory, "P.M18430", (3, 7), (13, 23), (34, 39), (47, 47)),
         original(directory, "P.M95527", (10, 10)),
         "open w357961.w560388.w846893 MvPolynomial",
         original(directory, "P.M95527", (57, 60), (106, 106)),
@@ -235,7 +236,7 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 8), (10, 12), (14, 34), (36, 40), (78, 87), (89, 90), (92, 95), (99, 100), (102, 102)),
-        original(directory, "P.M00775", (6, 10), (15, 20), (34, 41), (43, 46), (64, 68), (70, 73), (86, 86), (108, 108)),
+        original(directory, "P.M00775", (6, 10), (15, 20), (34, 41), (43, 46), (58, 62), (64, 68), (70, 73), (86, 86), (90, 90), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
         # Compare original theorem headers, not the archived proof bodies.
         "section",
@@ -291,6 +292,12 @@ example : w451583 = IrreducibleFactorFromExtremes := rfl
 example : w451583 := extract_irreducible_factor
 example : w401401 = OneSlotGridVanishing := rfl
 example : w401401 := one_slot_grid_vanishing
+example : w892680 = gridBound := rfl
+example : w756646 = GridZeroCriterion := rfl
+example : w470843 = LevelZeroReduction := rfl
+example : w180373 = OneSlotCriterionReduction := rfl
+example : w180373 := one_slot_zero_criterion_of_reduction
+example (reduce : w470843) : w756646 1 := one_slot_zero_criterion reduce
 example : @v696127 = @ClosedCoordinateSupport := rfl
 example : w794885 = DerivativePreservesClosedSupport := rfl
 example : w794885 := derivative_preserves_closed_support
