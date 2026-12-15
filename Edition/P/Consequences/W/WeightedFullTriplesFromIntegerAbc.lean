@@ -1,8 +1,10 @@
 /- Reading edition
 P.M74159 · What does abc say about Au + Bv = Cw when u, v, w are p-, q- and r-full?
 
-Let M be the largest of |Au|, |Bv|, |Cw|, let X = |ABC| and S = 1/p + 1/q + 1/r. The result
-is M^(1 − (1 + ε)S) ≤ K X^(2 + ε). It bounds M when (1 + ε)S < 1.
+Here A, B, C, u, v, w are nonzero integers with gcd(u, v, w) = 1, and p, q, r ≥ 1. Assume the
+integer abc inequality for some ε > 0 with constant K. Let M be the largest of |Au|, |Bv|, |Cw|,
+let X = |ABC| and S = 1/p + 1/q + 1/r. The result is M^(1 − (1 + ε)S) ≤ K X^(2 + ε). It bounds M
+when (1 + ε)S < 1.
 
 Common factor (source lines 10–22 and 58–63). Let g = gcd(Au, Bv). It divides Cw as well.
 Only the triple u, v, w is assumed coprime, so u and v may share a factor. Choose integers
