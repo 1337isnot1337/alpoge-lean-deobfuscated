@@ -2247,6 +2247,24 @@ The `abc-fiber-induction` replay compares the constructor, the proposition and a
 | --- | --- |
 | P.M11033 | [Generate from half-lines](RationalAbc/LocalEstimate/FiberInduction.lean#L102) — Indicators of rays [a, ∞) for a dense set of endpoints give all measurable indicators by complements and countable unions. Finite truncations of the image then give the result for arbitrary functions with countable image and measurable fibers. |
 
+## Integer resolutions from complementary cuts
+
+The `abc-resolution-filtrations` replay compares the 99 declarations of archive P.M41338 and the constructor of the [integer resolution record](RationalAbc/LocalEstimate/IntegerResolution.lean#L26). The archive uses operator images and stability on a valued space. We preserve those signatures as specializations of the existing submodule definitions. The replay compares 94 declaration types, seven values and the constructor in the first pass. It checks five more definitions by type and value on the shared `IntegerResolution` record. These are the diagonal operator, `projectOnto`, the reflected resolution and the two filtrations. This lets Lean compare the definitions even when the two elaborations generate different auxiliary proof names. The reading proves existence by rank limits of partial sums, while the original uses summability in rank. It also proves row uniqueness and stability by the [projection test](RationalAbc/LocalEstimate/IntegerResolution.lean#L51). The [unit length identity](RationalAbc/LocalEstimate/GridInputs.lean#L25) applies the length inequality in both directions. The source at lines 18–21 uses the induced length-preserving homomorphism.
+
+At a half-integer, the two conventions for the upper and lower steps may put the same label on both sides. The [opposition proof](RationalAbc/LocalEstimate/ResolutionFiltrations.lean#L276) works on the dense set of other thresholds. For a resolution supported on [−n,n), multiplying the upper filtration by 2m puts its jumps at integers of absolute value at most 2mn. The zero multiplier case expands the zero-filtration argument of P.M19127:91–92.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M41338 | [Build integer columns from an opposite pair](RationalAbc/LocalEstimate/ResolutionFiltrations.lean#L398) — At each mesh point take the upper step and the strict opposite step as complementary cuts. Their projectors have nested images. Differences of neighboring projectors give the resolution. The ordinary opposite step agrees with the strict cut only under the stated zero-mass hypothesis in this theorem. |
+
+## Changing complementary upper spaces
+
+The `abc-resolution-changes` replay compares all 21 theorem types in archive P.M92882. Seven are shared with the [integer resolution file](RationalAbc/LocalEstimate/IntegerResolution.lean#L89), including the finite middle sum proved there by testing projections. The archive obtains that identity from convergence of the remainder in rank. The two resolutions share their lower cuts. On each diagonal block, passing to the other projection and then back is the identity.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M92882 | [Replace all upper cuts while keeping the lower cuts](RationalAbc/LocalEstimate/ResolutionChanges.lean#L59) — For an antitone chain complementary to the given lower cuts, modularity fixes the upper lengths. This supplies the summability and extreme-cut conditions for a new integer resolution. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2262,6 +2280,8 @@ python3 scripts/verification.py abc-power-filtrations ARCHIVE_DIR
 python3 scripts/verification.py abc-rank-operators ARCHIVE_DIR
 python3 scripts/verification.py abc-step-errors ARCHIVE_DIR
 python3 scripts/verification.py abc-fiber-induction ARCHIVE_DIR
+python3 scripts/verification.py abc-resolution-filtrations ARCHIVE_DIR
+python3 scripts/verification.py abc-resolution-changes ARCHIVE_DIR
 ```sh
 python3 scripts/verification.py mordell-arithmetic ARCHIVE_DIR
 python3 scripts/verification.py weighted-count ARCHIVE_DIR

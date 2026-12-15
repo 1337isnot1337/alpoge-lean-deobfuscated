@@ -99,6 +99,8 @@ import check_valued_actions
 import check_fiber_induction
 import check_rank_operators
 import check_step_errors
+import check_resolution_changes
+import check_resolution_filtrations
 import check_standalone_local
 import check_mordell
 import check_classgroups
@@ -212,6 +214,8 @@ ABC_SUITES = (
     | check_fiber_induction.SUITES
     | check_rank_operators.SUITES
     | check_step_errors.SUITES
+    | check_resolution_changes.SUITES
+    | check_resolution_filtrations.SUITES
 )
 SUITES = ("szpiro-rationals", "abc-prime-lifts", "classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those

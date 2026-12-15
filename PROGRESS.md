@@ -18,11 +18,11 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**619 whole-file translations** · **567 checked translations** · 52 drafts remaining
+**621 whole-file translations** · **569 checked translations** · 52 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
-The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **559** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
+The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **561** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -248,6 +248,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M41134 | [Witt families for minors and two-slot coefficients](EffectiveSubspace/EliminationWittLift.lean) · [Checked](VERIFICATION.md#elimination-through-two-selected-coordinates) |
 | P.M41196 | [Logarithmic subspace, unit sum and proximity bounds](EffectiveSubspace/Basic.lean), [additional proofs](EffectiveSubspace/SubspaceFiltrationCore.lean) · [Checked](VERIFICATION.md#effective-subspace) |
 | P.M41242 | [Named constants used in the main bounds](EffectiveSubspace/SpineB.lean) · [Checked](VERIFICATION.md#effective-subspace) |
+| P.M41338 | [Build integer columns from an opposite pair](RationalAbc/LocalEstimate/ResolutionFiltrations.lean) · [Checked](VERIFICATION.md#integer-resolutions-from-complementary-cuts) |
 | P.M41642 | [Local lattices and rational sections](RationalAbc/LocalEstimate/RationalSections.lean) · [Checked](VERIFICATION.md#rational-sections-and-local-pole-bounds) |
 | P.M41683 | [Frobenius descent](RationalAbc/LocalEstimate/FrobeniusDescent.lean) · [Checked](VERIFICATION.md#removing-a-frobenius-factor) |
 | P.M41697 | [Stage predicates](RationalAbc/WeightedPoint/StagePredicates.lean) and [integration](Integration/Predicates.lean) · [Checked](VERIFICATION.md#stage-predicates) |
@@ -528,6 +529,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M92145 | [The duality data](RationalAbc/LocalEstimate/WittDuality.lean) · [Checked](VERIFICATION.md#choosing-duality-and-lifting-together) |
 | P.M92319 | [Height and successive minima properties](EffectiveSubspace/SpineB.lean) · [Checked](VERIFICATION.md#adelic-frames-and-transfer-specifications) |
 | P.M92571 | [Finite-range filtrations](RationalAbc/LocalEstimate/LatticeFiltrations.lean) · [Checked](VERIFICATION.md#real-filtrations-of-a-valued-lattice) |
+| P.M92882 | [Replace all upper cuts while keeping the lower cuts](RationalAbc/LocalEstimate/ResolutionChanges.lean) · [Checked](VERIFICATION.md#changing-complementary-upper-spaces) |
 | P.M93497 | [Surjectivity on every finite power](RationalAbc/LocalEstimate/MeasuredCompletion.lean) · [Checked](VERIFICATION.md#completing-measured-systems) |
 | P.M93701 | [Reduce the one-slot zero criterion to level zero](RationalAbc/Elimination/OneSlotCriterion.lean) · [Checked](VERIFICATION.md#grid-reductions) |
 | P.M93719 | [Weight bounds for Witt products](RationalAbc/UniformTransfer/ProductWeights.lean) · [Checked](VERIFICATION.md#uniform-transfer) |

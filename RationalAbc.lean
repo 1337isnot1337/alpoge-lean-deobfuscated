@@ -41,6 +41,7 @@ import RationalAbc.LocalEstimate.TraceApproximation
 import RationalAbc.LocalEstimate.TraceCells
 import RationalAbc.LocalEstimate.TraceLimits
 import RationalAbc.LocalEstimate.TraceProducts
+import RationalAbc.LocalEstimate.ResolutionChanges
 import RationalAbc.LocalEstimate.FiberInduction
 import RationalAbc.LocalEstimate.RankOperators
 import RationalAbc.LocalEstimate.StepErrors
