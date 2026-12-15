@@ -13,12 +13,12 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 The checks cover [Mordell arithmetic](VERIFICATION.md#mordell-arithmetic), [rational abc](VERIFICATION.md#rational-abc-and-local-estimates), [Effective Roth](VERIFICATION.md#effective-roth), [Effective Subspace](VERIFICATION.md#effective-subspace) and [counting number fields](VERIFICATION.md#counting-number-fields). Each checked module has a Lean build, a comparison with the archive, an axiom audit and a review of the explanation. A checked proof can still depend on an explicit hypothesis.
 
 <!-- edition-coverage -->
-**[Proof library drafts](Edition/)** · 100,481 of 100,481 original paths (100.00%) · 44,128 reading modules · 282,390 proposed names
+**[Proof library drafts](Edition/)** · 100,481 of 100,481 original paths (100.00%) · 44,128 reading modules · 282,393 proposed names
 
 Coverage measures byte-for-byte source recovery. It includes the 41 unchanged statement files. Lean checks and mathematical review are tracked separately.
 <!-- /edition-coverage -->
 
-**Lean builds** · [1,579 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (3.58%). [See each proof](Edition/STATUS.md#proofs)
+**Lean builds** · [1,652 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (3.74%). [See each proof](Edition/STATUS.md#proofs)
 
 ![Renamed proof library compiled with Lean](.github/edition-progress.svg)
 
