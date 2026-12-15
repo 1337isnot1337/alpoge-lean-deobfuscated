@@ -88,6 +88,142 @@ Compare this with $\Delta\ge h/(n+2)$. Together they force $h\le2(n+2)(S+1)$. Li
 
 Finally `P.M12149 113–128, 141–154` proves $2D_{r,L}\le T_2(U(r,n))$ and $E_{r,L}\le T_1(U(r,n))$ and uses $L_k\ge1$. [The number-field guide](AbcInequalityFields.md) explains the specialization $k=\mathbb Q$.
 
+See the line-anchored passage translation below for the combined row, the imported estimate, and the closing arithmetic.
+
+## Line-anchored passage translation: the tangent row and its estimate
+
+<!-- passage-translation:start -->
+The passage below is translated directly from the archive source. Every citation
+`P.Mxxxxx:a–b` refers to lines `a–b` of the original obfuscated module in
+project-13, recoverable byte-for-byte (SHA-256 checked against the source
+inventory) with `python3 scripts/edition.py --restore project-13 P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level. Renamed counterparts
+live in the reading edition and are cited as `Edition/...lean:a–b`.
+
+The branch is the second alternative of the dichotomy above: no free coordinate
+vanishes, a family of formal curves is available, and the proof must manufacture
+one nonzero tangent row whose height can be bounded. Three pieces do the work.
+A combined row is built from a nonzero coefficient vector and shown nonzero.
+An imported single-row estimate bounds its height quantity. Pure arithmetic
+then contradicts the two size bounds `M + 1 ≤ ht x₀` and
+`2 * (n + 2) * (S + 1) ≤ M` already established in the proof.
+
+### Identifier dictionary
+
+| Symbol | Source anchor | Exact Lean signature (excerpt) | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w465302` | `P.M44300:246–258` | `theorem w465302 {H E : ℝ} {n S M : ℕ} (hE : H / (n + 2) ≤ E) (hg : ((1 : ℕ) : ℝ) * E − S ≤ H / ((2 * (n + 2) : ℕ) : ℝ) + 1) (hM : 2 * (n + 2) * (S + 1) ≤ M) (hH : (M : ℝ) + 1 ≤ H) : False` | the isolated closing arithmetic: reading name `contradiction_of_height_gap` |
+| `w152924` | `P.M44300:108–112` | `theorem w152924 {F ι : Type} [Field F] [NumberField F] (x : ι → F) (V : Matrix (Fin 1) ι F) {G X : ℝ} (hX : 0 ≤ X) (hG : w360535 x V G) (hfin : ∀ w, w868657 w x (V 0)) (hinf : ∀ (w : InfinitePlace F) l, w (V 0 l / x l) ≤ Real.exp X) : G ≤ X + 1` | the imported estimate for one row: reading name `tangent_height_le_of_single_row` |
+| `w939350` | `P.M44300:329–330` | `obtain ⟨u, hu0, w942800, w573938⟩ := w939350 k (S ^ 3) (2 * (n + 2)) (L + 8 * (d + 3)) 𝓛.s r w172253 c' x V A (ht x₀) ...` | supplies the nonzero coefficient vector `u` and the two transport packages |
+| `w360535` | `P.M44300:108–112` | `hG : w360535 x V G` with `obtain ⟨S, o, o', -, hsum, hC⟩ := hG` in the proof | the finite-place height package for the row, with quantity `G` |
+
+### The combined row (`P.M44300:329–356`)
+
+Line 329 obtains `u` from `w939350`, applied to the formal-curve data
+`c', x, V, A`, the size `ht x₀`, and the bounds already proved
+(`w529567`, `hsum`, and the size conditions). The components are: `u` itself,
+`hu0 : u ≠ 0`, the finite-place transport `w942800`, and the infinite-place
+transport `w573938`. The combined row is the single row
+
+```lean
+v₁ : Matrix (Fin 1) (Fin d) k := Matrix.of fun _ l => ∑ j, u j * v j l
+```
+
+(`P.M44300:331`), where `v` is the family of tangent rows from the dichotomy.
+So `v₁ 0 l` is the `u`-combination of the `l`th entries of those rows.
+
+Nonvanishing is `hli` (`P.M44300:332–341`). The row `v₁.row` is linearly
+independent as a map from `Fin 1`, which for a single row means the row is
+nonzero. The proof picks `j₀` with `u j₀ ≠ 0` (possible by `hu0`), evaluates a
+vanishing combination at the selected coordinate `𝓛.e j₀`, and simplifies with
+`w573381.1`, the statement that the selected coordinates of the rows `v j`
+recover the basis vectors. The result is `u j₀ = 0`, a contradiction. In the
+guide's words: the entries on the selected coordinates recover `u`.
+
+Membership in the tangent data is `w646888` (`P.M44300:342–347`). For any
+coefficient row `c₀`, the vector `fun j => c₀ 0 * u j` is fed to the dichotomy
+alternative `w833760`, which returns a formal-curve witness whose derivative
+identity, after `Finset.mul_sum` and `mul_assoc`, is the same identity for the
+combined row. The key computational identity is `w908846`
+(`P.M44300:348–353`):
+
+```lean
+∀ i, Matrix.vecMul u V (f i) = ∑ l, aeval (w913974 k d x₀) (pderiv l (ξ i)) * v₁ 0 l
+```
+
+Both sides are expanded by `simp only` against `(hf i).2` (the derivative
+identity for `f i` in the formal-curve data) and the definition of `v₁`. Then
+`Finset.sum_comm` swaps the two finite sums, and `ring` closes each summand.
+This identity is the transport mechanism: statements about `vecMul u V (f i)`
+become statements about the combined row `v₁`, weighted by the derivatives of
+the formal curve `ξ i` at the point.
+
+### The imported estimate at the call site (`P.M44300:357–365`)
+
+Set `X = ht x₀ / ((2 * (n + 2) : ℕ) : ℝ)`. Nonnegativity `hX` is
+`P.M44300:355–356`. The estimate `w152924` is then applied with three inputs:
+
+1. **The finite-place package.** `w169087 k F x₀ 1 v₁ hd hx0 hx1 hli w646888`
+   supplies `w360535 x₀ v₁ G` for the height quantity `G` of the combined row.
+   Its hypotheses are exactly the point conditions `hd, hx0, hx1`, the
+   nonvanishing `hli`, and the tangent membership `w646888`.
+2. **Finiteness at finite places.** Given any finite place `w`, apply the
+   transport `w942800` to `f i`. Its conclusion is rewritten by `(hf i).1` and
+   by `w908846 i`, turning it into the required finiteness statement for `v₁`.
+3. **The infinite-place bound.** Given any infinite place `w` and index `i`,
+   apply `w573938` to `f i`. The same two rewrites turn it into
+   `w (v₁ 0 l / x₀ l) ≤ Real.exp X` form required by `w152924`.
+
+The conclusion `w510611` is `G ≤ X + 1` for the `G` supplied in item 1. At this
+call site `G` is the quantity `E − S` in the normalization of `w465302`: with
+`H = ht x₀` and `E` the normalized height from `w647923`, the conclusion is
+`E − S ≤ H / (2 * (n + 2)) + 1`, the hypothesis `hg` of `w465302`. The statement
+of `w152924` itself (`P.M44300:108–112`) is a one-row product formula estimate:
+the finite places contribute at most `0` (`w539228` in its proof), each infinite
+place contributes at most `log N` for `N = ⌈exp X⌉`, and summing with the
+multiplicities gives `G ≤ log N ≤ X + 1`. Only the statement is used here. Its
+proof internals are listed as a black box below.
+
+### Closing the branch (`P.M44300:246–258, 366–367`)
+
+The two remaining hypotheses of `w465302` are already in context. The bound
+`(M : ℝ) + 1 ≤ ht x₀` is `w513829` (`P.M44300:305–315`), proved from
+`M + 1 ≤ 2 ^ 2 ^ M` and the size hypothesis `w619423`. The bound
+`2 * (n + 2) * (S + 1) ≤ M` is `w433931` at line 366, by `hM` and the scale
+comparison `w376118`. Line 367 applies `w465302` to `w647923` (the hypothesis
+`H / (n + 2) ≤ E`), `w510611`, `w433931` and `w513829`.
+
+The arithmetic inside `w465302` is short and is verified here in full. From
+`hg`, after `push_cast`, and from `H / (n + 2) = 2 * (H / (2 * (n + 2)))`, linear
+arithmetic gives `H / (2 * (n + 2)) ≤ S + 1`, hence
+`H ≤ 2 * (n + 2) * (S + 1)`. But `2 * (n + 2) * (S + 1) ≤ M` and `M + 1 ≤ H`
+give `H ≥ M + 1 > 2 * (n + 2) * (S + 1) ≥ H`, a contradiction, closed by
+`nlinarith`. In the guide's notation with `Δ = h − R − D_F`, this is the step
+`Δ − S ≤ h / (2(n + 2)) + 1` against `Δ ≥ h / (n + 2)`, forcing
+`h ≤ 2(n + 2)(S + 1)`, against `h ≥ M + 1`. The reading edition is
+`contradiction_of_height_gap` at
+`Edition/P/Arithmetic/L/LocalHeightBoundsAndIteration.lean:251`.
+
+### Un-inspected upstream dependencies (explicit disclosure)
+
+This translation verifies every cited line above directly from the recovered
+source, but the following inputs are used as black boxes at the cited call
+sites. Their own proofs were not inspected here:
+
+- The supply of `u`: `w939350` at `P.M44300:329–330`, including the transport
+  packages `w942800` and `w573938` and the hypotheses they consume
+  (`w529567`, `hsum`, `w552858`).
+- The dichotomy alternative `w833760` and the selected-coordinate recovery
+  `w573381.1`, used at `P.M44300:332–347`.
+- The formal-curve data components `(hf i).1` and `(hf i).2`, used in the
+  rewrites at `P.M44300:348–365`.
+- The finite-place package `w169087` producing `w360535 x₀ v₁ G`.
+- The proof of the imported estimate `w152924` beyond its statement at
+  `P.M44300:108–112`. The reading-edition statement is
+  `tangent_height_le_of_single_row` at
+  `Edition/P/Arithmetic/L/LocalHeightBoundsAndIteration.lean:113`.
+<!-- passage-translation:end -->
+
 ## Project 02 · two routes from small radical to contradiction
 
 Both arguments use the family of estimates `w482458` assembled in `P.M21881 9–10`. They use different integral coordinates and draw different conclusions from reduction at a prime.
