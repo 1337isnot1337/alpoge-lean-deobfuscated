@@ -27,9 +27,9 @@ theorem integral_mFourier_mul_conj (m n : Fin 2 → ℤ) :
   rw [hWitness]
   rfl
 
-def normalizeTransport (x : Fin 4 → ℤ) : Fin 2 → ℤ := ![∑ i, x i, ∑ i, x i ^ 3]
+def sumCubeFrequency (x : Fin 4 → ℤ) : Fin 2 → ℤ := ![∑ i, x i, ∑ i, x i ^ 3]
 
-theorem transport_eq_iff (x : Fin 4 → ℤ) (s c : ℤ) : normalizeTransport x = ![s, c] ↔ ∑ i, x i = s ∧ ∑ i, x i ^ 3 = c := by
+theorem transport_eq_iff (x : Fin 4 → ℤ) (s c : ℤ) : sumCubeFrequency x = ![s, c] ↔ ∑ i, x i = s ∧ ∑ i, x i ^ 3 = c := by
   constructor
   · intro h
     exact ⟨congrFun h 0, congrFun h 1⟩
@@ -45,20 +45,20 @@ theorem prod_mFourier_eq_mFourier_sum {ι : Type*} (s : Finset ι) (w : ι → F
 
 theorem cubic_sum_pow_four_expand (I : Finset ℤ) (a : ℤ → ℂ) (t : UnitAddTorus (Fin 2)) :
     cubicWeylSum I a t ^ 4 = ∑ x ∈ Fintype.piFinset (fun _ : Fin 4 => I),
-      (∏ i, a (x i)) * mFourier (normalizeTransport x) t := by
+      (∏ i, a (x i)) * mFourier (sumCubeFrequency x) t := by
   rw [cubicWeylSum, ← Fin.prod_const, prod_univ_sum]
   refine sum_congr rfl fun x _ => ?_
   rw [prod_mul_distrib, prod_mFourier_eq_mFourier_sum]
   congr 2
 
-theorem integral_abs_sub_eq_twice_sum_rel (I : Finset ℤ) (a : ℤ → ℂ) :
+theorem eighth_moment_eq_sum_matching_frequencies (I : Finset ℤ) (a : ℤ → ℂ) :
     ((∫ t, ‖cubicWeylSum I a t‖ ^ 8 : ℝ) : ℂ) = ∑ x ∈ Fintype.piFinset (fun _ : Fin 4 => I),
       ∑ y ∈ Fintype.piFinset (fun _ : Fin 4 => I),
-        (∏ i, a (x i)) * conj (∏ i, a (y i)) * (if normalizeTransport y = normalizeTransport x then 1 else 0) := by
+        (∏ i, a (x i)) * conj (∏ i, a (y i)) * (if sumCubeFrequency y = sumCubeFrequency x then 1 else 0) := by
   rw [← integral_complex_ofReal]
   have h : ∀ t, ((‖cubicWeylSum I a t‖ ^ 8 : ℝ) : ℂ) = ∑ x ∈ Fintype.piFinset (fun _ : Fin 4 => I),
       ∑ y ∈ Fintype.piFinset (fun _ : Fin 4 => I),
-        (∏ i, a (x i)) * conj (∏ i, a (y i)) * (mFourier (normalizeTransport x) t * conj (mFourier (normalizeTransport y) t)) := by
+        (∏ i, a (x i)) * conj (∏ i, a (y i)) * (mFourier (sumCubeFrequency x) t * conj (mFourier (sumCubeFrequency y) t)) := by
     intro t
     rw [show ‖cubicWeylSum I a t‖ ^ 8 = ‖cubicWeylSum I a t ^ 4‖ ^ 2 by rw [norm_pow, ← pow_mul]]
     rw [Complex.ofReal_pow, ← Complex.mul_conj', cubic_sum_pow_four_expand, map_sum, sum_mul_sum]
@@ -83,9 +83,9 @@ theorem eighth_moment_energy_identity_holds : EighthMomentEnergyIdentity := by
   intro I a R hR
   set S := Fintype.piFinset fun _ : Fin 4 => I with hS
   set c : (Fin 4 → ℤ) → ℂ := fun x => ∏ i, a (x i) with hc
-  have hCount : ∀ x, ((S.filter fun y => normalizeTransport y = normalizeTransport x).card : ℝ) ≤ R := by
+  have hCount : ∀ x, ((S.filter fun y => sumCubeFrequency y = sumCubeFrequency x).card : ℝ) ≤ R := by
     intro x
-    have h : S.filter (fun y => normalizeTransport y = normalizeTransport x) =
+    have h : S.filter (fun y => sumCubeFrequency y = sumCubeFrequency x) =
         S.filter (fun y => ∑ i, y i = ∑ i, x i ∧ ∑ i, y i ^ 3 = ∑ i, x i ^ 3) :=
       filter_congr fun y _ => transport_eq_iff y _ _
     rw [h]
@@ -95,31 +95,31 @@ theorem eighth_moment_energy_identity_holds : EighthMomentEnergyIdentity := by
     rw [hS, ← prod_univ_sum (t := fun _ : Fin 4 => I) (f := fun _ n => ‖a n‖ ^ 2), Fin.prod_const,
       coeffL2NormSq]
   have hle : ∫ t, ‖cubicWeylSum I a t‖ ^ 8 ≤
-      ∑ x ∈ S, ∑ y ∈ S, if normalizeTransport y = normalizeTransport x then ‖c x‖ * ‖c y‖ else 0 := by
-    have h1 := congrArg norm (integral_abs_sub_eq_twice_sum_rel I a)
+      ∑ x ∈ S, ∑ y ∈ S, if sumCubeFrequency y = sumCubeFrequency x then ‖c x‖ * ‖c y‖ else 0 := by
+    have h1 := congrArg norm (eighth_moment_eq_sum_matching_frequencies I a)
     rw [Complex.norm_real, Real.norm_of_nonneg (integral_nonneg fun t => by positivity)] at h1
     rw [h1]
     refine (norm_sum_le _ _).trans (sum_le_sum fun x _ => (norm_sum_le _ _).trans
       (le_of_eq (sum_congr rfl fun y _ => ?_)))
     split_ifs <;> simp [hc]
-  have h2 : 2 * ∑ x ∈ S, ∑ y ∈ S, (if normalizeTransport y = normalizeTransport x then ‖c x‖ * ‖c y‖ else 0) ≤
-      ∑ x ∈ S, ∑ y ∈ S, (if normalizeTransport y = normalizeTransport x then ‖c x‖ ^ 2 else 0) +
-        ∑ x ∈ S, ∑ y ∈ S, (if normalizeTransport x = normalizeTransport y then ‖c y‖ ^ 2 else 0) := by
+  have h2 : 2 * ∑ x ∈ S, ∑ y ∈ S, (if sumCubeFrequency y = sumCubeFrequency x then ‖c x‖ * ‖c y‖ else 0) ≤
+      ∑ x ∈ S, ∑ y ∈ S, (if sumCubeFrequency y = sumCubeFrequency x then ‖c x‖ ^ 2 else 0) +
+        ∑ x ∈ S, ∑ y ∈ S, (if sumCubeFrequency x = sumCubeFrequency y then ‖c y‖ ^ 2 else 0) := by
     rw [mul_sum, ← sum_add_distrib]
     refine sum_le_sum fun x _ => ?_
     rw [mul_sum, ← sum_add_distrib]
     refine sum_le_sum fun y _ => ?_
-    by_cases h : normalizeTransport y = normalizeTransport x
+    by_cases h : sumCubeFrequency y = sumCubeFrequency x
     · simp only [h, ↓reduceIte]
       nlinarith [sq_nonneg (‖c x‖ - ‖c y‖)]
     · simp [h, Ne.symm h]
-  have hA : ∑ x ∈ S, ∑ y ∈ S, (if normalizeTransport y = normalizeTransport x then ‖c x‖ ^ 2 else 0) ≤ R * coeffL2NormSq I a ^ 4 := by
+  have hA : ∑ x ∈ S, ∑ y ∈ S, (if sumCubeFrequency y = sumCubeFrequency x then ‖c x‖ ^ 2 else 0) ≤ R * coeffL2NormSq I a ^ 4 := by
     rw [← hMass, mul_sum]
     refine sum_le_sum fun x _ => ?_
     rw [← sum_filter, sum_const, nsmul_eq_mul]
     exact mul_le_mul_of_nonneg_right (hCount x) (by positivity)
-  have hB : ∑ x ∈ S, ∑ y ∈ S, (if normalizeTransport x = normalizeTransport y then ‖c y‖ ^ 2 else 0) =
-      ∑ x ∈ S, ∑ y ∈ S, (if normalizeTransport y = normalizeTransport x then ‖c x‖ ^ 2 else 0) := sum_comm
+  have hB : ∑ x ∈ S, ∑ y ∈ S, (if sumCubeFrequency x = sumCubeFrequency y then ‖c y‖ ^ 2 else 0) =
+      ∑ x ∈ S, ∑ y ∈ S, (if sumCubeFrequency y = sumCubeFrequency x then ‖c x‖ ^ 2 else 0) := sum_comm
   linarith
 
 end ArithmeticCore.IntegralPointCounting2.SumCubeCounting

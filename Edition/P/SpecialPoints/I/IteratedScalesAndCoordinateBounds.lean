@@ -92,17 +92,17 @@ class polyQbar (K : Type) [Field K] (s : Sc) {α β : Type} [FiniteCoords K α] 
 variable (K β) in
 class UniformizationHoms [AddCommGroup β] : Prop where add : ∀ x y : β, FiniteCoords.e (K := K) (x + y) = FiniteCoords.e x + FiniteCoords.e y
 variable (K E) in
-class boundedStrip [CommRing E] : Prop extends UniformizationHoms K E where
+class generatedSubalgebra [CommRing E] : Prop extends UniformizationHoms K E where
   prod : ∀ {α ι : Type} [FiniteCoords K α] {R : ℕ}, ContainsSpecialLinear2 R → lexKey K α ≤ R → ∀ {t : Finset ι} {f : ι → α → E}, t.card ≤ R → (∀ i ∈ t, ArithmeticCompatibleForms K R (f i)) →
     ArithmeticCompatibleForms K (scale2^[28] R) fun a => ∏ i ∈ t, f i a
   al : ∀ {R : ℕ} {z : E}, ContainsSpecialLinear2 R → flagWeightsSatisfy R z → hasBoundedCoords K (scale2^[8] R) z
   la : ∀ {R : ℕ} {z : E}, ContainsSpecialLinear2 R → hasBoundedCoords K R z → flagWeightsSatisfy (scale2^[8] R) z
-instance : boundedStrip K K where
+instance : generatedSubalgebra K K where
   add _ _ := rfl
   prod _ n _ _ c h := mono (abelianProd n c h) (iterated_scale_mono (by omega) _)
   al _ h _ := alg_bound_mono h (ground_le_iterated_scale _ _)
   la _ h := alg_bound_mono (h ()) (ground_le_iterated_scale _ _)
-instance : boundedStrip ℝ ℂ where
+instance : generatedSubalgebra ℝ ℂ where
   add _ _ := funext fun j => by fin_cases j <;> rfl
   prod b n _ _ := complex_prod_over_real b n
   al b := real_coordinates_of_complex_bound b
@@ -121,15 +121,15 @@ instance mk' {a : α} {b : β} [h : smallCols K s a i] [h' : smallCols K s b j] 
 instance (priority := 100) map_mem2 [Fintype σ] {b : σ → β} {x : σ} [h : smallCols K s b i] : smallCols K s (b x) i := ⟨fun y => h.al (x, y)⟩
 instance (priority := 100) row [Fintype σ] [Fintype τ] {b : Matrix σ τ β} {x : σ} [h : smallCols K s b i] : smallCols K s (b x : τ → β) i :=
   ⟨fun y => h.al (x, y)⟩
-instance inv2 [Field E] [r : boundedStrip K E] {z : E} [h : smallCols K s z i] : smallCols K s z⁻¹ (i + 1) :=
+instance inv2 [Field E] [r : generatedSubalgebra K E] {z : E} [h : smallCols K s z i] : smallCols K s z⁻¹ (i + 1) :=
   ⟨fun y => alg_bound_mono (r.al ((s.exists_model_with_given_periods i).trans (ground_le_iterated_scale 8 _)) (bounded_inv (r.la (s.exists_model_with_given_periods i) h.al)) y) (s.intStep i 16)⟩
-variable [CommRing E] [r : boundedStrip K E]
+variable [CommRing E] [r : generatedSubalgebra K E]
 theorem of_dist_le2 {z : E} (h : flagWeightsSatisfy (s.affineLineGrading i) z) : smallCols K s z (i + 1) := ⟨fun y => alg_bound_mono (r.al (s.exists_model_with_given_periods i) h y) (s.intStep i 8)⟩
 instance int {c : ℤ} [h : levelPowerOperator s c.natAbs i] : smallCols K s (c : E) (i + 1) := of_dist_le2 (of_int_cast_abs_le ((Int.natCast_natAbs c).ge.trans (Int.ofNat_le.2 h.le)) (eq_zero_of_zsmul_eq_zero (s.exists_model_with_given_periods i)))
 instance exists_aux_bound_of_ack_estimates [h : levelPowerOperator s n i] : smallCols K s (n : E) (i + 1) := Int.cast_natCast (R := E) n ▸ int (c := n) (h := h)
 instance one2 : smallCols K s (1 : E) 1 := Nat.cast_one (R := E) ▸ exists_aux_bound_of_ack_estimates (h := ⟨eq_zero_of_zsmul_eq_zero s.hundred_le_lam⟩)
 instance of_nat2 [n.AtLeastTwo] [levelPowerOperator.IsTrueBool (Nat.ble n 65536)] : smallCols K s (no_index (OfNat.ofNat n) : E) 1 := exists_aux_bound_of_ack_estimates (h := .of_nat2)
-instance endoRange [FiniteCoords K ℂ] [boundedStrip K ℂ] : smallCols K s Complex.I 1 := of_dist_le2 (height_bound_of_mul_fourth_pow_eq_one (s.exists_model_with_given_periods 0) 1 (by omega) (by simp))
+instance endoRange [FiniteCoords K ℂ] [generatedSubalgebra K ℂ] : smallCols K s Complex.I 1 := of_dist_le2 (height_bound_of_mul_fourth_pow_eq_one (s.exists_model_with_given_periods 0) 1 (by omega) (by simp))
 end smallCols
 
 end PureShimuraBounds2.K

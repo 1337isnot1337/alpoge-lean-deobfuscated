@@ -13,12 +13,12 @@ noncomputable section
 namespace ArithmeticCore.IntegralPointCounting2.SumCubeCounting
 open UnitAddTorus MeasureTheory
 
-private lemma continuous_cubic_sum (I : Finset ℤ) (a : ℤ → ℂ) : Continuous (cubicWeylSum I a) :=
+private lemma continuous_cubic_weyl_sum (I : Finset ℤ) (a : ℤ → ℂ) : Continuous (cubicWeylSum I a) :=
   continuous_finsetSum _ fun _ _ => continuous_const.mul (mFourier _).continuous
 
 private lemma integrable_norm_pow_eight (I : Finset ℤ) (a : ℤ → ℂ) :
     Integrable fun t => ‖cubicWeylSum I a t‖ ^ 8 :=
-  ((continuous_cubic_sum I a).norm.pow 8).integrable_of_hasCompactSupport
+  ((continuous_cubic_weyl_sum I a).norm.pow 8).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
 
 private lemma cubic_sum_eq_sum_parts {J : ℕ} {I : Finset ℤ} {P : Fin J → Finset ℤ} (a : ℤ → ℂ)
@@ -41,7 +41,7 @@ private lemma norm_sum_pow_eight_le {J : ℕ} (z : Fin J → ℂ) :
       simpa using pow_sum_le_card_mul_sum_pow (s := Finset.univ) (f := fun j => ‖z j‖)
         (fun j _ => norm_nonneg _) 7
 
-theorem partition_eighth_moment_holds : SplitPointCountBoundAt := by
+theorem partition_eighth_moment_holds : EighthMomentPartitionBound := by
   intro J I P a hdisj hsub hcov
   calc ∫ t, ‖cubicWeylSum I a t‖ ^ 8 ≤ ∫ t, (J : ℝ) ^ 7 * ∑ j, ‖cubicWeylSum (P j) a t‖ ^ 8 := by
         refine integral_mono (integrable_norm_pow_eight I a) ?_ fun t => ?_

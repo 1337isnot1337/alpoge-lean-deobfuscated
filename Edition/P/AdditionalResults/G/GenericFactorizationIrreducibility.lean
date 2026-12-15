@@ -102,16 +102,16 @@ lemma nonempty_alg_hom_of_factorization {K : Type*} [CommRing K] [Algebra A K] (
   have key : ∀ (P : MvPolynomial σ K) (side : monomialsUpTo σ n → FactorCoeffVars σ n),
       P.totalDegree ≤ n → (∀ m, ψ (X (side m)) = P.coeff (m : σ →₀ ℕ)) →
       map ψ.toRingHom (genericPoly3 A σ n side) = P := by
-    intro P side hP hValid2
+    intro P side hP hPSide
     ext m
     rw [coeff_map, coeff_generic_poly]
     split_ifs with h
-    · exact hValid2 _
+    · exact hPSide _
     · symm
       by_contra hNonzero
       exact h (mem_monomials_up_to.2 ((le_totalDegree (mem_support_iff.2 hNonzero)).trans hP))
   have hKeyG := key G Sum.inl hG fun m => by simp [ψ]
-  have hLocalCondition2 := key H Sum.inr hH fun m => by simp [ψ]
+  have hKeyApp := key H Sum.inr hH fun m => by simp [ψ]
   have hPsiC : ψ.toRingHom.comp C = algebraMap A K := by
     ext a
     simp
@@ -119,7 +119,7 @@ lemma nonempty_alg_hom_of_factorization {K : Type*} [CommRing K] [Algebra A K] (
   have hle : factorizationIdeal F n ≤ RingHom.ker ψ.toRingHom := by
     refine (Ideal.span_le (I := RingHom.ker ψ.toRingHom)).2 ?_
     rintro _ ⟨m, rfl⟩
-    rw [SetLike.mem_coe, RingHom.mem_ker, ← coeff_map, map_sub, map_mul, hKeyG, hLocalCondition2, map_map,
+    rw [SetLike.mem_coe, RingHom.mem_ker, ← coeff_map, map_sub, map_mul, hKeyG, hKeyApp, map_map,
       hPsiC, hGH, sub_self]
     simp
   exact hle hx
@@ -158,15 +158,15 @@ theorem exists_irreducible_specialization {A σ : Type*} (Ω : Type*) [CommRing 
   have hF0 : F ≠ 0 := by
     rintro rfl
     exact hF.ne_zero (map_zero _)
-  obtain ⟨m, hLeading2, hm⟩ := Finset.exists_mem_eq_sup F.support (support_nonempty.2 hF0)
+  obtain ⟨m, hmSupp, hm⟩ := Finset.exists_mem_eq_sup F.support (support_nonempty.2 hF0)
     (fun s => s.sum fun _ e => e)
-  have hMulLe : (m.sum fun _ e => e) = d := hm.symm
+  have hDegSum : (m.sum fun _ e => e) = d := hm.symm
   set c := F.coeff m
-  have hc : c ≠ 0 := mem_support_iff.1 hLeading2
-  have hConstCoords : algebraMap A Ω c ≠ 0 := fun h => hc (hinj (by rw [h, map_zero]))
-  have hDegree7 : (map (algebraMap A Ω) F).totalDegree = d := total_degree_map_eq_of_top_coeff _ F m hMulLe hConstCoords
-  have hBasicBound : 0 < d := by
-    rw [← hDegree7, Nat.pos_iff_ne_zero]
+  have hc : c ≠ 0 := mem_support_iff.1 hmSupp
+  have hcMapNe : algebraMap A Ω c ≠ 0 := fun h => hc (hinj (by rw [h, map_zero]))
+  have hTotalDegMap : (map (algebraMap A Ω) F).totalDegree = d := total_degree_map_eq_of_top_coeff _ F m hDegSum hcMapNe
+  have hDPos : 0 < d := by
+    rw [← hTotalDegMap, Nat.pos_iff_ne_zero]
     exact fun h => hF.not_isUnit (isUnit_of_ne_zero_totalDegree_zero hF.ne_zero h)
   have hempty : IsEmpty (FactorizationAlgebra F (d - 1) →ₐ[A] Ω) := by
     refine ⟨fun φ => ?_⟩
@@ -174,7 +174,7 @@ theorem exists_irreducible_specialization {A σ : Type*} (Ω : Type*) [CommRing 
     have hGNonneg : G ≠ 0 := by rintro rfl; exact hF.ne_zero (by rw [← hGH, zero_mul])
     have hHNonneg : H ≠ 0 := by rintro rfl; exact hF.ne_zero (by rw [← hGH, mul_zero])
     have hsum := totalDegree_mul_of_isDomain hGNonneg hHNonneg
-    rw [hGH, hDegree7] at hsum
+    rw [hGH, hTotalDegMap] at hsum
     rcases hF.isUnit_or_isUnit hGH.symm with hu | hu <;>
       · rw [total_degree_eq_zero_of_is_unit hu] at hsum
         omega
@@ -183,24 +183,24 @@ theorem exists_irreducible_specialization {A σ : Type*} (Ω : Type*) [CommRing 
   refine ⟨c * a₁, fun h => ?_, fun k _ _ hk => ?_⟩
   · have := congrArg (algebraMap A Ω) h
     rw [map_mul, map_zero] at this
-    exact mul_ne_zero hConstCoords (fun h' => ha₁ (hinj (by rw [h', map_zero]))) this
+    exact mul_ne_zero hcMapNe (fun h' => ha₁ (hinj (by rw [h', map_zero]))) this
   rw [map_mul] at hk
-  have hHeightBound : algebraMap A k c ≠ 0 := left_ne_zero_of_mul hk
+  have hcKNe : algebraMap A k c ≠ 0 := left_ne_zero_of_mul hk
   have hA1Ne : algebraMap A k a₁ ≠ 0 := right_ne_zero_of_mul hk
-  have hdk : (map (algebraMap A k) F).totalDegree = d := total_degree_map_eq_of_top_coeff _ F m hMulLe hHeightBound
+  have hdk : (map (algebraMap A k) F).totalDegree = d := total_degree_map_eq_of_top_coeff _ F m hDegSum hcKNe
   have hP0 : map (algebraMap A k) F ≠ 0 := by
     intro h
     rw [h, totalDegree_zero] at hdk
     omega
-  refine ⟨not_is_unit_of_total_degree_pos (hdk ▸ hBasicBound), fun G H hGH => ?_⟩
+  refine ⟨not_is_unit_of_total_degree_pos (hdk ▸ hDPos), fun G H hGH => ?_⟩
   by_contra hNonzero
   rw [not_or] at hNonzero
   have hGNonneg : G ≠ 0 := by rintro rfl; exact hP0 (by rw [hGH, zero_mul])
   have hHNonneg : H ≠ 0 := by rintro rfl; exact hP0 (by rw [hGH, mul_zero])
   have hsum := totalDegree_mul_of_isDomain hGNonneg hHNonneg
   rw [← hGH, hdk] at hsum
-  have hGPos : G.totalDegree ≠ 0 := fun h => hNonzero.1 (isUnit_of_ne_zero_totalDegree_zero hGNonneg h)
-  have hPositive : H.totalDegree ≠ 0 := fun h => hNonzero.2 (isUnit_of_ne_zero_totalDegree_zero hHNonneg h)
+  have hGDegNe : G.totalDegree ≠ 0 := fun h => hNonzero.1 (isUnit_of_ne_zero_totalDegree_zero hGNonneg h)
+  have hHDegNe : H.totalDegree ≠ 0 := fun h => hNonzero.2 (isUnit_of_ne_zero_totalDegree_zero hHNonneg h)
   obtain ⟨φ⟩ := nonempty_alg_hom_of_factorization F (d - 1) G H hGH.symm (by omega) (by omega)
   apply hA1Ne
   rw [← φ.commutes, hA1Spec2, map_zero]

@@ -36,15 +36,15 @@ theorem smooth_of_derivation_stable_ideals {k P C ι : Type*} [CommRing k] [Comm
         change φ (E' i f) = 0
         rw [hFirstEst2, show φ f = 0 from hf, map_zero])
       hs
-  have hIndexJ : J₀.map φ = ⊤ := by
+  have hMapTop : J₀.map φ = ⊤ := by
     refine hT _ (fun i c hc ↦ ?_) ?_
     · obtain ⟨s, hs, rfl⟩ := (Ideal.mem_map_iff_of_surjective φ hφ).mp hc
       rw [← hFirstEst2]
       exact Ideal.mem_map_of_mem φ (hJ₀ i s hs)
-    · obtain ⟨c, hc, hCLogT⟩ := exists_lifting_of_smooth_localization (P := P) hφ' T C'
-      exact ⟨_, hCLogT, Ideal.mem_map_of_mem φ hc⟩
+    · obtain ⟨c, hc, hcEq⟩ := exists_lifting_of_smooth_localization (P := P) hφ' T C'
+      exact ⟨_, hcEq, Ideal.mem_map_of_mem φ hc⟩
   obtain ⟨s, hs, hs1⟩ := (Ideal.mem_map_iff_of_surjective φ hφ).mp
-    (hIndexJ ▸ Submodule.mem_top : (1 : C) ∈ J₀.map φ)
+    (hMapTop ▸ Submodule.mem_top : (1 : C) ∈ J₀.map φ)
   have h1 : (1 : MvPolynomial (Fin n) P) ∈ J₀ := by
     have hI : 1 - s ∈ I := by
       change φ (1 - s) = 0

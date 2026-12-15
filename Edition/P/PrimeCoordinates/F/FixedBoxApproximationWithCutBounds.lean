@@ -75,15 +75,15 @@ theorem _root_.ArithmeticCore.Scales.exists_fixed_box_with_cut_bound : ∃ z : W
   have hApproxY : PrimePowerApproximation s E₂ (lift2 B.Y) := ⟨hESecondLaw, by linarith⟩
   have hSampleApprox : ∀ v : Fin 3, PrimePowerApproximation s (linearCombo E₁ E₂ (sampleDegrees v)) (lift2 (shiftedX B (sampleDegrees v))) := fun v =>
     ⟨(nondegenerate_pair_iff.1 (nondegenerate_line_point_pair hE _)).1, by linarith [sz.linePoint_shift_error_le B p₁ p₂ (sampleDegrees_le_six v)]⟩
-  obtain ⟨z, hFixedPair, controlled_approx_of_same_point⟩ := ArithmeticCore.Scales.exists_fixed_box_approximation ok hj B sz mid ⟨(nondegenerate_pair_iff.1 hE).1, by linarith⟩ hApproxY
-  refine ⟨z, hFixedPair, controlled_approx_of_same_point, fun π e γ Q he hπ hπ' hγ hQ E hat => ?_⟩
+  obtain ⟨z, hzMem, controlled_approx_of_same_point⟩ := ArithmeticCore.Scales.exists_fixed_box_approximation ok hj B sz mid ⟨(nondegenerate_pair_iff.1 hE).1, by linarith⟩ hApproxY
+  refine ⟨z, hzMem, controlled_approx_of_same_point, fun π e γ Q he hπ hπ' hγ hQ E hat => ?_⟩
   set u := cutBoxAtSix (upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam) B z
-  have hFixedU : Invariant2 (pair2 B.X B.Y) u := fixed_cut_three_point hp uXY.1 (fun v => fixedByStabilizer_shift_action B hFixedPair _) _
+  have hFixedU : Invariant2 (pair2 B.X B.Y) u := fixed_cut_three_point hp uXY.1 (fun v => fixedByStabilizer_shift_action B hzMem _) _
   set cutAtSix := cutThreePointAtSix (upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam) fun v => yh (linearCombo E₁ E₂ (sampleDegrees v)) ⊞₂ s.lambdaNNReal • T.G j E₂ with hBoundE2
   have hSampleFixed : ∀ v : Fin 3, Invariant2 (pair2 E₁ E₂) (yh (linearCombo E₁ E₂ (sampleDegrees v)) ⊞₂ s.lambdaNNReal • T.G j E₂) := fun v =>
     fixed_box (fixedByStabilizer_yh_linePoint mid hE _) (fixed_smul (((T.up_symmetric j hj.le).eqv.perm_apply_eq_of_fixes_torsion hESecondLaw).mono (snd_factors_through_pair _ _)) _)
   have close : dist cutAtSix u ≤ 3 * e := by
-    refine (dist_cut_three_point_le_sum hp hE.1 uXY.1 hSampleFixed (fun v => fixedByStabilizer_shift_action B hFixedPair _) _).trans
+    refine (dist_cut_three_point_le_sum hp hE.1 uXY.1 hSampleFixed (fun v => fixedByStabilizer_shift_action B hzMem _) _).trans
       ((Finset.sum_le_card_nsmul _ _ e fun v _ => ?_).trans_eq (by simp))
     have := (controlled_approx_of_same_point _ _ (sz.approx_shiftedX_rename_inv B (hSampleApprox v)) (sz.approx_Y_rename_inv B hApproxY (sampleDegrees v))).trans he
     rwa [← _root_.dist_smul (B.g (sampleDegrees v)), smul_box2, smul_comm (B.g _), mid.eqv _ _ ((hSampleApprox v).1.rename2 _),

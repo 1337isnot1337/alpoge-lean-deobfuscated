@@ -67,11 +67,11 @@ theorem _root_.ArithmeticCore.Scales.graded_approximation_succ (C₁ : ℝ) {j :
   refine ⟨a' + 3 + 6, by omega, fun c hOffNe => ?_⟩
   obtain ⟨c', hConstPos, hDouble⟩ := ArithmeticCore.Scales.approximable_levelStep_sub_inv (n := n) hA h₀ C₁ (κ := a' + 3) (by omega) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   obtain ⟨M, hConstantPos, hM⟩ := ArithmeticCore.Scales.exists_iteration_degree_exponent n h₀ C₁ c c' (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
-  refine ⟨M + 1, by omega, fun hT0 hT => ?_⟩
+  refine ⟨M + 1, by omega, fun horizon hT => ?_⟩
   filter_upwards [hDouble,
     hM,
     hT,
-    ArithmeticCore.Scales.approximable_G_near_startRadius (n := n) h₀ hj hT0 hA (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.Scales.approximable_G_near_startRadius (n := n) h₀ hj horizon hA (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_mul_J_le_geometric_growth C₁,
     ArithmeticCore.Scales.eventually_ceil_pow_bounds (κ := a' + 3) (by omega),
     ArithmeticCore.Scales.eventually_scaled_iteration_error_le (n := n) (Nat.zero_lt_of_lt hj) (a' + 3),

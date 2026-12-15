@@ -77,15 +77,15 @@ theorem ratio_integral_of_separating_valuation : RatioIntegralityFromValuations 
   intro place K _ _ κ hfg c s δ D hδ hD ξ B₀ h₀
   change (logDerivativeMatrix D (ξ ∘ B₀)).det ≠ 0 at h₀
   by_contra hρ
-  have hAdjoinFG : (Algebra.adjoin κ (Set.range fun B : Fin s → Fin c ⊕ Fin s =>
+  have hAdjoinProperty : (Algebra.adjoin κ (Set.range fun B : Fin s → Fin c ⊕ Fin s =>
       logJacobian2 D (ξ ∘ B) / logJacobian2 D (ξ ∘ B₀))).FG := by
     classical
     rw [← Set.image_univ, ← Finset.coe_univ, ← Finset.coe_image]
     exact Subalgebra.fg_adjoin_finset _
-  obtain ⟨O, hInO, hRhoMembership, hO⟩ := place K κ hfg _ hAdjoinFG _ hρ
+  obtain ⟨O, hPlaceAux, hPlaceProperty, hO⟩ := place K κ hfg _ hAdjoinProperty _ hρ
   choose E hEMem4 hEMaps using fun a => hO (δ a) (hδ a)
   choose C hC using fun a => (Submodule.mem_span_range_iff_exists_fun K).1 (hD (E a) (hEMem4 a))
-  have hDetAux4 := det_eq_mul_of_column_decomposition (logDerivativeMatrix (Sum.elim δ D) ξ) (Matrix.of fun i a => (δ a - E a) (ξ i) / ξ i) (logDerivativeMatrix D ξ)
+  have hMatrixRelation := det_eq_mul_of_column_decomposition (logDerivativeMatrix (Sum.elim δ D) ξ) (Matrix.of fun i a => (δ a - E a) (ξ i) / ξ i) (logDerivativeMatrix D ξ)
     (Matrix.of fun i k => ((logDerivativeMatrix D (ξ ∘ B₀)).updateRow k (logDerivativeMatrix D ξ i)).det / (logDerivativeMatrix D (ξ ∘ B₀)).det)
     (logDerivativeMatrix D (ξ ∘ B₀)) (Matrix.of C)
     (by
@@ -105,13 +105,13 @@ theorem ratio_integral_of_separating_valuation : RatioIntegralityFromValuations 
     cases j with
     | inl a => exact hEMaps a (ξ i)
     | inr k =>
-      refine hInO _ (Algebra.subset_adjoin ⟨Function.update B₀ k i, ?_⟩)
+      refine hPlaceAux _ (Algebra.subset_adjoin ⟨Function.update B₀ k i, ?_⟩)
       change (logDerivativeMatrix D (ξ ∘ Function.update B₀ k i)).det / (logDerivativeMatrix D (ξ ∘ B₀)).det = _
       rw [logDerivativeMatrix_updateRow]
       rfl
-  apply hRhoMembership
+  apply hPlaceProperty
   change (logDerivativeMatrix (Sum.elim δ D) ξ).det / (logDerivativeMatrix D (ξ ∘ B₀)).det ∈ O
-  rw [hDetAux4, mul_div_cancel_right₀ _ h₀]
+  rw [hMatrixRelation, mul_div_cancel_right₀ _ h₀]
   exact hmem
 
 end ArithmeticCore.V.LogJacobianBounds

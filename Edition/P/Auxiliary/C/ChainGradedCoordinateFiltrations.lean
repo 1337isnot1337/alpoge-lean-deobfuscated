@@ -38,7 +38,7 @@ theorem matrix_block_sup (S T : J → M.Sub ι) : matrixBlock S ⊔ matrixBlock 
   exact Submodule.mem_sup.2 ⟨fun p => a p.2.2 p.1, mem_matrix_block_iff.2 ha, fun p => b p.2.2 p.1, mem_matrix_block_iff.2 hb,
     funext fun p => congrFun (e p.2.2) p.1⟩
 
-theorem stack_power_eq_matrix_block (U : J → M.Sub Unit) : (Sub.stack U).importedIteratedJumpAckermannBound ι = matrixBlock fun j => (U j).pow ι :=
+theorem stack_power_eq_matrix_block (U : J → M.Sub Unit) : (Sub.stack U).rowProductSubmodule ι = matrixBlock fun j => (U j).pow ι :=
   Sub.ext fun x => by
     simp only [mem_product_iff, mem_pi2, mem_matrix_block_iff, mem_step_iff_fixed]
     exact forall_comm

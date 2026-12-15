@@ -1,7 +1,6 @@
 /- Reading edition
-Defines integer recurrence polynomials, recurrence satisfaction, exponential-polynomial
-values, integral elements with bounded conjugates, eventual periodicity of zeros, and
-explicit nested constants bounding those zeros.
+Defines periodicity of the zero predicate strictly beyond a cutoff. The first-zero search
+bound adds one period to the cutoff, leaving room for every residue class.
 -/
 
 module

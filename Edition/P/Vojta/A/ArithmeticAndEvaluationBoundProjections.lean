@@ -17,7 +17,7 @@ include h
 
 theorem arithmetic : Size2.ArithmeticSizeBounds G := h.1
 
-theorem independence : Size2.IndependentSectionsOfPeriodBounds G := h.2.1
+theorem independence : Size2.QuotientClosure G := h.2.1
 
 theorem dependent : Size2.HasTranscendenceBound G := h.2.2.1
 

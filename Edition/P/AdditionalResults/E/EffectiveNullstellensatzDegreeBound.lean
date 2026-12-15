@@ -27,8 +27,8 @@ private lemma inIdealWithDegree.zero7 (d : ℕ) : inIdealWithDegree c d 0 :=
 private lemma inIdealWithDegree.add {d : ℕ} {p q : MvPolynomial σ K} (hp : inIdealWithDegree c d p)
     (hq : inIdealWithDegree c d q) : inIdealWithDegree c d (p + q) := by
   obtain ⟨H, hH, rfl⟩ := hp
-  obtain ⟨H', hHReal, rfl⟩ := hq
-  exact ⟨H + H', fun i => (totalDegree_add _ _).trans (max_le (hH i) (hHReal i)), by
+  obtain ⟨H', hHPrimeDeg, rfl⟩ := hq
+  exact ⟨H + H', fun i => (totalDegree_add _ _).trans (max_le (hH i) (hHPrimeDeg i)), by
     simp [mul_add, Finset.sum_add_distrib]⟩
 
 private lemma inIdealWithDegree.mono {d e : ℕ} {p : MvPolynomial σ K} (hp : inIdealWithDegree c d p) (hde : d ≤ e) :
@@ -95,12 +95,12 @@ private lemma inIdealWithDegree.aeval_sub2 {ι : Type} [Fintype ι] {G : ℕ} {a
     inIdealWithDegree c (q.totalDegree * G) (aeval a q - aeval b q) := by
   simp only [aeval_def, eval₂_eq', ← Finset.sum_sub_distrib, ← mul_sub]
   refine inIdealWithDegree.sum2 _ _ fun d hd => ?_
-  have hqAux : (∑ j, d j) ≤ q.totalDegree := by
+  have hSumLe : (∑ j, d j) ≤ q.totalDegree := by
     have := le_totalDegree hd
     rwa [Finsupp.sum_fintype _ _ (fun _ => rfl)] at this
   have := ((inIdealWithDegree.prod_pow_sub hab ha hb d Finset.univ).mul_left2
     (totalDegree_C (q.coeff d)).le).mono (show 0 + (∑ j, d j) * G ≤ q.totalDegree * G by
-      simpa using Nat.mul_le_mul_right G hqAux)
+      simpa using Nat.mul_le_mul_right G hSumLe)
   simpa [MvPolynomial.algebraMap_eq] using this
 
 
@@ -198,7 +198,7 @@ private lemma adjoin_scaled_eq_top {K ι κ : Type} [Field K] [Fintype κ] (f u 
       ι ⊕ κ → MvPolynomial (Option ι) K)) = ⊤ := by
   set S := Algebra.adjoin K (Set.range (Sum.elim (fun l => X (some l)) (fun i => X none * rename some (f i)) :
       ι ⊕ κ → MvPolynomial (Option ι) K))
-  have hRename : ∀ p : MvPolynomial ι K, rename some p ∈ S := by
+  have hRenameMem : ∀ p : MvPolynomial ι K, rename some p ∈ S := by
     intro p
     induction p using MvPolynomial.induction_on with
     | C a => simpa using S.algebraMap_mem a
@@ -215,7 +215,7 @@ private lemma adjoin_scaled_eq_top {K ι κ : Type} [Field K] [Fintype κ] (f u 
       calc (X none : MvPolynomial (Option ι) K) = X none * rename some (∑ i, u i * f i) := by simp [hu]
         _ = _ := by rw [map_sum, Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ => by simp; ring
     rw [this]
-    exact S.sum_mem fun i _ => S.mul_mem (hRename _) (Algebra.subset_adjoin ⟨Sum.inr i, rfl⟩)
+    exact S.sum_mem fun i _ => S.mul_mem (hRenameMem _) (Algebra.subset_adjoin ⟨Sum.inr i, rfl⟩)
 
 private lemma card_eq_of_noether_normalization {K σ : Type} [Field K] [Fintype σ] {n : ℕ}
     {ψ : Fin n → MvPolynomial σ K} (hψ : AlgebraicIndependent K ψ)
@@ -278,31 +278,31 @@ private lemma span_element_decomposition {ι : Type} [Fintype ι] {g : ℕ} (f :
       exact Finset.sum_congr rfl fun i _ => by rw [smul_eq_C_mul, mul_comm]
 
 theorem effective_nullstellensatz : NullstellensatzOfNormalizationAndDependence := by
-  intro hLocalData8 hConstBound3 K ι κ _ _ _ _ g f hf hZeroTerm
+  intro hNormalization hVanishPoly K ι κ _ _ _ _ g f hf hfAux
   classical
-  obtain ⟨u, hu⟩ := exists_cofactors_of_no_common_zero f hZeroTerm
-  obtain ⟨n, ψ, hind, hSpan, hint⟩ := hLocalData8 K (MvPolynomial (Option ι) K) (ι ⊕ κ) (variablesAndScaledGenerators f)
+  obtain ⟨u, hu⟩ := exists_cofactors_of_no_common_zero f hfAux
+  obtain ⟨n, ψ, hind, hPsiSpec, hint⟩ := hNormalization K (MvPolynomial (Option ι) K) (ι ⊕ κ) (variablesAndScaledGenerators f)
     (adjoin_scaled_eq_top f u hu)
   have hn : n = Fintype.card (Option ι) := card_eq_of_noether_normalization hind hint
-  choose hPsiDegree ℓ hℓ hPsiBound3 using fun j => span_element_decomposition f hf (hSpan j)
+  choose hPsiDegree ℓ hℓ hPsiBound3 using fun j => span_element_decomposition f hf (hPsiSpec j)
   let e : Option ι ≃ Fin n := Fintype.equivFinOfCardEq hn.symm
-  obtain ⟨W, hWNeZero, hTotalDegLe, hScale3⟩ := hConstBound3 K (Option ι) (g + 1)
+  obtain ⟨W, hWNeZero, hWDeg2, hWVanish⟩ := hVanishPoly K (Option ι) (g + 1)
     (fun o => o.elim (X none) fun o' => ψ (e o')) (Nat.succ_pos g) (by
       rintro (_ | o)
       · simp [totalDegree_X]
       · exact hPsiDegree _)
   set E := (Fintype.card (Option ι) + 1) * (g + 1) ^ Fintype.card (Option ι) with hE
   set W₂ := rename (Option.map e) W with hW₂
-  have hWNeZero3 : W₂ ≠ 0 := fun h => hWNeZero (rename_injective _ (Option.map_injective e.injective) (by
+  have hW2NeZero : W₂ ≠ 0 := fun h => hWNeZero (rename_injective _ (Option.map_injective e.injective) (by
     rw [← hW₂, h, map_zero]))
-  have hWDeg : W₂.totalDegree ≤ E := (totalDegree_rename_le _ _).trans hTotalDegLe
-  have hWEval : aeval (fun o : Option (Fin n) => o.elim (X none) ψ) W₂ = 0 := by
+  have hW2Deg : W₂.totalDegree ≤ E := (totalDegree_rename_le _ _).trans hWDeg2
+  have hW2Eval : aeval (fun o : Option (Fin n) => o.elim (X none) ψ) W₂ = 0 := by
     have hcomp : ((fun o : Option (Fin n) => o.elim (X none) ψ) ∘ Option.map e) =
         fun o => o.elim (X none) fun o' => ψ (e o') := by
       funext o
       cases o <;> rfl
     rw [hW₂, aeval_rename, hcomp]
-    exact hScale3
+    exact hWVanish
   have heval : ∀ p : MvPolynomial (Option (Fin n)) K,
       (optionEquivLeft K (Fin n) p).eval₂ (aeval ψ).toRingHom (X none) =
         aeval (fun o : Option (Fin n) => o.elim (X none) ψ) p := by
@@ -318,26 +318,26 @@ theorem effective_nullstellensatz : NullstellensatzOfNormalizationAndDependence 
         rw [optionEquivLeft_X_some, Polynomial.eval₂_C, aeval_X]
         exact congrArg _ (aeval_X ψ j)
   obtain ⟨m, hm, hdvd, hRoot5⟩ := exists_monic_min_factor hind (hint.isIntegral (X none))
-    ((heval W₂).trans hWEval)
-  have hDegLe5 : ∀ k ≤ m.natDegree, (m.coeff k).totalDegree + k ≤ E := by
+    ((heval W₂).trans hW2Eval)
+  have hCoeffDegLe : ∀ k ≤ m.natDegree, (m.coeff k).totalDegree + k ≤ E := by
     set m' := (optionEquivLeft K (Fin n)).symm m with hm'
-    have hMDegLe : m'.totalDegree ≤ W₂.totalDegree := by
+    have hDegDvdLe : m'.totalDegree ≤ W₂.totalDegree := by
       obtain ⟨q, hq⟩ := hdvd
-      have hWFactor : W₂ = m' * (optionEquivLeft K (Fin n)).symm q := by
+      have hW2Factor : W₂ = m' * (optionEquivLeft K (Fin n)).symm q := by
         rw [hm', ← map_mul, ← hq, AlgEquiv.symm_apply_apply]
-      have hqPos2 : (optionEquivLeft K (Fin n)).symm q ≠ 0 := fun h => hWNeZero3 (by rw [hWFactor, h, mul_zero])
-      have hm0 : m' ≠ 0 := fun h => hWNeZero3 (by rw [hWFactor, h, zero_mul])
-      rw [hWFactor, totalDegree_mul_of_isDomain hm0 hqPos2]
+      have hQNeZero : (optionEquivLeft K (Fin n)).symm q ≠ 0 := fun h => hW2NeZero (by rw [hW2Factor, h, mul_zero])
+      have hm0 : m' ≠ 0 := fun h => hW2NeZero (by rw [hW2Factor, h, zero_mul])
+      rw [hW2Factor, totalDegree_mul_of_isDomain hm0 hQNeZero]
       omega
     have hcoe : optionEquivLeft K (Fin n) m' = m := AlgEquiv.apply_symm_apply _ _
     intro k hk
-    have hEstimate20 := natDegree_optionEquivLeft K m'
-    rw [hcoe] at hEstimate20
-    have hkm2 : k ≤ m'.totalDegree := (hk.trans_eq hEstimate20).trans (degreeOf_le_totalDegree _ _)
-    have := totalDegree_coeff_optionEquivLeft_add_le K (Fin n) m' k hkm2
+    have hNatDegEq := natDegree_optionEquivLeft K m'
+    rw [hcoe] at hNatDegEq
+    have hkLeDeg : k ≤ m'.totalDegree := (hk.trans_eq hNatDegEq).trans (degreeOf_le_totalDegree _ _)
+    have := totalDegree_coeff_optionEquivLeft_add_le K (Fin n) m' k hkLeDeg
     rw [hcoe] at this
     omega
-  obtain ⟨h, hh, hsum⟩ := degree_bounded_cofactors_of_monic f ψ ℓ hPsiDegree hℓ hPsiBound3 m hm hDegLe5 hRoot5
+  obtain ⟨h, hh, hsum⟩ := degree_bounded_cofactors_of_monic f ψ ℓ hPsiDegree hℓ hPsiBound3 m hm hCoeffDegLe hRoot5
   refine ⟨h, fun i => (hh i).trans (le_of_eq ?_), hsum⟩
   simp only [hE, certificateDegreeBound2, Fintype.card_option]
   ring

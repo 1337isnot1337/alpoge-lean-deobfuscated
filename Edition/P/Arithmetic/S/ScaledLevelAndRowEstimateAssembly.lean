@@ -1,0 +1,39 @@
+/- Reading edition
+Combines intermediate estimates to obtain the scaled level statement, then assembles row
+and minor bounds for a height lower bound.
+-/
+
+import P.Arithmetic.W.WeightedFinitePlaceFiberSum
+import P.Arithmetic.G.GlobalComplementaryHeightSum
+import P.Arithmetic.N.NonarchimedeanDeterminantEstimatePart2
+import P.Arithmetic.T.TangentHeightBaseChange
+import P.Arithmetic.N.NumberFieldLogProductFormulaPart2
+import P.Arithmetic.R.RamificationCostFiniteness
+import P.Arithmetic.A.ArchimedeanConjugateMinorBound
+import P.Arithmetic.N.NonarchimedeanConjugateMinorBound
+import P.Arithmetic.F.FinitePlaceNormAndOrder
+import P.Arithmetic.F.FinitePlaceRestrictionAndUniformizers
+import P.Arithmetic.F.FinitePlaceResidueCharacteristic
+import P.Arithmetic.F.FinitePlaceResidueRatioAssembly
+import P.Arithmetic.U.UniformizerScalingOfResidueRatios
+import P.Arithmetic.G.GlobalTangentHeightLowerBound
+import P.Arithmetic.I.InvariantSizeFactorialBound
+import P.Arithmetic.R.RadicalAndRamificationCostEstimate
+import P.Arithmetic.S.SmallPrimeCostBound
+import P.Arithmetic.C.ComplexDeterminantColumnBound
+import P.Arithmetic.D.DegreeOneHeightParameterAssembly
+import P.Arithmetic.D.DegreeOneHeightFromPresentation
+import P.Arithmetic.D.DegreeOneForwardGrowthEstimate
+
+namespace ArithmeticCore.UniformExplicitBoundsForm.ScaledLevelEstimates
+
+theorem scaled_level_estimate : DegreeOnePeriodReduction := assemble_scaled_level_bound forward_step_growth_bound cut_out_in_weight_proof
+
+theorem assemble_row_estimate : finitePlaceBoundReduction := fun bounds2 hBoundsInput =>
+  residue_ratio_bound_assembly extension_place_properties place_norm_facts_hold residue_characteristic_facts (local_residue_estimate_reduction bounds2 place_norm_facts_hold) small_prime_cost_bound (finite_place_bound_of_radical_bound hBoundsInput) (ramification_cost_bound_holds hBoundsInput)
+
+theorem tangentBoundReduction_holds : LogDerivTangentHeightReduction := fun bounds2 minor slot_optional_label_card_le indicatorDivisor row =>
+  tangent_height_reduction_from_place_bounds minor slot_optional_label_card_le row (nonarchimedean_minor_bound_holds nonarchimedean_det_bound extension_place_properties) (archimedean_minor_bound_holds bounds2 ExtendedVars.PrimeDefects.InvariantTangentHeightBound.complex_det_column_bound)
+    (tangent_bound_base_change_holds slot_optional_label_card_le log_product_formula6 weighted_sum_over_places_above) (global_minor_sum_bound slot_optional_label_card_le weighted_sum_over_places_above indicatorDivisor) log_error_le_invariant_size
+
+end ArithmeticCore.UniformExplicitBoundsForm.ScaledLevelEstimates

@@ -1,6 +1,7 @@
 projects	original	reading	layout	locals
 project-04	P.M53824	P.UniformPoints.A.AckermannBoundsForMultiplicativeRecursion	-	v308409:ack_iterate_le_ack_of_mul_recurrence
 project-01 project-04	P.M72264	P.UniformPoints.A.AffineLineCoprimalityCriterion	-	v037707:lineShift_neg_lineSubst v156606:lineSubstitution v532100:exists_line_coprime_restriction v791575:isUnit_of_lineSubst_dvd_one w073250:isUnit_of_dvd_lineSubst_image w290733:exists_const_mem_span_of_monic w388209:exists_bounded_bezout_coeffs w603763:translateLine
+project-01	P.M79042	P.UniformPoints.A.AlgClosedPointsAndUnits	-	v791575:is_unit_iff_ne_zero_and_total_degree_eq_zero w265577:total_degree_map_of_injective2 w317477:irreducible_dvd_of_common_root w403806:irreducible_map_iff_of_is_alg_closed w466488:total_degree_map_le3 w646030:nonempty_alg_hom_adjoin_finset
 project-04	P.M31108	P.UniformPoints.B.BoundedPolynomialsAndCriticalValues	-	v485831:is_integral_inv_mul_of_coeff_bound v509008:mul_inv_pow_mem_of_valuation_le w650654:minpoly_coeff_bound_of_scaled_integral
 project-01	P.M67057	P.UniformPoints.C.ComplexPointSpecialization	-	v072991:exists_transcendence_basis_of_prime_relation v758983:eventually_exists_bounded_ideal_generators w029846:exists_aeval_clear_denominators w646030:exists_eval_eq_zero_and_ne_zero_of_not_dvd
 project-01 project-04	P.M12038	P.UniformPoints.C.ComputableCommonMultipleConstruction	-	w220534:exists_computable_common_multiple w857491:hPowPrimrec
@@ -17,13 +18,17 @@ project-04	P.M94872	P.UniformPoints.G.GeneratingBasesAndDegreeEstimates	-	v41873
 project-04	P.M84306	P.UniformPoints.G.GenericPointAndTensorSpecialization	-	v164908:tensor_eval_ne_zero v325187:contractRight2 v430934:linear_independent_tensor_eval_of_specialization v657442:tensor_eval_eq_zero_iff_on_specializations w072722:polynomial_independence_lift_of_ratios w287700:PolynomiallyIndependentCoefficients w456816:tensorEval2
 project-04	P.M66159	P.UniformPoints.G.GenericPointsInLargeFields	-	-
 project-04	P.M50417	P.UniformPoints.G.GradedPowerSpansAndDimensionGrowth	-	v509008:monomial_mem_truncated_power_span v704198:fg_truncated_power_span w907786:exists_generating_span_with_finrank_growth
+project-04	P.M27806	P.UniformPoints.H.HypersurfaceDegreeAndMultiplierBounds	-	w415405:complex_uncountable
 project-04	P.M36474	P.UniformPoints.I.IndependentCoefficientDecomposition	-	v989340:exists_independent_coeff_decomposition2
+project-01 project-04	P.M21755	P.UniformPoints.I.IndependentHeightControllingElements	-	-
 project-01	P.M21286	P.UniformPoints.I.IntegerRelationsUnderReindexing	-	v407508:aeval_word_sum_restrict_support w986635:total_degree_and_coeff_bound_X
 project-01	P.M24468	P.UniformPoints.I.IntegralRepresentativesOverFinsets	-	v758983:exists_zero_padded_enumeration w040329:appendConstants w102136:derivation_aeval_int w453116:exists_simple_root_of_map_eval_eq_zero w620623:eventually_exists_int_polynomial_of_mem_adjoin w645499:eventually_exists_implicit_derivative_relation w972899:rational_expression_subfield_membership
+project-04	P.M67452	P.UniformPoints.I.IsolatedPointIntegrality	-	v379607:encard_le_of_finset_card_le w814766:weakly_quasi_finite_at_of_open_fiber_point
 project-04	P.M43426	P.UniformPoints.I.IsolatedPointsOfVarieties	-	v777704:algebraic_independent_X_in_algebraic_closure w228561:exists_bounded_equations_fixing_coordinates w646030:exists_isolated_point_of_minimal_prime w844245:vanishes_on_zero_locus_iff_mem_prime
 project-04	P.M90400	P.UniformPoints.I.IteratedAckermannBounds	-	v728589:isLinearApproach_succ_of_le_sq v847862:two_pow_le_ack_three2
 project-01	P.M51527	P.UniformPoints.I.IteratedRowScheduleComputability	-	v467638:le_iterate_coordinate_bound w353116:coordinateBoundStep w411932:pow_mul_row_schedule_le_succ
 project-01 project-04	P.M42770	P.UniformPoints.L.LastVariableSpecialization	-	v046139:exists_factor_with_nonvanishing_ev v201174:eventually_sup_coeff_total_degree_ev_eq v418731:eventually_primitive_ev v751435:aeval_option_elim_eq_ev w194685:ev_C3 w201548:ev_map2 w388209:exists_nonzero_constant_mem_of_no_common_root w968919:map_ev
+project-04	P.M72826	P.UniformPoints.M.MinimalRelationDegreeBounds	-	v777704:linear_independent_monomials_of_degree_le
 project-01	P.M52101	P.UniformPoints.M.MonomialWordRepresentation	-	v182749:map_sum_const_mul_prod_option v333374:exists_word_prod_eq_monomial v485831:mem_range_of_nontrivial_power_sum_eq_zero v751435:map_aeval_int3
 project-01 project-04	P.M88208	P.UniformPoints.N.NormPolynomialPrimitiveDescent	-	v418731:exists_primitive_polynomial_scalar_multiple
 project-01	P.M76191	P.UniformPoints.P.PrimitiveRecursiveApproximation	-	-
@@ -37,3 +42,4 @@ project-04	P.M82783	P.UniformPoints.T.TranscendenceBasisFromSubspace	-	v081207:s
 project-01 project-04	P.M41756	P.UniformPoints.T.TranscendenceDegreeUnderEmbedding	-	w057683:is_algebraic_of_intermediate_field_le w877883:is_algebraic_of_image_and_trdeg_eq
 project-01 project-04	P.M52257	P.UniformPoints.U.UniformValuationDenominator	-	-
 project-01 project-04	P.M56209	P.UniformPoints.V.ValuationExtensionsAndProductBounds	-	v113116:prod_bound_and_factor_bound v171196:valuation_le_iff_div_mem v321794:pow_comparison_of_mul_eq
+project-01 project-04	P.M84276	P.UniformPoints.V.ValuationSpansAndFieldGenerators	-	v754230:scaled_ratio_pow_mul_mem_of_valuation_bounds v784864:is_algebraic_of_scaled_generators w269440:div_mem_of_valuation_le w395834:valuation_mul_le_of_mem_span

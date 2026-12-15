@@ -1,0 +1,82 @@
+/- Reading edition
+Combines a three-step real inequality with embedding distance pseudometric facts to deduce
+stabilizer statements for geometric points, bounding iterated quantities by 60m³G.
+-/
+
+import P.AdditionalResults.T.TorsionProofIngredientAssembly
+
+set_option autoImplicit false
+set_option maxSynthPendingDepth 3
+
+noncomputable section
+namespace TwoEmbeddingInterpolation.HasLocalProductExpansion
+open NumberField Module
+
+private theorem two_step_height_bounds {m μ ρ₁ ρ₂ a b c i G : ℝ} (hm : 3 ≤ m) (hμ : 1 ≤ μ) (hμ' : (μ - 1) * (6 * (m + 1)) ≤ 1)
+    (h₁ : 1 ≤ m * ρ₁) (h₁₂ : ρ₁ ≤ ρ₂) (h₂ : ρ₂ ≤ m) (hi₀ : 0 ≤ i) (hi : i ≤ m) (hG : 0 ≤ G) (ha₀ : 0 ≤ a)
+    (ha : a ≤ (i + 1) * (12 * m * G)) (hb : b ≤ ρ₁ * μ * a + 2 * G) (hc : c ≤ ρ₂⁻¹ * μ * b + 2 * G) :
+    a ≤ 60 * m ^ 3 * G ∧ b ≤ 60 * m ^ 3 * G ∧ c ≤ (i + 2) * (12 * m * G) ∧ c ≤ 60 * m ^ 3 * G := by
+  have m0 : 0 < m := by linarith
+  have r₁ : 0 < ρ₁ := by by_contra h; nlinarith
+  have r₂ : 0 < ρ₂ := by linarith
+  have μ2 : μ ≤ 2 := by nlinarith
+  have mG : 0 ≤ m * G := by positivity
+  have a₁ : a ≤ (m + 1) * (12 * m * G) := ha.trans (by gcongr)
+  have inv : ρ₂⁻¹ ≤ m := by rw [inv_le_iff_one_le_mul₀ r₂]; nlinarith
+  have q : ρ₂⁻¹ * ρ₁ ≤ 1 := by rw [inv_mul_le_iff₀ r₂]; linarith
+  have hundred_le_lam : (m + 2) * (12 * m * G) ≤ 24 * m ^ 2 * G := by nlinarith
+  have hCardT : 24 * m ^ 2 * G ≤ 8 * m ^ 3 * G := by nlinarith [mul_nonneg m0.le mG]
+  have ValuationFieldModels : G ≤ m ^ 3 * G := le_mul_of_one_le_left hG (one_le_pow₀ (by linarith))
+  have a₂ : a ≤ 24 * m ^ 2 * G := by nlinarith
+  have c₁ : c ≤ (i + 2) * (12 * m * G) := by
+    have k₁ : ρ₂⁻¹ * μ * b ≤ ρ₂⁻¹ * μ * (ρ₁ * μ * a + 2 * G) := by gcongr
+    have k₂ : ρ₂⁻¹ * ρ₁ * (μ * μ * a) ≤ 1 * (μ * μ * a) := by gcongr
+    have k₃ : ρ₂⁻¹ * μ * (2 * G) ≤ m * 2 * (2 * G) := by gcongr
+    have k₄ : (μ - 1) * (μ + 1) * a ≤ (μ - 1) * 3 * ((m + 1) * (12 * m * G)) := by
+      have : 0 ≤ μ - 1 := by linarith
+      gcongr; linarith
+    have hTwoAux : (μ - 1) * (6 * (m + 1)) * (6 * (m * G)) ≤ 1 * (6 * (m * G)) := by gcongr
+    nlinarith
+  refine ⟨by nlinarith, ?_, c₁, ?_⟩
+  · have k : ρ₁ * μ * a ≤ m * 2 * (24 * m ^ 2 * G) := by gcongr; linarith
+    nlinarith
+  · have : (i + 2) * (12 * m * G) ≤ (m + 2) * (12 * m * G) := by gcongr
+    nlinarith
+
+theorem fiber_step_height_and_distance_bounds : embeddingDist_pseudometric_facts → FiberStepHeightAndDistanceBounds := by
+  intro localStep K L _ _ _ _ S ρ₁ ρ₂ τ₁ τ₂ x y x' i h₁ h₁₂ h₂ hi g₁ g₂ hx
+  have dist := localStep K L S.s S.s' S.P.p₀ S.P.D S.Λ
+  have hU : (0 : ℝ) ≤ S.U := le_trans (Nat.cast_nonneg _) S.hU
+  have hm : (3 : ℝ) ≤ S.P.m := by exact_mod_cast S.P.hCubeLe
+  have hM : (6 : ℝ) * (S.P.m + 1) + 1 ≤ S.P.M := by exact_mod_cast S.P.hM
+  have hSqLeCube : (0 : ℝ) < S.P.M - 1 := by linarith
+  have hμ : S.P.conjugateExponent - 1 = 1 / (S.P.M - 1) := by unfold Orthogonal2.conjugateExponent; field_simp; ring
+  have hE : (60 : ℝ) * S.P.m ^ 3 * S.P.quarticScaleBound * S.P.s₁ ≤ S.P.E := by unfold Orthogonal2.quarticScaleBound; exact_mod_cast S.P.hE
+  have hs : S.P.s₀ ≤ S.P.s₁ := by
+    have := S.P.hs₁; have := S.P.hm; have := Nat.le_self_pow two_ne_zero S.P.s₀; omega
+  have hCastNonneg2 : (0 : ℝ) < S.P.E := by
+    have hM : 0 < S.P.M := by have := S.P.hM; omega
+    have hs₁ : 0 < S.P.s₁ := by have := S.P.hs₁; omega
+    have hm : 0 < S.P.m := by have := S.P.hCubeLe; omega
+    exact_mod_cast lt_of_lt_of_le (by positivity) S.P.hE
+  obtain ⟨k₁, k₂, k₃, k₄⟩ := two_step_height_bounds (μ := S.P.conjugateExponent) (a := S.P.E * S.A.hh x) (b := S.P.E * S.A'.hh y)
+    (c := S.P.E * S.A.hh x') (i := i) (G := S.P.quarticScaleBound * S.U) hm (by have := one_div_pos.2 hSqLeCube; linarith)
+    (by rw [hμ, one_div, inv_mul_le_iff₀ hSqLeCube]; linarith) h₁ h₁₂ h₂ (Nat.cast_nonneg _) (by exact_mod_cast hi)
+    (by positivity) (mul_nonneg hCastNonneg2.le (S.A.nonneg x)) (by linarith) (by have := g₁.1.1; simp only at this; linarith)
+    (by have := g₂.1.2; simp only at this; linarith)
+  have small : ∀ h : ℝ, S.P.E * h ≤ 60 * S.P.m ^ 3 * (S.P.quarticScaleBound * S.U) → S.P.s₁ * h ≤ S.U := by
+    intro h hh
+    refine le_of_mul_le_mul_left ?_ hCastNonneg2
+    nlinarith [mul_le_mul_of_nonneg_left hh (Nat.cast_nonneg S.P.s₁ : (0 : ℝ) ≤ _), mul_le_mul_of_nonneg_right hE hU]
+  obtain ⟨b₁, b₂⟩ := g₁.2 (small _ k₁) (small _ k₂)
+  obtain ⟨b₃, b₄⟩ := g₂.2 (small _ k₄) (small _ k₂)
+  have degree_blockSum_ge : ∀ τ : AffineShift K L, S.shiftDist τ x x' ≤ S.unitB τ (x, y) + S.unitB τ (x', y) := fun τ => by
+    have := (dist (τ.u S.s x) (τ.u S.s' y) (τ.u S.s x')).2.2.1
+    rwa [(dist (τ.u S.s' y) (τ.u S.s x') 0).2.1] at this
+  have hT : (0 : ℝ) ≤ S.P.T := Nat.cast_nonneg _
+  refine ⟨by linarith, le_trans ?_ (small _ k₄), ?_, ?_⟩
+  · exact mul_le_mul_of_nonneg_right (by exact_mod_cast hs) (S.A.nonneg x')
+  · nlinarith [mul_le_mul_of_nonneg_left (degree_blockSum_ge τ₁) hT]
+  · nlinarith [mul_le_mul_of_nonneg_left (degree_blockSum_ge τ₂) hT]
+
+end TwoEmbeddingInterpolation.HasLocalProductExpansion

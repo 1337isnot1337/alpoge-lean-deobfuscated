@@ -39,17 +39,17 @@ theorem exists_integral_preimage (T : Matrix a ι K) (h : ∀ v, (∀ j, v j ∈
   obtain ⟨k, hk⟩ : ∃ k, k = ((π *ᵥ x) j)⁻¹ • π *ᵥ x - π *ᵥ w := ⟨_, rfl⟩
   have k1_2 : T *ᵥ k = 0 := by rw [hk, mulVec_sub, t w, hWidthBound, sub_self]
   have k2 : ∀ i, k i ∈ V := fun i => hk ▸ sub_mem (v1 i) ((V.valuation_le_one_iff _).1 (valuation_mulVec_lt_one p two_mul_dist_le_of_geodesics i).le)
-  have hLower8 : V.valuation (k j) = 1 := by
+  have hValOne : V.valuation (k j) = 1 := by
     rw [hk, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, inv_mul_cancel₀ c0]; exact V.valuation.map_one_sub_of_lt (valuation_mulVec_lt_one p two_mul_dist_le_of_geodesics j)
-  have hFirstTerm : ∀ i ∉ J, k i = 0 := fun i q => by simp [hk, s _ i q]
+  have hOutsideZero : ∀ i ∉ J, k i = 0 := fun i q => by simp [hk, s _ i q]
   refine n (ih _ (Finset.erase_ssubset (by_contra fun q => c0 (s x j q))) (π - vecMulVec k ((k j)⁻¹ • π j))
     (by rw [Matrix.mul_sub, e, mul_vecMulVec, k1_2, zero_vecMulVec, sub_zero]) (fun i l => sub_mem (p i l) (mul_mem (k2 i) (mul_mem
-      ((V.valuation_le_one_iff _).1 (by rw [map_inv₀, hLower8, inv_one])) (p j l)))) fun i q => funext fun l => ?_)
+      ((V.valuation_le_one_iff _).1 (by rw [map_inv₀, hValOne, inv_one])) (p j l)))) fun i q => funext fun l => ?_)
   change π i l - k i * ((k j)⁻¹ * π j l) = 0
   rcases eq_or_ne i j with rfl | r
-  · rw [mul_inv_cancel_left₀ (fun q => by simp [q] at hLower8), sub_self]
+  · rw [mul_inv_cancel_left₀ (fun q => by simp [q] at hValOne), sub_self]
   · replace q : i ∉ J := fun u => q (Finset.mem_erase.2 ⟨r, u⟩)
-    simp [z i q, hFirstTerm i q]
+    simp [z i q, hOutsideZero i q]
 open scoped ComplexOrder in
 theorem exists_row_submatrix_pseudoinverse (T : Matrix a ι ℂ) : ∃ (κ : Type) (_ : Fintype κ) (_ : DecidableEq κ) (f : κ → a), Fintype.card κ ≤ Fintype.card ι ∧
     T * ((T.submatrix f id)ᴴ * ((T.submatrix f id * (T.submatrix f id)ᴴ)⁻¹ * T.submatrix f id)) = T := by
@@ -111,14 +111,14 @@ theorem lift {R D : ℕ} (hM : ∀ i j, (M i j).totalDegree ≤ R ∧ ∀ m, (M 
       x ∈ Submodule.span (MvPolynomial σ (IsLocalRing.ResidueField V)) {y | N *ᵥ y = 0 ∧ ∀ j, (y j).totalDegree ≤ D})
     (scaleChain : HasSmallLift V M fun v => ∀ j, (v j).totalDegree ≤ D) : HasSmallLift V M (AllCoeffs (· ∈ V)) := fun v v1 v2 => by
   have up := fun (P : MvPolynomial σ K) (h : ∀ m, P.coeff m ∈ V) => ignoreExtra V.subtype P fun m => ⟨⟨_, h m⟩, rfl⟩
-  have down2 := fun P : MvPolynomial σ _ => ignoreExtra (IsLocalRing.residue V) P fun _ => IsLocalRing.residue_surjective _
+  have hResidue := fun P : MvPolynomial σ _ => ignoreExtra (IsLocalRing.residue V) P fun _ => IsLocalRing.residue_surjective _
   choose N n1 hFirstBound4 using fun i j => up _ (hM i j).2
   obtain rfl : (of N).map (map V.subtype) = M := Matrix.ext n1
   replace he := he ((of N).map (map (IsLocalRing.residue V))) fun i j => (totalDegree_map_le5 _ _).trans ((hFirstBound4 i j).trans (hM i j).1)
   generalize of N = N at v2 he scaleChain ⊢
   have mv : ∀ {B : Type} [CommRing B] (f : V →+* B) u, N.map (map f) *ᵥ (map f ∘ u) = map f ∘ (N *ᵥ u) := fun f u =>
     funext fun i => ((map f).map_mulVec N u i).symm
-  have hbStep : ∀ {B : Type} [CommRing B] (f : V →+* B) (u u' : ν → MvPolynomial σ V), map f ∘ (u - u') = map f ∘ u - map f ∘ u' := fun f u u' =>
+  have hMapSub : ∀ {B : Type} [CommRing B] (f : V →+* B) (u u' : ν → MvPolynomial σ V), map f ∘ (u - u') = map f ∘ u - map f ∘ u' := fun f u u' =>
     funext fun _ => map_sub _ _ _
   choose u u1 _ using fun j => up _ (v1 j)
   obtain rfl : map V.subtype ∘ u = v := funext u1
@@ -127,14 +127,14 @@ theorem lift {R D : ℕ} (hM : ∀ i j, (M i j).totalDegree ≤ R ∧ ∀ m, (M 
     generalize map (IsLocalRing.residue V) ∘ u = g at this
     induction this using Submodule.span_induction with
     | mem g h =>
-      choose t t1 t2 using fun j => down2 (g j)
+      choose t t1 t2 using fun j => hResidue (g j)
       obtain rfl : map (IsLocalRing.residue V) ∘ t = g := funext t1
       obtain ⟨w, hWidthBound, two_mul_dist_le_of_geodesics⟩ := scaleChain (map V.subtype ∘ t) (fun j => (totalDegree_map_le5 _ _).trans ((t2 j).trans (h.2 j)))
         (by rw [mv]; exact map_residue_eq_zero_iff.1 ((mv _ t).symm.trans h.1))
       choose r r1 _ using fun j => up (w j) fun m => (V.valuation_le_one_iff _).1 (two_mul_dist_le_of_geodesics j m).le
       obtain rfl : map V.subtype ∘ r = w := funext r1
       rw [mv, mv] at hWidthBound
-      exact ⟨t - r, by rw [mulVec_sub, (map_injective _ V.subtype_injective).comp_left hWidthBound, sub_self], by rw [hbStep, map_residue_eq_zero_iff.2 two_mul_dist_le_of_geodesics, sub_zero]⟩
+      exact ⟨t - r, by rw [mulVec_sub, (map_injective _ V.subtype_injective).comp_left hWidthBound, sub_self], by rw [hMapSub, map_residue_eq_zero_iff.2 two_mul_dist_le_of_geodesics, sub_zero]⟩
     | zero => exact ⟨0, mulVec_zero _, funext fun _ => map_zero _⟩
     | add _ _ _ _ p q =>
       obtain ⟨k, p, rfl⟩ := p
@@ -142,9 +142,9 @@ theorem lift {R D : ℕ} (hM : ∀ i j, (M i j).totalDegree ≤ R ∧ ∀ m, (M 
       exact ⟨k + l, by rw [mulVec_add, p, q, add_zero], funext fun _ => map_add _ _ _⟩
     | smul c _ _ p =>
       obtain ⟨k, p, rfl⟩ := p
-      obtain ⟨c, rfl, -⟩ := down2 c
+      obtain ⟨c, rfl, -⟩ := hResidue c
       exact ⟨c • k, by rw [mulVec_smul, p, smul_zero], funext fun _ => map_mul _ _ _⟩
-  exact ⟨map V.subtype ∘ (u - k), by rw [mv, mv, mulVec_sub, k1_2, sub_zero], map_residue_eq_zero_iff.1 (by rw [hbStep, k2, sub_self])⟩
+  exact ⟨map V.subtype ∘ (u - k), by rw [mv, mv, mulVec_sub, k1_2, sub_zero], map_residue_eq_zero_iff.1 (by rw [hMapSub, k2, sub_self])⟩
 theorem homogeneousComponent_mul_of_isHomogeneous {P : MvPolynomial σ K} {R : ℕ} (h : P.IsHomogeneous R) (d : ℕ) (Q : MvPolynomial σ K) :
     homogeneousComponent (R + d) (P * Q) = P * homogeneousComponent d Q := by
   induction Q using MvPolynomial.induction_on' with

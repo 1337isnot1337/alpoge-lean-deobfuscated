@@ -65,41 +65,41 @@ private lemma mulHeight_algebraMap_eq_pow (x : F) :
   set y : Fin 2 → 𝓞 F := ![a, (n : 𝓞 F)] with hy
   set y' : Fin 2 → 𝓞 L := fun i => algebraMap (𝓞 F) (𝓞 L) (y i) with hy'
   have hcoe : ∀ i, ((y' i : 𝓞 L) : L) = algebraMap F L (y i : F) := fun _ => rfl
-  have hNormBound2 : (n : F) ≠ 0 := Nat.cast_ne_zero.mpr hn
-  have hnBound : (n : L) ≠ 0 := Nat.cast_ne_zero.mpr hn
+  have hnF : (n : F) ≠ 0 := Nat.cast_ne_zero.mpr hn
+  have hnL : (n : L) ≠ 0 := Nat.cast_ne_zero.mpr hn
   have hF : Height.mulHeight₁ x = Height.mulHeight (fun i => (y i : F)) := by
-    rw [Height.mulHeight₁_eq_mulHeight, ← Height.mulHeight_smul_eq_mulHeight _ hNormBound2]
+    rw [Height.mulHeight₁_eq_mulHeight, ← Height.mulHeight_smul_eq_mulHeight _ hnF]
     congr 1
     ext i
     fin_cases i <;> simp [hy, ha]
   have hL : Height.mulHeight₁ (algebraMap F L x) = Height.mulHeight (fun i => (y' i : L)) := by
-    rw [Height.mulHeight₁_eq_mulHeight, ← Height.mulHeight_smul_eq_mulHeight _ hnBound]
+    rw [Height.mulHeight₁_eq_mulHeight, ← Height.mulHeight_smul_eq_mulHeight _ hnL]
     congr 1
     ext i
     fin_cases i <;> simp [hcoe, hy, ← ha]
-  have point_count_hypotheses_is_formula : (fun i => (y i : F)) ≠ 0 := fun h => hNormBound2 (by simpa [hy] using congrFun h 1)
-  have hyL : (fun i => (y' i : L)) ≠ 0 := fun h => hnBound (by simpa [hcoe, hy] using congrFun h 1)
-  have hSpan : Ideal.span (Set.range y') =
+  have hyNeZero : (fun i => (y i : F)) ≠ 0 := fun h => hnF (by simpa [hy] using congrFun h 1)
+  have hyL : (fun i => (y' i : L)) ≠ 0 := fun h => hnL (by simpa [hcoe, hy] using congrFun h 1)
+  have hSpanMap : Ideal.span (Set.range y') =
       (Ideal.span (Set.range y)).map (algebraMap (𝓞 F) (𝓞 L)) := by
     rw [Ideal.map_span, ← Set.range_comp]
     rfl
   have hnorm : (Ideal.span (Set.range y')).absNorm =
       (Ideal.span (Set.range y)).absNorm ^ Module.finrank F L := by
-    rw [hSpan, Ideal.absNorm_algebraMap, IsFractionRing.finrank_eq (𝓞 F) F (𝓞 L) L]
-  have hProdBound : ∏ w : InfinitePlace L, (⨆ i, w (y' i)) ^ w.mult =
+    rw [hSpanMap, Ideal.absNorm_algebraMap, IsFractionRing.finrank_eq (𝓞 F) F (𝓞 L) L]
+  have hProdSup : ∏ w : InfinitePlace L, (⨆ i, w (y' i)) ^ w.mult =
       (∏ v : InfinitePlace F, (⨆ i, v (y i)) ^ v.mult) ^ Module.finrank F L := by
     rw [← prod_infinitePlace_comap_pow (fun v : InfinitePlace F => ⨆ i, v (y i))]
     simp_rw [hcoe, comap_apply]
-  have hDecomp8 := mulHeight_mul_absNorm_eq_prod y point_count_hypotheses_is_formula
+  have hHeightF := mulHeight_mul_absNorm_eq_prod y hyNeZero
   have eL := mulHeight_mul_absNorm_eq_prod y' hyL
   have hN : ((Ideal.span (Set.range y)).absNorm : ℝ) ≠ 0 := by
     rw [Nat.cast_ne_zero, Ne, Ideal.absNorm_eq_zero_iff, Ideal.span_eq_bot]
     intro h
     have h1 := h (y 1) (Set.mem_range_self 1)
     simp only [hy, Matrix.cons_val_one, Matrix.cons_val_fin_one] at h1
-    exact hNormBound2 (by exact_mod_cast congrArg (fun c : 𝓞 F => (c : F)) h1)
+    exact hnF (by exact_mod_cast congrArg (fun c : 𝓞 F => (c : F)) h1)
   rw [hL, hF]
-  rw [hProdBound, ← hDecomp8, hnorm, Nat.cast_pow, mul_pow] at eL
+  rw [hProdSup, ← hHeightF, hnorm, Nat.cast_pow, mul_pow] at eL
   exact mul_right_cancel₀ (pow_ne_zero _ hN) eL
 
 theorem height_algebraMap_eq {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L]
@@ -121,7 +121,7 @@ private lemma max_abs_root_le_two_mul_prod {K : Type} [Field K] (v : AbsoluteVal
   rw [not_le] at hlt
   set r := v ρ with hr
   have hr0 : 0 < r := by linarith
-  have hPowBound8 : r ^ n ≤ B * ∑ i ∈ Finset.range n, r ^ i := by
+  have hPowLe : r ^ n ≤ B * ∑ i ∈ Finset.range n, r ^ i := by
     rw [Finset.mul_sum]
     calc r ^ n = v (ρ ^ n) := (map_pow v ρ n).symm
       _ = v (∑ i ∈ Finset.range n, c i * ρ ^ i) := by rw [hρ, AbsoluteValue.map_neg]
@@ -129,11 +129,11 @@ private lemma max_abs_root_le_two_mul_prod {K : Type} [Field K] (v : AbsoluteVal
       _ ≤ ∑ i ∈ Finset.range n, B * r ^ i := Finset.sum_le_sum fun i hi => by
         rw [map_mul, map_pow]
         exact mul_le_mul_of_nonneg_right (hB3 i hi) (by positivity)
-  have hGeom : (∑ i ∈ Finset.range n, r ^ i) * (r - 1) = r ^ n - 1 := geom_sum_mul r n
+  have hGeomSum : (∑ i ∈ Finset.range n, r ^ i) * (r - 1) = r ^ n - 1 := geom_sum_mul r n
   have hrn : 0 < r ^ n := by positivity
   have h1 : r ^ n * (r - 1) ≤ B * (r ^ n - 1) := by
-    rw [← hGeom, ← mul_assoc]
-    exact mul_le_mul_of_nonneg_right hPowBound8 (by linarith)
+    rw [← hGeomSum, ← mul_assoc]
+    exact mul_le_mul_of_nonneg_right hPowLe (by linarith)
   have h2 : r ^ n * B ≤ r ^ n * (r - 1) := mul_le_mul_of_nonneg_left (by linarith) hrn.le
   linarith
 
@@ -164,8 +164,8 @@ private lemma max_abs_root_le_prod_nonarch {K : Type} [Field K] {v : AbsoluteVal
     rw [← pow_succ']
     congr 1
     omega
-  have hvSpec : v (ρ ^ n) = r ^ n := map_pow v ρ n
-  rw [hρ, AbsoluteValue.map_neg] at hvSpec
+  have hvPow : v (ρ ^ n) = r ^ n := map_pow v ρ n
+  rw [hρ, AbsoluteValue.map_neg] at hvPow
   have hpos : 0 < r ^ (n - 1) := by positivity
   have : B * r ^ (n - 1) < r * r ^ (n - 1) := mul_lt_mul_of_pos_right hlt hpos
   linarith
@@ -201,13 +201,13 @@ theorem height_root_le_poly_height_add_log_two {F L : Type} [Field F] [NumberFie
     ht ρ ≤ coefficientHeightSum f + Real.log 2 := by
   set n := f.natDegree with hn
   set c : ℕ → L := fun i => algebraMap F L (f.coeff i) with hc
-  have hRhoBound2 : ρ ^ n = -∑ i ∈ Finset.range n, c i * ρ ^ i := by
+  have hRhoPow : ρ ^ n = -∑ i ∈ Finset.range n, c i * ρ ^ i := by
     rw [aeval_eq_sum_range, Finset.sum_range_succ, hf.coeff_natDegree, one_smul] at hρ
     simp only [Algebra.smul_def] at hρ
     linear_combination hρ
-  have hlog : Height.logHeight₁ ρ ≤
+  have hLogHeightLe : Height.logHeight₁ ρ ≤
       Module.finrank ℚ L * Real.log 2 + ∑ i ∈ Finset.range n, Height.logHeight₁ (c i) := by
-    have hm := mulHeight_root_le_prod_coeffs c hRhoBound2
+    have hm := mulHeight_root_le_prod_coeffs c hRhoPow
     rw [NumberField.totalWeight_eq_finrank L] at hm
     simp only [Height.logHeight₁_eq_log_mulHeight₁]
     calc Real.log (Height.mulHeight₁ ρ)

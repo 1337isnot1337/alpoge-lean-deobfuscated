@@ -21,11 +21,11 @@ def iteratedSquareBound : ℕ → ℕ → ℕ
   | 0, N => N
   | S + 1, N => max N (iteratedSquareBound S ((N + 1) * N))
 
-def combinedBound (D h : ℕ) : ℕ := 2 ^ D * (D + 1) * h
+def factorCoeffBound (D h : ℕ) : ℕ := 2 ^ D * (D + 1) * h
 
 def resultantBound2 (m n h : ℕ) : ℕ := (m + n).factorial * h ^ (m + n)
 
-noncomputable def kroneckerIdentity (n D : ℕ) : MvPolynomial (Fin n) ℤ →+* ℤ[X] :=
+noncomputable def radixSubstitution (n D : ℕ) : MvPolynomial (Fin n) ℤ →+* ℤ[X] :=
   (MvPolynomial.eval₂Hom (Int.castRingHom ℤ[X]) fun i => X ^ (D + 1) ^ (i : ℕ))
 
 end ArithmeticCore.UniformSelection.ExplicitInequalities2

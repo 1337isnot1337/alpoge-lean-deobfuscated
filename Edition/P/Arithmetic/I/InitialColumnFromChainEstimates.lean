@@ -51,14 +51,14 @@ private theorem initial_column_error_bounds {t ε l τ ρ N : ℝ} (ht : 10 ^ 6 
   have hScalarCondition : 0 < t := by linarith
   have hle : ε ≤ 1 := le_trans (le_mul_of_one_le_left he.le hOneLeT4) hte
   have hTLeSixth : t ≤ t ^ 6 := le_self_pow₀ hOneLeT4 (by norm_num)
-  have hLowerBound : 0 < l := (mul_pos_iff_of_pos_left he).1 (lt_of_lt_of_le (by positivity) h6)
+  have hLamPos8 : 0 < l := (mul_pos_iff_of_pos_left he).1 (lt_of_lt_of_le (by positivity) h6)
   have hlt : t ^ 6 ≤ l := h6.trans (by nlinarith)
   have hOneLe23 : 1 ≤ l := hOneLeT4.trans (hTLeSixth.trans hlt)
   have hτ1 : 1 ≤ τ := le_of_mul_le_mul_right (by rw [one_mul, hτ]; exact hTLeSixth.trans h6) hScalarCondition
   have hsq : t * ε ≤ √(t * ε) := (Real.le_sqrt (by positivity) (by positivity)).2 (by nlinarith [mul_pos hScalarCondition he])
   have key : t * (τ * t) ≤ √(t * ε) * l := by
     calc t * (τ * t) = t * ε * l := by rw [hτ]; ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right hsq hLowerBound.le
+      _ ≤ _ := mul_le_mul_of_nonneg_right hsq hLamPos8.le
   have hNMulTauLe : (24 * N + 7) * τ ≤ t * τ := mul_le_mul_of_nonneg_right (by linarith) (by linarith)
   have hTTauLe : t * τ ≤ t * (τ * t) := by nlinarith
   have hRhoTauLe : ρ * τ ≤ 2 * τ := mul_le_mul_of_nonneg_right hρ (by linarith)
@@ -76,7 +76,7 @@ private theorem initial_column_error_bounds {t ε l τ ρ N : ℝ} (ht : 10 ^ 6 
   refine ⟨by nlinarith, by nlinarith, by nlinarith, by nlinarith, by linarith, ?_, ?_, by linarith, ?_, hOneLe23⟩
   · nlinarith [pow_le_pow_right₀ hOneLe23 (show 5 ≤ 255 by norm_num), pow_le_pow_right₀ hOneLe23 (show 138 ≤ 255 by norm_num)]
   · nlinarith
-  · rw [inv_le_iff_one_le_mul₀ hLowerBound]
+  · rw [inv_le_iff_one_le_mul₀ hLamPos8]
     nlinarith
 
 private theorem lambda_div_lower_scale_le_two [logT] {s : Sc} (hl : 1 ≤ s.lam) (ht : 1 ≤ encoding_of_combined_input s) :
@@ -102,9 +102,9 @@ theorem initial_column (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : Sca
     have := hPolyWitness k
     have : (1 : ℝ) ≤ s.J ^ 45 := one_le_pow₀ hJ1
     nlinarith [(Nat.cast_nonneg (s.budget n 10 k) : (0 : ℝ) ≤ _)]
-  have hLowerBound : 0 ≤ s.lam := by linarith
+  have hLamPos8 : 0 ≤ s.lam := by linarith
   rcases Nat.eq_zero_or_pos j with rfl | hj0
-  · have h0 : 0 ≤ √(encoding_of_combined_input s * firstErrorBound n a s) * s.lam := mul_nonneg (Real.sqrt_nonneg _) hLowerBound
+  · have h0 : 0 ≤ √(encoding_of_combined_input s * firstErrorBound n a s) * s.lam := mul_nonneg (Real.sqrt_nonneg _) hLamPos8
     refine ⟨fun _ _ => 0, fun _ g _ _ => action_zero g, ForMostGoodPrimes.of_forall2 (by linarith) fun p =>
       ⟨fun E E' _ => ?_, fun E E' _ => by rw [dist_self]; exact h0, fun E _ => ?_⟩,
       fun V _ _ => ⟨0, (IsRat.topPath hA).mono (by positivity) (by positivity), ForMostGoodPrimes.of_forall2 (by linarith) fun p E _ => ?_⟩⟩

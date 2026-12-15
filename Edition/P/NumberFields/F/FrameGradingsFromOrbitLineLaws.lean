@@ -1,0 +1,31 @@
+/- Reading edition
+Combines orbit realization, frame congruence, renaming, matrix pullback and column
+compatibility results to obtain frame gradings from orbit line data.
+-/
+
+import P.NumberFields.F.FrameGradingConstructionCriteria
+import P.NumberFields.C.CoordinateHyperplaneRepresentation
+import P.NumberFields.T.TransportOfColumnTorusEstimates
+import P.NumberFields.F.FrameDataFromEquivariantRealizations
+import P.NumberFields.R.RenamingTaggedBasisCoordinates
+import P.NumberFields.R.RealizedOrbitLineRenaming
+import P.NumberFields.F.FinitaryShearsAndTaggedBasisTransport
+import P.NumberFields.W.WeightedCoordinateShearInvariance
+import P.NumberFields.I.IdentityFrameCombinationAgreement
+import P.NumberFields.W.WittFrameCombinationCongruence
+import P.NumberFields.O.OrbitFrameRenamingEquivariance
+import P.NumberFields.L.LiftedGeneratorWittRowTransport
+import P.NumberFields.C.CancellationForTaggedBasisCombinations
+import P.NumberFields.T.TaggedFrameColumnScalingEstimates
+import P.NumberFields.C.CommonGradingsForExtendedFamilies
+import P.NumberFields.T.TransvectionsForWeightedBasisLines
+
+noncomputable section
+namespace ArithmeticCore.NumberFields.AuxiliaryEstimates
+open ArithmeticCore.NumberFields
+
+theorem frame_gradings_of_orbit_lines : FrameGradingsOfOrbitLines :=
+  frame_gradings_of_orbit_line_laws realization_of_orbit_lines rename_tagged_basis_coord realized_line_renaming_of_compat orbit_frame_base_of_renaming frame_combination_congrMod frame_combination_rename tagged_basis_transport frame_combination_matrix_pullback tagged_grading_cancels_combination
+    tagged_column_torus_approximation common_extension_column_gradings digit_shear_compatibility weighted_basis_line_grading coordinate_filtration_renaming column_torus_compatibility_rename
+
+end ArithmeticCore.NumberFields.AuxiliaryEstimates

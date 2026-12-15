@@ -1,0 +1,81 @@
+/- Reading edition
+Defines elementary period matrix transformations and formulates criteria for theta jet
+covariance, nonvanishing, quantitative reduction, projective immersion, and bounded
+Fourier expansions.
+-/
+
+import P.Periods.T.ThetaNullHeightStatements
+import P.AdditionalResults.E.ExplicitFourierSystemHeightConstants
+
+namespace PeriodLatticeRealization
+
+open Transcendence.K Matrix
+
+section
+variable {ν : Type} [Fintype ν] [DecidableEq ν]
+
+noncomputable def wronskian2 (Ω : Matrix ν ν ℂ) (A : Option ν → V ν) : ℂ := (of fun i j => jets Ω (A i) j).det
+
+def reducesTo2 (n : ℕ) (a a' : V ν) : Prop := ∃ l, a - a' = torsion_of_smooth_case n l
+
+noncomputable def partialInversionMatrix (i : ν) (Ω : Matrix ν ν ℂ) : Matrix ν ν ℂ := of fun j k =>
+  if j = i then (if k = i then -1 else Ω i k) / Ω i i else if k = i then Ω j i / Ω i i
+  else Ω j k - Ω j i * Ω i k / Ω i i
+
+inductive ForwardStep : Matrix ν ν ℂ → Matrix ν ν ℂ → Prop
+  | translate (Ω : Matrix ν ν ℂ) (S : Matrix ν ν ℤ) (hS : S.IsSymm) : ForwardStep Ω (Ω + S.map (↑))
+  | rotate (Ω : Matrix ν ν ℂ) (U : Matrix ν ν ℤ) (hU : IsUnit U.det) : ForwardStep Ω ((U.map (↑))ᵀ * Ω * U.map (↑))
+  | invert (Ω : Matrix ν ν ℂ) (i : ν) : ForwardStep Ω (partialInversionMatrix i Ω)
+
+structure Reduction5 (ν : Type) where
+  map : V ν ≃ V ν
+  phase : V ν → ℂ
+  reducesTo_map_iff : ∀ n a a', reducesTo2 n (map a) (map a') ↔ reducesTo2 n a a'
+  map_zero : reducesTo2 2 (map 0) 0
+  norm_phase : ∀ a, ‖phase a‖ = 1
+  theta_phase_pow_eq_one : ∀ M l, Even M → phase (torsion_of_smooth_case M l) ^ (4 * M) = 1
+
+def Reduction5.AffineCompatible (γ : Reduction5 ν) (Ω Ω' : Matrix ν ν ℂ) : Prop := ∃ c : ℂ, c ≠ 0 ∧
+  (∀ a, thetaChar Ω a = c * γ.phase a * thetaChar Ω' (γ.map a)) ∧ ∀ A, wronskian2 Ω A ^ 4 =
+    (c ^ (Fintype.card ν + 3) * (∏ i, γ.phase (A i)) * wronskian2 Ω' fun i => γ.map (A i)) ^ 4
+
+def Reduction5.IsBiTotal (γ : Reduction5 ν) : Prop :=
+  (∀ Ω, CellAssignment Ω → ∃ Ω', CellAssignment Ω' ∧ γ.AffineCompatible Ω Ω') ∧ ∀ Ω', CellAssignment Ω' → ∃ Ω, CellAssignment Ω ∧ γ.AffineCompatible Ω Ω'
+
+def ImaginaryPartLowerBound (ε : ℝ) (Ω : Matrix ν ν ℂ) : Prop := ∀ x : ν → ℝ, ε * (x ⬝ᵥ x) ≤ x ⬝ᵥ Ω.map Complex.im *ᵥ x
+
+noncomputable def imported_bound_variant (M : ℕ) (ξ : Sym2 ν → ℂ) : Matrix ν ν ℂ :=
+  of fun i j => M ^ 2 * (ξ s(i, j) + if i = j then 2 * ξ s(i, i) + ∑ k, ξ s(i, k) else 0)
+
+structure ThetaReductionDomain (N R : ℕ) (F : Set (Matrix ν ν ℂ)) : Prop where
+  siegelProof : ∀ Ω ∈ F, CellAssignment Ω
+  reduce : ∀ Ω, CellAssignment Ω → ∃ Ω' ∈ F, Relation.ReflTransGen ForwardStep Ω Ω'
+  lowerBound8 : ∀ Ω ∈ F, ImaginaryPartLowerBound (2 / R) Ω
+  compact : ∀ r : ℝ, ∃ K, IsCompact K ∧ (∀ Ω ∈ K, CellAssignment Ω) ∧ ∀ Ω ∈ F, Ω.trace.im ≤ r → Ω ∈ K
+  null : ∀ Ω ∈ F, ∃ b : LayeredIndex ν N, 1 / 2 ≤ ‖thetaChar Ω (point2 b)‖
+  decay : ∃ c C s t : ℝ, 0 < c ∧ 4 ^ Fintype.card ν * s < t ∧ ∀ Ω ∈ F,
+    (∀ a, ∃ I : Option ν → LayeredIndex ν N, c * Real.exp (-s * Ω.trace.im) ≤ ‖wronskian2 Ω fun i => a + point2 (I i)‖) ∧
+      ∃ q, reducesTo2 4 q 0 ∧ ∀ a, reducesTo2 2 a q → ‖thetaChar Ω a‖ ≤ C * Real.exp (-t * Ω.trace.im)
+  projectiveImmersion : ∀ Ω ∈ F, ∀ (c : ℂ) (Z : Matrix ν ν ℂ), Z.IsSymm →
+    (∀ b : LayeredIndex ν N, HasDerivAt (fun t : ℂ => thetaChar (Ω + t • Z) (point2 b)) (c * thetaChar Ω (point2 b)) 0) → Z = 0
+
+end
+
+def ThetaJetTranslationLaws : Prop := ∀ (g : ℕ) (Ω : Matrix (Fin g) (Fin g) ℂ), CellAssignment Ω → ∀ a, jets Ω a none = thetaChar Ω a ∧
+  ∀ m j, jets Ω (a + localShiftPoint m) j = ex (sym a (localShiftPoint m) + (m.1 ⬝ᵥ m.2 : ℤ)) * jets Ω a j
+
+def ThetaTransformationAlongForwardSteps : Prop := ∀ (g : ℕ) (Ω Ω' : Matrix (Fin g) (Fin g) ℂ), CellAssignment Ω → Relation.ReflTransGen ForwardStep Ω Ω' →
+  ∃ γ : Reduction5 (Fin g), γ.IsBiTotal ∧ γ.AffineCompatible Ω Ω'
+
+def ThetaNonvanishingModuloHalfLattice : Prop := ∀ (g : ℕ) (Ω : Matrix (Fin g) (Fin g) ℂ), CellAssignment Ω → ∀ q, ∃ a, reducesTo2 2 a q ∧ thetaChar Ω a ≠ 0
+
+def FrobeniusPointReduction : Prop := ∃ N R : ℕ → ℕ, Computable N ∧ Computable R ∧
+  ∀ g, N g ≠ 0 ∧ 8 ∣ N g ∧ R g ≠ 0 ∧ ∃ F : Set (Matrix (Fin g) (Fin g) ℂ), ThetaReductionDomain (N g) (R g) F
+
+def HasZeroEstimate2 : Prop := ∀ (g R : ℕ) (Ω : Matrix (Fin g) (Fin g) ℂ), R ≠ 0 → ImaginaryPartLowerBound (1 / R) Ω →
+  ∀ a j, ‖jets Ω a j‖ ≤ (10 * R) ^ (g + 1)
+
+def JetsHolomorphic : Prop := ∀ (g M : ℕ) (b : LayeredIndex (Fin g) M) (j : Option (Fin g)),
+  BoundedFourierSystems.HasBoundedFourierExpansion {ξ | CellAssignment (imported_bound_variant M ξ)} (2 * g + 2) fun ξ => j.elim 1 (fun _ => (M : ℂ)) * jets (imported_bound_variant M ξ) (point2 b) j
+
+end PeriodLatticeRealization

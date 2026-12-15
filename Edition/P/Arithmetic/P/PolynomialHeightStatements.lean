@@ -13,8 +13,8 @@ open Polynomial
 
 namespace ArithmeticCore.UniformSelection.ExplicitInequalities2
 
-def NormalizedFactorHeightBound : Prop :=
-  ∀ f g k : ℤ[X], f = g * k → f ≠ 0 → maxCoeffNatAbs g ≤ combinedBound f.natDegree (maxCoeffNatAbs f)
+def FactorCoeffBoundProperty : Prop :=
+  ∀ f g k : ℤ[X], f = g * k → f ≠ 0 → maxCoeffNatAbs g ≤ factorCoeffBound f.natDegree (maxCoeffNatAbs f)
 
 def MahlerMeasureLowerBound : Prop :=
   ∀ f : ℤ[X], f ≠ 0 → 1 ≤ (f.map (Int.castRingHom ℂ)).mahlerMeasure
@@ -25,13 +25,13 @@ def ResultantHeightBound : Prop :=
 
 def KroneckerSubstitutionProps : Prop :=
   ∀ (n D : ℕ) (f : MvPolynomial (Fin n) ℤ), (∀ i, f.degreeOf i ≤ D) →
-    maxCoeffNatAbs (kroneckerIdentity n D f) = mvMaxCoeffNatAbs f ∧ (kroneckerIdentity n D f).natDegree ≤ (D + 1) ^ n ∧ (kroneckerIdentity n D f = 0 → f = 0)
+    maxCoeffNatAbs (radixSubstitution n D f) = mvMaxCoeffNatAbs f ∧ (radixSubstitution n D f).natDegree ≤ (D + 1) ^ n ∧ (radixSubstitution n D f = 0 → f = 0)
 
 def MvFactorHeightBound : Prop :=
   ∀ (n D : ℕ) (f g k : MvPolynomial (Fin n) ℤ), f = g * k → f ≠ 0 → (∀ i, f.degreeOf i ≤ D) →
-    mvMaxCoeffNatAbs g ≤ combinedBound ((D + 1) ^ n) (mvMaxCoeffNatAbs f)
+    mvMaxCoeffNatAbs g ≤ factorCoeffBound ((D + 1) ^ n) (mvMaxCoeffNatAbs f)
 
-def ComputableAuxiliaryBounds : Prop :=
-  Computable₂ iteratedSquareBound ∧ Computable₂ combinedBound ∧ Computable fun a : ℕ × ℕ × ℕ => resultantBound2 a.1 a.2.1 a.2.2
+def ComputablePolynomialBounds : Prop :=
+  Computable₂ iteratedSquareBound ∧ Computable₂ factorCoeffBound ∧ Computable fun a : ℕ × ℕ × ℕ => resultantBound2 a.1 a.2.1 a.2.2
 
 end ArithmeticCore.UniformSelection.ExplicitInequalities2

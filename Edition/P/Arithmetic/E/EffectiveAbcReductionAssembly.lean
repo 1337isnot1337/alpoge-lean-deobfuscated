@@ -1,0 +1,32 @@
+/- Reading edition
+Instantiates the computability and rational threshold reductions, then combines them with
+the remaining arithmetic hypotheses to derive three effective abc statements.
+-/
+
+import P.Arithmetic.E.EffectiveAbcFromComputableVanishing
+import P.Arithmetic.C.ConditionalEffectiveAbcAssembly
+import P.Arithmetic.V.VanishingThresholdComputability
+import P.Arithmetic.U.UniformHeightBoundMonotonicity
+import P.Arithmetic.R.RationalHeightAndRadicalBounds
+import P.Arithmetic.R.RationalPrimeIdealsAndValuations
+import P.Arithmetic.R.RationalRadicalPrimeSupport
+import P.Arithmetic.C.ComputableQuadraticGrowthBounds
+
+namespace ArithmeticCore.E.AdmissibleBounds
+open ArithmeticCore ArithmeticCore.E ArithmeticCore.HeightElimination
+
+theorem vanishing_to_effective_uniform_abc : vanishingToEffectiveUniformAbc := vanishing_reduction_of_computability primrec_two_nat_pow computable_nat_arithmetic computable_required_degree2 computable_height_threshold2
+
+theorem uniform_to_effective_abc : uniformToEffectiveAbc := uniform_reduction_of_rational_bounds primrec_two_nat_pow height_div_eq_log_of_coprime_sum prime_norm_and_valuation_ne_one_iff heightOne_absNorm_injective log_radical_bound_of_valuation_laws radical_bound_of_height_estimate
+
+theorem threshold_reduction : NaturalInequalityReduction := threshold_reduction_of_height_and_radical height_div_eq_log_of_coprime_sum prime_norm_and_valuation_ne_one_iff heightOne_absNorm_injective log_radical_bound_of_valuation_laws radical_bound_of_height_estimate
+
+theorem vanishing_threshold_computability : vanishingThresholdComputability := computable_vanishing_threshold
+
+theorem effective_abc_forms_of_vanishing_data (hD : uniformDimensionComparison UniformDimensionBounds.importedComparisonConstantDiagonal) (hP : uniformRulePrimeRealization importedAuxiliaryConstant) (h₁ : comparisonToRuleCriterion) (h₂ : ruleToCoordinateVanishing) (h₃ : PositivelyHomogeneous)
+    (hO : numberFieldVanishingReduction importedBlockSize) (hF : IntegralTupleConstruction F.auxParamThreshold) (hA : nullMembershipStatement) (hc : growthCertificateFamily) (energyWeightedEvaluation : comparisonHypothesis) :
+    StatementData.EffectiveUniformAbc ∧ StatementData.EffectiveAbc ∧ StatementData.WeakEffectiveUniformAbc :=
+  effective_abc_forms_of_hypotheses hD hP h₁ h₂ h₃ hO hF hA hc energyWeightedEvaluation computable_vanishing_threshold LocalCertificateExistence.computable_basePowerFourBound LocalCertificateExistence.computable_auxiliaryDegreeBound
+    height_div_eq_log_of_coprime_sum prime_norm_and_valuation_ne_one_iff heightOne_absNorm_injective log_radical_bound_of_valuation_laws radical_bound_of_height_estimate
+
+end ArithmeticCore.E.AdmissibleBounds

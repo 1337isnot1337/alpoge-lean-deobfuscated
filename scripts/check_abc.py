@@ -7,6 +7,8 @@ import re
 import subprocess
 import sys
 
+import inventory
+
 ROOT = Path(__file__).resolve().parents[1]
 
 # Audit the conditional reductions and their independent inputs, including
@@ -22,11 +24,16 @@ run_cmd do
       ``Elimination.divisor_preserves_support, ``Elimination.polynomial_dependence,
       ``Elimination.reduce_subspace_preserving_image, ``Elimination.unique_box_remainder,
       ``Elimination.weighted_remainder_bound,
-      ``Elimination.eliminate_variable_from_pair,
-      ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
+      ``Elimination.filtration_mono, ``Elimination.filtration_mul,
+      ``Elimination.generators_le_filtration, ``Elimination.map_mem_filtration,
+      ``Elimination.monic_relation_of_filtration,
+      ``Elimination.eliminate_variable_from_pair, ``Elimination.reduce_ideal_powers,
       ``Elimination.extract_irreducible_factor,
+      ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
-      ``LocalEstimate.choose_local_parameters,
+      ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
+      ``LocalEstimate.second_coordinate_tail, ``LocalEstimate.slab_measure_bound,
+      ``LocalEstimate.box_measure_bounds, ``LocalEstimate.uniform_shift_cost,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
       ``abc_and_logGap_of_elimination, ``WeightedPoint.polynomial_bounds,
       ``WeightedPoint.point_and_weights, ``WeightedPoint.prime_avoiding_bc,
@@ -143,12 +150,18 @@ example (eliminate : w439130.w846084.w711835) (first : w439130.w564828.w996287)
 
 
 @cache
+def project_sources(directory):
+    """Load project 11 once, with one sequential pass over each of the two archives."""
+    rows = (row for row in inventory.indexed_rows() if row["project"] == "project-11")
+    return {row["module"]: source for row, source in inventory.verified_sources(directory, rows)}
+
+
+@cache
 def read_source(directory, module):
-    """Read a digest-checked module once, even when comparing many declarations."""
-    return subprocess.check_output(
-        [sys.executable, ROOT / "scripts/inventory.py", "--read", directory, "project-11", module],
-        encoding="utf-8",
-    )
+    try:
+        return project_sources(directory)[module].decode("utf-8")
+    except KeyError:
+        raise SystemExit(f"Unknown module project-11 {module}") from None
 
 
 def original(directory, module, *ranges):
@@ -197,11 +210,19 @@ def abc_certificate(directory):
 def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
-        original(directory, "P.M90124", (3, 5), (10, 12), (14, 34), (36, 40), (89, 90), (92, 95), (102, 102)),
+        original(directory, "P.M90124", (3, 5), (10, 12), (14, 34), (36, 40), (78, 81), (89, 90), (92, 95), (99, 99), (102, 102)),
         original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (43, 46), (86, 86), (108, 108)),
+        original(directory, "P.M72643").removeprefix("import Mathlib\n"),
         """
 section
 open w439130.w846084 RationalAbcReading.Elimination
+
+example : @w048531 = @WeightedFiltration := rfl
+example : @w781955 = @filtration_mono := rfl
+example : @w475428 = @filtration_mul := rfl
+example : @w938092 = @generators_le_filtration := rfl
+example : @w418502 = @map_mem_filtration := rfl
+example : @w063794 = @monic_relation_of_filtration := rfl
 
 example : @v834387 = @DependenceBound := rfl
 example : w898168 = PolynomialDependence := rfl
@@ -212,11 +233,11 @@ example : @w635421 = @NestedWeightBound := rfl
 example : w708594 = WeightedRemainderBound := rfl
 example : w212733 = DivisorPreservesSupport := rfl
 example : w864461 = EliminateVariableFromPair := rfl
+example : v760493 = IdealPowerGeneratorBound := rfl
+example : w708268 = IdealPowerReduction := rfl
 example : @w379328 = @DerivativesInIdeal := rfl
 example : w247159 = IdealPowerDerivativeBound := rfl
 example : w144530 = ProductWeightExtremes := rfl
-example : w457580 = IrreducibleFactorCriterion := rfl
-example : w451583 = IrreducibleFactorFromExtremes := rfl
 
 example : w898168 := polynomial_dependence
 example : w068381 := reduce_subspace_preserving_image
@@ -224,8 +245,11 @@ example : w784897 := unique_box_remainder
 example : w708594 := weighted_remainder_bound
 example : w212733 := divisor_preserves_support
 example : w864461 := eliminate_variable_from_pair
+example : w708268 := reduce_ideal_powers
 example : w247159 := ideal_power_derivative_bound
 example : w144530 := product_weight_extremes
+example : w457580 = IrreducibleFactorCriterion := rfl
+example : w451583 = IrreducibleFactorFromExtremes := rfl
 example : w451583 := extract_irreducible_factor
 end
 """,
@@ -291,7 +315,11 @@ def local_estimate_comparisons(directory):
     parameter_bounds = prefix.replace("def w779380 ", "def originalParameterBounds ", 1).removesuffix(" ∧")
     return "\n".join([
         original(directory, "P.M41727", (11, 11), (147, 156), (170, 172)),
-        original(directory, "P.M31764", (11, 11), (25, 32), (167, 167)),
+        "section",
+        "open MeasureTheory ProbabilityTheory",
+        original(directory, "P.M31764", (11, 11), (17, 20), (22, 22), (25, 35),
+                 (38, 40), (59, 59), (167, 167)),
+        original(directory, "P.M29448", (12, 12), (15, 17), (84, 84)),
         original(directory, "P.M67108", (5, 8), (14, 14)),
         original(directory, "P.M31216", (13, 13)),
         "open w357961.w560388.w779380 (w478944)",
@@ -300,8 +328,10 @@ def local_estimate_comparisons(directory):
         original(directory, "P.M57609", (6, 6)),
         "open w357961.w560388.w779380 (w478944)",
         "open w357961.w560388.w846893 (v973332)",
-        original(directory, "P.M57609", (39, 41), (98, 101), (130, 130)),
+        "open w357961.w560388.w779380 (w733344 w957165)",
+        original(directory, "P.M57609", (39, 50), (98, 101), (104, 104), (130, 130)),
         integration_proof("LocalParameters"),
+        integration_proof("LocalGeometry"),
         """
 section
 open w439130.w873140 RationalAbcReading RationalAbcReading.LocalEstimate
@@ -320,6 +350,13 @@ example : @w132213 = @massLowerBound := rfl
 example : w147890 = ExplicitHeightBounds := rfl
 example : w147890 := Original.explicitHeightBounds
 example : w344962 := Original.scaleInequalities
+example : @w357961.w560388.w779380.w733344 = @gaussianPairs := rfl
+example : @w357961.w560388.w779380.w957165 = @level := rfl
+example : w735663 = SlabBound := rfl
+example : w735663 := Original.slabMeasureBound
+example : w693193 := Original.boxMeasureBounds
+example : w756988 := Original.boxMeasureBounds Original.scaleInequalities
+end
 end
 """,
     ])
@@ -349,7 +386,7 @@ WEIGHT_MODULES = (
     "P.M26744", "P.M84377", "P.M68349", "P.M42692", "P.M21827", "P.M29515",
     "P.M55483", "P.M29792", "P.M58921",
     "P.M63695", "P.M94397", "P.M53227", "P.M03901",
-    "P.M50915", "P.M84465",
+    "P.M50915", "P.M84465", "P.M32309", "P.M13835", "P.M38660",
     "P.M42316", "P.M65465", "P.M41035", "P.M77618", "P.M12917", "P.M10113", "P.M34862",
 )
 
@@ -542,8 +579,8 @@ def main():
                        encoding="utf-8", cwd=ROOT, check=True)
     if args.directory:
         print("Matched project 11 weighted counts, polynomial support, auxiliary polynomial, "
-              "local scale and height, elimination inputs, certificates, weighted point, "
-              "both membership stages, radical bound and public abc conclusion.")
+              "local scale, height and Gaussian bounds, elimination inputs, certificates, "
+              "weighted point, both membership stages, radical bound and public abc conclusion.")
     else:
         print("Source comparisons skipped. Pass the directory containing archives 10 and 11.")
 

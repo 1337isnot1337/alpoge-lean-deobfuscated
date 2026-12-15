@@ -49,7 +49,7 @@ private lemma bounded_monomial_of_nat_abs_le_one2 {σ : Type} (s : σ →₀ ℕ
     _ = e.natAbs := by simp
     _ ≤ 2 ^ g := he.trans Nat.one_le_two_pow
 
-private lemma alg_of_size_aeval_monomial {G : ℕ → ℕ} (hR : IndependentSectionsOfPeriodBounds G) (E : IndependentParameterField) {g : ℕ} {κ : Type} (w : κ → E.K)
+private lemma alg_of_size_aeval_monomial {G : ℕ → ℕ} (hR : QuotientClosure G) (E : IndependentParameterField) {g : ℕ} {κ : Type} (w : κ → E.K)
     (hw : ∀ l, AlgOfSize2 g E.y (w l)) (s : κ →₀ ℕ) (e : ℤ) (hs : (s.sum fun _ k => k) ≤ g)
     (he : e.natAbs ≤ 1) : AlgOfSize2 (G g) E.y (aeval w (monomial s e)) := by
   refine (hR E g κ).1 w _ hw ⟨monomial s e, 1, bounded_monomial_of_nat_abs_le_one2 s e g hs he, ?_, by simp, by simp⟩
@@ -278,7 +278,7 @@ private lemma monic_relation_eval_eq_zero {K : Type} [Field K] [Algebra A K] (z 
 
 end Relation
 
-private theorem exists_bounded_monic_relation3 {G : ℕ → ℕ} (hG : Good G) (hDEq : MonicRelationDegreeBound) (hR : IndependentSectionsOfPeriodBounds G)
+private theorem exists_bounded_monic_relation3 {G : ℕ → ℕ} (hG : Good G) (hDEq : MonicRelationDegreeBound) (hR : QuotientClosure G)
     (hStandard : RelativeSimpleRelationBound G) (hS : Span G) (hN : IntegralNormalization2 G) (E : IndependentParameterField) (g : ℕ) (γ ι : Type) [Fintype γ]
     [Fintype ι] (c : γ → E.K) (z : ι → E.K) (x : E.K) (hc : E.StructuralData g c) (hz : E.StructuralData g z)
     (hx : AlgOfSize2 g E.y x) (hxi : IsIntegral (Algebra.adjoin (gen c) (Set.range z)) x) :

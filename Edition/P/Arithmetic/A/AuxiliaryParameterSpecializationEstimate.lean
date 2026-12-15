@@ -1,0 +1,308 @@
+/- Reading edition
+Combines specialization height bounds, short auxiliary data, and a cancellation hypothesis
+in an auxiliary parameter estimate for polynomial quotient systems over number fields.
+-/
+
+import P.NumberFields.M.ModularRelationAuxiliaryEstimates
+
+noncomputable section
+namespace ArithmeticCore.UniformExplicitBoundsForm.AuxiliaryParameterEstimates
+open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial NumberField Module ArithmeticCore.V ArithmeticCore.UniformSelection.WittPolynomialInputs HeightElimination
+open ArithmeticCore.V.QuotientClosure (specialize IsLiftData hasSmallHomogeneousRelation period_height_bounds)
+open ArithmeticCore.V.Vojta (Bounded2 Good)
+open ArithmeticCore.V.Vojta.TransferCertificate (SpecializationDegreeAndLogHouseBounds)
+open ArithmeticCore.V.Vojta.TransferCertificate.ClearedMonomialBounds (HomogeneousExponent)
+open ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates (homogeneous_relation_of_monomial_sum specialization_evaluation_naturality denominator_frobenius_power_ne_zero)
+open ArithmeticCore.ExtendedVars.PeriodBounds.AuxiliaryParameterEstimates.LogHouseEstimates (logHouse_one2 logHouse_natCast logHouse_pow_le logHouse_monomial_le logHouse_det_le)
+open Fintype (card)
+open ArithmeticCore.NumberFields.PositivelyHomogeneous.FactorExtension.BoundedFactorization (log_norm_mul_of_ne_zero log_norm_le_log_house)
+open ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2.ClearedSubstitutionBounds (clearedMonomial eval_cleared_monomial specialize_den_num_relation map_specialize
+  logNorm_natCast coeff_zero_ne_zero_of_is_unit3)
+open ArithmeticCore.NumberFields ArithmeticCore.NumberFields.PeriodBounds ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2 ArithmeticCore.NumberFields.PeriodBounds.ExplicitInequalities2.AuxiliaryParameterBounds2
+
+set_option maxHeartbeats 1600000 in
+theorem auxiliary_parameter_estimate (additionLawsExistIff : heightScaleProperties) (cancel : largeNormTranslate) {G : ℕ → ℕ} (hG : ∀ b, b ≤ G b) {B₀ : ℕ}
+    (bound : SpecializationDegreeAndLogHouseBounds G) (short : SimultaneousIntegralApproximation2 G)
+    {γ α β σ : Type} [Fintype γ] [Fintype α] [Fintype β] [Fintype σ] (den : MvPolynomial (γ ⊕ α) ℤ)
+    (num : β → MvPolynomial (γ ⊕ α) ℤ) (e : σ → α) (u : α) (n k a a' κ E g c₀ W Γ k' B : ℕ) (r₀ ρ ρ' : ℝ)
+    [DecidableEq (HomogeneousExponent σ κ)] (hn : 0 < n) (hg : 1 ≤ g) (hden : Bounded2 g den)
+    (hnum : ∀ l, Bounded2 g (num l)) (hE : E ≤ g) (hκ : κ ≤ g) (hc₀ : determinantVanishingCriterion G g n k a a' κ E c₀)
+    (hW : W = κ * k + G (card (HomogeneousExponent σ κ)) + 2) (hΓ : Γ = 2 * g * (c₀ * k + a' * (W + 1) + 1))
+    (hk' : G (g + n + k + a + a' + κ + E + Γ) + (c₀ * k + 4 + E * (G g * (k + 1)) + 2 * W +
+      G (card (HomogeneousExponent σ κ)) + k + G g * (k + 1) +
+      card (HomogeneousExponent σ κ) * (W + G (card (HomogeneousExponent σ κ))) + (card (HomogeneousExponent σ κ)).factorial +
+      (g * g + g + 4)) ≤ k')
+    (hRhoBound2 : uniformWittVanishing (fun _ => B₀) (AuxiliaryRelationVar α β (HomogeneousExponent σ κ)) (β ⊕ Unit ⊕ HomogeneousExponent σ κ × HomogeneousExponent σ κ)
+      n 3 k' ρ')
+    (hB1 : 1 ≤ B) (hGrowth3 : B₀ ≤ B)
+    (hρ : 0 < ρ) (hRhoIneq : ρ ≤ 1) (hRhoMulLeOne : ρ * (2 * g * (G (card (HomogeneousExponent σ κ)) + 1)) ≤ 1)
+    (hRhoHeight : ρ * G (g * g + g + 4) ≤ ρ') (hRhoLePrime : ρ ≤ ρ') (hr₀ : r₀ * g = 1) :
+    ∀ (F : Type) [Field F] [NumberField F] (J γ' : ℝ) (c : γ → 𝓞 F) z τ M,
+      IntegralPresentationData den num k B ρ J c z τ M → 0 ≤ γ' → (γ' + 1) * J ≤ a * logNorm2 (z (.inl u)) →
+      (∀ (p : ℕ) [Fact p.Prime] (s : 𝓞 F →+* ResidueClosureWittVectors p), k < p → IsUnit (s M) →
+        denominatorFrobeniusPower p _ n (β := β) (specialize (s ∘ c) den) ≠ 0 →
+        IsLiftData p _ n (specialize (s ∘ c) den) (fun l => specialize (s ∘ c) (num l)) e u τ γ' a a' κ E k) →
+      hasSmallHomogeneousRelation κ (r₀ * J) fun i => z (.inl (e i)) := by
+  intro F _ _ J γ' c z τ M hP hγ' hPrimary hSecondary
+  by_contra hno
+  set μ := HomogeneousExponent σ κ with hμ
+  set cs := G (card μ) with hcs
+  set m := card μ with hm
+  have hl := period_height_bounds F
+  obtain ⟨hfE, hSL⟩ := additionLawsExistIff F
+  have hOneLeF : 1 ≤ fieldConstant2 F := hfE ▸ (hSL 1).1
+  have hFLeRhoJ : fieldConstant2 F ≤ ρ * J := by rw [← hfE]; exact ((hSL 1).2.2 B hB1).trans hP.transferCost
+  have hJPos : 0 < J := pos_of_mul_pos_right (by linarith) hρ.le
+  have hRhoMulJLeJ : ρ * J ≤ J := mul_le_of_le_one_left hJPos.le hRhoIneq
+  have hOneLeRhoJ : 1 ≤ ρ * J := by linarith
+  have hJ1 : 1 ≤ J := by linarith
+  have hFLeJ : fieldConstant2 F ≤ J := by linarith
+  have hR0Eq : r₀ = 1 / g := (eq_div_iff (by positivity)).2 hr₀
+  have hR0Pos : 0 < r₀ := by rw [hR0Eq]; positivity
+  have hR0LeOne : r₀ ≤ 1 := by rw [hR0Eq, div_le_one (by positivity)]; exact_mod_cast hg
+  have hHouseNonneg : ∀ x : 𝓞 F, 0 ≤ logHouse x := fun x => (hl.2 x 0).2.2.2.1
+  have hz : ∀ l, logHouse (z l) ≤ k * J := fun l =>
+    (hP.size l).1.trans (mul_le_mul_of_nonneg_right (hP.size l).2 hJPos.le)
+  have hTauNonneg : ∀ l, 0 ≤ τ l := fun l => (mul_nonneg_iff_of_pos_right hJPos).1 ((hHouseNonneg _).trans (hP.size l).1)
+  have hCoeffBound2 := hG (g + n + k + a + a' + κ + E + Γ)
+  have hkk' : k ≤ k' := by omega
+  have hALeK : a ≤ k' := by omega
+  have hGammaLeK : Γ ≤ k' := by omega
+  have hGSqLeK : g * g + g + 4 ≤ k' := by omega
+  have hK1 : ((c₀ * k + 4 + E * (G g * (k + 1)) : ℕ) : ℝ) ≤ k' := by exact_mod_cast (show _ ≤ k' by omega)
+  have hK2 : ((2 * W + cs : ℕ) : ℝ) ≤ k' := by exact_mod_cast (show _ ≤ k' by omega)
+  have hSumLeK : ((k + G g * (k + 1) + m * (W + cs) + m.factorial : ℕ) : ℝ) ≤ k' := by
+    exact_mod_cast (show _ ≤ k' by omega)
+  push_cast at hK1 hK2 hSumLeK
+  have hOneLeK : (1 : ℝ) ≤ k' := by exact_mod_cast (show 1 ≤ k' by omega)
+  have hinv : 1 / (k' : ℝ) ≤ 1 := by rw [div_le_one (by linarith)]; exact hOneLeK
+  have hWEq : (W : ℝ) = κ * k + cs + 2 := by rw [hW]; push_cast; ring
+  have hGammaEq : (Γ : ℝ) = 2 * g * (c₀ * k + a' * (W + 1) + 1) := by rw [hΓ]; push_cast; ring
+  set y : μ → 𝓞 F := fun i => (i.1).prod fun j m => z (.inl (e j)) ^ m with hyDef2
+  have hy : ∀ i, logHouse (y i) ≤ κ * k * J := fun i => by
+    have h := logHouse_monomial_le period_height_bounds i.1 (fun j => z (.inl (e j))) (B := k * J) fun j => hz _
+    rw [i.2, ← mul_assoc] at h
+    exact h
+  have hrel : ∀ cc : μ → 𝓞 F, (∀ i, logHouse (cc i) ≤ r₀ * J) → ∑ i, cc i * y i = 0 → cc = 0 := by
+    intro cc hcc hsum
+    by_contra hNonzero
+    exact hno (homogeneous_relation_of_monomial_sum σ μ κ Subtype.val Subtype.val_injective (fun b => b.2) F (fun j => z (.inl (e j)))
+      (r₀ * J) cc (by positivity) hcc hNonzero hsum)
+  obtain ⟨C, hCLeCs, hC⟩ := short μ
+  have hCsNonneg : (0 : ℝ) ≤ cs := Nat.cast_nonneg _
+  have hFNonneg : 0 ≤ fieldConstant2 F := by linarith
+  have hCMulLe : C * fieldConstant2 F ≤ cs * fieldConstant2 F := mul_le_mul_of_nonneg_right hCLeCs hFNonneg
+  have hCsRhoLe : (cs : ℝ) * ρ ≤ r₀ / 2 := by
+    have h1 := mul_le_mul_of_nonneg_left hRhoMulLeOne hR0Pos.le
+    have h2 : r₀ * (ρ * (2 * g * ((cs : ℝ) + 1))) = 2 * ((cs : ℝ) * ρ) + 2 * ρ := by
+      linear_combination (2 * ρ * (cs + 1)) * hr₀
+    linarith only [h1, h2, hρ]
+  have hCsFLe : (cs : ℝ) * fieldConstant2 F ≤ r₀ * J / 2 := by
+    have h1 := mul_le_mul_of_nonneg_left hFLeRhoJ hCsNonneg
+    have h2 := mul_le_mul_of_nonneg_right hCsRhoLe hJPos.le
+    have h3 : (cs : ℝ) * (ρ * J) = cs * ρ * J := by ring
+    have h4 : r₀ / 2 * J = r₀ * J / 2 := by ring
+    linarith only [h1, h2, h3, h4]
+  have hR0JNonneg : 0 ≤ r₀ * J := by positivity
+  set heightBudget : ℝ := r₀ * J + κ * k * J + cs * fieldConstant2 F with hwX
+  have hBudgetNonneg : 0 ≤ heightBudget := by
+    have : (0 : ℝ) ≤ κ * k * J := by positivity
+    have : 0 ≤ (cs : ℝ) * fieldConstant2 F := mul_nonneg hCsNonneg hFNonneg
+    linarith
+  set w : ℕ := ⌈Real.exp heightBudget⌉₊ with hwDef
+  have hOneLeExp : 1 ≤ Real.exp heightBudget := Real.one_le_exp hBudgetNonneg
+  have hExpLeW : Real.exp heightBudget ≤ w := Nat.le_ceil _
+  have hw1 : 1 ≤ w := by exact_mod_cast hOneLeExp.trans hExpLeW
+  have hWPos : (0 : ℝ) < w := by exact_mod_cast hw1
+  have hBudgetLeLog : heightBudget ≤ Real.log w := (Real.log_exp heightBudget).symm.le.trans (Real.log_le_log (Real.exp_pos _) hExpLeW)
+  have hLogLeBudget : Real.log w ≤ heightBudget + 1 := by
+    have hWLtExp : (w : ℝ) < Real.exp heightBudget + 1 := Nat.ceil_lt_add_one (Real.exp_pos _).le
+    have h2 : (w : ℝ) ≤ Real.exp (heightBudget + 1) := by
+      rw [Real.exp_add]
+      have := mul_le_mul_of_nonneg_left (Real.add_one_le_exp 1) (Real.exp_pos heightBudget).le
+      linarith
+    exact (Real.log_le_log hWPos h2).trans (Real.log_exp _).le
+  have hCsFLeCsJ : (cs : ℝ) * fieldConstant2 F ≤ cs * J := mul_le_mul_of_nonneg_left hFLeJ hCsNonneg
+  have hR0JLeJ : r₀ * J ≤ J := mul_le_of_le_one_left hJPos.le hR0LeOne
+  have hLogLeWJ : Real.log w ≤ W * J := by
+    have h : (W : ℝ) * J = κ * k * J + cs * J + 2 * J := by rw [hWEq]; ring
+    linarith only [hLogLeBudget, hwX, hR0JLeJ, hCsFLeCsJ, hJ1, h]
+  have hHouseW : logHouse (w : 𝓞 F) = Real.log w := by
+    have h := logHouse_natCast (F := F) period_height_bounds w
+    rw [h]
+    unfold ArithmeticCore.integerLogHeight
+    rw [Int.cast_natCast, abs_of_nonneg (Nat.cast_nonneg _), max_eq_right (by exact_mod_cast hw1)]
+  obtain ⟨t, v, hTVSpec, hb⟩ := hC F y w (r₀ * J) (κ * k * J) hR0JNonneg hy (by linarith) hrel
+  set mm : μ → μ → 𝓞 F := fun b i => t b * y i + (w : 𝓞 F) * v b i with hMm
+  have hmm : ∀ b i, logHouse (mm b i) ≤ Real.log w - r₀ * J + cs * fieldConstant2 F := fun b i => by
+    linarith [(hb b i).1]
+  have hMmHouse : ∀ b i, logHouse (mm b i) ≤ (W + cs) * J := fun b i => by
+    have h : ((W : ℝ) + cs) * J = W * J + cs * J := by ring
+    linarith only [hmm b i, hLogLeWJ, hCsFLeCsJ, hR0JNonneg, h]
+  have hTHouse : ∀ b, logHouse (t b) ≤ 2 * W * J := fun b => by linarith [(hb b b).2.1]
+  have hVHouse : ∀ b i, logHouse (v b i) ≤ 2 * W * J := fun b i => by linarith [(hb b i).2.2]
+  set D := evaluationHom2 c (z ∘ Sum.inl) den with hDDef
+  have hKJNonneg : (0 : ℝ) ≤ k * J := by positivity
+  have hJLeKJ : J ≤ (k + 1) * J := by linarith only [hKJNonneg, show ((k : ℝ) + 1) * J = k * J + J by ring]
+  have hOneLeKJ : (1 : ℝ) ≤ (k + 1) * J := hJ1.trans hJLeKJ
+  have hHouseD : logHouse D ≤ G g * ((k + 1) * J) :=
+    ((bound γ α den g hden).2 F c ((k + 1) * J) hOneLeKJ (fun j => (hP.small j).trans (hRhoMulJLeJ.trans hJLeKJ))).2
+      (z ∘ Sum.inl) fun l => (hz (.inl l)).trans (by linarith only [hJPos, show ((k : ℝ) + 1) * J = k * J + J by ring])
+  have hC0KJNonneg : (0 : ℝ) ≤ c₀ * k * J := by positivity
+  have hXe : ((c₀ : ℝ) * k + 2) * J = c₀ * k * J + 2 * J := by ring
+  have hTwoFLe : 2 * fieldConstant2 F ≤ (c₀ * k + 2) * J := by linarith only [hFLeJ, hC0KJNonneg, hXe]
+  obtain ⟨a0, ha0, hU⟩ := cancel F (D ^ E) ((c₀ * k + 2) * J) (pow_ne_zero E hP.hDenNeZero2) hTwoFLe
+  set U := 1 + a0 * D ^ E with hUDef2
+  have hUle : logHouse U ≤ (c₀ * k + 4 + E * (G g * (k + 1))) * J := by
+    have h1 := (hl.2 1 (a0 * D ^ E)).2.1
+    rw [logHouse_one2 period_height_bounds, max_eq_right (hHouseNonneg _)] at h1
+    have h2 := (hl.2 a0 (D ^ E)).1
+    have h3 := (logHouse_pow_le period_height_bounds D E).trans (mul_le_mul_of_nonneg_left hHouseD (Nat.cast_nonneg E))
+    have h4 : ((c₀ : ℝ) * k + 4 + E * (G g * (k + 1))) * J =
+        c₀ * k * J + 2 * J + E * (G g * ((k + 1) * J)) + 2 * J := by ring
+    linarith only [h1, h2, h3, h4, ha0, hJ1, hXe]
+  have hC0KJLe : (c₀ * k + 1) * J ≤ logNorm2 U := by
+    have h : ((c₀ : ℝ) * k + 1) * J = c₀ * k * J + J := by ring
+    linarith only [hU, hXe, h, hJ1]
+  set x : AuxiliaryRelationVar α β μ → 𝓞 F := Sum.elim z (Sum.elim ![a0, U, (w : 𝓞 F)]
+    (Sum.elim t fun q => if q.2.2 then mm q.1 q.2.1 else v q.1 q.2.1)) with hxDef
+  have hWJLe : (W : ℝ) * J ≤ 2 * W * J := by
+    have : (0 : ℝ) ≤ W * J := by positivity
+    linarith
+  have hK2Mul := mul_le_mul_of_nonneg_right hK2 hJPos.le
+  have hHouseInr : ∀ l, logHouse (x (.inr l)) ≤ k' * J := by
+    have hK1Mul := mul_le_mul_of_nonneg_right hK1 hJPos.le
+    have hDistrib : (2 * (W : ℝ) + cs) * J = 2 * W * J + cs * J := by ring
+    have hCsJNonneg : (0 : ℝ) ≤ cs * J := by positivity
+    rintro (i | b | ⟨b, i, _ | _⟩)
+    · fin_cases i
+      · show logHouse a0 ≤ k' * J
+        have h : ((c₀ : ℝ) * k + 4 + E * (G g * (k + 1))) * J =
+            c₀ * k * J + 2 * J + (2 * J + E * (G g * (k + 1)) * J) := by ring
+        have : (0 : ℝ) ≤ E * (G g * (k + 1)) * J := by positivity
+        linarith only [ha0, hXe, h, hK1Mul, hJ1, this]
+      · exact hUle.trans hK1Mul
+      · show logHouse (w : 𝓞 F) ≤ k' * J
+        rw [hHouseW]
+        linarith only [hLogLeWJ, hWJLe, hK2Mul, hDistrib, hCsJNonneg]
+    · show logHouse (t b) ≤ k' * J
+      linarith only [hTHouse b, hK2Mul, hDistrib, hCsJNonneg]
+    · show logHouse (v b i) ≤ k' * J
+      linarith only [hVHouse b i, hK2Mul, hDistrib, hCsJNonneg]
+    · show logHouse (mm b i) ≤ k' * J
+      have h : ((W : ℝ) + cs) * J = W * J + cs * J := by ring
+      linarith only [hMmHouse b i, hK2Mul, hDistrib, h, hWJLe]
+  set tauExt : AuxiliaryRelationVar α β μ → ℝ := Sum.elim τ fun l => logHouse (x (.inr l)) / J with hTauExt
+  have hHouseTau : ∀ l, logHouse (x l) ≤ tauExt l * J ∧ tauExt l ≤ k' := by
+    rintro (l | l)
+    · exact ⟨(hP.size l).1, (hP.size l).2.trans (by exact_mod_cast hkk')⟩
+    · exact ⟨(div_mul_cancel₀ _ hJPos.ne').symm.le, (div_le_iff₀ hJPos).2 (hHouseInr l)⟩
+  set rels : β ⊕ Unit ⊕ μ × μ → MvPolynomial (AuxiliaryRelationVar α β μ) (𝓞 F) :=
+    fun q => specialize c (clearedMonomial den num e E (Subtype.val : μ → σ →₀ ℕ) q) with hSpecialize
+  have hEvalSpecialize : ∀ f, eval (z ∘ Sum.inl) (specialize c f) = evaluationHom2 c (z ∘ Sum.inl) f := fun f =>
+    specialization_evaluation_naturality γ α _ _ (RingHom.id _) c (z ∘ Sum.inl) f
+  have hRels : ∀ q, (rels q).totalDegree ≤ k' ∧ (∀ a, logHouse ((rels q).coeff a) ≤ ρ' * J) ∧ eval x (rels q) = 0 := by
+    intro q
+    have hbq := bound γ (AuxiliaryRelationVar α β μ) (clearedMonomial den num e E Subtype.val q) (g * g + g + 4)
+      (specialize_den_num_relation den num e E Subtype.val hg hden hnum hE (fun i => i.2.trans_le hκ) q)
+    refine ⟨(hbq.1 _ c).trans hGSqLeK, fun a => ((hbq.2 F c (ρ * J) hOneLeRhoJ hP.small).1 a).trans ?_, ?_⟩
+    · have h1 := mul_le_mul_of_nonneg_right hRhoHeight hJPos.le
+      have h2 : ((G (g * g + g + 4) : ℕ) : ℝ) * (ρ * J) = ρ * G (g * g + g + 4) * J := by ring
+      linarith only [h1, h2]
+    · show eval x (specialize c (clearedMonomial den num e E Subtype.val q)) = 0
+      rw [eval_cleared_monomial]
+      rcases q with l | _ | ⟨b, i⟩
+      · show eval x (rename (Sum.inl ∘ Sum.inl) (specialize c den) * X (Sum.inl (Sum.inr l)) -
+          rename (Sum.inl ∘ Sum.inl) (specialize c (num l))) = 0
+        rw [map_sub, map_mul, eval_rename, eval_rename, eval_X]
+        show eval (z ∘ Sum.inl) (specialize c den) * z (.inr l) - eval (z ∘ Sum.inl) (specialize c (num l)) = 0
+        rw [hEvalSpecialize, hEvalSpecialize, hP.rel l, sub_self]
+      · show eval x (X (Sum.inr (Sum.inl 1)) - (1 + X (Sum.inr (Sum.inl 0)) *
+          rename (Sum.inl ∘ Sum.inl) (specialize c den) ^ E)) = 0
+        rw [map_sub, map_add, map_one, map_mul, map_pow, eval_X, eval_X, eval_rename]
+        show U - (1 + a0 * eval (z ∘ Sum.inl) (specialize c den) ^ E) = 0
+        rw [hEvalSpecialize]
+        exact sub_self _
+      · show eval x (X (Sum.inr (Sum.inr (Sum.inr (b, i, true)))) - (X (Sum.inr (Sum.inr (Sum.inl b))) *
+          rename (Sum.inl ∘ Sum.inl ∘ e) (monomial (Subtype.val i) 1) + X (Sum.inr (Sum.inl 2)) *
+            X (Sum.inr (Sum.inr (Sum.inr (b, i, false)))))) = 0
+        rw [map_sub, map_add, map_mul, map_mul, eval_X, eval_X, eval_X, eval_X, eval_rename, eval_monomial, one_mul]
+        exact sub_self (mm b i)
+  set scaleChain : ℝ := (Real.log w - r₀ * J + cs * fieldConstant2 F) / J with hScaleEq12
+  have hScaleNonneg : 0 ≤ scaleChain := by
+    have h1 : (0 : ℝ) ≤ κ * k * J := by positivity
+    have h2 : 0 ≤ (cs : ℝ) * fieldConstant2 F := mul_nonneg hCsNonneg hFNonneg
+    exact div_nonneg (by linarith only [hBudgetLeLog, hwX, h1, h2]) hJPos.le
+  have hScaleLeW : scaleChain ≤ W := by
+    rw [hScaleEq12, div_le_iff₀ hJPos]
+    linarith only [hLogLeWJ, hCsFLe, hR0JNonneg]
+  set scaleSeq : ℕ → ℝ := fun j => match j with
+    | 0 => c₀ * k
+    | 1 => γ'
+    | _ => c₀ * k + (a' + Γ) * scaleChain with hPiecewiseDef
+  have hChainBounds : ∀ j < 3, auxSlotWeight a Γ j ≤ k' ∧ 0 ≤ scaleSeq j ∧
+      scaleSeq j + 1 / k' ≤ auxSlotWeight a Γ j * (logNorm2 (x (auxSlotVar u j)) / J) := by
+    intro j hj
+    interval_cases j
+    · refine ⟨show 1 ≤ k' by omega, show (0 : ℝ) ≤ c₀ * k by positivity, ?_⟩
+      show (c₀ * k : ℝ) + 1 / k' ≤ ((1 : ℕ) : ℝ) * (logNorm2 U / J)
+      rw [Nat.cast_one, one_mul, le_div_iff₀ hJPos]
+      have := mul_le_mul_of_nonneg_right (add_le_add_left hinv ((c₀ : ℝ) * k)) hJPos.le
+      linarith only [this, hC0KJLe]
+    · refine ⟨hALeK, hγ', ?_⟩
+      show γ' + 1 / k' ≤ (a : ℝ) * (logNorm2 (z (.inl u)) / J)
+      rw [← mul_div_assoc, le_div_iff₀ hJPos]
+      have := mul_le_mul_of_nonneg_right (add_le_add_left hinv γ') hJPos.le
+      linarith only [this, hPrimary]
+    · refine ⟨hGammaLeK, show (0 : ℝ) ≤ c₀ * k + (a' + Γ) * scaleChain by positivity, ?_⟩
+      show (c₀ * k : ℝ) + (a' + Γ) * scaleChain + 1 / k' ≤ (Γ : ℝ) * (logNorm2 (w : 𝓞 F) / J)
+      rw [logNorm_natCast w hw1]
+      exact auxiliary_gamma_bound hJPos hScaleEq12 hCsFLe hScaleLeW (Nat.cast_nonneg _) (Nat.cast_nonneg _) hGammaEq hr₀ hinv
+  have hProdNeZero : M * D * (Matrix.of mm).det ≠ 0 := mul_ne_zero (mul_ne_zero hP.modulus.1 hP.hDenNeZero2) hTVSpec
+  have hHouseProd : logNorm2 (M * D * (Matrix.of mm).det) ≤ k' * J := by
+    rw [log_norm_mul_of_ne_zero (mul_ne_zero hP.modulus.1 hP.hDenNeZero2) hTVSpec, log_norm_mul_of_ne_zero hP.modulus.1 hP.hDenNeZero2]
+    have h1 := hP.modulus.2
+    have h2 := (log_norm_le_log_house D).trans hHouseD
+    have h3 := (log_norm_le_log_house _).trans (logHouse_det_le period_height_bounds (Matrix.of mm) (B := (W + cs) * J) (by positivity)
+      fun b j => hMmHouse b j)
+    have h4 : (m.factorial : ℝ) ≤ m.factorial * J := le_mul_of_one_le_right (by positivity) hJ1
+    have h5 := mul_le_mul_of_nonneg_right hSumLeK hJPos.le
+    have hSumMulJ : ((k : ℝ) + G g * (k + 1) + m * (W + cs) + m.factorial) * J =
+        k * J + G g * ((k + 1) * J) + m * ((W + cs) * J) + m.factorial * J := by ring
+    linarith only [h1, h2, h3, h4, h5, hSumMulJ]
+  have hTotalBound2 : logDegreeDiscScale B₀ F ≤ ρ' * J :=
+    ((hSL _).2.2 B hGrowth3).trans (hP.transferCost.trans (mul_le_mul_of_nonneg_right hRhoLePrime hJPos.le))
+  obtain ⟨p, hp, σ', hunit, hkp, hPSpec⟩ := hRhoBound2 F J x rels (auxSlotVar u) (auxSlotWeight a Γ) tauExt scaleSeq
+    (M * D * (Matrix.of mm).det) hTotalBound2 hHouseTau hRels hChainBounds hProdNeZero hHouseProd
+  have hUnitDDet : IsUnit (σ' (D * (Matrix.of mm).det)) := isUnit_of_dvd_unit (map_dvd σ' ⟨M, by ring⟩) hunit
+  have hUnitD : IsUnit (σ' D) := isUnit_of_dvd_unit (map_dvd σ' (dvd_mul_right D _)) hUnitDDet
+  have hUnitM : IsUnit (σ' M) := isUnit_of_dvd_unit (map_dvd σ' ⟨D * (Matrix.of mm).det, by ring⟩) hunit
+  have hEvalDen : eval (σ' ∘ (z ∘ Sum.inl)) (specialize (σ' ∘ c) den) = σ' D :=
+    specialization_evaluation_naturality γ α _ _ σ' c (z ∘ Sum.inl) den
+  have hSpecBound := denominator_frobenius_power_ne_zero p _ n α β (specialize (σ' ∘ c) den) (σ' ∘ (z ∘ Sum.inl)) hn
+    (by rw [hEvalDen]; exact coeff_zero_ne_zero_of_is_unit3 hUnitD)
+  have hK := hSecondary p σ' (lt_of_le_of_lt hkk' hkp) hUnitM hSpecBound
+  have hRelsEq : (fun q => MvPolynomial.map σ' (rels q)) =
+      clearedSubstitution (specialize (σ' ∘ c) den) (fun l => specialize (σ' ∘ c) (num l)) e E Subtype.val :=
+    funext fun q => by
+      show MvPolynomial.map σ' (specialize c (clearedMonomial den num e E Subtype.val q)) = _
+      rw [map_specialize, eval_cleared_monomial]
+  rw [hRelsEq] at hPSpec
+  have hTauExtNonneg : ∀ l, 0 ≤ tauExt l := by
+    rintro (l | l)
+    · exact hTauNonneg l
+    · exact div_nonneg (hHouseNonneg _) hJPos.le
+  have hTauLeScale : ∀ b i, tauExt (.inr (.inr (.inr (b, i, true)))) ≤ scaleChain := fun b i =>
+    div_le_div_of_nonneg_right (hmm b i) hJPos.le
+  have hC0Spec := hc₀ Γ k' (by omega) p α β σ μ (specialize (σ' ∘ c) den) (fun l => specialize (σ' ∘ c) (num l))
+    e u Subtype.val tauExt γ' k scaleChain scaleSeq ((bound γ α den g hden).1 _ _) Subtype.val_injective
+    (fun b hb => ⟨⟨b, hb⟩, rfl⟩) hTauExtNonneg (fun l => (hP.size l).2) hTauLeScale hK le_rfl le_rfl le_rfl (fun l => σ' (x l)) hPSpec
+  have hDetEq : (Matrix.of fun b j => σ' (x (.inr (.inr (.inr (b, j, true)))))).det = σ' (Matrix.of mm).det := by
+    rw [RingHom.map_det]
+    rfl
+  have hEvalEqD : eval (fun l => σ' (x (.inl (.inl l)))) (specialize (σ' ∘ c) den) = σ' D := hEvalDen
+  rw [hEvalEqD, hDetEq, ← map_mul] at hC0Spec
+  exact coeff_zero_ne_zero_of_is_unit3 hUnitDDet hC0Spec
+
+
+end ArithmeticCore.UniformExplicitBoundsForm.AuxiliaryParameterEstimates

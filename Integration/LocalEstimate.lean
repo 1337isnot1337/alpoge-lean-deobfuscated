@@ -1,13 +1,12 @@
 import P.M28370
 import Integration.LocalParameters
-import P.M38660
+import Integration.LocalGeometry
 import P.M72799
 import P.M77216
 import P.M83101
 import P.M86419
 import P.M73290
 import P.M43350
-import P.M13835
 import P.M45432
 import P.M68730
 import P.M13441
@@ -37,8 +36,9 @@ span. Its lower bound uses the size of a box outside a kernel and vanishing
 of low-weight projections. Local division, congruence and the explicit
 height inequalities then supply the final comparison.
 
-The scale and height bounds come from the standalone translation via
-Integration.LocalParameters. The other inputs are imported from project 11.
+Integration.LocalParameters and Integration.LocalGeometry supply the
+scale, height, slab and box bounds from the standalone translation.
+The other inputs are imported from project 11.
 -/
 
 namespace RationalAbcReading.Original
@@ -58,8 +58,6 @@ open w439130.w873140 renaming
   w227058 → monomialShiftAndUnits,         -- P.M76083, line 213
   w295783 → constructCoefficientProjections, -- P.M76710, line 335
   w923424 → liftLengthBounds,              -- P.M45432, line 6
-  w837317 → slabMeasureBound,              -- P.M13835, line 72
-  w281775 → boxMeasureBounds,              -- P.M38660, line 242
   w006023 → liftWeightBounds,              -- P.M83101, line 74
   w951539 → liftThresholdBounds,           -- P.M16142, line 90
   w203591 → liftWordBounds,                -- P.M83716, line 31

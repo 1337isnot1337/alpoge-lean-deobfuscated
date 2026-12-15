@@ -21,7 +21,7 @@ theorem exists_idempotent_annihilator {A : Type*} [CommRing A] [IsNoetherianRing
     ∃ e : A, IsIdempotentElem e ∧ ∀ a, a * f = 0 ↔ a * e = a := by
   classical
   let I : Ideal A := LinearMap.ker (LinearMap.mulRight A f)
-  have hMemIdeal : ∀ a, a ∈ I ↔ a * f = 0 := fun a => by simp [I]
+  have hMemIff : ∀ a, a ∈ I ↔ a * f = 0 := fun a => by simp [I]
   have hle : I ≤ I ^ 2 := by
     refine Ideal.le_of_localization_maximal fun P hP => ?_
     have := h P
@@ -32,11 +32,11 @@ theorem exists_idempotent_annihilator {A : Type*} [CommRing A] [IsNoetherianRing
         rw [RingHom.mem_ker]
         have hf : algebraMap A (Localization.AtPrime P) f ≠ 0 := by
           intro h0
-          obtain ⟨⟨s, hs⟩, hMulEvalBound⟩ := (IsLocalization.map_eq_zero_iff P.primeCompl _ f).1 h0
-          exact hs (hIP ((hMemIdeal s).2 hMulEvalBound))
+          obtain ⟨⟨s, hs⟩, hSMul⟩ := (IsLocalization.map_eq_zero_iff P.primeCompl _ f).1 h0
+          exact hs (hIP ((hMemIff s).2 hSMul))
         have hz : algebraMap A (Localization.AtPrime P) a *
             algebraMap A (Localization.AtPrime P) f = 0 := by
-          rw [← map_mul, (hMemIdeal a).1 ha, map_zero]
+          rw [← map_mul, (hMemIff a).1 ha, map_zero]
         exact (mul_eq_zero.1 hz).resolve_right hf
       rw [hbot]
       exact bot_le
@@ -49,7 +49,7 @@ theorem exists_idempotent_annihilator {A : Type*} [CommRing A] [IsNoetherianRing
     exact le_antisymm (Ideal.pow_le_self two_ne_zero) hle
   obtain ⟨e, he, hIe⟩ := (Ideal.isIdempotentElem_iff_of_fg I (IsNoetherian.noetherian I)).1 hIdempotent
   refine ⟨e, he, fun a => ?_⟩
-  rw [← hMemIdeal, hIe, Submodule.mem_span_singleton]
+  rw [← hMemIff, hIe, Submodule.mem_span_singleton]
   constructor
   · rintro ⟨c, rfl⟩
     rw [smul_eq_mul, mul_assoc, he.eq]
@@ -92,8 +92,8 @@ theorem one_sub_idempotent_mem_of_mem_all_pow {A : Type*} [CommRing A] [IsNoethe
     rw [mul_sub, mul_one, (he (1 - r)).1 h1, sub_self]
     exact n.zero_mem
   rcases Ideal.IsPrime.mem_or_mem inferInstance h2 with h | h
-  · have hC1_2 : (1 : A) ∈ n := by simpa using n.add_mem h hr
-    exact absurd ((Ideal.eq_top_iff_one n).2 hC1_2) (Ideal.IsPrime.ne_top inferInstance)
+  · have hOneMem : (1 : A) ∈ n := by simpa using n.add_mem h hr
+    exact absurd ((Ideal.eq_top_iff_one n).2 hOneMem) (Ideal.IsPrime.ne_top inferInstance)
   · exact h
 
 end ArithmeticCore.HeightUnderFieldExtension

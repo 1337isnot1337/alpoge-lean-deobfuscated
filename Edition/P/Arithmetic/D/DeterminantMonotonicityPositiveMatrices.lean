@@ -36,28 +36,28 @@ theorem det_le_det_of_sub_posSemidef {n : Type*} [Fintype n] [DecidableEq n] {A 
     (hB : B.PosDef) (hAB : (A - B).PosSemidef) : B.det ≤ A.det := by
   obtain ⟨L, hL⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hB.posSemidef.nonneg
   rw [star_eq_conjTranspose] at hL
-  have hDetRelation : B.det = L.det * L.det := by
+  have hDetBEq : B.det = L.det * L.det := by
     rw [hL, det_mul, det_conjTranspose, star_trivial]
-  have hLBound : L.det ≠ 0 := by
+  have hLDetNeZero : L.det ≠ 0 := by
     intro h0
     have := hB.det_pos
-    rw [hDetRelation, h0, mul_zero] at this
+    rw [hDetBEq, h0, mul_zero] at this
     exact lt_irrefl _ this
-  have hNondegL2 : IsUnit L := (isUnit_iff_isUnit_det L).mpr (isUnit_iff_ne_zero.mpr hLBound)
+  have hLUnit : IsUnit L := (isUnit_iff_isUnit_det L).mpr (isUnit_iff_ne_zero.mpr hLDetNeZero)
   set M := L⁻¹
-  have hLocAux : L * M = 1 := mul_nonsing_inv L ((isUnit_iff_isUnit_det L).mp hNondegL2)
-  have hCardLeM : Mᴴ * B * M = 1 := by
-    rw [hL, ← mul_assoc, ← conjTranspose_mul, mul_assoc, hLocAux, conjTranspose_one, one_mul]
+  have hLMulM : L * M = 1 := mul_nonsing_inv L ((isUnit_iff_isUnit_det L).mp hLUnit)
+  have hMBMEqOne : Mᴴ * B * M = 1 := by
+    rw [hL, ← mul_assoc, ← conjTranspose_mul, mul_assoc, hLMulM, conjTranspose_one, one_mul]
   have hP : (Mᴴ * (A - B) * M).PosSemidef := hAB.conjTranspose_mul_mul_same M
-  have hMAux8 : Mᴴ * A * M = 1 + Mᴴ * (A - B) * M := by
-    rw [mul_sub, sub_mul, hCardLeM, add_sub_cancel]
+  have hMAMEq : Mᴴ * A * M = 1 + Mᴴ * (A - B) * M := by
+    rw [mul_sub, sub_mul, hMBMEqOne, add_sub_cancel]
   have key := one_le_det_one_add_posSemidef hP
-  rw [← hMAux8, det_mul, det_mul, det_conjTranspose, star_trivial] at key
-  have hDetProd : M.det * B.det * M.det = 1 := by
-    have := congrArg det hCardLeM
+  rw [← hMAMEq, det_mul, det_mul, det_conjTranspose, star_trivial] at key
+  have hDetProdEq : M.det * B.det * M.det = 1 := by
+    have := congrArg det hMBMEqOne
     rwa [det_mul, det_mul, det_one, det_conjTranspose, star_trivial] at this
   have hM2 : 0 < M.det * M.det := mul_self_pos.mpr (by
-    intro h0; rw [h0, zero_mul, zero_mul] at hDetProd; exact zero_ne_one hDetProd)
-  nlinarith [hDetProd, key, hM2]
+    intro h0; rw [h0, zero_mul, zero_mul] at hDetProdEq; exact zero_ne_one hDetProdEq)
+  nlinarith [hDetProdEq, key, hM2]
 
 end ArithmeticCore.HeightUnderFieldExtension

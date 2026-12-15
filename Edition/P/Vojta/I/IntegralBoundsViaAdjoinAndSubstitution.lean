@@ -1,0 +1,355 @@
+/- Reading edition
+Combines integrality over generated algebras with degree estimates, substitution
+identities and span bounds to derive a lifted bound for integral elements.
+-/
+
+module
+
+public import P.Vojta.A.AlgebraicSizeEstimateAssembly
+
+@[expose] public section
+
+namespace ArithmeticCore.V.Vojta.Size2
+
+open MvPolynomial
+
+private theorem bounded_mono78 {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g')
+    (hP : Bounded2 g P) : Bounded2 g' P :=
+  ⟨hP.1.trans h, hP.2.trans (Nat.pow_le_pow_right (by norm_num) h)⟩
+
+private theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ}
+    (h : g ≤ g') (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x := by
+  obtain ⟨H, hH, hb, he⟩ := hx
+  exact ⟨H, hH, bounded_mono78 h hb, he⟩
+
+private theorem graded_family_mono3 (E : IndependentParameterField) {ι : Type} [Fintype ι] {w : ι → E.K} {g g' : ℕ}
+    (h : g ≤ g') (hw : E.StructuralData g w) : E.StructuralData g' w :=
+  ⟨hw.1.trans h, hw.2.1.trans h, fun l => alg_of_size_mono2 h (hw.2.2 l)⟩
+
+private theorem bounded_monomial_of_nat_abs_le_one {σ : Type} (g : ℕ) (e : σ →₀ ℕ) (s : ℤ) (hs : s.natAbs ≤ 1)
+    (he : (e.sum fun _ k => k) ≤ g) : Bounded2 g (monomial e s) := by
+  classical
+  refine ⟨(totalDegree_monomial_le e s).trans he, ?_⟩
+  calc ∑ a ∈ (monomial e s).support, ((monomial e s).coeff a).natAbs
+      ≤ ∑ a ∈ {e}, ((monomial e s).coeff a).natAbs :=
+        Finset.sum_le_sum_of_subset support_monomial_subset
+    _ ≤ 2 ^ g := by simpa using hs.trans Nat.one_le_two_pow
+
+private theorem alg_of_size_int_cast_of_nat_abs_le_one {τ K : Type} [CommRing K] (y : τ → K) {g : ℕ} (hg : 1 ≤ g)
+    (m : ℤ) (hm : m.natAbs ≤ 1) : AlgOfSize2 g y (m : K) := by
+  classical
+  have h0 : (0 : Option τ →₀ ℕ) ≠ Finsupp.single none 1 :=
+    (Finsupp.single_ne_zero.2 one_ne_zero).symm
+  refine ⟨X none - C m, fun h => ?_, ⟨?_, ?_⟩, by simp⟩
+  · have := congrArg (fun p => p.coeff (Finsupp.single none 1)) h
+    simp only [coeff_sub, coeff_X, coeff_C] at this
+    simp [h0] at this
+  · exact (totalDegree_sub _ _).trans (by rw [totalDegree_X, totalDegree_C]; simpa using hg)
+  · have hsub : (X none - C m : MvPolynomial (Option τ) ℤ).support ⊆
+        {Finsupp.single none 1, 0} := by
+      intro a ha
+      rw [mem_support_iff, coeff_sub, coeff_X, coeff_C] at ha
+      simp only [Finset.mem_insert, Finset.mem_singleton]
+      by_contra hNonzero
+      push Not at hNonzero
+      simp [Ne.symm hNonzero.1, Ne.symm hNonzero.2] at ha
+    refine (Finset.sum_le_sum_of_subset hsub).trans ?_
+    rw [Finset.sum_pair (Finsupp.single_ne_zero.2 one_ne_zero)]
+    have : 2 ≤ 2 ^ g := by simpa using Nat.pow_le_pow_right (by norm_num : 0 < 2) hg
+    simp only [coeff_sub, coeff_X, coeff_C]
+    simp [h0]
+    omega
+
+private theorem self_lt_growth3 {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b < G b :=
+  calc b < b + 2 := by omega
+    _ ≤ (b + 2) ^ (b + 2) := Nat.le_self_pow (by omega) _
+    _ ≤ G b := hG.2 b
+
+private theorem iterate_le_iterate_of_le20 {G : ℕ → ℕ} (hG : Good G) {i j : ℕ} (h : i ≤ j) (b : ℕ) :
+    G^[i] b ≤ G^[j] b := by
+  refine (monotone_nat_of_le_succ (f := fun n => G^[n] b) fun n => ?_) h
+  rw [Function.iterate_succ_apply']
+  exact (self_lt_growth3 hG _).le
+
+private theorem nested_growth_pow_le_sixth_iterate {G : ℕ → ℕ} (hG : Good G) (g : ℕ) :
+    G (G ((G (G g + 1) + 1) ^ (g + 1))) ≤ G^[6] g := by
+  have h1 : G g + 1 ≤ G (G g) := self_lt_growth3 hG (G g)
+  have h2 : G (G g + 1) ≤ G (G (G g)) := hG.1 h1
+  have h3 : g ≤ G (G (G g)) := iterate_le_iterate_of_le20 hG (i := 0) (j := 3) (by norm_num) g
+  have h4 : (G (G g + 1) + 1) ^ (g + 1) ≤ G (G (G (G g))) :=
+    calc (G (G g + 1) + 1) ^ (g + 1) ≤ (G (G (G g)) + 2) ^ (G (G (G g)) + 2) :=
+          (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) (by omega))
+      _ ≤ G (G (G (G g))) := hG.2 _
+  exact hG.1 (hG.1 h4)
+
+private theorem succ_mul_le_succ_pow_succ (g D : ℕ) : (g + 1) * D ≤ (D + 1) ^ (g + 1) := by
+  rcases Nat.eq_zero_or_pos D with rfl | hD
+  · simp
+  calc (g + 1) * D ≤ 2 ^ g * (D + 1) := Nat.mul_le_mul Nat.lt_two_pow_self (by omega)
+    _ ≤ (D + 1) ^ g * (D + 1) := Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (by omega) _)
+    _ = (D + 1) ^ (g + 1) := (pow_succ _ _).symm
+
+private theorem exponent_le_sum_exponents3 {ι : Type} (d : ι →₀ ℕ) (i : ι) : d i ≤ d.sum fun _ e => e := by
+  classical
+  by_cases hi : i ∈ d.support
+  · exact Finset.single_le_sum (f := fun j => d j) (fun _ _ => Nat.zero_le _) hi
+  · simp [Finsupp.notMem_support_iff.1 hi]
+
+private theorem total_degree_aeval_le_of_degree_le_one3 {R S σ τ : Type} [CommSemiring R] [CommSemiring S]
+    [Algebra R S] (f : σ → MvPolynomial τ S) (hf : ∀ i, (f i).totalDegree ≤ 1)
+    (p : MvPolynomial σ R) : (aeval f p).totalDegree ≤ p.totalDegree := by
+  classical
+  conv_lhs => rw [p.as_sum, map_sum]
+  refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun d hd => ?_)
+  rw [aeval_monomial]
+  refine (totalDegree_mul _ _).trans ?_
+  have hProductSqBound : (d.prod fun i k => f i ^ k).totalDegree ≤ ∑ i ∈ d.support, d i :=
+    (totalDegree_finsetProd _ _).trans (Finset.sum_le_sum fun i _ =>
+      (totalDegree_pow _ _).trans (by simpa using Nat.mul_le_mul_left (d i) (hf i)))
+  have := le_totalDegree hd
+  simp only [MvPolynomial.algebraMap_apply, totalDegree_C, zero_add]
+  exact hProductSqBound.trans this
+
+private theorem integral_adjoin_trans {κ K ι μ : Type} [Field κ] [Field K] [Algebra κ K]
+    {z : ι → K} {u : μ → K} {x : K} (hz : ∀ i, IsIntegral (Algebra.adjoin κ (Set.range u)) (z i))
+    (hx : IsIntegral (Algebra.adjoin κ (Set.range z)) x) :
+    IsIntegral (Algebra.adjoin κ (Set.range u)) x := by
+  let B := Algebra.adjoin (Algebra.adjoin κ (Set.range u)) (Set.range z)
+  have : Algebra.IsIntegral (Algebra.adjoin κ (Set.range u)) B :=
+    Algebra.IsIntegral.adjoin (by rintro _ ⟨i, rfl⟩; exact hz i)
+  refine isIntegral_trans (A := B) x ?_
+  have hle : Algebra.adjoin κ (Set.range z) ≤ B.restrictScalars κ :=
+    Algebra.adjoin_le fun _ h => (Subalgebra.mem_restrictScalars _).2 (Algebra.subset_adjoin h)
+  obtain ⟨p, hm, hp⟩ := hx
+  let f : Algebra.adjoin κ (Set.range z) →+* B :=
+    (Algebra.adjoin κ (Set.range z)).val.toRingHom.codRestrict B fun b => hle b.2
+  exact ⟨p.map f, hm.map f, by rw [Polynomial.eval₂_map]; exact hp⟩
+
+private theorem pderiv_after_substituting_left {γ ι κ : Type} [CommRing κ] (c : γ → κ) (i : ι)
+    (P : MvPolynomial (γ ⊕ ι) ℤ) :
+    pderiv i (aeval (Sum.elim (fun j => C (c j)) X) P : MvPolynomial ι κ) =
+      aeval (Sum.elim (fun j => C (c j)) X) (pderiv (Sum.inr i) P) := by
+  classical
+  induction P using MvPolynomial.induction_on with
+  | C a => simp
+  | add p q hp hq => simp [hp, hq]
+  | mul_X p s hp =>
+    rcases s with j | k
+    · simp [hp, Derivation.leibniz]
+    · simp [hp, Derivation.leibniz, pderiv_X, Pi.single_apply]
+      split_ifs <;> simp
+
+private theorem aeval_aeval_sum_elim_algebra_map {γ ι κ K : Type} [Field κ] [CommRing K] [Algebra κ K]
+    (c : γ → κ) (w : ι → K) (P : MvPolynomial (γ ⊕ ι) ℤ) :
+    aeval w (aeval (Sum.elim (fun j => C (c j)) X) P : MvPolynomial ι κ) =
+      aeval (Sum.elim (fun j => algebraMap κ K (c j)) w) P := by
+  induction P using MvPolynomial.induction_on with
+  | C a => simp
+  | add p q hp hq => simp [hp, hq]
+  | mul_X p s hp => rcases s with j | k <;> simp [hp]
+
+theorem integral_bound_of_span_and_norm : IntegralBoundOfNormalization := by
+  intro G G' hGG' hMin2 hwAux7 hOneLe hSpan hnorm E g γ ι _ _ c z x hc hz hx hint
+  classical
+  have hG := hGG'.1
+  obtain ⟨r, ℓ, hu, hind, hzint⟩ := hnorm E g γ ι c z hc hz
+  set u : Fin r → E.K := fun k => ∑ i, (ℓ k i : E.K) * z i with huDef
+  have hxA : IsIntegral (Algebra.adjoin (gen c) (Set.range u)) x :=
+    integral_adjoin_trans hzint hint
+  have hgLe : g ≤ G g := (self_lt_growth3 hG g).le
+  have hFrameCond : E.StructuralData (G g + 1) (fun o : Option (Fin r) => o.elim x u) := by
+    refine ⟨by have := hc.1; omega, ?_, fun o => ?_⟩
+    · have := hu.2.1
+      simp only [Fintype.card_option, Fintype.card_fin] at this ⊢
+      omega
+    · cases o with
+      | none => exact alg_of_size_mono2 (by omega) hx
+      | some k => exact alg_of_size_mono2 (by omega) (hu.2.2 k)
+  have hNotIndep2 : ¬ AlgebraicIndependent (gen c) (fun o : Option (Fin r) => o.elim x u) := by
+    rw [AlgebraicIndependent.option_iff]
+    rintro ⟨-, hStepError⟩
+    exact hStepError hxA.isAlgebraic
+  obtain ⟨P, hPb, hP0, i, hPi⟩ :=
+    hOneLe E (G g + 1) γ (Option (Fin r)) c _ (graded_family_mono3 E (by omega) hc) hFrameCond hNotIndep2
+  let c' : γ → gen c := fun j => ⟨c j, IntermediateField.subset_adjoin ℚ _ ⟨j, rfl⟩⟩
+  let P' : MvPolynomial (Option (Fin r)) (gen c) := aeval (Sum.elim (fun j => C (c' j)) X) P
+  have heval : ∀ Q : MvPolynomial (γ ⊕ Option (Fin r)) ℤ,
+      aeval (fun o : Option (Fin r) => o.elim x u)
+        (aeval (Sum.elim (fun j => C (c' j)) X) Q : MvPolynomial (Option (Fin r)) (gen c)) =
+      aeval (Sum.elim c fun o : Option (Fin r) => o.elim x u) Q :=
+    fun Q => aeval_aeval_sum_elim_algebra_map c' _ Q
+  have hPolyNeZero : P' ≠ 0 := by
+    intro h
+    apply hPi
+    rw [← heval, ← pderiv_after_substituting_left]
+    simp [P'] at h
+    simp [h]
+  have hPPrimeDegree : P'.totalDegree ≤ G (G g + 1) :=
+    (total_degree_aeval_le_of_degree_le_one3 _ (by rintro (j | o) <;> simp [totalDegree_X]) P).trans hPb.1
+  obtain ⟨W, hWAux, hTotalDegLe, hValid3, hWx⟩ :=
+    hMin2 (gen c) E.K (Fin r) u x (G (G g + 1)) P' hind hxA hPolyNeZero hPPrimeDegree ((heval P).trans hP0)
+  obtain ⟨D, hD⟩ : ∃ D, G (G g + 1) = D := ⟨_, rfl⟩
+  obtain ⟨n, hn⟩ : ∃ n, W.natDegree = n := ⟨_, rfl⟩
+  rw [hD] at hTotalDegLe hValid3
+  let L : Fin r → MvPolynomial ι (gen c) := fun k => ∑ i, C (ℓ k i : gen c) * X i
+  have hL : ∀ q : MvPolynomial (Fin r) (gen c), aeval z (aeval L q) = aeval u q := by
+    have : (aeval z).comp (aeval L) = aeval u := by
+      rw [comp_aeval]
+      congr 1
+      funext k
+      simp [L, u]
+    exact fun q => AlgHom.congr_fun this q
+  have hDegLeOne : ∀ k, (L k).totalDegree ≤ 1 := fun k =>
+    (totalDegree_finsetSum _ _).trans (Finset.sup_le fun i _ =>
+      (totalDegree_mul _ _).trans (by rw [totalDegree_C, totalDegree_X]))
+  let height_mul2 : Fin n × (ι → Fin (D + 1)) → E.K := fun j => x ^ (j.1 : ℕ) * ∏ i, z i ^ (j.2 i : ℕ)
+  have hmem : -x ^ n ∈ Submodule.span (gen c) (Set.range height_mul2) := by
+    have h0 := hWx
+    rw [hWAux.as_sum, Polynomial.eval₂_add, Polynomial.eval₂_X_pow,
+      Polynomial.eval₂_finsetSum, hn] at h0
+    rw [neg_eq_of_add_eq_zero_right h0]
+    refine Submodule.sum_mem _ fun k hk => ?_
+    have hk' : k < n := Finset.mem_range.1 hk
+    rw [Polynomial.eval₂_mul, Polynomial.eval₂_C, Polynomial.eval₂_X_pow, AlgHom.toRingHom_eq_coe,
+      RingHom.coe_coe, ← hL, aeval_def, eval₂_eq', Finset.sum_mul]
+    refine Submodule.sum_mem _ fun d hd => ?_
+    have hDLeMul : ∀ l, d l < D + 1 := fun l => Nat.lt_succ_of_le <|
+      (exponent_le_sum_exponents3 d l).trans <| (le_totalDegree hd).trans <|
+        (total_degree_aeval_le_of_degree_le_one3 L hDegLeOne _).trans (hValid3 k)
+    have : algebraMap (gen c) E.K ((aeval L (W.coeff k)).coeff d) * (∏ l, z l ^ d l) * x ^ k =
+        ((aeval L (W.coeff k)).coeff d) • height_mul2 (⟨k, hk'⟩, fun l => ⟨d l, hDLeMul l⟩) := by
+      rw [Algebra.smul_def]
+      simp only [height_mul2]
+      ring
+    rw [this]
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)
+  obtain ⟨g₂, hg₂⟩ : ∃ g₂, (D + 1) ^ (g + 1) = g₂ := ⟨_, rfl⟩
+  have hEq3 : g < D := by have := self_lt_growth3 hG (G g + 1); omega
+  have hNormComparison : n ≤ D := hn ▸ hTotalDegLe
+  have hmul : (g + 1) * D ≤ g₂ := hg₂ ▸ succ_mul_le_succ_pow_succ g D
+  have hDLe9 : D ≤ g₂ := (Nat.le_mul_of_pos_left D (by omega)).trans hmul
+  have hDegree12 : n + Fintype.card ι * D ≤ g₂ :=
+    (Nat.add_le_add hNormComparison (Nat.mul_le_mul_right D hz.2.1)).trans
+      (by rw [add_mul, one_mul, add_comm] at hmul; exact hmul)
+  have hCardJ : n * (D + 1) ^ Fintype.card ι ≤ g₂ :=
+    hg₂ ▸ (Nat.mul_le_mul (show n ≤ D + 1 by omega)
+      (Nat.pow_le_pow_right (show 0 < D + 1 by omega) hz.2.1)).trans
+      (by rw [pow_succ, mul_comm])
+  have hw : ∀ o, AlgOfSize2 g₂ E.y ((fun o : Option ι => o.elim x z) o) := by
+    rintro (_ | i)
+    exacts [alg_of_size_mono2 (by omega) hx, alg_of_size_mono2 (by omega) (hz.2.2 i)]
+  have hMon : ∀ (e : Option ι →₀ ℕ) (s : ℤ), s.natAbs ≤ 1 → (e.sum fun _ k => k) ≤ g₂ →
+      AlgOfSize2 (G g₂) E.y (aeval (fun o : Option ι => o.elim x z) (monomial e s)) :=
+    fun e s hs he => (hwAux7 E g₂ (Option ι)).1 _ _ hw ⟨monomial e s, monomial 0 1,
+      bounded_monomial_of_nat_abs_le_one g₂ e s hs he, bounded_monomial_of_nat_abs_le_one g₂ 0 1 (by norm_num) (by simp), by simp,
+      by simp⟩
+  have hFirstMoment : ∀ j, AlgOfSize2 (G g₂) E.y (height_mul2 j) := by
+    intro j
+    have := hMon (Finsupp.equivFunOnFinite.symm fun o => o.elim (j.1 : ℕ) fun i => (j.2 i : ℕ)) 1
+      (by norm_num) ?_
+    · convert this using 1
+      rw [aeval_monomial, Finsupp.prod_fintype _ _ fun _ => pow_zero _]
+      simp [height_mul2, Fintype.prod_option]
+    · rw [Finsupp.sum_fintype _ _ fun _ => rfl]
+      have : ∑ i, (j.2 i : ℕ) ≤ Fintype.card ι * D := by
+        simpa using Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => Nat.lt_succ_iff.1 (j.2 i).2
+      have := j.1.2
+      simp only [Finsupp.coe_equivFunOnFinite_symm, Fintype.sum_option, Option.elim]
+      omega
+  have hx' : AlgOfSize2 (G g₂) E.y (-x ^ n) := by
+    have := hMon (Finsupp.single none n) (-1) (by norm_num) (by simp; omega)
+    convert this using 1
+    rw [aeval_monomial, Finsupp.prod_single_index (by simp)]
+    simp
+  have hGTwoLe2 : g₂ < G g₂ := self_lt_growth3 hG g₂
+  obtain ⟨a, ha, hsum⟩ := hSpan E (G g₂) γ (Fin n × (ι → Fin (D + 1))) c height_mul2 (-x ^ n)
+    (graded_family_mono3 E (by omega) hc)
+    ⟨by have := hz.1; omega, by
+      rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fun, Fintype.card_fin]; omega, hFirstMoment⟩
+    hx' hmem
+  have hfin : G (G g₂) ≤ G' g := by
+    have := nested_growth_pow_le_sixth_iterate hG g
+    rw [hD, hg₂] at this
+    exact this.trans ((iterate_le_iterate_of_le20 hG (by norm_num : 6 ≤ 99) g).trans (hGG'.2 g))
+  have hGLePow : G g₂ < G (G g₂) := self_lt_growth3 hG _
+  let a' : Fin n × (ι → Fin (D + 1)) → gen c := fun j => ⟨a j, (ha j).1⟩
+  let e : (ι → Fin (D + 1)) → ι →₀ ℕ := fun b => Finsupp.equivFunOnFinite.symm fun i => (b i : ℕ)
+  have he : Function.Injective e := by
+    intro b b' h
+    funext i
+    apply Fin.ext
+    simpa [e] using DFunLike.congr_fun h i
+  let q : Fin n → MvPolynomial ι (gen c) := fun k => ∑ b, monomial (e b) (a' (k, b))
+  let V : Polynomial (MvPolynomial ι (gen c)) :=
+    Polynomial.X ^ n + ∑ k : Fin n, Polynomial.C (q k) * Polynomial.X ^ (k : ℕ)
+  have hCoeffFormula : ∀ m,
+      V.coeff m = (if m = n then 1 else 0) + if h : m < n then q ⟨m, h⟩ else 0 := by
+    intro m
+    simp only [V, Polynomial.coeff_add, Polynomial.coeff_X_pow, Polynomial.finsetSum_coeff,
+      Polynomial.coeff_C_mul_X_pow]
+    congr 1
+    split_ifs with h
+    · rw [Finset.sum_eq_single ⟨m, h⟩ (fun k _ hk => ite_eq_right_iff.2 fun hm =>
+        absurd (Fin.ext hm.symm) hk) (by simp)]
+      simp
+    · exact Finset.sum_eq_zero fun k _ => ite_eq_right_iff.2 fun hm => absurd (hm ▸ k.2) h
+  have hq : ∀ k d, (q k).coeff d = 0 ∨ ∃ j, (q k).coeff d = a' j := by
+    intro k d
+    simp only [q, coeff_sum, coeff_monomial]
+    by_cases hex : ∃ b, e b = d
+    · obtain ⟨b, rfl⟩ := hex
+      refine Or.inr ⟨(k, b), ?_⟩
+      rw [Finset.sum_eq_single b (fun b' _ hb' => ite_eq_right_iff.2 fun h => absurd (he h) hb')
+        (by simp)]
+      simp
+    · exact Or.inl (Finset.sum_eq_zero fun b _ => ite_eq_right_iff.2 fun h => absurd ⟨b, h⟩ hex)
+  have hqDeg : ∀ k, (q k).totalDegree ≤ Fintype.card ι * D := fun k =>
+    (totalDegree_finsetSum _ _).trans <| Finset.sup_le fun b _ =>
+      (totalDegree_monomial_le _ _).trans <| by
+        rw [Finsupp.sum_fintype _ _ fun _ => rfl]
+        simpa [e] using
+          Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => Nat.lt_succ_iff.1 (b i).2
+  have hVal2 : ∀ v : gen c, (v = 0 ∨ v = 1 ∨ ∃ j, v = a' j) → AlgOfSize2 (G' g) E.y (v : E.K) := by
+    rintro v (rfl | rfl | ⟨j, rfl⟩)
+    · simpa using alg_of_size_int_cast_of_nat_abs_le_one E.y (g := G' g) (by omega) 0 (by norm_num)
+    · simpa using alg_of_size_int_cast_of_nat_abs_le_one E.y (g := G' g) (by omega) 1 (by norm_num)
+    · exact alg_of_size_mono2 (by omega) (ha j).2
+  have hqBound2 : ∀ k : Fin n, aeval z (q k) * x ^ (k : ℕ) = ∑ b, a (k, b) * height_mul2 (k, b) := by
+    intro k
+    simp only [q, map_sum, aeval_monomial, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    rw [Finsupp.prod_fintype _ _ fun _ => pow_zero _]
+    simp [height_mul2, a', e]
+    ring
+  refine ⟨V, Polynomial.monic_X_pow_add (Polynomial.degree_sum_fin_lt q), ?_,
+    fun k => ⟨?_, fun d => ?_⟩, ?_⟩
+  · have : V.natDegree ≤ n := (Polynomial.natDegree_add_le _ _).trans (max_le
+      (Polynomial.natDegree_X_pow_le _)
+      (Polynomial.natDegree_le_iff_degree_le.2 (Polynomial.degree_sum_fin_lt q).le))
+    omega
+  · rw [hCoeffFormula]
+    by_cases h1 : k < n
+    · have h2 : k ≠ n := by omega
+      simp only [h1, h2, ite_false, dite_true, zero_add]
+      have := hqDeg ⟨k, h1⟩
+      omega
+    · by_cases h2 : k = n <;> simp [h1, h2]
+  · apply hVal2
+    rw [hCoeffFormula]
+    by_cases h1 : k < n
+    · have h2 : k ≠ n := by omega
+      simp only [h1, h2, ite_false, dite_true, zero_add]
+      rcases hq ⟨k, h1⟩ d with h | h
+      · exact Or.inl h
+      · exact Or.inr (Or.inr h)
+    · by_cases h2 : k = n
+      · subst h2
+        simp only [lt_irrefl, ite_true, dite_false, add_zero, coeff_one]
+        split_ifs <;> simp
+      · simp [h1, h2]
+  · have hProductSqBound : ∑ j, a j * height_mul2 j = ∑ k, ∑ b, a (k, b) * height_mul2 (k, b) := Fintype.sum_prod_type _
+    simp only [V, Polynomial.eval₂_add, Polynomial.eval₂_X_pow, Polynomial.eval₂_finsetSum,
+      Polynomial.eval₂_mul, Polynomial.eval₂_C, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
+    rw [Finset.sum_congr rfl fun k _ => hqBound2 k, ← hProductSqBound, ← hsum, add_neg_cancel]
+
+end ArithmeticCore.V.Vojta.Size2

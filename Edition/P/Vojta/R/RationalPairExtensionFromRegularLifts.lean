@@ -1,0 +1,28 @@
+/- Reading edition
+Combines auxiliary lifting results to derive the rational pair extension principle under
+regular lifting and polynomial box estimate hypotheses.
+-/
+
+module
+public import P.Arithmetic.P.PairExtensionFromRegularLifting
+public import P.Arithmetic.S.SpecializedExtensionRegularity
+public import P.Arithmetic.P.PointDomainFieldGeneration
+public import P.Arithmetic.L.LiftedCoordinateAlgebraicBounds
+public import P.Arithmetic.C.CombinedLiftedCoordinateIndependence
+public import P.Arithmetic.A.AlgebraicityOverSelectedParameters
+public import P.Arithmetic.D.DerivationVanishingOnGenerators
+public import P.Arithmetic.A.AlgebraicSizeUnderParameterExtension
+public import P.Arithmetic.L.LiftedTranscendenceBasisConstruction
+public import P.Arithmetic.L.LiftedDerivationChartConstruction
+public import P.Arithmetic.T.TranscendenceBasisOverParameters
+
+@[expose] public section
+
+namespace ArithmeticCore.V.HeightBounds3.RationalExtensions
+open ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.RegularSystemPrimeLifting
+
+theorem pair_extension_of_regular_lift : DifferentialExtensionFromLift :=
+  pair_extension_of_regular_lift2 specialized_extension_regularity point_domain_generates_field lifted_coordinate_size_bounds combined_lifted_independence parameters_algebraic_over_selected derivation_eq_zero_of_generators
+    alg_of_size_map_extend lifted_transcendence_basis lifted_chart_of_basis_and_duals ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Field.DerivationFrame.transcendence_basis_over_parameters
+
+end ArithmeticCore.V.HeightBounds3.RationalExtensions

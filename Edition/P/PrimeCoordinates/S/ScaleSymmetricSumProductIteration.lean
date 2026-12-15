@@ -90,8 +90,8 @@ theorem _root_.ArithmeticCore.Scales.iterate (b : ℕ) (hb : 0 < b)
   obtain ⟨a₁, hConstPos, hBase4⟩ := ArithmeticCore.Scales.one2 (n := n) hA h₀ (b + (2 * b + 3)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   obtain ⟨a₂, hConstantPos, hStepDistLe⟩ := ArithmeticCore.Scales.exists_energy_decrement (n := n) hA h₀ (b + (2 * b + 3)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨a₁ + a₂, by omega, fun c hOffNe => ?_⟩
-  obtain ⟨C₁, hCSecond, hBase4⟩ := hBase4 c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
-  obtain ⟨C₂, hCTwo, hStepDistLe⟩ := hStepDistLe c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₁, hC1Spec, hBase4⟩ := hBase4 c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₂, hC2Spec, hStepDistLe⟩ := hStepDistLe c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨C₁ + C₂ + 2, by omega, ?_⟩
   filter_upwards [ArithmeticCore.Scales.eventually_scale_bounds,
     hBase4,
@@ -99,23 +99,23 @@ theorem _root_.ArithmeticCore.Scales.iterate (b : ℕ) (hb : 0 < b)
     ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda 1 (2 * b + 3) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 1 (C₁ + C₂ + 2) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))]
     with s hs hBase4 hStepDistLe hLamLowerBound hIndexJ 𝒮 j hj B G hG
-  clear hCoeffAux3 hOffNe hConstPos hConstantPos hCSecond hCTwo
+  clear hCoeffAux3 hOffNe hConstPos hConstantPos hC1Spec hC2Spec
   set ε := (ArithmeticCore.Scales.invLogPow s) (b + (2 * b + 3)) with hε
   have hl := hs.eventually_lam_pos
   have ht := hs.t
   have hε0 : 0 < ε := hs.errorBound_pos _
   set M := ⌊2 * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (2 * b + 2)⌋₊ + 1 with hM
-  have hPowBound8 : 1 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (2 * b + 2) := one_le_pow₀ (by linarith)
-  have hTwoPowLt : 2 * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (2 * b + 2) < M := by rw [hM]; push_cast; exact Nat.lt_floor_add_one _
-  have hMLePow : (M : ℝ) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (2 * b + 3) := by
+  have hOneLePow : 1 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (2 * b + 2) := one_le_pow₀ (by linarith)
+  have hMLt : 2 * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (2 * b + 2) < M := by rw [hM]; push_cast; exact Nat.lt_floor_add_one _
+  have hMLe : (M : ℝ) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (2 * b + 3) := by
     have := Nat.floor_le (a := 2 * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (2 * b + 2)) (by linarith)
     rw [hM, pow_succ (ArithmeticCore.Scales.encoding_of_combined_input s) (2 * b + 2)]
     push_cast
     nlinarith
-  have bounds2 : ∀ i < M, s.lam ^ 2 + i * (4 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) ≤ s.lam ^ 3 ∧
+  have hStep : ∀ i < M, s.lam ^ 2 + i * (4 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) ≤ s.lam ^ 3 ∧
       s.lam ^ C₁ + i * s.lam ^ C₂ ≤ s.lam ^ (C₁ + C₂ + 2) ∧ (i + 1) * ε ≤ (ArithmeticCore.Scales.invLogPow s) b := by
     intro i hi
-    have hi₁ : (i : ℝ) + 1 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (2 * b + 3) := le_trans (by exact_mod_cast hi) hMLePow
+    have hi₁ : (i : ℝ) + 1 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (2 * b + 3) := le_trans (by exact_mod_cast hi) hMLe
     have hi₂ : (i : ℝ) ≤ s.lam := by linarith
     refine ⟨?_, ?_, (mul_le_mul_of_nonneg_right hi₁ hε0.le).trans_eq (hs.t_pow_mul_errorBound_add _ _)⟩
     · have h₁ : (i : ℝ) * (4 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) ≤ s.lam * (4 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) := by gcongr
@@ -129,21 +129,21 @@ theorem _root_.ArithmeticCore.Scales.iterate (b : ℕ) (hb : 0 < b)
     (St := fun i y => ArithmeticCore.Scales.SumProductState d 𝒮 B y (s.lam ^ 2 + i * (4 * s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s))) (s.lam ^ C₁ + i * s.lam ^ C₂) ((i + 1) * ε))
     (Good := fun y => ArithmeticCore.Scales.HasLabelSymmetry B y G ((ArithmeticCore.Scales.invLogPow s) b) (3 * ((ArithmeticCore.Scales.invLogPow s) b * s.lam) + 1))
     (by have := hs.errorBound_pos (2 * b); positivity) (fun _ => sq_nonneg _) ?_ ?_ ?_).elim
-    fun i ⟨hi, y, hy, move⟩ => ⟨y, ArithmeticCore.Scales.sumProductState_mono hs hy (bounds2 i hi).1 (bounds2 i hi).2.1 (bounds2 i hi).2.2, move⟩
+    fun i ⟨hi, y, hy, move⟩ => ⟨y, ArithmeticCore.Scales.sumProductState_mono hs hy (hStep i hi).1 (hStep i hi).2.1 (hStep i hi).2.2, move⟩
   · have h₁ : (ArithmeticCore.Scales.encoding_of_combined_input s) ^ (2 * b + 2) * (ArithmeticCore.Scales.invLogPow s) (2 * b) = (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 := by
       have := hs.t_pow_mul_errorBound_add (2 * b) 0
       rw [zero_add, ArithmeticCore.Scales.invLogPow, ArithmeticCore.Scales.invLogPow, pow_zero] at this
       rw [pow_add, mul_right_comm, ArithmeticCore.Scales.invLogPow, this, one_mul]
-    have h₂ := mul_lt_mul_of_pos_right hTwoPowLt (half_pos (mul_pos (hs.errorBound_pos (2 * b)) (pow_pos hl 2)))
+    have h₂ := mul_lt_mul_of_pos_right hMLt (half_pos (mul_pos (hs.errorBound_pos (2 * b)) (pow_pos hl 2)))
     refine lt_of_eq_of_lt ?_ h₂
     rw [mul_pow, ← h₁]
     ring
   · obtain ⟨y, hy, hGramBound6⟩ := hBase4 𝒮 j hj B G (ArithmeticCore.Scales.offCoordinateLift_mono_error hG (hs.errorBound_antitone (by omega)))
     exact ⟨y, by simpa using hy, pow_le_pow_left₀ (normOf_nonneg _) hGramBound6 2⟩
   · intro i hi y hy hGramBound6
-    obtain ⟨hR, hD, he⟩ := bounds2 i hi
-    have hNorm : norm2 y ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) * s.lam := (abs_le_of_sq_le_sq' hGramBound6 (by positivity)).2
-    obtain ⟨y', Ψ, hΨ, hy', hStep5, move⟩ := hStepDistLe 𝒮 j hj B G y _ _ _ (ArithmeticCore.Scales.offCoordinateLift_mono_error hG (hs.errorBound_antitone (by omega))) hy hR
+    obtain ⟨hR, hD, he⟩ := hStep i hi
+    have hNormLe : norm2 y ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) * s.lam := (abs_le_of_sq_le_sq' hGramBound6 (by positivity)).2
+    obtain ⟨y', Ψ, hΨ, hy', hYSpec, move⟩ := hStepDistLe 𝒮 j hj B G y _ _ _ (ArithmeticCore.Scales.offCoordinateLift_mono_error hG (hs.errorBound_antitone (by omega))) hy hR
       (by linarith) (by linarith [hs.hundred_mul_errorBound_le_one hb]) (by nlinarith)
     rcases le_or_gt Ψ (((ArithmeticCore.Scales.invLogPow s) b * s.lam) ^ 2) with small | hLogLarge
     · have : √Ψ ≤ (ArithmeticCore.Scales.invLogPow s) b * s.lam := Real.sqrt_le_iff.2 ⟨(mul_pos (hs.errorBound_pos b) hl).le, small⟩

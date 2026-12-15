@@ -314,8 +314,8 @@ theorem exists_torus_multiplicative_param : BoundedTorusParametrization := by
     have hZeroTerm : ∀ k, ∑ j, B j k * c j = 0 := by
       intro k
       have key : ∀ v ∈ S, ∑ j, B j k * v j = 0 := by
-        intro v hWitness
-        induction hWitness using Submodule.span_induction with
+        intro v hvSpan
+        induction hvSpan using Submodule.span_induction with
         | mem w hw =>
           obtain ⟨i, rfl⟩ := hw
           rw [← hBSpec13 i k]

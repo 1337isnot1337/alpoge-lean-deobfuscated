@@ -73,7 +73,7 @@ private lemma divisor_count_le_small_prime_factor (m : ℕ) (hm : 0 < m) (s : �
     refine (mul_le_mul (iha (by omega)) (ihb (by omega)) (by positivity) (by positivity)).trans
       (le_of_eq (by ring))
 
-theorem divisor_count_power_bound2 : DivisorCountPowerBound := by
+theorem divisor_count_power_bound2 : DivisorCountBound2 := by
   intro n s hs
   have key := divisor_count_le_small_prime_factor (2 * n + 2) (by omega) s (by omega)
   have hcard : (s.primeFactors.filter (· < 2 ^ (2 * n + 2))).card ≤ 2 ^ (2 * n + 2) :=
@@ -85,7 +85,7 @@ theorem divisor_count_power_bound2 : DivisorCountPowerBound := by
   have hc : (2 * ((2 * n + 2 : ℕ) : ℝ) + 1) = ((4 * n + 5 : ℕ) : ℝ) := by push_cast; ring
   rw [he, hc] at key
   refine key.trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
-  unfold equalDegreeTwentyFourSummand
+  unfold divisorBoundConstant
   rw [← Nat.cast_pow]
   exact_mod_cast Nat.pow_le_pow_right (by omega) hcard
 

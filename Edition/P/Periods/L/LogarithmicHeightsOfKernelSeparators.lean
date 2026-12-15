@@ -99,7 +99,7 @@ theorem exists_bounded_kernel_separator {n Λ : Type} [Fintype n] (i : L →+* �
     ∃ v : n → L, (∀ l, ∑ m, v m * r l m = 0) ∧ ∑ m, i (v m) * c m ≠ 0 ∧ (∃ m, v m = 1) ∧
       logHeight v ≤ Fintype.card n * (Fintype.card n * finrank ℚ L + h) := by
   classical
-  obtain ⟨B, hB, importedIteratedJumpAckermannBound, hSpan⟩ := exists_flat_local_model r
+  obtain ⟨B, hB, hB2, hSpan⟩ := exists_flat_local_model r
   have e : (c ᵥ* B.adjugate.map i) ⬝ᵥ (B.map i *ᵥ w) = i B.det * ∑ m, w m * c m := by
     rw [← dotProduct_mulVec, mulVec_mulVec, ← Matrix.map_mul, adjugate_mul, smul_one_eq_diagonal,
       diagonal_map (map_zero i), Finset.mul_sum]
@@ -131,7 +131,7 @@ theorem exists_bounded_kernel_separator {n Λ : Type} [Fintype n] (i : L →+* �
     exact Finset.sum_congr rfl fun m _ => by ring
   · rw [logHeight_smul_eq_logHeight _ (inv_ne_zero hm₀)]
     have hs : ∑ k, logHeight (B k) ≤ ∑ _k : n, h := Finset.sum_le_sum fun k _ => by
-      rcases importedIteratedJumpAckermannBound k with ⟨l, hl⟩ | ⟨m, hm⟩
+      rcases hB2 k with ⟨l, hl⟩ | ⟨m, hm⟩
       · exact hl ▸ hr l
       · rw [hm, log_height_eq_zero_of_cube_eq_self2 (funext fun a => by simp [Pi.single_apply])]
         exact h0

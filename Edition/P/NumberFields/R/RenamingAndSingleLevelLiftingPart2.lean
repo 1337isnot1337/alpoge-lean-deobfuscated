@@ -1,0 +1,98 @@
+/- Reading edition
+Shows that renaming preserves bounded active keys and combines equivariant renaming with
+height transfer to obtain a lifting step and displacement bounds.
+-/
+
+import P.NumberFields.S.SlopeEstimateDependencyReductionsPart2
+import P.NumberFields.V.ValueContextScaleAndParameterBoundsPart2
+import P.Arithmetic.I.IndependentCoordinateRenaming
+import P.Arithmetic.L.LevelLiftingByDisjointRenaming
+
+open scoped BigOperators
+noncomputable section
+namespace ArithmeticCore.NumberFields.SlopeEstimates
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+
+namespace LevelStepLiftingProof
+
+theorem activeKeysBounded_smul {A : LocalExpansionData} {n : ℕ} (S : IntervalDimensionModel A n) {y : A.M.F} (hy : S.ActiveKeysBounded y) (g : finiteRenamingGroup) :
+    S.ActiveKeysBounded (g • y) :=
+  ⟨hy.1.modularAction g, FiltrationApproximation.isIntegerStep_modularAction hy.2.1 g, (A.D_modularAction g hy.1).trans_le hy.2.2⟩
+
+end LevelStepLiftingProof
+
+open LevelStepLiftingProof in
+theorem level_step_lifting : LevelStepLiftingReduction2 := by
+  classical
+  intro hM hT hSumHeight A n S I y δ e m hSetAux hTranslate
+  have hK := hM S
+  have hReduceSmul : ∀ (P : A.pairConsistencyIndicator) (k : finiteRenamingGroup), A.restrictValue P (k • y) = k • A.restrictValue P y := fun P k => A.reduce_action P k y
+  refine ⟨?_, fun candidate h => ?_⟩
+  · obtain ⟨exceptionalSet, hB1, h1⟩ := hTranslate
+    obtain ⟨N₀, hN₀⟩ := ArithmeticCore.E.HasBoundedFibers.isWindowWeight.LevelStepLifting.embedInterval S.W (fun P J => P ∉ exceptionalSet →
+        ∃ (Γ : Type) (V : SampleDomain → Γ) (w : (A.upper_companion P).M.F), DependsOn V (J : Set CoordSlot) ∧
+        Indep V (PrimeCoordinates.restrictTo I) ∧
+        (∀ h : finiteRenamingGroup, rename2 h V = V → h • w = w) ∧ (∀ g : finiteRenamingGroup, Indep (rename2 g V) V → dist w (g • w) ≤ δ) ∧
+        dist (A.restrictValue P y) w ≤ e)
+      (fun P J J' hIndexJ hq hP => by
+        obtain ⟨Γ, V, w, hE, hCommute13⟩ := hq hP
+        exact ⟨Γ, V, w, ArithmeticCore.E.HasBoundedFibers.isWindowWeight.LevelStepLifting.dependsOn_finset_mono hE hIndexJ, hCommute13⟩)
+      (fun P hP => by
+        by_cases hBControl : P ∈ exceptionalSet
+        · exact ⟨∅, fun h => absurd hBControl h⟩
+        · obtain ⟨Γ, V, w, hIndependence, hCommute13⟩ := h1 P hP hBControl
+          obtain ⟨J, hIndexJ⟩ := hIndependence.1
+          exact ⟨J, fun _ => ⟨Γ, V, w, hIndexJ, hIndependence, hCommute13⟩⟩)
+    obtain ⟨g, K', hK', hRenaming⟩ := PrimeCoordinates.exists_involutive_swap_disjoint ((I ∪ N₀) \ I) (I ∪ (I ∪ N₀))
+    have hIDisjointUnion : Disjoint I ((I ∪ N₀) \ I ∪ K') := Finset.disjoint_left.2 fun x hxI hx => by
+      rcases Finset.mem_union.1 hx with h | h
+      · exact (Finset.mem_sdiff.1 h).2 hxI
+      · exact Finset.disjoint_left.1 hK' h (Finset.mem_union_right _ (Finset.mem_union_left _ hxI))
+    have hKDisjointDiff : Disjoint K' ((I ∪ N₀) \ I) :=
+      Finset.disjoint_left.2 fun x hx hx' =>
+        Finset.disjoint_left.1 hK' hx (Finset.mem_union_left _ hx')
+    have hsub : I ∪ N₀ ⊆ I ∪ ((I ∪ N₀) \ I) := fun x hx => by
+      simp only [Finset.mem_union, Finset.mem_sdiff] at hx ⊢; tauto
+    have hFixesI : ArithmeticCore.E.HasBoundedFibers.IsRenamingAwayFrom I g := ⟨(I ∪ N₀) \ I ∪ K', hIDisjointUnion, (PrimeCoordinates.isInvolutiveSwap.renaming hRenaming).1⟩
+    refine ⟨g, hFixesI, ?_⟩
+    obtain ⟨-, -, hTRpow⟩ := hT S y (g • y) hSetAux (activeKeysBounded_smul S hSetAux g)
+    have hLocalWitnesses : S.ForMostGoodPrimes m fun P => ∃ (Γ : Type) (V : SampleDomain → Γ) (w : (A.upper_companion P).M.F),
+        DependsOn V (N₀ : Set CoordSlot) ∧ Indep V (PrimeCoordinates.restrictTo I) ∧
+        (∀ h : finiteRenamingGroup, rename2 h V = V → h • w = w) ∧
+        (∀ g : finiteRenamingGroup, Indep (rename2 g V) V → dist w (g • w) ≤ δ) ∧ dist (A.restrictValue P y) w ≤ e :=
+      ⟨exceptionalSet, hB1, fun P hP hBControl => hN₀ P hP hBControl⟩
+    refine hK.mono (hK.and hLocalWitnesses hTRpow) le_rfl fun Q _ hQ => ?_
+    obtain ⟨⟨Γ, V, w, hVCondition, hIndependence, hfix, hDist8, hdist⟩, -, h2b, -⟩ := hQ
+    rw [hReduceSmul Q g] at h2b
+    have hVDependsOnUnion : DependsOn V ((I ∪ ((I ∪ N₀) \ I) : Finset CoordSlot) : Set CoordSlot) :=
+      ArithmeticCore.E.HasBoundedFibers.isWindowWeight.LevelStepLifting.dependsOn_finset_mono hVCondition (Finset.subset_union_right.trans hsub)
+    have hRenamedIndep := ArithmeticCore.E.HasBoundedFibers.isWindowWeight.Indep.indep_rename_and_pair_restriction V I ((I ∪ N₀) \ I) K' g hIDisjointUnion hKDisjointDiff hVDependsOnUnion hRenaming hIndependence
+    refine ⟨Γ × Γ, PrimeCoordinates.pair2 (rename2 g V) V, w ⊞₂ g • w, hRenamedIndep.2, fun h hh => ?_,
+      fun g' => (hSumHeight (A.upper_companion Q) V w δ hIndependence.1 hfix hDist8).2 g g' hRenamedIndep.1, ?_⟩
+    · have hA : rename2 h (rename2 g V) = rename2 g V := congrArg (fun F : SampleDomain → Γ × Γ => fun ω => (F ω).1) hh
+      have hB : rename2 h V = V := congrArg (fun F : SampleDomain → Γ × Γ => fun ω => (F ω).2) hh
+      have hw : h • w = w := hfix h hB
+      have hFixSmul : h • g • w = g • w := by
+        have hc := hfix (g⁻¹ * h * g) (by
+          change rename2 g⁻¹ (rename2 h (rename2 g V)) = V
+          rw [hA]; exact funext fun ω => congrArg V (g.1.symm_apply_apply ω))
+        rw [mul_smul, mul_smul, inv_smul_eq_iff] at hc
+        exact hc
+      calc h • (w ⊞₂ g • w) = h • w ⊞₂ h • (g • w) := EquivariantModel.actOn_add (A.upper_companion Q) h w (g • w)
+        _ = w ⊞₂ g • w := by rw [hw, hFixSmul]
+    · have hAddDistBound := MetricCone.dist_box_eq_of_compatible (A.restrictValue Q y) (g • A.restrictValue Q y) w (g • w)
+      have b1 := _root_.dist_smul g (A.restrictValue Q y) w
+      have hDistTriangle := dist_triangle (A.restrictValue Q (y ⊞₂ g • y)) (A.restrictValue Q y ⊞₂ g • A.restrictValue Q y) (w ⊞₂ g • w)
+      linarith
+  ·
+    obtain ⟨-, -, hTRpow⟩ := hT S y (h • y) hSetAux (activeKeysBounded_smul S hSetAux h)
+    obtain ⟨P, hPMem, ⟨Γ, V, x, hIndependence, hfix, hDist8, hdist⟩, -, -, hPointCondition, -⟩ :=
+      hK.of_dense (hK.and hTranslate hTRpow) candidate
+    rw [hReduceSmul P h] at hPointCondition
+    have hx := (hSumHeight (A.upper_companion P) V x δ hIndependence.1 hfix hDist8).1 h
+    have a1 := dist_triangle4 (A.restrictValue P y) x (h • x) (h • A.restrictValue P y)
+    have b1 := _root_.dist_smul h x (A.restrictValue P y)
+    have hDistSymm := dist_comm x (A.restrictValue P y)
+    linarith
+
+end ArithmeticCore.NumberFields.SlopeEstimates

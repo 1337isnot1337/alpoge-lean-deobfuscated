@@ -12,7 +12,7 @@ namespace PureShimuraBounds2.Z.EqualityExpansion
 open MvPolynomial
 
 variable {Ω σ ι κ : Type} [Field Ω] (K : Subfield Ω)
-theorem stageFactor {R : Type} [CommRing R] {f : R →+* Ω} (inj : Function.Injective f) (q : Ideal R) [q.IsPrime] :
+theorem exists_valuationSubring_of_prime {R : Type} [CommRing R] {f : R →+* Ω} (inj : Function.Injective f) (q : Ideal R) [q.IsPrime] :
     ∃ w : ValuationSubring Ω, ∀ b, f b ∈ w ∧ (w.valuation (f b) < 1 ↔ b ∈ q) := by
   have u : ∀ y : q.primeCompl, IsUnit (f y) := fun y => Ne.isUnit ((map_ne_zero_iff f inj).2 fun z => y.2 (z ▸ q.zero_mem))
   obtain ⟨w, h, l⟩ := IsLocalRing.exists_factor_valuationRing (IsLocalization.lift (S := Localization.AtPrime q) u)
@@ -71,7 +71,7 @@ theorem spec {ξ x : ι → Ω} (h : ∀ P : MvPolynomial ι K, aeval ξ P = 0 �
 theorem gen {t : ι → Ω} (h : AlgebraicIndependent K t) (x : ι → K) : ∃ S, IsSpecializationGraph K S ∧ (∀ i, (t i, (x i).1) ∈ S) ∧
     ∀ (F : Polynomial Ω), ∀ a ∈ K, ∀ b, (F.eval a, 0) ∈ S → (F.derivative.eval a, b) ∈ S → b ≠ 0 → ∃ r, F.eval r = 0 ∧ (r, a) ∈ S := by
   have := RingHom.ker_isPrime (eval x)
-  obtain ⟨V, hV⟩ := stageFactor (f := (aeval (R := K) t).toRingHom) h (RingHom.ker (eval x))
+  obtain ⟨V, hV⟩ := exists_valuationSubring_of_prime (f := (aeval (R := K) t).toRingHom) h (RingHom.ker (eval x))
   have k : ∀ c ∈ K, V.valuation c ≤ 1 ∧ (V.valuation c < 1 → c = 0) := fun c u => by
     have := hV (C ⟨c, u⟩)
     rw [show (aeval (R := K) t).toRingHom (C ⟨c, u⟩) = c from aeval_C _ _, RingHom.mem_ker, eval_C] at this
@@ -95,7 +95,7 @@ theorem gen {t : ι → Ω} (h : AlgebraicIndependent K t) (x : ι → K) : ∃ 
         exact ⟨neg_mem a, by rwa [Prod.fst_neg, Prod.snd_neg, neg_sub_neg, V.valuation.map_sub_swap]⟩ }
   refine ⟨S, ⟨fun b u => (k b u.1).2 (by simpa using u.2), fun c u => ⟨u, by simp⟩⟩, fun i => ⟨(x i).2, by
     have : V.valuation (aeval t (X i - C (x i))) < 1 := (hV _).2.2 (by simp)
-    rwa [map_sub, aeval_X, aeval_C] at this⟩, fun F a u b h0 h1 prodB => by_contra fun n => prodB ((k b h1.1).2 ?_)⟩
+    rwa [map_sub, aeval_X, aeval_C] at this⟩, fun F a u b h0 h1 hNotMem => by_contra fun n => hNotMem ((k b h1.1).2 ?_)⟩
   have z : F.eval a ≠ 0 := fun z => n ⟨a, z, u, by simp⟩
   have l : F.derivative.eval a / F.eval a ∈ V := (IsAlgClosed.splits F).eval_derivative_div_eval_of_ne_zero z ▸ multiset_sum_mem _ fun w v => by
     obtain ⟨r, v', rfl⟩ := Multiset.mem_map.1 v

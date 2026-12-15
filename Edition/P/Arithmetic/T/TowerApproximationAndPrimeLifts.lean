@@ -71,8 +71,8 @@ theorem bounded_input_lifts_of_degree_estimates (hA : d.DegreeEstimates C) (h₀
     obtain ⟨c₂, f₂, k₂⟩ := h₂ (levelLiftExponent j) (by omega)
     obtain ⟨c₃, f₃, k₃⟩ := h₃ c₂ (by omega)
     obtain ⟨c₄, f₄, k₄⟩ := h₄ c₃ (by omega)
-    obtain ⟨hC5, f₅, hTwoAux⟩ := h₅ c₄ (by omega)
-    exact (hTwoAux (k₄ (k₃ (k₂ hc)) (hc.mono (by omega) (by omega)))).mono le_rfl (by omega)
+    obtain ⟨nextConstant, f₅, hFinalStep⟩ := h₅ c₄ (by omega)
+    exact (hFinalStep (k₄ (k₃ (k₂ hc)) (hc.mono (by omega) (by omega)))).mono le_rfl (by omega)
 
 theorem linear_box_lift_bound_of_degree_estimates (hA : d.DegreeEstimates C) (h₀ : 10 ≤ C₀) (C₁ : ℝ) [Control C₁] :
     ∀ j ≤ n, ∀ a, 1755 ^ j * (a + 12) ≤ K.al → levelLiftExponent j + 225 ≤ K.be → HasLinearBoxLiftBound d n C₀ C₁ j a (levelLiftExponent j + 224) := by
@@ -85,11 +85,11 @@ theorem linear_box_lift_bound_of_degree_estimates (hA : d.DegreeEstimates C) (h�
     have e : 1755 ^ (j + 1) * (a' + 12) = 1755 ^ j * (1755 * a' + 21060) := by ring
     have low : 1755 * a' + 21060 ≤ K.al := (Nat.le_mul_of_pos_left _ pos).trans (e ▸ haLe4)
     have hS : levelLiftExponent (j + 1) = 2 * levelLiftExponent j + 1729 := rfl
-    obtain ⟨a, hFactorEq2, h⟩ := graded_approximation_succ hA h₀ C₁ hj a' (by omega)
+    obtain ⟨a, hASpec, h⟩ := graded_approximation_succ hA h₀ C₁ hj a' (by omega)
     have h₁ := bounded_input_lifts_of_degree_estimates hA h₀ (j + 1) hj a ((Nat.mul_le_mul_left _ (by omega)).trans haLe4) (by omega)
     have h₂ := ih (Nat.le_of_lt hj) a ((Nat.mul_le_mul_left _ (by omega)).trans (e ▸ haLe4)) (by omega)
-    obtain ⟨c, hCoeffEq7, hc⟩ := h (levelLiftExponent (j + 1)) (by omega)
-    exact hCoeffEq7 ▸ hc h₁ (h₂.mono (by omega))
+    obtain ⟨c, hCEq, hc⟩ := h (levelLiftExponent (j + 1)) (by omega)
+    exact hCEq ▸ hc h₁ (h₂.mono (by omega))
 
 theorem eventually_level_bound (hA : d.DegreeEstimates C) (h₀ : 10 ≤ C₀) (C₁ : ℝ) [Control C₁] (haLe4 : 17 * 1755 ^ n ≤ K.al)
     {c : ℕ} (hc : 1729 * 2 ^ n ≤ c) (hbe : c ≤ K.be) : ∀ᶠ s : Sc in scaleFilter, ∀ j : Fin n,
@@ -138,21 +138,21 @@ theorem filtration_approximation_of_degree_estimates {A : ArithmeticModel} (d : 
   have : Control C := ⟨hInCone⟩
   have all := eventually_scale_iff.1 ((eventually_level_bound (n := n) h h₀ C₁ (show _ ≤ b - 1 by omega) hc le_rfl).and
     ((eventually_size_and_log_bounds n (C₀ := C₀) (by omega)).and (eventually_scale_pos.and (eventually_mul_lambda_pow_le_J 2 1 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))))))
-  have hSevenLe : (7 : ℝ) ≤ Real.log J := (le_T_of_le_million (by norm_num)).trans hT
+  have hSevenLeLogJ : (7 : ℝ) ≤ Real.log J := (le_T_of_le_million (by norm_num)).trans hT
   have ht : (3 : ℝ) ≤ Real.log J := by linarith
-  have hIndexJ : (7 : ℝ) ≤ J :=
-    hSevenLe.trans ((le_self_pow₀ (by linarith) (Nat.mul_ne_zero (by omega) (by omega))).trans hUpper)
+  have hSevenLeJ : (7 : ℝ) ≤ J :=
+    hSevenLeLogJ.trans ((le_self_pow₀ (by linarith) (Nat.mul_ne_zero (by omega) (by omega))).trans hUpper)
   have ok : ∀ l : ℝ, Real.log J ^ b / 2 ≤ l → l ≤ Real.log J ^ b → logT.withinBounds ⟨J, l⟩ := fun l hl hl' => by
-    have hPowBound8 : Real.log J ^ (b - 1) ≤ l :=
+    have hLogPowLe : Real.log J ^ (b - 1) ≤ l :=
       calc Real.log J ^ (b - 1) = Real.log J ^ (b - 1) * 2 / 2 := by ring
         _ ≤ Real.log J ^ (b - 1) * Real.log J / 2 := by gcongr; linarith
         _ = Real.log J ^ b / 2 := by rw [← pow_succ, Nat.sub_add_cancel (by omega)]
         _ ≤ l := hl
-    refine ⟨hT, hPowBound8, ?_⟩
-    calc l ^ c ≤ (Real.log J ^ b) ^ c := pow_le_pow_left₀ (le_trans (by positivity) hPowBound8) hl' c
+    refine ⟨hT, hLogPowLe, ?_⟩
+    calc l ^ c ≤ (Real.log J ^ b) ^ c := pow_le_pow_left₀ (le_trans (by positivity) hLogPowLe) hl' c
       _ ≤ J := by rwa [← pow_mul]
   have H := fun l hl hl' => all ⟨J, l⟩ (ok l hl hl')
-  clear all ok hT hUpper hSevenLe
+  clear all ok hT hUpper hSevenLeLogJ
   intro Λ hΛ hd
   have hη : (0 : ℝ) < (Real.log J)⁻¹ ^ 2 := by positivity
   have hLogInvSq : (Real.log J)⁻¹ ^ 2 < 1 / 4 := by
@@ -162,7 +162,7 @@ theorem filtration_approximation_of_degree_estimates {A : ArithmeticModel} (d : 
     exists_combination_with_frame_approx (p := p) (A.res p) n _ Λ hη hLogInvSq (fun l hl => by
       obtain ⟨-, -, ⟨k₁, k₂, -⟩, k₃⟩ := H l (hΛ l hl).1 (hΛ l hl).2
       exact ⟨k₁.trans k₂, by simp only [pow_one] at k₃; linarith⟩) hd
-      (by exact_mod_cast (hIndexJ.trans hJC).trans h₁)
+      (by exact_mod_cast (hSevenLeJ.trans hJC).trans h₁)
   choose 𝒥 hKN S hS using ex
   refine ⟨𝒥, hKN, fun l j z L hz hz' hL => ?_⟩
   obtain ⟨hT, ⟨-, hD, -⟩, ⟨k₁, k₂, -⟩, -⟩ := H l (hΛ l l.2).1 (hΛ l l.2).2

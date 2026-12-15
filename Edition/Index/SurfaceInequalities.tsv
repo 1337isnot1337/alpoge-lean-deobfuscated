@@ -1,0 +1,22 @@
+projects	original	reading	layout	locals
+project-02	P.M29161	P.SurfaceInequalities.A.AmpleSingularMassVariants	-	w440953:LocallyPrincipalDivisor w449557:DifferentialDivisibilityBound
+project-02	P.M44278	P.SurfaceInequalities.A.ArithmeticHeightBoundStatements	-	v019152:integralDifferentialLattice v885041:minNodeCount v918804:localNodeContribution w887255:IsAdaptedModel w905337:ForAllCurveBaseChanges
+project-02	P.M25365	P.SurfaceInequalities.B.BaseChangeDegreeAndLocalErrorBounds	-	w433260:DeterminantHeightBound w483221:uniformCurveBounds
+project-02	P.M76511	P.SurfaceInequalities.B.BoundedPolynomialDerivationCriteria	-	v834915:GrowthRelationBound w842760:chart_derivation_reduction
+project-02	P.M94186	P.SurfaceInequalities.C.ChartDerivationReductionStatement	-	-
+project-02	P.M72967	P.SurfaceInequalities.C.ComputableBmyCurveBounds	-	v885041:minNodeCount
+project-02	P.M45712	P.SurfaceInequalities.C.CurveHeightTheoryStatements	-	v019152:integralDifferentialLattice v259673:nodeSupport2 v349236:LocalData v885041:minNodeCount v918804:localNodeContribution w353121:cappedLocalBound w449557:DifferentialDivisibilityBound w887255:IsAdaptedModel w905337:ForAllCurveBaseChanges
+project-02	P.M72380	P.SurfaceInequalities.D.DerivationsUnderEtaleAndUnramifiedMaps	-	w088531:derivation_mem_ideal_of_formally_unramified
+project-02	P.M02858	P.SurfaceInequalities.E.EffectiveCurveDegreeAndLocalBounds	-	v259673:nodeSupport2 v798222:DegreeInequalities w353121:cappedLocalBound
+project-02	P.M16388	P.SurfaceInequalities.H.HalfMassBadReductionExample	-	-
+project-02	P.M67448	P.SurfaceInequalities.L.LocalReductionWeightsAndDegreeBound	-	v259673:nodeSupport2 w353121:cappedLocalBound
+project-02	P.M78892	P.SurfaceInequalities.L.LocalSpreadWeightDegreeBounds	-	v259673:nodeSupport2 w159855:rescalingBound w353121:cappedLocalBound
+project-02	P.M82275	P.SurfaceInequalities.L.LocalSpreadWeightVolumeBounds	-	w159855:rescalingBound w433260:DeterminantHeightBound w449557:DifferentialDivisibilityBound
+project-02	P.M37257	P.SurfaceInequalities.L.LogPluriformIntegralityCriterion	-	-
+project-02	P.M90412	P.SurfaceInequalities.N.NodalModelsAndVolumeInequality	-	w433260:DeterminantHeightBound w714041:UniformCurveHeightEstimate
+project-02	P.M50522	P.SurfaceInequalities.P.PluricanonicalModelsAndNodes	-	v019152:integralDifferentialLattice v243971:genericPointMap2 v349236:LocalData v885041:minNodeCount v918804:localNodeContribution w153433:IsLocalDifferentialGenerator2 w449565:IsAffineChart w687699:genusBound3 w887255:IsAdaptedModel
+project-02	P.M35670	P.SurfaceInequalities.R.RationalCurveLocalInvariantWitness	-	v259673:nodeSupport2 w159855:rescalingBound w353121:cappedLocalBound
+project-02	P.M52319	P.SurfaceInequalities.R.RationalCurveModelExistence	-	-
+project-02	P.M68982	P.SurfaceInequalities.S.SingleNodeBadReductionExample	-	-
+project-02	P.M52777	P.SurfaceInequalities.S.SpreadGainModelsAndFiniteness	-	v259673:nodeSupport2 w440953:LocallyPrincipalDivisor w449557:DifferentialDivisibilityBound
+project-02	P.M14091	P.SurfaceInequalities.S.SzpiroTypeSingularMassStatements	-	v259673:nodeSupport2 w321121:ExplicitDegreeBound w449557:DifferentialDivisibilityBound w700385:SlopeInequality w795810:VolumeUpperBound

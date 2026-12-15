@@ -87,41 +87,41 @@ theorem exists_independent_completion {K V : Type} [Field K] [AddCommGroup V] [M
     convert h using 1
     funext x
     simp only [Function.comp_apply, Equiv.apply_ofInjective_symm]
-  obtain ⟨b, -, hsb, hBasisIndep2, hb⟩ := exists_linearIndepOn_extension h0 (Set.subset_univ _)
+  obtain ⟨b, -, hSubsetExtension, hExtensionIndependent, hb⟩ := exists_linearIndepOn_extension h0 (Set.subset_univ _)
   have hb' : LinearIndependent K (fun x : b => W x) := hb
   let RightFiber := {a : α // Sum.inr a ∈ b}
   haveI : Finite b := hb'.finite
   haveI : Finite RightFiber := Finite.of_injective (fun a : RightFiber => (⟨Sum.inr a.1, a.2⟩ : b))
     (fun x y h => Subtype.ext (Sum.inr_injective (congrArg Subtype.val h)))
   letI : Fintype RightFiber := Fintype.ofFinite RightFiber
-  let hSigmaNonneg : Fin (Fintype.card RightFiber) ≃ RightFiber := (Fintype.equivFin RightFiber).symm
+  let rightFiberEquiv : Fin (Fintype.card RightFiber) ≃ RightFiber := (Fintype.equivFin RightFiber).symm
   let g : Fin (Fintype.card RightFiber) ⊕ Fin s → b :=
-    Sum.elim (fun i => ⟨Sum.inr (hSigmaNonneg i).1, (hSigmaNonneg i).2⟩) (fun j => ⟨Sum.inl j, hsb ⟨j, rfl⟩⟩)
+    Sum.elim (fun i => ⟨Sum.inr (rightFiberEquiv i).1, (rightFiberEquiv i).2⟩) (fun j => ⟨Sum.inl j, hSubsetExtension ⟨j, rfl⟩⟩)
   have hg : Function.Injective g := by
     rintro (i | i) (j | j) h
-    · exact congrArg Sum.inl (hSigmaNonneg.injective (Subtype.ext (Sum.inr_injective (congrArg Subtype.val h))))
+    · exact congrArg Sum.inl (rightFiberEquiv.injective (Subtype.ext (Sum.inr_injective (congrArg Subtype.val h))))
     · exact absurd (congrArg Subtype.val h) Sum.inr_ne_inl
     · exact absurd (congrArg Subtype.val h) Sum.inl_ne_inr
     · exact congrArg Sum.inr (Sum.inl_injective (congrArg Subtype.val h))
-  have hFrameCond : Sum.elim (W ∘ Sum.inr ∘ fun i => (hSigmaNonneg i).1) (W ∘ Sum.inl) = (fun x : b => W x) ∘ g := by
+  have hSumElimEqComp : Sum.elim (W ∘ Sum.inr ∘ fun i => (rightFiberEquiv i).1) (W ∘ Sum.inl) = (fun x : b => W x) ∘ g := by
     funext k
     cases k <;> rfl
-  have hind : LinearIndependent K (Sum.elim (W ∘ Sum.inr ∘ fun i => (hSigmaNonneg i).1) (W ∘ Sum.inl)) := by
-    rw [hFrameCond]
+  have hind : LinearIndependent K (Sum.elim (W ∘ Sum.inr ∘ fun i => (rightFiberEquiv i).1) (W ∘ Sum.inl)) := by
+    rw [hSumElimEqComp]
     exact hb'.comp g hg
-  refine ⟨Fintype.card RightFiber, fun i => (hSigmaNonneg i).1, le_antisymm ?_ ?_, hind⟩
+  refine ⟨Fintype.card RightFiber, fun i => (rightFiberEquiv i).1, le_antisymm ?_ ?_, hind⟩
   · simpa using hind.fintype_card_le_finrank
-  · have htop : Submodule.span K (Set.range (Sum.elim (W ∘ Sum.inr ∘ fun i => (hSigmaNonneg i).1) (W ∘ Sum.inl))) = ⊤ := by
+  · have htop : Submodule.span K (Set.range (Sum.elim (W ∘ Sum.inr ∘ fun i => (rightFiberEquiv i).1) (W ∘ Sum.inl))) = ⊤ := by
       rw [eq_top_iff, ← hSpan, Submodule.span_le]
       rintro _ ⟨x, rfl⟩
-      refine Submodule.span_mono ?_ (hBasisIndep2 ⟨x, Set.mem_univ _, rfl⟩)
+      refine Submodule.span_mono ?_ (hExtensionIndependent ⟨x, Set.mem_univ _, rfl⟩)
       rintro _ ⟨y, hy, rfl⟩
       rcases y with j | a
       · exact ⟨Sum.inr j, rfl⟩
-      · refine ⟨Sum.inl (hSigmaNonneg.symm ⟨a, hy⟩), ?_⟩
+      · refine ⟨Sum.inl (rightFiberEquiv.symm ⟨a, hy⟩), ?_⟩
         simp
     have h := finrank_range_le_card (R := K)
-      (b := Sum.elim (W ∘ Sum.inr ∘ fun i => (hSigmaNonneg i).1) (W ∘ Sum.inl))
+      (b := Sum.elim (W ∘ Sum.inr ∘ fun i => (rightFiberEquiv i).1) (W ∘ Sum.inl))
     rw [Set.finrank, htop, finrank_top] at h
     simpa using h
 
@@ -130,7 +130,7 @@ theorem logJacobian_map_eq_det_mul {K₀ K : Type} [Field K₀] [CharZero K₀] 
     (shiftDerivation : Fin n → Derivation ℚ K₀ K₀) (E : Index6 → Derivation ℚ K K) (M : Index6 → Fin n → K)
     (hM : ∀ k x, E k (ι x) = ∑ j, M k j * ι (shiftDerivation j x)) (u : Fin n → K₀) :
     logJacobian2 E (ι ∘ u ∘ e) = (Matrix.of fun i k => M k (e i)).det * ι (logJacobian2 shiftDerivation u) := by
-  have hMapEq2 : (Matrix.of fun i k => E k ((ι ∘ u ∘ e) i) / (ι ∘ u ∘ e) i) =
+  have hRatioMatrixEq : (Matrix.of fun i k => E k ((ι ∘ u ∘ e) i) / (ι ∘ u ∘ e) i) =
       ((Matrix.of fun i j => shiftDerivation j (u i) / u i).map ι).submatrix e e * Matrix.of fun i k => M k (e i) := by
     ext i k
     simp only [Matrix.of_apply, Matrix.mul_apply, Matrix.submatrix_apply, Matrix.map_apply, Function.comp_apply,
@@ -138,7 +138,7 @@ theorem logJacobian_map_eq_det_mul {K₀ K : Type} [Field K₀] [CharZero K₀] 
     rw [Finset.sum_div]
     exact (Fintype.sum_equiv e _ _ fun x => by ring).symm
   unfold logJacobian2
-  rw [hMapEq2, Matrix.det_mul, Matrix.det_submatrix_equiv_self, RingHom.map_det, RingHom.mapMatrix_apply, mul_comm]
+  rw [hRatioMatrixEq, Matrix.det_mul, Matrix.det_submatrix_equiv_self, RingHom.map_det, RingHom.mapMatrix_apply, mul_comm]
 
 theorem det_ne_zero_of_independent_evals {K₀ K : Type} [Field K₀] [CharZero K₀] [Field K] [CharZero K]
     (ι : K₀ →+* K) {n : ℕ} {Index6 β : Type} [Fintype Index6] [DecidableEq Index6] [Fintype β] (e : Index6 ≃ Fin n)
@@ -160,63 +160,63 @@ end ChangeOfDerivations
 open ChangeOfDerivations in
 theorem log_jacobian_contraction : ContractionFromDualDerivations := by
   intro dual ext K _ _ κ K₀ _ _ _ hκ ι n s shiftDerivation T D hT hD
-  obtain ⟨t0, hPos12⟩ := exists_isTranscendenceBasis (⊥ : IntermediateField ℚ K₀) K₀
+  obtain ⟨t0, hTranscendenceBasis⟩ := exists_isTranscendenceBasis (⊥ : IntermediateField ℚ K₀) K₀
   classical
-  obtain ⟨d, hd⟩ := dual K₀ ⊥ t0 Subtype.val hPos12
-  have hDerivAux6 : LinearIndependent K₀ d := by
+  obtain ⟨d, hd⟩ := dual K₀ ⊥ t0 Subtype.val hTranscendenceBasis
+  have hDIndependent : LinearIndependent K₀ d := by
     refine linearIndependent_iff'.2 fun S g hg i hi => ?_
     have h := congrArg (fun D_one_pos : Derivation ℚ K₀ K₀ => D_one_pos (i : K₀)) hg
     simpa [sum_smul_derivation_apply, hd.2, hi] using h
   haveI : Module.Finite K₀ (Derivation ℚ K₀ K₀) := Module.Finite.of_basis shiftDerivation
-  haveI : Finite t0 := hDerivAux6.finite
+  haveI : Finite t0 := hDIndependent.finite
   letI : Fintype t0 := Fintype.ofFinite t0
   have hcard : Fintype.card t0 = n := by
     refine le_antisymm ?_ ?_
-    · simpa [Module.finrank_eq_card_basis shiftDerivation] using hDerivAux6.fintype_card_le_finrank
-    · have homogeneous_eq_span_variable_pow : Submodule.span K₀ (Set.range d) = ⊤ := by
+    · simpa [Module.finrank_eq_card_basis shiftDerivation] using hDIndependent.fintype_card_le_finrank
+    · have hDSpanTop : Submodule.span K₀ (Set.range d) = ⊤ := by
         refine Submodule.eq_top_iff'.2 fun D_one_pos => ?_
         have hD0 : D_one_pos = ∑ l : t0, D_one_pos (l : K₀) • d l := Derivation.ext fun x => by
           rw [sum_smul_derivation_apply]
-          simpa using derivation_map_eq_sum_dual ext (RingHom.id K₀) Subtype.val hPos12 d hd D_one_pos x
+          simpa using derivation_map_eq_sum_dual ext (RingHom.id K₀) Subtype.val hTranscendenceBasis d hd D_one_pos x
         rw [hD0]
         exact Submodule.sum_mem _ fun l _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨l, rfl⟩)
       have h := finrank_range_le_card (R := K₀) (b := d)
-      rwa [Set.finrank, homogeneous_eq_span_variable_pow, finrank_top, Module.finrank_eq_card_basis shiftDerivation, Fintype.card_fin] at h
+      rwa [Set.finrank, hDSpanTop, finrank_top, Module.finrank_eq_card_basis shiftDerivation, Fintype.card_fin] at h
   haveI : Algebra.EssFiniteType ℚ κ := IntermediateField.essFiniteType_iff.2 hκ
-  obtain ⟨sτ, hsBound8⟩ := IntermediateField.exists_finset_maximalFor_isTranscendenceBasis_separableClosure ℚ κ
+  obtain ⟨sτ, hTauMaximal⟩ := IntermediateField.exists_finset_maximalFor_isTranscendenceBasis_separableClosure ℚ κ
   have hτ : IsTranscendenceBasis ℚ (Subtype.val : ↥(sτ : Set κ) → κ) := by
-    have h := hsBound8.1
+    have h := hTauMaximal.1
     beta_reduce at h
     exact h
   have hτ' := (isTranscendenceBasis_bot_iff_rat _).2 hτ
-  obtain ⟨hDegreeNegSum, hDerivZero⟩ := dual κ ⊥ (sτ : Set κ) Subtype.val hτ'
+  obtain ⟨tauDerivations, hTauDual⟩ := dual κ ⊥ (sτ : Set κ) Subtype.val hτ'
   let B : Fin s ⊕ (sτ : Set κ) → K := Sum.elim (ι ∘ T) (algebraMap κ K ∘ Subtype.val)
   have hB : IsTranscendenceBasis (⊥ : IntermediateField ℚ K) B :=
     (isTranscendenceBasis_bot_iff_rat _).2 (hτ.sumElim_comp hT)
-  obtain ⟨D2, hBoundD⟩ := dual K ⊥ (Fin s ⊕ (sτ : Set κ)) B hB
-  have hDT : ∀ j i, D j (ι (T i)) = if j = i then 1 else 0 := hD.2
-  have hDBaseZero : ∀ j, ∀ x ∈ κ, D j x = 0 := hD.1
-  have hDInl : ∀ j, D2 (Sum.inl j) = D j := fun j => Derivation.ext fun x => by
-    have h := derivation_map_eq_sum_dual ext (RingHom.id K) B hB D2 hBoundD (D j) x
+  obtain ⟨D2, hDualBasis⟩ := dual K ⊥ (Fin s ⊕ (sτ : Set κ)) B hB
+  have hDOnT : ∀ j i, D j (ι (T i)) = if j = i then 1 else 0 := hD.2
+  have hDKillsKappa : ∀ j, ∀ x ∈ κ, D j x = 0 := hD.1
+  have hDualInlEqD : ∀ j, D2 (Sum.inl j) = D j := fun j => Derivation.ext fun x => by
+    have h := derivation_map_eq_sum_dual ext (RingHom.id K) B hB D2 hDualBasis (D j) x
     rw [Fintype.sum_sum_type] at h
-    simpa [B, hDT, hDBaseZero] using h.symm
+    simpa [B, hDOnT, hDKillsKappa] using h.symm
   have hpres : ∀ b, PreservesBaseField κ (D2 (Sum.inr b)) := fun b x hx => by
-    have h := derivation_map_eq_sum_dual ext (algebraMap κ K) Subtype.val hτ' hDegreeNegSum hDerivZero (D2 (Sum.inr b)) ⟨x, hx⟩
+    have h := derivation_map_eq_sum_dual ext (algebraMap κ K) Subtype.val hτ' tauDerivations hTauDual (D2 (Sum.inr b)) ⟨x, hx⟩
     have hb : ∀ b' : (sτ : Set κ), D2 (Sum.inr b) (algebraMap κ K (b' : κ)) = if b = b' then 1 else 0 :=
-      fun b' => by simpa [B] using hBoundD.2 (Sum.inr b) (Sum.inr b')
+      fun b' => by simpa [B] using hDualBasis.2 (Sum.inr b) (Sum.inr b')
     simp only [hb, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, if_true] at h
     have hx' : algebraMap κ K ⟨x, hx⟩ = x := rfl
     rw [hx'] at h
     rw [h]
-    exact (hDegreeNegSum b ⟨x, hx⟩).2
+    exact (tauDerivations b ⟨x, hx⟩).2
   have hti : AlgebraicIndependent ℚ (fun l : t0 => ι l) :=
-    ((isTranscendenceBasis_bot_iff_rat _).1 hPos12).1.map' (f := ι.toRatAlgHom) ι.injective
-  obtain ⟨B', hRangeSubset4, hB'⟩ :=
+    ((isTranscendenceBasis_bot_iff_rat _).1 hTranscendenceBasis).1.map' (f := ι.toRatAlgHom) ι.injective
+  obtain ⟨B', hImageSubsetBasis, hB'⟩ :=
     exists_isTranscendenceBasis_superset (R := ℚ) (s := Set.range fun l : t0 => ι l) hti.to_subtype_range
-  obtain ⟨definableMapFamily, hDiff2⟩ := dual K ⊥ B' Subtype.val ((isTranscendenceBasis_bot_iff_rat _).2 hB')
-  let SubmoduleReindexing : t0 → Derivation ℚ K K := fun l => definableMapFamily ⟨ι l, hRangeSubset4 ⟨l, rfl⟩⟩
-  have hELocal : ∀ l m : t0, SubmoduleReindexing l (ι m) = if l = m then 1 else 0 := fun l m => by
-    have h := hDiff2.2 ⟨ι l, hRangeSubset4 ⟨l, rfl⟩⟩ ⟨ι m, hRangeSubset4 ⟨m, rfl⟩⟩
+  obtain ⟨basisDerivations, hBasisDual⟩ := dual K ⊥ B' Subtype.val ((isTranscendenceBasis_bot_iff_rat _).2 hB')
+  let liftedDerivations : t0 → Derivation ℚ K K := fun l => basisDerivations ⟨ι l, hImageSubsetBasis ⟨l, rfl⟩⟩
+  have hLiftedDual : ∀ l m : t0, liftedDerivations l (ι m) = if l = m then 1 else 0 := fun l m => by
+    have h := hBasisDual.2 ⟨ι l, hImageSubsetBasis ⟨l, rfl⟩⟩ ⟨ι m, hImageSubsetBasis ⟨m, rfl⟩⟩
     by_cases hlm : l = m
     · subst hlm
       simp only [if_pos rfl]
@@ -226,30 +226,30 @@ theorem log_jacobian_contraction : ContractionFromDualDerivations := by
       exact h
   let V : Derivation ℚ K K → t0 → K := fun E l => E (ι l)
   let W : Fin s ⊕ (sτ : Set κ) → t0 → K := fun g => V (D2 g)
-  have hExp : ∀ E : Derivation ℚ K K, V E = ∑ g, E (B g) • W g := fun E => funext fun m => by
-    have h := derivation_map_eq_sum_dual ext (RingHom.id K) B hB D2 hBoundD E (ι m)
+  have hVExpansion : ∀ E : Derivation ℚ K K, V E = ∑ g, E (B g) • W g := fun E => funext fun m => by
+    have h := derivation_map_eq_sum_dual ext (RingHom.id K) B hB D2 hDualBasis E (ι m)
     simpa [V, W, Finset.sum_apply] using h
   have hSpan : Submodule.span K (Set.range W) = ⊤ := by
     refine Submodule.eq_top_iff'.2 fun v => ?_
-    have hWitness : v = ∑ l, v l • V (SubmoduleReindexing l) := by
+    have hVectorExpansion : v = ∑ l, v l • V (liftedDerivations l) := by
       funext m
-      simp [V, hELocal, Finset.sum_apply]
-    rw [hWitness]
+      simp [V, hLiftedDual, Finset.sum_apply]
+    rw [hVectorExpansion]
     refine Submodule.sum_mem _ fun l _ => Submodule.smul_mem _ _ ?_
-    rw [hExp]
+    rw [hVExpansion]
     exact Submodule.sum_mem _ fun g _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨g, rfl⟩)
   have hWl : LinearIndependent K (W ∘ Sum.inl) := by
     refine linearIndependent_iff'.2 fun S a ha i hi => ?_
     have h1 : ∀ l : t0, ∑ j ∈ S, a j * D j (ι l) = 0 := fun l => by
       have := congrFun ha l
-      simpa [W, V, hDInl, Finset.sum_apply] using this
+      simpa [W, V, hDualInlEqD, Finset.sum_apply] using this
     have h2 : ∑ j ∈ S, a j * D j (ι (T i)) = 0 := by
       have hc : ∀ j, D j (ι (T i)) = ∑ l : t0, D j (ι l) * ι (d l (T i)) := fun j =>
-        derivation_map_eq_sum_dual ext ι Subtype.val hPos12 d hd (D j) (T i)
+        derivation_map_eq_sum_dual ext ι Subtype.val hTranscendenceBasis d hd (D j) (T i)
       simp_rw [hc, Finset.mul_sum, ← mul_assoc]
       rw [Finset.sum_comm]
       simp [← Finset.sum_mul, h1]
-    simpa [hDT, hi] using h2
+    simpa [hDOnT, hi] using h2
   obtain ⟨c, σ, hcs, hli⟩ := exists_independent_completion W hWl hSpan
   rw [Module.finrank_fintype_fun_eq_card, hcard] at hcs
   let δ : Fin c → Derivation ℚ K K := fun a => D2 (Sum.inr (σ a))
@@ -259,7 +259,7 @@ theorem log_jacobian_contraction : ContractionFromDualDerivations := by
     conv_lhs => rw [← shiftDerivation.sum_repr (d l)]
     exact sum_smul_derivation_apply _ _ _ x
   have hM : ∀ k x, Sum.elim δ D k (ι x) = ∑ j, M k j * ι (shiftDerivation j x) := fun k x => by
-    rw [derivation_map_eq_sum_dual ext ι Subtype.val hPos12 d hd (Sum.elim δ D k) x]
+    rw [derivation_map_eq_sum_dual ext ι Subtype.val hTranscendenceBasis d hd (Sum.elim δ D k) x]
     simp only [M, hdx, map_sum, map_mul, Finset.mul_sum, Finset.sum_mul, mul_assoc]
     exact Finset.sum_comm
   have hV : LinearIndependent K fun k (l : t0) => Sum.elim δ D k (ι l) := by
@@ -267,7 +267,7 @@ theorem log_jacobian_contraction : ContractionFromDualDerivations := by
     funext k
     rcases k with a | j
     · rfl
-    · simp [W, V, hDInl]
+    · simp [W, V, hDualInlEqD]
   exact ⟨c, e, δ, _, det_ne_zero_of_independent_evals ι e shiftDerivation _ M hM Subtype.val hV, fun a => hpres _,
     fun u => logJacobian_map_eq_det_mul ι e shiftDerivation _ M hM u⟩
 

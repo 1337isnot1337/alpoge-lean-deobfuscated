@@ -1,3 +1,4 @@
 projects	original	reading	layout	locals
 project-zilber-pink	P.M93254	P.PureShimura.E.EffectiveArithmeticInputStatements	-	-
-project-01 project-zilber-pink	P.M57602	P.PureShimura.L.LieDomainZilberPinkFormulation	-	-
+project-01 project-zilber-pink	P.M57602	P.PureShimura.L.LieDomainZilberPinkFormulation	-	w012146:IsAdaptedFrame2
+project-zilber-pink	P.M65664	P.PureShimura.S.SmallIntegralKernelVectors	-	v665726:dot_eq_zero_of_small_at_all_places w041300:hRhoPow w223984:hOneLeNRho w236842:hDotNormBound w288486:hOneLeRho w303567:hCoeLe w374965:hasFiniteMulSupport_sup_finitePlace w377402:hTMeas w475049:hVolLe w573381:hvSupport w590009:hOneLeY w624511:hLinIndep w702372:hLogDiscrNonneg w704652:hOneLtBeta w778853:hOneLeExp w838305:hScaledBound w862646:hCubicBoundLeN w905124:hNormLt w926895:hOneLeE

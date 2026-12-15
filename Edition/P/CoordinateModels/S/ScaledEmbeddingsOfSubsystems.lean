@@ -44,10 +44,10 @@ theorem subspace_rep_injective : Function.Injective (subspaceRep A) := fun y y' 
   obtain ⟨x', rfl⟩ := exists_mk_eq A y'
   exact congrArg _ (Subtype.ext e)
 
-def subspaceLift (S : M.Sub Unit) : (subspaceSystem A).Sub Unit := StrictMeasuredSystem.upper_companion bot_le (rel_ne_top _ _) ((S.pow κ).importedIteratedJumpAckermannBound Unit)
+def subspaceLift (S : M.Sub Unit) : (subspaceSystem A).Sub Unit := StrictMeasuredSystem.upper_companion bot_le (rel_ne_top _ _) ((S.pow κ).rowProductSubmodule Unit)
 
-theorem lift_subspace_lift_eq (S : M.Sub Unit) : StrictMeasuredSystem.lift (subspaceLift A S) = (S.pow κ ⊓ A).importedIteratedJumpAckermannBound Unit := by
-  have bot : (⊥ : M.Sub κ).importedIteratedJumpAckermannBound Unit ≤ (S.pow κ).importedIteratedJumpAckermannBound Unit ⊓ A.importedIteratedJumpAckermannBound Unit := fun x hx =>
+theorem lift_subspace_lift_eq (S : M.Sub Unit) : StrictMeasuredSystem.lift (subspaceLift A S) = (S.pow κ ⊓ A).rowProductSubmodule Unit := by
+  have bot : (⊥ : M.Sub κ).rowProductSubmodule Unit ≤ (S.pow κ).rowProductSubmodule Unit ⊓ A.rowProductSubmodule Unit := fun x hx =>
     ⟨Sub.mem_product_iff.2 fun i => (bot_le : ⊥ ≤ S.pow κ) (Sub.mem_product_iff.1 hx i),
       Sub.mem_product_iff.2 fun i => (bot_le : ⊥ ≤ A) (Sub.mem_product_iff.1 hx i)⟩
   rw [subspaceLift, StrictMeasuredSystem.lift_project, sup_eq_left.2 bot]

@@ -91,7 +91,7 @@ theorem thetaDeriv_eq_average_translates (s : Multiset (Fin g)) {M : ℕ} (hM : 
   have hMz : (M : ℤ) ≠ 0 := by exact_mod_cast hM.ne'
   set F : (Fin g → ℤ) → ℂ := fun n =>
     multisetMonomial s (fun j => n j + u j) * thetaExpTerm τ z fun j => n j + u j with hF
-  have hPointwise : ∀ (b : Fin g → Fin M) (n : Fin g → ℤ),
+  have hExpProduct : ∀ (b : Fin g → Fin M) (n : Fin g → ℤ),
       exp (-(2 * Real.pi * I * ∑ j, (u j : ℂ) * ((b j : ℕ) : ℂ) / M)) *
         (multisetMonomial s (fun j => n j + u j) *
           thetaExpTerm τ (fun j => z j + ((b j : ℕ) : ℂ) / M) fun j => n j + u j) =
@@ -147,7 +147,7 @@ theorem thetaDeriv_eq_average_translates (s : Multiset (Fin g)) {M : ℕ} (hM : 
         unfold weightedShiftedThetaSum
         simp_rw [← tsum_mul_left]
         rw [← Summable.tsum_finsetSum fun b _ => hsum b]
-        simp_rw [hPointwise, ← Finset.sum_mul, hchar]
+        simp_rw [hExpProduct, ← Finset.sum_mul, hchar]
         rw [tsum_mul_left, inv_mul_cancel_left₀ (pow_ne_zero _ hM')]
 
 theorem exists_bounded_theta_combination {M : ℕ} (hM : 0 < M) (v : Fin g → ℤ) :
@@ -156,12 +156,12 @@ theorem exists_bounded_theta_combination {M : ℕ} (hM : 0 < M) (v : Fin g → �
         weightedCosetThetaSum s M τ (fun j => (v j : ℝ) / M) z = ∑ c, l c * weightedThetaSeries2 s M τ z c := by
   classical
   have hMz : (M : ℤ) ≠ 0 := by exact_mod_cast hM.ne'
-  have hMPos : (0 : ℤ) < M := by exact_mod_cast hM
+  have hMIntPos : (0 : ℤ) < M := by exact_mod_cast hM
   have hMr : (M : ℝ) ≠ 0 := by exact_mod_cast hM.ne'
-  have hPowerBound : (M : ℂ) ≠ 0 := by exact_mod_cast hM.ne'
+  have hMComplexNeZero : (M : ℂ) ≠ 0 := by exact_mod_cast hM.ne'
   let a : Fin g → Fin M := fun j => ⟨(v j % M).toNat, by
     have := Int.emod_nonneg (v j) hMz
-    have := Int.emod_lt_of_pos (v j) hMPos
+    have := Int.emod_lt_of_pos (v j) hMIntPos
     omega⟩
   have ha : ∀ j, (v j : ℝ) / M = ((a j : ℕ) : ℝ) / M + ((v j / M : ℤ) : ℝ) := by
     intro j
@@ -195,7 +195,7 @@ theorem exists_bounded_theta_combination {M : ℕ} (hM : 0 < M) (v : Fin g → �
     rw [Fintype.sum_prod_type, Finset.sum_eq_single a (fun x _ hx => by simp [hl, hx]) (by simp)]
     simp [hl, hMr]
   · intro s τ hτ z
-    have hLevelAux : ∀ b : Fin g → Fin M, weightedShiftedThetaSum s τ (fun j => (v j : ℝ) / M)
+    have hResidueCondition : ∀ b : Fin g → Fin M, weightedShiftedThetaSum s τ (fun j => (v j : ℝ) / M)
         (fun j => z j + ((b j : ℕ) : ℂ) / M) = weightedThetaSeries2 s M τ z (a, b) := by
       intro b
       unfold weightedThetaSeries2
@@ -206,7 +206,7 @@ theorem exists_bounded_theta_combination {M : ℕ} (hM : 0 < M) (v : Fin g → �
         (fun x _ hx => Finset.sum_eq_zero fun y _ => by simp [l, hx]) (by simp),
       Finset.mul_sum]
     refine Finset.sum_congr rfl fun b _ => ?_
-    rw [← hLevelAux b]
+    rw [← hResidueCondition b]
     simp only [l, ↓reduceIte]
     ring
 

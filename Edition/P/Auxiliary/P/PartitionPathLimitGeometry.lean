@@ -87,7 +87,7 @@ theorem tendstoFunctional.dist_lift (ϱ : ℝ≥0) (I : Finset CoordSlot) (x x' 
   simp only [hx.lift_lift, hx'.lift_lift] at lim
   exact tendsto_nhds_unique lim ((hIndexJ.tendsto_dist_ultraproduct h r hx hx').comp (tendsto_atTop_add_const_left _ _ tendsto_id))
 
-private theorem tendstoFunctional.dist_add_sq_of_disjoint {I I' : Finset CoordSlot} {x y x' y' : PartitionPath CoordSlot} (hx : x.Adapted2 I) (hy : y.Adapted2 I)
+private theorem tendstoFunctional.dist_sq_add_of_disjoint_in_limit {I I' : Finset CoordSlot} {x y x' y' : PartitionPath CoordSlot} (hx : x.Adapted2 I) (hy : y.Adapted2 I)
     (hx' : x'.Adapted2 I') (hy' : y'.Adapted2 I') (hd : Disjoint I I') :
     dist (F (x.add x')) (F (y.add y')) ^ 2 = dist (F x) (F y) ^ 2 + dist (F x') (F y') ^ 2 := by
   refine tendsto_nhds_unique (((hIndexJ.tendsto_dist_ultraproduct h r (hx.add hx' hd) (hy.add hy' hd)).pow 2).congr' ?_)
@@ -99,8 +99,8 @@ private theorem tendstoFunctional.dist_add_sq_of_disjoint {I I' : Finset CoordSl
 
 private theorem tendstoFunctional.dist_add_two_smul_of_disjoint {I I' : Finset CoordSlot} {x x' : PartitionPath CoordSlot} (hx : x.Adapted2 I) (hx' : x'.Adapted2 I')
     (hd : Disjoint I I') : dist (F (x.add x')) ((2 : ℝ≥0) • F x) = dist (F x) (F x') := by
-  have double := hIndexJ.dist_add_sq_of_disjoint h r hx (hx.scale_transfer_props (ξ := (2 : ℝ≥0)) (by norm_num)) hx' PartitionPath.supported_zero hd
-  have hPathBound := hIndexJ.dist_add_sq_of_disjoint h r hx PartitionPath.supported_zero PartitionPath.supported_zero hx' hd
+  have double := hIndexJ.dist_sq_add_of_disjoint_in_limit h r hx (hx.scale_transfer_props (ξ := (2 : ℝ≥0)) (by norm_num)) hx' PartitionPath.supported_zero hd
+  have hPathBound := hIndexJ.dist_sq_add_of_disjoint_in_limit h r hx PartitionPath.supported_zero PartitionPath.supported_zero hx' hd
   have hDistTwiceEq : dist (F x) ((2 : ℝ≥0) • F x) = dist (F x) 0 := by
     simpa [show (1 : ℝ) - 2 = -1 by norm_num] using MetricCone.dist_scale 1 2 (F x)
   rw [PartitionPath.add_zero2, r.scale_eq_smul finite_support_chain_closure h ⟨I, hx⟩ two_ne_zero, hDistTwiceEq, r.zero] at double

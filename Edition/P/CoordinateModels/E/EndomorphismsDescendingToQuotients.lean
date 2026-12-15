@@ -37,10 +37,10 @@ theorem exists_induced_quotient_matrix_map (hBA : B ≤ A) (t : Matrix κ κ M.e
   let g : Module.End R (SubmoduleModel.exists_lattice_matrix_factorization A B hBA).W :=
     Submodule.mapQ _ _ ((endMatrixAction t).restrict fun x hx => hA ⟨x, hx, rfl⟩) fun x hx => hB ⟨x.1, hx, rfl⟩
   obtain ⟨X, hX⟩ := exists_graph_sub t B
-  have importedIteratedJumpAckermannBound : B.importedIteratedJumpAckermannBound (Unit ⊕ Unit) ≤ X := fun x hx =>
+  have hLowerRowsLe : B.rowProductSubmodule (Unit ⊕ Unit) ≤ X := fun x hx =>
     (hX x).2 (B.1.sub_mem (Sub.mem_product_iff.1 hx _) (hB ⟨_, Sub.mem_product_iff.1 hx _, rfl⟩))
-  have lift : quotientEmbed (quotientOf hBA X) = X ⊓ A.importedIteratedJumpAckermannBound _ := by
-    rw [quotientEmbed_quotientOf, sup_eq_left.2 (le_inf importedIteratedJumpAckermannBound (DimensionConstructions.replicate_mono hBA))]
+  have lift : quotientEmbed (quotientOf hBA X) = X ⊓ A.rowProductSubmodule _ := by
+    rw [quotientEmbed_quotientOf, sup_eq_left.2 (le_inf hLowerRowsLe (DimensionConstructions.replicate_mono hBA))]
   refine ⟨⟨g, _, (quotientOf hBA X).2, fun y => ?_⟩, fun _ => rfl⟩
   obtain ⟨x, rfl⟩ := BlockSubquotient.exists_measurable_rep (hBA := hBA) y
   refine (BlockSubquotient.quotient_mk_mem_iff_mem_quotientEmbed (hBA := hBA) x).trans ?_

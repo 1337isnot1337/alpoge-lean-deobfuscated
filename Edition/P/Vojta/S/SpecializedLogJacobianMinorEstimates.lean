@@ -38,21 +38,21 @@ theorem conditional_integral_specialization (root : IntegralSpecializationBound)
     exact absurd hp hP
 
 theorem specialization_bounds_of_minors : SpecializationBoundFromMinors := by
-  intro ext hIntersection minor contraction root K _ _ κ K₀ _ _ hK₀ hκ hK ι n s shiftDerivation T D hT hD β _ u
+  intro ext hBase minor contraction root K _ _ κ K₀ _ _ hK₀ hκ hK ι n s basisFam T D hT hD β _ u
   classical
   have := Fintype.ofFinite β
-  obtain ⟨c, e, δ, ψ, hψ, hδ, hcon⟩ := contraction K κ K₀ hK₀ hκ ι n s shiftDerivation T D hT hD
-  have hSpan : ∀ E, VanishesOnBaseField κ E → E ∈ Submodule.span K (Set.range D) :=
+  obtain ⟨c, e, δ, ψ, hψ, hδ, hcon⟩ := contraction K κ K₀ hK₀ hκ ι n s basisFam T D hT hD
+  have hSpanMem : ∀ E, VanishesOnBaseField κ E → E ∈ Submodule.span K (Set.range D) :=
     fun E hE => derivation_mem_span_of_dual_family ext κ (ι ∘ T) D hT hD E hE
   obtain ⟨ξ, hξ⟩ : ∃ ξ : β → Fin c ⊕ Fin s → K, ∀ a, ξ a = ι ∘ u a ∘ e := ⟨_, fun _ => rfl⟩
-  have hCompatibility : ∀ a, logJacobian2 (Sum.elim δ D) (ξ a) = ψ * ι (logJacobian2 shiftDerivation (u a)) := fun a => by
+  have hEvalEq : ∀ a, logJacobian2 (Sum.elim δ D) (ξ a) = ψ * ι (logJacobian2 basisFam (u a)) := fun a => by
     rw [hξ]; exact hcon (u a)
   choose Sf Nf hSSub2 hSAux2 using fun p : β × (Fin s → Fin c ⊕ Fin s) =>
     conditional_integral_specialization root κ (fun B => logJacobian2 D (ξ p.1 ∘ B) / logJacobian2 D (ξ p.1 ∘ p.2))
       (logJacobian2 (Sum.elim δ D) (ξ p.1) / logJacobian2 D (ξ p.1 ∘ p.2)) (logJacobian2 D (ξ p.1 ∘ p.2) ≠ 0)
-      (hIntersection K κ hK c s δ D hδ hSpan (ξ p.1) p.2)
+      (hBase K κ hK c s δ D hδ hSpanMem (ξ p.1) p.2)
   refine ⟨ψ, Finset.univ.biUnion Sf,
-    Finset.univ.biUnion Sf ∪ (Finset.univ.image fun a => ψ * ι (logJacobian2 shiftDerivation (u a))) ∪
+    Finset.univ.biUnion Sf ∪ (Finset.univ.image fun a => ψ * ι (logJacobian2 basisFam (u a))) ∪
       (Finset.univ.image fun p : β × (Fin s → Fin c ⊕ Fin s) => logJacobian2 D (ξ p.1 ∘ p.2)) ∪
       (Finset.univ.image fun p : β × (Fin s → Fin c ⊕ Fin s) => (logJacobian2 D (ξ p.1 ∘ p.2))⁻¹),
     Finset.univ.sup Nf, hψ, ?_, ?_, ?_⟩
@@ -66,29 +66,29 @@ theorem specialization_bounds_of_minors : SpecializationBoundFromMinors := by
     (Finset.mem_union_left _ (Finset.mem_biUnion.mpr ⟨p, Finset.mem_univ _, hx⟩))))
   have hS' : ∀ p, ∀ x : A, (x : K) ∈ Sf p → w (φ x) ≤ m :=
     fun p x hx => hS x (Finset.mem_biUnion.mpr ⟨p, Finset.mem_univ _, hx⟩)
-  have hx : ψ * ι (logJacobian2 shiftDerivation (u a)) ∈ A := hG _ (Finset.mem_union_left _ (Finset.mem_union_left _
+  have hx : ψ * ι (logJacobian2 basisFam (u a)) ∈ A := hG _ (Finset.mem_union_left _ (Finset.mem_union_left _
     (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ a)))))
   have hy : ∀ B, logJacobian2 D (ξ a ∘ B) ∈ A := fun B => hG _ (Finset.mem_union_left _
     (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨(a, B), Finset.mem_univ _, rfl⟩)))
   have hyi : ∀ B, (logJacobian2 D (ξ a ∘ B))⁻¹ ∈ A := fun B => hG _
     (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨(a, B), Finset.mem_univ _, rfl⟩))
-  have hNonzero : logJacobian2 (Sum.elim δ D) (ξ a) ≠ 0 := by
-    rw [hCompatibility]; exact mul_ne_zero hψ ((map_ne_zero ι).mpr ha)
-  obtain ⟨B₁, hB₁⟩ := minor K c s δ D (ξ a) hNonzero
+  have hEvalNe : logJacobian2 (Sum.elim δ D) (ξ a) ≠ 0 := by
+    rw [hEvalEq]; exact mul_ne_zero hψ ((map_ne_zero ι).mpr ha)
+  obtain ⟨B₁, hB₁⟩ := minor K c s δ D (ξ a) hEvalNe
   obtain ⟨B₀, hB₀, hmax⟩ := Finset.exists_max_image (Finset.univ.filter fun B => logJacobian2 D (ξ a ∘ B) ≠ 0)
     (fun B => w (φ ⟨_, hy B⟩)) ⟨B₁, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hB₁⟩⟩
   replace hB₀ := (Finset.mem_filter.mp hB₀).2
   have hunit : (⟨_, hy B₀⟩ : A) * ⟨_, hyi B₀⟩ = 1 := Subtype.ext (mul_inv_cancel₀ hB₀)
-  have hPhiRegular : φ ⟨_, hy B₀⟩ ≠ 0 := by
+  have hPhiNe : φ ⟨_, hy B₀⟩ ≠ 0 := by
     intro h0
     have h1 := congrArg φ hunit
     rw [map_mul, h0, zero_mul, map_one] at h1
     exact zero_ne_one h1
-  have hwy : 0 < w (φ ⟨_, hy B₀⟩) := w.pos hPhiRegular
+  have hwy : 0 < w (φ ⟨_, hy B₀⟩) := w.pos hPhiNe
   have hr : ∀ B, logJacobian2 D (ξ a ∘ B) / logJacobian2 D (ξ a ∘ B₀) ∈ A := fun B => by
     rw [div_eq_mul_inv]; exact A.mul_mem (hy B) (hyi B₀)
   have hρ : logJacobian2 (Sum.elim δ D) (ξ a) / logJacobian2 D (ξ a ∘ B₀) ∈ A := by
-    rw [div_eq_mul_inv, hCompatibility]; exact A.mul_mem hx (hyi B₀)
+    rw [div_eq_mul_inv, hEvalEq]; exact A.mul_mem hx (hyi B₀)
   have hw : ∀ B, w (φ ⟨_, hr B⟩) ≤ 1 := by
     intro B
     by_cases hB : logJacobian2 D (ξ a ∘ B) = 0
@@ -102,9 +102,9 @@ theorem specialization_bounds_of_minors : SpecializationBoundFromMinors := by
   obtain ⟨hb, hb'⟩ := hSAux2 (a, B₀) A (hSA (a, B₀)) hr hρ F φ w m hm (hS' (a, B₀)) hw hB₀
   have hxy : (⟨_, hx⟩ : A) = ⟨_, hρ⟩ * ⟨_, hy B₀⟩ := Subtype.ext (by
     show _ = logJacobian2 (Sum.elim δ D) (ξ a) / logJacobian2 D (ξ a ∘ B₀) * logJacobian2 D (ξ a ∘ B₀)
-    rw [div_mul_cancel₀ _ hB₀, hCompatibility])
+    rw [div_mul_cancel₀ _ hB₀, hEvalEq])
   have hN : ((Nf (a, B₀) : ℕ) : ℝ) ≤ (Finset.univ.sup Nf : ℕ) := Nat.cast_le.mpr (Finset.le_sup (Finset.mem_univ _))
-  refine ⟨e ∘ B₀, ⟨_, hx⟩, ⟨_, hy B₀⟩, rfl, ?_, hPhiRegular, ?_, ?_⟩
+  refine ⟨e ∘ B₀, ⟨_, hx⟩, ⟨_, hy B₀⟩, rfl, ?_, hPhiNe, ?_, ?_⟩
   · show logJacobian2 D (ξ a ∘ B₀) = _
     rw [hξ]; rfl
   · rw [hxy, map_mul, map_mul]

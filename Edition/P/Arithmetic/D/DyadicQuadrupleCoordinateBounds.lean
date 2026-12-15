@@ -10,7 +10,7 @@ public import P.Arithmetic.E.EighthMomentForCubicWeylSums
 
 namespace ArithmeticCore.IntegralPointCounting2.SumCubeCounting
 
-namespace Coordinates2
+namespace FourVariableCubeIdentityAndBounds
 
 theorem three_mul_abs_sub_le_add {N a b : ℤ} (ha : 2 * N ≤ a ∧ a ≤ 4 * N) (hb : 2 * N ≤ b ∧ b ≤ 4 * N) :
     3 * |a - b| ≤ a + b := by
@@ -18,10 +18,10 @@ theorem three_mul_abs_sub_le_add {N a b : ℤ} (ha : 2 * N ≤ a ∧ a ≤ 4 * N
   obtain ⟨hb₁, hb₂⟩ := hb
   rcases abs_cases (a - b) with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [h] <;> linarith
 
-end Coordinates2
+end FourVariableCubeIdentityAndBounds
 
-open Coordinates2 in
-theorem includePointVariables : Coordinates2 := by
+open FourVariableCubeIdentityAndBounds in
+theorem four_variable_cube_identity_and_bounds : FourVariableCubeIdentityAndBounds := by
   intro N x hx
   have h := fun i => Finset.mem_Icc.mp (hx i)
   obtain ⟨h0, hAtZero⟩ := h 0

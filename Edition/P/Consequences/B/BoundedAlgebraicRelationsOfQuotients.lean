@@ -21,21 +21,21 @@ private theorem lt_growth_function4 {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : 
     _ ≤ (b + 2) ^ (b + 2) := Nat.le_self_pow (by omega) _
     _ ≤ G b := hG.2 b
 
-private theorem alg_of_size_ratio_aux {G : ℕ → ℕ} (hG : Good G) (hResult2 : Size2.IndependentSectionsOfPeriodBounds G)
+private theorem alg_of_size_ratio_aux {G : ℕ → ℕ} (hG : Good G) (hResult2 : Size2.QuotientClosure G)
     (E : IndependentParameterField) {ι κ : Type} (W : ι → E.K) (m : ℕ) (hW : ∀ l, AlgOfSize2 (G m) E.y (W l))
     (a : κ → E.K) (ha : ∀ j, QuotOfSize2 (Vojta.shiftedPowerTower m) W (a j)) (j : κ) :
     AlgOfSize2 (G (G (Vojta.shiftedPowerTower m))) E.y (a j) :=
   (hResult2 E (G (Vojta.shiftedPowerTower m)) ι).1 W (a j) (fun l ↦ AlgOfSize2.mono (hG.1 (Vojta.le_shifted_power_tower m)) (hW l))
     (QuotOfSize2.mono (lt_growth_function4 hG _).le (ha j))
 
-theorem alg_of_size_of_quot_of_size {G : ℕ → ℕ} (hGrowth9 : Good G) (hResult2 : Size2.IndependentSectionsOfPeriodBounds G) (E : IndependentParameterField)
+theorem alg_of_size_of_quot_of_size {G : ℕ → ℕ} (hGrowth9 : Good G) (hResult2 : Size2.QuotientClosure G) (E : IndependentParameterField)
     {ι κ : Type} (W : ι → E.K) (m : ℕ) (hW : ∀ l, AlgOfSize2 (G m) E.y (W l))
     (a : κ → E.K) (ha : ∀ j, QuotOfSize2 (Vojta.shiftedPowerTower m) W (a j)) (j : κ) :
     AlgOfSize2 (Vojta.tripleGrowthOfTower G m) E.y (a j) :=
   AlgOfSize2.mono (hGrowth9.1 (lt_growth_function4 hGrowth9 _).le)
     (alg_of_size_ratio_aux hGrowth9 hResult2 E W m hW a ha j)
 
-theorem exists_bounded_polynomial_relation {G : ℕ → ℕ} (hGrowth9 : Good G) (hResult2 : Size2.IndependentSectionsOfPeriodBounds G)
+theorem exists_bounded_polynomial_relation {G : ℕ → ℕ} (hGrowth9 : Good G) (hResult2 : Size2.QuotientClosure G)
     (hSize5 : Size2.HasTranscendenceBound G) (E : IndependentParameterField) {ι κ : Type} [Fintype κ] (W : ι → E.K)
     (m : ℕ) (hτ : Fintype.card E.τ ≤ m) (hW : ∀ l, AlgOfSize2 (G m) E.y (W l))
     (hκ : Fintype.card κ ≤ Vojta.shiftedPowerTower m) (a : κ → E.K)

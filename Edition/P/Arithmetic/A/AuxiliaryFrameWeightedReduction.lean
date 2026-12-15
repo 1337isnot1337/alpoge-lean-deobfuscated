@@ -53,7 +53,7 @@ abbrev WittReductionVar (s m : ℕ) := (Option (Fin s) × Fin (m + 1)) ⊕ Fin s
 
 variable (p : ℕ) [Fact p.Prime]
 
-def wittVarWeight {s m : ℕ} : WittReductionVar s m → ℕ := Sum.elim (fun v => p ^ (v.2 : ℕ)) fun _ => 1
+def wittReductionWeight {s m : ℕ} : WittReductionVar s m → ℕ := Sum.elim (fun v => p ^ (v.2 : ℕ)) fun _ => 1
 
 def wittVarEval {s m : ℕ} {A : Type} [CommRing A] (u : WittVector p A) (u' : Fin s → WittVector p A) (t : Fin s → A) :
     WittReductionVar s m → A :=
@@ -64,7 +64,7 @@ variable (K : Type) [Field K] [CharP K p]
 def ChartTree.HasWeightedReduction {Λ 𝒜 G B : Type} [CommRing Λ] [CommRing 𝒜] [Algebra Λ 𝒜] {s g ρ : ℕ}
     (M : ChartTree Λ 𝒜 s g ρ G B) (σ : Λ →+* WittVector p K) (l m D κ : ℕ) (Q : CoordPolynomial K fun _ : Fin s => m + 1)
     (β : B) (e : Fin s → ℤ) (ε N : ℕ) : Prop :=
-  ∃ R : MvPolynomial (G ⊕ WittReductionVar s m) K, WeightedDegeneration (Sum.elim 1 0) D R ∧ WeightedDegeneration (Sum.elim 0 (wittVarWeight p)) κ R ∧
+  ∃ R : MvPolynomial (G ⊕ WittReductionVar s m) K, WeightedDegeneration (Sum.elim 1 0) D R ∧ WeightedDegeneration (Sum.elim 0 (wittReductionWeight p)) κ R ∧
     ∀ (S : Type) [CommRing S] [Algebra K S] (χ : 𝒜 →+* TruncatedWittVector p (m + 1) S)
       (u : WittVector p S) (u' : Fin s → WittVector p S) (t : Fin s → S),
       (∀ c, χ (algebraMap Λ 𝒜 c) = WittVector.truncate (m + 1) (WittVector.map (algebraMap K S) (σ c))) →
@@ -74,7 +74,7 @@ def ChartTree.HasWeightedReduction {Λ 𝒜 G B : Type} [CommRing Λ] [CommRing 
       u.coeff 0 ^ N * ev K _ (fun i => (χ (M.gen (M.fr M.root i))).out) Q =
         (χ (M.squareInterp β)).coeff 0 ^ (l * p ^ m) * aeval (Sum.elim (fun a => (χ (M.gen a)).coeff 0) (wittVarEval p u u' t)) R
 
-def WittAuxiliaryPolynomialExists : Prop := ∀ (Λ 𝒜 G B : Type) [CommRing Λ] [CommRing 𝒜] [Algebra Λ 𝒜] [Fintype B] [DecidableEq B]
+def ChartTreeReductionBound : Prop := ∀ (Λ 𝒜 G B : Type) [CommRing Λ] [CommRing 𝒜] [Algebra Λ 𝒜] [Fintype B] [DecidableEq B]
   (s g ρ l c' : ℕ) (M : ChartTree Λ 𝒜 s g ρ G B) (σ : Λ →+* WittVector p K), 0 < s → 2 * 2 ^ l ≤ p →
   100 * Fintype.card B * ((ρ + 1) * g ^ s) * (2000 * g * s ^ 3) ^ s < 2 ^ c' →
   ∃ Q : CoordPolynomial K (fun _ : Fin s => 2 ^ l + 1), Q ≠ 0 ∧ Q ∈ weightAtMost p _ K 1 (s * (l + 4 * c' + 1) : ℕ) ∧ ∀ β,

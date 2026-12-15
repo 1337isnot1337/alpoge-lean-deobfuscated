@@ -1,0 +1,28 @@
+/- Reading edition
+Applies the assembled height implication to the established analytic and arithmetic inputs
+to obtain the explicit isogeny height bound.
+-/
+
+import Mathlib
+import P.AdditionalResults.E.ExplicitIsogenyOrderConstants
+import P.AdditionalResults.I.IsogenyHeightBoundAssembly
+import P.AdditionalResults.A.AuxiliaryPolynomialExistence
+import P.AdditionalResults.P.PeriodMultiplicityDegreeEstimate
+import P.AdditionalResults.D.DescentOfLatticeEndomorphisms
+import P.AdditionalResults.S.StableSubgroupCubicFieldDescent
+import P.AdditionalResults.A.AffineHeightEmbeddingInvariance
+import P.AdditionalResults.L.LegendreCubicRootTupleHeight
+import P.AdditionalResults.E.ExplicitIsogenyHeightReduction
+import P.AdditionalResults.L.LegendreParameterHeightComparison
+
+set_option autoImplicit false
+set_option maxSynthPendingDepth 3
+
+namespace CyclicIsogenyBounds.ExplicitBoundsAndTwoVarietyInputs
+
+theorem explicit_isogeny_height_bound : CyclicIsogenyBounds.ExplicitIsogenyHeightBound :=
+  CyclicIsogenyBounds.PeriodMethod.IsogenyHeightAssembly.explicit_bound_of_all_inputs CyclicIsogenyBounds.PeriodMethod.exists_auxiliary_polynomial CyclicIsogenyBounds.PeriodMethod.multiplicity_degree_bound CyclicIsogenyBounds.PeriodMethod.non_scalar_of_lattice_multiplier CyclicIsogenyBounds.PeriodMethod.bounded_degree_period_data
+    CyclicIsogenyBounds.PeriodMethod.affine_height_embedding_invariant CyclicIsogenyBounds.PeriodMethod.legendre_root_tuple_height_bound CyclicIsogenyBounds.PeriodMethod.derive_forward_step CyclicIsogenyBounds.PeriodMethod.legendre_affine_height_le_j_add_ten
+    CyclicIsogenyBounds.PeriodMethod.log_six_mul_power_bound
+
+end CyclicIsogenyBounds.ExplicitBoundsAndTwoVarietyInputs

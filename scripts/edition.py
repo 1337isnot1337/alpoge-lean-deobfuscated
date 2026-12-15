@@ -14,6 +14,12 @@ ROOT = Path(__file__).resolve().parents[1]
 EDITION = ROOT / "Edition"
 CODE = re.compile(rb"[vw][0-9]{6}")
 WORD = re.compile(rb"[A-Za-z_][A-Za-z_0-9]*")
+# "open private ... from" can span lines and list several modules.
+MODULE = re.compile(rb"[PQR]\.[a-zA-Z0-9_.]+")
+PRIVATE_FROM = re.compile(
+    rb"(\bopen\s+private\s+(?:[\w.']+\s+)+?from\s+)("
+    + MODULE.pattern + rb"(?:\s+" + MODULE.pattern + rb")*)"
+)
 HEADER = b"/- Reading edition\n"
 END = b"\n-/\n\n"
 
@@ -172,19 +178,27 @@ class Library:
 
         imports = []
 
-        def undo_import(match):
-            name = match[2].decode()
-            if name == "Mathlib" or name.startswith("Mathlib."):
-                return match[0]
+        def original_name(raw):
+            name = raw.decode()
             require(name in self.by_name, f"{module.reading} imports missing module {name}")
             ref = self.by_name[name]
-            imports.append(ref.original)
             for project in module.projects:
                 require(self.by_source.get((project, ref.original)) is ref,
                         f"{module.reading} uses the wrong version of {name} in {project}")
-            return match[1] + ref.original.encode()
+            return ref.original.encode()
+
+        def undo_import(match):
+            if match[2] == b"Mathlib" or match[2].startswith(b"Mathlib."):
+                return match[0]
+            name = original_name(match[2])
+            imports.append(name.decode())
+            return match[1] + name
 
         body = IMPORT.sub(undo_import, body)
+        if b"private" in body:
+            body = PRIVATE_FROM.sub(
+                lambda m: m[1] + MODULE.sub(lambda ref: original_name(ref[0]), m[2]), body
+            )
         if graph is not None:
             for project in module.projects:
                 key = project, module.original

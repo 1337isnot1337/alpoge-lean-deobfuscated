@@ -158,7 +158,7 @@ private theorem RationalPairAbove.pow {e : ℕ} {P : CoordPolynomial S fun _ : �
     rw [pow_succ, Nat.succ_mul]
     exact ih.mul hP
 
-private theorem RationalPairAbove.mul_left2 {e : ℕ} (Q : CoordPolynomial S fun _ : ι => m + 1) {P : CoordPolynomial S fun _ : ι => m + 1}
+private theorem RationalPairAbove.weight_bound_mul_left_polynomial {e : ℕ} (Q : CoordPolynomial S fun _ : ι => m + 1) {P : CoordPolynomial S fun _ : ι => m + 1}
     (hP : RationalPairAbove p m e P) : RationalPairAbove p m e (Q * P) := by
   simpa using (weight_at_least_zero (p := p) Q).mul hP
 
@@ -485,7 +485,7 @@ theorem witt_taylor_substitution : weightedPerturbationChainRule := by
       rw [coeff_teichmuller_mul]
       simp only [wittVariables, WittVector.coeff_mk]
       split_ifs with hi
-      · exact RationalPairAbove.mul_left2 _ (variable_weight_at_least (p := p) ⟨(k, i), hi⟩)
+      · exact RationalPairAbove.weight_bound_mul_left_polynomial _ (variable_weight_at_least (p := p) ⟨(k, i), hi⟩)
       · rw [mul_zero]; exact zero_weight_at_least _
     have hc : ∀ k, (WittVector.teichmuller p (C (J l k)) * wittVariables p (fun _ : κ => m + 1) S k).coeff j =
         C (J l k ^ p ^ j) * X ⟨(k, j), hj⟩ := fun k => by
@@ -503,7 +503,7 @@ theorem witt_taylor_substitution : weightedPerturbationChainRule := by
       · have h := hx' ⟨(l, i'), hi⟩
         have hL : RationalPairAbove p m (perturbationWeight p m i') (ratio_scalar_descends p m J (X ⟨(l, i'), hi⟩)) := by
           rw [hCoeffBelowSucc]
-          exact weight_at_least_finset_sum _ _ fun k _ => RationalPairAbove.mul_left2 _ (variable_weight_at_least (p := p) ⟨(k, i'), hi⟩)
+          exact weight_at_least_finset_sum _ _ fun k _ => RationalPairAbove.weight_bound_mul_left_polynomial _ (variable_weight_at_least (p := p) ⟨(k, i'), hi⟩)
         have h2 := (h.mono (Nat.le_succ _)).add hL
         simpa [δ] using h2
       · rw [weight_eq_scaled_pow, show m + 1 - i' = 0 by omega, zero_mul]; exact weight_at_least_zero _
@@ -530,7 +530,7 @@ theorem witt_taylor_substitution : weightedPerturbationChainRule := by
     have hSumCoeff := coeff_sum_error_strict_weight Finset.univ (fun l => A l * δ l)
       (fun l => (wittWeightIdeal p m S κ).mul_mem_left _ (hδ l)) hjm
     have hMulDeltaCoeff := fun l => coeff_mul_error_strict_weight (A l) (hδ l) hjm
-    have hScaledCoeff := fun l => RationalPairAbove.mul_left2 ((A l).coeff 0 ^ p ^ j) (hx' ⟨(l, j), hj⟩)
+    have hScaledCoeff := fun l => RationalPairAbove.weight_bound_mul_left_polynomial ((A l).coeff 0 ^ p ^ j) (hx' ⟨(l, j), hj⟩)
     have hfin :
         ratio_scalar_descends p m (fun i k => ∑ l, (eval x (pderiv l (f i))).coeff 0 * J l k) (X ⟨(i, j), hj⟩) =
         ∑ l, (A l).coeff 0 ^ p ^ j * ratio_scalar_descends p m J (X ⟨(l, j), hj⟩) := by

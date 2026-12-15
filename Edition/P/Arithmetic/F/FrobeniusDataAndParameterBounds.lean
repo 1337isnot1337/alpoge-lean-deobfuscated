@@ -1,0 +1,91 @@
+/- Reading edition
+Defines Frobenius data over a finite set of primes, admissible parameter ranges,
+exceptional prime bounds, and error terms involving degree, width and binary entropy.
+-/
+
+import P.Arithmetic.I.IntegerCoordinateLawsAndModularApproximation
+import P.Arithmetic.P.PlainLimitDataAndScaleGrowth
+import P.PrimeCoordinates.M.ModularBoxesAndUniformIntegerApproximations
+import P.Auxiliary.D.DisjointPrimeBlocksWithBoundedLog
+import P.Auxiliary.Z.ZetaSingletonAndTruncationLemmas
+import P.Auxiliary.F.FiniteFieldSchemeShearEstimates
+import P.CoordinateModels.Z.ZetaEmbeddingsOfLevelLattices
+
+open scoped NNReal BigOperators
+noncomputable section
+namespace ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
+
+structure FrobeniusData {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) where
+  c₀ : ℝ
+  hA : d.DegreeEstimates c₀
+  W : Finset Nat.Primes
+  pmin : ℕ
+  linearTerm : ℝ
+  hP : ∀ P ∈ W, pmin ≤ (P : ℕ) ∧ Real.log (P : ℕ) ≤ linearTerm
+  lam : ℝ≥0
+  κ : ℝ
+  κ₁ : ℝ
+  κ' : ℝ
+  hKappaNonneg : 0 ≤ κ
+  firstStandardForm : ℝ
+  ζ : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
+  ζ' : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
+  scheme_tensor_admissible : ∀ P ∈ W, PrimePowerCombinationLaws (ζ P) κ κ₁ lam
+  unit : ∀ P ∈ W, ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod ((P : ℕ) ^ n)) a
+    (β : σ → (ZMod ((P : ℕ) ^ n))ˣ), Uniform2 (fun ω α => E α ω) → ζ P (fun α ω => β α * E α ω) a = ζ P E a
+  exact : ∀ P ∈ W, CoordinateModels.IsAdmissibleZeta (ζ' P) κ'
+  controlled_approx_of_same_point : ∀ P ∈ W, ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod ((P : ℕ) ^ n)) (a : σ × Fin n → ℝ≥0),
+    Uniform2 (fun ω α => E α ω) → dist (ζ' P E a) (ζ P E a) ≤ firstStandardForm * ∑ q, (a q : ℝ)
+  rhoRight2 : ℕ → ℝ → ℝ
+  finalCost : ∀ P ∈ W, ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (α γ : σ) (a : σ × Fin n → ℝ≥0) (k : ℕ), α ≠ γ →
+    InterlacingTails (fun j => a (α, j)) (fun j => a (γ, j)) → 2 * k + 8 ≤ pmin → CoordinateUpdateGramBound (ζ P) κ α γ a k (rhoRight2 k (∑ q, (a q : ℝ)))
+  sizes : Finset ℝ
+  sqLe : ∀ z ∈ sizes, 0 ≤ z
+  rhoLeft : ℕ
+  hL : ℝ
+  errorRate : ℝ
+  eL : ℝ
+  piImage : ℝ
+  lift : ℝ → Fin n → A.M.F
+  hSizesSpec : ∀ z ∈ sizes, ∀ j : Fin n, A.isFiniteBasic (lift z j) ∧ LocalModels.IsIntegerStep (lift z j) rhoLeft ∧
+    d.D (lift z j) ≤ (1 + hL) * ((j : ℕ) + 1) * κ * z + errorRate ∧
+    ∀ P ∈ W, ∃ E, ModApprox ((P : ℕ) ^ n) (fun _ : Unit => PrimeCoordinates.centeredCoord z 0) E piImage ∧
+      dist (A.restrictValue P (lift z j)) (ζ P E (Pi.single ((), j) 1)) ≤ eL
+  depth5 : ℕ
+  Db : ℝ
+  η : ℝ
+  one_le : 1 ≤ depth5
+  etaPos : 0 < η
+
+namespace FrobeniusData
+variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : FrobeniusData d n)
+
+def ActiveKeysBounded (y : A.M.F) : Prop := A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y S.depth5 ∧ d.D y ≤ S.Db
+def levelBounds3 : ℝ := 4 * (S.Db + S.c₀ * (S.depth5 : ℝ) ^ 2) / S.η
+def translateWitt : ℝ := √(8 * S.depth5 * S.η)
+def conditionalEntropy_le_error_bound (p : ℝ) : ℝ := 4 * S.lam * √(Real.binEntropy p + p * (n * S.linearTerm))
+def ForMostGoodPrimes (m : ℝ) (q : Nat.Primes → Prop) : Prop := ∃ B : Finset Nat.Primes, (B.card : ℝ) ≤ m ∧ ∀ P ∈ S.W, P ∉ B → q P
+end FrobeniusData
+
+variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ}
+structure ParameterSet (S : FrobeniusData d n) (b : ℕ) (J t : ℝ) : Prop where
+  card : J ^ 9 / 2 ≤ S.W.card
+  joinShiftedUnit : ∀ P ∈ S.W, J ^ 10 ≤ (P : ℕ) ∧ ((P : ℕ) : ℝ) ≤ 2 * J ^ 10
+  pmin : J ^ 10 ≤ S.pmin
+  linearTerm : S.linearTerm = 11 * t
+  c₀ : S.c₀ ≤ t ^ 2
+  lam : (S.lam : ℝ) = (⌈t ^ b⌉₊ : ℕ)
+  ackermannBound2 : (S.lam : ℝ) ^ 2 / 3 ≤ S.κ ∧ S.κ ≤ S.κ' ∧ S.κ' ≤ (1 + 3 / t ^ 2) * S.κ ∧ S.κ' ≤ 2 / 5 * (S.lam : ℝ) ^ 2
+  firstStandardForm : 0 ≤ S.firstStandardForm ∧ S.firstStandardForm ≤ √(2 * n) * S.lam / t ^ 2
+  rhoRight2 : ∀ (k : ℕ) (s : ℝ), k ≤ J → 0 ≤ s → s ≤ J → 0 ≤ S.rhoRight2 k s ∧ S.rhoRight2 k s ≤ n * (S.lam : ℝ) ^ 2 / (2 * t ^ 2)
+  rhoLeft : (S.rhoLeft : ℝ) ≤ t ^ (b + 5)
+  hL : S.hL = 3 / √(t)
+  errorRate : 0 ≤ S.errorRate ∧ S.errorRate ≤ (S.lam : ℝ) ^ 2 * J / t ^ 17
+  eL : S.eL ≤ S.lam * (4 / t ^ 3 + 1 / t ^ 5)
+  piImage : 0 ≤ S.piImage ∧ S.piImage ≤ J⁻¹ ^ 4
+  sizes : ∀ z ∈ S.sizes, t ^ 2 ≤ z ∧ z ≤ 2 * J
+  depth5 : S.depth5 = ⌊J ^ (1 / 4 : ℝ)⌋₊
+  Db : S.Db = J ^ 3
+  η : S.η = J⁻¹ ^ 2
+end ArithmeticCore.E
