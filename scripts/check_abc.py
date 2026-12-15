@@ -31,6 +31,20 @@ run_cmd do
       ``Elimination.descend_from_ideal_power, ``Elimination.ideal_power_descent,
       ``Elimination.extract_irreducible_factor,
       ``Elimination.one_slot_grid_vanishing,
+      ``Elimination.le_saturation,
+      ``Elimination.mem_saturation_of_smul,
+      ``Elimination.exists_dependent_iterate,
+      ``Elimination.iterate_mem_saturation,
+      ``Elimination.card_le_of_mem_saturation,
+      ``Elimination.PolynomialDerivationPreservesDegree.smul,
+      ``Elimination.PolynomialDerivationPreservesDegree.natDegree_X_pow_le,
+      ``Elimination.PolynomialDerivationPreservesDegree.natDegree_le,
+      ``Elimination.PolynomialDerivationPreservesDegree.iterate_natDegree_le,
+      ``Elimination.sum_smul_eq_coeff_matrix,
+      ``Elimination.det_mem_iterate_span,
+      ``Elimination.linearIndependent_derivative_iterates,
+      ``Elimination.PolynomialDerivationPreservesDegree.linearIndependent_iterates,
+      ``Elimination.PolynomialDerivationPreservesDegree.det_ne_zero,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
@@ -478,7 +492,7 @@ run_meta do
 """
 
 
-DECLARATION = re.compile(r"^(?:private )?(?:noncomputable )?(theorem|lemma|def|abbrev) ([\w.']+)")
+DECLARATION = re.compile(r"^(?:private )?(?:noncomputable )?(theorem|lemma|def|abbrev|structure) ([\w.']+)")
 SCOPE = re.compile(r"(?:(?:noncomputable|@\[expose\] public) )?(namespace|section|end)(?: ([\w.']+))?")
 
 
