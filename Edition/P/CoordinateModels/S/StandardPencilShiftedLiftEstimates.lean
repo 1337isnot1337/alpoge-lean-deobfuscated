@@ -60,9 +60,9 @@ theorem finite_slope_sum_growth_and_graph (hq : O.Lift c γ q) (s : ZMod p) :
   have d₀ := ind.ne_zero 0
   have d₁ := ind.ne_zero 1
   have F₀ := O.transported_isOrtho h hG 1 hq.weight3 d₀
-  have hWeightedRange := (orthogonal_subcones_box_identities (hZero13 O.Z d₀) (hZero13 O.Z d₁)
+  have hWeightedRange := (orthogonal_subcones_box_identities (admissible_F_range_closed_under_operations O.Z d₀) (admissible_F_range_closed_under_operations O.Z d₁)
     (by rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩; exact O.Z.gram_F_F_indep ha hb ind)
-    ⟨γ, hq.weight3, rfl⟩ ⟨γ, hq.weight3, rfl⟩ ⟨γ, hq.weight3, rfl⟩ (hZero13 O.Z d₁).zero).2.2
+    ⟨γ, hq.weight3, rfl⟩ ⟨γ, hq.weight3, rfl⟩ ⟨γ, hq.weight3, rfl⟩ (admissible_F_range_closed_under_operations O.Z d₁).zero).2.2
   have prod := (O.gram_two_generator_combo h hG ((O.ortho_set_closed h hG 1).box _ F₀ _ (O.transported_isOrtho h hG 1 hq.weight3 d₁)) F₀ c c c c).2
   rw [box_zero, box_zero, ← O.Z.F_add_weight hq.weight3 hq.weight3 d₀] at hWeightedRange
   rw [← smul_box, smul_box_smul_same] at prod
@@ -83,7 +83,7 @@ theorem dist_interpField_le (s : ZMod p) :
     rw [card_zeroOneInfinity]
     push_cast
     linarith [h.variance_le_two.2.2, h.eta_lt_quarter]
-  have weight3 := hWeight9 h le_rfl three eγ
+  have weight3 := scaled_window_weight_formulas h le_rfl three eγ
   have ind := pencil_companion_independent (generator_forms_independent (1 : LinearGroup p j)) (s : OnePoint (ZMod p))
   have on := scaled_weight_excess_admissible hγ (zeroOneInfinity2 p).card
   have off := support_identity_weight_admissible hγ

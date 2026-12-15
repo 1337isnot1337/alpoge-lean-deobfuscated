@@ -13,6 +13,7 @@ v003468	copyFiltration
 v003542	pointed_good_of_expansion
 v004018	mul_intertwines_of_intertwines
 v004607	finCoord
+v004725	rank_kaehler_fractionRing_eq
 v005014	generation_companion_of_intertwining
 v005054	union2
 v005280	Comp2
@@ -46,6 +47,7 @@ v015092	degreeBlock
 v015178	exists_eval_det_ne_zero_of_indep
 v015779	CrossRatioHeightSumBound
 v015867	norm_term_le_energy_term
+v016495	exists_scalar_top_form
 v017346	uniform_condition_of_residue_bounds
 v017624	sum_eq_sum_enum
 v017853	of_indicator
@@ -80,6 +82,7 @@ v027228	pairModel
 v027533	pow_mem_scaled_span
 v028199	Count2
 v028236	diagonal_apply2
+v028541	exists_bounded_log_form_model
 v028727	CoversValuations
 v029146	le_last_of_mem
 v029875	cancel_left2
@@ -94,6 +97,7 @@ v034326	norm_neg2
 v034485	lower_left_trace_eq_zero
 v034543	separation_of_shift_chain
 v034729	intervalModel
+v035194	mul_X2
 v035323	IntegralChangeOfBasis
 v036027	toSchemeHom
 v036033	IsMetricSquare
@@ -115,11 +119,13 @@ v041209	cycle_midpoint
 v041526	mem_sup2
 v041669	sub_zero2
 v042171	vertexProduct
+v042286	norm_zero3
 v042732	smul_eq_of_left_inverse_mulVec
 v042817	map_combine
 v043199	chains2
 v044035	reduction_main
 v044204	mapCoeffs2
+v044283	mk_zero2
 v045291	inv_pow2
 v045441	evalAtAdjoinedGenerator
 v046020	map_coeffs
@@ -137,6 +143,7 @@ v049065	mem_of_support_monomials_mem2
 v049081	twice_pow_le
 v049468	exists_primitive_integral_generator
 v049779	copyColoring
+v049988	mem_map_rat_integers_equiv_iff
 v050269	height_bound_or_degenerate
 v050325	not_forall_eval_zero_iff_ne_zero
 v050344	Invariant2
@@ -166,6 +173,7 @@ v062926	perm_apply_eq_of_fixes_torsion
 v063077	coeff_uniqueAlgEquiv2
 v063517	inv_ratio_mem_adjoin_of_cover
 v063837	coe_eval_eq_eval_map
+v064100	explicit_torsion_order_bound
 v064218	tendsto_ultralimit_of_bounded
 v064536	differenceChartEquations
 v064807	GroupIsoAndPrimeIdeals
@@ -179,6 +187,7 @@ v067581	section_product_mem_regular
 v067995	radiusDoublingStep
 v068534	foldToWindow
 v069138	sectionProductBilinear
+v069341	not_valuation_lt_one_of_inv_mem
 v069733	nat_degree_remainder_lt
 v070603	norm_height_scale_lower
 v071195	exists_small_annihilating_polynomial
@@ -213,6 +222,7 @@ v082846	instFinite2
 v082918	mem_and_val_sum
 v083101	unzero_toAdd_eq_log
 v083188	add_left2
+v083320	QuotientSizeBounds2
 v083616	criterion_of_coordinate_denominators
 v084641	exists_uniform_bound
 v084711	summable_norm_mul_pow_of_qseries
@@ -253,10 +263,12 @@ v100079	computable_nat_pow
 v100749	CechQuotient
 v100803	AsympRestriction
 v100854	eventually_exists_integral_approx
+v100934	LocalDifferentialDerivativeCriterion
 v101491	valuationRingsAt
 v101918	map_inf_le2
 v102015	u_eq_v_mul_weyl_mul_v
 v103505	algebraic_closure_formally_etale
+v104093	mk_lt_mk_iff
 v104270	ack_monotone_arg
 v104630	list_replicate
 v105062	CubeSquareGapBound
@@ -274,12 +286,14 @@ v107752	sum_certificate_unique
 v107907	multiplicityProfile
 v107955	NormalizedFrame
 v108557	exists_principal_open_fractions
+v108580	SelectionNondegeneracy
 v108721	eq_zero_of_two_traces_eq_zero
 v108763	glue2
 v109255	derivation_ext_on_basis
 v109439	finset_sup2
 v109832	over_iff_exists_map
 v109856	app_injective2
+v110078	IsMaximalPartialHom
 v110123	exists_value_frame
 v110813	mono_degree
 v110816	multihomogeneous_law_of_analytic
@@ -293,6 +307,7 @@ v113546	chain_of_normal
 v113605	embeddingPrime
 v113715	smul_le2
 v113746	FullWordPowerCofinality
+v113756	dvd_int_norm
 v114051	CoordinateGenerator
 v114539	neg_eq_pred_nsmul
 v114596	copySupport
@@ -333,6 +348,7 @@ v125919	binaryFormTransform
 v126221	RationalExtensions
 v127432	pointOfHom
 v127563	swapped_upper_block_le_lower
+v127821	convolveMatrix_pos
 v127925	totalAbsTailProb
 v129398	reverse_reverse2
 v129402	pow_mem_graded_submodule
@@ -361,6 +377,7 @@ v137734	isPrincipal2
 v138150	one_lt_prime_cast
 v138734	map_sum_le2
 v138830	zero_mem_three_quarter_domain
+v139093	auxiliaryComparisonValues
 v139598	adjointProjector
 v139665	exists_left_inv_of_injective
 v139913	lift_basis
@@ -370,6 +387,7 @@ v140306	isDivisibleSubgroup
 v141600	cast_coprime_pair_ne_zero
 v141759	ObstructionOfSmallSumProduct
 v141761	CoeffChains
+v141849	exists_positive_ratio_basis
 v142046	eventually_vanishes_on_tail
 v142131	adjugate_entry
 v142292	one_lt_absNorm_real
@@ -390,6 +408,7 @@ v146419	vec_mul_sl_injective
 v146988	map_mono2
 v149023	isAlgebraic_algebraMap2
 v149832	IsSplitAlong
+v150027	ResiduePowersOfSmallCoordinates
 v150161	inner_to_lp_eq_integral_mul
 v150396	mem_primeSupport_of_dvd_product
 v150566	alpha_vanishes_on_grade_two
@@ -404,7 +423,9 @@ v153725	ApproximateCopyEmbedding
 v154141	IntegralPlaneHomogenization
 v154270	reducesTo2
 v154376	integrable_mul_comp
+v154789	CoefficientEncoding
 v155653	ForwardStep
+v156010	factorial_le_four_pow_prime_bound
 v156560	height_root_ratio_le
 v156606	shift2
 v157218	weierstrassCoords
@@ -413,6 +434,7 @@ v157865	projector_eq_one_of_le_neg_radius
 v157942	SharpDisplacementWitness
 v157981	BlockPivot
 v158400	perm_apply_mk
+v158847	mem_chart_vanishing_ideal_iff2
 v159054	translateWitt
 v159405	isIndex_pair
 v159485	polynomial_count_factor_le_pow
@@ -423,6 +445,7 @@ v162158	CentralizerTraceProjections
 v162585	boundedProductExpansion
 v162989	SemistableModelBound
 v163184	induced_action_bot
+v163211	norm_prime_lt_one
 v163242	SingleRootDichotomy
 v163401	upper_companion
 v163538	infClosed_range_limit
@@ -434,6 +457,7 @@ v164742	lo_le_p_mul_lo
 v164908	discriminant_ne_zero_of_adjoint
 v166225	LocalExpansionData
 v166931	EndomorphismOrders
+v167466	MonicRootBound
 v169145	inv_entry
 v169393	fillSegmentVertices
 v171196	app_le_app_iff
@@ -462,12 +486,15 @@ v178992	lineMap_mem_segment_of_le
 v179057	adjoin_eq_ev
 v179275	FourCycleApproximation
 v179357	comp_app2
+v179638	mk_ne_zero3
 v180655	PairGoodReductionCriteria
+v181686	finitePlaceValuation
 v182645	reindex3
 v182658	BoundedPrimitiveElement
 v182749	squareZeroMap
 v182947	valuation_order_pow
 v183181	sub_linear_pow
+v184042	FirstOrderNormalizationLift
 v184600	absNorm_span_natCast3
 v184954	scaled_height_and_value_bounds
 v185148	doubleCoverPoly
@@ -479,6 +506,7 @@ v185704	quotient_mem_graded_family_iff
 v185881	sup_inf_le_of_independent
 v186788	le_iff_pointwise
 v187407	exists_right_derivative
+v187437	equivariant_basis_change_map
 v187697	agreeOff
 v187705	padicValNat_factorial_le2
 v187725	count_pos_of_mem_factors
@@ -486,6 +514,7 @@ v188849	BinaryVector
 v189190	discretize
 v189769	iInter2
 v189870	prepend
+v190323	hasSum_prime_multiple_logs
 v190449	le_growth_function
 v190471	integral_sub2
 v190655	IsAdmissibleRescaling
@@ -509,9 +538,11 @@ v200928	tsum_subtype_eq_mass
 v201049	sum_mul_card_eq
 v201174	degree4
 v201439	selectByRank
+v201466	algebraMap_eq_smul_one2
 v201788	exists_analytic_inverse_of_deriv_ne
 v201910	derivation_aeval_option
 v202846	hermitianDomain2
+v204003	ratCast_mem_and_val2
 v204334	Positivity2
 v204373	filtration
 v205541	analyticAt_cuspFunction
@@ -564,6 +595,7 @@ v221347	nonempty_of_card_le2
 v222264	log2
 v222492	sup_adjoin_eq_top
 v223217	ReflectionMomentInvariance
+v223661	mulVec_cramer_solution_eq_zero
 v224109	drop_unit_map
 v224196	eq_zero_of_zsmul_eq_zero
 v224228	frobeniusRootMatrix
@@ -623,12 +655,14 @@ v246168	shift_nsmul
 v246557	integral_size_pow
 v246913	gradingPoly
 v247258	size_zero2
+v247440	closure_eq_adjoin_over_valuation
 v248178	algebraic_over_parameter_algebra
 v248192	trivial_of_quartic_vanish
 v248312	exists_local_root_function
 v248566	specialization_evaluation_naturality
 v248639	sigma_mk_injective2
 v248950	degree_le_finrank_of_vanishing
+v249451	scaled_j_radical_indicator_le
 v249773	chartCode
 v249888	Frames2
 v250108	rank_le_of_comparison
@@ -642,12 +676,14 @@ v253188	auxNode
 v253241	WeightedIdealPowerElimination
 v253344	monotone_truncated_lub
 v253560	lift_injective3
+v254144	is_radical_sup_span_of_chart_dvd
 v254319	iterateFrobenius2
 v254729	val_bot2
 v254817	apply_ne_top
 v255199	smul_sup2
 v255247	lowerTail_eq_range_setProj
 v255836	linear_independent_of_cover
+v256363	Monodromy
 v256655	trans_le2
 v256876	NearOptimalSlice
 v257026	Config
@@ -665,6 +701,7 @@ v258959	iSup_of_monotone
 v259204	map_aeval_of_intertwining
 v259673	threeBranchMatrices
 v259755	finrank_le_of_exceptional_generator
+v260819	le_prod_of_one_le_of_mem
 v261386	factorProductC
 v261534	summable_weight_mul_toReal
 v261820	sqrt_of_le_base
@@ -677,6 +714,7 @@ v263973	ne_top_of_comap_ne_top
 v264124	IsReduciblePoleParameter
 v265048	Split2
 v265413	submatrix2
+v265473	derivative_ofPowerSeries
 v266053	shiftAux
 v266291	mem_sigma_iff2
 v266326	exists_extended_factorization
@@ -686,6 +724,7 @@ v267661	mul_le_right2
 v268372	IsMollifier
 v269328	shiftedNormDenominatorBound
 v269580	lowerTail
+v269615	derivative_mul4
 v271242	witt_prod_coeff_zero
 v272053	monomial_mem_restrictSupport2
 v272186	StripLift
@@ -697,6 +736,7 @@ v274980	map_iff2
 v275329	contDiff_mollify
 v276023	slotOf
 v276258	certificateBoxes
+v276569	coefficientRing
 v276697	exposeGrades
 v276792	degenerate_energy_bound_holds
 v277031	limit_le_of_eventually_le
@@ -762,6 +802,8 @@ v298397	zsmul2
 v298554	TowerConstants2
 v299010	encode2
 v299143	affine_open_ringKrullDim_le
+v299431	BijectiveRowSelectionTransfer
+v300086	exists_boundary_extension
 v300845	integral_exp_eq_exp_second_moment
 v301926	exists_basis_rank_le_card_sq
 v302180	exists_finite_coset_reps
@@ -776,10 +818,12 @@ v306964	three_prime_in_three_adics
 v307400	IsAdmissibleZeta
 v307693	one_le_place_mult2
 v308409	inv2
+v308544	legendre_ne_zero
 v309051	of_finite_expansion
 v309648	finite_place_mk_injective
 v310244	ad_period_on_grade_two
 v310850	raise_order_of_vanishing
+v310990	trunc_coeff
 v311397	truncate2
 v312080	iterate_growth_mono_in_count
 v313462	eval_pow2
@@ -790,6 +834,7 @@ v315885	pow_le_two_pow
 v315977	kernel_infinite_of_mulVec_zero
 v315995	complexEmbedding
 v317138	span_eq_top_of_relatively_dense
+v317251	tendsto_rpow_one_sub_div_zero
 v317274	u_nonneg
 v317288	GradedTensorGrowth
 v317341	extensionSup
@@ -798,6 +843,7 @@ v318901	WeakFEPair2
 v319330	dist_sq_barycenter_le
 v319376	grid_load_cost_le
 v319415	exists_geometric_base_change
+v319878	root_of_unity_mul
 v319926	height2
 v319936	val_monomial_le_coord_sup_pow
 v321794	complex_rho_grade_one_blocks
@@ -814,6 +860,7 @@ v324924	LocalKernel
 v325032	embeddings_eq_of_agree_on_generator
 v325187	conjugationEndomorphism
 v325429	fromRows2
+v325544	weierstrassY3
 v325863	eval_smul_homogeneous
 v325939	iteratedDeriv_weierstrassP_eq_aeval
 v327114	finite_pairs
@@ -830,8 +877,10 @@ v330263	succ_le_two_pow
 v331342	valuation_lt_one_iff_norm
 v331797	coordinate_slices_injective
 v332115	conjugate_pow
+v332365	card_Icc_symm2
 v333374	generated_app
 v333875	total_layout_size_le
+v334149	MultiVarElimApproxStatement
 v335044	linearMap3
 v335169	ratio_mul_left_cancel
 v335278	LocalFactors
@@ -857,6 +906,8 @@ v343061	embed2
 v343273	stageSequence
 v343910	thetaTorsion_zero_eq_smul_iff
 v343950	exists_universal_realization
+v345639	toFun_zero
+v345700	mem_maximalIdeal_iff_value_lt_one
 v345744	mapVector
 v346282	sup_and_inf
 v347419	prods2
@@ -936,6 +987,7 @@ v380109	tendsto_add_log_u_div_J
 v380217	squarePoint
 v381033	IsPresentation2
 v381367	standardProductBasis
+v381804	mem_support_iff_not_isUnit_germ
 v381901	HasFullPairWitness
 v382616	leadingCoefficientSpace
 v382633	withTensor
@@ -981,9 +1033,11 @@ v394223	LabeledTensor2
 v394241	of_bounded_tensor_card_eight
 v394382	traceDual2
 v394406	QuadraticCaseTrichotomy
+v394459	EllipticJHeightBounds
 v394629	gridCorner
 v394824	subspaceHeight
 v395425	residue_zero_iff_exists_nsmul
+v395442	xA2
 v395535	exists_factor_of_range_inclusion
 v396151	sum_exponents_sum_elim
 v396254	characterArithmeticFunction
@@ -997,6 +1051,7 @@ v400021	pow_one2
 v400569	dist_right_le
 v400669	inv_mem_regularSubalgebra
 v401834	teichScale
+v402169	SingleVarElimApproxStatement
 v402590	mixedFiltration
 v402687	isPushout_of_adjoin_eq_top
 v403238	exists_limit_of_antitone2
@@ -1024,6 +1079,7 @@ v410486	lift_apply
 v410928	fst_injective2
 v411299	WittDualityData
 v412161	fourth_supplement_of_torsion_coords
+v412393	IsSmoothAt2
 v412612	approximable_of_good_approx
 v412643	uniformCoordIndex
 v412758	sum_union2
@@ -1031,6 +1087,7 @@ v412880	TensorValuation
 v413262	UniformBasisDegreeBound
 v413340	scaledRootExpansionStatement
 v413367	exists_constrained_minimizer
+v413650	ValuationCharData
 v414092	normalized_volume_limit_le
 v414273	stageRecordUpdate
 v414455	GenericFiberDistBound
@@ -1090,6 +1147,7 @@ v436139	IsNatPairingPoly
 v436252	frobeniusFixedField
 v436379	valuation_add_lt_one
 v436608	dual_core_variant
+v437085	integralityHolds
 v438406	normOfAdjoinRoot
 v439033	side_bound
 v439092	cone2
@@ -1121,6 +1179,7 @@ v450144	coefficients_zero_of_sum_zero
 v450230	isZero2
 v450328	IsIdeal2
 v450570	batched_box_rep_mul_left
+v450861	euclideanIntegerEmbedding
 v450865	intMatrixCast_zero
 v451103	lift_inf3
 v451400	preserves_normalization_and_value
@@ -1155,6 +1214,7 @@ v460876	MatrixFamily
 v461021	ApproximateQuadraticFormPrinciple
 v463046	eventually_div_le_add
 v463352	EquivariantBasisChanges
+v463423	map_zmod_ne_zero_of_leadingCoeff
 v463674	IntertwinesOrScalesTracelessPart
 v463679	spliceInputs
 v463997	mean2
@@ -1181,13 +1241,18 @@ v469795	x_transcendence_basis_of_generators
 v469900	sum_comm2
 v470245	rank_from_rows_zero
 v470658	map2
+v470819	valuation_coe_eq_intValuation
 v472062	d_eq2
 v472125	resultant_ne_zero_at_minimal_root
+v472481	BoundedGrowthParameterDescent
 v472926	neg_apply_neg_le
+v473267	logHeight_add_le_finrank
 v473848	mul_eq_smul_one_of_reverse
+v474436	valuation_nonneg_of_integral
 v475459	height_properties_of_number_field_eq
 v475981	UniformCoordinateBounds
 v475981	WeightedValueLowerBound
+v476605	mul_le_add_two_pow
 v476793	isZeroOne
 v477196	admissible_of_choice
 v477383	TransferCertificate
@@ -1228,6 +1293,7 @@ v490969	zero_mem_iff_chart_origin_mem
 v491608	algHom_C_eq_algebraMap
 v491841	valuation_eq_one_iff_notMem2
 v491954	equal_norm_orthogonality_holds
+v492185	minkowskiIdealPoint
 v492260	eventually_log_pos
 v492451	ofLocal
 v492508	quotientAction
@@ -1238,6 +1304,7 @@ v493944	good_approx_of_preliminary_induction
 v494048	WittWeightAtLeast
 v494659	upperTail
 v494687	relationValue
+v495018	ratCast_mem_and_val
 v495401	stageExponent
 v496380	small_diameter_chart_cover
 v496864	twistTransfer
@@ -1271,6 +1338,7 @@ v503235	lift_injective2
 v504438	mem_adjoin_iff_clear_base_denominator
 v504601	expect_le_mul_of_sum_le
 v504839	toGeometricPoint3
+v504964	small_sum
 v505063	computable_triple_third
 v505362	FlaggedBoxBound
 v506607	ComplexVec
@@ -1330,6 +1398,7 @@ v526259	of_generated
 v526583	aeval_smul_homogeneous3
 v526961	of_subset_adjoin
 v527048	Conditional
+v527166	IsReversingFixedLocus
 v527400	weight_polynomial_matrix_bound
 v527420	nine_mul_le_ack_five
 v527728	isBalancedMap
@@ -1380,6 +1449,7 @@ v545052	liftToZeroCoordinates
 v545523	constraintCoeff
 v545618	min_weight_part_le
 v546104	abs_natCast_eq_one_of_coprime
+v546883	transfer_frame_slot_identities
 v547014	card_absNorm_fiber_eq_finset_card
 v547096	IsCellProjection
 v547350	IsLocalPoint
@@ -1397,6 +1467,7 @@ v551462	importedUniformLangCover
 v551558	isNonzeroBelow
 v551651	meet2
 v551853	derivative_mul3
+v553281	integral_map_subtype
 v553922	cross_ratio_comp
 v554012	map_top_of_rightInverse
 v554432	profile_mem_lp_two
@@ -1426,8 +1497,10 @@ v562041	exists_bounded_inner_inverse
 v562307	taylor_series_mul2
 v562507	map_aut_const
 v563462	scale_transfer_props
+v563467	map_dvd_map2
 v563531	exists_binary_sort_permutation
 v563674	list_length2
+v563993	toFun_pos
 v565175	eval_smul_of_isHomogeneous2
 v565426	discriminant_bound_of_generators
 v565515	of_single
@@ -1440,10 +1513,12 @@ v567216	UniformityBounds
 v567804	eq_zero_of_aeval_eq_zero_degree_lt
 v568159	perfectFieldFiltration
 v568535	sub_le_of_compatible_le
+v568652	mk_le_mk_iff2
 v568754	HasLocalProductExpansion
 v569334	nsmul_eq_zero_of_mem_kernel
 v569417	fieldEnergy
 v569708	exists_pow_eval_lower_bound
+v570094	UniversalRootVanishing
 v570375	pairSub
 v570682	val_le_of_label_map
 v570701	exists_inverse_and_row_expansion
@@ -1452,15 +1527,19 @@ v571030	mono_left2
 v571246	pi_mono2
 v571768	valuation_mul_lt_one_of_le_lt
 v571855	norm_sub_le_of_le2
+v572444	BinaryFormTransform
 v572614	approx_fixed_point_exists
 v572746	second_var_sub_const_ne_zero
+v573760	baseImageField
 v573796	sum_map_range_eq_sum_fin
 v574150	insertIntoChain
 v574524	map_mul_eq_one_of_coe_mul_eq_one
 v574918	AuxVar2
 v575289	AdjointPairs
+v575726	toFun_neg
 v576004	renameWittVariables
 v576076	support_eq_projection
+v576370	comp_eq_id_of_inverse_generic_maps
 v576431	five_upper_lt_six_lower
 v576702	factorial3
 v577448	dist_mk_mk
@@ -1492,11 +1571,13 @@ v587466	VarietyChartAndMorphismExistence
 v588094	left_common_of_level_four_rigidity
 v588356	assembleWittFamily
 v590385	continuous_inf
+v591158	pulledBackLatticeSubgroup
 v591520	smul_mul2
 v591684	dist_le2
 v592443	eq_top_of_ad_stable_and_pm_range
 v592540	posDef_succ_smul_sub_of_form_le
 v592613	finset_inf
+v593347	val_mk_log_norm
 v593663	one_not_mem_point_ideal
 v593690	extendedDegree
 v593939	mul_of_nonneg2
@@ -1505,6 +1586,7 @@ v594145	house_le_of_embeddings_le
 v594492	encoding_of_combined_input
 v594710	sup_inf_distrib
 v594768	multiplier_neg
+v595275	ApproxPrimeShiftPointCountBound
 v595696	parameterVar
 v596482	coeffAbsSum2
 v596775	energy_bound_and_pos_iff
@@ -1537,6 +1619,7 @@ v602622	toSubmodule2
 v604026	instNumberField
 v604374	prodA
 v604456	cutOutInDegree
+v605273	intCast_le_one
 v605318	coefficientHeightSum2
 v605429	coeff_supported_lower_rank
 v605873	FullTupleHeightBound
@@ -1550,6 +1633,7 @@ v609111	mem_sub_iff
 v609126	coeff_subst_eq_aeval
 v609140	sum_identify_eq
 v609327	hom_isSaturated
+v610341	aeval_algHom_comp
 v610573	ConnectionFromGauge
 v611333	LevelEstimates
 v612185	projectivePairs_compatible
@@ -1559,17 +1643,24 @@ v615937	wronskian2
 v616128	dependsOn
 v616541	map_coeff_mem_of_eval_mem
 v617602	add_topPath_and_topPath_add
+v617636	shiftedWeierstrassX3
 v617641	Node2
 v617940	inf_right
 v618140	abs_add_eq_left_of_lt
+v618500	valuation_bound_of_eq
 v619242	DiskBoundFromMetric
 v620471	scaleFilter
+v620943	semistable_valuation_comparison
 v620980	disjoint_sum_induction
 v621234	WittConstruction
+v621831	algebraMap_mem_of_rat_mem
 v622112	DegreeTheory
+v622157	mem_complex_valuation_ring_iff
 v622188	absNorm_eq_natGenerator2
 v622635	genericMonic
 v622743	list_flat_map
+v623652	term_natAbs_le_of_coprime_solution
+v624098	toAddValuation2
 v624124	IsBaseChange2
 v624374	integrable_fieldEnergy
 v624580	DiscriminantSupport
@@ -1624,6 +1715,7 @@ v642218	exists_ratio_chart_in_valuation_ring
 v642264	linearCombo
 v642294	quotient_mk_C
 v642603	CoordSlot
+v642739	WeightedMatrixEigenvalueOrderBound
 v642840	exists_poly_tail_prod_pow_p
 v643155	enlargeRing
 v644959	weightedCopies
@@ -1637,6 +1729,7 @@ v647467	productMultiplicity
 v647757	sup_finrank_le_mul
 v648205	Deduction2
 v648556	height_sum_range_le
+v649053	norm_prod_placeWeight_lt_one
 v649987	restrictVector_embedVector
 v650062	natCast_p_eq_zero_of_algebra
 v650697	selectedAt
@@ -1648,12 +1741,15 @@ v653279	transport_along_embedding
 v653925	Matrix2
 v653947	lift_one
 v654149	exists_independent_copies
+v654613	coeff_C_mul2
 v655071	count2
 v655958	pow_add2
 v656763	importedStrengthenedLargeImageExplicitBound
 v657442	toFamily2
 v657578	selectorMask
+v658004	weightedPoleSpace
 v658437	InducedByPeriodMap
+v659508	isPrime_of_irreducible
 v660036	prime_le_sum_shift_of_large
 v660065	ModelTransportData
 v660136	exists_integral_multiple3
@@ -1661,6 +1757,7 @@ v660279	dist_affine_combination_right
 v660752	list_idx_of
 v660773	one_smul3
 v660855	valuation_le_iff_adicAbs_le
+v661282	mem_of_reindex
 v661921	isNormalizedIntegral
 v662648	orbitPoint
 v662726	support_isClosed
@@ -1672,6 +1769,7 @@ v665085	PaddedRefines
 v665522	segmentProfile
 v665726	topPath
 v665907	PolynomialBound
+v666190	map_single_one2
 v666559	stack_tensor_ne_zero
 v666667	exists_gaussian_dim
 v667774	IsTranslationBound
@@ -1680,6 +1778,8 @@ v668093	ValuationIntegralityCriterion
 v668546	lossWeight
 v668818	top_pow2
 v668974	ratio_condition_iff_exists_witness
+v669099	degLeCoeff_add
+v669556	fib_index_count_le_prime_count
 v670033	rotate2
 v670591	lowDigitSum
 v670625	toMulAction2
@@ -1704,19 +1804,24 @@ v678372	append2
 v678537	norm_pow_eq_norm_list_sum
 v679732	computable_triple_first
 v679747	coe_vector_ne_zero_iff
+v679772	nonarch_abs_le_of_dvd
 v680860	quadratic_sub_and_cross_bounds
 v680926	weightTarget
 v681293	mul_mem_endomorphisms
 v681796	le_entropy_of_balance
 v682046	exists_derivation_of_independent
 v682087	precompPointHom
+v682651	int_cast_rat_injective
 v683243	not_injective_of_degree_le_one
 v683352	two_mul_mem_of_two_pow_mul_mem
 v683949	EffectiveStabilizerBounds
+v684303	periodic_coordinate
 v685013	slot_mono
+v685085	function_field_fg_of_atlas
 v685860	hasActiveRole
 v686503	is_torsion_of_nsmul_mem_lattice
 v686540	Sized2
+v687229	FrameHeightBounds
 v687292	DerivationSizeBound
 v687374	transporterSpace
 v687446	FiltrationSplitting
@@ -1738,6 +1843,7 @@ v691460	dist_le_of_agree_after
 v691712	coeff_zero_eq_constantCoeff2
 v692232	GrowthParameters
 v692238	DerivationKernelCondition
+v692391	algebraicOfExceptional
 v692490	int_prime_dvd_iff_factorization_pos
 v692533	poleVanishingSubgroup
 v692636	coeffValuationBound
@@ -1748,6 +1854,7 @@ v693648	comap_iInf2
 v693855	IsUniformSignNetwork
 v694194	isFormula_congr
 v694618	presentationWeightBase
+v695077	FiniteStandardnessCriterion
 v695098	dist_map_zeta_indep_perturbation_le
 v695908	mem_inf2
 v696127	IsLevelDownwardClosed
@@ -1801,9 +1908,11 @@ v715206	FinitelyGeneratedOfDegree2
 v715385	int_dvd_of_zsmul_eq_cast
 v715443	delta_ratio_pos
 v715517	EffectiveNullstellensatz
+v715624	coefficient_pairing
 v716249	ofLinearMap2
 v716576	constraintCoeffs
 v717013	matrixGadget
+v717034	projectionLiftAll
 v717320	IntegralityTransfer2
 v717933	BoundedMonicGenerator
 v718188	quartic_symmetries
@@ -1846,7 +1955,9 @@ v728589	exists_lattice_matrix_factorization
 v728609	card_le_pow_two_of_fixed_squares
 v728721	norm_natCast_le_one2
 v729306	cartan_form_lie_y
+v729391	deriv_div_eq_mul_log_deriv_sub
 v729578	concat_binary_lt
+v729879	trace_mem_gen_of_integral
 v730844	PlaceIntegrality
 v730958	monicPolynomial
 v731108	mul_left2
@@ -1858,6 +1969,7 @@ v732650	Tangent2
 v733425	auxiliary_eq_insert_add_corrections
 v733743	exists_uniform_grid_bounds
 v734020	WittPolynomialConditions
+v734046	coeff_mul_of_no_negative_terms
 v734540	pairQuadraticForm
 v734643	positiveLogHeight
 v734797	Nullstellensatz2
@@ -1866,6 +1978,8 @@ v735472	LevelIndex
 v735729	equivariant_of_compat
 v737122	lift_lift
 v737608	CoarseGradedLift
+v737971	postcomp_scalar_tower_injective
+v738069	eq_zero_of_affine_image
 v738330	embedInterval
 v738331	map_symm_map_point
 v738735	coordinateInsertion
@@ -1875,6 +1989,7 @@ v740152	sum_const2
 v740925	dite2
 v741303	lowerLengthBound
 v741353	BlockData
+v741728	DVRCompletionAndRamification
 v743419	MapsIntegerSteps
 v743440	det_le_wt_factorial_mul_prod
 v743481	tendsto_rescaled_score_smul
@@ -1882,6 +1997,7 @@ v743860	orderIso
 v744728	localizeDerivation
 v745273	evaluation_eq_and_mem_of_height_bounds
 v745285	localPairing_sum_sub_degree_le_gram
+v745486	exists_coordinate_order_eq_sup_order
 v745907	den_dvd_slice_support_gap
 v746011	le_ack_five_factorial_add
 v746049	nodePositions
@@ -1920,6 +2036,7 @@ v754175	seriesBound
 v754230	pairConsistencyInput
 v754272	add_nonpos_of_opposite_fibers
 v754373	satisfies_equations
+v754637	derivative_map_algebraMap
 v754733	IndependenceFromTranscendentalRatio
 v754757	sigma2
 v754893	unimodular_mul_vec_bijective
@@ -1932,6 +2049,7 @@ v756704	AuxiliaryTower
 v756711	nat_pair
 v756821	bounded_pow2
 v756896	valuation_eq_one_iff_mem_not_lt
+v757049	fold_deriv_zero
 v757291	HasAlgebraicMobiusAccumulation
 v757872	dualValuation
 v758105	dist_sq_eq_norm_sq_sub_inner
@@ -1969,11 +2087,14 @@ v768555	nonempty_lift_int
 v769162	card_projective_image_sub_two
 v769418	join2
 v769625	computable_triple_second
+v769813	one_eq_mk2
 v770712	rep_mem_and_uniformization_eq
+v771214	lower_of_coeff_eq_zero
 v771694	mixedTracePairing
 v772921	agree_on_supported_paths
 v773960	ConjugationEstimates
 v774258	SmoothOrbitRelationClosed
+v774328	jacobianProduct
 v774571	box_complement_and_gram_zero
 v774914	IrrationalLineCount
 v775217	centeredMatrixOfCode
@@ -1999,6 +2120,7 @@ v780494	prob
 v780606	plane_bounds_of_lift
 v780876	cubic_coeff_bound_le_exp
 v782114	hasBoundedRepresentationData
+v782116	ExistsSmallCoverPolynomial
 v782549	slotCoord
 v782823	WeightedBoundDescent
 v782885	to_finsupp_injective
@@ -2015,6 +2137,7 @@ v786677	sub_sub2
 v786982	nat_unpair
 v786994	ArithmeticFoundations
 v787995	exists_tendsto_norm
+v788828	PosDef2
 v788940	extendedGradedRank
 v789112	chartEvalAlgHom
 v789241	norm_add_le_bound_two_mul_max
@@ -2030,6 +2153,7 @@ v791575	scaleParameter
 v791700	unitCompatibility
 v793183	extendFamily
 v793881	prod_linear_eq_const_mul_normalized
+v794786	TangentComplementTrichotomy
 v795506	pow_eq_finset_inf_comap
 v795747	Log2
 v795797	update_add_smul
@@ -2044,6 +2168,7 @@ v796793	contract2
 v796865	exists_shift_large_norm_denominator
 v797423	maximalIdeal_eq_span_variables
 v797687	ratfunc_mem_intermediate
+v797816	instIsDiscreteValuationRing
 v798222	AdmissibleBounds
 v798387	inducedHom
 v798554	exists_prime_valuation_of_not_integral
@@ -2126,6 +2251,7 @@ v818778	PoleApproximation
 v818941	map_iSup2
 v819083	PointBounds2
 v819237	ThreePointGrowth
+v819868	map_eq_up_of_expansion
 v820039	Validity
 v820467	HasUniformBoxBound
 v821012	map_coeff_eq_zero_of_eval
@@ -2148,6 +2274,7 @@ v827053	ideal_map_eq_top_iff_not_le_ker
 v827096	dual_cover_package
 v827238	radius_nonneg2
 v827334	ImportedModel
+v827573	dims_pow_le_of_parameter_chain
 v827835	valuation_nat_cast_eq_one2
 v828228	reflect_reflect2
 v828609	initialLabelSet
@@ -2156,8 +2283,10 @@ v829727	valuationRing_stalk
 v829917	isHomogeneous2
 v830223	absNorm_prime_ne_zero
 v830477	SixTorsionAgreement
+v830628	norm_sum_le_bound_pow_card
 v830802	valuation_property_of_scaled_point
 v830809	mem_valuation_of_integral_adjoin
+v831672	log_height_nonneg_of_coord_one
 v831783	equiv_reindex
 v832052	sumRow
 v832068	independent_differential_extension
@@ -2176,6 +2305,7 @@ v836133	rangePreservingDerivations
 v836415	affineLineGrading
 v836588	monoidal_map_id_pow
 v836936	val_sup
+v837297	transcendence_basis_of_alg_of_size
 v837753	coeff_rescale2
 v838020	degree3
 v838051	finite_quotient_of_nonzero_ideal
@@ -2260,6 +2390,7 @@ v864413	AsymptoticConeMap
 v864631	Algebraic2
 v865427	ack_three_le_iterated_bound
 v865858	eventualComap
+v866057	tensor_nontrivial
 v866139	d_comm
 v866149	uniform_valuation_exponent
 v866769	image_eq2
@@ -2305,6 +2436,7 @@ v882934	dependentJacobianDet
 v883496	exists_abs_extension_alg_closed
 v883623	ImplicitChartRelation
 v884146	iInf_mem
+v884413	ScalarExtension2
 v884430	cramer_derivation_apply
 v885041	nu2
 v885381	laurentDegreeBound
@@ -2320,6 +2452,7 @@ v888293	genericFiberMap
 v888479	fst_prod_dualNumber
 v889877	intMatrixCast_injective
 v890667	isBounded_mul_disc_pow
+v890808	metric_consequence_of_model
 v891008	exists_common_frame_coordinates
 v891182	map_map_loc
 v892385	BoundedCoordinatePair
@@ -2356,20 +2489,24 @@ v902892	WindowWeightTheory
 v903242	mem_level_iff_valuation_le
 v903289	is_localization_of_clear_denominators
 v903378	centre2
+v903803	GaussApproximationComparison
 v904340	isometry_smul3
 v904517	HasOrderRatioCoordinates
 v904578	val_prod_le_add
 v904895	traceFormMatrix
 v905047	implies_hardFineApprox
 v905534	poleSpaceEvaluation
+v905599	regular_of_lift_x_le_one
 v905648	HasPairGadget
 v905779	finset_inf2
 v905798	isAut_unipotent_real
 v906890	map_const_bot
 v906964	eventually_translate_smul_mem
+v907323	laurent_base_change_apply
 v907411	IsLatticeTheta
 v907828	linearSubstitution2
 v908000	grid_box_weighted_degree_le
+v908056	norm_multiset_sum_le_card_mul
 v908082	gridTensorProduct
 v908295	nonarchimedean_shift_chain_condition
 v908419	finite_intersection
@@ -2383,6 +2520,7 @@ v910903	coord3
 v911437	bound_one_of_inv_height
 v911530	reflect3
 v911682	closure2
+v911848	IntegralClosureAndPointCriteria
 v912143	pow_eight_sum_le_pow_twenty
 v912193	aeval_mem_of_homogeneous
 v915263	ne_zero_of_ne_zero
@@ -2394,6 +2532,7 @@ v915987	matrixValue
 v916542	exists_pointFactor_quotient
 v916798	SplitData
 v916802	exists_integral_equiv
+v916809	map_smul7
 v918386	IntegralAndThueCorollaries
 v918387	representativeOrZero
 v918466	add_comm2
@@ -2407,12 +2546,14 @@ v921748	Place2
 v922057	unitSublattice
 v922245	second_encoding_length_bound
 v922250	TranslationInvariance
+v922809	growth_le_later_iterate
 v922859	FinitePlaceValuationRing
 v922959	Rule2
 v923275	gridContraction2
 v923614	bitIndices
 v923797	truncSymPow_apply
 v924111	map_inverse_map_eq_self
+v924188	div_by_monic
 v924429	jointJetMatrix
 v925346	coeff_zero_poly
 v925712	deriv_le_of_monomial_bound
@@ -2421,6 +2562,7 @@ v926054	genericFiberProjection
 v926624	outsideOutputs
 v926655	finite_range_zero
 v926915	scaling_zero_iff_components
+v927434	valuation_residue_representation
 v927822	common_denominator
 v928440	supportFunction
 v929120	measurable_cost_step
@@ -2435,6 +2577,7 @@ v930599	diagonal2
 v930614	num_ne_zero2
 v930846	mul_tensor_ne_zero
 v930985	line_tangent_compatible
+v931075	sum_le_of_forall_le2
 v931431	sum_inv_sq_le_inv_sub_inv
 v931748	HeightNormalization
 v932159	coord5
@@ -2442,15 +2585,20 @@ v932501	IsChartSolution
 v933416	translate2
 v933488	int_kernel_eq_inf_ker_of_smul
 v934963	log_deriv_inv
+v935861	mk_mul_mk2
 v935882	QuadraticPackingNormalForm
 v936090	mem_box_iff
 v936915	TwoStageInput
 v937299	GeometricDivisibilityAndTorsion
+v937549	chartVanishingIdeal
+v938391	norm_natCast_eq_pow_finrank
 v938478	IndependentDifferentialExtension
 v938577	aeval_int_conjugate
 v938818	of_one_le
+v938832	laurentBaseChange
 v938846	fixed_of_finite_orbit
 v939105	mem_and_val_mul
+v939193	exists_irreducible_lift_containing
 v939668	EnergyConditionOfTransversality
 v939934	first_joint_of_inputs
 v940478	explicit_inequalities_hold
@@ -2472,6 +2620,7 @@ v945222	evalDeriv
 v945348	gradingOf
 v945542	mapEnd
 v947633	ite_guard
+v948214	clear_section_ratio_denominators
 v948226	model_discr_ne_zero
 v948391	log_deriv_mul
 v949032	RatRestricts
@@ -2485,6 +2634,8 @@ v951855	tendsto_div_scale_of_sizeLogCost_bound
 v952115	OperatorAnticommutators
 v952775	discriminant_estimates_le_bound
 v952861	reverse2
+v953531	prod_var_pow_eq_monomial
+v954533	EnumerationSpecification
 v954643	CoordSpace
 v954721	hull2
 v954727	isFiniteMeasure2
@@ -2503,6 +2654,7 @@ v958648	componentInterval
 v958654	iSup_val
 v958750	normalizationReduction2
 v959090	restrictedStabilizer
+v959148	ne_top_iff_genericPoint_not_mem
 v959242	eventually_const_rank_limit
 v959279	continuous_val2
 v959409	int_neg_succ
@@ -2517,12 +2669,15 @@ v961944	Unramified2
 v962427	minimizer_add_dist_sq_le
 v963597	RationalTangentSystem
 v963957	selectedShiftedBase
+v964026	sum_derivation_apply8
 v964276	isBetweenAt_of_affine
 v964708	zeroed_is_homogeneous
 v965296	of_add_row
 v965315	closureToComplex
 v965844	geom_sum_le_length
 v966035	cond2
+v966319	finsum_eq_sum_of_zero_off
+v967360	singlePoleSpace
 v967958	reverseProduct
 v968609	Generated
 v969489	polarHom

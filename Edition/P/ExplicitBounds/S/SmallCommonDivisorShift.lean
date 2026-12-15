@@ -24,7 +24,7 @@ theorem exists_shift_common_divisor_small [CharZero F] {N : ℕ} (hN : 4 ≤ N) 
     {u v : F}
     (hc : MvPolynomial.eval ![u, 1, v] G ≠ 0) :
     ∃ j : ℕ, j ≤ 2 * N ^ 3 ∧ ∀ h : hFLe3 F, h ∣ upper_companion (normalizedShear G u v) (derivative (normalizedShear G u v)) →
-      h ∣ upper_companion (normalizedShear G u v) (hFixSmul (normalizedShear G u v) 1 j (MvPolynomial.C ((j : F) ^ 2))) →
+      h ∣ upper_companion (normalizedShear G u v) (weightedDirectionalDerivative (normalizedShear G u v) 1 j (MvPolynomial.C ((j : F) ^ 2))) →
         h.totalDegree + 2 * N < 1 * N * (N - 1) := by
   set G' := normalizedShear G u v
   have hF : CoordDual 1 N G' := masked_pushforward_coord_dual hS.1 hc

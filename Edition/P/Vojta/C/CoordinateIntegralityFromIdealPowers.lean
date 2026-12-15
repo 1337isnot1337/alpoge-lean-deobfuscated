@@ -13,7 +13,7 @@ open MvPolynomial
 
 variable {ι κ : Type} [Finite ι]
 
-theorem exists_pow_X_mem_span_of_common_zero (f : κ → MvPolynomial ι ℤ)
+theorem exists_pow_X_mem_span_of_only_zero (f : κ → MvPolynomial ι ℤ)
     (h : ∀ x : ι → AlgebraicClosure ℚ, (∀ k, aeval x (f k) = 0) → x = 0) :
     ∃ N, ∀ i, X i ^ N ∈ Ideal.span (Set.range fun k => map (Int.castRingHom ℚ) (f k)) := by
   have := Fintype.ofFinite ι

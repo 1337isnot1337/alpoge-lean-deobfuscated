@@ -27,7 +27,7 @@ theorem weighted_homogeneous_rename_binary {R : Type} [CommRing R] (a n : ℕ)
 
 theorem weighted_homogeneous_curve_embedding {R : Type} [CommRing R] {a N : ℕ} {G : (MvPolynomial
     (Fin 2) R)[X]}
-    (hG : RingAdmissible a N G) : (threeVariableEmbedding G).IsWeightedHomogeneous (curveWeights a)
+    (hG : WeightedMonicFormOverRing a N G) : (threeVariableEmbedding G).IsWeightedHomogeneous (curveWeights a)
       (a * N) := by
   rw [threeVariableEmbedding, Polynomial.eval₂_eq_sum_range, hG.natDegree_eq]
   refine MvPolynomial.IsWeightedHomogeneous.sum _ _ _ fun i hi => ?_

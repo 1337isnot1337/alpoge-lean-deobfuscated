@@ -237,7 +237,7 @@ private theorem homogenized_charpoly_height_le (M : BoundedMonicModel K δ Λ) (
 
 end ImportedModelBounds
 
-theorem exists_bounded_quotient_relation : integralElementEquationBound := by
+theorem exists_bounded_quotient_relation : IntegralQuotientEquationBound := by
   intro K _ _ δ m n Λ L M i Ω _ _ C y A hgen hA hnm ev hint
   have hdvd := fun j => delta_pow_dvd_charpoly_coeff M i C y A n hgen hint j
   have hd : evalBivariate ((algebraMap AlgNumbers Ω).comp i) C.t y (.C M.Δ) ≠ 0 := by

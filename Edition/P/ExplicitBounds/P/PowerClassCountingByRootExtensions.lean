@@ -62,7 +62,7 @@ theorem finiteDimensional_restricted_adjoin (hl : 0 < l) (h : θ ^ l = algebraMa
   have := number_field_adjoin_of_pow_eq hl h
   (NumberField.of_ringEquiv _ _ (restrictScalarsRingEquiv K⟮θ⟯)).to_finiteDimensional
 
-def rootSubfield (hl : 0 < l) (z : K) (h : θ ^ l = algebraMap K _ z) : Subfields2 :=
+def rootSubfield (hl : 0 < l) (z : K) (h : θ ^ l = algebraMap K _ z) : EmbeddedNumberField :=
   ⟨(K⟮θ⟯).restrictScalars ℚ, finiteDimensional_restricted_adjoin hl h⟩
 
 def rootSubfieldEquiv (hl : 0 < l) (h : θ ^ l = algebraMap K _ z) : K⟮θ⟯ ≃ₐ[ℚ] (rootSubfield hl z h).1 :=
@@ -75,7 +75,7 @@ theorem discr_root_subfield (hl : 0 < l) (h : θ ^ l = algebraMap K _ z) [Number
   (discr_eq_discr_of_algEquiv _ (rootSubfieldEquiv hl h)).symm
 
 theorem prime_dvd_root_discr_imp_dvd_mul (root : FieldCounting.DiscriminantTools.kummerDiscrPrimes) (hl : 0 < l) {m : ℕ}
-    (hz : z ≠ 0) (hout : FieldCounting.DiscriminantTools.isLocalPower m l z)
+    (hz : z ≠ 0) (hout : FieldCounting.DiscriminantTools.HasPowerValuationsAwayFrom m l z)
     (hD : ∀ p : ℕ, p.Prime → (p : ℤ) ∣ discr K → p ∣ m) (h : θ ^ l = algebraMap K _ z) :
     ∀ p : ℕ, p.Prime → (p : ℤ) ∣ discr (rootSubfield hl z h).1 → p ∣ l * m := by
   intro p hp hpd
@@ -88,7 +88,7 @@ theorem prime_dvd_root_discr_imp_dvd_mul (root : FieldCounting.DiscriminantTools
   · exact Dvd.dvd.mul_left (hD p hp h1) l
 
 open Classical in
-theorem card_radical_subfield_fiber_le (roots : FieldCounting.DiscriminantTools.kummerCountBound) {ι : Type} [Fintype ι]
+theorem card_radical_subfield_fiber_le (roots : FieldCounting.DiscriminantTools.RadicalClassesPerExtensionBound) {ι : Type} [Fintype ι]
     (hl : 0 < l) {z : ι → K} (hz : ∀ i, z i ≠ 0)
     (hdist : ∀ i j, (∃ y : K, z i = z j * y ^ l) → i = j)
     {θ : ι → AlgebraicClosure ℚ}
@@ -133,7 +133,7 @@ open ArithmeticCore ArithmeticCore.Variants2 ArithmeticCore.Variants2.ExplicitCo
   RootExtensions
 
 theorem power_classes_of_unramified_outside : PowerClassesFromUnramifiedOutside := by
-  intro C root roots hRootsSpec d l g hl K ι _ _ _ m z hd hm hD hz hdist
+  intro C root roots hRestrictedRamificationCount d l g hl K ι _ _ _ m z hd hm hD hz hdist
   classical
   have := NumberField.isAlgebraic K
   let τ : K →ₐ[ℚ] AlgebraicClosure ℚ := IsAlgClosed.lift
@@ -144,7 +144,7 @@ theorem power_classes_of_unramified_outside : PowerClassesFromUnramifiedOutside 
       (algebraMap K (AlgebraicClosure ℚ) (z i)) hl
   have hDPos : 0 < d := hd ▸ Module.finrank_pos
   set ε : ℝ := 1 / (g + 1 : ℝ)
-  let Φ : ι → Subfields2 := fun i => RootExtensions.rootSubfield hl (z i) (hθ i)
+  let Φ : ι → EmbeddedNumberField := fun i => RootExtensions.rootSubfield hl (z i) (hθ i)
   let T := Finset.univ.image Φ
   have hFibreCardBound : ∀ b ∈ T, (Finset.univ.filter fun i => Φ i = b).card ≤ l ^ l := fun b hb => by
     obtain ⟨i₀, -, rfl⟩ := Finset.mem_image.1 hb
@@ -156,21 +156,21 @@ theorem power_classes_of_unramified_outside : PowerClassesFromUnramifiedOutside 
     obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hF
     exact ⟨_, RootExtensions.finrank_adjoin_le_of_pow_eq hl (hθ i),
         by rw [RootExtensions.finrank_root_subfield hl (hθ i), hd]⟩
-  have hsub : ∀ j, ((T.filter fun F : Subfields2 => finrank ℚ F.1 / d = j).card : ℝ) ≤
+  have hsub : ∀ j, ((T.filter fun F : EmbeddedNumberField => finrank ℚ F.1 / d = j).card : ℝ) ≤
       C (d * j) g * ((l * m : ℕ) : ℝ) ^ ε := by
     intro j
-    obtain ⟨hfin, hle⟩ := hRootsSpec (d * j) g (l * m) (Nat.mul_pos hl hm)
+    obtain ⟨hfin, hle⟩ := hRestrictedRamificationCount (d * j) g (l * m) (Nat.mul_pos hl hm)
     refine le_trans ?_ hle
     rw [← Set.ncard_coe_finset]
     refine Nat.cast_le.2 (Set.ncard_le_ncard (fun F hF => ?_) hfin)
-    obtain ⟨hFMem, hFFilter⟩ := Finset.mem_filter.1 (Finset.mem_coe.1 hF)
+    obtain ⟨hFMem, hDegreeQuotientEq⟩ := Finset.mem_filter.1 (Finset.mem_coe.1 hF)
     refine ⟨?_, ?_⟩
     · obtain ⟨k, -, hk⟩ := hFinrankMultiple F hFMem
-      rw [hk, Nat.mul_div_cancel_left _ hDPos] at hFFilter
-      rw [hk, hFFilter]
+      rw [hk, Nat.mul_div_cancel_left _ hDPos] at hDegreeQuotientEq
+      rw [hk, hDegreeQuotientEq]
     · obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hFMem
       exact RootExtensions.prime_dvd_root_discr_imp_dvd_mul root hl (hz i).1 (hz i).2 hD (hθ i)
-  have hmaps : (T : Set Subfields2).MapsTo (fun F : Subfields2 => finrank ℚ F.1 / d)
+  have hmaps : (T : Set EmbeddedNumberField).MapsTo (fun F : EmbeddedNumberField => finrank ℚ F.1 / d)
       (Finset.range (l + 1)) := by
     intro F hF
     obtain ⟨k, hk, hFinrankEq⟩ := hFinrankMultiple F (Finset.mem_coe.1 hF)
@@ -190,8 +190,8 @@ theorem power_classes_of_unramified_outside : PowerClassesFromUnramifiedOutside 
       rw [← Finset.sum_mul, Nat.cast_mul, Real.mul_rpow (Nat.cast_nonneg _) (Nat.cast_nonneg _)]
       ring
     _ ≤ (l : ℝ) ^ l * l * (∑ j ∈ Finset.range (l + 1), (C (d * j) g : ℝ)) * (m : ℝ) ^ ε := by gcongr
-    _ = (localPowerCountConstant C d l g : ℝ) * (m : ℝ) ^ ε := by
-      simp [localPowerCountConstant]
+    _ = (powerClassCountConstant C d l g : ℝ) * (m : ℝ) ^ ε := by
+      simp [powerClassCountConstant]
 
 end ArithBounds.CountingFieldsBounds2.FieldCountReductions
 

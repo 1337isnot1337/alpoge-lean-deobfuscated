@@ -89,7 +89,7 @@ private theorem tower_combination_satisfies_constraint [NeZero p] (h : Separated
   have par := h.par l l.2
   have hLoNonneg : 0 ≤ lo η l := mul_nonneg (by linarith [par.routing_lower_bound]) (by linarith [par.eta_lt_quarter])
   have card : (3 : ℝ) ≤ N.card := by exact_mod_cast hN
-  have hLevelAux := (T l).level_estimate j j.2 1 le_rfl N E₁ E₂ s hE (by
+  have hLevelAux := (T l).mix_rows_large_set_estimate j j.2 1 le_rfl N E₁ E₂ s hE (by
     rw [NNReal.coe_one]; linarith [par.variance_le_two.2.2, par.eta_lt_quarter])
   have one : mixRows ((T l).G j) ((T l).G (j + 1)) 1 = (T l).G (j + 1) := funext fun E => by simp [mixRows]
   obtain ⟨h₁, h₂, ind⟩ := nondegenerate_pair_iff.1 (nondegenerate_shear hE s).1

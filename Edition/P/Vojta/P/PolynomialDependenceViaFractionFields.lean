@@ -15,11 +15,11 @@ open MvPolynomial
 
 variable {σ : Type}
 
-private theorem bounded_mono {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g') (hP : Bounded2 g P) :
+private theorem bounded_of_le3 {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g') (hP : Bounded2 g P) :
     Bounded2 g' P :=
   ⟨hP.1.trans h, hP.2.trans (Nat.pow_le_pow_right two_pos h)⟩
 
-private theorem sum_natAbs_coeff_of_support_subset {P : MvPolynomial σ ℤ} {s : Finset (σ →₀ ℕ)}
+private theorem sum_nat_abs_coeff_eq_sum_support {P : MvPolynomial σ ℤ} {s : Finset (σ →₀ ℕ)}
     (h : P.support ⊆ s) :
     ∑ a ∈ s, (P.coeff a).natAbs = ∑ a ∈ P.support, (P.coeff a).natAbs :=
   (Finset.sum_subset h fun a _ ha => by simp [notMem_support_iff.mp ha]).symm
@@ -28,13 +28,13 @@ private theorem coeff_abs_sum_sub_le (P Q : MvPolynomial σ ℤ) :
     ∑ a ∈ (P - Q).support, ((P - Q).coeff a).natAbs ≤
       ∑ a ∈ P.support, (P.coeff a).natAbs + ∑ a ∈ Q.support, (Q.coeff a).natAbs := by
   classical
-  rw [← sum_natAbs_coeff_of_support_subset (support_sub σ P Q),
-    ← sum_natAbs_coeff_of_support_subset (s := P.support ∪ Q.support) Finset.subset_union_left,
-    ← sum_natAbs_coeff_of_support_subset (s := P.support ∪ Q.support) Finset.subset_union_right,
+  rw [← sum_nat_abs_coeff_eq_sum_support (support_sub σ P Q),
+    ← sum_nat_abs_coeff_eq_sum_support (s := P.support ∪ Q.support) Finset.subset_union_left,
+    ← sum_nat_abs_coeff_eq_sum_support (s := P.support ∪ Q.support) Finset.subset_union_right,
     ← Finset.sum_add_distrib]
   exact Finset.sum_le_sum fun a _ => by simpa using Int.natAbs_sub_le _ _
 
-private theorem coeff_abs_sum_rename_of_injective {τ : Type} {f : σ → τ} (hf : Function.Injective f)
+private theorem sum_nat_abs_coeff_rename_of_injective {τ : Type} {f : σ → τ} (hf : Function.Injective f)
     (P : MvPolynomial σ ℤ) :
     ∑ a ∈ (rename f P).support, ((rename f P).coeff a).natAbs =
       ∑ a ∈ P.support, (P.coeff a).natAbs := by
@@ -43,21 +43,21 @@ private theorem coeff_abs_sum_rename_of_injective {τ : Type} {f : σ → τ} (h
     Finset.sum_image fun a _ b _ h => Finsupp.mapDomain_injective hf h]
   simp [coeff_rename_mapDomain f hf]
 
-private theorem bounded_X_sub_rename {g : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) :
+private theorem bounded_X_none_sub_rename_some {g : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) :
     Bounded2 (g + 1) (X none - rename some P : MvPolynomial (Option σ) ℤ) := by
   refine ⟨(totalDegree_sub _ _).trans (max_le ?_ ?_), (coeff_abs_sum_sub_le _ _).trans ?_⟩
   · rw [totalDegree_X]
     omega
   · exact (totalDegree_rename_le _ _).trans (hP.1.trans (Nat.le_succ g))
   · classical
-    rw [coeff_abs_sum_rename_of_injective (Option.some_injective σ), support_X, Finset.sum_singleton,
+    rw [sum_nat_abs_coeff_rename_of_injective (Option.some_injective σ), support_X, Finset.sum_singleton,
       coeff_X]
     simp only [ite_true, Int.natAbs_one, pow_succ]
     have := hP.2
     have : 1 ≤ 2 ^ g := Nat.one_le_two_pow
     omega
 
-private theorem X_sub_rename_ne_zero (P : MvPolynomial σ ℤ) :
+private theorem X_none_sub_rename_some_ne_zero (P : MvPolynomial σ ℤ) :
     (X none - rename some P : MvPolynomial (Option σ) ℤ) ≠ 0 := by
   intro h
   have := congrArg (aeval fun o : Option σ => o.elim (P + 1) X) h
@@ -93,9 +93,9 @@ private def rationalFunctionFieldModel (σ : Type) [Fintype σ] : IndependentPar
     simp only [intPolynomialToFractionField, RingHom.comp_apply, map_X]
     rfl
 
-private theorem alg_of_size_aeval_five_iterates {τ K : Type} [CommRing K] {g : ℕ} (y : τ → K)
+private theorem alg_of_size_aeval_of_bounded2 {τ K : Type} [CommRing K] {g : ℕ} (y : τ → K)
     {P : MvPolynomial τ ℤ} (hP : Bounded2 g P) : AlgOfSize2 (g + 1) y (aeval y P) := by
-  refine ⟨X none - rename some P, X_sub_rename_ne_zero P, bounded_X_sub_rename hP, ?_⟩
+  refine ⟨X none - rename some P, X_none_sub_rename_some_ne_zero P, bounded_X_none_sub_rename_some hP, ?_⟩
   rw [map_sub, aeval_X, aeval_rename]
   simp [Function.comp_def]
 
@@ -111,11 +111,11 @@ theorem polynomial_bound_of_lift : PolynomialDependenceOfCount := by
       (aeval_int_comp_ring_hom (intPolynomialToFractionField ι) X (f o)).trans
         (congrArg _ (aeval_X_left_apply _))
     change AlgOfSize2 (g + 1) _ (intPolynomialToFractionField ι (f o))
-    exact h ▸ alg_of_size_aeval_five_iterates (rationalFunctionFieldModel ι).y (hf o)
+    exact h ▸ alg_of_size_aeval_of_bounded2 (rationalFunctionFieldModel ι).y (hf o)
   obtain ⟨H, hHNonneg, hErrorBound, hH⟩ := hCount4 _ (g + 1) _ _ hz
     ((Fintype.card_congr' rfl : Fintype.card (rationalFunctionFieldModel ι).τ = Fintype.card ι).trans_lt
       (by simp))
-  refine ⟨H, hHNonneg, bounded_mono ?_ hErrorBound, int_polynomial_to_fraction_injective ?_⟩
+  refine ⟨H, hHNonneg, bounded_of_le3 ?_ hErrorBound, int_polynomial_to_fraction_injective ?_⟩
   · have hG := hGG'.1
     calc G (g + 1) ≤ G^[2] g := hG.1 ((Nat.lt_succ_self _).trans_le
         ((Nat.le_self_pow (by omega) _).trans (hG.2 g))).le

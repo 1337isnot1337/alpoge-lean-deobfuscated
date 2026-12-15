@@ -100,7 +100,7 @@ def MinimalElementCount : Prop := ∀ (g n m : ℕ) (π : Fin (n + 1) → Fin (n
 
 def CoreTowerCount : Prop := CountingFields2.DiscriminantSupportCountBound fun g => expTower 6 (7 * (g + 4) ^ 4)
 
-def AllTowerCounts : Prop := CountingFieldsBounds2.AllCountsWith2 fun g => expTower 6 ((g + 2) ^ 27)
+def AllTowerCounts : Prop := CountingFieldsBounds2.UniformFieldAndTorsionBounds fun g => expTower 6 ((g + 2) ^ 27)
 
 def ClusterRelationReduction : Prop := PolynomialBoundProperties → RelationOrControlledColorPair → RigidClusterColoring → RigidClusterRelation
 def RigidPointCountReduction : Prop := SmallRelationAvoidance → RelativeEvaluationCells → RigidClusterRelation → RigidIntegerPointCount

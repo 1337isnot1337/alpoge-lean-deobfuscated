@@ -57,7 +57,7 @@ private noncomputable def curveX : HyperellipticField := algebraMap (RatFunc ℚ
 
 private noncomputable def hKLe5 : HyperellipticField := AdjoinRoot.root hyperellipticPolynomial
 
-private lemma short_curve_eq_of_nonsingular : hKLe5 ^ 2 = curveX ^ 5 + 1 := by
+private lemma curve_y_sq_eq_curve_x_pow_five_add_one : hKLe5 ^ 2 = curveX ^ 5 + 1 := by
   have h : AdjoinRoot.mk hyperellipticPolynomial (X ^ 2 - C (RatFunc.X ^ 5 + 1)) = 0 := AdjoinRoot.mk_self
   simp only [map_sub, map_pow, AdjoinRoot.mk_X, AdjoinRoot.mk_C, map_add, map_one] at h
   rw [hKLe5, curveX, AdjoinRoot.algebraMap_eq]
@@ -162,7 +162,7 @@ private lemma curve_x_ne_zero : curveX ≠ 0 := by
 
 private lemma curve_y_ne_zero : hKLe5 ≠ 0 := by
   intro h
-  have h' := short_curve_eq_of_nonsingular
+  have h' := curve_y_sq_eq_curve_x_pow_five_add_one
   rw [h] at h'
   exact aeval_curve_x_ne_zero (X_pow_add_C_ne_zero (by norm_num : 0 < 5) (1 : ℚ))
     (by simp; linear_combination -h')
@@ -170,10 +170,10 @@ private lemma curve_y_ne_zero : hKLe5 ≠ 0 := by
 private lemma curve_y_sq_sub_five_ne_zero : hKLe5 ^ 2 - 5 ≠ 0 := by
   intro h
   exact aeval_curve_x_ne_zero (X_pow_sub_C_ne_zero (by norm_num : 0 < 5) (4 : ℚ))
-    (by simp; linear_combination h - short_curve_eq_of_nonsingular)
+    (by simp; linear_combination h - curve_y_sq_eq_curve_x_pow_five_add_one)
 
 private lemma curve_differential_relation2 : (2 * hKLe5) • hDerivXi hKLe5 = (5 * curveX ^ 4) • hDerivXi curveX := by
-  have h := congrArg (KaehlerDifferential.D ℚ HyperellipticField) short_curve_eq_of_nonsingular
+  have h := congrArg (KaehlerDifferential.D ℚ HyperellipticField) curve_y_sq_eq_curve_x_pow_five_add_one
   simp only [Derivation.leibniz_pow, map_add, Derivation.map_one_eq_zero, add_zero] at h
   simpa [mul_smul, ← Nat.cast_smul_eq_nsmul HyperellipticField] using h
 
@@ -198,7 +198,7 @@ private lemma d_infinity_parameter_eq_smul_dx : hDerivXi infinityParameter = (cu
         congr 1
         rw [infinityParameter]
         field_simp [curve_y_ne_zero]
-        linear_combination (4 * curveX) * short_curve_eq_of_nonsingular
+        linear_combination (4 * curveX) * curve_y_sq_eq_curve_x_pow_five_add_one
 
 private noncomputable def curveForms : Fin 2 → PluriForm2 ℚ HyperellipticField 1 1 :=
   ![hKLe5⁻¹ • tensorDifferential curveX, (curveX * hKLe5⁻¹) • tensorDifferential curveX]
@@ -244,7 +244,7 @@ private lemma one_sub_five_inv_y_sq_eq_div :
   ring
 
 private lemma curve_y_sq_sub_one_ne_zero : hKLe5 ^ 2 - 1 ≠ 0 := by
-  rw [short_curve_eq_of_nonsingular, add_sub_cancel_right]
+  rw [curve_y_sq_eq_curve_x_pow_five_add_one, add_sub_cancel_right]
   exact pow_ne_zero _ curve_x_ne_zero
 
 private lemma forms_regular_at_infinity (S : Subalgebra ℚ HyperellipticField) (ht : infinityParameter ∈ S)
@@ -260,7 +260,7 @@ private lemma forms_regular_at_infinity (S : Subalgebra ℚ HyperellipticField) 
     rw [one_sub_inv_y_sq_eq_div, one_sub_five_inv_y_sq_eq_div, inv_div, inv_div, Algebra.smul_def, infinityParameter]
     simp only [map_neg, map_ofNat]
     field_simp [curve_x_ne_zero, curve_y_ne_zero, curve_y_sq_sub_one_ne_zero, curve_y_sq_sub_five_ne_zero]
-    linear_combination (hKLe5 ^ 2 + curveX ^ 5 - 5) * short_curve_eq_of_nonsingular
+    linear_combination (hKLe5 ^ 2 + curveX ^ 5 - 5) * curve_y_sq_eq_curve_x_pow_five_add_one
   · refine regular_over_of_smul_differential ((-2 : ℚ) • (1 + ((-5 : ℚ) • hKLe5⁻¹) * hKLe5⁻¹)⁻¹) infinityParameter
       (S.smul_mem hb _) ht ?_
     apply tensor_differential_smul_congr
@@ -269,7 +269,7 @@ private lemma forms_regular_at_infinity (S : Subalgebra ℚ HyperellipticField) 
     rw [one_sub_five_inv_y_sq_eq_div, inv_div, Algebra.smul_def]
     simp only [map_neg, map_ofNat]
     field_simp [curve_x_ne_zero, curve_y_ne_zero, curve_y_sq_sub_five_ne_zero]
-    linear_combination short_curve_eq_of_nonsingular
+    linear_combination curve_y_sq_eq_curve_x_pow_five_add_one
 
 private lemma forms_regular_of_local_x_y (S : Subalgebra ℚ HyperellipticField)
     (hloc : ∀ a ∈ S, a⁻¹ ∈ S ∨ ∀ c ∈ S, (1 + c * a)⁻¹ ∈ S) (hx : curveX ∈ S) (hy : hKLe5 ∈ S)
@@ -278,7 +278,7 @@ private lemma forms_regular_of_local_x_y (S : Subalgebra ℚ HyperellipticField)
   · exact forms_regular_of_x_and_inv_y S hx h i
   · refine forms_regular_of_y_and_inv_x S hy ?_ i
     have e : curveX⁻¹ = -curveX ^ 4 * (1 + -hKLe5 * hKLe5)⁻¹ := by
-      rw [show (1 + -hKLe5 * hKLe5) = -curveX ^ 5 by linear_combination -short_curve_eq_of_nonsingular]
+      rw [show (1 + -hKLe5 * hKLe5) = -curveX ^ 5 by linear_combination -curve_y_sq_eq_curve_x_pow_five_add_one]
       field_simp [curve_x_ne_zero]
     rw [e]
     exact S.mul_mem (S.neg_mem (pow_mem hx 4)) (h _ (S.neg_mem hy))
@@ -365,7 +365,7 @@ private lemma rat_func_mem_of_curve_x_mem (E : IntermediateField ℚ Hyperellipt
   rw [← RatFunc.num_div_denom r, map_div₀]
   exact E.div_mem (hPolyBound4 _) (hPolyBound4 _)
 
-private lemma adjoin_restrict_coordinates_eq_top :
+private lemma adjoin_curve_coordinates_eq_top :
     IntermediateField.adjoin ℚ (Set.range ![(1 : HyperellipticField), curveX, curveX ^ 2, hKLe5]) = ⊤ := by
   set E := IntermediateField.adjoin ℚ (Set.range ![(1 : HyperellipticField), curveX, curveX ^ 2, hKLe5])
   have hx : curveX ∈ E := IntermediateField.subset_adjoin _ _ ⟨1, rfl⟩
@@ -390,7 +390,7 @@ private noncomputable def hyperellipticModel : ImportedModel ℚ HyperellipticFi
   x_ne := by
     intro b
     fin_cases b <;> simp [curve_x_ne_zero, curve_y_ne_zero]
-  adjoin_eq_top := adjoin_restrict_coordinates_eq_top
+  adjoin_eq_top := adjoin_curve_coordinates_eq_top
 
 private lemma curve_forms_regular_on_model (i : Fin 2) (b : Fin (hyperellipticModel.M + 1))
     (q : PrimeSpectrum (hyperellipticModel.chart2 b)) :
@@ -419,7 +419,7 @@ private lemma curve_forms_regular_on_model (i : Fin 2) (b : Fin (hyperellipticMo
       have := S.sub_mem (pow_mem h3 2) (pow_mem h0 2)
       convert this using 1
       field_simp [curve_x_ne_zero]
-      linear_combination -short_curve_eq_of_nonsingular
+      linear_combination -curve_y_sq_eq_curve_x_pow_five_add_one
     have hy : hKLe5 ∈ S := by
       have := S.mul_mem h3 (pow_mem hx 2)
       rwa [div_mul_cancel₀ _ (pow_ne_zero 2 curve_x_ne_zero)] at this

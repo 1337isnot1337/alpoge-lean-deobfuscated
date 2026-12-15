@@ -62,7 +62,7 @@ private lemma aeval_linear_degree_and_top_coeff {k A ι : Type} [CommRing k] [Co
     · rw [Polynomial.coeff_eq_zero_of_natDegree_lt ((hMon s).1.trans_lt (lt_of_le_of_ne (hdeg s hs) h)),
         mul_zero]
 
-private lemma top_homogeneous_ne_zero {k ι : Type} [CommRing k] {P : MvPolynomial ι k}
+private lemma homogeneous_component_total_degree_ne_zero {k ι : Type} [CommRing k] {P : MvPolynomial ι k}
     (hP : P ≠ 0) : homogeneousComponent P.totalDegree P ≠ 0 := by
   classical
   obtain ⟨s, hs, hs2⟩ := Finset.exists_mem_eq_sup P.support (support_nonempty.mpr hP) fun s => s.sum fun _ e => e
@@ -71,7 +71,7 @@ private lemma top_homogeneous_ne_zero {k ι : Type} [CommRing k] {P : MvPolynomi
   have hc := congrArg (fun p => p.coeff s) h
   exact mem_support_iff.mp hs (by simpa [coeff_homogeneousComponent, hdeg] using hc)
 
-private lemma eval_smul_of_isHomogeneous {k ι : Type} [CommRing k] [Fintype ι] {T : MvPolynomial ι k} {d : ℕ}
+private lemma eval_smul_of_is_homogeneous6 {k ι : Type} [CommRing k] [Fintype ι] {T : MvPolynomial ι k} {d : ℕ}
     (hT : T.IsHomogeneous d) (c : k) (x : ι → k) : eval (c • x) T = c ^ d * eval x T := by
   classical
   rw [eval_eq', eval_eq', Finset.mul_sum]
@@ -117,7 +117,7 @@ private lemma dehomogenize_ne_zero3 {k σ : Type} [Field k] [Infinite k] [Fintyp
         cases o <;> simp [hx, mul_div_cancel₀]
       have hVal2 := congrArg (eval fun i => x (some i) / x none) h
       rw [eval_dehomogenize3, map_zero] at hVal2
-      rw [hxy, eval_smul_of_isHomogeneous hT, hVal2, mul_zero, mul_zero]
+      rw [hxy, eval_smul_of_is_homogeneous6 hT, hVal2, mul_zero, mul_zero]
   rcases mul_eq_zero.mp hX with hX | hX
   · exact X_ne_zero _ hX
   · exact h0 hX
@@ -128,7 +128,7 @@ theorem shift_integrality_holds : shiftIntegralityImplication := by
   have : Infinite k := Infinite.of_injective Nat.cast Nat.cast_injective
   have hT : (homogeneousComponent P.totalDegree P).IsHomogeneous P.totalDegree :=
     homogeneousComponent_isHomogeneous _ _
-  obtain ⟨n, hn, hNonzero⟩ := hInitialBound k σ _ D (dehomogenize_ne_zero3 hT (top_homogeneous_ne_zero hP))
+  obtain ⟨n, hn, hNonzero⟩ := hInitialBound k σ _ D (dehomogenize_ne_zero3 hT (homogeneous_component_total_degree_ne_zero hP))
     ((totalDegree_dehomogenize_le2 _).trans (hT.totalDegree_le.trans hdeg))
   rw [eval_dehomogenize3] at hNonzero
   refine ⟨n, hn, ?_⟩

@@ -18,9 +18,9 @@ open NumberField Module CountingFields2
 
 def closureToComplex : AlgebraicClosure ℚ →ₐ[ℚ] ℂ := IsAlgClosed.lift
 
-def restrict2 (K : Subfields2) : K.1 →+* ℂ := closureToComplex.toRingHom.comp K.1.val.toRingHom
+def restrict2 (K : EmbeddedNumberField) : K.1 →+* ℂ := closureToComplex.toRingHom.comp K.1.val.toRingHom
 
-theorem eq_adjoin_coe_range (K : Subfields2) {ι : Type} (α : ι → K.1)
+theorem eq_adjoin_coe_range (K : EmbeddedNumberField) {ι : Type} (α : ι → K.1)
     (h : IntermediateField.adjoin ℚ (Set.range α) = ⊤) :
     K.1 = IntermediateField.adjoin ℚ (Set.range fun i => (α i : AlgebraicClosure ℚ)) := by
   calc K.1 = IntermediateField.lift (⊤ : IntermediateField ℚ K.1) :=
@@ -30,9 +30,9 @@ theorem eq_adjoin_coe_range (K : Subfields2) {ι : Type} (α : ι → K.1)
         IntermediateField.lift_adjoin (K := K.1) (S := Set.range α)
     _ = _ := by rw [← Set.range_comp]; rfl
 
-theorem atMost_of_finset_card_le {S : Set Subfields2} {B : ℝ}
-    (h : ∀ t : Finset Subfields2, ↑t ⊆ S → (t.card : ℝ) ≤ B) :
-    AtMost2 S B := by
+theorem atMost_of_finset_card_le {S : Set EmbeddedNumberField} {B : ℝ}
+    (h : ∀ t : Finset EmbeddedNumberField, ↑t ⊆ S → (t.card : ℝ) ≤ B) :
+    FiniteWithCardAtMost S B := by
   have hfin : S.Finite := by
     by_contra hinf
     obtain ⟨t, ht, hcard⟩ := Set.Infinite.exists_subset_card_eq hinf (⌊B⌋₊ + 1)

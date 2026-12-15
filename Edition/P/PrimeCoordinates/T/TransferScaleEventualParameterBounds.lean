@@ -27,13 +27,13 @@ theorem _root_.ArithmeticCore.canTransfer.eventually_good_prime_parameters (n : 
     [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J, ParameterSet s n C₀ p.1 := by
   filter_upwards [ArithmeticCore.canTransfer.eventually_le_J 10 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_scale_pos,
-    ArithmeticCore.canTransfer.eventually_le_log (n + 1) (ArithmeticCore.canTransfer.nat_succ_le_T n),
+    ArithmeticCore.canTransfer.eventually_le_log (n + 1) (ArithmeticCore.canTransfer.n_add_one_le_t n),
     ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda 1 2 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_scaled_bound_le_exception 3 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_le_lambda 16 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_size_and_log_bounds n (by omega : 1 ≤ C₀),
-    ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda ((2 * n + 52) * ((n + 4) * C₀ + 21)) 1 (ArithmeticCore.canTransfer.prod_bound_le_T n C₀) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
-    ArithmeticCore.canTransfer.eventually_le_log ((n + 4) * C₀ + 21) (ArithmeticCore.canTransfer.n_add_four_mul_add_le_T n C₀)]
+    ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda ((2 * n + 52) * ((n + 4) * C₀ + 21)) 1 (ArithmeticCore.canTransfer.two_mul_n_add_fifty_two_mul_bound_le_t n C₀) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.canTransfer.eventually_le_log ((n + 4) * C₀ + 21) (ArithmeticCore.canTransfer.n_add_four_mul_c_add_twenty_one_le_t n C₀)]
     with s hIndexJ ⟨ht, hLe3, hLamPowLeJ⟩ hn hsq hκ hKappa11 ⟨_, hSecond8, hbase⟩ hLogBound28 hc p
   set b : ℝ := (s.base_proof n C₀ : ℝ) with hb
   set A := 2 * s.J ^ C₀ with hA

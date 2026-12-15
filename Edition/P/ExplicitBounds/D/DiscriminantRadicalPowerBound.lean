@@ -29,7 +29,7 @@ theorem radical_pow_dvd {n a : ℕ} (h : ∀ p ∈ n.primeFactors, p ^ a ∣ n) 
       exact (hcop.pow a a).mul_dvd_of_dvd_of_dvd (h q hqs) (ih hs')
   exact key _ subset_rfl
 
-theorem radical_discr_bounds (hdvd : indexDvdDiscr) {a : ℕ} (K : Subfields2)
+theorem radical_discr_bounds (hdvd : RamifiedPrimeHasIndexPowerDivisor) {a : ℕ} (K : EmbeddedNumberField)
     (hidx : ∀ σ, index K σ = 0 ∨ a ≤ index K σ) :
     0 < ∏ p ∈ (discr K.1).natAbs.primeFactors, p ∧
       (∏ p ∈ (discr K.1).natAbs.primeFactors, p) ^ a ≤ (discr K.1).natAbs ∧
@@ -38,8 +38,8 @@ theorem radical_discr_bounds (hdvd : indexDvdDiscr) {a : ℕ} (K : Subfields2)
   have hPrimePowDvdDiscr : ∀ p ∈ (discr K.1).natAbs.primeFactors, p ^ a ∣ (discr K.1).natAbs := by
     intro p hp
     obtain ⟨hpp, hPDvdDiscr, -⟩ := Nat.mem_primeFactors.mp hp
-    obtain ⟨σ, hSigmaNontrivial, hσ⟩ := hdvd K p hpp (Int.natCast_dvd.mpr hPDvdDiscr)
-    have hALeIndex : a ≤ index K σ := (hidx σ).resolve_left hSigmaNontrivial
+    obtain ⟨σ, hIndexNeZero, hσ⟩ := hdvd K p hpp (Int.natCast_dvd.mpr hPDvdDiscr)
+    have hALeIndex : a ≤ index K σ := (hidx σ).resolve_left hIndexNeZero
     have h : (p : ℤ) ^ a ∣ discr K.1 := (pow_dvd_pow _ hALeIndex).trans hσ
     exact Int.natCast_dvd.mp (by rw [Nat.cast_pow]; exact h)
   have hm := radical_pow_dvd hPrimePowDvdDiscr

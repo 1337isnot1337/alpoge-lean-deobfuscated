@@ -110,7 +110,7 @@ private theorem monomial_coeff_house_le_one (e : ℕ × ℕ) :
   split_ifs <;> simp [house_one2, house_zero2]
 
 private theorem dehomogenized_coeff_house_le_exp {a N : ℕ} {G : (MvPolynomial (Fin 2) (𝓞 F))[X]}
-    {Λ : ℝ} (hG : RingAdmissible a N G)
+    {Λ : ℝ} (hG : WeightedMonicFormOverRing a N G)
     (hΛ : ∀ i m, Real.log (max 1 (house (((G.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) :
     HasCoeffHouseBound (dehomogenizeOverRing G) (Real.exp Λ) := by
   classical
@@ -158,7 +158,7 @@ end
 theorem specialized_log_house_bounds :
     ∀ (a N : ℕ) (F : Type) [Field F] [NumberField F] (poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (Λ : ℝ),
       0 ≤ Λ →
-      RingAdmissible a N poly4 → (∀ i m, Real.log (max 1 (house (((poly4.coeff i).coeff m : 𝓞 F) :
+      WeightedMonicFormOverRing a N poly4 → (∀ i m, Real.log (max 1 (house (((poly4.coeff i).coeff m : 𝓞 F) :
           F))) ≤ Λ) →
       (∀ i j, Real.log (max 1 (house ((differentialRelationMatrix a N (dehomogenizeOverRing poly4) i j : 𝓞 F) : F)))
           ≤

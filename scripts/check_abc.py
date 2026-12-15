@@ -9,7 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Audit the general reduction, its concrete certificate specialization and
+# Audit the conditional reductions and their independent inputs, including
 # the separate family in the second projection of P.M29792.
 AUDIT = """
 open RationalAbcReading
@@ -20,7 +20,9 @@ run_cmd do
       ``WeightedCount.weighted_dimension_bound, ``WeightedCount.certificate_scale_balance,
       ``WeightedCount.polynomial_with_support, ``Auxiliary.auxiliary_polynomial,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
-      ``abc_and_logGap_of_elimination] do
+      ``abc_and_logGap_of_elimination, ``WeightedPoint.polynomial_bounds,
+      ``WeightedPoint.point_and_weights, ``WeightedPoint.prime_avoiding_bc,
+      ``WeightedPoint.radical_bound, ``abc_and_logGap_of_second_stage] do
     let axioms ← Lean.collectAxioms decl
     let unexpected := axioms.filter fun ax => !allowed.contains ax
     unless unexpected.isEmpty do
@@ -50,6 +52,18 @@ example : w439130.w564828.w265599 := Certificates.certificate_of_elimination
 example : w439130.w846084.w711835 → w439130.w564828.w834351 := Certificates.certificate_from_balance
 example : w439130.w846084.w711835 → w439130.w616844 4 w671148 w995894 :=
   Certificates.certificates_of_elimination
+
+example : w439130.w564828.w475321 := factorization_data
+example : w439130.w564828.w881079 := WeightedPoint.polynomial_bounds
+example : w439130.w564828.w232470 := WeightedPoint.point_and_weights_of_factorization
+example : w439130.w564828.w177155 := WeightedPoint.point_and_weights
+-- Compare the recursive definitions before evaluating either recursion.
+set_option smartUnfolding false in
+example : @w439130.null = @WeightedPoint.nullFiltration := rfl
+set_option smartUnfolding false in
+example : @w439130.v285448 = @PrimeSelection WeightedPoint.terminalVanishing := rfl
+example : w439130.w564828.w001040 := WeightedPoint.radical_bound_of_membership
+example : w439130.w564828.w747859 → w439130.w564828.w466079 := WeightedPoint.radical_bound
 """
 
 COMPARE_ABC = """
@@ -73,6 +87,12 @@ example (V : PrimeVanishing) (eliminate : w439130.w846084.w711835)
     (uniform : UniformFiniteBound (PrimeSelection V) (heightEnvelope explicitGrowth)) :
     AbcInequalityRationals.Statement ∧ LogGap 12 78 :=
   abc_and_logGap_of_elimination V eliminate deduce uniform
+
+set_option smartUnfolding false in
+example (eliminate : w439130.w846084.w711835) (member : w439130.w564828.w747859)
+    (uniform : UniformFiniteBound w439130.v285448 (heightEnvelope explicitGrowth)) :
+    AbcInequalityRationals.Statement ∧ LogGap 12 78 :=
+  abc_and_logGap_of_second_stage eliminate member uniform
 """
 
 
@@ -98,7 +118,7 @@ def coordinate_definitions(directory):
     """Shared definitions of the variables, derivatives and three test points."""
     return "\n".join([
         original(directory, "P.M36453", (7, 41), (43, 43), (45, 45), (47, 47),
-                 (55, 78), (93, 95), (106, 106)),
+                 (55, 78), (88, 89), (93, 95), (106, 106)),
         original(directory, "P.M41727", (11, 11), (106, 106), (172, 172)),
         original(directory, "P.M57832", (12, 12), (20, 21), (138, 138)),
         original(directory, "P.M01690", (8, 31), (277, 277)),
@@ -119,10 +139,12 @@ def certificate_definitions(directory):
 
 
 def abc_certificate(directory):
-    """The prime field closure and certificate predicate used in rational abc."""
+    """Original certificate, prime selection and arithmetic implication for rational abc."""
     return "\n".join([
         original(directory, "P.M13756", (16, 16), (18, 20), (334, 334)),
-        original(directory, "P.M41697", (8, 13), (34, 38), (46, 53), (110, 110), (117, 117)),
+        original(directory, "P.M71087", (5, 5), (9, 9), (38, 38)),
+        original(directory, "P.M56484", (9, 10), (13, 13), (78, 101), (121, 121)),
+        original(directory, "P.M41697", (8, 38), (41, 53), (83, 110), (114, 117)),
     ])
 
 
@@ -147,6 +169,7 @@ WEIGHT_MODULES = (
     "P.M53904", "Q.M49862", "Q.M31110", "Q.M54411", "P.M09440", "P.M48633", "P.M03202", "P.M66244",
     "P.M26744", "P.M84377", "P.M68349", "P.M42692", "P.M21827", "P.M29515",
     "P.M55483", "P.M29792", "P.M58921",
+    "P.M63695", "P.M94397", "P.M53227", "P.M03901",
 )
 
 # Resolve private declarations in both versions. Compare all types with
@@ -281,7 +304,7 @@ def all_weights(directory):
             parts.extend([
                 excerpt("Q.M43683", (7, 27), (38, 38), (184, 184)),
                 excerpt("Q.M97701", (7, 12), (24, 34), (38, 46), (61, 67)),
-                excerpt("P.M44118", (8, 35), (41, 53), (78, 84), (91, 106), (108, 166),
+                excerpt("P.M44118", (8, 35), (41, 53), (75, 76), (78, 84), (91, 106), (108, 166),
                         (171, 197), (213, 226), (358, 358)),
                 excerpt("P.M28137", (8, 11), (88, 88), (152, 159), (181, 188), (436, 436)),
                 excerpt("P.M01690", (8, 9), (13, 13), (33, 33), (94, 105), (277, 277)),
@@ -292,14 +315,17 @@ def all_weights(directory):
             parts.extend([
                 excerpt("P.M08473", (8, 11), (34, 45), (69, 72), (132, 132)),
                 excerpt("P.M58801", (9, 12), (34, 38), (56, 61), (156, 162)),
-                # P.M46214 exports these two names for P.M58921.
+                # P.M46214 exports the predicates used by the certificate
+                # and the final arithmetic argument.
                 excerpt("P.M46214", (3, 3)),
-                "export w439130.w564828 (w096497 w265599)",
+                "export w439130.w564828 (w937576 w877358 v489398 v748800 v485645 v495401 "
+                "w911179 w391297 w096497 w838412 w747859 w475321 w881079 w551207 "
+                "w177155 w265599 w232470 w001040)",
                 excerpt("P.M46214", (9, 9)),
             ])
-    # These two bridges need only the original declarations already replayed.
+    # These bridges need only the original declarations already replayed.
     # Run them at the original types without importing the full integration.
-    for bridge in ("AuxiliaryPolynomial", "Construction"):
+    for bridge in ("AuxiliaryPolynomial", "Construction", "PolynomialBounds", "PointWeights", "Contradiction"):
         text = (ROOT / f"Integration/{bridge}.lean").read_text(encoding="utf-8")
         parts.append(re.sub(r"^import [\w.]+\n", "", text, flags=re.M))
     pairs = declaration_pairs(lambda module: original(directory, module))
@@ -312,7 +338,7 @@ def main():
     parser.add_argument("directory", nargs="?", type=Path,
                         help="directory containing Arithmetic parts 10 and 11")
     parser.add_argument("--all-weights", action="store_true",
-                        help="also replay the weighted-count and certificate modules "
+                        help="also replay the weighted-count, certificate and weighted-point modules "
                              "and check the declaration map")
     args = parser.parse_args()
     if args.all_weights and not args.directory:
@@ -328,7 +354,7 @@ def main():
                        encoding="utf-8", cwd=ROOT, check=True)
     if args.directory:
         print("Matched project 11 weighted counts, polynomial support, auxiliary polynomial, "
-              "certificates and public abc conclusion.")
+              "certificates, weighted point, radical bound and public abc conclusion.")
     else:
         print("Source comparisons skipped. Pass the directory containing archives 10 and 11.")
 

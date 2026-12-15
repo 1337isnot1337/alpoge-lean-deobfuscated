@@ -19,8 +19,8 @@ def val {R : Type} [CommRing R] (x : ℕ → R) (p : SearchProcedure2) : R :=
   (p.map fun m => (if m.1 then -1 else 1) * (m.2.map x).prod).sum
 def sub2 (p q : SearchProcedure2) : SearchProcedure2 := p ++ q.map fun m => (!m.1, m.2)
 def mul (p q : SearchProcedure2) : SearchProcedure2 := p.flatMap fun m => q.map fun m' => (xor m.1 m'.1, m.2 ++ m'.2)
-def exists_right_derivative (l : ℕ) (p : SearchProcedure2) : SearchProcedure2 := p.flatMap fun m => List.replicate (m.2.count l) (m.1, m.2.erase l)
-def ofReal_dotProduct (p q : List SearchProcedure2) : SearchProcedure2 := (List.zipWith mul p q).flatten
+def partialDerivative (l : ℕ) (p : SearchProcedure2) : SearchProcedure2 := p.flatMap fun m => List.replicate (m.2.count l) (m.1, m.2.erase l)
+def dotProduct2 (p q : List SearchProcedure2) : SearchProcedure2 := (List.zipWith mul p q).flatten
 def isZero2 (p : SearchProcedure2) : Bool := p.all fun m =>
   p.countP (fun m' => m'.1 && m'.2.isPerm m.2) == p.countP fun m' => !m'.1 && m'.2.isPerm m.2
 def usesAllowedVariables (a : ℕ) (L : List ℕ) (p : SearchProcedure2) : Bool := p.all fun m => m.2.all fun i => i < a || L.contains i
@@ -40,7 +40,7 @@ def scaledLogSize (a N : ℕ) : Bool := C.1.length + a == N && C.2.2.1.length ==
   C.2.2.2.2.all fun t => C.coneGenerators.contains t.1 && C.coneGenerators.contains t.2.1 && C.coneGenerators.contains t.2.2
 def constraints : List SearchProcedure2 := C.coneGenerators.map (fun i => [(false, [i, i + 1]), (true, [])]) ++ C.2.2.1 ++
   (C.2.2.1.zipIdx.flatMap fun r => C.2.2.2.1.zipIdx.map fun c =>
-    (SearchProcedure2.ofReal_dotProduct (C.2.1.map fun l => r.1.exists_right_derivative l) c.1).sub2 (if r.2 = c.2 then [(false, [])] else [])) ++
+    (SearchProcedure2.dotProduct2 (C.2.1.map fun l => r.1.partialDerivative l) c.1).sub2 (if r.2 = c.2 then [(false, [])] else [])) ++
   C.2.2.2.2.zipIdx.map fun t => [(false, [t.1.2.1, t.2]), (true, [t.1.1]), (false, [t.1.2.2])]
 end ChartCertificate
 
@@ -55,7 +55,7 @@ def check (a N : ℕ) : Bool := P.1.usesAllowedVariables (N + 1) [] && P.2.1.all
   P.2.2.1.all (·.scaledLogSize a N) && P.2.2.2.1.length == P.inverseVariableSelections.length &&
   (P.2.2.2.1.zip P.inverseVariableSelections).all (fun c => c.1.1.isNonzeroBelow a && c.1.2.usesAllowedVariables a c.2 && c.1.2.all fun m => m.2.any (a ≤ ·)) &&
   P.2.2.2.2.length == P.constraints.length && (P.2.2.2.2.zip P.constraints).all fun q =>
-    q.1.1.isNonzeroBelow N && ((q.1.1.mul q.2).sub2 (SearchProcedure2.ofReal_dotProduct q.1.2 (P.equations N))).isZero2
+    q.1.1.isNonzeroBelow N && ((q.1.1.mul q.2).sub2 (SearchProcedure2.dotProduct2 q.1.2 (P.equations N))).isZero2
 end FactorCertificate
 
 def checkFactorization (i : ℕ × ℕ × List SearchProcedure2) (c : List FactorCertificate) : Bool :=
@@ -68,7 +68,7 @@ def certificateSearchBound (h : CertificateSearchTotal) (g : ℕ) : ℕ := ∑ i
 
 def SignedPolynomialCorrectness : Prop := ∀ p q : SearchProcedure2, let ev := SearchProcedure2.val (MvPolynomial.X : ℕ → MvPolynomial ℕ ℤ)
   ev (p ++ q) = ev p + ev q ∧ ev (p.sub2 q) = ev p - ev q ∧ ev (p.mul q) = ev p * ev q ∧
-    (∀ l, ev (p.exists_right_derivative l) = MvPolynomial.pderiv l (ev p)) ∧ (p.isZero2 = true ↔ ev p = 0) ∧
+    (∀ l, ev (p.partialDerivative l) = MvPolynomial.pderiv l (ev p)) ∧ (p.isZero2 = true ↔ ev p = 0) ∧
     (∀ (R : Type) [CommRing R] (x : ℕ → R), p.val x = MvPolynomial.aeval x (ev p)) ∧
     ∀ f : MvPolynomial ℕ ℤ, ∃ r : SearchProcedure2, ev r = f ∧ r.length = ∑ m ∈ f.support, (f.coeff m).natAbs ∧
       ∀ m ∈ r, (m.2 : Multiset ℕ).toFinsupp ∈ f.support

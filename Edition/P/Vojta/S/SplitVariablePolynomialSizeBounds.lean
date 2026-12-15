@@ -14,41 +14,41 @@ open MvPolynomial
 
 variable {σ α β : Type}
 
-def coeffAbsSum (P : MvPolynomial σ ℤ) : ℕ := ∑ m ∈ P.support, (P.coeff m).natAbs
+def coeffL1Norm9 (P : MvPolynomial σ ℤ) : ℕ := ∑ m ∈ P.support, (P.coeff m).natAbs
 
-theorem coeffAbsSum_eq_sum_superset {P : MvPolynomial σ ℤ} {S : Finset (σ →₀ ℕ)}
-    (h : P.support ⊆ S) : coeffAbsSum P = ∑ m ∈ S, (P.coeff m).natAbs :=
+theorem coeff_abs_sum_eq_sum_of_support_subset4 {P : MvPolynomial σ ℤ} {S : Finset (σ →₀ ℕ)}
+    (h : P.support ⊆ S) : coeffL1Norm9 P = ∑ m ∈ S, (P.coeff m).natAbs :=
   Finset.sum_subset h fun m _ hm => by simp [notMem_support_iff.mp hm]
 
-theorem coeffAbsSum_add_le (P Q : MvPolynomial σ ℤ) :
-    coeffAbsSum (P + Q) ≤ coeffAbsSum P + coeffAbsSum Q := by
+theorem coeffL1Norm_add_le3 (P Q : MvPolynomial σ ℤ) :
+    coeffL1Norm9 (P + Q) ≤ coeffL1Norm9 P + coeffL1Norm9 Q := by
   classical
-  rw [coeffAbsSum_eq_sum_superset support_add,
-    coeffAbsSum_eq_sum_superset (Finset.subset_union_left (s₂ := Q.support)),
-    coeffAbsSum_eq_sum_superset (Finset.subset_union_right (s₁ := P.support)),
+  rw [coeff_abs_sum_eq_sum_of_support_subset4 support_add,
+    coeff_abs_sum_eq_sum_of_support_subset4 (Finset.subset_union_left (s₂ := Q.support)),
+    coeff_abs_sum_eq_sum_of_support_subset4 (Finset.subset_union_right (s₁ := P.support)),
     ← Finset.sum_add_distrib]
   exact Finset.sum_le_sum fun m _ => by simpa using Int.natAbs_add_le _ _
 
-theorem coeffAbsSum_monomial (m : σ →₀ ℕ) (c : ℤ) : coeffAbsSum (monomial m c) = c.natAbs := by
+theorem coeff_abs_sum_monomial5 (m : σ →₀ ℕ) (c : ℤ) : coeffL1Norm9 (monomial m c) = c.natAbs := by
   classical
-  rw [coeffAbsSum_eq_sum_superset support_monomial_subset]
+  rw [coeff_abs_sum_eq_sum_of_support_subset4 support_monomial_subset]
   simp
 
-theorem coeffAbsSum_mul_le (P Q : MvPolynomial σ ℤ) :
-    coeffAbsSum (P * Q) ≤ coeffAbsSum P * coeffAbsSum Q := by
+theorem coeffL1Norm_mul_le2 (P Q : MvPolynomial σ ℤ) :
+    coeffL1Norm9 (P * Q) ≤ coeffL1Norm9 P * coeffL1Norm9 Q := by
   have hsum : ∀ (s : Finset (σ →₀ ℕ)) (f : (σ →₀ ℕ) → MvPolynomial σ ℤ),
-      coeffAbsSum (∑ i ∈ s, f i) ≤ ∑ i ∈ s, coeffAbsSum (f i) :=
-    Finset.le_sum_of_subadditive _ (by simp [coeffAbsSum]) coeffAbsSum_add_le
+      coeffL1Norm9 (∑ i ∈ s, f i) ≤ ∑ i ∈ s, coeffL1Norm9 (f i) :=
+    Finset.le_sum_of_subadditive _ (by simp [coeffL1Norm9]) coeffL1Norm_add_le3
   conv_lhs => rw [P.as_sum, Q.as_sum, Finset.sum_mul_sum]
   refine (hsum _ _).trans ?_
-  rw [coeffAbsSum, coeffAbsSum, Finset.sum_mul_sum]
+  rw [coeffL1Norm9, coeffL1Norm9, Finset.sum_mul_sum]
   refine Finset.sum_le_sum fun a _ => (hsum _ _).trans (Finset.sum_le_sum fun b _ => ?_)
-  simp [coeffAbsSum_monomial, Int.natAbs_mul]
+  simp [coeff_abs_sum_monomial5, Int.natAbs_mul]
 
-theorem coeffAbsSum_one : coeffAbsSum (1 : MvPolynomial σ ℤ) = 1 := by
-  simpa using coeffAbsSum_monomial (0 : σ →₀ ℕ) 1
+theorem coeff_abs_sum_one2 : coeffL1Norm9 (1 : MvPolynomial σ ℤ) = 1 := by
+  simpa using coeff_abs_sum_monomial5 (0 : σ →₀ ℕ) 1
 
-theorem polynomial_bound_mono {g g' : ℕ} (h : g ≤ g') {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) :
+theorem bounded_mono91 {g g' : ℕ} (h : g ≤ g') {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) :
     Bounded2 g' P :=
   ⟨hP.1.trans h, hP.2.trans (Nat.pow_le_pow_right two_pos h)⟩
 
@@ -57,7 +57,7 @@ theorem bounded_one : Bounded2 0 (1 : MvPolynomial σ ℤ) :=
 
 theorem laurent_degree_bound_mul {a b : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 a P) (hQ : Bounded2 b Q) :
     Bounded2 (a + b) (P * Q) :=
-  ⟨(totalDegree_mul P Q).trans (add_le_add hP.1 hQ.1), (coeffAbsSum_mul_le P Q).trans <| by
+  ⟨(totalDegree_mul P Q).trans (add_le_add hP.1 hQ.1), (coeffL1Norm_mul_le2 P Q).trans <| by
     rw [pow_add]; exact Nat.mul_le_mul hP.2 hQ.2⟩
 
 theorem bounded_finset_prod {ι : Type} (s : Finset ι) (f : ι → MvPolynomial σ ℤ) {e : ℕ}
@@ -70,7 +70,7 @@ theorem bounded_finset_prod {ι : Type} (s : Finset ι) (f : ι → MvPolynomial
     exact laurent_degree_bound_mul (h i (Finset.mem_insert_self i s))
       (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
-theorem sumAlgEquiv_coeff_coeff (R : MvPolynomial (α ⊕ β) ℤ) (m : α →₀ ℕ) (n : β →₀ ℕ) :
+theorem coeff_coeff_sum_alg_equiv6 (R : MvPolynomial (α ⊕ β) ℤ) (m : α →₀ ℕ) (n : β →₀ ℕ) :
     ((sumAlgEquiv ℤ α β R).coeff m).coeff n = R.coeff (Finsupp.sumElim m n) := by
   classical
   induction R using MvPolynomial.induction_on' with
@@ -99,21 +99,21 @@ theorem sum_exponents_sum_elim (m : α →₀ ℕ) (n : β →₀ ℕ) :
     Finsupp.sum_mapDomain_index (fun _ => rfl) fun _ _ _ => rfl,
     Finsupp.sum_mapDomain_index (fun _ => rfl) fun _ _ _ => rfl]
 
-theorem bounded_sum_coeff {g : ℕ} {R : MvPolynomial (α ⊕ β) ℤ} (hR : Bounded2 g R)
+theorem bounded_coeff_sum_alg_equiv6 {g : ℕ} {R : MvPolynomial (α ⊕ β) ℤ} (hR : Bounded2 g R)
     (m : α →₀ ℕ) : Bounded2 g ((sumAlgEquiv ℤ α β R).coeff m) := by
   classical
   set p := (sumAlgEquiv ℤ α β R).coeff m
   have hmem : ∀ n ∈ p.support, Finsupp.sumElim m n ∈ R.support := fun n hn => by
-    rw [mem_support_iff, ← sumAlgEquiv_coeff_coeff]; exact mem_support_iff.mp hn
+    rw [mem_support_iff, ← coeff_coeff_sum_alg_equiv6]; exact mem_support_iff.mp hn
   refine ⟨Finset.sup_le fun n hn => ?_, ?_⟩
   · refine le_trans ?_ ((le_totalDegree (hmem n hn)).trans hR.1)
     rw [sum_exponents_sum_elim]; exact Nat.le_add_left _ _
   · refine le_trans ?_ hR.2
     have hinj : Set.InjOn (Finsupp.sumElim m) (p.support : Set (β →₀ ℕ)) := fun a _ b _ h => by
       ext i; simpa using DFunLike.congr_fun h (Sum.inr i)
-    calc coeffAbsSum p = ∑ n ∈ p.support.image (Finsupp.sumElim m), (R.coeff n).natAbs := by
-          rw [Finset.sum_image hinj]; simp [coeffAbsSum, p]
-      _ ≤ coeffAbsSum R := Finset.sum_le_sum_of_subset (by
+    calc coeffL1Norm9 p = ∑ n ∈ p.support.image (Finsupp.sumElim m), (R.coeff n).natAbs := by
+          rw [Finset.sum_image hinj]; simp [coeffL1Norm9, p]
+      _ ≤ coeffL1Norm9 R := Finset.sum_le_sum_of_subset (by
           intro k hk; obtain ⟨n, hn, rfl⟩ := Finset.mem_image.mp hk; exact hmem n hn)
 
 theorem aeval_sumAlgEquiv_map {L K : Type} [CommRing L] [CommRing K] [Algebra L K] (u : α → K)

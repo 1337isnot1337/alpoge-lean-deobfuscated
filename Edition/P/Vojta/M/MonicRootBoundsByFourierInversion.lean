@@ -195,7 +195,7 @@ private lemma root_coeff_abs_le_of_monic {τ : Type} [Fintype τ] {g : ℕ} {W :
   rw [Complex.norm_intCast] at h2
   simpa [Nat.cast_natAbs] using h2
 
-private lemma support_card_le_of_degree_sum_le {τ : Type} [Fintype τ] {g : ℕ} (q : MvPolynomial τ ℤ) (hdeg : q.totalDegree ≤ g) :
+private lemma card_support_le_of_total_degree_le11 {τ : Type} [Fintype τ] {g : ℕ} (q : MvPolynomial τ ℤ) (hdeg : q.totalDegree ≤ g) :
     q.support.card ≤ (g + 1) ^ Fintype.card τ := by
   classical
   have hExp : ∀ a ∈ q.support, ∀ i, a i ≤ g := fun a ha i =>
@@ -211,18 +211,18 @@ private lemma support_card_le_of_degree_sum_le {τ : Type} [Fintype τ] {g : ℕ
         exact h
     _ = (g + 1) ^ Fintype.card τ := by simp [Finset.card_univ]
 
-private lemma le_growth_iterate {G : ℕ → ℕ} (hG : Good G) : ∀ k x, x ≤ G^[k] x
+private lemma self_le_growth_iterate5 {G : ℕ → ℕ} (hG : Good G) : ∀ k x, x ≤ G^[k] x
   | 0, _ => le_rfl
   | k + 1, x => by
     rw [Function.iterate_succ_apply']
-    refine (le_growth_iterate hG k x).trans ((?_ : _ ≤ _ + 2).trans ((Nat.le_self_pow (by omega) _).trans (hG.2 _)))
+    refine (self_le_growth_iterate5 hG k x).trans ((?_ : _ ≤ _ + 2).trans ((Nat.le_self_pow (by omega) _).trans (hG.2 _)))
     omega
 
 theorem monic_root_bound_of_lift : MonicRootBoundOfLift := by
   intro G G' hG g τ _ W q hτ hW hFrame hq
   have hdeg : q.totalDegree ≤ g := root_total_degree_le_of_monic hW (fun k => (hFrame.2 k).1) hq
   have hgGrowth : (g + 2) ^ (g + 2) ≤ G' g := by
-    refine (hG.1.2 g).trans ((le_growth_iterate hG.1 98 (G g)).trans ?_)
+    refine (hG.1.2 g).trans ((self_le_growth_iterate5 hG.1 98 (G g)).trans ?_)
     rw [← Function.iterate_succ_apply]
     exact hG.2 g
   have hsq : g * g + 2 * g ≤ (g + 2) ^ (g + 2) := by
@@ -236,7 +236,7 @@ theorem monic_root_bound_of_lift : MonicRootBoundOfLift := by
     _ = q.support.card * (1 + g * 2 ^ g) := by rw [Finset.sum_const, smul_eq_mul]
     _ ≤ (2 ^ g) ^ g * (2 ^ g * 2 ^ g) := by
       gcongr
-      · exact (support_card_le_of_degree_sum_le q hdeg).trans
+      · exact (card_support_le_of_total_degree_le11 q hdeg).trans
           ((Nat.pow_le_pow_right (by omega) hτ).trans (Nat.pow_le_pow_left hg2 g))
       · nlinarith
     _ = 2 ^ (g * g + 2 * g) := by

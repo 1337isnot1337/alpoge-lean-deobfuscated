@@ -12,7 +12,7 @@ public section
 namespace ArithmeticCore.V.Vojta.Size2
 open MvPolynomial Finset
 
-private theorem totalDegree_pow2 {σ : Type} {q : MvPolynomial σ ℤ} (hq : q ≠ 0) (n : ℕ) :
+private theorem total_degree_pow_of_ne_zero3 {σ : Type} {q : MvPolynomial σ ℤ} (hq : q ≠ 0) (n : ℕ) :
     (q ^ n).totalDegree = n * q.totalDegree := by
   induction n with
   | zero => simp
@@ -35,7 +35,7 @@ private theorem total_degree_monic_root_le {σ : Type} {g : ℕ} {W : Polynomial
     rw [h0] at hsum
     simp at hsum
   have key : W.natDegree * q.totalDegree ≤ g + (W.natDegree - 1) * q.totalDegree := by
-    rw [← totalDegree_pow2 hqPos2, hsum, totalDegree_neg]
+    rw [← total_degree_pow_of_ne_zero3 hqPos2, hsum, totalDegree_neg]
     refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun k hk => ?_)
     refine (totalDegree_mul _ _).trans (add_le_add (hc k) ((totalDegree_pow _ _).trans ?_))
     exact Nat.mul_le_mul_right _ (by rw [mem_range] at hk; omega)
@@ -44,7 +44,7 @@ private theorem total_degree_monic_root_le {σ : Type} {g : ℕ} {W : Polynomial
     rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.2 hd)]
   linarith
 
-private theorem norm_monic_root_le {P : Polynomial ℂ} (hP : P.Monic) {x : ℂ}
+private theorem norm_root_le_max_one_sum_norm_coeff {P : Polynomial ℂ} (hP : P.Monic) {x : ℂ}
     (hx : P.eval x = 0) : ‖x‖ ≤ max 1 (∑ k ∈ range P.natDegree, ‖P.coeff k‖) := by
   by_contra! h
   rw [max_lt_iff] at h
@@ -95,7 +95,7 @@ private theorem primitive_root_sum_orthogonality {N : ℕ} {ζ : ℂ} (hζ : IsP
         hζ.pow_eq_one, one_pow, one_pow, one_mul]
     rw [geom_sum_eq hNonzero, hPowBound8, sub_self, zero_div]
 
-private theorem coeff_natAbs_le_of_bounded {σ : Type} [Finite σ] (q : MvPolynomial σ ℤ) {N : ℕ}
+private theorem nat_abs_coeff_le_of_unit_torus_bound {σ : Type} [Finite σ] (q : MvPolynomial σ ℤ) {N : ℕ}
     (hN : q.totalDegree < N) {B : ℝ} (hB : ∀ z : σ → ℂ, (∀ l, ‖z l‖ = 1) → ‖aeval z q‖ ≤ B)
     (j : σ →₀ ℕ) : ((q.coeff j).natAbs : ℝ) ≤ B := by
   classical
@@ -161,7 +161,7 @@ theorem monic_root_bound_of_lift : MonicRootBoundOfLift := by
     let φ : MvPolynomial τ ℤ →+* ℂ := (aeval z).toRingHom
     have hRoot5 : (W.map φ).eval (φ q) = 0 := by
       rw [Polynomial.eval_map, Polynomial.eval₂_hom, hq, map_zero]
-    refine (norm_monic_root_le (hW.map φ) hRoot5).trans
+    refine (norm_root_le_max_one_sum_norm_coeff (hW.map φ) hRoot5).trans
       (max_le (one_le_pow₀ (by norm_num)) ?_)
     rw [hW.natDegree_map]
     calc ∑ k ∈ range W.natDegree, ‖(W.map φ).coeff k‖
@@ -176,7 +176,7 @@ theorem monic_root_bound_of_lift : MonicRootBoundOfLift := by
           exact_mod_cast hFrame.1.trans Nat.lt_two_pow_self.le
       _ = 4 ^ g := by rw [← mul_pow]; norm_num
   have hcoeff : ∀ a, (q.coeff a).natAbs ≤ 4 ^ g := fun a => by
-    exact_mod_cast coeff_natAbs_le_of_bounded q (Nat.lt_succ_of_le hdeg) hVal2 a
+    exact_mod_cast nat_abs_coeff_le_of_unit_torus_bound q (Nat.lt_succ_of_le hdeg) hVal2 a
   have hsupp : q.support.card ≤ (g + 1) ^ g := by
     have hmaps : ∀ m ∈ q.support, (⇑m : τ → ℕ) ∈ Fintype.piFinset fun _ : τ => range (g + 1) :=
       fun m hm => Fintype.mem_piFinset.2 fun l => mem_range.2 (Nat.lt_succ_of_le

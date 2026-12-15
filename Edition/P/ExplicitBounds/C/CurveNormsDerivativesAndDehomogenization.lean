@@ -92,7 +92,7 @@ private theorem coeff_partial_derivative_apply (i : Fin 2) (G : (MvPolynomial (F
   · rw [notMem_support_iff.1 h, map_zero]
 
 private theorem coeff_eq_zero_of_gt_degree_bound {a N i : ℕ} {G : (MvPolynomial (Fin 2) R)[X]}
-    (hG : RingAdmissible a N G) (hi : N < i) : G.coeff i = 0 :=
+    (hG : WeightedMonicFormOverRing a N G) (hi : N < i) : G.coeff i = 0 :=
   coeff_eq_zero_of_natDegree_lt (hG.natDegree_eq ▸ hi)
 
 private theorem nat_cast_add_one_eq_constant (j : ℕ) :
@@ -116,7 +116,7 @@ theorem map_directional_derivative {S : Type} [CommRing S] (f : R →+* S)
     MvPolynomial.pderiv_map, map_natCast, map_one]
 
 theorem directional_derivative_coeff_zero {a N : ℕ} {G : (MvPolynomial (Fin 2) R)[X]}
-    (hG : RingAdmissible a N G) {α β : R} {lam : MvPolynomial (Fin 2) R} {i : ℕ} (hi : N ≤ i) :
+    (hG : WeightedMonicFormOverRing a N G) {α β : R} {lam : MvPolynomial (Fin 2) R} {i : ℕ} (hi : N ≤ i) :
     (directionalDerivative3 G α β lam).coeff i = 0 := by
   have hp (k : Fin 2) : MvPolynomial.pderiv k (G.coeff i) = 0 := by
     rcases hi.eq_or_lt with rfl | h
@@ -125,7 +125,7 @@ theorem directional_derivative_coeff_zero {a N : ℕ} {G : (MvPolynomial (Fin 2)
   simp [coeff_directional_derivative, hp, coeff_eq_zero_of_gt_degree_bound hG (Nat.lt_succ_of_le hi)]
 
 theorem directional_derivative_coeff_hom {a N : ℕ} {G : (MvPolynomial (Fin 2) R)[X]}
-    (hG : RingAdmissible a N G) (ha : 1 ≤ a) {lam : MvPolynomial (Fin 2) R}
+    (hG : WeightedMonicFormOverRing a N G) (ha : 1 ≤ a) {lam : MvPolynomial (Fin 2) R}
     (hLamLowerBound : lam.IsHomogeneous (a - 1)) (α β : R) (i : ℕ) :
     ((directionalDerivative3 G α β lam).coeff i).IsHomogeneous (a * N - 1 - a * i) := by
   rcases lt_or_ge i N with hi | hi
@@ -155,7 +155,7 @@ end
 section
 
 theorem admissible_map_to_field {R K : Type} [CommRing R] [Field K] {a N : ℕ}
-    {G : (MvPolynomial (Fin 2) R)[X]} (hG : RingAdmissible a N G) (φ : R →+* K) :
+    {G : (MvPolynomial (Fin 2) R)[X]} (hG : WeightedMonicFormOverRing a N G) (φ : R →+* K) :
     CoordDual a N (G.map (MvPolynomial.map φ)) where
   monic := hG.monic.map _
   deg := by rw [hG.monic.natDegree_map, hG.natDegree_eq]
@@ -172,7 +172,7 @@ end
 section
 variable {F : Type} [Field F] [NumberField F]
 
-theorem of_integral3 {a N : ℕ} {poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]} (hG : RingAdmissible
+theorem of_integral3 {a N : ℕ} {poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]} (hG : WeightedMonicFormOverRing
     a N poly4) :
     CoordDual a N (mapToField poly4) :=
   admissible_map_to_field hG _
@@ -183,7 +183,7 @@ section
 
 theorem of_map_injective2 {R S : Type} [CommRing R] [CommRing S] [Nontrivial S]
     {f : R →+* S} (hf : Function.Injective f) {a N : ℕ} {G : (MvPolynomial (Fin 2) R)[X]}
-    (h : RingAdmissible a N (G.map (MvPolynomial.map f))) : RingAdmissible a N G := by
+    (h : WeightedMonicFormOverRing a N (G.map (MvPolynomial.map f))) : WeightedMonicFormOverRing a N G := by
   have hinj := MvPolynomial.map_injective (σ := Fin 2) f hf
   refine ⟨?_, ?_, fun i hi => is_homogeneous_of_map_injective hf ?_⟩
   · have h1 : (G.map (MvPolynomial.map f)).leadingCoeff = 1 := h.monic
@@ -194,7 +194,7 @@ theorem of_map_injective2 {R S : Type} [CommRing R] [CommRing S] [Nontrivial S]
     exact h.coeffHomogeneous i hi
 
 theorem coeff_total_degree_le2 {R : Type} [CommRing R] {a N : ℕ}
-    {G : (MvPolynomial (Fin 2) R)[X]} (hG : RingAdmissible a N G) (i : ℕ) :
+    {G : (MvPolynomial (Fin 2) R)[X]} (hG : WeightedMonicFormOverRing a N G) (i : ℕ) :
     (G.coeff i).totalDegree ≤ a * N := by
   rcases le_or_gt i N with hi | hi
   · exact (hG.coeffHomogeneous i hi).totalDegree_le.trans (Nat.mul_le_mul_left a (Nat.sub_le N
@@ -206,7 +206,7 @@ end
 section
 variable {R : Type} [CommRing R]
 
-theorem support_index_and_degree_eq {a N i : ℕ} {G : (MvPolynomial (Fin 2) R)[X]} (hG : RingAdmissible
+theorem support_index_and_degree_eq {a N i : ℕ} {G : (MvPolynomial (Fin 2) R)[X]} (hG : WeightedMonicFormOverRing
     a N G)
     {m : Fin 2 →₀ ℕ} (hm : m ∈ (G.coeff i).support) : i ≤ N ∧ m 0 + m 1 = a * (N - i) := by
   rcases le_or_gt i N with hi | hi
@@ -214,7 +214,7 @@ theorem support_index_and_degree_eq {a N i : ℕ} {G : (MvPolynomial (Fin 2) R)[
   · simp [coeff_eq_zero_of_gt_degree_bound hG hi] at hm
 
 theorem degree_le_of_mem_support {a N : ℕ} {G : (MvPolynomial (Fin 2) R)[X]}
-    (hG : RingAdmissible a N G) (i : ℕ) {m : Fin 2 →₀ ℕ} (hm : m ∈ (G.coeff i).support) :
+    (hG : WeightedMonicFormOverRing a N G) (i : ℕ) {m : Fin 2 →₀ ℕ} (hm : m ∈ (G.coeff i).support) :
     m 0 + m 1 ≤ a * N :=
   (support_index_and_degree_eq hG hm).2 ▸ Nat.mul_le_mul_left a (Nat.sub_le N i)
 
@@ -228,7 +228,7 @@ theorem coeff_derivative2 {R : Type} [CommRing R] (G : (MvPolynomial (Fin 2) R)[
   rw [coeff_derivative, mul_comm, nat_cast_add_one_eq_constant]
 
 theorem derivative_coeff_isHomogeneous {R : Type} [CommRing R] {a N : ℕ}
-    {G : (MvPolynomial (Fin 2) R)[X]} (hG : RingAdmissible a N G) (i : ℕ) :
+    {G : (MvPolynomial (Fin 2) R)[X]} (hG : WeightedMonicFormOverRing a N G) (i : ℕ) :
     ((derivative G).coeff i).IsHomogeneous (a * (N - 1) - a * i) := by
   rw [coeff_derivative2]
   rcases lt_or_ge i N with hi | hi
@@ -238,7 +238,7 @@ theorem derivative_coeff_isHomogeneous {R : Type} [CommRing R] {a N : ℕ}
     exact MvPolynomial.isHomogeneous_zero _ _ _
 
 theorem derivative_coeff_zero_of_le {R : Type} [CommRing R] {a N : ℕ}
-    {G : (MvPolynomial (Fin 2) R)[X]} (hG : RingAdmissible a N G) (i : ℕ) (hi : N ≤ i) :
+    {G : (MvPolynomial (Fin 2) R)[X]} (hG : WeightedMonicFormOverRing a N G) (i : ℕ) (hi : N ≤ i) :
     (derivative G).coeff i = 0 := by
   rw [coeff_derivative2, coeff_eq_zero_of_gt_degree_bound hG (Nat.lt_succ_of_le hi), mul_zero]
 
@@ -246,7 +246,7 @@ theorem coeff_pderivCoeffs (i : Fin 2) (G : (hFLe3 K)[X]) (n : ℕ) :
     (coordWeight i G).coeff n = MvPolynomial.pderiv i (G.coeff n) :=
   coeff_partial_derivative_apply i G n
 
-private theorem of_homogeneous2 {a N : ℕ} {G : (hFLe3 K)[X]} (hG : CoordDual a N G) : RingAdmissible a N
+private theorem of_homogeneous2 {a N : ℕ} {G : (hFLe3 K)[X]} (hG : CoordDual a N G) : WeightedMonicFormOverRing a N
     G :=
   ⟨hG.monic, hG.deg, hG.hom⟩
 
@@ -262,7 +262,7 @@ section
 
 theorem resultant_isHomogeneous2 {K : Type} [Field K] {a N : ℕ} {G : (hFLe3 K)[X]} (hG : CoordDual a N G)
     (ha : 1 ≤ a) {lam : hFLe3 K} (hLamLowerBound : lam.IsHomogeneous (a - 1)) (α β : K) :
-    (upper_companion G (hFixSmul G α β lam)).IsHomogeneous (N * (a * N - 1)) := by
+    (upper_companion G (weightedDirectionalDerivative G α β lam)).IsHomogeneous (N * (a * N - 1)) := by
   refine upper_companion_is_homogeneous hG
     (directional_derivative_coeff_hom (of_homogeneous2 hG) ha hLamLowerBound α β) fun i hi => ?_
   refine directional_derivative_coeff_zero (of_homogeneous2 hG) (not_lt.1 fun h => ?_)
@@ -283,7 +283,7 @@ theorem discriminant_ne_zero3 {a N : ℕ} {G : (hFLe3 K)[X]} {α β : K} {lam : 
   have hNLeNProduct : N ≤ N * (a * N) := Nat.le_mul_of_pos_right N (Nat.mul_pos (by omega) (by omega))
   have e1 : a * N * (N - 1) = N * (a * N) - a * N := by rw [Nat.mul_sub_one, mul_comm N]
   have e2 : N * (a * N - 1) = N * (a * N) - N := Nat.mul_sub_one _ _
-  by_cases hCompanionZero : upper_companion G (hFixSmul G α β lam) = 0
+  by_cases hCompanionZero : upper_companion G (weightedDirectionalDerivative G α β lam) = 0
   · have h := hD.R (MvPolynomial.X 0 ^ (a * N * N)) (by rw [h0]; exact dvd_zero _)
       (by rw [hCompanionZero]; exact dvd_zero _)
     rw [MvPolynomial.totalDegree_X_pow, e1, mul_comm (a * N) N] at h
@@ -334,7 +334,7 @@ theorem specialized_coeff_dehomogenize (G : (MvPolynomial (Fin 2) R)[X]) (i j : 
   simp [Fin.prod_univ_two, algebraMap_eq]
 
 private theorem dehomogenized_coeff_degree_le {a N : ℕ} {G : (MvPolynomial (Fin 2) R)[X]}
-    (hG : RingAdmissible a N G) (i : ℕ) : ((dehomogenizeOverRing G).coeff i).natDegree ≤ a * (N
+    (hG : WeightedMonicFormOverRing a N G) (i : ℕ) : ((dehomogenizeOverRing G).coeff i).natDegree ≤ a * (N
         - i) := by
   refine natDegree_le_iff_coeff_eq_zero.2 fun j hj => ?_
   have h := specialized_coeff_dehomogenize G i j
@@ -346,7 +346,7 @@ private theorem dehomogenized_coeff_degree_le {a N : ℕ} {G : (MvPolynomial (Fi
   omega
 
 theorem dehomogenized_bidegree_bound {a N : ℕ} {G : (MvPolynomial (Fin 2) R)[X]}
-    (hG : RingAdmissible a N G) : HasBidegreeBound N (a * N) (dehomogenizeOverRing G) :=
+    (hG : WeightedMonicFormOverRing a N G) : HasBidegreeBound N (a * N) (dehomogenizeOverRing G) :=
   ⟨natDegree_map_le.trans hG.natDegree_eq.le, fun i =>
     (dehomogenized_coeff_degree_le hG i).trans (Nat.mul_le_mul_left a (Nat.sub_le N i))⟩
 
@@ -378,7 +378,7 @@ theorem eval_jointPolynomial {R : Type} [CommRing R] (G : (MvPolynomial (Fin 2) 
   fin_cases i <;> simp
 
 theorem totalDegree_jointPolynomial_le {R : Type} [CommRing R] [Nontrivial R] {a N : ℕ} (ha : 1 ≤ a)
-    {G : (MvPolynomial (Fin 2) R)[X]} (hG : RingAdmissible a N G) : (fiveVariableEmbedding
+    {G : (MvPolynomial (Fin 2) R)[X]} (hG : WeightedMonicFormOverRing a N G) : (fiveVariableEmbedding
         G).totalDegree ≤ a * N := by
   rw [fiveVariableEmbedding, eval₂_eq_sum_range, hG.natDegree_eq]
   refine (MvPolynomial.totalDegree_finsetSum _ _).trans (Finset.sup_le fun i hi => ?_)

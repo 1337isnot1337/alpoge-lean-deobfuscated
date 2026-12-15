@@ -12,7 +12,7 @@ open NumberField Polynomial D
 
 def baseSupplementStatement : Prop := ∀ a N d : ℕ, weightedCurveHeightBound a N d ((15 * a * N * d : ℝ) ^ (7 * 10 ^ 15 * d))
 
-def sourceSuperelliptic : Prop := ∀ N m d : ℕ, sourceSuperellipticCondition N m →
+def sourceSuperelliptic : Prop := ∀ N m d : ℕ, SuperellipticDegreeCondition N m →
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
     ∀ f : F[X], Squarefree f → f.natDegree = m → ∀ s t : F, s ^ N = f.eval t →
       StatementData.ht t ≤ (15 * (m + 1) * d : ℝ) ^ (10 ^ 16 * d) * (1 + sourceHU f + Real.log |(discr F : ℝ)|)

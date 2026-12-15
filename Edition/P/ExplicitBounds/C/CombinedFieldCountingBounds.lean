@@ -11,7 +11,7 @@ section
 namespace ArithBounds.CountingFieldsBounds2
 open CountingFields2 ArithBounds.CountingFieldsBounds2.UniformCountConsequences
 
-def AllCountsWith2 (C : ℕ → ℕ) : Prop :=
+def UniformFieldAndTorsionBounds (C : ℕ → ℕ) : Prop :=
     UnramifiedOutsideWith2 C ∧ DiscriminantMultiplicityWith2 C ∧ NearlyLinearWith2 C ∧
   MalleUpperWith2 C ∧ ClassGroupTorsionWith2 C
 

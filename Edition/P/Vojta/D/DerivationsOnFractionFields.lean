@@ -10,13 +10,13 @@ public import Mathlib
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.V.CenteredGaussianCombinations.finiteGenericRealizations.Derivation
+namespace ArithmeticCore.V.CenteredGaussianCombinations.FiniteImportedModelCover.Derivation
 open MvPolynomial
 
 section Chain
 variable {ι A : Type} [Fintype ι] [CommRing A] [Algebra ℚ A]
 
-theorem derivation_aeval_sum (D : Derivation ℚ A A) (x : ι → A) (q : MvPolynomial ι ℚ) :
+theorem derivation_aeval_eq_sum_pderiv6 (D : Derivation ℚ A A) (x : ι → A) (q : MvPolynomial ι ℚ) :
     D (aeval x q) = ∑ l, aeval x (pderiv l q) * D (x l) := by
   classical
   induction q using MvPolynomial.induction_on with
@@ -169,4 +169,4 @@ theorem derivation_eq_zero_of_vanish_on_image (hf : IsFractionPresented f) (E : 
 
 end Fraction
 
-end ArithmeticCore.V.CenteredGaussianCombinations.finiteGenericRealizations.Derivation
+end ArithmeticCore.V.CenteredGaussianCombinations.FiniteImportedModelCover.Derivation

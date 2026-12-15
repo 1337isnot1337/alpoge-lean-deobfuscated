@@ -24,20 +24,20 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.Coordinate
 section OrderedLevels
 variable [K : logT] {A : ArithmeticModel} {d : DegreeTheory A} {C : ℝ} {n C₀ : ℕ}
 
-theorem eventually_errorBound_mono {a a' c c' : ℕ} (ha : a' ≤ a) (hc : c ≤ c') : ∀ᶠ s : Sc in scaleFilter,
+theorem eventually_inv_log_pow_and_lam_pow_le {a a' c c' : ℕ} (ha : a' ≤ a) (hc : c ≤ c') : ∀ᶠ s : Sc in scaleFilter,
     s.invLogPow a ≤ s.invLogPow a' ∧ s.lam ^ c ≤ s.lam ^ c' := by
   filter_upwards [eventually_invPowers_pos_antitone, eventually_scale_pos] with s h₁ h₂
   exact ⟨h₁.2.1 ha, pow_le_pow_right₀ (by linarith [h₂.1, h₂.2.1]) hc⟩
 
 theorem HasBoundedInputLifts.mono {j a a' c c' : ℕ} (h : HasBoundedInputLifts d n C₀ j a c) (ha : a' ≤ a) (hc : c ≤ c') :
     HasBoundedInputLifts d n C₀ j a' c' := by
-  filter_upwards [h, eventually_errorBound_mono ha hc] with s H m 𝒮 V hV hb
+  filter_upwards [h, eventually_inv_log_pow_and_lam_pow_le ha hc] with s H m 𝒮 V hV hb
   obtain ⟨y, hy, hl⟩ := H 𝒮 V hV hb
   exact ⟨y, hy.mono le_rfl m.2, hl.mono m.1 m.1⟩
 
 theorem HasLinearBoxLiftBound.mono {C₁ : ℝ} {j a c c' : ℕ} (h : HasLinearBoxLiftBound d n C₀ C₁ j a c) (hc : c ≤ c') :
     HasLinearBoxLiftBound d n C₀ C₁ j a c' := by
-  filter_upwards [h, eventually_errorBound_mono (le_refl a) hc] with s H m 𝒮 z h₁ h₂ L hL
+  filter_upwards [h, eventually_inv_log_pow_and_lam_pow_le (le_refl a) hc] with s H m 𝒮 z h₁ h₂ L hL
   obtain ⟨y, hy, hl⟩ := H 𝒮 z h₁ h₂ L hL
   exact ⟨y, hy.mono le_rfl (by linarith [m.2]), hl⟩
 
@@ -52,7 +52,7 @@ theorem levelLiftExponent_add_eq (j : ℕ) : levelLiftExponent j + 1729 = 1729 *
 
 variable [Control (n : ℝ)] [Control (C₀ : ℝ)] [Control C]
 
-theorem exists_rat_approx_exponent_by_level (hA : d.DegreeEstimates C) (h₀ : 10 ≤ C₀) :
+theorem bounded_input_lifts_of_degree_estimates (hA : d.DegreeEstimates C) (h₀ : 10 ≤ C₀) :
     ∀ j ≤ n, ∀ a, 1755 ^ j * (a + 3) ≤ K.al → levelLiftExponent j ≤ K.be → HasBoundedInputLifts d n C₀ j a (levelLiftExponent j) := by
   intro j
   induction j with
@@ -74,7 +74,7 @@ theorem exists_rat_approx_exponent_by_level (hA : d.DegreeEstimates C) (h₀ : 1
     obtain ⟨hC5, f₅, hTwoAux⟩ := h₅ c₄ (by omega)
     exact (hTwoAux (k₄ (k₃ (k₂ hc)) (hc.mono (by omega) (by omega)))).mono le_rfl (by omega)
 
-theorem exists_approx_exponent_by_level (hA : d.DegreeEstimates C) (h₀ : 10 ≤ C₀) (C₁ : ℝ) [Control C₁] :
+theorem linear_box_lift_bound_of_degree_estimates (hA : d.DegreeEstimates C) (h₀ : 10 ≤ C₀) (C₁ : ℝ) [Control C₁] :
     ∀ j ≤ n, ∀ a, 1755 ^ j * (a + 12) ≤ K.al → levelLiftExponent j + 225 ≤ K.be → HasLinearBoxLiftBound d n C₀ C₁ j a (levelLiftExponent j + 224) := by
   intro j
   induction j with
@@ -86,7 +86,7 @@ theorem exists_approx_exponent_by_level (hA : d.DegreeEstimates C) (h₀ : 10 �
     have low : 1755 * a' + 21060 ≤ K.al := (Nat.le_mul_of_pos_left _ pos).trans (e ▸ haLe4)
     have hS : levelLiftExponent (j + 1) = 2 * levelLiftExponent j + 1729 := rfl
     obtain ⟨a, hFactorEq2, h⟩ := graded_approximation_succ hA h₀ C₁ hj a' (by omega)
-    have h₁ := exists_rat_approx_exponent_by_level hA h₀ (j + 1) hj a ((Nat.mul_le_mul_left _ (by omega)).trans haLe4) (by omega)
+    have h₁ := bounded_input_lifts_of_degree_estimates hA h₀ (j + 1) hj a ((Nat.mul_le_mul_left _ (by omega)).trans haLe4) (by omega)
     have h₂ := ih (Nat.le_of_lt hj) a ((Nat.mul_le_mul_left _ (by omega)).trans (e ▸ haLe4)) (by omega)
     obtain ⟨c, hCoeffEq7, hc⟩ := h (levelLiftExponent (j + 1)) (by omega)
     exact hCoeffEq7 ▸ hc h₁ (h₂.mono (by omega))
@@ -99,11 +99,11 @@ theorem eventually_level_bound (hA : d.DegreeEstimates C) (h₀ : 10 ≤ C₀) (
   have h₁ : 1755 ^ ((j : ℕ) + 1) ≤ 1755 ^ n := Nat.pow_le_pow_right (by norm_num) j.2
   have h₂ : 2 ^ ((j : ℕ) + 1) ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) j.2
   have h₃ := levelLiftExponent_add_eq ((j : ℕ) + 1)
-  exact (exists_approx_exponent_by_level hA h₀ C₁ (j + 1) j.2 5 (by omega) (by omega)).mono (by omega)
+  exact (linear_box_lift_bound_of_degree_estimates hA h₀ C₁ (j + 1) j.2 5 (by omega) (by omega)).mono (by omega)
 end OrderedLevels
 
 open Classical in
-def hasPrimeCombinationLifts {A : ArithmeticModel} (d : DegreeTheory A)
+def HasFiltrationApproximation {A : ArithmeticModel} (d : DegreeTheory A)
     (Q : ∀ (p : Nat.Primes) (n : ℕ) (η : ℝ) (Λ : Finset ℝ), CombinationSystem (p := p) (A.res p) n η Λ → Prop)
     (n C₀ : ℕ) (C₁ : ℝ) (b C : ℕ) (J : ℝ) : Prop :=
     ∀ Λ : Finset ℝ, (∀ l ∈ Λ, Real.log J ^ b / 2 ≤ l ∧ l ≤ Real.log J ^ b) →
@@ -124,11 +124,11 @@ def hasPrimeCombinationLifts {A : ArithmeticModel} (d : DegreeTheory A)
             dist (A.restrictValue p y) ((𝒥 p h h').comb (fun _ : Unit => E) fun q => if q.2 = (l, j) then 1 else 0) ≤
               2 * (Real.log J)⁻¹ ^ 5
 
-theorem prime_combination_lifts_of_params {A : ArithmeticModel} (d : DegreeTheory A) {C : ℝ} (h : d.DegreeEstimates C) {n C₀ m b c : ℕ} {C₁ J : ℝ} (h₀ : 10 ≤ C₀)
+theorem filtration_approximation_of_degree_estimates {A : ArithmeticModel} (d : DegreeTheory A) {C : ℝ} (h : d.DegreeEstimates C) {n C₀ m b c : ℕ} {C₁ J : ℝ} (h₀ : 10 ≤ C₀)
     (combinedGeneratorSystem : n ≤ m) (hCZeroLe : C₀ ≤ m) (hInConeAux : C₁ ≤ m) (hInCone : C ≤ m) (hb : 17 * 1755 ^ n + m + 5 ≤ b)
     (hc : 1729 * 2 ^ n ≤ c)
     (hT : 10 ^ 6 * ((m : ℝ) + 1) ^ 3 ≤ Real.log J) (hUpper : Real.log J ^ (b * c) ≤ J) :
-    hasPrimeCombinationLifts d (fun p _ _ _ 𝒥 => HasFrameApproximation (p := p) 𝒥) n C₀ C₁ b
+    HasFiltrationApproximation d (fun p _ _ _ 𝒥 => HasFrameApproximation (p := p) 𝒥) n C₀ C₁ b
       (max (b * c) (10 * ((n + 4) * C₀ + 21))) J := by
   have two : 1 ≤ 2 ^ n := Nat.one_le_two_pow
   let K : logT := ⟨m, b - 1, c, by omega, by omega⟩

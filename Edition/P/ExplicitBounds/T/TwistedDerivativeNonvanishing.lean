@@ -46,11 +46,11 @@ private theorem value_lift_homogeneous_scale {K : Type} [Field K] [Algebra F K] 
 private theorem value_lift_twisted_combination (K : Type) [Field K] [Algebra F K] (G : (hFLe3 F)[X]) (α β : F)
     (lam : hFLe3 F)
     (x y z : K) :
-    evalTernary (lift K (hFixSmul G α β lam)) x y z = algebraMap F K α * evalTernary (lift K (coordWeight 0 G)) x y z +
+    evalTernary (lift K (weightedDirectionalDerivative G α β lam)) x y z = algebraMap F K α * evalTernary (lift K (coordWeight 0 G)) x y z +
       algebraMap F K β * evalTernary (lift K (coordWeight 1 G)) x y z +
       MvPolynomial.eval ![x, z] (MvPolynomial.map (algebraMap F K) lam) * evalTernary
           (lift K (derivative G)) x y z := by
-  simp only [evalTernary, lift, hFixSmul, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C,
+  simp only [evalTernary, lift, weightedDirectionalDerivative, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C,
       Polynomial.eval₂_add,
     Polynomial.eval₂_mul, Polynomial.eval₂_C, MvPolynomial.map_C, MvPolynomial.eval_C]
 
@@ -77,7 +77,7 @@ theorem exists_nonvanishing_direction_at_branch_points [CharZero F] {N : ℕ} {G
         evalTernary (lift _ (derivative G)) x y z ≠ 0) :
     ∃ j : ℕ, j ≤ 2 * N ^ 3 ∧ ∀ x y z : AlgebraicClosure F, x ≠ 0 ∨ z ≠ 0 →
       MvPolynomial.eval ![x, z] (MvPolynomial.map (algebraMap F _) (upper_companion G (derivative G))) = 0 →
-      evalTernary (lift _ G) x y z = 0 → evalTernary (lift _ (hFixSmul G 1 j (MvPolynomial.C ((j : F) ^ 2)))) x y z
+      evalTernary (lift _ G) x y z = 0 → evalTernary (lift _ (weightedDirectionalDerivative G 1 j (MvPolynomial.C ((j : F) ^ 2)))) x y z
           ≠ 0 := by
   classical
   have : CharZero (AlgebraicClosure F) := charZero_of_injective_algebraMap
@@ -162,13 +162,13 @@ theorem exists_nonvanishing_direction_at_branch_points [CharZero F] {N : ℕ} {G
       exact MvPolynomial.isHomogeneous_zero _ _ _
   have hCoeffZeroAbove : ∀ i, N < i → G.coeff i = 0 := fun i hi =>
     Polynomial.coeff_eq_zero_of_natDegree_lt (by rw [hF.deg]; exact hi)
-  have hTransformedCoeffHom : ∀ i, ((hFixSmul G 1 (j : F) (MvPolynomial.C ((j : F) ^ 2))).coeff i).IsHomogeneous
+  have hTransformedCoeffHom : ∀ i, ((weightedDirectionalDerivative G 1 (j : F) (MvPolynomial.C ((j : F) ^ 2))).coeff i).IsHomogeneous
       (N - 1 - i) :=
     fun i => by
       have h := Curves2.directional_derivative_coeff_hom ⟨hF.monic, hF.deg, hF.hom⟩ le_rfl
         (MvPolynomial.isHomogeneous_C (Fin 2) ((j : F) ^ 2)) 1 (j : F) i
       rwa [show N - 1 - i = 1 * N - 1 - 1 * i by omega]
-  have hfz : ∀ i, N - 1 < i → (hFixSmul G 1 (j : F) (MvPolynomial.C ((j : F) ^ 2))).coeff i = 0 :=
+  have hfz : ∀ i, N - 1 < i → (weightedDirectionalDerivative G 1 (j : F) (MvPolynomial.C ((j : F) ^ 2))).coeff i = 0 :=
       fun i hi => by
     exact Curves2.directional_derivative_coeff_zero ⟨hF.monic, hF.deg, hF.hom⟩ (by omega)
   have hScaledEvalZero : evalTernary (lift _ G) (c * x) (c * y) (c * z) = 0 := by

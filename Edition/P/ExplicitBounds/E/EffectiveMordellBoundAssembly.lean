@@ -22,15 +22,15 @@ namespace ArithBounds.EffectiveMordell2
 open ArithmeticCore ArithmeticCore.EffectiveMordell2
 open NumberField PlaneModel2 FunctionFieldReduction
 
-theorem bounded_plane_models : boundedPolynomialDataReduction :=
-  height_bound_of_auxiliary_results conclusion_of_existence_witness exists_bounded_uniformizer_quotient
+theorem bounded_plane_models : BoundedWeightedModelReduction :=
+  weighted_model_of_auxiliary_results conclusion_of_existence_witness exists_bounded_uniformizer_quotient
     (auxiliary_function_of_local_bounds finite_place_bounds_and_integrality local_derivative_cancellation (pole_clearing_of_local_derivative local_derivative_cancellation) exists_bounded_uniformizer_quotient scaleCoordinates)
     exists_bounded_quotient_relation exists_shift_large_norm_denominator data_of_norm_denominator_bound
 
 theorem importedPlaneHeightTheorem : planeCurveHeightBound := by
-  intro d δ K _ _ i G H hd hG hLargeHeight hH P hP j
-  obtain ⟨N, hDegLeDelta, G', α, β, lam, hD, hS, hPoints⟩ := bounded_plane_models δ K i G H hG hLargeHeight hH
-  rw [hd] at hS hPoints
+  intro d δ K _ _ i G H hd hG hIrreducibleGenusAtLeastTwo hH P hP j
+  obtain ⟨N, hDegLeDelta, G', α, β, lam, hD, hS, hPointHeightAlternatives⟩ := bounded_plane_models δ K i G H hG hIrreducibleGenusAtLeastTwo hH
+  rw [hd] at hS hPointHeightAlternatives
   have hT := base_supplement_statement (28 * δ ^ 9) N d K hd G' α β lam hD
   have hOneLeD : 1 ≤ d := hd ▸ Module.finrank_pos
   have hδ : (2 : ℝ) ≤ δ := by exact_mod_cast hD.N2.trans hDegLeDelta
@@ -61,11 +61,11 @@ theorem importedPlaneHeightTheorem : planeCurveHeightBound := by
   have hProductNonneg : (0 : ℝ) ≤ 15 * ((28 * δ ^ 9 : ℕ) : ℝ) * N * d := by positivity
   have hY := (pow_le_pow_left₀ hProductNonneg hsize e).trans_eq (pow_mul _ _ _).symm
   have hB := (pow_le_pow_left₀ hProductNonneg hsize f).trans_eq (pow_mul _ _ _).symm
-  generalize ((δ : ℝ) * d + 2) ^ 200 = c at hc hS hPoints
-  generalize ((δ : ℝ) + 2) ^ 6 = c' at hc' hPoints
+  generalize ((δ : ℝ) * d + 2) ^ 200 = c at hc hS hPointHeightAlternatives
+  generalize ((δ : ℝ) + 2) ^ 6 = c' at hc' hPointHeightAlternatives
   generalize (15 * ((28 * δ ^ 9 : ℕ) : ℝ) * N * d : ℝ) = Y at hT hY hB hProductNonneg
   generalize (15 * δ * d : ℝ) = X at hX hc hc' hY hB ⊢
-  rcases hPoints P hP j with h | ⟨s, t, hst, h⟩
+  rcases hPointHeightAlternatives P hP j with h | ⟨s, t, hst, h⟩
   · exact (h.trans (mul_le_mul (hc.trans (pow_le_pow_right₀ (by linarith) (by omega)))
       (by linarith) (by linarith) (by positivity))).trans (le_add_of_nonneg_right (by positivity))
   · exact transfer hX hHNonneg hL (pow_nonneg hProductNonneg e) hY hB he hf
