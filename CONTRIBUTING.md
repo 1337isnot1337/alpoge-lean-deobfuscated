@@ -84,6 +84,13 @@ lake exe cache get Mathlib.Computability.Partrec $(grep -rh '^import Mathlib\.' 
 python3 scripts/check_mordell.py ARCHIVE_DIR
 ```
 
+For [counting number fields and class-group torsion](ClassGroupsAndFields.lean), the archive replay compares the definitions, the published statement and each translated reduction. Omit `ARCHIVE_DIR` for a standalone build and axiom check.
+
+```sh
+lake exe cache get $(grep -rh '^import Mathlib\.' ClassGroupsAndFields | cut -d' ' -f2 | sort -u)
+python3 scripts/check_classgroups.py ARCHIVE_DIR
+```
+
 Give the revision, commands and outcome in your pull request. If a build failed, include the first error. Clearly marked uncompiled drafts and documentation changes are welcome. A successful build of a conditional result still leaves its hypotheses to prove.
 
 Keep original author credit and link the exact upstream declaration. See [NOTICE](NOTICE) for the scope of Apache-2.0.
