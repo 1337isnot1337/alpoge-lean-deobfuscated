@@ -6,7 +6,7 @@
 
 ## What has Lean checked?
 
-**Entry checks** · **11 of 41 statements** checked in full · [13 of 56 entries](EntryPoints/README.md#results)
+**Entry checks** · **11 of 41 statements** checked in full · [14 of 56 entries](EntryPoints/README.md#results)
 
 ![Published statements with every part checked](.github/statement-progress.svg)
 
@@ -16,7 +16,7 @@ Some statements have several parts. We count a statement only when **every part*
 
 ![Renamed proof library compiled with Lean](.github/edition-progress.svg)
 
-**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 673 whole-file translations · [630 checked translations](VERIFICATION.md) · 43 drafts remaining
+**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 673 whole-file translations · [631 checked translations](VERIFICATION.md) · 42 drafts remaining
 
 ![Checked teaching translations](.github/teaching-progress.svg)
 
