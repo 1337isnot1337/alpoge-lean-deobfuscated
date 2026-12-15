@@ -1,6 +1,6 @@
 /- Reading edition
-Combines an independent sum decomposition, an extension of independence and numerical
-prime parameter bounds to establish the lifting family.
+Build the first column from a fixed point approximation, then pass to successor columns.
+The diagonal estimate and level induction turn these approximations into a family of lifts.
 -/
 
 import P.Arithmetic.P.PreliminaryLevelApproximationFramework
@@ -68,29 +68,29 @@ namespace ArithmeticCore.E.PrimeLifting
 open ArithmeticCore.E.PreliminaryApproximation
 
 theorem provide_lifts : LiftFamily := by
-  have hBase : IndependentSumSplit := split_independent_sum
-  have hExtend : IndependentExtension := extend_independence
+  have hIndependentSumSplit : IndependentSumSplit := split_independent_sum
+  have hExtendIndependence : IndependentExtension := extend_independence
   have hPrimeParameters : PrimeParameterBounds := prime_parameter_bounds
   have hScaleBounds : ScaleBounds := scale_bounds
   have hPreBounds : PreTransformBounds := pre_bounds_of_addition pre_addition
-  have hBoxAvg : BoxAverageEstimate := box_average_estimate (coordinate_average hBase extract_constant_term
+  have hBoxAverage : BoxAverageEstimate := box_average_estimate (coordinate_average hIndependentSumSplit extract_constant_term
       line_average_distance) shifted_box_estimate
-  have hBoxConsequence : EnergyStep := energy_step choose_samples hPrimeParameters hScaleBounds hBoxAvg
+  have hEnergyStep : EnergyStep := energy_step choose_samples hPrimeParameters hScaleBounds hBoxAverage
   have hApproximateFixedPoint : ApproximateFixedPoint :=
-      find_approximate_fixed_point hPrimeParameters hScaleBounds initialize_box hBoxConsequence
-  have hExtensionAux : RationalApproximation := rational_approximation hPrimeParameters hScaleBounds hExtend
-      (evaluate_independent_input hExtend)
-  have hApproxAux : InitialColumn := initial_column hPrimeParameters hScaleBounds hApproximateFixedPoint
-      (initial_box_comparison hBase) choose_model hExtensionAux
+      find_approximate_fixed_point hPrimeParameters hScaleBounds initialize_box hEnergyStep
+  have hRationalApproximation : RationalApproximation := rational_approximation hPrimeParameters hScaleBounds hExtendIndependence
+      (evaluate_independent_input hExtendIndependence)
+  have hInitialColumn : InitialColumn := initial_column hPrimeParameters hScaleBounds hApproximateFixedPoint
+      (initial_box_comparison hIndependentSumSplit) choose_model hRationalApproximation
     compare_model_to_reference compare_approximation_to_model diagonal_identity
   have hIteratedPreEstimate : IteratedPreEstimate :=
     iterate_pre single_pre_step hPreBounds (preserve_relation_under_pre pre_addition hPreBounds) commute_pre_and_scaling
-  have hPrimeApproxAux : SuccessorColumn := successor_column hPrimeParameters hScaleBounds
-      (combine_adjacent_models hPrimeParameters hScaleBounds hExtend preserve_distance_under_projection) hExtensionAux
+  have hSuccessorColumn : SuccessorColumn := successor_column hPrimeParameters hScaleBounds
+      (combine_adjacent_models hPrimeParameters hScaleBounds hExtendIndependence preserve_distance_under_projection) hRationalApproximation
     choose_fourth_term control_fourth_term choose_intermediate_model hIteratedPreEstimate transfer_model_error
-        (scaled_model_estimates hExtend) choose_model compare_approximation_to_model compare_scaled_model
+        (scaled_model_estimates hExtendIndependence) choose_model compare_approximation_to_model compare_scaled_model
   have hDiagonalApproximation : DiagonalApproximation := approximation_on_diagonal hPrimeParameters hScaleBounds compare_scales
-  exact @assemble_lifts hPrimeParameters hApproxAux hPrimeApproxAux hDiagonalApproximation half_scale_distance
+  exact @assemble_lifts hPrimeParameters hInitialColumn hSuccessorColumn hDiagonalApproximation half_scale_distance
       choose_test_family tail_distance level_induction_of_width_params adjacent_level_order line_norm_bounds
       parameters_at_each_prime
     approximate_weighted_points reduction_distance control_sum_defect two_point_identities normalized_average_distance

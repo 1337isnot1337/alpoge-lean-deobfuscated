@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes the discretization, box defect, adjusted section degree, section defect and
-good reduction bounds for a degree theory, each with an explicit numerical constant.
+Bound discretization via the Gaussian fourth moment. A box defect bound of 96 and section
+degree estimates with constant 90 supply the remaining inputs for the degree argument.
 -/
 
 import P.Auxiliary.A.AdjustedHeightAndLocalDefectBounds

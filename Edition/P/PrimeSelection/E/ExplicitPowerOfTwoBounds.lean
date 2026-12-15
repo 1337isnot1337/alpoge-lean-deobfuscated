@@ -1,7 +1,7 @@
 /- Reading edition
-Bounds the tail parameter and the main lift scale bound by explicit powers of two, using
-elementary inequalities on products, powers and sums, then derives the tower estimate for
-the envelope cutoff.
+Control the square of the logarithmic radius by a linear function of the exponent.
+Bound the auxiliary height above and below by powers of two, then use these estimates
+to prove the height bound needed for the prime-selection cutoff.
 -/
 
 import P.PrimeSelection.L.LiftBoundReductionStatements
@@ -12,7 +12,7 @@ section BasicProperties
 variable {x y a b : ℕ}
 private theorem mul_le_two_pow_add (h : x ≤ 2 ^ a) (h' : y ≤ 2 ^ b) : x * y ≤ 2 ^ (a + b) :=
   (Nat.mul_le_mul h h').trans_eq (pow_add 2 a b).symm
-private theorem pow_le_two_pow_mul2 (h : x ≤ 2 ^ a) (k : ℕ) : x ^ k ≤ 2 ^ (a * k) :=
+private theorem pow_le_two_pow_mul_of_le (h : x ≤ 2 ^ a) (k : ℕ) : x ^ k ≤ 2 ^ (a * k) :=
   (Nat.pow_le_pow_left h k).trans_eq (pow_mul 2 a k).symm
 private theorem le_two_pow_of_le (h : x ≤ 2 ^ a) (hab : a ≤ b) : x ≤ 2 ^ b := h.trans (Nat.pow_le_pow_right two_pos hab)
 private theorem add_le_two_pow_succ (h : x ≤ 2 ^ a) (h' : y ≤ 2 ^ b) (hab : b ≤ a) : x + y ≤ 2 ^ (a + 1) := by
@@ -55,13 +55,13 @@ theorem auxiliaryHeight_upper {c n E j : ℕ} (hj : 2 ≤ j) (hc : c ≤ 2 ^ 17 
     (Nat.mul_le_mul (Nat.mul_le_mul_right _ (Nat.mul_le_mul hc hl)) hd).trans_eq (by ring)
   have h₂ : 128 * n ^ 3 * logRadius (c * n) ^ 2 * (c * n) ^ 4 * E ^ 4 ≤ 2 ^ (30804 * (j * n)) :=
     le_two_pow_of_le (mul_le_two_pow_add (mul_le_two_pow_add (mul_le_two_pow_add (mul_le_two_pow_add (show 128 ≤
-        2 ^ 7 by norm_num) (pow_le_two_pow_mul2 hn'.le 3))
-      (hd.trans Nat.lt_two_pow_self.le)) (pow_le_two_pow_mul2 hb 4)) (pow_le_two_pow_mul2 hE 4)) (by omega)
+        2 ^ 7 by norm_num) (pow_le_two_pow_mul_of_le hn'.le 3))
+      (hd.trans Nat.lt_two_pow_self.le)) (pow_le_two_pow_mul_of_le hb 4)) (pow_le_two_pow_mul_of_le hE 4)) (by omega)
   have h₃ : 30804 * (j * n) * (c * n) ≤ 2 ^ 17 * (30804 * (j * n * (j * n))) :=
     (Nat.mul_le_mul_left _ (Nat.mul_le_mul_right n hc)).trans_eq (by ring)
   have h₄ : 0 < j * n * (j * n) := by positivity
   refine le_two_pow_of_le (mul_le_two_pow_add (mul_le_two_pow_add (show 4 ≤ 2 ^ 2 by norm_num)
-      (Nat.pow_le_pow_right two_pos h₁)) (pow_le_two_pow_mul2 h₂ _)) ?_
+      (Nat.pow_le_pow_right two_pos h₁)) (pow_le_two_pow_mul_of_le h₂ _)) ?_
   have e : (160 * j + 31517) * (j * n * (j * n)) = (160 * j + 712) * (j * n * (j * n)) + 30805 * (j * n * (j * n)) := by
     ring
   omega
@@ -85,7 +85,7 @@ theorem height_bound : HeightBound := by
   rw [ha]
   rw [mul_assoc] at hk
   have hMulSixtyFiveLe : j * 65 ≤ j * n := Nat.mul_le_mul_left j hn
-  have hKPowBound := pow_le_two_pow_mul2 hk 8
+  have hKPowBound := pow_le_two_pow_mul_of_le hk 8
   have hX : 2 * (1000 * k ^ 8) + 2 ≤ 2 ^ (385 * (j * n)) :=
     le_two_pow_of_le (add_le_two_pow_succ (mul_le_two_pow_add (show 2 ≤ 2 ^ 1 by norm_num) (mul_le_two_pow_add
         (show 1000 ≤ 2 ^ 10 by norm_num) hKPowBound))
@@ -94,9 +94,9 @@ theorem height_bound : HeightBound := by
     have h₁ : (2 * 2 + 3) * a * n ≤ 126210 * (j * n) :=
       (Nat.mul_le_mul_right n (show (2 * 2 + 3) * a ≤ 126210 * j by omega)).trans_eq (mul_assoc _ _ _)
     have h₂ : (4 * 2 + 14) * ((2 * 2 + 3) * a * n) + 10 * (2 + 2) ≤ 2776621 * (j * n) := by omega
-    exact le_two_pow_of_le (pow_le_two_pow_mul2 hX _) ((Nat.mul_le_mul_left _ h₂).trans_eq (by ring))
+    exact le_two_pow_of_le (pow_le_two_pow_mul_of_le hX _) ((Nat.mul_le_mul_left _ h₂).trans_eq (by ring))
   have hD := auxiliaryHeight_upper (c := (2 * 2 + 3) * a) (E := inputScale 2 (1000 * k ^ 8)) hj (by omega) hn hn'
-    (le_two_pow_of_le (pow_le_two_pow_mul2 hX (4 * 2 + 12)) (by omega))
+    (le_two_pow_of_le (pow_le_two_pow_mul_of_le hX (4 * 2 + 12)) (by omega))
   have hD' := auxiliaryHeight_lower (c := (2 * 2 + 3) * a) (n := n) (E := inputScale 2 (1000 * k ^ 8))
     (by omega) (by omega) (Nat.pow_pos (by omega))
   generalize AbcCriteria.amplificationFactor a 2 n (1000 * k ^ 8) = R at *
@@ -107,12 +107,12 @@ theorem height_bound : HeightBound := by
   rw [show (160 * j + 31517) * (j * n * (j * n)) = 160 * (j * (j * n * (j * n))) + 31517 * (j * n * (j * n)) by ring] at hD
   generalize j * n * (j * n) = U at *
   have hm : (R + 1) * D ^ 2 ≤ 2 ^ (41943040 * (j * U + 300 * U)) := le_two_pow_of_le (mul_le_two_pow_add
-      (add_one_le_two_pow_succ hR) (pow_le_two_pow_mul2 hD 2)) (by omega)
+      (add_one_le_two_pow_succ hR) (pow_le_two_pow_mul_of_le hD 2)) (by omega)
   have hGrowthAtScaledInput := (hL _ (hD'.trans ((Nat.le_self_pow two_ne_zero D).trans (Nat.le_mul_of_pos_left _ R.succ_pos)))).trans
-    (pow_le_two_pow_mul2 hm K)
+    (pow_le_two_pow_mul_of_le hm K)
   have hW : j * U + 300 * U ≤ (j * U + 300 * U) * K := Nat.le_mul_of_pos_right _ hK
   rw [mul_assoc] at hGrowthAtScaledInput
-  refine le_two_pow_of_le (add_le_two_pow_succ (pow_le_two_pow_mul2 (mul_le_two_pow_add (mul_le_two_pow_add
+  refine le_two_pow_of_le (add_le_two_pow_succ (pow_le_two_pow_mul_of_le (mul_le_two_pow_add (mul_le_two_pow_add
       (show 10 ^ 4 ≤ 2 ^ 14 by norm_num) hKPowBound)
     (add_one_le_two_pow_succ (mul_le_two_pow_add (add_one_le_two_pow_succ hGrowthAtScaledInput) hR))) 2)
         (show 2 ≤ 2 ^ 1 by norm_num) (by omega)) ?_

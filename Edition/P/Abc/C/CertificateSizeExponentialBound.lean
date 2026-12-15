@@ -1,6 +1,6 @@
 /- Reading edition
-Combines bounds on the depth exponent, an auxiliary size parameter and the polynomial
-elimination certificate degree to establish the required size estimate.
+Bound the ambient degree and the elimination certificate degree by powers of two.
+Together they give size j ≤ 2 ^ (48 * j * (depth j + 1)) for j ≥ 2.
 -/
 
 import P.Abc.P.ParameterChoiceExports

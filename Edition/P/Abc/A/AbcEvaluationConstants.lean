@@ -88,7 +88,7 @@ private theorem log_abs_u_le_height_add (hc : IsCoprime p.1 p.2) (hp : E.IsAdapt
     (by simpa only [Int.cast_abs, Int.cast_mul, Int.cast_natCast, Int.cast_two] using
           (Int.cast_le (R := ℝ)).2 le)
 
-private theorem pairwise_exists_bounded_common_multiple (hc : IsCoprime p.1 p.2) : Pairwise fun v w => ∃ D : ℤ, D ≠ 0 ∧
+private theorem pairwise_exists_bounded_multiple_of_common_divisors (hc : IsCoprime p.1 p.2) : Pairwise fun v w => ∃ D : ℤ, D ≠ 0 ∧
     Real.log |(D : ℝ)| ≤ 2 * Real.log (2 * E.H) ∧ ∀ m, m ∣ E.u v p → m ∣ E.u w p → m ∣ D
         := fun v w h => by
   have ne : E.mappedLift v 0 0 * E.mappedLift w 0 1 - E.mappedLift v 0 1 * E.mappedLift w 0 0 ≠ 0 := fun e =>
@@ -113,7 +113,7 @@ private theorem exists_disjoint_eval_primes_with_log_bounds (hc : IsCoprime p.1 
         A.auxiliary_structure_of_components (E.u v p) y z + k * (2 * Real.log (2 * E.H)) * (norm2 z.center2 * norm2 y.center2) := by
   classical
   obtain ⟨𝔓, 𝔔, hd, h⟩ := IntegralEvaluation.exists_disjoint_prime_factor_split (IntegralEvaluation.u_ne_zero_of_adapted E hp)
-    (mul_nonneg zero_le_two (log_two_mul_nat_nonneg E.H)) (pairwise_exists_bounded_common_multiple E hc)
+    (mul_nonneg zero_le_two (log_two_mul_nat_nonneg E.H)) (pairwise_exists_bounded_multiple_of_common_divisors E hc)
   refine ⟨𝔓, hd, fun v => ?_⟩
   obtain ⟨decomp, mem, hBound⟩ := h v
   have all : ∀ ℓ : Nat.Primes, ((ℓ : ℕ) : ℤ) ∣ E.u v p → ℓ ∈ 𝔓 v ∪ 𝔔 v := fun ℓ hℓ =>
@@ -166,12 +166,12 @@ private theorem centered_norm_sq_lower_estimate (hp : E.IsAdapted (intPairToRat 
   linarith
 end Branching
 
-theorem _root_.ArithBounds.Abc.ExplicitConstants.evaluation_bound_of_components {C₁ C₂ C : ℝ} (indicatorWeight :
+theorem _root_.ArithBounds.Abc.ExplicitConstants.evaluation_bound_of_components {C₁ C₂ C : ℝ} (hAdjustedSectionBound :
     d.AdjustedSectionDegreeBound C₁)
     (h₁ : 0 ≤ C₁) (star : d.DisjointPrimeEvaluationBound C₂) (h₂ : 0 ≤ C₂) (hC : 8 * C₁ + C₂ ≤ C) :
     d.EvaluationDegreeBound C := by
   intro k E p hc hp
-  have low := (AdjustedSectionDegreeBound.adjusted_degree_lower_bound (h := indicatorWeight)) E (LocalPointData.triv A)
+  have low := (AdjustedSectionDegreeBound.adjusted_degree_lower_bound (h := hAdjustedSectionBound)) E (LocalPointData.triv A)
   have main := (star E p (LocalPointData.triv A) (fun _ => ∅) hc hp
       (fun _ _ _ => by simp) fun _ => by simp).1
   have height := mul_nonneg (Real.log_natCast_nonneg (max p.1.natAbs p.2.natAbs))
@@ -196,7 +196,7 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.evaluation_bound_of_components 
 theorem _root_.ArithBounds.Abc.ExplicitConstants.evaluation_bound_holds {C : ℝ} (hC : 8 * 90 +
     200 ≤ C) :
     d.EvaluationDegreeBound C :=
-  ArithBounds.Abc.ExplicitConstants.evaluation_bound_of_components d (indicatorWeight :=
+  ArithBounds.Abc.ExplicitConstants.evaluation_bound_of_components d (hAdjustedSectionBound :=
       ArithBounds.Abc.ExplicitConstants.adjusted_section_bound_holds d
       (le_refl (90 :
           ℝ))) (h₁ := by norm_num) (star :=
@@ -208,7 +208,7 @@ private theorem combined_log_terms_le_bound {C C₁ C₂ : ℝ} (h₁ : 0 ≤ C�
     4 * C₁ * ((k * R : ℕ) ^ 2 * Real.log (2 * H) + (k * R : ℕ) ^ 2 * Real.log (2 * (k * R : ℕ))) +
       C₂ * (k * R : ℕ) ^ 2 * Real.log (2 * (k * R : ℕ)) + 10 *
           (k ^ 3 * R ^ 2 * Real.log (2 * H)) ≤ evaluationError C k R H := by
-  have ResidueVector : (k : ℝ) ^ 2 ≤ k ^ 3 := by
+  have hSquareLeCube : (k : ℝ) ^ 2 ≤ k ^ 3 := by
     rw [pow_succ _ 2, sq]
     exact_mod_cast Nat.mul_le_mul_right k (Nat.le_mul_self k)
   have X := mul_nonneg (sq_nonneg (R : ℝ)) (log_two_mul_nat_nonneg H)
@@ -217,9 +217,9 @@ private theorem combined_log_terms_le_bound {C C₁ C₂ : ℝ} (h₁ : 0 ≤ C�
   rw [evaluationError, mul_assoc 2 (k : ℝ)]
   rw [Nat.cast_mul] at Y ⊢
   linarith [mul_le_mul_of_nonneg_right hC X', mul_le_mul_of_nonneg_right hC Y, mul_nonneg h₂ X',
-    mul_le_mul_of_nonneg_right ResidueVector (mul_nonneg h₁ X)]
+    mul_le_mul_of_nonneg_right hSquareLeCube (mul_nonneg h₁ X)]
 
-theorem _root_.ArithBounds.Abc.ExplicitConstants.local_bounds_of_components {C₁ C₂ C : ℝ} (indicatorWeight :
+theorem _root_.ArithBounds.Abc.ExplicitConstants.local_bounds_of_components {C₁ C₂ C : ℝ} (hAdjustedSectionBound :
     d.AdjustedSectionDegreeBound C₁)
     (h₁ : 0 ≤ C₁) (star : d.DisjointPrimeEvaluationBound C₂) (h₂ : 0 ≤ C₂) (hC : 4 * C₁ + C₂ + 10 ≤ C) :
     d.LocalEvaluationBounds C := by
@@ -228,7 +228,7 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.local_bounds_of_components {C�
   obtain ⟨𝔓, hd, share⟩ := exists_disjoint_eval_primes_with_log_bounds E hc hp
   obtain ⟨fin, inf⟩ := star E p ν 𝔓 hc hp hd fun v =>
     Finset.disjoint_left.2 fun ℓ hℓ hlMem => hν ℓ hlMem v ((share v).1 ℓ hℓ)
-  have low := (AdjustedSectionDegreeBound.adjusted_degree_lower_bound (h := indicatorWeight)) E ν
+  have low := (AdjustedSectionDegreeBound.adjusted_degree_lower_bound (h := hAdjustedSectionBound)) E ν
   have err := degree2 ▸ combined_log_terms_le_bound h₁ h₂ hC k R E.H
   have hLogTwoH := log_two_mul_nat_nonneg E.H
   have hProdLe : ∀ v, norm2 (E.z v).center2 * norm2 (E.eval2 (intPairToRat p)).center2 ≤ k * R ^ 2 := fun v => by
@@ -271,11 +271,11 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.local_bounds_of_components {C�
       (IntegralEvaluation.u_ne_zero_of_adapted E hp v)
       (E.eval2 (intPairToRat p)) (E.z v))
     have err := combined_log_terms_le_bound (C := C) le_rfl le_rfl (by linarith) k R E.H
-    have ResidueVector : (k : ℝ) ≤ k ^ 3 := by exact_mod_cast Nat.le_self_pow three_ne_zero k
+    have hLinearLeCube : (k : ℝ) ≤ k ^ 3 := by exact_mod_cast Nat.le_self_pow three_ne_zero k
     have X := mul_nonneg (sq_nonneg (R : ℝ)) hLogTwoH
     linarith [mul_le_mul_of_nonneg_right (log_abs_u_le_height_add E hc hp v)
         (mul_nonneg (normOf_nonneg (E.z v).center2) (normOf_nonneg (E.eval2 (intPairToRat p)).center2)),
-      mul_le_mul_of_nonneg_left (hProdLe v) hLogTwoH, mul_le_mul_of_nonneg_right ResidueVector X,
+      mul_le_mul_of_nonneg_left (hProdLe v) hLogTwoH, mul_le_mul_of_nonneg_right hLinearLeCube X,
       mul_nonneg (pow_nonneg k.cast_nonneg 3) X]
   ·
     have node : ht p = Real.log |(E.u v₀ p : ℝ)| + Real.log |((p.2 / p.1 : ℚ) : ℝ)| := by
@@ -300,7 +300,7 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.local_bounds_of_components {C�
 theorem _root_.ArithBounds.Abc.ExplicitConstants.local_bounds_holds {C : ℝ} (hC : 4 * 90 +
     200 + 10 ≤ C) :
     d.LocalEvaluationBounds C :=
-  ArithBounds.Abc.ExplicitConstants.local_bounds_of_components d (indicatorWeight :=
+  ArithBounds.Abc.ExplicitConstants.local_bounds_of_components d (hAdjustedSectionBound :=
       ArithBounds.Abc.ExplicitConstants.adjusted_section_bound_holds d
       (le_refl (90 :
           ℝ))) (h₁ := by norm_num) (star :=

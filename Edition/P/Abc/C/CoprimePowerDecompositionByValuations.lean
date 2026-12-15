@@ -1,6 +1,6 @@
 /- Reading edition
-Uses bounds for quotients of prime valuations by rounded divisors to construct a coprime
-power decomposition of a positive integer.
+Group primes by the quotient of their valuation v by q = ⌈v/r⌉. The quotient is at most r.
+The remainder gives the residual factor in the coprime power decomposition.
 -/
 
 import P.Abc.A.AuxiliaryPolynomialExports
@@ -10,7 +10,7 @@ open scoped BigOperators
 namespace ArithBounds.Abc.TwoStageMethod
 open ArithmeticCore
 
-private lemma valuation_partition_bounds (v r : ℕ) (hWitness : 0 < v) (hr : 0 < r) :
+private lemma valuation_partition_bounds (v r : ℕ) (hvPos : 0 < v) (hr : 0 < r) :
     1 ≤ v / ((v + r - 1) / r) ∧ v / ((v + r - 1) / r) ≤ r ∧
       (v + r - 1) / r * (v / ((v + r - 1) / r)) ≤ v ∧
       (1 - 2 / (r : ℝ)) * v - 1 ≤
@@ -54,7 +54,7 @@ theorem factorization_data : CoprimePowerDecomposition := by
   intro x r hx hr
   classical
   set S := x.primeFactors with hS
-  set v := x.factorization with hWitness
+  set v := x.factorization with factorization_eq
   set q : ℕ → ℕ := fun p => (v p + r - 1) / r with hq
   set k : ℕ → ℕ := fun p => v p / q p with hk
   set c : ℕ → Fin r := fun p => ⟨min (k p - 1) (r - 1), by omega⟩ with hc

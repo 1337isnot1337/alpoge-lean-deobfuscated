@@ -1,6 +1,6 @@
 /- Reading edition
-Converts a lower bound on the triple base-two logarithm of c into a double exponential
-bound on log c for the logarithmic gap reduction.
+Choose j by rounding down a rescaled triple logarithm of c. For j ≥ 2 the cutoff lies
+below log c. For smaller j the gap estimate follows directly from nonnegativity of log R.
 -/
 
 import P.Abc.P.ParameterChoiceExports

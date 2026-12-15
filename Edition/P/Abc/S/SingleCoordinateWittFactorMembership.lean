@@ -1,6 +1,6 @@
 /- Reading edition
-Defines a substitution retaining one of two Witt variables in a chosen slot among three
-and uses evaluation compatibility to establish factor membership.
+Embed one Witt coordinate into a chosen slot. Split the Taylor expansion at weight one
+to place its terms in the relation space or the required powers of the parameters.
 -/
 
 import P.Abc.A.AuxiliaryPolynomialExports

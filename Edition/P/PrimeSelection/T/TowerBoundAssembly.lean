@@ -1,7 +1,7 @@
 /- Reading edition
-Combines span, length, localization and transfer reductions to prove a prime selection
-bound for the envelope, and specializes log gap and natural inequality statements to
-explicit tower exponents.
+Grid extension, an auxiliary estimate and a uniform rule bound yield uniform prime selection.
+Given the resulting radical bound above a controlled cutoff, recover the explicit tower in
+rational abc and the logarithmic gap estimate with constants 12 and 78.
 -/
 
 import P.PrimeSelection.L.LiftBoundReductionStatements
@@ -32,12 +32,12 @@ def CutoffReduction : Prop := AbcCriteria.SizeBound → HeightBound → CutoffBo
 
 theorem assemble_uniform_bound
     (span : PolynomialElimination.GridExtension PolynomialElimination.gridBound)
-    (hBaseProperty : AuxiliaryEstimate auxiliaryHeight)
+    (hAuxiliaryEstimate : AuxiliaryEstimate auxiliaryHeight)
     (deriveLengthBound : scaleToLengthReduction) (loc : lengthToSelectionReduction)
     (selectPrimeOfVanishing : AbcCriteria.PrimeSelectionOfNullVanishing)
     {L : ℕ → ℕ → ℕ} (rule : UniformRuleLiftBound L) :
     AbcCriteria.UniformBound PrimeSelectionBound (enlargeGrowth L) :=
-  selectPrimeOfVanishing _ (loc span _ (deriveLengthBound hBaseProperty L rule))
+  selectPrimeOfVanishing _ (loc span _ (deriveLengthBound hAuxiliaryEstimate L rule))
 
 section
 variable (hAboveCutoff : ∀ j, 2 ≤ j →

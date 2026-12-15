@@ -1,6 +1,6 @@
 /- Reading edition
-Combines coefficient and total degree estimates for the three linear forms and their
-associated power products to establish the required polynomial bounds.
+Control the three linear relations and the factors introduced at each stage. Their total
+degrees are at most r² + 1 and the absolute values of the coefficients are at most 3.
 -/
 
 import P.Abc.A.AuxiliaryPolynomialExports

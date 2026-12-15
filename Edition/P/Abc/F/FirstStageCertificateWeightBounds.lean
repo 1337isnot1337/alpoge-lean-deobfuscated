@@ -1,6 +1,6 @@
 /- Reading edition
-Combines binary inclusion and derivative expansion with a two-coordinate weight
-decomposition and numerical inequalities to establish the first stage implication.
+Split the weight of each two-coordinate derivative between its two indices.
+Weight transfer and membership of the factors then give the first-stage bound.
 -/
 
 import P.Abc.A.AuxiliaryPolynomialExports

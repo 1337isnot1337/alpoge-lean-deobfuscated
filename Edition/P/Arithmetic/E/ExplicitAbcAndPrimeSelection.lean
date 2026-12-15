@@ -1,6 +1,6 @@
 /- Reading edition
-Combines local estimates, a lifting family and auxiliary polynomial bounds to establish
-the explicit abc inequality, its companion, a variant and a uniform prime selection bound.
+The local estimate and prime lifts give uniform selection. The two-stage argument then proves
+rational abc and its log gap bound together. A separate call gives abc over number fields.
 -/
 
 import P.PrimeSelection.P.PrimeSelectionAndExplicitAbcBounds
