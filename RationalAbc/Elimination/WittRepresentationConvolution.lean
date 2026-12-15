@@ -5,7 +5,7 @@ import Mathlib.LinearAlgebra.Dual.Lemmas
 /-!
 # Integer derivative coefficients and the representation convolution
 
-Project 11, P.M44118:199–240, P.M81871:13–107,
+Project 11, P.M44118:199–231, P.M81871:13–107,
 P.M62496:27–38, P.M21505:14–86.
 Original mathematics: Alpöge–Anonymous–Claude.
 
@@ -29,7 +29,7 @@ variable {R₀ : Type} [CommRing R₀]
 
 -- Project 11 · P.M44118 · lines 199–211 · adapted
 -- Interchange the two families in the same Taylor expansion.
-theorem derivative_coefficient_symmetry (I J : WittMultiIndex dep)
+private theorem derivative_coefficient_symmetry (I J : WittMultiIndex dep)
     (R : WittCoordinatePolynomial R₀ dep) :
     (wittDerivative p R₀ J R).coeff I = (wittDerivative p R₀ I R).coeff J := by
   classical
@@ -63,8 +63,9 @@ theorem witt_derivative_commute (I J : WittMultiIndex dep) :
     derivative_derivative_sum J I Q subset_rfl]
   exact Finset.sum_congr rfl fun L _ => by rw [derivative_coefficient_symmetry]
 
--- Project 11 · P.M44118 · lines 233–240
-theorem wittDerivative_map_coefficients {A : Type} [CommRing A]
+-- Temporary private dependency: P.M44118:233–240, also submitted in PR #59.
+-- Use the shared coefficient evaluation argument until #59 lands, then remove this helper.
+private theorem wittDerivative_map_coefficients {A : Type} [CommRing A]
     (f : R₀ →+* A) (I : WittMultiIndex dep) (Q : WittCoordinatePolynomial R₀ dep) :
     wittDerivative p A I (MvPolynomial.map f Q) =
       MvPolynomial.map f (wittDerivative p R₀ I Q) := by
@@ -110,7 +111,6 @@ theorem integer_derivative_coefficient_degree [DecidableEq ι] {I J L : WittMult
   rwa [e] at hw
 
 -- Project 11 · P.M81871 · lines 26–29 · adapted
--- The already translated coefficient symmetry is exactly this identity over ℤ.
 theorem integer_derivative_coefficient_symmetry (I J L : WittMultiIndex dep) :
     integerDerivativeCoefficient p I J L = integerDerivativeCoefficient p J I L := by
   exact derivative_coefficient_symmetry (p := p) I J (monomial L (1 : ℤ))
