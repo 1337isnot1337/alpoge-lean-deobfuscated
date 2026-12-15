@@ -10,6 +10,7 @@ import check_local_lifts
 import check_local_assembly
 import check_mordell
 import edition
+import edition_builds
 import routes
 import verification
 import verify_entry
@@ -226,6 +227,8 @@ def main():
     check_count(readme, "proposed names", len(library.inverse), "README.md")
     entries = check_entries(sources, library, graph)
     verify_entry.check_catalog(library)
+    compiled = edition_builds.check(library, graph, readme)
+    print(f"Checked build records for {compiled} renamed modules")
     progress = Path("PROGRESS.md").read_text()
     modules = re.findall(r"^\| ([PQR]\.M\d+) \| (.+) \|$", progress, re.M)
     check(len({m for m, _ in modules}) == len(modules), "Duplicate source in PROGRESS.md")

@@ -41,6 +41,10 @@ For example, project 11 uses `w351061.w719260` for the tower function. P.M12451 
 
 To reproduce the 360 block comparisons, run `python3 scripts/align.py ARITHMETIC_DIRECTORY data` with the extracted upstream directory containing the project folders. It checks source digests and matches declarations after normalizing whitespace and substituting ASCII identifiers. Each retained block has at least three distinct substitutions. A match suggests a name. Lean must still check any claimed equality.
 
+## Checking a renamed library module
+
+For changes under `Edition/`, [build the affected module](Edition/README.md#lean-build-records) or remove obsolete build records with `python3 scripts/edition_builds.py --prune`. For a complete statement, [check its entry](EntryPoints/README.md#checking-an-entry). Include the project, target and results in the pull request.
+
 ## Moving a translation from draft to checked
 
 Start with a whole source module in the [teaching table](PROGRESS.md#teaching-translations-by-source-module). Check the explanation against the hypotheses and proof, including the private lemmas. Add a short note to [the verification guide](VERIFICATION.md) describing the main step. Only list modules covered by a complete comparison table.

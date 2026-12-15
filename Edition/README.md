@@ -64,10 +64,24 @@ Run `python3 scripts/edition.py` to see how many original lines the published mo
 
 The [name tables](Names/) record the proposed readings for all 15 projects. The same short string can mean quite different things in separate proofs. A local override takes priority in its own file. The [evidence table](../data/name-evidence.tsv) records the smaller set of explicit comparisons.
 
+## Lean build records
+
+The [build table](../data/edition-builds.tsv) lists the renamed modules that have compiled successfully with all their imports. Each row binds the module name and source bytes to the exact versions of its dependencies, the Lean toolchain, the Lake configuration and the package manifest. A shared module counts once. The first records come from the rational abc dependency tree, using Lean directly with the options above and the pinned Mathlib objects.
+
+To check a module and update the table, use its dotted reading name from the repository root.
+
+```sh
+python3 scripts/edition_builds.py --build P.Auxiliary.A.AntitoneIntegrableTail
+```
+
+The command uses Lake, checks recovery of the corresponding archive sources and records the modules in the requested import tree on success. After editing a dependency, run the command for any affected roots you want to verify again. If a build is outside your contribution, `python3 scripts/edition_builds.py --prune` drops stale records and updates the README count. Commit both changes.
+
+Compilation checks that Lean accepts the files. [Checking a proof entry](../EntryPoints/README.md#checking-an-entry) also compares two theorem types with a published claim and audits both proofs for unexpected axioms. Review of the mathematical names and explanations is a separate step.
+
 ## What the checks establish
 
 [Named argument checks](../data/argument-bindings.tsv) tie selected call sites to the declarations that bind their parameters. They use original line numbers, so changing an opening summary or wrapping a line leaves the references intact. A label in `(parameter := value)` must agree with the binder in the declaration even when the value has a different local name.
 
 These drafts preserve the proof text through reversible changes to names, imports and indentation. Opening comments summarize the mathematics. The verifier removes each summary, reverses the edits and compares the recovered bytes with the upstream digest. That catches dropped tactics, changes to constants and imports from the wrong project variant. It cannot tell whether a mathematical explanation is good or whether Lean will resolve a new name in the intended scope.
 
-The names and summaries are machine-assisted proposals. Please [report mistakes or improve a passage](../CONTRIBUTING.md). The translated library has yet to be checked by Lean. [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) concern the original projects. Original proofs are credited to Alpöge, Anonymous and Claude. See the [license notice](../NOTICE).
+The names and summaries are machine-assisted proposals. Please [report mistakes or improve a passage](../CONTRIBUTING.md). Lean builds of the library are in progress. [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) concern the original projects. Original proofs are credited to Alpöge, Anonymous and Claude. See the [license notice](../NOTICE).
