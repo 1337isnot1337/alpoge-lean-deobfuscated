@@ -1747,6 +1747,27 @@ The [ledger](data/abc-residue-evaluation.tsv) covers all 19 declarations of P.M3
 | --- | --- |
 | P.M38138 | [Residue evaluation](RationalAbc/LocalEstimate/ResidueEvaluation.lean#L103). For each slot, reduce the input modulo the common prime power. Shear the first residue of each digit pair by the second, put both weights at that digit’s level and take the resulting filtration step. A constraint cuts this step down to the envelope and adds back the common boundary. Substitution extends this prescription to every expression. |
 
+## Boolean cells and L² coordinates
+
+The [joint cell comparison](scripts/check_joint_cells.py) reuses the verified measure and filtration types and compares all [five source modules](data/abc-joint-cells.tsv). The new prime ideal space and the splitting sublattice have their own replay declarations. The source’s anonymous measurable space instance receives an explicit name in both readings.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M52006 | [From Boolean elements to measurable sets](RationalAbc/LocalEstimate/JointCells.lean#L186) — A descending family of nonzero elements has a prime ideal omitting them all. Continuity from above at the empty set then gives the extension of a finite content. Increasing joins in the embedded algebra give a representative modulo null sets for each measurable set. |
+| P.M71133 | [Splitting pairs inside a closed sublattice](RationalAbc/LocalEstimate/JointCells.lean#L302) — The complement must split every element of the sublattice. This forces uniqueness there and gives a Boolean algebra of splitting elements. |
+| P.M86611 | [One joint model for all coordinates](RationalAbc/LocalEstimate/JointCells.lean#L452) — Take the common cancellation sublattice. Approximate each step from below in its threshold by non-atoms. Rational cuts then represent the steps by superlevel sets of real functions. |
+| P.M64333 | [Opposite superlevels give an L² representative](RationalAbc/LocalEstimate/JointCells.lean#L490) — The pushforward measure is the filtration distribution by equality on upper rays. Its second moment gives square integrability. |
+| P.M56375 | [The joint L² isometry](RationalAbc/LocalEstimate/JointCells.lean#L514) — Push the cell construction to real coordinates. Each pair comes from a coordinate and its negative. A common cancellation property passes to all elements of the resulting L² image. |
+
+## Extending Gaussianity beyond the positive cone
+
+The [comparison](scripts/check_gaussian_combinations.py) checks both [complete source modules](data/abc-gaussian-combinations.tsv) directly on Mathlib’s measures. The instance that makes the triangular Gaussian a probability measure is a proposition and contributes a type check.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M78890 | [Joint laws from positive-orthant moment generating functions](RationalAbc/LocalEstimate/GaussianCombinations.lean#L100) — Exponential tilting gives analyticity along each line through (1,1). Equality in the positive quadrant then determines the joint law, assuming finite exponential moments in every direction. |
+| P.M01807 | [Signed combinations from nonnegative ones](RationalAbc/LocalEstimate/GaussianCombinations.lean#L262) — Group positive and negative coefficients separately and apply the two-variable argument at (1,−1). Expand the second moment of the resulting combination to read off the variance. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1892,6 +1913,8 @@ python3 scripts/verification.py abc-score-basis ARCHIVE_DIR
 python3 scripts/verification.py abc-score-limit ARCHIVE_DIR
 python3 scripts/verification.py abc-three-node ARCHIVE_DIR
 python3 scripts/verification.py abc-residue-evaluation ARCHIVE_DIR
+python3 scripts/verification.py abc-joint-cells ARCHIVE_DIR
+python3 scripts/verification.py abc-gaussian-combinations ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
