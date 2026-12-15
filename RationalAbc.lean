@@ -32,6 +32,7 @@ import RationalAbc.Elimination.ClosedSupportDerivative
 import RationalAbc.Elimination.WeightedSimplexCount
 import RationalAbc.Elimination.SlotSlice
 import RationalAbc.Elimination.WittCharacterCoefficients
+import RationalAbc.Elimination.OneSlotCriterion
 import RationalAbc.UniformTransfer
 
 /-!

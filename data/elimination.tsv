@@ -92,3 +92,11 @@ project-11	P.M36259	118	w439130.w846084.w640534	theorem	RationalAbcReading.Elimi
 project-11	P.M62172	39	w357961.w560388.w846893.w190906.v692861	theorem	RationalAbcReading.Elimination.WittMultiplicativePolynomial.coeff_frobenius_shift	RationalAbc/Elimination/WittCharacterCoefficients.lean	36
 project-11	P.M62172	48	w357961.w560388.w846893.w190906.w802741	theorem	RationalAbcReading.Elimination.WittMultiplicativePolynomial.coeff_top_frobenius_zero	RationalAbc/Elimination/WittCharacterCoefficients.lean	50
 project-11	P.M62172	16	w357961.w560388.w846893.w190906	structure	RationalAbcReading.Elimination.WittMultiplicativePolynomial	RationalAbc/Elimination/WittCharacterCoefficients.lean	27
+project-11	P.M18430	7	w439130.w846084.w892680	def	RationalAbcReading.Elimination.gridBound	RationalAbc/Elimination/OneSlotCriterion.lean	29
+project-11	P.M18430	20	w439130.w846084.w756646	def	RationalAbcReading.Elimination.GridZeroCriterion	RationalAbc/Elimination/OneSlotCriterion.lean	32
+project-11	P.M00775	58	w439130.w846084.w470843	def	RationalAbcReading.Elimination.LevelZeroReduction	RationalAbc/Elimination/OneSlotCriterion.lean	38
+project-11	P.M00775	90	w439130.w846084.w180373	def	RationalAbcReading.Elimination.OneSlotCriterionReduction	RationalAbc/Elimination/OneSlotCriterion.lean	45
+project-11	P.M93701	10	w439130.w846084.w168226	theorem	RationalAbcReading.Elimination.zero_of_weight_zero_and_vanishing	RationalAbc/Elimination/OneSlotCriterion.lean	50
+project-11	P.M93701	30	w439130.w846084.w256765	theorem	RationalAbcReading.Elimination.pow_mem_weightAtMost	RationalAbc/Elimination/OneSlotCriterion.lean	71
+project-11	P.M93701	38	w439130.w846084.w820979	theorem	RationalAbcReading.Elimination.pow_mem_weightAbove	RationalAbc/Elimination/OneSlotCriterion.lean	80
+project-11	P.M93701	46	w439130.w846084.w518375	theorem	RationalAbcReading.Elimination.one_slot_zero_criterion_of_reduction	RationalAbc/Elimination/OneSlotCriterion.lean	89
