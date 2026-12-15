@@ -1,4 +1,4 @@
-import RationalAbc.WeightedPoint
+import RationalAbc.Membership
 import RationalAbc.Cutoff
 import RationalAbc.LogGap
 import RationalAbc.PrimeSelection
@@ -18,6 +18,9 @@ The numerical cutoff is explicit. The first theorem isolates three
 inputs. The second fixes the certificate predicate and reduces its
 construction to elimination. The third restores the original vanishing
 test and reduces the radical bound to second-stage membership.
+The last theorem supplies both membership stages, leaving elimination
+and uniform prime selection.
+
 The same inequality for large c yields two results. In the first, j depends
 only on the requested exponent. In the second, j depends on c itself.
 -/
@@ -57,5 +60,16 @@ theorem abc_and_logGap_of_second_stage
     AbcInequality ∧ LogGap 12 78 :=
   abc_and_logGap_of_elimination WeightedPoint.terminalVanishing eliminate
     (WeightedPoint.radical_bound member) uniform
+
+-- Project 11 · P.M51623 · lines 25–30 · adapted
+-- Combine the two membership stages with the weighted-point argument.
+-- Elimination and the uniform prime-selection bound remain explicit.
+theorem abc_and_logGap_of_elimination_and_selection
+    (eliminate : Certificates.Elimination)
+    (uniform : UniformFiniteBound (PrimeSelection WeightedPoint.terminalVanishing)
+      (heightEnvelope explicitGrowth)) :
+    AbcInequality ∧ LogGap 12 78 :=
+  abc_and_logGap_of_elimination WeightedPoint.terminalVanishing eliminate
+    Membership.radical_bound_from_certificate uniform
 
 end RationalAbcReading

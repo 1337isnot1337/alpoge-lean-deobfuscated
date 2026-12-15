@@ -146,7 +146,7 @@ private theorem prime_cast_pos : (0 : ℝ) < p := Nat.cast_pos.2 (Fact.out : p.P
 
 -- Project 11 · P.M28137 · lines 23–26
 omit [Fact p.Prime] in
-private theorem indexWeight_sum_support (ω : ι → ℝ) (a : WittMultiIndex dep) :
+theorem indexWeight_sum_support (ω : ι → ℝ) (a : WittMultiIndex dep) :
     indexWeight p ω a = ∑ v ∈ a.support, (a v : ℝ) * (ω v.1.1 * coordWeight p v) := by
   simp only [indexWeight, Finsupp.weight_apply, Finsupp.sum, nsmul_eq_mul]
 

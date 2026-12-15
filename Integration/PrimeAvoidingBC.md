@@ -32,7 +32,7 @@ The choice $M=bc$ protects exactly the two factors of the terminal polynomial. N
 
 Write $K=\overline{\mathbb F_p}$, the algebraic closure of the prime field, called `w357961.w080701.w702044 p` ([P.M13756:17–19](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M13756.lean#L17-L19)). Let $X,Y$ denote the first two ordinary variables indexed by `.inl 0` and `.inl 1`. The certificate `w838412` asserts a nonzero homogeneous binary polynomial of degree $\delta\le\kappa$ whose Witt lift has prescribed submodule membership for every prime exceeding $r$ and $\kappa$ ([P.M41697:48–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M41697.lean#L48-L50)). Here $p>k$ and the size inequality ensure those prime bounds.
 
-The separate second-stage membership input `w747859` takes that certificate, the numerical bounds and the admissible weights and places the lift of
+The [standalone proof of second-stage membership](../RationalAbc/Membership.lean) (`w747859`) takes that certificate, the numerical bounds and the admissible weights and places the lift of
 
 $$F(X,Y)=(Y(X+Y))^{2\kappa+1}$$
 
@@ -58,7 +58,7 @@ contradicting vanishing. The field argument works in any field of characteristic
 
 ## 6. Removing the order restriction
 
-The public theorem `w378110` assumes failure of the strict logarithmic bound and splits on `le_total a b`. The first case is the ordered theorem. In the second it exchanges $a,b$; positivity, coprimality and the sum remain valid, and `mul_comm b a` transports the failed radical inequality because $bac=abc$. Thus both orders yield false ([P.M03901:85–92](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M03901.lean#L85-L92), [reading edition](../RationalAbc/WeightedPoint.lean#L68-L80)). The [standalone reduction](../RationalAbc/WeightedPoint.lean#L82-L86) supplies the polynomial bounds and weighted point. Its remaining input is [second-stage membership](../RationalAbc/WeightedPoint/Vanishing.lean#L83-L88). The [full conditional theorem](../RationalAbc.lean) also requires elimination and uniform prime selection.
+The public theorem `w378110` assumes failure of the strict logarithmic bound and splits on `le_total a b`. The first case is the ordered theorem. In the second it exchanges $a,b$; positivity, coprimality and the sum remain valid, and `mul_comm b a` transports the failed radical inequality because $bac=abc$. Thus both orders yield false ([P.M03901:85–92](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M03901.lean#L85-L92), [reading edition](../RationalAbc/WeightedPoint.lean#L68-L80)). The [standalone reduction](../RationalAbc/WeightedPoint.lean#L82-L86) supplies the polynomial bounds and weighted point. The [two membership stages](../RationalAbc/Membership.lean) supply its last input, [second-stage membership](../RationalAbc/WeightedPoint/Vanishing.lean#L83-L88). The [full conditional theorem](../RationalAbc.lean) requires elimination and uniform prime selection.
 
 ## Verification scope
 

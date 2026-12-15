@@ -59,24 +59,24 @@ variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ}
 
 -- Project 11 · P.M28137 · lines 15–21
 omit [Fact p.Prime] in
-private theorem indexWeight_single (ω : ι → ℝ) (v : WittCoordIdx dep) (k : ℕ) :
+theorem indexWeight_single (ω : ι → ℝ) (v : WittCoordIdx dep) (k : ℕ) :
     indexWeight p ω (Finsupp.single v k) = k * (ω v.1.1 * coordWeight p v) := by
   rw [indexWeight, Finsupp.weight_single, nsmul_eq_mul]
 
 omit [Fact p.Prime] in
-private theorem indexWeight_zero (ω : ι → ℝ) : indexWeight p ω (0 : WittMultiIndex dep) = 0 := map_zero _
+theorem indexWeight_zero (ω : ι → ℝ) : indexWeight p ω (0 : WittMultiIndex dep) = 0 := map_zero _
 
 -- Project 11 · P.M28137 · lines 34–44
 omit [Fact p.Prime] in
-private theorem slotDegree_zero [DecidableEq ι] (l : ι) : slotDegree p (0 : WittMultiIndex dep) l = 0 := map_zero _
+theorem slotDegree_zero [DecidableEq ι] (l : ι) : slotDegree p (0 : WittMultiIndex dep) l = 0 := map_zero _
 
 omit [Fact p.Prime] in
-private theorem slotDegree_add [DecidableEq ι] (a b : WittMultiIndex dep) (l : ι) :
+theorem slotDegree_add [DecidableEq ι] (a b : WittMultiIndex dep) (l : ι) :
     slotDegree p (a + b) l = slotDegree p a l + slotDegree p b l :=
   map_add _ _ _
 
 omit [Fact p.Prime] in
-private theorem slotDegree_single [DecidableEq ι] (v : WittCoordIdx dep) (k : ℕ) (l : ι) :
+theorem slotDegree_single [DecidableEq ι] (v : WittCoordIdx dep) (k : ℕ) (l : ι) :
     slotDegree p (Finsupp.single v k) l = if v.1.1 = l then k * p ^ v.1.2 else 0 := by
   rw [slotDegree, Finsupp.weight_single, smul_eq_mul, mul_ite, mul_zero]
 
