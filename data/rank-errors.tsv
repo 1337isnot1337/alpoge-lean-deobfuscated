@@ -1,0 +1,7 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M21395	5	w403962.w576752	theorem	RationalAbcReading.Preliminary.Selection.comparison_sum	RationalAbc/SelectionErrors.lean	25
+project-11	P.M21395	17	w403962.w402382	theorem	RationalAbcReading.Preliminary.Selection.relative_error	RationalAbc/SelectionErrors.lean	38
+project-11	P.M21395	26	w403962.w875075	theorem	RationalAbcReading.Preliminary.Selection.transfer_inequality	RationalAbc/SelectionErrors.lean	44
+project-11	P.M21395	38	w403962.w780639	theorem	RationalAbcReading.Preliminary.Selection.transfer_scaled	RationalAbc/SelectionErrors.lean	56
+project-11	P.M21395	53	w403962.w017245	theorem	RationalAbcReading.Preliminary.Selection.sum_bounds	RationalAbc/SelectionErrors.lean	71
+project-11	P.M21395	61	w403962.w168713	theorem	RationalAbcReading.Preliminary.Selection.scale_positive	RationalAbc/SelectionErrors.lean	79

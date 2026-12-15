@@ -1,0 +1,9 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M07410	10	w403962.w895625.w894530	theorem	RationalAbcReading.Preliminary.cubic_le_size	RationalAbc/Fixed/Choices.lean	62
+project-11	P.M07410	13	w403962.w895625.w423376	theorem	RationalAbcReading.Preliminary.stage_scale_bounds	RationalAbc/Fixed/Choices.lean	68
+project-11	P.M07410	64	w403962.w895625.w555309	theorem	RationalAbcReading.Preliminary.absorb_rounding_losses	RationalAbc/Fixed/Choices.lean	121
+project-11	P.M07410	108	w403962.w895625.w292457	theorem	RationalAbcReading.Preliminary.factor_sum_upper	RationalAbc/Fixed/Choices.lean	166
+project-11	P.M07410	133	w403962.w895625.w751227	theorem	RationalAbcReading.Preliminary.factor_sum_lower	RationalAbc/Fixed/Choices.lean	192
+project-11	P.M07410	177	w403962.w895625.w328886	theorem	RationalAbcReading.Preliminary.discretize	RationalAbc/Fixed/Choices.lean	239
+project-11	P.M40343	12	w403962.w895625.w382688	theorem	RationalAbcReading.Preliminary.weaken_penalty	RationalAbc/Fixed/Data.lean	341
+project-11	P.M40343	20	w403962.w895625.w174344	theorem	RationalAbcReading.Preliminary.expanded_admissibility	RationalAbc/Fixed/Data.lean	351

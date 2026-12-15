@@ -255,6 +255,209 @@ assembly counts as a complete source module here.
 | P.M96122 | [`unitSumBoundParam`](EffectiveSubspace/SubspaceFiltrationCore.lean#L196) — The unit-sum transfer evaluates the supplied parameter at (t+1)(binom(n,2)+1) and adds 2n². |
 | P.M96138 | [`frameTransferConst_pow_le_exp`](EffectiveSubspace/SubspaceBranchB.lean#L241) — The product formula bounds local evaluations. Raising the resulting transfer constant to the field degree d costs at most exp(6d²N²(1+log H)) for N≥2, d≥1 and H≥1. |
 
+## Evaluation and nonvanishing
+
+The [11 mappings](data/terminal-inputs.tsv) include five private helpers
+from the two modules. The replay reconstructs the polynomial height test
+and uses the teaching edition’s Witt operations and stage definitions.
+The seven stage theorems in P.M43231 have an unused parameter instance.
+The replay places each stronger reading theorem under that extra binder
+before comparing types. The axiom audit uses the stronger theorems.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M35500 | [Evaluating an integer polynomial](RationalAbc/Fixed/Data.lean#L196). With at most $k$ variables and total degree at most $k$, there are at most $(k+1)^k$ possible exponent vectors. For $Q>0$ the coefficient bound gives a factor $e^{J/Q}$. Evaluating at natural coordinates at most $B$ costs at most $(B+1)^k$ per monomial. A final enlargement makes the bound at least one before taking the logarithm. |
+| P.M43231 | [Locating a nonzero stage](RationalAbc/TerminalReduction.lean#L76). Split a member of the next filtration space as an old term plus a new one. If the new term evaluates to zero, the old one still evaluates nontrivially. Descending must stop before the zero space. Congruence modulo $p^n$ then preserves every Witt digit used by the embedding. |
+
+## Stage parameters and grid tests
+
+The [25 mappings](data/stage-slots.tsv) include a named decidable equality
+instance on slots. The original registers it globally at high priority.
+The teaching edition registers it locally and enables it where needed.
+The comparison checks the instance’s type and value. Registration scope
+is a separate choice about typeclass search in importing files.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M09895 | [Slots and depths](RationalAbc/PreliminaryBounds.lean#L68). The five summands represent the original variables, relations, factors, staged copies and one extra slot. Only the factor slots have depth one, with all other depths set to $n$. At stage $i$ the active set includes copies through $i$. On a grid vertex the later copies are set to zero, and evaluating the defining polynomials supplies the relation and factor coordinates. |
+
+## Fixed-system inputs
+
+The [14 mappings](data/fixed-inputs.tsv) follow the estimates at the
+original slots and the passage to the larger coordinate system.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M14468 | [Evaluation height](RationalAbc/Fixed/Data.lean#L273). The estimate $a\le J/Q'+L$ has two costs. From $Q'\ge(Q+1)R$ and $R\ge24$ one obtains $QJ/Q'\le J/24$. Also $L\le R/12$, so $Q L\le J/12$ by the lower bound on $J$. |
+| P.M56978 | [Clearing denominators](RationalAbc/Fixed/Data.lean#L96). For each exponent vector $d$ in the support take the weighted degree $\sum_i e_i d_i$ and let $D$ be their supremum. Multiplying by $q^D$ clears every denominator. The relation gives zero over the integers, and $p\nmid q$ permits cancellation of $q^D$ modulo $p^n$. |
+| P.M58491 | [Numerators and exponents](RationalAbc/Fixed/Data.lean#L57). At a stage vertex, a factor slot gets the factor value and the exponent of its selected variable. At a grid vertex all denominator exponents are zero. The numerator there evaluates the relation polynomials and the selected variables on the grid. |
+| P.M59922 | [Loss allowance](RationalAbc/Fixed/Data.lean#L302). For $k\ge1$ the loss divided by $k$ equals $1/(12k^3)$. The size lower bound implies $24k^3\le R$, which puts $2/R$ within that allowance. The logarithmic grid estimate comes directly from the local bounds. |
+| P.M65367 | [Weights are at most one](RationalAbc/Fixed/WellFormed.lean#L533). Each variable gets the larger of two and its finite index, divided by the size. Both candidates are at most the size. Copies inherit this weight, and the remaining slots get one. |
+
+## Discretization and admissibility
+
+The [eight theorem mappings](data/fixed-admissibility.tsv) preserve
+the implicit parameter instance even in the private inequalities that
+use only real arithmetic. This keeps their types comparable with the
+archive. The replay reconstructs the four input and output predicates
+from P.M65210.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M07410 | [Rounding the weights](RationalAbc/Fixed/Choices.lean#L239). Keep a factor exactly when its exponent is positive and its normalized height is at least $1/R$. There are at most $k$ discarded terms with exponents at most $k$, so the lost weighted height is at most $k^2/R$. The size bound $R\ge100k^3$ keeps this loss small compared with the $1/k$ margin. |
+| P.M40343 | [Admissibility on the expanded system](RationalAbc/Fixed/Data.lean#L351). The penalty multiplies a difference of logarithms that can be negative. Lowering the penalty preserves the upper bound for a nonnegative difference. In the negative case use nonnegativity of the new penalty and of $J$. The proof then treats original, stage and grid data separately, using the polynomial evaluation bound at grid vertices. |
+
+## Parameters and stage systems
+
+The [14 mappings](data/stage-system.tsv) record the comparison for
+each declaration. The archive and the teaching edition each define a
+parameter class and a proposition giving local bounds. The replay converts
+the four class fields in both directions and proves both round trips.
+It checks the seven fields of the bounds proposition in both directions.
+The remaining twelve values are compared after converting the parameter
+instance. The class and proposition are distinct Lean records.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M71072 | [Local bounds](RationalAbc/PreliminaryBounds.lean#L92). The parameter class gives a lower bound on size and an upper bound on the chosen grid. This allows a chosen grid point to be included in the full grid without changing its coordinates. The logarithmic estimate uses the full grid, while the complexity bound only counts the chosen one. The replay checks the class round trips and the equivalence of the two local bounds records before comparing the stage construction under that conversion. |
+
+## A strict upper bound for rule lengths
+
+The [eight mappings](data/rule-length.tsv) include the threshold
+function and its bounds. The grid extension is an explicit hypothesis
+of both the grid estimate and the final inequality.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M67705 | [Strictness from the accumulated bound](RationalAbc/Terminal/Upper.lean#L110). Add $\eta=1/R>0$ to each length, where $R$ is the size parameter. The grid, base and earlier-stage estimates bound the next adjusted term by $8k^4$ times the preceding sum plus $(32k^4+1+1/\theta)\eta$, with $\theta$ the slack. The cost assumption then bounds the sum through all $s$ stages by one. Each adjusted term is nonnegative, so removing $\eta$ gives a strict upper bound for the original length. |
+
+## Products and powers
+
+The [36 mappings](data/product-powers.tsv) include two stronger reading
+lemmas. The replay applies [the slack identity](RationalAbc/Product/Budget.lean#L88)
+under the archive’s extra assumption $1\le k$ and
+[monotonicity of the weight bound](RationalAbc/Product/Powers.lean#L71)
+under its extra primality assumption. Lean checks these two specializations
+against the source types. The axiom audit uses the stronger lemmas themselves.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M33131 | [Summing the scales](RationalAbc/Product/Budget.lean#L68). For $k\ge1$ each successive scale through the final stage is at least twelve times the previous one. Hence the sum through any stage is at most twice its last term. Multiplying a single scale by the stage cost uses at most a quarter, leaving enough room to bound the cumulative weight by two thirds when there is at least one stage. |
+| P.M42359 | [Powers of the filtration](RationalAbc/Product/Powers.lean#L138). Split off the newest summand and apply the two-space power bound. With $1+\sum_{j<i}m_j$ factors from the accumulated space, some earlier stage supplies its required $m_j$ factors. The other factors contribute to a multiplier whose weight is bounded using the common limit $k$. |
+| P.M65920 | [Powers of a sum](RationalAbc/Product/Powers.lean#L30). When $S$ and $S'$ lie in $W$, expand a product of $a+b$ factors from their sum. Each term contains at least $a$ factors from $S$ or at least $b$ from $S'$. Double induction puts the remaining factors in $W$ without choosing a basis. |
+
+## Induction for the product
+
+The [four mappings](data/product-reduction.tsv) include the
+[embedding equivalence](RationalAbc/ProductWeights.lean#L44). The replay
+specializes this theorem to the parameter instance and binder order of
+the source. It also reconstructs the generic coordinate renaming from
+P.M81211. The product theorem still requires the cutoff, weight and
+transfer inputs listed in its statement.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M13230 | [Splitting the multiplicity](RationalAbc/ProductExtension.lean#L78). At stage $i$, use $b=\lfloor3\theta N\rfloor+1$ for the relation space and $c=1+\sum_{j<i}m_j$ for the old filtration, with $\theta$ the slack and $m_j$ the earlier multiplicities. The scale bounds leave a nonnegative remainder for the selected factor. The factor and relation branches use their transfer estimates directly. The old-space branch moves to an earlier stage via the copy transfer and invokes the induction hypothesis there. |
+
+## Full-grid definitions
+
+The [14 definition mappings](data/full-grid.tsv) use
+`GridExtension recursiveGridBound` and apply each of `RelationTransfer`,
+`FactorTransfer` and `CopyTransfer` to `fullTests`. The replay compares
+the values at those arguments. These checks identify the propositions
+that the subsequent proofs must establish.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M87160 | [Expansion about a copied variable](RationalAbc/Product/GridTransfers.lean#L65). Subtract the stage copy from the original variable in the Witt ring. The copy transfer asks for a finite expansion in this difference. Its retained terms satisfy a total weight bound and an additional bound on the active slots at every earlier stage. The remainder must meet the full-grid test. |
+
+## Chosen-grid definitions
+
+The [13 definition mappings](data/chosen-grid.tsv) use `ChosenGridExtension`
+and apply each of `RelationTransfer`, `FactorTransfer` and `CopyTransfer`
+to `chosenTests`. The replay compares these specialized values for every
+parameter instance. The transfer predicates are shared with the full-grid
+formulation, where their test argument is different.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M65210 | [Choosing the grid](RationalAbc/PreliminarySelection.lean#L163). The bound in the extension predicate is supplied by the parameter instance. Tests run on that chosen grid, while the ambient vertices retain the full grid. The product reduction combines the three specialized transfers with congruence monotonicity, the cutoff estimate and product weights. |
+
+## Comparing grid and stage coordinates
+
+The [17 mappings](data/grid-coordinates.tsv) cover both grid definitions
+and all 15 theorems. The replay compares the two definitions directly.
+Each theorem recovers the unused parameter instance in the archive.
+The slot depth and evaluation lemmas also recover three finiteness instances.
+The grid equality and the two congruences recover the two unused finiteness
+instances, and the congruences also recover the primality hypothesis.
+Lean checks these applications in the replay. The axiom audit uses the
+teaching declarations themselves.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M97954 | [Coordinate substitutions](RationalAbc/Terminal/Grid.lean#L54). A copy indexed by $j$ takes the value of its original variable once $j\le i$. Factor slots are active at every stage. Evaluation at a grid vertex agrees exactly with the substitution. At a stage vertex the relation slots are zero, so agreement modulo $p^n$ uses divisibility of the relations. Since slot depth is at most $n$ when $n>0$, agreement descends to the slot modulus. [Two sum identities](RationalAbc/Terminal/Upper.lean#L29) turn filtered lists into finite sums. The [scale estimate](RationalAbc/Terminal/Upper.lean#L62) uses a geometric ratio in $[0,1]$ to compare stage one with any positive stage. |
+
+## Weight bounds for the lifted inputs
+
+The [four mappings](data/lift-weights.tsv) include three private source
+lemmas. The replay reconstructs the change of coordinates in P.M81211
+and applies the [weight embedding](RationalAbc/ProductCutoff.lean#L136)
+with constant weight one, without any finiteness assumption on the
+slot types.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M99057 | [The two degree estimates](RationalAbc/ProductWeights.lean#L90). Each homogeneous component of degree $d$ lifts to exact weight $d$, so degree at most $k$ gives weight at most $k$ after summing. For a monomial of weight $w$ in the relations, substitute degree-$k$ bounds in the filtration of Witt digits through index $n-1$. Normalizing the resulting bound gives weight at most $kw$. Embedding preserves both bounds because the original slots retain their digit depths. |
+
+## Powers of a lifted factor
+
+The [eight mappings](data/factor-transfer.tsv) include the first-digit
+definition and seven theorems. The transfer predicate uses the full grid
+of P.M87160. Write $\epsilon$ for the slack and $g$ for the additional
+vanishing order.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M28573 | [Binomial expansion](RationalAbc/Transfers/Factor.lean#L143). Write the lift as $U=\pi+(U-\pi)$ using the first digit of the factor slot. If $j>(g+\epsilon)N$, the factor $\pi^j$ passes the test at zero. Otherwise $E>(g+3\epsilon)N$ gives $E-j>2\epsilon N$. At every grid point the translation of $U-\pi$ has weight at least one, so that power passes the grid test. The separate bound $kE+w_A<N$ keeps every product with the multiplier in the truncated space. |
+
+## Expansion at a coordinate copy
+
+The [18 mappings](data/copy-transfer.tsv) include two Witt families.
+The replay restores the unused primality instance on the monomial
+filtration lemma. It calls the strict lower-bound lemma in the argument
+order of P.M81211 line 71, which reverses P.M67784 line 28.
+The transfer uses the full grid of P.M87160.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M53202 | [Choosing the retained indices](RationalAbc/Transfers/Copy.lean#L218). Write the original Witt family as the stage copy plus their difference. Expand $C$ at the copy and keep all indices of weight at most $2\epsilon N$, including equality, with $\epsilon$ the slack. At each earlier stage the copy has weight zero in the active slots. At each current grid vertex the copy agrees with the original modulo $p^n$, so translating the difference gives the strict lower bound for the discarded terms. The total weight bound $w_C+w_A<N$ still holds after multiplication. |
+
+## Separating the relation and its error
+
+The [28 mappings](data/relation-transfer.tsv) include five definitions.
+The replay applies the [shared join lemma](RationalAbc/Transfers/Copy.lean#L96)
+in the argument order of P.M73078 line 309. The two private source versions
+of this lemma have the same name and are replayed separately.
+The transfer uses the full grid of P.M87160.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M73078 | [Splitting the support](RationalAbc/Transfers/Relation.lean#L345). Substitute $Y+(\rho(X)-Y)$ for each relation in the Witt ring. Every monomial in the expansion retains the original weight $w_B>3\epsilon N$, with $\epsilon$ the slack. Its two sides have weights summing to $w_B$. If the $Y$ side exceeds $\epsilon N$, the base test applies. Otherwise the error side exceeds $2\epsilon N$ and passes the test at every grid point. Both sums fit below $N$ since substitution costs at most $k w_B$ and $k w_B+w_A<N$. |
+
+## Errors in relative ranks
+
+The [six mappings](data/rank-errors.tsv) include one private sum bound.
+The replay reconstructs the original lattice rank class from P.M01175
+and applies the [real inequality](RationalAbc/SelectionErrors.lean#L38)
+to the ranks of $a$, $a\wedge b$ and their primed counterparts. This
+uses the original definition of relative rank, with no identification of
+the two lattices.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M21395 | [Transferring a scaled inequality](RationalAbc/SelectionErrors.lean#L56). Let $C$ be the sum of the nonnegative coefficients. Comparing two terms per coefficient costs $2C\eta$. The coefficient of the rank on the other side can have either sign and costs $\lvert C-\gamma\rvert\eta$. Dividing by the positive scale $\ell_0$ turns the independent error $e$ into $e/\ell_0$. The final two lemmas bound $C$ and rule out scale $J=0$ in the presence of a prime $q\le 2J^{10}$. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -270,6 +473,22 @@ python3 scripts/verification.py abc-endpoints ARCHIVE_DIR
 python3 scripts/verification.py gaussian-height ARCHIVE_DIR
 python3 scripts/verification.py prime-selection ARCHIVE_DIR
 python3 scripts/verification.py selection-rules ARCHIVE_DIR
+python3 scripts/verification.py terminal-inputs ARCHIVE_DIR
+python3 scripts/verification.py stage-slots ARCHIVE_DIR
+python3 scripts/verification.py fixed-inputs ARCHIVE_DIR
+python3 scripts/verification.py fixed-admissibility ARCHIVE_DIR
+python3 scripts/verification.py stage-system ARCHIVE_DIR
+python3 scripts/verification.py rule-length ARCHIVE_DIR
+python3 scripts/verification.py product-powers ARCHIVE_DIR
+python3 scripts/verification.py product-reduction ARCHIVE_DIR
+python3 scripts/verification.py full-grid ARCHIVE_DIR
+python3 scripts/verification.py chosen-grid ARCHIVE_DIR
+python3 scripts/verification.py grid-coordinates ARCHIVE_DIR
+python3 scripts/verification.py lift-weights ARCHIVE_DIR
+python3 scripts/verification.py factor-transfer ARCHIVE_DIR
+python3 scripts/verification.py copy-transfer ARCHIVE_DIR
+python3 scripts/verification.py relation-transfer ARCHIVE_DIR
+python3 scripts/verification.py rank-errors ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

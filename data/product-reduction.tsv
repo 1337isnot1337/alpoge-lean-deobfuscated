@@ -1,0 +1,5 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M13230	17	w403962.w895625.w020830	theorem	RationalAbcReading.Preliminary.embedPolynomial_totalWeight_iff	RationalAbc/ProductWeights.lean	44
+project-11	P.M13230	37	w403962.w895625.w838972	theorem	RationalAbcReading.Preliminary.active_indicator_mono	RationalAbc/ProductExtension.lean	41
+project-11	P.M13230	49	w403962.w895625.w406127	theorem	RationalAbcReading.Preliminary.earlier_rule_le	RationalAbc/ProductExtension.lean	54
+project-11	P.M13230	68	w403962.w895625.w430903	theorem	RationalAbcReading.Preliminary.product_reduction	RationalAbc/ProductExtension.lean	78

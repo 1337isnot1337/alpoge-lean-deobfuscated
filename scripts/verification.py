@@ -12,11 +12,13 @@ import check_mordell
 import check_roth
 import check_subspace
 import check_reductions
+import check_selection
 from check_abc import ROOT
 
 RECORDS = ROOT / "data/checked.tsv"
 FIELDS = ("suite", "module", "declarations", "values", "sha256")
-SUITES = ("mordell-arithmetic", "weighted-count", "effective-roth", "effective-subspace", *check_reductions.SUITES)
+ABC_SUITES = check_reductions.SUITES | check_selection.SUITES
+SUITES = ("mordell-arithmetic", "weighted-count", "effective-roth", "effective-subspace", *ABC_SUITES)
 
 # The comparison replays types and values, including private declarations.
 # Separately check every translated name for dependencies such as sorryAx.
@@ -79,7 +81,7 @@ def fingerprint(source_hash, mapped, note):
 
 def record(suite, module, mapped, source_hash, note):
     return dict(suite=suite, module=module, declarations=str(len(mapped)),
-                values=str(sum(r["kind"] in {"def", "abbrev"} for r in mapped)),
+                values=str(sum(r["kind"] in {"def", "abbrev", "instance"} for r in mapped)),
                 sha256=fingerprint(source_hash, mapped, note))
 
 
@@ -132,7 +134,7 @@ def replay(suite, directory, write):
         imports = ["RationalAbc"]
         code = check_abc.all_weights(directory)
     else:
-        code = check_reductions.SUITES[suite](directory)
+        code = ABC_SUITES[suite](directory)
         if not code.startswith("import "):
             files = {r["reading_file"] for mapped in table.values() for r in mapped}
             if suite == "abc-endpoints":

@@ -1,0 +1,15 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M14468	6	w403962.v823908.w821210	theorem	RationalAbcReading.Preliminary.exponent_bound	RationalAbc/Fixed/Data.lean	245
+project-11	P.M14468	11	w403962.v823908.w031527	theorem	RationalAbcReading.Preliminary.quarter_bound	RationalAbc/Fixed/Data.lean	250
+project-11	P.M14468	18	w403962.v823908.w285953	theorem	RationalAbcReading.Preliminary.twice_quarter_bound	RationalAbc/Fixed/Data.lean	257
+project-11	P.M14468	25	w403962.v823908.w983515	theorem	RationalAbcReading.Preliminary.zero_height_bound	RationalAbc/Fixed/Data.lean	264
+project-11	P.M14468	28	w403962.v823908.w907041	theorem	RationalAbcReading.Preliminary.grid_height_bound	RationalAbc/Fixed/Data.lean	267
+project-11	P.M14468	33	w403962.v823908.w099115	theorem	RationalAbcReading.Preliminary.evaluation_height_bound	RationalAbc/Fixed/Data.lean	273
+project-11	P.M14468	46	w403962.v823908.w749048	theorem	RationalAbcReading.Preliminary.height_of_grid_coordinate	RationalAbc/Fixed/Data.lean	286
+project-11	P.M56978	8	w403962.w980814.w625052	theorem	RationalAbcReading.Preliminary.clear_monomial	RationalAbc/Fixed/Data.lean	90
+project-11	P.M56978	14	w403962.w980814.w167399	theorem	RationalAbcReading.Preliminary.relation_dvd_eval	RationalAbc/Fixed/Data.lean	96
+project-11	P.M56978	48	w403962.w980814.w602794	theorem	RationalAbcReading.Preliminary.expanded_representative	RationalAbc/Fixed/Data.lean	134
+project-11	P.M58491	13	w403962.w980814.w061883	def	RationalAbcReading.Preliminary.expandedNumerator	RationalAbc/Fixed/Data.lean	57
+project-11	P.M58491	26	w403962.w980814.w479237	def	RationalAbcReading.Preliminary.expandedExponent	RationalAbc/Fixed/Data.lean	71
+project-11	P.M59922	10	w403962.w895625.w625674	theorem	RationalAbcReading.Preliminary.size_and_loss_bounds	RationalAbc/Fixed/Data.lean	302
+project-11	P.M65367	8	w403962.w895625.w084428	theorem	RationalAbcReading.Preliminary.slot_weight_le_one	RationalAbc/Fixed/WellFormed.lean	533

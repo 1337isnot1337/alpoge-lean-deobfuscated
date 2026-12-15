@@ -37,7 +37,7 @@ section TestInclusions
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ} {p : ℕ} [Fact p.Prime]
 
 -- Project 11 · P.M13230 · lines 37–65
-omit [Parameters] in
+set_option linter.unusedSectionVars false in -- Match the archive’s implicit parameter instance.
 private theorem active_indicator_mono {i j : Fin s} (h : j ≤ i) (l : Slot ι κ φ s) : indicatorWeight
     (activeSlots κ j) l ≤ indicatorWeight
     (activeSlots κ i) l := by

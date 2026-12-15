@@ -34,11 +34,27 @@ class WeightedCountTest(unittest.TestCase):
     def test_namespaces_and_sections(self):
         self.assertEqual(self.pairs(), ["(`A.B.Inner.step, `Reading.Coord.step)"])
 
+    def test_class_in_namespace(self):
+        source = "namespace A\nclass Params where\n  size : Nat\nend A\n"
+        self.assertEqual(check_abc.declarations("A.lean", source), {"2": ("class", "A.Params")})
+
     def test_structure_and_namespace(self):
         source = ("namespace A\nstructure Law where\n  unit : Nat\n"
                   "namespace Law\ntheorem holds : True := trivial\nend Law\nend A\n")
         self.assertEqual(check_abc.declarations("A.lean", source),
                          {"2": ("structure", "A.Law"), "5": ("theorem", "A.Law.holds")})
+
+    def test_named_instances_only(self):
+        source = ("namespace A\n"
+                  "noncomputable instance (priority := high) slotEq (α : Type) : DecidableEq α := Classical.decEq _\n"
+                  "local instance (priority := high) other : Inhabited Nat := ⟨0⟩\n"
+                  "instance : Inhabited Nat := ⟨0⟩\n"
+                  "instance (priority := high) : Inhabited Nat := ⟨0⟩\n"
+                  "instance (n : Nat) : Inhabited Nat := ⟨n⟩\n"
+                  "instance {α : Type} [Inhabited α] : Inhabited (List α) := ⟨[]⟩\n"
+                  "end A\n")
+        self.assertEqual(check_abc.declarations("A.lean", source),
+                         {"2": ("instance", "A.slotEq"), "3": ("instance", "A.other")})
 
     def test_wrong_namespace_with_matching_suffix(self):
         with self.assertRaisesRegex(SystemExit, r"P.M00001:5: .*found def A.B.Inner.step"):

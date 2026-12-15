@@ -1,0 +1,12 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M35500	11	w403962.v823908.w796135	lemma	RationalAbcReading.integerLogHeight_nonneg	RationalAbc/PrimeSelection.lean	25
+project-11	P.M35500	13	w403962.v823908.w994426	lemma	RationalAbcReading.Preliminary.coeff_le_exp	RationalAbc/Fixed/Data.lean	172
+project-11	P.M35500	20	w403962.v823908.w797177	lemma	RationalAbcReading.Preliminary.support_card_le	RationalAbc/Fixed/Data.lean	181
+project-11	P.M35500	33	w403962.v823908.w350560	theorem	RationalAbcReading.Preliminary.evaluation_bound	RationalAbc/Fixed/Data.lean	196
+project-11	P.M43231	19	w403962.w895625.w238566	theorem	RationalAbcReading.Preliminary.nullFiltration_succ	RationalAbc/TerminalReduction.lean	69
+project-11	P.M43231	26	w403962.w895625.w265788	theorem	RationalAbcReading.Preliminary.exists_nonzero_stage	RationalAbc/TerminalReduction.lean	76
+project-11	P.M43231	45	w403962.w895625.w500816	theorem	RationalAbcReading.Preliminary.eval_embedPolynomial	RationalAbc/TerminalReduction.lean	95
+project-11	P.M43231	63	w403962.w895625.w273044	theorem	RationalAbcReading.Preliminary.stageScale_nonneg_all	RationalAbc/TerminalReduction.lean	112
+project-11	P.M43231	69	w403962.w895625.w285062	theorem	RationalAbcReading.Preliminary.slack_le_stageSlack	RationalAbc/TerminalReduction.lean	118
+project-11	P.M43231	75	w403962.w895625.w047804	theorem	RationalAbcReading.Preliminary.slack_le_cumulativeWeight	RationalAbc/TerminalReduction.lean	124
+project-11	P.M43231	85	w403962.w895625.w938735	theorem	RationalAbcReading.Preliminary.multiplier_weights	RationalAbc/TerminalReduction.lean	135

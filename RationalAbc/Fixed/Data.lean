@@ -335,9 +335,9 @@ def Admissibility : Prop := EvaluationBound → ∀ (ι κ φ : Type) [Fintype �
         ρ pl) (expandedExponent (s := s) (k := k) n e pl)
 
 -- Project 11 · P.M40343 · lines 12–172
--- If a is negative, decreasing the penalty still gives a nonpositive
--- left side. Monotonicity alone would require a ≥ 0.
-omit [Parameters] in
+-- If a is negative the new penalty still gives a nonpositive left side.
+-- Keep the archive’s unused parameter instance for the type comparison.
+set_option linter.unusedSectionVars false in
 private theorem weaken_penalty {Q Q' a J : ℝ} (hQ : 0 ≤ Q) (hQQ' : Q ≤ Q') (hJ : 0 ≤ J)
     (h : Q' * a ≤ J) :
     Q * a ≤ J := by

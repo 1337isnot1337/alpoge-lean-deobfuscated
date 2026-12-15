@@ -1,0 +1,14 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M65210	14	w403962.w895625.w600693	def	RationalAbcReading.Preliminary.ChosenGridExtension	RationalAbc/PreliminarySelection.lean	163
+project-11	P.M65210	24	w403962.w895625.w966416	def	RationalAbcReading.Preliminary.RelationTransfer	RationalAbc/Product/GridTransfers.lean	82
+project-11	P.M65210	42	w403962.w895625.w819789	def	RationalAbcReading.Preliminary.FactorTransfer	RationalAbc/Product/GridTransfers.lean	99
+project-11	P.M65210	61	w403962.w895625.w794577	def	RationalAbcReading.Preliminary.CopyTransfer	RationalAbc/Product/GridTransfers.lean	116
+project-11	P.M65210	93	w403962.w895625.w778776	def	RationalAbcReading.Preliminary.Approximates	RationalAbc/Fixed/Choices.lean	30
+project-11	P.M65210	100	w403962.w895625.w706972	def	RationalAbcReading.Preliminary.FactorBounds	RationalAbc/Fixed/Choices.lean	39
+project-11	P.M65210	112	w403962.w895625.w101307	def	RationalAbcReading.Preliminary.StageSystemsWellFormed	RationalAbc/Fixed/WellFormed.lean	26
+project-11	P.M65210	117	w403962.w895625.w492506	def	RationalAbcReading.Preliminary.Discretization	RationalAbc/Fixed/Choices.lean	52
+project-11	P.M65210	126	w403962.w895625.w075097	def	RationalAbcReading.Preliminary.ProductExtension	RationalAbc/TerminalReduction.lean	155
+project-11	P.M65210	151	w403962.w895625.w066917	def	RationalAbcReading.Preliminary.ProductCutoff	RationalAbc/ProductCutoff.lean	45
+project-11	P.M65210	166	w403962.w895625.w579666	def	RationalAbcReading.Preliminary.ProductReduction	RationalAbc/ProductExtension.lean	73
+project-11	P.M65210	170	w403962.w895625.w414963	def	RationalAbcReading.Preliminary.SlotWeightBound	RationalAbc/Fixed/WellFormed.lean	32
+project-11	P.M65210	174	w403962.w895625.w528266	def	RationalAbcReading.Preliminary.Admissibility	RationalAbc/Fixed/Data.lean	319

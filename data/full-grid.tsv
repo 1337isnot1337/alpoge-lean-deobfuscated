@@ -1,0 +1,15 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M87160	11	w403962.v823908.w420976	def	RationalAbcReading.LocalEstimate.CongruentPointMono	RationalAbc/LocalEstimate/Congruence.lean	38
+project-11	P.M87160	17	w403962.v823908.w600693	def	RationalAbcReading.Preliminary.GridExtension	RationalAbc/PreliminaryRules.lean	118
+project-11	P.M87160	29	w403962.v823908.w797570	def	RationalAbcReading.Preliminary.CongruentPoints	RationalAbc/Fixed/Data.lean	84
+project-11	P.M87160	32	w403962.v823908.w658734	def	RationalAbcReading.Preliminary.newStage	RationalAbc/TerminalReduction.lean	55
+project-11	P.M87160	42	w403962.v823908.w300359	def	RationalAbcReading.Preliminary.EvaluationBound	RationalAbc/Fixed/Data.lean	166
+project-11	P.M87160	50	w403962.v823908.w736890	def	RationalAbcReading.Preliminary.MeetsTest	RationalAbc/Product/GridTransfers.lean	45
+project-11	P.M87160	57	w403962.v823908.w057757	def	RationalAbcReading.Preliminary.copiedCoordinate	RationalAbc/Product/GridTransfers.lean	53
+project-11	P.M87160	60	w403962.v823908.w005523	def	RationalAbcReading.Preliminary.copyPolynomial	RationalAbc/Product/GridTransfers.lean	56
+project-11	P.M87160	65	w403962.v823908.w510483	def	RationalAbcReading.Preliminary.slotVariables	RationalAbc/Product/GridTransfers.lean	61
+project-11	P.M87160	68	w403962.v823908.w212192	def	RationalAbcReading.Preliminary.copyDifference	RationalAbc/Product/GridTransfers.lean	65
+project-11	P.M87160	74	w403962.v823908.w966416	def	RationalAbcReading.Preliminary.RelationTransfer	RationalAbc/Product/GridTransfers.lean	82
+project-11	P.M87160	90	w403962.v823908.w819789	def	RationalAbcReading.Preliminary.FactorTransfer	RationalAbc/Product/GridTransfers.lean	99
+project-11	P.M87160	105	w403962.v823908.w794577	def	RationalAbcReading.Preliminary.CopyTransfer	RationalAbc/Product/GridTransfers.lean	116
+project-11	P.M87160	128	w403962.v823908.w042320	def	RationalAbcReading.Preliminary.ProductWeights	RationalAbc/ProductWeights.lean	26

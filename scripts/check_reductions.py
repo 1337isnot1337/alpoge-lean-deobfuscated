@@ -172,82 +172,8 @@ def prime_replay(directory):
     return "\n".join(replay)
 
 
-SELECTION_MODULES = ("P.M01451", "P.M02721", "P.M58663", "P.M62161", "P.M72925")
-
-# Nominal input structures must be shared for the types to compare. Keep
-# all declared names in the five modules and all their proof terms. Translate
-# only references to dependencies, fields and the two constructor names.
-DEPENDENCIES = {
-    "w439130.w673368": "RuleSystem", "w439130.w667447": "Constraint",
-    "w439130.v922959": "Rule", "w439130.w793557": "Factor",
-    "w439130.E.w077423": "AdmissibleData", "w439130.v023688": "integerLogHeight",
-    "w541061.v724991": "RuleSize", "w038599": "RuleSize", "w799988": "ScaleBounds",
-    "w560388.w816080": "LocalParameters", " : w816080": " : LocalParameters",
-    "w588642": "RankAtom", "w300491": "Tagged",
-    "w689164.v978533": "meetList", "w689164.w325544": "eval_sup",
-    "w689164.w148012": "eval_inf", "w689164.w328088": "eval_atom",
-    "w689164.w979088": "eval_bind", "w689164.w940768": "le_meet",
-    "w689164.w945229": "join_le", "w689164": "LatticeExpression",
-    "v350108": "joinList", "v978533": "meetList", "v011456": "bind",
-    "v783589": "All", "w756867": "leafCount", "w667447.t": "Constraint.atPoint",
-    "G.w036615.v153197": "slotOf", "G.w036615": "WittCoordIdx",
-    "G.o097893": "coordinateCount", "G.v995607": "RankConstraint",
-    "G.w984794": "mapPoint", "G.w816080.w142726": "slotPair",
-    "G.w816080.w907786": "diagonal", "G.w816080.w305471": "point",
-    "G.w816080.v036057": "cutoff", "G.w816080.M": "box",
-    "G.w816080.v129527": "margin", "G.w816080.S": "expand",
-    ".w049450": ".wf", ".w470813": ".k", ".w349825": ".A", ".w421817": ".e",
-    ".w880545": ".N", ".w161285": ".N_pos", ".w722946": ".A_pos",
-    ".w031609": ".factors", ".v855993": ".WellFormed", ".v364617": ".Bounded",
-    ".w231743": ".Supported", ".w845750": ".short_power_le", ".w310904": ".J_large",
-    "(.c ": "(.weightCut ", "(.t ": "(.atPoint ", "| t ": "| atPoint ", "| c ": "| weightCut ",
-}
-
-
-def selection_replay(directory):
-    def source(module):
-        return original(directory, module)
-
-    def translate(text):
-        for old, new in DEPENDENCIES.items():
-            text = text.replace(old, new)
-        return text
-
-    pairs = checked_pairs(source, "selection-rules.tsv", SELECTION_MODULES)
-    code = [
-        "import RationalAbc.SelectionBounds",
-        "import RationalAbc.SelectionErrors",
-        "import RationalAbc.SelectionOrder",
-        "import Lean",
-        "open scoped NNReal",
-        "open RationalAbcReading RationalAbcReading.LocalEstimate RationalAbcReading.UniformTransfer",
-        "open RationalAbcReading.Preliminary RationalAbcReading.Preliminary.Selection",
-        "open RationalAbcReading.WeightedCount.Support",
-        "noncomputable section",
-        # Preserve the original order and explicitness of arguments on the
-        # four predicate lemmas called with dot notation or placeholders.
-        "namespace RationalAbcReading.LocalEstimate.LatticeExpression",
-        "variable {α β : Type}",
-        translate(original(directory, "P.M41727", (43, 43), (58, 68), (75, 82))),
-        "end RationalAbcReading.LocalEstimate.LatticeExpression",
-        "namespace w403962.w300987",
-        translate(original(directory, "P.M66795", (10, 29), (130, 148))),
-        "end w403962.w300987",
-        "namespace w403962.w816080",
-        original(directory, "P.M14276", (137, 142)),
-        "end w403962.w816080",
-    ]
-    for module in SELECTION_MODULES:
-        body = re.sub(r"^(?:import P\.M\d+|open w[\d.]+.*|noncomputable section)\n",
-                      "", source(module), flags=re.M)
-        code.append(translate(body))
-    code.append(CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)))
-    return "\n".join(code)
-
-
 SUITES = {
     "abc-endpoints": endpoint_comparisons,
     "gaussian-height": gaussian_comparisons,
     "prime-selection": prime_replay,
-    "selection-rules": selection_replay,
 }

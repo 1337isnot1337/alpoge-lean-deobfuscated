@@ -6,7 +6,7 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 **All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents
 
-**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 349 whole-file translations · [134 checked translations](VERIFICATION.md) · 215 drafts remaining
+**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 353 whole-file translations · [158 checked translations](VERIFICATION.md) · 195 drafts remaining
 
 ![Checked teaching translations](.github/teaching-progress.svg)
 

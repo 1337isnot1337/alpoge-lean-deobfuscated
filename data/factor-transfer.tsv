@@ -1,0 +1,9 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M28573	15	w403962.v823908.w553746	def	RationalAbcReading.Preliminary.firstDigit	RationalAbc/Transfers/Factor.lean	58
+project-11	P.M28573	18	w403962.v823908.w390454	theorem	RationalAbcReading.Preliminary.coeff_zero_firstDigit	RationalAbc/Transfers/Factor.lean	61
+project-11	P.M28573	22	w403962.v823908.w916777	theorem	RationalAbcReading.Preliminary.translate_firstDigit	RationalAbc/Transfers/Factor.lean	65
+project-11	P.M28573	28	w403962.v823908.w275236	theorem	RationalAbcReading.Preliminary.polynomial_difference_weight	RationalAbc/Transfers/Factor.lean	72
+project-11	P.M28573	48	w403962.v823908.w951820	theorem	RationalAbcReading.Preliminary.firstDigit_power_weight	RationalAbc/Transfers/Factor.lean	93
+project-11	P.M28573	59	w403962.v823908.w050847	theorem	RationalAbcReading.Preliminary.vanishing_from_power	RationalAbc/Transfers/Factor.lean	104
+project-11	P.M28573	71	w403962.v823908.w623593	theorem	RationalAbcReading.Preliminary.translate_lift_difference	RationalAbc/Transfers/Factor.lean	116
+project-11	P.M28573	98	w403962.v823908.w749011	theorem	RationalAbcReading.Preliminary.factor_transfer	RationalAbc/Transfers/Factor.lean	143

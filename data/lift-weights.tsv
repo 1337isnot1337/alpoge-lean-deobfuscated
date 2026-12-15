@@ -1,0 +1,5 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M99057	15	w403962.v823908.w983127	theorem	RationalAbcReading.Preliminary.embedPolynomial_weight	RationalAbc/ProductCutoff.lean	136
+project-11	P.M99057	20	w403962.v823908.w059951	theorem	RationalAbcReading.Preliminary.liftForm_weight	RationalAbc/ProductWeights.lean	57
+project-11	P.M99057	30	w403962.v823908.w496032	theorem	RationalAbcReading.Preliminary.relation_monomial_weight	RationalAbc/ProductWeights.lean	68
+project-11	P.M99057	49	w403962.v823908.w373627	theorem	RationalAbcReading.Preliminary.product_weights	RationalAbc/ProductWeights.lean	90

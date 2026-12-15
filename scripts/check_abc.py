@@ -2712,7 +2712,10 @@ run_meta do
 """
 
 
-DECLARATION = re.compile(r"^(?:private )?(?:noncomputable )?(theorem|lemma|def|abbrev|structure) ([\w.']+)")
+DECLARATION = re.compile(
+    r"^(?:private |local )?(?:noncomputable )?(theorem|lemma|def|abbrev|structure|class|instance)"
+    r"(?: \(priority := \w+\))? ([\w.']+)"
+)
 SCOPE = re.compile(r"(?:(?:noncomputable|@\[expose\] public) )?(namespace|section|end)(?: ([\w.']+))?")
 
 

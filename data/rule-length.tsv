@@ -1,0 +1,9 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M67705	15	w403962.w895625.w037163	theorem	RationalAbcReading.Preliminary.weighted_sum_le	RationalAbc/Terminal/Upper.lean	77
+project-11	P.M67705	25	w403962.w895625.w226875	theorem	RationalAbcReading.Preliminary.partial_sums_le	RationalAbc/Terminal/Upper.lean	87
+project-11	P.M67705	42	w403962.w895625.w513432	theorem	RationalAbcReading.Preliminary.eval_eq_zero_of_congr	RationalAbc/Terminal/Grid.lean	137
+project-11	P.M67705	50	w403962.w895625.w845027	theorem	RationalAbcReading.Preliminary.length_point_le	RationalAbc/Terminal/Grid.lean	146
+project-11	P.M67705	59	w403962.w895625.w940986	def	RationalAbcReading.Preliminary.vertexThreshold	RationalAbc/PreliminarySelection.lean	157
+project-11	P.M67705	63	w403962.w895625.w013305	theorem	RationalAbcReading.Preliminary.vertex_threshold_bounds	RationalAbc/Fixed/WellFormed.lean	550
+project-11	P.M67705	78	w403962.w895625.w367624	theorem	RationalAbcReading.Preliminary.length_grid_le	RationalAbc/Terminal/Grid.lean	164
+project-11	P.M67705	164	w403962.w895625.w073883	theorem	RationalAbcReading.Preliminary.rule_length_lt_one	RationalAbc/Terminal/Upper.lean	110

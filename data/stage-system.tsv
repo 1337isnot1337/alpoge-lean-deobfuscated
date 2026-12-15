@@ -1,0 +1,15 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line	comparison
+project-11	P.M71072	10	w403962.w895625.v074912	class	RationalAbcReading.Preliminary.Parameters	RationalAbc/PreliminaryBounds.lean	74	two-sided parameter conversion and both round trips
+project-11	P.M71072	18	w403962.w895625.w095908	abbrev	RationalAbcReading.Preliminary.Choices	RationalAbc/PreliminarySelection.lean	82	definitional equality after parameter conversion
+project-11	P.M71072	22	w403962.w895625.w300870	def	RationalAbcReading.Preliminary.chosenGrid	RationalAbc/PreliminaryBounds.lean	84	definitional equality after parameter conversion
+project-11	P.M71072	24	w403962.w895625.w978196	def	RationalAbcReading.Preliminary.embedGrid	RationalAbc/PreliminarySelection.lean	87	definitional equality after parameter conversion
+project-11	P.M71072	31	w403962.w895625.w949130	structure	RationalAbcReading.Preliminary.LocalBounds	RationalAbc/PreliminaryBounds.lean	92	local bounds iff after parameter conversion
+project-11	P.M71072	43	w403962.w895625.w523261	def	RationalAbcReading.Preliminary.variableWeight	RationalAbc/PreliminarySelection.lean	96	definitional equality after parameter conversion
+project-11	P.M71072	45	w403962.w895625.w629505	def	RationalAbcReading.Preliminary.slotWeight	RationalAbc/PreliminarySelection.lean	98	definitional equality after parameter conversion
+project-11	P.M71072	49	w403962.w895625.w862382	def	RationalAbcReading.Preliminary.stageTarget	RationalAbc/PreliminarySelection.lean	102	definitional equality after parameter conversion
+project-11	P.M71072	53	w403962.w895625.w140159	def	RationalAbcReading.Preliminary.gridTest	RationalAbc/PreliminarySelection.lean	108	definitional equality after parameter conversion
+project-11	P.M71072	62	w403962.w895625.w479210	def	RationalAbcReading.Preliminary.restrictedWeight	RationalAbc/PreliminarySelection.lean	114	definitional equality after parameter conversion
+project-11	P.M71072	66	w403962.w895625.w055378	def	RationalAbcReading.Preliminary.stageRule	RationalAbc/PreliminarySelection.lean	119	definitional equality after parameter conversion
+project-11	P.M71072	79	w403962.w895625.w661823	def	RationalAbcReading.Preliminary.accumulatedTest	RationalAbc/PreliminarySelection.lean	132	definitional equality after parameter conversion
+project-11	P.M71072	85	w403962.w895625.w988748	def	RationalAbcReading.Preliminary.ruleTest	RationalAbc/Fixed/WellFormed.lean	43	definitional equality after parameter conversion
+project-11	P.M71072	92	w403962.w895625.w462499	def	RationalAbcReading.Preliminary.stageSystem	RationalAbc/PreliminarySelection.lean	142	definitional equality after parameter conversion

@@ -8,8 +8,8 @@ Let R be the size of the auxiliary system. Round the shifted weights and
 targets upwards in steps of 1/R and keep only factors whose exponent is
 positive and whose normalized height is at least 1/R. At most k factors
 are dropped, each costing less than k/R if its exponent is positive.
-The lower bound pays for this loss and for truncating the new exponents
-at zero. The upper bound uses the original height cap of one quarter.
+The lower bound pays for this loss and the downward shift by 4θ.
+Truncating at zero can only help. The upper bound uses the height cap.
 
 Reading edition of Alpöge–Anonymous–Claude, project 11.
 -/
@@ -62,8 +62,8 @@ def Discretization : Prop := ∀ (ι φ : Type) [Fintype ι] [Fintype φ] (s k :
 private theorem cubic_le_size (k : ℕ) : 100 * k ^ 3 ≤ Parameters.sz k :=
     by have := Parameters.size_lower k; omega
 
-section
-omit [Parameters]
+section -- Keep the archive’s implicit parameter instance on these four arithmetic lemmas.
+set_option linter.unusedSectionVars false
 -- Successive scales differ by a factor of 12 k⁴ after the initial zero.
 private theorem stage_scale_bounds (k s j : ℕ) (hk : 1 ≤ k) (hj1 : 1 ≤ j) (hjs : j ≤ s) :
     0 < stageScale k s j ∧ 0 ≤ stageScale k s (j - 1) ∧ stageScale k s (j
