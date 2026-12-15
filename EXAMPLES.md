@@ -42,7 +42,7 @@ Use the name in the first column in place of `Doubling`.
 | `EulerDerivative` | [Where do the three terms in the logarithmic derivative come from?](EulerDerivative/README.md) |
 | `RightHalfPlane` | [How can primitives on disks give a primitive on a half-plane?](RightHalfPlane/README.md) |
 | `ArtinHolomorphy` | [When can a product with negative powers be extended across its singularities?](ArtinHolomorphy/README.md) |
-| `SkolemZero` | [Remove a trailing zero](SkolemZero/README.md), [compute a padded recurrence](SkolemZero/ComputePaddedRecurrenceTerms.md), then [describe the zeros of an eventually periodic sequence](SkolemZero/DescribePeriodicZeros.md). |
+| `SkolemZero` | [Remove a trailing zero](SkolemZero/README.md), [evaluate a padded recurrence](SkolemZero/ComputePaddedRecurrenceTerms.md) and [describe periodic zeros](SkolemZero/DescribePeriodicZeros.md). [Combine all three under explicit arithmetic bounds](SkolemZero/ReadableZeroSetRoute.md). |
 | `SkolemPositivity` | [What decision tests follow from an effective class dichotomy?](SkolemPositivity/README.md) |
 | `PolynomialValues` | [Which rays make a quadratic polynomial linear in the ray parameter?](PolynomialValues/README.md) |
 | `FueterPolya` | [How can a radical bound rule out a collision of weighted odd powers?](FueterPolya/README.md) |
