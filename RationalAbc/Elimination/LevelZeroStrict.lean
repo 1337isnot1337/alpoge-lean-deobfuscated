@@ -68,10 +68,11 @@ theorem eliminate_slot_partials [CharP K p] [Infinite K]
     | succ i ih =>
       rw [pow_succ', Module.End.mul_apply]
       exact first_derivative_preserves_omitted_top_coordinate hy _ ih
-  · refine partial_zero_of_first_derivatives_zero (p := p) (dep := dep) (K := K)
-      (l := y.1.1) (Q := (wittDerivative p K I ^ i) Q) (fun v hv => ?_) _ _
-    obtain ⟨⟨l, j⟩, hj⟩ := v
-    obtain rfl : l = y.1.1 := hv
+  · intro v hv
+    refine partial_zero_of_first_derivatives_zero (p := p) (dep := dep) (K := K)
+      (l := y.1.1) (Q := (wittDerivative p K I ^ i) Q) (fun u hu => ?_) v hv
+    obtain ⟨⟨l, j⟩, hj⟩ := u
+    obtain rfl : l = y.1.1 := hu
     obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (pow_ne_zero j (Fact.out : p.Prime).ne_zero)
     rw [← first_derivative_level_power y.1.1 h0 j hj, ← hI, hk, pow_succ, Module.End.mul_apply, hz, map_zero]
 
