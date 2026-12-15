@@ -182,6 +182,56 @@ run_cmd do
       ``WeightedPoint.point_and_weights, ``WeightedPoint.prime_avoiding_bc,
       ``WeightedPoint.radical_bound, ``abc_and_logGap_of_second_stage,
       ``UniformTransfer.extended_size_bounds, ``UniformTransfer.uniform_transfer,
+      ``Preliminary.size_construction,
+      ``Preliminary.raw_rule_estimate_of_supply,
+      ``Preliminary.Selection.raw_selection,
+      ``Preliminary.Selection.selection_from_sizes,
+      ``Preliminary.Selection.raw_rule_estimate_of_levels,
+      ``Preliminary.Selection.rank_selection,
+      ``Preliminary.Selection.raw_rule_estimate_of_integer_supply,
+      ``Preliminary.ResidueSampling.variation_pi_le,
+      ``Preliminary.ResidueSampling.match_by_permutation,
+      ``Preliminary.ResidueSampling.variation_remainders_le_sum,
+      ``Preliminary.ResidueSampling.sampling_of_experiment,
+      ``Preliminary.ResidueSampling.sampling_of_laws,
+      ``Preliminary.ResidueSampling.size_construction_of_sampling_laws,
+      ``Preliminary.ResidueSampling.Coordinates.laws,
+      ``Preliminary.ResidueSampling.Coordinates.sampling,
+      ``Preliminary.ResidueSampling.Coordinates.size_construction_of_coordinates,
+      ``Preliminary.ResidueSampling.Coordinates.post_of_coordinates,
+      ``Preliminary.ResidueSampling.Coordinates.sample_via_tuple,
+      ``Preliminary.Selection.IntegerFrame.AtomicSteps.compares,
+      ``Preliminary.Selection.IntegerGrid.choose_prime,
+      ``Preliminary.Selection.localComposition_of_coordinates,
+      ``Preliminary.Selection.IntegerFrame.samples_of_box,
+      ``Preliminary.Selection.weight_sum,
+      ``Preliminary.Selection.weight_variance,
+      ``Preliminary.Selection.comparison_error,
+      ``Preliminary.Selection.cut_error,
+      ``Preliminary.Selection.integer_supply_of_grid,
+      ``Preliminary.Selection.rank_selection_of_grid,
+      ``Preliminary.Selection.raw_rule_estimate_of_grid,
+      ``Preliminary.RecursiveGrid.zero_of_grid,
+      ``Preliminary.recursive_grid_extension,
+      ``Preliminary.Selection.IntegerFrame.IntegerPotential.encodes,
+      ``Preliminary.Selection.IntegerFrame.potential_budget,
+      ``Preliminary.Selection.IntegerFrame.normalize_balance,
+      ``Preliminary.Selection.IntegerFrame.Approximates.same_local,
+      ``Preliminary.Selection.IntegerFrame.Approximates.same_cut,
+      ``Preliminary.Selection.potential_shift_bound,
+      ``Preliminary.Levels.round_level,
+      ``Preliminary.Levels.binary_height,
+      ``Preliminary.Levels.add_levels,
+      ``Preliminary.Levels.assemble,
+      ``Preliminary.Levels.canonical_assemble,
+      ``Preliminary.Levels.level_lift_estimate,
+      ``Preliminary.Levels.size_construction_of_single_supply,
+      ``Preliminary.Levels.LocalModel.witness_rules,
+      ``Preliminary.Levels.CommonSupply.single,
+      ``Preliminary.Levels.CommonSupply.realized,
+      ``Preliminary.Levels.size_construction_of_systems,
+      ``Preliminary.ResidueSampling.Coordinates.centered_law,
+      ``Preliminary.ResidueSampling.Coordinates.finiteBoxTest_iff,
       ``Preliminary.terminal_reduction,
       ``Preliminary.product_cutoff, ``Preliminary.product_weights,
       ``Preliminary.product_reduction, ``Preliminary.product_extension,
@@ -701,6 +751,8 @@ example (h : RationalAbcReading.Elimination.GridSubstitutionVanishing) : w846084
 example : w846084.w556550 := RationalAbcReading.Elimination.grid_extension
 example : w846084.w892680 = factorialGridBound := rfl
 example : w600693 = GridExtension recursiveGridBound := rfl
+example (h : RecursiveGrid.EliminationWitness) : w600693 :=
+  recursive_grid_extension h
 example : w004386 = slack := rfl
 example : w310640 = gridOrder := rfl
 example : w204082 = countFactor := rfl
@@ -1675,6 +1727,700 @@ def sameCone (X : Type*) [MetricSpace X] : w903466 X ≃ MetricCone X where
     ])
 
 
+def size_construction_comparisons(directory):
+    """Replay the two records over the selected arithmetic operations and compare every field."""
+    witness = original(directory, "P.M32193", (14, 57), (75, 97))
+    for old, new in [
+        ("{A : v746865} (d : v622112 A)", "(A : ArithmeticData)"),
+        ("{A : v746865} {d : v622112 A}", "{A : ArithmeticData}"),
+        ("w361980 d", "w361980 A"), ("d.w339979", "A.heightBound"),
+        ("A.M.F", "A.Global"), ("d.D", "A.degree"), ("A.w152852", "A.regular"),
+        ("w904492.w327685", "A.stepBound"), ("A.w420401", "A.reduce"),
+        ("w745122 (p := P) (A.res P) n", "ResidueFamily A.Ω (A.Fibre P) P n"),
+        ("w131897", "A.Ω"), ("w080701.v339805", "A.integerSample"),
+        ("w369767", "A.uniform"), ("w239044", "A.coupled"), ("dist (", "A.distance P ("),
+        ("w560388.v307400", "A.exactFamily P"), ("w216828", "A.familyRules P"),
+        ("w151421", "A.exchange P"), ("w004246", "interlaced"),
+    ]:
+        if old not in witness:
+            raise ValueError(f"Missing arithmetic projection {old}")
+        witness = witness.replace(old, new)
+
+    target = (original(directory, "P.M12451", (13, 16))
+              .replace("∀ {A : v746865} (d : v622112 A), d.w339979", "∀ A : ArithmeticData, A.heightBound")
+              .replace("w403962.w847092", "orderCutoff").replace("v533259", "growthParameter")
+              .replace("w403962.w361980 d", "SizeWitness A").replace("w403962.w222001", "WitnessBounds")
+              .replace("w403962.w799988", "ScaleBounds").replace("S.w888671", "S.c₀"))
+    return "\n".join([
+        """
+namespace OriginalSizeConstruction
+open RationalAbcReading RationalAbcReading.Preliminary
+open scoped NNReal
+set_option smartUnfolding false
+""",
+        original(directory, "P.M48730", (57, 57)),
+        original(directory, "P.M23956", (54, 55)),
+        original(directory, "P.M70215", (8, 15)),
+        "example : w578175 := primeWindow_lower",
+        "example : w051220 := prune_primeWindow",
+        original(directory, "P.M68397", (15, 17)),
+        original(directory, "P.M83340", (28, 31)).replace("w080701.", ""),
+        original(directory, "P.M27798", (14, 14), (36, 37)).replace("w080701.", ""),
+        original(directory, "P.M11504", (21, 22)),
+        "example : w757148 = levels := rfl",
+        "example : w927159 = quadraticMass := rfl",
+        "example : w394330 = linearMass := rfl",
+        "example : w262536 = exactMass := rfl",
+        "example : w207313 = exactLinearMass := rfl",
+        witness,
+        """
+def asOriginal (S : SizeWitness A n) : w361980 A n :=
+  ⟨S.c₀, S.height_bound, S.primes, S.minPrime, S.logCap, S.prime_bounds, S.lam, S.κ, S.κ₁,
+    S.κ', S.mass_nonneg, S.comparisonError, S.ζ, S.ζ', S.family_rules, S.unit_invariant,
+    S.isExact, S.comparison, S.exchangeError, S.exchange, S.sizes, S.sizes_nonneg, S.liftRadius,
+    S.slopeLoss, S.degreeError, S.residueError, S.mismatch, S.lift, S.lift_spec, S.radius,
+    S.degreeCap, S.η, S.radius_pos, S.eta_pos⟩
+
+example (S : SizeWitness A n) (b : ℕ) (J t : ℝ) :
+    w222001 (asOriginal S) b J t ↔ WitnessBounds S b J t :=
+  ⟨fun h => ⟨h.w300989, h.w110781, h.w475238, h.w768481, h.w888671, h.lam, h.w001460,
+    h.w199728, h.w249695, h.w854715, h.w355152, h.w192396, h.w262189, h.w954447, h.sizes,
+    h.w128037, h.w710886, h.η⟩,
+   fun h => ⟨h.count_lower, h.prime_range, h.minPrime, h.logCap, h.c₀, h.lam, h.mass,
+    h.comparisonError, h.exchangeError, h.liftRadius, h.slopeLoss, h.degreeError,
+    h.residueError, h.mismatch, h.sizes, h.radius, h.degreeCap, h.η⟩⟩
+""",
+        target,
+        """
+example : w086438 = (∀ A : ArithmeticData, A.heightBound 2000 → SizeConstruction (CertifiedSizes A)) :=
+  rfl
+example (hc : A.heightBound 2000) (supply : ArithmeticSupply A)
+    (degree_nn : ∀ {y}, A.regular y → 0 ≤ A.degree y)
+    (sample : Sampling A) (lift : LevelLiftEstimate A)
+    (first : FirstFamilyLaws A) (exchange : ExchangeLaw A) :
+    SizeConstruction (CertifiedSizes A) :=
+  size_construction hc supply degree_nn sample lift first exchange
+end OriginalSizeConstruction
+""",
+    ])
+
+
+def from_witness_comparisons(directory):
+    """Replay numeric, exchange and rule statements using the shared reading types."""
+    def theorem(module, start, end, proof, names=()):
+        header = original(directory, module, (start, end)).rstrip()
+        if not header.endswith(" := by"):
+            raise ValueError(f"Unexpected theorem header {module}:{start}–{end}")
+        for old, new in names:
+            header = header.replace(old, new)
+        return header.removesuffix(" by") + " " + proof
+
+    names = (
+        ("w439130.E.", ""), ("w439130.", ""), ("w541061.", ""),
+        ("w673368", "RuleSystem"), ("v855993", "WellFormed"), ("w816080", "LocalParameters"),
+        ("w077423", "AdmissibleData"), ("v922959", "Rule"), ("w793557", "Factor"),
+        ("v023688", "integerLogHeight"), ("w689164", "LatticeExpression"),
+        ("w667447", "Constraint"), ("w588642", "RankAtom"), ("w226221", "RankAtom"),
+        ("w038599", "RuleSize"), ("v724991", "RuleSize"), ("w124215", "up"),
+        ("v783589", "All"), ("v364617", "Bounded"), ("v732368", "Bounded"),
+        ("w229208", "Allowed"), ("w231743", "Supported"), ("w756867", "leafCount"),
+        ("v466245", "sourceTest"), (".t ", ".atPoint "), ("w919496.rel", "rel L.rank"),
+        ("w899098", "cost"), ("w182208", "RankModel"),
+        ("w991226", "SimultaneousRanks R"), ("w285098", "RawSelection D"),
+    )
+
+    def rules(module, *ranges):
+        text = original(directory, module, *ranges)
+        for old, new in names:
+            text = text.replace(old, new)
+        return text
+
+    return "\n".join([
+        """
+namespace OriginalFromWitness
+open scoped NNReal
+open RationalAbcReading RationalAbcReading.LocalEstimate RationalAbcReading.Preliminary
+open RationalAbcReading.Preliminary.Exchange RationalAbcReading.Preliminary.Selection
+set_option smartUnfolding false
+
+section ExchangePart
+variable {n : ℕ} {σ : Type} [DecidableEq σ] {α γ : σ}
+""",
+        theorem("P.M72296", 57, 58, "split_interlaced h",
+                (("w004246", "interlaced"), ("w117678", "spike"))),
+        theorem("P.M72296", 251, 256, "decompose_exchange w713276 ha",
+                (("w004246", "interlaced"), ("v296260", "weightedMoment"), ("w946033", "spread"),
+                 ("lo η", "levelLo η"), ("v054334", "pairWeight"))),
+        "end ExchangePart",
+        theorem("P.M87647", 100, 102, "exchange_error_le hS w874352 hH"),
+        "example {A : ArithmeticData} (model : LevelRealization A) : FirstFamilyLaws A ∧ ExchangeLaw A :=",
+        "  ⟨model.first, model.exchange⟩",
+        theorem("P.M21395", 26, 31, "transfer_inequality pl c a b a' b' γ R R' e δ hδ hc hR hab h"),
+        theorem("P.M21395", 38, 44, "transfer_scaled pl c a b a' b' γ R D l₀ η e hl₀ hη hc hR hab h"),
+        theorem("P.M17207", 5, 9, "total_error_le k m C γ N hk w815056 hmN w819175 hC w528902 w369475"),
+        theorem("P.M72925", 5, 9, "normalized_height T Q J q y e hT w513829 hV r hr f hf", names),
+        rules("P.M66795", (120, 148)),
+        "example : w750403 := rule_bounds",
+        "example : w759394 := leaves_up",
+        "example : w278221 := target_structure",
+        "example : w164589 := small_ok",
+        "example : w495491 := source_ok",
+        rules("P.M24522", (54, 58)),
+        "example : w486619 = queries := rfl",
+        theorem("P.M24522", 64, 69, "queries_ok h hl", names),
+        "section Costs",
+        rules("P.M24522", (141, 141)),
+        theorem("P.M24522", 143, 146, "factor_cost L hH hε hw hr hf S", names),
+        theorem("P.M24522", 186, 191, "ideal_rule L hH hl hε hw hr", names),
+        "end Costs",
+        "variable {D : LocalLengthModel} {R : LocalRanks D}",
+        theorem("P.M24522", 286, 287, "raw_selection hH hl w632629 hF", names),
+        "example {A : ArithmeticData} (h : RankSelection A R) :",
+        "    SelectionFromSizes (CertifiedSizes A) D := selection_from_sizes h",
+        "end OriginalFromWitness",
+    ])
+
+
+def rank_selection_comparisons(directory):
+    """Check source operations, exception calculus and the final selection statement."""
+    names = (
+        ("w036615.v879376", "depthOf"), ("G.w036615.v153197", "slotOf"),
+        ("w036615", "WittCoordIdx"), ("w536022", "Label"), ("w131897", "Ω"),
+        ("{A : v746865} {d : v622112 A}", "{A : ArithmeticData}"),
+        ("w403962.w361980 d", "SizeWitness A"), ("w361980 d", "SizeWitness A"),
+        ("w992336", "exceptAtMost"), ("w473136", "primes"),
+        ("w689164", "LatticeExpression"), ("w756867", "leafCount"),
+        ("w403962.w816080.w062365", "Preconditions"), ("w541061.v724991", "RuleSize"),
+        ("w541061.w588642.v364617", "RankAtom.Bounded"), ("v783589", "All"),
+        ("w991226", "SimultaneousRanks G.ranks"),
+    )
+
+    def source(module, i, j):
+        text = original(directory, module, (i, j))
+        for old, new in names:
+            text = text.replace(old, new)
+        return text.rstrip()
+
+    def header(module, i, j, proof):
+        stmt = source(module, i, j).removesuffix(" by")
+        if not stmt.endswith(" :="):
+            raise ValueError(f"Unexpected theorem header {module}:{i}–{j}")
+        return stmt + " " + proof
+
+    return "\n".join([
+        """
+namespace OriginalRankSelection
+open scoped NNReal Real
+open RationalAbcReading RationalAbcReading.LocalEstimate RationalAbcReading.Preliminary
+open RationalAbcReading.Preliminary.Selection RationalAbcReading.WeightedCount.Support
+set_option smartUnfolding false
+
+section
+variable {ι Ω : Type} (dep : ι → ℕ)
+""",
+        source("P.M38138", 27, 28),
+        "example {n : ℕ} (s t : WittCoordIdx dep → ℝ≥0) :",
+        "    wt dep (n := n) s t = weights dep s t := rfl",
+        source("P.M97351", 192, 195),
+        "example {N : ℕ} (q : ℕ) (k : ι → ℕ) (z : ι → ℤ) (E : Label dep → Ω → ZMod N) :",
+        "    w900112 q k z E = frame q k z E := by",
+        "  funext ⟨β, b⟩; cases b <;> rfl",
+        "end",
+        source("P.M92248", 13, 15),
+        "example : @w374670 = @cleared := rfl",
+        header("P.M52671", 18, 18, "leaves_map f x"),
+        header("P.M58324", 29, 30, "primeFactor_count h0 hu"),
+        source("P.M89334", 7, 32),
+        "example : w195719 := exception_mono",
+        "example : w919123 := exception_and",
+        "example : w783210 := exception_family",
+        "example : w682024 := exception_exists",
+        "example : w657392 := exception_none",
+        "example : w165608 := exception_large",
+        "example : w704377 := exception_divisor",
+        "variable {A : ArithmeticData} {n : ℕ}",
+        header("P.M99090", 129, 132, "exception_list S sz c r"),
+        "variable {G : ResidueGeometry A} {T : RuleSystem} {s : LocalParameters} {m Q' : ℕ}",
+        "  {𝒲 : List (LatticeExpression (RankAtom T))}",
+        "  (hlocal : LocalComposition A) (supply : IntegerSupply G)",
+        "include hlocal supply in",
+        header("P.M39455", 131, 133, "rank_selection hlocal supply pre hT tol hw hsum"),
+        "end OriginalRankSelection",
+    ])
+
+
+def integer_supply_comparisons(directory):
+    """Replay rank, leaf and first-prime formulas under their explicit interfaces."""
+    def section(module, i, j, names=()):
+        text = original(directory, module, (i, j)).rstrip()
+        for old, new in names:
+            text = text.replace(old, new)
+        return text
+
+    def header(module, i, j, proof, names=()):
+        text = section(module, i, j, names)
+        if not text.endswith(" := by"):
+            raise ValueError(f"Unexpected header {module}:{i}–{j}")
+        return text.removesuffix(" by") + " " + proof
+
+    rank = (
+        ("Type*", "Type"), ("[w919496 L]", "{r : L → ℝ} (v : RankValuation r)"),
+        ("w919496.v560712", "rankGap r"),
+    )
+    evaluation = (
+        ("(h : K.w919035) (hs : w554842 K dep τ)", "(h : Preconditions S b C J t Q)"),
+        ("A.M.Sub Unit", "D.carrier"), ("w539527 A n (w536022 dep)", "IntegerFrame.LocalValues G T"),
+        ("w689164", "LatticeExpression"), ("v783589", "All"), ("a.w122264", "B.Approximates D"),
+        ("w756867", "leafCount"), ("K.Q", "Q"),
+    )
+    prime = (
+        ("K.w919035", "Preconditions S b C J t Q"), ("K.w141924", "Preconditions S b C J t Q"),
+        ("w554842 K dep τ", "FrameBounds T Q"), ("w348423 K dep τ", "IntegerGrid T S J t Q"),
+        ("w183528 K τ l", "gridHeight Q (T.τ l)"), ("τ l * K.J", "(T.τ l : ℝ) * J"),
+        ("w319818 R q m ∧", "(PrimeStep S J t Q q m ∧ (∀ x : GridEdge T Q, "
+                                  "(x.2 : ℕ) + 1 ≤ gridHeight Q (T.τ (slotOf x.1)) → R.step x q m)) ∧"),
+        ("w319818 R q m", "PrimeStep S J t Q q m"), ("R.w489553 q ω", "R.direction ω q"),
+        ("ι", "T.ι"), ("K.J", "J"), ("K.Q", "Q"),
+    )
+    return "\n".join([
+        """
+namespace OriginalIntegerSupply
+open scoped NNReal Real
+open RationalAbcReading RationalAbcReading.LocalEstimate RationalAbcReading.Preliminary
+open RationalAbcReading.Preliminary.Selection RationalAbcReading.WeightedCount.Support
+open RationalAbcReading.Preliminary.ResidueSampling
+set_option smartUnfolding false
+
+section
+variable {L : Type} [Lattice L] (val : L → ℝ)
+""",
+        section("P.M01175", 26, 26),
+        "example (a b : L) : v560712 val a b = rankGap val a b := rfl",
+        "end",
+        header("P.M72146", 15, 16, "v.sup_gap a a' b b'", rank),
+        header("P.M72146", 21, 22, "v.inf_gap a a' b b'", rank),
+        """
+variable {A : ArithmeticData} {T : RuleSystem} {S : SizeWitness A T.n}
+  {b C Q m : ℕ} {J t : ℝ} {q : Nat.Primes} {G : ResidueGeometry A}
+  {D : RankReduction G} {B : IntegerFrame (T := T) S J}
+""",
+        header("P.M72146", 110, 114, "IntegerFrame.Approximates.eval_exact h f U ϱ c x hx hw", evaluation),
+        header("P.M72146", 129, 133, "IntegerFrame.Approximates.eval h f U ϱ c x hx hw", evaluation),
+        section("P.M97351", 29, 29, (("w183528 (l : ι)", "w183528 (Q : ℕ) (τ : ℝ≥0)"),
+                                    ("τ l", "τ"), ("K.Q", "Q"))),
+        "example : w183528 = gridHeight := rfl",
+        header("P.M42109", 95, 98, "hg.cap_bounds h (hs.weights l)", prime),
+        header("P.M17789", 103, 107, """by
+  obtain ⟨q, k, ⟨hm, edges, dirs⟩, hq⟩ := R.choose_prime h hs w867326 M w965095 hM w625586
+  exact ⟨q, k, ⟨hm, edges⟩, hq, dirs⟩""", prime),
+        "example {H : CutGeometry D} {h : fromArithmetic A = Coordinates.experiment}",
+        "    (grid : GridSupply H h) : RankSelection A G.ranks := rank_selection_of_grid grid",
+        "end OriginalIntegerSupply",
+    ])
+
+
+def residue_sampling_comparisons(directory):
+    """Insert into check_abc.py alongside size_construction_comparisons."""
+    def replay(module, rows):
+        examples = []
+        for start, end, proof in rows:
+            source = original(directory, module, (start, end)).strip()
+            if not source.startswith("theorem ") or not source.endswith((" := by", " :=")):
+                raise ValueError(f"Expected theorem header at {module}:{start}–{end}")
+            statement = source.split(" ", 2)[2].rsplit(" :=", 1)[0]
+            examples.append(f"example {statement} := {proof}")
+        return "\n".join(examples)
+
+    sampling = original(directory, "P.M48730", (42, 43)).strip()
+    if not sampling.startswith("theorem w651118 ") or not sampling.endswith(" := by"):
+        raise ValueError("Expected project 11 sampling header")
+    sampling = sampling.removeprefix("theorem w651118 ").removesuffix(" := by")
+    sampling = sampling.replace("[NeZero q] : ∃", "[NeZero q], ∃")
+    for old, new in [
+        ("w131897", "A.Ω"), ("w369767", "A.uniform"),
+        ("v780494", "A.probability"), ("w080701.v339805", "A.integerSample"),
+    ]:
+        if old not in sampling:
+            raise ValueError(f"Missing sampling projection {old}")
+        sampling = sampling.replace(old, new)
+
+    return "\n".join([
+        """
+namespace OriginalResidueSampling
+open MeasureTheory ProbabilityTheory
+open RationalAbcReading.Preliminary RationalAbcReading.Preliminary.ResidueSampling
+open scoped NNReal BigOperators ENNReal
+""",
+        original(directory, "P.M02194", (14, 15)),
+        "example {α : Type} [MeasurableSpace α] (p q : Measure α) : w514042 p q = variation p q := rfl",
+        "example : w631431 = boxLaw := rfl",
+        original(directory, "P.M66599", (12, 14)),
+        replay("P.M66599", [
+            (16, 17, "Box.project_injective μ e"),
+            (25, 27, "Box.split_independent_coordinate μ a e he"),
+            (40, 41, "Box.combine_sum_coordinates μ ν"),
+            (47, 49, "Box.combine_option_coordinates μ ν"),
+            (63, 64, "Box.evaluate_unit ν"),
+            (67, 68, "Box.constant_unit ν"),
+        ]),
+        "end Pi",
+        original(directory, "P.M66599", (73, 73)),
+        "example : box = Box.box := rfl",
+        replay("P.M66599", [
+            (75, 75, "Box.zero_mem_box z"), (78, 78, "Box.mem_box_iff"),
+            (81, 81, "Box.boxLaw_eq_uniformOn z"), (84, 84, "Box.boxLaw_probability z"),
+            (88, 89, "Box.boxLaw_singleton z x"), (95, 95, "Box.boxLaw_outside z"),
+        ]),
+        original(directory, "P.M74467", (12, 13)),
+        replay("P.M74467", [
+            (15, 16, "variation_le_of_one_sided h"), (23, 24, "uniformOn_real hA S"),
+            (30, 32, "variation_uniformOn_le hA hB hA' hB' h₁ h₂"),
+            (63, 64, "map_uniformOn_injective hA hf"),
+            (71, 72, "uniformOn_real_singleton hA a"),
+            (78, 79, "prod_uniformOn hA hB"),
+            (87, 90, "variation_of_parameterized_map p p' q f w757149 hε h"),
+        ]),
+        "omit [DiscreteMeasurableSpace α] in",
+        replay("P.M74467", [(114, 115, "project_injective μ e")]),
+        "end w206673",
+        original(directory, "P.M74467", (125, 125), (182, 182)),
+        "example : w842384 = remainderLaw := rfl",
+        "example : w061728 = quotientRemainderLaw := rfl",
+        replay("P.M74467", [
+            (127, 127, "remainderLaw_probability hu"),
+            (162, 162, "variation_translate_boxLaw z m"),
+            (184, 184, "quotientRemainderLaw_probability z hu"),
+            (231, 232, "variation_divmod_le z hu"),
+            (237, 238, "variation_reconstruct_le z hu"),
+            (245, 246, "variation_quotient_le z hu"),
+            (252, 253, "variation_remainder_le z hu"),
+            (259, 259, "remainder_one p"),
+            (267, 269, "variation_remainders_le_sum z Q hQ"),
+        ]),
+        "namespace w932335",
+        original(directory, "P.M63189", (14, 16)),
+        "end w932335",
+        "variable {Γ : Type}",
+        replay("P.M17797", [(103, 104, "probability_equiv e p")]),
+        replay("P.M12605", [(36, 37, "match_by_permutation f f'")]),
+        f"example (A : ArithmeticData) : Sampling A = (∀ {sampling}) := rfl",
+        """
+example {A : ArithmeticData} [MeasurableSpace A.Ω] {μ : Measure A.Ω}
+    [IsProbabilityMeasure μ] (S : SamplingLaws A μ) : Sampling A :=
+  sampling_of_laws S
+example {A : ArithmeticData} [MeasurableSpace A.Ω] {μ : Measure A.Ω}
+    [IsProbabilityMeasure μ] (S : SamplingLaws A μ) (hc : A.heightBound 2000)
+    (supply : ArithmeticSupply A) (degree_nn : ∀ {y}, A.regular y → 0 ≤ A.degree y)
+    (lift : LevelLiftEstimate A) (first : FirstFamilyLaws A) (exchange : ExchangeLaw A) :
+    SizeConstruction (CertifiedSizes A) :=
+  size_construction_of_sampling_laws S hc supply degree_nn lift first exchange
+end OriginalResidueSampling
+""",
+    ])
+
+
+def coordinate_experiment_comparisons(directory):
+    """Use alongside residue_sampling_comparisons with RationalAbc.TupleCoupling imported."""
+    def replay(module, *rows):
+        examples = []
+        for start, end, proof in rows:
+            raw = original(directory, module, (start, end)).strip()
+            if not raw.startswith("theorem ") or " :=" not in raw:
+                raise ValueError(f"Expected theorem header at {module}:{start}–{end}")
+            header = raw.split(" ", 2)[2].split(" :=", 1)[0]
+            examples.append(f"example {header} := {proof}")
+        return "\n".join(examples)
+
+    return "\n".join([
+        """
+noncomputable section
+namespace OriginalCoordinateExperiment
+open MeasureTheory ProbabilityTheory
+open RationalAbcReading.Preliminary RationalAbcReading.Preliminary.ResidueSampling
+open RationalAbcReading.Preliminary.ResidueSampling.Coordinates
+set_option warn.classDefReducibility false
+""",
+        original(directory, "P.M64137", (13, 15), (21, 35), (48, 49)),
+        "namespace w932335",
+        original(directory, "P.M63189", (14, 16)),
+        "end w932335",
+        original(directory, "P.M27058", (13, 13), (15, 21), (24, 25), (28, 29), (73, 74)),
+        original(directory, "P.M17797", (15, 15)),
+        original(directory, "P.M32900", (30, 34)),
+        "namespace w080701",
+        original(directory, "P.M84161", (17, 17), (30, 31)),
+        "end w080701",
+        original(directory, "P.M02194", (14, 15)),
+        original(directory, "P.M74467", (125, 125)),
+        """
+example : v642603 = Coordinates.Index := rfl
+example : w131897 = Outcome := rfl
+example : w682678 = Coordinates.measure := rfl
+example : v780494 = Coordinates.probability := rfl
+example (f : w131897 → Γ) : Loc f = IsLocal f := rfl
+example (I : Finset v642603) : w934409 I = Values I := rfl
+example (I : Finset v642603) : w886509 I = read I := rfl
+example (I : Finset v642603) : v973109 I = Coordinates.extend I := rfl
+example [Fintype Γ] (f : w131897 → Γ) : w369767 f = Uniform f := rfl
+example : v558972 = Coordinates.index := rfl
+example : v724479 = residue := rfl
+example (q : ℕ) [NeZero q] : w532904 q = finResidue q := rfl
+example : w080701.v339805 = centered := rfl
+example (I : Finset v642603) (B : w934409 I → Prop) :
+    v780494 (fun ω => B (w886509 I ω)) = w932335.v780494 B :=
+  probability_read I B
+""",
+        replay("P.M17797",
+               (17, 17, "read_extend I x"), (20, 21, "extend_read h ω"),
+               (27, 27, "read_local I"), (50, 50, "IsLocal.comp h f"),
+               (55, 56, "IsLocal.tuple h"), (89, 90, "common_support h h'"),
+               (94, 94, "measurable_read I"), (97, 98, "read_singleton I x")),
+        replay("P.M60024", (14, 14, "IsLocal.measurable h")),
+        replay("P.M74183", (13, 13, "read_uniform I")),
+        "variable [Fintype Γ] [Fintype Δ] in",
+        replay("P.M13429", (88, 88, "Uniform.equiv h e")),
+        replay("P.M70893", (28, 28, "card_singleton hq l"), (33, 34, "fresh_support I hq")),
+        """
+-- P.M70893:15 identifies the kernel in the final conjunct of lines 42–43.
+example (Γ : Type) [Fintype Γ] [Nonempty Γ] (I : Finset v642603) :
+    ∃ (E : w131897 → Γ) (J : Finset v642603), Disjoint I J ∧ w369767 E ∧ Setoid.ker E = w253013 J := by
+  obtain ⟨E, J, hd, hu, hker⟩ := fresh_draw Γ I
+  exact ⟨E, J, hd, hu, Setoid.ext hker⟩
+variable {q : ℕ} in
+""",
+        replay("P.M11481", (21, 21, "residue_uniform h l")),
+        "variable {α : Type} [MeasurableSpace α] [DiscreteMeasurableSpace α] in",
+        replay("P.M60024", (121, 122, "variation_le_disagreement hf hg")),
+        replay("P.M19073", (32, 33, "map_after_local l f"), (36, 38, "variation_after_local l f p"),
+               (42, 43, "variation_unit l p")),
+        original(directory, "P.M43777", (14, 15)),
+        replay("P.M43777", (17, 17, "probability_mono h"), (19, 19, "probability_nonneg A"),
+               (21, 24, "variation_remainders_via l Q hQ p")),
+        original(directory, "P.M43777", (28, 28)),
+        replay("P.M43777", (30, 31, "representatives_law h"),
+               (56, 58, "variation_le_mismatch (E := E) l h"), (67, 69, "couple_tuple (q := q) l")),
+        "end Index",
+        replay("P.M48730", (19, 19, "centered_local z 0"), (21, 21, "centered_variation hz"),
+               (42, 43, "sample z q"), (42, 43, "sample_via_tuple z q")),
+        """
+example (A : ArithmeticData) : Sampling A = (fromArithmetic A).sampling := rfl
+example (A : ArithmeticData) (h : fromArithmetic A = experiment) : Sampling A :=
+  Coordinates.sampling h
+example {A : ArithmeticData} (h : fromArithmetic A = experiment)
+    (hc : A.heightBound 2000) (supply : ArithmeticSupply A)
+    (degree_nn : ∀ {y}, A.regular y → 0 ≤ A.degree y)
+    (lift : LevelLiftEstimate A) (first : FirstFamilyLaws A) (exchange : ExchangeLaw A) :
+    SizeConstruction (CertifiedSizes A) :=
+  size_construction_of_coordinates h hc supply degree_nn lift first exchange
+end OriginalCoordinateExperiment
+end
+""",
+    ])
+
+
+def potential_comparisons(directory):
+    """Replay the unscaled estimates and the normalized model conclusion."""
+    def section(module, i, j, names=()):
+        text = original(directory, module, (i, j)).rstrip()
+        for old, new in names:
+            text = text.replace(old, new)
+        return text
+
+    def header(module, i, j, proof, names=()):
+        text = section(module, i, j, names)
+        if not text.endswith(" := by"):
+            raise ValueError(f"Unexpected header {module}:{i}–{j}")
+        return text.removesuffix(" by") + " " + proof
+
+    common = (
+        ("{A : v746865} {d : v622112 A} {n : ℕ} {K : w444176 d n}", ""),
+        ("K.w919035", "Preconditions S b C J t Q"), ("K.w141924", "Preconditions S b C J t Q"),
+        ("K.Q", "Q"), ("K.J", "J"), ("K.w338779", "√S.κ'"), ("K.w014017", "(S.lam : ℝ)"),
+        ("K.w717789 2", "(S.lam : ℝ) / (Q : ℝ) ^ 2"),
+        ("K.w717789 7", "(S.lam : ℝ) / (Q : ℝ) ^ 7"),
+        ("w439130.v023688", "integerLogHeight"),
+    )
+    cuts = common + (
+        ("w554842 K dep τ", "B.HasSamples"), ("A.M.Sub Unit", "D.carrier"),
+        ("w539527 A n (w536022 dep)", "LocalValues G T₀"),
+        ("a.w122264", "B.Approximates D"), ("w919496.v560712", "rankGap D.rank"),
+    )
+    model = common + (
+        ("{A : v746865} {d : v622112 A} (T : w439130.w673368)", ""),
+        ("{K : w444176 d T.n} {a : v235887 K T.dep T.τ} (V : a.v295377)",
+         "{f : IntegerAtom T₀ → D.carrier} {directions : List (T₀.ι → ℝ≥0)} "
+         "(V : IntegerPotential B D Q f directions) (value_eq : ∀ x, B.value x = D.rank (x.eval f))"),
+        ("w560388.w816080", "LocalParameters"), ("w300987.w038599", "RuleSize"),
+        ("w077423", "AdmissibleData"), ("w300987.w175935", "RankModel"),
+        ("w689164", "LatticeExpression"), ("w300987.w226221", "RankAtom"),
+        ("w919496.val (x.eval L.value)", "L.rank (x.eval L.val)"),
+        ("w919496.val", "D.rank"), ("G.v995607.map", "RankConstraint.map"),
+        ("w300987.w127686", "Tagged"), ("w374670", "cleared"),
+        ("a.q", "B.q"), ("a.w734448", "B.cap"), ("V.w130487", "f"),
+        ("a.w655499 r.ω", "r.ω ∈ directions"),
+        ("T.", "T₀."), (" T ", " T₀ "), (" T)", " T₀)"),
+    )
+    return "\n".join([
+        """
+namespace OriginalPotential
+open scoped NNReal Real
+open RationalAbcReading RationalAbcReading.LocalEstimate RationalAbcReading.Preliminary
+open RationalAbcReading.Preliminary.Selection RationalAbcReading.Preliminary.Selection.IntegerFrame
+open RationalAbcReading.WeightedCount.Support
+set_option smartUnfolding false
+variable {A : ArithmeticData} {T₀ : RuleSystem} {S : SizeWitness A T₀.n}
+  {b C Q : ℕ} {J t : ℝ} {G : ResidueGeometry A}
+  {D : RankReduction G} {B : IntegerFrame (T := T₀) S J}
+""",
+        header("P.M72146", 139, 142, "hT.same_local h hs hT' hc", cuts),
+        header("P.M11911", 29, 32, "potential_shift_bound (Q := Q) (by exact_mod_cast h.large) hδ hr0 hr", common),
+        "private theorem w936512 " + header("P.M11911", 47, 49, "hT.same_cut h hs hT'",
+                                            cuts + (("{a : v235887 K dep τ} ", ""),)),
+        header("P.M98938", 13, 13, "height_eq_log x", common),
+        section("P.M98938", 21, 22) + " := sum_by_index F",
+        header("P.M98938", 29, 32, "potential_budget h hQ", common),
+        header("P.M98938", 57, 61, "normalize_balance lm ln g hσ w513829 w911673 hL hE"),
+        header("P.M98938", 71, 81, """by
+  have hJ : 0 < J := by linarith [h.scale.J_large]
+  have hp : 0 < Q := lt_of_lt_of_le (by norm_num) h.large
+  obtain ⟨-, hadm, hz, hsmall⟩ := clear_bounds T₀ B.q B.cap y e hJ hp hQ' B.lower w573381
+  obtain ⟨L, hL⟩ := V.encodes h value_eq hyp hQ hQ' y e w573381
+    (fun r hr => ⟨w040236 r hr, fun l => (w573381.wt r hr l).imp_right And.left⟩) hadm hz hsmall
+  exact ⟨L, fun x => (hL x).trans (value_eq _)⟩""", model),
+        "end OriginalPotential",
+    ])
+
+
+def level_comparisons(directory):
+    """After coordinate_experiment_comparisons with RationalAbc.LevelAssembly imported."""
+    def header(module, start, end):
+        raw = original(directory, module, (start, end)).strip()
+        if not raw.startswith("theorem ") or " :=" not in raw:
+            raise ValueError(f"Expected theorem header at {module}:{start}–{end}")
+        return "example " + raw.split(" ", 2)[2].split(" :=", 1)[0] + " := "
+
+    def project(raw, rules):
+        for old, new in rules:
+            if old not in raw:
+                raise ValueError(f"Missing filtration operation {old}")
+            raw = raw.replace(old, new)
+        return raw
+
+    addition = "\n".join([
+        "section Binary",
+        "variable {y z : A.Global}",
+        header("P.M61577", 16, 17) + "round_level G w971534 hy t",
+        header("P.M61577", 29, 31) + "binary_height G hA hr w971534 w001209 hy hz T",
+        "end Binary",
+        original(directory, "P.M61577", (44, 54)),
+        header("P.M61577", 56, 58) + """by
+  obtain ⟨Y, err, steps, h⟩ := add_levels G y hA hρ fin w501155 s hs
+  exact ⟨Y, err, steps, h.regular, h.mean, h.nonneg, h.height, h.red⟩""",
+    ])
+    common = [
+        ("A.M.F", "A.Global"),
+        ("d.D", "A.degree"), ("dist (A.w420401", "A.distance P (A.reduce"),
+    ]
+    addition = project(addition, common + [
+        ("A.w152852", "A.regular"), ("w904492.w327685", "A.stepBound"),
+        ("y.v804745", "G.bounded y"), ("dist y' (t • y)", "G.dist y' (G.scale t y)"),
+        ("d.w339979", "A.heightBound"), ("y ⊞₂ z", "G.combine y z"), ("A.v345744", "G.defect"),
+        ("Y.v463997", "G.mean Y"), ("(y l).v463997", "G.mean (y l)"),
+        ("(A.res P).M.F", "A.Fibre P"), ("f 0 = 0", "f 0 = A.reduce P G.origin"),
+        ("f u ⊞₂ f v", "G.localAdd P (f u) (f v)"), ("w499469 d", "w499469 G"),
+    ])
+    assembled = project(original(directory, "P.M27798", (47, 58)), common + [
+        ("w745122 (p := P) (A.res P) n", "ResidueFamily A.Ω (A.Fibre P) P n"),
+        ("w131897", "A.Ω"), ("y.v463997", "G.mean y"),
+        ("w369767", "A.uniform"), ("v780494", "A.probability"),
+    ])
+    target = project(original(directory, "P.M36416", (28, 30)), [
+        ("def w400157 : Prop := ∀ {A : v746865} {d : v622112 A}", "def w400157 : Prop := ∀"),
+        ("w178017 d n", "SizeWindow A n"), ("A.M.F", "A.Global"), ("A.w152852", "A.regular"),
+        ("w904492.w327685", "A.stepBound"), ("w381683 d", "w381683 G"),
+        ("w927159", "quadraticMass"), ("w080701.v339805", "A.integerSample"),
+    ])
+    return "\n".join([
+        """
+namespace OriginalCoordinateExperiment
+open RationalAbcReading.Preliminary.ResidueSampling
+open RationalAbcReading.Preliminary.ResidueSampling.Coordinates
+variable {N : Type} [w855532 N] [DecidableEq N] in
+""",
+        original(directory, "P.M64137", (39, 39)),
+        "namespace w080701",
+        original(directory, "P.M84161", (26, 29)),
+        """
+theorem kernel_iff {L : w131897 → ℤ} {I : Finset v642603} :
+    v973332.w662836 (Setoid.ker L) I ↔ DependsOn L (I : Set v642603) := by
+  constructor
+  · intro h ω ω' e
+    apply h
+    exact funext fun i => e i i.2
+  · intro h ω ω' e
+    change (fun i : I => ω i) = fun i : I => ω' i at e
+    exact h fun i hi => congrFun e ⟨i, hi⟩
+
+theorem finite_test_iff {J z : ℝ} {L : w131897 → ℤ} :
+    v322820 J z L ↔ FiniteBoxTest J z L := by
+  unfold v322820
+  simp only [kernel_iff]
+  rfl
+""",
+        header("P.M17797", 116, 116) + "probability_eq_countOn h",
+        header("P.M84161", 193, 193) + "finite_test_iff.2 (centered_box_test w513829 hz l)",
+        "set_option linter.unusedVariables false in",
+        header("P.M84161", 196, 196) + "centered_bound z l ω",
+        header("P.M84161", 202, 202) + "centered_depends z l",
+        """
+end w080701
+end OriginalCoordinateExperiment
+
+namespace OriginalLevelAssembly
+open scoped NNReal BigOperators
+open RationalAbcReading.Preliminary RationalAbcReading.Preliminary.ResidueSampling
+open RationalAbcReading.Preliminary.Levels
+namespace w080701
+""",
+        original(directory, "P.M68397", (15, 17)),
+        "end w080701",
+        "variable {A : ArithmeticData} (G : Geometry A) {n : ℕ} {Λ : Finset ℝ}",
+        "open Classical in",
+        header("P.M48730", 118, 120) + "weights_eq_sum (Λ := Λ) η j",
+        header("P.M48730", 125, 126) + "step_budget ht b hN",
+        "section Addition",
+        addition,
+        """
+example {c : ℝ} {ρ : ℕ} {s : Finset ι} {Y : A.Global} {err : Nat.Primes → ℝ} :
+    w499469 G y c ρ s Y err ↔ SumBound G y c ρ s Y err :=
+  ⟨fun h => ⟨h.fin, h.mean, h.w354834, h.height, h.red⟩,
+   fun h => ⟨h.regular, h.mean, h.nonneg, h.height, h.red⟩⟩
+end Addition
+""",
+        original(directory, "P.M48730", (57, 57)),
+        assembled,
+        """
+example {c : ℝ} {b C : ℕ} {J t κ : ℝ} {ζ : ∀ P : Nat.Primes, ResidueFamily A.Ω (A.Fibre P) P n}
+    {j : Fin n} {z : ℝ} {L : A.Ω → ℤ} {y : A.Global} {B : Finset ℕ} {err : Nat.Primes → ℝ} :
+    w381683 G c b C J t κ ζ j z L y B err ↔
+      |G.mean y| ≤ 4 * t ^ 2 ∧ LiftEstimate A c b C J t κ ζ j z L y B err :=
+  ⟨fun h => ⟨h.mean, h.w354834, h.height, h.w057403, h.red⟩,
+   fun h => ⟨h.1, h.2.err_nonneg, h.2.height, h.2.exceptional_card, h.2.red⟩⟩
+""",
+        target,
+        """
+example (h : fromArithmetic A = Coordinates.experiment) (supply : SingleSupply G) : w400157 G := by
+  intro n W j z hz hz'
+  obtain ⟨y, bad, err, step, mean, lift⟩ := canonical_assemble G h supply W j z hz hz'
+  exact ⟨y, bad, err, step, mean, lift.err_nonneg, lift.height, lift.exceptional_card, lift.red⟩
+
+example (h : fromArithmetic A = Coordinates.experiment) (supply : SingleSupply G) :
+    LevelLiftEstimate A := level_lift_estimate G h supply
+end OriginalLevelAssembly
+""",
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
@@ -1703,6 +2449,14 @@ def comparisons(directory):
                       terminal_comparisons(directory), product_weight_comparisons(directory),
                       product_comparisons(directory), full_transfer_comparisons(),
                       local_assembly_comparisons(directory), rule_sizes_comparisons(directory),
+                      size_construction_comparisons(directory),
+                      from_witness_comparisons(directory),
+                      rank_selection_comparisons(directory),
+                      integer_supply_comparisons(directory),
+                      potential_comparisons(directory),
+                      residue_sampling_comparisons(directory),
+                      coordinate_experiment_comparisons(directory),
+                      level_comparisons(directory),
                       local_estimate_comparisons(directory), local_arithmetic_comparisons(directory),
                       stage_lift_comparisons(directory)])
 
@@ -1936,7 +2690,7 @@ def main():
         print("Matched project 11 weighted counts, polynomial support, auxiliary polynomial, "
               "local scale, height, Gaussian bounds, division, congruence and translated span, "
               "elimination inputs, certificates, preliminary and fixed-system reductions, "
-              "product and terminal transfers, rule rescaling and size estimates, "
+              "product and terminal transfers, size witnesses, residue sampling, integer frames and rank selection, "
               "weighted point, both membership stages, radical bound, pointwise transfer and public abc conclusion.")
     else:
         print("Source comparisons skipped. Pass the directory containing archives 10 and 11.")
