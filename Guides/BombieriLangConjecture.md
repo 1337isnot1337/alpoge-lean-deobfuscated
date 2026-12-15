@@ -95,6 +95,14 @@ The original equations vanish on $Q$. After extending the embedding to $F$, the 
 
 `Statements.BombieriLangConjectureProvedB 33–46` converts the model records and combines these two distinct finiteness results.
 
+### Approximating a complex point off a zero locus
+
+For a finite type domain $A$ over a subfield $k$ of $\mathbb C$, fix a complex point $z:A\to\mathbb C$ and $0\ne h\in A$. The [approximation theorem](../Edition/P/Hyperbolicity/C/ComplexPointApproximationOffZeroLoci.lean#L160-L174) asks for a point where $h$ does not vanish and whose values on a prescribed finite family are within $\varepsilon$ of those at $z$.
+
+Noether normalization puts a polynomial algebra inside $A$ over which $A$ is integral. [Choose $u$ separating $z$ in its finite fibre and a nonzero base polynomial $N$ divisible by $h$ in $A$](../Edition/P/Hyperbolicity/F/FiniteFibresOfIntegralAlgebras.lean#L14-L75). Perturb the base point so that $N$ is nonzero. At the same time, [choose a root of the specialized minimal polynomial of $u$ near $z(u)$](../Edition/P/Hyperbolicity/C/ComplexPointApproximationOffZeroLoci.lean#L52-L82) and [lift it to a complex point](../Edition/P/Hyperbolicity/C/ComplexLiftsThroughIntegralExtensions.lean#L43-L67). Nonvanishing of $N$ forces nonvanishing of $h$ at every lift.
+
+Why does the lift approximate all the chosen coordinates? Integrality [bounds the values of each element along the sequence](../Edition/P/Hyperbolicity/C/ComplexPointApproximationOffZeroLoci.lean#L96-L123). A common ultrafilter gives limits that form a complex point in the original fibre with value $z(u)$ on $u$. Separation [identifies that point with $z$](../Edition/P/Hyperbolicity/C/ComplexPointApproximationOffZeroLoci.lean#L124-L154). Finiteness of the family lets one lift meet all the requested inequalities.
+
 ### Why the Picard fixed point depends analytically on its parameters
 
 In [the fixed point lemma](../Edition/P/Hyperbolicity/A/AnalyticPicardFixedPoints.lean#L24-L31), the parameters are the initial value $y$ and coefficients $c$, with $\lVert y\rVert<T$ and $\lVert c\rVert<\rho$. Write $P_{y,c}$ for the Picard operator on paths. The hypotheses put the fixed point $X(y,c)$ strictly inside the ball of radius $T+1$ and give uniqueness on the **closed** ball. Both facts matter.
@@ -130,6 +138,12 @@ $w(0)\le h(0)$, and $h(0)$ is the average of $P$ over that sphere. Integrating o
 $w(0)$ by the average of $P$ over the unit ball, for every such $P$. Since $w$ is upper
 semicontinuous, these polynomials come close enough to $w$ for
 [the bound to pass to the average of $w$](../Edition/P/Hyperbolicity/P/PolynomialMajorantIntegral.lean#L82-L86).
+
+### A uniform cover by smaller balls
+
+In $\mathbb C^n$ with the sup norm, [the covering lemma](../Edition/P/Hyperbolicity/B/BallCoveringByRescaling.lean#L84-L104) bounds the number of open balls of radius $t>0$ needed to cover the open ball of radius $Kt$ about $y$, for $K\ge1$. The count is independent of $t$ and $y$.
+
+Set $M=\lceil K\rceil$. Each real and imaginary part of $(z-y)/t$ lies between $-K$ and $K$. [Round each part to an integer](../Edition/P/Hyperbolicity/B/BallCoveringByRescaling.lean#L53-L82) in $[-M,M]$. The error in a complex coordinate is at most $\sqrt{1/4+1/4}<1$, so the rounded vector $q$ gives a [center $y+tq$ strictly within distance $t$ of $z$](../Edition/P/Hyperbolicity/B/BallCoveringByRescaling.lean#L105-L141). Lean counts the image of the integer grid. Its size is at most $(2M+1)^{2n}\le(2K+3)^{2n}$.
 
 ## Reading the originals
 

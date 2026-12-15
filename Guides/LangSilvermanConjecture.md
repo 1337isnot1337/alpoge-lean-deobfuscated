@@ -102,6 +102,14 @@ places or in local rings of a chosen model. See
 `Statements.LangSilvermanConjecture 233–242`. Compare the different role of
 bad primes in the [height conjecture](HeightConjecture.md).
 
+### One integer that works at every place
+
+The [bound at a place](../Edition/P/Arithmetic/S/SmoothProperVarietiesAndHeights.lean#L24-L32) is the larger of the norm of $N$ and its reciprocal. At an infinite place this controls the ordinary absolute value, with the same multiplicity on both sides. At a finite place, integrality of $Nx$ gives $|Nx|_v\le1$ and hence $|x|_v\le |N|_v^{-1}$.
+
+For example, take $x=41/6$ over $\mathbb Q$. The integer $6$ clears the denominator but is smaller than $41/6$. The integer $12$ works everywhere. Increasing it to $13$ loses control at $2$ and $3$ because $13$ is a unit at both primes.
+
+The [construction for one element](../Edition/P/Arithmetic/C/CommonPlaceBoundForFiniteFamilies.lean#L20-L45) takes a positive denominator $D$ and an integer $M$ at least the sum of the infinite absolute values, then sets $K=D(M+1)$. [Every positive multiple of $K$ works](../Edition/P/Arithmetic/C/CommonPlaceBoundForFiniteFamilies.lean#L46-L70). For a finite family the [product of the individual integers](../Edition/P/Arithmetic/C/CommonPlaceBoundForFiniteFamilies.lean#L72-L78) is such a multiple for every element.
+
 ## From small generating points to Below
 
 `P.M21797 3–10` exports the three results. The first and third use a common
