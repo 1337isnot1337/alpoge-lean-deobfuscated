@@ -207,7 +207,7 @@ theorem exists_bounded_presentation_of_span {G : ℕ → ℕ} (hG : Good G) (hT 
     simp only [fr]
     split_ifs
     · exact (hxs i d).1
-    · simpa using (hxs i d).1.intCast4 0
+    · simpa using (hxs i d).1.int_cast_mul2 0
   have hFrameMem : ∀ i d, fr i d ∈ thetaGeneratorField g M := fun i d => by
     simp only [fr]
     split_ifs
@@ -295,13 +295,13 @@ theorem exists_bounded_presentation_of_span {G : ℕ → ℕ} (hG : Good G) (hT 
     · change IsHomogeneousFraction 0 (algebraMap ℂ (FunctionField3 g) (thetaRootOfUnity M))
       rw [IsScalarTower.algebraMap_apply ℂ (SiegelChartAlgebra g) (FunctionField3 g)]
       exact homogeneous_fraction_of_algebra_map (is_homogeneous_in_scale_const _)
-    · have h := (homogeneous_fraction_of_algebra_map (theta_frame_homogeneous M f)).intCast4 (n : ℤ)
+    · have h := (homogeneous_fraction_of_algebra_map (theta_frame_homogeneous M f)).int_cast_mul2 (n : ℤ)
       rw [Int.cast_natCast] at h
       exact h
-    · have h := (homogeneous_fraction_of_algebra_map (scaled_gradient_det_homogeneous M E')).intCast4 (n : ℤ)
+    · have h := (homogeneous_fraction_of_algebra_map (scaled_gradient_det_homogeneous M E')).int_cast_mul2 (n : ℤ)
       rw [Int.cast_natCast] at h
       exact h
-    · have h := (hFrameWeight i d).intCast4 (m i d : ℤ)
+    · have h := (hFrameWeight i d).int_cast_mul2 (m i d : ℤ)
       rw [Int.cast_natCast] at h
       exact h
   have hGenMem8 : ∀ l, gen l ∈ thetaGeneratorField g M := by

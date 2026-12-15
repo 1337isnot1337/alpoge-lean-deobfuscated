@@ -131,7 +131,7 @@ theorem exists_homogeneous_int_presentation {F : SiegelChartAlgebra g} (hF : F �
     simp only [x]
     split_ifs with h
     · subst h
-      exact hc.add (((homogeneous_fraction_of_algebra_map hd).intCast4 n).intCast4 (-1))
+      exact hc.add (((homogeneous_fraction_of_algebra_map hd).int_cast_mul2 n).int_cast_mul2 (-1))
     · rwa [add_zero]
   have hsupp : (Function.support fun m => weightedHomogeneousComponent P.lossWeight m G) ⊆ (s : Set ℕ) := by
     intro m hm

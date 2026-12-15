@@ -31,7 +31,7 @@ theorem fiber_derivation_base_fraction_zero (j : Fin g) (x : FractionRing (Siege
     intro F
     rw [baseFractionToFiberField, IsFractionRing.lift_algebraMap]
     change fiberFieldDerivation j (baseToFiberField g F) = 0
-    rw [base_to_fiber_field_eq_algebra_map, derivation_algebra_map_eq_zero3, fiber_deriv_basePullback, map_zero]
+    rw [base_to_fiber_field_eq_algebra_map, fiber_field_derivation_algebraMap, fiber_deriv_basePullback, map_zero]
   obtain ⟨p, q, -, rfl⟩ := IsFractionRing.div_surjective (A := SiegelChartAlgebra g) x
   rw [map_div₀, Derivation.leibniz_div, hb, hb]
   simp
@@ -114,7 +114,7 @@ private theorem ThetaCoefficientRingData.relative_derivation_apply {M c : ℕ} {
 private theorem fiber_derivation_theta_formula (M : ℕ) (j : Fin g) (a : ThetaCharacteristic g M) :
     fiberFieldDerivation j (algebraMap (ExtendedChartAlgebra g) (ThetaFiberFractionField g) (scaledThetaGenerator M a)) =
       algebraMap (ExtendedChartAlgebra g) (ThetaFiberFractionField g) (fiberScaleCoord g * scaledWeightedTheta {j} M 1 a) := by
-  rw [derivation_algebra_map_eq_zero3, scaledThetaGenerator, Derivation.leibniz,
+  rw [fiber_field_derivation_algebraMap, scaledThetaGenerator, Derivation.leibniz,
     fiber_deriv_fiberScaleCoord, fiber_deriv_scaledWeightedTheta, smul_zero, add_zero, smul_eq_mul, Multiset.cons_zero]
 
 private def scaledDoubledFiberTheta (M : ℕ) (b : ThetaCharacteristic g M) : ThetaFiberFractionField g :=

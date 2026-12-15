@@ -502,12 +502,12 @@ theorem nonempty_normal_theta_presentation (hN : Growth4.WeightedNormalizationPr
     containsSubalgebra := ?_
     normal := ?_ }⟩
   · rintro ((p | _) | y)
-    · have h := (homogeneous_fraction_of_algebra_map (hG p.1 p.2).2).intCast4 (coeffG p : ℤ)
+    · have h := (homogeneous_fraction_of_algebra_map (hG p.1 p.2).2).int_cast_mul2 (coeffG p : ℤ)
       rwa [Int.cast_natCast] at h
     · show IsHomogeneousFraction 0 (algebraMap ℂ (FunctionField3 g) (thetaRootOfUnity M))
       rw [hRootEval7]
       exact homogeneous_fraction_of_algebra_map (is_homogeneous_in_scale_const _)
-    · have h := (hYAux9 y).intCast4 (coeffY y : ℤ)
+    · have h := (hYAux9 y).int_cast_mul2 (coeffY y : ℤ)
       rwa [Int.cast_natCast] at h
   · rintro ((p | _) | y)
     · exact mul_mem (natCast_mem _ _) (algebra_image_subset_jacobian_field g M (hsub _ (hG p.1 p.2).1))
