@@ -122,7 +122,7 @@ theorem theta_eta_leading_qExpansion_coeff : ThetaKernelQExpansionData := by
   choose a b hab hNonneg6 using (hGammaSpec p n s k κ ρ hp hParams hSign hIntegral51).2
   have hCoeffSpec : ∀ y, (∀ m < t, (a y m : ℂ) = 0) ∧ (a y t : ℂ) = thetaShellSum n κ y := by
     intro y
-    refine qSeries_vanish_and_leading_coeff p hp0 (fun m ↦ (a y m : ℂ)) (fun τ ↦ thetaFun κ s τ y) t _
+    refine qSeries_vanish_and_leading_coeff p hp0 (fun m ↦ (a y m : ℂ)) (fun τ ↦ etaTwist κ s τ y) t _
       (fun τ ↦ (hab y τ).1) ?_
     have hb := tendsto_qSeries_div_qParam_pow p hp0 (fun m ↦ (b y m : ℂ))
       (fun τ ↦ thetaComponent κ τ y / Periodic.qParam (24 * p) τ ^ n) 0 (fun τ ↦ (hab y τ).2)
@@ -136,7 +136,7 @@ theorem theta_eta_leading_qExpansion_coeff : ThetaKernelQExpansionData := by
     refine hlim.congr fun τ ↦ ?_
     have hq := Periodic.qParam_ne_zero (h := (24 * p : ℝ)) (τ : ℂ)
     have hq' := Periodic.qParam_ne_zero (h := (24 : ℝ)) (τ : ℂ)
-    rw [thetaFun, ModularForm.eta, ← qParam_mul_eq_qParam_pow p n s t hpp.ne_zero ht, mul_pow]
+    rw [etaTwist, ModularForm.eta, ← qParam_mul_eq_qParam_pow p n s t hpp.ne_zero ht, mul_pow]
     field_simp
   refine ⟨fun m x ↦ ∑ h ∈ S, ∑ y, (∏ i, ρ (h * γ) (x i) (y i)) * (a y m : ℂ), ?_, ?_, ?_, ?_⟩
   · intro τ x
