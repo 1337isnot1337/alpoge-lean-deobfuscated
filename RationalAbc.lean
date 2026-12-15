@@ -106,6 +106,8 @@ import RationalAbc.Lifts.TailDistance
 import RationalAbc.Lifts.PreOperator
 import RationalAbc.Lifts.TestFamily
 import RationalAbc.Lifts.ReferenceFamilyGood
+import RationalAbc.Lifts.PrimeParameterBounds
+import RationalAbc.Lifts.NumericalErrorFull
 import RationalAbc.UniformTransfer.Assembly
 import RationalAbc.SingleExchange
 import RationalAbc.ExchangeUniformity
