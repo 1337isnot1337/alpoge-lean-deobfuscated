@@ -27,3 +27,14 @@ project-11	P.M43350	14	w439130.w873140.w045199	theorem	RationalAbcReading.Origin
 project-11	P.M43350	47	w439130.w873140.w962067	theorem	RationalAbcReading.Original.shift_pow_project_smul	Integration/BoxKernel.lean	79
 project-11	P.M43350	55	w439130.w873140.w546481	theorem	RationalAbcReading.Original.image_shifted_box_le_insert	Integration/BoxKernel.lean	87
 project-11	P.M43350	83	w439130.w873140.w824233	theorem	RationalAbcReading.Original.boxKernelLowerBound	Integration/BoxKernel.lean	118
+project-11	P.M76110	14	w439130.w873140.w520281	theorem	RationalAbcReading.Original.atom_le_thresholdJoin	Integration/RelativeUpperBound.lean	45
+project-11	P.M76110	32	w439130.w873140.w837784	theorem	RationalAbcReading.Original.thresholdJoin_all	Integration/RelativeUpperBound.lean	63
+project-11	P.M76110	45	w439130.w873140.w080531	theorem	RationalAbcReading.Original.image_le_of_block_support	Integration/RelativeUpperBound.lean	79
+project-11	P.M76110	67	w439130.w873140.w766450	theorem	RationalAbcReading.Original.image_le_of_weight_shift	Integration/RelativeUpperBound.lean	105
+project-11	P.M76110	88	w439130.w873140.w843908	theorem	RationalAbcReading.Original.gridWeight_indicator	Integration/RelativeUpperBound.lean	128
+project-11	P.M76110	93	w439130.w873140.w792762	theorem	RationalAbcReading.Original.coordinateWeight_nonneg	Integration/RelativeUpperBound.lean	133
+project-11	P.M76110	97	w439130.w873140.w005429	theorem	RationalAbcReading.Original.gridWeight_one_nonneg	Integration/RelativeUpperBound.lean	138
+project-11	P.M76110	104	w439130.w873140.w468892	theorem	RationalAbcReading.Original.upperRelativeBound	Integration/RelativeUpperBound.lean	148
+project-11	P.M68730	14	w439130.w873140.w337722	theorem	RationalAbcReading.Original.image_inf_le_image_preimage	Integration/RelativeLowerBound.lean	43
+project-11	P.M68730	19	w439130.w873140.w418289	theorem	RationalAbcReading.Original.length_sub_preimage_le_relative	Integration/RelativeLowerBound.lean	48
+project-11	P.M68730	32	w439130.w873140.w309904	theorem	RationalAbcReading.Original.lowerRelativeBound	Integration/RelativeLowerBound.lean	64

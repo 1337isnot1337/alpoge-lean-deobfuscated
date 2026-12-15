@@ -128,3 +128,71 @@ The scale hypothesis gives 6b ≤ exp((a − 1)²/4), and v is at least
 twice the required main term. Subtracting the loss gives
 `massLowerBound dep n a e − 3b/(2σ)` as a lower bound on the length
 outside the product kernel, as required in P.M57609 lines 69–70.
+
+## Bounds on relative length
+
+For two subspaces A and B, put
+
+```text
+rel(A, B) = length(A) − length(A ⊓ B).
+```
+
+This measures how much of A is missing from B. The order matters. The
+two estimates below concern different hypotheses and different choices
+of B. They become inputs to the same local comparison.
+
+### Upper bound from a translated span
+
+[RelativeUpperBound](RelativeUpperBound.lean), P.M76110, takes A to be
+a threshold at z on T′ with parameter x′. The comparison B is the join
+of the thresholds at the points in a nonempty list, on T ⊆ T′ with
+parameter x + x′ + e. Common vanishing at the listed points implies
+vanishing at z on the specified polynomial space.
+
+[TranslatedSpan](TranslatedSpan.lean) turns this implication into a
+decomposition. For a translated term, the multiplier has indicator
+weight at most xN. A grid shift adds precisely this monomial weight.
+Restricting the sum to T and allowing eN for the offsets places its
+image in the corresponding relaxed threshold. The remainder has weight
+at least (1 + e)N, so its image lies in the lifted tail. Every threshold
+in the join contains that tail.
+
+Thus the lifted grid atom at z is below the grid join. On the right only
+an inclusion into the lift of B is used. There is no error per point.
+The threshold error on the left and the lift comparison give
+
+```text
+rel(A, B) ≤ ((18/5)b + 3/4)/σ + 1/(4σ) ≤ 5b/σ.
+```
+
+### Lower bound from the surviving box
+
+[RelativeLowerBound](RelativeLowerBound.lean), P.M68730, compares the
+threshold at z on T, with parameter x ≥ e, to the evaluation of an
+admissible word K. Let H denote the grid box, f the operator for the
+translation at z, C the grid evaluation of K, and U = H ⊓ f⁻¹(C).
+
+The [low-weight projection argument](LowWeightProjection.lean) uses
+the polynomial hypothesis for the relaxed word. All the requisite
+coefficients vanish on U. The shortness property of the
+[coefficient projections](CoefficientProjections.md) then bounds the
+length of U by the length inside the product kernel.
+
+The maps on H and U have the same kernel. Subtracting their image and
+kernel formulas gives
+
+```text
+length(H) − length(U) ≤ rel(f(H), C).
+```
+
+The shifted box f(H) lies in the lifted threshold since x ≥ e. The
+relative triangle inequality allows the grid evaluation C to be
+replaced by the lift of the original word, at cost 5b/σ per leaf.
+The box loss 3b/(2σ) and one lift tolerance 1/(4σ) together cost at
+most another 5b/σ. This leaves the lower bound
+
+```text
+massLowerBound dep n a e − (leafCount K + 1) · 5b/σ.
+```
+
+The exact hypotheses and conclusions are P.M57609 lines 82–90.
