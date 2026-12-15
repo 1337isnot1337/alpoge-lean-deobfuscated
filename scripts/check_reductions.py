@@ -172,7 +172,33 @@ def prime_replay(directory):
     return "\n".join(replay)
 
 
+METRIC_MODULES = ("P.M44698", "P.M27586", "P.M75696")
+
+
+def metric_comparisons(directory):
+    """Bind the existing metric proof replay to the three whole-module ledgers."""
+    from check_abc import metric_lifts_comparisons
+
+    def source(module):
+        return original(directory, module)
+
+    pairs = checked_pairs(source, "metric-lifts.tsv", METRIC_MODULES)
+    replay = metric_lifts_comparisons(directory)
+    pairs.remove("(`w357961.v767560, `RationalAbcReading.Lifts.HadamardSpace)")
+    # The existing comparator constructs the midpoint class in each direction.
+    # It keeps the other declarations under one isolated replay namespace.
+    if "theorem sameHadamard" not in replay:
+        raise ValueError("Missing Hadamard space comparison")
+    for pair in pairs:
+        for scope in ("w357961.v767560.w372068.", "w439130.E.w969710."):
+            pair = pair.replace("(`" + scope, "(`RationalAbcReading.Lifts.MetricArchive.")
+        if replay.count(pair) != 1:
+            raise ValueError(f"Expected the metric comparison {pair}")
+    return replay
+
+
 SUITES = {
+    "metric-lifts": metric_comparisons,
     "abc-endpoints": endpoint_comparisons,
     "gaussian-height": gaussian_comparisons,
     "prime-selection": prime_replay,

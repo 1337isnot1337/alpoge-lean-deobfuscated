@@ -458,6 +458,22 @@ the two lattices.
 | --- | --- |
 | P.M21395 | [Transferring a scaled inequality](RationalAbc/SelectionErrors.lean#L56). Let $C$ be the sum of the nonnegative coefficients. Comparing two terms per coefficient costs $2C\eta$. The coefficient of the rank on the other side can have either sign and costs $\lvert C-\gamma\rvert\eta$. Dividing by the positive scale $\ell_0$ turns the independent error $e$ into $e/\ell_0$. The final two lemmas bound $C$ and rule out scale $J=0$ in the presence of a prime $q\le 2J^{10}$. |
 
+## Metric ingredients for the lift estimates
+
+The [14 mappings](data/metric-lifts.tsv) cover three whole modules.
+The existing metric replay constructs the Hadamard space class in
+both directions. It also compares supporting parts of the cone library
+without crediting the files that supply them. P.M75696 is replayed
+over any Hadamard metric cone. The archived predicate specializes the
+same inequality to a filtration space. Its construction and instances
+lie outside this check.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M44698 | [The midpoint condition](RationalAbc/Lifts/MetricCone.lean#L46). A Hadamard space here includes completeness. Its midpoint inequality bounds the squared distance from every test point, with a correction of one quarter of the squared distance between the endpoints. |
+| P.M27586 | [From midpoints to segments](RationalAbc/Lifts/MetricCone.lean#L130). The distance formula turns convergence of the parameters into a Cauchy sequence of points. Completeness gives closedness, and midpoint closure then rules out any gap between zero and one. |
+| P.M75696 | [Halving one point](RationalAbc/Lifts/HalfScaleDistance.lean#L45). The exact squared distance to the half-scaled point gives an error of at most e²/c in the radial bound. The condition c/2 + e ≤ ‖x‖ supplies the positive margin needed to pass from squares to distances. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -489,6 +505,7 @@ python3 scripts/verification.py factor-transfer ARCHIVE_DIR
 python3 scripts/verification.py copy-transfer ARCHIVE_DIR
 python3 scripts/verification.py relation-transfer ARCHIVE_DIR
 python3 scripts/verification.py rank-errors ARCHIVE_DIR
+python3 scripts/verification.py metric-lifts ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

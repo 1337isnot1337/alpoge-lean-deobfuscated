@@ -1,0 +1,15 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M44698	13	w357961.v767560	class	RationalAbcReading.Lifts.HadamardSpace	RationalAbc/Lifts/MetricCone.lean	46
+project-11	P.M27586	10	w357961.v767560.w372068.w092012	theorem	RationalAbcReading.Lifts.HadamardSpace.Icc_subset_of_isClosed_midpoint	RationalAbc/Lifts/MetricCone.lean	53
+project-11	P.M27586	28	w357961.v767560.w372068.w037192	def	RationalAbcReading.Lifts.HadamardSpace.IsGeodesicPoint	RationalAbc/Lifts/MetricCone.lean	78
+project-11	P.M27586	33	w357961.v767560.w372068.w037192.v528829	theorem	RationalAbcReading.Lifts.HadamardSpace.IsGeodesicPoint.dist_left_le	RationalAbc/Lifts/MetricCone.lean	84
+project-11	P.M27586	39	w357961.v767560.w372068.w037192.v400569	theorem	RationalAbcReading.Lifts.HadamardSpace.IsGeodesicPoint.dist_right_le	RationalAbc/Lifts/MetricCone.lean	91
+project-11	P.M27586	45	w357961.v767560.w372068.w037192.left	theorem	RationalAbcReading.Lifts.HadamardSpace.IsGeodesicPoint.dist_left	RationalAbc/Lifts/MetricCone.lean	98
+project-11	P.M27586	48	w357961.v767560.w372068.w037192.right	theorem	RationalAbcReading.Lifts.HadamardSpace.IsGeodesicPoint.dist_right	RationalAbc/Lifts/MetricCone.lean	102
+project-11	P.M27586	51	w357961.v767560.w372068.w037192.v930172	theorem	RationalAbcReading.Lifts.HadamardSpace.IsGeodesicPoint.dist_eq	RationalAbc/Lifts/MetricCone.lean	107
+project-11	P.M27586	63	w357961.v767560.w372068.w037192.mid	theorem	RationalAbcReading.Lifts.HadamardSpace.IsGeodesicPoint.midpoint	RationalAbc/Lifts/MetricCone.lean	121
+project-11	P.M27586	70	w357961.v767560.w372068.w357084	theorem	RationalAbcReading.Lifts.HadamardSpace.isClosed_geodesicParams	RationalAbc/Lifts/MetricCone.lean	130
+project-11	P.M27586	82	w357961.v767560.w372068.w685202	theorem	RationalAbcReading.Lifts.HadamardSpace.exists_geodesic	RationalAbc/Lifts/MetricCone.lean	146
+project-11	P.M75696	12	w439130.E.w969710.w753329.w372533	theorem	RationalAbcReading.Lifts.four_mul_dist_half_sq	RationalAbc/Lifts/HalfScaleDistance.lean	35
+project-11	P.M75696	18	w439130.E.w969710.w753329.w768133	theorem	RationalAbcReading.Lifts.dist_half_smul_le	RationalAbc/Lifts/HalfScaleDistance.lean	45
+project-11	P.M75696	39	w439130.E.w969710.w775235	theorem	RationalAbcReading.Lifts.half_scale_distance	RationalAbc/Lifts/HalfScaleDistance.lean	73
