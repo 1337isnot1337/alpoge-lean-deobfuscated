@@ -15,7 +15,7 @@ apply to the original project. The standalone teaching proof now [reduces both c
 | Start here | What to look for |
 | --- | --- |
 | [The original entry point, renamed](EntryPoints/project-11/AbcInequalityRationals.lean#L1-L33) | It imports the final result from P.M51623 and compares the public definitions with the internal ones. |
-| [The standalone theorem](RationalAbc.lean#L303-L307) | Uniform prime selection implies both estimates with the original vanishing test. |
+| [The standalone theorem](RationalAbc.lean#L307-L311) | Uniform prime selection implies both estimates with the original vanishing test. |
 | [The optional integration](Integration/RationalAbc.lean#L40-L78) | It supplies both inputs using project 11 lemmas, takes the first estimate, and transports it to the public statement. |
 
 Read the [original modules](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) alongside this guide.
@@ -81,7 +81,7 @@ This rearrangement only explains the arithmetic of the bound. It does not establ
 
 ## 3. From the certificate and prime selection to the radical bound
 
-The [standalone theorem](RationalAbc.lean#L303-L307) uses the [elimination proof](RationalAbc/Elimination/Assembly.lean#L83) and assumes a uniform prime-selection bound. The [more explicit reduction](RationalAbc.lean#L321-L325) uses both the [factorial](RationalAbc/Elimination/Assembly.lean#L80) and [recursive](RationalAbc/RecursiveGrid/Assembly.lean#L104) grid extensions. Two local estimates for the same model remain open.
+The [standalone theorem](RationalAbc.lean#L307-L311) uses the [elimination proof](RationalAbc/Elimination/Assembly.lean#L83) and assumes a uniform prime-selection bound. The [more explicit reduction](RationalAbc.lean#L325-L329) uses both the [factorial](RationalAbc/Elimination/Assembly.lean#L80) and [recursive](RationalAbc/RecursiveGrid/Assembly.lean#L104) grid extensions. Two local estimates for the same model remain open.
 The [membership proof](RationalAbc/Membership.lean) connects them to the radical estimate.
 
 ### Build a certificate
@@ -143,7 +143,7 @@ submodule to vanish at the Witt point determined by the integer data.
 
 ### The conditional rule estimate for one arithmetic model
 
-The [conditional moving-grid theorem](RationalAbc.lean#L350-L356) gives both the rational abc bound and the logarithmic gap. Its inputs still include an arithmetic model, a compatible unit space, the local level laws, a size construction and a grid. None of these is an existence conclusion of that theorem.
+The [conditional moving-grid theorem](RationalAbc.lean#L354-L360) gives both the rational abc bound and the logarithmic gap. Its inputs still include an arithmetic model, a compatible unit space, the local level laws, a size construction and a grid. None of these is an existence conclusion of that theorem.
 
 At one prime, take a pair of lattice expressions. The [rank calculation](RationalAbc/LocalEstimate/RankWords.lean#L79) and [evaluation identity](RationalAbc/LocalEstimate/PrimeArithmetic.lean#L104) identify their values in the two models. Applying the same relative length function to both values gives [the same length](RationalAbc/LocalEstimate/PrimeArithmetic.lean#L112). The models use [one residue experiment](RationalAbc/LocalEstimate/PrimeArithmetic.lean#L83).
 
@@ -152,6 +152,21 @@ The sampling hypothesis uses labels in $\sigma \times \mathrm{Bool}$. To obtain 
 Reduction preserves rank, but the join of the reductions can have smaller rank than the reduction of the join. By [modularity](RationalAbc/LocalEstimate/RankDefects.lean#L85-L98), the meet of the reductions gains exactly as much. A [moving cut](RationalAbc/MovingCuts.md) relates these estimates at nearby levels. The [grid argument](RationalAbc/LocalEstimate/MovingGrid.lean#L128-L151) still needs the motions, upper control, points with compatible heights, congruence and Liouville bounds listed in [the frame data](RationalAbc/LocalEstimate/MovingGrid.lean#L72).
 
 The separate [lift recurrence](RationalAbc/LiftRecurrence.md) can supply the size construction. Its [last step](RationalAbc/LiftRecurrence.lean#L197-L201) assumes the level interpretation and recurrence inputs, a height bound at 2000, nonnegative degree for regular elements and the exchange law.
+
+### How the spectral and grid proofs fit together
+
+In the [canonical calculus](RationalAbc/LocalEstimate/SpectralLaws.lean#L17), multiplication of characters comes from scalar multiplication on each fiber. For example, on the bin with floor value −1, the character at a unit t acts by t⁻¹. The [integer resolution](RationalAbc/LocalEstimate/SpectralEvaluation.lean#L358) identifies all diagonal functions, including this one. The [compatibility and expansion proofs](RationalAbc/LocalEstimate/SpectralLaws.lean#L32) supply the two spectral hypotheses of the conditional one-slot argument.
+
+[SingleTwist](RationalAbc/LocalEstimate/SingleTwist.lean#L41) recovers the first one-coordinate identity by restricting a uniform twisted sample to one index. The block has depth j β + 1 at most n, so reducing the integer twist through the larger modulus gives the same residue as reducing directly. This supplies one field of the [model data](RationalAbc/LocalEstimate/ThresholdBlocks.lean#L150).
+
+The [bin projector formula](RationalAbc/LocalEstimate/GaussianProjectors.lean#L55) requires both signs of the first coordinate. The model supplies the positive sign. The [coordinate hypotheses](RationalAbc/LocalEstimate/GridCancellation.lean#L82) retain the negative signs of both coordinates, cancellation across distinct slots and the same-slot identities for the second coordinate and two box sums. Induction on the weights proves cancellation when the first weight at the chosen slot vanishes. The [closed-ray test](RationalAbc/LocalEstimate/CellCancellation.lean#L58) extends the calculation for sums to all measurable events in the sums.
+
+The [grid constructor](RationalAbc/LocalEstimate/GridCancellation.lean#L145) still needs matching [block motions](RationalAbc/LocalEstimate/SlotMotion.lean#L42), including the defect and integer-point bounds at archive P.M90351:146–148,168–175. Those two estimates require p ≠ 2. The [grid proof](RationalAbc/LocalEstimate/GridAssembly.lean#L150) then takes one eventual bound over the finite set of slots. The [sampling implication](RationalAbc/LocalEstimate/GridSampling.lean#L17) requires such inputs for every admissible choice of slots and uniform sample. These adapters are partial readings of archive P.M73559 and its inputs.
+
+Run `python3 scripts/check_grid_support.py ARCHIVE_DIRECTORY` to check the twelve
+support modules. It audits axioms, compares five declarations with the archive,
+and tests the adapted conclusions with explicit arguments. These checks cover
+parts of the grid construction. Only complete translations count in the progress bar.
 
 ### Deduce the large-case inequality
 

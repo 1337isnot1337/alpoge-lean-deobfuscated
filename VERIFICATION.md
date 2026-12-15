@@ -2043,6 +2043,32 @@ The `abc-filtration-levels` replay checks the nine theorem types of archive P.M8
 | P.M80717 | [Apply a finite operation to corresponding levels](RationalAbc/LocalEstimate/FiltrationLevels.lean#L110) — Use monotonicity and the bound on decreases to pass left continuity, both limits at infinity and the weighted tail integrals. The earlier integrated distance bound uses total length one but this construction does not. |
 | P.M33384 | [Combine opposite pairs](RationalAbc/LocalEstimate/FiltrationLevels.lean#L171) — Require the first pair to cancel on the steps of both members of the second pair. A filtration with cancellation against each pair separately then has cancellation against their box sum. |
 
+## Spectral evaluation on the cells of an opposite pair
+
+The `abc-spectral-evaluation` replay compares all 78 declarations in archive P.M39365, including the private lemmas, 12 definition or abbreviation bodies and the constructors of all three records. The OppositePair record is shared with [ThresholdBlocks](RationalAbc/LocalEstimate/ThresholdBlocks.lean). [SpectralTransport](RationalAbc/LocalEstimate/SpectralTransport.lean) supplies partial readings of archive P.M41338, P.M58294, P.M75375 and P.M94311. Its proofs are prerequisites outside the 78 comparisons.
+
+[SpectralLaws](RationalAbc/LocalEstimate/SpectralLaws.lean) specializes the slot interfaces to this calculus. It proves compatibility, the character laws and the resolution laws, hence the required polynomial expansions. The block motion estimates remain separate inputs.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M39365 | [Decompose the pair by floor values](RationalAbc/LocalEstimate/SpectralEvaluation.lean#L358) — The cell of a bin is the image of its indicator projector. The second moment controls the weighted sum of lengths. The common-cell test for equality identifies every diagonal function, and the formulas for the two closed rays give both cutoff spaces. |
+
+## Gaussian projections from integer spectral bins
+
+The `abc-gaussian-projectors` replay checks the eight lemmas of archive P.M50209. It locates two proofs in [GridInputs](RationalAbc/LocalEstimate/GridInputs.lean) and six in [GaussianProjectors](RationalAbc/LocalEstimate/GaussianProjectors.lean). The one-coordinate calculation from archive lines 67–69 is factored out as `floorProjector_first` and used in the proof of the full product.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M50209 | [Multiply the individual bin projectors](RationalAbc/LocalEstimate/GaussianProjectors.lean#L66) — The first coordinate is in L² by the Gaussian marginal. Identifying the given opposite pair with that coordinate requires both positive and negative step identities. Taking intersections then gives the ordered product. |
+
+## Opposition and stability under a uniform bound on steps
+
+The `abc-filtration-symmetry` replay checks all 18 theorem statements in archive P.M58294. Its first result is already in [SpectralTransport](RationalAbc/LocalEstimate/SpectralTransport.lean). In the distance estimate, the integrability input from archive P.M80717:33 follows by setting the shift to zero in the general result in FiltrationMetric.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M58294 | [Control the filtration distance by the level distances](RationalAbc/LocalEstimate/FiltrationSymmetry.lean#L120) — Bounded levels give an integral over a finite interval. Truncation handles the two tails separately. The next lemma shows that each such tail distance depends only on the distribution. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2220,6 +2246,9 @@ python3 scripts/verification.py abc-score-charts ARCHIVE_DIR
 python3 scripts/verification.py abc-filtration-centering ARCHIVE_DIR
 python3 scripts/verification.py abc-filtration-levels ARCHIVE_DIR
 python3 scripts/verification.py abc-cell-cancellation ARCHIVE_DIR
+python3 scripts/verification.py abc-filtration-symmetry ARCHIVE_DIR
+python3 scripts/verification.py abc-spectral-evaluation ARCHIVE_DIR
+python3 scripts/verification.py abc-gaussian-projectors ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

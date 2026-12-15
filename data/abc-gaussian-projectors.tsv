@@ -1,0 +1,9 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M50209	18	w357961.w560388.w779380.w207321.w217454	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.GaussianModel.cell_idempotent	RationalAbc/LocalEstimate/GaussianProjectors.lean	26
+project-11	P.M50209	21	w357961.w560388.w779380.w207321.w757672	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.GaussianModel.operatorImage_cell	RationalAbc/LocalEstimate/GaussianProjectors.lean	29
+project-11	P.M50209	23	w357961.w560388.w779380.w207321.w003749	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.GaussianModel.operatorImage_one_sub_cell	RationalAbc/LocalEstimate/GaussianProjectors.lean	31
+project-11	P.M50209	27	w357961.w560388.w779380.w207321.w509695	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.GaussianModel.commute_cell_of_stable	RationalAbc/LocalEstimate/GridInputs.lean	38
+project-11	P.M50209	31	w357961.w560388.w779380.w207321.w810375	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.GaussianModel.cell_eq_indicator_eval	RationalAbc/LocalEstimate/GaussianProjectors.lean	35
+project-11	P.M50209	42	w357961.w560388.w779380.w207321.w148017	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.GaussianModel.cell_projector_list	RationalAbc/LocalEstimate/GridInputs.lean	50
+project-11	P.M50209	54	w357961.w560388.w779380.w207321.w154790	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.GaussianModel.squareIntegrable_first	RationalAbc/LocalEstimate/GaussianProjectors.lean	46
+project-11	P.M50209	61	w357961.w560388.w779380.w207321.w001824	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.GaussianModel.floorCell_eq_orderedProduct	RationalAbc/LocalEstimate/GaussianProjectors.lean	66

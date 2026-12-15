@@ -86,11 +86,13 @@ structure GridInputs (ζ : ResidueGeometry.ResidueFamily W n) (κ : ℝ)
   eventual : p ≠ 2 → ∀ β, ∃ c : ℝ, ∀ᶠ D in atTop,
     Nonempty (SlotApproximation spectral (blocks.first β) D c)
 
-namespace GridInputs
-variable (d : GridInputs ζ κ j E)
+-- The twist statements already follow from the block and model data.
+-- Keeping them here avoids assuming the cancellation conclusions.
+namespace BlockImages
+variable (b : BlockImages ζ κ j E)
 
 -- P.M73559:134–147. A triangular shear permutes the joint sample space.
-include d in
+include b in
 theorem uniform_twist (z : σ → ℤ) : UniformSample fun ω α => twistResidues z E α ω := by
   let shear : (σ → ℤ) → (σ × Bool → ZMod (p ^ n)) → σ × Bool → ZMod (p ^ n) := fun z x α =>
     if α.2 then x α else x α + z α.1 * x (α.1, true)
@@ -106,45 +108,50 @@ theorem uniform_twist (z : σ → ℤ) : UniformSample fun ω α => twistResidue
     funext ω ⟨β, b⟩
     cases b <;> simp [twistResidues, e, shear]
   rw [eq]
-  obtain ⟨⟨I, hI⟩, h⟩ := d.blocks.uniform
+  obtain ⟨⟨I, hI⟩, h⟩ := b.uniform
   refine ⟨⟨I, fun _ _ he => congrArg e (hI he)⟩, fun c => ?_⟩
   simp only [← e.eq_symm_apply]
   exact h (e.symm c)
 
 -- P.M73559:171–177. The equality is tested at each digit of each pair.
-include d in
+include b in
 theorem twist_add (z : σ → ℤ) (s t s' t' : σ → ℝ≥0) :
     twistedFiltration ζ j E z (s + s') (t + t') =
       twistedFiltration ζ j E z s t ⊞₂ twistedFiltration ζ j E z s' t' := by
   unfold twistedFiltration
-  rw [← d.blocks.linear.add _ _ _ (d.uniform_twist z)]
+  rw [← b.linear.add _ _ _ (b.uniform_twist z)]
   refine congrArg _ (funext fun q => ?_)
   simp only [pairedWeights, Pi.add_apply]
   split_ifs <;> simp
+
+namespace ModelInputs
+variable {b}
+variable (d : b.ModelInputs)
 
 -- Recover the identity at P.M73559:309 from the model's fix clause.
 include d in
 theorem twist_fixed (z : σ → ℤ) {s t : σ → ℝ≥0} (h : s ≤ t) :
     twistedFiltration ζ j E z s t = twistedFiltration ζ j E 0 s t := by
   refine LatticeFiltration.ext (funext fun a => ?_)
-  rw [← d.modelInputs.Y_eq, ← d.modelInputs.Y_eq, d.modelInputs.model.fix z s t a h]
+  rw [← d.Y_eq, ← d.Y_eq, d.model.fix z s t a h]
 
 theorem first_cell (β : σ) (a : ℝ) :
-    d.modelInputs.model.C.cell {ω | a ≤ (ω β).1} = (d.blocks.first β 0).up.step a := by
+    d.model.C.cell {ω | a ≤ (ω β).1} = (b.first β 0).up.step a := by
   have value : weightedSum (Pi.single β 1) 0 = fun ω : PairSample σ => (ω β).1 := by
     funext ω
     rw [weightedSum, Finset.sum_eq_single_of_mem β (Finset.mem_univ _)]
     · simp
     · intro γ _ h
       simp [Pi.single_eq_of_ne h]
-  have h := d.modelInputs.model.zero_eq_cell (Pi.single β 1) 0 a
-  rw [d.modelInputs.Y_eq, d.modelInputs.single_twist, Pi.zero_apply, Int.cast_zero, value] at h
+  have h := d.model.zero_eq_cell (Pi.single β 1) 0 a
+  rw [d.Y_eq, d.single_twist, Pi.zero_apply, Int.cast_zero, value] at h
   exact h.symm
 
 -- P.M73559:167–169. At zero twist the paired weight is precisely
 -- the second selector. The model's fix law covers all other twists.
+include d in
 theorem second_twist (z : σ → ℤ) (β : σ) :
-    twistedFiltration ζ j E z 0 (Pi.single β 1) = (d.blocks.second β).up := by
+    twistedFiltration ζ j E z 0 (Pi.single β 1) = (b.second β).up := by
   have zero : twistResidues 0 E = E := by
     funext ⟨γ, b⟩
     cases b <;> simp [twistResidues]
@@ -155,19 +162,52 @@ theorem second_twist (z : σ → ℤ) (β : σ) :
   rw [d.twist_fixed z (s := 0) (t := Pi.single β 1) (fun _ => bot_le)]
   change ζ (twistResidues 0 E) (pairedWeights n j 0 (Pi.single β 1)) = _
   rw [zero, weights]
-  exact (d.blocks.coordinate_up (β, true)).symm
+  exact (b.coordinate_up (β, true)).symm
 
 theorem second_cell (β : σ) (a : ℝ) :
-    d.modelInputs.model.C.cell {ω | a ≤ (ω β).2} = (d.blocks.second β).up.step a := by
+    d.model.C.cell {ω | a ≤ (ω β).2} = (b.second β).up.step a := by
   have value : weightedSum 0 (Pi.single β 1) = fun ω : PairSample σ => (ω β).2 := by
     funext ω
     rw [weightedSum, Finset.sum_eq_single_of_mem β (Finset.mem_univ _)]
     · simp
     · intro γ _ h
       simp [Pi.single_eq_of_ne h]
-  have h := d.modelInputs.model.zero_eq_cell 0 (Pi.single β 1) a
-  rw [d.modelInputs.Y_eq, d.second_twist, value] at h
+  have h := d.model.zero_eq_cell 0 (Pi.single β 1) a
+  rw [d.Y_eq, d.second_twist, value] at h
   exact h.symm
+
+end ModelInputs
+end BlockImages
+
+namespace GridInputs
+variable (d : GridInputs ζ κ j E)
+
+include d in
+theorem uniform_twist (z : σ → ℤ) : UniformSample fun ω α => twistResidues z E α ω :=
+  d.blocks.uniform_twist z
+
+include d in
+theorem twist_add (z : σ → ℤ) (s t s' t' : σ → ℝ≥0) :
+    twistedFiltration ζ j E z (s + s') (t + t') =
+      twistedFiltration ζ j E z s t ⊞₂ twistedFiltration ζ j E z s' t' :=
+  d.blocks.twist_add z s t s' t'
+
+include d in
+theorem twist_fixed (z : σ → ℤ) {s t : σ → ℝ≥0} (h : s ≤ t) :
+    twistedFiltration ζ j E z s t = twistedFiltration ζ j E 0 s t :=
+  d.modelInputs.twist_fixed z h
+
+theorem first_cell (β : σ) (a : ℝ) :
+    d.modelInputs.model.C.cell {ω | a ≤ (ω β).1} = (d.blocks.first β 0).up.step a :=
+  d.modelInputs.first_cell β a
+
+theorem second_twist (z : σ → ℤ) (β : σ) :
+    twistedFiltration ζ j E z 0 (Pi.single β 1) = (d.blocks.second β).up :=
+  d.modelInputs.second_twist z β
+
+theorem second_cell (β : σ) (a : ℝ) :
+    d.modelInputs.model.C.cell {ω | a ≤ (ω β).2} = (d.blocks.second β).up.step a :=
+  d.modelInputs.second_cell β a
 
 -- The last step of P.M50209:60–72. The spectral and cell projections
 -- must agree at each individual cut. Intersections give the full box.
