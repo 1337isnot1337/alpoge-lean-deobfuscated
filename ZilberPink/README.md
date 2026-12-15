@@ -55,3 +55,5 @@ lake env sh -ec '
 This builds the four Edition modules on the original route:
 `P.M41482 → P.M07519 → P.M64548 → P.M04243`, and the two teaching and
 check files. It does not build the published Zilber–Pink entry.
+
+The [pinned Lean 4.34.1 replay](https://github.com/aadrianvv/alpoge-lean-deobfuscated/actions/runs/49501683242) passed the type, axiom and proof dependency checks.
