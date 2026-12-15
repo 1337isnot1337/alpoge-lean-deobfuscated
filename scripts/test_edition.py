@@ -2,11 +2,30 @@
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import tomllib
 import unittest
 from unittest.mock import patch
 
 import edition
 import routes
+
+
+class LakeOptionsTest(unittest.TestCase):
+    def test_original_library_options(self):
+        # Calling lean directly bypasses the library settings. In particular,
+        # the default pending synthesis depth breaks the examples from #45.
+        config = tomllib.loads((edition.ROOT / "lakefile.toml").read_text())
+        libs = [lib for lib in config["lean_lib"] if lib.get("srcDir") == "Edition"]
+        strict = dict(autoImplicit=False, relaxedAutoImplicit=False, maxSynthPendingDepth=3)
+        groups = {"P": strict, "Statements": strict, "R": {}, "Roots.project_zilber_pink": {},
+                  "Q": dict(autoImplicit=True, relaxedAutoImplicit=True)}
+        groups.update({f"Roots.project_{i:02}": strict for i in range(1, 14)})
+        for prefix, expected in groups.items():
+            with self.subTest(prefix=prefix):
+                matching = [lib for lib in libs if prefix in lib["roots"]]
+                self.assertEqual(len(matching), 1)
+                self.assertIn(prefix + ".+", matching[0]["globs"])
+                self.assertEqual(matching[0].get("leanOptions", {}), expected)
 
 
 class RecoveryTest(unittest.TestCase):

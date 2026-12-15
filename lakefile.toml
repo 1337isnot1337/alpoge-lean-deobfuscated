@@ -15,5 +15,31 @@ name = "EffectiveRoth"
 [[lean_lib]]
 name = "ReadingLibrary"
 srcDir = "Edition"
-roots = ["P", "Q", "R", "Statements", "Roots"]
-globs = ["P.+", "Q.+", "R.+", "Statements.+", "Roots.+"]
+roots = [
+  "P", "Statements", "Roots.project_01",
+  "Roots.project_02", "Roots.project_03", "Roots.project_04",
+  "Roots.project_05", "Roots.project_06", "Roots.project_07",
+  "Roots.project_08", "Roots.project_09", "Roots.project_10",
+  "Roots.project_11", "Roots.project_12", "Roots.project_13",
+]
+globs = [
+  "P.+", "Statements.+", "Roots.project_01.+",
+  "Roots.project_02.+", "Roots.project_03.+", "Roots.project_04.+",
+  "Roots.project_05.+", "Roots.project_06.+", "Roots.project_07.+",
+  "Roots.project_08.+", "Roots.project_09.+", "Roots.project_10.+",
+  "Roots.project_11.+", "Roots.project_12.+", "Roots.project_13.+",
+]
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false, maxSynthPendingDepth = 3 }
+
+[[lean_lib]]
+name = "ReadingQ"
+srcDir = "Edition"
+roots = ["Q"]
+globs = ["Q.+"]
+leanOptions = { autoImplicit = true, relaxedAutoImplicit = true }
+
+[[lean_lib]]
+name = "ReadingDefaults"
+srcDir = "Edition"
+roots = ["R", "Roots.project_zilber_pink"]
+globs = ["R.+", "Roots.project_zilber_pink.+"]
