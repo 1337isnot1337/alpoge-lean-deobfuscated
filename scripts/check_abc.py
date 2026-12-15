@@ -47,6 +47,7 @@ run_cmd do
       ``Elimination.translate_derivative, ``Membership.indexWeight_mono,
       ``Certificates.weight_of_derivative_term, ``Elimination.derivative_vanishingAt,
       ``Elimination.derivative_pow_mem_slot_span,
+      ``Elimination.derivative_map_ringHom,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
@@ -244,6 +245,11 @@ def elimination_comparisons(directory):
         original(directory, "P.M90124", (3, 8), (10, 12), (14, 34), (36, 40), (78, 87), (89, 90), (92, 95), (99, 100), (102, 102)),
         original(directory, "P.M00775", (6, 10), (15, 20), (34, 41), (43, 46), (58, 62), (64, 68), (70, 81), (86, 86), (90, 90), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
+        "namespace w357961.w560388.w846893\nopen MvPolynomial",
+        original(directory, "P.M44118", (12, 12)),
+        original(directory, "P.M44118", (233, 234)).replace("theorem w308340", "example").strip().removesuffix("by")
+            + " RationalAbcReading.Elimination.derivative_map_ringHom f I Q",
+        "end w357961.w560388.w846893",
         # Compare original theorem headers, not the archived proof bodies.
         "section",
         original(directory, "P.M19582", (13, 13)),

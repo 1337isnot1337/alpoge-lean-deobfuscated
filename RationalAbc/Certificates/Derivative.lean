@@ -41,7 +41,7 @@ private theorem map_wittVariables {A B : Type} [CommRing A] [CommRing B]
   · simp [wittVariables, hj]
 
 omit [Fact p.Prime] in
-private theorem evalWitt_variables_extend (Q : WittCoordinatePolynomial K dep) :
+theorem evalWitt_variables_extend (Q : WittCoordinatePolynomial K dep) :
     evalWitt K dep (wittVariables p dep S) Q = MvPolynomial.map (algebraMap K S) Q := by
   have : evalWitt K dep (wittVariables p dep S) = mapAlgHom (Algebra.ofId K S) := by
     refine algHom_ext fun v => ?_
