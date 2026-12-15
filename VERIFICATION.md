@@ -1936,6 +1936,14 @@ The [ledger](data/abc-trace-interval.tsv) covers all 19 declarations of P.M21307
 | --- | --- |
 | P.M21307 | [Lifting through a quotient](RationalAbc/LocalEstimate/TraceInterval.lean#L72) — [Lift a subspace](RationalAbc/LocalEstimate/TraceSpace.lean#L201) by taking its preimage and removing the singleton index. This preserves [intersections](RationalAbc/LocalEstimate/TraceLength.lean#L118) and sums. For matrix images add the kernel in every output coordinate. In one coordinate, trace and lift give inverse order maps between the interval [b,a] and subspaces of a/b. The trace length on this interval is the original value minus the value of b, so restricting every filtration step and applying the isomorphism gives the concrete trace. |
 
+## Eventual grid approximations
+
+The `abc-grid-assembly` replay checks all 17 declarations of P.M83425 on [GridInputs](RationalAbc/LocalEstimate/GridInputs.lean). The spectral calculus, one-coordinate cut formula, three cancellation statements and P.M64368:29–37 at each slot are explicit alongside the block and Gaussian model inputs. For the vertical cut, stability and the preservation of length under a unit (P.M41338:18) imply equality by P.M87874:72. The length identity follows by applying the map inequality to a unit and its inverse. The final point estimate uses Y_eq to recover the defining equality from P.M16955:218. Two-sided motion is expressed by P.M94311:198–200. These conditions still have to be constructed from a sampling instance.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M83425 | [Assemble the grid action](RationalAbc/LocalEstimate/GridAssembly.lean#L150) — Order the one-slot factors, add the degree vectors, and change one integer twist at a time. The eventual numerator is card σ times the natural ceiling of a common upper bound. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2102,6 +2110,7 @@ python3 scripts/verification.py abc-slot-polynomial ARCHIVE_DIR
 python3 scripts/verification.py abc-slot-products ARCHIVE_DIR
 python3 scripts/verification.py abc-gaussian-cuts ARCHIVE_DIR
 python3 scripts/verification.py abc-trace-interval ARCHIVE_DIR
+python3 scripts/verification.py abc-grid-assembly ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
