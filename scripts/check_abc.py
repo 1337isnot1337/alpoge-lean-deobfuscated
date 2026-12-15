@@ -124,6 +124,8 @@ run_cmd do
       ``Elimination.WittOperatorRepresentation.exists_multiplicative_polynomial,
       ``Elimination.exists_strict_operator_representation,
       ``Elimination.witt_derivative_prime_shift,
+      ``Elimination.exists_preceding_derivative_power,
+      ``Elimination.eliminate_top_coordinate_by_determinant,
       ``Elimination.first_derivative_mul_commuted,
       ``Elimination.first_derivative_variable_mem_complement,
       ``Elimination.first_derivative_mem_complement,
@@ -1222,7 +1224,7 @@ example (R : Type) [CommRing R] [Algebra R A] (w : ι → ℕ) :
 
 
 def conjugated_coordinate_comparisons(directory):
-    """Check the first 12 P.M53441 declarations after coordinate_isolation_comparisons."""
+    """Check all 13 P.M53441 declarations after coordinate_isolation_comparisons."""
     def at(start, end, proof):
         text = original(directory, "P.M53441", (start, end)).strip()
         head, sep, body = text.partition(" := ")
@@ -1260,7 +1262,15 @@ def conjugated_coordinate_comparisons(directory):
         at(87, 88, "indexWeight_eq_nsmul_slotDegree (p := p) (ω := ω) (I := I) (J := J) h"),
         original(directory, "P.M53441", (93, 95)),
         at(97, 98, "derivative_pow_mem_ideal_of_slot_span (p := p) I i h Q"),
+        at(111, 112, "exists_preceding_derivative_power (p := p) (K := K) hy hy0"),
         "end w357961.w560388.w846893.w425627\nend",
+        "section",
+        original(directory, "P.M28689", (8, 12)),
+        "example : @w652669 = @RationalAbcReading.Certificates.derivativeIdeal := rfl",
+        original(directory, "P.M28689", (16, 19)).replace("theorem w542307", "example", 1)
+            .replace("∈ supported K", "∈ MvPolynomial.supported K").strip().removesuffix("by")
+            + " RationalAbcReading.Elimination.eliminate_top_coordinate_by_determinant hy hy0 hQ hγ hp",
+        "end w357961.w560388.w846893\nend",
     ])
 
 
