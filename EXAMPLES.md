@@ -59,6 +59,7 @@ Use the name in the first column in place of `Doubling`.
 | `SkolemZero` | [Remove a trailing zero](SkolemZero/README.md), [evaluate a padded recurrence](SkolemZero/ComputePaddedRecurrenceTerms.md) and [describe periodic zeros](SkolemZero/DescribePeriodicZeros.md). [Combine all three under explicit arithmetic bounds](SkolemZero/ReadableZeroSetRoute.md), or [decide whether any zero exists by bounded search](SkolemZero/ReadableBoundedDecisionRoute.md). For the inputs, see the [exponent bound from height estimates](SkolemZero/ExponentialZeroHeightBound.md) and [computability of the cubic coefficient](SkolemZero/CubicDiscriminantCoefficient.md). |
 | `Notes/SkolemOrderInduction` | [How can a periodic zero-set bound survive a drop in recurrence order?](Notes/SkolemOrderInduction/README.md) |
 | `Notes/SkolemClassIndexCutoff` | [Why can neither kind of late zero survive in a residue class?](Notes/SkolemClassIndexCutoff/README.md) |
+| `Notes/SkolemResidueGrouping` | [How are recurrence terms grouped on a residue class?](Notes/SkolemResidueGrouping/README.md) |
 | `SkolemPositivity` | [What decision tests follow from an effective class dichotomy?](SkolemPositivity/README.md) |
 | `PolynomialValues` | [Which rays make a quadratic polynomial linear in the ray parameter?](PolynomialValues/README.md) |
 | `Notes/BoundedVariationShift` | [How does bounded variation control vertical Laplace decay?](Notes/BoundedVariationShift/README.md) |
