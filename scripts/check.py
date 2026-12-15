@@ -170,6 +170,13 @@ def check_reading_bindings(library):
                   f"{project} {caller}:{row['call_line']}: {code!r} label {labels} "
                   f"does not match {provider}:{row['binder_line']} {binders}")
 
+    # The binder is in scope in the later rewrite, but not in its own type.
+    code = b"w281695"
+    check(name("94947", 96, code, 1) == name("94947", 96, code, 2) == name("08252", 20, code),
+          "P.M94947:96 must use the interpolation function twice in the type")
+    check(name("94947", 96, code) == name("94947", 102, code) != name("08252", 20, code),
+          "P.M94947:102 must rewrite with the local equality")
+
     # A renamed invariant vector depends on a specified finite set. Only the
     # globally fixed vectors in the two earlier uses have empty support.
     support = b"w658189"
