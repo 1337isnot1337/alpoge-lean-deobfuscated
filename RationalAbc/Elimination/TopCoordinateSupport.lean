@@ -3,7 +3,7 @@ import RationalAbc.Elimination.FirstDerivativeOriginal
 /-!
 # Derivatives at an omitted highest Witt coordinate
 
-Project 11, P.M82888:15–36,51–72,80–87.
+Project 11, P.M82888:15–36,51–72,80–88.
 Original mathematics: Alpöge–Anonymous–Claude.
 The support and last-nonzero-iterate arguments are retained from
 the source; use the accepted first Witt derivative identities.
@@ -83,5 +83,6 @@ theorem exists_last_nonzero_iterate {V : Type} [AddCommGroup V] [Module K V] {T 
     by_cases h : (T ^ n) x = 0
     · obtain ⟨i, hi, h'⟩ := ih h
       exact ⟨i, by omega, h'⟩
+    · exact ⟨n, by omega, h, by rwa [pow_succ', Module.End.mul_apply] at hn⟩
 
 end RationalAbcReading.Elimination
