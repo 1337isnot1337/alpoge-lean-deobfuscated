@@ -115,7 +115,7 @@ theorem exists_witt_chart_representation (𝓜 : ImportedModel γ s Φ B) {g : �
       par := 𝓜.par
       rk := 𝓜.rk
       pos := 𝓜.pos
-      rank_le_s := 𝓜.rank_le_s
+      rank_le_s := 𝓜.growthRate_le
       base_eq := 𝓜.base_eq
       step := 𝓜.step
       P := fun β => evalParameters c X (𝓜.P β)
