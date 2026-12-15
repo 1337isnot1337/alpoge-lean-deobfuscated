@@ -24,3 +24,29 @@ archive.
 
 [mirror]: https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/e8ce989f6900c425d5b8cb79a92552e5a9976729/Edition/P/Arithmetic/I/InjectivityFromRadicalBounds.lean
 [archive]: https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html
+
+## Replay and source inventory
+
+From the repository root with its pinned Lean 4.34.1 and Mathlib:
+
+```sh
+lake build +P.Arithmetic.I.InjectivityFromRadicalBounds
+(
+  tmp=$(mktemp -d)
+  trap 'rm -rf -- "$tmp"' EXIT
+  mkdir -p "$tmp/FueterPolya"
+  lake env sh -ec '
+    dir=$1
+    export LEAN_PATH="$dir${LEAN_PATH:+:$LEAN_PATH}"
+    for name in Valuations PrimitiveBound CollisionCases RationalInjection; do
+      lean -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 \
+        -o "$dir/FueterPolya/$name.olean" "FueterPolya/$name.lean"
+    done
+    lean -DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 \
+      FueterPolya/CheckInjectivity.lean
+  ' sh "$tmp"
+)
+python3 scripts/check.py
+```
+
+[The pinned replay](https://github.com/aadrianvv/alpoge-lean-deobfuscated/actions/runs/49499254181) checked all ten original types, audited the standard axioms, and ruled out reuse of the archived proof declarations. The project-03 and project-05 archive copies of `P.M15143` share SHA-256 `529ee085adb94c2f66f67892eb3d9a13d2374598b253cc03ccbf151628865e5f`.
