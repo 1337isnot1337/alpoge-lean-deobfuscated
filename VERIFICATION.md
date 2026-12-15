@@ -689,7 +689,9 @@ modulus or nonzero instances where needed.
   The [projective construction](RationalAbc/ProjectiveExchange.md)
   proves the test and the restriction to finite nodes at lines 115–125,
   assuming the projective laws, the pair identity from P.M89833 lines
-  71–79 and compatibility with the cone operations. The separate
+  71–79 and compatibility with the cone operations. The [window
+  calculation](RationalAbc/WindowMoments.md) proves the scalar moment
+  identities and derives the segment estimates from a geometric decomposition. The separate
   `single_exchange_comparisons` check in [the abc verifier](scripts/check_abc.py)
   tests the restriction with both sets of quantifiers. The
   [Hadamard argument](RationalAbc/SingleExchange.lean#L494) supplies
@@ -1046,6 +1048,28 @@ The [scale](data/abc-scale.tsv), [box mass](data/abc-box-mass.tsv), [duality](da
 | P.M30284 | [Common vanishing](RationalAbc/LocalEstimate/TranslatedSpan.lean#L59) — Assume the five duality laws and 0 < N ≤ p. The vanishing premise places the image of the point representative in the image of a sum of translated spaces. Lifting back costs a kernel term of dual weight at least N. |
 | P.M13441 | [Congruent points](RationalAbc/LocalEstimate/Transfer.lean#L29) — In slot l the two integer assignments agree modulo p raised to the slot depth. Opposite threshold shifts cancel at each leaf, and the induction transports membership through the reversed joins and meets. |
 
+## Constraint spaces and prime selection
+
+The [ledger](data/abc-constraints.tsv) covers 17 declarations. The zero exponent condition for small vertices enters with [admissible data](RationalAbc/PreliminaryRules.lean#L128). The replay compares twelve definition values, maps both constructors of the constraint type, checks three records in both directions and proves equivalence of the seven rule conditions. Dependent definitions then use the corresponding shared carriers. The expression tree and its imported operations are checked against their renamed source text.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M56484 | [Constraint spaces](RationalAbc/LocalEstimate/ConstraintSpaces.lean#L37). The dimension gained by adjoining the first dual subspace to the second is directional. For [rational selection](RationalAbc/PrimeSelection.lean#L42) the evaluations must be positive and pairwise coprime at each step. The test uses the [final vanishing space](RationalAbc/WeightedPoint/Vanishing.lean#L59). The [number field version](EffectiveSubspace/SubspaceBranchA.lean#L44) additionally requires a product of Witt-valued maps realizing the norm. Both are propositions. |
+
+## Rigidity and orthogonal products
+
+The [22 mappings](data/abc-orthogonal.tsv) cover three modules.
+The replay shares the metric and geodesic operations and checks
+the three cone fields before identifying their type. Its geodesic
+composition helper specializes the initial parameter to zero, the only
+case used by the archived proofs.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M16536 | [Flat triangle rigidity](RationalAbc/Lifts/FlatTriangle.lean#L82). Equality at an interior point propagates to both ends of the parameter interval. The one-third point on a median forces equality with the next vertex distinguished. Apply this rotation to a subtriangle to recover the distance between two side points. |
+| P.M67763 | [A box translation](RationalAbc/Lifts/BoxTranslation.lean#L40). Polarization expresses the midpoint pairing and norm in terms of the box sum. Additivity with the translating vector makes the midpoint inequality sharp. The two translated points are twice the midpoints in that flat triangle. |
+| P.M39748 | [Orthogonal products](RationalAbc/Lifts/OrthogonalCones.lean#L124). Orthogonality gives an upper bound for both squared diagonals. Translations preserve side lengths and carry the midpoint to the midpoint. The resulting common diagonal midpoint gives a matching lower bound for their sum, forcing the product identities for distance, pairing and box addition. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1121,6 +1145,8 @@ python3 scripts/verification.py abc-box-mass ARCHIVE_DIR
 python3 scripts/verification.py abc-duality ARCHIVE_DIR
 python3 scripts/verification.py abc-congruence ARCHIVE_DIR
 python3 scripts/verification.py abc-stage-predicates ARCHIVE_DIR
+python3 scripts/verification.py abc-orthogonal ARCHIVE_DIR
+python3 scripts/verification.py abc-constraints ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

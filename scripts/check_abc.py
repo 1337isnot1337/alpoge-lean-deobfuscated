@@ -387,6 +387,24 @@ run_cmd do
       ``Preliminary.Exchange.ProjectiveInterpolation.dense_sequence,
       ``Preliminary.Exchange.ProjectiveInterpolation.probe_tendsto,
       ``Preliminary.Exchange.ProjectiveInterpolation.off_nodes_of_density,
+      ``Preliminary.Exchange.window_subset,
+      ``Preliminary.Exchange.window_moments,
+      ``Preliminary.Exchange.affine_energy,
+      ``Preliminary.Exchange.valid_windowProfile,
+      ``Preliminary.Exchange.ValidProfile.on_profile,
+      ``Preliminary.Exchange.ValidProfile.off_profile,
+      ``Preliminary.Exchange.profile_zero,
+      ``Preliminary.Exchange.profile_active,
+      ``Preliminary.Exchange.levelHi_ratio,
+      ``Preliminary.Exchange.split_window,
+      ``Preliminary.Exchange.ProfilePlane.norm_sq,
+      ``Preliminary.Exchange.HasProfileSplit.estimates,
+      ``Preliminary.Exchange.ProjectiveInterpolation.segment_estimates_of_geometry,
+      ``Preliminary.Exchange.LevelSystem.unitValue_zero,
+      ``Preliminary.Exchange.LevelSystem.unitValue_eq,
+      ``Preliminary.Exchange.LevelSystem.split_pair_external,
+      ``Preliminary.Exchange.ProjectiveInterpolation.segment_estimates_of_represents,
+      ``Preliminary.Exchange.ProjectiveInterpolation.single_exchange_of_profile_geometry,
       ``Preliminary.Selection.shearMap_surjective, ``Preliminary.Selection.depthOf_lt,
       ``Preliminary.Selection.shearMap_apply_shift,
       ``Preliminary.chosen_relation_transfer, ``Preliminary.chosen_factor_transfer,
@@ -2674,6 +2692,38 @@ def single_exchange_comparisons(directory):
         ("v090231 p N z", "sectionOf N z"), ("w628217.v748064", "probe"),
         ("w926984 p N z s", "evaluate s (sectionOf N z)"),
     ])
+    # The scalar formulas below retain the archived parameter bounds.
+    # The reading proofs need only positivity and containment of the window.
+    moments = example("P.M68397", 62, 64, "theorem w478944.w172837",
+        "window_moments h.w512593 h.w173977 (show 0 < l by linarith [h.w079641]) "
+        "(window_subset h.w173977 h.w079641 h.lp)", [
+        ("theorem w478944.w172837", "example"),
+    ])
+    split = example("P.M47456", 18, 21, "private theorem w308274",
+        "split_window h.w512593 h.w173977 (show 0 < l by linarith [h.w079641]) hα hk e μ", [
+        ("private theorem w308274", "example {η l : ℝ}"),
+    ])
+    # Compare the first two conclusions at the profile model. The moved
+    # input, interpolant and geometric split are supplied by the caller.
+    profile = project(original(directory, "P.M47456", (97, 99)).strip(), [
+        ("w225675", "coneNorm"), ("v812354 p C x s", "y"), ("x s", "x"),
+        ("C.card", "k"), ("v579514", "levelHi"), ("lo η", "levelLo η"),
+    ]).removesuffix(" ∧")
+    base = project(original(directory, "P.M26719", (23, 23)).strip(), [
+        ("w006941 : ", ""), ("G 0", "T 0"),
+    ])
+    singleton = project(original(directory, "P.M99009", (105, 106)).strip(), [
+        ("∀ (l : Λ)", "∀"), ("w369767", "A.uniform"), ("𝒥.comb", "U.comb"),
+        ("(T l).G", "T"), (" := by", ""),
+    ])
+    external = example("P.M99009", 57, 59, "private theorem w198103",
+        "U.split_pair_external coord cone add_eq rep j hE s", [
+        ("private theorem w198103 [NeZero p] (h : w733118 p η Λ) (hp : 3 ≤ p) (l : Λ)", "example"),
+        ("w131897 → ZMod (p ^ n)", "A.Ω → ZMod ((Q : ℕ) ^ n)"), ("ZMod p", "ZMod (Q : ℕ)"),
+        ("w369767 (v908891 E₁ E₂)", "A.uniform (fun ω => (E₁ ω, E₂ ω))"),
+        ("(w515110 T h hp).w389865", "shiftedPairCombination U"),
+        ("w501155", "linePair"), ("(T l).G", "T"),
+    ])
     # The variational laws replace the concrete geometric setting including its
     # mass normalization. The mean-zero condition is unused by disjoint_test.
     projective_test = example("P.M49599", 20, 26, "theorem w229568", "J.disjoint_test hd h3 a r q ξ hξ s", [
@@ -2822,6 +2872,47 @@ include left right evalNorm evalInner limit dense finite_test
 """,
         off_nodes,
         "end",
+        """
+section
+open MeasureTheory RationalAbcReading.Lifts.MetricCone
+variable (p : ℕ)
+""",
+        original(directory, "P.M13756", (21, 22)),
+        original(directory, "P.M68397", (15, 18), (22, 28)),
+        original(directory, "P.M83176", (71, 72)),
+        """
+example : w485894 p = ValidProfile p := rfl
+example : w099946 p = logMeasure p := rfl
+example : w609296 = windowProfile := rfl
+example : w991658 = onProfile := rfl
+example : w942415 = offProfile := rfl
+""",
+        moments,
+        split,
+        """
+example {η l : ℝ} (h : w478944 p η l) {X : Type} [MetricSpace X] [MetricCone X] {x y : X}
+    {k : ℕ} {α : ℝ≥0} (hα : α ≤ 1) (hk : 2 * Real.exp (v489123 η) ≤ k * α)
+    (model : HasProfileSplit p k ((lo η l).toNNReal • α • w609296 η l) x y) :
+""",
+        "    " + profile + " :=",
+        """  HasProfileSplit.estimates h.w512593 h.w173977 (show 0 < l by linarith [h.w079641])
+    (window_subset h.w173977 h.w079641 h.lp) hα hk model
+end
+
+section
+open RationalAbcReading.Lifts.MetricCone
+variable {A : ArithmeticData} {Q : Nat.Primes} {n : ℕ} {η : ℝ} {Λ : Finset ℝ} {G : Geometry A Q}
+  [MetricSpace (A.Fibre Q)] [MetricCone (A.Fibre Q)] [HadamardSpace (A.Fibre Q)]
+  (U : LevelSystem G n η Λ) (l : Λ) (T : ℕ → LevelOperator A.Ω (A.Fibre Q) Q n)
+""",
+        "example : U.Represents l T ↔ (" + base + ") ∧ " + singleton + " := Iff.rfl",
+        """
+variable (coord : ResidueSampling.fromArithmetic A = ResidueSampling.Coordinates.experiment)
+  (cone : ConeOperations G) (add_eq : ∀ x y, G.add x y = x ⊞₂ y) (rep : U.Represents l T)
+include coord cone add_eq rep
+""",
+        external,
+        "end",
         quadruple,
         """
 section
@@ -2934,7 +3025,7 @@ run_meta do
 
 
 DECLARATION = re.compile(
-    r"^(?:private |local )?(?:noncomputable )?(theorem|lemma|def|abbrev|structure|class|instance)"
+    r"^(?:private |local )?(?:noncomputable )?(theorem|lemma|def|abbrev|structure|inductive|class|instance)"
     r"(?: \(priority := \w+\))? ([\w.']+)"
 )
 SCOPE = re.compile(r"(?:(?:noncomputable|@\[expose\] public) )?(namespace|section|end)(?: ([\w.']+))?")

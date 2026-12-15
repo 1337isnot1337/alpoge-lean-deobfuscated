@@ -38,6 +38,10 @@ class WeightedCountTest(unittest.TestCase):
         source = "namespace A\nclass Params where\n  size : Nat\nend A\n"
         self.assertEqual(check_abc.declarations("A.lean", source), {"2": ("class", "A.Params")})
 
+    def test_inductive_in_namespace(self):
+        source = "namespace A\ninductive Atom (ι : Type)\n  | leaf (i : ι)\nend A\n"
+        self.assertEqual(check_abc.declarations("A.lean", source), {"2": ("inductive", "A.Atom")})
+
     def test_structure_and_namespace(self):
         source = ("namespace A\nstructure Law where\n  unit : Nat\n"
                   "namespace Law\ntheorem holds : True := trivial\nend Law\nend A\n")

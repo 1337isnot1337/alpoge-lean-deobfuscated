@@ -112,12 +112,14 @@ $$
 $$
 
 This yields [one elementary exchange](LevelSegments.lean#L91-L95).
-The specialization follows P.M99009 lines 82–100. The segment laws
-still need a proof for the given level system. To use an external
+The specialization follows P.M99009 lines 82–100. To use an external
 family $G_m$ as in the archive, one must identify $T_{j+1}(E)$ with
 $G_{j+1}(E)$ for uniform $E$ (P.M99009 lines 104–109), and check the
 zero index separately (lines 73–76). The internal splitting by unit
-spikes makes neither identification.
+spikes makes neither identification. The [profile calculation](WindowMoments.md)
+derives the first two segment laws from a geometric decomposition and
+transfers them from such an external family under its singleton agreement
+and zero-index condition.
 
 ## Passing the off-node estimate to the limit
 

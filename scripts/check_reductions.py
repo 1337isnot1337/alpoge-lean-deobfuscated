@@ -3,7 +3,7 @@
 import re
 
 from check_abc import (
-    CHECK_PAIRS, abc_certificate, certificate_definitions, checked_pairs, coordinate_definitions, original,
+    CHECK_PAIRS, ROOT, abc_certificate, certificate_definitions, checked_pairs, coordinate_definitions, original,
 )
 
 
@@ -37,6 +37,102 @@ def gaussian_comparisons(directory):
         CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
     ])
     return "\n".join(code)
+
+
+def constraint_comparisons(directory):
+    """Replay P.M56484, checking each nominal type before using a common carrier."""
+    def source(module):
+        return original(directory, module)
+
+    pairs = checked_pairs(source, "abc-constraints.tsv", ("P.M56484",))
+    # The imported expression tree is shared. Check its constructors, lattice
+    # notation and the four operations used below against the dependency text.
+    for module, first, last, file in (
+        ("P.M41727", 13, 16, "LocalEstimate/Constraints"),
+        ("P.M41727", 20, 21, "PreliminaryRules"),
+        ("P.M41727", 22, 25, "LocalEstimate/PairConstraints"),
+        ("P.M41727", 31, 35, "PreliminaryRules"),
+        ("P.M52671", 14, 17, "PreliminaryRules"),
+    ):
+        block = original(directory, module, (first, last))
+        block = block.replace("w689164", "LatticeExpression").replace("v783589", "All")
+        block = block.replace("v350108", "joinList").replace("w756867", "leafCount")
+        text = (ROOT / f"RationalAbc/{file}.lean").read_text(encoding="utf-8")
+        if " ".join(block.split()) not in " ".join(text.split()):
+            raise ValueError(f"{module}:{first} expression structure or operation differs")
+
+    def lines(first, last):
+        return original(directory, "P.M56484", (first, last))
+
+    def common(first, last):
+        # Keep the original declaration names. Switch argument and field
+        # types only after checking the preceding constructors both ways.
+        text = lines(first, last).replace("w689164", "LatticeExpression")
+        text = text.replace("w667447 ι V", "Constraint ι V")
+        text = text.replace("w793557 ι V", "Factor ι V").replace("v922959 ι V", "Rule ι V")
+        text = text.replace(".t ", ".atPoint ").replace(".c ", ".weightCut ")
+        return text.replace(".v350108", ".joinList")
+
+    return "\n".join([
+        original(directory, "P.M36453", (7, 41), (43, 95), (106, 106)),
+        original(directory, "P.M13756", (16, 16), (18, 20), (334, 334)),
+        original(directory, "P.M58801", (9, 12), (17, 18), (162, 162)),
+        original(directory, "P.M71008", (8, 8), (18, 19)),
+        "end w357961.w560388",
+        "example : @w357961.w560388.w850890 = @RationalAbcReading.LocalEstimate.dimensionGain := rfl",
+        "open RationalAbcReading.LocalEstimate (Constraint LatticeExpression)",
+        "open RationalAbcReading.Preliminary (Factor Rule RuleSystem leafCount)",
+        lines(7, 17).replace("(w689164 w850890)", "(w850890)"),
+        """
+example (ι V : Type) : w667447 ι V ≃ Constraint ι V where
+  toFun
+    | .t z T θ => .atPoint z T θ
+    | .c ω γ => .weightCut ω γ
+  invFun
+    | .atPoint z T θ => .t z T θ
+    | .weightCut ω γ => .c ω γ
+  left_inv x := by cases x <;> rfl
+  right_inv x := by cases x <;> rfl
+""",
+        common(18, 40),
+        """
+example (ι V : Type) : w793557 ι V ≃ Factor ι V where
+  toFun a := ⟨a.ϖ, a.g, a.P⟩
+  invFun a := ⟨a.ϖ, a.g, a.P⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+""",
+        common(41, 47),
+        """
+example (ι V : Type) : v922959 ι V ≃ Rule ι V where
+  toFun a := ⟨a.z, a.T, a.θ, a.ω, a.γ, a.pl⟩
+  invFun a := ⟨a.z, a.T, a.θ, a.ω, a.γ, a.pl⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+""",
+        common(48, 64),
+        """
+example : w673368 ≃ RuleSystem where
+  toFun T := @RationalAbcReading.Preliminary.RuleSystem.mk T.ι T.V T.fin T.dec T.k T.n T.dep T.τ T.o T.small T.rules
+  invFun T := @w673368.mk T.ι T.V T.fin T.dec T.k T.n T.dep T.τ T.o T.small T.rules
+  left_inv _ := rfl
+  right_inv _ := rfl
+""",
+        # In this final record dotted field notation refers to the shared
+        # carriers. Both rule expressions and both constraint tests have
+        # their own definition comparisons in the ledger.
+        lines(65, 76).replace("T : w673368", "T : RuleSystem")
+        .replace("w560388.w779380.w756867", "leafCount").replace(".v783589", ".All")
+        .replace("a.v364617", "a.Bounded").replace("a.w231743", "a.Supported"),
+        """
+example (T : RuleSystem) : w673368.v855993 T ↔ T.WellFormed := by
+  constructor
+  · exact fun h => ⟨h.card, h.ne, h.dep, h.tau, h.zero, h.size, h.rule⟩
+  · exact fun h => ⟨h.card, h.ne, h.dep, h.tau, h.zero, h.size, h.rule⟩
+""",
+        lines(78, 121),
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
+    ])
 
 
 def stage_predicate_comparisons(directory):
@@ -293,6 +389,62 @@ def transfer_comparisons(directory, suite="abc-transfer"):
 METRIC_MODULES = ("P.M44698", "P.M27586", "P.M75696")
 
 
+def orthogonal_comparisons(directory):
+    """Keep all 22 declarations and proofs, sharing the metric and geodesic API."""
+    modules = ("P.M16536", "P.M67763", "P.M39748")
+    pairs = checked_pairs(lambda module: original(directory, module), "abc-orthogonal.tsv", modules)
+    # P.M28661 supplies the common notion of a cone. Check every field
+    # before using one type for membership proofs in the product argument.
+    shape = original(directory, "P.M28661", (20, 23)).replace("w848504", "BoxCone").replace("𝒦", "K")
+    shape = shape.replace("(c : ℝ≥0)", "c : ℝ≥0")
+    if shape.strip() not in (ROOT / "RationalAbc/Lifts/OrthogonalCones.lean").read_text(encoding="utf-8"):
+        raise ValueError("Different cone fields in P.M28661")
+    # Every use of geodesic composition has the first endpoint at time zero.
+    # The remaining aliases bind imported notation to the shared API.
+    prelude = """
+open RationalAbcReading.Lifts RationalAbcReading.Lifts.HadamardSpace RationalAbcReading.Lifts.MetricCone
+open Set
+open scoped NNReal
+noncomputable section
+section
+variable {X : Type*} [MetricSpace X] [HadamardSpace X]
+theorem w325004 : (1 / 2 : ℝ) ∈ Icc (0 : ℝ) 1 := by norm_num
+theorem w643257 (x y : X) : geodesic x y 0 = x :=
+  (eq_geodesic_of_dist_le (by simp) (by simp) (by simp)).symm
+theorem w832102 (x y : X) {s t : ℝ} (_ : (0 : ℝ) ∈ Icc 0 1)
+    (hs : s ∈ Icc (0 : ℝ) 1) (ht : t ∈ Icc (0 : ℝ) 1) :
+    geodesic (geodesic x y 0) (geodesic x y s) t = geodesic x y ((1 - t) * 0 + t * s) := by
+  rw [w643257, mul_zero, zero_add, geodesic_initial x y hs ht]
+theorem w283495 (x y z : X) : dist z (mid x y) ^ 2 ≤ (dist z x ^ 2 + dist z y ^ 2) / 2 - dist x y ^ 2 / 4 := by
+  linarith [show dist z (mid x y) ^ 2 ≤ _ from cn_inequality x y z w325004]
+end
+"""
+    aliases = {
+        "w281695": "geodesic", "w525881": "dist_geodesic_left", "w038080": "dist_geodesic_right",
+        "w773463": "cn_inequality", "w286529": "geodesic_reverse", "w039291": "mid_comm",
+        "w626702": "eq_geodesic_of_dist_le", "w232291": "dist_geodesic_le", "w275544": "mid_eq_half_smul_box",
+        "w225675": "coneNorm", "w530770": "coneInner", "w889675": "coneNorm_smul",
+        "w659468": "coneInner_smul_right", "w909958": "coneNorm_box_sq", "v758105": "dist_sq_eq",
+        "v039638": "MetricCone.dist_smul", "w661912": "box_comm", "w933315": "dist_box_le",
+        "w828581": "coneInner_add_le_box", "w044525": "coneInner_comm", "w206583": "coneInner_self",
+        "w603083": "coneNorm_nonneg", "w966426": "eq_box_of_coneNorm_le_of_coneInner", "w848504": "BoxCone",
+    }
+
+    def replay(module, start, stop):
+        text = original(directory, module, (start, stop))
+        text = text.replace("[v767560 ", "[HadamardSpace ").replace("[w903466 ", "[MetricCone ")
+        return re.sub(r"\b\w+\b", lambda m: aliases.get(m[0], m[0]), text)
+
+    return "\n".join([
+        prelude, replay("P.M16536", 8, 85), "open w357961.v767560.w372068",
+        "namespace w357961.w903466", replay("P.M67763", 13, 13), replay("P.M67763", 16, 30),
+        "end w357961.w903466", "open w357961.w903466",
+        "namespace w357961.w080701.w839857", replay("P.M39748", 13, 118),
+        "end w357961.w080701.w839857",
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
+    ])
+
+
 def metric_comparisons(directory):
     """Bind the existing metric proof replay to the three whole-module ledgers."""
     from check_abc import metric_lifts_comparisons
@@ -361,10 +513,12 @@ example {ι : Type} [Finite ι] (dep : ι → ℕ) :
 SUITES = {
     "abc-coordinates": coordinate_comparisons,
     "prime-selection": prime_replay,
+    "abc-constraints": constraint_comparisons,
     "abc-stage-predicates": stage_predicate_comparisons,
     "abc-endpoints": endpoint_comparisons,
     "gaussian-height": gaussian_comparisons,
     **{name: (lambda directory, suite=name: transfer_comparisons(directory, suite))
        for name in TRANSFER_GROUPS},
     "metric-lifts": metric_comparisons,
+    "abc-orthogonal": orthogonal_comparisons,
 }

@@ -4,6 +4,7 @@ import RationalAbc.Cutoff
 import RationalAbc.LogGap
 import RationalAbc.PrimeSelection
 import RationalAbc.LocalEstimate.Choice
+import RationalAbc.LocalEstimate.ConstraintSpaces
 import RationalAbc.LocalEstimate.Normalization
 import RationalAbc.LocalEstimate.ShiftCost
 import RationalAbc.LocalEstimate.BoxGrowth
@@ -80,6 +81,7 @@ import RationalAbc.Lifts.ScaleParameters
 import RationalAbc.Lifts.EquivariantChoice
 import RationalAbc.Lifts.ConeAlgebra
 import RationalAbc.Lifts.ConvexBalls
+import RationalAbc.Lifts.OrthogonalCones
 import RationalAbc.Lifts.SumDefect
 import RationalAbc.Lifts.CompareScales
 import RationalAbc.Lifts.LogScaleBounds
@@ -98,6 +100,7 @@ import RationalAbc.Weights.SevenSlots
 import RationalAbc.ProjectiveExchange
 import RationalAbc.LevelSegments
 import RationalAbc.OffNodes
+import RationalAbc.ExternalLevels
 
 /-!
 # Rational abc and the logarithmic gap
