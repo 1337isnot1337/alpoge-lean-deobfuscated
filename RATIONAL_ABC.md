@@ -125,7 +125,7 @@ Increasing both by two only restricts permitted inputs, as [monotonicity](Ration
 
 The [pointwise transfer](RationalAbc/UniformTransfer/Pointwise.md) turns a polynomial factor into four coordinates. It recovers the original vanishing test by reversing the substitution at a compatible Witt point.
 The [integration](Integration/UniformSelection.lean#L22-L49) combines a [local estimate](Integration/LocalEstimate.lean)
-with a [family of lifts](Integration/Lifts.lean#L165-L207). P.M67108 lines 54–61 and P.M54950 lines 17–19 state these inputs.
+with a [family of lifts](WorkedExamples/PrimeLifts.lean). P.M67108 lines 54–61 and P.M54950 lines 17–19 state these inputs.
 [How the rules are converted](Integration/LocalBounds.md#carrying-the-rules-across) explains why both inputs use the same lengths.
 The [local parameter choice](RationalAbc/LocalEstimate/Choice.lean) works for all subsequent scales and primes.
 [Why the explicit height suffices](RationalAbc/LocalEstimate.md) explains the product over the Witt coordinates and the four inequalities on this choice.

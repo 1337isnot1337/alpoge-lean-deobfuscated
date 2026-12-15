@@ -2123,6 +2123,23 @@ are compared separately within this suite.
 | P.M87624 lines 39–95 | [On pure weight $i$](RationalAbc/LocalEstimate/RationalAction.lean#L59-L120), the diagonal contributes exponent $-2i-1$. It produces the level change $n_v(2i+1)$ at node $v$ and $G(2i+1)$ at infinity. |
 | P.M87624 lines 97–137 | [The shifted span](RationalAbc/LocalEstimate/RationalAction.lean#L122-L166) absorbs the upper triangular correction. Raising a weight by $l$ lowers its required level by $2Gl$. The frame then transports each generator to the same target level, so the conclusion extends to their span. |
 
+## Prime lifts from the triangular induction
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M98521 | [An entire initial column](WorkedExamples/PrimeLifts.lean) is needed because the step from column k to column k + 1 uses two adjacent rows. The diagonal then supplies the approximations for the initial radius. The weighted estimates give a separate doubling step. |
+
+The example uses the same 59 imports as the renamed source module. The check
+elaborates the example before introducing the edition theorem, compares their
+types by definitional equality and audits the example’s axioms. Its record
+includes the build fingerprint of the entire renamed dependency tree.
+
+To repeat the check after building the renamed imports, run
+`python3 scripts/verification.py abc-prime-lifts ARCHIVE_DIR --record`.
+
+The [older integration example](Integration/Lifts.lean) still illustrates how
+to supply the half-scale estimate from the standalone library.
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11

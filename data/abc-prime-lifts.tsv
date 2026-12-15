@@ -1,0 +1,2 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M98521	65	w439130.E.w969710.w323943	theorem	ArithmeticCore.E.PrimeLifting.prime_combination_lifts	WorkedExamples/PrimeLifts.lean	94

@@ -80,6 +80,7 @@ import check_grid_assembly
 import check_slot_motion
 import check_slot_series
 import check_prime_costs
+import check_prime_lifts
 import check_slot_expansion
 import check_filtration_cuts
 import check_spectral_cells
@@ -193,7 +194,7 @@ ABC_SUITES = (
     | check_gaussian_projectors.SUITES
     | check_spectral_evaluation.SUITES
 )
-SUITES = ("classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
+SUITES = ("abc-prime-lifts", "classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those
 # supporting declarations do not earn additional whole-module credit.
 HELPERS = {
@@ -258,6 +259,8 @@ def fingerprint(source_hash, mapped, note):
     digest = sha256()
     for item in [source_hash, note, *("\t".join(row.values()) for row in mapped)]:
         digest.update(item.encode() + b"\0")
+    if any(row["reading_file"] == check_prime_lifts.FILE for row in mapped):
+        digest.update(bytes.fromhex(check_prime_lifts.build_digest()))
     files = {"lean-toolchain", "lake-manifest.json"} | reading_files(mapped)
     for path in sorted(files):
         digest.update(path.encode() + b"\0" + sha256((ROOT / path).read_bytes()).digest())
@@ -301,10 +304,13 @@ def check_records(sources, whole_modules):
     return seen
 
 
-def replay(suite, directory, write):
+def prepare(suite, directory):
     table = groups(suite)
     notes = reviews()
-    if suite == "mordell-arithmetic":
+    if suite == "abc-prime-lifts":
+        source = check_mordell.original(directory, check_prime_lifts.SOURCE)
+        imports, code = check_prime_lifts.comparison(source)
+    elif suite == "mordell-arithmetic":
         imports = sorted({r["reading_file"][:-5].replace("/", ".")
                           for mapped in table.values() for r in mapped})
         code = "\n".join("import " + target for target in imports + ["Lean"]) + "\n"
@@ -354,6 +360,11 @@ def replay(suite, directory, write):
               # Their integration wrappers remain part of weighted-count,
               # but do not qualify for a second record under that suite.
               and not any(r["reading_file"].startswith("Integration/") for r in mapped)]
+    return imports, code, result
+
+
+def replay(suite, directory, write):
+    imports, code, result = prepare(suite, directory)
     subprocess.run(["lake", "build", *imports], cwd=ROOT, check=True)
     subprocess.run(["lake", "env", "lean", "--stdin"], input=code, encoding="utf-8", cwd=ROOT, check=True)
     if write:
