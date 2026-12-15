@@ -84,6 +84,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/ClassTorsion` | [Which class group bound works for every field of a given degree?](Notes/ClassTorsion/README.md) |
 | `Notes/CountingFields` | [How does restricting permutation indices improve the field count?](Notes/CountingFields/README.md) |
 | `Notes/SampledColors` | [How many interpolation nodes suffice to copy a color?](Notes/SampledColors/README.md) |
+| `Notes/SimplePrimeDivisors` | [Why must new primes keep dividing Fibonacci numbers exactly once?](Notes/SimplePrimeDivisors/README.md) |
 | `Notes/CurveNorthcott` | [Why does a height bound give finitely many points on a plane curve?](Notes/CurveNorthcott/README.md) |
 | `Notes/SkolemSigns` | [Can a recurrence have only finitely many negative terms?](Notes/SkolemSigns/README.md) |
 | `Notes/EqualitySelector` | [How can one coefficient test whether all labels agree?](Notes/EqualitySelector/README.md) |
