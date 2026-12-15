@@ -28,7 +28,7 @@ private lemma SupportedPrimitiveOddAt.transform_supported_primitive_pair {F : Fi
   obtain ⟨hs, hprim, h1, h2, h3⟩ := h
   have hd : ∀ x, (2 : ℤ) ∣ Sum.elim a' c' x - Sum.elim a c x := fun x => by
     rw [← hWitness]; exact two_dvd_mulVec_sub_self (congruentTwo_of_mem_genSubgroup hm) _ x
-  refine ⟨fun j hj => ?_, by rw [← hWitness]; exact hprim.of_mulVec_mem m, ?_, fun i hi => ?_, fun i => ?_⟩
+  refine ⟨fun j hj => ?_, by rw [← hWitness]; exact hprim.symplectic_mul_vec m, ?_, fun i hi => ?_, fun i => ?_⟩
   · have e := hFixes3.mulVec_coords_outside (Sum.elim a c) hj
     rw [hWitness] at e
     simp only [Sum.elim_inl, Sum.elim_inr] at e
@@ -266,7 +266,7 @@ private lemma exists_mul_fixes_basis_pair (F : Finset (Fin g)) (p : Fin g) (hp :
     simp [J, one_apply, hpj]
   have hprim : IsPrimitive4 (Sum.elim (v ∘ Sum.inl) (v ∘ Sum.inr)) := by
     rw [Sum.elim_comp_inl_inr, hWitness]
-    refine IsPrimitive4.of_mulVec_mem (fun d hd => isUnit_of_dvd_one ?_) γ
+    refine IsPrimitive4.symplectic_mul_vec (fun d hd => isUnit_of_dvd_one ?_) γ
     simpa using hd (Sum.inl p)
   have hadm : SupportedPrimitiveOddAt F p (v ∘ Sum.inl) (v ∘ Sum.inr) := by
     refine ⟨hVZeroOffF, hprim, ?_, fun i hi => ?_, fun i => ?_⟩
