@@ -4,6 +4,7 @@ import RationalAbc.LogGap
 import RationalAbc.PrimeSelection
 import RationalAbc.Auxiliary
 import RationalAbc.Elimination.Support
+import RationalAbc.Elimination.ProductWeights
 
 /-!
 # Rational abc and the logarithmic gap
