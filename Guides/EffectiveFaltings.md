@@ -85,11 +85,45 @@ Finally `P.M37256 111–129` pulls an infinite subgroup back through $f$, or use
 
 ## Why the Ackermann index is 17
 
-Define $J(G)(b)=G^{\circ (G^{\circ99}(b))}(b)$, where the superscript denotes repeated composition (`P.M51105 11`). In `P.M51912 87–95` and `P.M32890 153` the starting function $V$ is already $J^{\circ7}(B_0)$ for a specified base function $B_0$. The witness in the wrapper is $a=J^{\circ5}(V)$. The operator acts on functions, so its five iterations differ from evaluating $V$ five times on $b$.
+The proof starts at index $4$ and ends at $4+7+5+1=17$. The seven and
+the five count applications of the same operator $J$. The final one
+converts a bound with five iterates of an Ackermann function to a bound
+with a single Ackermann value.
 
-* `P.M77791 51–55` supplies computability of both the unary iterate and its two-variable version. The public theorem uses the first projection.
-* `P.M12325 44–49, 77–89` bounds $B_0$ by five iterates of $\operatorname{ack}(4,\cdot)$ and raises the index by one for each $J$. The $7+5$ applications give index $16$ at this stage.
-* `P.M12325 7–12` bounds five iterates of $\operatorname{ack}(16,\cdot)$ by $\operatorname{ack}(17,5+b)$. `P.M86270 9–14` proves the general bound with index $12+j$ and input $b+5$.
+For a function $G:\mathbb N\to\mathbb N$, write $G^{\circ n}$ for its
+$n$-fold iterate. The rule in `P.M51105 11` is
+
+$$
+J(G)(b)=G^{\circ (G^{\circ 99}(b))}(b).
+$$
+
+To evaluate it, first compute $r=G^{\circ 99}(b)$. Start again at $b$ and
+apply $G$ exactly $r$ times. To form $J^{\circ 2}(G)$, repeat that whole
+construction with $J(G)$ as the new function.
+
+Write $A_m(b)=\operatorname{ack}(m,b)$. The [growth lemmas](../Edition/P/Vojta/A/AckermannBoundsForEffectiveGrowth.lean)
+keep the number of iterates fixed while the index changes.
+
+* **Base.** The chosen $B_0$ satisfies $B_0(b)\le A_4^{\circ 5}(b)$ for every natural $b$ (`P.M12325 77–89`).
+* **One step.** If $m\ge4$ and $G(b)\le A_m^{\circ 5}(b)$ for every $b$, then $J(G)(b)\le A_{m+1}^{\circ 5}(b)$ for every $b$ (`P.M12325 20–42`).
+* **Induction.** For every $i,b\in\mathbb N$, this gives $J^{\circ i}(B_0)(b)\le A_{4+i}^{\circ 5}(b)$ (`P.M12325 44–49`).
+
+The starting function $V=J^{\circ7}(B_0)$ already contains seven steps
+(`P.M51912 92–95` and `P.M32890 153`). The final witness is
+$a=J^{\circ5}(V)$ (`P.M74759 30–32`). Thus the induction alone gives
+$a(b)\le A_{16}^{\circ 5}(b)$.
+
+The last step also explains the shift in the argument. Induction on $n$
+gives $A_m^{\circ n}(b)\le A_{m+1}(n+b)$ for all $m,n,b\in\mathbb N$
+(`P.M12325 7–12`). Apply this once with $n=5$ to obtain
+$a(b)\le A_{17}(b+5)$. More generally, the [bound after $j$ additional steps](../Edition/P/Arithmetic/A/AckermannBoundsForVojtaJumpTowers.lean)
+is $J^{\circ j}(V)(b)\le A_{12+j}(b+5)$ (`P.M86270 9–14`). The case
+$j=0$ recovers the estimate for $V$ in `P.M12325 91–93`.
+
+The [public proof](../Edition/Statements/EffectiveFaltingsProved.lean)
+uses the bound at $j=5$. For computability it takes the first projection
+of a separate [pair of computability results](../Edition/P/Arithmetic/J/JumpIterateStepBounds.lean)
+(`P.M77791 51–55` and `Statements.EffectiveFaltingsProved 22–24`).
 
 ## How a closed set acquires equations and laws
 

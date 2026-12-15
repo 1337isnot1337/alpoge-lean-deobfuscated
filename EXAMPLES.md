@@ -60,11 +60,13 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/SkolemClassIndexCutoff` | [Why can neither kind of late zero survive in a residue class?](Notes/SkolemClassIndexCutoff/README.md) |
 | `SkolemPositivity` | [What decision tests follow from an effective class dichotomy?](SkolemPositivity/README.md) |
 | `PolynomialValues` | [Which rays make a quadratic polynomial linear in the ray parameter?](PolynomialValues/README.md) |
+| `Notes/BoundedVariationShift` | [How does bounded variation control vertical Laplace decay?](Notes/BoundedVariationShift/README.md) |
 | `Notes/PolynomialFieldGenerator` | [How can two polynomials share a parameter that their new coordinates recover rationally?](Notes/PolynomialFieldGenerator/README.md) |
 | `FueterPolya` | [How can a radical bound rule out a collision of weighted odd powers?](FueterPolya/README.md) |
 | `UniformBombieriLang` | [Generic tuples](UniformBombieriLang/README.md), [linear pullback](UniformBombieriLang/LinearPullback.md), [conditional projection](UniformBombieriLang/ProjectionDominance.md), and [bounded-cover separators](UniformBombieriLang/CoveredSetSeparator.md) |
 | `ZilberPink` | [How do finitely many optimal subvarieties give a finite cover of atypical ones?](ZilberPink/README.md) |
 | `SzpiroRationals` | [How does rational abc bound the invariants of a minimal Weierstrass equation?](SzpiroRationals/README.md#use-the-published-abc-proof) |
+| `Notes/DominantTermLowerBound` | [Why does the dominant-term lower bound use the generated field?](Notes/DominantTermLowerBound/README.md) |
 | `Notes/ProjectiveTriples` | [How can a matrix send three projective points to three prescribed targets?](Notes/ProjectiveTriples/README.md) |
 | `Notes/LagrangeCoefficients` | [How can samples pick out a single coefficient?](Notes/LagrangeCoefficients/README.md) |
 | `Notes/PrimeFactorization` | [Why does a sum over all primes recover a logarithm?](Notes/PrimeFactorization/README.md) |
@@ -87,6 +89,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/RidoutExamples` | [How does taking no finite places recover the real approximation bound?](Notes/RidoutExamples/README.md) |
 | `Notes/MordellCoordinates` | [How does a height bound give finitely many points?](Notes/MordellCoordinates/README.md) |
 | `Notes/NumberFieldHeightExtension` | [How does logarithmic tuple height scale under a field extension?](Notes/NumberFieldHeightExtension/README.md) |
+| `Notes/PathHeight` | [How much height can a detour add?](Notes/PathHeight/README.md) |
 | `Notes/BooleanDiagonals` | [Why does copying one bit give submodularity?](Notes/BooleanDiagonals/README.md) |
 | `Notes/TriangleSlice` | [How does a triangle of edge tests produce a diagonal?](Notes/TriangleSlice/README.md) |
 | `Notes/TorsionOrbit` | [What does full Galois image tell us about a torsion point?](Notes/TorsionOrbit/README.md) |

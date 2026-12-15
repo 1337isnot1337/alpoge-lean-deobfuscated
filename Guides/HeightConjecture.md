@@ -70,6 +70,49 @@ $$
 
 as assembled in `P.M11499 79–107`. Taking $a'=\max(a,0)$, $\delta=g/2-a'$ and $\varepsilon=\delta/g$ makes the leading coefficient $a'+\delta/2$. The positive margin beats every fixed intercept for sufficiently large $k$ (`P.M11499 40–69` and `P.M11499 124–143`).
 
+### Why split the integral at $|z|=2t$?
+
+Two singularities stay at $0$ and $-1/4$. The third, at $-4t$, moves
+away as $t$ increases. The circle of radius $2t$ separates them. Inside
+it the third factor is easy to bound. Outside it, changing variables
+to $w=z/(4t)$ puts the moving singularity at $-1$.
+
+Write $a=|z|$, $b=|4z+1|$ and $c=|z+4t|$. The [pointwise estimate](../Edition/P/AbelianHeights/C/ComplexIntegralWithThreeSingularities.lean#L174-L179)
+works for real $t\ge1$, any $\delta>0$, and $z$ away from the three
+singularities (`P.M61702 169–174`).
+
+* **Inside, $a\le 2t$.** The reverse triangle inequality gives $c\ge4t-a\ge2t$. Since $a^{-\delta}\ge(2t)^{-\delta}$, we have $c^{-1}\le(2t)^{\delta-1}a^{-\delta}$. Dividing by $ab$ gives the first term below (`P.M61702 195–220`).
+* **Outside, $a>2t$.** We have $b\ge4a-1\ge2a$, so $1/(abc)\le1/(2a^2c)$. Substitute $a=4t|w|$ and $c=4t|w+1|$. The denominator picks up $2(4t)^3=128t^3$, and $|w|>1/2$ (`P.M61702 181–194, 221–233`).
+
+Both terms are nonnegative, so the same sum works almost everywhere.
+
+$$
+\frac1{abc}\le
+ (2t)^{\delta-1}\frac1{a^{1+\delta}b}
+ +\frac1{128t^3}\frac{\mathbf{1}_{\{|w|>1/2\}}}{|w|^2|w+1|}.
+$$
+
+For the [integral bound](../Edition/P/AbelianHeights/C/ComplexIntegralWithThreeSingularities.lean#L240-L254),
+take $\delta=\min(\varepsilon,1/2)$ with $\varepsilon>0$. Let $A$ be the
+integral of $1/(a^{1+\delta}b)$ in $z$ and $B$ the integral of the
+indicator fraction in $w$. Both are finite and independent of $t$.
+Near zero the first singularity has exponent $1+\delta<2$, and at
+infinity the decay exponent is $2+\delta>2$. The poles at $-1/4$ and
+$-1$ each have order one. The indicator keeps the second integrand
+away from zero, and it decays cubically at infinity
+(`P.M61702 27–34, 118–124, 235–249`).
+
+The area element changes by $(4t)^2$, so the integral is at most
+
+$$
+ (2t)^{\delta-1}A+\frac{(4t)^2}{128t^3}B
+ = (2t)^{\delta-1}A+\frac{B}{8t}
+ \le (A+B+1)t^{\varepsilon-1}.
+$$
+
+Here $t\ge1$ and $0<\delta\le\min(1,\varepsilon)$. The extra $1$ makes
+the constant strictly positive (`P.M61702 246–251, 261–307`).
+
 ## What the family assertion supplies
 
 The fifth assertion `AllVarietiesOccurInFamilies` guarantees a finite exceptional set for every $A$, and a regular model $m$ such that another top-form model is regular exactly when its form is a $K$-scalar multiple of the form of $m$ (`Statements.HeightConjecture 232–236`). This is a statement about the forms represented by models. The coordinate presentations need not be identical. The proof separates dimension zero from positive dimension at `P.M26088 83–93`. This existence result is also used to start the comparison over $L$ and the sharpness example.
