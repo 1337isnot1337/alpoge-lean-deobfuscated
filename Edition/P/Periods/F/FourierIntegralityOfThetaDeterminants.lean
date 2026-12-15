@@ -10,7 +10,7 @@ namespace PeriodLatticeRealization
 
 open Transcendence.K Matrix Complex ArithmeticCore.AbelianHeights2 HeightConstants
 
-open private twistMap twist_apply_eq theta_term_eq_phase_mul_monomial from P.Periods.B.BoundedFourierExpansionThetaMinors
+open private shiftedThetaExponent natAbs_le_theta_exponent_degree shifted_theta_term_eq from P.Periods.B.BoundedFourierExpansionThetaMinors
 
 variable {g M : ℕ} {O : Subring ℂ}
 
@@ -58,17 +58,17 @@ private theorem scaled_theta_term_mem_fourier (e : Bool) (b : LayeredIndex (Fin 
     field_simp
   have hTermBound : ∀ ξ l, c * thetaJetWeight e (characteristicShift (point2 b) l) t *
       ex ((fun i => 2 * (l i : ℂ) + (point2 b).1 i) ⬝ᵥ hcLe2 (point2 b).2) *
-        fourierMonomial (twistMap (if e then M else 0) (v l)) ξ =
+        fourierMonomial (shiftedThetaExponent (if e then M else 0) (v l)) ξ =
       (if e then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) * (c * (thetaJetWeight e (characteristicShift (point2 b) l) t *
         (ex (2 * (characteristicShift (point2 b) l ⬝ᵥ if e then (thetaPointOfCoords M ξ).2 else 0)) *
           term (thetaPointOfCoords M ξ).1 (point2 b) l))) := fun ξ l => by
-    rw [mul_assoc, ← theta_term_eq_phase_mul_monomial e b (hScaledCoordEq l)]
+    rw [mul_assoc, ← shifted_theta_term_eq e b (hScaledCoordEq l)]
     ring
   simp only [weightedThetaSeries4, ← tsum_mul_left, ← hTermBound]
   refine tsum_mem_fourier_of_finite_fibers (fun l => ?_) (fun d => ?_) fun ξ hξ => ?_
   · exact mul_mem (hw _ fun i => hScaledCoordEq l i ▸ intCast_mem O _) (hO _ (theta_phase_pow_eq_one b l))
   · obtain ⟨s, -, hl⟩ := exists_finset_card_le_of_bounded b d.degree
-    exact ⟨s, fun l e => hl l fun i => e ▸ twist_apply_eq _ (v l) i⟩
+    exact ⟨s, fun l e => hl l fun i => e ▸ natAbs_le_theta_exponent_degree _ (v l) i⟩
   · simp only [hTermBound]
     exact ((summable_norm_weighted_theta_terms hξ.2 e _ (point2 b) t).of_norm.mul_left _).mul_left _
 

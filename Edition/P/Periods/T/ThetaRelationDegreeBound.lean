@@ -10,7 +10,7 @@ namespace PeriodLatticeRealization
 
 open Transcendence.K Matrix Complex ArithmeticCore.AbelianHeights2 Module MvPolynomial IntermediateField
 
-open private exists_extension6 from P.Periods.U.UniformThetaFieldDegreeBound
+open private exists_algHom_to_field_ker_eq from P.Periods.U.UniformThetaFieldDegreeBound
 
 variable {g M : ℕ}
 
@@ -20,7 +20,7 @@ theorem uniform_degree_bound_theta_relation (hM : 0 < M) (h₄ : 4 ∣ M) : unif
   have hk : (g + 1) * t ≠ 0 := by rw [ht]; positivity
   obtain ⟨L', _, _, _, z, rfl, rfl, d⟩ := exists_theta_level_extension hM.ne' h₄ hk Ω hOmega L i y hy
   have := theta_ideal_is_prime (M := M) z.i hOmega
-  obtain ⟨K', _, _, π, ker⟩ := exists_extension6 (L := L') (thetaRelationIdeal L' z.i z.Ω M)
+  obtain ⟨K', _, _, π, ker⟩ := exists_algHom_to_field_ker_eq (L := L') (thetaRelationIdeal L' z.i z.Ω M)
   let _ : Algebra L K' := ((algebraMap L' K').comp (algebraMap L L')).toAlgebra
   have : IsScalarTower L L' K' := .of_algebraMap_eq' rfl
   let o : ThetaCharacteristic g M := (fun _ => ⟨0, hM⟩, fun _ => ⟨0, hM⟩)

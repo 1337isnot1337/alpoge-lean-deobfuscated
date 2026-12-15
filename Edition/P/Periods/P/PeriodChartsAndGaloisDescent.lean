@@ -36,7 +36,7 @@ private theorem UniformizationData.dense_range_rational_periods (F : Uniformizat
 
 variable [NumberField K]
 
-open private UniformizationData.exists_matrix_of_bound IsComplexStructure.eq_one_of_map_zmod_eq_one UniformizationData.is_of_fin_add_order_torsion
+open private UniformizationData.exists_int_matrix_of_kernel_map IsComplexStructure.eq_one_of_mul_eq_self UniformizationData.is_of_fin_add_order_torsion
   from P.Periods.P.PeriodEquivalenceAndProjectivePresentations in
 private theorem UniformizationData.exists_iso_of_compatible_uniformizations (F : UniformizationData A e g) (F' : UniformizationData A' e g)
     (T : (Fin g → ℂ) ≃ₗ[ℂ] (Fin g → ℂ)) (kernel : ∀ z, F'.exp (T z) = 0 ↔ F.exp z = 0)
@@ -44,14 +44,14 @@ private theorem UniformizationData.exists_iso_of_compatible_uniformizations (F :
       CoordinateFamily.map A' e rfl P' = F'.exp (T z) → CoordinateFamily.map A e rfl (s • P) = F.exp w → CoordinateFamily.map A' e rfl (s • P') = F'.exp (T w)) :
     ∃ f : A.X ≅ A'.X, ∀ q : symplecticIndex g → ℚ, (F.exp (F.period *ᵥ fun i => (q i : ℂ))).exists_morphism_of_point_map ≫ f.hom.left =
       (F'.exp (T (F.period *ᵥ fun i => (q i : ℂ)))).exists_morphism_of_point_map := by
-  obtain ⟨a, ha⟩ := UniformizationData.exists_matrix_of_bound F F' (LinearMap.toMatrix' T.toLinearMap) fun z hz => by
+  obtain ⟨a, ha⟩ := UniformizationData.exists_int_matrix_of_kernel_map F F' (LinearMap.toMatrix' T.toLinearMap) fun z hz => by
     rw [LinearMap.toMatrix'_mulVec]
     exact (kernel z).2 hz
-  obtain ⟨b, hb⟩ := UniformizationData.exists_matrix_of_bound F' F (LinearMap.toMatrix' T.symm.toLinearMap) fun z hz => by
+  obtain ⟨b, hb⟩ := UniformizationData.exists_int_matrix_of_kernel_map F' F (LinearMap.toMatrix' T.symm.toLinearMap) fun z hz => by
     rw [LinearMap.toMatrix'_mulVec]
     exact (kernel _).1 ((congrArg F'.exp (T.apply_symm_apply z)).trans hz)
   have unit : IsUnit a := by
-    refine IsUnit.of_mul_eq_one_right b (IsComplexStructure.eq_one_of_map_zmod_eq_one F.periodLattice4 ?_)
+    refine IsUnit.of_mul_eq_one_right b (IsComplexStructure.eq_one_of_mul_eq_self F.periodLattice4 ?_)
     rw [show (b * a).map ((↑) : ℤ → ℂ) = b.map (↑) * a.map (↑) from Matrix.map_mul (f := Int.castRingHom ℂ),
       ← Matrix.mul_assoc, ← hb, Matrix.mul_assoc, ← ha, ← Matrix.mul_assoc, ← LinearMap.toMatrix'_comp]
     simp

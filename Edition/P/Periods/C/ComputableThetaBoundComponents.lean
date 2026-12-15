@@ -10,7 +10,7 @@ namespace PeriodLatticeRealization
 
 open Bound3 Computable2.tailComplementSum
 
-open private computable_bound6 from P.Periods.R.RootsOfUnityHeightRescaling
+open private computable_combinedSystemBound_of_dimension from P.Periods.R.RootsOfUnityHeightRescaling
 
 variable {e C : ℕ → ℕ → ℕ} {α : Type} [Primcodable α] {g N d k r : α → ℕ}
 
@@ -75,7 +75,7 @@ theorem computable_lower_length_bound (he : Computable₂ e) (hC : Computable₂
   obtain ⟨r, hr, hREq⟩ : ∃ r, Computable r ∧ ∀ x, thetaSamplingHeightFactor (g x) (N x) (d x) = r x :=
     ⟨_, computable_sampling_height_factor hg hN hd, fun _ => rfl⟩
   obtain ⟨c, hc, hcSpec⟩ : ∃ c, Computable c ∧ ∀ x, thetaLogHeightComparisonBound (g x) (N x) = c x :=
-    ⟨_, Computable₂.comp (f := thetaLogHeightComparisonBound) (HeightConstants.computable_log_height_comparison.comp computable_bound6) hg hN,
+    ⟨_, Computable₂.comp (f := thetaLogHeightComparisonBound) (HeightConstants.computable_log_height_comparison.comp computable_combinedSystemBound_of_dimension) hg hN,
       fun _ => rfl⟩
   obtain ⟨D, hD, hDEq⟩ : ∃ D : α × ℕ → ℕ, Computable D ∧ ∀ x j, thetaSamplingDegree (e j) (g x) (N x) (r x) = D (x, j) :=
     ⟨_, computable_sampling_degree (hg.comp .fst) (hN.comp .fst) he .snd (hr.comp .fst), fun _ _ => rfl⟩

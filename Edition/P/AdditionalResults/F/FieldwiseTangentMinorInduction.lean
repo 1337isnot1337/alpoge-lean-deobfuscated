@@ -10,8 +10,8 @@ namespace Bound3
 
 open HeightFunctions MvPolynomial NumberField Height Module Function Set
 
-open private mem_support_iff_aux inr_mem_range_iff nondegenerate_combined_system local_bound_aux from P.AdditionalResults.C.CombinedSystemHeightDichotomy
-open private step_bound_aux from P.AdditionalResults.D.DiscriminantGapBoundWithHeightBudget
+open private inl_mem_range_sumMap_iff inr_mem_range_sum_map_iff nondegenerate_combined_system tangent_frame_split_minor_product from P.AdditionalResults.C.CombinedSystemHeightDichotomy
+open private regular_system_erase_of_pderiv_ne_zero2 from P.AdditionalResults.D.DiscriminantGapBoundWithHeightBudget
 
 def BlockTangentHeightBound (F : Type) [Field F] [NumberField F] (e : ℕ → ℕ) (t : ℕ → ℝ) : Prop :=
   ∀ (n : ℕ) (σ ν B : Type) [Fintype σ] [DecidableEq σ] [Fintype ν] [DecidableEq ν] [Fintype B] [DecidableEq B]
@@ -87,16 +87,16 @@ theorem product_relation_or_minor_height_bound (h : BlockTangentHeightBound F e 
   refine (relation_or_minor_height_bound2 (n := n) h glue2 (ha.sumMap (injective_id.prodMap hf)) (by simpa using hn) ?_
     (nondegenerate_combined_system hz hx)).imp ?_ ?_
   · rintro (i | ⟨j, b⟩) hl
-    · exact small_rename_of_injective (fun _ => none) (fun _ => rfl) Sum.inl_injective (hG i (mt mem_support_iff_aux.2 hl))
+    · exact small_rename_of_injective (fun _ => none) (fun _ => rfl) Sum.inl_injective (hG i (mt inl_mem_range_sumMap_iff.2 hl))
     · exact small_rename_of_injective (fun c => if c then none else some j) (by rintro (_ | _) <;> rfl)
-        (injective_id.sumMap (Prod.mk_right_injective j)) (hR b (mt inr_mem_range_iff.2 hl))
+        (injective_id.sumMap (Prod.mk_right_injective j)) (hR b (mt inr_mem_range_sum_map_iff.2 hl))
   · rintro ⟨H, h0, hs, hH⟩
     refine ⟨H, h0, hβ ▸ hs, ?_⟩
     rw [← coe_aeval_eq_eval, RingHom.coe_coe, aeval_specialize3, ← hH]
     congr 2
     ext (s | s) <;> rfl
   · rintro ⟨v, hWitness, hI⟩
-    obtain ⟨h1, h2⟩ := local_bound_aux hz hx hWitness
+    obtain ⟨h1, h2⟩ := tangent_frame_split_minor_product hz hx hWitness
     refine ⟨_, h1, le_trans ?_ (hI.trans ?_)⟩
     · rw [← logHeight_fun_prod_eq fun j h0 => ?_]
       · exact logHeight_le_of_entries_subset fun I => ⟨⟨_, by ext1 (s | s) <;> rfl⟩, h2 I⟩
@@ -139,7 +139,7 @@ private theorem gap_bound_by_elimination_induction (h : BlockTangentHeightBound 
       (by simpa using small_rename_of_injective (β' := fun _ => ()) (fun _ => ()) (fun _ => rfl) injective_id hH) hSum21
     obtain ⟨G', h4, h5, s, hSize⟩ := exists_small_relation_nonsingular h1 h2 h3
     refine ih (exists_power_series_correction e n) _ _ (by have := Finset.card_erase_lt_of_mem s.2; omega) (hn.trans hs) (hr.trans hs)
-      (fun b hb => small_mono34 (hR b hb) hs) (fun i hi => ?_) (step_bound_aux hz h5 hSize) hT
+      (fun b hb => small_mono34 (hR b hb) hs) (fun i hi => ?_) (regular_system_erase_of_pderiv_ne_zero2 hz h5 hSize) hT
     by_cases his : i = s
     · rw [his, update_self]
       exact small_rename_of_injective (fun _ => ()) (fun _ => rfl) Subtype.val_injective

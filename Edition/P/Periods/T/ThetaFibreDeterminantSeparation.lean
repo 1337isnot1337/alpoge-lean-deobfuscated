@@ -12,7 +12,7 @@ namespace PeriodLatticeRealization
 
 open Transcendence.K Matrix Complex ArithmeticCore.AbelianHeights2 ArithmeticCore.AbelianHeights2.FaltingsHeightBounds HeightConstants
 
-open private finite_reduced eval_phase norm_thetaConstant_eq_theta reduced_eval hasDerivAt_of_mul_eq_scalar_mul from P.Periods.B.BihomogeneousThetaSystemConstruction
+open private finite_card_le_transformations norm_iteratedJump_eq_theta norm_thetaConstant_eq_theta norm_iteratedJump_inl_eq hasDerivAt_of_root_of_unity_mul from P.Periods.B.BihomogeneousThetaSystemConstruction
 
 variable {g M : ℕ}
 
@@ -24,7 +24,7 @@ private theorem exists_theta_fibre_det_system (hL : reductionConstant g ≤ M) (
           X.form s ξ = (M ^ (8 * (g + 1)) : ℕ) * thetaFibreDeterminant M f P ^ 4 := by
   have hM : M ≠ 0 := (lt_of_lt_of_le (by unfold reductionConstant; positivity) hL).ne'
   have h₂ : Even M := even_iff_two_dvd.2 ((show 2 ∣ 4 by norm_num).trans h₄)
-  obtain ⟨fin, card⟩ := finite_reduced (g := g) hM ThetaTransformation2.IsBiTotal
+  obtain ⟨fin, card⟩ := finite_card_le_transformations (g := g) hM ThetaTransformation2.IsBiTotal
   let := Fintype.ofFinite {s : ThetaTransformation2 g M // s.IsBiTotal}
   obtain ⟨χ, hχ, ne⟩ := exists_nonvanishing_quarter_cover theta_first_jet_translation_law exists_nonzero_theta_level_two hM h₄ h₀
   obtain ⟨o, o₁, o₂⟩ := ThetaTransformation2.exists_identity_change (g := g) (M := M)
@@ -50,7 +50,7 @@ private theorem exists_theta_fibre_det_system (hL : reductionConstant g ≤ M) (
   have up : ∀ (s : ThetaTransformation2 g M) ξ, ThetaPointLowerBound M (2 * factorialPowerBound g) (thetaPointOfCoords M ξ) →
       (∀ r t, ‖s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) r t‖ ≤ combinedDimensionLevelBound g M) ∧
         ‖n * W s (thetaPointOfCoords M ξ) ^ 4‖ ≤ combinedDimensionLevelBound g M := fun s ξ hξ => by
-    have k := fun r t => (eval_phase hM s _ r t).trans_le (hC _ (ThetaPointLowerBound.isSiegel_of_lowerBound (mul_ne_zero two_ne_zero hNe) hξ) hξ _ _)
+    have k := fun r t => (norm_iteratedJump_eq_theta hM s _ r t).trans_le (hC _ (ThetaPointLowerBound.isSiegel_of_lowerBound (mul_ne_zero two_ne_zero hNe) hξ) hξ _ _)
     have le : n * ((g + 1).factorial * (3 ^ ((g + 4) * (2 * factorialPowerBound g)) * 4 ^ g) ^ (g + 1)) ^ 4 ≤ combinedDimensionLevelBound g M := by
       rw [← hn]
       exact Nat.le_add_left _ _
@@ -109,8 +109,8 @@ private theorem exists_theta_fibre_det_system (hL : reductionConstant g ≤ M) (
         obtain ⟨b, hb⟩ := IsReducedThetaPoint.exists_char_theta_norm_ge_half hξ hL
         obtain ⟨a, rfl⟩ := s.1.leftSurj a
         obtain ⟨b, rfl⟩ := s.1.rightSurj b
-        exact ⟨⟨a, ha.trans_eq (reduced_eval hM _ (IsReducedThetaPoint.reduced hξ).siegelProof a).symm⟩, b,
-          hb.trans_eq (eval_phase hM s.1 (thetaPointOfCoords M ξ) (.inr b) (.inl (.inl true))).symm⟩
+        exact ⟨⟨a, ha.trans_eq (norm_iteratedJump_inl_eq hM _ (IsReducedThetaPoint.reduced hξ).siegelProof a).symm⟩, b,
+          hb.trans_eq (norm_iteratedJump_eq_theta hM s.1 (thetaPointOfCoords M ξ) (.inr b) (.inl (.inl true))).symm⟩
       compact := fun δ hδ => by
         obtain ⟨t, ht⟩ : ∃ t : ℝ, t = Real.pi / (32 * (g + 1).factorial) := ⟨_, rfl⟩
         have t0 : 0 < t := by rw [ht]; positivity
@@ -118,7 +118,7 @@ private theorem exists_theta_fibre_det_system (hL : reductionConstant g ≤ M) (
           (12 ^ (2 * (g + 1).factorial * g) / δ / t)
         refine ⟨_, is_compact_theta_point_preimage hM k₁, fun ξ hξ => k₂ _ hξ, fun s ξ hξ h => k₃ _ hξ ?_⟩
         obtain ⟨c, hc⟩ := s.1.rowSupportSize χ hχ (torsion_of_smooth_case 4 (1, 0)) ⟨_, sub_zero _⟩
-        have e := (h c).trans ((reduced_eval hM _ (IsReducedThetaPoint.reduced hξ).siegelProof _).trans_le
+        have e := (h c).trans ((norm_iteratedJump_inl_eq hM _ (IsReducedThetaPoint.reduced hξ).siegelProof _).trans_le
           ((IsReducedThetaPoint.reduced hξ).theta_norm_le_of_quarter_class hc))
         rw [← ht, Real.exp_neg, ← div_eq_mul_inv, le_div_iff₀' (Real.exp_pos _), ← le_div_iff₀ hδ] at e
         rw [le_div_iff₀' t0]
@@ -134,9 +134,9 @@ private theorem exists_theta_fibre_det_system (hL : reductionConstant g ≤ M) (
         refine coords_eq_zero_of_theta_point_zero hM ((IsReducedThetaPoint.reduced hξ).eq_zero_of_proportional_derivatives hL
           (theta_point_period_is_symm v) (c := c) (d := d) (fun b => ?_) fun b => ?_)
         · obtain ⟨a, rfl⟩ := s.1.leftSurj b
-          exact hasDerivAt_of_mul_eq_scalar_mul h4 (s.1.hPhasePow (.inl a)) (hc a)
+          exact hasDerivAt_of_root_of_unity_mul h4 (s.1.hPhasePow (.inl a)) (hc a)
         · obtain ⟨a, rfl⟩ := s.1.rightSurj b
-          exact hasDerivAt_of_mul_eq_scalar_mul h4 (s.1.hPhasePow (.inr a)) (hd a) }
+          exact hasDerivAt_of_root_of_unity_mul h4 (s.1.hPhasePow (.inr a)) (hd a) }
   have two : (g + 2) ^ 2 + 2 * g ≤ combinedDimensionLevelBound g M := le_trans (by nlinarith [Nat.zero_le (M ^ 2 + M)])
     (show 4 * ((g + 2) * (M ^ 2 + M + 2 + 2 * g + (g + 2) ^ 2)) ≤ _ by unfold combinedDimensionLevelBound; omega)
   have sized : X.Sized2 (combinedDimensionLevelBound g M) :=

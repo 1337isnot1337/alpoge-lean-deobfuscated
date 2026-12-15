@@ -13,7 +13,7 @@ namespace PeriodLatticeRealization.ConcreteEstimates
 
 open Transcendence.K Matrix Height Module
 
-open private exists_cone_bound from P.Periods.B.BoundedHeightTorsionSequence
+open private exists_logHeight_le_mulVec_add from P.Periods.B.BoundedHeightTorsionSequence
 
 namespace HeightComparison3
 
@@ -74,7 +74,7 @@ theorem heightComparison_holds : ThetaSpanEmbedding → HeightComparison3 := by
     intro A _ f z l
     simp [M, Matrix.mulVec, dotProduct, apply_ite f]
   let S : Set (ι ⊕ κ → L) := {w | ∃ a, X.IsGaloisFixed a ∧ LatticeDescription i w fun p => P p a}
-  obtain ⟨C, hC⟩ := exists_cone_bound i M S fun y hy zero => by
+  obtain ⟨C, hC⟩ := exists_logHeight_le_mulVec_add i M S fun y hy zero => by
     refine eq_zero_of_cone_relations cone (fun u _ => ?_) (fun Q hQ => hy Q fun z ⟨a, _, κ', hKappaNe6, hz⟩ t => ?_)
       fun l => by simpa [hM] using congrFun zero l
     · obtain ⟨a, rfl⟩ := R.surjective u

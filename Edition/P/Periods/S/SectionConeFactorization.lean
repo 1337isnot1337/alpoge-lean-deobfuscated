@@ -11,8 +11,8 @@ namespace PeriodLatticeRealization.ConcreteEstimates.HeightComparison3
 
 open Transcendence.K Matrix
 
-open private exists_compact_cover from P.Periods.B.BoundedHeightTorsionSequence
-open private differentiable_coord from P.Periods.E.EvenThetaLevelProjectiveImmersion
+open private exists_compact_theta_representatives from P.Periods.B.BoundedHeightTorsionSequence
+open private differentiable_theta_level from P.Periods.E.EvenThetaLevelProjectiveImmersion
 
 variable {g k : ℕ} {Γ : Subgroup (RingAut ℂ)}
 
@@ -28,7 +28,7 @@ theorem isSection_of_lattice_section (X : ArithmeticThetaSystem g k Γ) {q : ℕ
 
 private theorem isSection_theta_coordinate {Ω : Matrix (Fin g) (Fin g) ℂ} {N M : ℕ} (hPos22 : CellAssignment Ω) (hN : Even N)
     (b : LayeredIndex (Fin g) N) : PeriodLatticeRealization.IsWeightedAutomorphic M Ω (N ^ 2) fun a => mul_vec_eq_of_cm_fixed_torsion N Ω a b := by
-  refine ⟨⟨fun z => thetaLevel N Ω z b, differentiable_pi.1 (differentiable_coord hPos22 N) b, fun a => ?_⟩, fun l => funext fun a => ?_⟩
+  refine ⟨⟨fun z => thetaLevel N Ω z b, differentiable_pi.1 (differentiable_theta_level hPos22 N) b, fun a => ?_⟩, fun l => funext fun a => ?_⟩
   · beta_reduce
     rw [congrFun (hPos22.shifted_eq_exp_smul N a) b, Pi.smul_apply, smul_eq_mul]
     push_cast
@@ -71,7 +71,7 @@ theorem exists_cone_of_sections {Ω : Matrix (Fin g) (Fin g) ℂ} {ι : Type} [F
       cases j with
       | inl l => exact hP l
       | inr b => exact isSection_theta_coordinate hPos22 hN b
-    obtain ⟨C, hC, cover⟩ := exists_compact_cover hPos22 E M₀ hψ
+    obtain ⟨C, hC, cover⟩ := exists_compact_theta_representatives hPos22 E M₀ hψ
     refine ⟨_, hC.image R.continuous, Set.subset_univ _, fun z _ => ?_⟩
     obtain ⟨x, rfl⟩ := R.surjective z
     obtain ⟨a, ha, c, hc⟩ := cover x

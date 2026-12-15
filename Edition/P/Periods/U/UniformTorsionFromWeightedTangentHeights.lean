@@ -14,7 +14,7 @@ namespace PeriodLatticeRealization
 
 open Finset
 
-open private factorial_bound rational_torsion_le_fixed_torsion from P.Periods.U.UniformTorsionByDimensionReduction
+open private fixed_classes_le_iterated_bound rational_torsion_le_fixed_torsion from P.Periods.U.UniformTorsionByDimensionReduction
 
 private theorem le_double_sum_of_add_le (f : ℕ → ℕ → ℕ) {g k t : ℕ} (h : g + k ≤ t) :
     f g k ≤ ∑ g ∈ range (t + 1), ∑ k ∈ range (t + 1), f g k :=
@@ -39,7 +39,7 @@ theorem torsion_bound_of_tangent_height : TorsionBoundOfWeightedTangentHeights :
   obtain ⟨Γ, X, i₀, i₁, hX⟩ := exists_thetaSystem_torsion_bound A (add_le_add hA hK)
   obtain ⟨Y, hY⟩ := arithmetic_theta_index_reduction _ Γ X i₀
   have hG : 8 * AbelianVarietyGalois.dim A * Γ.index ≤ 8 * g * levelEightFactorialBound (g + d) := by gcongr
-  have bound := factorial_bound projection_dimension_reduction (c := fun t => (relationSquareBound (t + uniformSeparationMultiple e t)).factorial)
+  have bound := fixed_classes_le_iterated_bound projection_dimension_reduction (c := fun t => (relationSquareBound (t + uniformSeparationMultiple e t)).factorial)
     (B := uniformFixedClassBound e C) (fun _ => Nat.factorial_ne_zero _) (fun t g k X ht => (em _).imp
       (ArithmeticThetaSystem.VanishingOnFixedImpliesZero.fixed_points_encard_le_of_separation auxiliaryValue2 ht) (X.exists_projection_of_not_separates (Nat.add_le_add_right ht _)
         (mul_ne_zero two_ne_zero (Nat.factorial_ne_zero _)) (even_two_mul _))) _ _ 1 Y hG (Nat.lt_succ_of_le hG)

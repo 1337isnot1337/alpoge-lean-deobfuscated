@@ -69,6 +69,9 @@ class RecoveryTest(unittest.TestCase):
     def test_private_sources_are_references_not_additional_imports(self):
         source = self.source + b"open private w000123 from\n  P.M00011 P.M00013 in\n"
         other = edition.Module(("a", "b"), "P.M00013", "P.X.Other", ())
+        self.lib.by_name["P.Base"].path.write_bytes(b"")
+        other.path.parent.mkdir(parents=True)
+        other.path.write_bytes(b"private theorem hLocal : True := trivial\n")
         self.lib.by_name[other.reading] = other
         for project in other.projects:
             self.lib.by_source[project, other.original] = other
@@ -76,6 +79,11 @@ class RecoveryTest(unittest.TestCase):
         self.module.path.write_bytes(self.draft + b"open private hLocal from\n  P.Base P.X.Other in\n")
         graph = {(p, self.module.original): ((p, "P.M00011"),) for p in self.module.projects}
         self.assertEqual(self.lib.recover(self.module, graph), source)
+
+        # Exact source recovery alone accepts two different local readings of w000123.
+        other.path.write_bytes(b"private theorem anotherName : True := trivial\n")
+        with self.assertRaisesRegex(ValueError, "Unresolved open private.*hLocal"):
+            self.lib.recover(self.module, graph)
 
     def test_wrong_variant_even_when_import_spelling_matches(self):
         self.lib.by_source["b", "P.M00011"] = edition.Module(("b",), "P.M00011", "P.Other", ())

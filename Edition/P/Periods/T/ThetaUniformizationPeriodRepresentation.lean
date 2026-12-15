@@ -14,7 +14,7 @@ namespace PeriodLatticeRealization.ConcreteEstimates.LawExists
 
 open Transcendence.K Torsion5 AbelianVarietyGalois CategoryTheory AlgebraicGeometry Matrix
 
-open private pairLemma from P.Periods.G.GaloisEquivarianceOfPeriodForms
+open private pair_consistency_of_continuous from P.Periods.G.GaloisEquivarianceOfPeriodForms
 
 variable {K : ComplexSubfield} [NumberField K] {A : AbelianVariety3 K} {e : AlgNumbers →+* ℂ} {m k : ℕ} {c : importedCharts A.X (Fin m)}
   {U : A.X.left.Opens} {t : Fin (dim A) → Γ(A.X.left, U)} {u : (Fin (dim A) → ℂ) →+ CoordinateFamily A (e.comp (algebraMap K AlgNumbers))}
@@ -37,7 +37,7 @@ theorem quadratic_packing_normal_form (Z : ThetaCoordinateUniformization c u k)
   obtain ⟨B, F, int, hConj, law⟩ := Jacobian2.J.GaloisTorsion.conj ga hSigmaFix
   have pr := Jacobian2.J.GaloisTorsion.pairing_consistent_of_linear_lift hSigmaFix int fun n n₀ => (law n n₀).imp fun U ⟨_, h⟩ a o => ⟨(h a o).1, (h a o).2.2⟩
   obtain ⟨w, hw, period, conj⟩ := galois_theta_values_proportional Z ga mor hSigmaFix
-  have pair := pairLemma ga hSigmaFix hw period conj
+  have pair := pair_consistency_of_continuous ga hSigmaFix hw period conj
   obtain rfl := Jacobian2.J.GaloisTorsion.consistent_pairing_unique ga hSigmaFix pr pair
   have eq (a b) : ThetaArithmetic.T.IntegralBilinearForms.hbStep (dim A) a b = 16 * sym a b := rfl
   refine ⟨F, (hConj eq).1, (hConj eq).2, fun n n₀ => (law n n₀).imp fun U => .imp fun d h a o =>

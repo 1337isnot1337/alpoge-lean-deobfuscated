@@ -6,8 +6,8 @@ compatible with a group action.
 
 import P.Periods.U.UniformArithmeticBoundDefinitions
 
-open private nonempty_lift_int from P.Periods.C.ComputableEquivariantPolarizationBound in
-theorem LiftInt.nonempty_lift_int2 : type_of% @nonempty_lift_int := @nonempty_lift_int
+open private exists_embedding_hom from P.Periods.C.ComputableEquivariantPolarizationBound in
+theorem LiftInt.nonempty_lift_int2 : type_of% @exists_embedding_hom := @exists_embedding_hom
 
 namespace PeriodLatticeRealization.Witnesses
 
@@ -76,7 +76,7 @@ theorem idempotent_bounded : ∀ (κ : Type) [Fintype κ] [DecidableEq κ] (j : 
 
 section
 open Polynomial Finset
-open private exists_level_lift exists_coefficient_projections exists_small_frame from P.Periods.I.IntegralMatrixPolynomialSquareIdentity
+open private exists_pos_roots_charpoly_trace exists_even_odd_split_of_roots exists_bounded_inverse_mod from P.Periods.I.IntegralMatrixPolynomialSquareIdentity
 
 theorem exists_bounded_matrix_square_identity : ∀ (κ : Type) [Fintype κ] [DecidableEq κ]
     (h : Matrix κ κ ℤ) (P : Matrix κ κ ℝ) (t : ℕ), Fintype.card κ ≤ t → P.PosDef →
@@ -84,15 +84,15 @@ theorem exists_bounded_matrix_square_identity : ∀ (κ : Type) [Fintype κ] [De
       ∑ i, aeval h (q i) * h * aeval h (q i) = (powerTowerBound t).factorial ^ 2 • 1 := by
   intro κ _ _ h P t hκ hP hh ht
   unfold powerTowerBound
-  obtain ⟨l, hl, hχ, tr⟩ := exists_level_lift hP hh
-  obtain ⟨n, c, E, O, hE, hO, dvd, sc, v⟩ := exists_coefficient_projections hl hχ
+  obtain ⟨l, hl, hχ, tr⟩ := exists_pos_roots_charpoly_trace hP hh
+  obtain ⟨n, c, E, O, hE, hO, dvd, sc, v⟩ := exists_even_odd_split_of_roots hl hχ
   have lt (i) : l i ≤ t :=
     (single_le_sum (fun j _ => (hl j).le) (mem_univ i)).trans (tr.ge.trans (by exact_mod_cast ht))
   have hProdLe (x : ℝ) (p : 0 < x) (q : x ≤ t + 1) : ∏ i, (x + l i) ≤ ((2 * t + 1) ^ t : ℕ) := by
     refine (prod_le_prod₀ (fun i _ => (add_pos p (hl i)).le) fun i _ => add_le_add q (lt i)).trans ?_
     rw [prod_const, card_univ]
     exact_mod_cast (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) hκ)
-  obtain ⟨D, u, D₀, hD, a, ha⟩ := exists_small_frame (E := E) (B := (2 * t + 1) ^ t) hχ fun i => by
+  obtain ⟨D, u, D₀, hD, a, ha⟩ := exists_bounded_inverse_mod (E := E) (B := (2 * t + 1) ^ t) hχ fun i => by
     obtain ⟨b, hb⟩ := dvd
     have z : aeval (l i) h.charpoly = 0 := by
       rw [← eval_map_algebraMap, hχ, eval_prod]
@@ -144,7 +144,7 @@ end
 
 section
 open Polynomial
-open private IsComplexStructure.cancel_period_mul_intCast IsComplexStructure.exists_period_matrix IsPrincipalPolarization.rank_generation from P.Periods.T.TraceDualityAndPolarizationTransfer
+open private IsComplexStructure.cancel_period_mul_intCast IsComplexStructure.exists_int_matrix_intertwining IsPrincipalPolarization.hasTraceDuality_transfer from P.Periods.T.TraceDualityAndPolarizationTransfer
 
 theorem effective_polarized_period_comparison : ∀ (g h t : ℕ) (Λ : AddSubgroup (Fin g → ℂ))
     (W : Matrix (Fin h) (Fin h) ℂ) j Ω, 2 * h ≤ t → IsSiegelLatticeEmbedding Λ W → IsComplexStructure (periodMatrix W) j →
@@ -160,13 +160,13 @@ theorem effective_polarized_period_comparison : ∀ (g h t : ℕ) (Λ : AddSubgr
   have card : Fintype.card (Fin g ⊕ Fin g) ≤ t := by simp only [Fintype.card_sum, Fintype.card_fin]; omega
   have card' : Fintype.card (Fin h ⊕ Fin h) ≤ t := by simp only [Fintype.card_sum, Fintype.card_fin]; omega
   have u : IsUnit N.det := isUnit_iff_ne_zero.2 N₀
-  obtain ⟨A, hA, hAEq⟩ := IsComplexStructure.exists_period_matrix p' p (T := N⁻¹ * Q) fun m => mem_periodLattice_iff5.1 (h₁ _ (by
+  obtain ⟨A, hA, hAEq⟩ := IsComplexStructure.exists_int_matrix_intertwining p' p (T := N⁻¹ * Q) fun m => mem_periodLattice_iff5.1 (h₁ _ (by
     rw [mulVec_mulVec, mul_nonsing_inv_cancel_left _ _ u]
     exact hQ _ (mem_periodLattice_iff5.2 ⟨m, rfl⟩)))
-  obtain ⟨B, hB, hBEq⟩ := IsComplexStructure.exists_period_matrix p p' (T := M * (t.factorial • N)) fun m => mem_periodLattice_iff5.1 (by
+  obtain ⟨B, hB, hBEq⟩ := IsComplexStructure.exists_int_matrix_intertwining p p' (T := M * (t.factorial • N)) fun m => mem_periodLattice_iff5.1 (by
     rw [← mulVec_mulVec, smul_mulVec]
     exact (hM _).1 (h₂ _ (mem_periodLattice_iff5.2 ⟨m, rfl⟩)))
-  obtain ⟨r, hr, a, ha, short, free⟩ := pr.exists_bounded_witness hPr (IsPrincipalPolarization.rank_generation hPr card' span)
+  obtain ⟨r, hr, a, ha, short, free⟩ := pr.exists_bounded_witness hPr (IsPrincipalPolarization.hasTraceDuality_transfer hPr card' span)
     (Nat.factorial_ne_zero _) t.factorial_ne_zero (Nat.mul_le_mul card card') hAEq hBEq (IsComplexStructure.cancel_period_mul_intCast p (by
       have c : (t.factorial • (1 : Matrix (symplecticIndex g) (symplecticIndex g) ℤ)).map ((↑) : ℤ → ℂ) = t.factorial • 1 :=
         (map_nsmul (Int.castRingHom ℂ).mapMatrix _ 1).trans (by rw [map_one])
@@ -203,7 +203,7 @@ theorem effective_polarized_period_comparison : ∀ (g h t : ℕ) (Λ : AddSubgr
 end
 
 section
-open private exists_homogeneous_chart_numerator exists_inner_eq_smul_functional exists_small_frame frame_bound from P.Periods.C.ComputableEquivariantPolarizationBound
+open private exists_adjoint_embedding exists_dual_element exists_inverse_of_sum_eq isPolarizationForm_sum from P.Periods.C.ComputableEquivariantPolarizationBound
 
 theorem exists_computable_polarization_bound : ∀ (κ G : Type) [Fintype κ] [DecidableEq κ] [Group G]
     [Fintype G] (j : Matrix κ κ ℝ) (α : G →* RingAut (endomorphismRing j)) (E : G → Matrix κ κ ℤ) (t : ℕ), Fintype.card κ ≤ t →
@@ -219,12 +219,12 @@ theorem exists_computable_polarization_bound : ∀ (κ G : Type) [Fintype κ] [D
   have k₀ := t.factorial_ne_zero
   have G₀ : Fintype.card G ≠ 0 := Fintype.card_ne_zero
   obtain ⟨L, hL⟩ := LiftInt.nonempty_lift_int2 (α := α) hE k₀
-  obtain ⟨F, adjoint, inner⟩ := exists_homogeneous_chart_numerator hE k₀ tr move
+  obtain ⟨F, adjoint, inner⟩ := exists_adjoint_embedding hE k₀ tr move
   have dim : Module.finrank ℝ (EuclideanSpace ℝ ((G × κ) × G × κ)) ≤ t * t * (t * t) := by
     rw [finrank_euclideanSpace, Fintype.card_prod, Fintype.card_prod]
     gcongr
   have isPolarizedBound_of_level : F.GeneratedByShort (factorialBound3 t) := fun A => by
-    obtain ⟨n, n₀, hn⟩ := exists_nsmul_mem_short_span_of_dual dim AdjointEmbedding.isSeparated2 (by positivity) (exists_inner_eq_smul_functional inner hL dual) A
+    obtain ⟨n, n₀, hn⟩ := exists_nsmul_mem_short_span_of_dual dim AdjointEmbedding.isSeparated2 (by positivity) (exists_dual_element inner hL dual) A
     refine ⟨n, n₀, AddSubgroup.closure_mono (fun b hb => ?_) hn⟩
     refine LE.le.trans (α := ℝ) hb (Nat.cast_le.2 (le_add_right ?_))
     gcongr
@@ -234,8 +234,8 @@ theorem exists_computable_polarization_bound : ∀ (κ G : Type) [Fintype κ] [D
     (Subtype.ext (Matrix.ext fun s u => by
       rw [Subring.coe_mul, mul_apply, AddSubmonoidClass.coe_nsmul, Matrix.smul_apply]
       simp [hε, mul_assoc]))
-  obtain ⟨X, key⟩ := exists_small_frame hE k₀ hε (fun i => adjoint (x i)) hx hw
-  exact ⟨r, fun i => (x i).1 1 1, frame_bound hE (by positivity) key⟩
+  obtain ⟨X, key⟩ := exists_inverse_of_sum_eq hE k₀ hε (fun i => adjoint (x i)) hx hw
+  exact ⟨r, fun i => (x i).1 1 1, isPolarizationForm_sum hE (by positivity) key⟩
 
 end
 

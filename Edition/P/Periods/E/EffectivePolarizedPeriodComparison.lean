@@ -12,7 +12,7 @@ namespace PeriodLatticeRealization
 
 open Matrix Independence4 Polynomial
 
-open private IsComplexStructure.cancel_period_mul_intCast IsComplexStructure.exists_period_matrix IsPrincipalPolarization.rank_generation from P.Periods.T.TraceDualityAndPolarizationTransfer
+open private IsComplexStructure.cancel_period_mul_intCast IsComplexStructure.exists_int_matrix_intertwining IsPrincipalPolarization.hasTraceDuality_transfer from P.Periods.T.TraceDualityAndPolarizationTransfer
 
 variable {κ κ' : Type} [Fintype κ] [DecidableEq κ] [Fintype κ'] [DecidableEq κ'] {j : Matrix κ κ ℝ}
   {j' : Matrix κ' κ' ℝ} {E : Matrix κ κ ℤ} {E' : Matrix κ' κ' ℤ} {g h : ℕ}
@@ -99,13 +99,13 @@ theorem effective_polarized_period_comparison : EffectivePeriodComparison := by
   have card : Fintype.card (Fin g ⊕ Fin g) ≤ t := by simp only [Fintype.card_sum, Fintype.card_fin]; omega
   have card' : Fintype.card (Fin h ⊕ Fin h) ≤ t := by simp only [Fintype.card_sum, Fintype.card_fin]; omega
   have u : IsUnit N.det := isUnit_iff_ne_zero.2 N₀
-  obtain ⟨A, hA, hAEq⟩ := IsComplexStructure.exists_period_matrix p' p (T := N⁻¹ * Q) fun m => mem_periodLattice_iff5.1 (h₁ _ (by
+  obtain ⟨A, hA, hAEq⟩ := IsComplexStructure.exists_int_matrix_intertwining p' p (T := N⁻¹ * Q) fun m => mem_periodLattice_iff5.1 (h₁ _ (by
     rw [mulVec_mulVec, mul_nonsing_inv_cancel_left _ _ u]
     exact hQ _ (mem_periodLattice_iff5.2 ⟨m, rfl⟩)))
-  obtain ⟨B, hB, hBEq⟩ := IsComplexStructure.exists_period_matrix p p' (T := M * (t.factorial • N)) fun m => mem_periodLattice_iff5.1 (by
+  obtain ⟨B, hB, hBEq⟩ := IsComplexStructure.exists_int_matrix_intertwining p p' (T := M * (t.factorial • N)) fun m => mem_periodLattice_iff5.1 (by
     rw [← mulVec_mulVec, smul_mulVec]
     exact (hM _).1 (h₂ _ (mem_periodLattice_iff5.2 ⟨m, rfl⟩)))
-  obtain ⟨r, hr, a, ha, short, free⟩ := pr.exists_bounded_witness hPr (IsPrincipalPolarization.rank_generation hPr card' span)
+  obtain ⟨r, hr, a, ha, short, free⟩ := pr.exists_bounded_witness hPr (IsPrincipalPolarization.hasTraceDuality_transfer hPr card' span)
     (Nat.factorial_ne_zero _) t.factorial_ne_zero (Nat.mul_le_mul card card') hAEq hBEq (IsComplexStructure.cancel_period_mul_intCast p (by
       have c : (t.factorial • (1 : Matrix (symplecticIndex g) (symplecticIndex g) ℤ)).map ((↑) : ℤ → ℂ) = t.factorial • 1 :=
         (map_nsmul (Int.castRingHom ℂ).mapMatrix _ 1).trans (by rw [map_one])

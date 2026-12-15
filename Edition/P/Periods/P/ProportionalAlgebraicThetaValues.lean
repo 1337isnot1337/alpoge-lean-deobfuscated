@@ -11,7 +11,7 @@ namespace PeriodLatticeRealization.ConcreteEstimates.HeightComparison3
 
 open Transcendence.K Torsion5 Module
 
-open private ArithmeticThetaSystem.exists_theta_const from P.Periods.T.TorsionFieldDegreeBounds
+open private ArithmeticThetaSystem.exists_scalar_conjugation from P.Periods.T.TorsionFieldDegreeBounds
 
 variable {g k : ℕ} {Γ : Subgroup (RingAut ℂ)} {Ω : Matrix (Fin g) (Fin g) ℂ} {lattice2 : AddSubgroup (RatCharSpace (Fin g))}
   {F F' : V (Fin g) → ℂ}
@@ -116,7 +116,7 @@ theorem exists_numberField_of_algebraic_data (X : ArithmeticThetaSystem g k Γ) 
       Or.inl (div_ne_zero (pow_ne_zero _ hl₁) (pow_ne_zero _ hb)), fun σ hσ => ?_⟩
     obtain ⟨d, d₀, hd⟩ := hFPair σ hσ.1.1
     obtain ⟨d', hdPos, hd'⟩ := hHG σ hσ.1.2
-    obtain ⟨c, c₀, hc⟩ := ArithmeticThetaSystem.exists_theta_const ((r * s) ^ 2) (hS σ hσ.2)
+    obtain ⟨c, c₀, hc⟩ := ArithmeticThetaSystem.exists_scalar_conjugation ((r * s) ^ 2) (hS σ hσ.2)
     have hMemL := hc _ _ ((latticeSectionSpace _ _ _).smul_mem (d ^ s ^ 2) (hFPow l₁))
       (smul_pow d _ (F l₁) ▸ conj_compat_pow (hd l₁) (s ^ 2))
     have hMemJ := hc _ _ ((latticeSectionSpace _ _ _).smul_mem (d' ^ r ^ 2) (weightedMonomialSum j₀))

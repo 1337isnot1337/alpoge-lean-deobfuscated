@@ -14,7 +14,7 @@ namespace PeriodLatticeRealization
 
 open AbelianVarietyGalois Transcendence.K MvPolynomial CategoryTheory AlgebraicGeometry Matrix NumberField
 
-open private IsComplexStructure.exists_of_period from P.Periods.P.PolarizationAndPeriodCovers in
+open private IsComplexStructure.exists_polarization_of_hermitian from P.Periods.P.PolarizationAndPeriodCovers in
 theorem UniformizationData.exists_invariant_polarization {K : ComplexSubfield} [NumberField K] {A : AbelianVariety3 K} {e g} (F : UniformizationData A e g) {χ}
     (hχ : IsCyclotomicCharacter χ) : ∃ E k, k ≠ 0 ∧ IsPolarizationForm F.complex E k ∧ ∀ s, ScalesPolarization (F.law s) (χ s) E E := by
   obtain rfl := F.dim_eq
@@ -22,7 +22,7 @@ theorem UniformizationData.exists_invariant_polarization {K : ComplexSubfield} [
   obtain ⟨H, pos, int⟩ := ThetaArithmetic.T.holomorphic_of_normalized_exponential x (Hypotheses.exponential_kernel_is_lattice _ _ _ _ _ _ x)
   have mem (a) : F.exp (F.period.col a) = 0 := (F.kernel _).2 ⟨Pi.single a 1, (mulVec_single_one _ a).symm.trans
     (congrArg _ (funext fun i => by simp [Pi.single_apply]))⟩
-  obtain ⟨E, hE⟩ := IsComplexStructure.exists_of_period F.periodLattice4 pos fun a b => int _ (mem a) _ (mem b)
+  obtain ⟨E, hE⟩ := IsComplexStructure.exists_polarization_of_hermitian F.periodLattice4 pos fun a b => int _ (mem a) _ (mem b)
   exact (polarized_period_galois_compat K A e _ F χ hχ E 0 hE).exists_invariant_polarization
 
 theorem theta_uniformization_exists : ThetaUniformizationExistence2 := by
@@ -49,13 +49,13 @@ private theorem ThetaUniformization3.eval_map_eq_zero_iff (X : ThetaUniformizati
   obtain ⟨κ, hKappa, q⟩ := (X.map_eq_uniformization_iff_matches τ h (P := X.uniformizationHom x) (X.unitFactor2 x) x').1 move
   rw [q, eval_smul_of_isHomogeneous (hQ.map τ), mul_eq_zero_iff_left (pow_ne_zero n hKappa), ← map_eval, map_eq_zero]
 
-open private point_condition_aux from P.Periods.G.GenusOneThetaModelsFromDenseOrbits in
+open private dense_sequence_meets_nonempty_open from P.Periods.G.GenusOneThetaModelsFromDenseOrbits in
 private theorem ThetaUniformization3.point_condition_of_off_chart [NumberField K] (X : ThetaUniformization3 A (e.comp (algebraMap K AlgNumbers)) g k N m)
     (N₀ : N ≠ 0) (hN : Even N) {P : CoordinateFamily A (RingHom.id K)} (off : AvoidsProperSubvarietyMultiples P) : HasDenseMultiples P := by
   intro O hO
   obtain ⟨a, ha⟩ := X.uniformization_surjective2 (CoordinateFamily.map A _ (RingHom.comp_id _) P)
   let c := X.toChartAtlas
-  refine (point_condition_aux ⟨c.1, c.2, c.3, c.4, c.5, c.6, c.7, c.8⟩ (u := fun x => (X.uniformizationHom x).hom)
+  refine (dense_sequence_meets_nonempty_open ⟨c.1, c.2, c.3, c.4, c.5, c.6, c.7, c.8⟩ (u := fun x => (X.uniformizationHom x).hom)
     X.uniformization_surjective2 X.unitFactor2 (z := (· • a)) (fun Q n hQ zero w => by_contra fun ne => ?_) hO).imp fun j hj => ?_
   swap
   · rw [map_nsmul, ha, ← map_nsmul] at hj

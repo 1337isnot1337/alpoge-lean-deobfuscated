@@ -14,7 +14,7 @@ namespace HeightConstants
 
 open MvPolynomial PeriodLatticeRealization
 
-open private kernel_coeff_bound_succ hDegEq19 coeff_aeval_sum_monomials from P.AdditionalResults.B.BoundedFourierRelationCoefficients
+open private kernel_coeff_bound_succ degree_eq_of_mem_homogeneous_support coeff_aeval_sum_monomials from P.AdditionalResults.B.BoundedFourierRelationCoefficients
 
 section
 
@@ -148,7 +148,7 @@ theorem System.exists_relation_over_subring {τ : Type} [Fintype τ] {O : Subrin
     P.support (b := (B ^ 2 * algebraic_dependence_degree B + 2) ^ (2 * B * algebraic_dependence_degree B)) (by positivity)
     (A := fun r u => MvPowerSeries.coeff r.2.1 (aeval (X.expansion2 r.1 ∘ y) (monomial u (1 : ℂ))))
     (fun r u hu => (coeff_aeval_monomial_root_sum_bound (fun o => X.coeff_is_sum_of_roots_of_unity r.1 (y o)) u r.2.1).mono (by
-      rw [hDegEq19 hP hu]
+      rw [degree_eq_of_mem_homogeneous_support hP hu]
       refine (Nat.pow_le_pow_left (Nat.add_le_add_right r.2.2 2) _).trans (Nat.pow_le_pow_right (by omega) ?_)
       rw [mul_comm]
       exact Nat.mul_le_mul_right _ (by have := X.hCard19; omega)))
@@ -162,7 +162,7 @@ theorem System.exists_relation_over_subring {τ : Type} [Fintype τ] {O : Subrin
         X.aeval_expansion_eq_zero_of_vanishes_on_cone hNonzero fun p hp => (eval_rename y p P).trans (h p hp), map_zero])
     (mem_support_iff.2 he) he
   have hQ : (∑ u ∈ P.support, monomial u (c u)).IsHomogeneous (algebraic_dependence_degree B) :=
-    .sum _ _ _ fun u hu => isHomogeneous_monomial _ (hDegEq19 hP hu)
+    .sum _ _ _ fun u hu => isHomogeneous_monomial _ (degree_eq_of_mem_homogeneous_support hP hu)
   have hSumCoeff (d) : (∑ u ∈ P.support, monomial u (c u)).coeff d = if d ∈ P.support then c d else 0 := by
     simp [coeff_monomial]
   refine ⟨_, hQ, by rwa [hSumCoeff, ite_eq_left (mem_support_iff.2 he)], ?_, fun d => ?_, fun p hp => ?_⟩

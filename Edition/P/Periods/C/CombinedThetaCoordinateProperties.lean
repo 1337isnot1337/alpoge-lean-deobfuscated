@@ -15,7 +15,7 @@ namespace PeriodLatticeRealization.ConcreteEstimates.LawExists
 
 open Transcendence.K Torsion5 AbelianVarietyGalois CategoryTheory
 
-open private combine_bounds from P.Periods.D.DuplicationViaHalfProducts
+open private mul29 from P.Periods.D.DuplicationViaHalfProducts
 
 variable {K : ComplexSubfield} {A : AbelianVariety3 K} {e : AlgNumbers →+* ℂ} {m g k : ℕ} {c : importedCharts A.X (Fin m)}
   {u : (Fin g → ℂ) →+ CoordinateFamily A (e.comp (algebraMap K AlgNumbers))}
@@ -37,7 +37,7 @@ private theorem isHolomorphicAtIdentity_pow {Ω : Matrix (Fin g) (Fin g) ℂ} {r
   induction n with
   | zero => simpa using holomorphic_one_weight_zero
   | succ n ih =>
-    convert combine_bounds ih hF using 1
+    convert mul29 ih hF using 1
     · push_cast
       ring
     · funext a
@@ -48,10 +48,10 @@ theorem combined_coordinate_holomorphic (Z : ThetaCoordinateUniformization c u k
   · have h1 (j : Fin m) := Z.isSection4 j
     have h2 (j : Fin m) := isHolomorphicAtIdentity_comp_neg (Z.isSection4 j)
     have hp (i : Fin 4 → Fin m) : IsHolomorphicAtIdentity Z.Ω 4 fun a => Z.fourFormProduct i a := by
-      have := combine_bounds (combine_bounds (h1 (i 0)) (h2 (i 1))) (combine_bounds (h1 (i 2)) (h2 (i 3)))
+      have := mul29 (mul29 (h1 (i 0)) (h2 (i 1))) (mul29 (h1 (i 2)) (h2 (i 3)))
       norm_num at this
       exact this
-    have := combine_bounds (hp p) (isHolomorphicAtIdentity_pow (hp q) 63)
+    have := mul29 (hp p) (isHolomorphicAtIdentity_pow (hp q) 63)
     norm_num at this
     exact this
   · exact scaled_theta_holomorphic_weight_256 Z.siegelProof b

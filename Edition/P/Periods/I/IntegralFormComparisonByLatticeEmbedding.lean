@@ -12,7 +12,7 @@ namespace PeriodLatticeRealization
 
 open Matrix Independence4 RealInnerProductSpace Computable2
 
-open private exists_differential_equiv_rat from P.AdditionalResults.E.EuclideanMatrixRingRealization
+open private exists_matrix_frobenius_isometry from P.AdditionalResults.E.EuclideanMatrixRingRealization
 
 section
 variable {κ : Type} [Fintype κ] [DecidableEq κ] {j U U' V : Matrix κ κ ℝ} {E E' a b : Matrix κ κ ℤ} {k : ℕ}
@@ -133,7 +133,7 @@ theorem exists_unit_with_bounded_pullback : ∀ (κ : Type) [Fintype κ] [Decida
   unfold formComparisonBound2
   have k₀ := t.factorial_ne_zero
   generalize hk : t.factorial = k at *
-  obtain ⟨e, inner, norm⟩ := exists_differential_equiv_rat κ
+  obtain ⟨e, inner, norm⟩ := exists_matrix_frobenius_isometry κ
   obtain ⟨U, unit, hU⟩ := exists_unit_factorization3 h
   obtain ⟨U', unit', hU'⟩ := exists_unit_factorization3 h'
   obtain ⟨V, hV, hV'⟩ := isUnit_iff_exists.1 unit

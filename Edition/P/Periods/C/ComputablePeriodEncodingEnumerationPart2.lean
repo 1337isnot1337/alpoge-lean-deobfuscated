@@ -11,7 +11,7 @@ import P.Periods.C.ComputableAbelianVarietyListings
 namespace PeriodLatticeRealization
 
 open Transcendence.K Matrix Module NumberField IntermediateField AbelianVarietyGalois AbelianVarietyArithmetic.ArithmeticAuxiliaries Computable2.tailComplementSum
-open private IsPrincipalPolarization.rank_generation IsSiegelLatticeEmbedding.rank_generation IsogenousToSiegelLattice.exists_polarization_sq_exponent from P.Periods.T.TraceDualityAndPolarizationTransfer
+open private IsPrincipalPolarization.hasTraceDuality_transfer IsSiegelLatticeEmbedding.hasTraceDuality_transfer IsogenousToSiegelLattice.exists_polarization_sq_exponent from P.Periods.T.TraceDualityAndPolarizationTransfer
 
 def ComputablePeriodEncodingEnumeration2 : Prop := ∀ [Primcodable AlgNumbers], fieldOpsComputable →
   ∃ R : ℕ × (AlgNumbers × AlgNumbers) × ℕ → List VarietyEncoding, Computable R ∧ ∀ (E b : ℕ) (α : AlgNumbers) [NumberField ℚ⟮α⟯] (δ : 𝓞 ℚ⟮α⟯),
@@ -42,7 +42,7 @@ theorem has_compatible_period_representations {K : ComplexSubfield} [NumberField
   obtain ⟨I, -, i⟩ := reduction_via_congruence_rigidity exists_computable_polarization_bound
   obtain ⟨χ, hχ⟩ := (exists_period_data_and_finite_fixers K).1
   obtain ⟨d, d₀, dual⟩ : ∃ d, 0 < d ∧ HasTraceDuality F.complex d := ⟨_, Nat.factorial_pos _,
-    IsSiegelLatticeEmbedding.rank_generation fac F.periodLattice4 F.kernel hjMem (IsPrincipalPolarization.rank_generation pr le_add_self span)⟩
+    IsSiegelLatticeEmbedding.hasTraceDuality_transfer fac F.periodLattice4 F.kernel hjMem (IsPrincipalPolarization.hasTraceDuality_transfer pr le_add_self span)⟩
   obtain ⟨k, k₀, E, hE⟩ : ∃ k, 0 < k ∧ ∃ E, IsPolarizationForm F.complex E k := ⟨_, by positivity,
     IsogenousToSiegelLattice.exists_polarization_sq_exponent (fac.exists_bounded_period_realization hjMem (Nat.factorial_ne_zero _)
       (f _ j _ _ le_add_self pr span)) (Nat.factorial_ne_zero _) F.periodLattice4 F.kernel⟩

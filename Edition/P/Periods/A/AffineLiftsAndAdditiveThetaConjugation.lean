@@ -11,7 +11,7 @@ namespace PeriodLatticeRealization
 
 open Filter Topology MvPolynomial Torsion5
 
-open private IsProjectiveLatticeEmbedding.eventually_eq_zero2 from P.Periods.L.LinearityOfMapsBetweenProjectiveEmbeddings
+open private IsProjectiveLatticeEmbedding.eventually_eq_zero_of_mem_lattice from P.Periods.L.LinearityOfMapsBetweenProjectiveEmbeddings
 
 theorem exists_affine_lift_of_periodic {D E : Type} [NormedAddCommGroup D] [NormedSpace ℂ D] [NormedAddCommGroup E]
     [NormedSpace ℂ E] [CompleteSpace E] {Δ : AddSubgroup D} {Λ : AddSubgroup E}
@@ -113,7 +113,7 @@ theorem exists_quotient_hom (h : ThetaCoordinateProperties e Λ f) (hSurjective4
   obtain ⟨C, hC, cover⟩ := h.hCompact2
   choose r hr cover using cover
   obtain ⟨T, hT⟩ := exists_affine_lift_of_periodic (Δ := .pi Set.univ fun _ : Fin 2 => Λ)
-    (IsProjectiveLatticeEmbedding.eventually_eq_zero2 ⟨h.diff, h.ne, h.hFderivInj, h.inj, h.hCompact2⟩) (isCompact_univ_pi fun _ => hC)
+    (IsProjectiveLatticeEmbedding.eventually_eq_zero_of_mem_lattice ⟨h.diff, h.ne, h.hFderivInj, h.inj, h.hCompact2⟩) (isCompact_univ_pi fun _ => hC)
     (fun x => ⟨r ∘ x, fun j _ => hr _, fun j _ => cover _⟩)
     (fun x v hV => (law (x + v) ((aut_conjugate_iff_sub_mem h (hDataZ _)).2 (by simpa using hV 0 trivial))
       ((aut_conjugate_iff_sub_mem h (hDataZ _)).2 (by simpa using hV 1 trivial))).1 (hW _)) (exists_analytic_lift_conjugate_add h hDataZ hW)

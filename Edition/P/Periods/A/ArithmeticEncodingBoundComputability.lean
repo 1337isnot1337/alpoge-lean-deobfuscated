@@ -9,12 +9,12 @@ import P.Periods.U.UniformArithmeticBoundDefinitions
 namespace PeriodLatticeRealization.Witnesses
 
 open FieldOfDefinitionBounds Independence4 WeilHeight
-open private computable_combinedBound2 from P.Periods.C.ComputableEndomorphismIdempotentBound
+open private computable_bound3 from P.Periods.C.ComputableEndomorphismIdempotentBound
 
 attribute [local irreducible] Computable
 
 attribute [local fun_prop] computable_selfPowerBound degree_discriminant_bound_computable computable_coordinate_bound
-  computable_scaled_idempotent_bound computable_auxiliary_coordinate_bound computable_required_period_level computable_combinedBound2
+  computable_scaled_idempotent_bound computable_auxiliary_coordinate_bound computable_required_period_level computable_bound3
 
 @[fun_prop] theorem computable_logNumeratorSupport : Computable boundedListsTotalLength :=
   AbelianVarietyArithmetic.tailComplementSum.list_nat_sum (AbelianVarietyArithmetic.tailComplementSum.map computable_height_coefficient_lists (AbelianVarietyArithmetic.tailComplementSum.list_length2 .snd))

@@ -15,8 +15,8 @@ variable {κ σ : Type} [Fintype κ] [DecidableEq κ] {A : σ → Matrix κ κ �
 
 open RealInnerProductSpace MatrixOrder Module Independence4
 
-open private dampedProj contract_toward_one mem_span_basis mem_of_damped_eq damped_one_eq damped_norm_le image_mem_sublattice
-  exists_far_vector from P.AdditionalResults.E.EquivariantContractionAndShortBases
+open private scaleOrthComplement scaleOrth_one scaleOrth_of_mem mem_of_scaleOrth_mem norm_sq_scaleOrth norm_scaleOrth_le_two_mul_half scaleOrth_comm_action
+  exists_outside_vector_short_projection from P.AdditionalResults.E.EquivariantContractionAndShortBases
 
 section
 variable {M V : Type} [AddCommGroup M] [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
@@ -33,8 +33,8 @@ private theorem contract_outside_invariant_span (adjoint : ∀ a, ∃ a', ∀ u 
     (out : ∃ m, ι m ∉ W) : ∃ (S : V →ₗ[ℝ] V) (y : M), CommutingContraction B S ∧ (∀ m ≠ 0, 1 ≤ ‖S (ι m)‖) ∧
       (∀ k, S (ι (x k)) = ι (x k)) ∧ S (ι y) ∉ W ∧ ‖S (ι y)‖ ≤ r * ρ + 2 := by
   classical
-  have ex : ∃ n : ℕ, ∃ y, ι y ∉ W ∧ ‖dampedProj W ((1 / 2) ^ n) (ι y)‖ ≤ r * ρ + 2 := by
-    obtain ⟨y, hy, hn⟩ := exists_far_vector hx hW out
+  have ex : ∃ n : ℕ, ∃ y, ι y ∉ W ∧ ‖scaleOrthComplement W ((1 / 2) ^ n) (ι y)‖ ≤ r * ρ + 2 := by
+    obtain ⟨y, hy, hn⟩ := exists_outside_vector_short_projection hx hW out
     have h0 : 0 < ‖ι y - W.starProjection (ι y)‖ + 1 := by positivity
     obtain ⟨n, h⟩ := exists_pow_lt_of_lt_one (inv_pos.2 h0) (by norm_num : (1 / 2 : ℝ) < 1)
     refine ⟨n, y, hy, (norm_add_le _ _).trans (add_le_add hn ?_)⟩
@@ -46,26 +46,26 @@ private theorem contract_outside_invariant_span (adjoint : ∀ a, ∃ a', ∀ u 
   have hs' : ((1 / 2) ^ Nat.find ex : ℝ) ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
   let p : V →ₗ[ℝ] V := W.starProjection
   let S : V →ₗ[ℝ] V := p + ((1 / 2) ^ Nat.find ex : ℝ) • (LinearMap.id - p)
-  have hS : ∀ v, S v = dampedProj W ((1 / 2) ^ Nat.find ex) v := fun _ => rfl
-  refine ⟨S, y, ⟨fun v hWitness h => hWitness ?_, fun v => ?_, fun a v => image_mem_sublattice adjoint bounded_images_form_sublattice _ a v⟩, fun m hm => ?_,
-    fun k => mem_span_basis _ (hW ▸ Submodule.subset_span ⟨k, rfl⟩), fun h => hy (mem_of_damped_eq hs.ne' h), hn⟩
+  have hS : ∀ v, S v = scaleOrthComplement W ((1 / 2) ^ Nat.find ex) v := fun _ => rfl
+  refine ⟨S, y, ⟨fun v hWitness h => hWitness ?_, fun v => ?_, fun a v => scaleOrth_comm_action adjoint bounded_images_form_sublattice _ a v⟩, fun m hm => ?_,
+    fun k => scaleOrth_of_mem _ (hW ▸ Submodule.subset_span ⟨k, rfl⟩), fun h => hy (mem_of_scaleOrth_mem hs.ne' h), hn⟩
   · rw [hS] at h
-    rwa [mem_span_basis _ (mem_of_damped_eq hs.ne' (h ▸ W.zero_mem))] at h
+    rwa [scaleOrth_of_mem _ (mem_of_scaleOrth_mem hs.ne' (h ▸ W.zero_mem))] at h
   · refine le_of_sq_le_sq ?_ (norm_nonneg _)
-    have e := damped_one_eq W 1 v
-    rw [contract_toward_one] at e
-    rw [hS, damped_one_eq, e]
+    have e := norm_sq_scaleOrth W 1 v
+    rw [scaleOrth_one] at e
+    rw [hS, norm_sq_scaleOrth, e]
     gcongr
   · rw [hS]
     by_cases hmMem5 : ι m ∈ W
-    · rw [mem_span_basis _ hmMem5]
+    · rw [scaleOrth_of_mem _ hmMem5]
       exact hι m hm
     rcases hk : Nat.find ex with _ | k
-    · rw [pow_zero, contract_toward_one]
+    · rw [pow_zero, scaleOrth_one]
       exact hι m hm
     · have h1 := Nat.find_min ex (m := k) (by omega)
-      have h2 : r * ρ + 2 < ‖dampedProj W ((1 / 2) ^ k) (ι m)‖ := lt_of_not_ge fun h => h1 ⟨m, hmMem5, h⟩
-      have h3 := damped_norm_le W ((1 / 2) ^ k) (ι m)
+      have h2 : r * ρ + 2 < ‖scaleOrthComplement W ((1 / 2) ^ k) (ι m)‖ := lt_of_not_ge fun h => h1 ⟨m, hmMem5, h⟩
+      have h3 := norm_scaleOrth_le_two_mul_half W ((1 / 2) ^ k) (ι m)
       have h4 : (0 : ℝ) ≤ r * ρ := by positivity
       rw [pow_succ]
       linarith

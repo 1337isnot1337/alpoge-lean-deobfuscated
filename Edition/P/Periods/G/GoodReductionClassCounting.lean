@@ -111,8 +111,8 @@ theorem GeneratedByShort.exists_bounded_polarized_reps (s : GeneratedByShort β 
     (encode_of_symplectic_period_change d (hX ▸ F.periodLattice4) f i t u)
 
 open AbelianVarietyGalois
-open private lawPoint law_mem UniformizationData.approx_mem IntertwinesComplex.mul IntertwinesComplex.inv2 eq_of_conjugacy_and_mod_intertwining
-  law_compat from P.Periods.T.TorsionRepresentationsAndFiniteness
+open private conjReductionHom conjugated_residue_eq_one UniformizationData.law_mod_eq_one_of_good_reduction IntertwinesComplex.mul IntertwinesComplex.symm8 eq_of_conjugacy_and_mod_intertwining
+  intertwine_of_conjugated_residue_eq from P.Periods.T.TorsionRepresentationsAndFiniteness
 
 theorem GeneratedByShort.bound_of_le2 (s : GeneratedByShort β n S) : ∀ g ≤ β, GoodReductionFinitenessBound g (min β n) n (combinedEncodingCountBound β n S) := by
   classical
@@ -134,17 +134,17 @@ theorem GeneratedByShort.bound_of_le2 (s : GeneratedByShort β n S) : ∀ g ≤ 
   choose E hE hinv using fun i => s.exists_polarization2 K (A i) e g (F i) hdLe hg ⟨hd, hD⟩ (good i) χ hχ
   choose x hx a ha hIntertwines hCancels using fun i => p K (A i) e g (F i) hdLe hg ⟨hd, hD⟩ (good i) (E i) (hE i)
   choose b hb using fun i => (ha i).exists_right_inv
-  have hmem : ∀ i, lawPoint (F i).law 3 (hb i) ∈ U := fun i => t _
-    (((f (A i) e).2 g (F i) 3).imp fun Z hZ s hs => law_mem (hb i) (hZ s hs))
-    fun w E s hp hs => law_mem (hb i) (UniformizationData.approx_mem (F i) E
+  have hmem : ∀ i, conjReductionHom (F i).law 3 (hb i) ∈ U := fun i => t _
+    (((f (A i) e).2 g (F i) 3).imp fun Z hZ s hs => conjugated_residue_eq_one (hb i) (hZ s hs))
+    fun w E s hp hs => conjugated_residue_eq_one (hb i) (UniformizationData.law_mod_eq_one_of_good_reduction (F i) E
       (good i w E ((le_of_add_le_left hn).trans_lt hp)) (N := 3) ((le_of_add_le_right hn).trans_lt hp) hs)
   obtain ⟨i, -, i', -, hNe, heq⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to (s := Finset.univ) (t := R g ×ˢ U)
-    (f := fun i => (x i, lawPoint (F i).law 3 (hb i)))
+    (f := fun i => (x i, conjReductionHom (F i).law 3 (hb i)))
     (by rw [Finset.card_product, Finset.card_fin]; exact Nat.lt_succ_of_le (Nat.mul_le_mul (hS g) hU))
     fun i _ => Finset.mem_coe.2 (Finset.mem_product.2 ⟨hx i, hmem i⟩)
   obtain ⟨hxx, hEqSnd⟩ := Prod.mk.inj heq
   have lin : IntertwinesComplex (F i).complex (F i').complex (b i' * a i) :=
-    IntertwinesComplex.mul (IntertwinesComplex.inv2 (hIntertwines i') (hb i')) (hxx ▸ hIntertwines i)
+    IntertwinesComplex.mul (IntertwinesComplex.symm8 (hIntertwines i') (hb i')) (hxx ▸ hIntertwines i)
   have inv : b i * a i' * (b i' * a i) = 1 := by
     rw [mul_assoc, ← mul_assoc (a i'), hb i', one_mul, mul_eq_one_comm.1 (hb i)]
   have keep : (b i' * a i)ᵀ * E i' * (b i' * a i) = E i := by
@@ -155,7 +155,7 @@ theorem GeneratedByShort.bound_of_le2 (s : GeneratedByShort β n S) : ∀ g ≤ 
   obtain ⟨u, φ, hφ, -⟩ := iso (IsUnit.of_mul_eq_one_right _ inv) fun s => by
     obtain ⟨f', hConj, cf'⟩ := conj s
     rwa [eq_of_conjugacy_and_mod_intertwining (hE i) (Nat.factorial_ne_zero _) inv lin hConj keep ((Group.isUnit s).map (F i).law)
-      (hinv i s) (hinv i' s) cf' (N := 3) le_rfl (law_compat (hb i) (hb i') hEqSnd s)] at cf'
+      (hinv i s) (hinv i' s) cf' (N := 3) le_rfl (intertwine_of_conjugated_residue_eq (hb i) (hb i') hEqSnd s)] at cf'
   exact ⟨i, i', hNe, u, φ, hφ⟩
 
 end PeriodLatticeRealization.Witnesses

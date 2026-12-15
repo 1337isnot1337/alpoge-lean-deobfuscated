@@ -13,7 +13,7 @@ open NumberField Height Module
 
 open scoped IntermediateField
 
-open private exists_separated_unit from P.Periods.D.DiscriminantBoundsForProjectiveDescent
+open private exists_integral_separating_embeddings from P.Periods.D.DiscriminantBoundsForProjectiveDescent
 
 theorem log_discr_le_of_separating_heights {d : ℕ} (F : Type) [Field F] [NumberField F] {μ : ℝ} (hd : finrank ℚ F ≤ d) (hμ : 0 ≤ μ)
     (h : ∀ φ ψ : F →ₐ[ℚ] ℂ, φ ≠ ψ → ∃ t, logHeight₁ t ≤ μ ∧ φ t ≠ ψ t) :
@@ -23,7 +23,7 @@ theorem log_discr_le_of_separating_heights {d : ℕ} (F : Type) [Field F] [Numbe
   obtain ⟨φ₀⟩ : Nonempty (F →ₐ[ℚ] ℂ) := ⟨IsAlgClosed.lift⟩
   set H : ℕ := ⌈Real.exp μ⌉₊ with hH
   have hH₁ : 1 ≤ H := Nat.ceil_pos.2 (Real.exp_pos μ)
-  obtain ⟨a, ia, haBoundFst, haBoundSnd⟩ := exists_separated_unit (B := H ^ 2) (by positivity) φ₀ (Finset.univ.erase φ₀) fun ψ hψ => by
+  obtain ⟨a, ia, haBoundFst, haBoundSnd⟩ := exists_integral_separating_embeddings (B := H ^ 2) (by positivity) φ₀ (Finset.univ.erase φ₀) fun ψ hψ => by
     obtain ⟨t, ht, st⟩ := h φ₀ ψ (Finset.ne_of_mem_erase hψ).symm
     have hHeightLe : mulHeight₁ t ≤ H := ((Real.log_le_iff_le_exp (mulHeight₁_pos t)).1 ht).trans (Nat.le_ceil _)
     obtain ⟨m, m₀, hm, it⟩ := exists_nat_le_mulHeight₁ t

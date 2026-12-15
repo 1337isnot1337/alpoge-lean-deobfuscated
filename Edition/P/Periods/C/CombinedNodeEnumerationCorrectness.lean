@@ -15,8 +15,8 @@ variable {s n g k q R H B ν : ℕ} {f : Fin (s + 1) → ℤ} {φ : CompanionAlg
   {β : Module.Basis (Fin n) ℚ K} {T : Fin n → Matrix (Fin n) (Fin n) ℤ} {δ : Fin n → ℚ} {κ : Fin n → CompanionAlgebra f}
   {ζ : CompanionAlgebra f}
 
-open private primitive_root_iff_exists_embedding weight_formula from P.Periods.T.ThetaInterpolationAndTorsionTables
-open private congr_of_eq from P.Periods.B.BoundedEncodingCertificateCorrectness
+open private isPrimitiveRoot_iff_exists_embedding theta_value_eq_scaled_theta_sum from P.Periods.T.ThetaInterpolationAndTorsionTables
+open private isPeriodEncoding_joinAt_of_certificate from P.Periods.B.BoundedEncodingCertificateCorrectness
 
 theorem thetaValueTable_restrict_iff [DecidableEq AlgNumbers] {N M t : ℕ} (hL : reductionConstant g ≤ M) (h₄ : 4 ∣ M) (hN : N ∣ M) (ht : M ≤ t)
     {ξ : AlgNumbers} {w : LayeredIndex (Fin g) t → LayeredIndex (Fin g) N → AlgNumbers} : (IsThetaValueTable2 ξ (M := M) w → ∃ y : LayeredIndex (Fin g) M → AlgNumbers,
@@ -34,10 +34,10 @@ theorem thetaValueTable_restrict_iff [DecidableEq AlgNumbers] {N M t : ℕ} (hL 
       rfl
     refine ⟨y, fun r => ⟨_, _, rfl⟩, (theta_criterion_iff_proportional_theta hL h₄ e.injective he).2 ⟨Ω, hPos22, c, c₀, hy⟩,
       fun l b => e.injective (mul_left_cancel₀ c₀ ?_)⟩
-    rw [← h, weight_formula hM hN hPos22, hy, twistedThetaSum_smul, map_twistedThetaSum, he]
-  · obtain ⟨e, he⟩ := primitive_root_iff_exists_embedding.1 (h.isPrimitiveRoot hM)
+    rw [← h, theta_value_eq_scaled_theta_sum hM hN hPos22, hy, twistedThetaSum_smul, map_twistedThetaSum, he]
+  · obtain ⟨e, he⟩ := isPrimitiveRoot_iff_exists_embedding.1 (h.isPrimitiveRoot hM)
     obtain ⟨Ω, hPos22, c, c₀, hc⟩ := (theta_criterion_iff_proportional_theta hL h₄ e.injective he).1 h
-    exact ⟨e, Ω, c, he, hPos22, c₀, fun l b => by rw [weight_formula hM hN hPos22, hc, twistedThetaSum_smul, hw, map_twistedThetaSum, he]⟩
+    exact ⟨e, Ω, c, he, hPos22, c₀, fun l b => by rw [theta_value_eq_scaled_theta_sum hM hN hPos22, hc, twistedThetaSum_smul, hw, map_twistedThetaSum, he]⟩
 
 theorem combined_node_tags_sound_complete (table : ∀ i j, β i * β j = ∑ k, T i k j • β k) (δ₀ : δ ≠ 0) (int : IsIntegral ℤ (basisCombination2 β δ))
     (k₀ : k ≠ 0) (nine : 9 ∣ k) (dvd : q * q * R.factorial ∣ k) (exists_exceptional_primes_of_discr : ∀ z ∈ K, IsFixedByLargePrimeInertia ν z)
@@ -65,7 +65,7 @@ theorem combined_node_tags_sound_complete (table : ∀ i j, β i * β j = ∑ k,
     have := a.valid real hκ ne (num δ ▸ int) k₀ nine ⟨fun _ => num _ ▸ Subtype.mem _,
       fun _ _ => num _ ▸ Subtype.mem _⟩ exists_exceptional_primes_of_discr (num δ ▸ unit)
     rw [num] at this
-    exact ⟨_, ⟨rfl, fun _ => rfl, congr_of_eq (funext fun _ => num _)
+    exact ⟨_, ⟨rfl, fun _ => rfl, isPeriodEncoding_joinAt_of_certificate (funext fun _ => num _)
       (congrArg List.ofFn (funext₂ fun _ _ => num _))⟩, this.1, this.2.1, this.2.2, dvd, deep,
       hApprox.2 _ ((theta_criterion_map_injective_iff real.injective).2 a.1.2) fun _ _ => map_twistedThetaSum ..⟩
   have : NeZero (16 * k * certificateDenominator g k) := ⟨by simp [certificateDenominator, relationDegree2, k₀]⟩
@@ -98,7 +98,7 @@ theorem combined_node_tags_sound_complete (table : ∀ i j, β i * β j = ∑ k,
   refine ⟨_, ⟨(m, c.equations3.length), ⟨le_add_self.trans (le_self_add.trans size), le_add_self.trans size⟩, ((o, F), v),
     ⟨⟨⟨normExponent, mF⟩, mv⟩, _, fun a ha => Set.mem_toFinset.2 (hFourth.exponent a ha), y, my,
       conditions_of_valid_certificate real hκ ne (num δ ▸ int) ((theta_criterion_map_injective_iff real.injective).1 null) (hClasses.symm ▸ valid) ?_ ?_⟩,
-    rfl⟩, congr_of_eq (funext e₃).symm equations3⟩
+    rfl⟩, isPeriodEncoding_joinAt_of_certificate (funext e₃).symm equations3⟩
   all_goals rwa [hClasses, num]
 
 omit [NumberField K] in

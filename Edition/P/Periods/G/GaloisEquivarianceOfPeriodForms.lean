@@ -9,7 +9,7 @@ import P.Periods.T.ThetaProportionalityAndPeriodMatrices
 
 namespace PeriodLatticeRealization
 
-open private main_congruence_bound lift_congruence_aux from P.Periods.T.ThetaProportionalityAndPeriodMatrices
+open private exp_multiplier_increments_commute continuous_of_smul_eq_nonzero from P.Periods.T.ThetaProportionalityAndPeriodMatrices
 open private cyclotomic_compat_of_lift_congruences from P.Periods.C.CyclotomicCompatibilityOfPeriodForms
 
 section
@@ -113,7 +113,7 @@ private theorem pair_consistency_of_continuous (h : GaloisUniformization Ω j φ
     rw [Complex.exp_sub, div_mul_eq_mul_div, eq_div_iff (Complex.exp_ne_zero _)]
     exact (smul_left_injective ℂ (ne _) e).symm
   refine bilin_eq_of_nsmul_basis_eq (A := B) (A' := hbStep g) (mul_ne_zero four_ne_zero m₀) (fun i i' => ?_) ▸ pair
-  have key := main_congruence_bound (lift_congruence_aux hu hw ne hc) c₀ (hβ _) (hβ _) (mult (hm _ (standard_product_basis_mem_lattice i')))
+  have key := exp_multiplier_increments_commute (continuous_of_smul_eq_nonzero hu hw ne hc) c₀ (hβ _) (hβ _) (mult (hm _ (standard_product_basis_mem_lattice i')))
     (mult (hm _ (standard_product_basis_mem_lattice i)))
   rw [mul_smul, mul_smul, hB]
   generalize 4 • m • standardProductBasis g i = x at key

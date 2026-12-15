@@ -13,7 +13,7 @@ import P.Periods.A.AbelianVarietyIsomorphismFromCharts
 namespace PeriodLatticeRealization
 
 open Transcendence.K AbelianVarietyGalois CategoryTheory
-open private exists_hom_of_points from P.Periods.A.AbelianVarietyIsomorphismFromCharts
+open private exists_morphism_matching_evaluations from P.Periods.A.AbelianVarietyIsomorphismFromCharts
 
 variable {K : ComplexSubfield} {A : AbelianVariety3 K} {e : AlgNumbers →+* ℂ} {g k N m : ℕ}
 
@@ -124,7 +124,7 @@ theorem ThetaUniformization3.exists_lower_dim_of_stable_projection [NumberField 
     Hypotheses.map_injective_of_field (diagonalEqualizer.stepFiber.model5 C) e rfl
   have param (R : GeometricPoint2 B) : ∃ a, CoordinateFamily.map B e rfl R = F.exp (S (W a)) :=
     ((F.uniformization2.surj.comp (S.surjective.comp W.surjective)) _).imp fun _ => Eq.symm
-  obtain ⟨u, hu⟩ := exists_hom_of_points ch X.toChartAtlas fun y R k => (param R).elim fun a ha =>
+  obtain ⟨u, hu⟩ := exists_morphism_matching_evaluations ch X.toChartAtlas fun y R k => (param R).elim fun a ha =>
     X.exists_point_of_matchesClassValue ((rep a).2 ((coord R y _ ha).1 k))
   let φ (R : GeometricPoint2 B) : GeometricPoint2 A := Additive.ofMul (R.hom ≫ u)
   have key {R : GeometricPoint2 B} {a} (h : CoordinateFamily.map B e rfl R = F.exp (S (W a))) : CoordinateFamily.map A e rfl (φ R) = X.uniformizationHom (T a) := by

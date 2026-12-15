@@ -11,7 +11,7 @@ variable {β : ℕ → ℕ}
 
 section
 open Matrix AbelianVarietyGalois
-open private HasTraceDuality.of_dvd3 IsPolarizationForm.of_dvd3 IsPrincipalPolarization.rank_generation IsSiegelLatticeEmbedding.rank_generation
+open private HasTraceDuality.of_dvd3 IsPolarizationForm.of_dvd3 IsPrincipalPolarization.hasTraceDuality_transfer IsSiegelLatticeEmbedding.hasTraceDuality_transfer
   IsogenousToSiegelLattice.exists_polarization_sq_exponent from P.Periods.T.TraceDualityAndPolarizationTransfer
 
 theorem trace_dual_of_eightfold_height (hβ : ∀ n, β n ≤ n) (s : EffectiveEightfoldThetaHeight β) : EffectiveTraceDualAndPolarization β := by
@@ -36,7 +36,7 @@ theorem trace_dual_of_eightfold_height (hβ : ∀ n, β n ≤ n) (s : EffectiveE
     exact le_add_left (by omega)
   replace span : GeneratedBySmallTrace j (-J _ ℤ) (t n) := fun T hT => (span T hT).imp fun _ h =>
     ⟨h.1, AddSubgroup.closure_mono (fun _ => And.imp_right (·.trans (Nat.cast_le.2 (Nat.le_add_right _ _)))) h.2⟩
-  exact ⟨HasTraceDuality.of_dvd3 (IsSiegelLatticeEmbedding.rank_generation fac F.periodLattice4 F.kernel remaining_condition (IsPrincipalPolarization.rank_generation pr card span))
+  exact ⟨HasTraceDuality.of_dvd3 (IsSiegelLatticeEmbedding.hasTraceDuality_transfer fac F.periodLattice4 F.kernel remaining_condition (IsPrincipalPolarization.hasTraceDuality_transfer pr card span))
     (Nat.factorial_dvd_factorial (Nat.le_add_right _ _)), (IsogenousToSiegelLattice.exists_polarization_sq_exponent
       (fac.exists_bounded_period_realization remaining_condition (Nat.factorial_ne_zero _) (f _ j _ _ card pr span))
       (Nat.factorial_ne_zero _) F.periodLattice4 F.kernel).imp

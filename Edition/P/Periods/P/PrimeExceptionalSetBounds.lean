@@ -11,7 +11,7 @@ namespace PeriodLatticeRealization.ConcreteEstimates
 
 open AbelianVarietyGalois NumberField Height IsDedekindDomain Module AbelianVarietyArithmetic.ArithmeticAuxiliaries
 
-open private exists_large_coord from P.Periods.D.DecidingInertiaFixityByDiscriminants
+open private exists_moved_basis_norm_ge_one from P.Periods.D.DecidingInertiaFixityByDiscriminants
 
 namespace BadPrimesBounded
 
@@ -101,7 +101,7 @@ theorem exists_exceptional_primes_of_discr : ∃ S : Finset ℕ, ∑ p ∈ S, Re
   have h : ¬ (p : ℤ) ∣ discr K := by
     rw [← discr_eq_discr_of_algEquiv L e]
     exact fun d => hp (Nat.mem_primeFactors.2 ⟨Fact.out, Int.natCast_dvd.1 d, hd⟩)
-  obtain ⟨i, hi⟩ := exists_large_coord h ι (AlgHom.mem_fieldRange.2 ⟨z, rfl⟩ : f z ∈ K) ne
+  obtain ⟨i, hi⟩ := exists_moved_basis_norm_ge_one h ι (AlgHom.mem_fieldRange.2 ⟨z, rfl⟩ : f z ∈ K) ne
   exact hi.not_gt (by simpa using fr _ (hStepLe3 (ι.comp (algebraMap K AlgNumbers)) _))
 
 theorem exists_ideals_above_primes (S : Finset ℕ) : ∃ T : Finset (HeightOneSpectrum (𝓞 L)),

@@ -16,7 +16,7 @@ namespace AdditionCertificate
 
 open Transcendence.K.hBetaLe5
 
-open private exists_uniform_const2 exists_nonzero_witness2 exists_half_point from P.Periods.T.ThetaAdditionFormulas
+open private theta_four_term_addition theta_product_addition_shifted exists_char_theta_nonzero from P.Periods.T.ThetaAdditionFormulas
 
 variable {g N : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
@@ -68,7 +68,7 @@ theorem theta_square_addition (h : CellAssignment Ω) : ∃ c : LayeredIndex (Fi
     (2 : ℂ) ^ g * (translateWitt 1 i (thetaChar Ω) x ^ 2 * translateWitt 1 j (thetaChar Ω) y ^ 2) =
       ∑ b, ex (c b) * ex ((2 : ℤ) * sym (point2 b) i) * (translateWitt 1 (i + j + point2 b) (thetaChar Ω) (x + y) *
         translateWitt 1 (i - j + point2 b) (thetaChar Ω) (x - y) * translateWitt 1 (point2 b) (thetaChar Ω) 0 ^ 2) := by
-  obtain ⟨c, hc⟩ := exists_uniform_const2 h
+  obtain ⟨c, hc⟩ := theta_four_term_addition h
   refine ⟨c, fun x y i j => ?_⟩
   have e := hc ![x + y + (i + j), x - y + (i - j), 0, 0]
   have sum : x + y + (i + j) + (x - y + (i - j)) + 0 + 0 = (2 : ℝ) • (x + i) := by module
@@ -103,14 +103,14 @@ theorem exists_theta_addition_formula (h : CellAssignment Ω) (N₀ : N ≠ 0) (
   have mem := pointToModel_mem3 (g := g) (N := N)
   have hFirstIneq := half_mem_Icc (g := g) N₀ hN
   have two := pointToModel_mem_of_dvd (g := g) N₀ hN
-  choose p hp using fun b : LayeredIndex (Fin g) N => exists_half_point h (point2 b)
+  choose p hp using fun b : LayeredIndex (Fin g) N => exists_char_theta_nonzero h (point2 b)
   choose v w hWitness e using fun b => translate_theta_eq_root_mul h N₀ (add_mem (mem b) (two (p b)))
   have null (b) : thetaChar Ω (point2 b + point2 (p b)) = v b * trivialAbelianVariety N Ω 0 (w b) := by simpa [translateWitt, sym, ex_zero] using e b 0
   have inv (b) : IsOfFinOrder (v b)⁻¹ := by
     obtain ⟨n, n₀, q⟩ := isOfFinOrder_iff_pow_eq_one.1 (hWitness b)
     exact isOfFinOrder_iff_pow_eq_one.2 ⟨n, n₀, by rw [inv_pow, q, inv_one]⟩
   have ne (b) : v b ≠ 0 := left_ne_zero_of_mul (null b ▸ hp b)
-  obtain ⟨c, hc⟩ := exists_nonzero_witness2 h
+  obtain ⟨c, hc⟩ := theta_product_addition_shifted h
   refine ⟨w, fun b => right_ne_zero_of_mul (null b ▸ hp b), fun ⟨b₁, b₂⟩ => ?_⟩
   obtain ⟨σ, hσ, sum⟩ : ∃ σ ∈ torsionLattice g N, point2 b₁ + point2 b₂ + (point2 b₁ + point2 (p b₁)) + (point2 b₂ + point2 (p b₂)) = σ + σ :=
     ⟨_, add_mem (add_mem (mem b₁) (mem b₂)) (add_mem (hFirstIneq (p b₁)) (hFirstIneq (p b₂))), by module⟩

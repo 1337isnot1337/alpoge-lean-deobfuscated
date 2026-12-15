@@ -20,6 +20,9 @@ PRIVATE_FROM = re.compile(
     rb"(\bopen\s+private\s+(?:[\w.']+\s+)+?from\s+)("
     + MODULE.pattern + rb"(?:\s+" + MODULE.pattern + rb")*)"
 )
+PRIVATE_DECL = re.compile(
+    rb"^private +(?:noncomputable +)?(?:theorem|lemma|def|abbrev|structure|inductive) +([\w.']+)", re.M
+)
 HEADER = b"/- Reading edition\n"
 END = b"\n-/\n\n"
 
@@ -205,9 +208,18 @@ class Library:
 
         body = IMPORT.sub(undo_import, body)
         if b"private" in body:
-            body = PRIVATE_FROM.sub(
-                lambda m: m[1] + MODULE.sub(lambda ref: original_name(ref[0]), m[2]), body
-            )
+            def undo_private(match):
+                # Two different local readings can recover the same archive spelling.
+                # Lean needs the spelling chosen by the declaring module.
+                providers = MODULE.sub(lambda ref: original_name(ref[0]), match[2])
+                requested = set(match[1].split()[2:-1])
+                for name in MODULE.findall(match[2]):
+                    declared = self.by_name[name.decode()].path.read_bytes()
+                    requested.difference_update(PRIVATE_DECL.findall(declared))
+                require(not requested, f"Unresolved open private in {module.reading}: {sorted(requested)}")
+                return match[1] + providers
+
+            body = PRIVATE_FROM.sub(undo_private, body)
         if graph is not None:
             for project in module.projects:
                 key = project, module.original

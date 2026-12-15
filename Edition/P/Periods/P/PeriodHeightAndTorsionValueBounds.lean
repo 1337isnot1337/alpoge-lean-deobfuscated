@@ -151,7 +151,7 @@ end
 
 section
 open Matrix AbelianVarietyGalois
-open private IsPrincipalPolarization.rank_generation IsSiegelLatticeEmbedding.rank_generation IsogenousToSiegelLattice.exists_of_period from P.Periods.T.TraceDualityAndPolarizationTransfer
+open private IsPrincipalPolarization.hasTraceDuality_transfer IsSiegelLatticeEmbedding.hasTraceDuality_transfer IsogenousToSiegelLattice.exists_polarization_sq_exponent from P.Periods.T.TraceDualityAndPolarizationTransfer
 
 theorem GeneratedByShort.trace_duality_and_polarization (s : GeneratedByShort β n S) {t : ℕ} (ht : S + 16 * β ≤ t) : HoldsForBoundedFields β n fun F =>
     HasTraceDuality F.complex (sumOfFactorialBounds t).factorial ∧
@@ -168,8 +168,8 @@ theorem GeneratedByShort.trace_duality_and_polarization (s : GeneratedByShort β
     omega
   replace span : GeneratedBySmallTrace j (-J _ ℤ) t := fun T hT => (span T hT).imp fun _ h =>
     ⟨h.1, AddSubgroup.closure_mono (fun _ => And.imp_right (·.trans (Nat.cast_le.2 (by omega)))) h.2⟩
-  exact ⟨(IsSiegelLatticeEmbedding.rank_generation fac F.periodLattice4 F.kernel remaining_condition (IsPrincipalPolarization.rank_generation pr card span)).of_dvd3
-    (Nat.factorial_dvd_factorial (Nat.le_add_right _ _)), (IsogenousToSiegelLattice.exists_of_period
+  exact ⟨(IsSiegelLatticeEmbedding.hasTraceDuality_transfer fac F.periodLattice4 F.kernel remaining_condition (IsPrincipalPolarization.hasTraceDuality_transfer pr card span)).of_dvd3
+    (Nat.factorial_dvd_factorial (Nat.le_add_right _ _)), (IsogenousToSiegelLattice.exists_polarization_sq_exponent
       (fac.exists_bounded_period_realization remaining_condition (Nat.factorial_ne_zero _) (idempotent_bounded _ j _ _ card pr span))
       (Nat.factorial_ne_zero _) F.periodLattice4 F.kernel).imp
       fun E h => h.of_dvd3 (Nat.dvd_factorial (by positivity) (Nat.le_add_left _ _))⟩

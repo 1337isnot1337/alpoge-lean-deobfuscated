@@ -12,7 +12,7 @@ namespace PeriodLatticeRealization.ConcreteEstimates
 
 open Transcendence.K Transcendence.K.hBetaLe5 Torsion5 Matrix ArithmeticThetaSystem
 
-open private IsWeightedAutomorphic.hEven5 from P.Periods.S.SymplecticProjectionFromOrbitZeros
+open private IsWeightedAutomorphic.zero_zsmul_of_zero_nsmul from P.Periods.S.SymplecticProjectionFromOrbitZeros
 
 namespace DeterminingProjectionExists
 
@@ -65,7 +65,7 @@ theorem eq_zero_of_mem_closure {F : V (Fin g) → ℂ} (r₀ : r ≠ 0) (hF : Is
     rw [e]
     exact (X.isSection2 hF).period _⟩
   obtain ⟨_, ⟨n, rfl⟩, _, ⟨b, hb, rfl⟩, rfl⟩ := AddSubgroup.mem_sup.1 hm
-  have hSiegel := IsWeightedAutomorphic.hEven5 X.siegelProof (even_two_mul k) (mul_ne_zero two_ne_zero X.ne_zero) h₂
+  have hSiegel := IsWeightedAutomorphic.zero_zsmul_of_zero_nsmul X.siegelProof (even_two_mul k) (mul_ne_zero two_ne_zero X.ne_zero) h₂
     (pow_ne_zero 2 r₀) z n
   have t := congrFun (hF.2 b hb) (n • a)
   rw [hSiegel, translateWitt] at t

@@ -10,7 +10,7 @@ namespace PeriodLatticeRealization
 
 open AbelianVarietyArithmetic Hypotheses ThetaArithmetic.T Transcendence.K Torsion5 Jacobian2 Matrix Module diagonalEqualizer diagonalEqualizer.stepFiber FieldOfDefinitionBounds
 
-open private exists_embedding_factor exists_fibre_interp from P.Periods.R.RationalTorsionReductionToThetaSystems
+open private exists_uniform_residues exists_theta_system from P.Periods.R.RationalTorsionReductionToThetaSystems
 
 theorem exists_thetaSystem_torsion_bound {t : ℕ} {K : AbelianVarietyGalois.ComplexSubfield} [NumberField K] (A : AbelianVarietyGalois.AbelianVariety3 K)
     (ht : AbelianVarietyGalois.dim A + finrank ℚ K ≤ t) : ∃ (Γ : _) (X : ArithmeticThetaSystem (8 * AbelianVarietyGalois.dim A) 1 Γ), Γ.index ≠ 0 ∧
@@ -20,7 +20,7 @@ theorem exists_thetaSystem_torsion_bound {t : ℕ} {K : AbelianVarietyGalois.Com
   let e := (IsAlgClosed.lift : AlgNumbers →ₐ[ℚ] ℂ).toRingHom
   obtain ⟨ε, hε⟩ := diagonalEqualizer.K.exists_rational_exponential_lift e
   obtain ⟨_, _, X, π, k⟩ := exists_ab_presentation (g := AbelianVarietyGalois.dim A) (model5 A) hε rfl
-  obtain ⟨W, φ, l, ψ, z, lift, factor, inj⟩ := exists_embedding_factor (n := Fin (8 * AbelianVarietyGalois.dim A)) k
+  obtain ⟨W, φ, l, ψ, z, lift, factor, inj⟩ := exists_uniform_residues (n := Fin (8 * AbelianVarietyGalois.dim A)) k
     (Fintype.equivOfCardEq (by simp))
   obtain ⟨K₁, _, le₁, hζ, hK1Spec, -⟩ := exists_root_of_unity_field (K := K) (ζ := ε (1 / 8)) (N := 16) (by norm_num)
     (e.injective (by
@@ -33,7 +33,7 @@ theorem exists_thetaSystem_torsion_bound {t : ℕ} {K : AbelianVarietyGalois.Com
     ((Torsion5.convolveMatrix _ (model5 A) _ hEightNe).2.le.trans (Nat.pow_le_pow_right hEightNe.bot_lt
       (Nat.mul_le_mul_left 2 (le_self_add.trans ht)))) ((GeometricPointStabilizers.exists_common_finite_support fin).imp fun S k γ => k (AbelianVarietyArithmetic.upper_companion le₁ γ))
   obtain ⟨Y, -, hY, -⟩ := z.exists_extension3 (le₁.trans le₂) fun γ => lift _ ⟨(fix (AbelianVarietyArithmetic.upper_companion le₂ γ)).1 γ.2, γ.2 _ (le₂ hζ)⟩
-  obtain ⟨Z, hZSpec, fibreInterpInt⟩ := exists_fibre_interp Y
+  obtain ⟨Z, hZSpec, fibreInterpInt⟩ := exists_theta_system Y
   choose! a ha using k.jet_block_map_eq_top
   refine ⟨_, Z, stabilizer_index_le_finrank.1, stabilizer_index_le_finrank.2.trans (hL2Spec.trans (Nat.mul_le_mul_left _ (hK1Spec.trans
     (Nat.mul_le_mul_right _ (le_add_self.trans ht))))), Set.encard_le_encard_of_injOn (f := fun P => ψ (a P))

@@ -11,9 +11,9 @@ namespace HeightConstants
 
 open PeriodLatticeRealization MvPolynomial
 
-open private ScalarBihomogeneousSystem.combined_eq_smul_of_rescaling ScalarBihomogeneousSystem.lift_degree_le fourier_monomial_norm_shift_le
+open private ScalarBihomogeneousSystem.exists_smul_product_data_of_proportional ScalarBihomogeneousSystem.norm_product_data_le fourier_monomial_norm_shift_le
   from P.AdditionalResults.S.ScalarFormProductFourierSystem
-open private exp_pi_le_25 base_le_bound from P.AdditionalResults.E.ExplicitVectorFormFourierSystemBounds
+open private exp_pi_le linear_bound_le_combined_system_bound from P.AdditionalResults.E.ExplicitVectorFormFourierSystemBounds
 
 variable {σ α β γ S : Type} [Fintype σ] [Fintype α] [Fintype β] {k m : ℕ} (X : ScalarBihomogeneousSystem σ α β γ S k m)
 
@@ -48,7 +48,7 @@ private theorem ScalarBihomogeneousSystem.product_coord_bounded_expansion [Finty
     HasBoundedFourierExpansion X.domain (combinedSystemBound A k m e) fun ξ => X.abelian_unit_and_product_data (k * e) (m * e) e s ξ o := by
   have hσ := hA.card.1
   have bound : ∀ i, i * (A + Fintype.card σ) ≤ i * (2 * A) := fun i => Nat.mul_le_mul_left _ (by omega)
-  refine HasBoundedFourierExpansion.mono ?_ (base_le_bound A k m e)
+  refine HasBoundedFourierExpansion.mono ?_ (linear_bound_le_combined_system_bound A k m e)
   cases o with
   | none =>
     refine (((hA.form s).pow e).congr fun ξ _ => by simp [ScalarBihomogeneousSystem.abelian_unit_and_product_data, mul_pow, pow_mul]).mono ?_
@@ -63,7 +63,7 @@ private theorem ScalarBihomogeneousSystem.product_coord_bounded_expansion [Finty
 private theorem ScalarBihomogeneousSystem.exists_product_coordinate_system [Fintype S] {A : ℕ} (hA : X.Sized2 A) (e : ℕ) :
     ∃ Y : System σ _ S (combinedSystemBound A k m e),
       Y.domain = X.domain ∧ Y.reduced = X.reduced ∧ Y.value = X.abelian_unit_and_product_data (k * e) (m * e) e := by
-  have hSuccLe : A + 1 ≤ combinedSystemBound A k m e := (Nat.le_mul_of_pos_right _ (by omega)).trans (base_le_bound A k m e)
+  have hSuccLe : A + 1 ≤ combinedSystemBound A k m e := (Nat.le_mul_of_pos_right _ (by omega)).trans (linear_bound_le_combined_system_bound A k m e)
   have hσ := hA.card.1
   have hS := hA.card.2.2.2
   refine ⟨
@@ -79,20 +79,20 @@ private theorem ScalarBihomogeneousSystem.exists_product_coordinate_system [Fint
       hPeriodShift := X.hPeriodShift
       exists_bound_comp_null_form := X.product_coord_bounded_expansion hA e
       conjugate := fun s s' ξ hξ => (X.conjugate s s' ξ hξ).imp fun _ h =>
-        ⟨h.1, ScalarBihomogeneousSystem.combined_eq_smul_of_rescaling X e h.2⟩
+        ⟨h.1, ScalarBihomogeneousSystem.exists_smul_product_data_of_proportional X e h.2⟩
       reduce := fun s ξ hξ => (X.reduce s ξ hξ).imp fun _ h => h.imp fun _ h =>
-        ⟨h.1, ScalarBihomogeneousSystem.combined_eq_smul_of_rescaling X e h.2⟩
+        ⟨h.1, ScalarBihomogeneousSystem.exists_smul_product_data_of_proportional X e h.2⟩
       lower := fun ξ hξ t ht => ?_ }, rfl, rfl, rfl⟩
   obtain ⟨mem, hC⟩ := hA.upper ξ hξ _ (by omega) t ht
   refine ⟨mem, fun s => ?_⟩
   obtain ⟨h₁, h₂, h₃⟩ := hC s
   have one : (1 : ℝ) ≤ A + 1 := le_add_of_nonneg_left A.cast_nonneg
   have succ : (A : ℝ) ≤ A + 1 := (lt_add_one _).le
-  have l₁ := ScalarBihomogeneousSystem.lift_degree_le X (k * e) (m * e) e s one (fun a => (h₁ a).trans succ)
+  have l₁ := ScalarBihomogeneousSystem.norm_product_data_le X (k * e) (m * e) e s one (fun a => (h₁ a).trans succ)
     (fun b => (h₂ b).trans succ) (h₃.trans succ)
   have l₂ : ‖fourierMonomial X.denominator fun j => ξ j + t‖ ≤ ‖fourierMonomial X.denominator ξ‖ * 48 ^ A :=
     (fourier_monomial_norm_shift_le X.denominator ξ (by omega) ht).trans (mul_le_mul_of_nonneg_left
-      ((pow_le_pow_left₀ (Real.exp_pos _).le exp_pi_le_25 _).trans (pow_le_pow_right₀ (by norm_num) hA.degree))
+      ((pow_le_pow_left₀ (Real.exp_pos _).le exp_pi_le _).trans (pow_le_pow_right₀ (by norm_num) hA.degree))
       (norm_nonneg _))
   have l₃ := X.denominator_pow_le_norm_product_coordinates (k * e) (m * e) e s hξ
   have l₄ : ‖X.abelian_unit_and_product_data (k * e) (m * e) e s ξ ∘ some‖ ≤ ‖X.abelian_unit_and_product_data (k * e) (m * e) e s ξ‖ :=

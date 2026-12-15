@@ -13,8 +13,8 @@ open Transcendence.K Transcendence.K.hBetaLe5 Matrix ArithmeticCore.AbelianHeigh
 
 variable {g M k : ℕ} {Ω Ω' : Matrix (Fin g) (Fin g) ℂ}
 
-open private quadratic_form_of from P.Periods.T.ThetaProportionalityAndPeriodMatrices
-open private theta_scale_eq from P.Periods.T.ThetaValuesDeterminePeriodLattices
+open private sym_eq_of_proportional_theta from P.Periods.T.ThetaProportionalityAndPeriodMatrices
+open private thetaValue_torsion_eq_smul_of_thetaNull_eq from P.Periods.T.ThetaValuesDeterminePeriodLattices
 
 section
 variable {S : V (Fin g) →ₗ[ℝ] V (Fin g)} (hs : ∀ a b, sym (S a) (S b) = sym a b) {t : V (Fin g)}
@@ -72,10 +72,10 @@ private theorem exists_symplectic_map_of_theta_trace {L : Type} [Field L] [Numbe
     obtain ⟨c, hc⟩ := cone ((2 : ℝ)⁻¹ • torsion_of_smooth_case M l)
     rw [map_smul, hThetaHalf z.siegelProof, hThetaHalf h] at hc
     have c₀ : c ≠ 0 := fun q => trivialAbelianVariety_ne_zero z.siegelProof even_two two_ne_zero _ (by rw [hc, q, zero_smul])
-    rw [theta_scale_eq z.siegelProof h M₀ ((dvd_mul_right _ _).trans hM : 2 ∣ M) e, eq_comm, ← eq_inv_smul_iff₀ c₀,
+    rw [thetaValue_torsion_eq_smul_of_thetaNull_eq z.siegelProof h M₀ ((dvd_mul_right _ _).trans hM : 2 ∣ M) e, eq_comm, ← eq_inv_smul_iff₀ c₀,
       smul_smul] at hc
     exact (sub_eq_level_smul_of_proportional h two_ne_zero even_two hc).imp fun m hm => by simpa using eq_add_of_sub_eq' hm
-  have form := quadratic_form_of z.siegelProof h S.toLinearMap.toContinuousLinearMap (fun l => by
+  have form := sym_eq_of_proportional_theta z.siegelProof h S.toLinearMap.toContinuousLinearMap (fun l => by
     obtain ⟨m, hm⟩ := fix ((M : ℤ) • l)
     rw [torsion_of_smooth_case, latticePoint_zsmul, Int.cast_natCast, inv_smul_smul₀ (Nat.cast_ne_zero.2 M₀)] at hm
     exact ⟨l + (2 : ℤ) • m, by rw [latticePoint_add, latticePoint_zsmul, Int.cast_ofNat, ← hm]; rfl⟩) cone

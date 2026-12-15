@@ -9,7 +9,7 @@ namespace PeriodLatticeRealization
 
 open Filter Topology
 
-open private IsProjectiveLatticeEmbedding.eventually_eq_zero2 from P.Periods.L.LinearityOfMapsBetweenProjectiveEmbeddings
+open private IsProjectiveLatticeEmbedding.eventually_eq_zero_of_mem_lattice from P.Periods.L.LinearityOfMapsBetweenProjectiveEmbeddings
 
 variable {g : ℕ} {ι : Type} [Fintype ι] {f Φ : (Fin g → ℂ) → ι → ℂ} {Λ : AddSubgroup (Fin g → ℂ)}
 
@@ -60,7 +60,7 @@ theorem IsProjectiveLatticeEmbedding.exists_linear_lift_of_doubling_map (h : IsP
   have small : Tendsto (fun z => p (Φ (2 • z)) - 2 • p (Φ z)) (𝓝 0) (𝓝 0) := by
     simpa using (hTendsto.comp two).sub (two.comp hTendsto)
   have lin := eq_linear_near_zero_of_doubling hCompAnalytic.differentiableAt.hasFDerivAt p₀ (by
-    filter_upwards [hNearZero, two.eventually hNearZero, small.eventually (IsProjectiveLatticeEmbedding.eventually_eq_zero2 h)] with z z₁ z₂ z₃
+    filter_upwards [hNearZero, two.eventually hNearZero, small.eventually (IsProjectiveLatticeEmbedding.eventually_eq_zero_of_mem_lattice h)] with z z₁ z₂ z₃
     obtain ⟨c', e'⟩ := double z _ _ (fun o => z₁.1 (by rw [z₁.2, o, zero_smul])) z₁.2
     have q₀ : q (Φ (2 • z)) ≠ 0 := fun o => z₂.1 (by rw [z₂.2, o, zero_smul])
     exact sub_eq_zero.1 (z₃ ((h.fibre _ _).1 ⟨(q (Φ (2 • z)))⁻¹ * c', by
@@ -96,7 +96,7 @@ theorem IsProjectiveLatticeEmbedding.eq_zero_of_eventually_mem_lattice (h : IsPr
     [FiniteDimensional ℝ E] {T : E →ₗ[ℝ] Fin g → ℂ} (k : ∀ᶠ a in 𝓝 0, T a ∈ Λ) : T = 0 := by
   have t : Tendsto T (𝓝 0) (𝓝 0) := T.continuous_of_finiteDimensional.tendsto' _ _ (map_zero T)
   refine LinearMap.toAddMonoidHom_injective (add_hom_eq_of_eventually_eq_near_zero ?_)
-  filter_upwards [k, t.eventually (IsProjectiveLatticeEmbedding.eventually_eq_zero2 h)] with a a₁ a₂
+  filter_upwards [k, t.eventually (IsProjectiveLatticeEmbedding.eventually_eq_zero_of_mem_lattice h)] with a a₁ a₂
   exact a₂ a₁
 
 end PeriodLatticeRealization

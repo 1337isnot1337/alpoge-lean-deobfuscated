@@ -9,7 +9,7 @@ import P.Periods.Q.QuantitativeThetaMatrixDescent
 namespace PeriodLatticeRealization
 
 open Transcendence.K Transcendence.K.hBetaLe5 Torsion5 MvPolynomial Filter Topology
-open private exists_nonzero_witness2 exists_half_point from P.Periods.T.ThetaAdditionFormulas
+open private theta_product_addition_shifted exists_char_theta_nonzero from P.Periods.T.ThetaAdditionFormulas
 
 variable {g N : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ}
 
@@ -36,14 +36,14 @@ private theorem exists_theta_addition_coefficients (h : CellAssignment Ω) (N₀
   have coordinate {β} (hβ : β ∈ S) : ∃ (u : ℂ) (r : LayeredIndex (Fin g) N), IsOfFinOrder u ∧
       ∀ a, translateWitt 1 β (thetaChar Ω) a = u * trivialAbelianVariety N Ω a r := hβ.elim fun l e => e ▸ theta_translate_eq_root_mul_coord h N₀ l
   have rat {β} (hβ : β ∈ S) : IsRat β := hβ.elim fun l e => e ▸ ⟨N, l, N₀, smul_inv_smul₀ N₁ _⟩
-  choose p hp using fun b : LayeredIndex (Fin g) N => exists_half_point h (point2 b)
+  choose p hp using fun b : LayeredIndex (Fin g) N => exists_char_theta_nonzero h (point2 b)
   choose v w hWitness e using fun b => coordinate (add_mem (mem b) (two (p b)))
   have null (b) : thetaChar Ω (point2 b + point2 (p b)) = v b * trivialAbelianVariety N Ω 0 (w b) := by simpa [translateWitt, sym, ex_zero] using e b 0
   have inv (b) : IsOfFinOrder (v b)⁻¹ := by
     obtain ⟨n, n₀, q⟩ := isOfFinOrder_iff_pow_eq_one.1 (hWitness b)
     exact isOfFinOrder_iff_pow_eq_one.2 ⟨n, n₀, by rw [inv_pow, q, inv_one]⟩
   have ne (b) : v b ≠ 0 := left_ne_zero_of_mul (null b ▸ hp b)
-  obtain ⟨c, hc⟩ := exists_nonzero_witness2 h
+  obtain ⟨c, hc⟩ := theta_product_addition_shifted h
   refine ⟨w, fun b => right_ne_zero_of_mul (null b ▸ hp b), fun ⟨b₁, b₂⟩ => ?_⟩
   obtain ⟨σ, hσ, sum⟩ : ∃ σ ∈ S, point2 b₁ + point2 b₂ + (point2 b₁ + point2 (p b₁)) + (point2 b₂ + point2 (p b₂)) = σ + σ :=
     ⟨_, add_mem (add_mem (mem b₁) (mem b₂)) (add_mem (hHalfMem (p b₁)) (hHalfMem (p b₂))), by module⟩

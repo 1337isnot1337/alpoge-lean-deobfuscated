@@ -12,16 +12,16 @@ open RealInnerProductSpace Module
 
 variable {M V : Type} [AddCommGroup M] [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] {t d : ℕ}
 
-open private contraction4 contraction_add contract_toward_one contraction_of_mem mem_of_small_dist contraction_formula norm_contraction_le
-  exists_far_point norm_le_of_sq_le from P.AdditionalResults.E.EquivariantContractionAndShortBases P.AdditionalResults.B.BoundedIdempotentAdjointSums
+open private scaleOrthComplement scaleOrth_add scaleOrth_one scaleOrth_of_mem mem_of_scaleOrth_mem norm_sq_scaleOrth norm_scaleOrth_le_two_mul_half
+  exists_outside_vector_short_projection le_of_sq_le_mul from P.AdditionalResults.E.EquivariantContractionAndShortBases P.AdditionalResults.B.BoundedIdempotentAdjointSums
 
 private theorem exists_rescaled_short_new_vector {ι : M →+ V} (hι : IsSeparated3 ι) {r ρ : ℕ} {x : Fin r → M}
     (hx : ∀ k, ‖ι (x k)‖ ≤ ρ) {W : Submodule ℝ V} (hW : W = Submodule.span ℝ (Set.range fun k => ι (x k)))
     (out : ∃ m, ι m ∉ W) : ∃ (ι' : M →+ V) (y : M), (∀ m, ‖ι' m‖ ≤ ‖ι m‖) ∧ IsSeparated3 ι' ∧
       (∀ k, ι' (x k) = ι (x k)) ∧ ι' y ∉ W ∧ ‖ι' y‖ ≤ r * ρ + 2 := by
   classical
-  have ex : ∃ n : ℕ, ∃ y, ι y ∉ W ∧ ‖contraction4 W ((1 / 2) ^ n) (ι y)‖ ≤ r * ρ + 2 := by
-    obtain ⟨y, hy, hn⟩ := exists_far_point hx hW out
+  have ex : ∃ n : ℕ, ∃ y, ι y ∉ W ∧ ‖scaleOrthComplement W ((1 / 2) ^ n) (ι y)‖ ≤ r * ρ + 2 := by
+    obtain ⟨y, hy, hn⟩ := exists_outside_vector_short_projection hx hW out
     have h0 : 0 < ‖ι y - W.starProjection (ι y)‖ + 1 := by positivity
     obtain ⟨n, h⟩ := exists_pow_lt_of_lt_one (inv_pos.2 h0) (by norm_num : (1 / 2 : ℝ) < 1)
     refine ⟨n, y, hy, (norm_add_le _ _).trans (add_le_add hn ?_)⟩
@@ -29,23 +29,23 @@ private theorem exists_rescaled_short_new_vector {ι : M →+ V} (hι : IsSepara
     rw [← one_div, lt_div_iff₀ h0] at h
     nlinarith [pow_pos (by norm_num : (0 : ℝ) < 1 / 2) n]
   obtain ⟨y, hy, hn⟩ := Nat.find_spec ex
-  refine ⟨AddMonoidHom.mk' (fun m => contraction4 W ((1 / 2) ^ Nat.find ex) (ι m)) fun a b => by rw [map_add, contraction_add],
-    y, fun m => ?_, fun m hm => ?_, fun k => contraction_of_mem _ (hW ▸ Submodule.subset_span ⟨k, rfl⟩),
-    fun h => hy (mem_of_small_dist (by positivity) h), hn⟩
+  refine ⟨AddMonoidHom.mk' (fun m => scaleOrthComplement W ((1 / 2) ^ Nat.find ex) (ι m)) fun a b => by rw [map_add, scaleOrth_add],
+    y, fun m => ?_, fun m hm => ?_, fun k => scaleOrth_of_mem _ (hW ▸ Submodule.subset_span ⟨k, rfl⟩),
+    fun h => hy (mem_of_scaleOrth_mem (by positivity) h), hn⟩
   · refine le_of_sq_le_sq ?_ (norm_nonneg _)
-    have h := contraction_formula W 1 (ι m)
-    rw [contract_toward_one, one_pow, one_mul] at h
-    rw [AddMonoidHom.mk'_apply, contraction_formula, h]
+    have h := norm_sq_scaleOrth W 1 (ι m)
+    rw [scaleOrth_one, one_pow, one_mul] at h
+    rw [AddMonoidHom.mk'_apply, norm_sq_scaleOrth, h]
     exact add_le_add_right (mul_le_of_le_one_left (sq_nonneg _)
       (pow_le_one₀ (by positivity) (pow_le_one₀ (by positivity) (by norm_num)))) _
   · rw [AddMonoidHom.mk'_apply]
     by_cases hmMem5 : ι m ∈ W
-    · rw [contraction_of_mem _ hmMem5]; exact hι m hm
+    · rw [scaleOrth_of_mem _ hmMem5]; exact hι m hm
     rcases hk : Nat.find ex with _ | k
-    · rw [pow_zero, contract_toward_one]; exact hι m hm
-    · have h2 : r * ρ + 2 < ‖contraction4 W ((1 / 2) ^ k) (ι m)‖ :=
+    · rw [pow_zero, scaleOrth_one]; exact hι m hm
+    · have h2 : r * ρ + 2 < ‖scaleOrthComplement W ((1 / 2) ^ k) (ι m)‖ :=
         lt_of_not_ge fun h => Nat.find_min ex (m := k) (by omega) ⟨m, hmMem5, h⟩
-      have h3 := norm_contraction_le W ((1 / 2) ^ k) (ι m)
+      have h3 := norm_scaleOrth_le_two_mul_half W ((1 / 2) ^ k) (ι m)
       have h4 : (0 : ℝ) ≤ r * ρ := by positivity
       rw [pow_succ]
       linarith
@@ -116,7 +116,7 @@ theorem exists_nsmul_mem_short_span_of_dual (ht : finrank ℝ V ≤ t) {ι : M �
   have key := linear (c m ᵥ* G)
   rw [vecMul_vecMul, hG, vecMul_smul, vecMul_one, ← map_nsmul] at key
   refine ⟨_, Nat.factorial_ne_zero _, inj key ▸ sum_mem fun l _ => zsmul_mem (AddSubgroup.subset_closure ?_) _⟩
-  refine norm_le_of_sq_le (Nat.cast_nonneg _) ?_
+  refine le_of_sq_le_mul (Nat.cast_nonneg _) ?_
   rw [← real_inner_self_eq_norm_sq, hχ, Nat.cast_mul, mul_assoc]
   exact mul_le_mul_of_nonneg_left ((le_abs_self _).trans ((hcSpec _ l).trans
     (mul_le_mul_of_nonneg_left (le _) (Nat.cast_nonneg _)))) (Nat.cast_nonneg _)

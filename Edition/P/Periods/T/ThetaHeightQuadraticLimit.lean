@@ -12,7 +12,7 @@ namespace PeriodLatticeRealization.ConcreteEstimates
 
 open Transcendence.K Transcendence.K.hBetaLe5 Height Module Torsion5
 
-open private exists_theta_addition_formula from P.Periods.T.ThetaAdditionFormulas
+open private theta_level_product_expansion from P.Periods.T.ThetaAdditionFormulas
 
 namespace CanonicalHeightLimitExists
 
@@ -22,7 +22,7 @@ variable {g N : ℕ} {Ω : Matrix (Fin g) (Fin g) ℂ} {a : V (Fin g)} {L : Type
 theorem exists_parallelogram_height_bound (h : CellAssignment Ω) (N₀ : N ≠ 0) (hN : 4 ∣ N)
     (hy : ∀ j, LatticeDescription i (y j) (trivialAbelianVariety N Ω (j • a))) : ∃ C : ℝ, ∀ m n, n ≤ m →
       logHeight (y (m + n)) + logHeight (y (m - n)) ≤ 2 * logHeight (y m) + 2 * logHeight (y n) + C := by
-  obtain ⟨w, hw, rel⟩ := exists_theta_addition_formula h N₀ hN
+  obtain ⟨w, hw, rel⟩ := theta_level_product_expansion h N₀ hN
   choose κ hKappaNe6 hκ using hy
   have val (j b) : trivialAbelianVariety N Ω (j • a) b = κ j * i (y j b) := congrFun (hκ j) b
   have ne (j) : y j ≠ 0 := fun e => trivialAbelianVariety_ne_zero h (even_iff_two_dvd.2 (.trans (by decide) hN)) N₀ (j • a)
