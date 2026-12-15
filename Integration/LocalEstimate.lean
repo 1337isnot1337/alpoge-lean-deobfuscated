@@ -17,7 +17,7 @@ import P.M55470
 import P.M76110
 import P.M75652
 import P.M83716
-import P.M76710
+import Integration.CoefficientProjections
 
 /-!
 # Assemble the local estimate at the explicit auxiliary height
@@ -41,7 +41,8 @@ Integration.TranslatedSpan turns common vanishing into a span inclusion.
 Integration.LowWeightProjection supplies lift length bounds and the
 vanishing of low-weight projections. Integration.GridShifts proves the
 monomial shift law and invertibility for constant coefficient one.
-The other inputs come from project 11.
+Integration.CoefficientProjections constructs the operators used in
+the low-weight projection proof. The other inputs come from project 11.
 -/
 
 namespace RationalAbcReading.Original
@@ -58,7 +59,6 @@ open w439130.w873140 renaming
   w150068 → traceOfCellSets,               -- P.M55470, line 64
   w825460 → assembleApproximateLifts,      -- P.M73290, line 232
   w662427 → constructCellRepresentation,   -- P.M72799, line 384
-  w295783 → constructCoefficientProjections, -- P.M76710, line 335
   w006023 → liftWeightBounds,              -- P.M83101, line 74
   w951539 → liftThresholdBounds,           -- P.M16142, line 90
   w203591 → liftWordBounds,                -- P.M83716, line 31
