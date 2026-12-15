@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace AdjoinData
+namespace RelativeAbcAllDegreesProof
 
 theorem relative_abc_absolute_log_height_eq : @AbcInequalityRelative.AbcStatement.absoluteLogHeight = @_root_.StatementData.ht := rfl
 theorem relative_abc_log_radical_eq : @AbcInequalityRelative.AbcStatement.logarithmicRadical = @_root_.StatementData.logarithmicRadical2 := rfl
@@ -24,4 +24,4 @@ theorem target_matches : AbcInequalityRelative.AllDegrees = (_root_.ArithmeticCo
 
 theorem published_result : AbcInequalityRelative.AllDegrees := Eq.mpr target_matches (⟨_root_.ArithmeticCore.Flat.slopeTwoProof, _root_.ArithmeticCore.Flat.slopeOneProof⟩ : _root_.ArithmeticCore.Flat.sourceSlopeTwoExplicit ∧ _root_.ArithmeticCore.Flat.sourceSlopeOneExplicit)
 
-end AdjoinData
+end RelativeAbcAllDegreesProof

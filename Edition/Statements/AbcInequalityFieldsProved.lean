@@ -12,7 +12,7 @@ import P.Arithmetic.E.ExplicitRelativeHeightBounds
 import P.Arithmetic.R.RationalBaseHeightSpecialization
 
 set_option smartUnfolding false in
-theorem AbcInequality2.definitions_eq :
+theorem NumberFieldAbcProof.definitions_eq :
     @AbcInequalityFields.AbcStatement.absoluteLogHeight = @_root_.StatementData.ht ∧
     @AbcInequalityFields.AbcStatement.logarithmicRadical = @_root_.StatementData.logarithmicRadical2 ∧
     @AbcInequalityFields.AbcStatement.tower = @_root_.StatementData.expTower ∧
@@ -22,13 +22,13 @@ theorem AbcInequality2.definitions_eq :
     @AbcInequalityFields.Arithmetic.AllDegreesForm.BoundedDegree.InequalityFixedDegree = @_root_.ArithmeticCore.NumberFields.Bounded2.InequalityFixedDegree2 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-theorem AbcInequality2.target_matches :
+theorem NumberFieldAbcProof.target_matches :
     AbcInequalityFields.Statement = ((type_of% (ArithmeticCore.UniformExplicitBoundsForm.deriveSharpAllDegrees ArithmeticCore.UniformExplicitBoundsForm.sharpAllDegreesInput)) ∧
       (type_of% ArithmeticCore.FixedDegree2.importedSharpFixedDegreeProof) ∧
       (type_of% ArithmeticCore.NumberFields.Bounded2.inequality_fixed_degree)) :=
   rfl
 
-theorem AbcInequality2.published_result : AbcInequalityFields.Statement :=
+theorem NumberFieldAbcProof.published_result : AbcInequalityFields.Statement :=
   ⟨(ArithmeticCore.UniformExplicitBoundsForm.deriveSharpAllDegrees ArithmeticCore.UniformExplicitBoundsForm.sharpAllDegreesInput),
     ArithmeticCore.FixedDegree2.importedSharpFixedDegreeProof,
     ArithmeticCore.NumberFields.Bounded2.inequality_fixed_degree⟩

@@ -8,7 +8,7 @@ the hypotheses of the three conclusions.
 import Statements.ShafarevichVarieties
 import P.AdditionalResults.C.CollectedHeightBoundResults
 
-namespace PolynomialIdeals
+namespace ShafarevichVarietiesTransfer
 
 theorem definitions_eq :
     @ShafarevichVarieties.SmoothHypersurfaces.subst = @_root_.SmoothHypersurfaces2.subst ∧
@@ -67,4 +67,4 @@ theorem iff : ShafarevichVarieties.Varieties ↔ (type_of% @CollectedHeightResul
 theorem published_result : ShafarevichVarieties.Varieties :=
   iff.2 CollectedHeightResults.importedShafarevichForVarieties
 
-end PolynomialIdeals
+end ShafarevichVarietiesTransfer

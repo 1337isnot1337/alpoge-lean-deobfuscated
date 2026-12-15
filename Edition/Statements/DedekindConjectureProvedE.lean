@@ -8,7 +8,7 @@ import P.Zeta.D.DedekindConjectureResults
 
 set_option autoImplicit false
 
-namespace NumberField3
+namespace DedekindCompositumProof
 
 section
 open NumberField IntermediateField
@@ -170,4 +170,4 @@ theorem published_result : DedekindConjecture.Compositum := by
         | simpa [mul_comm, mul_left_comm, mul_assoc] using e.symm)
   | exact ZetaTheory.DedekindResults.compositumIdentity
 
-end NumberField3
+end DedekindCompositumProof

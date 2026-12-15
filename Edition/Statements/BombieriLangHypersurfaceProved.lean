@@ -9,7 +9,7 @@ import Statements.BombieriLangHypersurface
 import P.Arithmetic.P.ProjectiveHeightAndVanishingBounds
 import P.Vojta.G.GeneralTypeChartPresentation
 
-namespace HypersurfaceComparisons
+namespace BombieriLangHypersurfaceProof
 
 theorem definitions_eq :
     @BombieriLangHypersurface.Arithmetic.VojtaInequality.EffectiveForm.Bounded = @_root_.ArithmeticCore.V.Vojta.Bounded2 ∧
@@ -66,4 +66,4 @@ theorem published_result : BombieriLangHypersurface.Statement :=
   iff.2 ⟨ArithmeticCore.ProofSteps.importedDivisorialHypersurfaceTheorem, ⟨ArithmeticCore.ProjectiveHeights2.importedGeneralHeightTheorem,
     ArithmeticCore.ProjectiveHeights2.importedProjectiveHypersurfaceTheorem⟩, ArithmeticCore.V.SchemeSetting2.importedSizedDataExistenceTheorem⟩
 
-end HypersurfaceComparisons
+end BombieriLangHypersurfaceProof
