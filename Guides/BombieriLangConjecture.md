@@ -95,6 +95,36 @@ The original equations vanish on $Q$. After extending the embedding to $F$, the 
 
 `Statements.BombieriLangConjectureProvedB 33–46` converts the model records and combines these two distinct finiteness results.
 
+### The maximum principle behind one input
+
+One of the analytic inputs assembled in
+[`P.M37723 100`](../Edition/P/Hyperbolicity/V/ValuativeFormsFromHyperbolicity.lean#L105)
+is a mean value inequality on the unit ball of $\mathbb R^d$. It says $w(0)$ is at
+most the average of $w$, where $w$ is upper semicontinuous and bounded below but need not
+be differentiable. Instead $w$ has to pass a test. Whenever $\psi$ is smooth and
+$w-\psi$ has a local maximum at an interior point $y$, the Laplacian satisfies
+$\Delta\psi(y)\ge0$.
+
+The comparison with harmonic functions is
+[`P.M20048 84–135`](../Edition/P/Hyperbolicity/V/ViscosityMaximumPrinciple.lean#L90-L141).
+Let $w$ pass the test in the ball of radius $r$, and let $h$ be smooth and harmonic with
+$w\le h$ on the sphere. Testing with $\psi=h$ at an interior maximum of $w-h$ would only
+give $0\ge0$. The source uses $\psi=h-\varepsilon\lVert x\rVert^2$ with $\varepsilon>0$,
+whose Laplacian is $-2\varepsilon d$. This is negative because $d>0$. So
+$w-h+\varepsilon\lVert x\rVert^2$ has no maximum inside the ball
+([lines 113–130](../Edition/P/Hyperbolicity/V/ViscosityMaximumPrinciple.lean#L119-L136)).
+It does have one on the closed ball, since $w$ is upper semicontinuous, and that maximum lies
+on the sphere. Hence $w-h\le\varepsilon r^2$ in the whole ball. Letting $\varepsilon$ tend
+to zero gives $w\le h$.
+
+To get the mean value inequality, [`P.M44922 18–72`](../Edition/P/Hyperbolicity/S/SubMeanValueFromTestFunctions.lean#L23-L77)
+takes a polynomial $P$ with $P\ge w$ on the closed unit ball and a radius $0<t<1$. It replaces $P$ by the harmonic polynomial
+$h$ with the same values on the sphere of radius $t$. The comparison at the centre gives
+$w(0)\le h(0)$, and $h(0)$ is the average of $P$ over that sphere. Integrating over $t$ bounds
+$w(0)$ by the average of $P$ over the unit ball, for every such $P$. Since $w$ is upper
+semicontinuous, these polynomials come close enough to $w$ for
+[the bound to pass to the average of $w$](../Edition/P/Hyperbolicity/P/PolynomialMajorantIntegral.lean#L82-L86).
+
 ## Reading the originals
 
 Use parts 1, 2, 6 and 7 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [inventory command](../CONTRIBUTING.md#trace-the-mathematics) to compare the finite products, finite fibers and final contradiction.

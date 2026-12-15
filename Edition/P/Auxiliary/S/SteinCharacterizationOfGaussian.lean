@@ -1,7 +1,22 @@
 /- Reading edition
-Introduces bounded measurable functions and Stein test functions with Lipschitz
-derivatives, proves Taylor and Stein error bounds for sums of variables, and characterizes
-centred Gaussian laws through the Stein identity on characteristic functions.
+P.M26168 · How does ∫ x f(x) dμ = c ∫ f′(x) dμ identify a Gaussian?
+
+A SteinTest is a bounded f with bounded derivative f′ such that |f′(x) − f′(y)| ≤ L|x − y|. The
+module bounds the error in the identity for sums, then shows that the exact identity forces a
+probability measure μ with finite mean to be the centred Gaussian of variance c.
+
+Sums (source lines 65–129). Let S = ∑ Xⱼ and V = S − Xⱼ. Taylor's formula bounds
+f(V + Xⱼ) − f(V) − Xⱼ f′(V) by L Xⱼ². Multiply by Xⱼ and integrate. The hypotheses remove
+∫ Xⱼ f(V) and turn ∫ Xⱼ² f′(V) into cⱼ ∫ f′(V). Going back from f′(V) to f′(S) costs at most
+L cⱼ ∫ |Xⱼ|. So ∫ S f(S) and (∑ cⱼ) ∫ f′(S) differ by at most L ∑ (∫ |Xⱼ|³ + cⱼ ∫ |Xⱼ|).
+P.M95866 applies this to p²ᴺ copies of each summand, scaled by p⁻ᴺ. The bound then carries a
+factor p⁻ᴺ. It holds for every N, so the identity is exact.
+
+Gaussian law (lines 132–191). Let φ(s) = ∫ exp(isx) dμ. The finite mean allows differentiation
+under the integral, which gives φ′(s) = i ∫ x exp(isx) dμ. The tests cos(sx) and sin(sx) turn
+the factor x into c · is, so φ′(s) = −c s φ(s) (lines 146–170). Therefore φ(s) exp(cs²/2) has
+derivative 0. It equals 1 at s = 0, so φ(s) = exp(−cs²/2), and the characteristic function
+determines μ (lines 172–191). No test other than sines and cosines is used.
 -/
 
 module

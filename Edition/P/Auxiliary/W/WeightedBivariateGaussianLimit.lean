@@ -120,7 +120,7 @@ theorem SystemTransform.VanishingWeights.weighted_planar_central_limit {W : ℕ 
       MomentConvergence.integral_linear_combination_sq h2, ← hp, ← hpq, ← hqr]
     ring
   have hProdLaw := MomentConvergence.tendsto_integral_of_charFunDual (ν := fun i => (W i).extendedGroupLaw μ)
-    (basePoint5 := MomentConvergence.gaussianPair p q r) fun L => by
+    (weakLimit := MomentConvergence.gaussianPair p q r) fun L => by
       rw [MomentConvergence.charFunDual_gaussianPair, ← hSecondMoment L]
       exact tendsto_char_fun_dual_weighted_sum hW h2 h0 L
   rw [← MomentConvergence.integral_gaussianPair p q r hf]
