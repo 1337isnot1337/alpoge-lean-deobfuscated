@@ -12,7 +12,7 @@ set_option maxSynthPendingDepth 3
 
 noncomputable section
 namespace SupplementaryConditions.LinearVojtaBound
-open MvPolynomial NumberField Filter IntermediateField BoundContext E291425
+open MvPolynomial NumberField Filter IntermediateField BoundContext ArithmeticBackground
 open ArithmeticCore.V.Vojta (Bounded2)
 
 theorem eventually_bounded9 {σ : Type} (P : MvPolynomial σ ℤ) : ∀ᶠ g in atTop, ∀ g', g ≤ g' → Bounded2 g' P :=

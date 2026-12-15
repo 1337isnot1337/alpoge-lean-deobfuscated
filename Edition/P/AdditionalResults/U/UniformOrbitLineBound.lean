@@ -10,7 +10,7 @@ set_option maxSynthPendingDepth 3
 namespace SupplementaryConditions.TraceForms
 open MvPolynomial hiding funext
 open Module TwoEmbeddingInterpolation
-open E291425 (Qbar ArithmeticCompatibleForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 noncomputable section
 variable {L I : Type} [Field L]
 

@@ -13,7 +13,7 @@ namespace SupplementaryConditions.TraceForms
 open MvPolynomial hiding funext
 open Module
 open Filter hiding map map_map map_id map_one map_mul map_add map_zero map_injective map_neg map_inv map_div map_smul
-open E291425 (Qbar ArithmeticCompatibleForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 noncomputable section
 
 theorem eventually_imp_of_eventually_imp {p q : ℕ → Prop} (h : (∀ᶠ n in hyperfilterNat, p n) → ∀ᶠ n in hyperfilterNat, q n) : ∀ᶠ n in hyperfilterNat, p n → q n :=

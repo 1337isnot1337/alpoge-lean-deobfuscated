@@ -11,7 +11,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace SupplementaryConditions.K
 open MvPolynomial Module
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open BoundContext (defectIdeal Over maxValuation2)
 
 def EffectiveMinimalPrimeCount : Prop := ∀ (ι : Type) [Fintype ι], ∃ c ≤ SupplementaryConsequences.Q.T 20 (Fintype.card ι), ∀ (T : ℕ) (S : Set (MvPolynomial ι Qbar)), 2 ≤ T → filtrationScore S T →
@@ -35,7 +35,7 @@ def EffectiveGenericPairWitness : Prop := ∀ N, ∃ c ≤ SupplementaryConseque
   q.totalDegree ≤ T ^ c ∧ q'.totalDegree ≤ T ^ c ∧ ∀ a b : Fin N → Qbar, On2 S (Sum.elim a b) → eval a q ≠ 0 → eval b q' ≠ 0 →
     ∃ (Ω : Type) (_ : Field Ω) (_ : Algebra Qbar Ω) (_ : IsAlgClosed Ω) (ξ η : Fin N → Ω), AlgIndependent ξ ∧ AlgIndependent η ∧
       On2 S (Sum.elim ξ η) ∧ defectIdeal Qbar (Sum.elim ξ η) ≤ defectIdeal Qbar (Sum.elim a b)
-def SharpDegreeBound : Prop := ∀ N, ∃ c ≤ SupplementaryConsequences.Q.T 20 N, ∀ (T : ℕ) (S : Set (BinaryPolynomial2 N)) (Φ : E291425.HomogeneousSelfMap Qbar N) (Ω : Type) [Field Ω] [Algebra Qbar Ω]
+def SharpDegreeBound : Prop := ∀ N, ∃ c ≤ SupplementaryConsequences.Q.T 20 N, ∀ (T : ℕ) (S : Set (BinaryPolynomial2 N)) (Φ : ArithmeticBackground.HomogeneousSelfMap Qbar N) (Ω : Type) [Field Ω] [Algebra Qbar Ω]
   [IsAlgClosed Ω] (ξ η : Fin N → Ω) (E : IntermediateField Qbar Ω), 2 ≤ T → filtrationScore S T → den Φ η ≠ 0 →
   Top S (Sum.elim ξ (act2 Φ η)) → (∀ l, ξ l ∈ E) → (∀ x ∈ E, IsAlgebraicOverAdjoin3 Qbar ξ x) →
   (∀ l, η l ∈ E ⊔ IntermediateField.adjoin Qbar (Set.range (act2 Φ η))) → (∃ l, ¬ IsAlgebraicOverAdjoin3 Qbar ξ (act2 Φ η l)) → Φ.d ≤ T ^ c
@@ -48,12 +48,12 @@ def EffectiveMacaulayRepresentation : Prop := ∀ N, ∃ c ≤ SupplementaryCons
   ∀ (m : ℕ) (G : MvPolynomial (Fin (N + 1)) K), s ^ c ≤ m → G.IsHomogeneous (m + s) →
     ∃ A : Fin (N + 1) → MvPolynomial (Fin (N + 1)) K, (∀ i, (A i).IsHomogeneous m) ∧ G = ∑ i, A i * F i
 def EffectiveDistanceSpecialization : Prop := ∀ N, ∃ c ≤ SupplementaryConsequences.Q.T 40 N, ∀ E p₀ D θ (μ : AdelicMeasure E p₀ D θ) [FiniteDimensional ℚ E]
-  (Φ Φ' : E291425.HomogeneousSelfMap Qbar N) (Ω : Type) [Field Ω] [Algebra Qbar Ω] (ξ η : Fin N → Ω) (R : ℕ) (H β₀ : ℝ) (cc : μ.X → Qbar) ψ B,
+  (Φ Φ' : ArithmeticBackground.HomogeneousSelfMap Qbar N) (Ω : Type) [Field Ω] [Algebra Qbar Ω] (ξ η : Fin N → Ω) (R : ℕ) (H β₀ : ℝ) (cc : μ.X → Qbar) ψ B,
   2 ≤ R → R ^ c ≤ Φ.d → Φ'.d = Φ.d → finrank ℚ E ≤ R → 1 ≤ H → H ≤ θ * R → AlgIndependent ξ → IsRationalOver E R ψ B → aeval η B ≠ 0 →
   denseSpecializations ξ η (Φ.d ^ c) (fun a b => Condition Φ H a ∧ Condition Φ' H b ∧ μ.pairDistance cc ψ a b ≤ β₀) → ∃ q : BinaryPolynomial2 N, q.totalDegree ≤ Φ.d ^ c ∧
     aeval (Sum.elim ξ η) q ≠ 0 ∧ ∀ a b, defectIdeal Qbar (Sum.elim ξ η) ≤ defectIdeal Qbar (Sum.elim a b) → eval (Sum.elim a b) q ≠ 0 →
       Condition Φ H a → Condition Φ' H b → μ.pairDistance cc ψ a b ≤ β₀ + 1 / R
-def EffectiveHeightSpecialization : Prop := ∀ N, ∃ c ≤ SupplementaryConsequences.Q.T 40 N, ∀ (S : Set (BinaryPolynomial2 N)) (Φ Φ' : E291425.HomogeneousSelfMap Qbar N) (Ω : Type) [Field Ω] [Algebra Qbar Ω]
+def EffectiveHeightSpecialization : Prop := ∀ N, ∃ c ≤ SupplementaryConsequences.Q.T 40 N, ∀ (S : Set (BinaryPolynomial2 N)) (Φ Φ' : ArithmeticBackground.HomogeneousSelfMap Qbar N) (Ω : Type) [Field Ω] [Algebra Qbar Ω]
   (ξ η : Fin N → Ω) (R : ℕ) (U h₀ : ℝ), 2 ≤ R → R ^ c ≤ Φ.d → Φ'.d = Φ.d → 1 ≤ U → 0 ≤ h₀ → filtrationScore S R → Top S (Sum.elim ξ η) →
   AlgIndependent ξ → (∀ l, IsAlgebraicOverAdjoin3 Qbar ξ (η l)) →
   denseSpecializations ξ η (Φ.d ^ c) (fun a b => HeightNondecreasing Φ U a ∧ HeightNondecreasing Φ' U b ∧ projLogHeight (act2 Φ a) ≤ U ∧ ∀ l, logHeightOne (act2 Φ' b l) ≤ h₀) →

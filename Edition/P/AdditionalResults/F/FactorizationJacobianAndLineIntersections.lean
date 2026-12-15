@@ -7,7 +7,7 @@ rigidity of lifts, and finiteness of binary form roots and line–curve intersec
 import P.AdditionalResults.P.PlaceOrdersOfProjectivePointsAndCurves
 import P.AdditionalResults.D.DerivationsAndCanonicalDegree
 
-namespace E291425
+namespace ArithmeticBackground
 open MvPolynomial Matrix
 variable {k : Type} [Field k] {N : ℕ}
 
@@ -180,4 +180,4 @@ theorem line_meets_curve_finitely {U : ArithmeticCompatibleForms k 2} (hU : Coor
   rw [e, ← aeval_eq_eval, aeval_smul_of_is_homogeneous hU.2, aeval_eq_eval] at h
   exact (mul_eq_zero.1 h).resolve_left (pow_ne_zero _ hs)
 
-end E291425
+end ArithmeticBackground

@@ -7,7 +7,7 @@ import P.AdditionalResults.P.ProjectiveDynamicsUniformityReduction
 set_option autoImplicit false
 
 namespace DerivationHeights.IsDeterministic
-open Filter BoundContext E291425 ENNReal Matrix BoundContext.InfiniteDepthScaling
+open Filter BoundContext ArithmeticBackground ENNReal Matrix BoundContext.InfiniteDepthScaling
 noncomputable section
 
 theorem det_tensor_pow_eq_prod_det_pow {R : Type} [CommRing R] {r : ℕ} : ∀ (m : ℕ) (A : Fin m → Matrix (Fin r) (Fin r) R),

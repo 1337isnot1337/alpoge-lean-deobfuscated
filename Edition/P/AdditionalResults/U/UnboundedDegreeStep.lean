@@ -10,7 +10,7 @@ noncomputable section
 namespace SupplementaryConditions.TraceForms.U
 open MvPolynomial Matrix
 open Filter hiding map map_map map_id map_one map_mul map_add map_zero map_injective map_neg map_inv map_div map_smul
-open E291425 (Qbar ArithmeticCompatibleForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2 SpecializationProperty)
 open scoped Classical
 theorem unbounded_degree_step_holds : ChainDataFromCountBound := fun hInput hAux hCoprime30 δ S f hf u => by
@@ -129,7 +129,7 @@ theorem unbounded_degree_step_holds : ChainDataFromCountBound := fun hInput hAux
     have hPowPull : ∀ v (A : ArithmeticCompatibleForms S.LimitAlgebraicClosure 2), (f.pow v).pull A = f.pull^[v] A := fun v => by
       induction v with
       | zero => exact f.pow_zero_pull
-      | succ v ih => exact fun A => (E291425.HomogeneousSelfMap.comp_pull _ _ A).trans (ih _)
+      | succ v ih => exact fun A => (ArithmeticBackground.HomogeneousSelfMap.comp_pull _ _ A).trans (ih _)
     refine card_preimage_bound S hf u (fun j => (ln j).mono fun _ => And.left) (fun v j n x => IsSingularPoint (bind₁ (S.ι n j)
       (S.specializePoly n (f.pull^[v] H))) x.rep) c₀ (fun v j => (hCoprime30 _ _ _ (fun n => S.prob n j) (hTendsto j) _ (coordDual_map_algebraMap (hPullClosed v h)) (hs v).1).2
         (squarefree_map_algebraMap (hPowPull v H ▸ q v))) (fun v j => ?_) j

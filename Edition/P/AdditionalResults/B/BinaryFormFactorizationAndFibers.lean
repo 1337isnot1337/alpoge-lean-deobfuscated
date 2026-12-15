@@ -10,7 +10,7 @@ noncomputable section
 namespace SupplementaryConditions.TraceForms.U
 open MvPolynomial Matrix
 open Filter hiding map map_map map_id map_one map_mul map_add map_zero map_injective map_neg map_inv map_div map_smul
-open E291425 (Qbar ArithmeticCompatibleForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2 SpecializationProperty)
 open scoped Classical
 open Projectivization (mk)

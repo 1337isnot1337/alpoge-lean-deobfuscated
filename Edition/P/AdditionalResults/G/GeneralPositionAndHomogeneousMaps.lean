@@ -17,7 +17,7 @@ open Module (finrank)
 variable {K L : Type} [Field K] [Field L] {N e e' k l m : ℕ} {X Y : Set (CoordSpace K N)}
 
 theorem eval_smul_of_isHomogeneous2 {σ : Type} {G : MvPolynomial σ K} (h : G.IsHomogeneous m) (c : K) (x : σ → K) :
-    eval (c • x) G = c ^ m * eval x G := E291425.aeval_smul_of_is_homogeneous h c x
+    eval (c • x) G = c ^ m * eval x G := ArithmeticBackground.aeval_smul_of_is_homogeneous h c x
 theorem eval_compose {σ τ : Type} (F : σ → MvPolynomial τ K) (G : MvPolynomial σ K) (x : τ → K) :
     eval x (bind₁ F G) = eval (fun i => eval x (F i)) G := eval₂Hom_bind₁ _ _ _ _
 theorem eval_map_comp2 {σ : Type} (s : K →+* L) (G : MvPolynomial σ K) (x : σ → K) : eval (s ∘ x) (map s G) = s (eval x G) := by
@@ -94,11 +94,11 @@ theorem exists_homogeneous_span_coeffs {σ ι : Type} [Fintype ι] {F : ι → M
     ∃ q : ι → MvPolynomial σ K, (∀ i, (q i).IsHomogeneous m) ∧ ∑ i, q i * F i = G := by
   obtain ⟨p, hp⟩ := Ideal.mem_span_range_iff_exists_fun.1 v
   refine ⟨fun i => homogeneousComponent m (p i), fun i => homogeneousComponent_isHomogeneous _ _, ?_⟩
-  have h2 := congrArg (fun A => (E291425.homogeneousComponentSeries A).coeff (m + e)) hp
-  simp only [E291425.component_series_of_homogeneous u, Polynomial.coeff_C_mul_X_pow, if_true] at h2
+  have h2 := congrArg (fun A => (ArithmeticBackground.homogeneousComponentSeries A).coeff (m + e)) hp
+  simp only [ArithmeticBackground.component_series_of_homogeneous u, Polynomial.coeff_C_mul_X_pow, if_true] at h2
   rw [← h2, map_sum, Polynomial.finsetSum_coeff]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [map_mul, E291425.component_series_of_homogeneous (h i), ← mul_assoc, Polynomial.coeff_mul_X_pow, Polynomial.coeff_mul_C, E291425.coeff_component_series]
+  rw [map_mul, ArithmeticBackground.component_series_of_homogeneous (h i), ← mul_assoc, Polynomial.coeff_mul_X_pow, Polynomial.coeff_mul_C, ArithmeticBackground.coeff_component_series]
 namespace HomogeneousSelfMap
 variable (f : HomogeneousSelfMap K N e)
 theorem null : ∃ n, ∀ i, MvPolynomial.X i ^ n ∈ Ideal.span (Set.range f.F) := by
@@ -119,7 +119,7 @@ theorem arithmeticAction_smul_apply (c : K) (x : CoordSpace K N) : f.act2 (c •
 theorem eval_bind_eq_eval_arithmeticAction (G : ProjPolynomial K N) (x : CoordSpace K N) : eval x (bind₁ f.F G) = eval (f.act2 x) G := eval_compose _ _ _
 theorem bind_ne_zero_of_pos_degree (e0 : 0 < e) {G : ProjPolynomial K N} (h : G ≠ 0) : bind₁ f.F G ≠ 0 := fun z => by
   let s := algebraMap K (AlgebraicClosure K)
-  refine h (map_injective s s.injective (E291425.HomogeneousSelfMap.pull_injective ⟨fun i => MvPolynomial.map s (f.F i), e, e0,
+  refine h (map_injective s s.injective (ArithmeticBackground.HomogeneousSelfMap.pull_injective ⟨fun i => MvPolynomial.map s (f.F i), e, e0,
     fun i => (f.hom i).map s, fun y a => f.hTrivialZero y fun i => (eval_map _ _ _).symm.trans (a i)⟩ ?_))
   rw [map_zero, map_zero]
   exact (map_bind₁ _ _ _).symm.trans (by rw [z, map_zero])

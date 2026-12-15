@@ -13,7 +13,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupportingContext.ContainsSpecialLinear2
-open SupplementaryConditions MvPolynomial Module IntermediateField Filter BoundContext E291425 ENNReal
+open SupplementaryConditions MvPolynomial Module IntermediateField Filter BoundContext ArithmeticBackground ENNReal
 noncomputable section
 variable {ν : ℕ}
 

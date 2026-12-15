@@ -9,7 +9,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConditions.TraceForms
-open MvPolynomial IntermediateField E291425
+open MvPolynomial IntermediateField ArithmeticBackground
 open BoundContext (embed2)
 variable {κ Ω : Type} [Field κ] [Field Ω] [Algebra κ Ω] {x : Fin (2 + 1) → Ω}
 

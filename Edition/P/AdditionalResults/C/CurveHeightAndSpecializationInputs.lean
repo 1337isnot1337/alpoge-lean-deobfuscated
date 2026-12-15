@@ -14,7 +14,7 @@ import P.AdditionalResults.F.FiniteLogJacobianDerivativeBounds
 set_option autoImplicit false
 noncomputable section
 namespace PartialHomomorphisms
-open IntermediateField E291425 BoundContext UniformBounds2 GT Set NumberField Module Height
+open IntermediateField ArithmeticBackground BoundContext UniformBounds2 GT Set NumberField Module Height
 open Real (log posLog)
 section cmFieldPropertiesProof
 variable {k E F : Type} [Field k] [Field E] [Algebra k E] [Field F]
@@ -99,9 +99,9 @@ def ForAllLogFormData (q : ∀ (Ω R ι α : Type) [Field Ω] [Field R] [Algebra
 def LocalLogJacobianWitness : Prop := ForAllLogFormData fun Ω R _ _ _ _ _ _ _ n _ D J x j₀ m a => ∀ f, Log2 D J x m a f → ∀ A > 0, ∀ O, Over Ω O → ∃ u : Fin n → R, logJacobianDet2 D u ≠ 0 ∧
   (IsAdapted J O.valuation x → ∀ j, O.valuation (u j) = 1) ∧ O.valuation (f ^ A * x j₀) ≤ (maxValuation2 O a * O.valuation (logJacobianDet2 D u) ^ m) ^ A * maxValuation2 O x
 def LogFormSpecializationHeightBound : Prop := ForAllLogFormData fun Ω R _ _ _ _ _ _ _ _ z D J x _ m a => ∀ s (f : Fin s → R), (∀ i, Log2 D J x m a (f i)) → ∀ ε > (0 : ℝ), UniformCurveSpecialization Ω R fun C k E _ _ _ p h =>
-  (E291425.ht k (p ∘ f) : ℝ) ≤ m * count2 k J (p ∘ x) + E291425.ht k (p ∘ a) + ε * (E291425.ht k (p ∘ x) + ∑ i, indexWeight k (p (z i))) + C * (genus2 k E + h)
+  (ArithmeticBackground.ht k (p ∘ f) : ℝ) ≤ m * count2 k J (p ∘ x) + ArithmeticBackground.ht k (p ∘ a) + ε * (ArithmeticBackground.ht k (p ∘ x) + ∑ i, indexWeight k (p (z i))) + C * (genus2 k E + h)
 def LogGeneralTypeHeightBound : Prop := ForAllFieldExtensions fun Ω R _ _ _ => ∀ (ι : Type) [Fintype ι] (J : Set ι) (x : ι → R), (∃ j ∈ J, x j ≠ 0) → LogGeneralType Ω J x →
-  UniformCurveSpecialization Ω R fun C k E _ _ _ p h => E291425.ht k (p ∘ x) ≤ (C * (2 * genus2 k E + count2 k J (p ∘ x) - 2 + h) : ℕ)
+  UniformCurveSpecialization Ω R fun C k E _ _ _ p h => ArithmeticBackground.ht k (p ∘ x) ≤ (C * (2 * genus2 k E + count2 k J (p ∘ x) - 2 + h) : ℕ)
 def FullIndexGeneralTypeEquivalence : Prop := ForAllFieldExtensions fun Ω R _ _ _ => ∀ (ι : Type) [Fintype ι] [Nonempty ι] (x : ι → R), LogGeneralType Ω univ x ↔ GeneralType2 Ω R
 def HeightBoundReductions : Prop := AlgebraicSpecializationDegreeBound → (LogFormSpecializationHeightBound → LogFormHeightBound) ∧ (LogGeneralTypeHeightBound → HeightConductorBound)
 def HyperbolicityFromHeightBounds : Prop := GeneralTypeStableUnderBaseChange → GeneralTypeOpenSpecialization → FullIndexGeneralTypeEquivalence → LogGeneralTypeHeightBound → Hyperbolic2

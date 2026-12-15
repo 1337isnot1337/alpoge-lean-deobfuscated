@@ -9,7 +9,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open MvPolynomial IntermediateField Filter E291425 ENNReal
+open MvPolynomial IntermediateField Filter ArithmeticBackground ENNReal
 noncomputable section
 
 theorem InfiniteDepthScaling.exists_dehomogenized_point (σ : InfiniteDepthScaling) {t : ℕ} (s : Fin (t + 1) → σ.Q) (hs : ∀ a ∈ embed2 s, σ.Small2 a) (h0 : s 0 ≠ 0) :
@@ -19,7 +19,7 @@ theorem InfiniteDepthScaling.exists_dehomogenized_point (σ : InfiniteDepthScali
   refine ⟨(s 0)⁻¹ • s, inv_mul_cancel₀ h0, ?_, σ.height_smul_of_ne_zero2 s (inv_ne_zero h0), fun P m h => ?_, fun O h => ?_⟩
   · rintro _ ⟨i, j, rfl⟩
     exact hs _ ⟨i, j, mul_div_mul_left _ _ (inv_ne_zero h0)⟩
-  · rw [E291425.aeval_smul_of_is_homogeneous h, mul_right_comm, ← mul_pow, inv_mul_cancel₀ h0, one_pow, one_mul]
+  · rw [ArithmeticBackground.aeval_smul_of_is_homogeneous h, mul_right_comm, ← mul_pow, inv_mul_cancel₀ h0, one_pow, one_mul]
   · refine le_antisymm (Finset.sup_le fun a _ => ?_) (Finset.le_sup (f := fun a => O.valuation (s a)) (Finset.mem_univ 0))
     rw [← mul_inv_cancel_left₀ h0 (s a), map_mul]
     exact (congrArg _ (h a)).trans_le (mul_one _).le
@@ -95,7 +95,7 @@ theorem height_le_via_shifted_root_mass (hV : LinearVojtaBound) (t : ℕ) : ∃ 
       refine (congrArg (c.D i) ih).trans ?_
       simp [derivation_aeval_eq_sum_pderiv41, c.dual]
   obtain ⟨B, _, j, u, hb, hf⟩ := c.frames hV hz (fun _ : Unit => aeval c.s β) (fun _ => m) (fun _ => by
-    rw [zpow_natCast, div_eq_inv_mul, ← inv_pow, ← E291425.aeval_smul_of_is_homogeneous hβ]
+    rw [zpow_natCast, div_eq_inv_mul, ← inv_pow, ← ArithmeticBackground.aeval_smul_of_is_homogeneous hβ]
     exact aeval_mem_intermediateField4 _ (fun i => c.rangeSubset ⟨i, 0, (div_eq_inv_mul _ _).symm⟩) β) β.totalDegree
   have pos : ∀ O : ValuationSubring σ.Q, 0 < O.valuation (z.val (c.s 0)) ∧ 0 < maxValuation2 O (z.val ∘ c.s) := fun O =>
     have p := zero_lt_iff.2 ((map_ne_zero O.valuation).2 h0)

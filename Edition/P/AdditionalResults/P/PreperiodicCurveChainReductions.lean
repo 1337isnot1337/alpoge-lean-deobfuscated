@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConditions
-open MvPolynomial Module E291425 Matrix
+open MvPolynomial Module ArithmeticBackground Matrix
 noncomputable section
 variable {K : Type} [Field K] {δ : ℕ}
 

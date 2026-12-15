@@ -9,7 +9,7 @@ import P.AdditionalResults.M.MinimalPoleFunctionsUnderExtensions
 set_option autoImplicit false
 
 namespace SupplementaryConditions.C
-open E291425 MvPolynomial
+open ArithmeticBackground MvPolynomial
 noncomputable section
 variable {k : Type} [Field k] [IsAlgClosed k] [CharZero k]
 
@@ -59,7 +59,7 @@ theorem not_defined_over_base (P : CoordinateFamily k 2) (c : P.Φ) (x : Fin 3 �
   rw [map_div₀, div_eq_inv_mul, ← eq_inv_of_mul_eq_one_left ((congrFun e P.b).symm.trans P.one)]
   exact congrFun e i
 
-theorem nonempty_over_of_dvd_pull (f : E291425.HomogeneousSelfMap k 2) {P' P : CoordinateFamily k 2} (h : P'.H ∣ f.pull P.H) : Nonempty (Over f P' P) := by
+theorem nonempty_over_of_dvd_pull (f : ArithmeticBackground.HomogeneousSelfMap k 2) {P' P : CoordinateFamily k 2} (h : P'.H ∣ f.pull P.H) : Nonempty (Over f P' P) := by
   obtain ⟨φ, a, b⟩ := hom P (algebraMap k P'.Φ) (f.map_mem2 P'.y) ((f.aeval_pull _ _).symm.trans
     ((P'.homogeneous_aeval_eq_zero_iff (f.pull_is_homogeneous P.curveEq_isForm.2)).2 h)) fun c x e => by
       have n := f.eval_ne_zero P'.coords_ne_zero2

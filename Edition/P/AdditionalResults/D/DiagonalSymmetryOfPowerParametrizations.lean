@@ -10,7 +10,7 @@ set_option maxSynthPendingDepth 3
 set_option linter.unusedSectionVars false
 
 namespace SupplementaryConditions.TailControl
-open MvPolynomial IntermediateField E291425 Matrix SupplementaryConditions.TraceForms
+open MvPolynomial IntermediateField ArithmeticBackground Matrix SupplementaryConditions.TraceForms
 open SupplementaryConditions.W (coeffMap5 mapAut_up_comm isMember_mapAut eval_comp_mapAut eval_pullback baseChange11 map_form_and_totalDegree)
 noncomputable section
 def ParametrizationQuotientProperty : Prop := ∀ (K : Type) [Field K] [IsAlgClosed K] m (ι : Fin 3 → ArithmeticCompatibleForms K 1) q, pairConsistencyIndicator m ι q → ∃ (A B : ArithmeticCompatibleForms K 2) (n : ℕ),

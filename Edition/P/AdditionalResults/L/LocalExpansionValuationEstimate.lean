@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupportingContext.ContainsSpecialLinear2
-open SupplementaryConditions MvPolynomial Module IntermediateField Filter BoundContext E291425 ENNReal
+open SupplementaryConditions MvPolynomial Module IntermediateField Filter BoundContext ArithmeticBackground ENNReal
 noncomputable section
 variable {ν : ℕ}
 
@@ -50,7 +50,7 @@ theorem trivialAbelianVariety {L : Type} [Field L] [IsAlgClosed L] [CharZero L] 
     have : ∀ a, eval x (Φ a) = 0 := fun a => by simpa [hb, e] using InfiniteDepthScaling.valuation_le_sup_valuation O (fun a => eval x (Φ a)) a
     simpa [this, x0] using congrArg (eval x) (h 0)
   have e2 : ∀ a, ((aeval (fun a => x' a / x' c) (Ψ a) : adjoin κ _) : L) = (x c)⁻¹ ^ s * eval x (Φ a) := fun a => by
-    refine (comp_aeval_apply _ (val _) _).trans (.trans ?_ (E291425.aeval_smul_of_is_homogeneous (hom a) (x c)⁻¹ x))
+    refine (comp_aeval_apply _ (val _) _).trans (.trans ?_ (ArithmeticBackground.aeval_smul_of_is_homogeneous (hom a) (x c)⁻¹ x))
     rw [← hΨ, aeval_map_algebraMap]
     exact congrArg (aeval · _) (funext fun i => by simp [e1, div_eq_inv_mul])
   have eq : (O.comap (algebraMap (adjoin κ (Set.range fun a : Fin ν => x a.succ)) L)).valuation.IsEquiv

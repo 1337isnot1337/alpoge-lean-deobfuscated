@@ -10,7 +10,7 @@ import P.AdditionalResults.S.ShiftAutomorphismsAndCramerRelations
 
 set_option autoImplicit false
 namespace ValuationHeights3.P
-open MvPolynomial IntermediateField BoundContext E291425 Matrix DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta
+open MvPolynomial IntermediateField BoundContext ArithmeticBackground Matrix DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta
 open Fintype (card)
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 noncomputable section

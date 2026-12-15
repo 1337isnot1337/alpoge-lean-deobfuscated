@@ -15,7 +15,7 @@ end ValuationHeights3.P
 namespace DynamicalHeightDescent.P
 open ValuationHeights3 ValuationHeights3.P ValuationHeights3.P.Specialize
 variable [HeightEliminationData]
-open MvPolynomial IntermediateField BoundContext E291425 Matrix DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta
+open MvPolynomial IntermediateField BoundContext ArithmeticBackground Matrix DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta
 open Fintype (card)
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 noncomputable section

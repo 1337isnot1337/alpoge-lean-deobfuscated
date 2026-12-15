@@ -15,7 +15,7 @@ set_option linter.deprecated false
 
 namespace CanonicalHeights2.P.HomogeneousCoordinateChanges
 open MvPolynomial hiding funext
-open Filter BoundContext E291425 Matrix DerivationHeights
+open Filter BoundContext ArithmeticBackground Matrix DerivationHeights
 noncomputable section
 variable {K L τ : Type} [Field K] [Field L] [Algebra K L] {M : ℕ}
 

@@ -7,7 +7,7 @@ import P.AdditionalResults.C.CurveHeightAndSpecializationInputs
 set_option autoImplicit false
 noncomputable section
 namespace PartialHomomorphisms.DivisorRankLowerBound
-open IntermediateField E291425
+open IntermediateField ArithmeticBackground
 variable {k E : Type} [Field k] [Field E] [Algebra k E]
 def divisorSpace (A : IndexSet k E → ℤ) : Submodule k E where
   carrier := {f | ∀ v : IndexSet k E, v.OrderGE f (-A v)}
@@ -86,7 +86,7 @@ theorem exists_nonzero_vanishing_away_from_poles {t : E} (ht : Transcendental k 
   | single w n =>
     by_cases q : w.OrderGE t 0
     · obtain ⟨c, hc⟩ := w.exists_const_order_sub_ge_one q
-      refine ⟨(t - algebraMap k E c) ^ n, pow_ne_zero _ (sub_ne_zero.2 (E291425.transcendental_iff_ne_algebra_map.1 ht c)), fun v u => ?_⟩
+      refine ⟨(t - algebraMap k E c) ^ n, pow_ne_zero _ (sub_ne_zero.2 (ArithmeticBackground.transcendental_iff_ne_algebra_map.1 ht c)), fun v u => ?_⟩
       by_cases e : w = v
       · subst e
         exact (hc.pow n).mono (by simp)

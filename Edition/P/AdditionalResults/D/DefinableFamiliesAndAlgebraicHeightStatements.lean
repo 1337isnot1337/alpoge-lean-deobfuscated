@@ -12,7 +12,7 @@ set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConsequences.C
 open MvPolynomial ArithmeticCore.V.Vojta ArithmeticCore.HeightGrowth
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open BoundContext (algebraicTupleLogHeight)
 open Fintype (card)
 noncomputable section

@@ -10,7 +10,7 @@ import P.AdditionalResults.D.DynamicalHeightAndTorsionBounds
 set_option autoImplicit false
 
 namespace SupplementaryConditions.C
-open E291425 MvPolynomial TwoEmbeddingInterpolation
+open ArithmeticBackground MvPolynomial TwoEmbeddingInterpolation
 noncomputable section
 variable {K : Type} [Field K] [NumberField K]
 
@@ -102,7 +102,7 @@ theorem eq_smul_of_valuations_eq {Φ : Type} [Field Φ] [Algebra k Φ] [OneVaria
   exact ⟨c, fun s => div_ne_zero a0 base_specialization (by rw [e, s, map_zero]), by rw [← e, div_mul_cancel₀ _ base_specialization]⟩
 end
 
-variable {P P' : CoordinateFamily (PrimeFieldClosure K) 2} {f : E291425.HomogeneousSelfMap (PrimeFieldClosure K) 2}
+variable {P P' : CoordinateFamily (PrimeFieldClosure K) 2} {f : ArithmeticBackground.HomogeneousSelfMap (PrimeFieldClosure K) 2}
 theorem Invariant2.reg2 {O : IndexSet (PrimeFieldClosure K) P.Φ} (hO : Invariant2 P O) {σ : PrimeFieldClosure K ≃ₐ[K] PrimeFieldClosure K} {τ : P.Φ →+* P.Φ} (t : AuxiliaryBounds P σ τ) {y : P.Φ}
     (h : weightedSimplex O y) : weightedSimplex O (τ y) := fun v hWitness => h (t.bracket2 v) fun e => hWitness (IndexSet.eq_of_regular_imp_regular fun u hu => by
   obtain ⟨u, rfl⟩ := t.surjective4 u

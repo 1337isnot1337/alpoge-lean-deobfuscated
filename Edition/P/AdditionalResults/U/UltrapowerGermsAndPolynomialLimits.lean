@@ -9,7 +9,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConditions.TraceForms.PairConsistency
-open MvPolynomial Filter E291425
+open MvPolynomial Filter ArithmeticBackground
 noncomputable section
 variable {L τ τ' : Type} [Field L]
 

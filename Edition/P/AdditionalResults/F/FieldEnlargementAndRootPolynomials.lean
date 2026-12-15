@@ -11,7 +11,7 @@ import P.AdditionalResults.L.LogHeightAndDeterminantBounds
 set_option autoImplicit false
 
 namespace DynamicalHeightDescent.Presentation2
-open Matrix NumberField MvPolynomial BoundContext E291425 SupplementaryConsequences Height Sum ArithmeticCore ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2 ValuationHeights3.SymbolSet
+open Matrix NumberField MvPolynomial BoundContext ArithmeticBackground SupplementaryConsequences Height Sum ArithmeticCore ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2 ValuationHeights3.SymbolSet
 export ValuationHeights3.SymbolSet (shiftDerivation truncatedAnnihilator size2 place_le_one_of_isIntegral bounded_of_le9 bounded_C_of_natAbs_le2 boxFinset hDistLe6 expansionSize)
 open Fintype (card)
 open Module (finrank)

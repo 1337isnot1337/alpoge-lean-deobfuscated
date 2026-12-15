@@ -10,7 +10,7 @@ import P.AdditionalResults.P.PreperiodicPointsAndCurveFamilies
 set_option autoImplicit false
 
 namespace SupportingContext.DegreeBalance
-open MvPolynomial Module E291425 SupplementaryConditions SupplementaryConditions.C
+open MvPolynomial Module ArithmeticBackground SupplementaryConditions SupplementaryConditions.C
 noncomputable section
 variable {K : Type} [Field K] [NumberField K] {δ : ℕ}
 

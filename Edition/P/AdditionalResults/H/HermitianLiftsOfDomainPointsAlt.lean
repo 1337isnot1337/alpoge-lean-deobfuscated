@@ -9,7 +9,7 @@ import P.AdditionalResults.C.CoordinateFieldsAndTranscendenceDegree
 set_option autoImplicit false
 
 namespace ValuationHeights3.M.P
-open MvPolynomial IntermediateField BoundContext E291425 DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta SupplementaryConsequences.B.Z ValuationHeights3.M.K
+open MvPolynomial IntermediateField BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta SupplementaryConsequences.B.Z ValuationHeights3.M.K
 open SupplementaryConsequences.C (left_supplement_of_base)
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 

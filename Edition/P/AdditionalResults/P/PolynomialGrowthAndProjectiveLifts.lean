@@ -13,7 +13,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace SupplementaryConditions.T
 open SupplementaryConditions.K
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open MvPolynomial hiding funext
 open Matrix
 open Module (finrank)
@@ -70,7 +70,7 @@ theorem adapted_affine_eval_ne_zero [CharZero L] (s : K →+* L) {A : MvPolynomi
   (adapted_eval_ne_zero s a (b n)).mono le_rfl subset_rfl fun x _ z w =>
     affine_map_comp s x ▸ right_ne_zero_of_mul (c (s ∘ x) ((map_ne_zero s).2 w) ▸ z)
 section
-variable {σ : K →+* Qbar} {f : HomogeneousSelfMap K N e} {g : E291425.HomogeneousSelfMap Qbar N}
+variable {σ : K →+* Qbar} {f : HomogeneousSelfMap K N e} {g : ArithmeticBackground.HomogeneousSelfMap Qbar N}
 theorem exists_lift12 (σ : K →+* Qbar) (f : HomogeneousSelfMap K N e) (h : 0 < e) : ∃ g, Lift σ f g :=
   ⟨⟨(f.map σ).F, e, h, (f.map σ).hom, fun _ a => by_contra fun n => (f.map σ).arithmeticAction_ne_zero n (funext a)⟩, rfl, fun _ => rfl⟩
 theorem lift_apply_comp (h : Lift σ f g) (x : CoordSpace K N) : g.map_mem2 (σ ∘ x) = σ ∘ f.act2 x :=

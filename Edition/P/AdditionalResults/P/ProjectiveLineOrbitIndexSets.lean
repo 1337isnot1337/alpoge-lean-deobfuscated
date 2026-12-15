@@ -9,7 +9,7 @@ import P.AdditionalResults.O.OrbitZeroSetProgressionStatements
 set_option autoImplicit false
 
 namespace SupplementaryContext
-open E291425
+open ArithmeticBackground
 
 def MultihomogeneousOrbitZeroSetProperty : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι] (d : ι → ℕ) (f : ∀ i, ProjectiveEndomorphism 1 (d i))
   (x : ι → Fin 2 → Qbar) (W : Set (MvPolynomial (ι × Fin 2) Qbar)), (∀ i, 2 ≤ d i) → (∀ i, x i ≠ 0) →

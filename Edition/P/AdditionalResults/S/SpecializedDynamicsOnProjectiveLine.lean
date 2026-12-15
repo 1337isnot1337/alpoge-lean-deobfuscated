@@ -14,10 +14,10 @@ noncomputable section
 namespace SupplementaryConditions.TraceForms.U
 open MvPolynomial Matrix
 open Filter hiding map map_map map_id map_one map_mul map_add map_zero map_injective map_neg map_inv map_div map_smul
-open E291425 (Qbar ArithmeticCompatibleForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2 SpecializationProperty)
 open scoped Classical
-variable {δ : ℕ} (S : DescentSequence δ) {f : E291425.HomogeneousSelfMap S.LimitAlgebraicClosure 2}
+variable {δ : ℕ} (S : DescentSequence δ) {f : ArithmeticBackground.HomogeneousSelfMap S.LimitAlgebraicClosure 2}
 def exists_fin_range_cover_of_encard_le (n : ℕ) (j : ℤ) : ℕ := (S.d n).C.e (S.level2 n j)
 def specializedSelfMap (n : ℕ) (j : ℤ) : SupplementaryConditions.HomogeneousSelfMap Qbar 1 (exists_fin_range_cover_of_encard_le S n j) := ((S.d n).C.φ (S.level2 n j)).map (S.d n).σ
 theorem exists_power_series_correction (hf : S.isLimitMap f) (j : ℤ) : ∀ᶠ n in hyperfilterNat, 0 < exists_fin_range_cover_of_encard_le S n j ∧ exists_fin_range_cover_of_encard_le S n j ≤ δ ^ 2 ∧ exists_fin_range_cover_of_encard_le S n j * S.m n (j + 1) = δ * S.m n j ∧
@@ -39,7 +39,7 @@ theorem eventually_pull_bind_eq_C_mul (hf : S.isLimitMap f) (j : ℤ) {A : Arith
   filter_upwards [exists_power_series_correction S hf j, S.specialize_bind f.F A] with n ⟨_, _, _, c, c0, e⟩ b
   refine ⟨c ^ d, pow_ne_zero _ c0, ?_⟩
   rw [show S.specializePoly n (f.pull A) = _ from b, bind₁_bind₁, bind₁_bind₁, funext e, map_pow]
-  exact E291425.aeval_smul_of_is_homogeneous (S.specialize_isHomogeneous h n) (C c) _
+  exact ArithmeticBackground.aeval_smul_of_is_homogeneous (S.specialize_isHomogeneous h n) (C c) _
 theorem hundred_le_lam (hf : S.isLimitMap f) (u : S.TendsToInfinity) (j : ℤ) : ∀ K, ∀ᶠ n in hyperfilterNat, K ≤ S.m n j := by
   have := S.two
   induction j using Int.induction_on with
@@ -59,14 +59,14 @@ theorem aeval_eq_zero_iff_eventually_eval_bind {j : ℤ} {a : Place2} {A : Arith
 theorem eventually_residue_map_at (j : ℤ) (a : Place2) : ∀ᶠ n in hyperfilterNat, (S.φ j a).at n = applyMap (specializedSelfMap S n j) (a.at n) := eventually_out_coe _
 theorem action_eq_iff_eventually {j : ℤ} {a b : Place2} : S.φ j a = b ↔ ∀ᶠ n in hyperfilterNat, applyMap (specializedSelfMap S n j) (a.at n) = b.at n :=
   germ_eq_iff_eventually.trans (eventually_congr ((eventually_residue_map_at S j a).mono fun _ h => Eq.congr_left h))
-theorem eventually_specialize_jacobian (f : E291425.HomogeneousSelfMap S.LimitAlgebraicClosure 2) : ∀ᶠ n in hyperfilterNat, S.specializePoly n f.base_scale_input = (of fun i j => pderiv j (S.specializePoly n (f.F i))).det := by
+theorem eventually_specialize_jacobian (f : ArithmeticBackground.HomogeneousSelfMap S.LimitAlgebraicClosure 2) : ∀ᶠ n in hyperfilterNat, S.specializePoly n f.base_scale_input = (of fun i j => pderiv j (S.specializePoly n (f.F i))).det := by
   choose P hP using fun i => exists_lift_poly (map (algebraMap S.LimitAlgebraicClosure Q) (f.F i))
   filter_upwards [slice_map_coe (of fun i j => pderiv j (P i)).det, eventually_all.2 fun i => slice_map_coe (P i)] with n a b
   rw [map_jacobian_det, map_jacobian_det] at a
   simp only [hP] at a b
   simp only [← b] at a
   exact (congrArg (composeLeft n) (map_jacobian_det _ f.F)).trans a
-theorem exists_finite_field_of_definition (f : E291425.HomogeneousSelfMap S.LimitAlgebraicClosure 2) (A B : ArithmeticCompatibleForms S.LimitAlgebraicClosure 2) : ∃ s : Finset Q, ∀ u,
+theorem exists_finite_field_of_definition (f : ArithmeticBackground.HomogeneousSelfMap S.LimitAlgebraicClosure 2) (A B : ArithmeticCompatibleForms S.LimitAlgebraicClosure 2) : ∃ s : Finset Q, ∀ u,
     Support2 (Subfield.closure s) (map (algebraMap S.LimitAlgebraicClosure Q) (f.pull^[u] A)) ∧
       Support2 (Subfield.closure s) (map (algebraMap S.LimitAlgebraicClosure Q) (f.pull^[u] B)) := by
   have e : ∀ (s : Finset Q) (P : ArithmeticCompatibleForms Q 2), P.coeffs ⊆ s → Support2 (Subfield.closure s) P := fun s P h α => by

@@ -8,7 +8,7 @@ import P.AdditionalResults.U.UltrafilterSpecializationsToNumberFields
 import P.AdditionalResults.D.DerivationsAndCanonicalDegree
 import P.AdditionalResults.S.SpecializationAtFinitePlaces
 
-namespace E291425
+namespace ArithmeticBackground
 open MvPolynomial NumberField Height Filter
 variable {U : Ultrafilter ℕ} {Φ : Type} [Field Φ] [Algebra Qbar Φ] [OneVariableFunctionField Qbar Φ]
 
@@ -152,4 +152,4 @@ theorem UltrafilterSpecialization2.canonicalDegree_nonneg (hL : finitePlaceAppro
   rw [hBound]
   exact Int.add_one_le_of_lt (Int.cast_lt.1 h5)
 
-end E291425
+end ArithmeticBackground

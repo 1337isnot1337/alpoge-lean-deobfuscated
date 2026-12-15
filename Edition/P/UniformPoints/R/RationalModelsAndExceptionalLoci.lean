@@ -13,7 +13,7 @@ set_option maxSynthPendingDepth 3
 namespace UniformPoints2.ArithmeticModels.Y
 open MvPolynomial IntermediateField Set GT ImportedFramework BoundConditions EffectiveAlgebra.Vojta Function
 open BoundContext (defectIdeal)
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open Fintype (card)
 variable {K σ : Type} [Field K] [Fintype σ] {w : σ → K} {g n : ℕ}
 

@@ -10,7 +10,7 @@ import P.AdditionalResults.H.HomogeneousMapsAndNullstellensatz
 set_option autoImplicit false
 
 namespace DynamicalHeightDescent
-open MvPolynomial IntermediateField BoundContext E291425 Matrix DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta NumberField ValuationHeights3
+open MvPolynomial IntermediateField BoundContext ArithmeticBackground Matrix DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta NumberField ValuationHeights3
 open Fintype (card)
 open Module (finrank)
 noncomputable section

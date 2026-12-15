@@ -16,7 +16,7 @@ set_option maxSynthPendingDepth 3
 
 noncomputable section
 namespace SupplementaryConditions.DerivationChainRule2
-open MvPolynomial NumberField Filter IntermediateField BoundContext E291425
+open MvPolynomial NumberField Filter IntermediateField BoundContext ArithmeticBackground
 open EffectiveAlgebra.Vojta (Bounded2)
 theorem sum_pderiv_X_mul {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] (x v : ι → F) (k : ι) (c : F) :
     ∑ l, v l * (aeval x (pderiv l (X k : MvPolynomial ι ℤ)) * c) = v k * c := by

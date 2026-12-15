@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConditions.TraceForms
-open MvPolynomial IntermediateField E291425 Matrix
+open MvPolynomial IntermediateField ArithmeticBackground Matrix
 open BoundContext (embed2 translateWitt)
 open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2 ConjugateDefinedOver Lift SpecializationProperty PeriodicPointsDense LiftDescentStatement TranscendentalOrbitStatement PrimeDivisorDescent IterateDescentStatement)
 noncomputable section

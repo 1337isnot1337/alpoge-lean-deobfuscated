@@ -6,7 +6,7 @@ divide forms with many zeros.
 
 import P.AdditionalResults.O.OrbitsOfProjectiveSelfMaps
 
-namespace E291425
+namespace ArithmeticBackground
 open MvPolynomial Height Filter
 
 structure ClosedUnderInvAndFiniteSelection {F : Type} [Field F] (𝓑 : Subring (ℕ → F)) : Prop where
@@ -279,4 +279,4 @@ theorem WanderingOrbit.exists_large_curve_degree {f : HomogeneousSelfMap Qbar 2}
   rw [pow_add, ← mul_assoc] at h1
   exact absurd (le_of_mul_le_mul_right (h1.trans h3) (zero_lt_one.trans_le (hIndexJ s₀))) (not_le.2 h2)
 
-end E291425
+end ArithmeticBackground

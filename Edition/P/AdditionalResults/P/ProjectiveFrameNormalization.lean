@@ -7,7 +7,7 @@ import P.AdditionalResults.L.LinearConjugacyOfReductionData
 set_option autoImplicit false
 
 namespace DerivationHeights.ProjPolynomial
-open MvPolynomial IntermediateField Filter BoundContext E291425
+open MvPolynomial IntermediateField Filter BoundContext ArithmeticBackground
 noncomputable section
 variable {σ : InfiniteDepthScaling}
 

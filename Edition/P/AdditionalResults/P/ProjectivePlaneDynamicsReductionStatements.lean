@@ -12,11 +12,11 @@ set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConsequences.C
 open MvPolynomial Module Matrix SupplementaryConditions.TraceForms
-open E291425 (Qbar ArithmeticCompatibleForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 open BoundContext (algebraicTupleLogHeight)
 noncomputable section
 
-abbrev ProjectiveSelfMap (N : ℕ) : Type := E291425.HomogeneousSelfMap Qbar N
+abbrev ProjectiveSelfMap (N : ℕ) : Type := ArithmeticBackground.HomogeneousSelfMap Qbar N
 abbrev AlgebraicForms (N : ℕ) : Type := ArithmeticCompatibleForms Qbar N
 abbrev ProjCoords (N : ℕ) : Type := Fin (N + 1) → Qbar
 def FrameReduction (f : ProjectiveSelfMap 2) (y : ProjCoords 2) : Prop := ∃ (m n : ℕ) (c : Qbar), m < n ∧ f.map_mem2^[n] y = c • f.map_mem2^[m] y
@@ -36,7 +36,7 @@ def IsNonrecurrentPrime (f : ProjectiveSelfMap 2) (E : AlgebraicForms 2) (L : �
 def FourPointHypotheses (β : ℕ) (E : Fin 4 → AlgebraicForms 2) : Prop := (∀ i, Prime (E i) ∧ IsBoundedDualForm β (E i)) ∧ ∀ i j, E i ∣ E j → i = j
 def IsCoordinateColumn (f : ProjectiveSelfMap 2) (J β : ℕ) (H : ℝ) : Prop := ∃ E V : Fin 4 → AlgebraicForms 2, FourPointHypotheses β E ∧
   ∀ i, IsBoundedDualForm β (V i) ∧ homogeneousComponent_bind (V i) ≤ H ∧ E i ∣ (f.pow J).pull (V i)
-def DividesBoundedPullbacks {κ Ω : Type} [Field κ] [Field Ω] [Algebra κ Ω] (f : E291425.HomogeneousSelfMap κ 2) (b n : ℕ) (q : ArithmeticCompatibleForms Ω 2) : Prop :=
+def DividesBoundedPullbacks {κ Ω : Type} [Field κ] [Field Ω] [Algebra κ Ω] (f : ArithmeticBackground.HomogeneousSelfMap κ 2) (b n : ℕ) (q : ArithmeticCompatibleForms Ω 2) : Prop :=
   CoordDual q ∧ ∀ i ≤ n, ∃ r, CoordDual r ∧ r.totalDegree ≤ b ∧ q ∣ SupplementaryConditions.TraceForms.up Ω (f.pow i) r
 structure TaggedSlotIndex (E : Fin 4 → AlgebraicForms 2) (e r : ℕ) (M : Fin (r + 3) → AlgebraicForms 2) : Prop where
   mon : ∀ k, ∃ (c : Qbar) (a : Fin 4 → ℕ), c ≠ 0 ∧ M k = C c * ∏ i, E i ^ a i
@@ -114,7 +114,7 @@ def ExtendedDegreeBound : Prop := ∀ e d d' A B, d ≤ e → d' ≤ e → IsHom
 def PullbackDependenceSemiconjugacy : Prop := ∀ (f : ProjectiveSelfMap 2) e P, 2 ≤ f.d → IsHomogeneousPair e P → LinearIndependent Qbar P → DependsOnAtMost P (fun i => f.pull (P i)) →
   (∃ e' ≤ e, ∃ A ψ, CommutesWithPullback f e' A ψ ∧ ∃ (ρ : ProjectiveSelfMap 1) (h : AlgebraicForms 2), ∀ i, P i = h * bind₁ A (ρ.F i)) ∧
     (Prime (P 0) → ∃ ψ, CommutesWithPullback f e P ψ)
-def FrameGluingCriterion : Prop := ∀ (k : Type) [Field k] [IsAlgClosed k] [CharZero k] (k₀ : Subfield k) (f : E291425.HomogeneousSelfMap k 2) (e : ℕ)
+def FrameGluingCriterion : Prop := ∀ (k : Type) [Field k] [IsAlgClosed k] [CharZero k] (k₀ : Subfield k) (f : ArithmeticBackground.HomogeneousSelfMap k 2) (e : ℕ)
   (P : Fin 2 → ArithmeticCompatibleForms k 2) (Y : Set (Fin 3 → k)), SupplementaryConditions.ThetaHeights.IsRelAlgClosed2 k₀ → 2 ≤ f.d → (∀ i, (P i).IsHomogeneous e) →
   ¬ DependsOnAtMost P (fun i => f.pull (P i)) → SupplementaryConditions.GeneralPosition2 (T 4 (e + f.d)) Y →
   (∀ y ∈ Y, ∀ i ≤ 2, ∃ a ∈ k₀, eval (f.map_mem2^[i] y) (P 0) = a * eval (f.map_mem2^[i] y) (P 1)) → SupplementaryConditions.ThetaHeights.ConjugateDefinedOver k₀ f.d f.F

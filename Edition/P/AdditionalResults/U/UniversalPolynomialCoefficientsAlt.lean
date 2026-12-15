@@ -14,7 +14,7 @@ end ValuationHeights3.P
 namespace DynamicalHeightDescent.P
 open ValuationHeights3 ValuationHeights3.P
 variable [HeightEliminationData]
-open MvPolynomial BoundContext E291425 DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta Sum
+open MvPolynomial BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta Sum
 open Fintype (card)
 noncomputable section
 namespace SymbolSet

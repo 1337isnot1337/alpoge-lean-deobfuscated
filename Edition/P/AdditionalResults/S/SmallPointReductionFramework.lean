@@ -9,7 +9,7 @@ import P.AdditionalResults.O.OrbitGrowthAndWeightedValuations
 set_option autoImplicit false
 
 namespace IntegralBasis
-open DerivationHeights MvPolynomial IntermediateField Filter BoundContext E291425 ENNReal Matrix
+open DerivationHeights MvPolynomial IntermediateField Filter BoundContext ArithmeticBackground ENNReal Matrix
 noncomputable section
 theorem absLogHeight2 {ι τ : Type} [Fintype ι] [Fintype τ] (a : τ → MvPolynomial ι Qbar) {d : ℕ} (h : ∀ j, (a j).IsHomogeneous d) :
     ∃ C : ℝ, ∀ z, algebraicTupleLogHeight (fun j => aeval z (a j)) ≤ d * algebraicTupleLogHeight z + C := by

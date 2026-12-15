@@ -8,7 +8,7 @@ import P.AdditionalResults.B.BoundedPolynomialMonotonicity
 import P.AdditionalResults.M.MinimalPrimeLiftingAndCoefficientDescent
 set_option autoImplicit false
 
-open MvPolynomial IntermediateField BoundContext E291425 BoundConditions EffectiveAlgebra.Vojta
+open MvPolynomial IntermediateField BoundContext ArithmeticBackground BoundConditions EffectiveAlgebra.Vojta
 open Fintype (card)
 open scoped Classical
 noncomputable section

@@ -11,7 +11,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open MvPolynomial E291425
+open MvPolynomial ArithmeticBackground
 noncomputable section
 
 theorem not_dvd_of_not_dvd_mul {a b p : ℕ} (h : ¬ p ∣ a * b) : ¬ p ∣ a ∧ ¬ p ∣ b :=

@@ -10,7 +10,7 @@ import P.AdditionalResults.E.EffectiveAlgebraBoundsViaAckermann
 set_option autoImplicit false
 
 namespace ValuationHeights3.Assembly5
-open MvPolynomial IntermediateField BoundContext E291425 DerivationHeights SupplementaryConsequences
+open MvPolynomial IntermediateField BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 noncomputable section
 variable {M κ δ k G : ℕ} {D : depth4 M κ δ} {L : Type} [Field L] [Algebra Qbar L] {x : Fin (M + 1) → L}

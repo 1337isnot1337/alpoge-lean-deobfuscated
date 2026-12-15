@@ -12,7 +12,7 @@ end ValuationHeights3.M
 namespace DynamicalHeightDescent.M
 open ValuationHeights3 ValuationHeights3.M
 variable [HeightEliminationData]
-open MvPolynomial IntermediateField BoundContext E291425 DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta
+open MvPolynomial IntermediateField BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta
 open SupplementaryConsequences.C (left_supplement_of_base Definable3 FieldPredicate2)
 open Fintype (card)
 noncomputable section

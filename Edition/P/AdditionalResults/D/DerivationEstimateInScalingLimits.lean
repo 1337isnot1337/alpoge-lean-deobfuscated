@@ -9,7 +9,7 @@ set_option autoImplicit false
 
 noncomputable section
 namespace SupplementaryConditions
-open IntermediateField Filter BoundContext E291425 ENNReal
+open IntermediateField Filter BoundContext ArithmeticBackground ENNReal
 
 def ShiftChainCondition (σ : InfiniteDepthScaling) (K : σ.I → HeightElimination) : Prop := ∀ C : ℕ, σ.ultralimitFiltration (fun i =>
   C * (Module.finrank ℚ (K i).F : ℝ) ^ (C + 1) * (1 + Real.log |(NumberField.discr (K i).F : ℝ)|)) = 0

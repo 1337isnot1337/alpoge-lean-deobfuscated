@@ -14,7 +14,7 @@ end ValuationHeights3.P.EqualityExpansion
 namespace DynamicalHeightDescent.P.EqualityExpansion
 open ValuationHeights3 ValuationHeights3.P.EqualityExpansion
 variable [HeightEliminationData]
-open MvPolynomial BoundContext E291425 DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta Set
+open MvPolynomial BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta Set
 open Matrix hiding map map_injective
 open Fintype (card)
 open SupplementaryConsequences.B.Counting5 (reindex2)

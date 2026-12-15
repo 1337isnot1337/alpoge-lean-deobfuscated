@@ -10,7 +10,7 @@ import P.AdditionalResults.D.DiscreteValuationPlacesAndOrders
 set_option autoImplicit false
 noncomputable section
 namespace PartialHomomorphisms
-open MvPolynomial IntermediateField E291425 UniformBounds2 GT Set
+open MvPolynomial IntermediateField ArithmeticBackground UniformBounds2 GT Set
 
 section cmFieldPropertiesProof
 variable (k E : Type) [Field k] [Field E] [Algebra k E] {Ω R ι α : Type} [Field Ω] [Field R] [Algebra Ω R] {n : ℕ}

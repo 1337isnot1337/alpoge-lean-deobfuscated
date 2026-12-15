@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open MvPolynomial IntermediateField Filter E291425
+open MvPolynomial IntermediateField Filter ArithmeticBackground
 noncomputable section
 variable {k K L Ω ι : Type} [Field k] [Field K] [Field L] [Field Ω]
 
@@ -2653,7 +2653,7 @@ theorem finite_places_order_ne_zero (a : K) (ha : a ∈ Algebra.adjoin k (Set.ra
     v.ordGe_zero_iff.mpr (integral_mem_placeRing t v hWitness.1 _ (isIntegral_algebraMap (x := (⟨x i, hxA i⟩ :
       Algebra.adjoin k (Set.range t)))))
   have hle : ∀ v : IndexSet k K, isDivisorialOver t v → ∀ h : MvPolynomial (Fin n) k, v.val (aeval x h) ≤ 1 :=
-    fun v hWitness h => v.ordGe_zero_iff.mp (E291425.IndexSet.OrderGE.aeval (hxv v hWitness) h)
+    fun v hWitness h => v.ordGe_zero_iff.mp (ArithmeticBackground.IndexSet.OrderGE.aeval (hxv v hWitness) h)
   have hValLt14 : ∀ v : IndexSet k K, isDivisorialOver t v → v.val a < 1 → v.val (aeval x c) < 1 := by
     intro v hWitness hva
     have := hfin
@@ -2704,7 +2704,7 @@ theorem finite_places_order_ne_zero (a : K) (ha : a ∈ Algebra.adjoin k (Set.ra
         have hr : ∀ g : MvPolynomial (Fin n) k, v.val (aeval x g) < 1 →
             aeval (fun i => reduce2 v (x i)) g = 0 := fun g hg => by
           rw [← residueMap_aeval v x (hxv v hWitness) g,
-            residueMap_eq_zero_iff v _ (E291425.IndexSet.OrderGE.aeval (hxv v hWitness) g)]
+            residueMap_eq_zero_iff v _ (ArithmeticBackground.IndexSet.OrderGE.aeval (hxv v hWitness) g)]
           exact hg
         refine hypersurface_trdeg_eq f hirr (fun i => reduce2 v (x i)) (hr f hvf) ?_ h (hr h hh)
         have h1 : (n : Cardinal) ≤ Algebra.trdeg k K := by

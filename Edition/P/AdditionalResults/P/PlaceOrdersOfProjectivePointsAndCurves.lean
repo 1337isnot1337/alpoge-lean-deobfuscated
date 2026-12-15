@@ -7,7 +7,7 @@ prime curve equation of degree equal to its height.
 import P.AdditionalResults.P.PlaceRestrictionAndProductFormula
 import P.AdditionalResults.H.HomogeneousMapsAndJacobianIteration
 
-namespace E291425
+namespace ArithmeticBackground
 open MvPolynomial IntermediateField
 noncomputable section
 variable {k : Type} [Field k]
@@ -229,10 +229,10 @@ theorem exists_transcendental_coord {N : ℕ} (P : CoordinateFamily k N) : ∃ i
   obtain ⟨t, ht, -⟩ := OneVariableFunctionField.out (k := k) (Φ := P.Φ)
   have h1 : adjoin k (Set.range P.y) ≤ ⊥ := adjoin_le_iff.2 (Set.range_subset_iff.2 fun i => by
     by_contra h2
-    exact h ⟨i, E291425.transcendental_iff_ne_algebra_map.2 fun c hc => h2 (IntermediateField.mem_bot.2 ⟨c, hc.symm⟩)⟩)
+    exact h ⟨i, ArithmeticBackground.transcendental_iff_ne_algebra_map.2 fun c hc => h2 (IntermediateField.mem_bot.2 ⟨c, hc.symm⟩)⟩)
   rw [P.gen] at h1
   obtain ⟨c, hc⟩ := IntermediateField.mem_bot.1 (h1 (IntermediateField.mem_top (x := t)))
-  exact E291425.transcendental_iff_ne_algebra_map.1 ht c hc.symm
+  exact ArithmeticBackground.transcendental_iff_ne_algebra_map.1 ht c hc.symm
 variable (P : CoordinateFamily k 2)
 theorem exists_relation_not_divisible {β : ArithmeticCompatibleForms k 2} {e : ℕ} (he : ht k P.y = e) (hβ : CoordDual β) (h : e < β.totalDegree) :
     ∃ (A : ArithmeticCompatibleForms k 2) (r : ℕ), A.IsHomogeneous r ∧ aeval P.y A = 0 ∧ ¬ β ∣ A := by
@@ -269,7 +269,7 @@ theorem ht_le_total_degree_of_aeval_eq_zero {H : ArithmeticCompatibleForms k 2} 
   generalize ∑ i, c i • P.y i = t at hc eT
   rw [← hc, Nat.cast_le]
   by_contra hlt
-  have ht : Transcendental k t := E291425.transcendental_iff_ne_algebra_map.2 fun a ha => by
+  have ht : Transcendental k t := ArithmeticBackground.transcendental_iff_ne_algebra_map.2 fun a ha => by
     have h1 := finsum_pos_part_ord_eq_degree (k := k) t
     conv_lhs at h1 => simp [ha]
     omega
@@ -372,4 +372,4 @@ theorem growthRate_le : growthRate o.φ ≤ f.d ^ 2 := Nat.le_of_mul_le_mul_righ
 end Over
 
 end
-end E291425
+end ArithmeticBackground

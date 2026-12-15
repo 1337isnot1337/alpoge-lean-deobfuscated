@@ -166,7 +166,7 @@ theorem orbit_eventually_periodic {A integerShift κ ι : Type} [CommRing A] [Fi
 
 theorem periodic_point_avoids_hypersurface : PeriodicPointsDense := fun k ι _ _ _ d F hF q hq => by
   classical
-  obtain ⟨M, r, -, hr⟩ := E291425.exists_homogeneous_power_identity F d hF.hom hF.hSolutions
+  obtain ⟨M, r, -, hr⟩ := ArithmeticBackground.exists_homogeneous_power_identity F d hF.hom hF.hSolutions
   obtain ⟨α, hα⟩ := ne_zero_iff.1 hq
   let T : Option (Option ι × ι) → MvPolynomial ι k := fun o => o.elim (C (q.coeff α)⁻¹ * q) fun p => p.1.elim (F p.2) (r · p.2)
   let s : Finset k := Finset.univ.biUnion fun o => (T o).coeffs
@@ -244,7 +244,7 @@ theorem orbitPoint {I : Ideal (MvPolynomial ι k)} (h : I.IsPrime) (a : MvPolyno
       fun m => (ih ha m).imp fun r hr => ⟨hr.1, hr.2.1, hr.2.2.mul_left _⟩
 variable [IsAlgClosed k] (h : HomogeneousSelfMap d F)
 include h
-theorem HomogeneousSelfMap.nz : NoNontrivialZero F := let ⟨_, _, _, hr⟩ := E291425.exists_homogeneous_power_identity F d h.hom h.hSolutions; nondegenerate_of_power_combination hr
+theorem HomogeneousSelfMap.nz : NoNontrivialZero F := let ⟨_, _, _, hr⟩ := ArithmeticBackground.exists_homogeneous_power_identity F d h.hom h.hSolutions; nondegenerate_of_power_combination hr
 theorem HomogeneousSelfMap.fin : (bind₁ F).toRingHom.IsIntegral ∧ Function.Injective (bind₁ F).toRingHom := by
   simpa only [sub_zero] using ThetaHeights.fin (H := 0) h.hom (fun _ => isHomogeneous_zero ι k 0) (zero_lt_two.trans_le h.two) h.nz
 theorem HomogeneousSelfMap.bind_ne_zero {P : MvPolynomial ι k} (hP : P ≠ 0) : bind₁ F P ≠ 0 := (map_ne_zero_iff _ h.fin.2).2 hP

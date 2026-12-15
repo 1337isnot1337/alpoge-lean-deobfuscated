@@ -6,7 +6,7 @@ height, and the canonical degree via a fixed derivation.
 
 import Mathlib
 
-namespace E291425
+namespace ArithmeticBackground
 open IntermediateField WithZero
 noncomputable section
 
@@ -142,4 +142,4 @@ def shiftDerivation (k Φ : Type) [Field k] [Field Φ] [Algebra k Φ] : Derivati
 def ratIndicator (k Φ : Type) [Field k] [Field Φ] [Algebra k Φ] : ℤ := ∑ᶠ v : IndexSet k Φ, v.derivOrd (shiftDerivation k Φ)
 
 end
-end E291425
+end ArithmeticBackground

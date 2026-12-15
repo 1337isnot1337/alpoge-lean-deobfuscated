@@ -10,7 +10,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace SupplementaryConditions.K
 open MvPolynomial Module
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open BoundContext (defectIdeal Over maxValuation2)
 open BoundContext.D BoundContext.exists_common_evaluation_bases Set
 variable {N L W c₀ p₀ : ℕ}
@@ -62,11 +62,11 @@ theorem exists_specialization_package (int : GenericIntegralityTransfer) (hq : H
   have hFiltration : ∀ {t}, ρ ≤ t → filtrationScore (vanishingPolys P₀ T) (W ^ t) := fun l _ p => p.1.trans (hT.trans (pow_le_pow_of_le h l))
   have hx : ∀ (a : Fin N → Qbar) (H : ℝ), w.U ≤ H → (∀ l, logHeightOne (a l) ≤ H) → projLogHeight a ≤ W * H := fun a H u l =>
     ((hq.2.1 N a).2.2 H l).trans (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hN) (by linarith))
-  have iterate_height_descends_steps : ∀ {f : ℕ → E291425.HomogeneousSelfMap Qbar N}, HeightGrowthHyp f L W w.U → ∀ a, withinBounds f 0 L a → projLogHeight (relfinrank_bounds_of_orbit_card f 0 a L) ≤ W * (W ^ c' * w.U) →
+  have iterate_height_descends_steps : ∀ {f : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N}, HeightGrowthHyp f L W w.U → ∀ a, withinBounds f 0 L a → projLogHeight (relfinrank_bounds_of_orbit_card f 0 a L) ≤ W * (W ^ c' * w.U) →
       projLogHeight (relfinrank_bounds_of_orbit_card f 0 a n') ≤ w.U + w.U := fun s a o e => s.iterate_height_descends_steps (c' + 1) (by omega) (o.le eL.ge) (by
         rw [← eL, pow_succ', mul_assoc]; linarith)
   have l' : 0 + n' ≤ L := by omega
-  have scaleChain : ∀ {f : ℕ → E291425.HomogeneousSelfMap Qbar N}, HeightGrowthHyp f L W w.U → ∀ a, withinBounds f 0 L a → projLogHeight (relfinrank_bounds_of_orbit_card f 0 a L) ≤ W * (W ^ c' * w.U) →
+  have scaleChain : ∀ {f : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N}, HeightGrowthHyp f L W w.U → ∀ a, withinBounds f 0 L a → projLogHeight (relfinrank_bounds_of_orbit_card f 0 a L) ≤ W * (W ^ c' * w.U) →
       Condition (iterComp f 0 n') (w.U + w.U) a := fun s a o e => s.scaleChain l' (o.le (by omega)) (iterate_height_descends_steps s a o e)
   have dl : ∀ a, (∃ b, w.Dg a b) → withinBounds w.f 0 L a ∧ projLogHeight (relfinrank_bounds_of_orbit_card w.f 0 a L) ≤ w.U := fun a ⟨b, d⟩ =>
     ⟨(w.dg a b d).1, ((w.dg a b d).2.2 L le_rfl).1⟩

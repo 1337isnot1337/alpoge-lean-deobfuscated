@@ -8,7 +8,7 @@ import P.AdditionalResults.G.GaloisDescentForCurveParameters
 set_option autoImplicit false
 
 namespace SupplementaryConditions.C
-open E291425 MvPolynomial
+open ArithmeticBackground MvPolynomial
 noncomputable section
 variable {K : Type} [Field K]
 
@@ -129,7 +129,7 @@ theorem exists_finite_invariant_superset (S : Finset (Place2 K)) (h : ∀ p ∈ 
     obtain ⟨a, a0, e'⟩ := ultrafilterProd f p n
     rw [e.eq] at e'
     exact ⟨0, n, a⁻¹, n0, (eq_inv_smul_iff₀ a0).2 e'.symm⟩
-def planeMapOverAlgebraicClosure (h : 0 < δ) : E291425.HomogeneousSelfMap (PrimeFieldClosure K) 2 :=
+def planeMapOverAlgebraicClosure (h : 0 < δ) : ArithmeticBackground.HomogeneousSelfMap (PrimeFieldClosure K) 2 :=
   ⟨fun i => map (algebraMap K _) (f.F i), δ, h, fun i => (f.hom i).map _, fun y e => f.hTrivialZero y fun i => by
     rw [aeval_def, ← eval_map]; exact e i⟩
 theorem up_orbit_rep_eq_smul_base_change (h : 0 < δ) (p : Place2 K) : ∃ a : PrimeFieldClosure K, a ≠ 0 ∧ up (orbitPoint f p).rep = a • (planeMapOverAlgebraicClosure f h).map_mem2 (up p.rep) := by

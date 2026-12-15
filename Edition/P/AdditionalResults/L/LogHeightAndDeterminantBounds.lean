@@ -10,7 +10,7 @@ import P.AdditionalResults.L.LogarithmicDerivativeDeterminantHeights
 set_option autoImplicit false
 
 namespace ValuationHeights3.SymbolSet
-open Matrix NumberField MvPolynomial BoundContext E291425 SupplementaryConsequences Height Sum ArithmeticCore ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
+open Matrix NumberField MvPolynomial BoundContext ArithmeticBackground SupplementaryConsequences Height Sum ArithmeticCore ArithmeticCore.V ArithmeticCore.V.Vojta ArithmeticCore.NumberFields ArithmeticCore.NumberFields.Constants2
 open Fintype (card)
 open Module (finrank)
 open SupplementaryConditions (logHouse logHouse_smul logHouse_pow finrank_rat_pos)

@@ -8,7 +8,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConditions.IntersectionCountBound
-open MvPolynomial BoundContext E291425 SupplementaryConditions.TraceForms
+open MvPolynomial BoundContext ArithmeticBackground SupplementaryConditions.TraceForms
 open Filter hiding map map_map map_id map_one map_mul map_add map_zero map_injective map_neg map_inv map_div map_smul
 noncomputable section
 
@@ -71,7 +71,7 @@ theorem exists_isRelPrime_directional_derivative {k : Type} [Field k] [CharZero 
   have fin : ∀ π ∈ {π | π ∈ UniqueFactorizationMonoid.factors A},
       {l : k | π ∣ pderiv 0 A + (C l * pderiv 1 A + C (l ^ 2) * pderiv 2 A)}.Finite := fun π hπ => by
     have p := UniqueFactorizationMonoid.prime_of_factor π hπ
-    obtain ⟨c, hc⟩ := E291425.exists_pderiv_not_dvd_of_squarefree p h (UniqueFactorizationMonoid.dvd_of_mem_factors hπ)
+    obtain ⟨c, hc⟩ := ArithmeticBackground.exists_pderiv_not_dvd_of_squarefree p h (UniqueFactorizationMonoid.dvd_of_mem_factors hπ)
     haveI := (Ideal.span_singleton_prime p.ne_zero).2 p
     have z : ∀ x, Ideal.Quotient.mk (Ideal.span {π}) x = 0 ↔ π ∣ x := fun x =>
       Ideal.Quotient.eq_zero_iff_mem.trans Ideal.mem_span_singleton

@@ -12,7 +12,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext.PolarizedDynamicalSystem
-open MvPolynomial IntermediateField Filter E291425
+open MvPolynomial IntermediateField Filter ArithmeticBackground
 noncomputable section
 variable {k : Type} [Field k] [IsAlgClosed k] (S : PolarizedDynamicalSystem k) {Ω : Type} [Field Ω] [Algebra k Ω]
 

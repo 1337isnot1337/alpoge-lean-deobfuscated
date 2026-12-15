@@ -10,7 +10,7 @@ import P.AdditionalResults.G.GrowthAndAlgebraicSizeMonotonicity
 import P.AdditionalResults.A.AlgebraicNumbersRationalFunctionCurve
 import P.AdditionalResults.S.ShortWeierstrassChartsAndDerivations
 set_option autoImplicit false
-open E291425 SupportingFramework SupplementaryContext EffectiveAlgebra.Vojta
+open ArithmeticBackground SupportingFramework SupplementaryContext EffectiveAlgebra.Vojta
 open MvPolynomial (aeval)
 open SupplementaryConsequences.B.Z (bounded_mono183 bounded_X7 bounded_C3 base_specialization b1 bounded_sub6 bounded_mul49 reductionDefect exceptional_mono3)
 open SupplementaryContext.ShortWeierstrass (IsShortWeierstrassModel)

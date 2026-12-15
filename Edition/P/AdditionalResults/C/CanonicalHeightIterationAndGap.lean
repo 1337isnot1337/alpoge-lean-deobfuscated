@@ -12,7 +12,7 @@ open Filter
 variable {K : Type} [Field K] [NumberField K] {N e : ℕ} (f : SupportingContext.ProjectiveEndomorphism K N e)
 
 theorem conv (e2 : 2 ≤ e) (x : Fin (N + 1) → K) : Tendsto (fun n => Height.logHeight (f.act2^[n] x) / (e : ℝ) ^ n) atTop (nhds (f.canonicalHeight8 x)) := by
-  obtain ⟨C, h⟩ := E291425.homogeneous_map_height_estimate f.F e f.hom f.hTrivialZero
+  obtain ⟨C, h⟩ := ArithmeticBackground.homogeneous_map_height_estimate f.F e f.hom f.hTrivialZero
   have e1 : (2 : ℝ) ≤ e := by exact_mod_cast e2
   refine (cauchySeq_of_le_geometric_two (C := 2 * C) fun n => ?_).tendsto_limUnder
   rw [dist_comm, Real.dist_eq, Function.iterate_succ_apply', ← mul_div_mul_left (Height.logHeight (f.act2^[n] x)) _ (by linarith : (e : ℝ) ≠ 0),

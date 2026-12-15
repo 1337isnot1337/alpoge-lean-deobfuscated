@@ -6,7 +6,7 @@ coordinate ratios and polynomial roots.
 
 import P.AdditionalResults.P.PlacesFromDedekindPrimesAndIntegrality
 
-namespace E291425
+namespace ArithmeticBackground
 open IntermediateField WithZero
 noncomputable section
 variable {k Φ E L M : Type} [Field k] [IsAlgClosed k] [CharZero k] [Field Φ] [Algebra k Φ] [OneVariableFunctionField k Φ]
@@ -381,4 +381,4 @@ theorem exists_linear_combination_realizing_ht (y : ι → Φ) {b : ι} (hb : y 
 
 
 end
-end E291425
+end ArithmeticBackground

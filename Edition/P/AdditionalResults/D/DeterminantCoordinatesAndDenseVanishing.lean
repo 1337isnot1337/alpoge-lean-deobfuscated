@@ -7,7 +7,7 @@ import P.AdditionalResults.I.InternalPredicatesAndGenericPoints
 set_option autoImplicit false
 
 namespace DerivationHeights.SmallAdjointValuesOnOrbit
-open MvPolynomial Filter BoundContext E291425 Matrix Topology
+open MvPolynomial Filter BoundContext ArithmeticBackground Matrix Topology
 open scoped ENNReal
 noncomputable section
 

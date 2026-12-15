@@ -13,10 +13,10 @@ noncomputable section
 namespace SupplementaryConditions.TraceForms.U
 open MvPolynomial Matrix
 open Filter hiding map map_map map_id map_one map_mul map_add map_zero map_injective map_neg map_inv map_div map_smul
-open E291425 (Qbar ArithmeticCompatibleForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2 SpecializationProperty)
 open scoped Classical
-open E291425 (indexWeight IndexSet)
+open ArithmeticBackground (indexWeight IndexSet)
 variable {δ : ℕ} (S : DescentSequence δ)
 def ev (j : ℤ) (A : ArithmeticCompatibleForms S.LimitAlgebraicClosure 2) (n : ℕ) : Φ := aeval encoding_of_combined_input (bind₁ (S.ι n j) (S.specializePoly n A))
 theorem castIntegral_ev_C (j : ℤ) (c : S.LimitAlgebraicClosure) : germRingHom4 Φ (ev S j (C c)) = germRingHom4 Φ fun n => algebraMap Qbar Φ (germRep (c : Q) n) :=

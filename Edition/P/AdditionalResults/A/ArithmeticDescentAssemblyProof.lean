@@ -14,7 +14,7 @@ end ValuationHeights3.M
 namespace DynamicalHeightDescent.M
 open ValuationHeights3 ValuationHeights3.M
 variable [HeightEliminationData]
-open MvPolynomial BoundContext E291425 DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta SupplementaryConsequences.B.Z
+open MvPolynomial BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta SupplementaryConsequences.B.Z
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 
 theorem baseMultiplicity (a b k : ℕ) : T a (T b k) ≤ T (a + b + 1) k := boostedConfig (a + 1) b (Le.T a (j := 0) (.pairSub le_rfl))

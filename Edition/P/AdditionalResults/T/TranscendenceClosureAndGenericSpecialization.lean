@@ -10,7 +10,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace SupplementaryConditions.K
 open MvPolynomial Module
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open BoundContext (defectIdeal Over maxValuation2)
 open BoundContext.D BoundContext.exists_common_evaluation_bases Set
 variable {N : ℕ} {ι κ Ω : Type} [Field Ω] [Algebra Qbar Ω] {E : IntermediateField ℚ Qbar}
@@ -122,13 +122,13 @@ theorem denseSpecializations.mono (h : denseSpecializations ξ η k P) (m : ∀ 
 theorem denseSpecializations.on (h : denseSpecializations ξ η k P) : On2 (vanishingPolys P k) (Sum.elim ξ η) := fun q hq => by_contra fun n =>
   let ⟨a, b, p, _, r⟩ := h q hq.1 n
   r (hq.2 a b p)
-theorem denseSpecializations.withinBounds_of_dense {f f' : ℕ → E291425.HomogeneousSelfMap Qbar N} {j n : ℕ} (h : denseSpecializations ξ η k P) (m : ∀ a b, P a b → withinBounds f j n a ∧ withinBounds f' j n b) :
+theorem denseSpecializations.withinBounds_of_dense {f f' : ℕ → ArithmeticBackground.HomogeneousSelfMap Qbar N} {j n : ℕ} (h : denseSpecializations ξ η k P) (m : ∀ a b, P a b → withinBounds f j n a ∧ withinBounds f' j n b) :
     withinBounds f j n ξ ∧ withinBounds f' j n η := by
   obtain ⟨a, b, p, i, -⟩ := h 1 (by simp) (by simp)
   refine ⟨defined_iff_chainDen_ne_zero.2 ?_, defined_iff_chainDen_ne_zero.2 ?_⟩
   · simpa [aeval_rename] using vanishingIdeal_le_of_specializes i (q := rename Sum.inl (denominatorProduct5 f j n)) (by simpa [eval_rename] using defined_iff_chainDen_ne_zero.1 (m a b p).1)
   · simpa [aeval_rename] using vanishingIdeal_le_of_specializes i (q := rename Sum.inr (denominatorProduct5 f' j n)) (by simpa [eval_rename] using defined_iff_chainDen_ne_zero.1 (m a b p).2)
-theorem denseSpecializations.push {Φ Φ' : E291425.HomogeneousSelfMap Qbar N} (e : Φ'.d = Φ.d) (h : denseSpecializations ξ η (k * (2 * Φ.d)) P) (x : den Φ ξ ≠ 0)
+theorem denseSpecializations.push {Φ Φ' : ArithmeticBackground.HomogeneousSelfMap Qbar N} (e : Φ'.d = Φ.d) (h : denseSpecializations ξ η (k * (2 * Φ.d)) P) (x : den Φ ξ ≠ 0)
     (y : den Φ' η ≠ 0) (m : ∀ a b, P a b → den Φ a ≠ 0 ∧ den Φ' b ≠ 0 ∧ P' (act2 Φ a) (act2 Φ' b)) :
     denseSpecializations (act2 Φ ξ) (act2 Φ' η) k P' := fun q d n => by
   choose p p1 p2 using exists_pair_pullback_poly e
@@ -151,7 +151,7 @@ theorem TranscendenceDegreeBound.top {S : Set (BinaryPolynomial2 N)} {m : ℕ} (
   have := h Ω' (z' ∘ Sum.inl) (z' ∘ Sum.inr) (algIndep_of_ideal_le l Sum.inl i)
   rw [Sum.elim_comp_inl_inr] at this
   exact (this o').trans r⟩
-theorem distance_bound_for_family (h : ProximityReduction) (N : ℕ) : ∃ c : ℕ, ∀ E p₀ D θ (μ : AdelicMeasure E p₀ D θ) [FiniteDimensional ℚ E] (Φ Φ' : E291425.HomogeneousSelfMap Qbar N)
+theorem distance_bound_for_family (h : ProximityReduction) (N : ℕ) : ∃ c : ℕ, ∀ E p₀ D θ (μ : AdelicMeasure E p₀ D θ) [FiniteDimensional ℚ E] (Φ Φ' : ArithmeticBackground.HomogeneousSelfMap Qbar N)
     (Ω : Type) [Field Ω] [Algebra Qbar Ω] (ξ η : Fin N → Ω) (R : ℕ) (H β₀ : ℝ) (J : Type) [Fintype J] (cc : J → μ.X → Qbar)
     (ψ : J → _), 2 ≤ R → R ^ c ≤ Φ.d → Φ'.d = Φ.d → finrank ℚ E ≤ R → 1 ≤ H → H ≤ θ * R → AlgIndependent ξ →
     (∀ j, ∃ B, IsRationalOver E R (ψ j) B ∧ aeval η B ≠ 0) →

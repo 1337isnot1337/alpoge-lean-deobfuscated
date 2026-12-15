@@ -17,7 +17,7 @@ namespace DynamicalHeightDescent.P
 open ValuationHeights3 ValuationHeights3.P
 variable [HeightEliminationData]
 open MvPolynomial hiding funext
-open BoundContext E291425 DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta SupplementaryConsequences.C.Construction16 Finset
+open BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta SupplementaryConsequences.C.Construction16 Finset
 noncomputable section
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 variable {A B : Type} {M e : ℕ}

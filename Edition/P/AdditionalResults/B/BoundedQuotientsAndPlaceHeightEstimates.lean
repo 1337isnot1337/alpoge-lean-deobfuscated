@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConsequences.B.FrameRouting
-open MvPolynomial Module BoundContext E291425 ArithmeticCore.V.Vojta Height NumberField
+open MvPolynomial Module BoundContext ArithmeticBackground ArithmeticCore.V.Vojta Height NumberField
 open ArithmeticCore.V (RationalPoint2)
 open Fintype (card)
 noncomputable section

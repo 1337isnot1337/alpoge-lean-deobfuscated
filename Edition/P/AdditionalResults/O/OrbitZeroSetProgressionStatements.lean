@@ -6,7 +6,7 @@ arithmetic progressions.
 
 import Mathlib
 
-namespace E291425
+namespace ArithmeticBackground
 open MvPolynomial
 noncomputable section
 
@@ -43,4 +43,4 @@ def OrbitEventualPeriodicityOfFiniteHits : Prop := ∀ (N d : ℕ) (f : Projecti
     IsFiniteUnionOfProgressions (f.returnTimes x W)
 
 end
-end E291425
+end ArithmeticBackground
