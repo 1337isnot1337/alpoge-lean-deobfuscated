@@ -1106,6 +1106,17 @@ The [source adapter](scripts/check_local_geometry.py) retains the finite-index h
 | P.M49428 | [Contraction under a common join or meet](RationalAbc/LocalEstimate/GeometryLattices.lean#L1972) — The two relative lengths sum to the lattice distance. Applying the same join or meet on both sides contracts that distance, and the relative triangle inequality gives the symmetric one. |
 | P.M96151 | [Real-valued length](RationalAbc/LocalEstimate/GeometryLattices.lean#L2282) — Bound the length of the full space using its finite coordinate count. After ruling out infinity one can pass to real values, prove strict monotonicity and obtain the valuation needed for a lifted space. |
 
+## Coordinate removal and elimination over the base field
+
+The [four proofs](data/abc-removal.tsv) use [ten further predicates](data/abc-removal-predicates.tsv). The replay reads all four files and supplies shared derivative lemmas at their original statements. Each result has exactly its archived inputs.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M81542 | [Removing a higher coordinate](RationalAbc/Elimination/CoordinateRemoval.lean#L86). A prime ideal disjoint from the smaller support gives a contradiction. An irreducible factor in the prime must use the chosen coordinate. The gap in weights puts a nonzero level-zero derivative in the same prime. Elimination from this pair gives a nonzero element of the smaller support. |
+| P.M21694 | [Iterating removal](RationalAbc/Elimination/LevelZeroInduction.lean#L108). Choosing a maximal positive level preserves downward closure. There are $rm$ deletions, each costing $2δ$. The last ideal-power estimate costs another $δ$. |
+| P.M04806 | [Algebraically closed fields](RationalAbc/Elimination/ClosedFieldElimination.lean#L50). Clear the normalized weights by multiplying by $p^m$ and descend from the ideal power to the ideal. Choosing a nonzero homogeneous component preserves the support and ideal conditions. Its lift needs at most $r$ more units of derivative weight. |
+| P.M63074 | [Descent to the base field](RationalAbc/Elimination/BaseFieldElimination.lean#L127). Choose a linear functional detecting a nonzero coefficient. It commutes with lifting and with multiplication by the original derivative generators, which suffices to descend the certificate. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1185,6 +1196,7 @@ python3 scripts/verification.py abc-orthogonal ARCHIVE_DIR
 python3 scripts/verification.py abc-constraints ARCHIVE_DIR
 python3 scripts/verification.py abc-lattice-model ARCHIVE_DIR
 python3 scripts/verification.py abc-geometry-lifts ARCHIVE_DIR
+python3 scripts/verification.py abc-removal ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

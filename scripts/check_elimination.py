@@ -664,7 +664,68 @@ end
     ])
 
 
+REMOVAL_MODULES = ("P.M81542", "P.M21694", "P.M04806", "P.M63074")
+
+
+def removal_prelude(directory):
+    """The coordinate, derivative and elimination definitions used in both branches."""
+    def excerpt(module, *ranges):
+        return original(directory, module, *ranges)
+
+    return [
+        "noncomputable section",
+        excerpt("P.M36453", (8, 38), (40, 47), (55, 95), (106, 106)),
+        excerpt("P.M01690", (8, 11), (277, 277)),
+        excerpt("P.M28689", (8, 14), (66, 66)),
+        excerpt("P.M58801", (9, 12), (17, 18), (162, 162)),
+        excerpt("P.M18430", (3, 7), (13, 39), (47, 47)), "end",
+    ]
+
+
+def removal_comparisons(directory):
+    """Replay the four full proofs using the archived statements of the shared lemmas."""
+    def source(module):
+        return original(directory, module)
+
+    def excerpt(module, *ranges):
+        return original(directory, module, *ranges)
+
+    def supporting(module, first, last, proof):
+        header = excerpt(module, (first, last)).rstrip()
+        if not header.endswith(" := by"):
+            raise ValueError(f"Unexpected supporting theorem {module}:{first}")
+        return header + "\n  exact RationalAbcReading." + proof
+
+    pairs = checked_pairs(source, "abc-removal.tsv", REMOVAL_MODULES)
+    predicates = checked_pairs(source, "abc-removal-predicates.tsv")
+    parts = removal_prelude(directory) + [
+        excerpt("P.M44118", (9, 12)),
+        supporting("P.M44118", 157, 157, "Auxiliary.derivative_zero"),
+        supporting("P.M44118", 233, 234, "Elimination.derivative_map_ringHom f I Q"),
+        "end w357961.w560388.w846893",
+        excerpt("P.M28137", (8, 13), (23, 26), (46, 47), (51, 54), (87, 90), (94, 94), (152, 152)),
+        supporting("P.M28137", 181, 181, "Certificates.derivative_weightAtMost I h"),
+        "end ring\nend w357961.w560388.w846893",
+        excerpt("P.M29515", (7, 25), (32, 33)),
+        supporting("P.M29515", 48, 49, "Certificates.derivative_mem_derivativeIdeal h I"),
+        excerpt("P.M29515", (91, 94)),
+        supporting("P.M29515", 109, 111, "Certificates.component_mem_span hQ h B"),
+        "end w357961.w560388.w846893.w846084",
+        "section", excerpt("P.M90124", (3, 8), (83, 95), (102, 102)), "end\nend",
+        "section", excerpt("P.M00775", (4, 20), (28, 68), (83, 83), (87, 89), (93, 94), (108, 108)), "end\nend",
+    ]
+    for module in REMOVAL_MODULES:
+        imports = 2 if module in ("P.M81542", "P.M04806") else 1
+        parts.extend(["section", source(module).split("\n", imports)[-1], "end\nend"])
+    parts.extend([
+        "end",
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(predicates + pairs)),
+    ])
+    return "\n".join(parts)
+
+
 SUITES = {
+    "abc-removal": removal_comparisons,
     "abc-polynomial": polynomial_comparisons,
     "abc-witt-support": witt_support_comparisons,
     "abc-grid": grid_comparisons,

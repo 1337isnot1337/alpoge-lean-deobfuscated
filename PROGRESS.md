@@ -18,11 +18,11 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**386 whole-file translations** · **311 checked translations** · 75 drafts remaining
+**390 whole-file translations** · **315 checked translations** · 75 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
-The [56 entry files](EntryPoints/) connect the published targets to their imported results. The following **330** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
+The [56 entry files](EntryPoints/) connect the published targets to their imported results. The following **334** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -39,6 +39,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M03901 | [Prime selection](RationalAbc/WeightedPoint/Selection.lean) and [terminal contradiction](RationalAbc/WeightedPoint.lean) · [Checked](VERIFICATION.md#rational-abc-and-local-estimates) |
 | P.M04207 | [Gaussian regression and threshold events](RationalAbc/LocalEstimate/GaussianRegression.lean) · [Checked](VERIFICATION.md#rational-abc-and-local-estimates) |
 | P.M04381 | [Unit form witness data and stage cutoffs](EffectiveSubspace/SpineA.lean) · [Checked](VERIFICATION.md#witness-records-and-the-volume-reduction) |
+| P.M04806 | [Recover a homogeneous certificate over an algebraically closed field](RationalAbc/Elimination/ClosedFieldElimination.lean) · [Checked](VERIFICATION.md#coordinate-removal-and-elimination-over-the-base-field) |
 | P.M04901 | [Vanishing and weight bounds under grid substitution](RationalAbc/Elimination/GridSubstitution.lean) · [Digit estimates](RationalAbc/Membership/Evaluation.lean) · [Difference bound](RationalAbc/Elimination/NegativeDigitFiltration.lean) · [Transport](RationalAbc/Elimination/GridVanishingTransport.lean) · [Checked](VERIFICATION.md#substitution-on-the-integer-grid) |
 | P.M05519 | [Integral approximation bounds at archimedean places](EffectiveSubspace/SpineB.lean) · [Checked](VERIFICATION.md#adelic-frames-and-transfer-specifications) |
 | P.M05615 | [Homogenization in weighted degree](RationalAbc/UniformTransfer/Homogenization.lean) · [Checked](VERIFICATION.md#uniform-transfer) |
@@ -101,6 +102,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M21381 | [Extended relations](RationalAbc/UniformTransfer/Relations.lean) and [factor values](RationalAbc/UniformTransfer/Pointwise.lean#L37-L43) · [Checked](VERIFICATION.md#uniform-transfer) |
 | P.M21395 | [Errors in relative ranks and weighted sums](RationalAbc/SelectionErrors.lean) · [Checked](VERIFICATION.md#errors-in-relative-ranks) |
 | P.M21505 | [The regular representation on strict weight sublevels](RationalAbc/Elimination/StrictRegularRepresentation.lean) and [convolution](RationalAbc/Elimination/WittRepresentationConvolution.lean) · [Checked](VERIFICATION.md#from-finite-derivative-families-to-a-prime-shift) |
+| P.M21694 | [Iterate removal down to level zero](RationalAbc/Elimination/LevelZeroInduction.lean) · [Checked](VERIFICATION.md#coordinate-removal-and-elimination-over-the-base-field) |
 | P.M21713 | [Place scale divisors and rescaling bounds](EffectiveSubspace/SpineA.lean) · [Checked](VERIFICATION.md#effective-subspace) |
 | P.M21827 | [Power substitutions on monomials](RationalAbc/Certificates/Lift.lean) · [Checked](VERIFICATION.md#rational-abc-and-local-estimates) |
 | P.M23269 | [Field counts with explicit constants](ClassGroupsAndFields/Basic.lean) · [Checked](VERIFICATION.md#counting-number-fields) |
@@ -238,6 +240,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M62161 | [Lattice order bounds for the box and the rule target](RationalAbc/SelectionOrder.lean) · [Checked](VERIFICATION.md#rule-selection) |
 | P.M62172 | [Multiplicative coefficients and the adjacent prime shift](RationalAbc/Elimination/WittRepresentationPrimeShift.lean) · [Character coefficients](RationalAbc/Elimination/WittCharacterCoefficients.lean) · [Powers](RationalAbc/Elimination/DerivativePowerSlotSpan.lean) · [Checked](VERIFICATION.md#from-finite-derivative-families-to-a-prime-shift) |
 | P.M62557 | [Vanishing on a one-slot grid](RationalAbc/Elimination/OneSlotGrid.lean) · [Checked](VERIFICATION.md#witt-support-and-grid-slices) |
+| P.M63074 | [Descend the certificate to the base field](RationalAbc/Elimination/BaseFieldElimination.lean) · [Checked](VERIFICATION.md#coordinate-removal-and-elimination-over-the-base-field) |
 | P.M63154 | [Submodule transport](RationalAbc/LocalEstimate/GeometryLattices.lean) · [Checked](VERIFICATION.md#subspaces-and-lattice-valuations) |
 | P.M63685 | [Discriminant bounds and bounded monomial spans](EffectiveSubspace/BranchB1.lean) · [Checked](VERIFICATION.md#compound-matrices-gaps-and-descent) |
 | P.M63695 | [Factorization by prime exponents](RationalAbc/Factorization.lean) · [Checked](VERIFICATION.md#rational-abc-and-local-estimates) |
@@ -302,6 +305,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M79881 | [Frame scale, exponent and weight parameters](EffectiveSubspace/SubspaceWittSetup.lean) · [Checked](VERIFICATION.md#effective-subspace) |
 | P.M80769 | [Cauchy–Binet formula and compound matrix laws](EffectiveSubspace/BranchB1Helpers.lean) · [Checked](VERIFICATION.md#compound-matrices-gaps-and-descent) |
 | P.M80787 | [Morphisms on generators](RationalAbc/LocalEstimate/GeometryLattices.lean) · [Checked](VERIFICATION.md#subspaces-and-lattice-valuations) |
+| P.M81542 | [Remove a positive Witt coordinate](RationalAbc/Elimination/CoordinateRemoval.lean) · [Checked](VERIFICATION.md#coordinate-removal-and-elimination-over-the-base-field) |
 | P.M81871 | [Integer coefficients of Witt derivatives](RationalAbc/Elimination/WittRepresentationConvolution.lean) and [products of spans](RationalAbc/Elimination/DerivativePowerSlotSpan.lean) · [Checked](VERIFICATION.md#integer-coefficients-and-onecoordinate-witt-families) |
 | P.M82031 | [Degree, weights and index sets](RationalAbc/Weights/Basic.lean) and [harmonic balance](RationalAbc/Harmonic.lean) · [Checked](VERIFICATION.md#rational-abc-and-local-estimates) |
 | P.M82554 | [Height identities and volume filtered normalized reduction](EffectiveSubspace/SubspaceBranchB.lean) · [Checked](VERIFICATION.md#effective-subspace) |

@@ -29,6 +29,7 @@ SUITES = ("classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-cou
 # Replaying a lemma may require definitions from other files. Those
 # supporting declarations do not earn additional whole-module credit.
 HELPERS = {
+    "abc-removal": "abc-removal-predicates",
     "abc-endpoints": "abc-endpoint-definitions",
     "abc-polynomial": "abc-polynomial-definitions",
     "abc-witt-support": "abc-witt-predicates",
@@ -174,6 +175,9 @@ def replay(suite, directory, write):
             code = "".join("import " + m + "\n" for m in modules + ["Lean"]) + code
         imports = re.findall(r"^import (RationalAbc[\w.]*)$", code, re.M)
     names = [r["reading_name"] for mapped in table.values() for r in mapped]
+    if suite in HELPERS:
+        for mapped in groups(HELPERS[suite]).values():
+            names.extend(r["reading_name"] for r in mapped if r["reading_name"] not in names)
     code += AUDIT.replace("NAMES", ",\n    ".join("`" + name for name in names))
     original = check_roth.original if suite == "effective-roth" else check_mordell.original
     result = [record(suite, m, mapped, sha256(original(directory, m).encode()).hexdigest(), notes[m])

@@ -1,0 +1,11 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M00775	12	w439130.w846084.w472901	def	RationalAbcReading.Elimination.HasSupportedElement	RationalAbc/Elimination/CoordinateRemoval.lean	33
+project-11	P.M00775	28	w439130.w846084.w342158	def	RationalAbcReading.Elimination.ClosedSupportPowerBound	RationalAbc/Elimination/CoordinateRemoval.lean	37
+project-11	P.M00775	52	w439130.w846084.w491570	def	RationalAbcReading.Elimination.CoordinateRemoval	RationalAbc/Elimination/CoordinateRemoval.lean	44
+project-11	P.M00775	87	w439130.w846084.w196897	def	RationalAbcReading.Elimination.CoordinateRemovalReduction	RationalAbc/Elimination/CoordinateRemoval.lean	51
+project-11	P.M00775	89	w439130.w846084.w138035	def	RationalAbcReading.Elimination.LevelZeroInduction	RationalAbc/Elimination/LevelZeroInduction.lean	20
+project-11	P.M00775	83	w439130.w846084.w561481	def	RationalAbcReading.Elimination.AlgebraicallyClosedElimination	RationalAbc/Elimination/ClosedFieldElimination.lean	25
+project-11	P.M00775	93	w439130.w846084.w906296	def	RationalAbcReading.Elimination.ClosedFieldReduction	RationalAbc/Elimination/ClosedFieldElimination.lean	28
+project-11	P.M00775	94	w439130.w846084.w815987	def	RationalAbcReading.Elimination.BaseFieldReduction	RationalAbc/Elimination/BaseFieldElimination.lean	23
+project-11	P.M18430	34	w439130.w846084.w142816	def	RationalAbcReading.Certificates.EliminationOver	RationalAbc/Certificates/Construction.lean	30
+project-11	P.M18430	39	w439130.w846084.w711835	def	RationalAbcReading.Certificates.Elimination	RationalAbc/Certificates/Construction.lean	37
