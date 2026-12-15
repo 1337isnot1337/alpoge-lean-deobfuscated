@@ -4,7 +4,7 @@ import P.M31216
 # The inputs to the local estimate
 
 The first group states the geometric and polynomial estimates.
-The second group records which earlier estimates each proof needs.
+The second group records which earlier estimates each proof may use.
 The last theorem supplies these arguments in order and applies the
 final comparison at the explicit auxiliary height.
 
@@ -86,7 +86,7 @@ def ProjectionConstruction : Prop := ∀ (p : ℕ) [Fact p.Prime] (ι : Type) [F
   (Z : Grid p dep) (h : ℕ), Nonempty (Z.w507421 h)
 
 -- Project 11 · P.M57609 · lines 33–38
--- Control relative lengths and joins under the approximate lift.
+-- Control relative lengths and joins under a lift with error parameter η.
 def LiftLengthInput : Prop := ∀ (p : ℕ) [Fact p.Prime] (B : Type) [Fintype B] [DecidableEq B] (j : B → ℕ)
   (Ω N : ValuedSpace.{0} (ResidueField p)) (κ η r : ℝ) (X : GeometricPoint p Ω j κ) (P : BoxParameters)
     (G : Grading N (B → ℕ)) (τ : (B → ℕ) → B → ℝ)
@@ -121,8 +121,8 @@ def BoxMeasureBounds : Prop := ∀ (ι : Type) [Fintype ι] [DecidableEq ι]
     (gaussianPairs (level dep) (σ ^ 2)).real {ω | ∃ β, P.R ≤ (ω β).2} ≤ 1 / σ
 
 -- Project 11 · P.M57609 · lines 51–62
--- Lift the two kinds of atoms, then arbitrary words. A weight atom
--- has an exact inclusion. The threshold error accumulates over leaves.
+-- The lifted weight space sits between two grid cutoffs. For words,
+-- a threshold error accumulates over the leaves.
 def LiftedWeightBounds : Prop := ForLocalData fun p _ ι _ _ _ _ _ e _ S _ P => S.X.v436134 P ≤ S.X.v129527 P ∧
     S.X.v129527 P ≤ S.X.M P ∧
   S.Z.G.v121055 {t | (1 + e) * P.N ≤ gridWeight p 1 t} ≤ S.Z.L.lift (S.X.v129527 P) ∧

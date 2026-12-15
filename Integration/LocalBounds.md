@@ -227,7 +227,8 @@ For a sample with first coordinates x, the integer label at β is
 ⌊(A + Δ) pᴰ⌋ − ⌊x(β) pᴰ⌋.
 ```
 
-On the truncated strip, x(β) ≤ A + Δ, so all labels are natural numbers.
+The truncated strip requires u(β) ≥ 0 as well as x(β) + u(β) < A + Δ
+(P.M31764, line 39). Thus x(β) ≤ A + Δ, so all labels are natural numbers.
 Fix a grid index i. Take E to be the samples labelled i and F the samples
 with another natural label. A sample in the outer region outside E may
 have a negative label. In that case it belongs to the discarded region.
@@ -374,7 +375,8 @@ provided by the lift.
 [ThresholdExtension](ThresholdExtension.lean), P.M86419, leaves the
 geometric point unchanged and supplies a threshold filtration for each
 pair. Tag the first coordinate by false and the second by true. In the
-flattened space write x and y for the selected pair at level j.
+flattened space write x and y for the two selectors at level j + 1,
+where j is the index assigned to the pair. See [the choice of selectors](ThresholdExtension.lean#L232).
 
 A selector picks one coordinate at a single level, with level zero
 giving the zero vector. For i, k ≤ n, selectors of the same tagged coordinate

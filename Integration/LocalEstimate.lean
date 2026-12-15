@@ -35,7 +35,7 @@ of low-weight projections. Local division, congruence and the explicit
 height inequalities then supply the final comparison.
 
 Integration.LocalParameters and Integration.LocalGeometry supply the
-scale, height, slab and box bounds from the standalone translation.
+scale, height, slab and box bounds for the original project 11 data.
 Integration.LocalArithmetic supplies local division and congruence transfer.
 Integration.TranslatedSpan turns common vanishing into a span inclusion.
 Integration.LowWeightProjection supplies lift length bounds and the
