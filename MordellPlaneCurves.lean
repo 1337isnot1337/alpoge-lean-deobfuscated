@@ -50,26 +50,29 @@ import MordellPlaneCurves.Arith.SinglePlaceAuxiliary
 import MordellPlaneCurves.Arith.NumberFieldBasis
 import MordellPlaneCurves.Arith.IntegralClearing
 import MordellPlaneCurves.Arith.CurveModelReductions
+import MordellPlaneCurves.Arith.GoodPrimes
+import MordellPlaneCurves.Arith.NumberFieldBridge
+import MordellPlaneCurves.Arith.ExponentAccounting
+import MordellPlaneCurves.Arith.ArithmeticAssembly
+import MordellPlaneCurves.Arith.NumberFieldIntegralBasis
+import MordellPlaneCurves.Arith.NumberFieldWittLift
+import MordellPlaneCurves.Arith.NumberFieldPrimeBridge
+import RationalAbc.UniformTransfer.Assembly
 
 /-!
-# Effective Mordell for Plane Curves: Complete Change of Model and Arithmetic Reduction
+# Effective Mordell for Plane Curves: Complete Reduction to Rational `abc` Prime Selection
 
-Proves the entire geometric half `change_of_model : ChangeOfModelProp` (`P.M00823` lines 20–23,
-discharging all geometric ingredients from `P.M39105` through `P.M27072`, `P.M62953`, `P.M36400`,
-`P.M70179`, `P.M70076`, `P.M17647`, `P.M64199`, `P.M82995`, `P.M57201`, `P.M96308`, and `P.M09888`)
-unconditionally, and reduces the verbatim public statement `Statements.MordellPlaneCurves.Statement`
-strictly to `ArithmeticHeightProp` (`mordell_plane_curves_of_arithmetic`).
+Proves both the entire geometric half `change_of_model : ChangeOfModelProp` (`P.M00823` lines 20–23)
+and the entire Mordell-specific arithmetic half (`P.M10611`, `P.M21353`, `P.M78569`, `P.M08460`,
+`P.M60108`, `P.M72736`, `P.M81657`, `P.M27943`, `P.M36610`, and all supporting modules)
+unconditionally.
 
-On the arithmetic side (`MordellPlaneCurves.Arith.*`), also proves both Witt auxiliary-polynomial
-existence inputs (`single_place_witt_auxiliary` and `product_witt_auxiliary`), the smooth plane
-curve shear and height bounds and the superelliptic resultant bounds. The latter two
-model reductions serve the separate corollaries in `P.M10611` from line 208 onward.
-
-The cutoff and embedding reductions still require inputs. In particular, `P.M10611`
-lines 62–143 use split prime-selection thresholds, the number-field bridge
-(`P.M78569` line 17) and a model reduction with an additive threshold
-(`P.M72736` line 8). The homogeneous estimate in `P.M95459` has a different dependence
-on the thresholds. The public theorem below still assumes `ArithmeticHeightProp`.
+Discharges `RationalAbcReading.UniformTransfer.PointwiseTransfer` via
+`RationalAbcReading.UniformTransfer.pointwise_transfer_holds`, reducing `ArithmeticHeightProp`,
+the verbatim public statement `Statements.MordellPlaneCurves.Statement`
+(`mordell_plane_curves_of_split_preliminary`), and the superelliptic / smooth plane curve
+corollaries (`P.M10611` lines 208–260) strictly to the single remaining shared `RationalAbc`
+hypothesis `Arith.SplitPreliminarySelectionProp`.
 -/
 
 noncomputable section
@@ -130,5 +133,50 @@ theorem mordell_plane_curves_of_arithmetic (hArith : ArithmeticHeightProp) :
 /-- Unconditional single-place char-`p` Witt auxiliary polynomial existence (`P.M65318` + `P.M26163`). -/
 theorem single_place_witt_auxiliary : Arith.SinglePlaceWittAuxiliaryProp :=
   Arith.singlePlaceWittAuxiliary_of_depthTwoNonvanishing Arith.depthTwoNonvanishing_holds
+
+/-- Unconditional number-field witness reduction (`P.M21353`, `P.M17409`, `P.M38393`), combining
+the integral witness dichotomy and the characteristic-`p` good-prime avoidance estimates. -/
+theorem number_field_witness_reduction : Arith.NumberFieldWitnessReductionProp where
+  dichotomy := Arith.exists_fiveVar_integral_witness_or_height_bound
+  charPAvoidance := Arith.exists_good_prime_fieldModelData
+  fiveVarAvoidance := Arith.exists_good_prime_model_reduction
+
+-- Project 11 · P.M10611 · lines 183–206
+/-- Complete reduction of `ArithmeticHeightProp` strictly to `Arith.SplitPreliminarySelectionProp`,
+discharging `NumberFieldBridgeProp` (`P.M78569`), `IntegralReductionBoundProp` (`P.M72736` +
+`P.M21353`), and `RationalAbcReading.UniformTransfer.PointwiseTransfer`. -/
+theorem arithmetic_height_of_split_preliminary
+    (hPrelim : Arith.SplitPreliminarySelectionProp) :
+    ArithmeticHeightProp :=
+  Arith.arithmetic_height_of_witness_bridge_and_selection
+    Arith.number_field_bridge
+    number_field_witness_reduction
+    RationalAbcReading.UniformTransfer.pointwise_transfer_holds
+    hPrelim
+
+-- Project 11 · P.M09518 · lines 6–14, P.M00823, and P.M10611 · adapted
+/-- Complete reduction of the verbatim public `MordellPlaneCurvesStatement` strictly to the shared
+`RationalAbc` preliminary prime-selection hypothesis `Arith.SplitPreliminarySelectionProp`, with
+zero Mordell-specific hypotheses remaining. -/
+theorem mordell_plane_curves_of_split_preliminary
+    (hPrelim : Arith.SplitPreliminarySelectionProp) :
+    MordellPlaneCurvesStatement :=
+  mordell_plane_curves_of_arithmetic (arithmetic_height_of_split_preliminary hPrelim)
+
+-- Project 11 · P.M10611 · lines 208–233
+/-- Complete reduction of the explicit superelliptic curve height bound (`P.M10611.w604577`)
+strictly to `Arith.SplitPreliminarySelectionProp`. -/
+theorem superelliptic_height_bound_of_split_preliminary
+    (hPrelim : Arith.SplitPreliminarySelectionProp) :
+    Arith.SuperellipticHeightBoundProp :=
+  Arith.superellipticHeightBound_of_arithmetic (arithmetic_height_of_split_preliminary hPrelim)
+
+-- Project 11 · P.M10611 · lines 236–260
+/-- Complete reduction of the explicit smooth plane curve height bound (`P.M10611.w205797`)
+strictly to `Arith.SplitPreliminarySelectionProp`. -/
+theorem smooth_plane_height_bound_of_split_preliminary
+    (hPrelim : Arith.SplitPreliminarySelectionProp) :
+    Arith.SmoothPlaneHeightBoundProp :=
+  Arith.smoothPlaneHeightBound_of_arithmetic (arithmetic_height_of_split_preliminary hPrelim)
 
 end MordellPlaneCurvesReading

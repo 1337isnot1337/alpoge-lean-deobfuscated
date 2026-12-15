@@ -63,9 +63,28 @@ THEOREMS = [
     "Arith.mulLeftDimensionBound_holds",
     "Arith.exists_wittLiftCongruence_eval_ne_zero",
     "Arith.exists_integral_fiveVar_witness_of_infinitePlaces_le_two",
+    "Arith.exists_good_prime_model_reduction",
+    "Arith.exists_good_prime_fieldModelData",
+    "Arith.exists_fiveVar_integral_witness_or_height_bound",
+    "Arith.number_field_model_reduction",
+    "Arith.clearingMultiplierBound_holds",
+    "Arith.cutoffNfBridgeBounds_holds",
+    "Arith.integralReductionBound_of_witnessReduction",
+    "Arith.arithmetic_height_of_bridge_and_selection",
+    "Arith.arithmetic_height_of_witness_bridge_and_selection",
+    "Arith.superellipticHeightBound_of_arithmetic",
+    "Arith.smoothPlaneHeightBound_of_arithmetic",
+    "Arith.exists_integralBasisModel",
+    "Arith.nfWittNullVanishing_of_intWittNullVanishing",
+    "Arith.number_field_bridge",
+    "number_field_witness_reduction",
+    "arithmetic_height_of_split_preliminary",
     "mordell_plane_curves_of_model_and_arithmetic",
     "mordell_plane_curves_of_geometry_and_arithmetic",
     "mordell_plane_curves_of_arithmetic",
+    "mordell_plane_curves_of_split_preliminary",
+    "superelliptic_height_bound_of_split_preliminary",
+    "smooth_plane_height_bound_of_split_preliminary",
 ]
 
 AUDIT = (
@@ -163,6 +182,12 @@ example (hInt : w403962.w578840.w016441) (hRam : w403962.w578840.w970938)
 
 example (hArith : w439130.w180618.v406768) : MordellPlaneCurves.Statement :=
   mordell_plane_curves_of_arithmetic hArith
+
+example (hPrelim : Arith.SplitPreliminarySelectionProp) : w439130.w180618.v406768 :=
+  arithmetic_height_of_split_preliminary hPrelim
+
+example (hPrelim : Arith.SplitPreliminarySelectionProp) : MordellPlaneCurves.Statement :=
+  mordell_plane_curves_of_split_preliminary hPrelim
 
 example : w403962.w180618.m09518Statement = MordellPlaneCurves.Statement := rfl
 
