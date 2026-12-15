@@ -7,7 +7,6 @@ given cardinality could not fit. The quotient inequalities put the
 large fiber in `[a+W*t, a+W*t+W)`. The proof uses direct finite
 pigeonhole, avoiding the original union cover and contradiction.
 
-Original mathematics: Levent Alpöge, Anonymous and Claude, project 05.
 
 | Archive | Reversible Edition | Adapted theorem |
 |---|---|---|
@@ -71,3 +70,5 @@ This is not the pinned Edition comparison or the module-level isolation audit.
 [reading]: https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/049f0a524ebe5b2cfee5a151b061d8a2eaae54db/Edition/P/Consequences/I/IntervalPigeonholeWindow.lean#L13-L39
 [square]: https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/049f0a524ebe5b2cfee5a151b061d8a2eaae54db/Edition/P/Consequences/P/ProgressionEndpointSquareBound.lean#L75
 [radical]: https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/049f0a524ebe5b2cfee5a151b061d8a2eaae54db/Edition/P/Consequences/P/ProgressionEndpointRadicalThreshold.lean#L79
+
+The [pinned Lean 4.34.1 replay](https://github.com/aadrianvv/alpoge-lean-deobfuscated/actions/runs/49504854973) passed the exact type, standard-axiom and proof-dependency checks.

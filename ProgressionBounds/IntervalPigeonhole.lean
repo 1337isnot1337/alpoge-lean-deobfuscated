@@ -12,7 +12,7 @@ If every label had at most `N - 1` points, the total could not exceed the
 number of labels times `N - 1`. Pigeonhole directly supplies an overfull
 fiber; the quotient bounds place it in one half-open window.
 
-Source: Levent Alpöge, Anonymous and Claude, project-05, P.M10770,
+Source: published archive, project-05, P.M10770,
 lines 8–34 (`w180387`). The reversible reading is
 `Edition/P/Consequences/I/IntervalPigeonholeWindow.lean`, lines 13–39
 (`ArithmeticResults.exists_window_with_many`).
