@@ -148,7 +148,7 @@ theorem isPolarizedBound_of_level {M : ℕ → ℕ} {C : ℕ → ℕ → ℕ} (h
 
 theorem GeneratedByShort.auxiliary_bound_of_effective_height (s : GeneratedByShort β n S) (k : ℕ) :
     HoldsForBoundedPeriodKernels β n fun Λ => ∀ Ω, IsCommensuratePeriodLattice Λ Ω k.factorial → HasAlgebraicThetaNullOfHeight (discriminantPointCountBound β S k) Ω := by
-  obtain ⟨f, q⟩ := And.intro hFirst hasBoundedThetaHeight_of_level8
+  obtain ⟨f, q⟩ := And.intro effective_polarized_period_comparison hasBoundedThetaHeight_of_level8
   unfold discriminantPointCountBound
   generalize adjustedCurvePointCountBound = F, exponentialCutoffBound = Q at f q ⊢
   intro K _ A σ U t u hb hA hK good x Ω ⟨hBase, N, hN, ker, exp⟩
