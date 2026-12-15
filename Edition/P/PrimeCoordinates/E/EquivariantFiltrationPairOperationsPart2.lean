@@ -101,7 +101,7 @@ theorem dual_axioms (X : EquivariantFiltrationPair a) :
   of_equiv2 := by rw [vectorToForm_e, if_pos (admissible_coordForm 0), formToVector_coordForm]; exact X.of_equiv2.symm
   gram_F_F_eq_zero := by rw [vectorToForm_e, vectorToForm_e]; exact X.gram_H_H_eq_zero
   gram_F_H_eq_zero := by rw [vectorToForm_e, if_pos (admissible_coordForm 1), formToVector_coordForm,
-      inner_comm];  exact gram_f_h_eq_zero_of_ne X.compatible_refl one_ne_zero
+            inner_comm];  exact gram_f_h_eq_zero_of_ne X.compatible_refl one_ne_zero
   gram_H_H_eq_zero := by rw [if_pos (admissible_coordForm 0), if_pos (admissible_coordForm 1), formToVector_coordForm,
       formToVector_coordForm];  exact X.gram_F_F_eq_zero
   F_add_box_eq := by rw [vectorToForm_e_zero_add_e_one, vectorToForm_e, vectorToForm_e]; exact X.H_add_box_eq

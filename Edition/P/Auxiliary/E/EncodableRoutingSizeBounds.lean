@@ -111,8 +111,9 @@ lemma graph_size_dyadic_labels_and_outputs (hst : ∀ v i, IsSmallEncodable m (2
       _ = q ^ 4 := by ring
       _ ≤ q ^ 10 := Nat.pow_le_pow_right (by omega) (by norm_num)
   have hQPowEstimate := graph_size_routed_port_data (q := q ^ 10) _ _ (graph_size_active_port_indicator hst hab2 hs) (graph_size_port_encoding_and_output e cd hst hab2 hs cl evalRight)
-    (RulePiece GateIndex J M) hγ (by simp; omega) (fun j => by simpa using (Nat.mul_le_mul_left _
-      (Nat.pow_le_pow_right two_pos (Nat.sub_le M j))).trans h3)
+    (RulePiece GateIndex J M) hγ (by simp; omega) (fun j => by
+      simpa using (Nat.mul_le_mul_left _
+        (Nat.pow_le_pow_right two_pos (Nat.sub_le M j))).trans h3)
     h4 (h5.trans hQLeQPowTen) (by rw [Fintype.card_sum]; omega) (h7.trans hQLeQPowTen) (hLabelCardLeEightSq.trans hQLeQPowTen) hTwoMulNLePow hDoubleSizeLePow
   let r : GateIndex × (TaggedExpansionIndex J M γ codeLength l (a + 1) ⊕ DyadicOutputIndex J M × U) →
       (Σ j, RulePiece GateIndex J M j) × Bool × Fin (2 ^ J * γ + 1) × (ShiftedBaseIndex codeLength l (a + 1) J ⊕ U) := fun y =>
