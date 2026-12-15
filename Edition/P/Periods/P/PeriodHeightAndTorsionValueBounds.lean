@@ -1,7 +1,7 @@
 /- Reading edition
-Combines theta height transfer and bounded period data to obtain trace pairing estimates,
-equivariant polarizations, and uniformly bounded rescaled torsion values with a common
-field of definition.
+Use height transfer and bounded periods to obtain effective trace duality and a
+bound for equivariant polarizations. After rescaling, the torsion values have a
+common field of definition and satisfy uniform bounds.
 -/
 
 import P.Periods.E.EffectivePolarizedMatrixEstimates

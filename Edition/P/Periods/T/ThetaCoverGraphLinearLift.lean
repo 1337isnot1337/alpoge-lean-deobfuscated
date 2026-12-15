@@ -1,7 +1,7 @@
 /- Reading edition
-For a dense compatible graph between two theta-embedded covers, shows the matching
-homogeneous polynomials map coordinates proportionally, compatibly with doubling,
-producing a real linear lift preserving periods and kernels.
+For a dense correspondence of theta covers, use compatibility with doubling to build
+a real linear lift. It sends the source kernel into the target kernel, relates the
+period coordinates by a complex matrix and preserves proportionality on its graph.
 -/
 
 import P.Periods.L.LinearLiftsOfDoublingCompatibleMaps
@@ -26,7 +26,7 @@ private theorem differentiable_eval4 {ι : Type} [Fintype ι] {f : (Fin g → �
   | add p p' a b => simpa only [map_add] using a.fun_add b
   | mul_X p i a => simpa only [map_mul, eval_X] using a.fun_mul (differentiable_pi.1 h i)
 
-private theorem ThetaEmbeddedCover.IsGoodCorrespondence.eval_eq_zero_of_vanishes_on_graph (h : Y.IsGoodCorrespondence Y' d S) {r : ℕ} (hr : r ≤ densityDegreeBound g q d)
+private theorem ThetaEmbeddedCover.IsGoodCorrespondence.eval_eq_zero_of_vanishes_on_correspondence (h : Y.IsGoodCorrespondence Y' d S) {r : ℕ} (hr : r ≤ densityDegreeBound g q d)
     {Q : MvPolynomial (Fin m) ℂ} (hQ : Q.IsHomogeneous r)
     (z : ∀ a a', (Y.cover.map a, Y'.cover.map a') ∈ S → eval (Y.coord10 a) Q = 0) (a : V (Fin g)) :
     eval (Y.coord10 a) Q = 0 := by
@@ -45,7 +45,7 @@ private theorem ThetaEmbeddedCover.IsGoodCorrespondence.exists_proportional_imag
       obtain ⟨u, -, hu⟩ := M.value a'
       rw [hP, hu, smul_smul] at e
       exact k a' _ e
-  refine Q₃ ((eval_aeval15 _ G Q).symm.trans (h.eval_eq_zero_of_vanishes_on_graph ?_ (Q₁.aeval G hG.1) (fun b b' hb => ?_) a))
+  refine Q₃ ((eval_aeval15 _ G Q).symm.trans (h.eval_eq_zero_of_vanishes_on_correspondence ?_ (Q₁.aeval G hG.1) (fun b b' hb => ?_) a))
   · rw [densityDegreeBound, mul_comm d]
     omega
   · obtain ⟨c, hc⟩ := hG.2.2 b b' hb
@@ -57,7 +57,7 @@ private theorem ThetaEmbeddedCover.exists_doubling_relation (Y : ThetaEmbeddedCo
   obtain ⟨D, hD⟩ := Y.coverSpec.exists_doubling_polynomials
   exact ⟨D, fun i => (hD i).1, fun a i => ((hD i).2 _).symm.trans (congrArg _ (smul_comm _ _ _))⟩
 
-private theorem ThetaEmbeddedCover.IsGoodCorrespondence.exists_doubling_relation (h : Y.IsGoodCorrespondence Y' d S) (hG : Y.ValuesConjugate Y' d S G) {a a' : V (Fin g)}
+private theorem ThetaEmbeddedCover.IsGoodCorrespondence.exists_proportional_doubled_image (h : Y.IsGoodCorrespondence Y' d S) (hG : Y.ValuesConjugate Y' d S G) {a a' : V (Fin g)}
     {c : ℂ} (c₀ : c ≠ 0) (e : ∀ i, eval (Y.coord10 a) (G i) = c * Y'.coord10 a' i) :
     ∃ c' : ℂ, ∀ i, eval (Y.coord10 (2 • a)) (G i) = c' * Y'.coord10 (2 • a') i := by
   obtain ⟨D, D₁, D₂⟩ := Y.exists_doubling_relation
@@ -69,7 +69,7 @@ private theorem ThetaEmbeddedCover.IsGoodCorrespondence.exists_doubling_relation
   have w : ∀ i j, (aeval D (G i) * aeval G (D' j)).IsHomogeneous (4 * d + d * 4) := fun i j =>
     ((hG.1 i).aeval D D₁).mul ((D₃ j).aeval G hG.1)
   refine (exists_scalar_iff_cross_mul_eq (ThetaEmbeddedCover.point_coordinates_ne_zero _)).2 fun i j => ?_
-  have := h.eval_eq_zero_of_vanishes_on_graph (by rw [densityDegreeBound]; omega) ((w i j).sub (w j i)) (fun b b' hb => by
+  have := h.eval_eq_zero_of_vanishes_on_correspondence (by rw [densityDegreeBound]; omega) ((w i j).sub (w j i)) (fun b b' hb => by
     obtain ⟨u, hu⟩ := hG.2.2 b b' hb
     obtain ⟨u', hu'⟩ := hG.2.2 (2 • b) (2 • b') (by simpa only [map_nsmul, Prod.smul_mk] using h.double _ hb)
     rw [map_sub, v hu, v hu, hu', hu']
@@ -85,7 +85,7 @@ private theorem ThetaEmbeddedCover.IsGoodCorrespondence.exists_linear_lift (h : 
   obtain ⟨P, hP⟩ := Y.cover.siegelProof.exists_differential_equiv_rat
   obtain ⟨P', hP'⟩ := Y'.cover.siegelProof.exists_differential_equiv_rat
   choose u u₀ hu using M.value
-  choose u' hDenomNe16 hu' using M'.value
+  choose u' huPrimeNeZero hu' using M'.value
   rw [← hP] at hu
   rw [← hP'] at hu'
   have e : ∀ a i, eval (f (P a)) (G i) = u a ^ d * eval (Y.coord10 a) (G i) := fun a i => by
@@ -93,7 +93,7 @@ private theorem ThetaEmbeddedCover.IsGoodCorrespondence.exists_linear_lift (h : 
     exact eval_smul_of_isHomogeneous13 (hG.1 i) _ _
   have up : ∀ {a a'} {c : ℂ}, (∀ i, eval (Y.coord10 a) (G i) = c * Y'.coord10 a' i) →
       (fun i => eval (f (P a)) (G i)) = (u a ^ d * c / u' a') • f' (P' a') := fun {a a' c} k => funext fun i => by
-    rw [e, k, hu', smul_smul, div_mul_cancel₀ _ (hDenomNe16 a'), ← mul_assoc]
+    rw [e, k, hu', smul_smul, div_mul_cancel₀ _ (huPrimeNeZero a'), ← mul_assoc]
     rfl
   have down : ∀ {a a'} {c : ℂ}, (fun i => eval (f (P a)) (G i)) = c • f' (P' a') →
       ∀ i, eval (Y.coord10 a) (G i) = c * u' a' / u a ^ d * Y'.coord10 a' i := fun {a a' c} k i => by
@@ -118,7 +118,7 @@ private theorem ThetaEmbeddedCover.IsGoodCorrespondence.exists_linear_lift (h : 
     fun z w c c₀ k => by
       obtain ⟨a, rfl⟩ := P.surjective z
       obtain ⟨a', rfl⟩ := P'.surjective w
-      obtain ⟨c', k'⟩ := h.exists_doubling_relation hG (div_ne_zero (mul_ne_zero c₀ (hDenomNe16 a')) (pow_ne_zero _ (u₀ a))) (down k)
+      obtain ⟨c', k'⟩ := h.exists_proportional_doubled_image hG (div_ne_zero (mul_ne_zero c₀ (huPrimeNeZero a')) (pow_ne_zero _ (u₀ a))) (down k)
       exact ⟨_, by simpa only [map_nsmul] using up k'⟩
   refine ⟨P'.symm.toLinearMap ∘ₗ T.restrictScalars ℝ ∘ₗ P.toLinearMap, ⟨LinearMap.toMatrix' T, fun a => ?_⟩, fun a => ?_⟩
   · rw [← hP, ← hP', LinearMap.toMatrix'_mulVec]
