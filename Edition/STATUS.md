@@ -29,7 +29,7 @@ A statement split across several projects needs every part. Follow a statement l
 | [DedekindConjecture · E](../Guides/DedekindConjecture.md) | project-zeros | 6,402 / 6,402 | 448 / 6,402 | [Read Lean](Statements/DedekindConjectureProvedE.lean) |
 | [EffectiveFaltingsCosets](../Guides/EffectiveFaltingsCosets.md) | project-05 | 3,876 / 3,876 | 2,702 / 3,876 | [Read Lean](Statements/EffectiveFaltingsCosetsProved.lean) |
 | [EffectiveFaltings](../Guides/EffectiveFaltings.md) | project-02 | 3,873 / 3,873 | 2,702 / 3,873 | [Read Lean](Statements/EffectiveFaltingsProved.lean) |
-| [EffectiveMordell](../Guides/EffectiveMordell.md) | project-03 | 3,648 / 3,648 | 3,645 / 3,648 | [Read Lean](Statements/EffectiveMordellProved.lean) |
+| [EffectiveMordell](../Guides/EffectiveMordell.md) | project-03 | 3,648 / 3,648 | 3,648 / 3,648 | [Read Lean](Statements/EffectiveMordellProved.lean) |
 | [EffectiveMordellSharp · A](../Guides/EffectiveMordellSharp.md) | project-03 | 2,963 / 2,963 | 2,963 / 2,963 | [Read Lean](Statements/EffectiveMordellSharpProvedA.lean) |
 | [EffectiveMordellSharp · B](../Guides/EffectiveMordellSharp.md) | project-06 | 4,263 / 4,263 | 2,989 / 4,263 | [Read Lean](Statements/EffectiveMordellSharpProvedB.lean) |
 | [EffectiveRidout](../Guides/EffectiveRidout.md) | project-03 | 3,003 / 3,003 | 3,003 / 3,003 | [Read Lean](Statements/EffectiveRidoutProved.lean) |
