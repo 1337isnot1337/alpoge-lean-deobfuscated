@@ -990,6 +990,52 @@ def saturation_comparisons(directory):
     ])
 
 
+def negative_filtration_comparisons(directory):
+    """Check original filtration definitions and helper statements without replaying their proofs."""
+    filtration = original(directory, "Q.M32042", (17, 20)).replace("w560912", "Filtration")
+    if filtration not in (ROOT / "RationalAbc/Weights/Filtration.lean").read_text(encoding="utf-8"):
+        raise SystemExit("The filtration structure differs from Q.M32042")
+
+    def header(module, start, end, name, proof):
+        source = original(directory, module, (start, end))
+        prefix = ("private theorem " if source.startswith("private theorem ") else "theorem ") + name + " "
+        if not source.startswith(prefix) or " :=" not in source:
+            raise ValueError("Unexpected original declaration " + name)
+        return "example " + source[len(prefix):].split(" :=", 1)[0] + " := " + proof
+
+    return "\n".join([
+        "namespace OriginalNegativeFiltration",
+        "open MvPolynomial w357961.w560388.w846893",
+        "open RationalAbcReading.WeightedCount.Support",
+        "abbrev w560912 (S : Type*) [CommRing S] := Filtration S",
+        original(directory, "Q.M32042", (35, 36)),
+        "section",
+        original(directory, "P.M04901", (10, 10), (13, 13)),
+        header("P.M04901", 36, 38, "w032307",
+               "RationalAbcReading.Elimination.weight_of_aeval_difference hm hγ hc hu P"),
+        "end",
+        "section",
+        original(directory, "P.M28137", (11, 11)),
+        "variable {K : Type} [CommRing K] [DecidableEq ι]",
+        original(directory, "P.M28137", (244, 245)),
+        original(directory, "P.M28137", (267, 272)).replace("w548559.w560912", "Filtration")
+            .replace("w548559.w178168", "weightFiltration"),
+        """
+example (n : ℕ) (T : Finset ι) (y : w300491 p ι K) :
+    w039200 (dep := dep) (K := K) n T y =
+      RationalAbcReading.Elimination.translatedNegativeDigitFiltration (dep := dep) (K := K) n T y := rfl
+""",
+        header("P.M28137", 280, 281, "w793526",
+               "RationalAbcReading.Membership.digitWeight_eq n T l hj"),
+        header("P.M28137", 314, 316, "w651624",
+               "RationalAbcReading.Elimination.translated_variable_weight T y l hm")
+            .replace("w548559.w265716", "w265716")
+            .replace("w039200 dep K", "w039200 (dep := dep) (K := K)"),
+        "end",
+        "end OriginalNegativeFiltration",
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
@@ -1003,7 +1049,7 @@ def comparisons(directory):
                       saturation_comparisons(directory),
                       coordinate_definitions(directory), frame, certificate_definitions(directory), support,
                       abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC,
-                      elimination_comparisons(directory), uniform_comparisons(directory),
+                      elimination_comparisons(directory), negative_filtration_comparisons(directory), uniform_comparisons(directory),
                       preliminary_comparisons(directory), fixed_comparisons(directory),
                       terminal_comparisons(directory), product_weight_comparisons(directory),
                       product_comparisons(directory), full_transfer_comparisons(),
