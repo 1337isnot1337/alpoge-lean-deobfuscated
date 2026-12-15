@@ -76,6 +76,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/RecurrenceTails` | [How far must we search for the first negative term?](Notes/RecurrenceTails/README.md) |
 | `Notes/RidoutExamples` | [How does taking no finite places recover the real approximation bound?](Notes/RidoutExamples/README.md) |
 | `Notes/MordellCoordinates` | [How does a height bound give finitely many points?](Notes/MordellCoordinates/README.md) |
+| `Notes/TorsionOrbit` | [What does full Galois image tell us about a torsion point?](Notes/TorsionOrbit/README.md) |
 | `WorkedExamples` | [Why do the explicit rational abc bounds imply the ordinary inequality for every positive ε?](WorkedExamples/README.md) This one uses the entire rational abc proof. |
 
 ## Add an example
