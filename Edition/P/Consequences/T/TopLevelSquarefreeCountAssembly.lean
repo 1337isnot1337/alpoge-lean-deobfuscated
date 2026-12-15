@@ -1,11 +1,12 @@
 /- Reading edition
-P.M15945 · Counting power-free values of f in a short interval
+P.M15945 · Counting power-free values of f in a short interval, under a radical bound
 
-Let k ≥ 2. An integer is power-free of order k if it is nonzero and no p^k with p prime divides
-it. Let f be an integer polynomial that is separable over ℚ, of degree d, with all coefficients
-at most H in absolute value, and assume the radical bound of P.M82597. Let c be the density
-from P.M45160. Let N₀ be the explicit threshold, which depends on d, H, k, a, b and the
-function K of the radical bound. If N ≥ N₀ and L ≤ N ≤ L^(a + 1), then
+Let k ≥ 2, and let a and b be natural numbers, which may be zero. An integer is power-free of
+order k if it is nonzero and no p^k with p prime divides it. Let f be an integer polynomial
+that is separable over ℚ, of degree d, with all coefficients at most H in absolute value, and
+assume the radical bound of P.M82597. Let c be the density from P.M45160. Let N₀ be the
+explicit threshold, which depends on d, H, k, a, b and the function K of the radical bound. If
+N ≥ N₀ and L ≤ N ≤ L^(a + 1), then
 
   | #{N < m ≤ N + L : f(m) is power-free of order k} − c L | ≤ L / (b + 1).
 
@@ -23,10 +24,12 @@ with the number A of m for which no p^k with p ≤ z divides f(m). There are thr
      (lines 50–75). By P.M50122 there are at most L / (3(b + 1)) such m.
 
 Errors 1 and 3 can lower the count by at most 2L / (3(b + 1)). Errors 1 and 2 can raise it by at
-most L / (3(b + 1)) + L / (18(b + 1)). Both are below L / (b + 1) (lines 90–99).
+most L / (3(b + 1)) + L / (18(b + 1)). Both are at most L / (b + 1) (lines 90–99).
 
-P.M40526 combines this with the proofs of the hypotheses (lines 50–55). For f = X, k = 2 the
-density is 6/π² (P.M01540), which gives squarefree numbers in short intervals.
+The theorem here takes three sieve statements as hypotheses: the bounds used for the errors 1,
+2 and 3. P.M40526 supplies them (lines 50–55). Its result still assumes the radical bound for
+K. For f = X and k = 2 the density is 6/π² (P.M01540), so under the same assumption one gets a
+count of squarefree numbers in short intervals.
 -/
 
 module

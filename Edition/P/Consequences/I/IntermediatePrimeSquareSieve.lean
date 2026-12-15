@@ -1,7 +1,8 @@
 /- Reading edition
 P.M18087 · Squares of medium primes dividing f(m)
 
-Let u f + v f' = D as in P.M34258, and let z ≥ 1. In the interval a < m ≤ a + H, at most
+Let u f + v f' = D as in P.M34258. Let a be an integer, and let H and z be natural numbers with
+z ≥ 1, where H may be zero. In the interval a < m ≤ a + H, at most
 3 (deg f) H / z integers m have p² ∣ f(m) for some prime p with
 
   p > z,   p z ≤ H,   p ∤ D.

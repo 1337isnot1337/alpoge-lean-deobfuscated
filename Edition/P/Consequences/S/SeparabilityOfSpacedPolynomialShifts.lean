@@ -1,12 +1,13 @@
 /- Reading edition
-P.M37807 · Translates by multiples of 2H + 3 have a separable product
+P.M37807 · The product of translates of a separable polynomial by multiples of 2H + 3
 
 Let f be an integer polynomial that is separable over ℚ, with all coefficients at most H in
 absolute value, and let l = 2H + 3. For every J the product
 
   f(X) f(X + l) f(X + 2l) ⋯ f(X + (J − 1) l)
 
-is separable over ℚ. The spacing l depends on H only, not on J or on the degree.
+is separable over ℚ. For J = 0 it is the empty product 1. The spacing l depends on H only, not
+on J or on the degree.
 
 Every complex root w of f has |w| < H + 1 (lines 34–63). This is Cauchy's bound. The leading
 coefficient is a nonzero integer, so dividing by it does not increase the other coefficients.

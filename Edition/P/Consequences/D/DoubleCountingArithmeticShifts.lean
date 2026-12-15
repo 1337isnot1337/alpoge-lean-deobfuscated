@@ -1,8 +1,9 @@
 /- Reading edition
 P.M90788 · Counting a set through its hits along arithmetic progressions
 
-Let S be a finite set of integers in the interval a < s ≤ a + H, and let J, j and l ≥ 1 be
-natural numbers. For each integer m count the hits
+Let a be an integer and let H, J, j and l be natural numbers with l positive. The numbers H, J
+and j may be zero. Let S be a finite set of integers in the interval a < s ≤ a + H. For each
+integer m count the hits
 
   c(m) = number of i with 0 ≤ i < J and m + i l ∈ S.
 
@@ -16,10 +17,11 @@ m in this interval add up to at least J |S| (lines 30–36). The interval contai
 integers (lines 37–40). Starting points with c(m) ≤ j contribute at most j each, and the other
 E starting points contribute at most J each (lines 41–54).
 
-For J ≥ 1, dividing by J shows how the bound is used. The first term becomes (j/J) H + j l,
-which is small compared with H when J is much larger than j and H is large. P.M50122 takes for
-S the integers m with f(m) divisible by the square of a large prime. There P.M82597 shows that
-c(m) > j happens only when some f(m + i l) is zero.
+For J > 0, dividing by J gives |S| ≤ (j/J) H + j l + E. The first term is small compared with H
+when J is large compared with j, and the second when H is large compared with j l. P.M50122
+takes for S the integers m in an interval with f(m) divisible by the square of a large prime.
+There the threshold for N, together with P.M82597, shows that c(m) > j happens only when some
+f(m + i l) with i < J is zero. This bounds E.
 -/
 
 module

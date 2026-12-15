@@ -1,38 +1,41 @@
 /- Reading edition
-P.M82597 · Few of the values f(m + i l) are divisible by the square of a large prime
+P.M82597 · Squares of large primes among the values f(m + i l), under a radical bound
 
-Let f and l = 2H + 3 be as in P.M37807, let d = deg f, and let P ≥ 1. Suppose that none of the
-values f(m), f(m + l), …, f(m + (J − 1) l) is zero. If exactly j of them are divisible by p² for
-some prime p > P, where p may depend on the value, then
+Let f and l = 2H + 3 be as in P.M37807, let d = deg f, and let P ≥ 1 be real. Let m be any
+integer, possibly zero or negative, and let J be a natural number. Suppose that none of the
+values f(m), f(m + l), …, f(m + (J − 1) l) is zero. If exactly j of them are divisible by p²
+for some prime p > P, where p may depend on the value, then
 
   P^j ≤ C (|m| + 1)².
 
-The constant C depends on d, H, J and the function K below, but not on m or P. The exponent 2
-does not depend on J. This is what makes the bound useful for large J.
+Here j may be zero. The constant C depends on d, H, J and the function K below, but not on m or
+P. The exponent 2 does not depend on J. This is what makes the bound useful for large J.
 
 The hypothesis is a lower bound for radicals:
 
-  |m|^(deg g − 1 − 1/(n + 1)) ≤ K(deg g, T, n) · rad(g(m))
+  |m|^(deg g − 1 − 1/(n + 1)) ≤ K(deg g, T, n) · rad(|g(m)|)
 
 for every integer polynomial g that is separable over ℚ and has all coefficients at most T in
-absolute value, for every natural number n, and for all integers m ≠ 0 with g(m) ≠ 0. It is used
+absolute value, for every natural number n, and for all integers m ≠ 0 with g(m) ≠ 0. The
+radical is that of the positive integer |g(m)|, since g(m) may be negative. The bound is used
 once (line 184), with n = 0, for the product g of the J translates. The degree of g is D = J d.
 
-Upper bound for the radical. If p² ∣ N and N ≠ 0, then p · rad(N) ∣ N (lines 15–28). Hence
-N / rad(N) is greater than P for j of the factors of g(m) and at least 1 for the others. Since
-the radical of a product is at most the product of the radicals, P^j · rad(g(m)) ≤ |g(m)|
-(lines 51–91).
+Upper bound for the radical. For i < J put N = |f(m + i l)|, a positive integer. The product of
+these J numbers is |g(m)|. If p² ∣ N for a prime p, then p · rad(N) ∣ N (lines 15–28). Hence
+N / rad(N) is greater than P for each of the j values with a prime p > P, and it is at least 1
+for every value. Since the radical of a product of positive integers is at most the product of
+the radicals, P^j · rad(|g(m)|) ≤ |g(m)| (lines 39–91 and 143–157).
 
 Size of g(m). If T bounds the sum of the absolute values of the coefficients of g, then
 |g(m)| ≤ T (|m| + 1)^D (lines 93–104 and 164). The explicit T comes from P.M96415.
 
 For m ≠ 0 the two bounds combine (lines 178–216) to
 
-  P^j rad(g(m)) ≤ T 2^D |m|^D = T 2^D |m|² · |m|^(D − 2) ≤ T 2^D |m|² · K(D, T, 0) rad(g(m)).
+  P^j rad(|g(m)|) ≤ T 2^D |m|^D = T 2^D |m|² |m|^(D − 2) ≤ T 2^D |m|² K(D, T, 0) rad(|g(m)|).
 
-The exponent D − 2 is D − 1 − 1/(n + 1) with n = 0, so the degree cancels and |m|² remains. For
-m = 0 the radical bound says nothing, but |g(0)| ≤ T already gives P^j ≤ T (lines 167–177). This
-accounts for the summand T in C = T 2^D K(D, T, 0) + T.
+The exponent D − 2, which may be negative, is D − 1 − 1/(n + 1) with n = 0. So the degree
+cancels and |m|² remains. For m = 0 the radical bound says nothing, but |g(0)| ≤ T already
+gives P^j ≤ T (lines 167–177). This accounts for the summand T in C = T 2^D K(D, T, 0) + T.
 -/
 
 module

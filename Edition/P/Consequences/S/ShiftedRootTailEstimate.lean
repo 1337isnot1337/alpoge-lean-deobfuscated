@@ -1,14 +1,16 @@
 /- Reading edition
-P.M50122 · Values divisible by the square of a prime above a fixed cutoff
+P.M50122 · Values divisible by the square of a prime above a cutoff, under a radical bound
 
 Let f be an integer polynomial that is separable over ℚ, of degree d, with all coefficients at
-most H in absolute value. Assume the radical bound of P.M82597. For natural numbers a and b let
+most H in absolute value. Assume the radical bound of P.M82597 with a function K. For natural
+numbers a and b, which may be zero, let
 
   z = B(d, H) + 18 (d + 1)(b + 1),
 
-where B(d, H) is the bound for the nonzero integer D in u f + v f' = D from P.M17062. If N is at
-least an explicit threshold and L ≤ N ≤ L^(a + 1), then at most L / (3(b + 1)) integers m with
-N < m ≤ N + L have p² ∣ f(m) for some prime p > z. The cutoff z does not depend on N or L.
+where B(d, H) is the bound for the nonzero integer D in u f + v f' = D from P.M17062. Let N be
+at least an explicit threshold, which depends on d, H, a, b and K. If L ≤ N ≤ L^(a + 1), then
+at most L / (3(b + 1)) integers m with N < m ≤ N + L have p² ∣ f(m) for some prime p > z. The
+cutoff z does not depend on N or L.
 
 Primes with p z ≤ L (lines 122 and 141–148). Since p > z ≥ |D|, such a prime does not divide D.
 P.M18087 gives at most 3 d L / z integers m, and z ≥ 18 (d + 1)(b + 1) makes this at most
@@ -24,13 +26,15 @@ interval with p² ∣ f(m) for such a prime, and put
 
     (L/z)^(4a + 5) ≤ C (|m| + 1)² ≤ 9 C N².
 
+  Here C is the constant of P.M82597 for this J. The last step uses L ≤ N and J l ≤ N, where
+  the second inequality is part of the threshold.
   But L^(4a + 5) ≥ L^(4(a + 1)) ≥ N⁴, so N⁴ ≤ 9 C z^(4a + 5) N². This contradicts
   N > 9 C z^(4a + 5), which follows from the threshold (lines 48–79, 91–93 and 157–172). The
   exponent 4a + 5 is j + 1. With j = 4(a + 1) the power of L is at least N⁴, against the N² that
   comes from P.M82597.
 
-  So some f(m + i l) is zero. As f has at most d integer roots, this leaves at most d J values
-  of m (lines 13–29 and 150–153).
+  So some f(m + i l) is zero. As f is nonzero and has at most d integer roots, this leaves at
+  most d J values of m (lines 13–29 and 150–153).
 
   P.M90788 now gives J |S| ≤ j (L + J l) + J · d J. With J = 12 (j + 1)(b + 1) the term j L
   costs less than L / (12(b + 1)) after division by J. By the threshold, j l + d J is at most

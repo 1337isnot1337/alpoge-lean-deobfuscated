@@ -6,8 +6,9 @@ divide D and k ≥ 1, then at most deg f of the residues 0 ≤ m < p^k satisfy p
 
 The proof maps these residues into the roots of f modulo p.
   Lines 10–18: if p ∣ f(m), then p ∤ f'(m), because otherwise p would divide D.
-  Lines 20–29: f(m + h) − f(m) = h (f'(m) + c h) for some integer c. If p ∣ h, the second factor
-    is prime to p, so p^k ∣ f(m + h) − f(m) forces p^k ∣ h.
+  Lines 20–29: f(m + h) − f(m) = h (f'(m) + c h) for some integer c. Suppose that p divides both
+    f(m) and h. Then p ∤ f'(m) by the first step, so the second factor is prime to p, and
+    p^k ∣ f(m + h) − f(m) forces p^k ∣ h.
   Lines 56–77: two roots modulo p^k that agree modulo p therefore agree modulo p^k.
   Lines 35–42 and 78–80: f is nonzero modulo p, again because p ∤ D, so it has at most deg f
     roots there.

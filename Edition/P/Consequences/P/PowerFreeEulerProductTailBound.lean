@@ -9,7 +9,7 @@ For an integer polynomial f and a natural number k, let r(q) be the number of re
 The factors lie between 0 and 1, so P_z does not increase with z. The density c is defined as
 the infimum of all P_z. Let k ≥ 2, let f be separable over ℚ of degree d, and let all
 coefficients be at most H in absolute value. If z ≥ B(d, H) + d, with B(d, H) as in P.M50122,
-then
+then z is positive and
 
   0 ≤ P_z − c ≤ d / z.
 
