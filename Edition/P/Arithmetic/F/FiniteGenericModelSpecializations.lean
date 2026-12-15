@@ -195,7 +195,7 @@ def RectangleRepresentation.transportModel (σ : RectangleRepresentation Φ B s 
   u' := σ.u'
   twistedBlock := σ.twistedBlock
   monic := ⟨monic_X_pow_add_truncated_sum _ _, fun _ => monic_X_pow_add_truncated_sum _ _⟩
-  rank_le_s β := Nat.lt_succ_iff.1 (σ.rk β).2
+  growthRate_le β := Nat.lt_succ_iff.1 (σ.rk β).2
   base_eq := σ.base_eq
   step := σ.step
 
@@ -253,7 +253,7 @@ def rectangleRepresentationOfSmallModel (h : SmallModel3 X b 𝓜) : RectangleRe
   u := 𝓜.u
   u' := 𝓜.u'
   twistedBlock := 𝓜.twistedBlock
-  rk β := ⟨𝓜.rk β, Nat.lt_succ_of_le (𝓜.rank_le_s β)⟩
+  rk β := ⟨𝓜.rk β, Nat.lt_succ_of_le (𝓜.growthRate_le β)⟩
   degreeSum := ⟨𝓜.W.natDegree, Nat.lt_succ_of_le h.2.1.1⟩
   rank6 f := ⟨(𝓜.mp f).natDegree, Nat.lt_succ_of_le (h.2.2.1 f).2.1⟩
   base_eq := 𝓜.base_eq

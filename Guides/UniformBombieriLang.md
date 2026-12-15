@@ -41,3 +41,52 @@ Use parts 5 and 6 of the [source archives](https://math.mit.edu/~drew/alpoge-ano
 python3 scripts/inventory.py --read . project-04 P.M93769 | cat -n | sed -n '72,120p'
 python3 scripts/inventory.py --read . project-04 P.M24442 | cat -n | sed -n '43,101p'
 ```
+
+## Which generic point does each argument use?
+
+<!-- passage-translation:start -->
+The common input is a [cover](../Edition/P/UniformPoints/C/CutOutSetsDescentAndProjection.lean#L23)
+of $P$ by **at most** $c$ pieces $Z\subseteq X$, each cut out in degree at
+most $d$. No piece satisfies [the dominance condition](../Edition/P/AdditionalResults/U/UniformGeneralTypePointBounds.lean#L18-L21)
+at any parameter. The two arguments use this last fact differently.
+All line numbers below refer to project 04, `P.M93769`.
+
+### One polynomial for the whole cover
+
+[The polynomial argument](../Edition/P/UniformPoints/C/CutOutSetsDescentAndProjection.lean#L78-L90)
+(`v879284`, lines 72–84) starts from a witness that $X$ satisfies the
+dominance condition. This gives a tuple $\xi$ at which a polynomial
+vanishes exactly when it vanishes throughout $X$.
+
+For each $Z$, choose a defining equation $A_Z$ with
+$A_Z(\xi)\ne0$. Why must one exist? If every defining equation vanished
+at $\xi$, all would vanish on $X$. They cut out $Z$, so $X\subseteq Z$.
+Together with $Z\subseteq X$ this would give $Z=X$, contradicting the
+absence of dominance for $Z$ (lines 77–79).
+
+Put $A=\prod_Z A_Z$. Its total degree is at most $cd$. At every point of
+$P$ at least one factor vanishes. At **the same tuple $\xi$ for all
+factors**, the product is nonzero. If $A$ vanished throughout $X$, it
+would vanish at $\xi$ too. Thus some point of $X$ escapes the hypersurface
+(lines 80–84).
+
+### Why each piece contributes at most one point
+
+[The counting argument](../Edition/P/UniformPoints/C/CutOutSetsDescentAndProjection.lean#L91-L116)
+(`v655071`, lines 85–110) assumes that $k(\xi)$ is of general type for
+every tuple over an extension field satisfying all the equations of $X$.
+Here the implication goes **one way**. The tuple may satisfy extra equations.
+
+Now choose a generic tuple $\xi$ for **one piece $Z$**. Its equations
+include those of $X$ since $Z\subseteq X$ (lines 89–92). The hypothesis
+therefore gives the general-type condition on $k(\xi)$. If this field
+were strictly larger than $k$, we could use the $N$ coordinate polynomials
+and denominator $1$ as witnesses for dominance of $Z$ at parameter $N$.
+Their values generate $k(\xi)$, and the degree checks are immediate
+(lines 93–101). This is forbidden, so $k(\xi)=k$.
+
+For each $i$, write $\xi_i=c_i$ with $c_i\in k$. The equation
+$X_i-c_i=0$ holds at the generic tuple of $Z$ and therefore at every
+point of $Z$. Any two points agree in every coordinate (lines 102–110).
+With at most $c$ pieces, the cover gives $|P|\le c$.
+<!-- passage-translation:end -->

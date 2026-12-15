@@ -1,0 +1,116 @@
+import Mathlib.Algebra.BigOperators.Finprod
+import Mathlib.Analysis.Polynomial.CauchyBound
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Data.Nat.Factorial.Basic
+import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+import Mathlib.NumberTheory.NumberField.Completion.FinitePlace
+import Mathlib.NumberTheory.NumberField.Discriminant.Defs
+import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Push
+
+/-!
+Comparison only. Each marked block is a literal project-03 archive slice
+checked by verify_archive.py. The enclosing imports, section scopes and
+post-grouping theorem interfaces reconstruct the original local context.
+Only in the single-branch comparisons is the other case closed using the
+explicit case hypothesis.
+-/
+
+noncomputable section
+
+namespace w439130.v447140.v804606
+
+open NumberField Polynomial
+
+section HeightAndExponentialBounds
+
+-- ARCHIVE SLICE M47247:10-21
+
+-- ARCHIVE SLICE M44426:86-96
+
+-- ARCHIVE SLICE M44426:99-99
+
+end HeightAndExponentialBounds
+
+-- ARCHIVE SLICE M44426:139-141
+
+-- ARCHIVE SLICE M44426:144-144
+
+-- ARCHIVE SLICE M37901:68-68
+
+-- ARCHIVE SLICE M40951:17-21
+
+-- ARCHIVE SLICE M40951:26-43
+
+-- ARCHIVE SLICE M75280:73-79
+
+-- ARCHIVE SLICE M97121:10-49
+
+-- ARCHIVE SLICE M55551:10-68
+
+-- ARCHIVE SLICE M28172:18-23
+
+/-- The source's all-zero branch, in its post-grouping context. -/
+theorem archivedAllEvaluationsVanishContradictsLateIndex
+    (A : ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ)
+    (K : Type) [Field K] [NumberField K]
+    (N M n' : ℕ) (Q : Fin n' → K[X])
+    (hpos : 0 < n') (w307765 : ∀ s, Q s ≠ 0)
+    (w820559 : (1 : ℝ) ≤ w014511 N M)
+    (hQb : ∀ s j, w091271 (w014511 N M) ((Q s).coeff j))
+    (m : ℕ) (hm : w822122 A C N M < m)
+    (allZero : ∀ s, (Q s).eval (((m : ℤ)) : K) = 0) : False := by
+  let hInt : w160102 := w708533
+-- ARCHIVE SLICE M28172:46-54
+  · exact w264725 allZero
+
+/-- The source's nonzero branch, in its post-grouping context. -/
+theorem archivedNonzeroEvaluationContradictsLateZero
+    (A : ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ)
+    (hH : w115898) (hA : w955737 A) (hC : w937905 C)
+    (K : Type) [Field K] [NumberField K]
+    (N M n n' : ℕ) (α : Fin n → K) (β : Fin n' → K) (Q : Fin n' → K[X])
+    (hd : Module.finrank ℚ K ≤ N.factorial)
+    (hn : n ≤ N) (hn' : n' ≤ n)
+    (hβ : w792472 β)
+    (hα : ∀ i, w091271 (M + 1) (α i))
+    (hgen : IntermediateField.adjoin ℚ (Set.range α) = ⊤)
+    (w308868 : ∀ s, (Q s).natDegree < N)
+    (w480332 : ∀ s, w091271 (((M + 1) ^ w558593 N : ℕ) : ℝ) (β s))
+    (w820559 : (1 : ℝ) ≤ w014511 N M)
+    (hQb : ∀ s j, w091271 (w014511 N M) ((Q s).coeff j))
+    (m : ℕ) (hm : w822122 A C N M < m)
+    (hz : w321188 β Q m = 0)
+    (someEvaluationNonzero : ∃ s, (Q s).eval ((m : ℤ) : K) ≠ 0) : False := by
+-- ARCHIVE SLICE M28172:46-49
+  · obtain ⟨i, nonzero⟩ := someEvaluationNonzero
+    exact nonzero (w264725 i)
+-- ARCHIVE SLICE M28172:55-86
+
+/-- Both original branches, with the original root and height proofs supplied. -/
+theorem archivedLateZeroImpossibleForNonemptyGroupedForm
+    (A : ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ → ℕ)
+    (hA : w955737 A) (hC : w937905 C)
+    (K : Type) [Field K] [NumberField K]
+    (N M n n' : ℕ) (α : Fin n → K) (β : Fin n' → K) (Q : Fin n' → K[X])
+    (hd : Module.finrank ℚ K ≤ N.factorial)
+    (hn : n ≤ N) (hn' : n' ≤ n)
+    (hβ : w792472 β)
+    (hα : ∀ i, w091271 (M + 1) (α i))
+    (hgen : IntermediateField.adjoin ℚ (Set.range α) = ⊤)
+    (hpos : 0 < n') (w307765 : ∀ s, Q s ≠ 0)
+    (w308868 : ∀ s, (Q s).natDegree < N)
+    (w480332 : ∀ s, w091271 (((M + 1) ^ w558593 N : ℕ) : ℝ) (β s))
+    (w820559 : (1 : ℝ) ≤ w014511 N M)
+    (hQb : ∀ s j, w091271 (w014511 N M) ((Q s).coeff j))
+    (m : ℕ) (hm : w822122 A C N M < m)
+    (hz : w321188 β Q m = 0) : False := by
+  let hInt : w160102 := w708533
+  let hH : w115898 := w275519
+-- ARCHIVE SLICE M28172:46-86
+
+end w439130.v447140.v804606

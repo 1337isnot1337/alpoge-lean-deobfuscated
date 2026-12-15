@@ -72,7 +72,47 @@ The distinction from project 03 is especially visible in the exponent of $\delta
 
 ### One vanishing rule for both proofs
 
-The two assembly steps `P.M48073 6` and `P.M83497 8` both supply `w302021`. This is the uniform estimate in `P.M65108 7–8`, proved at `P.M89969 48–59`. For $k\ge5$ there is a natural number $B\le k^{2^{406}}$ that works over every number field once the real parameter $J$ satisfies $J\ge B T_K$.
+The two assembly steps `P.M48073 6` and `P.M83497 8` both supply `w302021`. This is the uniform estimate `w091420` in `P.M65108 7–8`, proved at `P.M89969 56–59`. For $k\ge5$ there is a natural number $B\le k^{2^{406}}$ that works over every number field once the real parameter $J$ satisfies $J\ge B T_K$.
+
+<!-- passage-translation:start -->
+#### Where the exponent 406 comes from
+
+The [uniform rule](../Edition/P/Arithmetic/U/UniformWittVanishingStatement.lean#L12-L18)
+chooses $B$ **before** the number field $K$ and the real parameter $J$.
+In project 06, [`w302021`](../Edition/P/Arithmetic/W/WittVanishingTowerEstimate.lean#L61-L64)
+takes `w589510 2 5 k` for $B$ and discharges two different obligations.
+
+**The size of $B$.** Write $U(z)=2^{2^z}$. Then $U(z+1)=U(z)^2$.
+[The proof](../Edition/P/Arithmetic/W/WittVanishingTowerEstimate.lean#L45-L59)
+uses this identity twice.
+
+1. For $k\ge2$, take the least natural $z$ with $k\le U(z)$.
+   If $z=0$, then $U(z)=2\le k^2$. Otherwise $U(z-1)<k$, so
+   $U(z)<k^2$. This is `v607117` (`P.M89969:40–46`).
+2. [The growth lemma](../Edition/P/Arithmetic/W/WittVanishingTowerEstimate.lean#L17-L43)
+   `w810823` (lines 12–38) requires a starting index of at least 20
+   and adds 385. Apply it at $z+20$, using $k\le U(z)\le U(z+20)$.
+   This gives $B\le U(z+405)$.
+3. Now use the upper bound on $U(z)$ in `w713612` (lines 48–54).
+
+$$
+B\le U(z+405)=U(z)^{2^{405}}\le(k^2)^{2^{405}}=k^{2^{406}}.
+$$
+
+The 20 and 385 come from the growth estimate. The final increment
+comes from squaring $k$.
+
+**The height threshold.** The field factor `w093581 K` is
+[exactly $T_K$](../Edition/P/Arithmetic/E/ExplicitPlaneCurveHeightStatements.lean#L12-L13).
+The comparison in `P.M65108:10–13` bounds the smaller expression
+$1+\log d+(\log D_K)/d$ by $T_K$. In the final application
+(`P.M89969:56–59`), [`w469889`](../Edition/P/Arithmetic/W/WittVanishingTowerEstimate.lean#L15)
+bounds the required exponent at level two by $2^{55}$. Since
+$1+\log d\ge1$, replacing the exponent by $2^{55}$ can only increase
+the required height. Thus $J\ge B T_K$ suffices for the
+[nonzero vanishing rule](../Edition/P/NumberFields/N/NumberFieldWittVanishingReductions.lean#L37-L46)
+with index sets of sizes five and two.
+<!-- passage-translation:end -->
 
 The rule applies to five integral coordinates and two polynomial relations, subject to degree, size and norm bounds. Given also a controlled nonzero $M\in\mathcal O_K$, it produces a prime $p>k$ and **one** map $\sigma:\mathcal O_K\to W_p$ into the Witt vector ring used by the proof. The image of $M$ is a unit, and a specified space of polynomials vanishes at the mapped coordinates (`P.M47063 10–15` and `P.M47063 23–38`). Both proofs use a local construction at that same map to obtain a polynomial in the space with nonzero value. Compare `P.M76642 67–77` with `P.M24416 79–96`.
 

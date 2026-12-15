@@ -210,3 +210,60 @@ sites. Their own proofs were not inspected here:
 <!-- passage-translation:end -->
 
 Part 4 of the same archive series offers a useful comparison with `project-02 P.M83202 77–83`. Its slope-one estimate implies the third bound simply by enlarging the coefficient of $D$ from $B_t$ to $C_t$. The public Fields wrapper uses the direct `project-13` proof described above.
+
+## Why the final Witt evaluation must be both zero and nonzero
+
+<!-- passage-translation:start -->
+[The binary-form estimate](../Edition/P/NumberFields/C/ConstraintWeightsForBinaryFormRadicals.lean#L77-L95)
+is `w024765` in project 13, `P.M84219:72–249`. Its proof uses a coordinate
+that survives reduction and a polynomial that vanishes on the reduced data.
+The contradiction needs **the same polynomial** on both sides.
+
+### What the statement assumes
+
+Lines 72–77 fix $e_0\ge1$ and $q\ge3$. Along with the numerical parameters
+and the function $B$, the theorem takes three inputs.
+
+| Input | Role in this proof |
+| --- | --- |
+| `w184031 : w072961` | Existence of witness systems. |
+| `w632393 : w316428 q s w187845 kf` | Supplies the auxiliary polynomial data at the chosen length. |
+| `hB` | A projective bound for the nonzero Witt vanishing rule `w509073` at the sizes in lines 74–76. |
+
+The conclusion is the binary-form radical bound `w074723` at
+$1/(n+1)$ with parameter `w242830 B s w187845 kf q n`. Lines 78–80
+introduce the field, forms and evaluation data, assume the conclusion
+fails and unfold the height threshold. Lines 81–90 choose the length
+$\ell$, set $m$ to `w187845 ℓ` and $\kappa$ to `kf ℓ`, and determine the
+instance size $k$ and $Q=B(k)$. These choices precede the selection
+of the prime.
+
+### Which hypotheses produce the contradiction
+
+1. **Keep six factors invertible.** Line 172 specializes `hB` to get
+   `hC`. The product of $s_0,n_0,M,z(\mathrm{inl}\,0),G'(0,1)$ and
+   the Bézout constant `w965044` is nonzero (208–211). Its logarithmic
+   norm is at most $kJ$ (212–235). [The call to the vanishing rule](../Edition/P/NumberFields/C/ConstraintWeightsForBinaryFormRadicals.lean#L241-L244)
+   at lines 236–237 supplies a prime $p>k$, a ring map $\sigma$ into
+   Witt vectors, a proof that the image of the product is a unit, and
+   `w225853`. Splitting the product gives six units (238–239).
+2. **Identify the polynomial.** [The factorization lemma](../Edition/P/NumberFields/W/WittGraphRadicalBoundParameters.lean#L45-L52)
+   uses homogeneity, the Bézout identity and the last two units. The call
+   `w948340` at line 240 yields $q$ Witt vectors $\theta$ with distinct
+   zeroth coefficients (`hθ`) and an equality for the mapped form
+   (`w628723`). The former enters the auxiliary certificate at lines
+   241–243. The latter lets lines 244–248 rewrite its membership proof
+   `hE` in terms of the very equations used by `hC`.
+3. **Evaluate once.** [The rule](../Edition/P/NumberFields/W/WittVanishingAndRuleInequalities.lean#L33-L51)
+   says that **every** member of the specified null space evaluates to
+   zero. At [line 249](../Edition/P/NumberFields/C/ConstraintWeightsForBinaryFormRadicals.lean#L254)
+   the application `w225853 _ hE` gives that equality for the transformed
+   coordinate power. But the fourth unit, `w026888`, makes the same
+   evaluation nonzero by [`w308051`](../Edition/P/NumberFields/W/WittGraphAndBinaryFormLifting.lean#L101-L105)
+   (`P.M70271:95–99`). The evaluation reduces to a power of a nonzero
+   element. This contradicts the equality.
+
+The reduction theorem supplies the universal vanishing assertion. The
+auxiliary certificate supplies its particular argument. Neither alone
+would give the contradiction.
+<!-- passage-translation:end -->
