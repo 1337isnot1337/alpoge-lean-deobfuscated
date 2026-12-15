@@ -104,6 +104,8 @@ import RationalAbc.Lifts.Busemann
 import RationalAbc.Lifts.TwoPointIdentities
 import RationalAbc.Lifts.TailDistance
 import RationalAbc.Lifts.PreOperator
+import RationalAbc.Lifts.TestFamily
+import RationalAbc.Lifts.ReferenceFamilyGood
 import RationalAbc.UniformTransfer.Assembly
 import RationalAbc.SingleExchange
 import RationalAbc.ExchangeUniformity
