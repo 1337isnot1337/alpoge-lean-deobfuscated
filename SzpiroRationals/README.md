@@ -2,7 +2,8 @@
 
 Original mathematics by Alpöge, Anonymous and Claude, project 10. The [teaching proof](../SzpiroRationals.lean)
 imports Mathlib and [`RationalAbc/Reduction.lean`](../RationalAbc/Reduction.lean). It translates four
-steps of `SzpiroConjecture` part B and their composition. The abc inequality remains a hypothesis. The
+steps of `SzpiroConjecture` part B and their composition. The four steps take the abc
+inequality as a hypothesis. A separate [application](#use-the-published-abc-proof) supplies it. The
 [guide to the statement](../Guides/SzpiroConjecture.md#from-integer-abc-to-a-bound-for-all-three-invariants)
 places these steps in the source proof.
 
@@ -28,6 +29,27 @@ abc statement [`AbcInequality`](../RationalAbc/Reduction.lean#L29). It gives the
 `ε = 1/(n+1)` and `K = tower 3 (12n + 90)` for every `n ≥ 5`. `AbcInequality` provides only these
 pairs, and `n ≥ 5` is what makes `ε < 1/5`. For `n = 5`, `ε = 1/6`, the exponent `6/(1−5ε)` is 36
 and the weighted radical appears with exponent `36 · 7/6 = 42`.
+
+## Use the published abc proof
+
+[Apply the verified rational abc theorem](CheckFromPublishedAbc.lean) to the four steps.
+Lean first checks by `rfl` that the published statement and the teaching hypothesis
+agree, including the radical, exponent and tower. Then
+[`AbcProof.published_result`](../Edition/Statements/AbcInequalityRationalsProved.lean)
+supplies the hypothesis. The resulting `SzpiroRationals.explicitInvariantPowerBound`
+takes only `n` and a proof of `5 ≤ n`. In particular, `n = 5` gives the exponent 42 above
+without assuming abc. The conclusion still uses the weighted radical. Passing to
+the conductor requires a separate comparison.
+
+After [setting up the reading library](../Edition/README.md#lean-build-records), run
+
+```sh
+lake env python3 scripts/check_examples.py SzpiroRationals
+```
+
+This builds the complete rational abc dependency tree and audits the axioms
+of both the conditional and the applied theorem. For a smaller replay of the
+four steps with abc as an input, use the source comparison below.
 
 ## The four steps
 

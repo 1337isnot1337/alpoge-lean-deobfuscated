@@ -23,6 +23,20 @@ class ExamplePlanTests(unittest.TestCase):
             self.assertLess(order.index("A"), order.index("CheckA"))
             self.assertLess(order.index("Helper"), order.index("CheckB"))
 
+    def test_example_imports_root_file_and_lake_library(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "Bounds"
+            folder.mkdir()
+            check = folder / "Check.lean"
+            check.write_text("import Bounds\n")
+            root = folder.with_suffix(".lean")
+            root.write_text("import RationalAbc.Reduction\nimport Bounds.Helper\n")
+            helper = folder / "Helper.lean"
+            helper.write_text("import Lean\n")
+            targets, files = plan(folder)
+            self.assertEqual(targets, ["RationalAbc.Reduction"])
+            self.assertEqual(files, [(file, folder.parent) for file in [helper, root, check]])
+
     def test_sibling_import_and_missing_source(self):
         with TemporaryDirectory() as tmp:
             folder = Path(tmp) / "Example"
