@@ -11,7 +11,7 @@ class WeightedCountTest(unittest.TestCase):
     def setUp(self):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        root = Path(folder.name)
+        root = Path(folder.name).resolve()
         self.enterContext(patch.object(check_abc, "ROOT", root))
         self.enterContext(patch.object(check_abc, "WEIGHT_MODULES", ("P.M00001",)))
         (root / "data").mkdir()
