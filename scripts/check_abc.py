@@ -1081,6 +1081,51 @@ end OriginalSizes
     ])
 
 
+def local_inputs(excerpt):
+    """Elaborate the corresponding P.M57609 definitions beside this archived excerpt."""
+    codes = set(re.findall(r"^def ([wv]\d+) ", excerpt, re.M))
+    with (ROOT / "data/local-assembly.tsv").open(encoding="utf-8", newline="") as stream:
+        rows = [row for row in csv.DictReader(stream, delimiter="\t")
+                if row["source_module"] == "P.M57609" and row["source_name"].split(".")[-1] in codes]
+    if not rows or len(rows) != len(codes):
+        raise SystemExit("Incomplete comparison for local inputs")
+    reading = (ROOT / "Integration/LocalEstimateInputs.lean").read_text(encoding="utf-8")
+    blocks, pairs = [], []
+    lines = reading.splitlines()
+    for row in rows:
+        start = int(row["reading_line"]) - 1
+        if not lines[start].startswith("def " + row["reading_name"].split(".")[-1] + " "):
+            raise SystemExit(f"Missing local input {row['reading_name']}")
+        block = [lines[start]]
+        for line in lines[start + 1:]:
+            if line and not line[0].isspace():
+                break
+            block.append(line)
+        blocks.append("\n".join(block))
+        pairs.append(f"(`{row['source_name']}, `{row['reading_name']})")
+
+    # Each replay supplies only a subset of the geometric dependencies.
+    # Bring into scope just the names used by the selected definitions.
+    body = "\n".join(blocks)
+    used = set(re.findall(r"\b\w+\b", body))
+    opens = ["open w439130 w439130.w873140 w357961"]
+    for namespace, clause in re.findall(r"^open ([\w.]+) renaming (.*(?:\n  .*)*)", reading, re.M):
+        aliases = [f"{code} → {name}" for code, name in re.findall(r"(\w+) → (\w+)", clause) if name in used]
+        if aliases:
+            opens.append(f"open {namespace} renaming " + ", ".join(aliases))
+    if "Sub.w884235" in body:
+        opens.append("open w357961.v747052")
+    if "w207321" in used:
+        opens.append("open w357961.w560388.w779380 (w207321)")
+    if "ev" in used:
+        opens.append("open w357961.w560388.w846893 (ev)")
+    return "\n".join([
+        excerpt, "namespace RationalAbcReading.Original", "open Filter MeasureTheory",
+        "open scoped NNReal BigOperators", *opens, body, "end RationalAbcReading.Original",
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
+    ])
+
+
 def integration_proof(bridge):
     """Replay a bridge after supplying its original dependencies in the current environment."""
     text = (ROOT / f"Integration/{bridge}.lean").read_text(encoding="utf-8")
@@ -1111,7 +1156,7 @@ def local_estimate_comparisons(directory):
         "open w357961.w560388.w779380 (w478944)",
         "open w357961.w560388.w846893 (v973332)",
         "open w357961.w560388.w779380 (w733344 w957165)",
-        original(directory, "P.M57609", (39, 50), (98, 101), (104, 104), (130, 130)),
+        local_inputs(original(directory, "P.M57609", (39, 50), (98, 101), (104, 104), (130, 130))),
         integration_proof("LocalParameters"),
         integration_proof("LocalGeometry"),
         """
@@ -1167,7 +1212,7 @@ def local_arithmetic_comparisons(directory):
         original(directory, "P.M57609", (6, 6), (8, 8)),
         "open w357961.w560388.w779380 (w646443)",
         "open w357961.w560388.w846893",
-        original(directory, "P.M57609", (91, 97), (130, 130)),
+        local_inputs(original(directory, "P.M57609", (91, 97), (130, 130))),
         # The representative of a point is compared modulo the kernel of π N.
         # Keep both duality records distinct and transfer all five fields.
         original(directory, "P.M62496", (7, 10), (14, 14), (18, 25), (34, 34), (44, 53)),
@@ -1176,7 +1221,7 @@ def local_arithmetic_comparisons(directory):
         "open w357961",
         "open w357961.w560388.w779380 (w646443)",
         "open w357961.w560388.w846893",
-        original(directory, "P.M57609", (76, 81), (130, 130)),
+        local_inputs(original(directory, "P.M57609", (76, 81), (130, 130))),
         integration_proof("TranslatedSpan"),
         integration_proof("LocalArithmetic"),
     ])

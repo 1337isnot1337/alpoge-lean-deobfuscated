@@ -5,7 +5,9 @@ import re
 import subprocess
 import sys
 
-from check_abc import CHECK_PAIRS, ROOT, checked_pairs, coordinate_definitions, integration_proof, original
+from check_abc import (
+    CHECK_PAIRS, ROOT, checked_pairs, coordinate_definitions, integration_proof, local_inputs, original,
+)
 
 
 # Matrix actions, subspace lattices, endomorphisms and the length valuation.
@@ -144,7 +146,7 @@ def grid_lift_dependencies(source):
         source("P.M79861", (8, 14), (21, 21), (37, 49), (55, 60), (72, 121)),
         source("P.M17319", (11, 20), (32, 341), (529, 529)),
         source("P.M31216", (10, 15), (19, 20), (29, 40), (54, 60), (154, 154)),
-        source("P.M57609", (3, 8), (15, 16), (21, 23), (103, 103), (130, 130)),
+        local_inputs(source("P.M57609", (3, 8), (15, 16), (21, 23), (103, 103), (130, 130))),
     ]
 
 
@@ -208,7 +210,7 @@ def cell_representation(source, directory):
         source("P.M18542", (10, 20), close="end v747052\nend w357961"),
         source("P.M50951", (7, 27), (37, 40), (56, 60), (81, 82), (112, 112)),
         source("P.M31216", (10, 14), (19, 20), (29, 29), (42, 78), (94, 101), (123, 123), (154, 154)),
-        source("P.M57609", (3, 7), (24, 26), (130, 130)),
+        local_inputs(source("P.M57609", (3, 7), (24, 26), (130, 130))),
         source("P.M42264"),
         source("P.M83421"),
         source("P.M72799"),
@@ -294,7 +296,7 @@ def comparisons(directory, *, part="bounds"):
         source("P.M50206", (7, 37), (47, 53), (61, 66), (77, 77)),
         # Dual weight of a monomial at the constant vector 1.
         source("P.M19143", (10, 18), (102, 102)),
-        source("P.M57609", (3, 8), (17, 20), (27, 97), (104, 114), (130, 130)),
+        local_inputs(source("P.M57609", (3, 8), (17, 20), (27, 97), (104, 114), (130, 130))),
         source("P.M59360", (7, 10), (16, 22), (27, 30),
                close="end w357961.w560388.w846893.w458571"),
     ])

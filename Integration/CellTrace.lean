@@ -1,4 +1,4 @@
-import P.M57609
+import Integration.LocalEstimateInputs
 import P.M07586
 import P.M79861
 import Mathlib.MeasureTheory.Function.Floor
@@ -26,7 +26,7 @@ open w357961 renaming w322504 → ValuedSpace
 open w357961.w322504 renaming w991543 → traceSubspace
 open w357961.w560388.w779380 renaming w646443 → ResidueField, v080436 → PairSample,
   w340883 → pairSum, w478944 → BoxParameters, w207321 → GeometricPoint, w743428 → preservesPair
-open w439130.w873140 renaming w012185 → TraceInput
+-- TraceInput is defined in LocalEstimateInputs (P.M57609, line 17).
 open w357961.w904066 renaming w924329 → image_top_eq_bot, w316784 → image_mono
 open w357961.w560388.w779380.w478944 renaming w178482 → outerRegion, w682062 → truncatedStrip,
   w352401 → measurable_outerRegion, w041753 → measurable_truncatedStrip

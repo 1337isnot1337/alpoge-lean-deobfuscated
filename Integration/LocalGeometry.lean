@@ -1,5 +1,5 @@
 import RationalAbc.LocalEstimate.ShiftCost
-import P.M57609
+import Integration.LocalEstimateInputs
 
 /-!
 # Gaussian inputs to the original local estimate
@@ -15,7 +15,7 @@ open w439130.w873140
 open w357961.w560388.w779380 (w478944 v080436)
 
 -- Project 11 · P.M13835 · lines 72–100 · adapted
-theorem slabMeasureBound : w735663 :=
+theorem slabMeasureBound : SlabBound :=
   LocalEstimate.slab_measure_bound
 
 -- Project 11 · P.M38660 · lines 228–240 · adapted
@@ -30,7 +30,7 @@ theorem truncatedStripProduct (P : w478944) {B : Type} (Q : B → ℝ → Prop) 
 -- Project 11 · P.M38660 · lines 242–362 · adapted
 -- Apply the original scale premise to its prescribed box and carry the
 -- result to the standalone proof. Substitution makes the conclusions agree.
-theorem boxMeasureBounds : w693193 := by
+theorem boxMeasureBounds : BoxReduction := by
   intro scale ι _ _ dep n a e σ P hd hs hP
   have hscale : LocalEstimate.ScaleInequalities := by
     intro b n a e σ P h hP

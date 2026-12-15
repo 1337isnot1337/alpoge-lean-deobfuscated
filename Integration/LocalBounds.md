@@ -227,7 +227,8 @@ For a sample with first coordinates x, the integer label at β is
 ⌊(A + Δ) pᴰ⌋ − ⌊x(β) pᴰ⌋.
 ```
 
-On the truncated strip, x(β) ≤ A + Δ, so all labels are natural numbers.
+The truncated strip requires u(β) ≥ 0 as well as x(β) + u(β) < A + Δ
+(P.M31764, line 39). Thus x(β) ≤ A + Δ, so all labels are natural numbers.
 Fix a grid index i. Take E to be the samples labelled i and F the samples
 with another natural label. A sample in the outer region outside E may
 have a negative label. In that case it belongs to the discarded region.
@@ -374,7 +375,8 @@ provided by the lift.
 [ThresholdExtension](ThresholdExtension.lean), P.M86419, leaves the
 geometric point unchanged and supplies a threshold filtration for each
 pair. Tag the first coordinate by false and the second by true. In the
-flattened space write x and y for the selected pair at level j.
+flattened space write x and y for the two selectors at level j + 1,
+where j is the index assigned to the pair. See [the choice of selectors](ThresholdExtension.lean#L232).
 
 A selector picks one coordinate at a single level, with level zero
 giving the zero vector. For i, k ≤ n, selectors of the same tagged coordinate
@@ -460,3 +462,40 @@ the prime and the final theorem. The comparison of source text for
 the latter stops at its statement because the numerical arguments
 were factored out. The evaluation at the geometric point and the
 final application still need the full integration build.
+
+## Assembling the local estimate
+
+The first 23 definitions in [LocalEstimateInputs](LocalEstimateInputs.lean)
+state the individual results. The next eleven record implications between
+them and the desired estimate. For instance, `BoxMeasureBounds` is a
+claim about Gaussian mass. The proof supplied to the constructor has
+type `BoxReduction`, so it first needs the scale inequalities.
+
+The [application](LocalEstimate.lean) supplies 24 arguments in the order
+of P.M02305, lines 28–31. To follow the proof, start with the final
+argument `combineLocalBounds` and trace its inputs backwards.
+
+| Arguments | Role in P.M57609 |
+| --- | --- |
+| 1–5 | Extend the filtration, use the uniform scale and the trace to construct approximate lifts, and realize the cell action. |
+| 6–8 | Shift weights, construct coefficient projections and control lengths under the lift. |
+| 9–11 | Choose the scale and bound the mass of slabs and boxes. |
+| 12–14 | Prove the lifted weight, threshold and word bounds once for both sides. |
+| 15–18 | Bound the coordinate and box kernels, prove low-weight vanishing and use the translated span. |
+| 19–20 | Deduce the upper and lower relative length bounds. |
+| 21–24 | Use local division, congruence transfer and the explicit height to finish the comparison. |
+
+The [source map](../data/local-assembly.tsv) records all 35 declarations
+of P.M57609, including the constructor. The assembly checker restores
+the names in the proof and checks the argument order in P.M02305.
+In Lean it quantifies over the first 23 propositions and the target,
+retains the eleven implications as local notation, and compares the
+two constructor types. This checks the logic independently of the
+particular geometric realization.
+
+The weighted-count and local lift replays compare the types and bodies
+of 32 distinct concrete predicates in Lean. Some occur in both replays.
+`ThresholdExtensionInput` requires the original coordinate data and
+`FinalComparisonInput` refers to this extension and the full local
+statement. Their text is compared against the source. Elaborating these
+two definitions and the complete application still requires project 11.

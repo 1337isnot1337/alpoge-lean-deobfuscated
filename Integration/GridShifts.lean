@@ -1,5 +1,5 @@
 import RationalAbc.LocalEstimate.GridShifts
-import P.M57609
+import Integration.LocalEstimateInputs
 
 /-!
 # Shifts and units in the original grid
@@ -19,7 +19,7 @@ open LocalEstimate
 -- Project 11 · P.M31216 · lines 67–78
 -- Project 11 · P.M57609 · lines 27–30
 -- Project 11 · P.M76083 · lines 213–218
-theorem monomialShiftAndUnits : w556306 := by
+theorem monomialShiftAndUnits : ShiftAndUnits := by
   intro p _ ι _ _ dep Z
   let D : GridAction p dep Z.N.tov747052.w775052 :=
     { grid := Z.G.π

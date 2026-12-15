@@ -1,6 +1,6 @@
 import RationalAbc.LocalEstimate.Division
 import RationalAbc.LocalEstimate.Transfer
-import P.M57609
+import Integration.LocalEstimateInputs
 
 /-!
 # Local division and transfer at the original types
@@ -19,7 +19,7 @@ open w357961.w560388 (w689164)
 open LocalEstimate
 
 -- Project 11 · P.M48219 · lines 56–111 · adapted
-theorem localDivision : w895858 :=
+theorem localDivision : LocalDivisionInput :=
   local_division
 
 section
@@ -56,7 +56,7 @@ private theorem read_cutoff :
 end
 
 -- Project 11 · P.M13441 · lines 8–36 · adapted
-theorem transferCongruentPoints : w553517 := by
+theorem transferCongruentPoints : CongruentPointsTransfer := by
   intro p _ ι V _ _ dep N e y y' K hy F hF
   rw [read_truncated] at hF
   rw [read_cutoff]

@@ -18,7 +18,7 @@ The separate teaching drafts below reorganize selected proofs around the mathema
 
 ## Drafts covering entire source passages
 
-There are **250 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **194** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
+There are **251 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **195** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -133,6 +133,7 @@ There are **250 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M56484 | [Vanishing and prime selection](Integration/Vanishing.lean) |
 | P.M56978 | [Representatives of the expanded point](RationalAbc/Fixed/Data.lean) |
 | P.M57201 | [Clearing differential poles from local expansions](MordellPlaneCurves/PoleClearing.lean) |
+| P.M57609 | [The 24 inputs to the local estimate and their assembly](Integration/LocalEstimateInputs.lean) |
 | P.M58460 | [Extend the grid criterion to every dimension](RationalAbc/Elimination/MultislotCriterion.lean) |
 | P.M58480 | [Size bound](RationalAbc/Size.lean) |
 | P.M58491 | [Expanded numerators and denominator exponents](RationalAbc/Fixed/Data.lean) |

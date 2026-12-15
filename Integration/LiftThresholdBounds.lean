@@ -1,4 +1,4 @@
-import P.M57609
+import Integration.LocalEstimateInputs
 import P.M07586
 import P.M89801
 
@@ -29,7 +29,7 @@ open w357961.w560388.w779380 renaming w646443 → ResidueField, v080436 → Pair
   w478944 → BoxParameters, w207321 → GeometricPoint, w957165 → level, v834982 → coordinatesOver
 open w357961.w560388.w846893 renaming v973332 → WittCoordIdx
 open w439130.w873140 renaming v394629 → boxParameters, w614340 → gridCoordinateWeight,
-  w185648 → originalAtom, w976117 → ThresholdBoundInput
+  w185648 → originalAtom
 open w357961.w560388.w779380.w602720 renaming w847327 → FixedCell, w336172 → measurable_halfspace,
   w949993 → weightedSum_first, w525428 → weightedSum_single_second,
   w888395 → weightedSum_single_both, w570403 → cell_length, w945650 → sum_indicator

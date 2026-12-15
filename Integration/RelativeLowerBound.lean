@@ -1,4 +1,4 @@
-import P.M57609
+import Integration.LocalEstimateInputs
 import P.M19143
 
 /-!
@@ -25,7 +25,7 @@ open w357961.w322504 renaming w553964 → lengthOf, w193360 → length_eq_image_
 open w357961.w560388.w779380 renaming v834982 → coordinatesOver, w756867 → leafCount
 open w357961.w560388.w846893 renaming v973332 → WittCoordIdx
 open w439130.w873140 renaming v394629 → boxParameters, w404436 → gridWeight,
-  w614340 → gridCoordinateWeight, w185648 → originalAtom, w437526 → LowerBoundInput,
+  w614340 → gridCoordinateWeight, w185648 → originalAtom,
   w132213 → massLowerBound
 open w357961.w919496 renaming rel → relativeLength, w668624 → relative_triangle,
   w473026 → relative_mono_left
