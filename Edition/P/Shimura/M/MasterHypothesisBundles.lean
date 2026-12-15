@@ -1,7 +1,20 @@
 /- Reading edition
-Packages many auxiliary analytic, arithmetic and Lie-theoretic hypotheses into two
-structures and states that uniform coordinate and kernel level bounds yield the target
-conclusion, assembling the main result from these bundles.
+Project Zilber–Pink · P.M42106
+
+The two records reduce mixed Shimura Zilber–Pink to a uniform kernel level
+bound for one S. Here S assigns a family of theta functions to each datum D.
+CompatibilityConditions supplies the coordinate bound for every S.
+
+The counting argument gives two conclusions. The first (nb.1) enters the
+proof of PolynomialBoundOrSmallConjugate S. The second (nb.2) controls
+product families. For the chosen S, the kernel and coordinate bounds give
+hSmallOrValuation. Combining this with the discriminant estimate sz gives
+hInertAlternative. The final lift argument uses both counting conclusions
+to prove SpecialSetConclusion S, so S witnesses the last existential.
+
+Field names follow the hypotheses here. For example, bracketTransfer
+preserves eligibility along a double bracket, and etaLiftingAndAlgebraicity
+records the two conclusions about etaOfScale in Z.uniformGeneralTypeBound.
 -/
 
 import P.Shimura.U.UniformizingFamiliesAndAssemblyStatements
@@ -10,33 +23,145 @@ import P.Shimura.M.MixedShimuraFrameFormsAndEmbeddings
 set_option autoImplicit false
 namespace MixedShimura3
 open PureShimura2
-def uniformBoundsImplyConclusion : Prop := StabilizerSubspaceBound → CartanTransferAlongBracket → ∀ S, H.uniformCoordinateSystemBound S → uniformKernelLevelBound S → SmallOrValuationBound S
+def uniformBoundsImplyConclusion : Prop :=
+  StabilizerSubspaceBound → CartanTransferAlongBracket →
+    ∀ S, H.uniformCoordinateSystemBound S → uniformKernelLevelBound S → SmallOrValuationBound S
 structure CompatibilityConditions : Prop where
-  (base : ThetaBaseExistence) (red : AdaptedPolynomialBasis) (exists_cell_projection_bound : QuadraticProjectionBound) (conj : GaloisTransportOfLieDomains) (m0 : LinearGroup.FrobeniusNorm) (k : LinearGroup.K) (exists_point5 : LinearGroup.DominatingRationalVectorExists) (t1 : LinearGroup.HeightSizeComparisons) (t2 : LinearGroup.hMulLe17) (hEstimate13 : LinearGroup.hBetaLe5)
-  (zilber_pink_of_orthogonal_to_both : LinearGroup.ValuationMatrixBounds) (all_statements_of_orthogonal_to_both : LinearGroup.StepDescentProperty) (scaleChain : LinearGroup.BlockStatementFamily) (self_correspondence_preserves_leaves : LinearGroup.SelfCorrespondencePreservesLeafSpace) (commutator_span_proof : FunctionalTranscendence.CommutatorSpanStatement) (hHeight16 : H.ConnectedCoverTranscendence) (atlas : MixedShimura2.AnalyticUniformization.FiniteChartCover2) (en : MixedShimura2.AnalyticUniformization.LieEnvelopeDimensionCondition)
-  (hPeriod3 : FunctionalTranscendence.NormalizedEvaluationBound) (hAnalyticComparison : FunctionalTranscendence.ImplicitDataFromFrame) (hComparisonAux3 : FunctionalTranscendence.SectionDataFromImplicit) (core : FunctionalTranscendence.uniformLevelBound) (flow_dimension_from_factorization : G.zariskiLimit) (statement_of_large_index : MixedShimura2.Special2.UniformLevelExistenceCondition) (lcm : MixedShimura2.Special2.BoundedLieHullStatement)
-  (eventual_height_le_epsilon_mul : Z.AuxiliaryHeightSublinear) (plus : Z.ExistsAdaptedTranscendenceBasis) (level2 : Z.uniformGeneralTypeBound) (is_galois_of_algebraic_alg_closed : Z.GaloisActionOnDomainPoints) (theta_congruence_up_to_sign : Z.thetaRigidity) (hCoordBound11 : ∀ S, H.uniformCoordinateSystemBound S) (hcLe2 : ∀ S, uniformKernelLevelBound S → torsionLevelFromThreeBounds S)
+  (base : ThetaBaseExistence)
+  (red : AdaptedPolynomialBasis)
+  (quadraticProjection : QuadraticProjectionBound)
+  (conj : GaloisTransportOfLieDomains)
+  (m0 : LinearGroup.FrobeniusNorm)
+  (k : LinearGroup.K)
+  (dominatingVector : LinearGroup.DominatingRationalVectorExists)
+  (t1 : LinearGroup.HeightSizeComparisons)
+  (t2 : LinearGroup.hMulLe17)
+  (frameOrbitBound : LinearGroup.hBetaLe5)
+  (galoisSupportAndDegree : LinearGroup.ValuationMatrixBounds)
+  (stepDescent : LinearGroup.StepDescentProperty)
+  (blockBounds : LinearGroup.BlockStatementFamily)
+  (preservesLeaves : LinearGroup.SelfCorrespondencePreservesLeafSpace)
+  (commutatorSpan : FunctionalTranscendence.CommutatorSpanStatement)
+  (coverTranscendence : H.ConnectedCoverTranscendence)
+  (atlas : MixedShimura2.AnalyticUniformization.FiniteChartCover2)
+  (en : MixedShimura2.AnalyticUniformization.LieEnvelopeDimensionCondition)
+  (normalizedEvaluation : FunctionalTranscendence.NormalizedEvaluationBound)
+  (implicitData : FunctionalTranscendence.ImplicitDataFromFrame)
+  (sectionData : FunctionalTranscendence.SectionDataFromImplicit)
+  (core : FunctionalTranscendence.uniformLevelBound)
+  (zariskiLimitInput : G.zariskiLimit)
+  (uniformLevelExistence : MixedShimura2.Special2.UniformLevelExistenceCondition)
+  (lcm : MixedShimura2.Special2.BoundedLieHullStatement)
+  (sublinearHeight : Z.AuxiliaryHeightSublinear)
+  (plus : Z.ExistsAdaptedTranscendenceBasis)
+  (etaLiftingAndAlgebraicity : Z.uniformGeneralTypeBound)
+  (galoisAction : Z.GaloisActionOnDomainPoints)
+  (thetaRigidityInput : Z.thetaRigidity)
+  (coordinateBound : ∀ S, H.uniformCoordinateSystemBound S)
+  (torsionOfKernel : ∀ S, uniformKernelLevelBound S → torsionLevelFromThreeBounds S)
 structure AllInputs : Prop where
-  (main_reduction : ExpansionContextExists) (trace_mul_neg : frameTransportUnderBasisChange) (reduction_input_holds : FundamentalSetCover) (scheme_conjugation_compatibility : ∀ S, SchemeConjugationCompatibility S) (assemble_mixed_locus_properties : SpecialSubvarietyAxioms) (local_statement_of_inputs : SpecialLocalParametrization) (countable_union_statement : AnalyticCountableUnionCriterion) (second_coordinate_slice_properties : ProjectionDimensionBound) (assemble_mixed_locus_bounds : BoundedComplexityFiniteness) (assemble_doubled_locus_consequence : LiftDimensionFormula)
-  (stateAt : ProductModelCriterion) (product_model_criterion : ProductModelAndOrbitCriterion) (coordinate_comparison_holds : CoordinateComparisonAndActionGraphs) (local_finiteness_of_translates : LocalFinitenessOfTranslates) (countable_field_slice_growth_bound : CountableFieldSliceGrowthBound) (alg : SliceDimensionReduction) (special_points_assembly : SpecialPointDensity) (isAlgebraic_of_galois_equivariant : SpecialThetaRatiosAlgebraic) (spec : SchemeSpecializationReduction)
-  (two : ProductCompatibility4) (consequence_of_branch_hypotheses : ProductCorrespondenceClosedOverField) (jump2 : CurveTranscendenceBound → SliceSubvarietyAndDimension → CurveCriterionForLift) (hLevelEight : SliceSubvarietyAndDimension → FiberConditionOfNoLift) (left_independent_input_proof : CountingGivesAnalyticCurve) (bounded_family_statement_holds : CountingAndFamilyBoundReduction) (refinement_of_inputs : SliceSubvarietyAndDimension → SliceCorrespondenceWithDimension)
-  (lie_domain_cover_of_algebraicity : SliceSubvarietyAndDimension → FamilyCriterionAndCountableCover) (wz : ComparisonAssembly) (ar : SpecialLiftAssembly) (em : ArithmeticLiftAssembly) (core : uniformLevelBound) (finiteness_proof : optFiniteOfCoreAndLift) (ind : FinalLiftAssembly)
-  (product_chart_input : LocalChartFamilyExists) (hCompare13 : FamilyPointRealization) (reduction_main2 : FamilyRepresentationBlockForm) (kin : FamilyCriterionAssembly) (as : UniformizationFromInputs) (hgZero2 : AnalyticVectorFieldData) (eventual_domain_and_chart_bounds : ChartBoundsAssembly) (interp : GeometryFromTransportAndInverse)
-  (hDistSwap : UniformFiberHeightBound) (additional_joint_input_proof : RootDiscriminantBound) (assemble_theta_level_estimates : ThetaHeightComparison) (arith : PolynomialBoundAssembly) (discriminant_estimate_of_inputs : DiscriminantEstimateAssembly) (height_step_of_bundles : FieldExtensionHeightStep) (centralizer_divisibility_bound : StabilizerSubspaceBound) (isActiveSlot : CartanTransferAlongBracket) (auxInput3 : uniformBoundsImplyConclusion)
-  (emb : coordinateEmbeddingExists) (dom : embeddingDomainCorrespondence) (aut : domainAutomorphismProperties) (closed_iff_and_separation : formClosureAndSeparation) (grp : compatibleLevelsExist) (coordinate_closed_implies_growth_closed : CoordinateClosedImpliesGrowthClosed) (hPrimeCase : FormClosedImpliesCoordinateClosed) (auxInput4 : distinguishedSetsAreSubvarieties) (st : mixedShimuraReduction)
-theorem zilber_pink_of_exists_parameter (o : CompatibilityConditions) (n : AllInputs) : ConclusionFromUniformKernel := by
+  (expansionContext : ExpansionContextExists)
+  (frameTransport : frameTransportUnderBasisChange)
+  (fundamentalCover : FundamentalSetCover)
+  (schemeConjugation : ∀ S, SchemeConjugationCompatibility S)
+  (specialAxioms : SpecialSubvarietyAxioms)
+  (localParametrization : SpecialLocalParametrization)
+  (countableUnion : AnalyticCountableUnionCriterion)
+  (projectionDimension : ProjectionDimensionBound)
+  (complexityFiniteness : BoundedComplexityFiniteness)
+  (liftDimension : LiftDimensionFormula)
+  (productModel : ProductModelCriterion)
+  (productAndOrbit : ProductModelAndOrbitCriterion)
+  (coordinateComparison : CoordinateComparisonAndActionGraphs)
+  (localFiniteness : LocalFinitenessOfTranslates)
+  (sliceGrowth : CountableFieldSliceGrowthBound)
+  (alg : SliceDimensionReduction)
+  (specialPointDensity : SpecialPointDensity)
+  (algebraicThetaRatios : SpecialThetaRatiosAlgebraic)
+  (spec : SchemeSpecializationReduction)
+  (two : ProductCompatibility4)
+  (closedCorrespondence : ProductCorrespondenceClosedOverField)
+  (curveCriterion : CurveTranscendenceBound → SliceSubvarietyAndDimension → CurveCriterionForLift)
+  (fiberOfNoLift : SliceSubvarietyAndDimension → FiberConditionOfNoLift)
+  (curveFromCounting : CountingGivesAnalyticCurve)
+  (countingAndFamilies : CountingAndFamilyBoundReduction)
+  (sliceCorrespondence : SliceSubvarietyAndDimension → SliceCorrespondenceWithDimension)
+  (familyAndCover : SliceSubvarietyAndDimension → FamilyCriterionAndCountableCover)
+  (wz : ComparisonAssembly)
+  (ar : SpecialLiftAssembly)
+  (em : ArithmeticLiftAssembly)
+  (core : uniformLevelBound)
+  (finitenessOfLift : optFiniteOfCoreAndLift)
+  (ind : FinalLiftAssembly)
+  (localCharts : LocalChartFamilyExists)
+  (familyRealization : FamilyPointRealization)
+  (blockForm : FamilyRepresentationBlockForm)
+  (kin : FamilyCriterionAssembly)
+  (as : UniformizationFromInputs)
+  (vectorField : AnalyticVectorFieldData)
+  (chartBounds : ChartBoundsAssembly)
+  (interp : GeometryFromTransportAndInverse)
+  (fiberHeight : UniformFiberHeightBound)
+  (rootDiscriminant : RootDiscriminantBound)
+  (thetaHeight : ThetaHeightComparison)
+  (arith : PolynomialBoundAssembly)
+  (heightByDiscriminant : DiscriminantEstimateAssembly)
+  (extensionHeightStep : FieldExtensionHeightStep)
+  (stabilizerBound : StabilizerSubspaceBound)
+  (bracketTransfer : CartanTransferAlongBracket)
+  (smallOrValuation : uniformBoundsImplyConclusion)
+  (emb : coordinateEmbeddingExists)
+  (dom : embeddingDomainCorrespondence)
+  (aut : domainAutomorphismProperties)
+  (closureAndSeparation : formClosureAndSeparation)
+  (grp : compatibleLevelsExist)
+  (growthClosed : CoordinateClosedImpliesGrowthClosed)
+  (coordinateClosed : FormClosedImpliesCoordinateClosed)
+  (distinguishedSubvarieties : distinguishedSetsAreSubvarieties)
+  (st : mixedShimuraReduction)
+theorem zilber_pink_of_exists_parameter (o : CompatibilityConditions)
+    (n : AllInputs) : ConclusionFromUniformKernel := by
   rintro ⟨S, e⟩
-  have al := n.alg n.trace_mul_neg n.assemble_mixed_locus_properties n.local_statement_of_inputs n.coordinate_comparison_holds n.local_finiteness_of_translates n.countable_field_slice_growth_bound
-  have sp := fun S => n.spec o.conj n.trace_mul_neg n.reduction_input_holds n.assemble_mixed_locus_properties n.local_statement_of_inputs n.countable_union_statement n.assemble_mixed_locus_bounds n.product_model_criterion n.coordinate_comparison_holds al n.special_points_assembly n.isAlgebraic_of_galois_equivariant S (n.scheme_conjugation_compatibility S)
-  have as := n.as o.atlas o.en o.hPeriod3 o.hAnalyticComparison o.hComparisonAux3 o.core n.assemble_mixed_locus_properties n.countable_union_statement n.second_coordinate_slice_properties n.product_chart_input (n.kin o.commutator_span_proof o.hHeight16 n.hCompare13 n.reduction_main2)
-  have hAl := n.lie_domain_cover_of_algebraicity al
-  have ge := n.interp n.trace_mul_neg n.assemble_mixed_locus_properties n.countable_union_statement n.coordinate_comparison_holds al hAl (n.eventual_domain_and_chart_bounds o.flow_dimension_from_factorization n.trace_mul_neg n.assemble_mixed_locus_properties n.local_statement_of_inputs n.countable_union_statement n.coordinate_comparison_holds al hAl n.consequence_of_branch_hypotheses n.product_chart_input as n.hgZero2)
-  have nb := n.bounded_family_statement_holds n.main_reduction n.trace_mul_neg n.reduction_input_holds n.assemble_mixed_locus_properties n.countable_union_statement n.product_model_criterion n.coordinate_comparison_holds al n.two (n.jump2 as al) n.left_independent_input_proof
-  have hN := n.auxInput3 n.centralizer_divisibility_bound n.isActiveSlot S (o.hCoordBound11 S) e
-  have sz := n.discriminant_estimate_of_inputs o.eventual_height_le_epsilon_mul o.plus o.level2 o.is_galois_of_algebraic_alg_closed o.theta_congruence_up_to_sign n.additional_joint_input_proof S
-  have hMain := n.height_step_of_bundles o.red o.exists_cell_projection_bound o.conj o.m0 o.k o.exists_point5 o.t1 o.t2 o.hEstimate13 o.zilber_pink_of_orthogonal_to_both o.all_statements_of_orthogonal_to_both o.scaleChain o.self_correspondence_preserves_leaves n.additional_joint_input_proof S hN sz
-  exact n.st o.base n.trace_mul_neg n.assemble_mixed_locus_properties hAl n.emb n.dom n.aut n.closed_iff_and_separation n.grp n.coordinate_closed_implies_growth_closed n.hPrimeCase n.auxInput4 sp n.product_model_criterion al ⟨S,
-    n.ind n.core n.finiteness_proof (n.wz n.trace_mul_neg n.assemble_mixed_locus_properties n.assemble_doubled_locus_consequence al hAl ge (n.refinement_of_inputs al))
-      (n.ar o.conj n.trace_mul_neg n.reduction_input_holds n.assemble_mixed_locus_properties n.assemble_mixed_locus_bounds n.assemble_doubled_locus_consequence al n.scheme_conjugation_compatibility (n.refinement_of_inputs al)) (n.em n.assemble_mixed_locus_properties n.stateAt n.coordinate_comparison_holds al) n.product_model_criterion al ge nb.2 S (sp S)
-      (n.arith o.statement_of_large_index o.lcm n.hDistSwap n.additional_joint_input_proof n.assemble_theta_level_estimates n.trace_mul_neg n.assemble_mixed_locus_properties n.stateAt n.product_model_criterion al (n.hLevelEight al) nb.1 S (n.scheme_conjugation_compatibility S) (sp S) hN sz hMain (o.hcLe2 S e))⟩
+  have al := n.alg n.frameTransport n.specialAxioms n.localParametrization
+    n.coordinateComparison n.localFiniteness n.sliceGrowth
+  have sp := fun S =>
+    n.spec o.conj n.frameTransport n.fundamentalCover n.specialAxioms
+      n.localParametrization n.countableUnion n.complexityFiniteness
+      n.productAndOrbit n.coordinateComparison al n.specialPointDensity
+      n.algebraicThetaRatios S (n.schemeConjugation S)
+  have as := n.as o.atlas o.en o.normalizedEvaluation o.implicitData o.sectionData o.core
+    n.specialAxioms n.countableUnion n.projectionDimension n.localCharts
+    (n.kin o.commutatorSpan o.coverTranscendence n.familyRealization n.blockForm)
+  have hFamilyAndCover := n.familyAndCover al
+  have ge := n.interp n.frameTransport n.specialAxioms n.countableUnion
+    n.coordinateComparison al hFamilyAndCover
+    (n.chartBounds o.zariskiLimitInput n.frameTransport n.specialAxioms
+      n.localParametrization n.countableUnion n.coordinateComparison al hFamilyAndCover
+      n.closedCorrespondence n.localCharts as n.vectorField)
+  have nb := n.countingAndFamilies n.expansionContext n.frameTransport n.fundamentalCover
+    n.specialAxioms n.countableUnion n.productAndOrbit n.coordinateComparison al n.two
+    (n.curveCriterion as al) n.curveFromCounting
+  have hSmallOrValuation :=
+    n.smallOrValuation n.stabilizerBound n.bracketTransfer S (o.coordinateBound S) e
+  have sz := n.heightByDiscriminant o.sublinearHeight o.plus o.etaLiftingAndAlgebraicity
+    o.galoisAction o.thetaRigidityInput n.rootDiscriminant S
+  have hInertAlternative :=
+    n.extensionHeightStep o.red o.quadraticProjection o.conj o.m0 o.k o.dominatingVector
+      o.t1 o.t2 o.frameOrbitBound o.galoisSupportAndDegree o.stepDescent o.blockBounds
+      o.preservesLeaves n.rootDiscriminant S hSmallOrValuation sz
+  exact n.st o.base n.frameTransport n.specialAxioms hFamilyAndCover n.emb n.dom n.aut
+    n.closureAndSeparation n.grp n.growthClosed n.coordinateClosed n.distinguishedSubvarieties
+    sp n.productAndOrbit al ⟨S,
+    n.ind n.core n.finitenessOfLift
+      (n.wz n.frameTransport n.specialAxioms n.liftDimension al hFamilyAndCover ge
+        (n.sliceCorrespondence al))
+      (n.ar o.conj n.frameTransport n.fundamentalCover n.specialAxioms
+        n.complexityFiniteness n.liftDimension al n.schemeConjugation
+        (n.sliceCorrespondence al))
+      (n.em n.specialAxioms n.productModel n.coordinateComparison al)
+      n.productAndOrbit al ge nb.2 S (sp S)
+      (n.arith o.uniformLevelExistence o.lcm n.fiberHeight n.rootDiscriminant
+        n.thetaHeight n.frameTransport n.specialAxioms n.productModel n.productAndOrbit
+        al (n.fiberOfNoLift al) nb.1 S (n.schemeConjugation S) (sp S)
+        hSmallOrValuation sz hInertAlternative (o.torsionOfKernel S e))⟩
 end MixedShimura3

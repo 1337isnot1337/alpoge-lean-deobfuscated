@@ -95,4 +95,118 @@ The difficult implication is `w024765` at `P.M84219 72–249`. The proof assumes
 
 The reduction theorem and certificate are substantial inputs. One route into the former goes from `P.M30189 22–29` through `P.M23577 7–10` to `P.M74154 36–47`, where two **distinct** primes occur. The auxiliary prime there is bounded by $2J^{10}$. It has a different role from the final prime $p$ and from the degree $q$ of a binary form.
 
+See the line-anchored passage translation below for the three statements in order and the role of each prime.
+
+## Line-anchored passage translation: one route into the reduction theorem
+
+<!-- passage-translation:start -->
+The passage below is translated directly from the archive source. Every citation
+`P.Mxxxxx:a–b` refers to lines `a–b` of the original obfuscated module in
+project-13, recoverable byte-for-byte (SHA-256 checked against the source
+inventory) with `python3 scripts/edition.py --restore project-13 P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level. Renamed counterparts
+live in the reading edition and are cited as `Edition/...lean:a–b`.
+
+The route is three statements deep. The innermost one is the reduction theorem
+itself. The middle one is a specialization that feeds it the right hypotheses.
+The outermost one is the proof of the middle statement, assembled from named
+components. The point the guide stresses is preserved throughout: there are two
+different primes in the innermost statement. The small auxiliary prime `q` is
+bounded by `2 * J ^ 10` and is different from the final prime `p` of the Witt
+map. Neither prime is the degree `q` of a binary form in the slope section
+above. That is the same letter used for a third, unrelated quantity.
+
+### Identifier dictionary
+
+| Symbol | Source anchor | Lean excerpt or abbreviated form | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w561528` | `P.M74154:36–47` | `def w561528 (F : Type) [Field F] [NumberField F] (T : w673368) (s : w816080) (m Q : ℕ) (J : ℝ) : Prop := ∀ M : 𝓞 F, M ≠ 0 → w370835 M ≤ m * J → ∃ q : ℕ, q.Prime ∧ (q : ℝ) ≤ 2 * J ^ 10 ∧ ∀ y e, w639301 T Q J q M y e → ∃ L : w182208 T s m (fun v l => w370835 (y v l) / J) (35 * m ^ 3) (1 / (1200 * (m : ℝ) ^ 6)), ∃ (p : ℕ) ..., p ≠ q ∧ IsUnit (τ M) ∧ ...` | the reduction theorem with certificate: reading name `PrimeApproximationForRuleSystem` |
+| `w175935` | `P.M23577:7–10` | `def w175935 : Prop := ∀ (F : Type) [Field F] [NumberField F] (T : w673368) (s : w816080) (m : ℕ) (J : ℝ), E.w541061.v724991 T s m → w184612 T → v538031 (w397788 T.n) (w700570 T.n m) F ≤ J → w561528 F T s m (w700570 T.n m) J` | the specialization: three hypotheses give the reduction theorem at the explicit parameter: reading name `LatticeRealizationOfStageHypotheses` |
+| `w282740` | `P.M30189:22–29` | `theorem w282740 : v033979.w175935 := fun F _ _ T s m J hyp one w513829 => w682013.v992012.w014521 (...) F T s m J hyp one (by rwa [w682013.v992012.w569167, add_comm])` | the proof of the specialization: reading name `core_slope_hypothesis` |
+| `w700570` | `P.M55066:10` | `def w700570 (n m : ℕ) : ℕ := (200 * m ^ 3) ^ w397788 n` | the explicit parameter Q at which the specialization lands |
+| `w397788` | `P.M55066:9` | `def w397788 (n : ℕ) : ℕ := 12000 * n * (E.w969710.v533259 n * 530) ^ 2` | the exponent in that parameter |
+| `w370835` | `P.M47063:12–13` | `def w370835 {F : Type} [Field F] [NumberField F] (x : 𝓞 F) : ℝ := v023688 (Algebra.norm ℤ x) / Module.finrank ℚ F` | logarithmic norm size of an algebraic integer, per degree |
+| `v608917` | `P.M47063:10` | `abbrev v608917 (p : ℕ) [Fact p.Prime] : Type := WittVector p (w080701.w702044 p)` | Witt vectors over the residue field closure at p |
+
+### The reduction theorem (`P.M74154:36–47`)
+
+Fix the rule system `T`, the scaling `s`, the size `m`, the parameter `Q` and
+the scale `J`. The statement `w561528` says: for every nonzero algebraic
+integer `M` with `w370835 M ≤ m * J`, there is a prime `q ≤ 2 * J ^ 10` such
+that for all data `y, e` satisfying the admissibility predicate `w639301`
+(boundedness of the coordinates relative to `Q`, `J`, `q` and `M`):
+
+1. There are certificate data `L` of the type `w182208` at accuracy parameters
+   `35 * m ^ 3` and `1 / (1200 * m ^ 6)`. Coordinates of `L` are indexed by the
+   same index set as `y`, with sizes `w370835 (y v l) / J`.
+2. There are Witt data at a prime `p`: a Witt ring model `W`, combinations
+   `ζ, ξ`, a real scale `σ` with `m ≤ σ` and `σ ^ 3 ≤ p`, a sample space `A`
+   with maps `Z, w`, and a ring homomorphism `τ : 𝓞 F →+* v608917 p` into Witt
+   vectors. For `l : ℝ≥0`, the three further conditions are `w565755 ζ ξ (σ ^ 2) l`,
+   `w369767 (fun ω α => Z α ω)` and `w012146 (Matrix.of w)`.
+
+Two conditions carry the content used later. The first is `p ≠ q`. The second
+is `IsUnit (τ M)`: the prescribed product `M` stays a unit after the Witt map.
+In the binary-form proof above, `M` is the product whose invertibility is kept
+(`z` with `σ(z)` a unit in the guide's notation, at `P.M84219 172–237`), and
+this unit statement is what the final evaluation contradiction consumes. The
+last clause is the approximation inequality (`P.M74154:44–47`): for every
+twisted point `y'` with `(q : v608917 p) ^ e v l * y' v l = τ (y v l)` for all
+indices, and every `x` in the atom collection `w395860 T s`, the two evaluations
+of `x` differ by at most `w756867 x * (1 / (1200 * m ^ 6))`. This is where the
+auxiliary prime `q` does its work. The twist by powers of `q` is how `y'` is
+recovered from `τ (y)`, and the inequality says the certificate evaluation is
+stable under that recovery, at the stated accuracy.
+
+### The specialization (`P.M23577:7–10`) and its proof (`P.M30189:22–29`)
+
+Statement `w175935` packages exactly the three hypotheses needed to invoke
+`w561528` at `Q = w700570 T.n m`. Given `F`, `T`, `s`, `m` and `J`, assume the
+stage hypotheses `E.w541061.v724991 T s m`, the placement condition
+`w184612 T`, and the normalized bound
+`v538031 (w397788 T.n) (w700570 T.n m) F ≤ J`. Then `w561528 F T s m Q J` holds
+at `Q = (200 * m ^ 3) ^ w397788 T.n`, with `w397788 n = 12000 * n * (v533259 n *
+530) ^ 2` (`P.M55066:9–10`). Here `T.n` and `m` fix `Q` before the reduction chooses `q`.
+The bound on the auxiliary prime in this statement is `q ≤ 2 * J ^ 10`.
+
+Theorem `w282740` (`P.M30189:22–29`) proves `w175935` in term mode. It applies
+the assembled component `w682013.v992012.w014521` to a list of named inputs
+(an elimination component, two structural components, a bundled hypothesis
+package, and the concluding component applied to `F T s m J hyp one`), with one
+rewrite by `w682013.v992012.w569167` and `add_comm` to match the normalized
+bound. The reading edition is `core_slope_hypothesis` at
+`Edition/P/NumberFields/B/BoundedAbcInequalities.lean:27`, and
+the facing definitions are at
+`Edition/P/NumberFields/E/ExplicitAlmostSuperadditivityHypothesis.lean:12–18`
+and `Edition/P/NumberFields/S/ScaledLatticeRealizationAndFrobeniusData.lean:48–63`.
+
+A precision the guide's phrasing needs: this route proves the packaged form
+`w561528`. The binary-form proof at `P.M84219 172–237` consumes the reduction
+result in the form stated at `P.M47063:26–44` (the reduction definition
+`w923919` at lines 35–42: given
+vanishing data and monomial data within their bounds, there are a prime
+`p > k` and a Witt map `σ` with `σ(M)` a unit and the mapped vanishing). The first statement controls evaluation errors. The second produces exact
+vanishing. Deriving the second from the first requires further arguments
+outside this passage.
+
+### Upstream results used here
+
+This translation verifies every cited line above directly from the recovered
+source, but the following inputs are used as black boxes at the cited call
+sites. Their own proofs were not inspected here:
+
+- The components assembled in `w282740` (`P.M30189:22–29`): the elimination
+  input, the structural components, the bundled package built from
+  `w283248 w364862 w688988` and `w832248 w565755.w501920`, and the concluding
+  component `w682013.v992012.w652370`. Only the assembly is read here.
+- The definitions feeding `w561528`: the admissibility predicate `w639301`,
+  the certificate type `w182208`, the atom collection `w395860`, and the
+  comparison quantities `w756867`, `w919496`. Used at their types only.
+- The three hypotheses of `w175935`: `E.w541061.v724991`, `w184612`, and the
+  normalized bound `v538031`. Where they are discharged in applications is
+  outside this passage.
+- The relation between `w561528` and the reduction form at
+  `P.M47063:26–44` (`w923919`, lines 35–42) consumed in the binary-form proof.
+<!-- passage-translation:end -->
+
 Part 4 of the same archive series offers a useful comparison with `project-02 P.M83202 77–83`. Its slope-one estimate implies the third bound simply by enlarging the coefficient of $D$ from $B_t$ to $C_t$. The public Fields wrapper uses the direct `project-13` proof described above.

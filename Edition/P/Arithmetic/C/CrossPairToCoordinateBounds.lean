@@ -149,9 +149,9 @@ theorem coordinate_bounds_of_cross_pair : AuxiliaryBoundsReduction := by
           (one_lt_pow₀ ((one_lt_div₀ (zero_lt_iff.2 (by simpa))).2 hDecodAll.2) (by norm_num))
       refine ⟨?_, lt.le, fun _ _ => lt⟩
       rw [(C.S x).size, (C.S x).size, map_mul, map_pow, map_div₀, hLastEqMax.trans hDecodeSnd.symm, div_self (by simpa), one_pow, one_mul]
-  have volume_le_with_scale_error : ∀ x d, hDecodAll ((C.S x).w d (selectedSeventhPowerTerm D ((C.S x).w d) v)) ≤ hDecodAll ((C.S x).w d (selectedSeventhPowerTerm D (C.S x).projectedUnitValuation v)) := fun x d =>
+  have volume_le_with_scale_error : ∀ x d, secondaryOrder ((C.S x).w d (selectedSeventhPowerTerm D ((C.S x).w d) v)) ≤ secondaryOrder ((C.S x).w d (selectedSeventhPowerTerm D (C.S x).projectedUnitValuation v)) := fun x d =>
     (((le_iff_dim_lt_or_eq_and_order_ge2 (by simp [z0]) (by simp [z0])).1 (dom x d).2.1).resolve_left (dom x d).1.not_gt).2
-  have flat : ∀ x, (∀ d, 0 ≤ hDecodAll ((C.S x).w d (selectedSeventhPowerTerm D ((C.S x).w d) v))) → ∀ d, hDecodAll ((C.S x).w d (selectedSeventhPowerTerm D (C.S x).projectedUnitValuation v)) = 0 :=
+  have flat : ∀ x, (∀ d, 0 ≤ secondaryOrder ((C.S x).w d (selectedSeventhPowerTerm D ((C.S x).w d) v))) → ∀ d, secondaryOrder ((C.S x).w d (selectedSeventhPowerTerm D (C.S x).projectedUnitValuation v)) = 0 :=
     fun x h => eq_zero_of_nonneg_of_finsum_nonpos ((C.S x).fin _) (fun a => (h a).trans (volume_le_with_scale_error x a)) ((C.S x).sum _).le
   obtain ⟨Y, -, hYMax, hY⟩ := C.max (fun e => (C.S e.1).w e.2 (selectedSeventhPowerTerm D ((C.S e.1).w e.2) v)) (fun _ => True)
     (fun _ _ _ _ => trivial) (fun x d _ _ => ⟨fun d' => ⟨by simp [z0], by
@@ -179,11 +179,11 @@ theorem coordinate_bounds_of_cross_pair : AuxiliaryBoundsReduction := by
       swap
       · rw [selectedSeventhPowerTerm, if_neg o]; exact (h2 _ _ _ (((hDyadicDir x d).2 o).2.1.trans (hPermInv _)) hSubmodNe2).1
       have hScaleTrans := (o.last_two_eq_max hSigmaProp).2.trans (hPermInv _)
-      have a := congrArg hDecodAll ((hDyadicDir x d).1 o).1
-      rw [(hLocalDir x d).2.1, show hDecodAll (pairingGrowth D ((C.S x).w d) ((C.S x).δ d) u) = 0 from (ty x).1 d, valuation_order_pow16 (by simp [ne]),
+      have a := congrArg secondaryOrder ((hDyadicDir x d).1 o).1
+      rw [(hLocalDir x d).2.1, show secondaryOrder (pairingGrowth D ((C.S x).w d) ((C.S x).δ d) u) = 0 from (ty x).1 d, valuation_order_pow16 (by simp [ne]),
         valuation_order_mul29 (by simp [ne]) (by simp [ne])] at a
-      have b : 0 ≤ hDecodAll ((C.S x).w d (weightedLogDerivSeventhPower D v 0 1 3)) ∧ _ ≤ hDecodAll ((C.S x).w d (weightedLogDerivSeventhPower D v 0 1 3)) := h2 _ _ _ hScaleTrans ne.1
-      have c : 0 ≤ hDecodAll ((C.S x).w d (weightedLogDerivSeventhPower D v 1 3 3)) := (h2 _ _ _ hScaleTrans ne.2).1
+      have b : 0 ≤ secondaryOrder ((C.S x).w d (weightedLogDerivSeventhPower D v 0 1 3)) ∧ _ ≤ secondaryOrder ((C.S x).w d (weightedLogDerivSeventhPower D v 0 1 3)) := h2 _ _ _ hScaleTrans ne.1
+      have c : 0 ≤ secondaryOrder ((C.S x).w d (weightedLogDerivSeventhPower D v 1 3 3)) := (h2 _ _ _ hScaleTrans ne.2).1
       rw [selectedSeventhPowerTerm, if_pos o]
       split_ifs with r
       · have e1 := hRatioUnit x d o
@@ -192,18 +192,18 @@ theorem coordinate_bounds_of_cross_pair : AuxiliaryBoundsReduction := by
         rw [map_div₀, div_eq_one_iff_eq (by simp [v1, hBlockSecondNe]), Valuation.map_neg, map_mul, map_mul, map_pow, map_pow, this] at e1
         have e2 : (C.S x).w d (u (σ 0)) = (C.S x).w d (u (σ 1)) := mul_right_cancel₀ (by simp [hBlockLastNe]) e1
         have hSubmodNe : weightedLogDerivSeventhPower D v 2 3 3 ≠ 0 := by simpa [weightedLogDerivSeventhPower, v1, v2, v3] using hSubmodNe2
-        have g : 0 ≤ hDecodAll ((C.S x).w d (weightedLogDerivSeventhPower D v 2 3 3)) := (h2 _ _ _ hScaleTrans hSubmodNe).1
+        have g : 0 ≤ secondaryOrder ((C.S x).w d (weightedLogDerivSeventhPower D v 2 3 3)) := (h2 _ _ _ hScaleTrans hSubmodNe).1
         have k := h1 (σ 1)
         simp only [normalizedCoordOrder, e2, ← hScaleTrans] at b k
         rw [show (v 3 / v 1) ^ 2 * weightedLogDerivSeventhPower D v 2 3 1 = (v 3 / v 1) ^ 4 * weightedLogDerivSeventhPower D v 2 3 3 by unfold weightedLogDerivSeventhPower; field_simp, map_mul,
           valuation_order_mul29 (by simp [v1, v3]) (by simpa), map_pow, valuation_order_pow16 (by simp [v1, v3]), valuation_order_div3 v3 v1]
-        change hDecodAll ((C.S x).w d (v 1)) - hDecodAll ((C.S x).w d (v 3)) = 0 ∨ 7 ≤ hDecodAll ((C.S x).w d (v 1)) - hDecodAll ((C.S x).w d (v 3)) at k
-        change _ ∧ hDecodAll ((C.S x).w d (v 1)) - hDecodAll ((C.S x).w d (v 3)) + (hDecodAll ((C.S x).w d (v 1)) - hDecodAll ((C.S x).w d (v 3))) - 7 ≤ _ at b
+        change secondaryOrder ((C.S x).w d (v 1)) - secondaryOrder ((C.S x).w d (v 3)) = 0 ∨ 7 ≤ secondaryOrder ((C.S x).w d (v 1)) - secondaryOrder ((C.S x).w d (v 3)) at k
+        change _ ∧ secondaryOrder ((C.S x).w d (v 1)) - secondaryOrder ((C.S x).w d (v 3)) + (secondaryOrder ((C.S x).w d (v 1)) - secondaryOrder ((C.S x).w d (v 3))) - 7 ≤ _ at b
         push_cast at a ⊢; omega
       · rw [← div_eq_inv_mul, valuation_order_div3 (pow_ne_zero _ ne.1) ne.2, map_pow, valuation_order_pow16 (by simp [ne])]
         push_cast at a ⊢; omega)
     (e0 := ⟨x0, d0⟩) (by simp [z0]) trivial
-  have all := fun d => (congrArg hDecodAll (hY ⟨x0, d⟩)).trans hYMax
+  have all := fun d => (congrArg secondaryOrder (hY ⟨x0, d⟩)).trans hYMax
   have := (((lt_iff_dim_lt_or_eq_and_order_gt (by simp [z0]) (by simp [z0])).1 ((dom x0 d0).2.2 hNotDecodable real2)).resolve_left (dom x0 d0).1.not_gt).2
   rw [flat x0 (fun d => (all d).ge) d0] at this
   exact this.ne (all d0)

@@ -344,10 +344,10 @@ private theorem prepend_center_comap {φ : X' ⟶ X} {d' : BlowupSequenceData X'
         ((BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d').toBlowupSequence.center 0)
         ((BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.center 0) ?_ ?_
       · exact heq_of_eq ((BlowupSequenceData.toBlowupSequence_center (BlowupSequenceData.prependIdentityBlowup Z hDataZ d) 0).trans
-          (BlowupSequenceData.prepend_identity_blowup_center_zero Z hDataZ d))
+          (BlowupSequenceData.prependIdentityBlowup_center_zero Z hDataZ d))
       · exact heq_of_eq
           ((BlowupSequenceData.toBlowupSequence_center (BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d') 0).trans
-            (BlowupSequenceData.prepend_identity_blowup_center_zero (Z.comap φ) hZ' d'))
+            (BlowupSequenceData.prependIdentityBlowup_center_zero (Z.comap φ) hZ' d'))
   | succ n =>
       have hlen : (BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d').toBlowupSequence.length
           = d'.toBlowupSequence.length + 1 := prepend_sequence_length (Z.comap φ) hZ' d'
@@ -377,7 +377,7 @@ private theorem prepend_source_center_ne_top {φ : X' ⟶ X} {d' : BlowupSequenc
   | zero =>
       have h0 : (BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d').toBlowupSequence.center 0 = Z.comap φ :=
         (BlowupSequenceData.toBlowupSequence_center (BlowupSequenceData.prependIdentityBlowup (Z.comap φ) hZ' d') 0).trans
-          (BlowupSequenceData.prepend_identity_blowup_center_zero (Z.comap φ) hZ' d')
+          (BlowupSequenceData.prependIdentityBlowup_center_zero (Z.comap φ) hZ' d')
       intro htop
       exact hNonzero (h0.symm.trans htop)
   | succ n =>
@@ -564,7 +564,7 @@ private theorem shifted_omitted_center_avoids_image {φ : X' ⟶ X} {d' : Blowup
       intro heq
       have hc0 : (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.center 0 = Z :=
         (BlowupSequenceData.toBlowupSequence_center (BlowupSequenceData.prependIdentityBlowup Z hDataZ d) 0).trans
-          (BlowupSequenceData.prepend_identity_blowup_center_zero Z hDataZ d)
+          (BlowupSequenceData.prependIdentityBlowup_center_zero Z hDataZ d)
       have hzSupp : z ∈ Z.support := by
         rw [hc0] at hz
         exact hz
@@ -681,7 +681,7 @@ private theorem center_zero_eq_ideal_sheaf {Y : Scheme.{u}} (Z : Y.IdealSheafDat
     (hDataZ : isBlowup (𝟙 Y) Z) (d : BlowupSequenceData Y) :
     (BlowupSequenceData.prependIdentityBlowup Z hDataZ d).toBlowupSequence.center 0 = Z :=
   (BlowupSequenceData.toBlowupSequence_center (BlowupSequenceData.prependIdentityBlowup Z hDataZ d) 0).trans
-    (BlowupSequenceData.prepend_identity_blowup_center_zero Z hDataZ d)
+    (BlowupSequenceData.prependIdentityBlowup_center_zero Z hDataZ d)
 
 private theorem is_pullback_congr {P Q R S : Scheme.{u}} {f f' : P ⟶ Q} {g g' : P ⟶ R}
     {h h' : Q ⟶ S} {k k' : R ⟶ S} (hf : f = f') (hg : g = g') (hh : h = h') (hk : k = k')

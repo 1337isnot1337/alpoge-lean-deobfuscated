@@ -220,12 +220,21 @@ The replay uses one specialization of a polymorphic sum and two changes
 of argument order. Five inequalities in P.M30612 and P.M19065 hold
 without the source’s number field instance. The checker applies them
 with that hypothesis back in scope to match the original types.
-These modules supply inputs and reductions. The
-[public theorem](EffectiveSubspace/Reduction.lean#L121) still assumes
-the core implication from the auxiliary and power-series estimates.
-The [minor ideal branch](EffectiveSubspace/EliminationWittLift.lean#L1805)
-also takes a general elimination theorem as input. Neither conditional
-assembly counts as a complete source module here.
+
+The [first reduction](EffectiveSubspace/Reduction.lean#L121) isolates the
+implication from the auxiliary and power-series estimates to the core bound.
+The [assembly](EffectiveSubspace/Assembly.lean#L569-L603) proves that implication
+using elimination and uniform prime selection. The [teaching theorem](EffectiveSubspace.lean#L79-L85)
+supplies elimination, leaving only uniform prime selection as a hypothesis.
+The [combined proof](Notes/SharedSelection/Check.lean#L49-L77) supplies that
+hypothesis from the renamed library. Lean checked all three published
+statements and [audited the axioms](Notes/SharedSelection/Check.lean#L81-L92).
+
+The implementation build and axiom audit cover the new branches. The
+[comparison script](scripts/check_subspace.py) also checks 130 selected types
+and 94 definition values against project 11. Those comparisons overlap the
+whole-module checks above. A successful build alone adds no whole-module
+comparisons to the ledger.
 
 | Source | What to look for in the proof |
 | --- | --- |

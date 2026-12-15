@@ -318,6 +318,8 @@ def main():
           "Refresh entry results with python3 scripts/update_progress.py")
     check(update_progress.entry_summary(targets, entry_checks) in readme,
           "Refresh entry counts with python3 scripts/update_progress.py")
+    check(update_progress.STATEMENT_BAR.read_text() == update_progress.statement_bar(targets, entry_checks),
+          "Refresh the statement progress bar with python3 scripts/update_progress.py")
     verified = len(checked) + len(entry_checks)
     check(update_progress.BAR.read_text() == update_progress.bar(verified, total),
           "Refresh the teaching progress bar with python3 scripts/update_progress.py")
