@@ -29,7 +29,7 @@ and audits the resulting theorems for extra axioms. After the
 [setup](../../Edition/README.md#lean-build-records), run
 
 ```sh
-lake env python3 scripts/check_examples.py SkolemSigns
+lake env python3 scripts/check_examples.py Notes/SkolemSigns
 ```
 
 See the [proof guide](../../Guides/SkolemPositivity.md) for the argument by Alpöge,

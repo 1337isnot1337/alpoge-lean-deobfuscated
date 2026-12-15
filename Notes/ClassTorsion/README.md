@@ -25,7 +25,7 @@ and audits the resulting theorems for extra axioms. After the
 [setup](../../Edition/README.md#lean-build-records), run
 
 ```sh
-lake env python3 scripts/check_examples.py ClassTorsion
+lake env python3 scripts/check_examples.py Notes/ClassTorsion
 ```
 
 See the [proof guide](../../Guides/ClassGroupsAndFields.md) for the argument by Alpöge,

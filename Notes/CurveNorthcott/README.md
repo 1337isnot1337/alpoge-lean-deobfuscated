@@ -27,7 +27,7 @@ and audits the resulting theorems for extra axioms. After the
 [setup](../../Edition/README.md#lean-build-records), run
 
 ```sh
-lake env python3 scripts/check_examples.py CurveNorthcott
+lake env python3 scripts/check_examples.py Notes/CurveNorthcott
 ```
 
 See the [proof guide](../../Guides/MordellPlaneCurves.md) for the argument by Alpöge,

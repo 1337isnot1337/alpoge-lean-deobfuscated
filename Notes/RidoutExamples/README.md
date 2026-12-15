@@ -22,7 +22,7 @@ and audits the resulting theorems for extra axioms. After the
 [setup](../../Edition/README.md#lean-build-records), run
 
 ```sh
-lake env python3 scripts/check_examples.py RidoutExamples
+lake env python3 scripts/check_examples.py Notes/RidoutExamples
 ```
 
 See the [proof guide](../../Guides/EffectiveRidout.md) for the argument by Alpöge,

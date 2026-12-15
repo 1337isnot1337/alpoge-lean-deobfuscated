@@ -29,7 +29,7 @@ and audits the resulting theorems for extra axioms. After the
 [setup](../../Edition/README.md#lean-build-records), run
 
 ```sh
-lake env python3 scripts/check_examples.py RationalBoxes
+lake env python3 scripts/check_examples.py Notes/RationalBoxes
 ```
 
 See the [proof guide](../../Guides/FueterPolyaExplicit.md) for the argument by Alpöge,

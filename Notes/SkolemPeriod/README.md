@@ -26,7 +26,7 @@ and audits the resulting theorems for extra axioms. After the
 [setup](../../Edition/README.md#lean-build-records), run
 
 ```sh
-lake env python3 scripts/check_examples.py SkolemPeriod
+lake env python3 scripts/check_examples.py Notes/SkolemPeriod
 ```
 
 See the [proof guide](../../Guides/SkolemProblem.md) for the argument by Alpöge,
