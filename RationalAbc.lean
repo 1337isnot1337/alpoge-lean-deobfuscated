@@ -35,6 +35,7 @@ import RationalAbc.LocalEstimate.TraceApproximation
 import RationalAbc.LocalEstimate.TraceCells
 import RationalAbc.LocalEstimate.TraceLimits
 import RationalAbc.LocalEstimate.TraceProducts
+import RationalAbc.LocalEstimate.OperatorLiftExistence
 import RationalAbc.LocalEstimate.GaussianCombinations
 import RationalAbc.LocalEstimate.JointCells
 import RationalAbc.LocalEstimate.ResidueEvaluation
