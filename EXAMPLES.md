@@ -57,9 +57,10 @@ Use the name in the first column in place of `Doubling`.
 | `RightHalfPlane` | [How can primitives on disks give a primitive on a half-plane?](RightHalfPlane/README.md) |
 | `ArtinHolomorphy` | [When can a product with negative powers be extended across its singularities?](ArtinHolomorphy/README.md) |
 | `SkolemZero` | [Remove a trailing zero](SkolemZero/README.md), [evaluate a padded recurrence](SkolemZero/ComputePaddedRecurrenceTerms.md) and [describe periodic zeros](SkolemZero/DescribePeriodicZeros.md). [Combine all three under explicit arithmetic bounds](SkolemZero/ReadableZeroSetRoute.md), or [decide whether any zero exists by bounded search](SkolemZero/ReadableBoundedDecisionRoute.md). For the inputs, see the [exponent bound from height estimates](SkolemZero/ExponentialZeroHeightBound.md) and [computability of the cubic coefficient](SkolemZero/CubicDiscriminantCoefficient.md). |
+| `Notes/ConsecutiveSquareRigidity` | [How can a powerful-value obstruction force consecutive squares?](Notes/ConsecutiveSquareRigidity/README.md) |
+| `Notes/SkolemClassIndexCutoff` | [Why can neither kind of late zero survive in a residue class?](Notes/SkolemClassIndexCutoff/README.md) |
 | `SkolemPositivity` | [What decision tests follow from an effective class dichotomy?](SkolemPositivity/README.md) |
 | `PolynomialValues` | [Which rays make a quadratic polynomial linear in the ray parameter?](PolynomialValues/README.md) |
-| `Notes/ConsecutiveSquareRigidity` | [How can a powerful-value obstruction force consecutive squares?](Notes/ConsecutiveSquareRigidity/README.md) |
 | `Notes/PolynomialFieldGenerator` | [How can two polynomials share a parameter that their new coordinates recover rationally?](Notes/PolynomialFieldGenerator/README.md) |
 | `FueterPolya` | [How can a radical bound rule out a collision of weighted odd powers?](FueterPolya/README.md) |
 | `UniformBombieriLang` | [Generic tuples](UniformBombieriLang/README.md), [linear pullback](UniformBombieriLang/LinearPullback.md), [conditional projection](UniformBombieriLang/ProjectionDominance.md), and [bounded-cover separators](UniformBombieriLang/CoveredSetSeparator.md) |
@@ -72,18 +73,22 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/RothExceptions` | [Which integer pairs can approximate an algebraic number exceptionally well?](Notes/RothExceptions/README.md) |
 | `Notes/ClassTorsion` | [Which class group bound works for every field of a given degree?](Notes/ClassTorsion/README.md) |
 | `Notes/CountingFields` | [How does restricting permutation indices improve the field count?](Notes/CountingFields/README.md) |
+| `Notes/SampledColors` | [How many interpolation nodes suffice to copy a color?](Notes/SampledColors/README.md) |
 | `Notes/CurveNorthcott` | [Why does a height bound give finitely many points on a plane curve?](Notes/CurveNorthcott/README.md) |
 | `Notes/SkolemSigns` | [Can a recurrence have only finitely many negative terms?](Notes/SkolemSigns/README.md) |
 | `Notes/EqualitySelector` | [How can one coefficient test whether all labels agree?](Notes/EqualitySelector/README.md) |
 | `Notes/HyperplaneCover` | [Why can a finite set of hyperplanes work for every exponent loss?](Notes/HyperplaneCover/README.md) |
+| `Notes/CopyCost` | [What does it cost to copy a common color?](Notes/CopyCost/README.md) |
 | `Notes/SkolemPeriod` | [How does a list of progressions give a periodic zero set?](Notes/SkolemPeriod/README.md) |
 | `Notes/CubicDiscriminantBound` | [Why does a generating tuple give a cubic discriminant bound?](Notes/CubicDiscriminantBound/README.md) |
+| `Notes/MahlerDiscriminant` | [How can one product cancellation prove the Mahler discriminant bound?](Notes/MahlerDiscriminant/README.md) |
 | `Notes/TensorPowers` | [Why does a polynomial degeneration give a valuation inequality?](Notes/TensorPowers/README.md) |
 | `Notes/RationalBoxes` | [How can one polynomial encode a tuple of rationals?](Notes/RationalBoxes/README.md) |
 | `Notes/RecurrenceTails` | [How far must we search for the first negative term?](Notes/RecurrenceTails/README.md) |
 | `Notes/RidoutExamples` | [How does taking no finite places recover the real approximation bound?](Notes/RidoutExamples/README.md) |
 | `Notes/MordellCoordinates` | [How does a height bound give finitely many points?](Notes/MordellCoordinates/README.md) |
 | `Notes/BooleanDiagonals` | [Why does copying one bit give submodularity?](Notes/BooleanDiagonals/README.md) |
+| `Notes/TriangleSlice` | [How does a triangle of edge tests produce a diagonal?](Notes/TriangleSlice/README.md) |
 | `Notes/TorsionOrbit` | [What does full Galois image tell us about a torsion point?](Notes/TorsionOrbit/README.md) |
 | `WorkedExamples` | [Why do the explicit rational abc bounds imply the ordinary inequality for every positive ε?](WorkedExamples/README.md) This one uses the entire rational abc proof. |
 
