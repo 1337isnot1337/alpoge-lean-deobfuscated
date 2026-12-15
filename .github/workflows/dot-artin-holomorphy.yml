@@ -1,0 +1,54 @@
+name: Artin integer-power product teaching replay
+on:
+  push:
+    branches: [dot-artin-holomorphy]
+    paths:
+      - 'ArtinHolomorphy/**'
+      - 'lakefile.toml'
+      - '.github/workflows/dot-artin-holomorphy.yml'
+  workflow_dispatch:
+concurrency:
+  group: dot-artin-holomorphy
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install the pinned Lean release
+        shell: bash
+        run: |
+          version=$(sed -n 's|^leanprover/lean4:v\([0-9][0-9.]*\)$|\1|p' lean-toolchain)
+          test -n "$version"
+          curl -fsSL --retry 3 "https://github.com/leanprover/lean4/releases/download/v$version/lean-$version-linux.tar.zst" |
+            tar --zstd -xf - -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-$version-linux/bin" >> "$GITHUB_PATH"
+      - name: Restore pinned Mathlib build objects
+        run: |
+          export MATHLIB_CACHE_DIR="$RUNNER_TEMP/artin-mathlib-cache"
+          lean --version
+          lake exe cache get Mathlib
+          rm -rf -- "$MATHLIB_CACHE_DIR"
+          df -h .
+      - name: Replay the teaching proof and compare archived declaration
+        shell: bash
+        run: |
+          python3 scripts/edition.py --line project-zeros P.M30959 15
+          lake build +P.Zeta.E.EntireIntegerPowerProduct
+          objects=$(mktemp -d)
+          mkdir -p "$objects/ArtinHolomorphy"
+          lake env bash -c '
+            set -eu
+            objects=$1
+            export LEAN_PATH="$objects${LEAN_PATH:+:$LEAN_PATH}"
+            flags=(-DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3)
+            lean "${flags[@]}" -o "$objects/ArtinHolomorphy/IntegerPowerProduct.olean" \
+              ArtinHolomorphy/IntegerPowerProduct.lean
+            lean "${flags[@]}" ArtinHolomorphy/CheckIntegerPowerProduct.lean
+          ' bash "$objects"
+          python3 scripts/check.py
