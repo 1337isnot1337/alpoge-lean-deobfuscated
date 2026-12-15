@@ -1838,6 +1838,25 @@ The [comparison](scripts/check_gaussian_couplings.py) verifies the two supportin
 | --- | --- |
 | P.M30217 | [Coupling with one extra filtration](RationalAbc/LocalEstimate/GaussianCouplings.lean#L144) — A splitting hypothesis on the extra filtration constructs the joint measure. Nonnegative Gaussian combinations of the filtrations identify all signed projections of that measure. In particular the covariance with the extra variable is a cone inner product. |
 
+## Choosing duality and lifting together
+
+The [duality ledger](data/abc-character-duality.tsv) compares 30 declarations and four definition values. The [derivative adapter](RationalAbc/LocalEstimate/DualRepresentation.lean#L34) identifies the constant term of a derivative with the corresponding coefficient.
+
+| Source | Reading |
+| --- | --- |
+| P.M02900 | [Evaluate the integer character](RationalAbc/LocalEstimate/ReversedEvaluation.lean#L171). Reversing the levels in every slot gives the integer evaluation of the factored polynomial when the parameters vanish beyond the prescribed depths. |
+| P.M93783 | [A duality map for N ≤ p](RationalAbc/LocalEstimate/DualCharacterImage.lean#L75). Apply the operator to a truncated polynomial and take its constant term. This yields the annihilator identity for every predicate on slot degrees and the translation identity at integer points. |
+| P.M92145 | [The duality data](RationalAbc/LocalEstimate/WittDuality.lean#L23). Choose these maps for N ≤ p and use zero above p. Specializing the degree tests gives the exact kernel and the required annihilator images. |
+| P.M91836 | [Simultaneous choice](RationalAbc/LocalEstimate/WittLifting.lean#L21). Both constructions use the same character coefficients. One polynomial family works for the duality maps and for every representation satisfying the slot cutoff. |
+
+## A pointed lift for every approximate action in range
+
+The [pointed action ledger](data/abc-pointed-action.tsv) checks all 28 declarations in P.M72799 including three definition values. Its final comparison uses the exact theorem after supplying the common lifting result of P.M91836.
+
+| Source | Reading |
+| --- | --- |
+| P.M72799 | [The pointed lift](RationalAbc/LocalEstimate/PointedLift.lean#L19). The [grid argument](RationalAbc/LocalEstimate/PointedAction.lean#L418) coarsens labels by p^D and proves the required support bounds. The common lifting theorem chooses the maps before the approximate action is specified. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1993,6 +2012,8 @@ python3 scripts/verification.py abc-quotient-metric ARCHIVE_DIR
 python3 scripts/verification.py abc-filtration-bounds ARCHIVE_DIR
 python3 scripts/verification.py abc-residue-selectors ARCHIVE_DIR
 python3 scripts/verification.py abc-gaussian-couplings ARCHIVE_DIR
+python3 scripts/verification.py abc-character-duality ARCHIVE_DIR
+python3 scripts/verification.py abc-pointed-action ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
