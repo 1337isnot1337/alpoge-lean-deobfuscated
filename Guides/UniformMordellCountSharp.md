@@ -83,7 +83,82 @@ The comparison in `P.M69241 187–214` bounds this by $G'(g+d)(1+L)$ and the deg
 
 ### Where index 18 comes from
 
-The function `w347205` in `P.M51912 92–95` is bounded by $A_4^{[5]}$ for the chosen parameters (`P.M12325 77–89`). The model route uses seven jumps for the arithmetic input and one more to pass to fixed parameters (`P.M83583 8–28` and `P.M51103 39–43`). The five-jump comparison for the model then gives the index $4+(5+8)+1=18$ (`P.M51103 31–37`, `P.M51103 47–49` and `P.M33361 35–41`). This is a separate application of the growth estimate from the one used for the point count.
+Start with $A_4$. Seven jumps give the arithmetic input, one more fixes its parameters,
+and five more control the model. A final estimate converts five iterates of $A_{17}$ to
+one application of $A_{18}$. The point count uses a separate growth estimate.
+
+The base function `w347205` is `importedBaseBound B importedBlockSize` (`P.M51912 92–93`). Its formula is
+
+$$k\mapsto (k+2)^{k+2}+\sum_{j<k+1}(B(\mathrm{importedBlockSize}\ j)+1)(\mathrm{importedBlockSize}\ j+1).$$
+
+Its seven-jump output is `importedVojtaBound B importedBlockSize` $=\mathrm{jump2}^{[7]}(\mathrm{importedBaseBound}\ B\ \mathrm{importedBlockSize})$ (`P.M51912 95`).
+
+Why does a $6$ in `imported_base_tower_bound` turn into an $8$ on the next line?
+Unfold `ImportedBelow` in `P.M26213 26`. It adds two outer powers of two.
+For the chosen parameters the upper bound in `P.M12325 62–75` is
+
+$$
+2^{2^{\mathrm{expTower}\ 6\ (k+20+170)}}
+= \mathrm{expTower}\ 8\ (k+190) \le A_4(k+198).
+$$
+
+The last inequality uses `tower_le_ack_four` (`P.M12325 51–60`).
+To reach $A_4^{[5]}(k)$ it remains to show $k+198\le A_4^{[4]}(k)$.
+The proof combines $k+5\le A_4(k)$ with $8\cdot 2^x\le A_4(x)+3$
+(`P.M12325 14–18`, `P.M12325 77–89`).
+
+**One jump.** Assume $G(x)\le A_m^{[5]}(x)$ for every $x$, with $m\ge4$.
+By monotonicity, $G^{[n]}(b)\le A_m^{[5n]}(b)\le A_{m+1}(5n+b)$.
+The second step is `iterate_ack_le_ack_succ` (`P.M12325 7–12`, `P.M12325 20–25`).
+The key is to use this estimate twice, since `P.M51105 11` defines
+
+$$
+\mathrm{jump2}\ G\ b=G^{[G^{[99]}(b)]}(b).
+$$
+
+First take $n=99$. The bound $5\cdot99+b\le A_{m+1}^{[2]}(b)$ puts $G^{[99]}(b)$
+below $M=A_{m+1}^{[3]}(b)$. Now take $n=G^{[99]}(b)$. Since $b\le M$,
+$5n+b\le 6M\le A_{m+1}(M)$ by the exponential lower bound. The last application of
+$A_{m+1}$ gives $\mathrm{jump2}\ G\ b\le A_{m+1}^{[5]}(b)$ (`P.M12325 26–42`).
+
+Induction on the number of jumps gives $\mathrm{jump2}^{[i]}G\ b\le A_{4+i}^{[5]}(b)$ from a base bounded by $A_4^{[5]}$ (`P.M12325 44–49`).
+At $i=7$ the arithmetic input is bounded by $A_{11}^{[5]}(g)$. The stand-alone arithmetic
+estimate collapses these iterates to $A_{12}(g+5)$ (`P.M12325 91–93`). The model argument
+keeps the iterates and continues counting jumps.
+
+**The model comparison.** The step in `P.M69241` assumes $G^{[99]}(x)\le G'(x)$ for every
+$x$ (`P.M51105 13`). The two estimates below use that same assumption. They each need
+far fewer than 99 iterates, so they can share one bound.
+
+`twelve_mul_cube_le_growth` gives $12g^3\le G(g)$ for $g\ge2$ (`P.M69241 81–86`).
+For $n\le G(b)$, `nested_growth_sum_le_iterate` bounds
+
+$$G(n+G(G(n)))+G(n+2G(n)+G(G(n+2G(n)))) \le G^{[99]}(b).$$
+
+The two summands fit under iterates $5$ and $8$. Adding them takes the bound to iterate $9$,
+then the proof relaxes it to $99$ (`P.M69241 62–67`, `P.M69241 88–102`).
+With $d\le b$ and $2\le b$, `nested_growth_bound_le_iterate` gives
+
+$$2+G(G(n)+d)+2\,G(n)G(G(n+2G(n))+d)+2G(n+2G(n))\le G^{[99]}(b).$$
+
+The doubled product fits under iterate $9$. Two additions take the estimate to iterate $11$
+before the final relaxation (`P.M69241 104–127`).
+
+Domination by $G'$ turns these into bounds by $G'(g)$ and $G'(g+d)$ (`P.M69241 147–148`, `P.M69241 190–193`).
+
+The height comparison has the same shape. With $a=G(n)$, $b=G(n+2a)$, $e_1=G(a+d)(1+L)$ and $\Lambda=a(1+h+e_1)$,
+`exists_model_height_near_inf` supplies $h\le h'+1$ for a second model (`P.M69241 19–39`, `P.M69241 185–186`), and
+$\Lambda/(2a+1)\le(1+h+e_1)/2$ (`P.M69241 202–205`).
+Rearrangement gives the displayed bound for $h'$ (`P.M69241 206–210`).
+The last comparison gives $G'(g+d)(1+L)$ for the height and $G'(g)$ for the degrees
+(`P.M69241 211–214`, `P.M69241 187–189`).
+
+**Putting the jumps together.** The seven arithmetic jumps and one jump to fixed parameters
+give eight (`P.M83583 8–28`, `P.M51103 39–43`). The model comparison takes five more
+(`P.M51103 31–37`, `P.M51103 47–49`, `P.M33361 35–41`).
+That gives $4+8+5=17$. Applying `iterate_ack_le_ack_succ` once to the five remaining iterates
+gives $A_{17}^{[5]}(b)\le A_{18}(b+5)$. This last step accounts for both the index $18$
+and the shift by $5$.
 
 The [source inventory](../CONTRIBUTING.md#trace-the-mathematics) locates the growth calculation in [MIT source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) part 4 and the model argument in part 9 for the projects used here.
 
