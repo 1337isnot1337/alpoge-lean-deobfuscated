@@ -148,20 +148,20 @@ abbrev fromImportedGroupLaw {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι 
 theorem additionLawsExistIff :
     EffectiveFaltingsCosets.AbelianSetting.AdditionLawsExist ↔ importedAdditionLawsExist := by
   constructor
-  · intro h K fieldInstance A r c
-    exact @h K fieldInstance (fromImportedAbelianVariety A) r (fromImportedCharts c)
-  · intro h K fieldInstance A r c
-    exact @h K fieldInstance (toImportedAbelianVariety A) r (toImportedCharts c)
+  · intro h K numberFieldInstance A r c
+    exact @h K numberFieldInstance (fromImportedAbelianVariety A) r (fromImportedCharts c)
+  · intro h K numberFieldInstance A r c
+    exact @h K numberFieldInstance (toImportedAbelianVariety A) r (toImportedCharts c)
 
 -- Keeping both bound functions arbitrary makes this equivalence reusable for the
 -- explicit and Ackermann estimates.
 theorem offCosetsWithIff (a : ℕ → ℕ) (B : ℕ → ℕ → ℕ) :
     EffectiveFaltingsCosets.AbelianSetting.OffCosetsWith a B ↔ importedOffCosetsWith a B := by
   constructor
-  · intro h g K fieldInstance A r c
-    exact @h g K fieldInstance (fromImportedAbelianVariety A) r (fromImportedCharts c)
-  · intro h g K fieldInstance A r c
-    exact @h g K fieldInstance (toImportedAbelianVariety A) r (toImportedCharts c)
+  · intro h g K numberFieldInstance A r c
+    exact @h g K numberFieldInstance (fromImportedAbelianVariety A) r (fromImportedCharts c)
+  · intro h g K numberFieldInstance A r c
+    exact @h g K numberFieldInstance (toImportedAbelianVariety A) r (toImportedCharts c)
 
 open w439130.V.w618655 w439130.w832602 w387988.w430892 w439130.w276051.w430892 in
 -- Specializing the second bound to the first bound evaluated at the sum matches the
@@ -289,10 +289,10 @@ theorem ackermannBoundsIff : EffectiveFaltingsCosets.AckermannBounds ↔
 theorem cut (a : ℕ → ℕ) (B : ℕ → ℕ → ℕ) (e : ℕ → ℕ) :
     EffectiveFaltingsCosets.AbelianSetting.OffCutCosetsWith a B e ↔ importedOffCutCosetsWith a B e := by
   constructor
-  · intro h g K fieldInstance A r c
-    exact @h g K fieldInstance (fromImportedAbelianVariety A) r (fromImportedCharts c)
-  · intro h g K fieldInstance A r c
-    exact @h g K fieldInstance (toImportedAbelianVariety A) r (toImportedCharts c)
+  · intro h g K numberFieldInstance A r c
+    exact @h g K numberFieldInstance (fromImportedAbelianVariety A) r (fromImportedCharts c)
+  · intro h g K numberFieldInstance A r c
+    exact @h g K numberFieldInstance (toImportedAbelianVariety A) r (toImportedCharts c)
 
 theorem cutOutInWeightIff : EffectiveFaltingsCosets.CutOutInWeight ↔ (type_of% @importedCutOutInWeightTheorem) := by
   -- Unfolding the public assertion exposes the prescribed degree function for the

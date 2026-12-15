@@ -4,7 +4,7 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 > **Work in progress.** **1 of 41 statements** has a standalone proof draft. **0 of 41** have a complete, checked reading edition. The rational abc draft is conditional and uncompiled. [MIT’s verification](https://math.mit.edu/~drew/alpoge-anon-claude/) covers the original projects.
 
-**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 77 whole-file drafts · 0 checked
+**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 79 whole-file drafts · 0 checked
 
 [Browse all 56 proof entry points](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
 

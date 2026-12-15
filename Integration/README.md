@@ -2,7 +2,7 @@
 
 [The standalone draft](../RationalAbc.lean) exposes three hypotheses. This optional integration draft tries to supply them from project 11. It has not been compiled. The default Lake target only builds the standalone draft.
 
-Start with [the definitions](Predicates.lean) for the two-stage argument. This companion file names the mathematical objects independently. The proofs below still refer to the corresponding upstream definitions.
+Start with [Witt coordinates](WittCoordinates.lean) for the polynomial variables, [vanishing](Vanishing.lean) for the submodule filtration and [the predicates](Predicates.lean) for the two-stage argument. These companion files give the definitions separately. The proofs below still refer to the corresponding upstream definitions.
 
 1. [Construction](Construction.lean) takes an auxiliary polynomial and an elimination result and produces the certificate. It translates P.M58921.
 2. [Contradiction](Contradiction.lean) explains why vanishing modulo a prime that avoids the product bc rules out a counterexample. It translates P.M03901.
@@ -23,7 +23,7 @@ lake build RationalAbc
 out=$(mktemp -d)
 mkdir -p "$out/Integration"
 export LEAN_PATH="$out:$PWD/.lake/build/lib/lean:${PROJECT11_LEAN_PATH:?set the original project search path}"
-for unit in Predicates CoordinateSubstitution FactorMembership \
+for unit in WittCoordinates Vanishing Predicates CoordinateSubstitution FactorMembership \
             Construction Contradiction FirstStage SecondStage PointWeights PolynomialBounds \
             LocalEstimate Lifts UniformSelection WeightTransfer SubstitutionWeights RationalAbc; do
   lean -o "$out/Integration/$unit.olean" "Integration/$unit.lean"

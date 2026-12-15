@@ -2,10 +2,10 @@ import Statements.SerreUniformityQuestion
 import P.M38520
 
 /-!
-For a non-CM elliptic curve over a number field, the proof extracts the first conjunct
-of an imported result to obtain containment of the special linear group and full image
-at primes unramified in the field. It specializes the coefficient of the fourth power of
-the field degree to 2 ^ 2 ^ 2 ^ 20.
+Let d be the degree of the number field. For a non-CM elliptic curve and a
+prime p above (2 ^ 2 ^ 2 ^ 20) · d^4, the image contains SL₂. If p does not
+divide the field discriminant, the image is all of GL₂. Both conclusions
+come from the first conjunct of the imported theorem.
 
 Source · project-06 · Statements.SerreUniformityQuestionProvedWA · lines 1–22
 -/
