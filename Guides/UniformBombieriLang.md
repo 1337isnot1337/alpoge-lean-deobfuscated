@@ -467,6 +467,304 @@ that the exceptional-number set itself is a field.
 See the [reading integer-polynomial bounds](../Edition/P/AdditionalResults/I/IntegerPolynomialRootAndFieldBounds.lean#L13-L114)
 and [exceptional-number assembly](../Edition/P/AdditionalResults/B/BoundedAlgebraicNumberEstimates.lean#L19-L118).
 
+### Integer elimination and closure of bounded algebraic presentations
+
+The rational-evaluation bound used in the following polynomial closure theorem is obtained by elimination, not by a bound on the heights of the evaluated elements.
+The source distinguishes two statements both named w655437 in different namespaces.
+The earlier one in [P.M19391 37–40](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19391.lean#L37-L40) concerns integer rational expressions over an independent tuple and a tuple of bounded algebraic elements.
+The later statement in P.M01073 is a six-part closure theorem over the algebraic numbers.
+Its proof is w930540.v784864 in P.M69567.
+The earlier proof is w456828.B.v784864 in P.M70710.
+Keep these names separate when following their applications.
+
+Write $F=\overline{\mathbb Q}$.
+An integer polynomial is bounded at $g$ when its total degree is at most $g$ and the sum of the absolute values of its coefficients is at most $2^g$.
+Write $A_g(y,a)$ for w854558: there is a nonzero bounded integer polynomial $H(Z,Y)$ with $H(a,y)=0$.
+The predicate w117227 additionally includes the parameter-tuple cardinality bound.
+Write $Q_g(w,a)$ for w913216: two bounded integer polynomials $p,q$ satisfy $q(w)\ne0$ and $q(w)a=p(w)$.
+No irreducibility or monicity is required of these certificates.
+For the earlier statement the structural data w889322 require independence of $y$ over $\mathbb Q$, the combined cardinality bound $|\tau|+|\kappa|\le g$, and $A_g(y,w_l)$ for each $l$.
+The final six-part statement instead assumes independence over $F$, separate cardinality bounds, and the bounded presentations w117227.
+The distinction accounts for the larger intermediate parameter $2g$.
+
+#### Algebraicity and independence over the integers
+
+The following arguments use a field $L$ of characteristic zero.
+In [P.M47174 9–18](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L9-L18), w123946 of a set $S\subseteq L$ and an element $a$ means algebraicity of $a$ over the subalgebra $\mathbb Z[S]$.
+The subalgebra need not itself be a field.
+Every member of $S$ is algebraic over it by its inclusion.
+The lemma w547770 proves that evaluation of an integer polynomial on a tuple of elements algebraic over $\mathbb Z[S]$ remains algebraic over it.
+In the constant case use algebraicity of integer scalars.
+For a sum use closure of algebraic elements under addition.
+For multiplication by a variable use closure under multiplication and the hypothesis for the variable value.
+The lemma w436465 identifies this predicate with membership in the closure of the algebraic-independence matroid.
+Its closure transitivity gives w251559: if every member of $S$ is algebraic over $\mathbb Z[T]$, then any element algebraic over $\mathbb Z[S]$ is algebraic over $\mathbb Z[T]$.
+
+For the option-variable equivalence of [P.M47174 19–32](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L19-L32), view $H$ as a polynomial in $Z$ with coefficients in $\mathbb Z[Y]$.
+The evaluation identity w788286 is
+$$
+H(a,y)=\sum_j H_j(y)a^j.
+$$
+The proof uses polynomial induction, with the variable case split between the distinguished variable and the remaining variables.
+Define an evaluation map from $\mathbb Z[Y]$ into $\mathbb Z[\operatorname{range}y]$ by taking the variables to the corresponding elements of that subalgebra.
+Composing it with inclusion into $L$ recovers evaluation at $y$, by equality of the maps on the variables and integer constants.
+Suppose $H(a,y)=0$ and some coefficient $H_j(y)\ne0$.
+The polynomial in $Z$ obtained by the evaluation map into $\mathbb Z[\operatorname{range}y]$ is nonzero.
+Indeed its $j$th coefficient maps to $H_j(y)$.
+It has root $a$ by the preceding composition identity.
+It therefore proves algebraicity over that subalgebra; this is w084747.
+The nonzero evaluated coefficient need not be the leading coefficient of $H$.
+
+A related coefficient extraction lemma v010477 is in [P.M47174 33–42](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L33-L42).
+Suppose $y$ is independent over $\mathbb Z[\operatorname{range}u]$ and $\mu(y,u)=0$ for an integer polynomial on the two coordinate blocks.
+Regard $\mu$ as a polynomial in the $y$ variables with coefficients in $\mathbb Z[U]$.
+Evaluate the coefficient polynomials at $u$ in the subalgebra $\mathbb Z[\operatorname{range}u]$.
+The resulting polynomial in the $y$ variables evaluates to zero by polynomial induction and compatibility of the coefficient evaluation.
+Independence says that this entire polynomial is zero.
+Taking any coefficient and then including into $L$ proves
+$$
+\mu_\alpha(u)=0.
+$$
+This extracts an integer relation on $u$ once a nonzero coefficient polynomial $\mu_\alpha$ has been selected before evaluation.
+It does not assert that $\mu$ itself depends only on $u$.
+
+The lemma w029846 in [P.M47174 49–64](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L49-L64) clears denominators of a rational multivariate polynomial $P$:
+there are $d\in\mathbb Z\setminus\{0\}$ and $Q\in\mathbb Z[X]$ with $\iota_*Q=dP$.
+For a rational constant take its denominator and numerator.
+For a sum, multiply the two denominators and take the sum of the integer polynomials multiplied by the opposite denominators.
+For multiplication by a variable keep the denominator and multiply the integer polynomial by that variable.
+Thus the construction works for arbitrary variable type, not only a fixed finite box of monomials.
+The implication from independence over $\mathbb Q$ to independence over $\mathbb Z$ is restriction of scalars.
+For the reverse implication, a rational relation $P(u)=0$ would yield $Q(u)=0$ after clearing denominators.
+Independence over $\mathbb Z$ forces $Q=0$.
+Since $d\ne0$ in $\mathbb Q$, the equality $dP=\iota_*Q$ forces $P=0$.
+This proves w390991.
+The evaluation identity w468006 also shows that applying a ring homomorphism to a tuple transports any integer relation, keeping the identical integer polynomial and its size bound.
+
+Two finite-rank consequences are needed in [P.M47174 43–48, 66–81](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L43-L81).
+The matroid basis theorem v072991 selects a subfamily of a tuple that is independent over the given coefficient ring and over which every coordinate is algebraic.
+It first chooses a basis of the range as a set, then an injectively indexed subfamily realizing that basis.
+For w361913, if $y$ is independent over the integers and each $y_l$ lies in the algebraic closure of the range of $u$, its cardinality is at most the rank of that closure.
+Closure preserves matroid rank, and the rank of the range of $u$ is at most its cardinality, itself at most $|\sigma|$.
+Since independence makes $y$ injective, this proves $|\tau|\le|\sigma|$.
+The conclusion concerns the lengths of the indexed tuples, even when $u$ has repeated entries.
+
+For w604298 assume that $y$ is algebraically independent over $\mathbb Z$ and $u$ is algebraically dependent over $\mathbb Z$. We no longer assume that $y$ is algebraic over $\mathbb Z[u]$.
+Choose a basis subfamily $u|_S$ over the integers and a basis subfamily $y|_T$ over $\mathbb Z[\operatorname{range}u]$.
+Every $u_i$ is algebraic over the ring generated by $u|_S$.
+Every $y_l$ is algebraic over the ring generated by all of $u$ and $y|_T$.
+By transitivity and the identity for adjoining a union of two sets, every $y_l$ is algebraic over the ring generated by $u|_S$ and $y|_T$.
+The preceding rank estimate gives $|\tau|\le |S|+|T|$.
+The subfamily $S$ must be proper: otherwise independence of $u|_S$ would imply independence of $u$.
+Thus $|S|<|\sigma|$, so that
+$$
+|\tau|<|T|+|\sigma|,\qquad
+y|_T\text{ is independent over }\mathbb Z[\operatorname{range}u].
+$$
+Both properties will be used: the first for elimination of an augmented tuple and the second for extracting one of its coefficient polynomials.
+See [reading algebraicity and independence](../Edition/P/AdditionalResults/I/IntegralAlgebraicityAndIndependence.lean#L16-L88).
+
+#### Extracting a single relation from the uniform certificate theorem
+
+The input v301926 called by rel is the uniform Nullstellensatz certificate, exported in the reading edition as
+[degree_bound_of_annihilating_polynomials](../Edition/P/AdditionalResults/S/SupplementaryPolynomialBoundExports.lean#L18-L19).
+It is obtained from effective Nullstellensatz, Noether normalization and algebraic dependence degree bounds.
+The certificate parameter w429958 is
+$$
+D(M,k)=(k+M+3)^{4(M+2)^3}.
+$$
+Consider a finite family of integer equations $Y_i(C,Z)$ of size $k$ with at most $M$ auxiliary variables $Z$. The parameter index type can be arbitrary. At a parameter tuple $c_0$ in an algebraically closed characteristic-zero field the theorem supplies an integer polynomial $\mu$ and a finite family $\mathcal R$ of integer polynomials on the parameter variables.
+The bound on $\mu$ is $D(M,k)-1$, and on each $r\in\mathcal R$ it is $D(M,k)$.
+It gives $\mu(c_0)\ne0$ and $r(c_0)=0$ for every $r\in\mathcal R$.
+For any parameter tuple $c'$ in another algebraically closed characteristic-zero field satisfying the same nonzero and zero tests, the system $Y_i(c',Z)=0$ has a solution if and only if the system at $c_0$ does.
+See [the exact uniform certificate statement](../Edition/P/AdditionalResults/E/EffectiveNullstellensatzStatements.lean#L36-L41).
+This input controls a constructible solvability test, rather than assuming that a projection of an algebraic set is closed.
+
+In [P.M47174 175–185](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L175-L185), w884758 embeds a characteristic-zero domain into the algebraic closure of its fraction field.
+Apply it to the integer polynomial ring on the parameter indices $\gamma$.
+The images of the variables form an algebraically independent tuple $c_0$ over the integers because evaluation on the polynomial variables is the identity and the embedding is injective.
+This is gen.
+It is also independent over $\mathbb Q$ by w390991.
+The lemma w576049 proves preservation of algebraic independence over $\mathbb Q$ by field embeddings using the integer evaluation identity and injectivity.
+
+Now rel in [P.M70710 33–44](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M70710.lean#L33-L44) assumes that in every characteristic-zero field, solvability of the auxiliary system at a tuple $c$ implies dependence of $c$ over $\mathbb Q$.
+At the generic tuple $c_0$ this system cannot have a solution.
+Apply the uniform certificate theorem there.
+All members of $\mathcal R$ must be zero polynomials by independence of $c_0$ over the integers.
+The nonzero evaluation $\mu(c_0)$ implies $\mu\ne0$.
+Enlarge the size bound $D(M,k)-1$ to $D(M,k)$.
+For any characteristic-zero field and any tuple $c$ admitting a solution, assume $\mu(c)\ne0$.
+Embed that field into an algebraically closed extension using w884758.
+The equations and the nonzero test survive under this embedding by the integer evaluation identity.
+The tests from $\mathcal R$ all vanish because their polynomials are zero.
+The uniform certificate therefore transfers solvability to $c_0$, contradicting independence.
+Hence $\mu(c)=0$ for every such tuple, in every characteristic-zero field.
+This is the full conclusion w243048; the output is a single nonzero integer polynomial uniform in the field.
+See [reading rel](../Edition/P/AdditionalResults/B/BoundedPolynomialExceptionalSets.lean#L39-L50).
+
+#### Encoding algebraic relations and rational expressions by equations
+
+In [P.M47174 188–214](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L188-L214), choose integer polynomials $H_l(Z,Y)$ for the intermediate algebraic coordinates and numerator-denominator pairs $p_i(Y,W),q_i(Y,W)$ for the output tuple $u$.
+Let $L_l(Y)$ be the leading coefficient of $H_l$ in the distinguished variable.
+The system v956908 has parameter variables $U$ and auxiliary variables $Y,W,V,D$, where $V$ and $D$ supply inverses.
+It consists of the equations
+$$
+H_l(W_l,Y)=0,\qquad L_l(Y)V_l-1=0,
+$$
+$$
+q_i(Y,W)U_i-p_i(Y,W)=0,\qquad q_i(Y,W)D_i-1=0.
+$$
+The inverse equations enforce the two nonvanishing conditions.
+They are needed both to make the intermediate coordinates algebraic and to express the output as a rational expression.
+The exact auxiliary-variable count is $|\tau|+|\kappa|+|\kappa|+|\sigma|$.
+The proof of w917026 takes any solution and reads off its $Y,W$ blocks.
+An equation $ab=1$ in a field implies $a\ne0$.
+Conversely, given $y,w$ satisfying the original equations and nonvanishing conditions, set $V_l=L_l(y)^{-1}$ and $D_i=q_i(y,w)^{-1}$.
+The resulting auxiliary tuple solves every equation.
+These two directions justify the encoding without a denominator-clearing step that could introduce extraneous zeros.
+
+The rank lemma w376738 assumes that the encoded system has a solution at a tuple $u$ algebraically independent over $\mathbb Q$.
+Each coordinate of $y$ is algebraic over the ring generated by $y$.
+Each $w_l$ is algebraic over that ring by w084747, since $L_l(y)\ne0$.
+Consequently $p_i(y,w)$ and $q_i(y,w)$ are algebraic over the ring by w547770.
+The relation $q_i(y,w)u_i=p_i(y,w)$ with $q_i(y,w)\ne0$ implies algebraicity of $u_i$ over the same ring, by the algebraicity lemma for a product with a nonzero factor.
+The rank estimate w361913 with the roles of the tuples exchanged gives $|\sigma|\le|\tau|$.
+Finally lead proves that $L_l(y)\ne0$ for the actual given independent parameters $y$: $H_l\ne0$ makes its leading coefficient nonzero as a polynomial, and independence prevents that polynomial from vanishing.
+See [reading the encoded system and rank bound](../Edition/P/AdditionalResults/I/IntegralAlgebraicityAndIndependence.lean#L194-L221).
+
+The integer-size calculus used for this system is collected in [P.M70710 12–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M70710.lean#L12-L30).
+Renaming variables preserves size, and taking a coefficient in the option-variable presentation preserves size.
+A variable has size one, and the constants zero and one have size zero.
+The product of polynomials at sizes $g,g'$ has size $g+g'$.
+Subtracting two polynomials of size $g$ has size at most $g+1$.
+These are instances of the previously proved integer polynomial calculus w283160.
+For a bounded exceptional relation on a subtuple, injective renaming keeps the polynomial nonzero and gives a relation on the entire tuple.
+This is w336717.
+For a rational expression on a subtuple, renaming both numerator and denominator transports the evaluation identity and nonzero denominator to the full tuple.
+This is w179871; it does not require injectivity because nonvanishing is tested after evaluation.
+A coordinate is itself a rational expression of size one, using its variable as numerator and one as denominator.
+
+In w889322.v896483, [P.M70710 47–58](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M70710.lean#L47-L58), assume structural data at $g$ and rational expressions for all $u_i$ in $(y,w)$ at $k\ge g$.
+Assume $|\tau|<|\sigma|$ and the auxiliary-variable count is at most $M$.
+Choose the $H_l$ from the structural data and the $p_i,q_i$ from the rational-expression hypotheses.
+Each $H_l$ has size at most $k$.
+The inverse equation for its leading coefficient has size at most $k+2$: taking a coefficient and renaming preserve size, multiplying by a new variable costs one, and subtracting one costs another.
+The equation $q_iU_i-p_i$ has size at most $k+2$ by the same calculus.
+So does the inverse equation for $q_i$.
+Every system solution over a characteristic-zero field must have dependent parameter tuple $u$, because otherwise w376738 contradicts $|\tau|<|\sigma|$.
+Apply rel with size $k+2$.
+The actual tuple $u$ admits a solution by w917026 and lead, so the output polynomial vanishes at $u$.
+Its nonvanishing and size certificate give
+$$
+\operatorname{Exceptional}_{D(M,k+2)}(u).
+$$
+
+The dependent-subtuple variant w889322.v616128 in [P.M70710 59–70](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M70710.lean#L59-L70) assumes $Q_k(w,u_i)$ for all $i$, $g<k$, $|\sigma|\le g$, and dependence of $u$ over the integers.
+Choose the subfamily $T$ given by w604298.
+Apply the preceding lemma to the augmented output tuple $(y|_T,u)$.
+Every $y|_T$ coordinate is a rational expression of size one in $(y,w)$.
+The $u_i$ expressions are renamed from the $w$ variables.
+The output length $|T|+|\sigma|$ exceeds $|\tau|$.
+The number of auxiliary variables is
+$$
+|\tau|+2|\kappa|+|T|+|\sigma|\le3g,
+$$
+using $|T|\le|\tau|$, $|\tau|+|\kappa|\le g$, and $|\sigma|\le g$.
+The lemma yields a nonzero integer polynomial $\mu$ of size $D(3g,k+2)$ vanishing on $(y|_T,u)$.
+Use the two-block polynomial equivalence, with $y|_T$ as variables and coefficients in $\mathbb Z[U]$.
+Some coefficient polynomial $C$ is nonzero because the equivalence is injective and $\mu\ne0$.
+The coefficient extraction lemma v010477 gives $C(u)=0$ by independence of $y|_T$ over $\mathbb Z[\operatorname{range}u]$.
+The integer polynomial calculus preserves the bound when taking this coefficient.
+Thus the same bound holds for an exceptional relation on $u$ alone.
+See [reading the two elimination lemmas](../Edition/P/AdditionalResults/B/BoundedPolynomialExceptionalSets.lean#L53-L77).
+
+For the earlier closure theorem w456828.B.v784864, [P.M70710 72–81](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M70710.lean#L72-L81), take the output tuple $(a,y)$ indexed by $\operatorname{Option}(\tau)$.
+Its distinguished entry $a$ has a size-$g$ rational expression in $w$ by hypothesis.
+The remaining entries are coordinates of $y$, represented by their variables.
+Apply w889322.v896483 at $k=g+1$ and $M=2g+1$.
+Indeed the auxiliary-variable count is $2|\tau|+2|\kappa|+1\le2g+1$, and the output length is $|\tau|+1$.
+The resulting relation on $(a,y)$ has size $D(2g+1,g+3)$.
+The explicit tower comparison in lines 78–81 bounds this by $T(8,g)$: it expands $D$ into its base and its exponent and applies the indexed addition, multiplication and power rules.
+This proves $A_{T(8,g)}(y,a)$ from the structural data and $Q_g(w,a)$.
+See [reading the earlier closure theorem](../Edition/P/AdditionalResults/B/BoundedPolynomialExceptionalSets.lean#L78-L87).
+
+#### Elimination of an element satisfying a specialized polynomial
+
+The final input requires not only rational expressions, but roots of bounded polynomials with coefficients evaluated at $w$.
+The auxiliary system w419095 in [P.M69567 23–42](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69567.lean#L23-L42) has parameter tuple $(a,y)$ and auxiliary variables $W_l$, inverse variables $V_l$ and one additional inverse variable $D$.
+For a chosen coefficient index $j$ of the integer relation $R(Z,W)$, it consists of
+$$
+H_l(W_l,Y)=0,\quad L_l(Y)V_l-1=0,
+$$
+$$
+R(a,W)=0,\quad R_j(W)D-1=0.
+$$
+The count of auxiliary variables is $|\kappa|+(|\kappa|+1)$.
+The equivalence w606811 shows that solvability is exactly the existence of $w$ satisfying its coordinate equations and nonzero leading coefficients, the relation $R(a,w)=0$, and $R_j(w)\ne0$.
+The inverse variables are chosen as in the earlier rational-expression system, now using $R_j(w)^{-1}$ in the last position.
+The distinguished index $j$ need not be the index of the leading coefficient of $R$.
+
+In v485831 of [P.M69567 43–59](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69567.lean#L43-L59), assume the given parameters $y$ are algebraically independent over $\mathbb Q$, each $w_l$ has $A_k(y,w_l)$, and $R$ has size $k$, vanishes at $(a,w)$, and has one nonzero evaluated coefficient.
+For any solution of the encoded system, the $w_l$ are algebraic over the ring generated by $y$, and $a$ is algebraic over the ring generated by $w$ by w084747 applied to $R$.
+Transitivity makes $a$ algebraic over the ring generated by $y$.
+The entire parameter tuple $(a,y)$ is therefore algebraic over the ring generated by $y$.
+If the parameter tuple were independent over $\mathbb Q$, the rank estimate would imply $|\tau|+1\le|\tau|$, a contradiction.
+Hence rel applies at size $k+2$ and at any $M\ge2|\kappa|+1$.
+The bound on the encoded equations follows from the same coefficient, renaming, product and subtraction rules.
+The actual given tuple has a solution by w606811, with nonzero leading coefficients of all $H_l$ furnished by lead.
+The conclusion is the nonzero integer presentation
+$$
+A_{D(M,k+2)}(y,a).
+$$
+See [reading auxiliary equations and root elimination](../Edition/P/AdditionalResults/B/BoundedAlgebraicRelationElimination.lean#L28-L64).
+
+#### Assembly of the six closure clauses
+
+In w930540.v784864, [P.M69567 62–83](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69567.lean#L62-L83), let the ambient field contain $F$, let $y$ be independent over $F$, let $|\tau|,|\kappa|\le g$, and let every $w_l$ have a bounded algebraic presentation at $g$.
+Characteristic zero follows from the embedding of $F$.
+Algebraic independence over $F$ implies algebraic independence over $\mathbb Q$ by restriction to the integers and w390991.
+The structural data w889322 now hold at $2g$ by the combined cardinality bound and monotonicity of the witnesses.
+The proof records an indexed estimate for $2g+1+2$ at level three over $T(0,g)$.
+The certificate bound lemma v602622 in lines 10–12 bounds $D(M,k)$ at indexed level $j+4+2$ if both $M$ and $k$ are controlled at level $j$.
+It follows by expanding the base $k+M+3$ and exponent $4(M+2)^3$ and applying the indexed rules.
+The auxiliary implication w022064 in lines 69–72 uses $M=2g+1$ and size $2g+1$ for $R$.
+The root-elimination lemma and the recorded indexed estimate enlarge its output bound to $T(20,g)$.
+The original cardinality bound for $y$ is also enlarged, so the result is the full predicate w117227.
+
+For the first clause, a bounded univariate polynomial $P$ over the integer polynomial ring in $w$ is assumed nonzero after coefficient specialization and vanishes at $a$.
+Some evaluated coefficient is nonzero, since otherwise extensionality of the specialized polynomial would make it zero.
+Use the inverse of the option-variable algebra equivalence to express $P$ as a multivariate integer polynomial $R$.
+The integer polynomial calculus controls its size, and w788286 identifies the two evaluations.
+Apply w022064 with that chosen coefficient index.
+For the second clause, a size-$g$ rational expression in $w$ is also one at $2g$ by monotonicity.
+The earlier w456828.B.v784864 gives a presentation at $T(8,2g)$, with the exact indexed comparison in the source enlarged to $T(20,g)$.
+For the third clause, if $w$ is itself independent over $F$ and $a$ has a bounded presentation over $w$, take the polynomial $H$ of that presentation as $R$.
+Its leading coefficient in the distinguished variable does not vanish at $w$ by algebraic independence over $\mathbb Q$ and lead.
+Use the degree of $H$ in the distinguished variable as the coefficient index in w022064.
+This produces the bounded presentation over $y$ at $T(20,g)$.
+
+For the fourth clause suppose $w$ is dependent over $F$.
+The source uses algebraicity of $F$ over the integers to extend independence from the integers to $F$; hence $w$ must already be dependent over the integers.
+Use w889322.v616128 with structural size $2g$, rational-expression size $2g+1$, and output tuple $w$.
+Its coordinate expressions are the variables themselves.
+The required strict inequality $2g<2g+1$ holds even at $g=0$.
+The parameter $3(2g)$ in the certificate is controlled by the indexed product rules used in line 77.
+The output exceptional relation enlarges to $T(20,g)$ by v602622 and the tower comparison.
+This is a relation on $w$ alone, not on the combined tuple.
+
+For the fifth clause, when $1\le g$, the element $y_t$ has the relation $X_{\mathrm{none}}-X_{\mathrm{some}(t)}$.
+The two variable indices are distinct, so injectivity of the variable map makes their difference nonzero.
+The total degree is at most one and the coefficient sum at most two: this is the size-one estimate w884470.
+Evaluation is zero by the definition of the tuple.
+Enlarge the size to $g$, keeping the original bound on $|\tau|$.
+For the sixth clause, an exceptional constant $c$ over $F$ has a one-variable nonzero integer relation of size $g$.
+Transport that relation under the coefficient-field embedding by w461332 and rename its variable to the distinguished option index, which is an injective renaming.
+It is still nonzero, vanishes at the image of $c$, and preserves the size bound.
+Together with $|\tau|\le g$ this proves its presentation over $y$ without any increase of the parameter.
+These last two clauses are sharper than the common $T(20,g)$ estimate.
+This is the six-part closure theorem used in the following arithmetic coefficient-encoding argument.
+See [reading curve_valuation_ratio_cases](../Edition/P/AdditionalResults/B/BoundedAlgebraicRelationElimination.lean#L67-L88) and the [six-part statement](../Edition/P/AdditionalResults/E/EffectiveAlgebraicBoundStatements.lean#L26-L31).
+
 ### Why bounded polynomial operations have a common quantitative bound
 
 The framework input w316072 is defined in [P.M89610 24–32](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M89610.lean#L24-L32) and proved as w827828 in [P.M27210 174–196](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L174-L196).
