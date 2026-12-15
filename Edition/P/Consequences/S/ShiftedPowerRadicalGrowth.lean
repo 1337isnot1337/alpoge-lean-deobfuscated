@@ -1,6 +1,21 @@
 /- Reading edition
-Derives a lower bound proportional to a^(n(1 − δ)) for the radical of nonzero aⁿ + b from
-the assumed shifted power inequalities.
+P.M99474 · From an upper bound for aⁿ to a lower bound for rad(aⁿ + b)
+
+Fix a ≥ 2, b ≠ 0 and δ > 0. The hypothesis is the inequality of P.M29486 for every ε > 0, with
+some constant K for each ε. The result is a constant c > 0 such that
+  rad(aⁿ + b) ≥ c a^(n(1 − δ)) for every n with aⁿ + b ≠ 0.
+
+Take ε = δ and write R = rad(aⁿ + b). The hypothesis reads aⁿ ≤ D R^(1 + δ) with
+  D = max(K, 1) |b| (a |b|)^(1 + δ)
+(source lines 21–29). The maximum with 1 makes D positive, which the next step needs. D does
+not depend on n.
+
+Choose c = D^(−1/(1 + δ)) (lines 18–19). The (1 + δ)-th power of the claim is
+  D⁻¹ a^(n(1 − δ)(1 + δ)) ≤ R^(1 + δ).
+Here (1 − δ)(1 + δ) = 1 − δ² ≤ 1 and a ≥ 1, so the left side is at most D⁻¹ aⁿ. This is at
+most R^(1 + δ) by the inequality above (lines 31–38). So ε = δ works for every δ > 0.
+
+P.M40797 uses the result with δ = 1/4, and P.M28789 uses it with b = −1 and δ = 1/2.
 -/
 
 module
