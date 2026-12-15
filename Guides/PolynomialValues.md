@@ -167,6 +167,48 @@ $$
 
 The denominator cannot vanish since $2cp^2\ne0$ (`P.M60291 248–295`).
 
+### Why the two counts force the same constant
+
+Put $\ell(x,y)=px+qy$ and let $v$ be the real value of $f$ at an
+integer point of the wedge. The comparison lemma determines $c$
+from two counts and a bound on the error (`P.M60291 90–94`).
+
+1. **The packing count.** Bijectivity onto $\mathbb{N}$ gives, for
+   every natural $n$, exactly $n+1$ wedge points with $v\le n$.
+   Their values are precisely $0,\ldots,n$ (`P.M60291 164–185`).
+2. **The linear error.** The affine part satisfies
+   $|v-c\ell^2|\le K(\ell+1)$ with $\ell\ge0$ on the wedge.
+   Indeed, with $\kappa=\min(p,p+q\alpha)>0$, one has
+   $\kappa x\le px+qy$ in both sign cases for $q$, using
+   $0\le y\le\alpha x$. Hence
+   $|dx+ey+g|\le(|d|+|e|\alpha)x+|g|$ is at most a constant
+   multiple of $\ell+1$ (`P.M60291 187–214`).
+3. **The triangle count.** The imported hypothesis `hTriangle`
+   supplies $M$ with
+   $|\#\{\ell\le R\}-AR^2|\le MR$ for $R\ge1$, where
+   $A=\alpha/(2p(p+q\alpha))$ (`P.M60291 255–280`). The inequalities
+   $\alpha>0$, $p>0$ and $p+q\alpha>0$ give $A>0$. Geometrically
+   $A$ is the area for $R=1$. The triangle $\{0\le y\le\alpha x,\ px+qy\le R\}$
+   has vertices $(0,0)$, $(R/p,0)$ and
+   $(R/(p+q\alpha),\alpha R/(p+q\alpha))$, hence area
+   $\frac12\cdot\frac{R}{p}\cdot\frac{\alpha R}{p+q\alpha}=AR^2$.
+
+Set $K_0=\max(K,0)$ and $B=2K_0+1$ (`P.M60291 96–102`).
+For $R\ge1$, every point with $\ell\le R$ satisfies
+$v\le\lfloor\max(c,0)R^2+BR\rfloor$ since $v$ is an integer.
+The triangle count is therefore at most the packing count at this
+cutoff. Comparing the quadratic coefficients gives $A\le\max(c,0)$,
+hence $c>0$ because $A>0$ (`P.M60291 103–131`).
+
+For $R\ge1$ large enough that $K_0\le cR$ and $B\le cR$, the cutoff
+$cR^2-BR$ is nonnegative. A point with $\ell>R$ would satisfy
+$v\ge c\ell^2-K_0(\ell+1)>cR^2-BR$. Thus every point with
+$v\le\lfloor cR^2-BR\rfloor$ has $\ell\le R$. Comparing the counts in
+this direction gives $c\le A$ (`P.M60291 132–162`). In both directions
+a positive difference between the leading coefficients would make a
+positive multiple of $R^2$ at most a linear function of $R$ for all
+large $R$. This proves $c=A$.
+
 ## Reading the source
 
 References are inclusive lines in the Alpöge–Anonymous–Claude archive
