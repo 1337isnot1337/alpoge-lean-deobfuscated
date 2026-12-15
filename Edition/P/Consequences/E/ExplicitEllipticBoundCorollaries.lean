@@ -1,0 +1,148 @@
+/- Reading edition
+Assembles explicit Petersson, period multiplier, degree and derivative estimates alongside
+conditional arithmetic consequences of height, torsion and natural abc bounds.
+-/
+
+module
+public import P.Consequences.M.ModularAndHeightAssemblyTheorems
+public import P.Consequences.C.CorollaryImplicationChains
+public import P.Consequences.N.NaturalAbcToUniformCurveAndHeightBounds
+public import P.Consequences.E.ExplicitDerivativeRegulatorBounds
+public import P.Consequences.P.PolynomialBoundsForSlashCuspDecay
+public import P.Consequences.E.ExplicitCentralDerivativeBound
+public import P.Consequences.C.ComputabilityOfBinaryArithmeticBounds
+public import P.Consequences.E.ExplicitConstantsFromPeriodBounds
+public import P.Consequences.E.ExplicitModularityPeriodBoundTransfer
+public import P.Consequences.E.ExplicitFrickeGrowthFromDivisorBounds
+public import P.Consequences.L.LevelDegreeAuxiliaryEstimates
+public import P.Consequences.C.ComputabilityOfUnaryArithmeticBounds
+public import P.Consequences.E.ExplicitDegreeFromPeriodCovolume
+public import P.Consequences.E.ExplicitDivisorCountEstimate
+public import P.Consequences.H.HeightBoundFromRegulatorEstimates
+public import P.Consequences.E.ExplicitQuadraticHeightLatticeEstimates
+public import P.Consequences.W.WeightedRadicalAndLargeTorsionImage
+public import P.Consequences.E.ExplicitReciprocalGammaStripBound
+public import P.Consequences.E.ExplicitWeightTwelveDivisorSeriesPair
+public import P.Consequences.E.ExplicitNearOneBoundConstants
+public import P.Consequences.P.PeriodMultiplierFromClassBound
+public import P.Consequences.E.ExplicitCentralPeriodRatioBounds
+public import P.Consequences.R.RealPeriodsAndLValueNumeratorBounds
+public import P.Consequences.S.SingleTranslateBoundProof
+public import P.Consequences.E.ExplicitTranslateCountBound
+public import P.Consequences.P.PairedTranslateBoundFromSingle
+public import P.Consequences.W.WeightedRadicalDerivativeEstimates
+public import P.Consequences.P.PeterssonEstimateFromDivisorBounds
+public import P.Consequences.R.RationalCurveHeightTransfer
+public import P.Consequences.E.ExplicitMellinBoundConstant
+public import P.Consequences.P.ParameterizedEllipticHeightPolarization
+public import P.Consequences.E.ExplicitCombinedLFunctionBounds
+public import P.Consequences.C.ComputabilityOfDerivedArithmeticBounds
+public import P.Consequences.S.ScaledShortModelHeightTransfer
+public import P.Consequences.L.LargePrimeDiscriminantContradiction
+public import P.Consequences.E.ExplicitChebyshevSmallPrimeEstimate
+public import P.Consequences.P.PairedTranslatePeriodClassBound
+public import P.Consequences.S.StripIntegralFromDivisorBounds
+public import P.Consequences.E.ExplicitDivisorAndAbcImplications
+public import P.Consequences.E.EllipticLSeriesAndPeriodCorollaries
+public import P.Consequences.A.AbcModularityPeriodAssembly
+
+@[expose] public section
+
+namespace ArithmeticResults
+
+open StatementData
+
+theorem explicit_petersson_bound : PeterssonBoundWithConstant explicitPeterssonConstant :=
+  cusp_form_coefficient_bound_assembly explicit_divisor_count_bound strip_bound_of_divisor_count
+    petersson_bound_of_divisor_estimates qexp_strip_integral_eq_tsum
+    (integral_bound_of_error_absorption qexp_strip_integral_eq_tsum weight_two_slash_integral_image)
+    (fundamental_domain_unfolding exists_many_short_congruent_vectors (strip_integral_comparison weight_two_slash_integral_image))
+
+theorem explicit_period_multiplier_bound : GammaZeroPeriodMultiplierBound explicitPeriodMultiplierConstant :=
+  modular_degree_period_bound_assembly explicit_weight_twelve_pair translate_count_of_log_inequalities single_translate_bound_of_disk_estimates
+    paired_translate_bound_of_single_proof period_class_bound_of_paired_translates_proof period_multiplier_of_period_class_bound_proof circle_bound_of_modular_domination
+    integral_series_relation_bound meromorphic_disk_of_finite_exceptions translate_bound_of_polynomial_relation exists_gamma1_invariant_function
+    gamma_one_coset_lower_bound neg_inv_y_translation_properties integral_q_expansion eichler_integral_period_spec exists_small_multiplier_gamma1
+
+theorem explicit_degree_bound2 : InvariantWeightedDegreeBound explicitDegreeBoundConstant :=
+  modular_height_bound_assembly degree_bound_of_periods_and_petersson explicit_period_multiplier_bound explicit_petersson_bound
+    weierstrass_lfunction_formula coeff_bound_of_curve degree_period_le period_covolume_lower_bound
+
+theorem level_degree_bound_of_third_primary (hSizeAux5 : NaturalAbcImpliesThirdPrimary) : NaturalAbcImpliesLevelDegreeBound :=
+  curve_size_radical_assembly level_degree_bound_of_auxiliary_bounds_proof explicit_period_multiplier_bound
+    explicit_petersson_bound hSizeAux5 weierstrass_lfunction_formula coeff_bound_of_curve radical_dvd_level
+    degree_period_le period_covolume_lower_bound
+
+theorem explicit_lseries_derivative_bound : DerivativeAtOneBound derivativeConstValue :=
+  derivative_coefficient_bound_assembly explicit_inv_gamma_strip_bound slash_cusp_decay_of_polynomial_bound explicit_mellin_strip_bound
+    near_one_bound_explicit explicit_fricke_growth_of_bounds explicit_derivative_at_one_bound
+    explicit_divisor_count_bound explicit_petersson_bound cusp_form_mellin_continuation qexp_strip_integral_eq_tsum
+    (integral_bound_of_error_absorption qexp_strip_integral_eq_tsum weight_two_slash_integral_image) weight_two_slash_integral_image
+
+theorem explicit_derivative_period_bound : PeriodDerivativeBound periodDerivativeConst :=
+  period_lower_bound_assembly indexed_estimate_of_period_bounds explicit_lseries_derivative_bound weierstrass_lfunction_formula
+    coeff_bound_of_curve real_period_lower_bound2 lattice_period_lower_bound
+
+theorem sixth_primary_height_torsion_corollary (hCurveAux : NaturalAbcImpliesSixthPrimary) (hHeightLower : HeightLowerBoundStatement)
+    (hTorsionCard : TorsionCardStatement) : AbcImpliesLevelAndRegulatorBounds :=
+  main_height_torsion_assembly height_bound_via_scaled_short_model height_bound_of_inv_bound_and_size explicit_derivative_regulator_bound
+    explicit_central_period_ratio_bound height_bound_from_regulator explicit_small_prime_bound
+    explicit_lseries_derivative_bound explicit_period_multiplier_bound hCurveAux hHeightLower hTorsionCard abc_bound_implies_gcd_scaled_bound
+    gcd_scaled_abc_implies_radical_bound minimal_model_common_scale_bound canonicalHeight_properties.1 canonicalHeight_properties.2.2.1
+    reduced_basis_product_le_det
+    weierstrass_lfunction_formula coeff_bound_of_curve trace_frobenius_bound radical_dvd_level
+    central_value_eichler_period_identity real_period_lower_bound2
+
+theorem sixth_primary_scaled_model_corollary (hCurveAux : NaturalAbcImpliesSixthPrimary) (hHeightLower : HeightLowerBoundStatement)
+    (hTorsionCard : TorsionCardStatement) : AbcImpliesMixedAndBasisBounds :=
+  alternate_height_torsion_assembly height_bound_via_scaled_short_model height_bound_of_inv_bound_and_size
+    combine_explicit_l_function_bounds lattice_bound_of_inv_height_bound explicit_small_prime_bound
+    explicit_lseries_derivative_bound explicit_period_multiplier_bound hCurveAux hHeightLower hTorsionCard abc_bound_implies_gcd_scaled_bound
+    gcd_scaled_abc_implies_radical_bound minimal_model_common_scale_bound canonicalHeight_properties.1 canonicalHeight_properties.2.2.1
+    reduced_basis_product_le_det weierstrass_lfunction_formula coeff_bound_of_curve trace_frobenius_bound
+    radical_dvd_level central_value_eichler_period_identity
+
+theorem combined_primary_bound_corollary (hSizeAux5 : NaturalAbcImpliesThirdPrimary) (hCurveAux : NaturalAbcImpliesSixthPrimary)
+    (hHeightLower : HeightLowerBoundStatement) (hTorsionCard : TorsionCardStatement) : AbcModularityImpliesRadicalBounds :=
+  final_main_theorem_assembly explicit_modularity_to_period_bounds (level_degree_bound_of_third_primary hSizeAux5)
+    (sixth_primary_height_torsion_corollary hCurveAux hHeightLower hTorsionCard) exists_complex_weierstrass_periods weierstrass_lfunction_formula
+    minimal_level_of_fricke_eigenform radical_dvd_level
+    (minimal_level_dvd_weighted_radical_mul trace_frobenius_bound gamma0_permutes_hecke_cosets
+      (modular_form_prime_congruence gamma_zero_trace_invariant) gamma1_iff_eisenstein_invariant)
+
+theorem explicit_constants_computable :
+    DegreeConstantsComputable ∧ ConstantsComputable3 ∧ ExplicitConstantsComputable2 :=
+  ⟨unary_bounds_computable, binary_bounds_computable, computable_derived_arithmetic_bounds⟩
+
+theorem mellin_lfunction_corollary (hSumMul : CentralValueNumeratorBound) : AbcImpliesCentralValueBounds :=
+  l_value_numerator_bounds_of_inputs hSumMul minimal_level_of_fricke_eigenform
+    (minimal_level_dvd_weighted_radical_mul trace_frobenius_bound gamma0_permutes_hecke_cosets
+      (modular_form_prime_congruence gamma_zero_trace_invariant) gamma1_iff_eisenstein_invariant)
+    cusp_form_mellin_continuation weierstrass_lfunction_formula
+
+theorem corollary_of_auxiliary_reduction (hInvariants : SmallImageHeightAndLargeImageBounds) : AbcImpliesLargeTorsionImage := small_image_bounds_imply_large_torsion hInvariants
+
+theorem corollary_of_four_reductions (hFricke : FrickeCentralDerivativeBound) (hStripGrowth2 : LFunctionStripGrowthBound) (relativeDegreeError : ZeroFreeCentralDerivativeBound)
+    (hSize2 : AbcToInvariantBound) : AbcImpliesLDerivativeBounds :=
+  assemble_radical_derivative_bounds hFricke hStripGrowth2 relativeDegreeError hSize2 real_period_lower_bound2 lattice_period_lower_bound
+    minimal_level_of_fricke_eigenform
+    (minimal_level_dvd_weighted_radical_mul trace_frobenius_bound gamma0_permutes_hecke_cosets
+      (modular_form_prime_congruence gamma_zero_trace_invariant) gamma1_iff_eisenstein_invariant)
+    cusp_form_mellin_continuation weierstrass_lfunction_formula coeff_bound_of_curve
+
+theorem rational_height_torsion_transfer : ShortCurveBoundsImplyUniformBounds := height_torsion_transfer_of_convergence canonicalHeight_properties.1
+
+theorem explicit_large_prime_bound : AbcImpliesSmallExponentPrime :=
+  large_prime_bound_of_radical_estimates abc_bound_implies_gcd_scaled_bound gcd_scaled_abc_implies_radical_bound minimal_model_common_scale_bound
+    invariant_power_of_radical_power
+
+theorem abc_height_torsion_transfer (hHeightLower : HeightLowerBoundStatement) (hTorsionCard : TorsionCardStatement) :
+    NaturalAbcUniformCurveBounds :=
+  uniform_curve_bounds_of_natural_abc rational_height_torsion_transfer hHeightLower hTorsionCard abc_bound_implies_gcd_scaled_bound
+    gcd_scaled_abc_implies_radical_bound
+
+theorem abc_height_torsion_of_assembly (hGenHeight : ConditionalGeneratorHeightBound) (hHeightLower : HeightLowerBoundStatement) (hTorsionCard : TorsionCardStatement) :
+    NaturalAbcDerivativeAndGeneratorBounds :=
+  derivative_generator_bounds_of_abc hGenHeight hHeightLower hTorsionCard abc_bound_implies_gcd_scaled_bound gcd_scaled_abc_implies_radical_bound
+
+end ArithmeticResults

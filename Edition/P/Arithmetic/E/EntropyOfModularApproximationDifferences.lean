@@ -12,9 +12,9 @@ namespace ArithmeticCore.E.CoordIndex
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm ArithmeticCore.E
 
 theorem modular_coupling_diff_entropy_le : modApproxDifferenceEntropyBound := by
-  intro σ _ _ q _ Z E E' p p' hE hEPrime hpp α
+  intro σ _ _ q _ Z E E' p p' hE hEquiv hpp α
   have h1 : PrimeCoordinates.Loc (E α) := PrimeCoordinates.Loc.comp hE.1.1 (fun v => v α)
-  have h2 : PrimeCoordinates.Loc (E' α) := PrimeCoordinates.Loc.comp hEPrime.1.1 (fun v => v α)
+  have h2 : PrimeCoordinates.Loc (E' α) := PrimeCoordinates.Loc.comp hEquiv.1.1 (fun v => v α)
   have hloc : PrimeCoordinates.Loc (fun ω => E α ω - E' α ω) := (h1.pair2 h2).comp (fun x => x.1 - x.2)
   have hLocAtZero := PrimeCoordinates.entropy_le_fano_const hloc 0
   rw [ZMod.card] at hLocAtZero
@@ -31,7 +31,7 @@ theorem modular_coupling_diff_entropy_le : modApproxDifferenceEntropyBound := by
           measureReal_mono hsub
       _ ≤ PrimeCoordinates.prob (fun ω => ∃ β, E β ω ≠ (Z β ω : ZMod q)) +
           PrimeCoordinates.prob (fun ω => ∃ β, E' β ω ≠ (Z β ω : ZMod q)) := measureReal_union_le _ _
-      _ ≤ p + p' := add_le_add hE.2 hEPrime.2
+      _ ≤ p + p' := add_le_add hE.2 hEquiv.2
   have hBinEntropyLe : Real.binEntropy r ≤ Real.binEntropy (p + p') :=
     Real.binEntropy_strictMonoOn.monotoneOn ⟨hr0, by linarith [show (2:ℝ)⁻¹ = 1 / 2 by norm_num]⟩
       ⟨hr0.trans hr, by linarith [show (2:ℝ)⁻¹ = 1 / 2 by norm_num]⟩ hr

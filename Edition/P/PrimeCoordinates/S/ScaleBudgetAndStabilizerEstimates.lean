@@ -85,11 +85,11 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_partition_sum_approx (c : ℕ)
   clear hOffNe hConstPos hConstantPos
   have hH : 400 * H W ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 := by rwa [hW.H, ZMod.card]
   obtain ⟨F, hFSpec, hEntropyLe⟩ := hF W hW.1 (by linarith [entropy_nonneg W])
-  have hSmul := hFSpec.smul hA s.lambdaNNReal
-  rw [hs.lambdaNNReal, ← pow_succ'] at hSmul
+  have hSmul2 := hFSpec.smul hA s.lambdaNNReal
+  rw [hs.lambdaNNReal, ← pow_succ'] at hSmul2
   have hl := hs.eventually_lam_pos
   have ht := hs.t_pos
-  obtain ⟨v, hWitness, hNormV, red⟩ := hMeasurable2 u _ _ _ _ _ hu hSmul (hR.trans (hs.twice_pow_le (by omega)))
+  obtain ⟨v, hWitness, hNormV, red⟩ := hMeasurable2 u _ _ _ _ _ hu hSmul2 (hR.trans (hs.twice_pow_le (by omega)))
     (by linarith [hs.hundred_mul_lam_mul_t_sq_le_lam_sq, hs.twice_pow_le (show 2 ≤ c + 2 by omega), show 0 < s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 by positivity])
     (hD.trans (hs.J_le_cube)) (by linarith [hs.J_le_cube])
   refine ⟨v, hWitness.mono le_rfl ?_, ?_, red.mono (hs.exceptionRate_antitone (by omega)) fun p hp => ?_⟩
@@ -116,42 +116,42 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_stabilizerProj_approx (r k c : �
       dist (A.restrictValue p.1 w) ((𝒮 p).shiftIncrement (stabilizerProj Z ((ArithmeticCore.Scales.rho2 s) r • yo p ⊞₂ s.lambdaNNReal • partitionValue (𝒮 p).W W))) ≤
         (ArithmeticCore.Scales.encoding_of_combined_input s) ^ r * dist (A.restrictValue p.1 y) ((𝒮 p).shiftIncrement (yo p)) + 3) := by
   obtain ⟨C₁, hConstPos, hMeasurable2⟩ := ArithmeticCore.Scales.exists_rat_partition_sum_approx hA h₀ (k + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
-  obtain ⟨C₂, hConstantPos, hProj⟩ := ArithmeticCore.Scales.exists_rational_projection_approx (n := n) hA h₀ (k + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₂, hConstantPos, hCBound⟩ := ArithmeticCore.Scales.exists_rational_projection_approx (n := n) hA h₀ (k + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨c + C₁ + C₂ + 2, by omega, ?_⟩
   filter_upwards [ArithmeticCore.Scales.eventually_scale_bounds,
     hMeasurable2,
-    hProj,
+    hCBound,
     ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda 4 r (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 1 (c + C₁ + 2) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))]
-    with s hs hMeasurable2 hProj hr hIndexJ 𝒮 Γ Z q _ W y yo hDataZ hW hq hy
+    with s hs hMeasurable2 hCBound hr hIndexJ 𝒮 Γ Z q _ W y yo hDataZ hW hq hy
   clear hCoeffAux3 hOffNe hCOffsetLeBe hConstPos hConstantPos
-  have hRhoAux2 := hy.smul hA ((ArithmeticCore.Scales.rho2 s) r)
-  rw [hs.rho2] at hRhoAux2
+  have hSmul := hy.smul hA ((ArithmeticCore.Scales.rho2 s) r)
+  rw [hs.rho2] at hSmul
   have weight : ∀ m, 4 * ((ArithmeticCore.Scales.encoding_of_combined_input s) ^ r * s.lam ^ m) ≤ s.lam ^ (m + 1) := fun m => by
     rw [pow_succ', ← mul_assoc]
     exact mul_le_mul_of_nonneg_right hr (pow_pos hs.eventually_lam_pos m).le
   have hrange : (ArithmeticCore.Scales.encoding_of_combined_input s) ^ r * s.lam ^ k + s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 + 1 + 1 ≤ s.lam ^ (k + 1) := by
     linarith [weight k, hs.hundred_mul_lam_mul_t_sq_le_lam_sq, hs.twice_pow_le (show 2 ≤ k + 1 by omega), hs.hundred_mul_lam_pow_le_of_lt (show 0 < k + 1 by omega),
       pow_zero s.lam]
-  have hHeight : (ArithmeticCore.Scales.encoding_of_combined_input s) ^ r * s.lam ^ c + s.lam ^ C₁ ≤ s.lam ^ (c + C₁ + 1) := by
+  have hPowSumLe : (ArithmeticCore.Scales.encoding_of_combined_input s) ^ r * s.lam ^ c + s.lam ^ C₁ ≤ s.lam ^ (c + C₁ + 1) := by
     linarith [weight c, hs.twice_pow_le (show c + 1 ≤ c + C₁ + 1 by omega), hs.hundred_mul_lam_pow_le_of_lt (show C₁ < c + C₁ + 1 by omega),
       hs.one_le_lam_pow (c + C₁ + 1)]
   have hJ' : s.lam ^ (c + C₁ + 1) ≤ s.J := by linarith [hs.twice_pow_le (show c + C₁ + 1 ≤ c + C₁ + 2 by omega)]
   have hlt : 0 < s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 := mul_pos hs.eventually_lam_pos (pow_pos hs.t_pos 2)
-  obtain ⟨v, hWitness, -, hvBound⟩ := hMeasurable2 W _ _ _ hW hq hRhoAux2 (by linarith) (by linarith [hs.one_le_lam_pow C₁])
-  obtain ⟨w, hw, -, hwBound⟩ := hProj 𝒮 Z v _ _ (fun p => (ArithmeticCore.Scales.rho2 s) r • yo p ⊞₂ s.lambdaNNReal • partitionValue (𝒮 p).W W) hDataZ hWitness (by linarith)
+  obtain ⟨v, hWitness, -, hvBound⟩ := hMeasurable2 W _ _ _ hW hq hSmul (by linarith) (by linarith [hs.one_le_lam_pow C₁])
+  obtain ⟨w, hw, -, hWBound⟩ := hCBound 𝒮 Z v _ _ (fun p => (ArithmeticCore.Scales.rho2 s) r • yo p ⊞₂ s.lambdaNNReal • partitionValue (𝒮 p).W W) hDataZ hWitness (by linarith)
     (by linarith [hs.J_le_twice_sq])
-  refine ⟨w, hw.mono hrange ?_, (hvBound.conj2 hwBound).mono ?_ fun p hp => ?_⟩
-  · exact (add_le_add_left hHeight _).trans (hs.add_lam_pow_le_of_lt (by omega) (by omega))
+  refine ⟨w, hw.mono hrange ?_, (hvBound.conj2 hWBound).mono ?_ fun p hp => ?_⟩
+  · exact (add_le_add_left hPowSumLe _).trans (hs.add_lam_pow_le_of_lt (by omega) (by omega))
   · linarith [hs.exceptionRate_antitone (show 1 ≤ k + 1 by omega)]
   · have := dist_box_eq_of_compatible (A.restrictValue p.1 ((ArithmeticCore.Scales.rho2 s) r • y)) (s.lambdaNNReal • partitionValue (A.res p.1) W) ((ArithmeticCore.Scales.rho2 s) r • (𝒮 p).shiftIncrement (yo p))
       (s.lambdaNNReal • partitionValue (A.res p.1) W)
     rw [dist_self, ArithmeticModel.reduce_smul, MetricCone.dist_smul_smul, hs.rho2, ← ArithmeticModel.reduce_smul] at this
-    have hPush : (𝒮 p).shiftIncrement ((ArithmeticCore.Scales.rho2 s) r • yo p ⊞₂ s.lambdaNNReal • partitionValue (𝒮 p).W W) =
+    have hEval : (𝒮 p).shiftIncrement ((ArithmeticCore.Scales.rho2 s) r • yo p ⊞₂ s.lambdaNNReal • partitionValue (𝒮 p).W W) =
         (ArithmeticCore.Scales.rho2 s) r • (𝒮 p).shiftIncrement (yo p) ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) W := by
       rw [ImportedHeightTransferSite.pushforward_add, ImportedHeightTransferSite.pushforward_smul, ImportedHeightTransferSite.pushforward_smul, ImportedHeightTransferSite.pushforward_partitionElement _ hW.1]
     have h₂ := hp.2
-    rw [hPush] at h₂
+    rw [hEval] at h₂
     linarith [hp.1, hs.exceptionRate_le_one (k + 1), dist_triangle (A.restrictValue p.1 v)
       (A.restrictValue p.1 ((ArithmeticCore.Scales.rho2 s) r • y) ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) W) ((ArithmeticCore.Scales.rho2 s) r • (𝒮 p).shiftIncrement (yo p) ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) W)]
 end AuxiliaryTheory.PrimeCoordinates.ImportedChain

@@ -1,0 +1,144 @@
+/- Reading edition
+Chains imported results on Frobenius traces, formal logarithms, q-expansions, cusp form
+norms, degree-period relations and coset counting into the final modular parametrization
+statement for integral elliptic curves.
+-/
+
+module
+public import P.Consequences.M.ModularDegreeEstimateAssembly
+public import P.Consequences.F.FrobeniusDegreeAndFormalPointAssembly
+public import P.Consequences.A.AnalyticFormalParameterOfWeierstrassCurve
+public import P.Consequences.H.HolomorphicAreaFormula
+public import P.Consequences.S.ShortCongruentUpperHalfPlaneVectors
+public import P.Consequences.M.MeromorphicExceptionsOnCompactDisks
+public import P.Consequences.H.HasseBoundsForCurveCoefficients
+public import P.Consequences.F.FormalGroupCollinearSum
+public import P.Consequences.P.PrimePowerCoefficientRecurrence
+public import P.Consequences.F.FormalLogarithmDenominatorControl
+public import P.Consequences.L.LogSquareAndInvariantSizeEstimates
+public import P.Consequences.M.ModularDomainIntegralComparison
+public import P.Consequences.M.ModularFiberEstimateAssembly
+public import P.Consequences.E.EllipticPolynomialDegreeParallelogram
+public import P.Consequences.R.RationalFunctionCompositionDegree
+public import P.Consequences.E.EichlerIntegralPeriods
+public import P.Consequences.R.RestrictedEisensteinFourierExpansion
+public import P.Consequences.G.GammaOneEisensteinInvariance
+public import P.Consequences.W.WeierstrassSeriesCoefficientRecurrence
+public import P.Consequences.M.ModularContinuityAndPeriodExceptions
+public import P.Consequences.O.OpennessOfModularMultiplicitySets
+public import P.Consequences.C.CollinearPowerSeriesDifferentialAdditivity
+public import P.Consequences.F.FormalWeierstrassLogarithmCoefficients
+public import P.Consequences.F.FormalWeierstrassPointByIteration
+public import P.Consequences.F.FormalWeierstrassThirdIntersection
+public import P.Consequences.F.FrobeniusRelationsAtBadReduction
+public import P.Consequences.F.FrobeniusCombinationDegreeQuadratic
+public import P.Consequences.F.FrobeniusCombinationRationalX
+public import P.Consequences.P.PrimewiseGrowthAndCountabilityAssembly
+public import P.Consequences.I.IntegralFormalPointLiftingByCoefficients
+public import P.Consequences.F.FormalLogarithmComplexBaseChange
+public import P.Consequences.G.GammaOneCosetCountByCoprimeRows
+public import P.Consequences.S.SignedFrobeniusKernelCounts
+public import P.Consequences.W.WeierstrassLocalEulerPolynomials
+public import P.Consequences.P.PeriodLatticeIntegralComparison
+public import P.Consequences.E.EisensteinQuotientExpansionTools
+public import P.Consequences.E.EisensteinQSeriesZeroCountability
+public import P.Consequences.F.FormalLogarithmFrobeniusCongruence
+public import P.Consequences.P.PeriodHomomorphismOfCongruenceSubgroup
+public import P.Consequences.W.WeightTwoSlashIntegralChange
+public import P.Consequences.R.ReciprocalWeierstrassCoordinatePeriods
+public import P.Consequences.M.ModularPowerSeriesIndependence
+public import P.Consequences.S.SeparatingModularFunctionPairs
+public import P.Consequences.C.CuspFormPowerBoundFromDivisorEstimates
+public import P.Consequences.P.PolynomialRelationsAmongModularTranslates
+public import P.Consequences.G.GammaZeroPrimeCongruenceArgument
+public import P.Consequences.F.FormalPointTranscendence
+public import P.Consequences.C.CircleAveragesAndModularDecay
+public import P.Consequences.G.GammaOnePeriodMultiplierByTwoPowers
+public import P.Consequences.P.PrimeDivisorFactorizationReduction
+public import P.Consequences.C.CountingDistinctModularPeriods
+public import P.Consequences.E.ExponentialDecayForSteinError
+public import P.Consequences.F.FourierExpansionStripIntegral
+public import P.Consequences.E.ExponentialErrorAbsorption
+public import P.Consequences.G.GammaZeroTraceInvariance
+public import P.Consequences.I.IntegralSeriesCoefficientRecovery
+public import P.Consequences.F.FundamentalDomainAreaUnfolding
+public import P.Consequences.M.ModularDomainIntegralStripReduction
+public import P.Consequences.G.GammaZeroHeckeCosetPermutation
+public import P.Consequences.A.AbcConsequencesPart3
+public import P.Consequences.M.MainCurveTheoremsPart2
+
+@[expose] public section
+
+namespace ArithmeticResults
+
+theorem hasse_bound_good_reduction : GoodReductionTraceAndFrobenius :=
+  frobenius_growth_of_degree_identities x_degree_parallelogram_identity rational_composition_degree_mul frobenius_combination_x_rational
+    signed_frobenius_kernel_card degree_quadratic_form_theorem
+
+theorem trace_frobenius_bound : primeTraceReductionBounds :=
+  frobenius_result_of_both_reductions x_degree_parallelogram_identity rational_composition_degree_mul frobenius_combination_x_rational
+    signed_frobenius_kernel_card degree_quadratic_form_theorem bad_reduction_frobenius_relation combine_growth_and_countability
+
+theorem coeff_bound_of_curve : WeierstrassCoefficientBound :=
+  consequence_of_frobenius_result trace_frobenius_bound coeff_ramanujan_bound
+
+theorem formal_log_coeff_integrality : FormalLogPrimeDivisibility :=
+  formal_point_result_of_uniqueness existsUnique_formalPoint_second formal_log_denominator_of_uniqueness
+
+theorem formal_log_satisfies_relation : IntegralPointLogCongruences :=
+  formal_log_frobenius_congruence exists_formal_third_intersection collinear_formal_diff_neg_add formal_point_unique_transcendental
+    formal_collinear_sum_zero hasse_bound_good_reduction bad_reduction_frobenius_relation formal_log_coeff_integrality
+
+theorem exists_formal_point_of_log : LogCongruencesGiveIntegralPoint :=
+  formal_point_lift_of_local_conditions existsUnique_formalPoint_second formal_log_exists_and_preserves_coeff formal_log_satisfies_relation
+
+theorem integral_q_expansion : eichlerNegInverseYIntegralExpansion :=
+  formal_log_series_of_modular_data exists_formal_point_of_log series_condition_of_coeff_recurrence exists_formal_point_of_analytic_log
+    formal_log_exists_and_preserves_coeff existsUnique_formalPoint_second coeff_bound_of_curve
+
+theorem cusp_norm_le_level_pow : peterssonNormBoundOfCoefficients :=
+  cusp_size_level_power_bound weight_two_slash_integral_image qexp_strip_integral_eq_tsum divisor_count_power_bound stein_error_of_coefficient_bounds
+    integral_bound_of_error_absorption exists_many_short_congruent_vectors strip_integral_comparison fundamental_domain_unfolding
+    power_bound_of_divisor_estimates
+
+theorem degree_period_le : fiberDegreeCovolumeBound :=
+  fibre_degree_covolume_bound eichler_integral_period_spec weight_two_slash_integral_image qexp_strip_integral_eq_tsum
+    integral_bound_of_error_absorption multiplicity_sets_open_of_expansion period_exceptions_of_expansion area_formula_holomorphic integral_bounds_of_periodization
+    modular_fiber_bound_of_estimates
+
+theorem degree_period_eq : fiberDegreeCovolumeIdentity :=
+  fibre_bound_of_area_estimates eichler_integral_period_spec weight_two_slash_integral_image qexp_strip_integral_eq_tsum
+    integral_bound_of_error_absorption multiplicity_sets_open_of_expansion period_exceptions_of_expansion area_formula_holomorphic integral_bounds_of_periodization
+    modular_fiber_bound_of_estimates modular_integral_comparison
+
+theorem radical_dvd_level : weightedRadicalDividesLevel :=
+  weighted_radical_dvd_level trace_frobenius_bound gamma_zero_trace_invariant modular_form_prime_congruence
+    reduction_of_prime_dvd_factorization prime_power_result_of_recurrence
+
+theorem exists_small_multiplier_gamma1 : boundedGammaZeroPeriodTransfer :=
+  gamma1_period_multiplier_le_sixty eichler_integral_period_spec gamma0_permutes_hecke_cosets trace_frobenius_bound gamma1_multiplier_of_two_power_data
+
+theorem injective_count_bound : ModularTranslateCountBound2 :=
+  modular_translate_count_of_aux circle_bound_of_modular_domination integral_series_relation_bound eisenstein_zero_set_countable_main
+    meromorphic_disk_of_finite_exceptions translate_bound_of_polynomial_relation modular_independence_assembly
+
+theorem pair_injective_count_bound : PairedModularTranslateCountBound :=
+  translate_estimate_of_count_bound injective_count_bound paired_orbit_bound_of_single_bound
+
+theorem exists_gamma1_invariant_function : GammaOneSeparatingFunctionExists :=
+  gamma1_estimate_of_eisenstein_data restricted_eisenstein_integral_qexp gamma1_iff_eisenstein_invariant eisenstein_quotient_of_stable_qexp
+
+theorem lattice_distinct_count_bound : PeriodClassCountBound :=
+  period_class_count_of_modular_data injective_count_bound paired_orbit_bound_of_single_bound restricted_eisenstein_integral_qexp
+    gamma1_iff_eisenstein_invariant eisenstein_quotient_of_stable_qexp gamma_one_coset_lower_bound neg_inv_y_translation_properties
+    integral_q_expansion eichler_integral_period_spec period_class_count_of_translate_bounds
+
+theorem exists_small_parametrization_degree : logarithmicPeriodMultiplierBound :=
+  period_multiplier_of_class_count lattice_distinct_count_bound exists_small_multiplier_gamma1 eichler_integral_period_spec period_modular_symbol_bound
+
+theorem modular_parametrization_main : modularDegreeBoundOfAbc :=
+  modular_bound_of_abc_invariants weierstrass_lfunction_formula coeff_bound_of_curve radical_dvd_level
+    exists_small_parametrization_degree degree_period_le cusp_norm_le_level_pow period_covolume_lower_bound
+    abc_implies_invariant_bound assemble_invariant_size_bound
+
+end ArithmeticResults

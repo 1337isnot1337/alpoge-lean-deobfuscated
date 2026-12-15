@@ -41,13 +41,13 @@ theorem geometric_bounds_of_closed_field : ClosedFieldImpliesGeometricBounds := 
   intro hLimit4 hint hclosed F _ _ W p T ρ hΔ hp hp3 hT hρ
   have hDiscriminantNe2 : (W.baseChange (AlgebraicClosure F)).Δ ≠ 0 := by
     simpa [baseChange, map_Δ] using hΔ
-  have hRhoPos : ρ ≠ 0 := by
+  have hRhoNeZero : ρ ≠ 0 := by
     rintro rfl
     have h := hint _ AbsoluteValue.trivial _ trivial_abs_nonarchimedean hDiscriminantNe2 (trivial_abs_apply _)
       (trivial_abs_apply _) (trivial_abs_apply _) (trivial_abs_apply _) p T hp hp3 hT
     rw [← hρ, map_zero, map_zero, AbsoluteValue.trivial_apply hDiscriminantNe2, one_pow] at h
     norm_num at h
-  refine ⟨hRhoPos, fun w => ?_⟩
+  refine ⟨hRhoNeZero, fun w => ?_⟩
   obtain ⟨v, q, hWitness, hq, hvx⟩ := hLimit4 F w
   have hPowBound8 (x : F) (n : ℕ) (hx : x ≠ 0) :
       v (algebraMap F _ x) ^ n = q ^ (-(n * projectiveVanishingOrder w x)) := by
@@ -65,7 +65,7 @@ theorem geometric_bounds_of_closed_field : ClosedFieldImpliesGeometricBounds := 
       · rw [hvx _ hj0]
         exact zpow_le_one_of_nonpos₀ hq.le (by omega)
     have h := hUpper hj1
-    rw [← map_ofNat (algebraMap F (AlgebraicClosure F)) 6, hPowBound8 _ _ (by norm_num), hvx _ hRhoPos,
+    rw [← map_ofNat (algebraMap F (AlgebraicClosure F)) 6, hPowBound8 _ _ (by norm_num), hvx _ hRhoNeZero,
       hle] at h
     push_cast [hp1] at h
     linarith
@@ -73,10 +73,10 @@ theorem geometric_bounds_of_closed_field : ClosedFieldImpliesGeometricBounds := 
     have hj0 : jInv2 W ≠ 0 := fun h => by simp [h, projectiveVanishingOrder_zero] at hj
     rcases hEstimate4 (by rw [hvx _ hj0]; exact one_lt_zpow₀ hq (by omega)) with h | h
     · left
-      rw [hPowBound8 _ _ hj0, hvx _ hRhoPos, hle, hp1] at h
+      rw [hPowBound8 _ _ hj0, hvx _ hRhoNeZero, hle, hp1] at h
       linarith
     · right
-      rw [hPowBound8 _ _ hRhoPos, hPowBound8 _ _ hj0, ← zpow_add₀ (one_pos.trans hq).ne', ← zpow_zero q] at h
+      rw [hPowBound8 _ _ hRhoNeZero, hPowBound8 _ _ hj0, ← zpow_add₀ (one_pos.trans hq).ne', ← zpow_zero q] at h
       have := zpow_right_injective₀ (one_pos.trans hq) hq.ne' h
       rw [hp1] at this
       linarith

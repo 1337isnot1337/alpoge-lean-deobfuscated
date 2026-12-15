@@ -1,0 +1,88 @@
+/- Reading edition
+Combines product proportionality and differentiability results to extend diagonal torsion
+data to finite products with the corresponding product lattice.
+-/
+
+import P.AdditionalResults.T.TorusAndGaloisProjStructures
+import P.AdditionalResults.M.MultihomogeneousLawGaloisDescent
+import P.AdditionalResults.C.ComplexTorusEmbeddingProperties
+import P.AdditionalResults.P.ProjectiveCoversAndDensityDefs
+
+namespace flagWeightsSatisfy
+
+open AbelianVarietyArithmetic
+variable {E E' : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup E'] [NormedSpace ℂ E']
+  {e : AlgNumbers →+* ℂ} {ι κ J : Type} [Fintype ι] [Fintype κ] [Fintype J] [DecidableEq J] {Λ : AddSubgroup E}
+  {Λ' : AddSubgroup E'} {f : E → ι → ℂ} {f' : E' → κ → ℂ} {K : ComplexSubfield}
+
+omit [Fintype ι] in
+theorem prod_update_eq_mul_prod_erase (a : J → ι → ℂ) (x : J → ι) (j : J) (i : ι) :
+    ∏ k, a k (Function.update x j i k) = a j i * ∏ k ∈ Finset.univ.erase j, a k (x k) := by
+  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ j), Function.update_self]
+  congr 1
+  exact Finset.prod_congr rfl fun k hk => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hk)]
+
+omit [Fintype ι] in
+theorem prod_proportional_iff_each {a b : J → ι → ℂ} (ha : ∀ j, a j ≠ 0) :
+    (∃ c : ℂ, (fun x : J → ι => ∏ j, a j (x j)) = c • fun x : J → ι => ∏ j, b j (x j)) ↔
+      ∀ j, ∃ c : ℂ, a j = c • b j := by
+  constructor
+  · rintro ⟨c, hc⟩ j
+    choose x hx using fun j => Function.ne_iff.1 (ha j)
+    have A : ∏ k ∈ Finset.univ.erase j, a k (x k) ≠ 0 := Finset.prod_ne_zero_iff.2 fun k _ => hx k
+    refine ⟨c * (∏ k ∈ Finset.univ.erase j, b k (x k)) / ∏ k ∈ Finset.univ.erase j, a k (x k),
+      funext fun i => ?_⟩
+    have := congrFun hc (Function.update x j i)
+    simp only [Pi.smul_apply, smul_eq_mul, prod_update_eq_mul_prod_erase] at this
+    rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff A, this]
+    ring
+  · intro h
+    choose c hc using h
+    exact ⟨∏ j, c j, funext fun x => by simp [hc, Finset.prod_mul_distrib]⟩
+
+theorem differentiable_finset_prod {α : Type} (s : Finset α) {g : α → E → ℂ} (h : ∀ a, Differentiable ℂ (g a)) :
+    Differentiable ℂ fun z => ∏ a ∈ s, g a z := by
+  induction s using Finset.cons_induction with
+  | empty => simp
+  | cons a s ha ih => simp only [Finset.prod_cons]; exact (h a).mul ih
+
+theorem diagonal_torsion_pi_prod (h : ThetaCoordinateProperties e Λ f) : ThetaCoordinateProperties e (AddSubgroup.pi Set.univ fun _ : J => Λ)
+    fun (z : J → E) (x : J → ι) => ∏ j, f (z j) (x j) := by
+  have d : ∀ j i, Differentiable ℂ fun z : J → E => f (z j) i := fun j i =>
+    (differentiable_pi.1 h.diff i).comp (differentiable_apply j)
+  have hSplitBound : Differentiable ℂ fun (z : J → E) (x : J → ι) => ∏ j, f (z j) (x j) :=
+    differentiable_pi.2 fun x => differentiable_finset_prod _ fun j => d j _
+  refine ⟨hSplitBound, fun z => ?_, fun z w => ?_, fun z t c k => ?_, ?_, fun z n hn hz => ?_⟩
+  · choose x hx using fun j => Function.ne_iff.1 (h.ne (z j))
+    exact Function.ne_iff.2 ⟨x, Finset.prod_ne_zero_iff.2 fun k _ => hx k⟩
+  · rw [prod_proportional_iff_each fun j => h.ne (z j)]
+    simp [h.inj, AddSubgroup.mem_pi]
+  · funext j
+    choose x hx using fun j => Function.ne_iff.1 (h.ne (z j))
+    have A : ∏ k ∈ Finset.univ.erase j, f (z k) (x k) ≠ 0 :=
+      Finset.prod_ne_zero_iff.2 fun k _ => hx k
+    have hHAux7 := (differentiable_finset_prod (Finset.univ.erase j) (fun k => d k (x k)) z).hasFDerivAt
+    generalize fderiv ℂ (fun z : J → E => ∏ k ∈ Finset.univ.erase j, f (z k) (x k)) z = H at hHAux7
+    refine h.theta_tangent_eq_zero_of_proportional (z j) (t j) (c - H t / ∏ k ∈ Finset.univ.erase j, f (z k) (x k)) (funext fun i => ?_)
+    have a := hasFDerivAt_pi'.1 (hSplitBound z).hasFDerivAt (Function.update x j i)
+    have b := ((hasFDerivAt_pi'.1 (h.diff (z j)).hasFDerivAt i).comp z
+      (hasFDerivAt_apply (𝕜 := ℂ) j z)).fun_mul hHAux7
+    simp only [prod_update_eq_mul_prod_erase] at a
+    have k1_2 := DFunLike.congr_fun (a.unique b) t
+    have k2 := congrFun k (Function.update x j i)
+    simp only [Pi.smul_apply, smul_eq_mul, prod_update_eq_mul_prod_erase] at k2
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.proj_apply, k2,
+      ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul,
+      Function.comp_apply] at k1_2
+    rw [Pi.smul_apply, smul_eq_mul]
+    field_simp
+    linear_combination -k1_2
+  · obtain ⟨C, c1, c2⟩ := h.hCompact2
+    refine ⟨Set.pi Set.univ fun _ => C, isCompact_univ_pi fun _ => c1, fun z => ?_⟩
+    choose w hWidthBound two_mul_dist_le_of_geodesics using fun j => c2 (z j)
+    exact ⟨w, fun j _ => hWidthBound j, fun j _ => two_mul_dist_le_of_geodesics j⟩
+  · choose c y hy using fun j => h.alg (z j) n hn (hz j trivial)
+    exact ⟨∏ j, c j, fun x => ∏ j, y j (x j), funext fun x => by
+      simp [hy, Finset.prod_mul_distrib]⟩
+
+end flagWeightsSatisfy

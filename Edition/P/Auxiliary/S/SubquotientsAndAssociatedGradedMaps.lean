@@ -51,17 +51,17 @@ theorem lift_injective2 : Function.Injective (lift : (M.exists_lattice_matrix_fa
   fun _ _ e => le_antisymm (lift_le_lift_iff.1 e.le) (lift_le_lift_iff.1 e.ge)
 theorem lift_inf3 (S T : (M.exists_lattice_matrix_factorization A B hBA h).Sub ι) : lift (S ⊓ T) = lift S ⊓ lift T := SubmoduleModel.quotientEmbed_inf S T
 theorem lift_sup2 (S T : (M.exists_lattice_matrix_factorization A B hBA h).Sub ι) : lift (S ⊔ T) = lift S ⊔ lift T := SubmoduleModel.quotientEmbed_sup S T
-theorem lift_top3 : lift (⊤ : (M.exists_lattice_matrix_factorization A B hBA h).Sub ι) = A.importedIteratedJumpAckermannBound ι := SubmoduleModel.quotientEmbed_top
-theorem lift_bot2 : lift (⊥ : (M.exists_lattice_matrix_factorization A B hBA h).Sub ι) = B.importedIteratedJumpAckermannBound ι := SubmoduleModel.quotientEmbed_bot
+theorem lift_top3 : lift (⊤ : (M.exists_lattice_matrix_factorization A B hBA h).Sub ι) = A.rowProductSubmodule ι := SubmoduleModel.quotientEmbed_top
+theorem lift_bot2 : lift (⊥ : (M.exists_lattice_matrix_factorization A B hBA h).Sub ι) = B.rowProductSubmodule ι := SubmoduleModel.quotientEmbed_bot
 open Classical in
 theorem lift_map2 (t : Matrix ι' ι R) (S : (M.exists_lattice_matrix_factorization A B hBA h).Sub ι) : lift (S.map t : (M.exists_lattice_matrix_factorization A B hBA h).Sub ι') =
-    (lift S).map (Matrix.kroneckerMap (· * ·) t (1 : Matrix κ κ R)) ⊔ B.importedIteratedJumpAckermannBound ι' := SubmoduleModel.quotientEmbed_map t S
+    (lift S).map (Matrix.kroneckerMap (· * ·) t (1 : Matrix κ κ R)) ⊔ B.rowProductSubmodule ι' := SubmoduleModel.quotientEmbed_map t S
 open Classical in
 theorem lift_comap (t : Matrix ι' ι R) (S : (M.exists_lattice_matrix_factorization A B hBA h).Sub ι') : lift (S.comap2 t : (M.exists_lattice_matrix_factorization A B hBA h).Sub ι) =
-    (lift S).comap2 (Matrix.kroneckerMap (· * ·) t (1 : Matrix κ κ R)) ⊓ A.importedIteratedJumpAckermannBound ι := SubmoduleModel.quotientEmbed_comap t S
-theorem lift_project (X : M.toSubmoduleModel.Sub (ι × κ)) : lift (upper_companion hBA h X) = X ⊓ A.importedIteratedJumpAckermannBound ι ⊔ B.importedIteratedJumpAckermannBound ι := SubmoduleModel.quotientEmbed_quotientOf X
+    (lift S).comap2 (Matrix.kroneckerMap (· * ·) t (1 : Matrix κ κ R)) ⊓ A.rowProductSubmodule ι := SubmoduleModel.quotientEmbed_comap t S
+theorem lift_project (X : M.toSubmoduleModel.Sub (ι × κ)) : lift (upper_companion hBA h X) = X ⊓ A.rowProductSubmodule ι ⊔ B.rowProductSubmodule ι := SubmoduleModel.quotientEmbed_quotientOf X
 theorem project_mono {X Y : M.toSubmoduleModel.Sub (ι × κ)} (l : X ≤ Y) : upper_companion hBA h X ≤ upper_companion hBA h Y := SubmoduleModel.quotientOf_mono l
-theorem dimension_eq_rel_lift_bot (S : (M.exists_lattice_matrix_factorization A B hBA h).Sub ι) : FiniteRankModel.size2 S = (M.rel (lift S) (B.importedIteratedJumpAckermannBound ι)).toReal := by
+theorem dimension_eq_rel_lift_bot (S : (M.exists_lattice_matrix_factorization A B hBA h).Sub ι) : FiniteRankModel.size2 S = (M.rel (lift S) (B.rowProductSubmodule ι)).toReal := by
   rw [FiniteRankModel.size2, rel_eq_rel_lift, lift_bot2]
 end StrictMeasuredSystem
 
@@ -87,7 +87,7 @@ private theorem DescendingFlag.lift_project_graded_representative (C : M.Descend
   · exact le_sup_right
   · exact sup_le inf_le_right (SubmoduleModel.Sub.pow_mono (C.anti j.castSucc_le_succ))
 private theorem DescendingFlag.rel_graded_representative_eq_dim (C : M.DescendingFlag) {ι : Type} [Fintype ι] (S : M.Sub ι) :
-    (M.rel (C.gradedRepresentative S) ((SubmoduleModel.Sub.stack fun j : Fin C.n => C.c j.succ).importedIteratedJumpAckermannBound ι)).toReal = size2 S := by
+    (M.rel (C.gradedRepresentative S) ((SubmoduleModel.Sub.stack fun j : Fin C.n => C.c j.succ).rowProductSubmodule ι)).toReal = size2 S := by
   have hChainStep := fun j : Fin C.n => DimensionConstructions.rel_gradedPiece_eq_sub_dim S (SubmoduleModel.Sub.pow_mono (ι := ι) (C.anti j.castSucc_le_succ))
   have h₁ := Fin.sum_univ_castSucc fun j => size2 (S ⊓ (C.c j).pow ι)
   have h₂ := Fin.sum_univ_succ fun j => size2 (S ⊓ (C.c j).pow ι)

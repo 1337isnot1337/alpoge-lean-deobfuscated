@@ -16,7 +16,7 @@ theorem nat_ceil_le_two_mul {x : ℝ} (hx : 1 ≤ x) : (⌈x⌉₊ : ℝ) ≤ 2 
   linarith
 
 theorem ceil_lam_ratio_product_bounds {c : ℕ} {T lo hi lam : ℝ} (hT : 100 ≤ T) (hlo : 0 < lo) (hLoLeParam : lo ≤ lam)
-    (hLamBound : lam ≤ 8 * T ^ 5 * hi) :
+    (hLam3 : lam ≤ 8 * T ^ 5 * hi) :
     (T ^ 24) ^ c ≤ ((⌈lam / lo⌉₊ * ⌈(T ^ 24) ^ c⌉₊ : ℕ) : ℝ) ∧
       ((⌈lam / lo⌉₊ * ⌈(T ^ 24) ^ c⌉₊ : ℕ) : ℝ) ≤ 40 * (hi / lo) * (T ^ 24) ^ (c + 1) ∧
       lo / (4 * (T ^ 24) ^ c) ≤ lam / ((⌈lam / lo⌉₊ * ⌈(T ^ 24) ^ c⌉₊ : ℕ) : ℝ) := by
@@ -24,13 +24,13 @@ theorem ceil_lam_ratio_product_bounds {c : ℕ} {T lo hi lam : ℝ} (hT : 100 �
   have hP1 : (1 : ℝ) ≤ (T ^ 24) ^ c := one_le_pow₀ (one_le_pow₀ hOneLeT5)
   have hx1 : (1 : ℝ) ≤ lam / lo := (one_le_div hlo).mpr hLoLeParam
   have hOneLeA3 : (1 : ℝ) ≤ ⌈lam / lo⌉₊ := hx1.trans (Nat.le_ceil _)
-  have haAux6 := nat_ceil_le_two_mul hx1
+  have hCeilLe9 := nat_ceil_le_two_mul hx1
   have hm1 : (T ^ 24) ^ c ≤ (⌈(T ^ 24) ^ c⌉₊ : ℝ) := Nat.le_ceil _
-  have hHalfBound := nat_ceil_le_two_mul hP1
+  have hCeilLeP2 := nat_ceil_le_two_mul hP1
   have hLamPos : 0 < lam := hlo.trans_le hLoLeParam
   have hkle : (⌈lam / lo⌉₊ : ℝ) * ⌈(T ^ 24) ^ c⌉₊ ≤ 4 * (lam / lo) * (T ^ 24) ^ c := by
     calc (⌈lam / lo⌉₊ : ℝ) * ⌈(T ^ 24) ^ c⌉₊ ≤ (2 * (lam / lo)) * (2 * (T ^ 24) ^ c) :=
-          mul_le_mul haAux6 hHalfBound (Nat.cast_nonneg _) (by positivity)
+          mul_le_mul hCeilLe9 hCeilLeP2 (Nat.cast_nonneg _) (by positivity)
       _ = 4 * (lam / lo) * (T ^ 24) ^ c := by ring
   have hCeilProductPos : (0 : ℝ) < (⌈lam / lo⌉₊ : ℝ) * ⌈(T ^ 24) ^ c⌉₊ := by
     have : (0 : ℝ) < ⌈(T ^ 24) ^ c⌉₊ := by linarith
@@ -71,15 +71,15 @@ theorem eight_mul_ceil_ratio_succ_bounds {c : ℕ} {T lo hi : ℝ} (hT : 100 ≤
   have hP1 : (1 : ℝ) ≤ (T ^ 24) ^ c := one_le_pow₀ (by linarith)
   have hx1 : (1 : ℝ) ≤ hi / lo := (one_le_div hlo).mpr hlh.le
   have hOneLeA3 : hi / lo ≤ (⌈hi / lo⌉₊ : ℝ) := Nat.le_ceil _
-  have haAux6 := nat_ceil_le_two_mul hx1
+  have hCeilLe9 := nat_ceil_le_two_mul hx1
   have hm1 : (T ^ 24) ^ c ≤ (⌈(T ^ 24) ^ c⌉₊ : ℝ) := Nat.le_ceil _
-  have hHalfBound := nat_ceil_le_two_mul hP1
+  have hCeilLeP2 := nat_ceil_le_two_mul hP1
   set a : ℝ := (⌈hi / lo⌉₊ : ℝ) with ha
   set m : ℝ := (⌈(T ^ 24) ^ c⌉₊ : ℝ) with hm
   set P : ℝ := (T ^ 24) ^ c with hP
   set x : ℝ := hi / lo with hx
   have ham : x * 1 ≤ a * m := mul_le_mul hOneLeA3 (hP1.trans hm1) (by norm_num) (by linarith)
-  have hAmBound : a * m ≤ (2 * x) * (2 * P) := mul_le_mul haAux6 hHalfBound (by linarith) (by linarith)
+  have hAmBound : a * m ≤ (2 * x) * (2 * P) := mul_le_mul hCeilLe9 hCeilLeP2 (by linarith) (by linarith)
   have hTwoLeEightAMAddOne : (2 : ℝ) ≤ 8 * a * m + 1 := by nlinarith
   have hEightAMAddOnePos : (0 : ℝ) < 8 * a * m + 1 := by linarith
   push_cast
@@ -109,7 +109,7 @@ theorem eight_mul_ceil_ratio_succ_bounds {c : ℕ} {T lo hi : ℝ} (hT : 100 ≤
 
 theorem scale_ratio_and_lam_power_bounds {c C : ℕ} {S T lo hi lam : ℝ} {Y k : ℕ} (hC : 3000 * (c + 1) ^ 2 + 60000 ≤ C)
     (hT : 100 ≤ T) (hTS : T ^ 24 ≤ S) (hlo : 1 ≤ lo) (hlh : lo < hi) (hX : (S * hi / lo) ^ C ≤ lo)
-    (hY : (hi * S) ^ C ≤ Y) (hLamBound : 0 < lam) (hk : (k : ℝ) ≤ 40 * (hi / lo) * (T ^ 24) ^ (c + 1))
+    (hY : (hi * S) ^ C ≤ Y) (hLam3 : 0 < lam) (hk : (k : ℝ) ≤ 40 * (hi / lo) * (T ^ 24) ^ (c + 1))
     (ht : lo / (4 * (T ^ 24) ^ c) ≤ lam / k) (hLamUpper : lam ≤ 66 * hi * (T ^ 24) ^ (c + 1)) :
     ((k : ℝ) * T ^ 24) ^ c ≤ lam / k ∧ lam ^ c ≤ Y ∧ lam ≤ hi * (T ^ 24) ^ (c + 2) := by
   have hOneLeT5 : (1 : ℝ) ≤ T := by linarith
@@ -163,7 +163,7 @@ theorem scale_ratio_and_lam_power_bounds {c C : ℕ} {S T lo hi lam : ℝ} {Y k 
         _ ≤ hi ^ (c + 2) * S ^ (c + 2)     := by
             gcongr; exact le_self_pow₀     hhi (by omega)
         _ = (hi * S) ^ (c + 2) := by ring
-    calc lam ^ c ≤ ((hi * S) ^ (c + 2))    ^ c := pow_le_pow_left₀ hLamBound.le hl c
+    calc lam ^ c ≤ ((hi * S) ^ (c + 2))    ^ c := pow_le_pow_left₀ hLam3.le hl c
       _ = (hi * S) ^ ((c + 2) * c) := by   rw [← pow_mul]
       _ ≤ (hi * S) ^ C := pow_le_pow_right₀ hOneLeHiMulS hProdExponentLeC
       _ ≤ Y := hY

@@ -46,8 +46,8 @@ theorem _root_.ArithmeticCore.canTransfer.iterate (b : ℕ) (hb : 0 < b)
   obtain ⟨a₁, hConstPos, hBase4⟩ := ArithmeticCore.canTransfer.one2 (n := n) hA h₀ (b + (2 * b + 3)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   obtain ⟨a₂, hConstantPos, hStepDistLe⟩ := ArithmeticCore.canTransfer.exists_energy_decrement (n := n) hA h₀ (b + (2 * b + 3)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨a₁ + a₂, by omega, fun c hOffNe => ?_⟩
-  obtain ⟨C₁, hCSecond, hBase4⟩ := hBase4 c (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
-  obtain ⟨C₂, hCTwo, hStepDistLe⟩ := hStepDistLe c (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₁, hFirstConstant, hBase4⟩ := hBase4 c (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₂, hSecondConstant, hStepDistLe⟩ := hStepDistLe c (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨C₁ + C₂ + 2, by omega, ?_⟩
   filter_upwards [ArithmeticCore.canTransfer.eventually_scale_bounds,
     hBase4,
@@ -55,7 +55,7 @@ theorem _root_.ArithmeticCore.canTransfer.iterate (b : ℕ) (hb : 0 < b)
     ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda 1 (2 * b + 3) (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J 1 (C₁ + C₂ + 2) (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))]
     with s hs hBase4 hStepDistLe hLamLowerBound hIndexJ 𝒮 j hj B G hG
-  clear hCoeffAux3 hOffNe hConstPos hConstantPos hCSecond hCTwo
+  clear hCoeffAux3 hOffNe hConstPos hConstantPos hFirstConstant hSecondConstant
   set ε := s.invLogPow (b + (2 * b + 3)) with hε
   have hl := hs.eventually_lam_pos
   have ht := hs.t

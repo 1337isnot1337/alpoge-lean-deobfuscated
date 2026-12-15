@@ -18,7 +18,7 @@ The separate teaching drafts below reorganize selected proofs around the mathema
 
 ## Drafts covering entire source passages
 
-There are **118 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **62** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
+There are **120 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **64** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -56,6 +56,7 @@ There are **118 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M53227 | [Weighted point from a small radical](RationalAbc/WeightedPoint/PointWeights.lean) |
 | P.M53904 | [Frame conditions](RationalAbc/Weights/Coordinates.lean), [vanishing](RationalAbc/Auxiliary/Basic.lean), [family parameters](RationalAbc/Certificates/Family.lean) and [assembly](RationalAbc/Certificates.lean) |
 | P.M55483 | [Certificates at dyadic depths](RationalAbc/Certificates/Family.lean) |
+| P.M55705 | [Reducing powers of a polynomial ideal](RationalAbc/Elimination/IdealPowerReduction.lean) |
 | P.M56484 | [Vanishing and prime selection](Integration/Vanishing.lean) |
 | P.M58480 | [Size bound](RationalAbc/Size.lean) |
 | P.M58921 | [Certificate construction](RationalAbc/Certificates/Construction.lean) |
@@ -66,6 +67,7 @@ There are **118 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M66244 | [A nonzero polynomial with prescribed support](RationalAbc/Weights/Support.lean) |
 | P.M68349 | [Divisibility after differentiation](RationalAbc/Auxiliary/Derivative.lean) |
 | P.M70114 | [Exponential tail for the degree](RationalAbc/Weights/Tail.lean) |
+| P.M72643 | [Weighted filtration and a monic relation](RationalAbc/Elimination/WeightedFiltration.lean) |
 | P.M74499 | [Growth](RationalAbc/Growth.lean) and [explicit cutoff](RationalAbc/Cutoff.lean) |
 | P.M74503 | [Strict weighted dimension inequality](RationalAbc/Weights/Dimension.lean) |
 | P.M76242 | [Sum over excess constraints](RationalAbc/Weights/Excess.lean) |
@@ -115,42 +117,42 @@ A statement can have multiple [proof entry points](data/targets.tsv). The table 
 | --- | --- | --- |
 | [AbcInequalityFields](Guides/AbcInequalityFields.md) | [13](EntryPoints/project-13/AbcInequalityFields.lean) | Open |
 | [AbcInequalityRationals](RATIONAL_ABC.md) | [11](EntryPoints/project-11/AbcInequalityRationals.lean) | [2,511 modules](Edition/Statements/AbcInequalityRationalsProved.lean) · [Conditional teaching draft](RationalAbc.lean) |
-| [AbcInequalityRelative](Guides/AbcInequalityRelative.md) | [02 · B](EntryPoints/project-02/AbcInequalityRelativeB.lean), [13 · A](EntryPoints/project-13/AbcInequalityRelativeA.lean) | Open |
+| [AbcInequalityRelative](Guides/AbcInequalityRelative.md) | [02 · B](EntryPoints/project-02/AbcInequalityRelativeB.lean), [13 · A](EntryPoints/project-13/AbcInequalityRelativeA.lean) | [Part B, 3,475 modules](Edition/Statements/AbcInequalityRelativeProvedB.lean) |
 | [ArtinHolomorphy](Guides/ArtinHolomorphy.md) | [zeros](EntryPoints/project-zeros/ArtinHolomorphy.lean) | Open |
 | [BogomolovMiyaokaYau](Guides/BogomolovMiyaokaYau.md) | [02](EntryPoints/project-02/BogomolovMiyaokaYau.lean) | Open |
-| [BombieriLangConjecture](Guides/BombieriLangConjecture.md) | [01 · B](EntryPoints/project-01/BombieriLangConjectureB.lean), [05 · A](EntryPoints/project-05/BombieriLangConjectureA.lean) | Open |
-| [BombieriLangHeights](Guides/BombieriLangHeights.md) | [04 · A](EntryPoints/project-04/BombieriLangHeightsA.lean), [05 · C](EntryPoints/project-05/BombieriLangHeightsC.lean), [09 · D](EntryPoints/project-09/BombieriLangHeightsD.lean) | Open |
+| [BombieriLangConjecture](Guides/BombieriLangConjecture.md) | [01 · B](EntryPoints/project-01/BombieriLangConjectureB.lean), [05 · A](EntryPoints/project-05/BombieriLangConjectureA.lean) | [Part A, 3,503 modules](Edition/Statements/BombieriLangConjectureProvedA.lean) |
+| [BombieriLangHeights](Guides/BombieriLangHeights.md) | [04 · A](EntryPoints/project-04/BombieriLangHeightsA.lean), [05 · C](EntryPoints/project-05/BombieriLangHeightsC.lean), [09 · D](EntryPoints/project-09/BombieriLangHeightsD.lean) | [Part C, 3,503 modules](Edition/Statements/BombieriLangHeightsProvedC.lean) |
 | [BombieriLangHypersurface](Guides/BombieriLangHypersurface.md) | [04](EntryPoints/project-04/BombieriLangHypersurface.lean) | Open |
 | [ClassGroupsAndFields](Guides/ClassGroupsAndFields.md) | [11](EntryPoints/project-11/ClassGroupsAndFields.lean) | [3,011 modules](Edition/Statements/ClassGroupsAndFieldsProved.lean) |
 | [DedekindConjecture](Guides/DedekindConjecture.md) | [zeros · C](EntryPoints/project-zeros/DedekindConjectureC.lean), [zeros · E](EntryPoints/project-zeros/DedekindConjectureE.lean) | Open |
-| [EffectiveFaltings](Guides/EffectiveFaltings.md) | [02](EntryPoints/project-02/EffectiveFaltings.lean) | Open |
-| [EffectiveFaltingsCosets](Guides/EffectiveFaltingsCosets.md) | [05](EntryPoints/project-05/EffectiveFaltingsCosets.lean) | Open |
-| [EffectiveMordell](Guides/EffectiveMordell.md) | [03](EntryPoints/project-03/EffectiveMordell.lean) | Open |
-| [EffectiveMordellSharp](Guides/EffectiveMordellSharp.md) | [03 · A](EntryPoints/project-03/EffectiveMordellSharpA.lean), [06 · B](EntryPoints/project-06/EffectiveMordellSharpB.lean) | Open |
-| [EffectiveRidout](Guides/EffectiveRidout.md) | [03](EntryPoints/project-03/EffectiveRidout.lean) | Open |
+| [EffectiveFaltings](Guides/EffectiveFaltings.md) | [02](EntryPoints/project-02/EffectiveFaltings.lean) | [3,873 modules](Edition/Statements/EffectiveFaltingsProved.lean) |
+| [EffectiveFaltingsCosets](Guides/EffectiveFaltingsCosets.md) | [05](EntryPoints/project-05/EffectiveFaltingsCosets.lean) | [3,876 modules](Edition/Statements/EffectiveFaltingsCosetsProved.lean) |
+| [EffectiveMordell](Guides/EffectiveMordell.md) | [03](EntryPoints/project-03/EffectiveMordell.lean) | [3,648 modules](Edition/Statements/EffectiveMordellProved.lean) |
+| [EffectiveMordellSharp](Guides/EffectiveMordellSharp.md) | [03 · A](EntryPoints/project-03/EffectiveMordellSharpA.lean), [06 · B](EntryPoints/project-06/EffectiveMordellSharpB.lean) | [Part A, 2,963 modules](Edition/Statements/EffectiveMordellSharpProvedA.lean) · [Part B, 4,263 modules](Edition/Statements/EffectiveMordellSharpProvedB.lean) |
+| [EffectiveRidout](Guides/EffectiveRidout.md) | [03](EntryPoints/project-03/EffectiveRidout.lean) | [3,003 modules](Edition/Statements/EffectiveRidoutProved.lean) |
 | [EffectiveRoth](Guides/EffectiveRoth.md) | [11](EntryPoints/project-11/EffectiveRoth.lean) | [2,564 modules](Edition/Statements/EffectiveRothProved.lean) |
-| [EffectiveShafarevich](Guides/EffectiveShafarevich.md) | [02](EntryPoints/project-02/EffectiveShafarevich.lean) | Open |
+| [EffectiveShafarevich](Guides/EffectiveShafarevich.md) | [02](EntryPoints/project-02/EffectiveShafarevich.lean) | [3,268 modules](Edition/Statements/EffectiveShafarevichProved.lean) |
 | [EffectiveSubspace](Guides/EffectiveSubspace.md) | [11](EntryPoints/project-11/EffectiveSubspace.lean) | [2,716 modules](Edition/Statements/EffectiveSubspaceProved.lean) |
-| [ErdosSzemeredi](Guides/ErdosSzemeredi.md) | [03](EntryPoints/project-03/ErdosSzemeredi.lean) | Open |
+| [ErdosSzemeredi](Guides/ErdosSzemeredi.md) | [03](EntryPoints/project-03/ErdosSzemeredi.lean) | [3,736 modules](Edition/Statements/ErdosSzemerediProved.lean) |
 | [ExtendedRiemannHypothesis](Guides/ERH.md) | [zeros · B](EntryPoints/project-zeros/ExtendedRiemannHypothesisB.lean) | Open |
-| [FourTermEquation](Guides/FourTermEquation.md) | [12 · A](EntryPoints/project-12/FourTermEquationA.lean) | Open |
-| [FueterPolyaConjecture](Guides/FueterPolyaConjecture.md) | [05 · B](EntryPoints/project-05/FueterPolyaConjectureB.lean), [07 · A](EntryPoints/project-07/FueterPolyaConjectureA.lean) | Open |
-| [FueterPolyaExplicit](Guides/FueterPolyaExplicit.md) | [03](EntryPoints/project-03/FueterPolyaExplicit.lean) | Open |
+| [FourTermEquation](Guides/FourTermEquation.md) | [12 · A](EntryPoints/project-12/FourTermEquationA.lean) | [Part A, 3,282 modules](Edition/Statements/FourTermEquationProvedA.lean) |
+| [FueterPolyaConjecture](Guides/FueterPolyaConjecture.md) | [05 · B](EntryPoints/project-05/FueterPolyaConjectureB.lean), [07 · A](EntryPoints/project-07/FueterPolyaConjectureA.lean) | [Part A, 3,800 modules](Edition/Statements/FueterPolyaConjectureProvedA.lean) |
+| [FueterPolyaExplicit](Guides/FueterPolyaExplicit.md) | [03](EntryPoints/project-03/FueterPolyaExplicit.lean) | [3,008 modules](Edition/Statements/FueterPolyaExplicitProved.lean) |
 | [HeightConjecture](Guides/HeightConjecture.md) | [03](EntryPoints/project-03/HeightConjecture.lean) | Open |
 | [LangSilvermanConjecture](Guides/LangSilvermanConjecture.md) | [01](EntryPoints/project-01/LangSilvermanConjecture.lean) | Open |
 | [MordellPlaneCurves](Guides/MordellPlaneCurves.md) | [11](EntryPoints/project-11/MordellPlaneCurves.lean) | [2,696 modules](Edition/Statements/MordellPlaneCurvesProved.lean) |
-| [PolynomialValues](Guides/PolynomialValues.md) | [07 · A](EntryPoints/project-07/PolynomialValuesA.lean), [07 · B](EntryPoints/project-07/PolynomialValuesB.lean) | Open |
-| [SerreUniformityQuestion](Guides/SerreUniformityQuestion.md) | [04 · WB](EntryPoints/project-04/SerreUniformityQuestionWB.lean), [06 · WA](EntryPoints/project-06/SerreUniformityQuestionWA.lean), [07 · WD](EntryPoints/project-07/SerreUniformityQuestionWD.lean), [08 · WC](EntryPoints/project-08/SerreUniformityQuestionWC.lean) | Open |
+| [PolynomialValues](Guides/PolynomialValues.md) | [07 · A](EntryPoints/project-07/PolynomialValuesA.lean), [07 · B](EntryPoints/project-07/PolynomialValuesB.lean) | [Part A, 3,800 modules](Edition/Statements/PolynomialValuesProvedA.lean) · [Part B, 3,818 modules](Edition/Statements/PolynomialValuesProvedB.lean) |
+| [SerreUniformityQuestion](Guides/SerreUniformityQuestion.md) | [04 · WB](EntryPoints/project-04/SerreUniformityQuestionWB.lean), [06 · WA](EntryPoints/project-06/SerreUniformityQuestionWA.lean), [07 · WD](EntryPoints/project-07/SerreUniformityQuestionWD.lean), [08 · WC](EntryPoints/project-08/SerreUniformityQuestionWC.lean) | [Part WB, 3,993 modules](Edition/Statements/SerreUniformityQuestionProvedWB.lean) · [Part WC, 3,446 modules](Edition/Statements/SerreUniformityQuestionProvedWC.lean) · [Part WD, 3,480 modules](Edition/Statements/SerreUniformityQuestionProvedWD.lean) |
 | [ShafarevichVarieties](Guides/ShafarevichVarieties.md) | [01 · A](EntryPoints/project-01/ShafarevichVarietiesA.lean), [01 · B](EntryPoints/project-01/ShafarevichVarietiesB.lean) | Open |
 | [SharpMordellConjecture](Guides/SharpMordellConjecture.md) | [02](EntryPoints/project-02/SharpMordellConjecture.lean) | Open |
-| [SkolemPositivity](Guides/SkolemPositivity.md) | [03](EntryPoints/project-03/SkolemPositivity.lean) | Open |
-| [SkolemProblem](Guides/SkolemProblem.md) | [03](EntryPoints/project-03/SkolemProblem.lean) | Open |
-| [SzpiroConjecture](Guides/SzpiroConjecture.md) | [05 · A](EntryPoints/project-05/SzpiroConjectureA.lean), [10 · B](EntryPoints/project-10/SzpiroConjectureB.lean) | Open |
-| [SzpiroConjectureSharp](Guides/SzpiroConjectureSharp.md) | [01 · F](EntryPoints/project-01/SzpiroConjectureSharpF.lean), [10 · Q](EntryPoints/project-10/SzpiroConjectureSharpQ.lean) | Open |
+| [SkolemPositivity](Guides/SkolemPositivity.md) | [03](EntryPoints/project-03/SkolemPositivity.lean) | [2,869 modules](Edition/Statements/SkolemPositivityProved.lean) |
+| [SkolemProblem](Guides/SkolemProblem.md) | [03](EntryPoints/project-03/SkolemProblem.lean) | [3,109 modules](Edition/Statements/SkolemProblemProved.lean) |
+| [SzpiroConjecture](Guides/SzpiroConjecture.md) | [05 · A](EntryPoints/project-05/SzpiroConjectureA.lean), [10 · B](EntryPoints/project-10/SzpiroConjectureB.lean) | [Part A, 4,558 modules](Edition/Statements/SzpiroConjectureProvedA.lean) · [Part B, 4,074 modules](Edition/Statements/SzpiroConjectureProvedB.lean) |
+| [SzpiroConjectureSharp](Guides/SzpiroConjectureSharp.md) | [01 · F](EntryPoints/project-01/SzpiroConjectureSharpF.lean), [10 · Q](EntryPoints/project-10/SzpiroConjectureSharpQ.lean) | [Part Q, 4,074 modules](Edition/Statements/SzpiroConjectureSharpProvedQ.lean) |
 | [TorsionConjecture](Guides/TorsionConjecture.md) | [01](EntryPoints/project-01/TorsionConjecture.lean) | Open |
 | [UniformBombieriLang](Guides/UniformBombieriLang.md) | [04](EntryPoints/project-04/UniformBombieriLang.lean) | Open |
-| [UniformMordellCount](Guides/UniformMordellCount.md) | [08](EntryPoints/project-08/UniformMordellCount.lean) | Open |
-| [UniformMordellCountSharp](Guides/UniformMordellCountSharp.md) | [03 · C](EntryPoints/project-03/UniformMordellCountSharpC.lean), [08 · M](EntryPoints/project-08/UniformMordellCountSharpM.lean) | Open |
-| [VojtaConjecture](Guides/VojtaConjecture.md) | [06](EntryPoints/project-06/VojtaConjecture.lean) | Open |
+| [UniformMordellCount](Guides/UniformMordellCount.md) | [08](EntryPoints/project-08/UniformMordellCount.lean) | [3,740 modules](Edition/Statements/UniformMordellCountProved.lean) |
+| [UniformMordellCountSharp](Guides/UniformMordellCountSharp.md) | [03 · C](EntryPoints/project-03/UniformMordellCountSharpC.lean), [08 · M](EntryPoints/project-08/UniformMordellCountSharpM.lean) | [Part C, 4,249 modules](Edition/Statements/UniformMordellCountSharpProvedC.lean) · [Part M, 3,739 modules](Edition/Statements/UniformMordellCountSharpProvedM.lean) |
+| [VojtaConjecture](Guides/VojtaConjecture.md) | [06](EntryPoints/project-06/VojtaConjecture.lean) | [5,087 modules](Edition/Statements/VojtaConjectureProved.lean) |
 | [ZilberPinkConjecture](Guides/ZilberPinkConjecture.md) | [zilber-pink · C](EntryPoints/project-zilber-pink/ZilberPinkConjectureC.lean) | Open |
 | [ZilberPinkHeights](Guides/ZilberPinkHeights.md) | [zilber-pink · C](EntryPoints/project-zilber-pink/ZilberPinkHeightsC.lean) | Open |

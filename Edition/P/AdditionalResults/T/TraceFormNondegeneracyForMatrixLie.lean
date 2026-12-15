@@ -163,9 +163,9 @@ theorem eq_zero_of_trace_pairing_vanishes [IsAlgClosed F] [CharZero F] {N U : Se
       (LinearMap.mulLeft F u))).2 (fun a ha => (h a ha).imp fun b hb => ⟨sp _ _ hb.1, hb.2.symm⟩)
         ha).imp fun b hb => ⟨hb.1, hb.2.symm⟩
   let R := {r ∈ N | ∀ w ∈ N, (w * r).trace = 0}
-  have hSizeBound8 : ∀ a ∈ N, ∀ r ∈ R, a * r - r * a ∈ R := fun a ha r hr =>
+  have hCommutatorMem : ∀ a ∈ N, ∀ r ∈ R, a * r - r * a ∈ R := fun a ha r hr =>
     ⟨hN a ha r hr.1, fun w hw => by rw [trace_mul_comm, trace_commutator_mul_swap, hr.2 _ (hN w hw a ha)]⟩
-  have hVolumeBound : ∀ u ∈ U, ∀ r ∈ R, ∃ b ∈ R, u * r = b * u := fun u hu r hr => by
+  have hNormalizes : ∀ u ∈ U, ∀ r ∈ R, ∃ b ∈ R, u * r = b * u := fun u hu r hr => by
     obtain ⟨u0, u1⟩ := hU u hu
     obtain ⟨b, hb, e⟩ := u1 r hr.1
     refine ⟨b, ⟨hb, fun w hw => ?_⟩, e⟩
@@ -181,30 +181,30 @@ theorem eq_zero_of_trace_pairing_vanishes [IsAlgClosed F] [CharZero F] {N U : Se
     rw [← show u * a * u⁻¹ = w from congrArg Subtype.val e', mul_assoc, mul_assoc, trace_mul_comm,
       mul_assoc, mul_assoc, ← e, nonsing_inv_mul_cancel_left _ _ u0]
     exact trace_mul_eq_zero_of_mem_span hr.2 ha
-  have hTotalLe : ∀ a ∈ N, ∀ r ∈ R, a * r - r * a = 0 := fun a ha r hr => H _ (hSizeBound8 a ha r hr).1
+  have hCommutatorZero : ∀ a ∈ N, ∀ r ∈ R, a * r - r * a = 0 := fun a ha r hr => H _ (hCommutatorMem a ha r hr).1
     fun u hu => by
-      have degreeAndJoinDefectBounds : ∀ w ∈ {w | ∃ a ∈ N, ∃ r ∈ R, w = a * r - r * a}, w ∈ R := by
-        rintro _ ⟨a, ha, r, hr, rfl⟩; exact hSizeBound8 a ha r hr
+      have hSpanSub : ∀ w ∈ {w | ∃ a ∈ N, ∃ r ∈ R, w = a * r - r * a}, w ∈ R := by
+        rintro _ ⟨a, ha, r, hr, rfl⟩; exact hCommutatorMem a ha r hr
       refine trace_mul_eq_zero_of_nilpotent_ideal (Submodule.span F {w | ∃ a ∈ N, ∃ r ∈ R, w = a * r - r * a})
-        (fun a ha b hb => commutator_mem_of_span (fun a ha b hb => sp _ _ (by exact ⟨a, (degreeAndJoinDefectBounds a ha).1, b, degreeAndJoinDefectBounds b hb, rfl⟩)) ha hb)
+        (fun a ha b hb => commutator_mem_of_span (fun a ha b hb => sp _ _ (by exact ⟨a, (hSpanSub a ha).1, b, hSpanSub b hb, rfl⟩)) ha hb)
         (fun z hz => isNilpotent_map_of_roots_in_kernel (RingHom.id F) Function.injective_id (RingHom.id F) z fun μ hμ =>
           ⟨μ, rfl, norm_charpoly_root_le ⊥ (Submodule.span F N) R (Submodule.span_mono (by
             rintro _ ⟨a, ha, h⟩; exact ⟨a, sp _ _ ha, h⟩) hz) (fun a ha => commutator_mem_of_span (fun a ha b hb =>
-              sp _ _ (hN a (degreeAndJoinDefectBounds a ha).1 b hb)) hz ha) (fun _ _ a ha _ r hr => trace_mul_eq_zero_of_mem_span hr.2 ha) hμ⟩)
+              sp _ _ (hN a (hSpanSub a ha).1 b hb)) hz ha) (fun _ _ a ha _ r hr => trace_mul_eq_zero_of_mem_span hr.2 ha) hμ⟩)
         (st u _ ?_) (sp _ _ (by exact ⟨a, ha, r, hr, rfl⟩))
       rintro _ ⟨a, ha, r, hr, rfl⟩
       obtain ⟨a', ha', e⟩ := (hU u hu).2 a ha
-      obtain ⟨r', hr', e'⟩ := hVolumeBound u hu r hr
+      obtain ⟨r', hr', e'⟩ := hNormalizes u hu r hr
       exact ⟨_, ⟨a', ha', r', hr', rfl⟩, by
         rw [mul_sub, sub_mul, ← mul_assoc, ← mul_assoc, e, e', mul_assoc, mul_assoc, e, e',
           mul_assoc, mul_assoc]⟩
-  have hasBoundedTangentDimension := fun a ha b hb => commutator_mem_of_span (S := R) (T := R) (W := ⊥) (fun a ha => hTotalLe a ha.1) (a := a) (b := b) ha hb
+  have hBracket := fun a ha b hb => commutator_mem_of_span (S := R) (T := R) (W := ⊥) (fun a ha => hCommutatorZero a ha.1) (a := a) (b := b) ha hb
   refine H x hx fun u hu => trace_mul_eq_zero_of_nilpotent_ideal (Submodule.span F R) (fun a ha b hb => bot_le (a := Submodule.span
-    F R) (hasBoundedTangentDimension a ha b hb)) (fun z hz => ?_) (st u R (hVolumeBound u hu)) (sp R _ ⟨hx, h⟩)
+    F R) (hBracket a ha b hb)) (fun z hz => ?_) (st u R (hNormalizes u hu)) (sp R _ ⟨hx, h⟩)
   induction hz using Submodule.span_induction with
-  | mem r hr => exact hn r hr.1 fun w hw => hTotalLe w hw r hr
+  | mem r hr => exact hn r hr.1 fun w hw => hCommutatorZero w hw r hr
   | zero => exact .zero
-  | add a b ha hb h1 h2 => exact Commute.isNilpotent_add (sub_eq_zero.1 (hasBoundedTangentDimension a ha b hb)) h1 h2
+  | add a b ha hb h1 h2 => exact Commute.isNilpotent_add (sub_eq_zero.1 (hBracket a ha b hb)) h1 h2
   | smul c a _ h1 => exact h1.smul c
 
 theorem valuation_charpoly_root_lt_one [IsAlgClosed F] [CharZero F] (O : ValuationSubring F)
@@ -218,7 +218,7 @@ theorem valuation_charpoly_root_lt_one [IsAlgClosed F] [CharZero F] (O : Valuati
     fun a ha => commutator_mem_of_span (S := {z}) (by
       rintro _ rfl _ ⟨p, rfl⟩; exact neg_sub (e p * _) _ ▸ neg_mem (h1 p))
       (Submodule.mem_span_singleton_self z) ha
-  have heBound2 : ∀ a ∈ Submodule.span F (Set.range e), a = ∑ q : n × n, a q.1 q.2 • e q := fun a ha => by
+  have hSpanExpand : ∀ a ∈ Submodule.span F (Set.range e), a = ∑ q : n × n, a q.1 q.2 • e q := fun a ha => by
     induction ha using Submodule.span_induction with
     | mem a ha => obtain ⟨p, rfl⟩ := ha; exact he p
     | zero => simp
@@ -247,10 +247,10 @@ theorem valuation_charpoly_root_lt_one [IsAlgClosed F] [CharZero F] (O : Valuati
     obtain ⟨p, -, hp⟩ := exists_max_image univ (fun p : n × n => O.valuation (a p.1 p.2))
       ⟨(i, j), mem_univ _⟩
     have h5 := ((Valuation.pos_iff _).2 h4).trans_le (hp (i, j) (mem_univ _))
-    have h6 : -(ν * a p.1 p.2) = ∑ q : n × n, a q.1 q.2 * (e q * z - z * e q) p.1 p.2 := by
+    have hEntryEq : -(ν * a p.1 p.2) = ∑ q : n × n, a q.1 q.2 * (e q * z - z * e q) p.1 p.2 := by
       have : -(ν • a) = ∑ q : n × n, a q.1 q.2 • (e q * z - z * e q) := by
         simp only [smul_sub, sum_sub_distrib]
-        simp only [← smul_mul_assoc _ (e _), ← mul_smul_comm _ z, ← sum_mul, ← mul_sum, ← heBound2 a ha,
+        simp only [← smul_mul_assoc _ (e _), ← mul_smul_comm _ z, ← sum_mul, ← mul_sum, ← hSpanExpand a ha,
           ← sub_eq_zero.1 h3, neg_sub]
       simpa only [Matrix.neg_apply, Matrix.smul_apply, smul_eq_mul, Matrix.sum_apply] using
         congrFun (congrFun this p.1) p.2
@@ -258,7 +258,7 @@ theorem valuation_charpoly_root_lt_one [IsAlgClosed F] [CharZero F] (O : Valuati
       (e q * z - z * e q) p.1 p.2) fun q _ => by
         rw [map_mul]
         exact (mul_le_mul_left (hp q (mem_univ _)) _).trans_lt (mul_lt_of_lt_one_right h5 (h2 _ _ _))
-    rw [← h6, Valuation.map_neg, map_mul] at h7
+    rw [← hEntryEq, Valuation.map_neg, map_mul] at h7
     exact h7.not_ge (le_mul_of_one_le_left' (not_lt.1 hν))
 
 end
@@ -277,7 +277,7 @@ theorem hermitianDomain2 {A : Type} [CommRing A] (P : Ideal A) [P.IsPrime] (hP :
       ∀ a, f a = 0 → a ∈ P₀ := ⟨AlgebraicClosure P₀.ResidueField, inferInstance, inferInstance,
     (algebraMap P₀.ResidueField _).comp (algebraMap A _), fun a ha =>
       Ideal.algebraMap_residueField_eq_zero.1 ((map_eq_zero (algebraMap P₀.ResidueField _)).1 ha)⟩
-  obtain ⟨O, ψ, chart_first_theta_coord, chart_second_theta_coord⟩ : ∃ (O : ValuationSubring L) (ψ : A →+* O), (∀ a, (ψ a : L) = f a) ∧
+  obtain ⟨O, ψ, hPsiEq, hValLtIff⟩ : ∃ (O : ValuationSubring L) (ψ : A →+* O), (∀ a, (ψ a : L) = f a) ∧
       ∀ a, ψ a ∈ IsLocalRing.maximalIdeal O ↔ a ∈ P := by
     obtain ⟨O, h2, h3⟩ := IsLocalRing.exists_factor_valuationRing (IsLocalization.lift
       (S := Localization.AtPrime P) (M := P.primeCompl) (g := f) fun y =>
@@ -292,48 +292,48 @@ theorem hermitianDomain2 {A : Type} [CommRing A] (P : Ideal A) [P.IsPrime] (hP :
       (algebraMap (IsLocalRing.ResidueField O) _).comp (IsLocalRing.residue O), fun a =>
         (map_eq_zero (algebraMap (IsLocalRing.ResidueField O) _)).trans
           (IsLocalRing.residue_eq_zero_iff a)⟩
-  have k1_2 : ∀ a, ρ.comp ψ a = 0 ↔ a ∈ P := fun a => (hρ _).trans (chart_second_theta_coord a)
-  have k2 : ∀ a, O.valuation (f a) < 1 ↔ a ∈ P := fun a =>
-    (chart_first_theta_coord a ▸ O.valuation_lt_one_iff (ψ a)).symm.trans (chart_second_theta_coord a)
-  have hLower8 : ∀ w : Matrix n n A, (ρ.comp ψ).mapMatrix w = 0 ↔ ∀ i j, w i j ∈ P := fun w => by
-    simp only [← Matrix.ext_iff, RingHom.mapMatrix_apply, map_apply, Matrix.zero_apply, k1_2]
-  have hFirstTerm : ∀ a b : Matrix n n A, ((ρ.comp ψ).mapMatrix a * (ρ.comp ψ).mapMatrix b).trace = 0 ↔
+  have hKerIff : ∀ a, ρ.comp ψ a = 0 ↔ a ∈ P := fun a => (hρ _).trans (hValLtIff a)
+  have hValLtOneIff : ∀ a, O.valuation (f a) < 1 ↔ a ∈ P := fun a =>
+    (hPsiEq a ▸ O.valuation_lt_one_iff (ψ a)).symm.trans (hValLtIff a)
+  have hMapZeroIff : ∀ w : Matrix n n A, (ρ.comp ψ).mapMatrix w = 0 ↔ ∀ i j, w i j ∈ P := fun w => by
+    simp only [← Matrix.ext_iff, RingHom.mapMatrix_apply, map_apply, Matrix.zero_apply, hKerIff]
+  have hTraceZeroIff : ∀ a b : Matrix n n A, ((ρ.comp ψ).mapMatrix a * (ρ.comp ψ).mapMatrix b).trace = 0 ↔
       (a * b).trace ∈ P := fun a b => by
-    rw [← map_mul, ← k1_2, RingHom.mapMatrix_apply, ← AddMonoidHom.map_trace]
-  have hMulLe18 : ∀ (c : A) (w : Matrix n n A), f.mapMatrix (c • w) = f c • f.mapMatrix w :=
+    rw [← map_mul, ← hKerIff, RingHom.mapMatrix_apply, ← AddMonoidHom.map_trace]
+  have hMapSmul : ∀ (c : A) (w : Matrix n n A), f.mapMatrix (c • w) = f c • f.mapMatrix w :=
     fun c w => Matrix.ext fun i j => map_mul f _ _
   have : CharZero F := charZero_of_inj_zero fun b hb => by_contra fun h =>
-    hP b h ((k1_2 _).1 ((map_natCast _ b).trans hb))
+    hP b h ((hKerIff _).1 ((map_natCast _ b).trans hb))
   have : CharZero L := charZero_of_inj_zero fun b hb => by_contra fun h =>
     hP b h (h1 (hf _ ((map_natCast _ b).trans hb)))
-  have hLeMulL : ∀ w ∈ N, f.mapMatrix w = ∑ q : n × n, f (w q.1 q.2) • f.mapMatrix (e q) := fun w hw =>
-    (congrArg _ (e2 w hw)).trans (by simp only [map_sum, hMulLe18])
-  refine (hLower8 x).1 (eq_zero_of_trace_pairing_vanishes (N := (ρ.comp ψ).mapMatrix '' N) (U := (ρ.comp ψ).mapMatrix '' U) ?_ ?_
-    ?_ ?_ ⟨x, hx, rfl⟩ (Set.forall_mem_image.2 fun w hw => (hFirstTerm _ _).2 (h w hw))) i j
+  have hMapExpand : ∀ w ∈ N, f.mapMatrix w = ∑ q : n × n, f (w q.1 q.2) • f.mapMatrix (e q) := fun w hw =>
+    (congrArg _ (e2 w hw)).trans (by simp only [map_sum, hMapSmul])
+  refine (hMapZeroIff x).1 (eq_zero_of_trace_pairing_vanishes (N := (ρ.comp ψ).mapMatrix '' N) (U := (ρ.comp ψ).mapMatrix '' U) ?_ ?_
+    ?_ ?_ ⟨x, hx, rfl⟩ (Set.forall_mem_image.2 fun w hw => (hTraceZeroIff _ _).2 (h w hw))) i j
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     exact ⟨_, hN a ha b hb, by rw [map_sub, map_mul, map_mul]⟩
   · rintro _ ⟨u, hu, rfl⟩
-    refine ⟨Ne.isUnit fun h => (hU u hu).1 ((k1_2 _).1 ((RingHom.map_det _ _).trans h)), ?_⟩
+    refine ⟨Ne.isUnit fun h => (hU u hu).1 ((hKerIff _).1 ((RingHom.map_det _ _).trans h)), ?_⟩
     rintro _ ⟨a, ha, rfl⟩
     obtain ⟨b, hb, e⟩ := (hU u hu).2 a ha
-    exact ⟨_, ⟨b, hb, rfl⟩, by rw [← sub_eq_zero, ← map_mul, ← map_mul, ← map_sub, (hLower8 _).2 e]⟩
+    exact ⟨_, ⟨b, hb, rfl⟩, by rw [← sub_eq_zero, ← map_mul, ← map_mul, ← map_sub, (hMapZeroIff _).2 e]⟩
   · rintro _ ⟨z, hz, rfl⟩ h
-    exact (hLower8 z).2 (H z hz fun u hu => (hFirstTerm _ _).1 (h _ ⟨u, hu, rfl⟩))
+    exact (hMapZeroIff z).2 (H z hz fun u hu => (hTraceZeroIff _ _).1 (h _ ⟨u, hu, rfl⟩))
   · rintro _ ⟨z, hz, rfl⟩ h
     refine isNilpotent_map_of_roots_in_kernel O.subtype Subtype.val_injective ρ (z.map ψ) fun μ hμ => ?_
-    rw [show (z.map ψ).map O.subtype = f.mapMatrix z from Matrix.ext fun i j => chart_first_theta_coord _] at hμ
+    rw [show (z.map ψ).map O.subtype = f.mapMatrix z from Matrix.ext fun i j => hPsiEq _] at hμ
     obtain ⟨m, hm, c, hc⟩ := e3 z hz
     have := valuation_charpoly_root_lt_one O (fun b hb => ((O.valuation_le_one_iff _).2 (natCast_mem O b)).antisymm
-      (not_lt.1 fun h => hP b hb ((k2 _).1 (by rwa [map_natCast])))) (e := fun p => f.mapMatrix (e p))
-      (fun p => hLeMulL _ (e1 p)) (fun p => by
-        rw [← map_mul, ← map_mul, ← map_sub, hLeMulL _ (hN _ (e1 p) z hz)]
+      (not_lt.1 fun h => hP b hb ((hValLtOneIff _).1 (by rwa [map_natCast])))) (e := fun p => f.mapMatrix (e p))
+      (fun p => hMapExpand _ (e1 p)) (fun p => by
+        rw [← map_mul, ← map_mul, ← map_sub, hMapExpand _ (hN _ (e1 p) z hz)]
         exact sum_mem fun q _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨q, rfl⟩))
       (fun p i j => by
         rw [← map_mul, ← map_mul, ← map_sub]
-        exact (k2 _).2 ((hLower8 _).1 (by rw [map_sub, map_mul, map_mul, h _ ⟨_, e1 p, rfl⟩]) i j))
+        exact (hValLtOneIff _).2 ((hMapZeroIff _).1 (by rw [map_sub, map_mul, map_mul, h _ ⟨_, e1 p, rfl⟩]) i j))
       ((Submodule.smul_mem_iff _ fun h => notMem_nonZeroDivisors_of_mem_mem_minimalPrimes
         (hf m h) h0 hm).1 (by
-          simp only [← hMulLe18 m, hc, map_sum, hMulLe18 (c _), map_sub, map_mul]
+          simp only [← hMapSmul m, hc, map_sum, hMapSmul (c _), map_sub, map_mul]
           exact sum_mem fun p _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨p, rfl⟩))) hμ
     exact ⟨⟨μ, (O.valuation_le_one_iff _).1 this.le⟩, rfl,
       (hρ _).2 ((O.valuation_lt_one_iff _).2 this)⟩

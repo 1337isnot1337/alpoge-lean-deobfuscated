@@ -36,7 +36,7 @@ def ArithmeticSizeBounds : Prop := ∀ (E : IndependentParameterField) (g : ℕ)
   AlgOfSize2 (G g) E.y (a + b) ∧ AlgOfSize2 (G g) E.y (a * b) ∧ AlgOfSize2 (G g) E.y (-a) ∧ AlgOfSize2 (G g) E.y a⁻¹ ∧
     (∀ i, AlgOfSize2 (G g) E.y (E.y i)) ∧ ∀ m : ℤ, m.natAbs ≤ 2 ^ g → AlgOfSize2 (G g) E.y (m : E.K)
 
-def IndependentSectionsOfPeriodBounds : Prop := ∀ (E : IndependentParameterField) (g : ℕ) (ι : Type),
+def QuotientClosure : Prop := ∀ (E : IndependentParameterField) (g : ℕ) (ι : Type),
   (∀ (w : ι → E.K) (x : E.K), (∀ l, AlgOfSize2 g E.y (w l)) → QuotOfSize2 g w x → AlgOfSize2 (G g) E.y x) ∧
   ∀ [Fintype ι] [DecidableEq ι] (M : Matrix ι ι E.K), Fintype.card ι ≤ g → (∀ i j, AlgOfSize2 g E.y (M i j)) →
     AlgOfSize2 (G g) E.y M.det
@@ -117,29 +117,29 @@ def isNormalizedIntegral : Prop := ∀ (E : IndependentParameterField) (g : ℕ)
   E.StructuralData g c → E.StructuralData g w → (∀ l, IsAlgebraic (gen c) (w l)) → ∃ ϑ ∈ gen w, AlgOfSize2 (G g) E.y ϑ ∧
     IsAlgebraic (gen c) ϑ ∧ (minpoly (gen c) ϑ).natDegree ≤ G g ∧ ∀ l, w l ∈ IntermediateField.adjoin (gen c) {ϑ}
 
-def BoxEstimates : Prop := ArithmeticSizeBounds G ∧ IndependentSectionsOfPeriodBounds G ∧ HasTranscendenceBound G ∧ RelativeSimpleRelationBound G ∧ Quot G ∧ Span G ∧ HasFiniteDegreeSteps G ∧ DerivationSizeBound G ∧
+def BoxEstimates : Prop := ArithmeticSizeBounds G ∧ QuotientClosure G ∧ HasTranscendenceBound G ∧ RelativeSimpleRelationBound G ∧ Quot G ∧ Span G ∧ HasFiniteDegreeSteps G ∧ DerivationSizeBound G ∧
   SpecialisationVanishingBound G ∧ Unramified2 G ∧ Integral G ∧ isNormalizedIntegral G
 
 def ArithmeticBoundsOfLift : Prop := ∀ G G', Lift G G' → ArithmeticSizeBounds G'
-def QuotientDetBoundsOfArithmetic : Prop := ∀ G G', IteratedLift 1 G G' → ArithmeticSizeBounds G → IndependentSectionsOfPeriodBounds G'
+def QuotientDetBoundsOfArithmetic : Prop := ∀ G G', IteratedLift 1 G G' → ArithmeticSizeBounds G → QuotientClosure G'
 def CountOfLift : Prop := ∀ G G', Lift G G' → Count2 G'
 def TranscendenceBoundOfLift : Prop := ∀ G G', Lift G G' → ArithmeticSizeBounds G → Count2 G → HasTranscendenceBound G'
 def RelativeRelationOfDependence : Prop := ∀ G G', Lift G G' → HasTranscendenceBound G → RelativeSimpleRelationBound G'
 def MonicRootBoundOfLift : Prop := ∀ G G', Lift G G' → MonicPolynomialRootBound G'
 def ParameterQuotientOfMonicRootBound : Prop := ∀ G G', Lift G G' → MonicPolynomialRootBound G → ParameterFieldQuotientBound G'
-def CramerBoundOfArithmeticAndDet : Prop := ∀ G G', Lift G G' → ArithmeticSizeBounds G → IndependentSectionsOfPeriodBounds G → BoundedLinearSystemSolution G'
+def CramerBoundOfArithmeticAndDet : Prop := ∀ G G', Lift G G' → ArithmeticSizeBounds G → QuotientClosure G → BoundedLinearSystemSolution G'
 def ParameterSpanOfCramerBound : Prop := ∀ G G', Lift G G' → ArithmeticSizeBounds G → BoundedLinearSystemSolution G → SpanBoundOverParameterExtension G'
-def GeneratedFieldQuotientReduction : Prop := ∀ G G', Lift G G' → IndependentSectionsOfPeriodBounds G → HasTranscendenceBound G → ParameterFieldQuotientBound G → SpanBoundOverParameterExtension G → Quot G'
-def SpanOfLiftAndSizeBounds : Prop := ∀ G G', Lift G G' → ArithmeticSizeBounds G → IndependentSectionsOfPeriodBounds G → HasTranscendenceBound G → BoundedLinearSystemSolution G → SpanBoundOverParameterExtension G → Quot G → Span G'
+def GeneratedFieldQuotientReduction : Prop := ∀ G G', Lift G G' → QuotientClosure G → HasTranscendenceBound G → ParameterFieldQuotientBound G → SpanBoundOverParameterExtension G → Quot G'
+def SpanOfLiftAndSizeBounds : Prop := ∀ G G', Lift G G' → ArithmeticSizeBounds G → QuotientClosure G → HasTranscendenceBound G → BoundedLinearSystemSolution G → SpanBoundOverParameterExtension G → Quot G → Span G'
 def SimpleRelationOfLift : Prop := ∀ G G', Lift G G' → HasFiniteDegreeSteps G'
-def DerivationBoundOfSimpleRelation : Prop := ∀ G G', Lift G G' → ArithmeticSizeBounds G → IndependentSectionsOfPeriodBounds G → HasFiniteDegreeSteps G → DerivationSizeBound G'
-def SpecialisationOfQuotientBound : Prop := ∀ G G', Lift G G' → IndependentSectionsOfPeriodBounds G → SpecialisationVanishingBound G'
+def DerivationBoundOfSimpleRelation : Prop := ∀ G G', Lift G G' → ArithmeticSizeBounds G → QuotientClosure G → HasFiniteDegreeSteps G → DerivationSizeBound G'
+def SpecialisationOfQuotientBound : Prop := ∀ G G', Lift G G' → QuotientClosure G → SpecialisationVanishingBound G'
 def PolynomialDependenceOfCount : Prop := ∀ G G', Lift G G' → Count2 G → PolynomialFamilyDependenceBound G'
 def RegularSystemBoundOfDependence : Prop := ∀ G G', Lift G G' → AlgebraicSizeOfRegularRelation → PolynomialFamilyDependenceBound G → Unramified2 G'
 def NormalizationOfRelativeRelation : Prop := ∀ G G', IteratedLift 1 G G' → ArithmeticSizeBounds G → RelativeSimpleRelationBound G → IntegralNormalization2 G'
-def IntegralBoundOfNormalization : Prop := ∀ G G', Lift G G' → MonicRelationDegreeBound → IndependentSectionsOfPeriodBounds G → RelativeSimpleRelationBound G → Span G →
+def IntegralBoundOfNormalization : Prop := ∀ G G', Lift G G' → MonicRelationDegreeBound → QuotientClosure G → RelativeSimpleRelationBound G → Span G →
   IntegralNormalization2 G → Integral G'
-def PrimitiveElementOfRelativeRelation : Prop := ∀ G G', Lift G G' → IndependentSectionsOfPeriodBounds G → RelativeSimpleRelationBound G → isNormalizedIntegral G'
+def PrimitiveElementOfRelativeRelation : Prop := ∀ G G', Lift G G' → QuotientClosure G → RelativeSimpleRelationBound G → isNormalizedIntegral G'
 
 def SizeEstimatesOfThreeJumps : Prop := ArithmeticBoundsOfLift → QuotientDetBoundsOfArithmetic → CountOfLift → TranscendenceBoundOfLift → RelativeRelationOfDependence → MonicRootBoundOfLift → ParameterQuotientOfMonicRootBound →
   CramerBoundOfArithmeticAndDet → ParameterSpanOfCramerBound → GeneratedFieldQuotientReduction → SpanOfLiftAndSizeBounds → SimpleRelationOfLift → DerivationBoundOfSimpleRelation → SpecialisationOfQuotientBound → PolynomialDependenceOfCount → AlgebraicSizeOfRegularRelation → RegularSystemBoundOfDependence →

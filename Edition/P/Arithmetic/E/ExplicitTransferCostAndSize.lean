@@ -1,0 +1,48 @@
+/- Reading edition
+Defines concrete transfer costs and size bounds and combines auxiliary estimates to
+establish the required uniform transfer implication.
+-/
+
+module
+public import P.Arithmetic.E.ExplicitWittFrameTransferCost
+public import P.Arithmetic.U.UniformSplittingHeightBounds
+public import P.Arithmetic.U.UniformLocalAuxiliaryValueBounds
+public import P.Arithmetic.Q.QuantitativeLocalizedFormCertificates
+public import P.Arithmetic.R.RationalToSchemeTranslationBounds
+public import P.Vojta.C.ClearingTeichmullerInverseWeights
+public import P.Vojta.D.DistinctResidueWittPolynomialSplitting
+public import P.Arithmetic.R.RationalValuationThresholdEquivalence
+public import P.Arithmetic.G.GaloisDescentOfInterpolationCoefficients
+public import P.Arithmetic.P.PadicLagrangeCoefficientBounds
+public import P.Arithmetic.C.CoefficientOrdersControlEvaluations
+public import P.Arithmetic.P.PrimeMultipleSubgroupAvoidance
+public import P.Arithmetic.A.AutomorphismDisplacementBound
+public import P.Arithmetic.S.SimultaneousValuationAvoidance
+public import P.Arithmetic.O.OrbitCoefficientValuationSeparation
+public import P.Arithmetic.U.UnitDisplacementOfOrbitCoefficients
+public import P.Arithmetic.R.RationalArchimedeanApproximation
+public import P.Arithmetic.L.LagrangeNumeratorEvaluation
+public import P.Arithmetic.F.FilteredMixedPowerSums
+public import P.Arithmetic.W.WittTruncationCertificateTransfer
+public import P.Arithmetic.C.ConjugateLowerBoundsFromNorm
+public import P.AdditionalResults.I.IntegralScalingValuationBound
+public import P.Arithmetic.P.PrimeValuationLogSumBound
+public import P.Arithmetic.P.PrimeStabilizersAndOrbitIndicators
+public import P.Arithmetic.F.FinitePlacePointSeparation
+public import P.Arithmetic.S.SimultaneousPadicPolynomialApproximation
+
+@[expose] public section
+
+namespace ArithmeticCore.UniformSelection.UniformCountConsequences
+open ArithmeticCore.UniformSelection.Loc ArithmeticCore.UniformSelection.Loc.Sized2 ArithmeticCore.UniformSelection.Loc.QuantitativeLocalizedForms ArithmeticCore.V.PeriodRepresentation
+
+def explicitTransferCost : ℕ → ℕ → ℕ := schemeTransferCost explicitTransferCost2
+def explicitTransferSize : ℕ → ℕ := explicitSizeBound explicitTransferCost2 (finitePlaceValueExponent uniformSplittingExponent) (archimedeanValueExponent uniformSplittingExponent) certificateSizeBound2
+
+theorem explicit_transfer_bounds : rationalToSchemeTransfer explicitTransferCost explicitTransferSize :=
+  rational_to_scheme_transfer local_witt_coordinate_bound (frame_transfer_at_explicit_cost weighted_span_laws clearInverseWeight_holds exists_poly_dim_le_sum_eval_add filtration_power_sum witt_splitting_of_separable_reduction) (fun _ _ _ => explicit_transfer_cost_le_diagonal)
+    (uniform_finite_place_values logSum2 valuation_bound_iff_padicVal forward_chain (point_separation_from_local_inputs galois_equivariant_interpolation prime_index_subgroup_avoidance nontrivial_automorphism_moves_integer forward_chain exists_factor_of_surjective unit_difference_moves_coefficient)
+      (orbit_indicator_from_descent galois_equivariant_interpolation) (local_approximation_reduction interpolant_coeff_valuation_bound eval_bound_of_coeff_padicVal) (uniform_splitting_bounds conjugate_lower_bound valuation_bound_of_integral_smul))
+    (uniform_archimedean_values archimedean_approx_interpolant (uniform_splitting_bounds conjugate_lower_bound valuation_bound_of_integral_smul)) certificate_family_size_bound
+
+end ArithmeticCore.UniformSelection.UniformCountConsequences

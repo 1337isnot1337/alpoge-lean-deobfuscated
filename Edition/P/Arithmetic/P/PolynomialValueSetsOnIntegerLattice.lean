@@ -38,7 +38,7 @@ def budget (z : ℤ × ℤ) : ℝ := 1 + |(z.1 : ℝ)| + |(z.2 : ℝ)|
 def jacobianMatrix2 : Prop := ∀ (g₁ g₂ : BinaryPolynomial2) (ε : ℝ), 0 < ε → ∃ (H : BinaryPolynomial2) (C : ℝ), H ≠ 0 ∧ ∀ z, val H z ≠ 0 →
   |(val (pderiv 0 g₁ * pderiv 1 g₂ - pderiv 1 g₁ * pderiv 0 g₂) z : ℝ)| ≤ C * budget z ^ ε * |(val (g₁ * g₂) z : ℝ)|
 
-def weightedCurveHeightBoundExists : Prop := ∀ (H : BinaryPolynomial2) (ε : ℝ), H ≠ 0 → 0 < ε → ∃ C : ℝ, ∀ Y : ℝ, 1 ≤ Y → ∀ T : Finset (ℤ × ℤ),
+def IntegralPointBoundOffPolynomialCurves : Prop := ∀ (H : BinaryPolynomial2) (ε : ℝ), H ≠ 0 → 0 < ε → ∃ C : ℝ, ∀ Y : ℝ, 1 ≤ Y → ∀ T : Finset (ℤ × ℤ),
   (∀ z ∈ T, budget z ≤ Y ∧ val H z = 0 ∧ ¬ ∃ p q : ℚ[X], (0 < p.natDegree ∨ 0 < q.natDegree) ∧
     p.eval 0 = z.1 ∧ q.eval 0 = z.2 ∧ aeval ![p, q] H = 0) → (T.card : ℝ) ≤ C * Y ^ ε
 
@@ -285,7 +285,7 @@ def CurveValueSqrtCount : Prop := ∀ f H : BinaryPolynomial2, H ≠ 0 → ∃ (
     (∀ r ∈ T, |(r : ℝ)| ≤ N ∧ ∃ z : ℤ × ℤ, val H z = 0 ∧ val f z = r ∧
       ∀ l ∈ L, (l.1.eval r, l.2.eval r) ≠ ((z.1 : ℚ), (z.2 : ℚ))) → (T.card : ℝ) ≤ C * N ^ (1 / 2 : ℝ)
 
-def CurveCountAssembly : Prop := weightedCurveHeightBoundExists → PolyDerivLowerCount → RationalCurveParam → CurveHeightBound → CurveValueSqrtCount
+def CurveCountAssembly : Prop := IntegralPointBoundOffPolynomialCurves → PolyDerivLowerCount → RationalCurveParam → CurveHeightBound → CurveValueSqrtCount
 
 def LineFamilyNotInjective : Prop := ∀ (f : BinaryPolynomial2) (S : Set (ℚ × ℚ)), HasLinearRayFamily f S →
   ¬ Set.InjOn (val f) {z | ((z.1 : ℚ), (z.2 : ℚ)) ∈ S}
@@ -403,7 +403,7 @@ structure AuxiliaryParameterEstimates : Prop where
   quadratic_bijection_coefficients : PairingCoefficientValues
   real_case_of_rational_case : CantorPairingAssembly
 
-theorem AuxiliaryParameterEstimates.effective_height_results (h : AuxiliaryParameterEstimates) (J : jacobianMatrix2) (K : weightedCurveHeightBoundExists) :
+theorem AuxiliaryParameterEstimates.effective_height_results (h : AuxiliaryParameterEstimates) (J : jacobianMatrix2) (K : IntegralPointBoundOffPolynomialCurves) :
     NotOntoNat2 ∧ sourceFewIfBelow ∧ PairingUnique2 ∧ NoIntPairing2 := by
   have c := h.jacobian_implies_deriv_bounds J
   have d := h.root_deriv_lower_bound h.uniform_weighted_edge_approx

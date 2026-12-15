@@ -106,10 +106,10 @@ theorem StructuralData.agreeOff (F : StructuralData G) (d : derivative p ≠ 0) 
       fun y a => ⟨a.1, y, a.2⟩)
   push Not at l r
   obtain ⟨α, ⟨a1, a2⟩, a3⟩ := exists_max_image {y ∈ Iic x | p.eval y = 0} id ((finite_setOfPred_isRoot p0).subset fun _ a => a.2) l
-  obtain ⟨β, ⟨b1, b2⟩, first_index_card_le_two_pow_T⟩ := exists_min_image {y ∈ Ici x | p.eval y = 0} id ((finite_setOfPred_isRoot p0).subset fun _ a => a.2) r
-  have i : x ∈ Ioo α β := ⟨lt_of_le_of_ne a1 fun e => h (e ▸ a2), lt_of_le_of_ne b1 fun e => h (e ▸ b2)⟩
-  obtain ⟨c, c1, c2⟩ := exists_deriv_eq_zero (i.1.trans i.2) p.continuous.continuousOn (a2.trans b2.symm)
-  exact k _ isPreconnected_Ioo i (fun y j o => (le_total y x).elim (fun w => j.1.not_ge (a3 y ⟨w, o⟩)) fun w => j.2.not_ge (first_index_card_le_two_pow_T y ⟨w, o⟩))
+  obtain ⟨β, ⟨hBetaGe, hBetaRoot⟩, hBetaMin⟩ := exists_min_image {y ∈ Ici x | p.eval y = 0} id ((finite_setOfPred_isRoot p0).subset fun _ a => a.2) r
+  have i : x ∈ Ioo α β := ⟨lt_of_le_of_ne a1 fun e => h (e ▸ a2), lt_of_le_of_ne hBetaGe fun e => h (e ▸ hBetaRoot)⟩
+  obtain ⟨c, c1, c2⟩ := exists_deriv_eq_zero (i.1.trans i.2) p.continuous.continuousOn (a2.trans hBetaRoot.symm)
+  exact k _ isPreconnected_Ioo i (fun y j o => (le_total y x).elim (fun w => j.1.not_ge (a3 y ⟨w, o⟩)) fun w => j.2.not_ge (hBetaMin y ⟨w, o⟩))
     ⟨c, c1, z c _ (F.shiftDerivation _ m p0) d (p.deriv ▸ c2) fun e => (degree_derivative_lt p0).ne (congrArg (·.1.degree) e)⟩
 def HasLowerDegreeWitnesses (G : Set (ℝ[X] × ℝ[X])) : Prop := ∀ g ∈ G, ∀ h ∈ G, h.1 ≠ 0 → ∀ x x', h.1.eval x = 0 → h.2.eval x' = 0 → ∃ r ∈ G,
   r.1.degree < h.1.degree ∧ (sign (r.1.eval x) = sign (r.2.eval x') → sign (g.1.eval x) = sign (g.2.eval x'))
@@ -138,20 +138,20 @@ theorem StructuralData.level2 (F : StructuralData G) (R : HasLowerDegreeWitnesse
         compare_of_coordinate_dependence (or_iff_not_imp_left.2 fun a o => n (one u g i a o))).filter_mono nhdsWithin_le_nhds)
     have of := fun x => F'.agreeOff (x := x) d (.inl rfl) fun y g i a o e => (one y g (i.resolve_left e) a o).imp fun y' s g i =>
       s g (i.elim (· ▸ m) And.left)
-    obtain ⟨x, ⟨x1, scaled_C_zero_add_beta_le_C_zero_aux⟩, cubic_constant_bound_le_n⟩ := ((ev.filter_mono (nhdsLT_le_nhdsNE u)).and self_mem_nhdsWithin).exists
-    obtain ⟨y, ⟨one_le_y, y2⟩, hCubeAux⟩ := ((ev.filter_mono (nhdsGT_le_nhdsNE u)).and self_mem_nhdsWithin).exists
-    obtain ⟨⟨x', hStab2⟩, y', hyPolar⟩ := of x x1, of y one_le_y
+    obtain ⟨x, ⟨x1, hxSpec⟩, hxNe⟩ := ((ev.filter_mono (nhdsLT_le_nhdsNE u)).and self_mem_nhdsWithin).exists
+    obtain ⟨y, ⟨hyFirst, y2⟩, hyNe⟩ := ((ev.filter_mono (nhdsGT_le_nhdsNE u)).and self_mem_nhdsWithin).exists
+    obtain ⟨⟨x', hxPrimeSpec⟩, y', hyPrimeSpec⟩ := of x x1, of y hyFirst
     have ne : sign (q.eval x') ≠ sign (q.eval y') := fun e => x1 ((budget (sign_const_on_uIcc_of_deriv_signs (fun k => (F'.iterate_le_dominating_scale k _ (.inl rfl)).elim
-      (fun w => by rw [show derivative^[k] p = p from congrArg Prod.fst w]; exact (hStab2 _ (.inl rfl)).trans (e.trans (hyPolar _ (.inl rfl)).symm))
-      fun w => (scaled_C_zero_add_beta_le_C_zero_aux _ w).trans (y2 _ w).symm) (mem_uIcc_of_le (le_of_lt cubic_constant_bound_le_n) (le_of_lt hCubeAux)))).1 o)
-    obtain ⟨u', u1, hLeMul3⟩ := intermediate_value_uIcc (a := x') (b := y') q.continuous.continuousOn (show (0 : ℝ) ∈ _ from of_not_not fun w => by
+      (fun w => by rw [show derivative^[k] p = p from congrArg Prod.fst w]; exact (hxPrimeSpec _ (.inl rfl)).trans (e.trans (hyPrimeSpec _ (.inl rfl)).symm))
+      fun w => (hxSpec _ w).trans (y2 _ w).symm) (mem_uIcc_of_le (le_of_lt hxNe) (le_of_lt hyNe)))).1 o)
+    obtain ⟨u', u1, hEvalZero⟩ := intermediate_value_uIcc (a := x') (b := y') q.continuous.continuousOn (show (0 : ℝ) ∈ _ from of_not_not fun w => by
       rcases lt_trichotomy (q.eval x') 0 with a | a | a
       · exact ne (by rw [sign_neg a, sign_neg (lt_of_not_ge fun b => w (mem_uIcc_of_le a.le b))])
       · exact w (a ▸ left_mem_uIcc)
       · exact ne (by rw [sign_pos a, sign_pos (lt_of_not_ge fun b => w (mem_uIcc_of_ge b a.le))]))
-    refine n ⟨u', up _ m l z u u' o hLeMul3 fun g i => (scaled_C_zero_add_beta_le_C_zero_aux g i).symm.trans ((hStab2 g (.inr i)).trans (sign_const_on_uIcc_of_deriv_signs (fun k => ?_) u1).symm)⟩
+    refine n ⟨u', up _ m l z u u' o hEvalZero fun g i => (hxSpec g i).symm.trans ((hxPrimeSpec g (.inr i)).trans (sign_const_on_uIcc_of_deriv_signs (fun k => ?_) u1).symm)⟩
     have w := (sub j).iterate_le_dominating_scale k g i
-    exact (hStab2 _ (.inr w)).symm.trans ((scaled_C_zero_add_beta_le_C_zero_aux _ w).trans ((y2 _ w).symm.trans (hyPolar _ (.inr w))))
+    exact (hxPrimeSpec _ (.inr w)).symm.trans ((hxSpec _ w).trans ((y2 _ w).symm.trans (hyPrimeSpec _ (.inr w))))
 
 theorem finite_polys_degree_le_coeff_mem {A : Type} [Semiring A] {U : Set A} (h : U.Finite) (d : ℕ) : {P : A[X] | P.natDegree ≤ d ∧ ∀ k, P.coeff k ∈ U}.Finite :=
   .of_finite_image (f := fun P (i : Fin (d + 1)) => P.coeff i) ((Finite.pi fun _ => h).subset
@@ -179,14 +179,14 @@ theorem adjugateTracePairing (d : ℕ) (W : ℕ → Set (ℝ × ℝ)) (fin : ∀
       simpa using cl _ _ (m.2 (k + 1)) _ (mono (Nat.zero_le _) (nat _ (l.trans m.1))) _ (z _) _ (z _)
     · rw [coeff_eq_zero_of_natDegree_lt l, zero_mul]; exact z _
   obtain ⟨b', h⟩ := F.level2 (forall_mem_image.2 fun P m => forall_mem_image.2 fun Q n q0 x x' a a' => by
-    have hrZeroCond : Q.eval (x, x') = 0 := Prod.ext ((ev Q x x').1.symm.trans a) ((ev Q x x').2.symm.trans a')
+    have hQEval : Q.eval (x, x') = 0 := Prod.ext ((ev Q x x').1.symm.trans a) ((ev Q x x').2.symm.trans a')
     have s := sg _ (top _ (n.2 Q.natDegree))
     have c : (Q.coeff Q.natDegree).1 ≠ 0 := fun e => q0 (by
       rw [leadingCoeff_eq_zero.1 (Prod.ext e ((budget s).1 e) : Q.leadingCoeff = 0), Polynomial.map_zero])
     have dq : (Q.map (.fst ℝ ℝ)).degree = Q.natDegree := (degree_map_eq_of_leadingCoeff_ne_zero _ c).trans
       (degree_eq_natDegree fun e => q0 (by rw [e, Polynomial.map_zero]))
     have i0 : 0 < Q.natDegree := Nat.pos_of_ne_zero fun e => c (by
-      rw [eq_C_of_natDegree_eq_zero e, eval_C] at hrZeroCond; rw [e, hrZeroCond]; rfl)
+      rw [eq_C_of_natDegree_eq_zero e, eval_C] at hQEval; rw [e, hQEval]; rfl)
     rcases lt_or_ge P.natDegree Q.natDegree with l | l
     · exact ⟨_, ⟨P, m, rfl⟩, dq ▸ (degree_map_le.trans degree_le_natDegree).trans_lt (by exact_mod_cast l), id⟩
     have red : ∀ j μ (P : (ℝ × ℝ)[X]), (∀ k, Q.coeff k ∈ W μ) → (∀ k, P.coeff k ∈ W μ) → (∀ k, Q.natDegree + j ≤ k → P.coeff k = 0) →
@@ -204,12 +204,12 @@ theorem adjugateTracePairing (d : ℕ) (W : ℕ → Set (ℝ × ℝ)) (fin : ∀
             rcases l.eq_or_lt with rfl | l
             · rw [Nat.add_sub_cancel, mul_comm, sub_self]
             · rw [e k l, coeff_eq_zero_of_natDegree_lt (p := Q) (n := k - j) (by omega), mul_zero, mul_zero, sub_self]
-        exact ⟨r, by rwa [add_comm j, ← add_assoc], r2, by simp [hImageEq2, hrZeroCond, pow_succ, mul_assoc]⟩
+        exact ⟨r, by rwa [add_comm j, ← add_assoc], r2, by simp [hImageEq2, hQEval, pow_succ, mul_assoc]⟩
     obtain ⟨r, r1, r2, hImageEq2⟩ := red (d + 1) _ P n.2 (fun k => mono (Nat.mul_le_mul_right _ (by omega)) (m.2 k))
       fun k l => coeff_eq_zero_of_natDegree_lt (m.1.trans_lt (by omega))
-    have evalFour : r.natDegree < Q.natDegree := (natDegree_le_iff_coeff_eq_zero.2 fun k l => r2 k (by omega)).trans_lt (Nat.sub_one_lt i0.ne')
-    refine ⟨_, ⟨r, ⟨evalFour.le.trans n.1, fun k => up _ _ _ evalFour n.1 le_rfl (r1 k)⟩, rfl⟩,
-      dq ▸ (degree_map_le.trans degree_le_natDegree).trans_lt (by exact_mod_cast evalFour), fun e => ?_⟩
+    have hDegLt : r.natDegree < Q.natDegree := (natDegree_le_iff_coeff_eq_zero.2 fun k l => r2 k (by omega)).trans_lt (Nat.sub_one_lt i0.ne')
+    refine ⟨_, ⟨r, ⟨hDegLt.le.trans n.1, fun k => up _ _ _ hDegLt n.1 le_rfl (r1 k)⟩, rfl⟩,
+      dq ▸ (degree_map_le.trans degree_le_natDegree).trans_lt (by exact_mod_cast hDegLt), fun e => ?_⟩
     simp only [(ev _ x x').1, (ev _ x x').2, hImageEq2, Prod.fst_mul, Prod.snd_mul, Prod.pow_fst, Prod.pow_snd, sign_mul, sign_pow, ← s] at e ⊢
     exact mul_left_cancel₀ (pow_ne_zero _ (sign_ne_zero.2 c)) e) (d + 1) b
   refine ⟨b', fun P l m => ?_⟩
@@ -220,14 +220,14 @@ theorem hermitianDomain2 {ι : Type} {s : Finset ι} {c v : ι → ℝ} {M B : �
     (b : ∀ j, |c j| ≤ M) (l : 1 ≤ M * |c i|) (k : s.card * (M * M) < B) : sign (∑ j ∈ s, c j * v j) = sign (c i) := by
   classical
   have M0 := (abs_nonneg _).trans (b i)
-  have importedConstantZero : 0 < B := lt_of_le_of_lt (by positivity) k
+  have hBPos : 0 < B := lt_of_le_of_lt (by positivity) k
   have : |∑ j ∈ s.erase i, c j * v j| < |c i| * v i := by
     refine ((Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_card_nsmul _ _ (M * (v i / B)) fun j n => ?_).trans
-      (nsmul_le_nsmul_left (mul_nonneg M0 (div_pos (v0 i) importedConstantZero).le) Finset.card_erase_le))).trans_lt ?_
+      (nsmul_le_nsmul_left (mul_nonneg M0 (div_pos (v0 i) hBPos).le) Finset.card_erase_le))).trans_lt ?_
     · rw [abs_mul, abs_of_pos (v0 j)]
-      exact mul_le_mul (b j) ((le_div_iff₀' importedConstantZero).2 (h j (Finset.mem_of_mem_erase n) (Finset.ne_of_mem_erase n))) (v0 j).le M0
+      exact mul_le_mul (b j) ((le_div_iff₀' hBPos).2 (h j (Finset.mem_of_mem_erase n) (Finset.ne_of_mem_erase n))) (v0 j).le M0
     · have c0 : 0 < |c i| := abs_pos.2 fun e => by rw [e] at l; norm_num at l
-      rw [nsmul_eq_mul, ← mul_assoc, ← mul_div_assoc, div_lt_iff₀ importedConstantZero, mul_right_comm |c i|]
+      rw [nsmul_eq_mul, ← mul_assoc, ← mul_div_assoc, div_lt_iff₀ hBPos, mul_right_comm |c i|]
       refine mul_lt_mul_of_pos_right (lt_of_le_of_lt ?_ (mul_lt_mul_of_pos_left k c0)) (v0 i)
       nlinarith [mul_le_mul_of_nonneg_left l (mul_nonneg s.card.cast_nonneg M0)]
   rw [← Finset.add_sum_erase _ _ m]

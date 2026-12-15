@@ -82,26 +82,26 @@ theorem IsTriangularReduced.explicit_comparison_bounds {g : ℕ} {Y : Matrix (Fi
   set K : ℝ := B ^ g with hK
   have hK0 : 0 ≤ K := pow_nonneg hB0.le g
   set T : ℝ := ((g : ℝ) + 1) ^ 2 * ((2 : ℝ) ^ g) ^ 2 * (K + 1) with hT
-  have hT0 : 0 < T := by positivity
+  have hTPos : 0 < T := by positivity
   have hg0 : (0 : ℝ) ≤ g := Nat.cast_nonneg g
   have hA1 : (1 : ℝ) ≤ 2 ^ g := one_le_pow₀ (by norm_num)
   have hA2 : (2 : ℝ) ^ g ≤ ((2 : ℝ) ^ g) ^ 2 := by nlinarith
   have hg1 : (g : ℝ) ≤ ((g : ℝ) + 1) ^ 2 := by nlinarith
   have hg2 : (g : ℝ) ^ 2 ≤ ((g : ℝ) + 1) ^ 2 := by nlinarith
-  have hCountBound : (g : ℝ) * ((2 : ℝ) ^ g) ^ 2 ≤ T := by
+  have hGPowSqLeT : (g : ℝ) * ((2 : ℝ) ^ g) ^ 2 ≤ T := by
     calc (g : ℝ) * ((2 : ℝ) ^ g) ^ 2 = (g : ℝ) * ((2 : ℝ) ^ g) ^ 2 * 1 := (mul_one _).symm
       _ ≤ ((g : ℝ) + 1) ^ 2 * ((2 : ℝ) ^ g) ^ 2 * (K + 1) :=
         mul_le_mul (mul_le_mul_of_nonneg_right hg1 (by positivity)) (by linarith) zero_le_one
           (by positivity)
-  have hStepAux3 : (g : ℝ) * 2 ^ g ≤ T :=
-    (mul_le_mul_of_nonneg_left hA2 hg0).trans hCountBound
-  have hBoundAux4 : (g : ℝ) ^ 2 * 2 ^ g * K ≤ T :=
+  have hGPowLeT : (g : ℝ) * 2 ^ g ≤ T :=
+    (mul_le_mul_of_nonneg_left hA2 hg0).trans hGPowSqLeT
+  have hGSqPowKLeT : (g : ℝ) ^ 2 * 2 ^ g * K ≤ T :=
     mul_le_mul (mul_le_mul hg2 hA2 (by positivity) (by positivity)) (by linarith) hK0
       (by positivity)
   have key : ∀ M X Z : ℝ, 0 ≤ Z → M ≤ T → X ≤ M * Z → 1 / T * X ≤ Z := by
-    intro M X Z hDataZ hMLe hX
-    rw [div_mul_eq_mul_div, one_mul, div_le_iff₀ hT0]
-    nlinarith [mul_le_mul_of_nonneg_right hMLe hDataZ]
+    intro M X Z hMBound hZBound hX
+    rw [div_mul_eq_mul_div, one_mul, div_le_iff₀ hTPos]
+    nlinarith [mul_le_mul_of_nonneg_right hZBound hMBound]
   have hcast : (reductionBound2 g : ℝ) = T := by
     have h4 : (4 : ℝ) ^ g = ((2 : ℝ) ^ g) ^ 2 := by
       rw [← pow_mul, mul_comm, pow_mul]
@@ -110,8 +110,8 @@ theorem IsTriangularReduced.explicit_comparison_bounds {g : ℕ} {Y : Matrix (Fi
     push_cast
     rw [h4]
   rw [hcast]
-  obtain ⟨N, d, hN1, hNBound, hNh, hd, hs, hY⟩ := hIndexJ
-  have hGeom2 := diagonal_ratio_le_two_pow_dim hd hs
+  obtain ⟨N, d, hN1, hNProp, hNBound2, hd, hs, hY⟩ := hIndexJ
+  have hDStep := diagonal_ratio_le_two_pow_dim hd hs
   have hentry : ∀ i j, Y i j = ∑ k, N k i * d k * N k j := by
     intro i j
     rw [hY]
@@ -119,11 +119,11 @@ theorem IsTriangularReduced.explicit_comparison_bounds {g : ℕ} {Y : Matrix (Fi
   have habs : ∀ k j, |N k j| ≤ 1 := by
     intro k j
     rcases lt_trichotomy k j with h | h | h
-    · linarith [hNh k j h]
+    · linarith [hNBound2 k j h]
     · subst h
       simp [hN1]
-    · simp [hNBound k j h]
-  have hPointwise : ∀ i j k, |N k i * d k * N k j| ≤ 2 ^ g * d i := by
+    · simp [hNProp k j h]
+  have hAbsTermLe : ∀ i j k, |N k i * d k * N k j| ≤ 2 ^ g * d i := by
     intro i j k
     rcases le_or_gt k i with h | h
     · rw [abs_mul, abs_mul, abs_of_pos (hd k)]
@@ -131,8 +131,8 @@ theorem IsTriangularReduced.explicit_comparison_bounds {g : ℕ} {Y : Matrix (Fi
         _ ≤ d k * 1 :=
           mul_le_mul_of_nonneg_left ((mul_le_mul (habs k i) (habs k j) (abs_nonneg _) zero_le_one).trans_eq (one_mul 1)) (hd k).le
         _ = d k := mul_one _
-        _ ≤ 2 ^ g * d i := hGeom2 k i h
-    · rw [hNBound k i h, zero_mul, zero_mul, abs_zero]
+        _ ≤ 2 ^ g * d i := hDStep k i h
+    · rw [hNProp k i h, zero_mul, zero_mul, abs_zero]
       exact (mul_pos (by positivity) (hd i)).le
   have hDiagLower4 : ∀ i, d i ≤ Y i i := by
     intro i
@@ -144,7 +144,7 @@ theorem IsTriangularReduced.explicit_comparison_bounds {g : ℕ} {Y : Matrix (Fi
     intro j
     rw [hentry]
     calc ∑ k, N k j * d k * N k j ≤ ∑ _k : Fin g, 2 ^ g * d j :=
-          Finset.sum_le_sum fun k _ => (le_abs_self _).trans (hPointwise j j k)
+          Finset.sum_le_sum fun k _ => (le_abs_self _).trans (hAbsTermLe j j k)
       _ = g * 2 ^ g * d j := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
@@ -152,7 +152,7 @@ theorem IsTriangularReduced.explicit_comparison_bounds {g : ℕ} {Y : Matrix (Fi
     intro i j
     rw [hentry]
     calc |∑ k, N k i * d k * N k j| ≤ ∑ k, |N k i * d k * N k j| := Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ _k : Fin g, 2 ^ g * d i := Finset.sum_le_sum fun k _ => hPointwise i j k
+      _ ≤ ∑ _k : Fin g, 2 ^ g * d i := Finset.sum_le_sum fun k _ => hAbsTermLe i j k
       _ = g * 2 ^ g * d i := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
@@ -160,10 +160,10 @@ theorem IsTriangularReduced.explicit_comparison_bounds {g : ℕ} {Y : Matrix (Fi
   · rw [hY, quadratic_form_eq_weighted_squares, ← hY]
     set Q := ∑ k, d k * (N *ᵥ x) k ^ 2 with hQ
     have hQNonneg : 0 ≤ Q := Finset.sum_nonneg fun k _ => mul_nonneg (hd k).le (sq_nonneg _)
-    have hValLe : ∀ j, d j * (N *ᵥ x) j ^ 2 ≤ Q := fun j =>
+    have hTermLeQ : ∀ j, d j * (N *ᵥ x) j ^ 2 ≤ Q := fun j =>
       Finset.single_le_sum (f := fun k => d k * (N *ᵥ x) k ^ 2)
         (fun k _ => mul_nonneg (hd k).le (sq_nonneg _)) (Finset.mem_univ j)
-    have hExp : ∀ j, (N *ᵥ x) j = x j + ∑ m ∈ Finset.univ.filter (fun m => j < m), N j m * x m := by
+    have hMulVecEq : ∀ j, (N *ᵥ x) j = x j + ∑ m ∈ Finset.univ.filter (fun m => j < m), N j m * x m := by
       intro j
       have hsplit : ∀ m, N j m * x m =
           (if j = m then x m else 0) + (if j < m then N j m * x m else 0) := by
@@ -172,12 +172,12 @@ theorem IsTriangularReduced.explicit_comparison_bounds {g : ℕ} {Y : Matrix (Fi
         · simp [h, h.ne]
         · subst h
           simp [hN1]
-        · simp [h.ne', not_lt.2 h.le, hNBound j m h]
+        · simp [h.ne', not_lt.2 h.le, hNProp j m h]
       rw [Finset.sum_filter]
       change ∑ m, N j m * x m = _
       rw [Finset.sum_congr rfl (fun m _ => hsplit m), Finset.sum_add_distrib, Finset.sum_ite_eq]
       simp
-    have derivation_triangular_induction : ∀ n : ℕ, ∀ j : Fin g, g ≤ (j : ℕ) + n → d j * x j ^ 2 ≤ B ^ n * Q := by
+    have hIndBound : ∀ n : ℕ, ∀ j : Fin g, g ≤ (j : ℕ) + n → d j * x j ^ 2 ≤ B ^ n * Q := by
       intro n
       induction n with
       | zero =>
@@ -188,12 +188,12 @@ theorem IsTriangularReduced.explicit_comparison_bounds {g : ℕ} {Y : Matrix (Fi
         intro j hj
         set F := Finset.univ.filter (fun m : Fin g => j < m) with hF
         set S := ∑ m ∈ F, N j m * x m with hS
-        have hxj : x j = (N *ᵥ x) j - S := by rw [hExp j]; ring
-        have hCardEq6 : (F.card : ℝ) ≤ g := by
+        have hxj : x j = (N *ᵥ x) j - S := by rw [hMulVecEq j]; ring
+        have hFCardLe : (F.card : ℝ) ≤ g := by
           have := Finset.card_filter_le (Finset.univ : Finset (Fin g)) (fun m => j < m)
           rw [Finset.card_univ, Fintype.card_fin] at this
           exact_mod_cast this
-        have hB5 : 0 ≤ B ^ n := pow_nonneg hB0.le n
+        have hBPowNonneg : 0 ≤ B ^ n := pow_nonneg hB0.le n
         have hmem : ∀ m ∈ F, d j * (N j m * x m) ^ 2 ≤ 2 ^ g * B ^ n * Q := by
           intro m hm
           have hjm : j < m := (Finset.mem_filter.1 hm).2
@@ -201,7 +201,7 @@ theorem IsTriangularReduced.explicit_comparison_bounds {g : ℕ} {Y : Matrix (Fi
             rw [← sq_abs]
             nlinarith [habs j m, abs_nonneg (N j m)]
           have h2 := ih m (by have : (j : ℕ) < m := hjm; omega)
-          have h3 := hGeom2 j m hjm.le
+          have h3 := hDStep j m hjm.le
           calc d j * (N j m * x m) ^ 2 = N j m ^ 2 * (d j * x m ^ 2) := by ring
             _ ≤ 1 * (d j * x m ^ 2) :=
               mul_le_mul_of_nonneg_right h1 (mul_nonneg (hd j).le (sq_nonneg _))
@@ -224,7 +224,7 @@ theorem IsTriangularReduced.explicit_comparison_bounds {g : ℕ} {Y : Matrix (Fi
                 mul_le_mul_of_nonneg_left hsum (Nat.cast_nonneg _)
             _ ≤ g * (g * (2 ^ g * B ^ n * Q)) := by
                 have hF0 : (0 : ℝ) ≤ F.card := Nat.cast_nonneg _
-                exact mul_le_mul hCardEq6 (mul_le_mul_of_nonneg_right hCardEq6 hP)
+                exact mul_le_mul hFCardLe (mul_le_mul_of_nonneg_right hFCardLe hP)
                   (mul_nonneg hF0 hP) hg0
             _ = (g : ℝ) ^ 2 * (2 ^ g * B ^ n * Q) := by ring
         have hsq : d j * x j ^ 2 ≤ 2 * (d j * (N *ᵥ x) j ^ 2) + 2 * (d j * S ^ 2) := by
@@ -233,29 +233,29 @@ theorem IsTriangularReduced.explicit_comparison_bounds {g : ℕ} {Y : Matrix (Fi
           have := mul_nonneg (hd j).le (sq_nonneg ((N *ᵥ x) j + S))
           rw [hxj]
           linarith
-        have hQRelation : Q ≤ B ^ n * Q := le_mul_of_one_le_left hQNonneg (one_le_pow₀ hB1)
+        have hQLeBPowQ : Q ≤ B ^ n * Q := le_mul_of_one_le_left hQNonneg (one_le_pow₀ hB1)
         calc d j * x j ^ 2 ≤ 2 * Q + 2 * ((g : ℝ) ^ 2 * (2 ^ g * B ^ n * Q)) := by
-              linarith [hValLe j]
+              linarith [hTermLeQ j]
           _ ≤ 2 * (B ^ n * Q) + 2 * ((g : ℝ) ^ 2 * (2 ^ g * B ^ n * Q)) := by linarith
           _ = B ^ (n + 1) * Q := by rw [pow_succ, hB]; ring
-    have imported_bound_spec : ∀ j, d j * x j ^ 2 ≤ K * Q := fun j => derivation_triangular_induction g j (by omega)
-    apply key ((g : ℝ) ^ 2 * 2 ^ g * K) _ _ hQNonneg hBoundAux4
+    have hCoordLeKQ : ∀ j, d j * x j ^ 2 ≤ K * Q := fun j => hIndBound g j (by omega)
+    apply key ((g : ℝ) ^ 2 * 2 ^ g * K) _ _ hQNonneg hGSqPowKLeT
     calc ∑ j, Y j j * x j ^ 2 ≤ ∑ j : Fin g, (g * 2 ^ g) * (d j * x j ^ 2) :=
           Finset.sum_le_sum fun j _ =>
             (mul_le_mul_of_nonneg_right (hDiagUpper j) (sq_nonneg (x j))).trans_eq (by ring)
       _ ≤ ∑ _j : Fin g, (g * 2 ^ g) * (K * Q) :=
-          Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (imported_bound_spec j) (by positivity)
+          Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (hCoordLeKQ j) (by positivity)
       _ = (g : ℝ) ^ 2 * 2 ^ g * K * Q := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
           ring
-  · apply key ((g : ℝ) * ((2 : ℝ) ^ g) ^ 2) _ _ (by linarith [hDiagLower4 j, hd j]) hCountBound
+  · apply key ((g : ℝ) * ((2 : ℝ) ^ g) ^ 2) _ _ (by linarith [hDiagLower4 j, hd j]) hGPowSqLeT
     calc Y i i ≤ g * 2 ^ g * d i := hDiagUpper i
-      _ ≤ g * 2 ^ g * (2 ^ g * d j) := mul_le_mul_of_nonneg_left (hGeom2 i j hij) (by positivity)
+      _ ≤ g * 2 ^ g * (2 ^ g * d j) := mul_le_mul_of_nonneg_left (hDStep i j hij) (by positivity)
       _ ≤ g * 2 ^ g * (2 ^ g * Y j j) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hDiagLower4 j) (by positivity))
             (by positivity)
       _ = g * ((2 : ℝ) ^ g) ^ 2 * Y j j := by ring
-  · apply key ((g : ℝ) * 2 ^ g) _ _ (by linarith [hDiagLower4 i, hd i]) hStepAux3
+  · apply key ((g : ℝ) * 2 ^ g) _ _ (by linarith [hDiagLower4 i, hd i]) hGPowLeT
     calc |Y i j| ≤ g * 2 ^ g * d i := hoff i j
       _ ≤ g * 2 ^ g * Y i i := mul_le_mul_of_nonneg_left (hDiagLower4 i) (by positivity)
 

@@ -1,0 +1,124 @@
+/- Reading edition
+Bounds orders of sections and polynomial evaluations, establishes a valuation identity on
+overlapping good charts, and deduces integrality from nonnegative orders after scalar
+extension.
+-/
+
+module
+public import P.Arithmetic.P.PoleBoundsForFrameSections
+public import P.Arithmetic.C.ChartPoleDivisorsAndDerivativeSections
+public import P.Arithmetic.P.PlaneModelsWithWeightedDegree
+public import P.Arithmetic.D.DifferentialDivisorParameterChange
+
+@[expose] public section
+
+noncomputable section
+
+open Polynomial IntermediateField Module coordinateData.V FunctionFields
+open scoped Polynomial.Bivariate
+
+namespace ArithmeticCore.FrobeniusProjectiveFiltration
+
+section Closed
+
+variable {k L : Type} [Field k] [IsAlgClosed k] [Field L] [Algebra k L] [hasGraphSizeBound k L]
+
+omit [IsAlgClosed k] [hasGraphSizeBound k L] in
+theorem Place2.order_div7 (P : Place2 k L) {f g : L} (hf : f ≠ 0) (hg : g ≠ 0) : P.ord2 (f / g) = P.ord2 f - P.ord2 g := by
+  rw [div_eq_mul_inv, P.order_mul3 hf (inv_ne_zero hg), ← zpow_neg_one, Place2.order_zpow2]
+  ring
+
+omit [IsAlgClosed k] [hasGraphSizeBound k L] in
+theorem Place2.order_pow13 (P : Place2 k L) (f : L) (m : ℕ) : P.ord2 (f ^ m) = m * P.ord2 f := by
+  rw [← zpow_natCast, Place2.order_zpow2]
+
+omit [IsAlgClosed k] [hasGraphSizeBound k L] in
+theorem coeff_le_degree_of_nonneg {D : Divisor3 k L} (hD : 0 ≤ D) (P : Place2 k L) : D P ≤ D.degree := by
+  classical
+  rw [Finsupp.degree_apply]
+  by_cases hP : P ∈ D.support
+  · exact Finset.single_le_sum (fun Q _ => hD Q) hP
+  · rw [Finsupp.notMem_support_iff.1 hP]
+    exact Finset.sum_nonneg fun Q _ => hD Q
+
+theorem order_le_degree_of_mem_riemannRoch {D : Divisor3 k L} (hD : 0 ≤ D) {f : L} (hf : f ≠ 0) (h : f ∈ combinedStageValue D) (P : Place2 k L) :
+    P.ord2 f ≤ D.degree := by
+  have h0 := coeff_le_degree_of_nonneg ((mem_riemann_roch_iff_effective hf).1 h) P
+  rw [map_add, degree_principal_divisor, zero_add, Finsupp.add_apply, principal_divisor_apply] at h0
+  have h1 : 0 ≤ D P := by simpa using hD P
+  linarith
+
+theorem eval_order_le_degree_mul_finrank {x y : L} (hx : Transcendental k x) (hy : y ∈ combinedStageValue (principalDivisorOfFunction k x)⁻) {m : ℕ} {q : k[X][Y]}
+    (hq : TotalDegreeLE m q) (h0 : aevalAeval x y q ≠ 0) (P : Place2 k L) :
+    P.ord2 (aevalAeval x y q) ≤ m * finrank k⟮x⟯ L := by
+  have h := order_le_degree_of_mem_riemannRoch (smul_nonneg (Int.natCast_nonneg m) (negPart_nonneg _)) h0
+    (aevalAeval_mem_weighted_space hx.ne_zero hy hq) P
+  rwa [map_zsmul, degree_pole_divisor_eq_finrank hx, smul_eq_mul] at h
+
+theorem chart_transition_valuation_eq_one {A : Divisor3 k L} {s s' : Fin 3 → L} {G G' : k[X][Y]} (h : IsSeparatingPlaneChart A s G)
+    (h' : IsSeparatingPlaneChart A s' G') {P : Place2 k L} (hP : IsRegularChartAt (chartX s) (chartY s) G P)
+    (hP' : IsRegularChartAt (chartX s') (chartY s') G' P) :
+    P.1 (aevalAeval (chartX s) (chartY s) (derivative G) *
+      (s' 0 / s 0 * aevalAeval (chartX s) (chartY s) (derivative G)) ^ 2 * derivWithRespectTo k (chartX s) (chartX s')) = 1 := by
+  have e0 := (h.valuation_le_one_iff_nonvanishing P).1 hP.1
+  have hNormEq17 := (h'.valuation_le_one_iff_nonvanishing P).1 hP'.1
+  have hr : P.1 (s' 0 / s 0) = 1 := by
+    rw [map_div₀, e0, hNormEq17]
+    exact div_self WithZero.exp_ne_zero
+  have hsep := h.is_separating_parameter2
+  have hDerivNe3 := h'.is_separating_parameter2
+  have one_le_I_one := hP.differentialOrder_eq_zero h.importedPlaneHeightTheorem.monic h.importedPlaneHeightTheorem.aeval_eq_zero h.importedPlaneHeightTheorem.adjoin_eq_top2
+  have three_le_two_pow_I_one := hP'.differentialOrder_eq_zero h'.importedPlaneHeightTheorem.monic h'.importedPlaneHeightTheorem.aeval_eq_zero h'.importedPlaneHeightTheorem.adjoin_eq_top2
+  have u1 := right_ne_zero_of_mul_eq_one (differential_mul_reciprocal_eq_one hsep P)
+  have hLeMul3 := right_ne_zero_of_mul_eq_one (differential_mul_reciprocal_eq_one hDerivNe3 P)
+  have hc := normalized_deriv_chain_rule (uniformizer_is_separating P) hsep (chartX s')
+  have hNonzero : derivWithRespectTo k (chartX s) (chartX s') ≠ 0 := fun h0 => hLeMul3 (by rw [hc, h0, mul_zero])
+  have ho := P.order_mul3 u1 hNonzero
+  rw [← hc] at ho
+  unfold differentialOrder at one_le_I_one three_le_two_pow_I_one
+  have hd : P.1 (derivWithRespectTo k (chartX s) (chartX s')) = 1 := by
+    rw [P.v_eq_sum_V hNonzero, show P.ord2 (derivWithRespectTo k (chartX s) (chartX s')) = 0 by omega, neg_zero, WithZero.exp_zero]
+  rw [map_mul, map_mul, map_pow, map_mul, hP.2, hr, hd]
+  simp
+
+end Closed
+
+section Descent
+
+variable {F K : Type} (k L : Type) [Field F] [Field K] [Field k] [Field L] [Algebra F K] [Algebra F k]
+  [Algebra K L] [Algebra k L] [Algebra F L] [IsScalarTower F K L] [IsScalarTower F k L] [IsAlgClosed k] [hasGraphSizeBound k L]
+  [Algebra.IsPushout F K k L] [IsGalois F k] [CharZero F]
+
+private theorem is_integral_of_monic_of_integral_coeffs {R E : Type*} [CommRing R] [Field E] [Algebra R E] {p : E[X]}
+    (hp : p.Monic) (hc : ∀ i, IsIntegral R (p.coeff i)) {v : E} (hWitness : p.eval₂ (RingHom.id E) v = 0) :
+    IsIntegral R v := by
+  obtain ⟨q, hq, -, mul_le_shifted_ack_pow⟩ := lifts_and_natDegree_eq_and_monic (f := algebraMap (integralClosure R E) E)
+    ((lifts_iff_coeff_lifts p).2 fun n => ⟨⟨_, hc n⟩, rfl⟩) hp
+  rw [← hq, eval₂_map, RingHom.id_comp] at hWitness
+  exact isIntegral_trans v ⟨q, mul_le_shifted_ack_pow, hWitness⟩
+
+theorem integral_of_nonneg_orders_base_change {z u : K} (hz : Transcendental F z)
+    (h : ∀ P : Place2 k L, 0 ≤ P.ord2 (algebraMap K L z) → 0 ≤ P.ord2 (algebraMap K L u)) :
+    IsIntegral (Algebra.adjoin F {z}) u := by
+  set R := Algebra.adjoin F {z}
+  have hR : ∀ y ∈ Algebra.adjoin k {algebraMap K L z}, IsIntegral R y := by
+    intro y hy
+    induction hy using Algebra.adjoin_induction with
+    | mem y hy =>
+      rw [Set.mem_singleton_iff.1 hy]
+      exact isIntegral_algebraMap (R := R) (x := (⟨z, Algebra.self_mem_adjoin_singleton F z⟩ : R))
+    | algebraMap c =>
+      exact ((Algebra.IsIntegral.isIntegral (R := F) c).map (IsScalarTower.toAlgHom F k L)).tower_top
+    | add _ _ _ _ h1 h2 => exact h1.add h2
+    | mul _ _ _ _ h1 h2 => exact h1.mul h2
+  obtain ⟨p, pm, hp⟩ := (integral_iff_nonnegative_orders (separating_of_transcendental_map k L hz) _).2 h
+  have hu : IsIntegral R (algebraMap K L u) :=
+    is_integral_of_monic_of_integral_coeffs
+      (pm.map (algebraMap (Algebra.adjoin k {algebraMap K L z}) L))
+      (fun i => by rw [coeff_map]; exact hR (p.coeff i : L) (p.coeff i).2)
+      (by rw [eval₂_map, RingHom.id_comp]; exact hp)
+  exact (isIntegral_algHom_iff (IsScalarTower.toAlgHom R K L) (algebraMap K L).injective).1 hu
+
+end Descent
+
+end ArithmeticCore.FrobeniusProjectiveFiltration

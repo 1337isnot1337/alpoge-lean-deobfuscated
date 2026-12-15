@@ -213,12 +213,12 @@ theorem exists_finite_irreducibility_data {G : k[X][Y]} (hm : G.Monic) (hG : Irr
     exact this
   have hHarmonic2 : (G'.map (mapRingHom r)).Monic := hGPrimeMonic.map _
   have hHDegree : (G'.map (mapRingHom r)).natDegree = n := by rw [hGPrimeMonic.natDegree_map, hdeg]
-  have hnNonneg : n ≠ 0 := by
+  have hnNe : n ≠ 0 := by
     intro h0
     have h1 : G = 1 := (Polynomial.Monic.natDegree_eq_zero hm).mp (hn.trans h0)
     exact not_irreducible_one (h1 ▸ hG)
   rw [hHarmonic2.irreducible_iff_natDegree]
-  refine ⟨fun h1 => hnNonneg (by rw [← hHDegree, h1, natDegree_one]), fun f g hf hg hfg => ?_⟩
+  refine ⟨fun h1 => hnNe (by rw [← hHDegree, h1, natDegree_one]), fun f g hf hg hfg => ?_⟩
   by_contra hNonzero
   push Not at hNonzero
   have hfd : f.natDegree + g.natDegree = n := by rw [← hHDegree, ← hfg, hf.natDegree_mul hg]

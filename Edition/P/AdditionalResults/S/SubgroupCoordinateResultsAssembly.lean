@@ -1,0 +1,27 @@
+/- Reading edition
+Assembles nonvanishing, growth, determination by data and derivation formulas for subgroup
+coordinates by applying general arguments to the proved cubic identity, decomposition and
+affine rigidity results.
+-/
+
+import Mathlib
+import P.AdditionalResults.S.ShiftedXTranslationSumFormulas
+import P.AdditionalResults.S.ShiftedXCubicIdentityProof
+import P.AdditionalResults.A.AffineImageRigidityProof
+import P.AdditionalResults.S.ShiftedXDegreeAndDeterminationArguments
+import P.AdditionalResults.S.SubgroupCoordinateDerivationAssembly
+
+set_option autoImplicit false
+set_option maxSynthPendingDepth 3
+
+namespace CyclicIsogenyBounds.V
+
+theorem coordinates_nonvanishing_proof : CyclicIsogenyBounds.V.JacobianDropOnSurfaces := CyclicIsogenyBounds.V.CoordinateDetermination.nonvanishing_of_cubic_identity CyclicIsogenyBounds.V.shiftedX_cubic_identity_proof
+
+theorem subgroup_coordinate_growth_proof : CyclicIsogenyBounds.V.SubgroupCoordinateGrowth := CyclicIsogenyBounds.V.CoordinateDetermination.coordinate_growth_of_cubic_identity CyclicIsogenyBounds.V.shiftedX_cubic_identity_proof
+
+theorem subgroup_determined_by_data_proof : CyclicIsogenyBounds.V.SubgroupDeterminedByData := CyclicIsogenyBounds.V.CoordinateDetermination.subgroup_determined_of_identities CyclicIsogenyBounds.V.normalized_shiftedX_decomposition_proof CyclicIsogenyBounds.V.shiftedX_cubic_identity_proof CyclicIsogenyBounds.V.affine_image_rigidity_proof
+
+theorem subgroup_coordinate_derivation_proof : CyclicIsogenyBounds.V.SubgroupCoordinateDerivation := CyclicIsogenyBounds.V.RatFuncDerivations.coordinate_derivation_of_identities CyclicIsogenyBounds.V.normalized_cubic_identity_proof coordinates_nonvanishing_proof
+
+end CyclicIsogenyBounds.V

@@ -1,0 +1,32 @@
+/- Reading edition
+Combines auxiliary arithmetic estimates to establish a lattice convolution bound relating
+local logarithmic sums to the norm of an algebraic integer.
+-/
+
+module
+public import P.Arithmetic.L.LogarithmicProductFormula
+public import P.Arithmetic.I.InfinitePlaceHeightEstimates
+public import P.Arithmetic.I.IdealNormViaFinitePlaceValuations
+public import P.Arithmetic.F.FinitePlaceExcessViaPrimaryParts
+public import P.Arithmetic.C.CommonDenominatorIdealBounds
+public import P.Arithmetic.S.SizedDenominatorFromIdealProof
+public import P.Arithmetic.S.SmallExcessDenominatorReductionProof
+public import P.Arithmetic.L.LatticeConvolutionQuotientBound
+public import P.Arithmetic.L.LatticeConvolutionResidueReduction
+public import P.Arithmetic.A.ArchimedeanConvolutionEstimates
+public import P.Arithmetic.L.LatticeConvolutionPlaceEstimates
+
+@[expose] public section
+
+noncomputable section
+namespace ArithmeticCore.V.QuotientClosure
+
+theorem lattice_convolution_of_arithmetic : latticeConvolutionReduction :=
+  ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution.lattice_convolution_reduction ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution.log_product_formula2 ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution.ideal_norm_finite_place_bound_holds
+    ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution.finite_place_excess_bound_holds ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution.height_and_frame_norm_properties
+    ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution.denominator_ideal_of_common_bound ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution.sized_denominator_from_ideal_holds
+    ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution.small_excess_denominator_reduction_holds ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution.quotient_bound_of_approximation
+    ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution.reduction_of_residue_bounds ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution.infinite_place_convolution_bound
+    ArithmeticCore.ExtendedVars.PeriodBounds.LatticeConvolution.assemble_lattice_convolution
+
+end ArithmeticCore.V.QuotientClosure

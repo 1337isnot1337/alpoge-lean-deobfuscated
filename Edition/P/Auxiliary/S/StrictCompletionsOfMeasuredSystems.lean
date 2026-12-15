@@ -58,7 +58,7 @@ theorem rel_sup_map_end_eq_comap (M : MeasuredSystem.{u} R) {ι : Type} [Fintype
 theorem rel_stack (M : MeasuredSystem.{u} R) {ι J : Type} [Fintype ι] [Fintype J] (A B : J → M.toSubmoduleModel.Sub ι) :
     M.rel (SubmoduleModel.Sub.stack A) (SubmoduleModel.Sub.stack B) = ∑ j, M.rel (A j) (B j) := MeasuredSystem2.rel_stack M A B
 theorem rel_replicate (M : MeasuredSystem.{u} R) {ι κ : Type} [Fintype ι] [Fintype κ] (A B : M.toSubmoduleModel.Sub κ) :
-    M.rel (A.importedIteratedJumpAckermannBound ι) (B.importedIteratedJumpAckermannBound ι) = Fintype.card ι * M.rel A B := MeasuredSystem2.rel_replicate M A B
+    M.rel (A.rowProductSubmodule ι) (B.rowProductSubmodule ι) = Fintype.card ι * M.rel A B := MeasuredSystem2.rel_replicate M A B
 theorem exists_dense_strict_completion (M : MeasuredSystem.{u} R) :
     ∃ (N : StrictMeasuredSystem.{u} R) (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel), SubmoduleModel.Hom.HasDenseRange (N := N.toMeasuredSystem) φ ∧
       ∀ ι [Fintype ι] (A B : M.toSubmoduleModel.Sub ι), N.rel (φ.app ι A) (φ.app ι B) = M.rel A B := MeasuredSystem2.exists_strict_preserving_rel M

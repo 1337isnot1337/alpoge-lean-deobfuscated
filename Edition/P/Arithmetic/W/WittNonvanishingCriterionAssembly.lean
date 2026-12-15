@@ -1,0 +1,30 @@
+/- Reading edition
+Combines the characteristic-polynomial degree bound and supporting Witt-lifting lemmas
+with an auxiliary criterion hypothesis to prove the prime Witt nonvanishing statement.
+-/
+
+import P.Arithmetic.W.WeightedBivariateDivisionBounds
+import P.Arithmetic.W.WeightedCharpolyDegreeBounds
+import P.Arithmetic.Q.QuotientCharpolysAndMultiplicationRank
+import P.Arithmetic.B.BoundedRemaindersFromRankEstimates
+import P.Arithmetic.C.CurveCongruenceDifferentialClosure
+import P.Arithmetic.C.CurveDifferentialNondivisibility
+import P.Arithmetic.W.WeightedRemaindersAndNormCongruences
+import P.Arithmetic.C.CoefficientDivisionAndReducedRepresentatives
+import P.Arithmetic.W.WittCarryAndWeightedPolynomialLifts
+import P.Arithmetic.D.DehomogenizationDerivAndLiftRelation
+import P.Arithmetic.D.DerivationProjectionIdealProperties
+import P.Arithmetic.W.WeightedHomogeneityOfWittProjection
+import P.Arithmetic.W.WeightedHomogeneousIdealMembership
+import P.Arithmetic.B.BivariateHomogeneousBezoutSplit
+import P.Arithmetic.H.HomogeneousNormAndRenamingAssembly
+
+namespace ArithmeticCore.D
+
+theorem witt_nonvanishing_of_aux_criterion (hGrowth : CurveRepresentationEstimate) : AuxPolynomialModPStatement :=
+  aux_poly_mod_p_of_components weighted_degree_arithmetic_bounds charpoly_coeff_degree_bound_holds orthonormalColumnBasis_holds (bounded_nondivisible_pair_of_rank orthonormalColumnBasis_holds) paired_congruence_closure differential_nondivisibility
+    (exists_pointwise_nonvanishing_pair_of_aux weighted_degree_arithmetic_bounds (bounded_nondivisible_pair_of_rank orthonormalColumnBasis_holds) paired_congruence_closure differential_nondivisibility) (reduced_rep_of_weighted_degree_laws weighted_degree_arithmetic_bounds) weighted_witt_lift_correction
+    (exists_lift_relation weighted_degree_arithmetic_bounds charpoly_coeff_degree_bound_holds) hGrowth iteratedDerivPow proj_weighted_homogeneous_holds weighted_homogeneous_ideal_mem_holds
+    homogeneous_bezout_decomp_holds arithmetic_reduction
+
+end ArithmeticCore.D

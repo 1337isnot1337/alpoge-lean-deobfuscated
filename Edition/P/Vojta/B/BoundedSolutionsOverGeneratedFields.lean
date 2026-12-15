@@ -79,7 +79,7 @@ theorem mem_span_of_intermediate_field_le {K : Type} [Field K] [CharZero K] {L F
   | add x y _ _ hx hy => exact add_mem hx hy
   | smul a x _ hx => exact Submodule.smul_mem _ (⟨a, h a.2⟩ : F) hx
 
-theorem exists_bounded_generated_solution (hG : Good G) (hResult2 : IndependentSectionsOfPeriodBounds G) (hCAux2 : BoundedLinearSystemSolution G)
+theorem exists_bounded_generated_solution (hG : Good G) (hResult2 : QuotientClosure G) (hCAux2 : BoundedLinearSystemSolution G)
     (E : IndependentParameterField) {g e : ℕ} {γ ι B Y : Type} [Fintype ι] (c : γ → E.K)
     (hc : ∀ i, AlgOfSize2 g E.y (c i)) (hControl4 : g ≤ e) (hι : Fintype.card ι ≤ e) (y₂ : Y → E.K)
     (hy₂ : AlgebraicIndependent (gen c) y₂) (R : Option ι → B → MvPolynomial (Y ⊕ γ) ℤ)

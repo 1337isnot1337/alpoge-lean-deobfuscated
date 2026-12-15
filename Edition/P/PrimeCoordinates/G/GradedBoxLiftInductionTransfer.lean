@@ -68,14 +68,14 @@ theorem _root_.ArithmeticCore.canTransfer.approximable_G_near_startRadius {j a c
 theorem _root_.ArithmeticCore.canTransfer.graded_approximation_succ (C₁ : ℝ) {j : ℕ} (hj : j < n) (a' : ℕ)
     [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] [ArithmeticCore.canTransfer.Control (C₁ : ℝ)] [ArithmeticCore.canTransfer.Control (C : ℝ)] (hCoeffAux3 : a' + 10 ≤ ArithmeticCore.canTransfer.logT.al) : ∃ a : ℕ, a = a' + 9 ∧ (∀ c : ℕ, c + 225 ≤ ArithmeticCore.canTransfer.logT.be → ∃ C' : ℕ, C' = c + 224 ∧ (
     ArithmeticCore.canTransfer.HasBoundedInputLifts d n C₀ (j + 1) a c → ArithmeticCore.canTransfer.HasLinearBoxLiftBound d n C₀ C₁ j a c → ArithmeticCore.canTransfer.HasLinearBoxLiftBound d n C₀ C₁ (j + 1) a' C')) := by
-  refine ⟨a' + 3 + 6, by omega, fun c hOffNe => ?_⟩
+  refine ⟨a' + 3 + 6, by omega, fun c hcBound => ?_⟩
   obtain ⟨c', hConstPos, hDouble⟩ := ArithmeticCore.canTransfer.approximable_levelStep_sub_inv (n := n) hA h₀ C₁ (κ := a' + 3) (by omega) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
-  obtain ⟨M, hConstantPos, hM⟩ := ArithmeticCore.canTransfer.exists_iteration_degree_exponent n h₀ C₁ c c' (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
-  refine ⟨M + 1, by omega, fun hT0 hT => ?_⟩
+  obtain ⟨M, hMBound, hM⟩ := ArithmeticCore.canTransfer.exists_iteration_degree_exponent n h₀ C₁ c c' (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  refine ⟨M + 1, by omega, fun horizon hT => ?_⟩
   filter_upwards [hDouble,
     hM,
     hT,
-    ArithmeticCore.canTransfer.approximable_G_near_startRadius (n := n) h₀ hj hT0 hA (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.canTransfer.approximable_G_near_startRadius (n := n) h₀ hj horizon hA (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_mul_J_le_geometric_growth C₁,
     ArithmeticCore.canTransfer.eventually_ceil_pow_bounds (κ := a' + 3) (by omega),
     ArithmeticCore.canTransfer.eventually_scaled_iteration_error_le (n := n) (Nat.zero_lt_of_lt hj) (a' + 3),
@@ -86,7 +86,7 @@ theorem _root_.ArithmeticCore.canTransfer.graded_approximation_succ (C₁ : ℝ)
     ArithmeticCore.canTransfer.eventually_size_and_log_bounds n (C₀ := C₀) (by omega),
     ArithmeticCore.canTransfer.eventually_scale_pos]
     with s hDouble ⟨hB, hM⟩ hT hbase hPos20 ⟨_, hk, hk'⟩ hStepDistLe productConfig ⟨σ, _⟩ hw ⟨pos, _⟩ ⟨hΔ, _⟩ ⟨ht, hLe3, _⟩ 𝒮 z hz hzJ
-  clear hCoeffAux3 hOffNe hConstPos hConstantPos
+  clear hCoeffAux3 hcBound hConstPos hMBound
   change 0 ≤ s.residueRatio at σ
   change s.t ^ (a' + 3) ≤ s.levelStepCount (a' + 3) at hk
   change (s.levelStepCount (a' + 3) : ℝ) ≤ _ at hk'

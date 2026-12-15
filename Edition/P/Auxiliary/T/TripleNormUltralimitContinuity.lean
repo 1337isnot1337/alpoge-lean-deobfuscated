@@ -27,7 +27,7 @@ theorem busemannSlope_lower_bound (hn : 0 < R.n) :
     ∀ ε > 0, ∃ x : S.X, dist x (S.K (Function.update Z α (𝔭.tripleForm (Z α) (Z γ))) w) ≤ ε ∧
       𝔭.depth R * (norm2 (S.K Z w) ^ 2 - (mass2 R.n S.κ (fun j => w (α, j)) - mass2 R.n S.κ fun j => w (γ, j))) + S.D x
         - S.D (S.K Z w) - ε ≤ 𝔭.depth R * S.exists_geometric_base_change.busemannSlope 𝔭 x (S.exists_geometric_base_change.ν 𝔭 (S.K Z w)) := by
-  intro σ _ _ Z z α γ w 𝔭 hNonzero hDataZ hz hPrime hw hL ε hε
+  intro σ _ _ Z z α γ w 𝔭 hPrimeData hZMem hz hGamma hw hL ε hε
   have hz' : ∀ᶠ i in (R.U : Filter ℕ), z γ i + Real.log (R.J i) ≤ z α i := by
     filter_upwards [hz, GrowthScale.tendsto_scale_atTop.eventually_ge_atTop 1] with i hi hIndexJ
     linarith [Real.log_nonneg hIndexJ]
@@ -43,7 +43,7 @@ theorem busemannSlope_lower_bound (hn : 0 < R.n) :
   rw [mul_zero] at tail'
   obtain ⟨a, ha₁, ha₂⟩ :=
     ((tail.eventually_le_const (half_pos hε)).and (tail'.eventually_le_const (half_pos hε))).exists
-  obtain ⟨x, controlled_approx_of_same_point, quadratic_budget_ineq⟩ := LocalHeightComparison.exists_power_series_correction (S := S) hn hNonzero hDataZ hz' hPrime hw hL k a
+  obtain ⟨x, controlled_approx_of_same_point, quadratic_budget_ineq⟩ := LocalHeightComparison.exists_power_series_correction (S := S) hn hPrimeData hZMem hz' hGamma hw hL k a
   rw [mul_div_assoc] at hk₂
   exact ⟨x, by linarith, le_trans (by linarith) quadratic_budget_ineq⟩
 

@@ -41,6 +41,17 @@ class RecoveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Import inventory"):
             self.lib.recover(self.module, {("a", self.module.original): ()})
 
+    def test_private_sources_are_references_not_additional_imports(self):
+        source = self.source + b"open private w000123 from\n  P.M00011 P.M00013 in\n"
+        other = edition.Module(("a", "b"), "P.M00013", "P.X.Other", ())
+        self.lib.by_name[other.reading] = other
+        for project in other.projects:
+            self.lib.by_source[project, other.original] = other
+        self.lib.hashes["a", self.module.original] = sha256(source).hexdigest()
+        self.module.path.write_bytes(self.draft + b"open private hLocal from\n  P.Base P.X.Other in\n")
+        graph = {(p, self.module.original): ((p, "P.M00011"),) for p in self.module.projects}
+        self.assertEqual(self.lib.recover(self.module, graph), source)
+
     def test_wrong_variant_even_when_import_spelling_matches(self):
         self.lib.by_source["b", "P.M00011"] = edition.Module(("b",), "P.M00011", "P.Other", ())
         with self.assertRaisesRegex(ValueError, "wrong version"):

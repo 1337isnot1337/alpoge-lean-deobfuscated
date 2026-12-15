@@ -1,7 +1,7 @@
 /- Reading edition
-Defines full Galois action on p-torsion of non-CM elliptic curves over number fields for
-primes avoiding the discriminant and exceeding an explicit degree-dependent and
-discriminant-dependent bound.
+Formulates full Galois action on p-torsion under the lattice non-CM condition. The prime
+must exceed the explicit threshold and avoid the field discriminant. A single torsion
+basis works for every invertible matrix.
 -/
 
 import Mathlib

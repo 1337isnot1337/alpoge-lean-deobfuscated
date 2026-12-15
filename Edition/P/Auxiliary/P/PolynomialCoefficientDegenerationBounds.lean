@@ -52,7 +52,7 @@ private theorem coefficient_tensor_val_le (A : ∀ v, X v → Y v → Polynomial
 variable (hG : F.g y ≤ G) (hGPos3 : 0 < G)
 include hG hGPos3
 
-private theorem PadicDecompBound.coefficientTensor (A : ∀ v, X v → Y v → Polynomial ℤ) (k : ℕ) {N : ℕ}
+private theorem PadicDecompBound.coefficient_tensor_preserves_decomposition_bound (A : ∀ v, X v → Y v → Polynomial ℤ) (k : ℕ) {N : ℕ}
     (hN : ∀ (x : ∀ v, X v) (z : ∀ v, Y v), (∏ v, A v (x v) (z v)).natDegree ≤ N) (h : PadicDecompBound F ℓ G y T r) :
     PadicDecompBound F ℓ G y (coefficientTensor A k T) (r + G * Real.log (N + 1)) := by
   refine (h.map hGPos3 (PlanarValuation.coefficientTensor A k) (k := 0) (c := G * Real.log (N + 1)) (fun _ t => funext fun x => ?_)
@@ -66,7 +66,7 @@ theorem PadicDecompBound.asymptotic_cost_le_of_degeneration {A : ∀ v, X v → 
     (h : PadicDecompBound F ℓ G y T r) : asymptoticValuation F ℓ G S y ≤ r := by
   obtain ⟨D, hD⟩ := Finite.exists_le fun p : (∀ v, X v) × ∀ v, Y v => (∏ v, A v (p.1 v) (p.2 v)).natDegree
   refine le_of_mul_le_mul_add_log (C := G) (n := D) fun n _ => PadicDecompBound.mul_asymptotic_cost_le hGPos3 ?_ h0
-  have hn := (h.scale2 hGPos3 n).coefficientTensor hG hGPos3 (fun v (a : Fin n → X v) (b : Fin n → Y v) => ∏ i, A v (a i) (b i))
+  have hn := (h.scale2 hGPos3 n).coefficient_tensor_preserves_decomposition_bound hG hGPos3 (fun v (a : Fin n → X v) (b : Fin n → Y v) => ∏ i, A v (a i) (b i))
     (e * n) (N := n * D) fun x z => by
       rw [Finset.prod_comm]
       refine (Polynomial.natDegree_prod_le _ _).trans ?_

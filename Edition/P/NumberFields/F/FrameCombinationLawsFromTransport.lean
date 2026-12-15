@@ -1,0 +1,26 @@
+/- Reading edition
+Combines uniform bounds and auxiliary frame estimates to derive the Witt frame combination
+laws under the transport hypothesis.
+-/
+
+import P.NumberFields.F.FrameCombinationLawsFromShearInputs
+import P.NumberFields.F.FrameWeightLawsByTransport
+import P.NumberFields.F.FrameGramEstimatesByTransport
+import P.NumberFields.S.SubframeRestrictionByTransport
+import P.NumberFields.N.NormalizedFrameBoundsByApproximation
+import P.NumberFields.F.FrameInvarianceFromIdentityCase
+import P.NumberFields.T.TeichmullerDiagonalFrameInvariance
+import P.NumberFields.C.CompatibleTeichmullerShearInvariance
+import P.NumberFields.D.DiagonalWittUnitInvariancePart3
+import P.NumberFields.D.DiagonalWittUnitInvariance
+import P.NumberFields.W.WittShearInvarianceByPrimePowerInduction
+import P.NumberFields.F.FrameShearsByLeftMultiplication
+
+namespace ArithmeticCore.NumberFields
+open AuxiliaryEstimates.Frames2
+
+theorem combination_laws_of_transport : FrameCombinationLawsOfTransport :=
+  combination_laws_of_transport_inputs frame_weight_laws_of_transport frame_gram_of_transport row_restriction_of_transport gaussian_limits_of_frame_transport left_invariance_of_transport teichmuller_diagonal_of_transport teichmuller_shear_invariance principal_unit_diagonal_of_estimates diagonal_unit_invariance
+    shear_base_of_unit_invariance admissible_row_addition_invariance
+
+end ArithmeticCore.NumberFields

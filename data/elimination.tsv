@@ -9,3 +9,12 @@ project-11	P.M17311	28	w439130.w846084.w547751	theorem	RationalAbcReading.Elimin
 project-11	P.M90124	10	w439130.w846084.w635421	def	RationalAbcReading.Elimination.NestedWeightBound	RationalAbc/Elimination/WeightedRemainder.lean	25
 project-11	P.M90124	36	w439130.w846084.w708594	def	RationalAbcReading.Elimination.WeightedRemainderBound	RationalAbc/Elimination/WeightedRemainder.lean	30
 project-11	P.M37136	125	w439130.w846084.w934703	theorem	RationalAbcReading.Elimination.weighted_remainder_bound	RationalAbc/Elimination/WeightedRemainder.lean	176
+project-11	P.M90124	78	w439130.w846084.v760493	def	RationalAbcReading.Elimination.IdealPowerGeneratorBound	RationalAbc/Elimination/IdealPowerReduction.lean	20
+project-11	P.M90124	99	w439130.w846084.w708268	def	RationalAbcReading.Elimination.IdealPowerReduction	RationalAbc/Elimination/IdealPowerReduction.lean	26
+project-11	P.M55705	58	w439130.w846084.w358047	theorem	RationalAbcReading.Elimination.reduce_ideal_powers	RationalAbc/Elimination/IdealPowerReduction.lean	86
+project-11	P.M72643	9	w439130.w846084.w048531	def	RationalAbcReading.Elimination.WeightedFiltration	RationalAbc/Elimination/WeightedFiltration.lean	25
+project-11	P.M72643	33	w439130.w846084.w781955	theorem	RationalAbcReading.Elimination.filtration_mono	RationalAbc/Elimination/WeightedFiltration.lean	54
+project-11	P.M72643	36	w439130.w846084.w475428	theorem	RationalAbcReading.Elimination.filtration_mul	RationalAbc/Elimination/WeightedFiltration.lean	58
+project-11	P.M72643	47	w439130.w846084.w938092	theorem	RationalAbcReading.Elimination.generators_le_filtration	RationalAbc/Elimination/WeightedFiltration.lean	70
+project-11	P.M72643	51	w439130.w846084.w418502	theorem	RationalAbcReading.Elimination.map_mem_filtration	RationalAbc/Elimination/WeightedFiltration.lean	75
+project-11	P.M72643	232	w439130.w846084.w063794	theorem	RationalAbcReading.Elimination.monic_relation_of_filtration	RationalAbc/Elimination/WeightedFiltration.lean	266

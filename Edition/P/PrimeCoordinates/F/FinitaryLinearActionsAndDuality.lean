@@ -50,7 +50,7 @@ private theorem ext_basis2 {M : Type*} [AddCommGroup M] [Module (ZMod p) M] {f g
     (h : ∀ n, f (e p n) = g (e p n)) : f = g :=
   Finsupp.lhom_ext' fun n => LinearMap.ext_ring (h n)
 
-private theorem finitaryGL.ext_basis2 {g h : finitaryGL p} (H : ∀ n, g.1 (e p n) = h.1 (e p n)) : g = h :=
+private theorem finitaryGL.eq_of_agree_on_coordinate_basis {g h : finitaryGL p} (H : ∀ n, g.1 (e p n) = h.1 (e p n)) : g = h :=
   Subtype.ext (LinearEquiv.toLinearMap_injective (AuxiliaryTheory.PrimeCoordinates.ext_basis2 H))
 
 private theorem coordForm_apply (n : ℕ) (v : CoordSpace p) : coordForm2 p n v = v n := rfl
@@ -319,7 +319,7 @@ theorem reindexHom_fix_coordForm_off_range (ι : ℕ ↪ ℕ) (g : finitaryGL p)
   · rw [reindexHom_e_of_notMem_range ι g hm]
 private theorem reindexHom_eq_of_basis {ι : ℕ ↪ ℕ} {g h : finitaryGL p} (h₁ : ∀ n, h.1 (e p (ι n)) = embedVector ι (g.1 (e p n)))
     (h₂ : ∀ n ∉ Set.range ι, h.1 (e p n) = e p n) : reindexHom p ι g = h := by
-  refine finitaryGL.ext_basis2 fun n => ?_
+  refine finitaryGL.eq_of_agree_on_coordinate_basis fun n => ?_
   by_cases hn : n ∈ Set.range ι
   · obtain ⟨m, rfl⟩ := hn
     rw [h₁, ← embedVector_e, reindexHom_embedVector]
@@ -407,7 +407,7 @@ theorem exists_eventually_reindex_sequence (ι : ℕ ↪ ℕ) : ∃ c : ℕ → 
       (Finset.eventually_all _).2 fun i _ => eventually_forall_ge_atTop.2 (eventually_coord_eq_zero _)
     filter_upwards [hsupp, eventually_ge_atTop N] with n hn hSizeCeilingEq
     rw [mul_inv_eq_iff_eq_mul]
-    refine finitaryGL.ext_basis2 fun k => ?_
+    refine finitaryGL.eq_of_agree_on_coordinate_basis fun k => ?_
     change (ofFinitaryPerm (σ n) (hfin n)).1 (g.1 (e p k)) = (reindexHom p ι g).1 ((ofFinitaryPerm (σ n) (hfin n)).1 (e p k))
     rw [ofFinitaryPerm_e]
     rcases lt_or_ge k n with hk | hk
@@ -506,7 +506,7 @@ private theorem vectorToForm_tau_apply (g : finitaryGL p) (v : CoordSpace p) : v
   rw [vectorToForm_symm, dualAction_eq_iff.1 (dualAction_tau_vectorToForm g u), vectorToForm_symm]
 
 private theorem ext_of_basis {g h : finitaryGL p} (H : ∀ n, dualAction g (coordForm2 p n) = vectorToForm (h.1 (e p n))) : tau2 p g = h :=
-  finitaryGL.ext_basis2 fun n => vectorToForm_injective (by rw [vectorToForm_tau_apply, vectorToForm_e, H])
+  finitaryGL.eq_of_agree_on_coordinate_basis fun n => vectorToForm_injective (by rw [vectorToForm_tau_apply, vectorToForm_e, H])
 
 theorem tau_tau (g : finitaryGL p) : tau2 p (tau2 p g) = g := ext_of_basis fun n => by rw [← vectorToForm_e, dualAction_tau_vectorToForm]
 theorem tau_apply_formToVector (g : finitaryGL p) {φ} (h : IsAdmissibleForm p φ) : (tau2 p g).1 (formToVector φ) = formToVector (dualAction g φ) :=

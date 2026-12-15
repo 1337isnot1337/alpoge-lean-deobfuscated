@@ -71,7 +71,7 @@ private lemma eq_or_inverse_of_power_products {K : Type} [Field K] {z anchor w u
     (hQ : Q ^ 2 = P ^ n) (h : anchor ^ n * w ^ n = P ^ n ∨ z ^ n * w ^ n = P ^ n) :
     u' = u ∨ u' * u = 1 := by
   have hPrimePowLe : P ^ n ≠ 0 := pow_ne_zero n hP
-  have hQNonneg : Q ≠ 0 := by
+  have hQNeZero : Q ≠ 0 := by
     rintro rfl
     exact hPrimePowLe (by rw [← hQ]; ring)
   rcases h with h | h
@@ -79,12 +79,12 @@ private lemma eq_or_inverse_of_power_products {K : Type} [Field K] {z anchor w u
     have hzb : anchor ≠ 0 := by
       rintro rfl
       exact hP (by rw [← hz]; ring)
-    apply mul_right_cancel₀ (mul_ne_zero hQNonneg (pow_ne_zero n hzb))
+    apply mul_right_cancel₀ (mul_ne_zero hQNeZero (pow_ne_zero n hzb))
     calc u' * (Q * anchor ^ n) = anchor ^ n * w ^ n := by rw [← hu']; ring
       _ = (z * anchor) ^ n := by rw [h, hz]
       _ = u * (Q * anchor ^ n) := by rw [mul_pow, ← hu];    ring
   · right
-    apply mul_right_cancel₀ (pow_ne_zero 2 hQNonneg)
+    apply mul_right_cancel₀ (pow_ne_zero 2 hQNeZero)
     calc u' * u * Q ^ 2 = z ^ n * w ^ n := by rw [← hu, ← hu']; ring
       _ = 1 * Q ^ 2 := by rw [h, hQ, one_mul]
 

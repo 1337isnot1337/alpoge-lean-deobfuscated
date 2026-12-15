@@ -1,0 +1,37 @@
+/- Reading edition
+Combines cut steps, growth closure properties and tangent minor bounds under an imported
+gate hypothesis to obtain an imported Vojta-type bound and effectiveness of weighted
+height bounds.
+-/
+
+import P.Vojta.G.GrowthIterationAndJumpClosure
+import P.Vojta.E.EffectiveSizeBundleAssembly
+import P.Arithmetic.F.FieldHeightTangentAssemblyPart2
+import P.Arithmetic.T.TwoVarietyBoundReduction
+import P.Vojta.B.BaseBoundGrowthAndSelection
+import P.Vojta.C.CutOutInWeightViaDerivatives
+import P.Vojta.I.IteratedMatrixDescentBounds
+import P.Vojta.H.HeightOfBoundedQuotients
+import P.Vojta.C.ComputablePrefixSumAndFinalBound
+import P.Vojta.C.ComputableGrowthAmplification
+import P.Vojta.S.SumProductStateReductionPart2
+import P.Vojta.T.TangentDeterminantPolynomialBounds
+import P.Vojta.M.MatrixDescentFromInitialState
+import P.Arithmetic.M.MainBoundAssemblyFromLiftBound
+
+namespace ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Core
+open ArithmeticCore.V.Vojta ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Field ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.ExplicitBoundsAndTwoVarietyInputs
+
+theorem state_reduction_of_lift2 : StateReductionOfLift := QuantitativeMatrixDescent.sum_product_descent_holds QuantitativeMatrixDescent.cut2
+
+theorem tangent_exception_of_state_descent2 : TangentExceptionOfStateDescent := QuantitativeMatrixDescent.tangent_exception_of_state_descent growth_closure_properties_hold QuantitativeMatrixDescent.depthIndex QuantitativeMatrixDescent.tangent_exception_of_recursive_step
+
+theorem vojta_bound_of_gate (gate : ModelRelationOfPrimeSelection) : EffectiveHeightBounds2 (importedVojtaBound E.importedConstantZero importedBlockSize) :=
+  assemble_effective_height_bounds growth_closure_properties_hold baseBound_properties state_reduction_of_lift2 size_holds_of_iterated_lift gate (descent_alternatives_of_model_relation quot_height_bound_holds tangent_minor_bounds_of_lift) tangent_exception_of_state_descent2
+    (height_bounds_of_quotient_and_tangent quot_height_bound_holds tangent_minor_bounds_of_lift) uniform_integer_vanishing number_field_vanishing_reduction
+
+theorem weighted_height_bounds_effective (gate : ModelRelationOfPrimeSelection) : WeightedHeightBounds.IsEffective :=
+  (imported_bound_computable computable_amplify_growth E.importedConstantZero importedBlockSize D.computable_importedConstantZero (E.AdmissibleBounds.computable_transfer_bound E.AdmissibleBounds.primrec_two_nat_pow E.AdmissibleBounds.computable_nat_arithmetic)
+    (vojta_bound_of_gate gate)).2
+
+end ArithmeticCore.ExtendedVars.CombinedExplicitBoundsForm.Core

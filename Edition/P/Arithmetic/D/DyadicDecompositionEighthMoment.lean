@@ -80,24 +80,24 @@ theorem dyadic_block_or_neg_of_level_eq {N : ℕ} {Q : Finset ℤ} {k : ℕ} (hQ
 theorem one_le_constant_of_count_bound {C : ℝ → ℝ} (hC : cubicSystemCountBound C) {ε : ℝ} (hε : 0 < ε) : 1 ≤ C ε := by
   have h := hC ε hε 1 le_rfl 4 4
   norm_num at h
-  have hpos : 1 ≤ repCount (Finset.Icc (1 : ℤ) 2) 4 4 := by
-    unfold repCount
+  have hpos : 1 ≤ sumCubeFiberCard (Finset.Icc (1 : ℤ) 2) 4 4 := by
+    unfold sumCubeFiberCard
     exact Finset.card_pos.2 ⟨fun _ => 1, by simp [Fin.sum_univ_four]⟩
   exact le_trans (by exact_mod_cast hpos) h
 
 theorem count_le_of_dyadic_block {C : ℝ → ℝ} (hC : cubicSystemCountBound C) (hM : cubicCountMonotone) {ε : ℝ} (hε : 0 < ε)
     {N : ℕ} (hN : 1 ≤ N) {Q : Finset ℤ} (hQ : isDyadicBlock N Q) (s c : ℤ) :
-    (repCount Q s c : ℝ) ≤ max (C ε) 0 * (N : ℝ) ^ ε := by
+    (sumCubeFiberCard Q s c : ℝ) ≤ max (C ε) 0 * (N : ℝ) ^ ε := by
   rcases hQ with h | ⟨j, hj, h⟩
-  · have h1 : repCount Q s c ≤ 1 := by
+  · have h1 : sumCubeFiberCard Q s c ≤ 1 := by
       refine (hM _ _ s c h).trans ?_
-      unfold repCount
+      unfold sumCubeFiberCard
       exact (Finset.card_filter_le _ _).trans (by simp)
     have hN1 : 1 ≤ (N : ℝ) ^ ε := Real.one_le_rpow (by exact_mod_cast hN) hε.le
-    calc (repCount Q s c : ℝ) ≤ 1 := by exact_mod_cast h1
+    calc (sumCubeFiberCard Q s c : ℝ) ≤ 1 := by exact_mod_cast h1
       _ ≤ max (C ε) 0 * (N : ℝ) ^ ε :=
         one_le_mul_of_one_le_of_one_le ((one_le_constant_of_count_bound hC hε).trans (le_max_left _ _)) hN1
-  · calc (repCount Q s c : ℝ) ≤ repCount (Finset.Icc ((2 ^ j : ℕ) : ℤ) (2 * ((2 ^ j : ℕ) : ℤ))) s c := by
+  · calc (sumCubeFiberCard Q s c : ℝ) ≤ sumCubeFiberCard (Finset.Icc ((2 ^ j : ℕ) : ℤ) (2 * ((2 ^ j : ℕ) : ℤ))) s c := by
           exact_mod_cast hM _ _ s c h
       _ ≤ C ε * ((2 ^ j : ℕ) : ℝ) ^ ε := hC ε hε _ Nat.one_le_two_pow s c
       _ ≤ max (C ε) 0 * ((2 ^ j : ℕ) : ℝ) ^ ε :=
@@ -107,7 +107,7 @@ theorem count_le_of_dyadic_block {C : ℝ → ℝ} (hC : cubicSystemCountBound C
           (le_max_right _ _)
 
 theorem eighth_moment_le_of_count_bound {Q : Finset ℤ} {R : ℝ} (hE : EighthMomentEnergyIdentity) (hR : ReflectionMomentInvariance)
-    (h : (∀ s c, (repCount Q s c : ℝ) ≤ R) ∨ ∀ s c, (repCount (Q.image fun n => -n) s c : ℝ) ≤ R)
+    (h : (∀ s c, (sumCubeFiberCard Q s c : ℝ) ≤ R) ∨ ∀ s c, (sumCubeFiberCard (Q.image fun n => -n) s c : ℝ) ≤ R)
     (a : ℤ → ℂ) : ∫ t, ‖cubicWeylSum Q a t‖ ^ 8 ≤ R * coeffL2NormSq Q a ^ 4 := by
   rcases h with h | h
   · exact hE Q a R h
@@ -137,7 +137,7 @@ theorem sum_pow_four_le_pow_four_sum {ι : Type*} (s : Finset ι) (f : ι → �
 end FullRangeEighthMomentBound
 
 open FullRangeEighthMomentBound in
-theorem full_range_eighth_moment_holds (hE : EighthMomentEnergyIdentity) (hS : SplitPointCountBoundAt) (hR : ReflectionMomentInvariance) (hM : cubicCountMonotone)
+theorem full_range_eighth_moment_holds (hE : EighthMomentEnergyIdentity) (hS : EighthMomentPartitionBound) (hR : ReflectionMomentInvariance) (hM : cubicCountMonotone)
     (hL : LogFactorAbsorption) : FullRangeEighthMomentBound := by
   intro C hC ε hε N hN a
   have hε2 : 0 < ε / 2 := half_pos hε

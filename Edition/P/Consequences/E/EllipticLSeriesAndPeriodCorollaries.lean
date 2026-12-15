@@ -1,0 +1,100 @@
+/- Reading edition
+Combines analytic estimates, period identities, height comparisons, and abc consequences
+to derive bounds for elliptic L-series derivatives, parametrization degrees, and lattices.
+-/
+
+module
+public import P.Consequences.E.EllipticLSeriesBoundAssembly
+public import P.Consequences.W.WeightTwoCuspFormMellinContinuation
+public import P.Consequences.A.AuxiliaryEstimatesForSlashCuspDecay
+public import P.Consequences.E.ExponentialGrowthOfReciprocalGamma
+public import P.Consequences.M.MellinStripBoundForWeightTwoCuspForms
+public import P.Consequences.Z.ZeroFreeGrowthNearOne
+public import P.Consequences.F.FrickeGrowthFromMellinEstimates
+public import P.Consequences.G.GrowthEstimatesToCentralDerivatives
+public import P.Consequences.E.EichlerIntegralCentralValueIdentity
+public import P.Consequences.S.SmallPrimeAvoidingTheLevel
+public import P.Consequences.C.CentralPeriodRatioBoundAssembly
+public import P.Consequences.U.UnimodularBasisProductBound
+public import P.Consequences.S.ScaledShortModelHeightReduction
+public import P.Consequences.P.PolarizationForEllipticHeightBounds
+public import P.Consequences.D.DerivativeRegulatorBoundAssembly
+public import P.Consequences.S.SmallGeneratorsFromRegulatorBound
+public import P.Consequences.P.PeriodLowerBoundsAndUniformEstimates
+public import P.Consequences.D.DegreeGrowthFromPeriodEstimates
+public import P.Consequences.Q.QuadraticHeightLatticeProductBounds
+public import P.Consequences.C.CanonicalHeightTateLimitPart2
+public import P.Consequences.R.RealLatticesAndEllipticPeriodIntegrals
+public import P.Consequences.C.CombinedDerivativeAndPeriodRatioBounds
+public import P.Consequences.M.ModularParametrizationAssembly
+public import P.Consequences.M.MainCurveTheoremsPart2
+public import P.Consequences.P.PrimitiveRadicalBoundCorollaries
+
+@[expose] public section
+
+namespace ArithmeticResults
+
+open StatementData
+
+theorem lseries_vertical_strip_bound : LSeriesVerticalStripBound :=
+  strip_bound_of_mellin_and_estimates cusp_form_mellin_continuation qexp_strip_integral_eq_tsum
+    (integral_bound_of_error_absorption qexp_strip_integral_eq_tsum weight_two_slash_integral_image) weight_two_slash_integral_image cusp_norm_le_level_pow
+    slash_cusp_decay_of_auxiliary_bounds exists_inv_gamma_strip_exp_bound mellin_and_decay_imply_strip_bound
+
+theorem lseries_derivative_at_one_bound : LSeriesDerivativeAtOneBound :=
+  derivative_bound_of_analytic_inputs cusp_form_mellin_continuation qexp_strip_integral_eq_tsum
+    (integral_bound_of_error_absorption qexp_strip_integral_eq_tsum weight_two_slash_integral_image) weight_two_slash_integral_image cusp_norm_le_level_pow
+    slash_cusp_decay_of_auxiliary_bounds exists_inv_gamma_strip_exp_bound mellin_and_decay_imply_strip_bound zero_free_near_one_growth_bound
+    divisor_count_power_bound mellin_divisor_bounds_fricke_growth growth_bounds_imply_derivative_bound
+
+theorem height_preserving_short_model : HeightPreservingShortModelReduction :=
+  short_model_of_scale_and_convergence minimal_model_common_scale_bound canonicalHeight_properties.1 short_model_reduction_of_scale_bound
+
+theorem real_period_lower_bound2 : RealPeriodLowerBound :=
+  real_lower_bound_of_integrability real_period_integrability
+
+theorem lattice_period_lower_bound : LatticePeriodLowerBound :=
+  period_lower_bound even_eisenstein_recurrence
+
+theorem abc_implies_elliptic_lseries_bounds : AbcImpliesEllipticLSeriesBounds :=
+  abc_implies_elliptic_lseries_bounds2 weierstrass_lfunction_formula coeff_bound_of_curve trace_frobenius_bound
+    radical_dvd_level exists_small_parametrization_degree cusp_form_mellin_continuation eichler_integral_period_spec
+    mellin_eichler_imply_central_identity small_prime_not_dvd_level qexp_strip_integral_eq_tsum
+    (integral_bound_of_error_absorption qexp_strip_integral_eq_tsum weight_two_slash_integral_image) weight_two_slash_integral_image cusp_norm_le_level_pow
+    slash_cusp_decay_of_auxiliary_bounds exists_inv_gamma_strip_exp_bound mellin_and_decay_imply_strip_bound zero_free_near_one_growth_bound
+    divisor_count_power_bound mellin_divisor_bounds_fricke_growth growth_bounds_imply_derivative_bound assemble_central_period_ratio_bound
+    minimal_model_common_scale_bound canonicalHeight_properties.1 short_model_reduction_of_scale_bound canonicalHeight_properties.2.2.1
+    reduced_basis_product_le_det height_bound_of_polarization assemble_derivative_regulator_bound real_period_lower_bound2
+    small_generators_of_regulator_bound (fun habc ↦ (abc_implies_integral_curve_bounds habc).2.1)
+    (fun habc ↦ point_count_of_primitive_radical (abc_implies_primitive_radical_bound habc))
+    (fun habc ↦ torsion_bound_of_primitive_radical (abc_implies_primitive_radical_bound habc))
+
+theorem lseries_derivative_period_bound : LSeriesDerivativePeriodBound :=
+  uniform_estimate_of_period_bounds weierstrass_lfunction_formula coeff_bound_of_curve lseries_derivative_at_one_bound
+    real_period_lower_bound2 lattice_period_lower_bound
+
+theorem parametrization_degree_height_bound : PeriodDenominatorBound :=
+  degree_growth_of_periods_and_petersson weierstrass_lfunction_formula coeff_bound_of_curve exists_small_parametrization_degree
+    degree_period_le cusp_norm_le_level_pow period_covolume_lower_bound
+
+theorem abc_implies_lattice_bound (habc : AbcConjecture) : ReducedMordellWeilBasisExists :=
+  lattice_bound_of_height_lower_bound height_preserving_short_model canonicalHeight_properties.2.2.1
+    (point_count_of_primitive_radical (abc_implies_primitive_radical_bound habc)) reduced_basis_product_le_det
+
+theorem real_period_eq_lattice_generator : RealPeriodFromLatticeGenerator :=
+  real_lattice_period_integral weierstrassP_surjective_and_fibers even_eisenstein_recurrence
+
+theorem central_value_eichler_period_identity : CentralValueEichlerPeriodIdentity :=
+  central_identity_of_mellin_and_eichler cusp_form_mellin_continuation eichler_integral_period_spec mellin_eichler_imply_central_identity
+
+theorem abc_implies_joint_elliptic_bounds : AbcImpliesEllipticBounds := fun habc ↦
+  ⟨combine_derivative_and_period_bounds weierstrass_lfunction_formula coeff_bound_of_curve trace_frobenius_bound
+      radical_dvd_level exists_small_parametrization_degree central_value_eichler_period_identity small_prime_not_dvd_level
+      lseries_derivative_at_one_bound (abc_implies_integral_curve_bounds habc).2.1 height_preserving_short_model
+      (torsion_bound_of_primitive_radical (abc_implies_primitive_radical_bound habc))
+      (regulator_bound_of_height_and_basis minimal_model_common_scale_bound canonicalHeight_properties.1 short_model_reduction_of_scale_bound
+        canonicalHeight_properties.2.2.1 (point_count_of_primitive_radical (abc_implies_primitive_radical_bound habc))
+        reduced_basis_product_le_det height_bound_of_polarization),
+    abc_implies_lattice_bound habc⟩
+
+end ArithmeticResults

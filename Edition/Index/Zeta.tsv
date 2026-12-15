@@ -1,3 +1,4 @@
 projects	original	reading	layout	locals
+project-zeros	P.M45704	P.Zeta.P.PrimeShiftCorrelationEstimates	-	w744651:tLower
 project-zeros	P.M02924	P.Zeta.R.ReciprocalGammaZeroOrders	-	w036682:hXiGammaProductEq w100591:hzEqNegTwoNSubC w110546:hXiGammaProductDiff w203289:hFNonzero w417284:hGammaShiftInvDiff w469865:hIdPowMulFDiff w688451:hInvGammaShiftTwoDiff w736210:hGammaInvDiff w759487:hIdDiff w930170:AuxiliaryInterpolation w943557:hXiDiff2 w993585:hXiOrderZero w999132:hkNeN
 project-zeros	P.M03918	P.Zeta.S.SeparatedPoissonIntegralComparison	-	w009678:hScaledCont w033666:hScaledLe w054873:hLocalInt w291209:hNShiftCont w419551:hqBound6 w451192:hIntegrable w595136:hNNonneg2 w679236:hUnionInt w694113:hSumInt w713276:hCenterNe w752278:hPeakApprox w800729:hShiftCont

@@ -1,0 +1,67 @@
+/- Reading edition
+Combines conjugation, normalization, coefficient descent, and height transfer to reduce
+preperiodic counting, and assembles a discriminant bound from bounded field generators.
+-/
+
+import P.Arithmetic.P.PreperiodicityUnderScalarMultiplication
+import P.Arithmetic.H.HomogeneousLiftNonvanishing
+import P.Arithmetic.F.ForwardInvarianceOfPreperiodicPoints
+import P.Arithmetic.P.ProjectiveCoordinateChangeComposition
+import P.Arithmetic.P.PreperiodicityUnderLinearConjugation
+import P.Arithmetic.P.ProjectiveBijectionsAndPreperiodicCounts
+import P.Arithmetic.C.ConjugatingHomogeneousPolynomialMaps
+import P.Arithmetic.T.ThreePointProjectiveNormalization
+import P.Arithmetic.F.FinitenessOfBoundedMapHeightValues
+import P.Arithmetic.P.ProjectivePointNormalization
+import P.Arithmetic.U.UniformCountingFromMinimalConjugates
+import P.Arithmetic.B.BinaryFormVanishingByDehomogenization
+import P.Arithmetic.R.RelativePrimalityOfCoordinateForms
+import P.Arithmetic.H.HomogeneousFormScalarRigidity
+import P.Arithmetic.K.KernelLineDescentToSubfield
+import P.Arithmetic.C.CoefficientDescentByInterpolation
+import P.Arithmetic.I.InfinitePlaceSumsUnderFieldExtension
+import P.Arithmetic.F.FinitePlaceHeightBaseChange
+import P.Arithmetic.L.LogHeightFromLocalBaseChange
+import P.Arithmetic.D.DescendingHomogeneousMapsToSubfields
+import P.Arithmetic.P.PreperiodicityOfDescendedMaps
+import P.Arithmetic.P.PreperiodicCountTransferFromSubfields
+import P.Arithmetic.M.MatchingDescendedMinimalMaps
+import P.Arithmetic.U.UniformCountingViaMatchedDescent
+import P.Arithmetic.S.SmallGeneratingSubsetsOfNumberFields
+import P.Arithmetic.A.AvoidingLinearFormsOnIntegerGrids
+import P.Arithmetic.P.PrimitiveElementByEmbeddingSeparation
+import P.Arithmetic.P.PrimitiveElementFromFiniteGenerators
+import P.Arithmetic.F.FieldAndPowerBasisDiscriminants
+import P.Arithmetic.P.PowerDiscriminantHeightEstimate
+import P.Arithmetic.D.DiscriminantBoundsFromGeneratorHeights
+
+namespace ArithmeticCore.UniformDegreeBound2
+
+theorem count_invariant_under_conjugation : CountInvariantUnderConjugation := count_conjugation_reduction preperiodic_iff_of_conjugate preperiodic_scale_invariant
+
+theorem normalize_three_preperiodic : NormalizeThreePreperiodic := three_point_normalization_reduction exists_conjugate preperiodic_iff_of_conjugate preperiodic_scale_invariant
+
+theorem exists_minimal_conjugate : ExistsMinimalConjugate := normalize_of_point_count_gt_two finite_map_height_values_le normalize_three_preperiodic coordinate_change_trans
+
+theorem minimal_case_suffices : MinimalCaseSuffices := minimal_case_reduction count_invariant_under_conjugation exists_minimal_conjugate
+
+theorem proportional_syzygy_unique : ProportionalSyzygyUnique := coordinate_rigidity_of_relPrime coordinate_forms_relPrime
+
+theorem coefficients_descend_to_subfield : CoefficientsDescendToSubfield :=
+  coefficient_descent_reduction lift_ne_zero_of_ne_zero preperiodic_forward_invariant binary_form_vanishing proportional_syzygy_unique kernel_line_descends_to_subfield
+
+theorem log_height_base_change : LogHeightBaseChange := log_height_of_local_base_change infinite_place_sum_base_change finite_place_sum_base_change
+
+theorem bound_transfers_from_subfield : BoundTransfersFromSubfield := subfield_count_transfer_reduction preperiodic_iff_of_descended_forms preperiodic_scale_invariant
+
+theorem descended_map_is_matched : DescendedMapIsMatched := descended_matched_reduction preperiodic_iff_of_descended_forms exists_conjugate log_height_base_change
+
+theorem preperiodic_bound_implies_uniform : PreperiodicBoundImpliesUniform :=
+  reductions_imply_uniform count_invariant_under_conjugation exists_minimal_conjugate coefficients_descend_to_subfield exists_descended_map bound_transfers_from_subfield descended_map_is_matched
+
+theorem exists_bounded_primitive_combination : BoundedPrimitiveCombination := primitive_element_of_generators bounded_linear_form_avoidance primitive_of_separates_embeddings
+
+theorem discriminant_bound_of_generators : DiscriminantBoundedByGeneratorHeight :=
+  generator_discriminant_reduction bounded_generating_subset exists_bounded_primitive_combination abs_field_discr_le_abs_power_discr log_power_discr_le_height
+
+end ArithmeticCore.UniformDegreeBound2

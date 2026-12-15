@@ -16,13 +16,13 @@ variable {R k l a b : ℕ}
 theorem up (R : ℕ) : Monotone fun k => (fun y => 2 ^ 2 ^ y)^[k] R := fun _ _ h =>
   Function.monotone_iterate_of_id_le (fun y => (y.lt_two_pow_self.trans Nat.lt_two_pow_self).le) h R
 theorem logT_add (x : logT R k a) (y : logT R l b) {c : ℕ} (h : ∀ t, 4 ≤ t → a ≤ t → b ≤ t → c ≤ t ^ t) : logT R (k + l + 1) c := by
-  have zilber_pink_of_orthogonal_to_both := x.1.trans (up R (k + l).zero_le)
-  refine ⟨x.1, (h _ zilber_pink_of_orthogonal_to_both (x.2.trans (up R (k.le_add_right l))) (y.2.trans (up R (l.le_add_left k)))).trans ?_⟩
+  have hLeAtSum := x.1.trans (up R (k + l).zero_le)
+  refine ⟨x.1, (h _ hLeAtSum (x.2.trans (up R (k.le_add_right l))) (y.2.trans (up R (l.le_add_left k)))).trans ?_⟩
   rw [Function.iterate_succ_apply']
-  beta_reduce at zilber_pink_of_orthogonal_to_both ⊢
-  generalize (fun y => 2 ^ 2 ^ y)^[k + l] R = t at zilber_pink_of_orthogonal_to_both
+  beta_reduce at hLeAtSum ⊢
+  generalize (fun y => 2 ^ 2 ^ y)^[k + l] R = t at hLeAtSum
   refine (Nat.pow_le_pow_left t.lt_two_pow_self.le t).trans ((pow_mul 2 t t).ge.trans (Nat.pow_le_pow_right two_pos ?_))
-  induction t, zilber_pink_of_orthogonal_to_both using Nat.le_induction with
+  induction t, hLeAtSum using Nat.le_induction with
   | base => norm_num
   | succ t h ih => rw [pow_succ]; nlinarith
 theorem exists_lattice_matrix_factorization {t : ℕ} (h : 4 ≤ t) : t * t ≤ t ^ t := (pow_two t).ge.trans (Nat.pow_le_pow_right (by omega) (by omega))
@@ -105,10 +105,10 @@ theorem coord2 {d B : ℕ} (e : Basis (Fin d) ℚ K) (i : ∀ j, IsIntegral ℤ 
     ∃ Δ : ℤ, Δ ≠ 0 ∧ |Δ| ≤ (d.factorial * (d * (B * B)) ^ d : ℕ) ∧ |discr K| ≤ |Δ| ∧ ∀ w : K, IsIntegral ℤ w →
       (∀ φ : K →+* ℂ, ‖φ w‖ ≤ B) → ∀ j, ∃ n : ℤ, |n| ≤ (d.factorial * (d * (B * B)) ^ d : ℕ) ∧ Δ * e.repr w j = n := by
   classical
-  have hInvol : finrank ℚ K = d := by rw [finrank_eq_card_basis e, Fintype.card_fin]
+  have hFinrankEq : finrank ℚ K = d := by rw [finrank_eq_card_basis e, Fintype.card_fin]
   let f : Fin d → 𝓞 K := fun j => ⟨e j, i j⟩
   have t : ∀ x : 𝓞 K, (∀ φ : K →+* ℂ, ‖φ x‖ ≤ B) → ∀ j, |Algebra.trace ℤ (𝓞 K) (x * f j)| ≤ (d * (B * B) : ℕ) := fun x h j =>
-    hInvol ▸ abs_trace_le2 _ fun φ => by
+    hFinrankEq ▸ abs_trace_le2 _ fun φ => by
       rw [show ((x * f j : 𝓞 K) : K) = x * e j from rfl, map_mul, norm_mul, Nat.cast_mul]
       exact mul_le_mul (h φ) (b φ j) (norm_nonneg _) B.cast_nonneg
   have dt : ∀ M : Matrix (Fin d) (Fin d) ℤ, (∀ j k, |M j k| ≤ (d * (B * B) : ℕ)) → |M.det| ≤ (d.factorial * (d * (B * B)) ^ d : ℕ) :=
@@ -116,14 +116,14 @@ theorem coord2 {d B : ℕ} (e : Basis (Fin d) ℚ K) (i : ∀ j, IsIntegral ℤ 
   have c : (Algebra.traceMatrix ℤ f).map (Int.cast : ℤ → ℚ) = Algebra.traceMatrix ℚ e := Matrix.ext fun j k => Algebra.coe_trace_int (f j * f k)
   have c' : ((Algebra.discr ℤ f : ℤ) : ℚ) = (Algebra.traceMatrix ℚ e).det := by rw [← c]; exact Int.cast_det _
   have D_one_pos : Algebra.discr ℤ f ≠ 0 := fun z => Algebra.discr_not_zero_of_basis ℚ e (c'.symm.trans (by rw [z, Int.cast_zero]))
-  refine ⟨_, D_one_pos, dt _ fun j k => t _ (fun φ => b φ j) k, ?_, fun w wi slack j =>
+  refine ⟨_, D_one_pos, dt _ fun j k => t _ (fun φ => b φ j) k, ?_, fun w wi hWSpec j =>
     ⟨((Algebra.traceMatrix ℤ f).updateCol j fun k => Algebra.trace ℤ (𝓞 K) (⟨w, wi⟩ * f k)).det, dt _ fun k l => ?_, ?_⟩⟩
-  · let g := finBasisOfFinrankEq ℤ (𝓞 K) ((RingOfIntegers.rank K).trans hInvol)
+  · let g := finBasisOfFinrankEq ℤ (𝓞 K) ((RingOfIntegers.rank K).trans hFinrankEq)
     have := Algebra.discr_of_matrix_vecMul g (g.toMatrix f)
     rw [g.toMatrix_map_vecMul, discr_eq_discr] at this
     exact Int.le_of_dvd (abs_pos.2 D_one_pos) ((abs_dvd_abs _ _).2 (Dvd.intro_left _ this.symm))
   · rw [updateCol_apply]; split_ifs
-    exacts [t ⟨w, wi⟩ slack k, t _ (fun φ => b φ k) l]
+    exacts [t ⟨w, wi⟩ hWSpec k, t _ (fun φ => b φ k) l]
   · rw [c', Int.cast_det, map_updateCol, c, ← cramer_apply, show Int.cast ∘ (fun k => Algebra.trace ℤ (𝓞 K) (⟨w, wi⟩ * f k)) =
       Algebra.traceMatrix ℚ e *ᵥ e.equivFun w from (_root_.funext fun k => Algebra.coe_trace_int (⟨w, wi⟩ * f k)).trans (Algebra.traceMatrix_of_basis_mulVec e w).symm,
       cramer_eq_adjugate_mulVec, mulVec_mulVec, adjugate_mul, smul_mulVec, one_mulVec]
@@ -144,30 +144,30 @@ theorem kerFixedField {N h : ℕ} (w : Fin N → K) (i : ∀ j, IsIntegral ℤ (
       (∀ j, |(minpoly ℤ ζ).coeff j| ≤ M * M) ∧ Δ ≠ 0 ∧ |Δ| ≤ M ∧ |discr K| ≤ M ∧ ∀ j, ∃ q : ℚ[X], q.degree < finrank ℚ K ∧
         aeval ζ q = w j ∧ ∀ m, ∃ n : ℤ, |n| ≤ M ∧ Δ * q.coeff m = n := by
   classical
-  obtain ⟨ζ, zLast, top, anchor⟩ := exists_scalar_mul_integral_poly w i sep b
+  obtain ⟨ζ, hZetaSpec, top, hZetaBound⟩ := exists_scalar_mul_integral_poly w i sep b
   have o : logT R 0 1 := ⟨n.1, le_trans (by omega) n.1⟩
-  have hBoundAux2 := ((n.mul ((((r.mul r).mul n).add o).pow n |>.mul l)).add l).add o
+  have hCompositeBound := ((n.mul ((((r.mul r).mul n).add o).pow n |>.mul l)).add l).add o
   have b' : ∀ (φ : K →+* ℂ) j, ‖φ (w j)‖ ≤ (N * ((finrank ℚ K * finrank ℚ K * N + 1) ^ N * h) + h + 1 : ℕ) := fun φ j =>
     (b φ j).trans (Nat.cast_le.2 (by omega))
-  have hCastLe3 := fun φ => (anchor φ).trans (Nat.cast_le.2 ((Nat.le_add_right _ h).trans (Nat.le_add_right _ 1)))
+  have hCastLe3 := fun φ => (hZetaBound φ).trans (Nat.cast_le.2 ((Nat.le_add_right _ h).trans (Nat.le_add_right _ 1)))
   have hBOne := Nat.le_add_left 1 (N * ((finrank ℚ K * finrank ℚ K * N + 1) ^ N * h) + h)
-  generalize N * ((finrank ℚ K * finrank ℚ K * N + 1) ^ N * h) + h + 1 = B at hBoundAux2 b' hCastLe3 hBOne
-  obtain ⟨m1, rho_inv_mul_rho⟩ := squareZeroMap zLast hBOne hCastLe3
+  generalize N * ((finrank ℚ K * finrank ℚ K * N + 1) ^ N * h) + h + 1 = B at hCompositeBound b' hCastLe3 hBOne
+  obtain ⟨m1, hGeneratorBound⟩ := squareZeroMap hZetaSpec hBOne hCastLe3
   obtain ⟨pb, rfl⟩ : ∃ pb : PowerBasis ℚ K, pb.gen = ζ :=
-    ⟨(adjoin.powerBasis (zLast.tower_top (A := ℚ))).map ((equivOfEq top).trans topEquiv), rfl⟩
+    ⟨(adjoin.powerBasis (hZetaSpec.tower_top (A := ℚ))).map ((equivOfEq top).trans topEquiv), rfl⟩
   have d0 : 0 < pb.dim := pb.dim_pos
-  rw [pb.finrank] at r m1 rho_inv_mul_rho ⊢
-  obtain ⟨Δ, D_one_pos, D1, D2, co⟩ := coord2 (B := B ^ pb.dim) pb.basis (fun j => by rw [pb.basis_eq_pow]; exact zLast.pow _) fun φ j => by
+  rw [pb.finrank] at r m1 hGeneratorBound ⊢
+  obtain ⟨Δ, D_one_pos, D1, D2, co⟩ := coord2 (B := B ^ pb.dim) pb.basis (fun j => by rw [pb.basis_eq_pow]; exact hZetaSpec.pow _) fun φ j => by
     rw [pb.basis_eq_pow, map_pow, norm_pow, Nat.cast_pow]
     exact (pow_le_pow_left₀ (norm_nonneg _) (hCastLe3 φ) _).trans (pow_le_pow_right₀ (Nat.one_le_cast.2 hBOne) j.2.le)
-  have eq_zero_of_vanishing_on_point_tower := r.branchSelector.mul ((r.mul ((hBoundAux2.pow r).mul (hBoundAux2.pow r))).pow r)
-  have hMonoParams : 0 < B ^ pb.dim := pow_pos hBOne _
-  refine ⟨_, _, Δ, eq_zero_of_vanishing_on_point_tower.mono (by omega), zLast, top, m1, fun j => (rho_inv_mul_rho j).trans ?_, D_one_pos, D1, D2.trans D1, fun j =>
+  have hProductBound := r.branchSelector.mul ((r.mul ((hCompositeBound.pow r).mul (hCompositeBound.pow r))).pow r)
+  have hBPowDimPos : 0 < B ^ pb.dim := pow_pos hBOne _
+  refine ⟨_, _, Δ, hProductBound.mono (by omega), hZetaSpec, top, m1, fun j => (hGeneratorBound j).trans ?_, D_one_pos, D1, D2.trans D1, fun j =>
     ⟨ofFn _ (pb.basis.repr (w j)), ofFn_degree_lt _, ?_, fun m => ?_⟩⟩
   · rw [← Nat.cast_mul, Int.ofNat_le]
     refine Nat.mul_le_mul (le_trans ?_ (Nat.le_mul_of_pos_left _ pb.dim.factorial_pos)) (le_trans ?_ (Nat.le_mul_of_pos_left _ pb.dim.factorial_pos))
-    · exact ((Nat.le_mul_of_pos_left _ hMonoParams).trans (Nat.le_mul_of_pos_left _ d0)).trans (Nat.le_self_pow d0.ne' _)
-    · exact Nat.pow_le_pow_left (Nat.le_mul_of_pos_right _ (mul_pos hMonoParams hMonoParams)) _
+    · exact ((Nat.le_mul_of_pos_left _ hBPowDimPos).trans (Nat.le_mul_of_pos_left _ d0)).trans (Nat.le_self_pow d0.ne' _)
+    · exact Nat.pow_le_pow_left (Nat.le_mul_of_pos_right _ (mul_pos hBPowDimPos hBPowDimPos)) _
   · conv_rhs => rw [← pb.basis.sum_repr (w j)]
     simp only [ofFn_eq_sum_monomial, map_sum, aeval_monomial, pb.basis_eq_pow, Algebra.smul_def]
   · obtain c | c := lt_or_ge m pb.dim

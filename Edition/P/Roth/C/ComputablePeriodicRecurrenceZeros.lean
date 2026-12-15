@@ -1,6 +1,7 @@
 /- Reading edition
-Constructs a computable description of recurrence zeros as a finite list and arithmetic
-progressions from computable bounds on periodicity and its onset.
+Assuming computable recurrence data, period and cutoff B, tests indices through B for
+isolated zeros. Testing the next full period gives the starting indices and step size of
+the infinite progressions.
 -/
 
 module

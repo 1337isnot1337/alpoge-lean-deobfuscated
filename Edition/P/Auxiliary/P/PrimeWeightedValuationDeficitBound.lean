@@ -128,7 +128,7 @@ private theorem eventually_scaled_deficit_sum_le {κ η : ℝ} (hκ : κ ∈ Set
     rw [C.F.congr hU', val_paired_tensor_pow]
     exact hValEq14 ℓ hℓ (hU'.1.upper_companion.ne_zero_of_ne_zero hLocal)
 
-private theorem sum_log_mul_deficit_le : ∑ ℓ ∈ S, Real.log ℓ * totalIntegralDrop C.F.toTensorValuation ℓ G O y ≤ h + j := by
+private theorem sum_log_mul_integral_drop_le : ∑ ℓ ∈ S, Real.log ℓ * totalIntegralDrop C.F.toTensorValuation ℓ G O y ≤ h + j := by
   refine le_of_perturbed_le (L := ∑ ℓ ∈ S, Real.log ℓ) fun κ hκ => ?_
   let η := (Flat.halfSupportIntegral y * Real.log 4 + 1) / κ
   have hη : Flat.halfSupportIntegral y * Real.log 4 < κ * η := by
@@ -154,7 +154,7 @@ theorem HasSequentialCertificate.sum_log_mul_deficit_le (C : MinimalFlatLiouvill
   have hValDiff : HasUniformSpreadGain O y (C.F.val (mkLabeled O y) - spreadMargin) (outputLogSize Wo - j) := fun F hF =>
     hSpreadGain F (by rwa [C.F.congr he, F.congr he] at hF)
   refine le_of_eq_of_le (sum_congr rfl fun ℓ hℓ => ?_)
-    (SequentialTensorBounds.sum_log_mul_deficit_le C (he.1.curve_coordinates_integral_over_x hT) (ne_zero_of_equivalent he h0) hh hMarginPos hj hValDiff hG hGPos3 hS)
+    (SequentialTensorBounds.sum_log_mul_integral_drop_le C (he.1.curve_coordinates_integral_over_x hT) (ne_zero_of_equivalent he h0) hh hMarginPos hj hValDiff hG hGPos3 hS)
   rw [valuation_deficit_congr (hS ℓ hℓ) ((C.F.g_eq_half_support_integral y).trans_le hG) hGPos3 he h0]
 
 end AuxiliaryTheory.PlanarValuation.SequentialTensorBounds

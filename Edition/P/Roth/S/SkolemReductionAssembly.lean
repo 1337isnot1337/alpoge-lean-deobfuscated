@@ -1,6 +1,7 @@
 /- Reading edition
-Combines auxiliary recurrence results to derive periodicity of zeros and Skolem bounds
-from supplied functions, together with related existence and computability reductions.
+Derives periodicity and a first-zero bound from recurrence and discriminant estimates.
+Computable versions of those inputs yield a decision procedure and a finite description of
+the entire zero set.
 -/
 
 module

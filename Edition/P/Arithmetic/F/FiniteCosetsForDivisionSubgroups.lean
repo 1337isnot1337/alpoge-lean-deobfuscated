@@ -1,0 +1,79 @@
+/- Reading edition
+Combines subgroup and field of definition results to express intersections of closed sets
+with subgroups contained in a finitely generated group’s division hull as finite unions of
+cosets.
+-/
+
+import P.AdditionalResults.S.SemiabelianLogarithmicPresentation
+import P.Consequences.D.DerivationExtensionAndCompatibleSteps
+import P.Consequences.C.ClosedSubgroupStructure
+import P.Consequences.R.ReductionAndQuotientTorsion
+import P.Consequences.M.MultiplicationFormulasAndStabilizers
+import P.Consequences.L.LogCotangentProductMembershipCase
+import P.Consequences.P.PeriodicDisplacementsModuloSubgroups
+import P.Consequences.G.GaloisActionOnZariskiClosure
+import P.Consequences.R.RationalSubfieldDegreeBound
+import P.Consequences.A.AutomorphismEquivarianceOfLogForms
+import P.Consequences.P.PolynomialActionsAndReductionSubgroups
+import P.Consequences.U.UltrafilterPointHomomorphism
+import P.Consequences.U.UniformIntegralSubtractionLaws
+import P.Consequences.V.ValuationBoundsForPolynomialRetractions
+import P.Consequences.L.LocalAdditionAndTorsionAtGoodReduction
+import P.Consequences.F.FiniteCosetCoversFromDenseDivisionPoints
+import P.Consequences.U.UniformPowerForSemilinearSubspaces
+import P.Consequences.P.PadicFrobeniusPlaces
+import P.Consequences.T.TorsionEndomorphismDimensionDrop
+import P.Consequences.P.PowerActionFixedPointsAndAnnihilators
+import P.Consequences.P.PrimeTorsionDisplacement
+import P.Consequences.I.IntegralPointsAndReductionKernel
+import P.Consequences.P.PolynomialEvaluationAndPointRelations
+import P.Consequences.L.LogarithmicDerivativeLinearity
+import P.Consequences.P.ProjectiveModelIntegralityTransfer
+import P.AdditionalResults.D.DivisionAndTorsionCosetTransfers
+import P.Consequences.S.StabilizerClosureAndTranslation
+import P.Consequences.S.SpecialisationDifferencesInStabilizer
+import P.Consequences.T.TorsionFinitenessByChartReduction
+
+namespace ArithmeticCore.Effective.LogCotangent2
+
+open ArithmeticResults.LogCotangent2
+
+theorem division_subgroup_auxiliary_estimate : galoisStableTorsionCover :=
+  assemble_reduction_torsion finite_torsion2 closed_subgroup_structure stabilizer_closure_holds galois_finite_field_closure fg_subgroup_field_of_definition uniform_integral_group_laws
+    integral_and_reduction_subgroups local_addition_and_torsion frobeniusPlaceExists.frobenius_place_exists
+    (ReductionPolynomialActionStatement.polynomial_action_of_reduction_data finite_torsion2 closed_subgroup_structure integral_and_reduction_subgroups
+      (annihilator_reduction (assemble_torsion_dimension_descent rational_subfield_degree_bound)))
+    (conclusion_of_comparison closed_subgroup_structure stabilizer_closure_holds
+      (derive_point_relation (derivation_field_of_no_exact_forms exact_log_form_combination_vanishes) log_form_combination_descent (specialise_differential_relations valuation_controlled_extension) specialisation_diff_stabilizer uses_steps_of_subgroup_condition)
+      integral_and_reduction_subgroups local_addition_and_torsion)
+    prime_torsion_displacement
+
+theorem finite_coset_intersection : finiteCosetIntersection :=
+  finite_cosets_of_dense_division (assemble_periodic_displacement_bounds closed_subgroup_structure stabilizer_closure_holds galois_finite_field_closure specialisation_diff_stabilizer uniform_integral_group_laws
+    integral_and_reduction_subgroups division_subgroup_auxiliary_estimate
+    (ArithmeticPeriodReduction.assemble_automorphism_equivariance galois_finite_field_closure specialisation_diff_stabilizer uses_steps_of_subgroup_condition transcendence_of_logDeriv_holds exists_equivariant_ultrafilter_model
+      exists_uniform_invariant_pow)
+    (stabilizer_scaling_holds (log_cotangent_product_case_one (derivation_field_of_no_exact_forms exact_log_form_combination_vanishes) integral_log_form_descent specialise_valuation_cover
+      log_cotangent_auxiliary_consequence galois_finite_field_closure)))
+
+end ArithmeticCore.Effective.LogCotangent2
+
+namespace AbelianSetting2
+
+open ArithmeticResults.LogCotangent2
+
+theorem finite_coset_intersection : AbelianSetting2.finiteCosetIntersection :=
+  finite_cosets_of_dense_division abelian_charts_exist projective_group_model_exists closed_sets_have_homogeneous_cuts (projModel_group_law_holds chart_cotangent_relations_holds bracket_relation_holds global_subtraction_law_holds)
+    ArithmeticCore.Effective.LogCotangent2.finite_coset_intersection
+
+namespace AbelianGroupModel
+
+theorem finite_coset_intersection : AbelianGroupModel.finiteCosetIntersection :=
+  finite_cosets_of_dense_division (extension_model_of_abelian_charts abelian_charts_exist) (extension_model_of_infinitesimal_forms chart_cotangent_relations_holds)
+    (derive_imported_group_law chart_cotangent_relations_holds bracket_relation_holds global_subtraction_law_holds) chart_structure_holds integrality_transfer_of_proj_model
+    ArithmeticCore.Effective.LogCotangent2.finite_coset_intersection
+
+theorem finite_coset_intersection_consequence : periodicPointsOnCurveStatement := torsion_cosets_of_finite_cosets finite_coset_intersection
+
+end AbelianGroupModel
+end AbelianSetting2

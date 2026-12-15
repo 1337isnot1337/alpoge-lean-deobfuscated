@@ -26,11 +26,11 @@ theorem frobenius_substitution_eq_monomial {R : Type} [CommRing R] {s m : ℕ} (
     mul_one]
 
 theorem frobenius_substitution_weight {s m : ℕ} (v : Fin s × Fin m) :
-    Finsupp.weight (wittVarWeight p) (frobeniusSubstitutionExponent p v) = 2 * p ^ (v.2 + 1 : ℕ) := by
-  simp [frobeniusSubstitutionExponent, map_add, Finsupp.weight_apply, wittVarWeight, Fin.val_succ]
+    Finsupp.weight (wittReductionWeight p) (frobeniusSubstitutionExponent p v) = 2 * p ^ (v.2 + 1 : ℕ) := by
+  simp [frobeniusSubstitutionExponent, map_add, Finsupp.weight_apply, wittReductionWeight, Fin.val_succ]
   ring
 
-theorem bind_frobenius_eq_sum_monomials {R : Type} [CommRing R] {s m : ℕ} (q : HasUniformTupleHeightBound R s m) :
+theorem bind_frobenius_eq_sum_monomials {R : Type} [CommRing R] {s m : ℕ} (q : ChartPolynomial R s m) :
     bind₁ (frobeniusSubstitution p) q =
       ∑ b ∈ q.support, monomial (∑ v ∈ b.support, b v • frobeniusSubstitutionExponent p v) (q.coeff b) := by
   conv_lhs => rw [q.as_sum]
@@ -40,7 +40,7 @@ theorem bind_frobenius_eq_sum_monomials {R : Type} [CommRing R] {s m : ℕ} (q :
     C_mul_monomial, mul_one]
 
 theorem bind_frobenius_coeff_mem {K R : Type} [Field K] [CommRing R] [Algebra K R] {s m : ℕ}
-    (V : Submodule K R) (q : HasUniformTupleHeightBound R s m) (hq : ∀ b, q.coeff b ∈ V) (a : WittReductionVar s m →₀ ℕ) :
+    (V : Submodule K R) (q : ChartPolynomial R s m) (hq : ∀ b, q.coeff b ∈ V) (a : WittReductionVar s m →₀ ℕ) :
     (bind₁ (frobeniusSubstitution p) q).coeff a ∈ V := by
   rw [bind_frobenius_eq_sum_monomials, coeff_sum]
   refine Submodule.sum_mem _ fun b _ => ?_
@@ -49,8 +49,8 @@ theorem bind_frobenius_coeff_mem {K R : Type} [Field K] [CommRing R] [Algebra K 
   · exact hq b
   · exact V.zero_mem
 
-theorem bind_frobenius_weight_bound {R : Type} [CommRing R] {s m W : ℕ} (q : HasUniformTupleHeightBound R s m) (hW : WeightedDegeneration (homogenizedWittCoeff p) W q) :
-    WeightedDegeneration (wittVarWeight p) (2 * W) (bind₁ (frobeniusSubstitution p) q) := by
+theorem bind_frobenius_weight_bound {R : Type} [CommRing R] {s m W : ℕ} (q : ChartPolynomial R s m) (hW : WeightedDegeneration (chartVariableWeight p) W q) :
+    WeightedDegeneration (wittReductionWeight p) (2 * W) (bind₁ (frobeniusSubstitution p) q) := by
   intro a ha
   rw [bind_frobenius_eq_sum_monomials] at ha
   obtain ⟨b, hb, hab⟩ := Finset.mem_biUnion.mp (support_sum ha)
@@ -58,7 +58,7 @@ theorem bind_frobenius_weight_bound {R : Type} [CommRing R] {s m W : ℕ} (q : H
   refine le_trans ?_ (Nat.mul_le_mul_left 2 (hW b hb))
   rw [Finsupp.weight_apply, Finsupp.sum, Finset.mul_sum]
   refine Finset.sum_le_sum fun v _ => ?_
-  rw [map_nsmul, frobenius_substitution_weight, smul_eq_mul, smul_eq_mul, homogenizedWittCoeff]
+  rw [map_nsmul, frobenius_substitution_weight, smul_eq_mul, smul_eq_mul, chartVariableWeight]
   calc b v * (2 * p ^ (v.2 + 1 : ℕ)) = 2 * (b v * (1 * p ^ (v.2 + 1 : ℕ))) := by ring
     _ ≤ 2 * (b v * ((v.2 + 1 : ℕ) * p ^ (v.2 + 1 : ℕ))) := by
       gcongr
@@ -67,7 +67,7 @@ theorem bind_frobenius_weight_bound {R : Type} [CommRing R] {s m W : ℕ} (q : H
 end ArithmeticCore.UniformSelection.Approximation3
 
 theorem ArithmeticCore.UniformSelection.Approximation3.approximation_field_condition : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p],
-    ArithmeticCore.UniformSelection.Approximation3.TrivialReductionFromHomogenization p K := by
+    ArithmeticCore.UniformSelection.Approximation3.ZeroReductionOfWeightedHomogenization p K := by
   intro p _ K _ _ _ R _ _ s m W V q hq hW
   refine ⟨MvPolynomial.bind₁ (ArithmeticCore.UniformSelection.Approximation3.frobeniusSubstitution p) q,
     ArithmeticCore.UniformSelection.Approximation3.bind_frobenius_coeff_mem p V q hq,

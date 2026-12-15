@@ -35,12 +35,12 @@ theorem _root_.ArithmeticCore.canTransfer.exists_rat_subgroupProj_approx (hA : D
     (v : A.M.F) (R B : ℝ), IsRat d v R B → R ≤ s.lam ^ c → B ≤ 2 * s.J ^ 2 →
     ∃ w, IsRat d w (R + 1) (B + s.lam ^ C') ∧ dist w (subgroupProj S v) ≤ 2 * s.invLambdaPow c ∧
       ForMostGoodPrimes (2 * s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => dist (A.restrictValue p.1 w) (subgroupProj S (A.restrictValue p.1 v)) ≤ 2 * s.invLambdaPow c) := by
-  obtain ⟨C', hConstPos, hC'⟩ := ArithmeticCore.canTransfer.exists_rat_approx_boxAverage hA h₀ (5 * c + 2) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C', hCPrime, hC'⟩ := ArithmeticCore.canTransfer.exists_rat_approx_boxAverage hA h₀ (5 * c + 2) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨C', by omega, ?_⟩
   filter_upwards [hC',
     ArithmeticCore.canTransfer.eventually_le_lambda 3 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_invPowers_pos_antitone] with s mean hl ⟨_, _, pos, anti⟩ S _ v R B hWitness hR hB
-  clear hOffNe hConstPos
+  clear hOffNe hCPrime
   have := Fintype.ofFinite S
   have h1 : 1 ≤ s.lam := by linarith
   set N := ⌈s.lam ^ (5 * c + 1)⌉₊

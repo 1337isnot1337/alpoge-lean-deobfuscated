@@ -1,0 +1,56 @@
+/- Reading edition
+Combines volume, graph, section degree, and reduction estimates to establish generic fiber
+bounds, saturated filtration existence, and weighted control of reduction errors.
+-/
+
+import P.NumberFields.S.SaturatedFiltrationFromBranchMatrices
+import P.NumberFields.G.GenericFiberFiniteIntegerSteps
+import P.NumberFields.I.IndexWeightStepIntegral
+import P.NumberFields.D.DegreeOverEmptyIndex
+import P.NumberFields.T.TranslatedSectionDegreeRecurrence
+import P.NumberFields.U.UnipotentSymPowDegreeBound
+import P.NumberFields.E.EvaluationGraphDegreeBound
+import P.NumberFields.C.ComapDegreeFromVolumeAndGraphBounds
+import P.NumberFields.J.JetFiltrationDegreeFormula
+import P.NumberFields.S.SectionDegreeFromCoefficientHeight
+import P.NumberFields.M.MatrixHeightAndDegreeSums
+import P.NumberFields.L.LargePrimeSupportReduction
+import P.NumberFields.S.SectionDimensionDefectsUnderReduction
+import P.NumberFields.G.GenericFiberReductionDistance
+import P.NumberFields.W.WittResiduePointInjectivity
+import P.NumberFields.T.TowerExcessAndResidueSums
+import P.NumberFields.B.BlockMatrixVolumeAssembly
+import P.NumberFields.S.SectionDegreeFromEmptyPrimeSet
+import P.NumberFields.F.FrobeniusLiftCompatibility
+import P.NumberFields.L.LocalDefectMultiplicativity
+import P.NumberFields.L.LocalDefectUnderScaling
+import P.NumberFields.L.LocalDefectSplitVanishing
+import P.NumberFields.L.LocalDefectKernelCongruence
+import P.NumberFields.D.DegreeVanishesOnExtremes
+import P.NumberFields.V.VolumeMultiplicativity
+import P.NumberFields.V.VolumeBoundFromLeftInverse
+import P.NumberFields.P.ProjectionVolumeBound
+import P.NumberFields.V.VolumeOfScaledInclusion
+import P.NumberFields.V.VolumeKernelCongruence
+
+namespace ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates
+
+theorem matrix_volume_degree_bound : MatrixMapDegreeBound :=
+  volume_degree_bound_of_matrix_bounds (VolumeAxioms.volume_mul_of_local_mul (VolumeAxioms.local_defect_mul_of_lift VolumeAxioms.frobeniusLift_compat)) (VolumeAxioms.volume_bound_of_left_inv VolumeAxioms.deg_bot_top_zero)
+    (VolumeAxioms.volume_proj_bound VolumeAxioms.deg_bot_top_zero)
+    (VolumeAxioms.volume_smul_of_axioms (VolumeAxioms.local_defect_smul_of_lift VolumeAxioms.frobeniusLift_compat) (VolumeAxioms.local_defect_split_of_lift VolumeAxioms.frobeniusLift_compat) VolumeAxioms.deg_bot_top_zero)
+    (VolumeAxioms.volume_congr_of_local_congr (VolumeAxioms.local_defect_congr_of_lift VolumeAxioms.frobeniusLift_compat))
+
+theorem section_degree_with_defects_bound : SectionDegreeWithDefectsLowerBound := section_degree_bound_of_comap_lam (comap_degree_bound_of_volume_graph matrix_volume_degree_bound evaluation_graph_degree_bound) deg_lam_eq_sum_neg_degree
+
+theorem section_degree_lower_bound : TowerAuxiliary.SectionDegreeLowerBound := TowerAuxiliary.section_degree_bound_of_empty_primes section_degree_with_defects_bound
+
+theorem exists_saturated_filtration : IntegralSupportDataExist := exists_integral_support_data
+
+theorem generic_fiber_degree_bound : HeightSumEstimate :=
+  box_estimates_of_component_bounds generic_fiber_finite_integer_step generic_fiber_degree_sum degree_fin_zero_eq_zero translated_evaluation_degree_bound sym_pow_translation_degree_bound section_degree_with_defects_bound
+
+theorem weighted_fiber_reduction_error_bound : TowerExcessBound :=
+  tower_excess_bound_assembly reduction_exists_and_cast_injective section_dimension_defect_bound generic_fiber_reduction_dist_sq_bound perfect_filtration_eq_reduced_fiber section_degree_with_defects_bound
+
+end ArithmeticCore.NumberFields.BoxEstimates.GenericFiberDegreeEstimates

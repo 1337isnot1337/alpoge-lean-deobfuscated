@@ -26,14 +26,14 @@ namespace EquivariantFamilyData
 variable {X G : EquivariantFiltrationPair a} (Φ : EquivariantFamilyData X 0)
 theorem norm_H0_sq_eq_doubleLowerThreshold : norm2 Φ.H₀ ^ 2 = X.doubleLowerThreshold := by
   rw [doubleLowerThreshold, sub_eq_zero.1 (abs_nonpos_iff.1 Φ.norm)]
-private theorem HasDefectBound.level_H0 (h : Φ.HasDefectBound G 0) {i : ℕ} (hi : i ≤ 2) : G.cancelsAt i Φ.H₀ :=
+private theorem HasDefectBound.cancels_at_of_zero_defect_bound (h : Φ.HasDefectBound G 0) {i : ℕ} (hi : i ≤ 2) : G.cancelsAt i Φ.H₀ :=
   cancelsAt_of_defect_nonpos (h i hi)
 private theorem level_H0 {i : ℕ} (hi : i ≤ 2) : X.cancelsAt i Φ.H₀ := cancelsAt_of_defect_nonpos (Φ.admissibleMultiplicityFamilies i hi)
 theorem HasDefectBound.hasDefectBound_b_cancels (h : Φ.HasDefectBound G 0) :
     G.cancelsAt 0 Φ.b ∧ ∀ v ψ, IsAdmissibleForm p ψ → ψ v ≠ 0 → Filtration2.CancelsOnSteps (G.F (embedVector succEmbedding v)) (G.H (embedForm succEmbedding ψ)) Φ.b ∧
       pairing2 Φ.b (G.F (embedVector succEmbedding v)) = 0 ∧ pairing2 Φ.b (G.H (embedForm succEmbedding ψ)) = 0 :=
-  ⟨cancelsAt_zero_base Φ (h.level_H0 Φ (by norm_num)), fun _ _ hψ hWitness =>
-    ⟨cancelsOnSteps_F_H_succ_base Φ (h.level_H0 Φ le_rfl) hψ hWitness, gram_base_F_H_succ_eq_zero Φ (h.level_H0 Φ le_rfl) hψ hWitness⟩⟩
+  ⟨cancelsAt_zero_base Φ (h.cancels_at_of_zero_defect_bound Φ (by norm_num)), fun _ _ hψ hWitness =>
+    ⟨cancelsOnSteps_F_H_succ_base Φ (h.cancels_at_of_zero_defect_bound Φ le_rfl) hψ hWitness, gram_base_F_H_succ_eq_zero Φ (h.cancels_at_of_zero_defect_bound Φ le_rfl) hψ hWitness⟩⟩
 theorem H0_cancels_of_defect_nonpos (h : sectionMassDefect (G.f 2) (G.h 2) Φ.H₀ ≤ 0) {v ψ} (hψ : IsAdmissibleForm p ψ) (h0 : ψ (e p 0) = 0)
     (hWitness : ψ v ≠ 0) : Filtration2.CancelsOnSteps (G.F (embedVector succEmbedding v)) (G.H (embedForm succEmbedding ψ)) Φ.H₀ ∧ pairing2 Φ.H₀ (G.H (embedForm succEmbedding ψ)) = 0 :=
   cancelsOnSteps_and_gram_H_eq_zero Φ (cancelsAt_of_defect_nonpos h) (e_ne_zero2 0) hψ h0 hWitness
@@ -167,7 +167,7 @@ theorem exists_rounded_family (hb : norm2 Φ.shiftedVertexProduct ^ 2 ≤ X.S ^ 
     push_cast
     ring
   ·
-    have eventually_low_gap_top : G.cancelsAt 2 Φ.H₀ := hG.level_H0 Φ le_rfl
+    have eventually_low_gap_top : G.cancelsAt 2 Φ.H₀ := hG.cancels_at_of_zero_defect_bound Φ le_rfl
     have hCancelBase := cancelsAt_succ_base Φ eventually_low_gap_top 0
     have hCancelOne : G.cancelsAt 1 (Φ.H (e p 1)) := by
       simpa using (cancelsOnSteps_and_gram_H_eq_zero Φ eventually_low_gap_top (v := e p 0) (e_ne_zero2 1) (admissible_coordForm 0) (by simp) (by simp)).1
@@ -177,7 +177,7 @@ theorem exists_rounded_family (hb : norm2 Φ.shiftedVertexProduct ^ 2 ≤ X.S ^ 
     have hWitness2 := affine_compatible_map c hk
     refine ⟨_, hWitness2, ?_⟩
     rw [VectorFiltrationSystem.HasDefectBound, cancelsAt, cancelsAt, hWitness2.1, hWitness2.2, reindex_f, reindex_h]
-    exact ⟨(cancelsOnSteps_and_gram_residual Φ hc (isOpposite_f_h G 1) hCancelBase (hG.level_H0 Φ one_le_two)).1, (cancelsOnSteps_and_gram_residual Φ hc (isOpposite_f_h G 1) hCancelBase hCancelOne).1⟩
+    exact ⟨(cancelsOnSteps_and_gram_residual Φ hc (isOpposite_f_h G 1) hCancelBase (hG.cancels_at_of_zero_defect_bound Φ one_le_two)).1, (cancelsOnSteps_and_gram_residual Φ hc (isOpposite_f_h G 1) hCancelBase hCancelOne).1⟩
 end EquivariantFamilyData
 theorem refines_of_close_f0 [IsAlgClosed K] (hM : M.mass2 = 1) {X P : EquivariantFiltrationPair a} (hc : Compatible3 X P) {x : ℝ}
     (hx : x ≤ X.S ^ 2) (hs : (p ^ 2 + 1) * norm2 (P.f 0) ^ 2 ≤ P.doubleLowerThreshold)

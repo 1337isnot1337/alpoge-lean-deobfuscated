@@ -1,0 +1,29 @@
+/- Reading edition
+Combines the base and companion inputs with abelian estimates and logarithmic cotangent
+results to derive two conclusions involving exceptional cosets.
+-/
+
+import P.Arithmetic.L.LogCotangentSpecializationAndDescent
+import P.Consequences.C.ChartZeroCotangentRelations
+import P.Consequences.D.DualNumberBracketCompatibility
+import P.Consequences.C.ChartwiseSubtractionLaw
+import P.Consequences.P.ProjectiveModelGroupAssembly
+import P.AdditionalResults.N.NumberFieldAbelianChartExistence
+import P.AdditionalResults.A.AbelianProjectiveGroupFunctor
+import P.AdditionalResults.F.FiniteHomogeneousCutsForClosedSets
+import P.AdditionalResults.A.AbelianFiniteCosetTransport
+import P.AdditionalResults.A.AbelianHeightBoundsOffInfiniteCosets
+
+namespace AbelianSetting2
+
+open ArithmeticResults.LogCotangent2
+
+theorem abelian_coset_estimate_of_inputs : AbelianSetting2.LogFiniteCosetDecomposition :=
+  abelian_finite_coset_transfer abelian_charts_exist projective_group_model_exists closed_sets_have_homogeneous_cuts (projModel_group_law_holds chart_cotangent_relations_holds bracket_relation_holds global_subtraction_law_holds)
+    ArithmeticCore.Effective.LogCotangent2.log_form_descent_and_specialization
+
+theorem abelian_estimate_of_off_cosets : AbelianSetting2.HeightBoundOffInfiniteCosets :=
+  abelian_height_bound_of_log_bound projective_group_model_exists closed_sets_have_homogeneous_cuts (projModel_group_law_holds chart_cotangent_relations_holds bracket_relation_holds global_subtraction_law_holds)
+    ArithmeticCore.Effective.LogCotangent2.offCosetsWithIff
+
+end AbelianSetting2

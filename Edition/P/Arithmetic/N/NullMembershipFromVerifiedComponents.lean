@@ -1,0 +1,34 @@
+/- Reading edition
+Combines Frobenius relation membership, copy embeddings, interpolation formulas, weight
+estimates and divisibility results to establish the null membership statement.
+-/
+
+import P.Arithmetic.N.NullMembershipInterpolationReduction
+import P.Arithmetic.H.HomogeneousOmittedFactorDecomposition
+import P.Arithmetic.F.FrobeniusLiftedRelationMembership
+import P.Arithmetic.W.WittCopyEmbeddingProperties
+import P.Arithmetic.S.SwappedFormCancellationIdentity
+import P.Arithmetic.I.InterpolatedProductDegreeBounds
+import P.Arithmetic.I.InterpolatedProductWeightEstimatesPart2
+import P.Arithmetic.F.FinalInterpolatedProductFormula
+import P.Arithmetic.W.WeightedComponentsOfRootConstraints
+import P.Arithmetic.B.BetaDivisionAndWeightedStageBounds
+import P.Arithmetic.F.FactorProductDivisionAndStageBounds
+import P.Arithmetic.W.WeightScaledAndVariableFreeFiltrations
+import P.Arithmetic.W.WittArithmeticCoordinateWeights
+import P.Arithmetic.C.CofactorCoefficientWeightBound
+import P.Arithmetic.T.TruncatedPerturbationDivisibility
+import P.Arithmetic.L.LowWeightTaylorSumFiltration
+import P.Arithmetic.W.WeightReductionByFrobeniusMonomials
+import P.Arithmetic.S.SimultaneousFrobeniusMonomialDivisibility
+import P.Arithmetic.S.SecondStageAssemblyWithWeightBounds
+import P.Arithmetic.F.FirstStageWittNullMembership
+
+namespace ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData
+
+theorem null_membership_statement : nullMembershipStatement :=
+  null_membership_of_auxiliary_results frobenius_relations_mem_relation_space copy_embedding_properties bounded_monomial_decomposition interpolated_step_proof interpolated_product_weight_bound final_interpolated_product_formula moving_derivative_support_graded stage_weight_bounds
+    stage_evaluation_identity bounded_witt_inverse_numerator witt_arithmetic_weight_bounds taylor_step_membership perturbation_dvd low_weight_taylor_weight_bound weight_bound_of_dividing_variable_power prod_variable_powers_dvd homogeneous_factor_decomposition
+    second_stage_implication_proof annihilation_reduction_of_components
+
+end ArithmeticCore.SquarefreeHomogeneousForm.MonicPolynomialData

@@ -1,0 +1,19 @@
+/- Reading edition
+Combines auxiliary frame results to establish the transport property for Witt frame
+combinations under the stated hypotheses.
+-/
+
+import P.NumberFields.L.LabelSymmetryAndFrameLawAssembly
+import P.NumberFields.L.LabelSymmetryMultiplication
+import P.NumberFields.L.LabelSymmetryUnderWittCongruence
+import P.NumberFields.I.IntegralTransvectionLabelSymmetry
+import P.NumberFields.T.TeichmullerColumnLabelSymmetry
+import P.NumberFields.F.FrameTransportFromSpecialLinearSymmetry
+
+namespace ArithmeticCore.NumberFields
+
+theorem transport_frames_hold : FrameTransportOfGenerationAndCompletion :=
+  AuxiliaryEstimates.Frames2.frame_transport_of_symmetry_inputs AuxiliaryEstimates.Frames2.label_symmetry_monoid_laws AuxiliaryEstimates.Frames2.label_symmetry_congruence
+    AuxiliaryEstimates.Frames2.integral_transvection_symmetry AuxiliaryEstimates.Frames2.teichmuller_column_label_symmetry AuxiliaryEstimates.Frames2.transport_of_det_one_label_symmetry
+
+end ArithmeticCore.NumberFields

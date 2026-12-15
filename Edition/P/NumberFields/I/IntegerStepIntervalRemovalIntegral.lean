@@ -1,0 +1,69 @@
+/- Reading edition
+Splits and translates finite integer sums to express the original filtration integral as
+the integral after interval removal plus the removed step contributions.
+-/
+
+import P.NumberFields.J.JoinDefectAndIntervalRemovalStatements
+
+open scoped NNReal BigOperators
+noncomputable section
+namespace ArithmeticCore.NumberFields.BoxEstimates.JoinMeetEstimates
+open AuxiliaryTheory MetricCone ArithmeticCore.NumberFields.SlopeEstimates
+
+private theorem sum_Ioc_split (f : ℤ → ℝ) {m n k : ℤ} (hmn : m ≤ n) (hnk : n ≤ k) :
+    ∑ i ∈ Finset.Ioc m k, f i = ∑ i ∈ Finset.Ioc m n, f i + ∑ i ∈ Finset.Ioc n k, f i := by
+  rw [← Finset.sum_union (Finset.Ioc_disjoint_Ioc_of_le le_rfl), Finset.Ioc_union_Ioc_eq_Ioc hmn hnk]
+
+private theorem sum_Ioc_shift (f : ℤ → ℝ) (m n c : ℤ) :
+    ∑ i ∈ Finset.Ioc m n, f (i + c) = ∑ j ∈ Finset.Ioc (m + c) (n + c), f j := by
+  rw [← Finset.map_add_right_Ioc, Finset.sum_map]
+  rfl
+
+private theorem combined_step_intCast {A : LocalExpansionData} (y : A.M.F) (a i : ℤ) (L : ℕ) :
+    (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).step (i : ℝ) =
+      if i ≤ a then y.step (i : ℝ) else y.step ((i + L : ℤ) : ℝ) := by
+  rw [EffectiveMixedShimuraModelForm.UnitIntervalModel.step_outer]
+  simp only [Int.cast_le, NNReal.coe_natCast, Int.cast_add, Int.cast_natCast]
+
+theorem integral_eq_remove_interval_add_sum : IntervalRemovalIntegralIdentity := by
+  intro A y R hy a L χ h₀ h₁
+  have hyAux4 : LocalModels.IsIntegerStep y (R + L + a.natAbs) := hy.of_le2 (by omega)
+  have hrM : LocalModels.IsIntegerStep (EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y) (R + L + a.natAbs) :=
+    (EffectiveMixedShimuraModelForm.UnitIntervalModel.isIntegerStep_combined a L hy).of_le2 (by omega)
+  have hyI := hyAux4.integral_eq_sum χ h₀ h₁
+  have hrMem3 : ∫ c, χ ((EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).step c) =
+      ∑ i ∈ Finset.Ioc (-((R + L + a.natAbs : ℕ) : ℤ)) ((R + L + a.natAbs : ℕ) : ℤ),
+        χ ((EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).step (i : ℝ)) := hrM.integral_eq_sum χ h₀ h₁
+  have hM : ((R + L + a.natAbs : ℕ) : ℤ) = R + L + |a| := by simp only [Nat.cast_add, Int.natCast_natAbs]
+  rw [hM] at hyI hrMem3
+  have key : ∀ M : ℤ, -M ≤ a → a + L ≤ M → (R : ℤ) ≤ M →
+      ∑ i ∈ Finset.Ioc (-M) M, χ (y.step (i : ℝ)) =
+        ∑ i ∈ Finset.Ioc (-M) M, χ ((EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).step (i : ℝ)) +
+          ∑ i ∈ Finset.Ioc a (a + L), χ (y.step (i : ℝ)) := by
+    intro M low high hSqrtBound2
+    have zero : ∑ j ∈ Finset.Ioc M (M + L), χ (y.step (j : ℝ)) = 0 := Finset.sum_eq_zero fun j hj => by
+      have hj : (R : ℤ) < j := by have := (Finset.mem_Ioc.1 hj).1; omega
+      have hj' : (R : ℝ) < (j : ℝ) := by exact_mod_cast hj
+      rw [hy.bounded2.high _ hj', h₀]
+    have hyS := sum_Ioc_split (fun i => χ (y.step (i : ℝ))) low (show a ≤ M by omega)
+    have hLeftInterval := sum_Ioc_split (fun i => χ (y.step (i : ℝ))) (show a ≤ a + L by omega) high
+    have hRightInterval := sum_Ioc_split (fun j => χ (y.step (j : ℝ))) high (show M ≤ M + L by omega)
+    have hrS := sum_Ioc_split (fun i => χ ((EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).step (i : ℝ))) low
+      (show a ≤ M by omega)
+    have hFormula := sum_Ioc_shift (fun j => χ (y.step (j : ℝ))) a M L
+    have below : ∑ i ∈ Finset.Ioc (-M) a, χ ((EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).step (i : ℝ)) =
+        ∑ i ∈ Finset.Ioc (-M) a, χ (y.step (i : ℝ)) :=
+      Finset.sum_congr rfl fun i hi => by rw [combined_step_intCast, if_pos (Finset.mem_Ioc.1 hi).2]
+    have above : ∑ i ∈ Finset.Ioc a M, χ ((EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).step (i : ℝ)) =
+        ∑ i ∈ Finset.Ioc a M, χ (y.step ((i + (L : ℤ) : ℤ) : ℝ)) :=
+      Finset.sum_congr rfl fun i hi => by rw [combined_step_intCast, if_neg (not_le.2 (Finset.mem_Ioc.1 hi).1)]
+    linarith
+  calc ∫ c, χ (y.step c) = ∑ i ∈ Finset.Ioc (-((R : ℤ) + L + |a|)) ((R : ℤ) + L + |a|), χ (y.step (i : ℝ)) := hyI
+    _ = ∑ i ∈ Finset.Ioc (-((R : ℤ) + L + |a|)) ((R : ℤ) + L + |a|),
+          χ ((EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).step (i : ℝ)) +
+          ∑ i ∈ Finset.Ioc a (a + L), χ (y.step (i : ℝ)) :=
+        key _ (by linarith [neg_abs_le a]) (by linarith [le_abs_self a]) (by linarith [abs_nonneg a])
+    _ = (∫ c, χ ((EffectiveMixedShimuraModelForm.UnitIntervalModel.combined_hypotheses (a : ℝ) (L : ℝ≥0) y).step c)) + ∑ i ∈ Finset.Ioc a (a + L), χ (y.step (i : ℝ)) :=
+        (congrArg (fun t => t + ∑ i ∈ Finset.Ioc a (a + L), χ (y.step (i : ℝ))) hrMem3).symm
+
+end ArithmeticCore.NumberFields.BoxEstimates.JoinMeetEstimates

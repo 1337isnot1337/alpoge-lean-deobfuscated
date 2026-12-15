@@ -36,7 +36,7 @@ theorem finite_quotient_pointwise_stabilizer (σ : G →* (K ≃+* K)) (hσ : �
   .of_injective (fun x (a : S) => (⟨σ x.out a, _, rfl⟩ : Set.range fun g => σ g a))
     fun _ _ e => coset_eq_of_agree_on_finset σ S fun a ha => congrArg Subtype.val (congrFun e ⟨a, ha⟩)
 
-theorem construction (σ : G →* (K ≃+* K)) (ρ : G →* Module.End ℤ W)
+theorem galois_descent (σ : G →* (K ≃+* K)) (ρ : G →* Module.End ℤ W)
     (hρ : ∀ g a w, ρ g (a • w) = σ g a • ρ g w) (hσ : ∀ a, (Set.range fun g => σ g a).Finite)
     (hs : ∀ w, ∃ S : Finset K, ∀ g, (∀ a ∈ S, σ g a = a) → ρ g w = w)
     (L : Submodule K W) (hL : ∀ g, ∀ w ∈ L, ρ g w ∈ L) :

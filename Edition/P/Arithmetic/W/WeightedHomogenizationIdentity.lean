@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.UniformSelection.Approximation3
 open MvPolynomial
 
-theorem weight_eq_sum_support2 {ι : Type} (d : ι → ℕ) (b : ι →₀ ℕ) :
+theorem weight_eq_sum_mul3 {ι : Type} (d : ι → ℕ) (b : ι →₀ ℕ) :
     Finsupp.weight d b = ∑ v ∈ b.support, d v * b v := by
   rw [Finsupp.weight_apply, Finsupp.sum]
   exact Finset.sum_congr rfl fun v _ => by rw [smul_eq_mul, mul_comm]
@@ -27,7 +27,7 @@ theorem ArithmeticCore.UniformSelection.Approximation3.weighted_homogenization :
   refine Finset.sum_congr rfl fun b hb => ?_
   have hz : z i₀ ^ N = z i₀ ^ (N - Finsupp.weight d b) * ∏ v ∈ b.support, (z i₀ ^ d v) ^ b v := by
     rw [Finset.prod_congr rfl (fun v _ => (pow_mul (z i₀) (d v) (b v)).symm), Finset.prod_pow_eq_pow_sum,
-      ← ArithmeticCore.UniformSelection.Approximation3.weight_eq_sum_support2, ← pow_add, Nat.sub_add_cancel (hq b hb)]
+      ← ArithmeticCore.UniformSelection.Approximation3.weight_eq_sum_mul3, ← pow_add, Nat.sub_add_cancel (hq b hb)]
   have hG' : ∏ v ∈ b.support, eval₂ f z (G v) ^ b v =
       (∏ v ∈ b.support, (z i₀ ^ d v) ^ b v) * ∏ v ∈ b.support, y v ^ b v := by
     rw [← Finset.prod_mul_distrib]

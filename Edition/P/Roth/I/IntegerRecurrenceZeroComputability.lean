@@ -1,7 +1,7 @@
 /- Reading edition
-Defines integer linear recurrence sequences and formulates computability requirements for
-bounding the first zero, deciding zero existence, and describing all zeros by arithmetic
-progressions and exceptional indices.
+Defines Skolem’s recurrence using reversed state indices. List inputs use the coefficient
+count as the order and supply zero for missing initial values. A first-zero bound need
+only capture one zero.
 -/
 
 module

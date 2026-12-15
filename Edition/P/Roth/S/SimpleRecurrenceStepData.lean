@@ -1,0 +1,39 @@
+/- Reading edition
+Combines specialized subspace and recurrence estimates with auxiliary inputs to establish
+two families of simple recurrence statements and their computable forms.
+-/
+
+import P.Roth.S.SubspaceArithmeticCorollaries
+import P.Roth.C.ComputableStepBoundAssembly
+import P.Roth.C.CoordinateFormsLocalHeightIdentity
+import P.Roth.P.PlaceNormProductInsertion
+import P.Roth.N.NondegenerateExpPolyNonvanishing
+import P.Roth.E.ExponentialPolynomialHeightEstimates
+import P.Roth.L.LogarithmicThresholdInequalities
+
+namespace ArithmeticCore.Roth2.Subspace2
+
+noncomputable abbrev simpleStepBound :=
+  exponentialSumThreshold specializedKappa39 (exponentialZeroBoundConstant (kappa40_2 specializedKappa39) heightGapDenominator) heightGapDenominator
+
+theorem simple_step_data : InfinitePlaceExponentialSumBounds simpleStepBound :=
+  step_bound_of_place_bound explicit_zero_sum_bound specialized_rec_bound_valid height_gap_of_not_root_of_unity
+    unit_sum_local_height_bound expPolySum_large_index_nonvanishing exponential_term_height_estimates exponent_height_threshold_ineq
+theorem simple_data_exists : InfinitePlaceSumBoundExistence :=
+  final_bound_of_place_bound explicit_zero_sum_bound unit_sum_local_height_bound expPolySum_large_index_nonvanishing
+    exponential_term_height_estimates exponent_height_threshold_ineq
+theorem simple_data_computable : ComputableInfinitePlaceSumBounds :=
+  computable_final_bound_of_place_bound exists_computable_zero_sum_bound unit_sum_local_height_bound expPolySum_large_index_nonvanishing
+    exponential_term_height_estimates exponent_height_threshold_ineq
+
+theorem alternate_simple_step_data : FinitePlaceExponentialSumBounds simpleStepBound :=
+  step_bound_of_alt_place_bound explicit_zero_sum_bound specialized_rec_bound_valid height_gap_of_not_root_of_unity
+    places_term_insert_bound expPolySum_large_index_nonvanishing exponential_term_height_estimates exponent_height_threshold_ineq
+theorem alternate_simple_data_exists : FinitePlaceSumBoundExistence :=
+  final_bound_of_alt_place_bound explicit_zero_sum_bound places_term_insert_bound expPolySum_large_index_nonvanishing
+    exponential_term_height_estimates exponent_height_threshold_ineq
+theorem alternate_simple_data_computable : ComputableFinitePlaceSumBounds :=
+  computable_final_bound_of_alt_place exists_computable_zero_sum_bound places_term_insert_bound
+    expPolySum_large_index_nonvanishing exponential_term_height_estimates exponent_height_threshold_ineq
+
+end ArithmeticCore.Roth2.Subspace2

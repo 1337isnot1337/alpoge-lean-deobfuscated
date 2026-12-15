@@ -75,7 +75,7 @@ structure AuxiliaryParameterEstimates : Prop where
   low_degree_packing_classification : LowDegreeClassificationReduction
   real_sector_packing_of_rat_results : RealSectorPackingReduction
 
-theorem AuxiliaryParameterEstimates.top (n : AuxiliaryParameterEstimates) (h : BinaryValues2.AuxiliaryParameterEstimates) (J : jacobianMatrix2) (K : weightedCurveHeightBoundExists) : sourceSectorPacking := by
+theorem AuxiliaryParameterEstimates.top (n : AuxiliaryParameterEstimates) (h : BinaryValues2.AuxiliaryParameterEstimates) (J : jacobianMatrix2) (K : IntegralPointBoundOffPolynomialCurves) : sourceSectorPacking := by
   have c := h.jacobian_implies_deriv_bounds J
   have d := h.root_deriv_lower_bound h.uniform_weighted_edge_approx
   have a := h.away_root_bound_of_edge_approx h.uniform_weighted_edge_approx

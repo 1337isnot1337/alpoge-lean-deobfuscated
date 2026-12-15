@@ -1,0 +1,82 @@
+/- Reading edition
+Records the principal theorems on complex periods, covolumes, abc implications for curve
+bounds, explicit Faltings bounds and their equivalence with abc, each obtained by applying
+proved component results.
+-/
+
+module
+public import P.Consequences.A.AbcFaltingsEquivalenceAssembly
+public import P.Consequences.A.AbcFromTripleCurveInvariantBound
+public import P.Consequences.W.WeierstrassPOnHalfPeriodCell
+public import P.Consequences.C.ComplexCubicReciprocalIntegrability
+public import P.Consequences.C.ComplexPeriodLowerBoundFromDisk
+public import P.Consequences.C.CurveAreaSizeDiscriminantBound
+public import P.Consequences.D.DiscriminantPeriodInvariance
+public import P.Consequences.A.AsymptoticDivisorCountPowerBound
+public import P.Consequences.F.FaltingsComparisonViaComplexPeriods
+public import P.Consequences.U.UniformAbcToSzpiroAndModularHeight
+public import P.Consequences.A.AbcTripleFreyCurve
+public import P.Consequences.E.ExplicitFaltingsBoundFromInvariants
+public import P.Consequences.I.InvariantBoundFromFaltingsBound
+public import P.Consequences.G.GloballyMinimalRationalCurveInvariants
+public import P.Consequences.S.ShortLatticeVectorCovolumeBound
+public import P.Consequences.E.EvenEisensteinRecurrenceFromWeierstrassP
+public import P.Consequences.J.JHeightComparisonViaPeriods
+public import P.Consequences.D.DiscriminantAndArchimedeanJHeight
+public import P.Consequences.G.GlobalRadicalAndCommonOrderEstimate
+public import P.Consequences.S.SzpiroConsequencesAssembly
+public import P.Consequences.R.RealPeriodIntegrabilityProof
+public import P.Consequences.R.RealPeriodLowerBoundFromIntegrability
+public import P.Consequences.S.ShortestPeriodLowerBound
+public import P.Consequences.C.ComplexWeierstrassPeriodExistence
+public import P.Consequences.W.WeierstrassPSurjectiveEvenFibers
+public import P.Consequences.A.AbcConsequences
+public import P.Consequences.M.MinimalModelInvariantDivisibility
+public import P.Consequences.M.MinimalModelLocalOrderReduction
+public import P.Consequences.N.NormalizedJHeightBounds
+public import P.Consequences.E.ExceptionalJDiscriminantEstimate
+
+@[expose] public section
+
+namespace ArithmeticResults
+
+theorem complex_period_lower_bound : ComplexPeriodLowerBound :=
+  complex_period_lower_bound2 complex_period_integrability complex_period_lower_of_integrability
+
+theorem period_covolume_lower_bound : PeriodCovolumeLowerBound :=
+  period_covolume_lower_bound2 even_eisenstein_recurrence period_lower_bound covolume_bound_of_period_bound
+
+theorem abc_implies_integral_curve_bounds : AbcImpliesIntegralCurveBounds :=
+  abc_implies_integral_curve_bounds2 complex_period_integrability complex_period_lower_of_integrability real_period_integrability
+    real_lower_bound_of_integrability even_eisenstein_recurrence period_lower_bound divisor_count_power_bound
+    abc_implies_invariant_bound integral_bounds_of_invariant_bound
+
+theorem uniform_abc_implies_curve_bounds2 : UniformAbcImpliesCurveBounds :=
+  uniform_abc_implies_curve_bounds complex_period_integrability complex_period_lower_of_integrability faltings_comparison_of_period_lower
+    divAt_six_of_minimal_invariants local_bound_of_minimal_model_bound invariant_bounds_of_normalized_j exceptional_j_discriminant_bound
+    disc_and_archimedean_j_height_bound global_estimate_of_local_and_abc uniform_abc_implies_height_bounds
+
+theorem sharp_abc_implies_sharp_bounds2 : SharpAbcImpliesSharpCurveBounds :=
+  sharp_abc_implies_sharp_bounds complex_period_integrability complex_period_lower_of_integrability faltings_comparison_of_period_lower
+    divAt_six_of_minimal_invariants local_bound_of_minimal_model_bound invariant_bounds_of_normalized_j exceptional_j_discriminant_bound
+    disc_and_archimedean_j_height_bound global_estimate_of_local_and_abc uniform_abc_implies_height_bounds
+
+theorem explicit_abc_faltings_bound : ExplicitAbcFaltingsBound :=
+  explicit_abc_faltings_bound2 complex_period_integrability complex_period_lower_of_integrability abc_bound_implies_gcd_scaled_bound
+    gcd_scaled_abc_implies_radical_bound minimal_model_common_scale_bound invariant_power_of_radical_power explicit_faltings_of_invariant_bound
+
+theorem integral_faltings_bound_implies_abc : IntegralFaltingsBoundImpliesAbc :=
+  integral_faltings_implies_abc complex_period_integrability complex_period_lower_of_integrability exists_curveArea_upper_bound
+    invariant_bound_of_faltings_bound abc_triple_minimal_curve_exists abc_of_triple_curve_bound
+
+theorem abc_iff_integral_faltings_bound : StatementData.AbcConjecture ↔ IntegralFaltingsConductorBound :=
+  abc_iff_integral_faltings abc_implies_integral_curve_bounds integral_faltings_bound_implies_abc
+
+theorem complex_period_eq_covolume2 : ComplexPeriodEqualsCovolume :=
+  complex_period_eq_covolume weierstrassP_surjective_and_fibers curveArea_eq_via_weierstrassP
+
+theorem disc_j_height_upper_comparison2 : DiscriminantJHeightUpperComparison :=
+  disc_j_height_upper_comparison complex_period_integrability complex_period_lower_of_integrability exists_curveArea_upper_bound
+    j_height_comparison_of_period_bounds
+
+end ArithmeticResults

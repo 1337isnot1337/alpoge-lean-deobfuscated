@@ -26,7 +26,7 @@ def Comp2 (W Z : Set (Fin n → ℝ)) : Prop := Maximal (fun Y => Subvariety2 L 
 
 def CutOutInWeight2 (δ : ℕ) (V : Set (Fin n → ℝ)) : Prop :=
   ∃ T : Set (Frame2 L J₀ → ℂ), (∀ f ∈ T, ∃ k ≤ δ, IsForm2 L J₀ Γ k f) ∧
-    V = {J ∈ hermitianDomain2 L J₀ | ∀ f ∈ T, ∀ B, IsFrame2 L J₀ J B → f B = 0}
+    V = {J ∈ hermitianDomain2 L J₀ | ∀ f ∈ T, ∀ B, IsAdaptedFrame2 L J₀ J B → f B = 0}
 
 def HasComponentBounds (C : ℕ → ℕ) : Prop := ∀ V, Closed2 L J₀ Γ V → (∃ δ, CutOutInWeight2 L J₀ Γ δ V) ∧ ∀ δ, CutOutInWeight2 L J₀ Γ δ V →
   {W | Optimal2 L J₀ Γ V W}.Finite ∧ {W | Optimal2 L J₀ Γ V W}.ncard ≤ C δ ∧
@@ -40,14 +40,14 @@ def SizeAtMost2 {κ : Type} (R : ℕ) (P : MvPolynomial κ ℤ) : Prop := P.tota
 variable {r : ℕ} (θ : Fin r → Frame2 L J₀ → ℂ)
 
 def cone2 (W : Set (Fin n → ℝ)) : Set (Fin r → ℂ) :=
-  {x | ∃ J ∈ W, ∃ B, IsFrame2 L J₀ J B ∧ ∃ s : ℂ, s ≠ 0 ∧ x = fun i => s * θ i B}
+  {x | ∃ J ∈ W, ∃ B, IsAdaptedFrame2 L J₀ J B ∧ ∃ s : ℂ, s ≠ 0 ∧ x = fun i => s * θ i B}
 
 structure ImportedModel (M R : ℕ) (ζ : ℂ) : Prop where
   card : r ≤ R
   form : ∃ k, 0 < k ∧ k ≤ R ∧ (∀ i, IsForm2 L J₀ (level2 L J₀ M) k (θ i)) ∧
     ∀ j f, IsForm2 L J₀ (level2 L J₀ M) (k * j) f → ∀ x ∈ cone2 L J₀ θ (hermitianDomain2 L J₀), ∃ (e : ℕ) (P Q : MvPolynomial (Fin r) ℂ),
       P.IsHomogeneous (e + j) ∧ Q.IsHomogeneous e ∧ eval x Q ≠ 0 ∧
-        ∀ J B, IsFrame2 L J₀ J B → f B * eval (θ · B) Q = eval (θ · B) P
+        ∀ J B, IsAdaptedFrame2 L J₀ J B → f B * eval (θ · B) Q = eval (θ · B) P
   ne : 0 ∉ cone2 L J₀ θ (hermitianDomain2 L J₀)
   sep : ∀ J ∈ hermitianDomain2 L J₀, ∀ J' ∈ hermitianDomain2 L J₀, cone2 L J₀ θ {J} = cone2 L J₀ θ {J'} → ∃ γ ∈ level2 L J₀ M, J' = act2 γ J
   alg : ∃ P : MvPolynomial Unit ℤ, P ≠ 0 ∧ SizeAtMost2 R P ∧ aeval (fun _ => ζ) P = 0

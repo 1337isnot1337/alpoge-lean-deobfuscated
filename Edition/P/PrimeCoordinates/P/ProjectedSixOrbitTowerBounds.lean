@@ -58,7 +58,7 @@ theorem _root_.ArithmeticCore.Scales.shift_bound_projected_six (hMismatchBound5 
 theorem _root_.ArithmeticCore.Scales.projected_six_orbit_exact_upper : ApproxLe 0 (orbitExtension (shiftedX B 6) (stabilizerProj (shiftedX B 6) cutAtSix)) fun X => upperScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam • partitionValue W X := by
   have hFactor18 := shiftedX_determined B (fst_factors_through_pair B.X (pair2 E B.Y)) (determined_by_trans (snd_factors_through_pair _ _) (snd_factors_through_pair _ _))
   have hNondegX : ∀ v, Uniform2 (shiftedX B v) := fun v => (nondegenerate_pair_iff.1 (sz.nondegenerate_shifted_pair B v)).1
-  have fF2 : ∀ v, Invariant2 (pair2 B.X (pair2 E B.Y)) (s.lambdaNNReal • partitionValue W (shiftedX B v)) := fun v =>
+  have hScaledVectorCondition : ∀ v, Invariant2 (pair2 B.X (pair2 E B.Y)) (s.lambdaNNReal • partitionValue W (shiftedX B v)) := fun v =>
     fixed_smul ((partitionElement_fixedByStabilizer (hNondegX v).1).mono (hFactor18 v)) _
   have hPairFixed : Invariant2 (pair2 B.X (pair2 E B.Y)) (s.lambdaNNReal • T.G j E) :=
     fixed_smul (((T.up_symmetric j hj.le).eqv.perm_apply_eq_of_fixes_torsion hE).mono (by prove_determined_by)) _
@@ -69,8 +69,8 @@ theorem _root_.ArithmeticCore.Scales.projected_six_orbit_exact_upper : ApproxLe 
   have hFixE : rename2 g E = E := rename_eq_of_factors_through hFactors (by prove_determined_by)
   have hFixed := rename_shiftedX_add B hgMem (rename_eq_of_factors_through hFactors (by prove_determined_by))
   have hNondegAll : ∀ v, Uniform2 (pair2 (shiftedX B v) X₀) := fun v => nondegenerate_pair_linear_forms (hNondegX v) h₀ (indep_of_determined_right i₀ (hFactor18 v)).symm
-  have keep := projected_triple_shift_invariant hp ok.cut_add_shift_eq_three_lambda h₀ i₀ (hFactor18 6) (fun v => fixed_box (fF2 (sampleDegrees v)) hPairFixed) g₀ (hFixed 6) fun v => by
-    rw [(dist_box_and_assoc_of_indep i₀ ((polar_partitionElement h₀.1).smul _) (fixed_smul (partitionElement_fixedByStabilizer h₀.1) _) (fF2 _) hPairFixed).2, smul_box2, Sc.lambdaNNReal, ← smul_box,
+  have keep := projected_triple_shift_invariant hp ok.cut_add_shift_eq_three_lambda h₀ i₀ (hFactor18 6) (fun v => fixed_box (hScaledVectorCondition (sampleDegrees v)) hPairFixed) g₀ (hFixed 6) fun v => by
+    rw [(dist_box_and_assoc_of_indep i₀ ((polar_partitionElement h₀.1).smul _) (fixed_smul (partitionElement_fixedByStabilizer h₀.1) _) (hScaledVectorCondition _) hPairFixed).2, smul_box2, Sc.lambdaNNReal, ← smul_box,
       smul_comm g, smul_comm g, smul_box2, smul_partitionElement g h₀.1, smul_partitionElement g (hNondegX _).1, (T.up_symmetric j hj.le).eqv g _ hE, g₀, hFixE, hFixed,
       box_comm (partitionValue W X₀), partition_element_le_self _ _ (hNondegAll _), box_comm (partitionValue W X₀)]
   obtain ⟨eqv, base⟩ := orbit_extension_eqv_and_base (hNondegX 6) (fixed_proj (shiftedX B 6) cutAtSix)
@@ -110,7 +110,7 @@ theorem _root_.ArithmeticCore.Scales.exists_pair_fixed_tower_approximation : ∃
       linarith [dist_triangle_left z (s.lambdaNNReal • partitionValue W B.X ⊞₂ s.lambdaNNReal • T.G j E') (s.lambdaNNReal • partitionValue W B.X ⊞₂ s.lambdaNNReal • T.G j E)]
   refine ⟨z, hzFixed, controlled_approx_of_same_point, fun π hπ => ?_⟩
   set cutAtSix := cutThreePointAtSix (upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam) fun v => s.lambdaNNReal • partitionValue W (shiftedX B (sampleDegrees v)) ⊞₂ s.lambdaNNReal • T.G j E with hBoundE2
-  have hNondegB := (nondegenerate_pair_iff.1 (sz.nondegenerate_shifted_pair B 6)).1
+  have hSizeAtSix := (nondegenerate_pair_iff.1 (sz.nondegenerate_shifted_pair B 6)).1
   have close : dist cutAtSix (cutBoxAtSix (upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam) B z) ≤ 6 * (s.lam * κ) := by
     refine (dist_cut_three_point_le_sum hp (uXY.1.pair2 hE.1) uXY.1 (fun v => fixed_box (fixed_smul ((partitionElement_fixedByStabilizer (hNondegX.1.rename2 _)).mono
       (determined_by_trans (shiftedX_determined B (fst_factors_through_pair _ _) (snd_factors_through_pair _ _) _) (fst_factors_through_pair _ _))) _)
@@ -120,9 +120,9 @@ theorem _root_.ArithmeticCore.Scales.exists_pair_fixed_tower_approximation : ∃
     rwa [← _root_.dist_smul (B.g (sampleDegrees v)), smul_box2, smul_comm (B.g _), smul_comm (B.g _), smul_partitionElement _ hNondegX.1,
       (T.up_symmetric j hj.le).eqv _ _ (hE.rename2 _), rename_inv_cancel, dist_comm] at this
   have main := ArithmeticCore.Scales.tower_bound_projected_six ok hp hj B sz hE hi.symm hBoundE2 (pE.trans p₀) ((norm_global_proj_le_add_dist _ _).trans (add_le_add hπ close))
-  obtain ⟨eqv, base⟩ := orbit_extension_eqv_and_base hNondegB (fixed_proj (shiftedX B 6) (cutBoxAtSix (upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam) B z))
-  refine (main.controlled_approx_of_same_point eqv hNondegB (e := 6 * (s.lam * κ)) ?_).mono (le_of_eq (by ring))
-  rw [base, (orbit_extension_eqv_and_base hNondegB (fixed_proj _ cutAtSix)).2]
+  obtain ⟨eqv, base⟩ := orbit_extension_eqv_and_base hSizeAtSix (fixed_proj (shiftedX B 6) (cutBoxAtSix (upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam) B z))
+  refine (main.controlled_approx_of_same_point eqv hSizeAtSix (e := 6 * (s.lam * κ)) ?_).mono (le_of_eq (by ring))
+  rw [base, (orbit_extension_eqv_and_base hSizeAtSix (fixed_proj _ cutAtSix)).2]
   exact (dist_proj_le2 _ _ _).trans close
 end EquivariantPartitions
 end AuxiliaryTheory.PrimeCoordinates

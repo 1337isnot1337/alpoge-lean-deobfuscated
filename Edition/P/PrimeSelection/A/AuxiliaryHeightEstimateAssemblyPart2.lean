@@ -1,0 +1,38 @@
+/- Reading edition
+Combines cell representations, approximate lifts, coefficient projections, scale
+inequalities and measure bounds to establish the auxiliary height estimate.
+-/
+
+import P.PrimeSelection.G.GradedWittShiftsAndDimensionBounds
+import P.PrimeSelection.E.ExplicitParameterBoundsPart2
+import P.PrimeSelection.G.GaussianStripBoxMassBoundsPart2
+import P.PrimeSelection.C.CoarsenedGradingWittLiftPart2
+import P.PrimeSelection.W.WittAuxiliaryEstimateAssemblyPart2
+import P.PrimeSelection.L.LiftLevelSandwichProofPart2
+import P.PrimeSelection.G.GaussianTailControlForMixedFiltrationPart2
+import P.PrimeSelection.A.ApproximateGradedLiftWindows
+import P.PrimeSelection.K.KernelBoundsForCoordinateProductsPart2
+import P.PrimeSelection.G.GaussianCoordinateSumConcentrationPart2
+import P.PrimeSelection.L.LiftedSubspaceDimensionBoundsPart2
+import P.PrimeSelection.R.RelativeDimensionPreimageEstimatePart2
+import P.PrimeSelection.C.CongruentWittParameterInclusion
+import P.PrimeSelection.T.TranslatedCellDimensionFormulas
+import P.PrimeSelection.W.WittVanishingAndDualWeightInclusionPart2
+import P.PrimeSelection.R.ReductionVanishingViaCoefficientsPart2
+import P.PrimeSelection.G.GridCornerScaleInequalitiesPart2
+import P.PrimeSelection.G.GradedWittActionsAndNilpotencePart2
+import P.PrimeSelection.T.TranslatedCellGradingCompatibility
+import P.PrimeSelection.W.WeightedWittPolynomialDivisionPart2
+import P.PrimeSelection.J.JoinedConstraintWeightEstimatesPart2
+import P.PrimeSelection.U.UniformBoundedWittIndexChoicePart2
+import P.PrimeSelection.L.LatticeExpressionDistanceControlPart2
+import P.PrimeSelection.W.WittCoefficientOperatorConstructionPart2
+
+namespace ArithmeticCore.PrimeBounds
+
+theorem local_estimate : AuxiliaryEstimate auxiliaryHeight :=
+  @assembleLocalEstimate extendWithThresholds uniformLiftScale traceOfCellSets assembleApproximateLifts constructCellRepresentation monomialShiftAndUnits
+    constructCoefficientProjections liftLengthBounds scaleInequalities slabMeasureBound boxMeasureBounds liftWeightBounds liftThresholdBounds liftWordBounds coordinateKernelBound
+    boxKernelLowerBound lowWeightProjectionVanishes pointInTranslatedSpan upperRelativeBound lowerRelativeBound localDivision transferCongruentPoints explicitHeightBounds combineLocalBounds
+
+end ArithmeticCore.PrimeBounds

@@ -51,45 +51,45 @@ theorem weighted_homogeneous_of_witt_bind {σ : Type} (w : σ → ℕ) (e : ℕ)
   rw [MvPolynomial.coeff_C_mul]
   exact mul_ne_zero (pow_ne_zero _ (Int.natCast_ne_zero.mpr (Fact.out : p.Prime).ne_zero)) hm
 
-def primePowerWeight (δ ε : ℕ) : Fin 2 × ℕ → ℕ := fun x => (if x.1 = 0 then δ else ε) * p ^ x.2
+def wittPairWeight (δ ε : ℕ) : Fin 2 × ℕ → ℕ := fun x => (if x.1 = 0 then δ else ε) * p ^ x.2
 
 omit [Fact p.Prime] in
-theorem weightedHomogeneous_rename_wittPoly (δ ε : ℕ) (b : Fin 2) (n : ℕ) :
-    IsWeightedHomogeneous (primePowerWeight p δ ε) (rename (Prod.mk b) (wittPolynomial p ℤ n))
+theorem renamed_witt_polynomial_weighted_homogeneous (δ ε : ℕ) (b : Fin 2) (n : ℕ) :
+    IsWeightedHomogeneous (wittPairWeight p δ ε) (rename (Prod.mk b) (wittPolynomial p ℤ n))
       ((if b = 0 then δ else ε) * p ^ n) := by
   rw [wittPolynomial_eq_sum_C_mul_X_pow, map_sum]
   apply IsWeightedHomogeneous.sum
   intro i hi
   have hi' : i ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
   rw [map_mul, rename_C, map_pow (rename (Prod.mk b)), rename_X]
-  have h := (isWeightedHomogeneous_C (primePowerWeight p δ ε) ((p : ℤ) ^ i)).mul
-    ((isWeightedHomogeneous_X ℤ (primePowerWeight p δ ε) (b, i)).pow (p ^ (n - i)))
+  have h := (isWeightedHomogeneous_C (wittPairWeight p δ ε) ((p : ℤ) ^ i)).mul
+    ((isWeightedHomogeneous_X ℤ (wittPairWeight p δ ε) (b, i)).pow (p ^ (n - i)))
   convert h using 1
-  simp only [primePowerWeight]
+  simp only [wittPairWeight]
   rw [zero_add, smul_eq_mul, mul_left_comm, ← pow_add, Nat.sub_add_cancel hi']
 
 theorem is_weighted_homogeneous_witt_add (δ n : ℕ) :
-    IsWeightedHomogeneous (primePowerWeight p δ δ) (WittVector.wittAdd p n) (δ * p ^ n) := by
-  refine weighted_homogeneous_of_witt_bind p (primePowerWeight p δ δ) δ (WittVector.wittAdd p)
+    IsWeightedHomogeneous (wittPairWeight p δ δ) (WittVector.wittAdd p n) (δ * p ^ n) := by
+  refine weighted_homogeneous_of_witt_bind p (wittPairWeight p δ δ) δ (WittVector.wittAdd p)
     (fun n => rename (Prod.mk 0) (wittPolynomial p ℤ n) + rename (Prod.mk 1) (wittPolynomial p ℤ n))
     (fun n => ?_) (fun n => ?_) n
   · change bind₁ (wittStructureInt p (X 0 + X 1)) (wittPolynomial p ℤ n) = _
     rw [wittStructureInt_prop, map_add, bind₁_X_right, bind₁_X_right]
-  · have h0 := weightedHomogeneous_rename_wittPoly p δ δ 0 n
-    have h1 := weightedHomogeneous_rename_wittPoly p δ δ 1 n
+  · have h0 := renamed_witt_polynomial_weighted_homogeneous p δ δ 0 n
+    have h1 := renamed_witt_polynomial_weighted_homogeneous p δ δ 1 n
     rw [ite_self] at h0 h1
     exact h0.add h1
 
-theorem isWeightedHomogeneous_wittMul (δ ε n : ℕ) :
-    IsWeightedHomogeneous (primePowerWeight p δ ε) (WittVector.wittMul p n) ((δ + ε) * p ^ n) := by
-  refine weighted_homogeneous_of_witt_bind p (primePowerWeight p δ ε) (δ + ε)
+theorem witt_mul_weighted_homogeneous (δ ε n : ℕ) :
+    IsWeightedHomogeneous (wittPairWeight p δ ε) (WittVector.wittMul p n) ((δ + ε) * p ^ n) := by
+  refine weighted_homogeneous_of_witt_bind p (wittPairWeight p δ ε) (δ + ε)
       (WittVector.wittMul p)
     (fun n => rename (Prod.mk 0) (wittPolynomial p ℤ n) * rename (Prod.mk 1) (wittPolynomial p ℤ n))
     (fun n => ?_) (fun n => ?_) n
   · change bind₁ (wittStructureInt p (X 0 * X 1)) (wittPolynomial p ℤ n) = _
     rw [wittStructureInt_prop, map_mul, bind₁_X_right, bind₁_X_right]
-  · have h0 := weightedHomogeneous_rename_wittPoly p δ ε 0 n
-    have h1 := weightedHomogeneous_rename_wittPoly p δ ε 1 n
+  · have h0 := renamed_witt_polynomial_weighted_homogeneous p δ ε 0 n
+    have h1 := renamed_witt_polynomial_weighted_homogeneous p δ ε 1 n
     rw [if_pos rfl] at h0
     rw [if_neg (by decide)] at h1
     rw [add_mul]

@@ -1,0 +1,32 @@
+/- Reading edition
+Combines results on common models for valuation bounds to establish two simultaneous
+conclusions after a forward growth step.
+-/
+
+module
+public import P.Arithmetic.F.FourPointDefinabilityAssembly
+public import P.Arithmetic.S.SpecialisationClosureProperties
+public import P.Arithmetic.M.MonicRemainderRootCriterion
+public import P.Arithmetic.R.RootConditionDefinability
+public import P.Arithmetic.C.CoefficientPolynomialEncoding
+public import P.Arithmetic.R.RegularSpanningPolynomialEquations
+public import P.Arithmetic.T.TangentRelationPolynomialEncoding
+public import P.Arithmetic.I.IntegralEquationDefinability
+public import P.Arithmetic.B.BoundedTangencyAndIntegralityConditions
+public import P.Arithmetic.G.GeneratorDataDefinabilityAssembly
+public import P.Arithmetic.S.StandardRelationsPolynomialBounds
+public import P.Arithmetic.S.StandardRegularLocusDefinability
+
+@[expose] public section
+
+namespace ArithmeticCore.V.FourPointHypotheses
+
+theorem common_model_bounds_after_step : definabilityFromForwardStep :=
+  ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.UniformBoundsImplyCenteredGaussian.four_point_definability_of_parts ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.UniformBoundsImplyCenteredGaussian.specialisation_closure_properties
+    ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.UniformBoundsImplyCenteredGaussian.monic_root_remainder_criterion ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.UniformBoundsImplyCenteredGaussian.root_condition_definable
+    ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.UniformBoundsImplyCenteredGaussian.encoding_correct ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.UniformBoundsImplyCenteredGaussian.regular_spanning_definable
+    ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.UniformBoundsImplyCenteredGaussian.tangent_relation_definable ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.UniformBoundsImplyCenteredGaussian.integral_equation_definable
+    ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.UniformBoundsImplyCenteredGaussian.bounded_model_relations_of_components ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.UniformBoundsImplyCenteredGaussian.generator_data_definable_of_parts
+    ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.UniformBoundsImplyCenteredGaussian.standard_relations_definable ArithmeticCore.ExtendedVars.PrimeDefects.MatchedGenerated.UniformBoundsImplyCenteredGaussian.standard_locus_definable
+
+end ArithmeticCore.V.FourPointHypotheses

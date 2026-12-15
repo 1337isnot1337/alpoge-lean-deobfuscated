@@ -44,8 +44,8 @@ private theorem exists_spanning_rows_nonsingular_minor {K μ ι : Type} [Field K
     rw [← rank_eq_finrank_span_cols, rank_eq_finrank_span_row, show B.row = A ∘ a from rfl,
       finrank_span_eq_card hind,
       finrank_fintype_fun_eq_card]
-  obtain ⟨κ', f, hf, homogeneous_eq_span_variable_pow, hli⟩ := exists_linearIndependent' K B.col
-  let e := (Basis.mk hli (by rw [homogeneous_eq_span_variable_pow, hcols])).indexEquiv (Pi.basisFun K κ)
+  obtain ⟨κ', f, hf, hSpanEq, hli⟩ := exists_linearIndependent' K B.col
+  let e := (Basis.mk hli (by rw [hSpanEq, hcols])).indexEquiv (Pi.basisFun K κ)
   let n := Fintype.equivFin κ
   let S : Matrix κ κ K := of fun i k => B i (f (e.symm k))
   have hS : S.det ≠ 0 := by
@@ -72,16 +72,16 @@ private theorem extend_cramer_solves_system {K μ ι : Type} [Field K] [Fintype 
   have hsum (v : ι → K) : ∑ j, v j * c j = ∑ k, v (h k) * (M.det⁻¹ * (M.updateCol k (b ∘ a)).det) :=
     (Fintype.sum_of_injective h hh _ _ (fun j hj => by simp [c, Function.extend_apply' _ _ _ hj])
       fun k => by simp [c, hh.extend_apply]).symm
-  have hAction4 (i : Fin r) : ∑ j, A (a i) j * c j = ∑ j, A (a i) j * c₀ j := by
+  have hSelectedRowSumEq (i : Fin r) : ∑ j, A (a i) j * c j = ∑ j, A (a i) j * c₀ j := by
     have := congrFun (mulVec_cramer M (b ∘ a)) i
     simp only [mulVec, dotProduct, cramer_apply, Pi.smul_apply, smul_eq_mul,
       Function.comp_apply] at this
     rw [hsum, hc₀, ← inv_mul_cancel_left₀ hDetAux4 (b (a i)), ← this, Finset.mul_sum]
     simp [M, mul_left_comm]
   have key : ∀ v ∈ span K (Set.range fun i => A (a i)), ∑ j, v j * c j = ∑ j, v j * c₀ j := by
-    intro v hWitness
-    induction hWitness using Submodule.span_induction with
-    | mem x hx => obtain ⟨i, rfl⟩ := hx; exact hAction4 i
+    intro v hvSpan
+    induction hvSpan using Submodule.span_induction with
+    | mem x hx => obtain ⟨i, rfl⟩ := hx; exact hSelectedRowSumEq i
     | zero => simp
     | add x y _ _ hx hy => simp [add_mul, Finset.sum_add_distrib, hx, hy]
     | smul t x _ hx => simp [mul_assoc, ← Finset.mul_sum, hx]
