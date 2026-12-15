@@ -167,6 +167,44 @@ $$
 
 The denominator cannot vanish since $2cp^2\ne0$ (`P.M60291 248–295`).
 
+### Why the two counts force the same constant
+
+Put $\ell(x,y)=px+qy$ and let $v$ be the real value of $f$ at an
+integer point of the wedge. The formula for $c$ is not obtained by
+dividing two asymptotic expressions. It is the conclusion of a
+comparison lemma whose hypotheses are three explicit counts
+(`P.M60291 90–94`).
+
+1. **The packing count.** Surjectivity and injectivity give, for
+   every natural $n$, exactly $n+1$ wedge points with $v\le n$:
+   their values are precisely $0,\ldots,n$ (`P.M60291 164–185`).
+2. **The linear error.** The affine part satisfies
+   $|v-c\ell^2|\le K(\ell+1)$ with $\ell\ge0$ on the wedge.
+   Indeed, with $\kappa=\min(p,p+q\alpha)>0$, one has
+   $\kappa x\le px+qy$ in both sign cases for $q$, using
+   $0\le y\le\alpha x$. Hence
+   $|dx+ey+g|\le(|d|+|e|\alpha)x+|g|$ is at most a constant
+   multiple of $\ell+1$ (`P.M60291 187–214`).
+3. **The triangle count.** The imported hypothesis `hTriangle`
+   supplies $M$ with
+   $|\#\{\ell\le R\}-AR^2|\le MR$ for $R\ge1$, where
+   $A=\alpha/(2p(p+q\alpha))$ (`P.M60291 255–280`). Geometrically
+   $A$ is an area: the triangle $\{0\le y\le\alpha x,\ px+qy\le R\}$
+   has vertices $(0,0)$, $(R/p,0)$ and
+   $(R/(p+q\alpha),\alpha R/(p+q\alpha))$, hence area
+   $\frac12\cdot\frac{R}{p}\cdot\frac{\alpha R}{p+q\alpha}=AR^2$.
+
+The comparison (`P.M60291 90–162`) transfers these counts between
+the sublevel sets of $v$ and of $\ell$ at every scale $R$, with
+floors absorbing the integrality of $n$. One inclusion bounds the
+$\ell$-count by the $v$-count at about $\max(c,0)R^2+BR$, forcing
+$A\le\max(c,0)$, and in particular $c>0$ (`P.M60291 103–131`).
+For $R$ large enough that $K_0\le cR$ and $B\le cR$, the reverse
+inclusion bounds the $v$-count at about $cR^2-BR$ by the
+$\ell$-count, forcing $c\le A$ (`P.M60291 132–162`). Antisymmetry
+gives $c=A$, and division by $2p(p+q\alpha)$ is legitimate since
+$A>0$ (`P.M60291 256–257`).
+
 ## Reading the source
 
 References are inclusive lines in the Alpöge–Anonymous–Claude archive
