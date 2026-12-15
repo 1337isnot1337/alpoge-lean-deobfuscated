@@ -97,7 +97,7 @@ theorem nonempty_partial_boundary_pullback
     have hDimLe : (CoordinateCoverResolutionEquations.auxiliaryProblem S
           (CoordinateResolutionPullback.partialBoundaryResolution hinv T A S j) hFiniteType [] 0).dim ≤ T.dim :=
       hCoverCenter.auxiliary_problem_dim_le (T := T) hV (CoordinateResolutionPullback.partialBoundaryResolution hinv T A S j) hFiniteType [] 0 hDimMono2
-    have hPDim :
+    have hPAux :
         P (CoordinateCoverResolutionEquations.auxiliaryProblem S (CoordinateResolutionPullback.partialBoundaryResolution hinv T A S j) hFiniteType [] 0).dim :=
       hmono _ _ hDimLe hBase73
     have hVU := CoordinateResolutionPullback.auxiliary_problem_standard_nil_zero hCoverCenter S hV
@@ -144,7 +144,7 @@ theorem nonempty_partial_boundary_pullback
         (CoordinateResolutionPullback.partialBoundaryResolution hinv T A S j)
         (CoordinateResolutionPullback.partialBoundaryResolution hinv T A (BoundaryPullbackComparison.reducedPullbackProblem S q)
           (BoundaryPullbackComparison.survivingPrefixLength S q j))
-        D hFiniteType hCoverCenter (hspec j) hV hm hO hPDim hVU hjLt2 hBoundTake hinv T hDimLe
+        D hFiniteType hCoverCenter (hspec j) hV hm hO hPAux hVU hjLt2 hBoundTake hinv T hDimLe
     · have hIdxEq : CoordinateResolutionPullback.partialBoundaryResolution hinv T A (BoundaryPullbackComparison.reducedPullbackProblem S q)
             (BoundaryPullbackComparison.survivingPrefixLength S q (j + 1))
           = CoordinateCoverResolution.appendRecursiveResolution hinv T (fun S₀ _ i => A i S₀) (BoundaryPullbackComparison.reducedPullbackProblem S q)
@@ -161,7 +161,7 @@ theorem nonempty_partial_boundary_pullback
         (Datum2 := D) (hFiniteType := hFiniteType) (hLftReduced := hLftReduced) (hinv := hinv) (T := T)
         (hCoverCenter := hCoverCenter) (hspec := hspec j) (hSpecializes3 := hspec (BoundaryPullbackComparison.survivingPrefixLength S q j))
         (hshift := hshift) (hV := hV) (hV' := hV') (hm := hm) (hO := hO) (hOrderLe := hOrderLe)
-        (hj := hjLt) (hjValid := hjValid) (hPDim := hPDim) (hVU := hVU) (hPAuxReduced := hPAuxReduced) (hVU' := hVU')
+        (hj := hjLt) (hjValid := hjValid) (hPAux := hPAux) (hVU := hVU) (hPAuxReduced := hPAuxReduced) (hVU' := hVU')
         (hDimLe := hDimLe) (hAuxReduced := hAuxReduced)⟩
 
 def partialBoundaryPullbackData

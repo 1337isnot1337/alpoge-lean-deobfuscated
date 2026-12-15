@@ -91,23 +91,23 @@ end Origin
 
 section AuxiliaryResults12
 
-variable {w : ZeroEstimates.Setup2} {κ modulus_eq_step_mul_succ2 : ℕ} [NeZero modulus_eq_step_mul_succ2] {ϖ : ℝ≥0} {R : ℕ}
+variable {w : ZeroEstimates.Setup2} {κ secondaryModulus : ℕ} [NeZero secondaryModulus] {ϖ : ℝ≥0} {R : ℕ}
 
-private lemma dist_homogeneous_rep_zero_le (hϖ : 0 < ϖ) (X : SampleDomain → weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2) (hX : Uniform2 X) :
-    dist ((simplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2 ϖ R).Y X) 0 ≤ 66 / ϖ := by
+private lemma dist_homogeneous_rep_zero_le (hϖ : 0 < ϖ) (X : SampleDomain → weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus) (hX : Uniform2 X) :
+    dist ((simplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus ϖ R).Y X) 0 ≤ 66 / ϖ := by
   have hl : (fun i : Fin 3 => StructuralData.smul (nodeWeight (nodeChoices i))
-      (filterFamily (w := w) 0 (nodeChoices i) (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2))) =
-      fun _ => (TransferCertificate.topPath : StructuralData w (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2)) :=
+      (filterFamily (w := w) 0 (nodeChoices i) (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus))) =
+      fun _ => (TransferCertificate.topPath : StructuralData w (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus)) :=
     funext fun i => smul_filterFamily_zero_rows _ _ _
   have h2 : TransferCertificate.ControlledApprox (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R
-      fun _ => (TransferCertificate.topPath : StructuralData w (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2))) TransferCertificate.topPath (2 * 0 + 22 / ϖ) := by
+      fun _ => (TransferCertificate.topPath : StructuralData w (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus))) TransferCertificate.topPath (2 * 0 + 22 / ϖ) := by
     refine TransferCertificate.averaged_const_close three_injective admissiblePoint_one_zero (by norm_num) hϖ TransferCertificate.topPath (fun Y hY => ?_)
     exact ⟨0, zero_isBoundedBy _ (by positivity), by simp [TransferCertificate.topPath]⟩
   have e2 := h2 X hX
-  have hz : (TransferCertificate.topPath : StructuralData w (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2)).Y X = 0 := rfl
+  have hz : (TransferCertificate.topPath : StructuralData w (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus)).Y X = 0 := rfl
   rw [hz] at e2
   show dist ((3 : ℝ≥0) • (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R fun i => StructuralData.smul (nodeWeight (nodeChoices i))
-      (filterFamily (w := w) 0 (nodeChoices i) (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2))).Y X) 0 ≤ _
+      (filterFamily (w := w) 0 (nodeChoices i) (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus))).Y X) 0 ≤ _
   rw [hl, ← normFromZero_eq_dist, normOf_smul, normFromZero_eq_dist]
   have hSixtySixSplit : (66 : ℝ) / ϖ = 3 * (22 / ϖ) := by ring
   rw [hSixtySixSplit]
@@ -115,42 +115,42 @@ private lemma dist_homogeneous_rep_zero_le (hϖ : 0 < ϖ) (X : SampleDomain → 
   linarith
 
 private lemma homogeneous_rep_zero_controlled (hϖ : 0 < ϖ) :
-    TransferCertificate.ControlledApprox (simplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2 ϖ R) TransferCertificate.topPath (66 / ϖ) :=
+    TransferCertificate.ControlledApprox (simplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus ϖ R) TransferCertificate.topPath (66 / ϖ) :=
   fun X hX => dist_homogeneous_rep_zero_le hϖ X hX
 
-private lemma dist_truncated_span_zero_le (hϖ : 0 < ϖ) (X : SampleDomain → weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2) (hX : Uniform2 X) :
-    dist ((truncatedSimplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2 ϖ R).Y X) 0 ≤ 66 / ϖ := by
-  have h1 : dist ((truncatedSimplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2 ϖ R).Y X)
-      ((TransferCertificate.cutOutInWeight (5 * ((0 : ℕ) : ℝ≥0)) (TransferCertificate.topPath : StructuralData w (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2))).Y X) ≤
+private lemma dist_truncated_span_zero_le (hϖ : 0 < ϖ) (X : SampleDomain → weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus) (hX : Uniform2 X) :
+    dist ((truncatedSimplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus ϖ R).Y X) 0 ≤ 66 / ϖ := by
+  have h1 : dist ((truncatedSimplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus ϖ R).Y X)
+      ((TransferCertificate.cutOutInWeight (5 * ((0 : ℕ) : ℝ≥0)) (TransferCertificate.topPath : StructuralData w (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus))).Y X) ≤
       66 / ϖ :=
     TransferCertificate.ControlledApprox.cutOutInWeight _ (homogeneous_rep_zero_controlled hϖ) X hX
   have h0 : dist ((TransferCertificate.cutOutInWeight (5 * ((0 : ℕ) : ℝ≥0))
-      (TransferCertificate.topPath : StructuralData w (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2))).Y X) 0 = 0 := by
+      (TransferCertificate.topPath : StructuralData w (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus))).Y X) 0 = 0 := by
     show dist (cut2 w.A.toEquivariantModel _ 0) 0 = 0
     rw [← normFromZero_eq_dist]
     exact normFromZero_cut_zero _
-  have h3 := dist_triangle ((truncatedSimplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2 ϖ R).Y X)
-    ((TransferCertificate.cutOutInWeight (5 * ((0 : ℕ) : ℝ≥0)) (TransferCertificate.topPath : StructuralData w (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2))).Y X) 0
+  have h3 := dist_triangle ((truncatedSimplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus ϖ R).Y X)
+    ((TransferCertificate.cutOutInWeight (5 * ((0 : ℕ) : ℝ≥0)) (TransferCertificate.topPath : StructuralData w (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus))).Y X) 0
   exact (le_trans h3 (add_le_add h1 h0.le)).trans_eq (add_zero _)
 
 private lemma bijective_eval_of_singleton_zero {N₁ : ℕ} (D : CoordIndex2 κ 0 → ZMod N₁) :
-    Function.Bijective fun a : weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2 => residualShiftAct a D := by
+    Function.Bijective fun a : weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus => residualShiftAct a D := by
   refine Function.bijective_iff_has_inverse.mpr
-    ⟨fun b => (b.1, fun α => b.2 α - ((D α).val : ZMod modulus_eq_step_mul_succ2)), fun a => ?_, fun b => ?_⟩
+    ⟨fun b => (b.1, fun α => b.2 α - ((D α).val : ZMod secondaryModulus)), fun a => ?_, fun b => ?_⟩
   · simp [residualShiftAct, liftAdd]
   · refine Prod.ext rfl (funext fun α => ?_)
-    show b.2 α - ((D α).val : ZMod modulus_eq_step_mul_succ2) + ((D α).val : ZMod modulus_eq_step_mul_succ2) = b.2 α
+    show b.2 α - ((D α).val : ZMod secondaryModulus) + ((D α).val : ZMod secondaryModulus) = b.2 α
     ring
 
 private lemma digitShift_pair_isBalanced {N₁ : ℕ} [NeZero N₁] :
-    isBalancedMap fun p : weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2 × (CoordIndex2 κ 0 → ZMod N₁) => residualShiftAct p.1 p.2 := by
+    isBalancedMap fun p : weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus × (CoordIndex2 κ 0 → ZMod N₁) => residualShiftAct p.1 p.2 := by
   intro c
-  have e : {p : weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2 × (CoordIndex2 κ 0 → ZMod N₁) // residualShiftAct p.1 p.2 = c} ≃
+  have e : {p : weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus × (CoordIndex2 κ 0 → ZMod N₁) // residualShiftAct p.1 p.2 = c} ≃
       (CoordIndex2 κ 0 → ZMod N₁) :=
     { toFun := fun p => p.1.2
-      invFun := fun d => ⟨((c.1, fun α => c.2 α - ((d α).val : ZMod modulus_eq_step_mul_succ2)), d),
+      invFun := fun d => ⟨((c.1, fun α => c.2 α - ((d α).val : ZMod secondaryModulus)), d),
         Prod.ext rfl (funext fun α => by
-          show c.2 α - ((d α).val : ZMod modulus_eq_step_mul_succ2) + ((d α).val : ZMod modulus_eq_step_mul_succ2) = c.2 α
+          show c.2 α - ((d α).val : ZMod secondaryModulus) + ((d α).val : ZMod secondaryModulus) = c.2 α
           ring)⟩
       left_inv := fun p => by
         obtain ⟨⟨x, d⟩, h⟩ := p
@@ -163,26 +163,26 @@ private lemma digitShift_pair_isBalanced {N₁ : ℕ} [NeZero N₁] :
 
 end AuxiliaryResults12
 
-theorem zero_rows_base_case {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {κ modulus_eq_step_mul_succ2 N₁ : ℕ} [NeZero modulus_eq_step_mul_succ2] [NeZero N₁] {ϖ : ℝ≥0}
+theorem zero_rows_base_case {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {κ secondaryModulus N₁ : ℕ} [NeZero secondaryModulus] [NeZero N₁] {ϖ : ℝ≥0}
     {R i₀ kl logTwoSteps : ℕ} {o : ℝ} (hϖ : 0 < ϖ) (ho : 1000 / (ϖ : ℝ) ≤ o) :
-    TransferCertificate.ControlledApprox (simplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2 ϖ R)
-        (TransferCertificate.reweight (5 * ((0 : ℕ) : ℝ≥0)) id (truncatedSimplexFamily ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2 ϖ R)) o ∧
+    TransferCertificate.ControlledApprox (simplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus ϖ R)
+        (TransferCertificate.reweight (5 * ((0 : ℕ) : ℝ≥0)) id (truncatedSimplexFamily ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus ϖ R)) o ∧
     ∀ ζ : ∀ α : CoordIndex2 κ 0, CellStableFamily w sc N₁ (windowIndicatorSum g i₀ kl logTwoSteps α),
-      Le (residualShiftAct (𝓔 := ({0} : Finset (CoordIndex2 κ 0 → ℤ))) (N₁ := N₁)) (truncatedSimplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2 ϖ R)
+      Le (residualShiftAct (𝓔 := ({0} : Finset (CoordIndex2 κ 0 → ℤ))) (N₁ := N₁)) (truncatedSimplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus ϖ R)
         (StructuralData.smul (5 * ((0 : ℕ) : ℝ≥0)) (StructuralData.stack fun α => (ζ α).toStructuralData)) o := by
   have hp : (0 : ℝ) ≤ 1 / (ϖ : ℝ) := by positivity
   have hSixtySixMul : (66 : ℝ) / ϖ = 66 * (1 / ϖ) := by ring
   have hDivVarpiEq : (1000 : ℝ) / ϖ = 1000 * (1 / ϖ) := by ring
   have h5 : (5 * ((0 : ℕ) : ℝ≥0)) = 0 := by simp
   refine ⟨fun X hX => ?_, fun ζ => ⟨fun D => bijective_eval_of_singleton_zero D, fun A X hX2 => ?_⟩⟩
-  · show dist ((simplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2 ϖ R).Y X)
-      ((truncatedSimplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2 ϖ R).Y X ⊞₂
+  · show dist ((simplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus ϖ R).Y X)
+      ((truncatedSimplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus ϖ R).Y X ⊞₂
         (5 * ((0 : ℕ) : ℝ≥0)) • partitionValue w.A.toEquivariantModel fun o => id (X o)) ≤ o
     rw [h5, MetricCone.zero_smul2, box_zero]
     have h1 := dist_homogeneous_rep_zero_le (w := w) (R := R) hϖ X hX
     have h2 := dist_truncated_span_zero_le (w := w) (R := R) hϖ X hX
-    have h3 := dist_triangle ((simplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2 ϖ R).Y X) 0
-      ((truncatedSimplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2 ϖ R).Y X)
+    have h3 := dist_triangle ((simplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus ϖ R).Y X) 0
+      ((truncatedSimplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus ϖ R).Y X)
     rw [dist_comm (0 : w.A.M.F)] at h3
     rw [hSixtySixMul] at h1 h2
     rw [hDivVarpiEq] at ho
@@ -193,12 +193,12 @@ theorem zero_rows_base_case {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScalin
     rw [hy, box_zero, box_zero]
     have hA : Uniform2 A := TransferCertificate.nondegenerate_comp_balanced TransferCertificate.fst_isBalanced _ hX2
     have hA' : Uniform2 fun o => residualShiftAct (A o) (X o) :=
-      TransferCertificate.nondegenerate_comp_balanced (f := fun p : weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2 × (CoordIndex2 κ 0 → ZMod N₁) =>
+      TransferCertificate.nondegenerate_comp_balanced (f := fun p : weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus × (CoordIndex2 κ 0 → ZMod N₁) =>
         residualShiftAct p.1 p.2) digitShift_pair_isBalanced _ hX2
     have h1 := dist_truncated_span_zero_le (w := w) (R := R) hϖ A hA
     have h2 := dist_truncated_span_zero_le (w := w) (R := R) hϖ _ hA'
-    have h3 := dist_triangle ((truncatedSimplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2 ϖ R).Y A) 0
-      ((truncatedSimplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2 ϖ R).Y fun o => residualShiftAct (A o) (X o))
+    have h3 := dist_triangle ((truncatedSimplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus ϖ R).Y A) 0
+      ((truncatedSimplexFamily (w := w) ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus ϖ R).Y fun o => residualShiftAct (A o) (X o))
     rw [dist_comm (0 : w.A.M.F)] at h3
     rw [hSixtySixMul] at h1 h2
     rw [hDivVarpiEq] at ho

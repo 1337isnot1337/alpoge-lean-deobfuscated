@@ -62,8 +62,8 @@ theorem scaled_profile_decreasing_bounded_supp {g : ExtendedGridPoint} {n : ℕ}
         _ ≤ g.β * Real.exp ((g.K : ℝ) * g.η) := mul_le_mul_of_nonneg_left hExpSuccLeExpK hβ.le
         _ < supportUpper := hK
 
-theorem scaled_profile_gap_bounds {n : ℕ} {σ : Type} {i j : σ} {a : σ → ℕ → ℝ → ℝ≥0} {β T betaScale2 lo hi scale12 : ℝ} {k : ℕ}
-    (hMatchLe : 0 < betaScale2) (hHiLe2 : hi ≤ scale12) (hk : 0 < k) (hCardPos8 : 2 * hi / k ≤ β / T ^ 2)
+theorem scaled_profile_gap_bounds {n : ℕ} {σ : Type} {i j : σ} {a : σ → ℕ → ℝ → ℝ≥0} {β T betaScale2 lo hi scaleUpper : ℝ} {k : ℕ}
+    (hMatchLe : 0 < betaScale2) (hHiLe2 : hi ≤ scaleUpper) (hk : 0 < k) (hCardPos8 : 2 * hi / k ≤ β / T ^ 2)
     (hint : ∀ m μ, a j m μ ≤ a i m μ ∧ a i (m + 1) μ ≤ a j m μ)
     (hEval13 : ∀ m μ, (a i m μ : ℝ) - a j m μ ≠ 0 → (lo ≤ μ ∧ μ ≤ hi) ∧ β / T ^ 2 ≤ betaScale2 * ((a i m μ : ℝ) - a j m μ) ∧
       betaScale2 * ((a i m μ : ℝ) - a j m μ) ≤ μ) :
@@ -73,7 +73,7 @@ theorem scaled_profile_gap_bounds {n : ℕ} {σ : Type} {i j : σ} {a : σ → �
       (lo ≤ μ ∧ μ ≤ hi) ∧ 2 * μ / k ≤ ((betaScale2.toNNReal • a) i m μ : ℝ) - (betaScale2.toNNReal • a) j m μ ∧
         ((betaScale2.toNNReal • a) i m μ : ℝ) - (betaScale2.toNNReal • a) j m μ ≤ μ) ∧
     (∀ m μ, ((betaScale2.toNNReal • a) i m μ : ℝ) - (betaScale2.toNNReal • a) j m μ ≠ 0 →
-      μ ≤ scale12 ∧ 2 * μ / k ≤ ((betaScale2.toNNReal • a) i m μ : ℝ) - (betaScale2.toNNReal • a) j m μ ∧
+      μ ≤ scaleUpper ∧ 2 * μ / k ≤ ((betaScale2.toNNReal • a) i m μ : ℝ) - (betaScale2.toNNReal • a) j m μ ∧
         ((betaScale2.toNNReal • a) i m μ : ℝ) - (betaScale2.toNNReal • a) j m μ ≤ μ) := by
   have hc : ((betaScale2.toNNReal : ℝ)) = betaScale2 := Real.coe_toNNReal _ hMatchLe.le
   have hdiff : ∀ m μ, ((betaScale2.toNNReal • a) i m μ : ℝ) - (betaScale2.toNNReal • a) j m μ =

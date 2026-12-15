@@ -13,16 +13,16 @@ namespace ZeroEstimates.DepthProfileBounds2
 
 theorem prime_sum_le_log_scale_add_error {k c : ℕ} (hc : 1 ≤ c) (hk : 0 < k) {Ps : Finset Nat.Primes}
     {r n E : Fin k → ℝ} {s : Fin k → Nat.Primes → ℝ} {f : Nat.Primes → ℝ}
-    {integerShift a m ℓ β T η K z logScale2 weightBound DerivationBasis X Y : ℝ}
-    (hℓ : 2 ≤ ℓ) (hEllLeM : ℓ ≤ m) (hκ : m / ℓ ^ c ≤ integerShift) (ha : 0 < a) (hβ : 0 < β) (hBetaLeA4 : β ≤ a)
+    {kappa a m ℓ β T η K z logScale2 weightBound DerivationBasis X Y : ℝ}
+    (hℓ : 2 ≤ ℓ) (hEllLeM : ℓ ≤ m) (hκ : m / ℓ ^ c ≤ kappa) (ha : 0 < a) (hβ : 0 < β) (hBetaLeA4 : β ≤ a)
     (hmLeT : m ≤ T) (hr : ∀ α, 1 / 2 ≤ r α ∧ r α ≤ 2) (hn : ∀ α, 0 ≤ n α ∧ n α ≤ 2 * m)
     (hE : ∀ α, 0 ≤ E α ∧ E α ≤ c * a / m) (hs : ∀ α Q, 0 ≤ s α Q ∧ s α Q ≤ 2 * m * a / ((Q : ℕ) : ℝ))
     (hη : 0 ≤ η) (hEtaMLe : η * m ≤ 1) (hK : 0 ≤ K) (hKEtaLeTwoEll : K * η ≤ 2 * ℓ) (hzLeMEllPow : z ≤ m * ℓ ^ 2)
     (hS0 : ∑ Q ∈ Ps, Real.log ((Q : ℕ) : ℝ) ≤ 2 * T)
     (hS1 : ∑ Q ∈ Ps, Real.log ((Q : ℕ) : ℝ) / ((Q : ℕ) : ℝ) ≤ 2 * ℓ + 2)
-    (hDA : weightBound ≤ 4 * ((∑ α, r α) * integerShift * a) * (logScale2 + 3 / m) + k * a * (4 * ℓ ^ (c + 2)))
+    (hDA : weightBound ≤ 4 * ((∑ α, r α) * kappa * a) * (logScale2 + 3 / m) + k * a * (4 * ℓ ^ (c + 2)))
     (hDLe16 : DerivationBasis ≤ k * a * ℓ ^ c)
-    (hMainIneq4 : (∑ α, r α) * integerShift * a * ∑ Q ∈ Ps, Real.log ((Q : ℕ) : ℝ) * f Q -
+    (hMainIneq4 : (∑ α, r α) * kappa * a * ∑ Q ∈ Ps, Real.log ((Q : ℕ) : ℝ) * f Q -
         ∑ Q ∈ Ps, Real.log ((Q : ℕ) : ℝ) * (∑ α, (4 * n α * E α / ((Q : ℕ) : ℝ) +
           β / T * Real.log (r α * a / β) + 4 * η * s α Q * (K * η)) +
           (k : ℝ) * (2 * ℓ ^ c + 100) * a / ((Q : ℕ) : ℝ)) ≤
@@ -54,16 +54,16 @@ theorem prime_sum_le_log_scale_add_error {k c : ℕ} (hc : 1 ≤ c) (hk : 0 < k)
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
       _ ≤ _ := Finset.sum_le_sum fun α _ => (hr α).1
   have hSumRPos : 0 < ∑ α, r α := by linarith only [hsr, hkPos]
-  have hKappaPos : 0 < integerShift := lt_of_lt_of_le (div_pos hm0 hu0) hκ
-  set A := (∑ α, r α) * integerShift * a with hA
+  have hKappaPos : 0 < kappa := lt_of_lt_of_le (div_pos hm0 hu0) hκ
+  set A := (∑ α, r α) * kappa * a with hA
   have hAPos : 0 < A := mul_pos (mul_pos hSumRPos hKappaPos) ha
   have hka : (k : ℝ) * a ≤ 2 * u * A / m := by
     rw [le_div_iff₀ hm0]
-    have h1 : m ≤ u * integerShift := by rw [div_le_iff₀ hu0] at hκ; linarith only [hκ]
+    have h1 : m ≤ u * kappa := by rw [div_le_iff₀ hu0] at hκ; linarith only [hκ]
     have e1 := mul_le_mul_of_nonneg_left h1 hkPos.le
     have e2 := mul_le_mul_of_nonneg_right (by linarith only [hsr] : (k : ℝ) ≤ 2 * ∑ α, r α)
       (mul_pos hu0 hKappaPos).le
-    have hExpEqPow2 : (k : ℝ) * m ≤ 2 * (∑ α, r α) * (u * integerShift) := by linarith only [e1, e2]
+    have hExpEqPow2 : (k : ℝ) * m ≤ 2 * (∑ α, r α) * (u * kappa) := by linarith only [e1, e2]
     have hMulALe := mul_le_mul_of_nonneg_right hExpEqPow2 ha.le
     rw [hA]; linarith only [hMulALe]
   have hα : ∀ α (Q : Nat.Primes), 4 * n α * E α / ((Q : ℕ) : ℝ) + β / T * Real.log (r α * a / β) +
@@ -222,11 +222,11 @@ theorem prime_sum_le_log_scale_add_error {k c : ℕ} (hc : 1 ≤ c) (hk : 0 < k)
   linarith only [hX, hCancelledBound, hY, hNumDivMLe, e]
 
 
-theorem weighted_depth_log_sum_le {k c : ℕ} {r nn : Fin k → ℝ} {a integerShift ℓ lq logScale2 m nb : ℝ} (ha : 0 ≤ a)
+theorem weighted_depth_log_sum_le {k c : ℕ} {r nn : Fin k → ℝ} {a kappa ℓ lq logScale2 m nb : ℝ} (ha : 0 ≤ a)
     (hr : ∀ α, 0 ≤ r α ∧ r α ≤ 2) (hℓ : 2 ≤ ℓ) (hLqNonneg : 0 ≤ lq) (hlq : lq ≤ logScale2 + 3 / m) (hFactorLe4 : lq ≤ 2 * ℓ)
-    (hnb : nb * lq ≤ ℓ ^ (c + 2)) (hn : ∑ α, r α * nn α ≤ (4 * ∑ α, r α) * integerShift + k * ℓ ^ c) (hκ : 0 ≤ integerShift) :
+    (hnb : nb * lq ≤ ℓ ^ (c + 2)) (hn : ∑ α, r α * nn α ≤ (4 * ∑ α, r α) * kappa + k * ℓ ^ c) (hκ : 0 ≤ kappa) :
     ∑ α, r α * a * ((nn α + nb) * lq) + k * a * ℓ ^ c ≤
-      4 * ((∑ α, r α) * integerShift * a) * (logScale2 + 3 / m) + k * a * (4 * ℓ ^ (c + 2)) := by
+      4 * ((∑ α, r α) * kappa * a) * (logScale2 + 3 / m) + k * a * (4 * ℓ ^ (c + 2)) := by
   have e : ∑ α, r α * a * ((nn α + nb) * lq) = a * lq * ∑ α, r α * nn α + a * (nb * lq) * ∑ α, r α := by
     rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun α _ => by ring
@@ -251,8 +251,8 @@ theorem weighted_depth_log_sum_le {k c : ℕ} {r nn : Fin k → ℝ} {a integerS
     have h1 := mul_le_mul_of_nonneg_left hnb ha
     have h2 := mul_le_mul h1 hSumRLe hSumRNonneg (by positivity)
     nlinarith only [h2]
-  have hALogQSumBound : a * lq * ((4 * ∑ α, r α) * integerShift) ≤ 4 * ((∑ α, r α) * integerShift * a) * (logScale2 + 3 / m) := by
-    have := mul_le_mul_of_nonneg_left hlq (by positivity : (0 : ℝ) ≤ 4 * ((∑ α, r α) * integerShift * a))
+  have hALogQSumBound : a * lq * ((4 * ∑ α, r α) * kappa) ≤ 4 * ((∑ α, r α) * kappa * a) * (logScale2 + 3 / m) := by
+    have := mul_le_mul_of_nonneg_left hlq (by positivity : (0 : ℝ) ≤ 4 * ((∑ α, r α) * kappa * a))
     nlinarith only [this]
   have hKAMulLe := mul_le_mul_of_nonneg_left hp2 (by positivity : (0 : ℝ) ≤ k * a)
   rw [e]

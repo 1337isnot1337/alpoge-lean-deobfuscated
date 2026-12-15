@@ -161,14 +161,14 @@ theorem log_prod_pow_mul_pow_mul_rpow {A : Type} [Fintype A] (μ : A → ℝ) (e
     Real.log_rpow hν, Real.log_pow]
   simp only [Real.log_pow]
 
-theorem combined_error_bounds {mCard g₂ E upper4 lo ρ etaV U Q : ℝ} (hCardNonneg9 : 0 ≤ mCard) (hg : 0 ≤ g₂) (hE : 0 ≤ E)
-    (hLoNonneg : 0 ≤ lo) (hlo : lo ≤ upper4) (hRhoNonneg20 : 0 ≤ ρ) (hρ : ρ ≤ upper4) (hEtaVNonneg : 0 ≤ etaV) (hEtaVLe2 : etaV ≤ upper4)
+theorem combined_error_bounds {mCard g₂ E rhoMax lo ρ etaV U Q : ℝ} (hCardNonneg9 : 0 ≤ mCard) (hg : 0 ≤ g₂) (hE : 0 ≤ E)
+    (hLoNonneg : 0 ≤ lo) (hlo : lo ≤ rhoMax) (hRhoNonneg20 : 0 ≤ ρ) (hρ : ρ ≤ rhoMax) (hEtaVNonneg : 0 ≤ etaV) (hEtaVLe2 : etaV ≤ rhoMax)
     (hU : U = 2 * E + (2 * mCard + 1) * lo) (hQ : Q = ρ + g₂ * U + etaV) :
-    2 * Q + 2 * U ≤ 100 * (1 + g₂) * (mCard + 1) * (E + upper4) ∧
-      8 * (Q + U) + U ≤ 100 * (1 + g₂) * (mCard + 1) * (E + upper4) := by
-  have hNonnegAux : 0 ≤ upper4 := hLoNonneg.trans hlo
+    2 * Q + 2 * U ≤ 100 * (1 + g₂) * (mCard + 1) * (E + rhoMax) ∧
+      8 * (Q + U) + U ≤ 100 * (1 + g₂) * (mCard + 1) * (E + rhoMax) := by
+  have hNonnegAux : 0 ≤ rhoMax := hLoNonneg.trans hlo
   have hUNonneg : 0 ≤ U := by rw [hU]; positivity
-  have hULe : U ≤ (2 * mCard + 2) * (E + upper4) := by
+  have hULe : U ≤ (2 * mCard + 2) * (E + rhoMax) := by
     rw [hU]; nlinarith [mul_le_mul_of_nonneg_left hlo (by positivity : (0 : ℝ) ≤ 2 * mCard + 1)]
   have hgU := mul_le_mul_of_nonneg_left hULe hg
   have hQNonneg : 0 ≤ Q := by rw [hQ]; positivity
@@ -178,7 +178,7 @@ theorem combined_error_bounds {mCard g₂ E upper4 lo ρ etaV U Q : ℝ} (hCardN
   have h4 := mul_nonneg hg hNonnegAux
   have h5 := mul_nonneg (mul_nonneg hg hCardNonneg9) hE
   have hProdNonneg := mul_nonneg (mul_nonneg hg hCardNonneg9) hNonnegAux
-  have hSumLe : 8 * (Q + U) + U ≤ 100 * (1 + g₂) * (mCard + 1) * (E + upper4) := by
+  have hSumLe : 8 * (Q + U) + U ≤ 100 * (1 + g₂) * (mCard + 1) * (E + rhoMax) := by
     rw [hQ]; nlinarith
   exact ⟨by linarith, hSumLe⟩
 

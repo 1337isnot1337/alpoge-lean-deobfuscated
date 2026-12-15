@@ -14,36 +14,36 @@ noncomputable section
 
 namespace ZetaTheory.IsAdmissibleZeta.ExtensionLogEstimates
 
-theorem scaled_main_term_sub_error_le {k σ' Y yUpper width7 NF o ε T M Θ c Pl hw SubmoduleSequence Dg I I' r e₀ : ℝ}
+theorem scaled_main_term_sub_error_le {k σ' Y yNormBound xNormBound NF o ε T M Θ c Pl hw SubmoduleSequence Dg I I' r e₀ : ℝ}
     (hk : 1 ≤ k) (hσ : 1 ≤ σ') (hT : 100 ≤ T) (hErrorNonneg18 : 0 ≤ o) (hOBound4 : o ≤ 1) (hOPowLe : o * T ^ 10 ≤ ε)
-    (hYNonneg : 0 ≤ Y) (hYLeUpper : Y ≤ yUpper) (hUpperLeT : yUpper ≤ T) (hWidthNonneg : 0 ≤ width7) (hWidthLe2 : width7 ≤ T) {shift14 : ℝ} (hShiftNonneg : 0 ≤ shift14) (hShiftLe6 : shift14 ≤ width7)
-    (hMCases : M = 0 ∨ (1 ≤ M ∧ 1 ≤ Θ)) (hYUpper : yUpper ≤ 2 * M * Θ) (hPlNonneg2 : 0 ≤ Pl) (hPl : Pl ≤ M)
+    (hYNonneg : 0 ≤ Y) (hYLeUpper : Y ≤ yNormBound) (hUpperLeT : yNormBound ≤ T) (hWidthNonneg : 0 ≤ xNormBound) (hWidthLe2 : xNormBound ≤ T) {xNormBase : ℝ} (hShiftNonneg : 0 ≤ xNormBase) (hShiftLe6 : xNormBase ≤ xNormBound)
+    (hMCases : M = 0 ∨ (1 ≤ M ∧ 1 ≤ Θ)) (hYUpper : yNormBound ≤ 2 * M * Θ) (hPlNonneg2 : 0 ≤ Pl) (hPl : Pl ≤ M)
     (hc : 60 ≤ c) (hw0 : 0 ≤ hw)
-    (hNFNonneg : 0 ≤ NF) (hNF : NF ≤ k * (σ' * width7 + σ' * o + 4)) (hr0 : 0 ≤ r) (hr : r ≤ o)
+    (hNFNonneg : 0 ≤ NF) (hNF : NF ≤ k * (σ' * xNormBound + σ' * o + 4)) (hr0 : 0 ≤ r) (hr : r ≤ o)
     (hEZeroNonneg2 : 0 ≤ e₀) (he₀ : e₀ ≤ 11 * o)
-    (hI' : k * σ' * SubmoduleSequence - Dg - 2 * Pl - (k * ((σ' * o + 4) + σ' * o) * yUpper + o * (k * (σ' * (shift14 + o)))) -
+    (hI' : k * σ' * SubmoduleSequence - Dg - 2 * Pl - (k * ((σ' * o + 4) + σ' * o) * yNormBound + o * (k * (σ' * (xNormBase + o)))) -
         r * Y - ((NF + Y) * e₀ + e₀ ^ 2 / 2) ≤ I')
     (hI : I' - k * (3 * (σ' * o) + 10) * Y ≤ I) :
     k * σ' * SubmoduleSequence - Dg - (c * Θ ^ 2 * (M * (hw + k)) / 2 + k * σ' * ε) ≤ I := by
   have hkNonneg : 0 ≤ k := by linarith
   have hSigmaPrimeNonneg : 0 ≤ σ' := by linarith
-  have hYCellNonneg : 0 ≤ yUpper := hYNonneg.trans hYLeUpper
+  have hYCellNonneg : 0 ≤ yNormBound := hYNonneg.trans hYLeUpper
   have hKSigmaGeOne : 1 ≤ k * σ' := one_le_mul_of_one_le_of_one_le hk hσ
-  have hPlCellSumBound : 2 * Pl + 14 * (k * yUpper) ≤ c * Θ ^ 2 * (M * (hw + k)) / 2 := by
+  have hPlCellSumBound : 2 * Pl + 14 * (k * yNormBound) ≤ c * Θ ^ 2 * (M * (hw + k)) / 2 := by
     rcases hMCases with hM | ⟨hM, hΘ⟩
     · subst hM
       have hP : Pl = 0 := le_antisymm hPl hPlNonneg2
-      have hY : yUpper = 0 := le_antisymm (by simpa using hYUpper) hYCellNonneg
+      have hY : yNormBound = 0 := le_antisymm (by simpa using hYUpper) hYCellNonneg
       subst hP hY
       simp
     · have hMNonneg : 0 ≤ M := by linarith
       have hThetaNonneg : 0 ≤ Θ := by linarith
       have hThetaLeSq : Θ ≤ Θ ^ 2 := by nlinarith
       have hMLeMThetaSq : M ≤ M * Θ ^ 2 := le_mul_of_one_le_right hMNonneg (by nlinarith)
-      have h1 : yUpper ≤ 2 * (M * Θ ^ 2) := by
+      have h1 : yNormBound ≤ 2 * (M * Θ ^ 2) := by
         have : M * Θ ≤ M * Θ ^    2 := mul_le_mul_of_nonneg_left hThetaLeSq hMNonneg
         linarith
-      have h2 : k * yUpper ≤ k * (2 * (M * Θ ^ 2)) := mul_le_mul_of_nonneg_left h1 hkNonneg
+      have h2 : k * yNormBound ≤ k * (2 * (M * Θ ^ 2)) := mul_le_mul_of_nonneg_left h1 hkNonneg
       have h3 : M * Θ ^ 2 ≤ k     * (M * Θ ^ 2) := le_mul_of_one_le_left (by positivity) hk
       have h4 : 30 * (k * (M *    Θ ^ 2)) ≤ c * (k * (M * Θ ^ 2)) / 2 := by
         have : 0 ≤ k * (M * Θ     ^ 2) := by positivity
@@ -60,11 +60,11 @@ theorem scaled_main_term_sub_error_le {k σ' Y yUpper width7 NF o ε T M Θ c Pl
     have hTPowNineGeHundred : (100 : ℝ) ≤ T ^ 9 := le_trans hT (le_self_pow₀ hTGeOne (by norm_num))
     calc 40 * T ≤ T ^ 9 * T := by nlinarith
       _ = T ^ 10 := by ring
-  have hs1 : 5 * (k * σ' * o) * yUpper ≤ 5 * (k * σ' * o) * T := mul_le_mul_of_nonneg_left hUpperLeT (by positivity)
-  have hOProductBound : o * (k * (σ' * (shift14 + o))) ≤ k * σ' * o * (T + 1) := by
-    have : shift14 + o ≤ T + 1 := by linarith
+  have hs1 : 5 * (k * σ' * o) * yNormBound ≤ 5 * (k * σ' * o) * T := mul_le_mul_of_nonneg_left hUpperLeT (by positivity)
+  have hOProductBound : o * (k * (σ' * (xNormBase + o))) ≤ k * σ' * o * (T + 1) := by
+    have : xNormBase + o ≤ T + 1 := by linarith
     have h := mul_le_mul_of_nonneg_left this hKSigmaONonneg
-    have e : o * (k * (σ' * (shift14 + o))) = k * σ' * o * (shift14 + o) := by ring
+    have e : o * (k * (σ' * (xNormBase + o))) = k * σ' * o * (xNormBase + o) := by ring
     rw [e]; exact h
   have hRYBound : r * Y ≤ k * σ' * o * T := by
     have h1 : r * Y ≤ o * T := mul_le_mul hr (hYLeUpper.trans hUpperLeT) hYNonneg hErrorNonneg18
@@ -74,9 +74,9 @@ theorem scaled_main_term_sub_error_le {k σ' Y yUpper width7 NF o ε T M Θ c Pl
       rw [e]; linarith
     linarith
   have hNFAddYBound2 : NF + Y ≤ k * σ' * (2 * T + 5) := by
-    have h1 : k * (σ' * width7) ≤ k * σ' * T := by
+    have h1 : k * (σ' * xNormBound) ≤ k * σ' * T := by
       have h := mul_le_mul_of_nonneg_left hWidthLe2 (by positivity : 0 ≤ k * σ')
-      have e : k * (σ' * width7) = k * σ' * width7 := by ring
+      have e : k * (σ' * xNormBound) = k * σ' * xNormBound := by ring
       rw [e]; exact h
     have h2 : k * (σ' * o) ≤ k * σ' := by
       have h := mul_le_mul_of_nonneg_left hOBound4 (by positivity : 0 ≤ k * σ')
@@ -86,7 +86,7 @@ theorem scaled_main_term_sub_error_le {k σ' Y yUpper width7 NF o ε T M Θ c Pl
     have h4 : Y ≤ k * σ' * T := by
       have : T ≤ k * σ' * T := le_mul_of_one_le_left (by linarith) hKSigmaGeOne
       linarith [hYLeUpper.trans hUpperLeT]
-    have e1 : k * (σ' * width7 + σ' * o + 4) = k * (σ' * width7) + k * (σ' * o) + 4 * k := by ring
+    have e1 : k * (σ' * xNormBound + σ' * o + 4) = k * (σ' * xNormBound) + k * (σ' * o) + 4 * k := by ring
     have e2 : k * σ' * (2 * T + 5) = 2 * (k * σ' * T) + 5 * (k * σ') := by ring
     linarith
   have hNFSumMulErrorBound : (NF + Y) * e₀ ≤ 11 * (k * σ' * o) * (2 * T + 5) := by
@@ -98,7 +98,7 @@ theorem scaled_main_term_sub_error_le {k σ' Y yUpper width7 NF o ε T M Θ c Pl
     have h2 : (11 * o) ^ 2 ≤ 121 * o := by nlinarith
     have h3 : o ≤ k * σ' * o := le_mul_of_one_le_left hErrorNonneg18 hKSigmaGeOne
     linarith
-  have hTotalErrorBound : 5 * (k * σ' * o) * yUpper + o * (k * (σ' * (shift14 + o))) + r * Y + (NF + Y) * e₀ + e₀ ^ 2 / 2 ≤
+  have hTotalErrorBound : 5 * (k * σ' * o) * yNormBound + o * (k * (σ' * (xNormBase + o))) + r * Y + (NF + Y) * e₀ + e₀ ^ 2 / 2 ≤
       k * σ' * ε := by
     have h0 : 30 * T + 117 ≤ T ^ 10 := le_trans (by linarith) hFortyTLeTPowTen
     have h1 : k * σ' * o * (30 * T + 117) ≤ k * σ' * o * T ^ 10 := mul_le_mul_of_nonneg_left h0 hKSigmaONonneg
@@ -107,12 +107,12 @@ theorem scaled_main_term_sub_error_le {k σ' Y yUpper width7 NF o ε T M Θ c Pl
       linarith [this]
     have hKSigmaOTNonneg : 0 ≤ k * σ' * o * T := by positivity
     linarith
-  have hScaledYLeCellSum : k * (3 * (σ' * o) + 10) * Y ≤ 3 * (k * σ' * o) * yUpper + 10 * (k * yUpper) := by
-    have : k * (3 * (σ' * o) + 10) * Y ≤ k * (3 * (σ' * o) + 10) * yUpper :=
+  have hScaledYLeCellSum : k * (3 * (σ' * o) + 10) * Y ≤ 3 * (k * σ' * o) * yNormBound + 10 * (k * yNormBound) := by
+    have : k * (3 * (σ' * o) + 10) * Y ≤ k * (3 * (σ' * o) + 10) * yNormBound :=
       mul_le_mul_of_nonneg_left hYLeUpper (by positivity)
-    have e : k * (3 * (σ' * o) + 10) * yUpper = 3 * (k * σ' * o) * yUpper + 10 * (k * yUpper) := by ring
+    have e : k * (3 * (σ' * o) + 10) * yNormBound = 3 * (k * σ' * o) * yNormBound + 10 * (k * yNormBound) := by ring
     linarith
-  have hCellProductExpand : k * ((σ' * o + 4) + σ' * o) * yUpper = 2 * (k * σ' * o) * yUpper + 4 * (k * yUpper) := by ring
+  have hCellProductExpand : k * ((σ' * o + 4) + σ' * o) * yNormBound = 2 * (k * σ' * o) * yNormBound + 4 * (k * yNormBound) := by ring
   linarith
 
 end ZetaTheory.IsAdmissibleZeta.ExtensionLogEstimates

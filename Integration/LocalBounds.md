@@ -211,6 +211,11 @@ The exact hypotheses and conclusions are P.M57609 lines 82–90.
 outer region and K the cell of its discarded part. To trace a subspace S,
 intersect it with M, add K and pass to the quotient M/K.
 
+The [trace theorem](CellTrace.lean#L121) starts with a grading G on M/K.
+For each set H of grid indices, the span of its blocks is assumed to equal
+the trace of the cell labelled by H. The task is to show that the trace
+of S splits according to this grading.
+
 A measurable set E gives a projection e(E). It preserves M and K because
 both split over E and its complement. Its induced operator on M/K has
 image equal to the trace of the cell of E intersected with the outer

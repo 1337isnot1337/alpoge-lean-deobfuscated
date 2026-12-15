@@ -32,16 +32,16 @@ def firstRowForm {K : Type} [Field K] (f : 𝓞 L →+* K) (g : Matrix (Fin 2) (
   f (g 0 0) * x.1 + f (g 0 1) * x.2
 
 theorem expansion_eval_eq_homogeneous {K : Type} [Field K] {M : FiniteRankModel.{0} K} {k : ℕ} (D : LocalModels.Data2 M k) (f : 𝓞 L →+* K)
-    {mappedLift : Fin k → Matrix (Fin 2) (Fin 2) (𝓞 L)} (hg : ∀ v, D.g v = (mappedLift v).map f) (v : Fin k) (x : K × K) :
-    D.ratio_scalar_descends v x = firstRowForm f (mappedLift v) x := by
+    {coeffMatrices : Fin k → Matrix (Fin 2) (Fin 2) (𝓞 L)} (hg : ∀ v, D.g v = (coeffMatrices v).map f) (v : Fin k) (x : K × K) :
+    D.ratio_scalar_descends v x = firstRowForm f (coeffMatrices v) x := by
   simp [LocalModels.Data2.ratio_scalar_descends, firstRowForm, hg]
 
-def integerExpansionData (w : Setup2 L) {k : ℕ} (mappedLift : Fin k → Matrix (Fin 2) (Fin 2) (𝓞 L)) (hDetOne5 : ∀ v, (mappedLift v).det = 1)
-    (hap : Pairwise fun v v' => mappedLift v 0 0 * mappedLift v' 0 1 - mappedLift v 0 1 * mappedLift v' 0 0 ≠ 0) (y : Fin k → w.W.M.F) (R : ℕ)
+def integerExpansionData (w : Setup2 L) {k : ℕ} (coeffMatrices : Fin k → Matrix (Fin 2) (Fin 2) (𝓞 L)) (hDetOne5 : ∀ v, (coeffMatrices v).det = 1)
+    (hap : Pairwise fun v v' => coeffMatrices v 0 0 * coeffMatrices v' 0 1 - coeffMatrices v 0 1 * coeffMatrices v' 0 0 ≠ 0) (y : Fin k → w.W.M.F) (R : ℕ)
     (hy : ∀ v, LocalModels.IsIntegerStep (y v) R) (hfin : ∀ v, w.isFiniteBasic (y v)) (Hn : ℕ) (hOneLeHn4 : 1 ≤ Hn)
-    (hH : ∀ v i j, NumberField.house ((mappedLift v i j : 𝓞 L) : L) ≤ Hn) : w.ExpansionData k :=
-  { gradedDataOfIntegralMatrices w mappedLift hDetOne5 hap y R hy with
-    mappedLift := mappedLift
+    (hH : ∀ v i j, NumberField.house ((coeffMatrices v i j : 𝓞 L) : L) ≤ Hn) : w.ExpansionData k :=
+  { gradedDataOfIntegralMatrices w coeffMatrices hDetOne5 hap y R hy with
+    coeffMatrices := coeffMatrices
     cast := fun _ => rfl
     one := hDetOne5
     fin := hfin
@@ -49,27 +49,27 @@ def integerExpansionData (w : Setup2 L) {k : ℕ} (mappedLift : Fin k → Matrix
     one_le := hOneLeHn4
     bound := hH }
 
-theorem integer_expansion_size_eq (w : Setup2 L) {k : ℕ} (mappedLift : Fin k → Matrix (Fin 2) (Fin 2) (𝓞 L)) (hDetOne5 : ∀ v, (mappedLift v).det = 1)
-    (hap : Pairwise fun v v' => mappedLift v 0 0 * mappedLift v' 0 1 - mappedLift v 0 1 * mappedLift v' 0 0 ≠ 0) (y : Fin k → w.W.M.F) (R : ℕ)
-    (hy : ∀ v, LocalModels.IsIntegerStep (y v) R) : ((gradedDataOfIntegralMatrices w mappedLift hDetOne5 hap y R hy).degree2 : ℝ) = k * R := by
+theorem integer_expansion_size_eq (w : Setup2 L) {k : ℕ} (coeffMatrices : Fin k → Matrix (Fin 2) (Fin 2) (𝓞 L)) (hDetOne5 : ∀ v, (coeffMatrices v).det = 1)
+    (hap : Pairwise fun v v' => coeffMatrices v 0 0 * coeffMatrices v' 0 1 - coeffMatrices v 0 1 * coeffMatrices v' 0 0 ≠ 0) (y : Fin k → w.W.M.F) (R : ℕ)
+    (hy : ∀ v, LocalModels.IsIntegerStep (y v) R) : ((gradedDataOfIntegralMatrices w coeffMatrices hDetOne5 hap y R hy).degree2 : ℝ) = k * R := by
   simp [LocalModels.Data2.degree2, gradedDataOfIntegralMatrices]
 
-theorem vectorJet_eq_genericFiber (w : Setup2 L) {k : ℕ} {mappedLift : Fin k → Matrix (Fin 2) (Fin 2) (𝓞 L)} (hDetOne5 : ∀ v, (mappedLift v).det = 1)
-    (hap : Pairwise fun v v' => mappedLift v 0 0 * mappedLift v' 0 1 - mappedLift v 0 1 * mappedLift v' 0 0 ≠ 0) {p : 𝓞 L × 𝓞 L}
-    (hp : IsCoprime p.1 p.2) (hoff : ∀ v, mappedLift v 0 0 * p.1 + mappedLift v 0 1 * p.2 ≠ 0) {nd : Fin k → OnePoint L}
-    (hnd : ∀ v, firstRowForm (algebraMap (𝓞 L) L) (mappedLift v) (LocalModels.point2 (nd v)) = 0) (z : OnePoint L → w.W.M.F) {R : ℕ}
+theorem vectorJet_eq_genericFiber (w : Setup2 L) {k : ℕ} {coeffMatrices : Fin k → Matrix (Fin 2) (Fin 2) (𝓞 L)} (hDetOne5 : ∀ v, (coeffMatrices v).det = 1)
+    (hap : Pairwise fun v v' => coeffMatrices v 0 0 * coeffMatrices v' 0 1 - coeffMatrices v 0 1 * coeffMatrices v' 0 0 ≠ 0) {p : 𝓞 L × 𝓞 L}
+    (hp : IsCoprime p.1 p.2) (hoff : ∀ v, coeffMatrices v 0 0 * p.1 + coeffMatrices v 0 1 * p.2 ≠ 0) {nd : Fin k → OnePoint L}
+    (hnd : ∀ v, firstRowForm (algebraMap (𝓞 L) L) (coeffMatrices v) (LocalModels.point2 (nd v)) = 0) (z : OnePoint L → w.W.M.F) {R : ℕ}
     (hz : ∀ v, LocalModels.IsIntegerStep (z (nd v)) R) {s : OnePoint L} (hs : (LocalModels.point2 s).1 * (p.2 : L) = (LocalModels.point2 s).2 * (p.1 : L)) :
-    vectorJet nd z R s = (gradedDataOfIntegralMatrices w mappedLift hDetOne5 hap (fun v => z (nd v)) R hz).eval2 ((p.1 : L), (p.2 : L)) := by
+    vectorJet nd z R s = (gradedDataOfIntegralMatrices w coeffMatrices hDetOne5 hap (fun v => z (nd v)) R hz).eval2 ((p.1 : L), (p.2 : L)) := by
   classical
   unfold vectorJet
   exact truncatedSupportFiber_eq_genericFiber w hDetOne5 hap hp hoff hnd (fun u => by simp) z hz hs
 
-theorem reduction_vectorJet_dist_sq_le (w : Setup2 L) {k : ℕ} (mappedLift : Fin k → Matrix (Fin 2) (Fin 2) (𝓞 L)) (hDetOne5 : ∀ v, (mappedLift v).det = 1)
-    (hap : Pairwise fun v v' => mappedLift v 0 0 * mappedLift v' 0 1 - mappedLift v 0 1 * mappedLift v' 0 0 ≠ 0) {Hn : ℕ} (hOneLeHn4 : 1 ≤ Hn)
-    (hH : ∀ v i j, NumberField.house ((mappedLift v i j : 𝓞 L) : L) ≤ Hn) {p : 𝓞 L × 𝓞 L} (hp : IsCoprime p.1 p.2)
+theorem reduction_vectorJet_dist_sq_le (w : Setup2 L) {k : ℕ} (coeffMatrices : Fin k → Matrix (Fin 2) (Fin 2) (𝓞 L)) (hDetOne5 : ∀ v, (coeffMatrices v).det = 1)
+    (hap : Pairwise fun v v' => coeffMatrices v 0 0 * coeffMatrices v' 0 1 - coeffMatrices v 0 1 * coeffMatrices v' 0 0 ≠ 0) {Hn : ℕ} (hOneLeHn4 : 1 ≤ Hn)
+    (hH : ∀ v i j, NumberField.house ((coeffMatrices v i j : 𝓞 L) : L) ≤ Hn) {p : 𝓞 L × 𝓞 L} (hp : IsCoprime p.1 p.2)
     (hp₁ : NumberField.house (p.1 : L) ≤ Hn) (hp₂ : NumberField.house (p.2 : L) ≤ Hn)
-    (hoff : ∀ v, mappedLift v 0 0 * p.1 + mappedLift v 0 1 * p.2 ≠ 0)
-    (nd : Fin k → OnePoint L) (hnd : ∀ v, firstRowForm (algebraMap (𝓞 L) L) (mappedLift v) (LocalModels.point2 (nd v)) = 0)
+    (hoff : ∀ v, coeffMatrices v 0 0 * p.1 + coeffMatrices v 0 1 * p.2 ≠ 0)
+    (nd : Fin k → OnePoint L) (hnd : ∀ v, firstRowForm (algebraMap (𝓞 L) L) (coeffMatrices v) (LocalModels.point2 (nd v)) = 0)
     (z : OnePoint L → w.W.M.F) {R : ℕ} (hfin : ∀ v, w.isFiniteBasic (z (nd v))) (hz : ∀ v, LocalModels.IsIntegerStep (z (nd v)) R)
     (s : OnePoint L) (hs : (LocalModels.point2 s).1 * (p.2 : L) = (LocalModels.point2 s).2 * (p.1 : L)) :
     w.isFiniteBasic (vectorJet nd z R s) ∧ IsBoundedBy (vectorJet nd z R s) (k * R) ∧
@@ -78,17 +78,17 @@ theorem reduction_vectorJet_dist_sq_le (w : Setup2 L) {k : ℕ} (mappedLift : Fi
         (∀ T : Finset (Place2 L), ∑ q ∈ T, reductionDefect q * w.logPrimeWeight q ≤
           2 * k * R * (∑ v, w.negativeDegreeIntegral (z (nd v)) + w.supportedSet * ((k : ℝ) * R) ^ 2 * Real.log (2 * Hn * k * R))) ∧
         ∀ q : Place2 L,
-          (Pairwise fun v v' => q.1.ι (mappedLift v 0 0 * mappedLift v' 0 1 - mappedLift v 0 1 * mappedLift v' 0 0) ≠ 0) →
-          (∀ v, q.1.ι (mappedLift v 0 0 * p.1 + mappedLift v 0 1 * p.2) ≠ 0) →
-          ∀ nodeEmbedding : Fin k → OnePoint (algClosureZMod q.1.P), (∀ v, firstRowForm q.1.ι (mappedLift v) (LocalModels.point2 (nodeEmbedding v)) = 0) →
+          (Pairwise fun v v' => q.1.ι (coeffMatrices v 0 0 * coeffMatrices v' 0 1 - coeffMatrices v 0 1 * coeffMatrices v' 0 0) ≠ 0) →
+          (∀ v, q.1.ι (coeffMatrices v 0 0 * p.1 + coeffMatrices v 0 1 * p.2) ≠ 0) →
+          ∀ nodeEmbedding : Fin k → OnePoint (algClosureZMod q.1.P), (∀ v, firstRowForm q.1.ι (coeffMatrices v) (LocalModels.point2 (nodeEmbedding v)) = 0) →
           ∀ z' : OnePoint (algClosureZMod q.1.P) → (w.A.res q.1.P).M.F, (∀ v, z' (nodeEmbedding v) = w.restrictValue q (z (nd v))) →
           ∀ s' : OnePoint (algClosureZMod q.1.P), (LocalModels.point2 s').1 * q.1.ι p.2 = (LocalModels.point2 s').2 * q.1.ι p.1 →
             dist (w.restrictValue q (vectorJet nd z R s)) (vectorJet nodeEmbedding z' R s') ^ 2 ≤ 4 * k * R * reductionDefect q := by
   classical
-  set D := gradedDataOfIntegralMatrices w mappedLift hDetOne5 hap (fun v => z (nd v)) R hz with hD
-  set E := integerExpansionData w mappedLift hDetOne5 hap (fun v => z (nd v)) R hz hfin Hn hOneLeHn4 hH with hE
+  set D := gradedDataOfIntegralMatrices w coeffMatrices hDetOne5 hap (fun v => z (nd v)) R hz with hD
+  set E := integerExpansionData w coeffMatrices hDetOne5 hap (fun v => z (nd v)) R hz hfin Hn hOneLeHn4 hH with hE
   have hF := vectorJet_eq_genericFiber w hDetOne5 hap hp hoff hnd z hz hs
-  have e1 : (E.degree2 : ℝ) = k * R := integer_expansion_size_eq w mappedLift hDetOne5 hap (fun v => z (nd v)) R hz
+  have e1 : (E.degree2 : ℝ) = k * R := integer_expansion_size_eq w coeffMatrices hDetOne5 hap (fun v => z (nd v)) R hz
   have e2 : (E.H : ℝ) = Hn := rfl
   have hExpEqPow2 : (∑ v, w.negativeDegreeIntegral (E.z v)) = ∑ v, w.negativeDegreeIntegral (z (nd v)) := rfl
   have hAdapted12 : D.IsAdapted ((p.1 : L), (p.2 : L)) := isAdapted_of_coprime_off_rows w hDetOne5 hap hp hoff _ R hz
@@ -116,7 +116,7 @@ theorem reduction_vectorJet_dist_sq_le (w : Setup2 L) {k : ℕ} (mappedLift : Fi
       ring_nf
     · intro q hQCondition hReductionAux nodeEmbedding hNewNodes z' hz' s' hs'
       let E' : LocalModels.Data2 (w.A.res q.1.P).M k :=
-        { g := fun v => (mappedLift v).map q.1.ι
+        { g := fun v => (coeffMatrices v).map q.1.ι
           det := fun v => by
             rw [det_map_eq_one _ _ (hDetOne5 v)]
             exact one_ne_zero
@@ -147,19 +147,19 @@ theorem reduction_vectorJet_dist_sq_le (w : Setup2 L) {k : ℕ} (mappedLift : Fi
       calc _ ≤ 4 * (E.degree2 : ℝ) * reductionDefect q := hb
         _ = 4 * k * R * reductionDefect q := by rw [e1]; ring
 
-theorem vectorJet_degree_le (w : Setup2 L) {k : ℕ} (mappedLift : Fin k → Matrix (Fin 2) (Fin 2) (𝓞 L))
-    (hDetOne5 : ∀ v, (mappedLift v).det = 1)
-    (hap : Pairwise fun v v' => mappedLift v 0 0 * mappedLift v' 0 1 - mappedLift v 0 1 * mappedLift v' 0 0 ≠ 0) {Hn : ℕ} (hOneLeHn4 : 1 ≤ Hn)
-    (hH : ∀ v i j, NumberField.house ((mappedLift v i j : 𝓞 L) : L) ≤ Hn) {p : ℤ × ℤ} (hp : IsCoprime p.1 p.2)
-    (hoff : ∀ v, mappedLift v 0 0 * (p.1 : 𝓞 L) + mappedLift v 0 1 * (p.2 : 𝓞 L) ≠ 0)
-    (nd : Fin k → OnePoint L) (hnd : ∀ v, firstRowForm (algebraMap (𝓞 L) L) (mappedLift v) (LocalModels.point2 (nd v)) = 0)
+theorem vectorJet_degree_le (w : Setup2 L) {k : ℕ} (coeffMatrices : Fin k → Matrix (Fin 2) (Fin 2) (𝓞 L))
+    (hDetOne5 : ∀ v, (coeffMatrices v).det = 1)
+    (hap : Pairwise fun v v' => coeffMatrices v 0 0 * coeffMatrices v' 0 1 - coeffMatrices v 0 1 * coeffMatrices v' 0 0 ≠ 0) {Hn : ℕ} (hOneLeHn4 : 1 ≤ Hn)
+    (hH : ∀ v i j, NumberField.house ((coeffMatrices v i j : 𝓞 L) : L) ≤ Hn) {p : ℤ × ℤ} (hp : IsCoprime p.1 p.2)
+    (hoff : ∀ v, coeffMatrices v 0 0 * (p.1 : 𝓞 L) + coeffMatrices v 0 1 * (p.2 : 𝓞 L) ≠ 0)
+    (nd : Fin k → OnePoint L) (hnd : ∀ v, firstRowForm (algebraMap (𝓞 L) L) (coeffMatrices v) (LocalModels.point2 (nd v)) = 0)
     (z : OnePoint L → w.W.M.F) {R : ℕ} (hfin : ∀ v, w.isFiniteBasic (z (nd v))) (hz : ∀ v, LocalModels.IsIntegerStep (z (nd v)) R)
     (s : OnePoint L) (hs : (LocalModels.point2 s).1 * (p.2 : L) = (LocalModels.point2 s).2 * (p.1 : L)) :
     w.negativeDegreeIntegral (vectorJet nd z R s) ≤ ∑ v, w.negativeDegreeIntegral (z (nd v)) +
       w.supportedSet * ((k : ℝ) * R) ^ 2 * (Real.log (2 * Hn * ((k : ℝ) * R + 1)) + ht p) := by
   have hc1 : (((p.1 : 𝓞 L)) : L) = (p.1 : L) := map_intCast (algebraMap (𝓞 L) L) p.1
   have hSndCastEq : (((p.2 : 𝓞 L)) : L) = (p.2 : L) := map_intCast (algebraMap (𝓞 L) L) p.2
-  set E := integerExpansionData w mappedLift hDetOne5 hap (fun v => z (nd v)) R hz hfin Hn hOneLeHn4 hH with hE
+  set E := integerExpansionData w coeffMatrices hDetOne5 hap (fun v => z (nd v)) R hz hfin Hn hOneLeHn4 hH with hE
   have hF : vectorJet nd z R s = E.eval2 ((p.1 : L), (p.2 : L)) := by
     rw [vectorJet_eq_genericFiber (p := ((p.1 : 𝓞 L), (p.2 : 𝓞 L))) w hDetOne5 hap hp.intCast hoff hnd z hz
       (by simpa [hc1, hSndCastEq] using hs)]
@@ -169,26 +169,26 @@ theorem vectorJet_degree_le (w : Setup2 L) {k : ℕ} (mappedLift : Fin k → Mat
     have h := isAdapted_of_coprime_off_rows (p := ((p.1 : 𝓞 L), (p.2 : 𝓞 L))) w hDetOne5 hap hp.intCast hoff (fun v => z (nd v)) R hz
     simp only [hc1, hSndCastEq] at h
     exact h
-  have e1 : (E.degree2 : ℝ) = k * R := integer_expansion_size_eq w mappedLift hDetOne5 hap (fun v => z (nd v)) R hz
+  have e1 : (E.degree2 : ℝ) = k * R := integer_expansion_size_eq w coeffMatrices hDetOne5 hap (fun v => z (nd v)) R hz
   have e2 : (E.H : ℝ) = Hn := rfl
   have hExpEqPow2 : (∑ v, w.negativeDegreeIntegral (E.z v)) = ∑ v, w.negativeDegreeIntegral (z (nd v)) := rfl
   rw [hF]
   refine (((w.reduction8.hPositiveBound E).2 p hp hAdapted12).2).trans (le_of_eq ?_)
   rw [e1, e2, hExpEqPow2]
 
-theorem height_jet_le_of_integral_slope (w : Setup2 L) {k : ℕ} (mappedLift : Fin k → Matrix (Fin 2) (Fin 2) (𝓞 L))
-    (hDetOne5 : ∀ v, (mappedLift v).det = 1)
-    (hap : Pairwise fun v v' => mappedLift v 0 0 * mappedLift v' 0 1 - mappedLift v 0 1 * mappedLift v' 0 0 ≠ 0) {Hn : ℕ} (hOneLeHn4 : 1 ≤ Hn)
-    (hH : ∀ v i j, NumberField.house ((mappedLift v i j : 𝓞 L) : L) ≤ Hn) (u : 𝓞 L)
-    (hoff : ∀ v, mappedLift v 0 0 * u + mappedLift v 0 1 ≠ 0)
-    (nd : Fin k → OnePoint L) (hnd : ∀ v, firstRowForm (algebraMap (𝓞 L) L) (mappedLift v) (LocalModels.point2 (nd v)) = 0)
+theorem height_jet_le_of_integral_slope (w : Setup2 L) {k : ℕ} (coeffMatrices : Fin k → Matrix (Fin 2) (Fin 2) (𝓞 L))
+    (hDetOne5 : ∀ v, (coeffMatrices v).det = 1)
+    (hap : Pairwise fun v v' => coeffMatrices v 0 0 * coeffMatrices v' 0 1 - coeffMatrices v 0 1 * coeffMatrices v' 0 0 ≠ 0) {Hn : ℕ} (hOneLeHn4 : 1 ≤ Hn)
+    (hH : ∀ v i j, NumberField.house ((coeffMatrices v i j : 𝓞 L) : L) ≤ Hn) (u : 𝓞 L)
+    (hoff : ∀ v, coeffMatrices v 0 0 * u + coeffMatrices v 0 1 ≠ 0)
+    (nd : Fin k → OnePoint L) (hnd : ∀ v, firstRowForm (algebraMap (𝓞 L) L) (coeffMatrices v) (LocalModels.point2 (nd v)) = 0)
     (z : OnePoint L → w.W.M.F) {R : ℕ} (hfin : ∀ v, w.isFiniteBasic (z (nd v))) (hz : ∀ v, LocalModels.IsIntegerStep (z (nd v)) R)
     (s : OnePoint L) (hs : (LocalModels.point2 s).1 = (LocalModels.point2 s).2 * (u : L)) :
     w.negativeDegreeIntegral (vectorJet nd z R s) ≤ ∑ v, w.negativeDegreeIntegral (z (nd v)) +
       w.supportedSet * ((k : ℝ) * R) ^ 2 * Real.log (2 * (Hn + NumberField.house (u : L)) * ((k : ℝ) * R + 1)) := by
   have h1 : ((1 : 𝓞 L) : L) = 1 := map_one (algebraMap (𝓞 L) L)
-  have hFirstRowNeZero : ∀ v, mappedLift v 0 0 * u + mappedLift v 0 1 * 1 ≠ 0 := fun v => by simpa using hoff v
-  set E := integerExpansionData w mappedLift hDetOne5 hap (fun v => z (nd v)) R hz hfin Hn hOneLeHn4 hH with hE
+  have hFirstRowNeZero : ∀ v, coeffMatrices v 0 0 * u + coeffMatrices v 0 1 * 1 ≠ 0 := fun v => by simpa using hoff v
+  set E := integerExpansionData w coeffMatrices hDetOne5 hap (fun v => z (nd v)) R hz hfin Hn hOneLeHn4 hH with hE
   have hF : vectorJet nd z R s = E.eval2 ((u : L), 1) := by
     rw [vectorJet_eq_genericFiber (p := (u, 1)) w hDetOne5 hap isCoprime_one_right hFirstRowNeZero hnd z hz (by simpa [h1] using hs)]
     simp only [h1]
@@ -197,7 +197,7 @@ theorem height_jet_le_of_integral_slope (w : Setup2 L) {k : ℕ} (mappedLift : F
     have h := isAdapted_of_coprime_off_rows (p := (u, 1)) w hDetOne5 hap isCoprime_one_right hFirstRowNeZero (fun v => z (nd v)) R hz
     simp only [h1] at h
     exact h
-  have e1 : (E.degree2 : ℝ) = k * R := integer_expansion_size_eq w mappedLift hDetOne5 hap (fun v => z (nd v)) R hz
+  have e1 : (E.degree2 : ℝ) = k * R := integer_expansion_size_eq w coeffMatrices hDetOne5 hap (fun v => z (nd v)) R hz
   have e2 : (E.H : ℝ) = Hn := rfl
   have hExpEqPow2 : (∑ v, w.negativeDegreeIntegral (E.z v)) = ∑ v, w.negativeDegreeIntegral (z (nd v)) := rfl
   rw [hF]

@@ -126,7 +126,7 @@ theorem final_theorem_of_inputs (cn : EntrywiseAnalyticAt.ProjectiveThetaImageIn
         (fun z p => ⟨(id D _).1.1 ((r1 b).2 i).1.1 z p, (id D _).1.1 ((r1 b').2 i).1.1 z p⟩) _ d.ok.1
         ((j_left_iff_eventuallyEq K hBlockEnd ((hFExt d _ _ _ (hg b i) _).2 (p.mono fun z q => congrFun q i))).1 (hg b' i))
   choose h₀ hh using fun i => hOkProp c _ _ (hFProp i)
-  obtain ⟨G, g1, g2⟩ := mono (localRep := localRep) (B := B) (fun x hx g g' a b => cg x g g' a (width3 o hx ▸ b)) (fun x₀ hx₀ => by
+  obtain ⟨G, g1, g2⟩ := mono (TaggedIndex := localRep) (B := B) (fun x hx g g' a b => cg x g g' a (width3 o hx ▸ b)) (fun x₀ hx₀ => by
     obtain ⟨g₀, a1, a2, -⟩ := hLocalGen x₀ hx₀
     refine ⟨g₀, ?_⟩
     filter_upwards [self_mem_nhdsWithin, (width3 o hx₀).le (eventually_eventually_nhdsWithin.2 a2), (width3 o hx₀).le

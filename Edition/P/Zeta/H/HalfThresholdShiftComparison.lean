@@ -271,7 +271,7 @@ theorem half_stack_approximation_bound (hH : BandApproximantExists) : ∃ (thres
       _ ≤ _ := hTSpec
   have hτ1 : (Fintype.card σ : ℝ) * q₃ / q₁' ≤ 1 := le_trans hCardRatioLe (inv_le_one_of_one_le₀ (one_le_pow₀ hOneLeT5))
   have hW := PairShiftWraparound.card_filtered_box_product_bound (σ := σ) q q₂ q₁ q₁' q₃ (by exact_mod_cast hQThreeLe)
-  have h3 := TransferCertificate.le_compose_of_mostly_eq (act := PrimePowerApproximation.pairShift) (shiftSecondOffset := shiftSecondOffset) (combine3 := addToSecondBox) h2 hTransfer shiftSecond_bijective hTauLower hτ1
+  have h3 := TransferCertificate.le_compose_of_mostly_eq (act := PrimePowerApproximation.pairShift) (mapFn := shiftSecondOffset) (combine3 := addToSecondBox) h2 hTransfer shiftSecond_bijective hTauLower hτ1
     (by convert hW) hMod
   refine TransferCertificate.le_mono_error2 h3 ?_
   have hs1 : (1 : ℝ) ≤ Real.sqrt (Fintype.card σ) := by

@@ -12,11 +12,11 @@ public import Mathlib
 noncomputable section
 namespace ZeroEstimates
 
-theorem total_error_le_beta_div_T {β T betaScale2 scale12 e e₁ R₀ Ord : ℝ} {k q : ℕ} (hT : 100 ≤ T) (hβ : T ^ 200 ≤ β) (hLowerBound17 : scale12 ≤ β * T ^ 2)
-    (hMatrixScaleNonneg : 0 ≤ scale12) (hActivityMulENonneg : 0 ≤ betaScale2 * e) (hNormMulLe : betaScale2 * e ≤ β / T ^ 10) (he₁ : 0 ≤ e₁) (hFirstErrorUpper : e₁ ≤ β / T ^ 10)
+theorem total_error_le_beta_div_T {β T betaBound scaleUpper e e₁ R₀ Ord : ℝ} {k q : ℕ} (hT : 100 ≤ T) (hβ : T ^ 200 ≤ β) (hLowerBound17 : scaleUpper ≤ β * T ^ 2)
+    (hMatrixScaleNonneg : 0 ≤ scaleUpper) (hActivityMulENonneg : 0 ≤ betaBound * e) (hNormMulLe : betaBound * e ≤ β / T ^ 10) (he₁ : 0 ≤ e₁) (hFirstErrorUpper : e₁ ≤ β / T ^ 10)
     (hk : T ^ 60 ≤ k) (hq : β / T ^ 10 ≤ q) (hq' : (q : ℝ) ≤ β / T ^ 10 + 1) (hR₀ : 0 ≤ R₀)
     (hBaseRUpper : R₀ ≤ 3 * β * T ^ 6) (hOrdNonneg : 0 ≤ Ord) (hOrdUpper : Ord ≤ β ^ 2 * T ^ 40) :
-    2 * (3 * (e₁ + betaScale2 * e) + 2 * scale12 * T ^ 2 / k + 10) +
+    2 * (3 * (e₁ + betaBound * e) + 2 * scaleUpper * T ^ 2 / k + 10) +
         √(4 * (8 * q * R₀ + 4 * (R₀ + 1) * Ord / (q * k) + 20 * (R₀ + 1))) ≤ β / T := by
   have hTPos : 0 < T := by linarith
   have hOneLeT5 : 1 ≤ T := by linarith
@@ -34,10 +34,10 @@ theorem total_error_le_beta_div_T {β T betaScale2 scale12 e e₁ R₀ Ord : ℝ
   have hkPos : (0 : ℝ) < k := lt_of_lt_of_le (by positivity) hk
   have hqPos : (0 : ℝ) < q := by linarith
   have hqkPos : (0 : ℝ) < q * k := mul_pos hqPos hkPos
-  have hE : e₁ + betaScale2 * e ≤ 2 * B := by linarith
-  have hScaledDivLeB : scale12 * T ^ 2 / k ≤ B := by
+  have hE : e₁ + betaBound * e ≤ 2 * B := by linarith
+  have hScaledDivLeB : scaleUpper * T ^ 2 / k ≤ B := by
     rw [div_le_iff₀ hkPos]
-    calc scale12 * T ^ 2 ≤ (B * T ^ 10 * T ^ 2) * T ^ 2 := mul_le_mul_of_nonneg_right hLowerBound17 (by positivity)
+    calc scaleUpper * T ^ 2 ≤ (B * T ^ 10 * T ^ 2) * T ^ 2 := mul_le_mul_of_nonneg_right hLowerBound17 (by positivity)
       _ = B * T ^ 14 := by ring
       _ ≤ B * T ^ 60 := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hOneLeT5 (by norm_num)) hB0.le
       _ ≤ B * k := mul_le_mul_of_nonneg_left hk hB0.le
@@ -77,7 +77,7 @@ theorem total_error_le_beta_div_T {β T betaScale2 scale12 e e₁ R₀ Ord : ℝ
   have hHundredBTEight : 100 * (B * T ^ 8) ≤ B * T ^ 9 := by
     calc 100 * (B * T ^ 8) ≤ T * (B * T ^ 8) := mul_le_mul_of_nonneg_right hT (by positivity)
       _ = B * T ^ 9 := by ring
-  have hMulDivEq : 2 * scale12 * T ^ 2 / k = 2 * (scale12 * T ^ 2 / k) := by ring
+  have hMulDivEq : 2 * scaleUpper * T ^ 2 / k = 2 * (scaleUpper * T ^ 2 / k) := by ring
   rw [hr, hMulDivEq]
   linarith
 

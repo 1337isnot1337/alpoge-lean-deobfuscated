@@ -140,6 +140,26 @@ def check_reading_bindings(library):
     check(name("59505", 115, b"w028171") != b"translate_translate",
           "P.M59505:115: translate_translate collides with an imported declaration")
 
+    # Named arguments can use the same source spelling as a different local
+    # on the right. Check the label itself using original line coordinates.
+    def argument_names(project, module, line, code, *, label=False):
+        source = library.lookup(project, module)
+        _, lines = library.reading_lines(source, int(line))
+        text = b"\n".join(lines)
+        names = re.findall(rb"\(\s*([a-zA-Z_][a-zA-Z_0-9]*)\s*:=", text) if label else edition.WORD.findall(text)
+        local = dict(source.aliases)
+        return {word for word in names if local.get(word, library.inverse.get(word)) == code}
+
+    for row in rows("argument-bindings.tsv"):
+        caller, provider = row["caller"], row["provider"]
+        code = row["argument"].encode()
+        for project in row["projects"].split():
+            labels = argument_names(project, caller, row["call_line"], code, label=True)
+            binders = argument_names(project, provider, row["binder_line"], code)
+            check(labels and labels <= binders,
+                  f"{project} {caller}:{row['call_line']}: {code!r} label {labels} "
+                  f"does not match {provider}:{row['binder_line']} {binders}")
+
     # Line 163 defines the public lemma and uses the private lemma in its proof.
     def limit(line, index=0):
         return name("65106", line, b"v840176", index)

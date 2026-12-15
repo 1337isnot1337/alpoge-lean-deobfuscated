@@ -21,7 +21,7 @@ noncomputable section
 attribute [local instance] Val.empty2
 
 namespace LayoutEncoding
-variable {𝓛 : LayeredLayout} {ExtraInput ExtraIndex AuxiliaryBounds ι κ : Type}
+variable {𝓛 : LayeredLayout} {ExtraInput boxTagIndex AuxiliaryBounds ι κ : Type}
 
 def optionalNameCode (z : Option 𝓛.IsPlaneNorm) : Option 𝓛.CodeBit → F := z.elim 0 fun n k => k.elim 1 (𝓛.centeredMatrixOfCode n)
 def optionalCellCode (z : Option (Fin (𝓛.H + 1))) : Option (Fin 𝓛.b) → F := z.elim 0 fun c k => k.elim 1 (binaryDecode 𝓛.b c)
@@ -46,16 +46,16 @@ lemma externalTagEmbedding_none (ν : ExtraInput ≃ Support2 𝓛) : externalTa
   funext k
   rcases k with (_ | _) | _ <;> simp [externalTagEmbedding, optionalNameCode, isPrimaryTag]
 
-lemma exists_internal_tag_embedding [Fintype ExtraIndex] [Fintype AuxiliaryBounds] (h : card ExtraIndex ≤ 2 ^ card AuxiliaryBounds) :
-    ∃ extraEmbed : Option ExtraIndex ↪ (Option AuxiliaryBounds → F), extraEmbed none = 0 ∧ ∀ t, extraEmbed (some t) none = 1 := by
-  obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := ExtraIndex) (β := AuxiliaryBounds → F) (by simpa using h)
+lemma exists_internal_tag_embedding [Fintype boxTagIndex] [Fintype AuxiliaryBounds] (h : card boxTagIndex ≤ 2 ^ card AuxiliaryBounds) :
+    ∃ extraEmbed : Option boxTagIndex ↪ (Option AuxiliaryBounds → F), extraEmbed none = 0 ∧ ∀ t, extraEmbed (some t) none = 1 := by
+  obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := boxTagIndex) (β := AuxiliaryBounds → F) (by simpa using h)
   exact ⟨⟨_, optional_code_injective e.injective⟩, rfl, fun _ => rfl⟩
 
-def combinedTagCode {Alpha : Type} (encode3 : Option ExtraInput → Alpha → F) (extraEmbed : Option ExtraIndex → AuxiliaryBounds → F) (z : Option (ExtraInput ⊕ ExtraIndex × Bool)) :
+def combinedTagCode {Alpha : Type} (encode3 : Option ExtraInput → Alpha → F) (extraEmbed : Option boxTagIndex → AuxiliaryBounds → F) (z : Option (ExtraInput ⊕ boxTagIndex × Bool)) :
     Alpha ⊕ AuxiliaryBounds ⊕ Unit → F :=
   Sum.elim (encode3 (z.bind Sum.getLeft?)) (Sum.elim (extraEmbed ((z.bind Sum.getRight?).map Prod.fst)) fun _ =>
     indicator2 ((z.bind Sum.getRight?).map Prod.snd = some true))
-lemma combinedTagCode_injective {Alpha : Type} (encode3 : Option ExtraInput ↪ (Alpha → F)) (extraEmbed : Option ExtraIndex ↪ (AuxiliaryBounds → F)) :
+lemma combinedTagCode_injective {Alpha : Type} (encode3 : Option ExtraInput ↪ (Alpha → F)) (extraEmbed : Option boxTagIndex ↪ (AuxiliaryBounds → F)) :
     (combinedTagCode encode3 extraEmbed).Injective := by
   intro z z' h
   have h1 := encode3.injective (funext fun k => congrFun h (.inl k))
@@ -64,11 +64,11 @@ lemma combinedTagCode_injective {Alpha : Type} (encode3 : Option ExtraInput ↪ 
   rcases z with _ | _ | ⟨t, b⟩ <;> rcases z' with _ | _ | ⟨t', b'⟩ <;> simp_all [combinedTagCode, indicator_eq_one_eq_self]
   cases b <;> cases b' <;> simp_all
 
-def internalSlotName (tg : 𝓛.GateIndex → 𝓛.BoxRow → Option (ExtraInput ⊕ ExtraIndex × Bool)) (i : RadiusVectorIndex 𝓛) : Option ExtraIndex :=
+def internalSlotName (tg : 𝓛.GateIndex → 𝓛.BoxRow → Option (ExtraInput ⊕ boxTagIndex × Bool)) (i : RadiusVectorIndex 𝓛) : Option boxTagIndex :=
   (selectByRank (fun s : 𝓛.GateIndex × 𝓛.BoxRow => ((tg s.1 s.2).bind Sum.getRight?).map Prod.snd = some true)
     (Fintype.equivFin _ i)).bind fun s => ((tg s.1 s.2).bind Sum.getRight?).map Prod.fst
 
-lemma valid_internal_slot_enumeration [Fintype ExtraIndex] {gateCoeffs : 𝓛.GateIndex → 𝓛.WireIndex → F} {tg : 𝓛.GateIndex → 𝓛.BoxRow → Option (ExtraInput ⊕ ExtraIndex × Bool)}
+lemma valid_internal_slot_enumeration [Fintype boxTagIndex] {gateCoeffs : 𝓛.GateIndex → 𝓛.WireIndex → F} {tg : 𝓛.GateIndex → 𝓛.BoxRow → Option (ExtraInput ⊕ boxTagIndex × Bool)}
     {E : (𝓛.GateInput → F) → LaurentPoly} {v : (ExtraInput → LatticeExpression (𝓛.l + 1)) → LaurentPoly} (hw : IsTaggedContraction E gateCoeffs tg v)
     (h : #{s : 𝓛.GateIndex × 𝓛.BoxRow | ∃ t, tg s.1 s.2 = some (.inr t)} ≤ 𝓛.firstRadius * 2 ^ 𝓛.T) :
     IsTagAssignment tg (internalSlotName tg) := by
@@ -103,10 +103,10 @@ lemma valid_internal_slot_enumeration [Fintype ExtraIndex] {gateCoeffs : 𝓛.Ga
       ((tg s.1 s.2).bind Sum.getRight?).map Prod.snd = some true) hS).trans_le (by convert hc)⟩,
       (key _ t).2 ⟨(j, s), hs, by rw [Equiv.apply_symm_apply]⟩⟩
 
-variable [Fintype ExtraIndex] [Fintype AuxiliaryBounds] {ν : ExtraInput ≃ Support2 𝓛} {extraEmbed : Option ExtraIndex ↪ (Option AuxiliaryBounds → F)} {TaggedIndex : (ι → F) → Prop}
-  {gateCoeffs : (ι → F) → 𝓛.GateIndex → 𝓛.WireIndex → F} {tg : (ι → F) → 𝓛.GateIndex → 𝓛.BoxRow → Option (ExtraInput ⊕ ExtraIndex × Bool)}
+variable [Fintype boxTagIndex] [Fintype AuxiliaryBounds] {ν : ExtraInput ≃ Support2 𝓛} {extraEmbed : Option boxTagIndex ↪ (Option AuxiliaryBounds → F)} {TaggedIndex : (ι → F) → Prop}
+  {gateCoeffs : (ι → F) → 𝓛.GateIndex → 𝓛.WireIndex → F} {tg : (ι → F) → 𝓛.GateIndex → 𝓛.BoxRow → Option (ExtraInput ⊕ boxTagIndex × Bool)}
   {E : (𝓛.GateInput → F) → LaurentPoly} {v : (ι → F) → (ExtraInput → LatticeExpression (𝓛.l + 1)) → LaurentPoly} {a : (ι → F) → κ → F} {s N q σ : ℕ}
-  {vertexAtPlace : (ι → F) → RadiusVectorIndex 𝓛 → Option ExtraIndex}
+  {vertexAtPlace : (ι → F) → RadiusVectorIndex 𝓛 → Option boxTagIndex}
 
 lemma extend_by_internal_slot_codes (h : HasGraphOn TaggedIndex s a) (c0 : extraEmbed none = 0) (rk : 𝓛.GateIndex × 𝓛.BoxRow → (Bool ⊕ 𝓛.CodeBit) ⊕ Option AuxiliaryBounds ⊕ Unit → κ)
     (hk : ∀ x, TaggedIndex x → ∀ p k, a x (rk p k) = combinedTagCode (externalTagEmbedding ν) extraEmbed (tg x p.1 p.2) k)

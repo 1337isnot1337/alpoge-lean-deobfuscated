@@ -83,11 +83,11 @@ lemma conjugate_place_bound_of_orbit_card (A : Siegel2.ValuationGaloisDescent.is
     rw [← Set.ncard_eq_toFinset_card _ hOrbitFinite2]
     refine add_le_add le_rfl ((mul_le_mul_of_nonneg_right (Nat.cast_le.2 hCardLe68) (by positivity)).trans_eq ?_)
     push_cast; ring
-lemma discriminant_estimates_le_bound {h L s σ δ n B C BoundedFrobeniusPrime logTerm5 errorTerm22 W : ℝ} {c : ℕ} (h0 : 0 ≤ h) (hLNonneg21 : 0 ≤ L) (n0 : 0 ≤ n) (importedConstantZero : 0 < B) (hDeltaPos14 : 1 ≤ δ) (hLambdaNonneg4 : 0 ≤ errorTerm22)
+lemma discriminant_estimates_le_bound {h L s σ δ n B C BoundedFrobeniusPrime logTerm5 heightThreshold W : ℝ} {c : ℕ} (h0 : 0 ≤ h) (hLNonneg21 : 0 ≤ L) (n0 : 0 ≤ n) (importedConstantZero : 0 < B) (hDeltaPos14 : 1 ≤ δ) (hLambdaNonneg4 : 0 ≤ heightThreshold)
     (hWNonneg16 : 0 ≤ W) (hSLeDelta2 : s ≤ δ) (hσ : σ ≤ (1 + 4 * |C|) / B) (hB : 2 * |BoundedFrobeniusPrime| * (n ^ 3 * (1 + 4 * |C|) + n) ≤ B)
-    (e1 : L ≤ logTerm5 * δ ^ 2 + (s * errorTerm22 + n ^ 3 * (h * σ + s * (W * δ ^ (2 * c)))))
+    (e1 : L ≤ logTerm5 * δ ^ 2 + (s * heightThreshold + n ^ 3 * (h * σ + s * (W * δ ^ (2 * c)))))
     (e3 : h ≤ BoundedFrobeniusPrime * (L + n * (h / B + W * δ ^ (2 * c)) + δ)) :
-    n * δ + h + 2 ≤ (n + 2 * |BoundedFrobeniusPrime| * (|logTerm5| + errorTerm22 + (n ^ 3 + n) * W + 1) + 2) * δ ^ (2 * c + 2) := by
+    n * δ + h + 2 ≤ (n + 2 * |BoundedFrobeniusPrime| * (|logTerm5| + heightThreshold + (n ^ 3 + n) * W + 1) + 2) * δ ^ (2 * c + 2) := by
   have δ0 : 0 ≤ δ := by linarith
   have hDeltaSqLePow : δ ^ 2 ≤ δ ^ (2 * c + 2) := pow_le_pow_right₀ hDeltaPos14 (by omega)
   have ZY : δ * (W * δ ^ (2 * c)) ≤ W * δ ^ (2 * c + 2) := by
@@ -97,9 +97,9 @@ lemma discriminant_estimates_le_bound {h L s σ δ n B C BoundedFrobeniusPrime l
   generalize W * δ ^ (2 * c) = Y at *
   generalize δ ^ (2 * c + 2) = Z at *
   have hDeltaLeZ : δ ≤ Z := by nlinarith
-  have hSumUpperBound : L + n * (h / B + Y) + δ ≤ (n ^ 3 * (1 + 4 * |C|) + n) * (h / B) + (|logTerm5| + errorTerm22 + (n ^ 3 + n) * W + 1) * Z := by
+  have hSumUpperBound : L + n * (h / B + Y) + δ ≤ (n ^ 3 * (1 + 4 * |C|) + n) * (h / B) + (|logTerm5| + heightThreshold + (n ^ 3 + n) * W + 1) * Z := by
     have a1 : logTerm5 * δ ^ 2 ≤ |logTerm5| * Z := mul_le_mul (le_abs_self _) hDeltaSqLePow (by positivity) (abs_nonneg _)
-    have a2 : s * errorTerm22 ≤ Z * errorTerm22 := mul_le_mul_of_nonneg_right (hSLeDelta2.trans hDeltaLeZ) hLambdaNonneg4
+    have a2 : s * heightThreshold ≤ Z * heightThreshold := mul_le_mul_of_nonneg_right (hSLeDelta2.trans hDeltaLeZ) hLambdaNonneg4
     have a3 := mul_le_mul_of_nonneg_left hσ (show (0 : ℝ) ≤ n ^ 3 * h by positivity)
     have hMulLeftLe := mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_right hSLeDelta2 hYNonneg7).trans ZY) (show (0 : ℝ) ≤ n ^ 3 by positivity)
     have hScaledYBound := mul_le_mul_of_nonneg_left ((le_mul_of_one_le_left hYNonneg7 hDeltaPos14).trans ZY) n0

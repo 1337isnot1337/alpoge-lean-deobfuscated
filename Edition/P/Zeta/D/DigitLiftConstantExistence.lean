@@ -26,48 +26,48 @@ namespace ZetaTheory.BlockIndex3
 open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZetaTheory.ProjectiveLineShells ZetaTheory.Filter
 
 set_option maxHeartbeats 800000 in
-theorem exists_const_digit_lift_approx : ∃ C : ℕ, ∀ {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {κ m k N modulus_eq_step_mul_succ2 N₁ : ℕ} [NeZero N]
-    [NeZero modulus_eq_step_mul_succ2] [NeZero N₁] {𝓔 : Finset (CoordIndex2 κ m → ℤ)} {targetEquations : Finset (CoordIndex2 κ k → ℤ)} {ϖ : ℝ≥0} {R R₀ i₀ kl logTwoSteps : ℕ}
+theorem exists_const_digit_lift_approx : ∃ C : ℕ, ∀ {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {κ m k N secondaryModulus N₁ : ℕ} [NeZero N]
+    [NeZero secondaryModulus] [NeZero N₁] {𝓔 : Finset (CoordIndex2 κ m → ℤ)} {targetEquations : Finset (CoordIndex2 κ k → ℤ)} {ϖ : ℝ≥0} {R R₀ i₀ kl logTwoSteps : ℕ}
     {δ δ' o e S τ : ℝ}, PrimePowerApproximation.isAdmissible2 sc → k < m → 0 < ϖ → 100 / (ϖ : ℝ) ≤ o → S ≤ sc.T ^ (1 / 1000 : ℝ) →
-    Function.Injective (gridLiftInt 𝓔 N) → Function.Injective (gridLiftInt targetEquations modulus_eq_step_mul_succ2) → targetEquations.Nonempty →
+    Function.Injective (gridLiftInt 𝓔 N) → Function.Injective (gridLiftInt targetEquations secondaryModulus) → targetEquations.Nonempty →
     (∀ v, TransferCertificate.HasUniformBoundedApproximation (StructuralData.smul (nodeWeight v) (filterFamily (w := w) m v (gridLiftInt 𝓔 N))) (R / ϖ) o) →
-    (∀ v, TransferCertificate.HasUniformBoundedApproximation (StructuralData.smul (nodeWeight v) (TransferCertificate.reweight (gapWeight m k v) id (filterFamily (w := w) k v (gridLiftInt targetEquations modulus_eq_step_mul_succ2)))) (R / ϖ) o) →
-    (∀ v, TransferCertificate.HasUniformBoundedApproximation (StructuralData.smul (nodeWeight v) (filterFamily (w := w) k v (gridLiftInt targetEquations modulus_eq_step_mul_succ2))) (R / ϖ) o) → 0 ≤ δ' → 0 ≤ δ → 0 ≤ e →
-    (∀ v, Le (addLowerEncoding 𝓔 N targetEquations modulus_eq_step_mul_succ2) (filterFamily (w := w) m v (gridLiftInt 𝓔 N))
-      (TransferCertificate.reweight (gapWeight m k v) id (filterFamily (w := w) k v (gridLiftInt targetEquations modulus_eq_step_mul_succ2))) δ') →
-    TransferCertificate.AsympMonotone (truncatedSimplexFamily (w := w) 𝓔 N ϖ R) S (100 * m) e → 0 ≤ τ → τ ≤ 1 → ((κ * (k + 1) * N₁ : ℕ) : ℝ) ≤ τ * modulus_eq_step_mul_succ2 →
-    TransferCertificate.HasUniformBoundedApproximation (StructuralData.scaledPartitionFamily (w := w) (Γ := weightedSimplex targetEquations modulus_eq_step_mul_succ2) 1) (R₀ / ϖ) o →
-    TransferCertificate.ControlledApprox (simplexFamily (w := w) targetEquations modulus_eq_step_mul_succ2 ϖ R) (TransferCertificate.reweight (5 * k : ℝ≥0) id (truncatedSimplexFamily targetEquations modulus_eq_step_mul_succ2 ϖ R)) o →
+    (∀ v, TransferCertificate.HasUniformBoundedApproximation (StructuralData.smul (nodeWeight v) (TransferCertificate.reweight (gapWeight m k v) id (filterFamily (w := w) k v (gridLiftInt targetEquations secondaryModulus)))) (R / ϖ) o) →
+    (∀ v, TransferCertificate.HasUniformBoundedApproximation (StructuralData.smul (nodeWeight v) (filterFamily (w := w) k v (gridLiftInt targetEquations secondaryModulus))) (R / ϖ) o) → 0 ≤ δ' → 0 ≤ δ → 0 ≤ e →
+    (∀ v, Le (addLowerEncoding 𝓔 N targetEquations secondaryModulus) (filterFamily (w := w) m v (gridLiftInt 𝓔 N))
+      (TransferCertificate.reweight (gapWeight m k v) id (filterFamily (w := w) k v (gridLiftInt targetEquations secondaryModulus))) δ') →
+    TransferCertificate.AsympMonotone (truncatedSimplexFamily (w := w) 𝓔 N ϖ R) S (100 * m) e → 0 ≤ τ → τ ≤ 1 → ((κ * (k + 1) * N₁ : ℕ) : ℝ) ≤ τ * secondaryModulus →
+    TransferCertificate.HasUniformBoundedApproximation (StructuralData.scaledPartitionFamily (w := w) (Γ := weightedSimplex targetEquations secondaryModulus) 1) (R₀ / ϖ) o →
+    TransferCertificate.ControlledApprox (simplexFamily (w := w) targetEquations secondaryModulus ϖ R) (TransferCertificate.reweight (5 * k : ℝ≥0) id (truncatedSimplexFamily targetEquations secondaryModulus ϖ R)) o →
     ∀ ζ : ∀ α : CoordIndex2 κ k, CellStableFamily w sc N₁ (windowIndicatorSum g i₀ kl logTwoSteps α), (∀ α, PrimePowerApproximation.CellApproximationBounds (ζ α)) →
-    Le (residualShiftAct (𝓔 := targetEquations) (N₁ := N₁)) (truncatedSimplexFamily (w := w) targetEquations modulus_eq_step_mul_succ2 ϖ R)
+    Le (residualShiftAct (𝓔 := targetEquations) (N₁ := N₁)) (truncatedSimplexFamily (w := w) targetEquations secondaryModulus ϖ R)
       (StructuralData.smul (5 * k : ℝ≥0) (StructuralData.stack fun α => (ζ α).toStructuralData)) δ →
     Le (translate5 (k := k) 𝓔 N (N₁ := N₁)) (truncatedSimplexFamily (w := w) 𝓔 N ϖ R)
       (TransferCertificate.add (StructuralData.scaledPartitionFamily ((m - k : ℕ) : ℝ≥0)) (StructuralData.smul ((4 * m + k : ℕ) : ℝ≥0) (StructuralData.stack fun α => (ζ α).toStructuralData)))
       (C * (δ + δ' + e + (m + 1) * o) + 100 * m * hKBound6 τ S) := by
   refine ⟨1000, ?_⟩
-  intro w sc g κ m k N modulus_eq_step_mul_succ2 N₁ _ _ _ 𝓔 targetEquations ϖ R R₀ i₀ kl logTwoSteps δ δ' o e S τ hT hkm hϖ hScaleBound hS hinj hTargetDist hpowNeZero hPointLower hPointUpper
+  intro w sc g κ m k N secondaryModulus N₁ _ _ _ 𝓔 targetEquations ϖ R R₀ i₀ kl logTwoSteps δ δ' o e S τ hT hkm hϖ hScaleBound hS hinj hTargetDist hpowNeZero hPointLower hPointUpper
     hPointBound hOneLePairDegree hδ he hle hM hTauNonneg hτ1 hτ hF hApprox4 ζ hζ hsup
   have hVarpiPos : (0 : ℝ) < ϖ := by exact_mod_cast hϖ
   have ho : 0 < o := lt_of_lt_of_le (by positivity) hScaleBound
   have hCert : TransferCertificate.admissiblePoint (![0, 1, 2] : Fin 3 → ℤ) (1, 0) := ⟨by norm_num, fun v => by simp⟩
-  have hL : ∀ i : Fin 3, Le (addLowerEncoding 𝓔 N targetEquations modulus_eq_step_mul_succ2)
+  have hL : ∀ i : Fin 3, Le (addLowerEncoding 𝓔 N targetEquations secondaryModulus)
       (StructuralData.smul (nodeWeight (nodeChoices i)) (filterFamily (w := w) m (nodeChoices i) (gridLiftInt 𝓔 N)))
       (StructuralData.smul (nodeWeight (nodeChoices i)) (TransferCertificate.reweight (gapWeight m k (nodeChoices i)) id
-        (filterFamily (w := w) k (nodeChoices i) (gridLiftInt targetEquations modulus_eq_step_mul_succ2)))) (4 * δ') := by
+        (filterFamily (w := w) k (nodeChoices i) (gridLiftInt targetEquations secondaryModulus)))) (4 * δ') := by
     intro i
     refine TransferCertificate.le_mono_error2 (TransferCertificate.le_smul (hle _) _) ?_
     have hc : ((nodeWeight (nodeChoices i) : ℝ≥0) : ℝ) ≤ 4 := by
       fin_cases i <;> simp [nodeWeight, nodeChoices] <;> norm_num
     exact mul_le_mul_of_nonneg_right hc hOneLePairDegree
-  have h1 : Le (addLowerEncoding 𝓔 N targetEquations modulus_eq_step_mul_succ2) (simplexFamily (w := w) 𝓔 N ϖ R)
-      (combineNodes ϖ R fun v => TransferCertificate.reweight (gapWeight m k v) id (filterFamily (w := w) k v (gridLiftInt targetEquations modulus_eq_step_mul_succ2)))
+  have h1 : Le (addLowerEncoding 𝓔 N targetEquations secondaryModulus) (simplexFamily (w := w) 𝓔 N ϖ R)
+      (combineNodes ϖ R fun v => TransferCertificate.reweight (gapWeight m k v) id (filterFamily (w := w) k v (gridLiftInt targetEquations secondaryModulus)))
       ((3 : ℝ≥0) * (4 * δ' + 20 * o + 100 / ϖ)) :=
     TransferCertificate.le_smul (TransferCertificate.saturated_le_of_le three_injective hCert (by norm_num) hϖ hL (fun i => hPointLower _) (fun i => hPointUpper _)) 3
   set ρ : Fin 3 → ℕ := ![0, 3 * (m - k), 3 * (m - k)] with hρ
-  set z : Fin 3 → StructuralData w (weightedSimplex targetEquations modulus_eq_step_mul_succ2) := fun i =>
-    StructuralData.smul (nodeWeight (nodeChoices i)) (filterFamily (w := w) k (nodeChoices i) (gridLiftInt targetEquations modulus_eq_step_mul_succ2)) with hz
+  set z : Fin 3 → StructuralData w (weightedSimplex targetEquations secondaryModulus) := fun i =>
+    StructuralData.smul (nodeWeight (nodeChoices i)) (filterFamily (w := w) k (nodeChoices i) (gridLiftInt targetEquations secondaryModulus)) with hz
   have hSmulEq : ∀ i, StructuralData.smul (nodeWeight (nodeChoices i)) (TransferCertificate.reweight (gapWeight m k (nodeChoices i)) id
-      (filterFamily (w := w) k (nodeChoices i) (gridLiftInt targetEquations modulus_eq_step_mul_succ2))) = TransferCertificate.reweight (ρ i : ℝ≥0) id (z i) := by
+      (filterFamily (w := w) k (nodeChoices i) (gridLiftInt targetEquations secondaryModulus))) = TransferCertificate.reweight (ρ i : ℝ≥0) id (z i) := by
     intro i
     rw [ReweightAlgebra.smul_reweight]
     congr 1
@@ -83,19 +83,19 @@ theorem exists_const_digit_lift_approx : ∃ C : ℕ, ∀ {w : ZeroEstimates.Set
     have : s = ((∑ v, ρ v : ℕ) : ℝ) := by rw [hs]; push_cast; rfl
     rw [this, hsum]
     exact_mod_cast Nat.mul_le_mul_left 6 (Nat.sub_le m k)
-  have hBoxEq : (combineNodes ϖ R fun v => TransferCertificate.reweight (gapWeight m k v) id (filterFamily (w := w) k v (gridLiftInt targetEquations modulus_eq_step_mul_succ2))) =
+  have hBoxEq : (combineNodes ϖ R fun v => TransferCertificate.reweight (gapWeight m k v) id (filterFamily (w := w) k v (gridLiftInt targetEquations secondaryModulus))) =
       StructuralData.smul 3 (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R fun i => TransferCertificate.reweight (ρ i : ℝ≥0) id (z i)) := by
     show StructuralData.smul 3 (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R fun i => StructuralData.smul (nodeWeight (nodeChoices i))
-      (TransferCertificate.reweight (gapWeight m k (nodeChoices i)) id (filterFamily (w := w) k (nodeChoices i) (gridLiftInt targetEquations modulus_eq_step_mul_succ2)))) = _
+      (TransferCertificate.reweight (gapWeight m k (nodeChoices i)) id (filterFamily (w := w) k (nodeChoices i) (gridLiftInt targetEquations secondaryModulus)))) = _
     simp only [hSmulEq]
-  have hModelEq : simplexFamily (w := w) targetEquations modulus_eq_step_mul_succ2 ϖ R = StructuralData.smul 3 (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R z) := rfl
+  have hModelEq : simplexFamily (w := w) targetEquations secondaryModulus ϖ R = StructuralData.smul 3 (TransferCertificate.saturated_of_lift_base three_injective (1, 0) ϖ R z) := rfl
   have hScaledSum : (3 : ℝ≥0) * (((∑ v, ρ v : ℕ) : ℝ≥0) / ((3 : ℕ) : ℝ≥0)) = ((6 * (m - k) : ℕ) : ℝ≥0) := by
     rw [hsum]
     apply NNReal.eq
     push_cast
     ring
-  have h2 : TransferCertificate.ControlledApprox (combineNodes ϖ R fun v => TransferCertificate.reweight (gapWeight m k v) id (filterFamily (w := w) k v (gridLiftInt targetEquations modulus_eq_step_mul_succ2)))
-      (TransferCertificate.reweight ((6 * (m - k) : ℕ) : ℝ≥0) id (simplexFamily (w := w) targetEquations modulus_eq_step_mul_succ2 ϖ R))
+  have h2 : TransferCertificate.ControlledApprox (combineNodes ϖ R fun v => TransferCertificate.reweight (gapWeight m k v) id (filterFamily (w := w) k v (gridLiftInt targetEquations secondaryModulus)))
+      (TransferCertificate.reweight ((6 * (m - k) : ℕ) : ℝ≥0) id (simplexFamily (w := w) targetEquations secondaryModulus ϖ R))
       ((3 : ℝ≥0) * (10 * (1 + s) * o + 100 * (1 + s) / ϖ)) := by
     have := TransferCertificate.ControlledApprox.smul 3 hN1
     rw [ReweightAlgebra.smul_reweight, hScaledSum, ← hBoxEq, ← hModelEq] at this
@@ -103,8 +103,8 @@ theorem exists_const_digit_lift_approx : ∃ C : ℕ, ∀ {w : ZeroEstimates.Set
   have hd : ∃ d, m = k + d := ⟨m - k, by omega⟩
   obtain ⟨d, hDEq⟩ := hd
   have hMSubK : m - k = d := by omega
-  have h3 : TransferCertificate.ControlledApprox (TransferCertificate.reweight ((6 * (m - k) : ℕ) : ℝ≥0) id (simplexFamily (w := w) targetEquations modulus_eq_step_mul_succ2 ϖ R))
-      (TransferCertificate.reweight ((5 * m : ℝ≥0) + ((m - k : ℕ) : ℝ≥0)) id (truncatedSimplexFamily (w := w) targetEquations modulus_eq_step_mul_succ2 ϖ R)) o := by
+  have h3 : TransferCertificate.ControlledApprox (TransferCertificate.reweight ((6 * (m - k) : ℕ) : ℝ≥0) id (simplexFamily (w := w) targetEquations secondaryModulus ϖ R))
+      (TransferCertificate.reweight ((5 * m : ℝ≥0) + ((m - k : ℕ) : ℝ≥0)) id (truncatedSimplexFamily (w := w) targetEquations secondaryModulus ϖ R)) o := by
     have := TransferCertificate.ControlledApprox.reweight ((6 * (m - k) : ℕ) : ℝ≥0) id hApprox4
     rw [ReweightAlgebra.reweight_reweight] at this
     have hc : (5 * k : ℝ≥0) + ((6 * (m - k) : ℕ) : ℝ≥0) = (5 * m : ℝ≥0) + ((m - k : ℕ) : ℝ≥0) := by
@@ -117,29 +117,29 @@ theorem exists_const_digit_lift_approx : ∃ C : ℕ, ∀ {w : ZeroEstimates.Set
     have : (0 : ℝ≥0) < m := by exact_mod_cast lt_of_le_of_lt (Nat.zero_le k) hkm
     positivity
   have hMonoStep := ReweightAlgebra.cut_reweight_controlled (5 * m : ℝ≥0) ((5 * m : ℝ≥0) + ((m - k : ℕ) : ℝ≥0)) hFiveMPos le_self_add
-    (truncatedSimplexFamily (w := w) targetEquations modulus_eq_step_mul_succ2 ϖ R)
+    (truncatedSimplexFamily (w := w) targetEquations secondaryModulus ϖ R)
   rw [add_tsub_cancel_left] at hMonoStep
   have hTransfer := ReweightAlgebra.controlled_trans
     (TransferCertificate.ControlledApprox.cutOutInWeight (5 * m : ℝ≥0) (ReweightAlgebra.controlled_trans h2 h3)) hMonoStep
-  have h4 : Le (addLowerEncoding 𝓔 N targetEquations modulus_eq_step_mul_succ2) (truncatedSimplexFamily (w := w) 𝓔 N ϖ R)
-      (TransferCertificate.reweight ((m - k : ℕ) : ℝ≥0) id (truncatedSimplexFamily (w := w) targetEquations modulus_eq_step_mul_succ2 ϖ R))
+  have h4 : Le (addLowerEncoding 𝓔 N targetEquations secondaryModulus) (truncatedSimplexFamily (w := w) 𝓔 N ϖ R)
+      (TransferCertificate.reweight ((m - k : ℕ) : ℝ≥0) id (truncatedSimplexFamily (w := w) targetEquations secondaryModulus ϖ R))
       ((3 : ℝ≥0) * (4 * δ' + 20 * o + 100 / ϖ) +
         2 * ((3 : ℝ≥0) * (10 * (1 + s) * o + 100 * (1 + s) / ϖ) + o + 0)) :=
     TransferCertificate.le_of_close_right (TransferCertificate.le_smoothing h1 (5 * m : ℝ≥0)) hTransfer
-  have hp : Le (residualShiftAct (𝓔 := targetEquations) (N₁ := N₁)) (StructuralData.scaledPartitionFamily ((m - k : ℕ) : ℝ≥0) : StructuralData w (weightedSimplex targetEquations modulus_eq_step_mul_succ2))
+  have hp : Le (residualShiftAct (𝓔 := targetEquations) (N₁ := N₁)) (StructuralData.scaledPartitionFamily ((m - k : ℕ) : ℝ≥0) : StructuralData w (weightedSimplex targetEquations secondaryModulus))
       (StructuralData.scaledPartitionFamily ((m - k : ℕ) : ℝ≥0) : StructuralData w (CoordIndex2 κ k → ZMod N₁)) 0 := by
-    have := TransferCertificate.le_reweight_zero hsup.1 ((m - k : ℕ) : ℝ≥0) (id : weightedSimplex targetEquations modulus_eq_step_mul_succ2 → weightedSimplex targetEquations modulus_eq_step_mul_succ2)
+    have := TransferCertificate.le_reweight_zero hsup.1 ((m - k : ℕ) : ℝ≥0) (id : weightedSimplex targetEquations secondaryModulus → weightedSimplex targetEquations secondaryModulus)
       (id : (CoordIndex2 κ k → ZMod N₁) → (CoordIndex2 κ k → ZMod N₁)) (fun d a => residualShiftAct a d) (fun d => (hsup.1 d).1)
       (fun a d => rfl) (w := w)
     rw [← ReweightAlgebra.normFamily_eq_reweight_top, ← ReweightAlgebra.normFamily_eq_reweight_top] at this
     exact this
-  have h5 : Le (residualShiftAct (𝓔 := targetEquations) (N₁ := N₁)) (TransferCertificate.reweight ((m - k : ℕ) : ℝ≥0) id (truncatedSimplexFamily (w := w) targetEquations modulus_eq_step_mul_succ2 ϖ R))
+  have h5 : Le (residualShiftAct (𝓔 := targetEquations) (N₁ := N₁)) (TransferCertificate.reweight ((m - k : ℕ) : ℝ≥0) id (truncatedSimplexFamily (w := w) targetEquations secondaryModulus ϖ R))
       (TransferCertificate.add (StructuralData.scaledPartitionFamily ((m - k : ℕ) : ℝ≥0))
         (StructuralData.smul ((4 * m + k : ℕ) : ℝ≥0) (StructuralData.stack fun α => (ζ α).toStructuralData))) (0 + δ) := by
     have := TransferCertificate.le_add_right2 (TransferCertificate.add_le_two_pow hp hsup)
       (StructuralData.smul ((4 * (m - k) : ℕ) : ℝ≥0) (StructuralData.stack fun α => (ζ α).toStructuralData))
     rw [ReweightAlgebra.add_smul_add_smul,
-      ← ReweightAlgebra.reweight_id_eq_add ((m - k : ℕ) : ℝ≥0) (truncatedSimplexFamily (w := w) targetEquations modulus_eq_step_mul_succ2 ϖ R)] at this
+      ← ReweightAlgebra.reweight_id_eq_add ((m - k : ℕ) : ℝ≥0) (truncatedSimplexFamily (w := w) targetEquations secondaryModulus ϖ R)] at this
     have hc : (5 * k : ℝ≥0) + ((4 * (m - k) : ℕ) : ℝ≥0) = ((4 * m + k : ℕ) : ℝ≥0) := by
       rw [hMSubK, hDEq]
       push_cast
@@ -155,7 +155,7 @@ theorem exists_const_digit_lift_approx : ∃ C : ℕ, ∀ {w : ZeroEstimates.Set
       simp only [translate5] at hFstEq h2'
       exact Prod.ext hFstEq (funext fun α => add_right_cancel (congrFun h2' α))
     · simp [translate5]
-  haveI : Nonempty (weightedSimplex targetEquations modulus_eq_step_mul_succ2) := ⟨(⟨hpowNeZero.choose, hpowNeZero.choose_spec⟩, 0)⟩
+  haveI : Nonempty (weightedSimplex targetEquations secondaryModulus) := ⟨(⟨hpowNeZero.choose, hpowNeZero.choose_spec⟩, 0)⟩
   have hw := DigitShiftWraparound.card_digitShift_mismatch_le (N := N) (N₁ := N₁) 𝓔 targetEquations hτ
   have hchain := TransferCertificate.le_compose_of_mostly_eq h4 h5 hBijective hTauNonneg hτ1 (by convert hw) hM
   refine TransferCertificate.le_mono_error2 hchain ?_
