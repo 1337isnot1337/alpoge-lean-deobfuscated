@@ -135,6 +135,16 @@ run_cmd do
       ``Elimination.top_coordWeight_eq_one,
       ``Elimination.indexWeight_eq_nsmul_slotDegree,
       ``Elimination.derivative_pow_mem_ideal_of_slot_span,
+      ``Elimination.multislot_zero_criterion_of_one_slot, ``Elimination.multislot_zero_criterion,
+      ``Elimination.supported_omit_iff_exponent_zero,
+      ``Elimination.pderiv_preserves_omitted_coordinate,
+      ``Elimination.pderiv_omitted_coordinate_zero,
+      ``Elimination.first_derivative_preserves_omitted_top_coordinate,
+      ``Elimination.first_derivative_omitted_top_coordinate_zero,
+      ``Elimination.exists_last_nonzero_iterate,
+      ``Elimination.weight_of_aeval_difference, ``Elimination.translated_variable_weight,
+      ``Membership.digitWeight_eq,
+      ``Elimination.grid_extension_of_vanishing_transport,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
@@ -344,7 +354,7 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 8), (10, 12), (14, 34), (36, 40), (42, 46), (78, 87), (89, 90), (92, 95), (99, 100), (102, 102)),
-        original(directory, "P.M00775", (6, 10), (15, 20), (22, 26), (34, 41), (43, 46), (58, 62), (64, 68), (70, 81), (86, 86), (90, 90), (108, 108)),
+        original(directory, "P.M00775", (6, 10), (15, 20), (22, 26), (34, 41), (43, 46), (58, 62), (64, 68), (70, 81), (86, 86), (90, 91), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
         "namespace w357961.w560388.w846893\nopen MvPolynomial",
         original(directory, "P.M44118", (12, 12)),
@@ -416,6 +426,9 @@ example : w470843 = LevelZeroReduction := rfl
 example : w180373 = OneSlotCriterionReduction := rfl
 example : w180373 := one_slot_zero_criterion_of_reduction
 example (reduce : w470843) : w756646 1 := one_slot_zero_criterion reduce
+example : w280465 = MultislotCriterionReduction := rfl
+example : w280465 := multislot_zero_criterion_of_one_slot
+example (reduce : w470843) (d : ℕ) : w756646 d := multislot_zero_criterion reduce d
 section
 open w357961.w560388.w846893
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [CommRing K]
@@ -530,6 +543,9 @@ def preliminary_comparisons(directory):
         "set_option smartUnfolding false",
         original(directory, "P.M35199", (5, 5), (9, 13), (46, 46)),
         original(directory, "P.M18430", (15, 15), (17, 18), (25, 32), (47, 47)),
+        "namespace w439130.w846084",
+        original(directory, "P.M00775", (92, 92)),
+        "end w439130.w846084",
         original(directory, "P.M87160", (6, 8), (17, 25)),
         original(directory, "P.M09895", (16, 23), (38, 43), (114, 114)),
         original(directory, "P.M09223", (18, 18), (20, 20), (32, 32)),
@@ -554,6 +570,9 @@ open RationalAbcReading.Preliminary renaming
         "  exact iteration_cost_le_amplification hk a s n",
         """
 example : w846084.w158538 = GridExtension := rfl
+example : w846084.w556550 = RationalAbcReading.Elimination.GridExtensionReduction := rfl
+example (h : RationalAbcReading.Elimination.GridSubstitutionVanishing) : w846084.w556550 :=
+  RationalAbcReading.Elimination.grid_extension_of_vanishing_transport h
 example : w846084.w892680 = factorialGridBound := rfl
 example : w600693 = GridExtension recursiveGridBound := rfl
 example : w004386 = slack := rfl
@@ -1239,6 +1258,127 @@ def conjugated_coordinate_comparisons(directory):
     ])
 
 
+def multislot_comparisons(directory):
+    """Check the private P.M58460 lemmas after the public elimination comparisons."""
+    pairs = [
+        ("w923489", "embed_injective"),
+        ("w569072", "slotDegree_embed"),
+        ("w456614", "slotDegree_off"),
+        ("w792439", "unit_weight_sum"),
+    ]
+    return "\n".join([
+        "section\nopen MvPolynomial Finsupp",
+        original(directory, "P.M28137", (8, 11), (59, 60)).rstrip()
+            + "\n  exact RationalAbcReading.Auxiliary.indexWeight_eq_sum (p := p) ω a",
+        "end w357961.w560388.w846893",
+        original(directory, "P.M58460", (6, 41)),
+        "end w439130.w846084\nend",
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(
+            f"(`w439130.w846084.{a}, `RationalAbcReading.Elimination.{b})" for a, b in pairs)),
+    ])
+
+
+def omitted_coordinate_comparisons(directory):
+    """Check the seven available P.M82888 readings after coordinate_definitions."""
+    def at(first, last, proof):
+        text = original(directory, "P.M82888", (first, last)).strip()
+        head, sep, body = text.partition(" :=")
+        if not sep or not head.startswith("theorem ") or body.strip() not in {"by", ""}:
+            raise ValueError(f"Unexpected P.M82888 header at line {first}")
+        return "example " + head.split(" ", 2)[2] + " :=\n  " + proof
+
+    return "\n".join([
+        "section\nopen RationalAbcReading.Elimination",
+        original(directory, "P.M82888", (7, 13)),
+        at(15, 15, "supported_omit_iff_exponent_zero (Q := Q) (y := y)"),
+        at(26, 27, "pderiv_preserves_omitted_coordinate h u"),
+        at(35, 35, "pderiv_omitted_coordinate_zero h"),
+        original(directory, "P.M82888", (38, 38)),
+        at(39, 39, "dvd_exponent_of_pderiv_zero (p := p) h ha"),
+        original(directory, "P.M82888", (47, 49)),
+        at(51, 52, "first_derivative_preserves_omitted_top_coordinate (p := p) (y := y) hy v h"),
+        at(61, 62, "first_derivative_omitted_top_coordinate_zero (p := p) (y := y) hy h"),
+        at(80, 81, "exists_last_nonzero_iterate (K := K) (T := T) hx hn"),
+        "end w357961.w560388.w846893.w846084\nend",
+    ])
+
+
+def negative_filtration_comparisons(directory):
+    """Check P.M04901:36 and the translated filtration after coordinate_definitions."""
+    # As in all_weights, share the filtration type only after checking its fields.
+    record = original(directory, "Q.M32042", (17, 20)).replace("w560912", "Filtration")
+    if record not in (ROOT / "RationalAbc/Weights/Filtration.lean").read_text(encoding="utf-8"):
+        raise ValueError("The filtration structure differs from Q.M32042")
+    # The reading of this private helper introduces K before the index type.
+    header = original(directory, "P.M28137", (297, 298)).strip()
+    if not header.startswith("private theorem w101100 ") or not header.endswith(" := by"):
+        raise ValueError("Unexpected P.M28137 coefficient header")
+    body = header.removeprefix("private theorem w101100 ").removesuffix(" := by")
+    binders, prop = body.split(" :\n")
+    return "\n".join([
+        "section\nopen RationalAbcReading.Elimination RationalAbcReading.Membership",
+        "namespace w548559",
+        "abbrev w560912 (S : Type*) [CommRing S] := RationalAbcReading.WeightedCount.Support.Filtration S",
+        original(directory, "Q.M32042", (35, 36)),
+        "end w548559",
+        original(directory, "Q.M18194", (7, 34), (230, 249), (325, 325)),
+        original(directory, "P.M04901", (7, 13)),
+        original(directory, "P.M04901", (36, 38)).replace("theorem w032307", "example").rstrip()
+            + "\n  exact weight_of_aeval_difference (p := p) hm hγ hc hu P",
+        "end w665400\nend w357961.w560388.w846893.w600693",
+        original(directory, "P.M28137", (8, 11), (87, 88), (152, 152), (244, 245), (267, 272)),
+        """
+example (n : ℕ) (T : Finset ι) (y : w300491 p ι K) :
+    w039200 dep K n T y = translatedNegativeDigitFiltration (dep := dep) (K := K) n T y := rfl
+""",
+        original(directory, "P.M28137", (279, 281)).replace("private theorem w793526", "example").rstrip()
+            + "\n  exact digitWeight_eq (p := p) (dep := dep) n T l hj",
+        original(directory, "P.M28137", (314, 316)).replace("theorem w651624", "example").rstrip()
+            + "\n  exact translated_variable_weight (n := n) (dep := dep) T y l hm",
+        "end ring\nend w357961.w560388.w846893",
+        "namespace w357961.w560388.w846893\nopen MvPolynomial",
+        "def originalDifferenceCoeff : Prop := ∀ {p : ℕ} [Fact p.Prime] {K : Type} [CommRing K] "
+        + f"{{ι : Type}} {{dep : ι → ℕ}} {binders}, {prop}",
+        """
+open Lean Meta in
+run_meta do
+  let n := mkPrivateNameCore `RationalAbc.Elimination.NegativeDigitFiltration
+    `RationalAbcReading.Elimination.translate_difference_coeff
+  let info ← getConstInfo n
+  unless ← isDefEq info.type (mkConst ``originalDifferenceCoeff) do
+    throwError "Different translated coefficient statement for {n}"
+end w357961.w560388.w846893
+end
+""",
+    ])
+
+
+def grid_transport_comparisons(directory):
+    """After preliminary_comparisons, specialize P.M04901:151 to the grid application."""
+    header = original(directory, "P.M04901", (151, 153)).strip()
+    if not header.startswith("theorem w314584 ") or not header.endswith(" := by") or header.count(") :\n") != 1:
+        raise ValueError("Unexpected P.M04901 vanishing header")
+    prop = header.removeprefix("theorem w314584 ").removesuffix(" := by").replace(") :\n", "),\n")
+    # Collect the section variables of P.M04901:10,89,95,112 in application order.
+    # The archive uses a commutative ring. The grid extension only needs fields.
+    return "\n".join([
+        "section\nopen MvPolynomial RationalAbcReading.Elimination",
+        "namespace w357961.w560388.w846893.w600693",
+        """def originalGridVanishing : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime] (d n : ℕ) (K : Type) [CommRing K] [CharP K p]
+    (ι : Type) [Fintype ι] [DecidableEq ι] (dep : ι → ℕ)
+    (Ξ : ι → MvPolynomial (Fin d) ℤ)
+    """ + prop,
+        """
+example (h : originalGridVanishing) : GridSubstitutionVanishing := by
+  intro p _ d n K _ _ ι _ _ dep Ξ
+  exact h p d n K ι dep Ξ
+end w357961.w560388.w846893.w600693
+end
+""",
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
@@ -1256,8 +1396,12 @@ def comparisons(directory):
                       representation_comparisons(directory),
                       strict_operator_comparisons(directory),
                       conjugated_coordinate_comparisons(directory),
+                      negative_filtration_comparisons(directory),
                       elimination_comparisons(directory), uniform_comparisons(directory),
+                      multislot_comparisons(directory),
+                      omitted_coordinate_comparisons(directory),
                       preliminary_comparisons(directory), fixed_comparisons(directory),
+                      grid_transport_comparisons(directory),
                       terminal_comparisons(directory), product_weight_comparisons(directory),
                       product_comparisons(directory), full_transfer_comparisons(),
                       local_assembly_comparisons(directory), rule_sizes_comparisons(directory),
@@ -1285,7 +1429,7 @@ set_option maxHeartbeats 8000000 in
 run_meta do
   let env ← getEnv
   let priv := env.constants.fold (init := ({} : NameMap Name)) (fun r n _ =>
-    if let some n' := privateToUserName? n then r.insert n' n else r)
+    if let Option.some n' := privateToUserName? n then r.insert n' n else r)
   -- The elaborator can stop at distinct recursive helpers even when their
   -- bodies reduce to the same term. Let the kernel decide such closed pairs.
   let same (a b : Expr) : MetaM Bool := do
