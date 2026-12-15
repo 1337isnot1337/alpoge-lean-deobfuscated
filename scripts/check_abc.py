@@ -46,6 +46,7 @@ run_cmd do
       ``Elimination.one_slot_zero_criterion_of_reduction, ``Elimination.one_slot_zero_criterion,
       ``Elimination.translate_derivative, ``Membership.indexWeight_mono,
       ``Certificates.weight_of_derivative_term, ``Elimination.derivative_vanishingAt,
+      ``Elimination.derivative_pow_mem_slot_span,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,

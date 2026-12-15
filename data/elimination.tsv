@@ -104,3 +104,5 @@ project-11	P.M44118	272	w357961.w560388.w846893.w461848	theorem	RationalAbcReadi
 project-11	P.M28137	55	w357961.w560388.w846893.w946431	theorem	RationalAbcReading.Membership.indexWeight_mono	RationalAbc/Membership/Weights.lean	22
 project-11	P.M28137	154	w357961.w560388.w846893.w834211	theorem	RationalAbcReading.Certificates.weight_of_derivative_term	RationalAbc/Certificates/Derivative.lean	184
 project-11	P.M28137	209	w357961.w560388.w846893.w080979	theorem	RationalAbcReading.Elimination.derivative_vanishingAt	RationalAbc/Elimination/TranslatedDerivative.lean	40
+project-11	P.M81871	91	w357961.w560388.w846893.w769929.w438820	theorem	RationalAbcReading.Elimination.mul_mem_span_of_generators	RationalAbc/Elimination/DerivativePowerSlotSpan.lean	22
+project-11	P.M62172	106	w357961.w560388.w846893.w402816	theorem	RationalAbcReading.Elimination.derivative_pow_mem_slot_span	RationalAbc/Elimination/DerivativePowerSlotSpan.lean	37

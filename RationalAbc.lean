@@ -34,6 +34,7 @@ import RationalAbc.Elimination.SlotSlice
 import RationalAbc.Elimination.WittCharacterCoefficients
 import RationalAbc.Elimination.OneSlotCriterion
 import RationalAbc.Elimination.TranslatedDerivative
+import RationalAbc.Elimination.DerivativePowerSlotSpan
 import RationalAbc.UniformTransfer
 
 /-!
