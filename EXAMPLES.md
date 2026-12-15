@@ -70,6 +70,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/LogJacobianRatios` | [Why does a ratio of log Jacobians survive a change of derivations?](Notes/LogJacobianRatios/README.md) |
 | `Notes/MinorCoordinates` | [How many minor ratios must we check?](Notes/MinorCoordinates/README.md) |
 | `Notes/PolynomialFieldGenerator` | [How can two polynomials share a parameter that their new coordinates recover rationally?](Notes/PolynomialFieldGenerator/README.md) |
+| `Notes/OmittedFactors` | [Why does omitting one factor give unique linear coefficients for a cubic?](Notes/OmittedFactors/README.md) |
 | `Notes/CofiniteIntegralParametrization` | [How can integer curve points be recovered by integer parameters outside a finite exception?](Notes/CofiniteIntegralParametrization/README.md) |
 | `FueterPolya` | [How can a radical bound rule out a collision of weighted odd powers?](FueterPolya/README.md) |
 | `UniformBombieriLang` | [Generic tuples](UniformBombieriLang/README.md), [linear pullback](UniformBombieriLang/LinearPullback.md), [conditional projection](UniformBombieriLang/ProjectionDominance.md), and [bounded-cover separators](UniformBombieriLang/CoveredSetSeparator.md) |
