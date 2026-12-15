@@ -9,7 +9,7 @@ import RationalAbc.PreliminaryRules
 /-!
 # Vanishing on the recursive grid
 
-Reading edition of Alpöge–Anonymous–Claude, project 11, P.M81580, lines 84–124.
+Reading of Alpöge–Anonymous–Claude, project 11, Q.M62093, P.M19792 and P.M81580.
 
 Elimination produces a nonzero polynomial H of weighted degree at most B.
 The inequality B < p does two jobs. Every digit beyond the first costs at
@@ -17,7 +17,7 @@ least p, so H only uses first digits. Also 0, …, B remain distinct in K,
 so ordinary interpolation rules out such an H vanishing on the box.
 
 The substitution lemmas give evaluation, upper-weight control and strict
-vanishing transport. The only remaining input is the elimination witness.
+vanishing transport. RecursiveGrid/Assembly.lean supplies the elimination witness.
 The proof keeps the upper bound N separate from Mθ until the rounding step.
 -/
 
@@ -45,7 +45,7 @@ def cost (p : ℕ) (v : Digit d) := p ^ v.2
 
 def rank (v : Digit d) := v.2 * d + v.1
 
-def DegreeLE (p D : ℕ) (P : MvPolynomial (Digit d) K) : Prop :=
+def DegreeLE {k : Type*} [Field k] (p D : ℕ) (P : MvPolynomial (Digit d) k) : Prop :=
   ∀ a ∈ P.support, Finsupp.weight (cost p) a ≤ D
 
 def OrderGE (p s : ℕ) (P : MvPolynomial (Digit d) K) : Prop :=
@@ -73,7 +73,7 @@ def EliminationWitness : Prop :=
         aeval (fun v : Digit d => (z v.1).coeff v.2) H = 0
 
 -- P.M19792, lines 13–45 and 56–67. Forgetting the depth proof is injective.
-private def digit (v : WittCoordIdx (constantDepth d n)) : Digit d := v.1
+def digit (v : WittCoordIdx (constantDepth d n)) : Digit d := v.1
 
 private theorem digit_inj :
     Function.Injective (digit : WittCoordIdx (constantDepth d n) → Digit d) :=
@@ -92,7 +92,7 @@ private theorem supported_digits (Q : WittCoordinatePolynomial K (constantDepth 
   rw [add_mul] at h
   omega
 
-private theorem support_lift {Q : WittCoordinatePolynomial K (constantDepth d n)}
+theorem support_lift {Q : WittCoordinatePolynomial K (constantDepth d n)}
     {b : Digit d →₀ ℕ} (hb : b ∈ (rename digit Q).support) :
     ∃ a ∈ Q.support, b = a.mapDomain digit := by
   classical
@@ -100,7 +100,7 @@ private theorem support_lift {Q : WittCoordinatePolynomial K (constantDepth d n)
   obtain ⟨a, ha, rfl⟩ := hb
   exact ⟨a, ha, rfl⟩
 
-private theorem rescale [Fact p.Prime] (a : WittMultiIndex (constantDepth d n)) :
+theorem rescale {p : ℕ} [Fact p.Prime] {d n : ℕ} (a : WittMultiIndex (constantDepth d n)) :
     (Finsupp.weight (cost p) (a.mapDomain digit) : ℝ) =
       indexWeight p 1 a * ((p : ℝ) ^ n / p) := by
   have hp : (p : ℝ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
@@ -112,7 +112,7 @@ private theorem rescale [Fact p.Prime] (a : WittMultiIndex (constantDepth d n)) 
   rw [e, ← mul_div_assoc, ← h, mul_div_cancel_right₀ _ hp]
 
 -- P.M19792, lines 69–84. Only the first n coefficients in each slot matter.
-private theorem translate_rename [Fact p.Prime] (z : WittFamily p (Fin d) K)
+private theorem translate_rename {p : ℕ} [Fact p.Prime] {d n : ℕ} {K : Type} [Field K] (z : WittFamily p (Fin d) K)
     (Q : WittCoordinatePolynomial K (constantDepth d n)) :
     translate z (rename digit Q) = rename digit (translateWitt _ K z Q) := by
   have e : translate z (rename digit Q) = evalWitt K (constantDepth d n)
@@ -131,7 +131,7 @@ private theorem translate_rename [Fact p.Prime] (z : WittFamily p (Fin d) K)
     exact (rename_X (R := K) digit (⟨(i, j), hj⟩ : WittCoordIdx (constantDepth d n))).symm
 
 -- Q.M62093, lines 17–34. Every noninitial digit would exhaust the budget.
-private theorem first_digits {D : ℕ} (hp : D < p) {H : MvPolynomial (Digit d) K}
+private theorem first_digits {p d D : ℕ} (hp : D < p) {K : Type*} [Field K] {H : MvPolynomial (Digit d) K}
     (hH : DegreeLE p D H) : ∃ H₀ : MvPolynomial (Fin d) K,
       rename (fun i => ((i, 0) : Digit d)) H₀ = H ∧ H₀.totalDegree ≤ D := by
   have hinj : Function.Injective (fun i : Fin d => ((i, 0) : Digit d)) := fun a b h => by simpa using h
@@ -151,7 +151,7 @@ private theorem first_digits {D : ℕ} (hp : D < p) {H : MvPolynomial (Digit d) 
   simpa [cost] using this
 
 -- P.M19792, lines 87–103. There are D + 1 distinct samples per variable.
-private theorem box_zero [CharP K p] {D : ℕ} (hp : D < p) {H : MvPolynomial (Fin d) K}
+private theorem box_zero {p d : ℕ} {K : Type} [Field K] [CharP K p] {D : ℕ} (hp : D < p) {H : MvPolynomial (Fin d) K}
     (hH : H.totalDegree ≤ D)
     (h : ∀ ω : Fin d → ℤ, (∀ i, 0 ≤ ω i ∧ ω i ≤ D) → eval (fun i => (ω i : K)) H = 0) :
     H = 0 := by

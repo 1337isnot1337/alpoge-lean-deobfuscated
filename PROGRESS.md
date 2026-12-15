@@ -18,11 +18,11 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**432 whole-file translations** · **358 checked translations** · 74 drafts remaining
+**450 whole-file translations** · **376 checked translations** · 74 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
-The [56 entry files](EntryPoints/) connect the published targets to their imported results. The following **376** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
+The [56 entry files](EntryPoints/) connect the published targets to their imported results. The following **394** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -102,6 +102,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M19375 | [Isometric translation by opposite points](RationalAbc/Lifts/OppositePoints.lean) · [Checked](VERIFICATION.md#opposite-points-and-box-translations) |
 | P.M19394 | [Endomorphism algebra](RationalAbc/LocalEstimate/GeometryLattices.lean) · [Checked](VERIFICATION.md#subspaces-and-lattice-valuations) |
 | P.M19507 | [Criterion for exceptional gaps](EffectiveSubspace/BranchB1.lean) · [Checked](VERIFICATION.md#compound-matrices-gaps-and-descent) |
+| P.M19792 | [A uniform existential cutoff for interpolation](RationalAbc/RecursiveGrid/Rounding.lean) · [Checked](VERIFICATION.md#rounding-the-recursive-grid-weights) |
 | P.M19983 | [Computability of arithmetic operations on natural numbers](EffectiveRoth/Computability.lean) · [Checked](VERIFICATION.md#effective-roth) |
 | P.M20129 | [Monotonicity of the recursive grid bound](RationalAbc/PreliminaryBounds.lean) · [Checked](VERIFICATION.md#prime-selection) |
 | P.M20152 | [Degree bounds for staged multivariate specialization products](EffectiveSubspace/MultivariateSpecialization.lean) · [Checked](VERIFICATION.md#multivariate-specialization) |
@@ -339,6 +340,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M80769 | [Cauchy–Binet formula and compound matrix laws](EffectiveSubspace/BranchB1Helpers.lean) · [Checked](VERIFICATION.md#compound-matrices-gaps-and-descent) |
 | P.M80787 | [Morphisms on generators](RationalAbc/LocalEstimate/GeometryLattices.lean) · [Checked](VERIFICATION.md#subspaces-and-lattice-valuations) |
 | P.M81542 | [Remove a positive Witt coordinate](RationalAbc/Elimination/CoordinateRemoval.lean) · [Checked](VERIFICATION.md#coordinate-removal-and-elimination-over-the-base-field) |
+| P.M81580 | [Extension from the recursive grid](RationalAbc/RecursiveGrid/Assembly.lean) · [Checked](VERIFICATION.md#from-the-witness-to-the-recursive-grid) |
 | P.M81603 | [Uniqueness, marginals and second moments](RationalAbc/LocalEstimate/FiltrationMeasures.lean) · [Checked](VERIFICATION.md#the-joint-measure-of-two-filtrations) |
 | P.M81685 | [The candidate distance](RationalAbc/LocalEstimate/LatticeFiltrations.lean) · [Checked](VERIFICATION.md#real-filtrations-of-a-valued-lattice) |
 | P.M81871 | [Integer coefficients of Witt derivatives](RationalAbc/Elimination/WittRepresentationConvolution.lean) and [products of spans](RationalAbc/Elimination/DerivativePowerSlotSpan.lean) · [Checked](VERIFICATION.md#integer-coefficients-and-onecoordinate-witt-families) |
@@ -396,12 +398,28 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M98521 | [Lifts](Integration/Lifts.lean) |
 | P.M99057 | [Unit weight embedding](RationalAbc/ProductCutoff.lean), [Lifted factor and relation weights](RationalAbc/ProductWeights.lean) · [Checked](VERIFICATION.md#weight-bounds-for-the-lifted-inputs) |
 | P.M99340 | [Adelic lattice minima and successive span constructions](EffectiveSubspace/BranchB1Helpers.lean) · [Checked](VERIFICATION.md#successive-minima-and-local-lattices) |
+| Q.M07981 | [Row orders in a Sylvester determinant](RationalAbc/RecursiveGrid/ResultantWeights.lean) · [Checked](VERIFICATION.md#the-recursive-resultant-estimate) |
+| Q.M11001 | [Separating one variable](RationalAbc/RecursiveGrid/SeparateVariable.lean) · [Checked](VERIFICATION.md#the-recursive-resultant-estimate) |
+| Q.M18194 | [Recording monomial weights in one variable](RationalAbc/RecursiveGrid/Grading.lean) · [Checked](VERIFICATION.md#weighted-shifts-and-multiplicities) |
+| Q.M19258 | [A chain rule with polynomial coefficients](RationalAbc/RecursiveGrid/CoefficientDerivation.lean) · [Checked](VERIFICATION.md#the-witt-shift-laws) |
+| Q.M28248 | [Choosing a relatively prime partner](RationalAbc/RecursiveGrid/CoprimeShift.lean) · [Checked](VERIFICATION.md#the-recursive-resultant-estimate) |
+| Q.M28478 | [Removing high multiplicities](RationalAbc/RecursiveGrid/Multiplicity.lean) · [Checked](VERIFICATION.md#weighted-shifts-and-multiplicities) |
 | Q.M31110 | [Witt coefficient bounds via Laurent polynomials](RationalAbc/Weights/DegreeBound.lean) · [Checked](VERIFICATION.md#rational-abc-and-local-estimates) |
+| Q.M32042 | [Shifts, triangular translations and weights](RationalAbc/RecursiveGrid/ShiftData.lean) · [Checked](VERIFICATION.md#weighted-shifts-and-multiplicities) |
+| Q.M36501 | [Bounding the degree to order ratio](RationalAbc/RecursiveGrid/ResultantRatio.lean) · [Checked](VERIFICATION.md#the-recursive-resultant-estimate) |
 | Q.M43683 | [Power truncation and shifted product decomposition](EffectiveSubspace/LinearFormReduction.lean) · [Checked](VERIFICATION.md#shifts-in-a-local-filtration) |
 | Q.M49862 | [Weighted counts and the kernel of a matrix](RationalAbc/Weights/Kernel.lean) · [Checked](VERIFICATION.md#rational-abc-and-local-estimates) |
+| Q.M54146 | [Eliminating the largest rank by a resultant](RationalAbc/RecursiveGrid/EliminateRank.lean) · [Checked](VERIFICATION.md#the-recursive-resultant-estimate) |
 | Q.M54411 | [Level bounds and products of Witt digits](RationalAbc/Weights/LevelBound.lean) · [Checked](VERIFICATION.md#rational-abc-and-local-estimates) |
 | Q.M56457 | [Product inequalities and weighted series bounds](EffectiveSubspace/LinearFormReduction.lean) · [Checked](VERIFICATION.md#weighted-series-and-counting) |
+| Q.M56470 | [Forcing every partial in one slot to vanish](RationalAbc/RecursiveGrid/SlotDerivation.lean) · [Checked](VERIFICATION.md#the-witt-shift-laws) |
+| Q.M62093 | [Recovering a polynomial in first digits](RationalAbc/RecursiveGrid.lean) · [Checked](VERIFICATION.md#rounding-the-recursive-grid-weights) |
+| Q.M63624 | [Witt shifts detect irreducible polynomials](RationalAbc/RecursiveGrid/WittShifts.lean) · [Checked](VERIFICATION.md#the-witt-shift-laws) |
 | Q.M63779 | [Shifted exponential weights and pole filtration](EffectiveSubspace/LinearFormReduction.lean) · [Checked](VERIFICATION.md#shifts-in-a-local-filtration) |
+| Q.M77866 | [An existential bound for an elimination witness](RationalAbc/RecursiveGrid/UniformWitness.lean) · [Checked](VERIFICATION.md#the-recursive-resultant-estimate) |
+| Q.M90070 | [The linear term of a Teichmüller shift](RationalAbc/RecursiveGrid/GhostRecurrence.lean) · [Checked](VERIFICATION.md#the-witt-shift-laws) |
+| Q.M94296 | [Comparing individual coefficients](RationalAbc/RecursiveGrid/ShiftData.lean) · [Checked](VERIFICATION.md#weighted-shifts-and-multiplicities) |
+| Q.M97701 | [Evaluating all Witt digits](RationalAbc/RecursiveGrid/Evaluation.lean) · [Checked](VERIFICATION.md#the-witt-shift-laws) |
 
 The [low-weight projection proof](RationalAbc/LocalEstimate/Projection.md) covers P.M79791 through the final statement. The standalone coefficient lemmas use a more general operator algebra, so this passage is outside the whole-file count.
 

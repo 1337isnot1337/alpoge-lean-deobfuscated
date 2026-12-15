@@ -1235,6 +1235,59 @@ The [metric ledger](data/abc-filtration-metric.tsv) adds 85 declarations from si
 | P.M80258 | [The mixed moment and addition](RationalAbc/LocalEstimate/FiltrationMetric.lean#L609) — This interface collects the joint measure and sum identities. The mixed moment with one fixed filtration is superadditive when the other two filtrations both have finite range. The public shifted integral formula here asks for a nonnegative shift. |
 | P.M53332 | [Density and completeness](RationalAbc/LocalEstimate/FiltrationMetric.lean#L644) — The distance identities and inequalities now define a metric. Apply the controlled sequence criterion for completeness. Finite-range filtrations are dense, and every convergent sequence admits a subsequence converging at almost every level in the lattice metric. |
 
+## Weighted shifts and multiplicities
+
+See the [declaration ledger](data/abc-shift-data.tsv). The comparison checks the three record declarations by their complete field lists under renaming. It shares the filtration with the weighted count proof and compares the existing frame operations and filtration lemmas there.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| Q.M94296 | [Comparing individual coefficients](RationalAbc/RecursiveGrid/ShiftData.lean#L29). The two identities turn equality of polynomials into coefficient equations, including when the right side vanishes. |
+| Q.M32042 | [Shifts, triangular translations and weights](RationalAbc/RecursiveGrid/ShiftData.lean#L98). Shift coefficients lower the weight by exactly their order. The last field requires some shift to detect each irreducible at order one. |
+| Q.M18194 | [Recording monomial weights in one variable](RationalAbc/RecursiveGrid/Grading.lean#L209). A factor of nonzero constant coefficient cannot supply a factor of the weight-recording variable. Thus it can be cancelled without losing the order bound. |
+| Q.M28478 | [Removing high multiplicities](RationalAbc/RecursiveGrid/Multiplicity.lean#L64). Peel off powers with multiplicity at least half the required order. One copy of each extracted factor suffices in a witness of degree at most 2M. |
+
+## The recursive resultant estimate
+
+See the [declaration ledger](data/abc-shift-resultant.tsv). The comparison uses the same shift record after checking its six fields. No hypothesis about Witt shifts is built into the general resultant estimate.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| Q.M28248 | [Choosing a relatively prime partner](RationalAbc/RecursiveGrid/CoprimeShift.lean#L198). For each irreducible factor of multiplicity a, one shift coefficient of order a avoids that factor. A finite union of proper subspaces cannot cover their span over an infinite field. |
+| Q.M11001 | [Separating one variable](RationalAbc/RecursiveGrid/SeparateVariable.lean#L43). Reading out coefficient i removes i copies of the chosen variable. If its rank is maximal, the remaining variables all have strictly smaller rank. |
+| Q.M07981 | [Row orders in a Sylvester determinant](RationalAbc/RecursiveGrid/ResultantWeights.lean#L65). Each permutation uses every row exactly once, so the truncated row orders add. A separate upper bound gives the degree of the same resultant. |
+| Q.M36501 | [Bounding the degree to order ratio](RationalAbc/RecursiveGrid/ResultantRatio.lean#L19). The first min(δ, ⌊s/(2W)⌋ + 1) rows each contribute at least half the order s. The bound δW ≤ 2N controls the case where these rows form only a short initial segment. |
+| Q.M54146 | [Eliminating the largest rank by a resultant](RationalAbc/RecursiveGrid/EliminateRank.lean#L77). Triangular translation acts on the highest variable by Taylor translation, which preserves the resultant. If P already avoids that rank, use P itself. |
+| Q.M77866 | [An existential bound for an elimination witness](RationalAbc/RecursiveGrid/UniformWitness.lean#L23). One induction combines the low-degree factor from the large multiplicities with the witness obtained after eliminating one rank. This theorem gives some bound. P.M81580 fixes its recurrence. |
+
+## The Witt shift laws
+
+See the [declaration ledger](data/abc-witt-shift.tsv). The replay imports the mathematics of Q.M31110, already counted under weighted count. The frame lemmas in the auxiliary construction supply seven of the thirteen Q.M97701 declarations.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| Q.M97701 | [Evaluating all Witt digits](RationalAbc/RecursiveGrid/Evaluation.lean#L26). The variables evaluate to the corresponding digits. The proof tracks this identity through coefficient maps and truncation. Seven frame identities are shared with the auxiliary polynomial proof. |
+| Q.M19258 | [A chain rule with polynomial coefficients](RationalAbc/RecursiveGrid/CoefficientDerivation.lean#L130). Differentiate an evaluation by applying the derivation to each coefficient and adding the formal derivative times the derivative of the argument. |
+| Q.M56470 | [Forcing every partial in one slot to vanish](RationalAbc/RecursiveGrid/SlotDerivation.lean#L141). The strengthened induction deals with a multiple of the next digit derivative. Comparing at exponents congruent to −1 modulo p lets the induction hypothesis eliminate the remaining coefficients of the multiplier. |
+| Q.M90070 | [The linear term of a Teichmüller shift](RationalAbc/RecursiveGrid/GhostRecurrence.lean#L96). Differentiate a ghost equation over a characteristic-zero domain, where the common power of p can be cancelled. Evaluate the resulting universal identity over any commutative ring. |
+| Q.M63624 | [Witt shifts detect irreducible polynomials](RationalAbc/RecursiveGrid/WittShifts.lean#L261). The linear coefficient is a derivation. If all such derivations vanish on a polynomial, every partial derivative vanishes. Perfection makes the polynomial a p-th power, contradicting irreducibility. |
+
+## From the witness to the recursive grid
+
+See the [declaration ledger](data/abc-recursive-grid.tsv). The replay reads the original recurrence and grid predicate, proves the recurrences equal by induction, and applies the [rounding and interpolation proof](RationalAbc/RecursiveGrid.lean#L175) to the [proved witness](RationalAbc/RecursiveGrid/Assembly.lean#L83) at the archived zero criterion. It replays the original final proof, including the derivative and evaluation steps in the [substitution argument](RationalAbc/RecursiveGrid.lean#L220).
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M81580 | [Extension from the recursive grid](RationalAbc/RecursiveGrid/Assembly.lean#L33). Splitting off large powers costs at most 2M in degree. Eliminating the highest rank leaves the next ratio at most 8(2M + 1)². The first three declarations [transfer vanishing under congruence](RationalAbc/LocalEstimate/Congruence.lean#L48), requiring congruence only on the smaller set. |
+
+## Rounding the recursive grid weights
+
+See the [declaration ledger](data/abc-grid-rounding.tsv). The replay retains the original proof with an unspecified degree from Q.M77866. The reading uses the proved explicit cutoff from P.M81580 to supply the same existential conclusion.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| Q.M62093 | [Recovering a polynomial in first digits](RationalAbc/RecursiveGrid.lean#L134). A noninitial digit costs at least p, so a weighted degree strictly below p permits only first digits. Their unit weights give the same upper bound on ordinary total degree. |
+| P.M19792 | [A uniform existential cutoff for interpolation](RationalAbc/RecursiveGrid/Rounding.lean#L26). Scaling by pⁿ/p gives the ordinary natural floor for the upper test and its successor for the strict lower test. The cutoff depends only on d, n and M and precedes the choices of prime, field, thresholds and polynomial. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1327,6 +1380,11 @@ python3 scripts/verification.py abc-filtration-pairing ARCHIVE_DIR
 python3 scripts/verification.py abc-filtration-metric ARCHIVE_DIR
 python3 scripts/verification.py abc-projective-score ARCHIVE_DIR
 python3 scripts/verification.py abc-score-bounds ARCHIVE_DIR
+python3 scripts/verification.py abc-shift-data ARCHIVE_DIR
+python3 scripts/verification.py abc-shift-resultant ARCHIVE_DIR
+python3 scripts/verification.py abc-witt-shift ARCHIVE_DIR
+python3 scripts/verification.py abc-recursive-grid ARCHIVE_DIR
+python3 scripts/verification.py abc-grid-rounding ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

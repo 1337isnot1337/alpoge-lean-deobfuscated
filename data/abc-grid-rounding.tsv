@@ -1,0 +1,13 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	Q.M62093	17	w548559.w683905.w890324	theorem	RationalAbcReading.Preliminary.RecursiveGrid.first_digits	RationalAbc/RecursiveGrid.lean	134
+project-11	P.M19792	13	w357961.w560388.w846893.w600693.w161593	def	RationalAbcReading.Preliminary.RecursiveGrid.digit	RationalAbc/RecursiveGrid.lean	76
+project-11	P.M19792	15	w357961.w560388.w846893.w600693.w404180	theorem	RationalAbcReading.Preliminary.RecursiveGrid.digit_inj	RationalAbc/RecursiveGrid.lean	78
+project-11	P.M19792	17	w357961.w560388.w846893.w600693.w263582	theorem	RationalAbcReading.Membership.indicator_univ	RationalAbc/Membership/Evaluation.lean	111
+project-11	P.M19792	21	w357961.w560388.w846893.w600693.w509001	theorem	RationalAbcReading.Preliminary.RecursiveGrid.rescale	RationalAbc/RecursiveGrid.lean	103
+project-11	P.M19792	32	w357961.w560388.w846893.w600693.w201171	theorem	RationalAbcReading.Preliminary.RecursiveGrid.support_lift	RationalAbc/RecursiveGrid.lean	95
+project-11	P.M19792	39	w357961.w560388.w846893.w600693.w544138	theorem	RationalAbcReading.Preliminary.RecursiveGrid.rounded_degree	RationalAbc/RecursiveGrid/Rounding.lean	26
+project-11	P.M19792	47	w357961.w560388.w846893.w600693.w757073	theorem	RationalAbcReading.Preliminary.RecursiveGrid.rounded_order	RationalAbc/RecursiveGrid/Rounding.lean	36
+project-11	P.M19792	56	w357961.w560388.w846893.w600693.w894215	theorem	RationalAbcReading.Preliminary.RecursiveGrid.supported_digits	RationalAbc/RecursiveGrid.lean	82
+project-11	P.M19792	69	w357961.w560388.w846893.w600693.w050642	theorem	RationalAbcReading.Preliminary.RecursiveGrid.translate_rename	RationalAbc/RecursiveGrid.lean	115
+project-11	P.M19792	87	w357961.w560388.w846893.w600693.w611123	theorem	RationalAbcReading.Preliminary.RecursiveGrid.box_zero	RationalAbc/RecursiveGrid.lean	154
+project-11	P.M19792	105	w357961.w560388.w846893.w600693.w623496	theorem	RationalAbcReading.Preliminary.RecursiveGrid.exists_grid_cutoff	RationalAbc/RecursiveGrid/Rounding.lean	47

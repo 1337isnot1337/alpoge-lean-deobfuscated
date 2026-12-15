@@ -222,6 +222,8 @@ run_cmd do
       ``Preliminary.Selection.raw_rule_estimate_of_grid,
       ``Preliminary.RecursiveGrid.zero_of_grid,
       ``Preliminary.recursive_grid_extension,
+      ``Preliminary.RecursiveGrid.elimination_witness, ``Preliminary.recursive_grid_extension_holds,
+      ``abc_and_logGap_of_local_estimates,
       ``Preliminary.Selection.IntegerFrame.IntegerPotential.encodes,
       ``Preliminary.Selection.IntegerFrame.potential_budget,
       ``Preliminary.Selection.IntegerFrame.normalize_balance,
@@ -978,6 +980,7 @@ example : w846084.w892680 = factorialGridBound := rfl
 example : w600693 = GridExtension recursiveGridBound := rfl
 example (h : RecursiveGrid.EliminationWitness) : w600693 :=
   recursive_grid_extension h
+example : w600693 := recursive_grid_extension_holds
 example : w004386 = slack := rfl
 example : w310640 = gridOrder := rfl
 example : w204082 = countFactor := rfl
@@ -1264,6 +1267,12 @@ example (D : LocalLengthModel) (hD : LocalLengthEstimate D)
     (hL : RawRuleEstimate D explicitGrowth) (hRec : w600693) :
     AbcInequalityRationals.Statement ∧ LogGap 12 78 :=
   abc_and_logGap_of_recursive_grid_and_rules D hD hL hRec
+
+set_option smartUnfolding false in
+example (D : LocalLengthModel) (hD : LocalLengthEstimate D)
+    (hL : RawRuleEstimate D explicitGrowth) :
+    AbcInequalityRationals.Statement ∧ LogGap 12 78 :=
+  abc_and_logGap_of_local_estimates D hD hL
 end OriginalScaling
 """,
     ])

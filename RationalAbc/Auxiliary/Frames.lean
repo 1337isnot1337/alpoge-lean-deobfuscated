@@ -3,7 +3,7 @@ import RationalAbc.Auxiliary.Basic
 /-!
 # Transporting the frame through evaluation
 
-A frame acts by multiplication by a two-by-two matrix of Witt vectors.
+A frame acts by multiplication by an n × n matrix of Witt vectors.
 To apply it over a larger ring, first map its entries along the scalar
 inclusion. This commutes with a further algebra map. Truncation then
 shows that a change of frame depends only on the visible coefficients.

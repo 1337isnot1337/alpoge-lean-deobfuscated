@@ -313,6 +313,6 @@ same degree and ideal bounds over any field of characteristic p.
   show why one extension theorem alone cannot justify this minimum.
 * The recursive argument uses a different [elimination witness](RecursiveGrid.lean#L66-L74).
   A single polynomial of recursively bounded degree must vanish at **every**
-  translation passing the order test. The [recursive grid proof](RecursiveGrid.lean#L220)
-  still assumes that witness. The [two local estimates](RuleRescaling.md)
-  must also hold for the same length model.
+  translation passing the order test. The [construction](RecursiveGrid/Assembly.lean#L83)
+  supplies the witness to the [recursive grid proof](RecursiveGrid.lean#L220).
+  The [two local estimates](RuleRescaling.md) must hold for the same length model.

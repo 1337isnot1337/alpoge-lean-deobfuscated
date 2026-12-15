@@ -59,7 +59,7 @@ For each finite choice of discretized weights, targets, exponents and factors, [
 ## Which proofs the reduction uses
 
 * **Fixed-system reduction.** P.M86123 lines 121–166 choose the discretized data before applying local selection, construct admissible data after $q$ is chosen, and pass from the length inequalities to terminal vanishing. [The three transfers](FullTransfers.lean#L20-L25) supply this reduction.
-* **Grid extension.** P.M81580 lines 111–124 supply the recursive version of P.M87160 lines 17–25. P.M85002 lines 32–38 supply the factorial version as the first projection of a conjunction. [Both projections](Elimination/Assembly.lean#L80-L83) now have standalone proofs. The second gives homogeneous elimination. The recursive grid still needs a [separate witness](RecursiveGrid.lean#L66-L74).
+* **Grid extension.** P.M81580 lines 111–124 supply the recursive version of P.M87160 lines 17–25. P.M85002 lines 32–38 supply the factorial version as the first projection of a conjunction. [Both projections](Elimination/Assembly.lean#L80-L83) now have standalone proofs. The second gives homogeneous elimination. The [recursive argument](RecursiveGrid/Assembly.lean#L83-L105) constructs a separate witness.
 * **Uniform local selection.** P.M56765 lines 104–147 derive this from the auxiliary estimate and the selection rule. The [rational specialization](PreliminarySelection.lean#L239-L246) takes $F$ to be `scaledGrowth explicitGrowth`.
 
 The specialization also takes the separate [pointwise bridge](UniformTransfer.lean#L62-L71) as input. The [pointwise argument](UniformTransfer/Pointwise.md) supplies it in the passage from preliminary selection to ordinary prime selection.

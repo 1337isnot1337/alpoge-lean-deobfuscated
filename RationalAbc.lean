@@ -68,7 +68,7 @@ import RationalAbc.FrameSamples
 import RationalAbc.IntegerSupply
 import RationalAbc.RankStability
 import RationalAbc.RankDensity
-import RationalAbc.RecursiveGrid
+import RationalAbc.RecursiveGrid.Rounding
 import RationalAbc.Elimination.StrictRegularRepresentation
 import RationalAbc.Elimination.WittRepresentationPrimeShift
 import RationalAbc.Elimination.ConjugatedCoordinateOperator
@@ -140,7 +140,7 @@ inputs. The second fixes the certificate predicate and reduces its
 construction to elimination. The third restores the original vanishing
 test and reduces the radical bound to second-stage membership.
 The elimination assembly supplies the certificate and factorial grid.
-The last theorem needs the recursive grid and two estimates on the same local model.
+The recursive grid proof leaves two estimates on the same local model.
 
 The same inequality for large c yields two results. In the first, j depends
 only on the requested exponent. In the second, j depends on c itself.
@@ -235,5 +235,13 @@ theorem abc_and_logGap_of_recursive_grid_and_rules
     AbcInequality ∧ LogGap 12 78 :=
   abc_and_logGap_of_grids_and_rules Elimination.elimination D lengths rules hRec
     Elimination.factorial_grid_extension
+
+-- P.M81580 supplies the recursive grid. The two estimates must still
+-- refer to the very same length functions.
+theorem abc_and_logGap_of_local_estimates
+    (D : Preliminary.LocalLengthModel) (lengths : Preliminary.LocalLengthEstimate D)
+    (rules : Preliminary.RawRuleEstimate D explicitGrowth) :
+    AbcInequality ∧ LogGap 12 78 :=
+  abc_and_logGap_of_recursive_grid_and_rules D lengths rules Preliminary.recursive_grid_extension_holds
 
 end RationalAbcReading

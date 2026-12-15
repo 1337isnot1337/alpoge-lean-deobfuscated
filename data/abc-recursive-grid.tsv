@@ -1,0 +1,7 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M81580	16	w403962.v823908.w308194	theorem	RationalAbcReading.LocalEstimate.indicatorWeight_mono	RationalAbc/LocalEstimate/Congruence.lean	48
+project-11	P.M81580	22	w403962.v823908.w483673	theorem	RationalAbcReading.LocalEstimate.translatedWeightAbove_mono	RationalAbc/LocalEstimate/Congruence.lean	54
+project-11	P.M81580	28	w403962.v823908.w265110	theorem	RationalAbcReading.LocalEstimate.congruent_point_mono	RationalAbc/LocalEstimate/Congruence.lean	60
+project-11	P.M81580	39	w403962.v823908.w154901	theorem	RationalAbcReading.Preliminary.GridShift.explicit_witness_degree	RationalAbc/RecursiveGrid/Assembly.lean	33
+project-11	P.M81580	84	w403962.v823908.w611123	theorem	RationalAbcReading.Preliminary.RecursiveGrid.zero_on_recursive_grid	RationalAbc/RecursiveGrid/Assembly.lean	93
+project-11	P.M81580	111	w403962.v823908.w607789	theorem	RationalAbcReading.Preliminary.recursive_grid_extension_holds	RationalAbc/RecursiveGrid/Assembly.lean	104
