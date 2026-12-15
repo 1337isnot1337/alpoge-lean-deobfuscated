@@ -78,7 +78,7 @@ A statement can have multiple [proof entry points](data/targets.tsv). The table 
 | BombieriLangConjecture | [01 · B](EntryPoints/project-01/BombieriLangConjectureB.lean), [05 · A](EntryPoints/project-05/BombieriLangConjectureA.lean) | Open |
 | BombieriLangHeights | [04 · A](EntryPoints/project-04/BombieriLangHeightsA.lean), [05 · C](EntryPoints/project-05/BombieriLangHeightsC.lean), [09 · D](EntryPoints/project-09/BombieriLangHeightsD.lean) | Open |
 | BombieriLangHypersurface | [04](EntryPoints/project-04/BombieriLangHypersurface.lean) | Open |
-| ClassGroupsAndFields | [11](EntryPoints/project-11/ClassGroupsAndFields.lean) | Open |
+| [ClassGroupsAndFields](Guides/ClassGroupsAndFields.md) | [11](EntryPoints/project-11/ClassGroupsAndFields.lean) | Open |
 | [DedekindConjecture](Guides/DedekindConjecture.md) | [zeros · C](EntryPoints/project-zeros/DedekindConjectureC.lean), [zeros · E](EntryPoints/project-zeros/DedekindConjectureE.lean) | Open |
 | EffectiveFaltings | [02](EntryPoints/project-02/EffectiveFaltings.lean) | Open |
 | EffectiveFaltingsCosets | [05](EntryPoints/project-05/EffectiveFaltingsCosets.lean) | Open |
@@ -95,7 +95,7 @@ A statement can have multiple [proof entry points](data/targets.tsv). The table 
 | FueterPolyaExplicit | [03](EntryPoints/project-03/FueterPolyaExplicit.lean) | Open |
 | HeightConjecture | [03](EntryPoints/project-03/HeightConjecture.lean) | Open |
 | LangSilvermanConjecture | [01](EntryPoints/project-01/LangSilvermanConjecture.lean) | Open |
-| MordellPlaneCurves | [11](EntryPoints/project-11/MordellPlaneCurves.lean) | Open |
+| [MordellPlaneCurves](Guides/MordellPlaneCurves.md) | [11](EntryPoints/project-11/MordellPlaneCurves.lean) | Open |
 | PolynomialValues | [07 · A](EntryPoints/project-07/PolynomialValuesA.lean), [07 · B](EntryPoints/project-07/PolynomialValuesB.lean) | Open |
 | SerreUniformityQuestion | [04 · WB](EntryPoints/project-04/SerreUniformityQuestionWB.lean), [06 · WA](EntryPoints/project-06/SerreUniformityQuestionWA.lean), [07 · WD](EntryPoints/project-07/SerreUniformityQuestionWD.lean), [08 · WC](EntryPoints/project-08/SerreUniformityQuestionWC.lean) | Open |
 | ShafarevichVarieties | [01 · A](EntryPoints/project-01/ShafarevichVarietiesA.lean), [01 · B](EntryPoints/project-01/ShafarevichVarietiesB.lean) | Open |

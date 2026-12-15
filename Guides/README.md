@@ -10,7 +10,9 @@ For source line numbers, use the original project named in the guide. [Look up a
 | `AbcInequalityFields` | [Number-field abc through a relative bound and a binary cubic](AbcInequalityFields.md) |
 | `AbcInequalityRelative` | [Relative abc and the two all-degree slopes](AbcInequalityRelative.md) |
 | `ArtinHolomorphy` | [Artin holomorphy and the sign of an order of vanishing](ArtinHolomorphy.md) |
+| `ClassGroupsAndFields` | [Counting number fields by their ramified primes](ClassGroupsAndFields.md) |
 | `DedekindConjecture` | [Dedekind’s conjecture through two quotient representations](DedekindConjecture.md) |
 | `ExtendedRiemannHypothesis` | [How the extended Riemann hypothesis reaches the critical line](ERH.md) |
 | `EffectiveRoth` | [Effective Roth through a lower bound for binary forms](EffectiveRoth.md) |
 | `EffectiveSubspace` | [Effective Subspace and the height of a hyperplane](EffectiveSubspace.md) |
+| `MordellPlaneCurves` | [How genus enters the height bound for plane curves](MordellPlaneCurves.md) |
