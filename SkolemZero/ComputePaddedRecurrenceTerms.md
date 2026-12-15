@@ -82,3 +82,5 @@ compares the value of the shared statement, the complete types of all 24
 declarations, and the values of the six definitions. It rejects nonstandard
 axioms and any transitive dependency on a declaration from the
 [original proof module](../Edition/P/Roth/R/RecurrenceSequenceComputability.lean).
+
+The [pinned Lean 4.34.1 replay](https://github.com/aadrianvv/alpoge-lean-deobfuscated/actions/runs/49507783775) checked all 24 full types, six definition values, standard axioms only, and the proof dependency audit.
