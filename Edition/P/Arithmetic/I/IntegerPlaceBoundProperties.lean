@@ -1,6 +1,15 @@
 /- Reading edition
-Computes integer bounds at finite and infinite places, proves multiplicativity and
-compares the logarithmic place norm with the logarithm of a nontrivial bound.
+P.M32194 · Which side of the maximum gives the local bound?
+
+For a positive integer N, w.bound N is the larger of w.norm N and its reciprocal.
+At an infinite place the norm is N^m ≥ 1, with m = 1 for a real place and 2 for
+a complex place. At a finite place the norm lies in (0,1], so the bound is its reciprocal
+(source lines 11–29). This fixed choice at each place explains why the bound is
+multiplicative on positive integers (lines 31–41).
+
+At a finite place over the prime ideal 𝔭, write Q for the size of the residue field.
+If 𝔭 occurs with exponent r in (N), the bound is Q^r. A bound different from 1
+forces r ≥ 1, so its logarithm is at least w.logNorm2 = log Q (lines 48–65).
 -/
 
 module
@@ -22,7 +31,8 @@ private lemma finite_place_pnat_cast_pos (v : FinitePlace F) (N : ℕ+) : 0 < v 
 
 private lemma bound_infinite_place (v : InfinitePlace F) (N : ℕ+) :
     IndexSet.bound (Sum.inl v : IndexSet F) N = ((N : ℕ) : ℝ) ^ v.mult := by
-  have h1 : (1 : ℝ) ≤ ((N : ℕ) : ℝ) ^ v.mult := one_le_pow₀ (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr N.ne_zero)
+  have h1 : (1 : ℝ) ≤ ((N : ℕ) : ℝ) ^ v.mult :=
+    one_le_pow₀ (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr N.ne_zero)
   simp only [IndexSet.bound, IndexSet.norm, InfinitePlace.map_natCast]
   exact max_eq_left ((inv_le_one_of_one_le₀ h1).trans h1)
 
@@ -50,7 +60,8 @@ theorem logNorm_nonneg (w : IndexSet F) : 0 ≤ w.logNorm2 := by
   · exact le_rfl
   · exact Real.log_natCast_nonneg _
 
-theorem log_norm_le_log_bound_of_ne_one (w : IndexSet F) (N : ℕ+) (h : w.bound N ≠ 1) : w.logNorm2 ≤ Real.log (w.bound N) := by
+theorem log_norm_le_log_bound_of_ne_one (w : IndexSet F) (N : ℕ+) (h : w.bound N ≠ 1) :
+    w.logNorm2 ≤ Real.log (w.bound N) := by
   rcases w with v | v
   · exact Real.log_nonneg (one_le_bound2 _ N)
   · rw [bound_finite_place] at h ⊢
