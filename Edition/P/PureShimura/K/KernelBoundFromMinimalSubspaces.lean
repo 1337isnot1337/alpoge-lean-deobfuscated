@@ -114,12 +114,12 @@ theorem kernel_bound_of_inputs (idealUnit : Siegel2.F.GaloisTransitivity) (hComb
   have e : ∀ v, ad D.L ℝ y *ᵥ realMatrix (queryKey φ) *ᵥ v = realMatrix (queryKey φ) *ᵥ ad D₁.L ℝ D₁.y₀ *ᵥ v := fun v => by
     rw [ad_sub, Matrix.sub_mul, sub_eq_zero, ← lieHom_cast hom] at z
     rw [realCast_intToRat, mulVec_mulVec, z, mulVec_mulVec]
-  have m768693 := Submodule.map_injective_of_injective (LinearMap.ker_eq_bot.1 iq)
+  have hMapInj := Submodule.map_injective_of_injective (LinearMap.ker_eq_bot.1 iq)
   have hLa := eq_map_of_mem_iff la
   have progression2 : UniformPowerComparison D₁ D ⊤ (queryKey φ) D₁.y₀ y := by
     refine ⟨⟨⟨x0, fun _ _ _ _ => trivial, fun _ _ => mem_realSpan_top⟩, fun V a b => ?_⟩, t.1.1, fun x _ => ⟨fun x' _ => hAdCompat x x', by
       rw [← realMatrix_mulVec_cast, e]⟩⟩
-    refine (m768693 ((hLa.ge.trans (t.2 _ ?_ fun w c => ?_)).antisymm (Submodule.map_mono le_top))).le
+    refine (hMapInj ((hLa.ge.trans (t.2 _ ?_ fun w c => ?_)).antisymm (Submodule.map_mono le_top))).le
     · rintro _ ⟨x, c, rfl⟩ _ ⟨x', d, rfl⟩
       exact ⟨_, a x c x' d, hAdCompat x x'⟩
     · obtain ⟨c, d⟩ := c
@@ -133,7 +133,7 @@ theorem kernel_bound_of_inputs (idealUnit : Siegel2.F.GaloisTransitivity) (hComb
     obtain ⟨v, -, rfl⟩ := c
     rw [mulVecLin_apply, e, a, ad_zero, zero_mulVec, mulVec_zero]
   · refine (eq_bot_or_eq_of_minimal overflow_le_bucket_capacity energyBounds minLie sp h (V := V.map (queryKey φ).mulVecLin) ((Submodule.map_mono le_top).trans hLa.ge) ?_).imp
-      (fun b => m768693 (b.trans (Submodule.map_bot _).symm)) fun b => m768693 (b.trans hLa)
+      (fun b => hMapInj (b.trans (Submodule.map_bot _).symm)) fun b => hMapInj (b.trans hLa)
     rintro x c _ ⟨v, d, rfl⟩
     obtain ⟨x, -, rfl⟩ := hLa.le c
     exact ⟨_, a x v d, hAdCompat x v⟩

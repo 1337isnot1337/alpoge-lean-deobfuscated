@@ -77,9 +77,9 @@ theorem level2 (evalRight : FieldEnlargementBound) (dec : boundedQuotientFamily)
     exact ⟨Ψ.restrict B B fun a => ⟨@st Ψ f (fun _ => (c.B d lv).2) a, fun m => Ψ.symm_apply_apply a ▸ st Ψ.symm
       (fun a m => Ψ.symm_apply_eq.2 (f a m).symm) (fun a m => (c.B d lv).1 ((Ψ.apply_symm_apply a).symm ▸ m)) m⟩,
       d, m, fun b => (k _ (hBLeAmbient b.2) _).2 rfl⟩
-  have m768693 : ∀ σ, Support2 v.V σ → CombinedMaskIndex C σ M := fun σ i => let ⟨y, y', u, a, b, _⟩ := P.uniform_period_consequence2 σ M i lv hProjection; ⟨y, y', u, a, b⟩
+  have hCombinedMask : ∀ σ, Support2 v.V σ → CombinedMaskIndex C σ M := fun σ i => let ⟨y, y', u, a, b, _⟩ := P.uniform_period_consequence2 σ M i lv hProjection; ⟨y, y', u, a, b⟩
   obtain ⟨S, le, intervalProjection2, sp, fx⟩ := evalRight p v.V W.F _ B h _ _ G (E.subtype (· ∈ B)) hp.out v.lt (A.intervalProjection2 j).1 e1 e2
-    (fun σ i => ex σ (d2 σ i).1 (m768693 σ i)) (fun g u => ⟨u.1, fun b => ⟨fun m => Subtype.ext (un g u b _ (m.elim (A.transport_fixes_base (P.perm_apply_eq_of_fixes_torsion u.1) lv)
+    (fun σ i => ex σ (d2 σ i).1 (hCombinedMask σ i)) (fun g u => ⟨u.1, fun b => ⟨fun m => Subtype.ext (un g u b _ (m.elim (A.transport_fixes_base (P.perm_apply_eq_of_fixes_torsion u.1) lv)
       fun m => (hE _ (Finset.mem_subtype.1 m)).2 _ u.1)), fun i => by
         obtain ⟨_, _, w, q, c, r⟩ := P.uniform_period_consequence2 _ M i lv hProjection
         obtain ⟨Ψ, t⟩ := A.act _ _ _ _ (P.perm_apply_eq_of_fixes_torsion u.1) q
@@ -118,7 +118,7 @@ theorem level2 (evalRight : FieldEnlargementBound) (dec : boundedQuotientFamily)
   have dg : ∀ σ, IsProductDecomp v.V σ → CombinedMaskIndex C σ M → σ ∈ G₁ := fun σ d m => ⟨P.perm_apply_eq_of_fixes_torsion d, m, fun b r => by
     obtain ⟨Ψ, u⟩ := ex σ d m
     simpa only [(fx ⟨b, hSLeB r⟩).2 r _ u] using u.2.2 ⟨b, hSLeB r⟩⟩
-  obtain ⟨O, hOAdmissible, hOMem, hOSpec⟩ := (d3 {a.1} (by simpa using isAlgebraic3 a)).1 (by simpa using ⟨hAMem, fun σ i => (ha σ).1 (dg σ (d2 σ i).1 (m768693 σ i))⟩)
+  obtain ⟨O, hOAdmissible, hOMem, hOSpec⟩ := (d3 {a.1} (by simpa using isAlgebraic3 a)).1 (by simpa using ⟨hAMem, fun σ i => (ha σ).1 (dg σ (d2 σ i).1 (hCombinedMask σ i))⟩)
   have cl : ∀ L : Subfield ℂ, a.1 ∈ L → ∀ x ∈ O, x ∈ L := fun L u x m => Subfield.closure_le.2 (by simpa using u) (hOMem m).2
   have hSupLeB : S ⊔ constantLift W.F O ≤ B := (sup_le_sup_left (constantLift_mono fun x m => (hOMem m).1) _).trans sp.le
   have gi : ∀ σ ∈ G₁, ∀ b ∈ S ⊔ constantLift W.F O, W.HasBoundedDuplicationModel σ M 1 b b := fun σ u b m => by

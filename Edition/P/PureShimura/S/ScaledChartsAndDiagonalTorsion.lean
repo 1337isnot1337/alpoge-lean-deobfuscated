@@ -31,12 +31,12 @@ theorem exists_chart_of_unit_scale {I τ} (c : IsGoodPoint4 m V x I τ) {t : ℂ
     rw [h 1 _ (m.hOneLeZ2 _), substJet_eq_const_add_var _ _ (c.2.2.2 b), show T.ev (t • x) _ = _ from m.hOneLeZ2 _ t x, pow_one, pow_one, add_mul, ← map_mul, mul_comm,
       mul_comm _ (MvPowerSeries.C _), ← MvPowerSeries.smul_eq_C_mul, smul_inv_smul₀ t.ne_zero]⟩
   rw [show T.ev (t • x) _ = _ from ModPFrobenius.P.homogeneous_term_degree d I t x, map_mul, map_pow, u, one_pow, one_mul, n]
-theorem diagonal_torsion_from_inverse (f670928 : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) : DiagonalTorsionFromInverse := by
+theorem diagonal_torsion_from_inverse (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) : DiagonalTorsionFromInverse := by
   intro _ hInitialData hBoundedLift _ _ inj hInjAux tor hecke_bound_of_good_reduction hModelExists hReduction hReductionAux hProgression t1 rec hSmoothBranch hDerivationKernel hResidual hFamilyAux15 S al D c 𝔱 hParameterBound m₀ m0'
   obtain ⟨T, o, m, is⟩ := expTower hInitialData (S.C D)
   obtain ⟨modelWitness, hModelSpec⟩ := hModelExists D _ 3 T o m three_pos dvd_rfl is
   obtain ⟨x, rfl, r⟩ := modelWitness c (hProgression D c 𝔱 hParameterBound).1
-  obtain ⟨E, P, hPointSpec⟩ := consequence_of_common_and_shared f670928 e2 eq_zero_of_posDef_conj D
+  obtain ⟨E, P, hPointSpec⟩ := consequence_of_common_and_shared hIdempotentExists e2 eq_zero_of_posDef_conj D
   obtain ⟨f1, f2⟩ := bounded_coords_of_special_point hReduction hReductionAux is r (hProgression D _ 𝔱 hParameterBound).1
   have R := rec D (S.C D) _ 𝔱 ⟨S⟩ hParameterBound
   refine ⟨(hResidual S al D _ 𝔱 hParameterBound).1, splitData_mono_imp (splitData_and (splitData_and (hDerivationKernel S al D _ 𝔱 hParameterBound m₀ m0') (hSmoothBranch S al D _ 𝔱 3 T o m hParameterBound three_pos dvd_rfl is))

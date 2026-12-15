@@ -27,8 +27,8 @@ theorem kernel_bound_higher_level (h : SeparatedKernelSumBound) : uniformInDimen
   rw [← Finset.sum_image (f := fun y => √(rho2 D x y ^ k)) fun i _ j _ e => by_contra fun n =>
     d0.not_ge (((sep i).2 j n).trans_eq (by rw [e, dist_self_eq_zero]))]
   refine a.2 D l δ R k _ x hx d0 d1 hrZeroCond hExpLe24 fun y m => ?_
-  obtain ⟨i, m768693, rfl⟩ := Finset.mem_image.1 m
-  exact ⟨(sep i).1, hSep9 i m768693, fun y' m' n => let ⟨j, _, e⟩ := Finset.mem_image.1 m'
+  obtain ⟨i, hiMem, rfl⟩ := Finset.mem_image.1 m
+  exact ⟨(sep i).1, hSep9 i hiMem, fun y' m' n => let ⟨j, _, e⟩ := Finset.mem_image.1 m'
     e ▸ (sep i).2 j fun z => n (z ▸ e)⟩⟩
 attribute [local irreducible] rho2 derivation_div_self_sub EntrywiseAnalyticAt.blockMinGram Datum2.idx5
 variable (cn : ProjectiveThetaImageInvariance) (modelDim3 : ModelDimensionFormula)

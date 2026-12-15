@@ -151,8 +151,8 @@ theorem comp (c2 : FunctionalTranscendence.LevelFourPeriodicVectorsFixed) (φ : 
   have sub := connectedComponentIn_subset S p
   generalize connectedComponentIn S p = 𝒟 at sub hComp10
   obtain ⟨F, f1, f2⟩ := f w
-  have f670928 := fun (q : StepFiber g e) (a : (w, q) ∈ 𝒟) => Classical.epsilon_spec (p := fun v => (w, v, q.2) ∈ S) ⟨q.1, sub a⟩
-  choose! γ e using fun q a => hs w _ _ _ (f670928 q a) (sub a)
+  have hEpsilonMem := fun (q : StepFiber g e) (a : (w, q) ∈ 𝒟) => Classical.epsilon_spec (p := fun v => (w, v, q.2) ∈ S) ⟨q.1, sub a⟩
+  choose! γ e using fun q a => hs w _ _ _ (hEpsilonMem q a) (sub a)
   obtain ⟨u, u1, hLeMul, hImageEq⟩ := Finset.exists_subset_injOn_image_eq_of_surjOn (f := fun q => (q.2, φ (γ q))) {q | (w, q) ∈ 𝒟}
     ((F ×ˢ Finset.univ).filter (· ∈ _ '' _)) fun _ a => (Finset.mem_filter.1 a).2
   refine ⟨u, Nat.cast_le.2 ((Finset.card_image_of_injOn hLeMul).ge.trans (hImageEq ▸ (Finset.card_filter_le _ _).trans
@@ -160,7 +160,7 @@ theorem comp (c2 : FunctionalTranscendence.LevelFourPeriodicVectorsFixed) (φ : 
   obtain ⟨⟨v, s⟩, b, k⟩ := Finset.mem_image.1 (hImageEq.ge (Finset.mem_filter.2 ⟨Finset.mem_product.2
     ⟨f2 q (sub a), Finset.mem_univ _⟩, q, a, rfl⟩))
   obtain rfl : s = q.2 := congrArg Prod.fst k
-  have : (v, q.2) = actFiber (γ (v, q.2) * (γ q)⁻¹) q := Prod.ext ((e _ (u1 b)).trans ((action_mul_inv ((c.mem _ (f670928 q a)).2 1 trivial)
+  have : (v, q.2) = actFiber (γ (v, q.2) * (γ q)⁻¹) q := Prod.ext ((e _ (u1 b)).trans ((action_mul_inv ((c.mem _ (hEpsilonMem q a)).2 1 trivial)
     _ _).trans (congrArg _ (e q a).symm))) rfl
   exact ⟨_, hComp10 _ (by rw [MonoidHom.mem_ker, map_mul, map_inv, (Prod.mk.inj k).2, mul_inv_cancel]) _ a (this ▸ u1 b), this ▸ b⟩
 

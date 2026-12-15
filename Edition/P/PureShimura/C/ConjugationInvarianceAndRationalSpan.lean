@@ -226,10 +226,10 @@ theorem span_bounded_elements_eq_top {S : Scheme2} (aut : Siegel2.F.domainAutomo
       ring
   refine ⟨q, q0, ?_⟩
   rintro _ ⟨j, rfl⟩ r m
-  obtain ⟨I, _, ε, hEvalEq46, ⟨i₁, -⟩, f670928⟩ := exists_trace_decomposition (w := w) cn height_bound_of_offdiag hHomogeneous12 lv
+  obtain ⟨I, _, ε, hEvalEq46, ⟨i₁, -⟩, hTraceSpan⟩ := exists_trace_decomposition (w := w) cn height_bound_of_offdiag hHomogeneous12 lv
   have tr : ∀ u ∈ Point3 M w (D.level2 M) (q * j), PortIndex x algebraicSubring u → ∃ u' ∈ Point3 M w Γ (q * j), PortIndex x algebraicSubring u' ∧ ∀ y t, evalAlgHom4 y t u' = ∑ i, ε i y t u :=
     fun u m ⟨R, r1, r2⟩ => by
-    obtain ⟨⟨u', u1, hNewUSpec⟩, v⟩ := f670928 _ u m
+    obtain ⟨⟨u', u1, hNewUSpec⟩, v⟩ := hTraceSpan _ u m
     choose v v2 using v
     refine ⟨u', u1, (ext fun y t => by simp only [hNewUSpec, map_sum, v2] : ∑ i, v i = u') ▸ IsIntegral.sum _ fun i _ =>
       ⟨R, r1, ext fun y t => ?_⟩, hNewUSpec⟩

@@ -27,7 +27,7 @@ theorem fourPermutations (hCombined3 : LinearGroup.IntegralScalingHeightBound) (
         simpa using (a.2 p c d V l σ).2 l' 1 1 1 δ (Nat.coprime_one_left p) (admissible_one2 one_pos) (mul_one 1) (.one_left _) (by simpa using h)⟩))
   obtain ⟨ν, nu⟩ : ∃ ν : T.G →* SquareMatrix D.n ℂ, ∀ g, ν g = criterion_of_coordinate_denominators (o.mat g) := ⟨(Rat.castHom ℂ).mapMatrix.toMonoidHom.comp o.mat, fun _ => rfl⟩
   choose d₀ hk using fun g => (o.inj.2 _).1 ⟨g, rfl⟩
-  have m768693 : ∀ g, o.mat g⁻¹ = (o.mat g)⁻¹ := fun g => (inv_eq_right_inv (by rw [← map_mul, mul_inv_cancel, map_one])).symm
+  have hMatInv : ∀ g, o.mat g⁻¹ = (o.mat g)⁻¹ := fun g => (inv_eq_right_inv (by rw [← map_mul, mul_inv_cancel, map_one])).symm
   have lv : ∀ g, g ∈ m.Γ ↔ ∃ γ ∈ D.level2 M, o.mat g = queryKey γ.1 := fun g => by simpa using is.level2 g
   have ex : ∀ s ∈ castMap2 '' (D.level2 M : Set (IntGL D.n)), ∃ g ∈ m.Γ, ν g = criterion_of_coordinate_denominators s := by
     rintro _ ⟨γ, h, rfl⟩
@@ -47,9 +47,9 @@ theorem fourPermutations (hCombined3 : LinearGroup.IntegralScalingHeightBound) (
   have hIntersectionNormal : ∀ S c, c ∈ S → ((m.Γ ⊓ J ν S c).subgroupOf m.Γ).Normal := fun S c h =>
     ⟨fun a b g => ⟨(g * a * g⁻¹).2, conj_mem_congruence_of_mem_K h (ΓK S g.2) b.2⟩⟩
   have hMemKOfIntegral : ∀ {p} {v : Place2 p} {g}, (killingMatrix2 D.L ℂ).det⁻¹ ∈ v.V → MultiIndex2 v.V.toSubring (criterion_of_coordinate_denominators (o.mat g)) → g ∈ K ν v.V.toSubring :=
-    fun k h => ⟨nu _ ▸ h, by rw [nu, m768693]; exact inv4 k (hk _) h⟩
+    fun k h => ⟨nu _ ▸ h, by rw [nu, hMatInv]; exact inv4 k (hk _) h⟩
   let Z : Subgroup T.G := ⟨⟨⟨{g | Commute (o.mat g) (queryKey ρ.ω)}, fun a b => by simpa using Commute.mul_left a b⟩, by simp⟩,
-    fun {g} a => show Commute _ _ from m768693 g ▸ commute_inv_of_commute (hk g) a⟩
+    fun {g} a => show Commute _ _ from hMatInv g ▸ commute_inv_of_commute (hk g) a⟩
   let Y : Subgroup T.G := ⟨⟨⟨{g | ∀ a ∈ 𝔱, o.mat g *ᵥ a = a}, fun a b x h => by rw [map_mul, ← mulVec_mulVec, b x h, a x h]⟩, by simp⟩,
     fun {g} a x h => by conv_lhs => rw [← a x h, mulVec_mulVec, ← map_mul, inv_mul_cancel, map_one, one_mulVec]⟩
   have hEigenvectorsPow : ∀ {g} {l : _ → ℂ}, (∀ j, criterion_of_coordinate_denominators (o.mat g) *ᵥ ρ.e j = l j • ρ.e j) → ∀ N j, criterion_of_coordinate_denominators (o.mat (g ^ N)) *ᵥ ρ.e j = l j ^ N • ρ.e j :=
@@ -74,7 +74,7 @@ theorem fourPermutations (hCombined3 : LinearGroup.IntegralScalingHeightBound) (
     exact ⟨(hΔ g).2 (e ▸ ⟨⟨0, congruence_mem_degree_one h⟩, castMatrix_one3 ▸ eqv_of_same_value (((canonical_heights_holds3 D M).1 γ).1 h).2⟩), show Commute _ _ from
       e ▸ (intMatrixToRat_mul ..).symm.trans ((congrArg queryKey (commute_of_mem_principalCongruence hCombined3 hCubeMul h ρ.lieCenter.2.1)).trans (intMatrixToRat_mul ..))⟩
   have hClearDenominators : ∀ η ∈ Δ ⊓ Z, ∃ j, MultiIndex2 w.V.toSubring ((r : ℂ) ^ j • ν η) ∧ MultiIndex2 w.V.toSubring ((r : ℂ) ^ j • ν η⁻¹) := fun η h =>
-    ((hΔ η).1 h.1).1.imp fun j h => by rw [nu, nu, m768693, ← Nat.cast_pow]; exact ⟨denominator_smul_integral h, denominator_smul_integral (admissible_inv h)⟩
+    ((hΔ η).1 h.1).1.imp fun j h => by rw [nu, nu, hMatInv, ← Nat.cast_pow]; exact ⟨denominator_smul_integral h, denominator_smul_integral (admissible_inv h)⟩
   have hDeltaComponents := fun i => hPrimeCondition _ _ (hδ i).1
   have hLocalBound := fun i => entries_mem_lift_of_coprime (v := w) hr co.symm (hDeltaComponents i).1
   have hSplitConsequence := fun i => hMemKOfIntegral hSplitBound ((hLocalBound i).le lift_ring_le_valuation_subring)
@@ -90,39 +90,39 @@ theorem fourPermutations (hCombined3 : LinearGroup.IntegralScalingHeightBound) (
       β * (γ * η) * β⁻¹ ∈ Δ ⊓ Z := fun s β h η g j => by
     obtain ⟨S, hSCondition, s1, s2, hSRelation⟩ := left_independent_input_proof ρ k hkLe3 finiteness_branch_of_auxiliary_results i hDiagonalRelation a a' u hp (hr.two_le.trans_lt pr).ne' (ρ.J (s.cast o.can.2))
     choose! y hy using fun s (h : ∃ β : T.G, hSCondition (o.mat β) s) => h
-    have q := hOfMemH (m768693 β ▸ inv_mem_bad_set k h)
+    have q := hOfMemH (hMatInv β ▸ inv_mem_bad_set k h)
     obtain ⟨γ, c, z⟩ := exists_supported_translate_relation (P := K ν v.V.toSubring) (𝓗 := {β | IsAdjointIntertwiner ρ v _ (o.mat β)}) hp (fun β h => ⟨fun γ g => lm _ _ (hGammaLeInf g) β h,
       by_contra fun n => h.2.2 (integral_of_conj_ad_integral k (hk β) fun j => sp j _ _ fun s c => by
         obtain ⟨g, c, e⟩ := ex s c
-        rw [← e, ← m768693, ← nu, ← nu, ← map_mul, ← map_mul]
+        rw [← e, ← hMatInv, ← nu, ← nu, ← map_mul, ← map_mul]
         exact (not_not.1 fun z => n ⟨g, c, z⟩).1)⟩) (Finset.card_image_le.trans s1) (fun β h =>
-      let ⟨s, c, e⟩ := s2 _ h; ⟨_, Finset.mem_image_of_mem y c, hMemKOfIntegral k (by rw [map_mul, m768693]; exact hSRelation _ _ s (hy s ⟨β, e⟩) e)⟩)
+      let ⟨s, c, e⟩ := s2 _ h; ⟨_, Finset.mem_image_of_mem y c, hMemKOfIntegral k (by rw [map_mul, hMatInv]; exact hSRelation _ _ s (hy s ⟨β, e⟩) e)⟩)
       (fun N n e => (hδ s).2 N ((T.up _ (op v.V.toSubring _ (mul_pos hp.pos hp.pos))).1 N fun γ g => (e γ g.1).2 fun β ⟨⟨d, c, f⟩, _⟩ => by
-        simpa using (conj_mem_congruence_of_scaled (η := β⁻¹) (g := γ) (one_mem _) (by rw [nu, m768693]; exact prime_smul_integral_of_height hp c (admissible_inv f))
+        simpa using (conj_mem_congruence_of_scaled (η := β⁻¹) (g := γ) (one_mem _) (by rw [nu, hMatInv]; exact prime_smul_integral_of_height hp c (admissible_inv f))
           (by rw [inv_inv, nu]; exact prime_smul_integral_of_height hp c f) (by simpa using g.2)).1) n fun γ g g' => by
         have z := (e γ g').1 g _ (hOfMemH (hDeltaComponents s))
         obtain ⟨γ', c, f⟩ := (lv γ).1 g'
         have q := congruence_mul_mem_bad_set hCombined3 hCubeMul c (hDeltaComponents s)
         rw [← f, ← map_mul] at q
         obtain ⟨γ', c, f⟩ := exists_mem_principalCongruence_eq_mul hp hPCoprimeM (j := 1) (j' := 1) ((pow_one p).symm ▸ (hDeltaComponents s).1) ((pow_one p).symm ▸ q.1)
-          (eqv_trans (hDeltaComponents s).2.1 (eqv_symm q.2.1)) (by rw [← m768693, ← map_mul, ← nu, ← mul_assoc]; exact z.1)
-          (by rw [← m768693, ← map_mul, ← nu]; simpa [mul_assoc] using z.2)
-        exact (lv _).2 ⟨γ', c, by rw [mul_assoc, map_mul, f, m768693, ← mul_assoc, admissible_inv_mul (hk _), one_mul]⟩)
+          (eqv_trans (hDeltaComponents s).2.1 (eqv_symm q.2.1)) (by rw [← hMatInv, ← map_mul, ← nu, ← mul_assoc]; exact z.1)
+          (by rw [← hMatInv, ← map_mul, ← nu]; simpa [mul_assoc] using z.2)
+        exact (lv _).2 ⟨γ', c, by rw [mul_assoc, map_mul, f, hMatInv, ← mul_assoc, admissible_inv_mul (hk _), one_mul]⟩)
       (hIntersectionIndex j).1.2.2 (hIntersectionIndex j).2 _ q _ (lm _ _ g _ q)
     have g' := mul_mem (hGammaLeInf c.1) g
     refine ⟨γ, c, (hΔ _).2 ?_, Z.mul_mem (Z.mul_mem h.2.2.1 g'.2) (Z.inv_mem h.2.2.1)⟩
-    rw [map_mul, map_mul, m768693]
+    rw [map_mul, map_mul, hMatInv]
     refine cut2 (v := v) hp hPCoprimeM hr h.1 ((hΔ _).1 g'.1) ?_
-    rw [← m768693, ← map_mul, ← map_mul, ← nu]
+    rw [← hMatInv, ← map_mul, ← map_mul, ← nu]
     simpa only [inv_inv, mul_assoc] using z.1
   refine ⟨Δ ⊓ Z, inf_le_left, K ν w.V.toSubring, fun j => J ν w.V.toSubring (r ^ j), ⟨le_antisymm (fun g h => ?_) (le_inf hGammaLeInf (ΓK _)), hSplitConsequence,
     ⟨antitone_nat_of_succ_le fun j => pow_succ (r : ℂ) j ▸ congruence_antitone_mul (natCast_mem _ r), fun j => ⟨fun _ h => h.1, fun _ k _ => conj_mem_congruence_of_mem_K (hRPowMem j) k⟩⟩,
-    fun s η h => ⟨key s _ (hDeltaComponents s) η h, (key s _ (m768693 _ ▸ inv_mem_bad_set k (hDeltaComponents s)) η h 0).imp fun γ c => ⟨c.1.1, by simpa using c.2⟩⟩,
+    fun s η h => ⟨key s _ (hDeltaComponents s) η h, (key s _ (hMatInv _ ▸ inv_mem_bad_set k (hDeltaComponents s)) η h 0).imp fun γ c => ⟨c.1.1, by simpa using c.2⟩⟩,
     fun η h j => let ⟨c, e, e'⟩ := hClearDenominators η h; ⟨c + c + j, fun g q => conj_mem_congruence_of_scaled (hRPowMem j) e e' (by rwa [← pow_add, ← pow_add])⟩, fun j => ?_,
     fun η h η' h' N hPos13 => ?_, fun s N hPos13 => by_contra fun n => ?_⟩, hIntersectionIndex⟩
   · obtain ⟨⟨j, q⟩, e⟩ := (hΔ g).1 h.1.1
     obtain ⟨γ, c, f⟩ := exists_mem_principalCongruence_eq_mul hr (Nat.coprime_of_lt_prime M0.ne' hSplitInput hr).symm (j := 0) (admissible_one2 one_pos) q (eqv_symm e)
-      (by rw [inv_one, one_mul, ← nu]; exact h.2.1) (by rw [mul_one, ← m768693, ← nu]; exact h.2.2)
+      (by rw [inv_one, one_mul, ← nu]; exact h.2.1) (by rw [mul_one, ← hMatInv, ← nu]; exact h.2.2)
     exact (lv g).2 ⟨γ, c, f.trans (one_mul _)⟩
   · choose N hPos13 e using fun s => exists_pow_mem2 hr (hSplitConsequence s) (nu _ ▸ hLocalBound s)
     refine ⟨(∏ s, N s) * r ^ j, mul_pos (Finset.prod_pos fun s _ => hPos13 s) (pow_pos hr.pos j), fun s => ?_⟩

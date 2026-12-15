@@ -121,22 +121,22 @@ theorem valuation_pow_factorial_eq_zpow {p : ℕ} (hWitness : V.valuation (p : �
     apply (Valuation.zero_iff V.valuation).1
     rw [hFj, h]
     simp
-  obtain ⟨m768693, hmi⟩ := valuation_ratCast_eq_zpow V hWitness hp _ hci
+  obtain ⟨expI, hmi⟩ := valuation_ratCast_eq_zpow V hWitness hp _ hci
   obtain ⟨hCoeffAux, hCoeffValPow⟩ := valuation_ratCast_eq_zpow V hWitness hp _ hcj
   have hjLeMinpolyDegree : j ≤ (minpoly ℚ a).natDegree := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
-  have key : V.valuation a ^ (j - i) = V.valuation (p : ℂ) ^ (m768693 - hCoeffAux) := by
+  have key : V.valuation a ^ (j - i) = V.valuation (p : ℂ) ^ (expI - hCoeffAux) := by
     rw [map_mul, map_mul, map_pow, map_pow, hmi, hCoeffValPow] at hFj
     have hj' : j = i + (j - i) := by omega
     rw [hj', pow_add] at hFj
     have e1 : V.valuation (p : ℂ) ^ hCoeffAux * V.valuation a ^ i * V.valuation a ^ (j - i) =
-        V.valuation (p : ℂ) ^ m768693 * V.valuation a ^ i := by
+        V.valuation (p : ℂ) ^ expI * V.valuation a ^ i := by
       rw [mul_assoc, ← hFj]
     rw [zpow_sub₀ hValPNeZero2, eq_div_iff (zpow_ne_zero _ hValPNeZero2)]
     apply mul_right_cancel₀ (pow_ne_zero i hva)
     rw [← e1]
     ac_rfl
   obtain ⟨c, hc⟩ := Nat.dvd_factorial (by omega : 0 < j - i) (by omega : j - i ≤ Module.finrank ℚ K)
-  refine ⟨(m768693 - hCoeffAux) * c, ?_⟩
+  refine ⟨(expI - hCoeffAux) * c, ?_⟩
   rw [hc, pow_mul, key, ← zpow_natCast, ← zpow_mul]
 
 theorem exists_uniformizer9 {p : ℕ} (hWitness : V.valuation (p : ℂ) < 1) (hp : p.Prime) (K : IntermediateField ℚ ℂ)

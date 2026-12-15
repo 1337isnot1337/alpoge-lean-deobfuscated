@@ -205,15 +205,15 @@ theorem exists_nbhd_approx_by_congruence {M : ℕ} (M0 : 0 < M) (sp : ∀ x, π 
     have k2 : ∀ y, ad D.L ℚ_[l] (P *ᵥ y) ∈ SymplecticGrowth {P *ᵥ b} ⊥ := hSubmoduleCriterion _ fun γ m a x hMax2 => by
       obtain rfl : x = P *ᵥ b := hMax2
       haveI : NeZero M := ⟨M0.ne'⟩
-      obtain ⟨i, i0, m768693⟩ : ∃ i, 0 < i ∧ hgZero2 ℚ_[l] γ ^ i ∈ fourPermutations l (D.level2 M) := ⟨Nat.card (SquareMatrix D.n (ZMod M))ˣ, Nat.card_pos, γ ^ _,
+      obtain ⟨i, i0, hPowMem⟩ : ∃ i, 0 < i ∧ hgZero2 ℚ_[l] γ ^ i ∈ fourPermutations l (D.level2 M) := ⟨Nat.card (SquareMatrix D.n (ZMod M))ˣ, Nat.card_pos, γ ^ _,
         mem_principalCongruenceSubgroup_iff.2 ⟨pow_mem (roundedWeight_le_scaled (one_dvd 3) m) _, congrArg Units.val ((map_pow (Units.map (domainActionMatrix (ZMod M)).toMonoidHom) γ _).trans
           pow_card_eq_one')⟩, (map_pow (domainActionMatrix ℚ_[l]) γ.1 _).symm⟩
-      obtain ⟨j, hTau15, hPowerEstimate⟩ := scale2 (congruence_image_isBoundedInvClosed _) m768693 (pow_pos (hrZeroCond (l := l)) 2)
+      obtain ⟨j, hTau15, hPowerEstimate⟩ := scale2 (congruence_image_isBoundedInvClosed _) hPowMem (pow_pos (hrZeroCond (l := l)) 2)
       have hIteratedPowerPair := (a.pow i).pow j
       obtain ⟨w, hWCentralizer, hWRelation, hWBound, -⟩ := exists_padic_log_automorph D.mem hIteratedPowerPair.1 hPowerEstimate.le
       have li := hWCentralizer (hNLeMul3 P P').toSubmodule fun m => (compatible_iff_sub_one_mem.1 (hIteratedPowerPair.pow m)).2
       have hProjectionMemW : P *ᵥ w ∈ W := by
-        simpa using sub_mem ((hW w).2 (hWRelation _ ⟨_, pow_mem m768693 j, hIteratedPowerPair, 1, IsSmallCentralElement.one2, (mul_one _).symm⟩)) (hSubProjectionMem w li)
+        simpa using sub_mem ((hW w).2 (hWRelation _ ⟨_, pow_mem hPowMem j, hIteratedPowerPair, 1, IsSmallCentralElement.one2, (mul_one _).symm⟩)) (hSubProjectionMem w li)
       have e2 := hWBound (P *ᵥ b) (by
         rw [← r.act' li.1 (r.pp b), mulVec_mulVec b, r.sub, ← mulVec_mulVec]
         exact eq_zero_of_killing_nondegenerate u fun x => by

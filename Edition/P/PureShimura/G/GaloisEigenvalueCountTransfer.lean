@@ -196,7 +196,7 @@ theorem tor (a2 : Siegel2.F.GaloisTransitivity) (log : GeometricPointStabilizers
     (gen : PrimeToPTorsionGeneration S) : ConditionalRationalTorsionBound S := fun D U₀ s => by
   obtain ⟨r₀, _, r2, hundred_le_lam⟩ := x.hIgnore.1 D U₀ s
   obtain ⟨c, c', ζ, c0, az, hIgnore⟩ := x.hIgnore.2.1 D (unit_square_roots_finite_field s) r₀ r2
-  obtain ⟨c₀, m768693⟩ := x.ar.2.2.1 D
+  obtain ⟨c₀, hC0Spec⟩ := x.ar.2.2.1 D
   obtain ⟨c₁, hRelation3⟩ := x.ar.2.2.2.1 D
   obtain ⟨_, id⟩ := main_of_bounds D
   obtain ⟨_, hSurj12⟩ := hSurj12 D
@@ -212,7 +212,7 @@ theorem tor (a2 : Siegel2.F.GaloisTransitivity) (log : GeometricPointStabilizers
   have M0 : 0 < 3 ^ 2 * r₀ := by positivity
   refine (polynomial_growth_bound (a * ((3 ^ 2 * r₀) ^ D.n ^ 2 * finrank ℚ F)) (r' * (c' + 3).factorial) c₀ (3 ^ 2 * r₀ * b) (3 ^ 2 * r₀ * c₁) cp c'
     (D.n ^ 2)).imp fun e h y hy k η hi' hh' p₀ => ?_
-  obtain ⟨k₀, _, hDisc, hi, hh, hDegBound⟩ := m768693 y k η hi' hh'
+  obtain ⟨k₀, _, hDisc, hi, hh, hDegBound⟩ := hC0Spec y k η hi' hh'
   obtain ⟨R⟩ := mk D _ k₀ y hi
   have := hi'.2.1
   have hFirst := hh'.1

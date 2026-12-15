@@ -302,9 +302,9 @@ theorem exists_pow_eval_lower_bound (fx : UniformConjugationBound) (hAtZero3 : �
       exact ⟨z, v, (e z).symm⟩
     · rw [e ⟨x, u⟩, e ⟨z, v⟩]; exact (e ⁅⟨x, u⟩, ⟨z, v⟩⁆).trans (σ.map_lie _ _)
     · exact (congrArg (· ^ 2) (e ⟨_, galois_mem_complexBlock t u⟩)).trans (p _ ⟨t, rfl⟩ _ ((hFixedIff t x u).1 o))
-  · have m768693 := fun {x} => Submodule.mem_iInf (x := x) fun t : IsIntegralAutomorph => submoduleComap2 (κ := Fin D.n) (t : ℂ →+* ℂ) W
-    refine m768693.1 (le_of_galois_stable_lie_subspace hAtZero3 d.2.1 (fun u p v q => m768693.2 fun t => mem_pullback_of_comp_eq (galois_bracket t u v) (b _ (l (m768693.1 p t)) _ (m768693.1 q t)))
-      (fun t' u p => m768693.2 fun t => mem_pullback_of_comp_eq (z := t'.trans t ∘ u) rfl (m768693.1 p (t'.trans t))) (fun u p => m768693.2 fun t => ?_) p) 1
+  · have hMemInfComap := fun {x} => Submodule.mem_iInf (x := x) fun t : IsIntegralAutomorph => submoduleComap2 (κ := Fin D.n) (t : ℂ →+* ℂ) W
+    refine hMemInfComap.1 (le_of_galois_stable_lie_subspace hAtZero3 d.2.1 (fun u p v q => hMemInfComap.2 fun t => mem_pullback_of_comp_eq (galois_bracket t u v) (b _ (l (hMemInfComap.1 p t)) _ (hMemInfComap.1 q t)))
+      (fun t' u p => hMemInfComap.2 fun t => mem_pullback_of_comp_eq (z := t'.trans t ∘ u) rfl (hMemInfComap.1 p (t'.trans t))) (fun u p => hMemInfComap.2 fun t => ?_) p) 1
     have r := galois_mem_complexBlock t (complexify_mem_iff_mem_real.2 (neg_mem (ad_mulVec_mem_of_generators d.2.1.1.2.2 u p.1)))
     refine mem_pullback_of_comp_eq (.trans ?_ (key t 1 _ r)) (b.symm _ (Set.mem_of_eq_of_mem (sc t 1) (W.smul_mem _ (k t))) _ r)
     rw [one_smul, ← monoElt, ← galois_bracket, ← complexify_ad, mulVec_neg, ad_sq_on_pp_eq_neg hy p.2, neg_neg]; rfl

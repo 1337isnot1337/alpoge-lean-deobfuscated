@@ -345,7 +345,7 @@ theorem sizeCeiling_bound (kf : PureShimuraBounds2.K.boundedPrimitiveElementStat
   have s := i₀.selectionMatrix
   have n₀ := i₀.sz.1
   obtain ⟨r₀, r₁, _, r2, hundred_le_lam, ⟨c, c', c₂, ζ, z₀, c0, az, hIgnore⟩, -⟩ := i₀.hIgnore
-  obtain ⟨-, ⟨c₀, c₃, m768693⟩, ⟨c₁, c₄, hRelation3⟩, ⟨cp, hCp, pl⟩, a, a₀, st⟩ := e₀
+  obtain ⟨-, ⟨c₀, c₃, hC0Spec⟩, ⟨c₁, c₄, hRelation3⟩, ⟨cp, hCp, pl⟩, a, a₀, st⟩ := e₀
   obtain ⟨_, id⟩ := main_of_bounds D
   obtain ⟨_, hSurj12⟩ := hSurj12 D
   replace st := @bound_of_galois_descent coordWeight ne unipotentCriterion_holds binaryEncode D 3 _ _ st
@@ -374,7 +374,7 @@ theorem sizeCeiling_bound (kf : PureShimuraBounds2.K.boundedPrimitiveElementStat
     (by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | with_reducible (first | apply PureShimuraBounds2.Setup6.ad B₀ | apply PureShimuraBounds2.Setup6.segmentProfile B₀ | apply PureShimuraBounds2.Setup6.scale2 B₀ | apply PureShimuraBounds2.Setup6.toPoint2 B₀ | apply PureShimuraBounds2.UniformConstantBounds.orbitPoint) | exact PureShimuraBounds2.Setup6.constantLift B₀ (by decide))
     (by repeat' first | exact PureShimuraBounds2.Setup6.standardProductBasis ‹_› | exact PureShimuraBounds2.Setup6.up ‹_› | with_reducible (first | apply PureShimuraBounds2.Setup6.ad B₀ | apply PureShimuraBounds2.Setup6.segmentProfile B₀ | apply PureShimuraBounds2.Setup6.scale2 B₀ | apply PureShimuraBounds2.Setup6.toPoint2 B₀ | apply PureShimuraBounds2.UniformConstantBounds.orbitPoint) | exact PureShimuraBounds2.Setup6.constantLift B₀ (by decide))
   refine ⟨e, e₁.trans_eq PureShimuraBounds2.Setup6.A_comp_eq_add, fun y hy k η hi' hh' p₀ => ?_⟩
-  obtain ⟨k₀, _, hDisc, hi, hh, hDegBound⟩ := m768693 y k η hi' hh'
+  obtain ⟨k₀, _, hDisc, hi, hh, hDegBound⟩ := hC0Spec y k η hi' hh'
   obtain ⟨R⟩ := mk D _ k₀ y hi
   have := hi'.2.1
   have hFirst := hh'.1

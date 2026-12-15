@@ -274,7 +274,7 @@ theorem exists_balanced_basis_change {J : Type} [Fintype J] (x : J → E) (hx : 
         (fun i => sum_nonneg fun j (_ : j ∈ univ) => sq_nonneg ‖⟪b i, x j⟫_ℂ‖) (fun n => (hScaleFormula p n).ge.trans (m n).2)
         (sum_pos' (fun k _ => sq_nonneg ‖⟪b i, x k⟫_ℂ‖) ⟨j, mem_univ j, pow_pos (norm_pos_iff.2 z) 2⟩).ne'), ?_⟩)
       rw [map_neg, LinearMap.neg_apply, p i, Complex.ofReal_neg, neg_smul]
-  obtain ⟨p₀, m0, m768693⟩ := K.exists_isMinOn ⟨0, zero_mem _, le_refl (f 0)⟩ hContinuous.continuousOn
+  obtain ⟨p₀, m0, hMinOn⟩ := K.exists_isMinOn ⟨0, zero_mem _, le_refl (f 0)⟩ hContinuous.continuousOn
   have hMinOnSet : ∀ h ∈ weightAt B M σ, f p₀ ≤ f h := fun h m => by
     obtain ⟨z, a, q, c, rfl⟩ := Submodule.mem_sup.1 (hIsCompl.sup_eq_top.ge (Submodule.mem_top (x := h)))
     have d := (add_mem_cancel_left a.1).1 m
@@ -283,7 +283,7 @@ theorem exists_balanced_basis_change {J : Type} [Fintype J] (x : J → E) (hx : 
       refine sum_congr rfl fun j _ => ?_
       rw [End.mul_apply, hXProp _ (x j) 0 (by rw [s.bracket_eq_zero_symm (s.hV _ (xV j) z (mem_annihilator_iff.1 a.2)), zero_smul]), Complex.exp_zero, one_smul]
     rw [this]
-    exact (le_total (f q) (f 0)).elim (fun o => m768693 ⟨⟨d, c⟩, o⟩) (le_trans m0.2)
+    exact (le_total (f q) (f 0)).elim (fun o => hMinOn ⟨⟨d, c⟩, o⟩) (le_trans m0.2)
   obtain ⟨r, rfl, hRMem⟩ : ∃ r, r + r = p₀ ∧ r ∈ weightAt B M σ :=
     ⟨(2⁻¹ : ℝ) • p₀, by rw [← add_smul]; norm_num, Submodule.smul_mem _ _ m0.1.1⟩
   obtain ⟨G, y, z⟩ := up r hRMem

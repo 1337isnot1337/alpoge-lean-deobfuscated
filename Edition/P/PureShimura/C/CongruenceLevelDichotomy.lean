@@ -40,11 +40,11 @@ theorem congruent_mod_p_reduction {R : Type} [CommRing R] {ξ baseHom2 : R →+*
   obtain ⟨w, h⟩ := h s
   rw [show (ξ s - baseHom2 s : ℂ) = p * w from congrArg Subtype.val h, map_mul]
   exact (mul_le_of_le_one_right' (e.w.V.valuation_le_one w)).trans_lt e.w.lt
-theorem exists_partition_of_unity_etale (f670928 : EtaleDiagonalIdempotent) {a : LevelStructure2 e L} (m : a ∈ e.𝒜 L) {i f} (c : ThetaRatioCoordinates a i f) : ∃ (n : ℕ) (u u' : Fin n → a.R),
+theorem exists_partition_of_unity_etale (hEtaleIdempotent : EtaleDiagonalIdempotent) {a : LevelStructure2 e L} (m : a ∈ e.𝒜 L) {i f} (c : ThetaRatioCoordinates a i f) : ∃ (n : ℕ) (u u' : Fin n → a.R),
     (p : a.R) ∣ ∑ l, u l * u' l - 1 ∧ ∀ (T : Type) [CommRing T] (x x' : a.R →+* T), (∀ j, (p : T) ∣ x (f j) - x' (f j)) →
       ∀ s, (p : T) ∣ (∑ l, x (u l) * x' (u' l)) * (x s - x' s) := by
   obtain ⟨h, hm, hEtaSpec⟩ := e.approxData.eta L a m i f c
-  obtain ⟨n, b, b', s1, k⟩ := f670928 _ _ _ hEtaSpec
+  obtain ⟨n, b, b', s1, k⟩ := hEtaleIdempotent _ _ _ hEtaSpec
   choose u hu using fun l => Ideal.Quotient.mk_surjective (b l)
   choose u' hu' using fun l => Ideal.Quotient.mk_surjective (b' l)
   refine ⟨n, u, u', mem_span_singleton.1 (Ideal.Quotient.eq.1 (by simp only [map_sum, map_mul, hu, hu', s1, map_one])),
@@ -68,18 +68,18 @@ theorem dvd_sum_or_congruent {R T : Type} [CommRing R] [CommRing T] [IsLocalRing
   generalize hε : ∑ l, x (u l) * x' (u' l) = ε
   simp only [mul_left_comm _ ε, ← Finset.mul_sum, mul_sub (x _), Finset.sum_sub_distrib, hε, map_sub, map_sum, map_mul, map_one]
   ring
-theorem exists_partition_dichotomy (f670928 : EtaleDiagonalIdempotent) (h3 : 3 < p) (c : M.Coprime p) {a : LevelStructure2 e (3 * M)} (m : a ∈ e.𝒜 _) : ∃ (n : ℕ) (u u' : Fin n → a.R),
+theorem exists_partition_dichotomy (hEtaleIdempotent : EtaleDiagonalIdempotent) (h3 : 3 < p) (c : M.Coprime p) {a : LevelStructure2 e (3 * M)} (m : a ∈ e.𝒜 _) : ∃ (n : ℕ) (u u' : Fin n → a.R),
     (p : a.R) ∣ ∑ l, u l * u' l - 1 ∧ ∀ γ ∈ D.level2 3, ∀ ξ baseHom2 y E E', a.On2 ξ y E → a.On2 baseHom2 (act2 γ y) E' →
       (p : e.w.V) ∣ ∑ l, ξ (u l) * baseHom2 (u' l) ∨ γ ∈ D.level2 (3 * M) ∧ ξ = baseHom2 ∧ E' * criterion_of_coordinate_denominators (castMap2 γ) = E := by
   obtain ⟨i, f, o, -⟩ := e.approxData.fn _ a m
-  obtain ⟨n, u, u', h, k⟩ := exists_partition_of_unity_etale f670928 m o
+  obtain ⟨n, u, u', h, k⟩ := exists_partition_of_unity_etale hEtaleIdempotent m o
   refine ⟨n, u, u', h, fun γ g ξ baseHom2 y E E' v v' => (dvd_sum_or_congruent h (k _ ξ baseHom2 fun j => ?_)).imp_right fun w => controlled_approx_of_same_point h3 c g v v' (congruent_mod_p_reduction w)⟩
   have := cross_ratio_eq g o o v v' j i
   rw [coord_cover_eval_one o v, coord_cover_eval_one o v', mul_one, one_mul] at this
   rw [this, sub_self]
   exact dvd_zero _
 
-theorem sector_and_auxiliary_inputs (f670928 : EtaleDiagonalIdempotent) : TorsionReductionRigidity := of_forall_large_prime fun D 𝒞 p _ e _ h3 M c a m A _ j pa κ k => by
+theorem sector_and_auxiliary_inputs (hEtaleIdempotent : EtaleDiagonalIdempotent) : TorsionReductionRigidity := of_forall_large_prime fun D 𝒞 p _ e _ h3 M c a m A _ j pa κ k => by
   have l : 3 ∣ 3 * M := dvd_mul_right _ _
   refine ⟨fun b _ x x' g i f i' f' P o o' r r' => sub_eq_zero.1 (eq_zero_of_dvd_all_pow pa fun n => ?_), ?_⟩
   · have := P n (X (.inl (f r)) * X (.inr (.inl (f' r'))) - X (.inl (f r')) * X (.inr (.inl (f' r)))) fun α y ξ baseHom2 Γ _ t => by
@@ -87,7 +87,7 @@ theorem sector_and_auxiliary_inputs (f670928 : EtaleDiagonalIdempotent) : Torsio
       obtain ⟨-, -, E, E', u, u', -⟩ := t
       simp [val, cross_ratio_eq g o o' u (mulVec_castInt_eq γ y ▸ u') r r']
     simpa [val] using this
-  obtain ⟨n, u, u', h, s⟩ := exists_partition_dichotomy f670928 h3 c m
+  obtain ⟨n, u, u', h, s⟩ := exists_partition_dichotomy hEtaleIdempotent h3 c m
   refine ⟨n, u, u', h, fun x x' g P v _ => ?_⟩
   have key : ∀ G, (∀ ξ, congruentModAwayFromP (3 * M) κ 1 → val e a a e.ι ξ ξ 1 G = 0) → val e a a j x x' g G = 0 := fun G w => eq_zero_of_dvd_all_pow pa fun i => by
     have q : ∀ (B : Type) [CommRing B] (j : e.W →+* B) x x' g, val e a a j x x' g

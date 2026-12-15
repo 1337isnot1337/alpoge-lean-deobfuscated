@@ -29,7 +29,7 @@ theorem curve_valuation_ratio_cases (wt : boundedFiberWitnesses) (n : ℕ) (P : 
     obtain ⟨c, hc⟩ := sub_dvd_eval_sub (y₀ + p ^ (a + 1) * w) y₀ ((derivative P).map (algebraMap _ r.O))
     rw [eval_map_algebraMap, eval_map_algebraMap, q] at hc
     have c1 : aeval y₀ (derivative P) = p ^ a * (v - p * (w * c)) := by linear_combination -hc
-    obtain ⟨i, m768693, hi⟩ := levelRing_inv_mem r wt (mem_levelRing_of_p_pow_mul r a (c1 ▸ ev _)) (isUnit_of_dvd_sub_unit r.of_boundedStrip.1.2 (baseSubmodule2 r hZDecomp) ⟨-(w * c), by ring⟩)
+    obtain ⟨i, hiMem, hi⟩ := levelRing_inv_mem r wt (mem_levelRing_of_p_pow_mul r a (c1 ▸ ev _)) (isUnit_of_dvd_sub_unit r.of_boundedStrip.1.2 (baseSubmodule2 r hZDecomp) ⟨-(w * c), by ring⟩)
     have le : LevelVector r ≤ LevelVector r ⊔ Subring.closure {w} := le_sup_left
     have hWMem : w ∈ LevelVector r ⊔ Subring.closure {w} := le_sup_right (α := Subring r.O) (Subring.subset_closure rfl)
     obtain ⟨k, hk⟩ := (P.map (Subring.inclusion le)).binomExpansion ⟨y₀, le m⟩ ⟨p ^ (a + 1) * w, mul_mem (pow_mem (natCast_mem _ p) _) hWMem⟩
@@ -42,8 +42,8 @@ theorem curve_valuation_ratio_cases (wt : boundedFiberWitnesses) (n : ℕ) (P : 
     rw [h, c1] at hk'
     have m1 : aeval y₀ P = p ^ (2 * a + 1) * -((v - p * (w * c)) * w + p * (k.1 * w ^ 2)) := by linear_combination -hk'
     have m0 := mem_levelRing_of_p_pow_mul r (2 * a + 1) (m1 ▸ ev P)
-    exact add_mem m (mul_mem (pow_mem (natCast_mem _ p) _) (mem_levelVector_of_eq_add_mul r (neg_mem (mul_mem m768693 m0))
-      (neg_mem (mul_mem (le m768693) (mul_mem k.2 (pow_mem hWMem 2)))) (by linear_combination -w * hi)))
+    exact add_mem m (mul_mem (pow_mem (natCast_mem _ p) _) (mem_levelVector_of_eq_add_mul r (neg_mem (mul_mem hiMem m0))
+      (neg_mem (mul_mem (le hiMem) (mul_mem k.2 (pow_mem hWMem 2)))) (by linear_combination -w * hi)))
 theorem norm_conj_eq (wt : boundedFiberWitnesses) : StripAlgebraicBoundedness := fun _ => ⟨1, one_pos, fun p e _ _ r => ⟨fun y ⟨P, P0, h⟩ => by
   have le : r.ι.range ≤ LevelVector r := fun _ ⟨s, q⟩ => ⟨0, 0, by rw [pow_zero, one_mul, ← q]; exact iota_mem r 0 s⟩
   exact curve_valuation_ratio_cases r wt _ (P.map (Subring.inclusion le)) (Nat.lt_succ_self _) ((Polynomial.map_ne_zero_iff (Subring.inclusion_injective le)).2 P0)

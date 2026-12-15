@@ -80,14 +80,14 @@ theorem small_point_gap_and_counting3 : PureShimuraBounds2.PadicQuantitativeRedu
     fun i x M c d => coe_units_inv (t i * g) ▸ d.of_dist_le2 (y := (t i * g)⁻¹ * x * (t i * g)) (by
       conv_lhs => rw [← c.symm.inv_mul_cancel]
       group) rfl
-  obtain ⟨i, m768693, j, hjMem7, ne, κ, hKappa, h⟩ := hPairExists _ _ γ θ ι _ (fun _ => P) (fun i => (t i * g).1) ⟨three_pos, dvd_rfl, K.finiteness_branch_of_auxiliary_results h3⟩
+  obtain ⟨i, hiMem, j, hjMem7, ne, κ, hKappa, h⟩ := hPairExists _ _ γ θ ι _ (fun _ => P) (fun i => (t i * g).1) ⟨three_pos, dvd_rfl, K.finiteness_branch_of_auxiliary_results h3⟩
     l exceptionRateNNReal.1 fun i m => ⟨(rat P b γ bs).1, exceptionRateNNReal.2.1, K.gen_mul_mem (ht i (hSSub m)).2 hMemSubgroup2, key i γ 1 ((hT _ (hTProp i m)).2 _ (.inr hGammaRelation)) hGroupCond,
       key i θ N ((hT _ (hTProp i m)).2 _ (.inl rfl)) hg.2.2.2⟩
   obtain ⟨⟨κ, rfl⟩, -⟩ := (gp _ (.inr ⟨_, rfl⟩)).2 κ hKappa
   simp only [← coe_units_inv, ← Units.val_mul, Units.val_inj] at h
   have d : LevelBounded 1 (g⁻¹ * ((t i)⁻¹ * (t i * g * κ * (t j * g)⁻¹) * t j) * g) := (integral_of_mem_level_three hKappa).of_dist_le2 (by group)
   have z : scaledOrbitSet e γ θ _ := ⟨h.1, h.2.1, h.2.2.1⟩
-  exact ⟨i, m768693, j, hjMem7, ne, _, ⟨z, (r2 _ _ h.2.2.2).1, _, T.mul_mem (T.inv_mem (hTProp i m768693)) (hTProp j hjMem7),
+  exact ⟨i, hiMem, j, hjMem7, ne, _, ⟨z, (r2 _ _ h.2.2.2).1, _, T.mul_mem (T.inv_mem (hTProp i hiMem)) (hTProp j hjMem7),
     d.of_dist_le2 (by rw [mul_assoc (t i)⁻¹, ((hT _ (hTProp j hjMem7)).2 _ (.inr z)).eq, mul_assoc (t i)⁻¹])⟩, d⟩
 
 section
@@ -155,10 +155,10 @@ theorem exists_close_pair_of_separable_powers (d : CommutingPairData e P γ θ g
       ((hx i m).2.1 η) fun ⟨j, m', a⟩ => by
         rw [a, show w⁻¹ * (w * t j * w⁻¹) * w = t j by group]
         exact (hEstimate13 j m' _ ((hx j m').1.2.2.2 i m)).symm))⟩
-  obtain ⟨i, m768693, j, hjMem7, ne, r⟩ := h P γ θ g N N₁ N₂ T d hMemSubgroup2 (fun t m => ⟨(hTSpec t m).1, fun η a => (hTSpec t m).2 η (.inl a)⟩) ι s _
+  obtain ⟨i, hiMem, j, hjMem7, ne, r⟩ := h P γ θ g N N₁ N₂ T d hMemSubgroup2 (fun t m => ⟨(hTSpec t m).1, fun η a => (hTSpec t m).2 η (.inl a)⟩) ι s _
     (fun i m => ⟨T1 i m, K.gen_mul_mem (K.gen_mul_mem hw (t1 i m)) (coe_units_inv w ▸ (K.gen_mul_inv_and_inv_mem h3 hw).2)⟩) l
-  refine ⟨i, m768693, j, hjMem7, ne, fun q a => ?_⟩
-  have a1 := t2 i m768693 q fun b => a (b.mul_right _)
+  refine ⟨i, hiMem, j, hjMem7, ne, fun q a => ?_⟩
+  have a1 := t2 i hiMem q fun b => a (b.mul_right _)
   have a2 := t2 j hjMem7 q fun b => a (b.mul_left _)
   have : ∀ i j, ev q (t i) = ev q (toAdelicUnits p (x i ^ mul_supported D.n)) → ev q (t j) = ev q (toAdelicUnits p (x j ^ mul_supported D.n)) →
       LevelBounded 1 (g⁻¹ * (w * ((t i)⁻¹ * t j) * w⁻¹) * g) → densityProperty q 1 (g⁻¹ * (w * toAdelicUnits p ((x i ^ mul_supported D.n)⁻¹ * x j ^ mul_supported D.n) * w⁻¹) * g).1 :=
@@ -203,14 +203,14 @@ theorem card_lattice_classes_le_power {b u} {W : ℕ → IntGL D.n} (bs : Expans
     obtain ⟨x, rfl⟩ := Lower2.scaleParameter k.2.2.2.1
     exact ⟨x, d, k⟩
   choose! x F x1 scaled_C_zero_add_beta_le_C_zero_aux hFactorBound8 hUnitData n_pos using this
-  obtain ⟨i, m768693, j, hjMem7, ne, r⟩ := exists_close_pair_of_separable_powers approximate_nilpotent_ad_exp hModelBound7 h3 h hw hPairs2 (g := toAdelicUnits p g) ⟨⟨b, bs⟩, exceptionRateNNReal, isHom_intMatrixToReal _ hg.1, hDgCond, fun q => conj_bound_of_close hDgCond
+  obtain ⟨i, hiMem, j, hjMem7, ne, r⟩ := exists_close_pair_of_separable_powers approximate_nilpotent_ad_exp hModelBound7 h3 h hw hPairs2 (g := toAdelicUnits p g) ⟨⟨b, bs⟩, exceptionRateNNReal, isHom_intMatrixToReal _ hg.1, hDgCond, fun q => conj_bound_of_close hDgCond
     (congruentMod_iff_entry_bounds.1 (hTagLimit _ hNSqAdmissible.1 hNSqAdmissible.2.2) q).symm (local_bound_of_eq ((mul_assoc _ _ _).trans ((congrArg (_ * ·) ((adelic_map_mul _ _).symm.trans
       ((congrArg _ hCommute25).trans (adelic_map_mul _ _)))).trans ((toAdelicUnits p g).inv_mul_cancel_left _))) (int_matrix_entries_norm_le_one A)), hPairs3.of_dist_le2 (by rw [mul_assoc, ← show toAdelicUnits p g * θ = θ * toAdelicUnits p g from Units.ext cg, inv_mul_cancel_left])⟩
     (K.mem_gen_of_admissible (absHeight_of_lower hg dg.1 (dg.2.2.imp fun _ a => a.elim fun _ => And.left) (coe_units_inv g ▸ dg.2.2.elim fun _ a => a.imp fun _ => And.right))) (MonoidHom.mrange (Int.castRingHom ℚ).mapMatrix) (by rintro _ ⟨A, rfl⟩; exact ⟨_, castIntMatrix_natCast_smul N₁ A⟩) s x F (fun i m =>
       let ⟨hAtZero3, _, A, B, a, b⟩ := hUnitData i m; let k := hQ _ (x1 i m) (scaled_C_zero_add_beta_le_C_zero_aux i m)
       ⟨⟨x1 i m, k.1.1, hAtZero3, fun j m' => k.1.2 _ (x1 j m') (scaled_C_zero_add_beta_le_C_zero_aux j m')⟩, k.2, ⟨A, a⟩, B, coe_units_inv (x i) ▸ b⟩) l
-  replace r := fun (q : PrimesAwayFromP p) (m : q.1.1 ∣ N₁) => r q fun k => q.1.2.not_dvd_one (((hFactorBound8 i m768693).mul_left (hFactorBound8 j hjMem7)).gcd_eq_one ▸ Nat.dvd_gcd k m)
-  exact ne ((n_pos i m768693).trans ((Set.ext fun B => ⟨sub _ _ (fun q m => (r q m).2) B, sub _ _ (fun q m => (r q m).1) B⟩).trans (n_pos j hjMem7).symm))
+  replace r := fun (q : PrimesAwayFromP p) (m : q.1.1 ∣ N₁) => r q fun k => q.1.2.not_dvd_one (((hFactorBound8 i hiMem).mul_left (hFactorBound8 j hjMem7)).gcd_eq_one ▸ Nat.dvd_gcd k m)
+  exact ne ((n_pos i hiMem).trans ((Set.ext fun B => ⟨sub _ _ (fun q m => (r q m).2) B, sub _ _ (fun q m => (r q m).1) B⟩).trans (n_pos j hjMem7).symm))
 
 end
 theorem reduction_from_subgroup_counting (approximate_nilpotent_ad_exp : E.ArithmeticElementsLiftToSiegel) (aut : hasTranslationInvariantSize.FixingEndomorphismProperties) (hRat2 : StabilizerFixesCentralizerModLevel) (reduction_from_matrix_bound : AdjointGenerated) : PureShimuraBounds2.PadicQuantitativeReduction.ReductionFromSubgroupCounting := fun D C p hp e h3 exponent25 c1 c2 finiteness_branch_of_auxiliary_results hModelBound7 left_independent_input_proof grp red one_le_Co inner_frame_apply_eq_matrix_sum

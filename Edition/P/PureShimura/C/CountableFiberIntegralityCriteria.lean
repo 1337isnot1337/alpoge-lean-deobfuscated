@@ -237,17 +237,17 @@ theorem chart2 (c₁ : m₁.χ) (c : m.χ) (k j) : ∀ᶠ b in atTop, ∃ s : Se
     rw [aeval_rename]
     exact (comp_aeval_apply _ (Pi.evalAlgHom AlgNumbers (fun _ => ℂ) y) P).trans (congrArg (aeval · P) (_root_.funext (Sum.forall.2
       ⟨fun i => by simp [a, p, traceOrthogonalCenter, ev_smul_z, ζ, div_eq_inv_mul], fun i => by simp [a, p, traceOrthogonalCenter, ev_smul_z, η, div_eq_inv_mul]⟩)))
-  have f670928 : ∀ y, aeval (p y) (pairMonomial c₁ c) * (S.ζ k y ^ (c₁.1.degree + 1) * S.η j y ^ (c.1.degree + 1)) = G y := fun y => by
+  have hFactorEq : ∀ y, aeval (p y) (pairMonomial c₁ c) * (S.ζ k y ^ (c₁.1.degree + 1) * S.η j y ^ (c.1.degree + 1)) = G y := fun y => by
     obtain ⟨⟨-, u⟩, -, v⟩ := nz y
     simp only [p, hAevalProd, ev_smul_of_homogeneous (m.monomial_homogeneous _), ev_smul_of_homogeneous (m₁.monomial_homogeneous _), ← hGEq, Units.val_inv_eq_inv_val, Units.val_mk0, inv_pow]; field_simp; ring
-  have p0 := fun y => left_ne_zero_of_mul ((f670928 y).trans_ne y.2)
+  have p0 := fun y => left_ne_zero_of_mul ((hFactorEq y).trans_ne y.2)
   obtain ⟨N, r, r1, r2⟩ := exists_nonvanishing_denominators a (S.eval2 (fun y => ⟨_, _, _, rfl⟩) hAevalRename2 (fun y => mul_inv_cancel₀ (p0 y)) fun y => div_self (nz y).2.2)
   have hPowMem20 := aeval_mul_pow_mem_of_denominators g (a := a) fun i => by
     rcases i with i | _ | i
     · exact ⟨_, mul_mem (mul_mem (S.h₀ (m₁.degree_le_of_bounded_shear c₁)) (S.h₀ (m₁.z i))) (mul_mem (S.h (m.degree_le_of_bounded_shear c)) (S.h (m.z j))), fun y => by
         rw [← hGEq, mul_right_comm, mul_assoc _ (S.ζ _ _)]; exact congrArg (_ * · * _) (mul_div_cancel₀ _ (nz y).1.2)⟩
     · exact ⟨_, mul_mem (pow_mem (S.h₀ (m₁.z k)) (c₁.1.degree + 1)) (pow_mem (S.h (m.z j)) (c.1.degree + 1)), fun y =>
-        (mul_inv_eq_iff_eq_mul₀ (p0 y)).2 ((f670928 y).symm.trans (mul_comm _ _))⟩
+        (mul_inv_eq_iff_eq_mul₀ (p0 y)).2 ((hFactorEq y).symm.trans (mul_comm _ _))⟩
     · exact ⟨_, mul_mem (mul_mem (S.h₀ (m₁.degree_le_of_bounded_shear c₁)) (S.h₀ (m₁.z k))) (mul_mem (S.h (m.degree_le_of_bounded_shear c)) (S.h (m.z i))), fun y => by
         rw [← hGEq, mul_assoc, mul_assoc _ (S.η _ _)]; exact congrArg (fun t => _ * (_ * t)) (mul_div_cancel₀ _ (nz y).2.2)⟩
   filter_upwards [eventually_all.2 fun l => eventually_all.2 fun i => S.one2 g n (fun y z => (nz ⟨y, z⟩).1.2) (hPowMem20 _) (r2 l (some i))] with b q

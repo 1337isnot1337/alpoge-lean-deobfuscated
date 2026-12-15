@@ -87,7 +87,7 @@ theorem normalized_inputs_for_large_primes : LatticeModel.GoodReductionFromSteps
   have hPlaceData := mem_ring E γ
   have hMappedData := (degreeFactor_extension E γ).map F.subtype
   have φ := isUniformizer_of_dvr E.basics2.2.1
-  have m768693 : ∀ i, |e.H.wt i ⬝ᵥ e.μ| ≤ 1 := fun i => abs_le.2 (by have := e.hH.2.2 i; have := (e.s.w i).2; omega)
+  have hWtDotLeOne : ∀ i, |e.H.wt i ⬝ᵥ e.μ| ≤ 1 := fun i => abs_le.2 (by have := e.hH.2.2 i; have := (e.s.w i).2; omega)
   have cc : ∀ g, e.C g = (g.map E.ι).map F.subtype := fun g => Matrix.ext fun _ _ => (baseIndicator _).symm
   obtain ⟨r1, r2, hRelEq⟩ := inv_mem_and_mul_inv_eq_one hRightData hRelZero
   obtain ⟨t', -, t2⟩ := SecondAuxIndex.T_le_units t1
@@ -100,7 +100,7 @@ theorem normalized_inputs_for_large_primes : LatticeModel.GoodReductionFromSteps
     have := mul_mem (mul_mem hRelZero (SecondAuxIndex.T_le_G (hConjMemT j a))) r1
     rwa [mul_assoc rhoPrime⁻¹, mul_mul_cancel_left r2, mul_assoc _ rhoPrime, r2, mul_one] at this)
   have bs : b.map E.σ = b := ternaryWeights.symm ▸ it.1
-  obtain ⟨h, h1, ⟨k, k1_2, k2⟩, s1, s2, hCoAux, w, n1, y, theta_mem_projective_cone, y2, hDimSplit⟩ := co Λ p ε _ _ E e.μ b rhoPrime (by omega) m768693 (by
+  obtain ⟨h, h1, ⟨k, k1_2, k2⟩, s1, s2, hCoAux, w, n1, y, theta_mem_projective_cone, y2, hDimSplit⟩ := co Λ p ε _ _ E e.μ b rhoPrime (by omega) hWtDotLeOne (by
     have := hBData.2
     rwa [inv_one, one_mul, Matrix.map_one _ (map_zero _) (map_one _), mul_one, ← hWidthBound, ← hTwoMulDistLe] at this) bs hRelZero (hConjMemT b it) nn
   obtain ⟨h2, h3, h4⟩ := inv_mem_and_mul_inv_eq_one hLeftData h1
@@ -163,7 +163,7 @@ theorem normalized_inputs_for_large_primes : LatticeModel.GoodReductionFromSteps
     rw [← mul_one (_ * z'), ← tensorPow_mul_neg (H := e.H) e.μ E.ϖ, ← mul_assoc, mul_assoc _ z', hTwoMulDistLe, ← hInvMem36, ← hTwoMulDistLe, ← ternaryWeights, Matrix.map_mul,
       Matrix.mul_inv_rev, mul_assoc _ b, ← mul_assoc b, k2]
     simp only [mul_assoc, mul_mul_cancel_left hG2Eq, mul_mul_cancel_left hKLeftEq, mul_mul_cancel_left (inv_mem_and_mul_inv_eq_one hLeftData hOneLeZ2).2.1]
-  obtain ⟨Z, l1, hZSpec, hRoutingCountLe⟩ := lo Λ e.μ m768693 F E.O E.v E.basics2.2.1 ((exists_right_inv_of_isUnit ((u c2 (by omega)).map (integralInclusion E))).imp fun _ f =>
+  obtain ⟨Z, l1, hZSpec, hRoutingCountLe⟩ := lo Λ e.μ hWtDotLeOne F E.O E.v E.basics2.2.1 ((exists_right_inv_of_isUnit ((u c2 (by omega)).map (integralInclusion E))).imp fun _ f =>
     ⟨f.1, by simpa [mul_comm] using f.2⟩) _ (mul_mem hTripleLeQuadruple hInvEq6) fun i j f => by
       have a1 := mem_entrywise_iff.1 ((decay_iff_approx_one.1 y2).powAct (G_mem_entrywise hPlaceData hTripleLeQuadruple) (G_mem_entrywise hPlaceData hInvEq6)) i j
       have a2 := (E.int _).2 (mul_mem (SecondAuxIndex.G_entries_mem γ.d.two (hConjEq ▸ mul_mem (mul_mem (G_mono le_top kLeft) hOneLeZ2) dvd_of_hat_eq_zero) i j)

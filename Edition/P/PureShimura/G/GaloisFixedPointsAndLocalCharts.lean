@@ -37,8 +37,8 @@ structure consistentBlockSum (C : D.ThetaFamilyData) (o : TorsionExponents T D) 
   pt : ∀ x, inSomeLocalChart v C (o.pr x) ↔ ∃ t : ℂˣ, m.CoordinateFamily v.V (t • x)
   size2 : ∀ N j : ℕ, N.Coprime p → ∃ A, Enumerates2 v o (3 * N) j A ∧ logT m A ∧ (j = 0 → N ∈ coprimeLevelSet D.n p → ¬ p ∣ A.relIndex m.Γ) ∧
     ∀ (d : ℕ) η A', d.Coprime p → IsBoundedIsogeny D D d (o.mat η) → Enumerates2 v o (3 * N * d ^ 2) j A' → A' ≤ powAct η A
-theorem exists_consistentBlockSum_bounded (f670928 : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (exists_model_with_given_periods : ModelChartReductionBridge) (size2 : CongruenceSubgroupLevelData) (mk : GaloisActionLevelCongruence) (is : Is o 1 C 3 m) :
-    ∃ E, HasBoundedProjectiveCoords fun _ v => consistentBlockSum C o m E v := let ⟨E, P, h⟩ := consequence_of_common_and_shared f670928 e2 eq_zero_of_posDef_conj D
+theorem exists_consistentBlockSum_bounded (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) (eq_zero_of_posDef_conj : LinearGroup.CorrespondenceCommutesWithCentralizer) (exists_model_with_given_periods : ModelChartReductionBridge) (size2 : CongruenceSubgroupLevelData) (mk : GaloisActionLevelCongruence) (is : Is o 1 C 3 m) :
+    ∃ E, HasBoundedProjectiveCoords fun _ v => consistentBlockSum C o m E v := let ⟨E, P, h⟩ := consequence_of_common_and_shared hIdempotentExists e2 eq_zero_of_posDef_conj D
   ⟨E, valData_mono_imp (valData_and (valData_and (valData_and h (valData_of_large_primes (large_primes_valid_act D.n three_pos))) (exists_model_with_given_periods D C 3 T o m three_pos dvd_rfl is).2)
     (valData_and (size2 D C 3 T o m three_pos dvd_rfl is).2.1 (mk D C 3 T o m three_pos dvd_rfl is))) fun _ _ _ ⟨⟨⟨a, b⟩, c⟩, d, e⟩ =>
       ⟨is, P, a, c.1, b, e, fun N j A r s t => (c.2.2.2.2 N j A r s t).imp_right And.left, c.2.1, d⟩⟩
@@ -118,11 +118,11 @@ theorem formallyUnramified_finiteType_of_generators (inj : GoodPointStatement) (
 theorem valData_preserves_relation {S : Scheme2} (al : normProduct.GoodReductionAndHeckeBounds S) (D : Datum2) :
     HasBoundedProjectiveCoords fun _ v => ∀ d α y, IsBoundedIsogeny D D d α → inSomeLocalChart v (S.C D) y → inSomeLocalChart v (S.C D) (translateWitt α y) :=
   (al D D).imp fun _ h => ⟨h.1, fun p a b V _ l => (h.2 p a b ⟨V, l⟩).2.1⟩
-theorem local_galois_assembly (f670928 : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) : SplitPrimeHeckeAssembly := by
+theorem local_galois_assembly (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) : SplitPrimeHeckeAssembly := by
   intro _ eq_zero_of_posDef_conj hAuxLemma hHelperLemma hExtraLemma _ inj _ framework_mem_of_intertwine exists_good_translate_holds period_matrices_of_integral_pairing exists_model_with_given_periods fieldInput2 toPoint2 progression2 size2 mk rec mulVec_mem2 levelSubgroupEtaleReduction_holds S al D c 𝔱 hundred_le_lam
   obtain ⟨T, o, m, is⟩ := expTower hAuxLemma (S.C D)
   obtain ⟨x, rfl, r⟩ := (exists_model_with_given_periods D _ 3 T o m three_pos dvd_rfl is).1 c (progression2 D c 𝔱 hundred_le_lam).1
-  obtain ⟨E, ev⟩ := exists_consistentBlockSum_bounded f670928 e2 eq_zero_of_posDef_conj exists_model_with_given_periods size2 mk is
+  obtain ⟨E, ev⟩ := exists_consistentBlockSum_bounded hIdempotentExists e2 eq_zero_of_posDef_conj exists_model_with_given_periods size2 mk is
   have h := valData_and (valData_and ev (valData_of_large_primes ((hExtraLemma T m m).2 x r))) (bounded_coords_of_special_point fieldInput2 toPoint2 is r (progression2 D _ 𝔱 hundred_le_lam).1).1
   obtain ⟨⟨r1, r2⟩, -⟩ := rec D (S.C D) _ 𝔱 ⟨S⟩ hundred_le_lam
   refine ⟨valData_mono_imp (valData_and h r1) ?_, splitData_mono_imp (splitData_and (splitData_and r2 (levelSubgroupEtaleReduction_holds S al D _ 𝔱 3 T o m hundred_le_lam three_pos dvd_rfl is))
@@ -157,10 +157,10 @@ theorem exists_gamma_translate_on (exists_good_translate_holds : exists_translat
   obtain ⟨g, a, on⟩ := exists_good_translate_holds T m V p G w W _ (m.inf_iInf_mem_open B b1) x pt
   obtain ⟨t, e⟩ := QuotientGroup.mk_out_eq_mul (A.subgroupOf m.Γ) ⟨g, a⟩⁻¹
   exact b2 (⟨g, a⟩⁻¹ : m.Γ) t.1.1 t.2 (by simpa [e] using on_mono2 (inf_le_right.trans (iInf_le B _)) on)
-theorem final_reduction_assembly (f670928 : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) : LocalLiftFrameAssembly := by
+theorem final_reduction_assembly (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) : LocalLiftFrameAssembly := by
   rintro _ eq_zero_of_posDef_conj _ _ _ _ exists_good_translate_holds period_matrices_of_integral_pairing exists_model_with_given_periods fieldInput2 toPoint2 progression2 size2 mk rec levelSubgroupEtaleReduction_holds S al D c 𝔱 _ T o m hundred_le_lam M0 hMInput is rfl
   obtain ⟨x₀, rfl, r⟩ := (exists_model_with_given_periods D _ 3 T o m M0 hMInput is).1 c (progression2 D c 𝔱 hundred_le_lam).1
-  obtain ⟨E, ev⟩ := exists_consistentBlockSum_bounded f670928 e2 eq_zero_of_posDef_conj exists_model_with_given_periods size2 mk is
+  obtain ⟨E, ev⟩ := exists_consistentBlockSum_bounded hIdempotentExists e2 eq_zero_of_posDef_conj exists_model_with_given_periods size2 mk is
   refine splitData_mono_imp (splitData_and (splitData_and (rec D (S.C D) _ 𝔱 ⟨S⟩ hundred_le_lam).1.2 (levelSubgroupEtaleReduction_holds S al D _ 𝔱 3 T o m hundred_le_lam M0 hMInput is))
     (splitData_and (valData_to_split ev) (bounded_coords_of_special_point fieldInput2 toPoint2 is r (progression2 D _ 𝔱 hundred_le_lam).1).2)) ?_
   rintro p v hp ⟨⟨rc, intervalProjection2⟩, ev, fx⟩ s δ Φ x I τ w y ty hYAux hOneLeZ2 B W pt h

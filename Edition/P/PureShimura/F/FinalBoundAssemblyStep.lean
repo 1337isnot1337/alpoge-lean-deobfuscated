@@ -14,9 +14,9 @@ open EntrywiseAnalyticAt (domainActionMatrix)
 open EntrywiseAnalyticAt.P (E relMatrix chart_single_step_contraction chart2 integral_automorph_props arithmeticAction_mem_of_terms base_point_mem_domain)
 variable {D : Datum2} (K : LocalAlgebraicChart D) {x y : Vec2 D.n ℝ} {f : ComplexFunction2 D} {k m r : ℕ} {S : Set (Vec2 D.n ℝ)} {s : ℂ}
 
-theorem lam (it : ChartAnalyticityLaws) (hSum8 : ConjugationDataLaws) (f670928 : AlgebraicIdempotentExists) (hyPolar : AdaptedProfileScheme) (pf : ValuationLowerBound2) (logDetDefect : BoundedGenericLift2) (sp : ModelTransitionBounds) (un : PolyGrowthCongruentIsUnipotent) : existsGoodWronskianScalar := by
+theorem lam (it : ChartAnalyticityLaws) (hSum8 : ConjugationDataLaws) (hIdempotentExists : AlgebraicIdempotentExists) (hyPolar : AdaptedProfileScheme) (pf : ValuationLowerBound2) (logDetDefect : BoundedGenericLift2) (sp : ModelTransitionBounds) (un : PolyGrowthCongruentIsUnipotent) : existsGoodWronskianScalar := by
   intro D K k r θ bs σ θ' h
-  obtain ⟨e, he, -⟩ := f670928 D
+  obtain ⟨e, he, -⟩ := hIdempotentExists D
   have u : ∀ x d d', FieldInequalityAt K k θ θ' σ x d → FieldInequalityAt K k θ θ' σ x d' → K.lam d ^ k = K.lam d' ^ k := fun x d d' a b =>
     (un D K k r θ bs e d' d θ' he b.2.2 (a.1.trans b.1.symm) (a.2.1.trans b.2.1.symm) a.2.2).1
   have J := fun c => (hSum8 D K c).2.2.2.1

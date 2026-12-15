@@ -78,10 +78,10 @@ theorem exists_transition_compatible (idealUnit : PureShimura2.N.domainAutomorph
   have am' : ∀ x, (P'.ad φ' x).map ψ = P'.ad (ψ.comp φ') (ψ ∘ x) := structureCombination_map ψ _
   have hMulVecComm : ∀ x, ePrime *ᵥ Y *ᵥ (ψ ∘ x) = ψ ∘ (e *ᵥ x) := fun x => by
     rw [mulVec_mulVec, he, Matrix.mul_assoc, hY, mul_one, comp_mulVec4]
-  have m768693 : ∀ {ι κ : Type} {S T : Matrix ι κ F}, S.map ψ = T.map ψ → S = T := fun h => map_injective inj h
+  have hMapInj : ∀ {ι κ : Type} {S T : Matrix ι κ F}, S.map ψ = T.map ψ → S = T := fun h => map_injective inj h
   refine ⟨e, ⟨fun i => ⟨fun a => inj ((s i _).trans ((re.co i).2.1 a).symm), fun a => inj ?_⟩, ⟨.of_mul_eq_one e'
-    (m768693 (eq_of_mul_right_inverse hY' ?_)), fun x => m768693 (eq_of_mul_right_inverse hY ?_)⟩, inj.comp_left ?_, fun i => m768693 (eq_of_mul_right_inverse hY ?_),
-    m768693 (eq_of_mul_right_inverse hY (Matrix.ext fun b => congrFun ?_))⟩, he⟩
+    (hMapInj (eq_of_mul_right_inverse hY' ?_)), fun x => hMapInj (eq_of_mul_right_inverse hY ?_)⟩, inj.comp_left ?_, fun i => hMapInj (eq_of_mul_right_inverse hY ?_),
+    hMapInj (eq_of_mul_right_inverse hY (Matrix.ext fun b => congrFun ?_))⟩, he⟩
   · rw [s, derivation_expand_in_frame c' c, map_sum]
     exact sum_congr rfl fun j _ => ((map_mul _ _ _).trans (congrArg₂ _ (t i j) ((complexRe.co j).2.1 a))).symm
   · rw [Matrix.map_mul, Matrix.mul_assoc, ← hESpec, ← he, Matrix.map_one _ (map_zero _) (map_one _), Matrix.one_mul]

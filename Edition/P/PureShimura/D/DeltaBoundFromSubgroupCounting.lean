@@ -74,7 +74,7 @@ theorem deltaBound_from_counting (approximate_nilpotent_ad_exp : E.ArithmeticEle
     rwa [map_smul, aeval_X, Rat.smul_def, Rat.cast_pow, Rat.cast_natCast, ← Nat.cast_pow] at this⟩
   obtain ⟨N₁, n0, hN⟩ := hasTranslationInvariantSize.den s
   replace hFactorialBound := fun Q hQBound => hFactorialBound p _ ((1 * p) ^ slotLabels) Q δ s finiteness_branch_of_auxiliary_results (pow_pos hp.out.pos c₁) (by positivity) hQBound iR fun t y F a l => by
-    obtain ⟨i, m768693, j, hjSpec, ne, k⟩ := exists_close_pair_of_separable_powers approximate_nilpotent_ad_exp admissibleComp h3 leftIndependent wK.1 hwKAux (g := w) (N₁ := N₁) ⟨⟨b, bs⟩, hOneMem, hwSpec, ((denominator_bound_of_rat (α := 1) (denominatorBound_of_heightData (K.admissible_one2 n0))).mul hwKAux).of_dist_le2
+    obtain ⟨i, hiSpec, j, hjSpec, ne, k⟩ := exists_close_pair_of_separable_powers approximate_nilpotent_ad_exp admissibleComp h3 leftIndependent wK.1 hwKAux (g := w) (N₁ := N₁) ⟨⟨b, bs⟩, hOneMem, hwSpec, ((denominator_bound_of_rat (α := 1) (denominatorBound_of_heightData (K.admissible_one2 n0))).mul hwKAux).of_dist_le2
       (by rw [map_one, one_mul]), fun q => (denominator_one_iff_local_bounds.1 ((hwKAux.inv2.mul (integral_of_mem_level_three bs.2.2.2.1)).mul hwKAux) q).1, (hwKAux.inv2.mul hwKAux).of_dist_le2 (by rw [mul_one])⟩ wK.1 (integralMatrixMonoid δ)
       (by rintro _ ⟨y, hy, rfl⟩; exact (hN y fun b m => Submonoid.mem_iInf.1 hy ⟨b, rightMulAction2.2 m⟩).imp fun _ => Eq.symm) t y F (fun i m =>
         let ⟨⟨hIsometryId, P, a', b⟩, c⟩ := a i m; ⟨⟨b ▸ (mp P a').1.2.2, (aut D x hIgnore.tor.1.1 _ (b ▸ (mp P a').1.2.2.1)
@@ -82,7 +82,7 @@ theorem deltaBound_from_counting (approximate_nilpotent_ad_exp : E.ArithmeticEle
           let ⟨⟨_, P', _, b'⟩, _⟩ := a j m'
           (show Commute (y j) (y i) from Units.ext (show (y j).1 * (y i).1 = (y i).1 * (y j).1 by
             rw [b, b', ← map_mul, mul_comm, map_mul])).map (toAdelicUnits p)⟩, cm _ (b ▸ aeval_mem_adjoin_singleton _ _), c⟩) l
-    exact ⟨i, m768693, j, hjSpec, ne, fun q a => (by group : w⁻¹ * (w * toAdelicUnits p ((y i ^ mul_supported D.n)⁻¹ * y j ^ mul_supported D.n) * w⁻¹) * w = toAdelicUnits p ((y i ^ mul_supported D.n)⁻¹ * y j ^ mul_supported D.n)) ▸ (k q a).1⟩
+    exact ⟨i, hiSpec, j, hjSpec, ne, fun q a => (by group : w⁻¹ * (w * toAdelicUnits p ((y i ^ mul_supported D.n)⁻¹ * y j ^ mul_supported D.n) * w⁻¹) * w = toAdelicUnits p ((y i ^ mul_supported D.n)⁻¹ * y j ^ mul_supported D.n)) ▸ (k q a).1⟩
   obtain ⟨F, Δ, a1, -, a2, a3, hFSpec, hDeltaSpec⟩ := hFactorialBound p (by omega)
   obtain ⟨F', Δ', -, hScaledLe, -, hFirstCardLe, hConstructionCost, hFirstSizeLe⟩ := hFactorialBound (p * F) (by nlinarith)
   have k : ∀ o ∈ integralMatrixMonoid δ, ∃ j, ∀ i, ∃ A, queryKey A = ((Δ * Δ' * p ^ (j + i) : ℕ) : ℚ) • o := fun o m => by

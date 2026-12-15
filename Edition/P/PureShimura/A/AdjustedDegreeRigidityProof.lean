@@ -21,7 +21,7 @@ open MvPolynomial (X)
 open Ideal (mem_span_singleton)
 variable {D : Datum2} {𝒞 : D.ThetaFamilyData} {p : ℕ} [Fact p.Prime] {e : Environment D 𝒞 p} {M L L' : ℕ} {α : SquareMatrix D.n ℚ} {κ : SquareMatrix D.n (HasBoundedProjectiveCoords p)}
   {y : Vec2 D.n ℝ} {γ : IntGL D.n}
-theorem adjusted_degree_rigidity (f670928 : EtaleDiagonalIdempotent) : AdjustedDegreeRigidity := PureShimura2.LatticeModel.forAllLargePrimesEnv.up ( forAllLargePrimesEnv_of_forall fun D 𝒞 p _ e _ h3 M c a m A _ j pa κ k => by
+theorem adjusted_degree_rigidity (hEtaleIdempotent : EtaleDiagonalIdempotent) : AdjustedDegreeRigidity := PureShimura2.LatticeModel.forAllLargePrimesEnv.up ( forAllLargePrimesEnv_of_forall fun D 𝒞 p _ e _ h3 M c a m A _ j pa κ k => by
   have l : 3 ∣ 3 * M := dvd_mul_right _ _
   refine ⟨fun b _ x x' g i f i' f' P o o' r r' => sub_eq_zero.1 (eq_zero_of_dvd_all_pow pa fun n => ?_), ?_⟩
   · have := P n (X (.inl (f r)) * X (.inr (.inl (f' r'))) - X (.inl (f r')) * X (.inr (.inl (f' r)))) fun α y ξ baseHom2 Γ _ t => by
@@ -29,7 +29,7 @@ theorem adjusted_degree_rigidity (f670928 : EtaleDiagonalIdempotent) : AdjustedD
       obtain ⟨-, -, E, E', u, u', -⟩ := t
       simp [val, cross_ratio_eq g o o' u (mulVec_castInt_eq γ y ▸ u') r r']
     simpa [val] using this
-  obtain ⟨n, u, u', h, s⟩ := exists_partition_dichotomy f670928 h3 c m
+  obtain ⟨n, u, u', h, s⟩ := exists_partition_dichotomy hEtaleIdempotent h3 c m
   refine ⟨n, u, u', h, fun x x' g P v _ => ?_⟩
   have key : ∀ G, (∀ ξ, congruentModAwayFromP (3 * M) κ 1 → val e a a e.ι ξ ξ 1 G = 0) → val e a a j x x' g G = 0 := fun G w => eq_zero_of_dvd_all_pow pa fun i => by
     have q : ∀ (B : Type) [CommRing B] (j : e.W →+* B) x x' g, val e a a j x x' g

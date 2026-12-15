@@ -47,13 +47,13 @@ theorem exists_universal_chart (quarterMin : AdmissibleExtension) (w : IsPadicHe
     fun l => by simpa using DFunLike.congr_fun h3 (X l), fun A _ j ξ c => ?_⟩
   obtain ⟨z, ⟨a, b⟩, -⟩ := h4 A (eval₂Hom j (ξ ∘ t)) ξ c (comp_intEvalHom_eq_of_forall (by simp))
   exact ⟨z, b, RingHom.ext fun r => (DFunLike.congr_fun a _).trans (eval₂Hom_C _ _ r)⟩
-theorem pow_dvd_eval_of_forall (el : liftingProperty) (f670928 : EtaleDiagonalIdempotent) (cl : SubgroupClosureAndRationality) (w : IsPadicHenselRing p W) (h : TorsionApproximation p R) {t : Fin m → R} (intervalProjection2 : isEtaleModP p (seq2 t)) {U : degreeFactor2 p W m} {x : R →+* U.S}
+theorem pow_dvd_eval_of_forall (el : liftingProperty) (hEtaleIdempotent : EtaleDiagonalIdempotent) (cl : SubgroupClosureAndRationality) (w : IsPadicHenselRing p W) (h : TorsionApproximation p R) {t : Fin m → R} (intervalProjection2 : isEtaleModP p (seq2 t)) {U : degreeFactor2 p W m} {x : R →+* U.S}
     (guardedPhi : ∀ i, x (t i) = U.t i) (o : TorsionApproximation p O) (k : (pIdeal p O).IsMaximal) (y : U.S →+* O) (v : κ' → O) (𝒪 : Set ((R →+* W) × (κ' → W))) (i : ℕ)
     (H : ∀ f : MvPolynomial (R ⊕ κ') W, (∀ o ∈ 𝒪, (p : W) ^ i ∣ f.eval₂ (.id W) (Sum.elim o.1 o.2)) →
       (p : O) ^ i ∣ f.eval₂ (y.comp U.j) (Sum.elim (y.comp x) v)) (F : MvPolynomial κ' U.S)
     (hF : ∀ o ∈ 𝒪, ∀ z ∈ U.coefficientSpace, z.comp x = o.1 → (p : W) ^ i ∣ F.eval₂ z o.2) : (p : O) ^ i ∣ F.eval₂ y v := by
   obtain ⟨f, f1, f2⟩ := id intervalProjection2
-  obtain ⟨n, a, b, e1, e2⟩ := f670928 _ _ f f1
+  obtain ⟨n, a, b, e1, e2⟩ := hEtaleIdempotent _ _ f f1
   choose s hs using mk_surjective (I := pIdeal p R)
   have ev : ∀ (T : Type) [CommRing T] (z : U.S →+* T) (ξ : R → T) (u : κ' → T),
       ((∑ l, C (x (s (a l))) * X (.inl (s (b l)))) ^ i * rename Sum.inr F).eval₂ z (Sum.elim ξ u) =
@@ -97,7 +97,7 @@ theorem pow_dvd_val_of_witnesses {E₀} {a a' : LevelStructure2 e (3 * M)} (r : 
       (p : e.W) ^ i ∣ val e a a' (.id _) ξ baseHom2 Γ' f) : (p : A) ^ i ∣ val e a a' j x x' Γ f := P i f fun α y _ _ _ o t => by
   obtain ⟨-, ξ, baseHom2, _, _, _, _, -, rfl, rfl, -, rfl, -⟩ := properties_of_split_gadget r c h h' o t
   exact (pow_dvd_map e.ι (k α y _ _ _ o t)).trans (map_val9 _ _ _ _ _ f).dvd
-theorem congruence_transfer_of_inputs (w : boundedFiberWitnesses) (el : liftingProperty) (f670928 : EtaleDiagonalIdempotent) (cl : SubgroupClosureAndRationality) (quarterMin : AdmissibleExtension) (mem_roots_map_of_eval_eq_zero : ExistsRigidFrame) (intervalProjection2 : OverMapsModPEtale) (up : UniformizationStatement3) : congruenceTransferAlongCovers :=
+theorem congruence_transfer_of_inputs (w : boundedFiberWitnesses) (el : liftingProperty) (hEtaleIdempotent : EtaleDiagonalIdempotent) (cl : SubgroupClosureAndRationality) (quarterMin : AdmissibleExtension) (mem_roots_map_of_eval_eq_zero : ExistsRigidFrame) (intervalProjection2 : OverMapsModPEtale) (up : UniformizationStatement3) : congruenceTransferAlongCovers :=
   forAllLargePrime_bind mem_roots_map_of_eval_eq_zero <| forAllLargePrime_bind intervalProjection2 <| forAllLargePrime_bind up <| of_forall_large_prime fun D 𝒞 p _ e _ h3 _ up _ intervalProjection2 _ ⟨E₀, mem_roots_map_of_eval_eq_zero⟩ M hMPos11 a m O _ j φ ⟨o, _, _, k⟩ N a' m' c hc η g κ x _ x' Γ valuation_condition_algebraic_iff _ _ _ P i f h => by
   obtain ⟨U, x₀, t₀, u⟩ := exists_universal_chart quarterMin (exists_rat_point_near w e.toLoc) ⟨a'.eq_one_of_pow_eq_one_of_reduction, a'.torsion_bound_of_projection_inputs⟩ (etale_of_level a')
   obtain ⟨y₀, hy0, rfl⟩ := u O j (x'.comp η) o.2
@@ -111,7 +111,7 @@ theorem congruence_transfer_of_inputs (w : boundedFiberWitnesses) (el : liftingP
       rintro (_ | _ | _) <;> simp [Matrix.mul_apply])))
   have hInvCancel : ∀ (T : Type) [CommRing T] (z : c.R →+* T) (s : GL (Fin e.s.N) c.R) (Δ : SquareMatrix e.s.N T), s⁻¹.1.map z * (s.1.map z * Δ) = Δ :=
     fun T _ z s Δ => by rw [← mul_assoc, ← Matrix.map_mul, Units.inv_mul, Matrix.map_one _ (map_zero z) (map_one z), one_mul]
-  have := pow_dvd_eval_of_forall el f670928 cl (exists_rat_point_near w e.toLoc) ⟨a'.eq_one_of_pow_eq_one_of_reduction, a'.torsion_bound_of_projection_inputs⟩ (etale_of_level a') (U := U.up ι h1 h2) (x := ζ.comp η)
+  have := pow_dvd_eval_of_forall el hEtaleIdempotent cl (exists_rat_point_near w e.toLoc) ⟨a'.eq_one_of_pow_eq_one_of_reduction, a'.torsion_bound_of_projection_inputs⟩ (etale_of_level a') (U := U.up ι h1 h2) (x := ζ.comp η)
     (fun l => (DFunLike.congr_fun h4 _).trans (congrArg ι (t₀ l))) o k y (Sum.elim x fun l : Fin e.s.N × Fin e.s.N => (g.1.map (y.comp ζ) * Γ) l.1 l.2)
     {s | ∃ α r, ∃ (ξ : a.R →+* e.W) (Δ : SquareMatrix e.s.N e.W), s.2 = Sum.elim ξ (fun l : Fin e.s.N × Fin e.s.N => Δ l.1 l.2) ∧ IsInvariantFamily e N α r ∧
       IsSplitGadget e N a a' κ α r (e.ι.comp ξ) (e.ι.comp s.1) (Δ.map e.ι)} i (fun F q => by
@@ -130,7 +130,7 @@ theorem congruence_transfer_of_inputs (w : boundedFiberWitnesses) (el : liftingP
 
 def AdjustedImpliesPairConsistency2 : Prop := forAllLargePrimeData fun {_ _ p _} e _ => ForAllCoprimeLevels e fun {L} a => ∀ a' ∈ e.𝒜 L, ∀ N κ (O : Type) [CommRing O] (j : e.W →+* O) x x' Γ,
   TorsionApproximation p O → (pIdeal p O).IsMaximal → exponentialTransportMatrix e N a a' κ j x x' Γ → pairConsistencyIndicator e a j x
-theorem adjusted_implies_pair_consistency (w : boundedFiberWitnesses) (el : liftingProperty) (f670928 : EtaleDiagonalIdempotent) (cl : SubgroupClosureAndRationality) (quarterMin : AdmissibleExtension) (auxInput5 : ThetaTruncationEstimates) (mem_roots_map_of_eval_eq_zero : ExistsRigidFrame) (nb : RepSubgroupConjAndIndex) : AdjustedImpliesPairConsistency2 :=
+theorem adjusted_implies_pair_consistency (w : boundedFiberWitnesses) (el : liftingProperty) (hEtaleIdempotent : EtaleDiagonalIdempotent) (cl : SubgroupClosureAndRationality) (quarterMin : AdmissibleExtension) (auxInput5 : ThetaTruncationEstimates) (mem_roots_map_of_eval_eq_zero : ExistsRigidFrame) (nb : RepSubgroupConjAndIndex) : AdjustedImpliesPairConsistency2 :=
   forAllLargePrime_bind mem_roots_map_of_eval_eq_zero <| forAllLargePrime_bind nb <| of_forall_large_prime fun D 𝒞 p _ e _ h3 _ nb _ ⟨E₀, mem_roots_map_of_eval_eq_zero⟩ M hMPos11 a m a' m' N κ O _ j x x' Γ o k P => by
   obtain ⟨U, x₀, t₀, u⟩ := exists_universal_chart quarterMin (exists_rat_point_near w e.toLoc) ⟨a.eq_one_of_pow_eq_one_of_reduction, a.torsion_bound_of_projection_inputs⟩ (etale_of_level a)
   obtain ⟨y₀, rfl, rfl⟩ := u O j x o.2
@@ -138,7 +138,7 @@ theorem adjusted_implies_pair_consistency (w : boundedFiberWitnesses) (el : lift
   rw [h1.comp_j_eq] at P ⊢
   by_contra n
   refine k.ne_top ((Ideal.eq_top_iff_one _).2 (mem_span_singleton.2 ?_))
-  simpa using pow_dvd_eval_of_forall el f670928 cl (exists_rat_point_near w e.toLoc) ⟨a.eq_one_of_pow_eq_one_of_reduction, a.torsion_bound_of_projection_inputs⟩ (etale_of_level a) (x := π.comp x₀) (fun l => (congrArg π (t₀ l)).trans (h1.2 l)) o k y _
+  simpa using pow_dvd_eval_of_forall el hEtaleIdempotent cl (exists_rat_point_near w e.toLoc) ⟨a.eq_one_of_pow_eq_one_of_reduction, a.torsion_bound_of_projection_inputs⟩ (etale_of_level a) (x := π.comp x₀) (fun l => (congrArg π (t₀ l)).trans (h1.2 l)) o k y _
     {s | ∃ r E, a.On2 (e.ι.comp s.1) r E} 1 (fun F q => pow_dvd_val_of_witnesses mem_roots_map_of_eval_eq_zero hMPos11 m m' P 1 F fun α r ξ baseHom2 Δ _ ⟨_, _, E, _, t, _⟩ => q (ξ, _) ⟨r, E, t⟩) 1
     fun s ⟨r, E, t⟩ z q v => (n ⟨_, r, E, t, fun c d => by
       obtain ⟨b, hb⟩ := ((nb M hMPos11 a m).1 c d).2 V.S V.j (π.comp x₀) V.pad h2

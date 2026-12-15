@@ -24,13 +24,13 @@ theorem admissible_of_injective_and_span (inj : Function.Injective φ) (ok : P'.
     (hNormSmul : ∀ i, Pi.single i 1 ∈ Submodule.span A {r | ∃ w b, r = P.jets w b}) : P.withinBounds := by
   have hUpConsequence := jets_map_eq up
   obtain ⟨u1, hLeMul3, hTripleDiffZero, -, hLast8⟩ := up
-  have m768693 : Function.Injective (φ.mapMatrix (m := Fin N)) := map_injective inj
+  have hMapMatrixInj : Function.Injective (φ.mapMatrix (m := Fin N)) := map_injective inj
   have hMapDerivComm : ∀ i (M : SquareMatrix N A), (M.map (P.d i)).map φ = (M.map φ).map (P'.d i) := fun i M =>
     Matrix.ext fun _ _ => ((hLast8 i).2.2 _).symm
   have ac : ∀ x, (continuous_ad P.c x).map φ = continuous_ad P'.c (φ ∘ x) := fun x => by rw [structureCombination_map, funext hTripleDiffZero]
   have g := fun i => (hLast8 i).2.1.symm
-  refine ⟨fun i j => ⟨inj ?_, fun a => inj ?_⟩, ⟨fun i j k => inj ?_, fun i j => m768693 ?_⟩, ⟨m768693 ?_, map_injective inj ?_⟩,
-    fun i j => m768693 ?_, fun i j => m768693 ?_, fun i b => inj ?_, eq_top_iff.2 fun v _ => pi_eq_sum_univ' v ▸
+  refine ⟨fun i j => ⟨inj ?_, fun a => inj ?_⟩, ⟨fun i j k => inj ?_, fun i j => hMapMatrixInj ?_⟩, ⟨hMapMatrixInj ?_, map_injective inj ?_⟩,
+    fun i j => hMapMatrixInj ?_, fun i j => hMapMatrixInj ?_, fun i b => inj ?_, eq_top_iff.2 fun v _ => pi_eq_sum_univ' v ▸
       sum_mem fun i _ => Submodule.smul_mem _ _ (hNormSmul i)⟩
   · rw [← (hLast8 i).2.2, ← (hLast8 j).1, (ok.dt i j).1]; split_ifs <;> simp
   · simp only [← (hLast8 _).2.2, (ok.dt i j).2]

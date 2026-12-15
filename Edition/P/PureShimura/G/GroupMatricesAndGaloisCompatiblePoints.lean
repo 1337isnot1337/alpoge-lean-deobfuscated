@@ -153,13 +153,13 @@ theorem exists_base_point_with_local_data (inj : GoodPointStatement) (slotLabels
   obtain ⟨I, τ, t⟩ := (inj T m v.V p G _).1 ((one_smul ℂˣ x).symm ▸ pt : m.CoordinateFamily v.V ((1 : ℂˣ) • x))
   obtain ⟨s', Φ', B⟩ := b 1 I τ t ((one_smul ℂˣ x).symm ▸ r')
   exact hZero5 T m v.V p G _ _ _ _ _ _ A B L (size2 N j A _ c l ty)
-theorem main_reduction_assembly3 (f670928 : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) : BasepointFrobInertiaAssembly := by
+theorem main_reduction_assembly3 (hIdempotentExists : scaleFactor5.AlgebraicIdempotentExists) (e2 : scaleFactor5.CompactProjectionLaws) : BasepointFrobInertiaAssembly := by
   intro _ hBase hDim10 hStructure _ inj roots slotLabels main_of_good_point_and_comparison hZero5 twisted_minor_bound_holds tor unramified_split_prime_bound_holds _ _ t1 size2 galois_level_congruence_holds centralizer_congr_of_span D C 𝔱 one
   obtain ⟨ρ⟩ := roots D 𝔱 one
   obtain ⟨T, o, m, is⟩ := expTower hDim10 C
   obtain ⟨x, projectiveNumerator, r, h1, h2⟩ := exists_base_point_with_local_data inj slotLabels main_of_good_point_and_comparison hZero5 tor t1 size2 one ρ is
   obtain ⟨K, _, hKSpec, fx⟩ := exists_number_field_fixing is r
-  obtain ⟨E, P, h3⟩ := consequence_of_common_and_shared f670928 e2 hBase D
+  obtain ⟨E, P, h3⟩ := consequence_of_common_and_shared hIdempotentExists e2 hBase D
   have h := valData_and (valData_and (valData_and h1 h3) (valData_and (unramified_split_prime_bound_holds.1 K ‹_›) valData_ne_three))
     (valData_and (size2 D C 3 T o m three_pos dvd_rfl is).2.1 (galois_level_congruence_holds D C 3 T o m three_pos dvd_rfl is))
   choose N₀ hPos13 cm using fun g : T.G => centralizer_congr_of_span D 3 _ three_pos dvd_rfl (finiteIndex m m g).factorial_pos one.2.1

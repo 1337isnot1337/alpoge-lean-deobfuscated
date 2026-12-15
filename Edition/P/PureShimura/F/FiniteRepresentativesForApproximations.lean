@@ -74,7 +74,7 @@ theorem finite_representatives_holds (w : boundedFiberWitnesses) (base15 : integ
   refine ⟨n, n1, ε'⁻¹ * (g * g'), (nonsing_inv (diagEntryForm hScaledNOneLe)).1.1.mul (hScaledCZero.1.mul hGPrimeProp), ?_⟩
   rw [← nonsing_inv_mul_cancel_right _ ε (bounded_det2 ae), ← mul_assoc _ _ (I.e.map z), hMatrixEq]
   simp only [mul_assoc])
-theorem assemble_target_from_representatives (w : boundedFiberWitnesses) (f670928 : EtaleDiagonalIdempotent) (cl : SubgroupClosureAndRationality) (quarterMin : AdmissibleExtension) (auxInput5 : ChartDerivationBasis) (un : FrobeniusLiftStatement2) (nb : UniversalChartLiftData) (mem_roots_map_of_eval_eq_zero : BaseFrameExists) (hOrderAux : BaseChangeInvariance) (coordForm : QuasiperiodicLiftProperties2) (sp : AdjustedDegreeRigidity) (hFlatRep : henselLiftingStatement)
+theorem assemble_target_from_representatives (w : boundedFiberWitnesses) (hEtaleIdempotent : EtaleDiagonalIdempotent) (cl : SubgroupClosureAndRationality) (quarterMin : AdmissibleExtension) (auxInput5 : ChartDerivationBasis) (un : FrobeniusLiftStatement2) (nb : UniversalChartLiftData) (mem_roots_map_of_eval_eq_zero : BaseFrameExists) (hOrderAux : BaseChangeInvariance) (coordForm : QuasiperiodicLiftProperties2) (sp : AdjustedDegreeRigidity) (hFlatRep : henselLiftingStatement)
     (pr : PairConsistencyAtLevelEight) (cartanForm_map_one : weightedComparisonStatement) (complement_mul_add : finiteRepresentativesStatement) : AdjustedDegreeFactorization := PureShimura2.LatticeModel.forAllLargePrimesEnv.up ( forAllLargePrimesEnv_mp nb <| forAllLargePrimesEnv_mp mem_roots_map_of_eval_eq_zero <| forAllLargePrimesEnv_mp hOrderAux <| forAllLargePrimesEnv_mp coordForm <| forAllLargePrimesEnv_mp sp <| forAllLargePrimesEnv_mp hFlatRep <| forAllLargePrimesEnv_mp pr <| forAllLargePrimesEnv_mp cartanForm_map_one <| forAllLargePrimesEnv_mp complement_mul_add <|
     forAllLargePrimesEnv_of_forall fun D _ p _ e _ h3 _ complement_mul_add _ cartanForm_map_one _ pr _ hFlatRep _ sp _ coordForm _ hOrderAux _ ⟨E₀, mem_roots_map_of_eval_eq_zero⟩ _ nb N M c a m U φ I l hLAux a' m' κ hKappa O _ χ z x' Γ o h => by
   have exists_rat_point_near := exists_rat_point_near w e.toLoc
@@ -106,11 +106,11 @@ theorem assemble_target_from_representatives (w : boundedFiberWitnesses) (f67092
     obtain ⟨minimalActivityWeight, mk', hm, hShAux, fa⟩ := id (sh n)
     obtain ⟨i₁, f₁, c₁, -⟩ := e.approxData.fn _ a' m'
     obtain ⟨i₂, f₂, c₂, -⟩ := e.approxData.fn _ _ minimalActivityWeight
-    by_cases m768693 : ∀ r r', (v n).comp (y n) (f₂ r) * i.comp x' (f₁ r') = (v n).comp (y n) (f₂ r') * i.comp x' (f₁ r)
+    by_cases hCrossEq : ∀ r r', (v n).comp (y n) (f₂ r) * i.comp x' (f₁ r') = (v n).comp (y n) (f₂ r') * i.comp x' (f₁ r)
     swap
-    · obtain ⟨r, m768693⟩ := not_forall.1 m768693
-      obtain ⟨r', m768693⟩ := not_forall.1 m768693
-      obtain ⟨d, hd⟩ := exists_dvd_pow hTProp.1 hTProp.2.1 (sub_ne_zero.2 m768693)
+    · obtain ⟨r, hNotCrossEqR⟩ := not_forall.1 hCrossEq
+      obtain ⟨r', hCrossNe⟩ := not_forall.1 hNotCrossEqR
+      obtain ⟨d, hd⟩ := exists_dvd_pow hTProp.1 hTProp.2.1 (sub_ne_zero.2 hCrossNe)
       refine ⟨V n, π n, v n, d, fun _ => C (y n (f₂ r)) * X (.inl (f₁ r')) - C (y n (f₂ r')) * X (.inl (f₁ r)), hm, hIComp n, fun k =>
         ⟨by simpa using hd, fun t t0 ξ u u0 q => ?_⟩⟩
       obtain ⟨_, -, q⟩ := P0 _ _ _ _ _ _ _ (sh n) t t0 ξ u u0 q
@@ -122,7 +122,7 @@ theorem assemble_target_from_representatives (w : boundedFiberWitnesses) (f67092
     haveI := hTProp.2.1
     obtain ⟨γ, hγ, c', hMem8, η, η', G, G', ζ, hOneLeIOne, hThreeLeTwoPow, hOneLeCo, hKMulCoLe, hFirstCubicLe⟩ := e.approxData.exists_avoiding_lift_maximal M c _ minimalActivityWeight a' m' i₂ f₂ i₁ f₁ c₂ c₁ T _ _ _ _ hTProp.1.2 inferInstance
       (fun c' hMem8 x _ _ r _ k => ((nb M c c' hMem8).1 r k).1 x) ((hPairIff _ _ _).1 (pr M c a m _ minimalActivityWeight N _ T _ _ _ _ hTProp.1 hTProp.2.1
-        (((hOrderAux _ N a m _ minimalActivityWeight _ _ _ _ _ _).2 hCoordForm.1).1 T (v n)))) ((hPairIff _ _ _).1 (comp_j_eq ▸ pr M c a m a' m' N κ T _ _ _ _ hTProp.1 hTProp.2.1 hT)) m768693
+        (((hOrderAux _ N a m _ minimalActivityWeight _ _ _ _ _ _).2 hCoordForm.1).1 T (v n)))) ((hPairIff _ _ _).1 (comp_j_eq ▸ pr M c a m a' m' N κ T _ _ _ _ hTProp.1 hTProp.2.1 hT)) hCrossEq
     obtain ⟨V', π', ζ', v', r1, r2, rfl, -, fa'⟩ := hCoordForm.2.2.2.2.2.2 a' m' c' hMem8 γ hγ η G η' G' hOneLeIOne hThreeLeTwoPow T (v n) ζ hTProp.1.2 hOneLeCo
     have hMono := levelSet_mul_mem (levelSet_three_of_mem_closure h3 (mem_closure_of_mem_level3 hγ)) mk'
     have hRelation : TaggedSlotIndex N a' _ I n V' (π'.comp (π n)) (ζ'.comp η') ((G' * G⁻¹).1.map ζ' * (g n).map π') := ⟨m', hMono, hm.comp r1, (bounded_mul4 (map_ringHom2 (by
@@ -157,7 +157,7 @@ theorem assemble_target_from_representatives (w : boundedFiberWitnesses) (f67092
   choose V π v d F hWidthBound periodVector3 cube_apply_eq_zero using W
   obtain ⟨V', τ, ρ, t1, t2, hRhoProp⟩ := exists_common_refinement exists_rat_point_near quarterMin auxInput5 V π hWidthBound .univ
   obtain ⟨t, hZilberPink, hAllStatements⟩ := hRhoProp T _ v hTProp.1.2 periodVector3
-  have := constantCoeff_compat exists_rat_point_near f670928 cl a.intervalProjection2 (chart_point_eq_of_close_coords w m) (x := τ.comp I.x) (hLAux.pull t1).1 t hTProp.1 hTProp.2.1 (Sum.elim (i.comp x') fun r => Γ.map i r.1 r.2)
+  have := constantCoeff_compat exists_rat_point_near hEtaleIdempotent cl a.intervalProjection2 (chart_point_eq_of_close_coords w m) (x := τ.comp I.x) (hLAux.pull t1).1 t hTProp.1 hTProp.2.1 (Sum.elim (i.comp x') fun r => Γ.map i r.1 r.2)
     (fun ξ o => ∃ baseHom2 Γ', approxChartWitness N a' κ ξ baseHom2 Γ' ∧ o = Sum.elim baseHom2 fun r => Γ' r.1 r.2) (∑ n, d n + 1) (fun f k => by
       rw [← t1.comp_j_eq, ← RingHom.comp_assoc, hZilberPink]
       exact adjusted_divisibility_transfer mem_roots_map_of_eval_eq_zero c m m' hT _ f fun ξ baseHom2 Γ' q => k _ _ ⟨baseHom2, Γ', q, rfl⟩)
@@ -173,7 +173,7 @@ theorem assemble_target_from_representatives (w : boundedFiberWitnesses) (f67092
   obtain ⟨r, hr⟩ := this.trans ((Finset.prod_dvd_prod_of_dvd _ _ fun n _ => (cube_apply_eq_zero n _).1).trans (Finset.prod_pow_eq_pow_sum _ _ _).dvd)
   exact hTProp.2.1.ne_top ((Ideal.eq_top_iff_one _).2 (mem_span_singleton.2 ⟨r, (hTProp.1.1.pow _).1
     ((mul_one _).trans (hr.trans (by rw [pow_succ, mul_assoc])))⟩)))
-theorem target_statement_holds (w : boundedFiberWitnesses) (rel : FiniteGrowthAlgebra.chevalleyRelationsStatement) (f670928 : EtaleDiagonalIdempotent) (cl : SubgroupClosureAndRationality) (quarterMin : AdmissibleExtension) (e1 : ThetaTruncationEstimates) (auxInput5 : ChartDerivationBasis) (un : FrobeniusLiftStatement2) (fb : FrobeniusStructureUnique) (complexMatrixEmbedding : LiftAdmissibleAndUnique) (hOrderAux : BaseChangeInvariance)
+theorem target_statement_holds (w : boundedFiberWitnesses) (rel : FiniteGrowthAlgebra.chevalleyRelationsStatement) (hEtaleIdempotent : EtaleDiagonalIdempotent) (cl : SubgroupClosureAndRationality) (quarterMin : AdmissibleExtension) (e1 : ThetaTruncationEstimates) (auxInput5 : ChartDerivationBasis) (un : FrobeniusLiftStatement2) (fb : FrobeniusStructureUnique) (complexMatrixEmbedding : LiftAdmissibleAndUnique) (hOrderAux : BaseChangeInvariance)
     (cn : InitialStructureAndFrobeniusCriterion) (hContinuity2 : FiniteCosetRepresentatives2) (lt : FrobeniusTwistInCosetSet) (nb : UniversalChartLiftData) (mem_roots_map_of_eval_eq_zero : BaseFrameExists) (coordForm : QuasiperiodicLiftProperties2) (on : TaggedIndexCharacterization) (sp : AdjustedDegreeRigidity) (hFlatRep : henselLiftingStatement) : AdjustedDegreeFactorization :=
-  assemble_target_from_representatives w f670928 cl quarterMin auxInput5 un nb mem_roots_map_of_eval_eq_zero hOrderAux coordForm sp hFlatRep (adjusted_implies_pair_consistency2 w f670928 cl quarterMin e1 nb mem_roots_map_of_eval_eq_zero) (weighted_comparison_holds coordForm on) (finite_representatives_holds w (integral_automorphism_level_two_holds w rel) complexMatrixEmbedding fb cn hContinuity2 lt mem_roots_map_of_eval_eq_zero)
+  assemble_target_from_representatives w hEtaleIdempotent cl quarterMin auxInput5 un nb mem_roots_map_of_eval_eq_zero hOrderAux coordForm sp hFlatRep (adjusted_implies_pair_consistency2 w hEtaleIdempotent cl quarterMin e1 nb mem_roots_map_of_eval_eq_zero) (weighted_comparison_holds coordForm on) (finite_representatives_holds w (integral_automorphism_level_two_holds w rel) complexMatrixEmbedding fb cn hContinuity2 lt mem_roots_map_of_eval_eq_zero)
 end PureShimura2.hCoordBounds.centralizerSet
