@@ -1,6 +1,35 @@
 /- Reading edition
-Uses contour moments to characterize minimal polynomial denominators of analytic quotients
-and recovers their coefficients from invertible moment matrices by Cramer's rule.
+P.M04690 · How do contour integrals find the denominator of P/B in one variable?
+
+Let P and B be analytic on the closed disc of radius r > 0, with B without zeros on the circle
+|ζ| = r, and put φ = P/B there. For a polynomial S let m(S) = ∮ S(ζ) φ(ζ) dζ over this circle
+(`contourMoment`). Call S an annihilator if m(S T) = 0 for every polynomial T. Such an S clears the
+poles of φ in the disc: the second item below gives a holomorphic H with S P = H B for |ζ| < r.
+For P = 1, B = ζ(ζ − 2) and r = 1, the constant 1 is not an annihilator, since ∮ φ = −πi. The
+polynomial ζ is one, since 1/(ζ − 2) is analytic on the disc. The zero 2 outside plays no role.
+
+`quotient_moment_annihilator_props` (source lines 84–169) proves three things.
+· A nonzero annihilator exists. B has finitely many zeros in the closed disc. Removing them one by
+  one gives B = Q u with a polynomial Q ≠ 0 and u without zeros on the disc (lines 44–82). Then
+  Q φ = P/u, and Cauchy's theorem shows that Q is an annihilator (lines 105–109).
+· For every annihilator S and |w| < r, S(w) P(w) = H(w) B(w), where H(w) is the Cauchy integral
+  (2πi)⁻¹ ∮ S φ/(ζ − w) dζ. The key is that for an annihilator a polynomial factor T can be taken
+  out of this integral as T(w), because T(ζ) − T(w) is divisible by ζ − w (lines 24–42). It is
+  used with T = Q (lines 111–118). The statement records the case w = 0.
+· Let S be a monic annihilator such that no nonzero annihilator has smaller degree. Every zero of S
+  lies in the closed disc and is a zero of B, because division with remainder gives S ∣ Q (lines
+  120–124). Moreover S divides every local denominator: if s ≤ r and P a = a' B on |ζ| < s with
+  a and a' holomorphic there, then a = c S with c holomorphic on |ζ| < s (lines 125–169). At a zero
+  w of S one has H(w) ≠ 0, since otherwise S/(X − w) would be an annihilator of smaller degree
+  (lines 137–149). From S P = H B and P a = a' B it follows that a = (a'/H) S near w.
+
+The last part (lines 171–229) turns this into linear algebra, so that it can depend on parameters.
+If no nonzero annihilator has degree < d, there are polynomials T_1, …, T_d for which the matrix
+with entries m(ζⁱ T_a), 0 ≤ i < d, is invertible. Conversely, an invertible matrix of this kind
+excludes nonzero annihilators of degree < d. If in addition a nonzero annihilator of degree ≤ d
+exists, then Cramer's rule gives the coefficients of a monic one of degree d (lines 200–229).
+
+P.M84988 applies this on a family of parallel discs in ℂᵍ.
 -/
 
 import P.AdditionalResults.H.HolomorphicDivisionByNormBounds

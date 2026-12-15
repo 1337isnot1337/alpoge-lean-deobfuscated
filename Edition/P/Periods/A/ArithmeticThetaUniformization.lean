@@ -1,6 +1,6 @@
 /- Reading edition
-Establishes theta uniformizations at nonzero levels divisible by sixteen and derives a
-uniform factorial parameter under arithmetic and weighted tangent height hypotheses.
+Use a Galois-invariant polarization to get theta data at levels 16, 32, … and prove the dense
+multiples criterion. Elimination and arithmetic bounds give a uniform factorial parameter.
 -/
 
 import P.Periods.W.WeightedTangentUniformBoundAssembly
@@ -19,7 +19,7 @@ theorem UniformizationData.exists_invariant_polarization {K : ComplexSubfield} [
     (hχ : IsCyclotomicCharacter χ) : ∃ E k, k ≠ 0 ∧ IsPolarizationForm F.complex E k ∧ ∀ s, ScalesPolarization (F.law s) (χ s) E E := by
   obtain rfl := F.dim_eq
   have x : Hypotheses.IsNormalizedExponential (X := diagonalEqualizer.stepFiber.model5 A) F.parameter F.exp := ⟨F.uniformization2.1, F.uniformization2.2, F.uniformization2.3, F.uniformization2.4⟩
-  obtain ⟨H, pos, int⟩ := ThetaArithmetic.T.holomorphic_of_normalized_exponential x (Hypotheses.exponential_kernel_is_lattice _ _ _ _ _ _ x)
+  obtain ⟨H, pos, int⟩ := ThetaArithmetic.T.exists_posDef_integral_on_kernel x (Hypotheses.exponential_kernel_is_lattice _ _ _ _ _ _ x)
   have mem (a) : F.exp (F.period.col a) = 0 := (F.kernel _).2 ⟨Pi.single a 1, (mulVec_single_one _ a).symm.trans
     (congrArg _ (funext fun i => by simp [Pi.single_apply]))⟩
   obtain ⟨E, hE⟩ := IsComplexStructure.exists_polarization_of_hermitian F.periodLattice4 pos fun a b => int _ (mem a) _ (mem b)

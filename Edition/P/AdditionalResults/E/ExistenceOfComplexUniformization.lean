@@ -198,7 +198,7 @@ theorem exists_complex_uniformization (A : AbelianVariety3 K) (e : AlgNumbers �
   obtain ⟨c⟩ := exists_uniformization_coordinates K A
   obtain ⟨u, hu⟩ := c.exp (e.comp (algebraMap K AlgNumbers))
   have k := exponential_kernel_is_lattice _ _ _ _ _ _ hu
-  obtain ⟨H, h1, h2⟩ := holomorphic_of_normalized_exponential hu k
+  obtain ⟨H, h1, h2⟩ := exists_posDef_integral_on_kernel hu k
   obtain ⟨Ω, N, m, -, s, n0, m0, hCoordEq26, hRemaining2, -⟩ := J.exists_normalized_periods_of_riemann_form k h1 h2
   obtain ⟨P, hP⟩ := s.exists_differential_equiv_rat
   rw [← hP] at hCoordEq26 hRemaining2

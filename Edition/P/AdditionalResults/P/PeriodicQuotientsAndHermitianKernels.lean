@@ -1,6 +1,38 @@
 /- Reading edition
-Constructs local holomorphic pairs for periodic quotients and derives a positive
-semidefinite Hermitian form whose kernel forces the quotient to equal its value at zero.
+P.M13208 · A positive definite Hermitian form with integral imaginary part on the period lattice
+
+Let u : ℂᵍ → B(ℂ) be a normalized exponential for an abelian variety B (P.M17225): a surjective
+homomorphism along which regular functions become holomorphic, together with functions t₁, …, t_g
+near the origin of B whose pullbacks have the identity as derivative at 0. Assume that the kernel Λ
+of u is a full lattice. The last theorem (source lines 164–190) gives a positive definite Hermitian
+matrix H such that Im H(l, l') is an integer for all l, l' in Λ. Here H(z, w) = w* H z.
+
+1. Pullbacks are local quotients (lines 19–67). Let τ = t_k ∘ u, defined on the open set A of
+   points that u sends into the domain U of the t_k. Near any x, also outside A, there are
+   holomorphic b and p such that every point with b ≠ 0 lies in A and satisfies p = b τ. They come
+   from t_k = p₀/sⁿ on a basic open D(s) ⊆ U in an affine chart around u(x). Pull back p₀s and
+   sⁿ⁺¹ so that b ≠ 0 forces s ≠ 0 even when n = 0. The identity theorem and surjectivity of u
+   imply that every nonempty Zariski open set has dense preimage in ℂᵍ (lines 19–41). Thus b
+   cannot vanish identically on a neighbourhood.
+
+2. Smallest denominators (lines 71–130). Let τ be holomorphic on A and Λ-periodic, with such local
+   quotients. P.M84988 gives near every point a holomorphic pair (q, p') with p' = τ q on A that
+   is not identically zero near any point. If (a₀, a₁) is holomorphic on a smaller open set and
+   a₁ = τ a₀ holds at its points in A, then (a₀, a₁) = c (q, p') with c holomorphic there. Hence two
+   such pairs differ by a holomorphic factor on their common domain. Translates by Λ have the same
+   property because A and τ are periodic. So these pairs form a local theta system for Λ with two
+   components.
+
+3. A form for each τ (lines 132–162). Since Λ is a full lattice, P.M80173 gives a Hermitian matrix
+   H and a normalized theta function (ϑ₀, ϑ₁) with ϑ₁ = τ ϑ₀ on A. It is not identically zero. So
+   by P.M09232 H is positive semidefinite, Im H is integral on Λ, and translation by v with
+   H v = 0 does not change ϑ₀ and ϑ₁. If such a v lies in A, then τ(v) = τ(0). Here 0 in A is
+   used, and the points near 0 where (ϑ₀, ϑ₁) ≠ 0.
+
+4. The sum (lines 164–190). Let H be the sum of the forms H_k for t₁, …, t_g. It is positive
+   semidefinite and Im H is integral on Λ. Suppose v* H v = 0. All the terms are nonnegative, so
+   H_k v = 0 for every k. Then every t_k ∘ u is constant on the points ζ v with ζ near 0. But the
+   derivative of these g functions at 0 in the direction v is v itself, so v = 0.
 -/
 
 import P.AdditionalResults.R.ReducedSchemeMorphismGluing
@@ -166,7 +198,7 @@ theorem exists_hermitian_kernel_const {A : Set (Fin g → ℂ)} {τ : (Fin g →
       · exact (e y y2).trans (by rw [z, mul_zero]; rfl))
   simpa using this
 
-theorem holomorphic_of_normalized_exponential {i : M →+* ℂ} {U : B.X.left.Opens} {t : Fin g → Γ(B.X.left, U)} {u}
+theorem exists_posDef_integral_on_kernel {i : M →+* ℂ} {U : B.X.left.Opens} {t : Fin g → Γ(B.X.left, U)} {u}
     (hu : Hypotheses.IsNormalizedExponential (σ := i) t u) (k : IsFullLattice2 u.ker) : ∃ H : Matrix (Fin g) (Fin g) ℂ, H.PosDef ∧
       ∀ l ∈ u.ker, ∀ l' ∈ u.ker, ∃ n : ℤ, (hermitianForm H l l').im = n := by
   classical
