@@ -1,7 +1,20 @@
 /- Reading edition
-Shows a prime-degree extension of a Henselian discretely valued field has a generator
-whose powers either have distinct valuation classes or give unit-valued integral
-combinations.
+P.M19541 · The two cases of the prime-degree generator criterion in P.M04014
+
+Let E/F have prime degree ℓ with F of characteristic zero and A a Henselian discrete
+valuation ring of F. The valuation on E restricts to A on F. Assuming
+HenselianValuationUnique, the integral closure of A in E has a unique prime
+above the maximal ideal of A. The sum of ramification indices times residue
+degrees reduces to e f = ℓ (source lines 94–153).
+
+If e = 1, lift a residue element whose first ℓ powers, starting with 1, are linearly
+independent over the base residue field. A combination of these powers with
+coefficients in A, at least one a unit, stays nonzero after reduction, so it
+has value 1 (lines 154–194).
+
+If e = ℓ, take a uniformizer π at the prime upstairs. Its normalized additive order
+is 1, while nonzero base elements have orders divisible by ℓ. Thus for 0 < i < ℓ,
+the value of π^i differs from every base-field value (lines 195–269).
 -/
 
 module
@@ -50,8 +63,8 @@ private theorem exists_linearIndependent_powers {k L : Type*} [Field k] [Field L
     rw [hq, map_sum, ← hc]
     simp [Polynomial.aeval_def, Polynomial.eval₂_mul, Polynomial.eval₂_X_pow]
   have hqZero : q = 0 := by
-    by_contra hqZero
-    have h1 := minpoly.degree_le_of_ne_zero k a hqZero hqa
+    by_contra hqNonzero
+    have h1 := minpoly.degree_le_of_ne_zero k a hqNonzero hqa
     have h2 : q.degree < l := by
       refine lt_of_le_of_lt (Polynomial.degree_sum_le _ _) ?_
       refine (Finset.sup_lt_iff (WithBot.bot_lt_coe _)).2 fun i hi => ?_
@@ -168,7 +181,7 @@ private theorem exists_valuation_adapted_generator (hU : HenselianValuationUniqu
     have hAlphaNotMem : α ∉ P := fun h => ha0 (Ideal.Quotient.eq_zero_iff_mem.2 h)
     have hv1 : ∀ y : C, y ∉ P → w (algebraMap C E y) = 1 := fun y hy =>
       (hequiv prime).eq_one_iff_eq_one.2 ((HeightOneSpectrum.valuation_eq_one_iff_notMem prime).2 hy)
-    refine ⟨algebraMap C E α, fun h0 => hAlphaNotMem ?_, Or.inr ⟨hv1 α hAlphaNotMem, fun c hle hLe34 => ?_⟩⟩
+    refine ⟨algebraMap C E α, fun h0 => hAlphaNotMem ?_, Or.inr ⟨hv1 α hAlphaNotMem, fun c hle hHasUnitCoeff => ?_⟩⟩
     · rw [(IsFractionRing.injective C E) (h0.trans (map_zero _).symm)]
       exact P.zero_mem
     let b : ℕ → A := fun i => if h : c i ∈ A then ⟨c i, h⟩ else 0
@@ -183,13 +196,13 @@ private theorem exists_valuation_adapted_generator (hU : HenselianValuationUniqu
       rfl
     rw [← hs]
     refine hv1 s fun hsP => ?_
-    obtain ⟨j, hj, hj1⟩ := hLe34
-    have hSumEq : ∑ i ∈ range l, algebraMap (A ⧸ p) (C ⧸ P) (Ideal.Quotient.mk p (b i)) *
+    obtain ⟨j, hj, hj1⟩ := hHasUnitCoeff
+    have hResidueRelationZero : ∑ i ∈ range l, algebraMap (A ⧸ p) (C ⧸ P) (Ideal.Quotient.mk p (b i)) *
         (Ideal.Quotient.mk P α) ^ i = 0 := by
       rw [← Ideal.Quotient.eq_zero_iff_mem] at hsP
       simpa [s, map_sum, map_mul, map_pow] using hsP
     have hbj : algebraMap A C (b j) ∈ prime.asIdeal :=
-      (hmem prime (b j)).1 (Ideal.Quotient.eq_zero_iff_mem.1 (hind _ hSumEq j hj))
+      (hmem prime (b j)).1 (Ideal.Quotient.eq_zero_iff_mem.1 (hind _ hResidueRelationZero j hj))
     have hlt := (HeightOneSpectrum.valuation_lt_one_iff_mem prime (K := E) _).2 hbj
     rw [← (hequiv prime).lt_one_iff_lt_one] at hlt
     have : ((algebraMap A C (b j) : C) : E) = algebraMap F E (c j) := by rw [← hb j hj]; rfl
@@ -216,7 +229,7 @@ private theorem exists_valuation_adapted_generator (hU : HenselianValuationUniqu
       have := h (Ideal.mem_map_of_mem _ hx)
       rw [Ideal.mem_bot, map_eq_zero_iff _ hInj] at this
       exact (Ideal.mem_bot).2 this
-    have hIntVal : prime.intValuation (algebraMap A C ϖ) = WithZero.exp (-(l : ℤ)) := by
+    have hBaseUniformizerVal : prime.intValuation (algebraMap A C ϖ) = WithZero.exp (-(l : ℤ)) := by
       have h0 : algebraMap A C ϖ ≠ 0 := (map_ne_zero_iff _ hInj).2 hϖ.ne_zero
       have hSpanEq : Ideal.span {algebraMap A C ϖ} = p.map (algebraMap A C) := by
         rw [hpDef, hϖ.maximalIdeal_eq, Ideal.map_span, Set.image_singleton]
@@ -228,7 +241,7 @@ private theorem exists_valuation_adapted_generator (hU : HenselianValuationUniqu
       rw [hAlgMap, HeightOneSpectrum.valuation_eq_one_iff_notMem]
       intro hu
       exact prime.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ hu ((u.isUnit).map _))
-    have hValPow : ∀ a : A, a ≠ 0 → ∃ n : ℕ,
+    have hBaseValMultiple : ∀ a : A, a ≠ 0 → ∃ n : ℕ,
         prime.valuation E (algebraMap F E (a : F)) = WithZero.exp (-((l * n : ℕ) : ℤ)) := by
       intro a ha
       obtain ⟨n, u, rfl⟩ := IsDiscreteValuationRing.eq_unit_mul_pow_irreducible ha hϖ
@@ -237,7 +250,7 @@ private theorem exists_valuation_adapted_generator (hU : HenselianValuationUniqu
         push_cast
         rfl
       rw [hsplit, map_mul, map_mul, hunit, one_mul, map_pow, map_pow, hAlgMap ϖ,
-        HeightOneSpectrum.valuation_of_algebraMap, hIntVal, ← WithZero.exp_nsmul]
+        HeightOneSpectrum.valuation_of_algebraMap, hBaseUniformizerVal, ← WithZero.exp_nsmul]
       congr 1
       simp only [smul_neg, nsmul_eq_mul, Nat.cast_mul]
       ring
@@ -245,13 +258,13 @@ private theorem exists_valuation_adapted_generator (hU : HenselianValuationUniqu
       rintro rfl
       rw [map_zero] at hπ'
       exact WithZero.exp_ne_zero hπ'.symm
-    have hValPi : prime.valuation E (algebraMap C E π') = WithZero.exp (-1) := by
+    have hExtensionUniformizerVal : prime.valuation E (algebraMap C E π') = WithZero.exp (-1) := by
       rw [HeightOneSpectrum.valuation_of_algebraMap, hπ']
     refine ⟨algebraMap C E π', (map_ne_zero_iff _ (IsFractionRing.injective C E)).2 hPiNe,
       Or.inl ?_⟩
     intro i hi c heq
     obtain ⟨hLowerLt, hUpperLt⟩ := Finset.mem_Ioo.1 hi
-    rw [(hequiv prime).eq_iff, map_pow, hValPi, ← WithZero.exp_nsmul] at heq
+    rw [(hequiv prime).eq_iff, map_pow, hExtensionUniformizerVal, ← WithZero.exp_nsmul] at heq
     rcases eq_or_ne c 0 with rfl | hc
     · rw [map_zero, map_zero] at heq
       exact WithZero.exp_ne_zero heq
@@ -263,11 +276,11 @@ private theorem exists_valuation_adapted_generator (hU : HenselianValuationUniqu
       · have : l ≤ l * (n + 1) := Nat.le_mul_of_pos_right l n.succ_pos
         constructor <;> push_cast at this ⊢ <;> nlinarith
     rcases A.mem_or_inv_mem c with hcMem | hcMem
-    · obtain ⟨n, hn⟩ := hValPow ⟨c, hcMem⟩ (fun h => hc (congrArg Subtype.val h))
+    · obtain ⟨n, hn⟩ := hBaseValMultiple ⟨c, hcMem⟩ (fun h => hc (congrArg Subtype.val h))
       rw [show ((⟨c, hcMem⟩ : A) : F) = c from rfl] at hn
       rw [hn, WithZero.exp_inj, smul_neg, nsmul_eq_mul, mul_one, neg_inj] at heq
       exact (hcontra n).1 heq
-    · obtain ⟨n, hn⟩ := hValPow ⟨c⁻¹, hcMem⟩ (fun h => hc (inv_eq_zero.1 (congrArg Subtype.val h)))
+    · obtain ⟨n, hn⟩ := hBaseValMultiple ⟨c⁻¹, hcMem⟩ (fun h => hc (inv_eq_zero.1 (congrArg Subtype.val h)))
       rw [show ((⟨c⁻¹, hcMem⟩ : A) : F) = c⁻¹ from rfl, map_inv₀, map_inv₀] at hn
       have hn' : prime.valuation E (algebraMap F E c) = WithZero.exp ((l * n : ℕ) : ℤ) := by
         rw [← inv_inv (prime.valuation E (algebraMap F E c)), hn, ← WithZero.exp_neg, neg_neg]
@@ -277,11 +290,11 @@ private theorem exists_valuation_adapted_generator (hU : HenselianValuationUniqu
 end Core
 
 theorem prime_degree_generator : henselianPrimeDegreeGenerator := by
-  intro hU L' K _ _ _ _ l hl F M O hStep hDVR hValuationAux hrank
-  set E := IntermediateField.extendScalars hStep
+  intro hU L' K _ _ _ _ l hl F M O hFleM hDVR hHenselianBase hrank
+  set E := IntermediateField.extendScalars hFleM
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap L' F).injective
   have hfin : Module.finrank F E = l := by
-    rw [← IntermediateField.relfinrank_eq_finrank_of_le hStep]
+    rw [← IntermediateField.relfinrank_eq_finrank_of_le hFleM]
     exact hrank
   have : FiniteDimensional F E := Module.finite_of_finrank_pos (hfin ▸ hl.pos)
   let w : Valuation E O.ValueGroup := O.valuation.comap (algebraMap E K)
@@ -291,16 +304,16 @@ theorem prime_degree_generator : henselianPrimeDegreeGenerator := by
     rw [hw, ValuationSubring.mem_comap, ValuationSubring.valuation_le_one_iff]
     rfl
   obtain ⟨α, hα0, h⟩ := exists_valuation_adapted_generator hU l hl hfin (O.comap (algebraMap F K)) w hA
-  refine ⟨(α : K), (IntermediateField.mem_extendScalars hStep).1 α.2, by simpa using hα0, ?_⟩
+  refine ⟨(α : K), (IntermediateField.mem_extendScalars hFleM).1 α.2, by simpa using hα0, ?_⟩
   rcases h with h | ⟨h1, h⟩
   · left
     intro i hi c hc
     have := h i hi ⟨c, hc⟩
     rwa [hw, hw] at this
   · right
-    refine ⟨(hw α).symm.trans h1, fun a ha hle hLe34 => ?_⟩
+    refine ⟨(hw α).symm.trans h1, fun a ha hle hHasUnitCoeff => ?_⟩
     have := h (fun i => ⟨a i, ha i⟩) (fun i hi => by rw [hw]; exact hle i hi)
-      (by obtain ⟨j, hj, h1⟩ := hLe34; exact ⟨j, hj, by rw [hw]; exact h1⟩)
+      (by obtain ⟨j, hj, h1⟩ := hHasUnitCoeff; exact ⟨j, hj, by rw [hw]; exact h1⟩)
     rw [hw] at this
     convert this using 2
     push_cast
