@@ -4,7 +4,7 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 > **Work in progress.** [Complete source trees for 5 of 41 statements](Edition/STATUS.md) are available as reading drafts. **0 of 41** have a full Lean build and mathematical review here. The [rational abc teaching draft](RationalAbc.lean) still has [three hypotheses](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/11). [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) cover the original projects.
 
-**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 106 whole-file drafts in the teaching materials
+**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 107 whole-file drafts in the teaching materials
 
 <!-- edition-coverage -->
 **[Proof library drafts](Edition/)** · 32,699 of 100,481 original paths (32.54%) · 4,623 reading modules · 143,212 proposed names
@@ -36,7 +36,7 @@ Each segment represents one row below. The remaining mathematical inputs may acc
 | 4. Bound the explicit cutoff by a double exponential | Draft | [Growth](RationalAbc/Growth.lean) · [Height](RationalAbc/Height.lean) · [Cutoff](RationalAbc/Cutoff.lean) |
 | 5. Establish the harmonic inequality at powers of two | Draft | [Harmonic estimate](RationalAbc/Harmonic.lean) |
 | 6. Combine the inputs using the same cutoff for both conclusions | Draft | [Large case](RationalAbc/LargeCase.lean) · [Prime selection](RationalAbc/PrimeSelection.lean) · [Final step](RationalAbc.lean) |
-| 7. Construct the homogeneous polynomial certificate | Open | The [auxiliary polynomial](RationalAbc/Auxiliary.lean) satisfies all three vanishing conditions. [Certificate construction](RationalAbc/Certificates.lean) now needs only [elimination](RationalAbc/Certificates/Construction.lean#L28-L37). Two inputs are [polynomial dependence](RationalAbc/Elimination/PolynomialDependence.lean) and [variable support of divisors](RationalAbc/Elimination/Support.lean). |
+| 7. Construct the homogeneous polynomial certificate | Open | The [auxiliary polynomial](RationalAbc/Auxiliary.lean) satisfies all three vanishing conditions. [Certificate construction](RationalAbc/Certificates.lean) now needs only [elimination](RationalAbc/Certificates/Construction.lean#L28-L37). See [polynomial dependence](RationalAbc/Elimination/PolynomialDependence.lean), [variable support of divisors](RationalAbc/Elimination/Support.lean) and [extremal weights in products](RationalAbc/Elimination/ProductWeights.lean). |
 | 8. Derive the radical bound from the certificate and prime selection | Open | Supply `deduce` by evaluating the polynomial at the chosen prime |
 | 9. Prove uniform prime selection with the original vanishing condition | Open | Supply `uniform` at the explicit height bound |
 | 10. Check the complete translated result against the public statement | Open | Compile, compare the statement and audit the axioms |

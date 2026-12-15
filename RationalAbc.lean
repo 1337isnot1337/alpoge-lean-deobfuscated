@@ -5,6 +5,7 @@ import RationalAbc.PrimeSelection
 import RationalAbc.Certificates
 import RationalAbc.Elimination.Support
 import RationalAbc.Elimination.PolynomialDependence
+import RationalAbc.Elimination.ProductWeights
 
 /-!
 # Rational abc and the logarithmic gap
