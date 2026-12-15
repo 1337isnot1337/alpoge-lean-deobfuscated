@@ -31,6 +31,12 @@ run_cmd do
       ``Elimination.descend_from_ideal_power, ``Elimination.ideal_power_descent,
       ``Elimination.extract_irreducible_factor,
       ``Elimination.one_slot_grid_vanishing,
+      ``Elimination.frobeniusFamily_integer, ``Elimination.frobeniusFamily_sub,
+      ``Elimination.frobeniusFamily_coeff, ``Elimination.frobeniusFamily_weight,
+      ``Elimination.map_integer_aeval, ``Elimination.integer_witt_aeval,
+      ``Elimination.grid_scaled_slot_sum, ``Elimination.grid_digit_weight_sum,
+      ``Elimination.grid_substitution_eval, ``Elimination.grid_substitution_weight,
+      ``Membership.intCast_degreeBound, ``Membership.weight_of_totalDegree,
       ``Elimination.dvd_exponent_of_pderiv_zero, ``Elimination.exists_frobenius_root_of_dvd_exponents,
       ``Elimination.irreducible_has_nonzero_partial,
       ``Elimination.homogeneous_lift_from_level_zero,
@@ -201,7 +207,7 @@ def original(directory, module, *ranges):
 def coordinate_definitions(directory):
     """Shared definitions of the variables, derivatives and three test points."""
     return "\n".join([
-        original(directory, "P.M36453", (7, 41), (43, 89), (93, 95), (106, 106)),
+        original(directory, "P.M36453", (7, 41), (43, 95), (106, 106)),
         original(directory, "P.M41727", (11, 11), (106, 106), (172, 172)),
         original(directory, "P.M57832", (12, 12), (20, 21), (138, 138)),
         original(directory, "P.M01690", (8, 31), (277, 277)),
@@ -237,6 +243,8 @@ def elimination_comparisons(directory):
         original(directory, "P.M90124", (3, 8), (10, 12), (14, 34), (36, 40), (78, 87), (89, 90), (92, 95), (99, 100), (102, 102)),
         original(directory, "P.M00775", (6, 10), (15, 20), (34, 41), (43, 46), (64, 68), (70, 73), (86, 86), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
+        "open MvPolynomial",
+        original(directory, "P.M04901", (6, 7), (10, 10), (89, 93), (188, 188)),
         # Compare original theorem headers, not the archived proof bodies.
         "section",
         original(directory, "P.M19582", (13, 13)),
@@ -291,6 +299,29 @@ example : w451583 = IrreducibleFactorFromExtremes := rfl
 example : w451583 := extract_irreducible_factor
 example : w401401 = OneSlotGridVanishing := rfl
 example : w401401 := one_slot_grid_vanishing
+-- Compare the actual Frobenius-adjusted substitution, not just a name.
+example (p n d : ℕ) [Fact p.Prime] (K : Type) [CommRing K]
+    (ι : Type) (dep : ι → ℕ) (Ξ : ι → MvPolynomial (Fin d) ℤ) :
+    w357961.w560388.w846893.w600693.w596062 p n K dep Ξ =
+      gridSubstitution p n K dep Ξ := rfl
+
+section
+open w357961.w560388.w846893
+open w357961.w560388.w846893.w600693
+variable {p : ℕ} [Fact p.Prime] {d n : ℕ} {K : Type} [CommRing K] [CharP K p]
+    {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
+    {Ξ : ι → MvPolynomial (Fin d) ℤ}
+
+example (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ) (R : v129527 K dep) :
+    ev K _ (w664217 p K z) (ev K dep (w596062 p n K dep Ξ) R) =
+      ev K dep (w664217 p K fun l => eval z (Ξ l)) R :=
+  grid_substitution_eval hn z R
+example (hn : ∀ l, dep l ≤ n) {e₀ : ℕ} (hΞ : ∀ l, (Ξ l).totalDegree ≤ e₀)
+    {N : ℝ} {R : v129527 K dep} (hR : R ∈ w271546 p dep K 1 N) :
+    ev K dep (w596062 p n K dep Ξ) R ∈ w271546 p _ K 1 (e₀ * N) :=
+  grid_substitution_weight hn hΞ hR
+end
+
 example : @v696127 = @ClosedCoordinateSupport := rfl
 example : w794885 = DerivativePreservesClosedSupport := rfl
 example : w794885 := derivative_preserves_closed_support
