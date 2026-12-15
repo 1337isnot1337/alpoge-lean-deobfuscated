@@ -1235,16 +1235,121 @@ of the families to prime-field directions.
    Letting the tolerance tend to zero gives the transfer law of
    P.M35418:37–51, hence centred interpolation.
 
-**Remaining inputs.** The starting mass is one. For the family of
-interpolators on valued spaces, the argument needs jet limits,
-the four-point probe, integral jet steps and commutation with
-ultralimits at total mass at most one (P.M83911:105–108).
-For each mass-one model, fixed opposite family and exponent `i`,
-one still needs a half-frame whose shift by `p⁻ⁱ` is fixed by
-three-node interpolation. P.M18442 and P.M70192:62–69 concern this
-geometric input. The [comparison script](../scripts/check_atom_transfer.py)
-checks seven archived signatures on the shared types and the typed
-composition from that single step. It does not construct these inputs.
+### Why the added perturbation is still fixed
+
+In [the doubled space](LocalEstimate/DoubleModel.lean) take two
+copies of the old coordinates and halve the length. A repeated
+subspace still has its old value. Each direction gives the graph
+$(w,tw)$, with $(0,w)$ at infinity. Inside a repeated subspace
+$A\oplus A$, the graph cuts out one copy of $A$. Projection onto
+a coordinate recovers $w$, so this cut has half the old value.
+
+1. [Linear sections](LocalEstimate/LinearJetTest.lean) give lower
+   bounds on the output filtration. At the pair zero and infinity
+   the two complementary axes [fill the first step](LocalEstimate/PairIndicators.lean).
+   At three nodes [the first step remains full](LocalEstimate/IndicatorTriangle.lean).
+   The polynomial with coefficient vectors $(w,0)$ and $(0,w)$
+   [fills the graph at the second step](LocalEstimate/LineInterpolation.lean).
+   The first moment leaves no room for extra mass. The output for
+   indicators is the graph indicator translated by one.
+2. [Translation](LocalEstimate/TranslationLaw.lean) adds the three
+   input offsets. Centering each input by subtracting half therefore
+   gives exactly the centered graph indicator at the output.
+   Prime scaling gives the same conclusion after multiplying by
+   $p^{-i}$.
+3. To add the repeated background, use [the matrix action](LocalEstimate/DoubleAction.lean)
+   with [two weight spaces](LocalEstimate/DoubleResolution.lean)
+   of indices $0,-1$. Both [shear block identities](LocalEstimate/DoubleWeights.lean)
+   reduce to two-by-two matrices. The resulting [weight directions](LocalEstimate/DoubleDirections.lean)
+   are the centered graph indicators. Every repeated subspace is
+   stable under all these matrices.
+4. Apply bounded weight transfer twice, first with the repeated
+   background, then with zero background. The selected direction
+   and its gain agree in both formulas. Thus the shifted output is
+   the doubled midpoint of the two separate outputs, each already
+   fixed. [This argument](LocalEstimate/DoubleTransfer.lean) supplies
+   the shift in P.M70192:62–69 for every exponent. It avoids a
+   general independence theorem by working with these specific graphs.
+
+### Moving the nodes and taking the ultralimit
+
+The compatibility used in the no-atoms argument holds even when the
+query and the nodes move under Frobenius. The [reindexing](LocalEstimate/TwistedNodes.lean)
+uses the injection on the entire finite set. The coefficient matrices
+at the image points are precisely the twisted matrices, and their
+common denominator is the same product in a different order.
+
+To scale the inputs by $p^j$, move the nodes and query by $j$ inverse
+Frobenius steps. In the [comparison at precision $f$](LocalEstimate/TwistedScale.lean)
+these locations then move by $f$ more steps. This matches the original
+interpolation at precision $f+j$. The coefficient spaces can have
+different radii. The sharp distance estimate compares the results
+by the sum of the rounding errors at the common nodes.
+
+For integral data, [every operation on the coefficient spaces](LocalEstimate/JetUltraproduct.lean)
+commutes with the ultraproduct class map. Only finite sums and
+intersections occur there. Real steps require more care. With integer
+jumps, one nearby level below the threshold already gives the same step
+in every component. This [computes the input step](LocalEstimate/IntegralUltralimit.lean)
+using one class. On the output side, left continuity recovers the
+limit step after taking the finite classes.
+
+Finally choose [one mesh](LocalEstimate/MovedUltralimit.lean) for the
+finitely many inputs. After truncating at a common radius, round
+to multiples of $p^{-f}$. The interpolation identity is exact on
+that mesh by scaling and the integer calculation. For arbitrary inputs,
+[the two distance errors](LocalEstimate/InterpolationUltralimit.lean)
+are each at most the number of nodes times the mesh approximation
+error. Sending the latter to zero proves commutation for an arbitrary
+ultrafilter with component masses at most one, as needed for the
+extension. This implements P.M83911:49–90,105–108 in the teaching model.
+
+**How to get the jet limits.** Under the integral jet rule and four-point
+probe, [one Frobenius step](LocalEstimate/OneStepScale.lean) is equivalent
+to the jet limit. Move every node and the query by inverse Frobenius and
+scale the input by $p$. The resulting output must be $p$ times its old
+value. Iterating gives P.M12300:85–90. For convergence, round at mesh
+$p^{-f}$ and use the integral rule at the moved nodes. The distance error
+tends to zero by the four-point estimate.
+
+The [section argument](LocalEstimate/FrobeniusSection.lean) proves this
+step by comparing the two maximizing sections. The [shift](LocalEstimate/SectionShift.lean)
+on the completed section lattice acts on [every filtration step](LocalEstimate/FrobeniusLattice.lean).
+For [price](LocalEstimate/SectionPrice.lean) the reverse inequality uses
+the same approximation one stage later, even if the price is infinite.
+For [probes](LocalEstimate/SectionProbe.lean) continuity extends the
+generator identity to all sections. These are the two calculations
+behind P.M14359:74–104 and P.M77331:72–78.
+
+Where does the factor $p$ come from? At length $pm$ each residue
+class has $m$ columns, so [the deficit](LocalEstimate/PullbackDegree.lean)
+is multiplied by $p$. In a [finite probe](LocalEstimate/PullbackProbe.lean)
+each of the $p$ residue classes also scales the integration variable by
+$p$. Dividing by $pm$ leaves one factor of $p$ after normalization.
+See P.M11309:18–55, P.M49649:69–93 and P.M75561:75–81.
+
+On actual jet subspaces the [block calculation](LocalEstimate/ResidueBlocks.lean)
+only assumes that the pulled-back space separates by residue classes.
+Coordinate restrictions preserve this product and the lengths add
+(P.M05482:129–143). The [integrability proof](LocalEstimate/ResidueIntegrals.lean)
+bounds the change from the zero test by a sum of shifted absolute
+centered values of the input filtration. This supplies P.M17947:94–98
+at zero background without using a uniform bound on the filtration.
+
+**Remaining inputs.** The starting mass is one. For each valued space
+the interpolation family needs the four-point probe and integral jet
+rule. Jet limits can be supplied directly, or by realizing interpolation
+on a [section model](LocalEstimate/SectionJetLimits.lean). The latter
+requires the completed lattice, sample pullback, evaluation, cost and
+probe formulas, probe normalization and continuity, and finite scaling
+laws. [The residue version](LocalEstimate/ResidueJetLimits.lean) replaces
+the last two scaling laws with the length and test decompositions,
+bounded length increments, integrability and convergence of the finite
+probes. For the subspace tests the preceding calculation supplies the
+test decomposition and integrability from the block splitting. These realizations are conditional. The [comparison script](../scripts/check_atom_transfer.py)
+checks twenty-two translated source signatures, including three width
+lemmas and the moving-node formula given one-step scaling, and checks
+the composition to centered interpolation.
 
 ## The polynomial calculation behind the active range
 

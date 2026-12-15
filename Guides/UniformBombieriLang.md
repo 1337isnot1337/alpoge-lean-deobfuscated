@@ -29,6 +29,53 @@ The definitions in `Statements.UniformBombieriLang 19–23, 42–48` explain the
 3. **Cut repeatedly.** In `P.M24442 43–101, 120–131` the induction requires $N<\operatorname{ht}(I_Z)+n$ on each irreducible piece. Split into components. Keep a component with no dominance witness. Otherwise intersect it with the new equation, preserving all relevant points. This is a proper cut because the equation is nonzero somewhere on the component. Every resulting irreducible piece has a strictly larger prime vanishing ideal, so the height increases by at least one and the recursion can use $n-1$. The call starts at $s+1$ for ambient dimension at most $s$.
 4. **Recover the finite extension.** In `P.M93769 111–120` a linear map from $k^{N\sigma}$ to $k^N$ lets each $K$-coordinate tuple lift to an $\Omega$-coordinate tuple. Cover the inverse image and take the Zariski closures of the linear images. The proof transports any hypothetical dominance witness on such a closure back to the corresponding piece. The separate bound on the equations of these closures appears in `P.M16746 64–66`. Finally `P.M87477 7–20` obtains a cover with at most $a$ pieces of degree bound $b$ and $ab+a+b\le B$.
 
+### How the lift and the closure work
+
+Choose an $\Omega$-basis $b_1,\ldots,b_d$ of $K$. The rank hypothesis
+gives $d\le\sigma$. Pad each block of $d$ coefficients with zeros. The
+linear map $f\colon k^{N\sigma}\to k^N$ sends a coefficient block
+$(y_{ij})$ to $x_i=\sum_{j=1}^d y_{ij}b_j$. Every tuple with coordinates in
+$K$ is then the image of a tuple of basis coefficients in $\Omega$
+(`P.M93769 61–71`), and the cover over $\Omega$ applies to $f^{-1}X$.
+
+For $Z\subseteq k^{N\sigma}$ let $\operatorname{cl}_f Z$ be the Zariski
+closure of $f(Z)$. A point belongs to it precisely when every polynomial
+that vanishes on $f(Z)$ also vanishes at that point. If $Z$ is an irreducible piece of $f^{-1}X$, this
+closure is an irreducible piece of $X$. More is needed for the cover:
+a dominance witness on the closure must give one on $Z$, or the
+transported cover could contain a piece the $\Omega$ cover excludes
+(`P.M93769 29–60`).
+
+The transport is polynomial pullback along $f$. A linear map induces
+an algebra map $u$ with $\deg(uP)\le\deg P$ and $(uP)(x)=P(fx)$
+(`P.M93769 19–27`). Pulling back the numerators and denominator of a
+witness on $\operatorname{cl}_f Z$ preserves each degree bound. To see
+why the field condition survives, let $\xi$ be generic for the closure
+and $\eta$ generic for $Z$. Then
+
+$$
+P(\xi)=0 \quad\Longleftrightarrow\quad (uP)(\eta)=0.
+$$
+
+The two evaluations therefore have the same kernel. Lean uses this
+to embed a **single residue field** into the two ambient fields.
+The ratios of the numerators to the common denominator generate a
+subfield there. Its images are the original ratio field and the one
+defined by the pulled-back polynomials. Injectivity keeps that second
+field larger than $k$, and the general-type transport hypothesis applies
+to the isomorphism between the images. Thus a dominance witness on the
+closure would give one on $Z$, which the original cover rules out.
+
+Use the pulled-back equations to obtain the cover of $f^{-1}X$ over
+$\Omega$, then take the closures of the images. A point of $X$ with coordinates in $K$ lifts through $f$ to
+an $\Omega$ point of the inverse image, so it lies in the closure of
+its piece. This gives the cover over $K$ (`P.M93769 111–120`). The
+second clause of `ComponentAndLinearImageBounds` bounds the equations
+of $\operatorname{cl}_f Z$ (`P.M16746 64–65`). At the final assembly
+the piece count and this degree bound are named $a$ and $b$, with
+$ab+a+b\le B$ (`P.M87477 7–20`). The product below has degree at most
+$ab$, each piece degree at most $b$, and there are at most $a$ pieces.
+
 ## The short deductions worth reading first
 
 For **Uniform**, choose a generic tuple for $X$. Every covering piece has a defining equation nonzero at that tuple, since otherwise it would equal $X$ and inherit the forbidden dominance witness. Multiply these equations. The product still evaluates nontrivially at the generic tuple, vanishes on the cover and has degree at most $ab$. See `P.M93769 72–84`.
