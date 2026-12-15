@@ -31,7 +31,7 @@ The definitions in `Statements.UniformBombieriLang 19–23, 42–48` explain the
 
 ### How the recursive cut controls both the number and the degree
 
-The recurrence in project 04, [P.M24442 lines 35–38](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M24442.lean#L35-L38) (`w732326`, reading name `DegreeBound2`) uses two functions $c_1,c_2$. The first bounds the number and defining degrees of irreducible components, the second bounds the degree of a separating polynomial. Write $D(n,\delta)=\mathrm{DegreeBound2}(c_1,c_2,n,\delta)$. Then
+The recurrence in project 04, [P.M24442 lines 39–41](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M24442.lean#L39-L41) (`w732326`, reading name `DegreeBound2`) uses two functions $c_1,c_2$. The first bounds the number and defining degrees of irreducible components, the second bounds the degree of a separating polynomial. Write $D(n,\delta)=\mathrm{DegreeBound2}(c_1,c_2,n,\delta)$. Then
 
 $
 D(0,\delta)=c_1(\delta),\qquad
