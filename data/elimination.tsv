@@ -114,3 +114,17 @@ project-11	P.M44118	294	w357961.w560388.w846893.w794605	theorem	RationalAbcReadi
 project-11	P.M44118	311	w357961.w560388.w846893.w240751	theorem	RationalAbcReading.Elimination.first_derivative_mul	RationalAbc/Elimination/FirstDerivativeOriginal.lean	46
 project-11	P.M44118	317	w357961.w560388.w846893.w755816	theorem	RationalAbcReading.Elimination.first_derivative_partial_sum	RationalAbc/Elimination/FirstDerivativeOriginal.lean	55
 project-11	P.M44118	340	w357961.w560388.w846893.w279293	theorem	RationalAbcReading.Elimination.partial_zero_of_first_derivatives_zero	RationalAbc/Elimination/FirstDerivativeOriginal.lean	86
+project-11	P.M04901	56	w357961.w560388.w846893.w600693.w104209	theorem	RationalAbcReading.Elimination.map_integer_aeval	RationalAbc/Elimination/GridSubstitution.lean	74
+project-11	P.M04901	63	w357961.w560388.w846893.w600693.w126766	theorem	RationalAbcReading.Elimination.integer_witt_aeval	RationalAbc/Elimination/GridSubstitution.lean	83
+project-11	P.M04901	97	w357961.w560388.w846893.w600693.w079847	theorem	RationalAbcReading.Elimination.grid_substitution_eval	RationalAbc/Elimination/GridSubstitution.lean	99
+project-11	P.M04901	115	w357961.w560388.w846893.w600693.w657401	theorem	RationalAbcReading.Elimination.grid_scaled_slot_sum	RationalAbc/Elimination/GridSubstitution.lean	147
+project-11	P.M04901	130	w357961.w560388.w846893.w600693.w288347	theorem	RationalAbcReading.Elimination.grid_substitution_weight	RationalAbc/Elimination/GridSubstitution.lean	166
+project-11	P.M04901	92	w357961.w560388.w846893.w600693.w596062	def	RationalAbcReading.Elimination.gridSubstitution	RationalAbc/Elimination/GridSubstitution.lean	64
+project-11	P.M36453	91	w357961.w560388.w846893.w300491.v254319	def	RationalAbcReading.Elimination.frobeniusFamily	RationalAbc/Elimination/GridSubstitution.lean	26
+project-11	P.M04901	69	w357961.w560388.w846893.w600693.w520218	theorem	RationalAbcReading.Elimination.frobeniusFamily_integer	RationalAbc/Elimination/GridSubstitution.lean	34
+project-11	P.M04901	73	w357961.w560388.w846893.w600693.w855378	theorem	RationalAbcReading.Elimination.frobeniusFamily_sub	RationalAbc/Elimination/GridSubstitution.lean	40
+project-11	P.M04901	77	w357961.w560388.w846893.w600693.w763474	theorem	RationalAbcReading.Elimination.frobeniusFamily_coeff	RationalAbc/Elimination/GridSubstitution.lean	46
+project-11	P.M04901	81	w357961.w560388.w846893.w600693.w392503	theorem	RationalAbcReading.Elimination.frobeniusFamily_weight	RationalAbc/Elimination/GridSubstitution.lean	52
+project-11	P.M04901	125	w357961.w560388.w846893.w600693.w096449	theorem	RationalAbcReading.Elimination.grid_digit_weight_sum	RationalAbc/Elimination/GridSubstitution.lean	159
+project-11	P.M04901	15	w357961.w560388.w846893.w600693.w266792	theorem	RationalAbcReading.Membership.intCast_degreeBound	RationalAbc/Membership/Evaluation.lean	171
+project-11	P.M04901	19	w357961.w560388.w846893.w600693.w724631	theorem	RationalAbcReading.Membership.weight_of_totalDegree	RationalAbc/Membership/Evaluation.lean	175
