@@ -34,6 +34,7 @@ Use the name in the first column in place of `Doubling`.
 | `GridSpacing` | [How much precision is lost when the grid size is rounded?](GridSpacing/README.md) |
 | `LogGrowth` | [When does a positive power beat a logarithmic factor?](LogGrowth/README.md) |
 | `ProgressionBounds` | [Which half-open window contains enough points?](ProgressionBounds/README.md) |
+| `FourTermEquation` | [Why does splitting one summand preserve nondegeneracy?](FourTermEquation/README.md) |
 | `KloostermanMoments` | [How many pairs have the same sum and the same reciprocal sum?](KloostermanMoments/README.md) |
 | `ErdosSzemeredi` | [Why do conditional copies preserve the marginals, and how does prediction loss bound entropy?](ErdosSzemeredi/README.md) |
 | `PrimeIntervals` | [How does the Chebyshev estimate control the prime logarithms between x and 4x?](PrimeIntervals/README.md) |
