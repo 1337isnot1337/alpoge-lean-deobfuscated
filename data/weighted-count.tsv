@@ -75,6 +75,9 @@ project-11	P.M29515	109	w357961.w560388.w846893.w846084.w495690	theorem	Rational
 project-11	P.M29792	16	w439130.w286904.v357201	theorem	RationalAbcReading.Certificates.polynomial_and_certificates	RationalAbc/Certificates.lean	42
 project-11	P.M29792	21	w439130.w286904.w199459	theorem	RationalAbcReading.Auxiliary.auxiliary_polynomial	RationalAbc/Auxiliary.lean	22
 project-11	P.M29792	24	w439130.w286904.w818685	theorem	RationalAbcReading.Certificates.certificates_of_elimination	RationalAbc/Certificates.lean	50
+project-11	P.M30284	12	w439130.w873140.w938549	theorem	RationalAbcReading.LocalEstimate.index_eq_zero_of_nonpos_weight	RationalAbc/LocalEstimate/TranslatedSpan.lean	37
+project-11	P.M30284	26	w439130.w873140.w035612	theorem	RationalAbcReading.LocalEstimate.translatedWeightAbove_zero_of_eval_eq_zero	RationalAbc/LocalEstimate/TranslatedSpan.lean	51
+project-11	P.M30284	33	w439130.w873140.w221840	theorem	RationalAbcReading.Original.pointInTranslatedSpan	Integration/TranslatedSpan.lean	16
 project-11	P.M32309	12	w357961.w560388.w779380.w114978.w581484	theorem	RationalAbcReading.LocalEstimate.pi_withDensity	RationalAbc/LocalEstimate/Density.lean	23
 project-11	P.M32309	29	w357961.w560388.w779380.w114978.w643548	def	RationalAbcReading.LocalEstimate.pairDensity	RationalAbc/LocalEstimate/Density.lean	41
 project-11	P.M32309	31	w357961.w560388.w779380.w114978.v434556	def	RationalAbcReading.LocalEstimate.jointDensity	RationalAbc/LocalEstimate/Density.lean	43
