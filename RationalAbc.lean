@@ -215,6 +215,8 @@ import RationalAbc.Lifts.NormalizedAverage
 import RationalAbc.Lifts.RationalApproxStep
 import RationalAbc.Lifts.ResidueCongruenceStep
 import RationalAbc.Lifts.ModelComparison
+import RationalAbc.Lifts.EnergyStepCore
+import RationalAbc.Lifts.InitialBoxComparison
 import RationalAbc.UniformTransfer.Assembly
 import RationalAbc.SingleExchange
 import RationalAbc.ExchangeUniformity
