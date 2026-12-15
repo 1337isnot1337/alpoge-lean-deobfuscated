@@ -12,7 +12,7 @@ There are **39,600 distinct file contents** by SHA-256. The [compressed inventor
 
 ## Drafts covering entire source passages
 
-There are **79 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **23** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
+There are **81 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **25** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -22,6 +22,7 @@ There are **79 whole-file drafts**. The [56 entry files](EntryPoints/) show how 
 | P.M10113 | [First-stage membership](Integration/FirstStage.lean) |
 | P.M12122 | [Harmonic estimate](RationalAbc/Harmonic.lean) |
 | P.M12917 | [Factor membership by Taylor expansion](Integration/FactorMembership.lean) |
+| P.M29792 | [Auxiliary polynomial](Integration/AuxiliaryPolynomial.lean) |
 | P.M34862 | [Second-stage membership](Integration/SecondStage.lean) |
 | P.M36453 | [Witt coordinate polynomials](Integration/WittCoordinates.lean) |
 | P.M41035 | [Weights under substitution](Integration/SubstitutionWeights.lean) |
@@ -36,6 +37,7 @@ There are **79 whole-file drafts**. The [56 entry files](EntryPoints/) show how 
 | P.M74499 | [Growth](RationalAbc/Growth.lean) and [explicit cutoff](RationalAbc/Cutoff.lean) |
 | P.M77181 | [Logarithmic gap](RationalAbc/LogGap.lean) |
 | P.M77618 | [Witt coordinate substitution](Integration/CoordinateSubstitution.lean) |
+| P.M85002 | [Grid extension and elimination](Integration/Elimination.lean) |
 | P.M86911 | [Cutoff reduction](RationalAbc/Reduction.lean) |
 | P.M94397 | [Polynomial degree and coefficients](Integration/PolynomialBounds.lean) |
 | P.M98521 | [Lifts](Integration/Lifts.lean) |
@@ -66,46 +68,46 @@ The last column counts paths whose contents are byte-identical to a file in the 
 
 A statement can have multiple [proof entry points](data/targets.tsv). The table tracks standalone proof work separately from the [entry files](EntryPoints/). A checked result requires the complete readable proof to compile against the published statement with its dependencies and axioms reviewed.
 
-| Public statement | Project numbers or names | Reading edition |
+| Public statement | Entry drafts by project and part | Standalone proof |
 | --- | --- | --- |
-| AbcInequalityFields | 13 | Open |
-| AbcInequalityRationals | 11 | [Conditional draft](RationalAbc.lean) |
-| AbcInequalityRelative | 02, 13 | Open |
-| ArtinHolomorphy | zeros | Open |
-| BogomolovMiyaokaYau | 02 | Open |
-| BombieriLangConjecture | 01, 05 | Open |
-| BombieriLangHeights | 04, 05, 09 | Open |
-| BombieriLangHypersurface | 04 | Open |
-| ClassGroupsAndFields | 11 | Open |
-| DedekindConjecture | zeros | Open |
-| EffectiveFaltings | 02 | Open |
-| EffectiveFaltingsCosets | 05 | Open |
-| EffectiveMordell | 03 | Open |
-| EffectiveMordellSharp | 03, 06 | Open |
-| EffectiveRidout | 03 | Open |
-| EffectiveRoth | 11 | Open |
-| EffectiveShafarevich | 02 | Open |
-| EffectiveSubspace | 11 | Open |
-| ErdosSzemeredi | 03 | Open |
-| ExtendedRiemannHypothesis | zeros | Open |
-| FourTermEquation | 12 | Open |
-| FueterPolyaConjecture | 05, 07 | Open |
-| FueterPolyaExplicit | 03 | Open |
-| HeightConjecture | 03 | Open |
-| LangSilvermanConjecture | 01 | Open |
-| MordellPlaneCurves | 11 | Open |
-| PolynomialValues | 07 | Open |
-| SerreUniformityQuestion | 04, 06, 07, 08 | Open |
-| ShafarevichVarieties | 01 | Open |
-| SharpMordellConjecture | 02 | Open |
-| SkolemPositivity | 03 | Open |
-| SkolemProblem | 03 | Open |
-| SzpiroConjecture | 05, 10 | Open |
-| SzpiroConjectureSharp | 01, 10 | Open |
-| TorsionConjecture | 01 | Open |
-| UniformBombieriLang | 04 | Open |
-| UniformMordellCount | 08 | Open |
-| UniformMordellCountSharp | 03, 08 | Open |
-| VojtaConjecture | 06 | Open |
-| ZilberPinkConjecture | zilber-pink | Open |
-| ZilberPinkHeights | zilber-pink | Open |
+| AbcInequalityFields | [13](EntryPoints/project-13/AbcInequalityFields.lean) | Open |
+| AbcInequalityRationals | [11](EntryPoints/project-11/AbcInequalityRationals.lean) | [Conditional draft](RationalAbc.lean) |
+| AbcInequalityRelative | [02 · B](EntryPoints/project-02/AbcInequalityRelativeB.lean), [13 · A](EntryPoints/project-13/AbcInequalityRelativeA.lean) | Open |
+| ArtinHolomorphy | [zeros](EntryPoints/project-zeros/ArtinHolomorphy.lean) | Open |
+| BogomolovMiyaokaYau | [02](EntryPoints/project-02/BogomolovMiyaokaYau.lean) | Open |
+| BombieriLangConjecture | [01 · B](EntryPoints/project-01/BombieriLangConjectureB.lean), [05 · A](EntryPoints/project-05/BombieriLangConjectureA.lean) | Open |
+| BombieriLangHeights | [04 · A](EntryPoints/project-04/BombieriLangHeightsA.lean), [05 · C](EntryPoints/project-05/BombieriLangHeightsC.lean), [09 · D](EntryPoints/project-09/BombieriLangHeightsD.lean) | Open |
+| BombieriLangHypersurface | [04](EntryPoints/project-04/BombieriLangHypersurface.lean) | Open |
+| ClassGroupsAndFields | [11](EntryPoints/project-11/ClassGroupsAndFields.lean) | Open |
+| DedekindConjecture | [zeros · C](EntryPoints/project-zeros/DedekindConjectureC.lean), [zeros · E](EntryPoints/project-zeros/DedekindConjectureE.lean) | Open |
+| EffectiveFaltings | [02](EntryPoints/project-02/EffectiveFaltings.lean) | Open |
+| EffectiveFaltingsCosets | [05](EntryPoints/project-05/EffectiveFaltingsCosets.lean) | Open |
+| EffectiveMordell | [03](EntryPoints/project-03/EffectiveMordell.lean) | Open |
+| EffectiveMordellSharp | [03 · A](EntryPoints/project-03/EffectiveMordellSharpA.lean), [06 · B](EntryPoints/project-06/EffectiveMordellSharpB.lean) | Open |
+| EffectiveRidout | [03](EntryPoints/project-03/EffectiveRidout.lean) | Open |
+| EffectiveRoth | [11](EntryPoints/project-11/EffectiveRoth.lean) | Open |
+| EffectiveShafarevich | [02](EntryPoints/project-02/EffectiveShafarevich.lean) | Open |
+| EffectiveSubspace | [11](EntryPoints/project-11/EffectiveSubspace.lean) | Open |
+| ErdosSzemeredi | [03](EntryPoints/project-03/ErdosSzemeredi.lean) | Open |
+| ExtendedRiemannHypothesis | [zeros · B](EntryPoints/project-zeros/ExtendedRiemannHypothesisB.lean) | Open |
+| FourTermEquation | [12 · A](EntryPoints/project-12/FourTermEquationA.lean) | Open |
+| FueterPolyaConjecture | [05 · B](EntryPoints/project-05/FueterPolyaConjectureB.lean), [07 · A](EntryPoints/project-07/FueterPolyaConjectureA.lean) | Open |
+| FueterPolyaExplicit | [03](EntryPoints/project-03/FueterPolyaExplicit.lean) | Open |
+| HeightConjecture | [03](EntryPoints/project-03/HeightConjecture.lean) | Open |
+| LangSilvermanConjecture | [01](EntryPoints/project-01/LangSilvermanConjecture.lean) | Open |
+| MordellPlaneCurves | [11](EntryPoints/project-11/MordellPlaneCurves.lean) | Open |
+| PolynomialValues | [07 · A](EntryPoints/project-07/PolynomialValuesA.lean), [07 · B](EntryPoints/project-07/PolynomialValuesB.lean) | Open |
+| SerreUniformityQuestion | [04 · WB](EntryPoints/project-04/SerreUniformityQuestionWB.lean), [06 · WA](EntryPoints/project-06/SerreUniformityQuestionWA.lean), [07 · WD](EntryPoints/project-07/SerreUniformityQuestionWD.lean), [08 · WC](EntryPoints/project-08/SerreUniformityQuestionWC.lean) | Open |
+| ShafarevichVarieties | [01 · A](EntryPoints/project-01/ShafarevichVarietiesA.lean), [01 · B](EntryPoints/project-01/ShafarevichVarietiesB.lean) | Open |
+| SharpMordellConjecture | [02](EntryPoints/project-02/SharpMordellConjecture.lean) | Open |
+| SkolemPositivity | [03](EntryPoints/project-03/SkolemPositivity.lean) | Open |
+| SkolemProblem | [03](EntryPoints/project-03/SkolemProblem.lean) | Open |
+| SzpiroConjecture | [05 · A](EntryPoints/project-05/SzpiroConjectureA.lean), [10 · B](EntryPoints/project-10/SzpiroConjectureB.lean) | Open |
+| SzpiroConjectureSharp | [01 · F](EntryPoints/project-01/SzpiroConjectureSharpF.lean), [10 · Q](EntryPoints/project-10/SzpiroConjectureSharpQ.lean) | Open |
+| TorsionConjecture | [01](EntryPoints/project-01/TorsionConjecture.lean) | Open |
+| UniformBombieriLang | [04](EntryPoints/project-04/UniformBombieriLang.lean) | Open |
+| UniformMordellCount | [08](EntryPoints/project-08/UniformMordellCount.lean) | Open |
+| UniformMordellCountSharp | [03 · C](EntryPoints/project-03/UniformMordellCountSharpC.lean), [08 · M](EntryPoints/project-08/UniformMordellCountSharpM.lean) | Open |
+| VojtaConjecture | [06](EntryPoints/project-06/VojtaConjecture.lean) | Open |
+| ZilberPinkConjecture | [zilber-pink · C](EntryPoints/project-zilber-pink/ZilberPinkConjectureC.lean) | Open |
+| ZilberPinkHeights | [zilber-pink · C](EntryPoints/project-zilber-pink/ZilberPinkHeightsC.lean) | Open |

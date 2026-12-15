@@ -3,6 +3,8 @@ import Statements.AbcInequalityRationals
 import Integration.UniformSelection
 import Integration.LocalEstimate
 import Integration.Lifts
+import Integration.AuxiliaryPolynomial
+import Integration.Elimination
 import Integration.Construction
 import Integration.Contradiction
 import Integration.FirstStage
@@ -25,8 +27,15 @@ remaining inputs are supplied by upstream proofs, pending translation.
 
 namespace RationalAbcReading.Original
 
-open w439130 w357961 w357961.w560388.w846893 MvPolynomial
-open w403962.w233010.w854193
+open MvPolynomial
+open w357961.w080701 renaming w702044 → ResidueClosure
+open w357961.w560388.w846893 renaming
+  w317477 → wittVariables,
+  w199037 → frobeniusLift,
+  ev → evalWitt,
+  w664217 → integerWittPoint
+open w439130 renaming null → nullFiltration
+open w439130.w564828 renaming w838412 → OriginalHomogeneousCertificate
 
 -- Project 11 · P.M56484 · lines 99–101 · adapted
 -- Restore the terminal submodule condition at the selected prime.
@@ -34,16 +43,16 @@ def terminalVanishing (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (
     (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ)
     (g : ℕ → φ → ℕ) (τ : ι → ℝ) (γ : ℕ → ℝ) (p : ℕ) (hp : Fact p.Prime) : Prop :=
   letI := hp
-  ∀ F ∈ w439130.null p (w080701.w702044 p) n k
-      (fun i => aeval (w317477 p (fun _ : ι => n) (w080701.w702044 p)) (ρ i)) τ γ
-      (fun j f => w199037 p _ _ (MvPolynomial.map (Int.castRingHom _) (u j f)) ^ g j f) s,
-    ev (w080701.w702044 p) (fun _ : ι => n) (w664217 p (w080701.w702044 p) z) F = 0
+  ∀ F ∈ nullFiltration p (ResidueClosure p) n k
+      (fun i => aeval (wittVariables p (fun _ : ι => n) (ResidueClosure p)) (ρ i)) τ γ
+      (fun j f => frobeniusLift p _ _ (MvPolynomial.map (Int.castRingHom _) (u j f)) ^ g j f) s,
+    evalWitt (ResidueClosure p) (fun _ : ι => n) (integerWittPoint p (ResidueClosure p) z) F = 0
 
-abbrev homogeneousCertificate : Certificate := w564828.w838412
+abbrev homogeneousCertificate : Certificate := OriginalHomogeneousCertificate
 
 -- Project 11 · P.M51623 · lines 26–29 · adapted
 theorem construct : CertificateFromBalance homogeneousCertificate :=
-  certificate_of_elimination w286904.w199459 w846084.elim
+  certificate_of_elimination Auxiliary.auxiliary_polynomial Elimination.eliminate
 
 theorem radicalBound :
     LogBoundFromCertificate homogeneousCertificate (PrimeSelection terminalVanishing) := by

@@ -5,8 +5,7 @@ import P.M35315
 import P.M74499
 import P.M56765
 import P.M06157
-import P.M85002
-import P.M29792
+import Integration.Elimination
 import P.M23522
 
 /-!
@@ -39,7 +38,6 @@ open w439130.w873140 renaming
 open w439130.E.w969710 renaming w734085 → LiftFamily
 open w439130.w564828 renaming w877623 → UniformBound
 open w439130 renaming v285448 → PrimeSelectionBound
-open w439130.w846084 renaming w550384 → extend_from_bounded_grid
 open w403962.w895625 renaming w244005 → local_polynomial_bound
 open w403962.w089526 renaming w213371 → transfer_to_prime_selection
 
@@ -48,7 +46,7 @@ open w403962.w089526 renaming w213371 → transfer_to_prime_selection
 theorem uniform_selection_of_inputs
     (estimate : AuxiliaryEstimate chosenHeight) (lifts : LiftFamily) :
     UniformBound PrimeSelectionBound (enlargeGrowth growthFunction) :=
-  assemble_uniform_bound extend_from_bounded_grid @estimate apply_rule_with_height
+  assemble_uniform_bound Elimination.extend_from_bounded_grid @estimate apply_rule_with_height
     local_polynomial_bound transfer_to_prime_selection
     (rule_of_scale_and_sizes choose_scale (realize_sizes_of_lifts @lifts))
 
