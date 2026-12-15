@@ -73,3 +73,25 @@ The comparison with the probability is the measure calculation from
 P.M06566. The identification of this probability with a relative
 length in a geometric realization is a separate step. P.M19465 uses
 the same probability to control the errors for smaller weighted cuts.
+
+## Comparing a finite count with probability
+
+[CountedMass](CountedMass.lean) takes the cell length $\ell\ge 0$ and
+grid weights $w_\beta\ge 1$ as inputs. Suppose one cell satisfies
+
+$$
+\left|\left(\prod_\beta w_\beta\right)\ell-r\right|\le |C_0|\varepsilon r.
+$$
+
+For a cut with weights in $[0,1]$ and at least one weight at least
+$1/2$, count the grid points in the cut simplex and multiply by $\ell$.
+Rounding coordinates down bounds the count from below. In the other
+direction a grid cell can cross each cutoff by at most $b$. Enlarging
+both cutoffs by $4b\Delta$ covers this loss. The
+[volume comparison](BoxGrowth.lean) controls the extra volume.
+
+At a common cutoff the resulting count times $\ell$ differs from the
+Gaussian probability of the slice by at most $C\varepsilon$ times
+the probability of the retained region. The constant depends only on
+the coordinate set and $C_0$. In particular the estimate still makes
+sense when the cut has zero volume.
