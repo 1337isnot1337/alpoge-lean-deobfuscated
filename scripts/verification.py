@@ -72,6 +72,8 @@ import check_threshold_construction
 import check_combine_bounds
 import check_estimate_assembly
 import check_local_estimate_proof
+import check_slot_polynomial
+import check_slot_products
 import check_standalone_local
 import check_mordell
 import check_classgroups
@@ -158,6 +160,8 @@ ABC_SUITES = (
     | check_combine_bounds.SUITES
     | check_estimate_assembly.SUITES
     | check_local_estimate_proof.SUITES
+    | check_slot_polynomial.SUITES
+    | check_slot_products.SUITES
 )
 SUITES = ("classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those

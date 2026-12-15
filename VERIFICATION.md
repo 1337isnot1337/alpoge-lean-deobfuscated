@@ -1904,6 +1904,22 @@ The [replay](scripts/check_combine_bounds.py) checks all [nine declaration types
 | --- | --- |
 | P.M77216 | [Final length comparison](RationalAbc/LocalEstimate/CombineLocalBounds.lean#L114). Reducing the integers modulo pⁿ preserves the polynomial constraints. The upper comparison costs one error term. For the lower comparison a local inverse transfers the vanishing condition and the leaf budget controls the accumulated error. |
 
+## Slot degrees and block products
+
+The `abc-slot-polynomial` replay checks all ten declarations of P.M13836. The last theorem takes the integer-indexed projectors as an explicit family. P.M61352:29–37 is compared textually after that substitution. Its four laws are retained. This does not construct a one-slot approximation or its spectral projectors.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M13836 | [Lift a slot polynomial into the grid](RationalAbc/LocalEstimate/SlotPolynomial.lean#L117) — Digit i is raised to a p^(j β − i) power. Degree b − a on a single block becomes (b − a) p^(j β) at β, and multiplication adds the degrees in order. |
+
+## Ordered products and one-slot errors
+
+The `abc-slot-products` replay checks all 17 declarations of P.M25686. [Slot estimates](RationalAbc/LocalEstimate/SlotEstimates.lean) supplies the two directions of the shift estimates and the ambient one-slot interface at P.M61352:39–49. The functional calculus and its commutation law at P.M39365:255–256,287–289 remain explicit inputs. No choice of one-slot approximations is proved here.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M25686 | [Multiply operators on different slots](RationalAbc/LocalEstimate/SlotProducts.lean#L109) — Double commutation and the cancellation hypotheses allow swaps between distinct slots. This yields a product unit with its inverse factors in the same order. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2066,6 +2082,8 @@ python3 scripts/verification.py abc-threshold-construction ARCHIVE_DIR
 python3 scripts/verification.py abc-combine-bounds ARCHIVE_DIR
 python3 scripts/verification.py abc-estimate-assembly ARCHIVE_DIR
 python3 scripts/verification.py abc-local-estimate-proof ARCHIVE_DIR
+python3 scripts/verification.py abc-slot-polynomial ARCHIVE_DIR
+python3 scripts/verification.py abc-slot-products ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
