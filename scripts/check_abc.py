@@ -135,6 +135,7 @@ run_cmd do
       ``Elimination.top_coordWeight_eq_one,
       ``Elimination.indexWeight_eq_nsmul_slotDegree,
       ``Elimination.derivative_pow_mem_ideal_of_slot_span,
+      ``Elimination.multislot_zero_criterion_of_one_slot, ``Elimination.multislot_zero_criterion,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
@@ -344,7 +345,7 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 8), (10, 12), (14, 34), (36, 40), (42, 46), (78, 87), (89, 90), (92, 95), (99, 100), (102, 102)),
-        original(directory, "P.M00775", (6, 10), (15, 20), (22, 26), (34, 41), (43, 46), (58, 62), (64, 68), (70, 81), (86, 86), (90, 90), (108, 108)),
+        original(directory, "P.M00775", (6, 10), (15, 20), (22, 26), (34, 41), (43, 46), (58, 62), (64, 68), (70, 81), (86, 86), (90, 91), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
         "namespace w357961.w560388.w846893\nopen MvPolynomial",
         original(directory, "P.M44118", (12, 12)),
@@ -416,6 +417,9 @@ example : w470843 = LevelZeroReduction := rfl
 example : w180373 = OneSlotCriterionReduction := rfl
 example : w180373 := one_slot_zero_criterion_of_reduction
 example (reduce : w470843) : w756646 1 := one_slot_zero_criterion reduce
+example : w280465 = MultislotCriterionReduction := rfl
+example : w280465 := multislot_zero_criterion_of_one_slot
+example (reduce : w470843) (d : ℕ) : w756646 d := multislot_zero_criterion reduce d
 section
 open w357961.w560388.w846893
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [CommRing K]
@@ -1239,6 +1243,26 @@ def conjugated_coordinate_comparisons(directory):
     ])
 
 
+def multislot_comparisons(directory):
+    """Check the private P.M58460 lemmas after the public elimination comparisons."""
+    pairs = [
+        ("w923489", "embed_injective"),
+        ("w569072", "slotDegree_embed"),
+        ("w456614", "slotDegree_off"),
+        ("w792439", "unit_weight_sum"),
+    ]
+    return "\n".join([
+        "section\nopen MvPolynomial Finsupp",
+        original(directory, "P.M28137", (8, 11), (59, 60)).rstrip()
+            + "\n  exact RationalAbcReading.Auxiliary.indexWeight_eq_sum (p := p) ω a",
+        "end w357961.w560388.w846893",
+        original(directory, "P.M58460", (6, 41)),
+        "end w439130.w846084\nend",
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(
+            f"(`w439130.w846084.{a}, `RationalAbcReading.Elimination.{b})" for a, b in pairs)),
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
@@ -1257,6 +1281,7 @@ def comparisons(directory):
                       strict_operator_comparisons(directory),
                       conjugated_coordinate_comparisons(directory),
                       elimination_comparisons(directory), uniform_comparisons(directory),
+                      multislot_comparisons(directory),
                       preliminary_comparisons(directory), fixed_comparisons(directory),
                       terminal_comparisons(directory), product_weight_comparisons(directory),
                       product_comparisons(directory), full_transfer_comparisons(),
@@ -1285,7 +1310,7 @@ set_option maxHeartbeats 8000000 in
 run_meta do
   let env ← getEnv
   let priv := env.constants.fold (init := ({} : NameMap Name)) (fun r n _ =>
-    if let some n' := privateToUserName? n then r.insert n' n else r)
+    if let Option.some n' := privateToUserName? n then r.insert n' n else r)
   -- The elaborator can stop at distinct recursive helpers even when their
   -- bodies reduce to the same term. Let the kernel decide such closed pairs.
   let same (a b : Expr) : MetaM Bool := do

@@ -4,7 +4,7 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 > **Work in progress.** [Complete source trees for 41 of 41 statements](Edition/STATUS.md) are available as reading drafts. **0 of 41** have a full Lean build and mathematical review here. The [rational abc teaching draft](RationalAbc.lean) still assumes elimination and uniform prime selection. [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) cover the original projects.
 
-**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 191 whole-file drafts in the teaching materials
+**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 192 whole-file drafts in the teaching materials
 
 <!-- edition-coverage -->
 **[Proof library drafts](Edition/)** · 100,481 of 100,481 original paths (100.00%) · 44,128 reading modules · 282,390 proposed names
@@ -89,7 +89,7 @@ The lift of $(Y(X+Y))^{2\kappa+1}$ belongs to the second space, so the vanishing
 
 ## How much of elimination can I read on its own?
 
-The [assembly proof](Integration/Elimination.lean#L57-L108) supplies 27 inputs to a single argument. 17 of 27 now have standalone proofs. Their numbers below follow the order in the source.
+The [assembly proof](Integration/Elimination.lean#L57-L108) supplies 27 inputs to a single argument. 18 of 27 now have standalone proofs. Their numbers below follow the order in the source.
 
 | Input | What it gives |
 | --- | --- |
@@ -110,6 +110,7 @@ The [assembly proof](Integration/Elimination.lean#L57-L108) supplies 27 inputs t
 | [21. Vanishing on a one-slot grid](RationalAbc/Elimination/OneSlotGrid.lean) | Count root multiplicities in a single-variable polynomial to extend vanishing from the integers $0$ through $B$ when $B < p$. |
 | [22. Commute a slot slice with translation](RationalAbc/Elimination/SlotSlice.lean) | Fix the exponents in the other slots. A translation in the chosen slot fixes those variables, so we can extract their coefficient before translating. |
 | [23. Reduce the one-slot zero criterion to level zero](RationalAbc/Elimination/OneSlotCriterion.lean) | Raise to a power, round the weight and vanishing bounds, then use the level-zero reduction. The reduction itself is still a hypothesis. |
+| [24. Extend the grid criterion to every dimension](RationalAbc/Elimination/MultislotCriterion.lean) | Induct on the slots, taking coefficient slices and applying the one-slot bound. The one-slot criterion still uses level-zero reduction. |
 
 Input 7 uses a [weighted filtration](RationalAbc/Elimination/WeightedFiltration.lean). Reducing high powers puts every element of the quotient into a bounded part of the filtration. This makes the quotient finite as a module, so the auxiliary variable satisfies a monic polynomial.
 
