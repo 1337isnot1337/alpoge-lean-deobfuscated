@@ -16,25 +16,48 @@ import EffectiveRoth.WittFactorization
 import EffectiveRoth.BinaryForms
 import EffectiveRoth.WitnessParameters
 import EffectiveRoth.Computability
+import EffectiveRoth.WittSetup
+import EffectiveRoth.WittMultiplication
+import EffectiveRoth.WittIdealWeights
+import EffectiveRoth.SeparatedFactors
+import EffectiveRoth.WittLinearEmbedding
+import EffectiveRoth.AuxiliaryCounting
+import EffectiveRoth.AuxiliaryWitness
+import EffectiveRoth.WeightedWittEval
+import EffectiveRoth.CoordinateTransferSetup
+import EffectiveRoth.CoordinateTransfer
+import EffectiveRoth.DerivativeShift
+import EffectiveRoth.ProductNonvanishing
+import EffectiveRoth.WittFactorBridge
+import EffectiveRoth.WitnessSpecs
+import EffectiveRoth.WitnessStageOne
+import EffectiveRoth.WitnessStageTwo
+import EffectiveRoth.WitnessAssembly
+import EffectiveRoth.EliminationBridge
+import EffectiveRoth.ExplicitCutoff
 
 /-!
-# Effective Roth's Theorem from Binary Form Bounds
+# Effective Roth's Theorem from Elimination and Uniform Prime Selection
 
-Reading edition of project 11, `P.M45653` (lines 6–15), `Statements.EffectiveRoth`
-(lines 12–25), the coordinate-change reduction in `P.M69746`, `P.M38082`, and `P.M11173`,
-the value-encoding and prime-selection contradiction in `P.M79108`, `P.M02479`, `P.M71398`,
-and `P.M07083`, and the pure algebraic witness ingredients in `P.M30137`, `P.M85093`,
-`P.M95651`, `P.M29167`, `P.M42982`, `P.M74519`, `P.M33124`, and `P.M45235`.
+Complete standalone reading edition of all 55 Roth-specific modules of Alpöge–Anonymous–Claude
+(project 11, `Statements.EffectiveRothProved` through `P.M45653`, `P.M00090`, `P.M57823`, and
+their Roth-only dependencies).
 
-The top-level reductions deduce `EffectiveRothStatement` from `BinaryFormFamilyBound`,
-from `PositiveInputBound`, and directly from two-stage prime selection (`PrimeSelection
-terminalVanishing`), a nonvanishing witness family (`NonvanishingWitness`), and the cutoff
-comparison with `publicRothCutoff`.
+The final entry theorem `effective_roth_of_elimination_and_selection` discharges every
+Roth-specific step—including homogenization, coordinate changes, good reduction via resultants,
+Witt-adic Hensel factorization, separated Witt factor ideals, two-variable auxiliary Witt
+polynomials, Hasse derivative shifts, two-to-three variable coordinate transfer, two-stage
+witness assembly, prime-selection contradiction, and the explicit cutoff
+`2 ^ (2 ^ 64 * (n + 1) ^ 6 * (Nat.log 2 (e * (n + 1)) + 2) ^ 5)`—reducing the verbatim public
+statement `Statements.EffectiveRoth.Statement` strictly to the same two shared open inputs
+as `RationalAbc`: higher Witt-coordinate elimination (`Elimination`) and uniform two-stage
+prime selection at `heightEnvelope explicitGrowth 3 2`.
 -/
 
 namespace EffectiveRothReading
 
 open RationalAbcReading
+open RationalAbcReading.Certificates
 open RationalAbcReading.WeightedPoint
 open EffectiveRothReading.PointWeights
 open EffectiveRothReading.PrimeContradiction
@@ -89,7 +112,7 @@ theorem effective_roth_of_selection_and_witness (k : ℕ → ℕ → ℕ → ℕ
       1 / ((t : ℝ) + 1) ≤ d - κ →
       ∃ K h e t₀ : ℕ,
         GoodParams n d (k n d t) K h e t₀ (κ + 1 / ((t : ℝ) + 1)) ∧
-        NonvanishingWitness n d (k n d t) K h e t₀ (κ + 1 / ((t : ℝ) + 1)))
+        PrimeContradiction.NonvanishingWitness n d (k n d t) K h e t₀ (κ + 1 / ((t : ℝ) + 1)))
     (hBound : ∀ d n : ℕ, 2 ≤ d →
       rothCutoff
         (fun m e t => shearCutoff (scaledCutoff (J₀ m (k m e t)) (Q m (k m e t)) (k m e t)) e)
@@ -101,5 +124,46 @@ theorem effective_roth_of_selection_and_witness (k : ℕ → ℕ → ℕ → ℕ
   obtain ⟨K, h, e, t₀, hG, hN⟩ := hWit n d t hn hd κ hκ hβ
   exact positive_input_bound n d (k n d t) K h e t₀ (J₀ n (k n d t)) (Q n (k n d t))
     (κ + 1 / ((t : ℝ) + 1)) hd hG hN (hSel n d t hn hd) F hF hF10
+
+-- Project 11 · P.M57823 · lines 22–26 and P.M75506 · lines 158–167
+/-- Full nonvanishing witness family at `witnessLevel` from `Elimination` alone
+(combining all 11 Roth witness branches from `P.M57823`). -/
+theorem witness_family_of_elimination (hElim : Elimination) :
+    WitnessParamsExist witnessLevel SimpleAdmissible := by
+  intro n d t hn hd κ hκ hβ
+  obtain ⟨K, h, e, t₀, ν, lam, hG, hC, he, hlam, hbal⟩ :=
+    admissible_binary_parameters n d t hn hd κ hκ hβ
+  have hAux : AuxiliaryWittPolynomialAt n d e ν :=
+    auxiliary_witt_polynomial_exists n d e ν lam hC.1 he hlam hbal
+  have hWit := nonvanishing_witness_of_inputs
+    good_reduction_via_resultants
+    witt_form_linear_factorization
+    separated_witt_factor_ideal
+    derivative_shift_approximationIdeal
+    (eliminationBound hElim)
+    binary_form_decompositions
+    coordinate_transfer
+    product_lift_nonvanishing
+    n d (witnessLevel n d t) K h e t₀ ν (κ + 1 / ((t : ℝ) + 1))
+    hd hG.2.2.2.2.2.2.2.2.1 hC hAux
+  exact ⟨K, h, e, t₀, hG, hWit⟩
+
+-- Project 11 · P.M00090 · lines 98–142 and P.M45653 · lines 9–15
+/-- Complete standalone Effective Roth reduction: reduces the verbatim public statement
+`Statements.EffectiveRoth.Statement` (with the explicit `2 ^ (2 ^ 64 * (n + 1) ^ 6 * ...)` cutoff)
+strictly to higher Witt-coordinate elimination (`Elimination`) and uniform two-stage prime
+selection at `heightEnvelope explicitGrowth 3 2`. -/
+theorem effective_roth_of_elimination_and_selection
+    (hElim : Elimination)
+    (hSel : ∀ n d t : ℕ, 2 ≤ n → 3 ≤ d →
+      PrimeSelection terminalVanishing (Fin 3) Unit (Fin 2) n 2 (witnessLevel n d t)
+        (heightEnvelope explicitGrowth 3 2 n (witnessLevel n d t))
+        (heightEnvelope explicitGrowth 3 2 n (witnessLevel n d t))) :
+    EffectiveRothStatement := by
+  refine effective_roth_of_selection_and_witness witnessLevel
+    (heightEnvelope explicitGrowth 3 2) (heightEnvelope explicitGrowth 3 2)
+    hSel (witness_family_of_elimination hElim) ?_
+  intro d n hd
+  exact rothCutoff_le_publicRothCutoff d n hd
 
 end EffectiveRothReading
