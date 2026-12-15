@@ -61,7 +61,7 @@ theorem normalize_with_positions (hInput32 : JFiberIsOrbit) {n : ℕ} (V : Algeb
       exact ⟨e, m, fun _ => h⟩
     · exact ⟨1, 0, fun h => absurd h hk⟩
   choose hParam3 hP5 hP using h2
-  set leadCoeffs : Fin n → CoordPolynomial := fun k => x_of_ground_relation_and_m (hParam3 k) (F k).leadingCoeff with hLeadingDef
+  set leadCoeffs : Fin n → CoordPolynomial := fun k => powSubst (hParam3 k) (F k).leadingCoeff with hLeadingDef
   have hLeadNe : ∀ k ∈ V.S, leadCoeffs k ≠ 0 := fun k hk =>
     powSubst_ne_zero _ (leadingCoeff_ne_zero.mpr (hF k hk))
   have h3 : ∀ k (y : CoordPolynomial), ∃ f : ℕ+, k ∈ V.S → ∀ m : ℕ+, ∃ (e' : ℕ) (φ : CoordPolynomial),

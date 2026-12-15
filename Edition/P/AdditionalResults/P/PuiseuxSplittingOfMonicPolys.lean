@@ -1,7 +1,29 @@
 /- Reading edition
-Proves that monic polynomials over analytic germs split after a ramified substitution, by
-induction on degree, and that roots of specialized polynomials are approximated by germ
-roots near zero.
+P.M00771 · How do finitely many germs describe all roots of a polynomial near t = 0?
+
+Splitting a monic polynomial (source lines 17–43). Let F be monic over the analytic germs at 0. Then
+F(tᵉ, Y) is a product of factors Y − y with germs y, for some e ≥ 1. The proof is an induction on
+the degree. F(0, Y) is monic of the same degree, so it has a complex root if the degree is positive.
+P.M80464 extends this root to a root y of F(tᵉ, Y). The quotient by Y − y is again monic, and it
+splits after a further substitution t ↦ t^(e₂). The exponents multiply, and y becomes y(t^(e₂)).
+
+Roots of any nonzero polynomial (134–177). Let F ≠ 0 have degree d and leading coefficient a. Then
+there are e ≥ 1 and finitely many germs y such that, for all small s ≠ 0, every complex root w of
+F(sᵉ, Y) has the form  w = y(s)/a(sᵉ)  for one of them.
+· If d = 0 there are no roots, because a(s) ≠ 0 for small s ≠ 0 (138–144).
+· If d ≥ 1 the polynomial F̃ with F̃(a Y) = a^(d−1) F(Y) is monic (`integralNormalization`). Split
+  it by the first part. This gives, for s near 0,
+    a(sᵉ)^(d−1) F(sᵉ, Y) = ∏ (a(sᵉ) Y − y(s))   in ℂ[Y].
+· At a root w one factor vanishes, and a(sᵉ) ≠ 0 for small s ≠ 0 (112–131), so one can divide.
+
+The neighbourhood of 0 must not depend on w. For this reason the factorization is transported to
+germs of functions with values in ℂ[Y] (45–110). One equality of such germs is an equality of
+polynomials for every s near 0, and w is inserted only afterwards (162–177).
+
+Example: F = tY² − 1 has a = t and F̃ = Y² − t. With e = 2 the germs are ±s, so the roots at s² are
+±s/s² = ±1/s. This shows why the leading coefficient stays in the denominator.
+
+P.M91851 uses the second part together with P.M36421.
 -/
 
 import Mathlib
@@ -21,7 +43,7 @@ open Polynomial Filter Topology
 noncomputable section
 
 theorem monic_splits_by_degree (n : ℕ) : ∀ F : CoordPolynomial[X], F.Monic → F.natDegree = n →
-    ∃ (e : ℕ+) (m : Multiset CoordPolynomial), F.map (x_of_ground_relation_and_m e) = (m.map fun a => X - C a).prod := by
+    ∃ (e : ℕ+) (m : Multiset CoordPolynomial), F.map (powSubst e) = (m.map fun a => X - C a).prod := by
   induction n with
   | zero =>
     intro F hF hn
@@ -36,15 +58,15 @@ theorem monic_splits_by_degree (n : ℕ) : ∀ F : CoordPolynomial[X], F.Monic �
     obtain ⟨root, hy0⟩ := IsAlgClosed.exists_root (F.map ev) (by
       rw [degree_eq_natDegree hF0, hDeg]; exact_mod_cast n.succ_ne_zero)
     obtain ⟨e, y, -, hy⟩ := puiseux_root_lift_holds F root hF0 hy0
-    have hMonicMap : (F.map (x_of_ground_relation_and_m e)).Monic := hF.map _
+    have hMonicMap : (F.map (powSubst e)).Monic := hF.map _
     have hQ := mul_divByMonic_eq_iff_isRoot.mpr hy
-    have hQuotMonic : (F.map (x_of_ground_relation_and_m e) /ₘ (X - C y)).Monic :=
+    have hQuotMonic : (F.map (powSubst e) /ₘ (X - C y)).Monic :=
       (monic_X_sub_C y).of_mul_monic_left (by rw [hQ]; exact hMonicMap)
-    have hQuotDeg : (F.map (x_of_ground_relation_and_m e) /ₘ (X - C y)).natDegree = n := by
+    have hQuotDeg : (F.map (powSubst e) /ₘ (X - C y)).natDegree = n := by
       rw [natDegree_divByMonic _ (monic_X_sub_C y), hF.natDegree_map, hn, natDegree_X_sub_C]
       omega
     obtain ⟨e2, roots, hRoots⟩ := ih _ hQuotMonic hQuotDeg
-    refine ⟨e2 * e, x_of_ground_relation_and_m e2 y ::ₘ roots, ?_⟩
+    refine ⟨e2 * e, powSubst e2 y ::ₘ roots, ?_⟩
     rw [← powSubst_comp2 germ_ring_structure, ← Polynomial.map_map, ← hQ, Polynomial.map_mul, hRoots,
       Multiset.map_cons, Multiset.prod_cons, Polynomial.map_sub, map_X, map_C]
 
@@ -79,7 +101,7 @@ theorem germPolyMap_apply (b : CoordPolynomial) :
   rfl
 
 theorem germPolyMap_powSubst (e : ℕ+) (b : CoordPolynomial) :
-    germPolyMap (x_of_ground_relation_and_m e b) = ((fun s => C (toFun2 b (s ^ (e : ℕ))) : ℂ → ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X]) := by
+    germPolyMap (powSubst e b) = ((fun s => C (toFun2 b (s ^ (e : ℕ))) : ℂ → ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X]) := by
   show Germ.map _ ((b : hG7).compTendsto (fun t : ℂ => t ^ (e : ℕ)) (tendsto_pow_nhds_zero e)) = _
   rw [← germ_out_eq b, Germ.coe_compTendsto, Germ.map_coe]
   rfl
@@ -151,12 +173,12 @@ theorem approx_roots_by_germs_proof : ApproxRootsByGerms := by
   have hDegPos : 1 ≤ F.natDegree := Nat.one_le_iff_ne_zero.mpr hd
   obtain ⟨e, m, hm⟩ := monic_splits_by_degree _ _ (monic_integralNormalization hF) rfl
   refine ⟨e, m, ?_⟩
-  have key := integralNormalization_eval₂_leadingCoeff_mul hDegPos (germPolyMap.comp (x_of_ground_relation_and_m e))
+  have key := integralNormalization_eval₂_leadingCoeff_mul hDegPos (germPolyMap.comp (powSubst e))
     ((X : ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X])
   rw [← eval₂_map, hm, eval₂_multiset_prod, Multiset.map_map,
-    eval2_germ_eq_pointwise (germPolyMap.comp (x_of_ground_relation_and_m e)) (fun b s => toFun2 b (s ^ (e : ℕ)))
+    eval2_germ_eq_pointwise (germPolyMap.comp (powSubst e)) (fun b s => toFun2 b (s ^ (e : ℕ)))
       (fun b => germPolyMap_powSubst e b)] at key
-  have hMapEq : (m.map ((eval₂ germPolyMap ((germPolyMap.comp (x_of_ground_relation_and_m e)) F.leadingCoeff *
+  have hMapEq : (m.map ((eval₂ germPolyMap ((germPolyMap.comp (powSubst e)) F.leadingCoeff *
         ((X : ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X]))) ∘ fun a => X - C a)) =
       m.map fun y => ((fun s => C (toFun2 F.leadingCoeff (s ^ (e : ℕ))) * X - C (toFun2 y s) :
         ℂ → ℂ[X]) : Germ (𝓝 (0 : ℂ)) ℂ[X]) := by

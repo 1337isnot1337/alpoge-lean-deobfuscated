@@ -508,7 +508,7 @@ theorem exists_finite_extension_lift {K1 : Type} [Field K1] [Algebra K1 ℂ] (L 
     have h1 := Polynomial.rootMultiplicity_le_one_of_separable (hsep.map (f := algebraMap K1 ℂ)) (pb.gen : ℂ)
     have h2 := (Polynomial.rootMultiplicity_pos hNonzero).2 hIsRoot
     omega
-  obtain ⟨y, hy0, hyr⟩ := ModularUnlikelyIntersections.P.defining_ideal_field_descent ((minpoly K1 pb.gen).map innerFn) (pb.gen : ℂ)
+  obtain ⟨y, hy0, hyr⟩ := ModularUnlikelyIntersections.P.simple_root_lift_holds ((minpoly K1 pb.gen).map innerFn) (pb.gen : ℂ)
     (by rw [hMinpolyMap]; exact hRootMult)
   have hy : Polynomial.aeval y (minpoly K1 pb.gen) = 0 := by
     rw [Polynomial.aeval_def]
@@ -698,7 +698,7 @@ theorem j_local_param_form {z0 : ℂ} (hZNe2 : 0 < z0.im) (x : ℂ) (hx : Modula
     rwa [hAtZero6, hPsiSpec] at h2
   have hTendsto : Tendsto (toFun2 ψ) (𝓝 0) (𝓝 0) := hT.congr' hRepZero.symm
   have h2 : ∀ᶠ s in 𝓝 0, toFun2 h (toFun2 ψ s) = ModularFiniteness.jComplex (z0 + toFun2 ψ s) - x := hTendsto.eventually h1
-  have h3 : toFun2 (x_of_ground_relation_and_m m y) =ᶠ[𝓝 0] fun s => toFun2 y (s ^ (m : ℕ)) := GermReparam.rep_powSubst m y
+  have h3 : toFun2 (powSubst m y) =ᶠ[𝓝 0] fun s => toFun2 y (s ^ (m : ℕ)) := GermReparam.rep_powSubst m y
   have h4 : toFun2 y =ᶠ[𝓝 0] fun u => H u - x := by
     apply Germ.coe_eq.1
     rw [germ_out_eq]

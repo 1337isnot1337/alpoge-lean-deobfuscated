@@ -75,7 +75,7 @@ theorem exists_expTwoPiI_preimage_strip {q : ℂ} (hq : q ≠ 0) :
       linarith
     · ring
 
-theorem powSubst_ne_zero (e : ℕ+) {f : CoordPolynomial} (hf : f ≠ 0) : x_of_ground_relation_and_m e f ≠ 0 := by
+theorem powSubst_ne_zero (e : ℕ+) {f : CoordPolynomial} (hf : f ≠ 0) : powSubst e f ≠ 0 := by
   intro h
   obtain ⟨g, hg, hfg, -⟩ := GermReparam.exists_representative f
   have h1 : ∀ᶠ s in 𝓝 (0 : ℂ), toFun2 f (s ^ (e : ℕ)) = 0 := by

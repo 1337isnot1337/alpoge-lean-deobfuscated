@@ -1,6 +1,23 @@
 /- Reading edition
-Shows that analytic germs at zero form an integral domain where nonzero germs factor as tᵏ
-times a unit, units have logarithms, and power substitutions compose multiplicatively.
+P.M56658 · Why do analytic germs at 0 behave like power series in one variable?
+
+The theorem `germ_ring_structure` (source lines 86–88) collects four facts about the ring of germs
+at 0 of analytic functions (`CoordPolynomial`).
+
+· Substitutions compose (13–20). Applying t ↦ t^(e′) and then t ↦ tᵉ gives t ↦ t^(e e′), because
+  (tᵉ)^(e′) = t^(e e′).
+· Order of vanishing (36–48). A nonzero germ g has a finite order n at 0, so g(t) = tⁿ h(t) near 0
+  with h analytic and h(0) ≠ 0. Then 1/h is analytic at 0, so the germ of h is a unit (28–34).
+· Logarithms of units (50–64). A unit h has h(0) ≠ 0. The quotient h(t)/h(0) is 1 at t = 0 and
+  stays in the slit plane near 0, where the principal logarithm is analytic. Hence
+    log h(0) + log(h(t)/h(0))
+  is an analytic germ whose exponential is h. Dividing by h(0) first is what makes this work when
+  h(0) is a negative real number.
+· No zero divisors (68–80). An analytic function is either zero near 0 or has no zero in a small
+  punctured disc. Two germs of the second kind have a nonzero product.
+
+P.M80464 reads off the exponent k of tᵏ times a unit for each coefficient of a polynomial, and
+compares these exponents.
 -/
 
 import Mathlib
@@ -15,7 +32,7 @@ namespace ModularUnlikelyIntersections.P.AnalyticGermRing
 
 open ModularUnlikelyIntersections.P
 
-theorem powSubst_comp (e e' : ℕ+) (f : CoordPolynomial) : x_of_ground_relation_and_m e (x_of_ground_relation_and_m e' f) = x_of_ground_relation_and_m (e * e') f := by
+theorem powSubst_comp (e e' : ℕ+) (f : CoordPolynomial) : powSubst e (powSubst e' f) = powSubst (e * e') f := by
   obtain ⟨_, g, hg, rfl⟩ := f
   apply Subtype.ext
   show (((g ∘ fun t : ℂ => t ^ (e' : ℕ)) ∘ fun t : ℂ => t ^ (e : ℕ) : ℂ → ℂ) : hG7) =
@@ -88,7 +105,7 @@ end ModularUnlikelyIntersections.P.AnalyticGermRing
 
 namespace ModularUnlikelyIntersections.P
 
-theorem germ_ring_structure : jNumeratorPoly2 :=
+theorem germ_ring_structure : GermRingStructure :=
   ⟨AnalyticGermRing.powSubst_comp, AnalyticGermRing.exists_eq_uniformizer_pow_mul_unit, AnalyticGermRing.exists_log_of_isUnit,
     NoZeroDivisors.to_isDomain CoordPolynomial⟩
 

@@ -1,7 +1,26 @@
 /- Reading edition
-Proves that for analytic germs h, g vanishing at zero with h not identically zero, some
-analytic ψ with ψ(0)=0 satisfies h∘ψ = g(sᵐ), using local k-th roots and inverse
-functions.
+P.M60410 · When can an analytic germ be written through another one?
+
+Let h and g be analytic at 0 with h(0) = g(0) = 0, and let h not be zero near 0. Then there are m ≥
+1 and an analytic ψ with ψ(0) = 0 and
+  h(ψ(s)) = g(sᵐ)  for s near 0
+(`exists_reparam_comp_pow`, source lines 128–146). Here m is the order of vanishing of h at 0.
+
+· Roots of units (59–75). If w(0) ≠ 0, then w has an analytic k-th root near 0. One takes a k-th
+  root of w(0) and the principal k-th root of w(s)/w(0), which is close to 1.
+· h is a power of a coordinate (99–117). Write h(s) = sᵐ u(s) with u(0) ≠ 0 and take v with
+  vᵐ = u. Then h = Hᵐ for H(s) = s v(s), and H′(0) = v(0) ≠ 0. The hypothesis h(0) = 0 gives m ≥ 1.
+· H has an analytic local right inverse G with G(0) = 0 (119–126).
+· g(sᵐ) is an m-th power (77–97). Write g(s) = sʲ w(s) with w(0) ≠ 0. Then g(sᵐ) = (sʲ r(s))ᵐ, where
+  r is an m-th root of w(sᵐ). The hypothesis g(0) = 0 gives j ≥ 1, so y(s) = sʲ r(s) has y(0) = 0.
+  If g is zero near 0, take y = 0.
+· With ψ = G ∘ y one gets h(ψ(s)) = H(G(y(s)))ᵐ = y(s)ᵐ = g(sᵐ).
+
+The power sᵐ is needed: for h(s) = s² and g(s) = s no analytic ψ has ψ(s)² = s, but ψ(s) = s solves
+ψ(s)² = s² = g(s²).
+
+Lines 15–49 pass between germs and representatives, and lines 150–163 state the result for germs.
+P.M36421 applies it with h built from the modular function j.
 -/
 
 import Mathlib
@@ -47,7 +66,7 @@ theorem not_eventually_zero_of_ne_zero (f : CoordPolynomial) (hf : f ≠ 0) (g :
   filter_upwards [hg, hz] with s a b
   rw [Pi.zero_apply, a, b]
 
-theorem rep_powSubst (e : ℕ+) (y : CoordPolynomial) : toFun2 (x_of_ground_relation_and_m e y) =ᶠ[𝓝 0] fun s => toFun2 y (s ^ (e : ℕ)) := by
+theorem rep_powSubst (e : ℕ+) (y : CoordPolynomial) : toFun2 (powSubst e y) =ᶠ[𝓝 0] fun s => toFun2 y (s ^ (e : ℕ)) := by
   apply Germ.coe_eq.mp
   rw [germ_out_eq]
   show germPowSubst e (y : hG7) = _

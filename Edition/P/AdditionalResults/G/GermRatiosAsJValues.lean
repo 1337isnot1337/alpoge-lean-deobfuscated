@@ -1,7 +1,33 @@
 /- Reading edition
-Proves that a ratio of analytic germs, after substituting q = e^{2πiu} raised to a power,
-equals j evaluated at e′u plus an analytic correction, treating analytic and pole cases
-separately.
+P.M36421 · How does a ratio of analytic germs become a value of the modular function j?
+
+Let a and b be analytic germs at 0 with b ≠ 0, and write q = e^(2πiu). Then there is e ≥ 1 such that
+for every m ≥ 1 there are an integer e′ ≥ 0 and an analytic germ φ with
+  a(q^(em))/b(q^(em)) = j(e′ u + φ(q))  for all u with sufficiently large imaginary part,
+and e′ > 0 or Im φ(0) > 0 (`GermRatioAsJ`, proof in source lines 266–280). Large Im u means that q
+is small and not 0, so it is enough to know identities near 0 (29–44).
+
+Two cases (53–88). Compare the orders of vanishing of a and b. Near 0 and away from 0 the ratio is
+either y(s) with y analytic at 0, or 1/y(s) with y analytic, y(0) = 0 and y(s) ≠ 0.
+
+Finite value (121–183). Since j is surjective, pick z₀ in the upper half-plane with j(z₀) = y(0).
+P.M60410 applies to h(t) = j(z₀ + t) − y(0) and y − y(0), and gives
+  j(z₀ + ψ(s)) = y(s^(m₀)).
+Here h is not zero near 0, because j would then be constant on the upper half-plane, while
+log |j(z)| ≥ 2π Im z − C for Im z large (136–160). Take e = m₀, e′ = 0 and φ(s) = z₀ + ψ(sᵐ).
+
+Pole (185–264). Let I be the function `discriminantRatioCuspFunction`. It is analytic at 0 with
+I(0) = 0, and j(z) I(e^(2πiz)) = 1 for Im z large. P.M60410 gives ψ with I(ψ(s)) = y(s^(m₀)). Since
+y has no zeros near 0 except at 0, ψ is not zero near 0. So ψ(s) = sᵏ w(s) with k ≥ 1 and w(0) ≠ 0,
+and w = e^(2πiθ) for an analytic θ (90–108, 212–218). Put z = k m u + θ(qᵐ). Then e^(2πiz) = ψ(qᵐ),
+hence
+  1/j(z) = I(ψ(qᵐ)) = y(q^(m m₀)).
+Take e = m₀, e′ = k m > 0 and φ(s) = θ(sᵐ). As θ is bounded near 0 and k m ≥ 1, Im z is large when
+Im u is large, which is what the relation between j and I needs (250–260).
+
+The facts on j come in as `JInvariantProperties` and the surjectivity statement `hLambdaBounds`, and
+lines 288–290 supply both. The freedom to choose m matters in P.M91851, where finitely many ratios
+must be written with one common power of q.
 -/
 
 import Mathlib
