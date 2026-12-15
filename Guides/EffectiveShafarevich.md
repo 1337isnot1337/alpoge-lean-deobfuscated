@@ -66,25 +66,34 @@ for which $f/\phi^m$ is integral over $k[\phi^{-1}]$ (`P.M37681:13–18`).
 The other definition of genus uses [the dimension of a divisor space](../Edition/P/AdditionalResults/F/FunctionFieldPlacesDivisorsAndMorphisms.lean#L59-L62).
 If $D$ has sufficiently large degree, it gives
 $\dim_k L(D)+g_{\rm div}=\deg D+1$.
-[The genus theorem](../Edition/P/AdditionalResults/F/FunctionFieldGenusAndDivisorSpaces.lean#L159)
-supplies a threshold for this formula. Choose one $m$ large enough
-for both calculations (lines 17–20). The divisor
-$D=m\,\operatorname{div}(\phi)^-$ has degree $md$ (line 22), so $d\ge1$
-makes the choice sufficient.
+[The genus theorem](../Edition/P/AdditionalResults/F/FunctionFieldGenusAndDivisorSpaces.lean#L159-L161)
+unfolds `genus2` to the chosen witness of the `Genus2` property, so it
+supplies a threshold $N$ for this formula. In the proof, one $m$ is large
+enough for both calculations. The proof combines the eventual
+Riemann–Roch formula with $m\ge N^{\rm nat}$
+([lines 25–26](../Edition/P/Curves/S/ShafarevichReductionToGeometricData.lean#L25-L26)).
+The divisor $D=m\,\operatorname{div}(\phi)^-$ has degree $md$ (line 28).
+Since $0<d$ by `finrank_pos` (line 49), $N\le N^{\rm nat}\le m\le md=\deg D$,
+so the threshold applies to $D$ (lines 50–52).
 
-**Why is $V_m=L(D)$?** Lines 23–33 compare the two valuation conventions
-at one place $P$. In the valuation attached to its valuation subring the
-condition is $v(f)\le\max(1,v(\phi))^m$. If $\phi$ has no pole at $P$,
-this just says $v(f)\le1$. Otherwise the bound permits a pole of order
-at most $m$ times the pole order of $\phi$. These are exactly the
+**Why is $V_m=L(D)$?** Lines 29–39 compare the two valuation conventions
+at one place $P$, through the equivalence of $P$'s valuation with the
+valuation of its valuation subring. The coefficient of $D$ at $P$ is
+$m\max(-v_P(\phi),0)$, or $m$ times the pole order of $\phi$. If
+$v_P(\phi)\ge0$, then $\phi$ has no pole at $P$, the maximum
+$\max(1,v(\phi))$ is $1$, and the condition is just $v(f)\le1$. Otherwise
+$v_P(\phi)<0$, the maximum is $v(\phi)$, and the bound permits a pole of
+order at most $m$ times the pole order of $\phi$. These are exactly the
 multiplicities in $D$.
 
-Lines 34–42 lift this calculation to equality of spaces. The integral
+Lines 40–48 lift this calculation to equality of spaces. The integral
 closure hypothesis converts membership in the span to a condition over
-valuation subrings. In the reverse direction the whole field is automatic,
-and any other eligible valuation subring comes from a place. With the
-spaces identified, lines 43–46 substitute the common dimension and degree.
-Both formulas now have the same right side, so $g_{\rm div}=g$.
+valuation subrings. In the reverse direction, the top valuation subring
+is automatic since its valuation is at most $1$, and any other eligible
+valuation subring comes from a place. With the spaces identified, lines
+49–52 rewrite the divisor formula using $\deg D=md$ and
+$\dim_k V_m$, and `omega` closes the now-identical integer equations, so
+$g_{\rm div}=g$.
 <!-- passage-translation:end -->
 
 ## A family whose products have controlled coefficients
@@ -159,15 +168,24 @@ looser bound $H^{[30]}(b)D'$ used for projection (`P.M07251 97–98`).
 ### How power sums bound a norm
 
 One step inside those lattice estimates bounds the size of a function $u$ at an
-infinite place. It is attained at one sample point, as the largest of the
-absolute values $|z_1|,\ldots,|z_r|$ of $u$ under the embeddings over that point.
-Evaluating the trace polynomial of $u^k$ there gives
-$p_k=z_1^k+\cdots+z_r^k$, so a bound on its coefficients bounds $p_k$
+infinite place. The matrix height $N_v(u)$ is attained at one conjugate
+$z_{a_0}$, and every conjugate satisfies $|z_a|\le|z_{a_0}|$. Evaluating the
+trace polynomial of $u^{j+1}$ at the scaled evaluation point gives the power
+sum $p_{j+1}=z_1^{j+1}+\cdots+z_r^{j+1}$, where $r$ is the frame degree. If
+$u$ has pole bound $D$, that trace polynomial has degree at most
+$(j+1)D\le nD$ for $0\le j<r\le n$. If every coefficient has absolute
+value at most $A$, summing the $nD+1$ possible terms gives
+$|p_{j+1}|\le(nD+1)A$
 ([`P.M23825 19–43`](../Edition/P/Arithmetic/F/FrameHeightFromTraceCoefficients.lean#L25-L49)).
+In relative form, a coefficient bound $\delta N_v(u)^j$ therefore gives
+$|p_{j+1}|\le(nD+1)\delta\,|z_{a_0}|^j$, and the conclusion below is
+$N_v(u)\le n^2\,2^n(nD+1)\delta$
+([lines 63–65](../Edition/P/Arithmetic/F/FrameHeightFromTraceCoefficients.lean#L63-L65)).
 
 [`P.M53704 46–93`](../Edition/P/Arithmetic/R/RootBoundsFromPowerSums.lean#L51-L98)
-then bounds the largest value $M=\max|z_a|$ from the hypothesis
-$|p_k|\le\delta M^{k-1}$ for $1\le k\le r$. Let $c_k$ be the coefficient of
+bounds $M=\max_a|z_a|=|z_{a_0}|$ using $\Delta=(nD+1)\delta$.
+The power sums now satisfy
+$|p_k|\le\Delta M^{k-1}$ for $1\le k\le r$. Let $c_k$ be the coefficient of
 $X^{r-k}$ in $\prod_a(X-z_a)$, with $c_0=1$. Newton's identity
 ([`P.M07400 22–43`](../Edition/P/Arithmetic/L/LinearFactorNewtonIdentities.lean#L28-L49)) is
 
@@ -175,22 +193,43 @@ $$
 -k\,c_k=\sum_{i<k}c_i\,p_{k-i}.
 $$
 
-Every $|z_a|$ is at most $M$, so $|c_i|\le2^rM^i$
-([lines 45–64](../Edition/P/Arithmetic/L/LinearFactorNewtonIdentities.lean#L51-L70)).
-This is why $M$ has to belong to the largest value. Each of the $k$ terms is
-at most $2^r\delta M^{k-1}$, whatever $i$ is. Dividing by $k$ gives
-$|c_k|\le2^r\delta M^{k-1}$
+Every $|z_a|$ is at most $M$, so expanding $c_i$ as a signed sum of
+$\binom{r}{i}\le2^r$ products of $i$ roots gives $|c_i|\le2^rM^i$
+([lines 51–70](../Edition/P/Arithmetic/L/LinearFactorNewtonIdentities.lean#L51-L70)).
+Each term in Newton's identity therefore has the same bound,
+$|c_i\,p_{k-i}|\le(2^rM^i)(\Delta M^{k-i-1})=2^r\Delta M^{k-1}$.
+Summing the $k$ terms and cancelling $k>0$ gives $|c_k|\le2^r\Delta M^{k-1}$
 ([`P.M53704 13–44`](../Edition/P/Arithmetic/R/RootBoundsFromPowerSums.lean#L18-L49)).
-Substituting the largest $z_a$ into its polynomial yields
-$M^r\le r\,2^r\delta M^{r-1}$. Hence $M\le r\,2^r\delta$, which the statement
-records as $M\le r^2\,2^r\delta$.
+
+Substitute a root of maximum modulus into its monic polynomial. The
+coefficient of $X^k$ is $c_{r-k}$, so
+$z_{a_0}^r=-\sum_{k<r}c_{r-k}z_{a_0}^k$. Each summand has absolute value at most
+$2^r\Delta M^{r-1}$, by the coefficient bound with $M^{r-k-1}\cdot M^k=M^{r-1}$,
+so $M^r\le r\,2^r\Delta M^{r-1}$. If $M=0$ the result is immediate.
+Otherwise $M^{r-1}>0$ cancels, leaving $M\le r\,2^r\Delta$. The loosening
+$r\le r^2$ then records this as $M\le r^2\,2^r\Delta$
+([lines 59–98](../Edition/P/Arithmetic/R/RootBoundsFromPowerSums.lean#L59-L98)).
 
 The missing power of $M$ in the hypothesis is what the application supplies.
-In [`P.M18073 44–115`](../Edition/P/Arithmetic/F/FrameNormBoundsViaMonomialMatrices.lean#L49-L120)
-a section $s$ of norm $N$ is written in a reduced basis. In $s^{j+1}$ only $j$
-factors are expanded, at a cost of $N$ each, and the last factor stays $s$.
-The trace coefficients are therefore at most a constant times $N^j$ instead
-of $N^{j+1}$. Cancelling powers of $N$ leaves a bound for $N$ by constants.
+In [`P.M18073 44–115`](../Edition/P/Arithmetic/F/FrameNormBoundsViaMonomialMatrices.lean#L49-L120),
+let $s$ have norm $N$ in a space with a reduced basis $(f_a)_{a<m}$ of
+distortion $Q$, rescaled to $g_a=t_a^{-1}f_a$ with $|t_a|\le2\lambda_a$ at the
+place. Writing $s=\sum_a y_af_a=\sum_a x_ag_a$ with $x_a=y_at_a$, the reduced
+basis coordinate bound gives $|x_a|\le2QN$ for every $a$ (lines 67–75).
+The rescaling contributes the factor $2$ and distortion contributes $Q$. In
+$s^{j+1}$ only $j$ factors are expanded in the $g_a$. One distinguished
+factor stays as $s$ inside the trivialised trace coefficient. The expansion
+is a sum over the $m^j$ index maps $\tau:\mathrm{Fin}\,j\to\mathrm{Fin}\,m$.
+Each monomial coefficient has absolute value at most $1$ by hypothesis
+(and is $0$ when its
+index exceeds $nD$, lines 87–93), so the absolute values of the summands are at most
+$(2QN)^j$ and the absolute value of their sum is at most $m^j(2QN)^j=(2mQ)^jN^j$ (lines 94–112).
+Since $j<n$ and $1\le Q$, this is loosened to $(2(m+1)Q)^{n-1}N^j$
+(lines 113–120). That is precisely a relative bound
+$\delta N^j$ with $\delta=(2(m+1)Q)^{n-1}$, so the power-sum step above
+absorbs the $N^j$ and yields the recorded bound
+$N\le n^2\,2^n\big((nD+1)(2(m+1)Q)^{n-1}\big)$ (line 53), with no $N$ on the
+right-hand side.
 
 ## Projecting to the plane and paying for the constants
 
