@@ -242,13 +242,13 @@ private noncomputable def laurentSeriesFromNegOne (a : ℕ → ℤ) : LaurentSer
 private theorem int_coeff_series_coeff (a : ℕ → ℤ) (n : ℤ) :
     (laurentSeriesFromNegOne a).coeff n = if -1 ≤ n then (a (n + 1).toNat : ℚ) else 0 := rfl
 
-private theorem HasLaurentCoeffExpansion.j_mul3 {a : ℕ → ℤ} (ha : HasShiftedQExpansion 1 1 modularJ (fun k => (a k : ℂ)))
+private theorem HasLaurentCoeffExpansion.j_mul2 {a : ℕ → ℤ} (ha : HasShiftedQExpansion 1 1 modularJ (fun k => (a k : ℂ)))
     {w : Matrix (Fin 2) (Fin 2) (ZMod p) → LaurentSeries ℚ} {F : Matrix (Fin 2) (Fin 2) (ZMod p) → ℍ → ℂ}
     (hw : HasLaurentCoeffExpansion w F) :
     HasLaurentCoeffExpansion (fun X => laurentSeriesFromNegOne a * w X) (fun X τ => modularJ τ * F X τ) := by
   have hp : (1 : ℤ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).pos
   obtain ⟨A, c, hc, hw⟩ := hw
-  refine ⟨_, _, hc.j_mul3 ha, fun n X => ?_⟩
+  refine ⟨_, _, hc.j_mul2 ha, fun n X => ?_⟩
   have hinj : Function.Injective fun k : ℕ => (k : ℤ) - 1 := fun k l h => by
     simpa using h
   have h1 := (hinj.hasSum_iff fun i hi => by
@@ -321,7 +321,7 @@ private theorem exists_nonsingular_laurent_series_matrix (hW : frickeInvariance)
     | zero => exact ⟨F, hF, by simpa using hw⟩
     | succ k ih =>
       obtain ⟨G, hGOne, hGSq⟩ := ih
-      exact ⟨_, hGOne.j_mul3 hSurjective6 ha, by simpa only [pow_succ', mul_assoc] using hGSq.j_mul3 ha⟩
+      exact ⟨_, hGOne.j_mul2 hSurjective6 ha, by simpa only [pow_succ', mul_assoc] using hGSq.j_mul2 ha⟩
   have hSpanTop : Submodule.span ℂ S = ⊤ := by
     refine (Submodule.eq_top_iff_forall_basis_mem (Pi.basisFun ℂ _)).2 fun Y => ?_
     let r : Matrix (Fin 2) (Fin 2) (ZMod p) → ℚ := fun X => if X = Y then 1 else 0
