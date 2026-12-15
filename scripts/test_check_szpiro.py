@@ -171,6 +171,21 @@ class SzpiroTableTest(unittest.TestCase):
             self.assertIn(module, check_szpiro.LATE_MODULES)
             self.assertIn(module, check_szpiro.COMPLETE)
 
+    def test_conductor_bounds_sources_are_replayed_in_order(self):
+        """P.M47790, lines 43–48, use the P.M22568 excerpt; P.M17286, line 8, uses P.M47790; and
+        P.M75345 is replayed whole, after the late excerpt of P.M74234, and is complete."""
+        order = check_szpiro.EXCERPT_MODULES
+        excerpt = next(e for e in check_szpiro.EXCERPTS if e["module"] == "P.M47790")
+        self.assertIn((43, 48), excerpt["ranges"])
+        self.assertLess(order.index("P.M22568"), order.index("P.M47790"))
+        self.assertLess(order.index("P.M47790"), order.index("P.M17286"))
+        statement = next(e for e in check_szpiro.EXCERPTS if e["module"] == "P.M17286")
+        self.assertEqual(statement["ranges"], [(8, 8)])
+        self.assertFalse(statement.get("late"))
+        self.assertNotIn("P.M75345", order)
+        self.assertEqual(check_szpiro.FINAL_MODULES, ["P.M75345"])
+        self.assertIn("P.M75345", check_szpiro.COMPLETE)
+
     def test_constructors_use_reading_names(self):
         text = check_szpiro.rename_constructors(
             "  | w316087 n => max n 1\n  | .w401001 0 => p\nκ ≠ .w316087 n\nw594332.w514445")
