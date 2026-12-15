@@ -289,7 +289,8 @@ c and a tolerance η > 0. For side bounds s, let F(s) consist of the
 multi-indices whose weight in each coordinate β is at most s β.
 Write r β = c · p^(j β).
 
-The growth estimate in P.M89446 gives some s with
+The [growth estimate](../RationalAbc/LocalEstimate/BoxGrowth.lean) in
+P.M89446, lines 230–280, gives some s with
 
 ```text
 |F(s + r)| ≤ (1 + η) · |F(s)|.
@@ -301,6 +302,11 @@ by a polynomial in i. If each step grew by a factor greater than
 Take the supremum of the enlarged sides s β + r β over B. This is a
 single natural number, chosen before the space M and its cell grid.
 It also makes sense when B is empty.
+
+For example, with one slot, p = 3, j = 1 and c = 1, the two exponents
+satisfy a + 3b ≤ s. At s = 12 the five choices of b give
+13 + 10 + 7 + 4 + 1 = 35 points. Increasing s by r = 3 gives 51 points.
+Thus s = 12 works for η = 1/2, since 51 ≤ (3/2) · 35.
 
 For any such M and grid, represent the action on a subspace of the
 coefficient families indexed by F(s + r). It contains every family
@@ -318,6 +324,26 @@ subspace stays graded because each coefficient of a projected vector
 comes from projecting a coefficient onto a set of original labels.
 The common bound on the sides controls both support inclusions and
 the translated blocks.
+
+### From simplex volumes to counts
+
+The earlier estimates in P.M89446 apply to points in an orthant with
+∑ xᵢ < N and ∑ τᵢ xᵢ ≤ c. A grid point has coordinates aᵢ / wᵢ
+with aᵢ a natural number and wᵢ ≥ 1. Put a half-open box of width
+1 / wᵢ in each direction at every such point inside the cut simplex.
+The boxes are disjoint. Rounding down shows that their union covers
+the simplex when every τᵢ ≥ 0. If also τᵢ ≤ 1, the union fits inside
+the simplex obtained by increasing both cutoffs by the dimension.
+Multiplying both volume bounds by ∏ wᵢ gives a lower and an upper
+bound for the number of points.
+
+A second estimate controls the volume added by increasing the two
+cutoffs by t with 0 ≤ t ≤ N. Translate along a coordinate with
+τᵢ ≥ 1/2. A translation of size 2t leaves at most a boundary strip
+of that thickness. An inscribed cube compares its volume with the
+volume of the uncut simplex. The existence of the Witt degree box
+above uses the polynomial counting argument independently of these
+volume estimates.
 
 ## Coarsening the grid
 

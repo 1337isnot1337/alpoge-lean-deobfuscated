@@ -4,7 +4,7 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 > **Work in progress.** [Complete source trees for 41 of 41 statements](Edition/STATUS.md) are available as reading drafts. **0 of 41** have a full Lean build and mathematical review here. The [rational abc teaching draft](RationalAbc.lean) still assumes elimination and uniform prime selection. [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) cover the original projects.
 
-**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 250 whole-file drafts in the teaching materials
+**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 251 whole-file drafts in the teaching materials
 
 <!-- edition-coverage -->
 **[Proof library drafts](Edition/)** · 100,481 of 100,481 original paths (100.00%) · 44,128 reading modules · 282,390 proposed names
@@ -120,7 +120,7 @@ Input 7 uses a [weighted filtration](RationalAbc/Elimination/WeightedFiltration.
 
 The [remaining work](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues/8) includes putting these inputs together to eliminate higher Witt coordinates and extend vanishing from a bounded grid.
 
-Run `python3 scripts/check_abc.py` to build and audit the main results. With [archive parts 10 and 11](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) in one directory, `python3 scripts/check_abc.py ARCHIVE_DIR` also checks the translated statements against project 11. Add [`--all-weights`](CONTRIBUTING.md) to compare the 416 mapped declarations across the weighted-count, certificate, weighted-point, membership and local estimate proofs.
+Run `python3 scripts/check_abc.py` to build and audit the main results. With [archive parts 10 and 11](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) in one directory, `python3 scripts/check_abc.py ARCHIVE_DIR` also checks the translated statements against project 11. Add [`--all-weights`](CONTRIBUTING.md) to compare the 441 mapped declarations across the weighted-count, certificate, weighted-point, membership and local estimate proofs.
 
 ## Where does the exponent come from?
 
@@ -157,8 +157,8 @@ The two helper lemmas and main reduction preserve the proof text after reversing
 
 ## Source indexes
 
-- [Name evidence](data/name-evidence.tsv) records 3,945 comparisons with the public statements or reading drafts. Try `python3 scripts/inventory.py --name w719260` to see the relevant files and lines.
-- [The weighted-count index](data/weighted-count.tsv) maps 416 declarations in 45 project 11 modules to their reading names, files and lines. [Reproduce the comparison in Lean](CONTRIBUTING.md#report-what-you-checked) to check all 416 types and the values of 73 definitions and abbreviations. The [Gaussian regression argument](RationalAbc/LocalEstimate/GaussianRegression.lean) adds the product law for the residual and the joint tail bound. Earlier runs covered [239 declarations in PR #5](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/5), [307 in PR #11](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/11), [326 in PR #14](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/14), [360 in PR #21](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/21), [370 in PR #24](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/24), [397 in PR #28](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/28) and [405 in PR #34](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/34).
+- [Name evidence](data/name-evidence.tsv) records 3,972 comparisons with the public statements or reading drafts. Try `python3 scripts/inventory.py --name w719260` to see the relevant files and lines.
+- [The weighted-count index](data/weighted-count.tsv) maps 441 declarations in 46 project 11 modules to their reading names, files and lines. [Reproduce the comparison in Lean](CONTRIBUTING.md#report-what-you-checked) to check all 441 types and the values of 75 definitions and abbreviations. The [volume and lattice estimates](RationalAbc/LocalEstimate/BoxGrowth.lean) include the small growth bound for Witt degree boxes. The [Gaussian regression argument](RationalAbc/LocalEstimate/GaussianRegression.lean) adds the product law for the residual and the joint tail bound. Earlier runs covered [239 declarations in PR #5](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/5), [307 in PR #11](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/11), [326 in PR #14](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/14), [360 in PR #21](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/21), [370 in PR #24](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/24), [397 in PR #28](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/28) and [405 in PR #34](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/34).
 - [Name correspondences](data/names.tsv) lists 297 equalities written in the original proof files. Use the project and full declaration name for lookup. A local hypothesis and a global definition can share a short name.
 - [Proof entry points](data/targets.tsv) covers 56 files for 41 published statements. Each row counts the modules reachable through imports, including the entry point. Rows overlap.
 - [Rational abc imports](data/rational-abc-imports.tsv) lists 2,511 modules in project 11. A dash means there are no project-local imports. An imported module may contain many declarations unused by this result.

@@ -163,6 +163,8 @@ run_cmd do
       ``LocalEstimate.scale_from_normalization, ``LocalEstimate.normalize_relative_upper,
       ``LocalEstimate.normalize_relative_lower,
       ``LocalEstimate.box_measure_bounds, ``LocalEstimate.uniform_shift_cost,
+      ``LocalEstimate.exists_simplex_growth_constant, ``LocalEstimate.scaled_volume_le_latticePoints,
+      ``LocalEstimate.latticePoints_le_scaled_volume, ``LocalEstimate.exists_box_with_small_growth,
       ``LocalEstimate.support_translate, ``LocalEstimate.translatedWeightAbove_eq,
       ``LocalEstimate.local_division, ``LocalEstimate.congruent_point_mono,
       ``LocalEstimate.transfer_congruent_points,
@@ -2485,7 +2487,7 @@ WEIGHT_MODULES = (
     "P.M50915", "P.M84465", "P.M32309", "P.M13835", "P.M38660",
     "P.M48219", "P.M13441", "P.M30284",
     "P.M42316", "P.M65465", "P.M41035", "P.M77618", "P.M12917", "P.M10113", "P.M34862",
-    "P.M04207",
+    "P.M04207", "P.M89446",
 )
 
 # Resolve private declarations in both versions. Compare all types with
@@ -2627,6 +2629,14 @@ def all_weights(directory):
     for module in WEIGHT_MODULES:
         parts.append(re.sub(r"^(?:module|(?:public )?import [\w.]+|@\[expose\] public section)\n",
                             "", original(directory, module), flags=re.M))
+        if module == "P.M89446":
+            # The volume and counting arguments do not use the two lattice namespaces.
+            parts[-1] = parts[-1].replace("open w322504 v747052\n", "")
+            parts.insert(-1, excerpt("P.M31764", (11, 11), (17, 17), (61, 62), (83, 83), (167, 167)))
+            parts.append(CHECK_PAIRS.replace("PAIRS", """
+    (`w357961.w560388.w779380.w799124, `RationalAbcReading.LocalEstimate.cutSimplex),
+    (`w357961.w560388.w779380.w790592, `RationalAbcReading.LocalEstimate.simplex),
+    (`w357961.w560388.w779380.w088082, `RationalAbcReading.LocalEstimate.gridDepth)"""))
         if module == "P.M35664":
             # Confine its `open Real` to the original file. The π notation
             # would otherwise mask the linear map named π in P.M62496.
