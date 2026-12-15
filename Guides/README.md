@@ -16,3 +16,5 @@ For source line numbers, use the original project named in the guide. [Look up a
 | `EffectiveRoth` | [Effective Roth through a lower bound for binary forms](EffectiveRoth.md) |
 | `EffectiveSubspace` | [Effective Subspace and the height of a hyperplane](EffectiveSubspace.md) |
 | `MordellPlaneCurves` | [How genus enters the height bound for plane curves](MordellPlaneCurves.md) |
+| `ZilberPinkConjecture` | [Zilber–Pink through optimal subvarieties](ZilberPinkConjecture.md) |
+| `ZilberPinkHeights` | [Zilber–Pink heights and the choice of coordinates](ZilberPinkHeights.md) |

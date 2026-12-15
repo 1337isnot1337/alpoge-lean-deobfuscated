@@ -115,5 +115,5 @@ A statement can have multiple [proof entry points](data/targets.tsv). The table 
 | UniformMordellCount | [08](EntryPoints/project-08/UniformMordellCount.lean) | Open |
 | UniformMordellCountSharp | [03 · C](EntryPoints/project-03/UniformMordellCountSharpC.lean), [08 · M](EntryPoints/project-08/UniformMordellCountSharpM.lean) | Open |
 | VojtaConjecture | [06](EntryPoints/project-06/VojtaConjecture.lean) | Open |
-| ZilberPinkConjecture | [zilber-pink · C](EntryPoints/project-zilber-pink/ZilberPinkConjectureC.lean) | Open |
-| ZilberPinkHeights | [zilber-pink · C](EntryPoints/project-zilber-pink/ZilberPinkHeightsC.lean) | Open |
+| [ZilberPinkConjecture](Guides/ZilberPinkConjecture.md) | [zilber-pink · C](EntryPoints/project-zilber-pink/ZilberPinkConjectureC.lean) | Open |
+| [ZilberPinkHeights](Guides/ZilberPinkHeights.md) | [zilber-pink · C](EntryPoints/project-zilber-pink/ZilberPinkHeightsC.lean) | Open |
