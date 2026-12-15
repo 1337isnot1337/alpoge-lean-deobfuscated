@@ -66,8 +66,8 @@ theorem is_submodule_system_power : IsSubmoduleSystem R (κ → M.W) fun ι => {
     rw [Set.mem_ofPred_eq, OrderIso.map_sup]; exact M.sup_mem hA hB
   map_mem t _ hA := by
     rw [Set.mem_ofPred_eq, uncurry_submodule_map]; exact M.map_mem _ hA
-  comap_mem t _ hB := by
-    rw [Set.mem_ofPred_eq, uncurry_submodule_comap]; exact M.comap_mem _ hB
+  closedUnderReindexing t _ hB := by
+    rw [Set.mem_ofPred_eq, uncurry_submodule_comap]; exact M.closedUnderReindexing _ hB
 
 def power2 : SubmoduleModel.{u} R := of_dist_le2 (κ → M.W) (fun ι => {A | uncurrySubmodule A ∈ M.D (ι × κ)}) (is_submodule_system_power M κ)
 
@@ -125,7 +125,7 @@ def powerHom (M : SubmoduleModel.{u} R) (κ : Type) [Fintype κ] : M.Hom (M.powe
       map_inf' A B := by rw [replicateSub, Sub.pi_inf, OrderIso.map_inf]; rfl
       map_top' := by rw [replicateSub, Sub.pi_top, OrderIso.map_top]
       map_bot' := by rw [replicateSub, Sub.pi_bot, OrderIso.map_bot] }
-  mapCompat := replicate_sub_map
+  mapComm := replicate_sub_map
   comapComm := replicate_sub_comap
 end SubmoduleModel
 

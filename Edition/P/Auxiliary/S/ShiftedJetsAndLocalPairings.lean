@@ -20,7 +20,7 @@ namespace LocalModels
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
 section EvaluationDefects
-variable {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (𝔟 other2 : SaturatedFamily M) (c c' : SaturatedFiltration M)
+variable {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (𝔟 otherFamily2 : SaturatedFamily M) (c c' : SaturatedFiltration M)
 theorem shiftedJetFiltration_box (z z' : M.F) (q : ℕ) : shiftedJetFiltration (z ⊞₂ z') q = shiftedJetFiltration z q ⊞₂ coordinateFiltration fun _ => z' := by
   simp only [shiftedJetFiltration, box_coordinateFiltration, Filtration2.box_translate_left]
 theorem dist_shiftedJetFiltration_sq (z z' : M.F) (q : ℕ) : dist (shiftedJetFiltration z q) (shiftedJetFiltration z' q) ^ 2 = q * dist z z' ^ 2 := by
@@ -52,11 +52,11 @@ theorem SaturatedFamily.localPairing_const (S : M.Sub Unit) (z : M.F) : (Saturat
   rwa [SaturatedFamily.extension_zero hg, zero_add] at this
 theorem SaturatedFamily.localPairing_mono2 {z z' : M.F} (h : ∀ a, z.step a ≤ z'.step a) : 𝔟.localPairing g z ≤ 𝔟.localPairing g z' :=
   𝔟.localPairing_mono hg h
-theorem SaturatedFamily.extension_sub_mono (hFiniteDegree : other2 ≤ 𝔟) {z z' : M.F} (h : ∀ a, z.step a ≤ z'.step a) :
-    𝔟.localPairing g z - other2.localPairing g z ≤ 𝔟.localPairing g z' - other2.localPairing g z' := by
-  have := le_of_tendsto_of_tendsto' ((other2.tendsto_jetPairing_div hg z').sub (other2.tendsto_jetPairing_div hg z))
+theorem SaturatedFamily.extension_sub_mono (hFamily14 : otherFamily2 ≤ 𝔟) {z z' : M.F} (h : ∀ a, z.step a ≤ z'.step a) :
+    𝔟.localPairing g z - otherFamily2.localPairing g z ≤ 𝔟.localPairing g z' - otherFamily2.localPairing g z' := by
+  have := le_of_tendsto_of_tendsto' ((otherFamily2.tendsto_jetPairing_div hg z').sub (otherFamily2.tendsto_jetPairing_div hg z))
     ((𝔟.tendsto_jetPairing_div hg z').sub (𝔟.tendsto_jetPairing_div hg z)) fun q => by
-      simpa only [← sub_div] using div_le_div_of_nonneg_right (𝔟.jetEnergy_sub_le_of_le other2 hFiniteDegree h q) q.cast_nonneg
+      simpa only [← sub_div] using div_le_div_of_nonneg_right (𝔟.jetEnergy_sub_le_of_le otherFamily2 hFamily14 h q) q.cast_nonneg
   linarith
 theorem SaturatedFamily.localPairing_eq_of_first_row_smul {g' : Matrix (Fin 2) (Fin 2) K} (hg' : g'.det ≠ 0) {a : K} (h : g' 0 = a • g 0) (z : M.F) :
     𝔟.localPairing g' z = 𝔟.localPairing g z := by

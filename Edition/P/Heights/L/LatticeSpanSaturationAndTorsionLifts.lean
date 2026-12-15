@@ -40,7 +40,7 @@ theorem exists_nsmul_mem_of_integral_coords {V ι : Type} [AddCommGroup V] [Modu
   have := k 1
   rwa [e l hl, r1, Rat.cast_one, one_smul] at this
 
-theorem hom_isSaturated {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V] (Λ : AddSubgroup V) (d : DiscreteTopology Λ) (s : Submodule.span ℝ (Λ : Set V) = ⊤)
+theorem exists_nsmul_mem_closure_of_mem_span {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V] (Λ : AddSubgroup V) (d : DiscreteTopology Λ) (s : Submodule.span ℝ (Λ : Set V) = ⊤)
     (T : Set V) (h : T ⊆ Λ) (l : V) (hl : l ∈ Λ) (m : l ∈ Submodule.span ℝ T) : ∃ n : ℕ, n ≠ 0 ∧ n • l ∈ AddSubgroup.closure T := by
   have : DiscreteTopology Λ.toIntSubmodule := d
   have : IsZLattice ℝ Λ.toIntSubmodule := ⟨s⟩
@@ -51,18 +51,18 @@ theorem hom_isSaturated {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V] [F
 variable {V G F : Type} [AddCommGroup V] [Module ℂ V] [AddCommGroup G] {Λ : AddSubgroup V} {u : AddSubgroup (V × G)} (N : F → V →ₗ[ℂ] V) (φ : F → G →+ G)
   (U : Submodule ℂ V)
 
-def endoRange (Λ : AddSubgroup V) : Set V := {w | ∃ f, ∃ l ∈ U, l ∈ Λ ∧ w = N f l}
+def latticeImagesInSubspace (Λ : AddSubgroup V) : Set V := {w | ∃ f, ∃ l ∈ U, l ∈ Λ ∧ w = N f l}
 
-theorem height_bound_of_growth_and_placement [Module ℝ V] [IsScalarTower ℝ ℂ V] (hU : ∀ z ∈ U, z ∈ Submodule.span ℝ (U ∩ Λ : Set V)) (z : V) (hz : z ∈ ⨆ f, U.map (N f)) : z ∈ Submodule.span ℝ (endoRange N U Λ) := by
-  refine Submodule.iSup_induction _ (motive := (· ∈ Submodule.span ℝ (endoRange N U Λ))) hz ?_ (zero_mem _) fun _ _ => add_mem
+theorem height_bound_of_growth_and_placement [Module ℝ V] [IsScalarTower ℝ ℂ V] (hU : ∀ z ∈ U, z ∈ Submodule.span ℝ (U ∩ Λ : Set V)) (z : V) (hz : z ∈ ⨆ f, U.map (N f)) : z ∈ Submodule.span ℝ (latticeImagesInSubspace N U Λ) := by
+  refine Submodule.iSup_induction _ (motive := (· ∈ Submodule.span ℝ (latticeImagesInSubspace N U Λ))) hz ?_ (zero_mem _) fun _ _ => add_mem
   rintro f _ ⟨w, hw, rfl⟩
-  exact (Submodule.span_le.2 (fun l m => Submodule.subset_span ⟨f, l, m.1, m.2, rfl⟩) : _ ≤ (Submodule.span ℝ (endoRange N U Λ)).comap ((N f).restrictScalars ℝ)) (hU w hw)
+  exact (Submodule.span_le.2 (fun l m => Submodule.subset_span ⟨f, l, m.1, m.2, rfl⟩) : _ ≤ (Submodule.span ℝ (latticeImagesInSubspace N U Λ)).comap ((N f).restrictScalars ℝ)) (hU w hw)
 
 variable (k1_2 : ∀ z, (z, 0) ∈ u ↔ z ∈ Λ) (hN : ∀ f z P, (z, P) ∈ u → (N f z, φ f P) ∈ u)
 include k1_2 hN
 theorem localShiftPoint (f : F) {l : V} (h : l ∈ Λ) : N f l ∈ Λ := (k1_2 _).1 (map_zero (φ f) ▸ hN f l 0 ((k1_2 l).2 h))
 
-theorem sub2 : endoRange N U Λ ⊆ (⨆ f, U.map (N f) : Submodule ℂ V) ∩ Λ := by
+theorem sub2 : latticeImagesInSubspace N U Λ ⊆ (⨆ f, U.map (N f) : Submodule ℂ V) ∩ Λ := by
   rintro _ ⟨f, l, a, b, rfl⟩
   exact ⟨Submodule.mem_iSup_of_mem f ⟨l, a, rfl⟩, localShiftPoint N φ k1_2 hN f b⟩
 
@@ -89,15 +89,15 @@ theorem controlled_approx_of_same_point (jet_block_map_eq_top : ∀ a, ∃ z, (z
   refine ⟨z, l + n • (n' • z - w), add_mem m (nsmul_mem a3 n), hz, ?_⟩
   rwa [mul_smul, smul_sub, show n • n' • z - (l + (n • n' • z - n • w)) = n • w - l by abel]
 
-theorem lastActive (k2 : ∀ a, (0, a) ∈ u → a = 0) (tor : ∀ z (n : ℕ), n ≠ 0 → n • z ∈ Λ → ∃ a, (z, a) ∈ u) (C : AddSubgroup G) {p n : ℕ} (pp : p.Prime) (dominanceTransferBound : ¬ p ∣ n)
+theorem mem_subgroup_of_torsion_lift_in_closure (k2 : ∀ a, (0, a) ∈ u → a = 0) (tor : ∀ z (n : ℕ), n ≠ 0 → n • z ∈ Λ → ∃ a, (z, a) ∈ u) (C : AddSubgroup G) {p n : ℕ} (pp : p.Prime) (dominanceTransferBound : ¬ p ∣ n)
     (hC : ∀ f z b (n' : ℕ), z ∈ U → (z, b) ∈ u → ¬ p ∣ n' → n' • b = 0 → φ f b ∈ C) {z : V} {P : G} (hz : (z, P) ∈ u) (hP : n • P = 0) {m : ℕ} (m0 : m ≠ 0)
-    (hm : m • n • z ∈ closure (endoRange N U Λ)) : P ∈ C := by
+    (hm : m • n • z ∈ closure (latticeImagesInSubspace N U Λ)) : P ∈ C := by
   obtain ⟨e, m', pm, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd m0 p pp.ne_one
   have q : ¬ p ∣ m' * n := pp.not_dvd_mul pm dominanceTransferBound
   have q0 : m' * n ≠ 0 := fun h => q (h ▸ dvd_zero p)
   have hFirstProduct : ∀ v : V, (m' * n) • ((m' * n : ℕ) : ℂ)⁻¹ • v = v := fun v => by
     rw [← Nat.cast_smul_eq_nsmul ℂ, smul_inv_smul₀ (Nat.cast_ne_zero.2 q0)]
-  have k : ∀ w ∈ closure (endoRange N U Λ), ∃ b ∈ C, (((m' * n : ℕ) : ℂ)⁻¹ • w, b) ∈ u := fun w hw => by
+  have k : ∀ w ∈ closure (latticeImagesInSubspace N U Λ), ∃ b ∈ C, (((m' * n : ℕ) : ℂ)⁻¹ • w, b) ∈ u := fun w hw => by
     induction hw using closure_induction with
     | mem w hw =>
       obtain ⟨f, l, a1, a2, rfl⟩ := hw

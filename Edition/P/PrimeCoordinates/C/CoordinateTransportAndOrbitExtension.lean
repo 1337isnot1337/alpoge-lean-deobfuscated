@@ -85,7 +85,7 @@ variable {γ γ' : ℝ → ℝ≥0} (hγ : isAdmissibleWeight p γ)
 include hγ
 theorem reindex_smul_F (g : finitaryGL p) {d : CoordSpace p} (hd : d ≠ 0) : reindex2 ι g • (coordinateTransport W ι).F γ d = (coordinateTransport W ι).F γ (g.1 d) := by
   rw [TransportedFamily.F, TransportedFamily.F, dite_eq_left hγ, dite_eq_left hγ]
-  exact ((coordinateTransport W ι).B.weight3 ⟨γ, hγ⟩).actionEqLeft g d hd
+  exact ((coordinateTransport W ι).B.weight3 ⟨γ, hγ⟩).F_equivariant g d hd
 
 theorem F_fixed_by_triple_form_stabilizer {d₀ : CoordSpace p} (h₀ : d₀ ≠ 0) : Invariant2 (tripleForm p ι d₀) ((coordinateTransport W ι).F γ d₀) := fun g hg => by
   obtain ⟨I, hI⟩ := g.2

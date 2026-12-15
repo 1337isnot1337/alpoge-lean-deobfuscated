@@ -81,18 +81,18 @@ theorem controlled_approx_sigma_tensor_pow {F : Flat} {p : P → EuclideanPlane}
 
 theorem modular_approx_sigma_tensor {F : Flat} (hF : F.PositivelyHomogeneous) (p : P → EuclideanPlane) (a : ι → (∀ s, X s) → ℚ) {t : ℝ} (ht : 0 ≤ t)
     (S : Finset ℕ) {s H c : ℝ} (b : ℕ → ℕ → ℕ)
-    (hApproxDist : ∀ n > 0, ∀ ℓ ∈ S, ∀ w : Fin n → ι, ∃ B, ControlledApprox F p (wordTensor a w) B (ℓ ^ b n ℓ) (H * n) (s * n))
-    (hCongr3 : ∀ n > 0, ∀ (w : Fin n → ι) z, |(wordTensor a w z : ℝ)| * Real.exp (c * n) ≤ ∏ ℓ ∈ S, (ℓ : ℝ) ^ b n ℓ) :
+    (hApprox23 : ∀ n > 0, ∀ ℓ ∈ S, ∀ w : Fin n → ι, ∃ B, ControlledApprox F p (wordTensor a w) B (ℓ ^ b n ℓ) (H * n) (s * n))
+    (hMod3 : ∀ n > 0, ∀ (w : Fin n → ι) z, |(wordTensor a w z : ℝ)| * Real.exp (c * n) ≤ ∏ ℓ ∈ S, (ℓ : ℝ) ^ b n ℓ) :
     F.ModularTensorApproximation (mkLabeled (sigmaTensor (X := fun _ => X) a) fun s => t • p s) S
       (t * (s + Flat.halfSupportIntegral p * Real.log (Fintype.card ι))) H c := by
   refine ((eventually_gt_atTop 0).mono fun n hn => ?_).frequently
-  choose! B hB using hApproxDist n hn
+  choose! B hB using hApprox23 n hn
   refine ⟨b n, fun ℓ => wordSigmaTensor (B ℓ), fun ℓ hℓ => ?_, fun z => ?_⟩
   · obtain ⟨h1, h2, h3, h4⟩ := controlled_approx_sigma_tensor_pow (hB ℓ hℓ)
     refine ⟨h1, h2, h3, fun h0 => (hF (mkLabeled (wordSigmaTensor (B ℓ)) p) t ht).trans_le ?_⟩
     exact (mul_le_mul_of_nonneg_left (h4 h0) ht).trans_eq (by ring)
   · obtain ⟨w, x, rfl⟩ | ⟨-, hz⟩ := common_word_or_zero (X := X) (ι := ι) z
-    · exact (sigma_tensor_pow_apply a w x).symm ▸ hCongr3 n hn w x
+    · exact (sigma_tensor_pow_apply a w x).symm ▸ hMod3 n hn w x
     · rw [show scale2 n _ z = 0 from hz a, Rat.cast_zero, abs_zero, zero_mul]
       positivity
 

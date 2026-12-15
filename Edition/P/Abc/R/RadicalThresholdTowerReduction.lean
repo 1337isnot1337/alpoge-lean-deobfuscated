@@ -24,9 +24,9 @@ private lemma four_pow_le_tower (B x : ℕ) (hB : B ≤ StatementData.expTower 2
     _ ≤ 2 ^ 2 ^ 2 ^ (x + 1) := Nat.pow_le_pow_right (by norm_num) hT
 
 theorem abc_of_log_radical_bound : ThresholdReduction := by
-  intro n B x hB hx a b c ha hb hab hc
+  intro n B x hB hLogRadicalAbove a b c ha hb hab hc
   set R : ℕ := StatementData.abcRadical (a * b * c) with hR
-  set K : ℕ := StatementData.expTower 3 (x + 1) with hKDef
+  set K : ℕ := StatementData.expTower 3 (x + 1) with hKEq
   have hc0 : (0 : ℝ) < c := by exact_mod_cast (show 0 < c by omega)
   have hRPos : 0 < R := Finset.prod_pos fun p hp => (Nat.prime_of_mem_primeFactors hp).pos
   have hR1 : (1 : ℝ) ≤ R := by exact_mod_cast hRPos
@@ -36,12 +36,12 @@ theorem abc_of_log_radical_bound : ThresholdReduction := by
   have hK : (4 : ℝ) ^ B ≤ (K : ℝ) := by exact_mod_cast four_pow_le_tower B x hB
   have hK1 : (1 : ℝ) ≤ (K : ℝ) := (one_le_pow₀ (by norm_num)).trans hK
   have hc : (c : ℝ) ≤ (R : ℝ) ^ (1 + 1 / ((n : ℝ) + 1)) ∨ (c : ℝ) ≤ K := by
-    rcases lt_or_ge (Real.log c) B with hlt | hControl4
+    rcases lt_or_ge (Real.log c) B with hlt | hCutoffLeLog
     · right
       have h1 : (c : ℝ) < Real.exp B := (Real.log_lt_iff_lt_exp hc0).1 hlt
       linarith [exp_le_four_pow B]
     · left
-      have h := hx a b c ha hb hab hc hControl4
+      have h := hLogRadicalAbove a b c ha hb hab hc hCutoffLeLog
       push_cast at h
       have hExponentProduct : (1 + 1 / ((n : ℝ) + 1)) * (1 - 1 / ((n : ℝ) + 2)) = 1 := by
         field_simp

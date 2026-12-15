@@ -13,7 +13,7 @@ variable {V : Type} [NormedAddCommGroup V]
 section Extend
 variable [NormedSpace ℝ V]
 
-theorem exists_restriction {δ : ℝ} (hδ : 0 < δ) (R : ℝ) : ∃ N : ℕ, N ≠ 0 ∧
+theorem exists_nat_inv_smul_norm_lt {δ : ℝ} (hδ : 0 < δ) (R : ℝ) : ∃ N : ℕ, N ≠ 0 ∧
     ∀ v : V, ‖v‖ ≤ R → ‖(N : ℝ)⁻¹ • v‖ < δ := by
   obtain ⟨N, hN⟩ := exists_nat_gt (max (R / δ) 0)
   rw [max_lt_iff] at hN
@@ -24,7 +24,7 @@ theorem exists_restriction {δ : ℝ} (hδ : 0 < δ) (R : ℝ) : ∃ N : ℕ, N 
 theorem nsmul_inv_natCast_smul {N : ℕ} (hN : N ≠ 0) (v : V) : N • (N : ℝ)⁻¹ • v = v := by
   rw [← Nat.cast_smul_eq_nsmul ℝ, smul_inv_smul₀ (by exact_mod_cast hN)]
 
-theorem exists_abs_extension_alg_closed {A : Type} [AddCommGroup A] {E : V → A}
+theorem exists_add_hom_of_locally_additive {A : Type} [AddCommGroup A] {E : V → A}
     (h : ∀ᶠ z : V × V in 𝓝 0, E (z.1 + z.2) = E z.1 + E z.2) : ∃ F : V →+ A, F =ᶠ[𝓝 0] E := by
   obtain ⟨δ, hδ, h⟩ := Metric.eventually_nhds_iff.1 h
   replace h : ∀ v w, ‖v‖ < δ → ‖w‖ < δ → E (v + w) = E v + E w := fun v w hWitness hw =>
@@ -48,7 +48,7 @@ theorem exists_abs_extension_alg_closed {A : Type} [AddCommGroup A] {E : V → A
   have h3 : ∀ (N M : ℕ) (v : V), N ≠ 0 → M ≠ 0 → ‖(N : ℝ)⁻¹ • v‖ < δ → ‖(M : ℝ)⁻¹ • v‖ < δ →
       N • E ((N : ℝ)⁻¹ • v) = M • E ((M : ℝ)⁻¹ • v) := fun N M v hN hM hWitness hv' => by
     rw [h2 N M v hM hWitness, h2 M N v hN hv', mul_comm, smul_comm (M : ℝ)⁻¹]
-  choose N h4 h5 using fun R => exists_restriction (V := V) hδ R
+  choose N h4 h5 using fun R => exists_nat_inv_smul_norm_lt (V := V) hδ R
   refine ⟨AddMonoidHom.mk' (fun v => N ‖v‖ • E ((N ‖v‖ : ℝ)⁻¹ • v)) fun v w => ?_, ?_⟩
   · have e1 := h5 (‖v‖ + ‖w‖) v (le_add_of_nonneg_right (norm_nonneg _))
     have e2 := h5 (‖v‖ + ‖w‖) w (le_add_of_nonneg_left (norm_nonneg _))
@@ -72,7 +72,7 @@ end Extend
 
 variable [NormedSpace ℂ V] [CompleteSpace V] {m : V × V → V}
 
-theorem finite_bddAbove (hm : AnalyticAt ℂ m 0) (h1 : ∀ᶠ x in 𝓝 0, m (x, 0) = x)
+theorem exists_local_additive_error_bound (hm : AnalyticAt ℂ m 0) (h1 : ∀ᶠ x in 𝓝 0, m (x, 0) = x)
     (h2 : ∀ᶠ y in 𝓝 0, m (0, y) = y) : ∃ C r : ℝ, 0 < C ∧ 0 < r ∧ C * r ≤ 1 / 2 ∧
       ∀ ρ < r, ∀ z z' : V × V, ‖z‖ ≤ ρ → ‖z'‖ ≤ ρ →
         ‖m z - m z' - (z.1 + z.2 - (z'.1 + z'.2))‖ ≤ C * ρ * ‖z - z'‖ := by
@@ -106,7 +106,7 @@ theorem exists_local_logarithm (hm : AnalyticAt ℂ m 0) (h1 : ∀ᶠ x in 𝓝 
     (h3 : ∀ᶠ z : V × V in 𝓝 0, m (m z, m z) = m (m (z.1, z.1), m (z.2, z.2))) :
     ∃ l : V → V, l 0 = 0 ∧ HasStrictFDerivAt l (ContinuousLinearMap.id ℝ V) 0 ∧
       ∀ᶠ z : V × V in 𝓝 0, l (m z) = l z.1 + l z.2 := by
-  obtain ⟨C, r, hC, hr, hCAux2, hb⟩ := finite_bddAbove hm h1 h2
+  obtain ⟨C, r, hC, hr, hCAux2, hb⟩ := exists_local_additive_error_bound hm h1 h2
   have m0 : m 0 = 0 := h1.self_of_nhds
   have hs : ∀ ρ < r, ∀ p q, ‖p‖ ≤ ρ → ‖q‖ ≤ ρ →
       ‖m (p, p) - m (q, q) - (p - q + (p - q))‖ ≤ C * ρ * ‖p - q‖ := fun ρ hρ p q hp hq => by

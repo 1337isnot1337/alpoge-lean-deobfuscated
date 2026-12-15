@@ -49,7 +49,7 @@ lemma comp (h : hasSizeBound s Φ) {g : (κ → F) → ι → F} (hg : ∀ i, De
   cases arg c t
   exacts [e _ _, rfl]
 lemma val {f g k : (ι → F) → F} (hf : DependsOnOneCoord f) (hg : DependsOnOneCoord g) (hk : DependsOnOneCoord k) (p : F → F → F → LaurentPoly)
-    (hp : ∀ a b c, IsSign (p a b c) := by witt_simp) : hasSizeBound 1 fun x => p (f x) (g x) (k x) := by
+    (hp : ∀ a b c, IsSign (p a b c) := by solve_witt_identities) : hasSizeBound 1 fun x => p (f x) (g x) (k x) := by
   choose q hq using hp
   refine comp (Φ := fun v : Fin 3 → F => p (v 0) (v 1) (v 2)) (g := fun x => ![f x, g x, k x])
     ⟨Empty, Unit, inferInstance, inferInstance, fun _ => Sum.elim .inl fun _ => .inl 0,
@@ -68,8 +68,8 @@ lemma of_has_mono [Nonempty ι] {i : ℕ} {ψ : (κ → F) → SignType × ℤ} 
 omit V₀ in
 lemma lift' {V V' : Val} (h : V.Le V') (H : @hasSizeBound V _ s Φ) : @hasSizeBound V' _ s Φ := by
   obtain ⟨A, C, _, _, arg, rel, h1, h2, h3⟩ := H
-  choose relRight r e using fun c => LocalRelation.nonempty_lift_int h (rel c)
-  refine ⟨A, C, _, _, fun c t => arg c (r c t), relRight, h1, h2, fun x => (h3 x).trans ?_⟩
+  choose indexChoice r e using fun c => LocalRelation.nonempty_lift_int h (rel c)
+  refine ⟨A, C, _, _, fun c t => arg c (r c t), indexChoice, h1, h2, fun x => (h3 x).trans ?_⟩
   exact sum_congr rfl fun a _ => prod_congr rfl fun c _ => (e c _).symm
 lemma lift (H : hasPlainSizeBound s Φ) : hasSizeBound s Φ := lift' (Val.empty_le V₀) H
 lemma one2 {f g k : (ι → F) → F} (hf : DependsOnOneCoord f) (hg : DependsOnOneCoord g) (hk : DependsOnOneCoord k) (p : F → F → F → Prop) :

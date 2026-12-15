@@ -90,10 +90,10 @@ theorem exists_val_preserving_lift (gen : ∀ (ι : Type) [Fintype ι], M.approx
     obtain ⟨B, hB, hBApprox⟩ := (Set.eq_univ_iff_forall.1 (gen ι) S) ε hε
     obtain ⟨d, rfl⟩ := MatrixPresentation.exists_presentation_of_generated top hB
     exact ⟨_, ⟨_, d, rfl, rfl⟩, hBApprox⟩
-  choose f ext hMapVal hLiftVal using fun (ι : Type) [Fintype ι] => ValuedLattice.reduction_baseChange (val_eq ι) (inf ι) (dense ι)
+  choose f ext hLiftMap7 hLiftVal using fun (ι : Type) [Fintype ι] => ValuedLattice.reduction_baseChange (val_eq ι) (inf ι) (dense ι)
   have hDistNonexpansive : ∀ (ι : Type) [Fintype ι] (S S' : M.Sub ι), ValuedLattice.dist2 (f ι S) (f ι S') ≤ ValuedLattice.dist2 S S' := fun ι _ =>
-    ValuedLattice.valDist_map_le (Monotone.of_map_inf (hLiftVal ι)) (hMapVal ι)
-  refine ⟨f, fun a => ?_, hMapVal, hLiftVal, fun ι κ _ _ t => ?_⟩
+    ValuedLattice.valDist_map_le (Monotone.of_map_inf (hLiftVal ι)) (hLiftMap7 ι)
+  refine ⟨f, fun a => ?_, hLiftMap7, hLiftVal, fun ι κ _ _ t => ?_⟩
   · rw [ext Unit _ _ ⟨MatrixPresentation.gen a, MatrixPresentation.eval_gen U a, rfl⟩, saturatedEval_gen]
   · refine ValuedLattice.eq_of_agree_on_dense (dense ι) (fun _ _ => (hDistNonexpansive κ _ _).trans (valDist_map_le ..))
       (fun _ _ => (dist_saturatedMap_le ..).trans (hDistNonexpansive ι _ _)) ?_

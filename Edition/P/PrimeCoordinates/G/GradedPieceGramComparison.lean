@@ -21,12 +21,12 @@ variable {K : Type} [Field K] {M N : FiniteRankModel.{0} K}
 theorem IsRoundedCell.exists_pushforward {V V' : M.F} {κ : ℝ≥0} {θ : ℝ} {R : ℕ} {e : LocalModels.CellDecomposition M} (he : IsRoundedCell V V' κ θ R e)
     (hκ : κ ≠ 0) (d : FiniteRankModel.DimensionPreservingMap M N) (hd : Filtration2.IsOpposite (d.toFiltration3 V) (d.toFiltration3 V')) :
     ∃ e' : LocalModels.CellDecomposition N, IsRoundedCell (d.toFiltration3 V) (d.toFiltration3 V') κ θ R e' ∧ e'.z = d.toFiltration3 e.z ∧ e'.z' = d.toFiltration3 e.z' := by
-  obtain ⟨e', heBound2⟩ := exists_roundedCell hd hκ θ R
+  obtain ⟨e', hOneLeE4⟩ := exists_roundedCell hd hκ θ R
   have hz : e'.z = d.toFiltration3 e.z := by
-    rw [heBound2.z, he.z]
+    rw [hOneLeE4.z, he.z]
     exact (map_normalizeTrunc_smul_translate _ _ _ R κ θ V).symm
   obtain ⟨eval_pairing_cancels, prod, -⟩ := map_cancellation_and_gram d hd he.admissibleMultiplicityFamilies.2
-  refine ⟨e', heBound2, hz, heBound2.zPrime_eq_of_isOpposite (box_eq_zero_of_norm_eq_inner_le ?_ ?_) eval_pairing_cancels⟩
+  refine ⟨e', hOneLeE4, hz, hOneLeE4.zPrime_eq_of_isOpposite (box_eq_zero_of_norm_eq_inner_le ?_ ?_) eval_pairing_cancels⟩
   · rw [hz, norm_toFiltration, norm_toFiltration, (norm_inner_dist_of_box_eq_zero e.of_equiv2).1]
   · rw [hz, norm_toFiltration, ← (norm_inner_dist_of_box_eq_zero e.of_equiv2).2.1]
     exact (Filtration2.inner_map_eq_of_steps_subset _ _ _ (by rw [inner_comm, inner_comm V]; exact prod.le) (he.step_trichotomy hκ)).le
@@ -85,29 +85,29 @@ theorem eventually_gram_chart_compare (hM : M.mass2 = 1) (H : CompatibleOpposite
     (hξ : ∀ t, Filtration2.CancelsOnSteps (α ⊞₂ β) (α' ⊞₂ β') (ξ.eval2 t)) (s : OnePoint K) (d : FiniteRankModel.DimensionPreservingMap M N)
     (hd : Filtration2.IsOpposite (d.toFiltration3 (α ⊞₂ β)) (d.toFiltration3 (α' ⊞₂ β'))) (z : N.F)
     (hz : Filtration2.CancelsOnSteps (d.toFiltration3 (α ⊞₂ β)) (d.toFiltration3 (α' ⊞₂ β')) z) {ε : ℝ} (hε : 0 < ε) :
-    ∃ rho5 : ℕ, ∀ ϱ ≥ rho5, ∀ j, ∃ θ ∈ Set.Ico (0 : ℝ) 1,
-      pairing2 (d.toFiltration3 (ξ.gradedJetSpace j s (primePowerCell p hβ j θ ϱ))) z - ε ≤ pairing2 (d.toFiltration3 (ξ.gradedJetSpace j s (primePowerCell p H.opposite j θ ϱ))) z := by
+    ∃ rhoThreshold : ℕ, ∀ ϱ ≥ rhoThreshold, ∀ j, ∃ θ ∈ Set.Ico (0 : ℝ) 1,
+      pairing2 (d.toFiltration3 (ξ.gradedJetSpace j s (primePowerCell p hβ j θ ϱ))) z - ε ≤ pairing2 (d.toFiltration3 (ξ.gradedJetSpace j s (primePowerCell p H.second_opposite j θ ϱ))) z := by
   have hn := normOf_nonneg z
-  obtain ⟨rho5, J, hIndexJ, main⟩ := exists_average_jet_dist_le (p := p) hM H hβ ξ hξ s (show 0 < ε / (norm2 z + 1) by positivity)
-  refine ⟨rho5, fun ϱ hRhoBound j => ?_⟩
-  obtain ⟨e, c, κ, R, hκ, he, hc, controlled_approx_of_same_point⟩ := main ϱ hRhoBound j
-  obtain ⟨e', heBound2, hSplit5, hImage3⟩ := he.exists_pushforward hκ d hd
-  have hXi : ∀ t, Filtration2.CancelsOnSteps e.z e.z' (ξ.eval2 t) := fun t => he.eval_pairing_cancels (hξ t)
-  have hcAux7 := fun i => ξ.gradedJetSpace_cancels_of_eval j s (c i) e.of_equiv2 hXi (hc i).eval_pairing_cancels.1 (hc i).eval_pairing_cancels.2
-  have haAux7 := fun θ => ξ.gradedJetSpace_cancels_of_eval j s (primePowerCell p H.opposite j θ ϱ) e.of_equiv2 hXi (H.cancels_on_steps_of_discretization he j θ ϱ).1
+  obtain ⟨rhoThreshold, J, hIndexJ, main⟩ := exists_average_jet_dist_le (p := p) hM H hβ ξ hξ s (show 0 < ε / (norm2 z + 1) by positivity)
+  refine ⟨rhoThreshold, fun ϱ hRhoBound j => ?_⟩
+  obtain ⟨e, c, κ, R, hκ, he, hc, hRSpec⟩ := main ϱ hRhoBound j
+  obtain ⟨e', hOneLeE4, hEquivAux, hEquivSpec⟩ := he.exists_pushforward hκ d hd
+  have hPairingCancels : ∀ t, Filtration2.CancelsOnSteps e.z e.z' (ξ.eval2 t) := fun t => he.eval_pairing_cancels (hξ t)
+  have hPairingEstimate := fun i => ξ.gradedJetSpace_cancels_of_eval j s (c i) e.of_equiv2 hPairingCancels (hc i).eval_pairing_cancels.1 (hc i).eval_pairing_cancels.2
+  have hThetaEstimate := fun θ => ξ.gradedJetSpace_cancels_of_eval j s (primePowerCell p H.second_opposite j θ ϱ) e.of_equiv2 hPairingCancels (H.cancels_on_steps_of_discretization he j θ ϱ).1
     (H.cancels_on_steps_of_discretization he j θ ϱ).2
   have down : ∀ {x : M.F}, Filtration2.CancelsOnSteps e.z e.z' x → Filtration2.CancelsOnSteps e'.z e'.z' (d.toFiltration3 x) := fun hx => by
     have of_equiv2 := e'.of_equiv2
-    rw [hSplit5, hImage3] at of_equiv2 ⊢
+    rw [hEquivAux, hEquivSpec] at of_equiv2 ⊢
     exact (map_cancellation_and_gram d of_equiv2 hx).1
   choose σ hσ fract using exists_fract_bijection hIndexJ
   have perm : ∑ i, pairing2 (d.toFiltration3 (ξ.gradedJetSpace j s (c i))) z =
-      ∑ i : Fin J, pairing2 (d.toFiltration3 (ξ.gradedJetSpace j s (primePowerCell p H.opposite j ((i : ℕ) / J) ϱ))) z := by
-    refine sum_gram_eq_of_graded_perm (fun i => down (hcAux7 i)) (fun i => down (haAux7 _)) (heBound2.eval_pairing_cancels hz) hσ fun i m hm t => ?_
-    have hR := heBound2.range.trans he.range.symm
-    refine (map_inf_gradedPiece d hR hSplit5 hImage3 (hcAux7 i t) (down (hcAux7 i) t) hm).trans
-      (Eq.trans ?_ (map_inf_gradedPiece d hR hSplit5 hImage3 (haAux7 _ t) (down (haAux7 _) t) hm).symm)
-    rw [gradedJet_step_inf_graded j s ξ hXi (hc i).eval_pairing_cancels (H.cancels_on_steps_of_discretization he j _ ϱ) ((hc i).eq m), fract]
+      ∑ i : Fin J, pairing2 (d.toFiltration3 (ξ.gradedJetSpace j s (primePowerCell p H.second_opposite j ((i : ℕ) / J) ϱ))) z := by
+    refine sum_gram_eq_of_graded_perm (fun i => down (hPairingEstimate i)) (fun i => down (hThetaEstimate _)) (hOneLeE4.eval_pairing_cancels hz) hσ fun i m hm t => ?_
+    have hR := hOneLeE4.range.trans he.range.symm
+    refine (map_inf_gradedPiece d hR hEquivAux hEquivSpec (hPairingEstimate i t) (down (hPairingEstimate i) t) hm).trans
+      (Eq.trans ?_ (map_inf_gradedPiece d hR hEquivAux hEquivSpec (hThetaEstimate _ t) (down (hThetaEstimate _) t) hm).symm)
+    rw [gradedJet_step_inf_graded j s ξ hPairingCancels (hc i).eval_pairing_cancels (H.cancels_on_steps_of_discretization he j _ ϱ) ((hc i).eq m), fract]
   have term : ∀ i : Fin J, pairing2 (d.toFiltration3 (ξ.gradedJetSpace j s (primePowerCell p hβ j ((i : ℕ) / J) ϱ))) z - pairing2 (d.toFiltration3 (ξ.gradedJetSpace j s (c i))) z ≤
       norm2 z * dist (ξ.gradedJetSpace j s (c i)) (ξ.gradedJetSpace j s (primePowerCell p hβ j ((i : ℕ) / J) ϱ)) := fun i => by
     rw [inner_comm _ z, inner_comm _ z, dist_comm]
@@ -122,9 +122,9 @@ theorem eventually_gram_chart_compare (hM : M.mass2 = 1) (H : CompatibleOpposite
     nlinarith
   obtain ⟨i, -, hi⟩ := Finset.exists_le_of_sum_le (s := Finset.univ) ⟨⟨0, hIndexJ⟩, Finset.mem_univ _⟩
     (f := fun i : Fin J => pairing2 (d.toFiltration3 (ξ.gradedJetSpace j s (primePowerCell p hβ j ((i : ℕ) / J) ϱ))) z - ε)
-    (g := fun i : Fin J => pairing2 (d.toFiltration3 (ξ.gradedJetSpace j s (primePowerCell p H.opposite j ((i : ℕ) / J) ϱ))) z) (by
+    (g := fun i : Fin J => pairing2 (d.toFiltration3 (ξ.gradedJetSpace j s (primePowerCell p H.second_opposite j ((i : ℕ) / J) ϱ))) z) (by
       rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-      linarith [mul_le_mul_of_nonneg_left controlled_approx_of_same_point hn])
+      linarith [mul_le_mul_of_nonneg_left hRSpec hn])
   exact ⟨_, ⟨by positivity, (div_lt_one (Nat.cast_pos.2 hIndexJ)).2 (Nat.cast_lt.2 i.2)⟩, hi⟩
 
 end AuxiliaryTheory.PrimeCoordinates

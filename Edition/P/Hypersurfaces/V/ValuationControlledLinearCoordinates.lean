@@ -11,7 +11,7 @@ namespace SmoothHypersurfaces2.ValuationLinearCoordinates
 open Set
 variable {K L V ι : Type} [Field K] [Field L] [AddCommGroup V] [Module K V]
 
-theorem coneGenerators [Finite ι] (O : ValuationSubring K) (v : ι → V) : ∃ T : Finset ι, LinearIndependent K (fun i : T => v i) ∧ ∀ i, v i ∈ Submodule.span O.toSubring (v '' T) := by
+theorem exists_independent_valuation_span_subset [Finite ι] (O : ValuationSubring K) (v : ι → V) : ∃ T : Finset ι, LinearIndependent K (fun i : T => v i) ∧ ∀ i, v i ∈ Submodule.span O.toSubring (v '' T) := by
   classical
   have := Fintype.ofFinite ι
   obtain ⟨T, hT, combinedGeneratorSystem⟩ := (measure Finset.card).wf.has_min {T : Finset ι | ∀ i, v i ∈ Submodule.span O.toSubring (v '' T)}
@@ -33,7 +33,7 @@ theorem coneGenerators [Finite ι] (O : ValuationSubring K) (v : ι → V) : ∃
     rw [map_div₀]; exact (div_le_one₀ p).2 (ha i (Finset.mem_univ i))
   · exact Submodule.subset_span ⟨b, Finset.mem_coe.2 (Finset.mem_erase.2 ⟨h, hb⟩), rfl⟩
 
-theorem dualValuation {q : ℕ} (φ : Fin q → V →ₗ[K] K) (h : LinearIndependent K φ) : ∃ D : Fin q → V, ∀ l l', φ l' (D l) = if l = l' then 1 else 0 := by
+theorem exists_dual_vectors_of_linear_independent {q : ℕ} (φ : Fin q → V →ₗ[K] K) (h : LinearIndependent K φ) : ∃ D : Fin q → V, ∀ l l', φ l' (D l) = if l = l' then 1 else 0 := by
   have s : LinearMap.range (LinearMap.pi φ) = ⊤ := by
     by_contra c
     obtain ⟨μ, hMuPos2, le⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 c)
@@ -44,10 +44,10 @@ theorem dualValuation {q : ℕ} (φ : Fin q → V →ₗ[K] K) (h : LinearIndepe
   choose D hD using fun l => LinearMap.range_eq_top.1 s fun l' => if l = l' then 1 else 0
   exact ⟨D, fun l l' => congrFun (hD l) l'⟩
 
-theorem x_transcendence_basis_of_generators [Finite ι] (O : ValuationSubring K) (f : ι → V →ₗ[K] K) : ∃ (q : ℕ) (e : Fin q → ι) (D : Fin q → V), (∀ i l, f i (D l) ∈ O) ∧
+theorem exists_integral_coordinate_projection [Finite ι] (O : ValuationSubring K) (f : ι → V →ₗ[K] K) : ∃ (q : ℕ) (e : Fin q → ι) (D : Fin q → V), (∀ i l, f i (D l) ∈ O) ∧
     ∀ x i, f i (x - ∑ l, f (e l) x • D l) = 0 := by
-  obtain ⟨T, li, sp⟩ := coneGenerators O f
-  obtain ⟨D, hD⟩ := dualValuation _ (li.comp _ T.equivFin.symm.injective)
+  obtain ⟨T, li, sp⟩ := exists_independent_valuation_span_subset O f
+  obtain ⟨D, hD⟩ := exists_dual_vectors_of_linear_independent _ (li.comp _ T.equivFin.symm.injective)
   have key : ∀ (S : Submodule O.toSubring K) x, (∀ l, f (T.equivFin.symm l) x ∈ S) → ∀ i, f i x ∈ S := fun S x h i =>
     Submodule.span_induction (p := fun g _ => g x ∈ S) (by rintro _ ⟨j, hj, rfl⟩; simpa using h (T.equivFin ⟨j, hj⟩)) S.zero_mem (fun _ _ _ _ => S.add_mem)
       (fun a _ _ => S.smul_mem a) (sp i)
@@ -65,7 +65,7 @@ theorem eventual_base_mem [Algebra K L] {J : Type} [Finite J] [Nonempty J] {p m 
     (h : ∀ x j b, ∑ a, M j b a * algebraMap K L (g a x) = ∑ i, c j b i * algebraMap K L (f ⟨j, i⟩ x)) (hs : ∀ j, (O' j).valuation (s j) ≤ (O' j).valuation (M j).det ^ m) :
     ∃ (ρ : K) (r : ℕ) (e : Fin r → Σ j, Fin (q j)) (t : Fin p → Fin r → K), (∀ x a, g a x = ∑ l, t a l * f (e l) x) ∧
       (∀ I : Fin p → Fin r, O.valuation (Matrix.of fun a b => t a (I b)).det ≤ O.valuation ρ) ∧ ∀ j, s j * algebraMap K L ρ ^ m ∈ O' j := by
-  obtain ⟨r, e, D, hO, h0⟩ := x_transcendence_basis_of_generators O f
+  obtain ⟨r, e, D, hO, h0⟩ := exists_integral_coordinate_projection O f
   obtain ⟨j₀⟩ := ‹Nonempty J›
   have d0 : (M j₀).det ≠ 0 := fun z => ((O' j₀).valuation.pos_iff.2 (s0 j₀)).not_ge ((hs j₀).trans_eq (by rw [z, map_zero, zero_pow m0.ne']))
   have fr : ∀ x a, g a x = ∑ l, g a (D l) * f (e l) x := fun x a => by
@@ -91,5 +91,5 @@ def ev (k : Type) [Field k] [Algebra k K] (x y : K) : Derivation k K K →ₗ[K]
   toFun D := D x / y
   map_add' _ _ := add_div _ _ _
   map_smul' _ _ := mul_div_assoc _ _ _
-theorem ev_eq_modByMonic (k : Type) [Field k] [Algebra k K] (x y : K) (D : Derivation k K K) : ev k x y D = D x / y := rfl
+theorem ev_apply2 (k : Type) [Field k] [Algebra k K] (x y : K) (D : Derivation k K K) : ev k x y D = D x / y := rfl
 end SmoothHypersurfaces2.ValuationLinearCoordinates

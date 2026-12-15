@@ -122,7 +122,7 @@ theorem weightedCoeffBound.abelianProd (hP : IsAdditiveRelation P) {α : Type} (
 
 theorem weightedCoeffBound.coeff_mul_sub_add_mem (hP' : ∀ I J w w', I ≠ 0 → J ≠ 0 → P I w → P J w' → P' (I + J) (w + w'))
     {Q Q' : MvPolynomial σ A} (h : F.weightedCoeffBound P Q) (h' : F.weightedCoeffBound P Q') (h0 : constantCoeff Q = 1)
-    (hAtZero : constantCoeff Q' = 1) {I : σ →₀ ℕ} (hI : I ≠ 0) :
+    (hZero10 : constantCoeff Q' = 1) {I : σ →₀ ℕ} (hI : I ≠ 0) :
     (Q * Q').coeff I - (Q.coeff I + Q'.coeff I) ∈ F.G (P' I) := by
   classical
   have hPairSwapNe : ((I, 0) : (σ →₀ ℕ) × (σ →₀ ℕ)) ≠ (0, I) := fun e => hI (Prod.ext_iff.1 e).1
@@ -131,9 +131,9 @@ theorem weightedCoeffBound.coeff_mul_sub_add_mem (hP' : ∀ I J w w', I ≠ 0 �
     intro q hq
     simp only [Finset.mem_insert, Finset.mem_singleton] at hq
     rcases hq with rfl | rfl <;> simp
-  rw [constantCoeff_eq] at h0 hAtZero
+  rw [constantCoeff_eq] at h0 hZero10
   rw [coeff_mul, ← Finset.sum_sdiff hsub, Finset.sum_pair hPairSwapNe]
-  simp only [h0, hAtZero, mul_one, one_mul, add_sub_cancel_right]
+  simp only [h0, hZero10, mul_one, one_mul, add_sub_cancel_right]
   refine Submodule.sum_mem _ fun q hq => ?_
   obtain ⟨h1, h2⟩ := Finset.mem_sdiff.1 hq
   have he := Finset.HasAntidiagonal.mem_antidiagonal.1 h1

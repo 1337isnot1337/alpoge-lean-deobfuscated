@@ -76,11 +76,11 @@ structure ProfileRealization (X : EquivariantFiltrationPair a) where
   fin : IsFiniteMeasure m
   supp : m (Set.Ico 1 (p : ℝ))ᶜ = 0
   weight3 : BoundedProfile (p := p) → EquivariantFiltrationPair a
-  add : ∀ γ γ' gammaSum : BoundedProfile, (∀ μ, gammaSum.1 μ = γ.1 μ + γ'.1 μ) → (weight3 γ).IsCompatibleDecomposition (weight3 γ') (weight3 gammaSum)
+  add : ∀ γ γ' sumProfile : BoundedProfile, (∀ μ, sumProfile.1 μ = γ.1 μ + γ'.1 μ) → (weight3 γ).IsCompatibleDecomposition (weight3 γ') (weight3 sumProfile)
   smul : ∀ (c : ℝ≥0) (γ γ' : BoundedProfile), (∀ μ, γ'.1 μ = c * γ.1 μ) → (weight3 γ').Eqv (c • weight3 γ)
   inner_eq_integral_mul : ∀ γ γ', (weight3 γ).pairing4 (weight3 γ') = ∫ μ, (γ.1 μ * γ'.1 μ : ℝ) ∂m
   one : (weight3 (.const 1)).Eqv X
-  mapIco : ∀ (I : Set ℝ) (γ : BoundedProfile), (∀ μ, γ.1 μ = I.indicator Real.toNNReal μ) → (weight3 γ).IsExtremal
+  indicator_profile : ∀ (I : Set ℝ) (γ : BoundedProfile), (∀ μ, γ.1 μ = I.indicator Real.toNNReal μ) → (weight3 γ).IsExtremal
 namespace ProfileRealization
 open EquivariantFiltrationPair FiltrationIntegration
 variable {X : EquivariantFiltrationPair a} (B : ProfileRealization X)
@@ -117,8 +117,8 @@ theorem realize_eqv_of_ae_eq {γ γ' : BoundedProfile} (h : γ.1 =ᵐ[B.m] γ'.1
   refine eqv_of_pairing_expansion_nonpos (B.realizations_compatible γ γ') (le_of_eq ?_)
   rw [← integral_sub_sq_eq]
   exact integral_eq_zero_of_ae (h.mono fun μ hμ => by simp [hμ])
-theorem realize_add_on_interval {γ γ' gammaSum : BoundedProfile} (h : ∀ μ ∈ Set.Ico (1 : ℝ) p, gammaSum.1 μ = γ.1 μ + γ'.1 μ) :
-    IsCompatibleDecomposition (B.weight3 γ) (B.weight3 γ') (B.weight3 gammaSum) :=
+theorem realize_add_on_interval {γ γ' sumProfile : BoundedProfile} (h : ∀ μ ∈ Set.Ico (1 : ℝ) p, sumProfile.1 μ = γ.1 μ + γ'.1 μ) :
+    IsCompatibleDecomposition (B.weight3 γ) (B.weight3 γ') (B.weight3 sumProfile) :=
   sum_certificate_congr_eqv (B.add γ γ' (γ.add γ') fun _ => rfl) (eqv_refl _) (eqv_refl _)
     (B.realize_eqv_of_ae_eq (B.ae_mem_interval.mono fun μ hμ => (h μ hμ).symm))
 theorem realize_smul_on_interval {c : ℝ≥0} {γ γ' : BoundedProfile} (h : ∀ μ ∈ Set.Ico (1 : ℝ) p, γ'.1 μ = c * γ.1 μ) :
@@ -144,17 +144,17 @@ theorem profile_difference_norm_sq_eq (γ γ' i) : norm2 (B.level2 γ γ' i) ^ 2
 variable [IsAlgClosed K] (hM : M.mass2 = 1)
 private def map4 {b : GroupAction2 (finitaryGL p) N} (Φ : EquivariantFiltrationPair a → EquivariantFiltrationPair b) (eqv : ∀ {A C}, Eqv A C → Eqv (Φ A) (Φ C))
     (sum : ∀ {A C D}, IsCompatibleDecomposition A C D → IsCompatibleDecomposition (Φ A) (Φ C) (Φ D)) (smul : ∀ (c : ℝ≥0) A, Φ (c • A) = c • Φ A)
-    (pairing_eq_inner_of_generators : ∀ {A C}, Compatible3 A C → pairing4 (Φ A) (Φ C) = pairing4 A C) (compat6 : ∀ {A}, A.IsExtremal → (Φ A).IsExtremal) :
+    (hPairing4 : ∀ {A C}, Compatible3 A C → pairing4 (Φ A) (Φ C) = pairing4 A C) (hPreservesExtremal : ∀ {A}, A.IsExtremal → (Φ A).IsExtremal) :
     ProfileRealization (Φ X) where
   m := B.m
   fin := B.fin
   supp := B.supp
   weight3 γ := Φ (B.weight3 γ)
-  add γ γ' gammaSum h := sum (B.add γ γ' gammaSum h)
+  add γ γ' sumProfile h := sum (B.add γ γ' sumProfile h)
   smul c γ γ' h := smul c _ ▸ eqv (B.smul c γ γ' h)
-  inner_eq_integral_mul γ γ' := (pairing_eq_inner_of_generators (B.realizations_compatible γ γ')).trans (B.inner_eq_integral_mul γ γ')
+  inner_eq_integral_mul γ γ' := (hPairing4 (B.realizations_compatible γ γ')).trans (B.inner_eq_integral_mul γ γ')
   one := eqv B.one
-  mapIco I γ h := compat6 (B.mapIco I γ h)
+  indicator_profile I γ h := hPreservesExtremal (B.indicator_profile I γ h)
 include hM in
 theorem exists_hom_of_kernel_preserving (i : EquivariantEmbedding a b) :
     ∃ B' : ProfileRealization (X.transfer3 i), B'.m = B.m ∧ ∀ γ, B'.weight3 γ = (B.weight3 γ).transfer3 i :=

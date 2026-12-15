@@ -18,7 +18,7 @@ private theorem lifted_card_bounds {ι κ φ : Type} [Fintype ι] [Fintype κ] [
       Fintype.card φ ≤ (4 * s + 2) * a ∧ (4 * s + 2) * a ≤ sizeBound k := by
   have hk : 1 ≤ k := ha.trans_le hak
   have hKMulKLePow : k * k ≤ k ^ 8 := (sq k).symm.trans_le (Nat.pow_le_pow_right hk (by norm_num))
-  have hKLe : k ≤ k * k := Nat.le_mul_self k
+  have hKLeSquare : k ≤ k * k := Nat.le_mul_self k
   have hScaledCardLe : s * Fintype.card φ ≤ s * a := Nat.mul_le_mul_left s hφ
   have hsa : s * a ≤ k * k := Nat.mul_le_mul hs hak
   have e : (4 * s + 2) * a = 4 * (s * a) + 2 * a := by ring
@@ -31,7 +31,7 @@ theorem prime_selection_of_field (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fi
     (hF : coordinateVanishingCriterion (LiftedVar ι φ s) (LiftedEqIdx κ φ s) φ n s (sizeBound k) J₀ Q) :
     PrimeSelectionBound ι κ φ n s k (max J₀ ((10 ^ 4 * k ^ 8 * (Q + 1)) ^ 2)) (Q + 1) := by
   intro J z ρ u g τ γ M hBound hz hρ hu hM hLeJ
-  obtain ⟨-, -, -, -, -, hKLe, hk⟩ := card_le_sizeBound hι hκ hφ hn hnk hs
+  obtain ⟨-, -, -, -, -, hKLeSquare, hk⟩ := card_le_sizeBound hι hκ hφ hn hnk hs
   have hC : ConstantTuple2.arithmeticHypotheses s k (Q + 1) J z ρ u g τ γ := ⟨hz, hρ, hu⟩
   have hJ' : (((10 ^ 4 * k ^ 8 * (Q + 1)) ^ 2 : ℕ) : ℝ) ≤ J :=
     (Nat.cast_le.2 (le_max_right J₀ _)).trans hBound
@@ -49,7 +49,7 @@ theorem prime_selection_of_field (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fi
     (fun i => loweredSystem_valid hι hκ hφ hn hnk hs hJ' le_rfl hC hq hQAux i)
     (fun j hj f => numerator_at_factorVar z u hj f)
   refine ⟨p, hp, fun hd => hPAux (dvd_mul_of_dvd_right (dvd_mul_of_dvd_left hd _) _),
-    hKLe.trans hkp, ?_⟩
+    hKLeSquare.trans hkp, ?_⟩
   exact vanishing_of_lowered hι hκ hφ hn hnk hs hJPos hC p (fun h => hPAux (dvd_mul_of_dvd_left h _))
     hPBound
 

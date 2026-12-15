@@ -112,7 +112,7 @@ variable [IsAlgClosed k] {ι Z : Type} [Fintype ι] (x : Z → ι → k) (β e :
   (cut : ∀ y : ι → k, y ≠ 0 → (∀ p : (Fin β → ι) → k, (∀ a, ∑ w, p w * ∏ s, x a (w s) = 0) → ∑ w, p w * ∏ s, y (w s) = 0) → ∃ a, ∃ c : k, c ≠ 0 ∧ y = c • x a)
   (cl : ∀ b, (∀ p : (Fin e → ι) → k, (∀ a ∈ K, ∑ w, p w * ∏ s, x a (w s) = 0) → ∑ w, p w * ∏ s, x b (w s) = 0) → b ∈ K)
 include inj cut cl
-theorem chart2 (ε : Fin (m + 1) ≃ ι) : #{a ∈ K | x a (ε 0) ≠ 0} ≤ (2 * (e + β + 1)) ^ 2 ^ m := by
+theorem card_chart_le (ε : Fin (m + 1) ≃ ι) : #{a ∈ K | x a (ε 0) ≠ 0} ≤ (2 * (e + β + 1)) ^ 2 ^ m := by
   have scaleChain : ∀ (n : ℕ) (p : (Fin n → ι) → k) (c : k) (y : ι → k), ∑ w, p w * ∏ s, (c • y) (w s) = c ^ n * ∑ w, p w * ∏ s, y (w s) := fun n p c y => by
     simp [prod_mul_distrib, mul_sum, mul_left_comm]
   obtain ⟨π, a1⟩ : ∃ π : Z → Fin m → k, ∀ a, x a (ε 0) ≠ 0 → (Fin.cons 1 (π a) : Fin (m + 1) → k) ∘ ε.symm = (x a (ε 0))⁻¹ • x a :=
@@ -145,14 +145,14 @@ theorem chart2 (ε : Fin (m + 1) ≃ ι) : #{a ∈ K | x a (ε 0) ≠ 0} ≤ (2 
     rw [← eq_inv_of_mul_eq_one_left o, ← r] at this
     simpa using congrFun this (ε i.succ)
 
-theorem reduction_main (ne : ∀ a, x a ≠ 0) : #K ≤ (e + β + 2) ^ 2 ^ Fintype.card ι := by
+theorem card_le_of_nonzero_coordinates (ne : ∀ a, x a ≠ 0) : #K ≤ (e + β + 2) ^ 2 ^ Fintype.card ι := by
   have s : K ⊆ univ.biUnion fun i => {a ∈ K | x a i ≠ 0} := fun a u => (Function.ne_iff.1 (ne a)).elim fun i n => mem_biUnion.2 ⟨i, mem_univ i, mem_filter.2 ⟨u, n⟩⟩
   rcases h : Fintype.card ι with _ | m
   · have := Fintype.card_eq_zero_iff.1 h
     exact (card_le_card s).trans (by simp)
   have ε := (Fintype.equivFinOfCardEq h).symm
   refine ((card_le_card s).trans (card_biUnion_le_card_mul _ _ ((2 * (e + β + 1)) ^ 2 ^ m) fun i _ => by
-    simpa using chart2 x β e K inj cut cl ((Equiv.swap 0 (ε.symm i)).trans ε))).trans ?_
+    simpa using card_chart_le x β e K inj cut cl ((Equiv.swap 0 (ε.symm i)).trans ε))).trans ?_
   rw [card_univ, h, pow_succ' 2 m, pow_mul]
   refine (Nat.mul_le_mul_right _ (Nat.lt_two_pow_self.trans_le (Nat.lt_two_pow_self (n := 2 ^ m)).le)).trans ?_
   rw [← mul_pow]

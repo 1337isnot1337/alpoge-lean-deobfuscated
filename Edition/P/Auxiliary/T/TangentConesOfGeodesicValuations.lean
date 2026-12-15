@@ -94,8 +94,8 @@ theorem exists_tangent_cone : ∃ (Q : Type) (G₁ : GeodesicValuation Q) (upper
   · exact hFSpec O (Eventually.of_forall fun n => TensorValuation.AsympMonotone.scale_transfer_props (TensorValuation.AsympMonotone.comap2 hO _) _ _)
   · refine le_of_tendsto (hF _) ?_
     filter_upwards [eventually_ratio_mem_Icc zero_le_one] with n ⟨hn, hr⟩
-    have h := G.isBetweenAt_of_affine x.T (fun _ => z) x.y (fun v => G.interp z (x.y v) (1 / n)) hr fun v => G.hSegDist _ _ _ hr
-    rw [G.zero_of_forall x.T (fun _ => z) fun _ _ => rfl, mul_zero, zero_add] at h
+    have h := G.isBetweenAt_of_affine x.T (fun _ => z) x.y (fun v => G.interp z (x.y v) (1 / n)) hr fun v => G.interp_distances _ _ _ hr
+    rw [G.preservesRelation2 x.T (fun _ => z) fun _ _ => rfl, mul_zero, zero_add] at h
     have h' := mul_le_mul_of_nonneg_left h (Nat.cast_nonneg (α := ℝ) n)
     rw [← mul_assoc, mul_one_div_cancel hn, one_mul] at h'
     refine le_of_eq_of_le ?_ h'

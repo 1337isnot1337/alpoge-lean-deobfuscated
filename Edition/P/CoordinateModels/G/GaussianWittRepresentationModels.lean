@@ -49,10 +49,10 @@ def reflectedCoordSlice (G : Set (B → ℝ)) : Set (logT B) := P.sumStrip ∩ {
 structure withinBounds (j : B → ℕ) (κ : ℝ) : Prop where
   ε_pos : 0 < P.ε
   epsilon_le_one_div_hundred : 100 * (Fintype.card B + 1) * P.ε ≤ 1
-  deltaEq : P.Δ = P.ε * P.N
+  delta_eq_eps_mul_N : P.Δ = P.ε * P.N
   hundred_le_lam : 8 ≤ P.ε * P.Δ
-  hAPos2 : 0 < P.A
-  hRGe : 5 * P.N ≤ P.R
+  A_pos : 0 < P.A
+  five_mul_N_le_R : 5 * P.N ≤ P.R
   r_pos : 0 < P.r
   hBoxMeasLo : ∀ G : Set (B → ℝ), MeasurableSet G → (∀ x ∈ G, ∀ β, 0 ≤ x β ∧ x β ≤ 4 * P.N) →
     |(coordinateFamily j κ).real (P.secondCoordSlice G) - P.r * volume.real G| ≤ 10 * Fintype.card B * P.ε * (P.r * volume.real G)
@@ -113,7 +113,7 @@ structure ApproximateWittAction {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)
   inv3 : X.HasGradedPolynomialBlocks D fun ξ => (U ξ)⁻¹.1
   over2 : ∀ ξ (F : Set (B → ℝ)), MeasurableSet F → Commute (U ξ).1 (X.e (lowerUnit ⁻¹' F))
   compat4 : ∀ ξ β (a : ℝ), (X.C.cell {ω | a ≤ (ω β).2}).mapEnd (U ξ).1 = X.C.cell {ω | a ≤ (ω β).2}
-  spliceComm : ∀ ξ ε β (a : ℝ), (X.C.cell {ω | a ≤ (ω β).1}).mapEnd ((U ε)⁻¹ * (U ξ)⁻¹ * U (ξ + ε)).1 ≤
+  valBound2 : ∀ ξ ε β (a : ℝ), (X.C.cell {ω | a ≤ (ω β).1}).mapEnd ((U ε)⁻¹ * (U ξ)⁻¹ * U (ξ + ε)).1 ≤
     X.C.cell {ω | a - c / (p : ℝ) ^ D ≤ (ω β).1}
   pt : ∀ (z : B → ℤ) (T : Finset B) (a : ℝ), (X.Y 0 (ratIndicator T) 0 a).mapEnd (U (WittPolynomials.integerWittPoint p (PrimeFieldClosure2 p) z)).1 ≤
     X.Y z (ratIndicator T) 0 (a - c / (p : ℝ) ^ D)
@@ -123,12 +123,12 @@ structure IntervalDimensionModel (M : FiniteRankModel.{0} (PrimeFieldClosure2 p)
   U : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p) → M.toSubmoduleModel.endomorphismAlgebraˣ
   zero : U 0 = 1
   co : WittPolynomials.WittMultiIndex (slotLengths j) →₀ M.toSubmoduleModel.endomorphismAlgebra
-  coeffLift : WittPolynomials.WittMultiIndex (slotLengths j) →₀ M.toSubmoduleModel.endomorphismAlgebra
+  compat10 : WittPolynomials.WittMultiIndex (slotLengths j) →₀ M.toSubmoduleModel.endomorphismAlgebra
   U_eq : ∀ ξ, (U ξ).1 = evaluate2 co ξ
-  inv_eq : ∀ ξ, (U ξ)⁻¹.1 = evaluate2 coeffLift ξ
-  hom : ∀ I h h', G.π h' * co I * G.π h ≠ 0 ∨ G.π h' * coeffLift I * G.π h ≠ 0 →
+  inv_eq : ∀ ξ, (U ξ)⁻¹.1 = evaluate2 compat10 ξ
+  hom : ∀ I h h', G.π h' * co I * G.π h ≠ 0 ∨ G.π h' * compat10 I * G.π h ≠ 0 →
     ∀ β, h' β * p ^ j β = h β * p ^ j β + WittPolynomials.slotDegree p I β
-  spliceComm : ∀ ξ ε h h' β, h β + c < h' β → G.π h' * ((U ε)⁻¹ * (U ξ)⁻¹ * U (ξ + ε)).1 * G.π h = 0
+  valBound2 : ∀ ξ ε h h' β, h β + c < h' β → G.π h' * ((U ε)⁻¹ * (U ξ)⁻¹ * U (ξ + ε)).1 * G.π h = 0
 
 structure GradedWittRepresentation (N : FiniteRankModel.{0} (PrimeFieldClosure2 p)) (j : B → ℕ) where
   G : respectsWeights N (B → ℕ)
@@ -142,8 +142,8 @@ structure GradedRepresentationLift {M : FiniteRankModel.{0} (PrimeFieldClosure2 
   lift : M.Sub Unit → N.Sub Unit
   lift_inf : ∀ S S', lift (S ⊓ S') = lift S ⊓ lift S'
   lift_top : lift ⊤ = ⊤
-  lengthLe : ∀ S, size2 S ≤ size2 (lift S)
-  dim_le_mul_growthRate : ∀ S, size2 (lift S) ≤ (1 + η) * size2 S
+  lowerBound5 : ∀ S, size2 S ≤ size2 (lift S)
+  upperBound5 : ∀ S, size2 (lift S) ≤ (1 + η) * size2 S
   graded_piece_le_lift : ∀ d, a.G.sub2 {d} ≤ lift (w.G.sub2 {h | ∀ β, h β * p ^ j β ≤ d β ∧ d β ≤ h β * p ^ j β + s})
   lift_graded_le : ∀ H : Set (B → ℕ),
     lift (w.G.sub2 H) ≤ a.G.sub2 {d | ∃ h ∈ H, ∀ β, h β * p ^ j β ≤ d β ∧ d β ≤ h β * p ^ j β + s}
@@ -160,11 +160,11 @@ structure AsympMonotone {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : 
   lift_inf : ∀ S S', X.baseKernel P ≤ S' → lift (S ⊓ S') = lift S ⊓ lift S'
   liftEq : ∀ S, lift (S ⊓ X.M P ⊔ X.baseKernel P) = lift S
   lift_top : lift ⊤ = ⊤
-  lengthLe : ∀ S, size2 (S ⊓ X.M P) - size2 (S ⊓ X.baseKernel P) ≤ size2 (lift S)
-  dim_le_mul_growthRate : ∀ S, size2 (lift S) ≤ size2 (S ⊓ X.M P) - size2 (S ⊓ X.baseKernel P) + P.ε ^ 2 * (P.r * P.Δ ^ Fintype.card B)
+  lowerBound5 : ∀ S, size2 (S ⊓ X.M P) - size2 (S ⊓ X.baseKernel P) ≤ size2 (lift S)
+  upperBound5 : ∀ S, size2 (lift S) ≤ size2 (S ⊓ X.M P) - size2 (S ⊓ X.baseKernel P) + P.ε ^ 2 * (P.r * P.Δ ^ Fintype.card B)
   top : ∀ d, a.G.π d ≠ 0 → ∀ β, relativeDimensionGain p j D d β ≤ P.R + P.Δ + 2
-  grade_le_lift_degree_window : ∀ d, a.G.sub2 {d} ≤ lift (X.C.cell (P.boundedStrip ∩ {ω | ∀ β, |P.y ω β - relativeDimensionGain p j D d β| ≤ 2}))
-  lift_cell_le_nearby_grades : ∀ E, MeasurableSet E →
+  singleton_le_lift_cell : ∀ d, a.G.sub2 {d} ≤ lift (X.C.cell (P.boundedStrip ∩ {ω | ∀ β, |P.y ω β - relativeDimensionGain p j D d β| ≤ 2}))
+  lift_cell_le_sub : ∀ E, MeasurableSet E →
     lift (X.C.cell E) ≤ a.G.sub2 {d | ∃ ω ∈ E ∩ P.boundedStrip, ∀ β, |P.y ω β - relativeDimensionGain p j D d β| ≤ 2}
   move : ∀ (z : B → ℤ) (T : Finset B) d (c : ℝ), c ≤ ∑ β ∈ T, (P.A + P.Δ - 3 - relativeDimensionGain p j D d β) →
     (a.G.sub2 {d}).mapEnd (evaluate2 a.T (WittPolynomials.integerWittPoint p (PrimeFieldClosure2 p) z)) ≤ lift (X.Y z (ratIndicator T) 0 c)

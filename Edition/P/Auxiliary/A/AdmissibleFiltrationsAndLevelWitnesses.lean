@@ -45,20 +45,20 @@ structure FinitePlace2 (R : GrowthScale) where
   hA : d.DegreeEstimates c₀
   lam : ℕ → ℕ
   tendsto_lambda_atTop : Tendsto lam atTop atTop
-  log_le_lam : ∀ᶠ i in atTop, Real.log (R.J i) ≤ lam i
-  eventually_lam_le : ∀ᶠ i in atTop, (lam i : ℝ) ≤ R.J i ^ (1 / 20 : ℝ)
+  logEventually : ∀ᶠ i in atTop, Real.log (R.J i) ≤ lam i
+  eventualGrowthBound : ∀ᶠ i in atTop, (lam i : ℝ) ≤ R.J i ^ (1 / 20 : ℝ)
   κ : ℝ
   κ₁ : ℝ
   growth : 0 < κ
-  hCeilLe : ℕ → ℝ
+  numerator : ℕ → ℝ
   kappa42 : ℕ → ℝ
-  tendstoKappa : Tendsto (fun i => hCeilLe i / (lam i : ℝ) ^ 2) (R.U : Filter ℕ) (𝓝 κ)
+  tendstoKappa : Tendsto (fun i => numerator i / (lam i : ℝ) ^ 2) (R.U : Filter ℕ) (𝓝 κ)
   tendstoRatio : Tendsto (fun i => kappa42 i / lam i) (R.U : Filter ℕ) (𝓝 κ₁)
   ζ : ∀ p : ℕ × Nat.Primes, PrimePowerCombination (p := p.2) (A.res p.2) R.n
-  scheme_tensor_admissible : ∀ᶠ p in R.indexedPrimeFilter, PrimePowerCombinationLaws (ζ p) (hCeilLe p.1) (kappa42 p.1) (lam p.1)
+  scheme_tensor_admissible : ∀ᶠ p in R.indexedPrimeFilter, PrimePowerCombinationLaws (ζ p) (numerator p.1) (kappa42 p.1) (lam p.1)
   auxiliary_arithmetic_input : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (α γ : σ) (a : σ × Fin R.n → ℝ≥0) (k : ℕ) (ε : ℝ), α ≠ γ →
     InterlacingTails (fun j => a (α, j)) (fun j => a (γ, j)) → 0 < ε →
-    ∀ᶠ p in R.indexedPrimeFilter, CoordinateUpdateGramBound (ζ p) (hCeilLe p.1) α γ a k (ε * (lam p.1 : ℝ) ^ 2)
+    ∀ᶠ p in R.indexedPrimeFilter, CoordinateUpdateGramBound (ζ p) (numerator p.1) α γ a k (ε * (lam p.1 : ℝ) ^ 2)
   lift : ∀ z, R.AdmissibleLogWidth z → ∀ j : Fin R.n, ∃ (L : IntegerProcess) (y : ℕ → A.M.F) (E : _), R.BoxLaw L z ∧ IsAdmissibleExtension d R lam y ∧
     exists_ultrafilter_limit R.U (fun i => d.D (y i) / ((lam i : ℝ) ^ 2 * R.J i)) ≤ (j + 1) * κ * R.budget z ∧ R.PrimePowerApproximation (fun _ : Unit => L) E ∧
     (fun p => dist (A.restrictValue p.2 (y p.1)) (ζ p (E p) (Pi.single ((), j) 1))) =o[R.indexedPrimeFilter] fun p => (lam p.1 : ℝ)

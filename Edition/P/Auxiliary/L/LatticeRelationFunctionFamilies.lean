@@ -126,28 +126,28 @@ def combinedGeneratorSystem (V : Val) {J : Type} [Fintype J] (A : J → SideFact
 end
 
 theorem exists_combined_monomial_table {H G : Type} [Fintype H] [Fintype G] [AddCommGroup H] (fl : G → Equiv.Perm H) (β ld : ℕ)
-    {relationArity V : Val} {D i₀ s m : ℕ} {p : GadgetParams} (hD : 0 < D) (hle : relationArity.Le V) (hs : 2 ^ l ≤ s)
+    {val2 V : Val} {D i₀ s m : ℕ} {p : GadgetParams} (hD : 0 < D) (hle : val2.Le V) (hs : 2 ^ l ≤ s)
     (hg : ∀ j, i₀ ≤ j → j < i₀ + m → @hasSquareGadget V D j p l s ∧ @hasShiftGadget V D j p l s _ _ _ _ _ fl β ld) :
-    ∃ (𝓜 : BaseFamily l) (h : ContainsRelationProducts 𝓜 relationArity), card 𝓜.squareCoords ≤ card (@LocalRelation relationArity) + m * (16 + 3 * card H ^ 2) ∧
-      (∀ k, card (𝓜.RelationInput k) ≤ relationArity.a + (16 + (2 * β + 2 * card G * (ld + 1 + 2 * β * card H)))) ∧
+    ∃ (𝓜 : BaseFamily l) (h : ContainsRelationProducts 𝓜 val2), card 𝓜.squareCoords ≤ card (@LocalRelation val2) + m * (16 + 3 * card H ^ 2) ∧
+      (∀ k, card (𝓜.RelationInput k) ≤ val2.a + (16 + (2 * β + 2 * card G * (ld + 1 + 2 * β * card H)))) ∧
       (∀ k, @hasCubeInputSize V _ _ s (𝓜.base k)) ∧
       ∀ D' ≥ D, ∀ j, i₀ ≤ j → j < i₀ + m → HasEqualityFactorization (boundedGeneratorFamily h D' (2 * s)) p j ∧ HasTranslationFactorizations (boundedGeneratorFamily h D' (2 * s)) p j fl β ld := by
   have hg' := fun j : Fin m => hg (i₀ + j) (Nat.le_add_right ..) (by omega)
   choose A a1 a2 using fun j => (hg' j).1
   choose B b1 b2 using fun j => (hg' j).2
-  refine ⟨combinedGeneratorSystem relationArity A B, fun φ => base_admissible (combinedGeneratorSystem relationArity A B) (.inl φ), ?_, ?_, ?_, fun D' hD' j h1 h2 => ?_⟩
+  refine ⟨combinedGeneratorSystem val2 A B, fun φ => base_admissible (combinedGeneratorSystem val2 A B) (.inl φ), ?_, ?_, ?_, fun D' hD' j h1 h2 => ?_⟩
   · refine Fintype.card_sum.trans_le (Nat.add_le_add_left ?_ _)
     simp [TriState, sq, mul_comm, mul_assoc]
   · rintro (φ | k)
-    · show card (Fin 3 ⊕ Fin relationArity.a) ≤ _
+    · show card (Fin 3 ⊕ Fin val2.a) ≤ _
       simp; omega
     · exact (card_auxiliary_generator_input_le k.2).trans (Nat.le_add_left ..)
   · rintro (φ | ⟨j, k | k⟩)
-    exacts [@of_size_le V _ _ _ _ (hasSizeBound.lift' hle (relation_product_cube_input_size relationArity φ)) hs, (a2 j ..).1, (b2 j ..).1]
+    exacts [@of_size_le V _ _ _ _ (hasSizeBound.lift' hle (relation_product_cube_input_size val2 φ)) hs, (a2 j ..).1, (b2 j ..).1]
   · obtain ⟨j, rfl⟩ : ∃ j' : Fin m, j = i₀ + j' := ⟨⟨j - i₀, by omega⟩, by simp; omega⟩
     have key : ∀ k : AuxiliaryGeneratorIndex H, (∀ a, VarsInRange (i₀ + j) (i₀ + j + 1) (auxiliaryGenerator (A j) (B j) k a) ∧
-        norm2 D (auxiliaryGenerator (A j) (B j) k a) ≤ 2 ^ (2 * s)) → IsBoundedGenerator (combinedGeneratorSystem relationArity A B) D' (2 * s) (i₀ + j + 1) _ (auxiliaryGenerator (A j) (B j) k) :=
-      fun k h => ⟨.inr (base_admissible (combinedGeneratorSystem relationArity A B) (.inr (j, k))), fun a => (h a).1.mono zero_le le_rfl,
+        norm2 D (auxiliaryGenerator (A j) (B j) k a) ≤ 2 ^ (2 * s)) → IsBoundedGenerator (combinedGeneratorSystem val2 A B) D' (2 * s) (i₀ + j + 1) _ (auxiliaryGenerator (A j) (B j) k) :=
+      fun k h => ⟨.inr (base_admissible (combinedGeneratorSystem val2 A B) (.inr (j, k))), fun a => (h a).1.mono zero_le le_rfl,
         fun a => (norm_antitone_denominator hD hD' _).trans (h a).2⟩
     exact ⟨⟨A j, (a1 j).imp fun ψ h => ⟨fun x => (h.1 x).lower_left_trace_eq_zero hD hD', h.2⟩,
         fun row st side => key (.inl (row, st, side)) (a2 j row st side).2⟩,

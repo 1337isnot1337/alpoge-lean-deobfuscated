@@ -26,16 +26,16 @@ theorem den [Algebra k K] {τ : ι → K} {a : AlgebraicClosure K} (h : IsAlgebr
 theorem valuation_eq_one_iff_unit {a : K} : O.valuation a = 1 ↔ a ≠ 0 ∧ a ∈ O ∧ a⁻¹ ∈ O := by
   rw [← O.valuation_le_one_iff, ← O.valuation_le_one_iff, map_inv₀]
   exact ⟨fun h => ⟨fun z => by simp [z] at h, h.le, by simp [h]⟩, fun h => h.2.1.antisymm ((inv_le_one₀ (O.valuation.pos_iff.2 h.1)).1 h.2.2)⟩
-theorem vectorToMatrix {a b : ℕ} (h : O.valuation ((a * b : ℕ) : K) = 1) : O.valuation (a : K) = 1 := by
+theorem valuation_nat_mul_eq_one_left {a b : ℕ} (h : O.valuation ((a * b : ℕ) : K) = 1) : O.valuation (a : K) = 1 := by
   rw [Nat.cast_mul, map_mul] at h
   exact ((O.valuation_le_one_iff _).2 (natCast_mem O a)).antisymm (h.ge.trans (mul_le_of_le_one_right' ((O.valuation_le_one_iff _).2 (natCast_mem O b))))
 theorem mem_hom_iff_intertwines [Algebra k K] (o : ∀ a : k, algebraMap k K a ∈ O) {x : ι → K} (h : ∀ i, x i ∈ O) (P : MvPolynomial ι k) : aeval x P ∈ O := eval₂_mem (fun _ _ => o _) h
-theorem conjugationEndomorphism {A : Type} [CommRing A] {s : Finset (ι →₀ ℕ)} (y : s → A) (β : s) : (∑ α : s, monomial α.1 (y α)).coeff β.1 = y β := by
+theorem coeff_sum_monomial_subtype {A : Type} [CommRing A] {s : Finset (ι →₀ ℕ)} (y : s → A) (β : s) : (∑ α : s, monomial α.1 (y α)).coeff β.1 = y β := by
   classical
   simp [coeff_monomial]
-theorem genericFiberMap {s : Finset (ι →₀ ℕ)} {y : s → K} : (∀ β, (∑ α : s, monomial α.1 (y α)).coeff β ∈ O) ↔ ∀ α, y α ∈ O := by
+theorem coeff_sum_monomial_mem_iff {s : Finset (ι →₀ ℕ)} {y : s → K} : (∀ β, (∑ α : s, monomial α.1 (y α)).coeff β ∈ O) ↔ ∀ α, y α ∈ O := by
   classical
-  refine ⟨fun h α => conjugationEndomorphism y α ▸ h α, fun h β => ?_⟩
+  refine ⟨fun h α => coeff_sum_monomial_subtype y α ▸ h α, fun h β => ?_⟩
   rw [coeff_sum]
   exact sum_mem fun α _ => by rw [coeff_monomial]; split_ifs; exacts [h α, zero_mem _]
 theorem hom {A : Type} [CommRing A] {n d : ℕ} (y : Finset.finsuppAntidiag (Finset.univ : Finset (Fin n)) d → A) : (∑ α, monomial α.1 (y α)).IsHomogeneous d :=

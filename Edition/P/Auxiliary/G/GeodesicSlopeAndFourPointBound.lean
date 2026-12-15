@@ -27,7 +27,7 @@ private theorem FullGeodesicSlope.dist_le_max_of_differentiable (h : FullGeodesi
     G.d q (G.interp a b r) ≤ max (G.d q a - r * G.d a b) (G.d q b - (1 - r) * G.d a b) := by
   rcases (G.d_nonneg q (G.interp a b r)).eq_or_lt with h0 | h0
   · have h1 := G.d_triangle a q (G.interp a b r)
-    rw [(G.hSegDist a b r (Set.Ioo_subset_Icc_self hr)).1, G.d_comm a q] at h1
+    rw [(G.interp_distances a b r (Set.Ioo_subset_Icc_self hr)).1, G.d_comm a q] at h1
     exact le_max_of_le_left (by linarith)
   obtain ⟨k, hk⟩ := exists_has_deriv_at_neg_mul_dist G hab hd
   have ht := convex_tangent_le_endpoints (G.convexOn_d_geodesic a b q) hr hk
@@ -42,7 +42,7 @@ theorem FullGeodesicSlope.dist_interp_le_max (h : FullGeodesicSlope G) (a b q : 
     G.d q (G.interp a b s) ≤ max (G.d q a - s * G.d a b) (G.d q b - (1 - s) * G.d a b) := by
   rcases (G.d_nonneg a b).eq_or_lt with hab | hab
   · have h1 := G.d_triangle q a (G.interp a b s)
-    rw [(G.hSegDist a b s hs).1] at h1
+    rw [(G.interp_distances a b s hs).1] at h1
     rw [← hab] at h1 ⊢
     exact le_max_of_le_left (by linarith)
   refine le_of_forall_pos_le_add fun ε hε => ?_

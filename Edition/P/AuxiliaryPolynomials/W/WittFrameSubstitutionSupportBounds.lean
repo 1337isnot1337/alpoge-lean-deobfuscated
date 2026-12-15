@@ -41,7 +41,7 @@ private theorem action_coeff_mem_level_filtration [Fact p.Prime] [CharP K p]
 
 end
 
-theorem linearChangeWeights : frameSubstPreservesDegree := by
+theorem linearChangeWeights : FrameSubstitutionWeightBounds := by
   intro p _ K _ _ m B' a b hb
   have hle (u : CoordIndex (constantDepth 2 (m + 1)) → ℤ) (γ : ℤ)
       (hu : ∀ v : CoordIndex (constantDepth 2 (m + 1)), u v = γ * (p : ℤ) ^ v.1.2) :

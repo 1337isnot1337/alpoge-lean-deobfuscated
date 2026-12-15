@@ -116,11 +116,11 @@ def RowDominatedBy (r : TaggedMatrixRank C R) (τ t₀ : R) : Prop :=
 
 end OrderedMatrixRank
 
-section Comparison3
+section FiniteMatrixIndices
 variable {M : SubmoduleModel.{0} ℚ} {ι κ μ : Type} [Fintype ι] [Fintype κ] [Fintype μ]
 def span2 (q : Matrix μ ι ℚ) (U : ι → M.Sub Unit) : M.Sub μ := univ.sup fun i => SubmoduleModel.Sub.mapVector (fun m => q m i) (U i)
 def importedIteratedJumpAckermannBound (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) : M.Sub μ := univ.inf fun k => (K k).comap2 fun _ m => p k m
-end Comparison3
+end FiniteMatrixIndices
 
 structure RankRealization {C R : Type} [Preorder C] [Preorder R] (r : OrderedMatrixRank C R) where
   M : StrictMeasuredSystem.{0} ℚ
@@ -147,7 +147,7 @@ def pull (ρ : RankRealization r) (f : C' →o C) (g : R' →o R) : RankRealizat
 def low (ρ : RankRealization r) {κ : Type} [Fintype κ] (b : κ → R) : ρ.Sub Unit := univ.inf (ρ.K ∘ b)
 def high (ρ : RankRealization r) {ι : Type} [Fintype ι] (a : ι → C) : ρ.Sub Unit := univ.sup (ρ.U ∘ a)
 
-inductive CorrespondingSubmodules (ρ : RankRealization r) (ρ' : RankRealization r') {kappa : Type} [Fintype kappa] (b₀ : kappa → R) :
+inductive CorrespondingSubmodules (ρ : RankRealization r) (ρ' : RankRealization r') {integerShift : Type} [Fintype integerShift] (b₀ : integerShift → R) :
     ∀ (ι : Type) [Fintype ι], ρ.Sub ι → ρ'.Sub ι → Prop
   | basic {ι κ ν μ : Type} [Fintype ι] [Fintype κ] [Fintype ν] [Fintype μ] (a : ι → C) (b : κ → R)
       (q : Matrix ν ι ℚ) (p : Matrix κ ν ℚ) (m : Matrix μ ν ℚ) :

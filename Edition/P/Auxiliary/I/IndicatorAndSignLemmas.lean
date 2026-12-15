@@ -83,7 +83,7 @@ lemma IsSign.abelianProd {f : X → K} (h : ∀ i, IsSign (f i)) : IsSign (∏ i
   Finset.prod_induction _ _ (fun _ _ => IsSign.mul) IsSign.one2 fun i _ => h i
 lemma IsSign.ite_guard {p : Prop} {_ : Decidable p} {a b : K} (h : IsSign a) (h' : IsSign b) : IsSign (if p then a else b) := by
   split_ifs <;> assumption
-macro "witt_simp" : tactic => `(tactic| (intros; repeat' first
+macro "solve_witt_identities" : tactic => `(tactic| (intros; repeat' first
   | exact IsSign.indicator2 _ | exact IsSign.one2 | exact IsSign.topPath | exact IsSign.neg_one2 | exact IsSign.coe _ | assumption
   | apply IsSign.ite_guard | apply IsSign.mul))
 end

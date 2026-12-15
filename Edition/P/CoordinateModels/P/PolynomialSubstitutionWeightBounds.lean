@@ -15,7 +15,7 @@ open MvPolynomial WittAuxiliary
 
 variable {p : ℕ} [Fact p.Prime] {d n : ℕ}
 
-section Estimates7
+section Filtration9
 variable {S S' : Type} [CommRing S] [CommRing S'] {Φ : Filtration2 S} {m : ℕ} {σ : Type}
 
 theorem degreeBound_intCast (c : ℤ) : HasWittDegreeBound Φ 0 m (c : WittVector p S) := fun j _ => by
@@ -90,7 +90,7 @@ theorem iterateFrobenius_coeff_mem [CharP S p] {ι : Type} (k : ι → ℕ) (x :
   convert Φ.pow (h j hj) (p ^ k l) using 2
   push_cast
   ring
-end Estimates7
+end Filtration9
 
 variable {K : Type} [CommRing K] {ι : Type} {dep : ι → ℕ}
 
@@ -133,7 +133,7 @@ theorem truncDegWeight_eq_indexWeight (a : WittMultiIndex fun _ : Fin d => n) :
   rw [← indicatorWeight_univ]
   exact scaled_weight_eq_index_weight_mul (fun _ => le_rfl) _ a
 
-theorem substitution_weightAtMost (hn : ∀ l, dep l ≤ n) {e₀ : ℕ} (hXiSpec : ∀ l, (Ξ l).totalDegree ≤ e₀) {N : ℝ} {R : CoordPolynomial K dep}
+theorem substitution_weightAtMost (hn : ∀ l, dep l ≤ n) {e₀ : ℕ} (hFiltrationRelation : ∀ l, (Ξ l).totalDegree ≤ e₀) {N : ℝ} {R : CoordPolynomial K dep}
     (hR : R ∈ weightAtMost p dep K 1 N) : ev K dep (residue_partition_sum_mem p n K dep Ξ) R ∈ weightAtMost p _ K 1 (e₀ * N) := by
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   have hm : Monotone (weightFiltration p (fun _ : Fin d => n) K n Finset.univ).F := weightFiltration_monotone _
@@ -142,7 +142,7 @@ theorem substitution_weightAtMost (hn : ∀ l, dep l ≤ n) {e₀ : ℕ} (hXiSpe
     refine ev_mem_filtration_of_slot_bound _ hm (fun c => C_mem_weightFiltration _ c) (g := fun l => e₀ * 1 * (p : ℤ) ^ (n - dep l))
       (fun l j _ => ?_) fun a ha => ?_
     · refine iterateFrobenius_coeff_mem (fun l => n - dep l) (fun l => aeval (wittVariables p (fun _ : Fin d => n) K) (Ξ l)) l
-        (hasWittDegreeBound_aeval hm zero_le_one (fun i => ?_) (hXiSpec l)) (le_refl j)
+        (hasWittDegreeBound_aeval hm zero_le_one (fun i => ?_) (hFiltrationRelation l)) (le_refl j)
       simpa using genericWitt_degreeBound (p := p) (K := K) (dep := fun _ : Fin d => n) (n := n) Finset.univ i j
     · rw [Int.le_floor, le_div_iff₀ hp]
       simp only [mul_one, mul_assoc]

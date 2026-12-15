@@ -80,16 +80,16 @@ lemma paddedTensor_size_bound (hA : ∀ b, hasSizeBound s (A b)) (hk : card J �
     hasSizeBound (card J * (card (((Bool × Bool) ⊕ S) × ((Bool ⊕ T) ⊕ Fin w)) + 50 * 2 ^ matchingDependencyBound M * (n + card (BoxInputIndex (t + 1) L) + 1) +
       1000 * (s + card (BoxRow (Bool ⊕ R) × BoxColumn (Bool ⊕ R) (t + 1) w) + card (BoxAuxIndex (Bool ⊕ R) k w L) + 1)))
       (E.paddedTensor g M A) := by
-  rcases isEmpty_or_nonempty J with hIndexJ | hIndexJ
+  rcases isEmpty_or_nonempty J with hJCase | hJCase
   · exact congr_fun2 representable_one fun z => by simp [LayeredLayout.paddedTensor, LayeredLayout.normalize_with_positions, combinedTensor]
   let ι := (J × (Bool ⊕ CodeBit) ⊕ J × L) ⊕ (J × ((Bool × Bool) ⊕ S)) × ((Bool ⊕ T) ⊕ Fin w)
   have nodes := prod_uniform fun j : J => reindex_vars (κ := ι ⊕ J × BoxInputIndex (t + 1) L)
     (boxTensor_size_bound E.e₁ E.e₂ E.e₃ A hA ((Fintype.equivFin J j).2.trans_le hk))
     (Sum.elim (fun i => .inr (j, i)) fun p => .inl (.inr (boxEmbedding (E.rowEquiv J) E.e₇ ((j, p.1), p.2))))
-  have layerGateVars := size_bound_subst_routed_box_input g M E.e₄ E.e₅ (ι := ι) (fun p => .inl (.inl p)) (fun p => .inl (.inr p)) hn nodes
+  have hNodesAux := size_bound_subst_routed_box_input g M E.e₄ E.e₅ (ι := ι) (fun p => .inl (.inl p)) (fun p => .inl (.inr p)) hn nodes
   have zero := indicator_forall fun p => atom_relation (ι := ι) (.coord3 (.inr p)) (.coord3 (.inr p)) (.coord3 (.inr p)) fun a _ _ =>
     (¬ ∃ a, boxEmbedding (E.rowEquiv J) E.e₇ a = p) → a = 0
-  refine of_size_le (congr_fun2 (zero.mul layerGateVars) fun z => congrArg (_ * ·) (prod_congr rfl fun j _ => congrArg _ ?_))
+  refine of_size_le (congr_fun2 (zero.mul hNodesAux) fun z => congrArg (_ * ·) (prod_congr rfl fun j _ => congrArg _ ?_))
     (le_of_eq ?_)
   · ext ((i | i) | i) <;> rfl
   · simp only [Fintype.card_prod J, Fintype.card_prod (J × _), Fintype.card_prod (_ ⊕ S)]; ring
@@ -153,13 +153,13 @@ theorem exists_fixed_padded_orientation : ∃ ρ : J × Bool × Bool → F, ∀ 
   obtain ⟨y, rfl, H'⟩ := exists_unpadded_of_nonzero E g M H
   exact (padBoxes_flag E y r.1 r.2.1 r.2.2 _).trans (hρ _ _ H' ..)
 
-theorem restricted_paddedTensor_cut_bound (hGammaNe : 0 ≤ γ) (α : J × ((Bool × Bool) ⊕ S) → F) :
+theorem restricted_paddedTensor_cut_bound (hGammaNonneg5 : 0 ≤ γ) (α : J × ((Bool × Bool) ⊕ S) → F) :
     CutOutInWeight2 (fun r : J × L => decide (c (r.1, .inl false) = 1))
       (wt (permutationTags g M E.e₄ E.e₅ c (unmatchedRankBits g M c n) · none) * (card L + 3 * w) - wt α * w / 4 +
         γ * wt fun r : J × Bool × Bool => α (r.1, .inl r.2))
       fun z => ∑ y, indicator2 (∀ j, y (j, .inl (.inl true)) = α j) * (E.paddedTensor g M A (Sum.elim (Sum.elim c z) y) * pairConsistencyIndicator y) := by
   obtain ⟨π, h1, -⟩ := hμ.exists_encoded_permutation_iff_consistent (g := g) (D := M) E.e₄ E.e₅ hn
-  refine (((restricted_tensor_cut_bound E.e₁ E.e₂ E.e₃ hk hGammaNe h h1 fun j => α (E.rowEquiv J j)).sub2 (fun (z : J × L → F) p =>
+  refine (((restricted_tensor_cut_bound E.e₁ E.e₂ E.e₃ hk hGammaNonneg5 h h1 fun j => α (E.rowEquiv J j)).sub2 (fun (z : J × L → F) p =>
     routedValue g M c (fun y => z (y, p.2.2)) p.2.1 p.1) ?_).mono (le_of_eq ?_)).congr fun z => ?_
   · rintro ⟨y, _ | _, i⟩ x x' e
     · simp only [routedValue_false]

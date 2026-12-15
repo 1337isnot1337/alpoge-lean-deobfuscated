@@ -30,17 +30,17 @@ lemma box_mono_of_depth_eq [Val] {T : ℕ} {ι : Type} [Fintype ι] {Frame2 : Fr
   exact ⟨S, _, B, a.trans h4, b.mono h2 h3 fun _ _ => rfl,
     fun x => ⟨(c x).1.trans (pow_le_pow_right₀ one_le_two this), e ▸ (c x).2⟩, fun c' hc => e ▸ d c' (by omega)⟩
 
-lemma sum_bound_of_activity_and_flags {PortIndex : Type} [Fintype PortIndex] {b : PortIndex → ℝ} {act fl : PortIndex → ℕ} {S : ℝ} {N w x σ bigN Δ ν : ℕ}
-    (hb : ∀ t, b t ≤ 2 * S + 9 * N * w - act t * w / 4 + 2 * (x + 2) * w * fl t) (hact : 64 * bigN ≤ ∑ t, act t)
-    (hfl : ∑ t, fl t ≤ 4 * σ) (hσ : 8 * (x + 2) * σ ≤ bigN) (hLimitAux : card PortIndex * N ≤ bigN) (hΔ : Δ ≤ bigN * w)
-    (hν : ν ≤ bigN * w) : ∑ t, b t ≤ 2 * (card PortIndex * S - Δ - ν) := by
+lemma sum_bound_of_activity_and_flags {PortIndex : Type} [Fintype PortIndex] {b : PortIndex → ℝ} {act fl : PortIndex → ℕ} {S : ℝ} {N w x σ sizeBound2 Δ ν : ℕ}
+    (hb : ∀ t, b t ≤ 2 * S + 9 * N * w - act t * w / 4 + 2 * (x + 2) * w * fl t) (hact : 64 * sizeBound2 ≤ ∑ t, act t)
+    (hfl : ∑ t, fl t ≤ 4 * σ) (hσ : 8 * (x + 2) * σ ≤ sizeBound2) (hCardMulNLe : card PortIndex * N ≤ sizeBound2) (hΔ : Δ ≤ sizeBound2 * w)
+    (hν : ν ≤ sizeBound2 * w) : ∑ t, b t ≤ 2 * (card PortIndex * S - Δ - ν) := by
   refine (sum_le_sum fun t _ => hb t).trans ?_
   rw [sum_add_distrib, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, ← sum_div, ← sum_mul, ← mul_sum,
     ← Nat.cast_sum, ← Nat.cast_sum]
-  have h1 : 2 * (x + 2) * (∑ t, fl t) * w ≤ bigN * w :=
+  have h1 : 2 * (x + 2) * (∑ t, fl t) * w ≤ sizeBound2 * w :=
     Nat.mul_le_mul_right _ ((Nat.mul_le_mul_left _ hfl).trans (by linarith))
   have h2 := Nat.mul_le_mul_right w hact
-  have h3 := Nat.mul_le_mul_right w hLimitAux
+  have h3 := Nat.mul_le_mul_right w hCardMulNLe
   rify at h1 h2 h3 hΔ hν
   push_cast
   linarith

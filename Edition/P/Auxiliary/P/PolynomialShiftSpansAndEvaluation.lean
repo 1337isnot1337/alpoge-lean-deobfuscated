@@ -123,8 +123,8 @@ theorem map_shift_span_mult_matrix_le (he : e ≤ e') {q : K[X]} (hq : q.natDegr
   rw [map_map2, mulMatrix_mul_mulMatrix q (by simpa using hi)]
   exact map_mult_matrix_le_shift_span (by have := natDegree_mul_X_pow_le q i; omega)
 
-theorem shift_span_le_iterated (he : e ≤ e') (heBound2 : e' ≤ e'') : span_bounded_elements_eq_top A e'' ≤ span_bounded_elements_eq_top (span_bounded_elements_eq_top A e') e'' := by
-  refine shift_span_le (he.trans heBound2) fun i hi => ?_
+theorem shift_span_le_iterated (he : e ≤ e') (hOneLeE4 : e' ≤ e'') : span_bounded_elements_eq_top A e'' ≤ span_bounded_elements_eq_top (span_bounded_elements_eq_top A e') e'' := by
+  refine shift_span_le (he.trans hOneLeE4) fun i hi => ?_
   obtain ⟨a, b, rfl, ha, hb⟩ : ∃ a b, i = b + a ∧ a + e ≤ e' ∧ b + e' ≤ e'' :=
     ⟨min i (e' - e), i - min i (e' - e), by omega, by omega, by omega⟩
   rw [pow_add, ← mulMatrix_mul_mulMatrix _ (e' := e') (by simpa using ha), ← map_map2]

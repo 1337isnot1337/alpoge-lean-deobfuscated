@@ -46,10 +46,10 @@ theorem copy_mul_mem_vanishing_sup_weight_gt [CharP K p] {v : Fin 3} {e : ℕ} (
     copyIndex p K m P * R ∈ (signatureVanishingSpace p K m v e θ ⊓ truncatedSpace p _ K N) ⊔ (weightAbove p _ K (indicatorWeight2 {6}) g ⊓ truncatedSpace p _ K N) := by
   rw [copy_index_eq_ev, SevenSlotEmbedding.ev_eq_sum_deriv_mul v e, Finset.sum_mul]
   refine sum_mem fun I _ => ?_
-  have hdeg := SevenSlotEmbedding.mem_weightBelow_of_atMost (mul_mem_weightAtMost (SevenSlotEmbedding.deriv_term_mem_weightAtMost v e hδ I) hR) hN
+  have hDegCalc := SevenSlotEmbedding.mem_weightBelow_of_atMost (mul_mem_weightAtMost (SevenSlotEmbedding.deriv_term_mem_weightAtMost v e hδ I) hR) hN
   by_cases hI : θ < indexWeight p 1 I
   ·
-    refine Submodule.mem_sup_left ⟨(Submodule.mem_iInf _).2 fun z => ?_, hdeg⟩
+    refine Submodule.mem_sup_left ⟨(Submodule.mem_iInf _).2 fun z => ?_, hDegCalc⟩
     rw [mul_comm (SevenSlotEmbedding.coordLevel K m v _), mul_assoc]
     exact mul_mem_vanishing_space (SevenSlotEmbedding.indicatorWeight_nonneg _) (SevenSlotEmbedding.scaleEta_monomial_mem_translatedAbove v e z hI) _
   ·
@@ -58,7 +58,7 @@ theorem copy_mul_mem_vanishing_sup_weight_gt [CharP K p] {v : Fin 3} {e : ℕ} (
       have h1 : (e + m + 1 : ℝ) * indexWeight p 1 I ≤ (e + m + 1) * θ :=
         mul_le_mul_of_nonneg_left (not_lt.1 hI) (by positivity)
       linarith [Nat.sub_one_lt_floor (g₀ - (e + m + 1) * indexWeight p 1 I)]
-    rw [hB, mul_assoc, mul_assoc] at hdeg ⊢
-    exact SevenSlotEmbedding.split v e hk hdeg
+    rw [hB, mul_assoc, mul_assoc] at hDegCalc ⊢
+    exact SevenSlotEmbedding.split v e hk hDegCalc
 
 end AuxiliaryTheory.CoordinateModels.WittPolynomials

@@ -47,17 +47,17 @@ theorem weighted_sum_le_total_mul_add {H r ν : ℝ} (hH : 0 ≤ H) (hr : r ≤ 
     2 * (H + 2) + (2 + H / 2) * r ≤ (2 + H / 2) * (ν + 14) := by
   nlinarith [mul_le_mul_of_nonneg_left hr (show 0 ≤ 2 + H / 2 by positivity)]
 
-theorem add_two_mul_add_le_fourth_pow {H R l : ℝ} (hk : H + 2 ≤ l) (hR : R ≤ l ^ 2) (hRBound : 0 ≤ R) (hl : 3 ≤ l) :
+theorem add_two_mul_add_le_fourth_pow {H R l : ℝ} (hk : H + 2 ≤ l) (hR : R ≤ l ^ 2) (hSizePos2 : 0 ≤ R) (hl : 3 ≤ l) :
     (H + 2) * R + 2 * (H + 2) ≤ l ^ 4 := by
-  have a1 : (H + 2) * R ≤ l * l ^ 2 := mul_le_mul hk hR hRBound (by positivity)
+  have a1 : (H + 2) * R ≤ l * l ^ 2 := mul_le_mul hk hR hSizePos2 (by positivity)
   have a2 : l ≤ l ^ 3 := le_self_pow₀ (by linarith) (by norm_num)
   have a3 := mul_le_mul_of_nonneg_right hl (show 0 ≤ l ^ 3 by positivity)
   nlinarith
 
-theorem weighted_degree_sum_le_fourth_pow {T c l J D₁ D₂ : ℝ} (hT0 : 0 ≤ T) (hT : T ≤ l) (hc0 : 0 ≤ c) (hc : c ≤ l)
-    (hDBound : D₁ ≤ J ^ 2 / 2) (hNondeg3 : D₂ ≤ J ^ 2 / 2) (hl : 2 ≤ l) (hSeven2 : l ^ 7 ≤ J) : T * (c * (D₁ + D₂ + l ^ 5)) ≤ J ^ 4 := by
-  have hSevenBound : l ^ 2 ≤ l ^ 7 := pow_le_pow_right₀ (by linarith) (by norm_num)
-  have hIndexJ : 2 ≤ J := (le_self_pow₀ (by linarith) (by norm_num)).trans' hl |>.trans hSeven2
+theorem weighted_degree_sum_le_fourth_pow {T c l J D₁ D₂ : ℝ} (hSizeNonneg2 : 0 ≤ T) (hT : T ≤ l) (hc0 : 0 ≤ c) (hc : c ≤ l)
+    (hDFirst : D₁ ≤ J ^ 2 / 2) (hDSecond : D₂ ≤ J ^ 2 / 2) (hl : 2 ≤ l) (hSeventhPowLeJ : l ^ 7 ≤ J) : T * (c * (D₁ + D₂ + l ^ 5)) ≤ J ^ 4 := by
+  have hLeSeventhPow : l ^ 2 ≤ l ^ 7 := pow_le_pow_right₀ (by linarith) (by norm_num)
+  have hIndexJ : 2 ≤ J := (le_self_pow₀ (by linarith) (by norm_num)).trans' hl |>.trans hSeventhPowLeJ
   calc T * (c * (D₁ + D₂ + l ^ 5)) ≤ T * (c * (J ^ 2 + l ^ 5)) := by gcongr; linarith
     _ ≤ l * (l * (J ^ 2 + l ^ 5)) := by gcongr
     _ = l ^ 2 * J ^ 2 + l ^ 7 := by ring
@@ -69,10 +69,10 @@ theorem weighted_degree_sum_le_fourth_pow {T c l J D₁ D₂ : ℝ} (hT0 : 0 ≤
         linarith
 
 theorem degree_le_weighted_budget {D S L F T c l D₁ D₂ σ : ℝ} (hD : D ≤ S + L * F + l ^ 15)
-    (hS : S ≤ T * (c * (D₁ + D₂ + l ^ 5))) (hF : L * F ≤ L * (T * c * σ)) (hCountBound : 1 ≤ T * c) (hl : 2 ≤ l) :
+    (hS : S ≤ T * (c * (D₁ + D₂ + l ^ 5))) (hF : L * F ≤ L * (T * c * σ)) (hOneLeTC : 1 ≤ T * c) (hl : 2 ≤ l) :
     D ≤ T * c * (D₁ + D₂ + σ * L + l ^ 21) := by
   have c1 : l ^ 5 + l ^ 15 ≤ l ^ 21 := LevelStepLifting.add_powers_le_power_sum_succ hl 5 15
-  have c2 : l ^ 15 ≤ T * c * l ^ 15 := le_mul_of_one_le_left (by positivity) hCountBound
+  have c2 : l ^ 15 ≤ T * c * l ^ 15 := le_mul_of_one_le_left (by positivity) hOneLeTC
   have hScaledByTC := mul_le_mul_of_nonneg_left c1 (show 0 ≤ T * c by linarith)
   nlinarith
 
@@ -80,7 +80,7 @@ end weightedModelOfEstimates
 
 open weightedModelOfEstimates in
 theorem approximate_weighted_sum : weightedModelOfEstimates := by
-  intro hWidthParamsExist toClassWord red lines sectionMassDefect hParamsEstimate K A d C n j Q s _ _ _ 𝒮 ε₁ ε₂ D₁ D₂ U hA hW hj hQ hLogLt he₁ he₂ hDBound hNondeg3
+  intro hWidthParamsExist toClassWord red lines sectionMassDefect hParamsEstimate K A d C n j Q s _ _ _ 𝒮 ε₁ ε₂ D₁ D₂ U hA hW hj hQ hLogLt he₁ he₂ hDFirst hDSecond
   obtain ⟨hT, hWidthAux, hbe, -⟩ := hW.ok
   have ht : 10 ^ 6 ≤ encoding_of_combined_input s := (ArithmeticCore.Scales.le_T_of_le_million le_rfl).trans hT
   have hl : encoding_of_combined_input s ^ 20 ≤ s.lam := (pow_le_pow_right₀ (by linarith) hW.exponent).trans hWidthAux
@@ -88,23 +88,23 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
   have hLamLowerBound : 10 ^ 6 ≤ s.lam := ht.trans ((le_self_pow₀ t1 (by norm_num)).trans hl)
   have hw := ArithmeticCore.Scales.eventually_scale_iff.1 ArithmeticCore.Scales.eventually_unitIntervalModel s hW.ok
   have hApproxAtScale := ArithmeticCore.Scales.eventually_scale_iff.1 (ArithmeticCore.Scales.eventually_goodPrimeCount_pos (C₀ := 10) le_rfl) s hW.ok
-  have hSeven2 : s.lam ^ 7 ≤ s.J :=
-    (pow_le_pow_right₀ (by linarith) (by have := K.hBeGe; omega)).trans hbe
-  have hSevenBound : s.lam ≤ s.lam ^ 7 := le_self_pow₀ (by linarith) (by norm_num)
+  have hSeventhPowLeJ : s.lam ^ 7 ≤ s.J :=
+    (pow_le_pow_right₀ (by linarith) (by have := K.be_lower_bound; omega)).trans hbe
+  have hLeSeventhPow : s.lam ≤ s.lam ^ 7 := le_self_pow₀ (by linarith) (by norm_num)
   have hIndexJ : 10 ^ 6 ≤ s.J := by linarith
   have hk : ((ceilSeventhPower (encoding_of_combined_input s) + 2 : ℕ) : ℝ) ≤ s.lam := card_le_pow_two_of_fixed_squares ht hl
   have hk' : (ceilSeventhPower (encoding_of_combined_input s) : ℝ) + 2 ≤ s.lam := by exact_mod_cast hk
-  have hT0 : (total_layout_size_le (encoding_of_combined_input s) : ℝ) = 2 + (ceilSeventhPower (encoding_of_combined_input s) : ℝ) / 2 := coe_total_weight _
+  have hSizeNonneg2 : (total_layout_size_le (encoding_of_combined_input s) : ℝ) = 2 + (ceilSeventhPower (encoding_of_combined_input s) : ℝ) / 2 := coe_total_weight _
   have hSplitNonneg : (0 : ℝ) ≤ ceilSeventhPower (encoding_of_combined_input s) := Nat.cast_nonneg _
-  have hlo : s.lam / 2 ≤ lo (etaOfScale s) s.lam := hw.lower_scale_ge_fifteen_sixteenths
+  have hlo : s.lam / 2 ≤ lo (etaOfScale s) s.lam := hw.lamLower
   have hLoLeLam : lo (etaOfScale s) s.lam ≤ s.lam := hw.lo_le
-  have hOneLeLayoutMulLo : 1 ≤ (total_layout_size_le (encoding_of_combined_input s) : ℝ) * lo (etaOfScale s) s.lam := by rw [hT0]; nlinarith
-  obtain ⟨y, z, R, r, hR, hV, hDz, hControlledApprox⟩ := toClassWord U hA hW hj hDBound hNondeg3
-  choose hf hz hIntegralZero hy hzy hCoeff3 using hV
-  have hSumDLeJFourth : ∑ v, d.D (z v) ≤ s.J ^ 4 := hDz.trans (weighted_degree_sum_le_fourth_pow (by rw [hT0]; positivity)
-    (by rw [hT0]; linarith) (by linarith) hLoLeLam hDBound hNondeg3 (by linarith) hSeven2)
+  have hOneLeLayoutMulLo : 1 ≤ (total_layout_size_le (encoding_of_combined_input s) : ℝ) * lo (etaOfScale s) s.lam := by rw [hSizeNonneg2]; nlinarith
+  obtain ⟨y, z, R, r, hR, hV, hDz, hControlledApprox⟩ := toClassWord U hA hW hj hDFirst hDSecond
+  choose hf hz hAbsLeTwoK hy hzy hCoeff3 using hV
+  have hSumDLeJFourth : ∑ v, d.D (z v) ≤ s.J ^ 4 := hDz.trans (weighted_degree_sum_le_fourth_pow (by rw [hSizeNonneg2]; positivity)
+    (by rw [hSizeNonneg2]; linarith) (by linarith) hLoLeLam hDFirst hDSecond (by linarith) hSeventhPowLeJ)
   have hReductionBound := red z R Q hf hz hA hW.ok hQ hk hR hLogLt hSumDLeJFourth
-  obtain ⟨hFiberEstimate, hFiberAux⟩ := LevelStepLifting.integer_step_fiber_estimate hA hf hz hQ hIntegralZero
+  obtain ⟨hFiberEstimate, hFiberAux⟩ := LevelStepLifting.integer_step_fiber_estimate hA hf hz hQ hAbsLeTwoK
   obtain ⟨_, rfl, hApproxTwo⟩ := ArithmeticCore.Scales.eventually_generic_fiber_degree_le hA 2
   have hSplitAddTwoLeLamSq : ((ceilSeventhPower (encoding_of_combined_input s) + 2 : ℕ) : ℝ) ≤ s.lam ^ 2 := hk.trans (le_self_pow₀ (by linarith) two_ne_zero)
   have hhf := ArithmeticCore.Scales.eventually_scale_iff.1 hApproxTwo s hW.ok (nodeIntegralSupportData z R hf hz) R Q hQ (fun _ => rfl) (fun _ => rfl) rfl hSplitAddTwoLeLamSq hR
@@ -112,7 +112,7 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
   change d.D h₀ ≤ ∑ v, d.D (z v) + Real.log Q * (norm2 h₀.center2 * (∑ v, norm2 (z v).center2 - norm2 h₀.center2)) + s.lam ^ 15
     at hhf
   push_cast at hFiberEstimate
-  have hε0 : 0 ≤ ε₁ + ε₂ := add_nonneg (LevelStepLifting.error_nonneg U.hTransport2 hApproxAtScale) (LevelStepLifting.error_nonneg U.lift₂ hApproxAtScale)
+  have hε0 : 0 ≤ ε₁ + ε₂ := add_nonneg (LevelStepLifting.error_nonneg U.hApproxFirst hApproxAtScale) (LevelStepLifting.error_nonneg U.lift₂ hApproxAtScale)
   have hInvLogPowLeTenth : invLogPow s 5 ≤ 10⁻¹ := by
     have h1 : (encoding_of_combined_input s)⁻¹ ≤ 10⁻¹ := inv_anti₀ (by norm_num) (by linarith)
     exact (pow_le_of_le_one (by positivity) (h1.trans (by norm_num)) (by norm_num)).trans h1
@@ -146,7 +146,7 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
     refine (Finset.sum_le_sum (g := fun _ => (2 : ℝ)) fun v _ => ?_).trans_eq (by
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; push_cast; ring)
     rw [dist_comm]
-    exact (LevelStepLifting.dist_reduce_centered_le p.1 _ _).trans (by rw [dist_self]; linarith [hIntegralZero v])
+    exact (LevelStepLifting.dist_reduce_centered_le p.1 _ _).trans (by rw [dist_self]; linarith [hAbsLeTwoK v])
   have hD := (LevelStepLifting.dist_reduce_centered_le p.1 h₀ _).trans (add_le_add hFiberEstimate ((hGrowthAux fun v => A.restrictValue p.1 (z v).center2).trans
     (add_le_add hza le_rfl)))
   have hReducedNormLe : norm2 (hDataZ p.1 (branchSpace _) (fun v => A.restrictValue p.1 (z v).center2) (Q : ℤ)) ≤
@@ -167,13 +167,13 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
   have hdiff : ∑ v, norm2 (z v).center2 - norm2 h₀.center2 ≤
       normDefectBound (encoding_of_combined_input s) (etaOfScale s) s.lam (lineNorm (etaOfScale s) s.lam j) (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 6) 9 := by
     linarith
-  have hT : (0 : ℝ) ≤ total_layout_size_le (encoding_of_combined_input s) := by rw [hT0]; positivity
+  have hT : (0 : ℝ) ≤ total_layout_size_le (encoding_of_combined_input s) := by rw [hSizeNonneg2]; positivity
   have hLoNonneg : 0 ≤ lo (etaOfScale s) s.lam := by linarith
   have hX : ∑ v, norm2 (z v).center2 ≤ total_layout_size_le (encoding_of_combined_input s) * (lineNorm (etaOfScale s) s.lam j + lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 14) := by
-    rw [hT0]
+    rw [hSizeNonneg2]
     have := weighted_sum_le_total_mul_add hSplitNonneg (show r ≤ lineNorm (etaOfScale s) s.lam j + lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 5 by linarith)
     linarith
-  have hEtaTermNonneg : 0 ≤ dyadicScale (etaOfScale s) := by linarith [hw.bot_le2, hw.pos]
+  have hEtaTermNonneg : 0 ≤ dyadicScale (etaOfScale s) := by linarith [hw.hLowerLe, hw.pos]
   have hLayoutLoProdEq : (total_layout_size_le (encoding_of_combined_input s) : ℝ) * lo (etaOfScale s) s.lam * residueRatio s =
       total_layout_size_le (encoding_of_combined_input s) * ((1 + 3 / √(encoding_of_combined_input s)) * lo (etaOfScale s) s.lam ^ 2 * dyadicScale (etaOfScale s)) := by
     rw [ArithmeticCore.Scales.residueRatio]
@@ -189,7 +189,7 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
   · refine (hControlledApprox.conj2 hReductionBound).mono (by linarith) fun q ⟨h₁, h₂⟩ => ?_
     have hkp : ceilSeventhPower (encoding_of_combined_input s) + 2 ≤ (q.1 : ℕ) := by
       have : s.J ≤ s.J ^ 10 := le_self_pow₀ (by linarith) (by norm_num)
-      exact_mod_cast hk.trans ((hSevenBound.trans hSeven2).trans (this.trans q.2.1))
+      exact_mod_cast hk.trans ((hLeSeventhPow.trans hSeventhPowLeJ).trans (this.trans q.2.1))
     have hc := LevelStepLifting.nodeIndex_cast_injective (AlgebraicClosure (ZMod q.1)) q.1 hkp
     rw [ImportedHeightTransferSite.pushforward_integer_family_operation _ hc]
     have h4 : ∑ v, dist (A.restrictValue q.1 (z v)) ((𝒮 q).shiftIncrement (exists_rounded_average v • U.x q v)) ≤
@@ -206,7 +206,7 @@ theorem approximate_weighted_sum : weightedModelOfEstimates := by
       linarith
     have h5 := (LevelStepLifting.dist_reduce_centered_le q.1 h₀ _).trans (add_le_add hFiberEstimate ((h₂ fun v => (𝒮 q).shiftIncrement (exists_rounded_average v • U.x q v)).trans
       (add_le_add h4 le_rfl)))
-    rw [hT0]
+    rw [hSizeNonneg2]
     have := weighted_sum_le_total_mul_add hSplitNonneg (le_refl (lo (etaOfScale s) s.lam * (ε₁ + ε₂) + 5))
     linarith
 

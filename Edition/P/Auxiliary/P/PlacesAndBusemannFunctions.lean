@@ -23,22 +23,22 @@ set_option warn.classDefReducibility false
 universe u
 
 theorem Closed2.exists_continuous_lub_map (T : Closed2) {𝔏 : Type} [CompleteValuedLattice 𝔏] (hm : mass2 𝔏 = 1) (transferMap : 𝔏 →o T.toSubmoduleModel.Sub Unit)
-    (pure : ∀ S, T.isIntegralSaturated (transferMap S)) (growthRateEq : ∀ S, T.growthRate (transferMap S) = val S) :
+    (pure : ∀ S, T.isIntegralSaturated (transferMap S)) (valFrobenius : ∀ S, T.growthRate (transferMap S) = val S) :
     ∃ lubMap : Filtration2 𝔏 → T.toMeasuredLattice.X, Continuous lubMap ∧ ∀ y : Filtration2 𝔏, (Set.range y.step).Finite →
       IsLUB (Set.range fun β : ℝ => T.scale2 (-β) (transferMap (y.step β))) (lubMap y).pt.1 :=
-  Closed2.PureLift.exists_continuous_lub_map ⟨hm, transferMap, pure, growthRateEq⟩
+  Closed2.PureLift.exists_continuous_lub_map ⟨hm, transferMap, pure, valFrobenius⟩
 
 structure IndexSet (𝔏 : Type) [CompleteValuedLattice 𝔏] where
   T : Closed2
   mass_eq_one : mass2 𝔏 = 1
   transferMap : 𝔏 →o T.toSubmoduleModel.Sub Unit
   pure : ∀ S, T.isIntegralSaturated (transferMap S)
-  growthRateEq : ∀ S, T.growthRate (transferMap S) = val S
+  valFrobenius : ∀ S, T.growthRate (transferMap S) = val S
   B : Set T.toMeasuredLattice.X
   closed_convex_nonempty : ClosedConvexSet B
   lubMap : Filtration2 𝔏 → T.toMeasuredLattice.X
   lifted_point_mem_C : ∀ y, lubMap y ∈ B
-  continuousLubMap : Continuous lubMap
+  lubContinuous : Continuous lubMap
   lubMapSpec : ∀ y : Filtration2 𝔏, (Set.range y.step).Finite →
     IsLUB (Set.range fun β : ℝ => T.scale2 (-β) (transferMap (y.step β))) (lubMap y).pt.1
 
@@ -48,21 +48,21 @@ def volume3 (n : v.T.toMeasuredLattice.X) : ℝ := v.T.toMeasuredLattice.volume3
 def nu2 (y : Filtration2 𝔏) : v.T.toMeasuredLattice.X := v.lubMap y.center2
 def b (y : Filtration2 𝔏) (n : v.T.toMeasuredLattice.X) : ℝ := busemannSlope (fun ξ : ℝ≥0 => v.nu2 (ξ • y)) n
 def mkUniv (T : Closed2) (hm : mass2 𝔏 = 1) (transferMap : 𝔏 →o T.toSubmoduleModel.Sub Unit)
-    (pure : ∀ S, T.isIntegralSaturated (transferMap S)) (growthRateEq : ∀ S, T.growthRate (transferMap S) = val S) : IndexSet 𝔏 where
+    (pure : ∀ S, T.isIntegralSaturated (transferMap S)) (valFrobenius : ∀ S, T.growthRate (transferMap S) = val S) : IndexSet 𝔏 where
   T := T
   mass_eq_one := hm
   transferMap := transferMap
   pure := pure
-  growthRateEq := growthRateEq
+  valFrobenius := valFrobenius
   B := Set.univ
   closed_convex_nonempty := ⟨isClosed_univ, fun _ _ _ _ _ _ => trivial, ⟨ImportedChain.o, trivial⟩⟩
-  lubMap := (T.exists_continuous_lub_map hm transferMap pure growthRateEq).choose
+  lubMap := (T.exists_continuous_lub_map hm transferMap pure valFrobenius).choose
   lifted_point_mem_C _ := trivial
-  continuousLubMap := (T.exists_continuous_lub_map hm transferMap pure growthRateEq).choose_spec.1
-  lubMapSpec := (T.exists_continuous_lub_map hm transferMap pure growthRateEq).choose_spec.2
+  lubContinuous := (T.exists_continuous_lub_map hm transferMap pure valFrobenius).choose_spec.1
+  lubMapSpec := (T.exists_continuous_lub_map hm transferMap pure valFrobenius).choose_spec.2
 
 open Closed2.PureLift
-private def pre : v.T.PureLift 𝔏 := ⟨v.mass_eq_one, v.transferMap, v.pure, v.growthRateEq⟩
+private def pre : v.T.PureLift 𝔏 := ⟨v.mass_eq_one, v.transferMap, v.pure, v.valFrobenius⟩
 private theorem pre_spec {y : Filtration2 𝔏} (hy : (Set.range y.step).Finite) : v.pre.IsEnvelope y.step (v.lubMap y).pt.1 :=
   v.lubMapSpec y hy
 private theorem eq_of_eq_on_finite {Y : Type} [MetricSpace Y] {f g : Filtration2 𝔏 → Y} (hf : Continuous f) (hg : Continuous g)
@@ -74,16 +74,16 @@ theorem lift_bot : v.transferMap ⊥ = ⊥ := v.pre.lift_bot
 theorem lipschitz_map2 : LipschitzWith 1 v.lubMap := by
   refine LipschitzWith.mk_one fun y y' => ?_
   have closed : IsClosed {p : Filtration2 𝔏 × Filtration2 𝔏 | dist (v.lubMap p.1) (v.lubMap p.2) ≤ dist p.1 p.2} :=
-    isClosed_le ((v.continuousLubMap.comp continuous_fst).dist (v.continuousLubMap.comp continuous_snd)) continuous_dist
+    isClosed_le ((v.lubContinuous.comp continuous_fst).dist (v.lubContinuous.comp continuous_snd)) continuous_dist
   refine closure_minimal (fun p hp => ?_) closed (Filtration2.dense_finite_range.prod Filtration2.dense_finite_range (y, y'))
   exact (v.pre_spec hp.1).dist_le2 (v.pre_spec hp.2) (Filtration2.boundedStep_of_finite_range hp.1) (Filtration2.boundedStep_of_finite_range hp.2)
 theorem height_map2 (y : Filtration2 𝔏) : v.volume3 (v.lubMap y) = y.mean2 :=
-  eq_of_eq_on_finite (ImportedChain.continuous_volume.comp v.continuousLubMap) Filtration2.continuous_degree (fun _ hz =>
+  eq_of_eq_on_finite (ImportedChain.continuous_volume.comp v.lubContinuous) Filtration2.continuous_degree (fun _ hz =>
     ((v.pre_spec hz).volume3 (Filtration2.boundedStep_of_finite_range hz)).trans (Filtration2.boundedStep_of_finite_range hz).state_comparison_of_same_subset.symm) y
 theorem map_shift (y : Filtration2 𝔏) (c : ℝ) : (v.lubMap (y.translate2 c)).pt.1 = v.T.scale2 (-c) (v.lubMap y).pt.1 := by
   have iso : Isometry (ImportedChain.shift c : v.T.toMeasuredLattice.X → _) := Isometry.of_dist_eq (ImportedChain.dist_shift_shift c)
   have e : v.lubMap (y.translate2 c) = (v.lubMap y).shift c := by
-    refine eq_of_eq_on_finite (v.continuousLubMap.comp (Filtration2.isometry_shift c).continuous) (iso.continuous.comp v.continuousLubMap)
+    refine eq_of_eq_on_finite (v.lubContinuous.comp (Filtration2.isometry_shift c).continuous) (iso.continuous.comp v.lubContinuous)
       (fun z hz => point_ext ?_) y
     exact ((v.pre_spec (Filtration2.finite_range_shift hz c)).unique ((v.pre_spec hz).scale2 (Filtration2.boundedStep_of_finite_range hz) c)).trans
       (shift_coe c _).symm
@@ -97,7 +97,7 @@ theorem center_mem (y : Filtration2 𝔏) : v.nu2 y ∈ v.B := v.lifted_point_me
 theorem height_origin : v.volume3 ImportedChain.o = 0 := v.T.toMeasuredLattice.height_origin Unit
 
 private theorem dist_map_origin (y : Filtration2 𝔏) : dist (v.lubMap y) ImportedChain.o = norm2 y :=
-  eq_of_eq_on_finite (v.continuousLubMap.dist continuous_const) (continuous_id.dist continuous_const)
+  eq_of_eq_on_finite (v.lubContinuous.dist continuous_const) (continuous_id.dist continuous_const)
     (fun _ hz => (v.pre_spec hz).dist_origin (Filtration2.boundedStep_of_finite_range hz)) y
 private theorem ray_map (y : Filtration2 𝔏) : isConstSpeedGeodesic (fun ξ : ℝ≥0 => v.lubMap (ξ • y)) (norm2 y) := fun s t => by
   refine le_antisymm ((v.lipschitz_map2.dist_le_mul _ _).trans_eq ?_) ?_
@@ -165,7 +165,7 @@ theorem center_equivariant (g : v.T.toMeasuredLattice.X → v.T.toMeasuredLattic
     v.nu2 (γ y) = g (v.nu2 y) ∧ v.b (γ y) (g n) = v.b y n := by
   have hNuComm : ∀ z, v.nu2 (γ z) = g (v.nu2 z) := fun z => by
     rw [nu2, ← hc]
-    exact eq_of_eq_on_finite (v.continuousLubMap.comp hγ) (hg.continuous.comp v.continuousLubMap) h z.center2
+    exact eq_of_eq_on_finite (v.lubContinuous.comp hγ) (hg.continuous.comp v.lubContinuous) h z.center2
   refine ⟨hNuComm y, ?_⟩
   simp only [b, ← hs, hNuComm]
   exact rayPairing_isometry hg _ n

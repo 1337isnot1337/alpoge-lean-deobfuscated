@@ -34,7 +34,7 @@ theorem exists_pow_eval_lower_bound (F : Flat) [Nonempty V] {T : StructuralData 
   have hs := h B id (fun _ => p) Function.surjective_id
   have hConstImageSingleton : ∀ b : B, nodePositions id (fun _ => p) b = {p} := fun b =>
     Set.Nonempty.image_const (s := {a | id a = b}) ⟨b, rfl⟩ p
-  rw [F.zero_of_forall _ _ (by rintro (_ | _) (_ | _) <;> rfl)] at hs
+  rw [F.preservesRelation2 _ _ (by rintro (_ | _) (_ | _) <;> rfl)] at hs
   simp only [hConstImageSingleton, halfPerimeter_singleton, sum_const_zero, zero_mul, add_zero] at hs
   obtain ⟨u, θ, hθ, hNonzero⟩ := GradedTensorGrowth.exists_binary_nonzero_specialization (GradedTensorGrowth.tensorPow_ne_zero h0 1)
   exact ⟨1, one_pos, u, θ, hθ, hNonzero, le_trans (by simp only [Nat.cast_one]; linarith) (F.nonneg2 _)⟩

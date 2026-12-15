@@ -15,7 +15,7 @@ namespace ArithBounds
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly
 
 structure LargeScaleConditions (n b C : ℕ) (c₀ J t : ℝ) : Prop where
-  log_two_le : Real.log J ≤ t
+  hLogJLe2 : Real.log J ≤ t
   hJLarge : 20 ≤ J
   hbLarge : 20 ≤ b
   htLarge : (C : ℝ) ≤ t ∧ 11 * (n : ℝ) + 20 ≤ t ∧ c₀ ≤ t ^ 2
@@ -25,15 +25,15 @@ structure LargeScaleConditions (n b C : ℕ) (c₀ J t : ℝ) : Prop where
 structure ScaleFrameData {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) where
   exponent3 : ℕ
   logExponent : ℕ
-  scaleParameter2 : ℝ
+  hScale24 : ℝ
   scale : ℝ
-  hA8 : d.DegreeEstimates scaleParameter2
-  exists_cubic_dominant : LargeScaleConditions n exponent3 logExponent scaleParameter2 scale (Real.log scale)
+  hScaleBound29 : d.DegreeEstimates hScale24
+  hLogLarge : LargeScaleConditions n exponent3 logExponent hScale24 scale (Real.log scale)
   spanningFamily : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
   frame2 : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
-  hValid4 : ScaleHypotheses d exponent3 logExponent scale
+  scaleHyp : ScaleHypotheses d exponent3 logExponent scale
     (geometricGrid (1 / 2) (etaOfScale scale) (Real.log scale ^ exponent3)) spanningFamily
-  extendByTensor : ∀ P : Nat.Primes, scale ^ 10 ≤ (P : ℕ) → (P : ℕ) ≤ 2 * scale ^ 10 →
+  frameApproximation : ∀ P : Nat.Primes, scale ^ 10 ≤ (P : ℕ) → (P : ℕ) ≤ 2 * scale ^ 10 →
     CoordinateModels.FrameApproximation.FrameApproximationData (etaOfScale scale)
       (geometricGrid (1 / 2) (etaOfScale scale) (Real.log scale ^ exponent3))
       (ceilLogPow exponent3 scale) (frame2 P) (spanningFamily P)
@@ -68,7 +68,7 @@ def inverseSqrtLogError : ℝ := 3 / √W.logScale
 
 def degreeBudget : ℝ :=
   2 * W.logScale ^ 2 * (W.logScale ^ (W.exponent3 + W.logExponent) +
-    2 * W.scaleParameter2 * W.logScale ^ (2 * W.exponent3 + 10))
+    2 * W.hScale24 * W.logScale ^ (2 * W.exponent3 + 10))
 
 def logPowerBudget : ℝ := 2 * W.logScale ^ 2 * (3 + 2 * W.logScale ^ (W.exponent3 - 5))
 

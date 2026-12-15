@@ -21,7 +21,7 @@ structure TranslationFamily (Z : σ → IntRandomVariable) (α γ : σ) (y : A.M
     (π' : ℝ) where
   translation : Fin k → finiteRenamingGroup
   zeroTranslation : ∀ v, N v = 0 → translation v = 1
-  hTranslation : ∀ v, FamilyDisagreementBound (renameFamily (translation v) Z) (updateLinearCombination Z α γ 1 (N v)) π'
+  translation_update : ∀ v, FamilyDisagreementBound (renameFamily (translation v) Z) (updateLinearCombination Z α γ 1 (N v)) π'
   nodeIntegralSupportData : ArithmeticModel.IntegralSupportData A k
   nodeEq : ∀ v, nodeIntegralSupportData.mappedLift v = ClassWordReduction.branchSpace (N v)
   zEq : ∀ v, nodeIntegralSupportData.z v = translation v • y
@@ -42,7 +42,7 @@ def IsAdmissiblePair (_F : TranslationFamily Z α γ y ρ k N H π') (s : ℤ ×
 
 def degreeBudget3 (_F : TranslationFamily Z α γ y ρ k N H π') {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n) :
     ℝ :=
-  k * d.D y + S.scaleParameter2 * (k * ρ : ℝ) ^ 2 * Real.log (2 * H * (k * ρ))
+  k * d.D y + S.degreeEstimateConstant * (k * ρ : ℝ) ^ 2 * Real.log (2 * H * (k * ρ))
 
 end TranslationFamily
 
@@ -71,10 +71,10 @@ theorem exists_translationFamily : translationFamilyExistence := by
     intro v
     obtain ⟨g, hg⟩ := exists_renaming_coupling_of_box_laws Z _ z π _ hC
         (box_law_row_op Z z π hC α γ hαγ (N v))
-    have hAbsNLe : |(N v : ℝ)| ≤ H := by exact_mod_cast hle v
+    have hAbsNLeH : |(N v : ℝ)| ≤ H := by exact_mod_cast hle v
     have hoff : FamilyDisagreementBound (renameFamily g Z) (updateLinearCombination Z α γ 1 (N v)) (2 * π + 2 * H * Real.exp (z γ
         - z α)) :=
-      le_trans hg (by nlinarith [mul_le_mul_of_nonneg_right hAbsNLe (Real.exp_pos (z γ - z α)).le])
+      le_trans hg (by nlinarith [mul_le_mul_of_nonneg_right hAbsNLeH (Real.exp_pos (z γ - z α)).le])
     by_cases h : N v = 0
     · refine ⟨1, fun _ => rfl, ?_⟩
       rw [h, coordinateUpdate_one_zero]

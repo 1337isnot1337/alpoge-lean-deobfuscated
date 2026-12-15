@@ -11,7 +11,7 @@ namespace ArithBounds.InfiniteDepthScaling
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone ArithmeticCore
 open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
-section AuxiliaryLemmas2
+section Graded2
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ]
 
 omit [Fintype σ] in
@@ -33,7 +33,7 @@ private theorem gramForm_self_le_sum_sq (S : PrimeFrameData d n) (v : σ × Fin 
         calc v x * blockMinGram σ n S.κ x y * v y ≤ |v x| * |blockMinGram σ n S.κ x y| * |v y| := by
               rw [← abs_mul, ← abs_mul]; exact le_abs_self _
           _ ≤ |v x| * (if x.1 = y.1 then (n : ℝ) * S.κ else 0) * |v y| := by
-              gcongr; exact abs_blockMinGram_le S.hKappaNonneg x y
+              gcongr; exact abs_blockMinGram_le S.hKNonneg7 x y
           _ = _ := by split_ifs <;> simp
     _ = ∑ α, ∑ j, ∑ k, |v (α, j)| * (n * S.κ) * |v (α, k)| := by
         rw [Fintype.sum_prod_type]
@@ -50,11 +50,11 @@ private theorem gramDist_le_of_fiber_l1_bound (S : PrimeFrameData d n) (a b : σ
     (h : n * S.κ * ∑ α, B α ^ 2 ≤ c ^ 2) : TowerApproximation2.coefficientDistance S a b ≤ c := by
   have hsq : ∑ α, (∑ j, |(a (α, j) : ℝ) - b (α, j)|) ^ 2 ≤ ∑ α, B α ^ 2 := by
     gcongr with α; exact hB α
-  have hnk : 0 ≤ (n : ℝ) * S.κ := mul_nonneg n.cast_nonneg S.hKappaNonneg
+  have hnk : 0 ≤ (n : ℝ) * S.κ := mul_nonneg n.cast_nonneg S.hKNonneg7
   rw [TowerApproximation2.coefficientDistance, ← Real.sqrt_sq hc]
   exact Real.sqrt_le_sqrt ((gramForm_self_le_sum_sq S _).trans ((mul_le_mul_of_nonneg_left hsq hnk).trans h))
 
-end AuxiliaryLemmas2
+end Graded2
 
 section Weights
 variable {n : ℕ}

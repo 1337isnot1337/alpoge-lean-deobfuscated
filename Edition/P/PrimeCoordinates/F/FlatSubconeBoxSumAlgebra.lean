@@ -39,7 +39,7 @@ include h
 
 theorem toClosedCone : IsBoxCone 𝒦 := ⟨h.zero, h.smul, h.box⟩
 theorem finsetBoxSum_mem (hu : ∀ i ∈ s, u i ∈ 𝒦) : coneSum s u ∈ 𝒦 := h.toClosedCone.coneSum hu
-theorem of_subset2 {flatSpace : Set X} (h' : IsBoxCone flatSpace) (sub : flatSpace ⊆ 𝒦) : FlatSubcone flatSpace :=
+theorem of_subset2 {tangentSet : Set X} (h' : IsBoxCone tangentSet) (sub : tangentSet ⊆ 𝒦) : FlatSubcone tangentSet :=
   ⟨h'.zero, h'.smul, h'.box, fun x hx y hy z hz => h.add x (sub hx) y (sub hy) z (sub hz)⟩
 set_option linter.unusedSectionVars false in
 theorem ext {x y : X} (hx : x ∈ 𝒦) (hy : y ∈ 𝒦) (e : ∀ z ∈ 𝒦, pairing2 z x = pairing2 z y) : x = y := by
@@ -86,9 +86,9 @@ theorem box_box_comm2 {a b c d : X} (ha : a ∈ 𝒦) (hb : b ∈ 𝒦) (hc : c 
   have hab := h.box a ha b hb
   have hcd := h.box c hc d hd
   have hac := h.box a ha c hc
-  have hBounded3 := h.box b hb d hd
-  refine h.ext (h.box _ hab _ hcd) (h.box _ hac _ hBounded3) fun z hz => ?_
-  rw [h.add _ hab _ hcd z hz, h.add _ hac _ hBounded3 z hz, h.add a ha b hb z hz, h.add c hc d hd z hz,
+  have hBoxBD := h.box b hb d hd
+  refine h.ext (h.box _ hab _ hcd) (h.box _ hac _ hBoxBD) fun z hz => ?_
+  rw [h.add _ hab _ hcd z hz, h.add _ hac _ hBoxBD z hz, h.add a ha b hb z hz, h.add c hc d hd z hz,
     h.add a ha c hc z hz, h.add b hb d hd z hz]
   ring
 theorem finsetBoxSum_split_pair [Fintype σ] [DecidableEq σ] {a b : σ} (hab : a ≠ b) (hu : ∀ i, u i ∈ 𝒦) :

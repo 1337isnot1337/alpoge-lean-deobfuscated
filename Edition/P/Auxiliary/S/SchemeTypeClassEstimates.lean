@@ -114,19 +114,19 @@ private theorem exists_spreadGain (hs : s.IsStandard (Local2 I E)) : ∃ K : ℝ
       (logFiberCard (typeModel s I E j n τ) (.inl true) - K * (D + n) / L) := by
   set c := Real.log (Fintype.card κ)
   have hc : 0 ≤ c := Real.log_natCast_nonneg _
-  have hPowerBound : 0 ≤ absSum E * c := mul_nonneg (absSum_nonneg E) hc
+  have hMulNonneg : 0 ≤ absSum E * c := mul_nonneg (absSum_nonneg E) hc
   have hq := fiberConst_nonneg (ρ := ρ) (κ := κ) (I := I) (E := E)
   refine ⟨4 * (1 + (absSum E * c + c + fiberConst ρ κ I E)), by positivity, fun j n L D f τ hL hn hD h hf => ?_⟩
   have hn1 : (1 : ℝ) ≤ n := Nat.one_le_cast.2 hn
-  have hProd := (typeModel_chainedConfig hs hn h).squareThickening (D := D + absSum E * c * n + 1) hL (by positivity) (by positivity)
+  have hSpreadGain := (typeModel_chainedConfig hs hn h).squareThickening (D := D + absSum E * c * n + 1) hL (by positivity) (by positivity)
     (logFiber_bottom_le hn h) (logFiber_mul_sq_le hn h)
-  rw [← scheme_labels_eq_scaled_labels] at hProd
+  rw [← scheme_labels_eq_scaled_labels] at hSpreadGain
   intro G hG A _ _ _ k
   have hout := mul_le_mul_of_nonneg_left (row_log_support_le_log_card hn h) (by linarith : 0 ≤ L)
   refine le_trans (add_le_add_right (mul_le_mul_of_nonneg_right (sub_le_sub_left ?_ _) (halfSupport_nonneg k)) _)
-    (hProd G (by linarith [layerIntegral_le hs hn h]) A k)
+    (hSpreadGain G (by linarith [layerIntegral_le hs hn h]) A k)
   refine div_le_div_of_nonneg_right ?_ (by linarith)
-  linarith [mul_nonneg hD (add_nonneg (add_nonneg hPowerBound hc) hq)]
+  linarith [mul_nonneg hD (add_nonneg (add_nonneg hMulNonneg hc) hq)]
 
 end bounds2
 
@@ -144,12 +144,12 @@ theorem exists_val_upper_bound {s : Scheme2 BinaryIndex ρ κ} (hs : s.IsStandar
 open Classical in
 private theorem prime_sum_le_of_spreadGain (C : MinimalFlatLiouvilleData) {E : Type} [Fintype E] [DecidableEq E] {X : Bool ⊕ E → Type}
     [∀ v, Fintype (X v)] {T : (∀ v, X v) → ℚ} (hT : Integral T) (h0 : T ≠ 0) {y : Bool ⊕ E → EuclideanPlane} {j h : ℝ}
-    (hj : 0 ≤ j) (hy : 0 < Flat.halfSupportIntegral y) (hProd : HasUniformSpreadGain T y (C.F.val (mkLabeled T y) - 1) (logFiberCard T (.inl true) - j))
+    (hj : 0 ≤ j) (hy : 0 < Flat.halfSupportIntegral y) (hSpreadGain : HasUniformSpreadGain T y (C.F.val (mkLabeled T y) - 1) (logFiberCard T (.inl true) - j))
     (hh : ∀ a (W : Finset (∀ v, X v)), (∀ x ∈ W, x (.inl true) = a) → ∑ x ∈ W, |(T x : ℝ)| ≤ Real.exp h)
     (S : Finset ℕ) (hS : ∀ ℓ ∈ S, ℓ.Prime) :
     ∑ ℓ ∈ S, Real.log ℓ * (C.F.val (mkLabeled T y) - diagonalStabilizedCost C.F.toTensorValuation ℓ (Flat.halfSupportIntegral y) T y) ≤ h + j :=
   prime_sum_defect_le C hT h0 y (.inl true) {a | ∃ x, T x ≠ 0 ∧ x (.inl true) = a} (fun x hx => by simpa using ⟨x, hx, rfl⟩)
-    one_pos hj le_rfl hy hProd (fun a => hh a _ (by simp)) S hS
+    one_pos hj le_rfl hy hSpreadGain (fun a => hh a _ (by simp)) S hS
 
 theorem exists_coupling_prime_sum_bound (C : MinimalFlatLiouvilleData) {s : Scheme2 BinaryIndex ρ κ} (hs : s.IsStandard (Local2 I E)) :
     ∃ K : ℝ, ∀ (j n : ℕ) (L D : ℝ) τ, #I ≤ j → 2 ≤ L → 0 < n → 0 ≤ D → typeModel s I E j n τ ≠ 0 →
@@ -161,19 +161,19 @@ theorem exists_coupling_prime_sum_bound (C : MinimalFlatLiouvilleData) {s : Sche
           diagonalStabilizedCost C.F.toTensorValuation ℓ (Flat.halfSupportIntegral (schemeLabels E j L)) (typeModel s I E j n τ) (schemeLabels E j L)) ≤
         n * (∑ r, ∑ i, (π r i / n * Real.log |(s.v r i : ℝ)| + Real.negMulLog (π r i / n)) -
           ∑ r, Real.negMulLog (trueRowMultiplicity τ r / n)) + K * Real.log (n + 1) + K * (D + n) / L := by
-  obtain ⟨K, hK, hProd⟩ := exists_spreadGain hs
+  obtain ⟨K, hK, hSpreadGain⟩ := exists_spreadGain hs
   refine ⟨K + Fintype.card ρ * Fintype.card κ, fun j n L D τ _ hL hn hD h hf => ?_⟩
-  obtain ⟨r, i, ho, hAction4⟩ := exists_joint_type_row_fiber_bound hn h
+  obtain ⟨r, i, ho, hCond⟩ := exists_joint_type_row_fiber_bound hn h
   have hν (a : ρ) : ∑ c, jointMultiplicity r i a c = trueRowMultiplicity τ a := (sum_joint_count_row r i a).trans (congrFun ho.row a)
   refine ⟨jointMultiplicity r i, fun a c h0 => joint_count_eq_zero_iff.2 fun k ha hc => ho.ne k (by rw [ha, hc, h0]), hν,
     fun c => (sum_joint_count_col r i c).trans (congrFun ho.mapVector c), fun S hS => ?_⟩
   obtain ⟨-, ⟨c⟩, -⟩ := nonempty_of_scheme_slice_ne_zero hn h
   obtain ⟨_, hV⟩ := exists_halfPerimeter_bounds (hs.1 c).2.2.1
-  have hLBound : 0 < L := by linarith
-  have hA := prime_sum_le_of_spreadGain C scheme_slice_integral h (by positivity) (hLBound.trans_le (hV j L hLBound.le).1)
-    (hProd j n L D _ τ hL hn hD h hf) hAction4 S hS
-  have hlog : 0 ≤ K * Real.log (n + 1) := mul_nonneg hK (Real.log_nonneg (by linarith [n.cast_nonneg (α := ℝ)]))
-  have hRest : 0 ≤ (Fintype.card ρ * Fintype.card κ : ℝ) * (D + n) / L := by positivity
+  have hLPos : 0 < L := by linarith
+  have hA := prime_sum_le_of_spreadGain C scheme_slice_integral h (by positivity) (hLPos.trans_le (hV j L hLPos.le).1)
+    (hSpreadGain j n L D _ τ hL hn hD h hf) hCond S hS
+  have hKLogNonneg : 0 ≤ K * Real.log (n + 1) := mul_nonneg hK (Real.log_nonneg (by linarith [n.cast_nonneg (α := ℝ)]))
+  have hCardDivNonneg : 0 ≤ (Fintype.card ρ * Fintype.card κ : ℝ) * (D + n) / L := by positivity
   simp only [weightedConditionalEntropy, hν] at hA
   rw [add_mul, add_mul, add_div]
   linarith

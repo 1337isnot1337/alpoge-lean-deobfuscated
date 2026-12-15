@@ -57,7 +57,7 @@ theorem gradedMap_map_le_of_comparable {ι : Type} [Fintype ι] (C : M.Descendin
     (h : ∀ j, (C.c j).pow ι ≤ S ∨ S ≤ (C.c j).pow ι) : C.gradedMap ρ (S.map t) ≤ (C.gradedMap ι S).map t := by
   obtain ⟨φ, -, hφ⟩ := C.exists_chain_product_iso
   rw [← hφ, ← hφ]
-  refine (φ.mono ((SubmoduleModel.piSub_le_iff.2 fun j => ?_).trans_eq (SubmoduleModel.piSub_map t _))).trans_eq (φ.mapCompat t _)
+  refine (φ.mono ((SubmoduleModel.piSub_le_iff.2 fun j => ?_).trans_eq (SubmoduleModel.piSub_map t _))).trans_eq (φ.mapComm t _)
   rcases h j.castSucc with hj | hj
   · have top : intervalMap (C.combined_span_mono j) ι S = ⊤ := by
       rw [← top_le_iff, ← interval_map_top (C.combined_span_mono j) ι, quotient_le_iff, top_inf_eq]

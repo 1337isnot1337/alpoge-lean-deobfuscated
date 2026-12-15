@@ -37,9 +37,9 @@ theorem rank_add_le (f g : M.toSubmoduleModel.endomorphismAlgebra) : growthRate 
 theorem rank_neg (f : M.toSubmoduleModel.endomorphismAlgebra) : growthRate (-f) = growthRate f := by rw [growthRate, EndomorphismTheory.endoMap_neg, growthRate]
 theorem rank_mul_le_both (f g : M.toSubmoduleModel.endomorphismAlgebra) : growthRate (f * g) ≤ growthRate f ∧ growthRate (f * g) ≤ growthRate g :=
   ⟨dim_mono (EndomorphismTheory.endoMap_mul_top_le f g), by rw [growthRate, SubmoduleModel.Sub.mapEnd_mul]; exact EndomorphismTheory.dim_endoMap_le f _⟩
-theorem rank_add_orthogonal_idempotents {e e' : M.toSubmoduleModel.endomorphismAlgebra} (he : e * e = e) (heBound2 : e' * e' = e') (h : e * e' = 0)
+theorem rank_add_orthogonal_idempotents {e e' : M.toSubmoduleModel.endomorphismAlgebra} (he : e * e = e) (hOneLeE4 : e' * e' = e') (h : e * e' = 0)
     (h' : e' * e = 0) : growthRate (e + e') = growthRate e + growthRate e' := by
-  obtain ⟨sup, inf⟩ := EndomorphismTheory.orthogonal_idempotent_images (ι := Unit) he heBound2 h h'
+  obtain ⟨sup, inf⟩ := EndomorphismTheory.orthogonal_idempotent_images (ι := Unit) he hOneLeE4 h h'
   rw [growthRate, growthRate, growthRate, ← dim_sup_add_dim_inf, ← sup, inf, dim_bot, add_zero]
 theorem dist_images_le_rank_sub (f g : M.toSubmoduleModel.endomorphismAlgebra) (S : M.Sub ι) :
     ValuedLattice.dist2 (S.mapEnd f : M.Sub ι) (S.mapEnd g) ≤ 2 * Fintype.card ι * growthRate (f - g) := by

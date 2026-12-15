@@ -28,6 +28,12 @@ class RecoveryTest(unittest.TestCase):
         self.lib.by_name = {"P.Base": base}
         self.lib.by_source = {(p, base.original): base for p in base.projects}
 
+    def test_final_blank_lines_before_trailing_spaces(self):
+        edits = (("n", 2, 2), ("t", 2, 1))
+        self.assertEqual(edition.undo_spacing(b"theorem\n", edits), b"theorem\n \n\n")
+        with self.assertRaisesRegex(ValueError, "final newline"):
+            edition.undo_spacing(b"theorem", (("n", 1, 2),))
+
     def test_local_override_and_alignment(self):
         self.assertEqual(self.lib.recover(self.module), self.source)
 

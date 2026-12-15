@@ -146,13 +146,13 @@ theorem exists_common_congruent_coordinate {X Y X₂ Y₂ : IntegerProcess} {x y
   · exact isBigO_of_le2 hX (fun _ => measureReal_nonneg)
       (Eventually.of_forall fun i => measureReal_mono fun ω hω hc => hω ((hModEq i ω).symm.trans hc))
 
-section Bounds5
+section DecidableSection
 variable [DecidableEq σ] [DecidableEq τ]
 theorem exists_residue_witness {Z : σ → IntegerProcess} (l : ∀ α i, Loc (Z α i)) (h : R.UniformPrimePowerResidues Z) : ∃ E, R.PrimePowerApproximation Z E := by
-  choose E hE hEPrime using fun p : ℕ × Nat.Primes =>
+  choose E hE hRenamed using fun p : ℕ × Nat.Primes =>
     exists_uniform_coupling (q := (p.2 : ℕ) ^ R.n) (Z := fun α => Z α p.1) fun α => l α p.1
   exact ⟨E, Eventually.of_forall hE,
-    isBigO_of_le2 (equidist_iff.1 h) (fun _ => prob_nonneg _) (Eventually.of_forall hEPrime)⟩
+    isBigO_of_le2 (equidist_iff.1 h) (fun _ => prob_nonneg _) (Eventually.of_forall hRenamed)⟩
 theorem PrimePowerApproximation.modular_equidistribution {Z : σ → IntegerProcess} {E} (h : R.PrimePowerApproximation Z E) (l : ∀ α i, Loc (Z α i)) : R.UniformPrimePowerResidues Z :=
   equidist_iff.2 (isBigO_of_le2 h.2 (fun _ => total_variation_nonneg _ _) (h.1.mono fun p hp => tv_mod_le_prob_ne (fun α => l α p.1) hp))
 theorem PrimePowerApproximation.comp {Z : σ → IntegerProcess} {E} (h : R.PrimePowerApproximation Z E) (e : τ ↪ σ) : R.PrimePowerApproximation (Z ∘ e) fun p => E p ∘ e :=
@@ -188,7 +188,7 @@ theorem PrimePowerApproximation.shearMatrix {Z : σ → IntegerProcess} {E} (h :
   · subst hδ
     simp [rowOp]
   · simp [rowOp, hδ]
-end Bounds5
+end DecidableSection
 
 theorem JointBoxLaw.prime_power_equidistribution {Z : σ → IntegerProcess} {z : σ → ℕ → ℝ} (h : R.JointBoxLaw Z z) : R.UniformPrimePowerResidues Z := by
   have hn := (h.2.2.add (const_div_J_small (Fintype.card σ * 2))).comp_tendsto R.tendsto_fst_primesFilter

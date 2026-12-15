@@ -19,7 +19,7 @@ variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {η l : 
 
 theorem small_nat_cast_ne (h : Orthogonal2 p η l) {a b : ℕ} (ha : a < 7) (hb : b < 7) (hab : a ≠ b) : (a : ZMod p) ≠ b := fun e => by
   have := congrArg ZMod.val e
-  rw [ZMod.val_cast_of_lt (ha.trans_le h.hLarge), ZMod.val_cast_of_lt (hb.trans_le h.hLarge)] at this
+  rw [ZMod.val_cast_of_lt (ha.trans_le h.hScaledBound8), ZMod.val_cast_of_lt (hb.trans_le h.hScaledBound8)] at this
   exact hab this
 theorem card_zeroTwoThree (h : Orthogonal2 p η l) : (zeroTwoThreePoints p).card = 3 := by
   have h₁ : (0 : ZMod p) ≠ 2 := by exact_mod_cast small_nat_cast_ne h (a := 0) (b := 2) (by omega) (by omega) (by omega)
@@ -43,10 +43,10 @@ theorem linear_independent_basis_pair {a b : ℕ} (h : a ≠ b) :
 def residue_zero_iff_exists_nsmul (p : ℕ) (l : ℝ) : ℝ≥0 := ((zeroTwoThreePoints p).card : ℝ≥0) * l.toNNReal
 omit [Fact p.Prime] in
 theorem coe_doubleLowerThreshold (h : Orthogonal2 p η l) : (doubleLowerThreshold η l : ℝ) = l * (2 - η / 2) :=
-  Real.coe_toNNReal _ (mul_nonneg (by linarith [h.routing_lower_bound]) (by linarith [h.hEtaLt]))
+  Real.coe_toNNReal _ (mul_nonneg (by linarith [h.routing_lower_bound]) (by linarith [h.eta_lt_quarter]))
 omit [Fact p.Prime] in
 theorem coe_upperThreshold (h : Orthogonal2 p η l) : (upperThreshold η l : ℝ) = l * (1 + η / 2) :=
-  Real.coe_toNNReal _ (mul_nonneg (by linarith [h.routing_lower_bound]) (by linarith [h.hEtaPos]))
+  Real.coe_toNNReal _ (mul_nonneg (by linarith [h.routing_lower_bound]) (by linarith [h.hEtaNonneg3]))
 theorem residue_eq_upper_add_lower (h : Orthogonal2 p η l) : residue_zero_iff_exists_nsmul p l = upperThreshold η l + doubleLowerThreshold η l := by
   refine NNReal.eq ?_
   rw [residue_zero_iff_exists_nsmul, card_zeroTwoThree h, NNReal.coe_add, coe_doubleLowerThreshold h, coe_upperThreshold h, NNReal.coe_mul,
@@ -54,28 +54,28 @@ theorem residue_eq_upper_add_lower (h : Orthogonal2 p η l) : residue_zero_iff_e
   push_cast
   ring
 
-structure BranchWeights (p : ℕ) [Fact p.Prime] (η l : ℝ) (wtTop wtBot : ℝ → ℝ≥0) : Prop where
-  hp : isAdmissibleWeight p wtTop
-  hm : isAdmissibleWeight p wtBot
-  val : ∀ μ ∈ Set.Ico (1 : ℝ) p, wtBot μ ≤ doubleLowerThreshold η l ∧ wtTop μ - doubleLowerThreshold η l = energy η l μ
+structure BranchWeights (p : ℕ) [Fact p.Prime] (η l : ℝ) (leftWeight2 rightWeight3 : ℝ → ℝ≥0) : Prop where
+  hp : isAdmissibleWeight p leftWeight2
+  hm : isAdmissibleWeight p rightWeight3
+  val : ∀ μ ∈ Set.Ico (1 : ℝ) p, rightWeight3 μ ≤ doubleLowerThreshold η l ∧ leftWeight2 μ - doubleLowerThreshold η l = energy η l μ
   saturated_of_lift_base : ∀ (M : FiniteRankModel.{0} (PrimeFieldClosure p)) (B : TransportedFamily p M) (d d' : CoordSpace p), LinearIndependent (ZMod p) ![d, d'] →
     ∀ S : Set ℝ, MeasurableSet S →
       fibreInterp p (zeroTwoThreePoints p) (fun v => B.F (S.indicator fun _ => l.toNNReal) (pencilLine p d d' v)) (6 : ZMod p) =
-        B.F (S.indicator wtTop) (pencilLine p d d' (6 : ZMod p)) ⊞₂ B.F (S.indicator wtBot) (pencilLine p d d' (2 : ZMod p))
-theorem exists_branchWeights (h : Orthogonal2 p η l) : ∃ wtTop wtBot, BranchWeights p η l wtTop wtBot :=
-  let ⟨wtTop, wtBot, hp, hm, val, saturated_of_lift_base⟩ := exists_three_point_weight_split h
-  ⟨wtTop, wtBot, hp, hm, fun μ hμ => ⟨(val μ hμ).1, (val μ hμ).2.1⟩, saturated_of_lift_base⟩
+        B.F (S.indicator leftWeight2) (pencilLine p d d' (6 : ZMod p)) ⊞₂ B.F (S.indicator rightWeight3) (pencilLine p d d' (2 : ZMod p))
+theorem exists_branchWeights (h : Orthogonal2 p η l) : ∃ leftWeight2 rightWeight3, BranchWeights p η l leftWeight2 rightWeight3 :=
+  let ⟨leftWeight2, rightWeight3, hp, hm, val, saturated_of_lift_base⟩ := exists_three_point_weight_split h
+  ⟨leftWeight2, rightWeight3, hp, hm, fun μ hμ => ⟨(val μ hμ).1, (val μ hμ).2.1⟩, saturated_of_lift_base⟩
 
 theorem indicator_mul_window (S : Set ℝ) (γ : ℝ → ℝ≥0) :
     S.indicator γ * windowIndicator η l = (S ∩ joinShiftedUnit η l).indicator γ ∧
       S.indicator γ * (1 - windowIndicator η l) = (S \ joinShiftedUnit η l).indicator γ := by
   constructor <;> funext μ <;> by_cases h₁ : μ ∈ S <;> by_cases h₂ : μ ∈ joinShiftedUnit η l <;> simp [windowIndicator, h₁, h₂]
 
-variable {wtTop wtBot : ℝ → ℝ≥0} {S : Set ℝ}
-theorem BranchWeights.scaled_adjoint_product_nonneg (hb : BranchWeights p η l wtTop wtBot) (h : Orthogonal2 p η l) (hA : joinShiftedUnit η l ⊆ S) {i : ℕ} (hi : i < j + 1) {μ : ℝ}
+variable {leftWeight2 rightWeight3 : ℝ → ℝ≥0} {S : Set ℝ}
+theorem BranchWeights.scaled_adjoint_product_nonneg (hb : BranchWeights p η l leftWeight2 rightWeight3) (h : Orthogonal2 p η l) (hA : joinShiftedUnit η l ⊆ S) {i : ℕ} (hi : i < j + 1) {μ : ℝ}
     (hμ : μ ∈ Set.Ico (1 : ℝ) p) :
-    transitionWeights η l j (residue_zero_iff_exists_nsmul p l) (S.indicator wtTop) i μ - doubleLowerThreshold η l = transitionWeights η l j (upperThreshold η l) (energy η l) i μ ∧
-      transitionWeights η l j (residue_zero_iff_exists_nsmul p l) (S.indicator wtBot) i μ - doubleLowerThreshold η l = transitionWeights η l j (upperThreshold η l) 0 i μ := by
+    transitionWeights η l j (residue_zero_iff_exists_nsmul p l) (S.indicator leftWeight2) i μ - doubleLowerThreshold η l = transitionWeights η l j (upperThreshold η l) (energy η l) i μ ∧
+      transitionWeights η l j (residue_zero_iff_exists_nsmul p l) (S.indicator rightWeight3) i μ - doubleLowerThreshold η l = transitionWeights η l j (upperThreshold η l) 0 i μ := by
   obtain ⟨v₁, v₂⟩ := hb.val μ hμ
   have v₃ := tsub_eq_zero_of_le v₁
   rw [residue_eq_upper_add_lower h]
@@ -87,19 +87,19 @@ theorem BranchWeights.scaled_adjoint_product_nonneg (hb : BranchWeights p η l w
     rw [z] at v₂
     by_cases hS : μ ∈ S <;> by_cases  i₀ : i = 0 <;> simp [transitionWeights, windowIndicator, ite_apply, hw, hS, i₀, z, v₂, v₃]
 
-theorem BranchWeights.indicator_energy_mul (hb : BranchWeights p η l wtTop wtBot) (h : Orthogonal2 p η l) (hA : joinShiftedUnit η l ⊆ S) {μ : ℝ}
+theorem BranchWeights.indicator_energy_mul (hb : BranchWeights p η l leftWeight2 rightWeight3) (h : Orthogonal2 p η l) (hA : joinShiftedUnit η l ⊆ S) {μ : ℝ}
     (hμ : μ ∈ Set.Ico (1 : ℝ) p) :
-    (S.indicator wtTop μ * energy η l μ : ℝ) = energy η l μ * energy η l μ + doubleLowerThreshold η l * energy η l μ := by
+    (S.indicator leftWeight2 μ * energy η l μ : ℝ) = energy η l μ * energy η l μ + doubleLowerThreshold η l * energy η l μ := by
   rcases (zero_le (a := energy η l μ)).eq_or_lt with z | pos
   · simp [← z]
   · have v := (hb.val μ hμ).2
-    have le : doubleLowerThreshold η l ≤ wtTop μ := (tsub_pos_iff_lt.1 (v ▸ pos)).le
+    have le : doubleLowerThreshold η l ≤ leftWeight2 μ := (tsub_pos_iff_lt.1 (v ▸ pos)).le
     rw [Set.indicator_of_mem (hA ((h.energy_bound_and_pos_iff μ).2.1 pos)), ← add_mul, ← NNReal.coe_add, ← tsub_add_cancel_of_le le, v]
 
 variable [W.IsDense] (D : WeightedSupportSystem W)
-theorem BranchWeights.fibre_interp_indicator_eq_box_add (hb : BranchWeights p η l wtTop wtBot) (hS : MeasurableSet S) {e e' : SampleDomain → ZMod p} (he : Uniform2 (pair2 e e')) :
+theorem BranchWeights.fibre_interp_indicator_eq_box_add (hb : BranchWeights p η l leftWeight2 rightWeight3) (hS : MeasurableSet S) {e e' : SampleDomain → ZMod p} (he : Uniform2 (pair2 e e')) :
     fibreInterp p (zeroTwoThreePoints p) (fun v => D.fibre_interp_indicator_eq_box_add (S.indicator fun _ => l.toNNReal) (projectiveForm e e' v)) (6 : ZMod p) =
-      D.fibre_interp_indicator_eq_box_add (S.indicator wtTop) (fun ω => 1 * e ω + 6 * e' ω) ⊞₂ D.fibre_interp_indicator_eq_box_add (S.indicator wtBot) fun ω => 1 * e ω + 2 * e' ω := by
+      D.fibre_interp_indicator_eq_box_add (S.indicator leftWeight2) (fun ω => 1 * e ω + 6 * e' ω) ⊞₂ D.fibre_interp_indicator_eq_box_add (S.indicator rightWeight3) fun ω => 1 * e ω + 2 * e' ω := by
   obtain ⟨Z, -, i⟩ := exists_nondegenerate_indep Unit (nondegenerate_fin_two he).1
   obtain ⟨B, hB, -⟩ := (nondegenerate_fin_two he).exists_representative_of_blocks i.symm
   obtain ⟨B', -, link, -⟩ := D.exists_model_for_coordinate_family (nondegenerate_fin_two he) hB
@@ -118,10 +118,10 @@ theorem BranchWeights.fibre_interp_indicator_eq_box_add (hb : BranchWeights p η
   simp only [line _ ((isAdmissibleWeight.const _).indicator3 hS), line _ (hb.hp.indicator3 hS), line _ (hb.hm.indicator3 hS)] at this
   simpa [projectiveForm] using this
 
-theorem BranchWeights.dual_core_variant (hb : BranchWeights p η l wtTop wtBot) (h : Orthogonal2 p η l) (hS : MeasurableSet S) (c : ℝ≥0)
+theorem BranchWeights.dual_core_variant (hb : BranchWeights p η l leftWeight2 rightWeight3) (h : Orthogonal2 p η l) (hS : MeasurableSet S) (c : ℝ≥0)
     {X Y : SampleDomain → ZMod (p ^ (j + 1))} (hE : Uniform2 (pair2 X Y)) :
     c • pairedWindowLift D η l j X Y ⊞₂ projectiveEndpointSupport D η l j (S.indicator fun _ => l.toNNReal) (zeroTwoThreePoints p) X Y (6 : ZMod p) =
-      degree4 D η l j c (S.indicator wtTop) (bracket2 1 6 X Y) ⊞₂ degree4 D η l j c (S.indicator wtBot) (bracket2 1 2 X Y) := by
+      degree4 D η l j c (S.indicator leftWeight2) (bracket2 1 6 X Y) ⊞₂ degree4 D η l j c (S.indicator rightWeight3) (bracket2 1 2 X Y) := by
   have hw : MeasurableSet (joinShiftedUnit η l) := measurableSet_Ioo
   have hNondegCombo := nondegenerate_combo_pair one_ne_zero 6 hE
   have e : bracket2 (-4) 1 Y (bracket2 1 6 X Y) = bracket2 1 2 X Y := funext fun ω => by

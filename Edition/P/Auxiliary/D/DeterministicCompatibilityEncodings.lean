@@ -184,16 +184,16 @@ theorem matrix_pair_upper_stack (σ : (κ × ι) × A) : (matrixPair s b a m).Up
 theorem matrix_pair_determines_right {M : Type} {component2 : A → M} {p : EuclideanPlane}
     (h : ∀ i, ∃ l, (a i).d l = p ∧ ∀ ω ω', ψ i ω l = ψ i ω' l → component2 ω = component2 ω') :
     DeterminesAt (matrixPair s b a m) (matrixPairEncoding s m χ ψ) p fun σ => (σ.1.2, component2 σ.2) := fun σ σ' hσ => by
-  obtain ⟨l, hl, hPointEq⟩ := h σ.1.2
+  obtain ⟨l, hl, hEncoding⟩ := h σ.1.2
   obtain ⟨h1, h2⟩ := block_encoding_eq_imp_index_and_value (hσ (.inr (some ⟨σ.1.2, l⟩)) hl)
-  exact Prod.ext h1 (hPointEq _ _ h2)
+  exact Prod.ext h1 (hEncoding _ _ h2)
 
 theorem matrix_pair_determines_shifted_left {M : Type} {component2 : A → M} {p : EuclideanPlane}
     (h : ∀ k, ∃ l, (b k).d l = p ∧ ∀ ω ω', χ k ω l = χ k ω' l → component2 ω = component2 ω') :
     DeterminesAt (matrixPair s b a m) (matrixPairEncoding s m χ ψ) (p + !₂[0, s]) fun σ => (σ.1.1, component2 σ.2) := fun σ σ' hσ => by
-  obtain ⟨l, hl, hPointEq⟩ := h σ.1.1
+  obtain ⟨l, hl, hEncoding⟩ := h σ.1.1
   obtain ⟨h1, h2⟩ := block_encoding_eq_imp_index_and_value (hσ (.inl (some ⟨σ.1.1, l⟩)) (congrArg (· + _) hl))
-  exact Prod.ext h1 (hPointEq _ _ h2)
+  exact Prod.ext h1 (hEncoding _ _ h2)
 end matrixPair
 
 end AuxiliaryTheory.PlanarValuation.GaussianLimit

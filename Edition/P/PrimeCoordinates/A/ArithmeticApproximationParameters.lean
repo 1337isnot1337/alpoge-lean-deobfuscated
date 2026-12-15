@@ -17,22 +17,22 @@ namespace AuxiliaryTheory.PrimeCoordinates.TowerApproximation
 variable [ArithmeticCore.Scales.logT]
 open MetricCone
 structure _root_.ArithmeticCore.Scales.ParameterSet (s : Sc) (n C₀ p : ℕ) : Prop where
-  ten_le_J : 10 ≤ s.J
-  lowerBound2 : 2 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s)
+  powerBound3 : 10 ≤ s.J
+  t_lower_bound : 2 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s)
   scaled_linear_term_le_fourth_pow : (n : ℝ) + 1 ≤ (ArithmeticCore.Scales.encoding_of_combined_input s)
-  log_le_lam : (ArithmeticCore.Scales.encoding_of_combined_input s) ≤ s.lam
+  logEventually : (ArithmeticCore.Scales.encoding_of_combined_input s) ≤ s.lam
   sq_le : (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 ≤ s.J
-  hLamSqBound : 16 * s.lam ^ 2 * ackermannBound2 s ≤ 1
+  hLamAck : 16 * s.lam ^ 2 * ackermannBound2 s ≤ 1
   hLogBound8 : ∀ k ≤ 2 * n + 51, Real.log (s.budget n C₀ k) ≤ s.J
-  logPrimeLe : Real.log (p ^ n : ℕ) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2
+  hLogLeSq : Real.log (p ^ n : ℕ) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2
   ratio : ∀ k, 2 * (s.budget n C₀ k : ℝ) * s.J ^ 5 ≤ s.budget n C₀ (k + 1)
-  scale_lower_bound : ∀ k, 2 * (p : ℝ) ^ (n + 1) * s.J ^ 5 ≤ s.budget n C₀ (k + 1)
+  budgetGrowth : ∀ k, 2 * (p : ℝ) ^ (n + 1) * s.J ^ 5 ≤ s.budget n C₀ (k + 1)
   hOneLeP : 1 ≤ p
 theorem _root_.ArithmeticCore.Scales.eventually_scaled_bound_le_exception (c : ℕ)
-    (hOffNe : 4 * c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, s.lam ^ c * ackermannBound2 s ≤ s.invLambdaPow c := by
+    (hBeLower : 4 * c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, s.lam ^ c * ackermannBound2 s ≤ s.invLambdaPow c := by
   filter_upwards [ArithmeticCore.Scales.eventually_entropy_error_le c (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_le_J 0 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s h h0
-  clear hOffNe
+  clear hBeLower
   exact h _ _ (by positivity) le_rfl le_rfl
 theorem _root_.ArithmeticCore.Scales.eventually_good_prime_parameters (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀)
     [ArithmeticCore.Scales.Control (n : ℝ)] [ArithmeticCore.Scales.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J, ArithmeticCore.Scales.ParameterSet s n C₀ p.1 := by
@@ -45,7 +45,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_good_prime_parameters (n : ℕ) 
     ArithmeticCore.Scales.eventually_size_and_log_bounds n (by omega : 1 ≤ C₀),
     ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda ((2 * n + 52) * ((n + 4) * C₀ + 21)) 1 (ArithmeticCore.Scales.prod_bound_le_T n C₀) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_le_log ((n + 4) * C₀ + 21) (ArithmeticCore.Scales.n_add_four_mul_add_le_T n C₀)]
-    with s hIndexJ ⟨ht, hLe3, hLamJ⟩ hn hsq hκ hSixteenLe ⟨_, hzLarge, hbase⟩ hlog hc p
+    with s hIndexJ ⟨ht, hLe3, hLamPowLeJ⟩ hn hsq hκ hKappa11 ⟨_, hSecond8, hbase⟩ hLogBound28 hc p
   set b : ℝ := (s.base_proof n C₀ : ℝ) with hb
   set A := 2 * s.J ^ C₀ with hA
   have hp : ((p.1 : ℕ) : ℝ) ≤ A := p.2.2
@@ -90,14 +90,14 @@ theorem _root_.ArithmeticCore.Scales.eventually_good_prime_parameters (n : ℕ) 
 namespace ParameterSet
 variable {s : Sc} {n C₀ p : ℕ} (h : ArithmeticCore.Scales.ParameterSet s n C₀ p)
 include h
-theorem _root_.ArithmeticCore.Scales.ParameterSet.two_le_J : 2 ≤ s.J := by linarith [h.ten_le_J]
+theorem _root_.ArithmeticCore.Scales.ParameterSet.two_le_J : 2 ≤ s.J := by linarith [h.powerBound3]
 theorem _root_.ArithmeticCore.Scales.ParameterSet.log_card_prime_power_le_J [NeZero p] : Real.log (Fintype.card (ZMod (p ^ n))) ≤ s.J := by
   rw [ZMod.card]
-  exact h.logPrimeLe.trans h.sq_le
+  exact h.hLogLeSq.trans h.sq_le
 theorem _root_.ArithmeticCore.Scales.ParameterSet.exists_rounded_average (a : ℕ) : 0 ≤ s.J⁻¹ ^ (a + 1) ∧ 10 * s.J⁻¹ ^ (a + 1) ≤ s.J⁻¹ ^ a := by
-  have hIndexJ : 0 < s.J := by linarith [h.ten_le_J]
+  have hIndexJ : 0 < s.J := by linarith [h.powerBound3]
   refine ⟨by positivity, ?_⟩
   rw [pow_succ, mul_left_comm]
-  exact mul_le_of_le_one_right (by positivity) (by rw [← div_eq_mul_inv, div_le_one hIndexJ]; exact h.ten_le_J)
+  exact mul_le_of_le_one_right (by positivity) (by rw [← div_eq_mul_inv, div_le_one hIndexJ]; exact h.powerBound3)
 end ParameterSet
 end AuxiliaryTheory.PrimeCoordinates.TowerApproximation

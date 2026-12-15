@@ -157,9 +157,9 @@ theorem signedCoordinateSum_indicator_eq_partition (s : Finset ℕ) :
       coord_dependsOn_of_mem (Finset.mem_image_of_mem (fun l => digitIndex _ (ι l)) l.2) fun n hn => congrFun e ⟨n, hn⟩
     obtain ⟨_, hn⟩ := n
     obtain ⟨l, hl, rfl⟩ := Finset.mem_image.1 hn
-    have target_matches : Setoid.ker (coord2 (p ^ (j + 1)) (ι l)) ω ω' := congrFun e ⟨l, hl⟩
-    rw [singleton_copySupport_is_coord (twice_last_radius_le_twice_total p j)] at target_matches
-    exact congrFun target_matches ⟨_, Finset.mem_singleton_self _⟩
+    have hKer : Setoid.ker (coord2 (p ^ (j + 1)) (ι l)) ω ω' := congrFun e ⟨l, hl⟩
+    rw [singleton_copySupport_is_coord (twice_last_radius_le_twice_total p j)] at hKer
+    exact congrFun hKer ⟨_, Finset.mem_singleton_self _⟩
   rw [(signedCoordinateSum_indicator_image s).1, names]
   simp only [← rename_rho_coord (twice_last_radius_le_twice_total p j)]
   exact smul_partitionElement _ (nondegenerate_coord_family (twice_last_radius_le_twice_total p j) ((Function.Embedding.subtype _).trans ι)).1

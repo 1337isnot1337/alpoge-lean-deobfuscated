@@ -31,11 +31,11 @@ include h hG
 theorem gram_graph_F_nonneg_of_eventually {d : CoordSpace p} (hd : d ≠ 0) {u : W.M.F}
     (hu : ∀ᶠ n in atTop, pairing2 (truncatedSum G n) u ≤ pairing2 (subspaceLiftSum G (Submodule.span (ZMod p) {d}) n) u) :
     0 ≤ pairing2 (O.inducedMap u) (O.Z.F 1 d) := by
-  rw [O.hFiberLow d hd, inner_comm]
+  rw [O.line_eq_low d hd, inner_comm]
   exact O.T.le_gram_low_transfer (isAdmissibleExtension_span h hG d) u (hu.mono fun _ => sub_nonneg.2)
 
 theorem sq_norm_F_one_eq_log {d : CoordSpace p} (hd : d ≠ 0) : norm2 (O.Z.F 1 d) ^ 2 = Real.log p := by
-  rw [O.hFiberLow d hd, O.T.norm_low_of_eventual_dist_eq (isAdmissibleExtension_span h hG d) (r := √(Real.log p)), Real.sq_sqrt (Real.log_natCast_nonneg p)]
+  rw [O.line_eq_low d hd, O.T.norm_low_of_eventual_dist_eq (isAdmissibleExtension_span h hG d) (r := √(Real.log p)), Real.sq_sqrt (Real.log_natCast_nonneg p)]
   filter_upwards [eventually_span_le_prefix d] with n hn
   rw [← Real.sqrt_sq dist_nonneg, dist_sq_eq_norm_sq_sub_inner, norm_sq_spanLiftSum h hG hd hn, ← inner_self, gram_hasOppositePairs_self h hG, inner_comm, gram_subspaceLiftSum h hG hn]
   congr 1
@@ -59,7 +59,7 @@ theorem cancelled_growth_of_reduce_ne_zero {a : LevelVector p j} (ha : reduceCoe
     have e₁ : pairing2 (G.up (j + 1) (evenLinearForm a)) (fullLiftSum G n) = j * dyadicScale η := by rw [inner_comm, fullLiftSum, gram_submoduleValue_up h hG le_rfl ha ha']
     have e₂ : pairing2 (G.up (j + 1) (evenLinearForm a)) (subspaceLiftSum G (LinearMap.ker φ ⊓ firstCoordsSubmodule p n) n) = j * dyadicScale η := by
       rw [inner_comm, gram_submoduleValue_up h hG inf_le_right ha ha']
-    rw [O.hGraphFiltration φ hφ, liftFunctional_eq_of_vanish h hG hφ hn]
+    rw [O.functional_eq φ hφ, liftFunctional_eq_of_vanish h hG hφ hn]
     refine le_trans (le_trans ?_ (inner_box_left_of_compatible _ _ _)) (O.gram_le_gram_graph_map _ _)
     linarith
 
@@ -77,7 +77,7 @@ theorem cancelled_graph_of_avoids_level {y : W.M.F} (hy : AvoidsLevelCoordinates
     rw [← submoduleValue_bot h hG, zero n _ hn, zero n _ bot_le]
   · obtain ⟨n, hn⟩ := (IsAdmissibleForm.eventually_vanishes_on_tail hφ).exists
     have on := (liftFunctional_polar_supported h hG hφ).2 (Finset.range n) fun i hi => hn i (by simpa using hi)
-    rw [O.hGraphFiltration φ hφ, inner_comm]
+    rw [O.functional_eq φ hφ, inner_comm]
     exact (gram_eq_zero_of_disjoint_support (hDigitImageDisjoint _) (liftFunctional_polar_supported h hG hφ).1 on hI).ge.trans (O.gram_le_gram_graph_map _ _)
 
 theorem opposite_growth_lower_sum_except (g : LinearGroup p j) (i : ℕ) : Filtration2.IsOpposite (O.G' (survives g i)) (O.lowerSumExcept g i) := by
@@ -113,8 +113,8 @@ theorem graph_prepend_digit_eq_growth_add_F {a : LevelVector p j} (ha : reduceCo
   have e : ∀ᶠ n in atTop, prependDigit G (evenLinearForm a) ⊞₂ truncatedSum G n =
       subspaceLiftSum G (Submodule.span (ZMod p) {reduceCoeffs a}) n ⊞₂ G.up (j + 1) (evenLinearForm a) :=
     (eventually_support_subset_range a).mono fun _ => prepend_add_opposite_eq_span h hG ha
-  rw [box_comm, O.hFiberLow _ ha, O.T.low_box_transfer (isAdmissibleExtension_span h hG _) ((admissible_constant_translate _ _).congr e), ← O.T.low_congr (admissible_constant_translate _ _) e,
-    ← O.T.graph_eq_low]
+  rw [box_comm, O.line_eq_low _ ha, O.T.low_box_transfer (isAdmissibleExtension_span h hG _) ((admissible_constant_translate _ _).congr e), ← O.T.low_congr (admissible_constant_translate _ _) e,
+    ← O.T.graphSpec]
   filter_upwards [e, gram_lift_eventually h hG ha, gram_up_eventually h hG ha, eventually_span_le_prefix (reduceCoeffs a)] with n hn hf hG' hB
   rw [← hn, hG', gram_subspaceLiftSum h hG hB, (flat_subcone_two_generators (prependDigit G (evenLinearForm a)) (truncatedSum G n)).add _ ⟨1, 0, by simp⟩ _ ⟨0, 1, by simp⟩ _
     ⟨0, 1, by simp⟩, hf, gram_hasOppositePairs_self h hG, add_comm]

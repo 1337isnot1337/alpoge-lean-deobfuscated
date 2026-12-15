@@ -44,7 +44,7 @@ lemma IsValidTaggedAssignment.mask_weight_le_first_flags (h : IsValidTaggedAssig
   have a : ∑ j, hWitness (fun r => m j (.inl r)) ≤ 2 * ∑ b, wt fun j => f₁ (b, j) := by
     simp only [hWitness, h.one, wt_first_weight_flags, mul_sum]
     rw [sum_wt_comm fun j b => m j (.inl (.inl b))]
-    exact sum_le_sum fun b _ => wt_le_twice_paired_wt (chosen_pairing_is_involution c h.hOpp3) (fun j o => congrFun ((h.ok j).1 o) _)
+    exact sum_le_sum fun b _ => wt_le_twice_paired_wt (chosen_pairing_is_involution c h.hConfig) (fun j o => congrFun ((h.ok j).1 o) _)
       fun j => congrFun (h.eq j) _
   rw [← sum_wt_comm fun j r => m j (.inl r)]
   refine (sum_le_sum fun j _ => (h.ok j).2.2.2).trans ?_
@@ -57,7 +57,7 @@ lemma IsValidTaggedAssignment.true_bit_weight_le_second_flags (h5 : HasTrueBitWe
   simp only [h.two, wt_second_weight_flags, mul_sum]
   rw [sum_comm]
   refine sum_le_sum fun κ _ => le_trans (le_of_eq ?_) (sum_le_sum fun b _ =>
-    h5 κ.2 _ (slot_mask_pairing_consistency (L := Unit) (chosen_pairing_is_involution c h.hOpp3) h.ok h.eq κ).1 _ _ (h₀ κ) b)
+    h5 κ.2 _ (slot_mask_pairing_consistency (L := Unit) (chosen_pairing_is_involution c h.hConfig) h.ok h.eq κ).1 _ _ (h₀ κ) b)
   simp only [weight_eq_sum_single_bit_encodings, Fintype.sum_prod_type, Fintype.sum_bool, sum_add_distrib]
   omega
 

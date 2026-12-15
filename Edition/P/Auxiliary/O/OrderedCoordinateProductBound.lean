@@ -20,7 +20,7 @@ theorem sum_update_eq_card_mul_sum (q : Q) (f : (Q → A) → ℝ) :
   simp [mul_sum]
 
 theorem sum_prod_le_pow_of_ordered_dependence (level2 : Q → ℕ) (P : Q → (Q → A) → ℝ) {c : ℝ} (hc : 0 ≤ c) (h0 : ∀ q z, 0 ≤ P q z)
-    (hOneLe : ∀ q q' z a, q' ≠ q → level2 q ≤ level2 q' → P q (Function.update z q' a) = P q z)
+    (hCoordinateDependence : ∀ q q' z a, q' ≠ q → level2 q ≤ level2 q' → P q (Function.update z q' a) = P q z)
     (hsum : ∀ q z, ∑ a, P q (Function.update z q a) ≤ c) : ∑ z, ∏ q, P q z ≤ c ^ Fintype.card Q := by
   have key : ∀ s : Finset Q, (Fintype.card A : ℝ) ^ #s * ∑ z, ∏ q ∈ s, P q z ≤
       c ^ #s * Fintype.card (Q → A) := fun s => by
@@ -31,7 +31,7 @@ theorem sum_prod_le_pow_of_ordered_dependence (level2 : Q → ℕ) (P : Q → (Q
         rw [← sum_update_eq_card_mul_sum q, mul_sum]
         refine sum_le_sum fun z _ => ?_
         have hProdUpdate (a : A) : ∏ q' ∈ s, P q' (Function.update z q a) = ∏ q' ∈ s, P q' z :=
-          prod_congr rfl fun q' hq' => hOneLe q' q z a (ne_of_mem_of_not_mem hq' hq).symm (hmax q' hq')
+          prod_congr rfl fun q' hq' => hCoordinateDependence q' q z a (ne_of_mem_of_not_mem hq' hq).symm (hmax q' hq')
         simp only [prod_insert hq, hProdUpdate, ← sum_mul]
         exact mul_le_mul_of_nonneg_right (hsum q z) (prod_nonneg fun _ _ => h0 _ _)
       rw [card_insert_of_notMem hq, pow_succ, pow_succ', mul_assoc, mul_assoc]

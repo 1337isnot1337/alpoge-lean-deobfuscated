@@ -17,14 +17,14 @@ variable {S : Type} [Fintype S] {D lo hi : ℕ}
 
 def transfer2 : {B : ℕ} → (Fin B → S → S → LaurentPoly) → (S → LaurentPoly) → S → LaurentPoly
   | 0, _, v => v
-  | _ + 1, AdmissibleSubspaceSequence, v => fun s => ∑ s', AdmissibleSubspaceSequence 0 s s' * transfer2 (fun c => AdmissibleSubspaceSequence c.succ) v s'
+  | _ + 1, transitionWeights2, v => fun s => ∑ s', transitionWeights2 0 s s' * transfer2 (fun c => transitionWeights2 c.succ) v s'
 
-lemma transfer_succ {B : ℕ} (AdmissibleSubspaceSequence : Fin (B + 1) → S → S → LaurentPoly) (v : S → LaurentPoly) (s : S) :
-    transfer2 AdmissibleSubspaceSequence v s = ∑ s', AdmissibleSubspaceSequence 0 s s' * transfer2 (fun c => AdmissibleSubspaceSequence c.succ) v s' := rfl
+lemma transfer_succ {B : ℕ} (transitionWeights2 : Fin (B + 1) → S → S → LaurentPoly) (v : S → LaurentPoly) (s : S) :
+    transfer2 transitionWeights2 v s = ∑ s', transitionWeights2 0 s s' * transfer2 (fun c => transitionWeights2 c.succ) v s' := rfl
 
-lemma sum_mul_transfer_succ {B : ℕ} (u : S → LaurentPoly) (AdmissibleSubspaceSequence : Fin (B + 1) → S → S → LaurentPoly) (v : S → LaurentPoly) :
-    ∑ s, u s * transfer2 AdmissibleSubspaceSequence v s = ∑ s', (∑ s, u s * AdmissibleSubspaceSequence 0 s s') * transfer2 (fun c => AdmissibleSubspaceSequence c.succ) v s' := by
-  simp only [transfer_succ AdmissibleSubspaceSequence, mul_sum, sum_mul, mul_assoc]
+lemma sum_mul_transfer_succ {B : ℕ} (u : S → LaurentPoly) (transitionWeights2 : Fin (B + 1) → S → S → LaurentPoly) (v : S → LaurentPoly) :
+    ∑ s, u s * transfer2 transitionWeights2 v s = ∑ s', (∑ s, u s * transitionWeights2 0 s s') * transfer2 (fun c => transitionWeights2 c.succ) v s' := by
+  simp only [transfer_succ transitionWeights2, mul_sum, sum_mul, mul_assoc]
   exact sum_comm
 
 lemma sum_fin_succ_cons {n : ℕ} (G : (Fin (n + 1) → S) → LaurentPoly) :
@@ -32,9 +32,9 @@ lemma sum_fin_succ_cons {n : ℕ} (G : (Fin (n + 1) → S) → LaurentPoly) :
   rw [← Fintype.sum_prod_type']
   exact (Fintype.sum_equiv (Fin.consEquiv fun _ => S) _ _ fun _ => rfl).symm
 
-lemma path_sum_eq_transfer {B : ℕ} (u : S → LaurentPoly) (AdmissibleSubspaceSequence : Fin B → S → S → LaurentPoly) (v : S → LaurentPoly) :
-    ∑ sg : Fin (B + 1) → S, u (sg 0) * v (sg (.last B)) * ∏ c, AdmissibleSubspaceSequence c (sg c.castSucc) (sg c.succ) =
-      ∑ s, u s * transfer2 AdmissibleSubspaceSequence v s := by
+lemma path_sum_eq_transfer {B : ℕ} (u : S → LaurentPoly) (transitionWeights2 : Fin B → S → S → LaurentPoly) (v : S → LaurentPoly) :
+    ∑ sg : Fin (B + 1) → S, u (sg 0) * v (sg (.last B)) * ∏ c, transitionWeights2 c (sg c.castSucc) (sg c.succ) =
+      ∑ s, u s * transfer2 transitionWeights2 v s := by
   induction B generalizing u with
   | zero => rw [sum_fin_succ_cons]; simp [transfer2]
   | succ B ih =>
@@ -46,15 +46,15 @@ lemma path_sum_eq_transfer {B : ℕ} (u : S → LaurentPoly) (AdmissibleSubspace
     simp only [← Fin.succ_last, Fin.cons_succ, Fin.cons_zero, Fin.castSucc_zero, ← Fin.succ_castSucc]
     ring
 
-lemma transfer_support_bounds {B : ℕ} {AdmissibleSubspaceSequence : Fin B → S → S → LaurentPoly} {v : S → LaurentPoly} (h : ∀ c s s', VarsInRange lo hi (AdmissibleSubspaceSequence c s s'))
-    (hWitness : ∀ s, VarsInRange lo hi (v s)) (s : S) : VarsInRange lo hi (transfer2 AdmissibleSubspaceSequence v s) := by
+lemma transfer_support_bounds {B : ℕ} {transitionWeights2 : Fin B → S → S → LaurentPoly} {v : S → LaurentPoly} (h : ∀ c s s', VarsInRange lo hi (transitionWeights2 c s s'))
+    (hWitness : ∀ s, VarsInRange lo hi (v s)) (s : S) : VarsInRange lo hi (transfer2 transitionWeights2 v s) := by
   induction B generalizing s with
   | zero => exact hWitness s
   | succ B ih => exact VarsInRange.sum2 fun s' _ => (h 0 s s').mul (ih (fun c => h c.succ) s')
 
-lemma transfer_norm_bound {B g m : ℕ} {AdmissibleSubspaceSequence : Fin B → S → S → LaurentPoly} {v : S → LaurentPoly} (hS : card S ≤ 2 ^ g)
-    (h : ∀ c s s', norm2 D (AdmissibleSubspaceSequence c s s') ≤ 2 ^ m) (hWitness : ∀ s, norm2 D (v s) ≤ 2 ^ m) (s : S) :
-    norm2 D (transfer2 AdmissibleSubspaceSequence v s) ≤ 2 ^ (B * (g + m) + m) := by
+lemma transfer_norm_bound {B g m : ℕ} {transitionWeights2 : Fin B → S → S → LaurentPoly} {v : S → LaurentPoly} (hS : card S ≤ 2 ^ g)
+    (h : ∀ c s s', norm2 D (transitionWeights2 c s s') ≤ 2 ^ m) (hWitness : ∀ s, norm2 D (v s) ≤ 2 ^ m) (s : S) :
+    norm2 D (transfer2 transitionWeights2 v s) ≤ 2 ^ (B * (g + m) + m) := by
   induction B generalizing s with
   | zero => simpa [transfer2] using hWitness s
   | succ B ih =>

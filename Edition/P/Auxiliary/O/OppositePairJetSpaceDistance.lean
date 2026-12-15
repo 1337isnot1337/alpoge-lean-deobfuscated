@@ -51,14 +51,14 @@ private theorem graded_subobject_le_of_contains {V : M.Sub Unit} (hV : B ≤ V) 
 variable {n : ℕ} {N : ℤ}
 
 include ker h h' in
-private theorem lead_le_sup_complement {E : M.Sub (Fin n)} (hE : E ≤ joinShiftedUnit (intStep c.z) n N) (hEPrime : E ≤ joinShiftedUnit (intStep c'.z) n N) :
+private theorem lead_le_sup_complement {E : M.Sub (Fin n)} (hE : E ≤ joinShiftedUnit (intStep c.z) n N) (hRenamed : E ≤ joinShiftedUnit (intStep c'.z) n N) :
     lead c n N E ≤ lead c' n N E ⊔ B := le_of_toSubmodule_le fun w hw => by
   obtain ⟨x, hx, rfl⟩ := (mem_lead_iff hE).1 hw
-  refine mem_sup_toSubmodule_iff_sub.2 ⟨_, (mem_lead_iff hEPrime).2 ⟨x, hx, rfl⟩, ?_⟩
+  refine mem_sup_toSubmodule_iff_sub.2 ⟨_, (mem_lead_iff hRenamed).2 ⟨x, hx, rfl⟩, ?_⟩
   rw [sumGradedProjections, sumGradedProjections, ← Finset.sum_sub_distrib]
   refine Submodule.sum_mem _ fun i _ => (ker _).2 (eq_zero_of_mem_separated_steps (c := c') (m := N - i) ?_ ?_)
   · rw [← sub_sub_sub_cancel_left _ _ (x i), map_sub]
-    exact Submodule.sub_mem _ (h'.1 _ _ (sub_projection_mem_next_step (mem_coefficient_window_iff.1 (hEPrime hx) i)))
+    exact Submodule.sub_mem _ (h'.1 _ _ (sub_projection_mem_next_step (mem_coefficient_window_iff.1 (hRenamed hx) i)))
       (h.1 _ _ (sub_projection_mem_next_step (mem_coefficient_window_iff.1 (hE hx) i)))
   · rw [map_sub]
     exact Submodule.sub_mem _ (h.2 _ _ (projection_mem_opposite_intStep c _ _)) (h'.2 _ _ (projection_mem_opposite_intStep c' _ _))
@@ -116,11 +116,11 @@ private theorem graded_jet_rel_le_twice_dim : ValuedLattice.rel (𝔟.gradedJetS
     ⟨c.R + c'.R, 2 * (c.R + c'.R), by omega⟩
   set E := filteredWindow 𝔟 (fun m => intStep c.z m ⊓ intStep c'.z m) g (n + 1) N
   have hE : E ≤ filteredWindow 𝔟 (intStep c.z) g (n + 1) N := inf_le_inf_left _ (coefficient_window_mono fun _ => inf_le_left)
-  have hEPrime : E ≤ filteredWindow 𝔟 (intStep c'.z) g (n + 1) N := inf_le_inf_left _ (coefficient_window_mono fun _ => inf_le_right)
+  have hRenamed : E ≤ filteredWindow 𝔟 (intStep c'.z) g (n + 1) N := inf_le_inf_left _ (coefficient_window_mono fun _ => inf_le_right)
   have hS : lead c (n + 1) N E ≤ stableLead 𝔟 g c := (lead_mono hE).trans (lead_eq_stable_lead 𝔟 hg h₀ (by omega)).le
   have hS' : lead c (n + 1) N E ≤ stableLead 𝔟 g c' ⊔ B :=
-    (lead_le_sup_complement ker h h' (hE.trans (filtered_window_le_window _ _)) (hEPrime.trans (filtered_window_le_window _ _))).trans
-      (sup_le_sup_right ((lead_mono hEPrime).trans (lead_eq_stable_lead 𝔟 hg h₀' (by omega)).le) _)
+    (lead_le_sup_complement ker h h' (hE.trans (filtered_window_le_window _ _)) (hRenamed.trans (filtered_window_le_window _ _))).trans
+      (sup_le_sup_right ((lead_mono hRenamed).trans (lead_eq_stable_lead 𝔟 hg h₀' (by omega)).le) _)
   have first : ValuedLattice.rel (𝔟.gradedJetSpace g c) ((swap c).cellClosure Unit (lead c (n + 1) N E)) ≤ FiniteRankModel.size2 B := by
     rw [ValuedLattice.rel, gradedJetSpace_eq_graded_jetLead, inf_eq_right.2 ((swap c).cellClosure_mono _ hS), FiniteRankModel.val_eq_dim, FiniteRankModel.val_eq_dim,
       CellDecomposition.dim_cellClosure, CellDecomposition.dim_cellClosure, dimension_stable_lead 𝔟 hg]

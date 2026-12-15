@@ -99,7 +99,7 @@ theorem degree_blockSum_ge (hS : A.Generated S) (hS' : A.Generated S') {t₁ : M
     rw [arithmeticAction_fromBlocks, arithmeticAction_zero_apply, zero_add]
     simp only [Sum.elim_inl, Sum.elim_inr]
     rw [e₁, e₂, sub_add_cancel, sum_elim_restrict_eq]
-  have hKer : blockSum2 S S' ⊓ SubmoduleModel.Sub.comap2 (fromCols (0 : Matrix κ' ι ℚ) t₂) ⊥ = blockSum2 S (S' ⊓ SubmoduleModel.Sub.comap2 t₂ ⊥) :=
+  have hKernelEq : blockSum2 S S' ⊓ SubmoduleModel.Sub.comap2 (fromCols (0 : Matrix κ' ι ℚ) t₂) ⊥ = blockSum2 S (S' ⊓ SubmoduleModel.Sub.comap2 t₂ ⊥) :=
     ext2 fun x => by
       simp only [mem_inf2, mem_comap2, mem_prod2, arithmeticAction_fromCols, arithmeticAction_zero_apply, zero_add, and_assoc]
   have top : d.rationalVolume (blockSum2 S (S' ⊓ SubmoduleModel.Sub.comap2 t₂ ⊥)) (fromBlocks t₁ t₃ 0 t₂) =
@@ -112,7 +112,7 @@ theorem degree_blockSum_ge (hS : A.Generated S) (hS' : A.Generated S') {t₁ : M
   have plus := d.rationalVolume_fromCols_of_map_le hS hK t₁ t₃ (h₁ ▸ le_top)
   have cut := rationalVolume_rightProjection_le d (generated_inf_kernel (generated_direct_sum hS hK) (fromCols t₁ t₃))
   simp only [fromCols_mul_fromBlocks, Matrix.zero_mul, Matrix.one_mul, zero_add] at mul
-  rw [hKer, top, hMapBlocksEqTop, rationalVolume_directSum_snd d generated_top generated_top, rationalVolume_fromCols_zero_left d hS hS'] at mul
+  rw [hKernelEq, top, hMapBlocksEqTop, rationalVolume_directSum_snd d generated_top generated_top, rationalVolume_fromCols_zero_left d hS hS'] at mul
   linarith
 
 theorem map_scale_blockSum_inf_comap [DecidableEq ι] [DecidableEq ι'] (t : Matrix κ ι ℚ) (t' : Matrix κ ι' ℚ) {x : ℚ} (hx : x ≠ 0) :
@@ -173,7 +173,7 @@ theorem degree_scaleCols_add_eq [DecidableEq ι] (hS : A.Generated S) (hS' : A.G
   have hFromColsEstimate := d.rationalVolume_mul_add_kernel (generated_direct_sum hS hS') (fromCols t t') (diagonal2 ι ι' x)
   have hScaledColsEstimate := d.rationalVolume_mul_add_kernel (generated_inf_kernel (generated_direct_sum hS hS') (fromCols t (x • t')))
     (fromCols (1 : Matrix ι ι ℚ) (0 : Matrix ι ι' ℚ)) (diagonal2 ι ι' x)
-  have hKer : (blockSum2 S S' ⊓ SubmoduleModel.Sub.comap2 (fromCols t (x • t')) ⊥) ⊓
+  have hKernelEq : (blockSum2 S S' ⊓ SubmoduleModel.Sub.comap2 (fromCols t (x • t')) ⊥) ⊓
       SubmoduleModel.Sub.comap2 (fromCols (1 : Matrix ι ι ℚ) (0 : Matrix ι ι' ℚ)) ⊥ = blockSum2 ⊥ (S' ⊓ SubmoduleModel.Sub.comap2 t' ⊥) :=
     ext2 fun y => by
       simp only [mem_inf2, mem_comap2, mem_prod2, mem_bot2, arithmeticAction_fromCols, arithmeticAction_zero_apply, arithmeticAction_one_apply, add_zero, arithmeticAction_smul_apply]
@@ -183,7 +183,7 @@ theorem degree_scaleCols_add_eq [DecidableEq ι] (hS : A.Generated S) (hS' : A.G
   simp only [fromCols_mul_fromBlocks, Matrix.mul_zero, Matrix.mul_one, Matrix.mul_smul, add_zero, zero_add,
     smul_zero] at hFromColsEstimate hScaledColsEstimate
   rw [map_blockSum_fromBlocks, map_smul_of_isUnit hx.isUnit, SubmoduleModel.Sub.map_one2, SubmoduleModel.Sub.map_one2, degree_scaleMatrix_eq d hS hS' hx] at hFromColsEstimate
-  rw [hKer, map_scale_blockSum_inf_comap t t' hx, degree_scaleMatrix_eq d generated_bot (generated_inf_kernel hS' t') hx] at hScaledColsEstimate
+  rw [hKernelEq, map_scale_blockSum_inf_comap t t' hx, degree_scaleMatrix_eq d generated_bot (generated_inf_kernel hS' t') hx] at hScaledColsEstimate
   rw [FiniteRankModel.dim_eq_map_add_ker t' S'] at hFromColsEstimate
   linarith
 

@@ -38,7 +38,7 @@ private theorem weightedHomogeneous_wittMul [Fact p.Prime] (b : Fin 2) (n : ℕ)
     IsWeightedHomogeneous (wittInputWeight p b) (WittVector.wittMul p n) (p ^ n) := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
-  have hProp : bind₁ (WittVector.wittMul p) (wittPolynomial p ℤ n) =
+  have hWittMulBind : bind₁ (WittVector.wittMul p) (wittPolynomial p ℤ n) =
       bind₁ (fun c => rename (Prod.mk c) (wittPolynomial p ℤ n)) (X 0 * X 1 : MvPolynomial _ ℤ) :=
     wittStructureInt_prop p _ n
   have hsum : bind₁ (WittVector.wittMul p) (wittPolynomial p ℤ n) =
@@ -47,22 +47,22 @@ private theorem weightedHomogeneous_wittMul [Fact p.Prime] (b : Fin 2) (n : ℕ)
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [map_mul, bind₁_C_right, map_pow (bind₁ _), bind₁_X_right]
   rw [hsum, map_mul, bind₁_X_right, bind₁_X_right, Finset.sum_range_succ, Nat.sub_self, pow_zero,
-    pow_one] at hProp
-  have hProdBound : IsWeightedHomogeneous (wittInputWeight p b)
+    pow_one] at hWittMulBind
+  have hProdWeightedHomogeneous : IsWeightedHomogeneous (wittInputWeight p b)
       (rename (Prod.mk 0) (wittPolynomial p ℤ n) * rename (Prod.mk 1) (wittPolynomial p ℤ n))
       (p ^ n) := by
     convert (weightedHomogeneous_rename_wittPoly p b 0 n).mul
       (weightedHomogeneous_rename_wittPoly p b 1 n) using 1
     fin_cases b <;> simp
-  have hLow4 := weightedHomogeneous_witt_sum p (wittInputWeight p b) (WittVector.wittMul p) 1 n
+  have hWittMulWeight := weightedHomogeneous_witt_sum p (wittInputWeight p b) (WittVector.wittMul p) 1 n
     (Finset.range n) (fun i hi => (Finset.mem_range.mp hi).le)
     fun i hi => by simpa using ih i (Finset.mem_range.mp hi)
-  rw [one_mul] at hLow4
+  rw [one_mul] at hWittMulWeight
   have htop : IsWeightedHomogeneous (wittInputWeight p b)
       (C ((p : ℤ) ^ n) * WittVector.wittMul p n) (p ^ n) := by
-    rw [← mem_weightedHomogeneousSubmodule] at hProdBound hLow4 ⊢
-    rw [eq_sub_of_add_eq' hProp]
-    exact Submodule.sub_mem _ hProdBound hLow4
+    rw [← mem_weightedHomogeneousSubmodule] at hProdWeightedHomogeneous hWittMulWeight ⊢
+    rw [eq_sub_of_add_eq' hWittMulBind]
+    exact Submodule.sub_mem _ hProdWeightedHomogeneous hWittMulWeight
   intro m hm
   apply htop
   rw [coeff_C_mul]
@@ -74,10 +74,10 @@ theorem wittMul_support_weight_and_vanishing (p : ℕ) [Fact p.Prime] (j : ℕ) 
     (ha : a ∈ (WittVector.wittMul p j).support) (b : Fin 2) :
     (∑ i ∈ Finset.range (j + 1), a (b, i) * p ^ i = p ^ j) ∧ ∀ i, j < i → a (b, i) = 0 := by
   have hsupp : ∀ x, a x ≠ 0 → x.2 < j + 1 := fun x hx => by
-    have hWitness : x ∈ (WittVector.wittMul p j).vars :=
+    have hMemWittMulVars : x ∈ (WittVector.wittMul p j).vars :=
       (mem_vars_iff_mem_support x).mpr ⟨a, ha, Finsupp.mem_support_iff.mpr hx⟩
     exact Finset.mem_range.mp
-      (Finset.mem_product.mp (wittStructureInt_vars p (X 0 * X 1) j hWitness)).2
+      (Finset.mem_product.mp (wittStructureInt_vars p (X 0 * X 1) j hMemWittMulVars)).2
   refine ⟨?_, fun i hi => by_contra fun h => by have := hsupp (b, i) h; omega⟩
   have hsub : a.support ⊆ Finset.univ ×ˢ Finset.range (j + 1) := fun x hx =>
     Finset.mem_product.mpr

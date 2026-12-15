@@ -27,7 +27,7 @@ lemma sum_indicator_section {Y B : Type} [Fintype Y] [Fintype B] (s : Y → B) (
   · rw [h, bool_indicator_of_true rfl, one_mul]
 
 namespace Wiring
-variable {𝓛 : LayeredLayout} {p : Wiring 𝓛} {w : BinaryVector 𝓛.T × (𝓛.Cell2 ⊕ Fin 𝓛.auxWidth) → LatticeExpression (𝓛.l + 1)}
+variable {𝓛 : LayeredLayout} {p : Wiring 𝓛} {w : BinaryVector 𝓛.T × (𝓛.Cell2 ⊕ Fin 𝓛.layoutScale) → LatticeExpression (𝓛.l + 1)}
 
 lemma endpoint_indicator_factorization (s : F) (γ : 𝓛.ControlAssignment) (sg : 𝓛.CellAssignment) :
     p.routingConstraint s γ (fun g k => w (g, .inl k.1) (Fin.cons s k.2)) sg = indicator2 (sg = p.slice2 w s) *

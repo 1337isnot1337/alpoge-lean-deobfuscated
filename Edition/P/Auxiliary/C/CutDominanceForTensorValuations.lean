@@ -12,7 +12,7 @@ import Q.AdditionalResults.T.TensorRestrictionCountsAndPowerBounds
 
 open Finset
 
-namespace AuxiliaryTheory.FourPointObstruction.OneHotPermutationExpansion
+namespace AuxiliaryTheory.FourPointObstruction.ExpansionBounds
 
 theorem four_point_condition {O : GrowthClass} (h : ¬ FourPointViolation O) {V : Type} {F : TensorValuation V} (hF : F.AsympMonotone O) (a b c e : V) :
     F.d a c + F.d b e ≤ max (F.d a b + F.d c e) (F.d a e + F.d b c) := by
@@ -68,4 +68,4 @@ theorem weighted_distance_le_of_cut_le {O : GrowthClass} (h : ¬ FourPointViolat
     · exact (min_le_left ..).trans (by simp only [G]; linarith)
     · exact (min_le_right ..).trans (by simp only [G]; linarith)
 
-end AuxiliaryTheory.FourPointObstruction.OneHotPermutationExpansion
+end AuxiliaryTheory.FourPointObstruction.ExpansionBounds

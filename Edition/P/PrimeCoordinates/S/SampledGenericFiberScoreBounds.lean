@@ -57,12 +57,12 @@ theorem genericFiberPoint_bounded (σ : Fin (2 * r) → ι) (s : K) : IsBoundedB
   · rw [genericFiberPoint_of_not_injective hM h]
     exact zero_bounded2 (by positivity)
   rw [genericFiberPoint_of_injective hM h]
-  rcases eq_or_ne ϑ 0 with rfl | hComparisonStep
+  rcases eq_or_ne ϑ 0 with rfl | hTheta13
   · simpa [MetricCone.zero_smul'] using zero_bounded2 (L := M.Sub Unit) le_rfl
   have pos : (0 : ℝ) < ϑ := by positivity
   refine ⟨?_, fun a ha => ?_⟩
-  · rw [Filtration2.step_translate, Filtration2.smul_step_of_ne_zero hComparisonStep, sub_self, zero_div, chart_fiber_step_zero]
-  · rw [Filtration2.step_translate, Filtration2.smul_step_of_ne_zero hComparisonStep, chart_fiber_step_eq_bot_of_card_lt]
+  · rw [Filtration2.step_translate, Filtration2.smul_step_of_ne_zero hTheta13, sub_self, zero_div, chart_fiber_step_zero]
+  · rw [Filtration2.step_translate, Filtration2.smul_step_of_ne_zero hTheta13, chart_fiber_step_eq_bot_of_card_lt]
     rw [lt_div_iff₀ pos]
     push_cast
     linarith
@@ -139,7 +139,7 @@ omit [Nonempty ι] in
 theorem sample_score_zero_of_not_injective (h : ¬ Function.Injective (ν ∘ σ)) : symmetricTowerExcess hM ν ϑ r z σ = 0 := by
   simp [symmetricTowerExcess, genericFiberPoint_of_not_injective hM h, chartDegreeWeight_of_not_injective hM h, inner_zero_right2, normOf_zero]
 
-theorem sample_score_le_sum_gram_gaps (hComparisonStep : 0 < ϑ) (hz : ∀ i, IsDiscreteBounded (z i) ϑ (r * ϑ)) (σ : Fin (2 * r) → ι) :
+theorem sample_score_le_sum_gram_gaps (hTheta13 : 0 < ϑ) (hz : ∀ i, IsDiscreteBounded (z i) ϑ (r * ϑ)) (σ : Fin (2 * r) → ι) :
     symmetricTowerExcess hM ν ϑ r z σ ≤ ϑ * ∑ v, (pairing2 (Filtration2.indicator2 (component2 ϑ r z σ v)) (genericFiberPoint hM ν ϑ r z σ (ν (σ v))) -
       𝔼 i, pairing2 (Filtration2.indicator2 (stepWindow ϑ r (z i) v)) (genericFiberPoint hM ν ϑ r z σ (ν i))) := by
   by_cases h : Function.Injective (ν ∘ σ)
@@ -148,15 +148,15 @@ theorem sample_score_le_sum_gram_gaps (hComparisonStep : 0 < ϑ) (hz : ∀ i, Is
   have key := norm_sq_add_chartDegreeWeight_le hM (ϑ := ϑ) (z := z) h 0
   have hFiberEq : ∀ i, pairing2 (z i) (genericFiberPoint hM ν ϑ r z σ (ν i)) = -(r * ϑ) * (genericFiberPoint hM ν ϑ r z σ 0).mean2 +
       ϑ * ∑ v, pairing2 (Filtration2.indicator2 (stepWindow ϑ r (z i) v)) (genericFiberPoint hM ν ϑ r z σ (ν i)) := fun i => by
-    rw [gram_eq_sum_of_discrete_bounded hComparisonStep (hz i), firstMoment_genericFiberPoint hM h, firstMoment_genericFiberPoint hM h]
+    rw [gram_eq_sum_of_discrete_bounded hTheta13 (hz i), firstMoment_genericFiberPoint hM h, firstMoment_genericFiberPoint hM h]
     rfl
   simp only [symmetricTowerExcess, hFiberEq, expect_add_distrib, ← mul_expect, Fintype.expect_const, expect_sum_comm,
     sum_sub_distrib]
   linarith
 
-theorem expect_sample_score_le (hComparisonStep : 0 < ϑ) (hν : HasBoundedFibers ν π) (hz : ∀ i, IsDiscreteBounded (z i) ϑ (r * ϑ)) :
+theorem expect_sample_score_le (hTheta13 : 0 < ϑ) (hν : HasBoundedFibers ν π) (hz : ∀ i, IsDiscreteBounded (z i) ϑ (r * ϑ)) :
     (𝔼 σ : Fin (2 * r) → ι, symmetricTowerExcess hM ν ϑ r z σ) ≤ 4 * r * ϑ ^ 2 + 8 * r ^ 4 * π * ϑ ^ 2 := by
-  refine (expect_le_expect fun σ _ => sample_score_le_sum_gram_gaps hM hComparisonStep hz σ).trans ?_
+  refine (expect_le_expect fun σ _ => sample_score_le_sum_gram_gaps hM hTheta13 hz σ).trans ?_
   rw [← mul_expect, expect_sum_comm]
   have := sum_le_card_nsmul univ _ _ fun v _ => expect_sample_gram_gap_le hM (ϑ := ϑ) (r := r) (z := z) hν v
   refine (mul_le_mul_of_nonneg_left this ϑ.2).trans_eq ?_

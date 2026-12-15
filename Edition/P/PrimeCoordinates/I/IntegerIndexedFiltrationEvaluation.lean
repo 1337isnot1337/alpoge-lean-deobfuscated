@@ -16,7 +16,7 @@ noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates
 open MetricCone
 
-section FurtherProperties
+section PerfectField2
 variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} (p : ℕ) [Fact p.Prime] [CharP K p] [PerfectRing K p]
   {k : ℕ} {c : Fin k → ℤ}
 
@@ -71,7 +71,7 @@ theorem eval_int_add_common_opposite {a a' : M.F} (h : Filtration2.IsOpposite a 
   · obtain ⟨i, rfl⟩ := mem_int_image_iff.1 hWitness
     rw [lift_at_int_label hc]
     exact hy i
-end FurtherProperties
+end PerfectField2
 
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {Γ Δ : Type}
 theorem smul_eval_int {k : ℕ} {c : Fin k → ℤ} (hc : Function.Injective fun i => (c i : AlgebraicClosure (ZMod p)))

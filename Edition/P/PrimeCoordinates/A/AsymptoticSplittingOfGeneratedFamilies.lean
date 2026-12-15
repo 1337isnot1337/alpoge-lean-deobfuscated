@@ -114,7 +114,7 @@ theorem eventually_dist_generated_split_le (ϱ f : ℕ) {X : SaturatedFamily M} 
   have s₁ := (Set.subset_union_right (s := exists_bounded_coeffs_det_ne_zero (p ^ (f + i₀)) 0)).trans (Set.subset_union_right
     (s := exists_bounded_coeffs_det_ne_zero (p ^ (f + i')) 0) (t := _ ∪ ⋃ m ∈ Set.Icc (-e.R : ℤ) e.R, exists_bounded_coeffs_det_ne_zero (p ^ (f + i)) (τ m)))
   refine (dist_split_le_intersection_sum_error h C h₁ h₂ hτ hc hX hXe subset_rfl
-    (fun k => Set.subset_biUnion_of_mem (u := fun m => exists_bounded_coeffs_det_ne_zero (p ^ (f + i)) (τ m)) (abs_le.1 (C.hMBound9 k)))
+    (fun k => Set.subset_biUnion_of_mem (u := fun m => exists_bounded_coeffs_det_ne_zero (p ^ (f + i)) (τ m)) (abs_le.1 (C.m_bound k)))
     Set.subset_union_left s₀ s₁ (hi₁ i (by omega)) (hi₂ i' (by omega)) (b₀ _ _ _ C s₀) (b₁ _ _ _ C s₁)).trans ?_
   rw [← hL, mul_div_cancel₀ _ hL'.ne']
   linarith [le_ciSup bdd i']

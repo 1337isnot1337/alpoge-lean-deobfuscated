@@ -49,9 +49,9 @@ structure IntervalDimensionModel (A B : M.toSubmoduleModel.Sub Unit) where
   surj : ∀ (ι : Type) [Fintype ι] (S : N.Sub ι), ∃ S', B.pow ι ≤ S' ∧ S' ≤ A.pow ι ∧ read ι S' = S
   rel_read_eq : ∀ (ι : Type) [Fintype ι] (S T : M.toSubmoduleModel.Sub ι), B.pow ι ≤ S → S ≤ A.pow ι → B.pow ι ≤ T → T ≤ A.pow ι →
     N.rel (read ι S) (read ι T) = M.rel S T
-  read_top : ∀ (ι : Type) [Fintype ι], read ι (A.pow ι) = ⊤
-  read_bot : ∀ (ι : Type) [Fintype ι], read ι (B.pow ι) = ⊥
-  read_sup : ∀ (ι : Type) [Fintype ι] (S T : M.toSubmoduleModel.Sub ι), B.pow ι ≤ S → S ≤ A.pow ι → B.pow ι ≤ T → T ≤ A.pow ι →
+  read_pow_top : ∀ (ι : Type) [Fintype ι], read ι (A.pow ι) = ⊤
+  read_pow_bot : ∀ (ι : Type) [Fintype ι], read ι (B.pow ι) = ⊥
+  read_inf : ∀ (ι : Type) [Fintype ι] (S T : M.toSubmoduleModel.Sub ι), B.pow ι ≤ S → S ≤ A.pow ι → B.pow ι ≤ T → T ≤ A.pow ι →
     read ι (S ⊔ T) = read ι S ⊔ read ι T
   read_inf_eq : ∀ (ι : Type) [Fintype ι] (S T : M.toSubmoduleModel.Sub ι), B.pow ι ≤ S → S ≤ A.pow ι → B.pow ι ≤ T → T ≤ A.pow ι →
     read ι (S ⊓ T) = read ι S ⊓ read ι T
@@ -66,9 +66,9 @@ theorem nonempty_interval_dimension_model (A B : M.toSubmoduleModel.Sub Unit) (h
      read ι _ := joinAt h hfin ι
      surj _ _ S := ⟨four_point_height_bound S, lower_pow_le_interval_lift S, interval_lift_le_upper_pow S, restrict_embed S⟩
      rel_read_eq _ _ S T hS hS' hT hT' := by rw [rel_eq_rel_embed, embed_restrict_of_between hS hS', embed_restrict_of_between hT hT']
-     read_top _ _ := restrict_eq_of_embed_eq above_top
-     read_bot _ _ := restrict_eq_of_embed_eq above_bot
-     read_sup _ _ S T hS hS' hT hT' := restrict_eq_of_embed_eq (by rw [above_sup, embed_restrict_of_between hS hS', embed_restrict_of_between hT hT'])
+     read_pow_top _ _ := restrict_eq_of_embed_eq above_top
+     read_pow_bot _ _ := restrict_eq_of_embed_eq above_bot
+     read_inf _ _ S T hS hS' hT hT' := restrict_eq_of_embed_eq (by rw [above_sup, embed_restrict_of_between hS hS', embed_restrict_of_between hT hT'])
      read_inf_eq _ _ S T hS hS' hT hT' := restrict_eq_of_embed_eq (by rw [above_inf, embed_restrict_of_between hS hS', embed_restrict_of_between hT hT'])
      read_map t S hS hS' := restrict_eq_of_embed_eq (by rw [interval_lift_map, embed_restrict_of_between hS hS'])
      read_comap t T hT hT' := restrict_eq_of_embed_eq (by rw [interval_lift_comap, embed_restrict_of_between hT hT', inf_comm]) }⟩
@@ -76,13 +76,13 @@ end len
 
 namespace RankRealization
 variable {C R : Type} [Preorder C] [Preorder R] {r r' : OrderedMatrixRank C R} (ρ : RankRealization r)
-  {ι κ μ ν kappa : Type} [Fintype ι] [Fintype κ] [Fintype μ] [Fintype ν] [Fintype kappa]
+  {ι κ μ ν integerShift : Type} [Fintype ι] [Fintype κ] [Fintype μ] [Fintype ν] [Fintype integerShift]
 
 theorem rel_high_low_eq_ofReal (a : ι → C) (b : κ → R) : ρ.M.rel (ρ.high a) (ρ.low b) = ENNReal.ofReal (r.onesRank b a) :=
   (NormRealization.rel_high_low_eq_ofReal ρ a b).trans ENNReal.ofReal_coe_nnreal.symm
 theorem rel_U_K_eq_one (a : C) (b : R) : ρ.M.rel (ρ.U a) (ρ.K b) = ENNReal.ofReal (r.one2 b a) :=
   (NormRealization.rel_U_K_eq_one ρ a b).trans ENNReal.ofReal_coe_nnreal.symm
-theorem CorrespondingSubmodules.rel_eq_of_mem_graphClosure {ρ : RankRealization r} {ρ' : RankRealization r'} {b₀ : kappa → R} {c : ℝ≥0}
+theorem CorrespondingSubmodules.rel_eq_of_mem_graphClosure {ρ : RankRealization r} {ρ' : RankRealization r'} {b₀ : integerShift → R} {c : ℝ≥0}
     (hN : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → R) (a : ι → C) (m : Matrix κ ι ℚ),
       r'.N b a m = c * r.N b a m) {A B : ρ.Sub ι} {A' B' : ρ'.Sub ι}
     (hA : CorrespondingSubmodules ρ ρ' b₀ ι A A') (hB : CorrespondingSubmodules ρ ρ' b₀ ι B B') : ρ'.M.rel A' B' = c * ρ.M.rel A B :=

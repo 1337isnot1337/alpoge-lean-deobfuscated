@@ -65,7 +65,7 @@ theorem neg_height_restrict_le (ha : ∀ i, size ν c i ≤ a) (s : Finset (Fin 
   have total : ∑ ℓ ∈ ν.supp, dist (ν.n ℓ) ImportedChain.o * Real.log ℓ ≤ B * a := by
     rw [← Finset.sum_fiberwise ν.supp c]
     exact (Finset.sum_le_card_nsmul .univ (size ν c) a fun i _ => ha i).trans_eq (by simp)
-  have pairing_radical_bound : ∑ ℓ ∈ ν.supp with c ℓ ∈ s, Real.log ℓ * (A.pl ℓ).b y (ν.n ℓ) ≤
+  have hFilteredLogSumLe : ∑ ℓ ∈ ν.supp with c ℓ ∈ s, Real.log ℓ * (A.pl ℓ).b y (ν.n ℓ) ≤
       (∑ ℓ ∈ ν.supp, dist (ν.n ℓ) ImportedChain.o * Real.log ℓ) * norm2 y.center2 := by
     rw [Finset.sum_mul]
     refine le_trans (Finset.sum_le_sum fun ℓ _ => ?_) (Finset.sum_le_sum_of_subset_of_nonneg
@@ -115,19 +115,19 @@ theorem finite_bddAbove [NeZero B] {I : Fin B → Finset CoordSlot} (hI : Pairwi
   have a0 : 0 ≤ a := (size_nonneg ν c 0).trans (ha 0)
   have psi_le : ∀ s, ∀ y ∈ ExtendedGridPoint A δ (r * δ), energy d (coordinateSubmodule ν c s) Λ y ≤ B * a * norm2 y.center2 := fun s y hy =>
     (sub_le_self _ (by positivity)).trans (neg_height_restrict_le d ν c ha s hy.1)
-  have hInterp : ∀ s, MidpointBound (ExtendedGridPoint A δ (r * δ)) Filtration2.center2 Λ ε (energy d (coordinateSubmodule ν c s) Λ) := fun s =>
+  have hFilteredEstimate : ∀ s, MidpointBound (ExtendedGridPoint A δ (r * δ)) Filtration2.center2 Λ ε (energy d (coordinateSubmodule ν c s) Λ) := fun s =>
     { bdd := ⟨B * a * (r * δ), Set.forall_mem_image.2 fun y hy => (psi_le s y hy).trans
         (mul_le_mul_of_nonneg_left (norm_truncation_le2 (mass_eq_one A) (hδ.le.trans hr) hy.2) (by positivity))⟩
       mid := fun y hy z hz => by
         obtain ⟨u, hu, le⟩ := exists_midpoint_energy_bound d (coordinateSubmodule ν c s) hC hδ hΛ.le hr hy hz
         exact ⟨u, hu, by linarith⟩ }
-  obtain ⟨y, hy, max, q, hq, controlled_approx_of_same_point⟩ := exists_near_maximizer_near_fixedPoint (X := A.M.F) ⟨0, A.toEquivariantModel.actOn_zero⟩ hI
-    ⟨z, hz⟩ (fun g y hy => ⟨hy.1.modularAction g, bounds_modular_action g hy.2⟩) truncation_modular_action hΛ hε a0 hInterp
+  obtain ⟨y, hy, max, q, hq, hQSpec⟩ := exists_near_maximizer_near_fixedPoint (X := A.M.F) ⟨0, A.toEquivariantModel.actOn_zero⟩ hI
+    ⟨z, hz⟩ (fun g y hy => ⟨hy.1.modularAction g, bounds_modular_action g hy.2⟩) truncation_modular_action hΛ hε a0 hFilteredEstimate
     (fun s g hg y hy => objective_restrict_modular_action d ν c fixed Λ s hg hy.1) fun i y _ z _ => objective_erase_difference_le d ν c ha Λ i y z
   have small : norm2 y.center2 ≤ dist y.center2 q := by
     have := Filtration2.dist_truncation_le (mass_eq_one A) y.center2 q
     rwa [Filtration2.truncation_idempotent (mass_eq_one A), A.truncation_eq_zero_of_invariant q hq] at this
-  refine ⟨norm2 y.center2, (pow_le_pow_left₀ (normOf_nonneg _) small 2).trans (by simpa using controlled_approx_of_same_point), ?_⟩
+  refine ⟨norm2 y.center2, (pow_le_pow_left₀ (normOf_nonneg _) small 2).trans (by simpa using hQSpec), ?_⟩
   have := (max z hz).trans (add_le_add (psi_le _ y hy) le_rfl)
   rw [restrict_univ2, energy] at this
   linarith

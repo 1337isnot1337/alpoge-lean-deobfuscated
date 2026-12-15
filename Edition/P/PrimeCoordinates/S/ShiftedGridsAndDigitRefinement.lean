@@ -62,7 +62,7 @@ theorem exists_range_eq_approxClosure (α α' : M.F) (ϱ : ℕ) {Γ₀ : Set ℝ
   refine le_trans (ValuedLattice.val_mono (ProjectionDecomposition.E_mono ?_)) ((C.val_E_finite_union_le h₀.toFinset
     fun t => {k | t - δ ≤ C.a k} ∩ {k | t ≤ C.a k}ᶜ).trans (Finset.sum_le_sum fun t ht => ?_))
   · rintro k ⟨t, ht, h₁, h₂⟩
-    have := C.a_mem_Icc k
+    have := C.coeff_mem4 k
     exact ⟨t, h₀.mem_toFinset.2 ⟨ht, by linarith [this.1], by linarith [this.2]⟩, h₁, h₂.not_ge⟩
   · rw [C.val_E_inter_compl_of_subset (A := {k | t - δ ≤ C.a k}) (B := {k | t ≤ C.a k}) fun k hk => (sub_le_self t hδ.le).trans hk,
       C.good t (hΓ (h₀.mem_toFinset.1 ht).1)]
@@ -149,7 +149,7 @@ theorem mem_boundary_of_fract_close (hN : 1 ≤ N) (hδ : 0 ≤ δ) {k : I} {s :
   · rw [sub_le_iff_le_add, div_le_iff₀' hN']; nlinarith
   · rw [lt_div_iff₀' hN']; linarith
 theorem digit_order_refines_off_boundary (hN : 1 ≤ N) {r r' : ℕ} (hr : 0 < r) (hr' : 0 < r') {θ θ' : ℤ → ℝ}
-    (hInt2 : ∀ m, θ' m ∈ Set.Ico (0 : ℝ) 1) (hΓ : ∀ k, exists_bounded_coeffs_det_ne_zero (N * r) (θ (C.m k)) ⊆ Γ₀) (hδ : 2 / (r' : ℝ) ≤ δ) :
+    (hThetaCondition : ∀ m, θ' m ∈ Set.Ico (0 : ℝ) 1) (hΓ : ∀ k, exists_bounded_coeffs_det_ne_zero (N * r) (θ (C.m k)) ⊆ Γ₀) (hδ : 2 / (r' : ℝ) ≤ δ) :
     ∀ k ∉ C.le_ack_five_factorial_add Γ₀ δ, ∀ l, C.m l = C.m k →
       cappedFractFloor r' (θ' (C.m l)) (N * C.a l) ≤ cappedFractFloor r' (θ' (C.m k)) (N * C.a k) →
       cappedFractFloor r (θ (C.m l)) (N * C.a l) ≤ cappedFractFloor r (θ (C.m k)) (N * C.a k) := by
@@ -157,7 +157,7 @@ theorem digit_order_refines_off_boundary (hN : 1 ≤ N) {r r' : ℕ} (hr : 0 < r
   rw [e] at h ⊢
   refine not_lt.1 fun lt => hk ?_
   obtain ⟨s, h₁, h₂, v, hWitness⟩ := exists_grid_point_of_digit_lt hr lt
-  refine C.mem_boundary_of_fract_close hN (le_trans (by positivity) hδ) h₁ (by linarith [fract_sub_le_of_digit_le hr' (hInt2 _) h])
+  refine C.mem_boundary_of_fract_close hN (le_trans (by positivity) hδ) h₁ (by linarith [fract_sub_le_of_digit_le hr' (hThetaCondition _) h])
     (hΓ k ⟨r * ⌊N * C.a k⌋ + v, ?_⟩)
   have : N ≠ 0 := by positivity
   push_cast
@@ -175,7 +175,7 @@ theorem floor_eq_mul_add_digit_off_boundary (hN : 1 ≤ N) {r : ℕ} (hr : 0 < r
 theorem abs_floor_prime_pow_mul_le (f : ℕ) (k : I) : |⌊(p : ℝ) ^ f * C.a k⌋| ≤ (ϱ * p ^ f : ℕ) := by
   have hp := prime_pow_real_pos p f
   refine abs_le.2 ⟨Int.le_floor.2 ?_, Int.cast_le (R := ℝ).1 ((Int.floor_le _).trans ?_)⟩ <;> push_cast <;>
-    nlinarith [(C.a_mem_Icc k).1, (C.a_mem_Icc k).2]
+    nlinarith [(C.coeff_mem4 k).1, (C.coeff_mem4 k).2]
 theorem represents_prime_pow_digit_expansion (h₁ : Filtration2.CancelsOnSteps e.z e.z' α) (h₂ : Filtration2.CancelsOnSteps e.z e.z' α') (f i : ℕ)
     (hΓ : exists_bounded_coeffs_det_ne_zero (p ^ (f + i)) 0 ⊆ Γ) : C.DegreeCompatible (primePowerCell p h (f + i) 0 ϱ) fun k =>
       (p ^ i : ℕ) * ⌊(p : ℝ) ^ f * C.a k⌋ + cappedFractFloor (p ^ i) 0 (p ^ f * C.a k) := by

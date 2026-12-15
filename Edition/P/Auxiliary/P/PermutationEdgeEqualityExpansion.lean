@@ -21,19 +21,19 @@ set_option linter.unusedVariables false
 noncomputable section
 
 namespace PermutationEdgeExpansion
-variable {D X Λ C BoxInputIndex W : Type} {z : ℕ} (π : D → Equiv.Perm X) (cl : D → Bool → Fin z → Λ) (m : D → X → ℕ)
-  (st : X → Λ → Option (Option BoxInputIndex)) (op : X → C → (Λ → W) → LaurentPoly)
+variable {D X Λ C ExtraInput W : Type} {z : ℕ} (π : D → Equiv.Perm X) (cl : D → Bool → Fin z → Λ) (m : D → X → ℕ)
+  (st : X → Λ → Option (Option ExtraInput)) (op : X → C → (Λ → W) → LaurentPoly)
 
 def inverseEndpoint (k : D) (b : Bool) : Equiv.Perm X := cond b (π k)⁻¹ 1
 lemma inverse_endpoint_endpoint (k : D) (b : Bool) (o : X) : inverseEndpoint π k b (normalize_permutation_endpoints π k b o) = o := by cases b <;> simp [inverseEndpoint, normalize_permutation_endpoints]
 lemma endpoint_inverse_endpoint (k : D) (b : Bool) (v : X) : normalize_permutation_endpoints π k b (inverseEndpoint π k b v) = v := by cases b <;> simp [inverseEndpoint, normalize_permutation_endpoints]
 
-def edgeSlotState (BoxInputIndex : Type) (v : X) (i : D × Bool × Fin z) (t : ℕ) : Option (Option (BoxInputIndex ⊕ (D × X × Fin z) × Bool)) :=
+def edgeSlotState (ExtraInput : Type) (v : X) (i : D × Bool × Fin z) (t : ℕ) : Option (Option (ExtraInput ⊕ (D × X × Fin z) × Bool)) :=
   if i.2.2 < t then some (some (.inr ((i.1, inverseEndpoint π i.1 i.2.1 v, i.2.2), i.2.1))) else none
 def edgeEqualityFactor (W : Type) (i : D × Bool × Fin z) (t : ℕ) : (Λ ⊕ D × Bool × Fin z → W) → LaurentPoly :=
   if i.2.2 < t then fun w => indicator2 (w (.inl (cl i.1 i.2.1 i.2.2)) = w (.inr i)) else 1
-def extendedSlotState (v : X) : Λ ⊕ D × Bool × Fin z → Option (Option (BoxInputIndex ⊕ (D × X × Fin z) × Bool)) :=
-  Sum.elim (fun i => (st v i).map (·.map .inl)) fun i => edgeSlotState π BoxInputIndex v i (m i.1 (inverseEndpoint π i.1 i.2.1 v))
+def extendedSlotState (v : X) : Λ ⊕ D × Bool × Fin z → Option (Option (ExtraInput ⊕ (D × X × Fin z) × Bool)) :=
+  Sum.elim (fun i => (st v i).map (·.map .inl)) fun i => edgeSlotState π ExtraInput v i (m i.1 (inverseEndpoint π i.1 i.2.1 v))
 def extendedLocalFactor (v : X) : C ⊕ D × Bool × Fin z → (Λ ⊕ D × Bool × Fin z → W) → LaurentPoly :=
   Sum.elim (fun j w => op v j fun i => w (.inl i)) fun i => edgeEqualityFactor cl W i (m i.1 (inverseEndpoint π i.1 i.2.1 v))
 
@@ -57,7 +57,7 @@ lemma edge_unique_endpoints_or_absent (t : D × X × Fin z) :
   rw [edge_absent_iff_inactive]
   exact (Classical.em _).imp_left fun h b => ⟨(_, _), (lookup_tag_iff ..).2 ⟨h, rfl⟩, fun p hp => ((lookup_tag_iff ..).1 hp).2⟩
 
-lemma original_slot_unique {o : BoxInputIndex} (h : ∃! p : X × Λ, st p.1 p.2 = some (some o)) :
+lemma original_slot_unique {o : ExtraInput} (h : ∃! p : X × Λ, st p.1 p.2 = some (some o)) :
     ∃! p : X × (Λ ⊕ D × Bool × Fin z), extendedSlotState π m st p.1 p.2 = some (some (.inl o)) := by
   obtain ⟨p, a, b⟩ := h
   refine ⟨(p.1, .inl p.2), by simpa [extendedSlotState] using a, ?_⟩
@@ -95,13 +95,13 @@ lemma edge_slot_count_le : o097893 (fun p : X × _ => ∃ t, extendedSlotState (
     ((zero_add _).trans_le (count_mono2 (by simp +contextual [extendedSlotState, edgeSlotState])))
 
 variable [Fintype W] [Zero W]
-lemma gradedPiece (x : BoxInputIndex → W) (y : D × X × Fin z → W) (v : X) :
+lemma gradedPiece (x : ExtraInput → W) (y : D × X × Fin z → W) (v : X) :
     ∑ w, indicator2 (∀ i, IsSaturated2 (Sum.elim x fun t => y t.1) (extendedSlotState π m st v i) (w i)) * ∏ c, extendedLocalFactor π cl m op v c w =
       ∑ w, indicator2 (∀ i, IsSaturated2 x (st v i) (w i)) * (∏ c, op v c w) *
         indicator2 (∀ k b (j : Fin z), j < m k (inverseEndpoint π k b v) → w (cl k b j) = y (k, inverseEndpoint π k b v, j)) := by
   have e1 : ∀ s w, IsSaturated2 (Sum.elim x fun t : _ × Bool => y t.1) (Option.map (·.map .inl) s) w ↔ IsSaturated2 x s w := by
     rintro (_ | _ | t) w <;> rfl
-  have e2 : ∀ i t w, IsSaturated2 (Sum.elim x fun t : _ × Bool => y t.1) (edgeSlotState π BoxInputIndex v i t) w ↔
+  have e2 : ∀ i t w, IsSaturated2 (Sum.elim x fun t : _ × Bool => y t.1) (edgeSlotState π ExtraInput v i t) w ↔
       w = if i.2.2 < t then y (i.1, inverseEndpoint π i.1 i.2.1 v, i.2.2) else 0 := by
     intro i t w
     unfold edgeSlotState
@@ -136,7 +136,7 @@ lemma sum_shared_values_eq_edge_indicator (a : X → Λ → W) :
   · split_ifs with e
     exacts [(hy.2 t.2.1 t.1 false t.2.2 e).symm, hy.1 t e]
 
-lemma value2 (x : BoxInputIndex → W) :
+lemma value2 (x : ExtraInput → W) :
     ∑ a : X → Λ → W, (∏ v, indicator2 (∀ i, IsSaturated2 x (st v i) (a v i)) * ∏ j, op v j (a v)) *
       indicator2 (∀ k o (j : Fin z), j < m k o → a (normalize_permutation_endpoints π k false o) (cl k false j) = a (normalize_permutation_endpoints π k true o) (cl k true j)) =
     ∑ y : D × X × Fin z → W, indicator2 (∀ t, (∀ b v i, extendedSlotState π m st v i ≠ some (some (.inr (t, b)))) → y t = 0) *

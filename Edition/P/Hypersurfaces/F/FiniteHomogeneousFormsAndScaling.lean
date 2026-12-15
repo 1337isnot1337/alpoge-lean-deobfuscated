@@ -22,13 +22,13 @@ theorem finite_homogeneous_with_coeffs_in_finite {n : ℕ} {K : Type} [CommRing 
   · exact congrFun h ⟨α, Finset.mem_finsuppAntidiag.2 ⟨by rw [← hα, Finsupp.degree_eq_sum], Finset.subset_univ _⟩⟩
   · rw [hG.1.coeff_eq_zero hα, hG'.1.coeff_eq_zero hα]
 
-theorem scale_transfer_props {n : ℕ} {K : Type} [Field K] (b : K) (hb : b ≠ 0) (g : GL (Fin n) K) :
+theorem exists_gl_val_eq_smul {n : ℕ} {K : Type} [Field K] (b : K) (hb : b ≠ 0) (g : GL (Fin n) K) :
     ∃ g' : GL (Fin n) K, g'.val = b • g.val :=
   ⟨⟨b • g.val, b⁻¹ • (g⁻¹).val,
     by rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ hb, one_smul]; exact g.mul_inv,
     by rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ hb, one_smul]; exact g.inv_mul⟩, rfl⟩
 
-theorem fineCoordinates {n : ℕ} {R K : Type} [CommRing R] [Field K] (f : R →+* K) (g g₀ : GL (Fin n) K) (u : GL (Fin n) R)
+theorem mul_eq_map_inv_of_inv_eq_mul_map {n : ℕ} {R K : Type} [CommRing R] [Field K] (f : R →+* K) (g g₀ : GL (Fin n) K) (u : GL (Fin n) R)
     (h : (g⁻¹).val = g₀.val * u.val.map f) : g.val * g₀.val = (u⁻¹).val.map f := by
   have h1 : g.val * (g₀.val * u.val.map f) = 1 := by rw [← h]; exact g.mul_inv
   have h2 : u.val.map f * (u⁻¹).val.map f = 1 := by

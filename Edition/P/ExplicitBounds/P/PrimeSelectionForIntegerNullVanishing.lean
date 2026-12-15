@@ -42,9 +42,9 @@ private theorem integer_log_height_sign_mul (b : Prop) [Decidable b] (x : ℤ) :
     ArithmeticCore.integerLogHeight ((if b then 1 else -1) * x) = ArithmeticCore.integerLogHeight x := by
   split_ifs <;> simp [ArithmeticCore.integerLogHeight]
 
-private theorem one_le_lD2 (F : Type) [Field F] [NumberField F] : 1 ≤ ArithmeticCore.HeightElimination.lD2 F := by
+private theorem one_le_lD2 (F : Type) [Field F] [NumberField F] : 1 ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
   have h : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
-  unfold ArithmeticCore.HeightElimination.lD2
+  unfold ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
   linarith [Real.log_nonneg h]
 
 private theorem transfer_bound_inequalities {d k : ℕ} (hdk : d ≤ k) :
@@ -102,19 +102,19 @@ theorem exists_prime_integer_null_vanishing (F : Type) [Field F] [NumberField F]
     (f : Polynomial ℤ) (Δ : ℤ) (co : 𝓞 F →+ (Fin d → ℤ)) (Nf : MvPolynomial (Fin d) ℤ)
     (ρ' : κ × Fin d → MvPolynomial (ι × Fin d) ℤ) (J : ℝ) (z : ι → 𝓞 F)
     (ρ : κ → MvPolynomial ι (𝓞 F)) (u : ℕ → ι) (g : ℕ → ℕ) (τ : ι → ℝ) (γ : ℕ → ℝ) (M : ℤ)
-    (hT : IntegralCoordinateData F d θ f Δ co) (hdk : d ≤ k) (hnNonneg : 0 < n) (hnk : n ≤ k)
-    (hNatDeg : Nf.totalDegree ≤ d) (hNfCoeffHeight : ∀ a, ArithmeticCore.integerLogHeight (Nf.coeff a) ≤ normHeightFactor d *
-        ArithmeticCore.HeightElimination.lD2 F)
-    (hEqvScaled : ∀ m : Fin d → ℤ, eval m Nf = Algebra.norm ℤ (∑ a : Fin d, m a • θ ^ (a : ℕ)))
-    (hRhoDegree : ∀ q, (ρ' q).totalDegree ≤ k)
+    (hT : IntegralCoordinateData F d θ f Δ co) (hdk : d ≤ k) (hnPos3 : 0 < n) (hnk : n ≤ k)
+    (hTotalDegLe3 : Nf.totalDegree ≤ d) (hNfCoeffHeight : ∀ a, ArithmeticCore.integerLogHeight (Nf.coeff a) ≤ normHeightFactor d *
+        ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F)
+    (hEvalNorm2 : ∀ m : Fin d → ℤ, eval m Nf = Algebra.norm ℤ (∑ a : Fin d, m a • θ ^ (a : ℕ)))
+    (hDegLe12 : ∀ q, (ρ' q).totalDegree ≤ k)
     (hRhoCoeffHeight : ∀ q a, ArithmeticCore.integerLogHeight ((ρ' q).coeff a) ≤
       J / (((Q + 1) * transferBound k : ℕ) : ℝ) + relationHeightFactor d k *
-          ArithmeticCore.HeightElimination.lD2 F)
+          ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F)
     (hRhoEq : ∀ i, ∑ b : Fin d, C (θ ^ (b : ℕ)) * map (Int.castRingHom (𝓞 F)) (ρ' (i, b)) =
       aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a))
         (homogenizeAt (Δ : 𝓞 F) (k + 1) (ρ i)))
     (hC : ArithmeticCore.PrimeSelectionBound (ι × Fin d) (κ × Fin d) Unit n s (transferBound k) J₀ Q)
-    (hJ₀ : J₀ ≤ J) (hIndexJ : (((Q + 1) * transferBound k : ℕ) : ℝ) * ArithmeticCore.HeightElimination.lD2 F ≤ J)
+    (hJ₀ : J₀ ≤ J) (hIndexJ : (((Q + 1) * transferBound k : ℕ) : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ≤ J)
     (hz : ∀ l, Real.log (max 1 (house (z l : F))) ≤ τ l * J ∧ τ l ≤ 1 / 5)
     (hρ : ∀ i, (ρ i).totalDegree ≤ k ∧
       (∀ a, (((Q + 1) * transferBound k : ℕ) : ℝ) *
@@ -122,7 +122,7 @@ theorem exists_prime_integer_null_vanishing (F : Type) [Field F] [NumberField F]
       eval z (ρ i) = 0)
     (hu : ∀ j < s, g j ≤ k ∧ ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z (u j))) ≤ J / 5 ∧ 0 ≤ γ j ∧
       γ j + 1 / k ≤ g j * (ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z (u j))) / J))
-    (hM : M ≠ 0) (hLeJ : ArithmeticCore.integerLogHeight M ≤ k * J) :
+    (hM : M ≠ 0) (hLogHeightLe2 : ArithmeticCore.integerLogHeight M ≤ k * J) :
     ∃ (p : ℕ) (_ : Fact p.Prime), ¬ (p : ℤ) ∣ M * Δ ∧ transferBound k < p ∧
       IntegerNullVanishing p n s (transferBound k) ρ' (fun q => τ q.1 + weightIncrement k)
         (fun j => γ j + weightIncrement k * k) (signedNormPolynomial co Nf z u) g
@@ -134,7 +134,7 @@ theorem exists_prime_integer_null_vanishing (F : Type) [Field F] [NumberField F]
   have hD := one_le_lD2 F
   have hW : (0 : ℝ) < (((Q + 1) * B : ℕ) : ℝ) := Nat.cast_pos.2 (Nat.mul_pos Q.succ_pos (by omega))
   set x := J / (((Q + 1) * B : ℕ) : ℝ) with hx
-  have hLDLe : ArithmeticCore.HeightElimination.lD2 F ≤ x := by rw [hx, le_div_iff₀ hW]; linarith
+  have hLDLe : ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ≤ x := by rw [hx, le_div_iff₀ hW]; linarith
   have hJx : Q * (B * x) + B * x = J := by
     have : (((Q + 1) * B : ℕ) : ℝ) * x = J := mul_div_cancel₀ J hW.ne'
     push_cast at this
@@ -142,7 +142,7 @@ theorem exists_prime_integer_null_vanishing (F : Type) [Field F] [NumberField F]
   have hBxNonneg : 0 ≤ (B : ℝ) * x := mul_nonneg B.cast_nonneg (by linarith)
   have hQMulLe : (Q : ℝ) * (B * x) ≤ J := by linarith
   have hBxLe : (B : ℝ) * x ≤ J := by linarith [mul_nonneg Q.cast_nonneg hBxNonneg]
-  have hc : ∀ c : ℕ, c ≤ B → (c : ℝ) * ArithmeticCore.HeightElimination.lD2 F ≤ B * x := fun c hc =>
+  have hc : ∀ c : ℕ, c ≤ B → (c : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ≤ B * x := fun c hc =>
     mul_le_mul (by exact_mod_cast hc) hLDLe (by linarith) (by positivity)
   have hJNonneg : 0 ≤ J := by linarith
   have hQ : ∀ y : ℝ, y ≤ B * x → (Q : ℝ) * y ≤ J := fun y hy =>
@@ -160,7 +160,7 @@ theorem exists_prime_integer_null_vanishing (F : Type) [Field F] [NumberField F]
   have hEvalEq : ∀ j, eval z' (signedNormPolynomial co Nf z u j) = |Δ ^ d * Algebra.norm ℤ (z (u j))| := by
     intro j
     have hEvalNorm : eval (co (z (u j))) Nf = Δ ^ d * Algebra.norm ℤ (z (u j)) := by
-      rw [hEqvScaled, ← hT.mul_eq_sum_proj_mul, map_mul, norm_int_cast_eq_pow_finrank, hT.finrank_eq]
+      rw [hEvalNorm2, ← hT.mul_eq_sum_proj_mul, map_mul, norm_int_cast_eq_pow_finrank, hT.finrank_eq]
     rw [signedNormPolynomial, map_mul, eval_C, eval_rename]
     change _ * eval (co (z (u j))) Nf = _
     rw [hEvalNorm]
@@ -172,20 +172,20 @@ theorem exists_prime_integer_null_vanishing (F : Type) [Field F] [NumberField F]
     (mul_ne_zero hM hT.ne_zero) hHeightLe
   ·
     intro q
-    have h1 : (coordinateHeightFactor d : ℝ) * ArithmeticCore.HeightElimination.lD2 F ≤ weightIncrement k * J := by
+    have h1 : (coordinateHeightFactor d : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ≤ weightIncrement k * J := by
       have := hc _ hData2
       push_cast at this
-      have e : (coordinateHeightFactor d : ℝ) * ArithmeticCore.HeightElimination.lD2 F =
-          weightIncrement k * (20 * k ^ 2 * coordinateHeightFactor d * ArithmeticCore.HeightElimination.lD2 F) := by
-        linear_combination (-(coordinateHeightFactor d * ArithmeticCore.HeightElimination.lD2 F)) * hws
+      have e : (coordinateHeightFactor d : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F =
+          weightIncrement k * (20 * k ^ 2 * coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) := by
+        linear_combination (-(coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F)) * hws
       rw [e]
       exact mul_le_mul_of_nonneg_left (this.trans hBxLe) hNonneg
     exact ⟨by linarith [hT.power_basis_coordinate_height_le (z q.1) q.2, (hz q.1).1],
       by linarith [(hz q.1).2]⟩
   ·
     intro q
-    refine ⟨⟨(hRhoDegree q).trans (by omega), fun m => hQ _ ?_⟩, ?_⟩
-    · have h1 : (relationHeightFactor d k : ℝ) * ArithmeticCore.HeightElimination.lD2 F ≤ relationHeightFactor d k *
+    refine ⟨⟨(hDegLe12 q).trans (by omega), fun m => hQ _ ?_⟩, ?_⟩
+    · have h1 : (relationHeightFactor d k : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ≤ relationHeightFactor d k *
         x := by
         gcongr
       have h2 : ((relationHeightFactor d k + 1 : ℕ) : ℝ) * x ≤ B * x :=
@@ -218,7 +218,7 @@ theorem exists_prime_integer_null_vanishing (F : Type) [Field F] [NumberField F]
       rw [abs_mul, abs_pow]
       exact le_mul_of_one_le_left (abs_nonneg _) (one_le_pow₀ (Int.one_le_abs hT.ne_zero))
     have hHeightQuarter : ArithmeticCore.integerLogHeight (Δ ^ d * Algebra.norm ℤ (z (u j))) ≤ J / 4 := by
-      have e1 : (d : ℝ) * ArithmeticCore.integerLogHeight Δ ≤ d * (coordinateHeightFactor d * ArithmeticCore.HeightElimination.lD2 F) := by
+      have e1 : (d : ℝ) * ArithmeticCore.integerLogHeight Δ ≤ d * (coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) := by
         gcongr; exact hT.deltaHeight
       have e2 := hc _ hPrimeBound
       push_cast at e2
@@ -232,7 +232,7 @@ theorem exists_prime_integer_null_vanishing (F : Type) [Field F] [NumberField F]
       rw [coeff_C_mul, integer_log_height_sign_mul]
       have hinj : Function.Injective fun a : Fin d => (u j, a) := fun a b h => congrArg Prod.snd h
       have hb : ArithmeticCore.integerLogHeight ((rename
-          (fun a => (u j, a)) Nf).coeff m) ≤ normHeightFactor d * ArithmeticCore.HeightElimination.lD2 F := by
+          (fun a => (u j, a)) Nf).coeff m) ≤ normHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
         by_cases h : ∃ b : Fin d →₀ ℕ, b.mapDomain (fun a => (u j, a)) = m
         · obtain ⟨b, rfl⟩ := h
           rw [coeff_rename_mapDomain _ hinj]

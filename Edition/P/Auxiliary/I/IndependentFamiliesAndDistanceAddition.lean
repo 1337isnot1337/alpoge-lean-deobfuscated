@@ -43,7 +43,7 @@ theorem FiniteRankModel.closed_generatedFamily {M : FiniteRankModel.{u} R} (𝒰
     exact lift.2 ⟨_, SubmoduleModel.Hom.app_inf _ A B⟩
   · obtain ⟨B, rfl⟩ := lift.1 hB
     exact lift.2 ⟨_, SubmoduleModel.Hom.app_sup _ A B⟩
-  · exact lift.2 ⟨_, SubmoduleModel.Hom.mapCompat _ t A⟩
+  · exact lift.2 ⟨_, SubmoduleModel.Hom.mapComm _ t A⟩
   · exact lift.2 ⟨_, SubmoduleModel.Hom.comapComm _ t A⟩
 
 namespace SubmoduleModel.Closed2
@@ -112,22 +112,22 @@ private theorem val_tensor_unit (S : M.Sub ι) (U : M.Sub Unit) :
 
 end FiniteRankModel
 
-def FiniteRankModel.Indep (M : FiniteRankModel.{u} R) (𝒲 secondSubmoduleFamily : ∀ (ι : Type) [Fintype ι], Set (M.Sub ι)) : Prop :=
-  ∀ {ι κ : Type} [Fintype ι] [Fintype κ], ∀ S ∈ 𝒲 ι, ∀ T ∈ secondSubmoduleFamily κ,
+def FiniteRankModel.Indep (M : FiniteRankModel.{u} R) (𝒲 otherFamily : ∀ (ι : Type) [Fintype ι], Set (M.Sub ι)) : Prop :=
+  ∀ {ι κ : Type} [Fintype ι] [Fintype κ], ∀ S ∈ 𝒲 ι, ∀ T ∈ otherFamily κ,
     FiniteRankModel.size2 (M := M) (S.vectorTimesRow T) = FiniteRankModel.size2 S * FiniteRankModel.size2 T
 
 namespace FiniteRankModel.Indep
-variable {M : FiniteRankModel.{u} R} {𝒲 secondSubmoduleFamily : ∀ (ι : Type) [Fintype ι], Set (M.Sub ι)} {ι ι' κ : Type} [Fintype ι]
+variable {M : FiniteRankModel.{u} R} {𝒲 otherFamily : ∀ (ι : Type) [Fintype ι], Set (M.Sub ι)} {ι ι' κ : Type} [Fintype ι]
   [Fintype ι'] [Fintype κ]
-theorem symm (h : M.Indep 𝒲 secondSubmoduleFamily) : M.Indep secondSubmoduleFamily 𝒲 := fun T hT S hS => by
+theorem symm (h : M.Indep 𝒲 otherFamily) : M.Indep otherFamily 𝒲 := fun T hT S hS => by
   rw [val_tensor_comm, h S hS T hT, mul_comm]
-variable (h : M.Indep 𝒲 secondSubmoduleFamily) (c : SubmoduleModel.Closed2 𝒲) (c' : SubmoduleModel.Closed2 secondSubmoduleFamily)
+variable (h : M.Indep 𝒲 otherFamily) (c : SubmoduleModel.Closed2 𝒲) (c' : SubmoduleModel.Closed2 otherFamily)
 include h c c'
-theorem val_inf_pow_eq_mul {S : M.Sub ι} (hS : S ∈ 𝒲 ι) {U : M.Sub Unit} (hU : U ∈ secondSubmoduleFamily Unit) :
+theorem val_inf_pow_eq_mul {S : M.Sub ι} (hS : S ∈ 𝒲 ι) {U : M.Sub Unit} (hU : U ∈ otherFamily Unit) :
     FiniteRankModel.size2 (M := M) (S ⊓ U.pow ι) = FiniteRankModel.size2 S * FiniteRankModel.size2 U := by
   rw [← val_tensor_unit, h S hS U hU]
 theorem matrixImage_inf_const (v : Matrix ι κ R) {V : κ → M.Sub Unit} (hV : ∀ i, V i ∈ 𝒲 Unit) {U : M.Sub Unit}
-    (hU : U ∈ secondSubmoduleFamily Unit) : SubmoduleModel.Sub.span_bounded_elements_eq_top v (fun i => V i ⊓ U) = SubmoduleModel.Sub.span_bounded_elements_eq_top v V ⊓ U.pow ι := by
+    (hU : U ∈ otherFamily Unit) : SubmoduleModel.Sub.span_bounded_elements_eq_top v (fun i => V i ⊓ U) = SubmoduleModel.Sub.span_bounded_elements_eq_top v V ⊓ U.pow ι := by
   rw [SubmoduleModel.Sub.combine_eq_stack_map, SubmoduleModel.Sub.combine_eq_stack_map, SubmoduleModel.Sub.pi_inf_const]
   generalize (fun j (p : Unit × κ) => v j p.2 : Matrix ι (Unit × κ) R) = t
   have hS := c.product_mem hV
@@ -141,12 +141,12 @@ theorem matrixImage_inf_const (v : Matrix ι κ R) {V : κ → M.Sub Unit} (hV :
 private theorem indep_unitSublattices : IndependentPair (L := M.Sub Unit) c.unitSublattice c'.unitSublattice :=
   ⟨c.bot _, c.top _, c'.bot _, c'.top _, fun U hU V hV => by
     simpa only [SubmoduleModel.Sub.pow_unit, val_eq_dim] using h.val_inf_pow_eq_mul c c' hU hV⟩
-variable {y y' z z' : M.F} (hm : M.mass2 = 1) (hy : ∀ a, y.step a ∈ 𝒲 Unit) (hz : ∀ a, z.step a ∈ secondSubmoduleFamily Unit)
+variable {y y' z z' : M.F} (hm : M.mass2 = 1) (hy : ∀ a, y.step a ∈ 𝒲 Unit) (hz : ∀ a, z.step a ∈ otherFamily Unit)
 include hm hy hz
-theorem distribution_sum_eq_convolution (hy' : ∀ a, y'.step a ∈ 𝒲 Unit) (hz' : ∀ a, z'.step a ∈ secondSubmoduleFamily Unit) :
+theorem distribution_sum_eq_convolution (hy' : ∀ a, y'.step a ∈ 𝒲 Unit) (hz' : ∀ a, z'.step a ∈ otherFamily Unit) :
     Filtration2.jointMeasure (y ⊞₂ z) (y' ⊞₂ z') = ((Filtration2.jointMeasure y y').prod (Filtration2.jointMeasure z z')).map fun p => p.1 + p.2 :=
   (h.indep_unitSublattices c c').distribution_sum_eq_convolution hy hz hy' hz'
-theorem dist_sum_sq_eq_add (hy' : ∀ a, y'.step a ∈ 𝒲 Unit) (hz' : ∀ a, z'.step a ∈ secondSubmoduleFamily Unit)
+theorem dist_sum_sq_eq_add (hy' : ∀ a, y'.step a ∈ 𝒲 Unit) (hz' : ∀ a, z'.step a ∈ otherFamily Unit)
     (h0 : y.mean2 = y'.mean2) : dist (y ⊞₂ z) (y' ⊞₂ z') ^ 2 = dist y y' ^ 2 + dist z z' ^ 2 :=
   (h.indep_unitSublattices c c').dist_sum_sq_eq_add hy hz hy' hz' hm h0
 end FiniteRankModel.Indep

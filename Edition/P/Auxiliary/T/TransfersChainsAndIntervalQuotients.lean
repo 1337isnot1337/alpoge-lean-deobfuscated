@@ -62,7 +62,7 @@ theorem chain_transfer_equiv {n n' : M.F} (h : Filtration2.IsOpposite n n') (hc 
     Filtration2.IsOpposite (C.gradedFiltration n) (C.gradedFiltration n') := BlockSubquotient.chain_transfer_equiv C h hc
 end DescendingFlag
 
-section Approximation
+section SubInterval
 variable {b a : M.Sub Unit} (h : b ≤ a)
 @[simp] theorem quotientTransfer_step (x : M.F) (c : ℝ) : (intervalFiltration h x).step c = intervalMap h Unit (x.step c) := rfl
 theorem quotient_surjective : Function.Surjective (intervalMap h ι) := fun T => ⟨_, DimensionConstructions.intervalMap_gradedLift T⟩
@@ -95,7 +95,7 @@ theorem quotient_inner_eq (x y : M.F) : haveI : Fact (b ≤ a) := ⟨h⟩
   exact Filtration2.joint_measure_map _ _ _ (DimensionConstructions.intervalOrderIso h).map_inf _ _
 theorem lipschitz_one_quotient : LipschitzWith 1 (intervalFiltration h) :=
   .mk_one fun x y => (Filtration2.dist_map_bounded_le (intervalMap h Unit) 1 _ _ _ x y).trans_eq (by simp)
-end Approximation
+end SubInterval
 end FiniteRankModel
 
 end AuxiliaryTheory

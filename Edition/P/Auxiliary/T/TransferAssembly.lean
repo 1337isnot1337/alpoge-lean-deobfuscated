@@ -29,13 +29,13 @@ variable {D D' D'' : Type} [Fintype D] [Fintype D'] [Fintype D''] {hyp : GradedF
 
 lemma SingleStepContraction.refl2 : SingleStepContraction hyp D D 0 1 1 := transfer_iff_forall_step.2 fun c => ⟨c + 1, 0, transferStep.refl2 c⟩
 
-lemma SingleStepContraction.trans {e e' l l' w w'} (h : SingleStepContraction hyp D D' e l w) (h' : SingleStepContraction hyp D' D'' e' l' w') (hLowerBound : 0 ≤ l) (hl : 0 ≤ l')
+lemma SingleStepContraction.trans {e e' l l' w w'} (h : SingleStepContraction hyp D D' e l w) (h' : SingleStepContraction hyp D' D'' e' l' w') (hPos19 : 0 ≤ l) (hl : 0 ≤ l')
     (hw0 : 0 < w) (hw : w ≤ 1) : SingleStepContraction hyp D D'' (e + e') (l' * l) (w' * w) := by
   refine transfer_iff_forall_step.2 fun c => ?_
   obtain ⟨a, f, first⟩ := transfer_iff_forall_step.1 h c
   obtain ⟨b, g, second⟩ := transfer_iff_forall_step.1 h' a
-  obtain ⟨m, t, hc⟩ := exists_compositionConstants hLowerBound hl hw0 a b
-  exact ⟨t, g + f, first.trans second hc hLowerBound hw0.le hw⟩
+  obtain ⟨m, t, hc⟩ := exists_compositionConstants hPos19 hl hw0 a b
+  exact ⟨t, g + f, first.trans second hc hPos19 hw0.le hw⟩
 
 theorem transfer_sigma_replicate (D : Type) [Fintype D] {r : ℕ} (hr : 0 < r) : SingleStepContraction hyp D (Σ _ : D, Fin r) 0 2 1 :=
   transfer_iff_forall_step.2 fun c => (exists_replicate_transfer D hr c).imp fun t h => ⟨0, h⟩

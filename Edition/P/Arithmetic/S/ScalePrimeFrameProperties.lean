@@ -20,15 +20,15 @@ private theorem scale_prime_interval_bounds {J : ℝ} (hIndexJ : 0 ≤ J) {P : N
 
 theorem prime_frame_properties : primeFrameProperties := by
   intro A d n W P hP
-  have hIndexJ : (0 : ℝ) ≤ W.J := by linarith [W.hGrowth3.hJLarge]
+  have hIndexJ : (0 : ℝ) ≤ W.J := by linarith [W.explicitBounds.hJLarge]
   obtain ⟨h, h'⟩ := scale_prime_interval_bounds hIndexJ hP
-  obtain ⟨𝒥, hFamilySpec, -⟩ := W.hValid4.spanningFamily
+  obtain ⟨𝒥, hFamilySpec, -⟩ := W.scaleHyp.spanningFamily
   have eq := (hFamilySpec P h h').2
-  have B := W.extendByTensor P h h'
+  have B := W.frameApproximation P h h'
   refine ⟨?_, B.exact, fun E a hE => ?_, fun E a β hE => ?_⟩
   · rw [eq]
-    exact schemeTensor_bound (𝒥 P h h') (ceilLogPow W.b W.t) (eta_of_scale_bounds W.hValid4.exists_cubic_dominant) fun x hx =>
-      ⟨(W.hValid4.mem x hx).1, (W.hValid4.mem x hx).2.trans (by exact_mod_cast log_pow_le_ceil)⟩
+    exact schemeTensor_bound (𝒥 P h h') (ceilLogPow W.b W.t) (eta_of_scale_bounds W.scaleHyp.hLogLarge) fun x hx =>
+      ⟨(W.scaleHyp.mem x hx).1, (W.scaleHyp.mem x hx).2.trans (by exact_mod_cast log_pow_le_ceil)⟩
   · refine (B.controlled_approx_of_same_point E a hE).trans (le_of_eq ?_)
     simp only [Setup2.frameDistanceFactor]
     push_cast

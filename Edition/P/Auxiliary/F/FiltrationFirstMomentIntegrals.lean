@@ -121,11 +121,11 @@ theorem isFiltration_comp_of_short {L' : Type*} [CompleteValuedLattice L'] {κ :
   · have lim := tendsto_finsetSum Finset.univ fun i _ => tendsto_val_step_atTop (y i)
     rw [Finset.sum_const_zero] at lim
     exact ge_of_tendsto' lim fun n => (val_mono (iInf_le (fun a => f fun i => (y i).step a) n)).trans (high n)
-  · refine Integrable.mono' (integrable_finsetSum Finset.univ fun i _ => (y i).valid3)
+  · refine Integrable.mono' (integrable_finsetSum Finset.univ fun i _ => (y i).lowerIntegrable)
       (measurable_id.mul hStepValMeasurable).aestronglyMeasurable (ae_restrict_of_forall_mem measurableSet_Ioi fun a ha => ?_)
     rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (le_of_lt ha) (val_nonneg _)), ← Finset.mul_sum]
     exact mul_le_mul_of_nonneg_left (high a) (le_of_lt ha)
-  · refine Integrable.mono' (integrable_finsetSum Finset.univ fun i _ => (y i).massEq).neg
+  · refine Integrable.mono' (integrable_finsetSum Finset.univ fun i _ => (y i).upperIntegrable).neg
       (measurable_id.mul (hStepValMeasurable.const_sub _)).aestronglyMeasurable
       (ae_restrict_of_forall_mem measurableSet_Iio fun a ha => ?_)
     rw [Real.norm_eq_abs, abs_of_nonpos (mul_nonpos_of_nonpos_of_nonneg (le_of_lt ha)

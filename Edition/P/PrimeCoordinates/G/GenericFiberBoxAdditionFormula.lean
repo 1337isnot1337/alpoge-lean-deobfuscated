@@ -32,8 +32,8 @@ include hS hg hg' hy hz hc h₀
 theorem map_proj_mem_shifted_generic_fiber_step {c : ℤ} {x : M.W} (hx : x ∈ toSubmodule2 ((D.supportFiltration.eval2 (s, 1)).step c)) (i : ℤ) :
     (S.ρ g₀).1.1 ((S.π i).1 x) ∈ toSubmodule2 ((D'.supportFiltration.eval2 (s, 1)).step (c + G * (2 * i + 1) : ℤ)) := by
   obtain ⟨R, hR⟩ := exists_measurable_rep S hS
-  obtain ⟨w, hw, hWitness⟩ := exists_restricted_action hg hx
-  have hv' := R.equivariance s _ g₀ h₀ _ _ (specializesTo_baseChange (R.π i) hWitness)
+  obtain ⟨w, hw, hwMem⟩ := exists_restricted_action hg hx
+  have hv' := R.specialization s _ g₀ h₀ _ _ (specializesTo_baseChange (R.π i) hwMem)
   have hw' := R.ratAction_mul_borel_mem_gen (z' := component2 D') hc (fun v a => hR ▸ stable_to_submodule S hS (hy v a))
     (fun v a j => hR ▸ stab_iff_unitSubmodule.1 ((hy v a).1 j)) (fun v a j u hu => ?_) t β i hw
   · have := mem_genericFiber_step_of_mem_gen (fun v => hg' ▸ hg v) hw' hv'

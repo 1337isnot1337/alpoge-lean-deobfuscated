@@ -40,7 +40,7 @@ theorem WeightedTensor.ex_attach_copies_le (a : WeightedTensor) (v₀ : a.V) (c 
 def Compatibility.component2 (e : Compatibility A) (π : C → A) (c : C → M) (q : Q → EuclideanPlane) : Compatibility C where
   L := e.L ⊕ Q
   X := Sum.rec e.X fun _ => M
-  hFiniteSupport := Sum.rec e.hFiniteSupport fun _ => inferInstance
+  coordinateInstance := Sum.rec e.coordinateInstance fun _ => inferInstance
   T γ z := ratIndicator (∀ p, z (.inr p) = c γ) * e.T (π γ) fun l => z (.inl l)
   d := Sum.elim e.d q
   wt := Sum.rec e.wt fun _ _ => 0

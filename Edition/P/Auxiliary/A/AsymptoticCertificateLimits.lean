@@ -38,7 +38,7 @@ theorem eventually_tensor_admissible (hT : ∀ᶠ J in atTop, ScaleHypotheses d 
     PrimePowerCombinationLaws (ζ (R.J p.1) p.2) (ackermannBound2 (R.J p.1) (Λ (R.J p.1))) (linearBudget (R.J p.1) (Λ (R.J p.1))) (ceilLogPow b (R.J p.1)) := by
   filter_upwards [eventually_prime_in_window, R.tendsto_fst_primesFilter.eventually (segmentPoint hT)] with p joinShiftedUnit h
   obtain ⟨𝒥, hζ, -⟩ := h.spanningFamily
-  have := schemeTensor_bound (𝒥 p.2 joinShiftedUnit.1 joinShiftedUnit.2) (ceilLogPow b (R.J p.1)) (eta_of_scale_bounds h.exists_cubic_dominant)
+  have := schemeTensor_bound (𝒥 p.2 joinShiftedUnit.1 joinShiftedUnit.2) (ceilLogPow b (R.J p.1)) (eta_of_scale_bounds h.hLogLarge)
     fun x hx => ⟨(h.mem x hx).1, (h.mem x hx).2.trans log_pow_le_ceil⟩
   rwa [← (hζ p.2 joinShiftedUnit.1 joinShiftedUnit.2).2] at this
 
@@ -49,8 +49,8 @@ theorem eventually_error_le (hT : ∀ᶠ J in atTop, ScaleHypotheses d b C J (Λ
   have small := (tendsto_eta_of_scale.mul (hκ.const_mul (R.n : ℝ))).add ((tendsto_log_pow_div 6).const_mul |c|)
   rw [zero_mul, mul_zero, add_zero] at small
   filter_upwards [hT, small.eventually_le_const hε, eventually_gt_atTop 0] with J h le hIndexJ P hP
-  have lam := one_le_ceil_log_pow (b := b) h.exists_cubic_dominant
-  have ht := h.exists_cubic_dominant
+  have lam := one_le_ceil_log_pow (b := b) h.hLogLarge
+  have ht := h.hLogLarge
   have card : ((Λ J).card + 1 : ℝ) ≤ Real.log J ^ 3 := by nlinarith [h.card]
   have second : c * ((Λ J).card + 1) ^ 2 / P ≤ |c| * (Real.log J ^ 6 / J) := by
     rw [mul_div_assoc, show 6 = 3 * 2 from rfl, pow_mul]
@@ -69,8 +69,8 @@ theorem eventually_pair_step (hT : ∀ᶠ J in atTop, ScaleHypotheses d b C J (�
   filter_upwards [eventually_prime_in_window, eventually_scale_le_prime, R.tendsto_fst_primesFilter.eventually (segmentPoint (hT.and ((eventually_error_le hT hκ c hε).and
     (eventually_ge_atTop ((2 * k + 8 : ℕ) : ℝ)))))] with p joinShiftedUnit hP ⟨h, err, hk⟩
   obtain ⟨𝒥, hζ, -⟩ := h.spanningFamily
-  have main := hc p.2 _ _ _ (𝒥 p.2 joinShiftedUnit.1 joinShiftedUnit.2) (ceilLogPow b (R.J p.1)) (hζ _ _ _).1 (eta_of_scale_bounds h.exists_cubic_dominant).1
-    (eta_of_scale_bounds h.exists_cubic_dominant).2 (fun x hx => ⟨(h.mem x hx).1, (h.mem x hx).2.trans log_pow_le_ceil⟩) (Nat.cast_le.1 (hk.trans hP))
+  have main := hc p.2 _ _ _ (𝒥 p.2 joinShiftedUnit.1 joinShiftedUnit.2) (ceilLogPow b (R.J p.1)) (hζ _ _ _).1 (eta_of_scale_bounds h.hLogLarge).1
+    (eta_of_scale_bounds h.hLogLarge).2 (fun x hx => ⟨(h.mem x hx).1, (h.mem x hx).2.trans log_pow_le_ceil⟩) (Nat.cast_le.1 (hk.trans hP))
   rw [← (hζ p.2 joinShiftedUnit.1 joinShiftedUnit.2).2] at main
   intro E N β χ s hE hN hβ hs
   exact le_trans (sub_le_sub_left (err _ hP) _) (main E N β χ s hE hN hβ hs)
@@ -118,12 +118,12 @@ theorem error_term_le {t e : ℝ} (ht : 3 ≤ t) (hb : 3 ≤ b) (he : e ≤ 1) :
 section Lift
 variable {c : ℝ} {j : Fin R.n} {z : ℕ → ℝ} {L : IntegerProcess} {y : ℕ → A.M.F} {badLocus : ℕ → Finset ℕ} {err : ℕ → Nat.Primes → ℝ}
 
-theorem exists_choice_eventually {ι β : Type*} {l : Filter ι} {p q : ι → β → Prop} (consistencyRows : ∀ i, ∃ x, p i x)
+theorem exists_choice_eventually {ι β : Type*} {l : Filter ι} {p q : ι → β → Prop} (hExistsWitness : ∀ i, ∃ x, p i x)
     (h : ∀ᶠ i in l, ∃ x, p i x ∧ q i x) : ∃ f : ι → β, (∀ i, p i (f i)) ∧ ∀ᶠ i in l, q i (f i) := by
   have all : ∀ i, ∃ x, p i x ∧ ((∃ x, p i x ∧ q i x) → q i x) := fun i => by
     by_cases good : ∃ x, p i x ∧ q i x
     · exact good.imp fun _ hx => ⟨hx.1, fun _ => hx.2⟩
-    · exact (consistencyRows i).imp fun _ hx => ⟨hx, fun h => absurd h good⟩
+    · exact (hExistsWitness i).imp fun _ hx => ⟨hx, fun h => absurd h good⟩
   choose f hp hq using all
   exact ⟨f, hp, h.mono hq⟩
 
@@ -141,7 +141,7 @@ theorem exists_certificate_sequence (hA : d.DegreeEstimates c) (hT : ∀ᶠ J in
       segmentPoint (Real.tendsto_log_atTop.eventually_ge_atTop C)] with i h low high h₀ hIndexJ hC
     have above : C * Real.log (R.J i) ≤ z i := by
       rw [logSquaredScale, sq] at low
-      exact (mul_le_mul_of_nonneg_right hC (by linarith [h.exists_cubic_dominant])).trans low
+      exact (mul_le_mul_of_nonneg_right hC (by linarith [h.hLogLarge])).trans low
     obtain ⟨y, badLocus, err, hy⟩ := h.exists_certificate hA j above
       (high.trans (mul_le_mul_of_nonneg_right hc'.le hIndexJ)) (PrimeCoordinates.centeredCoord_nearly_uniform hIndexJ h₀ 0)
     exact ⟨(y, badLocus, err), hy⟩)
@@ -207,13 +207,13 @@ theorem nonempty_lift_int (hA : d.DegreeEstimates c) (hb : 3 ≤ b) (hT : ∀ᶠ
       R.PrimePowerApproximation (fun _ : Unit => L) E ∧
       (fun p => dist (A.restrictValue p.2 (y p.1)) (ζ (R.J p.1) p.2 (E p) (Pi.single ((), j) 1))) =o[R.indexedPrimeFilter]
         fun p => (ceilLogPow b (R.J p.1) : ℝ) := by
-  have exists_cubic_dominant := segmentPoint (R := R) (Real.tendsto_log_atTop.eventually_ge_atTop 3)
+  have hLogLarge := segmentPoint (R := R) (Real.tendsto_log_atTop.eventually_ge_atTop 3)
   obtain ⟨y, badLocus, err, fin, sum⟩ := exists_certificate_sequence hA hT hz j
   obtain ⟨g, lim, bound⟩ := logHeight_le_sum hA.nonneg hκ hz sum
   set K := (j + 1) * κ * R.budget z + 1
   have hK := lim.eventually_le_const (lt_add_one _)
   have pos : ∀ᶠ i in (R.U : Filter ℕ), 0 < (ceilLogPow b (R.J i) : ℝ) ^ 2 * R.J i := by
-    filter_upwards [exists_cubic_dominant, segmentPoint (eventually_gt_atTop 0)] with i ht hIndexJ
+    filter_upwards [hLogLarge, segmentPoint (eventually_gt_atTop 0)] with i ht hIndexJ
     exact mul_pos (pow_pos (one_pos.trans_le (one_le_ceil_log_pow ht)) 2) hIndexJ
   have height : ∀ᶠ i in (R.U : Filter ℕ), d.D (y i) / ((ceilLogPow b (R.J i) : ℝ) ^ 2 * R.J i) ≤ g i := by
     filter_upwards [bound, pos] with i hi h₀
@@ -222,7 +222,7 @@ theorem nonempty_lift_int (hA : d.DegreeEstimates c) (hb : 3 ≤ b) (hT : ∀ᶠ
     filter_upwards [height, hK, pos] with i hi le h₀
     exact (abs_of_nonneg (div_nonneg (d.D_nonneg (fin i).1) h₀.le)).trans_le (hi.trans le)
   have sectionMassDefect : ∀ᶠ i in (R.U : Filter ℕ), ∀ T : Finset Nat.Primes, ∑ P ∈ T, err i P * Real.log P ≤ R.J i ^ 4 := by
-    filter_upwards [bound, hK, pos, exists_cubic_dominant, segmentPoint (eventually_ge_atTop K), segmentPoint (eventually_ge_atTop 1),
+    filter_upwards [bound, hK, pos, hLogLarge, segmentPoint (eventually_ge_atTop K), segmentPoint (eventually_ge_atTop 1),
       segmentPoint (log_pow_le_rpow_eventually ((b + 1) * 2) one_pos)] with i hi le h₀ ht h₁ hIndexJ lam T
     rw [Real.rpow_one, pow_mul] at lam
     have sq : (ceilLogPow b (R.J i) : ℝ) ^ 2 ≤ R.J i := (pow_le_pow_left₀ (Nat.cast_nonneg _) (ceil_log_pow_le ht) 2).trans lam
@@ -240,11 +240,11 @@ theorem nonempty_lift_int (hA : d.DegreeEstimates c) (hb : 3 ≤ b) (hT : ∀ᶠ
   · exact box_law_of_small_total_variation (fun i => loc_sample _) hz
       (zero_is_small.mono' (.of_forall fun _ => total_variation_nonneg _ _) (hz.nonneg2.mono fun _ => dependence_sample_nonpos))
   · refine .of_bound' ?_
-    filter_upwards [exists_cubic_dominant, segmentPoint (log_pow_le_rpow_eventually (b + 5) (by norm_num : (0 : ℝ) < 1 / 10))] with i ht le
+    filter_upwards [hLogLarge, segmentPoint (log_pow_le_rpow_eventually (b + 5) (by norm_num : (0 : ℝ) < 1 / 10))] with i ht le
     rw [Real.norm_natCast]
     exact (Nat.floor_le (by positivity)).trans (le.trans (le_abs_self _))
   · refine is_little_o_of_log_bound R.tendsto_scale_atTop ?_
-    filter_upwards [sum, exists_cubic_dominant] with i hi ht
+    filter_upwards [sum, hLogLarge] with i hi ht
     linarith [hi.mean, sq_le_inv_mul_pow ht hb, sq_nonneg (Real.log (R.J i))]
   · refine .of_bound K ?_
     filter_upwards [hEventuallyBound, pos] with i hi h₀

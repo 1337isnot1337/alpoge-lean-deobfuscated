@@ -10,17 +10,17 @@ namespace SmoothHypersurfaces2.ValuationRatioCharts
 
 variable {K : Type} [Field K] {N s : ℕ}
 
-def toImportedCharts (e : ℕ) (x : Fin N → K) (u : Fin s → K) : Set (Set K) :=
+def ratioCharts (e : ℕ) (x : Fin N → K) (u : Fin s → K) : Set (Set K) :=
   (fun r : Fin N × Fin s => insert (x r.1 ^ e / u r.2) (Set.range fun i => x i / x r.1)) '' {r | x r.1 ≠ 0 ∧ u r.2 ≠ 0}
 
-theorem finite_ratio_charts (e : ℕ) (x : Fin N → K) (u : Fin s → K) : (toImportedCharts e x u).Finite := (Set.toFinite _).image _
+theorem finite_ratio_charts (e : ℕ) (x : Fin N → K) (u : Fin s → K) : (ratioCharts e x u).Finite := (Set.toFinite _).image _
 
 theorem one_le_valuation_div_iff (O : ValuationSubring K) {a b : K} (ha : a ≠ 0) (hb : b ≠ 0) : 1 ≤ O.valuation (a / b) ↔ b / a ∈ O := by
   rw [← O.valuation_le_one_iff, ← inv_div a b, map_inv₀,
     inv_le_one₀ (zero_lt_iff.2 ((_root_.map_ne_zero _).2 (div_ne_zero ha hb)))]
 
 theorem exists_chart_subset_iff (e : ℕ) (x : Fin N → K) (u : Fin s → K) (hx : x ≠ 0) (O : ValuationSubring K) :
-    (∃ T ∈ toImportedCharts e x u, T ⊆ O) ↔ ∀ b, x b ≠ 0 → (∀ i, x i / x b ∈ O) → ∃ l, 1 ≤ O.valuation (u l / x b ^ e) := by
+    (∃ T ∈ ratioCharts e x u, T ⊆ O) ↔ ∀ b, x b ≠ 0 → (∀ i, x i / x b ∈ O) → ∃ l, 1 ≤ O.valuation (u l / x b ^ e) := by
   constructor
   · rintro ⟨_, ⟨⟨b, l⟩, ⟨hb, hl⟩, rfl⟩, hT⟩ b' hb' -
     refine ⟨l, (one_le_valuation_div_iff O hl (pow_ne_zero e hb')).2 ?_⟩

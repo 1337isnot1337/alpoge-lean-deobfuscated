@@ -77,8 +77,8 @@ theorem exists_congruence_stabilizers (d : HeightEstimateModel.Datum3 R) {m : �
   · have hFiberBound := tendsto_log_prod_pow_div_J (Finset.univ.filter fun b => c b = k) h0 hu r
     exact ⟨batched_rep_of_log_div_J_tendsto hFiberBound, (GrowthScale.ultralimit_eq_of_tendsto hFiberBound).trans_lt (ht k)⟩
 
-theorem exists_fixed_point_approx (W : HeightModel R) {𝔖 : Set (ℕ → ℝ)} {Ps : ℕ → Finset ℕ} (hJoin : ∀ i, Ps i ⊆ R.joinShiftedUnit i)
-    (hGood : ∀ P : ℕ → ℕ, (∀ᶠ i in (R.U : Filter ℕ), P i ∈ Ps i) → W.Good 𝔖 P)
+theorem exists_fixed_point_approx (W : HeightModel R) {𝔖 : Set (ℕ → ℝ)} {Ps : ℕ → Finset ℕ} (hJoinShiftedUnit : ∀ i, Ps i ⊆ R.joinShiftedUnit i)
+    (hGrowth18 : ∀ P : ℕ → ℕ, (∀ᶠ i in (R.U : Filter ℕ), P i ∈ Ps i) → W.Good 𝔖 P)
     (ok : (Place2.fin fun i => ∏ P ∈ Ps i, P).withinBounds R) {σ : Type} [Fintype σ] (hσ : Fintype.card σ ≤ 2)
     {z : σ → ℕ → ℝ} (hz : ∀ α, HeightModel.TowerConstants2 R 𝔖 (z α) ∧ 0 < R.budget (z α)) {Z : σ → IntegerProcess} (h : R.JointBoxLaw Z z)
     {r : ℕ} (hr : 0 < r) (G : Subgroup ProjectiveVarieties2)
@@ -90,8 +90,8 @@ theorem exists_fixed_point_approx (W : HeightModel R) {𝔖 : Set (ℕ → ℝ)}
     (W.ν (.fin fun i => ∏ P ∈ Ps i, P) ((r : ℝ≥0) • W.K Z fun p => top R.n 1 p.2)) (secondErrorBound R.n r * r * √W.topGram)
     fun g => by
       rw [Subgroup.smul_def, ← W.actOn _ _ _ ok, W.smul_comm2, W.smul_combination _ _ _ fun α => ⟨_, h.coordinate2 α⟩, dist_comm]
-      refine W.dist_prod_place_map_le Ps _ _ _ (fun i P hP => (Finset.mem_filter.1 (hJoin i hP)).2) ok fun P hP => ?_
-      refine W.scaled_K_dist_le_of_card_le_two (hP.mono fun i hi => hJoin i hi) (hGood P hP) hσ hz h (h.smul g) hr fun α => ?_
+      refine W.dist_prod_place_map_le Ps _ _ _ (fun i P hP => (Finset.mem_filter.1 (hJoinShiftedUnit i hP)).2) ok fun P hP => ?_
+      refine W.scaled_K_dist_le_of_card_le_two (hP.mono fun i hi => hJoinShiftedUnit i hi) (hGrowth18 P hP) hσ hz h (h.smul g) hr fun α => ?_
       exact compatible_order_of_eventually_dvd (hG g g.2 α) (hP.mono fun i hi => pow_dvd_pow_of_dvd (Finset.dvd_prod_of_mem _ hi) r)
   exact ⟨p, fun g hg => fix ⟨g, hg⟩, hpBound⟩
 

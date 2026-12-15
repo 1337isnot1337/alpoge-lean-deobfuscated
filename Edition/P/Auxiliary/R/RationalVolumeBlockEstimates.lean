@@ -134,13 +134,13 @@ theorem rationalVolume_le_sizeLogCost [DecidableEq ι] (hS : A.Generated S) {g s
     have := congrArg (((denominatorProduct g : ℚ)⁻¹ • s).mulVec) ((cast x).trans (h ▸ (cast y).symm))
     simp only [mulVec_mulVec, hs', one_mulVec] at this
     exact funext fun i => by exact_mod_cast congrFun this i
-  have hKer : nsmul_eq_zero_of_mem_kernel (clearDenominators g) S = ⊥ := by rw [nsmul_eq_zero_of_mem_kernel, comap_bot_of_leftInverse hs', inf_bot_eq]
+  have hKernelEq : nsmul_eq_zero_of_mem_kernel (clearDenominators g) S = ⊥ := by rw [nsmul_eq_zero_of_mem_kernel, comap_bot_of_leftInverse hs', inf_bot_eq]
   have hlg : FiniteRankModel.size2 (M := A.M) (S.map g) = FiniteRankModel.size2 S := by
     rw [FiniteRankModel.dim_eq_map_add_ker g S, comap_bot_of_leftInverse hs, inf_bot_eq, FiniteRankModel.dim_bot, add_zero]
   have := d.commutant_bound_of_pow_sub (clearDenominators g) S hS inj
   have := rowLogCost_le_sizeLogCost (clearDenominators g)
   have := mul_le_mul_of_nonneg_left (log_cleared_size_le_log_denominator hg) (FiniteRankModel.dim_nonneg S)
-  rw [DegreeTheory.rationalVolume, DegreeTheory.volume3, hKer, d.deg_bot, hlg]
+  rw [DegreeTheory.rationalVolume, DegreeTheory.volume3, hKernelEq, d.deg_bot, hlg]
   linarith
 
 theorem height_fst_le [DecidableEq ι] {X : A.M.Sub (ι ⊕ ι')} (hX : A.Generated X) :
@@ -150,14 +150,14 @@ theorem height_fst_le [DecidableEq ι] {X : A.M.Sub (ι ⊕ ι')} (hX : A.Genera
   have hMapEqSumElim : ∀ x : ι' → A.M.W, act2 A.M.W (intMatrixCast ℚ (inclRight ι ι')) x = Sum.elim (0 : ι → A.M.W) x := fun x => by
     classical
     ext (i | k) <;> simp [arithmeticAction_apply, inclRight]
-  have hKer : nsmul_eq_zero_of_mem_kernel (projLeft ι ι') X = blockSum2 ⊥ (flat X) := ext2 fun x => by
+  have hKernelEq : nsmul_eq_zero_of_mem_kernel (projLeft ι ι') X = blockSum2 ⊥ (flat X) := ext2 fun x => by
     simp only [nsmul_eq_zero_of_mem_kernel, cast, mem_inf2, mem_comap2, mem_prod2, mem_bot2, arithmeticAction_fromCols, arithmeticAction_one_apply, arithmeticAction_zero_apply, add_zero, hMapEqSumElim]
     rw [and_comm]
     refine and_congr_right fun h => ?_
     rw [← h, sum_elim_restrict_eq]
   have := d.cut X hX
   have := mul_log_two_le_sizeLogCost (Fintype.card (ι ⊕ ι'))
-  rw [← cast, d.rationalVolume_intMatrixCast hX, DegreeTheory.volume3, hKer, d.blockSum _ _ generated_bot (generated_comap _ hX), d.deg_bot,
+  rw [← cast, d.rationalVolume_intMatrixCast hX, DegreeTheory.volume3, hKernelEq, d.blockSum _ _ generated_bot (generated_comap _ hX), d.deg_bot,
     ← Fintype.card_sum]
   linarith
 
@@ -202,13 +202,13 @@ theorem rationalVolume_fromCols_zero_left (hS : A.Generated S) (hS' : A.Generate
     d.rationalVolume (blockSum2 S S') (fromCols (0 : Matrix κ ι ℚ) t') = d.rationalVolume S' t' := by
   classical
   have := d.rationalVolume_mul_add_kernel (generated_direct_sum hS hS') t' (fromCols (0 : Matrix ι' ι ℚ) 1)
-  have hKer : blockSum2 S S' ⊓ SubmoduleModel.Sub.comap2 (fromCols (0 : Matrix κ ι ℚ) t') ⊥ = blockSum2 S (S' ⊓ SubmoduleModel.Sub.comap2 t' ⊥) :=
+  have hKernelEq : blockSum2 S S' ⊓ SubmoduleModel.Sub.comap2 (fromCols (0 : Matrix κ ι ℚ) t') ⊥ = blockSum2 S (S' ⊓ SubmoduleModel.Sub.comap2 t' ⊥) :=
     ext2 fun x => by
       simp only [mem_inf2, mem_comap2, mem_prod2, arithmeticAction_fromCols, arithmeticAction_zero_apply, zero_add, and_assoc]
   have hMapEq12 : (blockSum2 S S').map (fromCols (0 : Matrix ι' ι ℚ) 1) = S' := by
     rw [map_blockSum_fromCols, SubmoduleModel.Sub.map_one2, sup_eq_right]
     exact map_le_iff_le_comap3.2 (by rw [comap_zero2]; exact le_top)
-  rwa [mul_fromCols, Matrix.mul_zero, Matrix.mul_one, hKer, hMapEq12, rationalVolume_directSum_snd d hS hS',
+  rwa [mul_fromCols, Matrix.mul_zero, Matrix.mul_one, hKernelEq, hMapEq12, rationalVolume_directSum_snd d hS hS',
     rationalVolume_directSum_snd d hS (generated_inf_kernel hS' _), add_zero, zero_add] at this
 
 theorem rationalVolume_fromRows_zero_bottom (hS : A.Generated S) (t : Matrix κ ι ℚ) :

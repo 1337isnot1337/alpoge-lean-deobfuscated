@@ -67,8 +67,8 @@ theorem defect_bound_on_basis {G : EquivariantFiltrationPair a} (h : Q.HasDefect
   · exact h.1
   have fix : Equiv.swap 1 i 0 = 0 := Equiv.swap_apply_of_ne_of_ne zero_ne_one hi.symm
   have hDimIff := (mapFiltration_cancelsOnSteps_iff (a.hom (swapCoords p 1 i)) (a.size2 _ Unit)).2 h.2
-  rw [← GroupAction2.toFiltration3, ← GroupAction2.toFiltration3, ← GroupAction2.toFiltration3, G.actionEqLeft _ _ (e_ne_zero2 0), G.actionEq _ _ (admissible_coordForm 0),
-    Q.actionEqLeft _ _ (e_ne_zero2 1)] at hDimIff
+  rw [← GroupAction2.toFiltration3, ← GroupAction2.toFiltration3, ← GroupAction2.toFiltration3, G.F_equivariant _ _ (e_ne_zero2 0), G.G_equivariant _ _ (admissible_coordForm 0),
+    Q.F_equivariant _ _ (e_ne_zero2 1)] at hDimIff
   have form : dualAction (swapCoords p 1 i) (coordForm2 p 0) = coordForm2 p 0 := by rw [swapCoords, dualAction_ofFinitaryPerm_coordForm, fix]
   rw [dualAction] at form
   rwa [form, swapCoords, ofFinitaryPerm_e, ofFinitaryPerm_e, fix, Equiv.swap_apply_left] at hDimIff

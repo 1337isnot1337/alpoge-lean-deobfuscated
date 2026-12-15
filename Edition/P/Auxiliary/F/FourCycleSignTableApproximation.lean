@@ -19,8 +19,8 @@ variable {X Y R A B A' B' : Type}
 def fourCycleIndicator [DecidableEq X] (x : Fin 4 → X) : ℤ := if x 0 = x 2 ∧ x 1 = x 3 then 1 else 0
 
 def cycleContraction [Fintype A] [Fintype B] (T : Fin 4 → X → A → B → SignType) (x : Fin 4 → X) : ℤ :=
-  ∑ hV01, ∑ i₂₃, ∑ hIndexThree, ∑ indexPair, (T 0 (x 0) hV01 hIndexThree : ℤ) * (T 1 (x 1) hV01 indexPair : ℤ) *
-    (T 2 (x 2) i₂₃ indexPair : ℤ) * (T 3 (x 3) i₂₃ hIndexThree : ℤ)
+  ∑ hV01, ∑ i₂₃, ∑ cellThree, ∑ cellTwo, (T 0 (x 0) hV01 cellThree : ℤ) * (T 1 (x 1) hV01 cellTwo : ℤ) *
+    (T 2 (x 2) i₂₃ cellTwo : ℤ) * (T 3 (x 3) i₂₃ cellThree : ℤ)
 
 theorem eval_eq_table_div_pow {N : ℕ} (t : SignTable N) (x : Fin 4 → Fin (2 ^ N)) :
     t.value2 x = cycleContraction t.table x / 2 ^ t.h := by

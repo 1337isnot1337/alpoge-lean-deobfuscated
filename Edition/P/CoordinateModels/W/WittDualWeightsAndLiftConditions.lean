@@ -52,7 +52,7 @@ structure WittDualityData [Fintype ι] (π : ∀ N : ℝ, CoordPolynomial K dep 
   surj : ∀ N : ℝ, N ≤ p → Function.Surjective (π N)
   ker : ∀ N : ℝ, N ≤ p → LinearMap.ker (π N) = dualWeightGE p dep K 1 N
   aeval_sum_eq_zero_iff_coeffs_eq_zero : ∀ z, constantCoeff (e z) = 1
-  hMoveBound : ∀ N : ℝ, N ≤ p → ∀ z (T : Finset ι) (θ : ℝ),
+  projMap2 : ∀ N : ℝ, N ≤ p → ∀ z (T : Finset ι) (θ : ℝ),
     ((dualWeightLE p dep K (indicatorWeight2 T) θ).map (LinearMap.mulLeft K (e z))).map (π N) =
       truncatedAnnihilator p dep K N (translatedWeightAbove dep K (integerWittPoint p K z) (indicatorWeight2 T) θ)
   eventually_low_gap_top : ∀ N : ℝ, N ≤ p → ∀ τ : ι → ℝ, (∀ l, 0 ≤ τ l) → ∀ γ : ℝ,

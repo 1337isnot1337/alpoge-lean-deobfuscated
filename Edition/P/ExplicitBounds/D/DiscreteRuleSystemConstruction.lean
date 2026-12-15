@@ -16,7 +16,7 @@ class Size2 where
   sz : ℕ → ℕ
   hundred_le_lam : ∀ k, 100 * k ^ 3 + 24 ≤ sz k
   exists_bounded_coeffs_det_ne_zero : ℕ → ℕ → ℕ → ℕ
-  le_right : ∀ d n M, exists_bounded_coeffs_det_ne_zero d n M ≤ dimensionDepthBound d n M
+  hLe14 : ∀ d n M, exists_bounded_coeffs_det_ne_zero d n M ≤ dimensionDepthBound d n M
 
 variable [Size2]
 
@@ -28,7 +28,7 @@ def tupleGridBound (ι : Type) [Fintype ι] (n s k : ℕ) : ℕ := Size2.exists_
     (PrimeDefectBounds.gridMultiplier k s)
 def extendGridIndex {ι : Type} [Fintype ι] {n s k : ℕ} (g : ι → Fin (tupleGridBound ι n s k + 1))
     (m : ι) : Fin (PrimeDefectBounds.tupleGridBound ι n s k + 1) :=
-  (g m).castLE (Nat.succ_le_succ (Size2.le_right _ _ _))
+  (g m).castLE (Nat.succ_le_succ (Size2.hLe14 _ _ _))
 
 section tupleRuleSystem
 variable (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k : ℕ)

@@ -111,7 +111,7 @@ end
 
 open MvPolynomial
 
-def ApproximateWittAction {ι : Type} (I : Ideal (MvPolynomial ι ℂ)) {s : ℕ} (y : Fin s → MvPolynomial ι ℂ) : Prop :=
+def IsNoetherNormalization {ι : Type} (I : Ideal (MvPolynomial ι ℂ)) {s : ℕ} (y : Fin s → MvPolynomial ι ℂ) : Prop :=
   (∀ P : MvPolynomial (Fin s) ℂ, aeval y P ∈ I → P = 0) ∧
   (∀ g, ∃ Q : Polynomial (MvPolynomial (Fin s) ℂ), Q.Monic ∧ Irreducible Q ∧
     (∀ z, (∀ P ∈ I, eval z P = 0) → Q.eval₂ (eval fun j => eval z (y j)) (eval z g) = 0) ∧
@@ -131,7 +131,7 @@ theorem eval_aeval_eq_eval2 {ι κ : Type} (y : κ → MvPolynomial ι ℂ) (z :
 theorem exists_normalization_of_finite_inj {ι R : Type} [CommRing R] [IsDomain R] [Algebra ℂ R]
     (π : MvPolynomial ι ℂ →ₐ[ℂ] R) (hπ : Function.Surjective π) {s : ℕ}
     (j : MvPolynomial (Fin s) ℂ →ₐ[ℂ] R) (inj : Function.Injective j) (fin : j.Finite) :
-    ∃ y : Fin s → MvPolynomial ι ℂ, ApproximateWittAction (RingHom.ker π) y := by
+    ∃ y : Fin s → MvPolynomial ι ℂ, IsNoetherNormalization (RingHom.ker π) y := by
   choose y hy using fun i => hπ (j (X i))
   have hj : ∀ P, π (aeval y P) = j P := fun P =>
     DFunLike.congr_fun (algHom_ext (f := π.comp (aeval y)) (g := j) fun i => by simpa using hy i) P
@@ -177,7 +177,7 @@ theorem exists_normalization_of_finite_inj {ι R : Type} [CommRing R] [IsDomain 
     rw [← h2, RingHom.comp_apply, e, map_mul, h1, h0, zero_mul]
 
 theorem exists_normalization_of_prime {ι : Type} [Fintype ι] (I : Ideal (MvPolynomial ι ℂ)) [I.IsPrime] :
-    ∃ (s : ℕ) (y : Fin s → MvPolynomial ι ℂ), ApproximateWittAction I y := by
+    ∃ (s : ℕ) (y : Fin s → MvPolynomial ι ℂ), IsNoetherNormalization I y := by
   obtain ⟨s, j, inj, fin⟩ := exists_finite_inj_algHom_of_fg ℂ (MvPolynomial ι ℂ ⧸ I)
   obtain ⟨y, h⟩ := exists_normalization_of_finite_inj (Ideal.Quotient.mkₐ ℂ I) (Ideal.Quotient.mkₐ_surjective ℂ I) j inj fin
   exact ⟨s, y, by rwa [show RingHom.ker (Ideal.Quotient.mkₐ ℂ I) = I from Ideal.mk_ker] at h⟩

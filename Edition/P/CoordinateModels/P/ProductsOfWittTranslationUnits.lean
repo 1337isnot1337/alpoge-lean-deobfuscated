@@ -97,7 +97,7 @@ private theorem translationUnitProd_defect_isEigen (ξ ε : CoordinateModels.Wit
   refine isEigen_list_prod (fun β' => ?_) _
   by_cases h : β' = β
   · subst h
-    exact (approx_unitAction_iff.1 ((u β').spliceComm (ξ β') (ε β'))).1
+    exact (approx_unitAction_iff.1 ((u β').valBound2 (ξ β') (ε β'))).1
   · have hEigenCoord := fun a w => (d.sheared_gradings_cancel_of_ne h w 0).1 a
     refine (IsEigen.of_stab fun a => ?_).mono (by positivity)
     exact (((u β').related_inv _ (hEigenCoord a)).mul ((u β').related_inv _ (hEigenCoord a))).mul ((u β').stab_of_cellSplit _ (hEigenCoord a))
@@ -147,7 +147,7 @@ theorem GaussianFiltrationData.exists_eventual_translation_data (d : GaussianFil
             inv3 := orderedProd_weighted_coeff_bound (fun β ξ => ((u β).over ξ).inv2) fun β => (u β).hInvCoeffBound
             over2 := fun ξ _ => translationUnitProd_commute_sum_proj u ξ
             compat4 := translationUnitProd_map_second_cell u
-            spliceComm := fun ξ ε β a => ?_
+            valBound2 := fun ξ ε β a => ?_
             pt := fun z T a => const ▸ integer_translation_isEigen u (Nat.cast_nonneg _) z T a }⟩
   rw [const]
   exact (congrArg _ (d.roundedOppositePair_C.cell_up_fst β a)).trans_le

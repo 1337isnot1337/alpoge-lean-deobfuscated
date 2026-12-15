@@ -72,7 +72,7 @@ theorem linear_le_exp_of_large {r η : ℝ} (hη : 0 < η) {n : ℕ} (hn : 2 * r
   have h3 : 0 ≤ η * n := by positivity
   nlinarith
 
-theorem exists_pow_two_decay_bound {η C : ℝ} (hη : 0 < η) (hC : 1 ≤ C) {n : ℕ} (hnLarge : C ≤ n) (hn : (9 + 4 / η ^ 2) / η ≤ n) :
+theorem exists_pow_two_decay_bound {η C : ℝ} (hη : 0 < η) (hC : 1 ≤ C) {n : ℕ} (hCLeN3 : C ≤ n) (hn : (9 + 4 / η ^ 2) / η ≤ n) :
     ∃ a : ℕ, (a : ℝ) ≤ Real.exp (2 * (η * n)) ∧
       Real.exp (η * n) * Real.exp (Real.exp (η * n)) ^ 2 / 2 ^ a ≤ Real.exp (-(C * n + 1)) := by
   set E := Real.exp (η * n) with hE

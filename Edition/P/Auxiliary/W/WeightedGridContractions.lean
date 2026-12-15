@@ -74,12 +74,12 @@ theorem gridContraction_int_multiple (hθ : ∀ q a, θ q a = 0 ∨ θ q a = 1) 
   simp only [gridContraction, hn, hk, prod_mul_distrib, prod_pow_eq_pow_sum, Int.cast_sum, Int.cast_mul, Int.cast_prod, mul_sum,
     mul_left_comm]
 
-variable {Wi2 Wo : V → Type} [∀ v, Fintype (Wi2 v)] [∀ v, Fintype (Wo v)] {R ν : ℕ} (T : (∀ v, Wi2 v × Wo v) → ℚ)
-  (u : (V → Fin m) → (Fin ν → (∀ v, Wi2 v) × Fin R) → Fin ν → ∀ v, Wo v)
-  (θ : (V → Fin m) → (Fin ν → (∀ v, Wi2 v) × Fin R) → ℚ)
+variable {Input2 Wo : V → Type} [∀ v, Fintype (Input2 v)] [∀ v, Fintype (Wo v)] {R ν : ℕ} (T : (∀ v, Input2 v × Wo v) → ℚ)
+  (u : (V → Fin m) → (Fin ν → (∀ v, Input2 v) × Fin R) → Fin ν → ∀ v, Wo v)
+  (θ : (V → Fin m) → (Fin ν → (∀ v, Input2 v) × Fin R) → ℚ)
 
 theorem weightedContraction_eq_grid : ((gridFamily T m R).scale2 ν).weightedContraction u θ =
-    gridContraction (Ξ := fun v => Fin ν → Wi2 v × Wo v) (fun q a v i => ((a i).1 v, u q a i v)) θ fun _ => scale2 ν T := by
+    gridContraction (Ξ := fun v => Fin ν → Input2 v × Wo v) (fun q a v i => ((a i).1 v, u q a i v)) θ fun _ => scale2 ν T := by
   funext x
   refine sum_congr rfl fun z _ => congrArg _ (prod_comm.trans (prod_congr rfl fun t _ => prod_congr rfl fun i _ => ?_))
   refine congrArg T (funext fun v => ?_)
@@ -87,7 +87,7 @@ theorem weightedContraction_eq_grid : ((gridFamily T m R).scale2 ν).weightedCon
   split_ifs <;> rfl
 
 theorem weightedContraction_eq_grid_split (x) : ((gridFamily T m R).scale2 ν).weightedContraction u θ x =
-    gridContraction (Ξ := fun v => (Fin ν → Wi2 v) × (Fin ν → Wo v)) (fun q a v => (fun i => (a i).1 v, fun i => u q a i v)) θ
+    gridContraction (Ξ := fun v => (Fin ν → Input2 v) × (Fin ν → Wo v)) (fun q a v => (fun i => (a i).1 v, fun i => u q a i v)) θ
       (fun _ => pairedTensorPow ν T) fun s => (fun i => (x s i).1, fun i => (x s i).2) := by
   refine sum_congr rfl fun z _ => congrArg _ (prod_comm.trans (prod_congr rfl fun t _ => prod_congr rfl fun i _ => ?_))
   refine congrArg T (funext fun v => ?_)

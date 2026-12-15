@@ -23,8 +23,8 @@ theorem prime_power_approx_reduce {p : ℕ} [Fact p.Prime] [NeZero p] {s : Sc} {
 
 end RationalApproximation
 
-theorem rational_approximation (hPrimeBounds : PrimeParameterBounds) (hScaleBounds : ScaleBounds)
-    (hIndependent : IndependentExtension) (hSumEstimate : ShiftLevelApproximation) : RationalApproximation := by
+theorem rational_approximation (hPrimeParameterBounds : PrimeParameterBounds) (hScaleBounds : ScaleBounds)
+    (hIndependentExtension : IndependentExtension) (hShiftLevelApproximation : ShiftLevelApproximation) : RationalApproximation := by
   intro K A d C n a s _ _ _ 𝒮 Δ k j Q _ Z x v R B ς e δ b Y hA hs hOneLeK _ hj hQ hV2 hR hB hsrc hY hper
   have ok := hs.ok
   have hL : ArithmeticCore.Scales.ScaleBounds3 s := ArithmeticCore.Scales.eventually_scale_iff.1 ArithmeticCore.Scales.eventually_scale_bounds s ok
@@ -36,7 +36,7 @@ theorem rational_approximation (hPrimeBounds : PrimeParameterBounds) (hScaleBoun
   rw [ArithmeticCore.Scales.eventually_scale_iff] at hFirstApproxBound hSecondApproxBound
   have hUpEqv : ∀ p, Eqv ((Y p).up n) := fun p g E hE => (hY p).1 g _ (hE.comp (balanced_reduce hj))
   have hJ2 : s.J ≤ s.J ^ 2 := le_self_pow₀ (hL.one_le_height.trans hL.J) two_ne_zero
-  have hLamPowLeJ : s.lam ^ 138 ≤ s.J := (hL.twice_pow_le (by have := K.hBeGe; omega)).trans ok.2.2.1
+  have hLamPowLeJ : s.lam ^ 138 ≤ s.J := (hL.twice_pow_le (by have := K.be_lower_bound; omega)).trans ok.2.2.1
   have h3 : R + s.lam * encoding_of_combined_input s ^ 2 + 2 ≤ s.lam ^ 3 := by
     linarith [hL.hundred_mul_lam_mul_t_sq_le_lam_sq, hL.hundred_mul_lam_pow_le_of_lt (show 2 < 3 by omega), hL.one_le_lam_pow 2]
   have hti : s.invLambdaPow 3 ≤ s.invLambdaPow 1 := hL.exceptionRate_antitone (by omega)
@@ -44,15 +44,15 @@ theorem rational_approximation (hPrimeBounds : PrimeParameterBounds) (hScaleBoun
   have key : ∀ V, SizeParams s n 10 V → (∀ ω, |(V ω : ℝ)| ≤ s.budget n 10 k) →
       ∃ u, IsRat d u (R + s.lam * encoding_of_combined_input s ^ 2 + 2) (B + s.lam ^ 138) ∧
         ArithmeticCore.Scales.GoodApprox 𝒮 (ς + 2 * s.invLambdaPow 1) (e + δ + 4) u (fun p => (Y p).up n) V := by
-    intro V hMemAll hV
+    intro V hConstantCase2 hV
     rcases isEmpty_or_nonempty (PowerOfTwoConstraints 10 s.J) with hP | ⟨⟨p₀⟩⟩
     · exact ⟨v, hV2.mono (by nlinarith [mul_nonneg hL.eventually_lam_pos.le (sq_nonneg (encoding_of_combined_input s))]) (by linarith [hL.one_le_lam_pow 138]),
         ForMostGoodPrimes.mono hper (by linarith [hL.exceptionRate_pos 1]) fun p => isEmptyElim p⟩
     have hSrcLoc := (hsrc p₀).loc
-    obtain ⟨g, -, hind⟩ := hIndependent (T := fun _ : SampleDomain => ()) (FiniteProbability.indep_const_unit hSrcLoc).symm hMemAll.1
+    obtain ⟨g, -, hind⟩ := hIndependentExtension (T := fun _ : SampleDomain => ()) (FiniteProbability.indep_const_unit hSrcLoc).symm hConstantCase2.1
     set V' := rename2 g V
     have hIndepVZ : Indep V' Z := FiniteProbability.indep_of_determined_left hind fun _ _ e => congrArg Prod.fst e
-    have hVLoc : Loc V' := hMemAll.1.rename2 g
+    have hVLoc : Loc V' := hConstantCase2.1.rename2 g
     have hW : Uniform2 (shift2 (x ∘ Z) V') := nondegenerate_shift_of_indep (hsrc p₀).exists_uniform_multiplier_of_lifts (FiniteProbability.indep_of_determined_left hIndepVZ.symm fun _ _ e => congrArg x e)
     have hQCondition : ArithmeticCore.Scales.Small2 s Q := by
       have hScaleBound := (hScaleBounds hs).2.2.2.2.2.2.2
@@ -70,9 +70,9 @@ theorem rational_approximation (hPrimeBounds : PrimeParameterBounds) (hScaleBoun
     have lift : ArithmeticCore.Scales.GoodApprox 𝒮 (ς + 2 * s.invLambdaPow 1) (e + δ + 4) w (fun p => (Y p).up n) V' := by
       refine ForMostGoodPrimes.mono ((hper.conj2 hVApprox).conj2 hWApprox) (by linarith) ?_
       rintro p ⟨⟨⟨hpe, hpd⟩, hp₁⟩, hp₂⟩ E hE
-      obtain ⟨hENondeg, hSumEstimate2⟩ := RationalApproximation.prime_power_approx_reduce hj hE
-      have hSumBound := hSumEstimate ((hPrimeBounds hs) p).1 hj (hsrc p) (hY p) hpd V' hIndepVZ
-        (fun ω => by have := hV (g.1.symm ω); simp only [V', rename2, Function.comp_apply]; linarith) _ hENondeg hSumEstimate2
+      obtain ⟨hReducedApprox, hSumEstimate2⟩ := RationalApproximation.prime_power_approx_reduce hj hE
+      have hSumBound := hShiftLevelApproximation ((hPrimeParameterBounds hs) p).1 hj (hsrc p) (hY p) hpd V' hIndepVZ
+        (fun ω => by have := hV (g.1.symm ω); simp only [V', rename2, Function.comp_apply]; linarith) _ hReducedApprox hSumEstimate2
       have hPartitionSumEq : (𝒮 p).shiftIncrement (b p ⊞₂ s.lambdaNNReal • partitionValue (𝒮 p).W (shift2 (x ∘ Z) V')) =
           (𝒮 p).shiftIncrement (b p) ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) (shift2 (x ∘ Z) V') := by
         rw [ImportedHeightTransferSite.pushforward_add, ImportedHeightTransferSite.pushforward_smul, ImportedHeightTransferSite.pushforward_partitionElement _ hW.1]
@@ -94,18 +94,18 @@ theorem rational_approximation (hPrimeBounds : PrimeParameterBounds) (hScaleBoun
       simpa only [back] using lift.g hUpEqv hVLoc g⁻¹
   refine ⟨?_, key⟩
   have : NeZero (s.budget n 10 k) := ⟨by have := s.two_le_budget n 10 k; omega⟩
-  have hMemAll := (ArithmeticCore.Scales.eventually_scale_iff.1 (ArithmeticCore.Scales.eventually_sizeParams_integerLift (C₀ := 10) n le_rfl)) s ok k 0 hOneLeK
-  obtain ⟨u, hu, lift⟩ := key _ hMemAll fun ω => by
+  have hConstantCase2 := (ArithmeticCore.Scales.eventually_scale_iff.1 (ArithmeticCore.Scales.eventually_sizeParams_integerLift (C₀ := 10) n le_rfl)) s ok k 0 hOneLeK
+  obtain ⟨u, hu, lift⟩ := key _ hConstantCase2 fun ω => by
     have := ZMod.val_lt (coord2 (s.budget n 10 k) 0 ω)
     rw [lift2, abs_of_nonneg (by positivity)]
     exact_mod_cast this.le
-  choose E₀ hEZero using ArithmeticCore.Scales.eventually_scale_iff.1 ArithmeticCore.Scales.eventually_exists_prime_power_approx s ok hMemAll
+  choose E₀ hApproximation7 using ArithmeticCore.Scales.eventually_scale_iff.1 ArithmeticCore.Scales.eventually_exists_prime_power_approx s ok hConstantCase2
   have wittAdditionPullback := hcop 𝒮 u _ _ (fun p => (Y p).up n (E₀ p)) hu h3 (by linarith)
   refine (lift.conj2 wittAdditionPullback).mono (by linarith) fun p hp E hE => ?_
-  obtain ⟨hENondeg, -⟩ := RationalApproximation.prime_power_approx_reduce hj (hEZero p)
-  obtain ⟨g, rfl⟩ := conj' hENondeg.1 hE.1 fun c => (hENondeg.2 c).trans (hE.2 c).symm
-  rw [← (hY p).1 g _ hENondeg, (fixed_proj_invariant_and_fixed g _).1]
-  have := hp.1 _ (hEZero p)
+  obtain ⟨hReducedApprox, -⟩ := RationalApproximation.prime_power_approx_reduce hj (hApproximation7 p)
+  obtain ⟨g, rfl⟩ := conj' hReducedApprox.1 hE.1 fun c => (hReducedApprox.2 c).trans (hE.2 c).symm
+  rw [← (hY p).1 g _ hReducedApprox, (fixed_proj_invariant_and_fixed g _).1]
+  have := hp.1 _ (hApproximation7 p)
   have := hp.2
   linarith
 

@@ -181,7 +181,7 @@ private theorem mul_odd_pow_add_le (m : ℕ) (v x : ℝ) {δ : ℝ} (hδ : 0 < �
     _ = _ := by ring
 
 theorem integral_mul_odd_pow_add_le [IsFiniteMeasure ν] {X V : Ω → ℝ} (hX : HasAllMoments ν X) (hV : HasAllMoments ν V) {c δ : ℝ}
-    (hc : 0 ≤ c) (hδ : 0 < δ) (m : ℕ) (translatedValuation : ∀ n, ∫ ω, X ω * V ω ^ n ∂ν = 0)
+    (hc : 0 ≤ c) (hδ : 0 < δ) (m : ℕ) (hMixedMeanZero : ∀ n, ∫ ω, X ω * V ω ^ n ∂ν = 0)
     (var : ∫ ω, X ω ^ 2 * V ω ^ (2 * m) ∂ν = c * ∫ ω, V ω ^ (2 * m) ∂ν) :
     ∫ ω, X ω * (V ω + X ω) ^ (2 * m + 1) ∂ν ≤ (2 * m + 1) * ((1 + δ) ^ (2 * m) * (c * ∫ ω, (V ω + X ω) ^ (2 * m) ∂ν) +
       (1 + δ⁻¹) ^ (2 * m) * ∫ ω, X ω ^ (2 * m + 2) ∂ν) := by
@@ -192,20 +192,20 @@ theorem integral_mul_odd_pow_add_le [IsFiniteMeasure ν] {X V : Ω → ℝ} (hX 
     have := integral_mono ((hV.pow (2 * m)).integrable2.add ((i₁ (2 * m - 1)).const_mul (2 * m)))
       ((hV.add hX).pow (2 * m)).integrable2 fun ω => even_pow_tangent_le m (V ω) (X ω)
     simp only [Pi.add_apply] at this
-    rwa [integral_add (hV.pow (2 * m)).integrable2 ((i₁ _).const_mul _), integral_const_mul, translatedValuation, mul_zero,
+    rwa [integral_add (hV.pow (2 * m)).integrable2 ((i₁ _).const_mul _), integral_const_mul, hMixedMeanZero, mul_zero,
       add_zero] at this
   have i₄ : Integrable (fun ω => (2 * m + 1) * ((1 + δ) ^ (2 * m) * (X ω ^ 2 * V ω ^ (2 * m)) +
       (1 + δ⁻¹) ^ (2 * m) * X ω ^ (2 * m + 2))) ν := (i₂.add i₃).const_mul _
   have main := integral_mono (hX.mul ((hV.add hX).pow (2 * m + 1))).integrable2
     ((i₁ (2 * m + 1)).add i₄) fun ω => mul_odd_pow_add_le m (V ω) (X ω) hδ
   simp only [Pi.add_apply] at main
-  rw [integral_add (i₁ _) i₄, translatedValuation, zero_add, integral_const_mul, integral_add i₂ i₃,
+  rw [integral_add (i₁ _) i₄, hMixedMeanZero, zero_add, integral_const_mul, integral_add i₂ i₃,
     integral_const_mul, integral_const_mul, var] at main
   exact main.trans (by gcongr)
 
 theorem integral_even_pow_sum_le [IsFiniteMeasure ν] {J : Type*} [Fintype J] {X : J → Ω → ℝ} (hX : ∀ j, HasAllMoments ν (X j))
     {c : J → ℝ} (hc : ∀ j, 0 ≤ c j) {δ : ℝ} (hδ : 0 < δ) (m : ℕ)
-    (translatedValuation : ∀ j n, ∫ ω, X j ω * (∑ i, X i ω - X j ω) ^ n ∂ν = 0)
+    (hMixedMeanZero : ∀ j n, ∫ ω, X j ω * (∑ i, X i ω - X j ω) ^ n ∂ν = 0)
     (var : ∀ j, ∫ ω, X j ω ^ 2 * (∑ i, X i ω - X j ω) ^ (2 * m) ∂ν =
       c j * ∫ ω, (∑ i, X i ω - X j ω) ^ (2 * m) ∂ν) :
     ∫ ω, (∑ i, X i ω) ^ (2 * m + 2) ∂ν ≤ (2 * m + 1) * ((1 + δ) ^ (2 * m) *
@@ -217,7 +217,7 @@ theorem integral_even_pow_sum_le [IsFiniteMeasure ν] {J : Type*} [Fintype J] {X
   rw [split]
   simp only [Finset.sum_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun j _ => ?_
-  simpa only [sub_add_cancel] using integral_mul_odd_pow_add_le (hX j) (hU.sub2 (hX j)) (hc j) hδ m (translatedValuation j) (var j)
+  simpa only [sub_add_cancel] using integral_mul_odd_pow_add_le (hX j) (hU.sub2 (hX j)) (hc j) hδ m (hMixedMeanZero j) (var j)
 end HasAllMoments
 
 theorem exists_measure_of_dominated_additive {α : Type*} [MeasurableSpace α] (m : Measure α) [IsFiniteMeasure m] (q : Set α → ℝ)

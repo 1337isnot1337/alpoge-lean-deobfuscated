@@ -35,23 +35,23 @@ lemma nonneg_of_cut_nonneg_min_transitive (L : (V → V → ℝ) →ₗ[ℝ] ℝ
     (∀ u v w, min (g u v) (g v w) ≤ g u w) → 0 ≤ L fun u v => g u u + g v v - 2 * g u v := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
-  intro g hn hStepAux5 equalityExponent gt
+  intro g hn hGNonneg hGSymm gt
   rcases ({p : V × V | g p.1 p.2 ≠ 0} : Finset _).eq_empty_or_nonempty with e | e
   · have : ∀ u v, g u v = 0 := fun u v => by simpa using filter_eq_empty_iff.1 e (mem_univ (u, v))
     simp only [this, mul_zero, add_zero, sub_zero]; exact (map_zero L).ge
   obtain ⟨⟨a, b⟩, h1, h2⟩ := exists_min_image _ (fun p : V × V => g p.1 p.2) e
   simp only [mem_filter, mem_univ, true_and, Prod.forall] at h1 h2
-  have hPos14 : 0 < g a b := (hStepAux5 ..).lt_of_ne' h1
+  have hGabPos : 0 < g a b := (hGNonneg ..).lt_of_ne' h1
   have tr : ∀ {u v w}, 0 < g u v → 0 < g v w → 0 < g u w := fun p q => (lt_min p q).trans_le (gt ..)
   have ge : ∀ {u v}, 0 < g a u → 0 < g a v → g a b ≤ g u v := fun p q =>
-    h2 _ _ (tr (equalityExponent .. ▸ p) q).ne'
+    h2 _ _ (tr (hGSymm .. ▸ p) q).ne'
   have := ih _ ?_ (fun u v => g u v - if 0 < g a u ∧ 0 < g a v then g a b else 0) rfl
-    (fun u v => by split_ifs with q; exacts [sub_nonneg.2 (ge q.1 q.2), by simp [hStepAux5]])
-    (fun u v => by simp only [equalityExponent u v, and_comm]) fun u v w => by
-      have := gt u v w; have := hStepAux5 u v; have := hStepAux5 v w; have := hStepAux5 u w
+    (fun u v => by split_ifs with q; exacts [sub_nonneg.2 (ge q.1 q.2), by simp [hGNonneg]])
+    (fun u v => by simp only [hGSymm u v, and_comm]) fun u v w => by
+      have := gt u v w; have := hGNonneg u v; have := hGNonneg v w; have := hGNonneg u w
       have := @tr a u v; have := @ge u w
       by_cases 0 < g a u <;> by_cases 0 < g a v <;> by_cases 0 < g a w <;> simp [*] <;> grind
-  · refine (add_nonneg this (mul_nonneg hPos14.le (hL fun u => 0 < g a u))).trans_eq ?_
+  · refine (add_nonneg this (mul_nonneg hGabPos.le (hL fun u => 0 < g a u))).trans_eq ?_
     rw [← smul_eq_mul, ← map_smul, ← map_add]
     congr 1; ext u v
     simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]; grind
@@ -59,8 +59,8 @@ lemma nonneg_of_cut_nonneg_min_transitive (L : (V → V → ℝ) →ₗ[ℝ] ℝ
     refine card_lt_card ⟨fun p => ?_, fun q => ?_⟩
     · simp only [mem_filter, mem_univ, true_and]
       refine fun q e => q ?_
-      rw [e, if_neg fun q => (hPos14.trans_le (ge q.1 q.2)).ne' e, sub_zero]
-    · simpa [hPos14, tr hPos14 (equalityExponent .. ▸ hPos14)] using q (x := (a, b)) (by simpa using h1)
+      rw [e, if_neg fun q => (hGabPos.trans_le (ge q.1 q.2)).ne' e, sub_zero]
+    · simpa [hGabPos, tr hGabPos (hGSymm .. ▸ hGabPos)] using q (x := (a, b)) (by simpa using h1)
 
 noncomputable def ν' (T : (V → Y) → K) (U : FiniteTensor K V) : ℝ :=
   (sInf {J | IsSumOf (fun S => RatRestricts S T) J U.f} : ℕ)
@@ -130,7 +130,7 @@ theorem dualValuation (S : (V → X) → K) (T : (V → Y) → K) {t} (ht : T t 
     have a2 := sum_le_sum a1
     have a3 : 1 ≤ ε * (∑ m ∈ range (N + 1), p m) 1 := by
       rw [div_lt_iff₀ hε] at hN; nlinarith
-    have hMulLeftLe := mul_le_mul_of_nonneg_left a3 ((hp 0).nonneg2 (ofFunction T * W))
+    have hScaledBound := mul_le_mul_of_nonneg_left a3 ((hp 0).nonneg2 (ofFunction T * W))
     generalize (∑ m ∈ range (N + 1), p m) 1 = B at *
     simp only [Finset.sum_apply]
     rw [sum_range_succ', sum_range_succ, mul_add, mul_sum]

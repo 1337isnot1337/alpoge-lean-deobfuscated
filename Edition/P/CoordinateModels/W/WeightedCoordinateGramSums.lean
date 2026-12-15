@@ -17,11 +17,11 @@ open MetricCone PrimeCoordinates
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {D : WeightedSupportSystem W} {γ γ' : ℝ → ℝ≥0}
 
 theorem finite_bddAbove (h : isWindowWeight p γ) : ∃ lam : ℝ≥0, ∀ μ, γ μ ≤ lam := by
-  obtain ⟨lam, hLamBound⟩ := h.1.exists_uniform_bound
+  obtain ⟨lam, hLamLowerBound⟩ := h.1.exists_uniform_bound
   refine ⟨lam, fun μ => ?_⟩
   by_cases hμ : μ ∈ admissibleWindow p
   · have pos : (0 : ℝ) ≤ p := Nat.cast_nonneg p
-    exact hLamBound μ ⟨by linarith [hμ.1], by linarith [hμ.2, hμ.1]⟩
+    exact hLamLowerBound μ ⟨by linarith [hμ.1], by linarith [hμ.2, hμ.1]⟩
   · exact (h.2 μ hμ).trans_le zero_le
 
 theorem zero_shift_invariant_finset_sum {Γ Δ σ : Type} [Fintype Γ] [AddCommGroup Γ] {x : (SampleDomain → Γ) → W.M.F} {Z : SampleDomain → Δ} {y : W.M.F}
@@ -96,8 +96,8 @@ theorem shift_invariant_dvd_coordinate (hγ : isWindowWeight p γ) (hj : ∀ l, 
 theorem linear_combination_gram_lower_bound (hγ : isWindowWeight p γ) (hj : ∀ l, j l ≤ n) (hi : i ≤ n) {c : σ → ZMod (p ^ n)}
     (hc : ∀ l, (p : ZMod (p ^ n)) ^ (i - j l) ∣ c l) (hA : Uniform2 fun ω => ∑ l, c l * Z l ω) :
     i * logInner p γ γ ≤ pairing2 (S.G γ n i fun ω => ∑ l, c l * Z l ω) (coneSum Finset.univ fun l => S.G γ n (j l) (Z l)) := by
-  obtain ⟨lam, hLamBound⟩ := finite_bddAbove hγ
-  have key := gram_lower_of_approx_shift (S.up_symmetric hγ hi) (S.generator_le_smul_partition hγ hLamBound hi) hDataZ.1 (f := fun z => ∑ l, c l * z l) hA
+  obtain ⟨lam, hLamLowerBound⟩ := finite_bddAbove hγ
+  have key := gram_lower_of_approx_shift (S.up_symmetric hγ hi) (S.generator_le_smul_partition hγ hLamLowerBound hi) hDataZ.1 (f := fun z => ∑ l, c l * z l) hA
     (weighted_box_sum_polar_and_fixed S hDataZ hγ hj).2 (zero_shift_invariant_finset_sum fun l _ => shift_invariant_dvd_coordinate S hDataZ hγ hj hi l (hc l))
   have norm := S.gram _ _ _ _ _ _ hγ hγ hi hi hA
   rw [min_self, inner_self] at norm

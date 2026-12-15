@@ -23,7 +23,7 @@ theorem SL2GradedModel.supportFiltration_eval_shift (S : SL2GradedModel M) {m : 
     (l : Fin k → OnePoint K) (n : Fin k → ℕ) (hg : ∀ v, D.g v = chartMatrix (b v : OnePoint K)) (hg' : D'.g = D.g)
     (hy : ∀ v a, S.BoundedTensorSublattice ((D.z v).step a)) (hz : ∀ v, D'.z v = ((2 * n v : ℕ) : ℝ≥0) • S.pointFiltration (l v) ⊞₂ D.z v)
     {f g : K[X]} (hfg : IsCoprime f g)
-    (hLocal3 : ∀ f' g', IsCoprime f' g' → pairScore (fun v => 2 * n v) Finset.univ (fun v => (b v : OnePoint K)) l f' g' ≤
+    (hCoprimeBound : ∀ f' g', IsCoprime f' g' → pairScore (fun v => 2 * n v) Finset.univ (fun v => (b v : OnePoint K)) l f' g' ≤
       pairScore (fun v => 2 * n v) Finset.univ (fun v => (b v : OnePoint K)) l f g) (s : K) :
     D'.supportFiltration.eval2 (s, 1) = ((pairScore (fun v => 2 * n v) Finset.univ (fun v => (b v : OnePoint K)) l f g).toNat : ℝ≥0) •
       S.pointFiltration (projectivePairEval f g s) ⊞₂ D.supportFiltration.eval2 (s, 1) := by
@@ -40,7 +40,7 @@ theorem SL2GradedModel.supportFiltration_eval_shift (S : SL2GradedModel M) {m : 
       by_contra! h₀
       rw [h₀.1, h₀.2, RationalSections.finiteVanishingProduct_eq_nodePoly_sq, zero_mul, zero_mul, sub_zero] at hd
       exact mul_ne_zero (RationalSections.nodePoly_ne_zero b n) (RationalSections.nodePoly_ne_zero b n) hd.symm
-    have hPrimePairEstimate := hLocal3 f' g' hc
+    have hPrimePairEstimate := hCoprimeBound f' g' hc
     rw [(pairScore_dichotomy hb hG h h' hd hc).1 hPairPrimeSpec] at hPrimePairEstimate
     have low := hPairSpec.2 growthLabelVertex
     obtain rfl : G = 0 := by omega

@@ -21,7 +21,7 @@ open ArithmeticModel LocalModels
 theorem eventually_error_le_mul_scale {n H m : ℕ} (hn : n ≤ 4 * m ^ 2) (hm : 1 ≤ m) (hH : 1 ≤ H) :
     sizeLogCost n ≤ 12 * m ^ 2 * Real.log (2 * H * m) := by
   have hm' : (1 : ℝ) ≤ m := Nat.one_le_cast.2 hm
-  have hHReal : (1 : ℝ) ≤ H := Nat.one_le_cast.2 hH
+  have hOneLeH3 : (1 : ℝ) ≤ H := Nat.one_le_cast.2 hH
   have hTwoMLe : (2 * m : ℝ) ≤ 2 * H * m := by nlinarith
   have log : Real.log (2 * (4 * m ^ 2 : ℕ)) ≤ 3 * Real.log (2 * H * m) := by
     rw [show (3 : ℝ) = (3 : ℕ) by norm_num, ← Real.log_pow]
@@ -40,7 +40,7 @@ theorem degree_factor_le_exp_log_sq {j R H : ℕ} (hj : j < 2 * R) (hH : 1 ≤ H
         transferCost (j + 1 + (j + 1 + 2 * R)) (j + 1 + 2 * R) ((2 * H) ^ (2 * R)) +
         transferCost (j + 1 + (j + 1 + 2 * R)) (j + 1) 1 + transferCost (j + 1) 1 ((max p.1.natAbs p.2.natAbs : ℕ) ^ j) ≤
       104 * (R + 1) ^ 2 * Real.log (2 * H * (R + 1)) + 2 * (R + 1) * ht p := by
-  have hHReal : (1 : ℝ) ≤ H := Nat.one_le_cast.2 hH
+  have hOneLeH3 : (1 : ℝ) ≤ H := Nat.one_le_cast.2 hH
   have hR : (0 : ℝ) ≤ R := Nat.cast_nonneg R
   have hj' : (j : ℝ) + 1 ≤ 2 * R := by exact_mod_cast hj
   have hTermBound : ∀ n ≤ 4 * (R + 1) ^ 2, sizeLogCost n ≤ 12 * (R + 1) ^ 2 * Real.log (2 * H * (R + 1)) := fun n hn => by

@@ -66,9 +66,9 @@ open SingleCoordinate
 
 theorem factor_membership : FactorMembershipStep := by
   classical
-  intro growthLabelVertex hWeight p _ K _ r m N G k v e g P hk hP hv hg
-  obtain ⟨ψ, hPsiX, hPsiDegree, hPolyAux⟩ := growthLabelVertex p K r m v e
-  obtain ⟨hDegreeOne, hDegreeAux⟩ := hWeight p K r m
+  intro hCoordinateSubstitution hSubstitutionWeights p _ K _ r m N G k v e g P hk hP hJetVanishing hg
+  obtain ⟨ψ, hPsiX, hPsiDegree, hEmbeddingIdentity⟩ := hCoordinateSubstitution p K r m v e
+  obtain ⟨hJetWeight, hRelationWeight⟩ := hSubstitutionWeights p K r m
   have hp : (0 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
   have hN : (0 : ℝ) ≤ N := Nat.cast_nonneg N
   have hr : (0 : ℝ) ≤ r := Nat.cast_nonneg r
@@ -90,16 +90,16 @@ theorem factor_membership : FactorMembershipStep := by
       Q ∈ weightAtMost p _ K 1 γ' := fun h hγ => mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 h a ha).trans hγ
   have hI0 : ∀ I : WittMultiIndex (constantDepth 2 (m + 1)), 0 ≤ indexWeight p 1 I := fun I => indexWeight_nonneg
       (fun _ => zero_le_one) I
-  rw [hPolyAux P, ev_add_taylor _ _ P (subset_refl _)]
+  rw [hEmbeddingIdentity P, ev_add_taylor _ _ P (subset_refl _)]
   refine Submodule.sum_mem _ fun I _ => ?_
   rw [← ev_map_eq ψ, ev_single_eq (![0, 1, 0] v) v (evaluatedWittTriple p K r m)]
-  have hDMem : D p K I P ∈ weightAtMost p _ K 1 N :=
+  have hDerivativeWeight : D p K I P ∈ weightAtMost p _ K 1 N :=
     mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 (deriv_mem_weightedDegLe I hP) a ha).trans (by linarith [hI0 I])
-  have hDegreeBound := hDegreeOne v ((e : ℕ) + 1) N (D p K I P) hN hDMem
+  have hJetDerivativeWeight := hJetWeight v ((e : ℕ) + 1) N (D p K I P) hN hDerivativeWeight
   have hMonomial := singleCoordHom_monomial_mem_homog (K := K) p (![0, 1, 0] v) v I
   by_cases h1 : 1 ≤ indexWeight p 1 I
   · by_cases hIN : indexWeight p 1 I ≤ N
-    · have hEvMem : ev K _ (evaluatedWittTriple p K r m) (singleCoordHom m (![0, 1, 0] v) v (monomial I 1)) ∈
+    · have hEvalInRelationSpace : ev K _ (evaluatedWittTriple p K r m) (singleCoordHom m (![0, 1, 0] v) v (monomial I 1)) ∈
           relationSpace p K (m + 1) k (evaluatedWittTriple p K r m) := by
         refine Submodule.mem_map_of_mem (f := (ev K _ (evaluatedWittTriple p K r m)).toLinearMap) ⟨?_, ?_⟩
         · exact mem_weightedDegGeOne.2 fun a ha => (mem_exactWeight_iff.1 hMonomial a ha).symm ▸ h1
@@ -107,8 +107,8 @@ theorem factor_membership : FactorMembershipStep := by
           rw [mem_exactWeight_iff.1 hMonomial a ha]
           linarith
       rw [mul_comm (ψ _) _]
-      exact Submodule.mul_mem_mul (Submodule.mem_sup_right hEvMem)
-        (mono (hPsiDegree _ _ (by positivity) hDegreeBound) (by nlinarith))
+      exact Submodule.mul_mem_mul (Submodule.mem_sup_right hEvalInRelationSpace)
+        (mono (hPsiDegree _ _ (by positivity) hJetDerivativeWeight) (by nlinarith))
     · have hz : D p K I P = 0 := by
         by_contra hNonzero
         obtain ⟨a, ha⟩ := support_nonempty.2 hNonzero
@@ -121,7 +121,7 @@ theorem factor_membership : FactorMembershipStep := by
         p ^ m * G ≤ a (parameterCoord m) := by
       intro a ha
       have h2 : g - ((((e : ℕ) + 1 : ℕ) : ℝ) + m + 1) * indexWeight p 1 I ≤ (a (parameterCoord m) : ℝ) / (p : ℝ) ^ m :=
-        mem_vanishingConditions_iff.1 hv I ha
+        mem_vanishingConditions_iff.1 hJetVanishing I ha
       rw [le_div_iff₀ (by positivity)] at h2
       have h3 : (G : ℝ) ≤ g - ((((e : ℕ) + 1 : ℕ) : ℝ) + m + 1) * indexWeight p 1 I := by
         push_cast at hg ⊢
@@ -137,19 +137,19 @@ theorem factor_membership : FactorMembershipStep := by
           (ev K _ (localJetTuple p K m v ((e : ℕ) + 1)) (D p K I P)).support := by
         rw [hR, mem_support_iff, X_pow_eq_monomial, coeff_monomial_mul, one_mul]
         exact mem_support_iff.1 hb
-      have h5 := mem_weightAtMost_iff.1 hDegreeBound _ hs
+      have h5 := mem_weightAtMost_iff.1 hJetDerivativeWeight _ hs
       rw [multiIndexWeight_add] at h5
       linarith [indexWeight_nonneg (p := p) (dep := constantDepth 3 (m + 1)) (ω := 1) (fun _ => zero_le_one)
         (Finsupp.single (parameterCoord m) (p ^ m * G))]
-    have hEvMem2 : ev K _ (evaluatedWittTriple p K r m) (singleCoordHom m (![0, 1, 0] v) v (monomial I 1)) ∈
+    have hEvalWeightBound : ev K _ (evaluatedWittTriple p K r m) (singleCoordHom m (![0, 1, 0] v) v (monomial I 1)) ∈
         weightAtMost p _ K 1 (((r : ℝ) ^ 2 + 1) * 1) :=
-      hDegreeAux 1 _ zero_le_one (mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 hMonomial a ha).le.trans h1.le)
+      hRelationWeight 1 _ zero_le_one (mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 hMonomial a ha).le.trans h1.le)
     have hU : transferMap p (fun _ : PointIndex r => m + 1) K (X (.inr (.inr (v, e)))) ^ G =
         X ⟨(.inr (.inr (v, e)), 0), Nat.succ_pos m⟩ ^ (p ^ m * G) := by
       rw [pow_mul, transferMap, aeval_X]
       simp [wittVariables, WittVector.coeff_mk]
     rw [hR, map_mul, map_pow, hPsiX, ← hU, mul_assoc]
     exact Submodule.mul_mem_mul (Submodule.mem_sup_left (Submodule.mem_span_singleton_self _))
-      (mono (mul_mem_weightAtMost (hPsiDegree _ R (by positivity) hRMem) hEvMem2) hbound)
+      (mono (mul_mem_weightAtMost (hPsiDegree _ R (by positivity) hRMem) hEvalWeightBound) hbound)
 
 end ArithBounds.Abc.TwoStageMethod

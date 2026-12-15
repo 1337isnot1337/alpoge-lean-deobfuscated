@@ -66,16 +66,16 @@ theorem isFiltration_truncated {s : ℝ → L} (anti : Antitone s) (left : ∀ a
   have low : ∀ a ≤ -R, t a = ⊤ := fun a ha => by simp [ht, ha]
   have high : ∀ a > R, t a = ⊥ := fun a ha => by simp [ht, ha.not_ge, show ¬a ≤ -R by linarith]
   have mid : ∀ a, -R < a → a ≤ R → t a = s a := fun a h₁ h₂ => by simp [ht, h₁.not_ge, h₂]
-  have hAnti : Antitone t := fun a b hab => by
+  have hAntitone6 : Antitone t := fun a b hab => by
     rcases le_or_gt a (-R) with h₁ | h₁
     · rw [low a h₁]; exact le_top
     rcases le_or_gt b R with h₂ | h₂
     · rw [mid a h₁ (hab.trans h₂), mid b (h₁.trans_le hab) h₂]; exact anti hab
     · rw [high b h₂]; exact bot_le
   rw [← ht]
-  refine ⟨hAnti, fun a => le_antisymm (le_iInf₂ fun b hb => hAnti (le_of_lt hb)) ?_,
+  refine ⟨hAntitone6, fun a => le_antisymm (le_iInf₂ fun b hb => hAntitone6 (le_of_lt hb)) ?_,
     top_le_iff.1 (le_iSup_of_le (-R) (low _ le_rfl).ge), le_bot_iff.1 (iInf_le_of_le (R + 1) (high _ (by simp)).le),
-    (integrable_moments hAnti low high).1, (integrable_moments hAnti low high).2⟩
+    (integrable_moments hAntitone6 low high).1, (integrable_moments hAntitone6 low high).2⟩
   rcases le_or_gt a (-R) with h₁ | h₁
   · rw [low a h₁]; exact le_top
   rcases le_or_gt a R with h₂ | h₂
@@ -207,7 +207,7 @@ theorem deg_le_gram_indicator {S : L} (hS : S ∈ P) : d S ≤ pairing2 (indicat
     have h₄ : d (S ⊓ h.step n) ≤ |B| * √(val (h.step n)) := (hB _ (mem n)).trans (mul_le_mul (le_abs_self B)
       (Real.sqrt_le_sqrt (val_mono inf_le_right)) (Real.sqrt_nonneg _) (abs_nonneg B))
     have h₅ := mul_nonneg hn (val_nonneg (S ⊓ h.step n))
-    have hAnti : Antitone fun b : ℝ => if b ≤ 0 then val S else 0 := fun a b e => by
+    have hAntitone6 : Antitone fun b : ℝ => if b ≤ 0 then val S else 0 := fun a b e => by
       dsimp only
       split_ifs with hb ha ha
       exacts [le_rfl, absurd (e.trans hb) ha, val_nonneg S, le_rfl]
@@ -218,7 +218,7 @@ theorem deg_le_gram_indicator {S : L} (hS : S ∈ P) : d S ≤ pairing2 (indicat
         min_eq_right hn, setIntegral_const, Real.volume_real_Ioc_of_le (by linarith), smul_eq_mul]
       ring
     rw [eq_sub_of_add_eq (ValuedLattice.val_sup_add_val_inf2 S (h.step (-n)))] at h₃
-    rw [intervalIntegral.integral_sub anti.intervalIntegrable hAnti.intervalIntegrable, h₆]
+    rw [intervalIntegral.integral_sub anti.intervalIntegrable hAntitone6.intervalIntegrable, h₆]
     linarith
   have lim := (((tendsto_val_step_atTop h).sqrt).const_mul |B|).add (intervalIntegral_tendsto_integral
     (integrable_centered_val_inf_step S h) (tendsto_neg_atTop_atBot.comp (tendsto_natCast_atTop_atTop (R := ℝ)))

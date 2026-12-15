@@ -27,29 +27,29 @@ theorem exists_invariant_center_of_bounded {S : Set X} (ne : S.Nonempty) {x : X}
     exact pow_le_pow_left₀ dist_nonneg ((dist_triangle _ x y).trans (by linarith [h s s.2])) 2⟩
   have hle : ∀ y c, f y ≤ c ↔ ∀ s ∈ S, dist s y ^ 2 ≤ c := fun y c =>
     (ciSup_le_iff (hbdd y)).trans Subtype.forall
-  have hControl4 : ∀ y, ∀ s ∈ S, dist s y ^ 2 ≤ f y := fun y => (hle y _).1 le_rfl
+  have hDistSq : ∀ y, ∀ s ∈ S, dist s y ^ 2 ≤ f y := fun y => (hle y _).1 le_rfl
   have hconv : IsUniformlyConvex f := fun y z t ht => (hle _ _).2 fun s hs => (dist_sq_interp_le y z s ht).trans (by
-    linarith [mul_le_mul_of_nonneg_left (hControl4 y s hs) (sub_nonneg.2 ht.2),
-      mul_le_mul_of_nonneg_left (hControl4 z s hs) ht.1])
+    linarith [mul_le_mul_of_nonneg_left (hDistSq y s hs) (sub_nonneg.2 ht.2),
+      mul_le_mul_of_nonneg_left (hDistSq z s hs) ht.1])
   have hl : ∀ c, IsClosed {y | f y ≤ c} := fun c => by
     simp only [hle, Set.ofPred_forall]
     exact isClosed_iInter fun s => isClosed_iInter fun _ => isClosed_le (by fun_prop) continuous_const
   obtain ⟨s₀, hs₀⟩ := ne
-  obtain ⟨c, -, hc⟩ := hconv.exists_strict_minimizer ClosedConvexSet.univ2 hl fun y => (sq_nonneg _).trans (hControl4 y s₀ hs₀)
+  obtain ⟨c, -, hc⟩ := hconv.exists_strict_minimizer ClosedConvexSet.univ2 hl fun y => (sq_nonneg _).trans (hDistSq y s₀ hs₀)
   have huniq : ∀ y, f y ≤ f c → y = c := fun y hy =>
     (eq_of_dist_sq_nonpos (by linarith [hc y trivial])).symm
   refine ⟨c, fun s hs => ?_, fun e he => huniq _ ((hle _ _).2 fun s hs => ?_), fun K hK hSK => ?_⟩
   · have hx : f x ≤ r ^ 2 := (hle _ _).2 fun s hs => pow_le_pow_left₀ dist_nonneg (h s hs) 2
     refine (pow_le_pow_iff_left₀ dist_nonneg (dist_nonneg.trans (h s hs)) two_ne_zero).1 ?_
-    linarith [hControl4 c s hs, hc x trivial, sq_nonneg (dist c x)]
+    linarith [hDistSq c s hs, hc x trivial, sq_nonneg (dist c x)]
   · rw [← he] at hs
     obtain ⟨s', hs', rfl⟩ := hs
     rw [e.dist_eq]
-    exact hControl4 c s' hs'
+    exact hDistSq c s' hs'
   · have hp : proj K c = c := huniq _ ((hle _ _).2 fun s hs => by
       have := (proj_mem_and_pythagorean hK c).2 s (hSK hs)
       rw [dist_comm c s, dist_comm (proj K c) s] at this
-      linarith [hControl4 c s hs, sq_nonneg (dist c (proj K c))])
+      linarith [hDistSq c s hs, sq_nonneg (dist c (proj K c))])
     rw [← hp]
     exact proj_mem hK c
 

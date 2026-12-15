@@ -199,16 +199,16 @@ theorem exists_common_cancellation_set {σ : Type} [Fintype σ] [DecidableEq σ]
   exact ⟨𝒦, h₁, fun γ α hγ => h₂ (⟨γ, hγ⟩, α), fun γ α hγ => h₃ (⟨γ, hγ⟩, α)⟩
 private def pull (B' : TransportedFamily p M') (𝒦 : Set (M.F × M'.F)) (g : finitaryGL p) : Set (B.M₀.F × B'.M₀.F) :=
   {x | (FiniteRankModel.mapFiltration B.φ (B.size2 Unit) (B.a.toFiltration3 1 x.1), FiniteRankModel.mapFiltration B'.φ (B'.size2 Unit) (B'.a.toFiltration3 g x.2)) ∈ 𝒦}
-private theorem pull_isPairCone (B' : TransportedFamily p M') {𝒦 : Set (M.F × M'.F)} (hKValid : IsPairedFibreCone 𝒦) (g : finitaryGL p) :
-    IsPairCone p (B.pull B' 𝒦 g) := (hKValid.toPairCone.comap2 B.φ (B.size2 Unit) B'.φ (B'.size2 Unit)).act2 1 g
+private theorem pull_isPairCone (B' : TransportedFamily p M') {𝒦 : Set (M.F × M'.F)} (hClosed16 : IsPairedFibreCone 𝒦) (g : finitaryGL p) :
+    IsPairCone p (B.pull B' 𝒦 g) := (hClosed16.toPairCone.comap2 B.φ (B.size2 Unit) B'.φ (B'.size2 Unit)).act2 1 g
 private theorem F_mem_pull_iff (B' : TransportedFamily p M') {𝒦 : Set (M.F × M'.F)} (g : finitaryGL p) {γ} (hγ : isAdmissibleWeight p γ) {d}
     (hd : d ≠ 0) : ((B.B.weight3 hγ.toWeight2).F d, (B'.B.weight3 hγ.toWeight2).F d) ∈ B.pull B' 𝒦 g ↔
       (B.F γ d, B'.F γ (g.1 d)) ∈ 𝒦 := by
-  simp only [pull, Set.mem_ofPred_eq, GroupAction2.act_one, EquivariantFiltrationPair.actionEqLeft _ g d hd, F_eq_of_admissible _ hγ]
+  simp only [pull, Set.mem_ofPred_eq, GroupAction2.act_one, EquivariantFiltrationPair.F_equivariant _ g d hd, F_eq_of_admissible _ hγ]
 private theorem H_mem_pull_iff (B' : TransportedFamily p M') {𝒦 : Set (M.F × M'.F)} (g : finitaryGL p) {γ} (hγ : isAdmissibleWeight p γ) {φ}
     (hφ : IsAdmissibleForm p φ) : ((B.B.weight3 hγ.toWeight2).H φ, (B'.B.weight3 hγ.toWeight2).H φ) ∈ B.pull B' 𝒦 g ↔
       (B.H γ φ, B'.H γ (dualAction g φ)) ∈ 𝒦 := by
-  simp only [pull, Set.mem_ofPred_eq, GroupAction2.act_one, EquivariantFiltrationPair.actionEq _ g φ hφ, H_eq_of_admissible _ hγ]
+  simp only [pull, Set.mem_ofPred_eq, GroupAction2.act_one, EquivariantFiltrationPair.G_equivariant _ g φ hφ, H_eq_of_admissible _ hγ]
 private theorem base_F_mem_pull (B' : TransportedFamily p M') {𝒦 : Set (M.F × M'.F)} (g : finitaryGL p) {d} (hd : d ≠ 0)
     (h : (B.F 1 d, B'.F 1 (g.1 d)) ∈ 𝒦) : (B.X.F d, B'.X.F d) ∈ B.pull B' 𝒦 g := by
   rw [← B.B.one.F hd, ← B'.B.one.F hd]
@@ -217,24 +217,24 @@ private theorem base_H_mem_pull (B' : TransportedFamily p M') {𝒦 : Set (M.F �
     (h : (B.H 1 φ, B'.H 1 (dualAction g φ)) ∈ 𝒦) : (B.X.H φ, B'.X.H φ) ∈ B.pull B' 𝒦 g := by
   rw [← B.B.one.H hφ, ← B'.B.one.H hφ]
   exact (B.H_mem_pull_iff B' g (isAdmissibleWeight.const 1) hφ).2 h
-private theorem pair_extend_from_one (B' : TransportedFamily p M') {𝒦 : Set (M.F × M'.F)} (hKValid : IsPairedFibreCone 𝒦) (g : finitaryGL p) (i : ℕ)
+private theorem pair_extend_from_one (B' : TransportedFamily p M') {𝒦 : Set (M.F × M'.F)} (hClosed16 : IsPairedFibreCone 𝒦) (g : finitaryGL p) (i : ℕ)
     (hF : ∀ d, ¬ supportBelow p i d → (B.F 1 d, B'.F 1 (g.1 d)) ∈ 𝒦)
     (hH : ∀ φ, IsAdmissibleForm p φ → vanishesBelow p i φ → (B.H 1 φ, B'.H 1 (dualAction g φ)) ∈ 𝒦) {γ} (hγ : isAdmissibleWeight p γ) :
     (∀ d, d ≠ 0 → (B.F γ d, B'.F γ (g.1 d)) ∈ 𝒦) ∧
       ∀ φ, IsAdmissibleForm p φ → vanishesBelow p i φ → (B.H γ φ, B'.H γ (dualAction g φ)) ∈ 𝒦 := by
-  obtain ⟨h₁, h₂⟩ := (B.pull_isPairCone B' hKValid g).all B.mass B'.mass B.B B'.B (i := i)
+  obtain ⟨h₁, h₂⟩ := (B.pull_isPairCone B' hClosed16 g).all B.mass B'.mass B.B B'.B (i := i)
     (fun φ hφ hi => B.base_H_mem_pull B' g hφ (hH φ hφ hi))
     (fun d hd => B.base_F_mem_pull B' g (fun h0 => hd (by simp [h0])) (hF d hd)) hγ.toWeight2
   exact ⟨fun d hd => (B.F_mem_pull_iff B' g hγ hd).1 (h₁ d hd), fun φ hφ hi => (B.H_mem_pull_iff B' g hγ hφ).1 (h₂ φ hφ hi)⟩
-theorem cone2 {𝒦 : Set M.F} (hKValid : IsFibreClosedCone 𝒦) (i : ℕ) (hF : ∀ d, ¬ supportBelow p i d → B.F 1 d ∈ 𝒦)
+theorem cone2 {𝒦 : Set M.F} (hClosed16 : IsFibreClosedCone 𝒦) (i : ℕ) (hF : ∀ d, ¬ supportBelow p i d → B.F 1 d ∈ 𝒦)
     (hH : ∀ φ, IsAdmissibleForm p φ → vanishesBelow p i φ → B.H 1 φ ∈ 𝒦) {γ} (hγ : isAdmissibleWeight p γ) :
     (∀ d, d ≠ 0 → B.F γ d ∈ 𝒦) ∧ ∀ φ, IsAdmissibleForm p φ → vanishesBelow p i φ → B.H γ φ ∈ 𝒦 :=
-  B.pair_extend_from_one B hKValid.toPaired 1 i hF hH hγ
-theorem F_mem_cone_of_tail {𝒦 : Set M.F} (hKValid : IsFibreClosedCone 𝒦) (i : ℕ) (d₀ : CoordSpace p) (h₀ : d₀ ≠ 0) (hi : supportBelow p i d₀)
+  B.pair_extend_from_one B hClosed16.toPaired 1 i hF hH hγ
+theorem F_mem_cone_of_tail {𝒦 : Set M.F} (hClosed16 : IsFibreClosedCone 𝒦) (i : ℕ) (d₀ : CoordSpace p) (h₀ : d₀ ≠ 0) (hi : supportBelow p i d₀)
     (hF : ∀ (c : ZMod p) (d : CoordSpace p), d ≠ 0 → (∀ l ∈ d.support, i ≤ l) → B.F 1 (c • d₀ + d) ∈ 𝒦)
     (hH : ∀ φ, IsAdmissibleForm p φ → vanishesBelow p i φ → B.H 1 φ ∈ 𝒦) {γ} (hγ : isAdmissibleWeight p γ) : B.F γ d₀ ∈ 𝒦 := by
   refine (B.F_mem_pull_iff B (𝒦 := {x | x.1 ∈ 𝒦}) 1 hγ h₀).1 ?_
-  refine (B.pull_isPairCone B hKValid.toPaired 1).joinedRays B.mass B.mass B.B B.B (i := i)
+  refine (B.pull_isPairCone B hClosed16.toPaired 1).joinedRays B.mass B.mass B.B B.B (i := i)
     (fun φ hφ hi => B.base_H_mem_pull B 1 hφ (hH φ hφ hi)) h₀ hi
     (fun c d hd hd' => B.base_F_mem_pull B 1 (fun h0 => ?_) (hF c d hd hd')) hγ.toWeight2
   obtain ⟨l, hl⟩ := Finsupp.support_nonempty_iff.2 hd
@@ -242,12 +242,12 @@ theorem F_mem_cone_of_tail {𝒦 : Set M.F} (hKValid : IsFibreClosedCone 𝒦) (
     by_contra h
     exact (Finset.mem_range.1 (hi (Finsupp.mem_support_iff.2 h))).not_ge (hd' l hl)
   exact Finsupp.mem_support_iff.1 hl (by simpa [hl₀] using DFunLike.congr_fun h0 l)
-theorem pair_cone_extend (B' : TransportedFamily p M') {𝒦 : Set (M.F × M'.F)} (hKValid : IsPairedFibreCone 𝒦) (g : finitaryGL p) (i : ℕ)
+theorem pair_cone_extend (B' : TransportedFamily p M') {𝒦 : Set (M.F × M'.F)} (hClosed16 : IsPairedFibreCone 𝒦) (g : finitaryGL p) (i : ℕ)
     (hF : ∀ d, ¬ supportBelow p i d → (B.F 1 d, B'.F 1 (g.1 d)) ∈ 𝒦)
     (hH : ∀ φ, IsAdmissibleForm p φ → vanishesBelow p i φ → (B.H 1 φ, B'.H 1 (φ ∘ₗ g.1.symm.toLinearMap)) ∈ 𝒦) {γ} (hγ : isAdmissibleWeight p γ) :
     (∀ d, d ≠ 0 → (B.F γ d, B'.F γ (g.1 d)) ∈ 𝒦) ∧
       ∀ φ, IsAdmissibleForm p φ → vanishesBelow p i φ → (B.H γ φ, B'.H γ (φ ∘ₗ g.1.symm.toLinearMap)) ∈ 𝒦 :=
-  B.pair_extend_from_one B' hKValid g i hF hH hγ
+  B.pair_extend_from_one B' hClosed16 g i hF hH hγ
 def isCancelledAll (y : M.F) : Prop := ∀ d φ, IsAdmissibleForm p φ → φ d ≠ 0 → Filtration2.CancelsOnSteps (B.F 1 d) (B.H 1 φ) y
 private theorem map_partialSum (x : ℕ → B.M₀.F) (n : ℕ) :
     partialBoxSum (fun i => FiniteRankModel.mapFiltration B.φ (B.size2 Unit) (x i)) n = FiniteRankModel.mapFiltration B.φ (B.size2 Unit) (partialBoxSum x n) := by

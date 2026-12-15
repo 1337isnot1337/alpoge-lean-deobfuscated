@@ -52,7 +52,7 @@ private theorem liftCandidate_insert_eq (hg : ∀ a, (survives g a).support ⊆ 
   rw [liftCandidate, liftCandidate, (generator_mixed_lift_family h hG g _ (· ≠ i)).insert2 ha, flat.insert2 ha,
     mixed_lift_of_true G (c := a ≠ i) fun e => ha (e ▸ hi), e,
     show survives (1 : LinearGroup p j) a = basisVector a from rfl,
-    (indep_product_formulas (indep_basis_of_not_mem ha) hFlat.outputNode hFlat.hxPrime hFlat.box hFlat.fix hFlat.fix' f₁ f₂).2.2, hG.prepend_box_tail_complement h u, top,
+    (indep_product_formulas (indep_basis_of_not_mem ha) hFlat.outputNode hFlat.polarRight hFlat.box hFlat.fix hFlat.fix' f₁ f₂).2.2, hG.prepend_box_tail_complement h u, top,
     box_comm (partitionValue W _), ← add_assoc_indexElement hSupported hSupportedW, names, ← indexElement_eq_box_union (pairIndexImage_disjoint (by simpa using ha))]
 private theorem liftCandidate_superset_eq (hg : ∀ a, (survives g a).support ⊆ {a, i}) (hi : i ∈ t) (e : ∀ a ∉ t, survives g a = basisVector a)
     {t' : Finset ℕ} (ht : t ⊆ t') : liftCandidate D η l G g i t' = liftCandidate D η l G g i t := by

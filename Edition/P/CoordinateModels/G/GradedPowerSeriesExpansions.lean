@@ -139,7 +139,7 @@ theorem mul (h : HasGradedExpansion G A f c) (h' : HasGradedExpansion G A g d) :
       have := mem_antidiagonal.1 (mem_coe.1 hl')
       simp only at e
       exact Prod.ext (by omega) (by omega)
-    · by_contra heBound2
+    · by_contra hOneLeE4
       exact he (mem_image.2 ⟨((e - a).toNat, (a + k - e).toNat), mem_antidiagonal.2 (by simp only; omega),
         by simp only; omega⟩)
   mem τ := A.mul_mem (h.mem τ) (h'.mem τ)

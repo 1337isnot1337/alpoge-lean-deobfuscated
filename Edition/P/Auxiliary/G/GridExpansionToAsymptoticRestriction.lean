@@ -26,7 +26,7 @@ def HasBoundedMultiplicityDecomposition (u J : ℕ) (L : Fin 3 → (CellSide →
         ∑ z, |(R P z : ℝ)| ≤ H ^ k ∧
         ∑ i, Real.log (sz P i) ≤ (2 * u * k + 2 * u * (k - τ 0) + 3 * k) * Real.log 2 + 3 * k * Real.log J
 
-theorem profileTerm_eq_sum [Nontrivial Λ] (hpos : Function.Injective pos) (hh : 0 < h) (hSelection : HasGridRouting pos hm h)
+theorem profileTerm_eq_sum [Nontrivial Λ] (hpos : Function.Injective pos) (hh : 0 < h) (hRouting3 : HasGridRouting pos hm h)
     (hu : 300 ≤ u) (hJNonneg : 0 < J) (hIndexJ : (J : ℝ) ≤ 2 ^ (1 / 100 * (u : ℝ))) (hH : HasBoundedMultiplicityDecomposition u J L H)
     (hβ : (3 / 2 * κ ^ 2 + 13 * κ) * Real.log 2 + 1 ≤ β) (hk : 100 * (h * k) ≤ 101 * n)
     (hE : #(univ : Finset Λ).offDiag ≤ n) {τ : Fin 1 → CountingAndHeightBounds (κ * h) k}
@@ -37,7 +37,7 @@ theorem profileTerm_eq_sum [Nontrivial Λ] (hpos : Function.Injective pos) (hh :
   choose R sz hsum hP using fun s : ImportedHeightTransferSite (κ * h) => hH k (fun c => τ 0 s c) (Nat.lt_succ_iff.1 (τ 0 s 0).2)
   refine ⟨fun P => gridContraction2 fun s => R s (P s), ?_, fun P => ⟨?_, fun x => ?_⟩⟩
   · simp only [glue2, hsum, gridContraction_sum]
-  · refine HeightRestricts.trans_intRestricts (grid_contraction_height_restricts hpos hSelection _ (fun s => sz s (P s)) (fun s => (hP s _).1)
+  · refine HeightRestricts.trans_intRestricts (grid_contraction_height_restricts hpos hRouting3 _ (fun s => sz s (P s)) (fun s => (hP s _).1)
       (fun s => (hP s _).2.1) (show 0 < u by omega) ?_) (tensorPow_mul _ n β).1
     have hP2 := sum_le_log_bound hu hJNonneg hIndexJ hτ _ fun s => (hP s (P s)).2.2.2
     have hlen := grid_load_cost_le (n := n) (Nat.cast_nonneg κ) (Nat.cast_pos.2 hh) (Nat.cast_nonneg k) (Nat.cast_nonneg u)
@@ -53,7 +53,7 @@ theorem profileTerm_eq_sum [Nontrivial Λ] (hpos : Function.Injective pos) (hh :
       _ ≤ ∏ _s : ImportedHeightTransferSite (κ * h), H ^ k := prod_le_prod₀ (fun _ _ => by positivity) fun s _ => (hP s _).2.2.1
       _ = _ := by simp
 
-theorem grid_bounded_expansion [Nontrivial Λ] (hpos : Function.Injective pos) (hh : 0 < h) (hSelection : HasGridRouting pos hm h)
+theorem grid_bounded_expansion [Nontrivial Λ] (hpos : Function.Injective pos) (hh : 0 < h) (hRouting3 : HasGridRouting pos hm h)
     (hu : 300 ≤ u) (hJNonneg : 0 < J) (hIndexJ : (J : ℝ) ≤ 2 ^ (1 / 100 * (u : ℝ))) (hH : HasBoundedMultiplicityDecomposition u J L H) {e b : ℝ}
     (hL : Split2 L e b) (hβ : (3 / 2 * κ ^ 2 + 13 * κ) * Real.log 2 + 1 ≤ β) (hn : n ≤ h * k)
     (hk : 100 * (h * k) ≤ 101 * n) (hE : #(univ : Finset Λ).offDiag ≤ n) (θ : ℝ) :
@@ -64,7 +64,7 @@ theorem grid_bounded_expansion [Nontrivial Λ] (hpos : Function.Injective pos) (
   set A := k * (κ * h) ^ 2 / 100 + 1 with hA
   obtain ⟨θ₁, Z, hTheta⟩ := exists_common_frame_coordinates L hL (κ * h) k 1 A A θ
   obtain ⟨r, hr⟩ := exists_tensorPow_grid_refinement (Q := Fin (2 ^ u)) (a := κ) (h := h) (k := k) (j := 1) (n := n) (by omega)
-  choose R hsum hR using fun τ : admissibleMultiplicityFamilies (κ * h) k 1 A A => profileTerm_eq_sum hpos hh hSelection hu hJNonneg hIndexJ hH hβ hk hE τ.2
+  choose R hsum hR using fun τ : admissibleMultiplicityFamilies (κ * h) k 1 A A => profileTerm_eq_sum hpos hh hRouting3 hu hJNonneg hIndexJ hH hβ hk hE τ.2
   let x : (Λ → Fin n → Compatibility κ → Fin (2 ^ u)) → Compatibility (κ * h) → Fin 1 → Fin k → Fin (2 ^ u) :=
     fun z e => r e fun i => z (hm (coarsenBoundary e)) i (coarsenBoundary e)
   refine ⟨admissibleMultiplicityFamilies (κ * h) k 1 A A × (ImportedHeightTransferSite (κ * h) → Fin (u * k + 1)), inferInstance,
@@ -91,7 +91,7 @@ theorem grid_bounded_expansion [Nontrivial Λ] (hpos : Function.Injective pos) (
     exact h3
 
 theorem grid_asymp_restricts_cubic [Nontrivial Λ] (hpos : Function.Injective pos) (hκ : 20 ≤ κ)
-    (hSelection : ∀ h, 0 < h → HasGridRouting pos hm h) (hu : 300 ≤ u) (hJNonneg : 0 < J) (hIndexJ : (J : ℝ) ≤ 2 ^ (1 / 100 * (u : ℝ)))
+    (hRouting3 : ∀ h, 0 < h → HasGridRouting pos hm h) (hu : 300 ≤ u) (hJNonneg : 0 < J) (hIndexJ : (J : ℝ) ≤ 2 ^ (1 / 100 * (u : ℝ)))
     (hOneLeH : 1 ≤ H) (hH : HasBoundedMultiplicityDecomposition u J L H) (hL : Split2 L (1 / 2 ^ (1100 * u)) (2 ^ (8 * u)))
     (hβ : (3 / 2 * κ ^ 2 + 13 * κ) * Real.log 2 + 1 ≤ β) :
     AsympRestricts cubicGrowth (push hm (line_estimates κ (Fin (2 ^ u)))) (scale2 β (distanceTensor pos u)) := by
@@ -118,7 +118,7 @@ theorem grid_asymp_restricts_cubic [Nontrivial Λ] (hpos : Function.Injective po
   have hNLeHK : (n : ℝ) ≤ h * k := by exact_mod_cast hnk
   have hHKLeTwoN : (h : ℝ) * k ≤ 2 * n := by exact_mod_cast (show h * k ≤ 2 * n by omega)
   have hN : ((k * (κ * h) ^ 2 : ℕ) : ℝ) = κ ^ 2 * (h * (h * k)) := by push_cast; ring
-  refine (grid_bounded_expansion hpos hh (hSelection h hh) hu hJNonneg hIndexJ hH hL hβ hnk (by omega)
+  refine (grid_bounded_expansion hpos hh (hRouting3 h hh) hu hJNonneg hIndexJ hH hL hβ hnk (by omega)
     (by exact_mod_cast hE.trans hn₀) θ).mono ?_ ?_ ?_
   · refine truncation_error_le_exp_neg (by omega) (by omega) hC ?_
     rw [hN]

@@ -10,7 +10,7 @@ namespace SmoothHypersurfaces2.Vojta.InertiaFiniteness
 open Polynomial Height AdmissibleAbsValues
 variable {K W ι : Type} [Field K] [Fintype W] [Fintype ι]
 
-theorem compare_of_coordinate_dependence (a t : W → K) (k : W → ℕ) (u : K) {q : K[X]} (e : q = ∑ w, C (a w * t w) * X ^ k w) (q0 : q ≠ 0) (z : q.eval u = 0) : ∃ l : K, l ≠ 0 ∧
+theorem exists_nonzero_scale_bound_of_root (a t : W → K) (k : W → ℕ) (u : K) {q : K[X]} (e : q = ∑ w, C (a w * t w) * X ^ k w) (q0 : q ≠ 0) (z : q.eval u = 0) : ∃ l : K, l ≠ 0 ∧
     ∀ (v : AbsoluteValue K ℝ) (B M : ℝ), 0 ≤ M → (∀ f : W → K, (∀ w, v (f w) ≤ M) → v (∑ w, a w * f w) ≤ B) → (∀ w, v (t w) ≤ M) → v l * max (v u) 1 ≤ B := by
   have c : ∀ i, q.coeff i = ∑ w, if i = k w then a w * t w else 0 := fun i => by simp only [e, finset_sum_coeff, coeff_C_mul_X_pow]
   refine ⟨q.coeff q.natDegree, leadingCoeff_ne_zero.2 q0, fun v B M M0 h ht => ?_⟩
@@ -35,7 +35,7 @@ theorem compare_of_coordinate_dependence (a t : W → K) (k : W → ℕ) (u : K)
       exact (mul_le_of_le_one_right (v.nonneg _) ((div_le_one (pow_pos p n)).2 (pow_le_pow_right₀ l.le (Finset.mem_range.1 m)))).trans (ht w)
     · exact v.map_zero.trans_le M0
 
-theorem shiftPlacement [AdmissibleAbsValues K] {l u : K} (τ : ι → K) (b : ℕ) (B : ℝ) (relativeMass : l ≠ 0)
+theorem log_height_le_of_scaled_local_bounds [AdmissibleAbsValues K] {l u : K} (τ : ι → K) (b : ℕ) (B : ℝ) (relativeMass : l ≠ 0)
     (h : ∀ v : AbsoluteValue K ℝ, v l * max (v u) 1 ≤ Real.exp B * (∏ a, max (v (τ a)) 1) ^ b)
     (h' : ∀ v : AbsoluteValue K ℝ, IsNonarchimedean v → v l * max (v u) 1 ≤ (∏ a, max (v (τ a)) 1) ^ b) :
     logHeight₁ u ≤ b * ∑ a, logHeight₁ (τ a) + totalWeight K * B := by
@@ -66,7 +66,7 @@ theorem shiftPlacement [AdmissibleAbsValues K] {l u : K} (τ : ι → K) (b : �
     Real.log_prod fun a _ => mulHeight₁_ne_zero _]
   rfl
 
-theorem mapped_coords_and_arch_sq_norm (v : AbsoluteValue K ℝ) (a : W → ℤ) {b : ℕ} (ha : ∀ w, (a w).natAbs ≤ b) {M : ℝ} (f : W → K) (h : ∀ w, v (f w) ≤ M) :
+theorem abs_value_int_weighted_sum_le (v : AbsoluteValue K ℝ) (a : W → ℤ) {b : ℕ} (ha : ∀ w, (a w).natAbs ≤ b) {M : ℝ} (f : W → K) (h : ∀ w, v (f w) ≤ M) :
     v (∑ w, a w * f w) ≤ Fintype.card W * (b * M) := by
   refine (v.sum_le _ _).trans ((Finset.sum_le_card_nsmul _ _ _ fun w _ => ?_).trans_eq (nsmul_eq_mul _ _))
   rw [map_mul, ← v.apply_natAbs_eq]
@@ -90,7 +90,7 @@ theorem ev (τ : ι → K) (u : K) (R : MvPolynomial (Option ι) ℤ) :
   | add p q a b => simp [a, b]
   | mul_X p i a => cases i <;> simp [a.1, a.2, add_comm, mul_comm]
 
-theorem reduction_main [NumberField K] {S : Type} [CommRing S] (φ : S →+* K[X]) (c : ℤ →+* S) (g : Option (Option ι) → S) (τ : ι → K) (u : K) (hStepAux5 : φ (g none) = 1)
+theorem log_height_root_of_word_polynomial_le [NumberField K] {S : Type} [CommRing S] (φ : S →+* K[X]) (c : ℤ →+* S) (g : Option (Option ι) → S) (τ : ι → K) (u : K) (hStepAux5 : φ (g none) = 1)
     (g1 : φ (g (some none)) = X) (g2 : ∀ i, φ (g (some (some i))) = C (τ i)) {b : ℕ} (a : (Fin b → Option (Option ι)) → ℤ) (ha : ∀ w, (a w).natAbs ≤ b) {R : S}
     (e : R = ∑ w, c (a w) * ∏ j, g (w j)) (n : φ R ≠ 0) (z : (φ R).eval u = 0) :
     logHeight₁ u ≤ b * ∑ a, logHeight₁ (τ a) + Module.finrank ℚ K * (b * (Fintype.card ι + 4)) := by
@@ -105,13 +105,13 @@ theorem reduction_main [NumberField K] {S : Type} [CommRing S] (φ : S →+* K[X
       rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
       exact (le_max_left _ _).trans (le_mul_of_one_le_right (by positivity) (o v _))
   choose t k m1 rho_inv_mul_rho using m
-  obtain ⟨l, relativeMass, h⟩ := compare_of_coordinate_dependence (fun w => (a w : K)) (fun w => ∏ j, t (w j)) (fun w => ∑ j, k (w j)) u (by
+  obtain ⟨l, relativeMass, h⟩ := exists_nonzero_scale_bound_of_root (fun w => (a w : K)) (fun w => ∏ j, t (w j)) (fun w => ∑ j, k (w j)) u (by
     simp only [e, map_sum, map_mul, map_prod, m1, eq_intCast, map_intCast, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, mul_assoc]) n z
   have p : ∀ (v : AbsoluteValue K ℝ) (w : Fin b → Option (Option ι)), v (∏ j, t (w j)) ≤ (∏ a, max (v (τ a)) 1) ^ b := fun v w => by
     rw [map_prod, ← Fin.prod_const]
     exact Multiset.prod_map_le_prod_map₀ _ _ (fun j _ => v.nonneg _) fun j _ => rho_inv_mul_rho _ v
   rw [← NumberField.totalWeight_eq_finrank]
-  refine shiftPlacement τ b _ relativeMass (fun v => h v _ _ (by positivity) (fun f q => (mapped_coords_and_arch_sq_norm v a ha f q).trans ?_) (p v)) fun v r => h v _ _ (by positivity) (nonarch_int_combination_le r a (by positivity)) (p v)
+  refine log_height_le_of_scaled_local_bounds τ b _ relativeMass (fun v => h v _ _ (by positivity) (fun f q => (abs_value_int_weighted_sum_le v a ha f q).trans ?_) (p v)) fun v r => h v _ _ (by positivity) (nonarch_int_combination_le r a (by positivity)) (p v)
   rw [← mul_assoc]
   refine mul_le_mul_of_nonneg_right ?_ (by positivity)
   have x : ∀ y : ℝ, y ≤ Real.exp y := fun y => (le_add_of_nonneg_right zero_le_one).trans (Real.add_one_le_exp y)

@@ -22,13 +22,13 @@ theorem sum_trace_mul_eq_trace_mul_map (h : Matrix ι ι L) (x : Matrix ι ι K)
   refine Finset.sum_congr rfl fun l _ => ?_
   rw [Matrix.map_apply, ← mul_assoc, mul_comm _ (algebraMap K L _), ← Algebra.smul_def, map_smul, smul_eq_mul, mul_comm]
 
-theorem scalarFamily [DecidableEq ι] (γ : GL ι K) {s : K} (s0 : s ≠ 0) : ∃ γ' : GL ι K, ∀ (h : Matrix ι ι L) i j,
+theorem exists_gl_scaling_right_product [DecidableEq ι] (γ : GL ι K) {s : K} (s0 : s ≠ 0) : ∃ γ' : GL ι K, ∀ (h : Matrix ι ι L) i j,
     (h * γ'.val.map (algebraMap K L)) i j = algebraMap K L s * (h * γ.val.map (algebraMap K L)) i j :=
   ⟨⟨s • γ.val, s⁻¹ • γ.inv, by rw [smul_mul_smul_comm, mul_inv_cancel₀ s0, one_smul, γ.val_inv], by
     rw [smul_mul_smul_comm, inv_mul_cancel₀ s0, one_smul, γ.inv_val]⟩, fun h i j => by
     simp only [Matrix.mul_apply, Matrix.map_apply, Matrix.smul_apply, smul_eq_mul, map_mul, Finset.mul_sum, mul_left_comm]⟩
 
-theorem mapped_coords_and_arch_sq_norm [NumberField K] [NumberField L] {r : ℕ} (hr : finrank ℚ L ≤ r) {_ : Fintype (L ≃ₐ[K] L)} {z : L} {u : (L ≃ₐ[K] L) → L} {A B : ℝ}
+theorem norm_embedding_sum_galois_mul_le [NumberField K] [NumberField L] {r : ℕ} (hr : finrank ℚ L ≤ r) {_ : Fintype (L ≃ₐ[K] L)} {z : L} {u : (L ≃ₐ[K] L) → L} {A B : ℝ}
     (hz : ∀ e : L →+* ℂ, ‖e z‖ ≤ A) (hu : ∀ σ (e : L →+* ℂ), ‖e (u σ)‖ ≤ B) (e : L →+* ℂ) : ‖e (∑ σ : L ≃ₐ[K] L, σ (z * u σ))‖ ≤ r * (A * B) := by
   have hEstimate14 := (norm_nonneg _).trans (hz e)
   have c : Fintype.card (L ≃ₐ[K] L) ≤ r := by
@@ -45,7 +45,7 @@ theorem mapped_coords_and_arch_sq_norm [NumberField K] [NumberField L] {r : ℕ}
 theorem isIntegral_intCast2 (a : ℤ) : IsIntegral ℤ (a : L) := isIntegral_algebraMap (x := a)
 theorem isIntegral_natCast2 (a : ℕ) : IsIntegral ℤ (a : L) := by simpa using isIntegral_intCast2 (L := L) a
 theorem isIntegral_map_ringHom (f : K →+* L) {a : K} (h : IsIntegral ℤ a) : IsIntegral ℤ (f a) := h.map f.toIntAlgHom
-theorem exists_uniform_multiplier_of_lifts {N : ℕ} {y : ι → L} (h : ∀ i, ∃ e : ℕ, IsIntegral ℤ ((N : L) ^ e * y i)) : ∃ e : ℕ, ∀ i, IsIntegral ℤ ((N : L) ^ e * y i) := by
+theorem exists_uniform_integral_power_mul {N : ℕ} {y : ι → L} (h : ∀ i, ∃ e : ℕ, IsIntegral ℤ ((N : L) ^ e * y i)) : ∃ e : ℕ, ∀ i, IsIntegral ℤ ((N : L) ^ e * y i) := by
   choose e he using h
   refine ⟨Finset.univ.sup e, fun i => ?_⟩
   rw [← pow_sub_mul_pow (N : L) (Finset.le_sup (f := e) (Finset.mem_univ i)), mul_assoc]

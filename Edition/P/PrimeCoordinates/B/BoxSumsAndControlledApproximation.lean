@@ -154,9 +154,9 @@ theorem controlled_trans {Ξ x y z : M.F} (h : ControlledApprox Ξ x y) (h' : Co
   le_antisymm ((asymptotic_dist_triangle Ξ x y z).trans_eq (by rw [h, h', add_zero])) (asymptotic_dist_nonneg Ξ x z)
 theorem controlled_smul {Ξ x y : M.F} (h : ControlledApprox Ξ x y) (c : ℝ≥0) : ControlledApprox Ξ (c • x) (c • y) := by
   rw [ControlledApprox, asymptotic_dist_smul, h, mul_zero]
-theorem asymptoticDist_le_of_dist_le {Ξ x y : M.F} {stepLevel x' y' : M'.F}
-    (h : ∀ t : ℝ≥0, dist (x ⊞₂ t • Ξ) (y ⊞₂ t • Ξ) ≤ dist (x' ⊞₂ t • stepLevel) (y' ⊞₂ t • stepLevel)) :
-    asymptoticDist Ξ x y ≤ asymptoticDist stepLevel x' y' := ciInf_mono ⟨0, by rintro _ ⟨t, rfl⟩; exact dist_nonneg⟩ h
+theorem asymptoticDist_le_of_dist_le {Ξ x y : M.F} {targetFiltration x' y' : M'.F}
+    (h : ∀ t : ℝ≥0, dist (x ⊞₂ t • Ξ) (y ⊞₂ t • Ξ) ≤ dist (x' ⊞₂ t • targetFiltration) (y' ⊞₂ t • targetFiltration)) :
+    asymptoticDist Ξ x y ≤ asymptoticDist targetFiltration x' y' := ciInf_mono ⟨0, by rintro _ ⟨t, rfl⟩; exact dist_nonneg⟩ h
 end Ray
 
 section Model
@@ -201,13 +201,13 @@ theorem gram_box_indep {Z : SampleDomain → Γ} {Z' : SampleDomain → Δ} (h :
   simpa using (indep_product_formulas h hN (x' := 0) (fun p _ => (inner_zero_left2 p).le) (by simpa using hN) hx
     (stabilizer_fixed_closed_subcone Z).1.zero hy hu).2.1
 
-theorem asymptoticDist_box_disjoint {I J : Finset CoordSlot} (hd : Disjoint J I) {Ξ psi2 x y : W.M.F} (hN : InFixedPolar psi2) (h₂ : SupportedOn J psi2)
-    (hXiSpec : SupportedOn I Ξ) (hx : SupportedOn I x) (hy : SupportedOn I y) : asymptoticDist (Ξ ⊞₂ psi2) x y = asymptoticDist Ξ x y := by
+theorem asymptoticDist_box_disjoint {I J : Finset CoordSlot} (hd : Disjoint J I) {Ξ otherComponent x y : W.M.F} (hN : InFixedPolar otherComponent) (h₂ : SupportedOn J otherComponent)
+    (hFiltrationRelation : SupportedOn I Ξ) (hx : SupportedOn I x) (hy : SupportedOn I y) : asymptoticDist (Ξ ⊞₂ otherComponent) x y = asymptoticDist Ξ x y := by
   refine iInf_congr fun t => ?_
-  have on : (SignedDigitExpansion.copySupport J).On2 (t • psi2) := copySupport_on_iff.2 ((supported_on_closed_subcone J).1.smul t _ h₂)
+  have on : (SignedDigitExpansion.copySupport J).On2 (t • otherComponent) := copySupport_on_iff.2 ((supported_on_closed_subcone J).1.smul t _ h₂)
   have off : ∀ {z : W.M.F}, SupportedOn I z → (SignedDigitExpansion.copySupport J).IsAdapted W z := fun hz => copySupport_adapted_iff.2 (hz.agreeOff hd)
-  have hSmulMem := (supported_on_closed_subcone I).1.smul t _ hXiSpec
-  have e : ∀ {z : W.M.F}, SupportedOn I z → z ⊞₂ t • (Ξ ⊞₂ psi2) = t • psi2 ⊞₂ (z ⊞₂ t • Ξ) := fun {z} hz => by
+  have hSmulMem := (supported_on_closed_subcone I).1.smul t _ hFiltrationRelation
+  have e : ∀ {z : W.M.F}, SupportedOn I z → z ⊞₂ t • (Ξ ⊞₂ otherComponent) = t • otherComponent ⊞₂ (z ⊞₂ t • Ξ) := fun {z} hz => by
     rw [box_comm z (t • Ξ), (dist_box_and_assoc_of_adapted (hN.smul t) on (off hSmulMem) (off hz)).2, smul_box, box_comm (t • Ξ), box_comm z]
   rw [e hx, e hy]
   exact (dist_box_and_assoc_of_adapted (hN.smul t) on (off ((supported_on_closed_subcone I).1.box _ hx _ hSmulMem))

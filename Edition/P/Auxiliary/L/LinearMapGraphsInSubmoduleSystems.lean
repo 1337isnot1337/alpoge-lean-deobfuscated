@@ -53,7 +53,7 @@ theorem exists_graph_of_total_single {Γ : M.Sub (Unit ⊕ Unit)} (total : Γ.ma
     exacts [(e.apply_symm_apply _).symm, hx]
 
 theorem IsGraph.map_mem2 {Γ : M.Sub (Unit ⊕ Unit)} {f} (h : IsGraph Γ f) (φ : M.Hom N) : ∃ g, IsGraph (φ.app _ Γ) g :=
-  exists_graph_of_total_single (by rw [← φ.mapCompat, h.total_layout_size_le, φ.app_top])
+  exists_graph_of_total_single (by rw [← φ.mapComm, h.total_layout_size_le, φ.app_top])
     (by rw [← φ.app_bot, ← φ.comapComm, ← φ.app_inf, h.of_single, φ.app_bot])
 
 def pair2 (Γ : M.Sub (Unit ⊕ Unit)) (a b : μ) : M.Sub μ := Γ.comap2 (selectionMatrix R (Sum.elim (fun _ => a) fun _ => b))
@@ -89,7 +89,7 @@ theorem IsGraph.mul {Γ Δ : M.Sub (Unit ⊕ Unit)} {f g : Module.End R M.W} (hf
 
 theorem app_graphMul (φ : M.Hom N) (Γ Δ : M.Sub (Unit ⊕ Unit)) :
     φ.app _ (graphMul Γ Δ) = graphMul (φ.app _ Γ) (φ.app _ Δ) := by
-  rw [graphMul, φ.mapCompat, φ.app_inf, app_pair, app_pair, graphMul]
+  rw [graphMul, φ.mapComm, φ.app_inf, app_pair, app_pair, graphMul]
 
 def graphAdd (Γ Δ : M.Sub (Unit ⊕ Unit)) : M.Sub (Unit ⊕ Unit) :=
   (pair2 Γ (0 : Fin 3) 1 ⊓ pair2 Δ 0 2).map
@@ -109,7 +109,7 @@ theorem IsGraph.add {Γ Δ : M.Sub (Unit ⊕ Unit)} {f g : Module.End R M.W} (hf
 
 theorem app_graphAdd (φ : M.Hom N) (Γ Δ : M.Sub (Unit ⊕ Unit)) :
     φ.app _ (graphAdd Γ Δ) = graphAdd (φ.app _ Γ) (φ.app _ Δ) := by
-  rw [graphAdd, φ.mapCompat, φ.app_inf, app_pair, app_pair, graphAdd]
+  rw [graphAdd, φ.mapComm, φ.app_inf, app_pair, app_pair, graphAdd]
 
 def graphImage (G : M.Sub (ι ⊕ κ)) (A : M.Sub ι) : M.Sub κ := (G ⊓ A.comap2 (selectionMatrix R Sum.inl)).map (selectionMatrix R Sum.inr)
 def graphPreimage (G : M.Sub (ι ⊕ κ)) (B : M.Sub κ) : M.Sub ι := (G ⊓ B.comap2 (selectionMatrix R Sum.inr)).map (selectionMatrix R Sum.inl)
@@ -132,11 +132,11 @@ end
 
 theorem app_graphImage (φ : M.Hom N) (G : M.Sub (ι ⊕ κ)) (A : M.Sub ι) :
     φ.app κ (graphImage G A) = graphImage (φ.app _ G) (φ.app ι A) := by
-  rw [graphImage, φ.mapCompat, φ.app_inf, φ.comapComm, graphImage]
+  rw [graphImage, φ.mapComm, φ.app_inf, φ.comapComm, graphImage]
 
 theorem app_graphPreimage (φ : M.Hom N) (G : M.Sub (ι ⊕ κ)) (B : M.Sub κ) :
     φ.app ι (graphPreimage G B) = graphPreimage (φ.app _ G) (φ.app κ B) := by
-  rw [graphPreimage, φ.mapCompat, φ.app_inf, φ.comapComm, graphPreimage]
+  rw [graphPreimage, φ.mapComm, φ.app_inf, φ.comapComm, graphPreimage]
 
 def coordinateGraph (ι : Type) [Fintype ι] (Γ : M.Sub (Unit ⊕ Unit)) : M.Sub (ι ⊕ ι) :=
   Finset.univ.inf fun i => pair2 Γ (.inl i) (.inr i)

@@ -47,16 +47,16 @@ theorem budget_mono2 {s : Sc} (h : 1 ≤ s.base_proof n C₀) {k k' : ℕ} (hk :
   Nat.add_le_add_right (Nat.pow_le_pow_right h hk) 2
 theorem eventually_sizeParams_integerLift (n : ℕ) (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in scaleFilter, ∀ k l, 1 ≤ k →
     SizeParams s n C₀ (lift2 (coord2 (s.budget n C₀ k) l)) := by
-  filter_upwards [eventually_integerLift_sizeParams n (C₀ := C₀) (by omega), eventually_one_le_scale_bound n (C₀ := C₀) (by omega)] with s hMemAll hb k l hk
-  refine hMemAll _ _ (le_trans ?_ (budget_mono2 hb hk)) (nondegenerate_coord2 (s.two_le_budget n C₀ k) l)
+  filter_upwards [eventually_integerLift_sizeParams n (C₀ := C₀) (by omega), eventually_one_le_scale_bound n (C₀ := C₀) (by omega)] with s hConstantCase2 hb k l hk
+  refine hConstantCase2 _ _ (le_trans ?_ (budget_mono2 hb hk)) (nondegenerate_coord2 (s.two_le_budget n C₀ k) l)
   simp [Sc.budget]
 theorem eventually_coord_primePowerApprox (n : ℕ) (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in scaleFilter, ∀ k l, 1 ≤ k → ∀ p : PowerOfTwoConstraints C₀ s.J,
     ∃ E : SampleDomain → ZMod ((p.1 : ℕ) ^ n), PrimePowerApproximation s E (lift2 (coord2 (s.budget n C₀ k) l)) := by
-  filter_upwards [eventually_sizeParams_integerLift n h₀, SizeParams.hat] with s hMemAll hat k l hk using hat (hMemAll k l hk)
+  filter_upwards [eventually_sizeParams_integerLift n h₀, SizeParams.hat] with s hConstantCase2 hat k l hk using hat (hConstantCase2 k l hk)
 theorem eventually_tower_norm_le_one (n : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p}
     (T : TowerConstants2 W n s.lam s.etaOfScale), ∀ j ≤ n, ∀ E, Uniform2 E → norm2 (T.G j E) ≤ 1 := by
   filter_upwards [eventually_scale_bounds, eventually_log_power_absorption n 0 0] with s hs hn p _ _ W T j hj E hE
-  rw [← sq_le_one_iff₀ (normOf_nonneg _), (T.G_norm_sq_and_moments j hj E hE).1]
+  rw [← sq_le_one_iff₀ (normOf_nonneg _), (T.G_norm_sq_and_gaussian_moments j hj E hE).1]
   have hj' : (j : ℝ) ≤ n := by exact_mod_cast hj
   calc (j : ℝ) * dyadicScale s.etaOfScale ≤ j * s.invLogPow 2 := mul_le_mul_of_nonneg_left hs.variance_le_two (Nat.cast_nonneg _)
     _ ≤ n * s.invLogPow 1 := mul_le_mul hj' (hs.errorBound_antitone one_le_two) (hs.errorBound_pos _).le (Nat.cast_nonneg _)
@@ -79,23 +79,23 @@ theorem exists_rat_partition_sum_approx (c : ℕ) : ∃ C' : ℕ, ∀ᶠ s : Sc 
     ∃ v, IsRat d v (R + s.lam * s.t ^ 2 + 1) (D + s.lam ^ C') ∧ norm2 v ≤ norm2 u + s.lam * s.t / 20 + 2 ∧
       ForMostGoodPrimes (s.invLambdaPow 1) fun p : PowerOfTwoConstraints C₀ s.J => dist (A.restrictValue p.1 v) (A.restrictValue p.1 u ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) W) ≤ 2 := by
   obtain ⟨C₁, hF⟩ := exists_rat_approx_partitionElement hA 1
-  obtain ⟨C₂, hProduct3⟩ := exists_rat_approx_add_reduction hA h₀ (c + 2)
+  obtain ⟨C₂, hMeasurable2⟩ := exists_rat_approx_add_reduction hA h₀ (c + 2)
   refine ⟨C₁ + C₂ + 2, ?_⟩
-  filter_upwards [eventually_scale_bounds, hF, hProduct3, eventually_mul_lambda_pow_le_J 1 (C₁ + 1)] with s hs hF hProduct3 hIndexJ q _ W u R D hW hq hu hR hD
+  filter_upwards [eventually_scale_bounds, hF, hMeasurable2, eventually_mul_lambda_pow_le_J 1 (C₁ + 1)] with s hs hF hMeasurable2 hIndexJ q _ W u R D hW hq hu hR hD
   have hH : 400 * H W ≤ s.t ^ 2 := by rwa [hW.H, ZMod.card]
   obtain ⟨F, hFSpec, hEntropyLe⟩ := hF W hW.1 (by linarith [entropy_nonneg W])
   have hSmul := hFSpec.smul hA s.lambdaNNReal
   rw [hs.lambdaNNReal, ← pow_succ'] at hSmul
   have hl := hs.eventually_lam_pos
   have ht := hs.t_pos
-  obtain ⟨v, hWitness, hNormV, red⟩ := hProduct3 u _ _ _ _ _ hu hSmul (hR.trans (hs.twice_pow_le (by omega)))
+  obtain ⟨v, hWitness, hNormV, red⟩ := hMeasurable2 u _ _ _ _ _ hu hSmul (hR.trans (hs.twice_pow_le (by omega)))
     (by linarith [hs.hundred_mul_lam_mul_t_sq_le_lam_sq, hs.twice_pow_le (show 2 ≤ c + 2 by omega), show 0 < s.lam * s.t ^ 2 by positivity])
     (hD.trans (hs.J_le_cube)) (by linarith [hs.J_le_cube])
   refine ⟨v, hWitness.mono le_rfl ?_, ?_, red.mono (hs.exceptionRate_antitone (by omega)) fun p hp => ?_⟩
   · linarith [hs.add_lam_pow_le_of_lt (show C₁ + 1 < C₁ + C₂ + 2 by omega) (show C₂ < C₁ + C₂ + 2 by omega)]
-  · have hPartition : norm2 (partitionValue A.toEquivariantModel W) ≤ s.t / 20 :=
+  · have hPartNormLe : norm2 (partitionValue A.toEquivariantModel W) ≤ s.t / 20 :=
       abs_le_of_sq_le_sq' (by rw [normFromZero_partitionElement_sq hW.1]; linarith) (by positivity) |>.2
-    have hScaledNorm : norm2 (s.lambdaNNReal • F) ≤ s.lam * (s.t / 20 + s.invLambdaPow 1) := by
+    have hSmulNormLe : norm2 (s.lambdaNNReal • F) ≤ s.lam * (s.t / 20 + s.invLambdaPow 1) := by
       rw [normOf_smul, hs.lambdaNNReal]
       gcongr
       linarith [norm_le_norm_add_dist F (partitionValue A.toEquivariantModel W)]
@@ -114,38 +114,38 @@ theorem exists_rat_stabilizerProj_approx (r k c : ℕ) (hk : 1 ≤ k) : ∃ C' :
     IsRat d y (s.lam ^ k) (s.lam ^ c) → ∃ w, IsRat d w (s.lam ^ (k + 1)) (s.lam ^ C') ∧ ForMostGoodPrimes (2 * s.invLambdaPow 1) fun p =>
       dist (A.restrictValue p.1 w) ((𝒮 p).shiftIncrement (stabilizerProj Z (s.rho2 r • yo p ⊞₂ s.lambdaNNReal • partitionValue (𝒮 p).W W))) ≤
         s.t ^ r * dist (A.restrictValue p.1 y) ((𝒮 p).shiftIncrement (yo p)) + 3 := by
-  obtain ⟨C₁, hProduct3⟩ := exists_rat_partition_sum_approx hA h₀ (k + 1)
-  obtain ⟨C₂, hProj⟩ := exists_rational_projection_approx (n := n) hA h₀ (k + 1)
+  obtain ⟨C₁, hMeasurable2⟩ := exists_rat_partition_sum_approx hA h₀ (k + 1)
+  obtain ⟨C₂, hConst⟩ := exists_rational_projection_approx (n := n) hA h₀ (k + 1)
   refine ⟨c + C₁ + C₂ + 2, ?_⟩
-  filter_upwards [eventually_scale_bounds, hProduct3, hProj, eventually_mul_log_pow_le_lambda 4 r, eventually_mul_lambda_pow_le_J 1 (c + C₁ + 2)]
-    with s hs hProduct3 hProj hr hIndexJ 𝒮 Γ Z q _ W y yo hDataZ hW hq hy
-  have hRhoAux2 := hy.smul hA (s.rho2 r)
-  rw [hs.rho2] at hRhoAux2
+  filter_upwards [eventually_scale_bounds, hMeasurable2, hConst, eventually_mul_log_pow_le_lambda 4 r, eventually_mul_lambda_pow_le_J 1 (c + C₁ + 2)]
+    with s hs hMeasurable2 hConst hr hIndexJ 𝒮 Γ Z q _ W y yo hDataZ hW hq hy
+  have hySmul := hy.smul hA (s.rho2 r)
+  rw [hs.rho2] at hySmul
   have weight : ∀ m, 4 * (s.t ^ r * s.lam ^ m) ≤ s.lam ^ (m + 1) := fun m => by
     rw [pow_succ', ← mul_assoc]
     exact mul_le_mul_of_nonneg_right hr (pow_pos hs.eventually_lam_pos m).le
   have hrange : s.t ^ r * s.lam ^ k + s.lam * s.t ^ 2 + 1 + 1 ≤ s.lam ^ (k + 1) := by
     linarith [weight k, hs.hundred_mul_lam_mul_t_sq_le_lam_sq, hs.twice_pow_le (show 2 ≤ k + 1 by omega), hs.hundred_mul_lam_pow_le_of_lt (show 0 < k + 1 by omega),
       pow_zero s.lam]
-  have hHeight : s.t ^ r * s.lam ^ c + s.lam ^ C₁ ≤ s.lam ^ (c + C₁ + 1) := by
+  have hLamPowLe : s.t ^ r * s.lam ^ c + s.lam ^ C₁ ≤ s.lam ^ (c + C₁ + 1) := by
     linarith [weight c, hs.twice_pow_le (show c + 1 ≤ c + C₁ + 1 by omega), hs.hundred_mul_lam_pow_le_of_lt (show C₁ < c + C₁ + 1 by omega),
       hs.one_le_lam_pow (c + C₁ + 1)]
   have hJ' : s.lam ^ (c + C₁ + 1) ≤ s.J := by linarith [hs.twice_pow_le (show c + C₁ + 1 ≤ c + C₁ + 2 by omega)]
   have hlt : 0 < s.lam * s.t ^ 2 := mul_pos hs.eventually_lam_pos (pow_pos hs.t_pos 2)
-  obtain ⟨v, hWitness, -, hResult⟩ := hProduct3 W _ _ _ hW hq hRhoAux2 (by linarith) (by linarith [hs.one_le_lam_pow C₁])
-  obtain ⟨w, hw, -, hwBound⟩ := hProj 𝒮 Z v _ _ (fun p => s.rho2 r • yo p ⊞₂ s.lambdaNNReal • partitionValue (𝒮 p).W W) hDataZ hWitness (by linarith)
+  obtain ⟨v, hWitness, -, hvBound⟩ := hMeasurable2 W _ _ _ hW hq hySmul (by linarith) (by linarith [hs.one_le_lam_pow C₁])
+  obtain ⟨w, hw, -, hwBound⟩ := hConst 𝒮 Z v _ _ (fun p => s.rho2 r • yo p ⊞₂ s.lambdaNNReal • partitionValue (𝒮 p).W W) hDataZ hWitness (by linarith)
     (by linarith [hs.J_le_twice_sq])
-  refine ⟨w, hw.mono hrange ?_, (hResult.conj2 hwBound).mono ?_ fun p hp => ?_⟩
-  · exact (add_le_add_left hHeight _).trans (hs.add_lam_pow_le_of_lt (by omega) (by omega))
+  refine ⟨w, hw.mono hrange ?_, (hvBound.conj2 hwBound).mono ?_ fun p hp => ?_⟩
+  · exact (add_le_add_left hLamPowLe _).trans (hs.add_lam_pow_le_of_lt (by omega) (by omega))
   · linarith [hs.exceptionRate_antitone (show 1 ≤ k + 1 by omega)]
   · have := dist_box_eq_of_compatible (A.restrictValue p.1 (s.rho2 r • y)) (s.lambdaNNReal • partitionValue (A.res p.1) W) (s.rho2 r • (𝒮 p).shiftIncrement (yo p))
       (s.lambdaNNReal • partitionValue (A.res p.1) W)
     rw [dist_self, ArithmeticModel.reduce_smul, MetricCone.dist_smul_smul, hs.rho2, ← ArithmeticModel.reduce_smul] at this
-    have hPush : (𝒮 p).shiftIncrement (s.rho2 r • yo p ⊞₂ s.lambdaNNReal • partitionValue (𝒮 p).W W) =
+    have hCombEq : (𝒮 p).shiftIncrement (s.rho2 r • yo p ⊞₂ s.lambdaNNReal • partitionValue (𝒮 p).W W) =
         s.rho2 r • (𝒮 p).shiftIncrement (yo p) ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) W := by
       rw [ImportedHeightTransferSite.pushforward_add, ImportedHeightTransferSite.pushforward_smul, ImportedHeightTransferSite.pushforward_smul, ImportedHeightTransferSite.pushforward_partitionElement _ hW.1]
     have h₂ := hp.2
-    rw [hPush] at h₂
+    rw [hCombEq] at h₂
     linarith [hp.1, hs.exceptionRate_le_one (k + 1), dist_triangle (A.restrictValue p.1 v)
       (A.restrictValue p.1 (s.rho2 r • y) ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) W) (s.rho2 r • (𝒮 p).shiftIncrement (yo p) ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) W)]
 

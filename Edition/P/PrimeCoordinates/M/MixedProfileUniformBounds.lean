@@ -16,7 +16,7 @@ noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.ExtremalProfileBounds
 open MetricCone CompleteCATZeroSpace EquivariantFiltrationPair
 
-section Tower2
+section Parameters
 variable {p : ℕ}
 open Classical in
 theorem piecewise_measurable_bdd {A : Set ℝ} (hA : MeasurableSet A) (γ δ : BoundedProfile (p := p)) :
@@ -36,7 +36,7 @@ theorem sub_apply2 (γ δ : BoundedProfile (p := p)) (μ) : (γ.fourth_supplemen
 theorem finite_bddAbove (γ : BoundedProfile (p := p)) : ∃ R : ℝ≥0, ∀ μ ∈ Ico (1 : ℝ) p, γ.1 μ ≤ R :=
   let ⟨R, hR⟩ := γ.2.2; ⟨R, fun μ hμ => hR ⟨μ, hμ, rfl⟩⟩
 theorem measurable_coe_real (γ : BoundedProfile (p := p)) : Measurable fun μ => (γ.1 μ : ℝ) := γ.2.1.coe_nnreal_real
-end Tower2
+end Parameters
 
 variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime] [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K]
 variable {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} {X : EquivariantFiltrationPair a} (B : ProfileRealization X)
@@ -49,10 +49,10 @@ theorem integrable_mul_comp (γ δ : BoundedProfile (p := p)) : Integrable (fun 
   filter_upwards [ae_mem_Ico B] with μ hμ
   rw [Real.norm_of_nonneg (by positivity)]
   exact_mod_cast mul_le_mul' (hR μ hμ) (hR' μ hμ)
-theorem sum_certificate_of_pointwise_add {liftMap ψ₁ ψ : BoundedProfile (p := p)} (h : ∀ μ ∈ Ico (1 : ℝ) p, ψ.1 μ = liftMap.1 μ + ψ₁.1 μ) :
-    IsCompatibleDecomposition (B.weight3 liftMap) (B.weight3 ψ₁) (B.weight3 ψ) := by
-  have h₁ := B.add liftMap ψ₁ (liftMap.add ψ₁) fun _ => rfl
-  have h₂ : Eqv (B.weight3 ψ) (B.weight3 (liftMap.add ψ₁)) := B.realize_eqv_of_ae_eq ((ae_mem_Ico B).mono h)
+theorem sum_certificate_of_pointwise_add {otherProfile ψ₁ ψ : BoundedProfile (p := p)} (h : ∀ μ ∈ Ico (1 : ℝ) p, ψ.1 μ = otherProfile.1 μ + ψ₁.1 μ) :
+    IsCompatibleDecomposition (B.weight3 otherProfile) (B.weight3 ψ₁) (B.weight3 ψ) := by
+  have h₁ := B.add otherProfile ψ₁ (otherProfile.add ψ₁) fun _ => rfl
+  have h₂ : Eqv (B.weight3 ψ) (B.weight3 (otherProfile.add ψ₁)) := B.realize_eqv_of_ae_eq ((ae_mem_Ico B).mono h)
   exact ⟨h₁.1, h₂.1.trans h₁.2.1, h₂.2.trans h₁.2.2⟩
 theorem dist_le_sqrt_of_rel_le {ψ ψ' : BoundedProfile (p := p)} {A : Set ℝ} (hA : MeasurableSet A) {ε : ℝ} (hε : 0 ≤ ε)
     (h : ∀ μ ∈ Ico (1 : ℝ) p, |(ψ.1 μ : ℝ) - ψ'.1 μ| ≤ ε) (h' : ∀ μ ∈ Ico (1 : ℝ) p, μ ∉ A → ψ.1 μ = ψ'.1 μ) :
@@ -156,46 +156,46 @@ theorem uniform_bound_of_between {ψ : BoundedProfile (p := p)} (hψ : ∀ μ �
   exact ge_of_tendsto' lim h
 
 omit [IsAlgClosed K] hM hz hc in
-theorem tendsto_sqrt_measure_near_boundary {liftMap : BoundedProfile (p := p)} (h : ∀ᵐ μ ∂B.m, c.1 μ < liftMap.1 μ ∧ liftMap.1 μ < p * c.1 μ) :
-    Tendsto (fun ε : ℝ => √(B.m.real {μ | (liftMap.1 μ : ℝ) ≤ c.1 μ + ε ∨ (p * c.1 μ : ℝ) ≤ liftMap.1 μ + ε}))
+theorem tendsto_sqrt_measure_near_boundary {otherProfile : BoundedProfile (p := p)} (h : ∀ᵐ μ ∂B.m, c.1 μ < otherProfile.1 μ ∧ otherProfile.1 μ < p * c.1 μ) :
+    Tendsto (fun ε : ℝ => √(B.m.real {μ | (otherProfile.1 μ : ℝ) ≤ c.1 μ + ε ∨ (p * c.1 μ : ℝ) ≤ otherProfile.1 μ + ε}))
       (𝓝[>] 0) (𝓝 0) := by
   have := B.fin
   have lim := tendsto_measure_biInter_gt (μ := B.m) (a := (0 : ℝ))
-    (s := fun ε => {μ | (liftMap.1 μ : ℝ) ≤ c.1 μ + ε ∨ (p * c.1 μ : ℝ) ≤ liftMap.1 μ + ε})
-    (fun ε _ => ((measurableSet_le (measurable_coe_real liftMap) ((measurable_coe_real c).add_const _)).union
-      (measurableSet_le ((measurable_coe_real c).const_mul _) ((measurable_coe_real liftMap).add_const _))).nullMeasurableSet)
+    (s := fun ε => {μ | (otherProfile.1 μ : ℝ) ≤ c.1 μ + ε ∨ (p * c.1 μ : ℝ) ≤ otherProfile.1 μ + ε})
+    (fun ε _ => ((measurableSet_le (measurable_coe_real otherProfile) ((measurable_coe_real c).add_const _)).union
+      (measurableSet_le ((measurable_coe_real c).const_mul _) ((measurable_coe_real otherProfile).add_const _))).nullMeasurableSet)
     (fun i j _ hij μ hμ => hμ.imp (fun h => by linarith) fun h => by linarith) ⟨1, one_pos, measure_ne_top _ _⟩
-  have null : B.m (⋂ ε > (0 : ℝ), {μ | (liftMap.1 μ : ℝ) ≤ c.1 μ + ε ∨ (p * c.1 μ : ℝ) ≤ liftMap.1 μ + ε}) = 0 := by
+  have null : B.m (⋂ ε > (0 : ℝ), {μ | (otherProfile.1 μ : ℝ) ≤ c.1 μ + ε ∨ (p * c.1 μ : ℝ) ≤ otherProfile.1 μ + ε}) = 0 := by
     refine measure_mono_null (fun μ hμ => ?_) (ae_iff.1 h)
     intro hμ'
-    have h₁ : (c.1 μ : ℝ) < liftMap.1 μ := hμ'.1
-    have h₂ : (liftMap.1 μ : ℝ) < p * c.1 μ := by exact_mod_cast hμ'.2
-    have h₃ := mem_iInter₂.1 hμ (min ((liftMap.1 μ : ℝ) - c.1 μ) (p * c.1 μ - liftMap.1 μ) / 2)
+    have h₁ : (c.1 μ : ℝ) < otherProfile.1 μ := hμ'.1
+    have h₂ : (otherProfile.1 μ : ℝ) < p * c.1 μ := by exact_mod_cast hμ'.2
+    have h₃ := mem_iInter₂.1 hμ (min ((otherProfile.1 μ : ℝ) - c.1 μ) (p * c.1 μ - otherProfile.1 μ) / 2)
       (half_pos (lt_min (by linarith) (by linarith)))
     rcases h₃ with h₃ | h₃
-    · linarith [min_le_left ((liftMap.1 μ : ℝ) - c.1 μ) (p * c.1 μ - liftMap.1 μ)]
-    · linarith [min_le_right ((liftMap.1 μ : ℝ) - c.1 μ) (p * c.1 μ - liftMap.1 μ)]
+    · linarith [min_le_left ((otherProfile.1 μ : ℝ) - c.1 μ) (p * c.1 μ - otherProfile.1 μ)]
+    · linarith [min_le_right ((otherProfile.1 μ : ℝ) - c.1 μ) (p * c.1 μ - otherProfile.1 μ)]
   rw [null] at lim
   simpa [Measure.real] using ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp lim).sqrt
 
-theorem uniform_bound_of_strict_between {liftMap : BoundedProfile (p := p)} (h₀ : ∀ μ ∈ Ico (1 : ℝ) p, c.1 μ ≤ liftMap.1 μ ∧ liftMap.1 μ ≤ p * c.1 μ)
-    (h : ∀ᵐ μ ∂B.m, c.1 μ < liftMap.1 μ ∧ liftMap.1 μ < p * c.1 μ) {η : ℝ} (hη : 0 < η) : ∀ᶠ ε : ℝ in 𝓝[>] 0,
-      ∀ ψ : BoundedProfile (p := p), (∀ μ ∈ Ico (1 : ℝ) p, |(ψ.1 μ : ℝ) - liftMap.1 μ| ≤ ε) → UniformCoordinateBounds B z c ψ (independence_transfer B z c + η * ε) := by
+theorem uniform_bound_of_strict_between {otherProfile : BoundedProfile (p := p)} (h₀ : ∀ μ ∈ Ico (1 : ℝ) p, c.1 μ ≤ otherProfile.1 μ ∧ otherProfile.1 μ ≤ p * c.1 μ)
+    (h : ∀ᵐ μ ∂B.m, c.1 μ < otherProfile.1 μ ∧ otherProfile.1 μ < p * c.1 μ) {η : ℝ} (hη : 0 < η) : ∀ᶠ ε : ℝ in 𝓝[>] 0,
+      ∀ ψ : BoundedProfile (p := p), (∀ μ ∈ Ico (1 : ℝ) p, |(ψ.1 μ : ℝ) - otherProfile.1 μ| ≤ ε) → UniformCoordinateBounds B z c ψ (independence_transfer B z c + η * ε) := by
   have lim := (tendsto_sqrt_measure_near_boundary h).const_mul (distBound2 B z c)
   rw [mul_zero] at lim
   filter_upwards [lim.eventually_le_const hη, self_mem_nhdsWithin] with ε hε hε₀ ψ hψ σ
   have hlo : MeasurableSet {μ | ψ.1 μ ≤ c.1 μ} := measurableSet_le ψ.2.1 c.2.1
   have hhi : MeasurableSet {μ | p * c.1 μ ≤ ψ.1 μ} := measurableSet_le (c.2.1.const_mul _) ψ.2.1
-  have hA : MeasurableSet {μ | (liftMap.1 μ : ℝ) ≤ c.1 μ + ε ∨ (p * c.1 μ : ℝ) ≤ liftMap.1 μ + ε} :=
-    (measurableSet_le (measurable_coe_real liftMap) ((measurable_coe_real c).add_const _)).union
-      (measurableSet_le ((measurable_coe_real c).const_mul _) ((measurable_coe_real liftMap).add_const _))
+  have hA : MeasurableSet {μ | (otherProfile.1 μ : ℝ) ≤ c.1 μ + ε ∨ (p * c.1 μ : ℝ) ≤ otherProfile.1 μ + ε} :=
+    (measurableSet_le (measurable_coe_real otherProfile) ((measurable_coe_real c).add_const _)).union
+      (measurableSet_le ((measurable_coe_real c).const_mul _) ((measurable_coe_real otherProfile).add_const _))
   set χ := mixRows hhi (c.smul p) (mixRows hlo c ψ) with hχ
   have key : ∀ μ ∈ Ico (1 : ℝ) p, (c.1 μ ≤ χ.1 μ ∧ χ.1 μ ≤ p * c.1 μ) ∧ |(ψ.1 μ : ℝ) - χ.1 μ| ≤ ε ∧
-      (μ ∉ {μ | (liftMap.1 μ : ℝ) ≤ c.1 μ + ε ∨ (p * c.1 μ : ℝ) ≤ liftMap.1 μ + ε} → ψ.1 μ = χ.1 μ) := fun μ hμ => by
+      (μ ∉ {μ | (otherProfile.1 μ : ℝ) ≤ c.1 μ + ε ∨ (p * c.1 μ : ℝ) ≤ otherProfile.1 μ + ε} → ψ.1 μ = χ.1 μ) := fun μ hμ => by
     obtain ⟨h₁, h₂⟩ := h₀ μ hμ
     obtain ⟨h₃, h₄⟩ := abs_le.1 (hψ μ hμ)
-    have h₁' : (c.1 μ : ℝ) ≤ liftMap.1 μ := h₁
-    have h₂' : (liftMap.1 μ : ℝ) ≤ p * c.1 μ := by exact_mod_cast h₂
+    have h₁' : (c.1 μ : ℝ) ≤ otherProfile.1 μ := h₁
+    have h₂' : (otherProfile.1 μ : ℝ) ≤ p * c.1 μ := by exact_mod_cast h₂
     by_cases hh : μ ∈ {μ | p * c.1 μ ≤ ψ.1 μ}
     · have hh' : (p * c.1 μ : ℝ) ≤ ψ.1 μ := by exact_mod_cast hh
       rw [hχ, mixRows_of_mem hhi _ _ hh, smul_apply3]

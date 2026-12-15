@@ -32,17 +32,17 @@ theorem attach_unit_injective {φ : B × N → A × N'} (hφ : Function.Injectiv
 
 omit [Fintype A] [Fintype B] in
 theorem padded_refines_of_deterministic {φ : B × N → A × N'} (hφ : Function.Injective φ) (c : B × N → M) (q : Q → EuclideanPlane) {δ : ℝ}
-    {e' : Compatibility B} {e : Compatibility A} {ψ' ψ} (heBound2 : IsDeterministic e' ψ') (he : IsDeterministic e ψ)
-    (hNext : ∀ α α', (∀ l, e.d l = 0 → ψ α l = ψ α' l) → α = α')
-    (hPointEq : ∀ l, e'.d l = 0 ∨ (∃ p, q p = e'.d l) ∧ ∀ β β', c β = c β' →
+    {e' : Compatibility B} {e : Compatibility A} {ψ' ψ} (hOneLeE4 : IsDeterministic e' ψ') (he : IsDeterministic e ψ)
+    (hInjective14 : ∀ α α', (∀ l, e.d l = 0 → ψ α l = ψ α' l) → α = α')
+    (hDetermined8 : ∀ l, e'.d l = 0 ∨ (∃ p, q p = e'.d l) ∧ ∀ β β', c β = c β' →
       (∀ l', e.d l' = e'.d l → ψ (φ β).1 l' = ψ (φ β').1 l') → ψ' β.1 l = ψ' β'.1 l)
     (hw : e'.w0 ≤ e.w0 + δ) : PaddedRefines φ M q δ e' e := by
   classical
   let χ : B × N → ∀ l, (e.mul (paddingConfig N' M q δ)).X l := fun β =>
     Sum.rec (ψ (φ β).1) (Sum.rec (fun _ => (φ β).2) fun _ => c β)
   have hChiDeterminesBeta : ∀ β β', (∀ l, (e.mul (paddingConfig N' M q δ)).d l = 0 → χ β l = χ β' l) → β = β' := fun β β' h =>
-    hφ (Prod.ext (hNext _ _ fun l hl => h (.inl l) hl) (h (.inr (.inl ())) rfl))
-  refine push_refines_of_deterministic (attach_unit_injective hφ) (heBound2.mul (IsDeterministic.basis2 N)) χ ?_ (fun β => ?_) (fun α x β h h₀ => ⟨β, ?_⟩)
+    hφ (Prod.ext (hInjective14 _ _ fun l hl => h (.inl l) hl) (h (.inr (.inl ())) rfl))
+  refine push_refines_of_deterministic (attach_unit_injective hφ) (hOneLeE4.mul (IsDeterministic.basis2 N)) χ ?_ (fun β => ?_) (fun α x β h h₀ => ⟨β, ?_⟩)
     ?_ ?_ ?_
   · rintro (l | l | l) x
     exacts [he.wt l x, rfl, rfl]
@@ -54,17 +54,17 @@ theorem padded_refines_of_deterministic {φ : B × N → A × N'} (hφ : Functio
     have h₁ := he.eq_of_T_ne_zero h₁
     have h₂ := (IsDeterministic.basis2 N').eq_of_T_ne_zero h₂
     have h₃ : ∀ u v, x (.inr (.inr u)) = x (.inr (.inr v)) := by_contra fun H => h₃ (ite_eq_right H)
-    have hα : α.1 = (φ β).1 := hNext _ _ fun l hl => (congrFun h₁ l).symm.trans (h₀ (.inl l) hl)
+    have hα : α.1 = (φ β).1 := hInjective14 _ _ fun l hl => (congrFun h₁ l).symm.trans (h₀ (.inl l) hl)
     refine ⟨Prod.ext hα (Prod.ext ((congrFun h₂ ()).symm.trans (h₀ (.inr (.inl ())) rfl)) rfl), funext ?_⟩
     rintro (l | l | l)
     · exact (congrFun h₁ l).trans (by rw [hα])
     · exact h₀ _ rfl
     · exact (h₃ l none).trans (h₀ (.inr (.inr none)) rfl)
   · rintro (l | l)
-    · exact (hPointEq l).imp_right fun h => ⟨.inr (.inr (some _)), h.1.choose_spec⟩
+    · exact (hDetermined8 l).imp_right fun h => ⟨.inr (.inr (some _)), h.1.choose_spec⟩
     · exact .inl rfl
   · rintro (l | l) β β' h
-    · rcases hPointEq l with h₀ | ⟨⟨p, hp⟩, h₀⟩
+    · rcases hDetermined8 l with h₀ | ⟨⟨p, hp⟩, h₀⟩
       · rw [hChiDeterminesBeta β β' fun l' hl' => h l' (hl'.trans h₀.symm)]
       · exact h₀ β β' (h (.inr (.inr (some p))) hp) fun l' hl' => h (.inl l') hl'
     · rw [hChiDeterminesBeta β β' h]
@@ -127,14 +127,14 @@ theorem system_ex_le_of_approx_padded (F : Flat) [Nonempty A] [Nonempty B] [None
     (hμ : Real.log (Fintype.card M) ≤ μ) :
     (matrixPair 1 b' a' m).ex F 1 ≤ Real.exp (D + 2 * δ + 2 * Real.pi * R * μ +
       14 * R * (Real.log (Fintype.card ι) + Real.log (Fintype.card κ))) * (matrixPair 1 b a m).ex F 1 := by
-  choose b₁ b₂ hb₁ hb₂ hWeightEstimate hBaseLeft hComparisonLeft using hb
-  choose a₁ a₂ ha₁ ha₂ ha₃ hBaseRight hComparisonRight using ha
-  choose b₃ hWeightEstimate hB4 using hWeightEstimate
-  choose a₃ ha₃ haFour using ha₃
+  choose b₁ b₂ hb₁ hb₂ hBoundedB hBaseLeft hComparisonLeft using hb
+  choose a₁ a₂ ha₁ ha₂ ha₃ hLeftBound2 hComparisonRight using ha
+  choose b₃ hBoundedB hRefines2 using hBoundedB
+  choose a₃ ha₃ hBounded9 using ha₃
   have h₁ := WeightedTensor.Reaches.ex_le F (matrix_pair_mono (s := 1) hb₁ ha₁ m) one_pos
-  have h₂ := system_ex_le_of_padded_refines F hφ hR hq hb₂ ha₂ hBaseLeft hBaseRight hComparisonLeft hComparisonRight m
-  have h₃ := ex_le_of_bounded F (s := 1) one_pos hR hWeightEstimate ha₃ m
-  have h₄ := ex_le_of_refines F (s := 1) one_pos hB4 haFour m
+  have h₂ := system_ex_le_of_padded_refines F hφ hR hq hb₂ ha₂ hBaseLeft hLeftBound2 hComparisonLeft hComparisonRight m
+  have h₃ := ex_le_of_bounded F (s := 1) one_pos hR hBoundedB ha₃ m
+  have h₄ := ex_le_of_refines F (s := 1) one_pos hRefines2 hBounded9 m
   refine h₁.trans (h₂.trans ((mul_le_mul_of_nonneg_right (h₃.trans (mul_le_mul_of_nonneg_right h₄
     (Real.exp_pos _).le)) (Real.exp_pos _).le).trans ?_))
   rw [mul_assoc, mul_comm, ← Real.exp_add]

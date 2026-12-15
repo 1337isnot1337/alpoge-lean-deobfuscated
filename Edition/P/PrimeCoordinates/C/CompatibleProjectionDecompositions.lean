@@ -150,8 +150,8 @@ theorem exists_glb_finite_approx (p : ℕ) [Fact p.Prime] {α α' : M.F} (h : Fi
 structure GaussianRayAgreement (e : LocalModels.CellDecomposition M) (α α' : M.F) (ϱ : ℕ) (Γ : Set ℝ) (I : Type) [Fintype I] extends ProjectionDecomposition M I where
   m : I → ℤ
   a : I → ℝ
-  hMBound9 : ∀ k, |m k| ≤ e.R
-  a_mem_Icc : ∀ k, a k ∈ Set.Icc (-ϱ : ℝ) ϱ
+  m_bound : ∀ k, |m k| ≤ e.R
+  coeff_mem4 : ∀ k, a k ∈ Set.Icc (-ϱ : ℝ) ϱ
   gradedPiece_eq_image : ∀ k, toProjectionDecomposition.E {l | m l = m k} = gradedPiece e (m k)
   eval_pairing_cancels : ∀ n S, Filtration2.IsCellSplit e.z e.z' S → S.mapEnd (toProjectionDecomposition.P {l | m l = n}) ≤ S
   le : ∀ s, toProjectionDecomposition.E {k | s ≤ a k} ≤ (α.truncate2 ϱ).step s
@@ -199,7 +199,7 @@ theorem exists_truncated_step_projections (p : ℕ) [Fact p.Prime] {α α' : M.F
     exacts [Commute.one_right u, commute_of_invariant_range_kernel (idem t) (im t) (ker t) (hu _ (h₁ t))
       (hu _ (hy' t _ _ e.of_equiv2 h₁ h₂ 0)), Commute.zero_right u]
 
-theorem exists_finite_chain_decomposition {q : ℝ → M.toSubmoduleModel.endomorphismAlgebra} {ϱ : ℝ} (hRhoBound : 0 ≤ ϱ) (one : ∀ t ≤ -ϱ, q t = 1)
+theorem exists_finite_chain_decomposition {q : ℝ → M.toSubmoduleModel.endomorphismAlgebra} {ϱ : ℝ} (hGammaLe10 : 0 ≤ ϱ) (one : ∀ t ≤ -ϱ, q t = 1)
     (mul : ∀ s t, q s * q t = q (max s t)) {Γ : Set ℝ} (hΓ : (Γ ∩ Set.Icc (-ϱ) ϱ).Finite) :
     ∃ (n : ℕ) (G : ProjectionDecomposition M (Fin n)) (t : Fin n → ℝ), (∀ i, t i ∈ Set.Icc (-ϱ) ϱ) ∧
       (∀ s ∈ Γ ∩ Set.Icc (-ϱ) ϱ, ∃ i, t i = s) ∧ (∀ i, G.P {j | t i ≤ t j} = q (t i)) ∧
@@ -210,7 +210,7 @@ theorem exists_finite_chain_decomposition {q : ℝ → M.toSubmoduleModel.endomo
   have mem : ∀ i, t i ∈ Set.Icc (-ϱ) ϱ := fun i => by
     have : t i ∈ insert (-ϱ) hΓ.toFinset := hT ▸ Finset.mem_coe.1 (ht ▸ Set.mem_range_self i)
     rcases Finset.mem_insert.1 this with e | e
-    · rw [e]; exact Set.left_mem_Icc.2 (neg_le_self hRhoBound)
+    · rw [e]; exact Set.left_mem_Icc.2 (neg_le_self hGammaLe10)
     · exact (hΓ.mem_toFinset.1 e).2
   have surj : ∀ s ∈ insert (-ϱ) hΓ.toFinset, ∃ i, t i = s := fun s hs =>
     show s ∈ Set.range t from ht ▸ Finset.mem_coe.2 (hT ▸ hs)

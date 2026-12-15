@@ -52,7 +52,7 @@ theorem mem_generated_closure (gen : T.toMeasuredLattice.GeneralPosition2 U) (hS
 theorem eval_shift (hU : ∀ a, U a ∈ T.L Unit) (t : ℝ) (e : BlockExpr ℤ A ι) :
     (e.eval fun a => T.scale2 t (U a)) = T.scale2 t (e.eval U) := by
   have mem : ∀ {ι : Type} [Fintype ι] (e : BlockExpr ℤ A ι), e.eval U ∈ T.C ι := fun e =>
-    T.baseLe _ (T.toMeasuredLattice.eval_mem2 hU e)
+    T.closure3 _ (T.toMeasuredLattice.eval_mem2 hU e)
   induction e with
   | gen a => rfl
   | blockSum e e' ih ih' => rw [eval, eval, ih, ih', shift_blockSum t (mem e) (mem e')]
@@ -62,9 +62,9 @@ theorem eval_shift (hU : ∀ a, U a ∈ T.L Unit) (t : ℝ) (e : BlockExpr ℤ A
 theorem tendsto_eval_shift (hU : ∀ a, U a ∈ T.L Unit) (t : ℝ) {e : ℕ → BlockExpr ℤ A ι}
     (h : Tendsto (fun n => (e n).eval U) atTop (𝓝 S)) :
     Tendsto (fun n => (e n).eval fun a => T.scale2 t (U a)) atTop (𝓝 (T.scale2 t S)) := by
-  have hS := T.baseLe _ (limit_eval_mem_lattice hU h)
+  have hS := T.closure3 _ (limit_eval_mem_lattice hU h)
   refine SubmoduleMetric.tendsto_iff_rel_add_rel.2 ((SubmoduleMetric.tendsto_iff_rel_add_rel.1 h).congr fun n => ?_)
-  have he := T.baseLe _ (T.toMeasuredLattice.eval_mem2 hU (e n))
+  have he := T.closure3 _ (T.toMeasuredLattice.eval_mem2 hU (e n))
   rw [eval_shift hU, rel_tensor_self t he hS, rel_tensor_self t hS he]
 
 variable (U V) in
@@ -130,7 +130,7 @@ theorem of_pair_mem (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) (h : (S, S') ∈ e
     Corresponds2 U V S S' := ⟨hS, hS', fun φ => c.join_shifted_unit_pair_mem φ h⟩
 
 theorem generators_correspond (a : A) : Corresponds2 U V (U a) (V a) :=
-  c.of_pair_mem (T.baseLe _ (c.gen.1 a)) (T.baseLe _ (c.mem a)) (eval_pair_mem_graphClosure (.gen a))
+  c.of_pair_mem (T.closure3 _ (c.gen.1 a)) (T.closure3 _ (c.mem a)) (eval_pair_mem_graphClosure (.gen a))
 
 theorem corresponding_base_pow : Corresponds2 U V (T.o.pow ι) (T.o.pow ι) := c.of_pair_mem base_pow_mem_closed base_pow_mem_closed c.base_pow_pair_mem
 

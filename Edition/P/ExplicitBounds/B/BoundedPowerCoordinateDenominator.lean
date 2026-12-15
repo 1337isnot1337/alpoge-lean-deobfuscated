@@ -19,9 +19,9 @@ open NumberField ArithBounds.NumberFieldBounds Polynomial
 
 variable {F : Type} [Field F] [NumberField F]
 
-private theorem one_le_lD3 : 1 ≤ ArithmeticCore.HeightElimination.lD2 F := by
+private theorem one_le_lD3 : 1 ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
   have h : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
-  unfold ArithmeticCore.HeightElimination.lD2
+  unfold ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
   linarith [Real.log_nonneg h]
 
 private theorem abs_norm_le_house_pow_finrank (x : 𝓞 F) :
@@ -32,16 +32,16 @@ private theorem abs_norm_le_house_pow_finrank (x : 𝓞 F) :
   exact norm_le_pi_norm (canonicalEmbedding F (x : F)) σ.toRingHom
 
 private theorem abs_minpoly_coeff_le_house_pow {d : ℕ} (hd : Module.finrank ℚ F = d) (θ : F) (f : ℤ[X])
-    (hMin2 : minpoly ℚ θ = f.map (algebraMap ℤ ℚ)) (i : ℕ) :
+    (hBelowFind : minpoly ℚ θ = f.map (algebraMap ℤ ℚ)) (i : ℕ) :
     |(f.coeff i : ℝ)| ≤ max 1 (house θ) ^ d * 2 ^ d := by
   have hc := Embeddings.coeff_bdd_of_norm_le (A := ℂ) (x := θ)
     (fun φ => (canonicalEmbedding.norm_le_iff _ _).1 le_rfl φ) i
   have e : ‖algebraMap ℤ ℚ (f.coeff i)‖ = |(f.coeff i : ℝ)| := by simp [Int.norm_eq_abs]
-  rw [hMin2, coeff_map, e, hd, max_comm] at hc
+  rw [hBelowFind, coeff_map, e, hd, max_comm] at hc
   exact hc.trans (mul_le_mul_of_nonneg_left (by exact_mod_cast Nat.choose_le_two_pow d (d / 2))
     (by positivity))
 
-private theorem house_aeval_derivative_le (θ : F) (f : ℤ[X]) {d : ℕ} (hdeg : f.natDegree = d)
+private theorem house_aeval_derivative_le (θ : F) (f : ℤ[X]) {d : ℕ} (hIndexWeightEq : f.natDegree = d)
     (hd : 0 < d) {M H : ℝ} (hc : ∀ i, |(f.coeff i : ℝ)| ≤ M) (hH : 1 ≤ H) (hθ : house θ ≤ H) :
     house (aeval θ (derivative f)) ≤ d * (d * M * H ^ (d - 1)) := by
   have hM : 0 ≤ M := (abs_nonneg _).trans (hc 0)
@@ -64,72 +64,72 @@ private theorem house_aeval_derivative_le (θ : F) (f : ℤ[X]) {d : ℕ} (hdeg 
     exact (pow_le_pow_left₀ (house_nonneg _) hθ _).trans (pow_le_pow_right₀ hH (by omega))
 
 private theorem derivative_norm_height_bound {d : ℕ} (hd : 0 < d) {N : ℤ} {H L : ℝ} (hH : 1 ≤ H)
-    (hL : 1 ≤ L) (hlog : Real.log H ≤ 2 * (d + 1) * L)
+    (hL : 1 ≤ L) (hLogBound28 : Real.log H ≤ 2 * (d + 1) * L)
     (hN : |(N : ℝ)| ≤ (d * (d * (H ^ d * 2 ^ d) * H ^ (d - 1))) ^ d) :
     ArithmeticCore.integerLogHeight N ≤ 4 * (d + 1) ^ 3 * L := by
-  have hBasicBound : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  have hOneLeD : (1 : ℝ) ≤ d := by exact_mod_cast hd
   have hB : (1 : ℝ) ≤ d * (d * (H ^ d * 2 ^ d) * H ^ (d - 1)) :=
-    one_le_mul_of_one_le_of_one_le hBasicBound (one_le_mul_of_one_le_of_one_le
-      (one_le_mul_of_one_le_of_one_le hBasicBound (one_le_mul_of_one_le_of_one_le (one_le_pow₀ hH)
+    one_le_mul_of_one_le_of_one_le hOneLeD (one_le_mul_of_one_le_of_one_le
+      (one_le_mul_of_one_le_of_one_le hOneLeD (one_le_mul_of_one_le_of_one_le (one_le_pow₀ hH)
         (one_le_pow₀ one_le_two))) (one_le_pow₀ hH))
-  have hLogB : Real.log ((d * (d * (H ^ d * 2 ^ d) * H ^ (d - 1))) ^ d) =
+  have hLogPowEq : Real.log ((d * (d * (H ^ d * 2 ^ d) * H ^ (d - 1))) ^ d) =
       d * (2 * Real.log d + d * Real.log 2 + (2 * d - 1) * Real.log H) := by
     rw [Real.log_pow, Real.log_mul (by positivity) (by positivity),
       Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
       Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow, Real.log_pow,
       Nat.cast_sub hd, Nat.cast_one]
     ring
-  have hLogD : Real.log d ≤ d - 1 := Real.log_le_sub_one_of_pos (by positivity)
+  have hLogDLe : Real.log d ≤ d - 1 := Real.log_le_sub_one_of_pos (by positivity)
   have hLogTwoLeOne : Real.log 2 ≤ 1 := by linarith [Real.log_two_lt_d9]
-  have hRange : 2 * Real.log d + d * Real.log 2 + (2 * d - 1) * Real.log H ≤
+  have hLogSumBound : 2 * Real.log d + d * Real.log 2 + (2 * d - 1) * Real.log H ≤
       (4 * (d : ℝ) ^ 2 + 5 * d - 2) * L := by
-    nlinarith [mul_le_mul_of_nonneg_left hlog (by linarith : (0 : ℝ) ≤ 2 * d - 1),
+    nlinarith [mul_le_mul_of_nonneg_left hLogBound28 (by linarith : (0 : ℝ) ≤ 2 * d - 1),
       mul_le_mul_of_nonneg_left hLogTwoLeOne (by positivity : (0 : ℝ) ≤ d)]
   calc ArithmeticCore.integerLogHeight N ≤ Real.log ((d * (d * (H ^ d * 2 ^ d) * H ^ (d - 1))) ^ d) :=
         Real.log_le_log (by positivity) (max_le (one_le_pow₀ hB) hN)
     _ ≤ d * ((4 * (d : ℝ) ^ 2 + 5 * d - 2) * L) := by
-        rw [hLogB]
-        exact mul_le_mul_of_nonneg_left hRange (by positivity)
+        rw [hLogPowEq]
+        exact mul_le_mul_of_nonneg_left hLogSumBound (by positivity)
     _ ≤ 4 * (d + 1) ^ 3 * L := by nlinarith
 
 theorem exists_bounded_bezout_denominator (F : Type) [Field F] [NumberField F] (d : ℕ) (θ : 𝓞 F)
-    (f : Polynomial ℤ) (hd : Module.finrank ℚ F = d) (hMon : f.Monic) (hdeg : f.natDegree = d)
-    (hRoot5 : Polynomial.aeval θ f = 0) (hind : LinearIndependent ℤ (fun a : Fin d => θ ^ (a : ℕ)))
-    (hθ : Real.log (max 1 (house (θ : F))) ≤ 2 * (d + 1) * ArithmeticCore.HeightElimination.lD2 F) :
+    (f : Polynomial ℤ) (hd : Module.finrank ℚ F = d) (hMonic11 : f.Monic) (hIndexWeightEq : f.natDegree = d)
+    (hAevalZero12 : Polynomial.aeval θ f = 0) (hind : LinearIndependent ℤ (fun a : Fin d => θ ^ (a : ℕ)))
+    (hθ : Real.log (max 1 (house (θ : F))) ≤ 2 * (d + 1) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) :
     ∃ Δ : ℤ, Δ ≠ 0 ∧
       (∃ A B : Polynomial ℤ, A * f + B * Polynomial.derivative f = Polynomial.C Δ) ∧
-      ArithmeticCore.integerLogHeight Δ ≤ 4 * (d + 1) ^ 3 * ArithmeticCore.HeightElimination.lD2 F ∧
+      ArithmeticCore.integerLogHeight Δ ≤ 4 * (d + 1) ^ 3 * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ∧
       ∀ x : 𝓞 F, ∃ v : Fin d → ℤ, (Δ : 𝓞 F) * x = ∑ a : Fin d, v a • θ ^ (a : ℕ) := by
-  have hDeg5 : 0 < d := hd ▸ Module.finrank_pos
-  have hIndep4 := NumberFieldBounds.linearIndependent_powers_rat_of_int d θ hind
-  have hFSpec : aeval (θ : F) f = 0 := by rw [← NumberFieldBounds.coe_aeval_ringOfIntegers, hRoot5]; rfl
+  have hDPos : 0 < d := hd ▸ Module.finrank_pos
+  have hPowersIndep := NumberFieldBounds.linearIndependent_powers_rat_of_int d θ hind
+  have hAevalZero : aeval (θ : F) f = 0 := by rw [← NumberFieldBounds.coe_aeval_ringOfIntegers, hAevalZero12]; rfl
   obtain ⟨N, hN, A, B, hAB⟩ :=
-    NumberFieldBounds.exists_int_norm_derivative_bezout d (θ : F) hIndep4 hd hDeg5 f hMon hdeg hFSpec
-  have hDiscr : (((-1) ^ (d * (d - 1) / 2) * N : ℤ) : ℚ) =
-      Algebra.discr ℚ (NumberFieldBounds.powerBasisOfIndependentPowers d (θ : F) hIndep4 hd hDeg5).basis := by
-    rw [NumberFieldBounds.discr_eq_signed_norm_derivative d (θ : F) hIndep4 hd hDeg5 f hMon hdeg hFSpec, ← hN]
+    NumberFieldBounds.exists_int_norm_derivative_bezout d (θ : F) hPowersIndep hd hDPos f hMonic11 hIndexWeightEq hAevalZero
+  have hSignedNEqDiscr : (((-1) ^ (d * (d - 1) / 2) * N : ℤ) : ℚ) =
+      Algebra.discr ℚ (NumberFieldBounds.powerBasisOfIndependentPowers d (θ : F) hPowersIndep hd hDPos).basis := by
+    rw [NumberFieldBounds.discr_eq_signed_norm_derivative d (θ : F) hPowersIndep hd hDPos f hMonic11 hIndexWeightEq hAevalZero, ← hN]
     push_cast
     rfl
   refine ⟨(-1) ^ (d * (d - 1) / 2) * N, ?_, ⟨C ((-1) ^ (d * (d - 1) / 2)) * A,
     C ((-1) ^ (d * (d - 1) / 2)) * B, by rw [C_mul, ← hAB]; ring⟩, ?_,
-    NumberFieldBounds.discr_mul_mem_power_span d θ hIndep4 hd hDeg5 f hMon hdeg hRoot5 _ hDiscr⟩
+    NumberFieldBounds.discr_mul_mem_power_span d θ hPowersIndep hd hDPos f hMonic11 hIndexWeightEq hAevalZero12 _ hSignedNEqDiscr⟩
   · have := Algebra.discr_not_zero_of_basis ℚ
-      (NumberFieldBounds.powerBasisOfIndependentPowers d (θ : F) hIndep4 hd hDeg5).basis
-    rw [← hDiscr] at this
+      (NumberFieldBounds.powerBasisOfIndependentPowers d (θ : F) hPowersIndep hd hDPos).basis
+    rw [← hSignedNEqDiscr] at this
     exact_mod_cast this
   · have hH := le_max_left 1 (house (θ : F))
-    have hHouseBound := house_aeval_derivative_le (θ : F) f hdeg hDeg5
-      (abs_minpoly_coeff_le_house_pow hd _ f (NumberFieldBounds.minpoly_eq_map_of_independent_powers d (θ : F) hIndep4 f hMon hdeg hFSpec)) hH
+    have hDiscrBound := house_aeval_derivative_le (θ : F) f hIndexWeightEq hDPos
+      (abs_minpoly_coeff_le_house_pow hd _ f (NumberFieldBounds.minpoly_eq_map_of_independent_powers d (θ : F) hPowersIndep f hMonic11 hIndexWeightEq hAevalZero)) hH
       (le_max_right _ _)
     have hnorm : ((Algebra.norm ℤ (aeval θ (derivative f)) : ℤ) : ℚ) = N := by
       rw [Algebra.coe_norm_int, NumberFieldBounds.coe_aeval_ringOfIntegers, hN]
     have hN' := abs_norm_le_house_pow_finrank (aeval θ (derivative f))
     rw [Int.cast_injective hnorm, NumberFieldBounds.coe_aeval_ringOfIntegers, hd] at hN'
-    replace hN' := hN'.trans (pow_le_pow_left₀ (house_nonneg _) hHouseBound _)
-    have hSign : ArithmeticCore.integerLogHeight ((-1) ^ (d * (d - 1) / 2) * N) = ArithmeticCore.integerLogHeight N := by
+    replace hN' := hN'.trans (pow_le_pow_left₀ (house_nonneg _) hDiscrBound _)
+    have hSignedHeightEq : ArithmeticCore.integerLogHeight ((-1) ^ (d * (d - 1) / 2) * N) = ArithmeticCore.integerLogHeight N := by
       simp only [ArithmeticCore.integerLogHeight, Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one, abs_mul, abs_pow,
         abs_neg, abs_one, one_pow, one_mul]
-    rw [hSign]
-    exact derivative_norm_height_bound hDeg5 hH one_le_lD3 hθ hN'
+    rw [hSignedHeightEq]
+    exact derivative_norm_height_bound hDPos hH one_le_lD3 hθ hN'
 
 end ArithBounds.IntegralCoordinateTransfer

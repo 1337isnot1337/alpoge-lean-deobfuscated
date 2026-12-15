@@ -46,9 +46,9 @@ def HasUniversalTranslatedEvaluator : Prop := ∀ (P : Type) [Fintype P] (T s σ
 structure TranslatedRepresentationLaws : Prop where
   mono : ∀ {T ι s s'} {Θ : (BinaryVector T → ι → F) → LaurentPoly}, hasTranslationInvariantSize s Θ → s ≤ s' → hasTranslationInvariantSize s' Θ
   loc : ∀ {T ι s} {Φ : (ι → F) → LaurentPoly}, hasSizeBound s Φ → hasTranslationInvariantSize s fun x : BinaryVector T → ι → F => ∏ g, Φ (x g)
-  mul : ∀ {T ι s s'} {Θ thetaAux : (BinaryVector T → ι → F) → LaurentPoly}, hasTranslationInvariantSize s Θ → hasTranslationInvariantSize s' thetaAux → hasTranslationInvariantSize (s + s') fun x => Θ x * thetaAux x
-  add : ∀ {T ι s s'} {Θ thetaAux : (BinaryVector T → ι → F) → LaurentPoly}, hasTranslationInvariantSize s Θ → hasTranslationInvariantSize s' thetaAux →
-    hasTranslationInvariantSize (10 * (s + s') + T + 1) fun x => Θ x + thetaAux x
+  mul : ∀ {T ι s s'} {Θ thetaPrime2 : (BinaryVector T → ι → F) → LaurentPoly}, hasTranslationInvariantSize s Θ → hasTranslationInvariantSize s' thetaPrime2 → hasTranslationInvariantSize (s + s') fun x => Θ x * thetaPrime2 x
+  add : ∀ {T ι s s'} {Θ thetaPrime2 : (BinaryVector T → ι → F) → LaurentPoly}, hasTranslationInvariantSize s Θ → hasTranslationInvariantSize s' thetaPrime2 →
+    hasTranslationInvariantSize (10 * (s + s') + T + 1) fun x => Θ x + thetaPrime2 x
   sum : ∀ {T ι B s} [Fintype B] {Θ : (BinaryVector T → ι ⊕ B → F) → LaurentPoly}, hasTranslationInvariantSize s Θ →
     hasTranslationInvariantSize (card B + s) fun x => ∑ b : BinaryVector T → B → F, Θ fun g => Sum.elim (x g) (b g)
   comp : ∀ {T ι κ s} {Θ : (BinaryVector T → ι → F) → LaurentPoly} {f : (κ → F) → ι → F}, hasTranslationInvariantSize s Θ → (∀ i, DependsOnOneCoord (f · i)) →
@@ -74,15 +74,15 @@ lemma exists_conditional_table_bound (n : ℕ) : ∀ {ι : Type} (a : (ι → F)
     have v : ∀ t, DependsOnOneCoord fun x : ι ⊕ F → F => x (.inr t) := fun t => DependsOnOneCoord.coord3 _
     have k := fun c : F => ih (fun x i => a (fun j => x (.inl j)) i.succ) _
       (fun y => f (Fin.cons c y)) (fun _ => hf _) (fun i => (ha _).reindex2 Sum.inl) (v c)
-    obtain ⟨s0, h0, hK6⟩ := k 0
+    obtain ⟨s0, h0, hPropZero⟩ := k 0
     obtain ⟨s1, h1, k1_2⟩ := k 1
     refine ⟨_, ?_, congr_fun2 (sum_aux_vars ((indicator_forall fun c => atom_relation ((ha 0).reindex2 Sum.inl) (ho.reindex2 Sum.inl) (v c)
-      fun p q r => r = if p = c then q else 0).mul (hK6.mul k1_2))) fun x => ?_⟩
+      fun p q r => r = if p = c then q else 0).mul (hPropZero.mul k1_2))) fun x => ?_⟩
     · simp; omega
     · simp only [Sum.elim_inl, Sum.elim_inr, ← funext_iff]
       rw [show f (a x) = f (Fin.cons (a x 0) fun i => a x i.succ) from congrArg f (Fin.cons_self_tail _).symm]
       rcases (by decide : ∀ c : F, c = 0 ∨ c = 1) (a x 0) with c | c <;> simp [c]
-theorem representable_sign_table (ι : Type) [Fintype ι] (Φ : (ι → F) → LaurentPoly) (hΦ : ∀ x, IsSign (Φ x) := by witt_simp) :
+theorem representable_sign_table (ι : Type) [Fintype ι] (Φ : (ι → F) → LaurentPoly) (hΦ : ∀ x, IsSign (Φ x) := by solve_witt_identities) :
     hasSizeBound (8 * 2 ^ card ι) Φ := by
   obtain ⟨s, h, k⟩ := exists_conditional_table_bound (card ι) (ι := ι ⊕ Unit) (fun x i => x (.inl ((Fintype.equivFin ι).symm i)))
     (fun x => x (.inr ())) (fun y => Φ fun i => y (Fintype.equivFin ι i)) (fun _ => hΦ _) (fun _ => DependsOnOneCoord.coord3 _)
@@ -133,8 +133,8 @@ lemma sum_assignments_sum_type {X A B : Type} [Fintype X] [Fintype A] [Fintype B
     fun p x => Sum.elim (p.1 x) (p.2 x), fun a => by ext x (l | l) <;> rfl, fun _ => rfl⟩ _ _
     fun a => by congr 1; ext x (l | l) <;> rfl
 
-variable {Θ thetaAux : (BinaryVector T → ι → F) → LaurentPoly}
-lemma translated_mono_congr (h : hasTranslationInvariantSize s Θ) (hs : s ≤ s') (e : ∀ x, thetaAux x = Θ x) : hasTranslationInvariantSize s' thetaAux := by
+variable {Θ thetaPrime2 : (BinaryVector T → ι → F) → LaurentPoly}
+lemma translated_mono_congr (h : hasTranslationInvariantSize s Θ) (hs : s ≤ s') (e : ∀ x, thetaPrime2 x = Θ x) : hasTranslationInvariantSize s' thetaPrime2 := by
   obtain ⟨A, C, a, c, d, f, g, i, j⟩ := h
   exact ⟨A, C, a, c, d, f, g.trans hs, i.trans hs, fun x => (e x).trans (j x)⟩
 lemma translated_product_of_local {Ψ : (BinaryVector T × ι → F) → LaurentPoly} (h : hasSizeBound s Ψ) :
@@ -153,13 +153,13 @@ lemma translated_sum_aux {B : Type} [Fintype B] {Θ : (BinaryVector T → ι ⊕
   simp only [h3, sum_assignments_sum_type]
   congr! with b _ u _ g _ c _ t
   rcases (arg c t).2 with (_ | _) | _ <;> rfl
-lemma translated_mul (h : hasTranslationInvariantSize s Θ) (h' : hasTranslationInvariantSize s' thetaAux) : hasTranslationInvariantSize (s + s') fun x => Θ x * thetaAux x := by
+lemma translated_mul (h : hasTranslationInvariantSize s Θ) (h' : hasTranslationInvariantSize s' thetaPrime2) : hasTranslationInvariantSize (s + s') fun x => Θ x * thetaPrime2 x := by
   obtain ⟨A, C, _, _, arg, rel, h1, h2, h3⟩ := h
-  obtain ⟨A', C', _, _, arg', relRight, k1_2, k2, hLower8⟩ := h'
+  obtain ⟨A', C', _, _, arg', indexChoice, k1_2, hBound, hFinal⟩ := h'
   refine ⟨A ⊕ A', C ⊕ C', inferInstance, inferInstance, Sum.elim
     (fun c t => ((arg c t).1, (arg c t).2.map id .inl)) fun c t => ((arg' c t).1, (arg' c t).2.map id .inr),
-    Sum.elim rel relRight, by simp; omega, by simp; omega, fun x => ?_⟩
-  simp only [h3, hLower8, sum_assignments_sum_type, sum_mul_sum, Fintype.prod_sum_type, prod_mul_distrib, Sum.elim_inl,
+    Sum.elim rel indexChoice, by simp; omega, by simp; omega, fun x => ?_⟩
+  simp only [h3, hFinal, sum_assignments_sum_type, sum_mul_sum, Fintype.prod_sum_type, prod_mul_distrib, Sum.elim_inl,
     Sum.elim_inr]
   congr! with b _ u _ g _ c _ t g _ c _ t
   · cases (arg c t).2 <;> rfl
@@ -184,8 +184,8 @@ lemma local_of_translated (h : hasTranslationInvariantSize s Θ) : hasSizeBound 
   simp only [Fintype.prod_prod_type]
   congr! with u _ g _ c _ t
   cases (arg c t).2 <;> rfl
-lemma translated_gate_constant_coord (h : hasTranslationInvariantSize s Θ) (b : ι) (v : F) : ∃ thetaAux : (BinaryVector T → ι → F) → LaurentPoly, hasTranslationInvariantSize (10 * s) thetaAux ∧
-    ∀ x c, (∀ g, x g b = c) → thetaAux x = if c = v then Θ x else 1 := by
+lemma translated_gate_constant_coord (h : hasTranslationInvariantSize s Θ) (b : ι) (v : F) : ∃ thetaPrime2 : (BinaryVector T → ι → F) → LaurentPoly, hasTranslationInvariantSize (10 * s) thetaPrime2 ∧
+    ∀ x c, (∀ g, x g b = c) → thetaPrime2 x = if c = v then Θ x else 1 := by
   obtain ⟨A, C, _, _, arg, rel, h1, h2, h3⟩ := h
   have hb : DependsOnOneCoord fun x : BinaryVector T × (ι ⊕ A) → F => indicator2 (x (0, .inl b) = v) :=
     (DependsOnOneCoord.coord3 _).map fun c => indicator2 (c = v)
@@ -203,30 +203,30 @@ lemma eq_zero_value_of_unit_invariant {b : BinaryVector T → F} (h : ∀ g i, b
       rw [sum_insert ha, add_comm, ← ih]
       rcases (by decide : ∀ c : F, c = 0 ∨ c = 1) (g a) with c | c <;> simp [c, h]
   simpa [univ_sum_single] using this univ
-lemma translated_add (h : hasTranslationInvariantSize s Θ) (h' : hasTranslationInvariantSize s' thetaAux) : hasTranslationInvariantSize (10 * (s + s') + T + 1) fun x => Θ x + thetaAux x := by
+lemma translated_add (h : hasTranslationInvariantSize s Θ) (h' : hasTranslationInvariantSize s' thetaPrime2) : hasTranslationInvariantSize (10 * (s + s') + T + 1) fun x => Θ x + thetaPrime2 x := by
   obtain ⟨A, a1, a2⟩ := translated_gate_constant_coord (translated_comp_coordwise (f := fun (x : ι ⊕ Unit → F) i => x (.inl i)) h
     fun _ => DependsOnOneCoord.coord3 _) (.inr ()) 0
-  obtain ⟨B, b1, b2⟩ := translated_gate_constant_coord (translated_comp_coordwise (f := fun (x : ι ⊕ Unit → F) i => x (.inl i)) h'
+  obtain ⟨B, hBLeft, hBRight⟩ := translated_gate_constant_coord (translated_comp_coordwise (f := fun (x : ι ⊕ Unit → F) i => x (.inl i)) h'
     fun _ => DependsOnOneCoord.coord3 _) (.inr ()) 1
   refine translated_mono_congr (translated_sum_aux (translated_mul (translated_product_of_local (indicator_forall fun i : Fin T => atom_relation (DependsOnOneCoord.coord3 (Pi.single i 1, .inr ()))
-    (DependsOnOneCoord.coord3 (0, .inr ())) (DependsOnOneCoord.coord3 (0, .inr ())) fun p q _ => p = q)) (translated_mul a1 b1))) (by simp; omega)
+    (DependsOnOneCoord.coord3 (0, .inr ())) (DependsOnOneCoord.coord3 (0, .inr ())) fun p q _ => p = q)) (translated_mul a1 hBLeft))) (by simp; omega)
     fun x => ?_
   rw [← Fintype.sum_of_injective (fun (c : F) _ _ => c) (fun a b h => congrFun₂ h 0 ())
-    (fun c => (if c = 0 then Θ x else 1) * if c = 1 then thetaAux x else 1) _ (fun u hu => ?_) fun c => ?_]
+    (fun c => (if c = 0 then Θ x else 1) * if c = 1 then thetaPrime2 x else 1) _ (fun u hu => ?_) fun c => ?_]
   · rw [show (univ : Finset F) = {0, 1} from rfl]; simp
   · by_contra hNonzero
     rw [prod_boolIndicator] at hNonzero
     have := of_indicator_ne_zero (left_ne_zero_of_mul hNonzero)
     exact hu ⟨u 0 (), funext₂ fun g _ => (eq_zero_value_of_unit_invariant (b := (u · ())) (by simpa using this) g).symm⟩
-  · rw [a2 _ c fun _ => rfl, b2 _ c fun _ => rfl]; simp
+  · rw [a2 _ c fun _ => rfl, hBRight _ c fun _ => rfl]; simp
 
 theorem translated_representation_laws : TranslatedRepresentationLaws := ⟨fun h hs => translated_mono_congr h hs fun _ => rfl,
   fun h => translated_mono_congr (translated_product_of_local (reindex_vars h (0, ·))) le_rfl fun _ => by simp, translated_mul, translated_add, translated_sum_aux, translated_comp_coordwise, local_of_translated⟩
 lemma hasTranslationInvariantSize.lift' {V V' : Val} (h : V.Le V') {Θ : (BinaryVector T → ι → F) → LaurentPoly} (H : @hasTranslationInvariantSize V _ _ s Θ) :
     @hasTranslationInvariantSize V' _ _ s Θ := by
   obtain ⟨A, C, _, _, arg, rel, h1, h2, h3⟩ := H
-  choose relRight r e using fun c => LocalRelation.nonempty_lift_int h (rel c)
-  refine ⟨A, C, _, _, fun c t => arg c (r c t), relRight, h1, h2, fun x => (h3 x).trans ?_⟩
+  choose indexChoice r e using fun c => LocalRelation.nonempty_lift_int h (rel c)
+  refine ⟨A, C, _, _, fun c t => arg c (r c t), indexChoice, h1, h2, fun x => (h3 x).trans ?_⟩
   exact sum_congr rfl fun u _ => prod_congr rfl fun g _ => prod_congr rfl fun c _ => (e c _).symm
 lemma hasTranslationInvariantSize.lift (H : @hasTranslationInvariantSize Val.empty2 _ _ s Θ) : hasTranslationInvariantSize s Θ := hasTranslationInvariantSize.lift' (Val.empty_le _) H
 end

@@ -41,7 +41,7 @@ theorem height_lower_bound_of_comb (hn : 0 < R.n) (hF : ∀ δ, R.BoxLaw (F δ) 
 
 theorem cycleContraction {𝔭 : Place2} (h : 𝔭.withinBounds R) (hd : 0 < 𝔭.depth R) (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ)
     (hz : ∀ᶠ i in (R.U : Filter ℕ), z γ i + 2 * Real.log (R.J i) ≤ z α i) {w : σ × Fin R.n → ℝ≥0}
-    (hw : InterlacingTails (fun j => w (α, j)) fun j => w (γ, j)) (hL : ∃ lowLift, R.BoxLaw (𝔭.tripleForm (Z α) (Z γ)) lowLift)
+    (hw : InterlacingTails (fun j => w (α, j)) fun j => w (γ, j)) (hL : ∃ levelProfile, R.BoxLaw (𝔭.tripleForm (Z α) (Z γ)) levelProfile)
     {s : W.X} (hs : W.K (Function.update Z α (𝔭.tripleForm (Z α) (Z γ))) w = s) (hn : norm2 s = norm2 (W.K Z w))
     {C : ℝ} (hC : 0 ≤ C) (low : ∀ x, W.D (W.K Z w) + 𝔭.depth R *
       (mass2 R.n W.κ (fun j => w (α, j)) - mass2 R.n W.κ fun j => w (γ, j)) - C * dist x s ≤ W.D x) :
@@ -62,8 +62,8 @@ theorem cycleContraction {𝔭 : Place2} (h : 𝔭.withinBounds R) (hd : 0 < �
 theorem valuation_update_eq (hn : 0 < R.n) {𝔭 : Place2} (h : 𝔭.withinBounds R) (hd : 0 < 𝔭.depth R) (hDataZ : R.JointBoxLaw Z z)
     (hNonzero : α ≠ γ) (hz : ∀ᶠ i in (R.U : Filter ℕ), z γ i + 2 * Real.log (R.J i) ≤ z α i)
     (hAtomCount2 : R.budget (z α) = R.budget (z γ)) (hdt : 𝔭.depth R ≤ R.budget (z γ)) {w : σ × Fin R.n → ℝ≥0}
-    (hw : InterlacingTails (fun j => w (α, j)) fun j => w (γ, j)) {lowLift : ℕ → ℝ} (hL : R.BoxLaw (𝔭.tripleForm (Z α) (Z γ)) lowLift)
-    (hLevel : R.budget lowLift = R.budget (z γ) + 𝔭.depth R) {Y : IntegerProcess} {y : ℕ → ℝ} (hY : R.BoxLaw Y y) (hy : R.budget y = R.budget (z γ))
+    (hw : InterlacingTails (fun j => w (α, j)) fun j => w (γ, j)) {levelProfile : ℕ → ℝ} (hL : R.BoxLaw (𝔭.tripleForm (Z α) (Z γ)) levelProfile)
+    (hUpdateBound : R.budget levelProfile = R.budget (z γ) + 𝔭.depth R) {Y : IntegerProcess} {y : ℕ → ℝ} (hY : R.BoxLaw Y y) (hy : R.budget y = R.budget (z γ))
     (hF : F = Function.update (Function.update Z γ Y) α (𝔭.tripleForm (Z α) (Z γ))) (hi : R.UniformPrimePowerResidues F)
     (hu : R.UniformResiduesBelowDepth F (Function.update (Function.update (fun δ => R.budget (z δ)) γ (R.budget (z γ) - 𝔭.depth R)) α
       (R.budget (z γ) + 𝔭.depth R)))
@@ -71,11 +71,11 @@ theorem valuation_update_eq (hn : 0 < R.n) {𝔭 : Place2} (h : 𝔭.withinBound
     W.ν 𝔭 (W.K (Function.update Z α (𝔭.tripleForm (Z α) (Z γ))) w) = W.ν 𝔭 (W.K Z w) := by
   set t := Function.update (Function.update (fun δ => R.budget (z δ)) γ (R.budget (z γ) - 𝔭.depth R)) α
     (R.budget (z γ) + 𝔭.depth R) with ht
-  let f := Function.update (Function.update z γ y) α lowLift
+  let f := Function.update (Function.update z γ y) α levelProfile
   have data : ∀ δ, R.BoxLaw (F δ) (f δ) ∧ 0 ≤ t δ ∧ t δ ≤ R.budget (f δ) := fun δ => by
     by_cases h₁ : δ = α
     · simp only [hF, ht, f, h₁, Function.update_self]
-      exact ⟨hL, by linarith, hLevel.ge⟩
+      exact ⟨hL, by linarith, hUpdateBound.ge⟩
     · by_cases h₂ : δ = γ
       · simp only [hF, ht, f, h₂, Function.update_of_ne hNonzero.symm, Function.update_self]
         exact ⟨hY, by linarith, by linarith⟩

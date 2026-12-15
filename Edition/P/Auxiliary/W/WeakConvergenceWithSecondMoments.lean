@@ -14,17 +14,17 @@ open MeasureTheory Filter Topology BoundedContinuousFunction
 noncomputable section
 namespace AuxiliaryTheory.GaussianConvergence
 
-section CenteredEstimates
+section FiniteDimensional2
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E] {ν : ℕ → Measure E} {originData : Measure E}
-  [∀ i, IsProbabilityMeasure (ν i)] [IsProbabilityMeasure originData]
+  [MeasurableSpace E] [BorelSpace E] {ν : ℕ → Measure E} {basePoint5 : Measure E}
+  [∀ i, IsProbabilityMeasure (ν i)] [IsProbabilityMeasure basePoint5]
 
 theorem tendsto_integral_of_charFunDual
-    (h : ∀ L : StrongDual ℝ E, Tendsto (fun i => charFunDual (ν i) L) atTop (𝓝 (charFunDual originData L)))
-    (g : E →ᵇ ℝ) : Tendsto (fun i => ∫ z, g z ∂ν i) atTop (𝓝 (∫ z, g z ∂originData)) := by
+    (h : ∀ L : StrongDual ℝ E, Tendsto (fun i => charFunDual (ν i) L) atTop (𝓝 (charFunDual basePoint5 L)))
+    (g : E →ᵇ ℝ) : Tendsto (fun i => ∫ z, g z ∂ν i) atTop (𝓝 (∫ z, g z ∂basePoint5)) := by
   set e := toEuclidean (E := E)
   have he : Measurable e := e.continuous.measurable
-  have hE : TendstoInDistribution (fun _ : ℕ => (e : E → _)) atTop e ν originData := by
+  have hE : TendstoInDistribution (fun _ : ℕ => (e : E → _)) atTop e ν basePoint5 := by
     refine .of_tendsto_charFun (fun _ => he.aemeasurable) he.aemeasurable fun t => ?_
     have hCharFunMap (ρ : Measure E) : charFun (ρ.map e) t =
         charFunDual ρ ((InnerProductSpace.toDualMap ℝ _ t).comp (e : E →L[ℝ] _)) := by
@@ -39,9 +39,9 @@ theorem tendsto_integral_of_charFunDual
     simp
   simpa only [ProbabilityMeasure.coe_mk, hIntegralMap] using hw
 
-end CenteredEstimates
+end FiniteDimensional2
 
-section ScaleBounds2
+section RingProperties
 
 def cut2 (R a : ℝ) : ℝ := max (-R) (min R a)
 
@@ -72,23 +72,23 @@ theorem integral_clip_error_le2 (hf : Continuous f) {R : ℝ} (hR : 0 < R) (ρ :
     ← Real.norm_eq_abs]
   exact norm_integral_le_of_norm_le (h2.integrable_sq.div_const R) (ae_of_all _ fun z => abs_sub_clip_le_sq_div hR (f z))
 
-theorem tendsto_integral_of_second_moment {ν : ℕ → Measure E} {originData : Measure E}
-    [∀ i, IsProbabilityMeasure (ν i)] [IsProbabilityMeasure originData]
-    (hw : ∀ g : E →ᵇ ℝ, Tendsto (fun i => ∫ z, g z ∂ν i) atTop (𝓝 (∫ z, g z ∂originData)))
-    (hf : Continuous f) (h2 : ∀ i, MemLp f 2 (ν i)) (hMemLp : MemLp f 2 originData) {B : ℝ}
-    (hB : ∀ i, ∫ z, f z ^ 2 ∂ν i ≤ B) : Tendsto (fun i => ∫ z, f z ∂ν i) atTop (𝓝 (∫ z, f z ∂originData)) := by
+theorem tendsto_integral_of_second_moment {ν : ℕ → Measure E} {basePoint5 : Measure E}
+    [∀ i, IsProbabilityMeasure (ν i)] [IsProbabilityMeasure basePoint5]
+    (hw : ∀ g : E →ᵇ ℝ, Tendsto (fun i => ∫ z, g z ∂ν i) atTop (𝓝 (∫ z, g z ∂basePoint5)))
+    (hf : Continuous f) (h2 : ∀ i, MemLp f 2 (ν i)) (hMemLp : MemLp f 2 basePoint5) {B : ℝ}
+    (hB : ∀ i, ∫ z, f z ^ 2 ∂ν i ≤ B) : Tendsto (fun i => ∫ z, f z ∂ν i) atTop (𝓝 (∫ z, f z ∂basePoint5)) := by
   refine Metric.tendsto_nhds.2 fun ε hε => ?_
-  set B₀ := ∫ z, f z ^ 2 ∂originData
+  set B₀ := ∫ z, f z ^ 2 ∂basePoint5
   have hlim : Tendsto (fun R : ℝ => (B + B₀) / R) atTop (𝓝 0) := tendsto_const_nhds.div_atTop tendsto_id
   obtain ⟨R, hRPos, hR⟩ := ((hlim.eventually (gt_mem_nhds (half_pos hε))).and (eventually_gt_atTop 0)).exists
   filter_upwards [Metric.tendsto_nhds.1 (hw (boundedClip hf hR.le)) _ (half_pos hε)] with i hi
   have h₁ := (integral_clip_error_le2 hf hR (ν i) (h2 i)).trans (div_le_div_of_nonneg_right (hB i) hR.le)
-  have h₀ := integral_clip_error_le2 hf hR originData hMemLp
+  have h₀ := integral_clip_error_le2 hf hR basePoint5 hMemLp
   rw [add_div] at hRPos
   rw [Real.dist_eq, abs_lt] at hi ⊢
   rw [abs_le] at h₀ h₁
   constructor <;> linarith [h₀.1, h₀.2, h₁.1, h₁.2, hi.1, hi.2]
 
-end ScaleBounds2
+end RingProperties
 
 end AuxiliaryTheory.GaussianConvergence

@@ -119,8 +119,8 @@ theorem vanishing_order_sub (b : OnePoint k) {D : ℕ} {q : k[X]} (hq : q.natDeg
 
 theorem val_sub_ne_zero_or_of_coprime {f g : k[X]} (h : IsCoprime f g) (s : OnePoint k) :
     val (pairDegree f g) (sub2 γ (pairDegree f g) f) s ≠ 0 ∨ val (pairDegree f g) (sub2 γ (pairDegree f g) g) s ≠ 0 := by
-  obtain ⟨c, hc, hVal2⟩ := exists_scale_val_sub γ s
-  rw [hVal2, hVal2]
+  obtain ⟨c, hc, hValEq14⟩ := exists_scale_val_sub γ s
+  rw [hValEq14, hValEq14]
   exact (val_ne_zero_or_of_coprime h (γ • s)).imp (mul_ne_zero (pow_ne_zero _ hc)) (mul_ne_zero (pow_ne_zero _ hc))
 
 theorem pair_degree_sub {f g : k[X]} (h : IsCoprime f g) :
@@ -130,14 +130,14 @@ theorem pair_degree_sub {f g : k[X]} (h : IsCoprime f g) :
 theorem coprime_sub {f g : k[X]} (h : IsCoprime f g) :
     IsCoprime (sub2 γ (pairDegree f g) f) (sub2 γ (pairDegree f g) g) := by
   obtain ⟨u, v, huv⟩ := id h
-  obtain ⟨c, hc, hLin2⟩ := sub_point_linear_smul γ (γ⁻¹ • OnePoint.infty)
-  rw [smul_inv_smul] at hLin2
+  obtain ⟨c, hc, hLinearCoeff2⟩ := sub_point_linear_smul γ (γ⁻¹ • OnePoint.infty)
+  rw [smul_inv_smul] at hLinearCoeff2
   set s : OnePoint k := γ⁻¹ • OnePoint.infty
   set n := pairDegree u v + pairDegree f g
   have hSubPairSumEq : sub2 γ (pairDegree u v) u * sub2 γ (pairDegree f g) f + sub2 γ (pairDegree u v) v * sub2 γ (pairDegree f g) g =
       (C c * ratio_scalar_descends s) ^ n := by
     rw [← sub_mul2 γ (nat_degree_left_le_pair_degree u v) (nat_degree_left_le_pair_degree f g),
-      ← sub_mul2 γ (nat_degree_right_le_pair_degree u v) (nat_degree_right_le_pair_degree f g), ← hLin2,
+      ← sub_mul2 γ (nat_degree_right_le_pair_degree u v) (nat_degree_right_le_pair_degree f g), ← hLinearCoeff2,
       ← sub_linear_pow γ (natDegree_linear_le_one _), sub2, sub2, ← linear_form_add, huv]
     simp [sub2, ratio_scalar_descends, n]
   have hSubValNeZeroImp : ∀ q : k[X], val (pairDegree f g) (sub2 γ (pairDegree f g) q) s ≠ 0 →
@@ -167,8 +167,8 @@ theorem local_pair_score_sub (a : ℕ) (b l : OnePoint k) {f g : k[X]} (h : IsCo
 
 theorem projective_pair_eval_sub {f g : k[X]} (h : IsCoprime f g) (s : OnePoint k) :
     projectivePairEval (sub2 γ (pairDegree f g) f) (sub2 γ (pairDegree f g) g) s = projectivePairEval f g (γ • s) := by
-  obtain ⟨c, hc, hVal2⟩ := exists_scale_val_sub γ s
-  rw [projective_pair_eval_eq_ratio, projective_pair_eval_eq_ratio, pair_degree_sub γ h, hVal2, hVal2, ratio_mul_left_cancel (pow_ne_zero _ hc)]
+  obtain ⟨c, hc, hValEq14⟩ := exists_scale_val_sub γ s
+  rw [projective_pair_eval_eq_ratio, projective_pair_eval_eq_ratio, pair_degree_sub γ h, hValEq14, hValEq14, ratio_mul_left_cancel (pow_ne_zero _ hc)]
 
 omit [DecidableEq k] in
 theorem val_linear_combination (D : ℕ) (a b : k) (f g : k[X]) (s : OnePoint k) :
@@ -201,10 +201,10 @@ theorem coprime_target_change {f g : k[X]} (h : IsCoprime f g) :
 
 theorem target_polynomial_change_eq_const_mul (l : OnePoint k) (f g : k[X]) : ∃ c : k, c ≠ 0 ∧
     targetPolynomial (γ • l) (C (γ 1 0) * g + C (γ 1 1) * f) (C (γ 0 0) * g + C (γ 0 1) * f) = C c * targetPolynomial l f g := by
-  obtain ⟨c, hc, hLin2⟩ := sub_point_linear_smul γ l
+  obtain ⟨c, hc, hLinearCoeff2⟩ := sub_point_linear_smul γ l
   refine ⟨c, hc, ?_⟩
   have h := triple_form_substitution γ 1 (ratio_scalar_descends (γ • l)) g f
-  rw [hLin2, triple_form_const_mul, algebraMap_eq] at h
+  rw [hLinearCoeff2, triple_form_const_mul, algebraMap_eq] at h
   rw [target_polynomial_eq_triple_form, target_polynomial_eq_triple_form, h]
 
 theorem local_pair_score_target_change (a : ℕ) (b l : OnePoint k) {f g : k[X]} (h : IsCoprime f g) :

@@ -46,9 +46,9 @@ theorem localShiftedRel_le_mul_rel (hφ : 0 ≤ φ) (U U' : A.M.Sub ι) : localS
     ((A.placeEmbedding ℓ).rel_le_mul_growth_rate_sub_inf U U' hφ)
   rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal hφ, FiniteRankModel.rel_toReal] at le
 
-theorem localShiftedRel_triangle (hφ : 0 ≤ φ) (U U' uDoublePrime : A.M.Sub ι) :
-    localShiftedRel ℓ φ U uDoublePrime ≤ localShiftedRel ℓ φ U U' + localShiftedRel ℓ φ U' uDoublePrime :=
-  ENNReal.toReal_le_add (rel_shifted_unit_triangle φ _ _ _) (local_shifted_rel_ne_top ℓ hφ U U') (local_shifted_rel_ne_top ℓ hφ U' uDoublePrime)
+theorem localShiftedRel_triangle (hφ : 0 ≤ φ) (U U' targetSteps : A.M.Sub ι) :
+    localShiftedRel ℓ φ U targetSteps ≤ localShiftedRel ℓ φ U U' + localShiftedRel ℓ φ U' targetSteps :=
+  ENNReal.toReal_le_add (rel_shifted_unit_triangle φ _ _ _) (local_shifted_rel_ne_top ℓ hφ U U') (local_shifted_rel_ne_top ℓ hφ U' targetSteps)
 
 private theorem toReal_le_add_add {a b c e : ℝ≥0∞} (h : a ≤ b + c + e) (hb : b ≠ ∞) (hc : c ≠ ∞) (he : e ≠ ∞) :
     a.toReal ≤ b.toReal + c.toReal + e.toReal := by

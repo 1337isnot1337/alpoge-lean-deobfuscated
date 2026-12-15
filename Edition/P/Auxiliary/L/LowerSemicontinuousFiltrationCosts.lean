@@ -21,7 +21,7 @@ variable {L : Type*} [CompleteValuedLattice L]
 structure IsAdmissibleCost (ε : L → ℝ≥0∞) : Prop where
   bot : ε ⊥ = 0
   top : ε ⊤ = 0
-  lowerSemicontinuous : @LowerSemicontinuous L _ (ValuedLattice.toMetricSpace2 (L := L)).toUniformSpace.toTopologicalSpace _ ε
+  hLowerSemicont : @LowerSemicontinuous L _ (ValuedLattice.toMetricSpace2 (L := L)).toUniformSpace.toTopologicalSpace _ ε
 
 def UpperStack (ε : L → ℝ≥0∞) (x : Filtration2 L) : ℝ≥0∞ := ∫⁻ a, ε (x.step a)
 
@@ -74,13 +74,13 @@ theorem le_liminf_of_dist_tendsto_zero {ι : Type*} {l : Filter ι} {S : ι → 
   let _ := ValuedLattice.toMetricSpace2 (L := L)
   have lim' : Tendsto S l (𝓝 T) := tendsto_iff_dist_tendsto_zero.2 lim
   exact le_of_forall_lt_imp_le_of_dense fun c hc =>
-    le_liminf_of_le (h := (lim'.eventually (h.lowerSemicontinuous T c hc)).mono fun _ => le_of_lt)
+    le_liminf_of_le (h := (lim'.eventually (h.hLowerSemicont T c hc)).mono fun _ => le_of_lt)
 
 theorem measurable_cost_step (x : Filtration2 L) : Measurable fun a => ε (x.step a) := by
   let _ := ValuedLattice.toMetricSpace2 (L := L)
   borelize L
   have anti : Antitone fun a => val (x.step a) := fun a b e => val_mono (x.anti e)
-  refine h.lowerSemicontinuous.measurable.comp (measurable_of_countable_not_continuousAt
+  refine h.hLowerSemicont.measurable.comp (measurable_of_countable_not_continuousAt
     (anti.countable_not_continuousAt.mono fun a ha (cont : ContinuousAt _ a) => ha ?_))
   refine tendsto_iff_dist_tendsto_zero.2 ((tendsto_iff_dist_tendsto_zero.1 cont).congr fun b => ?_)
   change |val (x.step b) - val (x.step a)| = ValuedLattice.dist2 _ _

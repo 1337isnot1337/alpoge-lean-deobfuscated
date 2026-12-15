@@ -61,19 +61,19 @@ theorem exists_integral_successor_data {σ : Fin k → Fin (m + 1)} (h : Functio
 
 variable {ϑ : ℝ≥0} {r : ℕ} {z₀ : A.M.F} (g : Fin (m + 1) → RenamingGroup) {σ : Fin (2 * r) → Fin (m + 1)}
 
-theorem shifted_steps_finite_and_degree (hA : DegreeEstimates d C) (hComparisonStep : 0 < ϑ) (fin : A.isFiniteBasic z₀) (clippedFloor : IsDiscreteBounded z₀ ϑ (r * ϑ)) :
+theorem shifted_steps_finite_and_degree (hA : DegreeEstimates d C) (hTheta13 : 0 < ϑ) (fin : A.isFiniteBasic z₀) (clippedFloor : IsDiscreteBounded z₀ ϑ (r * ϑ)) :
     (∀ v, A.isFiniteBasic (Filtration2.indicator2 (component2 ϑ r (fun i => g i • z₀) σ v))) ∧
       ϑ * ∑ v, d.D (Filtration2.indicator2 (component2 ϑ r (fun i => g i • z₀) σ v)) = d.D z₀ := by
-  obtain ⟨h₁, h₂⟩ := degree_eq_sum_step_indicators hA fin (show (0 : ℝ) < ϑ from hComparisonStep) clippedFloor
+  obtain ⟨h₁, h₂⟩ := degree_eq_sum_step_indicators hA fin (show (0 : ℝ) < ϑ from hTheta13) clippedFloor
   simp only [component2, stepWindow, indicator_step_smul]
   exact ⟨fun v => (h₁ _).modularAction _, by rw [← h₂]; congr 1; exact Finset.sum_congr rfl fun v _ => d.D_modularAction _ (h₁ _)⟩
 
-theorem interpolation_zero_finite_degree (hA : DegreeEstimates d C) (hComparisonStep : 0 < ϑ) (fin : A.isFiniteBasic z₀) (clippedFloor : IsDiscreteBounded z₀ ϑ (r * ϑ))
+theorem interpolation_zero_finite_degree (hA : DegreeEstimates d C) (hTheta13 : 0 < ϑ) (fin : A.isFiniteBasic z₀) (clippedFloor : IsDiscreteBounded z₀ ϑ (r * ϑ))
     (h : Function.Injective (castSuccIndex ℚ ∘ σ)) :
     A.isFiniteBasic (genericFiberPoint A.mass (castSuccIndex ℚ) ϑ r (fun i => g i • z₀) σ 0) ∧
       d.D (genericFiberPoint A.mass (castSuccIndex ℚ) ϑ r (fun i => g i • z₀) σ 0) ≤
         d.D z₀ + ϑ * (C * (2 * r) ^ 2 * Real.log (2 * (m + 1) * (2 * r))) := by
-  obtain ⟨h₁, h₂⟩ := shifted_steps_finite_and_degree g (σ := σ) hA hComparisonStep fin clippedFloor
+  obtain ⟨h₁, h₂⟩ := shifted_steps_finite_and_degree g (σ := σ) hA hTheta13 fin clippedFloor
   obtain ⟨E, hE, hH, -⟩ := exists_integral_successor_data h h₁
   have off : ∀ v, (0 : ℚ) ≠ castSuccIndex ℚ (σ v) := fun v => (Nat.cast_ne_zero.2 (Nat.succ_ne_zero _)).symm
   have point : intPairToRat (0, 1) = (0, 1) := by simp [intPairToRat]

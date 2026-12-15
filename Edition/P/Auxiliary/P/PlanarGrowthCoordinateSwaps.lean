@@ -42,12 +42,12 @@ variable [Fintype B] [DecidableEq B] {ε γ₀ : ℝ} (hD : D.Good ε γ₀)
 include hD
 
 omit [Fintype B] in
-theorem segment_node_eq_class_node (j : D.J) : D.segmentNode j = D.indexNode (D.component3 j) := hD.hNodeOfIndex _ _ (hD.hIndexOfEdge j)
+theorem segment_node_eq_class_node (j : D.J) : D.segmentNode j = D.nodeOf (D.component3 j) := hD.hNodeOfIndex _ _ (hD.hIndexOfEdge j)
 
 omit [Fintype B] in
-theorem aux_node_eq_class_node {i : D.C} : ∀ {q : Q D}, auxClass D q = some i → auxNode D q = D.indexNode i
+theorem aux_node_eq_class_node {i : D.C} : ∀ {q : Q D}, auxClass D q = some i → auxNode D q = D.nodeOf i
   | .inl a, h => hD.hNodeOfIndex a i h
-  | .inr (.inl j), h => (segment_node_eq_class_node hD j).trans (congrArg D.indexNode (Option.some.inj h))
+  | .inr (.inl j), h => (segment_node_eq_class_node hD j).trans (congrArg D.nodeOf (Option.some.inj h))
   | .inr (.inr _), h => nomatch h
 
 omit [Fintype B] in
@@ -55,7 +55,7 @@ theorem not_exposed_of_class_not_mem {H : Finset D.C} {i : D.C} (hi : i ∉ H) {
     ¬IsGradeExposed H q := by
   rintro (h | ⟨-, h⟩)
   · exact not_selected_of_class_not_mem hi hq h
-  · rw [aux_node_eq_class_node hD hq, hD.hNodeNotPoint] at h
+  · rw [aux_node_eq_class_node hD hq, hD.pointFalse] at h
     exact Bool.false_ne_true h
 
 end good

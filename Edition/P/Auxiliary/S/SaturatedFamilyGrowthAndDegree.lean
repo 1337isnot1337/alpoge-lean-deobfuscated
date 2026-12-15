@@ -20,7 +20,7 @@ namespace LocalModels
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
 namespace SaturatedFamily
-variable (𝔟 other2 : SaturatedFamily M)
+variable (𝔟 otherFamily2 : SaturatedFamily M)
 theorem dim_eval_image_succ_eq_sub {p : K × K} (hp : p ≠ 0) (e : ℕ) :
     FiniteRankModel.size2 (M := M) ((𝔟.b (e + 1)).map (evalRow p (e + 1))) = FiniteRankModel.size2 (𝔟.b (e + 1)) - FiniteRankModel.size2 (𝔟.b e) := by
   rw [GradedSaturation.dim_eq_eval_add_comap_shift hp (𝔟.b (e + 1)), 𝔟.sat _ _ e (GradedSaturation.perp_pair_ne_zero hp), add_sub_cancel_right]
@@ -49,7 +49,7 @@ theorem dim_eval_eq_growthRate {p : K × K} (hp : p ≠ 0) : FiniteRankModel.siz
 theorem eval_smul_of_ne_zero (p : K × K) {c : K} (hc : c ≠ 0) : 𝔟.eval2 (c • p) = 𝔟.eval2 p :=
   iSup_congr fun e => by rw [GradedSaturation.evalRow_smul, SubmoduleModel.Sub.map_smul_of_isUnit (pow_ne_zero _ hc).isUnit]
 
-theorem eval_mono {𝔟 other2 : SaturatedFamily M} (h : 𝔟 ≤ other2) (p : K × K) : 𝔟.eval2 p ≤ other2.eval2 p :=
+theorem eval_mono {𝔟 otherFamily2 : SaturatedFamily M} (h : 𝔟 ≤ otherFamily2) (p : K × K) : 𝔟.eval2 p ≤ otherFamily2.eval2 p :=
   iSup_mono fun e => SubmoduleModel.Sub.map_mono2 _ (le_iff_pointwise.1 h e)
 
 theorem monotone_growth_deficit : Monotone fun e : ℕ => e * 𝔟.growthRate - FiniteRankModel.size2 (𝔟.b e) :=
@@ -106,31 +106,31 @@ theorem const_top_apply (e : ℕ) : (const (⊤ : M.Sub Unit)).b e = ⊤ := sigm
 theorem const_bot_apply (e : ℕ) : (const (⊥ : M.Sub Unit)).b e = ⊥ := sigmaTensor_bot
 
 section
-variable [Infinite K] {𝔟 other2}
+variable [Infinite K] {𝔟 otherFamily2}
 set_option linter.unusedSectionVars false
 omit [Infinite K] in
-private theorem dim_sup_eq_add_sub_dim_inf (𝔟 other2 : SaturatedFamily M) (e : ℕ) : FiniteRankModel.size2 (M := M) (𝔟.b e ⊔ other2.b e) =
-    FiniteRankModel.size2 (𝔟.b e) + FiniteRankModel.size2 (other2.b e) - FiniteRankModel.size2 ((𝔟.inf2 other2).b e) :=
+private theorem dim_sup_eq_add_sub_dim_inf (𝔟 otherFamily2 : SaturatedFamily M) (e : ℕ) : FiniteRankModel.size2 (M := M) (𝔟.b e ⊔ otherFamily2.b e) =
+    FiniteRankModel.size2 (𝔟.b e) + FiniteRankModel.size2 (otherFamily2.b e) - FiniteRankModel.size2 ((𝔟.inf2 otherFamily2).b e) :=
   eq_sub_of_add_eq (FiniteRankModel.dim_sup_add_dim_inf _ _)
 
 omit [Infinite K] in
-private theorem dim_eval_sup_le_sub_dim_inter (𝔟 other2 : SaturatedFamily M) {p : K × K} (hp : p ≠ 0) (e : ℕ) :
-    FiniteRankModel.size2 (M := M) ((𝔟.b e ⊔ other2.b e).map (evalRow p e)) ≤ 𝔟.growthRate + other2.growthRate - FiniteRankModel.size2 (M := M) (𝔟.eval2 p ⊓ other2.eval2 p) := by
-  rw [← 𝔟.dim_eval_eq_growthRate hp, ← other2.dim_eval_eq_growthRate hp, ← FiniteRankModel.dim_sup_add_dim_inf, add_sub_cancel_right, SubmoduleModel.Sub.map_sup2]
-  exact FiniteRankModel.dim_mono (sup_le_sup (𝔟.eval_image_le_eval p e) (other2.eval_image_le_eval p e))
+private theorem dim_eval_sup_le_sub_dim_inter (𝔟 otherFamily2 : SaturatedFamily M) {p : K × K} (hp : p ≠ 0) (e : ℕ) :
+    FiniteRankModel.size2 (M := M) ((𝔟.b e ⊔ otherFamily2.b e).map (evalRow p e)) ≤ 𝔟.growthRate + otherFamily2.growthRate - FiniteRankModel.size2 (M := M) (𝔟.eval2 p ⊓ otherFamily2.eval2 p) := by
+  rw [← 𝔟.dim_eval_eq_growthRate hp, ← otherFamily2.dim_eval_eq_growthRate hp, ← FiniteRankModel.dim_sup_add_dim_inf, add_sub_cancel_right, SubmoduleModel.Sub.map_sup2]
+  exact FiniteRankModel.dim_mono (sup_le_sup (𝔟.eval_image_le_eval p e) (otherFamily2.eval_image_le_eval p e))
 
-theorem scaled_inter_rank_le_val_inf (𝔟 other2 : SaturatedFamily M) {p : K × K} (hp : p ≠ 0) :
-    (𝔟.inf2 other2).growthRate ≤ FiniteRankModel.size2 (M := M) (𝔟.eval2 p ⊓ other2.eval2 p) := by
+theorem scaled_inter_rank_le_val_inf (𝔟 otherFamily2 : SaturatedFamily M) {p : K × K} (hp : p ≠ 0) :
+    (𝔟.inf2 otherFamily2).growthRate ≤ FiniteRankModel.size2 (M := M) (𝔟.eval2 p ⊓ otherFamily2.eval2 p) := by
   rw [← dim_eval_eq_growthRate _ hp]
   exact FiniteRankModel.dim_mono (le_inf (eval_mono (le_iff_pointwise.2 fun _ => inf_le_left) p) (eval_mono (le_iff_pointwise.2 fun _ => inf_le_right) p))
 
-private theorem dim_eval_sup_le_sub_growthRate_inf (𝔟 other2 : SaturatedFamily M) (s : OnePoint K) (e : ℕ) :
-    FiniteRankModel.size2 (M := M) ((𝔟.b e ⊔ other2.b e).map (evalRow (point2 s) e)) ≤ 𝔟.growthRate + other2.growthRate - (𝔟.inf2 other2).growthRate :=
-  (dim_eval_sup_le_sub_dim_inter 𝔟 other2 (pointToModel_ne_zero s) e).trans (sub_le_sub_left (scaled_inter_rank_le_val_inf 𝔟 other2 (pointToModel_ne_zero s)) _)
+private theorem dim_eval_sup_le_sub_growthRate_inf (𝔟 otherFamily2 : SaturatedFamily M) (s : OnePoint K) (e : ℕ) :
+    FiniteRankModel.size2 (M := M) ((𝔟.b e ⊔ otherFamily2.b e).map (evalRow (point2 s) e)) ≤ 𝔟.growthRate + otherFamily2.growthRate - (𝔟.inf2 otherFamily2).growthRate :=
+  (dim_eval_sup_le_sub_dim_inter 𝔟 otherFamily2 (pointToModel_ne_zero s) e).trans (sub_le_sub_left (scaled_inter_rank_le_val_inf 𝔟 otherFamily2 (pointToModel_ne_zero s)) _)
 
-theorem HasFiniteDegree.inf2 (h : 𝔟.HasFiniteDegree) (h' : other2.HasFiniteDegree) : (𝔟.inf2 other2).HasFiniteDegree :=
-  (finiteDegree_and_le_of_deficit_le (C := 𝔟.degree4 + other2.degree4) fun e => by
-    have := GradedSaturation.dim_le_of_eventually_eval_le (.of_forall fun s => dim_eval_sup_le_sub_growthRate_inf 𝔟 other2 s e)
+theorem HasFiniteDegree.inf2 (h : 𝔟.HasFiniteDegree) (h' : otherFamily2.HasFiniteDegree) : (𝔟.inf2 otherFamily2).HasFiniteDegree :=
+  (finiteDegree_and_le_of_deficit_le (C := 𝔟.degree4 + otherFamily2.degree4) fun e => by
+    have := GradedSaturation.dim_le_of_eventually_eval_le (.of_forall fun s => dim_eval_sup_le_sub_growthRate_inf 𝔟 otherFamily2 s e)
     rw [dim_sup_eq_add_sub_dim_inf] at this
     linarith [h.growth_deficit_le_degree e, h'.growth_deficit_le_degree e]).1
 
@@ -143,30 +143,30 @@ theorem gen_finiteDegree_of_linear_bounds {a : StructuralData M} (h : a.IsShiftS
   have third_joint_of_generation_and_bounds := finiteDegree_and_le_of_deficit_le (𝔟 := gen a h) (C := C) fun e => by rw [hrk]; linarith [low e]
   exact ⟨third_joint_of_generation_and_bounds.1, hrk, third_joint_of_generation_and_bounds.2, GradedSaturation.le_saturation a, GradedSaturation.tendsto_dim_genericFiber_of_growth h homogeneousEvaluation hlg⟩
 
-private theorem join_finiteDegree_and_growthRate (h : 𝔟.HasFiniteDegree) (h' : other2.HasFiniteDegree) :
-    (𝔟.join2 other2).HasFiniteDegree ∧ (𝔟.join2 other2).growthRate = 𝔟.growthRate + other2.growthRate - (𝔟.inf2 other2).growthRate :=
-  (gen_finiteDegree_of_linear_bounds (𝔟.sat.mul.sup2 other2.sat.mul) _ (𝔟.degree4 + other2.degree4) (dim_eval_sup_le_sub_growthRate_inf 𝔟 other2) fun e => by
+private theorem join_finiteDegree_and_growthRate (h : 𝔟.HasFiniteDegree) (h' : otherFamily2.HasFiniteDegree) :
+    (𝔟.join2 otherFamily2).HasFiniteDegree ∧ (𝔟.join2 otherFamily2).growthRate = 𝔟.growthRate + otherFamily2.growthRate - (𝔟.inf2 otherFamily2).growthRate :=
+  (gen_finiteDegree_of_linear_bounds (𝔟.sat.mul.sup2 otherFamily2.sat.mul) _ (𝔟.degree4 + otherFamily2.degree4) (dim_eval_sup_le_sub_growthRate_inf 𝔟 otherFamily2) fun e => by
     rw [dim_sup_eq_add_sub_dim_inf]
-    linarith [h.growth_deficit_le_degree e, h'.growth_deficit_le_degree e, (𝔟.inf2 other2).dim_le_mul_growthRate e]).imp_right And.left
+    linarith [h.growth_deficit_le_degree e, h'.growth_deficit_le_degree e, (𝔟.inf2 otherFamily2).dim_le_mul_growthRate e]).imp_right And.left
 
-theorem HasFiniteDegree.join2 (h : 𝔟.HasFiniteDegree) (h' : other2.HasFiniteDegree) : (𝔟.join2 other2).HasFiniteDegree := (join_finiteDegree_and_growthRate h h').1
-theorem growthRate_join_add_inf (h : 𝔟.HasFiniteDegree) (h' : other2.HasFiniteDegree) : (𝔟.join2 other2).growthRate + (𝔟.inf2 other2).growthRate = 𝔟.growthRate + other2.growthRate :=
+theorem HasFiniteDegree.join2 (h : 𝔟.HasFiniteDegree) (h' : otherFamily2.HasFiniteDegree) : (𝔟.join2 otherFamily2).HasFiniteDegree := (join_finiteDegree_and_growthRate h h').1
+theorem growthRate_join_add_inf (h : 𝔟.HasFiniteDegree) (h' : otherFamily2.HasFiniteDegree) : (𝔟.join2 otherFamily2).growthRate + (𝔟.inf2 otherFamily2).growthRate = 𝔟.growthRate + otherFamily2.growthRate :=
   eq_sub_iff_add_eq.1 (join_finiteDegree_and_growthRate h h').2
-theorem le_join_left2 : 𝔟 ≤ 𝔟.join2 other2 :=
-  le_iff_pointwise.2 fun e => le_sup_left.trans (GradedSaturation.le_saturation (fun e => 𝔟.b e ⊔ other2.b e) e)
-theorem le_join_right : other2 ≤ 𝔟.join2 other2 :=
-  le_iff_pointwise.2 fun e => le_sup_right.trans (GradedSaturation.le_saturation (fun e => 𝔟.b e ⊔ other2.b e) e)
+theorem le_join_left2 : 𝔟 ≤ 𝔟.join2 otherFamily2 :=
+  le_iff_pointwise.2 fun e => le_sup_left.trans (GradedSaturation.le_saturation (fun e => 𝔟.b e ⊔ otherFamily2.b e) e)
+theorem le_join_right : otherFamily2 ≤ 𝔟.join2 otherFamily2 :=
+  le_iff_pointwise.2 fun e => le_sup_right.trans (GradedSaturation.le_saturation (fun e => 𝔟.b e ⊔ otherFamily2.b e) e)
 
-theorem drop (h : 𝔟.HasFiniteDegree) (h' : other2.HasFiniteDegree) (T : Finset (OnePoint K)) :
-    (𝔟.join2 other2).degree4 + (𝔟.inf2 other2).degree4 + ∑ s ∈ T, (FiniteRankModel.size2 (M := M) (𝔟.eval2 (point2 s) ⊓ other2.eval2 (point2 s)) - (𝔟.inf2 other2).growthRate)
-      ≤ 𝔟.degree4 + other2.degree4 := by
+theorem drop (h : 𝔟.HasFiniteDegree) (h' : otherFamily2.HasFiniteDegree) (T : Finset (OnePoint K)) :
+    (𝔟.join2 otherFamily2).degree4 + (𝔟.inf2 otherFamily2).degree4 + ∑ s ∈ T, (FiniteRankModel.size2 (M := M) (𝔟.eval2 (point2 s) ⊓ otherFamily2.eval2 (point2 s)) - (𝔟.inf2 otherFamily2).growthRate)
+      ≤ 𝔟.degree4 + otherFamily2.degree4 := by
   obtain ⟨q, hq, lagrangeBasis⟩ := GradedSaturation.exists_poly_dim_le_sum_eval_add (M := M) T
   refine le_of_tendsto' (((h.join2 h').tendsto_pairing.add
     ((h.inf2 h').tendsto_pairing.comp (tendsto_add_atTop_nat T.card))).add_const _) fun e => ?_
-  have h₁ := lagrangeBasis e _ rfl (𝔟.b (e + T.card) ⊔ other2.b (e + T.card))
-  have h₂ := Finset.sum_le_sum fun s (_ : s ∈ T) => dim_eval_sup_le_sub_dim_inter 𝔟 other2 (pointToModel_ne_zero s) (e + T.card)
-  have h₃ : FiniteRankModel.size2 (M := M) ((𝔟.b (e + T.card) ⊔ other2.b (e + T.card)).comap2 (multMatrix q e (e + T.card))) ≤
-      FiniteRankModel.size2 ((𝔟.join2 other2).b e) := FiniteRankModel.dim_mono (GradedSaturation.comap_linear_product_le_saturation (a := fun e => 𝔟.b e ⊔ other2.b e) hq rfl)
+  have h₁ := lagrangeBasis e _ rfl (𝔟.b (e + T.card) ⊔ otherFamily2.b (e + T.card))
+  have h₂ := Finset.sum_le_sum fun s (_ : s ∈ T) => dim_eval_sup_le_sub_dim_inter 𝔟 otherFamily2 (pointToModel_ne_zero s) (e + T.card)
+  have h₃ : FiniteRankModel.size2 (M := M) ((𝔟.b (e + T.card) ⊔ otherFamily2.b (e + T.card)).comap2 (multMatrix q e (e + T.card))) ≤
+      FiniteRankModel.size2 ((𝔟.join2 otherFamily2).b e) := FiniteRankModel.dim_mono (GradedSaturation.comap_linear_product_le_saturation (a := fun e => 𝔟.b e ⊔ otherFamily2.b e) hq rfl)
   have h₄ := h.growth_deficit_le_degree (e + T.card)
   have h₅ := h'.growth_deficit_le_degree (e + T.card)
   rw [dim_sup_eq_add_sub_dim_inf] at h₁
@@ -174,11 +174,11 @@ theorem drop (h : 𝔟.HasFiniteDegree) (h' : other2.HasFiniteDegree) (T : Finse
     Nat.cast_add] at *
   linarith
 
-theorem tendsto_val_inf_apply (h : 𝔟.HasFiniteDegree) (h' : other2.HasFiniteDegree) :
-    Tendsto (fun s : OnePoint K => FiniteRankModel.size2 (M := M) (𝔟.eval2 (point2 s) ⊓ other2.eval2 (point2 s))) cofinite (𝓝 (𝔟.inf2 other2).growthRate) := by
-  have := GradedSaturation.tendsto_zero_of_finset_sum_le (c := 𝔟.degree4 + other2.degree4) (fun s => sub_nonneg.2 (scaled_inter_rank_le_val_inf 𝔟 other2 (pointToModel_ne_zero s)))
-    fun T => by linarith [drop h h' T, (𝔟.join2 other2).degree_nonneg, (𝔟.inf2 other2).degree_nonneg]
-  simpa using this.add_const (𝔟.inf2 other2).growthRate
+theorem tendsto_val_inf_apply (h : 𝔟.HasFiniteDegree) (h' : otherFamily2.HasFiniteDegree) :
+    Tendsto (fun s : OnePoint K => FiniteRankModel.size2 (M := M) (𝔟.eval2 (point2 s) ⊓ otherFamily2.eval2 (point2 s))) cofinite (𝓝 (𝔟.inf2 otherFamily2).growthRate) := by
+  have := GradedSaturation.tendsto_zero_of_finset_sum_le (c := 𝔟.degree4 + otherFamily2.degree4) (fun s => sub_nonneg.2 (scaled_inter_rank_le_val_inf 𝔟 otherFamily2 (pointToModel_ne_zero s)))
+    fun T => by linarith [drop h h' T, (𝔟.join2 otherFamily2).degree_nonneg, (𝔟.inf2 otherFamily2).degree_nonneg]
+  simpa using this.add_const (𝔟.inf2 otherFamily2).growthRate
 end
 
 theorem pushforward_degree_and_eval_limit [Infinite K] {N : FiniteRankModel.{0} K} (d : FiniteRankModel.DimensionPreservingMap M N) (h : 𝔟.HasFiniteDegree) :

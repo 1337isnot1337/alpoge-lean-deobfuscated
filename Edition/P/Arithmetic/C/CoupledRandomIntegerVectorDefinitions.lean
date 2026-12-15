@@ -1,0 +1,35 @@
+/- Reading edition
+Defines joint laws of random integer vectors, closeness to products of uniform box
+measures in total variation, coupling and residue equidistribution conditions, and
+elementary row operations on such families.
+-/
+
+import P.Auxiliary.M.ModularEquidistributionAndCouplings
+import P.Auxiliary.T.TotalVariationToolsForLevels
+import P.Auxiliary.L.LocalLawsAndBoxCouplings
+
+open MeasureTheory
+open scoped NNReal BigOperators
+noncomputable section
+namespace ArithmeticCore.E
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
+
+abbrev IntegerObservable := SampleDomain → ℤ
+variable {σ τ : Type} [Fintype σ] [Fintype τ]
+
+def extendedGroupLaw (Z : σ → IntegerObservable) : Measure (σ → ℤ) := pairConsistencyIndicator.map fun ω α => Z α ω
+def JointLawApproximation (Z : σ → IntegerObservable) (z : σ → ℝ) (π : ℝ) : Prop :=
+  (∀ α, Loc (Z α)) ∧ totalVariationDistance (extendedGroupLaw Z) (Measure.pi fun α => box_estimate_of_components (z α)) ≤ π
+def LawApproximation (X : IntegerObservable) (x π : ℝ) : Prop := Loc X ∧ totalVariationDistance (pairConsistencyIndicator.map X) (box_estimate_of_components x) ≤ π
+def IsAdapted (Z Z' : σ → IntegerObservable) (π : ℝ) : Prop := prob (fun ω => ∃ α, Z α ω ≠ Z' α ω) ≤ π
+def ControlData (Z : σ → IntegerObservable) (Q : σ → ℕ) (π : ℝ) : Prop :=
+  totalVariationDistance (pairConsistencyIndicator.map fun ω α => Z α ω % (Q α : ℤ)) (Measure.pi fun α => uniformMod (Q α : ℤ)) ≤ π
+def renameFamily2 (g : finiteRenamingGroup) (Z : σ → IntegerObservable) : σ → IntegerObservable := fun α => rename2 g (Z α)
+def transvectionElem [DecidableEq σ] (Z : σ → IntegerObservable) (α γ : σ) (β χ : ℤ) : σ → IntegerObservable :=
+  Function.update Z α fun ω => β * Z α ω + χ * Z γ ω
+def HasEntropyCost (V : τ → IntegerObservable) (w : τ → ℝ) (I' : Finset CoordSlot) : Prop :=
+  (∀ β, DependsOn (V β) (I' : Set CoordSlot)) ∧ extendedGroupLaw V = Measure.pi fun β => box_estimate_of_components (w β)
+def ModApprox [DecidableEq σ] (q : ℕ) [NeZero q] (Z : σ → IntegerObservable) (E : σ → SampleDomain → ZMod q) (p : ℝ) : Prop :=
+  Uniform2 (fun ω α => E α ω) ∧ prob (fun ω => ∃ α, E α ω ≠ (Z α ω : ZMod q)) ≤ p
+
+end ArithmeticCore.E

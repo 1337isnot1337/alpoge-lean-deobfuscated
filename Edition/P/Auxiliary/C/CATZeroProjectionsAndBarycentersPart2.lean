@@ -60,7 +60,7 @@ theorem exists_fixedPoint_mem_of_orbit_subset {G : Type*} [Group G] [MulAction G
     (x : X) (r : ℝ) (hx : ∀ g : G, g • x ∈ K) (h : ∀ g : G, dist (g • x) x ≤ r) :
     ∃ p ∈ K, (∀ g : G, g • p = p) ∧ dist p x ≤ r :=
   MetricProjection.exists_fixedPoint_mem_of_orbit_subset hK x r hx h
-section ColumnDimension
+section WeightedSums
 variable [Nonempty X] {ι : Type*} (s : Finset ι) (w : ι → ℝ) (x : ι → X) (h0 : ∀ i ∈ s, 0 ≤ w i)
   (h1 : ∑ i ∈ s, w i = 1)
 include h0 h1
@@ -74,7 +74,7 @@ theorem dist_barycenter_le (y : ι → X) : dist (weightedBarycenter s w x) (wei
 theorem barycenter_reindex {κ : Type*} (t : Finset κ) (e : κ ≃ ι) (he : ∀ k, k ∈ t ↔ e k ∈ s) :
     weightedBarycenter t (fun k => w (e k)) (fun k => x (e k)) = weightedBarycenter s w x :=
   MetricProjection.barycenter_reindex s w x h0 h1 t e he
-end ColumnDimension
+end WeightedSums
 theorem orbit_barycenter_eq_proj_fixedPoints [Nonempty X] {G : Type*} [Group G] [Fintype G] [MulAction G X] [IsIsometricSMul G X] (y : X) :
     weightedBarycenter Finset.univ (fun _ : G => (1 / Fintype.card G : ℝ)) (fun g => g • y) =
       proj (MulAction.fixedPoints G X) y :=

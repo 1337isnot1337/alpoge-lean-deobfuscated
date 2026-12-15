@@ -59,8 +59,8 @@ theorem IsLevelLimit.target (hF : F.PositivelyHomogeneous) (h : IsLevelLimit F F
   · rw [scaled_path_zero]
     refine ge_of_tendsto (IsLevelLimit.tendsto_parameter_path_pair @h _ (adapted_chain_top_path I)) (eventually_level_of_iterated fun m =>
       (eventually_lt_rpow_one_add_recip hp).mono fun n hn => ?_)
-    filter_upwards [eventually_gaussian_lower_bound hF hx hσ hWitness (one_div_succ_mem_Ioc n).1 (one_div_succ_mem_Ioc m) hn] with Ξ hXiSpec
-    filter_upwards [hXiSpec] with j hj
+    filter_upwards [eventually_gaussian_lower_bound hF hx hσ hWitness (one_div_succ_mem_Ioc n).1 (one_div_succ_mem_Ioc m) hn] with Ξ hXiPos2
+    filter_upwards [hXiPos2] with j hj
     exact hj.trans_eq (pair_ex_eq_of_eqv one_pos (eqv_refl _) (eqv_symm top_path_approximation_trivial))
 
 theorem source_of_reflected_target {C R : Type} {r : TaggedMatrixRank C R} {c₀ u : C} {pr : ℝ → R} {σ b : ℝ} (hσ : 0 < σ)
@@ -147,21 +147,21 @@ theorem exists_optional_level_index {c : LevelIndex I} {g : ℝ → ℝ}
 structure ComparisonData (F F' : Flat) (r₀ : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)) : Prop where
   mirror : IsVerticalReflection F F'
   of_le_const_level : F.PositivelyHomogeneous
-  hHomogeneous2 : F'.PositivelyHomogeneous
-  hRegular4 : IsLimitRelation F r₀
-  initial_state : PartitionFiltrationModel r₀
+  mirrorProperty : F'.PositivelyHomogeneous
+  limitRelation : IsLimitRelation F r₀
+  initialCondition2 : PartitionFiltrationModel r₀
 
 variable {r₀ : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)} (S : ComparisonData F F' r₀) (h : IsLevelLimit F F' I r)
 include S h
 
 theorem ComparisonData.lineDiagonalTensor (x : PartitionPath BinaryIndex) (b : ℝ) (hx : IsAdmissible I x) (hσ : 0 < quantileNorm I x) :
     LowerCut r (pathIndex I PartitionPath.topPath) (fun y => pathIndex I (shift3 x y)) (quantileNorm I x) b (parameterIndex I x (-b)) :=
-  source_of_reflected_target hσ (IsLevelLimit.target S.hHomogeneous2 (IsLevelLimit.reflect2 S.mirror @h) hx hσ
-    (mirror_path_limits S.mirror S.hRegular4 S.initial_state hx) (-b))
+  source_of_reflected_target hσ (IsLevelLimit.target S.mirrorProperty (IsLevelLimit.reflect2 S.mirror @h) hx hσ
+    (mirror_path_limits S.mirror S.limitRelation S.initialCondition2 hx) (-b))
 
 theorem ComparisonData.target (x : PartitionPath BinaryIndex) (b : ℝ) (hx : IsAdmissible I x) (hσ : 0 < quantileNorm I x) :
     UpperCut r (pathIndex I PartitionPath.topPath) (fun y => pathIndex I (shift3 x y)) (quantileNorm I x) b (parameterIndex I x b) :=
-  IsLevelLimit.target S.of_le_const_level @h hx hσ (path_limits_of_matrix_laws S.hRegular4 S.initial_state hx) b
+  IsLevelLimit.target S.of_le_const_level @h hx hσ (path_limits_of_matrix_laws S.limitRelation S.initialCondition2 hx) b
 
 omit S h in
 def ComparisonData.descend_point_through_preimmersion (S : ComparisonData F F' r₀) (h : IsLevelLimit F F' I r) (hs : r.IsEigen) : CoordinateExtension r₀ I where
@@ -170,14 +170,14 @@ def ComparisonData.descend_point_through_preimmersion (S : ComparisonData F F' r
   r := r
   pc := pathIndex I
   pr := pathIndex I
-  pathValue x b := parameterIndex I x (-b)
+  cellChoice x b := parameterIndex I x (-b)
   sτ := parameterIndex I
-  stackedShiftMatrix := hs
-  agree := IsLevelLimit.agree_on_supported_paths @h S.hRegular4
+  symmetry2 := hs
+  agree := IsLevelLimit.agree_on_supported_paths @h S.limitRelation
   source := S.lineDiagonalTensor @h
   target := S.target @h
-  identity_columns_formula a v _ hc ha := IsLevelLimit.identity_columns_formula S.mirror S.of_le_const_level S.hHomogeneous2 @h a v hc fun i => exists_optional_level_index (ha i)
-  coordinate_rows_rank_bound b v _ hc hb := identity_rows_of_reflected_columns (IsLevelLimit.identity_columns_formula S.mirror.symm S.hHomogeneous2 S.of_le_const_level (IsLevelLimit.reflect2 S.mirror @h)
+  identity_columns_formula a v _ hc ha := IsLevelLimit.identity_columns_formula S.mirror S.of_le_const_level S.mirrorProperty @h a v hc fun i => exists_optional_level_index (ha i)
+  coordinate_rows_rank_bound b v _ hc hb := identity_rows_of_reflected_columns (IsLevelLimit.identity_columns_formula S.mirror.symm S.mirrorProperty S.of_le_const_level (IsLevelLimit.reflect2 S.mirror @h)
     b v.transpose hc fun k => exists_optional_level_index (g := id) (hb k))
 
 end AuxiliaryTheory.PlanarValuation.PartitionPathLevels

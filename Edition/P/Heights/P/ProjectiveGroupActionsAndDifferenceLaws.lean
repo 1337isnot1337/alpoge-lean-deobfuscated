@@ -11,8 +11,8 @@ noncomputable section
 namespace CanonicalHeights2.P.CoordIndex
 open Matrix MvPolynomial
 variable {F G ι : Type} [Field F] [AddCommGroup G] [Fintype ι] (L : Matrix (ι × ι) ((Fin 2 → ι) × (Fin 2 → ι)) F)
-def shearedGrading (u v : ι → F) : ι × ι → F := L *ᵥ fun p => (∏ s, u (p.1 s)) * ∏ s, v (p.2 s)
-variable {L} {x : G → ι → F} (ne : ∀ a, x a ≠ 0) (add : ∀ a b, ∃ c : F, c ≠ 0 ∧ shearedGrading L (x a) (x b) = c • fun p => x (a + b) p.1 * x (a - b) p.2)
+def biquadraticEval (u v : ι → F) : ι × ι → F := L *ᵥ fun p => (∏ s, u (p.1 s)) * ∏ s, v (p.2 s)
+variable {L} {x : G → ι → F} (ne : ∀ a, x a ≠ 0) (add : ∀ a b, ∃ c : F, c ≠ 0 ∧ biquadraticEval L (x a) (x b) = c • fun p => x (a + b) p.1 * x (a - b) p.2)
 include ne add
 theorem act2 (Γ : Subgroup (RingAut F)) (fix : ∀ g ∈ Γ, ∀ p w, g (L p w) = L p w) (inj : ∀ a b, (∃ c : F, c ≠ 0 ∧ x a = c • x b) → a = b)
     (ex : ∀ g ∈ Γ, ∀ a, ∃ a', ∃ c : F, c ≠ 0 ∧ x a' = c • (g ∘ x a)) : ∃ _ : DistribMulAction Γ G, ∀ (g : Γ) a, ∃ c : F, (fun i => g.1 (x a i)) = c • x (g • a) := by
@@ -25,8 +25,8 @@ theorem act2 (Γ : Subgroup (RingAut F)) (fix : ∀ g ∈ Γ, ∀ p w, g (L p w)
     obtain ⟨s, s0, q⟩ := add (ρ g a) (ρ g b)
     obtain ⟨k, n⟩ := Function.ne_iff.1 (ne (ρ g a - ρ g b))
     refine un g _ _ ((s * x (ρ g a - ρ g b) k)⁻¹ * (c g a ^ 2 * c g b ^ 2 * g.1 r * g.1 (x (a - b) k))) (_root_.funext fun i => ?_)
-    have w : shearedGrading L (x (ρ g a)) (x (ρ g b)) (i, k) = c g a ^ 2 * c g b ^ 2 * g.1 (shearedGrading L (x a) (x b) (i, k)) := by
-      simp only [shearedGrading, h, mulVec, dotProduct, map_sum, map_mul, fix g.1 g.2, Finset.mul_sum, Fin.prod_univ_two, Pi.smul_apply, smul_eq_mul, Function.comp_apply]
+    have w : biquadraticEval L (x (ρ g a)) (x (ρ g b)) (i, k) = c g a ^ 2 * c g b ^ 2 * g.1 (biquadraticEval L (x a) (x b) (i, k)) := by
+      simp only [biquadraticEval, h, mulVec, dotProduct, map_sum, map_mul, fix g.1 g.2, Finset.mul_sum, Fin.prod_univ_two, Pi.smul_apply, smul_eq_mul, Function.comp_apply]
       exact Finset.sum_congr rfl fun _ _ => by ring
     rw [p, q] at w
     simp only [Pi.smul_apply, smul_eq_mul, map_mul, Function.comp_apply] at w ⊢

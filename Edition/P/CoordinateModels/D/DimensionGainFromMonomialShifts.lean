@@ -68,10 +68,10 @@ theorem card_mul_dim_gap_le_dim_sup (𝒜 : Finset (WittPolynomials.WittMultiInd
   classical
   induction 𝒜 using Finset.induction_on_min_value (WittPolynomials.affineHeight2 (dep := dep) S.p) with
   | empty => simp [dim_bot]
-  | insert a s has_transfer hMin2 ih =>
+  | insert a s has_transfer hBelowFind ih =>
     have kill : (s.sup fun a' => (S.leadingCoefficientSpace t).mapEnd (S.h.ϱ (MvPolynomial.monomial a' 1))) ≤
         Sub.comapEnd (S.m.a.G.prob (S.degreeBlock (t + a))) ⊥ := Finset.sup_le fun a' ha' => (Sub.gc_mapEnd_comapEnd _ _ _).1 <| by
-      rw [← Sub.mapEnd_mul, leading_space_map_eq, S.rho_block_zero_of_ne_height_le (ne_of_mem_of_not_mem ha' has_transfer) (hMin2 a' ha'), Sub.mapEnd_zero]
+      rw [← Sub.mapEnd_mul, leading_space_map_eq, S.rho_block_zero_of_ne_height_le (ne_of_mem_of_not_mem ha' has_transfer) (hBelowFind a' ha'), Sub.mapEnd_zero]
     have h₁ := dim_map_add_dim_le_of_le_ker (A := (S.leadingCoefficientSpace t).mapEnd (S.h.ϱ (MvPolynomial.monomial a 1))) _ kill
     have h₂ := dim_gap_le_dim_shifted_map S t (h a (Finset.mem_insert_self a s))
     have h₃ := ih fun a' ha' => h a' (Finset.mem_insert_of_mem ha')

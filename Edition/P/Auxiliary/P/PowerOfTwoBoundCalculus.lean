@@ -66,10 +66,10 @@ theorem max_add_right (a b c : ℕ) : max a b + c = max (a + c) (b + c) := by om
 theorem add_max_left (a b c : ℕ) : c + max a b = max (c + a) (c + b) := by omega
 theorem mul_max_left (a b c : ℕ) : c * max a b = max (c * a) (c * b) := (Nat.mul_max_mul_left ..).symm
 
-macro "solveDependence" : tactic => `(tactic| repeat' with_reducible first
+macro "solve_dependence_goals" : tactic => `(tactic| repeat' with_reducible first
   | assumption | (apply Exact2.up; assumption) | exact Upper.topPath | exact Upper.one2 | exact Upper.eq_zero_of_zsmul_eq_zero | exact Upper.of_nat2 _
   | apply Upper.add | apply Upper.mul | exact Upper.two_pow _ | apply Upper.pow | (apply Upper.isBetweenAt_of_affine; on_goal 2 => assumption))
-macro "reduceBounds" : tactic => `(tactic| repeat' with_reducible first
+macro "solve_bound_goals" : tactic => `(tactic| repeat' with_reducible first
   | assumption | (apply Exact2.lo; assumption) | apply Lower.mul | exact Lower.two_pow _ | apply Lower.pow)
 
 end AuxiliaryTheory.SignedSumProduct.Log2

@@ -20,7 +20,7 @@ structure GrowthActionCompatibility.Lift (O : GrowthActionCompatibility D η l G
   weight3 : isAdmissibleWeight p γ
   symmetric2 : EquivariantPolarFamily q
   le : Le q fun E => ϱ • partitionValue W E
-  gramEq : ∀ L, Uniform2 L → pairing2 (q L) (G.up (j + 1) L) = ϱ * (j * dyadicScale η)
+  gramUp : ∀ L, Uniform2 L → pairing2 (q L) (G.up (j + 1) L) = ϱ * (j * dyadicScale η)
   inducedMap : O.inducedMap (q (evenLinearForm (basisVector 0))) = ϱ • O.G' (basisVector 0) ⊞₂ O.Z.F γ (Finsupp.single 0 1)
   controlled_approx_of_same_point : ∀ L, Uniform2 L → ControlledApprox (prefixPartitionSum W (j + 1) L) (q L) (degree4 D η l j ϱ γ L)
 

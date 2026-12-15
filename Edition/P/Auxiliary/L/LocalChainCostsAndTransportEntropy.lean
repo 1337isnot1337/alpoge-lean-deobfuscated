@@ -28,7 +28,7 @@ def expNNReal (t : ℝ) : ℝ≥0 := ⟨Real.exp t, (Real.exp_pos t).le⟩
 theorem expNNReal_ne_zero (t : ℝ) : expNNReal t ≠ 0 := NNReal.coe_ne_zero.1 (Real.exp_pos t).ne'
 
 variable {Z : Full2} {x : ρ → PartitionPath CoordSlot} (hx : ∀ j, (x j).IsAdapted2) {b : ρ → ℝ} {v : Matrix ρ (Fin n) ℤ}
-  {S : ℕ → Z.M.Sub ρ} (h : ColumnChain (fun j => Z.F (x j)) b v S) {ϑ : ℝ} (hComparisonStep : 0 < ϑ)
+  {S : ℕ → Z.M.Sub ρ} (h : ColumnChain (fun j => Z.F (x j)) b v S) {ϑ : ℝ} (hTheta13 : 0 < ϑ)
 
 omit [Fintype ρ] in
 include hx in
@@ -63,7 +63,7 @@ theorem tendsto_localApproxError_zero (φ : ℝ) : Tendsto (localApproxError D x
   have one : ∀ j, Tendsto (fun t => D.R.T.rel (D.R.truncatedScaledSub (x j) (b j) t) (D.R.T.joinShiftedUnit φ (D.R.upperRay (x j) (b j))))
       atTop (𝓝 0) := fun j =>
     (Closed2.closedInf_antitone_tendsto (fun t => (D.R.T.C Unit).inf_mem base_pow_mem_closed (D.R.T.tensorPow_mem _ _
-      (D.R.T.baseLe _ (D.R.U_mem_lattice (finite_support_chain_closure.scale (hx j) (Real.exp_pos t))))))
+      (D.R.T.closure3 _ (D.R.U_mem_lattice (finite_support_chain_closure.scale (hx j) (Real.exp_pos t))))))
       (D.R.antitone_ray_approx finite_support_chain_closure (Z.model.nestedBound_at_prime hℓ).additionLawsExistIff (Z.adapted_delta_condition_of_realization hℓ D.R) (hx j) (b j))).2 φ
   have lim := tendsto_finsetSum Finset.univ fun j _ => one j
   rwa [Finset.sum_const_zero] at lim
@@ -78,7 +78,7 @@ theorem tendsto_shiftedChainCost : Tendsto (shiftedChainCost D v S) atTop (𝓝 
   exact D.R.T.toMeasuredSystem.rel_sup_eq_right_of_le le_sup_right _
 
 include hx h in
-theorem rel_inf_unit_low_le_localApproxError (hComparisonStep : 0 ≤ ϑ) (t : ℝ) :
+theorem rel_inf_unit_low_le_localApproxError (hTheta13 : 0 ≤ ϑ) (t : ℝ) :
     D.R.T.rel ((span_bounded_elements_eq_top (rankStructure x b v (Real.exp t) ϑ).v fun i => D.R.T.scale2 (-(rankStructure x b v (Real.exp t) ϑ).β i)
         (D.R.U ((rankStructure x b v (Real.exp t) ϑ).x i))) ⊓ D.R.T.o.pow ρ)
       (low (D.placeEmbedding.transferMap (S 0)) (fun i : Fin n => mapVector (fun j => v j i) D.R.T.o) ϑ) ≤ localApproxError D x b (ϑ * (n + 1)) t := by
@@ -101,7 +101,7 @@ theorem rel_inf_unit_low_le_localApproxError (hComparisonStep : 0 ≤ ϑ) (t : �
   refine le_trans (D.R.T.toMeasuredSystem.rel_anti_right _ ?_) (D.R.T.toMeasuredSystem.rel_map_le _ _ _)
   rw [Closed2.joinShiftedUnit, SubmoduleModel.Sub.map_sup2, pow_unit]
   refine sup_le_sup (le_sup_of_le_left ?_) ?_
-  · rw [← D.hFrobStep _ _ (hx j)]
+  · rw [← D.step_eq_of_adapted _ _ (hx j)]
     refine (mapVector_frobeniusLift_le D.placeEmbedding _ _).trans (D.placeEmbedding.transferMap.monotone ?_)
     rw [h.zero]
     refine le_trans (le_of_eq ?_) (mapVector_le_columnSpan (1 : Matrix ρ ρ ℚ) (fun j => (Z.F (x j)).step (b j)) j)
@@ -109,7 +109,7 @@ theorem rel_inf_unit_low_le_localApproxError (hComparisonStep : 0 ≤ ϑ) (t : �
   · rw [Closed2.shift_pow _ base_pow_mem_closed]
     exact mapVector_le_pow _ _
 
-include hx h hComparisonStep hℓ in
+include hx h hTheta13 hℓ in
 theorem shiftedChainCost_le_gap_add_error (t : ℝ) : shiftedChainCost D v S ϑ ≤
     ENNReal.ofReal (Z.J (rankStructure x b v (Real.exp t) ϑ) - Z.Δ ℓ (rankStructure x b v (Real.exp t) ϑ)) +
       localApproxError D x b (ϑ * (n + 1)) t := by
@@ -118,9 +118,9 @@ theorem shiftedChainCost_le_gap_add_error (t : ℝ) : shiftedChainCost D v S ϑ 
   have hpure := fun k => (D.placeEmbedding.pure (S k)).1
   have h₁ := sum_rel_le_rel_low (P := fun k => D.placeEmbedding.transferMap (S k))
     (V := fun i : Fin n => mapVector (fun j => v j i) D.R.T.o) hpure
-    (fun i k hik hk => D.placeEmbedding.transferMap.monotone (h.mono hik hk)) (fun i => mapVector_mem _ base_pow_mem_closed) (fun i => ?_) hComparisonStep.le
+    (fun i k hik hk => D.placeEmbedding.transferMap.monotone (h.mono hik hk)) (fun i => mapVector_mem _ base_pow_mem_closed) (fun i => ?_) hTheta13.le
     (B := B ⊓ D.R.T.o.pow ρ) fun k hk => le_inf ?_ ?_
-  · refine h₁.trans ((D.R.T.toMeasuredSystem.rel_triangle _ _ _).trans (add_le_add ?_ (rel_inf_unit_low_le_localApproxError hx h D hComparisonStep.le t)))
+  · refine h₁.trans ((D.R.T.toMeasuredSystem.rel_triangle _ _ _).trans (add_le_add ?_ (rel_inf_unit_low_le_localApproxError hx h D hTheta13.le t)))
     exact (D.R.T.toMeasuredSystem.rel_inf_le _ _ _).trans hrel.le
   · have ho : D.placeEmbedding.transferMap (⊤ : Z.M.Sub Unit) = D.R.T.o := (D.placeEmbedding.lift_top2 Z.rep.mass).trans (pow_unit _)
     rw [← ho]
@@ -128,11 +128,11 @@ theorem shiftedChainCost_le_gap_add_error (t : ℝ) : shiftedChainCost D v S ϑ 
   · have h₂ := hB (-(ϑ * k))
     rw [neg_neg] at h₂
     exact ((Closed2.shift_le_shift_iff _ (hpure k).1 (D.placeEmbedding.pure _).1.1).2
-      (D.placeEmbedding.transferMap.monotone (h.chain_le_shifted_span (expNNReal_ne_zero t) hComparisonStep hk le_rfl))).trans h₂
+      (D.placeEmbedding.transferMap.monotone (h.chain_le_shifted_span (expNNReal_ne_zero t) hTheta13 hk le_rfl))).trans h₂
   · exact (D.R.T.pow_le_pow_of_le _ (by positivity) _ (hpure k).1).trans (hpure k).2.1
 end Local
 
-include hx h hComparisonStep in
+include hx h hTheta13 in
 theorem exists_transportEntropy_bound (D : ∀ ℓ : Nat.Primes, Z.Local2 ℓ) (P : Finset Nat.Primes) {ε : ℝ} (hε : 0 < ε) :
     ∃ w ∈ transportPolytope (Matrix.fromCols (1 : Matrix ρ ρ ℤ) v) fun k =>
       Sum.elim (fun j => FiniteRankModel.size2 ((Z.F (x j)).step (b j)))
@@ -164,15 +164,15 @@ theorem exists_transportEntropy_bound (D : ∀ ℓ : Nat.Primes, Z.Local2 ℓ) (
     exact this
   refine ⟨w, mem_transportPolytope_of_transport hw ?_, ?_⟩
   · rintro (j | i)
-    · exact (h.left_subgradient_le_shifted_dim (expNNReal_ne_zero t) hComparisonStep Z.rep.mass hBetaBound j).trans (h₁ j)
-    · exact (h.right_subgradient_le_dim_increment (expNNReal_ne_zero t) hComparisonStep Z.rep.mass hBetaBound i).trans (le_add_of_nonneg_right hε.le)
+    · exact (h.left_subgradient_le_shifted_dim (expNNReal_ne_zero t) hTheta13 Z.rep.mass hBetaBound j).trans (h₁ j)
+    · exact (h.right_subgradient_le_dim_increment (expNNReal_ne_zero t) hTheta13 Z.rep.mass hBetaBound i).trans (le_add_of_nonneg_right hε.le)
   · have hLogPrimeNonneg : ∀ ℓ : Nat.Primes, 0 ≤ Real.log ℓ := fun ℓ => Real.log_natCast_nonneg _
     have hJSubDeltaNonneg : ∀ ℓ : Nat.Primes, 0 ≤ Z.J s - Z.Δ ℓ s := fun ℓ => sub_nonneg.2 (Z.model.transfer_prime_family_laws.le ℓ ℓ.2 s hs)
     rw [Finset.sum_map] at hle
     calc _ ≤ ∑ ℓ ∈ P, (ENNReal.ofReal (Real.log ℓ * (Z.J s - Z.Δ ℓ s)) +
           ENNReal.ofReal (Real.log ℓ) * localApproxError (D ℓ) x b (ϑ * (n + 1)) t) := Finset.sum_le_sum fun ℓ _ => by
           rw [ENNReal.ofReal_mul (hLogPrimeNonneg ℓ), ← mul_add]
-          exact mul_le_mul_right (shiftedChainCost_le_gap_add_error hx h hComparisonStep ℓ.2 (D ℓ) t) _
+          exact mul_le_mul_right (shiftedChainCost_le_gap_add_error hx h hTheta13 ℓ.2 (D ℓ) t) _
       _ ≤ ENNReal.ofReal (transportEntropy s.v w + ε / 2) + ENNReal.ofReal (ε / 2) := by
           rw [Finset.sum_add_distrib, ← ENNReal.ofReal_sum_of_nonneg fun ℓ _ => mul_nonneg (hLogPrimeNonneg ℓ) (hJSubDeltaNonneg ℓ)]
           exact add_le_add (ENNReal.ofReal_le_ofReal hle) h₂

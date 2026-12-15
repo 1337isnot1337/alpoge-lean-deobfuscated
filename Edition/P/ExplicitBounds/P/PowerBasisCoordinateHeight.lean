@@ -23,14 +23,14 @@ private theorem norm_det_le_card_pow_mul_bound_pow {n : Type} [Fintype n] [Decid
   exact_mod_cast Nat.factorial_le_pow _
 
 theorem power_basis_coordinate_height_le (F : Type) [Field F] [NumberField F] (d : ℕ) (θ : 𝓞 F)
-    (f : Polynomial ℤ) (Δ : ℤ) (hd : Module.finrank ℚ F = d) (hMon : f.Monic)
-    (hdeg : f.natDegree = d) (hRoot5 : Polynomial.aeval θ f = 0)
+    (f : Polynomial ℤ) (Δ : ℤ) (hd : Module.finrank ℚ F = d) (hMonic12 : f.Monic)
+    (hIndexWeightEq : f.natDegree = d) (hRoot5 : Polynomial.aeval θ f = 0)
     (hind : LinearIndependent ℤ (fun a : Fin d => θ ^ (a : ℕ)))
-    (hθ : Real.log (max 1 (house (θ : F))) ≤ 2 * (d + 1) * ArithmeticCore.HeightElimination.lD2 F) (hΔ : Δ ≠ 0)
-    (hDeltaHeight : ArithmeticCore.integerLogHeight Δ ≤ 4 * (d + 1) ^ 3 * ArithmeticCore.HeightElimination.lD2 F) (x : 𝓞 F) (v : Fin d → ℤ)
+    (hθ : Real.log (max 1 (house (θ : F))) ≤ 2 * (d + 1) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) (hΔ : Δ ≠ 0)
+    (hDeltaHeight : ArithmeticCore.integerLogHeight Δ ≤ 4 * (d + 1) ^ 3 * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) (x : 𝓞 F) (v : Fin d → ℤ)
     (hWitness : (Δ : 𝓞 F) * x = ∑ a : Fin d, v a • θ ^ (a : ℕ)) (a : Fin d) :
     ArithmeticCore.integerLogHeight (v a) ≤ Real.log (max 1 (house (x : F))) + coordinateHeightFactor d *
-        ArithmeticCore.HeightElimination.lD2 F := by
+        ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
   set H : ℝ := max 1 (house (θ : F))
   set X : ℝ := max 1 (house (x : F))
   set C : ℝ := max 1 |(Δ : ℝ)|
@@ -109,9 +109,9 @@ theorem power_basis_coordinate_height_le (F : Type) [Field F] [NumberField F] (d
           rw [norm_mul]
           exact mul_le_mul (hadj i) (hrhs i) (norm_nonneg _) (by positivity)
       _ = d * ((d : ℝ) ^ d * (H ^ d) ^ d) * (C * X) := by simp [mul_assoc]
-  have hL : 1 ≤ ArithmeticCore.HeightElimination.lD2 F := by
+  have hL : 1 ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
     have h : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
-    simp only [ArithmeticCore.HeightElimination.lD2]
+    simp only [ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant]
     linarith [Real.log_nonneg h]
   have hdPos : (0 : ℝ) < d := by linarith
   have hP : 0 < (d : ℝ) ^ d * (H ^ d) ^ d := by
@@ -125,8 +125,8 @@ theorem power_basis_coordinate_height_le (F : Type) [Field F] [NumberField F] (d
   have hLogBound := (Real.log_le_log (by positivity) hbound).trans_eq hLogEq
   have hLogDLe : Real.log d ≤ d := (Real.log_le_sub_one_of_pos hdPos).trans (by linarith)
   have t1 : (d : ℝ) * Real.log d ≤ d * d := mul_le_mul_of_nonneg_left hLogDLe hdPos.le
-  have t2 : (d : ℝ) * (d * Real.log H) ≤ d * (d * (2 * (d + 1) * ArithmeticCore.HeightElimination.lD2 F)) := by gcongr
-  have hLogCLe : Real.log C ≤ 4 * (d + 1) ^ 3 * ArithmeticCore.HeightElimination.lD2 F := hDeltaHeight
+  have t2 : (d : ℝ) * (d * Real.log H) ≤ d * (d * (2 * (d + 1) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F)) := by gcongr
+  have hLogCLe : Real.log C ≤ 4 * (d + 1) ^ 3 * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := hDeltaHeight
   change Real.log (max 1 |(v a : ℝ)|) ≤ _
   simp only [coordinateHeightFactor]
   push_cast

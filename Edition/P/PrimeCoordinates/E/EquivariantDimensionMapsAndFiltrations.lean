@@ -44,7 +44,7 @@ def EquivariantEmbedding.pushforward2 (i : EquivariantEmbedding a b) : Equivaria
   inducedMap ι _ := ⟨i.hom.app ι, OrderHomClass.mono (i.hom.app ι)⟩
   rank_split_eq := i.size2
   split_top ι _ := (i.hom.app ι).map_top'
-  map_le t A := (i.hom.mapCompat t A).ge
+  map_le t A := (i.hom.mapComm t A).ge
   le_comap t B := (i.hom.comapComm t B).le
   split_sum A B := map_blockSum i.hom A B
   hEquivariant := i.hEquivariant
@@ -61,13 +61,13 @@ def EquivariantDimensionMap.trans (d : EquivariantDimensionMap a b) (d' : Equiva
     (d.trans d').toFiltration3 x = d'.toFiltration3 (d.toFiltration3 x) := rfl
 def EquivariantEmbedding.trans (i : EquivariantEmbedding a b) (i' : EquivariantEmbedding b c) : EquivariantEmbedding a c where
   hom := { app ι _ := (i'.hom.app ι).comp (i.hom.app ι)
-           mapCompat t A := by simp [i.hom.mapCompat, i'.hom.mapCompat]
+           mapComm t A := by simp [i.hom.mapComm, i'.hom.mapComm]
            comapComm t A := by simp [i.hom.comapComm, i'.hom.comapComm] }
   size2 ι _ S := (i'.size2 ι _).trans (i.size2 ι S)
   hEquivariant g ι _ S := by simp [i.hEquivariant, i'.hEquivariant]
 @[simp] theorem EquivariantEmbedding.toFiltration_trans (i : EquivariantEmbedding a b) (i' : EquivariantEmbedding b c) (x) : (i.trans i').toFiltration3 x = i'.toFiltration3 (i.toFiltration3 x) := rfl
 def EquivariantEmbedding.refl2 (a : GroupAction2 G M) : EquivariantEmbedding a a where
-  hom := { app ι _ := BoundedLatticeHom.id _, mapCompat _ _ := rfl, comapComm _ _ := rfl }
+  hom := { app ι _ := BoundedLatticeHom.id _, mapComm _ _ := rfl, comapComm _ _ := rfl }
   size2 _ _ _ := rfl
   hEquivariant _ _ _ _ := rfl
 @[simp] theorem EquivariantEmbedding.toFiltration_refl (x) : (EquivariantEmbedding.refl2 a).toFiltration3 x = x := rfl
@@ -87,7 +87,7 @@ theorem EquivariantEmbedding.toFiltration_equivariant (i : EquivariantEmbedding 
   Filtration2.ext (funext fun _ => i.hEquivariant g Unit _)
 theorem mass_eq_of_dimensionMap (d : FiniteRankModel.DimensionPreservingMap M N) : N.mass2 = M.mass2 := by
   rw [FiniteRankModel.mass2, FiniteRankModel.mass2, ← d.rank_split_eq Unit ⊤, d.split_top]
-section Estimates
+section DimensionPreservingMaps
 variable (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel) (h : ∀ A : M.Sub Unit, FiniteRankModel.size2 (M := N) (φ.app Unit A) = FiniteRankModel.size2 A)
 theorem isometry_mapFiltration : Isometry (FiniteRankModel.mapFiltration φ h) := FiniteRankModel.isometry_isoTransfer φ h
 theorem gram_mapFiltration (x y) : pairing2 (FiniteRankModel.mapFiltration φ h x) (FiniteRankModel.mapFiltration φ h y) = pairing2 x y := FiniteRankModel.gram_mapFiltration φ h x y
@@ -104,8 +104,8 @@ theorem mapFiltration_cancelsOnSteps_iff {x y z} :
     Filtration2.CancelsOnSteps (FiniteRankModel.mapFiltration φ h x) (FiniteRankModel.mapFiltration φ h y) (FiniteRankModel.mapFiltration φ h z) ↔ Filtration2.CancelsOnSteps x y z := by
   refine forall_congr' fun t => ?_
   rw [Filtration2.IsCellSplit, Filtration2.IsCellSplit, FiniteRankModel.isoTransfer_step, ← mapFiltration_indicator φ h, gram_mapFiltration, gram_mapFiltration]
-end Estimates
-section GraphSubgroup
+end DimensionPreservingMaps
+section DimensionPreservingMaps2
 variable (d : FiniteRankModel.DimensionPreservingMap M N)
 theorem gram_le_gram_toFiltration (x y) : pairing2 x y ≤ pairing2 (d.toFiltration3 x) (d.toFiltration3 y) := (Filtration2.inner_le_map_and_norm_map _ _ _ x y).1
 theorem norm_toFiltration (x) : norm2 (d.toFiltration3 x) = norm2 x := (Filtration2.inner_le_map_and_norm_map _ _ _ x x).2
@@ -128,7 +128,7 @@ theorem map_cancellation_and_gram {x x' z} (h : Filtration2.IsOpposite (d.toFilt
   have h₂ := gram_le_gram_toFiltration d z x
   have h₃ := gram_le_gram_toFiltration d z x'
   exact ⟨(h.compatible_iff_inner_add_eq_zero _).2 (by linarith), by linarith, by linarith⟩
-end GraphSubgroup
+end DimensionPreservingMaps2
 theorem cancelsOnSteps_swap_opposite_pairs {L : Type*} [CompleteValuedLattice L] {x x' n n' : Filtration2 L} (hx : Filtration2.IsOpposite x x') (hn : Filtration2.IsOpposite n n')
     (h : Filtration2.CancelsOnSteps n n' x) (h' : Filtration2.CancelsOnSteps n n' x') : Filtration2.CancelsOnSteps x x' n ∧ Filtration2.CancelsOnSteps x x' n' := by
   have h₁ := (hn.compatible_iff_inner_add_eq_zero x).1 h

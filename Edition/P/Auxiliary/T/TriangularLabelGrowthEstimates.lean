@@ -79,35 +79,35 @@ private theorem triangle_value_convex_height (G : Flat) {L η : ℝ} (hL : 0 < L
 
 section sum
 variable (h : ChainedSymmetricConfig T ξ Y Γ ρ) (G : Flat) {L D δ Q : ℝ} (hL : 2 ≤ L)
-  (hSup2 : logFiberCard T (.inl false) ≤ logFiberCard T (.inl true) + δ) (hQ : ∀ s, logFiberCard T (.inl s) * Y ^ 2 ≤ Q)
+  (hLogFiberLe : logFiberCard T (.inl false) ≤ logFiberCard T (.inl true) + δ) (hQ : ∀ s, logFiberCard T (.inl s) * Y ^ 2 ≤ Q)
   (hf : L * logFiberCard T (.inl true) + layerIntegral T ξ - D ≤ G.val (mkLabeled T (trapezoidPositions ξ L)))
 include h hL hQ hf
 
-include hSup2 in
+include hLogFiberLe in
 private theorem triangle_value_increment_ge {η : ℝ} (hη : 0 ≤ η) :
     G.val (mkLabeled T (trapezoidPositions ξ L)) + (logFiberCard T (.inl true) - 2 * ((D + δ + Q / 4) / L)) * η ≤
       G.val (mkLabeled T (trapezoidPositions ξ (L + η))) := by
-  have hLBound : 0 < L := by linarith
+  have hLPos3 : 0 < L := by linarith
   have hHalfScaleValueLe : G.val (mkLabeled T (trapezoidPositions ξ (L / 2))) ≤
       G.val (mkLabeled T (trapezoidPositions ξ L)) - L / 2 * logFiberCard T (.inl true) + L * ((D + δ + Q / 4) / L) := by
-    rw [mul_div_cancel₀ _ hLBound.ne']
+    rw [mul_div_cancel₀ _ hLPos3.ne']
     linarith [triangle_value_le_of_one_le h G (L := L / 2) (by linarith), hQ false]
-  refine le_of_mul_le_mul_left ?_ (half_pos hLBound)
-  linarith [triangle_value_convex_height (T := T) (ξ := ξ) G hLBound hη, mul_le_mul_of_nonneg_left hHalfScaleValueLe hη]
+  refine le_of_mul_le_mul_left ?_ (half_pos hLPos3)
+  linarith [triangle_value_convex_height (T := T) (ξ := ξ) G hLPos3 hη, mul_le_mul_of_nonneg_left hHalfScaleValueLe hη]
 
 private theorem adjusted_top_support_le_origin (hQNonneg : 0 ≤ Q) : logFiberCard T (.inl true) - (D + Q / 8) / L ≤ logFiberCard T (.inl false) := by
-  have hLBound : 0 < L := by linarith
+  have hLPos3 : 0 < L := by linarith
   have h1 : logFiberCard T (.inl false) * Y ^ 2 / (4 * L) ≤ Q / 8 :=
     div_le_div₀ hQNonneg (hQ false) (by norm_num) (by linarith)
-  rw [sub_le_comm, le_div_iff₀ hLBound]
-  linarith [triangle_value_le_envelope_cost h G hLBound]
+  rw [sub_le_comm, le_div_iff₀ hLPos3]
+  linarith [triangle_value_le_envelope_cost h G hLPos3]
 
-include hSup2 in
+include hLogFiberLe in
 private theorem replicated_value_quadratic_lower (hD : 0 ≤ D) (hδ : 0 ≤ δ) {A : Type} [Fintype A] [DecidableEq A] {k : A → EuclideanPlane} {q : A}
     {ϖ : ℝ} (hk : StripConfiguration k q ϖ) (affine_height_le_projection_add_const : ∃ a, k a 1 = 0) :
     G.val (mkLabeled T (trapezoidPositions ξ L)) + (logFiberCard T (.inl true) - 4 * (D + δ + Q) / L) * halfSupportIntegral k -
         logFiberCard T (.inl true) / L * halfSupportIntegral k ^ 2 ≤ G.val (mkLabeled (replicate3 T A) fun p => trapezoidPositions ξ L p.1 + k p.2) := by
-  have hLBound : 0 < L := by linarith
+  have hLPos3 : 0 < L := by linarith
   have hout := log_support_card_nonneg T (.inl true)
   have hQNonneg : 0 ≤ Q := (mul_nonneg hout (sq_nonneg Y)).trans (hQ true)
   have hη := (hk.box q).2.2
@@ -135,10 +135,10 @@ private theorem replicated_value_quadratic_lower (hD : 0 ≤ D) (hδ : 0 ≤ δ)
     gcongr
     linarith
   have hIntegralMulSplit : halfSupportIntegral k * logFiberCard T (.inl true) = (upperHalfSupportIntegral k + lowerHalfSupportIntegral k) * logFiberCard T (.inl true) := by rw [hsplit]
-  linarith [translated_tensor_value_lower_bound h G hk hLBound, triangle_value_increment_ge h G hL hSup2 hQ hf hη,
+  linarith [translated_tensor_value_lower_bound h G hk hLPos3, triangle_value_increment_ge h G hL hLogFiberLe hQ hf hη,
     mul_le_mul_of_nonneg_left (adjusted_top_support_le_origin h G hL hQ hf hQNonneg) affine_height_le_projection_add_const]
 
-include hSup2 in
+include hLogFiberLe in
 theorem triangle_growth_of_error_bounds (hD : 0 ≤ D) (hδ : 0 ≤ δ) :
     HasSpreadGain G T (trapezoidPositions ξ L) (logFiberCard T (.inl true) - 4 * (D + δ + Q) / L) := by
   refine growth_of_quadratic_lower_bound (C := logFiberCard T (.inl true) / L) (div_nonneg (log_support_card_nonneg ..) (by linarith))
@@ -149,7 +149,7 @@ theorem triangle_growth_of_error_bounds (hD : 0 ≤ D) (hδ : 0 ≤ δ) :
   let c : EuclideanPlane := !₂[-k q 0, -k b 1]
   have hk : StripConfiguration (fun a => k a + c) q (k q 0 - k l 0) :=
     ⟨fun a => by simp [c, hq a, hl a, hb a], ⟨l, by simp [c]; ring⟩, by simp [c]⟩
-  have h1 := replicated_value_quadratic_lower h G hL hSup2 hQ hf hD hδ hk ⟨b, by simp [c]⟩
+  have h1 := replicated_value_quadratic_lower h G hL hLogFiberLe hQ hf hD hδ hk ⟨b, by simp [c]⟩
   have h2 := G.val_translate (mkLabeled (replicate3 T A) fun p => trapezoidPositions ξ L p.1 + k p.2) c
   simp only [halfSupport_translate, ← add_assoc] at h1
   exact h1.trans h2.le

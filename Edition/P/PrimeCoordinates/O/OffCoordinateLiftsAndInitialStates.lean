@@ -30,8 +30,8 @@ theorem hasBoundedInputLifts_zero (a : ℕ) : HasBoundedInputLifts d n C₀ 0 a 
 include h₀
 theorem offCoordinateLift_of_bounded_lifts {j a c : ℕ} (h : HasBoundedInputLifts d n C₀ j a c) : ∀ᶠ s : Sc in scaleFilter, ∀ 𝒮 : StructuralData A n C₀ s,
     ∃ (B : BudgetBox s n C₀ j) (G : A.M.F), OffCoordinateLift d 𝒮 B G (s.invLogPow a) (s.lam ^ c) := by
-  filter_upwards [h, eventually_sizeParams_integerLift n h₀] with s h hMemAll 𝒮
-  obtain ⟨G, hG, lift⟩ := h 𝒮 _ (hMemAll (ex n j) 0 (one_le_ex n j)) (abs_integerLift_le_modulus _)
+  filter_upwards [h, eventually_sizeParams_integerLift n h₀] with s h hConstantCase2 𝒮
+  obtain ⟨G, hG, lift⟩ := h 𝒮 _ (hConstantCase2 (ex n j) 0 (one_le_ex n j)) (abs_integerLift_le_modulus _)
   obtain ⟨I, hI⟩ := exists_support_of_finiteBasic hG.fin
   obtain ⟨l, hl⟩ := exists_coord_index_outside (s.budget n C₀ (ex n j + 1)) (insert (digitIndex (s.budget n C₀ (ex n j)) 0) I)
   rw [Finset.mem_insert, not_or] at hl
@@ -61,9 +61,9 @@ theorem exists_rat_near_stabilizerProj (k c : ℕ) (hk : 2 ≤ k) : ∃ C' : ℕ
   filter_upwards [eventually_scale_bounds, hQ, eventually_mul_lambda_pow_le_J 1 c] with s hs hQ hIndexJ 𝒮 q q' B z R localLift hq hq' sq sq' hz hR fix
   unfold Small2 at sq sq'
   have ht := hs.t_pos
-  obtain ⟨w, hw, controlled_approx_of_same_point, hNormBound, red⟩ := hQ 𝒮 B z R _ localLift hq hq' (by linarith [sq_nonneg s.t]) hz
+  obtain ⟨w, hw, controlled_approx_of_same_point, hGramBound6, red⟩ := hQ 𝒮 B z R _ localLift hq hq' (by linarith [sq_nonneg s.t]) hz
     (by linarith [hs.one_le_lam_pow k]) (by linarith) fix
-  refine ⟨w, hw.mono ?_ ?_, controlled_approx_of_same_point.trans (hs.exceptionRate_antitone hk), hNormBound.trans ?_, red.mono (hs.exceptionRate_antitone (by omega)) fun _ h => h⟩
+  refine ⟨w, hw.mono ?_ ?_, controlled_approx_of_same_point.trans (hs.exceptionRate_antitone hk), hGramBound6.trans ?_, red.mono (hs.exceptionRate_antitone (by omega)) fun _ h => h⟩
   · linarith [hs.hundred_mul_lam_mul_t_sq_le_lam_sq, hs.twice_pow_le hk, hs.one_le_lam_pow k]
   · linarith [hs.hundred_mul_lam_pow_le_of_lt (show c < c + C₁ + 1 by omega), hs.hundred_mul_lam_pow_le_of_lt (show C₁ < c + C₁ + 1 by omega),
       hs.one_le_lam_pow (c + C₁ + 1)]
@@ -73,9 +73,9 @@ theorem exists_rat_near_stabilizerProj (k c : ℕ) (hk : 2 ≤ k) : ∃ C' : ℕ
 omit hA h₀ in
 theorem box_height_transfer_estimate {p : Nat.Primes} {lam η : ℝ} (S : ImportedHeightTransferSite (p := p) (A.res p) n lam η) {q q' : ℕ} [NeZero q]
     (hq : 2 ≤ q) (B : Box q q') {u : S.W.M.F} {w : A.M.F} {j : ℕ} {δ e : ℝ} {R : ℝ≥0} (hw : IsBoundedBy w R)
-    (hFormula : TaggedSlotIndex S.T j δ (orbitExtension B.pointAtSix (stabilizerProj B.pointAtSix u))) (controlled_approx_of_same_point : dist (B.g 6 • A.restrictValue p w) (S.shiftIncrement (stabilizerProj B.pointAtSix u)) ≤ e) :
+    (hShiftLift2 : TaggedSlotIndex S.T j δ (orbitExtension B.pointAtSix (stabilizerProj B.pointAtSix u))) (controlled_approx_of_same_point : dist (B.g 6 • A.restrictValue p w) (S.shiftIncrement (stabilizerProj B.pointAtSix u)) ≤ e) :
     ∃ yo, TaggedSlotIndex S.T j (δ + 4 * e) yo ∧ IsBoundedBy (yo B.X) R ∧ dist (A.restrictValue p w) (S.shiftIncrement (yo B.X)) ≤ e := by
-  have hX := nondegenerate_coord2 hq B.hXLoc
+  have hX := nondegenerate_coord2 hq B.firstIndex
   have back : rename2 (B.g 6)⁻¹ B.pointAtSix = B.X := rename_inv_rename _ _
   set x := (B.g 6)⁻¹ • stabilizerProj B.pointAtSix u with hx
   have read : orbitExtension B.pointAtSix (stabilizerProj B.pointAtSix u) B.X = x := by rw [← back]; exact orbit_extension_apply_smul (fixed_proj _ _) _
@@ -86,7 +86,7 @@ theorem box_height_transfer_estimate {p : Nat.Primes} {lam η : ℝ} (S : Import
     rw [S.pushforward_truncate, ← ((reduce_range_and_grid (δ := 0) p).1 hw).truncate_eq_self]
     exact le_trans (by simpa using (Filtration2.lipschitz_truncate R).dist_le_mul _ _) hDistShiftIncrement
   obtain ⟨eqv, hTruncate⟩ := orbit_extension_eqv_and_base hX (y := x.truncate2 R) fun g hg => by rw [smul_truncate, fix g hg]
-  refine ⟨orbitExtension B.X (x.truncate2 R), (hFormula.controlled_approx_of_same_point eqv hX (e := 2 * e) ?_).mono (by linarith), ?_, ?_⟩
+  refine ⟨orbitExtension B.X (x.truncate2 R), (hShiftLift2.controlled_approx_of_same_point eqv hX (e := 2 * e) ?_).mono (by linarith), ?_, ?_⟩
   · rw [read, hTruncate, ← S.dist_pushforward]
     linarith [dist_triangle_left (S.shiftIncrement x) (S.shiftIncrement (x.truncate2 R)) (A.restrictValue p w)]
   · rw [hTruncate]
@@ -103,7 +103,7 @@ theorem one2 (a' : ℕ) : ∃ a : ℕ, ∀ c : ℕ, ∃ C' : ℕ, ∀ᶠ s : Sc 
   refine ⟨C₂, ?_⟩
   filter_upwards [eventually_scale_bounds, hloc, hFirstEstimate, hQ, eventually_small_budget n h₀, eventually_coord_primePowerApprox n h₀, norm_le_two_of_good_coord_approx (A := A) (n := n) h₀,
     eventually_mul_lambda_pow_le_J 1 (c + 1), eventually_one_le_invLogPow_mul_lambda (a₁ + a' + 2), eventually_invLambda_le_invLogPow 1 (a' + 1)]
-    with s hs hloc hFirstEstimate hQ small hat hNormBound hIndexJ one invLambdaPow 𝒮 j hj B G hG
+    with s hs hloc hFirstEstimate hQ small hat hGramBound6 hIndexJ one invLambdaPow 𝒮 j hj B G hG
   set ε := s.invLogPow (a₁ + a' + 2)
   have hl := hs.eventually_lam_pos
   have ht := hs.t
@@ -114,7 +114,7 @@ theorem one2 (a' : ℕ) : ∃ a : ℕ, ∀ c : ℕ, ∃ C' : ℕ, ∀ᶠ s : Sc 
   rw [hs.lambdaNNReal, ← pow_succ'] at hScaledRat
   obtain ⟨z, hz, hZApprox, hZBound⟩ := hFirstEstimate B.X _ _ _ (nondegenerate_coord2 hq _) (small _ (ex_add_one_le n j)) hScaledRat
     (by linarith [hs.hundred_mul_lam_mul_t_sq_le_lam_sq]) (by linarith)
-  have hScaleEstimate := hNormBound 𝒮 j hj.le _ _ _ G (one_le_ex n j) (by linarith [hs.hundred_mul_errorBound_le_one (show 0 < a₁ + a' + 2 by omega)])
+  have hScaleEstimate := hGramBound6 𝒮 j hj.le _ _ _ G (one_le_ex n j) (by linarith [hs.hundred_mul_errorBound_le_one (show 0 < a₁ + a' + 2 by omega)])
     hG.lift
   rw [normOf_smul, hs.lambdaNNReal] at hZApprox
   choose localLift fix controlled_approx_of_same_point sh using fun p => hloc p (𝒮 p).W (𝒮 p).T j hj B
@@ -125,7 +125,7 @@ theorem one2 (a' : ℕ) : ∃ a : ℕ, ∀ c : ℕ, ∃ C' : ℕ, ∀ᶠ s : Sc 
   refine ⟨y, ⟨hy, hDist, ((hZBound.conj2 hG.lift).conj2 hYBound).mono ?_ fun p hp => ?_⟩, by nlinarith [hs.hundred_le_lam]⟩
   · linarith [hs.hundred_mul_errorBound_succ_le a', hs.errorBound_antitone (show a' + 1 ≤ a₁ + a' + 2 by omega), hs.errorBound_pos (a' + 1)]
   obtain ⟨⟨hp₁, hp₂⟩, hp₃, hp₄, -⟩ := hp
-  obtain ⟨E, hE⟩ := hat _ B.hYAux2 (one_le_ex n j) p
+  obtain ⟨E, hE⟩ := hat _ B.secondIndex (one_le_ex n j) p
   have hz₀ : dist (A.restrictValue p.1 z) ((𝒮 p).shiftIncrement (localLift p)) ≤ 4 * (ε * s.lam) := by
     have h₁ := controlled_approx_of_same_point p E hE
     rw [← (𝒮 p).dist_pushforward, box_comm, ImportedHeightTransferSite.pushforward_add, ImportedHeightTransferSite.pushforward_smul, ImportedHeightTransferSite.pushforward_smul,
@@ -140,9 +140,9 @@ theorem one2 (a' : ℕ) : ∃ a : ℕ, ∀ c : ℕ, ∃ C' : ℕ, ∀ᶠ s : Sc 
   have hScaledErrorASucc := mul_le_mul_of_nonneg_right (hs.hundred_mul_errorBound_le_of_lt (show a' + 1 < a₁ + a' + 2 by omega)) hl.le
   have hScaledErrorA := mul_le_mul_of_nonneg_right (hs.hundred_mul_errorBound_succ_le a') hl.le
   have range : IsBoundedBy y (s.lam ^ 2).toNNReal := by rw [Real.coe_toNNReal _ (sq_nonneg _)]; exact hy.range
-  obtain ⟨yo, hFormula, hrange, hRangeApprox⟩ := box_height_transfer_estimate (𝒮 p) hq B range (sh p (by linarith))
+  obtain ⟨yo, hShiftLift2, hrange, hRangeApprox⟩ := box_height_transfer_estimate (𝒮 p) hq B range (sh p (by linarith))
     (hp₃.trans (show _ ≤ 32 * (ε * s.lam) by linarith))
   rw [Real.coe_toNNReal _ (sq_nonneg _)] at hrange
-  exact ⟨yo, hFormula.mono (by linarith), hrange, by linarith⟩
+  exact ⟨yo, hShiftLift2.mono (by linarith), hrange, by linarith⟩
 
 end AuxiliaryTheory.PrimeCoordinates.ImportedChain

@@ -20,7 +20,7 @@ universe u
 structure CompleteValuedLattice.UltraLimit {I : Type} (𝒰 : Ultrafilter I) (L : I → Type u) [∀ i, CompleteValuedLattice (L i)] (N : Type u) [CompleteValuedLattice N] where
   cls : LatticeHom (∀ i, L i) N
   surj : Function.Surjective cls
-  valEqUltralimit : ∀ a, val (cls a) = exists_ultrafilter_limit 𝒰 fun i => val (a i)
+  regularity2 : ∀ a, val (cls a) = exists_ultrafilter_limit 𝒰 fun i => val (a i)
   bdd : ∃ C, ∀ᶠ i in (𝒰 : Filter I), mass2 (L i) ≤ C
 theorem CompleteValuedLattice.exists_ultraproduct_of_eventually_bdd {I : Type} (𝒰 : Ultrafilter I) (L : I → Type u) [∀ i, CompleteValuedLattice (L i)] (C : ℝ)
     (h : ∀ᶠ i in (𝒰 : Filter I), mass2 (L i) ≤ C) :
@@ -35,7 +35,7 @@ variable {I : Type} {𝒰 : Ultrafilter I} {L : I → Type u} [∀ i, CompleteVa
   (U : CompleteValuedLattice.UltraLimit 𝒰 L N)
 theorem tendsto_val_of_dist_tendsto_zero (a : ∀ i, L i) : Tendsto (fun i => val (a i)) 𝒰 (𝓝 (val (U.cls a))) :=
   let ⟨_, hC⟩ := U.bdd
-  U.valEqUltralimit a ▸ UltraproductLattice.tendsto_val_ultrafilterLimit hC a
+  U.regularity2 a ▸ UltraproductLattice.tendsto_val_ultrafilterLimit hC a
 theorem tendsto_rel (a b : ∀ i, L i) :
     Tendsto (fun i => ValuedLattice.rel (a i) (b i)) 𝒰 (𝓝 (ValuedLattice.rel (U.cls a) (U.cls b))) := by
   rw [ValuedLattice.rel, ← InfHomClass.map_inf]

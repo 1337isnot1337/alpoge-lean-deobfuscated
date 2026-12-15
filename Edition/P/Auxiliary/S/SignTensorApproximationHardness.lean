@@ -24,8 +24,8 @@ structure SignTable (N : ℕ) where
   table : Fin 4 → Fin (2 ^ N) → Fin (2 ^ p) → Fin (2 ^ (N - p)) → SignType
 
 noncomputable def SignTable.value2 {N : ℕ} (t : SignTable N) (x : Fin 4 → Fin (2 ^ N)) : ℝ :=
-  (∑ hV01, ∑ i₂₃, ∑ hIndexThree, ∑ indexPair, (t.table 0 (x 0) hV01 hIndexThree : ℝ) * (t.table 1 (x 1) hV01 indexPair : ℝ) *
-    (t.table 2 (x 2) i₂₃ indexPair : ℝ) * (t.table 3 (x 3) i₂₃ hIndexThree : ℝ)) / 2 ^ t.h
+  (∑ hV01, ∑ i₂₃, ∑ cellThree, ∑ cellTwo, (t.table 0 (x 0) hV01 cellThree : ℝ) * (t.table 1 (x 1) hV01 cellTwo : ℝ) *
+    (t.table 2 (x 2) i₂₃ cellTwo : ℝ) * (t.table 3 (x 3) i₂₃ cellThree : ℝ)) / 2 ^ t.h
 
 def approxBySignTables (N J : ℕ) (θ acc : ℝ) : Prop :=
   ∃ (t : Fin J → SignTable N) (Z : (Fin 4 → Fin (2 ^ N)) → ℤ), ∀ x,
@@ -43,8 +43,8 @@ theorem approxBySignTables.scale_pow_two {N J : ℕ} {θ acc : ℝ} (k : ℕ) (H
     approxBySignTables N J (2 ^ k * θ) (2 ^ k * acc) := by
   obtain ⟨t, Z, hDataZ⟩ := H
   have hint : ∀ (s : SignTable N) x, ∃ n : ℤ, s.value2 x = n / 2 ^ s.h := fun s x =>
-    ⟨∑ hV01, ∑ i₂₃, ∑ hIndexThree, ∑ indexPair, (s.table 0 (x 0) hV01 hIndexThree : ℤ) * (s.table 1 (x 1) hV01 indexPair : ℤ) *
-      (s.table 2 (x 2) i₂₃ indexPair : ℤ) * (s.table 3 (x 3) i₂₃ hIndexThree : ℤ), by simp [SignTable.value2]⟩
+    ⟨∑ hV01, ∑ i₂₃, ∑ cellThree, ∑ cellTwo, (s.table 0 (x 0) hV01 cellThree : ℤ) * (s.table 1 (x 1) hV01 cellTwo : ℤ) *
+      (s.table 2 (x 2) i₂₃ cellTwo : ℤ) * (s.table 3 (x 3) i₂₃ cellThree : ℤ), by simp [SignTable.value2]⟩
   let t' : Fin J → SignTable N := fun j => { t j with h := (t j).h - k }
   have hdiff : ∀ j x, ∃ n : ℤ, 2 ^ k * (t j).value2 x = (t' j).value2 x + n := by
     intro j x

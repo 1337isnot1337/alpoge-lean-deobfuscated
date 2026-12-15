@@ -12,14 +12,14 @@ namespace SmoothHypersurfaces2.SubalgebraGradientModels
 open MvPolynomial
 variable {k E σ : Type} [Field k] [Field E] [Algebra k E]
 
-theorem dropUnit (A : Subalgebra k E) (P : MvPolynomial σ E) (h : ∀ α, P.coeff α ∈ A) :
+theorem exists_map_eq_of_coeff_mem (A : Subalgebra k E) (P : MvPolynomial σ E) (h : ∀ α, P.coeff α ∈ A) :
     ∃ G : MvPolynomial σ A, map (A.val : A →+* E) G = P := by
   refine ⟨∑ α ∈ P.support, monomial α ⟨P.coeff α, h α⟩, ?_⟩
   rw [map_sum]
   conv_rhs => rw [P.as_sum]
   exact Finset.sum_congr rfl fun α _ => map_monomial _ _ _
 
-def upper_companion (A : Subalgebra k E) (D : Derivation k E E) (h : ∀ a ∈ A, D a ∈ A) : Derivation k A A where
+def restrictDerivation3 (A : Subalgebra k E) (D : Derivation k E E) (h : ∀ a ∈ A, D a ∈ A) : Derivation k A A where
   toFun a := ⟨D a, h a a.2⟩
   map_add' a b := Subtype.ext (map_add D (a : E) b)
   map_smul' c a := Subtype.ext (D.map_smul c (a : E))
@@ -27,7 +27,7 @@ def upper_companion (A : Subalgebra k E) (D : Derivation k E E) (h : ∀ a ∈ A
   leibniz' a b := Subtype.ext (D.leibniz (a : E) b)
 
 theorem coe_restrict_derivation_apply2 (A : Subalgebra k E) (D : Derivation k E E) (h : ∀ a ∈ A, D a ∈ A) (a : A) :
-    (upper_companion A D h a : E) = D a := rfl
+    (restrictDerivation3 A D h a : E) = D a := rfl
 
 theorem finite_range_coeff2 (P : MvPolynomial σ E) : (Set.range fun α => P.coeff α).Finite := by
   refine ((P.support.finite_toSet.image fun α => P.coeff α).insert 0).subset ?_
@@ -36,7 +36,7 @@ theorem finite_range_coeff2 (P : MvPolynomial σ E) : (Set.range fun α => P.coe
   · exact Or.inl h
   · exact Or.inr ⟨α, mem_support_iff.2 h, rfl⟩
 
-theorem eq_zero_of_fourierCoeff_zero [Fintype σ] {A L K : Type} [CommRing A] [Field L] [Field K] (φ : A →+* L) (ψ : L →+* K) (e : A) (N : ℕ)
+theorem eq_zero_of_scaled_gradient_vanishes [Fintype σ] {A L K : Type} [CommRing A] [Field L] [Field K] (φ : A →+* L) (ψ : L →+* K) (e : A) (N : ℕ)
     (G : MvPolynomial σ A) (H : σ → σ → MvPolynomial σ A) (he : φ e ≠ 0)
     (h : ∀ i, C (e * e) * X i ^ N = ∑ j, H i j * pderiv j G) (x : σ → K)
     (hx : ∀ j, eval₂ ψ x (pderiv j (C (φ e)⁻¹ * map φ G)) = 0) : x = 0 := by
@@ -57,8 +57,8 @@ theorem chart2 [Fintype σ] (A : Subalgebra k E) (e : A) (w : E) (N d : ℕ) (F 
     (hH : ∀ i j α, (e : E) * (C w⁻¹ * H i j).coeff α ∈ A) :
     ∃ (G : MvPolynomial σ A) (H' : σ → σ → MvPolynomial σ A), G.IsHomogeneous d ∧
       (∀ α, ((G.coeff α : A) : E) = e * F.coeff α) ∧ ∀ i, C (e * e) * X i ^ N = ∑ j, H' i j * pderiv j G := by
-  obtain ⟨G, hG⟩ := dropUnit A (C (e : E) * F) fun α => by rw [coeff_C_mul]; exact hF α
-  choose H' hHReal using fun i j => dropUnit A (C (e : E) * (C w⁻¹ * H i j)) fun α => by rw [coeff_C_mul]; exact hH i j α
+  obtain ⟨G, hG⟩ := exists_map_eq_of_coeff_mem A (C (e : E) * F) fun α => by rw [coeff_C_mul]; exact hF α
+  choose H' hHReal using fun i j => exists_map_eq_of_coeff_mem A (C (e : E) * (C w⁻¹ * H i j)) fun α => by rw [coeff_C_mul]; exact hH i j α
   have c : ∀ α, ((G.coeff α : A) : E) = e * F.coeff α := fun α => by
     rw [← coeff_C_mul, ← hG, coeff_map]; rfl
   refine ⟨G, H', fun α hα => hd fun h0 => hα (Subtype.ext ?_), c, fun i => ?_⟩
@@ -73,7 +73,7 @@ theorem chart2 [Fintype σ] (A : Subalgebra k E) (e : A) (w : E) (N d : ℕ) (F 
           rw [h, Finset.mul_sum]
           exact Finset.sum_congr rfl fun j _ => by ring
 
-theorem coneGenerators (A : Subalgebra k E) (h : A.FG) : ∃ (q : ℕ) (y : Fin (q + 1) → A), y 0 = 1 ∧
+theorem exists_generators_head_one_of_fg (A : Subalgebra k E) (h : A.FG) : ∃ (q : ℕ) (y : Fin (q + 1) → A), y 0 = 1 ∧
     Algebra.adjoin k (Set.range y) = ⊤ := by
   obtain ⟨s, hs⟩ := (Subalgebra.fg_top A).2 h
   refine ⟨s.card, Fin.cons 1 fun i => (s.equivFin.symm i : A), rfl, top_unique (hs.ge.trans (Algebra.adjoin_mono ?_))⟩
@@ -98,18 +98,18 @@ theorem bound {p q : ℕ} (a : Fin p → ℕ) (B : Fin p → ℝ) (y : Fin (q + 
     congr 1
     ring
 
-theorem value2 (A' A : Subalgebra k E) (le : A' ≤ A) {L : Type} [Field L] [Algebra k L] (φ : A →ₐ[k] L) (e x : A') (z : A)
+theorem map_eq_inv_mul_of_mul_eq (A' A : Subalgebra k E) (le : A' ≤ A) {L : Type} [Field L] [Algebra k L] (φ : A →ₐ[k] L) (e x : A') (z : A)
     (he : φ.comp (Subalgebra.inclusion le) e ≠ 0) (h : (x : E) = e * z) :
     φ z = (φ.comp (Subalgebra.inclusion le) e)⁻¹ * φ.comp (Subalgebra.inclusion le) x := by
   have : Subalgebra.inclusion le x = Subalgebra.inclusion le e * z := Subtype.ext h
   rw [eq_inv_mul_iff_mul_eq₀ he, AlgHom.comp_apply, AlgHom.comp_apply, this, map_mul]
 
-theorem scaleParameter (A' A : Subalgebra k E) (le : A' ≤ A) {L : Type} [Field L] [Algebra k L] (φ : A →ₐ[k] L) (e : A')
+theorem map_inclusion_ne_zero_of_inv_mem (A' A : Subalgebra k E) (le : A' ≤ A) {L : Type} [Field L] [Algebra k L] (φ : A →ₐ[k] L) (e : A')
     (e0 : (e : E) ≠ 0) (hi : (e : E)⁻¹ ∈ A) : φ.comp (Subalgebra.inclusion le) e ≠ 0 := by
   have : Subalgebra.inclusion le e * ⟨_, hi⟩ = 1 := Subtype.ext (mul_inv_cancel₀ e0)
   exact left_ne_zero_of_mul_eq_one (((map_mul φ _ _).symm.trans (congrArg φ this)).trans (map_one φ))
 
-theorem ne_zero_of_ne_zero [Algebra k ℂ] {d : ℕ} (hd : 0 < d) : (d : E) ≠ 0 := by
+theorem nat_cast_ne_zero_of_pos [Algebra k ℂ] {d : ℕ} (hd : 0 < d) : (d : E) ≠ 0 := by
   have := RingHom.charZero (algebraMap k ℂ)
   have := charZero_of_injective_algebraMap (algebraMap k E).injective
   exact Nat.cast_ne_zero.2 hd.ne'

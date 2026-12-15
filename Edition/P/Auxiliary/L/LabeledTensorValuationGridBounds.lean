@@ -30,7 +30,7 @@ private theorem val_labeled_le_of_near_point {P V A : Type} [Fintype V] [Decidab
     (z : P) (y : V → P) {t : ℝ} (ht : ∀ v, F.d z (y v) ≤ t) :
     F.val (mkLabeled T y) ≤ Real.log (Fintype.card A) * (Fintype.card V * t) := by
   have h := val_labeled_le_add_log_card_mul_dist F T (fun _ => z) y
-  rw [F.zero_of_forall T (fun _ => z) fun _ _ => rfl, zero_add] at h
+  rw [F.preservesRelation2 T (fun _ => z) fun _ _ => rfl, zero_add] at h
   refine h.trans (mul_le_mul_of_nonneg_left ?_ (Real.log_natCast_nonneg _))
   simpa using sum_le_card_nsmul univ _ t fun v _ => ht v
 
@@ -90,8 +90,8 @@ theorem val_fixedMultiplicityTensor_le {P : Type} (F : TensorValuation P) (L : F
 private theorem val_le_entropy_bound {P : Type} (G : GeodesicValuation P) {g k : ℕ} (hg : 0 < g) (L : Fin 3 → (CellSide → Q) → ℚ)
     (τ : CountingAndHeightBounds g k) (μ : ImportedHeightTransferSite g → ℕ) (hμ : ∀ s, μ s ≤ τ s 0) (z : ImportedHeightTransferSite g → P) (Φ : GridEdge g → P)
     (c : ImportedHeightTransferSite g → CellSide → P) (y : Compatibility g → P) {σ ε : ℝ} (hσ : ∀ s, G.val (mkLabeled (L 0) (c s)) ≤ σ)
-    (hDist9 : ∀ s l, G.d (z s) (Φ (cellEdge s l)) ≤ 1 / g)
-    (hLip : ∑ s, ∑ l, G.d (G.interp (z s) (c s l) (1 / g)) (Φ (cellEdge s l)) ≤ ε * g)
+    (hCellDistance : ∀ s l, G.d (z s) (Φ (cellEdge s l)) ≤ 1 / g)
+    (hInterpErrorSum : ∑ s, ∑ l, G.d (G.interp (z s) (c s l) (1 / g)) (Φ (cellEdge s l)) ≤ ε * g)
     (productConfig : ∀ e, G.d (Φ (boundaryEdge e)) (y e) ≤ ε) :
     G.val (mkLabeled (glue2 L τ) y) ≤
       ((∑ s, (μ s : ℝ)) * σ + (k * (g : ℝ) ^ 2 - ∑ s, (μ s : ℝ)) * (4 * Real.log (Fintype.card Q)) +
@@ -101,14 +101,14 @@ private theorem val_le_entropy_bound {P : Type} (G : GeodesicValuation P) {g k :
   have hg1 : (1 : ℝ) ≤ g := by exact_mod_cast hg
   have hr : 1 / (g : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨by positivity, (div_le_one (by positivity)).2 hg1⟩
   have hw : ∀ s, G.val (mkLabeled (L 0) fun l => G.interp (z s) (c s l) (1 / g)) ≤ 1 / g * σ := fun s => by
-    have h := G.isBetweenAt_of_affine (L 0) (fun _ => z s) (c s) _ hr fun l => G.hSegDist (z s) (c s l) _ hr
-    rw [G.zero_of_forall (L 0) (fun _ => z s) fun _ _ => rfl, mul_zero, zero_add] at h
+    have h := G.isBetweenAt_of_affine (L 0) (fun _ => z s) (c s) _ hr fun l => G.interp_distances (z s) (c s l) _ hr
+    rw [G.preservesRelation2 (L 0) (fun _ => z s) fun _ _ => rfl, mul_zero, zero_add] at h
     exact h.trans (mul_le_mul_of_nonneg_left (hσ s) hr.1)
   have hValLe : ∀ s, G.val (mkLabeled (fixedMultiplicityTensor L k fun c => τ s c) (Φ ∘ cellEdge s)) ≤
       (μ s * σ + (k - μ s) * (4 * Real.log (Fintype.card Q)) + 4 * Real.log (k.choose (μ s))) / g +
         k * Real.log (Fintype.card Q) * ∑ l, G.d (G.interp (z s) (c s l) (1 / g)) (Φ (cellEdge s l)) := fun s => by
     have h := val_fixedMultiplicityTensor_le G.toTensorValuation L k (fun c => τ s c) (hμ s) (hk s) (z s) (Φ ∘ cellEdge s)
-      (fun l => G.interp (z s) (c s l) (1 / g)) (hDist9 s)
+      (fun l => G.interp (z s) (c s l) (1 / g)) (hCellDistance s)
     have h1 := mul_le_mul_of_nonneg_left (hw s) (μ s).cast_nonneg
     have h2 := mul_le_mul_of_nonneg_right (show (μ s : ℝ) ≤ k by exact_mod_cast hk s)
       (mul_nonneg hQ (sum_nonneg (s := univ) fun l _ => G.d_nonneg (G.interp (z s) (c s l) (1 / g)) (Φ (cellEdge s l))))
@@ -127,7 +127,7 @@ private theorem val_le_entropy_bound {P : Type} (G : GeodesicValuation P) {g k :
   have hGlue := val_labeled_le_add_log_card_mul_dist G.toTensorValuation (glue2 L τ) (Φ ∘ boundaryEdge) y
   rw [log_card_fun_eq_mul, Fintype.card_fin] at hGlue
   have hLogNonneg : 0 ≤ k * Real.log (Fintype.card Q) := by positivity
-  have h1 := mul_le_mul_of_nonneg_left hLip hLogNonneg
+  have h1 := mul_le_mul_of_nonneg_left hInterpErrorSum hLogNonneg
   have h2 := mul_le_mul_of_nonneg_left hSumDist hLogNonneg
   unfold glue2 at hGlue ⊢
   simp only [Function.comp] at hGlue hSumLe5
@@ -141,7 +141,7 @@ theorem eventually_val_glued_tensor_le {ε : ℝ} (hε : 0 < ε) : ∀ᶠ m : �
         ((∑ s, (μ s : ℝ)) * σ + (k * (2 * m * h : ℕ) ^ 2 - ∑ s, (μ s : ℝ)) * (4 * Real.log (Fintype.card Q)) +
           4 * ∑ s, Real.log (k.choose (μ s))) / (2 * m * h : ℕ) +
         (ε * k * (2 * m * h : ℕ) + h * k * q * (8 * √2)) * Real.log (Fintype.card Q) := by
-  filter_upwards [eventually_grid_geodesic_error_le (show 0 < ε / 5 by positivity), eventually_gt_atTop 0] with m ⟨κ, hκ, hLip⟩ hm
+  filter_upwards [eventually_grid_geodesic_error_le (show 0 < ε / 5 by positivity), eventually_gt_atTop 0] with m ⟨κ, hκ, hInterpErrorSum⟩ hm
   obtain ⟨γ, hγ, hGammaBound4⟩ :=
     exists_square_approx_embedding extendedGridEmbedding 2 κ two_pos hκ (gridCorner m) (GridGeometry.gridPoint_corner hm) GridGeometry.abs_gridPoint_coord_le
   refine ⟨⌈32 * m / γ⌉₊, fun h k hh Q _ _ L τ μ hμ F σ hd hσ => ?_⟩
@@ -171,7 +171,7 @@ theorem eventually_val_glued_tensor_le {ε : ℝ} (hε : 0 < ε) : ∀ᶠ m : �
   · obtain ⟨P, G, ι, rfl⟩ := F.hull2
     simp only [diagonalCost, TensorValuation.comap_d, not_lt] at hdiag
     obtain ⟨Φ, hlip, hPhiSpec⟩ := hGammaBound4 G ι (fun p p' hp => by simpa using hd p p' hp) (by linarith)
-    obtain ⟨h₁, h₂⟩ := hLip h hh G ι Φ hlip hPhiSpec
+    obtain ⟨h₁, h₂⟩ := hInterpErrorSum h hh G ι Φ hlip hPhiSpec
     have hAux := val_le_entropy_bound G hg L τ μ hμ (fun s => Φ (cellCenter s)) (fun e => Φ (edgeMidpoint e))
       (fun s l => ι (target (leadingCoefficientSpace s) l)) (fun e => ι (boundaryTarget (coarsenBoundary e))) (fun s => hσ (leadingCoefficientSpace s))
       (fun s l => (hlip _ _ (GridGeometry.abs_cellCenter_coord_le s) (GridGeometry.abs_edgePoint_coord_le _)).trans_eq (GridGeometry.cellCenter_edgePoint_l1_dist s l)) h₁ h₂

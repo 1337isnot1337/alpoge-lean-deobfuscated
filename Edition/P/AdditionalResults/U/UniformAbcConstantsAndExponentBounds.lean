@@ -13,13 +13,13 @@ namespace ReciprocalBoundConsequences
 
 open StatementData ArithmeticResults Polynomial
 
-private theorem log_abs_discriminant_nonneg (K : Type) [Field K] [NumberField K] :
+private theorem log_abs_discr_nonneg9 (K : Type) [Field K] [NumberField K] :
     0 ≤ Real.log |(NumberField.discr K : ℝ)| := by
   apply Real.log_nonneg
   have h : (1 : ℤ) ≤ |NumberField.discr K| := Int.one_le_abs (NumberField.discr_ne_zero K)
   exact_mod_cast h
 
-private theorem logarithmic_radical_nonneg {K : Type} [Field K] [NumberField K] (x : K) : 0 ≤ logarithmicRadical2 x := by
+private theorem logarithmicRadical_nonneg {K : Type} [Field K] [NumberField K] (x : K) : 0 ≤ logarithmicRadical2 x := by
   unfold logarithmicRadical2
   refine div_nonneg (finsum_nonneg fun v => finsum_nonneg fun _ => ?_) (Nat.cast_nonneg _)
   exact Real.log_natCast_nonneg _
@@ -28,9 +28,9 @@ theorem height_conductor_bound_mono {d : ℕ} {ε ε' A A' : ℝ} (h : FieldIneq
     FieldInequalityAt d ε' A' := by
   intro F _ _ hd x hx0 hx1
   have h1 := h F hd x hx0 hx1
-  have hn := logarithmic_radical_nonneg x
+  have hn := logarithmicRadical_nonneg x
   have hD : 0 ≤ 1 + Real.log |(NumberField.discr F : ℝ)| := by
-    linarith [log_abs_discriminant_nonneg F]
+    linarith [log_abs_discr_nonneg9 F]
   have h2 : (1 + ε) * logarithmicRadical2 x ≤ (1 + ε') * logarithmicRadical2 x :=
     mul_le_mul_of_nonneg_right (by linarith) hn
   have h3 : A * (1 + Real.log |(NumberField.discr F : ℝ)|) ≤

@@ -19,10 +19,10 @@ open MetricCone CompleteCATZeroSpace
 namespace MidpointSplitting
 
 private theorem quadratic_balance_bound {β B a ϱ ε t : ℝ} (hβ : 1 ≤ β) (hB : β ^ 4 = B ^ 3) (ha : 0 < a)
-    (hRhoBound : 0 < ϱ) (hε : 0 ≤ ε) {Λ : ℝ} (hΛ : Λ = 2 * β * a / ϱ) (ht : t ^ 2 ≤ B * (2 * a / Λ + 8 * √(ε / Λ)) ^ 2) :
+    (hGammaLe10 : 0 < ϱ) (hε : 0 ≤ ε) {Λ : ℝ} (hΛ : Λ = 2 * β * a / ϱ) (ht : t ^ 2 ≤ B * (2 * a / Λ + 8 * √(ε / Λ)) ^ 2) :
     Λ / 2 * ϱ ^ 2 + ε + B * a * t ≤ 3 * β * a * ϱ + 9 * β ^ 2 * ε := by
   have hBetaPos : 0 < β := one_pos.trans_le hβ
-  have hLambdaNonneg2 : 0 < Λ := by rw [hΛ]; positivity
+  have hLamPos2 : 0 < Λ := by rw [hΛ]; positivity
   have hs : √(ε / Λ) ^ 2 = ε / Λ := Real.sq_sqrt (by positivity)
   have s0 := Real.sqrt_nonneg (ε / Λ)
   set s := √(ε / Λ)
@@ -84,11 +84,11 @@ private theorem neg_adjustedD_le_large [NeZero B] {I : Fin B → Finset CoordSlo
   have hOneLeN : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have range : ((R * N : ℕ) : ℝ) * (N : ℝ)⁻¹ = R := by push_cast; field_simp
   have hyPos := normOf_nonneg y.center2
-  set ϱ := norm2 y.center2 + a⁻¹ with hRhoBound
-  have hAMulRho : a * ϱ = a * norm2 y.center2 + 1 := by rw [hRhoBound]; field_simp
+  set ϱ := norm2 y.center2 + a⁻¹ with hGammaLe10
+  have hAMulRho : a * ϱ = a * norm2 y.center2 + 1 := by rw [hGammaLe10]; field_simp
   have hRhoPos : 0 < ϱ := by positivity
   set Λ := 2 * β * a / ϱ with hΛ
-  have hLambdaNonneg2 : 0 < Λ := by positivity
+  have hLamPos2 : 0 < Λ := by positivity
   have hLamNInvLe : Λ * (N : ℝ)⁻¹ ≤ 1 := by
     rw [← div_eq_mul_inv, div_le_one (by positivity), hΛ, div_le_iff₀ hRhoPos]
     calc 2 * β * a = 2 * β * a * 1 := by ring
@@ -96,7 +96,7 @@ private theorem neg_adjustedD_le_large [NeZero B] {I : Fin B → Finset CoordSlo
       _ = 2 * B * a ^ 2 * ϱ := by ring
       _ ≤ N * ϱ := by gcongr
   obtain ⟨t, ht, le⟩ := finite_bddAbove d ν c hI fixed size_le (z := y) (ε := (2 * C + 3) * R * L) (r := R * N) hC
-    (δ := (N : ℝ)⁻¹) (by positivity) hLambdaNonneg2 (by positivity) (by rw [range]; exact (inv_le_one_of_one_le₀ hOneLeN).trans hR)
+    (δ := (N : ℝ)⁻¹) (by positivity) hLamPos2 (by positivity) (by rw [range]; exact (inv_le_one_of_one_le₀ hOneLeN).trans hR)
     (by
       rw [range, div_inv_eq_mul]
       have := mul_le_mul_of_nonneg_left hLogBound (show 0 ≤ C * R by positivity)

@@ -18,7 +18,7 @@ noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.ProductRank
 open SubmoduleModel.Sub
 
-section Comparison3
+section FiniteMatrixIndices
 variable {M : SubmoduleModel.{0} ℚ} {ι ι' κ κ' μ μ' : Type} [Fintype ι] [Fintype ι'] [Fintype κ] [Fintype κ']
   [Fintype μ] [Fintype μ']
 
@@ -177,7 +177,7 @@ theorem right_column_sum [DecidableEq μ] (q : Matrix μ' ι ℚ) (U : ι → M.
     exact ⟨fun i => y i.1 i.2, fun i => hy i.1 i.2, funext fun p => by rw [arithmetic_action_one_kronecker, ← e]⟩
   · rintro ⟨y, hy, rfl⟩ k
     exact ⟨fun i => y (k, i), fun i => hy (k, i), funext fun i => arithmetic_action_one_kronecker q y (k, i)⟩
-end Comparison3
+end FiniteMatrixIndices
 
 theorem basic_generated_sum_or_preimage {M : FiniteRankModel.{0} ℚ} {B : Set (M.Sub Unit)} {ι : Type} [Fintype ι] {S : M.Sub ι}
     (h : BasicGenerated B ι S) : ∃ (κ : Type) (_ : Fintype κ) (U : κ → M.Sub Unit), (∀ k, U k ∈ B ∨ U k = ⊤ ∨ U k = ⊥) ∧

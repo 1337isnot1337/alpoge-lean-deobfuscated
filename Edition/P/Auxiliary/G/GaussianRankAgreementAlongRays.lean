@@ -44,7 +44,7 @@ def linearRay (ξ : J → E) (j : J) (y : ℝ) : E := y • ξ j
 
 structure GaussianRayAgreement (r : TaggedMatrixRank C R) (pc : J → ℝ → C) (pr : J → ℝ → R) (c₀ : C) (r₀ : R) (r' : TaggedMatrixRank E E) (ξ : J → E) :
     Prop where
-  datum : IsGaussianRank r'
+  hInitialCondition3 : IsGaussianRank r'
   hc : ∀ j, pc j 0 = c₀
   hr : ∀ j, pr j 0 = r₀
   agree : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → Tag (J × ℝ≥0)) (a : ι → Tag (J × ℝ≥0))
@@ -66,7 +66,7 @@ theorem one_eq_exp (j j' : J) {y y' : ℝ} (hy : 0 ≤ y) (hy' : 0 ≤ y') (c d 
     r.one2 ⟨pr j' y', d⟩ ⟨pc j y, c⟩ = Real.exp (c - d + ‖y • ξ j - y' • ξ j'‖ ^ 2 / 2) :=
   (congrArg NNReal.toReal
     (h.agree (fun _ : Unit => ⟨(j', .mk y' hy'), d⟩) (fun _ : Unit => ⟨(j, .mk y hy), c⟩) 1)).trans
-    (h.datum.one_eq_exp _ _ c d)
+    (h.hInitialCondition3.one_eq_exp _ _ c d)
 
 theorem pairEval_col (j : J) {y : ℝ} (hy : 0 ≤ y) (β β' : ℝ) :
     r.onesRank (fun _ : Unit => ⟨r₀, 0⟩) (fun o : Bool => if o then ⟨pc j y, β⟩ else ⟨c₀, β'⟩) =
@@ -75,7 +75,7 @@ theorem pairEval_col (j : J) {y : ℝ} (hy : 0 ≤ y) (β β' : ℝ) :
     (fun o : Bool => if o then ⟨(j, .mk y hy), β⟩ else ⟨(j, 0), β'⟩) fun _ _ => 1
   simp only [Function.comp_def, apply_ite (taggedPathMap _), tagged_path_map_apply, linearRay, NNReal.coe_zero, zero_smul, h.hc, h.hr,
     NNReal.coe_mk] at this
-  exact (congrArg NNReal.toReal this).trans (h.datum.pairEval_col _ β β')
+  exact (congrArg NNReal.toReal this).trans (h.hInitialCondition3.pairEval_col _ β β')
 
 theorem pairEval_row (j : J) {y : ℝ} (hy : 0 ≤ y) (β β' : ℝ) :
     r.onesRank (fun o : Bool => if o then ⟨pr j y, -β⟩ else ⟨r₀, -β'⟩) (fun _ : Unit => ⟨c₀, 0⟩) =
@@ -84,7 +84,7 @@ theorem pairEval_row (j : J) {y : ℝ} (hy : 0 ≤ y) (β β' : ℝ) :
     (fun _ : Unit => ⟨(j, 0), 0⟩) fun _ _ => 1
   simp only [Function.comp_def, apply_ite (taggedPathMap _), tagged_path_map_apply, linearRay, NNReal.coe_zero, zero_smul, h.hc, h.hr,
     NNReal.coe_mk] at this
-  exact (congrArg NNReal.toReal this).trans (h.datum.pairEval_row _ β β')
+  exact (congrArg NNReal.toReal this).trans (h.hInitialCondition3.pairEval_row _ β β')
 
 variable (j₀ : J) (ρ : RankRealization r) (ρ' : RankRealization r')
 
@@ -136,7 +136,7 @@ theorem corresponding_finset_sup_base {α : Type} (B : Finset α) {A : α → ρ
 theorem rel_cut_eq (j : J) (c b : ℝ) : ρ.M.rel (ρ.cut2 ⟨r₀, 0⟩ (pc j) c b) (ρ.K ⟨r₀, 0⟩) =
     ENNReal.ofReal (Real.exp c * gaussianTail ‖ξ j‖ b) := by
   obtain ⟨ρ'⟩ := r'.nonempty_associated_structure
-  rw [h.rel_eq_of_mem_graphClosure (h.corresponding_cut_coordinate j ρ ρ' j c b) (h.corresponding_base j ρ ρ'), h.datum.rel_cut_base_scale, h.datum.coordinate_rel_eq_gaussian_tail,
+  rw [h.rel_eq_of_mem_graphClosure (h.corresponding_cut_coordinate j ρ ρ' j c b) (h.corresponding_base j ρ ρ'), h.hInitialCondition3.rel_cut_base_scale, h.hInitialCondition3.coordinate_rel_eq_gaussian_tail,
     ENNReal.ofReal_mul (Real.exp_pos c).le]
 
 theorem rel_cut_inf_eq (j j' : J) {p q s : ℝ} (hp : p ^ 2 = ‖ξ j‖ ^ 2) (hq : p * q = inner ℝ (ξ j) (ξ j'))
@@ -145,12 +145,12 @@ theorem rel_cut_inf_eq (j j' : J) {p q s : ℝ} (hp : p ^ 2 = ‖ξ j‖ ^ 2) (h
       ENNReal.ofReal (gaussianQuadrant p q s a b) := by
   obtain ⟨ρ'⟩ := r'.nonempty_associated_structure
   exact (h.rel_eq_of_mem_graphClosure (RankRealization.CorrespondingSubmodules.inf (h.corresponding_cut_coordinate j ρ ρ' j 0 a) (h.corresponding_cut_coordinate j ρ ρ' j' 0 b)) (h.corresponding_base j ρ ρ')).trans
-    (h.datum.inf_rel_eq_gaussian_quadrant ρ' _ _ hp hq hs a b)
+    (h.hInitialCondition3.inf_rel_eq_gaussian_quadrant ρ' _ _ hp hq hs a b)
 
 theorem exists_finite_cut_cover (j : J) {y : ℝ} (hy : 0 < y) (c : ℝ) {ε : ℝ≥0∞} (hε : 0 < ε) : ∃ B : Finset ℝ,
     ρ.M.rel (ρ.U ⟨pc j y, c⟩) ((B.sup fun b => ρ.cut2 ⟨r₀, 0⟩ (pc j) (c + y * b) b) ⊔ ρ.K ⟨r₀, 0⟩) ≤ ε := by
   obtain ⟨ρ'⟩ := r'.nonempty_associated_structure
-  obtain ⟨B, hB⟩ := h.datum.exists_finite_cut_sup_approx ρ' (y • ξ j) c hε
+  obtain ⟨B, hB⟩ := h.hInitialCondition3.exists_finite_cut_sup_approx ρ' (y • ξ j) c hε
   refine ⟨B.image (· / y), (ρ.M.rel_mono_left (le_sup_left (b := ρ.K ⟨r₀, 0⟩)) _).trans ?_⟩
   rw [h.rel_eq_of_mem_graphClosure (h.corresponding_U_sup_base j ρ ρ' j hy.le c) (h.corresponding_finset_sup_base j ρ ρ' _ fun b => h.corresponding_cut_coordinate j ρ ρ' j (c + y * b) b),
     sup_image]
@@ -164,7 +164,7 @@ theorem controlled_approx_cut_of_lt (j : J) (c : ℝ) {b b' : ℝ} (hb : b < b')
     ρ.M.ControlledApprox atTop (fun y : ℝ => ρ.U ⟨c₀, c⟩ ⊓ ρ.K ⟨pr j y, -(y * b')⟩ ⊔ ρ.K ⟨r₀, 0⟩)
       fun _ => ρ.cut2 ⟨r₀, 0⟩ (pc j) c b := by
   obtain ⟨ρ'⟩ := r'.nonempty_associated_structure
-  have hRhoAux := MeasuredSystem.ControlledApprox.sup_left (h.datum.tendsto_rel_higher_slope_cut ρ' (ξ j) c hb)
+  have hRhoAux := MeasuredSystem.ControlledApprox.sup_left (h.hInitialCondition3.tendsto_rel_higher_slope_cut ρ' (ξ j) c hb)
     (.of_le2 (.of_forall fun _ => CoordinateFiltrations.base_le_coordinate ρ' (ξ j) b ⟨0, c⟩))
   refine hRhoAux.congr' ((eventually_ge_atTop 0).mono fun y hy => ?_)
   exact (h.rel_eq_of_mem_graphClosure (h.corresponding_U_inf_K_sup_base j ρ ρ' j hy c _) (h.corresponding_cut_coordinate j ρ ρ' j c b)).symm

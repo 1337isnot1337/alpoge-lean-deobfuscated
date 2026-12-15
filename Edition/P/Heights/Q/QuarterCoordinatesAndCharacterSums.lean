@@ -7,7 +7,7 @@ import Mathlib
 set_option autoImplicit false
 
 namespace CanonicalHeights2.P.LevelFourThetaActions
-theorem slotLabels (x y : Fin 4) : ∃ z : ℤ, (((x + y : Fin 4) : ℕ) : ℚ) / (4 : ℕ) - (((x : ℕ) : ℚ) / (4 : ℕ) + ((y : ℕ) : ℚ) / (4 : ℕ)) = z := by
+theorem fin_four_add_div_four_sub_eq_int (x y : Fin 4) : ∃ z : ℤ, (((x + y : Fin 4) : ℕ) : ℚ) / (4 : ℕ) - (((x : ℕ) : ℚ) / (4 : ℕ) + ((y : ℕ) : ℚ) / (4 : ℕ)) = z := by
   refine ⟨-((x.1 + y.1) / 4 : ℕ), ?_⟩
   have : ((4 * ((x.1 + y.1) / 4) + (x + y).1 : ℕ) : ℚ) = (x.1 + y.1 : ℕ) := congrArg _ (Nat.div_add_mod _ 4)
   rw [Int.cast_neg, Int.cast_natCast]
@@ -36,12 +36,12 @@ theorem fin {X : Type} {f : ℕ → X} {N : ℕ} (n : N ≠ 0) (h : ∀ m, f (m 
   ((Set.finite_lt_nat N).image f).subset (by
     rintro _ ⟨m, rfl⟩
     exact ⟨_, Nat.mod_lt m (Nat.pos_of_ne_zero n), Function.Periodic.map_mod_nat h m⟩)
-theorem lexKey (h : ℕ) : Fintype.card ((Fin h → Fin 4) × (Fin h → Fin 4)) ≤ 16 ^ h := by simp [← mul_pow]
+theorem card_fin_four_pair_le_sixteen_pow (h : ℕ) : Fintype.card ((Fin h → Fin 4) × (Fin h → Fin 4)) ≤ 16 ^ h := by simp [← mul_pow]
 theorem ofReal_dotProduct {n : Type} [Fintype n] [DecidableEq n] (u v : n → ℚ) (x : n) {f : (n → Fin 4) → n → ℚ} (h : ∀ c i, f c i = ((c i : ℕ) : ℚ) / (4 : ℕ)) :
     2 * (u ⬝ᵥ 4 • f (Pi.single x 1) - v ⬝ᵥ 4 • f 0) = 2 * u x ∧ 2 * (u ⬝ᵥ 4 • f 0 - v ⬝ᵥ 4 • f (Pi.single x 1)) = -(2 * v x) := by
   have a : 4 • f (Pi.single x 1) = Pi.single x 1 := funext fun y => by by_cases e : y = x <;> simp [h, e]
   have b : f 0 = 0 := funext fun y => by simp [h]
   rw [a, b]
   simp
-theorem exists_subgroup_transfer_data (x : ℕ) : 2 * ((x : ℚ) / (4 : ℕ)) = x / 2 := by push_cast; ring
+theorem two_mul_nat_cast_div_four (x : ℕ) : 2 * ((x : ℚ) / (4 : ℕ)) = x / 2 := by push_cast; ring
 end CanonicalHeights2.P.LevelFourThetaActions

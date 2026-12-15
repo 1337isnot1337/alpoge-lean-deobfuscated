@@ -104,11 +104,11 @@ structure FiltrationProfile {N : FiniteRankModel.{0} (PrimeFieldClosure p)} (F :
   H_smul_weight : ∀ (c : ZMod p) φ, c ≠ 0 → IsAdmissibleForm p φ → H (c • φ) = H φ
   mean : (F (e p 0)).mean2 = 0
   of_equiv2 : Filtration2.IsOpposite (F (e p 0)) (H (coordForm2 p 0))
-  hLineRel : pairing2 (F (e p 0)) (F (e p 1)) = 0
-  hFirstInner : pairing2 (F (e p 0)) (H (coordForm2 p 1)) = 0
-  hSecondInner : pairing2 (H (coordForm2 p 0)) (H (coordForm2 p 1)) = 0
+  inner_zero_left3 : pairing2 (F (e p 0)) (F (e p 1)) = 0
+  inner_zero_middle : pairing2 (F (e p 0)) (H (coordForm2 p 1)) = 0
+  inner_zero_right3 : pairing2 (H (coordForm2 p 0)) (H (coordForm2 p 1)) = 0
   F_add_box_eq : F (e p 0 + e p 1) ⊞₂ F (e p 1) = F (e p 0) ⊞₂ F (e p 1)
-  hAddCompat : H (coordForm2 p 0 + coordForm2 p 1) ⊞₂ H (coordForm2 p 1) = H (coordForm2 p 0) ⊞₂ H (coordForm2 p 1)
+  G_add_box_eq : H (coordForm2 p 0 + coordForm2 p 1) ⊞₂ H (coordForm2 p 1) = H (coordForm2 p 0) ⊞₂ H (coordForm2 p 1)
 
 open Classical in
 theorem FiltrationProfile.nonempty_profile_realization {N : FiniteRankModel.{0} (PrimeFieldClosure p)} (hN : N.mass2 = 1) {F : CoordSpace p → N.F} {H : CoordDual p → N.F}
@@ -125,8 +125,8 @@ theorem FiltrationProfile.nonempty_profile_realization {N : FiniteRankModel.{0} 
   let X : EquivariantFiltrationPair a :=
     { F := fun d => x₀ (.inl d)
       H := H₀
-      actionEqLeft := fun g d _ => move g _
-      actionEq := fun g φ hφ => by rw [hInrEq hφ, hInrEq (admissible_comp_finitary_inv g hφ), move]; rfl
+      F_equivariant := fun g d _ => move g _
+      G_equivariant := fun g φ hφ => by rw [hInrEq hφ, hInrEq (admissible_comp_finitary_inv g hφ), move]; rfl
       F_smul_weight := fun c d hc => inj (by rw [hF, hF, h.F_smul_weight c d hc])
       H_smul_weight := fun c φ hc => by
         by_cases hφ : IsAdmissibleForm p φ
@@ -134,11 +134,11 @@ theorem FiltrationProfile.nonempty_profile_realization {N : FiniteRankModel.{0} 
         · simp only [H₀, admissible_smul_iff hc, hφ, dite_false]
       mean := by rw [← FiniteRankModel.firstMoment_mapFiltration ι (hι Unit), hF, h.mean]
       of_equiv2 := by rw [← isOpposite_mapFiltration_iff ι (hι Unit), hF, hH e₀]; exact h.of_equiv2
-      hLineRel := by rw [← FiniteRankModel.gram_mapFiltration ι (hι Unit), hF, hF, h.hLineRel]
-      hFirstInner := by rw [← FiniteRankModel.gram_mapFiltration ι (hι Unit), hF, hH e₁, h.hFirstInner]
-      hSecondInner := by rw [← FiniteRankModel.gram_mapFiltration ι (hι Unit), hH e₀, hH e₁, h.hSecondInner]
+      inner_zero_left3 := by rw [← FiniteRankModel.gram_mapFiltration ι (hι Unit), hF, hF, h.inner_zero_left3]
+      inner_zero_middle := by rw [← FiniteRankModel.gram_mapFiltration ι (hι Unit), hF, hH e₁, h.inner_zero_middle]
+      inner_zero_right3 := by rw [← FiniteRankModel.gram_mapFiltration ι (hι Unit), hH e₀, hH e₁, h.inner_zero_right3]
       F_add_box_eq := inj (by simp only [FiniteRankModel.isoTransfer_add, hF, h.F_add_box_eq])
-      hAddCompat := inj (by simp only [FiniteRankModel.isoTransfer_add, hH e₀, hH e₁, hH admissible_coordForm_zero_add_one, h.hAddCompat]) }
+      G_add_box_eq := inj (by simp only [FiniteRankModel.isoTransfer_add, hH e₀, hH e₁, hH admissible_coordForm_zero_add_one, h.G_add_box_eq]) }
   obtain ⟨B⟩ := AuxiliaryTheory.PrimeCoordinates.nonempty_profile_realization (mass.trans hN) X
   let Z : TransportedFamily p N := ⟨M₀, mass.trans hN, a, X, B, ι, hι⟩
   exact ⟨Z, fun d hd => (Z.F_one_eq hd).trans (hF d), fun φ hφ => (Z.H_one_eq hφ).trans (hH hφ)⟩

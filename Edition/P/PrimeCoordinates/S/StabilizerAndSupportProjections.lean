@@ -31,7 +31,7 @@ theorem proj_eq_of_gram_bounds (h : IsBoxCone 𝒦) (hc : IsClosed 𝒦) {z u : 
     (e' : norm2 u ^ 2 ≤ pairing2 z u) : proj 𝒦 z = u := by
   have short := norm_proj_le h hc e
   rw [proj_eq_self (h.closed_convex_nonempty hc) hu] at short
-  have controlled_approx_of_same_point := (subcone_projection_estimates h hc z).2.2.2.2 u hu
+  have hPointBound := (subcone_projection_estimates h hc z).2.2.2.2 u hu
   have sq := pow_le_pow_left₀ (normOf_nonneg _) short 2
   exact (dist_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm (by linarith) (sq_nonneg _)))).symm
 
@@ -98,13 +98,13 @@ theorem closed_convex_box_gram_superlevel {x y : W.M.F} (hN : InFixedPolar x) (h
   refine ⟨closed.inter (isClosed_le continuous_const cont), ?_, y, hy, le_rfl⟩
   intro w hw w' hw' t ht
   have mem := (cone.closed_convex_nonempty closed).convex w hw.1 w' hw'.1 t ht
-  have interp : x ⊞₂ interp w w' t = interp (x ⊞₂ w) (x ⊞₂ w') t := by
+  have hTranslateInterp : x ⊞₂ hTranslateInterp w w' t = hTranslateInterp (x ⊞₂ w) (x ⊞₂ w') t := by
     refine eq_geodesic_of_dist_le ht ?_ ?_
     · rw [dist_box_left_of_disjoint_steps hN hx hw.1 mem, dist_box_left_of_disjoint_steps hN hx hw.1 hw'.1, dist_left_geodesic w w' ht]
     · rw [dist_box_left_of_disjoint_steps hN hx mem hw'.1, dist_box_left_of_disjoint_steps hN hx hw.1 hw'.1, dist_geodesic_right w w' ht]
-  have hInterp := geodesic_concave_inner u (x ⊞₂ w) (x ⊞₂ w') t ht
+  have hInterpEstimate := geodesic_concave_inner u (x ⊞₂ w) (x ⊞₂ w') t ht
   refine ⟨mem, ?_⟩
-  rw [interp, inner_comm _ u, inner_comm _ u]
+  rw [hTranslateInterp, inner_comm _ u, inner_comm _ u]
   have h₁ := hw.2
   have h₂ := hw'.2
   rw [inner_comm _ u, inner_comm _ u] at h₁ h₂
@@ -122,7 +122,7 @@ theorem supportProj_box_eq_box_fixedProj (hd : Disjoint I I') {x y : W.M.F} (hN 
     supportProj I (x ⊞₂ y) = x ⊞₂ fixedProj y := by
   obtain ⟨cone, closed⟩ := supported_on_closed_subcone (X := W.M.F) I
   obtain ⟨inv, sq, -⟩ := subcone_projection_estimates globally_fixed_closed_subcone.1 globally_fixed_closed_subcone.2 y
-  have trace_zero_on_real_span : pairing2 x (fixedProj y) = 0 := hN.gram_eq_zero_of_finite_support ⟨I, hx⟩ inv
+  have hGramZero : pairing2 x (fixedProj y) = 0 := hN.gram_eq_zero_of_finite_support ⟨I, hx⟩ inv
   refine proj_eq_of_gram_bounds cone closed (cone.box _ hx _ fun g _ _ _ => inv g) (fun v hWitness => ?_) ?_
   · rw [← stabilizer_proj_const ()]
     exact gram_box_le_stabilizerProj hd (fun _ _ _ => rfl) hN hx hy fun g J _ r hIndexJ => hWitness g J r hIndexJ.symm
@@ -130,8 +130,8 @@ theorem supportProj_box_eq_box_fixedProj (hd : Disjoint I I') {x y : W.M.F} (hN 
     have h₂ := inner_box_left_of_compatible x x y
     have h₃ := inner_box_left_of_compatible (fixedProj y) x y
     rw [inner_self, gram_eq_zero_of_disjoint_support hd hN hx hy, inner_comm] at h₂
-    rw [inner_comm _ x, trace_zero_on_real_span, inner_comm _ y, inner_comm (fixedProj y)] at h₃
-    rw [normOf_box_sq, trace_zero_on_real_span]
+    rw [inner_comm _ x, hGramZero, inner_comm _ y, inner_comm (fixedProj y)] at h₃
+    rw [normOf_box_sq, hGramZero]
     change pairing2 y (fixedProj y) = norm2 (fixedProj y) ^ 2 at sq
     linarith
 

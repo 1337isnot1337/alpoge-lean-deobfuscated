@@ -33,7 +33,7 @@ theorem ext (h : IsTranscendenceBasis k z) {F τ : Type} [Field F] [Algebra k F]
   obtain ⟨j | j, rfl⟩ := ε.symm.surjective i
   exacts [absurd ⟨j, rfl⟩ n, ⟨j, by simp⟩]
 
-theorem fg_adjoin_range_of_finite {U V : Submodule k K} (h : V.FG) {c : K} (c0 : c ≠ 0) (m : ∀ g ∈ U, c * g ∈ V) : U.FG :=
+theorem fg_of_nonzero_mul_mem_fg {U V : Submodule k K} (h : V.FG) {c : K} (c0 : c ≠ 0) (m : ∀ g ∈ U, c * g ∈ V) : U.FG :=
   have := Module.Finite.iff_fg.2 (h.map (LinearMap.mulLeft k c⁻¹))
   Module.Finite.iff_fg.1 (Submodule.finiteDimensional_of_le (S₂ := V.map (LinearMap.mulLeft k c⁻¹)) fun g p => ⟨_, m g p, inv_mul_cancel_left₀ c0 g⟩)
 
@@ -44,7 +44,7 @@ theorem ex (m : ℕ) {r : ℕ} (h : 0 < r) : m - m ⌈/⌉ r ≤ m - m ⌈/⌉ m
   have b : ¬ m ⌈/⌉ r ≤ 0 := fun q => p.not_ge ((ceilDiv_le_iff_le_mul h).1 q)
   omega
 
-theorem degree_scaleCols_le (O : ValuationSubring K) {J : K} (hJ8 : J ≠ 0) (g w : K) (γ : O.ValueGroup) (m : ℕ) :
+theorem scalar_substitution (O : ValuationSubring K) {J : K} (hJ8 : J ≠ 0) (g w : K) (γ : O.ValueGroup) (m : ℕ) :
     O.valuation (g * J⁻¹ ^ m) ≤ γ * O.valuation w ^ m ↔ O.valuation g ≤ γ * O.valuation (J * w) ^ m := by
   rw [map_mul, map_pow, map_inv₀, inv_pow, mul_inv_le_iff₀ (pow_pos ((Valuation.pos_iff _).2 hJ8) m), map_mul, mul_pow, mul_assoc, mul_comm (_ ^ m)]
 

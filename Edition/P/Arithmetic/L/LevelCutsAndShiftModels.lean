@@ -13,7 +13,7 @@ namespace ArithmeticCore.E.PreliminaryApproximation
 open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoordinates.EquivariantPartitions MetricCone
 
 structure CutParameters (p n : ℕ) (l θ R : ℝ≥0) (t J : ℝ) : Prop where
-  hSevenLe : 7 ≤ p
+  seven_le_p : 7 ≤ p
   sum : θ + R = 3 * l
   le : θ ≤ 2 * l ∧ l ≤ R ∧ R ≤ 2 * l
   partitionEntropy : n * Real.log p ≤ t ^ 2 ∧ 4 ≤ t ∧ t ^ 2 ≤ J
@@ -59,7 +59,7 @@ def scaledLevelSum {D : WeightedSupportSystem W} {η l : ℝ} (L : OrderedLevels
 structure ImportedChain (n : ℕ) (q : ℕ → ℕ) where
   idx : ℕ → ℕ
   box : ∀ i : Fin n, Box (q i) (q (i + 1))
-  top_and_neg_decomposition : ∀ i : Fin n, (box i).hXLoc = idx i ∧ (box i).hYAux2 = idx (i + 1)
+  top_and_neg_decomposition : ∀ i : Fin n, (box i).firstIndex = idx i ∧ (box i).secondIndex = idx (i + 1)
 abbrev ImportedChain.X {n q} (c : ImportedChain n q) (i : ℕ) : SampleDomain → ZMod (q i) := coord2 (q i) (c.idx i)
 abbrev ImportedChain.name {n q} (c : ImportedChain n q) (i : ℕ) : CoordSlot := digitIndex (q i) (c.idx i)
 def RationalPairAbove {D : WeightedSupportSystem W} {η l : ℝ} (L : OrderedLevels D η l) {n q} (c : ImportedChain n q) (I : Finset CoordSlot) (δ : ℝ) (u : W.M.F) : Prop :=

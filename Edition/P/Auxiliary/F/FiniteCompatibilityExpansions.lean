@@ -45,12 +45,12 @@ theorem HasPointExpansion.matrixBlock [Fintype ι] {a : ι → Compatibility A} 
   simp only [mul_left_comm (ratIndicator (x = copyIndex a ω.1 _)), sum_indicator_eq_mul2]
 
 theorem HasPointExpansion.compare_of_coordinate_dependence {e e' : Compatibility A} {m n c} (h : e.HasPointExpansion (P := P) m c) (h' : e'.HasPointExpansion n c)
-    (hDetAux4 : ∀ l ω p ω' p', (∀ l', e'.d l' = e.d l → n ω p l' = n ω' p' l') → m ω p l = m ω' p' l)
+    (hDetOne5 : ∀ l ω p ω' p', (∀ l', e'.d l' = e.d l → n ω p l' = n ω' p' l') → m ω p l = m ω' p' l)
     (hw : ∀ ω p, e.UpperStack (m ω p) ≤ e'.UpperStack (n ω p)) : e.Loc e' := by
   let R (l : e.L) (x : ∀ l, e.X l) (x' : ∀ l, e'.X l) : Prop :=
     ∃ ω p, (∀ l', e'.d l' = e.d l → x' l' = n ω p l') ∧ x l = m ω p l
   have hR (x ω p) : (∀ l, R l x (n ω p)) ↔ x = m ω p :=
-    ⟨fun H => funext fun l => let ⟨ω', p', h₁, h₂⟩ := H l; h₂.trans (hDetAux4 l ω p ω' p' h₁).symm,
+    ⟨fun H => funext fun l => let ⟨ω', p', h₁, h₂⟩ := H l; h₂.trans (hDetOne5 l ω p ω' p' h₁).symm,
       fun H l => ⟨ω, p, fun _ _ => rfl, congrFun H l⟩⟩
   refine Loc.of_finite_expansion n c h' (indicator_mem_of_local_forall e.d R (fun l x₁ x₂ x₁' x₂' h₁ h₂ => propext ?_) fun _ _ => Iff.rfl)
     (fun ω x => by simp only [hR, h ω x]) fun ω x p _ hx => ?_

@@ -28,13 +28,13 @@ theorem scale_combination_laws : ScaleCombinationLaws := by
   have h₀ : (0 : ℝ) ≤ 2 * W.scale ^ 10 := by positivity
   have hlo : W.scale ^ 10 ≤ (P : ℕ) := Nat.ceil_le.1 hP'.1
   have hhi : ((P : ℕ) : ℝ) ≤ 2 * W.scale ^ 10 := (Nat.le_floor_iff h₀).1 hP'.2
-  obtain ⟨𝒥, hIntervalSpec, -⟩ := W.hValid4.spanningFamily
+  obtain ⟨𝒥, hIntervalSpec, -⟩ := W.scaleHyp.spanningFamily
   have hIntervalRight := (hIntervalSpec P hlo hhi).2
-  have hSplitExact := W.extendByTensor P hlo hhi
+  have hSplitExact := W.frameApproximation P hlo hhi
   refine ⟨?_, hSplitExact.exact, fun E a hE => ?_, fun E a β hE => ?_⟩
   · rw [hIntervalRight]
-    exact schemeTensor_bound _ _ (eta_of_scale_bounds W.hValid4.exists_cubic_dominant) fun x hx =>
-      ⟨(W.hValid4.mem x hx).1, (W.hValid4.mem x hx).2.trans log_pow_le_ceil⟩
+    exact schemeTensor_bound _ _ (eta_of_scale_bounds W.scaleHyp.hLogLarge) fun x hx =>
+      ⟨(W.scaleHyp.mem x hx).1, (W.scaleHyp.mem x hx).2.trans log_pow_le_ceil⟩
   · refine (hSplitExact.controlled_approx_of_same_point E a hE).trans_eq ?_
     rw [ScaleFrameData.frameApproximationError]
     push_cast

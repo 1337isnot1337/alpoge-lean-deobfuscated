@@ -41,12 +41,12 @@ private theorem transfer_first_line_eq_zeta (β : σ) {i : ℕ} (hi : i ≤ j β
   rcases i with _ | i
   · rw [linePoint_zero, (d.b.X β).additionLawsExistIff.bot, levelWeight_zero, zeta_zero h d.exists_uniform_multiplier_of_lifts, mapFilt, FiniteRankModel.isoTransfer_zero]
   · have lt : i < n := (Nat.le_of_succ_le_succ hi).trans_lt (d.lt β)
-    simpa [zeta_levelWeight_succ h d.exists_uniform_multiplier_of_lifts _ ⟨i, lt⟩, reduce2] using d.b.digitEq β 0 ⟨i, lt⟩ (Nat.le_of_succ_le_succ hi)
+    simpa [zeta_levelWeight_succ h d.exists_uniform_multiplier_of_lifts _ ⟨i, lt⟩, reduce2] using d.b.shiftValue β 0 ⟨i, lt⟩ (Nat.le_of_succ_le_succ hi)
 
 private theorem transfer_second_line_eq_zeta (β : σ) {i : ℕ} (hi : i ≤ j β) :
     mapFilt (d.b.size2 β) ((d.b.X β).ζ (linearCombo (basisVector 1) (i + 1))) = ζ E (levelWeight2 n (β, true) (i + 1)) := by
   obtain ⟨κ₁, l, h⟩ := d.ex.zeta
-  exact (d.b.compat_step β ⟨i, hi.trans_lt (d.lt β)⟩ hi).trans (zeta_levelWeight_succ h d.exists_uniform_multiplier_of_lifts (β, true) ⟨i, _⟩).symm
+  exact (d.b.unitValue β ⟨i, hi.trans_lt (d.lt β)⟩ hi).trans (zeta_levelWeight_succ h d.exists_uniform_multiplier_of_lifts (β, true) ⟨i, _⟩).symm
 
 private theorem translated_up_eq_transfer_line (β : σ) (z : ZMod (p ^ (j β + 1))) :
     (d.shearedGrading β z).up = mapFilt (d.b.size2 β) ((d.b.X β).ζ (linearCombo (basisVector 0 + z • basisVector 1) (j β + 1))) :=
@@ -70,7 +70,7 @@ private theorem exists_coordinate_lp_representation : ∃ f : σ × Bool → Lp 
   have cells : ∀ q a, d.flattenedMeasureLattice.cell {x | a ≤ x q} = (d.pairedGrading q).up.step a ∧ d.flattenedMeasureLattice.cell {x | a ≤ -x q} = (d.pairedGrading q).down2.step a := by
     rintro ⟨β, _ | _⟩ a
     · exact ⟨d.roundedOppositePair_C.cell_up_fst β a, d.roundedOppositePair_C.cell_down_fst β a⟩
-    · exact ⟨d.roundedOppositePair_C.cell_up_snd β a, d.roundedOppositePair_C.cell_down_snd β a⟩
+    · exact ⟨d.roundedOppositePair_C.cell_up_snd β a, d.roundedOppositePair_C.cellStep β a⟩
   choose f hf level2 _ using Filtration2.exists_coordinate_lp_representation d.flattenedMeasureLattice cells
   exact ⟨f, hf, fun q => (level2 q).trans (d.coordinate_up_eq_zeta q)⟩
 

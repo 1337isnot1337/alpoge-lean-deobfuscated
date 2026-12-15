@@ -82,8 +82,8 @@ lemma exists_unique_vertex_place (hγ : 1 ≤ γ) (h1 : card PortIndex ≤ 2 ^ J
 lemma graph_size_routed_port_data {N q σ : ℕ} [Fact (2 ≤ q)] (ac : (R → F) → X → Bool → PortIndex → Prop) (evalCoeffs : (R → F) → X → PortIndex → V → F)
     (ha : ∀ v b j, hasGraphSizeBound q fun κ (_ : Unit) => indicator2 (ac κ v b j)) (hWitness : ∀ v j k, hasGraphSizeBound q fun κ (_ : Unit) => evalCoeffs κ v j k)
     (Pl : Fin (J + 1) → Type) [∀ j, Fintype (Pl j)] (hγ : 1 ≤ γ) (h1 : card PortIndex ≤ 2 ^ J) (h2 : ∀ j, card (Pl j) ≤ N)
-    (h4 : card X ≤ N) (h5 : 2 ^ J * γ + 1 ≤ q) (h6 : card V ≤ q) (h7 : σ ≤ q) (hAuxBound : 10 ^ 5 ≤ q)
-    (hGrowth : 2 * N ≤ 2 ^ σ) (hAux2 : 2 * (2 ^ J * γ + 1) ≤ 2 ^ σ) :
+    (h4 : card X ≤ N) (h5 : 2 ^ J * γ + 1 ≤ q) (h6 : card V ≤ q) (h7 : σ ≤ q) (hMulLe33 : 10 ^ 5 ≤ q)
+    (hTwoMulNLePow : 2 * N ≤ 2 ^ σ) (hPowerLowerBound : 2 * (2 ^ J * γ + 1) ≤ 2 ^ σ) :
     hasGraphSizeBound (N * q ^ 100) fun κ (y : (Σ j, Pl j) × Bool × Fin (2 ^ J * γ + 1) × V) =>
       (vertexAtPlace γ (ac κ) Pl y.1).elim 0 fun v => (selectByRank (ac κ v y.2.1) y.2.2.1).elim 0 (evalCoeffs κ v) y.2.2.2 := by
   have hc : ∀ j ≤ J, ∀ b, 2 ^ j * cond b 1 γ < 2 ^ J * γ + 1 := fun j hj b =>

@@ -30,22 +30,22 @@ theorem upperRay_span_mem_and_le_base (v : Matrix ρ κ ℤ) {x : κ → Partiti
 
 theorem integral_growth_sub_rank_eq_J [DecidableEq ρ] {s : Scheme2 CoordSlot ρ κ} (hs : s.IsStandard PartitionPath.IsAdapted2) :
     ∫ b, (R.T.growthRate (R.T.hom_isSaturated (R.towerSpan s b)) - if b < 0 then (Fintype.card ρ : ℝ) else 0) = Z.J s := by
-  obtain ⟨int, bounds2⟩ := R.integrable_and_bounds_scaled_scheme finite_support_chain_closure (Z.model.transfer_prime_family_laws.additionLawsExistIff ℓ hℓ) hp s hs
+  obtain ⟨int, hIntSpec⟩ := R.integrable_and_bounds_scaled_scheme finite_support_chain_closure (Z.model.transfer_prime_family_laws.additionLawsExistIff ℓ hℓ) hp s hs
   have valid : ∀ {ξ : ℝ}, 0 < ξ → (s.scale_transfer_props ξ).IsStandard PartitionPath.IsAdapted2 :=
     fun hξ => ⟨fun i => finite_support_chain_closure.scale (hs.1 i) hξ, hs.2⟩
   refine le_antisymm ?_ ?_
   ·
     have pos : ∀ n : ℕ, (0 : ℝ) < n + 1 := fun n => n.cast_add_one_pos
     have mem := fun b => upperRay_span_mem_and_le_base Z hℓ R hp s.v hs.1 fun i => b - s.β i
-    refine le_of_tendsto' (integral_tendsto_of_tendsto_of_monotone (fun n : ℕ => (bounds2 _ 1 (pos n) one_pos).1) int
+    refine le_of_tendsto' (integral_tendsto_of_tendsto_of_monotone (fun n : ℕ => (hIntSpec _ 1 (pos n) one_pos).1) int
       (.of_forall fun b n n' h => ?_) (.of_forall fun b => ?_)) fun n => le_of_mul_sub_const_le_mul fun ξ hξ =>
-        (bounds2 _ ξ (pos n) hξ).2.1.trans ((Z.model.transfer_prime_family_laws.le ℓ hℓ _ (valid hξ)).trans (Z.model.scale s ξ hξ hs).le)
+        (hIntSpec _ ξ (pos n) hξ).2.1.trans ((Z.model.transfer_prime_family_laws.le ℓ hℓ _ (valid hξ)).trans (Z.model.scale s ξ hξ hs).le)
     · exact sub_le_sub_right (shiftOverlap_div_monotoneOn (mem b).1 (mem b).2 (pos n) (pos n') (by simpa using h)) _
     · exact ((Closed2.saturation_and_growth_limit (mem b).1 (mem b).2).2.2.comp
         (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)).sub_const _
   ·
     obtain ⟨C, hC⟩ := exists_matrix_value_upper_bound s.v
-    refine le_of_mul_sub_const_le_mul (C := C / Real.log ℓ) fun ξ hξ => le_trans ?_ (bounds2 1 ξ one_pos hξ).2.2
+    refine le_of_mul_sub_const_le_mul (C := C / Real.log ℓ) fun ξ hξ => le_trans ?_ (hIntSpec 1 ξ one_pos hξ).2.2
     rw [← Z.model.scale s ξ hξ hs, sub_le_comm, le_div_iff₀' (Real.log_pos (by exact_mod_cast hℓ.one_lt))]
     exact log_mul_J_sub_delta_le_of_entropy Z hℓ (valid hξ) hC
 

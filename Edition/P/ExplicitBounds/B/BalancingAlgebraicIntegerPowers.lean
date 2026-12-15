@@ -16,15 +16,15 @@ namespace ArithBounds.NumberFieldReduction2
 
 open _root_.NumberField Module
 
-private theorem lD_nonneg (F : Type) [Field F] [NumberField F] : 0 ≤ ArithmeticCore.HeightElimination.lD2 F :=
+private theorem lD_nonneg (F : Type) [Field F] [NumberField F] : 0 ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F :=
   add_nonneg zero_le_one <| Real.log_nonneg <| by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
 
 theorem exists_balancing_factors {F : Type} [Field F] [NumberField F] (r : ℕ) (hr : 1 ≤ r) (y : 𝓞 F)
     (hy : y ≠ 0) :
-    ∃ (ζ α : 𝓞 F) (s : ℤ), s ≠ 0 ∧ ζ * α = s ∧ Real.log |(s : ℝ)| ≤ finrank ℚ F * ArithmeticCore.HeightElimination.lD2
+    ∃ (ζ α : 𝓞 F) (s : ℤ), s ≠ 0 ∧ ζ * α = s ∧ Real.log |(s : ℝ)| ≤ finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
         F ∧
-      ArithmeticCore.HeightElimination.logHouse (y * ζ ^ r) ≤ logNorm2 y / finrank ℚ F + r * ArithmeticCore.HeightElimination.lD2 F ∧
-      ArithmeticCore.HeightElimination.logHouse α ≤ ArithmeticCore.HeightElimination.logHouse y / r + finrank ℚ F * ArithmeticCore.HeightElimination.lD2 F := by
+      ArithmeticCore.HeightElimination.logHouse (y * ζ ^ r) ≤ logNorm2 y / finrank ℚ F + r * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ∧
+      ArithmeticCore.HeightElimination.logHouse α ≤ ArithmeticCore.HeightElimination.logHouse y / r + finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
   classical
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hr' : (0 : ℝ) < r := by exact_mod_cast hr
@@ -50,28 +50,28 @@ theorem exists_balancing_factors {F : Type} [Field F] [NumberField F] (r : ℕ) 
       simp_rw [← Real.exp_nat_mul, ← Real.exp_sum, hWeightedSumZero, Real.exp_zero]
   have hζ' : (ζ : F) ≠ 0 := by exact_mod_cast hZetaNeZero
   have hZetaPos : ∀ w : InfinitePlace F, 0 < w (ζ : F) := fun w ↦ InfinitePlace.pos_iff.2 hζ'
-  have hLogZetaLe : ∀ w, Real.log (w (ζ : F)) ≤ ArithmeticCore.HeightElimination.lD2 F + g w := fun w ↦ by
+  have hLogZetaLe : ∀ w, Real.log (w (ζ : F)) ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + g w := fun w ↦ by
     rw [Real.log_le_iff_le_exp (hZetaPos w), Real.exp_add]
     exact hζ w
   obtain ⟨ρ, hRhoDef⟩ : ∃ ρ : InfinitePlace F → ℝ,
-      ∀ w, ρ w = Real.log (w (ζ : F)) - (ArithmeticCore.HeightElimination.lD2 F + g w) := ⟨_, fun _ ↦ rfl⟩
+      ∀ w, ρ w = Real.log (w (ζ : F)) - (ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + g w) := ⟨_, fun _ ↦ rfl⟩
   have hRhoNonpos : ∀ w, ρ w ≤ 0 := fun w ↦ by
     rw [hRhoDef]
     exact sub_nonpos.2 (hLogZetaLe w)
-  have hMNonneg : ∀ w, (w.mult : ℝ) * ρ w ≤ 0 := fun w ↦
+  have hWeightedNonpos : ∀ w, (w.mult : ℝ) * ρ w ≤ 0 := fun w ↦
     mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg _) (hRhoNonpos w)
-  have hLogNormZetaEq : logNorm2 ζ = finrank ℚ F * ArithmeticCore.HeightElimination.lD2 F + ∑ w, (w.mult : ℝ) * ρ w := by
+  have hLogNormZetaEq : logNorm2 ζ = finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + ∑ w, (w.mult : ℝ) * ρ w := by
     have e : ∀ w : InfinitePlace F, (w.mult : ℝ) * Real.log (w (ζ : F)) =
-        w.mult * ArithmeticCore.HeightElimination.lD2 F + w.mult * g w + w.mult * ρ w := fun w ↦ by rw [hRhoDef]; ring
+        w.mult * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + w.mult * g w + w.mult * ρ w := fun w ↦ by rw [hRhoDef]; ring
     rw [← sum_log_infinitePlace_eq_logAbsNorm ζ hZetaNeZero, Finset.sum_congr rfl fun w _ ↦ e w,
       Finset.sum_add_distrib, Finset.sum_add_distrib, hWeightedSumZero, ← Finset.sum_mul, hm, add_zero]
   have hWeightedSumLe : ∀ w, ∑ w', (w'.mult : ℝ) * ρ w' ≤ ρ w := fun w ↦ by
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ w)]
-    refine add_le_of_le_of_nonpos ?_ (Finset.sum_nonpos fun w' _ ↦ hMNonneg w')
+    refine add_le_of_le_of_nonpos ?_ (Finset.sum_nonpos fun w' _ ↦ hWeightedNonpos w')
     exact (mul_le_mul_of_nonpos_right InfinitePlace.one_le_mult (hRhoNonpos w)).trans_eq (one_mul _)
-  have hLogNormZetaLe : logNorm2 ζ ≤ finrank ℚ F * ArithmeticCore.HeightElimination.lD2 F := by
+  have hLogNormZetaLe : logNorm2 ζ ≤ finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
     rw [hLogNormZetaEq]
-    exact add_le_of_nonpos_right (Finset.sum_nonpos fun w _ ↦ hMNonneg w)
+    exact add_le_of_nonpos_right (Finset.sum_nonpos fun w _ ↦ hWeightedNonpos w)
   obtain ⟨α, hα⟩ := Ideal.mem_span_singleton'.1 (Ideal.absNorm_mem (Ideal.span {ζ}))
   rw [Ideal.absNorm_span_singleton] at hα
   obtain ⟨s, hs⟩ : ∃ s : ℤ, s = |Algebra.norm ℤ ζ| := ⟨_, rfl⟩

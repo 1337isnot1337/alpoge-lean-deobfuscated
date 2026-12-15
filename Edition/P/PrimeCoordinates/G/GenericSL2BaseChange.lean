@@ -1,7 +1,7 @@
 /- Reading edition
 Extends polynomial one-parameter unipotent families to units over base-changed algebras,
-verifies SL₂ Weyl and torus relations generically, and assembles a homomorphism from
-SL₂(F) extending the given representation.
+verifies SL2 Weyl and torus relations generically, and assembles a homomorphism from
+SL2(F) extending the given representation.
 -/
 
 module
@@ -34,7 +34,7 @@ structure PolynomialOneParamFamily (K A : Type) [Field K] [Ring A] [Algebra K A]
   N : ℕ
   U : ℕ → A
   e : K → Aˣ
-  map_add_mul : ∀ a b, e (a + b) = e a * e b
+  map_add_eq_mul2 : ∀ a b, e (a + b) = e a * e b
   evalExpand : ∀ a, (e a).1 = ∑ l ∈ Finset.range N, a ^ l • U l
 
 namespace PolynomialOneParamFamily
@@ -53,14 +53,14 @@ theorem tensorEval_algebraMap (a : K) : (p.tensorEval (algebraMap K R a) : R ⊗
 theorem tensorEval_base (a : K) : (p.tensorEval a : K ⊗[K] A) = 1 ⊗ₜ (p.e a).1 := p.tensorEval_algebraMap a
 
 theorem tensorEval_zero : (p.tensorEval (0 : R) : R ⊗[K] A) = 1 := by
-  have h : p.e 0 = 1 := by simpa using p.map_add_mul 0 0
+  have h : p.e 0 = 1 := by simpa using p.map_add_eq_mul2 0 0
   have := p.tensorEval_algebraMap (R := R) 0
   rwa [map_zero, h] at this
 
 theorem tensorEval_add [Infinite K] (a b : R) : (p.tensorEval (a + b) : R ⊗[K] A) = p.tensorEval a * p.tensorEval b := by
   obtain ⟨φ, -, -, a', b', -, -, rfl, rfl⟩ := exists_limit_of_approx (K := K) 1 1 a b
   have : (p.tensorEval (a' + b') : GeneralPosition2 K ⊗[K] A) = p.tensorEval a' * p.tensorEval b' := separatedByPoints_generic.ext fun ψ => by
-    simp [push_tensorEval, tensorEval_base, p.map_add_mul]
+    simp [push_tensorEval, tensorEval_base, p.map_add_eq_mul2]
   simpa [push_tensorEval] using congrArg (push A φ) this
 
 def scaleParameter [Infinite K] (α : R) : (R ⊗[K] A)ˣ :=
@@ -132,8 +132,8 @@ structure DegreeCompatible (K A : Type) [Field K] [Ring A] [Algebra K A] where
   ρ : SpecialLinearGroup (Fin 2) K →* Aˣ
   u : PolynomialOneParamFamily K A
   v : PolynomialOneParamFamily K A
-  hUEq : ∀ a, u.e a = ρ (lowerUnipotent a)
-  hVEq2 : ∀ a, v.e a = ρ (upperUnipotent a)
+  lowerAction : ∀ a, u.e a = ρ (lowerUnipotent a)
+  upperAction : ∀ a, v.e a = ρ (upperUnipotent a)
 
 namespace DegreeCompatible
 variable [Infinite K] (r : DegreeCompatible K A)
@@ -144,20 +144,20 @@ theorem unitsPush_weylUnit (φ : P →ₐ[K] R) (t : Pˣ) : unitsPush A φ (r.n�
   simp [n₀, weylWord, PolynomialOneParamFamily.unitsPush_scaleParameter]
 
 theorem weylUnit_base (t : Kˣ) : r.n₀ t = const K (r.ρ (weylWord lowerUnipotent upperUnipotent t)) := by
-  simp only [n₀, weylWord, PolynomialOneParamFamily.scaleParameter_base, r.hUEq, r.hVEq2, map_mul]
+  simp only [n₀, weylWord, PolynomialOneParamFamily.scaleParameter_base, r.lowerAction, r.upperAction, map_mul]
 
 theorem weylUnit_mul_lower (t : Rˣ) (a : R) : r.n₀ t * r.u.scaleParameter a = r.v.scaleParameter (-a * (t⁻¹ : Rˣ) ^ 2) * r.n₀ t := by
   obtain ⟨φ, -, t', a', -, -, rfl, rfl, -⟩ := exists_limit_of_approx (K := K) 1 t a 0
   have : r.n₀ t' * r.u.scaleParameter a' = r.v.scaleParameter (-a' * (t'⁻¹ : (GeneralPosition2 K)ˣ) ^ 2) * r.n₀ t' := separatedByPoints_generic.units_ext fun ψ => by
     have := congrArg (fun g => const (K := K) K (r.ρ g)) (weylWord_mul_lowerUnipotent (Units.map (ψ : GeneralPosition2 K →* K) t') (ψ a'))
-    simpa [unitsPush_weylUnit, PolynomialOneParamFamily.unitsPush_scaleParameter, weylUnit_base, PolynomialOneParamFamily.scaleParameter_base, r.hUEq, r.hVEq2] using this
+    simpa [unitsPush_weylUnit, PolynomialOneParamFamily.unitsPush_scaleParameter, weylUnit_base, PolynomialOneParamFamily.scaleParameter_base, r.lowerAction, r.upperAction] using this
   simpa [unitsPush_weylUnit, PolynomialOneParamFamily.unitsPush_scaleParameter] using congrArg (unitsPush A φ) this
 
 theorem weylUnit_mul_upper (t : Rˣ) (b : R) : r.n₀ t * r.v.scaleParameter b = r.u.scaleParameter (-(t ^ 2 * b)) * r.n₀ t := by
   obtain ⟨φ, -, t', b', -, -, rfl, rfl, -⟩ := exists_limit_of_approx (K := K) 1 t b 0
   have : r.n₀ t' * r.v.scaleParameter b' = r.u.scaleParameter (-(t' ^ 2 * b')) * r.n₀ t' := separatedByPoints_generic.units_ext fun ψ => by
     have := congrArg (fun g => const (K := K) K (r.ρ g)) (weylWord_mul_upperUnipotent (Units.map (ψ : GeneralPosition2 K →* K) t') (ψ b'))
-    simpa [unitsPush_weylUnit, PolynomialOneParamFamily.unitsPush_scaleParameter, weylUnit_base, PolynomialOneParamFamily.scaleParameter_base, r.hUEq, r.hVEq2] using this
+    simpa [unitsPush_weylUnit, PolynomialOneParamFamily.unitsPush_scaleParameter, weylUnit_base, PolynomialOneParamFamily.scaleParameter_base, r.lowerAction, r.upperAction] using this
   simpa [unitsPush_weylUnit, PolynomialOneParamFamily.unitsPush_scaleParameter] using congrArg (unitsPush A φ) this
 
 def h₀ (t : Rˣ) : (R ⊗[K] A)ˣ := r.n₀ t * (r.n₀ 1)⁻¹
@@ -208,8 +208,8 @@ theorem exists_graded_extension_with_bounds (F : Type) [Field F] [Algebra K F] :
   · have := MonoidHom.eq_of_eqOn_dense (closure_unipotents_eq_top (A := K))
       (f := ϱ.comp (SpecialLinearGroup.map (algebraMap K F))) (g := (const F).comp r.ρ) (by
         rintro _ (⟨a, rfl⟩ | ⟨a, rfl⟩)
-        · simp only [MonoidHom.comp_apply, map_lowerUnipotent, hu, PolynomialOneParamFamily.scaleParameter_algebraMap, r.hUEq]
-        · simp only [MonoidHom.comp_apply, map_upperUnipotent, hv, PolynomialOneParamFamily.scaleParameter_algebraMap, r.hVEq2])
+        · simp only [MonoidHom.comp_apply, map_lowerUnipotent, hu, PolynomialOneParamFamily.scaleParameter_algebraMap, r.lowerAction]
+        · simp only [MonoidHom.comp_apply, map_upperUnipotent, hv, PolynomialOneParamFamily.scaleParameter_algebraMap, r.upperAction])
     exact DFunLike.congr_fun this g
 end DegreeCompatible
 end AuxiliaryTheory.PrimeCoordinates.GenericSL2Extension

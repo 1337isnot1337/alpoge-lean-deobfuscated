@@ -153,25 +153,25 @@ theorem card_indexTypes_le_pow (h : K.NumericalBounds3) (hs : DepthWeightBounds 
     Fintype.card (ExtendedFrameIndex K dep) ≤ K.Q ^ 15 ∧ Fintype.card (ChainPosition K dep) ≤ K.Q ^ 15 ∧
       Fintype.card (IsPlaneNorm dep) ≤ K.Q ^ 15 := by
   obtain ⟨h1, h2, h3⟩ := card_indexTypes_le_two_mul_pow h hs
-  have hPowLe2 : 2 * K.Q ^ 14 ≤ K.Q ^ 15 :=
-    calc 2 * K.Q ^ 14 ≤ K.Q * K.Q ^ 14 := Nat.mul_le_mul_right _ (by linarith [h.qLarge])
+  have hTwoQPowLe : 2 * K.Q ^ 14 ≤ K.Q ^ 15 :=
+    calc 2 * K.Q ^ 14 ≤ K.Q * K.Q ^ 14 := Nat.mul_le_mul_right _ (by linarith [h.Q_lower_bound])
       _ = K.Q ^ 15 := by ring
-  exact ⟨h1.trans hPowLe2, h2.trans hPowLe2, h3.trans hPowLe2⟩
+  exact ⟨h1.trans hTwoQPowLe, h2.trans hTwoQPowLe, h3.trans hTwoQPowLe⟩
 
 omit [DecidableEq ι] [Fintype ι] in
 theorem scaleAt_mem_sizes_and_ge_base (h : K.NumericalBounds3) (x : ExtendedFrameIndex K dep) :
-    extendedFrameSize K dep x ∈ K.level.sizes ∧ K.xScale ≤ extendedFrameSize K dep x := by
-  obtain ⟨hX, -, -, hW, -⟩ := h.nested_growth_le_nine_iterates
-  have hIndexJ : 0 ≤ K.J / (K.Q : ℝ) ^ 12 := div_nonneg h.j_pos.le (h.q_pow_pos 12).le
-  have hXW : K.xScale ≤ K.errorTerm := by linarith
+    extendedFrameSize K dep x ∈ K.level.sizes ∧ K.scaleSq ≤ extendedFrameSize K dep x := by
+  obtain ⟨hX, -, -, hW, -⟩ := h.scaleWidthBound
+  have hJDivQNonneg : 0 ≤ K.J / (K.Q : ℝ) ^ 12 := div_nonneg h.j_pos.le (h.q_pow_pos 12).le
+  have hKLe : K.scaleSq ≤ K.errorTerm := by linarith
   rcases x with y | ⟨β, _ | _⟩
-  · refine ⟨h.chain_scales_mem.2 _ (Nat.succ_le_of_lt y.2.2), ?_⟩
+  · refine ⟨h.sizesMem.2 _ (Nat.succ_le_of_lt y.2.2), ?_⟩
     have : 0 ≤ (((y.2 : ℕ) + 1 : ℕ) : ℝ) * K.chainSpacing :=
       mul_nonneg (Nat.cast_nonneg _) h.chain_spacing_pos.le
-    exact hXW.trans (le_add_of_nonneg_right this)
-  · refine ⟨?_, hXW⟩
-    simpa [extendedFrameSize] using h.chain_scales_mem.2 0 (Nat.zero_le _)
-  · exact ⟨h.chain_scales_mem.1, le_rfl⟩
+    exact hKLe.trans (le_add_of_nonneg_right this)
+  · refine ⟨?_, hKLe⟩
+    simpa [extendedFrameSize] using h.sizesMem.2 0 (Nat.zero_le _)
+  · exact ⟨h.sizesMem.1, le_rfl⟩
 
 private theorem stepProfile_le_ite_add_one2 (o i : ℕ) (j : Fin n) :
     (depthWeight o i j : ℝ) ≤ (if (j : ℕ) = o then (i : ℝ) else 0) + 1 := by
@@ -259,11 +259,11 @@ theorem topShear_comp_embed (hs : DepthWeightBounds K dep τ) (z : ι → ℤ)
   · have hinj : ∀ b : SignedDigitExpansion dep, endpointIndex K dep τ (b, false) = endpointIndex K dep τ (β, false) ↔ b = β :=
       fun b => ⟨fun h => by simpa using embed_injective hs h, fun h => h ▸ rfl⟩
     simp [endpointShear, coordinateShear, hinj, G.survives]
-  · have hNonzero : ∀ b : SignedDigitExpansion dep, endpointIndex K dep τ (b, false) ≠ .inr (β, true) := fun b => by
+  · have hNeInrTrue : ∀ b : SignedDigitExpansion dep, endpointIndex K dep τ (b, false) ≠ .inr (β, true) := fun b => by
       obtain ⟨i, -, hb⟩ := embed_false_eq_inl (K := K) hs.tauLeOne b
       rw [hb]
       exact Sum.inl_ne_inr
-    simp [endpointShear, coordinateShear, G.survives, hNonzero]
+    simp [endpointShear, coordinateShear, G.survives, hNeInrTrue]
 
 theorem baseShear_inl (y : ι → ℤ) (v : ExtendedFrameIndex K dep → ℤ) (x : ChainPosition K dep) :
     initialShear K dep y v (.inl x) = v (.inl x) := by

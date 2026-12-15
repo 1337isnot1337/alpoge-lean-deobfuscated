@@ -54,13 +54,13 @@ private theorem coeff_monomial_mul_retarget {K : Type} [Field K] {l : Fin d} {e 
   conv_lhs => rw [R.as_sum]
   simp only [map_sum, rename_monomial, Finset.mul_sum, monomial_mul_monomial, coeff_sum, coeff_monomial,
     add_retarget_eq_iff he hb]
-  by_cases heAux2 : e = b
-  · simp only [heAux2, true_and, ite_true]
+  by_cases hEqB : e = b
+  · simp only [hEqB, true_and, ite_true]
     rw [Finset.sum_ite_eq']
     split_ifs with hI
     · rfl
     · rw [MvPolynomial.notMem_support_iff.1 hI, mul_zero]
-  · simp [heAux2]
+  · simp [hEqB]
 
 private theorem index_eq_off_slot_add_retarget (l : Fin d) (a : WittMultiIndex (constantDepth d n)) :
     a = a.filter (fun v => v.1.1 ≠ l) +

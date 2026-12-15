@@ -25,7 +25,7 @@ structure DepthWeightBounds (K : ScaleParameters d n) (dep : ι → ℕ) (τ : �
 def depthWeight {n : ℕ} (o i : ℕ) (j : Fin n) : ℝ≥0 :=
   if (j : ℕ) = o then i else if (j : ℕ) < o then 1 else 0
 
-section DepthData
+section CoordinateScales
 variable (K : ScaleParameters d n) (dep : ι → ℕ) (τ : ι → ℝ≥0)
 
 abbrev ChainPosition : Type := SignedDigitExpansion dep × Fin (K.Q ^ 13 + 1)
@@ -41,7 +41,7 @@ def chainIndex (β : SignedDigitExpansion dep) : ℕ → ExtendedFrameIndex K de
 def extendedFrameSize : ExtendedFrameIndex K dep → ℝ
   | .inl x => K.errorTerm + (((x.2 : ℕ) + 1 : ℕ) : ℝ) * K.chainSpacing
   | .inr (_, false) => K.errorTerm
-  | .inr (_, true) => K.xScale
+  | .inr (_, true) => K.scaleSq
 
 def chainWeight (x : ChainPosition K dep × Fin n) : ℝ≥0 :=
   if (x.1.2 : ℕ) + 1 ≤ chainLength2 K τ (G.SignedDigitExpansion.slot x.1.1) then
@@ -93,15 +93,15 @@ structure ChainFrame where
   yp : A.M.F
   Θ : (ι → ℝ≥0) → A.M.F
   hDisjoint7 : Disjoint I I'
-  split2 : ∀ x, DependsOn (Z (.inl x)) (I : Set CoordSlot)
-  compat3 : ∀ x, DependsOn (Z (.inr x)) (I' : Set CoordSlot)
+  leftDepends : ∀ x, DependsOn (Z (.inl x)) (I : Set CoordSlot)
+  rightDepends : ∀ x, DependsOn (Z (.inr x)) (I' : Set CoordSlot)
   hCoordFamily : ApproxProductUniform Z (extendedFrameSize K dep) 0
-  geodesicProfile : ApproxProductUniform (Z ∘ endpointIndex K dep τ) (extendedFrameSize K dep ∘ endpointIndex K dep τ) 0
-  hInitial2 : K.representsWeights (Z ∘ Sum.inl) (chainWeight K dep τ) y₀ (K.levelLambdaDivPow 60) 100 1
-  initial2 : K.representsWeights Z (baseWeight2 K dep τ) y₀ (K.levelLambdaDivPow 60) 100 1
-  valid4 : K.smallFiltration yp ∧ K.representsWeights Z (stepWeight K dep τ) yp (K.levelLambdaDivPow 60) 100 1
-  nonneg3 : ∀ ω, K.representsWeights (Z ∘ endpointIndex K dep τ) (matchedEndpointWeight K dep τ ω) (Θ ω) (K.levelLambdaDivPow 60) 100 1
-  extend4 : ∀ ω, K.representsWeights Z (extendedMatchedWeight K dep τ ω) (Θ ω) (K.levelLambdaDivPow 60) 100 1
+  approxUniform : ApproxProductUniform (Z ∘ endpointIndex K dep τ) (extendedFrameSize K dep ∘ endpointIndex K dep τ) 0
+  leftRepresents : K.representsWeights (Z ∘ Sum.inl) (chainWeight K dep τ) y₀ (K.levelLambdaDivPow 60) 100 1
+  baseRepresents : K.representsWeights Z (baseWeight2 K dep τ) y₀ (K.levelLambdaDivPow 60) 100 1
+  stepRepresents : K.smallFiltration yp ∧ K.representsWeights Z (stepWeight K dep τ) yp (K.levelLambdaDivPow 60) 100 1
+  extRepresents : ∀ ω, K.representsWeights (Z ∘ endpointIndex K dep τ) (matchedEndpointWeight K dep τ ω) (Θ ω) (K.levelLambdaDivPow 60) 100 1
+  extendRepresents : ∀ ω, K.representsWeights Z (extendedMatchedWeight K dep τ ω) (Θ ω) (K.levelLambdaDivPow 60) 100 1
 
 variable {K dep τ}
 
@@ -118,7 +118,7 @@ structure PrimeStepConditions (R : ChainFrame K dep τ) (q : Nat.Primes) (m : �
   mem : q ∈ K.level.primeDivisors
   pos : 0 < m
   lo : K.chainSpacing - K.J / (K.Q : ℝ) ^ 60 ≤ m * Real.log (q : ℕ)
-  hi : m * Real.log (q : ℕ) ≤ K.chainSpacing - K.xScale
+  hi : m * Real.log (q : ℕ) ≤ K.chainSpacing - K.scaleSq
   step : ∀ (β : SignedDigitExpansion dep) (i : ℕ), i + 1 ≤ chainLength2 K τ (G.SignedDigitExpansion.slot β) →
     realizesMove (A := A) (q := q) R.Z ((A.pl q).nu2 ((m : ℝ≥0) • R.yp))
       (fun v => Function.update v (chainIndex K dep β (i + 1))
@@ -132,18 +132,18 @@ def ChainFrame.hasTransferMove (R : ChainFrame K dep τ) (q : Nat.Primes) (m : �
   realizesMove R.Z (R.scaledBasePoint q m) (chainPrefixTransform K dep τ (((q : ℕ) : ℤ) ^ m)) (K.π / 4)
     (m * (2 * (K.Q : ℝ) ^ 2 * K.lambdaScale))
 
-end DepthData
+end CoordinateScales
 
 section Laws
-variable (K : ScaleParameters d n) {dep : ι → ℕ} (q : Nat.Primes) (weights5 : ι → ℕ) (Λ : A.X q)
+variable (K : ScaleParameters d n) {dep : ι → ℕ} (q : Nat.Primes) (exponents2 : ι → ℕ) (Λ : A.X q)
   (F : IsPlaneNorm dep → IntRandomVariable)
 
 def withinShiftBounds (z : ι → ℤ) : Prop :=
-  ∀ l, |(z l : ℝ)| ≤ ((q : ℕ) : ℝ) ^ weights5 l * Real.exp (K.J / (K.Q : ℝ) ^ 12)
+  ∀ l, |(z l : ℝ)| ≤ ((q : ℕ) : ℝ) ^ exponents2 l * Real.exp (K.J / (K.Q : ℝ) ^ 12)
 
 def isSmallPrimeMultiple (z : ι → ℤ) : Prop :=
   ∃ y : ι → ℤ, (∀ l, |(y l : ℝ)| ≤ Real.exp (K.J / (K.Q : ℝ) ^ 12)) ∧
-    z = fun l => y l * ((q : ℕ) : ℤ) ^ weights5 l
+    z = fun l => y l * ((q : ℕ) : ℤ) ^ exponents2 l
 
 def hasBoundedOriginDistance : Prop := Real.log (q : ℕ) * dist Λ ImportedChain.o ≤ (K.Q : ℝ) ^ 8 * K.lambdaScale * K.J
 
@@ -161,7 +161,7 @@ def hasWeightedLowerBound (finiteBlockFiltration : IsPlaneNorm dep → ℝ) : Pr
       Real.log (q : ℕ) * (A.pl q).b y Λ
 
 def hasSmallShiftMoves : Prop :=
-  ∀ z, isSmallPrimeMultiple K q weights5 z → ∃ h : finiteRenamingGroup,
+  ∀ z, isSmallPrimeMultiple K q exponents2 z → ∃ h : finiteRenamingGroup,
     Real.log (q : ℕ) * dist (h • Λ) Λ ≤ K.levelLambdaDivPow 10 * K.J ∧ FamilyDisagreementBound (renameFamily h F) (G.survives dep z
         F) K.π
 
@@ -177,14 +177,14 @@ structure PrimeFrame (K : ScaleParameters d n) (dep : ι → ℕ) (τ : ι → �
   q : Nat.Primes
   Λ : A.X q
   frame : IsPlaneNorm dep → IntRandomVariable
-  coordWeight3 : IsPlaneNorm dep → ℝ
+  offset7 : IsPlaneNorm dep → ℝ
   exponent2 : ι → ℕ
   move : (ι → ℤ) → finiteRenamingGroup
   mem : q ∈ K.level.primeDivisors
   volume3 : (A.pl q).volume3 Λ = 0
-  hCoordFamily : ApproxProductUniform frame coordWeight3 0
-  size : ∀ α, coordWeight3 α ∈ K.level.sizes ∧ K.xScale ≤ coordWeight3 α
-  importedHeightGapProof : ∀ β, coordWeight3 (β, true) + K.xScale ≤ coordWeight3 (β, false)
+  hCoordFamily : ApproxProductUniform frame offset7 0
+  size : ∀ α, offset7 α ∈ K.level.sizes ∧ K.scaleSq ≤ offset7 α
+  importedHeightGapProof : ∀ β, offset7 (β, true) + K.scaleSq ≤ offset7 (β, false)
   tauBound : ∀ l, τ l * K.J ≤ exponent2 l * Real.log (q : ℕ) ∧
     exponent2 l * Real.log (q : ℕ) ≤ 2 * K.J
   move_zero : move 0 = 1
@@ -192,13 +192,13 @@ structure PrimeFrame (K : ScaleParameters d n) (dep : ι → ℕ) (τ : ι → �
     FamilyDisagreementBound (renameFamily (move z) frame) (G.survives dep z frame) K.π
   distBound2 : hasBoundedOriginDistance K q Λ
   top : hasUpperDefectBound K q Λ frame
-  auxiliary_structure_of_components : hasWeightedLowerBound K q Λ frame coordWeight3
+  auxiliary_structure_of_components : hasWeightedLowerBound K q Λ frame offset7
   small : hasSmallShiftMoves K q exponent2 Λ frame
 
-def shearAndScaleResidues {dep : ι → ℕ} {N : ℕ} (q : ℕ) (weights5 : ι → ℕ) (z : ι → ℤ)
+def shearAndScaleResidues {dep : ι → ℕ} {N : ℕ} (q : ℕ) (exponents2 : ι → ℕ) (z : ι → ℤ)
     (E : IsPlaneNorm dep → SampleDomain → ZMod N) : IsPlaneNorm dep → SampleDomain → ZMod N
   | (β, false) => fun ω => E (β, false) ω + (z (G.SignedDigitExpansion.slot β) : ZMod N) * E (β, true) ω
-  | (β, true) => fun ω => (q : ZMod N) ^ weights5 (G.SignedDigitExpansion.slot β) * E (β, true) ω
+  | (β, true) => fun ω => (q : ZMod N) ^ exponents2 (G.SignedDigitExpansion.slot β) * E (β, true) ω
 
 abbrev ResidueSubobjectFamily (A : ArithmeticModel) (n : ℕ) (σ : Type) :=
   ∀ P : Nat.Primes, (σ → SampleDomain → ZMod ((P : ℕ) ^ n)) → (A.res P).M.Sub Unit
@@ -239,7 +239,7 @@ structure StageRepresentatives where
   rep_spec : ∀ s t, (∀ β, s β ≤ 1 ∧ t β ≤ 1) → K.smallFiltration (rep s t) ∧
     K.representsWeights a.frame (G.wt dep s t) (rep s t) (K.levelLambdaDivPow 60) 100 1 ∧
     d.D (rep s t) ≤
-      K.weightedMass a.coordWeight3 (G.wt dep s t) + K.levelLambdaDivPow 60 * K.lambdaScale * K.J ∧
+      K.weightedMass a.offset7 (G.wt dep s t) + K.levelLambdaDivPow 60 * K.lambdaScale * K.J ∧
     norm2 (rep s t).center2 ≤ K.Q * K.lambdaScale ∧
     LocalDegreeBounds.adjustedFiltrationDegree d a.q a.Λ (rep s t) ≤ 2 * K.levelLambdaDivPow 9 * K.lambdaScale * K.J
   levelBounds : ∀ s t b, b * K.levelScale ≤ level s t b ∧

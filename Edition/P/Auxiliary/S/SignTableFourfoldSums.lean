@@ -33,8 +33,8 @@ theorem sum_pi_fin_four_eq {M : Type} [AddCommMonoid M] {A : Fin 4 → Type} [�
 variable {u : ℕ}
 
 def signTableSum (t : SignTable u) (z : CellSide → Fin (2 ^ u)) : ℤ :=
-  ∑ hV01, ∑ i₂₃, ∑ hIndexThree, ∑ indexPair, (t.table 0 (z (orderedCellSides 0)) hV01 hIndexThree : ℤ) * (t.table 1 (z (orderedCellSides 1)) hV01 indexPair : ℤ) *
-    (t.table 2 (z (orderedCellSides 2)) i₂₃ indexPair : ℤ) * (t.table 3 (z (orderedCellSides 3)) i₂₃ hIndexThree : ℤ)
+  ∑ hV01, ∑ i₂₃, ∑ cellThree, ∑ cellTwo, (t.table 0 (z (orderedCellSides 0)) hV01 cellThree : ℤ) * (t.table 1 (z (orderedCellSides 1)) hV01 cellTwo : ℤ) *
+    (t.table 2 (z (orderedCellSides 2)) i₂₃ cellTwo : ℤ) * (t.table 3 (z (orderedCellSides 3)) i₂₃ cellThree : ℤ)
 
 theorem value_eq_signTableSum_div (t : SignTable u) (z : CellSide → Fin (2 ^ u)) :
     t.value2 (fun v => z (orderedCellSides v)) = signTableSum t z / 2 ^ t.h := by

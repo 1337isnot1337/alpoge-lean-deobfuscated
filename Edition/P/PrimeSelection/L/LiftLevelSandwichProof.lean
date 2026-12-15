@@ -14,7 +14,7 @@ open AuxiliaryTheory
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (GeometricPoint2 logT Orthogonal2 ratio_scalar_descends lowerUnit measurable_weightedSum)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (CoordIndex)
 
-section ComparisonEstimates
+section OrthogonalSetup
 variable {B : Type} (P : Orthogonal2)
 
 private theorem mem_boundedStrip_bounds {ω : logT B} (h : ω ∈ P.boundedStrip) (β : B) :
@@ -37,7 +37,7 @@ private theorem measurable_set_coord_box2 [Finite B] (τ : B → ℝ) (r : ℝ) 
     measurableSet_le (continuous_abs.measurable.comp
       (((measurable_pi_apply β).comp P.measurable_y).sub_const _)) measurable_const
 
-end ComparisonEstimates
+end OrthogonalSetup
 
 variable {p : ℕ} {ι : Type} [Fintype ι] {dep : ι → ℕ}
 
@@ -91,11 +91,11 @@ theorem liftWeightBounds : scaleToSandwich := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · refine S.X.C.cell_mono_ae (hMeasRegion.diff hMeasStrip) hMeasBoundary
       (LE.le.eventuallySubset fun ω ⟨hM, hg⟩ => ⟨hM, ?_⟩)
-    by_contra hOAux
-    simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_exists, not_le] at hOAux
-    refine hg ⟨fun β => ⟨(hM β).1, hOAux.1 β⟩, fun β => ⟨(hM β).2, ?_⟩⟩
+    by_contra hOmegaBounds
+    simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_exists, not_le] at hOmegaBounds
+    refine hg ⟨fun β => ⟨(hM β).1, hOmegaBounds.1 β⟩, fun β => ⟨(hM β).2, ?_⟩⟩
     have := Finset.single_le_sum (f := fun β => (ω β).2) (fun β _ => (hM β).2) (Finset.mem_univ β)
-    linarith [hOAux.2]
+    linarith [hOmegaBounds.2]
   · exact S.X.C.cell_mono_ae hMeasBoundary hMeasRegion Set.inter_subset_left.eventuallyLE
   · refine S.Z.G.scheme_sub_le_sum_pair fun t ht => (S.Z.L.le_lift t).trans (S.Z.L.mono ?_)
     refine S.X.C.cell_mono_ae (hMeasStrip.inter (measurable_set_coord_box2 _ _ _)) hMeasBoundary
@@ -109,7 +109,7 @@ theorem liftWeightBounds : scaleToSandwich := by
     change P.N ≤ ∑ β, (ω β).2
     nlinarith
   · exact (S.Z.L.lift_le _ hMeasBoundary).trans
-      (S.Z.G.sub_mono_on_support fun t ⟨ω, ⟨hOAux, hg⟩, hω⟩ _ => hO hOAux hg hω)
+      (S.Z.G.sub_mono_on_support fun t ⟨ω, ⟨hOmegaBounds, hg⟩, hω⟩ _ => hO hOmegaBounds hg hω)
   · intro w γ hw
     have hMeasRatioSet : MeasurableSet {ω : logT (CoordIndex dep) | γ * P.N ≤ ratio_scalar_descends 0 (fun β => w β.1.1) ω} :=
       measurableSet_le measurable_const (measurable_weightedSum _ _)
@@ -120,7 +120,7 @@ theorem liftWeightBounds : scaleToSandwich := by
     rw [hCellEq]
     refine (S.Z.L.lift_le _ ((hMeasRegion.inter hMeasRatioSet).union hMeasBoundary)).trans
       (S.Z.G.sub_mono_on_support fun t ⟨ω, ⟨hE, hg⟩, hω⟩ _ => ?_)
-    rcases hE with ⟨-, hγ⟩ | hOAux
+    rcases hE with ⟨-, hγ⟩ | hOmegaBounds
     · refine .inl ?_
       simp only [Set.mem_ofPred_eq, ratio_scalar_descends, Pi.zero_apply, NNReal.coe_zero, zero_mul, zero_add] at hγ
       have key : ∑ β, ((w β.1.1 : ℝ) * (ω β).2 - 3) ≤ ∑ β, (w β.1.1 : ℝ) * scaledCoord2 p t β :=
@@ -134,6 +134,6 @@ theorem liftWeightBounds : scaleToSandwich := by
       change _ ≤ weightedCoordSum p (fun l => (w l : ℝ)) t
       simp only [weightedCoordSum]
       nlinarith
-    · exact .inr (hO hOAux hg hω)
+    · exact .inr (hO hOmegaBounds hg hω)
 
 end ArithmeticCore.PrimeBounds

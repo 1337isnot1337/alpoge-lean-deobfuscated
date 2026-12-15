@@ -15,7 +15,7 @@ namespace ArithmeticCore.G
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm
 open AuxiliaryTheory.CoordinateModels (LatticeExpression ExponentVector InfiniteDepthScaling)
 
-section Estimates2
+section CoordinateDepths
 variable {ι : Type} (dep : ι → ℕ)
 
 abbrev SignedDigitExpansion : Type := CoordinateModels.WittPolynomials.CoordIndex dep
@@ -82,7 +82,7 @@ def S : Constraint ι V → LatticeExpression (StageDatum dep V)
 
 end InfiniteDepthScaling
 
-end Estimates2
+end CoordinateDepths
 
 section Mod
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} {p : ℕ} [Fact p.Prime] [NeZero p]

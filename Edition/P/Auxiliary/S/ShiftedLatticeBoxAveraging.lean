@@ -60,7 +60,7 @@ def boxCoord (h s : ℕ) (t : ℤ) : ℤ := (t + 2 * s) / (2 * h)
 
 variable {h s : ℕ}
 
-theorem boxCoord_mono (hh : 0 < h) {t t' : ℤ} (hTMul : t ≤ t') : boxCoord h s t ≤ boxCoord h s t' :=
+theorem boxCoord_mono (hh : 0 < h) {t t' : ℤ} (hTimeLe : t ≤ t') : boxCoord h s t ≤ boxCoord h s t' :=
   Int.ediv_le_ediv (by positivity) (by omega)
 
 theorem le_boxCoord_of_mul_le (hh : 0 < h) {t m : ℤ} (hm : 2 * (m * h) ≤ t) : m ≤ boxCoord h s t :=

@@ -54,10 +54,10 @@ theorem exists_enlarged_region_mass_le (dep : ι → ℕ) : ∃ C : ℝ, 0 ≤ C
   have tensorPowBinomTerm := (hUniformBound S.P.N (4 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ) S.N_pos (by positivity)
     (by linarith [card_mul_delta_le_hundredth S, S.N_pos])).2 τ c hτ.1 hτ.2
   have ratio : 4 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ / S.P.N = 4 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε := by
-    rw [S.ok.deltaEq, div_eq_iff S.N_pos.ne']
+    rw [S.ok.delta_eq_eps_mul_N, div_eq_iff S.N_pos.ne']
     ring
   rw [ratio] at tensorPowBinomTerm
-  have scaledSeq := mul_le_mul_of_nonneg_left tensorPowBinomTerm S.ok.r_pos.le
+  have hMulBound19 := mul_le_mul_of_nonneg_left tensorPowBinomTerm S.ok.r_pos.le
   have bound := mul_le_mul_of_nonneg_left (base_region_mass_le S)
     (show 0 ≤ C * (4 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.ε) by positivity)
   unfold weightedVolume
@@ -95,7 +95,7 @@ theorem exists_count_mul_dim_le_mass (dep : ι → ℕ) (C₀ : ℝ) : ∃ C : �
   have small : C * S.P.ε * S.X.relativeMass S.P ≤ C * 1 * S.X.relativeMass S.P := by gcongr; exact epsilon_le_one S
   have bound : weightedVolume S τ (c + Fintype.card (WittPolynomials.CoordIndex dep)) (S.P.N + Fintype.card (WittPolynomials.CoordIndex dep)) ≤ (2 + C) * S.X.relativeMass S.P := by
     linarith [weighted_volume_le_twice_bound S τ c']
-  have scaledSeq := mul_le_mul_of_nonneg_left bound (mul_nonneg (abs_nonneg C₀) hε.le)
+  have hMulBound19 := mul_le_mul_of_nonneg_left bound (mul_nonneg (abs_nonneg C₀) hε.le)
   unfold weightedVolume left_independent_input_proof AffineWeightedSystem.degreeScale at *
   rw [val_eq_dim] at count
   linarith
@@ -116,7 +116,7 @@ theorem partner_mono (t : WittPolynomials.CoordIndex dep → ℕ) {b b' : Submod
     S.partner t b ≤ S.partner t b' := vectorTimesRow_le_iff.2 fun v hvMemMap => vectorTimesRow_le_iff.1 le_rfl v (Submodule.map_mono h hvMemMap)
 
 theorem weighted_dual_mono (z : ι → ℤ) (T : Finset ι) {θ θ' : ℝ} (h : θ ≤ θ') : S.translatedWeightAnnihilator z T θ ≤ S.translatedWeightAnnihilator z T θ' := by
-  rw [AffineWeightedSystem.translatedWeightAnnihilator, AffineWeightedSystem.translatedWeightAnnihilator, ← S.h.dist.hMoveBound _ S.size_le_prime, ← S.h.dist.hMoveBound _ S.size_le_prime]
+  rw [AffineWeightedSystem.translatedWeightAnnihilator, AffineWeightedSystem.translatedWeightAnnihilator, ← S.h.dist.projMap2 _ S.size_le_prime, ← S.h.dist.projMap2 _ S.size_le_prime]
   exact Submodule.map_mono (Submodule.map_mono
     (MvPolynomial.restrictSupport_mono _ fun a (ha : _ ≤ θ) => ha.trans h))
 

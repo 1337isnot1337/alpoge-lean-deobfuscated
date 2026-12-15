@@ -34,8 +34,8 @@ private theorem exists_indep_prime_power_approx {Δ : Type} {Z : SampleDomain �
   have hpQ : p ^ n ≤ Q := by
     have : (p : ℝ) ^ n ≤ Q := le_trans (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hIndexJ)) hpn
     exact_mod_cast this
-  obtain ⟨E, hE, hEIndep, hpr⟩ := FiniteProbability.exists_subquotient_orderHom (m := p ^ n) hpQ hX hi
-  refine ⟨E, hE, hEIndep, le_trans (le_of_eq (TowerApproximation.prob_congr fun ω => ?_)) (hpr.trans ?_)⟩
+  obtain ⟨E, hE, hIndepPair17, hpr⟩ := FiniteProbability.exists_subquotient_orderHom (m := p ^ n) hpQ hX hi
+  refine ⟨E, hE, hIndepPair17, le_trans (le_of_eq (TowerApproximation.prob_congr fun ω => ?_)) (hpr.trans ?_)⟩
   · simp [project2, lift2]
   · push_cast
     exact ratio_le_inv_pow_five (by linarith) hpn
@@ -50,23 +50,23 @@ private theorem exists_eigen_shift_approximation {Γ : Type} {T : SampleDomain �
   have hTSymm := hT.symm
   obtain ⟨g, hXAction, hTFixed⟩ := exists_rename_add_independent (f := fun ω => ((S (T ω) : ℤ) : ZMod Q)) hX hTSymm
     (fun ω ω' h => by simp only [h])
-  obtain ⟨E₀, hEZero, hEIndep2, hProbLe⟩ := exists_indep_prime_power_approx hX hTSymm (by linarith) hm hQ
-  have hJEstimate : J⁻¹ ^ 5 ≤ J⁻¹ ^ 4 / 2 := by
+  obtain ⟨E₀, hNondegenerate10, hEIndep2, hMismatchBound4⟩ := exists_indep_prime_power_approx hX hTSymm (by linarith) hm hQ
+  have hInvPowLeHalf2 : J⁻¹ ^ 5 ≤ J⁻¹ ^ 4 / 2 := by
     have := twice_inv_fifth_le_half_inv_fourth hIndexJ
     have : 0 ≤ J⁻¹ ^ 5 := pow_nonneg (inv_nonneg.2 (by linarith)) 5
     linarith
   have hRenamedIndep : Indep (rename2 g E₀) T := hTFixed ▸ hEIndep2.rename2 g
-  obtain ⟨hWithin, hApproxSpec⟩ := TowerApproximation.nondegenerate_indep_sub (f := fun ω => ((S (T ω) : ℤ) : ZMod (p ^ n))) (hEZero.rename2 g) hRenamedIndep
+  obtain ⟨hApproxSpec5, hApproxSpec⟩ := TowerApproximation.nondegenerate_indep_sub (f := fun ω => ((S (T ω) : ℤ) : ZMod (p ^ n))) (hNondegenerate10.rename2 g) hRenamedIndep
     (fun ω ω' h => by simp only [h])
-  refine ⟨g, ⟨hTFixed, ?_⟩, _, hWithin, hApproxSpec, controlled_approx_of_same_point _ hWithin ?_, ?_⟩
+  refine ⟨g, ⟨hTFixed, ?_⟩, _, hApproxSpec5, hApproxSpec, controlled_approx_of_same_point _ hApproxSpec5 ?_, ?_⟩
   · rw [TowerApproximation.prob_eq_zero_of_impossible fun ω h => h (congrFun hXAction ω)]
     positivity
   · have hloc : Loc fun ω => E₀ ω ≠ project2 _ (lift2 X) ω :=
-      FiniteProbability.loc_comp_binary hEZero.1 (hX.1.of_determined fun ω ω' h => by simp [project2, lift2, h]) fun u v => u ≠ v
+      FiniteProbability.loc_comp_binary hNondegenerate10.1 (hX.1.of_determined fun ω ω' h => by simp [project2, lift2, h]) fun u v => u ≠ v
     have hRenamedLoc := prob_rename g hloc
     have wrap := shift_wraparound_prob_le (V := fun ω => S (T ω)) hX
       (TowerApproximation.indep_of_determined_right hTSymm fun ω ω' h => by simp only [h]) hS
-    refine (TowerApproximation.event_measure_le_add_of_imp_or (hRenamedLoc.trans_le hProbLe)
+    refine (TowerApproximation.event_measure_le_add_of_imp_or (hRenamedLoc.trans_le hMismatchBound4)
       (wrap.trans (ratio_le_inv_pow_five (by linarith) hQ))
       fun ω h₁ h₂ => ?_).trans (twice_inv_fifth_le_half_inv_fourth hIndexJ)
     simp only [not_not, rename2, Function.comp_apply] at h₁ h₂ ⊢
@@ -76,11 +76,11 @@ private theorem exists_eigen_shift_approximation {Γ : Type} {T : SampleDomain �
     rw [show (((X ω + ((S (T ω) : ℤ) : ZMod Q)).val : ℕ) : ℤ) = ((X ω).val : ℤ) + S (T ω) from h₂]
     push_cast
     ring
-  · have h₀ := controlled_approx_of_same_point E₀ hEZero (hProbLe.trans hJEstimate)
+  · have h₀ := controlled_approx_of_same_point E₀ hNondegenerate10 (hMismatchBound4.trans hInvPowLeHalf2)
     have hShiftEq : (fun ω => reduce2 p j ((fun ω => rename2 g E₀ ω - ((S (T ω) : ℤ) : ZMod (p ^ n))) ω) +
         ((S (T ω) : ℤ) : ZMod (p ^ j))) = rename2 g (reduce2 p j ∘ E₀) := funext fun ω => by
       simp only [reduce_eq_castHom hjn, map_sub, map_intCast, sub_add_cancel, rename2, Function.comp_apply]
-    rw [hShiftEq, ← hy g _ (hEZero.comp (balanced_reduce hjn)), _root_.dist_smul]
+    rw [hShiftEq, ← hy g _ (hNondegenerate10.comp (balanced_reduce hjn)), _root_.dist_smul]
     exact h₀
 
 private theorem scaled_approx_of_controlled_approx (ρ : ℝ≥0) (hX : Uniform2 X) (hjn : j ≤ n) (hIndexJ : 16 ≤ J) (hm : (p : ℝ) ^ n ≤ m)
@@ -106,10 +106,10 @@ private theorem upper_of_level_approximation (ρ : ℝ≥0) (hX : Uniform2 X) (h
       dist a (y.up n E) ≤ e) {q : LevelFunction W j} {b : ℝ} (hq : ApproxLe b y q) :
     approxShiftWithLevel X id (ρ • a) (fun E => ρ • q E) m J (ρ * (b + 2 * e)) := by
   intro Γ T S hT hS hB
-  obtain ⟨g, hg, E, hE, hEIndep, h₁, h₂⟩ := exists_eigen_shift_approximation hX hT hS hjn hIndexJ hm hQ hy controlled_approx_of_same_point
+  obtain ⟨g, hg, E, hE, hIndepPair17, h₁, h₂⟩ := exists_eigen_shift_approximation hX hT hS hjn hIndexJ hm hQ hy controlled_approx_of_same_point
   refine ⟨g, hg, ?_⟩
   have hind : Indep (reduce2 p j ∘ E) (project2 (p ^ j) (S ∘ T)) :=
-    TowerApproximation.indep_of_determined_left (TowerApproximation.indep_of_determined_right hEIndep fun ω ω' h => by simp [project2, h])
+    TowerApproximation.indep_of_determined_left (TowerApproximation.indep_of_determined_right hIndepPair17 fun ω ω' h => by simp [project2, h])
       fun ω ω' h => by simp [h]
   have hle := hq _ _ (TowerApproximation.nondegenerate_pair_linear_forms (hE.comp (balanced_reduce hjn)) hB hind)
   rw [smul_nnreal_comm W g ρ a, ← smul_box, ← smul_box, dist_smul_smul2]
@@ -124,35 +124,35 @@ private theorem upper_of_level_approximation (ρ : ℝ≥0) (hX : Uniform2 X) (h
           ((dist_box_le_left _ _ _).trans (dist_comm a _ ▸ h₁))
     _ = b + 2 * e := by ring
 
-private theorem scaled_comparison_of_controlled_approx (hIndependent : IndependentExtension) [W.IsDense] {l θ R ρ : ℝ≥0} {t : ℝ} (hN : CutParameters p n l θ R t J)
+private theorem scaled_comparison_of_controlled_approx (hIndependentExtension2 : IndependentExtension) [W.IsDense] {l θ R ρ : ℝ≥0} {t : ℝ} (hN : CutParameters p n l θ R t J)
     (hX : Uniform2 X) (hjn : j ≤ n) (hIndexJ : 16 ≤ J) (hm : (p : ℝ) ^ n ≤ m) (hQ : m * J ^ 5 ≤ Q)
     (controlled_approx_of_same_point : ∀ E : SampleDomain → ZMod (p ^ n), Uniform2 E → prob (fun ω => E ω ≠ project2 _ (lift2 X) ω) ≤ J⁻¹ ^ 4 / 2 →
-      dist a (y.up n E) ≤ e) {r : LevelFunction W j} {c : ℝ} (hr : Eqv r) (hrMap : Le r fun E => l • partitionValue W E)
+      dist a (y.up n E) ≤ e) {r : LevelFunction W j} {c : ℝ} (hr : Eqv r) (hLevelLe : Le r fun E => l • partitionValue W E)
     (hc : ApproxLe c r fun E => ρ • y E) : Lower X id (ρ • a) r (c + 2 * ρ * e + 1) := by
   intro E hE hDetermined
-  obtain ⟨E₁, hWithin, -, hApproxBound⟩ := exists_indep_prime_power_approx hX hDetermined.symm (by linarith) hm hQ
-  obtain ⟨h, hRenameSpec, hind⟩ := hIndependent (T := X) (Z := E) (E := E₁) hDetermined.symm hWithin.1
+  obtain ⟨E₁, hApproxSpec5, -, hApproxBound⟩ := exists_indep_prime_power_approx hX hDetermined.symm (by linarith) hm hQ
+  obtain ⟨h, hRenameSpec, hind⟩ := hIndependentExtension2 (T := X) (Z := E) (E := E₁) hDetermined.symm hApproxSpec5.1
   set E₀ := rename2 h E₁ with hShiftEq2
-  have hEZero : Uniform2 E₀ := hWithin.rename2 h
-  have hProbLe : prob (fun ω => E₀ ω ≠ project2 _ (lift2 X) ω) ≤ J⁻¹ ^ 5 := by
+  have hNondegenerate10 : Uniform2 E₀ := hApproxSpec5.rename2 h
+  have hMismatchBound4 : prob (fun ω => E₀ ω ≠ project2 _ (lift2 X) ω) ≤ J⁻¹ ^ 5 := by
     have hloc : Loc fun ω => E₁ ω ≠ project2 _ (lift2 X) ω :=
-      FiniteProbability.loc_comp_binary hWithin.1 (hX.1.of_determined fun ω ω' h => by simp [project2, lift2, h]) fun u v => u ≠ v
+      FiniteProbability.loc_comp_binary hApproxSpec5.1 (hX.1.of_determined fun ω ω' h => by simp [project2, lift2, h]) fun u v => u ≠ v
     refine le_trans (le_of_eq ?_) ((prob_rename h hloc).trans_le hApproxBound)
     refine TowerApproximation.prob_congr fun ω => ?_
     have hx : X (h.1.symm ω) = X ω := congrFun hRenameSpec ω
     simp only [hShiftEq2, rename2, Function.comp_apply, project2, lift2, hx]
-  have hJEstimate : J⁻¹ ^ 5 ≤ J⁻¹ ^ 4 / 2 := by
+  have hInvPowLeHalf2 : J⁻¹ ^ 5 ≤ J⁻¹ ^ 4 / 2 := by
     have := twice_inv_fifth_le_half_inv_fourth hIndexJ
     have : 0 ≤ J⁻¹ ^ 5 := pow_nonneg (inv_nonneg.2 (by linarith)) 5
     linarith
   set D := reduce2 p j ∘ E₀
-  have hD : Uniform2 D := hEZero.comp (balanced_reduce hjn)
-  have hEIndep : Indep E (pair2 E₀ X) := hind.symm
-  have hShiftByX := TowerApproximation.shift (f := fun ω => (((id (X ω)).val : ZMod (p ^ j)))) hE hEIndep
+  have hD : Uniform2 D := hNondegenerate10.comp (balanced_reduce hjn)
+  have hIndepPair17 : Indep E (pair2 E₀ X) := hind.symm
+  have hShiftByX := TowerApproximation.shift (f := fun ω => (((id (X ω)).val : ZMod (p ^ j)))) hE hIndepPair17
     fun ω ω' h => by simp only [Prod.mk.injEq] at h; simp [h.2]
-  have hShiftByD := TowerApproximation.shift (f := D) hE hEIndep fun ω ω' h => by simp only [Prod.mk.injEq] at h; simp [D, h.1]
+  have hShiftByD := TowerApproximation.shift (f := D) hE hIndepPair17 fun ω ω' h => by simp only [Prod.mk.injEq] at h; simp [D, h.1]
   have hPairValid : Uniform2 (pair2 E D) :=
-    TowerApproximation.nondegenerate_pair_linear_forms hE hD (TowerApproximation.indep_of_determined_right hEIndep fun ω ω' h => by
+    TowerApproximation.nondegenerate_pair_linear_forms hE hD (TowerApproximation.indep_of_determined_right hIndepPair17 fun ω ω' h => by
       simp only [Prod.mk.injEq] at h; simp [D, h.1])
   have hτ : (2 : ℝ) * J⁻¹ ^ 3 ≤ 1 / 2 := by
     have h1 : J⁻¹ ≤ 1 / 16 := by rw [one_div]; exact inv_anti₀ (by norm_num) hIndexJ
@@ -176,19 +176,19 @@ private theorem scaled_comparison_of_controlled_approx (hIndependent : Independe
       simp only [D, Function.comp_apply, heq, project2, lift2, reduce_eq_castHom hjn, map_intCast, id]
       push_cast
       rfl
-    refine (TowerApproximation.prob_mono pt).trans (hProbLe.trans ?_)
+    refine (TowerApproximation.prob_mono pt).trans (hMismatchBound4.trans ?_)
     · have h1 : J⁻¹ ≤ 1 / 16 := by rw [one_div]; exact inv_anti₀ (by norm_num) hIndexJ
       have h0 : 0 ≤ J⁻¹ := inv_nonneg.2 (by linarith)
       have : J⁻¹ ^ 5 = J⁻¹ ^ 3 * (J⁻¹ * J⁻¹) := by ring
       nlinarith [pow_nonneg h0 3, mul_nonneg h0 h0]
-  have hF := hContinuityBound.dist_le_of_le hr hrMap hShiftByX.1 hShiftByD.1 hMismatchLe
+  have hF := hContinuityBound.dist_le_of_le hr hLevelLe hShiftByX.1 hShiftByD.1 hMismatchLe
   have hl : (l : ℝ) * (4 * √(Real.binEntropy (2 * J⁻¹ ^ 3) + 2 * J⁻¹ ^ 3 * J)) ≤ 1 := by
     have := hN.conditionalEntropy_le_error_bound
     have : 0 ≤ (l : ℝ) * √(Real.binEntropy (2 * J⁻¹ ^ 3) + 2 * J⁻¹ ^ 3 * J) := by positivity
     nlinarith
   have ha : dist (ρ • a) (ρ • y D) ≤ ρ * e := by
     rw [dist_smul_smul2]
-    exact mul_le_mul_of_nonneg_left (controlled_approx_of_same_point E₀ hEZero (hProbLe.trans hJEstimate)) ρ.2
+    exact mul_le_mul_of_nonneg_left (controlled_approx_of_same_point E₀ hNondegenerate10 (hMismatchBound4.trans hInvPowLeHalf2)) ρ.2
   have hPairEstimate := hc E D hPairValid
   calc dist (r (fun ω => E ω + (((id (X ω)).val : ZMod (p ^ j)))) ⊞₂ ρ • a) (r E ⊞₂ ρ • a)
       ≤ dist (r (fun ω => E ω + (((id (X ω)).val : ZMod (p ^ j)))) ⊞₂ ρ • a)
@@ -208,12 +208,12 @@ private theorem scaled_comparison_of_controlled_approx (hIndependent : Independe
           ((dist_box_le_right _ _ _).trans (dist_comm (ρ • a) _ ▸ ha))
     _ = c + 2 * ρ * e + 1 := by ring
 
-theorem scaled_model_estimates (hIndependent : IndependentExtension) : ApproximationShiftBounds := by
+theorem scaled_model_estimates (hIndependentExtension2 : IndependentExtension) : ApproximationShiftBounds := by
   intro p _ _ W _ n j Q _ l θ R ρ t J m e X a y hN hjn hX2 hy hApprox controlled_approx_of_same_point
   have hIndexJ : 16 ≤ J := by obtain ⟨-, h4, hIndexJ⟩ := hN.partitionEntropy; nlinarith
   have hX : Uniform2 X := hX2.exists_uniform_multiplier_of_lifts
   obtain ⟨-, hQ, -⟩ := hX2.size
-  exact ⟨scaled_approx_of_controlled_approx ρ hX hjn hIndexJ hApprox hQ hy controlled_approx_of_same_point, fun r c hr hrMap hc => scaled_comparison_of_controlled_approx hIndependent hN hX hjn hIndexJ hApprox hQ controlled_approx_of_same_point hr hrMap hc,
+  exact ⟨scaled_approx_of_controlled_approx ρ hX hjn hIndexJ hApprox hQ hy controlled_approx_of_same_point, fun r c hr hLevelLe hc => scaled_comparison_of_controlled_approx hIndependentExtension2 hN hX hjn hIndexJ hApprox hQ controlled_approx_of_same_point hr hLevelLe hc,
     fun q b hq => upper_of_level_approximation ρ hX hjn hIndexJ hApprox hQ hy controlled_approx_of_same_point hq⟩
 
 end ArithmeticCore.E.PreliminaryApproximation

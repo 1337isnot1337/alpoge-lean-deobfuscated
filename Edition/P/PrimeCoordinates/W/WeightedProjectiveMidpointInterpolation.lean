@@ -158,11 +158,11 @@ theorem SlotIndex.cancels_projective_midpoints (h : SlotIndex B γ y) (hst : s �
 theorem indicator_midpoint_triple_extension {I : Set ℝ} (hI : γ = I.indicator Real.toNNReal) :
     IsProjectiveTripleExtension p fun v => coordinateSetoid B γ (Function.invFun (embed2 p) v) where
   of_equiv2 s s' h := by simpa only [invFun_projective_embedding] using opposite_projective_midpoints2 B hγ h
-  compat6 s := by
+  hPreservesExtremal s := by
     classical
     let T : Finset (OnePoint (ZMod p)) := {((0 : ZMod p) : OnePoint _), ((1 : ZMod p) : OnePoint _), OnePoint.infty}
     have card : T.card = 3 := Finset.card_eq_three.2 ⟨_, _, _, by simp, by simp, by simp, rfl⟩
-    have three := (B.B.mapIco I ⟨γ, hγ⟩ (congrFun hI)).residue_zero_iff_exists_nsmul B.mass T card s
+    have three := (B.B.indicator_profile I ⟨γ, hγ⟩ (congrFun hI)).residue_zero_iff_exists_nsmul B.mass T card s
     simp only [invFun_projective_embedding, midpoint_eq_of_admissible B hγ]
     rw [supportFiberLimit_map, ← three]
     congr 2

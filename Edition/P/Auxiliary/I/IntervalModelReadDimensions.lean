@@ -19,13 +19,13 @@ open SubmoduleModel.Sub
 
 variable {ι κ μ : Type} [Fintype ι] [Fintype κ] [Fintype μ]
 
-section projectiveGauge
+section NestedSubmodules
 variable {M : StrictMeasuredSystem.{0} ℚ} {A B : M.toSubmoduleModel.Sub Unit} (W : IntervalDimensionModel M A B) (hBA : B ≤ A)
 include hBA
 
 theorem dim_read_eq_rel {S : M.toSubmoduleModel.Sub μ} (hB : pow μ B ≤ S) (hA : S ≤ pow μ A) :
     FiniteRankModel.size2 (W.read μ S) = (M.rel S (pow μ B)).toReal := by
-  rw [FiniteRankModel.size2, ← W.read_bot, W.rel_read_eq μ S _ hB hA le_rfl (pow_mono hBA)]
+  rw [FiniteRankModel.size2, ← W.read_pow_bot, W.rel_read_eq μ S _ hB hA le_rfl (pow_mono hBA)]
 
 theorem read_map_vector_sup (v : μ → ℚ) {U : M.toSubmoduleModel.Sub Unit} (hU : U ≤ A) :
     W.read μ (mapVector v U ⊔ pow μ B) = mapVector v (W.read Unit (U ⊔ B)) := by
@@ -41,9 +41,9 @@ theorem read_sigma_sup (q : Matrix μ ι ℚ) {U : ι → M.toSubmoduleModel.Sub
   have hle : ∀ i, mapVector (fun m => q m i) (U i) ≤ pow μ A := fun i => (map_vector_le_pow3 _ _).trans (pow_mono (hU i))
   unfold span2
   induction (univ : Finset ι) using Finset.induction_on with
-  | empty => simpa using W.read_bot μ
+  | empty => simpa using W.read_pow_bot μ
   | insert i s hi ih =>
-    rw [Finset.sup_insert, Finset.sup_insert, sup_sup_distrib_right, W.read_sup μ _ _ le_sup_right
+    rw [Finset.sup_insert, Finset.sup_insert, sup_sup_distrib_right, W.read_inf μ _ _ le_sup_right
       (sup_le (hle i) (pow_mono hBA)) le_sup_right (sup_le (Finset.sup_le fun j _ => hle j) (pow_mono hBA)), ih,
       read_map_vector_sup W hBA _ (hU i)]
 
@@ -54,17 +54,17 @@ theorem read_inf_jump (p : Matrix κ μ ℚ) {K : κ → M.toSubmoduleModel.Sub 
     map_le_iff_le_comap3.1 ((map_pow_le _ B).trans ((pow_unit B).le.trans (hB k)))
   unfold importedIteratedJumpAckermannBound
   induction (univ : Finset κ) using Finset.induction_on with
-  | empty => simpa using W.read_top μ
+  | empty => simpa using W.read_pow_top μ
   | insert k s hk ih =>
     rw [Finset.inf_insert, Finset.inf_insert, inf_inf_distrib_left, W.read_inf_eq μ _ _
       (le_inf (pow_mono hBA) (hle k)) inf_le_left (le_inf (pow_mono hBA) (Finset.le_inf fun j _ => hle j))
       inf_le_left, ih]
     exact congrArg (· ⊓ _) (W.read_comap _ _ ((pow_unit B).le.trans (hB k)) ((hA k).trans (pow_unit A).ge))
-end projectiveGauge
+end NestedSubmodules
 
 def level2 {C ι : Type} (h : ℝ) (a : ι → C) : ι → Tag C := fun i => ⟨a i, h⟩
 
-section Compatible2
+section RelationData
 variable {C R : Type} {r : TaggedMatrixRank C R} (ρ : RankRealization r) {c₀ : C} {r₀ : R}
 
 theorem col_dominated_refl (u : C) : r.ColumnDominatedBy u u := fun _ _ _ _ => le_rfl
@@ -143,10 +143,10 @@ variable {ρ} (W : UnitIntervalModel ρ c₀ r₀)
 def commutant_bound_of_pow_sub (u : C) : W.N.Sub Unit := W.read Unit (ρ.U ⟨u, 0⟩ ⊔ ρ.K ⟨r₀, 0⟩)
 def nsmul_eq_zero_of_mem_kernel (τ : R) : W.N.Sub Unit := W.read Unit (ρ.U ⟨c₀, 0⟩ ⊓ ρ.K ⟨τ, 0⟩ ⊔ ρ.K ⟨r₀, 0⟩)
 
-theorem col_read_base_eq_top : commutant_bound_of_pow_sub W c₀ = ⊤ := by rw [commutant_bound_of_pow_sub, ← W.read_top Unit, pow_unit]
+theorem col_read_base_eq_top : commutant_bound_of_pow_sub W c₀ = ⊤ := by rw [commutant_bound_of_pow_sub, ← W.read_pow_top Unit, pow_unit]
 
 theorem row_read_base_eq_bot : nsmul_eq_zero_of_mem_kernel W r₀ = ⊥ :=
-  (congrArg _ ((sup_eq_right.2 inf_le_right).trans (pow_unit _).symm)).trans (W.read_bot Unit)
+  (congrArg _ ((sup_eq_right.2 inf_le_right).trans (pow_unit _).symm)).trans (W.read_pow_bot Unit)
 
 include ha hb in
 theorem dim_sigma_inf_jump_eq_rank :
@@ -179,6 +179,6 @@ theorem dim_jump_row_read_eq_rank [DecidableEq μ] : FiniteRankModel.size2 (M :=
     r.N (level2 0 fun _ => r₀) (level2 0 fun _ => c₀) (1 : Matrix μ μ ℚ) - r.N (level2 0 b) (level2 0 fun _ => c₀) p := by
   have h := dim_sigma_inf_jump_eq_rank (a := fun _ : μ => c₀) (fun _ => col_dominated_refl c₀) hb 1 p W
   rwa [col_read_base_eq_top, span_one, row_constraints_one_const2, pow_top, top_inf_eq, Matrix.mul_one] at h
-end Compatible2
+end RelationData
 
 end AuxiliaryTheory.PlanarValuation.ProductRank

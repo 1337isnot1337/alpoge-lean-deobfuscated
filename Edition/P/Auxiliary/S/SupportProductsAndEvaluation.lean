@@ -25,9 +25,9 @@ namespace SupportProducts
 open SubmoduleModel.Sub FiniteRankModel
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {k : ℕ} {𝒰 𝒰' : Set (M.Sub Unit)}
 
-theorem map_product_le_of_inf_le {U U' uDoublePrime : ℕ → M.Sub Unit} (hU : ∀ i j, U i ⊓ U' j ≤ uDoublePrime (i + j)) (e e' n : ℕ) :
+theorem map_product_le_of_inf_le {U U' targetSteps : ℕ → M.Sub Unit} (hU : ∀ i j, U i ⊓ U' j ≤ targetSteps (i + j)) (e e' n : ℕ) :
     ((productSub fun i : Fin e => U i).vectorTimesRow (productSub fun j : Fin e' => U' j)).map (convolveMatrix K e e' n) ≤
-      productSub fun r : Fin n => uDoublePrime r := by
+      productSub fun r : Fin n => targetSteps r := by
   rintro _ ⟨x, hx, rfl⟩
   obtain ⟨col, row⟩ := mem_vectorTimesRow_iff.1 hx
   refine (mem_sigmaTensor_iff _ _).2 fun r => ?_
@@ -61,7 +61,7 @@ theorem saturatedFamily_eq_comap_mul (D : Data2 M k) {d n m N : ℕ} (hm : m = m
 structure ProductCompatibility (𝒰 𝒰' : Set (M.Sub Unit)) (D D' D'' : Data2 M k) : Prop where
   prod : TensorDimMultiplicative2 𝒰 𝒰'
   word : ∀ v a, SubmoduleModel.Generated 𝒰 Unit ((D.z v).step a)
-  hSat : ∀ v a, SubmoduleModel.Generated 𝒰' Unit ((D'.z v).step a)
+  stepCondition : ∀ v a, SubmoduleModel.Generated 𝒰' Unit ((D'.z v).step a)
   g' : D'.g = D.g
   g'' : D''.g = D.g
   z : ∀ v, D''.z v = D.z v ⊞₂ D'.z v
@@ -80,10 +80,10 @@ theorem product_le_sections (d d' : ℕ) : ((D.product_le_sections (d + 1)).vect
     D''.product_le_sections (d + d' + 1) := by
   refine le_iInf (α := M.Sub _) fun v => ?_
   refine (map_mono2 _ (tensor_mono (iInf_le (α := M.Sub _) _ v) (iInf_le (α := M.Sub _) _ v))).trans ?_
-  rw [← h.prod.map_kronecker (word_of_coordinate_words fun _ => h.word v _) (word_of_coordinate_words fun _ => h.hSat v _), map_map2, h.g', h.g'',
+  rw [← h.prod.map_kronecker (word_of_coordinate_words fun _ => h.word v _) (word_of_coordinate_words fun _ => h.stepCondition v _), map_map2, h.g', h.g'',
     convolveMatrix_symPow_intertwine, ← map_map2]
   refine map_mono2 _ (map_product_le_of_inf_le (U := fun i => (D.z v).step (D.R v - i))
-    (U' := fun j => (D'.z v).step (D'.R v - j)) (uDoublePrime := fun r => (D''.z v).step (D''.R v - r)) (fun i j => ?_) ..)
+    (U' := fun j => (D'.z v).step (D'.R v - j)) (targetSteps := fun r => (D''.z v).step (D''.R v - r)) (fun i j => ?_) ..)
   rw [h.z, h.R]
   exact (Filtration2.inf_step_le_box_step_add ..).trans_eq (congrArg _ (by push_cast; ring))
 
@@ -93,9 +93,9 @@ theorem product_le_shiftSpan {d d' n n' : ℕ} (hn : d ≤ n) (hn' : d' ≤ n') 
     ((D.product_le_shiftSpan (d + 1) (n + 1)).vectorTimesRow (D'.product_le_shiftSpan (d' + 1) (n' + 1))).map (convolveMatrix K (n + 1) (n' + 1) (n + n' + 1)) ≤
       D''.product_le_shiftSpan (d + d' + 1) (n + n' + 1) := by
   have word := (D.word_saturatedFamily_and_sections h.word 0 (d + 1)).2
-  have hSat := (D'.word_saturatedFamily_and_sections h.hSat 0 (d' + 1)).2
-  refine map_le_iff_le_comap2.2 (h.prod.iSup_tensor_iSup_le (fun _ => word.map _) (fun _ => hSat.map _) fun i j => ?_)
-  rw [← map_le_iff_le_comap2, ← h.prod.map_kronecker word hSat, map_map2,
+  have stepCondition := (D'.word_saturatedFamily_and_sections h.stepCondition 0 (d' + 1)).2
+  refine map_le_iff_le_comap2.2 (h.prod.iSup_tensor_iSup_le (fun _ => word.map _) (fun _ => stepCondition.map _) fun i j => ?_)
+  rw [← map_le_iff_le_comap2, ← h.prod.map_kronecker word stepCondition, map_map2,
     convolveMatrix_mul_multMatrix_kronecker (by rw [natDegree_X_pow]; omega) (by rw [natDegree_X_pow]; omega), ← map_map2, ← pow_add]
   exact (map_mono2 _ (h.product_le_sections d d')).trans (le_iSup_of_le (α := M.Sub _) ⟨i + j, by omega⟩ le_rfl)
 
@@ -115,7 +115,7 @@ theorem eval2 {p : K × K} (hp : p ≠ 0) (d d' : ℕ) :
   rw [D.eval_generatedFamily_eq_diagonal _ hp, D'.eval_generatedFamily_eq_diagonal _ hp, D''.eval_generatedFamily_eq_diagonal _ hp]
   refine le_trans ?_ (map_mono2 _ (h.product_le_saturatedFamily d d' d d'))
   rw [map_map2, evalRow_mul_convolveMatrix, ← map_map2,
-    h.prod.map_kronecker (D.word_saturatedFamily_and_sections h.word _ _).1 (D'.word_saturatedFamily_and_sections h.hSat _ _).1]
+    h.prod.map_kronecker (D.word_saturatedFamily_and_sections h.word _ _).1 (D'.word_saturatedFamily_and_sections h.stepCondition _ _).1]
   exact fun y hy => mem_map_reindex.2 ⟨fun _ => y (), mem_vectorTimesRow_iff.2 ⟨fun _ => hy.1, fun _ => hy.2⟩, rfl⟩
 
 theorem exists_power_series_correction {p : K × K} (hp : p ≠ 0) (a b : ℝ) :

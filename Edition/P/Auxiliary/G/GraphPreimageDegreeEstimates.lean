@@ -72,13 +72,13 @@ theorem ker_graph_matrix_eq_graph (Λ : A.M.Sub κ) : nsmul_eq_zero_of_mem_kerne
 theorem dim_comap_red_sub_le_localDefect (d : DegreeTheory A) (hΛ : A.Generated Λ) (P : Nat.Primes) :
     FiniteRankModel.size2 (M := (A.res P).M) ((A.red P Λ).comap2 (intMatrixCast _ t)) - FiniteRankModel.size2 (M := A.M) (Λ.comap2 (intMatrixCast ℚ t)) ≤
       A.localDefect P (binomialRowFactor t) (blockSum2 ⊤ Λ) := by
-  obtain ⟨hle, hrel⟩ := A.composed_map_le P (binomialRowFactor t) (blockSum2 ⊤ Λ)
+  obtain ⟨hle, hrel⟩ := A.red_shift_bounds P (binomialRowFactor t) (blockSum2 ⊤ Λ)
   have image := ENNReal.toReal_mono (extendedLocalDefect_ne_top P (d.summable (binomialRowFactor t) _ (generated_direct_sum generated_top hΛ))) hrel
   have below := FiniteRankModel.dim_eq_map_add_ker (intMatrixCast ℚ (binomialRowFactor t)) (blockSum2 (⊤ : A.M.Sub ι) Λ)
   have above := FiniteRankModel.dim_eq_map_add_ker (intMatrixCast (algClosureZMod P) (binomialRowFactor t)) (A.red P (blockSum2 (⊤ : A.M.Sub ι) Λ))
   rw [FiniteRankModel.rel_toReal_eq_dim_sub hle, A.dim_red, ← localDefect_eq_toReal] at image
   rw [A.dim_red] at above
-  rw [← dim_graph_eq_dim_comap, ← dim_graph_eq_dim_comap, evalGraphClosure, evalGraphClosure, ← cast_graph_matrix, ← cast_graph_matrix, ← red_top P, ← A.composed_sum]
+  rw [← dim_graph_eq_dim_comap, ← dim_graph_eq_dim_comap, evalGraphClosure, evalGraphClosure, ← cast_graph_matrix, ← cast_graph_matrix, ← red_top P, ← A.red_add]
   linarith
 
 variable (d : DegreeTheory A) (ν : LocalPointData A)

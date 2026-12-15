@@ -124,7 +124,7 @@ structure FrobeniusData (x : PartitionPath BinaryIndex) (ξ : Fin c.q → ℝ) :
   nonneg : ∀ i, 0 ≤ ξ i
   eq : ∀ t, 0 < t → ∃ m, x t = c.Y m ∧ ∀ i : Fin c.q, m ≤ i.castSucc ↔ t ≤ ξ i
 
-variable {c} {x x' : PartitionPath BinaryIndex} {ξ combined : Fin c.q → ℝ}
+variable {c} {x x' : PartitionPath BinaryIndex} {ξ compositeMap : Fin c.q → ℝ}
 
 private theorem join_at_eq_of_pos (hx : IsAdmissible I x) {t : ℝ} (ht : 0 < t) : x.joinAt I t = x t := sup_eq_left.2 (hx.2.pos t ht)
 
@@ -178,10 +178,10 @@ theorem FrobeniusData.importedProjectiveLevelBound (h : c.FrobeniusData x ξ) (h
       rw [Set.mem_ofPred, join_at_eq_of_pos hx ht, hm, key, hi, Set.mem_Iic]
   rw [PartitionPath.importedProjectiveLevelBound, this, csSup_Iic]
 
-theorem FrobeniusData.quantileInner (h : c.FrobeniusData x ξ) (h' : c.FrobeniusData x' combined) (hx : IsAdmissible I x) (hx' : IsAdmissible I x') :
-    PartitionPath.quantileInner I x x' = ∑ i, ξ i * combined i * c.e i := by
+theorem FrobeniusData.quantileInner (h : c.FrobeniusData x ξ) (h' : c.FrobeniusData x' compositeMap) (hx : IsAdmissible I x) (hx' : IsAdmissible I x') :
+    PartitionPath.quantileInner I x x' = ∑ i, ξ i * compositeMap i * c.e i := by
   have := integral_eq_sum_of_antitone_grid (fun m => partitionEntropy I (c.Y m)) c.entropy_strict_anti.antitone
-    (fun s => x.importedProjectiveLevelBound I s * x'.importedProjectiveLevelBound I s) (fun i => ξ i * combined i) fun i s hs => by
+    (fun s => x.importedProjectiveLevelBound I s * x'.importedProjectiveLevelBound I s) (fun i => ξ i * compositeMap i) fun i s hs => by
       rw [h.importedProjectiveLevelBound hx i hs, h'.importedProjectiveLevelBound hx' i hs]
   rw [c.top, c.bot, partition_entropy_top] at this
   exact this
@@ -221,7 +221,7 @@ theorem FrobeniusData.positive_threshold_mem_breakpoints (h : c.FrobeniusData x 
 end PartitionChain
 
 theorem exists_common_chain_thresholds {x x' : PartitionPath BinaryIndex} (hx : IsAdmissible I x) (hx' : IsAdmissible I x') (hc : PartitionPath.Comparable3 I x x') :
-    ∃ (c : PartitionChain I) (ξ combined : Fin c.q → ℝ), c.FrobeniusData x ξ ∧ c.FrobeniusData x' combined := by
+    ∃ (c : PartitionChain I) (ξ compositeMap : Fin c.q → ℝ), c.FrobeniusData x ξ ∧ c.FrobeniusData x' compositeMap := by
   have hfin : ∀ {x : PartitionPath BinaryIndex}, IsAdmissible I x → (Set.range (x.joinAt I)).Finite := fun {x} hx =>
     (hx.2.finite.image (· ⊔ agreeOn I)).subset (by rintro _ ⟨t, rfl⟩; exact ⟨_, ⟨t, rfl⟩, rfl⟩)
   obtain ⟨c, hS⟩ := exists_chain_containing (I := I) ((hfin hx).union (hfin hx'))
@@ -230,7 +230,7 @@ theorem exists_common_chain_thresholds {x x' : PartitionPath BinaryIndex} (hx : 
       exacts [hx.comparable_self.2.2 s t, hc.2.2 s t, (hc.2.2 t s).symm, hx'.comparable_self.2.2 s t])
     (by rintro _ (⟨s, rfl⟩ | ⟨s, rfl⟩) <;> exact le_sup_right)
   obtain ⟨ξ, hξ⟩ := PartitionChain.exists_thresholds_of_chain_cover hx fun t => hS _ (.inl ⟨t, rfl⟩)
-  obtain ⟨combined, hImageSpec⟩ := PartitionChain.exists_thresholds_of_chain_cover hx' fun t => hS _ (.inr ⟨t, rfl⟩)
-  exact ⟨c, ξ, combined, hξ, hImageSpec⟩
+  obtain ⟨compositeMap, hImageSpec⟩ := PartitionChain.exists_thresholds_of_chain_cover hx' fun t => hS _ (.inr ⟨t, rfl⟩)
+  exact ⟨c, ξ, compositeMap, hξ, hImageSpec⟩
 
 end AuxiliaryTheory.PlanarValuation.PartitionModels

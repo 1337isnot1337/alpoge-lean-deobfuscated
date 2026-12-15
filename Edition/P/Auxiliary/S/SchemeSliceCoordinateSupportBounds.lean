@@ -13,7 +13,7 @@ open Finset
 noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.SchemeSliceEstimates
 
-section sumFamily
+section BinaryTensor
 variable {E : Type} [Fintype E] [DecidableEq E] {X : Bool ⊕ E → Type} [∀ v, Fintype (X v)] {T : (∀ v, X v) → ℚ}
 
 theorem log_support_card_nonneg (T : (∀ v, X v) → ℚ) (v : Bool ⊕ E) : 0 ≤ logFiberCard T v := Real.log_natCast_nonneg _
@@ -31,7 +31,7 @@ theorem le_log_support_card_of_injective {v : Bool ⊕ E} {α : Type} [Fintype �
     (h : ∀ a, ∃ x, T x ≠ 0 ∧ x v = f a) : Real.log (Fintype.card α) ≤ logFiberCard T v :=
   log_natCast_mono (card_le_card_of_injOn f (fun a _ => by simpa using h a) hf.injOn)
 
-end sumFamily
+end BinaryTensor
 
 variable {ρ κ : Type} [Fintype ρ] [Fintype κ] {I : Finset BinaryIndex} {E : Finset ℝ} {j n : ℕ}
   {s : Scheme2 BinaryIndex ρ κ} {τ : SchemeVertex E → κ ⊕ ρ → ℕ}

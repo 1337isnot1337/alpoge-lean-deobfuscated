@@ -38,11 +38,11 @@ def importedHeightGapProof (X L : EquivariantFiltrationPair a) : ℝ :=
   dist (((p : ℝ≥0) + 1) • X.coordinateSetoid OnePoint.infty) ((2 : ℝ≥0) • L.coordinateSetoid OnePoint.infty)
 structure IsExtremalWitness (X P : EquivariantFiltrationPair a) : Prop where
   compat : Compatible3 X P
-  compat6 : P.IsExtremal
+  hPreservesExtremal : P.IsExtremal
   eq : X.S = importedHeightGapProof X P
 end EquivariantFiltrationPair
 
-section Applications
+section Branching
 omit [Infinite K] [CharP K p] [PerfectRing K p]
 theorem invFun_projective_embedding (s : OnePoint (ZMod p)) : Function.invFun (embed2 (K := K) p) (embed2 p s) = s :=
   Function.leftInverse_invFun (embed2 p).injective s
@@ -66,7 +66,7 @@ private theorem opposite_family_on_projective_image {z : OnePoint (ZMod p) → M
 private theorem EquivariantFiltrationPair.opposite_projective_coordinates (X : EquivariantFiltrationPair a) : EqualNormOppositeFamily (Finset.univ.map (embed2 p))
     (fun v => X.coordinateSetoid (Function.invFun (embed2 p) v)) (norm2 (X.coordinateSetoid OnePoint.infty)) :=
   opposite_family_on_projective_image (fun _ _ h => X.opposite_projective_midpoints h) fun s => X.norm_coordinate_eq s _
-end Applications
+end Branching
 theorem projectiveStarNorm_eq_norm (z : OnePoint (ZMod p) → M.F) :
     projectiveStarNorm z = norm2 (projectiveLimit p (Finset.univ.map (embed2 p)) fun v => z (Function.invFun (embed2 p) v)) := (norm_projective_limit_eq_fiber p _ _ _).symm
 theorem projectiveStarNorm_map (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel) (h : ∀ A : M.Sub Unit, FiniteRankModel.size2 (M := N) (φ.app Unit A) = FiniteRankModel.size2 A)
@@ -265,7 +265,7 @@ theorem IsExtremalWitness.of_affine_compatible {d : EquivariantDimensionMap a b}
     (hP : d.AffineCompatible P P') : IsExtremalWitness X' P' := by
   have hN : N.mass2 = 1 := (mass_eq_of_dimensionMap d.toDimensionPreservingMap).trans hM
   obtain ⟨hc, hip⟩ := hX.realizations_compatible hP h.compat
-  have hu := h.compat6.of_affine_compatible hM hP
+  have hu := h.hPreservesExtremal.of_affine_compatible hM hP
   have hg : importedHeightGapProof X' P' = importedHeightGapProof X P := (sq_eq_sq₀ dist_nonneg dist_nonneg).1 <| by
     change importedHeightGapProof X' P' ^ 2 = importedHeightGapProof X P ^ 2
     rw [scaled_coordinate_dist_sq hc, scaled_coordinate_dist_sq h.compat, hip, hX.1, hP.1, EquivariantDimensionMap.toFiltration3, EquivariantDimensionMap.toFiltration3, norm_toFiltration, norm_toFiltration]

@@ -31,7 +31,7 @@ structure Spec (X : EquivariantFiltrationPair a) (lo : ℝ) where
   supp : ∀ᵐ x ∂n, x ∈ Icc lo (p * lo)
   J : Integral a n
   base : ∀ {φ}, IsAdmissibleExtension n φ → Compatible3 (J.I φ) X
-  compat6 : (J.I fun _ => 1).IsExtremal
+  hPreservesExtremal : (J.I fun _ => 1).IsExtremal
   lower : ∀ t ≤ p * lo, Le (t.toNNReal • X) (J.I (exists_power_series_correction p t))
   upper : ∀ t, lo ≤ t → Le (J.I (exists_power_series_correction p t)) ((p * t).toNNReal • X)
 
@@ -75,7 +75,7 @@ theorem ControlData.nonempty_spec_of_dense_restrictions [IsAlgClosed K] (hM : M.
            supp := hsupp
            J := J
            base := fun hφ => hIntegralEquiv X (fun t => R.base t trivial) _ hφ
-           compat6 := hP.congr hM (eqv_symm h₁)
+           hPreservesExtremal := hP.congr hM (eqv_symm h₁)
            lower := fun t h => by simpa only [min_eq_left h] using (R.lower t trivial).congr (eqv_refl _) (hQ t)
            upper := fun t h => (R.upper t trivial h).congr (hQ t) (eqv_refl _) }⟩
 

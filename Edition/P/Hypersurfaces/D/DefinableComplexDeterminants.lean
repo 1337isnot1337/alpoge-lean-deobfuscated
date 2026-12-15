@@ -24,7 +24,7 @@ theorem det_eq_sum_vandermonde_div {p : ℕ} (M : Fin p × Fin p → ℂ) : (Mat
   rw [e]
   refine (detRowAlternating.toMultilinearMap.map_sum _).trans (Finset.sum_congr rfl fun s _ => ?_)
   exact detRowAlternating.toMultilinearMap.map_smul_univ _ _
-theorem lift2 (t a : ℂ) : t = a⁻¹ ↔ a * t = 1 ∨ a = 0 ∧ t = 0 := by
+theorem eq_inv_iff_mul_eq_one_or_both_zero (t a : ℂ) : t = a⁻¹ ↔ a * t = 1 ∨ a = 0 ∧ t = 0 := by
   by_cases h : a = 0
   · simp [h]
   · simp only [h, false_and, or_false]

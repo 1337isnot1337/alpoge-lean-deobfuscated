@@ -18,7 +18,7 @@ open scoped NNReal BigOperators
 
 namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
 
-section HeightBounds
+section FiniteFields
 open AuxiliaryTheory.PrimeCoordinates MetricCone
 variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} (p : ℕ) [Fact p.Prime] [CharP K p] [PerfectRing K p]
 
@@ -93,7 +93,7 @@ theorem triple_norm_swap_first_two (x y z : TriBits M) : MetricCone.norm2 (degre
   BinaryProjectiveTriple.fiber_norm_swap_zero_one (by simp) (by simp) (by simp) _
 theorem triple_norm_swap_last_two (x y z : TriBits M) : MetricCone.norm2 (degree_blockSum_ge p x y z) = MetricCone.norm2 (degree_blockSum_ge p x z y) :=
   BinaryProjectiveTriple.fiber_norm_swap_one_infty (by simp) (by simp) (by simp) _
-end HeightBounds
+end FiniteFields
 
 open AuxiliaryTheory.PrimeCoordinates MetricCone in
 theorem four_vertex_triple_norm_inequality {K : Type} [Field K] [Infinite K] [CharP K 2] [PerfectRing K 2] {M : FiniteRankModel.{0} K} (hM : M.mass2 = 1)

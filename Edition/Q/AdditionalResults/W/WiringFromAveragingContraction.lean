@@ -71,17 +71,17 @@ lemma routing_of_averaging_contraction {H : Type} [Fintype H] [AddCommGroup H] {
     obtain ⟨C, ih⟩ := ih
     refine ⟨5 / 4 * C + 10 * card H * (D + 1) ^ 2, fun J _ loc S => ?_⟩
     obtain ⟨γ, hγ⟩ : ∃ γ : H → ℕ, ∀ u, #{j | S j ∧ loc j = u} = γ u := ⟨_, fun _ => rfl⟩
-    let slot2 : J → Option (Fin D) := fun j =>
+    let shiftIndex : J → Option (Fin D) := fun j =>
       if S j then some ⟨growthRate (fun i => S i ∧ loc i = loc j) j % D, Nat.mod_lt _ hD⟩ else none
-    let shiftedLoc := fun j => loc j + (slot2 j).elim 0 g
+    let shiftedLoc := fun j => loc j + (shiftIndex j).elim 0 g
     obtain ⟨μ, hμ⟩ : ∃ μ : ℝ, μ = (∑ u, (γ u : ℝ)) / card H := ⟨_, rfl⟩
-    have hMuPos2 : 0 ≤ μ := by rw [hμ]; positivity
-    obtain ⟨pos, mv, a1, a2, a3, hMulLeftLe, hMulRightLe⟩ := ih J shiftedLoc fun j =>
+    have hMuNonneg : 0 ≤ μ := by rw [hμ]; positivity
+    obtain ⟨pos, mv, a1, a2, a3, hMulLeftLe, hHeightMul⟩ := ih J shiftedLoc fun j =>
       S j ∧ ⌈μ⌉₊ + D ≤ growthRate (fun i => S i ∧ shiftedLoc i = shiftedLoc j) j
-    have b1 : ∀ u p, (#{j | loc j = u ∧ slot2 j = some p} : ℝ) ≤ γ u / D + 1 := fun u p => by
-      have k : ∀ j, loc j = u ∧ slot2 j = some p → (S j ∧ loc j = u) ∧ growthRate (fun i => S i ∧ loc i = u) j % D = p := by
-        rintro j ⟨rfl, h⟩; simpa [slot2, Fin.ext_iff] using h
-      have := card_le_card_of_injOn (s := {j | loc j = u ∧ slot2 j = some p}) (t := range (γ u / D + 1))
+    have hShiftIndexCountLe : ∀ u p, (#{j | loc j = u ∧ shiftIndex j = some p} : ℝ) ≤ γ u / D + 1 := fun u p => by
+      have k : ∀ j, loc j = u ∧ shiftIndex j = some p → (S j ∧ loc j = u) ∧ growthRate (fun i => S i ∧ loc i = u) j % D = p := by
+        rintro j ⟨rfl, h⟩; simpa [shiftIndex, Fin.ext_iff] using h
+      have := card_le_card_of_injOn (s := {j | loc j = u ∧ shiftIndex j = some p}) (t := range (γ u / D + 1))
         (fun j => growthRate (fun i => S i ∧ loc i = u) j / D) (fun j hj => by
           have := growth_rate_lt_card (S := fun i => S i ∧ loc i = u) (k j (by simpa using hj)).1
           simpa [Nat.lt_succ_iff] using Nat.div_le_div_right (this.le.trans_eq (by convert hγ u)))
@@ -90,14 +90,14 @@ lemma routing_of_averaging_contraction {H : Type} [Fintype H] [AddCommGroup H] {
           exact eq_of_growth_rate_eq (S := fun i => S i ∧ loc i = u) a.1 b.1 (Nat.ext_div_mod e (a.2.trans b.2.symm))
       refine (Nat.cast_le.2 this).trans ?_
       simpa using Nat.cast_div_le
-    have b2 : ∀ v, (#{j | S j ∧ shiftedLoc j = v} : ℝ) ≤ (∑ p, (γ (v - g p) : ℝ)) / D + D := fun v => by
-      refine le_trans ?_ ((sum_le_sum fun p (_ : p ∈ univ) => b1 (v - g p) p).trans_eq (by
+    have hShiftedCountLe : ∀ v, (#{j | S j ∧ shiftedLoc j = v} : ℝ) ≤ (∑ p, (γ (v - g p) : ℝ)) / D + D := fun v => by
+      refine le_trans ?_ ((sum_le_sum fun p (_ : p ∈ univ) => hShiftIndexCountLe (v - g p) p).trans_eq (by
         simp [sum_add_distrib, sum_div]))
       rw [← Nat.cast_sum, Nat.cast_le]
       refine le_trans (card_le_card fun j hj => ?_) card_biUnion_le
       obtain ⟨h, rfl⟩ : S j ∧ shiftedLoc j = v := by simpa using hj
-      simp [shiftedLoc, slot2, h]
-    have first_index_card_le_two_pow_T : ∑ v, (#{j | (S j ∧ ⌈μ⌉₊ + D ≤ growthRate (fun i => S i ∧ shiftedLoc i = shiftedLoc j) j) ∧ shiftedLoc j = v} : ℝ) ^ 2 ≤
+      simp [shiftedLoc, shiftIndex, h]
+    have hExcessCountSqSumLe : ∑ v, (#{j | (S j ∧ ⌈μ⌉₊ + D ≤ growthRate (fun i => S i ∧ shiftedLoc i = shiftedLoc j) j) ∧ shiftedLoc j = v} : ℝ) ^ 2 ≤
         9 / 16 * ∑ v, (γ v : ℝ) ^ 2 := by
       refine (sum_le_sum fun v _ => ?_).trans (hg _)
       have := card_le_card_of_injOn (s := {j | (S j ∧ ⌈μ⌉₊ + D ≤ growthRate (fun i => S i ∧ shiftedLoc i = shiftedLoc j) j) ∧
@@ -110,31 +110,31 @@ lemma routing_of_averaging_contraction {H : Type} [Fintype H] [AddCommGroup H] {
       generalize #{j | (S j ∧ ⌈μ⌉₊ + D ≤ growthRate (fun i => S i ∧ shiftedLoc i = shiftedLoc j) j) ∧ shiftedLoc j = v} = t at this
       rcases t.eq_zero_or_pos with rfl | h
       · simpa using sq_nonneg _
-      have : ((t + (⌈μ⌉₊ + D) : ℕ) : ℝ) ≤ _ := (Nat.cast_le.2 (by omega)).trans (b2 v)
+      have : ((t + (⌈μ⌉₊ + D) : ℕ) : ℝ) ≤ _ := (Nat.cast_le.2 (by omega)).trans (hShiftedCountLe v)
       have := Nat.le_ceil μ
       rw [← hμ]; push_cast at *
       exact pow_le_pow_left₀ t.cast_nonneg (by linarith) 2
-    have first_construction_cost_le_size : card H * μ ^ 2 ≤ ∑ v, (γ v : ℝ) ^ 2 := by
+    have hCardMulMuSqLe : card H * μ ^ 2 ≤ ∑ v, (γ v : ℝ) ^ 2 := by
       rw [hμ, div_pow, ← mul_div_assoc, div_le_iff₀ (by positivity)]
       exact (mul_le_mul_of_nonneg_left sq_sum_le_card_mul_sum_sq H0.le).trans_eq (by rw [card_univ]; ring)
-    have hSqIneq : ∀ x y z w : ℝ, 0 ≤ x → x ≤ y + z + w → x ^ 2 ≤ 10 * y ^ 2 + 10 * z ^ 2 + 5 / 4 * w ^ 2 :=
+    have hSqLeWeightedSum : ∀ x y z w : ℝ, 0 ≤ x → x ≤ y + z + w → x ^ 2 ≤ 10 * y ^ 2 + 10 * z ^ 2 + 5 / 4 * w ^ 2 :=
       fun x y z w h h' => (pow_le_pow_left₀ h h' 2).trans (by
         nlinarith [sq_nonneg (y - z), sq_nonneg (4 * (y + z) - w)])
     have hQZero2 : 0 ≤ ∑ v, (γ v : ℝ) ^ 2 := by positivity
     simp only [hγ]
-    refine ⟨fun i => i.casesOn loc pos, fun i => i.casesOn slot2 mv, rfl, ?_, fun j hj =>
-      (a3 j fun h => hj h.1).trans (by simp [shiftedLoc, slot2, hj]), ?_, fun v => ?_⟩
+    refine ⟨fun i => i.casesOn loc pos, fun i => i.casesOn shiftIndex mv, rfl, ?_, fun j hj =>
+      (a3 j fun h => hj h.1).trans (by simp [shiftedLoc, shiftIndex, hj]), ?_, fun v => ?_⟩
     · rintro (_ | i) j
       exacts [congrFun a1 j, a2 i j]
     · simp only [Fin.sum_univ_succ]
-      refine (mul_le_mul_of_nonneg_left (sum_le_sum fun u _ => sum_le_sum fun p _ => hSqIneq _ (γ u / D) 1
+      refine (mul_le_mul_of_nonneg_left (sum_le_sum fun u _ => sum_le_sum fun p _ => hSqLeWeightedSum _ (γ u / D) 1
         (∑ i : Fin m, (#{j | pos i j = u ∧ mv i j = some p} : ℝ)) (add_nonneg (Nat.cast_nonneg _)
-        (sum_nonneg fun _ _ => Nat.cast_nonneg _)) (add_le_add (b1 u p) le_rfl)) D_one_pos.le).trans ?_
+        (sum_nonneg fun _ _ => Nat.cast_nonneg _)) (add_le_add (hShiftIndexCountLe u p) le_rfl)) D_one_pos.le).trans ?_
       simp only [sum_add_distrib, ← mul_sum, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, div_pow,
         ← sum_div]
       rw [mul_add, mul_add, show (D:ℝ) * (10 * (D * ((∑ v, (γ v : ℝ) ^ 2) / D ^ 2))) = 10 * ∑ v, (γ v : ℝ) ^ 2 by
         field_simp]
-      have := hMulLeftLe.trans (add_le_add_left (mul_le_mul_of_nonneg_left ((le_of_eq (by congr!)).trans first_index_card_le_two_pow_T) (by norm_num)) _)
+      have := hMulLeftLe.trans (add_le_add_left (mul_le_mul_of_nonneg_left ((le_of_eq (by congr!)).trans hExcessCountSqSumLe) (by norm_num)) _)
       nlinarith [mul_pos H0 D_one_pos]
     · have := card_le_card_of_injOn (s := {j | S j ∧ shiftedLoc j = v ∧ growthRate (fun i => S i ∧ shiftedLoc i = v) j < ⌈μ⌉₊ + D})
         (t := range (⌈μ⌉₊ + D)) (growthRate fun i => S i ∧ shiftedLoc i = v) (fun j hj => mem_range.2 (mem_filter.1 hj).2.2.2)
@@ -150,13 +150,13 @@ lemma routing_of_averaging_contraction {H : Type} [Fintype H] [AddCommGroup H] {
         · exact .inr ⟨⟨hj.1, e⟩, hj.2⟩
         · obtain rfl : shiftedLoc j = v := (this fun h => e h.2).symm.trans hj.2
           exact .inl ⟨hj.1, rfl, not_le.1 e⟩
-      have k2 := mul_le_mul_of_nonneg_left (hSqIneq _ μ (D + 1) _ (Nat.cast_nonneg _) (((Nat.cast_le (α := ℝ)).2 k).trans (by
-        rw [Nat.cast_add, Nat.cast_add]; exact add_le_add_left (by linarith [Nat.ceil_lt_add_one hMuPos2]) _))) H0.le
-      have hLower8 := (hMulRightLe v).trans (add_le_add_left (mul_le_mul_of_nonneg_left ((le_of_eq (by congr!)).trans first_index_card_le_two_pow_T)
+      have hScaledSqBound := mul_le_mul_of_nonneg_left (hSqLeWeightedSum _ μ (D + 1) _ (Nat.cast_nonneg _) (((Nat.cast_le (α := ℝ)).2 k).trans (by
+        rw [Nat.cast_add, Nat.cast_add]; exact add_le_add_left (by linarith [Nat.ceil_lt_add_one hMuNonneg]) _))) H0.le
+      have hPointwiseBound := (hHeightMul v).trans (add_le_add_left (mul_le_mul_of_nonneg_left ((le_of_eq (by congr!)).trans hExcessCountSqSumLe)
         (by positivity)) _)
-      replace hLower8 := (le_of_eq (by congr!) : card H * (#{j | (S j ∧ ⌈μ⌉₊ + D ≤
-        growthRate (fun i => S i ∧ shiftedLoc i = shiftedLoc j) j) ∧ pos m j = v} : ℝ) ^ 2 ≤ _).trans hLower8
-      refine k2.trans ?_
+      replace hPointwiseBound := (le_of_eq (by congr!) : card H * (#{j | (S j ∧ ⌈μ⌉₊ + D ≤
+        growthRate (fun i => S i ∧ shiftedLoc i = shiftedLoc j) j) ∧ pos m j = v} : ℝ) ^ 2 ≤ _).trans hPointwiseBound
+      refine hScaledSqBound.trans ?_
       rw [pow_succ _ m]
       nlinarith
 
@@ -168,7 +168,7 @@ theorem wiring_construction : ExistsBoundedCongestionRouting := by
     have e : ∀ v w : BinaryVector k, v - w = v + w := fun v w => funext fun i => CharTwo.sub_eq_add ..
     simp only [e]; convert hg f <;> simp) m
   refine ⟨g, m, ⌈C⌉₊, fun J _ loc => ?_⟩
-  obtain ⟨pos, mv, a1, a2, -, hMulLeftLe, hMulRightLe⟩ := hC J loc fun _ => True
+  obtain ⟨pos, mv, a1, a2, -, hMulLeftLe, hHeightMul⟩ := hC J loc fun _ => True
   have := Nat.le_ceil C
   rw [lt_div_iff₀' (by positivity)] at hm
   have hQZero2 : 0 ≤ ∑ u, (#{j | loc j = u} : ℝ) ^ 2 := by positivity
@@ -178,6 +178,6 @@ theorem wiring_construction : ExistsBoundedCongestionRouting := by
     have : 0 ≤ 4 ^ a * ∑ u, ∑ p, (∑ i : Fin m, (#{j | pos i j = u ∧ mv i j = some p} : ℝ)) ^ 2 := by positivity
     push_cast at b ⊢; linarith
   · have b : 2 ^ k * (#{j | pos m j = v} : ℝ) ^ 2 ≤
-      (40 + 2 ^ k * (45 / 64) ^ m) * ∑ u, (#{j | loc j = u} : ℝ) ^ 2 + C := by convert hMulRightLe v <;> simp
+      (40 + 2 ^ k * (45 / 64) ^ m) * ∑ u, (#{j | loc j = u} : ℝ) ^ 2 + C := by convert hHeightMul v <;> simp
     push_cast; nlinarith
 end Wiring2

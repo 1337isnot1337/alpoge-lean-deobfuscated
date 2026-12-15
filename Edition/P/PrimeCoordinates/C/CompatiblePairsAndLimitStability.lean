@@ -32,8 +32,8 @@ theorem continuous_toFiltration {G : Type} [Group G] (a : GroupAction2 G M) (g :
 theorem exists_filtration_ultralimit {v : CoordSpace p} {φ : CoordDual p} (hφ : IsAdmissibleForm p φ) (h : φ v ≠ 0) :
     ∃ g : finitaryGL p, ∀ X : EquivariantFiltrationPair a, X.F v = a.toFiltration3 g (X.f 0) ∧ X.H φ = a.toFiltration3 g (X.h 0) := by
   obtain ⟨g, hWitness, hg⟩ := exists_gl_map_basis_and_normalized_dual hφ h
-  refine ⟨g, fun X => ⟨by rw [X.actionEqLeft g _ (e_ne_zero2 0), hWitness], ?_⟩⟩
-  rw [X.actionEq g _ (admissible_coordForm 0), ← X.H_smul_weight _ φ (inv_ne_zero h), ← hg]
+  refine ⟨g, fun X => ⟨by rw [X.F_equivariant g _ (e_ne_zero2 0), hWitness], ?_⟩⟩
+  rw [X.G_equivariant g _ (admissible_coordForm 0), ← X.H_smul_weight _ φ (inv_ne_zero h), ← hg]
 
 theorem coordForm_e_ne_zero (i : ℕ) : coordForm2 p i (e p i) ≠ 0 := by simp
 theorem isOpposite_f_h (X : EquivariantFiltrationPair a) (i : ℕ) : Filtration2.IsOpposite (X.f i) (X.h i) := X.filtration_compatible (admissible_coordForm i) (coordForm_e_ne_zero i)

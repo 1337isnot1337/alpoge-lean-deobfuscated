@@ -1,5 +1,5 @@
 /- Reading edition
-Counts the product index as 3|G₁||G|, preserves level bounds under permuted lifts, and
+Counts the product index as 3|G1||G|, preserves level bounds under permuted lifts, and
 converts the group-product step into a transfer with potential factor 192λ + 24.
 -/
 
@@ -27,33 +27,33 @@ lemma card_productIndex (G₁ G : Type) [Fintype G₁] [Fintype G] : card (produ
   simp [productMultiplicity]
   ring
 
-private lemma levelIndex_permuted {D Q X X' H : Type} [Fintype X] [Fintype X'] [Fintype H] {hSymm s : ℕ}
-    {π' : D → Equiv.Perm X'} (h : LevelIndex hSymm s π') (ε : X' × H ≃ X) {pm : Q → H → Equiv.Perm X'} (fl : Q → Equiv.Perm H)
-    (hpPow : ∀ q u, pm q u = 1 ∨ ∃ i, pm q u = π' i) : LevelIndex (card H * hSymm) s fun q => fiberPerm ε (pm q) (fl q) := by
-  obtain ⟨Y, _, e, hSymCompat, comm⟩ := h
+private lemma levelIndex_permuted {D Q X X' H : Type} [Fintype X] [Fintype X'] [Fintype H] {level4 s : ℕ}
+    {π' : D → Equiv.Perm X'} (h : LevelIndex level4 s π') (ε : X' × H ≃ X) {pm : Q → H → Equiv.Perm X'} (fl : Q → Equiv.Perm H)
+    (hPowPos7 : ∀ q u, pm q u = 1 ∨ ∃ i, pm q u = π' i) : LevelIndex (card H * level4) s fun q => fiberPerm ε (pm q) (fl q) := by
+  obtain ⟨Y, _, e, hCardLe31, comm⟩ := h
   refine ⟨H × Y, inferInstance, ((Equiv.prodAssoc ..).trans
     ((Equiv.prodComm ..).trans (e.prodCongr (.refl _)))).trans ε, ?_, fun q => ?_⟩
   · rw [Fintype.card_prod]
-    exact Nat.mul_le_mul_left _ hSymCompat
+    exact Nat.mul_le_mul_left _ hCardLe31
   · have mem : ∀ u, pm q u ∈ fiberTranslationCentralizer e := fun u => by
-      rcases hpPow q u with h | ⟨i, h⟩ <;> rw [h]
+      rcases hPowPos7 q u with h | ⟨i, h⟩ <;> rw [h]
       exacts [one_mem _, comm i]
     choose σ v hWitness using fun u => mem_fiberTranslationCentralizer_iff.1 (mem u)
     exact mem_fiberTranslationCentralizer_iff.2 ⟨fun y => (fl q y.1, σ y.1 y.2), fun y => v y.1 y.2, fun y w => by simp [hWitness]⟩
 
-private lemma potential_product_le {x d h c t lam : ℕ} {g y Ψ auxMap Φ hXBound : ℝ} (hΨ : 0 ≤ Ψ) (hh : h ≤ 4 * d) (hx : x ≤ hXBound)
-    (hy0 : 0 ≤ y) (hy : y ≤ hXBound) (hΦ : x * d * Ψ ≤ Φ) (ht : 6 * c ≤ t)
-    (hTransform2 : g * auxMap ≤ (16 * lam + 2) * h * Ψ + c * x + c * y) :
-    x * (3 * g) * auxMap ≤ (192 * lam + 24) * Φ + t * hXBound ^ 2 := by
+private lemma potential_product_le {x d h c t lam : ℕ} {g y Ψ leftMap Φ realBound : ℝ} (hΨ : 0 ≤ Ψ) (hh : h ≤ 4 * d) (hx : x ≤ realBound)
+    (hy0 : 0 ≤ y) (hy : y ≤ realBound) (hΦ : x * d * Ψ ≤ Φ) (ht : 6 * c ≤ t)
+    (hProductBound22 : g * leftMap ≤ (16 * lam + 2) * h * Ψ + c * x + c * y) :
+    x * (3 * g) * leftMap ≤ (192 * lam + 24) * Φ + t * realBound ^ 2 := by
   have hh' : (h : ℝ) ≤ 4 * d := by exact_mod_cast hh
   have ht' : (6 * c : ℝ) ≤ t := by exact_mod_cast ht
-  have hX : 0 ≤ hXBound := hy0.trans hy
-  calc x * (3 * g) * auxMap = 3 * x * (g * auxMap) := by ring
+  have hX : 0 ≤ realBound := hy0.trans hy
+  calc x * (3 * g) * leftMap = 3 * x * (g * leftMap) := by ring
     _ ≤ 3 * x * ((16 * lam + 2) * h * Ψ + c * x +           c * y) := by gcongr
-    _ ≤ 3 * x * ((16 * lam + 2) * (4 * d) * Ψ + c           * hXBound + c * hXBound) := by gcongr
-    _ = (192 * lam + 24) * (x * d * Ψ) + 6 * c * (x         * hXBound) := by ring
-    _ ≤ (192 * lam + 24) * Φ + t * (hXBound * hXBound) := by gcongr
-    _ = (192 * lam + 24) * Φ + t * hXBound ^ 2 := by ring
+    _ ≤ 3 * x * ((16 * lam + 2) * (4 * d) * Ψ + c           * realBound + c * realBound) := by gcongr
+    _ = (192 * lam + 24) * (x * d * Ψ) + 6 * c * (x         * realBound) := by ring
+    _ ≤ (192 * lam + 24) * Φ + t * (realBound * realBound) := by gcongr
+    _ = (192 * lam + 24) * Φ + t * realBound ^ 2 := by ring
 
 lemma exists_product_transfer (D : Type) {G₁ G : Type} [Fintype D] [Fintype G₁] [Fintype G] [Nonempty G₁] [Nonempty G]
     {k lam β ld : ℕ} (hk : 2 ^ k ≤ 4 * card D) (port : D × Bool ↪ BinaryVector k) {f₁ : G₁ → Equiv.Perm (BinaryVector k)}
@@ -63,7 +63,7 @@ lemma exists_product_transfer (D : Type) {G₁ G : Type} [Fintype D] [Fintype G�
   obtain ⟨c', h⟩ := product_step D fl port hR c
   obtain ⟨t, hc, hd, h1⟩ : ∃ t, 6 * c' ≤ t ∧ 4 * card D ≤ t ∧ 1 ≤ t :=
     ⟨6 * c' + 4 * card D + 1, by omega, by omega, by omega⟩
-  refine ⟨t, Module.finrank (ZMod 2) (BinaryVector k), fun 𝒜 nR N K hSymm s B hXBound Φ ok hy hLiftAux sd hΦ H => ?_⟩
+  refine ⟨t, Module.finrank (ZMod 2) (BinaryVector k), fun 𝒜 nR N K level4 s B realBound Φ ok hy hLiftAux sd hΦ H => ?_⟩
   obtain ⟨X, _, _, π, Ψ, hPsi, sym, state, hStateAux⟩ := H
   obtain ⟨X', _, _, π', ε, v, lift, sym'⟩ := unfold sym (sd.levelBound_of_le (by omega))
   have hXB : card X ≤ B := by exact_mod_cast hPsi.trans sd.nodes
@@ -75,12 +75,12 @@ lemma exists_product_transfer (D : Type) {G₁ G : Type} [Fintype D] [Fintype G�
     calc c' * (B + card X + 𝒜.σ₁) ≤ c' * (6 * B) := Nat.mul_le_mul_left _ (by omega)
       _ = 6 * c' * B := by ring
       _ ≤ t * B := Nat.mul_le_mul_right _ hc
-  obtain ⟨pm, hProjection, auxMap, hpPow, state', hStatePrimeAux⟩ := h 𝒜 X X' π π' ε v nR N K B Ψ lift ok (by omega)
+  obtain ⟨pm, hProjection, leftMap, hPowPos7, state', hStatePrimeAux⟩ := h 𝒜 X X' π π' ε v nR N K B Ψ lift ok (by omega)
     (hh _ _ _ (hy _ (Nat.le_add_right _ _) (by omega))) state (sd.load_of_le (by omega)) (hStateAux.trans hΦ)
     sd.index_le (sd.size_le_of_le (le_trans (Nat.mul_le_mul_left _ (Nat.le_add_right _ _)) count) (by omega))
   have hCardEqTwoPow : card (BinaryVector k) = 2 ^ k := by simp
-  obtain ⟨Y, _, e, hSymCompat, comm⟩ := levelIndex_permuted sym' ε hProjection hpPow
-  refine ⟨X, _, ‹_›, _, auxMap, by rwa [one_mul], ⟨Y, _, e, hSymCompat.trans (Nat.mul_le_mul_right _ (by omega)), comm⟩,
+  obtain ⟨Y, _, e, hCardLe31, comm⟩ := levelIndex_permuted sym' ε hProjection hPowPos7
+  refine ⟨X, _, ‹_›, _, leftMap, by rwa [one_mul], ⟨Y, _, e, hCardLe31.trans (Nat.mul_le_mul_right _ (by omega)), comm⟩,
     state'.mono (by omega) (by gcongr; omega) (Nat.add_le_add_left count _) (Nat.mul_le_mul_right _ (by omega))
       le_rfl, ?_⟩
   rw [card_productIndex]

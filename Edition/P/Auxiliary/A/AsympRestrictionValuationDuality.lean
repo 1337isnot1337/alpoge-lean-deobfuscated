@@ -136,23 +136,23 @@ theorem exists_separating_functional {A A' : Type} [Fintype A] [Fintype A'] {S :
   have h2 : Real.exp η * φ (ofFunction T) ≤ 1 * φ (ofFunction S) := H _ (.inl rfl)
   nlinarith
 
-theorem exists_tensorValuation_of_point {φ : FiniteTensor ℚ V → ℝ} (hφ : SubFamily φ) (hCongr3 : ∀ S T : FiniteTensor ℚ V, AsympRestricts O S.f T.f → φ S ≤ φ T) :
+theorem exists_tensorValuation_of_point {φ : FiniteTensor ℚ V → ℝ} (hφ : SubFamily φ) (hMod3 : ∀ S T : FiniteTensor ℚ V, AsympRestricts O S.f T.f → φ S ≤ φ T) :
     ∃ F : TensorValuation V, F.AsympMonotone O ∧ ∀ x : LabeledTensor V, F.val x = Real.log (φ (ofFunction (push x.y x.T))) := by
   obtain ⟨F, hF⟩ := TensorValuation.exists_of_log_valuation hφ
   refine ⟨F, fun {V'} _ _ _ _ _ _ S T y _ _ hS _ h => ?_, hF⟩
   rcases isEmpty_or_nonempty V' with hV | hV
-  · rw [F.zero_of_forall S y fun v => isEmptyElim v, F.zero_of_forall T y fun v => isEmptyElim v]
+  · rw [F.preservesRelation2 S y fun v => isEmptyElim v, F.preservesRelation2 T y fun v => isEmptyElim v]
   obtain ⟨t, ht⟩ := Function.ne_iff.1 (push_ne_zero hS y)
   rw [hF, hF]
-  exact Real.log_le_log (one_pos.trans_le (hφ.one_le_height _ t ht)) (hCongr3 _ _ (h.push y))
+  exact Real.log_le_log (one_pos.trans_le (hφ.one_le_height _ t ht)) (hMod3 _ _ (h.push y))
 
 theorem asympRestricts_of_forall_val_le {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (hT : Integral T) (h0 : T ≠ 0)
     (h : ∀ F : TensorValuation V, F.AsympMonotone O → F.val (mkLabeled S id) ≤ F.val (mkLabeled T id)) : AsympRestricts O S T := by
   by_contra hcon
   have hIdBound := push_ne_zero h0 (id : V → V)
-  obtain ⟨φ, hφ, hlt, hCongr3⟩ := exists_separating_functional (O := O) (S := push id S) (hT.push id) hIdBound fun H =>
+  obtain ⟨φ, hφ, hlt, hMod3⟩ := exists_separating_functional (O := O) (S := push id S) (hT.push id) hIdBound fun H =>
     hcon ((H.trans_ratRestricts hT (TensorValuationExtension.push_id_restricts T)).ratRestricts_trans hT (TensorValuationExtension.restricts_push_id S))
-  obtain ⟨F, hF, hFProp⟩ := exists_tensorValuation_of_point hφ hCongr3
+  obtain ⟨F, hF, hFProp⟩ := exists_tensorValuation_of_point hφ hMod3
   obtain ⟨t, ht⟩ := Function.ne_iff.1 hIdBound
   have hle := h F hF
   rw [hFProp, hFProp] at hle

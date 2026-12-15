@@ -38,7 +38,7 @@ theorem exists_uniform_vanishing_polynomial (l M : ℕ) : ∃ D : ℕ, ∀ {σ �
   | succ l ih =>
     obtain ⟨D, hD⟩ := ih (8 * (2 * M + 1) ^ 2)
     refine ⟨2 * M + D, fun {σ α k} _ _ {w rk T} hT P N s hP hl hN hs hM => ?_⟩
-    obtain ⟨H, U, P₁, r, hH, hEigen, hSplitU, hSplitP, hmul⟩ := split w hP hN hs hM
+    obtain ⟨H, U, P₁, r, hH, hPEq, hSplitU, hSplitP, hmul⟩ := split w hP hN hs hM
     have hd : P₁ ∣ P := ⟨U, by rw [hSplitU, mul_comm]⟩
     have hP₁ : P₁ ≠ 0 := by rintro rfl; simp at hSplitU; exact hP hSplitU
     have hN₁ := hN.of_dvd3 hP hd
@@ -51,9 +51,9 @@ theorem exists_uniform_vanishing_polynomial (l M : ℕ) : ∃ D : ℕ, ∀ {σ �
         _ ≤ M * (2 * (s - (s - 1) / 2)) := Nat.mul_le_mul_left _ (by omega)
         _ = _ := by ring
     obtain ⟨R, N', s', hR, hRadius, hRatio, hs'', hMCast, hDet⟩ :=
-      elim hT.hPos6 hT.rank_injective hP₁ hPQ hl₁ hQl hN₁ hQN hs' hM'
-    obtain ⟨H', hHReal, hMulVec, hRest2⟩ := hD hT R N' s' hR hRadius hRatio hs'' hMCast
-    refine ⟨H * H', mul_ne_zero hH hHReal, hEigen.mul hMulVec, fun τ ht hc h => ?_⟩
+      elim hT.weight_pos2 hT.rank_injective hP₁ hPQ hl₁ hQl hN₁ hQN hs' hM'
+    obtain ⟨H', hHReal, hMulVec, hRest⟩ := hD hT R N' s' hR hRadius hRatio hs'' hMCast
+    refine ⟨H * H', mul_ne_zero hH hHReal, hPEq.mul hMulVec, fun τ ht hc h => ?_⟩
     rw [map_mul, map_mul]
     by_cases hU : constantCoeff (τ U) = 0
     · obtain ⟨G, hG⟩ := hSplitP
@@ -62,6 +62,6 @@ theorem exists_uniform_vanishing_polynomial (l M : ℕ) : ∃ D : ℕ, ∀ {σ �
       rw [eq_zero_of_pow_eq_zero this, zero_mul]
     · rw [hSplitU, map_mul] at h
       have h₁ := h.of_const_mul_error hU
-      rw [hRest2 τ ht hc (hDet τ ht (h₁.mono (by omega)) (hQ τ hc s h₁)), mul_zero]
+      rw [hRest τ ht hc (hDet τ ht (h₁.mono (by omega)) (hQ τ hc s h₁)), mul_zero]
 
 end WittAuxiliary

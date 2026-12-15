@@ -134,7 +134,7 @@ theorem exists_isometric_half_strip (hγ : ∀ s t, G.d (γ s) (γ t) = |s - t|)
 
 theorem dist_sq_barycenter_le {ι : Type} [Fintype ι] (F : TensorValuation P) (f : EuclideanPlane → P) (H : Set EuclideanPlane) (hH : Convex ℝ H)
     (hf : ∀ p ∈ H, ∀ q ∈ H, F.d (f p) (f q) = dist p q) (A : ι → EuclideanPlane) (hA : ∀ i, A i ∈ H) (l : ι → ℝ)
-    (hl : ∀ i, 0 ≤ l i) (hLamBound2 : ∑ i, l i = 1) (p : P) :
+    (hl : ∀ i, 0 ≤ l i) (hOneLe23 : ∑ i, l i = 1) (p : P) :
     F.d p (f (∑ j, l j • A j)) ^ 2 ≤ ∑ i, l i * (F.d p (f (A i)) ^ 2 - dist (∑ j, l j • A j) (A i) ^ 2) := by
   set w := ∑ j, l j • A j with hw
   have hconv : ConvexOn ℝ H fun u => F.d (f u) p ^ 2 - dist u w ^ 2 := by
@@ -148,7 +148,7 @@ theorem dist_sq_barycenter_le {ι : Type} [Fintype ι] (F : TensorValuation P) (
     rw [hf _ hu _ hV] at hComparison5
     simp only [smul_eq_mul, dist_sq_affine_combination]
     linarith
-  have hj := hconv.map_sum_le (t := univ) (fun i _ => hl i) hLamBound2 fun i _ => hA i
+  have hj := hconv.map_sum_le (t := univ) (fun i _ => hl i) hOneLe23 fun i _ => hA i
   simp only [← hw, dist_self, smul_eq_mul] at hj
   simpa only [F.d_comm p, dist_comm w, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, sub_zero] using hj
 

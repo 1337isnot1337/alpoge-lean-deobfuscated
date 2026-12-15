@@ -13,7 +13,7 @@ public import P.Auxiliary.C.ConeInvarianceUnderSeparatedShears
 open Filter Topology Asymptotics MeasureTheory
 open scoped NNReal BigOperators
 
-namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.ConeLimitData
+namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm.Interlacing
 open Function (update update_of_ne)
 
 variable {R : GrowthScale} {σ : Type} [Fintype σ] {m : ℕ}
@@ -60,11 +60,11 @@ theorem separation_of_intermediate_pair {u : ℕ → ℕ} {z : σ → ℕ → �
     (h2 : ∀ᶠ i in (R.U : Filter ℕ), z γ i + Real.log (u i) + 5 * Real.log (R.J i) ≤ z α i) (l : Fin m) :
     TranscendenceBasisAlgSize R u (Sum.elim z fun k : Fin m × Fin 2 => intermediatePairScales R (z γ) k.2) (.inl α) (.inr (l, 0)) (.inr (l, 1))
       (.inl γ) where
-  hNeP := Sum.inl_ne_inr
-  hNeQ := Sum.inl_ne_inr
-  hAlphaNeGamma := Sum.inl_injective.ne hNonzero
-  hpq2 := by simp
-  hGamma3 := Sum.inr_ne_inl
+  alpha_ne_p := Sum.inl_ne_inr
+  alpha_ne_q := Sum.inl_ne_inr
+  alpha_ne_gamma := Sum.inl_injective.ne hNonzero
+  p_ne_q := by simp
+  q_ne_gamma := Sum.inr_ne_inl
   pair := by
     filter_upwards [h1, eventually_log_J_nonneg] with i h₁ h₂
     change z γ i + 3 * Real.log (R.J i) = z γ i + Real.log (R.J i) + 2 * Real.log (R.J i) ∧
@@ -76,4 +76,4 @@ theorem separation_of_intermediate_pair {u : ℕ → ℕ} {z : σ → ℕ → �
     linarith
   low := Eventually.of_forall fun _ => le_rfl
 
-end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ConeLimitData
+end AuxiliaryTheory.EffectiveMixedShimuraModelForm.Interlacing

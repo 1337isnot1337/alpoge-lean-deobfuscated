@@ -100,7 +100,7 @@ theorem assemble_rule_expression_bounds : certificateListBounds_of_components :=
             rw [List.sum_map_mul_left, (hR T h.valid2 r hr).1]
             ring
     _ = c * 3 * (T.rules.map fun r => atomCount (r.K T.o)).sum := List.sum_map_mul_left ..
-    _ ≤ c * 3 * m := Nat.mul_le_mul_left _ (h.valid2.size.trans h.hkLeM2)
+    _ ≤ c * 3 * m := Nat.mul_le_mul_left _ (h.valid2.size.trans h.k_le_m)
     _ = 21 * m ^ 3 := by simp only [c]; ring
     _ ≤ 35 * m ^ 3 := Nat.mul_le_mul_right _ (by norm_num)
   refine ⟨fun x hx => ⟨hPrelimValid x hx, (List.le_sum_of_mem (List.mem_map_of_mem hx)).trans hAtomCountSumLe⟩,

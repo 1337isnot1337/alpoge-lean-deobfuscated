@@ -29,11 +29,11 @@ structure EquivariantAsymptoticLimit (a : GroupAction2 Γ M) (V : ℕ → M.F) w
   hU : (U : Filter ℕ) ≤ atTop
   inducedMap : FiniteRankModel.DimensionPreservingMap M N
   low : (ℕ → M.F) → N.F
-  mapPair : ∀ x y, IsAdmissibleExtension V x → IsAdmissibleExtension V y → dist (low x) (low y) = exists_ultrafilter_limit U fun d => asymptoticDist (V d) (x d) (y d)
-  graph_eq_low : ∀ u, inducedMap.toFiltration3 u = low fun d => u ⊞₂ V d
+  hDist15 : ∀ x y, IsAdmissibleExtension V x → IsAdmissibleExtension V y → dist (low x) (low y) = exists_ultrafilter_limit U fun d => asymptoticDist (V d) (x d) (y d)
+  graphSpec : ∀ u, inducedMap.toFiltration3 u = low fun d => u ⊞₂ V d
   b : GroupAction2 Γ N
-  mapAction : ∀ g x, IsAdmissibleExtension V x → b.toFiltration3 g (low x) = low fun d => a.toFiltration3 g (x d)
-  mapSubmoduleAction : ∀ g (ι : Type) [Fintype ι] (S : M.Sub ι), (b.hom g).app ι (inducedMap.inducedMap ι S) = inducedMap.inducedMap ι ((a.hom g).app ι S)
+  hLowerMap : ∀ g x, IsAdmissibleExtension V x → b.toFiltration3 g (low x) = low fun d => a.toFiltration3 g (x d)
+  hHomApp : ∀ g (ι : Type) [Fintype ι] (S : M.Sub ι), (b.hom g).app ι (inducedMap.inducedMap ι S) = inducedMap.inducedMap ι ((a.hom g).app ι S)
   bot : ∀ (C : Finset (OnePoint (ZMod p))) (z : OnePoint (ZMod p) → M.F) s,
     (∀ᶠ d in atTop, pairing2 (V d) (fibreInterp p C z s) ≤ ∑ v ∈ C, pairing2 (V d) (z v)) →
     inducedMap.toFiltration3 (fibreInterp p C z s) = fibreInterp p C (fun v => inducedMap.toFiltration3 (z v)) s
@@ -63,11 +63,11 @@ theorem exists_equivariant_asymptotic_limit (hM : M.mass2 = 1) (a : GroupAction2
     hU := h𝒰
     inducedMap := U.pushforward2 inducedMap
     low := fun x => U.ultralimitFiltration fun d => (inducedMap d).toFiltration3 (x d) ⊞₂ V' d
-    mapPair := fun x y hx hy => ?_
-    graph_eq_low := fun u => ?_
+    hDist15 := fun x y hx hy => ?_
+    graphSpec := fun u => ?_
     b := AsymptoticFiltrationGeometry.ofF B
-    mapAction := fun g x hx => ?_
-    mapSubmoduleAction := fun g ι _ S => (hB g ι _).trans (U.class_eq_of_eventually_eq ((hUltraAll g).mono fun d hd => hd ι S))
+    hLowerMap := fun g x hx => ?_
+    hHomApp := fun g ι _ S => (hB g ι _).trans (U.class_eq_of_eventually_eq ((hUltraAll g).mono fun d hd => hd ι S))
     bot := fun C z s hz => AsymptoticFiltrationGeometry.fiberInterp_ultralimit_of_eventually C z s U inducedMap (h𝒰 (hz.mono fun d hd => bot d C z s hd)) }⟩
   · refine (ultrafilterLimit_eq_of_tendsto ?_).symm
     simpa only [AsymptoticFiltrationGeometry.dist_low_eq_of_additivity (segmentPoint _)] using (U.latticeUltraproduct Unit).tendsto_to_dist_low (hx.uniformly_approximable_translates segmentPoint h𝒰) (hy.uniformly_approximable_translates segmentPoint h𝒰)
@@ -101,7 +101,7 @@ private theorem tendsto_to_dist_low {x y : ℕ → M.F} (hx : IsAdmissibleExtens
     Tendsto (fun d => asymptoticDist (V d) (x d) (y d)) T.U (𝓝 (dist (T.low x) (T.low y))) := by
   obtain ⟨C, hC⟩ := hx.exists_bounded_dist
   obtain ⟨D, hD⟩ := hy.exists_bounded_dist
-  rw [T.mapPair x y hx hy]
+  rw [T.hDist15 x y hx hy]
   refine tendsto_ultrafilterLimit_of_bounded (C := C + D) _ (T.hU ((hC.and hD).mono fun d hd => ?_))
   rw [abs_of_nonneg (asymptotic_dist_nonneg _ _ _)]
   linarith [asymptotic_dist_le_dist (V d) (x d) (y d), dist_triangle_right (x d) (y d) (V d), hd.1, hd.2]
@@ -115,9 +115,9 @@ private theorem limit_le_of_eventually_le {f g : ℕ → ℝ} {r s : ℝ} (h : T
 theorem low_congr {x y : ℕ → M.F} (h : IsAdmissibleExtension V x) (e : ∀ᶠ d in atTop, x d = y d) : T.low x = T.low y :=
   dist_eq_zero.1 <| T.limit_eq_of_eventually_const (T.tendsto_to_dist_low h (h.congr e)) <| e.mono fun d hd =>
     le_antisymm (by simpa only [hd, dist_self] using asymptotic_dist_le_dist (V d) (y d) (y d)) (asymptotic_dist_nonneg _ _ _)
-theorem low_base : T.low V = 0 := by simpa only [zero_box, FiniteRankModel.DimensionPreservingMap.transfer_zero] using (T.graph_eq_low 0).symm
+theorem low_base : T.low V = 0 := by simpa only [zero_box, FiniteRankModel.DimensionPreservingMap.transfer_zero] using (T.graphSpec 0).symm
 theorem transfer_equivariant (g : Γ) (u : M.F) : T.b.toFiltration3 g (T.inducedMap.toFiltration3 u) = T.inducedMap.toFiltration3 (a.toFiltration3 g u) :=
-  Filtration2.ext (funext fun c => T.mapSubmoduleAction g Unit (u.step c))
+  Filtration2.ext (funext fun c => T.hHomApp g Unit (u.step c))
 
 private theorem tendsto_dist_to_norm_low {x : ℕ → M.F} (h : IsAdmissibleExtension V x) :
     Tendsto (fun d => dist (x d) (V d)) T.U (𝓝 (norm2 (T.low x))) := by
@@ -129,7 +129,7 @@ theorem norm_low_of_eventual_dist_eq {x : ℕ → M.F} (h : IsAdmissibleExtensio
 private theorem tendsto_polarization_to_gram_low {x : ℕ → M.F} (hx : IsAdmissibleExtension V x) (u : M.F) :
     Tendsto (fun d => (dist (x d) (V d) ^ 2 + norm2 u ^ 2 - asymptoticDist (V d) (x d) (u ⊞₂ V d) ^ 2) / 2) T.U
       (𝓝 (pairing2 (T.low x) (T.inducedMap.toFiltration3 u))) := by
-  rw [pairing2, FiniteRankModel.DimensionPreservingMap.normOf_transfer, T.graph_eq_low]
+  rw [pairing2, FiniteRankModel.DimensionPreservingMap.normOf_transfer, T.graphSpec]
   exact ((((T.tendsto_dist_to_norm_low hx).pow 2).add_const _).sub ((T.tendsto_to_dist_low hx (admissible_constant_translate V u)).pow 2)).div_const 2
 
 theorem le_gram_low_transfer {x : ℕ → M.F} (hx : IsAdmissibleExtension V x) (u : M.F) {r : ℝ}
@@ -145,7 +145,7 @@ theorem first_moment_low_of_eventual_sub_eq {x : ℕ → M.F} (h : IsAdmissibleE
 theorem transfer_dist_box_of_additivity {u u' : M.F} (h : ∀ᶠ d in atTop, pairing2 (V d) (u ⊞₂ u') = pairing2 (V d) u + pairing2 (V d) u') :
     dist (T.inducedMap.toFiltration3 u) (T.inducedMap.toFiltration3 u') = dist u u' ∧ T.inducedMap.toFiltration3 (u ⊞₂ u') = T.inducedMap.toFiltration3 u ⊞₂ T.inducedMap.toFiltration3 u' := by
   have iso : dist (T.inducedMap.toFiltration3 u) (T.inducedMap.toFiltration3 u') = dist u u' := by
-    rw [T.graph_eq_low, T.graph_eq_low]
+    rw [T.graphSpec, T.graphSpec]
     exact T.limit_eq_of_eventually_const (T.tendsto_to_dist_low (admissible_constant_translate V u) (admissible_constant_translate V u')) (h.mono fun _ => AsymptoticFiltrationGeometry.asymptoticDist_box_eq_of_gram_add)
   exact ⟨iso, Filtration2.map_box_of_dist_eq2 _ _ _ iso⟩
 theorem transfer_smul2 (c : ℝ≥0) (u : M.F) : T.inducedMap.toFiltration3 (c • u) = c • T.inducedMap.toFiltration3 u := T.inducedMap.transfer_smul c u
@@ -181,7 +181,7 @@ theorem low_box_of_eventual_box_eq {x y z : ℕ → M.F} (hx : IsAdmissibleExten
 theorem low_box_transfer {x : ℕ → M.F} {u : M.F} (hx : IsAdmissibleExtension V x) (hz : IsAdmissibleExtension V fun d => x d ⊞₂ u)
     (h : ∀ᶠ d in atTop, pairing2 (V d) (x d ⊞₂ u) = pairing2 (V d) (x d) + pairing2 (V d) u) :
     T.low x ⊞₂ T.inducedMap.toFiltration3 u = T.low fun d => x d ⊞₂ u := by
-  rw [T.graph_eq_low]
+  rw [T.graphSpec]
   refine T.low_box_of_eventual_box_eq hx (admissible_constant_translate V u) hz (h.mono fun d hd => ?_)
   have e : x d ⊞₂ (u ⊞₂ V d) = x d ⊞₂ u ⊞₂ V d := by
     simpa only [MetricCone.zero_smul2, box_zero, zero_add, one_smul] using box_translates_of_additivity (V d) (x d) u hd 0 1

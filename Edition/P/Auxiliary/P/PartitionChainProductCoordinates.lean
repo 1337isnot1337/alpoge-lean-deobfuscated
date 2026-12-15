@@ -182,16 +182,16 @@ theorem append_coordinates_eq_iff (ω ω' : (∀ i, Fin (n i)) × ∀ i, Fin (n'
   generalize finSumFinEquiv.symm i = p
   cases p <;> exact Iff.rfl
 
-theorem coordinate_mul_eqv_append (j : ℕ) (ξ : Fin q → ℝ) (combined : Fin q' → ℝ) :
-    ((productConfig n j ξ).mul (productConfig n' j combined)).Eqv ((productConfig (exists_pow_eval_lower_bound n n') j (exists_pow_eval_lower_bound ξ combined)).comap2 (appendCoordinatesEquiv n n')) := by
-  have h₁ := (coordinate_model_deterministic n j ξ).mul (coordinate_model_deterministic n' j combined)
-  have h₂ := (coordinate_model_deterministic (exists_pow_eval_lower_bound n n') j (exists_pow_eval_lower_bound ξ combined)).comap2 (appendCoordinatesEquiv n n')
-  have hw : ((productConfig n j ξ).mul (productConfig n' j combined)).w0 = (productConfig (exists_pow_eval_lower_bound n n') j (exists_pow_eval_lower_bound ξ combined)).w0 := by
+theorem coordinate_mul_eqv_append (j : ℕ) (ξ : Fin q → ℝ) (compositeMap : Fin q' → ℝ) :
+    ((productConfig n j ξ).mul (productConfig n' j compositeMap)).Eqv ((productConfig (exists_pow_eval_lower_bound n n') j (exists_pow_eval_lower_bound ξ compositeMap)).comap2 (appendCoordinatesEquiv n n')) := by
+  have h₁ := (coordinate_model_deterministic n j ξ).mul (coordinate_model_deterministic n' j compositeMap)
+  have h₂ := (coordinate_model_deterministic (exists_pow_eval_lower_bound n n') j (exists_pow_eval_lower_bound ξ compositeMap)).comap2 (appendCoordinatesEquiv n n')
+  have hw : ((productConfig n j ξ).mul (productConfig n' j compositeMap)).w0 = (productConfig (exists_pow_eval_lower_bound n n') j (exists_pow_eval_lower_bound ξ compositeMap)).w0 := by
     simp only [Compatibility.mul, productConfig, sum_fin_add_eq_sum_parts (q := q) (q' := q'), append_apply_fin_sum_equiv, Sum.elim_inl, Sum.elim_inr]
     ring
-  have hd : ∀ p, ((productConfig (exists_pow_eval_lower_bound n n') j (exists_pow_eval_lower_bound ξ combined)).comap2 (appendCoordinatesEquiv n n')).d (some (finSumFinEquiv p)) =
-      ((productConfig n j ξ).mul (productConfig n' j combined)).d (p.map some some) := fun p => by
-    change (!₂[exists_pow_eval_lower_bound ξ combined (finSumFinEquiv p) * dyadicScale j, 0] : EuclideanPlane) = _
+  have hd : ∀ p, ((productConfig (exists_pow_eval_lower_bound n n') j (exists_pow_eval_lower_bound ξ compositeMap)).comap2 (appendCoordinatesEquiv n n')).d (some (finSumFinEquiv p)) =
+      ((productConfig n j ξ).mul (productConfig n' j compositeMap)).d (p.map some some) := fun p => by
+    change (!₂[exists_pow_eval_lower_bound ξ compositeMap (finSumFinEquiv p) * dyadicScale j, 0] : EuclideanPlane) = _
     rw [append_apply_fin_sum_equiv]
     cases p <;> rfl
   refine ⟨h₁.commutant_bound_of_pow_sub h₂ ?_ hw.le ?_, h₂.commutant_bound_of_pow_sub h₁ ?_ hw.ge ?_⟩
@@ -219,11 +219,11 @@ theorem coordinate_mul_eqv_append (j : ℕ) (ξ : Fin q → ℝ) (combined : Fin
 end glue
 
 theorem ChainRealization.exists_product_comparison_bridge {I' : Finset BinaryIndex} {c : PartitionChain I} {c' : PartitionChain I'} {n : Fin c.q → ℕ} {n' : Fin c'.q → ℕ}
-    (R : ChainRealization c j n) (R' : ChainRealization c' j n') {x x' : PartitionPath BinaryIndex} {ξ : Fin c.q → ℝ} {combined : Fin c'.q → ℝ}
-    (h : c.FrobeniusData x ξ) (h' : c'.FrobeniusData x' combined) (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) :
+    (R : ChainRealization c j n) (R' : ChainRealization c' j n') {x x' : PartitionPath BinaryIndex} {ξ : Fin c.q → ℝ} {compositeMap : Fin c'.q → ℝ}
+    (h : c.FrobeniusData x ξ) (h' : c'.FrobeniusData x' compositeMap) (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) :
     ∃ e, MutuallyComparable ((canonicalConfig I j x).mul (canonicalConfig I' j x')) e ∧
-      MutuallyComparable e ((productConfig (exists_pow_eval_lower_bound n n') j (exists_pow_eval_lower_bound ξ combined)).comap2 ((R.e.prodCongr R'.e).trans (appendCoordinatesEquiv n n'))) :=
-  ⟨_, (R.target_matches h hx).mul (R'.target_matches h' hx'), ((coordinate_mul_eqv_append n n' j ξ combined).1.comap2 (R.e.prodCongr R'.e)).toAttachRefinement,
-    ((coordinate_mul_eqv_append n n' j ξ combined).2.comap2 (R.e.prodCongr R'.e)).toAttachRefinement⟩
+      MutuallyComparable e ((productConfig (exists_pow_eval_lower_bound n n') j (exists_pow_eval_lower_bound ξ compositeMap)).comap2 ((R.e.prodCongr R'.e).trans (appendCoordinatesEquiv n n'))) :=
+  ⟨_, (R.target_matches h hx).mul (R'.target_matches h' hx'), ((coordinate_mul_eqv_append n n' j ξ compositeMap).1.comap2 (R.e.prodCongr R'.e)).toAttachRefinement,
+    ((coordinate_mul_eqv_append n n' j ξ compositeMap).2.comap2 (R.e.prodCongr R'.e)).toAttachRefinement⟩
 
 end AuxiliaryTheory.PlanarValuation.PartitionModels

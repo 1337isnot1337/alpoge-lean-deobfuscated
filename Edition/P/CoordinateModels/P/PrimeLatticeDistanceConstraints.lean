@@ -39,7 +39,7 @@ structure EstimateParameters where
   θ : ℝ
   g : ℕ → ℝ
   alpha : ℝ≥0
-  packedVertexRule : ℝ≥0
+  exponent9 : ℝ≥0
   γ₁ : ℝ
   g₂ : ℝ
   γ₂ : ℝ
@@ -48,8 +48,8 @@ structure EstimateParameters where
 namespace EstimateParameters
 variable (c : EstimateParameters)
 def tailWeights : Fin 7 → ℝ≥0 := ![0, 0, 0, 0, 1, 1, 1]
-def w₁ : Fin 7 → ℝ≥0 := ![c.alpha, c.packedVertexRule, 0, 0, 0, 0, 0]
-def w₂ : Fin 7 → ℝ≥0 := ![c.alpha, c.packedVertexRule, c.alpha, c.packedVertexRule, 0, 0, 0]
+def w₁ : Fin 7 → ℝ≥0 := ![c.alpha, c.exponent9, 0, 0, 0, 0, 0]
+def w₂ : Fin 7 → ℝ≥0 := ![c.alpha, c.exponent9, c.alpha, c.exponent9, 0, 0, 0]
 def h {V : Type} : LatticeExpression (Constraint V) := .atom (.c tailWeights c.θ)
 def o (γ : ℝ) : LatticeExpression (Constraint (CoordinateFamily ℤ)) := .atom (.t 0 {6} γ)
 def a (v : Fin 3) (e : ℕ) : LatticeExpression (Constraint (CoordinateFamily ℤ)) :=
@@ -76,10 +76,10 @@ structure DistanceBounds (D : ExpressionDistance) (p : ℕ) [Fact p.Prime] (N : 
 end EstimateParameters
 
 def HasUniformConstants (D : ExpressionDistance) : Prop :=
-  ∃ C : ℝ, ∀ (r₀ : ℕ) (L : ℝ) (alpha packedVertexRule : ℝ≥0), 1 ≤ r₀ → alpha ≤ 3 / 5 → 1 / 2 ≤ packedVertexRule → packedVertexRule ≤ 3 / 5 →
-    ∃ (c : EstimateParameters) (T Λ N₀ P₀ : ℝ), c.r₀ = r₀ ∧ c.alpha = alpha ∧ c.packedVertexRule = packedVertexRule ∧ 0 < c.n ∧ 0 < T ∧ L ≤ Λ ∧ 0 < c.θ ∧ 0 < c.twistedBlock ∧
+  ∃ C : ℝ, ∀ (r₀ : ℕ) (L : ℝ) (alpha exponent9 : ℝ≥0), 1 ≤ r₀ → alpha ≤ 3 / 5 → 1 / 2 ≤ exponent9 → exponent9 ≤ 3 / 5 →
+    ∃ (c : EstimateParameters) (T Λ N₀ P₀ : ℝ), c.r₀ = r₀ ∧ c.alpha = alpha ∧ c.exponent9 = exponent9 ∧ 0 < c.n ∧ 0 < T ∧ L ≤ Λ ∧ 0 < c.θ ∧ 0 < c.twistedBlock ∧
       (∀ e : ℕ, 1 ≤ e → e ≤ r₀ ^ 2 → T * ((e - 1) * Λ - C * e) ≤ c.g e) ∧
-      0 ≤ c.γ₁ ∧ c.γ₁ ≤ T * ((alpha + packedVertexRule) * Λ + C) ∧ 0 ≤ c.γ₂ ∧ c.γ₂ < c.g₂ ∧
+      0 ≤ c.γ₁ ∧ c.γ₁ ≤ T * ((alpha + exponent9) * Λ + C) ∧ 0 ≤ c.γ₂ ∧ c.γ₂ < c.g₂ ∧
       ∀ (p : ℕ) [Fact p.Prime] (N : ℝ), P₀ ≤ p → N₀ ≤ N → N ^ 3 ≤ p → c.DistanceBounds D p N
 
 def ApproximatesDistance (X : ExponentVector) (D : ExpressionDistance) : Prop :=

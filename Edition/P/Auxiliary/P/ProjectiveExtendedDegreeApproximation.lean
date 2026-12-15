@@ -44,7 +44,7 @@ theorem negativeDegree_satisfies_degree_axioms : Filtration2.DegreeAxioms (negat
       rw [EReal.coe_ennreal_add, EReal.neg_add (by simp) (by simp), sub_eq_add_neg]
     rw [negativeDegree, negativeDegree, negativeDegree, negativeDegree, neg, neg, EReal.neg_le_neg_iff, EReal.coe_ennreal_le_coe_ennreal_iff]
     exact ApproximableFamily.energy_sup_add_inf_le x y
-  closed2 := by
+  upperSemicontinuous2 := by
     let := ValuedLattice.toMetricSpace2 (L := ApproximableFamily Λ M)
     refine upperSemicontinuous_iff_isClosed_preimage.2 fun c => IsSeqClosed.isClosed fun x y hx lim => ?_
     exact le_negativeDegree_iff.2 ⟨(le_negativeDegree_iff.1 (hx 0)).1, ApproximableFamily.energy_le_of_tendsto x y _ (tendsto_iff_dist_tendsto_zero.1 lim)

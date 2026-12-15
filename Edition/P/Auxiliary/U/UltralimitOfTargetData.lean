@@ -22,26 +22,26 @@ open FiltrationApproximation
 
 structure admissibleDefect (A : ArithmeticModel) : Type 1 where
   P : Type
-  [hP5 : MetricSpace P]
-  [cP2 : CompleteCATZeroSpace P]
+  [metricSpace3 : MetricSpace P]
+  [completeCAT : CompleteCATZeroSpace P]
   [action2 : MulAction finiteRenamingGroup P]
-  [hLocal2 : IsIsometricSMul finiteRenamingGroup P]
+  [isometricSMul : IsIsometricSMul finiteRenamingGroup P]
   o : P
-  fixedOrigin : ∀ g : finiteRenamingGroup, g • o = o
+  fixesBase : ∀ g : finiteRenamingGroup, g • o = o
   ν : A.M.F → P
   b : A.M.F → P → ℝ
-attribute [instance] admissibleDefect.hP5 admissibleDefect.cP2 admissibleDefect.action2 admissibleDefect.hLocal2
+attribute [instance] admissibleDefect.metricSpace3 admissibleDefect.completeCAT admissibleDefect.action2 admissibleDefect.isometricSMul
 
 structure admissibleDefect.BoxEstimates {A : ArithmeticModel} (T : admissibleDefect A) : Prop where
   actOn : ∀ (g : finiteRenamingGroup) y, T.ν (g • y) = g • T.ν y
   dist_le3 : ∀ y y', dist (T.ν y) (T.ν y') ≤ dist y y'
   busemann : ∀ y, dist (T.ν y) T.o = MetricCone.norm2 y.center2
   busemann_regular : ∀ y, CompleteCATZeroSpace.isGeodesicConcave (T.b y)
-  pairing_base : ∀ y, T.b y T.o = 0
+  slopeAtBase : ∀ y, T.b y T.o = 0
   busemann_smul_shift : ∀ (t : ℝ≥0) y p, T.b (t • y) p = t * T.b y p
   pairing3 : ∀ (g : finiteRenamingGroup) y p, T.b (g • y) (g • p) = T.b y p
   abs_pairing_sub_le_of_volume_zero : ∀ y y' p q, (T.b y p - T.b y' p) - (T.b y q - T.b y' q) ≤ dist y y' * dist p q
-  inner_le_pairing_proj : ∀ y z, MetricCone.pairing2 y.center2 z.center2 ≤ T.b y (T.ν z)
+  gramLe : ∀ y z, MetricCone.pairing2 y.center2 z.center2 ≤ T.b y (T.ν z)
   dist_sq_le : ∀ y p, dist p (T.ν y) ^ 2 ≤ dist p T.o ^ 2 + MetricCone.norm2 y ^ 2 - 2 * T.b y p
 
 namespace admissibleDefect.BoxEstimates
@@ -58,7 +58,7 @@ theorem abs_pairing_sub_le (y y' : A.M.F) (p q : T.P) :
   have h₂ := h.abs_pairing_sub_le_of_volume_zero y' y p T.o
   have h₃ := h.abs_pairing_sub_le_of_volume_zero y' 0 p q
   have h₄ := h.abs_pairing_sub_le_of_volume_zero y' 0 q p
-  simp only [h.pairing_base, h.busemann_zero_left] at h₁ h₂ h₃ h₄
+  simp only [h.slopeAtBase, h.busemann_zero_left] at h₁ h₂ h₃ h₄
   rw [dist_comm y'] at h₂
   rw [dist_comm q] at h₄
   exact abs_le.2 ⟨by linarith, by linarith⟩
@@ -76,7 +76,7 @@ abbrev HasTaggedMatrixLimit := MetricUltralimit R.U (fun i => (T i).P) (fun i =>
 variable {S T}
 theorem FrameReduction.smul_bounded (g : ProjectiveVarieties2) (p : FrameReduction S T) :
     ∃ C, ∀ᶠ i in (R.U : Filter ℕ), |1 / (S.lam i : ℝ)| * dist (g i • p.val i) (T i).o ≤ C :=
-  p.bdd.imp fun _ h => h.mono fun i hi => by rwa [← (T i).fixedOrigin (g i), dist_smul]
+  p.bdd.imp fun _ h => h.mono fun i hi => by rwa [← (T i).fixesBase (g i), dist_smul]
 def FrameReduction.modularAction (g : ProjectiveVarieties2) (p : FrameReduction S T) : FrameReduction S T := ⟨fun i => g i • p.val i, p.smul_bounded g⟩
 def FrameReduction.base_proof : FrameReduction S T := ⟨fun i => (T i).o, 0, .of_forall fun _ => by rw [dist_self, mul_zero]⟩
 

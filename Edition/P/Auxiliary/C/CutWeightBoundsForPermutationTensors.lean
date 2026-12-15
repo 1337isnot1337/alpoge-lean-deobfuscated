@@ -63,7 +63,7 @@ lemma orbit_cut_zero_of_same_side (C : CycleLabelDecomposition π) {t : Bool} (h
     rintro (_ | _) q; exacts [e _ (h0 q), e _ (h1 q)]
   simp only [CycleLabelDecomposition.restrictedOrbitFactor, CycleLabelDecomposition.point2, this, fun q => e _ (h0 q)]
 
-lemma fixed_orbit_cut_bound (hGammaNe : 0 ≤ γ) (C : CycleLabelDecomposition π) (n : C.partner2 r = r)
+lemma fixed_orbit_cut_bound (hGammaNonneg5 : 0 ≤ γ) (C : CycleLabelDecomposition π) (n : C.partner2 r = r)
     (h0 : ∀ q, sd (vr r q) = (decide (c r.1 none = 1) && q.1)) :
     CutOutInWeight2 sd (endpointCutWeight c (card L) w γ α r) fun z => C.restrictedOrbitFactor A α (fun p q => z (vr p q)) r := by
   have n' := (C.partner_fixed_iff r).1 n
@@ -104,7 +104,7 @@ lemma moved_orbit_cut_bound (h : LocalExpansionData D i p γ A) (hc : EncodesPer
   · simp only [CycleLabelDecomposition.restrictedOrbitFactor, CycleLabelDecomposition.point2, if_neg n, indicator_mul, am, sum_sum_type_fun (U := Bool ⊕ R), Sum.elim_inl, ← mul_sum, sum_indicator_eq_mul_right]
 end
 
-lemma orbit_product_sum_cut_bound (hk : card J ≤ 2 ^ k) (hGammaNe : 0 ≤ γ) (h : LocalExpansionData D i p γ A) (hc : EncodesPermutation c π) (C : CycleLabelDecomposition π)
+lemma orbit_product_sum_cut_bound (hk : card J ≤ 2 ^ k) (hGammaNonneg5 : 0 ≤ γ) (h : LocalExpansionData D i p γ A) (hc : EncodesPermutation c π) (C : CycleLabelDecomposition π)
     (α : J × BoxRow (Bool ⊕ R) → F) (s : Bool) :
     CutOutInWeight2 (fun q : J × Bool × L => decide (c q.1 none = 1) && q.2.1) (∑ j, endpointCutWeight c (card L) w γ α (j, s))
       fun x => ∑ v, ∏ r : C.DegreeCompatible, C.restrictedOrbitFactor A α (spliceInputs x v) r := by
@@ -119,7 +119,7 @@ lemma orbit_product_sum_cut_bound (hk : card J ≤ 2 ^ k) (hGammaNe : 0 ≤ γ) 
       fun z => C.restrictedOrbitFactor A α (fun p q => z (vr p q)) r := fun ⟨r, _⟩ => by
     have hPartnerSnd : (C.partner2 r).2 = r.2 := rfl
     by_cases e : r.2 = s <;> by_cases n : C.partner2 r = r <;> simp only [cs, hPartnerSnd, e, n, ite_true, ite_false, add_zero]
-    · exact fixed_orbit_cut_bound hGammaNe C n fun q => by simp [side, e]
+    · exact fixed_orbit_cut_bound hGammaNonneg5 C n fun q => by simp [side, e]
     · refine moved_orbit_cut_bound h hc C n fun b q => ?_
       rw [side, moved_endpoints_active hc C n b]; cases b <;> simp [hPartnerSnd, e]
     · exact orbit_cut_zero_of_same_side C (t := decide (c r.1 none = 1) && r.2) (fun q => by simp [side, e]) fun q => by simp [side, e, n]
@@ -134,7 +134,7 @@ lemma orbit_product_sum_cut_bound (hk : card J ≤ 2 ^ k) (hGammaNe : 0 ≤ γ) 
   · simp only [vr, apply_ite (Sum.elim x _), Sum.elim_inl, Sum.elim_inr]
     rfl
 
-theorem restricted_tensor_cut_bound (hk : card J ≤ 2 ^ k) (hGammaNe : 0 ≤ γ) (h : LocalExpansionData D i p γ A) (hc : EncodesPermutation c π)
+theorem restricted_tensor_cut_bound (hk : card J ≤ 2 ^ k) (hGammaNonneg5 : 0 ≤ γ) (h : LocalExpansionData D i p γ A) (hc : EncodesPermutation c π)
     (α : J × BoxRow (Bool ⊕ R) → F) :
     CutOutInWeight2 (fun q : J × Bool × L => decide (c q.1 none = 1) && q.2.1)
       (wt (c · none) * (card L + 3 * w) - wt α * w / 4 +
@@ -156,7 +156,7 @@ theorem restricted_tensor_cut_bound (hk : card J ≤ 2 ^ k) (hGammaNe : 0 ≤ γ
       γ * wt fun r : J × Bool × Bool => α (r.1, .inr (r.2.1, some (.inl r.2.2))) := by
     by_contra! H
     linarith [H false, H true]
-  exact ((orbit_product_sum_cut_bound hk hGammaNe h hc C α s).mono hs).congr fun x => by
+  exact ((orbit_product_sum_cut_bound hk hGammaNonneg5 h hc C α s).mono hs).congr fun x => by
     rw [restricted_sum_eq_orbit_product_sum e₁ e₂ e₃ hk h.mask hc C, bool_indicator_of_true q, one_mul]
 
 end

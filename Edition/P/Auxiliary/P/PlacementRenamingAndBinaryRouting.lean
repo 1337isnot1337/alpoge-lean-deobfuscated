@@ -20,7 +20,7 @@ set_option linter.unusedVariables false
 noncomputable section
 attribute [local instance] Val.empty2
 
-variable {J P P' C Kv Kw I : Type} [Fintype J] {s b T : ℕ}
+variable {J P P' C Kv AuxIndex4 I : Type} [Fintype J] {s b T : ℕ}
 
 section
 variable {O G : Type} {Ψ : O → Option (G × P)} (ρ : P ↪ P')
@@ -64,10 +64,10 @@ lemma HasInvariantPlacementSize.rename [Fintype P'] [Fintype C] [Fintype Kv] {Go
 
 lemma HasInvariantPlacementSize.has_size_of_channel_embedding [Fintype P] [Nonempty P] [Fintype I] [Nonempty I] {Good : (BinaryVector T × J → Option (Fin b) → F) → Prop}
     {Ψ : (BinaryVector T × J → Option (Fin b) → F) → BinaryVector T × J → Option (BinaryVector T × P)} (h : HasInvariantPlacementSize Kv s Good Ψ)
-    (ε : Kw ↪ I × Kv) : hasTranslationInvariantSize (card P * (b + 1) + card I * s) fun x : BinaryVector T → J × Fin b ⊕ (J ⊕ P) × Kw → F =>
+    (ε : AuxIndex4 ↪ I × Kv) : hasTranslationInvariantSize (card P * (b + 1) + card I * s) fun x : BinaryVector T → J × Fin b ⊕ (J ⊕ P) × AuxIndex4 → F =>
       indicator2 (Good (fun o => act2 fun t => x o.1 (.inl (o.2, t))) ∧ ∀ g p v, x g (.inr (.inr p, v)) =
         routedValue2 (Ψ fun o => act2 fun t => x o.1 (.inl (o.2, t))) (fun o => x o.1 (.inr (.inl o.2, v))) (g, p)) := by
-  have h1 := fun i : I => translated_comp_coordwise (f := fun (y : (J × Fin b ⊕ (J ⊕ P) × Kw) ⊕ P × Option (Fin b) → F)
+  have h1 := fun i : I => translated_comp_coordwise (f := fun (y : (J × Fin b ⊕ (J ⊕ P) × AuxIndex4) ⊕ P × Option (Fin b) → F)
     (j : (J ⊕ P) × (Option (Fin b) ⊕ Kv)) => j.2.elim
       (fun t => j.1.elim (fun a => act2 (fun t => y (.inl (.inl (a, t)))) t) fun p => y (.inr (p, t)))
       fun v => Function.extend ε (fun v' => y (.inl (.inr (j.1, v')))) 0 (i, v)) h (by

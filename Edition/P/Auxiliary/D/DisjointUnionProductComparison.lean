@@ -42,7 +42,7 @@ def scaledAxisPoint (E : Finset ℝ) (j : ℕ) (e : E) : EuclideanPlane := !₂[
 
 structure AdmissibleScale (I I' : Finset BinaryIndex) (E : Finset ℝ) (x x' : PartitionPath BinaryIndex) : Prop where
   on : IsAdmissible I x
-  hGenerated : IsAdmissible I' x'
+  onRight : IsAdmissible I' x'
   sub : minimalBreakpoints x ⊆ E
   sub' : minimalBreakpoints x' ⊆ E
   sub_add : minimalBreakpoints (x.add x') ⊆ E
@@ -66,13 +66,13 @@ private theorem product_approx_padded_union (h : AdmissibleScale I I' E x x') (h
     ApproxPaddedRefines φ (Fin m) (scaledAxisPoint E j) δ (R * dyadicScale j) (((canonicalConfig I j x).mul (canonicalConfig I' j x')).up c)
       ((canonicalConfig (I ∪ I') j (x.add x')).up c) := by
   refine ⟨_, _, ((breakpointConfig_mono h.sub).mul (breakpointConfig_mono h.sub')).up le_rfl, ?_,
-    (breakpoint_config_controlled_approx (h.on.add h.hGenerated).1.1 hE).up c, breakpoint_mul_radius_le hR hE, breakpoint_config_radius_le (x := x.add x') (I := I ∪ I') hR hE⟩
+    (breakpoint_config_controlled_approx (h.on.add h.onRight).1.1 hE).up c, breakpoint_mul_radius_le hR hE, breakpoint_config_radius_le (x := x.add x') (I := I ∪ I') hR hE⟩
   refine padded_refines_of_deterministic hφ (fun β => (φ β).2) _ (((partition_sample_deterministic _ _ _ _).mul (partition_sample_deterministic _ _ _ _)).up c)
     ((partition_sample_deterministic _ _ _ _).up c) (fun _ _ H => H none rfl) ?_ ?_
   · have key : ∀ (e : E) β β', (φ β).2 = (φ β').2 → (φ β).1.component2 (x.add x' e) = (φ β').1.component2 (x.add x' e) →
         β.1.1.component2 (x e) = β'.1.1.component2 (x e) ∧ β.1.2.component2 (x' e) = β'.1.2.component2 (x' e) := fun e β β' hc H => by
       rw [← hg β, ← hg β', ← hc]
-      exact (shifted_step_eq_iff_split h.on h.hGenerated (hE e e.2).1 _ _ _).1 H
+      exact (shifted_step_eq_iff_split h.on h.onRight (hE e e.2).1 _ _ _).1 H
     rintro ((_ | e) | (_ | e))
     exacts [.inl rfl, .inr ⟨⟨e, rfl⟩, fun β β' hc H => (key e β β' hc (H (some e) rfl)).1⟩,
       .inl rfl, .inr ⟨⟨e, rfl⟩, fun β β' hc H => (key e β β' hc (H (some e) rfl)).2⟩]
@@ -86,14 +86,14 @@ private theorem union_approx_padded_product (h : AdmissibleScale I I' E x x') (h
     ApproxPaddedRefines φ (Fin m) (scaledAxisPoint E j) δ (R * dyadicScale j) ((canonicalConfig (I ∪ I') j (x.add x')).up c)
       (((canonicalConfig I j x).mul (canonicalConfig I' j x')).up c) := by
   refine ⟨_, _, (breakpointConfig_mono h.sub_add).up le_rfl, ?_,
-    ((breakpoint_config_controlled_approx h.on.1.1 hE).mul (breakpoint_config_controlled_approx h.hGenerated.1.1 hE)).up c, breakpoint_config_radius_le (x := x.add x') (I := I ∪ I') hR hE,
+    ((breakpoint_config_controlled_approx h.on.1.1 hE).mul (breakpoint_config_controlled_approx h.onRight.1.1 hE)).up c, breakpoint_config_radius_le (x := x.add x') (I := I ∪ I') hR hE,
     breakpoint_mul_radius_le hR hE⟩
   refine padded_refines_of_deterministic hφ (fun β => β.2) _ ((partition_sample_deterministic _ _ _ _).up c)
     (((partition_sample_deterministic _ _ _ _).mul (partition_sample_deterministic _ _ _ _)).up c)
     (fun _ _ H => Prod.ext (H (.inl none) rfl) (H (.inr none) rfl)) ?_ ?_
   · rintro (_ | e)
     · exact .inl rfl
-    · refine .inr ⟨⟨e, rfl⟩, fun β β' hc H => (shifted_step_eq_iff_split (g := g) h.on h.hGenerated (hE e e.2).1 β.2 _ _).2 ?_⟩
+    · refine .inr ⟨⟨e, rfl⟩, fun β β' hc H => (shifted_step_eq_iff_split (g := g) h.on h.onRight (hE e e.2).1 β.2 _ _).2 ?_⟩
       rw [← hg β, hc, ← hg β']
       exact ⟨H (.inl (some e)) rfl, H (.inr (some e)) rfl⟩
   · change -scaledPathLogCount (x.add x') (I ∪ I') j + c ≤ -scaledPathLogCount x I j + -scaledPathLogCount x' I' j + c + δ

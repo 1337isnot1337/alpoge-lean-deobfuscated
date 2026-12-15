@@ -267,24 +267,24 @@ private theorem dim_le_sum_kernel_components (F : Finset (CoordIndex dep → ℕ
   · intro _ S hS _
     rw [Finset.coe_empty, Z.G.sub_empty, le_bot_iff] at hS
     rw [hS, dim_bot, Finset.sum_empty]
-  intro a s ha hsProp ih hProduct3 S hS hVanish2
+  intro a s ha hsProp ih hMeasurable2 S hS hCoeffBot
   set x := (flattenedGradedOperator Z h).coeff (Finsupp.equivFunOnFinite.symm a)
   have hInsertEq : Z.G.prob ↑(insert a s) = Z.G.π a + Z.G.prob ↑s := by
     rw [Finset.coe_insert, Set.insert_eq, Z.G.setProj_union_of_disjoint (by simpa using ha), Z.G.setProj_singleton]
   have hxs : x * Z.G.prob ↑s = 0 := by
     rw [set_proj_finset_eq_sum, Finset.mul_sum]
     refine Finset.sum_eq_zero fun u hu => ?_
-    rw [coeff_proj_of_sum_le Z h (hProduct3 u (Finset.mem_insert_of_mem hu)) (hsProp u hu),
+    rw [coeff_proj_of_sum_le Z h (hMeasurable2 u (Finset.mem_insert_of_mem hu)) (hsProp u hu),
       ite_eq_right fun (e : a = u) => ha (e ▸ hu)]
   have hxa : x * Z.G.π a =
       nuProduct Z (flattenFinEquiv dep) (fun β => exponentCutoff p h β - a β) * Z.G.π a := by
-    rw [coeff_proj_of_sum_le Z h (hProduct3 a (Finset.mem_insert_self a s)) le_rfl, ite_eq_left rfl]
+    rw [coeff_proj_of_sum_le Z h (hMeasurable2 a (Finset.mem_insert_self a s)) le_rfl, ite_eq_left rfl]
   have hsplit : nuProduct Z (flattenFinEquiv dep) (exponentCutoff p h) = nuProduct Z (flattenFinEquiv dep) a *
       nuProduct Z (flattenFinEquiv dep) (fun β => exponentCutoff p h β - a β) := by
     rw [← nu_product_add]
     congr 1
     funext β
-    simp [Nat.add_sub_cancel' (hProduct3 a (Finset.mem_insert_self a s) β)]
+    simp [Nat.add_sub_cancel' (hMeasurable2 a (Finset.mem_insert_self a s) β)]
   have hMulPi : nuProduct Z (flattenFinEquiv dep) (exponentCutoff p h) * Z.G.π a =
       nuProduct Z (flattenFinEquiv dep) a * (x * Z.G.prob ↑(insert a s)) := by
     rw [hInsertEq, mul_add, hxs, add_zero, hxa, hsplit, mul_assoc]
@@ -292,11 +292,11 @@ private theorem dim_le_sum_kernel_components (F : Finset (CoordIndex dep → ℕ
     fun y hy => (mem_sub_iff_set_proj_fixed Z.G).1 (hS hy)
   have hZeroOn : ∀ y ∈ S.1, ∀ i, x.1 (y i) = 0 := fun y hy i => by
     have hmem : (fun i => x.1 (y i)) ∈ (S.mapEnd x).1 := ⟨y, hy, rfl⟩
-    rw [hVanish2 a (Finset.mem_insert_self a s), mem_bot_iff_eq_zero] at hmem
+    rw [hCoeffBot a (Finset.mem_insert_self a s), mem_bot_iff_eq_zero] at hmem
     exact congrFun hmem i
   rw [Finset.sum_insert ha, dim_eq_endo_add_ker (Z.G.π a) S]
   refine add_le_add (dim_strictMono.monotone (le_inf ?_ ?_))
-    (ih (fun t ht => hProduct3 t (Finset.mem_insert_of_mem ht)) _ ?_ ?_)
+    (ih (fun t ht => hMeasurable2 t (Finset.mem_insert_of_mem ht)) _ ?_ ?_)
   · rintro _ ⟨y, hy, rfl⟩
     rw [kernel_eq_comap_bot, Sub.mem_comapEnd, mem_bot_iff_eq_zero]
     funext i
@@ -314,11 +314,11 @@ private theorem dim_le_sum_kernel_components (F : Finset (CoordIndex dep → ℕ
     rwa [h₂, zero_add] at h₁
   · intro t ht
     exact le_bot_iff.1 (((Sub.gc_mapEnd_comapEnd _).monotone_l inf_le_left).trans
-      (hVanish2 t (Finset.mem_insert_of_mem ht)).le)
+      (hCoeffBot t (Finset.mem_insert_of_mem ht)).le)
 
 private theorem dim_le_graded_kernel_inter (H : Set (CoordIndex dep → ℕ)) (S : Z.N.Sub Unit)
     (hH : ∀ t ∈ H, ∀ β, scaledCoord2 p t β ≤ h) (hS : S ≤ Z.G.sub2 H)
-    (hVanish2 : ∀ t ∈ H, S.mapEnd ((flattenedGradedOperator Z h).coeff (Finsupp.equivFunOnFinite.symm t)) = ⊥) :
+    (hCoeffBot : ∀ t ∈ H, S.mapEnd ((flattenedGradedOperator Z h).coeff (Finsupp.equivFunOnFinite.symm t)) = ⊥) :
     size2 S ≤ size2 (Z.G.sub2 H ⊓ Z.kernel h) := by
   classical
   set F := (Fintype.piFinset fun β => Finset.range (exponentCutoff p h β + 1)).filter (· ∈ H)
@@ -326,11 +326,11 @@ private theorem dim_le_graded_kernel_inter (H : Set (CoordIndex dep → ℕ)) (S
     ext t
     simp only [F, Finset.coe_filter, Fintype.mem_piFinset, Finset.mem_range, Set.mem_ofPred_eq]
     exact ⟨fun h' => h'.2, fun ht => ⟨fun β => Nat.lt_succ_of_le (exponent_le_cutoff_of_weight_le h (hH t ht) β), ht⟩⟩
-  have hProduct3 : ∀ t ∈ F, ∀ β, t β ≤ exponentCutoff p h β := fun t ht β =>
+  have hMeasurable2 : ∀ t ∈ F, ∀ β, t β ≤ exponentCutoff p h β := fun t ht β =>
     Nat.lt_succ_iff.1 (Finset.mem_range.1 (Fintype.mem_piFinset.1 (Finset.mem_filter.1 ht).1 β))
-  rw [← hF] at hS hVanish2 ⊢
+  rw [← hF] at hS hCoeffBot ⊢
   have hU : (⋃ t ∈ F, ({t} : Set (CoordIndex dep → ℕ))) = ↑F := by ext; simp
-  calc size2 S ≤ ∑ t ∈ F, size2 (Z.kernel h ⊓ Z.G.sub2 {t}) := dim_le_sum_kernel_components Z h F hProduct3 S hS hVanish2
+  calc size2 S ≤ ∑ t ∈ F, size2 (Z.kernel h ⊓ Z.G.sub2 {t}) := dim_le_sum_kernel_components Z h F hMeasurable2 S hS hCoeffBot
     _ = size2 (Z.kernel h ⊓ Z.G.sub2 ↑F) := by
       rw [← hU, (kernel_graded Z h).dim_inf_sub_finset_iUnion F (fun t => {t})
         (fun a _ b _ hab => Set.disjoint_singleton.2 hab)]

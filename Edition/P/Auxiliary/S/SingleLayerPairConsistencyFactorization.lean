@@ -169,7 +169,7 @@ theorem pair_consistency_complexity (hc : BucketColoringClaim) (T η : ℕ) (Q J
   obtain ⟨L, l1, hLAux, hLBound⟩ := exists_pair_consistency_factorization hc CodeBit Kv η
   have H := ((blockProduct_reduction_mono_card (T := T) (Q := Q) (Kv := Kv) (hIndexJ.trans card_port_index.ge) (le_refl (card CodeBit))).trans
     (reduction_of_sum_prod_decomp localPairingInput l1 hLAux layer_restriction_one_coord hLBound)).trans
-    (blockProduct_reduction_mono_card (Q := Q × Bool × BinaryVector η) (J' := Fin 3 × BinaryVector η) (RightIndex := Fin η) (by simp; omega) le_rfl)
+    (blockProduct_reduction_mono_card (Q := Q × Bool × BinaryVector η) (J' := Fin 3 × BinaryVector η) (BlockIndex2 := Fin η) (by simp; omega) le_rfl)
   have hq : 1 ≤ card Q := Fintype.card_pos
   have hn : 1 ≤ 2 ^ (2 * η) := Nat.one_le_two_pow
   have hy : 1 ≤ (card CodeBit + η + 1) ^ 5 := Nat.one_le_pow _ _ (by omega)

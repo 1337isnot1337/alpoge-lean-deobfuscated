@@ -28,9 +28,9 @@ theorem extend_to_larger_size : doublingOfFiberApprox := by
   have ok := wide.ok
   have hWideExponent := wide.exponent
   have h₀ : (10 : ℕ) ≤ 10 := le_rfl
-  obtain ⟨c₂, rfl, hDiff3⟩ := ArithmeticCore.Scales.level_step_approximable_of_local_bounds (n := n) hA h₀ 4 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨c₂, rfl, hEven3⟩ := ArithmeticCore.Scales.level_step_approximable_of_local_bounds (n := n) hA h₀ 4 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   have ev : ∀ {P : Sc → Prop}, (∀ᶠ s in ArithmeticCore.Scales.scaleFilter, P s) → P s := fun h => ArithmeticCore.Scales.eventually_scale_iff.1 h s ok
-  have hDiff3 := ev hDiff3
+  have hEven3 := ev hEven3
   have hApproxAtN := ev (ArithmeticCore.Scales.eventually_split_scale_coords n (C₀ := 10) (by omega))
   have hloc := ev (ArithmeticCore.Scales.exists_pair_approx_linear_combination n h₀ 1 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)))
   have hApproxAuxAtN := ev (ArithmeticCore.Scales.eventually_box_law_size_params n (C₀ := 10) (by omega))
@@ -80,7 +80,7 @@ theorem extend_to_larger_size : doublingOfFiberApprox := by
   have hLogFloorProductBound : residueRatio s * Real.log (halfExpFloor z) ≤ s.lam * s.J :=
     mul_le_mul hApproxRight (by linarith) (Real.log_natCast_nonneg _) (by linarith)
   have hPosAtOne := pos 1
-  have hfin := hDiff3 𝒮 j 1 z _ _ (ε₁ + ε₂ + 4 * inductionError (encoding_of_combined_input s)) _ _ w _ hj m₁ (by linarith) hSupport hFibre ?_ hFibreAux hu
+  have hfin := hEven3 𝒮 j 1 z _ _ (ε₁ + ε₂ + 4 * inductionError (encoding_of_combined_input s)) _ _ w _ hj m₁ (by linarith) hSupport hFibre ?_ hFibreAux hu
     (by linarith) (by linarith) ?_
   · rw [one] at hfin
     refine ArithmeticCore.Scales.approximable_mono hfin le_rfl ?_

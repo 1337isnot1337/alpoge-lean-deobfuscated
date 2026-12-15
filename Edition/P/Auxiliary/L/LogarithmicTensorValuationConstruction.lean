@@ -114,6 +114,6 @@ noncomputable def logTensorValuation : TensorValuation P where
     gcongr
     rcases max_choice (labeledHeight φ y S) (labeledHeight φ y T) with H | H <;> rw [H]
     exacts [le_max_left .., le_max_right ..]
-  zero_of_forall T y hy := log_labeledHeight_eq_zero_of_constant h y T hy
+  preservesRelation2 T y hy := log_labeledHeight_eq_zero_of_constant h y T hy
 
 end AuxiliaryTheory.RationalPoint2

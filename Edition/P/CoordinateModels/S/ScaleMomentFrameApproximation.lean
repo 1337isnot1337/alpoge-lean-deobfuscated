@@ -17,15 +17,15 @@ namespace AuxiliaryTheory.CoordinateModels.FrameApproximation
 open EffectiveMixedShimuraModelForm EffectiveMixedShimuraModelForm.ScaleAssembly PrimeCoordinates
 
 section Windows
-variable {η x : ℝ} {Λ : Finset ℝ} (hη : 0 < η) (hHalf : η < 1 / 4)
-include hη hHalf
+variable {η x : ℝ} {Λ : Finset ℝ} (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4)
+include hη eta_le_one_div_fifty
 
-theorem variance_le_two : dyadicScale η ≤ η := by linarith [Real.add_one_le_exp (dyadicScale η), ElementaryShear.exp_variance_le hη hHalf]
+theorem variance_le_two : dyadicScale η ≤ η := by linarith [Real.add_one_le_exp (dyadicScale η), ElementaryShear.exp_variance_le hη eta_le_one_div_fifty]
 
 theorem lo_mul_variance_le_width (hx : 0 < x) : lo η x * dyadicScale η ≤ upperWindow η x - lo η x := by
   have pos : 0 < 1 - η / 4 := by linarith
   have log := Real.log_le_sub_one_of_pos (div_pos (by linarith : 0 < 1 + η / 2) pos)
-  refine (mul_le_mul_of_nonneg_left log (ElementaryShear.lo_pos hHalf hx).le).trans_eq ?_
+  refine (mul_le_mul_of_nonneg_left log (ElementaryShear.lo_pos eta_le_one_div_fifty hx).le).trans_eq ?_
   rw [lo, upperWindow, mul_sub, mul_assoc, mul_div_cancel₀ _ pos.ne', mul_one]
 
 theorem upper_scale_le (hx : 0 < x) : upperWindow η x ≤ (1 + η) * lo η x := by
@@ -35,22 +35,22 @@ theorem upper_scale_le (hx : 0 < x) : upperWindow η x ≤ (1 + η) * lo η x :=
 theorem first_window_moment_bounds (hΛ : ∀ l ∈ Λ, 0 < l) :
     ∑ l ∈ Λ, lo η l * dyadicScale η ≤ intervalLengthSum η Λ ∧ intervalLengthSum η Λ ≤ (1 + η) * ∑ l ∈ Λ, lo η l * dyadicScale η := by
   rw [Finset.mul_sum]
-  exact ⟨Finset.sum_le_sum fun l hl => lo_mul_variance_le_width hη hHalf (hΛ l hl),
-    Finset.sum_le_sum fun l hl => (ElementaryShear.upper_sub_lo_le hη hHalf (hΛ l hl)).trans_eq (mul_assoc _ _ _)⟩
+  exact ⟨Finset.sum_le_sum fun l hl => lo_mul_variance_le_width hη eta_le_one_div_fifty (hΛ l hl),
+    Finset.sum_le_sum fun l hl => (ElementaryShear.upper_sub_lo_le hη eta_le_one_div_fifty (hΛ l hl)).trans_eq (mul_assoc _ _ _)⟩
 
 theorem second_window_moment_bounds (hΛ : ∀ l ∈ Λ, 0 < l) :
     ∑ l ∈ Λ, lo η l ^ 2 * dyadicScale η ≤ intervalFirstMomentSum η Λ ∧ intervalFirstMomentSum η Λ ≤ (1 + η) ^ 2 * ∑ l ∈ Λ, lo η l ^ 2 * dyadicScale η := by
   rw [Finset.mul_sum]
   refine ⟨Finset.sum_le_sum fun l hl => ?_, Finset.sum_le_sum fun l hl => ?_⟩
   all_goals
-    have pos := ElementaryShear.lo_pos hHalf (hΛ l hl)
+    have pos := ElementaryShear.lo_pos eta_le_one_div_fifty (hΛ l hl)
     have le := ElementaryShear.lo_le_upper hη (hΛ l hl)
     rw [show (upperWindow η l ^ 2 - lo η l ^ 2) / 2 = (upperWindow η l + lo η l) / 2 * (upperWindow η l - lo η l) by ring]
   · rw [sq, mul_assoc]
-    exact mul_le_mul (by linarith) (lo_mul_variance_le_width hη hHalf (hΛ l hl)) (mul_nonneg pos.le (ElementaryShear.log_nonneg2 hη hHalf))
+    exact mul_le_mul (by linarith) (lo_mul_variance_le_width hη eta_le_one_div_fifty (hΛ l hl)) (mul_nonneg pos.le (ElementaryShear.log_nonneg2 hη eta_le_one_div_fifty))
       (by linarith)
-  · refine (mul_le_mul (show _ ≤ (1 + η) * lo η l by linarith [upper_scale_le hη hHalf (hΛ l hl)])
-      (ElementaryShear.upper_sub_lo_le hη hHalf (hΛ l hl)) (by linarith) (by positivity)).trans_eq (by ring)
+  · refine (mul_le_mul (show _ ≤ (1 + η) * lo η l by linarith [upper_scale_le hη eta_le_one_div_fifty (hΛ l hl)])
+      (ElementaryShear.upper_sub_lo_le hη eta_le_one_div_fifty (hΛ l hl)) (by linarith) (by positivity)).trans_eq (by ring)
 end Windows
 
 theorem tendsto_div_of_scale_squeeze {f g l : ℝ → ℝ} {κ : ℝ} (m : ℕ) (hl : ∀ J, 0 ≤ l J)
@@ -63,25 +63,25 @@ theorem tendsto_div_of_scale_squeeze {f g l : ℝ → ℝ} {κ : ℝ} (m : ℕ) 
   · exact (div_le_div_of_nonneg_right hIndexJ.2 (hl J)).trans_eq (mul_div_assoc _ _ _)
 
 section Side
-variable {θ η L : ℝ} (h0 : 1 / 2 ≤ θ) (h1 : θ < 1) (hη : 0 < η) (hHalf : η < 1 / 4)
-include h0 h1 hη hHalf
+variable {θ η L : ℝ} (h0 : 1 / 2 ≤ θ) (h1 : θ < 1) (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4)
+include h0 h1 hη eta_le_one_div_fifty
 
 theorem scales_nonempty (hL : 0 < L) (small : 3 * η < 1 - θ) : (geometricGrid θ η L).Nonempty := by
   rw [Finset.nonempty_iff_ne_empty]
   intro empty
-  have sum := linear_scale_sum_approx h0 h1 hη hHalf hL
+  have sum := linear_scale_sum_approx h0 h1 hη eta_le_one_div_fifty hL
   rw [empty, Finset.sum_empty, zero_sub, abs_neg] at sum
   exact absurd ((le_abs_self _).trans sum) (not_le.2 (mul_lt_mul_of_pos_right small hL))
 
 theorem scale_windows_subset_interior (hL : 27 ≤ L) {p : ℕ} (hp : 2 * L ≤ p) : ∀ l ∈ geometricGrid θ η L, joinShiftedUnit η l ⊆ admissibleWindow p := by
   intro l hl
-  obtain ⟨low, high⟩ := mem_scales_bounds h0 h1 hη hHalf (by linarith) l hl
+  obtain ⟨low, high⟩ := mem_scales_bounds h0 h1 hη eta_le_one_div_fifty (by linarith) l hl
   refine Set.Ioo_subset_Ioo ?_ (by linarith)
   rw [lo]
   nlinarith
 
 theorem scales_card_mul_variance_le_two : (geometricGrid θ η L).card * dyadicScale η ≤ 2 :=
-  (mul_le_mul (scales_card_le h0 h1 hη hHalf) (variance_le_two hη hHalf) (ElementaryShear.log_nonneg2 hη hHalf) (by positivity)).trans_eq
+  (mul_le_mul (scales_card_le h0 h1 hη eta_le_one_div_fifty) (variance_le_two hη eta_le_one_div_fifty) (ElementaryShear.log_nonneg2 hη eta_le_one_div_fifty) (by positivity)).trans_eq
     (div_mul_cancel₀ _ hη.ne')
 end Side
 
@@ -93,7 +93,7 @@ structure FrameApproximationData {p : ℕ} [Fact p.Prime] [NeZero p] {W : Residu
     Uniform2 (fun ω α => E α ω) → dist (ζ' E a) (ζ E a) ≤ √(2 * n) * η * (∑ q, (a q : ℝ)) * lam
 
 theorem FrameApproximationData.congr {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : ℕ} {η : ℝ} {Λ : Finset ℝ} {lam : ℝ≥0}
-    {ζ' ζ combined ξ : PrimePowerCombination W n} (h : FrameApproximationData η Λ lam ζ' ζ) (e' : @combined = @ζ') (e : @ξ = @ζ) : FrameApproximationData η Λ lam combined ξ := by
+    {ζ' ζ compositeMap ξ : PrimePowerCombination W n} (h : FrameApproximationData η Λ lam ζ' ζ) (e' : @compositeMap = @ζ') (e : @ξ = @ζ) : FrameApproximationData η Λ lam compositeMap ξ := by
   subst e' e
   exact h
 
@@ -129,29 +129,29 @@ theorem exists_scale_frame_approximations {A : ArithmeticModel} {d : DegreeTheor
         FrameApproximationData (etaOfScale J) (Λ J) (ceilLogPow b J) (ζ.2 P) (ζ.1 P) := by
     filter_upwards [hC, hEventuallyLogGeThree, small, log_pow_le_rpow_eventually b one_pos, eventually_ge_atTop 2]
       with J spanningFamily ht small range hIndexJ
-    obtain ⟨hη, hHalf⟩ := eta_of_scale_bounds ht
+    obtain ⟨hη, eta_le_one_div_fifty⟩ := eta_of_scale_bounds ht
     have hL : 0 < Real.log J ^ b := by positivity
-    have mem := mem_scales_bounds h0 h1 hη hHalf hL
+    have mem := mem_scales_bounds h0 h1 hη eta_le_one_div_fifty hL
     have pos : ∀ l ∈ Λ J, 0 < l := fun l hl => (half_pos hL).trans_le (mem l hl).1
     obtain ⟨𝒥, hKN, lifts⟩ := spanningFamily (Λ J) (fun l hl => ⟨(mem l hl).1,
-      le_trans (le_mul_of_one_le_right (pos l hl).le (by linarith)) (mem l hl).2⟩) (scales_separated h0 hη hHalf hL)
+      le_trans (le_mul_of_one_le_right (pos l hl).le (by linarith)) (mem l hl).2⟩) (scales_separated h0 hη eta_le_one_div_fifty hL)
     have low : 27 ≤ Real.log J ^ b :=
       le_trans (by norm_num) ((pow_le_pow_left₀ (by norm_num) ht 3).trans (pow_le_pow_right₀ (by linarith) hb))
     have high : 2 * Real.log J ^ b ≤ J ^ 10 := by
       rw [Real.rpow_one] at range
       nlinarith [pow_le_pow_right₀ (by linarith : 1 ≤ J) (by norm_num : 2 ≤ 10)]
-    choose ζ' extendByTensor using fun (P : Nat.Primes) (h : J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10) =>
-      exists_frame_approx_of_density (hKN P h.1 h.2).2 hη.le (scales_nonempty h0 h1 hη hHalf hL small)
-        (scale_windows_subset_interior h0 h1 hη hHalf low (high.trans h.1)) (scales_card_mul_variance_le_two h0 h1 hη hHalf) (lam := ceilLogPow b J)
+    choose ζ' frameApproximation using fun (P : Nat.Primes) (h : J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10) =>
+      exists_frame_approx_of_density (hKN P h.1 h.2).2 hη.le (scales_nonempty h0 h1 hη eta_le_one_div_fifty hL small)
+        (scale_windows_subset_interior h0 h1 hη eta_le_one_div_fifty low (high.trans h.1)) (scales_card_mul_variance_le_two h0 h1 hη eta_le_one_div_fifty) (lam := ceilLogPow b J)
         fun l hl => (mem l hl).2.trans log_pow_le_ceil
     refine ⟨(fun P => if h : J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10 then schemeTensor (𝒥 P h.1 h.2) else fun _ _ => 0,
       fun P => if h : J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10 then ζ' P h else fun _ _ => 0),
-      ⟨ht, fun l hl => ⟨pos l hl, (mem l hl).2⟩, (scales_card_le h0 h1 hη hHalf).trans_eq ?_, 𝒥,
+      ⟨ht, fun l hl => ⟨pos l hl, (mem l hl).2⟩, (scales_card_le h0 h1 hη eta_le_one_div_fifty).trans_eq ?_, 𝒥,
         fun P h h' => ⟨(hKN P h h').1, ?_⟩, lifts⟩, fun P h h' => ?_⟩
     · rw [etaOfScale, inv_pow, div_inv_eq_mul]
     · funext σ _
       exact dite_eq_left ⟨h, h'⟩
-    · refine (extendByTensor P ⟨h, h'⟩).congr ?_ ?_ <;> funext σ _ <;> exact dite_eq_left ⟨h, h'⟩
+    · refine (frameApproximation P ⟨h, h'⟩).congr ?_ ?_ <;> funext σ _ <;> exact dite_eq_left ⟨h, h'⟩
   have : ∀ _ : ℝ, Nonempty ((∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n) ×
       ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n) := fun _ => ⟨fun _ _ _ _ _ => 0, fun _ _ _ _ _ => 0⟩
   obtain ⟨ζ, hζ⟩ := hEventuallyExistsZeta.choice

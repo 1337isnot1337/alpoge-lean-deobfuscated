@@ -12,7 +12,7 @@ public import P.AdditionalResults.L.LibraryRootAggregator
 open Filter Topology MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace AuxiliaryTheory.PrimeCoordinates.IteratedContraction
+namespace AuxiliaryTheory.PrimeCoordinates.EventMeasure
 open MetricCone
 
 variable {ι : Type} [Fintype ι]
@@ -53,4 +53,4 @@ theorem root_mean_square_le_with_error [Nonempty ι] {f g e : ι → ℝ} {c : �
     _ ≤ rootMeanSquare g + (rootMeanSquare (fun _ : ι => c) + rootMeanSquare e) := by gcongr; exact root_mean_square_add_le _ _
     _ = rootMeanSquare g + (c + rootMeanSquare e) := by rw [root_mean_square_const hc]
 
-end AuxiliaryTheory.PrimeCoordinates.IteratedContraction
+end AuxiliaryTheory.PrimeCoordinates.EventMeasure

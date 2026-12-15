@@ -33,14 +33,14 @@ private theorem convex_of_approx_by_convex {K : Set EuclideanPlane} (hK : IsClos
   rw [← add_mul, hab] at h3
   linarith
 
-theorem exists_ultralimit_convex {ι : Type} (𝒰 : Ultrafilter ι) {L : Set EuclideanPlane} (hL : IsCompact L) (sets2 : ι → Set EuclideanPlane)
-    (h : ∀ i, (sets2 i).Nonempty ∧ IsCompact (sets2 i) ∧ Convex ℝ (sets2 i) ∧ sets2 i ⊆ L) :
+theorem exists_ultralimit_convex {ι : Type} (𝒰 : Ultrafilter ι) {L : Set EuclideanPlane} (hL : IsCompact L) (setFamily : ι → Set EuclideanPlane)
+    (h : ∀ i, (setFamily i).Nonempty ∧ IsCompact (setFamily i) ∧ Convex ℝ (setFamily i) ∧ setFamily i ⊆ L) :
     ∃ K : Set EuclideanPlane, (K.Nonempty ∧ IsCompact K ∧ Convex ℝ K ∧ K ⊆ L) ∧
-      ∀ δ > 0, ∀ᶠ i in (𝒰 : Filter ι), ControlledApprox δ K (sets2 i) ∧ ControlledApprox δ (sets2 i) K := by
-  let C : ι → NonemptyCompacts EuclideanPlane := fun i => ⟨⟨sets2 i, (h i).2.1⟩, (h i).1⟩
+      ∀ δ > 0, ∀ᶠ i in (𝒰 : Filter ι), ControlledApprox δ K (setFamily i) ∧ ControlledApprox δ (setFamily i) K := by
+  let C : ι → NonemptyCompacts EuclideanPlane := fun i => ⟨⟨setFamily i, (h i).2.1⟩, (h i).1⟩
   obtain ⟨K, hKL, hlim⟩ := (NonemptyCompacts.isCompact_subsets_of_isCompact hL).ultrafilter_le_nhds (𝒰.map C)
     (by rw [Ultrafilter.coe_map, le_principal_iff, Filter.mem_map]; exact Eventually.of_forall fun i => (h i).2.2.2)
-  have hEventualMutualApprox : ∀ δ > 0, ∀ᶠ i in (𝒰 : Filter ι), ControlledApprox δ K (sets2 i) ∧ ControlledApprox δ (sets2 i) K := fun δ hδ => by
+  have hEventualMutualApprox : ∀ δ > 0, ∀ᶠ i in (𝒰 : Filter ι), ControlledApprox δ K (setFamily i) ∧ ControlledApprox δ (setFamily i) K := fun δ hδ => by
     filter_upwards [Metric.tendsto_nhds.1 (show Tendsto C 𝒰 (𝓝 K) from hlim) δ hδ] with i hi
     rw [NonemptyCompacts.dist_eq] at hi
     have hfin := Metric.hausdorffEDist_ne_top_of_nonempty_of_bounded (C i).nonempty K.nonempty
@@ -52,7 +52,7 @@ theorem exists_ultralimit_convex {ι : Type} (𝒰 : Ultrafilter ι) {L : Set Eu
       exact ⟨q, hq, hpq.le⟩
   refine ⟨K, ⟨K.nonempty, K.isCompact, convex_of_approx_by_convex K.isCompact.isClosed fun δ hδ => ?_, hKL⟩, hEventualMutualApprox⟩
   obtain ⟨i, hi⟩ := (hEventualMutualApprox δ hδ).exists
-  exact ⟨sets2 i, (h i).2.2.1, hi⟩
+  exact ⟨setFamily i, (h i).2.2.1, hi⟩
 
 def contractToward (c : EuclideanPlane) (τ : ℝ) (p : EuclideanPlane) : EuclideanPlane := (1 - τ) • p + τ • c
 

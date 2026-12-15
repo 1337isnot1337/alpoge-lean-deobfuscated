@@ -100,15 +100,15 @@ private theorem reg_weight_mem_Icc {n : ℕ} {e : Fin n → ℝ} (he : Monotone 
   · exact ⟨le_rfl, mul_nonneg (h0 i) (variance_pos j).le⟩
 
 private theorem stack_reg_pair_ex_le_prod (F : Flat) {s G : ℝ} (hs : 0 < s) (hG : 0 < G) {n : ℕ} {e e' : Fin n → ℝ}
-    (he : Monotone e) (h0 : ∀ i, 0 ≤ e i) (heBound2 : Monotone e') (hAtZero : ∀ i, 0 ≤ e' i) {N : Fin n → ℕ}
+    (he : Monotone e) (h0 : ∀ i, 0 ≤ e i) (hOneLeE4 : Monotone e') (hZero10 : ∀ i, 0 ≤ e' i) {N : Fin n → ℕ}
     [Nonempty (∀ i, Fin (N i))] {C : ℝ} (hN : ∀ i, Real.log (N i) ≤ 2 ^ j * C) :
     (pair2 s (Compatibility.stack (reg2 e N j)) (Compatibility.stack (reg2 e' N j))).ex F G ≤
       ∏ i, Real.exp ((e' i - e i) ^ 2 / (2 * s) * C / G) := by
   refine (stack_pair_ex_le_prod F hs.le hG (fun i => diagonal_config_deterministic _ _ _) fun i => diagonal_config_deterministic _ _ _).trans
     (prod_le_prod₀ (fun i _ => WeightedTensor.ex_nonneg _ _ _) fun i _ => ?_)
   have : Nonempty (Fin (N i)) := Nonempty.map (fun f : ∀ i, Fin (N i) => f i) inferInstance
-  refine (pair_diagonal_ex_le_exp_sq F (mul_nonneg (h0 i) (variance_pos j).le) (mul_nonneg (hAtZero i) (variance_pos j).le)
-    (reg_weight_mem_Icc he h0 j i) (reg_weight_mem_Icc heBound2 hAtZero j i) hs hG).trans (Real.exp_le_exp.2 (div_le_div_of_nonneg_right ?_ hG.le))
+  refine (pair_diagonal_ex_le_exp_sq F (mul_nonneg (h0 i) (variance_pos j).le) (mul_nonneg (hZero10 i) (variance_pos j).le)
+    (reg_weight_mem_Icc he h0 j i) (reg_weight_mem_Icc hOneLeE4 hZero10 j i) hs hG).trans (Real.exp_le_exp.2 (div_le_div_of_nonneg_right ?_ hG.le))
   rw [Fintype.card_fin]
   refine (mul_le_mul_of_nonneg_left (hN i) (by positivity)).trans_eq ?_
   rw [← sub_mul, mul_pow, dyadic_scale_sq2]

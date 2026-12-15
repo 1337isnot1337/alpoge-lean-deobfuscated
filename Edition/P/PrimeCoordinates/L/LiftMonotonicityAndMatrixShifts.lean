@@ -30,19 +30,19 @@ theorem DegreeFiltration.linearCombination_fin_two {R : Type} [CommRing R] (a : 
 namespace GrowthActionCompatibility
 open SignedCoordinate DegreeFiltration
 variable [W.IsDense] {O : GrowthActionCompatibility D η l G} (h : Orthogonal2 p η l) (hG : Good D η l j G)
-  {ϱ rhoPrime : ℝ≥0} {γ γ' : ℝ → ℝ≥0} {q q' : LevelFunction W (j + 1)}
+  {ϱ secondWeight : ℝ≥0} {γ γ' : ℝ → ℝ≥0} {q q' : LevelFunction W (j + 1)}
 include h hG
-private theorem Lift.box_add_survives_and_graph_eq (hq : O.Lift ϱ γ q) (hq' : O.Lift rhoPrime γ' q') (g : LinearGroup p j) :
-    EventuallyMatchesGrowth G g (Finsupp.single 0 (ϱ : ℝ) + Finsupp.single 1 (rhoPrime : ℝ)) (q (evenLinearForm (survives g 0)) ⊞₂ q' (evenLinearForm (survives g 1))) ∧
+private theorem Lift.box_add_survives_and_graph_eq (hq : O.Lift ϱ γ q) (hq' : O.Lift secondWeight γ' q') (g : LinearGroup p j) :
+    EventuallyMatchesGrowth G g (Finsupp.single 0 (ϱ : ℝ) + Finsupp.single 1 (secondWeight : ℝ)) (q (evenLinearForm (survives g 0)) ⊞₂ q' (evenLinearForm (survives g 1))) ∧
     O.inducedMap (q (evenLinearForm (survives g 0)) ⊞₂ q' (evenLinearForm (survives g 1))) =
-      O.inducedMap (ϱ • G.up (j + 1) (evenLinearForm (survives g 0)) ⊞₂ rhoPrime • G.up (j + 1) (evenLinearForm (survives g 1))) ⊞₂
+      O.inducedMap (ϱ • G.up (j + 1) (evenLinearForm (survives g 0)) ⊞₂ secondWeight • G.up (j + 1) (evenLinearForm (survives g 1))) ⊞₂
         (O.Z.F γ (reduceCoeffs (survives g 0)) ⊞₂ O.Z.F γ' (reduceCoeffs (survives g 1))) := by
   have mem : ∀ (c : ℝ≥0) i, c • G.up (j + 1) (evenLinearForm (survives g i)) ∈ growthMatchingClosure G g := fun c i => ((up_matchesGrowth_single h hG g i).smul h hG c).mem_hom_iff_intertwines
   refine ⟨(hq.single_coordinate_condition h hG g 0).box h hG (hq'.single_coordinate_condition h hG g 1), ?_⟩
   rw [O.graphSubgroup_box h hG (hq.single_coordinate_condition h hG g 0).mem_hom_iff_intertwines (hq'.single_coordinate_condition h hG g 1).mem_hom_iff_intertwines, hq.map_eval_of_reduction_ne_zero h hG (reduce_basis_image_ne_zero g 0),
-    hq'.map_eval_of_reduction_ne_zero h hG (reduce_basis_image_ne_zero g 1), O.graphSubgroup_box h hG (mem ϱ 0) (mem rhoPrime 1), O.transfer_smul2, O.transfer_smul2,
+    hq'.map_eval_of_reduction_ne_zero h hG (reduce_basis_image_ne_zero g 1), O.graphSubgroup_box h hG (mem ϱ 0) (mem secondWeight 1), O.transfer_smul2, O.transfer_smul2,
     O.box_rearrange_generators h hG (O.transported_isOrtho h hG g hq.weight3 (reduce_basis_image_ne_zero g 0)) (O.transported_isOrtho h hG g hq'.weight3 (reduce_basis_image_ne_zero g 1))]
-private theorem Lift.box_add_shear_eq_of_weight_invariance (hq : O.Lift ϱ γ q) (hq' : O.Lift rhoPrime γ' q') (hRhoBound : ϱ ≤ rhoPrime) (m : ℕ)
+private theorem Lift.box_add_shear_eq_of_weight_invariance (hq : O.Lift ϱ γ q) (hq' : O.Lift secondWeight γ' q') (hGammaLe10 : ϱ ≤ secondWeight) (m : ℕ)
     (coordinateTransport : O.Z.F γ (Finsupp.single 0 1 + (m : ZMod p) • Finsupp.single 1 1) ⊞₂ O.Z.F γ' (Finsupp.single 1 1) =
       O.Z.F γ (Finsupp.single 0 1) ⊞₂ O.Z.F γ' (Finsupp.single 1 1)) {L L'} (hL : Uniform2 (pair2 L L')) :
     q (fun ω => L ω + m • L' ω) ⊞₂ q' L' = q L ⊞₂ q' L' := by
@@ -61,9 +61,9 @@ private theorem Lift.box_add_shear_eq_of_weight_invariance (hq : O.Lift ϱ γ q)
     rfl
   have hCoordOne : evenLinearForm (survives g 1) = evenLinearForm (survives 1 1) := congrArg evenLinearForm g₁
   have flat : ∀ {x : LevelFunction W (j + 1)}, Eqv x → Le x x →
-      ϱ • x (evenLinearForm (survives g 0)) ⊞₂ rhoPrime • x (evenLinearForm (survives g 1)) = ϱ • x (evenLinearForm (survives 1 0)) ⊞₂ rhoPrime • x (evenLinearForm (survives 1 1)) := fun hx le => by
+      ϱ • x (evenLinearForm (survives g 0)) ⊞₂ secondWeight • x (evenLinearForm (survives g 1)) = ϱ • x (evenLinearForm (survives 1 0)) ⊞₂ secondWeight • x (evenLinearForm (survives 1 1)) := fun hx le => by
     rw [hCoordZero2, hCoordOne]
-    exact (le.smul_mono3 hRhoBound).shift_nsmul (hx.smul ϱ) (hx.smul rhoPrime) m h₀
+    exact (le.smul_mono3 hGammaLe10).shift_nsmul (hx.smul ϱ) (hx.smul secondWeight) m h₀
   obtain ⟨single_coordinate_condition, inducedMap⟩ := hq.box_add_survives_and_graph_eq h hG hq' g
   obtain ⟨hHeightPos, hHeightBound8⟩ := hq.box_add_survives_and_graph_eq h hG hq' 1
   have up := hG.up_properties h j.le_succ
@@ -72,14 +72,14 @@ private theorem Lift.box_add_shear_eq_of_weight_invariance (hq : O.Lift ϱ γ q)
   rw [g₁] at single_coordinate_condition
   exact O.graphSubgroup_injective h hG (single_coordinate_condition.congr h hG (by rw [weighted_boxSum_two_nonneg, weighted_boxSum_two_nonneg, flat partitionElement_equivariant partition_element_le_self])).mem_hom_iff_intertwines hHeightPos.mem_hom_iff_intertwines
     (inducedMap.trans hHeightBound8.symm)
-theorem Lift.mono (hq : O.Lift ϱ γ q) (hq' : O.Lift rhoPrime γ' q') (hRhoBound : ϱ ≤ rhoPrime)
+theorem Lift.mono (hq : O.Lift ϱ γ q) (hq' : O.Lift secondWeight γ' q') (hGammaLe10 : ϱ ≤ secondWeight)
     (hγ : ∀ μ ∈ Set.Ico (1 : ℝ) p, γ μ ≤ γ' μ) : Le q q' := fun _ _ hE => by
-  simpa using hq.box_add_shear_eq_of_weight_invariance h hG hq' hRhoBound 1 (by simpa using O.Z.F_box_eq_of_le hq.weight3 hq'.weight3 hγ) hE
+  simpa using hq.box_add_shear_eq_of_weight_invariance h hG hq' hGammaLe10 1 (by simpa using O.Z.F_box_eq_of_le hq.weight3 hq'.weight3 hγ) hE
 theorem lift_smul_up_zero (O : GrowthActionCompatibility D η l G) (ϱ : ℝ≥0) : O.Lift ϱ 0 fun E => ϱ • G.up (j + 1) E := by
   simpa using (O.lift_up_zero h hG).smul h hG ϱ
-theorem Lift.shift (hq : O.Lift ϱ γ q) (hRhoBound : ϱ ≤ rhoPrime) {L L'} (hL : Uniform2 (pair2 L L')) :
-    q (fun ω => L ω + p * L' ω) ⊞₂ rhoPrime • G.up (j + 1) L' = q L ⊞₂ rhoPrime • G.up (j + 1) L' := by
-  simpa using hq.box_add_shear_eq_of_weight_invariance h hG (O.lift_smul_up_zero h hG rhoPrime) hRhoBound p (by simp) hL
+theorem Lift.shift (hq : O.Lift ϱ γ q) (hGammaLe10 : ϱ ≤ secondWeight) {L L'} (hL : Uniform2 (pair2 L L')) :
+    q (fun ω => L ω + p * L' ω) ⊞₂ secondWeight • G.up (j + 1) L' = q L ⊞₂ secondWeight • G.up (j + 1) L' := by
+  simpa using hq.box_add_shear_eq_of_weight_invariance h hG (O.lift_smul_up_zero h hG secondWeight) hGammaLe10 p (by simp) hL
 private theorem Lift.box_invariant_upper_right_mod_zero (hq : O.Lift ϱ γ q) {E₁ E₂} (hE : Uniform2 (pair2 E₁ E₂))
     (g : Matrix (Fin 2) (Fin 2) (ZMod (p ^ (j + 1)))) (hg : IsUnit g) (hs : slotCompression p 0 (g 0 1) = 0) :
     q (ratio_scalar_descends (g 0) ![E₁, E₂]) ⊞₂ ϱ • G.up (j + 1) (ratio_scalar_descends (g 1) ![E₁, E₂]) = q E₁ ⊞₂ ϱ • G.up (j + 1) E₂ := by
@@ -147,16 +147,16 @@ theorem Lift.box_add_rows_eq_of_projective_direction (hq : O.Lift ϱ γ q) {E₁
       simp [linearCombination_fin_two, projectiveForm, projectiveCompanion]
       ring
 set_option linter.unusedSectionVars false in
-theorem Lift.gaussian_moments_and_box (hq : O.Lift ϱ γ q) (hq' : O.Lift rhoPrime γ' q') {L L'} (hL : Uniform2 (pair2 L L')) :
+theorem Lift.gaussian_moments_and_box (hq : O.Lift ϱ γ q) (hq' : O.Lift secondWeight γ' q') {L L'} (hL : Uniform2 (pair2 L L')) :
     HasGaussianMoments (q L) ∧ HasGaussianMoments (q L ⊞₂ q' L') := by
-  have hp : 3 ≤ p := by have := h.hLarge; omega
+  have hp : 3 ≤ p := by have := h.hScaledBound8; omega
   refine ⟨(ControlledApprox.slotCompression hL.toPaired hp (transition_weights_admissible hq.weight3) (hq.controlled_approx_of_same_point L hL.toPaired)).2, ?_⟩
   have one : ∀ α, ratio_scalar_descends ((1 : Matrix (Fin 2) (Fin 2) (ZMod (p ^ (j + 1)))) α) ![L, L'] = ![L, L'] α := by
     simp [Fin.forall_fin_two, linearCombination_fin_two]
   have digit : ∀ α i, digitLinearCombination i ((1 : Matrix (Fin 2) (Fin 2) (ZMod (p ^ (j + 1)))) α) ![L, L'] =
       slotCompression p i ∘ ![L, L'] α := by
     simp [Fin.forall_fin_two, digitLinearCombination, ratio_scalar_descends, slot_compression_zero_eq_cast_hom, funext_iff]
-  set c : Fin 2 → ℕ → ℝ → ℝ≥0 := ![transitionWeights η l j ϱ γ, transitionWeights η l j rhoPrime γ']
+  set c : Fin 2 → ℕ → ℝ → ℝ≥0 := ![transitionWeights η l j ϱ γ, transitionWeights η l j secondWeight γ']
   have weight3 : ∀ α i, isAdmissibleWeight p (c α i) := Fin.forall_fin_two.2 ⟨transition_weights_admissible hq.weight3, transition_weights_admissible hq'.weight3⟩
   have controlled_approx_of_same_point := chart2 (D := D) hL.fin_two_of_pair 1 isUnit_one c weight3 ![q L, q' L']
     (by simpa only [one] using Fin.forall_fin_two.2 ⟨hq.symmetric2.eqv.perm_apply_eq_of_fixes_torsion hL.toPaired, hq'.symmetric2.eqv.perm_apply_eq_of_fixes_torsion hL.snd⟩)

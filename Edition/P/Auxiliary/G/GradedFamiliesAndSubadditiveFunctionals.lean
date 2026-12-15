@@ -20,15 +20,15 @@ structure LabeledGradedFamily (P B : Type) : Type 1 where
   W : Type
   V : Type
   X : V → Type
-  [finEquivZMod : Fintype Z]
-  [hRel3 : Fintype W]
-  [instFintype2 : Fintype V]
-  [instDecEq : DecidableEq V]
-  [hFiniteSupport : ∀ v, Fintype (X v)]
+  [fintypeLeft : Fintype Z]
+  [fintypeRight : Fintype W]
+  [fintypeVertex : Fintype V]
+  [decEqVertex : DecidableEq V]
+  [coordinateInstance : ∀ v, Fintype (X v)]
   T : StructuralData B Z W V X
   y : V → P
 
-attribute [instance] LabeledGradedFamily.finEquivZMod LabeledGradedFamily.hRel3 LabeledGradedFamily.instFintype2 LabeledGradedFamily.instDecEq LabeledGradedFamily.hFiniteSupport
+attribute [instance] LabeledGradedFamily.fintypeLeft LabeledGradedFamily.fintypeRight LabeledGradedFamily.fintypeVertex LabeledGradedFamily.decEqVertex LabeledGradedFamily.coordinateInstance
 
 set_option linter.unusedSectionVars false
 variable {B P : Type} [Fintype B] [DecidableEq B]

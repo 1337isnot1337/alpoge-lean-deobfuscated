@@ -12,14 +12,14 @@ open MvPolynomial
 open Sum (inl inr elim)
 variable {K : Type} [Field K]
 
-theorem unimodular_mul_vec_bijective [IsAlgClosed K] (F : Type) [CommRing F] [IsDomain F] [Algebra K F] [Algebra.IsIntegral K F] : Nonempty (F →ₐ[K] K) :=
+theorem nonempty_algHom_of_integral_algClosed [IsAlgClosed K] (F : Type) [CommRing F] [IsDomain F] [Algebra K F] [Algebra.IsIntegral K F] : Nonempty (F →ₐ[K] K) :=
   ⟨(AlgEquiv.ofBijective (Algebra.ofId K F) IsAlgClosed.algebraMap_bijective_of_isIntegral).symm⟩
 
 theorem point2 [IsAlgClosed K] (R : Type) [CommRing R] [Nontrivial R] [Algebra K R] [Algebra.FiniteType K R] : Nonempty (R →ₐ[K] K) := by
   obtain ⟨m, hm⟩ := Ideal.exists_maximal R
   let := Ideal.Quotient.field m
   have := finite_of_finite_type_of_isJacobsonRing K (R ⧸ m)
-  obtain ⟨φ⟩ := unimodular_mul_vec_bijective (K := K) (R ⧸ m)
+  obtain ⟨φ⟩ := nonempty_algHom_of_integral_algClosed (K := K) (R ⧸ m)
   exact ⟨φ.comp (Ideal.Quotient.mkₐ K m)⟩
 
 theorem ext [IsAlgClosed K] (R A : Type) [CommRing R] [CommRing A] [Algebra K R] [Algebra K A] [Algebra R A] [IsScalarTower K R A] [Algebra.IsIntegral R A]
@@ -36,7 +36,7 @@ theorem ext [IsAlgClosed K] (R A : Type) [CommRing R] [CommRing A] [Algebra K R]
       simp
     rw [Ideal.mem_comap, map_sub, ← IsScalarTower.algebraMap_apply] at h1
     exact Ideal.Quotient.eq.2 h1⟩
-  obtain ⟨ψ⟩ := unimodular_mul_vec_bijective (K := K) (A ⧸ Q)
+  obtain ⟨ψ⟩ := nonempty_algHom_of_integral_algClosed (K := K) (A ⧸ Q)
   exact ⟨ψ.comp (Ideal.Quotient.mkₐ K Q)⟩
 
 theorem spec [IsAlgClosed K] {L : Type} [Field L] [Algebra K L] (c : Set L) (hc : c.Finite) :
@@ -113,7 +113,7 @@ theorem int {A L σ ι : Type} [CommRing A] [Nontrivial A] [Field L] [Algebra A 
   · rw [Polynomial.Monic, Polynomial.reverse_leadingCoeff, Polynomial.trailingCoeff_eq_coeff_zero (by rw [c0]; exact one_ne_zero), c0]
   · rw [← invOf_eq_inv, Polynomial.eval₂_reverse_eq_zero_iff, ← Polynomial.aeval_def, map_sub, map_one, map_mul, Polynomial.aeval_X, e, sub_self]
 
-theorem normalize_with_positions [IsAlgClosed K] [Algebra K ℂ] {ι κ : Type} [Fintype ι] [Fintype κ] (S : Set (MvPolynomial (ι ⊕ κ) ℂ)) (hh : ∀ P ∈ S, ∃ n, P.IsHomogeneous n)
+theorem exists_polynomials_normalizing_both_blocks [IsAlgClosed K] [Algebra K ℂ] {ι κ : Type} [Fintype ι] [Fintype κ] (S : Set (MvPolynomial (ι ⊕ κ) ℂ)) (hh : ∀ P ∈ S, ∃ n, P.IsHomogeneous n)
     (h0 : ∀ y, (∀ P ∈ S, P.eval y = 0) → y ∘ inl = 0 ∨ y ∘ inr = 0 → y = 0) : ∃ G : ι ⊕ κ → ι ⊕ κ → MvPolynomial (ι ⊕ κ) K,
     ∀ (a : ι → K) (b : κ → K) (s t : ℂ), s • (algebraMap K ℂ ∘ a) ≠ 0 → (∀ P ∈ S, P.eval (elim (s • (algebraMap K ℂ ∘ a)) (t • (algebraMap K ℂ ∘ b))) = 0) →
       ∃ l : K, l ≠ 0 ∧ a ≠ 0 ∧ b ≠ 0 ∧ ∀ k c, c * elim a (l • b) k = 1 → ∑ i, eval (c • elim a (l • b)) (G k (inl i)) * (c • elim a (l • b)) (inl i) = 1 ∧
@@ -212,7 +212,7 @@ theorem normalize_with_positions [IsAlgClosed K] [Algebra K ℂ] {ι κ : Type} 
   exact ⟨tr ι inl this.1, tr κ inr this.2⟩
 
 open Classical in
-theorem endpointPermutation (v : AbsoluteValue K ℝ) {I : Type} [Fintype I] (f : I → K) {B : ℝ} (hB : 0 ≤ B) (h : ∀ x, v (f x) ≤ B) :
+theorem abs_sum_le_card_succ_mul (v : AbsoluteValue K ℝ) {I : Type} [Fintype I] (f : I → K) {B : ℝ} (hB : 0 ≤ B) (h : ∀ x, v (f x) ≤ B) :
     v (∑ x, f x) ≤ (if IsNonarchimedean v then 1 else ((Fintype.card I + 1 : ℕ) : ℝ)) * B := by
   split_ifs with hWitness
   · rw [one_mul]
@@ -223,7 +223,7 @@ theorem endpointPermutation (v : AbsoluteValue K ℝ) {I : Type} [Fintype I] (f 
     linarith
 
 open Classical in
-theorem exists_scheme_bound_of_orthogonality (v : AbsoluteValue K ℝ) {σ ι : Type} [Fintype σ] [Fintype ι] (u : ι → σ) (G : σ → ι → MvPolynomial σ K) (D : Finset (σ →₀ ℕ))
+theorem sup_abs_le_of_scaled_polynomial_identity (v : AbsoluteValue K ℝ) {σ ι : Type} [Fintype σ] [Fintype ι] (u : ι → σ) (G : σ → ι → MvPolynomial σ K) (D : Finset (σ →₀ ℕ))
     (hD : ∀ k i, (G k i).support ⊆ D) {Z : ℝ} (hDataZ : 0 ≤ Z) (hc : ∀ k i (m : D), v ((G k i).coeff m) ≤ Z) (p : σ → K) (hp : p ≠ 0)
     (h : ∀ k c, c * p k = 1 → ∑ i, eval (c • p) (G k i) * (c • p) (u i) = 1) :
     ⨆ s, v (p s) ≤ (if IsNonarchimedean v then 1 else ((Fintype.card (ι × D) + 1 : ℕ) : ℝ)) * (⨆ i, v (p (u i))) * Z := by
@@ -242,7 +242,7 @@ theorem exists_scheme_bound_of_orthogonality (v : AbsoluteValue K ℝ) {σ ι : 
     change ∑ m : D, ((G k i).coeff m * ∏ s, q s ^ m.1 s) * q (u i) = _
     rw [← Finset.sum_mul, Finset.sum_coe_sort D fun m => (G k i).coeff m * ∏ s, q s ^ m s, eval_eq',
       Finset.sum_subset (hD k i) fun m _ hm => by rw [notMem_support_iff.1 hm, zero_mul]]
-  have b := endpointPermutation v (fun x : ι × D => ((G k x.1).coeff x.2 * ∏ s, q s ^ x.2.1 s) * q (u x.1)) (B := Z * 1 * ((v (p k))⁻¹ * ⨆ i, v (p (u i)))) (by positivity) fun x => by
+  have b := abs_sum_le_card_succ_mul v (fun x : ι × D => ((G k x.1).coeff x.2 * ∏ s, q s ^ x.2.1 s) * q (u x.1)) (B := Z * 1 * ((v (p k))⁻¹ * ⨆ i, v (p (u i)))) (by positivity) fun x => by
     rw [map_mul, map_mul, levelThetaCoord]
     refine mul_le_mul (mul_le_mul (hc _ _ _) ?_ (v.nonneg _) hDataZ)
       (mul_le_mul_of_nonneg_left (le_ciSup (f := fun i => v (p (u i))) (Finite.bddAbove_range _) x.1) (by positivity)) (by positivity) (by positivity)

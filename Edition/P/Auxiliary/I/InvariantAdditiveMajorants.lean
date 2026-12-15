@@ -119,17 +119,17 @@ private theorem valueSum_move {γ : A → ℝ} (hγ : ∀ (g : G) a, γ (g • a
 
 private theorem valueSum_nonpos_of_orbitDifferences {c : A → B →₀ ℤ} {γ : A → ℝ}
     (hc : ∀ (g : G) a b, c (g • a) (g • b) = c a b) (hγ : ∀ (g : G) a, γ (g • a) = γ a)
-    (hKernelNonpos : ∀ n : A →₀ ℕ, trivial_of_quartic_vanish c n = 0 → weightSum γ n ≤ 0)
+    (hWeightNonpos : ∀ n : A →₀ ℕ, trivial_of_quartic_vanish c n = 0 → weightSum γ n ≤ 0)
     {s : Set G} {H : Subgroup G} [Fintype H] (hs : s ⊆ H) {n : A →₀ ℕ} (hn : trivial_of_quartic_vanish c n ∈ orbitDifferences B s) :
     weightSum γ n ≤ 0 := by
   have hTraceValueZero : trivial_of_quartic_vanish c (trace H n) = 0 := by
     rw [← trace_eq_zero_of_mem_orbitDifferences hs hn, trace_apply2, trace_apply2]
     exact (map_sum (generatorSumHom c) _ _).trans (Finset.sum_congr rfl fun h _ => generatorSum_move hc h n)
-  have hAux5 : weightSum γ (trace H n) = Fintype.card H * weightSum γ n := by
+  have hTrace4 : weightSum γ (trace H n) = Fintype.card H * weightSum γ n := by
     rw [trace_apply2, ← nsmul_eq_mul, ← Finset.card_univ, ← Finset.sum_const]
     exact (map_sum (valueSumHom γ) _ _).trans (Finset.sum_congr rfl fun h _ => valueSum_move hγ h n)
   have hcard : (0 : ℝ) < Fintype.card H := Nat.cast_pos.2 Fintype.card_pos
-  exact nonpos_of_mul_nonpos_right (hAux5 ▸ hKernelNonpos _ hTraceValueZero) hcard
+  exact nonpos_of_mul_nonpos_right (hTrace4 ▸ hWeightNonpos _ hTraceValueZero) hcard
 
 omit [MulAction G A] in
 private noncomputable def reachableCone (G : Type*) [Group G] [MulAction G B] (c : A → B →₀ ℤ) (γ : A → ℝ) :
@@ -159,18 +159,18 @@ theorem exists_invariant_majorant {G : Type*} [Group G] [MulAction G A] [MulActi
     (hG : ∀ s : Finset G, Finite (Subgroup.closure (s : Set G)))
     (c : A → B →₀ ℤ) (γ : A → ℝ)
     (hc : ∀ (g : G) a b, c (g • a) (g • b) = c a b) (hγ : ∀ (g : G) a, γ (g • a) = γ a)
-    (hKernelNonpos : ∀ n : A →₀ ℕ, trivial_of_quartic_vanish c n = 0 → (n.sum fun a k => (k : ℝ) * γ a) ≤ 0)
+    (hWeightNonpos : ∀ n : A →₀ ℕ, trivial_of_quartic_vanish c n = 0 → (n.sum fun a k => (k : ℝ) * γ a) ≤ 0)
     (pos : ∀ b, ∃ n, trivial_of_quartic_vanish c n = Finsupp.single b 1) (neg : ∀ b, ∃ n, trivial_of_quartic_vanish c n = -Finsupp.single b 1) :
     ∃ f : B → ℝ, (∀ a, γ a ≤ (c a).sum fun b k => (k : ℝ) * f b) ∧ ∀ (g : G) b, f (g • b) = f b := by
-  have hAux5 : NoPositiveVertical (reachableCone G c γ) := by
+  have hTrace4 : NoPositiveVertical (reachableCone G c γ) := by
     rintro t ⟨s, n, hn, rfl⟩
     have := hG s
     have := Fintype.ofFinite (Subgroup.closure (s : Set G))
-    exact valueSum_nonpos_of_orbitDifferences hc hγ hKernelNonpos Subgroup.subset_closure (by simpa using hn)
+    exact valueSum_nonpos_of_orbitDifferences hc hγ hWeightNonpos Subgroup.subset_closure (by simpa using hn)
   have hExistsPair : ∀ v, ∃ t, (v, t) ∈ reachableCone G c γ := fun v => by
     obtain ⟨n, rfl⟩ := surjective_of_signed_basis pos neg v
     exact ⟨_, generator_pair_mem c γ n⟩
-  obtain ⟨F, hF⟩ := hAux5.exists_bound_addHom hExistsPair
+  obtain ⟨F, hF⟩ := hTrace4.exists_bound_addHom hExistsPair
   have hSmulSingleLe : ∀ (g : G) b, F (Finsupp.single (g • b) 1) ≤ F (Finsupp.single b 1) := fun g b => by
     simpa using hF _ _ (orbit_difference_pair_mem c γ g b)
   refine ⟨fun b => F (Finsupp.single b 1), fun a => ?_, fun g b => le_antisymm (hSmulSingleLe g b) ?_⟩

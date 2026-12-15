@@ -34,7 +34,7 @@ theorem factorial_smul_alternating_sum (ω : M [⋀^Fin p]→ₗ[K] N) (v : Fin 
   rw [Finset.sum_comm, Finset.sum_congr rfl fun σ _ => h2 σ, Finset.sum_const, Finset.card_univ, Fintype.card_perm,
     Fintype.card_fin, h1, Nat.cast_smul_eq_nsmul]
 
-theorem exists_common_frame_coordinates [CharZero K] (ω : M [⋀^Fin p]→ₗ[K] N) (μ : MultilinearMap K (fun _ : Fin m => N) P) (x : Fin p → M)
+theorem multilinear_alternating_expansion [CharZero K] (ω : M [⋀^Fin p]→ₗ[K] N) (μ : MultilinearMap K (fun _ : Fin m => N) P) (x : Fin p → M)
     (y : Fin q → M) (z : Fin q → K) (t : Fin p → Fin q → K) (hx : ∀ a, x a = ∑ i, t a i • (z i)⁻¹ • y i) (f : K) :
     f • μ (fun _ => ω x) = ∑ r : Fin m → Fin p → Fin q,
       ((f * ∏ e, ((Matrix.of fun a b => t a (r e b)).det * (p.factorial : K)⁻¹)) / ∏ e, ∏ i, z (r e i)) •
@@ -64,7 +64,7 @@ theorem omega {k : Type} [Field k] [Algebra k K] (τ : K) (z t : Fin q → K)
   rw [map_smul, map_smul, smul_eq_mul, smul_eq_mul, div_eq_inv_mul]
   rfl
 
-theorem map_coeff_mem_of_eval_mem (O : ValuationSubring K) (f ρ u : K) (d : Fin m → K) (hu : u ∈ O) (hf : f * ρ ^ m ∈ O)
+theorem mul_prod_mem_of_valuation_le (O : ValuationSubring K) (f ρ u : K) (d : Fin m → K) (hu : u ∈ O) (hf : f * ρ ^ m ∈ O)
     (hd : ∀ e, O.valuation (d e) ≤ O.valuation ρ) : f * ∏ e, (d e * u) ∈ O := by
   rw [Finset.prod_mul_distrib, ← mul_assoc]
   refine mul_mem ?_ (prod_mem fun _ _ => hu)

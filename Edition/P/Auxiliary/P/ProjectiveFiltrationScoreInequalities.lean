@@ -87,12 +87,12 @@ theorem finiteDegree_and_score_le_of_tendsto {x : ℕ → ProjectiveFiltration �
     (fin : ∀ n, (x n).HasFiniteDegree2) (hc : Tendsto low atTop (𝓝 c)) (le : ∀ n, low n ≤ filtrationScore N z (x n)) :
     ξ.HasFiniteDegree2 ∧ c ≤ filtrationScore N z ξ := by
   have lim := (((continuous_sum_localPairing N z).tendsto ξ).comp hx).sub hc
-  have degree_le_of_approx : ∀ n, (x n).extendedDegree.toReal ≤ ∑ v ∈ N, localPairing v (z v) (x n) - low n := fun n => le_sub_comm.1 (le n)
-  have nonneg : ∀ n, 0 ≤ ∑ v ∈ N, localPairing v (z v) (x n) - low n := fun n => ENNReal.toReal_nonneg.trans (degree_le_of_approx n)
+  have hLeSub : ∀ n, (x n).extendedDegree.toReal ≤ ∑ v ∈ N, localPairing v (z v) (x n) - low n := fun n => le_sub_comm.1 (le n)
+  have nonneg : ∀ n, 0 ≤ ∑ v ∈ N, localPairing v (z v) (x n) - low n := fun n => ENNReal.toReal_nonneg.trans (hLeSub n)
   have bound : ξ.extendedDegree ≤ ENNReal.ofReal (∑ v ∈ N, localPairing v (z v) ξ - c) := by
     rw [← (ENNReal.tendsto_ofReal lim).liminf_eq]
     exact (ξ.extendedDegree_le_liminf x hx).trans (liminf_le_liminf (.of_forall fun n =>
-      (ENNReal.le_ofReal_iff_toReal_le (fin n) (nonneg n)).2 (degree_le_of_approx n)))
+      (ENNReal.le_ofReal_iff_toReal_le (fin n) (nonneg n)).2 (hLeSub n)))
   exact ⟨ne_top_of_le_ne_top ENNReal.ofReal_ne_top bound,
     le_sub_comm.1 (ENNReal.toReal_le_of_le_ofReal (ge_of_tendsto' lim nonneg) bound)⟩
 
@@ -114,18 +114,18 @@ theorem exists_generated_score_approx (h : ξ.HasFiniteDegree2) : ∃ (f : ℕ �
 
 theorem finiteDegree_box_and_score_le (h : ξ.HasFiniteDegree2) (h' : η.HasFiniteDegree2) : HasFiniteDegree2 (ξ ⊞₂ η) ∧ filtrationScore N z ξ + filtrationScore N z η ≤ filtrationScore N z (ξ ⊞₂ η) := by
   obtain ⟨f, c, low, lim, affine_height_le_projection_add_const, le⟩ := exists_generated_score_approx N z h
-  obtain ⟨f', c', hLowMul, lim', hLow, le'⟩ := exists_generated_score_approx N z h'
+  obtain ⟨f', c', hFcProp, lim', hCond, le'⟩ := exists_generated_score_approx N z h'
   have box := fun n => (generated_hasFiniteDegreeSteps (Λ := Λ) (c n) (f n)).box N z (generated_hasFiniteDegreeSteps (c' n) (f' n))
   exact finiteDegree_and_score_le_of_tendsto N z ((continuous_box.tendsto (ξ, η)).comp (lim.prodMk_nhds lim'))
-    (fun n => (box n).1.hasFiniteDegree) (affine_height_le_projection_add_const.add hLow) fun n =>
+    (fun n => (box n).1.hasFiniteDegree) (affine_height_le_projection_add_const.add hCond) fun n =>
       (add_le_add ((le n).trans (generatedScoreLowerBound_le_score N z _ _)) ((le' n).trans (generatedScoreLowerBound_le_score N z _ _))).trans (box n).2
 
 theorem finiteDegree_pushforward_and_score_le {M' : FiniteRankModel.{0} K} (d : FiniteRankModel.DimensionPreservingMap M M') (h : ξ.HasFiniteDegree2) :
     (ξ.pushforward2 d).HasFiniteDegree2 ∧ filtrationScore N z ξ ≤ filtrationScore N (fun v => d.toFiltration3 (z v)) (ξ.pushforward2 d) := by
   obtain ⟨f, c, low, lim, affine_height_le_projection_add_const, le⟩ := exists_generated_score_approx N z h
-  have inducedMap := fun n => (generated_hasFiniteDegreeSteps (Λ := Λ) (c n) (f n)).pushforward2 N z d
+  have hSeqProp := fun n => (generated_hasFiniteDegreeSteps (Λ := Λ) (c n) (f n)).pushforward2 N z d
   exact finiteDegree_and_score_le_of_tendsto N _ (((Filtration2.lipschitz_map _ _ _).continuous.tendsto ξ).comp lim)
-    (fun n => (inducedMap n).1.hasFiniteDegree) affine_height_le_projection_add_const fun n => ((le n).trans (generatedScoreLowerBound_le_score N z _ _)).trans (inducedMap n).2
+    (fun n => (hSeqProp n).1.hasFiniteDegree) affine_height_le_projection_add_const fun n => ((le n).trans (generatedScoreLowerBound_le_score N z _ _)).trans (hSeqProp n).2
 
 end FiltrationScoreEstimates
 end LocalModels

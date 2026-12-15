@@ -119,7 +119,7 @@ lemma comp_extra_coord (H : Reduces s a f g) (ρ : (ι' ⊕ Unit → F) → ι �
   have e : ∀ b : Unit → F, b () = 0 ↔ b = 0 := fun b => ⟨fun h => funext fun _ => h, fun h => h ▸ rfl⟩
   simp only [Sum.elim_inr, e, sum_indicator_eq_mul_right]
 
-lemma pair_assoc_left {kappaNext : Type} {g'' : (kappaNext → F) → LaurentPoly} (H : Reduces s a f (pair2 g (pair2 g' g''))) :
+lemma pair_assoc_left {ThirdIndex : Type} {g'' : (ThirdIndex → F) → LaurentPoly} (H : Reduces s a f (pair2 g (pair2 g' g''))) :
     Reduces s a f (pair2 (pair2 g g') g'') :=
   H.target (fun y k => y (Equiv.sumAssoc _ _ _ k)) (fun _ => .coord3 _) fun _ => (mul_assoc ..).symm
 

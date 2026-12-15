@@ -21,22 +21,22 @@ set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
 
-theorem eval_of_tagged_product_expansion {𝓛 : LayeredLayout} {P : ProductExpansionParams} {k nR hu4 G q₀ u x : ℕ} {sideBound : Bool → ℕ} {E : (𝓛.GateInput → F) → LaurentPoly}
-    {f : (BinaryVector 𝓛.T → 𝓛.Place2 → F) → LaurentPoly} (h : HasTaggedProductExpansion P k P.σ nR hu4 G q₀ u sideBound E
+theorem eval_of_tagged_product_expansion {𝓛 : LayeredLayout} {P : ProductExpansionParams} {k nR auxCount2 G q₀ u x : ℕ} {sideBound : Bool → ℕ} {E : (𝓛.GateInput → F) → LaurentPoly}
+    {f : (BinaryVector 𝓛.T → 𝓛.Place2 → F) → LaurentPoly} (h : HasTaggedProductExpansion P k P.σ nR auxCount2 G q₀ u sideBound E
       fun w : 𝓛.Place2 × BinaryVector 𝓛.T' → LatticeExpression (𝓛.l + 1) => f fun g q => w (q, (𝓛.ε.symm g).1) (𝓛.ε.symm g).2)
-    (hQ : 1 ≤ P.Q) (h1 : sideBound false ≤ card 𝓛.GateIndex) (h2 : nR ≤ 𝓛.k₀ * 2 ^ 𝓛.T) (h3 : hu4 ≤ G * (𝓛.firstRadius * 2 ^ 𝓛.T))
+    (hQ : 1 ≤ P.Q) (h1 : sideBound false ≤ card 𝓛.GateIndex) (h2 : nR ≤ 𝓛.k₀ * 2 ^ 𝓛.T) (h3 : auxCount2 ≤ G * (𝓛.firstRadius * 2 ^ 𝓛.T))
     (hG : 0 < G) (h4 : card 𝓛.BoxRow ≤ 2 ^ 𝓛.T) (hb : 𝓛.H + 1 ≤ 2 ^ 𝓛.b) (h5 : 10 ^ 8 ≤ 𝓛.T) (h6 : 𝓛.b ≤ 𝓛.T)
-    (h7 : (𝓛.k₀ + k + 𝓛.firstRadius + 𝓛.auxWidth + (𝓛.H + 1) * (𝓛.π + card 𝓛.BlockIndex * (u + card 𝓛.BoxOutputIndex + card 𝓛.BoxRow) + 1)) *
-      (q₀ + 10 * 𝓛.T) ^ 1030 ≤ x) (hAuxBound : x ≤ 2 ^ 𝓛.T) :
+    (h7 : (𝓛.k₀ + k + 𝓛.firstRadius + 𝓛.layoutScale + (𝓛.H + 1) * (𝓛.π + card 𝓛.BlockIndex * (u + card 𝓛.WireIndex + card 𝓛.BoxRow) + 1)) *
+      (q₀ + 10 * 𝓛.T) ^ 1030 ≤ x) (hMulLe33 : x ≤ 2 ^ 𝓛.T) :
     ∃ pairConsistencyIndicator : WiringFamily 𝓛 x, ∀ L : (BinaryVector 𝓛.T → 𝓛.Place2 → F) → LaurentPoly, (∀ y, VarsInRange 0 P.i₀ (L y)) → ∑ y, norm2 P.Frame2.D (L y) ≤ 2 ^ P.c →
       IsNearInteger (2 * k / 2 ^ P.Frame2.s) (frameEval P.Frame2.H P.i₀ (∑ y, L y * f y))
         (frameEval P.Frame2.H (P.i₀ + k) (∑ y, L y * ∑ κ, indicator2 (pairConsistencyIndicator.good κ) * (pairConsistencyIndicator.exists_routing κ).val E (𝓛.wireValue y))) := by
   obtain ⟨R, boxTagIndex, _, _, shiftedStep, V, hCoeffMem, hR, hDegreeEstimate, hS⟩ := h
-  generalize hA : 𝓛.k₀ + k + 𝓛.firstRadius + 𝓛.auxWidth +
-    (𝓛.H + 1) * (𝓛.π + card 𝓛.BlockIndex * (u + card 𝓛.BoxOutputIndex + card 𝓛.BoxRow) + 1) = A at h7
+  generalize hA : 𝓛.k₀ + k + 𝓛.firstRadius + 𝓛.layoutScale +
+    (𝓛.H + 1) * (𝓛.π + card 𝓛.BlockIndex * (u + card 𝓛.WireIndex + card 𝓛.BoxRow) + 1) = A at h7
   generalize hq : q₀ + 10 * 𝓛.T = q at h7
   obtain ⟨hA1, hV, hu⟩ := WiringConstruction.volume2 hA
-  obtain ⟨hNLower, hN, hkLower, hk⟩ := WiringConstruction.power_bounds_of_budget hA1 (by omega) (h7.trans hAuxBound)
+  obtain ⟨hNLower, hN, hkLower, hk⟩ := WiringConstruction.power_bounds_of_budget hA1 (by omega) (h7.trans hMulLe33)
   have hx : A * 2 ^ 𝓛.T * q ^ 1030 ≤ x * 2 ^ 𝓛.T := by rw [mul_right_comm]; exact Nat.mul_le_mul_right _ h7
   clear h7 hA
   obtain ⟨tagMap, c0, c1⟩ := WiringConstruction.exists_internal_tag_embedding (boxTagIndex := boxTagIndex) (AuxiliaryBounds := Fin (2 * 𝓛.T)) (by rw [Fintype.card_fin]; omega)

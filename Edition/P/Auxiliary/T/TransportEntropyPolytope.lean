@@ -43,8 +43,8 @@ theorem isCompact_transportPolytope (sh : κ → ℝ) : IsCompact (transportPoly
 
 variable {v}
 
-theorem mem_transportPolytope_of_transport {sh hEquiv2 : κ → ℝ} {w : Matrix ρ κ ℝ} (h : IsTransport v sh w) (le : ∀ i, sh i ≤ hEquiv2 i) :
-    w ∈ transportPolytope v hEquiv2 := ⟨h.nonneg, h.supp, h.row, fun i => (h.col i).trans_le (le i)⟩
+theorem mem_transportPolytope_of_transport {sh columnBound : κ → ℝ} {w : Matrix ρ κ ℝ} (h : IsTransport v sh w) (le : ∀ i, sh i ≤ columnBound i) :
+    w ∈ transportPolytope v columnBound := ⟨h.nonneg, h.supp, h.row, fun i => (h.col i).trans_le (le i)⟩
 
 theorem isTransport_of_mem_transportPolytope {sh : κ → ℝ} (hs : ∑ i, sh i ≤ Fintype.card ρ) {w : Matrix ρ κ ℝ}
     (h : w ∈ transportPolytope v sh) : IsTransport v sh w := by

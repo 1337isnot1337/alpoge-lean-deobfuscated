@@ -119,7 +119,7 @@ theorem coeff_eq_zero_of_X_sub_C_pow_dvd {c : K} {e : ℕ} (a : Fin e → K) (j 
   have := X_pow_dvd_iff.1 h' j (Nat.lt_succ_self _)
   simpa [finsetSum_coeff, coeff_X_pow, Fin.val_inj] using this
 
-section Applications
+section Branching
 variable {k : ℕ} (b : Fin k → K) (n : Fin k → ℕ)
 def nodePoly : K[X] := ∏ v, (X - C (b v)) ^ n v
 theorem nodePoly_monic : (nodePoly b n).Monic := monic_prod_of_monic _ _ fun _ _ => (monic_X_sub_C _).pow _
@@ -137,6 +137,6 @@ theorem nodePoly_factor_at (hb : Function.Injective b) (v : Fin k) :
   rw [eval_prod]
   refine Finset.prod_ne_zero_iff.2 fun w hw => ?_
   simp [sub_eq_zero, hb.eq_iff, (Finset.ne_of_mem_erase hw).symm]
-end Applications
+end Branching
 
 end AuxiliaryTheory.PrimeCoordinates.RationalSections

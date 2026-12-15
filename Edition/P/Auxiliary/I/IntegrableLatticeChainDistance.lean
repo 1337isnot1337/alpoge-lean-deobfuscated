@@ -20,8 +20,8 @@ universe u
 @[ext] structure ImportedChain (L : Type*) [Lattice L] [ShiftValuedLattice L] where
   pt : L
   chain : ∀ s, 0 ≤ s → pt ≤ ShiftValuedLattice.shift s pt
-  hClosed : IntegrableOn (fun r => ValuedLattice.rel pt (ShiftValuedLattice.shift r ShiftValuedLattice.base)) (Set.Ioi 0)
-  hTrunc : IntegrableOn (fun r => ValuedLattice.rel ShiftValuedLattice.base (ShiftValuedLattice.shift r pt)) (Set.Ioi 0)
+  integrableShift : IntegrableOn (fun r => ValuedLattice.rel pt (ShiftValuedLattice.shift r ShiftValuedLattice.base)) (Set.Ioi 0)
+  integrablePt : IntegrableOn (fun r => ValuedLattice.rel ShiftValuedLattice.base (ShiftValuedLattice.shift r pt)) (Set.Ioi 0)
 namespace ImportedChain
 variable {L : Type*} [Lattice L] [ShiftValuedLattice L]
 def shiftOverlap (F G : ImportedChain L) (r : ℝ) : ℝ := ValuedLattice.rel F.pt (ShiftValuedLattice.shift r G.pt)
@@ -40,10 +40,10 @@ theorem shift_neg_shift2 (s : ℝ) (a : L) : shift (-s) (shift s a) = a := by rw
 theorem shift_comm (s t : ℝ) (a : L) : shift s (shift t a) = shift t (shift s a) := by
   rw [← shift_add, ← shift_add, add_comm]
 theorem rel_shift_shift (s : ℝ) (a b : L) : ValuedLattice.rel (shift s a) (shift s b) = ValuedLattice.rel a b := by
-  simp only [ValuedLattice.rel, ← OrderIso.map_inf, valShift]; ring
+  simp only [ValuedLattice.rel, ← OrderIso.map_inf, volumeShift]; ring
 theorem rank_nonneg2 : 0 ≤ rank L := by
   have := ValuedLattice.val_mono (baseLeShift (L := L) 1 zero_le_one)
-  rw [valShift] at this; linarith
+  rw [volumeShift] at this; linarith
 end ShiftValuedLattice
 namespace ImportedChain
 variable {L : Type*} [Lattice L] [ShiftValuedLattice L]
@@ -56,20 +56,20 @@ theorem integrable_shift_pt (s : ℝ) (F : ImportedChain L) :
     IntegrableOn (fun r => ValuedLattice.rel (ShiftValuedLattice.shift s F.pt) (ShiftValuedLattice.shift r ShiftValuedLattice.base)) (Set.Ioi 0) ∧
     IntegrableOn (fun r => ValuedLattice.rel ShiftValuedLattice.base (ShiftValuedLattice.shift r (ShiftValuedLattice.shift s F.pt))) (Set.Ioi 0) := by
   constructor
-  · refine (integrableOn_Ioi_add_of_antitone (antitone_rel_shift_pt F.pt o) F.hClosed (-s)).congr_fun (fun r _ => ?_)
+  · refine (integrableOn_Ioi_add_of_antitone (antitone_rel_shift_pt F.pt o) F.integrableShift (-s)).congr_fun (fun r _ => ?_)
       measurableSet_Ioi
     refine (ShiftValuedLattice.rel_shift_shift s _ _).symm.trans ?_
     rw [← ShiftValuedLattice.shift_add, add_add_neg_cancel'_right]
     rfl
-  · simpa only [← ShiftValuedLattice.shift_add] using integrableOn_Ioi_add_of_antitone (antitone_rel_shift_pt _ F) F.hTrunc s
+  · simpa only [← ShiftValuedLattice.shift_add] using integrableOn_Ioi_add_of_antitone (antitone_rel_shift_pt _ F) F.integrablePt s
 def shift (s : ℝ) (F : ImportedChain L) : ImportedChain L where
   pt := ShiftValuedLattice.shift s F.pt
   chain t ht := by rw [ShiftValuedLattice.shift_comm]; exact (ShiftValuedLattice.shift s).monotone (F.chain t ht)
-  hClosed := (integrable_shift_pt s F).1
-  hTrunc := (integrable_shift_pt s F).2
+  integrableShift := (integrable_shift_pt s F).1
+  integrablePt := (integrable_shift_pt s F).2
 @[simp] theorem shift_pt (s : ℝ) (F : ImportedChain L) : (F.shift s).pt = ShiftValuedLattice.shift s F.pt := rfl
 @[simp] theorem origin_pt : (o : ImportedChain L).pt = ShiftValuedLattice.base := rfl
-theorem volume_shift2 (s : ℝ) (F : ImportedChain L) : (F.shift s).volume3 = F.volume3 + s * ShiftValuedLattice.rank L := ShiftValuedLattice.valShift s F.pt
+theorem volume_shift2 (s : ℝ) (F : ImportedChain L) : (F.shift s).volume3 = F.volume3 + s * ShiftValuedLattice.rank L := ShiftValuedLattice.volumeShift s F.pt
 theorem integrable_of_between_chain_pts {F G : ImportedChain L} {a : L} (h₁ : F.pt ≤ a) (h₂ : a ≤ G.pt) :
     IntegrableOn (fun r => ValuedLattice.rel a (ShiftValuedLattice.shift r ShiftValuedLattice.base)) (Set.Ioi 0) ∧
     IntegrableOn (fun r => ValuedLattice.rel ShiftValuedLattice.base (ShiftValuedLattice.shift r a)) (Set.Ioi 0) := by
@@ -77,9 +77,9 @@ theorem integrable_of_between_chain_pts {F G : ImportedChain L} {a : L} (h₁ : 
     fun r => by rw [← ShiftValuedLattice.rel_shift_shift (-r), ShiftValuedLattice.shift_neg_shift2, origin_pt]
   have anti : Antitone fun r => ValuedLattice.rel ShiftValuedLattice.base (ShiftValuedLattice.shift r a) := fun r r' h => by
     simpa only [back] using ValuedLattice.rel_mono_left (o.monotone_shift_pt (neg_le_neg h)) a
-  exact ⟨G.hClosed.mono_nonneg (antitone_rel_shift_pt a o).measurable.aestronglyMeasurable
+  exact ⟨G.integrableShift.mono_nonneg (antitone_rel_shift_pt a o).measurable.aestronglyMeasurable
       (.of_forall fun _ => ValuedLattice.rel_nonneg _ _) (.of_forall fun _ => ValuedLattice.rel_mono_left h₂ _),
-    F.hTrunc.mono_nonneg anti.measurable.aestronglyMeasurable (.of_forall fun _ => ValuedLattice.rel_nonneg _ _)
+    F.integrablePt.mono_nonneg anti.measurable.aestronglyMeasurable (.of_forall fun _ => ValuedLattice.rel_nonneg _ _)
       (.of_forall fun r => ValuedLattice.rel_anti_right _ ((ShiftValuedLattice.shift r).monotone h₁))⟩
 variable {L' : Type*} [Lattice L'] [ShiftValuedLattice L']
 def mapChain (f : L → L') (hi : ∀ a b, f (a ⊓ b) = f a ⊓ f b) (hWitness : ∀ a, val (f a) = val a)
@@ -87,8 +87,8 @@ def mapChain (f : L → L') (hi : ∀ a b, f (a ⊓ b) = f a ⊓ f b) (hWitness 
     (F : ImportedChain L) : ImportedChain L' where
   pt := f F.pt
   chain s h := by rw [← hs, ← inf_eq_left, ← hi, inf_eq_left.2 (F.chain s h)]
-  hClosed := by simpa only [← hb, ← hs, ValuedLattice.rel, ← hi, hWitness] using F.hClosed
-  hTrunc := by simpa only [← hb, ← hs, ValuedLattice.rel, ← hi, hWitness] using F.hTrunc
+  integrableShift := by simpa only [← hb, ← hs, ValuedLattice.rel, ← hi, hWitness] using F.integrableShift
+  integrablePt := by simpa only [← hb, ← hs, ValuedLattice.rel, ← hi, hWitness] using F.integrablePt
 end ImportedChain
 
 end AuxiliaryTheory

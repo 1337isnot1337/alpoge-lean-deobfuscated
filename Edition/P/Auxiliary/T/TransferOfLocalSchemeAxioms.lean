@@ -59,7 +59,7 @@ theorem rel_mono_antitone (hq : IsSchemeMonotone I E q) (hs : s.IsStandard (Loca
         exact hi (Matrix.one_apply_ne hNonzero)
       exact ⟨rfl, le_rfl⟩
 
-theorem translation_bound_sum_glue (hq : IsSchemeMonotone I E q) (hTriangle : IsGlueMonotone I E q) (hs : s.IsStandard (Local2 I E)) (hs' : s'.IsStandard (Local2 I E))
+theorem translation_bound_sum_glue (hq : IsSchemeMonotone I E q) (hCompat22 : IsGlueMonotone I E q) (hs : s.IsStandard (Local2 I E)) (hs' : s'.IsStandard (Local2 I E))
     {u : Matrix ρ κ' ℤ} (hu : (s.glue2 u s').IsStandard (Local2 I E)) :
     IsTranslationBound (classFunctional q) (weightLevelSet (is_standard_sum4 hs hs')) (weightLevelSet hu) 0 := by
   refine translation_bound_of_sum_le hq _ _ fun {ρ₁ κ₁} _ _ _ t ht => ?_
@@ -76,7 +76,7 @@ theorem translation_bound_sum_glue (hq : IsSchemeMonotone I E q) (hTriangle : Is
     simp only [Equiv.eq_symm_apply]
   rw [add_zero, (sum_assoc_equiv s s' t).eq hq (is_standard_sum4 (is_standard_sum4 hs hs') ht) (is_standard_sum4 hs (is_standard_sum4 hs' ht)),
     IsSchemeEquiv.eq hq (is_standard_sum4 hu ht) hWitness ⟨_, _, hiso⟩]
-  exact hTriangle _ _ _ hs (is_standard_sum4 hs' ht) hWitness
+  exact hCompat22 _ _ _ hs (is_standard_sum4 hs' ht) hWitness
 
 theorem scale_column_sum_eq [DecidableEq κ] (hprime : IsColumnScaleInvariant I E q ℓ) (hs : s.IsStandard (Local2 I E))
     (hs' : s'.IsStandard (Local2 I E)) {i : κ} (hi : (s.scaleColumn i ℓ 1).IsStandard (Local2 I E)) :

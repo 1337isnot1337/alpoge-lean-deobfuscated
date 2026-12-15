@@ -1,7 +1,7 @@
 /- Reading edition
 Builds chart data from projective points and truncated vectors, defines interpolation
 through the generic fibre, and proves extension, monotonicity, translation, Gram,
-small-case, GL₂ and Frobenius behaviour.
+small-case, GL2 and Frobenius behaviour.
 -/
 
 module
@@ -92,10 +92,10 @@ theorem genericFiber_eq_chartInterp (D : Data2 M k) (hg : ∀ v, D.ratio_scalar_
   simpa [chartInterp] using genericFiber_eq_of_extension (chartData2 nd y R) D (.refl _) (chartData_ratio_vanishes nd y R) hg hz (fun w hw => (hw ⟨w, rfl⟩).elim)
     (point2 s) one_ne_zero
 
-theorem chartInterp_extend_zero {newNodes : Fin k' ↪ OnePoint K} {y' : Fin k' → TriBits M} (e : Fin k ↪ Fin k') (hn : ∀ v, newNodes (e v) = nd v)
-    (hy : ∀ v, y' (e v) = y v) (h0 : ∀ w ∉ Set.range e, y' w = 0) : chartInterp newNodes y' R s = chartInterp nd y R s := by
-  simpa [chartInterp] using genericFiber_eq_of_extension (chartData2 nd y R) (chartData2 newNodes y' R) e (chartData_ratio_vanishes nd y R)
-    (fun v => hn v ▸ chartData_ratio_vanishes newNodes y' R (e v))
+theorem chartInterp_extend_zero {targetNodes : Fin k' ↪ OnePoint K} {y' : Fin k' → TriBits M} (e : Fin k ↪ Fin k') (hn : ∀ v, targetNodes (e v) = nd v)
+    (hy : ∀ v, y' (e v) = y v) (h0 : ∀ w ∉ Set.range e, y' w = 0) : chartInterp targetNodes y' R s = chartInterp nd y R s := by
+  simpa [chartInterp] using genericFiber_eq_of_extension (chartData2 nd y R) (chartData2 targetNodes y' R) e (chartData_ratio_vanishes nd y R)
+    (fun v => hn v ▸ chartData_ratio_vanishes targetNodes y' R (e v))
     (fun v => congrArg (normalizeTrunc R) (hy v)) (fun w hw => (congrArg (normalizeTrunc R) (h0 w hw)).trans (normalizeTrunc_zero R))
     (point2 s) one_ne_zero
 
@@ -145,22 +145,22 @@ def move (D : Data2 M k) (γ : GL (Fin 2) K) : Data2 M k where
   R := D.R
   int := D.int
 
-theorem chartInterp_gl_smul [DecidableEq K] (γ : GL (Fin 2) K) {newNodes : Fin k ↪ OnePoint K} (h : ∀ v, newNodes v = γ • nd v) :
-    chartInterp newNodes y R (γ • s) = chartInterp nd y R s := by
-  rw [← genericFiber_eq_chartInterp nd y R s (move (chartData2 newNodes y R) γ) (fun v => ?_) fun _ => rfl,
-    support_genericFiber_changeCoordinates (chartData2 newNodes y R) (move (chartData2 newNodes y R) γ) γ γ.det_ne_zero (fun _ => rfl) rfl]
+theorem chartInterp_gl_smul [DecidableEq K] (γ : GL (Fin 2) K) {targetNodes : Fin k ↪ OnePoint K} (h : ∀ v, targetNodes v = γ • nd v) :
+    chartInterp targetNodes y R (γ • s) = chartInterp nd y R s := by
+  rw [← genericFiber_eq_chartInterp nd y R s (move (chartData2 targetNodes y R) γ) (fun v => ?_) fun _ => rfl,
+    support_genericFiber_changeCoordinates (chartData2 targetNodes y R) (move (chartData2 targetNodes y R) γ) γ γ.det_ne_zero (fun _ => rfl) rfl]
   · obtain ⟨c, hc, e⟩ := exists_smul_pointToModel_action γ s
     rw [e]
-    exact (genericFiber_eq_of_extension _ _ (.refl _) (chartData_ratio_vanishes newNodes y R) (chartData_ratio_vanishes newNodes y R) (fun _ => rfl)
+    exact (genericFiber_eq_of_extension _ _ (.refl _) (chartData_ratio_vanishes targetNodes y R) (chartData_ratio_vanishes targetNodes y R) (fun _ => rfl)
       (fun w hw => (hw ⟨w, rfl⟩).elim) _ hc).symm
   · obtain ⟨c, -, e⟩ := exists_smul_pointToModel_action γ (nd v)
-    have h₀ := chartData_ratio_vanishes newNodes y R v
+    have h₀ := chartData_ratio_vanishes targetNodes y R v
     have h₁ := congrArg Prod.fst e
     have h₂ := congrArg Prod.snd e
     rw [← h] at h₁ h₂
     simp only [Data2.ratio_scalar_descends, move, Matrix.mul_apply, Fin.sum_univ_two, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
       at h₀ h₁ h₂ ⊢
-    linear_combination (chartData2 newNodes y R).g v 0 0 * h₁ + (chartData2 newNodes y R).g v 0 1 * h₂ + c * h₀
+    linear_combination (chartData2 targetNodes y R).g v 0 0 * h₁ + (chartData2 targetNodes y R).g v 0 1 * h₂ + c * h₀
 
 variable (p : ℕ) [Fact p.Prime] [CharP K p] [PerfectRing K p]
 
@@ -168,18 +168,18 @@ omit [Infinite K] in
 theorem up_frobenius_coe (e : ℕ) (a : K) : (FrobeniusData.iterateFrobenius2 K p).up e (a : OnePoint K) = (a ^ p ^ e : K) :=
   congrArg _ (iterate_frobenius p e a)
 
-theorem chartInterp_frobenius_scale (e : ℕ) {newNodes : Fin k ↪ OnePoint K} (h : ∀ v, nd v = (FrobeniusData.iterateFrobenius2 K p).up e (newNodes v))
+theorem chartInterp_frobenius_scale (e : ℕ) {targetNodes : Fin k ↪ OnePoint K} (h : ∀ v, nd v = (FrobeniusData.iterateFrobenius2 K p).up e (targetNodes v))
     (hz : ∀ v, normalizeTrunc R' (y' v) = (p : ℝ≥0) ^ e • normalizeTrunc R (y v)) :
-    chartInterp newNodes y' R' s = (p : ℝ≥0) ^ e • chartInterp nd y R ((FrobeniusData.iterateFrobenius2 K p).up e s) := by
+    chartInterp targetNodes y' R' s = (p : ℝ≥0) ^ e • chartInterp nd y R ((FrobeniusData.iterateFrobenius2 K p).up e s) := by
   have ne : (0 : K) ^ p ^ e = 0 := zero_pow (pow_ne_zero _ (Fact.out : p.Prime).ne_zero)
   have hPointFrobenius : point2 ((FrobeniusData.iterateFrobenius2 K p).up e s) = ((point2 s).1 ^ p ^ e, (point2 s).2 ^ p ^ e) := by
     cases s with
     | infty => simp [point2, FrobeniusData.up, ne]
     | coe a => simp [up_frobenius_coe, point2]
   rw [chartInterp, chartInterp, hPointFrobenius]
-  refine iterateFrobenius2 p e (chartData2 nd y R) (chartData2 newNodes y' R') _ (pointToModel_ne_zero s) (fun v a => ?_) hz
+  refine iterateFrobenius2 p e (chartData2 nd y R) (chartData2 targetNodes y' R') _ (pointToModel_ne_zero s) (fun v a => ?_) hz
   simp only [chartData2, h]
-  cases newNodes v with
+  cases targetNodes v with
   | infty => fin_cases a <;> simp [chartMatrix, FrobeniusData.up, ne]
   | coe b => fin_cases a <;> simp [up_frobenius_coe, chartMatrix, ← iterateFrobenius_def]
 

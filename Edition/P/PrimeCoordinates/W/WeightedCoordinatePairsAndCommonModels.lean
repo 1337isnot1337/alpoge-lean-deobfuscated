@@ -20,10 +20,10 @@ open MetricCone
 variable {p : ℕ} [Fact p.Prime]
 
 theorem weighted_coord_pairs_mem_cone {M M' : FiniteRankModel.{0} (PrimeFieldClosure p)} (B : TransportedFamily p M) (B' : TransportedFamily p M') {𝒦 : Set (M.F × M'.F)}
-    (hKValid : IsPairedFibreCone 𝒦) (hF : ∀ d, d ≠ 0 → (B.F 1 d, B'.F 1 d) ∈ 𝒦) (hH : ∀ φ, IsAdmissibleForm p φ → (B.H 1 φ, B'.H 1 φ) ∈ 𝒦)
+    (hClosed16 : IsPairedFibreCone 𝒦) (hF : ∀ d, d ≠ 0 → (B.F 1 d, B'.F 1 d) ∈ 𝒦) (hH : ∀ φ, IsAdmissibleForm p φ → (B.H 1 φ, B'.H 1 φ) ∈ 𝒦)
     {γ} (hγ : isAdmissibleWeight p γ) :
     (B.F γ (e p 0), B'.F γ (e p 0)) ∈ 𝒦 ∧ (B.H γ (coordForm2 p 0), B'.H γ (coordForm2 p 0)) ∈ 𝒦 :=
-  have h := B.pair_cone_extend B' hKValid 1 0 (fun d hd => hF d fun e => hd (by simp [e, supportBelow])) (fun φ hφ _ => hH φ hφ) hγ
+  have h := B.pair_cone_extend B' hClosed16 1 0 (fun d hd => hF d fun e => hd (by simp [e, supportBelow])) (fun φ hφ _ => hH φ hφ) hγ
   ⟨h.1 _ (e_ne_zero2 0), h.2 _ (admissible_coordForm 0) (by simp [vanishesBelow])⟩
 
 theorem compatible_opposite_weighted_coords {M : FiniteRankModel.{0} (PrimeFieldClosure p)} (B : TransportedFamily p M) {σ : Type} [Fintype σ] [DecidableEq σ] {n : σ → ℕ}

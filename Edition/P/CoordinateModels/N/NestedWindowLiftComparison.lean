@@ -40,7 +40,7 @@ private theorem energy_le_threshold_smul (h' : PrimeCoordinates.Orthogonal2 p η
 
 omit [Fact p.Prime] in
 private theorem level_le_upperThreshold (h : PrimeCoordinates.Orthogonal2 p η l) : l.toNNReal ≤ upperThreshold η l :=
-  Real.toNNReal_le_toNNReal (by rw [upperWindow]; nlinarith [h.hEtaPos, h.routing_lower_bound])
+  Real.toNNReal_le_toNNReal (by rw [upperWindow]; nlinarith [h.hEtaNonneg3, h.routing_lower_bound])
 
 variable (h : PrimeCoordinates.Orthogonal2 p η l) (h' : PrimeCoordinates.Orthogonal2 p η' l') (hG : Good D η l j G) (hG' : Good D η' l' j G') (le : Le G' G)
 include h h' hG hG' le
@@ -62,8 +62,8 @@ private theorem exists_lift_ge (O : GrowthActionCompatibility D η l G) {q' : Le
     (fun E hE => RowInterpolation.three_node_interp_polar_and_cut h' hG' hq' MeasurableSet.univ (Set.subset_univ _) hf' hE) (fun E hE => hQSpec _ _ hE)
     (shiftedPair_mono hf'.symmetric2 (hy' _) hf.symmetric2.eqv (hy _).eqv (hPrependDigitLe.smul _) (generator_mono.smul _))
 
-theorem le_pointInsertion (sub : joinShiftedUnit η' l' ⊆ joinShiftedUnit η l) {G₁ groupOnePrime q q' : LevelFunction W (j + 1)} (hG₁ : Good D η l (j + 1) G₁)
-    (step : IsLiftStep D η l G G₁ q) (opposite_step_neg_eq : IsLiftStep D η' l' G' groupOnePrime q') : Le groupOnePrime G₁ := by
+theorem le_pointInsertion (sub : joinShiftedUnit η' l' ⊆ joinShiftedUnit η l) {G₁ nextLift q q' : LevelFunction W (j + 1)} (hG₁ : Good D η l (j + 1) G₁)
+    (step : IsLiftStep D η l G G₁ q) (opposite_step_neg_eq : IsLiftStep D η' l' G' nextLift q') : Le nextLift G₁ := by
   obtain ⟨O, lift, -⟩ := step
   obtain ⟨O', -, hq', hOpenAux⟩ := opposite_step_neg_eq
   obtain ⟨q'', hq'', le₁⟩ := exists_lift_ge h h' hG hG' le O hq'

@@ -18,8 +18,8 @@ def compareLayer {α : Type} [LinearOrder α] {u : ℕ} (l : BinaryVector u × F
 def SlotIndex2 {α β : Type} [LinearOrder α] {u : ℕ} (key : α → β) :
     List (BinaryVector u × Fin u) → (BinaryVector u → α) → Prop
   | [], _ => True
-  | l :: gateValues, it => (∀ p, key (it p) = key (it (p + l.1)) → it p = it (p + l.1)) ∧
-      SlotIndex2 key gateValues (compareLayer l it)
+  | l :: gateCoeffs, it => (∀ p, key (it p) = key (it (p + l.1)) → it p = it (p + l.1)) ∧
+      SlotIndex2 key gateCoeffs (compareLayer l it)
 def KeyConsistencyNetwork : Prop := ∀ u, ∃ ly : List (BinaryVector u × Fin u), ly.length ≤ (u + 1) ^ 2 ∧
   ∀ (α β : Type) [LinearOrder α] [LinearOrder β] (key : α → β), Monotone key →
     ∀ it : BinaryVector u → α, SlotIndex2 key ly it ↔ ∀ p q, key (it p) = key (it q) → it p = it q

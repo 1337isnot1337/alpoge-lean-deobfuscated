@@ -65,9 +65,9 @@ theorem shiftIncrement_le (S : T.Sub ι) (φ : ℝ) {ϑ : ℝ} (h : 0 ≤ ϑ) : 
 theorem shiftIncrement_ne_top (S : T.Sub ι) (φ : ℝ) {ϑ : ℝ} (h : 0 ≤ ϑ) : shiftIncrement S φ ϑ ≠ ∞ :=
   ne_top_of_le_ne_top ENNReal.ofReal_ne_top (shiftIncrement_le S φ h)
 
-theorem shiftOverlap_sub_eq_increment (ho : S ≤ T.o.pow ι) {φ ϑ : ℝ} (hφ : 0 ≤ φ) (hComparisonStep : 0 ≤ ϑ) :
+theorem shiftOverlap_sub_eq_increment (ho : S ≤ T.o.pow ι) {φ ϑ : ℝ} (hφ : 0 ≤ φ) (hTheta13 : 0 ≤ ϑ) :
     T.shiftOverlap S (φ + ϑ) - T.shiftOverlap S φ = (shiftIncrement S φ ϑ).toReal := by
-  rw [shiftOverlap, rel_shift_add_eq_add_increment S φ hComparisonStep, ENNReal.toReal_add (rel_tensor_pow_ne_top ho hφ) (shiftIncrement_ne_top S φ hComparisonStep), shiftOverlap,
+  rw [shiftOverlap, rel_shift_add_eq_add_increment S φ hTheta13, ENNReal.toReal_add (rel_tensor_pow_ne_top ho hφ) (shiftIncrement_ne_top S φ hTheta13), shiftOverlap,
     add_sub_cancel_left]
 
 theorem shiftIncrement_le_translate (hS : S ∈ T.C ι) (φ ϑ : ℝ) {δ : ℝ} (hδ : 0 ≤ δ) : shiftIncrement S φ ϑ ≤ shiftIncrement S (δ + φ) ϑ := by

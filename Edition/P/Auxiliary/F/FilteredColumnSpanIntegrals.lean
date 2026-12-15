@@ -28,14 +28,14 @@ theorem tendsto_zero_of_interval_integrals {I : Type*} {l : Filter I} {g : I →
   refine tendsto_order.2 ⟨fun c hc => ?_, fun c hc => ?_⟩
   · obtain ⟨δ, hc', hδ⟩ := (((cont.eventually (lt_mem_nhds hc)).filter_mono nhdsWithin_le_nhds).and
       (self_mem_nhdsWithin (s := Ioi (0 : ℝ)))).exists
-    have hDeltaPos : 0 < δ - 0 := sub_pos.2 hδ
-    filter_upwards [(h 0 δ).eventually (lt_mem_nhds ((mul_lt_mul_of_pos_left hc' hDeltaPos).trans_le (low hG hδ.le)))]
-      with i hi using lt_of_mul_lt_mul_left (hi.trans_le (high (hg i) hδ.le)) hDeltaPos.le
+    have hDiffPos : 0 < δ - 0 := sub_pos.2 hδ
+    filter_upwards [(h 0 δ).eventually (lt_mem_nhds ((mul_lt_mul_of_pos_left hc' hDiffPos).trans_le (low hG hδ.le)))]
+      with i hi using lt_of_mul_lt_mul_left (hi.trans_le (high (hg i) hδ.le)) hDiffPos.le
   · obtain ⟨δ, hc', hδ⟩ := (((cont.eventually (gt_mem_nhds hc)).filter_mono nhdsWithin_le_nhds).and
       (self_mem_nhdsWithin (s := Iio (0 : ℝ)))).exists
-    have hDeltaPos : 0 < 0 - δ := sub_pos.2 hδ
-    filter_upwards [(h δ 0).eventually (gt_mem_nhds ((high hG hδ.le).trans_lt (mul_lt_mul_of_pos_left hc' hDeltaPos)))]
-      with i hi using lt_of_mul_lt_mul_left ((low (hg i) hδ.le).trans_lt hi) hDeltaPos.le
+    have hDiffPos : 0 < 0 - δ := sub_pos.2 hδ
+    filter_upwards [(h δ 0).eventually (gt_mem_nhds ((high hG hδ.le).trans_lt (mul_lt_mul_of_pos_left hc' hDiffPos)))]
+      with i hi using lt_of_mul_lt_mul_left ((low (hg i) hδ.le).trans_lt hi) hDiffPos.le
 
 variable {K : Type} [Field K] {M : FiniteRankModel.{u} K} {ρ κ : Type} [Fintype ρ] [Fintype κ]
 

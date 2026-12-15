@@ -26,7 +26,7 @@ noncomputable section
   (if v 0 = 0 then 0 else if v 1 = 0 then 1 else -1, (binaryEncode (fun k : Fin b => v k.succ.succ) : ℤ) - D)⟩
 
 theorem representable_by_binary_valuation {V : Val} {T s α r b D : ℕ} {ι I : Type} {Φ : I → (BinaryVector T → ι → F) → LaurentPoly} (hV : V.withinBounds D 0 r)
-    (h1 : card V.Target3 * 2 ^ V.a ≤ 2 ^ b) (h2 : 2 * D < 2 ^ b) (h : @hasFamilySizeWithAdvice V _ _ _ s α Φ) :
+    (h1 : card V.Index7 * 2 ^ V.a ≤ 2 ^ b) (h2 : 2 * D < 2 ^ b) (h : @hasFamilySizeWithAdvice V _ _ _ s α Φ) :
     @hasFamilySizeWithAdvice (Val.binaryValuation r b D) _ _ _ (10 ^ 5 * (s + 2 ^ b) * (b + 1) ^ 3) α Φ := by
   have hValuationStep : (Val.binaryValuation r b D).IsCompatibleEncoding V ((Val.binaryValuation (r + 1) b D).φ (0 : Fin (r + 1))) (encodeSignedExponent b D) :=
     ⟨fun t => ⟨(⟨V.var t, (hV t).2.1⟩ : Fin r), Function.Embedding.refl _, rfl, fun _ => rfl⟩,
@@ -81,7 +81,7 @@ theorem exists_scaled_integer_representation {T s α r b D w h₀ : ℕ} {H : �
   have hm : 2 ^ T * (s * 2 ^ b) < 2 ^ w := by
     refine lt_of_le_of_lt ?_ h3
     rw [pow_add]; nlinarith [Nat.zero_le (2 ^ b * 2 ^ T)]
-  obtain ⟨Ψ, hPsiSpec, hPsiAdvice⟩ := SubringCounting.exists_integer_family_with_advice (r := r) (V := Val.binaryValuation (r + 1) b D) h1 h0 hw hm h4 ⟨j, sg, nb, c1, c2, finiteness_branch_of_auxiliary_results⟩ slotLabels h
+  obtain ⟨Ψ, hPsiSpec, hPsiAdvice⟩ := AdjointCharts2.exists_integer_family_with_advice (r := r) (V := Val.binaryValuation (r + 1) b D) h1 h0 hw hm h4 ⟨j, sg, nb, c1, c2, finiteness_branch_of_auxiliary_results⟩ slotLabels h
   refine ⟨Ψ, hPsiSpec.mono ?_ le_rfl fun _ _ => rfl, hPsiAdvice⟩
   have a1 : s * (b + 1 + 1) ≤ 3 * (s * (b + 1)) := by
     rw [mul_left_comm]; exact Nat.mul_le_mul_left _ (by omega)

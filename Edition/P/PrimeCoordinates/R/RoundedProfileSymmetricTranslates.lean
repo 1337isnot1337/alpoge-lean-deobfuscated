@@ -16,7 +16,7 @@ noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.ExtremalProfileBounds
 open MetricCone CompleteCATZeroSpace EquivariantFiltrationPair
 
-section BinaryCoding
+section Prime2
 variable {p : ℕ} [Fact p.Prime]
 theorem geometricCeil_bounds_strict {t μ : ℝ} (ht : 0 < t) (hμ : 0 < μ) : t ≤ BoundedProfile.geometricCeil p t μ ∧ BoundedProfile.geometricCeil p t μ < p * t := by
   have hp : (1 : ℝ) < p := Nat.one_lt_cast.2 (Fact.out : p.Prime).one_lt
@@ -48,7 +48,7 @@ theorem f_box_h_scale_eq_principal (γ : BoundedProfile (p := p)) (μ : ℝ) (h�
   · have h₁ := geometricCeil_bounds_strict (p := p) (NNReal.coe_pos.2 (pos_iff_ne_zero.2 h)) (one_pos.trans_le hμ.1)
     rw [← roundedProfile_coe γ hμ] at h₁
     exact ⟨by exact_mod_cast h₁.2.le, mul_le_mul_right (NNReal.coe_le_coe.1 h₁.1) _⟩
-end BinaryCoding
+end Prime2
 
 variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime] [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K]
 variable {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} {X : EquivariantFiltrationPair a} {B : ProfileRealization X}
@@ -70,8 +70,8 @@ variable {z₀ : M.F}
 omit [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] in
 theorem gram_symmetric_translate (W : EquivariantFiltrationPair a) (s) : pairing2 (quartic_symmetries a z₀ s) (W.F (projectiveVector s)) = pairing2 z₀ (W.f 0) ∧
     pairing2 (quartic_symmetries a z₀ s) (W.F (exists_rel_prime_companion s)) = pairing2 z₀ (W.f 1) ∧ pairing2 (quartic_symmetries a z₀ s) (W.H (projectiveForm2 s)) = pairing2 z₀ (W.h 1) := by
-  rw [← transport_e0, ← transport_e1, ← transport_dual, ← W.actionEqLeft _ _ (e_ne_zero2 0), ← W.actionEqLeft _ _ (e_ne_zero2 1),
-    ← W.actionEq _ _ (admissible_coordForm 1)]
+  rw [← transport_e0, ← transport_e1, ← transport_dual, ← W.F_equivariant _ _ (e_ne_zero2 0), ← W.F_equivariant _ _ (e_ne_zero2 1),
+    ← W.G_equivariant _ _ (admissible_coordForm 1)]
   exact ⟨gram_mapFiltration _ _ _ _, gram_mapFiltration _ _ _ _, gram_mapFiltration _ _ _ _⟩
 def OffCoordinateLift (B : ProfileRealization X) (z₀ : M.F) : Prop := ∀ δ, pairing2 z₀ ((B.weight3 δ).f 1) = 0 ∧ pairing2 z₀ ((B.weight3 δ).h 1) = 0
 theorem OffCoordinateLift.to_classWord (h : OffCoordinateLift B z₀) : AdmissibleFamily B (quartic_symmetries a z₀) := fun δ s =>
@@ -133,7 +133,7 @@ theorem OffCoordinateLift.defect_rounded_nonneg :
   have ht₁ : t ≤ 1 := NNReal.coe_le_coe.1 (ht ▸ (div_le_one hR).2 hε₁)
   have hLe3 : ε = t * (p * l) := by rw [ht, div_mul_cancel₀ _ hR.ne']
   set c := (BoundedProfile.const (p := p) l).roundedProfile with hc
-  set scaledConst := (BoundedProfile.const (p := p) l).smul p with hDet
+  set scaledConst := (BoundedProfile.const (p := p) l).smul p with hLiftMem7
   have hle : ∀ μ ∈ Ico (1 : ℝ) p, (c.smul t).1 μ ≤ scaledConst.1 μ := fun μ hμ =>
     (mul_le_of_le_one_left zero_le ht₁).trans (f_box_h_scale_eq_principal _ μ hμ).1
   have h₁ := (hε (scaledConst.fourth_supplement_of_torsion_coords (c.smul t)) fun μ hμ => by
@@ -142,7 +142,7 @@ theorem OffCoordinateLift.defect_rounded_nonneg :
       abs_of_nonneg (by positivity), hLe3]
     exact mul_le_mul_of_nonneg_left h₂ ht₀.le).le_of_sum_certificate
     (sum_certificate_of_pointwise_add B (ψ := scaledConst) fun μ hμ => (tsub_add_cancel_of_le (hle μ hμ)).symm) (SumProductState.init (oppositePairs_opposite B))
-  rw [hDet, defect_smul, defect_smul, h.defect_init_eq _ (.const l), NNReal.coe_natCast,
+  rw [hLiftMem7, defect_smul, defect_smul, h.defect_init_eq _ (.const l), NNReal.coe_natCast,
     show η / (p * l) * ε = t * η by rw [hLe3, mul_left_comm, div_mul_cancel₀ _ hR.ne']] at h₁
   have h₂ := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hE (show (0 : ℝ) ≤ p + 1 by positivity))
     (Nat.cast_nonneg (α := ℝ) p)

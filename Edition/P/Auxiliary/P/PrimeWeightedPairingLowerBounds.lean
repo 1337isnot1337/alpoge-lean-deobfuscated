@@ -86,11 +86,11 @@ theorem pairing_lower_bound_limit (hk : 2 ≤ k) (hN : ∀ v, N v < 0) {x₀ : S
   have small := R.eventually_primes_le_inv_sq τ₀ (.of_forall nonneg) ((eventually_height_sum_le_J4 F).mono fun i hi s => (sum i s).trans hi)
   refine ((GrowthScale.exists_prime_sequence_of_eventually small).and2 GrowthScale.generic_finite_withinBounds).mono fun P ⟨⟨ℓ, hℓ⟩, hP⟩ x y hy e => ?_
   obtain ⟨ρ, int, hρ⟩ := F.rep.1.range
-  obtain ⟨y', hy', -, controlled_approx_of_same_point, -⟩ := hy₀.smul (k : ℝ≥0)⁻¹
+  obtain ⟨y', hy', -, hScaledDist, -⟩ := hy₀.smul (k : ℝ≥0)⁻¹
   have norm : Tendsto _ _ (𝓝 (norm2 x₀)) := hy₀.tendsto_scaled_norm.2.1
-  have importedHeightGapProof := (FinitePlace2.DegreeCompatible.tendsto_dist_div_lam (z := (k : ℝ≥0)⁻¹ • x₀) F.rep hy').add
+  have hRepAdd := (FinitePlace2.DegreeCompatible.tendsto_dist_div_lam (z := (k : ℝ≥0)⁻¹ • x₀) F.rep hy').add
     (tendsto_const_nhds (x := (2 : ℝ)).div_atTop (FiltrationApproximation.tendsto_lambda_atTop S))
-  have left := (((norm.pow 2).div_const k).sub (importedHeightGapProof.mul norm)).sub (tendsto_const_div_lam_sq S 2)
+  have left := (((norm.pow 2).div_const k).sub (hRepAdd.mul norm)).sub (tendsto_const_div_lam_sq S 2)
   rw [add_zero, sub_zero] at left
   refine le_of_tendsto_of_tendsto left (tendsto_pairing_proj_div_lam_sq hP (hℓ.mono fun _ => And.left) hy F.rep) ?_
   filter_upwards [hℓ, e, e₀, eventually_le_of_isBigO_rpow hρ, FiltrationApproximation.eventually_one_le_J R] with i ⟨eq, hτ⟩ e e₀ h₁ hIndexJ
@@ -101,7 +101,7 @@ theorem pairing_lower_bound_limit (hk : 2 ≤ k) (hN : ∀ v, N v < 0) {x₀ : S
     refine (mul_le_mul h₁ hτ (nonneg i _) (by linarith)).trans ?_
     rw [mul_one_div, div_le_one (by positivity)]
     exact le_self_pow₀ hIndexJ two_ne_zero
-  have degree_blockSum_ge := mul_le_mul_of_nonneg_right ((dist_triangle (F.seq2 i) (y' i) _).trans (add_le_add le_rfl (controlled_approx_of_same_point i)))
+  have hScaledTriangle := mul_le_mul_of_nonneg_right ((dist_triangle (F.seq2 i) (y' i) _).trans (add_le_add le_rfl (hScaledDist i)))
     (MetricCone.normOf_nonneg (y₀ i).center2)
   refine le_of_eq_of_le ?_ (div_le_div_of_nonneg_right (a := MetricCone.norm2 (y₀ i).center2 ^ 2 / k -
     (dist (F.seq2 i) (y' i) + 2) * MetricCone.norm2 (y₀ i).center2 - 2) (by linarith) (by positivity))

@@ -128,9 +128,9 @@ theorem ChainedSymmetricConfig.flat_val_le_support_bound (h : ChainedSymmetricCo
       logFiberCard T (.inl false) * Y ^ 2 / 4 := SupportQuotientGeometry.triangle_value_le_of_one_le h G hL
 
 theorem ChainedSymmetricConfig.squareThickening (h : ChainedSymmetricConfig T ξ Y Γ ρ) {L D δ Q : ℝ} (hL : 2 ≤ L) (hD : 0 ≤ D) (hδ : 0 ≤ δ)
-    (hSup2 : logFiberCard T (.inl false) ≤ logFiberCard T (.inl true) + δ) (hQ : ∀ s, logFiberCard T (.inl s) * Y ^ 2 ≤ Q) :
+    (hLogFiberLe : logFiberCard T (.inl false) ≤ logFiberCard T (.inl true) + δ) (hQ : ∀ s, logFiberCard T (.inl s) * Y ^ 2 ≤ Q) :
     HasUniformSpreadGain T (trapezoidPositions ξ L) (L * logFiberCard T (.inl true) + layerIntegral T ξ - D)
-      (logFiberCard T (.inl true) - 4 * (D + δ + Q) / L) := fun G hf => SupportQuotientGeometry.triangle_growth_of_error_bounds h G hL hSup2 hQ hf hD hδ
+      (logFiberCard T (.inl true) - 4 * (D + δ + Q) / L) := fun G hf => SupportQuotientGeometry.triangle_growth_of_error_bounds h G hL hLogFiberLe hQ hf hD hδ
 end chain
 
 end AuxiliaryTheory.PlanarValuation

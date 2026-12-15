@@ -43,7 +43,7 @@ abbrev ackermannBound2 (t : ℝ) (Λ : Finset ℝ) : ℝ := ∑ l ∈ Λ, PrimeC
 abbrev linearBudget (t : ℝ) (Λ : Finset ℝ) : ℝ := ∑ l ∈ Λ, PrimeCoordinates.lo (etaOfScale t) l * PrimeCoordinates.dyadicScale (etaOfScale t)
 
 structure ScaleHypotheses (b C : ℕ) (J t : ℝ) (Λ : Finset ℝ) (ζ : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n) : Prop where
-  exists_cubic_dominant : 3 ≤ t
+  hLogLarge : 3 ≤ t
   mem : ∀ l ∈ Λ, 0 < l ∧ PrimeCoordinates.upperWindow (etaOfScale t) l ≤ t ^ b
   card : (Λ.card : ℝ) ≤ 2 * t ^ 2
   spanningFamily : ∃ 𝒥 : PrimeSchemeFamily A n J t Λ, (∀ P h h', (𝒥 P h h').SatisfiesFiberIdentity ∧ @ζ P = @schemeTensor _ _ _ _ _ _ _ (𝒥 P h h')) ∧
@@ -88,7 +88,7 @@ theorem ScaleHypotheses.exists_certificate {c : ℝ} (hA : d.DegreeEstimates c) 
       (A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y ⌊t ^ (b + 5)⌋₊) ∧ ApproxCertificate d c b C J t (ackermannBound2 t Λ) ζ j z L y badLocus err := by
   classical
   obtain ⟨ht, mem, card, 𝒥, hζ, h⟩ := h
-  obtain ⟨hη, hHalf⟩ := eta_of_scale_bounds ht
+  obtain ⟨hη, eta_le_one_div_fifty⟩ := eta_of_scale_bounds ht
   have hΛ : ∀ l ∈ Λ, 0 ≤ PrimeCoordinates.lo (etaOfScale t) l ∧ PrimeCoordinates.lo (etaOfScale t) l ≤ t ^ b := fun l hl =>
     ⟨mul_nonneg (mem l hl).1.le (by linarith),
       le_trans (mul_le_mul_of_nonneg_left (by linarith) (mem l hl).1.le) (mem l hl).2⟩
@@ -165,27 +165,27 @@ theorem scale_estimates_of_approx_property {b : ℕ} {θ : ℝ} (h0 : 1 / 2 ≤ 
       ∀ P : Nat.Primes, J ^ 10 ≤ (P : ℕ) → (P : ℕ) ≤ 2 * J ^ 10 →
         FrameApproximationData (etaOfScale t) (geometricGrid θ (etaOfScale t) (t ^ b)) (ceilLogPow b t) (ζ' P) (ζ P) := by
   classical
-  obtain ⟨hη, hHalf⟩ := eta_of_scale_bounds ht
+  obtain ⟨hη, eta_le_one_div_fifty⟩ := eta_of_scale_bounds ht
   have hL : 0 < t ^ b := by positivity
-  have mem := mem_scales_bounds h0 h1 hη hHalf hL
+  have mem := mem_scales_bounds h0 h1 hη eta_le_one_div_fifty hL
   have pos : ∀ l ∈ geometricGrid θ (etaOfScale t) (t ^ b), 0 < l := fun l hl => (half_pos hL).trans_le (mem l hl).1
   obtain ⟨𝒥, hKN, lifts⟩ := spanningFamily (geometricGrid θ (etaOfScale t) (t ^ b)) (fun l hl => ⟨(mem l hl).1,
-    le_trans (le_mul_of_one_le_right (pos l hl).le (by linarith)) (mem l hl).2⟩) (scales_separated h0 hη hHalf hL)
+    le_trans (le_mul_of_one_le_right (pos l hl).le (by linarith)) (mem l hl).2⟩) (scales_separated h0 hη eta_le_one_div_fifty hL)
   have low : 27 ≤ t ^ b :=
     le_trans (by norm_num) ((pow_le_pow_left₀ (by norm_num) ht 3).trans (pow_le_pow_right₀ (by linarith) hb))
   have high : 2 * t ^ b ≤ J ^ 10 := by
     nlinarith [pow_le_pow_right₀ (by linarith : 1 ≤ J) (by norm_num : 2 ≤ 10)]
-  choose ζ' extendByTensor using fun (P : Nat.Primes) (h : J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10) =>
-    exists_frame_approx_of_density (hKN P h.1 h.2).2 hη.le (scales_nonempty h0 h1 hη hHalf hL small)
-      (scale_windows_subset_interior h0 h1 hη hHalf low (high.trans h.1)) (scales_card_mul_variance_le_two h0 h1 hη hHalf) (lam := (ceilLogPow b t))
+  choose ζ' frameApproximation using fun (P : Nat.Primes) (h : J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10) =>
+    exists_frame_approx_of_density (hKN P h.1 h.2).2 hη.le (scales_nonempty h0 h1 hη eta_le_one_div_fifty hL small)
+      (scale_windows_subset_interior h0 h1 hη eta_le_one_div_fifty low (high.trans h.1)) (scales_card_mul_variance_le_two h0 h1 hη eta_le_one_div_fifty) (lam := (ceilLogPow b t))
       fun l hl => (mem l hl).2.trans log_pow_le_ceil
   refine ⟨fun P => if h : J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10 then schemeTensor (𝒥 P h.1 h.2) else fun _ _ => 0,
     fun P => if h : J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10 then ζ' P h else fun _ _ => 0,
-    ⟨ht, fun l hl => ⟨pos l hl, (mem l hl).2⟩, (scales_card_le h0 h1 hη hHalf).trans_eq ?_, 𝒥,
+    ⟨ht, fun l hl => ⟨pos l hl, (mem l hl).2⟩, (scales_card_le h0 h1 hη eta_le_one_div_fifty).trans_eq ?_, 𝒥,
       fun P h h' => ⟨(hKN P h h').1, ?_⟩, lifts⟩, fun P h h' => ?_⟩
   · rw [etaOfScale, inv_pow, div_inv_eq_mul]
   · funext σ _
     exact dite_eq_left ⟨h, h'⟩
-  · refine (extendByTensor P ⟨h, h'⟩).congr ?_ ?_ <;> funext σ _ <;> exact dite_eq_left ⟨h, h'⟩
+  · refine (frameApproximation P ⟨h, h'⟩).congr ?_ ?_ <;> funext σ _ <;> exact dite_eq_left ⟨h, h'⟩
 
 end ArithmeticCore.E.ScaleApproximation

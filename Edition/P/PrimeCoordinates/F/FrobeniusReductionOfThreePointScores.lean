@@ -64,7 +64,7 @@ theorem three_point_frobenius_score_bound (a : ℕ) {N : Finset (OnePoint (ZMod 
   set D := pairDegree f g
   set q := p ^ i
   set o : OnePoint (ZMod p) → ℕ := fun v => projectiveVanishingOrder v D (targetPolynomial v f g)
-  have hPointwise : ∀ v ∈ N, (2 * D + 1 : ℤ) * min (a : ℤ) (2 * (q * o v : ℕ) - a) ≤ a + 2 * D * q * o v := by
+  have hValLe7 : ∀ v ∈ N, (2 * D + 1 : ℤ) * min (a : ℤ) (2 * (q * o v : ℕ) - a) ≤ a + 2 * D * q * o v := by
     intro v _
     have h₁ := min_le_left (a : ℤ) (2 * (q * o v : ℕ) - a)
     have h₂ := min_le_right (a : ℤ) (2 * (q * o v : ℕ) - a)
@@ -72,7 +72,7 @@ theorem three_point_frobenius_score_bound (a : ℕ) {N : Finset (OnePoint (ZMod 
     have h₄ := mul_le_mul_of_nonneg_left h₂ (show (0 : ℤ) ≤ D by positivity)
     push_cast at h₃ h₄ ⊢
     linarith
-  have hs := Finset.sum_le_sum hPointwise
+  have hs := Finset.sum_le_sum hValLe7
   rw [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_const, h3, ← Finset.mul_sum] at hs
   have hsum' : (∑ v ∈ N, (o v : ℤ)) ≤ 2 * D + 1 := by
     have : ∑ v ∈ N, o v ≤ 2 * D + 1 := by
@@ -89,11 +89,11 @@ theorem three_point_score_nonpos_of_order_zero {k : Type} [Field k] (a : ℕ) {N
     (ho : projectiveVanishingOrder v (pairDegree f g) (targetPolynomial v f g) = 0) : diagonalPairScore (fun _ => a) N f g ≤ 0 := by
   classical
   rw [diagonalScore_eq_of_degree_ne_zero a N h hD, ← Finset.add_sum_erase N _ hWitness, ho]
-  have hPointwise : ∀ w ∈ N.erase v, min (a : ℤ) (2 * projectiveVanishingOrder w (pairDegree f g) (targetPolynomial w f g) - a) ≤ pairDegree f g := by
+  have hValLe7 : ∀ w ∈ N.erase v, min (a : ℤ) (2 * projectiveVanishingOrder w (pairDegree f g) (targetPolynomial w f g) - a) ≤ pairDegree f g := by
     intro w _
     have := target_order_le_pairDegree h hD w
     omega
-  have hs := Finset.sum_le_sum hPointwise
+  have hs := Finset.sum_le_sum hValLe7
   rw [Finset.sum_const, Finset.card_erase_of_mem hWitness, h3] at hs
   simp only [nsmul_eq_mul] at hs
   push_cast at hs ⊢

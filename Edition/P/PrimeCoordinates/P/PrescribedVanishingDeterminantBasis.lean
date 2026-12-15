@@ -17,8 +17,8 @@ namespace AuxiliaryTheory.PrimeCoordinates.ProjectiveInterpolation
 variable {k : Type} [Field k] {ι : Type}
 
 structure coefficientSpace (m : ι → ℕ) (N : Finset ι) (b l : ι → OnePoint k) (D : ℕ) (x y : k[X]) : Prop where
-  hxBound3 : x.natDegree ≤ D
-  hyBound2 : y.natDegree ≤ D
+  hDegX3 : x.natDegree ≤ D
+  hDegY4 : y.natDegree ≤ D
   transfer_coefficient_sum_vanishing : ∀ v ∈ N, VanishesToOrder (b v) D (m v) (targetPolynomial (l v) x y)
 
 def complementPolynomial (l : OnePoint k) (x y : k[X]) : k[X] := l.elim (-y) fun _ => x
@@ -64,24 +64,24 @@ variable {m : ι → ℕ} {N : Finset ι} {b l : ι → OnePoint k} {D D' : ℕ}
 
 theorem iff_coefficientSpace_double {n : ι → ℕ} : SatisfiesJetConstraints n N b l D x y ↔ coefficientSpace (fun v => 2 * n v) N b l D x y :=
   ⟨fun h => ⟨h.1, h.2.1, fun v hWitness => (vanishes_iff_zero_or_le_order (natDegree_targetPolynomial_le2 _ h.1 h.2.1)).2 (h.2.2 v hWitness)⟩,
-    fun h => ⟨h.hxBound3, h.hyBound2, fun v hWitness => (vanishes_iff_zero_or_le_order (natDegree_targetPolynomial_le2 _ h.hxBound3 h.hyBound2)).1 (h.transfer_coefficient_sum_vanishing v hWitness)⟩⟩
+    fun h => ⟨h.hDegX3, h.hDegY4, fun v hWitness => (vanishes_iff_zero_or_le_order (natDegree_targetPolynomial_le2 _ h.hDegX3 h.hDegY4)).1 (h.transfer_coefficient_sum_vanishing v hWitness)⟩⟩
 
-theorem coefficientSpace.generatorPencil (h : coefficientSpace m N b l D x y) (v : ι) : (targetPolynomial (l v) x y).natDegree ≤ D := natDegree_targetPolynomial_le2 _ h.hxBound3 h.hyBound2
+theorem coefficientSpace.generatorPencil (h : coefficientSpace m N b l D x y) (v : ι) : (targetPolynomial (l v) x y).natDegree ≤ D := natDegree_targetPolynomial_le2 _ h.hDegX3 h.hDegY4
 
 theorem coefficientSpace.mul {m' : ι → ℕ} (h : coefficientSpace m N b l D x y) {E : ℕ} {c : k[X]} (hc : c.natDegree ≤ E) {e : ι → ℕ}
     (he : ∀ v ∈ N, VanishesToOrder (b v) E (e v) c) (hm : ∀ v ∈ N, m' v ≤ e v + m v) :
     coefficientSpace m' N b l (E + D) (c * x) (c * y) :=
-  ⟨natDegree_mul_le.trans (add_le_add hc h.hxBound3), natDegree_mul_le.trans (add_le_add hc h.hyBound2), fun v hWitness => by
+  ⟨natDegree_mul_le.trans (add_le_add hc h.hDegX3), natDegree_mul_le.trans (add_le_add hc h.hDegY4), fun v hWitness => by
     rw [targetPolynomial_mul]
     exact (VanishesToOrder.mul hc (h.generatorPencil v) (he v hWitness) (h.transfer_coefficient_sum_vanishing v hWitness)).mono (hm v hWitness)⟩
 
 theorem coefficientSpace.const_mul3 (h : coefficientSpace m N b l D x y) (a : k) : coefficientSpace m N b l D (C a * x) (C a * y) :=
-  ⟨(natDegree_C_mul_le _ _).trans h.hxBound3, (natDegree_C_mul_le _ _).trans h.hyBound2, fun v hWitness => by
+  ⟨(natDegree_C_mul_le _ _).trans h.hDegX3, (natDegree_C_mul_le _ _).trans h.hDegY4, fun v hWitness => by
     rw [targetPolynomial_mul]
     exact (h.transfer_coefficient_sum_vanishing v hWitness).const_mul3 a⟩
 
 theorem coefficientSpace.sub2 (h : coefficientSpace m N b l D x y) (h' : coefficientSpace m N b l D x' y') : coefficientSpace m N b l D (x - x') (y - y') :=
-  ⟨(natDegree_sub_le _ _).trans (max_le h.hxBound3 h'.hxBound3), (natDegree_sub_le _ _).trans (max_le h.hyBound2 h'.hyBound2),
+  ⟨(natDegree_sub_le _ _).trans (max_le h.hDegX3 h'.hDegX3), (natDegree_sub_le _ _).trans (max_le h.hDegY4 h'.hDegY4),
     fun v hWitness => by
       rw [target_polynomial_sub]
       exact (h.transfer_coefficient_sum_vanishing v hWitness).sub2 (h'.transfer_coefficient_sum_vanishing v hWitness)⟩
@@ -90,12 +90,12 @@ theorem coefficientSpace.exists_det_vanishingProduct_quotient (hb : Set.InjOn b 
     (hd : x * y' - y * x' ≠ 0) : ∃ (e : ℕ) (r : k[X]), D + D' = ∑ v ∈ N, m v + e ∧ r.natDegree ≤ e ∧
       x * y' - y * x' = vanishingProduct m N b * r := by
   refine exists_vanishingProduct_quotient m b N hb hd ((natDegree_sub_le _ _).trans (max_le
-    (natDegree_mul_le.trans (add_le_add h.hxBound3 h'.hyBound2)) (natDegree_mul_le.trans (add_le_add h.hyBound2 h'.hxBound3))))
+    (natDegree_mul_le.trans (add_le_add h.hDegX3 h'.hDegY4)) (natDegree_mul_le.trans (add_le_add h.hDegY4 h'.hDegX3))))
     fun v hWitness => ?_
   rw [det_eq_complement_target (l v)]
   refine VanishesToOrder.sub2 ?_ ?_
-  · simpa using VanishesToOrder.mul (natDegree_complementPolynomial_le (l v) h.hxBound3 h.hyBound2) (h'.generatorPencil v) (vanishesToOrder_zero_order _ _ _) (h'.transfer_coefficient_sum_vanishing v hWitness)
-  · exact VanishesToOrder.mul (m' := 0) (h.generatorPencil v) (natDegree_complementPolynomial_le (l v) h'.hxBound3 h'.hyBound2) (h.transfer_coefficient_sum_vanishing v hWitness) (vanishesToOrder_zero_order _ _ _)
+  · simpa using VanishesToOrder.mul (natDegree_complementPolynomial_le (l v) h.hDegX3 h.hDegY4) (h'.generatorPencil v) (vanishesToOrder_zero_order _ _ _) (h'.transfer_coefficient_sum_vanishing v hWitness)
+  · exact VanishesToOrder.mul (m' := 0) (h.generatorPencil v) (natDegree_complementPolynomial_le (l v) h'.hDegX3 h'.hDegY4) (h.transfer_coefficient_sum_vanishing v hWitness) (vanishesToOrder_zero_order _ _ _)
 
 theorem coefficientSpace.val_sum_le_log_card (hb : Set.InjOn b N) (h : coefficientSpace m N b l D x y) (h' : coefficientSpace m N b l D' x' y')
     (hd : x * y' - y * x' ≠ 0) : ∑ v ∈ N, m v ≤ D + D' := by
@@ -107,7 +107,7 @@ variable [DecidableEq ι] {v : ι}
 
 theorem coefficientSpace.raise_order_of_vanishing (h : coefficientSpace m N b l D x y) (hWitness : VanishesToOrder (b v) D (m v + 1) (targetPolynomial (l v) x y)) :
     coefficientSpace (m + Pi.single v 1) N b l D x y :=
-  ⟨h.hxBound3, h.hyBound2, fun w hw => by
+  ⟨h.hDegX3, h.hDegY4, fun w hw => by
     by_cases e : w = v
     · subst e
       simpa using hWitness

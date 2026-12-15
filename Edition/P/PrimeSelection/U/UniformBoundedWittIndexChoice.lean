@@ -82,7 +82,7 @@ theorem uniformLiftScale : approxLiftExists := by
     refine (Z.mem_lift _ _).2 fun I => ?_
     have coeff := (Z.mem_lift S y).1 hy I
     change (fun _ : Unit => Z.rep ((a.G.π d).1 (y ())) I) ∈ S.1
-    rw [ha.intervalGrading, EmbeddedRealization.degree_matrix_apply_fiber]
+    rw [ha.repEquivariant, EmbeddedRealization.degree_matrix_apply_fiber]
     exact map_base_change_le2 w.G hS _ ⟨_, coeff, rfl⟩
   · exact (ha.graded_piece_le_lift bound d).trans
       (mono (w.G.sub_mono_on_support fun h hh _ β => ⟨(hh β).1.trans (Nat.le_add_right _ _), (hh β).2⟩))

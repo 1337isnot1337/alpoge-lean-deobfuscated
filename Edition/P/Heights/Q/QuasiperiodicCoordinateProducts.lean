@@ -41,11 +41,11 @@ theorem sym (b : E → E →+ ℂ) (d : Differentiable ℂ α) (n : ∀ z, α z 
   rw [show -(z + l) + l = -z by abel] at w
   simp only [h z, w, x, Pi.smul_apply, smul_eq_mul]
   ring
-def adjugateTracePairing {g : ℕ} (H : Matrix (Fin g) (Fin g) ℂ) (l : Fin g → ℂ) : (Fin g → ℂ) →+ ℂ := .mk' (fun z => star l ⬝ᵥ H *ᵥ z) fun z w => by rw [mulVec_add, dotProduct_add]
-theorem ratio_scalar_descends {g j n : ℕ} {H₁ H₂ H : Matrix (Fin g) (Fin g) ℂ} (h : j • H₁ + H₂ = n • H) : (j • fun z l => Real.pi * (2 * adjugateTracePairing H₁ l z + adjugateTracePairing H₁ l l)) + (fun z l => Real.pi * (2 * adjugateTracePairing H₂ l z + adjugateTracePairing H₂ l l)) =
-    n • fun z l => Real.pi * (2 * adjugateTracePairing H l z + adjugateTracePairing H l l) := by
-  have q : ∀ l z, j * adjugateTracePairing H₁ l z + adjugateTracePairing H₂ l z = n * adjugateTracePairing H l z := fun l z => by
-    simpa only [adjugateTracePairing, AddMonoidHom.mk'_apply, add_mulVec, smul_mulVec, dotProduct_add, dotProduct_smul, nsmul_eq_mul j (_ : ℂ), nsmul_eq_mul n (_ : ℂ)] using congrArg (fun M => star l ⬝ᵥ M *ᵥ z) h
+def hermitianPairingHom {g : ℕ} (H : Matrix (Fin g) (Fin g) ℂ) (l : Fin g → ℂ) : (Fin g → ℂ) →+ ℂ := .mk' (fun z => star l ⬝ᵥ H *ᵥ z) fun z w => by rw [mulVec_add, dotProduct_add]
+theorem ratio_scalar_descends {g j n : ℕ} {H₁ H₂ H : Matrix (Fin g) (Fin g) ℂ} (h : j • H₁ + H₂ = n • H) : (j • fun z l => Real.pi * (2 * hermitianPairingHom H₁ l z + hermitianPairingHom H₁ l l)) + (fun z l => Real.pi * (2 * hermitianPairingHom H₂ l z + hermitianPairingHom H₂ l l)) =
+    n • fun z l => Real.pi * (2 * hermitianPairingHom H l z + hermitianPairingHom H l l) := by
+  have q : ∀ l z, j * hermitianPairingHom H₁ l z + hermitianPairingHom H₂ l z = n * hermitianPairingHom H l z := fun l z => by
+    simpa only [hermitianPairingHom, AddMonoidHom.mk'_apply, add_mulVec, smul_mulVec, dotProduct_add, dotProduct_smul, nsmul_eq_mul j (_ : ℂ), nsmul_eq_mul n (_ : ℂ)] using congrArg (fun M => star l ⬝ᵥ M *ᵥ z) h
   funext z l
   simp only [Pi.add_apply, Pi.smul_apply]
   rw [nsmul_eq_mul, nsmul_eq_mul]

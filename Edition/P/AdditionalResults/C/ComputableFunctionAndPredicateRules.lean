@@ -28,7 +28,7 @@ variable {α β γ σ : Type} [Primcodable α] [Primcodable β] [Primcodable γ]
   Computable.snd.comp hf
 
 @[fun_prop] theorem fin_eval {n : ℕ} (i : Fin n) : Computable fun f : Fin n → σ => f i :=
-  (pairConsistencyIndicator.map_mem2 Primrec.id i).to_comp
+  (pairConsistencyIndicator.coordinate4 Primrec.id i).to_comp
 
 theorem eq_zero_of_zsmul_eq_zero {f : β → γ → σ} (h : Primrec₂ f) {g : α → β} {k : α → γ} (hg : Computable g)
     (hk : Computable k) : Computable fun a => f (g a) (k a) := h.to_comp.comp hg hk
@@ -151,7 +151,7 @@ include hf
 
 @[fun_prop] theorem list_reverse2 : Computable fun a => (f a).reverse := Computable.list_reverse.comp hf
 
-@[fun_prop] theorem coordinateTail : Computable fun a => (f a).tail := Primrec.list_tail.to_comp.comp hf
+@[fun_prop] theorem list_tail2 : Computable fun a => (f a).tail := Primrec.list_tail.to_comp.comp hf
 
 @[fun_prop] theorem list_get_default {n : α → ℕ} {d : α → β} (hn : Computable n) (hd : Computable d) :
     Computable fun a => (f a).getD (n a) (d a) :=

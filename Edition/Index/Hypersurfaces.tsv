@@ -1,51 +1,58 @@
 projects	original	reading	layout	locals
-project-01	P.M36364	P.Hypersurfaces.A.AlgebraicRelationsOverIndependentTuples	-	-
-project-01	P.M92609	P.Hypersurfaces.A.AlternatingMapsAndLogDifferentials	-	-
-project-01	P.M12702	P.Hypersurfaces.A.AnalyticEvaluationOnLocalizedAlgebras	-	-
-project-01	P.M79748	P.Hypersurfaces.A.AnalyticFlowsFromAlgebraDerivations	-	-
-project-01	P.M66629	P.Hypersurfaces.B.BoundedDegreeSpecializationLifts	-	-
-project-01	P.M73976	P.Hypersurfaces.C.ComplexGramDeterminantBounds	-	-
+project-01	P.M36364	P.Hypersurfaces.A.AlgebraicRelationsOverIndependentTuples	-	v482476:valuation_eq_one_iff_ne_zero_and_inv_mem w029846:exists_annihilator_leading_coeff_ne_zero
+project-01	P.M92609	P.Hypersurfaces.A.AlternatingMapsAndLogDifferentials	-	v616541:mul_prod_mem_of_valuation_le v891008:multilinear_alternating_expansion
+project-01	P.M12702	P.Hypersurfaces.A.AnalyticEvaluationOnLocalizedAlgebras	-	v015092:coe_sum_mul_eq_sum_mul_swap v046139:continuous_on_matrix_of_entries w464246:analytic_at_aeval_tower
+project-01	P.M79748	P.Hypersurfaces.A.AnalyticFlowsFromAlgebraDerivations	-	v078602:summable_norm_iterated_derivation v665726:eq_zero_of_derivative_closed_family w117227:HasDegreeAndCoeffBound
+project-01	P.M66629	P.Hypersurfaces.B.BoundedDegreeSpecializationLifts	-	v108557:exists_subring_extension_with_inv v236714:exists_factor_of_surjective_of_ker_le
+project-01	P.M73976	P.Hypersurfaces.C.ComplexGramDeterminantBounds	-	v248192:det_gram_linear_combination
 project-01	P.M85384	P.Hypersurfaces.C.ComplexSpecializationAndLogNormBounds	-	-
-project-01	P.M16656	P.Hypersurfaces.D.DefinableComplexDeterminants	-	-
-project-01	P.M44344	P.Hypersurfaces.D.DerivationsAndTranscendenceBases	-	-
-project-01	P.M10130	P.Hypersurfaces.D.DerivationsOfAlgebraicElements	-	-
-project-01	P.M55792	P.Hypersurfaces.D.DescentOfDerivationAnnihilators	-	-
+project-01	P.M16656	P.Hypersurfaces.D.DefinableComplexDeterminants	-	w136914:eq_inv_iff_mul_eq_one_or_both_zero
+project-01	P.M44344	P.Hypersurfaces.D.DerivationsAndTranscendenceBases	-	v078602:derivation_eq_sum_transcendence_basis v757872:exists_dual_derivations2 v784864:is_algebraic_adjoin_of_derivations_eq_zero w684590:derivation_eq_zero_of_is_algebraic_adjoin
+project-01	P.M10130	P.Hypersurfaces.D.DerivationsOfAlgebraicElements	-	v113546:aeval_pderiv_add_eq_derivation_aeval v717013:exists_simple_root_relation_of_algebraic v784864:coeff_ne_zero_and_sum_eq_zero_of_simple_root w972899:exists_aeval_fraction_of_mem_adjoin
+project-01	P.M55792	P.Hypersurfaces.D.DescentOfDerivationAnnihilators	-	v179057:derivation_eq_zero_of_mem_adjoin v407508:derivation_eq_zero_of_root_of_constants v469795:exists_finite_transcendence_basis_in_set
 project-01	P.M66577	P.Hypersurfaces.E.EffectiveHeightAndCountingStatements	-	-
-project-01	P.M54544	P.Hypersurfaces.E.EffectiveNilpotenceInHomogeneousIdeals	-	-
-project-01	P.M74805	P.Hypersurfaces.E.EliminationDeterminantBounds	-	-
-project-01	P.M16765	P.Hypersurfaces.E.EtaleLiftsAndSpecialization	-	-
+project-01	P.M54544	P.Hypersurfaces.E.EffectiveNilpotenceInHomogeneousIdeals	-	v111333:exists_bounded_degree_span_representation v509967:pow_eq_zero_of_nilpotent_of_aeval_eq_zero w388209:bounded_pow_x_mem_span
+project-01	P.M74805	P.Hypersurfaces.E.EliminationDeterminantBounds	-	v042171:exponentDigits v593690:DegreeExponents v728609:card_degree_exponents_le2 w107538:norm_map_coeff_pderiv_le
+project-01	P.M16765	P.Hypersurfaces.E.EtaleLiftsAndSpecialization	-	v003294:exists_etale_algebra_of_jacobian_system v044035:exists_specialization_to_base_with_unit v779970:exists_etale_lift_to_valuation_ring
 project-01	P.M68208	P.Hypersurfaces.F.FermatFormSmoothnessExamples	-	-
-project-01	P.M70649	P.Hypersurfaces.F.FinalHeightBoundAssembly	-	-
+project-01	P.M70649	P.Hypersurfaces.F.FinalHeightBoundAssembly	-	v111333:nat_abs_coeff_le_of_sum_le w072863:primrec_and_monotone_triple_exp w375114:degree_and_coeff_sum_rename_le
 project-01	P.M18345	P.Hypersurfaces.F.FiniteFieldModelsForValuationSubrings	-	-
-project-01	P.M63667	P.Hypersurfaces.F.FiniteHomogeneousFormsAndScaling	-	-
-project-01	P.M76942	P.Hypersurfaces.F.FiniteNoetherianSpecializationCovers	-	-
-project-01	P.M96859	P.Hypersurfaces.F.FiniteValuationChartCriterion	-	-
-project-01	P.M67449	P.Hypersurfaces.F.FinitelyManyIntegralMatrixClasses	-	-
-project-01	P.M10104	P.Hypersurfaces.F.FinitenessOfBoundedHomogeneousForms	-	-
-project-01	P.M98716	P.Hypersurfaces.G.GaloisTraceMatrixDescent	-	-
-project-01	P.M93441	P.Hypersurfaces.G.GlobalLatticeApproximationBounds	-	-
+project-01	P.M63667	P.Hypersurfaces.F.FiniteHomogeneousFormsAndScaling	-	v563462:exists_gl_val_eq_smul w694462:mul_eq_map_inv_of_inv_eq_mul_map
+project-01	P.M76942	P.Hypersurfaces.F.FiniteNoetherianSpecializationCovers	-	v489398:sum_monomial_antidiag_eq_of_homogeneous v738330:exists_finite_specialization_cover v779970:exists_outside_ker_of_fraction_surjective
+project-01	P.M96859	P.Hypersurfaces.F.FiniteValuationChartCriterion	-	w961102:ratioCharts
+project-01	P.M70531	P.Hypersurfaces.F.FinitelyGeneratedDerivationModels	-	v044035:exists_fg_fraction_model_for_derivations w006465:derivation_mem_of_mem_adjoin3
+project-01	P.M67449	P.Hypersurfaces.F.FinitelyManyIntegralMatrixClasses	-	v044035:exists_finite_coset_cover_of_denominators
+project-01	P.M10104	P.Hypersurfaces.F.FinitenessOfBoundedHomogeneousForms	-	w831843:finite_log_height_le
+project-01	P.M98716	P.Hypersurfaces.G.GaloisTraceMatrixDescent	-	v447657:norm_embedding_sum_galois_mul_le w405995:exists_uniform_integral_power_mul w443571:exists_gl_scaling_right_product
+project-01	P.M89520	P.Hypersurfaces.G.GeneratingCoordinatesForValuationBounds	-	v044035:exists_generators_with_valuation_bounds v498322:exists_surjective_fin_succ_zero w011199:mul_pow_succ_le_of_mul_pow_le
+project-01	P.M93441	P.Hypersurfaces.G.GlobalLatticeApproximationBounds	-	v108557:exists_valuation_one_le_elsewhere v569708:exists_gl_bounded_lattice_approximation v952775:factorial_discriminant_bound w410811:exists_ideal_element_dvd_bounded_multiple w881442:exists_lattice_vectors_span_bounded_mul
 project-01	P.M43055	P.Hypersurfaces.G.GoodReductionAndFinitenessStatements	-	-
 project-01	P.M11816	P.Hypersurfaces.G.GramDeterminantAndUniformLowerBound	-	-
-project-01	P.M95846	P.Hypersurfaces.H.HeightBoundsForPolynomialRoots	-	-
+project-01	P.M95846	P.Hypersurfaces.H.HeightBoundsForPolynomialRoots	-	v044035:log_height_root_of_word_polynomial_le v447657:abs_value_int_weighted_sum_le v807956:exists_nonzero_scale_bound_of_root w672876:log_height_le_of_scaled_local_bounds
+project-01	P.M72922	P.Hypersurfaces.H.HomogeneousIdealElimination	-	v509008:mem_finsupp_antidiag_iff_degree v804236:sum_monomial_antidiag_of_homogeneous w570589:X_mem_radical_span_pderiv
 project-01	P.M58420	P.Hypersurfaces.H.HomogeneousRepresentationsAndRatioHeights	-	-
-project-01	P.M63303	P.Hypersurfaces.H.HomogenizationAndExceptionalPrimes	-	-
-project-01	P.M68686	P.Hypersurfaces.I.IntegralInversesAndPolynomialRoots	-	-
-project-01	P.M35805	P.Hypersurfaces.I.IntegralLatticesAndTraceCoordinates	-	-
-project-01	P.M72489	P.Hypersurfaces.J.JacobianCertificatesAndLatticeReduction	-	-
-project-01	P.M42675	P.Hypersurfaces.L.LinearSubstitutionAndDerivatives	-	-
-project-01	P.M51722	P.Hypersurfaces.L.LocalLogarithmicDerivationFrames	-	-
-project-01	P.M72673	P.Hypersurfaces.M.MonomialWordExpansions	-	-
-project-01	P.M94679	P.Hypersurfaces.N.NumberFieldIntegralityCriteria	-	-
-project-01	P.M81777	P.Hypersurfaces.P.PolynomialDescentAndCoordinateBounds	-	-
-project-01	P.M74939	P.Hypersurfaces.P.PolynomialGrowthAndDenominatorBounds	-	-
-project-01	P.M10814	P.Hypersurfaces.P.PolynomialPerturbationsAndMinorBounds	t:179:1	-
-project-01	P.M47501	P.Hypersurfaces.S.SIntegerReductionTools	-	-
+project-01	P.M63303	P.Hypersurfaces.H.HomogenizationAndExceptionalPrimes	-	v840495:aeval_div_of_homogeneous w361913:sum_log_absNorm_le_finrank_mul_log w389279:valuation_le_one_of_mem_valuationSubring w475112:exists_isHomogeneous_eval_eq_of_eq_one
+project-01	P.M68686	P.Hypersurfaces.I.IntegralInversesAndPolynomialRoots	-	w257306:norm_root_le_of_coeff_bounds w926364:inv_integral_denominator_and_norm_bound
+project-01	P.M35805	P.Hypersurfaces.I.IntegralLatticesAndTraceCoordinates	-	v757872:exists_gl_integral_bounded_trace_coords w270753:exists_gl_trace_of_separating_family w502884:finite_and_rank_bound_and_norm_lower_bound
+project-01	P.M72489	P.Hypersurfaces.J.JacobianCertificatesAndLatticeReduction	-	v152324:exists_lattice_map_of_integral_denominators v952775:scaled_product_pow_upper_bound w502884:exists_lattice_map_of_mul_eq_smul_one w942729:eq_zero_of_jacobian_certificate
+project-01	P.M42675	P.Hypersurfaces.L.LinearSubstitutionAndDerivatives	-	v113546:derivation_aeval_chain_rule v182749:map_subst3 w107538:coeff_derivation_subst w347583:is_smooth_form_subst w479638:subst_smul_of_homogeneous w685942:coeff_sum_monomial_derivation
+project-01	P.M51722	P.Hypersurfaces.L.LocalLogarithmicDerivationFrames	-	v407508:derivation_eq_zero_of_ratios_eq_zero v757872:exists_dual_derivations_of_separating w312980:exists_finite_valuation_unit_cover
+project-01	P.M72673	P.Hypersurfaces.M.MonomialWordExpansions	-	v185148:exists_word_expansion_of_total_degree_le v248192:exists_sum_eq_of_support_monomials v333374:exists_prod_x_eq_monomial_of_degree_eq v489398:exists_word_expansion_of_homogeneous v665726:coordinate_eq_zero_of_pow_eq_sum_mul v758983:exists_option_prod_eq_monomial_of_degree_le v791119:exists_add_single_of_ne_zero
+project-01	P.M94679	P.Hypersurfaces.N.NumberFieldIntegralityCriteria	-	v224196:is_integral_finrank_mul_nat_mul v236714:exists_prime_dvd_mem_of_nat_cast_mem w628036:mem_primes_over_of_prime_cast_mem
+project-01	P.M81777	P.Hypersurfaces.P.PolynomialDescentAndCoordinateBounds	-	v989340:exists_finsupp_basis_expansion w430255:map_smul_algebra_map w942729:smul_eq_C_C_mul
+project-01	P.M74939	P.Hypersurfaces.P.PolynomialGrowthAndDenominatorBounds	-	w317477:exists_uniform_polynomial_growth_bound w466165:norm_pow_le_of_normalized_eval_bound w488775:HasPolynomialGrowthOnUnitPolydisc w615984:eval_smul_of_is_homogeneous4
+project-01	P.M83647	P.Hypersurfaces.P.PolynomialOperatorMomentBounds	-	v202846:norm_sq_le_of_eval_norm_sq_le
+project-01	P.M10814	P.Hypersurfaces.P.PolynomialPerturbationsAndMinorBounds	t:179:1	v010477:coeff_add_smul_eq v233583:scaled_gram_le_sum_sq_coeff_minors v275329:eq_zero_of_pderiv_eq_zero_of_pow_mem_span v532100:has_deriv_at_coeff_add_smul v952775:mul_le_sqrt_mul_of_sq_bound w739387:exists_nonvanishing_perturbation_radius w994276:exists_eval_growth_and_lipschitz_bounds
+project-01	P.M92924	P.Hypersurfaces.P.PolynomialSpecializationAndMatrixDescent	-	v537254:exists_specialized_polynomial_relation
+project-01	P.M47501	P.Hypersurfaces.S.SIntegerReductionTools	-	v075329:exists_integer_map_to_valuation_subring v207317:one_le_log_norm_discriminant_bound v233583:coeffAtDigits v302180:exists_finset_representatives_card_le v688444:mem_range_of_integral_outside w361913:pow_monomial_count_le_exp
 project-01 project-04	P.M78943	P.Hypersurfaces.S.SmoothFormsAndHyperbolicity	-	-
-project-01	P.M22024	P.Hypersurfaces.S.SubalgebraModelsAndGradientCertificates	-	-
-project-01	P.M85387	P.Hypersurfaces.V.ValuationCoefficientsAndHeightConversion	-	-
-project-01	P.M56597	P.Hypersurfaces.V.ValuationControlledLinearCoordinates	-	-
+project-01	P.M22024	P.Hypersurfaces.S.SubalgebraModelsAndGradientCertificates	-	v080867:map_eq_inv_mul_of_mul_eq v105279:exists_map_eq_of_coeff_mem v163401:restrictDerivation3 v164489:eq_zero_of_scaled_gradient_vanishes v791575:map_inclusion_ne_zero_of_inv_mem v915263:nat_cast_ne_zero_of_pos w083519:exists_generators_head_one_of_fg
+project-01	P.M57683	P.Hypersurfaces.V.ValuationAndFieldExtensionBounds	-	v010477:exists_finite_base_set_for_valuation_mem v062926:exists_finite_set_for_inertia_to_fix_base
+project-01	P.M18120	P.Hypersurfaces.V.ValuationBoundsForInverseMatrices	-	v952775:mul_le_one_of_mutual_pow_bounds v992182:max_entry_valuation_lt_inverse_bound
+project-01	P.M85387	P.Hypersurfaces.V.ValuationCoefficientsAndHeightConversion	-	v325187:coeff_sum_monomial_subtype v888293:coeff_sum_monomial_mem_iff w951490:valuation_nat_mul_eq_one_left
+project-01	P.M56597	P.Hypersurfaces.V.ValuationControlledLinearCoordinates	-	v469795:exists_integral_coordinate_projection v757872:exists_dual_vectors_of_linear_independent w083519:exists_independent_valuation_span_subset w362701:ev_apply2
 project-01	P.M37434	P.Hypersurfaces.V.ValuationExtensionsAndConjugateProducts	-	-
-project-01	P.M62189	P.Hypersurfaces.V.ValuationRestrictionAndFieldDescent	-	-
-project-01	P.M65103	P.Hypersurfaces.V.ValuationUnitsAndLogDerivatives	-	-
-project-01	P.M99478	P.Hypersurfaces.V.ValuationUnitsAndLogarithmicBounds	-	-
-project-01	P.M90423	P.Hypersurfaces.W.WordEncodingOfIntegerPolynomials	-	-
+project-01	P.M62189	P.Hypersurfaces.V.ValuationRestrictionAndFieldDescent	-	v511997:valuation_eq_one_iff2 w257994:isTranscendenceBasis_of_isAlgebraic_adjoin
+project-01	P.M65103	P.Hypersurfaces.V.ValuationUnitsAndLogDerivatives	-	v738330:exists_uniform_finite_cover v791575:valuation_eq_one_iff_mem_and_inv_mem w305471:exists_valuation_one_self_or_one_add w733344:exists_gl_lift_of_entries_mem
+project-01	P.M99478	P.Hypersurfaces.V.ValuationUnitsAndLogarithmicBounds	-	v187697:exists_finite_exceptional_primes v236714:valuation_nat_factors_eq_one v791575:valuation_eq_one_of_mem_of_inv_mem w443571:exists_units_to_gl_one_with_ratio
+project-01	P.M90423	P.Hypersurfaces.W.WordEncodingOfIntegerPolynomials	-	v333374:const_mul_word_prod_eq_monomial v725453:sum_nat_abs_coeff_word_monomials_le v791119:exists_succ_word_representation

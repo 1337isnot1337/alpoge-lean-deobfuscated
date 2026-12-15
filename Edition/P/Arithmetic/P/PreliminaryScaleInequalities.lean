@@ -46,7 +46,7 @@ private theorem scale_le_J [Scales.Control (n : ℝ)] (h : ScaleAssumptions n a 
   have ht : 1 ≤ encoding_of_combined_input s := by linarith [million_mul_order_le_scale h, (n.cast_nonneg : (0 : ℝ) ≤ n)]
   have hExponentNeZero : K.al ≠ 0 := by have := h.exponent; omega
   have hl : encoding_of_combined_input s ≤ s.lam := (le_self_pow₀ ht hExponentNeZero).trans h.ok.2.1
-  have hbe : K.be ≠ 0 := by have := K.hBeGe; omega
+  have hbe : K.be ≠ 0 := by have := K.be_lower_bound; omega
   exact hl.trans ((le_self_pow₀ (ht.trans hl) hbe).trans h.ok.2.2.1)
 
 private theorem coe_comparison_factor (h : 0 ≤ encoding_of_combined_input s) : (widthDenominator n a s : ℝ) = 8 * n * encoding_of_combined_input s ^ (2 * a) :=

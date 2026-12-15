@@ -112,19 +112,19 @@ theorem limit_of_sum_certificates {X Y Z : ℕ → EquivariantFiltrationPair a} 
   · simp only [(h _).2.2, h'.2.2]
     exact tendsto_box_add hX.2 hY.2
 theorem le_of_limits {X Y : ℕ → EquivariantFiltrationPair a} {X' Y' : EquivariantFiltrationPair a} (h : ∀ᶠ n in atTop, Le (X n) (Y n))
-    (hSqLe : ∀ m n, Compatible3 (X m) (X n)) (hXY : ∀ m n, Compatible3 (X m) (Y n)) (hBoxLeft : ∀ m n, Compatible3 (Y m) (Y n))
+    (hXBound9 : ∀ m n, Compatible3 (X m) (X n)) (hXY : ∀ m n, Compatible3 (X m) (Y n)) (hYLe3 : ∀ m n, Compatible3 (Y m) (Y n))
     (hX : HasTaggedMatrixLimit X X') (hY : HasTaggedMatrixLimit Y Y') : Le X' Y' := by
   obtain ⟨k, hk⟩ := eventually_atTop.1 h
-  exact Le.of_tendsto (fun n => hk (n + k) (Nat.le_add_left k n)) (fun _ _ => hSqLe _ _) (fun _ _ => hXY _ _)
-    (fun _ _ => hBoxLeft _ _) (hX.shift k) (hY.shift k)
+  exact Le.of_tendsto (fun n => hk (n + k) (Nat.le_add_left k n)) (fun _ _ => hXBound9 _ _) (fun _ _ => hXY _ _)
+    (fun _ _ => hYLe3 _ _) (hX.shift k) (hY.shift k)
 
 variable [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K]
-theorem crossPairing_le_half_diff_add {R D π : EquivariantFiltrationPair a} (hX : IsCompatibleDecomposition R D X) (hA : IsCompatibleDecomposition R C A) (hXRange : Compatible3 X A) (hR : Compatible3 R π)
-    (hXDvd : Compatible3 X π) (hA5 : Compatible3 A π) : crossPairing X A π ≤ (pairing4 X π - pairing4 A π) / 2 + pairing4 C π := by
-  have hD := hX.compatible_right_of_sum hR hXDvd
-  have hC := hA.compatible_right_of_sum hR hA5
+theorem crossPairing_le_half_diff_add {R D π : EquivariantFiltrationPair a} (hX : IsCompatibleDecomposition R D X) (hA : IsCompatibleDecomposition R C A) (hCompatXA : Compatible3 X A) (hR : Compatible3 R π)
+    (hCompatXPi : Compatible3 X π) (hCompatAPi : Compatible3 A π) : crossPairing X A π ≤ (pairing4 X π - pairing4 A π) / 2 + pairing4 C π := by
+  have hD := hX.compatible_right_of_sum hR hCompatXPi
+  have hC := hA.compatible_right_of_sum hR hCompatAPi
   have hXR := sum_certificate_compatible_left hX
-  have hXC := (hA.compatible_right_of_sum hXR.symm hXRange.symm).symm
+  have hXC := (hA.compatible_right_of_sum hXR.symm hCompatXA.symm).symm
   have h := crossPairing_subadd_left (sum_certificate_zero_smul_right (compatible_refl X)) hA hXR hXC (compatible_smul_left hXR 0) (compatible_smul_left hXC 0) π
   rw [crossPairing_of_sum hX hD, crossPairing_comm _ C, crossPairing_of_sum (sum_certificate_zero_smul_right hXC.symm).symm hC] at h
   linarith [hX.pairing4 hR hD, hA.pairing4 hR hC]

@@ -48,12 +48,12 @@ theorem mul_zero_annihilates_image_coord {e e' : M.endomorphismAlgebra} (h : e *
   obtain ⟨y, -, rfl⟩ := hx
   exact LinearMap.congr_fun (congrArg Subtype.val h) (y i)
 
-theorem orthogonal_idempotent_images {e e' : M.endomorphismAlgebra} (he : e * e = e) (heBound2 : e' * e' = e') (h : e * e' = 0)
+theorem orthogonal_idempotent_images {e e' : M.endomorphismAlgebra} (he : e * e = e) (hOneLeE4 : e' * e' = e') (h : e * e' = 0)
     (h' : e' * e = 0) : (⊤ : M.Sub ι).mapEnd (e + e') = (⊤ : M.Sub ι).mapEnd e ⊔ (⊤ : M.Sub ι).mapEnd e' ∧
       (⊤ : M.Sub ι).mapEnd e ⊓ (⊤ : M.Sub ι).mapEnd e' = ⊥ := by
   refine ⟨le_antisymm (mapEnd_add_le e e' ⊤) (sup_le ?_ ?_), bot_unique fun x hx => mem_bot2.2 (funext fun i => ?_)⟩
   · simpa only [add_mul, he, h', add_zero] using endoMap_mul_top_le (ι := ι) (e + e') e
-  · simpa only [add_mul, heBound2, h, zero_add] using endoMap_mul_top_le (ι := ι) (e + e') e'
+  · simpa only [add_mul, hOneLeE4, h, zero_add] using endoMap_mul_top_le (ι := ι) (e + e') e'
   · exact (idempotent_fixes_image_coord he hx.1 i).symm.trans (mul_zero_annihilates_image_coord h hx.2 i)
 
 theorem inf_endo_ker_eq_bot_of_injective {f : M.endomorphismAlgebra} (hf : Function.Injective f.1) (A : M.Sub ι) :
@@ -96,7 +96,7 @@ theorem map_graph_inf_eq_ker_sub (f g : M.endomorphismAlgebra) :
       (sub_eq_zero.1 (congrFun (mem_bot2.1 (mem_comapEnd.1 hy)) ()))⟩, rfl⟩
 end Elements
 
-section EquivariantBounds
+section DimensionTheory2
 variable {R : Type} [CommRing R] {M : FiniteRankModel.{u} R} {ι : Type} [Fintype ι]
 
 theorem dim_sup_le_add (A B : M.Sub ι) : size2 (A ⊔ B) ≤ size2 A + size2 B := by
@@ -170,6 +170,6 @@ theorem exists_limit_of_cauchy (f : ℕ → M.toSubmoduleModel.endomorphismAlgeb
   obtain rfl : Γ = evalGraphClosure g := Sub.ext fun x => (hg x).trans mem_endGraph.symm
   simp only [dist_graph_eq_twice_rank_sub] at lim
   exact ⟨g, by simpa using lim.const_mul 2⁻¹⟩
-end EquivariantBounds
+end DimensionTheory2
 
 end AuxiliaryTheory.EndomorphismTheory

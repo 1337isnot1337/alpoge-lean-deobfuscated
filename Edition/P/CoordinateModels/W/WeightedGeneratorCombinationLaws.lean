@@ -108,7 +108,7 @@ private theorem exists_controlled_digit_approx (hγ : isWindowWeight p γ) (hE :
     ∃ (Ξ : W.M.F) (δ : σ → ℕ → ℝ → ℝ≥0), (∀ α i, isAdmissibleWeight p (δ α i)) ∧
       ControlledApprox Ξ (S.trivial_of_quartic_vanish γ n E a) (coneSum Finset.univ fun α => weighted_digit_sum_mem D n (δ α) (E α)) := by
   have exists_uniform_multiplier_of_lifts := (nondegenerate_family_iff.1 hE).1
-  have hp : 3 ≤ p := le_trans (by norm_num) S.hLarge
+  have hp : 3 ≤ p := le_trans (by norm_num) S.hScaledBound8
   cases n with
   | zero =>
     refine ⟨0, 0, fun _ _ => DigitCombination.zero_weight_admissible, controlled_approx_zero_iff.2 (finsetBoxSum_congr fun α _ => ?_)⟩
@@ -133,7 +133,7 @@ theorem comb_matchedGenerated (hγ : isWindowWeight p γ) (hE : Uniform2 fun ω 
   obtain ⟨Ξ, δ, hδ, controlled_approx_of_same_point⟩ := S.exists_controlled_digit_approx hγ hE a
   have digits := DigitCombination.nondegenerate_digit_family hE
   obtain ⟨𝒦, flat, mem, -⟩ := D.flat (E := fun q : σ × Fin n => slotCompression p q.2 ∘ E q.1) digits
-  have hDigits := matchedGenerated_weightedSupportSum D (le_trans (by norm_num) S.hLarge) (E := fun q : σ × Fin n => slotCompression p q.2 ∘ E q.1) digits
+  have hDigits := matchedGenerated_weightedSupportSum D (le_trans (by norm_num) S.hScaledBound8) (E := fun q : σ × Fin n => slotCompression p q.2 ∘ E q.1) digits
     (fun q => δ q.1 q.2) fun q => hδ _ _
   rw [flat.finsetBoxSum_prod fun q => mem _ q (hδ _ _)] at hDigits
   rw [finsetBoxSum_congr (u := fun α => weighted_digit_sum_mem D n (δ α) (E α)) fun α _ =>
@@ -151,14 +151,14 @@ theorem scheme_tensor_admissible (hγ : isWindowWeight p γ) (le : ∀ μ, γ μ
   shearMatrix E a α β u χ e hu hE ha := by
     obtain ⟨u, rfl⟩ := hu
     exact S.trivial_update_eq hγ hE a e u χ ha
-  hApproxShift E Z f a hE ind ha := by
+  independent_shift E Z f a hE ind ha := by
     rw [trivial_unit_eq_joinedRays, trivial_unit_eq_joinedRays]
     have eqv := (S.line_family_symmetric hγ fun j => a ((), j)).eqv
     exact shift_eq_of_le_partition eqv ((S.line_family_le_smul_partition hγ le _).mono_partition_scale eqv (mul_le_of_le_one_right' ha)) hE ind f
-  mod E E' a hE hEPrime := by
+  mod E E' a hE hRenamed := by
     rw [trivial_unit_eq_joinedRays, trivial_unit_eq_joinedRays]
-    simpa using AsympMonotone (S.line_family_symmetric hγ _).eqv (app_le_app_iff.1 (S.line_family_le_smul_partition hγ le fun j => a ((), j))) hE hEPrime
-  indep_fiber E Z a hE ind := by
+    simpa using AsympMonotone (S.line_family_symmetric hγ _).eqv (app_le_app_iff.1 (S.line_family_le_smul_partition hγ le fun j => a ((), j))) hE hRenamed
+  independentZeta E Z a hE ind := by
     have mem := S.line_family_mem_cone hγ hE fun j => a ((), j)
     have sub := (S.generator_cone_flat_polar_fixed hE).2
     have prod := indep_product_formulas ind (sub _ mem).1 (polar_partitionElement hE.1) (sub _ (mem.box (S.top_mem2 E))).1 (sub _ mem).2
@@ -166,7 +166,7 @@ theorem scheme_tensor_admissible (hγ : isWindowWeight p γ) (le : ∀ μ, γ μ
     rw [EffectiveMixedShimuraModelForm.component2, one_smul, trivial_unit_eq_joinedRays, ← S.gram_line_family_partition hγ hE]
     refine (congrArg _ (partitionElement_pair_of_indep ind).1).trans ?_
     simpa using prod.2.1
-  family_mem _ _ _ _ := EquivariantModel.IsDense.dense (W := W) Unit ▸ Set.mem_univ _
+  combination_mem _ _ _ _ := EquivariantModel.IsDense.dense (W := W) Unit ▸ Set.mem_univ _
   prod _ _ a b _ _ hE ind hy hy' :=
     (indep_product_formulas ind (S.comb_fixedPolar_and_fixed hγ hE a).1 (S.comb_fixedPolar_and_fixed hγ hE b).1 (S.trivial_add hγ hE a b ▸ (S.comb_fixedPolar_and_fixed hγ hE _).1)
       (S.comb_fixedPolar_and_fixed hγ hE a).2 (S.comb_fixedPolar_and_fixed hγ hE b).2 hy.2 hy'.2).1

@@ -20,7 +20,7 @@ variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime] [Infinite K] [CharP K p] 
 variable {M N : FiniteRankModel.{0} K}
 namespace VectorJetEstimates
 
-section Applications
+section Branching
 omit [Infinite K] [CharP K p] [PerfectRing K p]
 theorem card_prime_projective_line : Fintype.card (OnePoint (ZMod p)) = p + 1 := by
   have : Fintype.card (OnePoint (ZMod p)) = Fintype.card (Option (ZMod p)) := Fintype.card_congr (Equiv.refl _)
@@ -39,7 +39,7 @@ theorem projective_embedding_zero : embed2 p ((0 : ZMod p) : OnePoint (ZMod p)) 
 theorem projective_embedding_infty : embed2 p OnePoint.infty = (OnePoint.infty : OnePoint K) := rfl
 theorem projective_embedding_smul [DecidableEq K] (γ : GL (Fin 2) (ZMod p)) (s : OnePoint (ZMod p)) :
     embed2 (K := K) p (γ • s) = γ.map (algebraMap (ZMod p) K) • embed2 (K := K) p s := OnePoint.map_smul _ γ s
-end Applications
+end Branching
 
 variable (z z' : OnePoint (ZMod p) → M.F)
 theorem projective_sum_eq_support_limit : primeFieldInterp z = projectiveLimit p (primeFieldProjectivePoints p K) (extendProjectiveFamily p z) := rfl

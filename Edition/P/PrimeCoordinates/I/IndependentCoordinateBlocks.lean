@@ -97,19 +97,19 @@ theorem condIndep.exists_renaming_of_fiberCount_eq {Z : SampleDomain → Γ} {Z'
     exact dep _ (PartitionPathRenaming.agree_on_iff.1 (congrArg Prod.snd e))
   have hPairRelation : ApproxEqualJointLaws (pair2 Z Z') (pair2 Z Y) := fun ⟨c, z⟩ => by
     simp only [Prod.mk.injEq]
-    by_cases hc : ∃ pt2, Z pt2 = c
+    by_cases hc : ∃ sample, Z sample = c
     swap
     · rw [Locality.prob_eq_zero fun ω hω => hc ⟨ω, hω.1⟩, Locality.prob_eq_zero fun ω hω => hc ⟨ω, hω.1⟩]
-    obtain ⟨pt2, rfl⟩ := hc
-    have e₁ : prob (fun ω => Z ω = Z pt2 ∧ Z' ω = z) = prob fun ω => Z ω = Z pt2 ∧ Z' ω = z ∧ E ω = E pt2 :=
+    obtain ⟨sample, rfl⟩ := hc
+    have e₁ : prob (fun ω => Z ω = Z sample ∧ Z' ω = z) = prob fun ω => Z ω = Z sample ∧ Z' ω = z ∧ E ω = E sample :=
       Locality.prob_congr fun ω => and_congr_right fun e => (and_iff_left (hE _ _ e)).symm
-    have e₂ : prob (fun ω => Z ω = Z pt2 ∧ E ω = E pt2) = prob fun ω => Z ω = Z pt2 :=
+    have e₂ : prob (fun ω => Z ω = Z sample ∧ E ω = E sample) = prob fun ω => Z ω = Z sample :=
       Locality.prob_congr fun ω => and_iff_left_of_imp (hE _ _)
-    have e₃ : prob (fun ω => Z ω = Z pt2 ∧ Y ω = z) = prob fun ω => Z ω = Z pt2 ∧ φ ⟨E pt2, pt2, rfl⟩ ω = z :=
+    have e₃ : prob (fun ω => Z ω = Z sample ∧ Y ω = z) = prob fun ω => Z ω = Z sample ∧ φ ⟨E sample, sample, rfl⟩ ω = z :=
       Locality.prob_congr fun ω => and_congr_right fun e => by
-        have : (⟨E ω, ω, rfl⟩ : Set.range E) = ⟨E pt2, pt2, rfl⟩ := Subtype.ext (hE _ _ e)
+        have : (⟨E ω, ω, rfl⟩ : Set.range E) = ⟨E sample, sample, rfl⟩ := Subtype.ext (hE _ _ e)
         simp only [Y, this]
-    refine mul_right_cancel₀ (Locality.prob_pos_of_mem (A := fun ω => E ω = E pt2) (hELocal.comp (· = E pt2)) rfl).ne' ?_
+    refine mul_right_cancel₀ (Locality.prob_pos_of_mem (A := fun ω => E ω = E sample) (hELocal.comp (· = E sample)) rfl).ne' ?_
     rw [e₁, cond, e₂, e₃, (indep_of_disjoint_supports hI (dep _) hd).2.2, mul_assoc, law]
   obtain ⟨g, hg, hg'⟩ := Locality.conj_pair (fibreInterpInt.pair2 hZ') (fibreInterpInt.pair2 ((hELocal.pair2 (Locality.loc_restrict J)).of_determined hY)) hPairRelation
   exact ⟨g, J, hd, hg, hg' ▸ hY⟩

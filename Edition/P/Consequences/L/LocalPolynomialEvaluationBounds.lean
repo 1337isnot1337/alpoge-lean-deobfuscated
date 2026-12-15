@@ -12,11 +12,11 @@ noncomputable section
 namespace ArithmeticResults.GeneratedCotangent2.LocalHeightEstimates
 open MvPolynomial ArithmeticCore.V.Vojta
 
-private lemma absoluteValue_intCast_le_abs {F : Type} [Field F] (v : AbsoluteValue F ℝ) (c : ℤ) :
+private lemma abs_int_cast_le_nat_abs3 {F : Type} [Field F] (v : AbsoluteValue F ℝ) (c : ℤ) :
     v (c : F) ≤ (c.natAbs : ℝ) := by
   obtain ⟨n, rfl | rfl⟩ := Int.eq_nat_or_neg c <;> simpa using v.apply_nat_le_self n
 
-private lemma abs_monomial_le_prod_max_pow {σ F : Type} [Field F] (v : AbsoluteValue F ℝ) (u : σ → F) {R : ℝ}
+private lemma abs_prod_pow_le_of_sum_le {σ F : Type} [Field F] (v : AbsoluteValue F ℝ) (u : σ → F) {R : ℝ}
     (hR : 1 ≤ R) (hu : ∀ i, v (u i) ≤ R) {g : ℕ} (d : σ →₀ ℕ) (hd : (d.sum fun _ e => e) ≤ g) :
     v (∏ i ∈ d.support, u i ^ d i) ≤ R ^ g := by
   rw [map_prod]
@@ -36,8 +36,8 @@ theorem abs_aeval_le_of_bounded {σ F : Type} [Field F] (v : AbsoluteValue F ℝ
     _ ≤ ∑ d ∈ P.support, ((P.coeff d).natAbs : ℝ) * R ^ g := by
         refine Finset.sum_le_sum fun d hd => ?_
         rw [map_mul, algebraMap_int_eq, eq_intCast]
-        exact mul_le_mul (absoluteValue_intCast_le_abs v _)
-          (abs_monomial_le_prod_max_pow v u hR hu d ((le_totalDegree hd).trans hP.1)) (v.nonneg _)
+        exact mul_le_mul (abs_int_cast_le_nat_abs3 v _)
+          (abs_prod_pow_le_of_sum_le v u hR hu d ((le_totalDegree hd).trans hP.1)) (v.nonneg _)
           (Nat.cast_nonneg _)
     _ = ((∑ d ∈ P.support, (P.coeff d).natAbs : ℕ) : ℝ) * R ^ g := by
         rw [← Finset.sum_mul]
@@ -47,7 +47,7 @@ theorem abs_aeval_le_of_bounded {σ F : Type} [Field F] (v : AbsoluteValue F ℝ
         gcongr
         exact_mod_cast hP.2
 
-theorem nonarch_aeval_le_prod_max_pow {σ F : Type} [Field F] (v : AbsoluteValue F ℝ)
+theorem abs_aeval_le_pow_of_nonarchimedean {σ F : Type} [Field F] (v : AbsoluteValue F ℝ)
     (hWitness : IsNonarchimedean v) {g : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) (u : σ → F) {R : ℝ}
     (hR : 1 ≤ R) (hu : ∀ i, v (u i) ≤ R) :
     v (aeval u P) ≤ R ^ g := by
@@ -59,7 +59,7 @@ theorem nonarch_aeval_le_prod_max_pow {σ F : Type} [Field F] (v : AbsoluteValue
   rw [map_mul, algebraMap_int_eq, eq_intCast]
   calc v (P.coeff d : F) * v (∏ i ∈ d.support, u i ^ d i) ≤ 1 * R ^ g :=
         mul_le_mul (hWitness.apply_intCast_le_one (by simp) (by simp) (by simp))
-          (abs_monomial_le_prod_max_pow v u hR hu d ((le_totalDegree hd).trans hP.1)) (v.nonneg _) zero_le_one
+          (abs_prod_pow_le_of_sum_le v u hR hu d ((le_totalDegree hd).trans hP.1)) (v.nonneg _) zero_le_one
     _ = R ^ g := one_mul _
 
 end ArithmeticResults.GeneratedCotangent2.LocalHeightEstimates

@@ -64,7 +64,7 @@ theorem exists_zero_volume_local_limit : ∀ {𝔭 : Place2}, 𝔭.withinBounds 
     obtain ⟨n, hn, rfl⟩ := (S.finite_stage_factor_spec h).surj p
     refine ⟨n, hn.1, fun x y hy => ?_⟩
     rw [Place2.finiteWeight, one_mul]
-    exact S.tendsto_div_lam_sq_J h ((S.finite_stage_factor_spec h).tendstoSpec x y n hy hn)
+    exact S.tendsto_div_lam_sq_J h ((S.finite_stage_factor_spec h).weighted_sum_tendsto x y n hy hn)
   | .inf u, _, p => ⟨fun _ _ => ImportedChain.o, fun _ ℓ => (S.A.pl ℓ).height_origin, fun x y _ => by simp [Place2.primeDivisors, Place2.finiteWeight]⟩
 
 variable {S} {x z : S.X} {y y' : ℕ → S.A.M.F} {c : ℕ} {E : ℕ → ℝ} {e : ℝ}

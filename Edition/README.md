@@ -38,7 +38,7 @@ The plus sign selects a module. To check the published rational abc theorem, the
 
 The 15 projects contain 100,481 paths and 39,600 distinct file contents. A file can have identical text in two projects and import different versions of a lemma. We share one draft only when the original module name, file digest and all transitive imports agree. This gives 44,128 modules across the release. The 41 published statements are retained verbatim as comparison points.
 
-The [module index](Index/) lists the original projects, old and new module names, layout changes and local name overrides. Layout records refer to one-based source lines. A triple of numbers records the line, old indentation and new indentation. A `b` triple records the line and indentation of a continuation added for readability. A `t` or `T` triple records the line and number of trailing spaces or tabs removed.
+The [module index](Index/) lists the original projects, old and new module names, layout changes and local name overrides. Layout records refer to one-based source lines. A triple of numbers records the line, old indentation and new indentation. A `b` triple records the line and indentation of a continuation added for readability. A `t` or `T` triple records the line and number of trailing spaces or tabs removed. An `n` triple restores omitted blank lines at the end of the file.
 
 The [name tables](Names/) record proposed readings, including names for files still in preparation. The same short string can mean quite different things in separate proofs. A local override takes priority in its own file. The [evidence table](../data/name-evidence.tsv) records the smaller set of explicit comparisons.
 

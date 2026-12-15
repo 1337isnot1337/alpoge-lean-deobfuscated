@@ -55,13 +55,13 @@ theorem derivable_substitutions_map_le (t : Matrix κ ι R) (A : M.Sub ι) :
     refine and_congr Sub.mem_comap_reindex ?_
     rw [SetLike.mem_coe, Sub.mem_comap2, arithmeticAction_fromCols, arithmeticAction_neg_apply, sub_eq_add_neg]
     rfl
-  obtain ⟨g, y, -, -, -, hEvalEq6, hpre⟩ := exists_generator_for_constraint x T
+  obtain ⟨g, y, -, -, -, hScaledEq2, hpre⟩ := exists_generator_for_constraint x T
   have hg : IsGradeExposed c g.pre := IsGradeExposed.mono hWitness fun ω hω => by
     rw [mem_sub_iff, ev_matrix_action, ev_coordinate_vectors] at hω
     obtain ⟨b, hb, e⟩ := Sub.mem_map2.1 hω
     rw [hpre, mem_pull_iff]
     exact Sub.mem_map_reindex.2 ⟨Sum.elim (ω ∘ x) b, (hT _).2 ⟨hb, sub_eq_zero.2 e.symm⟩, rfl⟩
-  have hy := hEvalEq6 ▸ hg.tripleForm
+  have hy := hScaledEq2 ▸ hg.tripleForm
   refine Submodule.mem_sup.2 ⟨_, ⟨coordinateVectors R y, hy.mono fun ω hω => ?_, rfl⟩, _, hy.mono fun ω hω => ?_,
     add_sub_cancel _ _⟩
   · rw [sub_coordinate_vectors]
@@ -73,12 +73,12 @@ def orderPresentation (c : M.CompatibleOrder) : SubmodulePresentation M (CoordIn
   ψ := derivableSubstitutions c
   map_inf2 := derivable_substitutions_inf
   map_comap2 := derivable_substitutions_comap
-  map_image := derivable_substitutions_map_le
+  map_le_sup_bot := derivable_substitutions_map_le
 
 theorem substitutions_le_iff_compatible_le {A B : M.Sub ι} : derivableSubstitutions c A ≤ derivableSubstitutions c B ↔ c.le A B := by
   refine ⟨fun h => ?_, fun h v hWitness => IsGradeExposed.of_le3 hWitness (sub_le_of_compatible_le v h)⟩
-  obtain ⟨g, y, hn, hy, hyg, hEvalEq6, hpre⟩ := exists_generator_for_constraint (M := M) Fin.elim0 (A.comap2 (selectionMatrix R Sum.inr))
-  have hRightEqPull : g.tripleForm = pull y A := by rw [hEvalEq6, ← pull_comp, Sum.elim_comp_inr]
+  obtain ⟨g, y, hn, hy, hyg, hScaledEq2, hpre⟩ := exists_generator_for_constraint (M := M) Fin.elim0 (A.comap2 (selectionMatrix R Sum.inr))
+  have hRightEqPull : g.tripleForm = pull y A := by rw [hScaledEq2, ← pull_comp, Sum.elim_comp_inr]
   have hg : IsGradeExposed c g.pre := derivable_top.mono fun ω _ => by
     rw [hpre, mem_pull_iff, Subsingleton.elim (ω ∘ Fin.elim0) 0]
     exact zero_mem _

@@ -51,8 +51,8 @@ def ShiftedRelationRange : Prop := ∀ (A : ArithmeticModel) (m : ℕ) (φ : ℝ
   0 ≤ shiftedRelation A m φ U U' ∧ shiftedRelation A m φ U U' ≤ Real.log m * φ * rel U U'
 
 def ShiftedRelationTriangle : Prop :=
-  ∀ (A : ArithmeticModel) (m : ℕ) (φ : ℝ) (U U' uDoublePrime : A.M.Sub Unit), 0 ≤ φ →
-    shiftedRelation A m φ U uDoublePrime ≤ shiftedRelation A m φ U U' + shiftedRelation A m φ U' uDoublePrime
+  ∀ (A : ArithmeticModel) (m : ℕ) (φ : ℝ) (U U' targetSteps : A.M.Sub Unit), 0 ≤ φ →
+    shiftedRelation A m φ U targetSteps ≤ shiftedRelation A m φ U U' + shiftedRelation A m φ U' targetSteps
 
 def JoinDefectDegreeBounds : Prop :=
   ∀ (A : ArithmeticModel) (d : DegreeTheory A) (U U' : A.M.Sub Unit), A.Generated U → A.Generated U' →

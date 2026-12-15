@@ -29,7 +29,7 @@ theorem shiftedJet_translate (z : M.F) (a : ℝ) (q : ℕ) : shiftedJetFiltratio
   simp only [Filtration2.step_translate, shiftedJetFiltration_step, sub_right_comm]
 
 namespace SaturatedFamily
-variable (𝔟 other2 : SaturatedFamily M) {g : Matrix (Fin 2) (Fin 2) K}
+variable (𝔟 otherFamily2 : SaturatedFamily M) {g : Matrix (Fin 2) (Fin 2) K}
 
 theorem jetEnergy_translate (hg : g.det ≠ 0) (z : M.F) (a : ℝ) (q : ℕ) :
     𝔟.jetPairing g (z.translate2 a) q = 𝔟.jetPairing g z q + a * 𝔟.growthRate * q := by
@@ -49,13 +49,13 @@ theorem jetEnergy_mono {z z' : M.F} (h : ∀ a, z.step a ≤ z'.step a) (q : ℕ
   rw [← sub_nonneg, jetPairing_sub_eq_integral]
   exact integral_nonneg fun a => sub_nonneg.2 (𝔟.jetProfile_mono q h a)
 
-theorem jetEnergy_sub_le_of_le (hFiniteDegree : other2 ≤ 𝔟) {z z' : M.F} (h : ∀ a, z.step a ≤ z'.step a) (q : ℕ) :
-    other2.jetPairing g z' q - other2.jetPairing g z q ≤ 𝔟.jetPairing g z' q - 𝔟.jetPairing g z q := by
+theorem jetEnergy_sub_le_of_le (hFamily14 : otherFamily2 ≤ 𝔟) {z z' : M.F} (h : ∀ a, z.step a ≤ z'.step a) (q : ℕ) :
+    otherFamily2.jetPairing g z' q - otherFamily2.jetPairing g z q ≤ 𝔟.jetPairing g z' q - 𝔟.jetPairing g z q := by
   rw [jetPairing_sub_eq_integral, jetPairing_sub_eq_integral]
-  refine integral_mono (other2.integrable_jetProfile_sub g q z' z) (𝔟.integrable_jetProfile_sub g q z' z) fun a => ?_
+  refine integral_mono (otherFamily2.integrable_jetProfile_sub g q z' z) (𝔟.integrable_jetProfile_sub g q z' z) fun a => ?_
   have le := ValuedLattice.rel_mono_left (inf_le_inf_left (𝔟.jets g q) ((sigmaTensor_mono fun _ => h _ :
-    (shiftedJetFiltration z q).step a ≤ (shiftedJetFiltration z' q).step a))) (other2.jets g q)
-  simp only [ValuedLattice.rel, inf_right_comm _ _ (other2.jets g q), inf_eq_right.2 (jets_mono hFiniteDegree g q)] at le
+    (shiftedJetFiltration z q).step a ≤ (shiftedJetFiltration z' q).step a))) (otherFamily2.jets g q)
+  simp only [ValuedLattice.rel, inf_right_comm _ _ (otherFamily2.jets g q), inf_eq_right.2 (jets_mono hFamily14 g q)] at le
   exact sub_le_sub_iff.2 ((add_comm _ _).trans_le (sub_le_sub_iff.1 le))
 
 theorem jetEnergy_eq_of_first_row_proportional {g' : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (hg' : g'.det ≠ 0) {a : K}

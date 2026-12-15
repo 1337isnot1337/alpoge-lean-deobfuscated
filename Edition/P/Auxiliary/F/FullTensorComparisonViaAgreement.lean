@@ -42,14 +42,14 @@ theorem rat_restricts_tensor_product :
     Equiv.coe_fn_mk, read_coordinate_swap_fst, Option.elim_some, box_coord_of_inactive t (not_selected_empty q), prod_boolIndicator, forall_true_left]
   by_cases e : x.1.1.1 = h.1.1.2.1 (auxNode D q)
   · have hk := read_swap_family_eq_update t (fun b => some (h.1.1.2.1 b)) (h.1.2.2, h.2) q rfl
-    have imported_bound_spec : indicator2 (∀ ι, (x.2 ι).1 = readCoordinate t q (h.2 ι)) =
+    have hIndicatorEq : indicator2 (∀ ι, (x.2 ι).1 = readCoordinate t q (h.2 ι)) =
         indicator2 ((x.2 x.1.1.1).1 = readCoordinate t q (h.2 x.1.1.1)) *
           indicator2 (∀ ι, ι ≠ x.1.1.1 → (x.2 ι).1 = readCoordinate t q (h.2 ι)) := by
       rw [← boolIndicator_and]
       refine boolIndicator_congr ⟨fun k => ⟨k _, fun ι _ => k ι⟩, fun k ι => ?_⟩
       by_cases hι : ι = x.1.1.1
       exacts [hι ▸ k.1, k.2 ι hι]
-    simp only [congrFun hk, ← e, Function.update_self, imported_bound_spec]
+    simp only [congrFun hk, ← e, Function.update_self, hIndicatorEq]
     rw [indicator_off_update_eq t (fun ι => (x.2 ι).1) fun ι => readCoordinate t q (h.2 ι)]
     ring
   · simp [boolIndicator_of_false e]
@@ -92,20 +92,20 @@ theorem intervalModel_le_full_with_error (z₀ : B → Z₀) (h0 : fullySelected
       Fintype.card B * ε * Real.log (Fintype.card Z₀) := by
   have hsub : ∀ b, (indexSet V fun q : Q D => IsGradeExposed univ q ∧ auxNode D q = b) ⊆ indexSet V fun q => auxNode D q = b :=
     fun b => indexSet_mono fun _ h => h.2
-  have hGood2 : ∀ b, ∀ u ∈ indexSet V fun q : Q D => IsGradeExposed univ q ∧ auxNode D q = b, ∀ (h : CombinedTensorIndex Z₀ W₀ X X₀ t) x,
+  have hFiber : ∀ b, ∀ u ∈ indexSet V fun q : Q D => IsGradeExposed univ q ∧ auxNode D q = b, ∀ (h : CombinedTensorIndex Z₀ W₀ X X₀ t) x,
       growthFactor t (IsGradeExposed univ) (IsSelected univ) (fun q z => z (auxNode D q)) u h x ≠ 0 → coordinateGrade t (z₀ b) u x = h.1.2.1 b := by
     rintro b (v | q) hu h x hx
     · exact absurd hu (inl_not_mem_indexSet v)
     · obtain ⟨hq, rfl⟩ := inr_mem_indexSet_iff.1 hu
       exact of_boolIndicator_ne_zero (right_ne_zero_of_mul (left_ne_zero_of_mul hx)) hq
   have v1 := val_agreement_product_sum_le F (D.extendedPositions y) (wt t T T₀ fun _ => univ) (fun b => coordinateGrade t (z₀ b)) (fun b h => h.1.2.1 b)
-    (full_grade_positions_nonempty hD) hsub hGood2
+    (full_grade_positions_nonempty hD) hsub hFiber
   have v2 := mul_le_mul_of_nonneg_right (sum_le_card_nsmul univ _ ε fun b _ => node_halfPerimeter_loss_le hD b)
     (Real.log_natCast_nonneg (Fintype.card Z₀))
   rw [← intervalModel_eq_agreement_sum t T T₀ z₀, ← growthTensor] at v1
   simp only [extendedPositions_image_indexSet] at v1
   rw [card_univ, nsmul_eq_mul] at v2
-  exact ⟨ne_zero_of_agreement_sum_ne_zero (full_grade_positions_nonempty hD) hsub hGood2 (intervalModel_eq_agreement_sum t T T₀ z₀ ▸ h0), by linarith⟩
+  exact ⟨ne_zero_of_agreement_sum_ne_zero (full_grade_positions_nonempty hD) hsub hFiber (intervalModel_eq_agreement_sum t T T₀ z₀ ▸ h0), by linarith⟩
 
 theorem exposeGrades_add_action_le_full (h0 : T₀ ≠ 0) (hact : t.weightedLabelSum T ≠ 0) : growthTensor t T T₀ (fun _ => univ) univ ≠ 0 ∧
     F.val (mkLabeled (T₀.exposeGrades D.node) (Sum.elim y D.pos)) + F.val (mkLabeled (t.weightedLabelSum T) (D.extendedPositions y)) ≤
@@ -116,12 +116,12 @@ theorem exposeGrades_add_action_le_full (h0 : T₀ ≠ 0) (hact : t.weightedLabe
   have he := empty_component_tensor_ne_zero (V := V) t
   have hp : bigTensor (X := fun (_ : Z₀) _ => CoordinatePair t × SegmentOutputs t) (fun _ => int_matrix_ext_of_mod_mul_vec t V ∅) ≠ 0 := bigTensor_ne_zero fun _ => he
   have hres := rat_restricts_tensor_product t T T₀
-  have hDistBound : fullySelectedTensor t T T₀ ≠ 0 := fun h => hres.ne_zero_of_ne_zero (tensor_ne_zero (tensor_ne_zero hc ha) hp)
+  have hTensorNe : fullySelectedTensor t T T₀ ≠ 0 := fun h => hres.ne_zero_of_ne_zero (tensor_ne_zero (tensor_ne_zero hc ha) hp)
     (by rw [h]; exact funext fun _ => mul_zero _)
-  obtain ⟨hN, v1⟩ := intervalModel_le_full_with_error t T T₀ hD F y (Function.ne_iff.1 h0).choose hDistBound
+  obtain ⟨hN, v1⟩ := intervalModel_le_full_with_error t T T₀ hD F y (Function.ne_iff.1 h0).choose hTensorNe
   refine ⟨hN, ?_⟩
   have v2 := F.upper_companion hres (D.extendedPositions y)
-  rw [F.mul _ _ _ (tensor_ne_zero hc ha) hp, F.mul _ _ _ hc ha, F.mul _ _ _ he hDistBound, F.bigTensor _ fun _ => he,
+  rw [F.mul _ _ _ (tensor_ne_zero hc ha) hp, F.mul _ _ _ hc ha, F.mul _ _ _ he hTensorNe, F.bigTensor _ fun _ => he,
     le_antisymm (val_empty_le_sum_nodeEntropy t hD F y) (sum_nodeEntropy_le_val_empty t F y), sum_const, card_univ, nsmul_eq_mul] at v2
   have v3 := F.upper_companion (pushed_grades_restrict_copy_all T₀) (D.extendedPositions y)
   rw [F.push', show D.extendedPositions y ∘ Sum.map id Sum.inl = Sum.elim y D.pos from funext fun p => by cases p <;> rfl]

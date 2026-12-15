@@ -31,10 +31,10 @@ theorem localTau_eq_fromCols_add_kernel [DecidableEq ι'] (ℓ : Nat.Primes) {t 
       A.localMapDefect ℓ (fromCols (0 : Matrix ι' ι ℤ) (1 : Matrix ι' ι' ℤ)) (nsmul_eq_zero_of_mem_kernel (fromCols t t') (blockSum2 S S')) := by
   have hle : (A.transferMap ℓ S).map t ⊔ (A.transferMap ℓ S').map t' ≤ A.transferMap ℓ (commutant_bound_of_pow_sub t S) :=
     sup_le (A.map_frobenius_lift2 ℓ t S) ((A.map_frobenius_lift2 ℓ t' S').trans ((A.transferMap ℓ).monotone h))
-  have hProj := map_snd_inf_ker_fromCols S S' (intMatrixCast ℚ t) (intMatrixCast ℚ t')
-  rw [inf_eq_left.2 (map_le_iff_le_comap3.1 h)] at hProj
+  have hEq18 := map_snd_inf_ker_fromCols S S' (intMatrixCast ℚ t) (intMatrixCast ℚ t')
+  rw [inf_eq_left.2 (map_le_iff_le_comap3.1 h)] at hEq18
   rw [localMapDefect, localMapDefect, localMapDefect, lift_kernel, A.blockSum3, map_snd_inf_ker_fromCols, nsmul_eq_zero_of_mem_kernel, intMatrixCast_fromCols, intMatrixCast_fromCols, intMatrixCast_zero,
-    intMatrixCast_one, hProj, (A.pl ℓ).T.rel_refl, ← MeasuredSystem.rel_map_eq_rel_comap, map_blockSum_fromCols, map_blockSum_fromCols, sup_eq_left.2 h,
+    intMatrixCast_one, hEq18, (A.pl ℓ).T.rel_refl, ← MeasuredSystem.rel_map_eq_rel_comap, map_blockSum_fromCols, map_blockSum_fromCols, sup_eq_left.2 h,
     (A.pl ℓ).T.rel_add le_sup_left hle, MeasuredSystem.rel_sup_left_comm]
 
 theorem tau_eq_of_localTau_eq {t : Matrix κ ι ℤ} {t' : Matrix κ' ι' ℤ} (h : ∀ ℓ, A.localMapDefect ℓ t S = A.localMapDefect ℓ t' S') :
@@ -104,11 +104,11 @@ theorem volume_eval_scale {t t' : Matrix κ ι ℤ} (h : S ≤ comap2 (intMatrix
   rw [DegreeTheory.volume3, DegreeTheory.volume3, tau_eq_of_localTau_eq fun ℓ => localTau_eq_of_agree_on ℓ h, nsmul_eq_zero_of_mem_kernel, inf_ker_eq_of_le_ker_sub h, commutant_bound_of_pow_sub, map_eq_of_le_ker_sub h]
 
 theorem volume_zero_of_image_bot {t : Matrix κ ι ℤ} (h : commutant_bound_of_pow_sub t S = ⊥) : d.volume3 S t = 0 := by
-  have hKer : nsmul_eq_zero_of_mem_kernel t S = S := inf_eq_left.2 (map_le_iff_le_comap3.1 h.le)
-  have hEq : A.tau2 t S = 0 := tau_zero_of_localTau_zero fun ℓ => (A.pl ℓ).T.rel_eq_zero_of_le (by
+  have hKernelEq : nsmul_eq_zero_of_mem_kernel t S = S := inf_eq_left.2 (map_le_iff_le_comap3.1 h.le)
+  have hZero12 : A.tau2 t S = 0 := tau_zero_of_localTau_zero fun ℓ => (A.pl ℓ).T.rel_eq_zero_of_le (by
     rw [show S.map (intMatrixCast ℚ t) = ⊥ from h, lift_bot]
     exact bot_le)
-  rw [DegreeTheory.volume3, hKer, h, hEq, deg_bot]
+  rw [DegreeTheory.volume3, hKernelEq, h, hZero12, deg_bot]
   ring
 
 theorem volume_eq_add_of_split [DecidableEq ι] {t : Matrix κ ι ℤ} {s : Matrix ι κ ℤ} (h : s * t = 1) :
@@ -131,9 +131,9 @@ theorem volume_reindex (e : ι ≃ ι') (f : κ ≃ κ') (hS : A.Generated S) (t
 
 theorem volume_renaming_invariant (g : finiteRenamingGroup CoordSlot) (hS : A.Generated S) (t : Matrix κ ι ℤ) :
     d.volume3 ((A.act.hom g).app ι S) t = d.volume3 S t := by
-  have hKer : nsmul_eq_zero_of_mem_kernel t ((A.act.hom g).app ι S) = (A.act.hom g).app ι (nsmul_eq_zero_of_mem_kernel t S) := by
+  have hKernelEq : nsmul_eq_zero_of_mem_kernel t ((A.act.hom g).app ι S) = (A.act.hom g).app ι (nsmul_eq_zero_of_mem_kernel t S) := by
     rw [SubmoduleModel.Hom.app_inf, (A.act.hom g).comapComm, SubmoduleModel.Hom.app_bot]
-  rw [DegreeTheory.volume3, tau_eq_of_localTau_eq fun ℓ => extendedLocalDefect_renaming ℓ g t S, hKer, commutant_bound_of_pow_sub, ← (A.act.hom g).mapCompat, d.act g _ hS,
+  rw [DegreeTheory.volume3, tau_eq_of_localTau_eq fun ℓ => extendedLocalDefect_renaming ℓ g t S, hKernelEq, commutant_bound_of_pow_sub, ← (A.act.hom g).mapComm, d.act g _ hS,
     d.act g _ (generated_inf_ker t hS), d.act g _ (generated_map _ hS), DegreeTheory.volume3]
 
 theorem volume_mul_of_image_top [DecidableEq κ] (hS : A.Generated S) {t : Matrix κ ι ℤ} (ht : commutant_bound_of_pow_sub t S = ⊤) {p : Matrix κ κ ℤ}
@@ -141,12 +141,12 @@ theorem volume_mul_of_image_top [DecidableEq κ] (hS : A.Generated S) {t : Matri
   have hu : IsUnit (intMatrixCast ℚ p).det := by
     rw [intMatrixCast, ← Int.cast_det]
     exact (Int.cast_ne_zero.2 hp).isUnit
-  have hCompat : commutant_bound_of_pow_sub (p * t) S = commutant_bound_of_pow_sub t S := by
+  have hExtensionRelation : commutant_bound_of_pow_sub (p * t) S = commutant_bound_of_pow_sub t S := by
     rw [int_image_mul, ht]
     exact SubmoduleModel.Sub.map_top_of_rightInverse (Matrix.mul_nonsing_inv _ hu)
-  have hKer : nsmul_eq_zero_of_mem_kernel (p * t) S = nsmul_eq_zero_of_mem_kernel t S := by
+  have hKernelEq : nsmul_eq_zero_of_mem_kernel (p * t) S = nsmul_eq_zero_of_mem_kernel t S := by
     rw [nsmul_eq_zero_of_mem_kernel, intMatrixCast_mul, ← comap_comap2, comap_bot_of_leftInverse (Matrix.nonsing_inv_mul _ hu)]
-  rw [DegreeTheory.volume3, hCompat, hKer, tau_mul_of_image_top d hS ht hp, DegreeTheory.volume3, add_assoc]
+  rw [DegreeTheory.volume3, hExtensionRelation, hKernelEq, tau_mul_of_image_top d hS ht hp, DegreeTheory.volume3, add_assoc]
 
 theorem volume_mul_add_volume_kernel (hS : A.Generated S) (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) :
     d.volume3 S (s * t) + d.volume3 (nsmul_eq_zero_of_mem_kernel (s * t) S) t = d.volume3 S t + d.volume3 (commutant_bound_of_pow_sub t S) s := by
@@ -159,16 +159,16 @@ theorem volume_fromCols_eq_sub_kernel [DecidableEq ι'] (hS : A.Generated S) (hS
     d.volume3 (blockSum2 S S') (fromCols t t') = d.volume3 S t -
       d.volume3 (nsmul_eq_zero_of_mem_kernel (fromCols t t') (blockSum2 S S')) (fromCols (0 : Matrix ι' ι ℤ) (1 : Matrix ι' ι' ℤ)) := by
   have hX := generated_direct_sum hS hS'
-  have hEq := tau_eq_add_of_localTau_eq_add d hS hX (generated_inf_ker _ hX) fun ℓ => localTau_eq_fromCols_add_kernel ℓ h
-  have hCompat : commutant_bound_of_pow_sub (fromCols t t') (blockSum2 S S') = commutant_bound_of_pow_sub t S := by
+  have hZero12 := tau_eq_add_of_localTau_eq_add d hS hX (generated_inf_ker _ hX) fun ℓ => localTau_eq_fromCols_add_kernel ℓ h
+  have hExtensionRelation : commutant_bound_of_pow_sub (fromCols t t') (blockSum2 S S') = commutant_bound_of_pow_sub t S := by
     rw [commutant_bound_of_pow_sub, intMatrixCast_fromCols, map_blockSum_fromCols, sup_eq_left.2 h]
-  have hProj : commutant_bound_of_pow_sub (fromCols (0 : Matrix ι' ι ℤ) (1 : Matrix ι' ι' ℤ)) (nsmul_eq_zero_of_mem_kernel (fromCols t t') (blockSum2 S S')) = S' := by
+  have hEq18 : commutant_bound_of_pow_sub (fromCols (0 : Matrix ι' ι ℤ) (1 : Matrix ι' ι' ℤ)) (nsmul_eq_zero_of_mem_kernel (fromCols t t') (blockSum2 S S')) = S' := by
     rw [commutant_bound_of_pow_sub, nsmul_eq_zero_of_mem_kernel, intMatrixCast_fromCols, intMatrixCast_fromCols, intMatrixCast_zero, intMatrixCast_one, map_snd_inf_ker_fromCols]
     exact inf_eq_left.2 (map_le_iff_le_comap3.1 h)
-  have hKer : nsmul_eq_zero_of_mem_kernel (fromCols (0 : Matrix ι' ι ℤ) (1 : Matrix ι' ι' ℤ)) (nsmul_eq_zero_of_mem_kernel (fromCols t t') (blockSum2 S S')) =
+  have hKernelEq : nsmul_eq_zero_of_mem_kernel (fromCols (0 : Matrix ι' ι ℤ) (1 : Matrix ι' ι' ℤ)) (nsmul_eq_zero_of_mem_kernel (fromCols t t') (blockSum2 S S')) =
       blockSum2 (nsmul_eq_zero_of_mem_kernel t S) ⊥ := by
     rw [nsmul_eq_zero_of_mem_kernel, nsmul_eq_zero_of_mem_kernel, intMatrixCast_fromCols, intMatrixCast_fromCols, intMatrixCast_zero, intMatrixCast_one, inf_ker_fromCols_inf_ker_snd]
-  simp only [DegreeTheory.volume3, hCompat, hProj, hKer]
+  simp only [DegreeTheory.volume3, hExtensionRelation, hEq18, hKernelEq]
   rw [d.blockSum _ _ hS hS', d.blockSum _ _ (generated_inf_ker t hS) generated_bot, deg_bot]
   linarith
 

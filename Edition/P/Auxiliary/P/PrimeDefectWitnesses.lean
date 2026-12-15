@@ -94,7 +94,7 @@ theorem top_sum (h : DefectWitness d S X ε β) (κ : Type) [Fintype κ] :
     rw [d.blockSum _ _ generated_top h.word, d.deg_top, zero_add]
     exact h.weight_test_cost_bound s
   controlled_approx_of_same_point P i := by
-    rw [blockSum2, A.composed_sum, red_top, width_top_sum]
+    rw [blockSum2, A.red_add, red_top, width_top_sum]
     exact h.controlled_approx_of_same_point P i
 
 variable (t : Matrix κ ι ℤ) {N : ℝ}

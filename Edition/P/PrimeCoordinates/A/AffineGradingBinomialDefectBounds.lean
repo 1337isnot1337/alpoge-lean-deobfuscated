@@ -35,8 +35,8 @@ variable (T : FiltrationConfiguration M) (G : IntegerGrading M) {Lower : ℤ →
 
 theorem map_val_le_shift_sup_error (h₁ : ∀ i, G.lowerTail i ≤ Lower i) (h₂ : ∀ i, Lower i ≤ G.lowerTail (i + 1)) (hn : n < p ^ J)
     (hR : T.R = p ^ q * (p ^ J * k))
-    (hControl4 : ∀ H ∈ Finset.Ico (-N) N, T.x₀.step (((p ^ q : ℕ) * (H + 1) : ℤ)) ≤ G.upperTail (H + 1))
-    (hPointwise3 : ∀ H ∈ Finset.Ico (-N) N, T.x'.step ((1 - ((p ^ q : ℕ) * H + W) : ℤ)) ≤ Lower H) {d : ℕ} (hd : d ≤ W)
+    (hNegOne2 : ∀ H ∈ Finset.Ico (-N) N, T.x₀.step (((p ^ q : ℕ) * (H + 1) : ℤ)) ≤ G.upperTail (H + 1))
+    (hDivisorSpec : ∀ H ∈ Finset.Ico (-N) N, T.x'.step ((1 - ((p ^ q : ℕ) * H + W) : ℤ)) ≤ Lower H) {d : ℕ} (hd : d ≤ W)
     (l : ℤ) : (Val T.A T.A' T.P (2 * T.R + d) l).mapEnd (G.subst_computed_inputs (binomialSequence K (-1) (-1) n)) ≤
       T.P (l - (p ^ q * n : ℕ)) ⊔ errorSubspace G Lower N := by
   rintro _ ⟨y, hy, rfl⟩
@@ -46,9 +46,9 @@ theorem map_val_le_shift_sup_error (h₁ : ∀ i, G.lowerTail i ≤ Lower i) (h�
     refine weighted_subst_error_mem G h₁ h₂ fun H hH i => ?_
     have hRCast : (T.R : ℤ) = (p ^ q : ℕ) * (p ^ J * k : ℕ) := by exact_mod_cast hR
     rcases le_or_gt ((p ^ q : ℕ) * (H + 1) : ℤ) (T.R - i) with hi | hi
-    · exact .inl (toSubmodule_mono ((T.x₀.anti (by exact_mod_cast hi)).trans (hControl4 H hH)) (hf i).1)
+    · exact .inl (toSubmodule_mono ((T.x₀.anti (by exact_mod_cast hi)).trans (hNegOne2 H hH)) (hf i).1)
     rcases le_or_gt (T.R - i + d : ℤ) ((p ^ q : ℕ) * H + W) with hi' | hi'
-    · refine .inr (.inl (toSubmodule_mono ((T.x'.anti ?_).trans (hPointwise3 H hH)) (hf i).2))
+    · refine .inr (.inl (toSubmodule_mono ((T.x'.anti ?_).trans (hDivisorSpec H hH)) (hf i).2))
       have : (1 - ((p ^ q : ℕ) * H + W) : ℤ) ≤ T.R - (2 * T.R + d - 1 - i : ℕ) := by have := i.2; omega
       exact_mod_cast this
     · have : (d : ℤ) ≤ W := by exact_mod_cast hd
@@ -117,19 +117,19 @@ def Lower (θ : ℝ) (H : ℤ) : M.Sub Unit := S.L'.step (-(H * S.h + θ))
 variable (p : ℕ) [Fact p.Prime] [CharP K p] [Infinite K]
 
 theorem rel_binomial_map_le_norm_defect {Λ : ℝ≥0} (hΛ : Λ ≠ 0) {θ β : ℝ} {q J k n W R : ℕ} {N : ℤ} (hQ : ((p ^ q : ℕ) : ℝ) = Λ * S.h)
-    (hW : (W : ℝ) = Λ * θ) (hWZero : 0 < W) (hW3 : W ≤ p ^ q) (hn : n < p ^ J) (hR : R = p ^ q * (p ^ J * k))
+    (hW : (W : ℝ) = Λ * θ) (hMonic10 : 0 < W) (hWLePow : W ≤ p ^ q) (hn : n < p ^ J) (hR : R = p ^ q * (p ^ J * k))
     (hN : (p ^ q : ℕ) * N ≤ R) (hβ : |⌊Λ * β⌋| + 2 * W + (p ^ q * n : ℕ) ≤ R) {v : K × K} (hWitness : v ≠ 0) :
     ValuedLattice.rel ((S.L₁.step β).mapEnd (S.G.subst_computed_inputs (binomialSequence K (-1) (-1) n)) : M.Sub Unit) (S.L₁.step (β - n * S.h - θ)) ≤
       (norm2 (S.component2 hΛ R).x₁ ^ 2 - norm2 ((S.component2 hΛ R).exists_geometric_base_change.supportFiltration.eval2 v) ^ 2) / 2 / W ^ 2 + size2 (errorSubspace S.G (S.Lower θ) N) := by
   have hLambdaPos : (0 : ℝ) < Λ := NNReal.coe_pos.2 (pos_iff_ne_zero.2 hΛ)
   have hThetaNonneg : 0 ≤ θ := (mul_nonneg_iff_of_pos_left hLambdaPos).1 (hW ▸ W.cast_nonneg)
-  have hThetaLeH : θ ≤ S.h := le_of_mul_le_mul_left (by rw [← hW, ← hQ]; exact_mod_cast hW3) hLambdaPos
-  have hPowPosInt : (0 : ℤ) < (p ^ q : ℕ) := by exact_mod_cast hWZero.trans_le hW3
-  have hWCastLe : (W : ℤ) ≤ (p ^ q : ℕ) := by exact_mod_cast hW3
+  have hThetaLeH : θ ≤ S.h := le_of_mul_le_mul_left (by rw [← hW, ← hQ]; exact_mod_cast hWLePow) hLambdaPos
+  have hPowPosInt : (0 : ℤ) < (p ^ q : ℕ) := by exact_mod_cast hMonic10.trans_le hWLePow
+  have hWCastLe : (W : ℤ) ≤ (p ^ q : ℕ) := by exact_mod_cast hWLePow
   obtain ⟨hβ₁, hFloorLeAbs⟩ := abs_le.1 (le_refl |⌊Λ * β⌋|)
   obtain ⟨s₀, hs₀⟩ : ∃ s₀ : ℕ, (s₀ : ℤ) = R - ⌊Λ * β⌋ := ⟨_, Int.toNat_of_nonneg (by omega)⟩
   set T := S.component2 hΛ R with hT
-  obtain ⟨a, ha, u, hu, hcol⟩ := T.exists_window_entry_le_norm_gap hWitness (s₀ := s₀) hWZero (show _ ≤ 4 * R by omega)
+  obtain ⟨a, ha, u, hu, hcol⟩ := T.exists_window_entry_le_norm_gap hWitness (s₀ := s₀) hMonic10 (show _ ≤ 4 * R by omega)
   set l : ℤ := T.R - (s₀ + a : ℕ) with hl
   have hl' : l = ⌊Λ * β⌋ - a := by rw [hl, Nat.cast_add, hs₀, show T.R = R from rfl]; ring
   have main := map_val_le_shift_sup_error p T S.G (Lower := S.Lower θ) (N := N) (W := W)

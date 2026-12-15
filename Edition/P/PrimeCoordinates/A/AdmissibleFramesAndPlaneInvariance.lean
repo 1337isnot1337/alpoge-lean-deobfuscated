@@ -60,14 +60,14 @@ end planeCurveHeightBound
 variable {p : ℕ} [Fact p.Prime] {u v : CoordSpace p} {φ ψ : CoordDual p}
 
 structure Frame2 (u v : CoordSpace p) (φ ψ : CoordDual p) : Prop where
-  hClosed : IsAdmissibleForm p φ
-  hTrunc : IsAdmissibleForm p ψ
-  hLeftNe : φ u ≠ 0
-  hRightNe : ψ v ≠ 0
+  integrableShift : IsAdmissibleForm p φ
+  integrablePt : IsAdmissibleForm p ψ
+  hPhiUNeZero : φ u ≠ 0
+  hPsiVNeZero : ψ v ≠ 0
   eq₁ : φ v = 0
   eq₂ : ψ u = 0
 
-theorem Frame2.symm (h : Frame2 u v φ ψ) : Frame2 v u ψ φ := ⟨h.hTrunc, h.hClosed, h.hRightNe, h.hLeftNe, h.eq₂, h.eq₁⟩
+theorem Frame2.symm (h : Frame2 u v φ ψ) : Frame2 v u ψ φ := ⟨h.integrablePt, h.integrableShift, h.hPsiVNeZero, h.hPhiUNeZero, h.eq₂, h.eq₁⟩
 
 theorem frameMatrix_coord {i j : ℕ} (h : i ≠ j) : Frame2 (e p i) (e p j) (coordForm2 p i) (coordForm2 p j) :=
   ⟨admissible_coordForm i, admissible_coordForm j, by simp, by simp, by simp [h], by simp [h.symm]⟩
@@ -97,7 +97,7 @@ theorem span_projectiveForm_infty (c : ZMod p) :
 
 theorem Frame2.exists_finitaryGL_of_normalized (h : Frame2 u v φ ψ) (h₁ : φ u = 1) (h₂ : ψ v = 1) : ∃ g : finitaryGL p, g.1 (e p 0) = u ∧
     g.1 (e p 1) = v ∧ dualAction g (coordForm2 p 0) = φ ∧ dualAction g (coordForm2 p 1) = ψ := by
-  obtain ⟨g, hg⟩ := finitaryGL.exists_partition_chain_coordinates ![u, v] ![φ, ψ] (Fin.forall_fin_two.2 ⟨h.hClosed, h.hTrunc⟩)
+  obtain ⟨g, hg⟩ := finitaryGL.exists_partition_chain_coordinates ![u, v] ![φ, ψ] (Fin.forall_fin_two.2 ⟨h.integrableShift, h.integrablePt⟩)
     (by simp [Fin.forall_fin_two, h₁, h₂, h.eq₁, h.eq₂])
   exact ⟨g, (hg 0).1, (hg 1).1, (hg 0).2, (hg 1).2⟩
 
@@ -121,19 +121,19 @@ theorem linearIndependent_of_separating_form {k V : Type*} [Field k] [AddCommGro
   exact ⟨hs, by simpa [hs, hy] using e⟩
 
 theorem Frame2.linear_independent_of_cover (h : Frame2 u v φ ψ) : LinearIndependent (ZMod p) ![u, v] :=
-  linearIndependent_of_separating_form φ h.hLeftNe (fun e => h.hRightNe (by simp [e])) h.eq₁
+  linearIndependent_of_separating_form φ h.hPhiUNeZero (fun e => h.hPsiVNeZero (by simp [e])) h.eq₁
 
 theorem Frame2.indep' (h : Frame2 u v φ ψ) : LinearIndependent (ZMod p) ![φ, ψ] :=
-  linearIndependent_of_separating_form (LinearMap.applyₗ u) h.hLeftNe h.hTrunc.1 h.eq₂
+  linearIndependent_of_separating_form (LinearMap.applyₗ u) h.hPhiUNeZero h.integrablePt.1 h.eq₂
 
 theorem exists_frame_second_form (hφ : IsAdmissibleForm p φ) (hu : φ u ≠ 0) (hWitness : v ≠ 0) (h : φ v = 0) : ∃ ψ, Frame2 u v φ ψ := by
   obtain ⟨_, ψ, fr, -⟩ := exists_normalized_frame_forms (linearIndependent_of_separating_form φ hu hWitness h)
-  exact ⟨ψ, hφ, fr.hTrunc, hu, fr.hRightNe, h, fr.eq₂⟩
+  exact ⟨ψ, hφ, fr.integrablePt, hu, fr.hPsiVNeZero, h, fr.eq₂⟩
 
 theorem exists_frame_second_vector (hφ : IsAdmissibleForm p φ) (hu : φ u ≠ 0) (hψ : IsAdmissibleForm p ψ) (h : ψ u = 0) :
     ∃ v, Frame2 u v φ ψ := by
   obtain ⟨_, v, fr, -⟩ := exists_normalized_frame_vectors hφ hψ (linearIndependent_of_separating_form (LinearMap.applyₗ u) hu hψ.1 h)
-  exact ⟨v, hφ, hψ, hu, fr.hRightNe, fr.eq₁, h⟩
+  exact ⟨v, hφ, hψ, hu, fr.hPsiVNeZero, fr.eq₁, h⟩
 
 theorem exists_frame_of_eval_ne_zero (hφ : IsAdmissibleForm p φ) (hu : φ u ≠ 0) : ∃ v ψ, Frame2 u v φ ψ := by
   obtain ⟨n, hn⟩ := hφ.2.exists

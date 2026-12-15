@@ -24,8 +24,8 @@ theorem exists_zero_slot_poly_of_degree_lt {p n D : ℕ} (hp : D < p) {k : Type*
       rename (fun i => ((i, 0) : V n)) H₀ = H ∧ H₀.totalDegree ≤ D := by
   have hinj : Function.Injective (fun i : Fin n => ((i, 0) : V n)) := fun a b h => by simpa using h
   obtain ⟨H₀, rfl⟩ := exists_rename_eq_of_vars_subset_range H _ hinj (by
-    intro v hWitness
-    obtain ⟨a, ha, hva⟩ := (mem_vars v).1 hWitness
+    intro v hVMemVars
+    obtain ⟨a, ha, hva⟩ := (mem_vars v).1 hVMemVars
     have h1 := (Finsupp.le_weight_of_ne_zero' (slotVectorWeight p) (Finsupp.mem_support_iff.1 hva)).trans (hH a ha)
     refine ⟨v.1, Prod.ext rfl ?_⟩
     by_contra h

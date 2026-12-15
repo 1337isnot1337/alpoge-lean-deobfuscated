@@ -49,8 +49,8 @@ theorem factorial_le_mul_card_balanced_words (hk : Fintype.card K = m * Fintype.
     rw [Fintype.card_subtype, Nat.eq_of_mul_eq_mul_right (Fintype.card_pos_iff.2 ⟨a⟩) ((hω a).trans hk)]
   rw [← Fintype.card_perm, ← card_univ]
   refine card_le_mul_card_image_of_maps_to (f := fun g : Equiv.Perm K => ω ∘ g)
-    (fun g _ => mem_balanced_words.2 (hω.permute_positions g)) _ fun ω' hOmega => ?_
-  obtain ⟨σ, hσ⟩ := hω.exists_perm_positions (mem_balanced_words.1 hOmega)
+    (fun g _ => mem_balanced_words.2 (hω.permute_positions g)) _ fun ω' hEq15 => ?_
+  obtain ⟨σ, hσ⟩ := hω.exists_perm_positions (mem_balanced_words.1 hEq15)
   rw [← hstab]
   refine (card_equiv (Equiv.mulRight σ⁻¹) fun g => ?_).le
   simp only [mem_filter, mem_univ, true_and, Equiv.coe_mulRight, funext_iff, Function.comp_apply, ← hσ]
@@ -90,8 +90,8 @@ theorem card_comp_fiber_of_balanced (c : A → B) {ω ω' : K → A} (h : IsBala
 theorem card_balanced_words_le_prod_mul_image (c : A → B) {ω : K → A} (h : IsBalanced k ω) :
     #(cmFieldPropertiesProof K A k) ≤ (∏ i, #{b | c b = c (ω i)}) * #((cmFieldPropertiesProof K A k).image (c ∘ ·)) := by
   refine card_le_mul_card_image _ _ fun z hz => ?_
-  obtain ⟨ω', hOmega, rfl⟩ := mem_image.1 hz
-  rw [← card_comp_fiber_of_balanced c h (mem_balanced_words.1 hOmega)]
+  obtain ⟨ω', hEq15, rfl⟩ := mem_image.1 hz
+  rw [← card_comp_fiber_of_balanced c h (mem_balanced_words.1 hEq15)]
   exact card_le_card (filter_subset_filter _ (subset_univ _))
 
 theorem mul_card_image_le_card_pow (c : A → B) {ω : K → A} (h : IsBalanced k ω) :
@@ -99,8 +99,8 @@ theorem mul_card_image_le_card_pow (c : A → B) {ω : K → A} (h : IsBalanced 
   rw [← Fintype.card_fun, ← card_univ, card_eq_sum_card_image (fun η : K → A => c ∘ η) univ, mul_comm,
     ← smul_eq_mul, ← sum_const]
   refine le_trans (sum_le_sum fun z hz => ?_) (sum_le_sum_of_subset (image_subset_image (subset_univ _)))
-  obtain ⟨ω', hOmega, rfl⟩ := mem_image.1 hz
-  exact (card_comp_fiber_of_balanced c h (mem_balanced_words.1 hOmega)).ge
+  obtain ⟨ω', hEq15, rfl⟩ := mem_image.1 hz
+  exact (card_comp_fiber_of_balanced c h (mem_balanced_words.1 hEq15)).ge
 
 omit [DecidableEq K] in
 theorem log_prod_fiber_card_eq [Nonempty A] (c : A → B) {ω : K → A} (h : IsBalanced k ω) :

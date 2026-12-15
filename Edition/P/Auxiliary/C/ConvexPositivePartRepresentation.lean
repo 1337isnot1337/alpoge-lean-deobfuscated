@@ -41,21 +41,21 @@ private theorem integral_pos_part_of_tail {μ : Measure ℝ} {g Φ : ℝ → ℝ
   rw [integral_eq_lintegral_of_nonneg_ae nonneg cont.aestronglyMeasurable, hIntEq, ENNReal.toReal_ofReal]
   exact val ▸ integral_nonneg fun t => pos _
 
-private theorem exists_stieltjes_of_convex {φ : ℝ → ℝ} (convex_on : ConvexOn ℝ univ φ) : ∃ S : StieltjesFunction ℝ,
+private theorem exists_stieltjes_of_convex {φ : ℝ → ℝ} (hConvex2 : ConvexOn ℝ univ φ) : ∃ S : StieltjesFunction ℝ,
     (∀ a b, ∫ t in a..b, S t = φ b - φ a) ∧ ∀ t, φ t - φ (t - 1) ≤ S t ∧ S t ≤ φ (t + 2) - φ (t + 1) := by
   have all : ∀ x : ℝ, x ∈ interior (univ : Set ℝ) := by simp
   have mono : Monotone fun x => derivWithin φ (Ioi x) x := fun x y h =>
-    convex_on.monotoneOn_rightDeriv (all x) (all y) h
+    hConvex2.monotoneOn_rightDeriv (all x) (all y) h
   refine ⟨mono.stieltjesFunction, fun a b => ?_, fun t => ⟨?_, ?_⟩⟩
-  · rw [← intervalIntegral.integral_eq_sub_of_hasDeriv_right ((convex_on.continuousOn isOpen_univ).mono (subset_univ _))
-      (fun x _ => convex_on.hasDerivWithinAt_rightDeriv_of_mem_interior (all x)) mono.intervalIntegrable]
+  · rw [← intervalIntegral.integral_eq_sub_of_hasDeriv_right ((hConvex2.continuousOn isOpen_univ).mono (subset_univ _))
+      (fun x _ => hConvex2.hasDerivWithinAt_rightDeriv_of_mem_interior (all x)) mono.intervalIntegrable]
     refine intervalIntegral.integral_congr_ae ?_
     filter_upwards [mono.countable_not_continuousAt.ae_notMem volume] with x hx _
     exact (not_not.1 hx).continuousWithinAt.rightLim_eq
-  · have h₁ := convex_on.slope_le_leftDeriv_of_mem_interior (mem_univ (t - 1)) (all t) (sub_one_lt t)
+  · have h₁ := hConvex2.slope_le_leftDeriv_of_mem_interior (mem_univ (t - 1)) (all t) (sub_one_lt t)
     rw [slope_def_field, sub_sub_cancel, div_one] at h₁
-    exact h₁.trans ((convex_on.leftDeriv_le_rightDeriv_of_mem_interior (all t)).trans (mono.le_rightLim le_rfl))
-  · have h₁ := convex_on.rightDeriv_le_slope_of_mem_interior (all (t + 1)) (mem_univ (t + 2)) (by linarith)
+    exact h₁.trans ((hConvex2.leftDeriv_le_rightDeriv_of_mem_interior (all t)).trans (mono.le_rightLim le_rfl))
+  · have h₁ := hConvex2.rightDeriv_le_slope_of_mem_interior (all (t + 1)) (mem_univ (t + 2)) (by linarith)
     rw [slope_def_field, show t + 2 - (t + 1) = 1 by ring, div_one] at h₁
     exact (mono.rightLim_le (lt_add_one t)).trans h₁
 
@@ -103,10 +103,10 @@ private theorem mean2 {μ : Measure ℝ} [IsFiniteMeasure μ] (int : ∀ r, Inte
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_le]
   exact ⟨(neg_abs_le a).trans (le_max_left _ _), max_le (le_abs_self a) (hk.trans (abs_nonneg a))⟩
 
-theorem exists_measure_of_convex_asymptotics {φ : ℝ → ℝ} (convex_on : ConvexOn ℝ univ φ) {n c : ℝ} (top : Tendsto φ atTop (𝓝 0))
+theorem exists_measure_of_convex_asymptotics {φ : ℝ → ℝ} (hConvex2 : ConvexOn ℝ univ φ) {n c : ℝ} (top : Tendsto φ atTop (𝓝 0))
     (bot : Tendsto (fun r => φ r + r * n) atBot (𝓝 c)) : ∃ μ : Measure ℝ, μ univ = ENNReal.ofReal n ∧
       Integrable (fun a => a) μ ∧ ∫ a, a ∂μ = c ∧ ∀ r, ∫ a, max (a - r) 0 ∂μ = φ r := by
-  obtain ⟨S, prim, between⟩ := exists_stieltjes_of_convex convex_on
+  obtain ⟨S, prim, between⟩ := exists_stieltjes_of_convex hConvex2
   have hTendstoTop : Tendsto S atTop (𝓝 0) := by
     simpa using tendsto_of_secant_bounds between (fun s => tendsto_atTop_add_const_right _ s tendsto_id) (n := 0)
       (by simpa using top)

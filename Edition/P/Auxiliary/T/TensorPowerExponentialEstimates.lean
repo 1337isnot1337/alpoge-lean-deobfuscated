@@ -82,7 +82,7 @@ theorem AsympRestricts.of_double_exp_approx (hT : Integral T)
       BoundedExpansion θ (Real.exp (-C * n)) (Real.exp (η * n)) (Real.exp (Real.exp (η * n))) (scale2 n S) (scale2 n T)) :
     AsympRestricts O S T := by
   intro η hη
-  set η' := η / (2 * Fintype.card V + 3) with hHalf
+  set η' := η / (2 * Fintype.card V + 3) with hEtaBound11
   have hEtaPrimePos : 0 < η' := by positivity
   refine ((GrowthClass.HoldsAbove.scale_same_index (h η' hEtaPrimePos) one_le_two).conj2 (O.holdsAbove_const_le ((9 + 4 / η' ^ 2) / η'))).mono ?_
   rintro C hC n ⟨⟨hNLower, h⟩, hn⟩ θ
@@ -91,7 +91,7 @@ theorem AsympRestricts.of_double_exp_approx (hT : Integral T)
   refine ⟨J, hIndexJ.trans ?_, hA.mono ?_⟩
   · calc _ ≤ Real.exp (η' * n) * Real.exp (2 * (η' * n)) ^ (Fintype.card V + 1) := by gcongr
       _ = Real.exp (η * n) := by
-        rw [← Real.exp_nat_mul, ← Real.exp_add, hHalf]
+        rw [← Real.exp_nat_mul, ← Real.exp_add, hEtaBound11]
         congr 1
         push_cast
         field_simp

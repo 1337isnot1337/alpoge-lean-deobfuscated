@@ -11,7 +11,7 @@ noncomputable section
 namespace CanonicalHeights2.P.HomogeneousComponentVanishing
 open MvPolynomial
 
-theorem toFiltration_smul2 {σ : Type} [Fintype σ] {φ : MvPolynomial σ ℂ} {n : ℕ} (h : φ.IsHomogeneous n) (c : ℂ) (x : σ → ℂ) :
+theorem eval_smul_of_isHomogeneous4 {σ : Type} [Fintype σ] {φ : MvPolynomial σ ℂ} {n : ℕ} (h : φ.IsHomogeneous n) (c : ℂ) (x : σ → ℂ) :
     eval (c • x) φ = c ^ n * eval x φ := by
   rw [eval_eq', eval_eq', Finset.mul_sum]
   refine Finset.sum_congr rfl fun d hd => ?_
@@ -26,7 +26,7 @@ theorem eval_smul_eq_sum_homogeneous {σ : Type} [Fintype σ] (P : MvPolynomial 
     eval (c • x) P = ∑ n ∈ Finset.range (P.totalDegree + 1), c ^ n * eval x (homogeneousComponent n P) := by
   conv_lhs => rw [← sum_homogeneousComponent P]
   rw [map_sum]
-  exact Finset.sum_congr rfl fun n _ => toFiltration_smul2 (homogeneousComponent_isHomogeneous n P) c x
+  exact Finset.sum_congr rfl fun n _ => eval_smul_of_isHomogeneous4 (homogeneousComponent_isHomogeneous n P) c x
 
 theorem homogeneous_components_vanish {σ : Type} [Fintype σ] (P : MvPolynomial σ ℂ) (x : σ → ℂ) (h : ∀ c : ℂ, eval (c • x) P = 0) :
     ∀ n ∈ Finset.range (P.totalDegree + 1), eval x (homogeneousComponent n P) = 0 := by

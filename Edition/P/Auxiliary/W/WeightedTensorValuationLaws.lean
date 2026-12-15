@@ -19,7 +19,7 @@ namespace AuxiliaryTheory.PlanarValuation
 open MultiplicitySlices
 variable {V P : Type} {X Y : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] [∀ v, Fintype (Y v)]
 
-section AnalyticBounds
+section TensorValuation3
 variable (F : TensorValuation P)
 
 theorem weighted_val_tensor {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (y : V → P) (hS : S ≠ 0) (hT : T ≠ 0) (ws : ∀ v, X v → ℝ)
@@ -62,7 +62,7 @@ theorem weighted_val_copy_color_le {M : Type} [Fintype M] [DecidableEq M] {T : (
       ((F.g fun v : (insert q S : Finset V) => y v) - F.g fun v : S => y v) * Real.log (Fintype.card M) :=
   MultiplicitySlices.weighted_val_copy_color_le F h0 y wt hS hc q
 
-end AnalyticBounds
+end TensorValuation3
 
 section flat
 variable (F : Flat)

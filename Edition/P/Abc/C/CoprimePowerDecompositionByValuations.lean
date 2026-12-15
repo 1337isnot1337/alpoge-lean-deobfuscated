@@ -10,7 +10,7 @@ open scoped BigOperators
 namespace ArithBounds.Abc.TwoStageMethod
 open ArithmeticCore
 
-private lemma exponent_partition_bounds (v r : ℕ) (hWitness : 0 < v) (hr : 0 < r) :
+private lemma valuation_partition_bounds (v r : ℕ) (hWitness : 0 < v) (hr : 0 < r) :
     1 ≤ v / ((v + r - 1) / r) ∧ v / ((v + r - 1) / r) ≤ r ∧
       (v + r - 1) / r * (v / ((v + r - 1) / r)) ≤ v ∧
       (1 - 2 / (r : ℝ)) * v - 1 ≤
@@ -63,12 +63,12 @@ theorem factorization_data : CoprimePowerDecomposition := by
   have hpos : ∀ p ∈ S, 0 < v p := fun p hp =>
     Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp (by rw [Nat.support_factorization]; exact hp))
   have hprime : ∀ p ∈ S, p.Prime := fun p hp => Nat.prime_of_mem_primeFactors hp
-  have hQKBounds : ∀ p ∈ S, 1 ≤ k p ∧ k p ≤ r ∧ q p * k p ≤ v p ∧
+  have hValuationPartition : ∀ p ∈ S, 1 ≤ k p ∧ k p ≤ r ∧ q p * k p ≤ v p ∧
       (1 - 2 / (r : ℝ)) * v p - 1 ≤ ((k p - 1 : ℕ) : ℝ) * (q p : ℝ) :=
-    fun p hp => exponent_partition_bounds (v p) r (hpos p hp) hr
+    fun p hp => valuation_partition_bounds (v p) r (hpos p hp) hr
   have hcp : ∀ p ∈ S, ((c p : Fin r) : ℕ) = k p - 1 := by
     intro p hp
-    obtain ⟨h1, h2, -, -⟩ := hQKBounds p hp
+    obtain ⟨h1, h2, -, -⟩ := hValuationPartition p hp
     simp only [hc]
     omega
   refine ⟨w, u, ?_, ?_, ?_⟩
@@ -83,11 +83,11 @@ theorem factorization_data : CoprimePowerDecomposition := by
         _ = ∏ p ∈ S, p ^ (q p * (((c p : Fin r) : ℕ) + 1)) := Finset.prod_fiberwise S c _
         _ = ∏ p ∈ S, p ^ (q p * k p) := by
             refine Finset.prod_congr rfl fun p hp => ?_
-            rw [hcp p hp, Nat.sub_add_cancel (hQKBounds p hp).1]
+            rw [hcp p hp, Nat.sub_add_cancel (hValuationPartition p hp).1]
     rw [hU, hw, ← Finset.prod_mul_distrib]
     conv_lhs => rw [Nat.prod_primeFactors_pow_factorization hx.ne']
     refine Finset.prod_congr rfl fun p hp => ?_
-    rw [← pow_add, Nat.sub_add_cancel (hQKBounds p hp).2.2.1]
+    rw [← pow_add, Nat.sub_add_cancel (hValuationPartition p hp).2.2.1]
   ·
     intro e e' hee'
     refine Nat.Coprime.prod_left fun p hp => Nat.Coprime.prod_right fun p' hp' => ?_
@@ -128,7 +128,7 @@ theorem factorization_data : CoprimePowerDecomposition := by
     rw [hsum, hLogXEqSum, hLogRadicalEqSum, Finset.mul_sum, ← Finset.sum_sub_distrib]
     refine Finset.sum_le_sum fun p hp => ?_
     have hl : 0 ≤ Real.log p := Real.log_natCast_nonneg p
-    have := mul_le_mul_of_nonneg_right (hQKBounds p hp).2.2.2 hl
+    have := mul_le_mul_of_nonneg_right (hValuationPartition p hp).2.2.2 hl
     nlinarith
 
 end ArithBounds.Abc.TwoStageMethod

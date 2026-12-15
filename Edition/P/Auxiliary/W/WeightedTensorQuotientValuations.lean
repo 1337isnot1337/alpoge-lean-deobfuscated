@@ -63,7 +63,7 @@ theorem fiber_sum_val_le_of_factorization {Q : Type} (F : TensorValuation Q) [No
       ((∀ x x', f' p' x = f' p' x') ∨ y p = y' p') := fun p' => by
     rcases h p' with hc | ⟨p, hp, hr⟩
     exacts [⟨Classical.arbitrary P, fun x x' _ => hc x x', .inl hc⟩, ⟨p, hr, .inr hp⟩]
-  choose π hGood2 hKey2 using h'
+  choose π hGood2 hConstantOrAlternative using h'
   have merge : F.val (mkLabeled (fiberSumTensor w f') (y ∘ π)) ≤ F.val (mkLabeled (fiberSumTensor w f) y) := by
     rw [← F.push']
     refine F.upper_companion (rat_restricts_of_fiber_relations w f (fun p (z : ∀ p', Z' p') x => ∀ p', π p' = p → z p' = f' p' x) ?_ fun z => ?_) y
@@ -78,7 +78,7 @@ theorem fiber_sum_val_le_of_factorization {Q : Type} (F : TensorValuation Q) [No
   rw [sum_eq_zero, add_zero] at move
   · exact move.trans merge
   intro p' _
-  rcases hKey2 p' with hc | hp
+  rcases hConstantOrAlternative p' with hc | hp
   · have hcard : #(univ.image (f' p')) ≤ 1 := card_le_one.2 (by simpa using hc)
     rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hcard with h0 | h0 <;> simp [h0]
   · rw [Function.comp, hp, F.d_self, mul_zero]
@@ -175,6 +175,6 @@ theorem quotient_value_nonpos_of_single (y : P → EuclideanPlane) {κ : P → S
   have h1 : quotientValue G w y κ ≤ quotientValue G w (fun _ : Unit => y u) fun _ => κ u := quotient_value_le_of_factorization G w fun p => by
     by_cases hp : p = u
     exacts [.inr ⟨(), by rw [hp], by rw [hp]⟩, .inl (h p hp)]
-  exact h1.trans (G.zero_of_forall _ _ fun _ _ => rfl).le
+  exact h1.trans (G.preservesRelation2 _ _ fun _ _ => rfl).le
 
 end AuxiliaryTheory.PlanarValuation.SupportQuotientGeometry

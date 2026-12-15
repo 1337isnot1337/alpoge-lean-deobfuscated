@@ -24,7 +24,7 @@ theorem lift_mem_C (S : 𝔏) : v.transferMap S ∈ v.T.C Unit := (v.pure S).1
 
 theorem lift_le_origin (S : 𝔏) : v.transferMap S ≤ v.T.o := pow_unit v.T.o ▸ (v.pure S).2.1
 
-theorem lifted_point_mem_C (z : Filtration2 𝔏) : (v.lubMap z).pt.1 ∈ v.T.C Unit := v.T.baseLe _ (v.lubMap z).pt.2
+theorem lifted_point_mem_C (z : Filtration2 𝔏) : (v.lubMap z).pt.1 ∈ v.T.C Unit := v.T.closure3 _ (v.lubMap z).pt.2
 
 theorem lift_step_le_shift_point (hz : (range z.step).Finite) (c : ℝ) : v.transferMap (z.step c) ≤ v.T.scale2 c (v.lubMap z).pt.1 := by
   have le := (shift_le_shift_iff c (v.T.tensorPow_mem _ _ (lift_mem_C v _)) (lifted_point_mem_C v z)).2 ((v.lubMapSpec z hz).1 (mem_range_self c))

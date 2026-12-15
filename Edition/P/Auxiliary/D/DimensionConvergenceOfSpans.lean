@@ -41,7 +41,7 @@ private theorem exists_integer_span_presentation (Z : A → Prop) (v : Matrix ρ
 
 theorem tendsto_dim_span_of_tendsto {I : Type*} (l : Filter I) (M : I → FiniteRankModel.{u} ℚ) (hM : ∀ i, (M i).mass2 = 1)
     (y : ∀ i, A → (M i).F) (N : FiniteRankModel.{u} ℚ) (hN : N.mass2 = 1) (z : A → N.F) (Z : A → Prop) {a₀ : A} (h₀ : Z a₀)
-    (hy : ∀ i a, Z a → y i a = 0) (hz : ∀ a, Z a → z a = 0) (hAtom : ∀ a, ¬Z a → ∀ b, (z a).extendedGroupLaw {b} = 0)
+    (hy : ∀ i a, Z a → y i a = 0) (hz : ∀ a, Z a → z a = 0) (hInPolar : ∀ a, ¬Z a → ∀ b, (z a).extendedGroupLaw {b} = 0)
     (h : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → A) (β : κ → ℝ),
       HasStandardBasisColumns v → Tendsto (fun i => integratedStepDimension v (fun k => y i (a k)) β) l (𝓝 (integratedStepDimension v (fun k => z (a k)) β)))
     (v : Matrix ρ κ ℚ) (a : κ → Option (A × ℝ)) :
@@ -50,7 +50,7 @@ theorem tendsto_dim_span_of_tendsto {I : Type*} (l : Filter I) (M : I → Finite
   obtain ⟨v', a', e⟩ := exists_integer_span_presentation.{u} Z v a
   rw [e N z hz]
   refine (tendsto_column_dim_of_integral_limits (A := {a // ¬Z a}) l M hM (fun i a => y i a.1) N hN (fun a => z a.1)
-    (fun a => hAtom a.1 a.2) (fun w c β hw => ?_) v' a').congr fun i => by rw [e (M i) (y i) (hy i)]
+    (fun a => hInPolar a.1 a.2) (fun w c β hw => ?_) v' a').congr fun i => by rw [e (M i) (y i) (hy i)]
   have read : ∀ {P : FiniteRankModel.{u} ℚ} (x : A → P.F), x a₀ = 0 →
       (fun k => (c k).elim 0 fun a => x a.1) = fun k => x ((c k).elim a₀ Subtype.val) := fun x hx =>
     funext fun k => by cases c k <;> simp [hx]

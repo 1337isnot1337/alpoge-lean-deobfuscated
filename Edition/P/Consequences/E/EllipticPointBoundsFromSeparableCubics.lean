@@ -17,13 +17,13 @@ namespace ArithmeticResults
 
 open NumberField IsDedekindDomain Module Polynomial StatementData
 
-private noncomputable def weierstrassCubic (A B : ℤ) : ℤ[X] := X ^ 3 + C A * X + C B
+private noncomputable def shortCubic (A B : ℤ) : ℤ[X] := X ^ 3 + C A * X + C B
 
-private theorem weierstrassCubic_map (A B : ℤ) :
-    (weierstrassCubic A B).map (Int.castRingHom ℚ) = X ^ 3 + C (A : ℚ) * X + C (B : ℚ) := by
-  simp [weierstrassCubic]
+private theorem short_cubic_map_rat (A B : ℤ) :
+    (shortCubic A B).map (Int.castRingHom ℚ) = X ^ 3 + C (A : ℚ) * X + C (B : ℚ) := by
+  simp [shortCubic]
 
-private theorem separable_of_disc_ne_zero {a b : ℚ} (hD : 4 * a ^ 3 + 27 * b ^ 2 ≠ 0) :
+private theorem separable_cubic_of_discr_ne_zero {a b : ℚ} (hD : 4 * a ^ 3 + 27 * b ^ 2 ≠ 0) :
     (X ^ 3 + C a * X + C b : ℚ[X]).Separable := by
   have hd : derivative (X ^ 3 + C a * X + C b : ℚ[X]) = 3 * X ^ 2 + C a := by
     simp only [derivative_add, derivative_X_pow, derivative_mul, derivative_C, derivative_X]
@@ -45,12 +45,12 @@ theorem elliptic_points_of_cubic_bound : EllipticPointsOfCubicBound := by
   rintro ⟨c, hc⟩
   refine ⟨|c| * (1 / Real.log 2 + 4), ?_⟩
   intro A B x y hD hxy H hA hB
-  set f : ℚ[X] := (weierstrassCubic A B).map (Int.castRingHom ℚ) with hF4
-  have hf : f = X ^ 3 + C (A : ℚ) * X + C (B : ℚ) := weierstrassCubic_map A B
+  set f : ℚ[X] := (shortCubic A B).map (Int.castRingHom ℚ) with hF4
+  have hf : f = X ^ 3 + C (A : ℚ) * X + C (B : ℚ) := short_cubic_map_rat A B
   have hDerivAux2 : 4 * (A : ℚ) ^ 3 + 27 * (B : ℚ) ^ 2 ≠ 0 := by exact_mod_cast hD
   have hMon : f.Monic := by rw [hf]; monicity!
   have hdeg : f.natDegree = 3 := by rw [hf]; compute_degree!
-  have hsq : Squarefree f := by rw [hf]; exact (separable_of_disc_ne_zero hDerivAux2).squarefree
+  have hsq : Squarefree f := by rw [hf]; exact (separable_cubic_of_discr_ne_zero hDerivAux2).squarefree
   have hint : ∀ i, IsIntegral ℤ (f.coeff i) := by
     intro i
     rw [hF4, coeff_map, eq_intCast, ← eq_intCast (algebraMap ℤ ℚ)]
@@ -80,7 +80,7 @@ theorem elliptic_points_of_cubic_bound : EllipticPointsOfCubicBound := by
     have h2 : (0 : ℝ) ≤ max H 2 := le_trans zero_le_two (le_max_right _ _)
     have h1 : (1 : ℝ) ≤ max H 2 := le_trans one_le_two (le_max_right _ _)
     interval_cases i <;>
-      simp only [weierstrassCubic, coeff_add, coeff_X_pow, coeff_C_mul, coeff_X, coeff_C] <;>
+      simp only [shortCubic, coeff_add, coeff_X_pow, coeff_C_mul, coeff_X, coeff_C] <;>
       norm_num [hLogNonneg3, hBAux8, h1]
   have hsum : coefficientHeightSum f ≤ 4 * L := by
     have := Finset.sum_le_card_nsmul _ _ _ hcoeff

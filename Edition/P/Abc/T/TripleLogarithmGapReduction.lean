@@ -7,7 +7,7 @@ import P.Abc.P.ParameterChoiceExports
 
 namespace ArithBounds.Abc.TwoStageMethod
 
-private lemma tower_le_log_of_triple_log (n c : ℕ) (hc : 4 ≤ c)
+private lemma two_level_tower_le_log_of_triple_log (n c : ℕ) (hc : 4 ≤ c)
     (hx : (n : ℝ) + 1 ≤ Real.logb 2 (Real.logb 2 (Real.logb 2 c))) :
     (StatementData.expTower 2 n : ℝ) ≤ Real.log c := by
   have hc0 : (0 : ℝ) < c := by exact_mod_cast (show 0 < c by omega)
@@ -44,15 +44,15 @@ private lemma tower_le_log_of_triple_log (n c : ℕ) (hc : 4 ≤ c)
   nlinarith [mul_le_mul_of_nonneg_left h3 (le_of_lt (lt_trans (by norm_num) hHalfLtLogTwo))]
 
 theorem logGap_of_bounded_cutoffs : LogGapReduction := by
-  intro A C hA hC a b c ha hb hab habc hc hx
+  intro A C hA hLogRadicalCutoffs a b c ha hb hab habc hc hx
   have hc1 : (1 : ℝ) < c := by exact_mod_cast (show 1 < c by omega)
   have hLogCPos : 0 < Real.log c := Real.log_pos hc1
   have hLogRadicalNonneg : 0 ≤ Real.log (StatementData.abcRadical (a * b * c)) := Real.log_natCast_nonneg _
   have hA' : (0 : ℝ) < A := by exact_mod_cast hA
-  set x := Real.logb 2 (Real.logb 2 (Real.logb 2 (c : ℝ))) with hxDef
+  set x := Real.logb 2 (Real.logb 2 (Real.logb 2 (c : ℝ))) with hTripleLogDef
   have hd : 0 < x - ((A + C + 1 : ℕ) : ℝ) := by linarith
   rw [le_div_iff₀ hd]
-  set j := ⌊(x - C - 1) / A⌋₊ with hjInvDef
+  set j := ⌊(x - C - 1) / A⌋₊ with hFloorIndexDef
   have hSubLtMulJ : x - ((A + C + 1 : ℕ) : ℝ) < A * j := by
     have := (div_lt_iff₀ hA').1 (Nat.lt_floor_add_one ((x - C - 1) / A))
     push_cast
@@ -64,7 +64,7 @@ theorem logGap_of_bounded_cutoffs : LogGapReduction := by
       mul_le_mul_of_nonneg_right (show Real.log c - Real.log
           (StatementData.abcRadical (a * b * c)) ≤ Real.log c by linarith)
         hd.le]
-  · obtain ⟨B, hB, hR⟩ := hC j hj
+  · obtain ⟨B, hB, hR⟩ := hLogRadicalCutoffs j hj
     have hfl : (j : ℝ) ≤ (x - C - 1) / A := Nat.floor_le
         (div_nonneg (by push_cast at hx; linarith) hA'.le)
     have hn : ((A * j + C : ℕ) : ℝ) + 1 ≤ x := by
@@ -72,7 +72,7 @@ theorem logGap_of_bounded_cutoffs : LogGapReduction := by
       push_cast
       linarith
     have hBLeLogC : (B : ℝ) ≤ Real.log c :=
-      le_trans (by exact_mod_cast hB) (tower_le_log_of_triple_log (A * j + C) c hc hn)
+      le_trans (by exact_mod_cast hB) (two_level_tower_le_log_of_triple_log (A * j + C) c hc hn)
     have hR' := hR a b c ha hb hab habc hBLeLogC
     have hJPos : (0 : ℝ) < j := by exact_mod_cast (show 0 < j by omega)
     have e : (1 - 1 / (j : ℝ)) * Real.log c * j = Real.log c * j - Real.log c := by

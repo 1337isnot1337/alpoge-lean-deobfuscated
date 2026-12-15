@@ -20,13 +20,13 @@ noncomputable section
 
 variable {hyp : GradedFunctionFamily → GadgetParams → ℕ → Prop}
 
-private lemma potential_replicate_le {x d r c t : ℕ} {Ψ Φ hXBound : ℝ} (hr : 0 < r) (hx : x ≤ hXBound) (hΦ : x * d * Ψ ≤ Φ)
-    (ht : d * r * c ≤ t) : x * (d * r : ℕ) * ((1 + 1) * (Ψ / r) + c * x) ≤ 2 * Φ + t * hXBound ^ 2 := by
+private lemma potential_replicate_le {x d r c t : ℕ} {Ψ Φ realBound : ℝ} (hr : 0 < r) (hx : x ≤ realBound) (hΦ : x * d * Ψ ≤ Φ)
+    (ht : d * r * c ≤ t) : x * (d * r : ℕ) * ((1 + 1) * (Ψ / r) + c * x) ≤ 2 * Φ + t * realBound ^ 2 := by
   have hr' : (r : ℝ) ≠ 0 := by positivity
   have ht' : (d * r * c : ℝ) ≤ t := by exact_mod_cast ht
   calc x * (d * r : ℕ) * ((1 + 1) * (Ψ / r) + c * x) = 2 * (x * d * Ψ) + d * r * c * x ^ 2 := by
         push_cast; field_simp; ring
-    _ ≤ 2 * Φ + t * hXBound ^ 2 := by gcongr
+    _ ≤ 2 * Φ + t * realBound ^ 2 := by gcongr
 
 lemma replicate_state (D : Type) [Fintype D] {r : ℕ} (hr : 0 < r) (c : ℕ) : ∃ c', ∀ (𝒜 : ExpansionContext) (X : Type) [Fintype X]
     (π : D → Equiv.Perm X) (nR N K B : ℕ) (Ψ : ℝ), HasBoundedEqualityExpansion 𝒜 c nR N (normalize_permutation_endpoints π) K Ψ → c' * (K + 1) < 𝒜.z →
@@ -48,7 +48,7 @@ lemma exists_replicate_transfer (D : Type) [Fintype D] {r : ℕ} (hr : 0 < r) (c
   obtain ⟨c', hn⟩ := replicate_state D hr c
   obtain ⟨t, h1, hSixLe, hd⟩ : ∃ t, c' ≤ t ∧ 6 ≤ t ∧ card D * r * c' ≤ t :=
     ⟨c' + 6 + card D * r * c', by omega, by omega, by omega⟩
-  refine ⟨t, fun 𝒜 nR N K hK2 s B hXBound Φ _ _ _ sd hΦ H => ?_⟩
+  refine ⟨t, fun 𝒜 nR N K hK2 s B realBound Φ _ _ _ sd hΦ H => ?_⟩
   obtain ⟨X, _, _, π, Ψ, hSym, ⟨Y, _, e, hSymCompat, comm⟩, state, hLoad⟩ := H
   refine ⟨X, _, ‹_›, fun k => π k.1, _, by rwa [one_mul],
     ⟨Y, _, e, hSymCompat.trans (Nat.le_mul_of_pos_left _ (by omega)), fun k => comm _⟩,

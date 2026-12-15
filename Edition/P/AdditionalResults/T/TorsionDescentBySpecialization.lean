@@ -51,7 +51,7 @@ end Algebra
 
 variable {K : ComplexSubfield} {X : AbelianVariety3 K}
 
-theorem map_map2 {R S T : Type} [CommRing R] [CommRing S] [CommRing T] {i : K →+* R} {j : K →+* S}
+theorem map_map_comp2 {R S T : Type} [CommRing R] [CommRing S] [CommRing T] {i : K →+* R} {j : K →+* S}
     {l : K →+* T} (φ : R →+* S) (ψ : S →+* T) (h : φ.comp i = j) (h' : ψ.comp j = l)
     {χ : R →+* T} (e : ψ.comp φ = χ) (h'' : χ.comp i = l) (P : CoordinateFamily X i) :
     CoordinateFamily.map X ψ h' (CoordinateFamily.map X φ h P) = CoordinateFamily.map X χ h'' P := by
@@ -158,11 +158,11 @@ theorem exists_factor_of_surjective {n : ℕ} {P : GeometricPoint2 X} {Q : Coord
   obtain ⟨s⟩ := exists_alg_hom_of_fg hS
   have k : n • Q' = CoordinateFamily.map X (algebraMap AlgNumbers S) rfl P := by
     apply map_injective_of_injective2 (φ := (S.val : S →+* Ω)) Subtype.val_injective (alg_hom_comp_base_map _)
-    rw [map_nsmul, e, h, map_map2 _ _ _ _ (χ := algebraMap AlgNumbers Ω) rfl]
+    rw [map_nsmul, e, h, map_map_comp2 _ _ _ _ (χ := algebraMap AlgNumbers Ω) rfl]
   refine ⟨CoordinateFamily.map X (s : S →+* AlgNumbers) (alg_hom_comp_base_map s) Q', ?_⟩
   have := congrArg (CoordinateFamily.map X (s : S →+* AlgNumbers) (alg_hom_comp_base_map s)) k
   rw [map_nsmul] at this
-  exact this.trans ((map_map2 _ (s : S →+* AlgNumbers) _ _ (χ := RingHom.id AlgNumbers) (RingHom.ext s.commutes)
+  exact this.trans ((map_map_comp2 _ (s : S →+* AlgNumbers) _ _ (χ := RingHom.id AlgNumbers) (RingHom.ext s.commutes)
     rfl P).trans (map_id2 _ P))
 
 theorem torsion_card_eq_of_base_change {n : ℕ} (hf : Finite (nsmulAddMonoidHom (α := GeometricPoint2 X) n).ker) :
@@ -227,7 +227,7 @@ end TorsionDescent
 
 theorem geometric_torsion_of_uniformization (h₁ : HasUniformizationCoordinates) (h₂ : ExponentialKernelIsLattice) : GeometricDivisibilityAndTorsion := by
   intro K X n hn
-  obtain ⟨e⟩ := exists_copy_index_of_tensor_ne_zero
+  obtain ⟨e⟩ := nonempty_ringHom_complex
   let _ := e.toAlgebra
   obtain ⟨c⟩ := h₁ K X
   obtain ⟨u, hu⟩ := c.exp (TorsionDescent.bound_and_nonvanishing_of_many_indices K ℂ)

@@ -1,0 +1,42 @@
+/- Reading edition
+Packages the individually proved height, residue, basis, algebra, membership, perturbation
+and input bounds into the single structure collecting all preliminary hypotheses.
+-/
+
+import P.ExplicitBounds.P.ProjectiveEstimateLevelAssembly
+import P.ExplicitBounds.F.ForwardStepForMultipointWittVanishing
+import P.ExplicitBounds.R.ReducedChartComplexityBounds
+import P.ExplicitBounds.I.IntegralTransferGrowthEstimates
+import P.ExplicitBounds.C.CoverFromDegreeOneAndDescent
+import P.ExplicitBounds.P.PerturbationFamilyGrowthBound
+import P.ExplicitBounds.E.EliminationCertificateBounds
+import P.ExplicitBounds.S.ShiftBoundsForIteratedGrowth
+import P.ExplicitBounds.P.PolynomialGrowthIterationBounds
+import P.ExplicitBounds.B.BoundedRationalEvaluationHeight
+import P.ExplicitBounds.W.WeightedRootSumChartTransfer
+import P.ExplicitBounds.P.ProjectiveInputSpecializationDegrees
+import P.ExplicitBounds.W.WittMembershipBoundAssembly
+import P.ExplicitBounds.D.DenominatorProductGrowthBound
+import P.ExplicitBounds.U.UnitAdjustmentHeightBound
+import P.ExplicitBounds.S.SlopeOneLevelAssembly
+import P.ExplicitBounds.R.ReducedResidueRepresentativeHeight
+import P.ExplicitBounds.S.SimpleRootWeightGrowthBound
+import P.ExplicitBounds.S.SmallDeterminantBasisHeightBounds
+import P.ExplicitBounds.P.PolynomialSpecializationHeight
+import P.ExplicitBounds.E.EffectiveArithmeticGrowthAssembly
+import P.ExplicitBounds.D.DegreeOneBihomogeneousRepresentation
+import P.ExplicitBounds.W.WittFiltrationAndProductEvalStep
+import P.ExplicitBounds.R.RootDerivativePowerSumPolynomials
+import P.ExplicitBounds.P.PrimeSelectionToWittVanishing
+import P.Arithmetic.E.ExplicitAbcAndPrimeSelection
+
+namespace ArithBounds.ProjectiveEstimates.OrderedLevels
+open ProjectiveEstimates.CommonModelForValuationBounds
+
+theorem all_preliminaries_hold : ForwardStepInputs :=
+  ⟨ForwardStepInputs.rational_height_bound_after_step, ForwardStepInputs.specialization_height_bound, ForwardStepInputs.reduced_representative_exists,
+    ForwardStepInputs.small_determinant_basis_after_step, ForwardStepInputs.multipoint_vanishing_of_forward_step, ForwardStepInputs.witt_membership_bound,
+    ForwardStepInputs.unit_adjustment_bound, ForwardStepInputs.degree_one_representation_holds, ForwardStepInputs.power_sum_polynomial_exists,
+    ForwardStepInputs.levelPropagation_holds, ForwardStepInputs.perturbation_family, ForwardStepInputs.input2⟩
+
+end ArithBounds.ProjectiveEstimates.OrderedLevels

@@ -81,10 +81,10 @@ theorem outerProduct_le_attachLabels (T : StructuralData B Z W V X) (node : A �
   LocallyRestricts.reindex_pullback (.refl _) Prod.fst (g := id) (fun v _ _ h => h v rfl) fun _ _ _ => (ite_eq_mul_indicator_of_iff Iff.rfl).symm
 
 theorem labelCopy_le_of_card_le {M' : Type} [Fintype M'] [Nonempty M] [Nonempty M'] (node : A → B) (pos : A → P)
-    {choices : B → Finset M} {rightFiber : B → Finset M'} (h : ∀ b, (choices b).card ≤ (rightFiber b).card) :
-    LocallyRestricts (component2 node choices) pos (component2 node rightFiber) pos := by
+    {choices : B → Finset M} {targetChoices : B → Finset M'} (h : ∀ b, (choices b).card ≤ (targetChoices b).card) :
+    LocallyRestricts (component2 node choices) pos (component2 node targetChoices) pos := by
   classical
-  choose j hm hj using fun b => (choices b).finite_toSet.exists_injOn_of_encard_le (t := (rightFiber b : Set M'))
+  choose j hm hj using fun b => (choices b).finite_toSet.exists_injOn_of_encard_le (t := (targetChoices b : Set M'))
     (by simpa using h b)
   refine LocallyRestricts.of_injOn_grades j (fun b => choices b) hj id ((Loc.abelianProd univ
     (L := fun a (x : A → M) (_ : A → M') => if x a ∈ choices (node a) then (1 : ℚ) else 0) fun a _ =>
@@ -93,17 +93,17 @@ theorem labelCopy_le_of_card_le {M' : Type} [Fintype M'] [Nonempty M] [Nonempty 
   rw [applyKernel_weighted_subst]
   simp only [component2, prod_ite_zero, prod_const_one, mem_univ, forall_const, mem_coe, id]
   by_cases hz : ∀ b, z b ∈ choices b
-  · have hz' : ∀ b, j b (z b) ∈ rightFiber b := fun b => hm b (hz b)
+  · have hz' : ∀ b, j b (z b) ∈ targetChoices b := fun b => hm b (hz b)
     simp only [hz, hz', implies_true, true_and, ite_true, ite_zero_mul_ite_zero, mul_one]
     refine ite_eq_of_iff ⟨fun H => ⟨fun a => H a ▸ hz _, fun a => by rw [H a]⟩, fun H a => ?_⟩
     exact hj _ (H.1 a) (hz _) (H.2 a)
   · simp [hz]
 
 theorem labelCopy_prod_tensor_equiv {M' : Type} [Fintype M'] (node : A → B) (pos : A → P) (choices : B → Finset M)
-    (rightFiber : B → Finset M') :
-    LocallyRestricts (component2 node fun b => choices b ×ˢ rightFiber b) pos ((component2 node choices).tensor2 (component2 node rightFiber)) pos ∧
-      LocallyRestricts ((component2 node choices).tensor2 (component2 node rightFiber)) pos (component2 node fun b => choices b ×ˢ rightFiber b) pos := by
-  have key : ∀ z w w' x, (component2 node fun b => choices b ×ˢ rightFiber b) z w x = (component2 node choices).tensor2 (component2 node rightFiber) z w' x := by
+    (targetChoices : B → Finset M') :
+    LocallyRestricts (component2 node fun b => choices b ×ˢ targetChoices b) pos ((component2 node choices).tensor2 (component2 node targetChoices)) pos ∧
+      LocallyRestricts ((component2 node choices).tensor2 (component2 node targetChoices)) pos (component2 node fun b => choices b ×ˢ targetChoices b) pos := by
+  have key : ∀ z w w' x, (component2 node fun b => choices b ×ˢ targetChoices b) z w x = (component2 node choices).tensor2 (component2 node targetChoices) z w' x := by
     intro z w w' x
     refine ite_one_zero_and_eq_mul ?_
     simp only [mem_product, Prod.ext_iff, forall_and]
@@ -190,8 +190,8 @@ def canonicalLabelSet (m : B → ℕ) (b : B) : Finset (Fin (univ.sup m + 1)) :=
 theorem card_canonicalLabelSet (m : B → ℕ) (b : B) : (canonicalLabelSet m b).card = m b := by simp [canonicalLabelSet]
 
 theorem val_labelCopy_eq_of_card_eq {M' : Type} [Fintype M'] [Nonempty M] [Nonempty M'] (node : A → B) (pos : A → P)
-    {choices : B → Finset M} {rightFiber : B → Finset M'} (h : ∀ b, (choices b).card = (rightFiber b).card) :
-    ψ.val (component2 node choices) pos = ψ.val (component2 node rightFiber) pos :=
+    {choices : B → Finset M} {targetChoices : B → Finset M'} (h : ∀ b, (choices b).card = (targetChoices b).card) :
+    ψ.val (component2 node choices) pos = ψ.val (component2 node targetChoices) pos :=
   val_eq_of_mutual_local_restrictions ψ (labelCopy_le_of_card_le node pos fun b => (h b).le) (labelCopy_le_of_card_le node pos fun b => (h b).ge)
 
 theorem val_labelCopy_eq_sum (node : A → B) (pos : A → P) {choices : B → Finset M} (hM : ∀ b, (choices b).Nonempty) :
@@ -271,7 +271,7 @@ theorem nodeCost_comp_surjective {A' : Type} [Fintype A'] [DecidableEq A'] (b : 
 
 theorem g_le_nodeCost {F : TensorValuation P} (hF : ψ.ExtendsTensorValuation F id id) (b : B) (pos : A → P) : F.g pos ≤ ψ.I b pos := by
   rcases isEmpty_or_nonempty A with _ | ⟨⟨a₀⟩⟩
-  · rw [TensorValuation.g, F.zero_of_forall _ _ fun u => isEmptyElim u, zero_div]
+  · rw [TensorValuation.g, F.preservesRelation2 _ _ fun u => isEmptyElim u, zero_div]
     exact nodeCost_nonneg ..
   refine div_le_div_of_nonneg_right ((hF _ pos).symm.trans_le ?_) (Real.log_pos one_lt_two).le
   have : diagonalIndicator (A := Bool) (univ : Finset A) = (StructuralData.binaryCopy b A).weightedContraction (fun _ _ => ()) fun _ _ => 1 := by

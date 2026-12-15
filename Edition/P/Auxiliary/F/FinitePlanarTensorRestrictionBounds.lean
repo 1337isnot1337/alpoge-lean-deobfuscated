@@ -34,7 +34,7 @@ theorem asympRestricts_of_valuation_bounds (he : ∀ l, pos (e l) = referencePoi
     {X Y : Λ → Type} [∀ p, Fintype (X p)] [∀ p, Fintype (Y p)] {x : (∀ p, X p) → ℚ} {b : (∀ p, Y p) → ℚ}
     (hx : Integral x ∧ x ≠ 0) (hb : Integral b ∧ b ≠ 0) {ι : Type} {A : ι → Λ → Type} [∀ i p, Fintype (A i p)]
     (ℓ : ∀ i, (∀ p, A i p) → ℚ) (a : ℝ) (ρ : ι → ℝ)
-    (hScale9 : ∀ f : TensorValuation Λ, ∃ s : ℝ, 0 ≤ s ∧ (∀ z ∈ offDiagonalPairs e, f.d z.1 z.2 ≤ s * dist (pos z.1) (pos z.2)) ∧
+    (hParameterBound5 : ∀ f : TensorValuation Λ, ∃ s : ℝ, 0 ≤ s ∧ (∀ z ∈ offDiagonalPairs e, f.d z.1 z.2 ≤ s * dist (pos z.1) (pos z.2)) ∧
       ∀ i, ℓ i ≠ 0 → a * f.val (mkLabeled (ℓ i) id) + ρ i * s ≤ f.val (mkLabeled b id))
     (h : ∀ f : TensorValuation Λ, f.asympMonotoneAll → (∀ p q, NotOppositePair e p q → f.d p q ≤ dist (pos p) (pos q)) →
       (∀ i, ℓ i ≠ 0 → a * f.val (mkLabeled (ℓ i) id) + ρ i ≤ f.val (mkLabeled b id)) →
@@ -44,7 +44,7 @@ theorem asympRestricts_of_valuation_bounds (he : ∀ l, pos (e l) = referencePoi
   refine AsympRestricts.eventually_restricts_tensorPow (hx.1.tensor2 hb.1) (tensor_ne_zero hx.2 hb.2) fun f hf => ?_
   rw [f.push', f.mul _ _ _ hx.2 hb.2]
   refine (val_oppositeDelta_le f e Q).trans ?_
-  obtain ⟨s, hs, hd, hDistBound⟩ := hScale9 f
+  obtain ⟨s, hs, hd, hDistBound⟩ := hParameterBound5 f
   have hd' : ∀ p q, NotOppositePair e p q → f.d p q ≤ s * dist (pos p) (pos q) := fun p q hpq => by
     by_cases hp : p = q
     · rw [hp, f.d_self, dist_self, mul_zero]
@@ -104,7 +104,7 @@ theorem exists_finite_planar_restriction_data (F : Flat) (hF : F.asympMonotoneAl
     (f.push' _ _ _).trans (f.smul (hq' i) _ _)
   have hEllNeZero : ℓ i₀ ≠ 0 := push_ne_zero (smul_ne_zero (hq' i₀) h₀) _
   have hValZero : ∀ f : TensorValuation Λ, f.val (mkLabeled (ℓ i₀) id) = 0 := fun f =>
-    (hℓ f i₀).trans (f.zero_of_forall _ _ fun u v => by rw [Subsingleton.elim u v])
+    (hℓ f i₀).trans (f.preservesRelation2 _ _ fun u v => by rw [Subsingleton.elim u v])
   obtain ⟨c, hc, hCSpec⟩ := exists_liouville_witness (A := fun i _ => ∀ v, (l i).X v) (E := offDiagonalPairs e)
     (len := fun z => dist (pos z.1) (pos z.2)) (ℓ := ℓ) (F.comap2 pos) (offDiagonalPairs_nonempty he)
     (fun z hz => dist_pos.2 (hpos.ne (mem_distinct_related_pairs.1 hz).1)) (fun z _ => by rw [TensorValuation.comap_d, F.distEq])
@@ -152,7 +152,7 @@ theorem exists_finite_planar_restriction_data (F : Flat) (hF : F.asympMonotoneAl
     have h3 := Real.log_natCast_nonneg w
     rw [ht] at hw₁
     linarith
-  obtain ⟨Y, _, b, hb, hBMem, hY, hbz, hBDist, hScale9⟩ := hCSpec a _ hΓ
+  obtain ⟨Y, _, b, hb, hBMem, hY, hbz, hBDist, hParameterBound5⟩ := hCSpec a _ hΓ
   have hsize : c * (32 * Real.log w - ϱ * u + a + 1) ≤
       (ϱ * Fintype.card Λ + (t + 1) + c * (32 * (t + 1) + α + 1)) * N := by
     have h1 : c * (32 * Real.log w - ϱ * u + a + 1) ≤ c * ((32 * (t + 1) + α + 1) * N) := by
@@ -163,7 +163,7 @@ theorem exists_finite_planar_restriction_data (F : Flat) (hF : F.asympMonotoneAl
   refine ⟨w, Y, inferInstance, b, hw, hb, ?_, hY.trans hsize, fun z => (hbz z).trans (Real.exp_le_exp.2 hsize),
     ?_, ?_⟩
   · have : Nonempty (Fin w) := ⟨⟨0, by omega⟩⟩
-    refine asympRestricts_of_valuation_bounds he _ ⟨(hx.push _).scale2 _, tensorPow_ne_zero (push_ne_zero hx0 _) _⟩ ⟨hb, hBMem⟩ ℓ a _ hScale9
+    refine asympRestricts_of_valuation_bounds he _ ⟨(hx.push _).scale2 _, tensorPow_ne_zero (push_ne_zero hx0 _) _⟩ ⟨hb, hBMem⟩ ℓ a _ hParameterBound5
       fun f hf hd hfb => ?_
     have hx' : 0 ≤ f.val (mkLabeled x.T (π ∘ x.y)) := f.nonneg2 _
     have hRhoFNonneg : 0 ≤ ϱ * f.val (mkLabeled x.T (π ∘ x.y)) := by positivity

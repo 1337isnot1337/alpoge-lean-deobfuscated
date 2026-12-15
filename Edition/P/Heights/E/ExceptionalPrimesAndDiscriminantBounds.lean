@@ -9,7 +9,7 @@ set_option autoImplicit false
 namespace CanonicalHeights2.P.errorSubspace
 open NumberField IsDedekindDomain
 
-theorem weightPairs (K : Type) [Field K] [NumberField K] (N : ℕ) (h : 0 < N) : ∃ S : Finset (HeightOneSpectrum (𝓞 K)), (∀ w ∉ S, (N : 𝓞 K) ∉ w.asIdeal) ∧
+theorem exists_prime_support_log_norm_bound (K : Type) [Field K] [NumberField K] (N : ℕ) (h : 0 < N) : ∃ S : Finset (HeightOneSpectrum (𝓞 K)), (∀ w ∉ S, (N : 𝓞 K) ∉ w.asIdeal) ∧
     ∑ w ∈ S, Real.log (Ideal.absNorm w.asIdeal) ≤ Module.finrank ℚ K * Real.log N := by
   have f := Ideal.finite_factors (I := Ideal.span {(N : 𝓞 K)}) (by simpa using h.ne')
   refine ⟨f.toFinset, fun w hw m => hw (f.mem_toFinset.2 (Ideal.dvd_span_singleton.2 m)), ?_⟩
@@ -32,7 +32,7 @@ theorem sum_product_of_injective_placement {F : Type} [Field F] {p : ℕ} [Fact 
   · rw [h]; exact Padic.norm_natCast_lt_one_iff.2 d
   · exact (h n).trans (le_antisymm (IsUltrametricDist.norm_natCast_le_one _ n) (not_lt.1 fun l => d (Padic.norm_natCast_lt_one_iff.1 l)))
 
-theorem discriminant_estimates_le_bound (d u Y a f : ℕ) (hd : 1 ≤ d) (hf : f ≤ u * d) (hu : u ≤ Y) (hY : 17 ≤ Y) (ha : (Y ^ Y ^ Y ^ Y ^ Y).factorial ≤ a) (H t L σ : ℝ) (h0 : 0 ≤ H) (t0 : 0 ≤ t)
+theorem error_le_pow_mul_height (d u Y a f : ℕ) (hd : 1 ≤ d) (hf : f ≤ u * d) (hu : u ≤ Y) (hY : 17 ≤ Y) (ha : (Y ^ Y ^ Y ^ Y ^ Y).factorial ≤ a) (H t L σ : ℝ) (h0 : 0 ≤ H) (t0 : 0 ≤ t)
     (h1 : L ≤ f ^ 3 * Y * (H + 17 * t + 1)) (h2 : σ ≤ d * L) : σ ≤ ((0 + 2 * d) ^ a : ℕ) * (H + t + 1) := by
   have a1 : Y * 5 ≤ a := by
     refine le_trans ?_ ((Nat.pow_le_pow_right (by omega) (show 2 ≤ Y ^ Y ^ Y ^ Y from le_trans (by omega) (Nat.le_self_pow (by positivity) Y))).trans
@@ -51,6 +51,6 @@ theorem discriminant_estimates_le_bound (d u Y a f : ℕ) (hd : 1 ≤ d) (hf : f
     _ = d * (f ^ 3 * Y * 17) * (H + t + 1) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_right hMulRightLe (by positivity)
 
-theorem hkName (g : ℕ) : ack 5 (ack 5 g) ≤ ack 8 g := (ack_ack_lt_ack_max_add_two 5 5 g).le.trans (ack_mono_left g (by decide))
+theorem ack_five_ack_five_le_ack_eight (g : ℕ) : ack 5 (ack 5 g) ≤ ack 8 g := (ack_ack_lt_ack_max_add_two 5 5 g).le.trans (ack_mono_left g (by decide))
 
 end CanonicalHeights2.P.errorSubspace

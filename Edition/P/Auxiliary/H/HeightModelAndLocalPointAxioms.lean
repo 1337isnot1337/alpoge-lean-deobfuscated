@@ -81,19 +81,19 @@ structure HeightModel (R : GrowthScale) where
   B : Place2 → Type
   [powerFourBound : ∀ 𝔭, MetricSpace (B 𝔭)]
   [modelInst : ∀ 𝔭, CompleteCATZeroSpace (B 𝔭)]
-  [hScaledIndicator : ∀ 𝔭, MulAction ProjectiveVarieties2 (B 𝔭)]
-  [hBIndepPair : ∀ 𝔭, IsIsometricSMul ProjectiveVarieties2 (B 𝔭)]
+  [instMulAction2 : ∀ 𝔭, MulAction ProjectiveVarieties2 (B 𝔭)]
+  [instIsometric : ∀ 𝔭, IsIsometricSMul ProjectiveVarieties2 (B 𝔭)]
   ν : ∀ 𝔭, X → B 𝔭
   busemannSlope : ∀ 𝔭, X → B 𝔭 → ℝ
   actOn : ∀ 𝔭 (g : ProjectiveVarieties2) x, 𝔭.withinBounds R → ν 𝔭 (g • x) = g • ν 𝔭 x
   dist_le3 : ∀ 𝔭 x y, 𝔭.withinBounds R → dist (ν 𝔭 x) (ν 𝔭 y) ≤ dist x y
   busemann : ∀ 𝔭 x, 𝔭.withinBounds R → dist (ν 𝔭 x) (ν 𝔭 0) = norm2 x
   busemann_regular : ∀ 𝔭 x, 𝔭.withinBounds R → CompleteCATZeroSpace.isGeodesicConcave (busemannSlope 𝔭 x)
-  pairing_base : ∀ 𝔭 x, 𝔭.withinBounds R → busemannSlope 𝔭 x (ν 𝔭 0) = 0
+  slopeAtBase : ∀ 𝔭 x, 𝔭.withinBounds R → busemannSlope 𝔭 x (ν 𝔭 0) = 0
   busemann_smul_shift : ∀ 𝔭 (t : ℝ≥0) x p, 𝔭.withinBounds R → busemannSlope 𝔭 (t • x) p = t * busemannSlope 𝔭 x p
   pairing3 : ∀ 𝔭 (g : ProjectiveVarieties2) x p, 𝔭.withinBounds R → busemannSlope 𝔭 (g • x) (g • p) = busemannSlope 𝔭 x p
   abs_pairing_sub_le_of_volume_zero : ∀ 𝔭 x y p q, 𝔭.withinBounds R → (busemannSlope 𝔭 x p - busemannSlope 𝔭 y p) - (busemannSlope 𝔭 x q - busemannSlope 𝔭 y q) ≤ dist x y * dist p q
-  inner_le_pairing_proj : ∀ 𝔭 x z, 𝔭.withinBounds R → pairing2 x z ≤ busemannSlope 𝔭 x (ν 𝔭 z)
+  gramLe : ∀ 𝔭 x z, 𝔭.withinBounds R → pairing2 x z ≤ busemannSlope 𝔭 x (ν 𝔭 z)
   dist_sq_le : ∀ 𝔭 x p, 𝔭.withinBounds R → dist p (ν 𝔭 x) ^ 2 ≤ dist p (ν 𝔭 0) ^ 2 + norm2 x ^ 2 - 2 * busemannSlope 𝔭 x p
   col : ∀ {ι : Type} [Fintype ι] (𝔭 : ι → Place2) (p : ∀ a, B (𝔭 a)) (x z : X), (∀ a, (𝔭 a).withinBounds R) →
     Pairwise (fun a a' => (𝔭 a).IsCoprime2 R (𝔭 a')) →
@@ -103,7 +103,7 @@ structure HeightModel (R : GrowthScale) where
     (∀ P : ℕ → ℕ, (∀ᶠ i in (R.U : Filter ℕ), P i ∈ Ps i) → dist (ν (.fin P) x) (ν (.fin P) y) ≤ e) →
     dist (ν (.fin fun i => ∏ P ∈ Ps i, P) x) (ν (.fin fun i => ∏ P ∈ Ps i, P) y) ≤ e
 
-attribute [instance] HeightModel.cone HeightModel.act HeightModel.powerFourBound HeightModel.modelInst HeightModel.hScaledIndicator HeightModel.hBIndepPair
+attribute [instance] HeightModel.cone HeightModel.act HeightModel.powerFourBound HeightModel.modelInst HeightModel.instMulAction2 HeightModel.instIsometric
 
 namespace HeightModel
 variable {R : GrowthScale} (W : HeightModel R)
@@ -136,10 +136,10 @@ structure LocalPointData where
   pt : ∀ a, W.B (.fin (u a))
   ok : ∀ a, (Place2.fin (u a)).withinBounds R
   hDisjoint7 : Pairwise fun a a' => (Place2.fin (u a)).IsCoprime2 R (.fin (u a'))
-  squarefree_cubic_curve_rhs : ∀ a i, Squarefree (u a i)
+  hSquarefree2 : ∀ a i, Squarefree (u a i)
   fixed : ∃ H : Fin m → Set ProjectiveVarieties2, GrowthScale.DisjointCoordinateStabilizers H ∧ ∀ a, ∀ g ∈ H a, g • pt a = pt a
   𝔞 : ℝ
-  hIdealAux : ∀ a, (Place2.fin (u a)).depth R * dist (pt a) (W.ν _ 0) ≤ 𝔞
+  hNeBot4 : ∀ a, (Place2.fin (u a)).depth R * dist (pt a) (W.ν _ 0) ≤ 𝔞
 noncomputable def LocalPointData.auxiliary_structure_of_components {W : HeightModel R} (τ : W.LocalPointData) (x : W.X) : ℝ :=
   ∑ a, (Place2.fin (τ.u a)).depth R * W.busemannSlope _ x (τ.pt a)
 noncomputable def LocalPointData.bound {W : HeightModel R} (τ : W.LocalPointData) : ℝ := 5 * (τ.m : ℝ) ^ (3 / 4 : ℝ) * τ.𝔞
@@ -149,7 +149,7 @@ structure HeightEstimateModel (R : GrowthScale) (a b c : ℕ → ℕ) extends He
   busemannSlope_lower_bound : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntegerProcess) z (α γ : σ) w (𝔭 : Place2), α ≠ γ →
     R.JointBoxLaw Z z → (∀ᶠ i in (R.U : Filter ℕ), z γ i + 2 * Real.log (R.J i) ≤ z α i) → 𝔭.withinBounds R →
     InterlacingTails (fun j => w (α, j)) (fun j => w (γ, j)) →
-    (∃ lowLift, R.BoxLaw (𝔭.tripleForm (Z α) (Z γ)) lowLift) →
+    (∃ levelProfile, R.BoxLaw (𝔭.tripleForm (Z α) (Z γ)) levelProfile) →
     ∀ ε > 0, ∃ x : X, dist x (K (Function.update Z α (𝔭.tripleForm (Z α) (Z γ))) w) ≤ ε ∧
       𝔭.depth R * (norm2 (K Z w) ^ 2 - (mass2 R.n κ (fun j => w (α, j)) - mass2 R.n κ fun j => w (γ, j))) + D x
         - D (K Z w) - ε ≤ 𝔭.depth R * toHeightModel.busemannSlope 𝔭 x (ν 𝔭 (K Z w))
@@ -198,7 +198,7 @@ structure Datum3 (R : GrowthScale) where
   t_pos : ∀ k, 0 < t k
   card : ∀ k, (Finset.univ.filter fun α => matrixBlock α = k).card ≤ 2
   hCoordFamily : ∀ k, R.JointBoxLaw (fun α : {α // matrixBlock α = k} => Z α) fun α => z α
-  pos2 : ∀ α, 0 < R.budget (z α)
+  lowerLt : ∀ α, 0 < R.budget (z α)
   exists_uniform_multiplier_of_lifts : ∀ Q : ι → ℕ → ℕ, (∀ k i, 1 ≤ Q k i) → (∀ k, R.ExpBounded (constantLift (Q k)) ∧ (Place2.fin (Q k)).depth R < t k) →
     R.UniformResidues Z fun α => Q (matrixBlock α)
 attribute [instance] Datum3.hSigma2 Datum3.fι Datum3.hGraphDeriv

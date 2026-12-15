@@ -114,7 +114,7 @@ private theorem branch_selector_linear_coeff (hc : IsWittCharacterSequence p c) 
     rcases eq_or_ne j 0 with rfl | hj
     · simp
     · simp [constantCoeff_monomial, hj]
-  have hLin2 : ∀ k : Fin (dep l), (∑ j ∈ Finset.range (p ^ dep l),
+  have hLinearCoeff2 : ∀ k : Fin (dep l), (∑ j ∈ Finset.range (p ^ dep l),
       monomial (Finsupp.single (GradedExponentials.coord3 l k k.2) (p ^ 0 * j)) (c j * (ν ^ p ^ (k : ℕ)) ^ j) : CoordPolynomial A dep).coeff
         (Finsupp.single v 1) = if GradedExponentials.coord3 l k k.2 = v then ν ^ p ^ (k : ℕ) else 0 := fun k => by
     have h1 : 1 ∈ Finset.range (p ^ dep l) :=
@@ -123,7 +123,7 @@ private theorem branch_selector_linear_coeff (hc : IsWittCharacterSequence p c) 
     · simp [coeff_monomial, hc.one, Finsupp.single_left_inj]
     · intro j _ hj
       simp [coeff_monomial, Finsupp.single_eq_single_iff, hj]
-  rw [branch_selector_eq_prod_sum hp, GradedExponentials.prod_coeff_single_one v _ fun k _ => hconst k, Finset.sum_congr rfl fun k _ => hLin2 k]
+  rw [branch_selector_eq_prod_sum hp, GradedExponentials.prod_coeff_single_one v _ fun k _ => hconst k, Finset.sum_congr rfl fun k _ => hLinearCoeff2 k]
   obtain ⟨⟨l', k'⟩, hJMem2⟩ := v
   split_ifs with h
   · obtain rfl : l' = l := h
@@ -196,11 +196,11 @@ private theorem IsWittExponential.exists_first_branch_factorization {c : ℕ →
     (GradedExponentials.exponentialSubmonoid p dep A).mul_mem h (prod_mem fun l _ => pow_mem (GradedExponentials.mem_exponentialSubmonoid_iff.2 (hfac l)) _)
   have hiso : T * H ∈ GradedExponentials.EquivariantBasisChanges p dep (coeffSpan p K T) :=
     (GradedExponentials.EquivariantBasisChanges p dep _).mul_mem (GradedExponentials.coeff_mem_coeffSpan K T) (prod_mem fun l _ => pow_mem (branch_selector_mem_graded hp (hmem l)) _)
-  have hLin2 : ∀ v, (T * H).coeff (Finsupp.single v 1) = 0 := fun v => by
+  have hLinearCoeff2 : ∀ v, (T * H).coeff (Finsupp.single v 1) = 0 := fun v => by
     have := GradedExponentials.coeff_mul_single_one v (T * H) G
     rw [hT, hConstCoeff, hMem.zero, mul_one, one_mul, hLinearCoeff] at this
     exact left_eq_add.1 (this.trans (add_comm _ _))
-  obtain ⟨T', hT', e⟩ := hMem.exists_expand_of_linear_coeff_zero hp hLin2
+  obtain ⟨T', hT', e⟩ := hMem.exists_expand_of_linear_coeff_zero hp hLinearCoeff2
   refine ⟨ν, T', hmem, hnil, hT', fun I => ?_, by rw [e, hT]⟩
   rw [← coeff_expand_smul p (Fact.out : p.Prime).ne_zero, e, ← GradedExponentials.slotDegree_nsmul]
   exact hiso _

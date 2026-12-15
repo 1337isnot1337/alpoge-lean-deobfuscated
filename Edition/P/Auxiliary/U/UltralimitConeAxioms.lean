@@ -71,7 +71,7 @@ private theorem limitPairing_limitProj_zero (x : S.ambientCone) : limitPairing x
   obtain ⟨y, rfl⟩ := MetricUltralimit.mk_surjective2 x
   rw [limitProj_zero]
   refine tendsto_nhds_unique (tendsto_limitPairing H y _) (tendsto_const_nhds.congr' (H.mono fun i hi => ?_))
-  simp only [FrameReduction.base_proof, hi.pairing_base, zero_div]
+  simp only [FrameReduction.base_proof, hi.slopeAtBase, zero_div]
 
 private theorem limitPairing_smul (t : ℝ≥0) (x : S.ambientCone) (p : HasTaggedMatrixLimit S T) : limitPairing (t • x) p = t * limitPairing x p := by
   obtain ⟨y, rfl⟩ := MetricUltralimit.mk_surjective2 x
@@ -106,7 +106,7 @@ private theorem inner_le_limitPairing (x z : S.X) : MetricCone.pairing2 x.1 z.1 
     (T i).b (y.val i) ((T i).ν (y'.val i)) / (S.lam i : ℝ) ^ 2) ?_ (H.mono fun i hi => ?_)
   · rw [e, e', limitProj_mk]
     exact tendsto_limitPairing H y (projSeq H y')
-  · exact div_le_div_of_nonneg_right (hi.inner_le_pairing_proj _ _) (sq_nonneg _)
+  · exact div_le_div_of_nonneg_right (hi.gramLe _ _) (sq_nonneg _)
 
 private theorem dist_limitProj_sq_le (x : S.ambientCone) (p : HasTaggedMatrixLimit S T) :
     dist p (limitProj H x) ^ 2 ≤ dist p (limitProj H 0) ^ 2 + MetricCone.norm2 x ^ 2 - 2 * limitPairing x p := by
@@ -123,11 +123,11 @@ theorem limitCone_valid : (limitCone H).BoxEstimates where
   dist_le3 x y := ((exists_limitProj H).choose_spec.1.dist_le_mul x.1 y.1).trans_eq (one_mul _)
   busemann := dist_limitProj_zero H
   busemann_regular x := limitPairing_geodesicConcave H x.1
-  pairing_base x := limitPairing_limitProj_zero H x.1
+  slopeAtBase x := limitPairing_limitProj_zero H x.1
   busemann_smul_shift t x := limitPairing_smul H t x.1
   pairing3 := limitPairing_smul_smul H
   abs_pairing_sub_le_of_volume_zero x y := limitPairing_sub_le_dist_mul H x.1 y.1
-  inner_le_pairing_proj := inner_le_limitPairing H
+  gramLe := inner_le_limitPairing H
   dist_sq_le x := dist_limitProj_sq_le H x.1
 
 end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ProductConeConstruction

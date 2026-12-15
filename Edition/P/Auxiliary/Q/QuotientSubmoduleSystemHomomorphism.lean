@@ -21,7 +21,7 @@ structure SubmodulePresentation (M : SubmoduleModel.{u} R) (F : Type u) [AddComm
   ψ : ∀ {ι : Type}, M.Sub ι → Submodule R (ι → F)
   map_inf2 : ∀ {ι} [Fintype ι] (A B : M.Sub ι), ψ (A ⊓ B) = ψ A ⊓ ψ B
   map_comap2 : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι R) (B : M.Sub κ), ψ (B.comap2 t) = (ψ B).comap (act2 F t)
-  map_image : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι R) (A : M.Sub ι),
+  map_le_sup_bot : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι R) (A : M.Sub ι),
     ψ (A.map t) ≤ (ψ A).map (act2 F t) ⊔ ψ (⊥ : M.Sub κ)
 
 namespace SubmodulePresentation
@@ -91,7 +91,7 @@ theorem phi_comap (t : Matrix κ ι R) (B : M.Sub κ) : P.φ (B.comap2 t) = (P.�
 theorem phi_map (t : Matrix κ ι R) (A : M.Sub ι) : P.φ (A.map t) = (P.φ A).map (act2 P.W t) := by
   refine le_antisymm ?_ ?_
   · rintro _ ⟨v, hWitness, rfl⟩
-    obtain ⟨_, ⟨a, ha, rfl⟩, z, hz, rfl⟩ := Submodule.mem_sup.1 (P.map_image t A hWitness)
+    obtain ⟨_, ⟨a, ha, rfl⟩, z, hz, rfl⟩ := Submodule.mem_sup.1 (P.map_le_sup_bot t A hWitness)
     rw [← ker_q, LinearMap.mem_ker] at hz
     exact ⟨P.q ι a, P.q_mem_phi_iff.2 ha, by rw [map_add, hz, add_zero, q_matrix_action]⟩
   · rw [Submodule.map_le_iff_le_comap, ← phi_comap, phi_le_iff_psi_le]
@@ -117,7 +117,7 @@ theorem isSubmoduleSystem : IsSubmoduleSystem R P.W fun α => Set.range fun A : 
   inf_mem := by rintro ι _ _ _ ⟨A, rfl⟩ ⟨B, rfl⟩; exact ⟨A ⊓ B, P.phi_inf A B⟩
   sup_mem := by rintro ι _ _ _ ⟨A, rfl⟩ ⟨B, rfl⟩; exact ⟨A ⊔ B, P.phi_sup A B⟩
   map_mem := by rintro ι κ _ _ t _ ⟨A, rfl⟩; exact ⟨A.map t, P.phi_map t A⟩
-  comap_mem := by rintro ι κ _ _ t _ ⟨B, rfl⟩; exact ⟨B.comap2 t, P.phi_comap t B⟩
+  closedUnderReindexing := by rintro ι κ _ _ t _ ⟨B, rfl⟩; exact ⟨B.comap2 t, P.phi_comap t B⟩
 
 def transportModel : SubmoduleModel.{u} R := SubmoduleModel.of_dist_le2 P.W _ P.isSubmoduleSystem
 
@@ -128,7 +128,7 @@ def hom : M.Hom P.transportModel where
       map_inf' A B := Subtype.ext (P.phi_inf A B)
       map_top' := Subtype.ext P.phi_top
       map_bot' := Subtype.ext P.phi_bot }
-  mapCompat t A := Subtype.ext (P.phi_map t A)
+  mapComm t A := Subtype.ext (P.phi_map t A)
   comapComm t B := Subtype.ext (P.phi_comap t B)
 
 theorem hom_app_surjective : Surjective (P.hom.app ι) := fun ⟨_, A, e⟩ => ⟨A, Subtype.ext e⟩

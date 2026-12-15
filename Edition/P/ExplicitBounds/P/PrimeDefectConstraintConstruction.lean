@@ -18,7 +18,7 @@ open scoped NNReal BigOperators
 open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial
 open AuxiliaryTheory.CoordinateModels (LatticeExpression dimensionGain)
 
-section paramBound
+section ErrorScales
 def errorScale (k : ℕ) : ℝ := 1 / (12 * (k : ℝ) ^ 2)
 
 def degreeFactor (k : ℕ) : ℝ := (k : ℝ) ^ 2 + k
@@ -48,7 +48,7 @@ def gridBound (d n k s : ℕ) : ℕ := ArithmeticCore.ConstantTuple2.dimensionDe
 def stageGrowthBound (k s j : ℕ) : ℝ :=
     ((k : ℝ) ^ 2 / (3 * errorScale k) + 2) ^ (j + 1) / (stageScale k s 1 * errorScale k)
 
-end paramBound
+end ErrorScales
 def tupleGridBound (ι : Type) [Fintype ι] (n s k : ℕ) : ℕ := gridBound (Fintype.card ι) n k s
 
 abbrev PrimeDefects (ι κ φ : Type) (s : ℕ) : Type := ι ⊕ κ ⊕ (Fin s × φ) ⊕ (Fin s × ι) ⊕ Unit
@@ -58,7 +58,7 @@ noncomputable instance (priority := high) instDecidableEq5 (ι κ φ : Type) (s 
 
 abbrev PointBounds2 (ι : Type) (s B : ℕ) : Type := Unit ⊕ Fin s ⊕ (Fin s × (ι → Fin (B + 1)))
 
-section Auxiliary4
+section PrimeDefectParameters
 variable (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k : ℕ)
 def defectDepth : PrimeDefects ι κ φ s → ℕ
   | .inr (.inr (.inl _)) => 1
@@ -88,8 +88,8 @@ def gridConstraint (i : Fin s) : LatticeExpression (ArithmeticCore.Constraint (P
 def relationConstraint : LatticeExpression (ArithmeticCore.Constraint (PrimeDefects ι κ φ s) (PointBounds2 ι s (tupleGridBound ι n s k))) :=
     .atom (.t (.inl ()) (relationSlots κ) (baseMargin k s))
 
-end Auxiliary4
-section extensionCandidates
+end PrimeDefectParameters
+section PrimeDefectEstimates
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ}
 open Classical in
 def evaluationTuple (n : ℕ) (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ) :
@@ -116,5 +116,5 @@ def embedBase (p : ℕ) [Fact p.Prime] (n : ℕ) :
     (defectDepth ι κ φ n s) :=
   rename (baseCoord (κ := κ) (φ := φ) (s := s) n)
 
-end extensionCandidates
+end PrimeDefectEstimates
 end ArithBounds.PrimeDefectBounds

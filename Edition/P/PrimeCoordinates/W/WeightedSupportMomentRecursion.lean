@@ -76,9 +76,9 @@ theorem sum_sq_norm_le_sq_norm_support_sum : ∑ α, norm2 (D.fibre_interp_indic
     (Finset.mem_univ α)
 
 omit [W.IsDense] [Fintype σ] [DecidableEq σ] hE in
-private theorem weighted_support_law_eq (α : σ) {e e' : SampleDomain → ZMod p} (he : Uniform2 e) (heBound2 : Uniform2 e') :
+private theorem weighted_support_law_eq (α : σ) {e e' : SampleDomain → ZMod p} (he : Uniform2 e) (hOneLeE4 : Uniform2 e') :
     (D.fibre_interp_indicator_eq_box_add (γ α) e).extendedGroupLaw = (D.fibre_interp_indicator_eq_box_add (γ α) e').extendedGroupLaw := by
-  obtain ⟨g, rfl⟩ := conj' he.1 heBound2.1 fun c => (he.2 c).trans (heBound2.2 c).symm
+  obtain ⟨g, rfl⟩ := conj' he.1 hOneLeE4.1 fun c => (he.2 c).trans (hOneLeE4.2 c).symm
   rw [← D.eqv _ (hγ α) g e he, (smul_preserves_law_moment g _).1]
 
 theorem even_moment_le_prime_power_error (hp : 3 ≤ p) (m N : ℕ) {t : ℝ} (ht : t = ((p : ℝ) ^ N)⁻¹) :

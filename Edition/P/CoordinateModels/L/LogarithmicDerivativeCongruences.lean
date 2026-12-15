@@ -112,11 +112,11 @@ theorem map_truncSeries (a : ℕ → T) (f : T →+* T') : (cut2 a N).map f = cu
 theorem truncSeries_succ (a : ℕ → T) : cut2 a (N + 1) = cut2 a N + C (a N) * X ^ N := Finset.sum_range_succ _ _
 
 theorem isLogDerivMod_of_recurrence {a : ℕ → T}
-    (h : ∀ m < N, m * a m = ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal m, a ij.1 * L.coeff ij.2) :
+    (h : ∀ m < N, m * a m = ∑ indices2 ∈ Finset.HasAntidiagonal.antidiagonal m, a indices2.1 * L.coeff indices2.2) :
     IsLogDerivMod N (cut2 a N) L := by
   refine X_pow_dvd_iff.2 fun m hm => ?_
   rw [coeff_sub, coeff_X_mul_derivative, coeff_truncSeries a hm, h m hm, coeff_mul, sub_eq_zero]
-  refine Finset.sum_congr rfl fun ij hij => ?_
+  refine Finset.sum_congr rfl fun indices2 hij => ?_
   rw [coeff_truncSeries a (by have := Finset.HasAntidiagonal.mem_antidiagonal.1 hij; omega)]
 
 variable {p : ℕ}

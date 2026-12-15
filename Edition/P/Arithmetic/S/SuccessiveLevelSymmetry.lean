@@ -27,7 +27,7 @@ theorem exists_power_series_correction (h : Orthogonal2 p η l) (L : OrderedLeve
 end successiveLevelComparison
 
 theorem adjacent_level_order : successiveLevelComparison := by
-  intro p _ _ ambient n j η l S h ⟨D, L, hL⟩ hj
+  intro p _ _ hPrimeAux n j η l S h ⟨D, L, hL⟩ hj
   have hj' : j + 1 ≤ n := Nat.succ_le_of_lt hj
   obtain ⟨le, symmetric2, flat⟩ := successiveLevelComparison.exists_power_series_correction h L j
   have key : (L.G j).up n = ((L.G j).up (j + 1)).up n := (up_up j.le_succ hj' (L.G j)).symm

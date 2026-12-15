@@ -23,11 +23,11 @@ private theorem eval_scaled_mul_inv_pow {A S σ : Type} [CommRing A] [CommRing S
   rw [homogenizeAt, eval₂_sum, eval₂_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m hm => ?_
   obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le ((le_totalDegree hm).trans hP)
-  have hUnitPow : u ^ r * g Δ ^ r = 1 := by rw [← mul_pow, hu, one_pow]
+  have huPow : u ^ r * g Δ ^ r = 1 := by rw [← mul_pow, hu, one_pow]
   have hum : (m.prod fun _ t => u ^ t) = u ^ m.sum fun _ t => t := Finset.prod_pow_eq_pow_sum _ _ _
   simp only [eval₂_monomial, map_mul, map_pow, mul_pow, Finsupp.prod_mul, hum, hr,
     Nat.add_sub_cancel_left, pow_add]
-  linear_combination (g (P.coeff m) * u ^ (m.sum fun _ t => t) * m.prod fun l t => Y l ^ t) * hUnitPow
+  linear_combination (g (P.coeff m) * u ^ (m.sum fun _ t => t) * m.prod fun l t => Y l ^ t) * huPow
 
 private theorem eval_eq_coordinate_sum {A S ι : Type} [CommRing A] [CommRing S] {d k : ℕ} (θ : A)
     (Δ : ℤ) (ρ' : Fin d → MvPolynomial (ι × Fin d) ℤ) (P : MvPolynomial ι A) (g : A →+* S)
@@ -81,7 +81,7 @@ theorem witt_coeff_eq_coordinate_sum {F : Type} [Field F] [NumberField F] {d : �
     (n k : ℕ) (θ : 𝓞 F) (Δ : ℤ) (ρ' : κ × Fin d → MvPolynomial (ι × Fin d) ℤ)
     (ρ : κ → MvPolynomial ι (𝓞 F)) (p : ℕ) [Fact p.Prime]
     (σ : Fin d → (𝓞 F →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p))) (hp : ¬ (p : ℤ) ∣ Δ)
-    (hdeg : ∀ i, (ρ i).totalDegree ≤ k)
+    (hIndexWeightEq : ∀ i, (ρ i).totalDegree ≤ k)
     (hrel : ∀ i, ∑ b : Fin d, C (θ ^ (b : ℕ)) * map (Int.castRingHom (𝓞 F)) (ρ' (i, b)) =
       aeval (fun l : ι => ∑ a : Fin d, C (θ ^ (a : ℕ)) * X (l, a))
         (homogenizeAt (Δ : 𝓞 F) (k + 1) (ρ i)))
@@ -101,7 +101,7 @@ theorem witt_coeff_eq_coordinate_sum {F : Type} [Field F] [NumberField F] {d : �
       (C : PrimeCoordinates.PrimeFieldClosure p →+* CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι × Fin d => n))) Δ, ← map_mul,
       Ring.inverse_mul_cancel _ hunit, map_one]
   have hE := eval_eq_coordinate_sum θ Δ (fun b => ρ' (i, b)) (ρ i) ((WittVector.map C).comp (σ q))
-    (wittVariables p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p)) _ hu (hdeg i) (hrel i)
+    (wittVariables p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p)) _ hu (hIndexWeightEq i) (hrel i)
   simp only [RingHom.comp_apply, map_mul, map_pow, mul_assoc, ← Finset.mul_sum] at hE ⊢
   rw [← hE]
   refine coeff_eq_of_truncate_eq ?_ hj
@@ -113,7 +113,7 @@ theorem witt_coeff_eq_coordinate_sum {F : Type} [Field F] [NumberField F] {d : �
 theorem prod_linear_forms_eq_norm_polynomial {F : Type} [Field F] [NumberField F] {d : ℕ} (θ : 𝓞 F)
     (Nf : MvPolynomial (Fin d) ℤ) (p : ℕ) [Fact p.Prime]
     (σ : Fin d → (𝓞 F →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
-    (hEqvScaled : ∀ m : Fin d → ℤ, eval m Nf = Algebra.norm ℤ (∑ a : Fin d, m a • θ ^ (a : ℕ)))
+    (hEvalNorm3 : ∀ m : Fin d → ℤ, eval m Nf = Algebra.norm ℤ (∑ a : Fin d, m a • θ ^ (a : ℕ)))
     (hσ : ∀ x, ∏ i, σ i x = ((Algebra.norm ℤ x : ℤ) : WittVector p (PrimeCoordinates.PrimeFieldClosure p))) :
     ∏ i : Fin d, ∑ a : Fin d, C (σ i (θ ^ (a : ℕ))) * X a = map (Int.castRingHom _) Nf := by
   have := ArithBounds.WittRootLifting.wittVector_charZero p (PrimeCoordinates.PrimeFieldClosure p)
@@ -122,7 +122,7 @@ theorem prod_linear_forms_eq_norm_polynomial {F : Type} [Field F] [NumberField F
   choose m hm using fun a => hx a (Set.mem_univ a)
   obtain rfl : x = fun a => (m a : WittVector p (PrimeCoordinates.PrimeFieldClosure p)) := funext fun a => (hm a).symm
   have h := hσ (∑ a : Fin d, m a • θ ^ (a : ℕ))
-  rw [← hEqvScaled] at h
+  rw [← hEvalNorm3] at h
   simp only [map_sum, zsmul_eq_mul, map_mul, map_intCast] at h
   simp only [map_prod, map_sum, map_mul, eval_C, eval_X, eval_map]
   refine (?_ : _ = ((eval m Nf : ℤ) : WittVector p (PrimeCoordinates.PrimeFieldClosure p))).trans

@@ -60,27 +60,27 @@ theorem scaled_pairing_bound_of_extremals (hR : R.IsExtremal) (hP : P.IsExtremal
   linarith
 
 theorem witness_pairing_difference_le {ε θ σ t : ℝ≥0} (h : Compatible3 P R) (hle : Le (θ • P) R) (hd : ScaledPairingBound P R θ σ)
-    (hY : IsCompatibleDecomposition ((ε * θ) • P) (t • R) Y) (hQ : IsExtremalWitness Y Q) (hPQ : Compatible3 P Q) (hDiscNeZero2 : Compatible3 R Q) :
+    (hY : IsCompatibleDecomposition ((ε * θ) • P) (t • R) Y) (hQ : IsExtremalWitness Y Q) (hPQ : Compatible3 P Q) (hCompatibleRQ : Compatible3 R Q) :
     θ * (pairing4 Q P - pairing4 Y P) ≤ σ * (pairing4 Q R - pairing4 Y R) := by
-  have hPrimeComparison : Compatible3 Y P := hY.realizations_compatible (compatible_smul_left P.compatible_refl _) (compatible_smul_left h.symm _)
-  have hPairNondeg3 : Compatible3 Y R := hY.realizations_compatible (compatible_smul_left h _) (compatible_smul_left R.compatible_refl _)
+  have hCompatibleYP : Compatible3 Y P := hY.realizations_compatible (compatible_smul_left P.compatible_refl _) (compatible_smul_left h.symm _)
+  have hCompatibleYR : Compatible3 Y R := hY.realizations_compatible (compatible_smul_left h _) (compatible_smul_left R.compatible_refl _)
   obtain ⟨⟨G, hG⟩, hGComparison⟩ := hQ.le hM
-  have hGPCompatible : Compatible3 G P := hG.compatible_right_of_sum hPrimeComparison hPQ.symm
-  have hGRCompatible : Compatible3 G R := hG.compatible_right_of_sum hPairNondeg3 hDiscNeZero2.symm
+  have hGPCompatible : Compatible3 G P := hG.compatible_right_of_sum hCompatibleYP hPQ.symm
+  have hGRCompatible : Compatible3 G R := hG.compatible_right_of_sum hCompatibleYR hCompatibleRQ.symm
   have h₁ : Le Y ((ε + t) • R) := le_of_sum_certificate hY (is_sum_smul_add R ε t) (by simpa only [EquivariantFiltrationPair.smul_smul2] using hle.smul ε)
   have h₂ : Le G ((p : ℝ≥0) • Y) := (left_le_sum hG.symm).trans hGComparison (compatible_smul_right hG.1.symm _)
   have h₃ : Le G (((p : ℝ≥0) * (ε + t)) • R) :=
     h₂.trans (by simpa only [EquivariantFiltrationPair.smul_smul2] using h₁.smul p) (compatible_smul_right hGRCompatible _)
   have h₄ := hd G _ h₃ hGPCompatible.symm
-  rw [hG.pairing4 hPrimeComparison hGPCompatible, hG.pairing4 hPairNondeg3 hGRCompatible, pairing_comm2 G, pairing_comm2 G]
+  rw [hG.pairing4 hCompatibleYP hGPCompatible, hG.pairing4 hCompatibleYR hGRCompatible, pairing_comm2 G, pairing_comm2 G]
   simpa only [add_sub_cancel_left] using h₄
 
 theorem cross_pairing_le_with_error {ε θ σ t : ℝ≥0} (hR : R.IsExtremal) (h : Compatible3 P R) (hle : Le (θ • P) R) (hd : ScaledPairingBound P R θ σ)
     (hε : 0 < ε) (ht : ε * σ + t = 1) (hY : IsCompatibleDecomposition ((ε * θ) • P) (t • R) Y) (hQ : IsExtremalWitness Y Q) (hPQ : Compatible3 P Q)
-    (hDiscNeZero2 : Compatible3 R Q) : 2 * (p - 1) * crossPairing (θ • P) (σ • R) R ≤ (p - 1) * (σ * pairing4 R R - θ * pairing4 P R) +
+    (hCompatibleRQ : Compatible3 R Q) : 2 * (p - 1) * crossPairing (θ • P) (σ • R) R ≤ (p - 1) * (σ * pairing4 R R - θ * pairing4 P R) +
       ε * ((2 + (p + 1) / 2) * (σ ^ 2 * pairing4 R R - 2 * σ * θ * pairing4 P R + θ ^ 2 * pairing4 P P)) := by
-  have hPrimeComparison : Compatible3 Y P := hY.realizations_compatible (compatible_smul_left P.compatible_refl _) (compatible_smul_left h.symm _)
-  have hPairNondeg3 : Compatible3 Y R := hY.realizations_compatible (compatible_smul_left h _) (compatible_smul_left R.compatible_refl _)
+  have hCompatibleYP : Compatible3 Y P := hY.realizations_compatible (compatible_smul_left P.compatible_refl _) (compatible_smul_left h.symm _)
+  have hCompatibleYR : Compatible3 Y R := hY.realizations_compatible (compatible_smul_left h _) (compatible_smul_left R.compatible_refl _)
   have ht' : (t : ℝ) = 1 - ε * σ := by
     have : (ε : ℝ) * σ + t = 1 := by exact_mod_cast ht
     linarith
@@ -90,12 +90,12 @@ theorem cross_pairing_le_with_error {ε θ σ t : ℝ≥0} (hR : R.IsExtremal) (
     have hsum := is_sum_smul_add R (ε * σ) t
     rw [ht, EquivariantFiltrationPair.one_smul3] at hsum
     rw [crossPairing_sumCertificate hY hsum (h.smul _ _), ← EquivariantFiltrationPair.smul_smul2, ← EquivariantFiltrationPair.smul_smul2, cross_pairing_smul_both]
-  have h₁ := witness_pairing_difference_le hM h hle hd hY hQ hPQ hDiscNeZero2
-  have h₂ := norm_sq_le_of_extremal hR hPairNondeg3
-  have h₃ : R.S ^ 2 ≤ importedHeightGapProof R Q ^ 2 := pow_le_pow_left₀ (normOf_nonneg _) (S_le_scaled_coordinate_dist hM R hQ.compat6) 2
-  rw [hQ.eq, scaled_coordinate_dist_sq hQ.compat, mul_pow, dist_coordinate_sq_eq_pairing hPairNondeg3, hN, ← pairing_self] at h₂
-  rw [scaled_coordinate_dist_sq hDiscNeZero2, ← pairing_self] at h₃
-  rw [e Y hPrimeComparison.symm hPairNondeg3.symm, pairing_comm2 P Y, pairing_comm2 R Y, e Q hPQ hDiscNeZero2] at h₂
+  have h₁ := witness_pairing_difference_le hM h hle hd hY hQ hPQ hCompatibleRQ
+  have h₂ := norm_sq_le_of_extremal hR hCompatibleYR
+  have h₃ : R.S ^ 2 ≤ importedHeightGapProof R Q ^ 2 := pow_le_pow_left₀ (normOf_nonneg _) (S_le_scaled_coordinate_dist hM R hQ.hPreservesExtremal) 2
+  rw [hQ.eq, scaled_coordinate_dist_sq hQ.compat, mul_pow, dist_coordinate_sq_eq_pairing hCompatibleYR, hN, ← pairing_self] at h₂
+  rw [scaled_coordinate_dist_sq hCompatibleRQ, ← pairing_self] at h₃
+  rw [e Y hCompatibleYP.symm hCompatibleYR.symm, pairing_comm2 P Y, pairing_comm2 R Y, e Q hPQ hCompatibleRQ] at h₂
   rw [pairing_comm2 Q, pairing_comm2 Q] at h₁
   rw [e P P.compatible_refl h.symm, e R h R.compatible_refl, pairing_comm2 R P] at h₁ h₂
   have hk : (0 : ℝ) < (p + 1) * ε := by positivity
@@ -119,22 +119,22 @@ theorem smul_le_smul_of_rational_bound {θ σ : ℚ≥0} (hR : R.IsExtremal) (h 
   have hε : 1 / ((n : ℚ≥0) + 1) * σ ≤ 1 := by
     rw [one_div, inv_mul_le_iff₀ (by positivity), mul_one]
     exact (Nat.ceil_le.1 hn).trans le_self_add
-  obtain ⟨Y, Q, hY, hQ, hPQ, hDiscNeZero2⟩ := sat (1 / ((n : ℚ≥0) + 1) * θ) (1 - 1 / ((n : ℚ≥0) + 1) * σ)
+  obtain ⟨Y, Q, hY, hQ, hPQ, hCompatibleRQ⟩ := sat (1 / ((n : ℚ≥0) + 1) * θ) (1 - 1 / ((n : ℚ≥0) + 1) * σ)
   rw [NNRat.cast_mul] at hY
-  have h₁ := cross_pairing_le_with_error hM hR h hle hd (by positivity) (by exact_mod_cast add_tsub_cancel_of_le hε) hY hQ hPQ hDiscNeZero2
+  have h₁ := cross_pairing_le_with_error hM hR h hle hd (by positivity) (by exact_mod_cast add_tsub_cancel_of_le hε) hY hQ hPQ hCompatibleRQ
   rw [← hD] at h₁
   have h₂ : (((1 / ((n : ℚ≥0) + 1) : ℚ≥0) : ℝ≥0) : ℝ) = 1 / ((n : ℝ) + 1) := by simp
   rw [h₂] at h₁
   linarith
 
 theorem exists_larger_admissible_scale (hR : R.IsExtremal) (hP : P.IsExtremal) (h : Compatible3 P R) (sat : IsSaturated2 P R) {θ : ℝ≥0}
-    (hθ : 1 < p * θ) (hInt2 : θ < 1) (hle : Le (θ • P) R) : ∃ θ' > θ, Le (θ' • P) R := by
+    (hθ : 1 < p * θ) (hThetaCondition : θ < 1) (hle : Le (θ • P) R) : ∃ θ' > θ, Le (θ' • P) R := by
   have h0 : θ ≠ 0 := by rintro rfl; simp at hθ
   have h2 : 2 - p * θ < 1 := by
     rw [← NNReal.coe_lt_coe, NNReal.coe_sub_def, max_lt_iff]
     have : (1 : ℝ) < p * θ := by exact_mod_cast hθ
     exact ⟨by push_cast; linarith, by simp⟩
-  obtain ⟨σ, hσ, hσ'⟩ := exists_nnrat_between (max_lt hInt2 h2)
+  obtain ⟨σ, hσ, hσ'⟩ := exists_nnrat_between (max_lt hThetaCondition h2)
   rw [max_lt_iff] at hσ
   have hSigmaNeZero : (σ : ℝ≥0) ≠ 0 := (pos_of_gt hσ.1).ne'
   obtain ⟨τ, hτ, hτ'⟩ := exists_nnrat_between (mul_lt_of_lt_one_left (pos_iff_ne_zero.2 h0) hσ')
@@ -165,7 +165,7 @@ theorem le_of_smul_le_of_saturated_extremals (hR : R.IsExtremal) (hP : P.IsExtre
   · simpa only [EquivariantFiltrationPair.one_smul3] using down h1 hsup
   rw [not_le] at h1
   have hThetaLeSup : θ ≤ sSup A := (min_le_iff.1 (le_csSup hABddAbove (hmem hle))).resolve_right h1.not_ge
-  obtain ⟨θ', hInt2, hle'⟩ := exists_larger_admissible_scale hM hR hP h sat (hθ.trans_le (by gcongr)) h1 hsup
-  exact absurd (le_csSup hABddAbove (hmem hle')) (lt_min hInt2 h1).not_ge
+  obtain ⟨θ', hThetaCondition, hle'⟩ := exists_larger_admissible_scale hM hR hP h sat (hθ.trans_le (by gcongr)) h1 hsup
+  exact absurd (le_csSup hABddAbove (hmem hle')) (lt_min hThetaCondition h1).not_ge
 
 end AuxiliaryTheory.PrimeCoordinates.AbcCriteria

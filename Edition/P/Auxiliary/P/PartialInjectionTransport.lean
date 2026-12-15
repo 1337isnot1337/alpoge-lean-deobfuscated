@@ -67,29 +67,29 @@ lemma restrict_left_eq_some_iff {Ψ : O → Option (G × (J ⊕ P))} {o : O} {p 
 lemma IsPartialInjection.exists_int_lift_of_reduction {Ψ : O → Option (G × (J ⊕ P))} (h : IsPartialInjection Ψ) : IsPartialInjection (exists_int_lift_of_reduction Ψ) := fun a b p e e' =>
   h a b _ (restrict_left_eq_some_iff.1 e) (restrict_left_eq_some_iff.1 e')
 
-def composeLeft (Ψ : O → Option (G × (J ⊕ P))) (auxMap : G × J → Option (G × Q)) (o : O) : Option (G × (Q ⊕ P)) :=
-  (Ψ o).bind fun p => p.2.elim (fun s => (auxMap (p.1, s)).map (Prod.map id .inl)) fun j => some (p.1, .inr j)
+def composeLeft (Ψ : O → Option (G × (J ⊕ P))) (leftMap : G × J → Option (G × Q)) (o : O) : Option (G × (Q ⊕ P)) :=
+  (Ψ o).bind fun p => p.2.elim (fun s => (leftMap (p.1, s)).map (Prod.map id .inl)) fun j => some (p.1, .inr j)
 
 section
-variable {Ψ : O → Option (G × (J ⊕ P))} {auxMap : G × J → Option (G × Q)} {o : O} {g : G}
+variable {Ψ : O → Option (G × (J ⊕ P))} {leftMap : G × J → Option (G × Q)} {o : O} {g : G}
 
-lemma compose_left_inl_iff {q : Q} : composeLeft Ψ auxMap o = some (g, .inl q) ↔ (exists_int_lift_of_reduction Ψ o).bind auxMap = some (g, q) := by
+lemma compose_left_inl_iff {q : Q} : composeLeft Ψ leftMap o = some (g, .inl q) ↔ (exists_int_lift_of_reduction Ψ o).bind leftMap = some (g, q) := by
   unfold composeLeft exists_int_lift_of_reduction
   rcases Ψ o with _ | ⟨g, s | s⟩ <;> simp [Prod.ext_iff]
 
-lemma compose_left_inr_iff {j : P} : composeLeft Ψ auxMap o = some (g, .inr j) ↔ Ψ o = some (g, .inr j) := by
+lemma compose_left_inr_iff {j : P} : composeLeft Ψ leftMap o = some (g, .inr j) ↔ Ψ o = some (g, .inr j) := by
   unfold composeLeft
   rcases Ψ o with _ | ⟨g, s | s⟩ <;> simp [Prod.ext_iff]
 
-lemma IsPartialInjection.composeLeft (h : IsPartialInjection Ψ) (h' : IsPartialInjection auxMap) : IsPartialInjection (composeLeft Ψ auxMap) := by
+lemma IsPartialInjection.composeLeft (h : IsPartialInjection Ψ) (h' : IsPartialInjection leftMap) : IsPartialInjection (composeLeft Ψ leftMap) := by
   rintro a b ⟨g, q | j⟩ e e'
   · obtain ⟨p, e1, e2⟩ := Option.bind_eq_some_iff.1 (compose_left_inl_iff.1 e)
-    obtain ⟨p', e3, hEstimate12⟩ := Option.bind_eq_some_iff.1 (compose_left_inl_iff.1 e')
-    obtain rfl := h' _ _ _ e2 hEstimate12
-    exact h.exists_int_lift_of_reduction _ _ _ e1 e3
+    obtain ⟨p', hExpEqPow2, hPenaltyBound⟩ := Option.bind_eq_some_iff.1 (compose_left_inl_iff.1 e')
+    obtain rfl := h' _ _ _ e2 hPenaltyBound
+    exact h.exists_int_lift_of_reduction _ _ _ e1 hExpEqPow2
   · exact h _ _ _ (compose_left_inr_iff.1 e) (compose_left_inr_iff.1 e')
 
-lemma compose_left_ne_none (h : Ψ o ≠ none) (h' : ∀ p, exists_int_lift_of_reduction Ψ o = some p → auxMap p ≠ none) : composeLeft Ψ auxMap o ≠ none := by
+lemma compose_left_ne_none (h : Ψ o ≠ none) (h' : ∀ p, exists_int_lift_of_reduction Ψ o = some p → leftMap p ≠ none) : composeLeft Ψ leftMap o ≠ none := by
   unfold composeLeft
   rcases e : Ψ o with _ | ⟨g, s | s⟩
   · exact absurd e h
@@ -97,9 +97,9 @@ lemma compose_left_ne_none (h : Ψ o ≠ none) (h' : ∀ p, exists_int_lift_of_r
   · simp
 
 variable [Fintype O] [Fintype G] [Fintype J] (v : O → F)
-lemma action_compose_left_inl (q : Q) : routedValue2 (composeLeft Ψ auxMap) v (g, .inl q) = routedValue2 auxMap (routedValue2 (exists_int_lift_of_reduction Ψ) v) (g, q) := by
+lemma action_compose_left_inl (q : Q) : routedValue2 (composeLeft Ψ leftMap) v (g, .inl q) = routedValue2 leftMap (routedValue2 (exists_int_lift_of_reduction Ψ) v) (g, q) := by
   rw [action_comp]; exact action_congr_fiber fun _ => compose_left_inl_iff
-lemma action_compose_left_inr (j : P) : routedValue2 (composeLeft Ψ auxMap) v (g, .inr j) = routedValue2 Ψ v (g, .inr j) := action_congr_fiber fun _ => compose_left_inr_iff
+lemma action_compose_left_inr (j : P) : routedValue2 (composeLeft Ψ leftMap) v (g, .inr j) = routedValue2 Ψ v (g, .inr j) := action_congr_fiber fun _ => compose_left_inr_iff
 lemma action_restrict_left (p : G × J) : routedValue2 (exists_int_lift_of_reduction Ψ) v p = routedValue2 Ψ v (p.1, .inl p.2) := action_congr_fiber fun _ => restrict_left_eq_some_iff
 end
 
@@ -117,9 +117,9 @@ lemma shift_placement_eq_some_iff {o : BinaryVector T × J} {p : BinaryVector T 
 lemma IsPartialInjection.shiftPlacement (h : ∀ g, IsPartialInjection (φ g)) : IsPartialInjection (shiftPlacement d φ) := by
   rintro ⟨g, a⟩ ⟨g', b⟩ p e e'
   obtain ⟨e1, e2⟩ := shift_placement_eq_some_iff.1 e
-  obtain ⟨e3, hEstimate12⟩ := shift_placement_eq_some_iff.1 e'
-  obtain rfl : g = g' := add_right_cancel (e2.trans hEstimate12.symm)
-  exact congrArg _ (h g a b _ e1 e3)
+  obtain ⟨hExpEqPow2, hPenaltyBound⟩ := shift_placement_eq_some_iff.1 e'
+  obtain rfl : g = g' := add_right_cancel (e2.trans hPenaltyBound.symm)
+  exact congrArg _ (h g a b _ e1 hExpEqPow2)
 
 lemma action_shift_placement [Fintype J] (v : BinaryVector T × J → F) (g : BinaryVector T) (p : P) :
     routedValue2 (shiftPlacement d φ) v (g + d p, p) = routedValue2 (φ g) (fun a => v (g, a)) p := by

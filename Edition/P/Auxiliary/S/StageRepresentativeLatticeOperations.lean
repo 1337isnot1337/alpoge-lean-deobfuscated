@@ -90,8 +90,8 @@ theorem BoundedBelowByShift.mono {l l' : StageRepresentative A σ} (h : l.Bounde
 
 theorem unit_boundedBelowByShift : (o : StageRepresentative A σ).BoundedBelowByShift := ⟨0, by rw [neg_zero]; exact shift_zero_le o⟩
 
-theorem shift_mono2 (l : StageRepresentative A σ) {ϑ evalMap : ℝ} (h : ϑ ≤ evalMap) : shift2 ϑ l ≤ shift2 evalMap l :=
-  (le_shift_of_nonneg (evalMap - ϑ) (sub_nonneg.2 h) _).trans (by simpa using (shift_shift_equiv_shift_add ϑ (evalMap - ϑ) l).1)
+theorem shift_mono2 (l : StageRepresentative A σ) {ϑ outerShift : ℝ} (h : ϑ ≤ outerShift) : shift2 ϑ l ≤ shift2 outerShift l :=
+  (le_shift_of_nonneg (outerShift - ϑ) (sub_nonneg.2 h) _).trans (by simpa using (shift_shift_equiv_shift_add ϑ (outerShift - ϑ) l).1)
 
 theorem BoundedBelowByShift.meet2 {l l' : StageRepresentative A σ} (h : l.BoundedBelowByShift) (h' : l'.BoundedBelowByShift) : (meet2 l l').BoundedBelowByShift := by
   obtain ⟨φ, hφ⟩ := h
@@ -170,7 +170,7 @@ theorem realize_meet {l l' : StageRepresentative A σ} (h : l.BoundedBelowByShif
 theorem modularAction_mono (g : ℕ → finiteRenamingGroup CoordSlot) {l l' : StageRepresentative A σ} (h : l ≤ l') : modularAction g l ≤ modularAction g l' := by
   obtain ⟨k, hk, e⟩ := h
   refine ⟨k, hk, e.mono fun J hIndexJ => ⟨?_, ?_⟩⟩
-  · exact ((A.act.hom (g J)).mapCompat _ _).ge.trans ((A.act.hom (g J)).mono hIndexJ.1)
+  · exact ((A.act.hom (g J)).mapComm _ _).ge.trans ((A.act.hom (g J)).mono hIndexJ.1)
   · refine ((A.act.hom (g J)).mono hIndexJ.2).trans_eq ?_
     rw [SubmoduleModel.Hom.comapComm, SubmoduleModel.Hom.app_bot]
     rfl
@@ -179,7 +179,7 @@ theorem modularAction_one (g : ℕ → finiteRenamingGroup CoordSlot) {S : ℕ �
     (modularAction g (sub2 S h) : StageRepresentative A σ) = sub2 (fun J => (A.act.hom (g J)).app Unit (S J)) fun J => generated_action _ (h J) := by
   simp only [modularAction, sub2, of_dist_le2]
   congr
-  exact funext fun J => (A.act.hom (g J)).mapCompat _ _
+  exact funext fun J => (A.act.hom (g J)).mapComm _ _
 
 theorem modularAction_unit (g : ℕ → finiteRenamingGroup CoordSlot) : (modularAction g o : StageRepresentative A σ) = o := by
   rw [o, modularAction_one]

@@ -35,21 +35,21 @@ theorem mass_eq (hN : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → T
       r'.N b a m = r.N b a m) {S S' T T'} (h : MutuallyComparable k₀ W W' ι S S') (h₀ : MutuallyComparable k₀ W W' ι T T') :
     W'.N.rel S' T' = W.N.rel S T := by
   obtain ⟨X, X', hX, ⟨h₁, h₂, rfl⟩, h₁', h₂', rfl⟩ := h
-  obtain ⟨Y, Y', hY, ⟨h₃, h₄, rfl⟩, h₃', hIterLin, rfl⟩ := h₀
-  rw [W.rel_read_eq ι _ _ h₁ h₂ h₃ h₄, W'.rel_read_eq ι _ _ h₁' h₂' h₃' hIterLin,
+  obtain ⟨Y, Y', hY, ⟨h₃, h₄, rfl⟩, h₃', hYPrimeLe, rfl⟩ := h₀
+  rw [W.rel_read_eq ι _ _ h₁ h₂ h₃ h₄, W'.rel_read_eq ι _ _ h₁' h₂' h₃' hYPrimeLe,
     CorrespondingSubmodules.rel_eq_of_mem_graphClosure (c := 1) (fun b a m => by rw [hN, one_mul]) hX hY, ENNReal.coe_one, one_mul]
 
 theorem sup2 {S S' T T'} (h : MutuallyComparable k₀ W W' ι S S') (h₀ : MutuallyComparable k₀ W W' ι T T') : MutuallyComparable k₀ W W' ι (S ⊔ T) (S' ⊔ T') := by
   obtain ⟨X, X', hX, ⟨h₁, h₂, rfl⟩, h₁', h₂', rfl⟩ := h
-  obtain ⟨Y, Y', hY, ⟨h₃, h₄, rfl⟩, h₃', hIterLin, rfl⟩ := h₀
-  exact ⟨X ⊔ Y, X' ⊔ Y', hX.sup hY, ⟨le_sup_of_le_left h₁, sup_le h₂ h₄, W.read_sup ι _ _ h₁ h₂ h₃ h₄⟩,
-    le_sup_of_le_left h₁', sup_le h₂' hIterLin, W'.read_sup ι _ _ h₁' h₂' h₃' hIterLin⟩
+  obtain ⟨Y, Y', hY, ⟨h₃, h₄, rfl⟩, h₃', hYPrimeLe, rfl⟩ := h₀
+  exact ⟨X ⊔ Y, X' ⊔ Y', hX.sup hY, ⟨le_sup_of_le_left h₁, sup_le h₂ h₄, W.read_inf ι _ _ h₁ h₂ h₃ h₄⟩,
+    le_sup_of_le_left h₁', sup_le h₂' hYPrimeLe, W'.read_inf ι _ _ h₁' h₂' h₃' hYPrimeLe⟩
 
 theorem inf2 {S S' T T'} (h : MutuallyComparable k₀ W W' ι S S') (h₀ : MutuallyComparable k₀ W W' ι T T') : MutuallyComparable k₀ W W' ι (S ⊓ T) (S' ⊓ T') := by
   obtain ⟨X, X', hX, ⟨h₁, h₂, rfl⟩, h₁', h₂', rfl⟩ := h
-  obtain ⟨Y, Y', hY, ⟨h₃, h₄, rfl⟩, h₃', hIterLin, rfl⟩ := h₀
+  obtain ⟨Y, Y', hY, ⟨h₃, h₄, rfl⟩, h₃', hYPrimeLe, rfl⟩ := h₀
   exact ⟨X ⊓ Y, X' ⊓ Y', hX.inf hY, ⟨le_inf h₁ h₃, inf_le_of_left_le h₂, W.read_inf_eq ι _ _ h₁ h₂ h₃ h₄⟩,
-    le_inf h₁' h₃', inf_le_of_left_le h₂', W'.read_inf_eq ι _ _ h₁' h₂' h₃' hIterLin⟩
+    le_inf h₁' h₃', inf_le_of_left_le h₂', W'.read_inf_eq ι _ _ h₁' h₂' h₃' hYPrimeLe⟩
 end MutuallyComparable
 
 structure SharedIntervalData (c₀ : Tag C) (k₀ : Tag R) (A B : ρ.Sub Unit) (A' B' : ρ'.Sub Unit) : Prop where
@@ -81,8 +81,8 @@ theorem top_unit : MutuallyComparable k₀ W W' Unit ⊤ ⊤ := by
   have e : ∀ {s : TaggedMatrixRank C R} (σ : RankRealization s), σ.U ∘ (fun _ : Unit => c₀) = fun _ => σ.U c₀ := fun _ => rfl
   simp only [cutOut_of_isEmpty, inf_top_eq, SubmoduleModel.Sub.map_one2, low_unit_eq2, pow_unit, e, span_one, row_constraints_one_const2] at hc
   rw [← L.hA, ← L.hA'] at hc
-  exact ⟨_, _, hc, ⟨(pow_unit B).le.trans L.le, (pow_unit A).ge, (congrArg _ (pow_unit A).symm).trans (W.read_top _)⟩,
-    (pow_unit B').le.trans L.le', (pow_unit A').ge, (congrArg _ (pow_unit A').symm).trans (W'.read_top _)⟩
+  exact ⟨_, _, hc, ⟨(pow_unit B).le.trans L.le, (pow_unit A).ge, (congrArg _ (pow_unit A).symm).trans (W.read_pow_top _)⟩,
+    (pow_unit B').le.trans L.le', (pow_unit A').ge, (congrArg _ (pow_unit A').symm).trans (W'.read_pow_top _)⟩
 
 theorem map_const_bot (ι : Type) [Fintype ι] : MutuallyComparable k₀ W W' ι ⊥ ⊥ := by
   have h := L.map (W := W) (W' := W') (0 : Matrix ι Unit ℚ) L.top_unit
@@ -112,10 +112,10 @@ theorem comap2 (t : Matrix κ ι ℚ) {T T'} (h : MutuallyComparable k₀ W W' �
     rw [← W.rel_read_eq ι _ _ (pow_mono L.le) le_rfl h₁ h₂, e]; exact W.N.rel_eq_zero_of_le le_top))
   obtain rfl : X' = pow ι A' := h₂'.antisymm (ρ'.M.strict (by
     rw [← W'.rel_read_eq ι _ _ (pow_mono L.le') le_rfl h₁' h₂', e']; exact W'.N.rel_eq_zero_of_le le_top))
-  obtain ⟨Y, Y', hY, ⟨h₃, h₄, rfl⟩, h₃', hIterLin, rfl⟩ := h
+  obtain ⟨Y, Y', hY, ⟨h₃, h₄, rfl⟩, h₃', hYPrimeLe, rfl⟩ := h
   exact ⟨_, _, hX.comap t hY,
     ⟨le_inf h₁ (map_le_iff_le_comap3.1 ((map_pow_le t B).trans h₃)), inf_le_left, W.read_comap t Y h₃ h₄⟩,
-    le_inf h₁' (map_le_iff_le_comap3.1 ((map_pow_le t B').trans h₃')), inf_le_left, W'.read_comap t Y' h₃' hIterLin⟩
+    le_inf h₁' (map_le_iff_le_comap3.1 ((map_pow_le t B').trans h₃')), inf_le_left, W'.read_comap t Y' h₃' hYPrimeLe⟩
 
 theorem finset_inf2 {J : Type} (s : Finset J) {S : J → W.N.Sub ι} {S' : J → W'.N.Sub ι}
     (h : ∀ j, MutuallyComparable k₀ W W' ι (S j) (S' j)) : MutuallyComparable k₀ W W' ι (s.inf S) (s.inf S') := by

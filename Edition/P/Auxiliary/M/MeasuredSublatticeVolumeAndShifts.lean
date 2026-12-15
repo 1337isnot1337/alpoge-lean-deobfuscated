@@ -142,9 +142,9 @@ instance : ShiftValuedLattice (N.L ι) where
   rank := Fintype.card ι
   shift s := N.shift s ι
   shift_add s t := N.shift_add s t ι
-  valShift := N.volume_shift2 ι
+  volumeShift := N.volume_shift2 ι
   base := ⟨_, N.base_mem_closed ι⟩
-  val_initial_tensor_le := N.height_origin ι
+  heightOrigin := N.height_origin ι
   baseLeShift s hs := (N.shift_closed s ι hs).1
 abbrev X := ImportedChain (N.L Unit)
 section Laws

@@ -33,8 +33,8 @@ theorem exists_extension_step_fiber_gram_le (S : admissibleDefect K (finitaryGL 
   obtain ⟨T, ⟨E⟩⟩ := exists_ultrapower_extension (Ultrafilter.of atTop : Ultrafilter ℕ) S
   obtain ⟨Φ', -, ⟨hPhiLimitLeft, hPhiLimitRight⟩, -, pos', var'⟩ := EquivariantFamilyData.exists_limit_of_cauchy E hε Φ
   obtain ⟨Ψ₁, -, ⟨hPsiLimitLeft, hPsiLimitRight⟩, -⟩ := EquivariantFamilyData.exists_limit_of_cauchy (E.upper_companion (tau2 p)) (X := X.dualValuation) hε Ψ
-  obtain ⟨auxMap, hSigma3, -⟩ := stepFiber_transport_of_eq (transfer_dual E.i X) Ψ₁
-  refine ⟨T, E.toExt, Φ', auxMap, ⟨fun Z => pos' Z fun n => pos n Z, fun Y => var' Y fun n => var n Y⟩, ?_⟩
+  obtain ⟨otherObjective, hSigma3, -⟩ := stepFiber_transport_of_eq (transfer_dual E.i X) Ψ₁
+  refine ⟨T, E.toExt, Φ', otherObjective, ⟨fun Z => pos' Z fun n => pos n Z, fun Y => var' Y fun n => var n Y⟩, ?_⟩
   have hUltra : IsFlatAt (Ultrafilter.of atTop) fun n => S.src.a.toFiltration3 (swapCoords p 0 1) (Ψ n).sig :=
     hPsiLimitLeft.of_eventually_measure_eq fun n => by rw [GroupAction2.toFiltration3, FiniteRankModel.mapFiltration, Filtration2.distribution_map]
   have lim : ∀ {x : ℕ → S.src.M.F}, IsFlatAt (Ultrafilter.of atTop) x → Tendsto (fun n => pairing2 (S.d.toFiltration3 (x n)) z)
@@ -42,7 +42,7 @@ theorem exists_extension_step_fiber_gram_le (S : admissibleDefect K (finitaryGL 
     rw [E.dimension_map_lim hx, E.target_embedding_eq_lim_const]
     exact E.U'.tendsto_scaled_inner (fun _ => S.tgt.one) (hx.of_eventually_measure_eq fun n => law_toFiltration _ _) (IsFlatAt.const z)
   have h := le_of_tendsto_of_tendsto' ((lim hUltra).sub hε) (lim hPhiLimitLeft) le
-  rwa [sub_zero, ← E.action_ultralimitFiltration _ hPsiLimitLeft, ← hPhiLimitRight, ← show auxMap.sig = E.U.lim _ from hSigma3.trans hPsiLimitRight] at h
+  rwa [sub_zero, ← E.action_ultralimitFiltration _ hPsiLimitLeft, ← hPhiLimitRight, ← show otherObjective.sig = E.U.lim _ from hSigma3.trans hPsiLimitRight] at h
 namespace AffineWeightedSystem
 variable (σ : AffineWeightedSystem K p)
 theorem sq_eq_rounding_error_integral {Y γ} (h : σ.Has2 Y γ) : Y.S ^ 2 = γ.roundingErrorIntegral σ.B.m := by
@@ -81,11 +81,11 @@ theorem exists_regular_rounding_step_fiber {l : ℝ≥0} (hl : IsRegularRounding
     (by simpa only [ExtremalProfileBounds.standard_line_zero] using (keep γ.roundingDeficit (0 : ZMod p)).2.1) (keep γ.roundingExcess OnePoint.infty).2.2
   obtain ⟨T, E, Φ, Ψ, good, le⟩ := exists_extension_step_fiber_gram_le σ.S (σ.has_const_smul l).exists_nonzero_common_multiplier _ hz
   obtain ⟨Φ', hPhiTransport, hPhiTransportSpec⟩ := stepFiber_transport_of_eq (transfer_smul3 E.i l σ.X) Φ
-  obtain ⟨auxMap, hPsiTransport, -⟩ := stepFiber_transport_of_eq ((congrArg EquivariantFiltrationPair.dualValuation (transfer_smul3 E.i l σ.X)).trans (dual_smul l _)) Ψ
+  obtain ⟨otherObjective, hPsiTransport, -⟩ := stepFiber_transport_of_eq ((congrArg EquivariantFiltrationPair.dualValuation (transfer_smul3 E.i l σ.X)).trans (dual_smul l _)) Ψ
   have level2 : (σ.push E).B.level2 γ.roundingDeficit γ.roundingExcess 0 = E.i'.toFiltration3 (σ.B.level2 γ.roundingDeficit γ.roundingExcess 0) := by
     rw [ProfileRealization.level2, ProfileRealization.map_realize, ProfileRealization.map_realize]
     exact (isoTransfer_add _ _ _ _).symm
-  refine ⟨T, E, Φ, good, hPhiTransportSpec ▸ (σ.push E).mapped_shift_eq_rounding_of_gram_le (by rwa [ProfileRealization.map_measure]) Φ' auxMap ?_⟩
+  refine ⟨T, E, Φ, good, hPhiTransportSpec ▸ (σ.push E).mapped_shift_eq_rounding_of_gram_le (by rwa [ProfileRealization.map_measure]) Φ' otherObjective ?_⟩
   rwa [level2, hPhiTransport, hPsiTransport]
 private theorem eventually_exists_sum_and_diff_certificates {l : ℝ≥0} (hl : 0 < l) {G γ} (h : σ.Has2 G γ) {C : ℝ≥0} (hG : Le G (C • σ.X)) :
     ∀ᶠ ε in 𝓝[>] (0 : ℝ≥0), ∃ Y₁ Y₂, IsCompatibleDecomposition (l • σ.X) (ε • G) Y₁ ∧ IsCompatibleDecomposition (ε • G) Y₂ (l • σ.X) ∧

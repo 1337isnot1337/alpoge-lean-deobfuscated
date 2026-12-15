@@ -24,7 +24,7 @@ structure SubFamily (A : ArithmeticModel) (σ : UltrafilterScale) where
   [fin : ∀ J, Fintype (ι J)]
   S : ∀ J, A.M.Sub (ι J)
   word : ∀ J, A.Generated (S J)
-  rank_bound_fin : UniformlyBounded σ fun J => Fintype.card (ι J)
+  hCardBound4 : UniformlyBounded σ fun J => Fintype.card (ι J)
 attribute [instance] SubFamily.fin
 
 variable {A : ArithmeticModel} {σ : UltrafilterScale} {ρ ρ' κ : Type} [Fintype ρ] [Fintype ρ'] [Fintype κ]
@@ -33,9 +33,9 @@ namespace SubFamily
 abbrev MatrixFamily (X : SubFamily A σ) (ρ : Type) : Type := ∀ J, Matrix ρ (X.ι J) ℚ
 
 theorem growth_card_sum (X Y : SubFamily A σ) : UniformlyBounded σ fun J => Fintype.card (X.ι J ⊕ Y.ι J) := by
-  simpa only [Fintype.card_sum] using X.rank_bound_fin.add Y.rank_bound_fin
+  simpa only [Fintype.card_sum] using X.hCardBound4.add Y.hCardBound4
 theorem growth_card_sigma (X : κ → SubFamily A σ) : UniformlyBounded σ fun J => Fintype.card (Σ i, (X i).ι J) := by
-  simpa only [Fintype.card_sigma] using UniformlyBounded.sum2 Finset.univ fun i => (X i).rank_bound_fin
+  simpa only [Fintype.card_sigma] using UniformlyBounded.sum2 Finset.univ fun i => (X i).hCardBound4
 
 @[reducible] def top (A : ArithmeticModel) (σ : UltrafilterScale) (ρ : Type) [Fintype ρ] : SubFamily A σ :=
   ⟨fun _ => ρ, fun _ => ⊤, fun _ => generated_top, cube_bounded_const σ _⟩
@@ -101,7 +101,7 @@ theorem reducesTo.mono (h : reducesTo a X' t' X t) (le : a ≤ b) : reducesTo b 
 theorem reducesTo.trans' (h' : reducesTo a X'' t'' X' t') (h : reducesTo b X' t' X t) : reducesTo (a + b) X'' t'' X t := by
   obtain ⟨g', n', h'⟩ := h'
   obtain ⟨g, n, h⟩ := h
-  refine ⟨fun J => g J * g' J, add_comm b a ▸ n.mul X'.rank_bound_fin n', ?_⟩
+  refine ⟨fun J => g J * g' J, add_comm b a ▸ n.mul X'.hCardBound4 n', ?_⟩
   filter_upwards [h', h] with J h' h x hx
   obtain ⟨m', e'⟩ := h' x hx
   rw [arithmeticAction_mul_apply, e']

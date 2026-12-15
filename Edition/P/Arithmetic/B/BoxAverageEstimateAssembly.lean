@@ -32,7 +32,7 @@ theorem exists_nondegenerate_indep_succ {N n : ℕ} [NeZero N] {Δ : Type} {E : 
 
 end BoxAverageEstimate
 
-theorem box_average_estimate (hBoxEstimate : coordinateTransferEstimate) (hAverageEstimate2 : ShearedChainTransferBound) : BoxAverageEstimate := by
+theorem box_average_estimate (hBoxEstimate : coordinateTransferEstimate) (hPointwiseEstimate3 : ShearedChainTransferBound) : BoxAverageEstimate := by
   intro p _ _ W _ n k l θ R t J η δ D L q _ c I u i v hN hP hq hParameter hη hI hu hA hk hlk hV hinj
   have hsub : (c.box i).I ⊆ I := by
     intro x hx
@@ -73,7 +73,7 @@ theorem box_average_estimate (hBoxEstimate : coordinateTransferEstimate) (hAvera
     (fun a => scaledLevelSum L n (shearAndTruncate (fun ω a => E' ω a + project2 (p ^ n) (lift2 (c.X a)) ω) i (v a)) ⊞₂ (c.box i).g (v a) • u)
     (fun a => scaledLevelSum L n (shearAndTruncate E' i (v a)) ⊞₂ (c.box i).g (v a) • u) 0
   have sum := Finset.sum_le_card_nsmul Finset.univ _ (δ + 1 / 2) fun a _ =>
-    hAverageEstimate2 L c i (v a) hN hP hq hParameter hI hu hA (hV a) hEPrime hi'
+    hPointwiseEstimate3 L c i (v a) hN hP hq hParameter hI hu hA (hV a) hEPrime hi'
   rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at sum
   have hKPos : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
   have mid : dist ((k : ℝ≥0)⁻¹ • hDataZ p (fun a => (v a : ℤ)) (fun a =>

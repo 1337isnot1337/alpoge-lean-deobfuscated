@@ -43,13 +43,13 @@ theorem coordinate_gram_bound_of_close {ζ ζ' : PrimePowerCombination W n} {κ 
   have inj : Function.Injective fun v => residueProjectivePoint (reduceModPrime (N v)) := ElementaryShear.residue_point_injective.comp hN
   have hδ : 0 ≤ δ := dist_nonneg.trans (controlled_approx_of_same_point E hE)
   have hr : 0 ≤ r := (normOf_nonneg _).trans (size E hE)
-  have y_add_log_u_admissible : ∀ E : σ → SampleDomain → ZMod (p ^ n), (Uniform2 fun ω α => E α ω) → norm2 (ζ' E a) ≤ norm2 (ζ E a) + δ :=
+  have hNormBound : ∀ E : σ → SampleDomain → ZMod (p ^ n), (Uniform2 fun ω α => E α ω) → norm2 (ζ' E a) ≤ norm2 (ζ E a) + δ :=
     fun E hE => (dist_triangle _ (ζ E a) _).trans (by linarith [controlled_approx_of_same_point E hE, show dist (ζ E a) 0 = norm2 (ζ E a) from rfl])
-  obtain ⟨profile_le_add_abs, bound⟩ := dist_and_norm_charPGlued_le W.mass p inj (fun v => ζ (Function.update E α fun ω => E α ω + N v * E γ ω) a)
+  obtain ⟨witness, bound⟩ := dist_and_norm_charPGlued_le W.mass p inj (fun v => ζ (Function.update E α fun ω => E α ω + N v * E γ ω) a)
     (fun v => ζ' (Function.update E α fun ω => E α ω + N v * E γ ω) a) (residueProjectivePoint s)
-  have hDist3 := profile_le_add_abs.trans (Finset.sum_le_card_nsmul _ _ δ fun v _ => (dist_comm _ _).trans_le (controlled_approx_of_same_point _ (label v)))
+  have hSumDist := witness.trans (Finset.sum_le_card_nsmul _ _ δ fun v _ => (dist_comm _ _).trans_le (controlled_approx_of_same_point _ (label v)))
   have bound' := bound.trans (Finset.sum_le_card_nsmul _ _ r fun v _ => size _ (label v))
-  rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hDist3 bound'
+  rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hSumDist bound'
   set h := perfectFieldFiltration p (fun v => residueProjectivePoint (reduceModPrime (N v))) (fun v => ζ (Function.update E α fun ω => E α ω + N v * E γ ω) a) (residueProjectivePoint s)
   set h' := perfectFieldFiltration p (fun v => residueProjectivePoint (reduceModPrime (N v))) (fun v => ζ' (Function.update E α fun ω => E α ω + N v * E γ ω) a) (residueProjectivePoint s)
   set w := ζ (Function.update E α fun ω => β * E α ω + χ * E γ ω) a
@@ -57,9 +57,9 @@ theorem coordinate_gram_bound_of_close {ζ ζ' : PrimePowerCombination W n} {κ 
   have first : pairing2 h w - pairing2 h w' ≤ k * r * δ := (inner_sub_le_norm_mul_dist h w w').trans
     (mul_le_mul bound' (dist_comm w w' ▸ controlled_approx_of_same_point _ test) dist_nonneg (by positivity))
   have second : pairing2 w' h - pairing2 w' h' ≤ (r + δ) * (k * δ) := (inner_sub_le_norm_mul_dist w' h h').trans
-    (mul_le_mul ((y_add_log_u_admissible _ test).trans (by linarith [size _ test])) hDist3 dist_nonneg (by positivity))
+    (mul_le_mul ((hNormBound _ test).trans (by linarith [size _ test])) hSumDist dist_nonneg (by positivity))
   have square : norm2 (ζ' E a) ^ 2 ≤ norm2 (ζ E a) ^ 2 + δ * (2 * r + δ) := by
-    have := pow_le_pow_left₀ (normOf_nonneg _) (y_add_log_u_admissible E hE) 2
+    have := pow_le_pow_left₀ (normOf_nonneg _) (hNormBound E hE) 2
     nlinarith [mul_le_mul_of_nonneg_left (size E hE) hδ]
   rw [inner_comm w' h, inner_comm w' h'] at second
   rw [lattice_unitDim_eq n κ, lattice_unitDim_eq n κ] at main
@@ -85,24 +85,24 @@ theorem eventually_frame_norm_le_scale {σ : Type} [Fintype σ] [DecidableEq σ]
 
 variable {S}
 
-theorem eventually_coordinate_gram_bound {hCeilLe : ℕ → ℝ} (lim : Tendsto (fun i => hCeilLe i / (S.lam i : ℝ) ^ 2) (R.U : Filter ℕ) (𝓝 S.κ))
+theorem eventually_coordinate_gram_bound {numerator : ℕ → ℝ} (lim : Tendsto (fun i => numerator i / (S.lam i : ℝ) ^ 2) (R.U : Filter ℕ) (𝓝 S.κ))
     (controlled_approx_of_same_point : AsymptoticallyCloseFrames S ζ) {σ : Type} [Fintype σ] [DecidableEq σ] {α γ : σ} {a : σ × Fin R.n → ℝ≥0} (k : ℕ) {ε : ℝ}
     (hNonzero : α ≠ γ) (ha : InterlacingTails (fun j => a (α, j)) fun j => a (γ, j)) (hε : 0 < ε) :
-    ∀ᶠ p in R.indexedPrimeFilter, CoordinateUpdateGramBound (ζ p) (hCeilLe p.1) α γ a k (ε * (S.lam p.1 : ℝ) ^ 2) := by
+    ∀ᶠ p in R.indexedPrimeFilter, CoordinateUpdateGramBound (ζ p) (numerator p.1) α γ a k (ε * (S.lam p.1 : ℝ) ^ 2) := by
   obtain ⟨c, size⟩ := eventually_frame_norm_le_scale S a
   set t := ∑ q, (a q : ℝ)
   set m := EffectiveMixedShimuraModelForm.mass2 R.n 1 (fun j => a (α, j)) - EffectiveMixedShimuraModelForm.mass2 R.n 1 fun j => a (γ, j)
-  have hEps3 : 0 < ε / 3 := by positivity
+  have hEpsThirdPos : 0 < ε / 3 := by positivity
   have cont : Tendsto (fun x : ℝ => 2 * k * (x * t * (2 * c + x * t))) (𝓝[>] 0) (𝓝 0) :=
     ((by fun_prop : Continuous fun x : ℝ => 2 * k * (x * t * (2 * c + x * t))).tendsto' 0 _ (by simp)).mono_left
       nhdsWithin_le_nhds
-  obtain ⟨x, small, hx⟩ := ((cont.eventually_le_const hEps3).and self_mem_nhdsWithin).exists
-  have transferCost := ((S.tendstoKappa.sub lim).const_mul m).comp R.tendsto_fst_primesFilter
-  rw [sub_self, mul_zero] at transferCost
-  filter_upwards [S.auxiliary_arithmetic_input α γ a k _ hNonzero ha hEps3, controlled_approx_of_same_point x hx, size, transferCost.eventually_le_const hEps3, TaggedLimits.eventually_lam_pos (S := S)]
-    with p to_combined_input controlled_approx_of_same_point size transferCost pos E N β χ s hE hN hβ hs
+  obtain ⟨x, small, hx⟩ := ((cont.eventually_le_const hEpsThirdPos).and self_mem_nhdsWithin).exists
+  have hLimit := ((S.tendstoKappa.sub lim).const_mul m).comp R.tendsto_fst_primesFilter
+  rw [sub_self, mul_zero] at hLimit
+  filter_upwards [S.auxiliary_arithmetic_input α γ a k _ hNonzero ha hEpsThirdPos, controlled_approx_of_same_point x hx, size, hLimit.eventually_le_const hEpsThirdPos, TaggedLimits.eventually_lam_pos (S := S)]
+    with p to_combined_input controlled_approx_of_same_point size hLimit pos E N β χ s hE hN hβ hs
   refine le_trans (sub_le_sub_left ?_ _) (coordinate_gram_bound_of_close hNonzero (fun E => controlled_approx_of_same_point E a) size to_combined_input E N β χ s hE hN hβ hs)
-  rw [Function.comp_apply, ← sub_div, ← mul_div_assoc, div_le_iff₀ (by positivity)] at transferCost
+  rw [Function.comp_apply, ← sub_div, ← mul_div_assoc, div_le_iff₀ (by positivity)] at hLimit
   nlinarith [mul_le_mul_of_nonneg_right small (sq_nonneg (S.lam p.1 : ℝ))]
 
 theorem single_frame_dist_is_little_o (controlled_approx_of_same_point : AsymptoticallyCloseFrames S ζ) {E : ∀ p : ℕ × Nat.Primes, Unit → SampleDomain → ZMod ((p.2 : ℕ) ^ R.n)}

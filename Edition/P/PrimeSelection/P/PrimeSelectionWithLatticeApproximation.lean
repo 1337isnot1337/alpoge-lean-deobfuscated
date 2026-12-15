@@ -47,7 +47,7 @@ theorem prime_approx_of_scale_hypotheses (K : ArithBounds.InfiniteDepthScaling.S
   have hN : K.NumericalBounds3 := hK.numerical_bounds
   obtain ⟨hExplicitBound, hlen, -⟩ := ArithBounds.InfiniteDepthScaling.rule_system_scale_bounds (K := K) (standing_assumptions_of_compatible hT) hQ
   have hm1 : 1 ≤ m := Nat.one_le_iff_ne_zero.2 fun h0 => by
-    have := hT.one_le_mul_N
+    have := hT.hOneLeMulN
     norm_num [h0] at this
   have hMLeQ : m ≤ K.Q :=
     hQ ▸ (Nat.le_self_pow three_ne_zero m).trans (Nat.le_mul_of_pos_left _ (by norm_num))

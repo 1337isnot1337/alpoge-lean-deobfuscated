@@ -44,9 +44,9 @@ variable {T T' : X → (R → O → W) → (Λ → W) → E}
 variable {ν : X → (R → O → W) → N}
 instance : NeZero z := ⟨by have := hz.out; omega⟩
 
-variable {basisMat : Type} [Fintype X] [Fintype X'] [Fintype R] [Fintype R'] [Fintype Λ] [Fintype Λ']
+variable {baseIndex4 : Type} [Fintype X] [Fintype X'] [Fintype R] [Fintype R'] [Fintype Λ] [Fintype Λ']
 
-variable {val : (basisMat → O → W) → E} {shareChannel : (basisMat ⊕ R → O → W) → (X → Λ → W) → E}
+variable {val : (baseIndex4 → O → W) → E} {shareChannel : (baseIndex4 ⊕ R → O → W) → (X → Λ → W) → E}
 
 end
 end FiniteConstructions

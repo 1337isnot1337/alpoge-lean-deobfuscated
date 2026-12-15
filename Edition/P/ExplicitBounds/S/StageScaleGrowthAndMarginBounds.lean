@@ -33,7 +33,7 @@ theorem defectDepth_le (hn : 0 < n) (l : PrimeDefects ι κ φ s) : defectDepth 
 
 end PrimeDefects
 
-section AuxiliaryParameterEstimates
+section PositiveDegree
 variable {k s : ℕ} (hk : 1 ≤ k)
 include hk
 
@@ -143,6 +143,6 @@ theorem stageMargin_gap {i j : ℕ} (h : i < j) (hj : j ≤ s) :
   unfold stageMargin
   linarith
 
-end AuxiliaryParameterEstimates
+end PositiveDegree
 
 end ArithBounds.PrimeDefectBounds

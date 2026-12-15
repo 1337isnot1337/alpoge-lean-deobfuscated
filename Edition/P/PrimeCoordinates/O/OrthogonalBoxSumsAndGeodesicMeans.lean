@@ -44,8 +44,8 @@ theorem partialBoxSum_box_const (o : n ⊞₂ n' = 0) (h : ∀ i, Orthogonal2 n 
   induction k with
   | zero => simp [partialBoxSum]
   | succ k ih =>
-    have admissibleMultiplicityFamilies := orthogonal_partialBoxSum o fun i (_ : i < k) => h i
-    rw [partialBoxSum, partialBoxSum, ih, Orthogonal2.box_box_comm2 (smul_box_eq_zero o k) o (admissibleMultiplicityFamilies.smul_left2 k) ((h k).smul_left2 k) admissibleMultiplicityFamilies (h k)
+    have hPrefix := orthogonal_partialBoxSum o fun i (_ : i < k) => h i
+    rw [partialBoxSum, partialBoxSum, ih, Orthogonal2.box_box_comm2 (smul_box_eq_zero o k) o (hPrefix.smul_left2 k) ((h k).smul_left2 k) hPrefix (h k)
       ((compatible_self_of_box_eq_zero o).smul k), Nat.cast_succ, ← smul_box_smul_same, one_smul]
 
 theorem geodesicMean_smul (c : ℝ≥0) (x : ℕ → X) (k : ℕ) : runningMean (fun i => c • x i) k = c • runningMean x k := by
@@ -60,7 +60,7 @@ theorem tendsto_geodesicMean_smul_box_const (o : n ⊞₂ n' = 0) (h : ∀ i, Or
   have mean : ∀ k, runningMean (fun i => x i ⊞₂ n) k = n ⊞₂ runningMean x k := fun k => by
     rw [inductiveMean_eq_inv_smul_sum, inductiveMean_eq_inv_smul_sum, ← partial_box_sum_eq_box_sum, ← partial_box_sum_eq_box_sum, partialBoxSum_box_const o h, smul_box, box_comm, smul_smul,
       Nat.cast_succ, inv_mul_cancel₀ (by positivity), one_smul]
-  have secondaryExponentRate : ∀ k, norm2 (runningMean x k) = √(C * (1 / (k + 1))) := fun k => by
+  have hNormFormula : ∀ k, norm2 (runningMean x k) = √(C * (1 / (k + 1))) := fun k => by
     have := hC (k + 1)
     rw [partial_box_sum_succ_eq_smul_mean, normOf_smul] at this
     push_cast at this
@@ -71,7 +71,7 @@ theorem tendsto_geodesicMean_smul_box_const (o : n ⊞₂ n' = 0) (h : ∀ i, Or
       nlinarith [Nat.cast_nonneg (α := ℝ) k]
   have lim : Tendsto (runningMean fun i => x i ⊞₂ n) atTop (𝓝 n) := by
     rw [tendsto_iff_dist_tendsto_zero]
-    simp only [mean, dist_comm _ n, dist_self_box, secondaryExponentRate]
+    simp only [mean, dist_comm _ n, dist_self_box, hNormFormula]
     simpa using (tendsto_one_div_add_atTop_nhds_zero_nat.const_mul C).sqrt
   simp only [funext (geodesicMean_smul c _)]
   exact (MetricCone.continuous_smul2.tendsto (c, n)).comp (tendsto_const_nhds.prodMk_nhds lim)

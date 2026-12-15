@@ -27,10 +27,10 @@ private theorem le_of_forall_one_sub_mul_le {a b D : ℝ} (h : ∀ t ∈ Set.Ioc
   simpa using this
 
 theorem IsUniformlyConvex.minimizer_add_dist_sq_le {K : Set X} (hK : isGeodesicConvex K) {f : X → ℝ} (hf : IsUniformlyConvex f) {p : X} (hp : p ∈ K)
-    (hMin2 : ∀ y ∈ K, f p ≤ f y) {y : X} (hy : y ∈ K) : f p + dist p y ^ 2 ≤ f y := by
+    (hBelowFind : ∀ y ∈ K, f p ≤ f y) {y : X} (hy : y ∈ K) : f p + dist p y ^ 2 ≤ f y := by
   refine le_of_forall_one_sub_mul_le fun t ht => ?_
   have ht' : t ∈ Set.Icc (0:ℝ) 1 := ⟨ht.1.le, ht.2⟩
-  have h := (hMin2 _ (hK p hp y hy t ht')).trans (hf p y t ht')
+  have h := (hBelowFind _ (hK p hp y hy t ht')).trans (hf p y t ht')
   refine le_of_mul_le_mul_left ?_ ht.1
   linarith
 
@@ -47,7 +47,7 @@ theorem IsUniformlyConvex.exists_minimizer {K : Set X} (hK : ClosedConvexSet K) 
   have hb : BddBelow (f '' K) := ⟨0, by rintro _ ⟨y, -, rfl⟩; exact h0 y⟩
   set m := sInf (f '' K) with hmDef
   have hm : ∀ y ∈ K, m ≤ f y := fun y hy => csInf_le hb ⟨y, hy, rfl⟩
-  set ε : ℕ → ℝ := fun n => 1 / ((n:ℝ) + 1) with hEpsDef
+  set ε : ℕ → ℝ := fun n => 1 / ((n:ℝ) + 1) with hEpsEq3
   have hε0 : ∀ n, 0 < ε n := fun n => Nat.one_div_pos_of_nat
   have hEpsTendsto : Tendsto ε atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
   have hEpsSqAnti : ∀ {N n : ℕ}, N ≤ n → ε n ^ 2 ≤ ε N ^ 2 := fun h =>
@@ -70,8 +70,8 @@ theorem IsUniformlyConvex.exists_minimizer {K : Set X} (hK : ClosedConvexSet K) 
 
 theorem IsUniformlyConvex.exists_strict_minimizer {K : Set X} (hK : ClosedConvexSet K) {f : X → ℝ} (hf : IsUniformlyConvex f)
     (hl : ∀ c, IsClosed {y | f y ≤ c}) (h0 : ∀ y, 0 ≤ f y) : ∃ p ∈ K, ∀ y ∈ K, f p + dist p y ^ 2 ≤ f y := by
-  obtain ⟨p, hp, hMin2⟩ := hf.exists_minimizer hK hl h0
-  exact ⟨p, hp, fun y hy => hf.minimizer_add_dist_sq_le hK.convex hp hMin2 hy⟩
+  obtain ⟨p, hp, hBelowFind⟩ := hf.exists_minimizer hK hl h0
+  exact ⟨p, hp, fun y hy => hf.minimizer_add_dist_sq_le hK.convex hp hBelowFind hy⟩
 
 theorem exists_projection (K : Set X) (x : X) : ∃ p : X, ClosedConvexSet K →
     p ∈ K ∧ ∀ y ∈ K, dist x p ^ 2 + dist p y ^ 2 ≤ dist x y ^ 2 := by

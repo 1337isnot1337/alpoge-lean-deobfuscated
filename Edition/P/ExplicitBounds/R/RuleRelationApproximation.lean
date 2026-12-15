@@ -130,7 +130,7 @@ private theorem AlmostSuperadditive.rel_eval_approx_of_mem {T : ArithmeticCore.R
     (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ) (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^
         T.n))
     (y' : T.V → T.ι → ℤ) (hy' : ∀ l, ((y' T.o l : ℤ) : ZMod (p ^ T.n)) = 0)
-    (hReductionBound : L.approximates T (certificateList T s) ζ σ E
+    (hConstraintBound2 : L.approximates T (certificateList T s) ζ σ E
         (fun v l => ((y' v l : ℤ) : ZMod (p ^ T.n))))
     (b b' : Bool) (u u' : LatticeExpression (ArithmeticCore.Constraint T.ι T.V)) (h₁ : scaleTagged T s b u ∈ certificateList T s)
     (h₂ : scaleTagged T s b u ⊓ scaleTagged T s b' u' ∈ certificateList T s) :
@@ -141,7 +141,7 @@ private theorem AlmostSuperadditive.rel_eval_approx_of_mem {T : ArithmeticCore.R
       hε
   rw [evalExpr_eq_eval_mapped_lift T s p W ζ σ E y' hy' b u,
     evalExpr_eq_eval_mapped_lift T s p W ζ σ E y' hy' b' u', two_mul]
-  exact abs_rel_sub_le _ _ _ _ _ _ ((hReductionBound _ h₁).trans (hWeightMulLe _ h₁)) ((hReductionBound _ h₂).trans (hWeightMulLe _ h₂))
+  exact abs_rel_sub_le _ _ _ _ _ _ ((hConstraintBound2 _ h₁).trans (hWeightMulLe _ h₁)) ((hConstraintBound2 _ h₂).trans (hWeightMulLe _ h₂))
 
 theorem AlmostSuperadditive.rule_rel_approx_bounds {T : ArithmeticCore.RuleSystem} {s : InfiniteDepthScaling} {m : ℕ}
     {dp : T.V → T.ι → ℝ} {w : ℕ} {ε : ℝ} (L : AlmostSuperadditive T s m dp w ε) (h : StandingAssumptions T s m)
@@ -149,7 +149,7 @@ theorem AlmostSuperadditive.rule_rel_approx_bounds {T : ArithmeticCore.RuleSyste
     (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W T.n) (σ : ℝ) (E : G.IsPlaneNorm T.dep → PrimeCoordinates.SampleDomain → ZMod (p ^
         T.n))
     (y' : T.V → T.ι → ℤ) (hy' : ∀ l, ((y' T.o l : ℤ) : ZMod (p ^ T.n)) = 0)
-    (hReductionBound : L.approximates T (certificateList T s) ζ σ E
+    (hConstraintBound2 : L.approximates T (certificateList T s) ζ σ E
         (fun v l => ((y' v l : ℤ) : ZMod (p ^ T.n))))
     (r : ArithmeticCore.Rule2 T.ι T.V) (hr : r ∈ T.rules) :
     |ValuedLattice.rel (L.evalScaled T true r.S) (L.evalScaled T false (r.K T.o)) -
@@ -161,7 +161,7 @@ theorem AlmostSuperadditive.rule_rel_approx_bounds {T : ArithmeticCore.RuleSyste
           ValuedLattice.rel (G.evalConstraintExpr s ζ E σ y' r.S) (G.evalConstraintExpr s ζ E σ y' (.atom (.t r.z {f.ϖ} r.θ)))| ≤
           2 * (w * ε) := by
   have hmem := (rule_expression_bounds T s m h).2.2 r hr
-  have key := L.rel_eval_approx_of_mem h hε hw ζ σ E y' hy' hReductionBound
+  have key := L.rel_eval_approx_of_mem h hε hw ζ σ E y' hy' hConstraintBound2
   exact ⟨key _ _ _ _ hmem.1 hmem.2.1, fun f hf =>
     ⟨key _ _ _ _ hmem.1 (hmem.2.2 f hf).1, key _ _ _ _ hmem.1 (hmem.2.2 f hf).2⟩⟩
 

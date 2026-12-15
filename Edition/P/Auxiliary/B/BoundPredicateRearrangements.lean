@@ -61,12 +61,12 @@ theorem localDefect_le_rearrangeSum (X : A.M.Sub (ι ⊕ κ)) (Y : A.M.Sub μ) (
     all_goals simp [projLeft]
 
 theorem hasBound_sum_triple {X : A.M.Sub (ι ⊕ κ)} {Y : A.M.Sub μ} {Z : A.M.Sub ν} (hX : A.Generated X) (hY : A.Generated Y)
-    (hDataZ : A.Generated Z) (hopen : A.HasConeLowerBound (blockSum2 (flat X) Z) α s') (hOpenXY : A.HasConeLowerBound (blockSum2 (sharp_inequalities_and_all_degrees X) Y) α s) :
+    (hDataZ : A.Generated Z) (hopen : A.HasConeLowerBound (blockSum2 (flat X) Z) α s') (hConeLowerBound : A.HasConeLowerBound (blockSum2 (sharp_inequalities_and_all_degrees X) Y) α s) :
     A.HasConeLowerBound (blockSum2 X (blockSum2 Y Z)) α (s + s' + A.tau2 (projLeft ι κ) X) := by
   rw [← flat_rearrangeSum X Y Z] at hopen
-  rw [← projection_rearrangeSum X Y Z] at hOpenXY
+  rw [← projection_rearrangeSum X Y Z] at hConeLowerBound
   have hw : A.Generated (rearrangeSum X Y Z) := generated_map _ (generated_direct_sum hX (generated_direct_sum hY hDataZ))
-  refine (EquivariantBasisChanges.symm ⟨_, rfl⟩).has_bound ((hopen.of_flat_and_projection hOpenXY).mono ?_)
+  refine (EquivariantBasisChanges.symm ⟨_, rfl⟩).has_bound ((hopen.of_flat_and_projection hConeLowerBound).mono ?_)
   rw [tau_eq_toReal_extendedTau (matrix_cost_ne_top_of_generated _ hX)]
   gcongr
   · exact matrix_cost_ne_top_of_generated _ hw

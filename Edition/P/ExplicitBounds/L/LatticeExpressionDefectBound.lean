@@ -154,7 +154,7 @@ theorem eval_stage_generated_and_bounds (h : K.NumericalBounds3) (hs : DepthWeig
 
 theorem eval_defect_le_gram_add_err (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (ω : ι → ℝ≥0)
     (p : A.X a.q) (x : LatticeExpression (G.StageDatum dep (ι → ℤ))) (hω : ∀ l, ω l ≤ 1) (hp : (A.pl a.q).volume3 p = 0)
-    (hRay : supportsWeight K a.q a.Λ a.frame ω p) (hx : x.everyAtom a.admissibleStage) (hw : atomCount x ≤ K.Q) :
+    (hEstimate40 : supportsWeight K a.q a.Λ a.frame ω p) (hx : x.everyAtom a.admissibleStage) (hw : atomCount x ≤ K.Q) :
     LocalDegreeBounds.adjustedDegree3 d a.q p (x.eval V.stageSubobject) ≤
       K.J * pairing2 (Filtration2.indicator2 (x.eval V.stageSubobject)).center2 (V.rep 0 fun β => ω (G.SignedDigitExpansion.slot β)).center2 +
         K.levelLambdaDivPow 3 * K.J := by
@@ -169,10 +169,10 @@ theorem eval_defect_le_gram_add_err (h : K.NumericalBounds3) (hs : DepthWeightBo
   have hYFiniteInf : K.level.IsBoundedFiniteIntegerStep y := (hrp.1.to_test_filtration h hQ).low h
   have hind := ScaleParameters.test_indicator_and_box_sum h k evalTerm hHomogeneous hkSpec hrp.1
   have hIndicatorFiniteInf : K.level.IsBoundedFiniteIntegerStep ((k : ℝ≥0) • Filtration2.indicator2 T) := hind.1.low h
-  obtain ⟨hdist, hb⟩ := hRay y (hrp.mono h (h.scaled_lambda_antitone (by norm_num)) (by norm_num) hQ)
+  obtain ⟨hdist, hb⟩ := hEstimate40 y (hrp.mono h (h.scaled_lambda_antitone (by norm_num)) (by norm_num) hQ)
   obtain ⟨-, -, -, -, -, -, -, -, -, hAuxEstimate, -, -, hMono, -⟩ :=
     Symmetrization.symmetrization_laws_hold coupling_laws_hold height_prime_laws_hold TowerApproximation2.general_approximation_statements
-  have hπ : 0 ≤ K.π := h.hProb2.1.le
+  have hπ : 0 ≤ K.π := h.pi_lower_bounds.1.le
   have hμ := h.mu_nonneg
   have hMonoY := hMono K.level a.frame y _ _ _ (K.levelLambdaDivPow 60) (10 * K.π) K.μ (hrp.to_frame_control h) le_rfl
     (by push_cast; linarith) (by simp)
@@ -181,30 +181,30 @@ theorem eval_defect_le_gram_add_err (h : K.NumericalBounds3) (hs : DepthWeightBo
   have hm : K.μ + (K.Q : ℝ) ^ 9 * K.μ + K.level.degreeErrorBudget ≤ (K.Q : ℝ) ^ 10 * K.μ := by
     have h₁ := mul_le_mul_of_nonneg_right (h.hundred_mul_q_pow_le_real (show 9 < 10 by norm_num)) hμ
     have h₂ := mul_le_mul_of_nonneg_right (h.one_le_q_pow_real 9) hμ
-    linarith [h.levelBounds3.2.1]
+    linarith [h.budgetBounds.2.1]
   have hMonoScaledMu := hMono K.level a.frame _ _ _ _ _ (10 * K.π) ((K.Q : ℝ) ^ 10 * K.μ)
     (hAuxEstimate K.level a.frame y _ _ _ _ _ _ hMonoY hMonoScaledK hYFiniteInf hIndicatorFiniteInf) le_rfl le_rfl hm
   have htop := a.top _ _ hind.2
     (add_nonneg (add_nonneg (h.scaled_lambda_pos 60).le (by positivity)) (Real.sqrt_nonneg _)) hMonoScaledMu
-  have hkLeAbsSum : k ≤ K.level.absSum :=
+  have hkLeAbsSum : k ≤ K.level.quarterRootScale :=
     hkSpec.trans ((Nat.le_mul_of_pos_left _ (h.one_le_q_pow_nat 60)).trans h.low.1)
-  have hBoxEstimate := scaled_defect_le_gram_bound d K.level.hA8.box K.level.hOneLeFloor hkLeAbsSum hfin hYFiniteInf.2.1
+  have hBoxEstimate := scaled_defect_le_gram_bound d K.level.hScaleBound29.box K.level.hOneLeFloor hkLeAbsSum hfin hYFiniteInf.2.1
       evalTerm a.volume3 hp
     h.j_pos.le (h.scaled_lambda_pos 10).le hdist (hb y) htop hRepBound
-  have hC : K.level.scaleParameter2 * (K.level.absSum : ℝ) * Real.log (2 * K.level.absSum) ≤
+  have hC : K.level.degreeEstimateConstant * (K.level.quarterRootScale : ℝ) * Real.log (2 * K.level.quarterRootScale) ≤
       K.J * (1 / (K.Q : ℝ) ^ 60) := by
-    have hR : (1 : ℝ) ≤ K.level.absSum := by exact_mod_cast K.level.hOneLeFloor
-    have hLogTwoAbsSumLe : Real.log (2 * K.level.absSum) ≤ 2 * K.level.absSum :=
+    have hR : (1 : ℝ) ≤ K.level.quarterRootScale := by exact_mod_cast K.level.hOneLeFloor
+    have hLogTwoAbsSumLe : Real.log (2 * K.level.quarterRootScale) ≤ 2 * K.level.quarterRootScale :=
       (Real.log_le_sub_one_of_pos (by positivity)).trans (by linarith)
-    calc K.level.scaleParameter2 * (K.level.absSum : ℝ) * Real.log (2 * K.level.absSum)
-        ≤ K.level.scaleParameter2 * K.level.absSum * (2 * K.level.absSum) :=
-          mul_le_mul_of_nonneg_left hLogTwoAbsSumLe (mul_nonneg K.level.hA8.nonneg (by linarith))
-      _ = 2 * K.level.scaleParameter2 * (K.level.absSum : ℝ) ^ 2 := by ring
+    calc K.level.degreeEstimateConstant * (K.level.quarterRootScale : ℝ) * Real.log (2 * K.level.quarterRootScale)
+        ≤ K.level.degreeEstimateConstant * K.level.quarterRootScale * (2 * K.level.quarterRootScale) :=
+          mul_le_mul_of_nonneg_left hLogTwoAbsSumLe (mul_nonneg K.level.hScaleBound29.nonneg (by linarith))
+      _ = 2 * K.level.degreeEstimateConstant * (K.level.quarterRootScale : ℝ) ^ 2 := by ring
       _ ≤ K.J / (K.Q : ℝ) ^ 60 := h.exponent_le_vanishing_bound
       _ = _ := by ring
   have hs := mul_le_mul_of_nonneg_left (eval_defect_error_terms_le h k _ _ hk₁ hk₂ hnx
     (normFromZero_centered_add_smul_le y T k)) h.j_pos.le
-  have hSqrtEqStepError : √(8 * (K.level.absSum : ℝ) * K.level.η) = K.level.stepApproximationError := rfl
+  have hSqrtEqStepError : √(8 * (K.level.quarterRootScale : ℝ) * K.level.η) = K.level.stepApproximationError := rfl
   rw [hSqrtEqStepError] at hBoxEstimate
   refine le_of_mul_le_mul_left ?_ (Nat.cast_pos.2 hk₀ : (0 : ℝ) < k)
   linarith

@@ -27,18 +27,18 @@ def tagCoordMap (t : Fin j → F) : ComplexSubfield (Fin j ⊕ CodeBit) Kv → F
   Sum.elim (Sum.elim (fun b => .inr (.inl (.inl b))) (Sum.elim (fun s => .inl (t s)) fun k => .inr (.inl (.inr k))))
     fun v => .inr (.inr v)
 
-lemma prod_pairConsistency_regroup [Fintype Q] [Fintype B] (centeredExponent : Q → B) (tg : Q → Fin j → F) (pl : Q → J → J')
-    (h1 : ∀ q q', centeredExponent q = centeredExponent q' → tg q = tg q' → q = q') (h2 : ∀ q, (pl q).Injective)
+lemma prod_pairConsistency_regroup [Fintype Q] [Fintype B] (blockMap : Q → B) (tg : Q → Fin j → F) (pl : Q → J → J')
+    (h1 : ∀ q q', blockMap q = blockMap q' → tg q = tg q' → q = q') (h2 : ∀ q, (pl q).Injective)
     (z : Q × J × ComplexSubfield CodeBit Kv → F) (z' : B × J' × ComplexSubfield (Fin j ⊕ CodeBit) Kv → F)
-    (hz : ∀ q i c, z' (centeredExponent q, pl q i, c) = (tagCoordMap (tg q) c).elim id fun c => z (q, i, c))
-    (h0 : ∀ b i', z' (b, i', act2) = 1 → ∃ q i, centeredExponent q = b ∧ pl q i = i') :
+    (hz : ∀ q i c, z' (blockMap q, pl q i, c) = (tagCoordMap (tg q) c).elim id fun c => z (q, i, c))
+    (h0 : ∀ b i', z' (b, i', act2) = 1 → ∃ q i, blockMap q = b ∧ pl q i = i') :
     ∏ b, pairConsistencyIndicator (fun p => z' (b, p)) = ∏ q, pairConsistencyIndicator fun p => z (q, p) := by
-  rw [← Fintype.prod_fiberwise centeredExponent]
+  rw [← Fintype.prod_fiberwise blockMap]
   refine prod_congr rfl fun b _ => ?_
-  have hz' : ∀ (q : {q // centeredExponent q = b}) i c,
+  have hz' : ∀ (q : {q // blockMap q = b}) i c,
       z' (b, pl q i, c) = (tagCoordMap (tg q) c).elim id fun c => z (q, i, c) := by
     rintro ⟨q, rfl⟩; exact hz q
-  refine pair_indicator_eq_prod_of_embedding (I := fun _ => J) (fun q : {q // centeredExponent q = b} => fun p => z (q, p)) _ (fun q => pl q)
+  refine pair_indicator_eq_prod_of_embedding (I := fun _ => J) (fun q : {q // blockMap q = b} => fun p => z (q, p)) _ (fun q => pl q)
     (fun i' m => ?_) fun q i _ => ⟨fun _ => hz' .., fun _ => hz' .., fun q' i' m => ?_,
       fun i' _ => ⟨fun e => h2 _ e, ?_⟩⟩
   · obtain ⟨q, i, rfl, rfl⟩ := h0 b i' m

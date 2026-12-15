@@ -3,6 +3,7 @@ import RationalAbc.Cutoff
 import RationalAbc.LogGap
 import RationalAbc.PrimeSelection
 import RationalAbc.Auxiliary
+import RationalAbc.Elimination.Support
 import RationalAbc.Elimination.PolynomialDependence
 
 /-!

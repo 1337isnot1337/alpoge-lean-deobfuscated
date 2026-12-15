@@ -43,9 +43,9 @@ theorem nondegenerate_pair_add_left {Γ : Type} [Fintype Γ] [AddCommGroup Γ] {
   have sh := Indep.shearMatrix u i fun z => Equiv.addRight z
   nondegenerate_pair_iff.2 ⟨sh.1, u', sh.2⟩
 
-variable [W.IsDense] {d : ℕ} {Ξ stepLevel : W.M.F}
-theorem PairingBoxLowerBound.cancels_digitwise_sum_partition (R : PairingBoxLowerBound W j d Ξ stepLevel) {a b : ℕ} (ha : a < d) (hb : b < d) (hab : a ≠ b) :
-    Filtration2.CancelsOnSteps Ξ stepLevel (partitionValue W (bracket2 1 1 (inputCoord p j a) (inputCoord p j b))) := by
+variable [W.IsDense] {d : ℕ} {Ξ targetFiltration : W.M.F}
+theorem PairingBoxLowerBound.cancels_digitwise_sum_partition (R : PairingBoxLowerBound W j d Ξ targetFiltration) {a b : ℕ} (ha : a < d) (hb : b < d) (hab : a ≠ b) :
+    Filtration2.CancelsOnSteps Ξ targetFiltration (partitionValue W (bracket2 1 1 (inputCoord p j a) (inputCoord p j b))) := by
   obtain ⟨D⟩ := exists_pow_two_decay_bound (W := W)
   have u := (nondegenerate_pair_iff.1 (nondegenerate_combo_pair one_ne_zero 1 (generalPosition_pair (p := p) (j := j) hab).exists_uniform_multiplier_of_lifts)).1
   rw [← weighted_digit_sum_one (D := D) u]
@@ -54,11 +54,11 @@ theorem PairingBoxLowerBound.cancels_digitwise_sum_partition (R : PairingBoxLowe
   exact congrArg₂ (fun x y => 1 * x + 1 * y) (congrFun e ⟨a, ha⟩) (congrFun e ⟨b, hb⟩)
 
 omit [W.IsDense] in
-theorem PairingBoxLowerBound.cancels_weighted_digit_sum (R : PairingBoxLowerBound W j d Ξ stepLevel) (D : WeightedSupportSystem W) {γ : ℕ → ℝ → ℝ≥0} (hγ : ∀ i, isAdmissibleWeight p (γ i)) {a : ℕ}
-    (ha : a < d) : Filtration2.CancelsOnSteps Ξ stepLevel (weighted_digit_sum_mem D (j + 1) γ (inputCoord p j a)) :=
+theorem PairingBoxLowerBound.cancels_weighted_digit_sum (R : PairingBoxLowerBound W j d Ξ targetFiltration) (D : WeightedSupportSystem W) {γ : ℕ → ℝ → ℝ≥0} (hγ : ∀ i, isAdmissibleWeight p (γ i)) {a : ℕ}
+    (ha : a < d) : Filtration2.CancelsOnSteps Ξ targetFiltration (weighted_digit_sum_mem D (j + 1) γ (inputCoord p j a)) :=
   R.slotCompression D γ hγ _ (generalPosition_inputCoord a).exists_uniform_multiplier_of_lifts fun _ _ _ _ e => congrFun e ⟨a, ha⟩
 
-theorem PairingBoxLowerBound.controlledApprox_add_digitwise (R : PairingBoxLowerBound W j d Ξ stepLevel) (hp : 3 ≤ p) {a b : ℕ} (ha : a < d) (hb : b < d) (hab : a ≠ b) :
+theorem PairingBoxLowerBound.controlledApprox_add_digitwise (R : PairingBoxLowerBound W j d Ξ targetFiltration) (hp : 3 ≤ p) {a b : ℕ} (ha : a < d) (hb : b < d) (hab : a ≠ b) :
     ControlledApprox Ξ (partitionValue W fun ω => inputCoord p j a ω + inputCoord p j b ω) (partitionValue W (bracket2 1 1 (inputCoord p j a) (inputCoord p j b))) := by
   have g := generalPosition_pair (p := p) (j := j) hab
   have on : ∀ {Z : SampleDomain → ZMod (p ^ (j + 1))}, determinedBy Z (digitCoordPair p j a b) → SupportedOn (pairIndexSet p j a b) (partitionValue W Z) := fun f =>
@@ -67,10 +67,10 @@ theorem PairingBoxLowerBound.controlledApprox_add_digitwise (R : PairingBoxLower
     (on (determined_comp (digitCoordPair p j a b) fun x => (digitsEquiv p _).symm (1 • digitsEquiv p _ x.1 + 1 • digitsEquiv p _ x.2)))).trans
     (controlled_sum_partition hp g.exists_uniform_multiplier_of_lifts)
 
-theorem PairingBoxLowerBound.controlledApprox_pair_and_cancels (R : PairingBoxLowerBound W j d Ξ stepLevel) (hp : 3 ≤ p) {m m' : ℕ} (hm : 2 ≤ m ∧ 2 ≤ m' ∧ m ≠ m') (hd : m < d ∧ m' < d)
-    {u b : W.M.F} (hu : Invariant2 (digitCoordPair p j 0 1) u) (hb : Invariant2 (digitCoordPair p j 0 1) b) (hFirstCoord2 : Filtration2.CancelsOnSteps Ξ stepLevel b)
+theorem PairingBoxLowerBound.controlledApprox_pair_and_cancels (R : PairingBoxLowerBound W j d Ξ targetFiltration) (hp : 3 ≤ p) {m m' : ℕ} (hm : 2 ≤ m ∧ 2 ≤ m' ∧ m ≠ m') (hd : m < d ∧ m' < d)
+    {u b : W.M.F} (hu : Invariant2 (digitCoordPair p j 0 1) u) (hb : Invariant2 (digitCoordPair p j 0 1) b) (hCancelB : Filtration2.CancelsOnSteps Ξ targetFiltration b)
     (controlled_approx_of_same_point : ControlledApprox (basePairPrefixSum W j) u b) (θ : ℝ≥0) :
-    ControlledApprox Ξ (u ⊞₂ θ • coordinatePairCorrection W j m m') (b ⊞₂ θ • digitPairCorrection W j m m') ∧ Filtration2.CancelsOnSteps Ξ stepLevel (b ⊞₂ θ • digitPairCorrection W j m m') := by
+    ControlledApprox Ξ (u ⊞₂ θ • coordinatePairCorrection W j m m') (b ⊞₂ θ • digitPairCorrection W j m m') ∧ Filtration2.CancelsOnSteps Ξ targetFiltration (b ⊞₂ θ • digitPairCorrection W j m m') := by
   have g₀ := generalPosition_pair (p := p) (j := j) zero_ne_one
   have g₁ := generalPosition_pair (p := p) (j := j) hm.2.2
   have hPairIndicesDisjoint : Disjoint (pairIndexSet p j 0 1) (pairIndexSet p j m m') := disjoint_pairIndexSet (by omega)
@@ -95,7 +95,7 @@ theorem PairingBoxLowerBound.controlledApprox_pair_and_cancels (R : PairingBoxLo
     refine partitionElement_eq_of_refines (fun ω ω' e => ?_) fun ω ω' e => ?_ <;> simpa [A', bracket2, digitInputVar] using e
   have k₀ := R.cancels_digitwise_sum_partition (a := 0) (by omega) hd.1 (by omega)
   have k₁ := R.cancels_digitwise_sum_partition (a := 1) (by omega) hd.2 (by omega)
-  have hSmulCancels : Filtration2.CancelsOnSteps Ξ stepLevel (θ • partitionValue W A') := cone.smul θ _ (hPartitionAdd ▸ cone.box _ k₀ _ k₁)
+  have hSmulCancels : Filtration2.CancelsOnSteps Ξ targetFiltration (θ • partitionValue W A') := cone.smul θ _ (hPartitionAdd ▸ cone.box _ k₀ _ k₁)
   have n746359 : ControlledApprox Ξ (partitionValue W A) (partitionValue W A') := by
     rw [hPartitionAdd, show partitionValue W A = _ from eA.1]
     exact (gram_le_and_approx_box_of_approx R.of_equiv2 k₀ k₁ (R.controlledApprox_add_digitwise hp (by omega) hd.1 (by omega)) (R.controlledApprox_add_digitwise hp (by omega) hd.2 (by omega))).2
@@ -103,7 +103,7 @@ theorem PairingBoxLowerBound.controlledApprox_pair_and_cancels (R : PairingBoxLo
   have nu : ControlledApprox Ξ u b := by
     rw [ControlledApprox, R.two 0 (by omega) 1 (by omega) zero_ne_one _ _ (g₀.supported_on_of_depends_on hu) (g₀.supported_on_of_depends_on hb)]
     exact controlled_approx_of_same_point
-  have n₁ : ControlledApprox Ξ (u ⊞₂ θ • partitionValue W A) (b ⊞₂ θ • partitionValue W A') := (gram_le_and_approx_box_of_approx R.of_equiv2 hFirstCoord2 hSmulCancels nu (controlled_smul n746359 θ)).2 (by
+  have n₁ : ControlledApprox Ξ (u ⊞₂ θ • partitionValue W A) (b ⊞₂ θ • partitionValue W A') := (gram_le_and_approx_box_of_approx R.of_equiv2 hCancelB hSmulCancels nu (controlled_smul n746359 θ)).2 (by
     rw [inner_smul_right2, inner_smul_right2, inner_comm, inner_comm u, gram_eq_zero_of_indep iA (polar_partitionElement hLeftNondegenerate2.1) (partitionElement_fixedByStabilizer hLeftNondegenerate2.1) hu,
       gram_eq_zero_of_indep hPairIndependence (polar_partitionElement hLeftNondegenerate.1) (partitionElement_fixedByStabilizer hLeftNondegenerate.1) hb])
   set B := SignedDigitExpansion.copySupport (pairIndexSet p j 0 1 ∪ pairIndexSet p j m m')
@@ -114,17 +114,17 @@ theorem PairingBoxLowerBound.controlledApprox_pair_and_cancels (R : PairingBoxLo
   have hOnB : B.On2 b := on_of_fixed g.is (hb.mono (fst_factors_through_pair _ _))
   have hOnPartitionA : B.On2 (partitionValue W A) := on_of_fixed g.is ((partitionElement_fixedByStabilizer hLeftNondegenerate2.1).mono hADetermined)
   have hOnPartition : B.On2 (partitionValue W A') := on_of_fixed g.is ((partitionElement_fixedByStabilizer hLeftNondegenerate.1).mono hAPrimeDetermined)
-  have hBCancels : Filtration2.CancelsOnSteps Ξ stepLevel (B.neg2 W) := by
+  have hBCancels : Filtration2.CancelsOnSteps Ξ targetFiltration (B.neg2 W) := by
     rw [copySupport_neg]
     exact R.neg _ (Finset.union_subset (pair_coords_subset_initial (by omega) (by omega)) (pair_coords_subset_initial hd.1 hd.2))
-  have kt : Filtration2.CancelsOnSteps Ξ stepLevel (B.top W) := by
+  have kt : Filtration2.CancelsOnSteps Ξ targetFiltration (B.top W) := by
     obtain ⟨D⟩ := exists_pow_two_decay_bound (W := W)
-    have hInputCoordCancels : ∀ a < d, Filtration2.CancelsOnSteps Ξ stepLevel (partitionValue W (inputCoord p j a)) := fun a ha =>
+    have hInputCoordCancels : ∀ a < d, Filtration2.CancelsOnSteps Ξ targetFiltration (partitionValue W (inputCoord p j a)) := fun a ha =>
       weighted_digit_sum_one (D := D) (generalPosition_inputCoord (p := p) (j := j) a).exists_uniform_multiplier_of_lifts ▸ R.cancels_weighted_digit_sum D (fun _ => isAdmissibleWeight.const 1) ha
     rw [g.is.top, (partitionElement_pair_of_indep (g₀.linear_independent_of_cover g₁ hPairIndicesDisjoint)).1, (partitionElement_pair_of_indep (nondegenerate_pair_iff.1 g₀.exists_uniform_multiplier_of_lifts).2.2).1,
       (partitionElement_pair_of_indep (nondegenerate_pair_iff.1 g₁.exists_uniform_multiplier_of_lifts).2.2).1]
     exact cone.box _ (cone.box _ (hInputCoordCancels 0 (by omega)) _ (hInputCoordCancels 1 (by omega))) _ (cone.box _ (hInputCoordCancels m hd.1) _ (hInputCoordCancels m' hd.2))
-  have k₂ := cone.box _ hFirstCoord2 _ hSmulCancels
+  have k₂ := cone.box _ hCancelB _ hSmulCancels
   rw [coordinatePairCorrection, digitPairCorrection, jointPartition, jointPartition, ← copySupport_neg, box_smul_assoc_of_on ou hOnPartitionA, box_smul_assoc_of_on hOnB hOnPartition]
   refine ⟨(gram_le_and_approx_box_of_approx R.of_equiv2 k₂ (cone.smul θ _ hBCancels) n₁ (controlled_refl _ _)).2 ?_, cone.box _ k₂ _ (cone.smul θ _ hBCancels)⟩
   have h₁ := gram_le_add_asymptotic_dist_mul_norm (x := u ⊞₂ θ • partitionValue W A) R.of_equiv2 k₂ kt
@@ -176,7 +176,7 @@ theorem model_integral_le_pow (D : WeightedSupportSystem W) (hp : 3 ≤ p) {γ �
       (weighted_digit_sum_add_split D (pos hγ) (pos hγ') (fun _ => isAdmissibleWeight.const θ) (fun _ => isAdmissibleWeight.const θ) g₀.exists_uniform_multiplier_of_lifts).2,
       one hγ u₀, one hγ' u₁]
   refine ⟨norm2 (vectorTimesRow (digitVectorSum D ((fun _ _ => θ) - γ)) (digitVectorSum D ((fun _ _ => θ) - γ')) (digitInputVar p j 0 1)) ^ 2, fun m N => ?_⟩
-  obtain ⟨Ξ, stepLevel, R⟩ := exists_pairing_box_lower_bound W j (2 * (m + N) + 4)
+  obtain ⟨Ξ, targetFiltration, R⟩ := exists_pairing_box_lower_bound W j (2 * (m + N) + 4)
   obtain ⟨b₁, b₂⟩ := data.transferMap (digit_input_general_position zero_ne_one) (J := fun i => pairIndexSet p j (2 * (m + i) + 2) (2 * (m + i) + 3))
     (fun i => digit_input_general_position (by omega)) (fun i => disjoint_pairIndexSet (by omega)) (fun i i' h => disjoint_pairIndexSet (by omega))
     (hInputVarXi.mono fun _ _ e => ((digitsEquiv p (j + 1)).prodCongr (digitsEquiv p (j + 1))).injective e) hip N

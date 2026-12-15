@@ -94,8 +94,8 @@ theorem derivation_X_mem_lowerSet (h0 : D (X (i, 0)) = 1)
 theorem derivation_X_succ_eq (h0 : D (X (i, 0)) = 1)
     (hrec : ∀ j, 1 ≤ j → ∑ l ∈ Finset.range (j + 1),
       (X (i, l) : MvPolynomial (V n) k) ^ (p ^ (j - l) - 1) * D (X (i, l)) = 0)
-    (j : ℕ) : ∃ hrZeroCond ∈ supported k (level2 i j),
-      D (X (i, j + 1)) = -((X (i, j) : MvPolynomial (V n) k) ^ (p - 1) * D (X (i, j))) + hrZeroCond := by
+    (j : ℕ) : ∃ hLowerPos ∈ supported k (level2 i j),
+      D (X (i, j + 1)) = -((X (i, j) : MvPolynomial (V n) k) ^ (p - 1) * D (X (i, j))) + hLowerPos := by
   refine ⟨-∑ l ∈ Finset.range j,
     (X (i, l) : MvPolynomial (V n) k) ^ (p ^ (j + 1 - l) - 1) * D (X (i, l)), ?_, ?_⟩
   · refine Subalgebra.neg_mem _ (Subalgebra.sum_mem _ fun l hl => ?_)
@@ -122,11 +122,11 @@ theorem D_mem_eliminationSpace (hNonzero : ∀ v : V n, v.1 ≠ i → D (X v) = 
 
 theorem eq_zero_of_mul_natCast_not_dvd {x : MvPolynomial (V n) k} {m : ℕ} (hm : ¬ p ∣ m)
     (h : x * (m : MvPolynomial (V n) k) = 0) : x = 0 := by
-  have hNeZero : (m : MvPolynomial (V n) k) ≠ 0 := by
+  have hMCastNeZero : (m : MvPolynomial (V n) k) ≠ 0 := by
     rw [← map_natCast (C : k →+* MvPolynomial (V n) k), Ne, C_eq_zero,
       CharP.cast_eq_zero_iff k p]
     exact hm
-  exact (mul_eq_zero.mp h).resolve_right hNeZero
+  exact (mul_eq_zero.mp h).resolve_right hMCastNeZero
 
 theorem derivation_triangular_induction (hNonzero : ∀ v : V n, v.1 ≠ i → D (X v) = 0) (h0 : D (X (i, 0)) = 1)
     (hrec : ∀ j, 1 ≤ j → ∑ l ∈ Finset.range (j + 1),
@@ -148,24 +148,24 @@ theorem derivation_triangular_induction (hNonzero : ∀ v : V n, v.1 ≠ i → D
   | succ j ih =>
     intro f b hf hb hbc hD
     have hWitness : ((i, j) : V n) ∉ level2 i j := by simp [level2]
-    have hLevelSet : level2 i (j + 1) \ {((i, j) : V n)} = level2 i j := by
+    have hEraseLastIndex : level2 i (j + 1) \ {((i, j) : V n)} = level2 i j := by
       ext ⟨a, c⟩
       by_cases ha : a = i
       · subst ha; simp [level2]; omega
       · simp [level2, ha]
     have hP : CoeffsIn (supported k (level2 i j)) (doubleLowerThreshold (i, j) f) := by
       have := isolateVar_coeffsIn (k := k) (v := ((i, j) : V n)) hf
-      rwa [hLevelSet] at this
+      rwa [hEraseLastIndex] at this
     have hB : CoeffsIn (supported k (level2 i j)) (doubleLowerThreshold (i, j) b) := by
       have := isolateVar_coeffsIn (k := k) (v := ((i, j) : V n)) hb
-      rwa [hLevelSet] at this
+      rwa [hEraseLastIndex] at this
     have hfP : f = (doubleLowerThreshold (i, j) f).eval (X (i, j)) := (eval_isolateVar _ f).symm
-    have hbBound : b = (doubleLowerThreshold (i, j) b).eval (X (i, j)) := (eval_isolateVar _ b).symm
-    set P := doubleLowerThreshold (k := k) ((i, j) : V n) f with hPEq
+    have hBEqEval : b = (doubleLowerThreshold (i, j) b).eval (X (i, j)) := (eval_isolateVar _ b).symm
+    set P := doubleLowerThreshold (k := k) ((i, j) : V n) f with hPDef
     set B := doubleLowerThreshold (k := k) ((i, j) : V n) b with hBDef
-    set powAct := D (X (i, j)) with hEqP
-    have hcj : powAct ∈ supported k (level2 i j) := derivation_X_mem_lowerSet i D h0 hrec j
-    obtain ⟨hrZeroCond, hr0, hc⟩ := derivation_X_succ_eq i D h0 hrec j
+    set derivX := D (X (i, j)) with hEqP
+    have hcj : derivX ∈ supported k (level2 i j) := derivation_X_mem_lowerSet i D h0 hrec j
+    obtain ⟨hLowerPos, hr0, hc⟩ := derivation_X_succ_eq i D h0 hrec j
     rw [← hEqP] at hc
     have hBc : ∀ r l, pderiv (i, l) (B.coeff r) = 0 := by
       intro r l
@@ -174,13 +174,13 @@ theorem derivation_triangular_induction (hNonzero : ∀ v : V n, v.1 ≠ i → D
       · have hne' : ((i, j) : V n) ≠ (i, l) := by
           intro h; simp at h; omega
         have h1 := derivation_eval_chain_rule (pderiv (i, l)) B (X (i, j))
-        rw [← hbBound, hbc l, pderiv_X, Pi.single_apply, if_neg hne', mul_zero, add_zero] at h1
+        rw [← hBEqEval, hbc l, pderiv_X, Pi.single_apply, if_neg hne', mul_zero, add_zero] at h1
         have h2 := eq_zero_of_eval_X_eq_zero hWitness (fun r => by rw [coeffDerivation_coeff]; exact pderiv_mem_lowerSet l (hB r)) h1.symm
         have h3 := Polynomial.ext_iff.mp h2 r
         rwa [coeffDerivation_coeff, Polynomial.coeff_zero] at h3
-    have hBMax : ∀ r, ¬ p ∣ r → B.coeff r = 0 := by
+    have hCoeffZeroOfNotDvd : ∀ r, ¬ p ∣ r → B.coeff r = 0 := by
       have h1 := derivation_eval_chain_rule (pderiv ((i, j) : V n)) B (X (i, j))
-      rw [← hbBound, hbc j, pderiv_X_self, mul_one] at h1
+      rw [← hBEqEval, hbc j, pderiv_X_self, mul_one] at h1
       have hdc : coeffDerivation (pderiv ((i, j) : V n)) B = 0 := by
         refine Polynomial.ext fun r => ?_; rw [coeffDerivation_coeff, Polynomial.coeff_zero]; exact pderiv_eq_zero_of_lowerSet (hB r) le_rfl
       rw [hdc, Polynomial.eval_zero, zero_add] at h1
@@ -193,26 +193,26 @@ theorem derivation_triangular_induction (hNonzero : ∀ v : V n, v.1 ≠ i → D
       have h3 := Polynomial.ext_iff.mp h2 r'
       rw [Polynomial.coeff_derivative, Polynomial.coeff_zero] at h3
       exact eq_zero_of_mul_natCast_not_dvd hr (by push_cast; exact h3)
-    have hQ : (coeffDerivation D P + Polynomial.C powAct * Polynomial.derivative P -
-        B * (Polynomial.C hrZeroCond - Polynomial.X ^ (p - 1) * Polynomial.C powAct)).eval (X (i, j)) = 0 := by
+    have hQ : (coeffDerivation D P + Polynomial.C derivX * Polynomial.derivative P -
+        B * (Polynomial.C hLowerPos - Polynomial.X ^ (p - 1) * Polynomial.C derivX)).eval (X (i, j)) = 0 := by
       have h1 := derivation_eval_chain_rule D P (X (i, j))
       rw [← hfP, ← hEqP] at h1
       simp only [Polynomial.eval_sub, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
         Polynomial.eval_pow, Polynomial.eval_X]
-      rw [← hbBound]
-      have h2 : D f = b * (-((X (i, j) : MvPolynomial (V n) k) ^ (p - 1) * powAct) + hrZeroCond) := by
+      rw [← hBEqEval]
+      have h2 : D f = b * (-((X (i, j) : MvPolynomial (V n) k) ^ (p - 1) * derivX) + hLowerPos) := by
         rw [hD, hc]
       rw [h1] at h2
       linear_combination h2
     have hSupp2 : CoeffsIn (supported k (level2 i j)) (coeffDerivation D P) := fun r => by
       rw [coeffDerivation_coeff]; exact D_mem_eliminationSpace i D hNonzero h0 hrec (hP r)
-    have hQNonneg := eq_zero_of_eval_X_eq_zero hWitness
+    have hCoeffRelation := eq_zero_of_eval_X_eq_zero hWitness
       ((hSupp2.add ((CoeffsIn.C hcj).mul hP.derivative2)).sub2
         (hB.mul ((CoeffsIn.C hr0).sub2 ((CoeffsIn.X_pow2 _).mul (CoeffsIn.C hcj))))) hQ
-    have hE : ∀ r, D (P.coeff r) + powAct * (P.coeff (r + 1) * ((r : MvPolynomial (V n) k) + 1)) -
-        (B.coeff r * hrZeroCond - (if p - 1 ≤ r then B.coeff (r - (p - 1)) else 0) * powAct) = 0 := by
+    have hE : ∀ r, D (P.coeff r) + derivX * (P.coeff (r + 1) * ((r : MvPolynomial (V n) k) + 1)) -
+        (B.coeff r * hLowerPos - (if p - 1 ≤ r then B.coeff (r - (p - 1)) else 0) * derivX) = 0 := by
       intro r
-      have h1 := Polynomial.ext_iff.mp hQNonneg r
+      have h1 := Polynomial.ext_iff.mp hCoeffRelation r
       rw [Polynomial.coeff_zero, Polynomial.coeff_sub, Polynomial.coeff_add, coeffDerivation_coeff,
         Polynomial.coeff_C_mul, Polynomial.coeff_derivative, mul_sub, Polynomial.coeff_sub,
         Polynomial.coeff_mul_C, ← mul_assoc B, Polynomial.coeff_mul_C,
@@ -234,16 +234,16 @@ theorem derivation_triangular_induction (hNonzero : ∀ v : V n, v.1 ≠ i → D
           have := (CharP.cast_eq_zero_iff (MvPolynomial (V n) k) p (p * m + (p - 1) + 1)).mpr
             ⟨m + 1, by rw [Nat.mul_succ]; omega⟩
           rwa [Nat.cast_succ] at this
-        rw [hBMax _ hnd, if_pos (by omega), show p * m + (p - 1) - (p - 1) = p * m by omega,
+        rw [hCoeffZeroOfNotDvd _ hnd, if_pos (by omega), show p * m + (p - 1) - (p - 1) = p * m by omega,
           hcast] at e
-        have hCoeff2 : D (P.coeff (p * m + (p - 1))) = (-B.coeff (p * m)) * powAct := by
+        have hDBlockCoeff : D (P.coeff (p * m + (p - 1))) = (-B.coeff (p * m)) * derivX := by
           linear_combination e
         have := ih _ _ (hP _) (Subalgebra.neg_mem _ (hB _))
-          (fun l => by rw [map_neg, hBc, neg_zero]) hCoeff2
+          (fun l => by rw [map_neg, hBc, neg_zero]) hDBlockCoeff
         exact neg_eq_zero.mp this.1
-      · exact hBMax r hr
-    have hNonneg6 : b = 0 := by rw [hbBound, hB0, Polynomial.eval_zero]
-    have hEPrime : ∀ r, D (P.coeff r) = (-(P.coeff (r + 1) * ((r : MvPolynomial (V n) k) + 1))) * powAct := by
+      · exact hCoeffZeroOfNotDvd r hr
+    have hBZero : b = 0 := by rw [hBEqEval, hB0, Polynomial.eval_zero]
+    have hDCoeffRecurrence : ∀ r, D (P.coeff r) = (-(P.coeff (r + 1) * ((r : MvPolynomial (V n) k) + 1))) * derivX := by
       intro r
       have e := hE r
       rw [hB0] at e
@@ -257,25 +257,25 @@ theorem derivation_triangular_induction (hNonzero : ∀ v : V n, v.1 ≠ i → D
         intro r hr
         have hz : P.coeff (r + 1) = 0 := Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)
         refine ⟨(ih _ 0 (hP r) (Subalgebra.zero_mem _) (fun l => map_zero _)
-          (by rw [hEPrime r, hz]; ring)).2, by rw [hz, zero_mul]⟩
-      | succ d hIH =>
+          (by rw [hDCoeffRecurrence r, hz]; ring)).2, by rw [hz, zero_mul]⟩
+      | succ d ihDegree =>
         intro r hr
-        have h1 := (hIH (r + 1) (by omega)).1
+        have h1 := (ihDegree (r + 1) (by omega)).1
         have := ih _ _ (hP r) (Subalgebra.neg_mem _ (Subalgebra.mul_mem _ (hP _)
           (Subalgebra.add_mem _ (Subalgebra.natCast_mem _ r) (Subalgebra.one_mem _))))
-          (fun l => by simp [h1 l]) (hEPrime r)
+          (fun l => by simp [h1 l]) (hDCoeffRecurrence r)
         exact ⟨this.2, neg_eq_zero.mp this.1⟩
-    refine ⟨hNonneg6, fun l => ?_⟩
+    refine ⟨hBZero, fun l => ?_⟩
     have h1 := derivation_eval_chain_rule (pderiv (i, l)) P (X (i, j))
     rw [← hfP] at h1
     rw [h1]
     have hdc : coeffDerivation (pderiv (i, l)) P = 0 := by
       refine Polynomial.ext fun r => ?_; rw [coeffDerivation_coeff, Polynomial.coeff_zero]
       exact (hconst P.natDegree r (by omega)).1 l
-    have hDerivative : Polynomial.derivative P = 0 := by
+    have hDerivativeZero : Polynomial.derivative P = 0 := by
       refine Polynomial.ext fun r => ?_; rw [Polynomial.coeff_derivative, Polynomial.coeff_zero]
       exact (hconst P.natDegree r (by omega)).2
-    rw [hdc, hDerivative]
+    rw [hdc, hDerivativeZero]
     simp
 
 end Main

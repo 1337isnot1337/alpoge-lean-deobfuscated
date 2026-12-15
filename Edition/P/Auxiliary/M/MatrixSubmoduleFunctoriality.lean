@@ -57,7 +57,7 @@ theorem hom_column_image (φ : M.Hom N) (q : Matrix μ ι ℚ) (U : ι → M.Sub
     φ.app μ (span2 q U) = span2 q (φ.app Unit ∘ U) := by
   unfold span2
   rw [map_finset_sup]
-  exact Finset.sup_congr rfl fun i _ => φ.mapCompat _ _
+  exact Finset.sup_congr rfl fun i _ => φ.mapComm _ _
 
 theorem hom_apply_row_constraints (φ : M.Hom N) (p : Matrix κ μ ℚ) (K : κ → M.Sub Unit) :
     φ.app μ (importedIteratedJumpAckermannBound p K) = importedIteratedJumpAckermannBound p (φ.app Unit ∘ K) := by

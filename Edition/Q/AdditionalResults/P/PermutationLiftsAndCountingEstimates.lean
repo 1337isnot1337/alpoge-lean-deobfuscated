@@ -16,10 +16,10 @@ set_option linter.unusedVariables false
 open Classical
 noncomputable section
 
-variable {D D' X X' Seed R Λ : Type} [Fintype D] [Fintype D'] [Fintype X] [Fintype X']
-  [Fintype Seed] [Fintype R] [Fintype Λ] {c c' nR nRPrime K K' : ℕ} {Ψ auxMap : ℝ}
+variable {D D' X X' LocalIndex R Λ : Type} [Fintype D] [Fintype D'] [Fintype X] [Fintype X']
+  [Fintype LocalIndex] [Fintype R] [Fintype Λ] {c c' nR largerRowBound K K' : ℕ} {Ψ leftMap : ℝ}
 
-variable {en : D → Bool → Seed → X}
+variable {en : D → Bool → LocalIndex → X}
 
 abbrev Control (z : ℕ) (Λ : Type) := ℕ × (Bool × Bool) × (Bool → Fin z → Λ)
 def Control.effectiveLength {z} (b : Control z Λ) : ℕ := if b.2.1.1 = b.2.1.2 then 0 else b.1

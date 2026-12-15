@@ -58,14 +58,14 @@ private theorem exists_point_combination_bound [DecidableEq σ] {Z : σ → Inte
     refine ⟨0, ?_, zero_reduction_rep.congr (controlled_approx_of_eventually_eq (both.mono fun p hp => (zeta_zero hp.1 hp.2).symm))⟩
     simpa using (S.D_smul_translate 0 0).le
   | add a b ha hb =>
-    obtain ⟨x, hx, hRep4⟩ := ha
+    obtain ⟨x, hx, hRealizesX⟩ := ha
     obtain ⟨y, hy, ry⟩ := hb
     refine ⟨x ⊞ y, (S.height_box_le_add x y).trans ((add_le_add hx hy).trans_eq ?_),
-      (hRep4.box ry).congr (controlled_approx_of_eventually_eq (both.mono fun p hp => (hp.1.add _ a b hp.2).symm))⟩
+      (hRealizesX.box ry).congr (controlled_approx_of_eventually_eq (both.mono fun p hp => (hp.1.add _ a b hp.2).symm))⟩
     simp only [Pi.add_apply, NNReal.coe_add, add_mul (a _ : ℝ), Finset.sum_add_distrib]
   | single q t =>
-    obtain ⟨x, hx, hRep4⟩ := S.exists_point_single_bound (h q.1) q.2
-    refine ⟨t • x, ?_, ((hRep4 _ (hE.comp (only q.1))).smul t).congr (controlled_approx_of_eventually_eq (both.mono fun p hp => ?_))⟩
+    obtain ⟨x, hx, hRealizesX⟩ := S.exists_point_single_bound (h q.1) q.2
+    refine ⟨t • x, ?_, ((hRealizesX _ (hE.comp (only q.1))).smul t).congr (controlled_approx_of_eventually_eq (both.mono fun p hp => ?_))⟩
     · rw [S.D_smul_translate, Finset.sum_eq_single q (fun r _ hr => by simp [hr]) (by simp), Pi.single_eq_same]
       exact mul_le_mul_of_nonneg_left hx t.coe_nonneg
     · rw [← zeta_single hp.1 hp.2 q 1, ← hp.1.smul _ t _ hp.2, ← Pi.single_smul, smul_eq_mul, mul_one]

@@ -48,7 +48,7 @@ theorem extended_isSubmoduleSystem : IsSubmoduleSystem S M.W fun ι => {A | A.re
   map_mem t A hA := by
     rw [Set.mem_ofPred_eq, restrictScalars_map M h]
     exact SubmoduleModel.map_endMatrixAction_mem _ ⟨_, hA⟩
-  comap_mem t B hB := by
+  closedUnderReindexing t B hB := by
     rw [Set.mem_ofPred_eq, restrictScalars_comap M h]
     exact SubmoduleModel.comap_endMatrixAction_mem _ ⟨_, hB⟩
 def extendedSubmoduleSystem : SubmoduleModel.{u} S := SubmoduleModel.of_dist_le2 M.W (fun ι => {A | A.restrictScalars R ∈ M.D ι}) (extended_isSubmoduleSystem M h)
@@ -88,7 +88,7 @@ end Over
 structure ScalarExtensionEquiv (M : FiniteRankModel.{u} R) (N : FiniteRankModel.{u} S) where
   app : ∀ (ι : Type) [Fintype ι], M.Sub ι ≃o N.Sub ι
   hDimPreserved : ∀ ι [Fintype ι] A, size2 (app ι A) = size2 A
-  mapCompat : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι R) A,
+  mapComm : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι R) A,
     app κ (A.map t) = (app ι A).map (t.map (algebraMap R S))
   comapComm : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι R) B,
     app ι (B.comap2 t) = (app κ B).comap2 (t.map (algebraMap R S))

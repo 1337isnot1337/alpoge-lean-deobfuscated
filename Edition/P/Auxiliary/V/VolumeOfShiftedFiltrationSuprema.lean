@@ -129,8 +129,8 @@ theorem exists_lub_volume_eq_integral (hA : ∀ b, T.isIntegralSaturated (A b)) 
   have lim := (aecover_Ioi (μ := volume) (tendsto_neg_atTop_atBot.comp
     (tendsto_natCast_atTop_atTop (R := ℝ)))).integral_tendsto_of_countably_generated int
   obtain ⟨n, hn, hGlbLe, hGlbTendsto⟩ := exists_glb_of_volume_tendsto hL hMAntitone (lim.congr fun k => (volume3 k).symm)
-  refine ⟨n, hn, ⟨T.baseLe ι hn, Set.forall_mem_range.2 fun b => hGlbLe.2 (Set.forall_mem_range.2 fun k => up k b),
-    fun B hB le => le_of_le_joinShiftedUnit (T.baseLe ι hn) hB fun k => (hGlbLe.1 ⟨k, rfl⟩).trans ((hM k).2 ?_)⟩, hGlbTendsto⟩
+  refine ⟨n, hn, ⟨T.closure3 ι hn, Set.forall_mem_range.2 fun b => hGlbLe.2 (Set.forall_mem_range.2 fun k => up k b),
+    fun B hB le => le_of_le_joinShiftedUnit (T.closure3 ι hn) hB fun k => (hGlbLe.1 ⟨k, rfl⟩).trans ((hM k).2 ?_)⟩, hGlbTendsto⟩
   rintro _ (rfl | hb)
   exacts [le_sup_right, le_sup_of_le_left (le _ hb)]
 

@@ -252,39 +252,39 @@ theorem add_coeff_sub_mem_of_low_mem (A : Subring S) (j : ℕ) (ha : ∀ l < j, 
     (a + b).coeff j - a.coeff j - b.coeff j ∈ A := by
   classical
   let P : ℕ → Prop := fun l => l < j
-  have selectionMatrix : ∀ (Q : ℕ → Prop) [DecidablePred Q] (x : WittVector p S) (l : ℕ),
+  have hWittCoeffAux : ∀ (Q : ℕ → Prop) [DecidablePred Q] (x : WittVector p S) (l : ℕ),
       (WittVector.select Q x).coeff l = if Q l then x.coeff l else 0 := by
     intro Q _ x l; simp [WittVector.select]
   set c := WittVector.select P a + WittVector.select P b with hc
-  have hMemA : ∀ l, c.coeff l ∈ A := by
+  have hCoeffMemA : ∀ l, c.coeff l ∈ A := by
     have : c ∈ wittSubring A := by
       refine add_mem (mem_wittSubring_iff.2 fun l => ?_) (mem_wittSubring_iff.2 fun l => ?_) <;>
-      · rw [selectionMatrix]; split_ifs with h
+      · rw [hWittCoeffAux]; split_ifs with h
         · first | exact ha l h | exact hb l h
         · exact zero_mem _
     exact mem_wittSubring_iff.1 this
   set a2 := WittVector.select (fun i => ¬P i) a
-  set b2 := WittVector.select (fun i => ¬P i) b
+  set bRest := WittVector.select (fun i => ¬P i) b
   set c2 := WittVector.select (fun i => ¬P i) c
   have hi : ∀ (x : WittVector p S), ∀ l < j, (WittVector.select (fun i => ¬P i) x).coeff l = 0 := by
-    intro x l hl; rw [selectionMatrix]; simp [P, hl]
-  have e : a + b = WittVector.select P c + (c2 + (a2 + b2)) := by
-    have hFactorEq2 : WittVector.select P a + a2 = a := WittVector.select_add_select_not P a
-    have hIdentity5 : WittVector.select P b + b2 = b := WittVector.select_add_select_not P b
+    intro x l hl; rw [hWittCoeffAux]; simp [P, hl]
+  have e : a + b = WittVector.select P c + (c2 + (a2 + bRest)) := by
+    have haSplit : WittVector.select P a + a2 = a := WittVector.select_add_select_not P a
+    have hbSplit : WittVector.select P b + bRest = b := WittVector.select_add_select_not P b
     rw [← add_assoc, WittVector.select_add_select_not, hc]
-    linear_combination -hFactorEq2 - hIdentity5
+    linear_combination -haSplit - hbSplit
   have hab := EquivariantBasisChanges.add_coeff_of_low_zero (hi a) (hi b)
   have hcab := EquivariantBasisChanges.add_coeff_of_low_zero (x := c2) (hi c) hab.1
   rw [e, WittVector.coeff_add_of_disjoint j, hcab.2, hab.2]
-  · rw [selectionMatrix, if_neg (lt_irrefl j)]
-    have h1 : c2.coeff j = c.coeff j := by rw [selectionMatrix]; simp [P]
-    have h2 : a2.coeff j = a.coeff j := by rw [selectionMatrix]; simp [P]
-    have h3 : b2.coeff j = b.coeff j := by rw [selectionMatrix]; simp [P]
+  · rw [hWittCoeffAux, if_neg (lt_irrefl j)]
+    have h1 : c2.coeff j = c.coeff j := by rw [hWittCoeffAux]; simp [P]
+    have h2 : a2.coeff j = a.coeff j := by rw [hWittCoeffAux]; simp [P]
+    have h3 : bRest.coeff j = b.coeff j := by rw [hWittCoeffAux]; simp [P]
     rw [h1, h2, h3]
-    convert hMemA j using 1; ring
+    convert hCoeffMemA j using 1; ring
   · intro l
     by_cases hl : l < j
     · exact Or.inr (hcab.1 l hl)
-    · left; rw [selectionMatrix, if_neg hl]
+    · left; rw [hWittCoeffAux, if_neg hl]
 
 end WittAuxiliary

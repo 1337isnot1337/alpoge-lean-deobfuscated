@@ -57,7 +57,7 @@ variable {M : StrictMeasuredSystem.{0} ℚ} {σ : Type} [Fintype σ]
 structure ExponentialLayerData (K : M.toSubmoduleModel.Sub σ) (S : ℝ → ℝ → M.toSubmoduleModel.Sub σ) (P : ℝ → M.toSubmoduleModel.Sub σ) (f : ℝ → ℝ) : Prop where
   bot_le : ∀ β c, K ≤ S β c
   mono : ∀ {β β' c c'}, β' ≤ β → c ≤ c' → S β c ≤ S β' c'
-  hMono5 : Monotone P
+  mono11 : Monotone P
   le : ∀ β c, S β c ≤ P c
   anti : Antitone f
   nonneg : ∀ β, 0 ≤ f β
@@ -97,7 +97,7 @@ theorem exists_submodule_ge_scaled_integral (ha : 0 < a) {V : M.toSubmoduleModel
     have e : p + (n + 1 : ℕ) * δ = q + δ := by push_cast; ring
     have hc : a * (q - δ) ≤ a * q := mul_le_mul_of_nonneg_left (sub_le_self _ hδ) ha.le
     rw [e, add_sub_cancel_right]
-    refine ⟨T ⊔ S q (a * q), le_sup_right, sup_le (h₂.trans (h.hMono5 hc)) (h.le _ _), sup_le h₃ (hV _), ?_⟩
+    refine ⟨T ⊔ S q (a * q), le_sup_right, sup_le (h₂.trans (h.mono11 hc)) (h.le _ _), sup_le h₃ (hV _), ?_⟩
     rw [h.rel_sup_layer_eq (sub_le_self _ hδ) hc h₁ h₂, ← intervalIntegral.integral_add_adjacent_intervals
       (intervalIntegrable_exp_mul_antitone h.anti a p q) (intervalIntegrable_exp_mul_antitone h.anti a q (q + δ)), mul_add, add_comm]
     refine ENNReal.ofReal_add_le.trans (add_le_add (ENNReal.ofReal_le_ofReal ?_) h₄)
@@ -145,7 +145,7 @@ theorem rel_sup_le_integral_Iic (ha : 0 < a) (hi : Integrable fun β => a * Real
     have hb' : b' ≤ b := hb b' (Finset.mem_insert_self _ _)
     have low : (B.sup fun β => S β (a * β)) ⊔ S b' (a * b') ≤ P (a * b') :=
       sup_le (Finset.sup_le fun β hβ => (h.le _ _).trans
-        (h.hMono5 (mul_le_mul_of_nonneg_left (hB β hβ).le ha.le))) (h.le _ _)
+        (h.mono11 (mul_le_mul_of_nonneg_left (hB β hβ).le ha.le))) (h.le _ _)
     rw [Finset.sup_insert, sup_comm (S b' _), h.rel_sup_layer_eq hb' (mul_le_mul_of_nonneg_left hb' ha.le) le_sup_right low,
       ← sub_add_cancel (∫ β in Iic b, a * Real.exp (a * β) * f β) (∫ β in Iic b', a * Real.exp (a * β) * f β),
       intervalIntegral.integral_Iic_sub_Iic hi.integrableOn hi.integrableOn, ENNReal.ofReal_add

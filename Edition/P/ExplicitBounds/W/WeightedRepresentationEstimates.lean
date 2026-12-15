@@ -74,21 +74,21 @@ private theorem frame_condition_mono {S : PrimeFrameData d n} {Z : σ → IntRan
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hComponent2, -⟩ :=
     coupling_laws_hold
   obtain ⟨B, hB, hW⟩ := hDataZ
-  exact ⟨B, hB, fun P hP hBControl => (hW P hP hBControl).imp fun E hE => hComponent2 _ Z E p p' hE hp⟩
+  exact ⟨B, hB, fun P hP hNotMem17 => (hW P hP hNotMem17).imp fun E hE => hComponent2 _ Z E p p' hE hp⟩
 
 private theorem frame_condition_rename {S : PrimeFrameData d n} {Z : σ → IntRandomVariable} {p m : ℝ} (hDataZ :
     TowerApproximation2.primeBlockLiftExistence S Z p m)
     (hL : ∀ α, Loc (Z α)) (g : finiteRenamingGroup) : TowerApproximation2.primeBlockLiftExistence S (renameFamily g Z) p m := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hComponent3, -⟩ := coupling_laws_hold
   obtain ⟨B, hB, hW⟩ := hDataZ
-  exact ⟨B, hB, fun P hP hBControl => (hW P hP hBControl).elim fun E hE => ⟨_, hComponent3 _ Z E p hE hL g⟩⟩
+  exact ⟨B, hB, fun P hP hNotMem17 => (hW P hP hNotMem17).elim fun E hE => ⟨_, hComponent3 _ Z E p hE hL g⟩⟩
 
 private theorem frame_condition_change_frame {S : PrimeFrameData d n} {Z Z' : σ → IntRandomVariable} {p m π : ℝ} (hDataZ :
     TowerApproximation2.primeBlockLiftExistence S Z p m)
     (hZ' : FamilyDisagreementBound Z Z' π) : TowerApproximation2.primeBlockLiftExistence S Z' (p + π) m := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hComponent, -⟩ := coupling_laws_hold
   obtain ⟨B, hB, hW⟩ := hDataZ
-  exact ⟨B, hB, fun P hP hBControl => (hW P hP hBControl).imp fun E hE => hComponent _ Z Z' E p π hE hZ'⟩
+  exact ⟨B, hB, fun P hP hNotMem17 => (hW P hP hNotMem17).imp fun E hE => hComponent _ Z Z' E p π hE hZ'⟩
 
 private theorem weight_rep_zero (S : PrimeFrameData d n) (Z : σ → IntRandomVariable) (p m : ℝ) (hm : 0 ≤ m) :
     TowerApproximation2.towerApproximation S Z 0 0 0 p m := by
@@ -103,7 +103,7 @@ theorem representsWeights.mono (h : K.NumericalBounds3) {Z : σ → IntRandomVar
     {e e' : ℝ} {i i' c c' : ℕ} (hy : K.representsWeights Z a y e i c) (he : e ≤ e') (hi : i' ≤ i)
     (hc : c ≤ c') : K.representsWeights Z a y e' i' c' :=
   ⟨hy.1.mono h hc, approximation_mono _ _ _ _ _ _ _ _ _ _ hy.2 he
-    (mul_le_mul_of_nonneg_right (by exact_mod_cast hi) h.hProb2.1.le)
+    (mul_le_mul_of_nonneg_right (by exact_mod_cast hi) h.pi_lower_bounds.1.le)
     (mul_le_mul_of_nonneg_right (by exact_mod_cast hc) h.mu_nonneg)⟩
 
 theorem representsWeights.smul (h : K.NumericalBounds3) {Z : σ → IntRandomVariable} {a : σ × Fin n → ℝ≥0} {y : A.M.F}
@@ -128,7 +128,7 @@ theorem representsWeights.boxSum (h : K.NumericalBounds3) {Z : σ → IntRandomV
     (weight_rep_box_sum _ _ _ _ _ _ _ _ _ _ _ hy.2 hy'.2 affine_height_le_projection_add_const hLow) ?_ le_rfl ?_⟩
   · linarith [h.trace_error_le_one]
   · push_cast
-    linarith [h.levelBounds3.2.1]
+    linarith [h.budgetBounds.2.1]
 
 theorem representsWeights.shift_nsmul (h : K.NumericalBounds3) {Z : σ → IntRandomVariable} {a : σ × Fin n → ℝ≥0} {y : A.M.F}
     {e : ℝ} {i c : ℕ} (N : ℕ) (hy : K.representsWeights Z a y e i c) :
@@ -171,20 +171,20 @@ theorem representsWeights.to_frame_control (h : K.NumericalBounds3) {Z : σ → 
   rwa [add_zero] at hs
 
 theorem frame_conditions_of_size_bounds (h : K.NumericalBounds3) {Z Z' : σ → IntRandomVariable} {z : σ → ℝ} (g : finiteRenamingGroup)
-    (hDataZ : ApproxProductUniform Z z 0) (hz : ∀ α, K.xScale ≤ z α) (hcard : Fintype.card σ ≤ K.Q ^ 15) :
+    (hDataZ : ApproxProductUniform Z z 0) (hz : ∀ α, K.scaleSq ≤ z α) (hcard : Fintype.card σ ≤ K.Q ^ 15) :
     TowerApproximation2.primeBlockLiftExistence K.level Z K.π 0 ∧ TowerApproximation2.primeBlockLiftExistence K.level Z (10 * K.π) 0 ∧
       (FamilyDisagreementBound (renameFamily g Z) Z' K.π → TowerApproximation2.primeBlockLiftExistence K.level Z' (10 * K.π) 0) := by
   have hsum : ∑ α, 2 * Real.exp (n * K.level.width2 - z α) ≤ K.π := calc
-    _ ≤ ∑ _α : σ, 2 * Real.exp (n * K.level.width2 - K.xScale) :=
+    _ ≤ ∑ _α : σ, 2 * Real.exp (n * K.level.width2 - K.scaleSq) :=
         Finset.sum_le_sum fun α _ => by have := hz α; gcongr
-    _ = Fintype.card σ * (2 * Real.exp (n * K.level.width2 - K.xScale)) := by simp
-    _ ≤ 100 * (K.Q : ℝ) ^ 15 * Real.exp (n * K.level.width2 - K.xScale) := by
+    _ = Fintype.card σ * (2 * Real.exp (n * K.level.width2 - K.scaleSq)) := by simp
+    _ ≤ 100 * (K.Q : ℝ) ^ 15 * Real.exp (n * K.level.width2 - K.scaleSq) := by
         have hc : (Fintype.card σ : ℝ) ≤ (K.Q : ℝ) ^ 15 := by exact_mod_cast hcard
-        nlinarith [Real.exp_pos (n * K.level.width2 - K.xScale), h.q_pow_pos 15]
-    _ ≤ (K.Q : ℝ) ^ 60 * Real.exp (n * K.level.width2 - K.xScale) := by
+        nlinarith [Real.exp_pos (n * K.level.width2 - K.scaleSq), h.q_pow_pos 15]
+    _ ≤ (K.Q : ℝ) ^ 60 * Real.exp (n * K.level.width2 - K.scaleSq) := by
         gcongr; exact h.hundred_mul_q_pow_le_real (by norm_num)
-    _ ≤ K.π := h.hProb2.2.2
-  have hπ := h.hProb2.1
+    _ ≤ K.π := h.pi_lower_bounds.2.2
+  have hπ := h.pi_lower_bounds.1
   have h₁ : TowerApproximation2.primeBlockLiftExistence K.level Z K.π 0 := frame_condition_mono (frame_condition_of_product_law K.level Z z 0
       hDataZ) (by linarith)
   exact ⟨h₁, frame_condition_mono h₁ (by linarith),
@@ -202,21 +202,21 @@ theorem representsWeights.distance_gram_and_norm_bounds (h : K.NumericalBounds3)
           TowerApproximation2.coefficientDistance K.level a a = 0 := by
   have hμ := h.mu_nonneg
   have hCSumLe : c + c' ≤ K.Q ^ 60 :=
-    hc.trans (Nat.pow_le_pow_right (by linarith [h.qLarge]) (by norm_num))
+    hc.trans (Nat.pow_le_pow_right (by linarith [h.Q_lower_bound]) (by norm_num))
   have hCardBound : (c : ℝ) * K.μ + c' * K.μ + 0 + K.level.degreeErrorBudget < K.level.primeDivisors.card := by
     refine h.lt_prime_card_of_le_budget ?_
     have hCSumReal : ((c + c' : ℕ) : ℝ) ≤ (K.Q : ℝ) ^ 59 := by exact_mod_cast hc
     have hQ := h.hundred_mul_q_pow_le_real (i := 59) (j := 60) (by norm_num)
     push_cast at hCSumReal
-    nlinarith [h.levelBounds3.2.1, h.one_le_q_pow_real 59]
+    nlinarith [h.budgetBounds.2.1, h.one_le_q_pow_real 59]
   have hCCardLt : (c : ℝ) * K.μ + 0 < K.level.primeDivisors.card := by
-    nlinarith [h.levelBounds3.1, c'.cast_nonneg (α := ℝ)]
+    nlinarith [h.budgetBounds.1, c'.cast_nonneg (α := ℝ)]
   have hCPrimeCardLt : (c' : ℝ) * K.μ + 0 < K.level.primeDivisors.card := by
-    nlinarith [h.levelBounds3.1, c.cast_nonneg (α := ℝ)]
+    nlinarith [h.budgetBounds.1, c.cast_nonneg (α := ℝ)]
   have affine_height_le_projection_add_const := hy.1.low h ((Nat.le_add_right c c').trans hCSumLe)
   have hLow := hy'.1.low h ((Nat.le_add_left c' c).trans hCSumLe)
   have hp : ∀ j : ℕ, 10 ≤ j → 10 * K.π ≤ j * K.π := fun j hj =>
-    mul_le_mul_of_nonneg_right (by exact_mod_cast hj) h.hProb2.1.le
+    mul_le_mul_of_nonneg_right (by exact_mod_cast hj) h.pi_lower_bounds.1.le
   have r : TowerApproximation2.towerApproximation K.level Z a y e (10 * K.π) (c * K.μ) :=
     approximation_mono _ _ _ _ _ _ _ _ _ _ hy.2 le_rfl (hp i hi) le_rfl
   have r' : TowerApproximation2.towerApproximation K.level Z b y' e' (10 * K.π) (c' * K.μ) :=

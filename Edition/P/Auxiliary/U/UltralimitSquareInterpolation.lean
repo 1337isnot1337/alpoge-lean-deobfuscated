@@ -34,17 +34,17 @@ theorem exists_ultralimit_geodesic {P : ℕ → Type} (G : ∀ n, GeodesicValuat
       obtain ⟨b, hb⟩ := p.2
       obtain ⟨b', hb'⟩ := bdd p q
       refine ⟨b + b', fun n => ((G n).d_triangle _ (p.1 n) _).trans (add_le_add (hb n) ?_)⟩
-      rw [((G n).hSegDist _ _ r hr).1]
+      rw [((G n).interp_distances _ _ r hr).1]
       exact (mul_le_of_le_one_left ((G n).d_nonneg _ _) hr.2).trans (hb' n)
   let interp : Q → Q → ℝ → Q := fun p q r =>
     if hr : r ∈ Icc (0 : ℝ) 1 then ⟨fun n => (G n).interp (p.1 n) (q.1 n) r, hSegmentBounded p q r hr⟩ else p
-  have hGeom2 : ∀ n p q, ∀ r ∈ Icc (0 : ℝ) 1, (interp p q r).1 n = (G n).interp (p.1 n) (q.1 n) r := fun n p q r hr => by
+  have hInterpCoord : ∀ n p q, ∀ r ∈ Icc (0 : ℝ) 1, (interp p q r).1 n = (G n).interp (p.1 n) (q.1 n) r := fun n p q r hr => by
     simp only [interp, dite_eq_left hr]
-  refine ⟨Q, ⟨F, interp, fun p q r hr => ⟨?_, ?_⟩⟩, fun n q => q.1 n, fun x hx => ⟨⟨x, hx⟩, fun _ => rfl⟩, hGeom2, lim⟩
+  refine ⟨Q, ⟨F, interp, fun p q r hr => ⟨?_, ?_⟩⟩, fun n q => q.1 n, fun x hx => ⟨⟨x, hx⟩, fun _ => rfl⟩, hInterpCoord, lim⟩
   · refine tendsto_nhds_unique (lim _ _) (((lim p q).const_mul r).congr fun n => ?_)
-    rw [hGeom2 n p q r hr, ((G n).hSegDist _ _ r hr).1]
+    rw [hInterpCoord n p q r hr, ((G n).interp_distances _ _ r hr).1]
   · refine tendsto_nhds_unique (lim _ _) (((lim p q).const_mul (1 - r)).congr fun n => ?_)
-    rw [hGeom2 n p q r hr, ((G n).hSegDist _ _ r hr).2]
+    rw [hInterpCoord n p q r hr, ((G n).interp_distances _ _ r hr).2]
 
 variable {Λ P : Type} {pos : Λ → EuclideanPlane} {R : ℝ} {c : Bool → Bool → Λ}
 
@@ -152,7 +152,7 @@ theorem tendsto_squareInterp_dist {P : ℕ → Type} (G : ∀ n, GeodesicValuati
     {a : EuclideanPlane} (ha : ∀ i, |a i| ≤ R) {p : Λ} (hp : ∀ i, |pos p i| ≤ R) :
     Tendsto (fun n => (G n).d (squareInterp (G n) (fun i j => ι n (c i j)) R a) (ι n p)) (hyperfilter ℕ)
       (𝓝 (dist a (pos p))) := by
-  obtain ⟨Q, H, π, hsurj, hGeom2, hlim⟩ := exists_ultralimit_geodesic G (fun n => ι n (c false false)) (hyperfilter ℕ)
+  obtain ⟨Q, H, π, hsurj, hInterpCoord, hlim⟩ := exists_ultralimit_geodesic G (fun n => ι n (c false false)) (hyperfilter ℕ)
   choose ι' hι using fun p => hsurj (fun n => ι n p) ⟨_, fun n => (h n).bound hR hc p⟩
   have short : IsShortOffDiagonal pos c H ι' := fun p q hpq =>
     le_of_tendsto' (hlim _ _) fun n => by rw [hι, hι]; exact h n p q hpq
@@ -163,7 +163,7 @@ theorem tendsto_squareInterp_dist {P : ℕ → Type} (G : ∀ n, GeodesicValuati
       ((hlim _ _).add (hlim _ _)) fun n => by simpa only [hι] using hd n
   rw [← short.squareInterp_dist_eq_of_long_diagonals hR hc (by linarith) ha hp]
   refine (hlim _ _).congr fun n => ?_
-  simp only [squareInterp, squareInterp2, hGeom2 n _ _ _ (rescaleUnit_mem_Icc hR (ha 0)), hGeom2 n _ _ _ (rescaleUnit_mem_Icc hR (ha 1)), hι]
+  simp only [squareInterp, squareInterp2, hInterpCoord n _ _ _ (rescaleUnit_mem_Icc hR (ha 0)), hInterpCoord n _ _ _ (rescaleUnit_mem_Icc hR (ha 1)), hι]
 
 end
 

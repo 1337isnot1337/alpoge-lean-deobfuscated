@@ -23,7 +23,7 @@ theorem hom_compatibility {N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.H
     ApproximableFamily.hom φ hφ (ApproximableFamily.gen Λ f 𝔟 h) = ApproximableFamily.gen Λ f (𝔟.hom φ) ((𝔟.hom_growth_and_degree φ hφ).2.1.2 h) :=
   ApproximableFamily.ext fun _ => (𝔟.generic_fiber_hom φ hφ _).symm
 
-section ParameterBounds
+section GeneralLinear
 variable [DecidableEq K] (γ : GL (Fin 2) K)
 
 omit [Infinite K] in
@@ -37,7 +37,7 @@ theorem projective_action_gen {f : ℕ} {γ' : GL (Fin 2) K} (hγ : ∀ s, Λ.ex
   change 𝔟.eval2 (point2 (Λ.exists_root_of_pow_eq f (γ • s))) = (𝔟.changeCoordinates γ').eval2 (point2 (Λ.exists_root_of_pow_eq f s))
   obtain ⟨u, hu, e⟩ := exists_smul_pointToModel_action γ' (Λ.exists_root_of_pow_eq f s)
   rw [𝔟.generic_fiber_change_coordinates, e, 𝔟.eval_smul_of_ne_zero _ hu, hγ]
-end ParameterBounds
+end GeneralLinear
 
 omit [Infinite K] in
 theorem q_pow_ne_zero (i : ℕ) : Λ.q ^ i ≠ 0 := (pow_pos Λ.q_pos i).ne'

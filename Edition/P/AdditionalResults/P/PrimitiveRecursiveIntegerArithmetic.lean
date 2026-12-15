@@ -119,7 +119,7 @@ theorem symmetric_int_range : Primrec symmetricIntRange :=
   Primrec.list_map (Primrec.list_range.comp Primrec.nat_double_succ)
     (Primrec₂.mk (int_sub_nat_cast Primrec.snd Primrec.fst))
 
-theorem map_mem2 {β : Type*} [Primcodable β] {n : ℕ} {f : α → Fin n → β} (hf : Primrec f) (j : Fin n) :
+theorem coordinate4 {β : Type*} [Primcodable β] {n : ℕ} {f : α → Fin n → β} (hf : Primrec f) (j : Fin n) :
     Primrec fun a => f a j :=
   Primrec.fin_app.comp hf (Primrec.const j)
 
@@ -130,6 +130,6 @@ theorem prepend {β : Type*} [Primcodable β] {n : ℕ} {f : α → β} {g : α 
     (Fin.cons (f a) (g a) : Fin (n + 1) → β) j) (Primrec.fin_curry₁.2 fun j => ?_))
   refine Fin.cases ?_ (fun i => ?_) j
   · simpa using hf
-  · simpa using map_mem2 hg i
+  · simpa using coordinate4 hg i
 
 end AbelianVarietyArithmetic.pairConsistencyIndicator

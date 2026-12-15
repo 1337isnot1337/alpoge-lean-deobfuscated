@@ -135,26 +135,26 @@ theorem projected_shift_eq_of_pair {y : (SampleDomain → Γ) → W.M.F} (hy : E
   exact ((subcone_projection_estimates (stabilizer_fixed_closed_subcone E).1 (stabilizer_fixed_closed_subcone E).2 _).1 g keep).symm
 omit [W.IsDense] in
 theorem projected_shift_equivariant {y : (SampleDomain → Γ) → W.M.F} (hy : Eqv y) (l : ℝ≥0) : Eqv (meet2 W l y) := fun g E hE => by
-  obtain ⟨E', hEPrime, ind⟩ := exists_nondegenerate_indep Γ hE.1
-  have h := nondegenerate_pair_iff.2 ⟨hE, hEPrime, ind.symm⟩
+  obtain ⟨E', hRenamed, ind⟩ := exists_nondegenerate_indep Γ hE.1
+  have h := nondegenerate_pair_iff.2 ⟨hE, hRenamed, ind.symm⟩
   rw [projected_shift_eq_of_pair hy l h, smul_projected_shift hy l h, projected_shift_eq_of_pair hy l (E := rename2 g E) (E' := rename2 g E') (h.rename2 g)]
 
 private theorem partition_box_projected_shift {y : (SampleDomain → Γ) → W.M.F} (hy : Eqv y) (l : ℝ≥0) {A D E' : SampleDomain → Γ} (t : EquivariantIndependence.GridBoundary A D E')
-    (hEPrime : Uniform2 E') : l • partitionValue W D ⊞₂ meet2 W l y A =
+    (hRenamed : Uniform2 E') : l • partitionValue W D ⊞₂ meet2 W l y A =
       stabilizerProj (pair2 D A) (y E' ⊞₂ l • partitionValue W (pair2 D fun ω => A ω + E' ω)) := by
   have sum : determinedBy (fun ω => A ω + E' ω) (pair2 A E') := EquivariantIndependence.determined_comp (fun p : Γ × Γ => p.1 + p.2) (pair2 A E')
   have n := (polar_partitionElement (W := W) t.nondegD.1).smul l
   have hScaledPartitionFixed : Invariant2 D (l • partitionValue W D) := (stabilizer_fixed_closed_subcone D).1.smul l _ (partitionElement_fixedByStabilizer t.nondegD.1)
-  have hYFixedByPair : Invariant2 (pair2 A E') (y E') := (hy.perm_apply_eq_of_fixes_torsion hEPrime).mono (EquivariantIndependence.snd_factors_through_pair A E')
+  have hYFixedByPair : Invariant2 (pair2 A E') (y E') := (hy.perm_apply_eq_of_fixes_torsion hRenamed).mono (EquivariantIndependence.snd_factors_through_pair A E')
   have hScaledPartitionPairFixed : Invariant2 (pair2 A E') (l • partitionValue W fun ω => A ω + E' ω) :=
     (stabilizer_fixed_closed_subcone _).1.smul l _ ((partitionElement_fixedByStabilizer (t.indep_right_pair.2.1.of_determined sum)).mono sum)
-  rw [projected_shift_eq_of_pair hy l (nondegenerate_pair_iff.2 ⟨t.nondegA, hEPrime, t.indep_left_base⟩),
+  rw [projected_shift_eq_of_pair hy l (nondegenerate_pair_iff.2 ⟨t.nondegA, hRenamed, t.indep_left_base⟩),
     ← pair_proj_box_of_indep t.indep_right_pair (EquivariantIndependence.fst_factors_through_pair A E') n hScaledPartitionFixed ((stabilizer_fixed_closed_subcone _).1.box _ hYFixedByPair _ hScaledPartitionPairFixed), box_comm (y E'),
     (dist_box_and_assoc_of_indep t.indep_right_pair n hScaledPartitionFixed hScaledPartitionPairFixed hYFixedByPair).2, ← smul_box, ← (partitionElement_pair_of_indep (t.indep_right_pair.mono (EquivariantIndependence.factors_through_self D) sum)).1, box_comm]
 theorem projected_shift_le_scaled_partition {y : (SampleDomain → Γ) → W.M.F} (hy : Eqv y) (l : ℝ≥0) : Le (meet2 W l y) fun E => l • partitionValue W E := by
   intro E D h
   obtain ⟨hE, hD, ind⟩ := nondegenerate_pair_iff.1 h
-  obtain ⟨E', hEPrime, hEPrimeAux⟩ := exists_nondegenerate_indep Γ h.1
+  obtain ⟨E', hRenamed, hEPrimeAux⟩ := exists_nondegenerate_indep Γ h.1
   have t : EquivariantIndependence.GridBoundary E D E' := ⟨hE, hD, (hEPrimeAux.box_assoc2 ind).2.mono (EquivariantIndependence.factors_through_self E)
     (EquivariantIndependence.determined_comp Prod.swap (pair2 E' D)), (EquivariantIndependence.indep_snd_of_indep_pair hEPrimeAux).symm⟩
   have hPairAddEquiv : ∀ A : SampleDomain → Γ, determinedBy (pair2 D fun ω => A ω + D ω) (pair2 D A) ∧
@@ -163,7 +163,7 @@ theorem projected_shift_le_scaled_partition {y : (SampleDomain → Γ) → W.M.F
       obtain ⟨e₁, e₂⟩ := Prod.ext_iff.1 e
       exact Prod.ext e₁ (add_right_cancel (e₂.trans (congrArg _ e₁.symm)))⟩
   have sum : (fun ω => E ω + D ω + E' ω) = fun ω => E ω + E' ω + D ω := funext fun _ => add_right_comm _ _ _
-  rw [box_comm, box_comm (meet2 W l y E), partition_box_projected_shift hy l t hEPrime, partition_box_projected_shift hy l (t.left Prod.fst) hEPrime, sum,
+  rw [box_comm, box_comm (meet2 W l y E), partition_box_projected_shift hy l t hRenamed, partition_box_projected_shift hy l (t.left Prod.fst) hRenamed, sum,
     stabilizer_proj_eq_of_mutual_dep (hPairAddEquiv E).1 (hPairAddEquiv E).2, partitionElement_eq_of_refines (hPairAddEquiv fun ω => E ω + E' ω).1 (hPairAddEquiv _).2]
 
 end AuxiliaryTheory.PrimeCoordinates

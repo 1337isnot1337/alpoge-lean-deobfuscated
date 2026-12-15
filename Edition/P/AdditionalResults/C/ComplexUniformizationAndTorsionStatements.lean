@@ -11,12 +11,12 @@ namespace Hypotheses
 open CategoryTheory AlgebraicGeometry NumberField IsDedekindDomain AbelianVarietyArithmetic
 variable {K F : ComplexSubfield}
 
-structure GaussianRayAgreement (X : AbelianVariety3 K) where
+structure CoordinateChart (X : AbelianVariety3 K) where
   U : X.X.left.Opens
   t : Fin (dim X) → Γ(X.X.left, U)
   exp : ∀ σ : K →+* ℂ, ∃ u : (Fin (dim X) → ℂ) →+ CoordinateFamily X σ, IsNormalizedExponential t u
 
-def HasUniformizationCoordinates : Prop := ∀ (K : ComplexSubfield) (X : AbelianVariety3 K), Nonempty (GaussianRayAgreement X)
+def HasUniformizationCoordinates : Prop := ∀ (K : ComplexSubfield) (X : AbelianVariety3 K), Nonempty (CoordinateChart X)
 
 def ExponentialKernelIsLattice : Prop :=
   ∀ (K : ComplexSubfield) (X : AbelianVariety3 K) (U : X.X.left.Opens) (t : Fin (dim X) → Γ(X.X.left, U))

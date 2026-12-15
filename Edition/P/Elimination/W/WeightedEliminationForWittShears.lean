@@ -77,8 +77,8 @@ theorem powerBoundForClosedSupport : SupportedPowerOfShear := by
     · have hWitness : v.1.1.2 ≤ m := Nat.lt_succ_iff.1 v.1.2
       show (γ + 1) * p ^ (m - v.1.1.2) * p ^ v.1.1.2 = (γ + 1) * p ^ m
       rw [mul_assoc, ← pow_add, Nat.sub_add_cancel hWitness]
-    · obtain ⟨R, hR, hRBound, hRS⟩ := hInf
-      refine ⟨R, ?_, hRBound, by rwa [hrange]⟩
+    · obtain ⟨R, hR, hSizePos2, hRS⟩ := hInf
+      refine ⟨R, ?_, hSizePos2, by rwa [hrange]⟩
       refine (Ideal.span_le.2 ?_) hR
       rintro _ ⟨I, hI, rfl⟩
       exact Ideal.subset_span (Submodule.subset_span ⟨I, hI, rfl⟩)
@@ -91,7 +91,7 @@ theorem powerBoundForClosedSupport : SupportedPowerOfShear := by
     have h3 : ((weight (w ∘ f) β : ℕ) : ℝ) ≤ ((δ * p ^ m : ℕ) : ℝ) := by exact_mod_cast hβ
     rw [h2, weight_eq_pow_mul_index_weight, Nat.cast_mul, Nat.cast_pow, mul_comm (δ : ℝ)] at h3
     linarith [le_of_mul_le_mul_left h3 hpCastPowPos]
-  obtain ⟨R, hRBound, hRS, hRAux, hRSpec⟩ :=
+  obtain ⟨R, hSizePos2, hRS, hRAux, hRSpec⟩ :=
     hExtraction (CoordIndex (constantDepth r (m + 1))) {v // v ∉ S} K w f τ U ex _ _ (δ * p ^ m) (derivativeIdeal p (c + δ) Q) hfd hlt hLowWeightCoeffMem
   set A : Set ({v // v ∉ S} →₀ ℕ) := {β | weight (w ∘ f) β ≤ δ * p ^ m} with hA
   set k := Fintype.card {v // v ∉ S}
@@ -138,7 +138,7 @@ theorem powerBoundForClosedSupport : SupportedPowerOfShear := by
       _ = e ^ k * T ^ k := mul_pow _ _ _
       _ ≤ e ^ k * (A.ncard * (k.factorial * ∏ v, wr v)) := mul_le_mul_of_nonneg_left h1 (by positivity)
       _ = k.factorial * e ^ k * A.ncard * ∏ v, wr v := by ring
-  refine ⟨A.ncard, R, (Set.ncard_pos hfin).2 ⟨0, by simp [hA]⟩, hRBound, by rwa [hrange] at hRS, hRAux, ?_⟩
+  refine ⟨A.ncard, R, (Set.ncard_pos hfin).2 ⟨0, by simp [hA]⟩, hSizePos2, by rwa [hrange] at hRS, hRAux, ?_⟩
   intro a ha
   have h3 : ((weight w a : ℕ) : ℝ) ≤ ((γ * p ^ m * ∏ v, ex v : ℕ) : ℝ) := by exact_mod_cast hRSpec a ha
   rw [weight_eq_pow_mul_index_weight, Nat.cast_mul, Nat.cast_mul, Nat.cast_pow] at h3

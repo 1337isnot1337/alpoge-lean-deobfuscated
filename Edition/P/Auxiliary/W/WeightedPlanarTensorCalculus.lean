@@ -21,15 +21,15 @@ open Flat (halfSupportIntegral)
 structure WeightedTensor : Type 1 where
   V : Type
   X : V → Type
-  [instFintype2 : Fintype V]
-  [instDecEq : DecidableEq V]
-  [hFiniteSupport : ∀ v, Fintype (X v)]
+  [fintypeVertex : Fintype V]
+  [decEqVertex : DecidableEq V]
+  [coordinateInstance : ∀ v, Fintype (X v)]
   T : (∀ v, X v) → ℚ
   y : V → EuclideanPlane
   wt : ∀ v, X v → ℝ
   w0 : ℝ
 
-attribute [instance] WeightedTensor.instFintype2 WeightedTensor.instDecEq WeightedTensor.hFiniteSupport
+attribute [instance] WeightedTensor.fintypeVertex WeightedTensor.decEqVertex WeightedTensor.coordinateInstance
 
 def reflectY (p : EuclideanPlane) : EuclideanPlane := !₂[p 0, -p 1]
 
@@ -49,7 +49,7 @@ def reflect2 (a : WeightedTensor) : WeightedTensor := a.withGeometry (fun v => r
 def mul (a b : WeightedTensor) : WeightedTensor where
   V := a.V ⊕ b.V
   X := Sum.rec a.X b.X
-  hFiniteSupport := Sum.rec a.hFiniteSupport b.hFiniteSupport
+  coordinateInstance := Sum.rec a.coordinateInstance b.coordinateInstance
   T z := a.T (fun v => z (.inl v)) * b.T fun v => z (.inr v)
   y := Sum.elim a.y b.y
   wt := Sum.rec a.wt b.wt
@@ -69,7 +69,7 @@ def diagonalColorTensor (a : WeightedTensor) {M Q : Type} [Fintype M] [Fintype Q
     WeightedTensor where
   V := a.V ⊕ Q
   X := Sum.rec a.X fun _ => M
-  hFiniteSupport := Sum.rec a.hFiniteSupport fun _ => inferInstance
+  coordinateInstance := Sum.rec a.coordinateInstance fun _ => inferInstance
   T z := if ∀ p, z (.inr p) = c (z (.inl v₀)) then a.T fun v => z (.inl v) else 0
   y := Sum.elim a.y q
   wt := Sum.rec a.wt fun _ _ => 0
@@ -84,7 +84,7 @@ open Classical in
 def attachFamily (a : WeightedTensor) {M : Type} [Fintype M] (v₀ : a.V) (c : a.X v₀ → M) (Y : M → WeightedTensor) : WeightedTensor where
   V := a.V ⊕ Σ m, (Y m).V
   X := Sum.rec a.X fun p => Option ((Y p.1).X p.2)
-  hFiniteSupport := Sum.rec a.hFiniteSupport fun _ => inferInstance
+  coordinateInstance := Sum.rec a.coordinateInstance fun _ => inferInstance
   T z := a.T (fun v => z (.inl v)) *
     embedBranch (X := fun m => (Y m).X) (c (z (.inl v₀))) (Y _).T fun p => z (.inr p)
   y := Sum.elim a.y fun p => (Y p.1).y p.2
@@ -99,7 +99,7 @@ end WeightedTensor
 
 structure LocalKernel (𝕜 : Type) {V V' : Type} (X : V → Type) (X' : V' → Type) (y : V → EuclideanPlane) (y' : V' → EuclideanPlane) : Type 1 where
   Z : Type
-  [finEquivZMod : Fintype Z]
+  [instFintypeZ : Fintype Z]
   place : Z → EuclideanPlane
   p : V → Z
   p' : V' → Z
@@ -108,7 +108,7 @@ structure LocalKernel (𝕜 : Type) {V V' : Type} (X : V → Type) (X' : V' → 
   A : Z → (∀ v, X v) → (∀ v, X' v) → 𝕜
   loc : ∀ z x₁ x₂ x₁' x₂', (∀ v, p v = z → x₁ v = x₂ v) → (∀ v, p' v = z → x₁' v = x₂' v) → A z x₁ x₁' = A z x₂ x₂'
 
-attribute [instance] LocalKernel.finEquivZMod
+attribute [instance] LocalKernel.instFintypeZ
 
 def WeightedTensor.ForwardStep (a b : WeightedTensor) : Prop :=
   ∃ S : LocalKernel ℚ a.X b.X a.y b.y, (∀ x, a.T x = ∑ x', (∏ z, S.A z x x') * b.T x') ∧
@@ -124,15 +124,15 @@ def WeightedTensor.filtrationScore (a b : WeightedTensor) : Prop :=
 structure Compatibility (A : Type) : Type 1 where
   L : Type
   X : L → Type
-  [addCommGroup2 : Fintype L]
-  [moduleValue : DecidableEq L]
-  [hFiniteSupport : ∀ l, Fintype (X l)]
+  [instFintypeL : Fintype L]
+  [instDecidableEqL : DecidableEq L]
+  [coordinateInstance : ∀ l, Fintype (X l)]
   T : A → (∀ l, X l) → ℚ
   d : L → EuclideanPlane
   wt : ∀ l, X l → ℝ
   w0 : ℝ
 
-attribute [instance] Compatibility.addCommGroup2 Compatibility.moduleValue Compatibility.hFiniteSupport
+attribute [instance] Compatibility.instFintypeL Compatibility.instDecidableEqL Compatibility.coordinateInstance
 
 namespace Compatibility
 variable {A B : Type}
@@ -156,7 +156,7 @@ def basis2 (A : Type) [Fintype A] : Compatibility A where
 def mul (e : Compatibility A) (e' : Compatibility B) : Compatibility (A × B) where
   L := e.L ⊕ e'.L
   X := Sum.rec e.X e'.X
-  hFiniteSupport := Sum.rec e.hFiniteSupport e'.hFiniteSupport
+  coordinateInstance := Sum.rec e.coordinateInstance e'.coordinateInstance
   T ω z := e.T ω.1 (fun l => z (.inl l)) * e'.T ω.2 fun l => z (.inr l)
   d := Sum.elim e.d e'.d
   wt := Sum.rec e.wt e'.wt
@@ -175,7 +175,7 @@ open Classical in
 def matrixBlock {ι : Type} [Fintype ι] (a : ι → Compatibility A) : Compatibility (ι × A) where
   L := Option (Σ i, (a i).L)
   X := Option.rec ι fun p => Option ((a p.1).X p.2)
-  hFiniteSupport := Option.rec inferInstance fun _ => inferInstance
+  coordinateInstance := Option.rec inferInstance fun _ => inferInstance
   T ω z := if z none = ω.1 then WeightedTensor.embedBranch (X := fun i => (a i).X) ω.1 ((a ω.1).T ω.2) fun p => z (some p) else 0
   d := fun o => o.elim 0 fun p => (a p.1).d p.2
   wt := Option.rec (fun i => (a i).w0) fun p o => o.elim 0 ((a p.1).wt p.2)
@@ -193,7 +193,7 @@ end Compatibility
 def contract2 {A B : Type} [Fintype A] [Fintype B] (s : ℝ) (t : Compatibility B) (u : Compatibility A) (k : B → A → ℚ) : WeightedTensor where
   V := t.L ⊕ u.L
   X := Sum.rec t.X u.X
-  hFiniteSupport := Sum.rec t.hFiniteSupport u.hFiniteSupport
+  coordinateInstance := Sum.rec t.coordinateInstance u.coordinateInstance
   T z := ∑ β, ∑ α, k β α * t.T β (fun l => z (.inl l)) * u.T α fun l => z (.inr l)
   y := Sum.elim (fun l => t.d l + !₂[0, s]) u.d
   wt := Sum.rec t.wt u.wt

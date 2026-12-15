@@ -80,8 +80,8 @@ theorem exists_mapFiltration_of_steps_in_range {y : N.F} (hy : ∀ a, y.step a �
   · rw [CompleteValuedLattice.map_iInf_directed (L' := N.Sub Unit) mono hLipschitz anti.directed_ge, φ.app_bot]
     simp only [hs]
     exact y.bot
-  · simpa only [hValStep] using y.valid3
-  · simpa only [hValStep, hMassEq] using y.massEq
+  · simpa only [hValStep] using y.lowerIntegrable
+  · simpa only [hValStep, hMassEq] using y.upperIntegrable
 end Isometric
 
 section Gen
@@ -105,7 +105,7 @@ theorem exists_generated_preimage2 {N : FiniteRankModel.{u} R} (φ : M.toSubmodu
   | bot => exact ⟨⊥, .bot _, φ.app_bot⟩
   | inf _ _ a b => obtain ⟨A, a, rfl⟩ := a; obtain ⟨B, b, rfl⟩ := b; exact ⟨_, a.inf b, φ.app_inf A B⟩
   | sup _ _ a b => obtain ⟨A, a, rfl⟩ := a; obtain ⟨B, b, rfl⟩ := b; exact ⟨_, a.sup b, φ.app_sup A B⟩
-  | map t _ a => obtain ⟨A, a, rfl⟩ := a; exact ⟨_, a.map t, φ.mapCompat t A⟩
+  | map t _ a => obtain ⟨A, a, rfl⟩ := a; exact ⟨_, a.map t, φ.mapComm t A⟩
   | comap t _ a => obtain ⟨A, a, rfl⟩ := a; exact ⟨_, a.comap t, φ.comapComm t A⟩
 
 theorem approxClosure_eq_univ_of_lifts {𝒱 : Set ((M.gen 𝒰).Sub Unit)} (h : ∀ U ∈ 𝒰, ∃ V ∈ 𝒱, (M.closureInclusion 𝒰).app Unit V = U) :

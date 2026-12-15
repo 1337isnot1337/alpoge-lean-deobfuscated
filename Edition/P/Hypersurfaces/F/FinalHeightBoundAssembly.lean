@@ -35,7 +35,7 @@ theorem jacobian_det_ne_zero_of_relations {τ : σ → F} {u : ν → F} {v : σ
 theorem small (b : ℕ) : (b + 2) * (b + 1) ≤ 2 * (b + 1) ^ 5 :=
   calc _ ≤ 2 * (b + 1) ^ 2 := by nlinarith
     _ ≤ _ := Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right b.succ_pos (by omega))
-theorem pow_bound_le_counting_bound {α β : Type} {f : α → β} (i : Function.Injective f) {P : MvPolynomial α ℤ} {b p g : ℕ} (l : p ≤ b + 1) (k : (b + 2) * (b + 1) ≤ g) (d : P.totalDegree ≤ b)
+theorem degree_and_coeff_sum_rename_le {α β : Type} {f : α → β} (i : Function.Injective f) {P : MvPolynomial α ℤ} {b p g : ℕ} (l : p ≤ b + 1) (k : (b + 2) * (b + 1) ≤ g) (d : P.totalDegree ≤ b)
     (s : ∑ a ∈ P.support, (P.coeff a).natAbs ≤ b * (p + 1) ^ b) :
     (rename f P).totalDegree ≤ 2 ^ 2 ^ g ∧ ∑ a ∈ (rename f P).support, ((rename f P).coeff a).natAbs ≤ 2 ^ 2 ^ 2 ^ g := by
   classical
@@ -47,11 +47,11 @@ theorem pow_bound_le_counting_bound {α β : Type} {f : α → β} (i : Function
   have : b + 2 ≤ 2 ^ (b + 2) := Nat.lt_two_pow_self.le
   rw [pow_mul, pow_succ' _ b]
   exact Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left (by omega) b)
-theorem exists_mem_ideal_pderiv_eq_det {α : Type} {P : MvPolynomial α ℤ} {e : ℕ} (s : ∑ a ∈ P.support, (P.coeff a).natAbs ≤ e) (a : α →₀ ℕ) : (P.coeff a).natAbs ≤ e := by
+theorem nat_abs_coeff_le_of_sum_le {α : Type} {P : MvPolynomial α ℤ} {e : ℕ} (s : ∑ a ∈ P.support, (P.coeff a).natAbs ≤ e) (a : α →₀ ℕ) : (P.coeff a).natAbs ≤ e := by
   by_cases m : a ∈ P.support
   · exact (Finset.single_le_sum (f := fun a => (P.coeff a).natAbs) (fun _ _ => Nat.zero_le _) m).trans s
   · simp [notMem_support_iff.1 m]
-theorem bigraded_power_criterion (ad : ∀ f g : ℕ → ℕ, Primrec f → Primrec g → Primrec fun σ => f σ ^ g σ) (k : ℕ) :
+theorem primrec_and_monotone_triple_exp (ad : ∀ f g : ℕ → ℕ, Primrec f → Primrec g → Primrec fun σ => f σ ^ g σ) (k : ℕ) :
     (Primrec fun g : ℕ => 2 ^ 2 ^ 2 ^ (k * (g + 1) ^ 5)) ∧ Monotone fun g : ℕ => 2 ^ 2 ^ 2 ^ (k * (g + 1) ^ 5) :=
   ⟨ad _ _ (.const 2) (ad _ _ (.const 2) (ad _ _ (.const 2) (Primrec.nat_mul.comp (.const k) (ad _ _ .succ (.const 5))))), fun _ _ h => Nat.pow_le_pow_right two_pos
     (Nat.pow_le_pow_right two_pos (Nat.pow_le_pow_right two_pos (Nat.mul_le_mul_left k (Nat.pow_le_pow_left (Nat.succ_le_succ h) 5))))⟩

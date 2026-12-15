@@ -25,7 +25,7 @@ variable {R : GrowthScale} {S : FinitePlace2 R} {x x' z : S.X} {y y' : ℕ → S
 variable {u : ℕ → ℕ} {g : ℝ}
 
 section Index
-variable {m : ℕ} {φ : ℝ} {U U' uDoublePrime : S.A.M.Sub Unit}
+variable {m : ℕ} {φ : ℝ} {U U' targetSteps : S.A.M.Sub Unit}
 
 private theorem log_mul_eq_sum_primeFactors (m : ℕ) (φ r : ℝ) :
     Real.log m * φ * r = ∑ ℓ ∈ supportFunction m, Real.log ℓ * (φ * m.factorization ℓ * r) := by
@@ -49,19 +49,19 @@ theorem localRelSum_le_log_mul_rel (hφ : 0 ≤ φ) : S.weightedShiftedRelation 
   rw [log_mul_eq_sum_primeFactors]
   exact sum_log_mul_le_sum_log_mul fun ℓ => LocalRelations.localShiftedRel_le_mul_rel ℓ (mul_factorization_nonneg hφ ℓ) U U'
 
-theorem localRelSum_triangle (hφ : 0 ≤ φ) : S.weightedShiftedRelation m φ U uDoublePrime ≤ S.weightedShiftedRelation m φ U U' + S.weightedShiftedRelation m φ U' uDoublePrime := by
+theorem localRelSum_triangle (hφ : 0 ≤ φ) : S.weightedShiftedRelation m φ U targetSteps ≤ S.weightedShiftedRelation m φ U U' + S.weightedShiftedRelation m φ U' targetSteps := by
   simp only [weightedShiftedRelation, ← Finset.sum_add_distrib, ← mul_add]
-  exact sum_log_mul_le_sum_log_mul fun ℓ => LocalRelations.localShiftedRel_triangle ℓ (mul_factorization_nonneg hφ ℓ) U U' uDoublePrime
+  exact sum_log_mul_le_sum_log_mul fun ℓ => LocalRelations.localShiftedRel_triangle ℓ (mul_factorization_nonneg hφ ℓ) U U' targetSteps
 
-theorem localRelSum_sup_left_le (hφ : 0 ≤ φ) (h : S.A.Generated U) (h' : S.A.Generated U') : S.weightedShiftedRelation m φ (U ⊔ U') uDoublePrime ≤
-    S.weightedShiftedRelation m φ U uDoublePrime + S.weightedShiftedRelation m φ U' uDoublePrime + ∑ ℓ ∈ supportFunction m, Real.log ℓ * S.A.localJoinDefect ℓ U U' := by
+theorem localRelSum_sup_left_le (hφ : 0 ≤ φ) (h : S.A.Generated U) (h' : S.A.Generated U') : S.weightedShiftedRelation m φ (U ⊔ U') targetSteps ≤
+    S.weightedShiftedRelation m φ U targetSteps + S.weightedShiftedRelation m φ U' targetSteps + ∑ ℓ ∈ supportFunction m, Real.log ℓ * S.A.localJoinDefect ℓ U U' := by
   simp only [weightedShiftedRelation, ← Finset.sum_add_distrib, ← mul_add]
-  exact sum_log_mul_le_sum_log_mul fun ℓ => LocalRelations.localShiftedRel_sup_le ℓ S.d (mul_factorization_nonneg hφ ℓ) h h' uDoublePrime
+  exact sum_log_mul_le_sum_log_mul fun ℓ => LocalRelations.localShiftedRel_sup_le ℓ S.d (mul_factorization_nonneg hφ ℓ) h h' targetSteps
 
-theorem localRelSum_inf_right_le (hφ : 0 ≤ φ) (h : S.A.Generated U) (h' : S.A.Generated U') : S.weightedShiftedRelation m φ uDoublePrime (U ⊓ U') ≤
-    S.weightedShiftedRelation m φ uDoublePrime U + S.weightedShiftedRelation m φ uDoublePrime U' + ∑ ℓ ∈ supportFunction m, Real.log ℓ * S.A.localJoinDefect ℓ U U' := by
+theorem localRelSum_inf_right_le (hφ : 0 ≤ φ) (h : S.A.Generated U) (h' : S.A.Generated U') : S.weightedShiftedRelation m φ targetSteps (U ⊓ U') ≤
+    S.weightedShiftedRelation m φ targetSteps U + S.weightedShiftedRelation m φ targetSteps U' + ∑ ℓ ∈ supportFunction m, Real.log ℓ * S.A.localJoinDefect ℓ U U' := by
   simp only [weightedShiftedRelation, ← Finset.sum_add_distrib, ← mul_add]
-  exact sum_log_mul_le_sum_log_mul fun ℓ => LocalRelations.localShiftedRel_inf_right_le ℓ S.d (mul_factorization_nonneg hφ ℓ) h h' uDoublePrime
+  exact sum_log_mul_le_sum_log_mul fun ℓ => LocalRelations.localShiftedRel_inf_right_le ℓ S.d (mul_factorization_nonneg hφ ℓ) h h' targetSteps
 
 theorem log_mul_rel_sub_localRelSum_le (hφ : 0 ≤ φ) (h : S.A.Generated U) (h' : S.A.Generated U') :
     Real.log m * φ * rel U U' - S.weightedShiftedRelation m φ U U' ≤ ∑ ℓ ∈ supportFunction m, Real.log ℓ * S.A.localJoinDefect ℓ U U' := by

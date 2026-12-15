@@ -40,8 +40,8 @@ theorem scaled_norm_hat_sq : ((p : ℝ) + 1) ^ 2 * norm2 (hat Φ) ^ 2 = (p + 1) 
   ring
 theorem reindex_projective_hat (s : OnePoint (ZMod p)) :
     a.toFiltration3 (reindexHom p succEmbedding (transportElement s)) (hat Φ) = Φ.H (projectiveVector s) ⊞₂ ((p : ℝ≥0) / (p + 1)) • Y.h 0 := by
-  have h₁ := Φ.actionEq (transportElement s) _ (e_ne_zero2 0)
-  have h₂ := Y.actionEq (reindexHom p succEmbedding (transportElement s)) _ (admissible_coordForm 0)
+  have h₁ := Φ.G_equivariant (transportElement s) _ (e_ne_zero2 0)
+  have h₂ := Y.G_equivariant (reindexHom p succEmbedding (transportElement s)) _ (admissible_coordForm 0)
   rw [transport_e0] at h₁
   rw [show _ ∘ₗ _ = _ from reindexHom_fix_coordForm_off_range succEmbedding (transportElement s) (n := 0) (by simp)] at h₂
   rw [← h₁]

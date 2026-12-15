@@ -63,11 +63,11 @@ lemma HasPlacementSize.shiftPlacement {Good : (J → C → F) → Prop} {φ : (J
 def leftOutputKeys {O G : Type} [Fintype O] (Ψ : O → Option (G × (J' ⊕ P))) (c : O → C → F) (o : G × J') (t : C) : F :=
   routedValue2 (exists_int_lift_of_reduction Ψ) (c · t) o
 
-lemma HasInvariantPlacementSize.composeLeft [Fintype C] [Fintype Kv] {Good : (BinaryVector T × J → C → F) → Prop} {IsAdmissible2 : (BinaryVector T × J' → C → F) → Prop}
+lemma HasInvariantPlacementSize.composeLeft [Fintype C] [Fintype Kv] {Good : (BinaryVector T × J → C → F) → Prop} {OtherGrowthFunction : (BinaryVector T × J' → C → F) → Prop}
     {Ψ : (BinaryVector T × J → C → F) → BinaryVector T × J → Option (BinaryVector T × (J' ⊕ P))}
-    {auxMap : (BinaryVector T × J' → C → F) → BinaryVector T × J' → Option (BinaryVector T × Q)} (h : HasInvariantPlacementSize Kv s Good Ψ) (h' : HasInvariantPlacementSize Kv s' IsAdmissible2 auxMap) :
-    HasInvariantPlacementSize Kv (card J' * (card C + card Kv) + (s + s')) (fun c => Good c ∧ IsAdmissible2 (leftOutputKeys (Ψ c) c))
-      fun c => composeLeft (Ψ c) (auxMap (leftOutputKeys (Ψ c) c)) := by
+    {leftMap : (BinaryVector T × J' → C → F) → BinaryVector T × J' → Option (BinaryVector T × Q)} (h : HasInvariantPlacementSize Kv s Good Ψ) (h' : HasInvariantPlacementSize Kv s' OtherGrowthFunction leftMap) :
+    HasInvariantPlacementSize Kv (card J' * (card C + card Kv) + (s + s')) (fun c => Good c ∧ OtherGrowthFunction (leftOutputKeys (Ψ c) c))
+      fun c => composeLeft (Ψ c) (leftMap (leftOutputKeys (Ψ c) c)) := by
   have h1 := translated_comp_coordwise (f := fun (y : (J ⊕ Q ⊕ P) × (C ⊕ Kv) ⊕ J' × (C ⊕ Kv) → F) (i : (J ⊕ J' ⊕ P) × (C ⊕ Kv)) =>
     y (i.1.elim (fun a => .inl (.inl a, i.2)) (Sum.elim (fun a => .inr (a, i.2)) fun p => .inl (.inr (.inr p), i.2))))
     h fun _ => DependsOnOneCoord.coord3 _

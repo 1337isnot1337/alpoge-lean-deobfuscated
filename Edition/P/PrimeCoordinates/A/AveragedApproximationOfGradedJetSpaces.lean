@@ -82,17 +82,17 @@ variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} {p : ℕ}
 omit [Infinite K] in
 theorem CompatibleOppositePairs2.box_opposite_pairs_compatible (H : CompatibleOppositePairs2 α α' β β') : Filtration2.IsOpposite (α ⊞₂ β) (α' ⊞₂ β') ∧ Filtration2.CancelsOnSteps (α ⊞₂ β) (α' ⊞₂ β') α ∧
     Filtration2.CancelsOnSteps (α ⊞₂ β) (α' ⊞₂ β') α' := by
-  have k := H.isOpposite.compatible_pairs_swap H.opposite H.eval_pairing_cancels.1 H.eval_pairing_cancels.2
-  have k₁ := (H.isOpposite.compatible_iff_inner_add_eq_zero _).1 k.1
-  have k₂ := (H.isOpposite.compatible_iff_inner_add_eq_zero _).1 k.2
-  obtain ⟨o, par⟩ := MetricCone.box_opposite_pairs_compatible H.isOpposite H.opposite k₁ k₂
-  exact ⟨o, (Filtration2.IsOpposite.compatible_iff_inner_add_eq_zero o _).2 (par _ k₁ ((H.opposite.compatible_iff_inner_add_eq_zero _).1 H.opposite.compatible_left)),
-    (Filtration2.IsOpposite.compatible_iff_inner_add_eq_zero o _).2 (par _ k₂ ((H.opposite.compatible_iff_inner_add_eq_zero _).1 H.opposite.compatible_right))⟩
+  have k := H.opposite2.compatible_pairs_swap H.second_opposite H.eval_pairing_cancels.1 H.eval_pairing_cancels.2
+  have k₁ := (H.opposite2.compatible_iff_inner_add_eq_zero _).1 k.1
+  have k₂ := (H.opposite2.compatible_iff_inner_add_eq_zero _).1 k.2
+  obtain ⟨o, par⟩ := MetricCone.box_opposite_pairs_compatible H.opposite2 H.second_opposite k₁ k₂
+  exact ⟨o, (Filtration2.IsOpposite.compatible_iff_inner_add_eq_zero o _).2 (par _ k₁ ((H.second_opposite.compatible_iff_inner_add_eq_zero _).1 H.second_opposite.compatible_left)),
+    (Filtration2.IsOpposite.compatible_iff_inner_add_eq_zero o _).2 (par _ k₂ ((H.second_opposite.compatible_iff_inner_add_eq_zero _).1 H.second_opposite.compatible_right))⟩
 
 omit [Infinite K] in
 theorem CompatibleOppositePairs2.cancels_on_steps_of_discretization (H : CompatibleOppositePairs2 α α' β β') {κ θ R e} (he : IsRoundedCell (α ⊞₂ β) (α' ⊞₂ β') κ θ R e) (j τ ϱ) :
-    Filtration2.CancelsOnSteps e.z e.z' (primePowerCell p H.opposite j τ ϱ).z ∧ Filtration2.CancelsOnSteps e.z e.z' (primePowerCell p H.opposite j τ ϱ).z' :=
-  (primePowerCell_spec p H.opposite j τ ϱ).cancels_cell_of_cancels e.of_equiv2 (he.eval_pairing_cancels H.box_opposite_pairs_compatible.2.1) (he.eval_pairing_cancels H.box_opposite_pairs_compatible.2.2)
+    Filtration2.CancelsOnSteps e.z e.z' (primePowerCell p H.second_opposite j τ ϱ).z ∧ Filtration2.CancelsOnSteps e.z e.z' (primePowerCell p H.second_opposite j τ ϱ).z' :=
+  (primePowerCell_spec p H.second_opposite j τ ϱ).cancels_cell_of_cancels e.of_equiv2 (he.eval_pairing_cancels H.box_opposite_pairs_compatible.2.1) (he.eval_pairing_cancels H.box_opposite_pairs_compatible.2.2)
 
 section Flat
 variable {Ω : Type} [MeasurableSpace Ω] {ν : Measure Ω} [IsFiniteMeasure ν] {Φ : Filtration2.Flat (M.Sub Unit) ν} {a b : Ω → ℝ}
@@ -119,15 +119,15 @@ private theorem jet_step_dist_le_exception_measure (H : CompatibleOppositePairs2
     (ha' : Φ.Rep (fun ω => -a ω) α') (hb : Φ.Rep b β) (hb' : Φ.Rep (fun ω => -b ω) β') (ξ : ProjectiveFiltration Λ M)
     (hξ : ∀ t, Filtration2.CancelsOnSteps (α ⊞₂ β) (α' ⊞₂ β') (ξ.eval2 t)) (s : OnePoint K) {J : ℕ} (ϱ j : ℕ) (i : Fin J)
     {e c : LocalModels.CellDecomposition M} (he : IsRoundedCell (α ⊞₂ β) (α' ⊞₂ β') ((p : ℝ≥0) ^ j * J) 0 (2 * J * (ϱ * p ^ j)) e)
-    (hc : GluedAlongPieces e c fun m => primePowerCell p H.opposite j (Int.fract ((((i : ℕ) : ℝ) - m) / J)) ϱ) (t : ℝ) :
+    (hc : GluedAlongPieces e c fun m => primePowerCell p H.second_opposite j (Int.fract ((((i : ℕ) : ℝ) - m) / J)) ϱ) (t : ℝ) :
     ValuedLattice.dist2 ((ξ.gradedJetSpace j s c).step t) ((ξ.gradedJetSpace j s (primePowerCell p hβ j ((i : ℕ) / J) ϱ)).step t) ≤
       4 * ν.real (largeValueSet a b ϱ ∪ (fun ω => ((p : ℝ) ^ j * a ω, (p : ℝ) ^ j * -b ω)) ⁻¹' floorMismatchSet J i) := by
-  have hMeasA2 := Φ.measurable_coe_real ha
+  have haMap := Φ.measurable_coe_real ha
   have hMeasB := Φ.measurable_coe_real hb
   let k : ℤ → ℤ := fun m => if m ∈ pieceRange e then ⌊(((i : ℕ) : ℝ) - m) / J⌋ else 0
   obtain ⟨c', hc'⟩ := exists_glued_cell (R := ϱ * p ^ j + (pieceRange e).sup fun m => (k m).natAbs) e
-    (fun m => shiftCell (primePowerCell p H.opposite j (Int.fract ((((i : ℕ) : ℝ) - m) / J)) ϱ) (k m))
-    (fun m => add_le_add (primePowerCell_spec p H.opposite j _ ϱ).range.le (by
+    (fun m => shiftCell (primePowerCell p H.second_opposite j (Int.fract ((((i : ℕ) : ℝ) - m) / J)) ϱ) (k m))
+    (fun m => add_le_add (primePowerCell_spec p H.second_opposite j _ ϱ).range.le (by
       by_cases hm : m ∈ pieceRange e
       · exact Finset.le_sup (f := fun m => (k m).natAbs) hm
       · simp [k, hm]))
@@ -137,9 +137,9 @@ private theorem jet_step_dist_le_exception_measure (H : CompatibleOppositePairs2
   have mem : ∀ x, clippedFloor2 (2 * J * (ϱ * p ^ j)) x ∈ pieceRange e := fun x => by
     rw [pieceRange, he.range]
     exact clipped_floor_mem_Icc _ x
-  refine (hc'.grading_rep grading_rep (fun ω => mem _) fun m => ((primePowerCell_spec p H.opposite j _ ϱ).grading_rep ha ha').shift (k m)).dist_jet_step_le_of_agree_off
+  refine (hc'.grading_rep grading_rep (fun ω => mem _) fun m => ((primePowerCell_spec p H.second_opposite j _ ϱ).grading_rep ha ha').shift (k m)).dist_jet_step_le_of_agree_off
     ((primePowerCell_spec p hβ j _ ϱ).grading_rep hb' (by simpa only [neg_neg] using hb))
-    ((measurable_set_tail_union hMeasA2 hMeasB ϱ).union ((measurable_set_floor_mismatch J i).preimage (by fun_prop))) (fun ω hω => ?_) ξ j s t
+    ((measurable_set_tail_union haMap hMeasB ϱ).union ((measurable_set_floor_mismatch J i).preimage (by fun_prop))) (fun ω hω => ?_) ξ j s t
   simp only [largeValueSet, mem_union, mem_ofPred_eq, not_or, not_lt, mem_preimage] at hω
   simp only [k, mem, ite_true]
   push_cast
@@ -154,15 +154,15 @@ private theorem sqrt_four_mul_le_div_add {x τ : ℝ} (hx : 0 ≤ x) (hτ : 0 < 
 
 theorem exists_average_jet_dist_le (hM : M.mass2 = 1) (H : CompatibleOppositePairs2 α α' β β') (hβ : Filtration2.IsOpposite β' β) (ξ : ProjectiveFiltration Λ M)
     (hξ : ∀ t, Filtration2.CancelsOnSteps (α ⊞₂ β) (α' ⊞₂ β') (ξ.eval2 t)) (s : OnePoint K) {ε : ℝ} (hε : 0 < ε) :
-    ∃ rho5 J : ℕ, 0 < J ∧ ∀ ϱ ≥ rho5, ∀ j, ∃ (e : LocalModels.CellDecomposition M) (c : Fin J → LocalModels.CellDecomposition M) (κ : ℝ≥0) (R : ℕ), κ ≠ 0 ∧
+    ∃ rhoThreshold J : ℕ, 0 < J ∧ ∀ ϱ ≥ rhoThreshold, ∀ j, ∃ (e : LocalModels.CellDecomposition M) (c : Fin J → LocalModels.CellDecomposition M) (κ : ℝ≥0) (R : ℕ), κ ≠ 0 ∧
       IsRoundedCell (α ⊞₂ β) (α' ⊞₂ β') κ 0 R e ∧
-      (∀ i, GluedAlongPieces e (c i) fun m => primePowerCell p H.opposite j (Int.fract ((((i : ℕ) : ℝ) - m) / J)) ϱ) ∧
+      (∀ i, GluedAlongPieces e (c i) fun m => primePowerCell p H.second_opposite j (Int.fract ((((i : ℕ) : ℝ) - m) / J)) ϱ) ∧
       ∑ i, dist (ξ.gradedJetSpace j s (c i)) (ξ.gradedJetSpace j s (primePowerCell p hβ j ((i : ℕ) / J) ϱ)) ≤ J * ε := by
-  have swap := H.isOpposite.compatible_pairs_swap H.opposite H.eval_pairing_cancels.1 H.eval_pairing_cancels.2
+  have swap := H.opposite2.compatible_pairs_swap H.second_opposite H.eval_pairing_cancels.1 H.eval_pairing_cancels.2
   have comm : Filtration2.CompatibleOppositePairs (fun i : Bool => cond i α β) fun i => cond i α' β' :=
-    ⟨fun i => by cases i; exacts [H.isOpposite, H.opposite], fun i j => by
+    ⟨fun i => by cases i; exacts [H.opposite2, H.second_opposite], fun i j => by
       cases i <;> cases j
-      exacts [⟨H.isOpposite.compatible_left, H.isOpposite.compatible_right⟩, swap, H.eval_pairing_cancels, ⟨H.opposite.compatible_left, H.opposite.compatible_right⟩]⟩
+      exacts [⟨H.opposite2.compatible_left, H.opposite2.compatible_right⟩, swap, H.eval_pairing_cancels, ⟨H.second_opposite.compatible_left, H.second_opposite.compatible_right⟩]⟩
   obtain ⟨Ω, _, ν, _, Φ, f, rep⟩ := comm.exists_flat_rep_neg
   obtain ⟨ha, ha'⟩ : Φ.Rep (f true) α ∧ Φ.Rep (fun ω => -f true ω) α' := rep true
   obtain ⟨hb, hb'⟩ : Φ.Rep (f false) β ∧ Φ.Rep (fun ω => -f false ω) β' := rep false
@@ -173,20 +173,20 @@ theorem exists_average_jet_dist_le (hM : M.mass2 = 1) (H : CompatibleOppositePai
     nlinarith
   obtain ⟨J, hIndexJ⟩ := exists_nat_ge (1 / τ ^ 2)
   have hJ₀ : (0 : ℝ) < J := lt_of_lt_of_le (by positivity) hIndexJ
-  obtain ⟨rho5, hEventually⟩ := eventually_atTop.1
+  obtain ⟨rhoThreshold, hEventually⟩ := eventually_atTop.1
     ((measure_tail_union_tendsto_zero (ν := ν) (Φ.measurable_coe_real ha) (Φ.measurable_coe_real hb)).eventually_le_const (show 0 < τ ^ 2 by positivity))
-  refine ⟨rho5, J, Nat.cast_pos.1 hJ₀, fun ϱ hRhoGe j => ?_⟩
+  refine ⟨rhoThreshold, J, Nat.cast_pos.1 hJ₀, fun ϱ hRhoGe j => ?_⟩
   have hκ : (p : ℝ≥0) ^ j * J ≠ 0 :=
     mul_ne_zero (pow_ne_zero _ (Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero)) (by exact_mod_cast hJ₀.ne')
   obtain ⟨e, he⟩ := exists_roundedCell H.box_opposite_pairs_compatible.1 hκ 0 (2 * J * (ϱ * p ^ j))
   choose c hc using fun i : Fin J => exists_glued_cell e
-    (fun m => primePowerCell p H.opposite j (Int.fract ((((i : ℕ) : ℝ) - m) / J)) ϱ) (fun m => (primePowerCell_spec p H.opposite j _ ϱ).range.le)
+    (fun m => primePowerCell p H.second_opposite j (Int.fract ((((i : ℕ) : ℝ) - m) / J)) ϱ) (fun m => (primePowerCell_spec p H.second_opposite j _ ϱ).range.le)
     fun m => H.cancels_on_steps_of_discretization he j _ ϱ
   refine ⟨e, c, _, _, hκ, he, hc, ?_⟩
   obtain ⟨B, hB⟩ : ∃ B : Fin J → Set Ω, ∀ i,
     B i = (fun ω => ((p : ℝ) ^ j * f true ω, (p : ℝ) ^ j * -f false ω)) ⁻¹' floorMismatchSet J i := ⟨_, fun _ => rfl⟩
   have sum : ∑ i, ν.real (B i) ≤ 1 := by
-    have hMeasA2 := Φ.measurable_coe_real ha
+    have haMap := Φ.measurable_coe_real ha
     have hMeasB := Φ.measurable_coe_real hb
     have := sum_measureReal_le_measureReal_univ (μ := ν) (s := Finset.univ) (t := B)
       (fun i _ => hB i ▸ (measurable_set_floor_mismatch J i).preimage (by fun_prop))

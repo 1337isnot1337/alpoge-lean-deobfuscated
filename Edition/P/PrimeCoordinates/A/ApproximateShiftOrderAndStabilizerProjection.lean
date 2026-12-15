@@ -124,14 +124,14 @@ omit [W.IsDense] in
 theorem app_le_app_iff {x y : (SampleDomain → Γ) → W.M.F} : Le x y ↔ ApproxLe 0 x y := by simp only [Le, ApproxLe, dist_le_zero]
 omit [W.IsDense] in
 theorem approx_le_iff_shift_invariant {δ : ℝ} {x y : (SampleDomain → Γ) → W.M.F} : ApproxLe δ x y ↔ ∀ E', Uniform2 E' → ApproxShiftInvariant δ x E' id (y E') :=
-  ⟨fun h E' hEPrime E hE hi => h E E' (nondegenerate_pair_iff.2 ⟨hE, hEPrime, hi⟩),
+  ⟨fun h E' hRenamed E hE hi => h E E' (nondegenerate_pair_iff.2 ⟨hE, hRenamed, hi⟩),
     fun h E E' hE => let ⟨a, b, c⟩ := nondegenerate_pair_iff.1 hE; h E' b E a c⟩
 omit [W.IsDense] in
 theorem approx_shift_of_one_input {δ : ℝ} {x : (SampleDomain → Γ) → W.M.F} (hx : Eqv x) {Z : SampleDomain → Δ} {f : Δ → Γ} {y : W.M.F}
     (hy : Invariant2 Z y) {E : SampleDomain → Γ} (hE : Uniform2 E) (hi : Indep E Z)
     (h : dist (x (fun ω => E ω + f (Z ω)) ⊞₂ y) (x E ⊞₂ y) ≤ δ) : ApproxShiftInvariant δ x Z f y := by
-  intro E' hEPrime hi'
-  obtain ⟨g, rfl, keep⟩ := EquivariantIndependence.exists_renaming_of_fiberCount_eq hE hEPrime hi hi'
+  intro E' hRenamed hi'
+  obtain ⟨g, rfl, keep⟩ := EquivariantIndependence.exists_renaming_of_fiberCount_eq hE hRenamed hi hi'
   rw [← _root_.dist_smul g, smul_box2, smul_box2, hy g keep, hx g E hE, hx g _ (shift hE hi f).1] at h
   have hRenameAdd : rename2 g (fun ω => E ω + f (Z ω)) = fun ω => rename2 g E ω + f (rename2 g Z ω) := rfl
   rwa [hRenameAdd, keep] at h
@@ -168,9 +168,9 @@ theorem ApproxShiftInvariant.box {δ : ℝ} {x : (SampleDomain → Γ) → W.M.F
   exact (dist_box_eq_of_compatible _ _ _ _).trans (by rw [dist_self, add_zero]; exact h E hE hi)
 set_option linter.unusedVariables false in
 set_option linter.unusedSectionVars false in
-theorem Le.mono_partition_scale {x : (SampleDomain → Γ) → W.M.F} (hx : Eqv x) {ϱ rhoPrime : ℝ≥0} (h : Le x fun E => ϱ • partitionValue W E) (hRhoBound : ϱ ≤ rhoPrime) :
-    Le x fun E => rhoPrime • partitionValue W E := fun E E' hE => by
-  obtain ⟨c, rfl⟩ := exists_add_of_le hRhoBound
+theorem Le.mono_partition_scale {x : (SampleDomain → Γ) → W.M.F} (hx : Eqv x) {ϱ secondWeight : ℝ≥0} (h : Le x fun E => ϱ • partitionValue W E) (hGammaLe10 : ϱ ≤ secondWeight) :
+    Le x fun E => secondWeight • partitionValue W E := fun E E' hE => by
+  obtain ⟨c, rfl⟩ := exists_add_of_le hGammaLe10
   rw [← box_smul_assoc, ← box_smul_assoc, h E E' hE]
 theorem gram_nonneg_of_le_self {x : (SampleDomain → Γ) → W.M.F} (hx : EquivariantPolarFamily x) (hf : Le x x) {E : SampleDomain → Γ} (hE : Uniform2 E) {u : W.M.F}
     (hu : FixedByFiniteCoordStabilizer u) : 0 ≤ pairing2 (x E) u := by
@@ -249,7 +249,7 @@ theorem shift_invariant_of_le {x y : (SampleDomain → Γ) → W.M.F} (hx : Eqv 
     rw [(grid_box_reassociate hx hy hz t).1, (grid_box_reassociate hx hy hz (t.left Prod.fst)).1, h _ _ t.exists_uniform_multiplier_of_lifts]
   have move₂ : ∀ {A D : SampleDomain → Γ}, GridBoundary A D Z →
       y (fun ω => D ω + f (Z ω)) ⊞₂ (x A ⊞₂ z) = y D ⊞₂ (x A ⊞₂ z) := fun t => by
-    rw [(grid_box_reassociate hx hy hz t).2, (grid_box_reassociate hx hy hz (t.right f)).2, dist_le_zero.1 (h' _ t.nondegD t.indZ)]
+    rw [(grid_box_reassociate hx hy hz t).2, (grid_box_reassociate hx hy hz (t.right f)).2, dist_le_zero.1 (h' _ t.nondegD t.indepDZ)]
   intro E hE hi
   obtain ⟨D, t⟩ := exists_gridBoundary hE hi
   have sum : (fun ω => E ω + f (Z ω) + D ω) = fun ω => E ω + (D ω + f (Z ω)) := funext fun _ => by abel
@@ -306,7 +306,7 @@ theorem gram_lower_of_approx_shift {δ : ℝ} {q : (SampleDomain → Γ) → W.M
   obtain ⟨E, hE, ind⟩ := exists_nondegenerate_indep Γ hDataZ
   obtain ⟨hS, hIndep13⟩ := shift hE ind f
   obtain ⟨B, hB, hB'⟩ := hE.exists_representative_of_blocks ind
-  have hqFixed : Invariant2 Z (q (f ∘ Z)) := (hq.eqv.perm_apply_eq_of_fixes_torsion hf).mono (determined_comp f Z)
+  have hFixed33 : Invariant2 Z (q (f ∘ Z)) := (hq.eqv.perm_apply_eq_of_fixes_torsion hf).mono (determined_comp f Z)
   have flat := h (f ∘ Z) E (nondegenerate_pair_iff.2 ⟨hf, hE, (ind.mono (factors_through_self E) (determined_comp f Z)).symm⟩)
   have sum : (fun ω => (f ∘ Z) ω + E ω) = fun ω => E ω + f (Z ω) := funext fun _ => add_comm _ _
   rw [sum] at flat
@@ -324,31 +324,31 @@ theorem gram_lower_of_approx_shift {δ : ℝ} {q : (SampleDomain → Γ) → W.M
     (B.of_equiv2.compatible_iff_inner_add_eq_zero v).1 (SignedDigitExpansion.cancelsOnSteps_of_adapted (hWitness.agreeOff hB'))
   have hPairProp : Orthogonal2 (B.top W) (B.neg2 W) (q E ⊞₂ y) :=
     Orthogonal2.box B.of_equiv2 ((B.of_equiv2.compatible_iff_inner_add_eq_zero _).1 (SignedDigitExpansion.cancelsOnSteps_of_on ((hq.eqv.perm_apply_eq_of_fixes_torsion hE).on hB.ge))) (off y hy)
-  rw [flat, ← hB.top, Orthogonal2.inner_box_left_of_compatible (smul_box_eq_zero B.of_equiv2 ϱ) ((off _ hqFixed).smul_left2 ϱ) (hPairProp.smul_left2 ϱ),
-    gram_box_eq_of_indep ind (hq.outputNode E hE) (hq.eqv.perm_apply_eq_of_fixes_torsion hE) hy hqFixed, inner_comm _ s, inner_comm y] at up
+  rw [flat, ← hB.top, Orthogonal2.inner_box_left_of_compatible (smul_box_eq_zero B.of_equiv2 ϱ) ((off _ hFixed33).smul_left2 ϱ) (hPairProp.smul_left2 ϱ),
+    gram_box_eq_of_indep ind (hq.outputNode E hE) (hq.eqv.perm_apply_eq_of_fixes_torsion hE) hy hFixed33, inner_comm _ s, inner_comm y] at up
   linarith
 theorem norm_le_of_approx_le {δ : ℝ} {y q : (SampleDomain → Γ) → W.M.F} (hy : Eqv y) (hq : EquivariantPolarFamily q) (h : ApproxLe δ y q) {E : SampleDomain → Γ} (hE : Uniform2 E) :
     norm2 (y E) ≤ norm2 (q E) + norm2 (fixedProj (y E)) + δ := by
-  obtain ⟨E', hEPrime, ind⟩ := exists_nondegenerate_indep Γ hE.1
+  obtain ⟨E', hRenamed, ind⟩ := exists_nondegenerate_indep Γ hE.1
   obtain ⟨hS, hShiftIndep4⟩ := shift hE ind.symm fun c => c
   have hIndepAdd : Indep E fun ω => E ω + E' ω := by
-    simpa only [add_comm] using (shift hEPrime ind fun c => c).2.symm
-  have n := hq.outputNode E' hEPrime
-  have hqFixed := hq.eqv.perm_apply_eq_of_fixes_torsion hEPrime
+    simpa only [add_comm] using (shift hRenamed ind fun c => c).2.symm
+  have n := hq.outputNode E' hRenamed
+  have hFixed33 := hq.eqv.perm_apply_eq_of_fixes_torsion hRenamed
   have hFixedProj : ∀ v : W.M.F, Invariant2 (fun ω => E ω + E' ω) v → GloballyFixed (stabilizerProj E v) := fun v hWitness => by
     rw [stabilizer_proj_eq_fixed_of_indep hIndepAdd hWitness]
     exact fun g => (fixed_proj_invariant_and_fixed g v).2
   have key := eq_zero_of_zsmul_eq_zero globally_fixed_closed_subcone.1 globally_fixed_closed_subcone.2 (stabilizer_fixed_closed_subcone E).1 (stabilizer_fixed_closed_subcone E).2 (stabilizer_fixed_closed_subcone fun ω => E ω + E' ω).1
     (stabilizer_fixed_closed_subcone _).2 hFixedProj (q E' ⊞₂ y E)
   change norm2 (stabilizerProj E _) ^ 2 + norm2 (stabilizerProj _ _) ^ 2 ≤ _ + norm2 (fixedProj _) ^ 2 at key
-  rw [proj_box_eq_of_indep ind (factors_through_self E) n hqFixed (hy.perm_apply_eq_of_fixes_torsion hE), stabilizer_proj_eq_of_fixed (hy.perm_apply_eq_of_fixes_torsion hE), (invariantPart_and_polar_box_of_indep ind n hqFixed (hy.perm_apply_eq_of_fixes_torsion hE)).1,
-    normOf_box_sq, gram_eq_zero_of_indep ind n hqFixed (hy.perm_apply_eq_of_fixes_torsion hE), norm_eq_of_equivariant_nondegenerate hq.eqv hEPrime hE] at key
+  rw [proj_box_eq_of_indep ind (factors_through_self E) n hFixed33 (hy.perm_apply_eq_of_fixes_torsion hE), stabilizer_proj_eq_of_fixed (hy.perm_apply_eq_of_fixes_torsion hE), (invariantPart_and_polar_box_of_indep ind n hFixed33 (hy.perm_apply_eq_of_fixes_torsion hE)).1,
+    normOf_box_sq, gram_eq_zero_of_indep ind n hFixed33 (hy.perm_apply_eq_of_fixes_torsion hE), norm_eq_of_equivariant_nondegenerate hq.eqv hRenamed hE] at key
   have distBound2 := (lipschitz_proj ((stabilizer_fixed_closed_subcone (X := W.M.F) fun ω => E ω + E' ω).1.closed_convex_nonempty (stabilizer_fixed_closed_subcone _).2)).dist_le_mul
     (q E' ⊞₂ y fun ω => E ω + E' ω) (q E' ⊞₂ y E)
   change dist (stabilizerProj _ _) (stabilizerProj _ _) ≤ _ at distBound2
-  have controlled_approx_of_same_point := h E E' (nondegenerate_pair_iff.2 ⟨hE, hEPrime, ind.symm⟩)
+  have controlled_approx_of_same_point := h E E' (nondegenerate_pair_iff.2 ⟨hE, hRenamed, ind.symm⟩)
   rw [box_comm _ (q E'), box_comm _ (q E')] at controlled_approx_of_same_point
-  rw [proj_box_eq_of_indep hShiftIndep4.symm (factors_through_self _) n hqFixed (hy.perm_apply_eq_of_fixes_torsion hS), stabilizer_proj_eq_of_fixed (hy.perm_apply_eq_of_fixes_torsion hS), NNReal.coe_one, one_mul] at distBound2
+  rw [proj_box_eq_of_indep hShiftIndep4.symm (factors_through_self _) n hFixed33 (hy.perm_apply_eq_of_fixes_torsion hS), stabilizer_proj_eq_of_fixed (hy.perm_apply_eq_of_fixes_torsion hS), NNReal.coe_one, one_mul] at distBound2
   have degree_blockSum_ge := dist_triangle (y fun ω => E ω + E' ω) (stabilizerProj (fun ω => E ω + E' ω) (q E' ⊞₂ y E)) 0
   have target_matches := norm_eq_of_equivariant_nondegenerate hy hS hE
   have short : norm2 (stabilizerProj (fun ω => E ω + E' ω) (q E' ⊞₂ y E)) ≤ norm2 (q E) + norm2 (fixedProj (y E)) :=

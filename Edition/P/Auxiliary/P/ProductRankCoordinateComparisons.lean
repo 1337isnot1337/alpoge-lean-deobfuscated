@@ -41,8 +41,8 @@ theorem top_unit_rank_eq_one {I : Finset BinaryIndex} (F : CoordinateExtension r
   NNReal.eq (by simpa using rank_one_top_path_eq_card F Unit)
 
 theorem left_coordinate_embedding : CoordinateRankEmbedding w.A w.r (fun u => (u, w.B.pc PartitionPath.topPath)) fun τ => (τ, w.B.pr PartitionPath.topPath) where
-  stackedShiftMatrix := w.stackedShiftMatrix
-  matrix_agree {ι κ} _ _ b a m := by
+  symmetry2 := w.symmetry2
+  rank_eq3 {ι κ} _ _ b a m := by
     have h := w.mul b a m (level2 0 fun _ : Unit => w.B.pr PartitionPath.topPath) (level2 0 fun _ : Unit => w.B.pc PartitionPath.topPath) 1
     rw [top_unit_rank_eq_one, mul_one,
       ← w.r.reindex3 _ _ _ (Equiv.prodUnique ι Unit).symm (Equiv.prodUnique κ Unit).symm] at h
@@ -51,12 +51,12 @@ theorem left_coordinate_embedding : CoordinateRankEmbedding w.A w.r (fun u => (u
     · funext k; simp [Tag.map, Tag.mul, level2]
     · funext i; simp [Tag.map, Tag.mul, level2]
     · ext k i; simp
-  parameter_column_below_top _ hu := product_column_le_left w hu _
-  row_le_of_nonpos_score _ hτ := product_row_le_left w hτ _
+  column_equiv _ hu := product_column_le_left w hu _
+  row_equiv _ hτ := product_row_le_left w hτ _
 
 theorem right_coordinate_embedding : CoordinateRankEmbedding w.B w.r (fun u => (w.A.pc PartitionPath.topPath, u)) fun τ => (w.A.pr PartitionPath.topPath, τ) where
-  stackedShiftMatrix := w.stackedShiftMatrix
-  matrix_agree {ι κ} _ _ b a m := by
+  symmetry2 := w.symmetry2
+  rank_eq3 {ι κ} _ _ b a m := by
     have h := w.mul (level2 0 fun _ : Unit => w.A.pr PartitionPath.topPath) (level2 0 fun _ : Unit => w.A.pc PartitionPath.topPath) 1 b a m
     rw [top_unit_rank_eq_one, one_mul,
       ← w.r.reindex3 _ _ _ (Equiv.uniqueProd ι Unit).symm (Equiv.uniqueProd κ Unit).symm] at h
@@ -65,8 +65,8 @@ theorem right_coordinate_embedding : CoordinateRankEmbedding w.B w.r (fun u => (
     · funext k; simp [Tag.map, Tag.mul, level2]
     · funext i; simp [Tag.map, Tag.mul, level2]
     · ext k i; simp
-  parameter_column_below_top _ hu := product_column_le_right w _ hu
-  row_le_of_nonpos_score _ hτ := product_row_le_right w _ hτ
+  column_equiv _ hu := product_column_le_right w _ hu
+  row_equiv _ hτ := product_row_le_right w _ hτ
 
 variable {w} {ρ : RankRealization w.r}
   (W : UnitIntervalModel ρ (w.A.pc PartitionPath.topPath, w.B.pc PartitionPath.topPath) (w.A.pr PartitionPath.topPath, w.B.pr PartitionPath.topPath))
@@ -116,7 +116,7 @@ theorem dim_column_sum_times_column_sum : FiniteRankModel.size2 (M := W.N) ((spa
       fun i => commutant_bound_of_pow_sub W (kronPaddingCols (w.A.pc PartitionPath.topPath) (w.B.pc PartitionPath.topPath) a a' μ μ' i) := by
     funext i; cases i <;> rfl
   rw [← span_fromCols, e, dim_sigma_col_read_eq_rank (by rintro (i | i); exacts [product_column_le_left w (ha i.1) _, product_column_le_right w _ (ha' i.2)]),
-    kron_padded_col_rank_bound w.stackedShiftMatrix (product_rank_multiplicative w) (identity_columns_formula _ ha q) (identity_columns_formula _ ha' q') (rank_one_top_path_eq_card _ μ) (rank_one_top_path_eq_card _ μ')
+    kron_padded_col_rank_bound w.symmetry2 (product_rank_multiplicative w) (identity_columns_formula _ ha q) (identity_columns_formula _ ha' q') (rank_one_top_path_eq_card _ μ) (rank_one_top_path_eq_card _ μ')
       (fun i => product_column_le_left w (ha i)) fun u j => product_column_le_right w u (ha' j),
     dim_sigma_col_read_eq_rank (a := fun i : ι × μ' => (a i.1, w.B.pc PartitionPath.topPath)) fun i => product_column_le_left w (ha i.1) _,
     dim_sigma_col_read_eq_rank (a := fun i : μ × ι' => (w.A.pc PartitionPath.topPath, a' i.2)) fun i => product_column_le_right w _ (ha' i.2),
@@ -138,7 +138,7 @@ theorem dim_row_preimage_times_row_preimage : FiniteRankModel.size2 (M := W.N) (
     funext k; cases k <;> rfl
   rw [(left_coordinate_embedding w).dim_jump_row_read_eq_rank W hb, (right_coordinate_embedding w).dim_jump_row_read_eq_rank W hb', product_eq_left_inf_right, left_row_preimage, right_row_preimage, ← cutOut_fromRows, e,
     dim_jump_row_read_eq_rank (by rintro (k | k); exacts [product_row_le_left w (hb k.1) _, product_row_le_right w _ (hb' k.2)]),
-    kron_padded_row_rank_bound w.stackedShiftMatrix (product_rank_multiplicative w) (coordinate_rows_rank_bound _ hb p) (coordinate_rows_rank_bound _ hb' p') (rank_one_top_path_eq_card _ μ) (rank_one_top_path_eq_card _ μ')
+    kron_padded_row_rank_bound w.symmetry2 (product_rank_multiplicative w) (coordinate_rows_rank_bound _ hb p) (coordinate_rows_rank_bound _ hb' p') (rank_one_top_path_eq_card _ μ) (rank_one_top_path_eq_card _ μ')
       (fun k => product_row_le_left w (hb k)) fun τ k => product_row_le_right w τ (hb' k), ← Matrix.one_kronecker_one,
     IsKroneckerMultiplicative.level2 (product_rank_multiplicative w) (fun _ => w.A.pr PartitionPath.topPath) (fun _ => w.A.pc PartitionPath.topPath) 1 (fun _ => w.B.pr PartitionPath.topPath)
       (fun _ => w.B.pc PartitionPath.topPath) 1, rank_one_top_path_eq_card, rank_one_top_path_eq_card]

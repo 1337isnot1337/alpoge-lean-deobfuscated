@@ -37,7 +37,7 @@ private theorem measurable_set_finite_forall {B Ω : Type} [Finite B] [Measurabl
   rw [Set.ofPred_forall]
   exact MeasurableSet.iInter h
 
-section Shadow2
+section DimensionTheory3
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
 private theorem map_aeval_le_of_map_pow_le {g : M.toSubmoduleModel.endomorphismAlgebra} (f : Polynomial K) {n : ℕ} {A B : M.Sub Unit}
@@ -74,18 +74,18 @@ private theorem map_base_change_le {ι : Type} {G : respectsWeights M ι} {S : M
   · exact (Sub.mapEnd_zero S).trans_le bot_le
 private theorem dim_projected_aeval_eq {ι : Type} {G : respectsWeights M ι} {H U : Set ι} (hdisj : Disjoint H U)
     {g : M.toSubmoduleModel.endomorphismAlgebra} (hU : (G.sub2 U).mapEnd g ≤ G.sub2 U)
-    (hEntropyBound : (G.sub2 (H ∪ U)).mapEnd g ≤ G.sub2 (H ∪ U))
-    {f : Polynomial K} (hf : f.coeff 0 = 1) {h : ℕ} {A : M.Sub Unit} (hLogNonneg3 : A ≤ G.sub2 H)
+    (hMapEndLe : (G.sub2 (H ∪ U)).mapEnd g ≤ G.sub2 (H ∪ U))
+    {f : Polynomial K} (hf : f.coeff 0 = 1) {h : ℕ} {A : M.Sub Unit} (hALeSub : A ≤ G.sub2 H)
     (hA : A ≤ Sub.comapEnd (g ^ h) ⊥) :
     size2 A = size2 ((A.mapEnd (Polynomial.aeval g f)).mapEnd (G.prob H)) := by
   set F := Polynomial.aeval g f with hF
   have hIdem : ∀ s, G.prob s * G.prob s = G.prob s := fun s => by rw [G.setProj_mul_setProj, Set.inter_self]
   set B := A ⊓ Sub.comapEnd (G.prob H * F) ⊥ with hB
-  have hMapEndLe : B.mapEnd F ≤ G.sub2 U := by
+  have hMapEndLe2 : B.mapEnd F ≤ G.sub2 U := by
     rw [Sub.endoMap_le_iff]
     intro x hx
-    have h₁ := aeval_image_le_of_invariant f hEntropyBound
-      ⟨x, (inf_le_left.trans (hLogNonneg3.trans (G.sub_mono_on_support fun t ht _ => Or.inl ht))) hx, rfl⟩
+    have h₁ := aeval_image_le_of_invariant f hMapEndLe
+      ⟨x, (inf_le_left.trans (hALeSub.trans (G.sub_mono_on_support fun t ht _ => Or.inl ht))) hx, rfl⟩
     have h₂ : (G.prob H).1 (F.1 (x ())) = 0 := congrFun (Sub.mem_bot2.1 (Sub.mem_comapEnd.1 hx.2)) ()
     change _ ∈ (Sub.mapEnd (G.prob (H ∪ U)) ⊤).1 at h₁
     change _ ∈ (Sub.mapEnd (G.prob U) ⊤).1
@@ -107,15 +107,15 @@ private theorem dim_projected_aeval_eq {ι : Type} {G : respectsWeights M ι} {H
     refine (Sub.mapEnd_one B).ge.trans ?_
     rw [← one]
     refine (Sub.mapEnd_add_le _ _ _).trans (sup_le ?_ ?_) <;> rw [Sub.mapEnd_mul]
-    · exact (Sub.map_end_mono _ hMapEndLe).trans (aeval_image_le_of_invariant u hU)
+    · exact (Sub.map_end_mono _ hMapEndLe2).trans (aeval_image_le_of_invariant u hU)
     · exact (Sub.map_end_mono _ ((Sub.gc_mapEnd_comapEnd _).l_le (inf_le_left.trans hA))).trans
         ((Sub.endoMap_bot _).trans_le bot_le)
   have hB0 : B = ⊥ := by
-    have h₁ := le_inf (inf_le_left.trans hLogNonneg3) hBLeSub
+    have h₁ := le_inf (inf_le_left.trans hALeSub) hBLeSub
     rwa [← G.sub_inter, hdisj.inter_eq, G.sub_empty, le_bot_iff] at h₁
   have h₁ := dim_eq_endo_add_ker (G.prob H * F) A
   rwa [← hB, hB0, dim_bot, add_zero, Sub.mapEnd_mul] at h₁
-end Shadow2
+end DimensionTheory3
 
 section IsEigen
 variable {p : ℕ} [Fact p.Prime] {ι : Type} [DecidableEq ι] {dep : ι → ℕ}
@@ -192,7 +192,7 @@ theorem coordinateKernelBound : kernelTailReduction := by
       · simp only [ht' β, ↓reduceIte, Nat.cast_one]
         linarith [ht.2]
     rwa [pow_one] at this
-  have hEntropyBound : (S.Z.G.sub2 (H ∪ U)).mapEnd g ≤ S.Z.G.sub2 (H ∪ U) := by
+  have hMapEndLe : (S.Z.G.sub2 (H ∪ U)).mapEnd g ≤ S.Z.G.sub2 (H ∪ U) := by
     have := nu_scaled_pow_map_sub_le S.Z.toGradedWittAction β 1 (H := H ∪ U) (H' := H ∪ U) fun t ht t' ht' => by
       have other : ∀ β' ≠ β, scaledCoord2 p t' β' = scaledCoord2 p t β' := fun β' hNonzero => by
         simp only [ht' β', hNonzero, ↓reduceIte, add_zero]
@@ -210,7 +210,7 @@ theorem coordinateKernelBound : kernelTailReduction := by
       · exact Or.inr ⟨fun β' hNonzero => (other β' hNonzero).symm ▸ ht.1 β' hNonzero, by linarith [ht.2]⟩
     rwa [pow_one] at this
   have step₁ : size2 V = size2 ((V.mapEnd F).mapEnd (S.Z.G.prob H)) :=
-    dim_projected_aeval_eq hdisj hSubMapLe hEntropyBound hfProp hVLeSub hVLePow
+    dim_projected_aeval_eq hdisj hSubMapLe hMapEndLe hfProp hVLeSub hVLePow
   set a' := P.A - P.Δ - 9 with ha'
   set a₀ := P.A - P.Δ - h - 6 with ha₀
   set subY := S.X.Y (Pi.single β (p ^ β.1.2)) (Pi.single β 1) 0 a'
@@ -264,10 +264,10 @@ theorem coordinateKernelBound : kernelTailReduction := by
     rw [← S.X.C.cellUnion _ _ hSumStripMeas.compl hTMeas]
     refine S.X.C.cell_mono_ae (hAdmissibleMeas.diff hStripMeas) (hSumStripMeas.compl.union hTMeas)
       (LE.le.eventuallySubset fun ω hω => ?_)
-    by_contra hOmega
+    by_contra hEq15
     simp only [Set.mem_union, Set.mem_compl_iff, not_or, not_not, hT, Set.mem_ofPred_eq, not_exists,
-      not_le] at hOmega
-    exact hω.2 ⟨hOmega.1, fun β' => ⟨(hω.1 β').2, hOmega.2 β'⟩⟩
+      not_le] at hEq15
+    exact hω.2 ⟨hEq15.1, fun β' => ⟨(hω.1 β').2, hEq15.2 β'⟩⟩
   have keep : subY = subY ⊓ S.X.C.cell P.sumStrip ⊔ subY ⊓ S.X.C.cell P.sumStripᶜ :=
     S.X.shifted_step_split_sum_cell β a' {v | ∀ β', P.A ≤ v β' ∧ v β' < P.A + P.Δ} (measurable_set_finite_forall fun β' =>
       (measurableSet_le measurable_const (measurable_pi_apply β')).inter
@@ -307,7 +307,7 @@ theorem coordinateKernelBound : kernelTailReduction := by
       have h₂ := ht β'
       exact ⟨by linarith [h₂.1], by linarith [h₂.2]⟩
     have hKernelLeCompl : S.X.baseKernel P ≤ S.X.C.cell shiftedBoxᶜ :=
-      S.X.C.cell_mono_ae (hAdmissibleMeas.diff hStripMeas) hShiftedBoxMeas.compl (LE.le.eventuallySubset fun ω hω hOmega => hω.2 hOmega.1)
+      S.X.C.cell_mono_ae (hAdmissibleMeas.diff hStripMeas) hShiftedBoxMeas.compl (LE.le.eventuallySubset fun ω hω hEq15 => hω.2 hEq15.1)
     set S₂ := S.X.C.cell shiftedBox ⊓ (Ξ ⊓ S.X.M P ⊔ S.X.baseKernel P) with hS₂
     have h₁ : liftXi ⊓ S.Z.G.sub2 H ≤ S.Z.L.lift S₂ := by
       rw [hS₂, S.Z.L.lift_inf _ _ le_sup_right, S.Z.L.liftEq]

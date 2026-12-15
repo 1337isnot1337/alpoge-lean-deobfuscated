@@ -23,7 +23,7 @@ structure ShiftGeneratorData {R : Type} [CommRing R] (M : StrictMeasuredSystem.{
   σ : ℝ → A → A
   isom : ∀ s, PreservesEvalRelations U (U ∘ σ s)
   shift_add3 : ∀ s t a, U (σ (s + t) a) = U (σ s (σ t a))
-  pairSubZero : ∀ a, U (σ 0 a) = U a
+  shift_zero5 : ∀ a, U (σ 0 a) = U a
   fin : ∀ a, M.rel (U a) (U o) ≠ ∞ ∧ M.rel (U o) (U a) ≠ ∞
   chain : ∀ s, 0 ≤ s → ∀ a, U a ≤ U (σ s a)
   rel_shift_origin : ∀ s, 0 ≤ s → M.rel (U (σ s o)) (U o) = ENNReal.ofReal s
@@ -52,7 +52,7 @@ theorem shiftAux_add (s t : ℝ) (S : X.L ι) : X.shiftAux (s + t) S = X.shiftAu
 
 theorem shiftAux_zero (S : X.L ι) : X.shiftAux 0 S = S := by
   refine Subtype.ext (X.shiftAux_eq_of_mem_relation ?_)
-  rw [show X.U ∘ X.σ 0 = X.U from funext X.pairSubZero]
+  rw [show X.U ∘ X.σ 0 = X.U from funext X.shift_zero5]
   exact S.2
 
 def shift (s : ℝ) (ι : Type) [Fintype ι] : X.L ι ≃o X.L ι where

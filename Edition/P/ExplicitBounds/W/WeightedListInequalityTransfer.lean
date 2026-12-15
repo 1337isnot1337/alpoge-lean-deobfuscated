@@ -65,10 +65,10 @@ theorem list_sum_bounds {α : Type} (pl : List α) (c : α → ℝ) (k : ℕ) (b
     h.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hk) hb)⟩
 
 theorem pos_of_prime_le {q : ℕ} {J : ℝ} (hq : q.Prime) (hIndexJ : 0 ≤ J)
-    (hQBound4 : (q : ℝ) ≤ 2 * J ^ 10) : 0 < J := by
+    (hqLe2 : (q : ℝ) ≤ 2 * J ^ 10) : 0 < J := by
   refine hIndexJ.lt_of_ne' fun h0 => ?_
   subst h0
-  norm_num at hQBound4
-  exact Nat.not_prime_zero (hQBound4 ▸ hq)
+  norm_num at hqLe2
+  exact Nat.not_prime_zero (hqLe2 ▸ hq)
 
 end ArithBounds

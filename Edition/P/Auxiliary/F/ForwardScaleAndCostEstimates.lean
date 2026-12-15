@@ -23,9 +23,9 @@ lemma le_twice_mul_div {a b : ℕ} (hb : 0 < b) (h : b ≤ a) : a ≤ 2 * b * (a
   have h2 := Nat.mul_le_mul_left b (Nat.div_pos h hb)
   rw [mul_assoc]; rw [mul_add] at h1; omega
 
-lemma admissible_scale_of_constant_bounds {K x C C₀ C₀' β w h bigN : ℕ} (hC : 8 * (x + 2) ≤ C) (hw : 1 ≤ w) (hN : C ≤ bigN)
-    (h1 : 256 * C * h ≤ C₀ * (bigN * w)) (h2 : 512 * C ^ 2 ≤ C₀) (h3 : 256 * C ^ 2 * (x + 2) * (C₀ + β) ≤ C₀') :
-    (fourVertexBudget K (x + 1) C₀ C₀' β w).AdmissibleScale h (C * bigN) (bigN / (8 * (x + 2))) := by
+lemma admissible_scale_of_constant_bounds {K x C C₀ C₀' β w h sizeBound2 : ℕ} (hC : 8 * (x + 2) ≤ C) (hw : 1 ≤ w) (hN : C ≤ sizeBound2)
+    (h1 : 256 * C * h ≤ C₀ * (sizeBound2 * w)) (h2 : 512 * C ^ 2 ≤ C₀) (h3 : 256 * C ^ 2 * (x + 2) * (C₀ + β) ≤ C₀') :
+    (fourVertexBudget K (x + 1) C₀ C₀' β w).AdmissibleScale h (C * sizeBound2) (sizeBound2 / (8 * (x + 2))) := by
   have c1 : 1 ≤ C ^ 2 := Nat.one_le_pow _ _ (by omega)
   have c2 : 32 ≤ C₀' := le_trans (show C₀ ≥ 32 by omega) (((Nat.le_add_right _ β).trans
     (Nat.le_mul_of_pos_left _ (by positivity))).trans h3)
@@ -33,22 +33,22 @@ lemma admissible_scale_of_constant_bounds {K x C C₀ C₀' β w h bigN : ℕ} (
   have he := le_twice_mul_div (a := C₀ * w) (b := 32) (by omega) (by nlinarith)
   have hζ := le_twice_mul_div (a := C₀' * w) (b := 32) (by omega) (by nlinarith)
   simp only [GadgetParams.AdmissibleScale, fourVertexBudget]
-  generalize bigN / (8 * (x + 2)) = σ, C₀ * w / 32 = e, C₀' * w / 32 = ζ at *
+  generalize sizeBound2 / (8 * (x + 2)) = σ, C₀ * w / 32 = e, C₀' * w / 32 = ζ at *
   constructor
   · refine Nat.le_of_mul_le_mul_left ?_ (show 0 < 2048 * (x + 2) by omega)
     have a1 := Nat.mul_le_mul he hσ
     have a2 := Nat.mul_le_mul_right h hC
-    have a3 := Nat.mul_le_mul_right (C * bigN) hC
-    have hMulBigNBound := Nat.mul_le_mul (Nat.mul_le_mul_right bigN h2) hw
+    have a3 := Nat.mul_le_mul_right (C * sizeBound2) hC
+    have hMulBigNBound := Nat.mul_le_mul (Nat.mul_le_mul_right sizeBound2 h2) hw
     linarith
-  · have a1 : C ^ 2 * ((C₀ + β) * (bigN * w)) ≤ 4 * (ζ * σ) := by
+  · have a1 : C ^ 2 * ((C₀ + β) * (sizeBound2 * w)) ≤ 4 * (ζ * σ) := by
       refine Nat.le_of_mul_le_mul_left ?_ (show 0 < 256 * (x + 2) by omega)
       have hZetaMulSigmaLe := Nat.mul_le_mul hζ hσ
-      have hMulWBigNLe := Nat.mul_le_mul_right (w * bigN) h3
+      have hMulWBigNLe := Nat.mul_le_mul_right (w * sizeBound2) h3
       linarith
-    have a2 : 4 * h ≤ (C₀ + β) * (bigN * w) :=
+    have a2 : 4 * h ≤ (C₀ + β) * (sizeBound2 * w) :=
       le_trans (Nat.mul_le_mul_right _ (by omega)) (h1.trans (Nat.mul_le_mul_right _ (by omega)))
-    have a3 := Nat.mul_le_mul_right ((C₀ + β) * (bigN * w)) (show 1 + 4 * (x + 1) * C ≤ C ^ 2 by nlinarith)
+    have a3 := Nat.mul_le_mul_right ((C₀ + β) * (sizeBound2 * w)) (show 1 + 4 * (x + 1) * C ≤ C ^ 2 by nlinarith)
     linarith
 
 lemma local_factor_size_mono [Val] {D i x w s s' : ℕ} {p : GadgetParams} (h : HasTaggedGadget D i p x w s) (e : s ≤ s') : HasTaggedGadget D i p x w s' :=
@@ -56,9 +56,9 @@ lemma local_factor_size_mono [Val] {D i x w s s' : ℕ} {p : GadgetParams} (h : 
   ⟨A, fun t => of_size_le (a t) e,
     fun t y => ⟨(b t y).1, (b t y).2.trans (pow_le_pow_right₀ one_le_two (Nat.mul_le_mul_left _ e))⟩, c⟩
 
-lemma pair_box_of_value_card_le [Val] {T : ℕ} {Q J CodeBit Kv Kw : Type} [Fintype Q] [Fintype J] [Fintype CodeBit] [Fintype Kv] [Fintype Kw]
-    {Frame2 : Frame} {h i : ℕ} {p : BoxBudget} (hWitness : card Kv ≤ card Kw)
-    (H : Box Frame2 h i p (flaggedConsistencyProduct (T := T) (Q := Q) (J := J) (CodeBit := CodeBit) (Kv := Kw))) :
+lemma pair_box_of_value_card_le [Val] {T : ℕ} {Q J CodeBit Kv LargerIndex : Type} [Fintype Q] [Fintype J] [Fintype CodeBit] [Fintype Kv] [Fintype LargerIndex]
+    {Frame2 : Frame} {h i : ℕ} {p : BoxBudget} (hWitness : card Kv ≤ card LargerIndex)
+    (H : Box Frame2 h i p (flaggedConsistencyProduct (T := T) (Q := Q) (J := J) (CodeBit := CodeBit) (Kv := LargerIndex))) :
     Box Frame2 h i p (flaggedConsistencyProduct (T := T) (Q := Q) (J := J) (CodeBit := CodeBit) (Kv := Kv)) := by
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le hWitness
   refine (Box.use (ExactReduction.comp (fun y r => r.2.2.elim (fun c => y (r.1, r.2.1, .inl c)) fun l =>

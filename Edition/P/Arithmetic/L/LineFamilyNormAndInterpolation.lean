@@ -37,7 +37,7 @@ private theorem line_norm_and_first_moment (hl : 0 ≤ lo η l) (σ : ℤ) :
   have hL := LevelStepLifting.nondegenerate_line_point_pair hE σ
   have h₂ := (nondegenerate_pair_iff.1 hE).2.1
   have sq := WeightedStepFiberCompatibility.scaled_shift_norm_sq (T.up_symmetric (j + 1) hj) (T.up_symmetric j hj.le).eqv hE σ
-  rw [(T.G_norm_sq_and_moments (j + 1) hj E₁ (nondegenerate_pair_iff.1 hE).1).1, (T.G_norm_sq_and_moments j hj.le E₂ h₂).1] at sq
+  rw [(T.G_norm_sq_and_gaussian_moments (j + 1) hj E₁ (nondegenerate_pair_iff.1 hE).1).1, (T.G_norm_sq_and_gaussian_moments j hj.le E₂ h₂).1] at sq
   have hsq : norm2 (T.G (j + 1) (linearCombo E₁ E₂ σ) ⊞₂ T.G j E₂) = √((2 * j + 1) * dyadicScale η) := by
     rw [show (2 * j + 1) * dyadicScale η = ((j + 1 : ℕ) : ℝ) * dyadicScale η + j * dyadicScale η by push_cast; ring, ← sq,
       Real.sqrt_sq (normOf_nonneg _)]
@@ -47,27 +47,27 @@ private theorem line_norm_and_first_moment (hl : 0 ≤ lo η l) (σ : ℤ) :
   rw [hSlotEq, Filtration2.degree_smul, Filtration2.degree_box, first_moment_eq_zero_of_fixed_polar ((T.up_symmetric (j + 1) hj).outputNode _ hL),
     first_moment_eq_zero_of_fixed_polar ((T.up_symmetric j hj.le).outputNode _ h₂), add_zero, mul_zero]
 
-private theorem line_norm_estimate_of_width_params (width_params_exist : HarmonicBalance p n t η l) : lineEstimates W t η l (lineNorm η l j) (joinedRays T j E₁ E₂) := by
-  have hw := LevelStepLifting.joinShiftedUnit width_params_exist.par.hEtaPos width_params_exist.par.hEtaLt (by linarith [width_params_exist.par.routing_lower_bound])
-  have hLoPos : 0 < lo η l := by linarith [hw.lower_scale_ge_fifteen_sixteenths, width_params_exist.par.routing_lower_bound]
-  have t1 : 1 ≤ t := by linarith [width_params_exist.hundred_le_lam]
+private theorem line_norm_estimate_of_width_params (hParams6 : HarmonicBalance p n t η l) : lineEstimates W t η l (lineNorm η l j) (joinedRays T j E₁ E₂) := by
+  have hw := LevelStepLifting.joinShiftedUnit hParams6.par.hEtaNonneg3 hParams6.par.eta_lt_quarter (by linarith [hParams6.par.routing_lower_bound])
+  have hLoPos : 0 < lo η l := by linarith [hw.lamLower, hParams6.par.routing_lower_bound]
+  have t1 : 1 ≤ t := by linarith [hParams6.hundred_le_lam]
   have hThreeLeL : (3 : ℝ) ≤ l := by
     have : t ≤ t ^ 20 := le_self_pow₀ t1 (by norm_num)
-    linarith [width_params_exist.pow, width_params_exist.hundred_le_lam]
+    linarith [hParams6.pow, hParams6.hundred_le_lam]
   have hThreeLeCeil : 3 ≤ ⌈l⌉₊ := by
     have : (3 : ℝ) ≤ ⌈l⌉₊ := hThreeLeL.trans (Nat.le_ceil l)
     exact_mod_cast this
-  have hCeilLe : ⌈l⌉₊ ≤ p := Nat.ceil_le.2 (by linarith [width_params_exist.par.lp, width_params_exist.par.routing_lower_bound])
+  have hCeilLeP : ⌈l⌉₊ ≤ p := Nat.ceil_le.2 (by linarith [hParams6.par.lp, hParams6.par.routing_lower_bound])
   have hCeilPos : (0 : ℝ) < ⌈l⌉₊ := by positivity
   intro σ
-  obtain ⟨hBlockLeft, hBlockRight⟩ := line_norm_and_first_moment T hj hE hLoPos.le σ
-  refine ⟨hBlockLeft, hBlockRight, fun g hg => ?_⟩
+  obtain ⟨hLineNorm, hFirstMoment6⟩ := line_norm_and_first_moment T hj hE hLoPos.le σ
+  refine ⟨hLineNorm, hFirstMoment6, fun g hg => ?_⟩
   have hα : 2 * Real.exp (dyadicScale η) / ⌈l⌉₊ ≤ 1 := by
     rw [div_le_one hCeilPos]
     have : (3 : ℝ) ≤ ⌈l⌉₊ := by exact_mod_cast hThreeLeCeil
     linarith [hw.scaled_bound_le, hw.small]
   obtain ⟨norm, controlled_approx_of_same_point⟩ := T.row_interpolation_of_alpha_lower j hj ⌈l⌉₊ (fun v => ((v : ℕ) : ℤ) + 1) σ 1 E₁ E₂ hThreeLeCeil
-    (positive_index_cast_injective (ZMod p) hCeilLe) hα le_rfl hE
+    (positive_index_cast_injective (ZMod p) hCeilLeP) hα le_rfl hE
   have h₁ : ∀ v : Fin ⌈l⌉₊, (⌈l⌉₊ * norm2 (joinedRays T j E₁ E₂ (((v : ℕ) : ℤ) + 1))) ^ 2 - norm2 g ^ 2 ≤
       2 * ⌈l⌉₊ * lo η l * (upperWindow η l - lo η l) := by
     subst hg
@@ -106,7 +106,7 @@ private theorem line_norm_estimate_of_width_params (width_params_exist : Harmoni
       η * √(2 * dyadicScale η) / ⌈l⌉₊ + (1 / ⌈l⌉₊ * √(dyadicScale η) + 1 / ⌈l⌉₊ * √(dyadicScale η)) :=
     (dist_triangle _ _ _).trans (add_le_add h₂ ((dist_box_eq_of_compatible _ _ _ _).trans (add_le_add d₁.le d₂)))
   have hSqrtLeInv : √(dyadicScale η) ≤ t⁻¹ := by
-    rw [← Real.sqrt_sq (inv_nonneg.2 (by linarith : (0 : ℝ) ≤ t)), ← width_params_exist.width]
+    rw [← Real.sqrt_sq (inv_nonneg.2 (by linarith : (0 : ℝ) ≤ t)), ← hParams6.width]
     exact Real.sqrt_le_sqrt hw.variance_le_two
   have hSqrtNonneg : 0 ≤ √(dyadicScale η) := Real.sqrt_nonneg _
   have r2 : √(2 * dyadicScale η) = √2 * √(dyadicScale η) := Real.sqrt_mul (by norm_num) _
@@ -127,20 +127,20 @@ private theorem line_norm_estimate_of_width_params (width_params_exist : Harmoni
         ring
     _ ≤ l * (3 * t⁻¹) := by
         refine mul_le_mul hw.lo_le ?_ (mul_nonneg (by nlinarith [Real.sqrt_nonneg 2, hw.pos]) hSqrtNonneg)
-          (by linarith [width_params_exist.par.routing_lower_bound])
+          (by linarith [hParams6.par.routing_lower_bound])
         nlinarith
     _ = 3 * l / t := by ring
 end Tower
 
 theorem level_induction_of_width_params : lineFamilyEstimates := by
-  intro p _ _ stage n j t η l S E₁ E₂ width_params_exist hj hE
-  have weightedColumnBlocks := line_norm_estimate_of_width_params S.T hj hE width_params_exist
+  intro p _ _ stage n j t η l S E₁ E₂ hParams6 hj hE
+  have weightedColumnBlocks := line_norm_estimate_of_width_params S.T hj hE hParams6
   refine ⟨weightedColumnBlocks, fun σ => ?_⟩
-  obtain ⟨hBlockLeft, hBlockRight, hBlockDist⟩ := weightedColumnBlocks σ
-  refine ⟨by rw [(S.pushforward_firstMoment_and_norm _).2, hBlockLeft], by rw [(S.pushforward_firstMoment_and_norm _).1, hBlockRight], fun g hg => ?_⟩
-  have hCeilLe : ⌈l⌉₊ ≤ p := Nat.ceil_le.2 (by linarith [width_params_exist.par.lp, width_params_exist.par.routing_lower_bound])
+  obtain ⟨hLineNorm, hFirstMoment6, hBlockDist⟩ := weightedColumnBlocks σ
+  refine ⟨by rw [(S.pushforward_firstMoment_and_norm _).2, hLineNorm], by rw [(S.pushforward_firstMoment_and_norm _).1, hFirstMoment6], fun g hg => ?_⟩
+  have hCeilLeP : ⌈l⌉₊ ≤ p := Nat.ceil_le.2 (by linarith [hParams6.par.lp, hParams6.par.routing_lower_bound])
   obtain ⟨hundred_le_lam, controlled_approx_of_same_point⟩ := hBlockDist _ rfl
-  rw [hg, ← S.pushforward_integer_family_operation (positive_index_cast_injective _ hCeilLe), (S.pushforward_firstMoment_and_norm _).2, ← S.pushforward_smul, S.dist_pushforward]
+  rw [hg, ← S.pushforward_integer_family_operation (positive_index_cast_injective _ hCeilLeP), (S.pushforward_firstMoment_and_norm _).2, ← S.pushforward_smul, S.dist_pushforward]
   exact ⟨hundred_le_lam, controlled_approx_of_same_point⟩
 
 end ArithmeticCore.E.PrimeLifting

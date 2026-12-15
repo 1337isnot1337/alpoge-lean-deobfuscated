@@ -62,26 +62,26 @@ lemma HasGraphOn.proj [Fintype κ] [Fintype μ] (h : HasGraphOn TaggedIndex s a)
   simp only [e1, h2 x hx, sum_indicator_eq_mul_right, Sum.elim_inl, Sum.elim_inr]
 
 lemma HasGraphOn.extend_by_keyed_lookup {Q D K V Z : Type} [Fintype Q] [Fintype D] [Fintype K] [Fintype V] {N q σ : ℕ} (h : HasGraphOn TaggedIndex s a)
-    (queryMap : (κ → F) → Q → K → F) (proj2 : (κ → F) → D → K → F) (hOpp3 : (κ → F) → D → V → F)
-    (lq : ∀ j k, DependsOnOneCoord (queryMap · j k)) (ld : ∀ j k, DependsOnOneCoord (proj2 · j k)) (lv : ∀ j k, DependsOnOneCoord (hOpp3 · j k))
-    {key : Z → K → F} (hAux : key.Injective) (val : (ι → F) → Z → V → F) (queryKey : (ι → F) → Q → Z)
-    (doubleD : (ι → F) → D → Z) (e1 : ∀ x, TaggedIndex x → ∀ j, queryMap (a x) j = key (queryKey x j))
-    (e2 : ∀ x, TaggedIndex x → ∀ j, proj2 (a x) j = key (doubleD x j) ∧ hOpp3 (a x) j = val x (doubleD x j))
-    (e3 : ∀ x, TaggedIndex x → ∀ j, ∃ d, doubleD x d = queryKey x j) (h1 : card Q + card D ≤ N) (h2 : N ≤ 2 ^ σ)
+    (queryKey2 : (κ → F) → Q → K → F) (dataKey : (κ → F) → D → K → F) (dataValue : (κ → F) → D → V → F)
+    (lq : ∀ j k, DependsOnOneCoord (queryKey2 · j k)) (ld : ∀ j k, DependsOnOneCoord (dataKey · j k)) (lv : ∀ j k, DependsOnOneCoord (dataValue · j k))
+    {key : Z → K → F} (hCoeffEq20 : key.Injective) (val : (ι → F) → Z → V → F) (queryIndex : (ι → F) → Q → Z)
+    (dataIndex : (ι → F) → D → Z) (e1 : ∀ x, TaggedIndex x → ∀ j, queryKey2 (a x) j = key (queryIndex x j))
+    (e2 : ∀ x, TaggedIndex x → ∀ j, dataKey (a x) j = key (dataIndex x j) ∧ dataValue (a x) j = val x (dataIndex x j))
+    (hExpEqPow2 : ∀ x, TaggedIndex x → ∀ j, ∃ d, dataIndex x d = queryIndex x j) (h1 : card Q + card D ≤ N) (h2 : N ≤ 2 ^ σ)
     (h3 : card K + card V + 1 ≤ q) (h4 : σ + 1 ≤ q) (h5 : 1000 ≤ q) :
-    HasGraphOn TaggedIndex (s + N * q ^ 4) fun x => Sum.elim (a x) fun p : Q × V => val x (queryKey x p.1) p.2 := by
+    HasGraphOn TaggedIndex (s + N * q ^ 4) fun x => Sum.elim (a x) fun p : Q × V => val x (queryIndex x p.1) p.2 := by
   refine h.ext (of_size_le (consistency_rule (κ ⊕ Q × V) (Q ⊕ D) K V σ
-    (fun y => Sum.elim (queryMap fun i => y (.inl i)) (proj2 fun i => y (.inl i)))
-    (fun y => Sum.elim (fun j k => y (.inr (j, k))) (hOpp3 fun i => y (.inl i))) (by simpa using h1.trans h2)
+    (fun y => Sum.elim (queryKey2 fun i => y (.inl i)) (dataKey fun i => y (.inl i)))
+    (fun y => Sum.elim (fun j k => y (.inr (j, k))) (dataValue fun i => y (.inl i))) (by simpa using h1.trans h2)
     (by rintro (j | j) k; exacts [(lq j k).reindex2 _, (ld j k).reindex2 _])
     (by rintro (j | j) k; exacts [.coord3 _, (lv j k).reindex2 _])) ?_) fun x hx b => bool_indicator_congr ?_
   · calc _ ≤ q * N * q * q ^ 2 := by rw [Fintype.card_sum]; gcongr
       _ = _ := by ring
-  simp only [Sum.elim_inl, Sum.elim_inr, Sum.forall, e1 x hx, (e2 x hx _).1, (e2 x hx _).2, hAux.eq_iff]
+  simp only [Sum.elim_inl, Sum.elim_inr, Sum.forall, e1 x hx, (e2 x hx _).1, (e2 x hx _).2, hCoeffEq20.eq_iff]
   constructor
   · intro H
     funext ⟨j, k⟩
-    obtain ⟨d, hd⟩ := e3 x hx j
+    obtain ⟨d, hd⟩ := hExpEqPow2 x hx j
     simpa [hd] using congrFun ((H.1 j).2 d hd.symm) k
   · rintro rfl
     exact ⟨fun j => ⟨fun j' o => by simp [o], fun d o => by simp [o]⟩,

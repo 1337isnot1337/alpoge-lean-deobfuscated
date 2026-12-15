@@ -62,8 +62,8 @@ theorem ev_eq_of_truncate_eq {m : ℕ} {z z' : Fin n → WittVector p S} {P : Mv
   refine MvPolynomial.hom_congr_vars (f₁ := (ev k z : MvPolynomial (V n) k →+* S))
     (f₂ := (ev k z' : MvPolynomial (V n) k →+* S)) ?_ ?_ rfl
   · ext c; simp [ev]
-  · intro v hWitness _
-    simpa [ev] using truncate_eq_iff_coeff.1 (h v.1) v.2 (hP hWitness)
+  · intro v hVMemSupport _
+    simpa [ev] using truncate_eq_iff_coeff.1 (h v.1) v.2 (hP hVMemSupport)
 theorem truncate_arithmeticAction_congr {m : ℕ} (B : Matrix (Fin n) (Fin n) (WittVector p k))
     {z z' : Fin n → WittVector p S}
     (h : ∀ i, WittVector.truncate m (z i) = WittVector.truncate m (z' i)) (i : Fin n) :

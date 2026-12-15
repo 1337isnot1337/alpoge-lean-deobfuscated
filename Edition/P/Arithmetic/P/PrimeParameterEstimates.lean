@@ -87,7 +87,7 @@ theorem prime_parameter_bounds : PrimeParameterBounds := by
   have hR : (upperScaleNN (enlargedWidth n a s) s.lam : ℝ) = s.lam * (1 + enlargedWidth n a s / 2) :=
     Real.coe_toNNReal _ (mul_nonneg (by linarith) (by linarith))
   rw [hLamCoeEq]
-  refine ⟨⟨hP.hLarge, ?_, ?_, ⟨?_, hFourLeEncoding, ?_⟩, scaled_entropy_sqrt_le_one hl hIndexJ⟩, orthogonal_of_prime_lower_bound he0 hEtaLtQuarter hl hIndexJ hp1, hP, ?_⟩
+  refine ⟨⟨hP.hScaledBound8, ?_, ?_, ⟨?_, hFourLeEncoding, ?_⟩, scaled_entropy_sqrt_le_one hl hIndexJ⟩, orthogonal_of_prime_lower_bound he0 hEtaLtQuarter hl hIndexJ hp1, hP, ?_⟩
   · apply NNReal.eq
     rw [NNReal.coe_add, NNReal.coe_mul, hθ, hR, hLamCoeEq]
     push_cast; ring

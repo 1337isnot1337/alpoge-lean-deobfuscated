@@ -21,12 +21,12 @@ class GramCone (X : Type*) extends MetricSpace X, Zero X, MulAction ℝ≥0 X wh
   dist_sq_eq_integral_shiftOverlap : ∀ x y, dist x y ^ 2 = pairing2 x x + pairing2 y y - 2 * pairing2 x y
   zero_smul' : ∀ x : X, (0 : ℝ≥0) • x = 0
   inner_smul_smul : ∀ (t : ℝ≥0) x y, pairing2 (t • x) y = t * pairing2 x y
-  gramBoxLe : ∀ z x y, pairing2 z x + pairing2 z y ≤ pairing2 z (box x y)
+  gramBoxSuperadditive : ∀ z x y, pairing2 z x + pairing2 z y ≤ pairing2 z (box x y)
   box_comm : ∀ x y, box x y = box y x
   box_zero : ∀ x, box x 0 = x
   smul_box : ∀ (t : ℝ≥0) x y, t • box x y = box (t • x) (t • y)
-  box_smul_same : ∀ (s t : ℝ≥0) (x : X), box (s • x) (t • x) = (s + t) • x
-  gramBoxSelf : ∀ x y, pairing2 (box x y) (box x y) = pairing2 x x + pairing2 y y + 2 * pairing2 x y
+  boxSmulAdd : ∀ (s t : ℝ≥0) (x : X), box (s • x) (t • x) = (s + t) • x
+  gram_box_self : ∀ x y, pairing2 (box x y) (box x y) = pairing2 x x + pairing2 y y + 2 * pairing2 x y
   distBoxLe : ∀ x y y', dist (box x y) (box x y') ≤ dist y y'
 
 export GramCone (pairing2)
@@ -34,7 +34,7 @@ infixl:65 " ⊞ " => GramCone.box
 
 noncomputable abbrev norm2 {X : Type*} [GramCone X] (x : X) : ℝ := dist x 0
 
-section Comparison2
+section ConeGeometry
 variable {Y : Type*} [MetricSpace Y] [MetricCone Y] [CompleteCATZeroSpace Y]
 theorem cone_gram_comm (x y : Y) : MetricCone.pairing2 x y = MetricCone.pairing2 y x := MetricCone.inner_comm x y
 theorem cone_dist_sq_eq_gram (x y : Y) : dist x y ^ 2 = MetricCone.pairing2 x x + MetricCone.pairing2 y y - 2 * MetricCone.pairing2 x y := by
@@ -51,7 +51,7 @@ theorem cone_gram_box_self (x y : Y) : MetricCone.pairing2 (MetricCone.box x y) 
   rw [MetricCone.inner_self, MetricCone.inner_self, MetricCone.inner_self, MetricCone.normOf_box_sq]
 theorem cone_dist_box_left_le (x y y' : Y) : dist (MetricCone.box x y) (MetricCone.box x y') ≤ dist y y' := by
   simpa only [dist_self, zero_add] using MetricCone.dist_box_eq_of_compatible x y x y'
-end Comparison2
+end ConeGeometry
 
 @[reducible] noncomputable def GramCone.ofClosedUnderOperations {Y : Type*} [MetricSpace Y] [MetricCone Y] [CompleteCATZeroSpace Y] (S : Set Y)
     (h0 : (0 : Y) ∈ S) (hs : ∀ (t : ℝ≥0), ∀ x ∈ S, t • x ∈ S) (hb : ∀ x ∈ S, ∀ y ∈ S, MetricCone.box x y ∈ S) :
@@ -67,12 +67,12 @@ end Comparison2
   dist_sq_eq_integral_shiftOverlap x y := cone_dist_sq_eq_gram x.1 y.1
   zero_smul' x := Subtype.ext (MetricCone.zero_smul' x.1)
   inner_smul_smul t x y := cone_gram_smul_left t x.1 y.1
-  gramBoxLe z x y := MetricCone.inner_box_left_of_compatible z.1 x.1 y.1
+  gramBoxSuperadditive z x y := MetricCone.inner_box_left_of_compatible z.1 x.1 y.1
   box_comm x y := Subtype.ext (cone_box_comm x.1 y.1)
   box_zero x := Subtype.ext (cone_box_zero x.1)
   smul_box t x y := Subtype.ext (cone_smul_box t x.1 y.1)
-  box_smul_same s t x := Subtype.ext (cone_box_smul_same s t x.1)
-  gramBoxSelf x y := cone_gram_box_self x.1 y.1
+  boxSmulAdd s t x := Subtype.ext (cone_box_smul_same s t x.1)
+  gram_box_self x y := cone_gram_box_self x.1 y.1
   distBoxLe x y y' := cone_dist_box_left_le x.1 y.1 y'.1
 
 namespace GramCone
@@ -129,8 +129,8 @@ theorem dist_self_box_le_norm (x y : X) : dist x (x ⊞ y) ≤ norm2 y := by
   simpa only [box_zero, dist_comm (0 : X) y] using distBoxLe x 0 y
 theorem dist_sq_midpoint_le (z x y : X) : dist z ((1 / 2 : ℝ≥0) • (x ⊞ y)) ^ 2 ≤
     (dist z x ^ 2 + dist z y ^ 2) / 2 - dist x y ^ 2 / 4 := by
-  have h := gramBoxLe z x y
-  simp only [dist_sq_eq_integral_shiftOverlap, inner_smul_smul, gram_smul_right, gramBoxSelf]
+  have h := gramBoxSuperadditive z x y
+  simp only [dist_sq_eq_integral_shiftOverlap, inner_smul_smul, gram_smul_right, gram_box_self]
   push_cast
   linarith
 theorem continuous_inner2 : Continuous fun p : X × X => pairing2 p.1 p.2 := by

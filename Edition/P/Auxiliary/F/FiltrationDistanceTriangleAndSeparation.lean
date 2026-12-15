@@ -98,7 +98,7 @@ theorem integral_step_dist_eq_joint (x y : Filtration2 L) : ∫ a, dist2 (x.step
 theorem integral_sq_le_mass_mul_integral_sq {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ] {f : Ω → ℝ}
     (hf : MemLp f 2 μ) : (∫ ω, f ω ∂μ) ^ 2 ≤ μ.real univ * ∫ ω, f ω ^ 2 ∂μ := by
   have int := hf.integrable one_le_two
-  have normalize_to_quadric : ∀ t : ℝ, 0 ≤ μ.real univ * (t * t) + (-2 * ∫ ω, f ω ∂μ) * t + ∫ ω, f ω ^ 2 ∂μ := fun t => by
+  have hQuadNonneg : ∀ t : ℝ, 0 ≤ μ.real univ * (t * t) + (-2 * ∫ ω, f ω ∂μ) * t + ∫ ω, f ω ^ 2 ∂μ := fun t => by
     have expand : ∫ ω, (t * t + (-2 * t) * f ω + f ω ^ 2) ∂μ =
         μ.real univ * (t * t) + (-2 * t) * (∫ ω, f ω ∂μ) + ∫ ω, f ω ^ 2 ∂μ := by
       have lin : Integrable (fun ω => t * t + (-2 * t) * f ω) μ := (integrable_const _).add (int.const_mul _)
@@ -107,7 +107,7 @@ theorem integral_sq_le_mass_mul_integral_sq {Ω : Type*} [MeasurableSpace Ω] {�
     have nonneg : 0 ≤ ∫ ω, (t * t + (-2 * t) * f ω + f ω ^ 2) ∂μ :=
       integral_nonneg fun ω => by dsimp only [Pi.zero_apply]; nlinarith [sq_nonneg (t - f ω)]
     linarith
-  have := discrim_le_zero normalize_to_quadric
+  have := discrim_le_zero hQuadNonneg
   rw [discrim] at this
   linarith
 

@@ -164,7 +164,7 @@ theorem linear_form_pair_mod_error_le (x y : ℝ) {u : ℕ} (hu : 1 ≤ u) {Q Q'
   simp only [Nat.cast_one, one_mul]
   rw [add_comm (u * v.1), Int.add_mul_ediv_left _ _ hu0, add_sub_cancel_left]
 
-section mainHeightStatement
+section FiniteIndexTypes
 variable {κ τ : Type} [Fintype κ] [Fintype τ]
 
 def exists_pow_eval_lower_bound (c : (κ → ℤ × ℤ) × (τ → ℤ)) : κ ⊕ κ ⊕ τ → ℤ :=
@@ -199,6 +199,6 @@ theorem pi_block_map_error_le_sum (μ ν : κ ⊕ κ ⊕ τ → Measure ℤ) [�
     Measure.pi_map_pi fun _ => Measurable.of_discrete.aemeasurable,
     Measure.pi_map_pi fun _ => Measurable.of_discrete.aemeasurable]
   exact (total_variation_prod_le _ _ _ _).trans (add_le_add (total_variation_pi_le_sum _ _) (total_variation_pi_le_sum _ _))
-end mainHeightStatement
+end FiniteIndexTypes
 
 end AuxiliaryTheory.EffectiveMixedShimuraModelForm.BoxDistributions

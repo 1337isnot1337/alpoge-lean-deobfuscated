@@ -19,10 +19,10 @@ open MetricCone ColumnSpanTheory
 universe u
 
 variable {K : Type} [Field K] {M : FiniteRankModel.{u} K} {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ]
-  {v : Matrix ρ κ ℤ} {𝒲 secondSubmoduleFamily : ∀ (ι : Type) [Fintype ι], Set (M.Sub ι)}
+  {v : Matrix ρ κ ℤ} {𝒲 otherFamily : ∀ (ι : Type) [Fintype ι], Set (M.Sub ι)}
 
-theorem integral_box_independent_common (hm : M.mass2 = 1) (hWitness : HasStandardBasisColumns v) (h : M.Indep 𝒲 secondSubmoduleFamily) (c : SubmoduleModel.Closed2 𝒲)
-    (c' : SubmoduleModel.Closed2 secondSubmoduleFamily) {y : κ → M.F} {z : M.F} (hy : ∀ i a, (y i).step a ∈ 𝒲 Unit) (hz : ∀ a, z.step a ∈ secondSubmoduleFamily Unit)
+theorem integral_box_independent_common (hm : M.mass2 = 1) (hWitness : HasStandardBasisColumns v) (h : M.Indep 𝒲 otherFamily) (c : SubmoduleModel.Closed2 𝒲)
+    (c' : SubmoduleModel.Closed2 otherFamily) {y : κ → M.F} {z : M.F} (hy : ∀ i a, (y i).step a ∈ 𝒲 Unit) (hz : ∀ a, z.step a ∈ otherFamily Unit)
     (β : κ → ℝ) : integratedStepDimension v (fun i => y i ⊞₂ z) β = integratedStepDimension v y β + Fintype.card ρ * z.mean2 := by
   refine le_antisymm (by simpa only [box_comm z] using profileIntegral_add_left_le hm hWitness z y β) ?_
   rw [firstMoment_eq_columnSpanFiltration hm hWitness, firstMoment_eq_columnSpanFiltration hm hWitness, ← ColumnSpanTheory2.firstMoment_powFiltration, ← Filtration2.degree_box]

@@ -102,8 +102,8 @@ theorem integral_finset_sum2 {ι : Type} (s : Finset ι) {F : ι → (∀ v, X v
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
 theorem asymp_restricts_sum_of_tagged_support {S T : ι → (∀ v, X v) → ℚ} (μ : ∀ v, X v → Option ι) (hS : ∀ i, Integral (S i))
-    (hT : ∀ i, Integral (T i) ∧ T i ≠ 0) (hSupportCond : ∀ i x, S i x ≠ 0 → ∀ v, μ v (x v) = none)
-    (hMeas4 : ∀ i x, T i x ≠ 0 → ∀ v, μ v (x v) = some i) (h : ∀ i, AsympRestricts O (S i) (T i)) :
+    (hT : ∀ i, Integral (T i) ∧ T i ≠ 0) (hNone2 : ∀ i x, S i x ≠ 0 → ∀ v, μ v (x v) = none)
+    (hSome2 : ∀ i x, T i x ≠ 0 → ∀ v, μ v (x v) = some i) (h : ∀ i, AsympRestricts O (S i) (T i)) :
     AsympRestricts O (∑ i, S i) (∑ i, T i) := by
   have hint : ∀ (s : Finset ι) i, Integral (s.piecewise T S i) := fun s i => by
     unfold piecewise
@@ -120,14 +120,14 @@ theorem asymp_restricts_sum_of_tagged_support {S T : ι → (∀ v, X v) → ℚ
       rw [← add_sum_erase _ _ (mem_univ j), piecewise_insert_self, hPiecewiseEraseSum] at hnew
       rw [← add_sum_erase _ _ (mem_univ j), ← add_sum_erase _ _ (mem_univ j), piecewise_insert_self, hPiecewiseEraseSum,
         piecewise_eq_of_notMem _ _ _ hj]
-      refine DisjointSupport.asymp_restricts_add ⟨fun v x => μ v x = some j, hMeas4 j, fun x hx v hWitness => ?_⟩ (hT j).1 (hT j).2
+      refine DisjointSupport.asymp_restricts_add ⟨fun v x => μ v x = some j, hSome2 j, fun x hx v hWitness => ?_⟩ (hT j).1 (hT j).2
         (integral_finset_sum2 _ (hint s)) hnew (h j)
       rw [Finset.sum_apply] at hx
       obtain ⟨i, hi, hx⟩ := exists_ne_zero_of_sum_ne_zero hx
       unfold piecewise at hx
       split_ifs at hx
-      · exact ne_of_mem_erase hi (Option.some.inj ((hMeas4 i x hx v).symm.trans hWitness))
-      · exact Option.some_ne_none j (hWitness.symm.trans (hSupportCond i x hx v))
+      · exact ne_of_mem_erase hi (Option.some.inj ((hSome2 i x hx v).symm.trans hWitness))
+      · exact Option.some_ne_none j (hWitness.symm.trans (hNone2 i x hx v))
   simpa using key univ
 
 def taggedTensor {A : V → Type} (o : Option ι) (g : ∀ v, A v → X v) (S : (∀ v, X v) → ℚ) (z : ∀ v, Option ι × A v) : ℚ :=

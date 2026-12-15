@@ -19,7 +19,7 @@ set_option linter.unusedSectionVars false
 set_option maxRecDepth 8000
 noncomputable section
 
-variable {l a hFirstCoord2 : ℕ} {𝓜 : BaseFamily l} (e : ∀ k, 𝓜.RelationInput k ↪ Fin (a + 1)) (cd : 𝓜.squareCoords → Fin hFirstCoord2 → F)
+variable {l a bitCount : ℕ} {𝓜 : BaseFamily l} (e : ∀ k, 𝓜.RelationInput k ↪ Fin (a + 1)) (cd : 𝓜.squareCoords → Fin bitCount → F)
 variable {X Λ C T GateIndex : Type} [Fintype X] [Fintype Λ] [Fintype C] [Fintype GateIndex] {J M : ℕ} (γ : ℕ)
 variable (st : X → Λ → Option (Option T)) (op : X → C → (Λ → LatticeExpression l) → LaurentPoly)
 
@@ -28,7 +28,7 @@ def activePort (v : X) : Bool → C ⊕ Λ → Prop := act2 (st v) (op v)
 def blockVertex (j : GateIndex) (p : DyadicBlock J M) : Option X := vertexAtPlace γ (activePort st op) (RulePiece GateIndex J M) ⟨p.1, j, p.2⟩
 def blockOutput (j : GateIndex) (s : DyadicOutputIndex J M) : Option T :=
   (blockVertex γ st op j s.1).bind fun v => (selectByRank (activePort st op v true) s.2).bind (portOutput (st v))
-def initialLabelBit (cl : Option Λ ↪ (Fin J → F)) (j : GateIndex) (y : TaggedExpansionIndex J M γ hFirstCoord2 l (a + 1)) : F :=
+def initialLabelBit (cl : Option Λ ↪ (Fin J → F)) (j : GateIndex) (y : TaggedExpansionIndex J M γ bitCount l (a + 1)) : F :=
   (blockVertex γ st op j y.1).elim 0 fun v => (selectByRank (activePort st op v y.2.1) y.2.2.1).elim 0 (portEncoding e cd (st v) (op v) cl) y.2.2.2
 def UniqueBlockPlacement (GateIndex : Type) [Fintype GateIndex] (J M : ℕ) : Prop := ∀ v, ∃! p : GateIndex × DyadicBlock J M, blockVertex γ st op p.1 p.2 = some v
 
@@ -98,7 +98,7 @@ def vertexSaturatedSum (st : X → Λ → Option (Option T)) (op : X → C → (
   ∑ w : Λ → LatticeExpression l, indicator2 (∀ i, IsSaturated2 x (st v i) (w i)) * ∏ c, op v c w
 
 lemma dyadic_product_eq_block_vertex_prod {cl : Option Λ ↪ (Fin J → F)} (hl : cl none = 0) (hc : cd.Injective) (h0 : ∀ k, cd k ≠ 0) (hγ : 1 ≤ γ)
-    (hab2 : ∀ v c, op v c = 1 ∨ 𝓜.FieldInequalityAt Λ (op v c)) (x : T → LatticeExpression l) (j : GateIndex) :
+    (hOpEncodable : ∀ v c, op v c = 1 ∨ 𝓜.FieldInequalityAt Λ (op v c)) (x : T → LatticeExpression l) (j : GateIndex) :
     dyadicBlockProduct e cd J M γ (Sum.elim (initialLabelBit e cd γ st op cl j) fun p => (blockOutput γ st op j p.1).elim 0 x p.2) =
       ∏ p : DyadicBlock J M, (blockVertex γ st op j p).elim 1 (vertexSaturatedSum st op x) := by
   simp only [dyadicBlockProduct, Sum.elim_inl, Sum.elim_inr, initialLabelBit, blockOutput, val_of_nat_active_rank hγ _ true, val_of_nat_active_rank hγ _ false]
@@ -110,14 +110,14 @@ lemma dyadic_product_eq_block_vertex_prod {cl : Option Λ ↪ (Fin J → F)} (hl
     simpa [IsSaturated2, funext_iff] using sum_indicator_eq_mul_right (K := LaurentPoly) (0 : Λ → LatticeExpression l) fun _ => 1
   · simp only [Option.elim_some, Option.bind_some]
     exact consistent_block_sum_eq_saturated_sum e cd (st v) (op v) (fun s : Fin (2 ^ p.1.1 * γ) => selectByRank (activePort st op v false) s)
-      (fun s : Fin (2 ^ p.1.1 * 1) => selectByRank (activePort st op v true) s) hl hc h0 (hab2 v) (mem_iff_exists_select_by_rank (active_count_le_of_block_vertex hp false))
+      (fun s : Fin (2 ^ p.1.1 * 1) => selectByRank (activePort st op v true) s) hl hc h0 (hOpEncodable v) (mem_iff_exists_select_by_rank (active_count_le_of_block_vertex hp false))
       (mem_iff_exists_select_by_rank (active_count_le_of_block_vertex hp true)) (fun _ _ _ p q => Fin.ext (select_by_rank_unique_index p q)) x
 
 lemma prod_dyadic_eq_prod_vertex_sums (h : UniqueBlockPlacement γ st op GateIndex J M) {cl : Option Λ ↪ (Fin J → F)} (hl : cl none = 0) (hc : cd.Injective)
-    (h0 : ∀ k, cd k ≠ 0) (hγ : 1 ≤ γ) (hab2 : ∀ v c, op v c = 1 ∨ 𝓜.FieldInequalityAt Λ (op v c)) (x : T → LatticeExpression l) :
+    (h0 : ∀ k, cd k ≠ 0) (hγ : 1 ≤ γ) (hOpEncodable : ∀ v c, op v c = 1 ∨ 𝓜.FieldInequalityAt Λ (op v c)) (x : T → LatticeExpression l) :
     ∏ j : GateIndex, dyadicBlockProduct e cd J M γ (Sum.elim (initialLabelBit e cd γ st op cl j) fun p => (blockOutput γ st op j p.1).elim 0 x p.2) =
       ∏ v, vertexSaturatedSum st op x v := by
-  simp only [dyadic_product_eq_block_vertex_prod e cd hl hc h0 hγ hab2]
+  simp only [dyadic_product_eq_block_vertex_prod e cd hl hc h0 hγ hOpEncodable]
   rw [← Fintype.prod_prod_type']
   exact prod_option_elim_of_unique_fibers (fun q : GateIndex × DyadicBlock J M => blockVertex γ st op q.1 q.2) _ fun v _ => h v
 
@@ -132,10 +132,10 @@ lemma sum_active_output_count : ∑ v, dist_sq_le_of_segment (activePort st op v
   refine sum_congr rfl fun v _ => ?_
   simp [activePort, act2, portOutput, Option.ne_none_iff_exists', Option.join_eq_some_iff]
 
-lemma output_count_le_of_unique_left {BoxInputIndex BoxTagIndex : Type} [Fintype BoxInputIndex] {st : X → Λ → Option (Option (BoxInputIndex ⊕ BoxTagIndex))}
+lemma output_count_le_of_unique_left {ExtraInput AuxIndex3 : Type} [Fintype ExtraInput] {st : X → Λ → Option (Option (ExtraInput ⊕ AuxIndex3))}
     (h : ∀ o, ∃! p : X × Λ, st p.1 p.2 = some (some (.inl o))) :
     #{p : X × Λ | ∃ t, st p.1 p.2 = some (some t)} ≤
-      card BoxInputIndex + #{p : X × Λ | ∃ t, st p.1 p.2 = some (some (.inr t))} := by
+      card ExtraInput + #{p : X × Λ | ∃ t, st p.1 p.2 = some (some (.inr t))} := by
   refine le_trans (card_le_card fun p hp => ?_) ((card_union_le _ _).trans
     (Nat.add_le_add_right (card_image_le (s := univ) (f := fun o => (h o).choose)) _))
   obtain ⟨o | t, ht⟩ := (mem_filter.1 hp).2

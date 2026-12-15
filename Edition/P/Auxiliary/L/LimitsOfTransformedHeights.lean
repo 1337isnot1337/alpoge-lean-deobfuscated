@@ -104,10 +104,10 @@ theorem additionLawsExistIff (h : BoxEstimates PartitionPath.IsAdapted2 f) : Box
   move s g hs hg := lim.eq ⟨fun k => (hs.1 k).move hg, hs.2⟩ hs fun i => by
     obtain ⟨g', hg', e⟩ := (W i).exists_move_commuting_with_map hs hg
     rw [e, h.move _ g' ((W i).map_system_admissible hs) hg']
-  context s A A' x' hs on hx' hGenerated hd := lim.eq ⟨fun k => ⟨_, (on k).add hGenerated hd⟩, hs.2⟩ hs fun i => by
-    rw [(W i).map_add_of_disjoint on hGenerated hd]
+  context s A A' x' hs on hx' hOnOther hd := lim.eq ⟨fun k => ⟨_, (on k).add hOnOther hd⟩, hs.2⟩ hs fun i => by
+    rw [(W i).map_add_of_disjoint on hOnOther hd]
     exact h.context _ _ _ _ ((W i).map_system_admissible hs) (fun k => (W i).supported_weighted_copies (on k)) ((W i).map_preserves_admissibility hx')
-      ((W i).supported_weighted_copies hGenerated) ((W i).disjoint_copy_support hd)
+      ((W i).supported_weighted_copies hOnOther) ((W i).disjoint_copy_support hd)
   raise s c hs := tendsto_nhds_unique
     ((lim.tendsto (s.withShifts fun k => s.β k + c) hs).congr fun i => h.raise _ c ((W i).map_system_admissible hs))
     ((lim.tendsto s hs).add_const _)
@@ -127,18 +127,18 @@ theorem convexOn_weights {Δ : ℕ → Functional CoordSlot} (h : importedIsMode
     fun i => (h.convex _ ((W i).map_system_admissible hs)).2 trivial trivial ha hb hab
 
 theorem transfer_prime_family_laws {Δ Δ' : ℕ → Functional CoordSlot} (h : PrimeDefects PartitionPath.IsAdapted2 f Δ)
-    (hPrimeLimit : ∀ ℓ : ℕ, ℓ.Prime → TransformLimit l W (Δ ℓ) (Δ' ℓ)) : PrimeDefects PartitionPath.IsAdapted2 f' Δ' where
-  additionLawsExistIff ℓ hℓ := (hPrimeLimit ℓ hℓ).additionLawsExistIff (h.additionLawsExistIff ℓ hℓ)
-  prime ℓ hℓ _ _ _ _ _ _ s k hs hs' := (hPrimeLimit ℓ hℓ).eq hs' hs fun i =>
+    (hPrimeComparison3 : ∀ ℓ : ℕ, ℓ.Prime → TransformLimit l W (Δ ℓ) (Δ' ℓ)) : PrimeDefects PartitionPath.IsAdapted2 f' Δ' where
+  additionLawsExistIff ℓ hℓ := (hPrimeComparison3 ℓ hℓ).additionLawsExistIff (h.additionLawsExistIff ℓ hℓ)
+  prime ℓ hℓ _ _ _ _ _ _ s k hs hs' := (hPrimeComparison3 ℓ hℓ).eq hs' hs fun i =>
     h.prime ℓ hℓ _ k ((W i).map_system_admissible hs) ((W i).map_system_admissible hs')
   le ℓ hℓ _ _ _ _ _ s hs :=
-    le_of_tendsto_of_tendsto' ((hPrimeLimit ℓ hℓ).tendsto s hs) (lim.tendsto s hs) fun i => h.le ℓ hℓ _ ((W i).map_system_admissible hs)
+    le_of_tendsto_of_tendsto' ((hPrimeComparison3 ℓ hℓ).tendsto s hs) (lim.tendsto s hs) fun i => h.le ℓ hℓ _ ((W i).map_system_admissible hs)
   star s hs P hP ε hε := by
     obtain ⟨sh, w, share, hShare, hShareAux⟩ := exists_support_of_tendsto l s.v s.β
       (fun i β => f ((s.withShifts β).mapPaths (W i).weightedCopies)) (fun β => f' (s.withShifts β))
       (fun i => ∑ ℓ ∈ P, Real.log ℓ * (f (s.mapPaths (W i).weightedCopies) - Δ ℓ (s.mapPaths (W i).weightedCopies)))
       (∑ ℓ ∈ P, Real.log ℓ * (f' s - Δ' ℓ s)) (fun β => lim.tendsto (s.withShifts β) hs)
-      (tendsto_finsetSum _ fun ℓ hℓ => ((lim.tendsto s hs).sub ((hPrimeLimit ℓ (hP ℓ hℓ)).tendsto s hs)).const_mul _)
+      (tendsto_finsetSum _ fun ℓ hℓ => ((lim.tendsto s hs).sub ((hPrimeComparison3 ℓ (hP ℓ hℓ)).tendsto s hs)).const_mul _)
       (.of_forall fun i => h.star _ ((W i).map_system_admissible hs) P hP)
     exact ⟨sh, w, share, hShare, hShareAux.trans (le_add_of_nonneg_right hε.le)⟩
 end TransformLimit

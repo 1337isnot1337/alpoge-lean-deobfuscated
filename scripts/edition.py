@@ -75,14 +75,17 @@ def adjust_indents(body, changes, reverse=False):
 
 
 def undo_spacing(body, edits):
-    """Join wrapped lines and put back any spaces at the ends of source lines."""
+    """Restore wrapped lines, trailing spaces and final blank lines."""
     if not edits:
         return body
     lines = body.split(b"\n")
     for kind, number, size in edits:
         require(1 <= number <= len(lines) and 0 <= size <= 10000,
                 f"Invalid spacing edit on line {number}")
-        if kind == "b":
+        if kind == "n":
+            require(number == len(lines) and not lines[-1], "Expected a final newline")
+            lines.extend([b""] * size)
+        elif kind == "b":
             require(number < len(lines) and lines[number].startswith(b" " * size),
                     f"Missing continuation after line {number}")
             lines[number - 1] += b" " + lines.pop(number)[size:]
@@ -126,7 +129,7 @@ class Library:
                 if edit == "-":
                     continue
                 first, second, third = edit.split(":")
-                if first in ("b", "t", "T"):
+                if first in ("b", "t", "T", "n"):
                     spacing.append((first, int(second), int(third)))
                 else:
                     changes.append((int(first), int(second), int(third)))

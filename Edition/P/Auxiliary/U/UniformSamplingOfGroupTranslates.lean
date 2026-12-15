@@ -109,16 +109,16 @@ theorem exists_uniform_product_cover_counts {X' : Type*} [Fintype X'] [Decidable
   simp only [target_matches]
   exact ⟨Nat.ceil_le.2 (hg x).1, Nat.le_floor (hg x).2⟩
 
-theorem polynomial_sample_size_suffices {k D c : ℕ} (hk : 2 ≤ k) {N p : ℝ} (hN : 0 < N) (hND : N ≤ (D : ℝ) ^ k) (hp : 1 ≤ (k : ℝ) ^ c * p) :
+theorem polynomial_sample_size_suffices {k D c : ℕ} (hk : 2 ≤ k) {N p : ℝ} (hN : 0 < N) (hNLePow : N ≤ (D : ℝ) ^ k) (hp : 1 ≤ (k : ℝ) ^ c * p) :
     4 * Real.log (2 * N) ≤ (k ^ (c + D + 5) : ℕ) * p * (1 / k) ^ 2 := by
   have hk' : (2 : ℝ) ≤ k := Nat.ofNat_le_cast.2 hk
   have hD : (0 : ℝ) < D := by
     rcases Nat.eq_zero_or_pos D with rfl | h
-    · rw [Nat.cast_zero, zero_pow (by omega)] at hND
-      exact absurd hND hN.not_ge
+    · rw [Nat.cast_zero, zero_pow (by omega)] at hNLePow
+      exact absurd hNLePow hN.not_ge
     · exact Nat.cast_pos.2 h
   have hLogTwoNLe : Real.log (2 * N) ≤ k * (D + 1) := by
-    have h₁ : Real.log N ≤ k * Real.log D := (Real.log_le_log hN hND).trans_eq (Real.log_pow _ _)
+    have h₁ : Real.log N ≤ k * Real.log D := (Real.log_le_log hN hNLePow).trans_eq (Real.log_pow _ _)
     have h₂ : Real.log D ≤ D := (Real.log_le_sub_one_of_pos hD).trans (by linarith)
     have h₃ : Real.log 2 ≤ 1 := (Real.log_le_sub_one_of_pos two_pos).trans (by norm_num)
     rw [Real.log_mul two_ne_zero hN.ne']

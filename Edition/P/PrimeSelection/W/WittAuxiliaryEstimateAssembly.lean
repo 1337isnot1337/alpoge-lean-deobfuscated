@@ -31,11 +31,11 @@ private theorem translated_weight_above_antitone {y : CoordinateModels.WittPolyn
     translatedWeightAbove dep (PrimeFieldClosure2 p) y ω θ ≤ translatedWeightAbove dep (PrimeFieldClosure2 p) y ω θ' :=
   fun _ hQ => mem_weight_gt_iff.2 fun a ha => lt_of_le_of_lt h (mem_weight_gt_iff.1 hQ a ha)
 
-private theorem ev_integer_residue_eq {n : ℕ} (hOneLe : ∀ l, dep l ≤ n) (z : ι → ℤ) :
+private theorem ev_integer_residue_eq {n : ℕ} (hCoordinateDependence : ∀ l, dep l ≤ n) (z : ι → ℤ) :
     ev (PrimeFieldClosure2 p) dep (integerWittPoint p (PrimeFieldClosure2 p) fun l => (((z l : ZMod (p ^ n))).val : ℤ)) =
       ev (PrimeFieldClosure2 p) dep (integerWittPoint p (PrimeFieldClosure2 p) z) :=
   CoordinateModels.WittPolynomials.ev_eq_of_truncate_eq fun l =>
-    CoordinateModels.WittPolynomials.truncate_integer_family_of_mod_eq (G.ScaleEvaluation.zmod_val_cast_modEq (hOneLe l) _)
+    CoordinateModels.WittPolynomials.truncate_integer_family_of_mod_eq (G.ScaleEvaluation.zmod_val_cast_modEq (hCoordinateDependence l) _)
 
 private theorem lattice_expression_le_uniform_bound [DecidableEq ι] (N N' : ℝ) :
     ∀ x : LatticeExpression (Constraint ι (ι → ℤ)), exprSubmodule p dep N N' x ≤ weightBelow p dep (PrimeFieldClosure2 p) 1 N'
@@ -89,16 +89,16 @@ private theorem eval_expr_eq_initial_node_eval (d : GaussianFiltrationData ζ κ
 end Prime
 
 theorem combineLocalBounds : finalGlueReduction := by
-  intro scale interp blockOfSubmodules cells upper lower unit transferCongruentPoints bound ι _ _ dep n c E hNonzero hOneLe hc hE
+  intro scale interp blockOfSubmodules cells upper lower unit transferCongruentPoints bound ι _ _ dep n c E hNonzero hCoordinateDependence hc hE
   obtain ⟨hALower, hExp, hMass, hF4⟩ := bound ι dep n c E (logRadius (c * n))
-    (Fintype.card (CoordIndex dep)) (auxiliaryHeight c n E) hNonzero hOneLe hc hE rfl rfl rfl
+    (Fintype.card (CoordIndex dep)) (auxiliaryHeight c n E) hNonzero hCoordinateDependence hc hE rfl rfl rfl
   set b : ℝ := (Fintype.card (CoordIndex dep) : ℝ) with hb
   set a : ℝ := (logRadius (c * n) : ℝ) with ha
   set F : ℝ := (auxiliaryHeight c n E : ℝ) with hF
-  have hNonempty3 : Nonempty (G.SignedDigitExpansion dep) := ⟨⟨(hNonzero.some, 0), (hOneLe hNonzero.some).1⟩⟩
+  have hNonempty3 : Nonempty (G.SignedDigitExpansion dep) := ⟨⟨(hNonzero.some, 0), (hCoordinateDependence hNonzero.some).1⟩⟩
   have hb1 : 1 ≤ Fintype.card (CoordIndex dep) := Fintype.card_pos_iff.2 hNonempty3
   have hOneLeB : (1 : ℝ) ≤ b := by rw [hb]; exact_mod_cast hb1
-  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (hOneLe hNonzero.some).1.trans_le (hOneLe hNonzero.some).2
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (hCoordinateDependence hNonzero.some).1.trans_le (hCoordinateDependence hNonzero.some).2
   have hFourLeE : (4 : ℝ) ≤ E := by exact_mod_cast hE
   set e : ℝ := 1 / (E : ℝ) with he
   have he0 : 0 < e := by positivity
@@ -151,7 +151,7 @@ theorem combineLocalBounds : finalGlueReduction := by
     rw [hESqEqInvSq, div_div_eq_mul_div, div_one]
     linarith only [hF4, hFLeKFF, hKFFLeSigma]
   have sizes : TranscendenceBasisAlgSize (Fintype.card (CoordIndex dep)) n a e σ :=
-    ⟨hb1, (hOneLe hNonzero.some).1.trans_le (hOneLe hNonzero.some).2, ⟨he0, hELeQuarter⟩, ⟨hALower, hExp⟩, hCubeRatioLeSigma⟩
+    ⟨hb1, (hCoordinateDependence hNonzero.some).1.trans_le (hCoordinateDependence hNonzero.some).2, ⟨he0, hELeQuarter⟩, ⟨hALower, hExp⟩, hCubeRatioLeSigma⟩
   set P := gridCorner (Fintype.card (CoordIndex dep)) n a e σ with hP
   obtain ⟨h80, -, -, -, -, -, -, hScaleSpec⟩ := scale _ n a e σ P sizes rfl
   have hPGe125 : (125 : ℝ) ≤ p := by
@@ -161,8 +161,8 @@ theorem combineLocalBounds : finalGlueReduction := by
   have hp2 : p ≠ 2 := by
     rintro rfl
     norm_num at hPGe125
-  have hDepLe : ∀ l, dep l ≤ n := fun l => (hOneLe l).2
-  have lt : ∀ β : CoordIndex dep, coordLevel dep β < n := fun β => lt_of_lt_of_le β.2 (hOneLe β.1.1).2
+  have hDepLe : ∀ l, dep l ≤ n := fun l => (hCoordinateDependence l).2
+  have lt : ∀ β : CoordIndex dep, coordLevel dep β < n := fun β => lt_of_lt_of_le β.2 (hCoordinateDependence β.1.1).2
   obtain ⟨blocks2⟩ := ex.blocks (coordLevel dep) X lt hScaleAux
   let d : GaussianFiltrationData ζ (σ ^ 2) (coordLevel dep) X := ⟨ex, lt, hScaleAux, blocks2⟩
   obtain ⟨Y, hY⟩ := interp p W n ζ (σ ^ 2) (CoordIndex dep) (coordLevel dep) X d
@@ -177,7 +177,7 @@ theorem combineLocalBounds : finalGlueReduction := by
     rw [hR]
     linarith only [sq_nonneg σ, h80, hOneLeB]
   obtain ⟨Z⟩ := hcell W.M (σ ^ 2) Y.toGeometricPoint2 P D (1 / (4 * σ)) hRDeltaNonneg (hScaleSpec.trans_le hp) M
-  let S : ScaledSetup p dep n a e σ := ⟨hOneLe, sizes, hp, W.M, Y, hPiSpec, ⟨π, hdist⟩, Z⟩
+  let S : ScaledSetup p dep n a e σ := ⟨hCoordinateDependence, sizes, hp, W.M, Y, hPiSpec, ⟨π, hdist⟩, Z⟩
   have hPA : P.A = s.A * σ := rfl
   have hPN : P.N = s.N * σ := rfl
   have hPDelta : P.Δ = s.ε * P.N := rfl
@@ -250,7 +250,7 @@ theorem combineLocalBounds : finalGlueReduction := by
         linarith only [mul_pos (mul_pos he0 hNPos2) (show 0 < 1 - 3 * e by linarith)]) hH)
       have hFH := transferCongruentPoints p ι V dep (s.N * σ) e y
         (fun v l => (((y v l : ZMod (p ^ n))).val : ℤ)) K
-        (fun v l => (G.ScaleEvaluation.zmod_val_cast_modEq (hOneLe l).2 _).symm) ⟨Q * H, h⟩ hmem
+        (fun v l => (G.ScaleEvaluation.zmod_val_cast_modEq (hCoordinateDependence l).2 _).symm) ⟨Q * H, h⟩ hmem
       rw [show G' = Q * H + (G' - Q * H) by ring]
       exact Submodule.add_mem_sup hFH ⟨hGH, Submodule.sub_mem _ hG' (lattice_expression_le_uniform_bound _ _ _ hFH)⟩
 

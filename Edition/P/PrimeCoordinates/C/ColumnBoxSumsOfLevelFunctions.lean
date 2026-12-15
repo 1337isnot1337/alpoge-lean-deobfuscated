@@ -110,7 +110,7 @@ theorem box_sum_invariant_unit_matrix (hx : MassNormalizedLevel x m) {E : σ →
     have unit' : IsUnit (M.updateRow a (M a + (n : ZMod (p ^ (j + 1))) • M b)) := by
       rwa [Matrix.isUnit_iff_isUnit_det, Matrix.det_updateRow_add_smul_self _ hab, ← Matrix.isUnit_iff_isUnit_det]
     obtain ⟨𝒦, flat, mem, -⟩ := exists_flat_coordinate_representation hx.symmetric2 (nondegenerate_unit_matrix_transform hE unit)
-    obtain ⟨flatSpace, hMemImage, mem', -⟩ := exists_flat_coordinate_representation hx.symmetric2 (nondegenerate_unit_matrix_transform hE unit')
+    obtain ⟨tangentSet, hMemImage, mem', -⟩ := exists_flat_coordinate_representation hx.symmetric2 (nondegenerate_unit_matrix_transform hE unit')
     have row : ratio_scalar_descends (M a + (n : ZMod (p ^ (j + 1))) • M b) E = fun ω => ratio_scalar_descends (M a) E ω + n • ratio_scalar_descends (M b) E ω := by
       funext ω
       simp [ratio_scalar_descends, add_mul, Finset.sum_add_distrib, Finset.mul_sum, mul_assoc]
@@ -141,7 +141,7 @@ theorem columnBox_eq_of_span_eq (hx : MassNormalizedLevel x m)
   have : Fact (1 < p ^ (j + 1)) := ⟨twice_last_radius_le_twice_total p j⟩
   obtain ⟨i, M, hM, row⟩ := exists_matrix_coordinate_vectors e
   obtain ⟨𝒦, flat, mem, -⟩ := exists_flat_cone_coord_values hx.symmetric2 ι g s
-  obtain ⟨flatSpace, hMemImage, mem', -⟩ := exists_flat_cone_coord_values hx.symmetric2 ι g' s'
+  obtain ⟨tangentSet, hMemImage, mem', -⟩ := exists_flat_cone_coord_values hx.symmetric2 ι g' s'
   have left : V ι x g s = coneSum Finset.univ fun α : s => x (left_supplement_of_base ι g α) :=
     flat.cone_sum_eq_of_inner_sum_eq mem (fun α _ => mem α α.2) fun z _ => (Finset.sum_coe_sort s fun l => pairing2 z (x (left_supplement_of_base ι g l))).symm
   have right : V ι x g' s' = coneSum Finset.univ fun α : s => x (left_supplement_of_base ι g' (i α)) :=

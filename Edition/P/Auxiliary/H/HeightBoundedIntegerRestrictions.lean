@@ -45,15 +45,15 @@ theorem RatRestricts.exists_height [Nonempty V] (h : RatRestricts S T) : ∃ H, 
   exact ⟨_, q ^ Fintype.card V, pow_pos hq _, le_rfl, by simpa using h⟩
 
 theorem HeightRestricts.mono (h : HeightRestricts H S T) (hH : H ≤ H') : HeightRestricts H' S T :=
-  let ⟨q, hq, hCoeffAbs, h⟩ := h
-  ⟨q, hq, hCoeffAbs.trans hH, h⟩
+  let ⟨q, hq, hQBound25, h⟩ := h
+  ⟨q, hq, hQBound25.trans hH, h⟩
 
 protected theorem HeightRestricts.trans (h : HeightRestricts H S T) (h' : HeightRestricts H' T U) : HeightRestricts (H * H') S U := by
-  obtain ⟨q, hq, hCoeffAbs, h⟩ := h
+  obtain ⟨q, hq, hQBound25, h⟩ := h
   obtain ⟨q', hq', hPosQ, h'⟩ := h'
   refine ⟨q * q', by positivity, ?_, ?_⟩
   · push_cast
-    exact mul_le_mul hCoeffAbs hPosQ (by positivity) ((Nat.cast_nonneg q).trans hCoeffAbs)
+    exact mul_le_mul hQBound25 hPosQ (by positivity) ((Nat.cast_nonneg q).trans hQBound25)
   · have := (h.smul_both q').trans h'
     rwa [smul_smul, mul_comm, ← Nat.cast_mul] at this
 
@@ -65,11 +65,11 @@ theorem IntRestricts.intRestricts_trans (h : IntRestricts S T) (h' : HeightRestr
 
 protected theorem HeightRestricts.tensor2 {X' Y' : V → Type} [∀ v, Fintype (Y' v)] {S' : (∀ v, X' v) → ℚ} {T' : (∀ v, Y' v) → ℚ}
     (h : HeightRestricts H S T) (h' : HeightRestricts H' S' T') : HeightRestricts (H * H') (tensor2 S S') (tensor2 T T') := by
-  obtain ⟨q, hq, hCoeffAbs, h⟩ := h
+  obtain ⟨q, hq, hQBound25, h⟩ := h
   obtain ⟨q', hq', hPosQ, h'⟩ := h'
   refine ⟨q * q', by positivity, ?_, ?_⟩
   · push_cast
-    exact mul_le_mul hCoeffAbs hPosQ (by positivity) ((Nat.cast_nonneg q).trans hCoeffAbs)
+    exact mul_le_mul hQBound25 hPosQ (by positivity) ((Nat.cast_nonneg q).trans hQBound25)
   · convert h.tensor2 h' using 1
     funext z
     simp only [tensor2, Pi.smul_apply, smul_eq_mul, Nat.cast_mul]
@@ -78,10 +78,10 @@ protected theorem HeightRestricts.tensor2 {X' Y' : V → Type} [∀ v, Fintype (
 protected theorem HeightRestricts.bigTensor {ι : Type} [Fintype ι] [DecidableEq ι] {X Y : ι → V → Type} [∀ i v, Fintype (Y i v)]
     {S : ∀ i, (∀ v, X i v) → ℚ} {T : ∀ i, (∀ v, Y i v) → ℚ} {H : ι → ℝ} (h : ∀ i, HeightRestricts (H i) (S i) (T i)) :
     HeightRestricts (∏ i, H i) (bigTensor S) (bigTensor T) := by
-  choose q hq hCoeffAbs h using h
+  choose q hq hQBound25 h using h
   refine ⟨∏ i, q i, prod_pos fun i _ => hq i, ?_, ?_⟩
   · push_cast
-    exact prod_le_prod₀ (fun i _ => by positivity) fun i _ => hCoeffAbs i
+    exact prod_le_prod₀ (fun i _ => by positivity) fun i _ => hQBound25 i
   · convert IntRestricts.bigTensor h using 1
     funext z
     simp [bigTensor, prod_mul_distrib]

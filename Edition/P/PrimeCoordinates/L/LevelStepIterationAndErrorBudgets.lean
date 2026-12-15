@@ -92,7 +92,7 @@ theorem eventually_scaled_iteration_error_le {n : ℕ} (hn : 0 < n) (κ : ℕ) :
 theorem eventually_total_iteration_error_le (a : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ k r : ℝ, s.t ^ (a + 3) ≤ k → 0 ≤ r → r ≤ 5 * s.t →
     r * (1 / k) ≤ 1 / 2 ∧ lowDigitSum s (a + 3) k r + r * (1 / k) * √(dyadicScale s.etaOfScale) ≤ s.invLogPow a := by
   filter_upwards [eventually_sqrt_variance_bounds, eventually_le_log 4, eventually_invPowers_pos_antitone, eventually_log_power_absorption 26 0 (a + 2)]
-    with s ⟨_, hw⟩ ht ⟨pos, anti, _⟩ hPow26 k r hk hr₀ hr
+    with s ⟨_, hw⟩ ht ⟨pos, anti, _⟩ hScaleCondition3 k r hk hr₀ hr
   have ht₀ : 0 < s.t := by linarith
   have hu : s.t⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
   have hk' : 1 / k ≤ s.invLogPow (a + 3) := by rw [Sc.invLogPow, inv_pow, one_div]; gcongr
@@ -108,7 +108,7 @@ theorem eventually_total_iteration_error_le (a : ℕ) : ∀ᶠ s : Sc in scaleFi
     have h₁ : 2 * s.etaOfScale * √(dyadicScale s.etaOfScale) / k ≤ 2 * 1 * s.t⁻¹ * s.invLogPow (a + 3) := by
       rw [div_eq_mul_one_div]
       gcongr
-    rw [pow_zero, mul_one] at hPow26
+    rw [pow_zero, mul_one] at hScaleCondition3
     calc lowDigitSum s (a + 3) k r + r * (1 / k) * √(dyadicScale s.etaOfScale) ≤ s.invLogPow (a + 3) + 5 * s.t * (s.t⁻¹ * s.invLogPow (a + 3) +
           2 * 1 * s.t⁻¹ * s.invLogPow (a + 3) + s.t⁻¹ * s.invLogPow (a + 3)) + 5 * s.t * s.invLogPow (a + 3) * s.t⁻¹ := by
           have := mul_le_mul_of_nonneg_left (add_le_add_three (next (a + 3 + 6) (by omega)) h₁
@@ -116,11 +116,11 @@ theorem eventually_total_iteration_error_le (a : ℕ) : ∀ᶠ s : Sc in scaleFi
           unfold lowDigitSum
           refine add_le_add (add_le_add (anti (by omega)) (this.trans ?_)) ?_ <;> gcongr
       _ = 26 * s.invLogPow (a + 3) := by field_simp; ring
-      _ ≤ s.invLogPow a := hPow26.trans (anti (by omega))
+      _ ≤ s.invLogPow a := hScaleCondition3.trans (anti (by omega))
 
-theorem halving_cost_le {j n z Δ q : ℝ} (hjZero : 0 ≤ j) (hj : j + 1 ≤ n) (hΔ : 0 ≤ Δ) (h₁ : z / 2 - 1 ≤ q) (h₂ : q ≤ z / 2) :
+theorem halving_cost_le {j n z Δ q : ℝ} (hJNonneg3 : 0 ≤ j) (hj : j + 1 ≤ n) (hΔ : 0 ≤ Δ) (h₁ : z / 2 - 1 ≤ q) (h₂ : q ≤ z / 2) :
     (j + 1) * (z / 2 + Δ) + j * (z - q) + q ≤ (j + 1) * z + n * (Δ + 1) := by
-  nlinarith [mul_le_mul_of_nonneg_left h₁ hjZero, mul_le_mul_of_nonneg_right hj hΔ]
+  nlinarith [mul_le_mul_of_nonneg_left h₁ hJNonneg3, mul_le_mul_of_nonneg_right hj hΔ]
 
 theorem exists_iteration_degree_exponent (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) (C₁ : ℝ) (c c' : ℕ) : ∃ M : ℕ, ∀ᶠ s : Sc in scaleFilter,
     s.lam ^ c + s.lam ^ c' + s.residueRatio * (n * (s.logSizeBound n C₀ + 1)) ≤ s.lam ^ M ∧
@@ -129,7 +129,7 @@ theorem exists_iteration_degree_exponent (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C
   refine ⟨c + c' + 1 + 2 + 1, ?_⟩
   filter_upwards [eventually_scaled_variance_bounds, eventually_size_and_log_bounds n (C₀ := C₀) (by omega), eventually_mul_log_pow_le_lambda (n * ((n + 4) * C₀ + 22)) 1, eventually_mul_log_pow_le_lambda 6 1,
     eventually_mul_lambda_pow_le_J (4 * n * C₁) 1, eventually_mul_lambda_pow_le_J 1 (c + c' + 1 + 2 + 1 + 1), eventually_scale_pos, eventually_le_J 4]
-    with s ⟨σ₀, σ⟩ ⟨hIsUnit2, hΔ, _⟩ hn h6 hC hM ⟨ht, hLe3, _⟩ hIndexJ
+    with s ⟨σ₀, σ⟩ ⟨hScaleParam3, hΔ, _⟩ hn h6 hC hM ⟨ht, hLe3, _⟩ hIndexJ
   have hl : 2 ≤ s.lam := ht.trans hLe3
   rw [pow_one] at hn h6 hC
   refine ⟨?_, fun j z r hj hz hzJ hr => ?_⟩

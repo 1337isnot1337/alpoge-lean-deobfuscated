@@ -38,7 +38,7 @@ theorem endo_ext_on_common_cells {E F : Set Ω} (hE : MeasurableSet E) (hF : Mea
   rw [← sub_eq_zero, ← endoMap_top_eq_bot_iff, ← le_bot_iff, gc_mapEnd_comapEnd, ← (C.cell_isCompl hE).sup_eq_top]
   exact sup_le (hCellLe E hE (.inl subset_rfl)) (hCellLe _ hE.compl (.inr subset_rfl))
 
-section Fibers
+section MeasurableSets
 variable {C} {e : Set Ω → M.toSubmoduleModel.endomorphismAlgebra} (he : ∀ E, MeasurableSet E →
   e E * e E = e E ∧ Sub.mapEnd (e E) ⊤ = C.cell E ∧ Sub.mapEnd (1 - e E) ⊤ = C.cell Eᶜ)
   {E F G : Set Ω} {x : Unit → M.W}
@@ -81,6 +81,6 @@ theorem cell_projection_union_of_disjoint (hE : MeasurableSet E) (hF : Measurabl
 
 theorem cell_split_iff_projection_invariant (S : M.Sub Unit) : C.IsCellSplit S ↔ ∀ E, MeasurableSet E → Sub.mapEnd (e E) S ≤ S :=
   forall₂_congr fun E hE => by rw [mapEnd_le_iff_split (he E hE).1, (he E hE).2.1, (he E hE).2.2]
-end Fibers
+end MeasurableSets
 
 end AuxiliaryTheory.EndomorphismTheory

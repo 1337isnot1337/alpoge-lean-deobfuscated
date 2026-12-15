@@ -29,7 +29,7 @@ structure SubmoduleIterationData (A : ArithmeticModel) (ι κ₁ κ₂ μ θ : T
   steps : ∀ j, U j ∈ A.basicSubs
   T : A.M.Sub θ
   e : (κ₁ ⊕ κ₂) ⊕ μ ≃ ι ⊕ θ
-  hPermEq : perm_matrix e (blockSum2 (blockSum2 (sharp_inequalities_and_all_degrees (commutant_bound_of_pow_sub g S)) (flat (commutant_bound_of_pow_sub g S))) (LocalModels.productSub U)) = blockSum2 S T
+  reindex_block_sum : perm_matrix e (blockSum2 (blockSum2 (sharp_inequalities_and_all_degrees (commutant_bound_of_pow_sub g S)) (flat (commutant_bound_of_pow_sub g S))) (LocalModels.productSub U)) = blockSum2 S T
 
 namespace SubmoduleIterationData
 variable {ι κ₁ κ₂ μ θ : Type} [Fintype ι] [Fintype κ₁] [Fintype κ₂] [Fintype μ] [Fintype θ]
@@ -42,7 +42,7 @@ theorem discretize (q N : ℕ) {α s : ℝ} (h : A.HasConeLowerBound (replicate2
         (q + 1) * N * (A.tau2 c.g c.S + A.tau2 (projLeft κ₁ κ₂) (commutant_bound_of_pow_sub c.g c.S) - logRowSupport c.g)) := by
   have hw : A.Generated (commutant_bound_of_pow_sub c.g c.S) := generated_map _ c.word
   have hl := (MassReindexing.mass_flat_add_mass_complement (commutant_bound_of_pow_sub c.g c.S)).trans (MassReindexing.mass_intMap_of_injective c.inj c.S)
-  have hmid := MassReindexing.hasBound_sub_binEntropy c.steps ⟨c.e, c.hPermEq⟩ hl N h
+  have hmid := MassReindexing.hasBound_sub_binEntropy c.steps ⟨c.e, c.reindex_block_sum⟩ hl N h
   rw [← MassReindexing.flat_replicateSum, ← MassReindexing.projection_replicateSum] at hmid
   have hMidStep := MassReindexing.hasBound_replicate_succ (MassReindexing.generated_replicateSum N hw) hmid q
   rw [MassReindexing.tau_projection_replicateSum N hw, ← (MassReindexing.equivBasis_replicate_replicateSum N _).mass_eq, MassReindexing.mass_copies, MassReindexing.mass_intMap_of_injective c.inj] at hMidStep

@@ -197,11 +197,11 @@ def norm : MeasuredLattice.{u} R where
     obtain ⟨B, rfl⟩ := (imageLatticeOrderIso r h κ).surjective T
     rw [coe_imageShift_of_eq_copyIndex r h s ⟨_, N.inf_comap_int_mem t A.1 A.2 B.1 B.2⟩ (copyIndex_inf_comap r h t A.2 B.2).symm, N.mul2,
       copyIndex_inf_comap r h t (N.shift s ι A).2 (N.shift s κ B).2, imageShift_orderIso, imageShift_orderIso, coe_imageLatticeOrderIso, coe_imageLatticeOrderIso]
-  restrict3 s ι κ _ _ _ t t' hTMul S := by
+  restrict3 s ι κ _ _ _ t t' hDistinct S := by
     obtain ⟨A, rfl⟩ := (imageLatticeOrderIso r h ι).surjective S
-    rw [coe_imageShift_of_eq_copyIndex r h s ⟨_, (N.map_mem' t t' hTMul).1 A.1 A.2⟩ (copyIndex_map r t A.1).symm,
-      coe_imageShift_of_eq_copyIndex r h s ⟨_, (N.map_mem' t t' hTMul).2 A.1 A.2⟩ (copyIndex_comap r t' (vanishingBaseTail_of_mem h A.2)).symm,
-      (N.restrict3 s t t' hTMul A).1, (N.restrict3 s t t' hTMul A).2, copyIndex_map,
+    rw [coe_imageShift_of_eq_copyIndex r h s ⟨_, (N.map_mem' t t' hDistinct).1 A.1 A.2⟩ (copyIndex_map r t A.1).symm,
+      coe_imageShift_of_eq_copyIndex r h s ⟨_, (N.map_mem' t t' hDistinct).2 A.1 A.2⟩ (copyIndex_comap r t' (vanishingBaseTail_of_mem h A.2)).symm,
+      (N.restrict3 s t t' hDistinct A).1, (N.restrict3 s t t' hDistinct A).2, copyIndex_map,
       copyIndex_comap r t' (vanishingBaseTail_of_mem h (N.shift s ι A).2), imageShift_orderIso, coe_imageLatticeOrderIso]
     exact ⟨rfl, rfl⟩
   prod2 s ι κ _ _ S T := by

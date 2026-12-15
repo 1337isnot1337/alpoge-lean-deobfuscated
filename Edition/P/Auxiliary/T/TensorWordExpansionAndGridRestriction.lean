@@ -96,10 +96,10 @@ theorem heightRestricts_push_gridContraction {g : ℕ} {Q Λ : Type} [Fintype Q]
       (edgeDiagonal (E := ImportedHeightTransferSite g × Fin 4 ⊕ Compatibility g)
         (Sum.elim (fun w b => π (cellEdge w.1 (pairedCellSide w.2 b))) fun e b => cond b (hm e) (π (boundaryEdge e)))
         fun w => Fin (Sum.elim (fun w => sz w.1 w.2) (fun _ => Fintype.card Q) w)) := by
-  choose q hq hCoeffAbs hR using hR
+  choose q hq hQBound25 hR using hR
   refine ⟨∏ s, q s, prod_pos fun s _ => hq s, ?_, ?_⟩
   · rw [Nat.cast_prod]
-    exact (prod_le_prod₀ (fun s _ => (q s).cast_nonneg) fun s _ => hCoeffAbs s).trans_eq (by simp)
+    exact (prod_le_prod₀ (fun s _ => (q s).cast_nonneg) fun s _ => hQBound25 s).trans_eq (by simp)
   · have := intRestricts_push_gridContraction pairedCellSide _ sz hAtomCount2 hR π hm
     rw [gridContraction_smul_prod] at this
     rw [Nat.cast_prod]

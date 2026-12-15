@@ -21,17 +21,17 @@ open MetricCone CompleteCATZeroSpace PairCompatibility
 variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime] {M N P : FiniteRankModel.{0} K}
 variable {a : GroupAction2 (finitaryGL p) M} {b : GroupAction2 (finitaryGL p) N} {c : GroupAction2 (finitaryGL p) P}
 structure FiltrationPairAxioms (a : GroupAction2 (finitaryGL p) M) (F : CoordSpace p → M.F) (H : CoordDual p → M.F) : Prop where
-  actionEqLeft : ∀ (g : finitaryGL p) d, d ≠ 0 → a.toFiltration3 g (F d) = F (g.1 d)
-  actionEq : ∀ (g : finitaryGL p) φ, IsAdmissibleForm p φ → a.toFiltration3 g (H φ) = H (φ ∘ₗ g.1.symm.toLinearMap)
+  F_equivariant : ∀ (g : finitaryGL p) d, d ≠ 0 → a.toFiltration3 g (F d) = F (g.1 d)
+  G_equivariant : ∀ (g : finitaryGL p) φ, IsAdmissibleForm p φ → a.toFiltration3 g (H φ) = H (φ ∘ₗ g.1.symm.toLinearMap)
   F_smul_weight : ∀ (c : ZMod p) d, c ≠ 0 → F (c • d) = F d
   H_smul_weight : ∀ (c : ZMod p) φ, c ≠ 0 → H (c • φ) = H φ
   mean : (F (e p 0)).mean2 = 0
   of_equiv2 : Filtration2.IsOpposite (F (e p 0)) (H (coordForm2 p 0))
-  hLineRel : pairing2 (F (e p 0)) (F (e p 1)) = 0
-  hFirstInner : pairing2 (F (e p 0)) (H (coordForm2 p 1)) = 0
-  hSecondInner : pairing2 (H (coordForm2 p 0)) (H (coordForm2 p 1)) = 0
+  inner_zero_left3 : pairing2 (F (e p 0)) (F (e p 1)) = 0
+  inner_zero_middle : pairing2 (F (e p 0)) (H (coordForm2 p 1)) = 0
+  inner_zero_right3 : pairing2 (H (coordForm2 p 0)) (H (coordForm2 p 1)) = 0
   F_add_box_eq : F (e p 0 + e p 1) ⊞₂ F (e p 1) = F (e p 0) ⊞₂ F (e p 1)
-  hAddCompat : H (coordForm2 p 0 + coordForm2 p 1) ⊞₂ H (coordForm2 p 1) = H (coordForm2 p 0) ⊞₂ H (coordForm2 p 1)
+  G_add_box_eq : H (coordForm2 p 0 + coordForm2 p 1) ⊞₂ H (coordForm2 p 1) = H (coordForm2 p 0) ⊞₂ H (coordForm2 p 1)
 def FiltrationPairAxioms.final_consequence {F H} (h : FiltrationPairAxioms a F H) : EquivariantFiltrationPair a := { h with F := F, H := H }
 def EquivariantDimensionMap.CancelsOnSteps (d : EquivariantDimensionMap a b) (X : EquivariantFiltrationPair a) : Prop := Filtration2.IsOpposite (d.toFiltration3 (X.f 0)) (d.toFiltration3 (X.h 0))
 def EquivariantDimensionMap.AffineCompatible (d : EquivariantDimensionMap a b) (X : EquivariantFiltrationPair a) (Y : EquivariantFiltrationPair b) : Prop :=
@@ -44,41 +44,41 @@ private theorem ext_of_F_H (hF : ∀ d, X.F d = Y.F d) (hH : ∀ φ, X.H φ = Y.
   congr 1
   exacts [funext hF, funext hH]
 theorem smul_axioms (t : ℝ≥0) (X : EquivariantFiltrationPair a) : FiltrationPairAxioms a (fun d => t • X.F d) fun φ => t • X.H φ where
-  actionEqLeft g d hd := by rw [transfer_smul, X.actionEqLeft g d hd]
-  actionEq g φ hφ := by rw [transfer_smul, X.actionEq g φ hφ]
+  F_equivariant g d hd := by rw [transfer_smul, X.F_equivariant g d hd]
+  G_equivariant g φ hφ := by rw [transfer_smul, X.G_equivariant g φ hφ]
   F_smul_weight c d hc := by rw [X.F_smul_weight c d hc]
   H_smul_weight c φ hc := by rw [X.H_smul_weight c φ hc]
   mean := by rw [Filtration2.degree_smul, X.mean, mul_zero]
   of_equiv2 := X.of_equiv2.smul t
-  hLineRel := by rw [inner_smul_smul, X.hLineRel, mul_zero]
-  hFirstInner := by rw [inner_smul_smul, X.hFirstInner, mul_zero]
-  hSecondInner := by rw [inner_smul_smul, X.hSecondInner, mul_zero]
+  inner_zero_left3 := by rw [inner_smul_smul, X.inner_zero_left3, mul_zero]
+  inner_zero_middle := by rw [inner_smul_smul, X.inner_zero_middle, mul_zero]
+  inner_zero_right3 := by rw [inner_smul_smul, X.inner_zero_right3, mul_zero]
   F_add_box_eq := by rw [← smul_box, ← smul_box, X.F_add_box_eq]
-  hAddCompat := by rw [← smul_box, ← smul_box, X.hAddCompat]
+  G_add_box_eq := by rw [← smul_box, ← smul_box, X.G_add_box_eq]
 def smul (t : ℝ≥0) (X : EquivariantFiltrationPair a) : EquivariantFiltrationPair a := (smul_axioms t X).final_consequence
 instance : SMul ℝ≥0 (EquivariantFiltrationPair a) := ⟨smul⟩
 @[simp] theorem smul_F (t : ℝ≥0) (X : EquivariantFiltrationPair a) (d) : (t • X).F d = t • X.F d := rfl
 @[simp] theorem smul_H (t : ℝ≥0) (X : EquivariantFiltrationPair a) (φ) : (t • X).H φ = t • X.H φ := rfl
 theorem box_axioms (h : Compatible3 X Y) : FiltrationPairAxioms a (fun d => X.F d ⊞₂ Y.F d) fun φ => X.H φ ⊞₂ Y.H φ where
-  actionEqLeft g d hd := by rw [transfer_add_of_inner_eq, X.actionEqLeft g d hd, Y.actionEqLeft g d hd]
-  actionEq g φ hφ := by rw [transfer_add_of_inner_eq, X.actionEq g φ hφ, Y.actionEq g φ hφ]
+  F_equivariant g d hd := by rw [transfer_add_of_inner_eq, X.F_equivariant g d hd, Y.F_equivariant g d hd]
+  G_equivariant g φ hφ := by rw [transfer_add_of_inner_eq, X.G_equivariant g φ hφ, Y.G_equivariant g φ hφ]
   F_smul_weight c d hc := by rw [X.F_smul_weight c d hc, Y.F_smul_weight c d hc]
   H_smul_weight c φ hc := by rw [X.H_smul_weight c φ hc, Y.H_smul_weight c φ hc]
   mean := by rw [Filtration2.degree_box, X.mean, Y.mean, add_zero]
   of_equiv2 := Y.of_equiv2.box X.of_equiv2 h.1 h.2.1
-  hLineRel := gram_box_box_eq_zero X.of_equiv2 Y.of_equiv2 h.1 (cancelsAt_f_of_compatible X.compatible_refl 0 1) (cancelsAt_f_of_compatible h.symm 0 1) (cancelsAt_f_of_compatible h 0 1)
-    (cancelsAt_f_of_compatible Y.compatible_refl 0 1) X.hLineRel (gram_f_f_eq_zero_of_ne h zero_ne_one) (gram_f_f_eq_zero_of_ne h.symm zero_ne_one) Y.hLineRel
-  hFirstInner := gram_box_box_eq_zero X.of_equiv2 Y.of_equiv2 h.1 (cancelsAt_h_of_compatible X.compatible_refl 0 1) (cancelsAt_h_of_compatible h.symm 0 1) (cancelsAt_h_of_compatible h 0 1)
-    (cancelsAt_h_of_compatible Y.compatible_refl 0 1) X.hFirstInner (gram_f_h_eq_zero_of_ne h zero_ne_one) (gram_f_h_eq_zero_of_ne h.symm zero_ne_one) Y.hFirstInner
-  hSecondInner := gram_box_box_eq_zero X.of_equiv2.symm Y.of_equiv2.symm h.2.1.symm (cancelsAt_h_of_compatible X.compatible_refl 0 1).symm
-    (cancelsAt_h_of_compatible h.symm 0 1).symm (cancelsAt_h_of_compatible h 0 1).symm (cancelsAt_h_of_compatible Y.compatible_refl 0 1).symm X.hSecondInner
-    (gram_h_h_eq_zero_of_ne h zero_ne_one) (gram_h_h_eq_zero_of_ne h.symm zero_ne_one) Y.hSecondInner
+  inner_zero_left3 := gram_box_box_eq_zero X.of_equiv2 Y.of_equiv2 h.1 (cancelsAt_f_of_compatible X.compatible_refl 0 1) (cancelsAt_f_of_compatible h.symm 0 1) (cancelsAt_f_of_compatible h 0 1)
+    (cancelsAt_f_of_compatible Y.compatible_refl 0 1) X.inner_zero_left3 (gram_f_f_eq_zero_of_ne h zero_ne_one) (gram_f_f_eq_zero_of_ne h.symm zero_ne_one) Y.inner_zero_left3
+  inner_zero_middle := gram_box_box_eq_zero X.of_equiv2 Y.of_equiv2 h.1 (cancelsAt_h_of_compatible X.compatible_refl 0 1) (cancelsAt_h_of_compatible h.symm 0 1) (cancelsAt_h_of_compatible h 0 1)
+    (cancelsAt_h_of_compatible Y.compatible_refl 0 1) X.inner_zero_middle (gram_f_h_eq_zero_of_ne h zero_ne_one) (gram_f_h_eq_zero_of_ne h.symm zero_ne_one) Y.inner_zero_middle
+  inner_zero_right3 := gram_box_box_eq_zero X.of_equiv2.symm Y.of_equiv2.symm h.2.1.symm (cancelsAt_h_of_compatible X.compatible_refl 0 1).symm
+    (cancelsAt_h_of_compatible h.symm 0 1).symm (cancelsAt_h_of_compatible h 0 1).symm (cancelsAt_h_of_compatible Y.compatible_refl 0 1).symm X.inner_zero_right3
+    (gram_h_h_eq_zero_of_ne h zero_ne_one) (gram_h_h_eq_zero_of_ne h.symm zero_ne_one) Y.inner_zero_right3
   F_add_box_eq := by
     rw [box_interchange_F_F h (admissible_coordForm 0) (by simp) (e_ne_zero2 1) (by simp),
       box_interchange_F_F h (admissible_coordForm 0) (by simp) (e_ne_zero2 1) (by simp), X.F_add_box_eq, Y.F_add_box_eq]
-  hAddCompat := by
+  G_add_box_eq := by
     rw [box_interchange_H_H h (u := e p 0) admissible_coordForm_zero_add_one (by simp) (admissible_coordForm 1) (by simp),
-      box_interchange_H_H h (u := e p 0) (admissible_coordForm 0) (by simp) (admissible_coordForm 1) (by simp), X.hAddCompat, Y.hAddCompat]
+      box_interchange_H_H h (u := e p 0) (admissible_coordForm 0) (by simp) (admissible_coordForm 1) (by simp), X.G_add_box_eq, Y.G_add_box_eq]
 def box (X Y : EquivariantFiltrationPair a) (h : Compatible3 X Y) : EquivariantFiltrationPair a := (box_axioms h).final_consequence
 @[simp] theorem box_F (h : Compatible3 X Y) (d) : (X.box Y h).F d = X.F d ⊞₂ Y.F d := rfl
 @[simp] theorem box_H (h : Compatible3 X Y) (φ) : (X.box Y h).H φ = X.H φ ⊞₂ Y.H φ := rfl
@@ -88,9 +88,9 @@ theorem is_sum_box (h : Compatible3 X Y) : IsCompatibleDecomposition X Y (X.box 
 theorem dual_axioms (X : EquivariantFiltrationPair a) :
     FiltrationPairAxioms (a.comp (tau2 p)) (fun d => X.H (vectorToForm d))
       fun φ => open Classical in if IsAdmissibleForm p φ then X.F (formToVector φ) else 0 where
-  actionEqLeft g d hd := by rw [GroupAction2.induced_comp, X.actionEq _ _ (admissible_vectorToForm hd), ← dualAction_tau_vectorToForm]
-  actionEq g φ hφ := by
-    rw [ite_eq_left hφ, ite_eq_left (hφ.dualAction g), GroupAction2.induced_comp, X.actionEqLeft _ _ (formToVector_ne_zero hφ), tau_apply_formToVector g hφ]
+  F_equivariant g d hd := by rw [GroupAction2.induced_comp, X.G_equivariant _ _ (admissible_vectorToForm hd), ← dualAction_tau_vectorToForm]
+  G_equivariant g φ hφ := by
+    rw [ite_eq_left hφ, ite_eq_left (hφ.dualAction g), GroupAction2.induced_comp, X.F_equivariant _ _ (formToVector_ne_zero hφ), tau_apply_formToVector g hφ]
   F_smul_weight c d hc := by rw [vectorToForm_smul, X.H_smul_weight c _ hc]
   H_smul_weight c φ hc := by
     by_cases hφ : IsAdmissibleForm p φ
@@ -98,12 +98,12 @@ theorem dual_axioms (X : EquivariantFiltrationPair a) :
     · rw [ite_eq_right hφ, ite_eq_right (mt (admissible_smul_iff2 hc).1 hφ)]
   mean := by rw [vectorToForm_e, X.firstMoment_H_eq_zero (admissible_coordForm 0)]
   of_equiv2 := by simpa only [vectorToForm_e, ite_eq_left (admissible_coordForm _), formToVector_coordForm] using X.of_equiv2.symm
-  hLineRel := by simpa only [vectorToForm_e] using X.hSecondInner
-  hFirstInner := by
+  inner_zero_left3 := by simpa only [vectorToForm_e] using X.inner_zero_right3
+  inner_zero_middle := by
     simpa only [vectorToForm_e, ite_eq_left (admissible_coordForm _), formToVector_coordForm] using gram_h_f_eq_zero_of_ne X.compatible_refl zero_ne_one
-  hSecondInner := by simpa only [ite_eq_left (admissible_coordForm _), formToVector_coordForm] using X.hLineRel
-  F_add_box_eq := by simpa only [vectorToForm_e_zero_add_e_one, vectorToForm_e] using X.hAddCompat
-  hAddCompat := by
+  inner_zero_right3 := by simpa only [ite_eq_left (admissible_coordForm _), formToVector_coordForm] using X.inner_zero_left3
+  F_add_box_eq := by simpa only [vectorToForm_e_zero_add_e_one, vectorToForm_e] using X.G_add_box_eq
+  G_add_box_eq := by
     simpa only [ite_eq_left (admissible_coordForm _), ite_eq_left admissible_coordForm_zero_add_one, formToVector_coordForm, formToVector_coordForm_zero_add_one] using X.F_add_box_eq
 def dualValuation (X : EquivariantFiltrationPair a) : EquivariantFiltrationPair (a.comp (tau2 p)) := (dual_axioms X).final_consequence
 theorem dual_F (X : EquivariantFiltrationPair a) (d) : X.dualValuation.F d = X.H (vectorToForm d) := rfl
@@ -115,27 +115,27 @@ theorem dual_H (X : EquivariantFiltrationPair a) {φ} (h : IsAdmissibleForm p φ
 theorem reindex_axioms (X : EquivariantFiltrationPair a) (ι : ℕ ↪ ℕ) :
     FiltrationPairAxioms (a.comp (reindexHom p ι)) (fun d => X.F (embedVector ι d)) fun φ => X.H (embedForm ι φ) := by
   obtain ⟨g, hWitness, hφ⟩ := exists_renaming_transport (p := p) ι
-  have f₀ : X.F (embedVector ι (e p 0)) = a.toFiltration3 g (X.f 0) := by rw [X.actionEqLeft g _ (e_ne_zero2 0), hWitness _ (by simp)]
-  have f₁ : X.F (embedVector ι (e p 1)) = a.toFiltration3 g (X.f 1) := by rw [X.actionEqLeft g _ (e_ne_zero2 1), hWitness _ (by simp)]
+  have f₀ : X.F (embedVector ι (e p 0)) = a.toFiltration3 g (X.f 0) := by rw [X.F_equivariant g _ (e_ne_zero2 0), hWitness _ (by simp)]
+  have f₁ : X.F (embedVector ι (e p 1)) = a.toFiltration3 g (X.f 1) := by rw [X.F_equivariant g _ (e_ne_zero2 1), hWitness _ (by simp)]
   have f₂ : X.F (embedVector ι (e p 0 + e p 1)) = a.toFiltration3 g (X.F (e p 0 + e p 1)) := by
-    rw [X.actionEqLeft g _ e_zero_add_e_one_ne_zero, hWitness _ (by simp)]
-  have h₀ : X.H (embedForm ι (coordForm2 p 0)) = a.toFiltration3 g (X.h 0) := by rw [X.actionEq g _ (admissible_coordForm 0), ← hφ _ (by simp)]
-  have h₁ : X.H (embedForm ι (coordForm2 p 1)) = a.toFiltration3 g (X.h 1) := by rw [X.actionEq g _ (admissible_coordForm 1), ← hφ _ (by simp)]
+    rw [X.F_equivariant g _ e_zero_add_e_one_ne_zero, hWitness _ (by simp)]
+  have h₀ : X.H (embedForm ι (coordForm2 p 0)) = a.toFiltration3 g (X.h 0) := by rw [X.G_equivariant g _ (admissible_coordForm 0), ← hφ _ (by simp)]
+  have h₁ : X.H (embedForm ι (coordForm2 p 1)) = a.toFiltration3 g (X.h 1) := by rw [X.G_equivariant g _ (admissible_coordForm 1), ← hφ _ (by simp)]
   have h₂ : X.H (embedForm ι (coordForm2 p 0 + coordForm2 p 1)) = a.toFiltration3 g (X.H (coordForm2 p 0 + coordForm2 p 1)) := by
-    rw [X.actionEq g _ admissible_coordForm_zero_add_one, ← hφ _ (by simp)]
+    rw [X.G_equivariant g _ admissible_coordForm_zero_add_one, ← hφ _ (by simp)]
   exact {
-    actionEqLeft g d hd := by
-      rw [GroupAction2.induced_comp, X.actionEqLeft _ _ ((map_ne_zero_iff _ (map_injective2 ι)).2 hd), reindexHom_embedVector]
-    actionEq g φ hφ := by rw [GroupAction2.induced_comp, X.actionEq _ _ (hφ.embedForm ι), ← dualAction_reindexHom_embedForm]
+    F_equivariant g d hd := by
+      rw [GroupAction2.induced_comp, X.F_equivariant _ _ ((map_ne_zero_iff _ (map_injective2 ι)).2 hd), reindexHom_embedVector]
+    G_equivariant g φ hφ := by rw [GroupAction2.induced_comp, X.G_equivariant _ _ (hφ.embedForm ι), ← dualAction_reindexHom_embedForm]
     F_smul_weight c d hc := by rw [LinearMap.map_smul, X.F_smul_weight c _ hc]
     H_smul_weight c φ hc := by rw [embedForm_smul, X.H_smul_weight c _ hc]
     mean := by rw [embedVector_e, X.degree_norm_embed (e_ne_zero2 _)]
     of_equiv2 := by rw [f₀, h₀]; exact (isoTransfer_equiv _ _).2 X.of_equiv2
-    hLineRel := by rw [f₀, f₁]; exact (gram_mapFiltration _ _ _ _).trans X.hLineRel
-    hFirstInner := by rw [f₀, h₁]; exact (gram_mapFiltration _ _ _ _).trans X.hFirstInner
-    hSecondInner := by rw [h₀, h₁]; exact (gram_mapFiltration _ _ _ _).trans X.hSecondInner
+    inner_zero_left3 := by rw [f₀, f₁]; exact (gram_mapFiltration _ _ _ _).trans X.inner_zero_left3
+    inner_zero_middle := by rw [f₀, h₁]; exact (gram_mapFiltration _ _ _ _).trans X.inner_zero_middle
+    inner_zero_right3 := by rw [h₀, h₁]; exact (gram_mapFiltration _ _ _ _).trans X.inner_zero_right3
     F_add_box_eq := by rw [f₀, f₁, f₂, ← transfer_add_of_inner_eq, ← transfer_add_of_inner_eq, X.F_add_box_eq]
-    hAddCompat := by rw [h₀, h₁, h₂, ← transfer_add_of_inner_eq, ← transfer_add_of_inner_eq, X.hAddCompat] }
+    G_add_box_eq := by rw [h₀, h₁, h₂, ← transfer_add_of_inner_eq, ← transfer_add_of_inner_eq, X.G_add_box_eq] }
 def upper_companion (X : EquivariantFiltrationPair a) (ι : ℕ ↪ ℕ) : EquivariantFiltrationPair (a.comp (reindexHom p ι)) := (reindex_axioms X ι).final_consequence
 @[simp] theorem reindex_f (X : EquivariantFiltrationPair a) (ι i) : (X.upper_companion ι).f i = X.f (ι i) := congrArg X.F (embedVector_e ι i)
 @[simp] theorem reindex_h (X : EquivariantFiltrationPair a) (ι i) : (X.upper_companion ι).h i = X.h (ι i) := congrArg X.H (embedForm_coordForm ι i)
@@ -147,24 +147,24 @@ theorem map_axioms (d : EquivariantDimensionMap a b) (h : d.CancelsOnSteps X) :
   have s₁ := admissible_coordForm (p := p) 1
   have s₂ := admissible_coordForm_zero_add_one (p := p)
   exact {
-    actionEqLeft g v hWitness := by rw [← d.toFiltration_equivariant, X.actionEqLeft g v hWitness]
-    actionEq g φ hφ := by rw [← d.toFiltration_equivariant, X.actionEq g φ hφ]
+    F_equivariant g v hWitness := by rw [← d.toFiltration_equivariant, X.F_equivariant g v hWitness]
+    G_equivariant g φ hφ := by rw [← d.toFiltration_equivariant, X.G_equivariant g φ hφ]
     F_smul_weight c v hc := by rw [X.F_smul_weight c v hc]
     H_smul_weight c φ hc := by rw [X.H_smul_weight c φ hc]
     mean := (firstMoment_toFiltration _ _).trans X.mean
     of_equiv2 := h
-    hLineRel := (inner_comm _ _).trans ((map_cancellation_and_gram _ h kf).2.1.trans ((inner_comm _ _).trans X.hLineRel))
-    hFirstInner := (inner_comm _ _).trans ((map_cancellation_and_gram _ h hZeroOne).2.1.trans ((inner_comm _ _).trans X.hFirstInner))
-    hSecondInner := (inner_comm _ _).trans ((map_cancellation_and_gram _ h hZeroOne).2.2.trans ((inner_comm _ _).trans X.hSecondInner))
+    inner_zero_left3 := (inner_comm _ _).trans ((map_cancellation_and_gram _ h kf).2.1.trans ((inner_comm _ _).trans X.inner_zero_left3))
+    inner_zero_middle := (inner_comm _ _).trans ((map_cancellation_and_gram _ h hZeroOne).2.1.trans ((inner_comm _ _).trans X.inner_zero_middle))
+    inner_zero_right3 := (inner_comm _ _).trans ((map_cancellation_and_gram _ h hZeroOne).2.2.trans ((inner_comm _ _).trans X.inner_zero_right3))
     F_add_box_eq := by
       have k : Filtration2.CancelsOnSteps (X.F (e p 0 + e p 1)) (X.h 0) (X.f 1) :=
         X.compatible_refl.cancelsOnSteps_F s₀ (by simp) (e_ne_zero2 1) (.inl (by simp))
       rw [box_comm, ← map_box_F_of_cancels d h s₀ (by simp) k, box_comm, X.F_add_box_eq, box_comm,
         map_box_F_of_cancels d h s₀ (by simp) kf, box_comm]
-    hAddCompat := by
+    G_add_box_eq := by
       have k : Filtration2.CancelsOnSteps (X.f 0) (X.H (coordForm2 p 0 + coordForm2 p 1)) (X.h 1) :=
         X.compatible_refl.cancelsOnSteps_H s₂ (by simp) s₁ (.inl (by simp))
-      rw [box_comm, ← map_box_H_of_cancels d h s₂ (by simp) k, box_comm, X.hAddCompat, box_comm,
+      rw [box_comm, ← map_box_H_of_cancels d h s₂ (by simp) k, box_comm, X.G_add_box_eq, box_comm,
         map_box_H_of_cancels d h s₀ (by simp) hZeroOne, box_comm] }
 def map (X : EquivariantFiltrationPair a) (d : EquivariantDimensionMap a b) (h : d.CancelsOnSteps X) : EquivariantFiltrationPair b := (map_axioms d h).final_consequence
 theorem pushforward_preserves_opposites (i : EquivariantEmbedding a b) (X : EquivariantFiltrationPair a) : i.pushforward2.CancelsOnSteps X := (isoTransfer_equiv _ _).2 X.of_equiv2
@@ -281,13 +281,13 @@ private theorem limUnder_axioms (X : ℕ → EquivariantFiltrationPair a) {x x' 
   have h₀ := hHTendsto (admissible_coordForm 0)
   have h₁ := hHTendsto (admissible_coordForm 1)
   exact {
-    actionEqLeft g v hWitness := by
+    F_equivariant g v hWitness := by
       have := ((continuous_toFiltration a g).tendsto _).comp (hFTendsto hWitness)
-      simp only [Function.comp_def, EquivariantFiltrationPair.actionEqLeft _ g v hWitness] at this
+      simp only [Function.comp_def, EquivariantFiltrationPair.F_equivariant _ g v hWitness] at this
       exact this.limUnder_eq.symm
-    actionEq g φ hφ := by
+    G_equivariant g φ hφ := by
       have := ((continuous_toFiltration a g).tendsto _).comp (hHTendsto hφ)
-      simp only [Function.comp_def, EquivariantFiltrationPair.actionEq _ g φ hφ] at this
+      simp only [Function.comp_def, EquivariantFiltrationPair.G_equivariant _ g φ hφ] at this
       exact this.limUnder_eq.symm
     F_smul_weight c v hc := by simp only [EquivariantFiltrationPair.F_smul_weight _ c v hc]
     H_smul_weight c φ hc := by simp only [EquivariantFiltrationPair.H_smul_weight _ c φ hc]
@@ -295,13 +295,13 @@ private theorem limUnder_axioms (X : ℕ → EquivariantFiltrationPair a) {x x' 
       rw [← Filtration2.inner_indicator_top]
       exact gram_eq_zero_of_tendsto tendsto_const_nhds f₀ fun n => (Filtration2.inner_indicator_top _).trans (X n).mean
     of_equiv2 := tendsto_nhds_unique (tendsto_box_add2 f₀ h₀) (tendsto_const_nhds.congr fun n => Eq.symm (X n).of_equiv2)
-    hLineRel := gram_eq_zero_of_tendsto f₀ f₁ fun n => (X n).hLineRel
-    hFirstInner := gram_eq_zero_of_tendsto f₀ h₁ fun n => (X n).hFirstInner
-    hSecondInner := gram_eq_zero_of_tendsto h₀ h₁ fun n => (X n).hSecondInner
+    inner_zero_left3 := gram_eq_zero_of_tendsto f₀ f₁ fun n => (X n).inner_zero_left3
+    inner_zero_middle := gram_eq_zero_of_tendsto f₀ h₁ fun n => (X n).inner_zero_middle
+    inner_zero_right3 := gram_eq_zero_of_tendsto h₀ h₁ fun n => (X n).inner_zero_right3
     F_add_box_eq := tendsto_nhds_unique (tendsto_box_add2 (hFTendsto e_zero_add_e_one_ne_zero) f₁)
       ((tendsto_box_add2 f₀ f₁).congr fun n => (X n).F_add_box_eq.symm)
-    hAddCompat := tendsto_nhds_unique (tendsto_box_add2 (hHTendsto admissible_coordForm_zero_add_one) h₁)
-      ((tendsto_box_add2 h₀ h₁).congr fun n => (X n).hAddCompat.symm) }
+    G_add_box_eq := tendsto_nhds_unique (tendsto_box_add2 (hHTendsto admissible_coordForm_zero_add_one) h₁)
+      ((tendsto_box_add2 h₀ h₁).congr fun n => (X n).G_add_box_eq.symm) }
 theorem exists_limit_of_cauchy (X : ℕ → EquivariantFiltrationPair a) (hc : ∀ m n, Compatible3 (X m) (X n)) (h : CauchySeq fun n => (X n).f 0) :
     ∃ Y : EquivariantFiltrationPair a, Tendsto (fun n => (X n).f 0) atTop (𝓝 (Y.f 0)) ∧ Tendsto (fun n => (X n).h 0) atTop (𝓝 (Y.h 0)) ∧
       ∀ W, (∀ n, Compatible3 (X n) W) → Compatible3 Y W := by
@@ -311,13 +311,13 @@ theorem exists_limit_of_cauchy (X : ℕ → EquivariantFiltrationPair a) (hc : �
   have hh := h'.tendsto_limUnder
   exact ⟨(limUnder_axioms X hf hh).final_consequence, hf, hh, fun W hW => compatible_of_tendsto hf hh hW⟩
 theorem Le.of_tendsto {X Y : ℕ → EquivariantFiltrationPair a} {X' Y' : EquivariantFiltrationPair a} (h : ∀ n, Le (X n) (Y n))
-    (hSqLe : ∀ m n, Compatible3 (X m) (X n)) (hXY : ∀ m n, Compatible3 (X m) (Y n)) (hBoxLeft : ∀ m n, Compatible3 (Y m) (Y n))
+    (hXBound9 : ∀ m n, Compatible3 (X m) (X n)) (hXY : ∀ m n, Compatible3 (X m) (Y n)) (hYLe3 : ∀ m n, Compatible3 (Y m) (Y n))
     (hX : Tendsto (fun n => (X n).f 0) atTop (𝓝 (X'.f 0)) ∧ Tendsto (fun n => (X n).h 0) atTop (𝓝 (X'.h 0)))
     (hY : Tendsto (fun n => (Y n).f 0) atTop (𝓝 (Y'.f 0)) ∧ Tendsto (fun n => (Y n).h 0) atTop (𝓝 (Y'.h 0))) :
     Le X' Y' := by
   choose D hD using h
-  have hDX : ∀ m n, Compatible3 (D m) (X n) := fun m n => (hD m).compatible_right_of_sum (hSqLe m n) (hXY n m).symm
-  have hDYCompatible : ∀ m n, Compatible3 (D m) (Y n) := fun m n => (hD m).compatible_right_of_sum (hXY m n) (hBoxLeft m n)
+  have hDX : ∀ m n, Compatible3 (D m) (X n) := fun m n => (hD m).compatible_right_of_sum (hXBound9 m n) (hXY n m).symm
+  have hDYCompatible : ∀ m n, Compatible3 (D m) (Y n) := fun m n => (hD m).compatible_right_of_sum (hXY m n) (hYLe3 m n)
   have hDDCompatible : ∀ m n, Compatible3 (D m) (D n) := fun m n => (hD m).compatible_right_of_sum (hDX n m).symm (hDYCompatible n m).symm
   have conv : Tendsto (fun n => (D n).f 0) atTop (𝓝 (Y'.f 0 ⊞₂ X'.h 0)) :=
     (tendsto_box_add2 hY.1 hX.2).congr fun n => (hD n).cancel_left2.1.symm
@@ -330,9 +330,9 @@ theorem exists_pair_of_opposite_families (Q : VectorFiltrationSystem a) (Q' : Ve
     ∃ X : EquivariantFiltrationPair a, (∀ v, X.F v = Q.F v) ∧ ∀ φ, IsAdmissibleForm p φ → X.H φ = Q'.F (formToVector φ) := by
   classical
   have hm : FiltrationPairAxioms a Q.F fun φ => if IsAdmissibleForm p φ then Q'.F (formToVector φ) else 0 := {
-    actionEqLeft := Q.actionEqLeft
-    actionEq g φ hφ := by
-      rw [ite_eq_left hφ, ite_eq_left (hφ.dualAction g), ← tau_apply_formToVector g hφ, ← Q'.actionEqLeft _ _ (formToVector_ne_zero hφ),
+    F_equivariant := Q.F_equivariant
+    G_equivariant g φ hφ := by
+      rw [ite_eq_left hφ, ite_eq_left (hφ.dualAction g), ← tau_apply_formToVector g hφ, ← Q'.F_equivariant _ _ (formToVector_ne_zero hφ),
         GroupAction2.induced_comp, tau_tau]
     F_smul_weight := Q.F_smul_weight
     H_smul_weight c φ hc := by
@@ -341,11 +341,11 @@ theorem exists_pair_of_opposite_families (Q : VectorFiltrationSystem a) (Q' : Ve
       · rw [ite_eq_right hφ, ite_eq_right (mt (admissible_smul_iff2 hc).1 hφ)]
     mean := Q.mean
     of_equiv2 := by simpa only [ite_eq_left (admissible_coordForm _), formToVector_coordForm] using h
-    hLineRel := Q.hLineRel
-    hFirstInner := by simpa only [ite_eq_left (admissible_coordForm _), formToVector_coordForm] using h'
-    hSecondInner := by simpa only [ite_eq_left (admissible_coordForm _), formToVector_coordForm] using Q'.hLineRel
+    inner_zero_left3 := Q.inner_zero_left3
+    inner_zero_middle := by simpa only [ite_eq_left (admissible_coordForm _), formToVector_coordForm] using h'
+    inner_zero_right3 := by simpa only [ite_eq_left (admissible_coordForm _), formToVector_coordForm] using Q'.inner_zero_left3
     F_add_box_eq := Q.F_add_box_eq
-    hAddCompat := by
+    G_add_box_eq := by
       simpa only [ite_eq_left (admissible_coordForm _), ite_eq_left admissible_coordForm_zero_add_one, formToVector_coordForm, formToVector_coordForm_zero_add_one]
         using Q'.F_add_box_eq }
   exact ⟨hm.final_consequence, fun _ => rfl, fun φ hφ => ite_eq_left hφ⟩

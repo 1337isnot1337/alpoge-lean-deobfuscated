@@ -19,7 +19,7 @@ namespace ArithBounds.AlgebraicStep
 open AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomial ArithBounds.WittPolynomials
 open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
-section Witt2
+section Preliminaries7
 
 variable {p : ℕ} [Fact p.Prime] {S : Type} [CommRing S] {Φ : WittAuxiliary.Filtration2 S} {m : ℕ}
 
@@ -59,7 +59,7 @@ private theorem has_witt_degree_bound_aeval_int (hm : Monotone Φ.F) {σ : Type}
     exact_mod_cast this
   exact WittAuxiliary.HasWittDegreeBound.mono hm (by simpa [algebraMap_int_eq, Finsupp.prod] using h2) h3
 
-end Witt2
+end Preliminaries7
 
 private theorem map_aeval_int {σ A B : Type} [CommRing A] [CommRing B] (φ : A →+* B) (g : σ → A)
     (f : MvPolynomial σ ℤ) : φ (aeval g f) = aeval (fun s => φ (g s)) f :=

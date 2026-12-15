@@ -71,16 +71,16 @@ structure IsModularEmbedding (m : ℕ) {M : FiniteRankModel.{0} (PrimeFieldClosu
   bot : ζ ⊥ = 0
   top : ζ ⊤ = 0
   mod : ∀ N N', isTame N → isTame N' → ζ N ⊞₂ ζ N' = ζ (N ⊔ N') ⊞₂ ζ (N ⊓ N')
-  gramInf : ∀ N N' : Condition p m, N.FG → N'.FG → pairing2 (ζ N) (ζ N') = κ * logRelIndex (N ⊓ N') ⊥
+  gram_fg_fg : ∀ N N' : Condition p m, N.FG → N'.FG → pairing2 (ζ N) (ζ N') = κ * logRelIndex (N ⊓ N') ⊥
   gram_fg_cofinite : ∀ N C : Condition p m, N.FG → isCofinite C → pairing2 (ζ N) (ζ C) = -(κ * logRelIndex N C)
-  gram_cofinite : ∀ C C' : Condition p m, isCofinite C → isCofinite C' → pairing2 (ζ C) (ζ C') = κ * logRelIndex ⊤ (C ⊔ C')
+  gram_cofinite_cofinite : ∀ C C' : Condition p m, isCofinite C → isCofinite C' → pairing2 (ζ C) (ζ C') = κ * logRelIndex ⊤ (C ⊔ C')
 
 structure IsGaussianEmbedding (m : ℕ) {M : FiniteRankModel.{0} (PrimeFieldClosure p)} (κ : ℝ) (ζ : Condition p m → M.F) : Prop extends IsModularEmbedding m κ ζ where
   flat : ∀ g, FlatSubcone {y | Cone (ζ '' {N | Split2 g N}) y}
   normal : ∀ g y, Cone (ζ '' {N | Split2 g N}) y → MatchedGenerated y
   base : ∀ g, projectiveLimit p (threePoints p) (threePointFun (ζ (.span _ {PrimeCoordinates.survives g 0})) (ζ (skewLattice g 1)) (ζ (.span _ {PrimeCoordinates.survives g 1}))) =
     projectiveLimit p (threePoints p) (threePointFun (ζ (skewLattice g 0)) (ζ (.span _ {PrimeCoordinates.survives g 0 + PrimeCoordinates.survives g 1})) (ζ (.span _ {PrimeCoordinates.survives g 1})))
-  fiberLaw : ∀ g (s : ZMod p),
+  fibre_property : ∀ g (s : ZMod p),
     supportFiberLimit p (threePoints p) (threePointFun (ζ (.span _ {PrimeCoordinates.survives g 0})) (ζ (skewLattice g 1)) (ζ (.span _ {PrimeCoordinates.survives g 1}))) (embed2 p s) =
       ζ (.span _ {PrimeCoordinates.survives g 0, PrimeCoordinates.survives g 1}) ⊞₂ ζ (skewLattice g s.val)
 
@@ -89,7 +89,7 @@ structure TorusOrbits (m : ℕ) (Ω : FiniteRankModel.{0} (PrimeFieldClosure p))
   ζ : Condition p m → Ω.F
   additionLawsExistIff : IsGaussianEmbedding m κ ζ
   hEquivariant : ∀ g N, isTame N → act.toFiltration3 g (ζ N) = ζ (modularAction g N)
-  slotIndex : ∀ g l j, j ≤ m + 1 → ∃ (M : FiniteRankModel.{0} (PrimeFieldClosure p)) (φ : Ω.toSubmoduleModel.Hom M.toSubmoduleModel) (h : FiniteRankModel.PreservesDim φ) (o : M.F),
+  hExistsOpposite : ∀ g l j, j ≤ m + 1 → ∃ (M : FiniteRankModel.{0} (PrimeFieldClosure p)) (φ : Ω.toSubmoduleModel.Hom M.toSubmoduleModel) (h : FiniteRankModel.PreservesDim φ) (o : M.F),
     Filtration2.IsOpposite (FiniteRankModel.mapFiltration φ (h Unit) (ζ (linearCombo (PrimeCoordinates.survives g l) j))) o ∧
     ∀ N, (∃ j' ≤ j, N = linearCombo (PrimeCoordinates.survives g l) j') ∨ compatibleAt g l N →
       Filtration2.CancelsOnSteps (FiniteRankModel.mapFiltration φ (h Unit) (ζ (linearCombo (PrimeCoordinates.survives g l) j))) o (FiniteRankModel.mapFiltration φ (h Unit) (ζ N))
@@ -103,10 +103,10 @@ structure BlockData (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W
   size2 : ∀ β, FiniteRankModel.PreservesDim (φ β)
   trace_zero_on_real_span : ∀ β β' N N', β ≠ β' → isTame N → isTame N' →
     pairing2 (FiniteRankModel.mapFiltration (φ β) (size2 β Unit) ((X β).ζ N)) (FiniteRankModel.mapFiltration (φ β') (size2 β' Unit) ((X β').ζ N')) = 0
-  digitEq : ∀ β (y : ZMod (p ^ n)) (i : Fin n), (i : ℕ) ≤ j β →
+  shiftValue : ∀ β (y : ZMod (p ^ n)) (i : Fin n), (i : ℕ) ≤ j β →
     FiniteRankModel.mapFiltration (φ β) (size2 β Unit) ((X β).ζ (linearCombo (basisVector 0 + reduce2 p (j β + 1) y • basisVector 1) (i + 1))) =
       ζ (fun _ : Unit => E (β, false) + y • E (β, true)) (Pi.single ((), i) 1)
-  compat_step : ∀ β (i : Fin n), (i : ℕ) ≤ j β →
+  unitValue : ∀ β (i : Fin n), (i : ℕ) ≤ j β →
     FiniteRankModel.mapFiltration (φ β) (size2 β Unit) ((X β).ζ (linearCombo (basisVector 1) (i + 1))) = ζ (fun _ : Unit => E (β, true)) (Pi.single ((), i) 1)
 
 structure IsAdmissibleZeta (ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n) (κ : ℝ) : Prop where

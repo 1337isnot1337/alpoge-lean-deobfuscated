@@ -139,22 +139,22 @@ theorem defect_lipschitz (σ : SumProductState (oppositePairs B)) (ψ ψ') :
 
 def UniformCoordinateBounds (B : ProfileRealization X) (z : OnePoint (ZMod p) → M.F) (c ψ : BoundedProfile (p := p)) (C : ℝ) : Prop :=
   ∀ σ : SumProductState (oppositePairs B), defect2 z c σ ψ ≤ C
-theorem UniformCoordinateBounds.le_of_sum_certificate {liftMap ψ₁ ψ C} (h : UniformCoordinateBounds B z c liftMap C) (hs : IsCompatibleDecomposition (B.weight3 liftMap) (B.weight3 ψ₁) (B.weight3 ψ))
+theorem UniformCoordinateBounds.le_of_sum_certificate {otherProfile ψ₁ ψ C} (h : UniformCoordinateBounds B z c otherProfile C) (hs : IsCompatibleDecomposition (B.weight3 otherProfile) (B.weight3 ψ₁) (B.weight3 ψ))
     (σ : SumProductState (oppositePairs B)) : defect2 z c σ ψ ≤ C + defect2 z c σ ψ₁ := by
   obtain ⟨τ, hle, heq, hTauSpec⟩ := σ.exists_refinement (cancelsOnSteps_V B ψ₁)
   have h₁ : totalVGram z σ ψ ≤ totalVGram z τ ψ := Finset.sum_le_sum fun s _ => hle (z s) (B.weight3 ψ).V
   have h₂ : totalVGram z τ ψ₁ = totalVGram z σ ψ₁ := Finset.sum_congr rfl fun s _ => heq (z s)
-  have h₃ : totalVGram z τ ψ = totalVGram z τ liftMap + totalVGram z τ ψ₁ := by
-    have hk := cancelsOnSteps_V B liftMap _ (vPair_mem B ψ₁)
+  have h₃ : totalVGram z τ ψ = totalVGram z τ otherProfile + totalVGram z τ ψ₁ := by
+    have hk := cancelsOnSteps_V B otherProfile _ (vPair_mem B ψ₁)
     dsimp only at hk
     rw [totalVGram, totalVGram, totalVGram, ← Finset.sum_add_distrib, V_sum hs, (τ.transfer_add_of_inner_eq (vPair_mem B ψ₁) hk).1]
-    exact Finset.sum_congr rfl fun s _ => hTauSpec (z s) (B.weight3 liftMap).V
+    exact Finset.sum_congr rfl fun s _ => hTauSpec (z s) (B.weight3 otherProfile).V
   have h₄ := h τ
   rw [defect2] at h₄
-  rw [defect2, defect2, hs.pairing4 (B.realizations_compatible liftMap c) (B.realizations_compatible ψ₁ c)]
+  rw [defect2, defect2, hs.pairing4 (B.realizations_compatible otherProfile c) (B.realizations_compatible ψ₁ c)]
   linarith
-theorem UniformCoordinateBounds.add {liftMap ψ₁ ψ C₀ C₁} (h₀ : UniformCoordinateBounds B z c liftMap C₀) (h₁ : UniformCoordinateBounds B z c ψ₁ C₁)
-    (hs : IsCompatibleDecomposition (B.weight3 liftMap) (B.weight3 ψ₁) (B.weight3 ψ)) : UniformCoordinateBounds B z c ψ (C₀ + C₁) :=
+theorem UniformCoordinateBounds.add {otherProfile ψ₁ ψ C₀ C₁} (h₀ : UniformCoordinateBounds B z c otherProfile C₀) (h₁ : UniformCoordinateBounds B z c ψ₁ C₁)
+    (hs : IsCompatibleDecomposition (B.weight3 otherProfile) (B.weight3 ψ₁) (B.weight3 ψ)) : UniformCoordinateBounds B z c ψ (C₀ + C₁) :=
   fun σ => (h₀.le_of_sum_certificate hs σ).trans (by linarith [h₁ σ])
 theorem UniformCoordinateBounds.of_dist_le3 {ψ ψ' C ρ} (h : UniformCoordinateBounds B z c ψ' C) (hρ : dist ((B.weight3 ψ).f 0) ((B.weight3 ψ').f 0) ≤ ρ) :
     UniformCoordinateBounds B z c ψ (C + distBound2 B z c * ρ) :=

@@ -137,9 +137,9 @@ theorem energy_sup_add_inf_le (x y : ApproximableFamily Λ M) : degree4 (x ⊔ y
   obtain ⟨hx, hy⟩ := ENNReal.add_ne_top.1 fin
   rw [← ofReal_add_toReal_of_ne_top hx hy, ← add_zero (degree4 (x ⊔ y) + _), ← ENNReal.ofReal_zero]
   refine degree_add_degree_le_of_approx le_rfl fun ε hε => ?_
-  obtain ⟨f, ⟨𝔞, ha, hxPolar, hxBound3⟩, 𝔟, hb, ny, hyBound2⟩ :=
+  obtain ⟨f, ⟨𝔞, ha, hxPolar, hDegX3⟩, 𝔟, hb, ny, hDegY4⟩ :=
     ((exists_approx_energy x hx (half_pos hε)).and (exists_approx_energy y hy (half_pos hε))).exists
-  obtain ⟨hLow5, secondFactor⟩ := dist_sup_inf_gen_le hxPolar ny
+  obtain ⟨hSupDist, hInfDist⟩ := dist_sup_inf_gen_le hxPolar ny
   have drop := div_le_div_of_nonneg_right (SaturatedFamily.drop ha hb ∅) (coe_Q_pos Λ f).le
   rw [Finset.sum_empty, add_zero, add_div, add_div] at drop
   exact ⟨f, _, _, _, _, by linarith, by linarith, by linarith⟩
@@ -158,8 +158,8 @@ theorem drop (x y : ApproximableFamily (FrobeniusData.one2 K) M) (T : Finset (On
   obtain ⟨η, hη, small⟩ : ∃ η > 0, 2 * η + T.card * (4 * η) = ε :=
     ⟨ε / (2 + T.card * 4), by positivity, by field_simp⟩
   have hT : 0 ≤ T.card * (4 * η) := by positivity
-  obtain ⟨f, ⟨𝔞, ha, hxPolar, hxBound3⟩, 𝔟, hb, ny, hyBound2⟩ := ((exists_approx_energy x hx hη).and (exists_approx_energy y hy hη)).exists
-  obtain ⟨hLow5, secondFactor⟩ := dist_sup_inf_gen_le hxPolar ny
+  obtain ⟨f, ⟨𝔞, ha, hxPolar, hDegX3⟩, 𝔟, hb, ny, hDegY4⟩ := ((exists_approx_energy x hx hη).and (exists_approx_energy y hy hη)).exists
+  obtain ⟨hSupDist, hInfDist⟩ := dist_sup_inf_gen_le hxPolar ny
   have term : ∀ s ∈ T, val (x.1 s ⊓ y.1 s) - val (x ⊓ y) ≤
       (FiniteRankModel.size2 (M := M) (𝔞.eval2 (point2 s) ⊓ 𝔟.eval2 (point2 s)) - (𝔞.inf2 𝔟).growthRate) + 4 * η := fun s _ => by
     have h₁ := (dist_le_iff_forall ..).1 hxPolar s
@@ -167,14 +167,14 @@ theorem drop (x y : ApproximableFamily (FrobeniusData.one2 K) M) (T : Finset (On
     simp only [gen, SaturatedFamily.at, FrobeniusData.one_down] at h₁ h₂
     have h₃ := dist_sup_inf_le_add (x.1 s) (𝔞.eval2 (point2 s)) (y.1 s) (𝔟.eval2 (point2 s))
     have h₄ := (abs_le.1 (abs_val_sub_le_valDist (x.1 s ⊓ y.1 s) (𝔞.eval2 (point2 s) ⊓ 𝔟.eval2 (point2 s)))).2
-    have h₅ := (abs_le.1 ((abs_val_sub_le_valDist _ _).trans secondFactor)).1
+    have h₅ := (abs_le.1 ((abs_val_sub_le_valDist _ _).trans hInfDist)).1
     rw [val_gen] at h₅
     rw [← FiniteRankModel.val_eq_dim]
     linarith [valDist_nonneg (x.1 s ⊔ y.1 s) (𝔞.eval2 (point2 s) ⊔ 𝔟.eval2 (point2 s))]
   have sum := Finset.sum_le_sum term
   rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul] at sum
-  refine ⟨f, _, _, _, _, hLow5.trans (by linarith), secondFactor.trans (by linarith), ?_⟩
-  simp only [FrobeniusData.one_qpow, NNReal.coe_one, div_one] at hxBound3 hyBound2 ⊢
+  refine ⟨f, _, _, _, _, hSupDist.trans (by linarith), hInfDist.trans (by linarith), ?_⟩
+  simp only [FrobeniusData.one_qpow, NNReal.coe_one, div_one] at hDegX3 hDegY4 ⊢
   linarith [SaturatedFamily.drop ha hb T]
 
 end LipschitzPairing

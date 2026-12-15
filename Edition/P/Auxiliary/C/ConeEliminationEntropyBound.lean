@@ -43,7 +43,7 @@ private theorem eliminationMatrix_split [DecidableEq ι] [DecidableEq κ] (e : O
   indexedComponent := by
     ext j j'
     simp [Matrix.mul_apply, SplitMatrixActions.someInclusionMatrix, eliminationMatrix, Matrix.one_apply]
-  witness3 := by
+  mapColumn := by
     ext j _
     simp [Matrix.mul_apply, ← e.sum_comp, Fintype.sum_option, SplitMatrixActions.colMatrix, SplitMatrixActions.extendVectorByOne, eliminationMatrix]
   proveFueterPolyaFromIntegerStatement := by

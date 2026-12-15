@@ -33,7 +33,7 @@ private theorem coefficient_tensor_val_le (A : ∀ v, X v → Y v → Polynomial
     F.val (mkLabeled (coefficientTensor A k t) y) ≤ F.val (mkLabeled t y) + F.g y * Real.log (N + 1) := by
   have hGLogNonneg : 0 ≤ F.g y * Real.log (N + 1) := mul_nonneg (F.g_nonneg2 y) (Real.log_nonneg (by simp))
   rcases isEmpty_or_nonempty V with hV | hV
-  · rw [F.zero_of_forall _ y fun u => hV.elim u, F.zero_of_forall t y fun u => hV.elim u]
+  · rw [F.preservesRelation2 _ y fun u => hV.elim u, F.preservesRelation2 t y fun u => hV.elim u]
     simpa using hGLogNonneg
   by_cases h0 : coefficientTensor A k t = 0
   · rw [h0, F.zero]
@@ -49,14 +49,14 @@ private theorem coefficient_tensor_val_le (A : ∀ v, X v → Y v → Polynomial
   rw [hsum] at h0 ⊢
   simpa using F.val_sum_le_log_card _ y (s := F.val (mkLabeled t y)) (fun j _ => F.upper_companion ((RatRestricts.smul _ _).trans ⟨_, fun _ => rfl⟩) y) h0
 
-variable (hG : F.g y ≤ G) (hGNonneg : 0 < G)
-include hG hGNonneg
+variable (hG : F.g y ≤ G) (hGPos3 : 0 < G)
+include hG hGPos3
 
 private theorem PadicDecompBound.coefficientTensor (A : ∀ v, X v → Y v → Polynomial ℤ) (k : ℕ) {N : ℕ}
     (hN : ∀ (x : ∀ v, X v) (z : ∀ v, Y v), (∏ v, A v (x v) (z v)).natDegree ≤ N) (h : PadicDecompBound F ℓ G y T r) :
     PadicDecompBound F ℓ G y (coefficientTensor A k T) (r + G * Real.log (N + 1)) := by
-  refine (h.map hGNonneg (PlanarValuation.coefficientTensor A k) (k := 0) (c := G * Real.log (N + 1)) (fun _ t => funext fun x => ?_)
-    (fun m t ht => by simpa using ht.of_integer_linear_combination _ (coefficient_tensor_apply A k t)) fun t => ?_).mono hGNonneg (by simp)
+  refine (h.map hGPos3 (PlanarValuation.coefficientTensor A k) (k := 0) (c := G * Real.log (N + 1)) (fun _ t => funext fun x => ?_)
+    (fun m t ht => by simpa using ht.of_integer_linear_combination _ (coefficient_tensor_apply A k t)) fun t => ?_).mono hGPos3 (by simp)
   · simp only [coefficient_tensor_apply, Finset.sum_apply, mul_sum]
     exact sum_comm
   · exact (coefficient_tensor_val_le A k hN t).trans
@@ -65,8 +65,8 @@ private theorem PadicDecompBound.coefficientTensor (A : ∀ v, X v → Y v → P
 theorem PadicDecompBound.asymptotic_cost_le_of_degeneration {A : ∀ v, X v → Y v → Polynomial ℤ} {e : ℕ} (hA : IntDegeneratesWith A e S T) (h0 : S ≠ 0)
     (h : PadicDecompBound F ℓ G y T r) : asymptoticValuation F ℓ G S y ≤ r := by
   obtain ⟨D, hD⟩ := Finite.exists_le fun p : (∀ v, X v) × ∀ v, Y v => (∏ v, A v (p.1 v) (p.2 v)).natDegree
-  refine le_of_mul_le_mul_add_log (C := G) (n := D) fun n _ => PadicDecompBound.mul_asymptotic_cost_le hGNonneg ?_ h0
-  have hn := (h.scale2 hGNonneg n).coefficientTensor hG hGNonneg (fun v (a : Fin n → X v) (b : Fin n → Y v) => ∏ i, A v (a i) (b i))
+  refine le_of_mul_le_mul_add_log (C := G) (n := D) fun n _ => PadicDecompBound.mul_asymptotic_cost_le hGPos3 ?_ h0
+  have hn := (h.scale2 hGPos3 n).coefficientTensor hG hGPos3 (fun v (a : Fin n → X v) (b : Fin n → Y v) => ∏ i, A v (a i) (b i))
     (e * n) (N := n * D) fun x z => by
       rw [Finset.prod_comm]
       refine (Polynomial.natDegree_prod_le _ _).trans ?_
@@ -74,7 +74,7 @@ theorem PadicDecompBound.asymptotic_cost_le_of_degeneration {A : ∀ v, X v → 
   convert hn using 1
   exact funext fun x => (((hA.scale2 n) x _ le_rfl).trans (ite_eq_left rfl)).symm
 
-omit hG hGNonneg in
+omit hG hGPos3 in
 theorem IntDegeneratesWith.tensor_right {A : ∀ v, X v → Y v → Polynomial ℤ} {e : ℕ} (hA : IntDegeneratesWith A e S T) (U : (∀ v, Z v) → ℚ) :
     ∃ B : ∀ v, X v × Z v → Y v × Z v → Polynomial ℤ, IntDegeneratesWith B e (tensor2 S U) (tensor2 T U) := by
   classical

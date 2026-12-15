@@ -11,20 +11,20 @@ namespace CanonicalHeights2.ThetaAdditionLaw
 open MvPolynomial
 variable {k J V D : Type} [Field k] [Fintype J]
 
-theorem generated_app {K : Type} [CommRing K] (n : ℕ) (β : J → ℕ) (h : ∑ j, β j = n) : ∃ w : Fin n → J, ∀ x : J → K, ∏ j, x j ^ β j = ∏ s, x (w s) := by
+theorem exists_word_prod_eq_prod_pow2 {K : Type} [CommRing K] (n : ℕ) (β : J → ℕ) (h : ∑ j, β j = n) : ∃ w : Fin n → J, ∀ x : J → K, ∏ j, x j ^ β j = ∏ s, x (w s) := by
   obtain ⟨e⟩ : Nonempty (Fin n ≃ Σ j, Fin (β j)) := Fintype.card_eq.1 (by simp [h])
   refine ⟨fun s => (e s).1, fun x => ?_⟩
   rw [e.prod_comp fun t => x t.1, Fintype.prod_sigma]
   simp
 
-theorem gridContraction2 {K : Type} [CommRing K] {P : MvPolynomial (J ⊕ J) K} (h : P.IsWeightedHomogeneous (Sum.elim (fun _ => (1, 0)) fun _ => (0, 1) : _ → ℕ × ℕ) (2, 2)) :
+theorem eval_eq_sum_of_bihomogeneous_bidegree_two {K : Type} [CommRing K] {P : MvPolynomial (J ⊕ J) K} (h : P.IsWeightedHomogeneous (Sum.elim (fun _ => (1, 0)) fun _ => (0, 1) : _ → ℕ × ℕ) (2, 2)) :
     ∃ M : (Fin 2 → J) × (Fin 2 → J) → K, ∀ x y, eval (Sum.elim x y) P = ∑ w, M w * ((∏ s, x (w.1 s)) * ∏ s, y (w.2 s)) := by
   classical
   have a : ∀ α : P.support, ∃ w : (Fin 2 → J) × (Fin 2 → J), ∀ x y : J → K, ∏ v, Sum.elim x y v ^ α.1 v = (∏ s, x (w.1 s)) * ∏ s, y (w.2 s) := fun α => by
     have e := h (mem_support_iff.1 α.2)
     rw [Finsupp.weight_apply, Finsupp.sum_fintype _ (fun i c => c • (Sum.elim (fun _ => (1, 0)) fun _ => (0, 1) : J ⊕ J → ℕ × ℕ) i) fun _ => zero_smul _ _, Fintype.sum_sum_type] at e
-    obtain ⟨w, hw⟩ := generated_app (K := K) 2 (fun j => α.1 (.inl j)) (by simpa [Prod.fst_sum] using congrArg Prod.fst e)
-    obtain ⟨w', hw'⟩ := generated_app (K := K) 2 (fun j => α.1 (.inr j)) (by simpa [Prod.snd_sum] using congrArg Prod.snd e)
+    obtain ⟨w, hw⟩ := exists_word_prod_eq_prod_pow2 (K := K) 2 (fun j => α.1 (.inl j)) (by simpa [Prod.fst_sum] using congrArg Prod.fst e)
+    obtain ⟨w', hw'⟩ := exists_word_prod_eq_prod_pow2 (K := K) 2 (fun j => α.1 (.inr j)) (by simpa [Prod.snd_sum] using congrArg Prod.snd e)
     exact ⟨(w, w'), fun x y => by rw [Fintype.prod_sum_type, ← hw, ← hw']; rfl⟩
   choose w hw using a
   refine ⟨fun u => ∑ α, if w α = u then P.coeff α.1 else 0, fun x y => ?_⟩

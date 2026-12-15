@@ -1,6 +1,6 @@
 /- Reading edition
 Derives torus and Weyl element relations from the action on opposite graded flags and
-constructs an SL₂ representation with prescribed unipotent and diagonal images.
+constructs an SL2 representation with prescribed unipotent and diagonal images.
 -/
 
 module
@@ -107,10 +107,10 @@ theorem lower_unit_mul_inv_torus_param (β : K) (t : Kˣ) : S.lowerUnit (β * (t
 theorem lower_unit_is_unitriangular (β : K) : S.toIntegerGrading.IsLowerUnitriangular (S.v β) := fun a b hab => by
   rcases hab.eq_or_lt with rfl | hlt
   · rw [S.lower_signed_family.diagonal2, S.idem]
-  · rw [S.vUpperZero β a b hlt, S.trace_zero_on_real_span a b hlt.ne]
+  · rw [S.proj_v_proj_zero_of_lt β a b hlt, S.trace_zero_on_real_span a b hlt.ne]
 
 theorem upper_unit_smul_opposite_flag (α : K) : S.upperUnit α • S.toIntegerGrading.oppositeFlag = S.toIntegerGrading.oppositeFlag :=
-  GradedFlag.smul_eq_self fun _ => S.toIntegerGrading.map_lower_tail_le_iff.2 fun a ha b hb => S.upper_triangular α a b (hb.trans_le ha)
+  GradedFlag.smul_eq_self fun _ => S.toIntegerGrading.map_lower_tail_le_iff.2 fun a ha b hb => S.proj_u_proj_zero_of_gt α a b (hb.trans_le ha)
 
 theorem lower_unit_smul_upper_flag (β : K) : S.lowerUnit β • S.toIntegerGrading.w₀ = S.toIntegerGrading.w₀ := GradedFlag.smul_eq_self (S.lower_unit_is_unitriangular β).diagonal_equalizer_stable
 
@@ -182,7 +182,7 @@ theorem conj_upper_unit_is_unitriangular {n : M.toSubmoduleModel.endomorphismAlg
   have hPiMulEq : S.π (-i - 1) * S.u a * S.π (-j - 1) = S.π (-i - 1) * S.π (-j - 1) := by
     rcases hij.eq_or_lt with rfl | hlt
     · rw [S.upper_signed_family.diagonal2, S.idem]
-    · rw [S.upper_triangular a _ _ (by omega), S.trace_zero_on_real_span _ _ (by omega)]
+    · rw [S.proj_u_proj_zero_of_gt a _ _ (by omega), S.trace_zero_on_real_span _ _ (by omega)]
   calc S.π i * (n * S.upperUnit a * n⁻¹).1 * S.π j = n.1 * (S.π (-i - 1) * S.u a * S.π (-j - 1)) * (n⁻¹).1 := by
         rw [conj i, conj j]
         simp only [Units.val_mul, mul_assoc, Units.inv_mul_cancel_left]

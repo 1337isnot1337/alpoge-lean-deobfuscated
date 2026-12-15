@@ -1,6 +1,6 @@
 /- Reading edition
 Develops cancellation lemmas for step fibers, showing slot conditions force cancellation
-of H₀ on opposite pairs, bounding defects by zero, and deriving an energy inequality from
+of H0 on opposite pairs, bounding defects by zero, and deriving an energy inequality from
 sum certificates.
 -/
 

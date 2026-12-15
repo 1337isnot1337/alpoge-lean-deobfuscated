@@ -102,7 +102,7 @@ lemma kernel_approx_restrict_product_sum [Fintype Q] [Fintype Λ] [Fintype S] {A
     · rw [card_univ, card_function_eq_pow, nsmul_eq_mul, mul_comm _ (m' + m), pow_mul, pow_add, mul_pow]
       gcongr
       exact_mod_cast Nat.pow_le_pow_left hA _
-  refine kernelApprox.drop (leftKer := fun z a a' => ∑ y, indicator2 (P false (copyInput (join2 z a a')) y) * ∏ t, G (copyInput (join2 z a a') t) (y t))
+  refine kernelApprox.drop (dropPoly := fun z a a' => ∑ y, indicator2 (P false (copyInput (join2 z a a')) y) * ∏ t, G (copyInput (join2 z a a') t) (y t))
     (right2 := fun z a a' => ∑ y, indicator2 (P true (copyInput (join2 z a a')) y) * ∏ t, G (copyInput (join2 z a a') t) (y t)) hF
     (fun z a a' => ?_) (fun _ _ _ => ⟨f670928 _ _, f670928 _ _, f670928 _ _⟩) (fun _ _ _ => ⟨hEval _ _, hEval _ _⟩) hc (cut false).swap
     (cut true)

@@ -21,10 +21,10 @@ variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 namespace SaturatedFamily
 theorem le_const_top (𝔟 : SaturatedFamily M) : 𝔟 ≤ const ⊤ := fun e => le_top.trans (const_top_apply e).ge
 theorem const_bot_le (𝔟 : SaturatedFamily M) : const ⊥ ≤ 𝔟 := fun e => (const_bot_apply e).le.trans bot_le
-theorem inter_le_left (𝔟 other2 : SaturatedFamily M) : 𝔟.inf2 other2 ≤ 𝔟 := fun _ => inf_le_left
-theorem inter_le_right (𝔟 other2 : SaturatedFamily M) : 𝔟.inf2 other2 ≤ other2 := fun _ => inf_le_right
-theorem inter_eq_left2 {𝔟 other2 : SaturatedFamily M} (h : 𝔟 ≤ other2) : 𝔟.inf2 other2 = 𝔟 := SaturatedFamily.ext (funext fun e => inf_eq_left.2 (h e))
-theorem inter_eq_right2 {𝔟 other2 : SaturatedFamily M} (h : other2 ≤ 𝔟) : 𝔟.inf2 other2 = other2 :=
+theorem inter_le_left (𝔟 otherFamily2 : SaturatedFamily M) : 𝔟.inf2 otherFamily2 ≤ 𝔟 := fun _ => inf_le_left
+theorem inter_le_right (𝔟 otherFamily2 : SaturatedFamily M) : 𝔟.inf2 otherFamily2 ≤ otherFamily2 := fun _ => inf_le_right
+theorem inter_eq_left2 {𝔟 otherFamily2 : SaturatedFamily M} (h : 𝔟 ≤ otherFamily2) : 𝔟.inf2 otherFamily2 = 𝔟 := SaturatedFamily.ext (funext fun e => inf_eq_left.2 (h e))
+theorem inter_eq_right2 {𝔟 otherFamily2 : SaturatedFamily M} (h : otherFamily2 ≤ 𝔟) : 𝔟.inf2 otherFamily2 = otherFamily2 :=
   SaturatedFamily.ext (funext fun e => inf_eq_right.2 (h e))
 theorem rank_const_bot : (const (⊥ : M.Sub Unit)).growthRate = 0 := by rw [growthRate_const, FiniteRankModel.dim_bot]
 end SaturatedFamily
@@ -87,7 +87,7 @@ theorem pairing_eq_stepIntegral {g : Matrix (Fin 2) (Fin 2) K} {z : M.F} (top : 
   filter_upwards [compl_mem_ae_iff.2 (measure_singleton (0 : ℝ))] with a ha
   simp only [top, le_iff_lt_or_eq, show ¬ a = 0 from ha, or_false]
 
-def intersectionPairing : ℝ := c.ratio_scalar_descends fun 𝔟 => c'.ratio_scalar_descends fun other2 => (𝔟.inf2 other2).growthRate
+def intersectionPairing : ℝ := c.ratio_scalar_descends fun 𝔟 => c'.ratio_scalar_descends fun otherFamily2 => (𝔟.inf2 otherFamily2).growthRate
 end SaturatedFiltration
 
 structure RankScalingMap {L : Type*} [CompleteValuedLattice L] (f : SaturatedFamily M → L) (q : ℝ) : Prop where
@@ -106,13 +106,13 @@ namespace RankScalingMap
 variable {L : Type*} [CompleteValuedLattice L] {f : SaturatedFamily M → L} {q : ℝ} (h : RankScalingMap f q) {c c' : SaturatedFiltration M} {x y : Filtration2 L}
 include h
 
-theorem scaled_inter_rank_le_val_inf (𝔟 other2 : SaturatedFamily M) : q * (𝔟.inf2 other2).growthRate ≤ val (f 𝔟 ⊓ f other2) :=
-  h.val_eq _ ▸ Filtration2.val_mono (le_inf (h.mono (𝔟.inter_le_left other2)) (h.mono (𝔟.inter_le_right other2)))
+theorem scaled_inter_rank_le_val_inf (𝔟 otherFamily2 : SaturatedFamily M) : q * (𝔟.inf2 otherFamily2).growthRate ≤ val (f 𝔟 ⊓ f otherFamily2) :=
+  h.val_eq _ ▸ Filtration2.val_mono (le_inf (h.mono (𝔟.inter_le_left otherFamily2)) (h.mono (𝔟.inter_le_right otherFamily2)))
 
-theorem scaled_inter_rank_eq_of_le {𝔟 other2 : SaturatedFamily M} (le : 𝔟 ≤ other2) : q * (𝔟.inf2 other2).growthRate = val (f 𝔟 ⊓ f other2) := by
+theorem scaled_inter_rank_eq_of_le {𝔟 otherFamily2 : SaturatedFamily M} (le : 𝔟 ≤ otherFamily2) : q * (𝔟.inf2 otherFamily2).growthRate = val (f 𝔟 ⊓ f otherFamily2) := by
   rw [SaturatedFamily.inter_eq_left2 le, inf_eq_left.2 (h.mono le), h.val_eq]
 
-theorem scaled_inter_rank_eq_of_ge {𝔟 other2 : SaturatedFamily M} (le : other2 ≤ 𝔟) : q * (𝔟.inf2 other2).growthRate = val (f 𝔟 ⊓ f other2) := by
+theorem scaled_inter_rank_eq_of_ge {𝔟 otherFamily2 : SaturatedFamily M} (le : otherFamily2 ≤ 𝔟) : q * (𝔟.inf2 otherFamily2).growthRate = val (f 𝔟 ⊓ f otherFamily2) := by
   rw [SaturatedFamily.inter_eq_right2 le, inf_eq_right.2 (h.mono le), h.val_eq]
 
 theorem map_const_bot : f (SaturatedFamily.const ⊥) = ⊥ := CompleteValuedLattice.eq_bot_of_val_nonpos (by rw [h.val_eq, SaturatedFamily.rank_const_bot, mul_zero])
@@ -125,7 +125,7 @@ theorem inner_eq_stepIntegral (hx : ∀ a, x.step a = f (c.step a)) (y : Filtrat
   simp only [Filtration2.inner_eq_integral_centered_step x, SaturatedFiltration.ratio_scalar_descends, hx, h.top, Filtration2.inner_indicator_top]
 
 theorem inner_eq_double_stepIntegral (hx : ∀ a, x.step a = f (c.step a)) (hy : ∀ a, y.step a = f (c'.step a)) :
-    pairing2 x y = c.ratio_scalar_descends fun 𝔟 => c'.ratio_scalar_descends fun other2 => val (f 𝔟 ⊓ f other2) := by
+    pairing2 x y = c.ratio_scalar_descends fun 𝔟 => c'.ratio_scalar_descends fun otherFamily2 => val (f 𝔟 ⊓ f otherFamily2) := by
   rw [h.inner_eq_stepIntegral hx]
   refine congrArg _ (funext fun 𝔟 => ?_)
   simp only [inner_comm _ y, h.inner_eq_stepIntegral hy, Filtration2.inner_indicator_indicator, inf_comm (f 𝔟)]

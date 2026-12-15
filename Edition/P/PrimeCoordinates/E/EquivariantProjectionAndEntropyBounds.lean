@@ -75,9 +75,9 @@ theorem proj_eq_of_indep_factor {Z : SampleDomain → Γ} {V : SampleDomain → 
 
 section Order
 variable [Fintype Γ]
-theorem dist_eq_of_eqv {x y : (SampleDomain → Γ) → W.M.F} (hx : Eqv x) (hy : Eqv y) {E E' : SampleDomain → Γ} (hE : Uniform2 E) (hEPrime : Uniform2 E') :
+theorem dist_eq_of_eqv {x y : (SampleDomain → Γ) → W.M.F} (hx : Eqv x) (hy : Eqv y) {E E' : SampleDomain → Γ} (hE : Uniform2 E) (hRenamed : Uniform2 E') :
     dist (x E') (y E') = dist (x E) (y E) := by
-  obtain ⟨g, rfl⟩ := exists_renaming_of_fiberCount_eq hE hEPrime
+  obtain ⟨g, rfl⟩ := exists_renaming_of_fiberCount_eq hE hRenamed
   rw [← hx g E hE, ← hy g E hE, _root_.dist_smul]
 variable [AddCommGroup Γ]
 theorem approx_le_of_one_uniform_pair {δ : ℝ} {x y : (SampleDomain → Γ) → W.M.F} (hx : Eqv x) (hy : Eqv y) {E E' : SampleDomain → Γ}
@@ -92,25 +92,25 @@ theorem approx_le_of_one_uniform_pair {δ : ℝ} {x y : (SampleDomain → Γ) �
 theorem shift_bound_rename {δ : ℝ} {x : (SampleDomain → Γ) → W.M.F} (hx : Eqv x) {Z : SampleDomain → Δ} {f : Δ → Γ} {y : W.M.F}
     (h : ApproxShiftInvariant δ x Z f y) (g : RenamingGroup) : ApproxShiftInvariant δ x (rename2 g Z) f (g • y) := by
   intro E hE hi
-  have hEPrime := hE.rename2 g⁻¹
+  have hRenamed := hE.rename2 g⁻¹
   have hi' : Indep (rename2 g⁻¹ E) Z := inv_rename_cancel g Z ▸ hi.rename2 g⁻¹
   have sum : g • x (fun ω => rename2 g⁻¹ E ω + f (Z ω)) = x fun ω => rename2 g (rename2 g⁻¹ E) ω + f (rename2 g Z ω) :=
-    hx g _ (shift (f := f ∘ Z) hEPrime hi' fun _ _ e => congrArg f e).1
-  have := h _ hEPrime hi'
-  rwa [← _root_.dist_smul g, smul_box2, smul_box2, sum, hx g _ hEPrime, rename_inv_cancel] at this
+    hx g _ (shift (f := f ∘ Z) hRenamed hi' fun _ _ e => congrArg f e).1
+  have := h _ hRenamed hi'
+  rwa [← _root_.dist_smul g, smul_box2, smul_box2, sum, hx g _ hRenamed, rename_inv_cancel] at this
 
 variable [W.IsDense]
 theorem dist_le_entropy_of_approx_le {δ τ : ℝ} {x : (SampleDomain → Γ) → W.M.F} (hx : Eqv x) {ϱ : ℝ≥0}
-    (h : ApproxLe δ x fun E => ϱ • partitionValue W E) {E E' : SampleDomain → Γ} (hE : Uniform2 E) (hEPrime : Uniform2 E')
+    (h : ApproxLe δ x fun E => ϱ • partitionValue W E) {E E' : SampleDomain → Γ} (hE : Uniform2 E) (hRenamed : Uniform2 E')
     (hτ : prob (fun ω => E ω ≠ E' ω) ≤ τ) (h2 : τ ≤ 1 / 2) :
     dist (x E) (x E') ≤ 2 * δ + 4 * ϱ * √(Real.binEntropy τ + τ * Real.log (Fintype.card Γ)) := by
-  have loc : Loc fun ω => E ω - E' ω := (hE.1.pair2 hEPrime.1).of_determined (by solveDeterminedBy)
+  have loc : Loc fun ω => E ω - E' ω := (hE.1.pair2 hRenamed.1).of_determined (by prove_determined_by)
   have hLocNeZero := entropy_le_fano_const loc 0
   simp only [sub_ne_zero] at hLocNeZero
   have h0 := prob_nonneg fun ω => E ω ≠ E' ω
   have mono : Real.binEntropy (prob fun ω => E ω ≠ E' ω) ≤ Real.binEntropy τ :=
     Real.binEntropy_strictMonoOn.monotoneOn ⟨h0, by linarith⟩ ⟨h0.trans hτ, by linarith⟩ hτ
-  refine (AsympMonotone hx h hE hEPrime).trans ?_
+  refine (AsympMonotone hx h hE hRenamed).trans ?_
   have := Real.log_natCast_nonneg (Fintype.card Γ)
   gcongr
   refine hLocNeZero.trans ?_
@@ -127,34 +127,34 @@ def EntropyBound (Γ : Type) [Fintype Γ] (τ κ : ℝ) : Prop :=
 
 variable [W.IsDense]
 theorem EntropyBound.controlled_approx_of_same_point [Fintype Γ] [AddCommGroup Γ] {τ κ δ : ℝ} (hF : EntropyBound Γ τ κ) {x : (SampleDomain → Γ) → W.M.F} (hx : Eqv x)
-    {ϱ : ℝ≥0} (h : ApproxLe δ x fun E => ϱ • partitionValue W E) {E E' : SampleDomain → Γ} (hE : Uniform2 E) (hEPrime : Uniform2 E')
+    {ϱ : ℝ≥0} (h : ApproxLe δ x fun E => ϱ • partitionValue W E) {E E' : SampleDomain → Γ} (hE : Uniform2 E) (hRenamed : Uniform2 E')
     (hτ : prob (fun ω => E ω ≠ E' ω) ≤ τ) : dist (x E) (x E') ≤ 2 * δ + ϱ * κ := by
-  refine (dist_le_entropy_of_approx_le hx h hE hEPrime hτ hF.1).trans ?_
+  refine (dist_le_entropy_of_approx_le hx h hE hRenamed hτ hF.1).trans ?_
   rw [mul_comm 4, mul_assoc]
   gcongr
   exact hF.2
 theorem EntropyBound.dist_le_of_le [Fintype Γ] [AddCommGroup Γ] {τ κ : ℝ} (hF : EntropyBound Γ τ κ) {x : (SampleDomain → Γ) → W.M.F} (hx : Eqv x)
-    {ϱ : ℝ≥0} (h : Le x fun E => ϱ • partitionValue W E) {E E' : SampleDomain → Γ} (hE : Uniform2 E) (hEPrime : Uniform2 E')
+    {ϱ : ℝ≥0} (h : Le x fun E => ϱ • partitionValue W E) {E E' : SampleDomain → Γ} (hE : Uniform2 E) (hRenamed : Uniform2 E')
     (hτ : prob (fun ω => E ω ≠ E' ω) ≤ τ) : dist (x E) (x E') ≤ ϱ * κ := by
-  simpa using hF.controlled_approx_of_same_point hx (app_le_app_iff.1 h) hE hEPrime hτ
+  simpa using hF.controlled_approx_of_same_point hx (app_le_app_iff.1 h) hE hRenamed hτ
 
 theorem box_interchange_of_indep {A : SampleDomain → Γ} {B : SampleDomain → Δ} {Z : SampleDomain → Θ} (hAB : Indep A B) (h : Indep (pair2 A B) Z)
-    {a b c d : W.M.F} (hAtom : InFixedPolar a) (fa : Invariant2 A a) (nb : InFixedPolar b) (fb : Invariant2 B b) (toPoint2 : Invariant2 Z c) (fd : Invariant2 Z d) :
+    {a b c d : W.M.F} (hInPolar : InFixedPolar a) (fa : Invariant2 A a) (nb : InFixedPolar b) (fb : Invariant2 B b) (hFixedC2 : Invariant2 Z c) (fd : Invariant2 Z d) :
     (a ⊞₂ b) ⊞₂ (c ⊞₂ d) = (b ⊞₂ d) ⊞₂ (a ⊞₂ c) := by
   have hBIndepAZ : Indep B (pair2 A Z) := indep_pair_of_pair_indep hAB.symm (indep_of_determined_left h (pair_determinedBy_restrict_union (snd_factors_through_pair _ _) (fst_factors_through_pair _ _)))
   have hPairAZProperty : Invariant2 (pair2 A Z) a := fa.mono (fst_factors_through_pair _ _)
   have up : ∀ {u : W.M.F}, Invariant2 Z u → Invariant2 (pair2 A Z) u := fun hu => hu.mono (snd_factors_through_pair _ _)
   calc (a ⊞₂ b) ⊞₂ (c ⊞₂ d) = b ⊞₂ (a ⊞₂ (c ⊞₂ d)) := by
-        rw [box_comm a b, (dist_box_and_assoc_of_indep hBIndepAZ nb fb hPairAZProperty (up (fixed_box toPoint2 fd))).2]
+        rw [box_comm a b, (dist_box_and_assoc_of_indep hBIndepAZ nb fb hPairAZProperty (up (fixed_box hFixedC2 fd))).2]
     _ = b ⊞₂ (d ⊞₂ (a ⊞₂ c)) := by
-        rw [(dist_box_and_assoc_of_indep (indep_of_determined_left h (fst_factors_through_pair _ _)) hAtom fa toPoint2 fd).2, box_comm _ d]
-    _ = (b ⊞₂ d) ⊞₂ (a ⊞₂ c) := (dist_box_and_assoc_of_indep hBIndepAZ nb fb (up fd) (fixed_box hPairAZProperty (up toPoint2))).2
+        rw [(dist_box_and_assoc_of_indep (indep_of_determined_left h (fst_factors_through_pair _ _)) hInPolar fa hFixedC2 fd).2, box_comm _ d]
+    _ = (b ⊞₂ d) ⊞₂ (a ⊞₂ c) := (dist_box_and_assoc_of_indep hBIndepAZ nb fb (up fd) (fixed_box hPairAZProperty (up hFixedC2))).2
 theorem proj_pair_box_of_indep {A : SampleDomain → Γ} {B : SampleDomain → Δ} {Z : SampleDomain → Θ} {C : SampleDomain → Λ} (hAB : Indep A B) (h : Indep (pair2 A B) Z)
-    (hC : determinedBy C Z) {a b u : W.M.F} (hAtom : InFixedPolar a) (fa : Invariant2 A a) (nb : InFixedPolar b) (fb : Invariant2 B b) (hu : Invariant2 Z u) :
+    (hC : determinedBy C Z) {a b u : W.M.F} (hInPolar : InFixedPolar a) (fa : Invariant2 A a) (nb : InFixedPolar b) (fb : Invariant2 B b) (hu : Invariant2 Z u) :
     stabilizerProj (pair2 A C) ((a ⊞₂ b) ⊞₂ u) = a ⊞₂ stabilizerProj C u := by
   have iA := indep_pair_of_pair_indep hAB h
-  rw [← (dist_box_and_assoc_of_indep iA hAtom fa (fb.mono (fst_factors_through_pair _ _)) (hu.mono (snd_factors_through_pair _ _))).2]
-  exact pair_proj_nested_box_of_indep iA (indep_of_determined_left h (snd_factors_through_pair _ _)) hC hAtom fa nb fb hu
+  rw [← (dist_box_and_assoc_of_indep iA hInPolar fa (fb.mono (fst_factors_through_pair _ _)) (hu.mono (snd_factors_through_pair _ _))).2]
+  exact pair_proj_nested_box_of_indep iA (indep_of_determined_left h (snd_factors_through_pair _ _)) hC hInPolar fa nb fb hu
 
 end EquivariantPartitions
 end AuxiliaryTheory.PrimeCoordinates

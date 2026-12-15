@@ -11,7 +11,7 @@ public import P.Auxiliary.P.PermutationHittingAndTaggedPairs
 
 @[expose] public section
 
-namespace AuxiliaryTheory.SignedSumProduct.LocalFactors
+namespace AuxiliaryTheory.SignedSumProduct.Coloring
 open Finset FiniteConstructions Classical
 open W (F)
 open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
@@ -19,7 +19,7 @@ open Fintype (card)
 noncomputable section
 attribute [local instance] Val.empty2
 
-variable {ι X CodeBit sets2 : Type} [Fintype X]
+variable {ι X CodeBit setFamily : Type} [Fintype X]
 
 def finiteIndex (z : X) : ℕ := Fintype.equivFin X z
 lemma finiteIndex_injective : (finiteIndex : X → ℕ).Injective := fun _ _ h => Equiv.injective _ (Fin.ext h)
@@ -44,20 +44,20 @@ lemma cycleLabels_spec (ρ : Equiv.Perm X) : (∀ y i, cycleLabels ρ y i < card
       intro y h
       have := ok y
       unfold CycleLabelStep at this
-      obtain ⟨u, u1, hLeMul3, twoCoordinateWittTriple⟩ := ih (ρ y) (by omega)
+      obtain ⟨u, u1, hTransBound, twoCoordinateWittTriple⟩ := ih (ρ y) (by omega)
       exact ⟨u, u1, by omega, twoCoordinateWittTriple.of_apply_right⟩
   refine ⟨a1, hCycleIffEq, fun y z h => ?_⟩
-  obtain ⟨u, u1, hLeMul3, twoCoordinateWittTriple⟩ := start _ y rfl
+  obtain ⟨u, u1, hTransBound, twoCoordinateWittTriple⟩ := start _ y rfl
   obtain ⟨v, v1, v2, v3⟩ := start _ z rfl
   obtain rfl := a3 u v (by omega) (by omega)
   exact twoCoordinateWittTriple.symm.trans v3
 
 omit [Fintype X] in
-lemma iterate_comp_ne_first_involution {μ σ : X → X} (hμ : μ.Involutive) (hMuFixedPointFree : ∀ z, μ z ≠ z) (hSigmaAux : ∀ z, σ z ≠ z) (hσ : σ.Involutive)
+lemma iterate_comp_ne_first_involution {μ σ : X → X} (hμ : μ.Involutive) (hMuNoFixed : ∀ z, μ z ≠ z) (hSigmaNoFixed : ∀ z, σ z ≠ z) (hσ : σ.Involutive)
     (n : ℕ) : ∀ z, (μ ∘ σ)^[n] z ≠ μ z := by
   induction n using Nat.twoStepInduction with
-  | zero => exact fun z h => hMuFixedPointFree z h.symm
-  | one => exact fun z h => hSigmaAux z (hμ.injective h)
+  | zero => exact fun z h => hMuNoFixed z h.symm
+  | one => exact fun z h => hSigmaNoFixed z (hμ.injective h)
   | more n ih _ =>
     intro z h
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply] at h
@@ -66,13 +66,13 @@ lemma iterate_comp_ne_first_involution {μ σ : X → X} (hμ : μ.Involutive) (
 
 def homogeneous_vanish_of_generic (μ σ : X → X) (z : X) : F := indicator2 (cycleLabels (μ ∘ σ) z 0 < cycleLabels (μ ∘ σ) (μ z) 0)
 
-lemma color_flips_under_both_involutions {μ σ : X → X} (hμ : μ.Involutive) (hMuFixedPointFree : ∀ z, μ z ≠ z) (hσ : σ.Involutive) (hSigmaAux : ∀ z, σ z ≠ z)
+lemma color_flips_under_both_involutions {μ σ : X → X} (hμ : μ.Involutive) (hMuNoFixed : ∀ z, μ z ≠ z) (hσ : σ.Involutive) (hSigmaNoFixed : ∀ z, σ z ≠ z)
     (z : X) : homogeneous_vanish_of_generic μ σ (μ z) = homogeneous_vanish_of_generic μ σ z + 1 ∧ homogeneous_vanish_of_generic μ σ (σ z) = homogeneous_vanish_of_generic μ σ z + 1 := by
   obtain ⟨-, a2, a3⟩ := cycleLabels_spec (hμ.toPerm * hσ.toPerm)
   have pre : ∀ y, cycleLabels (μ ∘ σ) (μ (σ y)) 0 = cycleLabels (μ ∘ σ) y 0 := fun y => ((a2 _).2 rfl y).1.symm
   have ne : cycleLabels (μ ∘ σ) z 0 ≠ cycleLabels (μ ∘ σ) (μ z) 0 := fun h => by
     obtain ⟨n, -, e⟩ := (a3 _ _ h).exists_pow_eq'
-    exact iterate_comp_ne_first_involution hμ hMuFixedPointFree hSigmaAux hσ n z e
+    exact iterate_comp_ne_first_involution hμ hMuNoFixed hSigmaNoFixed hσ n z e
   have := pre (σ z)
   rw [hσ] at this
   simp only [homogeneous_vanish_of_generic, hμ z, pre, ← this]
@@ -100,11 +100,11 @@ lemma label_step_plain_size_bound [Nonempty ι] {w e : ℕ} (he : e < 2 ^ w) {a 
   clear test
   grind
 
-lemma color_verification_size_bound [Fintype CodeBit] [Fintype sets2] {w : ℕ} (hX : card X < 2 ^ w) {T : (ι → F) → X → CodeBit → F}
-    {S : (ι → F) → X → sets2 → F} {r r' o : (ι → F) → X → F} (hT : ∀ z k, DependsOnOneCoord (T · z k)) (hS : ∀ z k, DependsOnOneCoord (S · z k))
+lemma color_verification_size_bound [Fintype CodeBit] [Fintype setFamily] {w : ℕ} (hX : card X < 2 ^ w) {T : (ι → F) → X → CodeBit → F}
+    {S : (ι → F) → X → setFamily → F} {r r' o : (ι → F) → X → F} (hT : ∀ z k, DependsOnOneCoord (T · z k)) (hS : ∀ z k, DependsOnOneCoord (S · z k))
     (hr : ∀ z, DependsOnOneCoord (r · z)) (hr' : ∀ z, DependsOnOneCoord (r' · z)) (ho : ∀ z, DependsOnOneCoord (o · z)) (μ σ : (ι → F) → X → X) :
     SubmoduleModel (fun x => SquareMatrix (T x) (r x) (μ x) ∧ SquareMatrix (S x) (r' x) (σ x))
-      (20000 * card X * (card CodeBit + card sets2 + w + 1) * (w + 2) ^ 2) fun x => ∀ z, o x z = homogeneous_vanish_of_generic (μ x) (σ x) z := by
+      (20000 * card X * (card CodeBit + card setFamily + w + 1) * (w + 2) ^ 2) fun x => ∀ z, o x z = homogeneous_vanish_of_generic (μ x) (σ x) z := by
   rcases isEmpty_or_nonempty X with _ | ⟨⟨z₀⟩⟩
   · exact ⟨_, representable_one, fun x _ => by simp⟩
   have : Nonempty ι := ⟨(ho z₀).choose⟩
@@ -122,7 +122,7 @@ lemma color_verification_size_bound [Fintype CodeBit] [Fintype sets2] {w : ℕ} 
     fun _ _ => .rfl
   swap
   · simp only [Fintype.card_prod, Fintype.card_fin]
-    generalize card X = n, card CodeBit = k, card sets2 = k'
+    generalize card X = n, card CodeBit = k, card setFamily = k'
     have a : n * (w + 1) * 1 ≤ n * (w + 1) * (w + 2) ^ 2 := Nat.mul_le_mul_left _ (Nat.pow_pos (by omega))
     nlinarith [Nat.zero_le (n * w), Nat.zero_le (n * k * (w + 2) ^ 2), Nat.zero_le (n * k' * (w + 2) ^ 2),
       Nat.zero_le (n * w * (w + 2) ^ 2), Nat.zero_le (n * (w + 2) ^ 2)]
@@ -147,4 +147,4 @@ lemma color_verification_size_bound [Fintype CodeBit] [Fintype sets2] {w : ℕ} 
     exact ⟨(a2 _).2 rfl z, h2 z⟩
 
 end
-end AuxiliaryTheory.SignedSumProduct.LocalFactors
+end AuxiliaryTheory.SignedSumProduct.Coloring

@@ -38,7 +38,7 @@ theorem nondegenerate_fin_two_iff_pair (hE : Uniform2 fun ω δ => E δ ω) (hNo
     fun x => ⟨update (fun _ => x.2) α x.1, by simp [update_of_ne hNonzero.symm]⟩)
 end Uniform2
 
-section Constructions2
+section PrimePowers2
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {n : ℕ}
 
 theorem nonempty_lift_int {β χ : ZMod (p ^ n)} {s : ZMod p} (h : s * reduceModPrime β = reduceModPrime χ) :
@@ -65,7 +65,7 @@ theorem is_unit_val_sub_of_ne {s t : ZMod p} (h : s ≠ t) : IsUnit ((t.val : ZM
     rw [Nat.cast_pow]
     exact (prime.irreducible.coprime_iff_not_dvd.2 hPNotDvdSub).pow_left)
   simpa using this
-end Constructions2
+end PrimePowers2
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {n : ℕ} {E : σ → SampleDomain → ZMod (p ^ n)}
 

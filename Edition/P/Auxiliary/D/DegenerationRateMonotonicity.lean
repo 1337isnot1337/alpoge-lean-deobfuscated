@@ -30,7 +30,7 @@ theorem rate_le_of_degenerates {V : Type} {X Y : V → Type} [Fintype V] [Decida
   rw [hsum]
   exact hw x z hz hA
 
-section sumEmbed
+section PlanarFamilies
 variable {K V V' : Type} {X : V → Type} {X' : V' → Type} {y : V → EuclideanPlane} {y' : V' → EuclideanPlane} (S : LocalKernel K X X' y y')
 
 open Classical in
@@ -69,7 +69,7 @@ theorem sum_kernel_eq [CommSemiring K] [Fintype V'] [DecidableEq V'] [DecidableE
   · obtain ⟨o, ho⟩ := not_forall.1 fun h => hη ⟨_, (eq_patchState_of_kernel_ne_zero S (ζ := ζ) h).symm⟩
     rw [prod_eq_zero (mem_univ o) (not_not.1 ho), zero_mul]
   · simp only [kernel_patchState, patchState_some, Fintype.prod_option, Option.elim, one_mul]
-end sumEmbed
+end PlanarFamilies
 
 theorem filtrationScore.ne_zero_of_ne_zero (h : a.filtrationScore b) (h0 : a.T ≠ 0) : b.T ≠ 0 := by
   obtain ⟨S, e, hT, -⟩ := h

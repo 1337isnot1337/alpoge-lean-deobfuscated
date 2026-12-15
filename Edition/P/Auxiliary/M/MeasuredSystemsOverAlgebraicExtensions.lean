@@ -100,7 +100,7 @@ theorem models_form_submodule_system (M : FiniteRankModel.{u} K) : IsSubmoduleSy
   map_mem t _ hA := by
     obtain ⟨F, n, _, _, b, X, -, s, hX, -, rfl⟩ := exists_common_support hA (scalar_extension_has_model ⊥) t
     exact (hX.map s).has_finite_field_model
-  comap_mem t _ hB := by
+  closedUnderReindexing t _ hB := by
     obtain ⟨F, n, _, _, b, -, Y, s, -, hY, rfl⟩ := exists_common_support (scalar_extension_has_model ⊥) hB t
     exact (hY.comap2 s).has_finite_field_model
 

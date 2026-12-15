@@ -27,14 +27,14 @@ theorem val_le_of_coordinate_pullback (ψ : GradedValuation P B G) {S : Structur
     exact (h z w x).trans (congrFun (congrFun (congrFun h0 z) w) _))
   have hres : S.RatRestricts U := ⟨fun v a c => if c = g v a then 1 else 0, fun z w x => by
     rw [localApply_functional (fun _ _ => 1) g, prod_const_one, one_mul, h]⟩
-  have hStep17 : U.ForwardStep T := ⟨fun _ => e.symm, fun _ _ => k, fun _ _ _ => 1, fun z w x => by
+  have hCompat : U.ForwardStep T := ⟨fun _ => e.symm, fun _ _ => k, fun _ _ _ => 1, fun z w x => by
     rw [sum_eq_single fun b => e (z b)]
     · simp [U]
     · intro z' _ hz
-      refine ite_eq_right fun imported_bound_spec => hz (funext fun b => ?_)
-      rw [← imported_bound_spec b, e.apply_symm_apply]
+      refine ite_eq_right fun hEq => hz (funext fun b => ?_)
+      rw [← hEq b, e.apply_symm_apply]
     · simp⟩
-  exact (ψ.res y hres hS).trans (ψ.step y hStep17 hU)
+  exact (ψ.res y hres hS).trans (ψ.step y hCompat hU)
 
 variable (D : PlanarGrowthData B)
 

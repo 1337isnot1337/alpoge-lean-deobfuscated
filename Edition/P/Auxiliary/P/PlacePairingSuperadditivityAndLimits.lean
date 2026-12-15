@@ -89,9 +89,9 @@ theorem tendsto_finitePair_limit {v : ℕ → ℕ} (hWitness : R.ExpBounded (con
 
 private theorem finitePair_eq_depth_mul_pairing {u : ℕ → ℕ} (hu : (Place2.fin u).withinBounds R) (y z : S.X) :
     S.normalizedPairLimit u y z = (Place2.fin u).depth R * (S.stageFactor _).busemannSlope y ((S.stageFactor (.fin u)).ν z) := by
-  obtain ⟨b, e⟩ := (S.finite_stage_factor_spec hu).factorizationSpec z _ (S.rep_spec2 z)
+  obtain ⟨b, e⟩ := (S.finite_stage_factor_spec hu).nu_family_spec z _ (S.rep_spec2 z)
   rw [e]
-  refine ultrafilterLimit_eq_of_tendsto ((S.tendsto_div_lam_sq_J hu ((S.finite_stage_factor_spec hu).tendstoSpec y _ _ (S.rep_spec2 y) b)).congr' ?_)
+  refine ultrafilterLimit_eq_of_tendsto ((S.tendsto_div_lam_sq_J hu ((S.finite_stage_factor_spec hu).weighted_sum_tendsto y _ _ (S.rep_spec2 y) b)).congr' ?_)
   filter_upwards [hu.1] with i hi
   have h0 : u i ≠ 0 := fun h => by simp [Place2.u, h] at hi
   rw [ArithmeticModel.valuationPairing_eq_finite_sum (Int.natCast_ne_zero.2 h0) _ _ (supportFunction (u i)) fun ℓ hℓ =>

@@ -75,11 +75,11 @@ theorem difference_measure_of_additivity (V u u' : M.F) (h : pairing2 V (u ⊞�
   exact FiltrationGeometry2.map_sub_jointMeasure_box_eq inducedMap.of_equiv2 (inducedMap.eval_pairing_cancels u) (inducedMap.eval_pairing_cancels u')
 theorem box_smul_assoc (x V : M.F) (s t : ℝ≥0) : (x ⊞₂ s • V) ⊞₂ t • V = x ⊞₂ (s + t) • V :=
   Filtration2.box_smul_add x V s t
-theorem orthogonal_subcones_box_identities {𝒦 flatSpace : Set M.F} (hKValid : IsBoxCone 𝒦) (hSecondSet : IsBoxCone flatSpace) (h : ∀ x ∈ 𝒦, ∀ y ∈ flatSpace, pairing2 x y = 0)
-    {x x' y y'} (hx : x ∈ 𝒦) (hx' : x' ∈ 𝒦) (hy : y ∈ flatSpace) (hy' : y' ∈ flatSpace) :
+theorem orthogonal_subcones_box_identities {𝒦 tangentSet : Set M.F} (hClosed16 : IsBoxCone 𝒦) (hTangentSet : IsBoxCone tangentSet) (h : ∀ x ∈ 𝒦, ∀ y ∈ tangentSet, pairing2 x y = 0)
+    {x x' y y'} (hx : x ∈ 𝒦) (hx' : x' ∈ 𝒦) (hy : y ∈ tangentSet) (hy' : y' ∈ tangentSet) :
     dist (x ⊞₂ y) (x' ⊞₂ y') ^ 2 = dist x x' ^ 2 + dist y y' ^ 2 ∧
     pairing2 (x ⊞₂ y) (x' ⊞₂ y') = pairing2 x x' + pairing2 y y' ∧ (x ⊞₂ y) ⊞₂ (x' ⊞₂ y') = (x ⊞₂ x') ⊞₂ (y ⊞₂ y') :=
-  ⟨FiltrationGeometry2.dist_sq_box_eq_add hKValid hSecondSet h hx hx' hy hy', FiltrationGeometry2.gram_box_eq_add hKValid hSecondSet h hx hx' hy hy', FiltrationGeometry2.box_interchange hKValid hSecondSet h hx hx' hy hy'⟩
+  ⟨FiltrationGeometry2.dist_sq_box_eq_add hClosed16 hTangentSet h hx hx' hy hy', FiltrationGeometry2.gram_box_eq_add hClosed16 hTangentSet h hx hx' hy hy', FiltrationGeometry2.box_interchange hClosed16 hTangentSet h hx hx' hy hy'⟩
 private theorem gram_additive_on_ray (x x' : M.F) (a c : ℝ≥0) :
     pairing2 x' (a • x ⊞₂ c • x) = pairing2 x' (a • x) + pairing2 x' (c • x) := by
   simp only [smul_box_smul_same, inner_smul_right2, NNReal.coe_add, add_mul]
@@ -106,7 +106,7 @@ theorem gram_combination_eq_zero {u x x' : M.F} (h : pairing2 u x = 0) (h' : pai
   rw [box_two_generator_combinations, add_comm b a, ← smul_box, inner_smul_right2] at sum
   linarith [nonneg a b, nonneg b a, mul_nonpos_of_nonneg_of_nonpos (a + b).coe_nonneg h'']
 
-theorem asymptotic_dist_eq_map_dist {N : FiniteRankModel.{0} K} {d : FiniteRankModel.DimensionPreservingMap M N} {Ξ : M.F} {stepLevel : N.F} (h : FiniteRankModel.AsymptoticCompatibility d Ξ stepLevel) (x y : M.F) :
+theorem asymptotic_dist_eq_map_dist {N : FiniteRankModel.{0} K} {d : FiniteRankModel.DimensionPreservingMap M N} {Ξ : M.F} {targetFiltration : N.F} (h : FiniteRankModel.AsymptoticCompatibility d Ξ targetFiltration) (x y : M.F) :
     asymptoticDist Ξ x y = dist (d.toFiltration3 x) (d.toFiltration3 y) := (h.dist_transfer_eq_iInf x y).symm
 private theorem asymptotic_dist_le_translated_dist (Ξ x y : M.F) (t : ℝ≥0) : asymptoticDist Ξ x y ≤ dist (x ⊞₂ t • Ξ) (y ⊞₂ t • Ξ) :=
   ciInf_le ⟨0, by rintro _ ⟨t, rfl⟩; exact dist_nonneg⟩ t
@@ -117,17 +117,17 @@ theorem asymptotic_dist_nonneg (Ξ x y : M.F) : 0 ≤ asymptoticDist Ξ x y := l
 theorem asymptotic_dist_le_dist (Ξ x y : M.F) : asymptoticDist Ξ x y ≤ dist x y := by simpa using asymptotic_dist_le_translated_dist Ξ x y 0
 theorem asymptotic_dist_comm (Ξ x y : M.F) : asymptoticDist Ξ x y = asymptoticDist Ξ y x := iInf_congr fun _ => dist_comm _ _
 theorem asymptotic_dist_triangle (Ξ x y z : M.F) : asymptoticDist Ξ x z ≤ asymptoticDist Ξ x y + asymptoticDist Ξ y z := by
-  obtain ⟨N, d, stepLevel, inducedMap⟩ := FiniteRankModel.exists_asymptotic_compatibility M Ξ
+  obtain ⟨N, d, targetFiltration, inducedMap⟩ := FiniteRankModel.exists_asymptotic_compatibility M Ξ
   simp only [asymptotic_dist_eq_map_dist inducedMap, dist_triangle]
 theorem asymptotic_dist_smul (Ξ x y : M.F) (c : ℝ≥0) : asymptoticDist Ξ (c • x) (c • y) = c * asymptoticDist Ξ x y := by
-  obtain ⟨N, d, stepLevel, inducedMap⟩ := FiniteRankModel.exists_asymptotic_compatibility M Ξ
+  obtain ⟨N, d, targetFiltration, inducedMap⟩ := FiniteRankModel.exists_asymptotic_compatibility M Ξ
   simp only [asymptotic_dist_eq_map_dist inducedMap, d.transfer_smul, MetricCone.dist_smul_smul]
 theorem controlled_approx_of_translate_eq {Ξ x y : M.F} {t : ℝ≥0} (h : x ⊞₂ t • Ξ = y ⊞₂ t • Ξ) : ControlledApprox Ξ x y :=
   le_antisymm ((asymptotic_dist_le_translated_dist Ξ x y t).trans_eq (dist_eq_zero.2 h)) (asymptotic_dist_nonneg Ξ x y)
-private theorem controlled_approx_iff_map_eq {N : FiniteRankModel.{0} K} {d : FiniteRankModel.DimensionPreservingMap M N} {Ξ : M.F} {stepLevel : N.F} (inducedMap : FiniteRankModel.AsymptoticCompatibility d Ξ stepLevel)
+private theorem controlled_approx_iff_map_eq {N : FiniteRankModel.{0} K} {d : FiniteRankModel.DimensionPreservingMap M N} {Ξ : M.F} {targetFiltration : N.F} (inducedMap : FiniteRankModel.AsymptoticCompatibility d Ξ targetFiltration)
     {x y : M.F} : ControlledApprox Ξ x y ↔ d.toFiltration3 x = d.toFiltration3 y := by rw [ControlledApprox, asymptotic_dist_eq_map_dist inducedMap, dist_eq_zero]
 theorem ControlledApprox.extendedGroupLaw {Ξ x y : M.F} (h : ControlledApprox Ξ x y) : x.extendedGroupLaw = y.extendedGroupLaw ∧ norm2 x = norm2 y ∧ pairing2 Ξ x = pairing2 Ξ y := by
-  obtain ⟨N, d, stepLevel, inducedMap⟩ := FiniteRankModel.exists_asymptotic_compatibility M Ξ
+  obtain ⟨N, d, targetFiltration, inducedMap⟩ := FiniteRankModel.exists_asymptotic_compatibility M Ξ
   have e := (controlled_approx_iff_map_eq inducedMap).1 h
   refine ⟨?_, ?_, ?_⟩
   · rw [← d.transfer_preserves_total, e, d.transfer_preserves_total]
@@ -135,33 +135,33 @@ theorem ControlledApprox.extendedGroupLaw {Ξ x y : M.F} (h : ControlledApprox �
   · rw [inner_comm, ← inducedMap.inner_eq_integral_mul, e, inducedMap.inner_eq_integral_mul, inner_comm]
 theorem controlled_approx_zero_iff {x y : M.F} : ControlledApprox 0 x y ↔ x = y := by simp [ControlledApprox, asymptoticDist]
 section IsFiberStable
-variable {Ξ stepLevel : M.F} (hXiSpec : Filtration2.IsOpposite Ξ stepLevel)
-include hXiSpec
-theorem asymptotic_dist_eq_of_cancellation {y y' : M.F} (hy : Filtration2.CancelsOnSteps Ξ stepLevel y) (hy' : Filtration2.CancelsOnSteps Ξ stepLevel y') : asymptoticDist Ξ y y' = dist y y' := by
-  simp only [asymptoticDist, (hXiSpec.smul _).dist_box_eq_of_compatible (hXiSpec.compatible_smul_pair hy _) (hXiSpec.compatible_smul_pair hy' _), ciInf_const]
+variable {Ξ targetFiltration : M.F} (hFiltrationRelation : Filtration2.IsOpposite Ξ targetFiltration)
+include hFiltrationRelation
+theorem asymptotic_dist_eq_of_cancellation {y y' : M.F} (hy : Filtration2.CancelsOnSteps Ξ targetFiltration y) (hy' : Filtration2.CancelsOnSteps Ξ targetFiltration y') : asymptoticDist Ξ y y' = dist y y' := by
+  simp only [asymptoticDist, (hFiltrationRelation.smul _).dist_box_eq_of_compatible (hFiltrationRelation.compatible_smul_pair hy _) (hFiltrationRelation.compatible_smul_pair hy' _), ciInf_const]
 private theorem gram_map_eq_of_cancellation {N : FiniteRankModel.{0} K} {d : FiniteRankModel.DimensionPreservingMap M N} {V' : N.F} (inducedMap : FiniteRankModel.AsymptoticCompatibility d Ξ V') {y y' : M.F}
-    (hy : Filtration2.CancelsOnSteps Ξ stepLevel y) (hy' : Filtration2.CancelsOnSteps Ξ stepLevel y') : pairing2 (d.toFiltration3 y) (d.toFiltration3 y') = pairing2 y y' :=
-  gram_map_eq_of_dist_eq ((asymptotic_dist_eq_map_dist inducedMap y y').symm.trans (asymptotic_dist_eq_of_cancellation hXiSpec hy hy'))
-theorem gram_le_add_asymptotic_dist_mul_norm {x y u : M.F} (hy : Filtration2.CancelsOnSteps Ξ stepLevel y) (hu : Filtration2.CancelsOnSteps Ξ stepLevel u) :
+    (hy : Filtration2.CancelsOnSteps Ξ targetFiltration y) (hy' : Filtration2.CancelsOnSteps Ξ targetFiltration y') : pairing2 (d.toFiltration3 y) (d.toFiltration3 y') = pairing2 y y' :=
+  gram_map_eq_of_dist_eq ((asymptotic_dist_eq_map_dist inducedMap y y').symm.trans (asymptotic_dist_eq_of_cancellation hFiltrationRelation hy hy'))
+theorem gram_le_add_asymptotic_dist_mul_norm {x y u : M.F} (hy : Filtration2.CancelsOnSteps Ξ targetFiltration y) (hu : Filtration2.CancelsOnSteps Ξ targetFiltration u) :
     pairing2 x u ≤ pairing2 y u + asymptoticDist Ξ x y * norm2 u := by
   obtain ⟨N, d, V', inducedMap⟩ := FiniteRankModel.exists_asymptotic_compatibility M Ξ
   have distBound2 := inner_sub_le_norm_mul_dist (d.toFiltration3 u) (d.toFiltration3 x) (d.toFiltration3 y)
-  rw [gram_map_eq_of_cancellation hXiSpec inducedMap hu hy, d.normOf_transfer, ← asymptotic_dist_eq_map_dist inducedMap, inner_comm u y] at distBound2
+  rw [gram_map_eq_of_cancellation hFiltrationRelation inducedMap hu hy, d.normOf_transfer, ← asymptotic_dist_eq_map_dist inducedMap, inner_comm u y] at distBound2
   linarith [d.inner_add_inner_nonpos u x, inner_comm u x]
-theorem gram_le_and_approx_box_of_approx {x x' y y' : M.F} (hy : Filtration2.CancelsOnSteps Ξ stepLevel y) (hy' : Filtration2.CancelsOnSteps Ξ stepLevel y') (h : ControlledApprox Ξ x y) (h' : ControlledApprox Ξ x' y') :
+theorem gram_le_and_approx_box_of_approx {x x' y y' : M.F} (hy : Filtration2.CancelsOnSteps Ξ targetFiltration y) (hy' : Filtration2.CancelsOnSteps Ξ targetFiltration y') (h : ControlledApprox Ξ x y) (h' : ControlledApprox Ξ x' y') :
     pairing2 x x' ≤ pairing2 y y' ∧ (pairing2 y y' ≤ pairing2 x x' → ControlledApprox Ξ (x ⊞₂ x') (y ⊞₂ y')) := by
   obtain ⟨N, d, V', inducedMap⟩ := FiniteRankModel.exists_asymptotic_compatibility M Ξ
   rw [controlled_approx_iff_map_eq inducedMap] at h h' ⊢
-  have hGramEq := gram_map_eq_of_cancellation hXiSpec inducedMap hy hy'
+  have hGramEq := gram_map_eq_of_cancellation hFiltrationRelation inducedMap hy hy'
   have e : pairing2 (d.toFiltration3 x) (d.toFiltration3 x') = pairing2 y y' := by rw [h, h', hGramEq]
   refine ⟨(d.inner_add_inner_nonpos x x').trans_eq e, fun le => ?_⟩
   rw [d.transfer_add_of_inner_eq (le_antisymm (e.trans_le le) (d.inner_add_inner_nonpos x x')), d.transfer_add_of_inner_eq hGramEq, h, h']
-theorem norm_sq_add_asymptotic_dist_sq_le {x y : ℕ → M.F} (hy : ∀ i, Filtration2.CancelsOnSteps Ξ stepLevel (y i)) (h : ∀ i, ControlledApprox Ξ (x i) (y i)) (N : ℕ) :
+theorem norm_sq_add_asymptotic_dist_sq_le {x y : ℕ → M.F} (hy : ∀ i, Filtration2.CancelsOnSteps Ξ targetFiltration (y i)) (h : ∀ i, ControlledApprox Ξ (x i) (y i)) (N : ℕ) :
     norm2 (transferMap x N) ^ 2 + asymptoticDist Ξ (transferMap x N) (transferMap y N) ^ 2 ≤ norm2 (transferMap y N) ^ 2 := by
   obtain ⟨N', d, V', inducedMap⟩ := FiniteRankModel.exists_asymptotic_compatibility M Ξ
   have e : ∀ i, d.toFiltration3 (x i) = d.toFiltration3 (y i) := fun i => (controlled_approx_iff_map_eq inducedMap).1 (h i)
   have map : d.toFiltration3 (transferMap y N) = transferMap (fun i => d.toFiltration3 (y i)) N :=
-    map_barycenter_of_isometry_on hXiSpec.compatible_set_closed (fun u hu u' hu' => (asymptotic_dist_eq_map_dist inducedMap u u').symm.trans (asymptotic_dist_eq_of_cancellation hXiSpec hu hu')) hy N
+    map_barycenter_of_isometry_on hFiltrationRelation.compatible_set_closed (fun u hu u' hu' => (asymptotic_dist_eq_map_dist inducedMap u u').symm.trans (asymptotic_dist_eq_of_cancellation hFiltrationRelation hu hu')) hy N
   have pos : (0 : ℝ) < N + 1 := by positivity
   have var := barycenter_variance_le (Finset.range (N + 1)) (fun _ => 1 / (N + 1 : ℝ)) (fun i => d.toFiltration3 (y i))
     (fun _ _ => by positivity) (by simp; field_simp) (d.toFiltration3 (transferMap x N))

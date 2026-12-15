@@ -15,7 +15,7 @@ namespace AuxiliaryTheory.PlanarValuation.TensorLabelExtension
 variable {V X I P : Type} [Fintype V] [DecidableEq V] [Fintype X] [Fintype I] [DecidableEq I]
 variable (T : (V → X) → ℚ) (u : V) (c : X → I)
 
-section AnalyticBounds
+section TensorValuation2
 variable (F : TensorValuation P) (y : V → P) (q p : P)
 
 theorem val_le_copy_label_at_source : F.val (mkLabeled T y) ≤ F.val (mkLabeled (copyLabel T u c) (extendLabels (y u) y)) := by
@@ -56,7 +56,7 @@ theorem val_double_copy_same_point_le :
   by_cases h : c (z (some u) (some (some u))).1 = (z none (some none)).2
   · simp [h]
   · simp [h]
-end AnalyticBounds
+end TensorValuation2
 
 variable (F : Flat)
 

@@ -20,7 +20,7 @@ abbrev joinShiftedUnit (φ : ℝ) (ι : Type) [Fintype ι] : T.toSubmoduleModel.
 
 theorem shift_zero2 (A : T.L ι) : T.shift 0 ι A = A :=
   (T.shift 0 ι).injective (by rw [← T.shift_add, add_zero])
-theorem base_pow_mem_closed : T.o.pow ι ∈ T.C ι := T.baseLe ι (T.base_mem_closed ι)
+theorem base_pow_mem_closed : T.o.pow ι ∈ T.C ι := T.closure3 ι (T.base_mem_closed ι)
 theorem shifted_unit_eq_shift_base (φ : ℝ) : joinShiftedUnit T φ ι = (T.shift (-φ) ι ⟨_, T.base_mem_closed ι⟩).1 := T.tensorPowEqShift φ ⟨_, T.base_mem_closed ι⟩
 theorem tensor_pow_shifted_unit (ϑ φ : ℝ) : T.scale2 ϑ (joinShiftedUnit T φ ι) = joinShiftedUnit T (ϑ + φ) ι := by
   rw [shifted_unit_eq_shift_base, shifted_unit_eq_shift_base, T.tensorPowEqShift, ← T.shift_add, neg_add]
@@ -68,9 +68,9 @@ theorem tensor_pow_le_tensor_pow_iff (ϑ : ℝ) {X Y : T.toSubmoduleModel.Sub ι
 theorem shift_bot (ϑ : ℝ) : T.scale2 ϑ (⊥ : T.toSubmoduleModel.Sub ι) = ⊥ :=
   eq_of_joinShiftedUnit_eq (T.tensorPow_mem ϑ _ (T.bot_mem' ι)) (T.bot_mem' ι) fun φ => by
     rw [T.tensorPow_limit_sup_shiftedBase ϑ φ _ (T.bot_mem' ι), bot_sup_eq, bot_sup_eq, tensor_pow_shifted_unit, add_sub_cancel]
-theorem tensor_pow_tensor_pow (ϑ evalMap : ℝ) {X : T.toSubmoduleModel.Sub ι} (hX : X ∈ T.C ι) : T.scale2 ϑ (T.scale2 evalMap X) = T.scale2 (ϑ + evalMap) X :=
+theorem tensor_pow_tensor_pow (ϑ outerShift : ℝ) {X : T.toSubmoduleModel.Sub ι} (hX : X ∈ T.C ι) : T.scale2 ϑ (T.scale2 outerShift X) = T.scale2 (ϑ + outerShift) X :=
   eq_of_joinShiftedUnit_eq (T.tensorPow_mem _ _ (T.tensorPow_mem _ _ hX)) (T.tensorPow_mem _ _ hX) fun φ => by
-    rw [T.tensorPow_limit_sup_shiftedBase ϑ φ _ (T.tensorPow_mem _ _ hX), tensor_pow_sup_shifted_unit evalMap _ hX, T.tensorPowEqShift, ← T.shift_add, tensor_pow_sup_shifted_unit _ _ hX]
+    rw [T.tensorPow_limit_sup_shiftedBase ϑ φ _ (T.tensorPow_mem _ _ hX), tensor_pow_sup_shifted_unit outerShift _ hX, T.tensorPowEqShift, ← T.shift_add, tensor_pow_sup_shifted_unit _ _ hX]
     simp only [neg_add, sub_sub]
 theorem map_shifted_unit_le2 (t : Matrix κ ι ℤ) (φ : ℝ) : (joinShiftedUnit T φ ι).map t ≤ joinShiftedUnit T φ κ := by
   have := T.shift_mul (-φ) t ⟨_, T.base_mem_closed ι⟩ ⟨_, T.base_mem_closed κ⟩
@@ -93,15 +93,15 @@ theorem rel_tensor_pow_eq_rel_shifted_unit {X : T.toSubmoduleModel.Sub ι} (hX :
     T.rel X (T.scale2 φ X) = T.rel X (joinShiftedUnit T φ ι) := by rw [← hX.2.2 φ h, T.rel_refl]
 theorem tensor_pow_le_self_of_nonneg {X : T.toSubmoduleModel.Sub ι} (hX : T.isIntegralSaturated X) {φ : ℝ} (h : 0 ≤ φ) : T.scale2 φ X ≤ X :=
   hX.2.2 φ h ▸ inf_le_left
-theorem nonneg_additive_eq_mul_one {l : ℝ → ℝ} (hAdd2 : ∀ a b, 0 ≤ a → 0 ≤ b → l (a + b) = l a + l b)
+theorem nonneg_additive_eq_mul_one {l : ℝ → ℝ} (hAddRelation : ∀ a b, 0 ≤ a → 0 ≤ b → l (a + b) = l a + l b)
     (hpos : ∀ a, 0 ≤ a → 0 ≤ l a) {a : ℝ} (ha : 0 ≤ a) : l a = a * l 1 := by
-  have h0 : l 0 = 0 := by simpa using hAdd2 0 0 le_rfl le_rfl
+  have h0 : l 0 = 0 := by simpa using hAddRelation 0 0 le_rfl le_rfl
   have hn : ∀ (n : ℕ) b, 0 ≤ b → l (n * b) = n * l b := fun n b hb => by
     induction n with
     | zero => simpa using h0
-    | succ n ih => rw [Nat.cast_succ, add_one_mul, hAdd2 _ _ (by positivity) hb, ih, add_one_mul]
+    | succ n ih => rw [Nat.cast_succ, add_one_mul, hAddRelation _ _ (by positivity) hb, ih, add_one_mul]
   have mono : ∀ b c, 0 ≤ b → b ≤ c → l b ≤ l c := fun b c hb hbc => by
-    have := hAdd2 b (c - b) hb (sub_nonneg.2 hbc)
+    have := hAddRelation b (c - b) hb (sub_nonneg.2 hbc)
     rw [add_sub_cancel] at this
     linarith [hpos (c - b) (sub_nonneg.2 hbc)]
   have key : ∀ n : ℕ, n * |l a - a * l 1| ≤ l 1 := fun n => by
@@ -111,7 +111,7 @@ theorem nonneg_additive_eq_mul_one {l : ℝ → ℝ} (hAdd2 : ∀ a b, 0 ≤ a �
     have h₃ := mono _ _ (Nat.cast_nonneg _) h₁
     have h₄ := mono _ _ hna h₂
     have h₅ := hn ⌊n * a⌋₊ 1 zero_le_one
-    have h₆ := hAdd2 (⌊n * a⌋₊ : ℝ) 1 (Nat.cast_nonneg _) zero_le_one
+    have h₆ := hAddRelation (⌊n * a⌋₊ : ℝ) 1 (Nat.cast_nonneg _) zero_le_one
     have h₇ := hpos 1 zero_le_one
     rw [mul_one] at h₅
     rw [hn n a ha] at h₃ h₄

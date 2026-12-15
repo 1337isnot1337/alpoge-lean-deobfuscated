@@ -107,7 +107,7 @@ theorem BoundedExpansion.exists_signed_dyadic_approx (hT : Integral T) (h : Boun
     ∃ J₁ : ℕ, (J₁ : ℝ) ≤ J * a ^ (Fintype.card V + 1) ∧ SignedDyadicApprox θ (acc + J * H ^ 2 / 2 ^ a) J₁ S T := by
   classical
   obtain ⟨ι, _, R, c, W, hWSpec, hR, h⟩ := h
-  choose q hq hCoeffAbs A hA using fun i => (hR i).1
+  choose q hq hQBound25 A hA using fun i => (hR i).1
   set z : ι → ℤ := fun i => ⌊c i / q i * 2 ^ a⌋ with hz
   choose w hw using fun i x => dyadic_local_apply_expansion hT (A i) (z i) a x
   have hApproxErrorLe : ∀ i x, |c i * R i x - z i / 2 ^ a * localApply (fun v x y => (A i v x y : ℚ)) T x| ≤ H ^ 2 / 2 ^ a := by
@@ -123,7 +123,7 @@ theorem BoundedExpansion.exists_signed_dyadic_approx (hT : Integral T) (h : Boun
       abs_of_pos (by positivity : (0 : ℝ) < 2 ^ a), sq]
     refine div_le_div_of_nonneg_right ?_ (by positivity)
     exact (mul_le_of_le_one_left (by positivity) (Int.fract_lt_one _).le).trans
-      (mul_le_mul (hCoeffAbs i) ((hR i).2 x) (abs_nonneg _) (hq'.le.trans (hCoeffAbs i)))
+      (mul_le_mul (hQBound25 i) ((hR i).2 x) (abs_nonneg _) (hq'.le.trans (hQBound25 i)))
   refine ⟨_, ?_, signed_dyadic_approx_of_finset
     ({p | binaryDigit (z p.1 * 2 ^ ∑ v, (p.2.1 v : ℕ)) p.2.2 = 1} : Finset (ι × (V → Fin a) × Fin a))
     (fun p v x y => binaryDigit (A p.1 v x y) (p.2.1 v)) (fun p => a - p.2.2) (fun x => W x + ∑ i, w i x) fun x => ?_⟩

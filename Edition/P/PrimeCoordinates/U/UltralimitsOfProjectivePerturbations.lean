@@ -72,16 +72,16 @@ theorem exists_dimension_preserving_extension (patchState : ∀ n : ℕ, ∃ g >
   have hC : ∀ i, (S i).N.mass2 ≤ 1 := fun i => (S i).mass.le
   obtain ⟨M', ⟨U⟩⟩ := exists_ultraproduct_of_bdd 𝒰 (fun i => (S i).N) 1 hC
   have hCover := uniformlyApproximable_perturbations (𝒰 := 𝒰) S hr
-  have hφ := U.inducedHom_preservesDim (.of_forall fun i => dim_app_eq (S i).φ (S i).hDimRel) Unit
-  have hFiltrationAll : ∀ y, Filtration2.uniformlyApproximableAlong 𝒰 fun i => mapFiltration (S i).φ (S i).hDimRel y := fun y =>
+  have hφ := U.inducedHom_preservesDim (.of_forall fun i => dim_app_eq (S i).φ (S i).hDim7) Unit
+  have hFiltrationAll : ∀ y, Filtration2.uniformlyApproximableAlong 𝒰 fun i => mapFiltration (S i).φ (S i).hDim7 y := fun y =>
     .of_eventually_const_measure (.of_forall fun i => Filtration2.distribution_map _ _ _ y)
-  have diag : ∀ y, mapFiltration _ hφ y = U.ultralimitFiltration fun i => mapFiltration (S i).φ (S i).hDimRel y := fun y =>
+  have diag : ∀ y, mapFiltration _ hφ y = U.ultralimitFiltration fun i => mapFiltration (S i).φ (S i).hDim7 y := fun y =>
     (U.latticeUltraproduct Unit).map_eq_ultraproduct_of_fixed _ _ _ _ _ _ (fun _ => rfl) y
   refine ⟨M', _, hφ, fun s => U.ultralimitFiltration fun i => (S i).T s, ⟨fun s s' h => ?_, fun s => ?_⟩,
     fun s a => ?_, fun s => ?_, fun y => cancelsOnTriple_of_transfer p fun s s' h k => ?_⟩
   · exact limit_equiv _ (hCover _) (hCover _) fun i => (S i).indicator_midpoint_triple_extension.of_equiv2 s s' h
   · rw [support_fiber_limit_ultralimit p _ _ U hC (fun v i => (S i).T v) fun v _ => hCover v]
-    simp only [fun i => (S i).indicator_midpoint_triple_extension.compat6 s]
+    simp only [fun i => (S i).indicator_midpoint_triple_extension.hPreservesExtremal s]
   · have : IsProbabilityMeasure (L (embed2 p s)).extendedGroupLaw := isProbabilityMeasure_iff_real.2 ((Filtration2.distribution_univ _).trans hM)
     refine le_zero_iff.1 (ge_of_tendsto' (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (r := 2⁻¹) (by simp))
       fun n => ?_)

@@ -30,7 +30,7 @@ lemma hasFamilySizeWithAdvice.elim [Val] {ι κ I : Type} {T s α : ℕ} [Fintyp
 namespace PackedStages
 variable (𝓛 : LayeredLayout)
 
-abbrev LatticeInputIndex := (𝓛.Cell2 ⊕ Fin 𝓛.auxWidth) × BinaryVector (𝓛.l + 1)
+abbrev LatticeInputIndex := (𝓛.Cell2 ⊕ Fin 𝓛.layoutScale) × BinaryVector (𝓛.l + 1)
 abbrev ParameterInputIndex := Fin 𝓛.k₀ ⊕ 𝓛.AuxIndex × BinaryVector (𝓛.l + 1)
 abbrev StateSequenceIndex := Fin (𝓛.H + 1 + 1) × 𝓛.Cell2 × BinaryVector 𝓛.l
 abbrev RoutingDataIndex := Fin (𝓛.H + 1) × 𝓛.GateVarIndex ⊕ 𝓛.Cell2 × Fin 𝓛.b ⊕ Fin 𝓛.firstRadius
@@ -42,7 +42,7 @@ def assembleBits (p : Wiring 𝓛) (g : BinaryVector 𝓛.T) : RoutingDataIndex 
   Sum.elim (fun k => p.layerGateVars k.1 g k.2) (Sum.elim (fun k => p.change_support_weight_bound (g, k.1) k.2)
     fun r => indicator2 (p.layerOf (g, .inr (.inl (r, false))) ≠ none))
 def endpointSlice (s : F) (w : BinaryVector 𝓛.T → LatticeInputIndex 𝓛 → F) : 𝓛.CellAssignment := fun g k => w g (.inl k.1, Fin.cons s k.2)
-def auxiliaryLatticeValues (w : BinaryVector 𝓛.T → LatticeInputIndex 𝓛 → F) (a : BinaryVector 𝓛.T × Fin 𝓛.auxWidth) : LatticeExpression (𝓛.l + 1) := fun j => w a.1 (.inr a.2, j)
+def auxiliaryLatticeValues (w : BinaryVector 𝓛.T → LatticeInputIndex 𝓛 → F) (a : BinaryVector 𝓛.T × Fin 𝓛.layoutScale) : LatticeExpression (𝓛.l + 1) := fun j => w a.1 (.inr a.2, j)
 def stateAt (u : BinaryVector 𝓛.T → StateSequenceIndex 𝓛 → F) (e : Fin (𝓛.H + 1 + 1)) : 𝓛.CellAssignment := fun g k => u g (e, k)
 def packInputs (p : Wiring 𝓛) (w : BinaryVector 𝓛.T → LatticeInputIndex 𝓛 → F) (γ : 𝓛.ControlAssignment) (u : BinaryVector 𝓛.T → StateSequenceIndex 𝓛 → F) (g : BinaryVector 𝓛.T) : PackedInputIndex 𝓛 → F :=
   Sum.elim (Sum.elim (w g) (Sum.elim (γ g) (u g))) (assembleBits p g)
@@ -64,7 +64,7 @@ lemma card_layer_fiber_le {p : Wiring 𝓛} (hp : p.withinBounds) (hb : 𝓛.H +
   rw [hd] at ho
   exact mem_filter.2 ⟨mem_univ _, hd.trans (congrArg some (Fin.ext ho.2))⟩
 
-def endpointRoutingIndex (s : F) (e : Fin (𝓛.H + 1 + 1)) : 𝓛.Cell2 × Fin 𝓛.b ⊕ (𝓛.Cell2 ⊕ 𝓛.Cell2 ⊕ Fin 𝓛.inWidth) × BinaryVector 𝓛.l → PackedInputIndex 𝓛 :=
+def endpointRoutingIndex (s : F) (e : Fin (𝓛.H + 1 + 1)) : 𝓛.Cell2 × Fin 𝓛.b ⊕ (𝓛.Cell2 ⊕ 𝓛.Cell2 ⊕ Fin 𝓛.baseScale2) × BinaryVector 𝓛.l → PackedInputIndex 𝓛 :=
   Sum.elim (fun k => .inr (.inr (.inl k))) fun k => .inl (k.1.elim (fun q => .inl (.inl q, Fin.cons s k.2))
     (Sum.elim (fun q => .inr (.inr (e, q, k.2))) fun r => .inr (.inl (.inr (.inl r, Fin.cons s k.2)))))
 
@@ -84,14 +84,14 @@ lemma exists_endpoint_routing_check [V : Val] {c : ℕ} (hn : 𝓛.HasRoutingCir
       | inl q => exact (h g j).1 q
       | inr r => exact (h g j).2 r⟩
 
-lemma exists_auxiliary_value_check [V : Val] : ∃ Θ : (BinaryVector 𝓛.T → PackedInputIndex 𝓛 → F) → LaurentPoly, hasTranslationInvariantSize (2 ^ (𝓛.l + 1) * (𝓛.firstRadius + 𝓛.auxWidth)) Θ ∧
+lemma exists_auxiliary_value_check [V : Val] : ∃ Θ : (BinaryVector 𝓛.T → PackedInputIndex 𝓛 → F) → LaurentPoly, hasTranslationInvariantSize (2 ^ (𝓛.l + 1) * (𝓛.firstRadius + 𝓛.layoutScale)) Θ ∧
     ∀ (p : Wiring 𝓛) w γ u, Θ (packInputs p w γ u) = p.outputConstraint γ (auxiliaryLatticeValues w) := by
   have hCoordProjections : ∀ k : 𝓛.AuxIndex × BinaryVector (𝓛.l + 1), DependsOnOneCoord fun x : PackedInputIndex 𝓛 → F => x (.inl (.inr (.inl (.inr k)))) :=
     fun _ => .coord3 _
   have h := indicator_forall fun j : BinaryVector (𝓛.l + 1) => indicator_and
     (indicator_forall fun r : Fin 𝓛.firstRadius => atom_relation (DependsOnOneCoord.coord3 (.inr (.inr (.inr r)))) (hCoordProjections (.inr (.inl r), j))
       (hCoordProjections (.inr (.inl r), j)) fun a b _ => a ≠ 1 → b = 0)
-    (indicator_forall fun a : Fin 𝓛.auxWidth => atom_relation (hCoordProjections (.inr (.inr a), j)) (DependsOnOneCoord.coord3 (.inl (.inl (.inr a, j))))
+    (indicator_forall fun a : Fin 𝓛.layoutScale => atom_relation (hCoordProjections (.inr (.inr a), j)) (DependsOnOneCoord.coord3 (.inl (.inl (.inr a, j))))
       (hCoordProjections (.inr (.inr a), j)) fun a b _ => a = b)
   refine ⟨_, local_rules.mono (local_rules.loc h) (by simp), fun p w γ u => ?_⟩
   rw [prod_boolIndicator]

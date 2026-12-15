@@ -14,7 +14,7 @@ open Finset
 namespace AuxiliaryTheory.FourPointObstruction
 open SignedSumProduct
 
-variable {X : Type} {a : X → ℤ} {Good IsAdmissible2 : (X → ℤ) → Prop} {J J' lo hi acc z b : ℕ}
+variable {X : Type} {a : X → ℤ} {Good IsGrowth : (X → ℤ) → Prop} {J J' lo hi acc z b : ℕ}
 
 theorem HasDyadicApproximation.of_finset_sum {ι : Type} (s : Finset ι) (h0 : Good 0) (hhi : 0 < hi) (hIndexJ : #s ≤ J)
     (t : ι → X → ℤ) (h : ι → ℤ) (E Z : X → ℤ) (ht : ∀ j ∈ s, Good (t j) ∧ -(lo : ℤ) ≤ h j ∧ h j < hi)
@@ -130,9 +130,9 @@ theorem has_dyadic_approx_of_scaled_error {X : Type} {a : X → ℤ} {Good : (X 
     push_cast at h1 ⊢
     simpa only [hW, Int.cast_add, Int.cast_sum] using h1
 
-theorem HasDyadicApproximation.of_sum_closed {X : Type} {a : X → ℤ} {Good IsAdmissible2 : (X → ℤ) → Prop} {J lo hi acc z : ℕ}
-    (hsum : ∀ (t : Fin J → X → ℤ) (s : Finset (Fin J)), (∀ j, Good (t j)) → IsAdmissible2 (∑ j ∈ s, t j))
-    (h : HasDyadicApproximation a Good J lo hi acc z) : HasDyadicApproximation a IsAdmissible2 (lo + hi) lo hi acc z := by
+theorem HasDyadicApproximation.of_sum_closed {X : Type} {a : X → ℤ} {Good IsGrowth : (X → ℤ) → Prop} {J lo hi acc z : ℕ}
+    (hsum : ∀ (t : Fin J → X → ℤ) (s : Finset (Fin J)), (∀ j, Good (t j)) → IsGrowth (∑ j ∈ s, t j))
+    (h : HasDyadicApproximation a Good J lo hi acc z) : HasDyadicApproximation a IsGrowth (lo + hi) lo hi acc z := by
   obtain ⟨t, h, E, Z, ht, H⟩ := h
   let g : Fin J → Fin (lo + hi) := fun j => ⟨(h j + lo).toNat, by have := (ht j).2; omega⟩
   refine ⟨fun e => ∑ j with g j = e, t j, fun e => (e : ℤ) - lo, E, Z,

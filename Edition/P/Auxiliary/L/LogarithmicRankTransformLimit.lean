@@ -21,7 +21,7 @@ theorem integrableOn_filtration_deficit {L : Type*} [CompleteValuedLattice L] (x
   have mono : Monotone fun a => mass2 L - val (x.step a) :=
     fun a b h => sub_le_sub_left (Filtration2.val_mono (x.anti h)) _
   have hLeftTailIntegrable : IntegrableOn (fun a => mass2 L - val (x.step a)) (Iio (-1)) := by
-    refine Integrable.mono (x.massEq.mono_set (Iio_subset_Iio (by norm_num : (-1 : ℝ) ≤ 0)))
+    refine Integrable.mono (x.upperIntegrable.mono_set (Iio_subset_Iio (by norm_num : (-1 : ℝ) ≤ 0)))
       mono.measurable.aestronglyMeasurable (ae_restrict_of_forall_mem measurableSet_Iio fun a ha => ?_)
     rw [norm_mul]
     refine le_mul_of_one_le_left (norm_nonneg _) ?_

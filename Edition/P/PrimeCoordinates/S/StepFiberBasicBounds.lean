@@ -1,6 +1,6 @@
 /- Reading edition
 Collects basic facts about step fibers, including compatibility giving cancellation at
-slot zero, monotonicity in the tolerance, norm bounds for H₀ and the shifted vertex, and
+slot zero, monotonicity in the tolerance, norm bounds for H0 and the shifted vertex, and
 nonpositive defects.
 -/
 
@@ -44,8 +44,8 @@ theorem affine_compatible_map_V {d : EquivariantDimensionMap a b} {X' : Equivari
   have f (i) : d.toDimensionPreservingMap.toFiltration3 (X.f i) = X'.f i := (h.F (e_ne_zero2 i)).symm
   have g (i) : d.toDimensionPreservingMap.toFiltration3 (X.h i) = X'.h i := (h.H (admissible_coordForm i)).symm
   constructor
-  · rw [V, V, EquivariantDimensionMap.toFiltration3, toFiltration_box_of_gram_le _ (by rw [f, f, X.hLineRel, X'.hLineRel]), f, f]
-  · rw [V', V', EquivariantDimensionMap.toFiltration3, toFiltration_box_of_gram_le _ (by rw [g, g, X.hSecondInner, X'.hSecondInner]), g, g]
+  · rw [V, V, EquivariantDimensionMap.toFiltration3, toFiltration_box_of_gram_le _ (by rw [f, f, X.inner_zero_left3, X'.inner_zero_left3]), f, f]
+  · rw [V', V', EquivariantDimensionMap.toFiltration3, toFiltration_box_of_gram_le _ (by rw [g, g, X.inner_zero_right3, X'.inner_zero_right3]), g, g]
 end PointedCurveExistence
 
 theorem cancels_on_steps_genericFiber (X : EquivariantFiltrationPair a) (t : OnePoint K) : Filtration2.CancelsOnSteps X.V X.V' ((primeFieldInterp X.coordinateSetoid).eval2 t) := by

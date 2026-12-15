@@ -22,7 +22,7 @@ theorem int {R B Ω : Type} [CommRing R] [CommRing B] [IsDomain B] [Algebra R B]
   obtain ⟨ψ, h⟩ := lift (B := B ⧸ q) Ideal.algebraMap_quotient_injective (Ideal.Quotient.lift (q.comap (algebraMap R B)) φ fun a h => e.le h)
     (RingHom.lift_injective_of_ker_le_ideal _ _ e.ge)
   exact ⟨ψ.comp (Ideal.Quotient.mk q), fun a => h (Ideal.Quotient.mk _ a)⟩
-theorem branchSelector {S R E : Type} [CommRing S] [CommRing R] [CommRing E] (π : S →+* R) (s : Function.Surjective π) (β : S →+* E) (h : ∀ a, π a = 0 → β a = 0) :
+theorem exists_factor_of_surjective_of_ker_le {S R E : Type} [CommRing S] [CommRing R] [CommRing E] (π : S →+* R) (s : Function.Surjective π) (β : S →+* E) (h : ∀ a, π a = 0 → β a = 0) :
     ∃ ψ : R →+* E, ∀ a, ψ (π a) = β a := ⟨π.liftOfSurjective s ⟨β, h⟩, π.liftOfRightInverse_comp_apply _ _ _⟩
 theorem fin (R B : Type) [CommRing R] [CommRing B] [IsDomain B] [Algebra R B] [h : Module.Finite R B] (inj : Function.Injective (algebraMap R B)) : ∃ r : ℕ,
     ∀ (F : Type) [Field F] (φ : R →+* F), ∃ (F' : IntermediateField F (AlgebraicClosure F)) (ψ : B →+* F'), FiniteDimensional F F' ∧ finrank F F' ≤ r ∧
@@ -43,12 +43,12 @@ theorem fin (R B : Type) [CommRing R] [CommRing B] [IsDomain B] [Algebra R B] [h
     exact m b
   exact ⟨IntermediateField.adjoin F (Set.range ψ), ψ.codRestrict _ fun b => IntermediateField.subset_adjoin _ _ ⟨b, rfl⟩, Submodule.finiteDimensional_of_le l,
     (Submodule.finrank_mono l).trans ((finrank_span_finset_le_card _).trans Finset.card_image_le), fun a => Subtype.ext (k a)⟩
-theorem exists_principal_open_fractions {B L E : Type} [CommRing B] [Field L] [Field E] (j : B →+* L) (inj : Function.Injective j) (ψ : B →+* E) {g : B} (hStepAux5 : ψ g ≠ 0) :
+theorem exists_subring_extension_with_inv {B L E : Type} [CommRing B] [Field L] [Field E] (j : B →+* L) (inj : Function.Injective j) (ψ : B →+* E) {g : B} (hStepAux5 : ψ g ≠ 0) :
     ∃ (A : Subring L) (χ : A →+* E), (j g)⁻¹ ∈ A ∧ ∀ b, ∃ h : j b ∈ A, χ ⟨_, h⟩ = ψ b := by
   have g1 : j g ≠ 0 := fun z => hStepAux5 (by rw [inj (z.trans (map_zero j).symm), map_zero])
   let := invertibleOfNonzero (inv_ne_zero hStepAux5)
   let := invertibleOfNonzero (inv_ne_zero g1)
-  obtain ⟨χ, h⟩ := branchSelector (Polynomial.eval₂RingHom j (j g)⁻¹).rangeRestrict (RingHom.rangeRestrict_surjective _) (Polynomial.eval₂RingHom ψ (ψ g)⁻¹) fun P z => by
+  obtain ⟨χ, h⟩ := exists_factor_of_surjective_of_ker_le (Polynomial.eval₂RingHom j (j g)⁻¹).rangeRestrict (RingHom.rangeRestrict_surjective _) (Polynomial.eval₂RingHom ψ (ψ g)⁻¹) fun P z => by
     have u := (Polynomial.eval₂_reverse_eq_zero_iff j (j g)⁻¹ P).2 (congrArg Subtype.val z)
     refine (Polynomial.eval₂_reverse_eq_zero_iff ψ (ψ g)⁻¹ P).1 ?_
     rw [invOf_eq_inv, inv_inv, Polynomial.eval₂_at_apply] at u ⊢
@@ -64,7 +64,7 @@ theorem exists_bounded_algebraic_lift {R L κ : Type} [CommRing R] [IsDomain R] 
   obtain ⟨r, h⟩ := fin R B fun a b e => inj (congrArg Subtype.val e)
   refine ⟨g, r, hStepAux5, fun F _ φ n => ?_⟩
   obtain ⟨F', ψ, f, l, k⟩ := h F φ
-  obtain ⟨A, χ, u, v⟩ := exists_principal_open_fractions B.val.toRingHom Subtype.val_injective ψ (g := algebraMap R B g) (by rw [k]; exact (map_ne_zero _).2 n)
+  obtain ⟨A, χ, u, v⟩ := exists_subring_extension_with_inv B.val.toRingHom Subtype.val_injective ψ (g := algebraMap R B g) (by rw [k]; exact (map_ne_zero _).2 n)
   refine ⟨F', A, χ, f, l, fun j => ?_, fun a => (v (algebraMap R B a)).imp fun _ e => e.trans (k a)⟩
   have w : (algebraMap R L g)⁻¹ * g • T j ∈ A := A.mul_mem u (v ⟨g • T j, Algebra.subset_adjoin ⟨j, rfl⟩⟩).1
   rwa [Algebra.smul_def, inv_mul_cancel_left₀ ((map_ne_zero_iff _ inj).2 hStepAux5)] at w
@@ -82,7 +82,7 @@ theorem exists_bounded_number_field_lift (K L ι κ : Type) [Field K] [CharZero 
   have s : Function.Surjective π := fun a => (e.le a.2).imp fun _ => Subtype.ext
   obtain ⟨u, rfl⟩ := s g
   refine ⟨u, r, fun z => hStepAux5 (Subtype.ext z), fun F _ _ y k n => ?_⟩
-  obtain ⟨φ, hφ⟩ := branchSelector π s (aeval y : MvPolynomial ι ℚ →ₐ[ℚ] F).toRingHom fun P z => k P (congrArg Subtype.val z)
+  obtain ⟨φ, hφ⟩ := exists_factor_of_surjective_of_ker_le π s (aeval y : MvPolynomial ι ℚ →ₐ[ℚ] F).toRingHom fun P z => k P (congrArg Subtype.val z)
   obtain ⟨F', A, ψ, f, l, m, v⟩ := h F φ ((hφ u).trans_ne n)
   exact ⟨F', _, NumberField.of_module_finite F F', _, A, ψ, l, m, fun P => (v (π P)).imp fun _ q => q.trans (congrArg _ (hφ P))⟩
 end SmoothHypersurfaces2.BoundedSpecializationLifts

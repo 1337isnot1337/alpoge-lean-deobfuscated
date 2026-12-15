@@ -102,7 +102,7 @@ theorem identity_column_integral_eq_sum [DecidableEq ρ] (hm : M.mass2 = 1) (y :
   split_ifs <;> simp
 
 theorem tendsto_column_dim_of_integral_limits {I : Type*} (l : Filter I) {A : Type} (M : I → FiniteRankModel.{u} K) (hM : ∀ i, (M i).mass2 = 1)
-    (y : ∀ i, A → (M i).F) (N : FiniteRankModel.{u} K) (hN : N.mass2 = 1) (z : A → N.F) (hAtom : ∀ a b, (z a).extendedGroupLaw {b} = 0)
+    (y : ∀ i, A → (M i).F) (N : FiniteRankModel.{u} K) (hN : N.mass2 = 1) (z : A → N.F) (hInPolar : ∀ a b, (z a).extendedGroupLaw {b} = 0)
     (h : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → Option A) (β : κ → ℝ),
       HasStandardBasisColumns v → Tendsto (fun i => integratedStepDimension v (fun k => (a k).elim 0 (y i)) β) l
         (𝓝 (integratedStepDimension v (fun k => (a k).elim 0 z) β)))
@@ -125,7 +125,7 @@ theorem tendsto_column_dim_of_integral_limits {I : Type*} (l : Filter I) {A : Ty
     · refine (continuousAt_const (y := val (⊤ : N.Sub Unit))).congr ?_
       filter_upwards [gt_mem_nhds (show 0 - β k < 0 by simp [β, hk])] with c hc
       simp [a', hk, Filtration2.zero_step, hc.le]
-    · exact Filtration2.continuousAt_val_step_of_no_atom _ (by simpa [a', hk] using hAtom _ _)
+    · exact Filtration2.continuousAt_val_step_of_no_atom _ (by simpa [a', hk] using hInPolar _ _)
   · simp only [fun i => integral_columnSpanProfile (hM i) v (y := fun k => (a' k).elim 0 (y i)) (fun _ => rfl),
       integral_columnSpanProfile hN v (y := fun k => (a' k).elim 0 z) fun _ => rfl]
     exact ((h _ a' _ (fromCols_one_has_basis_columns v)).sub (h _ a' _ (fromCols_one_has_basis_columns v))).const_sub _

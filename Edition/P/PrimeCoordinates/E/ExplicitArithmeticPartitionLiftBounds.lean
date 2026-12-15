@@ -36,15 +36,15 @@ theorem _root_.ArithmeticCore.Scales.eventually_sizeParams_integerLift (n : ℕ)
     [ArithmeticCore.Scales.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ k l, 1 ≤ k →
     SizeParams s n C₀ (lift2 (coord2 (s.budget n C₀ k) l)) := by
   filter_upwards [ArithmeticCore.Scales.eventually_integerLift_sizeParams n (C₀ := C₀) (by omega),
-    ArithmeticCore.Scales.eventually_one_le_base n (C₀ := C₀) (by omega)] with s hMemAll hb k l hk
-  refine hMemAll _ _ (le_trans ?_ (budget_mono2 hb hk)) (nondegenerate_coord2 (s.two_le_budget n C₀ k) l)
+    ArithmeticCore.Scales.eventually_one_le_base n (C₀ := C₀) (by omega)] with s hConstantCase2 hb k l hk
+  refine hConstantCase2 _ _ (le_trans ?_ (budget_mono2 hb hk)) (nondegenerate_coord2 (s.two_le_budget n C₀ k) l)
   simp [Sc.budget]
 theorem _root_.ArithmeticCore.Scales.eventually_tower_norm_le_one (n : ℕ)
     [ArithmeticCore.Scales.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p}
     (T : TowerConstants2 W n s.lam (ArithmeticCore.Scales.etaOfScale s)), ∀ j ≤ n, ∀ E, Uniform2 E → norm2 (T.G j E) ≤ 1 := by
   filter_upwards [ArithmeticCore.Scales.eventually_scale_bounds,
     ArithmeticCore.Scales.eventually_log_power_absorption n 0 0 (ArithmeticCore.Scales.le_T (n : ℝ))] with s hs hn p _ _ W T j hj E hE
-  rw [← sq_le_one_iff₀ (normOf_nonneg _), (T.G_norm_sq_and_moments j hj E hE).1]
+  rw [← sq_le_one_iff₀ (normOf_nonneg _), (T.G_norm_sq_and_gaussian_moments j hj E hE).1]
   have hj' : (j : ℝ) ≤ n := by exact_mod_cast hj
   calc (j : ℝ) * dyadicScale (ArithmeticCore.Scales.etaOfScale s) ≤ j * (ArithmeticCore.Scales.invLogPow s) 2 := mul_le_mul_of_nonneg_left hs.variance_le_two (Nat.cast_nonneg _)
     _ ≤ n * (ArithmeticCore.Scales.invLogPow s) 1 := mul_le_mul hj' (hs.errorBound_antitone one_le_two) (hs.errorBound_pos _).le (Nat.cast_nonneg _)
@@ -52,7 +52,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_tower_norm_le_one (n : ℕ)
 variable (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀)
 include hA h₀
 theorem _root_.ArithmeticCore.Scales.exists_rat_partition_sum_approx (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : 3 * c + 10 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 3 * c + 11 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ {q : ℕ} [NeZero q] (W : SampleDomain → ZMod q) (u : A.M.F) (R D : ℝ),
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower : 3 * c + 10 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 3 * c + 11 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ {q : ℕ} [NeZero q] (W : SampleDomain → ZMod q) (u : A.M.F) (R D : ℝ),
     Uniform2 W → ArithmeticCore.Scales.Small2 s q → IsRat d u R D → R ≤ s.lam ^ c → D ≤ s.J →
     ∃ v, IsRat d v (R + s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 + 1) (D + s.lam ^ C') ∧ norm2 v ≤ norm2 u + s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) / 20 + 2 ∧
       ForMostGoodPrimes (s.invLambdaPow 1) fun p : PowerOfTwoConstraints C₀ s.J => dist (A.restrictValue p.1 v) (A.restrictValue p.1 u ⊞₂ s.lambdaNNReal • partitionValue (A.res p.1) W) ≤ 2) := by
@@ -63,7 +63,7 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_partition_sum_approx (c : ℕ)
     hF,
     hReduction,
     ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 1 (C₁ + 1) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))] with s hs hF hReduction hIndexJ q _ W u R D hW hq hu hR hD
-  clear hOffNe hApproxSpec hApproxC2
+  clear hBeLower hApproxSpec hApproxC2
   have hH : 400 * H W ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 := by rwa [hW.H, ZMod.card]
   obtain ⟨F, hFSpec, hEntropyLe⟩ := hF W hW.1 (by linarith [entropy_nonneg W])
   have hSmul := hFSpec.smul hA s.lambdaNNReal

@@ -99,7 +99,7 @@ private theorem ceil_moment_factor_le_exp_neg {t σ a : ℝ} (ht : 2 ≤ t) (ha 
     _ ≤ Real.exp (-t) := Real.exp_le_exp.2 (neg_le_neg (Nat.le_ceil t))
 theorem eventually_dist_truncate_le_rate (c : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ {L : Type} [CompleteValuedLattice L] (x : Filtration2 L) (a : ℝ≥0), HasGaussianMoments x →
     (a : ℝ) ≤ s.lam ^ c → 10 * √s.t * norm2 x ≤ a → dist x (x.truncate2 a) ≤ s.invLambdaPow c := by
-  filter_upwards [eventually_scale_pos, eventually_mul_lambda_pow_le_J 1 (4 * c), eventually_invPowers_pos_antitone] with s ⟨ht, hl, hIndexJ⟩ hWitness2 ⟨_, _, invLambdaPow, _⟩ L _ x a hx ha hσ
+  filter_upwards [eventually_scale_pos, eventually_mul_lambda_pow_le_J 1 (4 * c), eventually_invPowers_pos_antitone] with s ⟨ht, hl, hIndexJ⟩ hPowerComparison3 ⟨_, _, invLambdaPow, _⟩ L _ x a hx ha hσ
   have hLamPos : 0 < s.lam := by linarith
   have hJPos : 0 < s.J := by linarith
   rcases eq_or_lt_of_le (zero_le (a := a)) with rfl | pos
@@ -115,7 +115,7 @@ theorem eventually_dist_truncate_le_rate (c : ℕ) : ∀ᶠ s : Sc in scaleFilte
         gcongr
         exact ceil_moment_factor_le_exp_neg ht pos (normOf_nonneg x) hσ
     _ = (s.lam ^ c) ^ 2 * s.J⁻¹ := by rw [Real.exp_neg, Sc.t, Real.exp_log hJPos]
-    _ ≤ (s.lam ^ c) ^ 2 * (s.lam ^ (4 * c))⁻¹ := by gcongr; simpa using hWitness2
+    _ ≤ (s.lam ^ c) ^ 2 * (s.lam ^ (4 * c))⁻¹ := by gcongr; simpa using hPowerComparison3
     _ = s.invLambdaPow c ^ 2 := by rw [Sc.invLambdaPow, inv_pow]; field
 end Exact
 

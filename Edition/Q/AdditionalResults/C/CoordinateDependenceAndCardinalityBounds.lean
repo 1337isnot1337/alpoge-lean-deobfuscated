@@ -14,7 +14,7 @@ set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 open Classical
 noncomputable section
-scoped instance (priority := 100000) instFintypePi {ι : Type} {α : ι → Type} [Fintype ι]
+scoped instance (priority := 100000) piFintype {ι : Type} {α : ι → Type} [Fintype ι]
     [∀ i, Fintype (α i)] : Fintype (∀ i, α i) :=
   @Pi.instFintype ι α (fun a b => propDecidable (a = b)) _ _
 
@@ -33,10 +33,10 @@ lemma DependsOnAtMost.one2 (i : Λ) (ψ : W → α) : DependsOnAtMost 1 fun x =>
   DependsOnAtMost.of_dist_le2 (fun _ : Unit => i) (fun w => ψ (w ())) (by simp)
 lemma DependsOnAtMost.eq_zero_of_zsmul_eq_zero {β γ} {φ : (Λ → W) → α} {ψ : (Λ → W) → β} (h : DependsOnAtMost A φ) (h' : DependsOnAtMost A' ψ)
     (g : α → β → γ) : DependsOnAtMost (A + A') fun x => g (φ x) (ψ x) := by
-  obtain ⟨s, h1, h2⟩ := h; obtain ⟨t, k1_2, k2⟩ := h'
+  obtain ⟨s, h1, h2⟩ := h; obtain ⟨t, hTBound, hTRelation⟩ := h'
   exact ⟨s ∪ t, (card_union_le ..).trans (by omega), fun x y H => by
     simp only [h2 x y fun i hi => H i (mem_union_left _ hi),
-      k2 x y fun i hi => H i (mem_union_right _ hi)]⟩
+      hTRelation x y fun i hi => H i (mem_union_right _ hi)]⟩
 lemma DependsOnAtMost.const (a : α) : DependsOnAtMost A fun _ : Λ → W => a := ⟨∅, by simp, fun _ _ _ => rfl⟩
 lemma DependsOnAtMost.coord3 (i : Λ) : DependsOnAtMost 1 fun x : Λ → W => x i := DependsOnAtMost.one2 i id
 

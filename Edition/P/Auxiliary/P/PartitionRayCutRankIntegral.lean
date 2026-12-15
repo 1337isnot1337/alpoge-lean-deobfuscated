@@ -34,7 +34,7 @@ abbrev topColumn (ρ : RankRealization A.r) (c : ℝ) : ρ.Sub Unit := ρ.U ⟨A
 abbrev pathRayCut (ρ : RankRealization A.r) (x : PartitionPath BinaryIndex) (c b : ℝ) : ρ.Sub Unit :=
   ρ.cut2 ⟨A.pr PartitionPath.topPath, 0⟩ (fun y => A.pc (shift3 x y)) c b
 def IsAdmissibleColumn (A : CoordinateExtension r I) (u : A.C) : Prop :=
-  u = A.pc PartitionPath.topPath ∨ ∃ x b, IsAdmissible I x ∧ 0 < quantileNorm I x ∧ u = A.pathValue x b
+  u = A.pc PartitionPath.topPath ∨ ∃ x b, IsAdmissible I x ∧ 0 < quantileNorm I x ∧ u = A.cellChoice x b
 
 section cut
 variable {C R : Type} {r : TaggedMatrixRank C R} (ρ : RankRealization r) (k₀ : Tag R) (γ : ℝ → C) (c b : ℝ)
@@ -78,7 +78,7 @@ theorem pathRayCut_eq_column_or_kernel (h : PartitionFiltrationModel r) {x : Par
       rw [len, ite_eq_right hb, mul_zero, ENNReal.ofReal_zero]
   · have hs : 0 < quantileNorm I x := Real.sqrt_pos.2 h₀
     exact .inl ⟨_, .inr ⟨x, b, hx, hs, rfl⟩, fun c =>
-      ((shifted_path_model_condition h A hx).U_sup_eq_cut hc hr ρ A.stackedShiftMatrix true h₀ (A.source x b hx hs) c).symm⟩
+      ((shifted_path_model_condition h A hx).U_sup_eq_cut hc hr ρ A.symmetry2 true h₀ (A.source x b hx hs) c).symm⟩
 
 omit [DecidableEq σ] in
 theorem map_pathRayCut_eq_map_column_sup (h : PartitionFiltrationModel r) {x : PartitionPath BinaryIndex} (hx : IsAdmissible I x) (b : ℝ) (v : σ → ℚ) : ∃ u w, IsAdmissibleColumn A u ∧
@@ -104,7 +104,7 @@ variable (u : ι → A.C) (w : Matrix σ ι ℚ)
 
 theorem rel_columnFamily_eq_exp_mul (c : ℝ) : ρ.M.rel (columnFamily ρ u w c) (pow σ (baseKernel ρ)) =
     ENNReal.ofReal (Real.exp c * A.r.N (fun _ : σ => ⟨A.pr PartitionPath.topPath, 0⟩) (fun i => ⟨u i, 0⟩) w) := by
-  rw [columnFamily, rel_sigma_sup_pow_kernel, ← A.stackedShiftMatrix.col, ENNReal.ofReal_coe_nnreal]
+  rw [columnFamily, rel_sigma_sup_pow_kernel, ← A.symmetry2.col, ENNReal.ofReal_coe_nnreal]
   simp only [Function.comp_def, Tag.up, zero_add]
 
 theorem rel_columnFamily_sup_top (hu : ∀ i, IsAdmissibleColumn A (u i)) {c c' : ℝ} (hc : c' ≤ c) :
@@ -118,7 +118,7 @@ theorem rel_columnFamily_sup_top (hu : ∀ i, IsAdmissibleColumn A (u i)) {c c' 
       Tag.up c' ∘ Sum.elim (fun i => ⟨u i, c - c'⟩) fun _ : σ => ⟨A.pc PartitionPath.topPath, 0⟩ := by
     funext i
     cases i <;> simp [Tag.up]
-  rw [e, rel_sigma_sup_pow_kernel, ← ENNReal.ofReal_coe_nnreal, tags, A.stackedShiftMatrix.col, A.identity_columns_formula u w _ (sub_nonneg.2 hc) hu,
+  rw [e, rel_sigma_sup_pow_kernel, ← ENNReal.ofReal_coe_nnreal, tags, A.symmetry2.col, A.identity_columns_formula u w _ (sub_nonneg.2 hc) hu,
     Real.exp_sub]
   congr 1
   field_simp

@@ -109,13 +109,13 @@ theorem tv_map_fst_le {α γ : Type} [MeasurableSpace α] [DiscreteMeasurableSpa
   rw [← Measure.map_prod_map _ _ Measurable.of_discrete measurable_id, Measure.map_id]
   simpa using total_variation_prod_le (p.map f) p' (pairConsistencyIndicator.map V) (pairConsistencyIndicator.map V)
 
-theorem tv_div_mod_le {W X : SampleDomain → ℤ} {V : SampleDomain → β} (hLocW : Loc W) (l : Loc X) (l' : Loc V) (x : ℝ) {Q : ℕ}
+theorem tv_div_mod_le {W X : SampleDomain → ℤ} {V : SampleDomain → β} (locW : Loc W) (l : Loc X) (l' : Loc V) (x : ℝ) {Q : ℕ}
     (hQ : 1 ≤ Q) (hi : IndepFun W (fun ω => (X ω, V ω)) pairConsistencyIndicator) :
     totalVariationDistance (pairConsistencyIndicator.map fun ω => ((W ω / (Q : ℤ), X ω % (Q : ℤ)), V ω)) ((quotRemModel x Q).prod (pairConsistencyIndicator.map V)) ≤
       (totalVariationDistance (pairConsistencyIndicator.map W) (box_estimate_of_components x) + 2 * Q / Real.exp x) +
         (totalVariationDistance (pairConsistencyIndicator.map fun ω => (X ω, V ω)) ((box_estimate_of_components x).prod (pairConsistencyIndicator.map V)) + 2 * Q / Real.exp x) := by
   have := isProbabilityMeasure_uniformMod (u := Q) (by exact_mod_cast hQ)
-  have hLocDiv : Loc fun ω => W ω / (Q : ℤ) := hLocW.comp (· / (Q : ℤ))
+  have hLocDiv : Loc fun ω => W ω / (Q : ℤ) := locW.comp (· / (Q : ℤ))
   have hLocModPair : Loc fun ω => (X ω % (Q : ℤ), V ω) := (l.comp (· % (Q : ℤ))).pair2 l'
   have hi' : IndepFun (fun ω => W ω / (Q : ℤ)) (fun ω => (X ω % (Q : ℤ), V ω)) pairConsistencyIndicator :=
     hi.comp (φ := (· / (Q : ℤ))) (ψ := Prod.map (· % (Q : ℤ)) id) Measurable.of_discrete Measurable.of_discrete
@@ -126,7 +126,7 @@ theorem tv_div_mod_le {W X : SampleDomain → ℤ} {V : SampleDomain → β} (hL
   rw [show pairConsistencyIndicator.map (PrimeCoordinates.pair2 _ _) = _ from hi'.map_prod_eq_prod_map_map (measurable_of_local hLocDiv).aemeasurable
     (measurable_of_local hLocModPair).aemeasurable]
   refine (total_variation_prod_le _ _ _ _).trans (add_le_add ?_ ?_)
-  · exact (total_variation_triangle _ _ _).trans (add_le_add (tv_map_le hLocW (· / (Q : ℤ)) _) (tvDist_box_div_le x hQ))
+  · exact (total_variation_triangle _ _ _).trans (add_le_add (tv_map_le locW (· / (Q : ℤ)) _) (tvDist_box_div_le x hQ))
   · exact (tv_map_fst_le l l' _ _ (· % (Q : ℤ))).trans (add_le_add le_rfl (tvDist_box_mod_le x hQ))
 end Index
 

@@ -19,7 +19,7 @@ structure Pair : Type 1 where
   x : Fin (M + 1) → K
   x_zero : x 0 = 1
   x_ne : ∀ b, x b ≠ 0
-  adjoin_eq_top : IntermediateField.adjoin ℚ (Set.range x) = ⊤
+  hAdjoinTop16 : IntermediateField.adjoin ℚ (Set.range x) = ⊤
   n : ℕ
   shiftDerivation : Basis (Fin n) K (Derivation ℚ K K)
   r : ℕ

@@ -178,7 +178,7 @@ theorem cell_split_of_mem_generated_closure {𝒰 : Set (M.Sub Unit)} (h𝒰 : �
 end CancelsOnSteps
 
 theorem compatible_proj_of_opposite_pairs {K : Type} [Field K] {M : FiniteRankModel.{u} K} {α : K} (h₀ : α ≠ 0) (h₁ : α ≠ 1) {n n' m m' y : M.F}
-    (h : Filtration2.IsOpposite n n') (hn : n.mean2 = 0) (hm : Filtration2.IsOpposite m m') (km : Filtration2.CancelsOnSteps n n' m) (hCancelMPrime : Filtration2.CancelsOnSteps n n' m')
+    (h : Filtration2.IsOpposite n n') (hn : n.mean2 = 0) (hm : Filtration2.IsOpposite m m') (km : Filtration2.CancelsOnSteps n n' m) (hCancelsPrime : Filtration2.CancelsOnSteps n n' m')
     (eventually_frobenius_lift_bound : Filtration2.CancelsOnSteps n n' y) : Filtration2.CancelsOnSteps n n' (CompleteCATZeroSpace.proj {z | Orthogonal2 m m' z} y) := by
   obtain ⟨E, idem, hE⟩ := exists_idempotents_cell_split_iff h hn
   refine fun a => (hE _).2 fun e he => ?_
@@ -200,8 +200,8 @@ theorem compatible_proj_of_opposite_pairs {K : Type} [Field K] {M : FiniteRankMo
   have cc := isClosedCone_compatible hm
   have hp : Orthogonal2 m m' (CompleteCATZeroSpace.proj {z | Orthogonal2 m m' z} y) := CompleteCATZeroSpace.proj_mem cc y
   refine (bounded_images_form_sublattice _).1 ((fix _).1 (CompleteCATZeroSpace.eq_proj_of_dist_le cc ?_ ?_) a)
-  · rwa [Set.mem_ofPred_eq, Orthogonal2, ← hFix m km, ← hFix m' hCancelMPrime, inner_isometry_of_map_zero iso zero, inner_isometry_of_map_zero iso zero, hFix m km,
-      hFix m' hCancelMPrime]
+  · rwa [Set.mem_ofPred_eq, Orthogonal2, ← hFix m km, ← hFix m' hCancelsPrime, inner_isometry_of_map_zero iso zero, inner_isometry_of_map_zero iso zero, hFix m km,
+      hFix m' hCancelsPrime]
   · nth_rw 1 [← hFix y eventually_frobenius_lift_bound]
     exact (iso.dist_eq _ _).le
 end FiniteRankModel

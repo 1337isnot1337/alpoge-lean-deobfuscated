@@ -13,7 +13,7 @@ public import P.PrimeCoordinates.A.ApproximateShiftOrderAndStabilizerProjection
 open Filter Topology MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace AuxiliaryTheory.PrimeCoordinates.IteratedContraction
+namespace AuxiliaryTheory.PrimeCoordinates.EventMeasure
 open MetricCone
 
 variable {Γ Δ : Type}
@@ -51,9 +51,9 @@ theorem exists_shift_sequence_of_indep [Fintype Γ] {E : SampleDomain → Γ} {Z
   obtain ⟨f, hf, hSeqSpec⟩ := exists_seq_of_forall_finset_exists
     (fun x : (SampleDomain → Γ) × Finset CoordSlot => Uniform2 x.1 ∧ DependsOn x.1 (x.2 : Set CoordSlot) ∧ Disjoint I x.2)
     (fun x y => Disjoint x.2 y.2) fun s _ => by
-      obtain ⟨E', J, hd, hEPrime, dep⟩ := exists_nondegenerate_disjoint_support Γ (I ∪ s.biUnion Prod.snd)
+      obtain ⟨E', J, hd, hRenamed, dep⟩ := exists_nondegenerate_disjoint_support Γ (I ∪ s.biUnion Prod.snd)
       rw [Finset.disjoint_union_left, Finset.disjoint_biUnion_left] at hd
-      exact ⟨(E', J), ⟨hEPrime, dep, hd.1⟩, hd.2⟩
+      exact ⟨(E', J), ⟨hRenamed, dep, hd.1⟩, hd.2⟩
   let weightedWittMinor : ℕ → SampleDomain → Γ := fun l => Nat.casesOn l E fun l => (f l).1
   have hFamily : ∀ l, Uniform2 (weightedWittMinor l) := fun l => by cases l; exacts [hE, (hf _).1]
   have ind : ∀ i, Indep (weightedWittMinor i) (pair2 Z fun ω (l : Fin i) => weightedWittMinor l ω) := by
@@ -82,9 +82,9 @@ theorem approx_le_of_one_uniform_pair {x y : (SampleDomain → Γ) → W.M.F} (h
   obtain ⟨g, hg⟩ := exists_rename_of_nondegenerate h hF
   obtain rfl : rename2 g E = F := congrArg (Prod.fst ∘ ·) hg
   obtain rfl : rename2 g E' = F' := congrArg (Prod.snd ∘ ·) hg
-  obtain ⟨hE, hEPrime, hi⟩ := nondegenerate_pair_iff.1 h
+  obtain ⟨hE, hRenamed, hi⟩ := nondegenerate_pair_iff.1 h
   have sum : Uniform2 fun ω => E ω + E' ω := (hi.shearMatrix hE fun c => Equiv.addRight c).1
-  rw [← dist_smul g, smul_box2, smul_box2, hx g _ sum, hx g _ hE, hy g _ hEPrime] at hd
+  rw [← dist_smul g, smul_box2, smul_box2, hx g _ sum, hx g _ hE, hy g _ hRenamed] at hd
   exact hd
 
 theorem approx_shift_of_one_nondegenerate_pair [Fintype Δ] {x : (SampleDomain → Γ) → W.M.F} {y : (SampleDomain → Δ) → W.M.F} (hx : Eqv x) (hy : Eqv y)
@@ -114,4 +114,4 @@ theorem fixed_box {Z : SampleDomain → Δ} {x y : W.M.F} (hx : Invariant2 Z x) 
 
 theorem fixed_smul {Z : SampleDomain → Δ} {x : W.M.F} (hx : Invariant2 Z x) (c : ℝ≥0) : Invariant2 Z (c • x) := (stabilizer_fixed_closed_subcone Z).1.smul c x hx
 
-end AuxiliaryTheory.PrimeCoordinates.IteratedContraction
+end AuxiliaryTheory.PrimeCoordinates.EventMeasure

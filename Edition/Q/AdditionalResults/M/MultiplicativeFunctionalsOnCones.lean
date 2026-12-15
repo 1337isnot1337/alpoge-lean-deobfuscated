@@ -131,7 +131,7 @@ lemma Cone.exists_normalized_translate_dichotomy (h : Cone c C) (S : M) {l : ℝ
         have a1 := mul_nonneg hl.le (h.rowSchedule _ (hp (N + 1)) U).1
         have a2 := mul_le_mul_of_nonneg_left (h.rowSchedule f hf U).2 hl.le
         have a3 := mul_le_mul_of_nonneg_left (hB' N) (mul_nonneg hε.le (mul_nonneg hl.le (hc U)))
-        have hMulLeftLe := mul_le_mul_of_nonneg_left hN (mul_nonneg hl.le (hc U))
+        have hScaledNBound := mul_le_mul_of_nonneg_left hN (mul_nonneg hl.le (hc U))
         rw [h1] at a2
         linarith
     exact ⟨g, hg, g1, Or.inl fun U => by simpa using hR _ ⟨U, rfl⟩⟩
@@ -151,13 +151,13 @@ theorem Cone.convolveMatrix (h : Cone c C) {f} (hf : f ∈ C) (h1 : f 1 = 1) :
     | insert i u _ ih =>
       intro C h f hf h1
       obtain ⟨g, hg, g1, H | H⟩ := h.exists_normalized_translate_dichotomy i.1 i.2.2 hf h1
-      · obtain ⟨g', hg', hMulLog, H'⟩ := ih _ (h.cut2 {(i.2.1, 1, 1, i.1)}) g
+      · obtain ⟨g', hg', hInductiveProperty, H'⟩ := ih _ (h.cut2 {(i.2.1, 1, 1, i.1)}) g
           ⟨hg, by simpa [one' h g hg] using H⟩ g1
-        exact ⟨g', hg'.1, hMulLog, forall_mem_insert _ _ _ |>.2 ⟨Or.inl fun U => by
+        exact ⟨g', hg'.1, hInductiveProperty, forall_mem_insert _ _ _ |>.2 ⟨Or.inl fun U => by
           simpa [one' h g' hg'.1] using hg'.2 _ rfl U, H'⟩⟩
-      · obtain ⟨g', hg', hMulLog, H'⟩ := ih _ (h.cut2 {(1, i.1, i.2.1, 1)}) g
+      · obtain ⟨g', hg', hInductiveProperty, H'⟩ := ih _ (h.cut2 {(1, i.1, i.2.1, 1)}) g
           ⟨hg, by simpa [one' h g hg] using H⟩ g1
-        exact ⟨g', hg'.1, hMulLog, forall_mem_insert _ _ _ |>.2 ⟨Or.inr fun U => by
+        exact ⟨g', hg'.1, hInductiveProperty, forall_mem_insert _ _ _ |>.2 ⟨Or.inr fun U => by
           simpa [one' h g' hg'.1] using hg'.2 _ rfl U, H'⟩⟩
   obtain ⟨g, ⟨hg, g1⟩, H⟩ := h.isCompact_normalized.inter_iInter_nonempty t
     (fun i => by

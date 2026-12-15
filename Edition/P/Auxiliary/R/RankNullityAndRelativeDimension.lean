@@ -17,7 +17,7 @@ variable {R : Type} [CommRing R] {M : SubmoduleModel.{0} R}
 
 structure IsAdmissibleZeta (l : ∀ {ι : Type} [Fintype ι], M.Sub ι → ℝ) : Prop where
   mono : ∀ {ι} [Fintype ι] {A B : M.Sub ι}, A ≤ B → l A ≤ l B
-  mapMatrix2 : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι R) (A : M.Sub ι),
+  rank_nullity : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι R) (A : M.Sub ι),
     l A = l (A ⊓ SubmoduleModel.Sub.comap2 t ⊥) + l (A.map t)
 
 namespace IsAdmissibleZeta
@@ -25,14 +25,14 @@ variable {l : ∀ {ι : Type} [Fintype ι], M.Sub ι → ℝ} (h : IsAdmissibleZ
 include h
 
 theorem map_const_bot : l (⊥ : M.Sub ι) = 0 := by
-  have := h.mapMatrix2 (0 : Matrix ι ι R) ⊥
+  have := h.rank_nullity (0 : Matrix ι ι R) ⊥
   rw [bot_inf_eq, SubmoduleModel.Sub.map_bot2] at this
   linarith
 
 theorem map_eq_of_injective_on (t : Matrix κ ι R) (A : M.Sub ι) (hA : ∀ x ∈ A.1, act2 M.W t x = 0 → x = 0) :
     l (A.map t) = l A := by
   have : A ⊓ SubmoduleModel.Sub.comap2 t ⊥ = ⊥ := bot_unique fun x hx => hA x hx.1 hx.2
-  rw [h.mapMatrix2 t A, this, h.map_const_bot, zero_add]
+  rw [h.rank_nullity t A, this, h.map_const_bot, zero_add]
 
 theorem eq_of_injective_left_projection (X : M.Sub (ι ⊕ κ)) (A : M.Sub ι) (hX : ∀ x ∈ X.1, x ∘ Sum.inl = 0 → x ∘ Sum.inr = 0)
     (hA : ∀ y, y ∈ A.1 ↔ ∃ x ∈ X.1, x ∘ Sum.inl = y) : l X = l A := by
@@ -45,12 +45,12 @@ theorem eq_of_injective_left_projection (X : M.Sub (ι ⊕ κ)) (A : M.Sub ι) (
     | inr k => exact congrFun (hX x hx e) k
 
 theorem blockSum (A : M.Sub ι) (B : M.Sub κ) : l (A.blockSum B) = l A + l B := by
-  have hKer : ∀ x : ι ⊕ κ → M.W, x ∈ (SubmoduleModel.Sub.comap2 (selectionMatrix R Sum.inr) (⊥ : M.Sub κ)).1 ↔ x ∘ Sum.inr = 0 :=
+  have hMemIffRightZero : ∀ x : ι ⊕ κ → M.W, x ∈ (SubmoduleModel.Sub.comap2 (selectionMatrix R Sum.inr) (⊥ : M.Sub κ)).1 ↔ x ∘ Sum.inr = 0 :=
     fun x => SubmoduleModel.Sub.mem_comap_reindex
-  rw [h.mapMatrix2 (selectionMatrix R Sum.inr) (A.blockSum B)]
+  rw [h.rank_nullity (selectionMatrix R Sum.inr) (A.blockSum B)]
   congr 1
-  · refine h.eq_of_injective_left_projection _ A (fun x hx _ => (hKer x).1 hx.2) fun y => ⟨fun hy => ?_, ?_⟩
-    · exact ⟨Sum.elim y 0, ⟨⟨hy, B.1.zero_mem⟩, (hKer _).2 rfl⟩, rfl⟩
+  · refine h.eq_of_injective_left_projection _ A (fun x hx _ => (hMemIffRightZero x).1 hx.2) fun y => ⟨fun hy => ?_, ?_⟩
+    · exact ⟨Sum.elim y 0, ⟨⟨hy, B.1.zero_mem⟩, (hMemIffRightZero _).2 rfl⟩, rfl⟩
     · rintro ⟨x, hx, rfl⟩
       exact hx.1.1
   · refine congrArg l (SubmoduleModel.Sub.ext fun y => SubmoduleModel.Sub.mem_map_reindex.trans ⟨?_, fun hy => ?_⟩)
@@ -63,7 +63,7 @@ theorem map_sup2 (t : Matrix κ ι R) (A : M.Sub ι) (B : M.Sub κ) :
   classical
   have hact : ∀ x : ι ⊕ κ → M.W, act2 M.W (Matrix.fromCols t 1) x = act2 M.W t (x ∘ Sum.inl) + x ∘ Sum.inr :=
     fun x => by rw [arithmeticAction_fromCols, arithmeticAction_one_apply]; rfl
-  rw [← h.blockSum A B, h.mapMatrix2 (Matrix.fromCols t 1) (A.blockSum B), add_comm]
+  rw [← h.blockSum A B, h.rank_nullity (Matrix.fromCols t 1) (A.blockSum B), add_comm]
   congr 1
   · refine (h.eq_of_injective_left_projection _ _ (fun x hx e => ?_) fun y => ⟨fun hy => ?_, ?_⟩).symm
     · have : act2 M.W (Matrix.fromCols t 1) x = 0 := hx.2
@@ -75,8 +75,8 @@ theorem map_sup2 (t : Matrix κ ι R) (A : M.Sub ι) (B : M.Sub κ) :
       rw [eq_neg_of_add_eq_zero_left e]
       exact B.1.neg_mem hx.1.2
   · refine congrArg l (SubmoduleModel.Sub.ext fun y => Submodule.mem_sup.trans ⟨?_, ?_⟩)
-    · rintro ⟨_, ⟨u, hu, rfl⟩, v, hWitness, rfl⟩
-      exact ⟨Sum.elim u v, ⟨hu, hWitness⟩, hact _⟩
+    · rintro ⟨_, ⟨u, hu, rfl⟩, v, hVMem, rfl⟩
+      exact ⟨Sum.elim u v, ⟨hu, hVMem⟩, hact _⟩
     · rintro ⟨x, hx, rfl⟩
       exact ⟨_, ⟨_, hx.1, rfl⟩, _, hx.2, (hact x).symm⟩
 

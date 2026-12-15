@@ -69,14 +69,14 @@ theorem le_of_inv_unit_block_ne_zero {ε : WittPolynomials.CoordinateFamily p B 
     h β ≤ h' β := by
   by_contra hlt
   rw [w.inv_eq] at hNonzero
-  refine hNonzero (map_eval_coeffs_mem (N := ⊥) (cut2 (w.G.π h') (w.G.π h)) (x := w.coeffLift) (fun a => ?_) ε)
+  refine hNonzero (map_eval_coeffs_mem (N := ⊥) (cut2 (w.G.π h') (w.G.π h)) (x := w.compat10) (fun a => ?_) ε)
   by_contra ha
   have e := w.hom a h h' (Or.inr ha) β
   have := Nat.mul_lt_mul_of_pos_right (not_le.1 hlt) (pow_pos (Fact.out : p.Prime).pos (j β))
   omega
 
 def mapVector (I : WittPolynomials.WittMultiIndex (slotLengths j)) : WittPolynomials.WittMultiIndex (slotLengths j) →₀ WittPolynomials.WittMultiIndex (slotLengths j) →₀ M.toSubmoduleModel.endomorphismAlgebra :=
-  ∑ a ∈ w.coeffLift.support, ∑ b ∈ w.co.support, shift p a (monomial (b + I) (1 : PrimeFieldClosure2 p)) (w.coeffLift a * w.co b)
+  ∑ a ∈ w.compat10.support, ∑ b ∈ w.co.support, shift p a (monomial (b + I) (1 : PrimeFieldClosure2 p)) (w.compat10 a * w.co b)
 
 theorem eval_eval_shift_coeff_eq (I : WittPolynomials.WittMultiIndex (slotLengths j)) (ξ ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) :
     evalCoeffs ξ (evalCoeffs ε (mapVector w I)) = evalMonomial (ξ + ε) I • ((w.U ξ)⁻¹ * w.U (ξ + ε)).1 := by
@@ -95,7 +95,7 @@ theorem slot_degree_balance_of_block_ne_zero {I J I' : WittPolynomials.WittMulti
   obtain ⟨a, -, hNonzero⟩ := Finset.exists_ne_zero_of_sum_ne_zero hNonzero
   obtain ⟨b, -, hNonzero⟩ := Finset.exists_ne_zero_of_sum_ne_zero hNonzero
   have e := congrFun (slot_degree_sum_of_shift_ne_zero fun h0 => hNonzero (by rw [h0, mul_zero, zero_mul])) β
-  have hab : w.G.π h' * (w.coeffLift a * w.co b) * w.G.π h ≠ 0 := fun h0 => hNonzero (by
+  have hab : w.G.π h' * (w.compat10 a * w.co b) * w.G.π h ≠ 0 := fun h0 => hNonzero (by
     rw [shift_apply, mul_smul_comm, smul_mul_assoc, h0, smul_zero])
   obtain ⟨k, hk', hk⟩ := exists_mid_index_of_block_mul_ne_zero w.G hab
   have e₁ := w.hom a k h' (Or.inr hk') β
@@ -112,7 +112,7 @@ theorem shift_coeff_eq_zero_of_slot_gap {I I' : WittPolynomials.WittMultiIndex (
   by_cases hc : h β + c < h' β
   ·
     refine map_coeff_eq_zero_of_eval (p := p) (cut2 (w.G.π h' * (w.U ε)⁻¹.1) (w.G.π h)) (fun ξ => ?_) I'
-    have e := w.spliceComm ξ ε h h' β hc
+    have e := w.valBound2 ξ ε h h' β hc
     rw [eval_eval_shift_coeff_eq, map_smul]
     refine smul_eq_zero_of_right _ ?_
     simpa only [cut_out_apply, Units.val_mul, mul_assoc] using e

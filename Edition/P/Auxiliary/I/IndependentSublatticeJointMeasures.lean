@@ -99,18 +99,18 @@ variable (hy' : ∀ a, y'.step a ∈ 𝒜) (hz' : ∀ a, z'.step a ∈ ℬ)
 include hy' hz'
 
 theorem prod_real_rect_union_le {J : Type*} (s : Finset J) {U V : J → L} {A B : J → Set (ℝ × ℝ)} (hU : ∀ j, RectangleRepresentation y y' (U j) (A j))
-    (hV : ∀ j, RectangleRepresentation z z' (V j) (B j)) {W : L} (hW : ∀ j ∈ s, U j ⊓ V j ≤ W) {U₀ Vbase Vfin : L}
-    {A₀ setB CompatibleReduction : Set (ℝ × ℝ)} (h₀ : RectangleRepresentation y y' U₀ A₀) (hp : RectangleRepresentation z z' Vbase setB) (hm : RectangleRepresentation z z' Vfin CompatibleReduction)
-    (hWZero : U₀ ⊓ Vbase ≤ W) :
-    ((jointMeasure y y').prod (jointMeasure z z')).real ((A₀ ×ˢ univ ∪ ⋃ j ∈ s, A j ×ˢ B j) ∩ univ ×ˢ (setB \ CompatibleReduction)) ≤
-      rel (W ⊓ Vbase) Vfin := by
+    (hV : ∀ j, RectangleRepresentation z z' (V j) (B j)) {W : L} (hW : ∀ j ∈ s, U j ⊓ V j ≤ W) {U₀ leftSubspace rightSubspace : L}
+    {A₀ polyRight CompatibleReduction : Set (ℝ × ℝ)} (h₀ : RectangleRepresentation y y' U₀ A₀) (hp : RectangleRepresentation z z' leftSubspace polyRight) (hm : RectangleRepresentation z z' rightSubspace CompatibleReduction)
+    (hMonic10 : U₀ ⊓ leftSubspace ≤ W) :
+    ((jointMeasure y y').prod (jointMeasure z z')).real ((A₀ ×ˢ univ ∪ ⋃ j ∈ s, A j ×ˢ B j) ∩ univ ×ˢ (polyRight \ CompatibleReduction)) ≤
+      rel (W ⊓ leftSubspace) rightSubspace := by
   classical
   have hUMem : ∀ {U A}, RectangleRepresentation y y' U A → U ∈ 𝒜 := fun k => k.mem_hom_iff_intertwines h.bot h.top hy hy'
   have hVMem : ∀ {V B}, RectangleRepresentation z z' V B → V ∈ ℬ := fun k => k.mem_hom_iff_intertwines h.bot' h.top' hz hz'
-  induction s using Finset.induction_on generalizing U₀ Vbase Vfin A₀ setB CompatibleReduction with
+  induction s using Finset.induction_on generalizing U₀ leftSubspace rightSubspace A₀ polyRight CompatibleReduction with
   | empty =>
-    refine le_trans (le_of_eq ?_) (rel_mono_left (le_inf hWZero inf_le_right) Vfin)
-    have split := measureReal_inter_add_sdiff (μ := jointMeasure z z') (s := setB) hm.measurable_set (measure_ne_top _ _)
+    refine le_trans (le_of_eq ?_) (rel_mono_left (le_inf hMonic10 inf_le_right) rightSubspace)
+    have split := measureReal_inter_add_sdiff (μ := jointMeasure z z') (s := polyRight) hm.measurable_set (measure_ne_top _ _)
     rw [rel, inf_assoc, h.mul _ (hUMem h₀) _ (hVMem hp), h.mul _ (hUMem h₀) _ (hVMem (hp.inf2 hm)), h₀.val_eq_measure,
       hp.val_eq_measure, (hp.inf2 hm).val_eq_measure, ← split]
     simp only [Finset.notMem_empty, iUnion_of_empty, iUnion_empty, union_empty, prod_inter_prod, inter_univ,
@@ -120,17 +120,17 @@ theorem prod_real_rect_union_le {J : Type*} (s : Finset J) {U V : J → L} {A B 
     have hW' : ∀ i ∈ s, U i ⊓ V i ≤ W := fun i hi => hW i (Finset.mem_insert_of_mem hi)
     have inside := ih hW' (h₀.sup2 (hU j)) (hp.inf2 (hV j)) hm
       ((h.sup_inf_le_of_independent (hUMem h₀) (hUMem (hU j)) (hVMem (hp.inf2 (hV j)))).trans (sup_le
-        ((inf_le_inf_left _ inf_le_left).trans hWZero)
+        ((inf_le_inf_left _ inf_le_left).trans hMonic10)
         ((inf_le_inf_left _ inf_le_right).trans (hW j (Finset.mem_insert_self j s)))))
-    have hIH := ih hW' h₀ hp (hm.sup2 (hV j)) hWZero
-    have hValInf := val_inf_add_le_val_inf_sup (W ⊓ Vbase) Vfin (V j)
+    have hIH := ih hW' h₀ hp (hm.sup2 (hV j)) hMonic10
+    have hValInf := val_inf_add_le_val_inf_sup (W ⊓ leftSubspace) rightSubspace (V j)
     refine le_trans (le_trans (measureReal_mono ?_) (measureReal_union_le _ _)) ((add_le_add inside hIH).trans ?_)
     · rintro ⟨p, q⟩
       rw [Finset.set_biUnion_insert]
       simp only [mem_inter_iff, mem_union, mem_prod, mem_univ, Set.mem_sdiff, true_and, and_true]
       tauto
     · simp only [rel]
-      rw [show W ⊓ (Vbase ⊓ V j) ⊓ Vfin = W ⊓ Vbase ⊓ (Vfin ⊓ V j) by ac_rfl, ← inf_assoc W Vbase (V j)]
+      rw [show W ⊓ (leftSubspace ⊓ V j) ⊓ rightSubspace = W ⊓ leftSubspace ⊓ (rightSubspace ⊓ V j) by ac_rfl, ← inf_assoc W leftSubspace (V j)]
       linarith
 
 theorem prod_real_iUnion_corner_le_val {J : Type*} [Countable J] (p q : J → RectangleThreshold) {W : L}

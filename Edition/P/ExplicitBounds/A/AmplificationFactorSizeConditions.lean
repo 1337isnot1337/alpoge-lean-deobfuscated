@@ -106,12 +106,12 @@ theorem sizeConditions_of_power [Size2] {ι κ φ : Type} [Fintype ι] [Fintype 
     (hak : a ≤ k)
     (hnNonneg : 0 < n) (hn : n ≤ k) (hs : s ≤ k) (hR : Size2.sz k = (2 * k + 2) ^ E)
     (hE : (4 * s + 14) * ((2 * s + 3) * a * n) + 10 * (s + 2) ≤ E)
-    (hValid2 : tupleGridBound ι n s k ≤ PolynomialElimination.gridBound (Fintype.card ι) n (gridMultiplier k s)) :
+    (hUpperBound22 : tupleGridBound ι n s k ≤ PolynomialElimination.gridBound (Fintype.card ι) n (gridMultiplier k s)) :
         SizeConditions ι κ φ n s k := by
   have hk : 1 ≤ k := ha.trans hak
   have q := quartic_sum_le_shifted_fourth k
   have hX := theta_denominator_le_power (s := s) hk le_rfl
-  have hg := hValid2.trans (elimination_gridBound_le_power hk (hι.trans hak) hn)
+  have hg := hUpperBound22.trans (elimination_gridBound_le_power hk (hι.trans hak) hn)
   have hw : s + ((n + (4 * s + 15) * n + 1) * a + 2) + n * a + 18 + 4 * s ≤ E := by
     have h₁ : a ≤ n * a := Nat.le_mul_of_pos_left a hnNonneg
     have h₂ : (4 * s + 14) * ((2 * s + 3) * a * n) = (n + (4 * s + 15) * n) * a + 2 * (n * a) +
@@ -121,9 +121,9 @@ theorem sizeConditions_of_power [Size2] {ι κ φ : Type} [Fintype ι] [Fintype 
   have he : 4 * (s + 1) + (4 * s + 11) + (4 * s + 11 + 1) * ((2 * s + 3) * a * n) < E := by
     have := Nat.mul_le_mul_right ((2 * s + 3) * a * n) (show 4 * s + 11 + 1 ≤ 4 * s + 14 by omega)
     omega
-  clear hE hValid2
+  clear hE hUpperBound22
   generalize n + (4 * s + 15) * n = G at hg hw
-  have hAux7 : G + 1 ≤ (G + 1) * a := Nat.le_mul_of_pos_right _ ha
+  have hLeMul : G + 1 ≤ (G + 1) * a := Nat.le_mul_of_pos_right _ ha
   have up : ∀ {e : ℕ}, e ≤ E → (2 * k + 2) ^ e ≤ Size2.sz k := fun h =>
     hR ▸ Nat.pow_le_pow_right (by omega) h
   have one : ∀ e : ℕ, 1 ≤ (2 * k + 2) ^ e := fun e => Nat.one_le_pow _ _ (by omega)
@@ -134,17 +134,17 @@ theorem sizeConditions_of_power [Size2] {ι κ φ : Type} [Fintype ι] [Fintype 
     have := four G
     have := one G
     omega
-  have hPos3 : (0 : ℝ) < ((960 * k ^ 4 * (k ^ 2 + k) * (12 * k ^ 4) ^ (s - 1) : ℕ) : ℝ) :=
+  have hConstPos : (0 : ℝ) < ((960 * k ^ 4 * (k ^ 2 + k) * (12 * k ^ 4) ^ (s - 1) : ℕ) : ℝ) :=
     Nat.cast_pos.2 (lt_of_lt_of_le two_pos (two_le_theta_denominator k s hk))
-  have hXFourth := (Nat.mul_le_mul_left 4 hX).trans (four _)
+  have hFourBound := (Nat.mul_le_mul_left 4 hX).trans (four _)
   refine ⟨hs, theta_pos k s hk, ?_, ?_, ?_, ?_, ?_⟩
   · have hB : (1 : ℝ) < ((2 * k + 2 : ℕ) : ℝ) := by exact_mod_cast (show 1 < 2 * k + 2 by omega)
     have hB0 : (0 : ℝ) < ((2 * k + 2 : ℕ) : ℝ) := one_pos.trans hB
     have hθ : 1 / ((2 * k + 2 : ℕ) : ℝ) ^ (4 * s + 11 + 1) ≤ baseMargin k s / 2 := by
       rw [baseMargin_eq_scale_mul_ratio k s hk, div_div]
-      refine one_div_le_one_div_of_le (mul_pos hPos3 two_pos) ?_
+      refine one_div_le_one_div_of_le (mul_pos hConstPos two_pos) ?_
       have h4 : (4 : ℝ) * ((960 * k ^ 4 * (k ^ 2 + k) * (12 * k ^ 4) ^ (s - 1) : ℕ) : ℝ) ≤
-          ((2 * k + 2 : ℕ) : ℝ) ^ (4 * s + 11 + 1) := by exact_mod_cast hXFourth
+          ((2 * k + 2 : ℕ) : ℝ) ^ (4 * s + 11 + 1) := by exact_mod_cast hFourBound
       linarith
     have hc := Nat.mul_le_mul_left (4 * s + 11 + 1) (card_wittCoordIdx_le (s := s) hι hκ hφ ha hnNonneg)
     refine lt_of_lt_of_le ?_ (pow_le_pow_left₀ (by positivity) hθ _)
@@ -153,13 +153,13 @@ theorem sizeConditions_of_power [Size2] {ι κ φ : Type} [Fintype ι] [Fintype 
     refine lt_of_le_of_lt (mul_le_mul_of_nonneg_right (counting_factor_le_power hk le_rfl) (pow_pos hB0 _).le) ?_
     rw [← pow_add]
     exact pow_lt_pow_right₀ hB (by omega)
-  · rw [baseMargin_eq_scale_mul_ratio k s hk, div_mul_eq_mul_div, one_mul, le_div_iff₀ hPos3]
+  · rw [baseMargin_eq_scale_mul_ratio k s hk, div_mul_eq_mul_div, one_mul, le_div_iff₀ hConstPos]
     have h3 : 3 * (960 * k ^ 4 * (k ^ 2 + k) * (12 * k ^ 4) ^ (s - 1)) ≤ Size2.sz k :=
-      (Nat.mul_le_mul_right _ (by norm_num)).trans (hXFourth.trans (up (by omega)))
+      (Nat.mul_le_mul_right _ (by norm_num)).trans (hFourBound.trans (up (by omega)))
     exact_mod_cast h3
   · exact lt_of_lt_of_le (by omega) (hg1.trans (up (by omega)))
-  · have hCast : (1 : ℝ) ≤ k := by exact_mod_cast hk
-    have hlog := log_grid_product_le_power           (n := n) hk hs hι
+  · have hkOne : (1 : ℝ) ≤ k := by exact_mod_cast hk
+    have hLogGrid := log_grid_product_le_power           (n := n) hk hs hι
     have heq : errorScale k / k *        (Size2.sz k : ℝ) = (Size2.sz k : ℝ) / (12 * (k : ℝ) ^ 3) := by
       unfold errorScale; field_simp
     have h₁ : (k + 1) * (2 * k + 2)   ^ (n * a + 4) ≤ (2 * k + 2) ^ (n * a + 4 + 1) := by
@@ -200,7 +200,7 @@ theorem sizeConditions_of_power [Size2] {ι κ φ : Type} [Fintype ι] [Fintype 
     rw [mul_pow] at h₁
     omega
   exists_bounded_coeffs_det_ne_zero d n M := min (PolynomialElimination.gridBound d n M) (dimensionDepthBound d n M)
-  le_right _ _ _ := min_le_right _ _
+  hLe14 _ _ _ := min_le_right _ _
 
 theorem amplified_polynomial_evaluation (a s n : ℕ) (h : PolynomialElimination.GridExtension PolynomialElimination.gridBound) :
     @FiltrationTransfer (amplifiedSize a s n) := by

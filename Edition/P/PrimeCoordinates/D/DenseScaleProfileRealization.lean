@@ -25,7 +25,7 @@ structure DenseScaleApproximation (X : EquivariantFiltrationPair a) where
   Λ : Set ℝ≥0
   dense : Dense Λ
   P : ℝ≥0 → EquivariantFiltrationPair a
-  scaled2 : ∀ l ∈ Λ, IsExtremalWitness (l • X) (P l)
+  scaledRelation : ∀ l ∈ Λ, IsExtremalWitness (l • X) (P l)
   base : ∀ l ∈ Λ, Compatible3 X (P l)
   compat : ∀ l ∈ Λ, ∀ l' ∈ Λ, Compatible3 (P l) (P l')
   mono : ∀ l ∈ Λ, ∀ l' ∈ Λ, 0 < l → l < l' → l' < p * l → Le (P l) (P l') ∧ Le (P l') ((p : ℝ≥0) • P l)
@@ -58,14 +58,14 @@ private theorem DenseScaleApproximation.nonempty_restriction [IsAlgClosed K] (hM
   have le : ∀ t ∈ _, Le (Q t) ((p : ℝ≥0) • P.P l₀) := fun t ht => by
     obtain ⟨-, e⟩ | ⟨-, e⟩ | ⟨l, hl, -, h₁, h₂, e⟩ := hCases t ht <;> rw [e]
     exacts [hpP, Le.refl2 _, (P.mono _ h₀ l hl hpos h₁ h₂).2]
-  have hle := fun l hl => (P.scaled2 l hl).le hM
+  have hle := fun l hl => (P.scaledRelation l hl).le hM
   have hBase := P.base _ h₀
-  refine FiltrationIntegration.nonempty_restriction hM Q (P.scaled2 _ h₀).compat6 hBase.symm (hCompat fun l hl => (P.base l hl).symm)
+  refine FiltrationIntegration.nonempty_restriction hM Q (P.scaledRelation _ h₀).hPreservesExtremal hBase.symm (hCompat fun l hl => (P.base l hl).symm)
     (fun s hs t ht => hCompat (fun l hl => (hCompat (fun l' hl' => P.compat l' hl' l hl) t ht).symm) s hs)
     (fun t ht => ?_) ge le (fun s hs t ht h => ?_) (fun t _ h => ite_eq_left h.le)
     (fun t _ h => (ite_eq_right (hlt.trans_le h).not_ge).trans (ite_eq_left h)) (fun t ht => ?_) fun t ht h => ?_
   · obtain ⟨-, e⟩ | ⟨-, e⟩ | ⟨l, hl, -, -, -, e⟩ := hCases t ht <;> rw [e]
-    exacts [(P.scaled2 _ h₀).compat6, by simpa using (P.scaled2 _ h₀).compat6.smul_zpow_p hM 1, (P.scaled2 l hl).compat6]
+    exacts [(P.scaledRelation _ h₀).hPreservesExtremal, by simpa using (P.scaledRelation _ h₀).hPreservesExtremal.smul_zpow_p hM 1, (P.scaledRelation l hl).hPreservesExtremal]
   · obtain ⟨-, e⟩ | ⟨h₁, e⟩ | ⟨l, hl, rfl, h₁, h₂, e⟩ := hCases s hs
     · exact e ▸ ge t ht
     · rw [e, show Q t = _ from (ite_eq_right (hlt.trans_le (h₁.trans h)).not_ge).trans (ite_eq_left (h₁.trans h))]
@@ -109,7 +109,7 @@ theorem DenseScaleApproximation.coordinateTransport [IsAlgClosed K] (hM : M.mass
     · exact subset_closure (.inl h)
     · obtain ⟨l, rfl⟩ : ∃ l : ℝ≥0, t = l := ⟨⟨t, l₀.2.trans h⟩, rfl⟩
       exact map_mem_closure NNReal.continuous_coe (P.dense l) fun x hx => .inr (.inr (by simpa using hx))
-  obtain ⟨S⟩ := R.nonempty_spec_of_dense_restrictions hM hD (P.scaled2 _ h₀).compat6
+  obtain ⟨S⟩ := R.nonempty_spec_of_dense_restrictions hM hD (P.scaledRelation _ h₀).hPreservesExtremal
   exact S.coordinateTransport (by exact_mod_cast h₁) (by exact_mod_cast h₂) hM
 
 end AuxiliaryTheory.PrimeCoordinates

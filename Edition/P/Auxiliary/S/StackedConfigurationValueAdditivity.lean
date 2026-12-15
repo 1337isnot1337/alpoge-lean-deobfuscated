@@ -20,13 +20,13 @@ variable (F : Flat) {a b : WeightedTensor}
 
 theorem g_eq_half_support_integral {V : Type} [Fintype V] [DecidableEq V] (y : V → EuclideanPlane) : F.g y = halfSupportIntegral y := by
   rcases isEmpty_or_nonempty V with hV | hV
-  · rw [TensorValuation.g, F.zero_of_forall _ _ fun u => hV.elim u, zero_div, ← halfSupport_const (V := V) 0]
+  · rw [TensorValuation.g, F.preservesRelation2 _ _ fun u => hV.elim u, zero_div, ← halfSupport_const (V := V) 0]
     exact congrArg halfSupportIntegral (Subsingleton.elim ..)
   · exact F.g_eq_half_support_integral y
 
 theorem value_of_isEmpty (hV : IsEmpty a.V) (ha : a.T ≠ 0) : a.eval3 F = a.w0 := by
   rw [eval3, show a.wt = 0 from Subsingleton.elim .., WeightedValuationBounds.weighted_zero_eq_val _ ha, ofFlat_val,
-    F.zero_of_forall _ _ fun u => hV.elim u, zero_add]
+    F.preservesRelation2 _ _ fun u => hV.elim u, zero_add]
 
 theorem mul_tensor_ne_zero (ha : a.T ≠ 0) (hb : b.T ≠ 0) : (a.mul b).T ≠ 0 := by
   obtain ⟨x, hx⟩ := Function.ne_iff.1 ha
@@ -40,7 +40,7 @@ theorem value_mul (ha : a.T ≠ 0) (hb : b.T ≠ 0) : (a.mul b).eval3 F = a.eval
   have h1 := weighted_val_tensor F.toTensorValuation y (push_ne_zero ha Sum.inl) (push_ne_zero hb Sum.inr)
     (fun o α => ∑ v with Sum.inl v = o, a.wt v (α v)) fun o β => ∑ v with Sum.inr v = o, b.wt v (β v)
   rw [weighted_val_push _ _ ha, weighted_val_push _ _ hb] at h1
-  let : ∀ v : a.V ⊕ b.V, Fintype ((a.mul b).X v) := (a.mul b).hFiniteSupport
+  let : ∀ v : a.V ⊕ b.V, Fintype ((a.mul b).X v) := (a.mul b).coordinateInstance
   have h2 : (ofFlat F.toTensorValuation y).weightedValue (X := (a.mul b).X) (a.mul b).T (a.mul b).wt =
       (ofFlat F.toTensorValuation a.y).weightedValue a.T a.wt + (ofFlat F.toTensorValuation b.y).weightedValue b.T b.wt := by
     refine Eq.trans (le_antisymm ?_ ?_) h1

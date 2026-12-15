@@ -14,8 +14,8 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates AuxiliaryTheory.PrimeCoord
 def IndependentExtension : Prop := ∀ {Γ Δ Θ : Type} {T : SampleDomain → Γ} {Z : SampleDomain → Δ} {E : SampleDomain → Θ}, Indep T Z → Loc E →
   ∃ g : RenamingGroup, rename2 g T = T ∧ Indep (pair2 (rename2 g E) T) Z
 
-def StabilizerProjectionBound : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {ambient : ResidueClosureModel p} {n : ℕ} {lam η e : ℝ} {Γ Δ : Type}
-  (S : ImportedHeightTransferSite ambient n lam η) {Z : SampleDomain → Γ} {T : SampleDomain → Δ} {y : S.W.M.F} {r : ambient.M.F}, Loc Z → Loc T → Invariant2 T y →
+def StabilizerProjectionBound : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {target3 : ResidueClosureModel p} {n : ℕ} {lam η e : ℝ} {Γ Δ : Type}
+  (S : ImportedHeightTransferSite target3 n lam η) {Z : SampleDomain → Γ} {T : SampleDomain → Δ} {y : S.W.M.F} {r : target3.M.F}, Loc Z → Loc T → Invariant2 T y →
   (∀ g : RenamingGroup, rename2 g Z = Z → dist r (S.shiftIncrement (g • y)) ≤ e) → dist r (S.shiftIncrement (stabilizerProj Z y)) ≤ e
 
 def ApproxShiftTransfer : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDense] {Γ Δ : Type} [Fintype Γ]

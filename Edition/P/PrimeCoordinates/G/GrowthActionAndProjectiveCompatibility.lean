@@ -19,8 +19,8 @@ variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ}
 structure GrowthActionCompatibility (D : WeightedSupportSystem W) (η l : ℝ) (G : LevelFunction W j) where
   T : EquivariantAsymptoticLimit (evenCoordinateAction W j) (truncatedSum G)
   Z : TransportedFamily p T.N
-  hFiberLow : ∀ d : CoordSpace p, d ≠ 0 → Z.F 1 d = T.low (subspaceLiftSum G (Submodule.span (ZMod p) {d}))
-  hGraphFiltration : ∀ φ, IsAdmissibleForm p φ → Z.H 1 φ = T.inducedMap.toFiltration3 (functionalElement D η l G φ)
+  line_eq_low : ∀ d : CoordSpace p, d ≠ 0 → Z.F 1 d = T.low (subspaceLiftSum G (Submodule.span (ZMod p) {d}))
+  functional_eq : ∀ φ, IsAdmissibleForm p φ → Z.H 1 φ = T.inducedMap.toFiltration3 (functionalElement D η l G φ)
 
 variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} {G : LevelFunction W j}
 namespace GrowthActionCompatibility

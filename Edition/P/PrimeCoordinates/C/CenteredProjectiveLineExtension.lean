@@ -41,11 +41,11 @@ theorem card_prime_projective_line (K : Type) [Field K] : (threeBranchMatrices K
 theorem projectiveTripleExtension_inv_pow {L : OnePoint K → TriBits M} (hL : IsProjectiveTripleExtension p L) (i : ℕ) :
     IsProjectiveTripleExtension p fun s => ((p : ℝ≥0) ^ i)⁻¹ • L s where
   of_equiv2 s s' h := smul_box_eq_zero (hL.of_equiv2 s s' h) _
-  compat6 s := by
+  hPreservesExtremal s := by
     have ne : (p : ℝ≥0) ^ i ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero)
     have h := supportFiberLimit_prime_smul p (fun v => ((p : ℝ≥0) ^ i)⁻¹ • L v) (embed2 p s) (threeBranchMatrices (ZMod p)) i
     simp only [← mul_smul, mul_inv_cancel₀ ne, one_smul, (frobenius_fixes_prime_points p i s).1, ← standardTriple_eq_map] at h
-    rw [← hL.compat6 s, h, ← mul_smul, inv_mul_cancel₀ ne, one_smul]
+    rw [← hL.hPreservesExtremal s, h, ← mul_smul, inv_mul_cancel₀ ne, one_smul]
 
 omit [Algebra (ZMod p) K] in
 theorem triple_indicator_step_one_eq_top {Λ : OnePoint K → M.Sub Unit} (h : Λ (0 : K) ⊔ Λ .infty = ⊤) (s : OnePoint K) :
@@ -99,7 +99,7 @@ theorem opposite_centered_lines {s s' : OnePoint K} (h : s ≠ s') : Filtration2
 
 theorem centered_lines_triple_extension : IsProjectiveTripleExtension p (shiftOverlap M) where
   of_equiv2 s s' h := opposite_centered_lines hM ((embed2 p).injective.ne h)
-  compat6 s := by
+  hPreservesExtremal s := by
     refine (supportFiberLimit_translate p (threeBranchMatrices K) (fun v => Filtration2.indicator2 (joinedRays M v)) (embed2 p s) fun _ => -(1 / 2)).trans ?_
     rw [lineFamily_triple_eq_translate p hM, Filtration2.translate_translate, Finset.sum_const, card_prime_projective_line, shiftOverlap, cellsFromWires]
     norm_num

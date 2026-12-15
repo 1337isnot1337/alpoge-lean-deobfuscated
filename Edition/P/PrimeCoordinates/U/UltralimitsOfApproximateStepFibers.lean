@@ -23,7 +23,7 @@ variable {I : Type} {𝒰 : Ultrafilter I}
 open EquivariantFiltrationPair
 def UltrapowerExtension.upper_companion {G G' : Type} [Group G] [Group G'] {S T : admissibleDefect K G} (E : UltrapowerExtension 𝒰 S T) (ρ : G' →* G) :
     UltrapowerExtension 𝒰 (S.upper_companion ρ) (T.upper_companion ρ) :=
-  { toExt := E.toExt.upper_companion ρ, U := E.U, U' := E.U', cls_hom := E.cls_hom, cls_homPrime := E.cls_homPrime, inducedMap := E.inducedMap
+  { toExt := E.toExt.upper_companion ρ, U := E.U, U' := E.U', i_eq_const := E.i_eq_const, iPrime_eq_const := E.iPrime_eq_const, inducedMap := E.inducedMap
     act := fun g => E.act (ρ g), act' := fun g => E.act' (ρ g) }
 section Ultra
 omit [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K]
@@ -66,7 +66,7 @@ omit [IsAlgClosed K] in
 private theorem EquivariantFamilyData.H_law_eq_H_zero_law {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} {X : EquivariantFiltrationPair a} {η : ℝ} (Φ : EquivariantFamilyData X η) {j} (hj : j ≠ 0) :
     (Φ.H j).extendedGroupLaw = Φ.H₀.extendedGroupLaw := by
   obtain ⟨g, rfl⟩ := ResidualDecomposition.exists_move_weighted_copies hj
-  rw [← Φ.actionEq g _ (e_ne_zero2 0)]
+  rw [← Φ.G_equivariant g _ (e_ne_zero2 0)]
   exact FiniteRankModel.isoTransfer_preserves_total _ _ _
 omit [IsAlgClosed K] in
 private theorem flat_H_of_ne_zero (hε : Tendsto ε 𝒰 (𝓝 0)) (Φ : ∀ n, EquivariantFamilyData X (ε n)) {j} (hj : j ≠ 0) :
@@ -82,7 +82,7 @@ private theorem EquivariantFamilyData.exists_zero_error_fiber_lim_H (hε : Tends
   have h₀ := flat_H_of_ne_zero hε Φ (e_ne_zero2 0)
   refine ⟨{
     H j := E.U.lim fun n => (Φ n).H j
-    actionEq g j hj := by simp only [E.action_ultralimitFiltration _ (flat_H_of_ne_zero hε Φ hj), fun n => (Φ n).actionEq g j hj]
+    G_equivariant g j hj := by simp only [E.action_ultralimitFiltration _ (flat_H_of_ne_zero hε Φ hj), fun n => (Φ n).G_equivariant g j hj]
     H_smul_weight c j hc := by simp only [fun n => (Φ n).H_smul_weight c j hc]
     tail A := by
       rw [transfer_vectorStarAtInfinity, dist_toFiltration_truncate]
@@ -92,10 +92,10 @@ private theorem EquivariantFamilyData.exists_zero_error_fiber_lim_H (hε : Tends
       exact le_of_tendsto_of_tendsto' ((E.U.tendsto_scaled_norm one h₀).sub_const _).abs hε fun n => (Φ n).norm
     mean := le_of_tendsto_of_tendsto' (E.U.tendsto_degree_ultraproduct one h₀).abs hε fun n => (Φ n).mean
     admissibleMultiplicityFamilies i hi := le_of_tendsto_of_tendsto' (E.tendsto_defect_const h₀ _ _) hε fun n => (Φ n).admissibleMultiplicityFamilies i hi
-    leftEstimate := by
+    compatibility := by
       simp only [transfer_F, normFromZero_toFiltration]
       exact le_of_tendsto_of_tendsto' (((E.tendsto_gram_const h₀ _).add (E.tendsto_gram_const h₀ _)).sub_const _).abs hε
-        fun n => (Φ n).leftEstimate
+        fun n => (Φ n).compatibility
     importedPlaneHeightTheorem := ?_ }, fun _ => rfl⟩
   have label := fun s => E.flat_and_lim_box_const (flat_H_of_ne_zero hε Φ (projectiveVector_ne_zero s)) (((p : ℝ≥0) / (p + 1)) • X.h 0)
   have lim := tendsto_projective_star_norm E.U one _ fun s => (label s).1

@@ -36,7 +36,7 @@ theorem abs_gram_indicator_le_norm (hL : mass2 L = 1) (S : L) (x : Filtration2 L
 theorem abs_degree_le (hL : mass2 L = 1) (x : Filtration2 L) : |x.mean2| ≤ norm2 x := by
   simpa [Filtration2.indicator_top, Filtration2.inner_const_left] using abs_gram_indicator_le_norm hL ⊤ x
 
-theorem gram_eq_sum_of_discrete_bounded (hComparisonStep : 0 < ϑ) (hz : IsDiscreteBounded z ϑ (r * ϑ)) (u : Filtration2 L) :
+theorem gram_eq_sum_of_discrete_bounded (hTheta13 : 0 < ϑ) (hz : IsDiscreteBounded z ϑ (r * ϑ)) (u : Filtration2 L) :
     pairing2 z u = -(r * ϑ) * u.mean2 + ϑ * ∑ v : Fin (2 * r), pairing2 (Filtration2.indicator2 (z.step (((v : ℕ) + 1 - r) * ϑ))) u := by
   have hSumAdjacentIntegrals := intervalIntegral.sum_integral_adjacent_intervals (μ := volume) (n := 2 * r)
     (a := fun k : ℕ => ((k : ℝ) - r) * ϑ) fun k _ => Filtration2.intervalIntegrable_inner_indicator z u _ _
@@ -48,7 +48,7 @@ theorem gram_eq_sum_of_discrete_bounded (hComparisonStep : 0 < ϑ) (hz : IsDiscr
     · push_cast; ring
     rw [Set.uIoc_of_le le] at ha
     have ceil : ⌈a / ϑ⌉ = (k : ℤ) + 1 - r := by
-      rw [Int.ceil_eq_iff, lt_div_iff₀ hComparisonStep, div_le_iff₀ hComparisonStep]
+      rw [Int.ceil_eq_iff, lt_div_iff₀ hTheta13, div_le_iff₀ hTheta13]
       push_cast at ha ⊢
       exact ⟨by linarith [ha.1], ha.2⟩
     rw [hz.1 a, ceil, mul_comm]
@@ -59,15 +59,15 @@ theorem gram_eq_sum_of_discrete_bounded (hComparisonStep : 0 < ϑ) (hz : IsDiscr
     ← Finset.sum_congr rfl fun k _ => hStepIntegral k, hSumAdjacentIntegrals]
   congr 2 <;> push_cast <;> ring
 
-theorem discretize_isDiscreteBounded (hComparisonStep : 0 < ϑ) (hz : IsBoundedBy z R) (hr : R ≤ r * ϑ) : IsDiscreteBounded (z.discretize ϑ 0 hComparisonStep) ϑ (r * ϑ) := by
+theorem discretize_isDiscreteBounded (hTheta13 : 0 < ϑ) (hz : IsBoundedBy z R) (hr : R ≤ r * ϑ) : IsDiscreteBounded (z.discretize ϑ 0 hTheta13) ϑ (r * ϑ) := by
   refine ⟨fun a => ?_, ?_, fun a ha => ?_⟩
-  · simp [mul_div_cancel_left₀ _ hComparisonStep.ne']
+  · simp [mul_div_cancel_left₀ _ hTheta13.ne']
   · have : -(r * ϑ) / ϑ = ((-r : ℤ) : ℝ) := by push_cast; field_simp
     rw [Filtration2.step_discretize, sub_zero, this, Int.ceil_intCast, eq_top_iff, ← hz.1]
     exact z.anti (by push_cast; linarith)
   · refine hz.2 _ ?_
     have := Int.le_ceil (a / ϑ)
-    rw [div_le_iff₀ hComparisonStep] at this
+    rw [div_le_iff₀ hTheta13] at this
     rw [sub_zero]
     linarith
 

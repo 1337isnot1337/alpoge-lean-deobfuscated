@@ -27,7 +27,7 @@ def hModLoc (q : PrimeSpectrum A) : Subring E where
   add_mem' := fun {x y} a b => let ⟨s, u, v⟩ := den q (y := ![x, y]) (Fin.forall_fin_two.2 ⟨a, b⟩); ⟨s, u, (mul_add (s : E) x y).symm ▸ add_mem (v 0) (v 1)⟩
   zero_mem' := ⟨1, q.2.one_notMem, mul_mem (one_mem A) (zero_mem A)⟩
   neg_mem' := fun {x} ⟨s, a, b⟩ => ⟨s, a, (mul_neg (s : E) x).symm ▸ neg_mem b⟩
-theorem map_filter_compl {x : ι → E} (hNormSmul : IntermediateField.adjoin k (range x) = ⊤) {o b : ι} (x0 : x o = 1) (stageCost : x b ≠ 0) (D : Derivation k E E) (h : ∀ i, D (x i / x b) = 0) (w : E) :
+theorem derivation_eq_zero_of_ratios_eq_zero {x : ι → E} (hNormSmul : IntermediateField.adjoin k (range x) = ⊤) {o b : ι} (x0 : x o = 1) (stageCost : x b ≠ 0) (D : Derivation k E E) (h : ∀ i, D (x i / x b) = 0) (w : E) :
     D w = 0 := by
   induction hNormSmul.ge (IntermediateField.mem_top (x := w)) using IntermediateField.adjoin_induction with
   | mem _ m =>
@@ -38,7 +38,7 @@ theorem map_filter_compl {x : ι → E} (hNormSmul : IntermediateField.adjoin k 
   | add _ _ _ _ a b => rw [map_add, a, b, add_zero]
   | inv _ _ a => rw [D.leibniz_inv, a, smul_zero]
   | mul _ _ _ _ a b => rw [D.leibniz, a, b, smul_zero, smul_zero, add_zero]
-theorem dualValuation {τ z : Fin p → E} {δ : Fin p → Derivation k E E} (hδ : ∀ a b, δ a (τ b) = if a = b then 1 else 0) (h : ∀ D : Derivation k E E, (∀ j, D (z j) = 0) → ∀ w, D w = 0) :
+theorem exists_dual_derivations_of_separating {τ z : Fin p → E} {δ : Fin p → Derivation k E E} (hδ : ∀ a b, δ a (τ b) = if a = b then 1 else 0) (h : ∀ D : Derivation k E E, (∀ j, D (z j) = 0) → ∀ w, D w = 0) :
     ∃ d : Fin p → Derivation k E E, ∀ i j, d i (z j) = if j = i then 1 else 0 := by
   have e : ∀ (v : Fin p → E) w, (∑ a, v a • δ a) w = ∑ a, v a * δ a w := fun v w =>
     (congrFun (map_sum Derivation.coeFnAddMonoidHom (fun a => v a • δ a) Finset.univ) w).trans (Finset.sum_apply _ _ _)
@@ -55,7 +55,7 @@ theorem compare_of_coordinate_dependence [Finite ι] {γ : ι → E} (hA : A = A
   have hSpanAux : ∀ w ∈ hModLoc q, ∃ c : Fin p → E, (∀ i, c i ∈ hModLoc q) ∧ ∀ D : Derivation k E E, D w = ∑ i, c i * D (z i) := fun w m => (sp w m).imp fun c h => ⟨h.1, fun D => by
     simpa only [map_sum, map_smul, Derivation.liftKaehlerDifferential_comp_D, smul_eq_mul] using congrArg D.liftKaehlerDifferential h.2⟩
   have hgZero2 : ∀ l, γ l ∈ hModLoc q := fun l => ⟨1, q.2.one_notMem, mul_mem (one_mem A) (hA.ge (Algebra.subset_adjoin ⟨l, rfl⟩))⟩
-  obtain ⟨d, hd⟩ := dualValuation (z := z) hδ fun D o => fr D fun l => let ⟨c, _, h⟩ := hSpanAux _ (hgZero2 l); by simp [h, o]
+  obtain ⟨d, hd⟩ := exists_dual_derivations_of_separating (z := z) hδ fun D o => fr D fun l => let ⟨c, _, h⟩ := hSpanAux _ (hgZero2 l); by simp [h, o]
   have hCeilLe : ∀ i, ∀ w ∈ hModLoc q, z i * d i w ∈ hModLoc q := fun i w m => by
     obtain ⟨c, a, h⟩ := hSpanAux w m
     simpa [h, hd] using mul_mem (hz i).1 (a i)
@@ -95,7 +95,7 @@ theorem compare_of_coordinate_dependence [Finite ι] {γ : ι → E} (hA : A = A
     refine congrArg _ (Matrix.ext fun i j => (mul_div_assoc _ _ _).trans ?_)
     show _ * (z i * d i (z j) / z j) = _
     rw [hDist7, Matrix.diagonal_apply, mul_ite, mul_one, mul_zero]
-theorem unmatched_card_bound_of_mixing {P : A → Prop} (h : ∀ q : PrimeSpectrum A, q.asIdeal.IsMaximal → ∃ σ ∉ q.asIdeal, P σ) : ∃ T : Finset A, (∀ σ ∈ T, (σ : E) ≠ 0 ∧ P σ) ∧
+theorem exists_finite_valuation_unit_cover {P : A → Prop} (h : ∀ q : PrimeSpectrum A, q.asIdeal.IsMaximal → ∃ σ ∉ q.asIdeal, P σ) : ∃ T : Finset A, (∀ σ ∈ T, (σ : E) ≠ 0 ∧ P σ) ∧
     ∀ O : ValuationSubring E, (∀ a ∈ A, a ∈ O) → ∃ σ ∈ T, O.valuation σ = 1 := by
   obtain ⟨T, a, b⟩ := Submodule.mem_span_finite_of_mem_span ((Ideal.eq_top_iff_one (.span {σ : A | (σ : E) ≠ 0 ∧ P σ})).1 (by_contra fun n => by
     obtain ⟨m, u, v⟩ := Ideal.exists_le_maximal _ n

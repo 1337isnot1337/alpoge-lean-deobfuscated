@@ -13,7 +13,7 @@ import P.Auxiliary.C.CutDominanceForTensorValuations
 
 open Finset
 
-namespace AuxiliaryTheory.FourPointObstruction.OneHotPermutationExpansion
+namespace AuxiliaryTheory.FourPointObstruction.ExpansionBounds
 
 variable {V P Y : Type} [Fintype V] [DecidableEq V] [Fintype P] [DecidableEq P] [Fintype Y] [DecidableEq Y]
 
@@ -58,7 +58,7 @@ theorem permutation_cut_card_le (π : Equiv.Perm V) (S : V → Prop) [DecidableP
   omega
 
 theorem permutation_asymp_restricts_of_expansion {O : GrowthClass} (h : ¬ FourPointViolation O) [Nonempty V] (en : P → Bool → V) {β : ℕ}
-    (hExp : ∀ (S : V → Prop) [DecidablePred S],
+    (hEdgeExpansion : ∀ (S : V → Prop) [DecidablePred S],
       β * min #{u | S u} #{u | ¬ S u} ≤ 2 * #{p | ¬ (S (en p false) ↔ S (en p true))}) (π : Equiv.Perm V) :
     AsympRestricts O (segmentPoint π (Fin (2 ^ β))) (incidenceDiagonal en (Fin (2 ^ 4))) := by
   refine AsympRestricts.eventually_restricts_tensorPow incidence_diagonal_integral incidence_diagonal_ne_zero fun F hF => ?_
@@ -69,9 +69,9 @@ theorem permutation_asymp_restricts_of_expansion {O : GrowthClass} (h : ¬ FourP
     refine mul_le_mul_of_nonneg_right ?_ (Real.log_nonneg one_le_two)
     simpa only [mul_comm, Nat.cast_ofNat, ← mul_sum] using key
   · have h1 := Nat.mul_le_mul_left β (permutation_cut_card_le π S)
-    have h2 := hExp S
+    have h2 := hEdgeExpansion S
     simp only [sum_const, nsmul_eq_mul, cond]
     norm_cast
     nlinarith
 
-end AuxiliaryTheory.FourPointObstruction.OneHotPermutationExpansion
+end AuxiliaryTheory.FourPointObstruction.ExpansionBounds

@@ -35,8 +35,8 @@ private theorem GeneralPosition2.constant_nonneg {S : AffineWeightedSystem dep} 
 private theorem dim_lift_bounds {Z : S.Ω.Sub Unit} (h : S.X.CoordPolynomial S.P ≤ Z) :
     size2 (Z ⊓ S.X.M S.P) - size2 (S.X.baseKernel S.P) ≤ size2 (S.m.lift Z) ∧
       size2 (S.m.lift Z) ≤ size2 (Z ⊓ S.X.M S.P) - size2 (S.X.baseKernel S.P) + 2 * S.P.ε * S.X.relativeMass S.P := by
-  have lower := S.m.lengthLe Z
-  have upper := S.m.dim_le_mul_growthRate Z
+  have lower := S.m.lowerBound5 Z
+  have upper := S.m.upperBound5 Z
   rw [inf_eq_right.2 (S.baseKernel_le_exceptional.trans h)] at lower upper
   have hε := S.ok.ε_pos
   have err : S.P.ε ^ 2 * (S.P.r * S.P.Δ ^ Fintype.card (WittPolynomials.CoordIndex dep)) ≤ S.P.ε * (2 * S.X.relativeMass S.P) :=

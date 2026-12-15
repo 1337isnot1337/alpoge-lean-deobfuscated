@@ -44,19 +44,19 @@ private theorem pre_smul_partition (c : ℝ≥0) {L : SampleDomain → ZMod (p ^
   simp only [pre]
   rw [split, smul_box]
 
-private theorem pre_mono (hMainApp : PreLineDecomposition) {c : ℝ≥0} {x x' : LevelFunction W j} (hx : EquivariantPolarFamily x) (hF : Le x fun E => c • partitionValue W E)
+private theorem pre_mono (hLineDecomposition : PreLineDecomposition) {c : ℝ≥0} {x x' : LevelFunction W j} (hx : EquivariantPolarFamily x) (hF : Le x fun E => c • partitionValue W E)
     (hx' : EquivariantPolarFamily x') (h : Le x x') : Le (pre c x) (pre c x') := by
   intro L L' hL
-  have one := hMainApp hx hF hx' L L' hL 1
-  have zero := hMainApp hx hF hx' L L' hL 0
+  have one := hLineDecomposition hx hF hx' L L' hL 1
+  have zero := hLineDecomposition hx hF hx' L L' hL 0
   rw [linePoint_one, linePoint_one, h _ _ (nondegenerate_pair_comp_balanced hL (balanced_down j) (balanced_down j))] at one
   rw [linePoint_zero2, linePoint_zero2] at zero
   rw [one, zero]
 
-theorem pre_bounds_of_addition (hPreAdd : PreLineDecomposition) : PreTransformBounds := by
+theorem pre_bounds_of_addition (hPreLineDecomposition : PreLineDecomposition) : PreTransformBounds := by
   intro p _ _ W _ j c x hx hF
-  refine ⟨symmetric_pre hx, fun L L' hL => ?_, fun x' hx' h => pre_mono hPreAdd hx hF hx' h⟩
-  have := pre_mono hPreAdd hx hF (symmetric_smul_partition c) hF L L' hL
+  refine ⟨symmetric_pre hx, fun L L' hL => ?_, fun x' hx' h => pre_mono hPreLineDecomposition hx hF hx' h⟩
+  have := pre_mono hPreLineDecomposition hx hF (symmetric_smul_partition c) hF L L' hL
   rwa [pre_smul_partition c (nondegenerate_pair_iff.1 hL).2.1] at this
 
 end ArithmeticCore.E.PreliminaryApproximation

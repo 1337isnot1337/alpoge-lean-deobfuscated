@@ -27,64 +27,64 @@ private theorem mem_null_succ {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι 
     (Submodule.mem_inf.2 ⟨Submodule.mem_inf.2 ⟨h₁, h₂⟩, (Submodule.mem_iInf _).2 h₃⟩)
 
 private theorem null_chain_induction {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι κ φ : Type}
-    {n k d levelStepCount : ℕ} {rel : CoordinateFamily p κ (CoordPolynomial K fun _ : ι => n)} {τ : ι → ℝ} {γ : ℕ → ℝ}
+    {n k d lowerWeight : ℕ} {rel : CoordinateFamily p κ (CoordPolynomial K fun _ : ι => n)} {τ : ι → ℝ} {γ : ℕ → ℝ}
     {U : ℕ → φ → CoordPolynomial K fun _ : ι => n} (F : ℕ → CoordPolynomial K fun _ : ι => n) (hd : 1 ≤ d)
-    (hk : 2 * levelStepCount ≤ k)
+    (hk : 2 * lowerWeight ≤ k)
     (h₀ : F 0 ∈ (ArithmeticCore.null p K n k rel τ γ U 1 ⊔ ArithmeticCore.relationSpace p K n k rel) *
-      weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ))
-    (hStep17 : ∀ j < d, ∀ f, F (j + 1) ∈ (Submodule.span K {U (j + 1) f} ⊔ ArithmeticCore.relationSpace p K n k
+      weightAtMost p (fun _ : ι => n) K 1 (lowerWeight : ℝ))
+    (hStepDistLe : ∀ j < d, ∀ f, F (j + 1) ∈ (Submodule.span K {U (j + 1) f} ⊔ ArithmeticCore.relationSpace p K n k
         rel ⊔
-      Submodule.span K {F j}) * weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ))
-    (hdeg : ∀ j, 1 ≤ j → j ≤ d → F j ∈ weightAtMost p (fun _ : ι => n) K 1 (k : ℝ) ∧
+      Submodule.span K {F j}) * weightAtMost p (fun _ : ι => n) K 1 (lowerWeight : ℝ))
+    (hIndexWeightEq : ∀ j, 1 ≤ j → j ≤ d → F j ∈ weightAtMost p (fun _ : ι => n) K 1 (k : ℝ) ∧
       F j ∈ weightAtMost p (fun _ : ι => n) K τ (γ j)) :
     F d ∈ ArithmeticCore.null p K n k rel τ γ U (d + 1) := by
-  have hWeightAtMostLe : weightAtMost p (fun _ : ι => n) K 1 (levelStepCount : ℝ) ≤ weightAtMost p _ K 1 (k : ℝ) :=
-    weight_at_most_mono3 (by exact_mod_cast (by omega : levelStepCount ≤ k))
+  have hWeightAtMostLe : weightAtMost p (fun _ : ι => n) K 1 (lowerWeight : ℝ) ≤ weightAtMost p _ K 1 (k : ℝ) :=
+    weight_at_most_mono3 (by exact_mod_cast (by omega : lowerWeight ≤ k))
   suffices ∀ j, 1 ≤ j → j ≤ d → F j ∈ ArithmeticCore.null p K n k rel τ γ U (j + 1) from this d hd le_rfl
   intro j
   induction j with
   | zero => intro h; omega
   | succ j ih =>
     intro _ hjBound
-    obtain ⟨hDegreeAux, hTotalDegLe⟩ := hdeg (j + 1) (by omega) hjBound
+    obtain ⟨hDegreeAux, hTotalDegLe⟩ := hIndexWeightEq (j + 1) (by omega) hjBound
     refine mem_null_succ hDegreeAux hTotalDegLe fun f => ?_
     set S := Submodule.span K {U (j + 1) f} ⊔ ArithmeticCore.relationSpace p K n k rel ⊔
       ArithmeticCore.null p K n k rel τ γ U (j + 1)
-    have hF : Submodule.span K {F j} * weightAtMost p _ K 1 (levelStepCount : ℝ) ≤ S * weightAtMost p _ K 1 (k : ℝ) := by
+    have hF : Submodule.span K {F j} * weightAtMost p _ K 1 (lowerWeight : ℝ) ≤ S * weightAtMost p _ K 1 (k : ℝ) := by
       rcases Nat.eq_zero_or_pos j with rfl | hj
-      · calc Submodule.span K {F 0} * weightAtMost p _ K 1 (levelStepCount : ℝ)
-            ≤ (ArithmeticCore.null p K n k rel τ γ U 1 ⊔ ArithmeticCore.relationSpace p K n k rel) * weightAtMost p _ K 1 (levelStepCount : ℝ) *
-                weightAtMost p _ K 1 (levelStepCount : ℝ) :=
+      · calc Submodule.span K {F 0} * weightAtMost p _ K 1 (lowerWeight : ℝ)
+            ≤ (ArithmeticCore.null p K n k rel τ γ U 1 ⊔ ArithmeticCore.relationSpace p K n k rel) * weightAtMost p _ K 1 (lowerWeight : ℝ) *
+                weightAtMost p _ K 1 (lowerWeight : ℝ) :=
               mul_le_mul' ((Submodule.span_singleton_le_iff_mem _ _).2 h₀) le_rfl
           _ = (ArithmeticCore.null p K n k rel τ γ U 1 ⊔ ArithmeticCore.relationSpace p K n k rel) *
-                (weightAtMost p _ K 1 (levelStepCount : ℝ) * weightAtMost p _ K 1 (levelStepCount : ℝ)) := mul_assoc _ _ _
+                (weightAtMost p _ K 1 (lowerWeight : ℝ) * weightAtMost p _ K 1 (lowerWeight : ℝ)) := mul_assoc _ _ _
           _ ≤ S * weightAtMost p _ K 1 (k : ℝ) :=
               mul_le_mul' (sup_le le_sup_right (le_sup_right.trans le_sup_left))
-                ((weightAtMost_mul_le _ _).trans (weight_at_most_mono3 (by exact_mod_cast (by omega : levelStepCount + levelStepCount ≤ k))))
+                ((weightAtMost_mul_le _ _).trans (weight_at_most_mono3 (by exact_mod_cast (by omega : lowerWeight + lowerWeight ≤ k))))
       · exact mul_le_mul'
           ((Submodule.span_singleton_le_iff_mem _ _).2 (ih hj (by omega)) |>.trans le_sup_right) hWeightAtMostLe
     have hle : (Submodule.span K {U (j + 1) f} ⊔ ArithmeticCore.relationSpace p K n k rel ⊔ Submodule.span K {F
         j}) *
-        weightAtMost p _ K 1 (levelStepCount : ℝ) ≤ S * weightAtMost p _ K 1 (k : ℝ) := by
+        weightAtMost p _ K 1 (lowerWeight : ℝ) ≤ S * weightAtMost p _ K 1 (k : ℝ) := by
       rw [Submodule.sup_mul]
       exact sup_le (mul_le_mul' le_sup_left hWeightAtMostLe) hF
-    exact hle (hStep17 j (by omega) f)
+    exact hle (hStepDistLe j (by omega) f)
 
-theorem interpolated_chain_mem_null (p : ℕ) [Fact p.Prime] (d r m k levelStepCount : ℕ) (τ : ArithmeticCore.HeightElimination.AuxVar2 r → ℝ) (γ : ℕ →
+theorem interpolated_chain_mem_null (p : ℕ) [Fact p.Prime] (d r m k lowerWeight : ℕ) (τ : ArithmeticCore.HeightElimination.AuxVar2 r → ℝ) (γ : ℕ →
     ℝ)
-    (g : ℕ → ℕ) (F : ℕ → CoordPolynomial (PrimeFieldClosure p) (uniformDepthProd d r m)) (hd : 1 ≤ d) (hk : 2 * levelStepCount ≤ k)
+    (g : ℕ → ℕ) (F : ℕ → CoordPolynomial (PrimeFieldClosure p) (uniformDepthProd d r m)) (hd : 1 ≤ d) (hk : 2 * lowerWeight ≤ k)
     (h₀ : F 0 ∈ (ArithmeticCore.HeightElimination.relationNullSubmodule p (PrimeFieldClosure p) d r m k τ γ g 1 ⊔ relationSubspaceProd p (PrimeFieldClosure p) d r m
         k) *
-      weightAtMost p (uniformDepthProd d r m) _ 1 (levelStepCount : ℝ))
-    (hStep17 : ∀ j < d, F (j + 1) ∈
+      weightAtMost p (uniformDepthProd d r m) _ 1 (lowerWeight : ℝ))
+    (hStepDistLe : ∀ j < d, F (j + 1) ∈
       (Submodule.span (PrimeFieldClosure p) {(∏ i, transferMap p (uniformDepthProd d r m) _ (X (ArithmeticCore.HeightElimination.AuxVar2.c, i))) ^ g
           (j + 1)} ⊔
           relationSubspaceProd p (PrimeFieldClosure p) d r m k ⊔ Submodule.span (PrimeFieldClosure p) {F j}) *
-        weightAtMost p (uniformDepthProd d r m) _ 1 (levelStepCount : ℝ))
-    (hdeg : ∀ j, 1 ≤ j → j ≤ d → F j ∈ weightAtMost p (uniformDepthProd d r m) _ 1 (k : ℝ) ∧
+        weightAtMost p (uniformDepthProd d r m) _ 1 (lowerWeight : ℝ))
+    (hIndexWeightEq : ∀ j, 1 ≤ j → j ≤ d → F j ∈ weightAtMost p (uniformDepthProd d r m) _ 1 (k : ℝ) ∧
       F j ∈ weightAtMost p (uniformDepthProd d r m) _ (fun x => τ x.1) (γ j)) :
     F d ∈ ArithmeticCore.HeightElimination.relationNullSubmodule p (PrimeFieldClosure p) d r m k τ γ g (d + 1) :=
-  null_chain_induction F hd hk h₀ (fun j hj _ => hStep17 j hj) hdeg
+  null_chain_induction F hd hk h₀ (fun j hj _ => hStepDistLe j hj) hIndexWeightEq
 
 theorem algebraic_step_of_aux_and_split : ArithmeticCore.HeightElimination.nullMembershipStatement := by
   intro s l m κ d r k hC hd hr hl hk p _ hp τ hτ

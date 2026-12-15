@@ -19,7 +19,7 @@ universe u
 
 structure Closed2 extends MeasuredLattice.{0} ℤ where
   C : ∀ (ι : Type) [Fintype ι], Sublattice (toSubmoduleModel.Sub ι)
-  baseLe : ∀ ι [Fintype ι], L ι ≤ C ι
+  closure3 : ∀ ι [Fintype ι], L ι ≤ C ι
   bot_mem' : ∀ ι [Fintype ι], ⊥ ∈ C ι
   mapMem : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ), ∀ S ∈ C ι, S.map t ∈ C κ
   inf_comap : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ), ∀ S ∈ C ι, ∀ T ∈ C κ, S ⊓ T.comap2 t ∈ C ι

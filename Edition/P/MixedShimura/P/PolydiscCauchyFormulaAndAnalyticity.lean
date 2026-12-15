@@ -102,7 +102,7 @@ theorem analyticAt_zero_of_diff_polydisc {n : ℕ} {R : ℝ} (hR : 0 < R) (f : (
   rw [e1, eq_inv_of_mul_eq_one_right e]
   field_simp
 
-theorem analytic_at_of_weak_separate_diff {κ : Type} [Fintype κ] (f : (κ → ℂ) → ℂ) (D : Set (κ → ℂ)) (ho : IsOpen D) (hf : DifferentiableOn ℂ f D) :
+theorem analyticOnNhd_of_differentiableOn3 {κ : Type} [Fintype κ] (f : (κ → ℂ) → ℂ) (D : Set (κ → ℂ)) (ho : IsOpen D) (hf : DifferentiableOn ℂ f D) :
     AnalyticOnNhd ℂ f D := by
   intro x hx
   obtain ⟨R, hR, hb⟩ := Metric.nhds_basis_closedBall.mem_iff.1 (ho.mem_nhds hx)

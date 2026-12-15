@@ -18,13 +18,13 @@ noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates
 open MetricCone
 
-section FurtherProperties
+section PerfectField2
 variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} (p : ℕ) [Fact p.Prime] [CharP K p] [PerfectRing K p]
 open Classical in
 def hDataZ {k : ℕ} (c : Fin k → ℤ) (z : Fin k → M.F) (s : ℤ) : M.F :=
   supportFiberLimit p (Finset.univ.image fun i => ((c i : K) : OnePoint K))
     (fun v => if h : ∃ i, ((c i : K) : OnePoint K) = v then z h.choose else 0) ((s : K) : OnePoint K)
-end FurtherProperties
+end PerfectField2
 
 def sampleDegrees : Fin 3 → ℕ := ![0, 2, 3]
 def upperLevel (η l : ℝ) : ℝ≥0 := (l * (2 - η / 2)).toNNReal
@@ -42,23 +42,23 @@ structure TowerConstants2 (W : ResidueClosureModel p) (n : ℕ) (lam η : ℝ) w
   generator_zero_level : ∀ E, Uniform2 E → G 0 E = 0
   up_symmetric : ∀ j ≤ n, EquivariantPolarFamily (G j)
   G_le_self : ∀ j ≤ n, Le (G j) (G j)
-  G_neg : ∀ j ≤ n, ∀ E, Uniform2 E → G j (fun ω => -E ω) = G j E
-  congrMod : ∀ j ≤ n, ∀ E E', Uniform2 E → Uniform2 E' → (∀ ω, (p : ZMod (p ^ n)) ^ j ∣ E ω - E' ω) → G j E = G j E'
+  G_neg_eq : ∀ j ≤ n, ∀ E, Uniform2 E → G j (fun ω => -E ω) = G j E
+  G_eq_of_congr : ∀ j ≤ n, ∀ E E', Uniform2 E → Uniform2 E' → (∀ ω, (p : ZMod (p ^ n)) ^ j ∣ E ω - E' ω) → G j E = G j E'
   generator_mono : ∀ j ≤ n, Le (G j) (partitionValue W)
-  G_norm_sq_and_moments : ∀ j ≤ n, ∀ E, Uniform2 E → norm2 (G j E) ^ 2 = j * dyadicScale η ∧ HasGaussianMoments (G j E)
+  G_norm_sq_and_gaussian_moments : ∀ j ≤ n, ∀ E, Uniform2 E → norm2 (G j E) ^ 2 = j * dyadicScale η ∧ HasGaussianMoments (G j E)
   equivariant_polar_family_of_weights : ∀ j < n, ∀ α ∈ Set.Icc (0 : ℝ) 1, EquivariantPolarFamily fun E => geodesicPoint α (G j E) (G (j + 1) E)
   weighted_family_le_of_le : ∀ j < n, ∀ α ∈ Set.Icc (0 : ℝ) 1, Le (fun E => geodesicPoint α (G j E) (G (j + 1) E)) (partitionValue W)
   growth_geodesic_moments_and_bounds : ∀ j < n, ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ E, Uniform2 E → HasGaussianMoments (geodesicPoint α (G j E) (G (j + 1) E)) ∧
     norm2 (geodesicPoint α (G j E) (G (j + 1) E)) ^ 2 ≤ (j + 1) * dyadicScale η ∧
     dist (geodesicPoint α (G j E) (G (j + 1) E)) (G (j + 1) E) ^ 2 = (1 - α) ^ 2 * dyadicScale η
-  q_symmetric : ∀ j < n, EquivariantPolarFamily (q j)
+  q_equivariant : ∀ j < n, EquivariantPolarFamily (q j)
   q_le_integrated_column_dimension : ∀ j < n, Le (q j) fun E => upperScaleNN η lam • partitionValue W E
   q_norm_le : ∀ j < n, ∀ E, Uniform2 E → norm2 (q j E) ≤ 2 * lam * √(n + 1)
   prepend_digit_symmetric : ∀ j < n, EquivariantPolarFamily (f j)
-  le_partition2 : ∀ j < n, Le (f j) (partitionValue W)
-  f_norm_sq : ∀ j < n, ∀ E, Uniform2 E → norm2 (f j E) ^ 2 = Real.log p + j * dyadicScale η
-  q_add_smul_G_gaussian : ∀ j < n, ∀ E₁ E₂, Uniform2 (pair2 E₁ E₂) → HasGaussianMoments (q j E₁ ⊞₂ upperScaleNN η lam • G j E₂)
-  hSlopeCongr : ∀ j < n, ∀ E₁ E₂ (s s' : ℤ), Uniform2 (pair2 E₁ E₂) → (p : ℤ) ∣ s - s' →
+  stage_identity : ∀ j < n, Le (f j) (partitionValue W)
+  f_norm_sq_eq : ∀ j < n, ∀ E, Uniform2 E → norm2 (f j E) ^ 2 = Real.log p + j * dyadicScale η
+  q_join_G_gaussian_moments : ∀ j < n, ∀ E₁ E₂, Uniform2 (pair2 E₁ E₂) → HasGaussianMoments (q j E₁ ⊞₂ upperScaleNN η lam • G j E₂)
+  box_line_eq_of_sub_dvd_by_prime2 : ∀ j < n, ∀ E₁ E₂ (s s' : ℤ), Uniform2 (pair2 E₁ E₂) → (p : ℤ) ∣ s - s' →
     q j (linearCombo E₁ E₂ s) ⊞₂ upperScaleNN η lam • G j E₂ = q j (linearCombo E₁ E₂ s') ⊞₂ upperScaleNN η lam • G j E₂
   three_sample_row_interpolation : ∀ j < n, ∀ (r : (SampleDomain → ZMod (p ^ n)) → W.M.F), r = f j ∨ r = G (j + 1) → ∀ E₁ E₂, Uniform2 (pair2 E₁ E₂) →
     let x := fun v : Fin 3 => lam.toNNReal • r (linearCombo E₁ E₂ (sampleDegrees v)) ⊞₂ lam.toNNReal • G j E₂
@@ -66,9 +66,9 @@ structure TowerConstants2 (W : ResidueClosureModel p) (n : ℕ) (lam η : ℝ) w
     InFixedPolar u ∧ cut2 W (upperLevel η lam) u = q j (linearCombo E₁ E₂ 6) ⊞₂ upperScaleNN η lam • G j E₂ ∧
     ∀ {Δ : Type} (Z : SampleDomain → Δ) (y : Fin 3 → W.M.F), Indep (pair2 E₁ E₂) Z → (∀ v, Invariant2 Z (y v)) →
       hDataZ p (fun v => (sampleDegrees v : ℤ)) (fun v => x v ⊞₂ y v) 6 = u ⊞₂ hDataZ p (fun v => (sampleDegrees v : ℤ)) y 6
-  scaledStage : ∀ j < n, ∀ ρ : ℝ≥0, 1 ≤ ρ → ∀ E, Uniform2 E → InFixedPolar (meet2 W lam.toNNReal (fun E' => ρ • q j E') E) ∧
+  scaled_q_bounds : ∀ j < n, ∀ ρ : ℝ≥0, 1 ≤ ρ → ∀ E, Uniform2 E → InFixedPolar (meet2 W lam.toNNReal (fun E' => ρ • q j E') E) ∧
     dist (meet2 W lam.toNNReal (fun E' => ρ • q j E') E) (lam.toNNReal • G (j + 1) E) ^ 2 ≤ lam ^ 2 / ρ
-  hLine : ∀ j < n, ∀ ϱ : ℝ≥0, lam ≤ ϱ → ∀ E E', Uniform2 (pair2 E E') →
+  stabilizerProj_eq_smul_f : ∀ j < n, ∀ ϱ : ℝ≥0, lam ≤ ϱ → ∀ E E', Uniform2 (pair2 E E') →
     stabilizerProj E (lam.toNNReal • partitionValue W (linearCombo E E' p) ⊞₂ ϱ • G j E') = lam.toNNReal • f j E
   row_interpolation_of_alpha_lower : ∀ j < n, ∀ (k : ℕ) (c : Fin k → ℤ) (s : ℤ) (α : ℝ) E₁ E₂, 3 ≤ k →
     Function.Injective (fun i => (c i : ZMod p)) → 2 * Real.exp (dyadicScale η) / k ≤ α → α ≤ 1 → Uniform2 (pair2 E₁ E₂) →
@@ -85,15 +85,15 @@ structure TowerConstants2 (W : ResidueClosureModel p) (n : ℕ) (lam η : ℝ) w
 def TowerConstants2.interpolated {W : ResidueClosureModel p} {n : ℕ} {lam η : ℝ} (T : TowerConstants2 W n lam η) (j : ℕ) (α : ℝ) (E : SampleDomain → ZMod (p ^ n)) :
     W.M.F := geodesicPoint α (T.G j E) (T.G (j + 1) E)
 
-structure ImportedHeightTransferSite (ambient : ResidueClosureModel p) (n : ℕ) (lam η : ℝ) where
+structure ImportedHeightTransferSite (target3 : ResidueClosureModel p) (n : ℕ) (lam η : ℝ) where
   W : ResidueClosureModel p
   [dense : W.IsDense]
-  φ : W.M.toSubmoduleModel.Hom ambient.M.toSubmoduleModel
-  size2 : ∀ S : W.M.Sub Unit, FiniteRankModel.size2 (M := ambient.M) (φ.app Unit S) = FiniteRankModel.size2 S
+  φ : W.M.toSubmoduleModel.Hom target3.M.toSubmoduleModel
+  size2 : ∀ S : W.M.Sub Unit, FiniteRankModel.size2 (M := target3.M) (φ.app Unit S) = FiniteRankModel.size2 S
   pushforward_action : ∀ (g : RenamingGroup) (y : W.M.F), FiniteRankModel.mapFiltration φ size2 (g • y) = g • FiniteRankModel.mapFiltration φ size2 y
-  mapFiltrationEq : ∀ x : PartitionPath CoordSlot, x.IsAdapted2 → FiniteRankModel.mapFiltration φ size2 (W.F x) = ambient.F x
+  pushforward_path : ∀ x : PartitionPath CoordSlot, x.IsAdapted2 → FiniteRankModel.mapFiltration φ size2 (W.F x) = target3.F x
   T : TowerConstants2 W n lam η
 attribute [instance] ImportedHeightTransferSite.dense
-def ImportedHeightTransferSite.shiftIncrement {ambient : ResidueClosureModel p} {n : ℕ} {lam η : ℝ} (S : ImportedHeightTransferSite ambient n lam η) (y : S.W.M.F) : ambient.M.F := FiniteRankModel.mapFiltration S.φ S.size2 y
+def ImportedHeightTransferSite.shiftIncrement {target3 : ResidueClosureModel p} {n : ℕ} {lam η : ℝ} (S : ImportedHeightTransferSite target3 n lam η) (y : S.W.M.F) : target3.M.F := FiniteRankModel.mapFiltration S.φ S.size2 y
 
 end AuxiliaryTheory.PrimeCoordinates

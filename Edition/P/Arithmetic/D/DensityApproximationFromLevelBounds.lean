@@ -99,7 +99,7 @@ theorem conclude_lift_family : densityApproxOfAllLevels := by
   obtain ⟨y, hy, hl⟩ := sizes (K := K) (d := d) (C := 2000) (s := ⟨J, l⟩) (fun p => S p.1 p.2.1 p.2.2 l) h adm
     (fun p => hL p.1 p.2.1 p.2.2 l) hCond ((j : ℕ) + 1) hj z hz₀ hz' L hL2
   have hMonoLe := combined_error_le_geometric (show 1 ≤ t by linarith) hdj
-  obtain ⟨badLocus, hBadCard, hGood⟩ := hl.mono (sigmaPrime := invLogPow ⟨J, l⟩ 5) (e' := invLogPow ⟨J, l⟩ 5) hMonoLe hMonoLe
+  obtain ⟨badLocus, hBadCard, hGood⟩ := hl.mono (largerSigma := invLogPow ⟨J, l⟩ 5) (e' := invLogPow ⟨J, l⟩ 5) hMonoLe hMonoLe
   refine ⟨y, badLocus, hy.fin, hy.mean, hy.range.2 _ (by simp [e_t]), ?_, hy.ht.trans ?_, hBadCard, ?_⟩
   · exact top_le_iff.1 (hy.range.1 ▸ y.anti (by simp [e_t]))
   · have h1 := mul_pow_le_pow_of_sqrt_bound (b := growthParameter n) (show 1 ≤ t by linarith) hdj (by linarith [k₁.trans k₂])

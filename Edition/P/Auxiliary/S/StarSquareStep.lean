@@ -41,7 +41,7 @@ theorem star (D depth4 : Type) [Fintype D] [Fintype depth4] (c : ℕ) {δ : ℝ}
     (card (ResidualIndex D depth4) * (c₁ + 2) + card (ExtendedLabel D depth4 × ExtendedLabel D depth4) + card (TaggedIndex D depth4 × Fin 4) + 22 * c₁ + 7000) hε
   obtain ⟨c', hc'⟩ : ∃ c', c' = 2 * c₂ + 40 + (t + 4) * card (TaggedIndex D depth4) + t + card (ExtendedLabel D depth4) + c := ⟨_, rfl⟩
   refine ⟨c', fun 𝒜 X _ π nR N K B Ψ ok hk ⟨A, ⟨ψ, hψ, hsplit⟩, hA⟩
-    ⟨R, Λ, _, _, cl, n, component2, V, hR, hReflect, hst, hLogDeriv, hK, hΨ⟩ hz hB hnb hAtomCount2 => ?_⟩
+    ⟨R, Λ, _, _, cl, n, component2, V, hR, hReflect, hst, hDep4, hK, hΨ⟩ hz hB hnb hAtomCount2 => ?_⟩
   have hG : 4 * card (TaggedIndex D depth4) ≤ (t + 4) * card (TaggedIndex D depth4) := Nat.mul_le_mul_right _ (by omega)
   have hCombinedConstLe : c₂ * (2 * K + 1) + 40 * (K + 1) ≤ c' * (K + 1) :=
     le_trans (by nlinarith) (Nat.mul_le_mul_right (K + 1) (by omega : 2 * c₂ + 40 ≤ c'))
@@ -55,7 +55,7 @@ theorem star (D depth4 : Type) [Fintype D] [Fintype depth4] (c : ℕ) {δ : ℝ}
   obtain ⟨n', hn'⟩ : ∃ n' : squareCoords D depth4 → X → (R ⊕ ((TaggedIndex D depth4 × X) × Fin 𝒜.z) × (Bool ⊕ Unit) → F) → ℕ,
     n' = fun k o ω => n k o fun r => ω (.inl r) := ⟨_, rfl⟩
   rw [← hn'] at s₁
-  have hComp7 : ∀ k o, IsCheapDecodable 𝒜.Γ c (n' k o) := fun k o => hn' ▸ (hLogDeriv k o).comp _
+  have hComp7 : ∀ k o, IsCheapDecodable 𝒜.Γ c (n' k o) := fun k o => hn' ▸ (hDep4 k o).comp _
   have hK' : ∀ k o ω, n' k o ω ≤ K := fun k o ω => hn' ▸ hK ..
   have hSumSquaresLe : ∀ ω, Good 𝒜.σ₁ (extendedStep component2 (𝒜.P.i₀ + 𝒜.k)) ω → ∑ k, ∑ o, (n' k o ω : ℝ) ^ 2 ≤ Ψ :=
     fun ω hω => hn' ▸ hΨ _ (growth_restrict_inl hω)

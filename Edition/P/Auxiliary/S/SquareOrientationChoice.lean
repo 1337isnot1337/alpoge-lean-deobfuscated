@@ -70,16 +70,16 @@ lemma optimal_cost_le_sum_sq (μ : TaggedIndex D depth4 → rowProfile) (h : ∀
     refine (add_le_add_right (potential_true_le μ) _).trans ?_
     rw [endpointCutWeight, mul_sum, ← sum_add_distrib]
     refine sum_le_sum fun g _ => ?_
-    obtain ⟨J, hFirstCond, hSum8, hCubic⟩ := h g
+    obtain ⟨J, hJBound8, hSum8, hProfileEq⟩ := h g
     have hMuTrueEq : ((μ g).2 true : ℝ) = 8 * quarterMin (μ g).1 - J := by rw [eq_sub_iff_add_eq]; exact_mod_cast hSum8
     have hMinSpec := quarterMin_mul_le (μ g).1
     have hMinLtQuarterMulAdd : min _ _ < quarterMin (μ g).1 * 4 + 4 := Nat.lt_div_mul_add (by omega)
-    simp [crossSideTotal, Fin.sum_univ_five, sd, permuteTaggedIndex, routedValue, hMuTrueEq, hCubic]
+    simp [crossSideTotal, Fin.sum_univ_five, sd, permuteTaggedIndex, routedValue, hMuTrueEq, hProfileEq]
     generalize quarterMin (μ g).1 = c, (μ g).1.1 = a, (μ g).1.2 = b at *
     obtain ⟨w, rfl⟩ : ∃ w, a = c * 4 + w := ⟨a - c * 4, by omega⟩
     obtain ⟨s, rfl⟩ : ∃ w, b = c * 4 + w := ⟨b - c * 4, by omega⟩
     simp only [Nat.add_sub_cancel_left]; push_cast
-    linarith [quadratic_budget_ineq J.cast_nonneg (Nat.cast_le.2 hFirstCond) w.cast_nonneg s.cast_nonneg (by norm_cast; omega)]
+    linarith [quadratic_budget_ineq J.cast_nonneg (Nat.cast_le.2 hJBound8) w.cast_nonneg s.cast_nonneg (by norm_cast; omega)]
   simp only [sum_add_distrib, ← mul_sum, sum_const, card_univ, nsmul_eq_mul] at h2
   have : (0 : ℝ) ≤ card (TaggedIndex D depth4) := by positivity
   linarith [opt_le μ false, opt_le μ true]
@@ -102,8 +102,8 @@ lemma opt_potential_le {δ : ℝ} (hδ : 0 < δ) (μ : TaggedIndex D depth4 → 
         (1 + δ⁻¹) * ∑ g, (f g : ℝ) ^ 2 := by
   obtain ⟨μ', hμ'⟩ : ∃ μ' : TaggedIndex D depth4 → rowProfile, μ' = fun g => trimProfile (μ g) (f g) := ⟨_, rfl⟩
   have h1 := optimal_cost_le_sum_sq μ' fun g => by
-    obtain ⟨J, hFirstCond, hSum8, hCubic⟩ := h g
-    exact ⟨J, by simpa [hμ', trimProfile] using hFirstCond, by simpa [hμ', trimProfile] using hSum8, by simp [hμ', trimProfile, hCubic]⟩
+    obtain ⟨J, hJBound8, hSum8, hProfileEq⟩ := h g
+    exact ⟨J, by simpa [hμ', trimProfile] using hJBound8, by simpa [hμ', trimProfile] using hSum8, by simp [hμ', trimProfile, hProfileEq]⟩
   have h2 : endpointCutWeight μ (opt μ') ≤ (1 + δ) * endpointCutWeight μ' (opt μ') + (1 + δ⁻¹) * (25 * ∑ g, (f g : ℝ) ^ 2) := by
     rw [← (reorient_involutive (opt μ') 2).bijective.sum_comp fun g => (f g : ℝ) ^ 2]
     simp only [endpointCutWeight, mul_sum, ← sum_add_distrib]

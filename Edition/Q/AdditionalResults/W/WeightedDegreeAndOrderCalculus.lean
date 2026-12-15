@@ -149,9 +149,9 @@ theorem eq_zero_of_gradingPoly_eq_zero {P : MvPolynomial σ R} (h : gradingPoly 
 theorem natDegree_gradingPoly {P : MvPolynomial σ R} (hP : P ≠ 0) :
     (gradingPoly w P).natDegree = weightedTotalDegree w P := by
   classical
-  have hNonzero : P.support.Nonempty := by
+  have hSupportNonempty : P.support.Nonempty := by
     rwa [Finset.nonempty_iff_ne_empty, Ne, support_eq_empty]
-  obtain ⟨a, ha, hmax⟩ := Finset.exists_max_image P.support (Finsupp.weight w) hNonzero
+  obtain ⟨a, ha, hmax⟩ := Finset.exists_max_image P.support (Finsupp.weight w) hSupportNonempty
   have htop : weightedTotalDegree w P = Finsupp.weight w a :=
     le_antisymm (Finset.sup_le hmax) (le_weightedTotalDegree w ha)
   apply Polynomial.natDegree_eq_of_le_of_coeff_ne_zero

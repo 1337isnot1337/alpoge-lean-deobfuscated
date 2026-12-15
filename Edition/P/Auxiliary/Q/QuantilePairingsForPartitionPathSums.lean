@@ -26,8 +26,8 @@ theorem IsLimitRelation.chain_of_normal (I : Finset BinaryIndex) (x : Bool → P
     IsGaussianRealizable r (fun j => shift3 (x j)) (fun j => shift3 (x j)) fun j j' => PartitionPath.quantileInner I (x j) (x j') := by
   have hon : ∀ o, IsAdmissible I (x o) := fun o => ⟨hx o, by cases o; exacts [hc.1, hc.2.1]⟩
   obtain ⟨c, ξ, hξ⟩ : ∃ (c : PartitionChain I) (ξ : Bool → Fin c.q → ℝ), ∀ o, c.FrobeniusData (x o) (ξ o) := by
-    obtain ⟨c, ξ, combined, h₀, h₁⟩ := exists_common_chain_thresholds (hon false) (hon true) hc
-    exact ⟨c, Bool.rec ξ combined, Bool.rec h₀ h₁⟩
+    obtain ⟨c, ξ, compositeMap, h₀, h₁⟩ := exists_common_chain_thresholds (hon false) (hon true) hc
+    exact ⟨c, Bool.rec ξ compositeMap, Bool.rec h₀ h₁⟩
   obtain ⟨n, hR, hn⟩ := exists_chain_realizations c
   refine criterion_of_coordinate_model_limits F n c.e c.entropy_drop_pos hn ξ (fun o => (hξ o).nonneg)
     (fun o o' => ((hξ o).quantileInner (hξ o') (hon o) (hon o')).symm) fun b a m => ?_
@@ -46,7 +46,7 @@ theorem IsLimitRelation.add (I I' : Finset BinaryIndex) (x x' : PartitionPath Bi
         0, PartitionPath.quantileInner I' x' x', PartitionPath.quantileInner I' x' x';
         PartitionPath.quantileInner I x x, PartitionPath.quantileInner I' x' x', PartitionPath.quantileInner I x x + PartitionPath.quantileInner I' x' x'] := by
   obtain ⟨c, ξ, -, hξ, -⟩ := exists_common_chain_thresholds hx hx hx.comparable_self
-  obtain ⟨c', combined, -, hCSpec, -⟩ := exists_common_chain_thresholds hx' hx' hx'.comparable_self
+  obtain ⟨c', compositeMap, -, hCSpec, -⟩ := exists_common_chain_thresholds hx' hx' hx'.comparable_self
   obtain ⟨n, hR, hn⟩ := exists_chain_realizations c
   obtain ⟨n', hR', hn'⟩ := exists_chain_realizations c'
   let α : Fin 3 → ℝ := ![1, 0, 1]
@@ -58,7 +58,7 @@ theorem IsLimitRelation.add (I I' : Finset BinaryIndex) (x x' : PartitionPath Bi
     have h0 : ∀ w : PartitionPath BinaryIndex, shift3 w 0 = PartitionPath.topPath := fun w => ite_eq_left le_rfl
     fin_cases o <;> simp [z, α, α', h0, add_zero2, shift_add2]
   refine criterion_of_coordinate_model_limits F (fun j => exists_pow_eval_lower_bound (n j) (n' j)) (exists_pow_eval_lower_bound c.e c'.e) (fun i => ?_) (fun i => ?_)
-    (fun o => exists_pow_eval_lower_bound (α o • ξ) (α' o • combined)) (fun o i => ?_) (fun o o' => ?_) fun b a m => ?_
+    (fun o => exists_pow_eval_lower_bound (α o • ξ) (α' o • compositeMap)) (fun o i => ?_) (fun o o' => ?_) fun b a m => ?_
   · obtain ⟨p | p, rfl⟩ := finSumFinEquiv.surjective i <;> rw [append_apply_fin_sum_equiv]
     exacts [c.entropy_drop_pos p, c'.entropy_drop_pos p]
   · obtain ⟨p | p, rfl⟩ := finSumFinEquiv.surjective i <;> simp only [append_apply_fin_sum_equiv]
@@ -78,7 +78,7 @@ theorem IsLimitRelation.add (I I' : Finset BinaryIndex) (x x' : PartitionPath Bi
   obtain ⟨R⟩ := hR j hj.1
   obtain ⟨R'⟩ := hR' j hj.2
   have target_matches : ∀ o (y : ℝ≥0), ∃ e, MutuallyComparable ((canonicalConfig I j (z o y).1).mul (canonicalConfig I' j (z o y).2)) e ∧
-      MutuallyComparable e ((productConfig (exists_pow_eval_lower_bound (n j) (n' j)) j ((y : ℝ) • exists_pow_eval_lower_bound (α o • ξ) (α' o • combined))).comap2
+      MutuallyComparable e ((productConfig (exists_pow_eval_lower_bound (n j) (n' j)) j ((y : ℝ) • exists_pow_eval_lower_bound (α o • ξ) (α' o • compositeMap))).comap2
         ((R.e.prodCongr R'.e).trans (appendCoordinatesEquiv (n j) (n' j)))) := fun o y => by
     rw [smul_append, smul_smul, smul_smul]
     exact R.exists_product_comparison_bridge R' (hξ.shift3 (mul_nonneg y.2 (hα o).1)) (hCSpec.shift3 (mul_nonneg y.2 (hα o).2))

@@ -43,11 +43,11 @@ theorem read_inf_eq (hS : B ≤ S) (hS' : S ≤ A) (hT : B ≤ T) (hT' : T ≤ A
     (by rwa [SubmoduleModel.Sub.pow_unit])
 
 theorem val_read_eq_rel (hS : B ≤ S) (hS' : S ≤ A) : val (W.read Unit S) = (M.rel S B).toReal := by
-  have bot : W.read Unit B = ⊥ := by simpa only [SubmoduleModel.Sub.pow_unit] using W.read_bot Unit
+  have bot : W.read Unit B = ⊥ := by simpa only [SubmoduleModel.Sub.pow_unit] using W.read_pow_bot Unit
   rw [FiniteRankModel.val_eq_dim, FiniteRankModel.size2, ← bot, rel_read_eq W hS hS' le_rfl (hS.trans hS')]
 
 theorem mass_eq_rel (h : B ≤ A) : mass2 (W.N.Sub Unit) = (M.rel A B).toReal := by
-  have top : W.read Unit A = ⊤ := by simpa only [SubmoduleModel.Sub.pow_unit] using W.read_top Unit
+  have top : W.read Unit A = ⊤ := by simpa only [SubmoduleModel.Sub.pow_unit] using W.read_pow_top Unit
   rw [mass2, ← top, val_read_eq_rel W h le_rfl]
 
 theorem le_of_read_le (hS : B ≤ S) (hS' : S ≤ A) (hT : B ≤ T) (hT' : T ≤ A)
@@ -168,7 +168,7 @@ private theorem read_coordinate_eq_iInf_left (e : E) (b : ℝ) :
   refine le_antisymm (le_iInf₂ fun b' hb => read_coordinate_antitone W e (le_of_lt hb)) ?_
   obtain ⟨S, hS, hS', eq⟩ := W.surj Unit (⨅ b' ∈ Iio b, W.read Unit (ρ.coordinateSubmodule e b' ⟨0, 0⟩))
   rw [SubmoduleModel.Sub.pow_unit] at hS hS'
-  refine eq ▸ (W.read Unit).mono ((ρ.isGLB_ray_cut_of_smaller_slopes h.stackedShiftMatrix _ _ _ _).2 ?_)
+  refine eq ▸ (W.read Unit).mono ((ρ.isGLB_ray_cut_of_smaller_slopes h.symmetry2 _ _ _ _).2 ?_)
   rintro _ ⟨b', hb, rfl⟩
   exact le_of_read_le W hS hS' (base_le_coordinate ρ e b' ⟨0, 0⟩) (coordinate_le_const_sup_base ρ _ _ _) (eq ▸ iInf₂_le b' hb)
 
@@ -217,8 +217,8 @@ theorem is_filtration_read_coordinate (e : E) : IsFiltration fun b => W.read Uni
   left := read_coordinate_eq_iInf_left h W e
   top := iSup_read_coordinate_eq_top h W e
   bot := iInf_read_coordinate_eq_bot h W e
-  valid3 := by simpa only [val_read_coordinate_eq_tail] using integrableOn_mul_tail_pos h e
-  massEq := by simpa only [val_read_coordinate_eq_tail, unit_interval_mass_eq_one h] using integrableOn_mul_one_sub_tail_neg h e
+  lowerIntegrable := by simpa only [val_read_coordinate_eq_tail] using integrableOn_mul_tail_pos h e
+  upperIntegrable := by simpa only [val_read_coordinate_eq_tail, unit_interval_mass_eq_one h] using integrableOn_mul_one_sub_tail_neg h e
 
 def importedProjectiveLevelBound (e : E) : Filtration2 (W.N.Sub Unit) := Filtration2.of_dist_le2 _ (is_filtration_read_coordinate h W e)
 

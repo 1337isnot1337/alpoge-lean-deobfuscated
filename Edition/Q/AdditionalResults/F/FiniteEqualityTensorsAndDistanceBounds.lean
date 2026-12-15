@@ -205,23 +205,23 @@ theorem exists_uniform_weighted_dist_bound (m v : ℕ) (hWitness : v ≤ m) : �
     fun s t => indicator2 (t = s.2 ::ₛ s.1)
   have t2 := h.eval_low_rank_bound hl.le hY.le r2 0 3 2 1 5 (fun s t => indicator2 (s.1 = s.2 ::ₛ t))
     fun s t => indicator2 (s.1 = s.2 ::ₛ t) * -(s.1.1.count s.2 : K)
-  have hEstimate13 := (h.sub2 (S := fourCoordinateTensor 0 1 2 3 fun x y z w => ∑ t : Sym Y i, indicator2 (x = w ::ₛ t) *
+  have hSymSumAux := (h.sub2 (S := fourCoordinateTensor 0 1 2 3 fun x y z w => ∑ t : Sym Y i, indicator2 (x = w ::ₛ t) *
     (indicator2 (z = y ::ₛ t) * -(z.1.count y : K))) (fun _ s => (s.1, s.2.2.2, s.2.2.1, s.2.1))
     fun _ => by rfl).trans t2
   have lo := mul_le_mul (h.two_rpow_le_triple_eq hl.ge 0 2 2) (h.two_rpow_le_triple_eq hY.ge 1 3 3) (by positivity) (h.nonneg2 _)
   rw [← h.mul', ← Real.rpow_add two_pos] at lo
   have := le_of_two_rpow_le_two_rpow (lo.trans (le_trans (h.sub2 (fun _ s => (s.1, s.2, s.1, s.2)) fun x => ?_)
     (h.add_le_two_rpow_equalityExponent _ _ (t1.trans (Real.rpow_le_rpow_of_exponent_le one_le_two (le_max_left ..)))
-    (hEstimate13.trans (Real.rpow_le_rpow_of_exponent_le one_le_two (le_max_right ..))))))
+    (hSymSumAux.trans (Real.rpow_le_rpow_of_exponent_le one_le_two (le_max_right ..))))))
   · have g1 := h.equalityExponent_insert_le (Q := {0, 1}) (a := 0) (by simp) 2
     have g2 := h.equalityExponent_insert_le (Q := {2, 0, 1}) (a := 0) (by simp) 3
-    have hComp10 := h.equalityExponent_insert_le (Q := {3, 2, 0, 1}) (a := 0) (by simp) 4
-    have hComp11 := h.equalityExponent_insert_le (Q := {4, 3, 2, 0, 1}) (a := 0) (by simp) 5
+    have hFinsetAux := h.equalityExponent_insert_le (Q := {3, 2, 0, 1}) (a := 0) (by simp) 4
+    have hFiveAtZero := h.equalityExponent_insert_le (Q := {4, 3, 2, 0, 1}) (a := 0) (by simp) 5
     rw [equalityExponent_pair] at g1
-    rw [show ({5, 4, 3, 2, 0, 1} : Finset (Fin 6)) = univ by decide] at hComp11
+    rw [show ({5, 4, 3, 2, 0, 1} : Finset (Fin 6)) = univ by decide] at hFiveAtZero
     change l * d ψ 0 2 + m * d ψ 1 3 ≤ _ at this
     simp only [h.d_self] at this
-    simp only [eq, Matrix.cons_val, d_comm c, d_comm e b'] at this g1 g2 hComp10 hComp11
+    simp only [eq, Matrix.cons_val, d_comm c, d_comm e b'] at this g1 g2 hFinsetAux hFiveAtZero
     refine this.trans (add_le_add (by linarith) (max_le_max (le_of_eq ?_) (le_of_eq ?_))) <;>
       push_cast <;> ring
   · simp only [tensor2, wittVariables, fourCoordinateTensor, Pi.add_apply, and_self, mul_assoc, sum_indicator_eq_mul]

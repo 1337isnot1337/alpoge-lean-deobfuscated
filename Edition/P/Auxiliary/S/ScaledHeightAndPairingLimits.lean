@@ -41,7 +41,7 @@ theorem eventually_le_of_isBigO_rpow (h : f =O[(R.U : Filter ℕ)] fun i => R.J 
   norm_num
 
 theorem eventually_lam_sq_le_J_rpow : ∀ᶠ i in (R.U : Filter ℕ), (S.lam i : ℝ) ^ 2 ≤ R.J i := by
-  filter_upwards [R.hU S.eventually_lam_le, FiltrationApproximation.eventually_one_le_J R] with i hi hIndexJ
+  filter_upwards [R.hU S.eventualGrowthBound, FiltrationApproximation.eventually_one_le_J R] with i hi hIndexJ
   refine (pow_le_pow_left₀ (Nat.cast_nonneg _) hi 2).trans ?_
   rw [← Real.rpow_natCast, ← Real.rpow_mul (by linarith)]
   exact (Real.rpow_le_rpow_of_exponent_le hIndexJ (by norm_num)).trans_eq (Real.rpow_one _)
@@ -61,14 +61,14 @@ variable {S} {P : ℕ → ℕ} {ℓ : ℕ → Nat.Primes} {x z : S.X} {y y' : �
 theorem tendsto_pairing2 (hP : (Place2.fin P).withinBounds R) (hℓ : ∀ᶠ i in (R.U : Filter ℕ), P i = ℓ i) (hy : S.DegreeCompatible y x.1) {n}
     (hn : S.IsBoundedVolumeZeroFamily P n) : Tendsto (fun i => (S.A.pl (ℓ i)).b (y i) (n i (ℓ i)) / (S.lam i : ℝ) ^ 2) (R.U : Filter ℕ)
       (𝓝 ((S.stageFactor (.fin P)).busemannSlope x (S.point2 P n))) := by
-  refine ((S.finite_stage_factor_spec hP).tendstoSpec x y n hy hn).congr' (hℓ.mono fun i hi => ?_)
+  refine ((S.finite_stage_factor_spec hP).weighted_sum_tendsto x y n hy hn).congr' (hℓ.mono fun i hi => ?_)
   have log : Real.log (ℓ i) ≠ 0 := (Real.log_pos (by exact_mod_cast (ℓ i).2.one_lt)).ne'
   simp only [hi, FinitePlace2.primeSupport_prime, Finset.sum_singleton, mul_div_mul_left _ _ log]
 
 theorem tendsto_pairing_proj_div_lam_sq (hP : (Place2.fin P).withinBounds R) (hℓ : ∀ᶠ i in (R.U : Filter ℕ), P i = ℓ i) (hy : S.DegreeCompatible y x.1)
     (hy' : S.DegreeCompatible y' z.1) : Tendsto (fun i => (S.A.pl (ℓ i)).b (y i) ((S.A.pl (ℓ i)).nu2 (y' i)) / (S.lam i : ℝ) ^ 2)
       (R.U : Filter ℕ) (𝓝 ((S.stageFactor (.fin P)).busemannSlope x ((S.stageFactor (.fin P)).ν z))) := by
-  obtain ⟨witness, e⟩ := (S.finite_stage_factor_spec hP).factorizationSpec z y' hy'
+  obtain ⟨witness, e⟩ := (S.finite_stage_factor_spec hP).nu_family_spec z y' hy'
   rw [e]
   refine (tendsto_pairing2 hP hℓ hy witness).congr' (hℓ.mono fun i hi => ?_)
   simp only [hi, (ℓ i).2.factorization_self, Nat.cast_one, one_smul]

@@ -43,7 +43,7 @@ theorem pointInTranslatedSpan : evalVanishingMembership := by
     have hk : E z - s ∈ dualWeightGE p dep (PrimeFieldClosure2 p) 1 N := by
       rw [← hD.ker N hT, LinearMap.mem_ker, map_sub, hs', sub_self]
     simpa using Submodule.add_mem_sup hs hk
-  simp only [hS, Submodule.map_iSup, hD.hMoveBound N hT]
+  simp only [hS, Submodule.map_iSup, hD.projMap2 N hT]
   set b := ⨆ w ∈ ws, truncatedAnnihilator p dep (PrimeFieldClosure2 p) N (translatedWeightAbove dep (PrimeFieldClosure2 p) (integerWittPoint p (PrimeFieldClosure2 p) w) (indicatorWeight2 T) x)
   rw [← Subspace.dualCoannihilator_dualAnnihilator_eq (W := b), Submodule.mem_dualAnnihilator]
   intro v hWitness
@@ -64,7 +64,7 @@ theorem pointInTranslatedSpan : evalVanishingMembership := by
     change dualIndexWeight p (indicatorWeight2 Finset.univ) 0 ≤ 0
     rw [dualIndexWeight, map_zero]
   have hMemProjectedMap := Submodule.mem_map_of_mem (f := π N) hEzMemMap
-  rw [hD.hMoveBound N hT, truncatedAnnihilator, Submodule.mem_dualAnnihilator] at hMemProjectedMap
+  rw [hD.projMap2 N hT, truncatedAnnihilator, Submodule.mem_dualAnnihilator] at hMemProjectedMap
   exact hMemProjectedMap v (translated_weight_pos_of_ev_zero (hz v.1 v.2 hw))
 
 end ArithmeticCore.PrimeBounds

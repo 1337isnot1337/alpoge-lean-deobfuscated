@@ -35,11 +35,11 @@ theorem natDegree_wronskian_add_two_le {f g : k[X]} (hW : wronskian f g ≠ 0) :
   have hc0 : c ≠ 0 := div_ne_zero (leadingCoeff_ne_zero.2 hg0) hl
   rw [← wronskian_sub_const_mul f g c] at hW ⊢
   have hNonzero : g - C c * f ≠ 0 := fun e => hW (by simp [e])
-  have hdeg : (g - C c * f).degree < g.degree := by
+  have hIndexWeightEq : (g - C c * f).degree < g.degree := by
     refine degree_sub_lt_left ?_ hg0 ?_
     · rw [degree_C_mul hc0, degree_eq_natDegree hfNe, degree_eq_natDegree hg0, hfg]
     · rw [leadingCoeff_mul, leadingCoeff_C, hc, div_mul_cancel₀ _ hl]
-  have h₁ := natDegree_lt_natDegree hNonzero hdeg
+  have h₁ := natDegree_lt_natDegree hNonzero hIndexWeightEq
   have h₂ := natDegree_wronskian_lt_add hW
   omega
 
@@ -67,7 +67,7 @@ theorem target_order_le_wronskian_order_add_one {f g : k[X]} (hW : wronskian f g
 
 theorem sum_target_order_add_two_le {f g : k[X]} (hW : wronskian f g ≠ 0) (N : Finset (OnePoint k)) :
     ∑ v ∈ N, projectiveVanishingOrder v (pairDegree f g) (targetPolynomial v f g) + 2 ≤ 2 * pairDegree f g + N.card := by
-  have hdeg := natDegree_wronskian_add_two_le hW
+  have hIndexWeightEq := natDegree_wronskian_add_two_le hW
   have h₁ := sum_projectiveVanishingOrder_le hW (D := 2 * pairDegree f g - 2) (by omega) N
   have h₂ := Finset.sum_le_sum fun v (_ : v ∈ N) => target_order_le_wronskian_order_add_one hW v
   rw [Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul, mul_one] at h₂
@@ -79,7 +79,7 @@ theorem eq_mul_X_of_three_fixed_targets {f g : k[X]} (hD : pairDegree f g = 1) {
   have hq : g - f * X ≠ 0 := sub_ne_zero.2 hNonzero
   have hf := natDegree_left_le_pairDegree f g
   have hg := natDegree_right_le_pairDegree f g
-  have hdeg : (g - f * X).natDegree ≤ max g.natDegree (f.natDegree + 1) :=
+  have hIndexWeightEq : (g - f * X).natDegree ≤ max g.natDegree (f.natDegree + 1) :=
     (natDegree_sub_le _ _).trans (max_le_max le_rfl (natDegree_mul_le.trans (by simp)))
   have h₁ := sum_projectiveVanishingOrder_le hq (D := 2) (by omega) N
   have h₂ : ∀ v ∈ N, 1 ≤ projectiveVanishingOrder v 2 (g - f * X) := by

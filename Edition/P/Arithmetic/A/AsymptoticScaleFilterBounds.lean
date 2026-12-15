@@ -21,8 +21,8 @@ class logT where
   al : ℕ
   be : ℕ
   t : ℝ
-  hAlGe : m + 4 ≤ al
-  hBeGe : 530 ≤ be
+  m_add_four_le_al : m + 4 ≤ al
+  be_lower_bound : 530 ≤ be
 def logT.T [K : logT] : ℝ := 10 ^ 6 * ((K.m : ℝ) + 1) ^ 3
 def encoding_of_combined_input [K : logT] (_s : Sc) : ℝ := K.t
 def etaOfScale [logT] (s : Sc) : ℝ := (ArithmeticCore.Scales.encoding_of_combined_input s)⁻¹ ^ 2
@@ -40,7 +40,7 @@ theorem le_T_of_le_mul {x : ℝ} (h : x ≤ 10 ^ 6 * ((K.m : ℝ) + 1)) : x ≤ 
   h.trans (mul_le_mul_of_nonneg_left (le_self_pow₀ one_le_m_add_one (by norm_num)) (by norm_num))
 theorem le_T_of_le_million {x : ℝ} (h : x ≤ 10 ^ 6) : x ≤ logT.T := le_T_of_le_mul (by linarith [one_le_m_add_one (K := K)])
 
-theorem affineLineGrading {p : Prop} (h : K.m + 4 ≤ K.al → 530 ≤ K.be → p) : p := h K.hAlGe K.hBeGe
+theorem affineLineGrading {p : Prop} (h : K.m + 4 ≤ K.al → 530 ≤ K.be → p) : p := h K.m_add_four_le_al K.be_lower_bound
 
 section Sites
 variable (x : ℝ) [hx : Control x]
@@ -124,7 +124,7 @@ theorem eventually_invPowers_pos_antitone : ∀ᶠ s : Sc in scaleFilter, (∀ a
   · exact pow_le_pow_of_le_one (by positivity) (inv_le_one_of_one_le₀ hl) hab
 theorem eventually_size_and_log_bounds (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀) [Control (n : ℝ)] : ∀ᶠ s : Sc in scaleFilter, 20 ≤ s.logSizeBound n C₀ ∧
     s.logSizeBound n C₀ ≤ ((n + 4) * C₀ + 21) * (ArithmeticCore.Scales.encoding_of_combined_input s) ∧ (2 * s.J ^ C₀) ^ (n + 3) * s.J ^ 20 ≤ s.base_proof n C₀ := by
-  filter_upwards [eventually_le_J 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)), eventually_two_pow_le_J n, eventually_log_J_le, eventually_le_J 3 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s h2 hn hLogNormBound2 h3
+  filter_upwards [eventually_le_J 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)), eventually_two_pow_le_J n, eventually_log_J_le, eventually_le_J 3 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s h2 hn hScaleCondition2 h3
   set N := (n + 4) * C₀ + 20 with hN
   have hIndexJ : 0 < s.J := by linarith
   have hOneLeJPow : 1 ≤ s.J ^ N := one_le_pow₀ (by linarith)
@@ -142,7 +142,7 @@ theorem eventually_size_and_log_bounds (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀) [
       _ ≤ s.logSizeBound n C₀ := Real.log_le_log (by positivity) hJPowLeBase
   · calc s.logSizeBound n C₀ ≤ Real.log (s.J ^ (N + 1)) := Real.log_le_log (by linarith) hBaseLeJPowSucc
       _ = ((n + 4) * C₀ + 21) * Real.log s.J := by rw [Real.log_pow, hN]; push_cast; ring
-      _ ≤ ((n + 4) * C₀ + 21) * (ArithmeticCore.Scales.encoding_of_combined_input s) := mul_le_mul_of_nonneg_left hLogNormBound2 (by positivity)
+      _ ≤ ((n + 4) * C₀ + 21) * (ArithmeticCore.Scales.encoding_of_combined_input s) := mul_le_mul_of_nonneg_left hScaleCondition2 (by positivity)
   · have hC : (2 : ℝ) ^ (n + 3) ≤ s.J ^ C₀ := hn.trans (le_self_pow₀ (by linarith) (by omega))
     calc (2 * s.J ^ C₀) ^ (n + 3) * s.J ^ 20 = 2 ^ (n + 3) * ((s.J ^ C₀) ^ (n + 3) * s.J ^ 20) := by ring
       _ ≤ s.J ^ C₀ * ((s.J ^ C₀) ^ (n + 3) * s.J ^ 20) := by gcongr

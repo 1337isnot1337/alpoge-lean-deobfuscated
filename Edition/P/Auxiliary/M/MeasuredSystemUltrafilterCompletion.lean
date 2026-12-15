@@ -70,7 +70,7 @@ theorem isMeasuredSystem_pullback : IsMeasuredSystem M fun {ι} _ A B => Q.rel (
   rel_eq_zero_of_le h := Q.rel_eq_zero_of_le (φ.mono h)
   rel_refl A B := by rw [φ.app_inf, Q.rel_refl]
   rel_add h h' := Q.rel_add (φ.mono h) (φ.mono h')
-  rel_map t A B := by rw [φ.app_sup, φ.mapCompat, φ.comapComm, Q.rel_map]
+  rel_map t A B := by rw [φ.app_sup, φ.mapComm, φ.comapComm, Q.rel_map]
 
 def isUltraproductFiltration (X : Q.toSubmoduleModel.Sub ι) : Prop := ∃ A : ℕ → M.Sub ι, Tendsto (fun n => φ.app ι (A n)) atTop (𝓝 X)
 
@@ -94,8 +94,8 @@ theorem isSubmoduleSystem_imageClosure : IsSubmoduleSystem R Q.W (imageClosureFa
   map_mem t _ := fun ⟨hX, h⟩ => by
     obtain ⟨A, hA⟩ := h
     exact (mem_imageClosureFamily_iff (X := Sub.map t ⟨_, hX⟩)).2
-      ⟨fun n => (A n).map t, by simpa only [φ.mapCompat] using tendsto_map2 t hA⟩
-  comap_mem t _ := fun ⟨hX, h⟩ => by
+      ⟨fun n => (A n).map t, by simpa only [φ.mapComm] using tendsto_map2 t hA⟩
+  closedUnderReindexing t _ := fun ⟨hX, h⟩ => by
     obtain ⟨A, hA⟩ := h
     exact (mem_imageClosureFamily_iff (X := Sub.comap2 t ⟨_, hX⟩)).2
       ⟨fun n => (A n).comap2 t, by simpa only [φ.comapComm] using tendsto_comap2 t hA⟩
@@ -109,7 +109,7 @@ def imageClosureInclusion : (imageClosureSystem φ).Hom Q.toSubmoduleModel where
       map_inf' _ _ := rfl
       map_top' := rfl
       map_bot' := rfl }
-  mapCompat _ _ := rfl
+  mapComm _ _ := rfl
   comapComm _ _ := rfl
 
 def toImageClosure : M.Hom (imageClosureSystem φ) where
@@ -119,7 +119,7 @@ def toImageClosure : M.Hom (imageClosureSystem φ) where
       map_inf' A B := Subtype.ext (congrArg Subtype.val (φ.app_inf A B) :)
       map_top' := Subtype.ext (congrArg Subtype.val (φ.app_top (ι := ι)) :)
       map_bot' := Subtype.ext (congrArg Subtype.val (φ.app_bot (ι := ι)) :) }
-  mapCompat t A := Subtype.ext (congrArg Subtype.val (φ.mapCompat t A) :)
+  mapComm t A := Subtype.ext (congrArg Subtype.val (φ.mapComm t A) :)
   comapComm t A := Subtype.ext (congrArg Subtype.val (φ.comapComm t A) :)
 
 def measuredImageClosure : MeasuredSystem.{u} R := .of_dist_le2 (imageClosureSystem φ) _ (isMeasuredSystem_pullback (imageClosureInclusion φ))

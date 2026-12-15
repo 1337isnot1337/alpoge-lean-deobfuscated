@@ -16,7 +16,7 @@ private lemma radical_mul_of_coprime {x y : ℕ} (h : x.Coprime y) :
   unfold StatementData.abcRadical
   rw [h.primeFactors_mul, Finset.prod_union h.disjoint_primeFactors]
 
-private lemma radical_pos2 (x : ℕ) : 0 < StatementData.abcRadical x :=
+private lemma abcRadical_pos (x : ℕ) : 0 < StatementData.abcRadical x :=
   Finset.prod_pos fun _ hp => (Nat.prime_of_mem_primeFactors hp).pos
 
 private lemma integerLogHeight_of_pos {x : ℕ} (hx : 0 < x) : ArithmeticCore.integerLogHeight (x : ℤ) = Real.log x := by
@@ -45,8 +45,8 @@ private lemma factor_log_sum_le {r x w : ℕ} {u : Fin r → ℕ} (hx : 0 < x)
   have : 0 ≤ Real.log w := Real.log_nonneg (by exact_mod_cast hw)
   linarith
 
-theorem point_and_weights : PointAndWeightsReduction := by
-  intro hS j r m D N κ k a b c hj hr hDN hKappa hk ha hab hcop habc hc hCAux
+theorem point_and_weights_of_coprime_powers : PointAndWeightsOfCoprimePowers := by
+  intro hS j r m D N κ k a b c hj hr hDN hDegreeBalance hk ha hab hcop habc hc hSmallRadical
   let x : Fin 3 → ℕ := ![a, b, c]
   have hx0 : x 0 = a := rfl
   have hx1 : x 1 = b := rfl
@@ -62,7 +62,7 @@ theorem point_and_weights : PointAndWeightsReduction := by
     intro v v' hvv'
     fin_cases v <;> fin_cases v' <;> simp [x] at hvv' ⊢ <;>
       first | exact hcop | exact hcop.symm | exact hac | exact hac.symm | exact hbc | exact hbc.symm
-  choose W U hWU hAvoid2 hNormBound5 using fun v => hS (x v) r (hxpos v) hr
+  choose W U hWU hFactorsPairwiseCoprime hFactorLogLowerBound using fun v => hS (x v) r (hxpos v) hr
   have hUDvdX : ∀ v e, U v e ∣ x v := fun v e => by
     rw [hWU v]
     exact Dvd.dvd.mul_left ((dvd_pow_self (U v e) (Nat.succ_ne_zero _)).trans
@@ -102,11 +102,11 @@ theorem point_and_weights : PointAndWeightsReduction := by
       rw [div_le_iff₀ hFourLogCPos]; linarith [(hLogPointBounds (.inl i)).2]
     · simp only [τ, Sum.elim_inr]
       exact ⟨by norm_num, by linarith [(hLogPointBounds (.inr l)).2], le_rfl⟩
-  have hEvalEqX : ∀ v, eval (fun l => (point l : ℤ)) (tripleForm r v) = x v := by
+  have hTripleFormEval : ∀ v, eval (fun l => (point l : ℤ)) (tripleForm r v) = x v := by
     intro v; fin_cases v <;> simp [tripleForm, point, x, ← habc]
   refine ⟨fun l => (point l : ℤ), τ, rfl, rfl, hτ, ?_, ?_⟩
   · intro v
-    rw [relationPoly, map_sub, hEvalEqX v, hWU v]
+    rw [relationPoly, map_sub, hTripleFormEval v, hWU v]
     simp [point]
   intro s hs
   obtain rfl | rfl : s = 0 ∨ s = 1 := by omega
@@ -131,16 +131,16 @@ theorem point_and_weights : PointAndWeightsReduction := by
         exact ⟨Nat.zero_le _, one_pos, by simpa [ArithmeticCore.integerLogHeight] using hLogCPos.le⟩
     · rintro (⟨v, e⟩ | i) (⟨v', e'⟩ | i') hff'
       · rw [hp0, hp0, Nat.isCoprime_iff_coprime]
-        by_cases hWitness : v = v'
-        · subst hWitness
-          exact hAvoid2 v fun h => hff' (by rw [h])
+        by_cases hSameComponent : v = v'
+        · subst hSameComponent
+          exact hFactorsPairwiseCoprime v fun h => hff' (by rw [h])
         · exact Nat.Coprime.coprime_dvd_right (hUDvdX v' e')
-            (Nat.Coprime.coprime_dvd_left (hUDvdX v e) (hPairwiseCoprime hWitness))
+            (Nat.Coprime.coprime_dvd_left (hUDvdX v e) (hPairwiseCoprime hSameComponent))
       · rw [hStageZeroRightEval]; exact isCoprime_one_right
       · rw [hStageZeroRightEval]; exact isCoprime_one_left
       · rw [hStageZeroRightEval]; exact isCoprime_one_left
     · show 0 ≤ (τ (.inl 0) + τ (.inl 1)) * D + ((N : ℝ) - 2 * D) / 4
-      have hTwoDLeN : (2 * D : ℝ) ≤ N := by exact_mod_cast hDN
+      have hTwoDLeNReal : (2 * D : ℝ) ≤ N := by exact_mod_cast hDN
       exact add_nonneg (mul_nonneg (add_nonneg (hτ _).1 (hτ _).1) (Nat.cast_nonneg _))
         (div_nonneg (by linarith) (by norm_num))
     · show (Real.log (a : ℕ) / (4 * Real.log c) + Real.log (b : ℕ) / (4 * Real.log c)) * D
@@ -179,7 +179,7 @@ theorem point_and_weights : PointAndWeightsReduction := by
       have hLogRadicalProd : Real.log (StatementData.abcRadical (a * b * c)) = Real.log (StatementData.abcRadical a) + Real.log
           (StatementData.abcRadical b)
           + Real.log (StatementData.abcRadical c) := by
-        have h := fun y => (Nat.cast_pos.mpr (radical_pos2 y) : (0 : ℝ) < StatementData.abcRadical y)
+        have h := fun y => (Nat.cast_pos.mpr (abcRadical_pos y) : (0 : ℝ) < StatementData.abcRadical y)
         rw [radical_mul_of_coprime (Nat.Coprime.mul_right hac.symm hbc.symm).symm,
             radical_mul_of_coprime hcop]
         push_cast
@@ -187,7 +187,7 @@ theorem point_and_weights : PointAndWeightsReduction := by
       have hS1 : (1 - 2 / (r : ℝ)) * (Real.log a + Real.log b + Real.log c) - Real.log
           (StatementData.abcRadical (a * b * c))
           ≤ ∑ v, ∑ e : Fin r, ((e : ℕ) : ℝ) * Real.log (U v e) := by
-        have := Finset.sum_le_sum fun v (_ : v ∈ Finset.univ) => hNormBound5 v
+        have := Finset.sum_le_sum fun v (_ : v ∈ Finset.univ) => hFactorLogLowerBound v
         rw [hLogRadicalProd]
         simp only [Fin.sum_univ_three, hx0, hx1, hx2] at this ⊢
         linarith
@@ -202,7 +202,7 @@ theorem point_and_weights : PointAndWeightsReduction := by
       have hr0 : (0 : ℝ) < r := by exact_mod_cast hr
       have hParameterSumLe : ((N : ℝ) + 12 * ((m : ℝ) + 1) ^ 2 + 1) *
           (j * r) + 6 * j * D ≤ r * D + 2 * D * (j * r) := by
-        exact_mod_cast hKappa
+        exact_mod_cast hDegreeBalance
       have e1 : ((N : ℝ) + 12 * ((m : ℝ) + 1) ^ 2 + 1 + 6 * D / r) * (j * r)
           = ((N : ℝ) + 12 * ((m : ℝ) + 1) ^ 2 + 1) * (j * r) + 6 * j * D := by
         field_simp
@@ -213,11 +213,11 @@ theorem point_and_weights : PointAndWeightsReduction := by
       have hD0 : (0 : ℝ) ≤ D := Nat.cast_nonneg D
       have hSuccSqNonneg : (0 : ℝ) ≤ ((m : ℝ) + 1) ^ 2 := by positivity
       have p1 := mul_le_mul_of_nonneg_left hS1 hD0
-      have p2 := mul_le_mul_of_nonneg_left hCAux hD0
+      have p2 := mul_le_mul_of_nonneg_left hSmallRadical hD0
       have hSqMulSLe := mul_le_mul_of_nonneg_left hS2 hSuccSqNonneg
       have hSqMulLogSumLe := mul_le_mul_of_nonneg_left (add_le_add hla.2 hlb.2) hSuccSqNonneg
       have hRatioMulLogSumLe := mul_le_mul_of_nonneg_left (add_le_add hla.2 hlb.2) (div_nonneg hD0 hr0.le)
-      have hScaledGLe := mul_le_mul_of_nonneg_left hG hLogCPos.le
+      have hBalanceMulLogC := mul_le_mul_of_nonneg_left hG hLogCPos.le
       have hFourLogCDivKLe : 4 * (Real.log c * (k : ℝ)⁻¹) ≤ Real.log c := calc
         4 * (Real.log c * (k : ℝ)⁻¹) ≤ k * (Real.log c * (k : ℝ)⁻¹) :=
           mul_le_mul_of_nonneg_right hFourLeK (mul_nonneg hLogCPos.le (inv_nonneg.mpr (Nat.cast_nonneg _)))
@@ -228,11 +228,11 @@ theorem point_and_weights : PointAndWeightsReduction := by
               (Real.log c * (k : ℝ)⁻¹) := by
         field_simp
       rw [eL]
-      simp only [div_eq_mul_inv] at p1 p2 hRatioMulLogSumLe hScaledGLe
-      linarith [p1, p2, hSqMulSLe, hSqMulLogSumLe, hRatioMulLogSumLe, hScaledGLe, hFourLogCDivKLe]
+      simp only [div_eq_mul_inv] at p1 p2 hRatioMulLogSumLe hBalanceMulLogC
+      linarith [p1, p2, hSqMulSLe, hSqMulLogSumLe, hRatioMulLogSumLe, hBalanceMulLogC, hFourLogCDivKLe]
   ·
     have hp1 : ∀ i : Fin 2, eval (fun l => (point l : ℤ)) (stageFactor r 1 (.inr i)) = (x i.succ : ℤ) := by
-      intro i; exact hEvalEqX _
+      intro i; exact hTripleFormEval _
     have hStageOneLeftEval : ∀ p : Fin 3 × Fin r, eval (fun l => (point l : ℤ)) (stageFactor r 1 (.inl p)) = 1 := by
       intro p; rw [show stageFactor r 1 (.inl p) = 1 from rfl]; simp
     have hStageOneLeftExponent : ∀ p : Fin 3 × Fin r, stageExponent r m D κ 1 (.inl p) = 0 := fun _ => rfl

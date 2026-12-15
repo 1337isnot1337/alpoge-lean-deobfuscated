@@ -85,19 +85,19 @@ private theorem ultralimit_is_coord_model (H : ∀ᶠ i in (R.U : Filter ℕ), (
     obtain ⟨q, rfl⟩ := MetricUltralimit.mk_surjective2 p
     obtain ⟨n, h, volume3⟩ := exists_extension_volume_zero q.val
     exact ⟨n, h.admissible_of_volume_zero volume3, h.toUltralimit_eq (h.admissible_of_volume_zero volume3)⟩
-  dist_pointToModel_eq n n' hn hn' := by
+  tendsto_dist_sq n n' hn hn' := by
     obtain ⟨q, h⟩ := hn.exists_matchesCoords
     obtain ⟨q', h'⟩ := hn'.exists_matchesCoords
     rw [h.toUltralimit_eq hn, h'.toUltralimit_eq hn']
     exact ((MetricUltralimit.tendsto_dist_ultraproduct q q').pow 2).congr fun i => (h.scaled_dist_sq_eq h' i).symm
-  equivariant g n hn := by
+  smulCompatible g n hn := by
     obtain ⟨q, h⟩ := hn.exists_matchesCoords
     have h' : matchesCoords (q.modularAction g).val fun i ℓ => g i • n i ℓ := fun i ℓ => congrArg (g i • ·) (h i ℓ)
     have hn' := h'.admissible_of_volume_zero fun i ℓ => (S.A.height_smul_origin_fixed ℓ (g i) _).1.trans (hn.1 i ℓ)
     refine ⟨hn', ?_⟩
     rw [h.toUltralimit_eq hn, h'.toUltralimit_eq hn']
     exact smul_mk2 g q
-  factorizationSpec x y rep := by
+  nu_family_spec x y rep := by
     obtain ⟨-, b, e⟩ := rep
     have h : matchesCoords (projSeq H ⟨y, b⟩).val fun i ℓ => (S.A.pl ℓ).nu2 (((u i).factorization ℓ : ℝ≥0) • y i) :=
       fun _ _ => rfl
@@ -105,7 +105,7 @@ private theorem ultralimit_is_coord_model (H : ∀ᶠ i in (R.U : Filter ℕ), (
     refine ⟨hn, ?_⟩
     rw [h.toUltralimit_eq hn]
     exact (congrArg (limitProj H) e).trans (limitProj_mk H ⟨y, b⟩)
-  tendstoSpec x y n rep hn := by
+  weighted_sum_tendsto x y n rep hn := by
     obtain ⟨-, b, e⟩ := rep
     obtain ⟨q, h⟩ := hn.exists_matchesCoords
     rw [h.toUltralimit_eq hn]

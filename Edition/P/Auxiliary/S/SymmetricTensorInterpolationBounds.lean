@@ -51,8 +51,8 @@ variable {c u} in
 theorem sym_tensor_ne_zero (hc : ∃ ω, c.T ω ≠ 0) (hu : ∃ ω, u.T ω ≠ 0) : (sym c u n l q).T ≠ 0 := by
   obtain ⟨ω, hω⟩ := hc
   obtain ⟨x, hx⟩ := Function.ne_iff.1 hω
-  obtain ⟨ω', hOmega⟩ := hu
-  obtain ⟨x', hx'⟩ := Function.ne_iff.1 hOmega
+  obtain ⟨ω', hFunctionNe⟩ := hu
+  obtain ⟨x', hx'⟩ := Function.ne_iff.1 hFunctionNe
   let z : ∀ v, (sym c u n l q).X v := Sum.rec (Sum.rec
     (fun b => Bool.rec (0 : Fin (n + 1)) (Fin.cons ω' fun _ => ω : Fin (n + 1) → A) b) fun p => x p.2) x'
   exact Function.ne_iff.2 ⟨z, (sym_tensor_eq_product z).trans_ne (mul_ne_zero hx' (prod_ne_zero_iff.2 fun _ _ => hx))⟩

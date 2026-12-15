@@ -107,25 +107,25 @@ lemma fill_consistent (θ : SlotIndex2 row c st → 𝓦.W) :
     auxConsistent row c (o097893 (activeSlot row c st)) cl fun v => Sum.elim (x v) (extendAssignment2 cl x θ v) :=
   ⟨by rintro (_ | _) p hp <;> exact ite_eq_left hp, fun _ _ => rfl⟩
 lemma exists_fill_eq (hc : 8 * c ≤ z) {y : Fin 4 → Bool × Fin z → 𝓦.W}
-    (filtered_contract_rank_and_abs_le : ∀ v u, ¬ auxSupport c (o097893 (activeSlot row c st)) v u → y v u = 0)
-    (hRow2 : auxConsistent row c (o097893 (activeSlot row c st)) cl fun v => Sum.elim (x v) (y v)) :
+    (hZero11 : ∀ v u, ¬ auxSupport c (o097893 (activeSlot row c st)) v u → y v u = 0)
+    (hConsistent : auxConsistent row c (o097893 (activeSlot row c st)) cl fun v => Sum.elim (x v) (y v)) :
     ∃ θ : SlotIndex2 row c st → 𝓦.W, extendAssignment2 cl x θ = y := by
   refine ⟨fun t => y 0 (true, boxCoord t), funext₂ fun v ⟨b, p⟩ => ?_⟩
   simp only [extendAssignment2]
   by_cases hWitness : v = 0 ∨ v = 2
-  swap; · rw [ite_eq_right hWitness, filtered_contract_rank_and_abs_le _ _ fun h => hWitness h.1]
+  swap; · rw [ite_eq_right hWitness, hZero11 _ _ fun h => hWitness h.1]
   rw [ite_eq_left hWitness]
   cases b
   · simp only [cond]; split_ifs with hp
     · rcases hWitness with rfl | rfl
-      exacts [(hRow2.1 false p hp).symm, (hRow2.1 true p hp).symm]
-    · exact (filtered_contract_rank_and_abs_le _ _ fun h => hp h.2).symm
+      exacts [(hConsistent.1 false p hp).symm, (hConsistent.1 true p hp).symm]
+    · exact (hZero11 _ _ fun h => hp h.2).symm
   · by_cases hp : ∃ t : SlotIndex2 row c st, boxCoord t = p
     · obtain ⟨t, rfl⟩ := hp
       simp only [cond, (position_injective hc).extend_apply]
       rcases hWitness with rfl | rfl
-      exacts [rfl, hRow2.2 _ (box_coord_eq_rank_and_lt_card hc t).2]
-    · rw [filtered_contract_rank_and_abs_le v (true, p) fun h => hp ((exists_position_iff_lt hc p).2 h.2), Bool.cond_true]
+      exacts [rfl, hConsistent.2 _ (box_coord_eq_rank_and_lt_card hc t).2]
+    · rw [hZero11 v (true, p) fun h => hp ((exists_position_iff_lt hc p).2 h.2), Bool.cond_true]
       exact Function.extend_apply' _ (0 : Fin z → 𝓦.W) _ hp
 
 variable {A : SideFactorFamily 𝓦.W} {ψ : Bool ⊕ Bool → (Fin 4 → Fin 4 → 𝓦.W) → LaurentPoly}
@@ -152,17 +152,17 @@ lemma segment_product_eq_sum (h : ∀ s x, ψ s x = ∑ θ, ∏ side, A row s si
       (∏ v, indicator2 (∀ u, ¬ auxSupport c (o097893 (activeSlot row c st)) v u → y v u = 0) *
         ∏ j, optionVertexFactor A row c cl st ok v j (Sum.elim (x v) (y v))) *
       indicator2 (auxConsistent row c (o097893 (activeSlot row c st)) cl fun v => Sum.elim (x v) (y v)) := by
-  by_cases hValid : ok
-  swap; · simp [segmentProduct, optionVertexFactor, hValid, Fintype.prod_option]
+  by_cases hOk : ok
+  swap; · simp [segmentProduct, optionVertexFactor, hOk, Fintype.prod_option]
   have embedBranch : ∀ f : Fin z → LaurentPoly, (∏ j, if j.1 < c then f j else 1) = ∏ j : {j : Fin z // j < c}, f j := fun f => by
     rw [← prod_filter]; exact prod_subtype _ (by simp) _
-  simp only [segmentProduct, bool_indicator_of_true hValid, one_mul, embedBranch, h, ← sum_prod_sigma]
+  simp only [segmentProduct, bool_indicator_of_true hOk, one_mul, embedBranch, h, ← sum_prod_sigma]
   refine Fintype.sum_of_injective (extendAssignment2 cl x) (fill_injective hc) _ _ (fun y hy => ?_) fun θ => ?_
   · by_contra hNonzero
     exact hy (exists_fill_eq hc (fun v => of_indicator_ne_zero (left_ne_zero_of_mul
       (prod_ne_zero_iff.1 (left_ne_zero_of_mul hNonzero) v (mem_univ v)))) (of_indicator_ne_zero (right_ne_zero_of_mul hNonzero)))
   · simp only [bool_indicator_of_true (fill_consistent θ), bool_indicator_of_true (fill_eq_zero_off_support hc θ _), one_mul, mul_one, Fintype.prod_option, optionVertexFactor,
-      Option.elim, bool_indicator_of_true hValid, ← prod_vertex_factor_fill hc θ]
+      Option.elim, bool_indicator_of_true hOk, ← prod_vertex_factor_fill hc θ]
     rw [prod_comm (s := (univ : Finset (Fin 4))), ← embedBranch fun j => ∏ v, vertexFactor A row c cl v j (st j)
       (fun i => growthRate (activeSlot row c st) (j, i)) (Sum.elim (x v) (extendAssignment2 cl x θ v))]
     exact prod_congr rfl fun j _ => by split_ifs with hj <;> simp [vertexFactor, hj]

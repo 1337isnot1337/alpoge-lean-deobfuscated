@@ -9,7 +9,7 @@ public import P.Auxiliary.S.SmallCircuitsForArithmeticChecks
 
 @[expose] public section
 
-namespace AuxiliaryTheory.SignedSumProduct.LocalFactors
+namespace AuxiliaryTheory.SignedSumProduct.Coloring
 open Finset FiniteConstructions Classical
 open W (F)
 open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
@@ -113,4 +113,4 @@ lemma paired_values_conditional_size [Fintype X] [Fintype CodeBit] [Fintype Kv] 
   · rw [h.target_matches e.1 e.2]
 
 end
-end AuxiliaryTheory.SignedSumProduct.LocalFactors
+end AuxiliaryTheory.SignedSumProduct.Coloring

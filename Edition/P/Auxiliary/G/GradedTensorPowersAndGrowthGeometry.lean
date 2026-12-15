@@ -70,7 +70,7 @@ theorem mul_val_le_power_node_val (F : Flat) (T : StructuralData B Z W V X) (nod
     n * F.val (mkLabeled (T.exposeGrades node) y) ≤ F.val (mkLabeled ((T.scale2 n).exposeGrades node) y) :=
   F.pow (T.exposeGrades node) y n ▸ F.upper_companion (RatRestricts.sub' (splitPowerCoordinates X Z W A n) (tensor_pow_node_expansion T node n)) y
 
-section Applications3
+section ErrorParameters
 variable {D : PlanarGrowthData B} {ε γ₀ : ℝ}
 
 omit [Fintype B] [DecidableEq B] in
@@ -120,6 +120,6 @@ theorem extended_half_support_le (hD : D.Good ε γ₀) {y : V → EuclideanPlan
   · exact hR _ ⟨D.selectedPoint j, rfl, rfl⟩
   · exact convexHull_min (hR _) (convex_convexHull ℝ _) (hD.segment_endpoint_mem_region j)
 
-end Applications3
+end ErrorParameters
 
 end AuxiliaryTheory.PlanarValuation.GradedTensorGrowth

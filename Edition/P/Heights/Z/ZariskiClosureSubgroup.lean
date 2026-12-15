@@ -30,7 +30,7 @@ theorem comp (G : (ι → K) → ι → K) (h : ∀ j, (fun y => G y j) ∈ V K 
     (Submodule.sum_mem (V K ι (2 * e)) (t := Finset.univ) fun w _ => Submodule.smul_mem _ (p w) (prod_mem_V_two_mul (fun s y => G y (w s)) fun s => h _))
   exact ⟨q, fun y => by simpa only [Finset.sum_apply, Pi.smul_apply, Finset.prod_apply, smul_eq_mul, dotProduct] using congrFun hq y⟩
 def Z (x : T → ι → K) (S : Set T) : Set T := {b | ∀ e (p : (Fin e → ι) → K), (∀ a ∈ S, (p ⬝ᵥ fun w => ∏ s, x a (w s)) = 0) → (p ⬝ᵥ fun w => ∏ s, x b (w s)) = 0}
-theorem exists_power_series_correction {x : T → ι → K} (φ : T → T) {S : Set T} (G : ι → (ι → K) → ι → K) (hG : ∀ k j, (fun y => G k y j) ∈ V K ι 2) (u : T → ι → K) (u0 : ∀ a, ∃ k, u a k ≠ 0)
+theorem mapsTo_closure_of_quadratic_coordinates {x : T → ι → K} (φ : T → T) {S : Set T} (G : ι → (ι → K) → ι → K) (hG : ∀ k j, (fun y => G k y j) ∈ V K ι 2) (u : T → ι → K) (u0 : ∀ a, ∃ k, u a k ≠ 0)
     (h : ∀ a k j, G k (x a) j = u a k * x (φ a) j) (m : ∀ a ∈ S, φ a ∈ Z x S) : ∀ b ∈ Z x S, φ b ∈ Z x S := fun b hb e p hp => by
   obtain ⟨k, hK6⟩ := u0 b
   obtain ⟨q, hq⟩ := comp (G k) (hG k) p
@@ -42,7 +42,7 @@ variable [AddCommGroup T] {x : T → ι → K} {L : ι × ι → (Fin 2 → ι) 
   (hl : ∀ y z r, lw y z r = ∑ w, L r w * ((∏ s, y (w.1 s)) * ∏ s, z (w.2 s))) (ne : ∀ a, x a ≠ 0)
   (add : ∀ a b, ∃ c : K, c ≠ 0 ∧ lw (x a) (x b) = c • fun r => x (a + b) r.1 * x (a - b) r.2)
 include hl ne add
-theorem group_compatibility_of_lifts (Γ : AddSubgroup T) : ∃ Γ' : AddSubgroup T, (Γ' : Set T) = Z x Γ := by
+theorem exists_addSubgroup_eq_zariski_closure (Γ : AddSubgroup T) : ∃ Γ' : AddSubgroup T, (Γ' : Set T) = Z x Γ := by
   choose c c0 hc using add
   have up : ∀ a ∈ Γ, a ∈ Z x Γ := fun a m e p h => h a m
   have u0 : ∀ a b, ∃ k, c a b * x (a + b) k ≠ 0 := fun a b => (Function.ne_iff.1 (ne (a + b))).imp fun k n => mul_ne_zero (c0 a b) n
@@ -52,11 +52,11 @@ theorem group_compatibility_of_lifts (Γ : AddSubgroup T) : ∃ Γ' : AddSubgrou
     exact Submodule.sum_mem _ fun w _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)
   refine ⟨.ofSub _ ⟨0, up 0 Γ.zero_mem⟩ fun a ha b hb => ?_, rfl⟩
   rw [← sub_eq_add_neg]
-  refine exists_power_series_correction (a - ·) (fun k y j => lw (x a) y (k, j)) (fun k j => q (fun w => L (k, j) w * ∏ s, x a (w.1 s)) Prod.snd _ fun y => by simp only [hl, mul_assoc])
+  refine mapsTo_closure_of_quadratic_coordinates (a - ·) (fun k y j => lw (x a) y (k, j)) (fun k j => q (fun w => L (k, j) w * ∏ s, x a (w.1 s)) Prod.snd _ fun y => by simp only [hl, mul_assoc])
     _ (u0 a) (ev a) (fun g m => ?_) b hb
-  exact exists_power_series_correction (· - g) (fun k y j => lw y (x g) (k, j)) (fun k j => q (fun w => L (k, j) w * ∏ s, x g (w.2 s)) Prod.fst _ fun y => by simp only [hl, mul_assoc, mul_comm (∏ s, x g _)])
+  exact mapsTo_closure_of_quadratic_coordinates (· - g) (fun k y j => lw y (x g) (k, j)) (fun k j => q (fun w => L (k, j) w * ∏ s, x g (w.2 s)) Prod.fst _ fun y => by simp only [hl, mul_assoc, mul_comm (∏ s, x g _)])
     _ (u0 · g) (ev · g) (fun g' m' => up _ (Γ.sub_mem m' m)) a ha
-theorem overHomOfComp {σ : Type} [SetLike σ K] [SubsemiringClass σ K] (k : σ) (m : ∀ r w, L r w ∈ k) (a b : T) (ha : ∃ y : ι → K, (∀ i, y i ∈ k) ∧ ∃ c : K, c ≠ 0 ∧ x a = c • y)
+theorem projective_mem_add_and_sub {σ : Type} [SetLike σ K] [SubsemiringClass σ K] (k : σ) (m : ∀ r w, L r w ∈ k) (a b : T) (ha : ∃ y : ι → K, (∀ i, y i ∈ k) ∧ ∃ c : K, c ≠ 0 ∧ x a = c • y)
     (hb : ∃ y : ι → K, (∀ i, y i ∈ k) ∧ ∃ c : K, c ≠ 0 ∧ x b = c • y) :
     (∃ y : ι → K, (∀ i, y i ∈ k) ∧ ∃ c : K, c ≠ 0 ∧ x (a + b) = c • y) ∧ ∃ y : ι → K, (∀ i, y i ∈ k) ∧ ∃ c : K, c ≠ 0 ∧ x (a - b) = c • y := by
   obtain ⟨y, my, s, s0, hScale8⟩ := ha

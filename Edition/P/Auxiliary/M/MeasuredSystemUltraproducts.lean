@@ -78,7 +78,7 @@ theorem class_sup (S T : ∀ i, (M i).Sub ι) : U.weightLevelSet (S ⊔ T) = U.w
 theorem class_top : U.weightLevelSet (⊤ : ∀ i, (M i).Sub ι) = ⊤ := (congrArg _ SubmoduleModel.piSub_top).trans U.hom.app_top
 theorem class_bot : U.weightLevelSet (⊥ : ∀ i, (M i).Sub ι) = ⊥ := (congrArg _ SubmoduleModel.piSub_bot).trans U.hom.app_bot
 theorem class_map (t : Matrix κ ι R) (S : ∀ i, (M i).Sub ι) : U.weightLevelSet (fun i => (S i).map t) = (U.weightLevelSet S).map t :=
-  (congrArg _ (SubmoduleModel.piSub_map t S)).trans (U.hom.mapCompat _ _)
+  (congrArg _ (SubmoduleModel.piSub_map t S)).trans (U.hom.mapComm _ _)
 theorem class_comap (t : Matrix κ ι R) (S : ∀ i, (M i).Sub κ) :
     U.weightLevelSet (fun i => (S i).comap2 t) = (U.weightLevelSet S).comap2 t :=
   (congrArg _ (SubmoduleModel.piSub_comap t S)).trans (U.hom.comapComm _ _)
@@ -94,7 +94,7 @@ theorem eventually_sub_mass_bounded (ι : Type) [Fintype ι] : ∃ C, ∀ᶠ i i
 def latticeUltraproduct (ι : Type) [Fintype ι] : CompleteValuedLattice.UltraLimit 𝒰 (fun i => (M i).Sub ι) (N.Sub ι) where
   cls := { toFun := U.weightLevelSet, map_sup' := U.class_sup, map_inf' := U.class_inf }
   surj := U.quotient_map_surjective
-  valEqUltralimit := U.measure_class_eq_ultralimit
+  regularity2 := U.measure_class_eq_ultralimit
   bdd := U.eventually_sub_mass_bounded ι
 @[simp] theorem lattice_ultraproduct_class (S : ∀ i, (M i).Sub ι) : (U.latticeUltraproduct ι).cls S = U.weightLevelSet S := rfl
 theorem class_monotone : Monotone (U.weightLevelSet (ι := ι)) := OrderHomClass.mono (U.latticeUltraproduct ι).cls

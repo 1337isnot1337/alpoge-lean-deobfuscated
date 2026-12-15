@@ -28,7 +28,7 @@ variable {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (𝔟 : SaturatedFami
 include hg
 theorem dim_gradedJetSpace : FiniteRankModel.size2 (𝔟.gradedJetSpace g c) = 𝔟.growthRate := OppositePair.dim_gradedJetSpace hg 𝔟 c
 omit hg in
-theorem gradedJetSpace_mono {𝔟 other2 : SaturatedFamily M} (h : 𝔟 ≤ other2) : 𝔟.gradedJetSpace g c ≤ other2.gradedJetSpace g c := OppositePair.gradedJetSpace_mono h g c
+theorem gradedJetSpace_mono {𝔟 otherFamily2 : SaturatedFamily M} (h : 𝔟 ≤ otherFamily2) : 𝔟.gradedJetSpace g c ≤ otherFamily2.gradedJetSpace g c := OppositePair.gradedJetSpace_mono h g c
 theorem gradedJetSpace_const (S : M.Sub Unit) : (const S).gradedJetSpace g c = c.cellClosure Unit S := OppositePair.gradedJetSpace_const hg c S
 theorem gradedJetSpace_cancels : Filtration2.IsCellSplit c.z c.z' (𝔟.gradedJetSpace g c) := OppositePair.gradedJetSpace_cancels 𝔟 g c
 theorem gradedJetSpace_slice_eq_leading (j : ℕ) (hj : j ≤ 2 * c.R) :

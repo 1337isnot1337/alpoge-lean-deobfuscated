@@ -28,7 +28,7 @@ theorem mem_of_support_monomials_mem2 (W : Submodule L (MvPolynomial σ L)) (f :
   have := W.smul_mem (f.coeff α) (h α hα)
   rwa [smul_monomial, smul_eq_mul, mul_one] at this
 
-theorem exists_mem_ideal_pderiv_eq_det {e k : ℕ} (he : 0 < e) (P : σ → MvPolynomial σ L) (hP : ∀ j, (P j).IsHomogeneous e) {f : MvPolynomial σ L}
+theorem exists_bounded_degree_span_representation {e k : ℕ} (he : 0 < e) (P : σ → MvPolynomial σ L) (hP : ∀ j, (P j).IsHomogeneous e) {f : MvPolynomial σ L}
     (hf : f.IsHomogeneous (k + 1)) (h : f ∈ Ideal.span (Set.range P)) :
     ∃ G : σ → MvPolynomial σ L, (∀ j, (G j).totalDegree ≤ k) ∧ f = ∑ j, G j * P j := by
   obtain ⟨G, hG⟩ := Ideal.mem_span_range_iff_exists_fun.1 h
@@ -84,7 +84,7 @@ theorem linearIndependent_pows_of_le_degree {A R : Type} [CommRing A] [IsDomain 
     exact Nat.cast_le.2 h
   simpa [Polynomial.coeff_X_pow, Fin.val_inj] using congrArg (Polynomial.coeff · i) e
 
-theorem empty2 {S : Type} [CommRing S] [Algebra L S] {x : S} {k D : ℕ} (hk : x ^ k = 0) {q : Polynomial L} (q0 : q ≠ 0)
+theorem pow_eq_zero_of_nilpotent_of_aeval_eq_zero {S : Type} [CommRing S] [Algebra L S] {x : S} {k D : ℕ} (hk : x ^ k = 0) {q : Polynomial L} (q0 : q ≠ 0)
     (hq : Polynomial.aeval x q = 0) (hD : q.natDegree ≤ D) : x ^ D = 0 := by
   obtain ⟨j, -, hj⟩ := (dvd_prime_pow Polynomial.prime_X k).1 (minpoly.dvd L x (p := Polynomial.X ^ k) (by simpa using hk))
   have := Polynomial.natDegree_le_of_dvd (hj.symm.dvd.trans (minpoly.dvd L x hq)) q0
@@ -122,11 +122,11 @@ theorem indexWeight {e : ℕ} (P : σ → MvPolynomial σ L) (hP : ∀ j, (P j).
     exact Nat.pow_le_pow_left (by nlinarith [Nat.zero_le (Fintype.card σ * e)]) _
   exact Nat.not_succ_le_self D (Nat.le_of_mul_le_mul_left (h4.trans h5) (by positivity))
 
-theorem explicit_cardinality_bound_at_zero {e : ℕ} (he : 0 < e) (P : σ → MvPolynomial σ L) (hP : ∀ j, (P j).IsHomogeneous e)
+theorem bounded_pow_x_mem_span {e : ℕ} (he : 0 < e) (P : σ → MvPolynomial σ L) (hP : ∀ j, (P j).IsHomogeneous e)
     (h : ∀ i, ∃ k : ℕ, X i ^ k ∈ Ideal.span (Set.range P)) (i : σ) :
     X i ^ (Fintype.card σ * e + 1) ^ Fintype.card σ ∈ Ideal.span (Set.range P) := by
   choose k hk using h
-  choose G g1 g2 using fun i => exists_mem_ideal_pderiv_eq_det (k := ∑ i, k i) he P hP (isHomogeneous_X_pow i _) (Ideal.pow_mem_of_pow_mem _ (hk i)
+  choose G g1 g2 using fun i => exists_bounded_degree_span_representation (k := ∑ i, k i) he P hP (isHomogeneous_X_pow i _) (Ideal.pow_mem_of_pow_mem _ (hk i)
     ((Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)).trans (Nat.le_succ _)))
   have := fin P G g1 g2
   let π := Ideal.Quotient.mkₐ L (Ideal.span (Set.range P))
@@ -139,7 +139,7 @@ theorem explicit_cardinality_bound_at_zero {e : ℕ} (he : 0 < e) (P : σ → Mv
   obtain ⟨q, hFirstProduct, hSecondProduct, hDeltaLe4⟩ := Polynomial.lifts_and_natDegree_eq_and_monic (f := algebraMap L _) ((Polynomial.lifts_iff_coeff_lifts _).2 fun m => by
     rw [Polynomial.coeff_map]
     exact Algebra.mem_bot.1 (le (Subtype.prop _))) ((minpoly.monic (Algebra.IsIntegral.isIntegral (X i : MvPolynomial σ L))).map ρ)
-  refine Ideal.Quotient.eq_zero_iff_mem.1 ((map_pow π _ _).trans (empty2 (k := k i)
+  refine Ideal.Quotient.eq_zero_iff_mem.1 ((map_pow π _ _).trans (pow_eq_zero_of_nilpotent_of_aeval_eq_zero (k := k i)
     ((map_pow π _ _).symm.trans (Ideal.Quotient.eq_zero_iff_mem.2 (hk i))) hDeltaLe4.ne_zero ?_
     (hSecondProduct.trans_le (Polynomial.natDegree_map_le.trans (indexWeight P (fun j => (hP j).totalDegree_le) i)))))
   rw [← Polynomial.eval_map_algebraMap, hFirstProduct, Polynomial.eval_map]

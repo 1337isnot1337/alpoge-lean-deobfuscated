@@ -35,7 +35,7 @@ theorem supportFiberLimit_smul_pow_one (hL : IsProjectiveTripleExtension p L) (e
     rw [Finset.map_insert, Finset.map_insert, Finset.map_singleton, projective_embedding_zero, primeFieldProjectiveEmbedding_one, projective_embedding_infty]
   have h := supportFiberLimit_prime_smul p L (embed2 p (1 : ZMod p))
     {((0 : ZMod p) : OnePoint (ZMod p)), ((1 : ZMod p) : OnePoint (ZMod p)), OnePoint.infty} e
-  rwa [(frobenius_fixes_prime_points p e _).1, nodes, hL.compat6, primeFieldProjectiveEmbedding_one] at h
+  rwa [(frobenius_fixes_prime_points p e _).1, nodes, hL.hPreservesExtremal, primeFieldProjectiveEmbedding_one] at h
 
 theorem dist_genericFiber_le (hL : IsProjectiveTripleExtension p L) (e : ℕ) (T : FiltrationConfiguration M) : dist (T.exists_geometric_base_change.supportFiltration.eval2 (1, 1)) ((p : ℝ≥0) ^ e • L (1 : K)) ≤
     dist T.x₀ ((p : ℝ≥0) ^ e • L (0 : K)) + dist T.x₁ ((p : ℝ≥0) ^ e • L (1 : K)) +

@@ -13,12 +13,12 @@ namespace ArithBounds.IntegralCoordinateTransfer
 
 open NumberField Polynomial
 
-section WeightedEstimates
+section AuxiliaryLemmas5
 
 variable {f : ℤ[X]} {d : ℕ}
 
 private theorem nat_degree_mod_monic_lt (hf : f.Monic) (hd : f.natDegree = d)
-    (hBasicBound : 1 ≤ d) (p : ℤ[X]) : (p %ₘ f).natDegree < d :=
+    (hOneLeD4 : 1 ≤ d) (p : ℤ[X]) : (p %ₘ f).natDegree < d :=
   hd ▸ natDegree_modByMonic_lt p hf (by rintro rfl; simp at hd; omega)
 
 private theorem X_mul_mod_monic_eq_sub (hf : f.Monic) (hd : f.natDegree = d)
@@ -35,7 +35,7 @@ private theorem X_mul_mod_monic_eq_sub (hf : f.Monic) (hd : f.natDegree = d)
   · rw [coeff_eq_zero_of_natDegree_lt (by omega : r.natDegree < k),
       coeff_eq_zero_of_natDegree_lt (by omega : f.natDegree < k + 1), mul_zero, sub_zero]
 
-private theorem coeff_pow_mod_monic_le (hf : f.Monic) (hd : f.natDegree = d) (hBasicBound : 1 ≤ d)
+private theorem coeff_pow_mod_monic_le (hf : f.Monic) (hd : f.natDegree = d) (hOneLeD4 : 1 ≤ d)
     {E : ℝ} (hENonneg : 0 ≤ E) (hE : ∀ i, |(f.coeff i : ℝ)| ≤ E) (n b : ℕ) :
     |(((X ^ n : ℤ[X]) %ₘ f).coeff b : ℝ)| ≤ (1 + E) ^ (n + 1 - d) := by
   have hOneLeOneAddE : (1 : ℝ) ≤ 1 + E := by linarith
@@ -57,7 +57,7 @@ private theorem coeff_pow_mod_monic_le (hf : f.Monic) (hd : f.natDegree = d) (hB
       · simp [pow_nonneg (by linarith : (0 : ℝ) ≤ 1 + E)]
       · rw [coeff_X_mul]; exact ih b
     rw [hPowSuccModEq,
-      X_mul_mod_monic_eq_sub hf hd (nat_degree_mod_monic_lt hf hd hBasicBound _),
+      X_mul_mod_monic_eq_sub hf hd (nat_degree_mod_monic_lt hf hd hOneLeD4 _),
       coeff_sub, coeff_C_mul, show n + 1 + 1 - d = n + 1 - d + 1 by omega, pow_succ, mul_one_add]
     push_cast
     refine (abs_sub _ _).trans (add_le_add hX ?_)
@@ -65,13 +65,13 @@ private theorem coeff_pow_mod_monic_le (hf : f.Monic) (hd : f.natDegree = d) (hB
     exact mul_le_mul (ih _) (hE _) (abs_nonneg _) (by positivity)
 
 private theorem pow_eq_sum_mod_monic_coeff {A : Type} [CommRing A] {θ : A} (hf : f.Monic)
-    (hd : f.natDegree = d) (hBasicBound : 1 ≤ d) (hθ : aeval θ f = 0) (n : ℕ) :
+    (hd : f.natDegree = d) (hOneLeD4 : 1 ≤ d) (hθ : aeval θ f = 0) (n : ℕ) :
     θ ^ n = ∑ i : Fin d, ((X ^ n : ℤ[X]) %ₘ f).coeff i • θ ^ (i : ℕ) := by
   have h := congrArg (aeval θ) (modByMonic_add_div (X ^ n : ℤ[X]) f)
   rw [map_add, map_mul, hθ, zero_mul, add_zero, map_pow, aeval_X] at h
-  rw [← h, aeval_eq_sum_range' (nat_degree_mod_monic_lt hf hd hBasicBound _), Finset.sum_range]
+  rw [← h, aeval_eq_sum_range' (nat_degree_mod_monic_lt hf hd hOneLeD4 _), Finset.sum_range]
 
-end WeightedEstimates
+end AuxiliaryLemmas5
 
 private def powerProductCoeff (f : ℤ[X]) (d : ℕ) (i j a : Fin d) : ℤ :=
   ((X ^ ((a : ℕ) + j) : ℤ[X]) %ₘ f).coeff i
@@ -101,7 +101,7 @@ private theorem power_norm_total_degree_le (f : ℤ[X]) (d : ℕ) :
   refine (MvPolynomial.totalDegree_finsetProd _ _).trans ?_
   simp [MvPolynomial.totalDegree_X]
 
-private theorem power_norm_coeff_abs_le (f : ℤ[X]) (d : ℕ) {T : ℝ} (hT0 : 0 ≤ T)
+private theorem power_norm_coeff_abs_le (f : ℤ[X]) (d : ℕ) {T : ℝ} (hSizeNonneg2 : 0 ≤ T)
     (hT : ∀ i j a, |(powerProductCoeff f d i j a : ℝ)| ≤ T) (e : Fin d →₀ ℕ) :
     |((powerNormPolynomial f d).coeff e : ℝ)| ≤ (d.factorial * d ^ d : ℕ) * T ^ d := by
   have hPermTermBound (σ : Equiv.Perm (Fin d)) (φ : Fin d → Fin d) :
@@ -119,7 +119,7 @@ private theorem power_norm_coeff_abs_le (f : ℤ[X]) (d : ℕ) {T : ℝ} (hT0 : 
       calc ∏ i, |(powerProductCoeff f d (σ i) i (φ i) : ℝ)| ≤ ∏ _i : Fin d, T := by
             gcongr; exact hT _ _ _
         _ = T ^ d := by simp
-    · simp [pow_nonneg hT0]
+    · simp [pow_nonneg hSizeNonneg2]
   simp only [powerNormPolynomial, MvPolynomial.coeff_sum, Int.cast_sum]
   calc _ ≤ ∑ σ : Equiv.Perm (Fin d), ∑ φ ∈ Fintype.piFinset fun _ : Fin d => Finset.univ,
         T ^ d := by
@@ -128,20 +128,20 @@ private theorem power_norm_coeff_abs_le (f : ℤ[X]) (d : ℕ) {T : ℝ} (hT0 : 
     _ = _ := by simp [Fintype.card_perm, mul_assoc]
 
 private theorem mul_pow_eq_matrix_column_sum {A : Type} [CommRing A] {θ : A} {f : ℤ[X]} {d : ℕ} (hf : f.Monic)
-    (hd : f.natDegree = d) (hBasicBound : 1 ≤ d) (hθ : aeval θ f = 0) (m : Fin d → ℤ) (j : Fin d) :
+    (hd : f.natDegree = d) (hOneLeD4 : 1 ≤ d) (hθ : aeval θ f = 0) (m : Fin d → ℤ) (j : Fin d) :
     (∑ a : Fin d, m a • θ ^ (a : ℕ)) * θ ^ (j : ℕ) =
       ∑ i : Fin d, powerMultiplicationMatrix f d m i j • θ ^ (i : ℕ) := by
   calc (∑ a : Fin d, m a • θ ^ (a : ℕ)) * θ ^ (j : ℕ)
       = ∑ a : Fin d, ∑ i : Fin d, (m a * powerProductCoeff f d i j a) • θ ^ (i : ℕ) := by
         refine Finset.sum_mul .. |>.trans (Finset.sum_congr rfl fun a _ => ?_)
-        rw [smul_mul_assoc, ← pow_add, pow_eq_sum_mod_monic_coeff hf hd hBasicBound hθ, Finset.smul_sum]
+        rw [smul_mul_assoc, ← pow_add, pow_eq_sum_mod_monic_coeff hf hd hOneLeD4 hθ, Finset.smul_sum]
         simp_rw [smul_smul, powerProductCoeff]
     _ = ∑ i : Fin d, powerMultiplicationMatrix f d m i j • θ ^ (i : ℕ) := by
         rw [Finset.sum_comm]
         simp only [powerMultiplicationMatrix, Matrix.of_apply, Finset.sum_smul]
 
 private theorem norm_eq_power_matrix_det {F : Type} [Field F] [NumberField F] {d : ℕ} {θ : 𝓞 F}
-    {f : ℤ[X]} (hf : f.Monic) (hd : f.natDegree = d) (hBasicBound : 1 ≤ d) (hθ : aeval θ f = 0)
+    {f : ℤ[X]} (hf : f.Monic) (hd : f.natDegree = d) (hOneLeD4 : 1 ≤ d) (hθ : aeval θ f = 0)
     (hrank : Module.finrank ℚ F = d) (hind : LinearIndependent ℤ fun a : Fin d => θ ^ (a : ℕ))
     (m : Fin d → ℤ) :
     Algebra.norm ℤ (∑ a : Fin d, m a • θ ^ (a : ℕ)) = (powerMultiplicationMatrix f d m).det := by
@@ -151,7 +151,7 @@ private theorem norm_eq_power_matrix_det {F : Type} [Field F] [NumberField F] {d
       (LinearMap.ker_eq_bot.2 (FaithfulSMul.algebraMap_injective (𝓞 F) F)) using 1
     ext a
     simp
-  have : Nonempty (Fin d) := ⟨⟨0, hBasicBound⟩⟩
+  have : Nonempty (Fin d) := ⟨⟨0, hOneLeD4⟩⟩
   let B : Module.Basis (Fin d) ℚ F :=
     basisOfLinearIndependentOfCardEqFinrank hThetaPowersIndependent (by simp [hrank])
   have hB (a : Fin d) : B a = (θ : F) ^ (a : ℕ) := by simp [B]
@@ -160,7 +160,7 @@ private theorem norm_eq_power_matrix_det {F : Type} [Field F] [NumberField F] {d
     ext i j
     have hx : algebraMap (𝓞 F) F (∑ a : Fin d, m a • θ ^ (a : ℕ)) * B j =
         ∑ i : Fin d, ((powerMultiplicationMatrix f d m i j : ℤ) : ℚ) • B i := by
-      simp_rw [hB, ← map_pow, ← map_mul, mul_pow_eq_matrix_column_sum hf hd hBasicBound hθ m j, map_sum, map_zsmul,
+      simp_rw [hB, ← map_pow, ← map_mul, mul_pow_eq_matrix_column_sum hf hd hOneLeD4 hθ m j, map_sum, map_zsmul,
         Int.cast_smul_eq_zsmul]
     rw [Algebra.leftMulMatrix_eq_repr_mul, hx, B.repr_sum_self]
     simp
@@ -169,20 +169,20 @@ private theorem norm_eq_power_matrix_det {F : Type} [Field F] [NumberField F] {d
   simpa using (RingHom.map_det (Int.castRingHom ℚ) (powerMultiplicationMatrix f d m)).symm
 
 private theorem power_norm_coeff_height_le {F : Type} [Field F] [NumberField F] {d : ℕ}
-    {f : ℤ[X]} (hf : f.Monic) (hd : f.natDegree = d) (hBasicBound : 1 ≤ d)
-    (hcoeff : ∀ i, ArithmeticCore.integerLogHeight (f.coeff i) ≤ coordinateHeightFactor d * ArithmeticCore.HeightElimination.lD2 F) (e : Fin
+    {f : ℤ[X]} (hf : f.Monic) (hd : f.natDegree = d) (hOneLeD4 : 1 ≤ d)
+    (hcoeff : ∀ i, ArithmeticCore.integerLogHeight (f.coeff i) ≤ coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) (e : Fin
         d →₀ ℕ) :
-    ArithmeticCore.integerLogHeight ((powerNormPolynomial f d).coeff e) ≤ normHeightFactor d * ArithmeticCore.HeightElimination.lD2 F := by
-  have hOneLeDiscFactor : 1 ≤ ArithmeticCore.HeightElimination.lD2 F := by
+    ArithmeticCore.integerLogHeight ((powerNormPolynomial f d).coeff e) ≤ normHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
+  have hOneLeDiscFactor : 1 ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
     have : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
-    unfold ArithmeticCore.HeightElimination.lD2
+    unfold ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
     linarith [Real.log_nonneg this]
-  set c : ℝ := coordinateHeightFactor d * ArithmeticCore.HeightElimination.lD2 F
+  set c : ℝ := coordinateHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F
   have hc0 : 0 ≤ c := by positivity
   have hE (i : ℕ) : |(f.coeff i : ℝ)| ≤ Real.exp c :=
     (le_max_right _ _).trans ((Real.log_le_iff_le_exp (by positivity)).1 (hcoeff i))
   have hentry (i j a : Fin d) : |(powerProductCoeff f d i j a : ℝ)| ≤ Real.exp (1 + c) ^ d := by
-    refine (coeff_pow_mod_monic_le hf hd hBasicBound (Real.exp_pos c).le hE _ _).trans ?_
+    refine (coeff_pow_mod_monic_le hf hd hOneLeD4 (Real.exp_pos c).le hE _ _).trans ?_
     have h2 : 1 + Real.exp c ≤ Real.exp (1 + c) := by
       rw [Real.exp_add]; nlinarith [Real.add_one_le_exp (1 : ℝ), Real.one_le_exp hc0]
     calc (1 + Real.exp c) ^ ((a : ℕ) + j + 1 - d) ≤ (1 + Real.exp c) ^ d :=
@@ -209,14 +209,14 @@ private theorem power_norm_coeff_height_le {F : Type} [Field F] [NumberField F] 
 theorem exists_bounded_norm_polynomial {F : Type} [Field F] [NumberField F] {d : ℕ} {θ : 𝓞 F}
     {f : Polynomial ℤ} {Δ : ℤ} {co : 𝓞 F →+ (Fin d → ℤ)} (hT : IntegralCoordinateData F d θ f Δ co) :
     ∃ Nf : MvPolynomial (Fin d) ℤ, Nf.totalDegree ≤ d ∧
-      (∀ a, ArithmeticCore.integerLogHeight (Nf.coeff a) ≤ normHeightFactor d * ArithmeticCore.HeightElimination.lD2 F) ∧
+      (∀ a, ArithmeticCore.integerLogHeight (Nf.coeff a) ≤ normHeightFactor d * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) ∧
       ∀ m : Fin d → ℤ,
         MvPolynomial.eval m Nf = Algebra.norm ℤ (∑ a : Fin d, m a • θ ^ (a : ℕ)) := by
-  have hBasicBound : 1 ≤ d := hT.finrank_eq ▸ Module.finrank_pos
+  have hOneLeD4 : 1 ≤ d := hT.finrank_eq ▸ Module.finrank_pos
   refine ⟨powerNormPolynomial f d, power_norm_total_degree_le f d,
-    power_norm_coeff_height_le hT.monic hT.natDegree_eq hBasicBound hT.coeffHeight3,
+    power_norm_coeff_height_le hT.monic hT.natDegree_eq hOneLeD4 hT.coeffHeight3,
     fun m => ?_⟩
-  rw [eval_power_norm_eq_det, norm_eq_power_matrix_det hT.monic hT.natDegree_eq hBasicBound hT.aeval_eq_zero
+  rw [eval_power_norm_eq_det, norm_eq_power_matrix_det hT.monic hT.natDegree_eq hOneLeD4 hT.aeval_eq_zero
     hT.finrank_eq hT.linearIndependent]
 
 end ArithBounds.IntegralCoordinateTransfer

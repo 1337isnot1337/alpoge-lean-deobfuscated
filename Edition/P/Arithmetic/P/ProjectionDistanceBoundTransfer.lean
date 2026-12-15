@@ -14,9 +14,9 @@ open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone CompleteCATZero
 
 namespace StabilizerProjectionBound
 
-variable {p : ℕ} [Fact p.Prime] [NeZero p] {ambient : ResidueClosureModel p} {n : ℕ} {lam η : ℝ}
+variable {p : ℕ} [Fact p.Prime] [NeZero p] {target3 : ResidueClosureModel p} {n : ℕ} {lam η : ℝ}
 
-theorem dist_pushforward_sublevel_regular (S : ImportedHeightTransferSite ambient n lam η) (r : ambient.M.F) {e : ℝ} {y : S.W.M.F}
+theorem dist_pushforward_sublevel_regular (S : ImportedHeightTransferSite target3 n lam η) (r : target3.M.F) {e : ℝ} {y : S.W.M.F}
     (hy : dist r (S.shiftIncrement y) ≤ e) : ClosedConvexSet {v : S.W.M.F | dist r (S.shiftIncrement v) ≤ e} := by
   have iso : Isometry S.shiftIncrement := FiniteRankModel.isometry_isoTransfer S.φ S.size2
   refine ⟨isClosed_le (continuous_const.dist iso.continuous) continuous_const, ?_, y, hy⟩
@@ -36,7 +36,7 @@ theorem dist_pushforward_sublevel_regular (S : ImportedHeightTransferSite ambien
 end StabilizerProjectionBound
 
 theorem preserve_distance_under_projection : StabilizerProjectionBound := by
-  intro p _ _ ambient n lam η e Γ Δ S Z T y r hS hT hy h
+  intro p _ _ target3 n lam η e Γ Δ S Z T y r hS hT hy h
   obtain ⟨I, hI⟩ := hS
   obtain ⟨J, hJSpec⟩ := hT
   have one : dist r (S.shiftIncrement y) ≤ e := by simpa using h 1 rfl

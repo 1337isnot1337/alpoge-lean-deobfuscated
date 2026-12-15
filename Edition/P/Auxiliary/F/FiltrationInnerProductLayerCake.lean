@@ -130,12 +130,12 @@ theorem inner_step_add_of_inner_add {V y z : Filtration2 L} (h : pairing2 V (y �
       pairing2 (indicator2 (V.step b)) (y ⊞₂ z) - (pairing2 (indicator2 (V.step b)) y + pairing2 (indicator2 (V.step b)) z) := fun b => by
     simp only [hLayoutSpec, degree_box]
     split_ifs <;> ring
-  have hIntFirst : Integrable fun b => toLayout y b + toLayout z b := (int y).add (int z)
+  have hLayoutSumIntegrable : Integrable fun b => toLayout y b + toLayout z b := (int y).add (int z)
   have zero : ∫ b, (toLayout (y ⊞₂ z) b - (toLayout y b + toLayout z b)) = 0 := by
-    rw [integral_sub (int _) hIntFirst, integral_add (int y) (int z), eq, eq, eq, h, sub_self]
-  have hIntSecond : Integrable fun b => toLayout (y ⊞₂ z) b - (toLayout y b + toLayout z b) := (int _).sub hIntFirst
+    rw [integral_sub (int _) hLayoutSumIntegrable, integral_add (int y) (int z), eq, eq, eq, h, sub_self]
+  have hLayoutDiffIntegrable : Integrable fun b => toLayout (y ⊞₂ z) b - (toLayout y b + toLayout z b) := (int _).sub hLayoutSumIntegrable
   have ae := (integral_eq_zero_iff_of_nonneg
-    (fun b => (sub_nonneg.2 (inner_box_left_of_compatible _ y z)).trans_eq (split b).symm) hIntSecond).1 zero
+    (fun b => (sub_nonneg.2 (inner_box_left_of_compatible _ y z)).trans_eq (split b).symm) hLayoutDiffIntegrable).1 zero
   have cont : ∀ w : Filtration2 L, Tendsto (fun b => pairing2 (indicator2 (V.step b)) w) (𝓝[<] a) (𝓝 (pairing2 (indicator2 (V.step a)) w)) :=
     fun w => ((continuous_inner2.comp (Continuous.prodMk_left w)).tendsto _).comp (tendsto_indicator_step_left V a)
   simp only [split] at ae

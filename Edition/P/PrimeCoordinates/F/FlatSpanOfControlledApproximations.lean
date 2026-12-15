@@ -22,15 +22,15 @@ inductive Span (S : M.F → M.F → Prop) : M.F → M.F → Prop
   | smul (c : ℝ≥0) {x y} : Span S x y → Span S (c • x) (c • y)
   | box {x y x' y'} : Span S x y → Span S x' y' → Span S (x ⊞₂ x') (y ⊞₂ y')
 
-structure ControlledSpanData (Ξ stepLevel : M.F) (ℬ : Set M.F) (S : M.F → M.F → Prop) : Prop where
-  of_equiv2 : Filtration2.IsOpposite Ξ stepLevel
+structure ControlledSpanData (Ξ targetFiltration : M.F) (ℬ : Set M.F) (S : M.F → M.F → Prop) : Prop where
+  of_equiv2 : Filtration2.IsOpposite Ξ targetFiltration
   flat : FlatSubcone ℬ
-  eval_pairing_cancels : ∀ y ∈ ℬ, Filtration2.CancelsOnSteps Ξ stepLevel y
+  eval_pairing_cancels : ∀ y ∈ ℬ, Filtration2.CancelsOnSteps Ξ targetFiltration y
   mem : ∀ x y, S x y → y ∈ ℬ
   controlled_approx_of_same_point : ∀ x y, S x y → ControlledApprox Ξ x y
   ge : ∀ x y x' y', S x y → S x' y' → pairing2 y y' ≤ pairing2 x x'
 
-variable {Ξ stepLevel : M.F} {ℬ : Set M.F} {S : M.F → M.F → Prop} {x y x' y' : M.F}
+variable {Ξ targetFiltration : M.F} {ℬ : Set M.F} {S : M.F → M.F → Prop} {x y x' y' : M.F}
 
 theorem Span.coneSum {σ : Type} {s : Finset σ} {u v : σ → M.F} (h : ∀ i ∈ s, Span S (u i) (v i)) :
     Span S (coneSum s u) (coneSum s v) := by
@@ -41,15 +41,15 @@ theorem Span.coneSum {σ : Type} {s : Finset σ} {u v : σ → M.F} (h : ∀ i �
     | cons a l ih => exact .box (hl a List.mem_cons_self) (ih fun i hi => hl i (List.mem_cons_of_mem a hi))
   exact list _ fun i hi => h i (Finset.mem_toList.1 hi)
 
-theorem Span.left_mem {𝒦 : Set M.F} (hKValid : IsBoxCone 𝒦) (hS : ∀ x y, S x y → x ∈ 𝒦) (h : Span S x y) : x ∈ 𝒦 := by
+theorem Span.left_mem {𝒦 : Set M.F} (hClosed16 : IsBoxCone 𝒦) (hS : ∀ x y, S x y → x ∈ 𝒦) (h : Span S x y) : x ∈ 𝒦 := by
   induction h with
   | gen h => exact hS _ _ h
-  | zero => exact hKValid.zero
-  | smul c _ ih => exact hKValid.smul c _ ih
-  | box _ _ ih ih' => exact hKValid.box _ ih _ ih'
+  | zero => exact hClosed16.zero
+  | smul c _ ih => exact hClosed16.smul c _ ih
+  | box _ _ ih ih' => exact hClosed16.box _ ih _ ih'
 
 namespace ControlledSpanData
-variable (G : ControlledSpanData Ξ stepLevel ℬ S)
+variable (G : ControlledSpanData Ξ targetFiltration ℬ S)
 include G
 
 theorem combine_mem (h : Span S x y) : y ∈ ℬ := by

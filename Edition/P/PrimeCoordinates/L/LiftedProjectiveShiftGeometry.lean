@@ -55,7 +55,7 @@ private theorem pair_sum_eq_graph_growth_sum (g : LinearGroup p j) : V' O g = O.
 theorem pair_sum_norm_sq (g : LinearGroup p j) : norm2 (V' O g) ^ 2 = 2 * (j * dyadicScale η) := by
   have one : ∀ i, norm2 (O.G' (survives g i)) ^ 2 = j * dyadicScale η := fun i => by
     have mem := EventuallyMatchesGrowth.mem_growth_matching_closure ((O.lift_up_zero h hG).single_coordinate_condition h hG g i)
-    rw [← inner_self, (map_preserves_cone_geometry h hG O.T mem mem).2.2, (O.lift_up_zero h hG).gramEq _ (nondegenerate_lifted_coord g i), NNReal.coe_one, one_mul]
+    rw [← inner_self, (map_preserves_cone_geometry h hG O.T mem mem).2.2, (O.lift_up_zero h hG).gramUp _ (nondegenerate_lifted_coord g i), NNReal.coe_one, one_mul]
   rw [normOf_box_sq, one, one, ((O.adapted_growth_cancellation_and_gram h hG g 0).2 _ (isAdapted_of_fixed_other_indices (up_successor_equivariant h hG) g)).2]
   ring
 
@@ -66,13 +66,13 @@ theorem lifted_shift_growth_and_image (hq : O.Lift ϱ γ q) (hq' : O.Lift ϱ γ'
   have m := hq.single_coordinate_condition h hG g' 0
   have m' := hq'.single_coordinate_condition h hG g' 1
   have ind := generator_forms_independent g'
-  rw [scaledShiftFamily, component2, ← f.line, ← f.lineCombine]
+  rw [scaledShiftFamily, component2, ← f.line, ← f.second_line]
   refine ⟨(m.box h hG m').congr h hG (weightedSum_eq_of_span_eq h hG g' g _ _ f.span ϱ _ _ (two_coordinate_weight_apply ϱ) (two_coordinate_weight_apply ϱ)), ?_⟩
   rw [GrowthActionCompatibility.inducedMap, (map_preserves_cone_geometry h hG O.T (EventuallyMatchesGrowth.mem_growth_matching_closure m) (EventuallyMatchesGrowth.mem_growth_matching_closure m')).2.1]
   refine (congrArg₂ _ (hq.map_eval_of_reduction_ne_zero h hG (ind.ne_zero 0)) (hq'.map_eval_of_reduction_ne_zero h hG (ind.ne_zero 1))).trans ?_
   refine ((eq_zero_of_zsmul_eq_zero O h hG g').box_translation_interchange (weighted_form_orthogonal_to_pair O h hG g' hq.weight3 (ind.ne_zero 0))
     (weighted_form_orthogonal_to_pair O h hG g' hq'.weight3 (ind.ne_zero 1)) ϱ).trans ?_
-  rw [pair_sum_eq_graph_growth_sum O h hG, ← generatorSum_eq_of_span_eq h hG g' g _ _ f.span, ← pair_sum_eq_graph_growth_sum O h hG, generatorPencil, generatorPencil, ← f.dist0Eq, ← f.dist1Eq]
+  rw [pair_sum_eq_graph_growth_sum O h hG, ← generatorSum_eq_of_span_eq h hG g' g _ _ f.span, ← pair_sum_eq_graph_growth_sum O h hG, generatorPencil, generatorPencil, ← f.first_reduction, ← f.second_reduction]
   rfl
 theorem single_lift_shift_growth_and_image (hq : O.Lift ϱ γ q) (g : LinearGroup p j) (s) :
     EventuallyMatchesGrowth G g (twoCoordinateWeight ϱ) (scaledShiftFamily q (fun E => ϱ • G.up (j + 1) E) g s) ∧

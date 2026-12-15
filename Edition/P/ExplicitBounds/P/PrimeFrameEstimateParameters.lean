@@ -17,8 +17,8 @@ namespace ArithBounds
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
 
 structure PrimeFrameData {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) where
-  scaleParameter2 : ℝ
-  hA8 : d.DegreeEstimates scaleParameter2
+  degreeEstimateConstant : ℝ
+  hScaleBound29 : d.DegreeEstimates degreeEstimateConstant
   primeDivisors : Finset Nat.Primes
   bound2 : ℕ
   width2 : ℝ
@@ -27,7 +27,7 @@ structure PrimeFrameData {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) wh
   κ : ℝ
   κ₁ : ℝ
   κ' : ℝ
-  hKappaNonneg : 0 ≤ κ
+  hKNonneg7 : 0 ≤ κ
   frameApproximationError : ℝ
   spanningFamily : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
   frame2 : ∀ P : Nat.Primes, PrimePowerCombination (p := P) (A.res P) n
@@ -44,7 +44,7 @@ structure PrimeFrameData {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) wh
     (a : σ × Fin n → ℝ≥0) (k : ℕ), α ≠ γ → InterlacingTails (fun j => a (α, j)) (fun j => a (γ, j)) →
     2 * k + 8 ≤ bound2 → CoordinateUpdateGramBound (spanningFamily P) κ α γ a k (frameErrorBound k (∑ q, (a q : ℝ)))
   sizes : Finset ℝ
-  sqLe : ∀ z ∈ sizes, 0 ≤ z
+  hSqLe15 : ∀ z ∈ sizes, 0 ≤ z
   logPowerCutoff : ℕ
   inverseSqrtLogError : ℝ
   degreeBudget : ℝ
@@ -55,20 +55,20 @@ structure PrimeFrameData {A : ArithmeticModel} (d : DegreeTheory A) (n : ℕ) wh
     d.D (lift z j) ≤ (1 + inverseSqrtLogError) * ((j : ℕ) + 1) * κ * z + degreeBudget ∧
     ∀ P ∈ primeDivisors, ∃ E, NondegenerateModApprox ((P : ℕ) ^ n) (fun _ : Unit => PrimeCoordinates.centeredCoord z 0) E scale3 ∧
       dist (A.restrictValue P (lift z j)) (spanningFamily P E (Pi.single ((), j) 1)) ≤ logPowerBudget
-  absSum : ℕ
+  quarterRootScale : ℕ
   cutoffAt : ℝ
   η : ℝ
-  hOneLeFloor : 1 ≤ absSum
-  etaPos : 0 < η
+  hOneLeFloor : 1 ≤ quarterRootScale
+  hWeightPos6 : 0 < η
 
 namespace PrimeFrameData
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n)
 
-def IsBoundedFiniteIntegerStep (y : A.M.F) : Prop := A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y S.absSum ∧ d.D y ≤ S.cutoffAt
+def IsBoundedFiniteIntegerStep (y : A.M.F) : Prop := A.isFiniteBasic y ∧ LocalModels.IsIntegerStep y S.quarterRootScale ∧ d.D y ≤ S.cutoffAt
 
-def degreeErrorBudget : ℝ := 4 * (S.cutoffAt + S.scaleParameter2 * (S.absSum : ℝ) ^ 2) / S.η
+def degreeErrorBudget : ℝ := 4 * (S.cutoffAt + S.degreeEstimateConstant * (S.quarterRootScale : ℝ) ^ 2) / S.η
 
-def stepApproximationError : ℝ := √(8 * S.absSum * S.η)
+def stepApproximationError : ℝ := √(8 * S.quarterRootScale * S.η)
 
 def entropyErrorBound (p : ℝ) : ℝ := 4 * S.lam * √(Real.binEntropy p + p * (n * S.width2))
 
@@ -84,7 +84,7 @@ structure PrimeFrameScaleBounds (S : PrimeFrameData d n) (b : ℕ) (J t : ℝ) :
   hFirst6 : ∀ P ∈ S.primeDivisors, J ^ 10 ≤ (P : ℕ) ∧ ((P : ℕ) : ℝ) ≤ 2 * J ^ 10
   bound2 : J ^ 10 ≤ S.bound2
   width2 : S.width2 = 11 * t
-  scaleParameter2 : S.scaleParameter2 ≤ t ^ 2
+  degreeEstimateConstant : S.degreeEstimateConstant ≤ t ^ 2
   lam : (S.lam : ℝ) = (⌈t ^ b⌉₊ : ℕ)
   hKBound6 : (S.lam : ℝ) ^ 2 / 3 ≤ S.κ ∧ S.κ ≤ S.κ' ∧ S.κ' ≤ (1 + 3 / t ^ 2) * S.κ ∧
     S.κ' ≤ 2 / 5 * (S.lam : ℝ) ^ 2
@@ -97,7 +97,7 @@ structure PrimeFrameScaleBounds (S : PrimeFrameData d n) (b : ℕ) (J t : ℝ) :
   logPowerBudget : S.logPowerBudget ≤ S.lam * (4 / t ^ 3 + 1 / t ^ 5)
   scale3 : 0 ≤ S.scale3 ∧ S.scale3 ≤ J⁻¹ ^ 4
   sizes : ∀ z ∈ S.sizes, t ^ 2 ≤ z ∧ z ≤ 2 * J
-  absSum : S.absSum = ⌊J ^ (1 / 4 : ℝ)⌋₊
+  quarterRootScale : S.quarterRootScale = ⌊J ^ (1 / 4 : ℝ)⌋₊
   cutoffAt : S.cutoffAt = J ^ 3
   η : S.η = J⁻¹ ^ 2
 

@@ -90,24 +90,24 @@ theorem exists_rounded_family {l : ℝ≥0} (hl : IsRegularRoundingLevel p σ.B.
         (∀ v ψ, coordForm2 p 1 v = 0 → IsAdmissibleForm p ψ → ψ v ≠ 0 → Filtration2.IsCellSplit (σ.X.F v) (σ.X.H ψ) A) →
         0 ≤ pairing2 (Filtration2.indicator2 (E.i.hom.app Unit A)) (Q.F (e p 0)) := by
   obtain ⟨T₀, ⟨sh⟩⟩ := exists_shift_weighted_dist_le succEmbedding σ.S
-  obtain ⟨T₁, E₁, u, hFiltrationEq2, fixed, kX, hCompat2, pos⟩ := (σ.push sh.E).exists_fixed_correction2 (l := l) (by rwa [ProfileRealization.map_measure])
+  obtain ⟨T₁, E₁, u, hu, fixed, kX, hkX, pos⟩ := (σ.push sh.E).exists_fixed_correction2 (l := l) (by rwa [ProfileRealization.map_measure])
   obtain ⟨T₂, E₂, Φ, good, shiftedVertexProduct, admissibleMultiplicityFamilies⟩ := ((σ.push sh.E).push E₁).exists_step_fiber (l := l)
     (by rwa [ProfileRealization.map_measure, ProfileRealization.map_measure])
   have link : WeightedExtensions.WeightedStepFiberCompatibility (((σ.push sh.E).push E₁).push E₂) l Φ (E₂.i.toFiltration3 u) := by
     refine ⟨by rwa [ProfileRealization.map_measure, ProfileRealization.map_measure, ProfileRealization.map_measure], shiftedVertexProduct, ?_, fun g => ?_,
       (mapFiltration_cancelsOnSteps_iff _ _).2 kX⟩
-    · refine (E₂.comm u).trans ((congrArg _ hFiltrationEq2).trans ((isoTransfer_add _ _ _ _).trans ?_))
+    · refine (E₂.comm u).trans ((congrArg _ hu).trans ((isoTransfer_add _ _ _ _).trans ?_))
       simp only [ProfileRealization.level2, ProfileRealization.map_realize]
       rfl
     · exact (E₂.i.toFiltration_equivariant _ u).symm.trans (congrArg _ (fixed g))
   obtain ⟨T, E₃, Q, line, star, hG, hz⟩ := link.exists_rounded_family
-  refine ⟨T, (sh.E'.trans ((E₁.trans E₂).upper_companion _)).trans E₃, Q, fun v hWitness => ?_, star, fun G hExtension4 => ?_,
+  refine ⟨T, (sh.E'.trans ((E₁.trans E₂).upper_companion _)).trans E₃, Q, fun v hWitness => ?_, star, fun G hTransferExists => ?_,
     fun A hA => ?_⟩
   · rw [line v hWitness]
     simp only [ProfileRealization.map_realize]
     exact congrArg (fun x => E₃.i'.toFiltration3 (E₂.i'.toFiltration3 (E₁.i'.toFiltration3 x))) ((sh.tgt_transport_eqv _).F hWitness).symm
-  · have hPush2 := (hExtension4.push sh.E).push E₁
-    have h := hG _ (hPush2.push E₂).compatible2 (admissibleMultiplicityFamilies _ hPush2) ((mapFiltration_cancelsOnSteps_iff _ _).2 (hCompat2 _ (hExtension4.push sh.E)))
+  · have hPush2 := (hTransferExists.push sh.E).push E₁
+    have h := hG _ (hPush2.push E₂).compatible2 (admissibleMultiplicityFamilies _ hPush2) ((mapFiltration_cancelsOnSteps_iff _ _).2 (hkX _ (hTransferExists.push sh.E)))
     let j (x : T₀.src.M.F) : T.src.M.F := E₃.i.toFiltration3 (E₂.i.toFiltration3 (E₁.i.toFiltration3 x))
     have move (z) : Filtration2.CancelsOnSteps (j ((G.transfer3 sh.E'.i).f 0)) (j ((G.transfer3 sh.E'.i).h 0)) z =
         Filtration2.CancelsOnSteps (j (((G.transfer3 sh.E.i).upper_companion succEmbedding).f 0)) (j (((G.transfer3 sh.E.i).upper_companion succEmbedding).h 0)) z := by
@@ -154,13 +154,13 @@ theorem exists_compatible_profile {l : ℝ≥0} (hl : IsRegularRoundingLevel p �
   have of_equiv2 : Filtration2.IsOpposite (Q.F (e p 0)) (Q'.F (e p 0)) :=
     opposite_of_toFiltration_opposite T.d.toDimensionPreservingMap (x := Q.F _) (y := Q'.F _)
       ((congrArg₂ Filtration2.IsOpposite hFiltZero (hFiltEq 0)).mpr (τ.B.weight3 c).of_equiv2)
-  have trace_zero_on_real_span : pairing2 (Q.F (e p 0)) (Q'.F (e p 1)) = 0 := by
+  have hGramZero : pairing2 (Q.F (e p 0)) (Q'.F (e p 1)) = 0 := by
     refine le_antisymm ((gram_le_gram_toFiltration T.d.toDimensionPreservingMap _ _).trans_eq ?_) ?_
-    · exact (congrArg₂ pairing2 hFiltZero (hFiltEq 1)).trans (τ.B.weight3 c).hFirstInner
+    · exact (congrArg₂ pairing2 hFiltZero (hFiltEq 1)).trans (τ.B.weight3 c).inner_zero_middle
     · rw [inner_comm, hQ']
       exact WeightedExtensions.gram_nonneg_of_step_gram_nonneg Q.mean fun t => pos ((R.F (e p 1)).step t) fun v ψ hWitness hψ h =>
         WeightedExtensions.cancels_of_stabilizer_fixed _ (WeightedExtensions.dual_action_fixes_basis_filtration R) (hCompatR _ σ.isDominated_base 1 le_rfl) hWitness hψ h t
-  obtain ⟨P, hF, hH⟩ := exists_pair_of_opposite_families Q Q' of_equiv2 trace_zero_on_real_span
+  obtain ⟨P, hF, hH⟩ := exists_pair_of_opposite_families Q Q' of_equiv2 hGramZero
   have hh : ∀ i, P.h i = Q'.F (e p i) := fun i => by rw [EquivariantFiltrationPair.h, hH _ (admissible_coordForm i), formToVector_coordForm]
   have compat : ∀ G, σ.IsDominated G → Compatible3 (G.transfer3 (E₁.twistTransfer.trans E₂).i) P := fun G hG => by
     refine (compatible_of_component_families (fun i => hF _) hh (hQSpec2 _ (hG.push E₁.twistTransfer)) ?_).symm
@@ -189,7 +189,7 @@ private theorem exists_limit_tower (l : ℕ → ℝ≥0) (hl : ∀ n, IsRegularR
       (∀ n, Ω.Has2 (P n) (BoundedProfile.const (l n)).roundedProfile ∧ IsExtremalWitness (l n • Ω.X) (P n)) ∧ ∀ m n, Compatible3 (P m) (P n) := by
   obtain ⟨s, E, P, rfl, h⟩ := σ.exists_tower l hl
   obtain ⟨Ω, L, lim, comm⟩ := WeightedExtensions.exists_common_chain_extension s E fun n => (h n).1
-  have hExtension4 : ∀ m n, m + 1 ≤ n → ∃ G, (s n).IsDominated G ∧ G.transfer3 (L n).i = (P m).transfer3 (L (m + 1)).i := fun m n hn => by
+  have hTransferExists : ∀ m n, m + 1 ≤ n → ∃ G, (s n).IsDominated G ∧ G.transfer3 (L n).i = (P m).transfer3 (L (m + 1)).i := fun m n hn => by
     induction n, hn using Nat.le_induction with
     | base =>
       exact ⟨P m, ⟨_, p * l m, (h m).2.1,
@@ -197,15 +197,15 @@ private theorem exists_limit_tower (l : ℕ → ℝ≥0) (hl : ∀ n, IsRegularR
     | succ n _ ih =>
       obtain ⟨G, hG, e⟩ := ih
       exact ⟨_, hG.over (h n).1, (comm n G).trans e⟩
-  have hChain3 : ∀ m n, m < n → Compatible3 ((P m).transfer3 (L (m + 1)).i) ((P n).transfer3 (L (n + 1)).i) := fun m n hn => by
-    obtain ⟨G, hG, e⟩ := hExtension4 m n hn
+  have hTransferRel : ∀ m n, m < n → Compatible3 ((P m).transfer3 (L (m + 1)).i) ((P n).transfer3 (L (n + 1)).i) := fun m n hn => by
+    obtain ⟨G, hG, e⟩ := hTransferExists m n hn
     rw [← e, ← comm]
     exact (transfer_compatible_iff _).2 ((h n).2.2.2 G hG)
   refine ⟨Ω, L 0, fun n => (P n).transfer3 (L (n + 1)).i, lim 0, fun n => ⟨(lim _).has_transfer (h n).2.1, ?_⟩, fun m n => ?_⟩
   · rw [(lim (n + 1)).X, ← transfer_smul3]
     exact (h n).2.2.1.of_affine_compatible (s (n + 1)).S.src.one (affine_compatible_transfer _ _) (affine_compatible_transfer _ _)
   · rcases lt_trichotomy m n with hn | rfl | hn
-    exacts [hChain3 m n hn, compatible_refl _, (hChain3 n m hn).symm]
+    exacts [hTransferRel m n hn, compatible_refl _, (hTransferRel n m hn).symm]
 theorem exists_extension_with_limit : ∃ (T : admissibleDefect K (finitaryGL p)) (E : Ext σ.S T), Nonempty (DenseScaleApproximation (σ.X.transfer3 E.i)) := by
   have := σ.B.fin
   obtain ⟨l, dense, hl⟩ := WeightedExtensions.exists_dense_regular_rounding_levels (p := p) σ.B.m
@@ -215,7 +215,7 @@ theorem exists_extension_with_limit : ∃ (T : admissibleDefect K (finitaryGL p)
     fun t _ => (h _).1.compat, fun _ _ _ _ => compat _ _, fun t ht t' ht' h₀ h₁ h₂ => ?_⟩⟩⟩
   · simpa only [idx t ht] using (h (Function.invFun l t)).2
   ·
-    refine (WeightedExtensions.extremal_witness_of_weight_witness (h _).1 (h _).1 (compat _ _) (h _).2.compat6 ?_).le Ω.S.src.one
+    refine (WeightedExtensions.extremal_witness_of_weight_witness (h _).1 (h _).1 (compat _ _) (h _).2.hPreservesExtremal ?_).le Ω.S.src.one
     rw [idx t ht, idx t' ht']
     exact Ω.B.rounded_const_extremal_witness Ω.S.tgt.one h₀ h₁ h₂
 end AffineWeightedSystem

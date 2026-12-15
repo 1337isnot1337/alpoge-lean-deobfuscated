@@ -129,8 +129,8 @@ theorem equidist_iff {Z : σ → IntegerProcess} : R.UniformPrimePowerResidues Z
 
 theorem eventually_J_mul_pow_le_exp : ∀ᶠ p in R.indexedPrimeFilter, R.J p.1 * (((p.2 : ℕ) ^ R.n : ℕ) : ℝ) ≤ Real.exp (R.logSquaredScale p.1) := by
   rw [R.eventually_primesFilter_iff]
-  have hlog := (Real.tendsto_log_atTop.comp (tendsto_scale_atTop (R := R))).eventually_ge_atTop ((11 * R.n + 1 : ℕ) : ℝ)
-  filter_upwards [R.eventually_mem_primeWindow, R.tendsto_fst_primeFilter.eventually (tendsto_scale_atTop.eventually_ge_atTop 2), R.tendsto_fst_primeFilter.eventually hlog]
+  have hLogBound28 := (Real.tendsto_log_atTop.comp (tendsto_scale_atTop (R := R))).eventually_ge_atTop ((11 * R.n + 1 : ℕ) : ℝ)
+  filter_upwards [R.eventually_mem_primeWindow, R.tendsto_fst_primeFilter.eventually (tendsto_scale_atTop.eventually_ge_atTop 2), R.tendsto_fst_primeFilter.eventually hLogBound28]
     with p h hIndexJ hl _
   have hP := (R.mem_coefficient_window_iff h (by linarith)).2.2.1
   have hJPos : 0 < R.J p.1 := by linarith
@@ -151,9 +151,9 @@ theorem eventually_J_mul_pow_le_exp : ∀ᶠ p in R.indexedPrimeFilter, R.J p.1 
 
 theorem eventually_J_mul_le_exp {z : ℕ → ℝ} (hz : R.AdmissibleLogWidth z) {Q : ℕ → ℕ} (h1 : ∀ i, 1 ≤ Q i) (hQ : R.ExpBounded (constantLift Q))
     (h : R.budget (fun i => Real.log (Q i)) < R.budget z) : ∀ᶠ i in (R.U : Filter ℕ), R.J i * Q i ≤ Real.exp (z i) := by
-  have hlog : Tendsto (fun i => Real.log (R.J i) / R.J i) (R.U : Filter ℕ) (𝓝 0) :=
+  have hLogBound28 : Tendsto (fun i => Real.log (R.J i) / R.J i) (R.U : Filter ℕ) (𝓝 0) :=
     Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp tendsto_scale_atTop
-  have h₁ := hlog.add hQ.tendsto_log_div.1
+  have h₁ := hLogBound28.add hQ.tendsto_log_div.1
   rw [zero_add] at h₁
   filter_upwards [h₁.eventually_lt hz.tendsto_pairing h, eventually_J_pos] with i hi hIndexJ
   have hQiPos : (0 : ℝ) < Q i := by exact_mod_cast h1 i

@@ -38,7 +38,7 @@ variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ} 
 
 private theorem coordinateDepth_le_n (hn : 0 < n) (l : PrimeDefectBounds.PrimeDefects ι κ φ s) : PrimeDefectBounds.defectDepth ι κ φ n s l
     ≤ n := by
-  rcases l with m | c | idx5 | cVar | u <;> simp [PrimeDefectBounds.defectDepth] <;> omega
+  rcases l with m | c | defectIndex | indexPair2 | u <;> simp [PrimeDefectBounds.defectDepth] <;> omega
 
 theorem pieceIndex_mem_stageSet (i j : Fin s) (f : φ) :
     (.inr (.inr (.inl (j, f))) : PrimeDefectBounds.PrimeDefects ι κ φ s) ∈ (PrimeDefectBounds.stageSlots κ i : Finset
@@ -48,13 +48,13 @@ theorem pieceIndex_mem_stageSet (i j : Fin s) (f : φ) :
 theorem stageSet_mono {i j : Fin s} (h : j ≤ i) : (PrimeDefectBounds.stageSlots κ j : Finset (PrimeDefectBounds.PrimeDefects ι
     κ φ s)) ⊆ PrimeDefectBounds.stageSlots κ i := by
   intro l hl
-  rcases l with m | c | idx5 | ⟨j', m⟩ | u <;> simp [PrimeDefectBounds.stageSlots] at hl ⊢
+  rcases l with m | c | defectIndex | ⟨j', m⟩ | u <;> simp [PrimeDefectBounds.stageSlots] at hl ⊢
   exact hl.trans h
 
 theorem baseSet_subset_stageSet (i : Fin s) : (PrimeDefectBounds.relationSlots κ : Finset (PrimeDefectBounds.PrimeDefects ι κ φ s)) ⊆
     PrimeDefectBounds.stageSlots κ i := by
   intro l hl
-  rcases l with m | c | idx5 | ⟨j', m⟩ | u
+  rcases l with m | c | defectIndex | ⟨j', m⟩ | u
       <;> simp [PrimeDefectBounds.stageSlots, PrimeDefectBounds.relationSlots] at hl ⊢
 
 def stagePolynomial {d : ℕ} (e : ι ≃ Fin d) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ)
@@ -131,16 +131,16 @@ theorem pointData_congruence_of_modEq (hn : 0 < n) {z : ι → ℤ} {ρ : κ →
 
 end spec
 
-section size_and_rounding_margin_bounds
+section AuxiliaryResults6
 
 private theorem error_scale_pos {k : ℕ} (hk : 1 ≤ k) : 0 < PrimeDefectBounds.errorScale k := by
-  have hkReal : (0 : ℝ) < k := by exact_mod_cast hk
+  have hkRealPos : (0 : ℝ) < k := by exact_mod_cast hk
   unfold PrimeDefectBounds.errorScale
-  exact div_pos one_pos (mul_pos (by norm_num) (pow_pos hkReal 2))
+  exact div_pos one_pos (mul_pos (by norm_num) (pow_pos hkRealPos 2))
 
 private theorem epsilon_div_sq_le_one {k : ℕ} (hk : 1 ≤ k) : PrimeDefectBounds.errorScale k / (k : ℝ) ^ 2 ≤ 1 := by
-  have hkBound5 : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  have h2 : (1 : ℝ) ≤ (k : ℝ) ^ 2 := one_le_pow₀ hkBound5
+  have hkOne : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have h2 : (1 : ℝ) ≤ (k : ℝ) ^ 2 := one_le_pow₀ hkOne
   rw [div_le_one (by linarith)]
   unfold PrimeDefectBounds.errorScale
   rw [div_le_iff₀ (by nlinarith)]
@@ -148,12 +148,12 @@ private theorem epsilon_div_sq_le_one {k : ℕ} (hk : 1 ≤ k) : PrimeDefectBoun
 
 theorem first_stageCoefficient_le {k s j : ℕ} (hk : 1 ≤ k) (hj : 1 ≤ j) : PrimeDefectBounds.stageScale k s 1 ≤
     PrimeDefectBounds.stageScale k s j := by
-  have hkReal : (0 : ℝ) < k := by exact_mod_cast hk
+  have hkRealPos : (0 : ℝ) < k := by exact_mod_cast hk
   unfold PrimeDefectBounds.stageScale
   rw [if_neg one_ne_zero, if_neg (by omega)]
   apply mul_le_mul_of_nonneg_left _ (by unfold PrimeDefectBounds.degreeFactor; positivity)
   exact pow_le_pow_of_le_one (div_nonneg (error_scale_pos hk).le (sq_nonneg _)) (epsilon_div_sq_le_one hk) (by omega)
 
-end size_and_rounding_margin_bounds
+end AuxiliaryResults6
 
 end ArithBounds.DiscreteRules

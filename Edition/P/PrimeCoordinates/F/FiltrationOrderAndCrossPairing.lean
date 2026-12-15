@@ -94,10 +94,10 @@ theorem le_of_add_le_add_right2 (hA : IsCompatibleDecomposition A C A') (hB : Is
     hA.pairing4 A.compatible_refl hC]
   linarith
 
-theorem le_of_cross_pairing_bound_at_upper (hAL : Le A L) (hAB : Compatible3 A B) (hB : Compatible3 B L)
+theorem le_of_cross_pairing_bound_at_upper (hALeL3 : Le A L) (hAB : Compatible3 A B) (hB : Compatible3 B L)
     (h : crossPairing B A L ≤ (pairing4 B L - pairing4 A L) / 2) : Le A B := by
-  have hA := hAL.realizations_compatible
-  obtain ⟨D, hD⟩ := hAL
+  have hA := hALeL3.realizations_compatible
+  obtain ⟨D, hD⟩ := hALeL3
   have hBD : Compatible3 B D := (hD.compatible_right_of_sum hAB hB.symm).symm
   have hDL : Compatible3 D L := (sum_compatible_right hD).symm
   refine le_of_add_le_add_right2 hD (is_sum_box hBD) hAB (le_of_crossPairing_bound ((is_sum_box hBD).realizations_compatible hB hDL).symm ?_)

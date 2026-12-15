@@ -58,9 +58,9 @@ private theorem weightedMass_eq_sum_prod {σ : Type} [Fintype σ] (z : σ → �
 
 omit [Fintype ι] [DecidableEq ι] in
 private theorem mul_kappa_mul_scale_le (h : K.NumericalBounds3) {m z : ℝ} (hm : m ≤ K.Q)
-    (hZero : 0 ≤ z) (hz : z ≤ 5 / 2 * (K.J / (K.Q : ℝ) ^ 12)) :
+    (hZNonneg3 : 0 ≤ z) (hz : z ≤ 5 / 2 * (K.J / (K.Q : ℝ) ^ 12)) :
     m * K.level.κ * z ≤ K.lambdaScale ^ 2 * (K.J / (K.Q : ℝ) ^ 11) := by
-  have hLevel := K.level.hKappaNonneg
+  have hLevel := K.level.hKNonneg7
   have hκ : K.level.κ ≤ 2 / 5 * K.lambdaScale ^ 2 := h.hKBound6.2.1.trans h.hKBound6.2.2
   have hQ := h.qpow_pos
   calc m * K.level.κ * z
@@ -77,7 +77,7 @@ private theorem wt_weightedMass_term_le_gram (h : K.NumericalBounds3) (hs : Dept
   obtain ⟨⟨β, b⟩, j⟩ := p
   set S := ∑ y, blockMinGram (ExtendedFrameIndex K dep) n K.level.κ
     (Prod.map (endpointIndex K dep τ) id ((β, b), j)) y * (baseWeight2 K dep τ y : ℝ)
-  have hκ := K.level.hKappaNonneg
+  have hκ := K.level.hKNonneg7
   have hLe := h.j_pos.le
   have hNonneg2 : ∀ x y, 0 ≤ blockMinGram (ExtendedFrameIndex K dep) n K.level.κ x y := fun x y => by
     unfold blockMinGram; split_ifs <;> positivity
@@ -92,7 +92,7 @@ private theorem wt_weightedMass_term_le_gram (h : K.NumericalBounds3) (hs : Dept
       ℓ * S + K.lambdaScale ^ 2 * (K.J / (K.Q : ℝ) ^ 11) by
     exact (mul_le_mul_of_nonneg_left key (G.wt dep s t ((β, b), j)).coe_nonneg).trans_eq (by ring)
   have hm : ((j : ℕ) : ℝ) + 1 ≤ K.Q := le_trans (by exact_mod_cast j.isLt) h.n_le_q_real
-  obtain ⟨hBase, hP0, hGrowth, hIterate, hW⟩ := h.nested_growth_le_nine_iterates
+  obtain ⟨hBase, hP0, hGrowth, hIterate, hW⟩ := h.scaleWidthBound
   cases b with
   | true =>
     have hc := mul_kappa_mul_scale_le h hm hBase (by linarith)

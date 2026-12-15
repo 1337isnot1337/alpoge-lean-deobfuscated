@@ -11,7 +11,7 @@ namespace UniformPoints2.DiscreteValuationDerivation.C
 open Polynomial
 variable {L S : Type} [Field L] [Field S]
 
-theorem compare_of_coordinate_dependence {R : Type} [CommRing R] (ι : R →+* L) (i : Function.Injective ι) (ψ : R →+* S) : ∃ (A : Subring L) (χ : A →+* S),
+theorem exists_localization_hom {R : Type} [CommRing R] (ι : R →+* L) (i : Function.Injective ι) (ψ : R →+* S) : ∃ (A : Subring L) (χ : A →+* S),
     (∀ x ∈ A, ∃ p q, ψ q ≠ 0 ∧ x = ι p / ι q) ∧ ∀ p q, ψ q ≠ 0 → ι q ≠ 0 ∧ ∃ h, χ ⟨ι p / ι q, h⟩ = ψ p / ψ q := by
   have n : ∀ q, ψ q ≠ 0 → ι q ≠ 0 := fun q h => (map_ne_zero_iff ι i).2 fun e => h (by rw [e, map_zero])
   let M := (IsUnit.submonoid S).comap ψ
@@ -42,7 +42,7 @@ theorem exists_ratFunc_place_extension (s : Function.Surjective φ) (lo : IsLoca
     O'.comap (algebraMap L (RatFunc L)) = O ∧ (∀ π, (π ≠ 0 ∧ O.valuation π < 1 ∧ ∀ a, O.valuation a < 1 → O.valuation a ≤ O.valuation π) → algebraMap L (RatFunc L) π ≠ 0 ∧
       O'.valuation (algebraMap L (RatFunc L) π) < 1 ∧ ∀ a, O'.valuation a < 1 → O'.valuation a ≤ O'.valuation (algebraMap L (RatFunc L) π)) ∧ (∃ h, φ' ⟨RatFunc.X, h⟩ = RatFunc.X) ∧
     ∀ a : O, ∃ h, φ' ⟨algebraMap L (RatFunc L) (a : L), h⟩ = algebraMap S (RatFunc S) (φ a) := by
-  obtain ⟨A, χ, a1, a2⟩ := compare_of_coordinate_dependence ((algebraMap L[X] (RatFunc L)).comp (mapRingHom O.subtype)) ((RatFunc.algebraMap_injective L).comp (map_injective _ Subtype.val_injective))
+  obtain ⟨A, χ, a1, a2⟩ := exists_localization_hom ((algebraMap L[X] (RatFunc L)).comp (mapRingHom O.subtype)) ((RatFunc.algebraMap_injective L).comp (map_injective _ Subtype.val_injective))
     ((algebraMap S[X] (RatFunc S)).comp (mapRingHom φ))
   simp only [RingHom.comp_apply, coe_mapRingHom, map_ne_zero_iff _ (RatFunc.algebraMap_injective S)] at a1 a2
   have b : ∀ a : O, ∃ h, χ ⟨algebraMap L (RatFunc L) (a : L), h⟩ = algebraMap S (RatFunc S) (φ a) := fun a => by simpa using (a2 (C a) 1 (by simp)).2
@@ -83,9 +83,9 @@ theorem exists_uniform_multiplier_of_lifts (h : IsDiscreteValuationRing O) (π :
   · refine ⟨fun z => i.ne_zero (Subtype.ext z), (O.valuation_lt_one_iff π).1 i.not_isUnit, fun a l => (O.valuation_le_iff _ _).2 ?_⟩
     exact (Ideal.mem_span_singleton'.1 (i.maximalIdeal_eq.le ((O.valuation_lt_one_iff ⟨a, (O.valuation_le_one_iff a).1 l.le⟩).2 l))).imp fun _ => congrArg Subtype.val
   · exact Ideal.mem_span_singleton'.2 (((O.valuation_le_iff _ _).1 (u.2.2 a ((O.valuation_lt_one_iff a).1 m))).imp fun _ => Subtype.ext)
-theorem curve_valuation_ratio_cases [Algebra S L] {ι : Type} {z : ι → L} (h : IsTranscendenceBasis S z) {E : IntermediateField S L} (m : ∀ i, z i ∈ E) : Algebra.IsAlgebraic E L := ⟨fun a =>
+theorem isAlgebraic_of_transcendenceBasis_mem [Algebra S L] {ι : Type} {z : ι → L} (h : IsTranscendenceBasis S z) {E : IntermediateField S L} (m : ∀ i, z i ∈ E) : Algebra.IsAlgebraic E L := ⟨fun a =>
   (h.isAlgebraic_field.1 a).ringHom_of_comp_eq (IntermediateField.inclusion (IntermediateField.adjoin_le_iff.2 (Set.range_subset_iff.2 m))).toRingHom (RingHom.id L) (RingHom.injective _) rfl⟩
-theorem dyadic_parameter_bounds {n d : ℕ} {v : ℝ} (d0 : 0 < d) (h : (d : ℝ) ≤ ((n * 2 ^ 2 ^ (n + 12) + 1) ^ n : ℕ) * v) : (d : ℝ) ≤ 2 ^ (n * 2 ^ (n + 13)) * v := by
+theorem cast_le_of_double_exp_bound {n d : ℕ} {v : ℝ} (d0 : 0 < d) (h : (d : ℝ) ≤ ((n * 2 ^ 2 ^ (n + 12) + 1) ^ n : ℕ) * v) : (d : ℝ) ≤ 2 ^ (n * 2 ^ (n + 13)) * v := by
   refine h.trans (mul_le_mul_of_nonneg_right ?_ (pos_of_mul_pos_right ((Nat.cast_pos.2 d0).trans_le h) (Nat.cast_nonneg _)).le)
   have a : n ≤ 2 ^ (n + 12) := (Nat.le_add_right n 12).trans Nat.lt_two_pow_self.le
   rw [pow_succ 2 (n + 12)]

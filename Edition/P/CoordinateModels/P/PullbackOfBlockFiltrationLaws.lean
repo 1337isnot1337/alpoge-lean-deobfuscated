@@ -21,8 +21,8 @@ theorem norm_map_filtration (x : Ω.F) : norm2 (mapFiltration φ h x) = norm2 x 
 theorem gaussian_map_filtration_iff {x : Ω.F} : MatchedGenerated (mapFiltration φ h x) ↔ MatchedGenerated x := by
   rw [MatchedGenerated, MatchedGenerated, FiniteRankModel.isoTransfer_preserves_total, norm_map_filtration]
 
-theorem Cone.mapFiltration {gen : Set Ω.F} {target2 : Set M.F} (e : ∀ y ∈ gen, mapFiltration φ h y ∈ target2) {y : Ω.F} (hy : Cone gen y) :
-    Cone target2 (mapFiltration φ h y) := by
+theorem Cone.mapFiltration {gen : Set Ω.F} {gens4 : Set M.F} (e : ∀ y ∈ gen, mapFiltration φ h y ∈ gens4) {y : Ω.F} (hy : Cone gen y) :
+    Cone gens4 (mapFiltration φ h y) := by
   induction hy with
   | gen hy => exact .gen (e _ hy)
   | zero => rw [FiniteRankModel.isoTransfer_zero]; exact .zero
@@ -46,25 +46,25 @@ theorem admissible_span_of_finite {s : Set (LevelVector p m)} (hs : s.Finite) : 
 omit [Fact p.Prime] in
 theorem admissible_sheared_block (g : LinearGroup p m) (s : ZMod (p ^ (m + 1))) : isTame (skewLattice g s) := admissible_span_of_finite (Set.toFinite _)
 
-variable {κ : ℝ} {zetaZero : Condition p m → Ω.F} {ζ : Condition p m → M.F} (e : ∀ N, isTame N → mapFiltration φ h (zetaZero N) = ζ N)
+variable {κ : ℝ} {gens3 : Condition p m → Ω.F} {ζ : Condition p m → M.F} (e : ∀ N, isTame N → mapFiltration φ h (gens3 N) = ζ N)
 include e
 
-theorem IsModularEmbedding.pull (mass : Ω.mass2 = M.mass2) (z : IsModularEmbedding m κ ζ) : IsModularEmbedding m κ zetaZero where
+theorem IsModularEmbedding.pull (mass : Ω.mass2 = M.mass2) (z : IsModularEmbedding m κ ζ) : IsModularEmbedding m κ gens3 where
   mass := mass.trans z.mass
   pos := z.pos
   bot := (isometry_isoTransfer φ h).injective (by rw [e _ (.inl Submodule.fg_bot), z.bot, FiniteRankModel.isoTransfer_zero])
   top := (isometry_isoTransfer φ h).injective (by rw [e _ (.inr cofinite_top), z.top, FiniteRankModel.isoTransfer_zero])
   mod N N' a b := (isometry_isoTransfer φ h).injective <| by
     rw [FiniteRankModel.isoTransfer_add, FiniteRankModel.isoTransfer_add, e _ a, e _ b, e _ (a.sup2 b), e _ (a.inf2 b), z.mod N N' a b]
-  gramInf N N' a b := by rw [← FiniteRankModel.gram_mapFiltration φ h, e _ (.inl a), e _ (.inl b), z.gramInf N N' a b]
+  gram_fg_fg N N' a b := by rw [← FiniteRankModel.gram_mapFiltration φ h, e _ (.inl a), e _ (.inl b), z.gram_fg_fg N N' a b]
   gram_fg_cofinite N N' a b := by rw [← FiniteRankModel.gram_mapFiltration φ h, e _ (.inl a), e _ (.inr b), z.gram_fg_cofinite N N' a b]
-  gram_cofinite N N' a b := by rw [← FiniteRankModel.gram_mapFiltration φ h, e _ (.inr a), e _ (.inr b), z.gram_cofinite N N' a b]
+  gram_cofinite_cofinite N N' a b := by rw [← FiniteRankModel.gram_mapFiltration φ h, e _ (.inr a), e _ (.inr b), z.gram_cofinite_cofinite N N' a b]
 
-theorem map_cone (g : LinearGroup p m) {y : Ω.F} (hy : Cone (zetaZero '' {N | Split2 g N}) y) :
+theorem map_cone (g : LinearGroup p m) {y : Ω.F} (hy : Cone (gens3 '' {N | Split2 g N}) y) :
     Cone (ζ '' {N | Split2 g N}) (mapFiltration φ h y) :=
   hy.mapFiltration φ h (by rintro _ ⟨N, hN, rfl⟩; exact ⟨N, hN, (e N hN.is_tame).symm⟩)
 
-theorem IsGaussianEmbedding.pull (mass : Ω.mass2 = M.mass2) (z : IsGaussianEmbedding m κ ζ) : IsGaussianEmbedding m κ zetaZero where
+theorem IsGaussianEmbedding.pull (mass : Ω.mass2 = M.mass2) (z : IsGaussianEmbedding m κ ζ) : IsGaussianEmbedding m κ gens3 where
   toIsModularEmbedding := z.toIsModularEmbedding.pull φ h e mass
   flat g :=
     { zero := .zero
@@ -79,11 +79,11 @@ theorem IsGaussianEmbedding.pull (mass : Ω.mass2 = M.mass2) (z : IsGaussianEmbe
     rw [map_filtration_three_point_family, map_filtration_three_point_family, e _ (admissible_sheared_block g 0), e _ (admissible_sheared_block g 1), e _ (admissible_span_of_finite (Set.finite_singleton _)),
       e _ (admissible_span_of_finite (Set.finite_singleton _)), e _ (admissible_span_of_finite (Set.finite_singleton _))]
     exact z.base g
-  fiberLaw g s := by
+  fibre_property g s := by
     refine (isometry_isoTransfer φ h).injective ?_
     rw [← supportFiberLimit_map, map_filtration_three_point_family, FiniteRankModel.isoTransfer_add, e _ (admissible_sheared_block g _), e _ (admissible_sheared_block g _),
       e _ (admissible_span_of_finite (Set.finite_singleton _)), e _ (admissible_span_of_finite (Set.finite_singleton _)),
       e _ (admissible_span_of_finite (Set.toFinite _))]
-    exact z.fiberLaw g s
+    exact z.fibre_property g s
 
 end AuxiliaryTheory.CoordinateModels

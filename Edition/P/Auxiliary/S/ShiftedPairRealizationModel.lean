@@ -51,8 +51,8 @@ variable (R : τ.Realization2) {ρ κ : Type} [Fintype ρ] [Fintype κ]
 def CoordPolynomial (φ : ℝ) : R.N.toSubmoduleModel.Sub Unit := R.U (τ.sh (-φ) τ.o)
 def pairSub (p : T × ℝ) : R.N.toSubmoduleModel.Sub Unit := R.U p.1 ⊔ R.CoordPolynomial p.2
 
-theorem U_shift_shift (ϑ evalMap : ℝ) (l : T) : R.U (τ.sh evalMap (τ.sh ϑ l)) = R.U (τ.sh (ϑ + evalMap) l) :=
-  le_antisymm (R.mono (τ.shift_shift_equiv_shift_add ϑ evalMap l).1) (R.mono (τ.shift_shift_equiv_shift_add ϑ evalMap l).2)
+theorem U_shift_shift (ϑ outerShift : ℝ) (l : T) : R.U (τ.sh outerShift (τ.sh ϑ l)) = R.U (τ.sh (ϑ + outerShift) l) :=
+  le_antisymm (R.mono (τ.shift_shift_equiv_shift_add ϑ outerShift l).1) (R.mono (τ.shift_shift_equiv_shift_add ϑ outerShift l).2)
 
 theorem U_shift_zero (l : T) : R.U (τ.sh 0 l) = R.U l :=
   le_antisymm (R.mono (τ.shift_zero_le l)) (R.mono (τ.le_shift_of_nonneg 0 le_rfl l))
@@ -132,9 +132,9 @@ theorem exists_eventual_rel_eval (e : BlockExpr ℤ (T × ℝ) ρ) : ∃ c : ℝ
   rw [he]
   exact ENNReal.eq_sub_of_add_eq' ENNReal.ofReal_ne_top ((add_comm _ _).trans h.symm)
 
-theorem rel_eval_shift_invariant (ϑ evalMap : ℝ) (e e' : BlockExpr ℤ (T × ℝ) ρ) :
+theorem rel_eval_shift_invariant (ϑ outerShift : ℝ) (e e' : BlockExpr ℤ (T × ℝ) ρ) :
     R.N.rel (e.eval (R.pairSub ∘ τ.shiftPair ϑ)) (e'.eval (R.pairSub ∘ τ.shiftPair ϑ)) =
-      R.N.rel (e.eval (R.pairSub ∘ τ.shiftPair evalMap)) (e'.eval (R.pairSub ∘ τ.shiftPair evalMap)) := by
+      R.N.rel (e.eval (R.pairSub ∘ τ.shiftPair outerShift)) (e'.eval (R.pairSub ∘ τ.shiftPair outerShift)) := by
   classical
   obtain ⟨c, hc⟩ := R.exists_eventual_rel_eval e
   obtain ⟨c', hc'⟩ := R.exists_eventual_rel_eval (.infComap 1 e e')
@@ -144,7 +144,7 @@ theorem rel_eval_shift_invariant (ϑ evalMap : ℝ) (e e' : BlockExpr ℤ (T × 
       (R.eventually_level_le_pairSub ϑ)] with φ h h' hle
     rw [eval, Sub.comap_one] at h' hle
     rw [← h.2, R.N.rel_add hle inf_le_left, h'.2, ENNReal.add_sub_cancel_right h'.1, R.N.rel_refl]
-  obtain ⟨φ, h, h'⟩ := ((key ϑ).and (key evalMap)).exists
+  obtain ⟨φ, h, h'⟩ := ((key ϑ).and (key outerShift)).exists
   rw [h, h']
 
 theorem pairSub_shiftPair_zero (p : T × ℝ) : R.pairSub (τ.shiftPair 0 p) = R.pairSub p := by
@@ -158,7 +158,7 @@ def pairModel : ShiftGeneratorData R.N (T × ℝ) where
     rw [R.rel_eval_shift_invariant s 0, show R.pairSub ∘ τ.shiftPair 0 = R.pairSub from funext R.pairSub_shiftPair_zero]
   shift_add3 s t p := by
     simp only [pairSub, shiftPair, U_shift_shift, sub_sub, add_comm s t]
-  pairSubZero := R.pairSub_shiftPair_zero
+  shift_zero5 := R.pairSub_shiftPair_zero
   fin p := by
     rw [pairSub_origin_zero]
     refine ⟨ne_top_of_le_ne_top ?_ (by simpa [pairSub] using R.N.rel_sup_le_add (R.U p.1) (R.CoordPolynomial 0) (R.CoordPolynomial p.2) (R.CoordPolynomial 0)),

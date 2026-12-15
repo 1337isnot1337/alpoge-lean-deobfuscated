@@ -13,7 +13,7 @@ noncomputable section
 namespace ArithBounds.LocalDegreeBounds
 open AuxiliaryTheory AuxiliaryTheory.ArithmeticModel MetricCone
 
-section WittSection
+section Action2
 variable {T : Closed2} {Γ : Type} [Group Γ] (a : T.GroupAction2 Γ) (g : Γ)
 
 private theorem height_at_action_eq {S n : T.Sub Unit} (hS : S ∈ T.C Unit) (hn : n ∈ T.C Unit) :
@@ -41,7 +41,7 @@ private theorem join_shifted_unit_action (φ : ℝ) {S : T.Sub Unit} (hS : S ∈
   unfold Closed2.joinShiftedUnit
   rw [a.sup g _ hS _ (T.tensorPow_mem _ _ Closed2.base_pow_mem_closed), a.app_tensorPow_base]
 
-end WittSection
+end Action2
 
 private theorem frobenius_lift_mem_cone (A : ArithmeticModel) (q : Nat.Primes) (S : A.M.Sub Unit) :
     A.transferMap q S ∈ (A.pl q).T.C Unit :=
@@ -51,7 +51,7 @@ private theorem local_height_rename (A : ArithmeticModel) (q : Nat.Primes) (g : 
     (S : A.M.Sub Unit) : A.localHeight q (renameSubobject A g S) (g • n) = A.localHeight q S n := by
   unfold ArithmeticModel.localHeight renameSubobject
   rw [← A.actionCompat q g Unit S]
-  exact height_at_action_eq (A.localAction q) g (frobenius_lift_mem_cone A q S) ((A.pl q).T.baseLe Unit n.pt.2)
+  exact height_at_action_eq (A.localAction q) g (frobenius_lift_mem_cone A q S) ((A.pl q).T.closure3 Unit n.pt.2)
 
 private theorem map_vector_rename (A : ArithmeticModel) (q : Nat.Primes) (g : finiteRenamingGroup CoordSlot) (y z : A.M.F) :
     A.mapVector q (A.toEquivariantModel.modularAction g y) (A.toEquivariantModel.modularAction g z) = A.mapVector q y z := by

@@ -46,8 +46,8 @@ structure TransferCertificate (A : ArithmeticModel) : Type 1 where
   {κ₁ : Type}
   {κ₂ : Type}
   [fin : Fintype ι]
-  [hClosed : Fintype κ₁]
-  [hTrunc : Fintype κ₂]
+  [integrableShift : Fintype κ₁]
+  [integrablePt : Fintype κ₂]
   S : A.M.Sub ι
   word : A.Generated S
   g : Matrix (κ₁ ⊕ κ₂) ι ℤ
@@ -55,7 +55,7 @@ structure TransferCertificate (A : ArithmeticModel) : Type 1 where
   R : ℕ
   one_le : 1 ≤ R
   bound : ∀ k i, (g k i).natAbs ≤ R
-attribute [instance] TransferCertificate.fin TransferCertificate.hClosed TransferCertificate.hTrunc
+attribute [instance] TransferCertificate.fin TransferCertificate.integrableShift TransferCertificate.integrablePt
 
 namespace TransferCertificate
 variable (p p' : TransferCertificate A)

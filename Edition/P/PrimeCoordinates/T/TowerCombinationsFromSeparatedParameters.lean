@@ -36,25 +36,25 @@ private def towerCombinationSystem [NeZero p] (h : SeparatedWindows p η Λ) (hp
     exact finsetBoxSum_congr fun α _ => (weightedGeneratorSum_symmetric T h _).eqv g _ ((nondegenerate_family_iff.1 hE).1 α)
   family_congr _ _ _ _ _ e := finsetBoxSum_congr fun α _ => weightedGeneratorSum_congr_mod T _ (e α)
   shearMatrix _ a _ _ β χ i e hE ha := combination_update_eq T h hE a β χ i e ha
-  hApproxShift E Z κ a ϱ hE ind ha := by
+  independent_shift E Z κ a ϱ hE ind ha := by
     rw [combination_unit, combination_unit]
     exact shift_eq_of_le_partition (weightedGeneratorSum_symmetric T h _).eqv (weightedGeneratorSum_le_top T h _ ha) hE ind κ
   mass E a hE := by rw [combination_unit, gram_weightedGeneratorSum_top T hE h]
-  hIndepTransform E Z a hE ind := by
+  independent_combination E Z a hE ind := by
     have x := mem_cone_polar_and_fixed hE h (convex_combination_mem_Icc T E fun q => a ((), q))
     have prod := indep_product_formulas ind x.1 (polar_partitionElement hE.1) (mem_cone_polar_and_fixed hE h ((cone_flat T hE h).box _ (convex_combination_mem_Icc T E _) _
       (top_mem2 T E))).1 x.2 (partitionElement_fixedByStabilizer hE.1) (stabilizer_fixed_closed_subcone Z).1.zero (partitionElement_fixedByStabilizer ind.2.1)
     rw [combination_unit, (partitionElement_pair_of_indep ind).1, ← gram_weightedGeneratorSum_top T hE h fun q => a ((), q)]
     simpa using prod.2.1
-  family_mem _ _ _ _ := EquivariantModel.IsDense.dense (W := W) Unit ▸ Set.mem_univ _
+  combination_mem _ _ _ _ := EquivariantModel.IsDense.dense (W := W) Unit ▸ Set.mem_univ _
   prod _ _ a b _ _ hE ind hy hy' := dist_sq_box_of_indep T h hE ind a b hy.2 hy'.2
   pos E Z a y hE hDataZ hy := by
     rw [combination_unit]
     exact gram_nonneg_of_le_self (weightedGeneratorSum_symmetric T h _) (weightedGeneratorSum_le_self T h _) hE (hy.2.fixed_by_finite_coord_stabilizer hDataZ)
   moment _ a k hE := combination_hasGaussianMoments T h hE hp a k
-  nondegeneratePairBound E E' a ϱ hE hEPrime ha := by
+  combination_bound E E' a ϱ hE hRenamed ha := by
     rw [combination_unit, combination_unit]
-    simpa using AsympMonotone (weightedGeneratorSum_symmetric T h _).eqv (app_le_app_iff.1 (weightedGeneratorSum_le_top T h _ ha)) hE hEPrime
+    simpa using AsympMonotone (weightedGeneratorSum_symmetric T h _).eqv (app_le_app_iff.1 (weightedGeneratorSum_le_top T h _ ha)) hE hRenamed
   mean _ a hE := (combination_inFixedPolar_fixed T h hE a).1.mean2
   unit _ _ β hE := finsetBoxSum_congr fun α _ => weightedGeneratorSum_unit_mul T _ (β α) ((nondegenerate_family_iff.1 hE).1 α)
 
@@ -87,10 +87,10 @@ omit h hd in
 private theorem tower_combination_satisfies_constraint [NeZero p] (h : SeparatedWindows p η Λ) (hp : 3 ≤ p) : (towerCombinationSystem T h hp).SatisfiesFiberIdentity := by
   intro l j E₁ E₂ N s hE hN
   have par := h.par l l.2
-  have hLoPos : 0 ≤ lo η l := mul_nonneg (by linarith [par.routing_lower_bound]) (by linarith [par.hEtaLt])
+  have hLoNonneg : 0 ≤ lo η l := mul_nonneg (by linarith [par.routing_lower_bound]) (by linarith [par.eta_lt_quarter])
   have card : (3 : ℝ) ≤ N.card := by exact_mod_cast hN
-  have hFlatT := (T l).mix_rows_large_set_estimate j j.2 1 le_rfl N E₁ E₂ s hE (by
-    rw [NNReal.coe_one]; linarith [par.variance_le_two.2.2, par.hEtaLt])
+  have hLevelAux := (T l).level_estimate j j.2 1 le_rfl N E₁ E₂ s hE (by
+    rw [NNReal.coe_one]; linarith [par.variance_le_two.2.2, par.eta_lt_quarter])
   have one : mixRows ((T l).G j) ((T l).G (j + 1)) 1 = (T l).G (j + 1) := funext fun E => by simp [mixRows]
   obtain ⟨h₁, h₂, ind⟩ := nondegenerate_pair_iff.1 (nondegenerate_shear hE s).1
   have top := (T l).up_symmetric (j + 1) j.2
@@ -100,9 +100,9 @@ private theorem tower_combination_satisfies_constraint [NeZero p] (h : Separated
       ((T l).gram_partition_generator _ j.2 _ h₁).2, ((T l).gram_partition_generator _ j.2.le _ h₂).2]
     push_cast
     ring
-  simp only [one, normOf_smul, mul_pow, norm, Real.coe_toNNReal _ hLoPos, NNReal.coe_one, mul_one, smul_smul] at hFlatT
+  simp only [one, normOf_smul, mul_pow, norm, Real.coe_toNNReal _ hLoNonneg, NNReal.coe_one, mul_one, smul_smul] at hLevelAux
   simp only [connecting_eq T h hp l j hE]
-  exact ⟨hFlatT.1.trans (by ring), hFlatT.2.1⟩
+  exact ⟨hLevelAux.1.trans (by ring), hLevelAux.2.1⟩
 
 set_option linter.unusedVariables false in
 open Classical in

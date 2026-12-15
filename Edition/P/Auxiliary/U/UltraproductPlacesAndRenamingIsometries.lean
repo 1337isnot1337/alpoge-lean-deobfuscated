@@ -105,7 +105,7 @@ theorem filtration_image_mem_closure (y : Filtration2 𝔏) : (ambientPlace R �
     Metric.mem_closure_iff.2 fun ε hε =>
       let ⟨y', _, fin, hr, controlled_approx_of_same_point⟩ := y.exists_finite_approx hε
       ⟨y', finite_step_image_mem_closure R 𝔘 fin hr, controlled_approx_of_same_point⟩
-  exact (isClosed_closure.preimage (ambientPlace R 𝔘).continuousLubMap).closure_subset dense
+  exact (isClosed_closure.preimage (ambientPlace R 𝔘).lubContinuous).closure_subset dense
 def stageFactor : IndexSet 𝔏 :=
   { ambientPlace R 𝔘 with
     B := closure (points2 R), closed_convex_nonempty := closure_points_property R, lifted_point_mem_C := filtration_image_mem_closure R 𝔘 }
@@ -121,7 +121,7 @@ private theorem exists_renaming_orderHom (g : ℕ → finiteRenamingGroup CoordS
     (.of_forall fun J => ⟨fun _ _ => (A.act.hom (g J)).mono, fun a b _ => by rw [size2, size2, one_mul]⟩)
   refine ⟨γ₀, cls, fun S => ?_, ?_, fun S S' => ?_⟩
   · obtain ⟨S, rfl⟩ := 𝔘.surj S
-    simp only [cls, 𝔘.valEqUltralimit, size2]
+    simp only [cls, 𝔘.regularity2, size2]
   · rw [← 𝔘.class_top, cls]
     exact congrArg 𝔘.cls (funext fun J => (A.act.hom (g J)).app_top)
   · obtain ⟨S, rfl⟩ := 𝔘.surj S
@@ -147,7 +147,7 @@ theorem exists_equivariant_renaming_isometry (a : R.C.GroupAction2 (ℕ → fini
       ((hy.image γ₀).subset (Set.range_subset_iff.2 fun β => ⟨_, ⟨β, rfl⟩, rfl⟩))
     simp only [Filtration2.step_map, transferMap] at lub
     refine ImportedChain.ext (Subtype.ext (a.app_isLUB_eq g (fun β => R.C.tensorPow_mem _ _ ((stageFactor R 𝔘).pure _).1)
-      (R.C.baseLe _ ((stageFactor R 𝔘).lubMap y).pt.2) (R.C.baseLe _ ((stageFactor R 𝔘).lubMap _).pt.2) ((stageFactor R 𝔘).lubMapSpec y hy) ?_))
+      (R.C.closure3 _ ((stageFactor R 𝔘).lubMap y).pt.2) (R.C.closure3 _ ((stageFactor R 𝔘).lubMap _).pt.2) ((stageFactor R 𝔘).lubMapSpec y hy) ?_))
     simp only [a.scale2 g _ _ ((stageFactor R 𝔘).pure _).1]
     exact lub
 theorem renaming_mem_closure_points (a : R.C.GroupAction2 (ℕ → finiteRenamingGroup CoordSlot)) (ha : ∀ g l, a.app g (R.U l) = R.U (modularAction g l)) (g : ℕ → finiteRenamingGroup CoordSlot)

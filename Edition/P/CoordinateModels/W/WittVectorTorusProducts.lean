@@ -116,18 +116,18 @@ theorem wittTorusProduct_zero : wittTorusProduct L D 0 = 1 := by
   obtain ⟨j, rfl⟩ := List.mem_ofFn.1 hu
   rw [WittVector.zero_coeff, zero_pow (pow_ne_zero _ (Fact.out : p.Prime).ne_zero), conjugatedTorusPair_zero]
 set_option linter.unusedSectionVars false in
-theorem wittTorusProduct_eq_of_coeff_eq {ξ combined : WittVector p K} (h : ∀ j < n, ξ.coeff j = combined.coeff j) : wittTorusProduct L D ξ = wittTorusProduct L D combined :=
+theorem wittTorusProduct_eq_of_coeff_eq {ξ compositeMap : WittVector p K} (h : ∀ j < n, ξ.coeff j = compositeMap.coeff j) : wittTorusProduct L D ξ = wittTorusProduct L D compositeMap :=
   congrArg (fun f => (List.ofFn f).prod) (funext fun j => by rw [h j j.2])
 set_option linter.unusedSectionVars false in
 theorem map_wittTorusProduct {Φ : M.toSubmoduleModel.Hom M'.toSubmoduleModel} (h : FiniteRankModel.PreservesDim Φ) (ξ : WittVector p K) :
     Units.map (liftEndo Φ).toMonoidHom (wittTorusProduct L D ξ) = wittTorusProduct (fun z => (L z).map h) D ξ := by
   rw [wittTorusProduct, wittTorusProduct, map_list_prod, List.map_ofFn]
   exact congrArg (fun f => (List.ofFn f).prod) (funext fun j => map_conjugatedTorusPair L D h _ _)
-theorem exists_fixed_partition_complement (hL : ∀ z, (L z).down2 = (L 0).down2) : ∃ co coeffLift : (Fin n →₀ ℕ) → Compatibility M,
-    weightedCoeffBound (L 0) D (fun ξ => (wittTorusProduct L D ξ).1) co ∧ weightedCoeffBound (L 0) D (fun ξ => (wittTorusProduct L D ξ)⁻¹.1) coeffLift ∧
-    (∀ φ, (∀ z, (L z).commutesWithCalc φ) → (∀ ξ, Commute φ (wittTorusProduct L D ξ).1) ∧ ∀ I, Commute φ (co I) ∧ Commute φ (coeffLift I)) ∧
+theorem exists_fixed_partition_complement (hL : ∀ z, (L z).down2 = (L 0).down2) : ∃ co compat10 : (Fin n →₀ ℕ) → Compatibility M,
+    weightedCoeffBound (L 0) D (fun ξ => (wittTorusProduct L D ξ).1) co ∧ weightedCoeffBound (L 0) D (fun ξ => (wittTorusProduct L D ξ)⁻¹.1) compat10 ∧
+    (∀ φ, (∀ z, (L z).commutesWithCalc φ) → (∀ ξ, Commute φ (wittTorusProduct L D ξ).1) ∧ ∀ I, Commute φ (co I) ∧ Commute φ (compat10 I)) ∧
     ∀ T, (∀ z, (L z).IsCellSplit T) →
-      (∀ ξ, Stab (wittTorusProduct L D ξ).1 T ∧ Stab (wittTorusProduct L D ξ)⁻¹.1 T) ∧ ∀ I, Stab (co I) T ∧ Stab (coeffLift I) T := by
+      (∀ ξ, Stab (wittTorusProduct L D ξ).1 T ∧ Stab (wittTorusProduct L D ξ)⁻¹.1 T) ∧ ∀ I, Stab (co I) T ∧ Stab (compat10 I) T := by
   obtain ⟨G, π, tensorEval⟩ := exists_graded_torus_pair_expansions L D hL
   let l := List.ofFn fun (j : Fin n) (τ : Fin n → K) => (conjugatedTorusPair L D ((p : ZMod (p ^ n)) ^ (j : ℕ)) (τ j)).1
   let l' := List.ofFn fun (j : Fin n) (τ : Fin n → K) => (conjugatedTorusPair L D ((p : ZMod (p ^ n)) ^ (j : ℕ)) (τ j))⁻¹.1

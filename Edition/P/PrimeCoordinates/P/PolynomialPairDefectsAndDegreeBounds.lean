@@ -75,7 +75,7 @@ theorem pairDegree_mul_of_coprime {c : k[X]} (hc : c ≠ 0) (hfg : IsCoprime f g
 
 theorem pairDefect_le_degree_of_multiple (hb : Set.InjOn b N) (hfg : IsCoprime f g) {c : k[X]} (hc : c ≠ 0)
     (h : coefficientSpace a N b l D (c * f) (c * g)) : pairDefect a N b l f g ≤ D := by
-  have hD : c.natDegree + pairDegree f g ≤ D := pairDegree_mul_of_coprime hc hfg ▸ max_le h.hxBound3 h.hyBound2
+  have hD : c.natDegree + pairDegree f g ≤ D := pairDegree_mul_of_coprime hc hfg ▸ max_le h.hDegX3 h.hDegY4
   obtain ⟨E, rfl⟩ : ∃ E, D = E + pairDegree f g := ⟨D - pairDegree f g, by omega⟩
   have hE : c.natDegree ≤ E := by omega
   have hWitness : ∀ v ∈ N, VanishesToOrder (b v) E (localPairDefect (a v) (b v) (l v) f g) c := fun v hWitness => by

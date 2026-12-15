@@ -11,21 +11,21 @@ noncomputable section
 namespace ArithmeticCore
 open HeightElimination
 
-def numberFieldVanishingReduction (importedBlockSize : ℕ → ℕ) : Prop :=
-  (∀ k, k ^ 2 ≤ importedBlockSize k) ∧
+def numberFieldVanishingReduction (growthBound2 : ℕ → ℕ) : Prop :=
+  (∀ k, k ^ 2 ≤ growthBound2 k) ∧
   ∀ (d : ℕ) (ι κ : Type) [Fintype ι] [Fintype κ] (n s k J₀ Q : ℕ), Fintype.card ι ≤ k → Fintype.card κ ≤ k →
-    d ≤ k → 0 < n → n ≤ k → s ≤ k → PrimeSelectionBound (ι × Fin d) (κ × Fin d) Unit n s (importedBlockSize k) J₀ Q →
-    NumberFieldPrimeSelectionBound d ι κ n s k J₀ ((Q + 1) * importedBlockSize k)
+    d ≤ k → 0 < n → n ≤ k → s ≤ k → PrimeSelectionBound (ι × Fin d) (κ × Fin d) Unit n s (growthBound2 k) J₀ Q →
+    NumberFieldPrimeSelectionBound d ι κ n s k J₀ ((Q + 1) * growthBound2 k)
 
 theorem encode_lower_bounds2 {d r : ℕ} (s l m κ : ℕ) (hd : 1 ≤ d) (hr : 2 ≤ r) :
     Fintype.card (AuxVar2 r) ≤ requiredDegree d r s l m κ ∧ 7 ≤ requiredDegree d r s l m κ ∧ d + 1 ≤ requiredDegree d r s l m κ ∧ m + 1 ≤ requiredDegree d r s l m κ := by
-  have h1 : m + 1 ≤ baseMultiplicity m * (l + s + 1) + finiteRenamingGroup d κ (d + 1) := by
+  have h1 : m + 1 ≤ baseMultiplicity m * (l + s + 1) + degreeStepFactor d κ (d + 1) := by
     have : m + 1 ≤ baseMultiplicity m := by unfold baseMultiplicity; nlinarith
-    nlinarith [Nat.zero_le (finiteRenamingGroup d κ (d + 1)), Nat.zero_le (baseMultiplicity m * (l + s))]
+    nlinarith [Nat.zero_le (degreeStepFactor d κ (d + 1)), Nat.zero_le (baseMultiplicity m * (l + s))]
   have h2 : 4 ≤ r ^ 2 := by nlinarith
   have h3 : r ^ 4 = r ^ 2 * r ^ 2 := by ring
   have h4 : Fintype.card (AuxVar2 r) = 11 + (3 + 3 * (r ^ 2 + 1)) := by simp
-  obtain ⟨X, hX⟩ : ∃ X, X = baseMultiplicity m * (l + s + 1) + finiteRenamingGroup d κ (d + 1) := ⟨_, rfl⟩
+  obtain ⟨X, hX⟩ : ∃ X, X = baseMultiplicity m * (l + s + 1) + degreeStepFactor d κ (d + 1) := ⟨_, rfl⟩
   obtain ⟨y, hy⟩ : ∃ y, y = r ^ 2 := ⟨_, rfl⟩
   rw [requiredDegree, h4, h3, ← hX, ← hy]
   rw [← hX] at h1

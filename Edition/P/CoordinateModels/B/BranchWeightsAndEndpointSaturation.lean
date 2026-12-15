@@ -15,19 +15,19 @@ noncomputable section
 namespace AuxiliaryTheory.CoordinateModels.TaggedMatrixLimits2
 open MetricCone CompleteCATZeroSpace PrimeCoordinates PrimeCoordinates.DigitPartitions
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {η l η' l' : ℝ} {D : WeightedSupportSystem W} {G : LevelFunction W j}
-variable {wtTop wtBot : ℝ → ℝ≥0} {S : Set ℝ}
+variable {leftWeight2 rightWeight3 : ℝ → ℝ≥0} {S : Set ℝ}
 
-theorem transitionWeights_sub_branch_cut (hb : BranchWeights p η' l' wtTop wtBot) (h' : PrimeCoordinates.Orthogonal2 p η' l') (hA : joinShiftedUnit η' l' ⊆ S) (i : ℕ) {μ : ℝ}
+theorem transitionWeights_sub_branch_cut (hb : BranchWeights p η' l' leftWeight2 rightWeight3) (h' : PrimeCoordinates.Orthogonal2 p η' l') (hA : joinShiftedUnit η' l' ⊆ S) (i : ℕ) {μ : ℝ}
     (hμ : μ ∈ Set.Ico (1 : ℝ) p) :
-    transitionWeights η l j (residue_zero_iff_exists_nsmul p l') (S.indicator wtTop) i μ - doubleLowerThreshold η' l' = transitionWeights η l j (upperThreshold η' l') (energy η' l') i μ ∧
-      transitionWeights η l j (residue_zero_iff_exists_nsmul p l') (S.indicator wtBot) i μ - doubleLowerThreshold η' l' = transitionWeights η l j (upperThreshold η' l') 0 i μ := by
+    transitionWeights η l j (residue_zero_iff_exists_nsmul p l') (S.indicator leftWeight2) i μ - doubleLowerThreshold η' l' = transitionWeights η l j (upperThreshold η' l') (energy η' l') i μ ∧
+      transitionWeights η l j (residue_zero_iff_exists_nsmul p l') (S.indicator rightWeight3) i μ - doubleLowerThreshold η' l' = transitionWeights η l j (upperThreshold η' l') 0 i μ := by
   obtain ⟨v₁, v₂⟩ := hb.val μ hμ
-  have plus : S.indicator wtTop μ - doubleLowerThreshold η' l' = energy η' l' μ := by
+  have plus : S.indicator leftWeight2 μ - doubleLowerThreshold η' l' = energy η' l' μ := by
     by_cases hS : μ ∈ S
     · rwa [Set.indicator_of_mem hS]
     · have z : energy η' l' μ = 0 := nonpos_iff_eq_zero.1 (not_lt.1 fun e => hS (hA ((h'.energy_bound_and_pos_iff μ).2.1 e)))
       simp [hS, z]
-  have minus : S.indicator wtBot μ - doubleLowerThreshold η' l' = 0 := by
+  have minus : S.indicator rightWeight3 μ - doubleLowerThreshold η' l' = 0 := by
     by_cases hS : μ ∈ S <;> simp [hS, tsub_eq_zero_of_le v₁]
   rw [residue_eq_upper_add_lower h']
   by_cases hw : μ ∈ joinShiftedUnit η l
@@ -39,17 +39,17 @@ theorem transitionWeights_sub_branch_cut (hb : BranchWeights p η' l' wtTop wtBo
 
 variable [W.IsDense]
 variable (D) in
-theorem pairedLift_box_endpoint_eq_branches (hb : BranchWeights p η' l' wtTop wtBot) (h : PrimeCoordinates.Orthogonal2 p η l) (hS : MeasurableSet S) (c : ℝ≥0)
+theorem pairedLift_box_endpoint_eq_branches (hb : BranchWeights p η' l' leftWeight2 rightWeight3) (h : PrimeCoordinates.Orthogonal2 p η l) (hS : MeasurableSet S) (c : ℝ≥0)
     {X Y : SampleDomain → ZMod (p ^ (j + 1))} (hE : Uniform2 (pair2 X Y)) :
     c • pairedWindowLift D η l j X Y ⊞₂ projectiveEndpointSupport D η l j (S.indicator fun _ => l'.toNNReal) (zeroTwoThreePoints p) X Y (6 : ZMod p) =
-      degree4 D η l j c (S.indicator wtTop) (bracket2 1 6 X Y) ⊞₂ degree4 D η l j c (S.indicator wtBot) (bracket2 1 2 X Y) := by
+      degree4 D η l j c (S.indicator leftWeight2) (bracket2 1 6 X Y) ⊞₂ degree4 D η l j c (S.indicator rightWeight3) (bracket2 1 2 X Y) := by
   have hw : MeasurableSet (joinShiftedUnit η l) := measurableSet_Ioo
-  have hFixed8 := nondegenerate_combo_pair one_ne_zero 6 hE
+  have hIndepLeft := nondegenerate_combo_pair one_ne_zero 6 hE
   have e : bracket2 (-4) 1 Y (bracket2 1 6 X Y) = bracket2 1 2 X Y := funext fun ω => by
     simp only [bracket2, Equiv.apply_symm_apply]
     congr 1
     module
-  have hNondegNeg := nondegenerate_combo_pair (neg_ne_zero.2 (four_ne_zero2 h)) 1 (nondegenerate_pair_swap hFixed8)
+  have hNondegNeg := nondegenerate_combo_pair (neg_ne_zero.2 (four_ne_zero2 h)) 1 (nondegenerate_pair_swap hIndepLeft)
   rw [e] at hNondegNeg
   have hPairSwap := nondegenerate_pair_swap hNondegNeg
   obtain ⟨u, u', -⟩ := nondegenerate_pair_iff.1 hPairSwap
@@ -70,7 +70,7 @@ theorem pairedLift_box_endpoint_eq_branches (hb : BranchWeights p η' l' wtTop w
     rw [pairedWindowLift, windowDigitSum, weighted_digit_sum_up j.le_succ (fun _ => window_indicator_admissible η l) (nondegenerate_pair_iff.1 hE).1,
       weighted_digit_sum_up j.le_succ (fun _ => window_indicator_admissible η l) (nondegenerate_pair_iff.1 hE).2.1,
       ← weighted_digit_sum_combo_eq D hω hω (fun _ _ _ => le_rfl) hE one_ne_zero 6, box_comm, box_comm (weighted_digit_sum_mem D _ ω (bracket2 1 6 X Y)),
-      ← e, weighted_digit_sum_combo_eq D hω hω (fun _ _ _ => le_rfl) (nondegenerate_pair_swap hFixed8) (neg_ne_zero.2 (four_ne_zero2 h)) 1]
+      ← e, weighted_digit_sum_combo_eq D hω hω (fun _ _ _ => le_rfl) (nondegenerate_pair_swap hIndepLeft) (neg_ne_zero.2 (four_ne_zero2 h)) 1]
   have p₁ := hb.hp.indicator3 (hS.diff hw)
   have p₂ := hb.hm.indicator3 (hS.diff hw)
   have p₃ := hb.hp.indicator3 (hS.inter hw)
@@ -91,9 +91,9 @@ theorem pairedLift_box_endpoint_eq_branches (hb : BranchWeights p η' l' wtTop w
 
 variable {O : GrowthActionCompatibility D η l G} (h : PrimeCoordinates.Orthogonal2 p η l) (hG : Good D η l j G)
 include h hG
-theorem saturated_of_lift_base (hb : BranchWeights p η' l' wtTop wtBot) (hS : MeasurableSet S) {x : LevelFunction W (j + 1)}
+theorem saturated_of_lift_base (hb : BranchWeights p η' l' leftWeight2 rightWeight3) (hS : MeasurableSet S) {x : LevelFunction W (j + 1)}
     (hx : O.Lift l'.toNNReal (S.indicator fun _ => l'.toNNReal) x) {g : LinearGroup p j} (hg : Base g) :
-    SaturatedFiltration O (residue_zero_iff_exists_nsmul p l') (S.indicator wtTop) (S.indicator wtBot) (fibreInterp p (zeroTwoThreePoints p)
+    SaturatedFiltration O (residue_zero_iff_exists_nsmul p l') (S.indicator leftWeight2) (S.indicator rightWeight3) (fibreInterp p (zeroTwoThreePoints p)
       (component2 x (fun E => l'.toNNReal • G.up (j + 1) E) (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1))) (6 : ZMod p)) := by
   have hE := nondegenerate_basis_pair g zero_ne_one
   have ny := symmetric_smul (O.lift_up_zero h hG).symmetric2 l'.toNNReal
@@ -109,7 +109,7 @@ theorem saturated_of_lift_base (hb : BranchWeights p η' l' wtTop wtBot) (hS : M
       generator_pair_eq_graph O h hG g zero_ne_one, generatorSum_eq_of_span_eq h hG g 1 _ _ hg.sp, ← generator_pair_eq_graph O h hG 1 zero_ne_one]
     rfl
   · have n₁ := (hx.controlledApprox_fibreInterp h hG hE (zeroTwoThreePoints p) (card_zeroTwoThree h).ge (six_not_mem_zeroTwoThree h)).1
-    have n₂ := controlled_approx_prefix_sum_of_unit D (by linarith [h.hLarge]) hE (isUnit_pencilMatrix h)
+    have n₂ := controlled_approx_prefix_sum_of_unit D (by linarith [h.hScaledBound8]) hE (isUnit_pencilMatrix h)
       (transition_weights_admissible (η := η) (l := l) (j := j) (ϱ := residue_zero_iff_exists_nsmul p l') (hb.hp.indicator3 hS))
       (transition_weights_admissible (η := η) (l := l) (j := j) (ϱ := residue_zero_iff_exists_nsmul p l') (hb.hm.indicator3 hS))
     have e := (digitSum_change_basis_and_expand (W := W) (nondegenerate_fin_two hE) _ (isUnit_pencilMatrix h)).1
@@ -120,9 +120,9 @@ theorem saturated_of_lift_base (hb : BranchWeights p η' l' wtTop wtBot) (hS : M
       Matrix.cons_val_fin_one, slotCompression_zero_one, digit_zero_cast_val] at n₂
     rw [basePairPrefixSum, e]
     exact controlled_trans n₁ (controlled_symm n₂)
-  · obtain ⟨-, hFixed8, iA⟩ := nondegenerate_pair_iff.1 (nondegenerate_input_and_two (p := p) (j := j))
+  · obtain ⟨-, hIndepLeft, iA⟩ := nondegenerate_pair_iff.1 (nondegenerate_input_and_two (p := p) (j := j))
     have i := iA.mono hg.of_determined fun _ _ e => e
-    have u₃ := nondegenerate_pair_iff.2 ⟨hE, hFixed8, i⟩
+    have u₃ := nondegenerate_pair_iff.2 ⟨hE, hIndepLeft, i⟩
     obtain ⟨hPairNondegenerate2, -, iX⟩ := nondegenerate_pair_iff.1 (u₃.comp (uniform_fibers_equiv (Equiv.prodAssoc _ _ _)) :
       Uniform2 (pair2 (evenLinearForm (survives g 0)) (pair2 (evenLinearForm (survives g 1)) (inputCoord p j 2))))
     obtain ⟨τ, t₁, t₂⟩ := exists_renaming_conditional_perm hPairNondegenerate2 iX fun z => Equiv.addRight z.2
@@ -132,7 +132,7 @@ theorem saturated_of_lift_base (hb : BranchWeights p η' l' wtTop wtBot) (hS : M
     refine ⟨τ, ?_, ?_, hInputCoordFixed, ?_⟩
     · rw [hg.input_zero_eq_six_combo]; funext ω; simp only [Function.comp_apply, tX, hEvenFormInvariant]; ring
     · rw [hg.input_one_eq_two_combo]; funext ω; simp only [Function.comp_apply, tX, hEvenFormInvariant]; ring
-    rw [box_comm, residue_zero_iff_exists_nsmul, ← projective_op_box_indep_partition hFixed8 i.symm _ _ fun v _ => fix v]
+    rw [box_comm, residue_zero_iff_exists_nsmul, ← projective_op_box_indep_partition hIndepLeft i.symm _ _ fun v _ => fix v]
     refine (fixed_set_closed_projective_op {τ}).fib _ _ _ (fun v hFiberMem _ e => ?_) τ rfl
     obtain ⟨s, -, rfl⟩ := Finset.mem_map.1 hFiberMem
     obtain ⟨linearMap, fL, -⟩ := nondegenerate_shear hE (s : OnePoint (ZMod p))
@@ -140,10 +140,10 @@ theorem saturated_of_lift_base (hb : BranchWeights p η' l' wtTop wtBot) (hS : M
     have hRenameProjectiveForm : rename2 τ (projectiveForm (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1)) (s : OnePoint (ZMod p))) =
         fun ω => projectiveForm (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1)) (s : OnePoint (ZMod p)) ω + inputCoord p j 2 ω := by
       funext ω; simp only [projectiveForm, Function.comp_apply, tX, hEvenFormInvariant]; ring
-    rw [e, Function.Embedding.coeFn_mk, component2, smul_box2, smul_box2, hx.symmetric2.eqv τ _ hPairNondegenerate, ny.eqv τ _ hLeftNondegenerate, smul_comm, smul_partitionElement τ hFixed8.1,
+    rw [e, Function.Embedding.coeFn_mk, component2, smul_box2, smul_box2, hx.symmetric2.eqv τ _ hPairNondegenerate, ny.eqv τ _ hLeftNondegenerate, smul_comm, smul_partitionElement τ hIndepLeft.1,
       hInputCoordFixed, hRenameProjectiveForm, show rename2 τ (projectiveCompanion (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1)) (s : OnePoint (ZMod p))) = _ from funext hEvenFormInvariant,
       box_comm (x _), box_comm (x _)]
-    exact box_shift_absorb hx.symmetric2.eqv hx.le (nondegenerate_pair_iff.2 ⟨linearMap, hFixed8, i.mono fL fun _ _ e => e⟩) (ny.outputNode _ hLeftNondegenerate)
+    exact box_shift_absorb hx.symmetric2.eqv hx.le (nondegenerate_pair_iff.2 ⟨linearMap, hIndepLeft, i.mono fL fun _ _ e => e⟩) (ny.outputNode _ hLeftNondegenerate)
       (ny.eqv.perm_apply_eq_of_fixes_torsion hLeftNondegenerate)
 
 end AuxiliaryTheory.CoordinateModels.TaggedMatrixLimits2

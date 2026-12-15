@@ -102,7 +102,7 @@ theorem corrected_factor_mul_generator (β : CoordIndex dep) :
         constantEmbedding Z (slice Z β (exponentCutoff p h β)) := by
   set A := operatorVariable Z β - constantEmbedding Z (remainderOperator Z β) with hA
   set T := exponentCutoff p h β
-  have hRest : Commute (constantEmbedding Z (remainderOperator Z β)) (correctedFactor Z h β) := by
+  have hCommute13 : Commute (constantEmbedding Z (remainderOperator Z β)) (correctedFactor Z h β) := by
     refine Commute.sum_right _ _ _ fun v _ => Commute.mul_right ?_ ((Commute.mul_right ?_ ?_).map _)
     · exact Commute.pow_right (Commute.sub_right (operator_variable_commute Z β _).symm (Commute.refl _)) v
     · exact remainder_commute_nu_pow Z β β _
@@ -129,7 +129,7 @@ theorem corrected_factor_mul_generator (β : CoordIndex dep) :
           simp
       _ = A * (A ^ u * constantEmbedding Z (Z.ν β ^ (T - u) * slice Z β u)) := by
           rw [pow_succ', mul_assoc]
-  rw [generator_eq_nu_add_remainder, map_add, mul_add, hMulEq, ← hRest.eq, hA]
+  rw [generator_eq_nu_add_remainder, map_add, mul_add, hMulEq, ← hCommute13.eq, hA]
   noncomm_ring
 
 theorem reverse_product_append (F : CoordIndex dep → OperatorPolynomial Z) (l₁ l₂ : List (CoordIndex dep)) :
@@ -225,13 +225,13 @@ theorem plain_product_mul_proj (u : CoordIndex dep → ℕ) (l : List (CoordInde
         fun γ hγ => (single_nu_pow_commute_plain_factor Z h (β := β) (γ := γ)
           (fun e => hl.1 (e ▸ hγ)) _ _).symm
       rw [← mul_assoc, hc.eq, mul_assoc, ih hl.2]
-      by_cases hRest : ∀ γ ∈ l, u γ ≤ exponentCutoff p h γ
+      by_cases hCommute13 : ∀ γ ∈ l, u γ ≤ exponentCutoff p h γ
       · have hULe : ∀ γ ∈ β :: l, u γ ≤ exponentCutoff p h γ := fun γ hγ => by
           rcases List.mem_cons.1 hγ with rfl | hγ
-          exacts [hβ, hRest γ hγ]
-        rw [ite_eq_left hRest, ite_eq_left hULe, ← mul_assoc, AddMonoidAlgebra.single_mul_single]
+          exacts [hβ, hCommute13 γ hγ]
+        rw [ite_eq_left hCommute13, ite_eq_left hULe, ← mul_assoc, AddMonoidAlgebra.single_mul_single]
         simp [listMultiIndex, nuProduct]
-      · rw [ite_eq_right hRest, ite_eq_right fun h' => hRest fun γ hγ => h' γ (by simp [hγ]),
+      · rw [ite_eq_right hCommute13, ite_eq_right fun h' => hCommute13 fun γ hγ => h' γ (by simp [hγ]),
           mul_zero]
     · rw [ite_eq_right hβ, mul_zero, ite_eq_right fun h' => hβ (h' β (by simp))]
 
@@ -275,7 +275,7 @@ theorem remainder_support_avoids_insert {β : CoordIndex dep} {S : Finset (Coord
   · exact lt_irrefl _ hlt
   · exact absurd (hS γ hmem) (not_le.2 hlt)
 
-section Reduction3
+section OrderedWeights
 variable {V : Type} [AddCommGroup V] [PartialOrder V] [IsOrderedAddMonoid V] (wt : CoordIndex dep → V)
 
 theorem variable_remaining_weight_bound (β : CoordIndex dep) (S : Finset (CoordIndex dep)) :
@@ -357,16 +357,16 @@ theorem reverse_product_weight_bound (F : CoordIndex dep → OperatorPolynomial 
     simpa [reverseProduct] using (weight_lower_bound_one fun _ => le_rfl :
       HasWeightLowerBound Z.G wt (remainingWeight wt S) (remainingWeight wt S) 1 0)
   | cons β l ih =>
-    intro S hnd hS hProd2 hComp2
+    intro S hnd hS hListOrdered hSetLeList
     rw [List.nodup_cons] at hnd
-    rw [List.pairwise_cons] at hProd2
+    rw [List.pairwise_cons] at hListOrdered
     have hl := ih (insert β S) hnd.2 (fun γ hγ hmem => by
         rcases Finset.mem_insert.1 hmem with rfl | hmem
-        exacts [hnd.1 hγ, hS γ (List.mem_cons_of_mem _ hγ) hmem]) hProd2.2
+        exacts [hnd.1 hγ, hS γ (List.mem_cons_of_mem _ hγ) hmem]) hListOrdered.2
       (fun γ hγ b hb => by
         rcases Finset.mem_insert.1 hγ with rfl | hγ
-        exacts [hProd2.1 b hb, hComp2 γ hγ b (List.mem_cons_of_mem _ hb)])
-    have hβ := hF β S (hS β (by simp)) fun γ hγ => hComp2 γ hγ β (by simp)
+        exacts [hListOrdered.1 b hb, hSetLeList γ hγ b (List.mem_cons_of_mem _ hb)])
+    have hβ := hF β S (hS β (by simp)) fun γ hγ => hSetLeList γ hγ β (by simp)
     have e : insert β S ∪ l.toFinset = S ∪ (β :: l).toFinset := by ext; simp
     rw [e] at hl
     simpa [reverseProduct] using hl.mul hβ
@@ -385,20 +385,20 @@ theorem reverse_product_difference_bound (F F₀ : CoordIndex dep → OperatorPo
   induction l with
   | nil => intro S _ _ _ _; simpa [reverseProduct] using weight_lower_bound_zero
   | cons β l ih =>
-    intro S hnd hS hProd2 hComp2
+    intro S hnd hS hListOrdered hSetLeList
     rw [List.nodup_cons] at hnd
-    rw [List.pairwise_cons] at hProd2
+    rw [List.pairwise_cons] at hListOrdered
     have hmem : ∀ γ ∈ l, γ ∉ insert β S := fun γ hγ hmem => by
       rcases Finset.mem_insert.1 hmem with rfl | hmem
       exacts [hnd.1 hγ, hS γ (List.mem_cons_of_mem _ hγ) hmem]
     have hSorted : ∀ γ ∈ insert β S, ∀ b ∈ l, γ.1.2 ≤ b.1.2 := fun γ hγ b hb => by
       rcases Finset.mem_insert.1 hγ with rfl | hγ
-      exacts [hProd2.1 b hb, hComp2 γ hγ b (List.mem_cons_of_mem _ hb)]
+      exacts [hListOrdered.1 b hb, hSetLeList γ hγ b (List.mem_cons_of_mem _ hb)]
     have hBeta := hS β (by simp)
-    have hLeBeta : ∀ γ ∈ S, γ.1.2 ≤ β.1.2 := fun γ hγ => hComp2 γ hγ β (by simp)
+    have hLeBeta : ∀ γ ∈ S, γ.1.2 ≤ β.1.2 := fun γ hγ => hSetLeList γ hγ β (by simp)
     have e : insert β S ∪ l.toFinset = S ∪ (β :: l).toFinset := by ext; simp
-    have h₁ := ih (insert β S) hnd.2 hmem hProd2.2 hSorted
-    have h₂ := reverse_product_weight_bound Z wt F₀ hF₀ l (insert β S) hnd.2 hmem hProd2.2 hSorted
+    have h₁ := ih (insert β S) hnd.2 hmem hListOrdered.2 hSorted
+    have h₂ := reverse_product_weight_bound Z wt F₀ hF₀ l (insert β S) hnd.2 hmem hListOrdered.2 hSorted
     rw [e] at h₁ h₂
     have split : reverseProduct Z F (β :: l) - reverseProduct Z F₀ (β :: l) =
         (reverseProduct Z F l - reverseProduct Z F₀ l) * F β + reverseProduct Z F₀ l * (F β - F₀ β) := by
@@ -414,7 +414,7 @@ theorem corrected_product_weight_bound
     (fun β _ hβ hS => corrected_factor_weight_bound Z h wt (hwt β) hβ hS) (flattenFinEquiv dep) ∅ level_order_nodup
     (by simp) level_order_pairwise (by simp)
   rwa [Finset.empty_union, level_order_to_finset] at this
-end Reduction3
+end OrderedWeights
 
 end Reduction2
 end ArithmeticCore.PrimeBounds.GradedOperators

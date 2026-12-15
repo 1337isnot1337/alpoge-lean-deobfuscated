@@ -36,7 +36,7 @@ theorem degree_is_submodular : LowerSemiSubmodular L.dg where
   bot := by rw [← map_bot L.constantLift, L.energy_basic_eq_zero]
   top := by rw [← TopHomClass.map_top L.constantLift, L.energy_basic_eq_zero]
   sub x y := by simpa using L.drop x y ∅
-  lowerSemicontinuous := L.energy_le_of_tendsto
+  hLowerSemicont := L.energy_le_of_tendsto
 
 theorem eval_bot (s : K) : L.ev s ⊥ = ⊥ := CompleteValuedLattice.eq_bot_of_val_nonpos2 (by rw [L.val_apply2, CompleteValuedLattice.val_bot])
 
@@ -141,7 +141,7 @@ theorem penalized_average_top : L.penalizedAverage ν ϑ z ⊤ = L.component2 ν
   rw [L.penalized_average_of_finite_degree (by simp [L.degree_is_submodular.top]), L.degree_is_submodular.top, ENNReal.toReal_zero, mul_zero, sub_zero]
 
 omit [Nonempty ι] in
-private theorem penalized_average_le_truncated (hComparisonStep : 0 ≤ ϑ) (N : ℕ) (x : L.S) :
+private theorem penalized_average_le_truncated (hTheta13 : 0 ≤ ϑ) (N : ℕ) (x : L.S) :
     L.penalizedAverage ν ϑ z x ≤ (L.component2 ν z x - ϑ * (lipschitzEnvelope L.dg N x).toReal : ℝ) := by
   rcases eq_or_ne (L.dg x) ∞ with h | h
   · rw [penalizedAverage, ite_eq_left h]; exact bot_le
@@ -150,8 +150,8 @@ private theorem penalized_average_le_truncated (hComparisonStep : 0 ≤ ϑ) (N :
     exact lipschitzEnvelope_le _ N x
 
 omit [Nonempty ι] in
-theorem penalized_average_le_average (hComparisonStep : 0 ≤ ϑ) (x : L.S) : L.penalizedAverage ν ϑ z x ≤ L.component2 ν z x :=
-  (L.penalized_average_le_truncated hComparisonStep 0 x).trans (EReal.coe_le_coe_iff.2 (sub_le_self _ (mul_nonneg hComparisonStep ENNReal.toReal_nonneg)))
+theorem penalized_average_le_average (hTheta13 : 0 ≤ ϑ) (x : L.S) : L.penalizedAverage ν ϑ z x ≤ L.component2 ν z x :=
+  (L.penalized_average_le_truncated hTheta13 0 x).trans (EReal.coe_le_coe_iff.2 (sub_le_self _ (mul_nonneg hTheta13 ENNReal.toReal_nonneg)))
 
 private theorem penalized_average_supermodular (hν : HasBoundedFibers ν π) (hR : 0 ≤ R) (hπ : 2 * R * π ≤ ϑ) (hz : ∀ i, IsBoundedBy (z i) R)
     (x y : L.S) : L.penalizedAverage ν ϑ z x + L.penalizedAverage ν ϑ z y ≤ L.penalizedAverage ν ϑ z (x ⊔ y) + L.penalizedAverage ν ϑ z (x ⊓ y) := by
@@ -171,7 +171,7 @@ private theorem penalized_average_supermodular (hν : HasBoundedFibers ν π) (h
   have h₄ := mul_le_mul_of_nonneg_right hπ (by simpa only [Finset.sum_empty] using sum_transfer_cost_le_degree_defect hx hy ∅)
   linarith
 
-private theorem penalized_average_upper_semicontinuous (hComparisonStep : 0 < ϑ) (hR : 0 ≤ R) (hz : ∀ i, IsBoundedBy (z i) R) :
+private theorem penalized_average_upper_semicontinuous (hTheta13 : 0 < ϑ) (hR : 0 ≤ R) (hz : ∀ i, IsBoundedBy (z i) R) :
     @UpperSemicontinuous L.S _ (ValuedLattice.toMetricSpace2 (L := L.S)).toUniformSpace.toTopologicalSpace _ (L.penalizedAverage ν ϑ z) := by
   let := ValuedLattice.toMetricSpace2 (L := L.S)
   intro x
@@ -183,18 +183,18 @@ private theorem penalized_average_upper_semicontinuous (hComparisonStep : 0 < ϑ
       rw [← L.degree_is_submodular.iSup_lipschitzEnvelope_eq]
       refine iSup_le fun N => ?_
       rw [← ENNReal.ofReal_toReal (L.degree_is_submodular.lipschitzEnvelope_ne_top N x)]
-      exact ENNReal.ofReal_le_ofReal ((le_div_iff₀ hComparisonStep).2 (by linarith [hN N]))
+      exact ENNReal.ofReal_le_ofReal ((le_div_iff₀ hTheta13).2 (by linarith [hN N]))
     have pos : 0 ≤ (L.component2 ν z x - r) / ϑ := div_nonneg (by
-      linarith [hN 0, mul_nonneg hComparisonStep.le (ENNReal.toReal_nonneg (a := lipschitzEnvelope L.dg 0 x))]) hComparisonStep.le
+      linarith [hN 0, mul_nonneg hTheta13.le (ENNReal.toReal_nonneg (a := lipschitzEnvelope L.dg 0 x))]) hTheta13.le
     rw [L.penalized_average_of_finite_degree (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hDgLeOfReal), EReal.coe_lt_coe_iff] at hr
-    have := (le_div_iff₀ hComparisonStep).1 (ENNReal.toReal_le_of_le_ofReal pos hDgLeOfReal)
+    have := (le_div_iff₀ hTheta13).1 (ENNReal.toReal_le_of_le_ofReal pos hDgLeOfReal)
     linarith
   have c₁ : Continuous (L.component2 ν z) :=
     (LipschitzWith.of_dist_le' (K := R) fun x y => (L.average_pairing_bounded ν hR hz).abs_sub_le_mul_dist x y).continuous
   have c₂ : Continuous fun x => (lipschitzEnvelope L.dg N x).toReal :=
     (LipschitzWith.of_le_add_mul' N fun x y => sub_le_iff_le_add'.1 ((L.degree_is_submodular.lipschitzEnvelope_lipschitzSubmodular N).distBound2 x y)).continuous
   filter_upwards [(c₁.sub (c₂.const_mul ϑ)).continuousAt.eventually_lt_const hN] with y hy
-  exact ((L.penalized_average_le_truncated hComparisonStep.le N y).trans_lt (EReal.coe_lt_coe_iff.2 hy)).trans hrc
+  exact ((L.penalized_average_le_truncated hTheta13.le N y).trans_lt (EReal.coe_lt_coe_iff.2 hy)).trans hrc
 
 private theorem weighted_sum_ereal_le_real {κ : Type*} (s : Finset κ) (w : κ → ℝ≥0) {d : κ → EReal} {g : κ → ℝ}
     (h : ∀ i, d i ≤ g i) : ∑ i ∈ s, ((w i : ℝ) : EReal) * d i ≤ (∑ i ∈ s, w i * g i : ℝ) := by
@@ -204,7 +204,7 @@ private theorem weighted_sum_ereal_le_real {κ : Type*} (s : Finset κ) (w : κ 
     rw [Finset.sum_cons, Finset.sum_cons, EReal.coe_add, EReal.coe_mul]
     exact add_le_add (mul_le_mul_of_nonneg_left (h i) (EReal.coe_nonneg.2 (w i).coe_nonneg)) ih
 
-theorem exists_supporting_filtration (hν : HasBoundedFibers ν π) (hComparisonStep : 0 < ϑ) (hR : 0 ≤ R) (hπ : 2 * R * π ≤ ϑ) (hz : ∀ i, IsBoundedBy (z i) R) :
+theorem exists_supporting_filtration (hν : HasBoundedFibers ν π) (hTheta13 : 0 < ϑ) (hR : 0 ≤ R) (hπ : 2 * R * π ≤ ϑ) (hz : ∀ i, IsBoundedBy (z i) R) :
     ∃ h : Filtration2 L.S, IsBoundedBy h R ∧
       (∀ x, L.dg x ≠ ∞ → L.component2 ν z x - ϑ * (L.dg x).toReal ≤ pairing2 (indicator2 x) h) ∧ ∀ a, L.dg (h.step a) ≠ ∞ ∧
         L.component2 ν z (h.step a) - ϑ * (L.dg (h.step a)).toReal = pairing2 (indicator2 (h.step a)) h := by
@@ -212,19 +212,19 @@ theorem exists_supporting_filtration (hν : HasBoundedFibers ν π) (hComparison
   obtain ⟨h, hle, heq⟩ := exists_supportingFiltration (L.penalizedAverage ν ϑ z)
     (by rw [L.penalized_average_of_finite_degree (by simp [L.degree_is_submodular.bot])]; simp [jetGramDiff.bot, L.degree_is_submodular.bot])
     (by rw [L.penalized_average_top]; exact EReal.coe_ne_bot _)
-    (fun x => ((L.penalized_average_le_average hComparisonStep.le x).trans_lt (EReal.coe_lt_top _)).ne)
-    (L.penalized_average_supermodular hν hR hπ hz) (L.penalized_average_upper_semicontinuous hComparisonStep hR hz) (3 * R) fun n S w c x hS hx => by
-      refine le_trans ?_ (EReal.coe_le_coe_iff.2 (jetGramDiff.bound hR L.mass_eq_one2 hS w c x hx))
+    (fun x => ((L.penalized_average_le_average hTheta13.le x).trans_lt (EReal.coe_lt_top _)).ne)
+    (L.penalized_average_supermodular hν hR hπ hz) (L.penalized_average_upper_semicontinuous hTheta13 hR hz) (3 * R) fun n S w c x hS hx => by
+      refine le_trans ?_ (EReal.coe_le_coe_iff.2 (jetGramDiff.bound hR L.massOne hS w c x hx))
       rw [L.penalized_average_top, EReal.coe_sub, EReal.coe_mul]
       refine EReal.sub_le_sub ?_ le_rfl
-      exact weighted_sum_ereal_le_real _ w fun i => L.penalized_average_le_average hComparisonStep.le (S i)
+      exact weighted_sum_ereal_le_real _ w fun i => L.penalized_average_le_average hTheta13.le (S i)
   have fin : ∀ a, L.dg (h.step a) ≠ ∞ := fun a hd => by
     have := heq a
     rw [penalizedAverage, ite_eq_left hd] at this
     exact EReal.bot_ne_coe _ this
   refine ⟨h, jetGramDiff.bounded_of_step_gram_bounds ?_ fun a => ?_, fun x hx => ?_, fun a => ⟨fin a, ?_⟩⟩
   · simpa only [L.penalized_average_top, EReal.coe_le_coe_iff] using hle ⊤
-  · simpa only [heq, EReal.coe_le_coe_iff] using L.penalized_average_le_average (ν := ν) (z := z) hComparisonStep.le (h.step a)
+  · simpa only [heq, EReal.coe_le_coe_iff] using L.penalized_average_le_average (ν := ν) (z := z) hTheta13.le (h.step a)
   · simpa only [L.penalized_average_of_finite_degree hx, EReal.coe_le_coe_iff] using hle x
   · simpa only [L.penalized_average_of_finite_degree (fin a), EReal.coe_eq_coe_iff] using heq a
 
