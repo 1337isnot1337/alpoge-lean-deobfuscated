@@ -123,8 +123,11 @@ with an additional vanishing property. The [uniformity requirement](RationalAbc/
 two thresholds to the same value $H(3r+5,2,m+1,k)$ before seeing the individual integer point.
 Increasing both by two only restricts permitted inputs, as [monotonicity](RationalAbc/PrimeSelection.lean#L55-L65) shows.
 
-The [integration](Integration/UniformSelection.lean#L12-L51) combines a [local estimate](Integration/LocalEstimate.lean#L80-L90)
+The [integration](Integration/UniformSelection.lean#L12-L51) combines a [local estimate](Integration/LocalEstimate.lean)
 with a [family of lifts](Integration/Lifts.lean#L155-L197). P.M67108 lines 54–61 and P.M54950 lines 17–19 state these inputs.
+The [local parameter choice](RationalAbc/LocalEstimate/Choice.lean) works for all subsequent scales and primes.
+[Why the explicit height suffices](RationalAbc/LocalEstimate.md) explains the product over the Witt coordinates and the four inequalities on this choice.
+
 Here $H$ bounds thresholds for input height and polynomial coefficients. It gives no upper bound on the selected prime.
 A coefficient $u$ must satisfy $Q\log\max(1,|u|)\le J$. Raising $Q$ makes this condition stronger.
 The concrete [terminal test](RationalAbc/WeightedPoint/Vanishing.lean#L57-L65) requires **every** element of a particular

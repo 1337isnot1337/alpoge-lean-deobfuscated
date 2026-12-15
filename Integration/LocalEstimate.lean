@@ -1,5 +1,5 @@
 import P.M28370
-import P.M84465
+import Integration.LocalParameters
 import P.M38660
 import P.M72799
 import P.M77216
@@ -14,7 +14,6 @@ import P.M13441
 import P.M16142
 import P.M30284
 import P.M79791
-import P.M50915
 import P.M76083
 import P.M55470
 import P.M48219
@@ -38,8 +37,8 @@ span. Its lower bound uses the size of a box outside a kernel and vanishing
 of low-weight projections. Local division, congruence and the explicit
 height inequalities then supply the final comparison.
 
-The argument names below describe the imported lemmas. Their individual
-proofs remain in the original project.
+The scale and height bounds come from the standalone translation via
+Integration.LocalParameters. The other inputs are imported from project 11.
 -/
 
 namespace RationalAbcReading.Original
@@ -59,7 +58,6 @@ open w439130.w873140 renaming
   w227058 → monomialShiftAndUnits,         -- P.M76083, line 213
   w295783 → constructCoefficientProjections, -- P.M76710, line 335
   w923424 → liftLengthBounds,              -- P.M45432, line 6
-  w843778 → scaleInequalities,             -- P.M50915, line 49
   w837317 → slabMeasureBound,              -- P.M13835, line 72
   w281775 → boxMeasureBounds,              -- P.M38660, line 242
   w006023 → liftWeightBounds,              -- P.M83101, line 74
@@ -73,7 +71,6 @@ open w439130.w873140 renaming
   w309904 → lowerRelativeBound,            -- P.M68730, line 32
   w965133 → localDivision,                 -- P.M48219, line 56
   w119621 → transferCongruentPoints,       -- P.M13441, line 8
-  w143408 → explicitHeightBounds,          -- P.M84465, line 71
   w081014 → combineLocalBounds             -- P.M77216, line 86
 
 -- Project 11 · P.M02305 · lines 28–31
