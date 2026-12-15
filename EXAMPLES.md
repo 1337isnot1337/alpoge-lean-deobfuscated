@@ -106,6 +106,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/BooleanDiagonals` | [Why does copying one bit give submodularity?](Notes/BooleanDiagonals/README.md) |
 | `Notes/TriangleSlice` | [How does a triangle of edge tests produce a diagonal?](Notes/TriangleSlice/README.md) |
 | `Notes/TorsionOrbit` | [What does full Galois image tell us about a torsion point?](Notes/TorsionOrbit/README.md) |
+| `Notes/AnticommutingTrace` | [Why does anticommuting with an invertible matrix force trace zero?](Notes/AnticommutingTrace/README.md) |
 | `WorkedExamples` | [Why do the explicit rational abc bounds imply the ordinary inequality for every positive ε?](WorkedExamples/README.md) This one uses the entire rational abc proof. |
 
 ## Add an example
