@@ -14,6 +14,25 @@ FIELDS = ["project", "module", "archive", "lines", "sha256", "imports"]
 IMPORT = re.compile(rb"^([ \t]*(?:(?:public|private|meta) +)*import +(?:all +)?)([a-zA-Z0-9_.]+)", re.M)
 
 
+def strip_comments(text):
+    """Blank out line comments and (nested) block comments, docstrings included, keeping the
+    line breaks."""
+    out, depth, i = [], 0, 0
+    while i < len(text):
+        two = text[i:i + 2]
+        if two == "/-":
+            depth, i = depth + 1, i + 2
+        elif depth and two == "-/":
+            depth, i = depth - 1, i + 2
+        elif not depth and two == "--":
+            while i < len(text) and text[i] != "\n":
+                i += 1
+        else:
+            out.append(text[i] if text[i] == "\n" or not depth else " ")
+            i += 1
+    return "".join(out)
+
+
 def project_imports(source):
     return " ".join(name.decode() for _, name in IMPORT.findall(source)
                     if name != b"Mathlib" and not name.startswith(b"Mathlib."))

@@ -7,9 +7,18 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
-from inventory import IMPORT
+from inventory import IMPORT, strip_comments
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def imports(source):
+    """Ignore apparent imports inside Lean comments, including nested module docs."""
+    matches = list(IMPORT.finditer(source))
+    if matches and b"/-" in source[:matches[-1].start()]:
+        header = source[:matches[-1].end()].decode()
+        matches = IMPORT.finditer(strip_comments(header).encode())
+    return [match[2].decode() for match in matches]
 
 
 def examples(root):
@@ -36,10 +45,9 @@ def plan(directory):
         if file in graph:
             continue
         graph[file] = []
-        for _, raw in IMPORT.findall(file.read_bytes()):
-            name = raw.decode()
+        for name in imports(file.read_bytes()):
             head = name.split(".")[0]
-            if head in {"P", "Q", "R", "Statements", "RationalAbc", "EffectiveRoth", "Mathlib"}:
+            if head in {"P", "Q", "R", "Statements", "RationalAbc", "EffectiveRoth", "EffectiveSubspace", "Mathlib", "Batteries"}:
                 targets.add(name)
             elif head not in {"Lean", "Init", "Std"}:
                 path = Path(*name.split(".")).with_suffix(".lean")
@@ -75,13 +83,13 @@ def fingerprint(directory):
     while pending:
         name = pending.pop()
         head = name.split(".")[0]
-        if head in {"Mathlib", "Lean", "Init", "Std"}:
+        if head in {"Mathlib", "Batteries", "Lean", "Init", "Std"}:
             continue
         base = ROOT / "Edition" if head in {"P", "Q", "R", "Statements"} else ROOT
         source = base / Path(*name.split(".")).with_suffix(".lean")
         if source not in inputs:
             inputs.add(source)
-            pending.extend(dep.decode() for _, dep in IMPORT.findall(source.read_bytes()))
+            pending.extend(imports(source.read_bytes()))
     inputs.update(ROOT / key for key in ("lakefile.toml", "lean-toolchain", "lake-manifest.json"))
     digest = sha256()
     for source in sorted(inputs):

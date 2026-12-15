@@ -9,6 +9,18 @@ from check_examples import examples, plan
 
 
 class ExamplePlanTests(unittest.TestCase):
+    def test_subspace_imports_ignore_documentation(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "Example"
+            folder.mkdir()
+            (folder / "Check.lean").write_text(
+                "/- Header /- citation -/\nimport Old.Proof\n-/\n"
+                "public import EffectiveSubspace\nimport Batteries.Tactic.OpenPrivate\n"
+                "/-! Downstream modules may\nimport this file directly.\n-/\n"
+            )
+            targets, _ = plan(folder)
+            self.assertEqual(targets, ["Batteries.Tactic.OpenPrivate", "EffectiveSubspace"])
+
     def test_shared_helper_and_all_import(self):
         with TemporaryDirectory() as tmp:
             folder = Path(tmp) / "Windows"
