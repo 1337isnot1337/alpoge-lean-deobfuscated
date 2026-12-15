@@ -79,6 +79,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/UnitDerivatives` | [Why is the logarithmic derivative bounded by one?](Notes/UnitDerivatives/README.md) |
 | `Notes/LagrangeCoefficients` | [How can samples pick out a single coefficient?](Notes/LagrangeCoefficients/README.md) |
 | `Notes/PrimeFactorization` | [Why does a sum over all primes recover a logarithm?](Notes/PrimeFactorization/README.md) |
+| `Notes/ClippedMoments` | [When do weakly converging measures have converging means?](Notes/ClippedMoments/README.md) |
 | `Notes/SharedSelection` | [How does one prime-selection bound serve abc, Roth and the Subspace Theorem?](Notes/SharedSelection/README.md) |
 | `Notes/RothExceptions` | [Which integer pairs can approximate an algebraic number exceptionally well?](Notes/RothExceptions/README.md) |
 | `Notes/ClassTorsion` | [Which class group bound works for every field of a given degree?](Notes/ClassTorsion/README.md) |
