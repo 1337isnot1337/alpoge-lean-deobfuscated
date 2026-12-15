@@ -270,3 +270,42 @@ is a probability measure. The multiplicative error is thus at most η
 in absolute length. Finally [CellTrace](CellTrace.lean) supplies grading
 on the first grid, and the finite lift preserves it on the second.
 The resulting package is the input of P.M57609 lines 21–23.
+
+## One scale before choosing the grid
+
+[UniformLiftScale](UniformLiftScale.lean), P.M75652, supplies the scale
+used in the [approximate lift](#from-floor-labels-to-an-approximate-lift).
+Fix p, the finite set of coordinates B, the levels j, the displacement
+c and a tolerance η > 0. For side bounds s, let F(s) consist of the
+multi-indices whose weight in each coordinate β is at most s β.
+Write r β = c · p^(j β).
+
+The growth estimate in P.M89446 gives some s with
+
+```text
+|F(s + r)| ≤ (1 + η) · |F(s)|.
+```
+
+Indeed, along the boxes with sides i · r the cardinality is bounded
+by a polynomial in i. If each step grew by a factor greater than
+1 + η, the nonempty initial box would give exponential growth.
+Take the supremum of the enlarged sides s β + r β over B. This is a
+single natural number, chosen before the space M and its cell grid.
+It also makes sense when B is empty.
+
+For any such M and grid, represent the action on a subspace of the
+coefficient families indexed by F(s + r). It contains every family
+supported in the smaller box F(s). Before normalization these two
+facts give the length bounds
+
+```text
+|F(s)| · length(S) ≤ length(S^F(s+r) ⊓ C) ≤ |F(s + r)| · length(S),
+```
+
+where C is the representing subspace. Divide by |F(s)|, which is
+positive since the zero multi-index belongs to F(s). The lifted
+length lies between length(S) and (1 + η) · length(S). A graded
+subspace stays graded because each coefficient of a projected vector
+comes from projecting a coefficient onto a set of original labels.
+The common bound on the sides controls both support inclusions and
+the translated blocks.

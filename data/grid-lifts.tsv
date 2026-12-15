@@ -17,3 +17,7 @@ project-11	P.M73290	155	w439130.w873140.w711544	theorem	RationalAbcReading.Origi
 project-11	P.M73290	168	w439130.w873140.w804398	theorem	RationalAbcReading.Original.nonzero_block_bound	Integration/ApproximateLifts.lean	236
 project-11	P.M73290	182	w439130.w873140.w765553	theorem	RationalAbcReading.Original.move_threshold	Integration/ApproximateLifts.lean	253
 project-11	P.M73290	232	w439130.w873140.w825460	theorem	RationalAbcReading.Original.assembleApproximateLifts	Integration/ApproximateLifts.lean	306
+project-11	P.M75652	14	w439130.w873140.v410400	theorem	RationalAbcReading.Original.card_weightBox	Integration/UniformLiftScale.lean	46
+project-11	P.M75652	19	w439130.w873140.w094161	theorem	RationalAbcReading.Original.card_weightBox_pos	Integration/UniformLiftScale.lean	51
+project-11	P.M75652	22	w439130.w873140.w841902	theorem	RationalAbcReading.Original.image_project_le_of_graded	Integration/UniformLiftScale.lean	57
+project-11	P.M75652	34	w439130.w873140.w298438	theorem	RationalAbcReading.Original.uniformLiftScale	Integration/UniformLiftScale.lean	72

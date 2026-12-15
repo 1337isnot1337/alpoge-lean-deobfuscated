@@ -31,7 +31,10 @@ LOCAL_BOUNDS = (
 )
 
 
-GRID_LIFTS = (("P.M73290", "ApproximateLifts"),)
+GRID_LIFTS = (
+    ("P.M73290", "ApproximateLifts"),
+    ("P.M75652", "UniformLiftScale"),
+)
 
 
 def grid_lift_pairs(source):
@@ -130,6 +133,39 @@ def grid_lift_dependencies(source):
     ]
 
 
+def scale_dependencies(source):
+    """Bound the box growth and construct the normalized coefficient space for P.M75652."""
+    return [
+        source("P.M89446", (7, 13), (130, 140), (230, 282)),
+        # The coordinate weights in a translated monomial split between its two indices.
+        source("P.M14500"),
+        source("Q.M32042", (7, 9), (17, 20), (32, 39), (48, 56), (83, 83), (114, 114)),
+        source("Q.M18194", (7, 34), (230, 260), (275, 323), (325, 325)),
+        source("Q.M15210", (7, 11), (23, 28), (36, 54), (67, 75), (81, 86), (109, 121), (247, 247)),
+        source("Q.M31110", (6, 183), close="end w548559"),
+        source("P.M26744"),
+        source("P.M44118", (8, 13), (17, 62), (75, 179), close="end w357961.w560388.w846893"),
+        source("P.M14023", (7, 12), (42, 91), (137, 137)),
+        # Match the additive projections in the nested Finsupp linear maps. Scope
+        # these priorities to the source replay, away from both proofs under test.
+        "section",
+        "attribute [local instance 2000] AddCommGroup.toAddCommMonoid AddCommMonoid.toAddMonoid "
+        "AddMonoid.toAddZeroClass AddZeroClass.toZero",
+        source("P.M13501"),
+        source("P.M96269", (9, 16), (18, 18), (46, 47), (62, 65), close="end w322504\nend w357961"),
+        source("P.M29268", (7, 39), close="end w357961.w179441"),
+        source("P.M24813", (9, 26), close="end w357961"),
+        source("P.M32817", (9, 15), (157, 162), (184, 186)),
+        source("P.M33397", (8, 19), (27, 265)),
+        "end",
+        # Normalize the subspace length and transport projections and translations.
+        source("P.M08625"),
+        source("P.M32697"),
+        source("P.M78226"),
+        source("P.M19940"),
+    ]
+
+
 def comparisons(directory, *, grid_lifts=False):
     def source(module, *ranges, close=""):
         text = original(directory, module, *ranges)
@@ -197,16 +233,19 @@ def comparisons(directory, *, grid_lifts=False):
         pairs = grid_lift_pairs(lambda module: original(directory, module))
         parts.extend([
             *grid_lift_dependencies(source),
+            *scale_dependencies(source),
             *(source(module) for module, _ in GRID_LIFTS),
             *(integration_proof(file) + "\nend" for _, file in GRID_LIFTS),
             CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
             """
 run_cmd do
-  let decl := ``RationalAbcReading.Original.assembleApproximateLifts
-  let axioms ← Lean.collectAxioms decl
-  unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
-    throwError "{decl} depends on unexpected axioms {axioms}"
-  Lean.logInfo m!"{decl} uses {axioms}"
+  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  for decl in [``RationalAbcReading.Original.assembleApproximateLifts,
+               ``RationalAbcReading.Original.uniformLiftScale] do
+    let axioms ← Lean.collectAxioms decl
+    unless axioms.all allowed.contains do
+      throwError "{decl} depends on unexpected axioms {axioms}"
+    Lean.logInfo m!"{decl} uses {axioms}"
 """,
         ])
         return "\n".join(parts)

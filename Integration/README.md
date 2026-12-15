@@ -11,7 +11,7 @@ Start with [Witt coordinates](WittCoordinates.lean) for the polynomial variables
 5. [UniformSelection](UniformSelection.lean) combines [the local estimate](LocalEstimate.lean) with [the lifting argument](Lifts.lean). [LocalParameters](LocalParameters.lean) supplies the [height and scale inequalities](../RationalAbc/LocalEstimate.md) to the original assembly. [LocalGeometry](LocalGeometry.lean) supplies the [Gaussian slab and box estimates](../RationalAbc/LocalEstimate/Gaussian.md). [LocalArithmetic](LocalArithmetic.lean) supplies [local division and congruence transfer](../RationalAbc/LocalEstimate/Division.md). [TranslatedSpan](TranslatedSpan.lean) applies [finite-dimensional duality](../RationalAbc/LocalEstimate/TranslatedSpan.md) to common vanishing. [LowWeightProjection](LowWeightProjection.lean) supplies [the lift length and coefficient bounds](../RationalAbc/LocalEstimate/Projection.md). [GridShifts](GridShifts.lean) supplies the [monomial shift and unit laws](../RationalAbc/LocalEstimate/GridShifts.md). [CoefficientProjections](CoefficientProjections.md) constructs the coefficient family from the ordered product of the grid factors. [The two atomic estimates](LocalBounds.md) control weights and translated thresholds. [LiftWordBounds](LiftWordBounds.lean) propagates them through lattice expressions. [The kernel estimates](LocalBounds.md#the-box-outside-the-kernel) bound the length lost to the product of coordinate shifts. [CellTrace](CellTrace.lean) shows that splitting over measurable cells gives a graded trace. [ApproximateLifts](ApproximateLifts.lean) composes it with the finite grid lift. The [two relative length bounds](LocalBounds.md#bounds-on-relative-length) compare the translated span and the surviving box with the original cells.
 6. [RationalAbc](RationalAbc.lean) restores the original vanishing predicate, uses the upstream prime-selection estimate, and applies the readable cutoff proof. The last theorem targets the public statement and requests an axiom report.
 
-The integration still imports 2,449 project 11 modules transitively. The original final proof P.M51623 and its proof wrapper are absent from this dependency graph. Importing the untranslated lemmas lets us test the surrounding argument while we continue to explain them.
+The integration still imports 2,448 project 11 modules transitively. The original final proof P.M51623 and its proof wrapper are absent from this dependency graph. Importing the untranslated lemmas lets us test the surrounding argument while we continue to explain them.
 
 ## Checking the integration
 
@@ -33,7 +33,7 @@ The script also checks [all 46 declarations](../data/local-bounds.tsv) in seven 
 | P.M68730 | [RelativeLowerBound](RelativeLowerBound.lean) |
 | P.M55470 | [CellTrace](CellTrace.lean) |
 
-A second Lean process checks the [18 declarations](../data/grid-lifts.tsv) in [ApproximateLifts](ApproximateLifts.lean), P.M73290. It replays the extraction of the cell grid in P.M17319 through line 341, compares the private lemmas and the public theorem, and checks its axioms. The separate process keeps the two original private helpers called `w813108` in P.M55470 and P.M73290 distinct. The [guide](LocalBounds.md#from-floor-labels-to-an-approximate-lift) explains the error bounds.
+A second Lean process checks [22 declarations](../data/grid-lifts.tsv), including the private lemmas, and audits the two public theorems. [UniformLiftScale](UniformLiftScale.lean), P.M75652, bounds the growth of a box of multi-indices and uses it to normalize length. [ApproximateLifts](ApproximateLifts.lean), P.M73290, uses the resulting scale after extracting the cell grid as in P.M17319 through line 341. The separate process keeps the two original private helpers called `w813108` in P.M55470 and P.M73290 distinct. The [guide](LocalBounds.md#from-floor-labels-to-an-approximate-lift) explains the error bounds.
 
 Build the original project 11 with the pinned dependencies in a separate environment. Keep its source unchanged. Set `PROJECT11_LEAN_PATH` to the absolute search path from that build, including the original project libraries. From the root of this repository, run
 
@@ -48,7 +48,7 @@ for unit in AuxiliaryPolynomial Elimination WittCoordinates Vanishing Predicates
             LocalParameters LocalGeometry LocalArithmetic TranslatedSpan LowWeightProjection GridShifts \
             GridBlocks ProjectionFactors CoefficientProjections LiftWeightBounds LiftThresholdBounds \
             LiftWordBounds CoordinateKernel BoxKernel \
-            RelativeUpperBound RelativeLowerBound CellTrace ApproximateLifts \
+            RelativeUpperBound RelativeLowerBound CellTrace UniformLiftScale ApproximateLifts \
             LocalEstimate Lifts UniformSelection WeightTransfer SubstitutionWeights RationalAbc; do
   lean -o "$out/Integration/$unit.olean" "Integration/$unit.lean"
 done

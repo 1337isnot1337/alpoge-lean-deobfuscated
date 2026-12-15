@@ -15,7 +15,7 @@ import Integration.TranslatedSpan
 import Integration.GridShifts
 import Integration.CellTrace
 import Integration.RelativeUpperBound
-import P.M75652
+import Integration.UniformLiftScale
 import Integration.LiftWordBounds
 import Integration.CoefficientProjections
 
@@ -51,7 +51,8 @@ product of all shifts. Integration.RelativeUpperBound and
 Integration.RelativeLowerBound turn the span and kernel estimates
 into bounds on relative length. Integration.CellTrace shows that the trace of a
 subspace split by the measurable cells is graded. Integration.ApproximateLifts
-composes the trace with a finite grid lift. Other inputs come from project 11.
+composes the trace with a finite grid lift. Integration.UniformLiftScale
+chooses a scale independently of the space and the cell grid. Other inputs come from project 11.
 -/
 
 namespace RationalAbcReading.Original
@@ -64,7 +65,6 @@ open w439130.w873140 renaming
 -- Source references follow the argument order of the constructor.
 open w439130.w873140 renaming
   w514697 → extendWithThresholds,          -- P.M86419, line 196
-  w298438 → uniformLiftScale,              -- P.M75652, line 34
   w662427 → constructCellRepresentation,   -- P.M72799, line 384
   w081014 → combineLocalBounds             -- P.M77216, line 86
 
