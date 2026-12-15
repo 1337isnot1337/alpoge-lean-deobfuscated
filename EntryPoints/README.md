@@ -81,7 +81,7 @@ The fingerprint includes the two checks, the entry source, the review and the bu
 | [TorsionConjecture.Statement](project-01/TorsionConjecture.lean) | project-01 | `Statements.TorsionConjectureProved` | Draft |
 | [UniformBombieriLang.Statement](project-04/UniformBombieriLang.lean) | project-04 | `Statements.UniformBombieriLangProved` | Draft |
 | [UniformMordellCount.Statement](project-08/UniformMordellCount.lean) | project-08 | `Statements.UniformMordellCountProved` | Draft |
-| [UniformMordellCountSharp.Count](project-03/UniformMordellCountSharpC.lean) | project-03 | `Statements.UniformMordellCountSharpProvedC` | Draft |
+| [UniformMordellCountSharp.Count](project-03/UniformMordellCountSharpC.lean) | project-03 | `Statements.UniformMordellCountSharpProvedC` | **Checked** · Both curve structures have the same scheme, morphism and geometric hypotheses. The conversions preserve the genus and rational points by reduction, so the imported point count gives the published counting bound with the same parameters. |
 | [UniformMordellCountSharp.Model](project-08/UniformMordellCountSharpM.lean) | project-08 | `Statements.UniformMordellCountSharpProvedM` | Draft |
 | [VojtaConjecture.Statement](project-06/VojtaConjecture.lean) | project-06 | `Statements.VojtaConjectureProved` | Draft |
 | [ZilberPinkConjecture.Statement](project-zilber-pink/ZilberPinkConjectureC.lean) | project-zilber-pink | `Statements.ZilberPinkConjectureProvedC` | Draft |

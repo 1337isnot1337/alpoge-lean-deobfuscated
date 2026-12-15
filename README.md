@@ -6,13 +6,13 @@
 
 ## What has Lean checked?
 
-**Entry checks** · **12 of 41 statements** checked in full · [19 of 56 entries](EntryPoints/README.md#results)
+**Entry checks** · **12 of 41 statements** checked in full · [20 of 56 entries](EntryPoints/README.md#results)
 
 ![Published statements with every part checked](.github/statement-progress.svg)
 
 Some statements have several parts. We count a statement only when **every part** builds, matches the published type and passes the axiom check. [See the results by statement](EntryPoints/README.md#results).
 
-**Lean builds** · [11,688 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (26.49%). [See each proof](Edition/STATUS.md#proofs)
+**Lean builds** · [11,711 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (26.54%). [See each proof](Edition/STATUS.md#proofs)
 
 ![Renamed proof library compiled with Lean](.github/edition-progress.svg)
 
