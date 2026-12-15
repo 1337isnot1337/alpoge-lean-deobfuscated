@@ -11,7 +11,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 @[expose] public section
 
 open scoped BigOperators
-namespace ArithmeticCore.hNPos4.Core
+namespace ArithmeticCore.UniformSelection.Core
 
 def IsBoxDense {ι : Type} [Fintype ι] (Λ : AddSubgroup (ι → ℤ)) (U B : ℕ) : Prop :=
   ∀ μ : ι → ℤ, (∀ i, |μ i| ≤ B) → (∀ v ∈ Λ, (U : ℤ) ∣ ∑ i, μ i * v i) → μ = 0
@@ -36,4 +36,4 @@ def IntegerBoxStatement : Prop :=
 def LatticeIndependenceOfDual : Prop := LatticeDualEstimate → latticeIndependence
 def basisImpliesScaledBasis : Prop := latticeIndependence → IntegerBoxStatement
 
-end ArithmeticCore.hNPos4.Core
+end ArithmeticCore.UniformSelection.Core

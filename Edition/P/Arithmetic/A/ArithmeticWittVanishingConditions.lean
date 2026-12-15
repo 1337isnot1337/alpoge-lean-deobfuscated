@@ -32,7 +32,7 @@ def arithmeticHypotheses (s k Q : ℕ) (J : ℝ) (z : ι → ℤ) (ρ : κ → M
 def wittVanishingCondition (n s k p : ℕ) [Fact p.Prime] (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ)
     (g : ℕ → φ → ℕ) (τ : ι → ℝ) (γ : ℕ → ℝ) : Prop :=
   ∀ F ∈ null p (PrimeCoordinates.PrimeFieldClosure p) n k (fun i => aeval (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ i)) τ γ
-        (fun j f => transferMap p _ _ (MvPolynomial.map (Int.castRingHom _) (u j f)) ^ g j f) s,
+        (fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (u j f)) ^ g j f) s,
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z) F = 0
 end
 

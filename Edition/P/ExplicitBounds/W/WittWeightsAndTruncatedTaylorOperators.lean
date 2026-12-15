@@ -211,6 +211,6 @@ def ExistsHomogeneousLiftInDerivativeIdeal (S N₁ κ : ℕ) : Prop :=
       (dep : ι → ℕ) (Q : CoordPolynomial K dep) (γ : ℝ), (∀ l, 1 ≤ dep l) → ∑ l, (dep l - 1) ≤ S → Q ≠ 0 →
       Q ∈ exactWeight p dep K 1 γ → γ ≤ N₁ →
       ∃ (h : MvPolynomial ι K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ δ ≤ κ ∧
-        transferMap p dep K h ∈ derivativeIdeal p (2 * S) Q
+        wittFrobeniusSubstitution p dep K h ∈ derivativeIdeal p (2 * S) Q
 
 end ArithBounds.WittRegularity

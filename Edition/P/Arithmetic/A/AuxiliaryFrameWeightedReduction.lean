@@ -10,8 +10,8 @@ public import P.Arithmetic.F.FilteredChartAuxiliaryPolynomials
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hNPos4.Approximation3
-open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.hNPos4.AuxVar
+namespace ArithmeticCore.UniformSelection.Approximation3
+open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar
 
 structure ChartTree (Λ 𝒜 : Type) [CommRing Λ] [CommRing 𝒜] [Algebra Λ 𝒜] (s g ρ : ℕ) (G B : Type) where
   gen : G → 𝒜
@@ -87,4 +87,4 @@ def WittAuxiliaryPolynomialExists : Prop := ∀ (Λ 𝒜 G B : Type) [CommRing �
     ∀ e : Fin s → ℤ, M.HasWeightedReduction p K σ l (2 ^ l) (27 * g * s ^ 2 * (4 * c') * p ^ 2 ^ l)
       (4 * (2 ^ l * s * (l + 4 * c') + 4 * c') * p ^ 2 ^ l) Q β e 1 ((2 ^ l * s * (l + 4 * c') + 4 * c') * p ^ 2 ^ l)
 
-end ArithmeticCore.hNPos4.Approximation3
+end ArithmeticCore.UniformSelection.Approximation3

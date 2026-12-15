@@ -216,8 +216,8 @@ theorem abs_wedge_entry_le_prod_sup {n R k : ℕ} (L : Fin R → Fin n → K) (J
     exact det_le_prod_row_bounds_ultrametric K v hWitness k M _ hM
 
 private theorem affineHeight_eq_log {N : ℕ} {x : Fin N → K} (hx : x ≠ 0) :
-    affineHeight2 x = Real.log (mulHeight x) / Module.finrank ℚ K := by
-  unfold affineHeight2
+    absoluteLogProjectiveHeight x = Real.log (mulHeight x) / Module.finrank ℚ K := by
+  unfold absoluteLogProjectiveHeight
   rw [relativeLogHeight_eq_mulHeight2 hx]
 
 private theorem form_height_nonneg {n : ℕ} (l : Fin n → K) : 0 ≤ formHeight2 l := by
@@ -347,7 +347,7 @@ theorem subspace_height_le_list_height_bound : RigidSubspaceHeightStatement := b
   have hLogMulHeightY : ∀ p, Real.log (mulHeight (y p)) = Module.finrank ℚ K * formHeight2 (ℓ p.1 p.2) := by
     intro p
     have h := affineHeight_eq_log (hy0 p)
-    have h2 : formHeight2 (ℓ p.1 p.2) = affineHeight2 (y p) := rfl
+    have h2 : formHeight2 (ℓ p.1 p.2) = absoluteLogProjectiveHeight (y p) := rfl
     rw [h2, h]
     field_simp
   have hF : ∀ p : Fin N × Fin k, formHeight2 (ℓ p.1 p.2) ≤ listHeight2 L := by

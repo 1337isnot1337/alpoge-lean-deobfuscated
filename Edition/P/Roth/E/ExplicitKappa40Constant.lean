@@ -40,20 +40,20 @@ theorem uniform_zero_sum_radical_bound_of_proximity {A : ℕ → ℕ → ℕ →
     by positivity
   have hADiscNonneg : 0 ≤ (A n d t' : ℝ) * (1 + Real.log |(discr K : ℝ)|) := by positivity
   have hNLogNNonneg : (0 : ℝ) ≤ n * Real.log n := by positivity
-  by_cases hHeightLarge : (A n d t' : ℝ) * hhNonneg2 (sumAndCoordinateForms (K := K) n) < affineHeight2 (fun j : Fin n => x j.succ)
+  by_cases hHeightLarge : (A n d t' : ℝ) * hhNonneg2 (sumAndCoordinateForms (K := K) n) < absoluteLogProjectiveHeight (fun j : Fin n => x j.succ)
   · have key := hS n d t' hn K hd x hsum hNormV hHeightLarge T fI fF hfr
     have he'0 : (0 : ℝ) ≤ 1 / ((t' : ℝ) + 1) := by positivity
-    have hmono : ((n : ℝ) + 1 / ((t' : ℝ) + 1)) * affineHeight2 (fun j : Fin n => x j.succ) ≤
-        ((n : ℝ) + 1 / ((t' : ℝ) + 1)) * affineHeight2 x := mul_le_mul_of_nonneg_left tPrime (by positivity)
-    have hAffineLe : ((n : ℝ) + 1) * affineHeight2 x - n * Real.log n ≤ ((n : ℝ) + 1 / ((t' : ℝ) + 1)) * affineHeight2 x +
+    have hmono : ((n : ℝ) + 1 / ((t' : ℝ) + 1)) * absoluteLogProjectiveHeight (fun j : Fin n => x j.succ) ≤
+        ((n : ℝ) + 1 / ((t' : ℝ) + 1)) * absoluteLogProjectiveHeight x := mul_le_mul_of_nonneg_left tPrime (by positivity)
+    have hAffineLe : ((n : ℝ) + 1) * absoluteLogProjectiveHeight x - n * Real.log n ≤ ((n : ℝ) + 1 / ((t' : ℝ) + 1)) * absoluteLogProjectiveHeight x +
         (n.choose 2 : ℝ) * (Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ)) := by linarith
     have hTPrimeGeOne : (1 : ℝ) ≤ t' := by
       have : 1 ≤ t' := by rw [ht']; exact Nat.one_le_iff_ne_zero.mpr (by positivity)
       exact_mod_cast this
     have hinv : ((t' : ℝ) + 1) * (1 / ((t' : ℝ) + 1)) = 1 := by field_simp
-    have hCancel : ((t' : ℝ) + 1) * (1 / ((t' : ℝ) + 1)) * affineHeight2 x = affineHeight2 x := by rw [hinv, one_mul]
+    have hCancel : ((t' : ℝ) + 1) * (1 / ((t' : ℝ) + 1)) * absoluteLogProjectiveHeight x = absoluteLogProjectiveHeight x := by rw [hinv, one_mul]
     have hmul := mul_le_mul_of_nonneg_left hAffineLe (by positivity : (0 : ℝ) ≤ (t' : ℝ) + 1)
-    have hTHeightLe : (t' : ℝ) * affineHeight2 x ≤ ((t' : ℝ) + 1) * ((n.choose 2 : ℝ) *
+    have hTHeightLe : (t' : ℝ) * absoluteLogProjectiveHeight x ≤ ((t' : ℝ) + 1) * ((n.choose 2 : ℝ) *
         (Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ))) + ((t' : ℝ) + 1) * (n * Real.log n) := by
       linarith
     have hte : (t' : ℝ) * (1 / ((t : ℝ) + 1)) = (n.choose 2 : ℝ) + 1 := by
@@ -62,10 +62,10 @@ theorem uniform_zero_sum_radical_bound_of_proximity {A : ℕ → ℕ → ℕ →
       linarith
     have h1 := mul_le_mul_of_nonneg_right hb1 hLogDivNonneg
     have h3 := mul_le_mul_of_nonneg_right hTPrimeGeOne hNLogNNonneg
-    have hfin : (t' : ℝ) * affineHeight2 x ≤ (t' : ℝ) * (((n.choose 2 : ℝ) + 1 / ((t : ℝ) + 1)) *
+    have hfin : (t' : ℝ) * absoluteLogProjectiveHeight x ≤ (t' : ℝ) * (((n.choose 2 : ℝ) + 1 / ((t : ℝ) + 1)) *
         (Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ)) + 2 * (n * Real.log n)) := by
       linarith
-    have hh' : affineHeight2 x ≤ ((n.choose 2 : ℝ) + 1 / ((t : ℝ) + 1)) *
+    have hh' : absoluteLogProjectiveHeight x ≤ ((n.choose 2 : ℝ) + 1 / ((t : ℝ) + 1)) *
         (Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ)) + 2 * (n * Real.log n) :=
       le_of_mul_le_mul_left hfin (by linarith)
     have : ((A n d t' : ℝ) + 2 * n * n) * (1 + Real.log |(discr K : ℝ)|) =

@@ -12,7 +12,7 @@ open NumberField Polynomial IntermediateField Module WithZero D
 
 variable {K : Type} [Field K] [NumberField K]
 
-private theorem charpoly_smul_eq_scaleRoots {L ι : Type*} [Field L] [Infinite L] [Fintype ι] [DecidableEq ι]
+private theorem charpoly_smul_eq_scale_roots {L ι : Type*} [Field L] [Infinite L] [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι L) {u : L} (hu : u ≠ 0) : (u • M).charpoly = M.charpoly.scaleRoots u := by
   refine eq_of_infinite_eval_eq _ _ ?_
   convert Set.infinite_univ (α := L)
@@ -27,14 +27,14 @@ private theorem charpoly_smul_eq_scaleRoots {L ι : Type*} [Field L] [Infinite L
   simp only [Matrix.scalar_apply, Matrix.smul_apply, Matrix.diagonal_apply, smul_eq_mul]
   split_ifs <;> simp
 
-private theorem charpoly_eval_eq_norm_sub {L S κ : Type*} [Field L] [Ring S] [Algebra L S] [Fintype κ]
+private theorem eval_left_mul_charpoly_eq_norm_sub {L S κ : Type*} [Field L] [Ring S] [Algebra L S] [Fintype κ]
     [DecidableEq κ] (b : Basis κ L S) (w : S) (c : L) :
     (Algebra.leftMulMatrix b w).charpoly.eval c = Algebra.norm L (algebraMap L S c - w) := by
   rw [Algebra.norm_eq_matrix_det b, map_sub, AlgHom.commutes, Matrix.eval_charpoly,
     Matrix.algebraMap_eq_diagonal]
   rfl
 
-private theorem charpoly_eq_minpoly_pow {L Ω ι : Type*} [Field L] [Infinite L] [Field Ω]
+private theorem left_mul_charpoly_eq_minpoly_pow {L Ω ι : Type*} [Field L] [Infinite L] [Field Ω]
     [Algebra L Ω] [FiniteDimensional L Ω] [Fintype ι] [DecidableEq ι] (b : Basis ι L Ω) (x : Ω) :
     ∃ k : ℕ, (Algebra.leftMulMatrix b x).charpoly = minpoly L x ^ k := by
   have hx : IsIntegral L x := Algebra.IsIntegral.isIntegral x
@@ -47,21 +47,21 @@ private theorem charpoly_eq_minpoly_pow {L Ω ι : Type*} [Field L] [Infinite L]
   have hsplit : algebraMap L Ω c - x =
       algebraMap L⟮x⟯ Ω (algebraMap L L⟮x⟯ c - AdjoinSimple.gen L x) := by
     rw [map_sub, ← IsScalarTower.algebraMap_apply, AdjoinSimple.algebraMap_gen]
-  rw [Set.mem_ofPred_eq, eval_pow, hMinpolyEqCharpoly, charpoly_eval_eq_norm_sub, charpoly_eval_eq_norm_sub, hsplit,
+  rw [Set.mem_ofPred_eq, eval_pow, hMinpolyEqCharpoly, eval_left_mul_charpoly_eq_norm_sub, eval_left_mul_charpoly_eq_norm_sub, hsplit,
     ← Algebra.norm_norm (S := L⟮x⟯), Algebra.norm_algebraMap_of_basis (Free.chooseBasis L⟮x⟯ Ω), map_pow,
     adjoin.powerBasis_gen]
 
-private theorem charpoly_coeff_integral_of_isIntegral {R L Ω ι : Type*} [CommRing R] [IsDomain R]
+private theorem exists_map_eq_left_mul_charpoly_coeff {R L Ω ι : Type*} [CommRing R] [IsDomain R]
     [IsIntegrallyClosed R] [Field L] [Infinite L] [Algebra R L] [IsFractionRing R L] [Field Ω] [Algebra L Ω]
     [Algebra R Ω] [IsScalarTower R L Ω] [FiniteDimensional L Ω] [Fintype ι] [DecidableEq ι]
     (b : Basis ι L Ω) {x : Ω} (hx : IsIntegral R x) (j : ℕ) :
     ∃ r : R, algebraMap R L r = (Algebra.leftMulMatrix b x).charpoly.coeff j := by
-  obtain ⟨k, hk⟩ := charpoly_eq_minpoly_pow b x
+  obtain ⟨k, hk⟩ := left_mul_charpoly_eq_minpoly_pow b x
   rw [hk, minpoly.isIntegrallyClosed_eq_field_fractions' L hx, ← Polynomial.map_pow, coeff_map]
   exact ⟨_, rfl⟩
 
 open IntermediateField.algebraAdjoinAdjoin in
-private theorem charpoly_coeff_polynomial_of_adjoin_integral {Ω ι : Type*} [Field Ω] [Algebra AlgNumbers Ω] {t : Ω}
+private theorem exists_aeval_eq_left_mul_charpoly_coeff {Ω ι : Type*} [Field Ω] [Algebra AlgNumbers Ω] {t : Ω}
     (ht : Transcendental AlgNumbers t) [FiniteDimensional AlgNumbers⟮t⟯ Ω] [Fintype ι] [DecidableEq ι]
     (b : Basis ι AlgNumbers⟮t⟯ Ω) {x : Ω} (hx : IsIntegral (Algebra.adjoin AlgNumbers {t}) x) (j : ℕ) :
     ∃ q : AlgNumbers[X], aeval t q = ((Algebra.leftMulMatrix b x).charpoly.coeff j : Ω) := by
@@ -69,11 +69,11 @@ private theorem charpoly_coeff_polynomial_of_adjoin_integral {Ω ι : Type*} [Fi
     IsIntegrallyClosed.of_equiv (Polynomial.algEquivOfTranscendental (R := AlgNumbers) (S := Ω) t ht).toRingEquiv
   have : Infinite AlgNumbers := Infinite.of_injective _ Nat.cast_injective
   have : Infinite AlgNumbers⟮t⟯ := Infinite.of_injective _ (algebraMap AlgNumbers AlgNumbers⟮t⟯).injective
-  obtain ⟨r, hr⟩ := charpoly_coeff_integral_of_isIntegral b hx j
+  obtain ⟨r, hr⟩ := exists_map_eq_left_mul_charpoly_coeff b hx j
   obtain ⟨q, hq⟩ := Algebra.adjoin_mem_exists_aeval AlgNumbers t r.2
   exact ⟨q, hq.trans (congrArg (fun z : AlgNumbers⟮t⟯ => (z : Ω)) hr)⟩
 
-private theorem left_mul_matrix_adjoin_root_entry {R : Type*} [CommRing R] {g : R[X]} (hg : g.Monic) (A : R[X])
+private theorem left_mul_matrix_power_basis_apply {R : Type*} [CommRing R] {g : R[X]} (hg : g.Monic) (A : R[X])
     (k l : Fin (AdjoinRoot.powerBasis' hg).dim) :
     Algebra.leftMulMatrix (AdjoinRoot.powerBasis' hg).basis (AdjoinRoot.mk g A) k l =
       (A * X ^ (l : ℕ) %ₘ g).coeff k := by
@@ -82,7 +82,7 @@ private theorem left_mul_matrix_adjoin_root_entry {R : Type*} [CommRing R] {g : 
   rw [← map_pow, ← map_mul]
   exact (AdjoinRoot.powerBasisAux'_repr_apply_to_fun hg _ k).trans (by rw [AdjoinRoot.modByMonicHom_mk])
 
-theorem delta_pow_dvd_charpoly_coeff {δ : ℕ} {Λ : ℝ} (M : ImportedModel K δ Λ) (i : K →+* AlgNumbers) {Ω : Type} [Field Ω]
+theorem delta_pow_dvd_mul_charpoly_coeff_map {δ : ℕ} {Λ : ℝ} (M : ImportedModel K δ Λ) (i : K →+* AlgNumbers) {Ω : Type} [Field Ω]
     [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω) (y : Ω) (A : (𝓞 K)[X][X]) (n : ℕ) (hgen : M.ForGenericSequence i C y)
     (hint : IsIntegral (Algebra.adjoin AlgNumbers {C.t})
       (value2 ((algebraMap AlgNumbers Ω).comp i) C.t y A / value2 ((algebraMap AlgNumbers Ω).comp i) C.t y (.C M.Δ) ^ n))
@@ -138,7 +138,7 @@ theorem delta_pow_dvd_charpoly_coeff {δ : ℕ} {Λ : ℝ} (M : ImportedModel K 
       rw [hEvModByMonic]
       simp [monomialValue, value2, eval₂_mul, eval₂_X_pow]
     rw [e1, hrep _ (natDegree_modByMonic_lt _ M.monic hN1)]
-    exact congrArg φ (left_mul_matrix_adjoin_root_entry M.monic A k l).symm
+    exact congrArg φ (left_mul_matrix_power_basis_apply M.monic A k l).symm
   have hinj := transcendental_iff_injective.mp C.transcendental
   have hPsiInjective : Function.Injective ψ := i.injective.comp (FaithfulSMul.algebraMap_injective (𝓞 K) K)
   have hDeltaImageNeZero : φ M.Δ ≠ 0 := fun h => M.ne_zero <| (Polynomial.map_injective ψ hPsiInjective) <| hinj <| by
@@ -150,8 +150,8 @@ theorem delta_pow_dvd_charpoly_coeff {δ : ℕ} {Λ : ℝ} (M : ImportedModel K 
   have hchar : (Algebra.leftMulMatrix b (ev A)).charpoly = (mulCharpoly M.g A M.monic).map φ := by
     rw [hLeftMulMatrixMap]
     exact Matrix.charpoly_map _ _
-  obtain ⟨q, hq⟩ := charpoly_coeff_polynomial_of_adjoin_integral C.transcendental b hint j
-  rw [hs, map_smul, charpoly_smul_eq_scaleRoots _ (inv_ne_zero (pow_ne_zero _ hDeltaImageNeZero)), coeff_scaleRoots,
+  obtain ⟨q, hq⟩ := exists_aeval_eq_left_mul_charpoly_coeff C.transcendental b hint j
+  rw [hs, map_smul, charpoly_smul_eq_scale_roots _ (inv_ne_zero (pow_ne_zero _ hDeltaImageNeZero)), coeff_scaleRoots,
     Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin, hchar, coeff_map] at hq
   set c := (mulCharpoly M.g A M.monic).coeff j with hcDef
   have hL : φ c = φ c * u ^ (N - j) * φ M.Δ ^ (n * (N - j)) := by

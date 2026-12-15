@@ -51,49 +51,49 @@ private theorem dist_eq_of_fixed_by_swap {f : X → X} (hf : Isometry f) {i j : 
     {y : X} (hy : f y = y) : dist y (x i) = dist y (x j) := by
   rw [← hf.dist_eq y, hy, hx, Equiv.swap_apply_left]
 
-private def cesaroAverage (x : ℕ → X) (n : ℕ) : X :=
+private def prefixBarycenter (x : ℕ → X) (n : ℕ) : X :=
   haveI : Nonempty X := ⟨0⟩; weightedBarycenter (Finset.range (n + 1)) (fun _ => 1 / ((n : ℝ) + 1)) x
 
 private theorem sum_uniform_weights_eq_one (n : ℕ) : ∑ _i ∈ Finset.range (n + 1), 1 / ((n : ℝ) + 1) = 1 := by
   rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Nat.cast_succ, mul_one_div_cancel (by positivity)]
 
 private theorem IsSwapSymmetric.barycenter_dist_eq (h : IsSwapSymmetric x) {n i : ℕ} (hi : i ≤ n) :
-    dist (cesaroAverage x n) (x i) = dist (cesaroAverage x n) (x 0) := by
+    dist (prefixBarycenter x n) (x i) = dist (prefixBarycenter x n) (x 0) := by
   have : Nonempty X := ⟨0⟩
   obtain ⟨f, hf, -, hx⟩ := h i 0
   refine dist_eq_of_fixed_by_swap hf hx ?_
   have pos : ∀ k ∈ Finset.range (n + 1), 0 ≤ 1 / ((n : ℝ) + 1) := fun _ _ => by positivity
-  rw [cesaroAverage, isometry_barycenter _ _ _ pos (sum_uniform_weights_eq_one n) hf]
+  rw [prefixBarycenter, isometry_barycenter _ _ _ pos (sum_uniform_weights_eq_one n) hf]
   simp only [hx]
   refine barycenter_reindex _ _ _ pos (sum_uniform_weights_eq_one n) _ (Equiv.swap i 0) fun k => ?_
   rw [Equiv.swap_apply_def]
   split_ifs <;> simp only [Finset.mem_range] <;> omega
 
-private theorem IsSwapSymmetric.barycenter_variance_le2 (h : IsSwapSymmetric x) (n : ℕ) (y : X) : dist y (cesaroAverage x n) ^ 2 + dist (cesaroAverage x n) (x 0) ^ 2 ≤
+private theorem IsSwapSymmetric.barycenter_variance_le2 (h : IsSwapSymmetric x) (n : ℕ) (y : X) : dist y (prefixBarycenter x n) ^ 2 + dist (prefixBarycenter x n) (x 0) ^ 2 ≤
     1 / ((n : ℝ) + 1) * ∑ i ∈ Finset.range (n + 1), dist y (x i) ^ 2 := by
   have : Nonempty X := ⟨0⟩
-  have var : dist y (cesaroAverage x n) ^ 2 + ∑ i ∈ Finset.range (n + 1), 1 / ((n : ℝ) + 1) * dist (cesaroAverage x n) (x i) ^ 2 ≤ _ :=
+  have var : dist y (prefixBarycenter x n) ^ 2 + ∑ i ∈ Finset.range (n + 1), 1 / ((n : ℝ) + 1) * dist (prefixBarycenter x n) (x i) ^ 2 ≤ _ :=
     barycenter_variance_le _ _ x (fun _ _ => by positivity) (sum_uniform_weights_eq_one n) y
   rw [Finset.sum_congr rfl fun i hi => by rw [h.barycenter_dist_eq (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi))],
     ← Finset.sum_mul, sum_uniform_weights_eq_one, one_mul, ← Finset.mul_sum] at var
   exact var
 
 private theorem IsSwapSymmetric.barycenter_variance_le_of_equidist (h : IsSwapSymmetric x) (n : ℕ) {y : X} {r : ℝ} (hy : ∀ i ≤ n, dist y (x i) = r) :
-    dist y (cesaroAverage x n) ^ 2 + dist (cesaroAverage x n) (x 0) ^ 2 ≤ r ^ 2 := by
+    dist y (prefixBarycenter x n) ^ 2 + dist (prefixBarycenter x n) (x 0) ^ 2 ≤ r ^ 2 := by
   have var := h.barycenter_variance_le2 n y
   rwa [Finset.sum_congr rfl fun i hi => by rw [hy i (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi))], Finset.mul_sum,
     ← Finset.sum_mul, sum_uniform_weights_eq_one, one_mul] at var
 
-private theorem IsSwapSymmetric.cauchy_seq_barycenter (h : IsSwapSymmetric x) : CauchySeq (cesaroAverage x) := by
+private theorem IsSwapSymmetric.cauchy_seq_barycenter (h : IsSwapSymmetric x) : CauchySeq (prefixBarycenter x) := by
   have step : ∀ {n m}, n ≤ m →
-      dist (cesaroAverage x m) (cesaroAverage x n) ^ 2 + dist (cesaroAverage x n) (x 0) ^ 2 ≤ dist (cesaroAverage x m) (x 0) ^ 2 :=
+      dist (prefixBarycenter x m) (prefixBarycenter x n) ^ 2 + dist (prefixBarycenter x n) (x 0) ^ 2 ≤ dist (prefixBarycenter x m) (x 0) ^ 2 :=
     fun hnm => h.barycenter_variance_le_of_equidist _ fun i hi => h.barycenter_dist_eq (hi.trans hnm)
-  have mono : Monotone fun n => dist (cesaroAverage x n) (x 0) ^ 2 := fun n m hnm => by
-    linarith [step hnm, sq_nonneg (dist (cesaroAverage x m) (cesaroAverage x n))]
-  have bdd : BddAbove (Set.range fun n => dist (cesaroAverage x n) (x 0) ^ 2) := by
+  have mono : Monotone fun n => dist (prefixBarycenter x n) (x 0) ^ 2 := fun n m hnm => by
+    linarith [step hnm, sq_nonneg (dist (prefixBarycenter x m) (prefixBarycenter x n))]
+  have bdd : BddAbove (Set.range fun n => dist (prefixBarycenter x n) (x 0) ^ 2) := by
     refine ⟨norm2 (x 0) ^ 2, Set.forall_mem_range.2 fun n => ?_⟩
     have := h.barycenter_variance_le_of_equidist n (y := 0) fun i _ => (dist_comm _ _).trans (h.norm_eq2 i)
-    linarith [sq_nonneg (dist 0 (cesaroAverage x n))]
+    linarith [sq_nonneg (dist 0 (prefixBarycenter x n))]
   have hCauchy := (tendsto_atTop_ciSup mono bdd).cauchySeq
   rw [Metric.cauchySeq_iff'] at hCauchy ⊢
   intro ε hε

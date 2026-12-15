@@ -180,7 +180,7 @@ theorem exists_model_of_integral_multiple (δ : ℕ) (K : Type) [Field K] [Numbe
     refine Polynomial.ringHom_ext (fun r => ?_) ?_ <;> simp [hMapDef5, hφ]
   have hp0 : (g.map (mapRingHom f)).eval₂ (aeval C.t).toRingHom (a * y) = 0 := by
     rw [eval₂_map, hcomp]; exact hEvalG
-  have hpdeg : (g.map (mapRingHom f)).natDegree = C.degree3 := by
+  have hpdeg : (g.map (mapRingHom f)).natDegree = C.coveringDegree := by
     rw [natDegree_map_eq_of_injective hfK, hgDeg, hTangent, hDegEq]
   have hCurve := separable_of_generator_full_degree C (g.map (mapRingHom f)) (hgMonic.map _) (a * y) hp0 hpdeg hadj
   rw [Polynomial.map_map] at hCurve

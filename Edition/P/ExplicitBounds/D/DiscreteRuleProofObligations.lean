@@ -59,7 +59,7 @@ def LiftPowerConstraint : Prop := PrimeDefectBounds.TranslatedWeightCongruence �
           N →
       PrimeDefectBounds.SatisfiesConstraint p N y' (gridConstraint κ n i ⊓ .atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (gg
           + PrimeDefectBounds.baseMargin k s)))
-        (PrimeDefectBounds.embedBase (κ := κ) (φ := φ) (s := s) p n (transferMap p _ _ (MvPolynomial.map
+        (PrimeDefectBounds.embedBase (κ := κ) (φ := φ) (s := s) p n (wittFrobeniusSubstitution p _ _ (MvPolynomial.map
             (Int.castRingHom _)
             (u i f))) ^ E * A)
 
@@ -141,7 +141,7 @@ def stageProductSatisfaction : Prop := ∀ (ι κ φ : Type) [Fintype ι] [Finty
         (fun _ : ι => n)),
       (∀ a, P a ∈ PrimeDefectBounds.nullStage p n k
           (fun c => aeval (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ c)) τ γ
-          (fun j f => transferMap p _ _ (MvPolynomial.map (Int.castRingHom _) (u j f)) ^ g j f) i) →
+          (fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (u j f)) ^ g j f) i) →
       ∀ R : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (PrimeDefectBounds.defectDepth ι κ φ n s), R ∈ weightAtMost p _ _ (indicatorWeight2
           (PrimeDefectBounds.stageSlots κ i)) (PrimeDefectBounds.stageMargin k s
           (i + 1) * N) →

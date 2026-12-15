@@ -35,19 +35,19 @@ private def torusPairPoly (K : Type) [Field K] (r : ℕ) : Fin 2 → MvPolynomia
       ArithmeticCore.HeightElimination.AuxVar2.prodB]
 
 private theorem frobenius_lift_X_eq_coeff_zero_pow (y : ArithmeticCore.HeightElimination.AuxVar2 r) :
-    transferMap p (uniformDepth r m) K (X y) = (wittVariables p (uniformDepth r m) K y).coeff 0 ^ p ^ m := by
-  rw [transferMap, aeval_X, Nat.add_sub_cancel]
+    wittFrobeniusSubstitution p (uniformDepth r m) K (X y) = (wittVariables p (uniformDepth r m) K y).coeff 0 ^ p ^ m := by
+  rw [wittFrobeniusSubstitution, aeval_X, Nat.add_sub_cancel]
 
 private theorem ev_frobenius_X {ι S : Type} [CommRing S] [Algebra K S] (ζ : CoordinateFamily p ι S) (x : ι) :
-    ev K (fun _ : ι => m + 1) ζ (transferMap p (fun _ : ι => m + 1) K (X x)) = (ζ x).coeff 0 ^ p ^ m := by
+    ev K (fun _ : ι => m + 1) ζ (wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (X x)) = (ζ x).coeff 0 ^ p ^ m := by
   have : (wittVariables p (fun _ : ι => m + 1) K x).coeff 0 = X ⟨(x, 0), Nat.succ_pos m⟩ := by
     simp [wittVariables, WittVector.coeff_mk]
-  rw [transferMap, aeval_X, this, map_pow, Nat.add_sub_cancel]
+  rw [wittFrobeniusSubstitution, aeval_X, this, map_pow, Nat.add_sub_cancel]
   exact congrArg (· ^ p ^ m) (ev_X (K := K) (dep := fun _ : ι => m + 1) ζ ⟨(x, 0), Nat.succ_pos m⟩)
 
 private theorem ev_torusPair_frobenius [Fact p.Prime] (h : MvPolynomial (Fin 2) K) :
-    ev K (constantDepth 2 (m + 1)) (torusPairFamily p K r m) (transferMap p (constantDepth 2 (m + 1)) K h) =
-      transferMap p (uniformDepth r m) K (aeval (torusPairPoly K r) h) := by
+    ev K (constantDepth 2 (m + 1)) (torusPairFamily p K r m) (wittFrobeniusSubstitution p (constantDepth 2 (m + 1)) K h) =
+      wittFrobeniusSubstitution p (uniformDepth r m) K (aeval (torusPairPoly K r) h) := by
   rw [← AlgHom.comp_apply, ← AlgHom.comp_apply]
   congr 1
   refine algHom_ext fun i => ?_
@@ -59,7 +59,7 @@ private theorem ev_torusPair_frobenius [Fact p.Prime] (h : MvPolynomial (Fin 2) 
     ring
 
 private theorem frobenius_substVar_mem [Fact p.Prime] (j : Fin 2) :
-    transferMap p (uniformDepth r m) K ((![X ArithmeticCore.HeightElimination.AuxVar2.a, X ArithmeticCore.HeightElimination.AuxVar2.c - X ArithmeticCore.HeightElimination.AuxVar2.a] :
+    wittFrobeniusSubstitution p (uniformDepth r m) K ((![X ArithmeticCore.HeightElimination.AuxVar2.a, X ArithmeticCore.HeightElimination.AuxVar2.c - X ArithmeticCore.HeightElimination.AuxVar2.a] :
             Fin 2 → MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r) K) j) ∈
       weightAtMost p (uniformDepth r m) K 1 1 := by
   have hj : ((![X ArithmeticCore.HeightElimination.AuxVar2.a, X ArithmeticCore.HeightElimination.AuxVar2.c - X ArithmeticCore.HeightElimination.AuxVar2.a] : Fin 2 →
@@ -70,17 +70,17 @@ private theorem frobenius_substVar_mem [Fact p.Prime] (j : Fin 2) :
   simpa using frobeniusLift_mem_weightAtMost2 (p := p) (fun _ => Nat.le_add_left 1 m) hj
 
 private theorem frobenius_torusPairPoly_mem [Fact p.Prime] (j : Fin 2) :
-    transferMap p (uniformDepth r m) K (torusPairPoly K r j) ∈ weightAtMost p (uniformDepth r m) K 1 ((r : ℝ) + 1) := by
+    wittFrobeniusSubstitution p (uniformDepth r m) K (torusPairPoly K r j) ∈ weightAtMost p (uniformDepth r m) K 1 ((r : ℝ) + 1) := by
   have hj : (torusPairPoly K r j).IsHomogeneous (1 * r + 1) := by
     fin_cases j <;> exact ((isHomogeneous_X K _).pow r).mul (isHomogeneous_X K _)
   simpa using frobeniusLift_mem_weightAtMost2 (p := p) (fun _ => Nat.le_add_left 1 m) hj
 
 private theorem frobenius_subst_sub_mem_relation [Fact p.Prime] {k : ℕ} (hk : 1 ≤ k)
     (h : MvPolynomial (Fin 2) (PrimeFieldClosure p)) {δ : ℕ} (hh : h.totalDegree ≤ δ) :
-    transferMap p (uniformDepth r m) _
+    wittFrobeniusSubstitution p (uniformDepth r m) _
               (aeval (![X ArithmeticCore.HeightElimination.AuxVar2.a, X ArithmeticCore.HeightElimination.AuxVar2.c - X ArithmeticCore.HeightElimination.AuxVar2.a] : Fin 2 →
                   MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r) (PrimeFieldClosure p)) h) -
-            transferMap p (uniformDepth r m) _ (aeval (torusPairPoly (PrimeFieldClosure p) r) h) ∈
+            wittFrobeniusSubstitution p (uniformDepth r m) _ (aeval (torusPairPoly (PrimeFieldClosure p) r) h) ∈
       relationSubspace p (PrimeFieldClosure p) r m k * weightAtMost p (uniformDepth r m) _ 1 (δ * ((r : ℝ) + 1)) := by
   have e₀ : (![X ArithmeticCore.HeightElimination.AuxVar2.a, X ArithmeticCore.HeightElimination.AuxVar2.c - X ArithmeticCore.HeightElimination.AuxVar2.a] 0 : MvPolynomial
       (ArithmeticCore.HeightElimination.AuxVar2 r) (PrimeFieldClosure p)) - torusPairPoly (PrimeFieldClosure p) r 0 =
@@ -194,7 +194,7 @@ end Scheme3
 
 theorem frobenius_substForm_mem_weightAtMost (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m : ℕ)
     (h : MvPolynomial (Fin 2) K) (δ : ℕ) (hh : h.totalDegree ≤ δ) :
-    transferMap p (uniformDepth r m) K (aeval (![X ArithmeticCore.HeightElimination.AuxVar2.a, X ArithmeticCore.HeightElimination.AuxVar2.c - X
+    wittFrobeniusSubstitution p (uniformDepth r m) K (aeval (![X ArithmeticCore.HeightElimination.AuxVar2.a, X ArithmeticCore.HeightElimination.AuxVar2.c - X
             ArithmeticCore.HeightElimination.AuxVar2.a] : Fin 2 → MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r) K)
             h) ∈
       weightAtMost p (uniformDepth r m) K 1 δ := by
@@ -204,8 +204,8 @@ theorem frobenius_substForm_mem_weightAtMost (p : ℕ) [Fact p.Prime] (K : Type)
 theorem frobenius_substForm_mem_aux_sup (p : ℕ) [Fact p.Prime] (r s l m k : ℕ) (hr : 2 ≤ r)
     (hl : 2 * s + 1 ≤ l) (hp : r ^ 2 < p) (hk : auxDegreeBound r s l m ≤ k) (τ : ArithmeticCore.HeightElimination.AuxVar2 r → ℝ)
     (hτ : ∀ x, 0 ≤ τ x) (h : MvPolynomial (Fin 2) (PrimeFieldClosure p)) (δ : ℕ) (hh : h.totalDegree ≤ δ)
-    (hFrobeniusLiftMem : transferMap p _ (PrimeFieldClosure p) h ∈ auxiliaryProductSpace p (PrimeFieldClosure p) m (r ^ 2) l (8 * (m + 1) ^ 2 : ℕ) s δ) :
-    transferMap p (uniformDepth r m) _
+    (hFrobeniusLiftMem : wittFrobeniusSubstitution p _ (PrimeFieldClosure p) h ∈ auxiliaryProductSpace p (PrimeFieldClosure p) m (r ^ 2) l (8 * (m + 1) ^ 2 : ℕ) s δ) :
+    wittFrobeniusSubstitution p (uniformDepth r m) _
             (aeval (![X ArithmeticCore.HeightElimination.AuxVar2.a, X ArithmeticCore.HeightElimination.AuxVar2.c - X ArithmeticCore.HeightElimination.AuxVar2.a] : Fin 2 →
                 MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r) (PrimeFieldClosure p)) h) ∈
       Submodule.span _ (auxiliaryGenerators p r s l m k τ) *

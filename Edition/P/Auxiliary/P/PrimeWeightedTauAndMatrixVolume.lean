@@ -20,7 +20,7 @@ variable {ι ι' κ κ' μ : Type} [Fintype ι] [Fintype ι'] [Fintype κ] [Fint
 
 theorem localTau_eq_of_agree_on (ℓ : Nat.Primes) {t t' : Matrix κ ι ℤ} (h : S ≤ comap2 (intMatrixCast ℚ t - intMatrixCast ℚ t') ⊥) :
     A.localMapDefect ℓ t S = A.localMapDefect ℓ t' S := by
-  have hFrobeniusLiftLe : A.transferMap ℓ S ≤ comap2 (t - t') ⊥ := by
+  have hFrobeniusLiftLe : A.placeImage ℓ S ≤ comap2 (t - t') ⊥ := by
     rw [← inf_eq_left.2 h, ← intMatrixCast_sub, lift_kernel]
     exact inf_le_right
   rw [localMapDefect, localMapDefect, map_eq_of_le_ker_sub h, map_eq_of_le_ker_sub hFrobeniusLiftLe]
@@ -29,8 +29,8 @@ theorem localTau_eq_fromCols_add_kernel [DecidableEq ι'] (ℓ : Nat.Primes) {t 
     (h : commutant_bound_of_pow_sub t' S' ≤ commutant_bound_of_pow_sub t S) :
     A.localMapDefect ℓ t S = A.localMapDefect ℓ (fromCols t t') (blockSum2 S S') +
       A.localMapDefect ℓ (fromCols (0 : Matrix ι' ι ℤ) (1 : Matrix ι' ι' ℤ)) (nsmul_eq_zero_of_mem_kernel (fromCols t t') (blockSum2 S S')) := by
-  have hle : (A.transferMap ℓ S).map t ⊔ (A.transferMap ℓ S').map t' ≤ A.transferMap ℓ (commutant_bound_of_pow_sub t S) :=
-    sup_le (A.map_frobenius_lift2 ℓ t S) ((A.map_frobenius_lift2 ℓ t' S').trans ((A.transferMap ℓ).monotone h))
+  have hle : (A.placeImage ℓ S).map t ⊔ (A.placeImage ℓ S').map t' ≤ A.placeImage ℓ (commutant_bound_of_pow_sub t S) :=
+    sup_le (A.map_frobenius_lift2 ℓ t S) ((A.map_frobenius_lift2 ℓ t' S').trans ((A.placeImage ℓ).monotone h))
   have hEq18 := map_snd_inf_ker_fromCols S S' (intMatrixCast ℚ t) (intMatrixCast ℚ t')
   rw [inf_eq_left.2 (map_le_iff_le_comap3.1 h)] at hEq18
   rw [localMapDefect, localMapDefect, localMapDefect, lift_kernel, A.blockSum3, map_snd_inf_ker_fromCols, nsmul_eq_zero_of_mem_kernel, intMatrixCast_fromCols, intMatrixCast_fromCols, intMatrixCast_zero,

@@ -28,7 +28,7 @@ def specializedNullSpace (p : ℕ) [Fact p.Prime] (N q d r₁ : ℕ) {R : Type} 
     (fun x => eval₂ ((WittVector.map C).comp (σ x.2))
       (fun l => wittVariables p (fun _ : MultiIndexPresentationVariable N q d r₁ × Fin d => m) (PrimeCoordinates.PrimeFieldClosure p) (l, x.2)) (ρ
           x.1)) (fun x => τ x.1) γ
-    (fun j _ => (∏ i, transferMap p _ _ (X (distinguishedPresentationVariable j, i))) ^ g j)
+    (fun j _ => (∏ i, wittFrobeniusSubstitution p _ _ (X (distinguishedPresentationVariable j, i))) ^ g j)
 
 def FinalNullMembership : Prop :=
   ∀ (N q d t u : ℕ), 2 ≤ N → 1 ≤ d →
@@ -38,7 +38,7 @@ def FinalNullMembership : Prop :=
     shiftCoeff2 ≤ d → j₁ ≠ j₂ → ¬ (p : ℤ) ∣ M → ¬ (p : ℤ) ∣ M₀ → (∀ i f, (σ i (B f).det).coeff 0 ≠ 0) →
   ∀ (c : Fin d → Fin N → ℝ) (h' : ℝ), (∀ ρ i, -(2 * d * N : ℝ) ≤ c ρ i ∧ c ρ i ≤ 1) → 0 ≤ h' →
   ∃ ex : Fin d → ℕ,
-    transferMap p _ (PrimeCoordinates.PrimeFieldClosure p)
+    wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p)
             (∏ i, X (MultiIndexPresentationVariable.energy, i) ^ importedKappa12 N q d t * X (MultiIndexPresentationVariable.g, i) ^ importedKappa16 N q d t * X (MultiIndexPresentationVariable.fifthSingleton, i) ^ ex
                 i) ∈
       specializedNullSpace p N q d (importedKappa5 N t) σ (importedKappa10 N q t + 1) (importedKappa22 N q d t u)
@@ -92,7 +92,7 @@ def ArithmeticSolutionExistence (cF : ℕ → ℕ → ℕ → ℕ → ℕ → �
       -((d : ℝ) * J / ((t : ℝ) + 1)) →
     (cF N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →
     ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) → J / ((u : ℝ) +
-        1) < affineHeight2 ξ →
+        1) < absoluteLogProjectiveHeight ξ →
     ∃ (z : MultiIndexPresentationVariable N q d (importedKappa5 N t) → 𝓞 F) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N)
       (c' : Fin d → Fin N → ℝ) (h' : ℝ), ArithmeticRelationSolution N q d t u B matrixIndex M M₀ shiftCoeff2 j₁ j₂ c' h' ((cF N q d t u :
           ℝ) * matrixDiscriminantHeight B) J z

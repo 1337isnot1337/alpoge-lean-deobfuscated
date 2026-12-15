@@ -51,7 +51,7 @@ def WittSubstitutionFactorization : Prop :=
         (∀ k, Q ∈ weightAtLeast p (fun _ : Fin N => m + 1) K (indicatorWeight2 {k}) c) →
     ∃ Q' ∈ weightAtMost p (fun _ : ι => m + 1) K 1 ((r + 1) * γ),
       ev K (fun _ : Fin N => m + 1) (fun k => wittVariables p (fun _ : ι => m + 1) K (u k) ^ r * W k) Q =
-        (∏ k, transferMap p (fun _ : ι => m + 1) K (X (u k)) ^ ((r - m) * c)) * Q'
+        (∏ k, wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (X (u k)) ^ ((r - m) * c)) * Q'
 
 def _root_.ArithBounds.SubspaceTheorem2.TruncatedWittPowerIdentity : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (S : Type) [CommRing S] [CharP S p] (r m : ℕ), m ≤ r →

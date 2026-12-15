@@ -11,7 +11,7 @@ public import Mathlib
 
 open Polynomial
 
-namespace ArithmeticCore.hNPos4.ExplicitInequalities2
+namespace ArithmeticCore.UniformSelection.ExplicitInequalities2
 
 def maxCoeffNatAbs (f : ℤ[X]) : ℕ := f.support.sup fun i => (f.coeff i).natAbs
 
@@ -28,4 +28,4 @@ def resultantBound2 (m n h : ℕ) : ℕ := (m + n).factorial * h ^ (m + n)
 noncomputable def kroneckerIdentity (n D : ℕ) : MvPolynomial (Fin n) ℤ →+* ℤ[X] :=
   (MvPolynomial.eval₂Hom (Int.castRingHom ℤ[X]) fun i => X ^ (D + 1) ^ (i : ℕ))
 
-end ArithmeticCore.hNPos4.ExplicitInequalities2
+end ArithmeticCore.UniformSelection.ExplicitInequalities2

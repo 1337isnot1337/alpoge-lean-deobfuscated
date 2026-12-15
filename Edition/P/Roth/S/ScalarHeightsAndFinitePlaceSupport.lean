@@ -15,18 +15,18 @@ open NumberField Height
 variable {K : Type} [Field K] [NumberField K]
 
 private theorem relative_log_height_eq_mul_height3 {n : ℕ} {x : Fin n → K} (hx : x ≠ 0) :
-    relativeLogHeight2 x = mulHeight x := by
+    relativeMultiplicativeHeight x = mulHeight x := by
   rw [NumberField.mulHeight_eq hx]
   rfl
 
 private theorem affine_height_eq_log_height_div_finrank {n : ℕ} {x : Fin n → K} (hx : x ≠ 0) :
-    affineHeight2 x = logHeight x / (Module.finrank ℚ K : ℝ) := by
-  rw [affineHeight2, relative_log_height_eq_mul_height3 hx, logHeight_eq_log_mulHeight]
+    absoluteLogProjectiveHeight x = logHeight x / (Module.finrank ℚ K : ℝ) := by
+  rw [absoluteLogProjectiveHeight, relative_log_height_eq_mul_height3 hx, logHeight_eq_log_mulHeight]
 
 private theorem singleton_form_height_eq_log_height (a : K) :
     formHeight2 ![a] = logHeight₁ a / (Module.finrank ℚ K : ℝ) := by
   have hNonzero : (![1, a] : Fin 2 → K) ≠ 0 := fun h => one_ne_zero (congrFun h 0)
-  change affineHeight2 ![1, a] = _
+  change absoluteLogProjectiveHeight ![1, a] = _
   rw [affine_height_eq_log_height_div_finrank hNonzero, logHeight₁_eq_logHeight, logHeight_swap]
 
 private theorem finrank_cast_pos2 : (0 : ℝ) < (Module.finrank ℚ K : ℝ) := by

@@ -15,7 +15,7 @@ namespace ArithBounds.SubspaceTheorem2
 open ArithmeticCore ArithmeticCore.Roth2.Subspace2
 open _root_.NumberField Matrix hHouse4
 
-theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ : SecondMinkowskiBound C₃) : LargeGapForcesRigidWedge (importedKappa35
+theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ : SecondMinkowskiBound C₃) : LargeGapForcesRigidWedge (wedgeRigidityConstant
     C₃) := by
   classical
   intro n R d K _ _ hd L h₁ hL hh₁ T fI fF hF a b x lam hMinima k hk hOneLeK hGapLe
@@ -180,9 +180,9 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
     have h1 : Real.exp (-b w i) * w (((Matrix.of fun i j => L (fI w i) j) *ᵥ x j) i) ≤ lam j := by
       rw [(hMinima.2 j).2.1]
       exact le_ciSup_of_le (Finite.bddAbove_range (fun w' : InfinitePlace K => ⨆ i' : Fin n,
-          Real.exp (-b w' i') * w' (((Scheme2.ofLinearForms L T fI fF).inf w' *ᵥ x j) i'))) w
+          Real.exp (-b w' i') * w' (((LocalFormMatrices.ofLinearForms L T fI fF).inf w' *ᵥ x j) i'))) w
         (le_ciSup (f := fun i' : Fin n =>
-          Real.exp (-b w i') * w (((Scheme2.ofLinearForms L T fI fF).inf w *ᵥ x j) i'))
+          Real.exp (-b w i') * w (((LocalFormMatrices.ofLinearForms L T fI fF).inf w *ᵥ x j) i'))
           (Finite.bddAbove_range _) i)
     calc _ = Real.exp (b w i) *
           (Real.exp (-b w i) * w (((Matrix.of fun i j => L (fI w i) j) *ᵥ x j) i)) := by
@@ -247,7 +247,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
         (factorialFactor * ((∏ i, Real.exp (b w i)) * ∏ j, lam j) ^ k * coeffBound * ρ) ^ w.mult) *
       ∏ v ∈ T, (∏ i, placeNorm2 v ^ (-(a v i : ℤ))) ^ k =
       factorialFactor ^ d * coeffBound ^ d * ρ ^ d *
-        ((∏ j, lam j) ^ d * Real.exp (logVolume (Scheme2.ofLinearForms L T fI fF) a b)) ^ k := by
+        ((∏ j, lam j) ^ d * Real.exp (logVolume (LocalFormMatrices.ofLinearForms L T fI fF) a b)) ^ k := by
     have hR1 : ∏ w : InfinitePlace K,
           (factorialFactor * ((∏ i, Real.exp (b w i)) * ∏ j, lam j) ^ k * coeffBound * ρ) ^ w.mult =
         (factorialFactor * coeffBound * ρ * (∏ j, lam j) ^ k) ^ d *
@@ -262,7 +262,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
     rw [hR1, Finset.prod_pow, exp_filtration_eq_place_product]
     ring
   have hM := h₃ n R d K hd L h₁ hL hh₁ T fI fF hF a b x lam hMinima
-  have hLamProdExpBound : (∏ j, lam j) ^ d * Real.exp (logVolume (Scheme2.ofLinearForms L T fI fF) a b) ≤
+  have hLamProdExpBound : (∏ j, lam j) ^ d * Real.exp (logVolume (LocalFormMatrices.ofLinearForms L T fI fF) a b) ≤
       Real.exp ((C₃ n R d : ℝ) * heightDiscriminantBound K h₁) := by
     rw [← Real.exp_log (pow_pos hΛ d), ← Real.exp_add, Real.log_pow]
     exact Real.exp_le_exp.mpr (abs_le.mp hM).2
@@ -333,11 +333,11 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
     (by exact_mod_cast Nat.choose_pos hk.le) hc1
   obtain ⟨hPolyRel, hAffineHeightNonneg⟩ := height_and_frame_norm_properties.2.2.1 K _ ω hOmegaNeZero
   have hdCastNeZero : (d : ℝ) ≠ 0 := hDPos.ne'
-  have hLogHeightEq : Real.log (relativeLogHeight2 ω) = (d : ℝ) * affineHeight2 ω := by
-    rw [affineHeight2, hd]
+  have hLogHeightEq : Real.log (relativeMultiplicativeHeight ω) = (d : ℝ) * absoluteLogProjectiveHeight ω := by
+    rw [absoluteLogProjectiveHeight, hd]
     field_simp
-  have hOneLeRelativeHeight : 1 ≤ relativeLogHeight2 ω := by
-    have h0 : 0 ≤ Real.log (relativeLogHeight2 ω) := by rw [hLogHeightEq]; exact mul_nonneg hDPos.le hAffineHeightNonneg
+  have hOneLeRelativeHeight : 1 ≤ relativeMultiplicativeHeight ω := by
+    have h0 : 0 ≤ Real.log (relativeMultiplicativeHeight ω) := by rw [hLogHeightEq]; exact mul_nonneg hDPos.le hAffineHeightNonneg
     exact (Real.log_nonneg_iff hPolyRel).mp h0
   have hGroupedFormProd : ∀ γ : Fin k → Fin R,
       (∏ w ∈ Finset.univ.filter (fun w => (fun a => fI w (minorIndices n k (wIndex w) a)) = γ),
@@ -346,7 +346,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
       ((∏ w ∈ Finset.univ.filter (fun w => (fun a => fI w (minorIndices n k (wIndex w) a)) = γ),
           w (selectedWedge L (fun a => fI w (minorIndices n k (wIndex w) a)) ⬝ᵥ ω) ^ w.mult) *
         ∏ v ∈ T.filter (fun v => (fun a => fF v (minorIndices n k (vIndex v) a)) = γ),
-          v (selectedWedge L (fun a => fF v (minorIndices n k (vIndex v) a)) ⬝ᵥ ω)) * (c₂ ^ d * relativeLogHeight2 ω) := by
+          v (selectedWedge L (fun a => fF v (minorIndices n k (vIndex v) a)) ⬝ᵥ ω)) * (c₂ ^ d * relativeMultiplicativeHeight ω) := by
     intro γ
     by_cases hNonzero : (Finset.univ.filter fun w => (fun a => fI w (minorIndices n k (wIndex w) a)) =
         γ).Nonempty ∨
@@ -430,7 +430,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
       ∏ v ∈ T, v (Matrix.of fun i j => L (fF v i) j).det :=
     mul_nonneg (Finset.prod_nonneg fun w _ => pow_nonneg (apply_nonneg w _) _)
       (Finset.prod_nonneg fun v _ => apply_nonneg v _)
-  have hLamProdExpNonneg : 0 ≤ (∏ j, lam j) ^ d * Real.exp (logVolume (Scheme2.ofLinearForms L T fI fF) a b) := by positivity
+  have hLamProdExpNonneg : 0 ≤ (∏ j, lam j) ^ d * Real.exp (logVolume (LocalFormMatrices.ofLinearForms L T fI fF) a b) := by positivity
   have hCombinedProdEstimate := log_bound_of_product_estimates hPolyRel hLamRatioPos hFactorialFactorPos hCoeffBoundPos hRhoNonneg hLamProdExpNonneg (Real.exp_pos _)
     (by linarith : (0 : ℝ) < c₂) (by linarith : (0 : ℝ) < detBound) hDotPlaceProdNonneg hD0 hOmegaPlaceEstimate hFormProdGrouping hΔ hDetProdGrouping
     (hPlaceProdEstimate.trans_eq hU) hLamProdExpBound hRhoMulRatioLeOne
@@ -462,7 +462,7 @@ theorem kappa35_estimate_of_c3_bound {C₃ : ℕ → ℕ → ℕ → ℕ} (h₃ 
       _ ≤ d * n := mul_le_mul_of_nonneg_right hOneLeDReal (Nat.cast_nonneg n)
   have hkMulHeightLe := mul_le_mul_of_nonneg_right hkLeDMulN hCThreeHeightNonneg
   have hGapCast := hGapLe
-  push_cast [importedKappa35] at hGapCast
+  push_cast [wedgeRigidityConstant] at hGapCast
   have hdMulGapLt := mul_lt_mul_of_pos_left hGapCast hDPos
   have hdMulHeightNonneg := mul_nonneg hDPos.le hAffineHeightNonneg
   rw [hLogHeightEq] at hCombinedProdEstimate

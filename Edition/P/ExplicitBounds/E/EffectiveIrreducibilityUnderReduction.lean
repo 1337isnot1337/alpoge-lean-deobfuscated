@@ -42,9 +42,9 @@ theorem exists_irreducibility_exception :
     ∀ (a N d : ℕ) (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
     ∀ (poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (cofactor : MvPolynomial (Fin 2) (𝓞 F))
       (Λ : ℝ), 0 ≤ Λ →
-      WeightedMonicFormOverRing a N poly4 → Data2 a N (mapToField poly4) (α₁ : F) (β₁ : F) (cofactor.map (algebraMap
+      WeightedMonicFormOverRing a N poly4 → WeightedCurveData a N (mapToField poly4) (α₁ : F) (β₁ : F) (cofactor.map (algebraMap
           (𝓞 F) F)) →
-      MvPolynomial.eval ![0, 1] (upper_companion (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 →
+      MvPolynomial.eval ![0, 1] (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 →
       (∀ i m, Real.log (max 1 (house (((poly4.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) →
       ∃ E : ℤ, E ≠ 0 ∧ ArithmeticCore.integerLogHeight E ≤ combinedHeightConstant2 a N d * (1 + Λ) ∧
         ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)), ¬ (p : ℤ) ∣ E →
@@ -60,12 +60,12 @@ theorem exists_irreducibility_exception :
     (differentialRelationMatrix a N (dehomogenizeOverRing poly4)) _ hl hFamilyExists
   obtain ⟨hSecondUnit, hSecondWithin, hSecondRankSize, rightRestriction⟩ := exists_rank_preserver_height_bound d F hd _ _
     (derivativeSyzygyMatrix a N (dehomogenizeOverRing poly4)) _ hl hFamilySpec
-  have hCoordDual : CoordDual a N (mapToField poly4) := admissible_map_to_field hPoly5 (algebraMap (𝓞 F) F)
+  have hCoordDual : WeightedMonicForm a N (mapToField poly4) := admissible_map_to_field hPoly5 (algebraMap (𝓞 F) F)
   have hMapEq : (dehomogenizeOverRing poly4).map (mapRingHom (algebraMap (𝓞 F) F)) =
       Curves2.dehomogenize (mapToField poly4) := (dehomogenize_map _ poly4).symm
   obtain ⟨hPolyIrred, hNormBound, hbF, -⟩ := dehomogenize_properties hCoordDual
   have hirr := irreducible_dehomogenize (map_ringHom (algebraMap F (AlgebraicClosure F)) hCoordDual)
-      hData5.exists_torsion_mul_eval_ne_zero
+      hData5.geometricallyIrreducible
   rw [show Curves2.dehomogenize _ = _ from dehomogenize_map _ _] at hirr
   obtain ⟨hMonicAux, hIrredSpec⟩ := char_zero_irreducible_relations F N _ hPolyIrred hNormBound hN1 hirr
   obtain ⟨hFieldData, -, hFieldSpec, -⟩ := specialized_relation_rank_bounds a N (𝓞 F) (dehomogenizeOverRing poly4) F
@@ -82,7 +82,7 @@ theorem exists_irreducibility_exception :
     hE ((CharP.intCast_eq_zero_iff (PrimeFieldClosure p) p E).mp h)
   have rR := leftRestriction (PrimeFieldClosure p) (wittReduction.comp σ) (hCastNeZero hUnit fun h => hNotDvd9 (dvd_mul_of_dvd_left h hSecondUnit))
   have hRightApplied := rightRestriction (PrimeFieldClosure p) (wittReduction.comp σ) (hCastNeZero hSecondUnit fun h => hNotDvd9 (dvd_mul_of_dvd_right h hUnit))
-  have hCoordDualMod : CoordDual a N (reduceModP σ poly4) := by rw [reduce_eq_map_comp]; exact admissible_map_to_field hPoly5 _
+  have hCoordDualMod : WeightedMonicForm a N (reduceModP σ poly4) := by rw [reduce_eq_map_comp]; exact admissible_map_to_field hPoly5 _
   have hMapResidueEq : (dehomogenizeOverRing poly4).map (mapRingHom (wittReduction.comp σ)) = Curves2.dehomogenize
       (reduceModP σ poly4) := by
     rw [reduce_eq_map_comp]; exact (dehomogenize_map _ poly4).symm
@@ -112,9 +112,9 @@ theorem exists_curve_data_reduction_exception :
     ∀ (a N d : ℕ) (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
     ∀ (poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (cofactor : MvPolynomial (Fin 2) (𝓞 F))
       (Λ : ℝ), 0 ≤ Λ →
-      WeightedMonicFormOverRing a N poly4 → Data2 a N (mapToField poly4) (α₁ : F) (β₁ : F) (cofactor.map (algebraMap
+      WeightedMonicFormOverRing a N poly4 → WeightedCurveData a N (mapToField poly4) (α₁ : F) (β₁ : F) (cofactor.map (algebraMap
           (𝓞 F) F)) →
-      MvPolynomial.eval ![0, 1] (upper_companion (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 →
+      MvPolynomial.eval ![0, 1] (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 →
       (∀ i m, Real.log (max 1 (house (((poly4.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) →
       Real.log (max 1 (house ((α₁ : 𝓞 F) : F))) ≤ Λ →
       Real.log (max 1 (house ((β₁ : 𝓞 F) : F))) ≤ Λ →
@@ -134,9 +134,9 @@ theorem exists_curve_data_reduction_exception :
   · calc ArithmeticCore.integerLogHeight (hTower * Ei) ≤ ArithmeticCore.integerLogHeight hTower + ArithmeticCore.integerLogHeight Ei := integerLogHeight_mul_le _ _
       _ ≤ _ := add_le_add hTowerAux hEiAux
       _ = _ := by simp only [sumConstants, Nat.cast_add]; ring
-  have hLamLowerBound : cofactor.IsHomogeneous (a - 1) :=
-    is_homogeneous_of_map_injective (IsFractionRing.injective (𝓞 F) F) hData5.hLamLowerBound
-  refine ⟨hData5.a1, hData5.N2, ?_, hLamLowerBound.map _, hEiSpec p σ (fun h => hNotDvd9 (dvd_mul_of_dvd_right h hTower)) hkp,
+  have lambdaHomogeneous : cofactor.IsHomogeneous (a - 1) :=
+    is_homogeneous_of_map_injective (IsFractionRing.injective (𝓞 F) F) hData5.lambdaHomogeneous
+  refine ⟨hData5.a1, hData5.N2, ?_, lambdaHomogeneous.map _, hEiSpec p σ (fun h => hNotDvd9 (dvd_mul_of_dvd_right h hTower)) hkp,
     hTowerSpec p σ (fun h => hNotDvd9 (dvd_mul_of_dvd_left h Ei)) hkp⟩
   rw [reduce_eq_map_comp]
   exact admissible_map_to_field hPoly5 _

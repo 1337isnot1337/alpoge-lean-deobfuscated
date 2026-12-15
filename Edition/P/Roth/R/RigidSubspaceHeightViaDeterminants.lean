@@ -55,18 +55,18 @@ theorem finite_place_le_one_of_integral3 {z : K} (hz : IsIntegral ℤ z) (v : Fi
   exact h
 
 theorem relative_log_height_eq_mul_height4 {N : ℕ} {x : Fin N → K} (hx : x ≠ 0) :
-    relativeLogHeight2 x = Height.mulHeight x := by
+    relativeMultiplicativeHeight x = Height.mulHeight x := by
   rw [NumberField.mulHeight_eq hx]
   rfl
 
 theorem affine_height_smul_of_ne_zero {N : ℕ} {x : Fin N → K} (hx : x ≠ 0) {c : K} (hc : c ≠ 0) :
-    affineHeight2 (c • x) = affineHeight2 x := by
-  unfold affineHeight2
+    absoluteLogProjectiveHeight (c • x) = absoluteLogProjectiveHeight x := by
+  unfold absoluteLogProjectiveHeight
   rw [relative_log_height_eq_mul_height4 (smul_ne_zero hc hx), relative_log_height_eq_mul_height4 hx,
     Height.mulHeight_smul_eq_mulHeight _ hc]
 
 theorem affine_height_le_log_of_integral_house_le {N : ℕ} {x : Fin N → K} {B : ℝ} (hB1 : 1 ≤ B)
-    (h : ∀ i, IsIntegral ℤ (x i) ∧ house (x i) ≤ B) : affineHeight2 x ≤ Real.log B := by
+    (h : ∀ i, IsIntegral ℤ (x i) ∧ house (x i) ≤ B) : absoluteLogProjectiveHeight x ≤ Real.log B := by
   have hd : (0 : ℝ) < Module.finrank ℚ K := by exact_mod_cast Module.finrank_pos
   have hB : 0 ≤ B := zero_le_one.trans hB1
   have hinf : ∀ w : InfinitePlace K, infiniteNorm2 w x ≤ B := fun w =>
@@ -93,20 +93,20 @@ theorem affine_height_le_log_of_integral_house_le {N : ℕ} {x : Fin N → K} {B
             fun w _ => pow_le_pow_left₀ (hInfiniteNormNonneg w) (hinf w) _
       _ = B ^ Module.finrank ℚ K := by
           rw [Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq]
-  have hle : relativeLogHeight2 x ≤ B ^ Module.finrank ℚ K := by
-    unfold relativeLogHeight2
+  have hle : relativeMultiplicativeHeight x ≤ B ^ Module.finrank ℚ K := by
+    unfold relativeMultiplicativeHeight
     calc (∏ w : InfinitePlace K, infiniteNorm2 w x ^ w.mult) * ∏ᶠ v : FinitePlace K, finiteNorm2 v x
         ≤ B ^ Module.finrank ℚ K * 1 :=
           mul_le_mul hip hfp hFiniteProdNonneg (pow_nonneg hB _)
       _ = B ^ Module.finrank ℚ K := mul_one _
-  have hHeightNonneg : 0 ≤ relativeLogHeight2 x :=
+  have hHeightNonneg : 0 ≤ relativeMultiplicativeHeight x :=
     mul_nonneg (Finset.prod_nonneg fun w _ => pow_nonneg (hInfiniteNormNonneg w) _) hFiniteProdNonneg
-  unfold affineHeight2
+  unfold absoluteLogProjectiveHeight
   rw [div_le_iff₀ hd]
   rcases hHeightNonneg.eq_or_lt with h0 | hpos
   · rw [← h0, Real.log_zero]
     exact mul_nonneg (Real.log_nonneg hB1) hd.le
-  calc Real.log (relativeLogHeight2 x) ≤ Real.log (B ^ Module.finrank ℚ K) := Real.log_le_log hpos hle
+  calc Real.log (relativeMultiplicativeHeight x) ≤ Real.log (B ^ Module.finrank ℚ K) := Real.log_le_log hpos hle
     _ = Real.log B * Module.finrank ℚ K := by rw [Real.log_pow]; ring
 
 theorem log_factorial_mul_power_le {n k N : ℕ} (hk : 1 ≤ k) (hkLeN : k ≤ n) (hN : 1 ≤ N)

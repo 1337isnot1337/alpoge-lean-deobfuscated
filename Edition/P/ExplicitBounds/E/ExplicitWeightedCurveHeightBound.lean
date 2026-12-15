@@ -48,7 +48,7 @@ def curveHeightBoundFromEstimates (B growthBound2 : ℕ → ℕ) (boundFn2 : ℕ
 theorem coordinate_update_gram_bound_of_vanishing {B growthBound2 : ℕ → ℕ} {boundFn2 : ℕ → ℕ → ℕ → ℕ} (hB : uniformIntegerVanishing B)
     (hO : numberFieldVanishingReduction growthBound2)
     (hF : LargeHeightReductionStatement boundFn2) (hA : SingleWittWitnessStatement) (hP : ProductWittWitnessStatement) :
-    CoordinateUpdateGramBound (curveHeightBoundFromEstimates B growthBound2 boundFn2) := by
+    WeightedCurveHeightBoundFamily (curveHeightBoundFromEstimates B growthBound2 boundFn2) := by
   intro a N d
   have h5 := D.five_le_selection_size a N d
   have hDegreeData := D.five_mul_degree_le_selection_size a N d
@@ -62,7 +62,7 @@ theorem coordinate_update_gram_bound_of_vanishing {B growthBound2 : ℕ → ℕ}
   subst hk
   exact bound_of_prime_selection hF hA hP hc
 
-theorem auxiliary_bound : SingleWittWitnessStatement :=
+theorem single_witt_witness : SingleWittWitnessStatement :=
   witt_witness_of_homogenization tower_auxiliary_nonvanishing
 
 def curveHeightBoundFromCoordinates (baseBound5 : ℕ → ℕ → ℕ → ℕ) : ℕ → ℕ → ℕ → ℕ :=
@@ -70,9 +70,9 @@ def curveHeightBoundFromCoordinates (baseBound5 : ℕ → ℕ → ℕ → ℕ) :
 
 def explicitCurveHeightBound : ℕ → ℕ → ℕ → ℕ := curveHeightBoundFromCoordinates cubicConstant
 
-theorem coordinate_update_gram_bound : CoordinateUpdateGramBound explicitCurveHeightBound :=
+theorem coordinate_update_gram_bound : WeightedCurveHeightBoundFamily explicitCurveHeightBound :=
   coordinate_update_gram_bound_of_vanishing uniformIntegerVanishing_selectionBound IntegralCoordinateTransfer.code_size_satisfies_reduction large_height_integral_reduction
-    auxiliary_bound combine_witt_witnesses
+    single_witt_witness combine_witt_witnesses
 
 theorem auxiliary_arithmetic_input : weightedCurveHeightBoundExists :=
   fun a N d => ⟨_, coordinate_update_gram_bound a N d⟩

@@ -70,12 +70,12 @@ theorem pluricanonical_change_parameter {x z : L} (hx : isSeparatingParameter k 
   · simp
   have hn : (derivWithRespectTo k x z ^ n)⁻¹ ≠ 0 := inv_ne_zero (pow_ne_zero _ hw)
   have hq : h / derivWithRespectTo k x z ^ n ≠ 0 := div_ne_zero hh (pow_ne_zero _ hw)
-  have hWeightEq : coordWeight k (h / derivWithRespectTo k x z ^ n) = coordWeight k h - (n : ℤ) • coordWeight k (derivWithRespectTo k x z) := by
+  have hWeightEq : principalDivisorOfFunction k (h / derivWithRespectTo k x z ^ n) = principalDivisorOfFunction k h - (n : ℤ) • principalDivisorOfFunction k (derivWithRespectTo k x z) := by
     rw [div_eq_mul_inv, principal_divisor_mul hh hn, ← zpow_natCast, ← zpow_neg, principal_divisor_zpow, neg_smul,
       ← sub_eq_add_neg]
   rw [pluricanonicalSpace, pluricanonicalSpace, mem_riemann_roch_iff_effective hh, mem_riemann_roch_iff_effective hq, differential_divisor_change_variable hx hz, hWeightEq, smul_add]
-  have e : coordWeight k h - (n : ℤ) • coordWeight k (derivWithRespectTo k x z) + ((n : ℤ) • differentialDivisor k x + (n : ℤ) • coordWeight k (derivWithRespectTo k x z)) =
-      coordWeight k h + (n : ℤ) • differentialDivisor k x := by abel
+  have e : principalDivisorOfFunction k h - (n : ℤ) • principalDivisorOfFunction k (derivWithRespectTo k x z) + ((n : ℤ) • differentialDivisor k x + (n : ℤ) • principalDivisorOfFunction k (derivWithRespectTo k x z)) =
+      principalDivisorOfFunction k h + (n : ℤ) • differentialDivisor k x := by abel
   rw [e]
 
 end ArithmeticCore.FrobeniusProjectiveFiltration

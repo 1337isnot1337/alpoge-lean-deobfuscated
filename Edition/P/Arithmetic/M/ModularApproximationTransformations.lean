@@ -67,7 +67,7 @@ theorem mod_approx_transvection : modApproxCoordinateUpdate := by
 theorem mod_approx_transvection_inverse : modApproxCoordinateUpdateInverse := by
   intro σ _ _ q _ Z E' p α γ β χ hNonzero hu h
   obtain ⟨b', hb'⟩ := hu.exists_right_inv
-  have hbPrimeUnit : IsUnit b' := isUnit_iff_exists_inv.2 ⟨(β : ZMod q), by rw [mul_comm]; exact hb'⟩
+  have hbUnit : IsUnit b' := isUnit_iff_exists_inv.2 ⟨(β : ZMod q), by rw [mul_comm]; exact hb'⟩
   have hDataZ : ∀ ω, ModularEquidistribution.rowOp α γ b' (-(b' * (χ : ZMod q))) (fun δ => (transvectionElem Z α γ β χ δ ω : ZMod q)) =
       fun δ => (Z δ ω : ZMod q) := by
     intro ω
@@ -78,7 +78,7 @@ theorem mod_approx_transvection_inverse : modApproxCoordinateUpdateInverse := by
       linear_combination (Z δ ω : ZMod q) * hb'
     · simp [ModularEquidistribution.rowOp, transvectionElem, Function.update_apply, hδ]
   refine ⟨fun δ ω => ModularEquidistribution.rowOp α γ b' (-(b' * (χ : ZMod q))) (fun δ' => E' δ' ω) δ,
-    hMain8 q (transvectionElem Z α γ β χ) E' p Z _ h (ModularEquidistribution.rowOp_surjective hNonzero hbPrimeUnit _) hDataZ, ?_⟩
+    hMain8 q (transvectionElem Z α γ β χ) E' p Z _ h (ModularEquidistribution.rowOp_surjective hNonzero hbUnit _) hDataZ, ?_⟩
   funext δ ω
   by_cases hδ : δ = α
   · subst hδ

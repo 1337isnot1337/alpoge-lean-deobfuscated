@@ -85,7 +85,7 @@ theorem stage_product_satisfaction_reduction : stageProductSatisfactionReduction
   obtain ⟨r, hr⟩ : ∃ r : CoordinateFamily p κ (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n),
     r = fun c => aeval (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ c) := ⟨_, rfl⟩
   obtain ⟨U, hU⟩ : ∃ U : ℕ → φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n,
-    U = fun j f => transferMap p _ _ (MvPolynomial.map (Int.castRingHom _) (u j f)) ^ g j f := ⟨_, rfl⟩
+    U = fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (u j f)) ^ g j f := ⟨_, rfl⟩
   have hY := hYEstimate h1f ι κ φ n s k c1 c2 hConstThree slotLabels widthFactor hLocalLe z ρ u p N y' hρ hy
   have hπ := hPiEstimate h1f ι κ φ n s k c1 c2 hConstThree slotLabels widthFactor hLocalLe z ρ u p N y' hu hy
   have hcp := hCopyEstimate h1f ι κ φ n s k c1 c2 hConstThree slotLabels widthFactor hLocalLe z ρ u p N y' hy

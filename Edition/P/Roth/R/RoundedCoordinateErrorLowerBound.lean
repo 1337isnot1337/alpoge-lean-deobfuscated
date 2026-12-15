@@ -57,10 +57,10 @@ theorem rounded_error_height_le {F : Type} [Field F] [NumberField F] {n : ℕ}
         try ring
   have hne1 : a ≠ 0 := fun h ↦ by simpa [ha] using congrFun h 0
   have hne2 : u ≠ 0 := fun h ↦ by simpa [hu] using congrFun h 0
-  have e1 : relativeLogHeight2 a = mulHeight a := by
+  have e1 : relativeMultiplicativeHeight a = mulHeight a := by
     rw [NumberField.mulHeight_eq hne1]
     rfl
-  have e2 : relativeLogHeight2 u = mulHeight u := by
+  have e2 : relativeMultiplicativeHeight u = mulHeight u := by
     rw [NumberField.mulHeight_eq hne2]
     rfl
   have hd : (0 : ℝ) < (Module.finrank ℚ F : ℝ) := by exact_mod_cast Module.finrank_pos
@@ -71,8 +71,8 @@ theorem rounded_error_height_le {F : Type} [Field F] [NumberField F] {n : ℕ}
       (Module.finrank ℚ F : ℝ) * Real.log (2 * intSupNorm x) + Real.log (mulHeight u) := by
     rw [← hSlotAdd, ← Real.log_pow, ← Real.log_mul (pow_pos h2B _).ne' (mulHeight_pos u).ne']
     exact Real.log_le_log (mulHeight_pos a) hle
-  show Real.log (relativeLogHeight2 a) / (Module.finrank ℚ F : ℝ) ≤
-    Real.log (relativeLogHeight2 u) / (Module.finrank ℚ F : ℝ) + Real.log (2 * intSupNorm x)
+  show Real.log (relativeMultiplicativeHeight a) / (Module.finrank ℚ F : ℝ) ≤
+    Real.log (relativeMultiplicativeHeight u) / (Module.finrank ℚ F : ℝ) + Real.log (2 * intSupNorm x)
   rw [e1, e2, div_le_iff₀ hd, add_mul, div_mul_cancel₀ _ hd.ne']
   linarith
 

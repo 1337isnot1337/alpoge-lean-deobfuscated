@@ -77,14 +77,14 @@ variable {𝔏 : Type} [CompleteValuedLattice 𝔏] {P : T.PureLift 𝔏} {s : �
 
 theorem IsEnvelope.volume_inf_sub_eq_heightAt (h : P.IsEnvelope s G) (hs : IsBoundedStep s) (hn : n ∈ T.L Unit) {φ : ℝ} (hφ : 0 ≤ φ)
     (hb : T.Bounded2 n φ) (e : s (-φ) = s φ) :
-    T.toMeasuredLattice.volume3 (n ⊓ G) - T.toMeasuredLattice.volume3 (T.o ⊓ G) = T.heightAt (P.transferMap (s φ)) n := by
+    T.toMeasuredLattice.volume3 (n ⊓ G) - T.toMeasuredLattice.volume3 (T.o ⊓ G) = T.heightAt (P.placeImage (s φ)) n := by
   obtain ⟨R, hR, -, top⟩ := hs.exists_radius
-  have high : G ≤ T.scale2 (-(R + φ)) (P.transferMap (s φ)) ⊔ T.scale2 φ T.o := h.le_of_upper_bound fun β => by
+  have high : G ≤ T.scale2 (-(R + φ)) (P.placeImage (s φ)) ⊔ T.scale2 φ T.o := h.le_of_upper_bound fun β => by
     rcases le_total β (-φ) with h₁ | h₁
     · exact (((shift_le_shift_iff _ (P.lift_mem_C _) origin_mem_C).2 (P.lift_le_origin _)).trans
         (shift_antitone (by linarith) origin_mem_C)).trans le_sup_right
     rcases le_total β R with h₂ | h₂
-    · exact (((shift_le_shift_iff _ (P.lift_mem_C _) (P.lift_mem_C _)).2 (P.transferMap.monotone (e ▸ hs.anti h₁))).trans
+    · exact (((shift_le_shift_iff _ (P.lift_mem_C _) (P.lift_mem_C _)).2 (P.placeImage.monotone (e ▸ hs.anti h₁))).trans
         (shift_antitone (by linarith) (P.lift_mem_C _))).trans le_sup_left
     · rw [top β h₂, P.lift_bot, shift_bot]
       exact bot_le
@@ -95,7 +95,7 @@ theorem IsEnvelope.volume_inf_sub_eq_heightAt (h : P.IsEnvelope s G) (hs : IsBou
 
 variable (P) in
 def heightIntegrand (y : Filtration2 𝔏) (n : T.Sub Unit) (β : ℝ) : ℝ :=
-  T.heightAt (P.transferMap (y.step β)) n - if β < 0 then T.toMeasuredLattice.volume3 n else 0
+  T.heightAt (P.placeImage (y.step β)) n - if β < 0 then T.toMeasuredLattice.volume3 n else 0
 
 theorem heightIntegrand_eq_zero_of_step {y : Filtration2 𝔏} (hn : n ∈ T.L Unit) {β : ℝ} (h : β < 0 ∧ y.step β = ⊤ ∨ 0 ≤ β ∧ y.step β = ⊥) :
     P.heightIntegrand y n β = 0 := by
@@ -196,7 +196,7 @@ private theorem rayPairing_eq_integral_of_bounded (hy : (range y.step).Finite) (
     exact (volumeIntegrand_eq_heightIntegrand hy (h ξ) hξ H.pt.2 hφ hb e₁ e₂).symm
 
 theorem integrable_heightIntegrand (hy : (range y.step).Finite) (hn : n ∈ T.L Unit) : Integrable (P.heightIntegrand y n) := by
-  have int := integrable_step_of_finite_range hy (fun S => T.heightAt (P.transferMap S) n - val S * T.toMeasuredLattice.volume3 n)
+  have int := integrable_step_of_finite_range hy (fun S => T.heightAt (P.placeImage S) n - val S * T.toMeasuredLattice.volume3 n)
     (by rw [P.lift_bot, heightAt_bot hn, CompleteValuedLattice.val_bot, zero_mul, sub_self])
     (by rw [P.lift_top2, heightAt_origin_eq_volume hn, ← mass2, P.mass_eq_one, one_mul, sub_self])
   refine (int.add ((boundedStep_of_finite_range hy).integrable_profile.mul_const (T.toMeasuredLattice.volume3 n))).congr (.of_forall fun β => ?_)

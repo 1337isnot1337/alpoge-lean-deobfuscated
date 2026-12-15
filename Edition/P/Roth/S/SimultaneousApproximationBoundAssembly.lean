@@ -17,14 +17,14 @@ theorem approximation_bound_of_rounding {A : ℕ → ℕ → ℕ → ℕ → ℕ
   intro n d t F _ _ hd σ α hind q hq
   obtain ⟨hα0, hAlpha6⟩ := hB.1 F n α
   have hLower : 1 ≤ formHeightWithDiscriminant α := by linarith
-  have hqLower : (1 : ℝ) ≤ |(q : ℝ)| := by exact_mod_cast Int.one_le_abs hq
+  have hAbsOneLe : (1 : ℝ) ≤ |(q : ℝ)| := by exact_mod_cast Int.one_le_abs hq
   have hQPos2 : (0 : ℝ) < |(q : ℝ)| := by linarith
   have he0 : (0 : ℝ) ≤ 1 / ((t : ℝ) + 1) := by positivity
   have he1 : 1 / ((t : ℝ) + 1) ≤ 1 := by
     rw [div_le_one (by positivity)]; have : (0 : ℝ) ≤ t := Nat.cast_nonneg t; linarith
   have hAbsNonneg2 : ∀ i, 0 ≤ distanceToNearestInteger ((q : ℝ) * σ (α i)) := fun i => abs_nonneg _
   have hProd3 : 0 ≤ ∏ i, distanceToNearestInteger ((q : ℝ) * σ (α i)) := Finset.prod_nonneg fun i _ => hAbsNonneg2 i
-  have hqPow : 1 ≤ |(q : ℝ)| ^ (1 + 1 / ((t : ℝ) + 1)) := Real.one_le_rpow hqLower (by positivity)
+  have hqPow : 1 ≤ |(q : ℝ)| ^ (1 + 1 / ((t : ℝ) + 1)) := Real.one_le_rpow hAbsOneLe (by positivity)
   have hdNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg d
   have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hQNonneg : (0 : ℝ) ≤ A (n + 1) (n + 1) d (2 * t + 1) := Nat.cast_nonneg _
@@ -97,7 +97,7 @@ theorem approximation_bound_of_rounding {A : ℕ → ℕ → ℕ → ℕ → ℕ
           (|(q : ℝ)| ^ (1 + 1 / ((t : ℝ) + 1)) * ∏ i, distanceToNearestInteger ((q : ℝ) * σ (α i)))
         ≤ |(q : ℝ)| ^ (-e2) * E ^ (-e2) := by
           apply mul_le_mul _ hDetermined2 (by positivity) (by positivity)
-          exact Real.rpow_le_rpow_of_exponent_le hqLower (by rw [hE2Eq]; linarith)
+          exact Real.rpow_le_rpow_of_exponent_le hAbsOneLe (by rw [hE2Eq]; linarith)
       _ = (E * |(q : ℝ)|) ^ (-e2) := by rw [hOneLe3]; ring
       _ ≤ intSupNorm x ^ (-e2) :=
           Real.rpow_le_rpow_of_nonpos (by linarith) hProduct3 (by linarith)

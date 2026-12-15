@@ -289,12 +289,12 @@ private theorem totalDegree_dlEvalCoeffZeroPow_le (𝓜 : Construction6.FrameSpe
 private theorem ev_frobeniusLift (hn : 0 < n) {S : Type} [CommRing S] [Algebra (PrimeFieldClosure p) S] (T : CoordinateFamily p (Fin s)
     S)
     (h : MvPolynomial (Fin s) (PrimeFieldClosure p)) :
-    ev (PrimeFieldClosure p) (fun _ : Fin s => n) T (transferMap p (fun _ : Fin s => n) (PrimeFieldClosure p) h) =
+    ev (PrimeFieldClosure p) (fun _ : Fin s => n) T (wittFrobeniusSubstitution p (fun _ : Fin s => n) (PrimeFieldClosure p) h) =
       aeval (fun l => (T l).coeff 0 ^ p ^ (n - 1)) h := by
-  have : (ev (PrimeFieldClosure p) (fun _ : Fin s => n) T).comp (transferMap p (fun _ : Fin s => n) (PrimeFieldClosure p)) =
+  have : (ev (PrimeFieldClosure p) (fun _ : Fin s => n) T).comp (wittFrobeniusSubstitution p (fun _ : Fin s => n) (PrimeFieldClosure p)) =
       aeval fun l => (T l).coeff 0 ^ p ^ (n - 1) := by
     refine algHom_ext fun l => ?_
-    rw [AlgHom.comp_apply, transferMap, aeval_X, aeval_X, map_pow]
+    rw [AlgHom.comp_apply, wittFrobeniusSubstitution, aeval_X, aeval_X, map_pow]
     congr 1
     have hu : (wittVariables p (fun _ : Fin s => n) (PrimeFieldClosure p) l).coeff 0 = X (zeroCoordIdx2 hn l) := by
       simp [wittVariables, hn, zeroCoordIdx2]
@@ -306,7 +306,7 @@ private theorem ev_frobeniusLift_dlEvalCoeffZeroPow (hn : 0 < n) (𝓜 : Constru
     p (PrimeFieldClosure p)) {S
     : Type}
     [CommRing S] [Algebra (PrimeFieldClosure p) S] [CharP S p] (T : CoordinateFamily p (Fin s) S) :
-    ev (PrimeFieldClosure p) (fun _ : Fin s => n) T (transferMap p (fun _ : Fin s => n) (PrimeFieldClosure p) (dlEvalCoeffZeroPow 𝓜 c (p ^ (n - 1))))
+    ev (PrimeFieldClosure p) (fun _ : Fin s => n) T (wittFrobeniusSubstitution p (fun _ : Fin s => n) (PrimeFieldClosure p) (dlEvalCoeffZeroPow 𝓜 c (p ^ (n - 1))))
         =
       (evalParamsAndVars
           (fun g => WittVector.map (algebraMap (PrimeFieldClosure p) S) (c g)) T 𝓜.dl).coeff 0 ^ p ^ (n - 1)
@@ -351,7 +351,7 @@ private theorem section_decomp_of_frobeniusLift {Y : Type} [Fintype Y] {b D e : 
     (hA : ∀ y, A y ∈ weightAtMost p _ _ 1 e) (hP : ∀ y, IsSection2 𝓜 𝒞 p n c b D e (P y))
     (hValEq14 : ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] T Θ (v : CoordinateFamily p Φ S), isWittFrameRealization 𝓜 p c T Θ v
         →
-      ev (PrimeFieldClosure p) _ T (transferMap p (fun _ : Fin s => n) _ h) = ∑ y, ev (PrimeFieldClosure p) _ T (A y) * ev (PrimeFieldClosure p) _ v (P
+      ev (PrimeFieldClosure p) _ T (wittFrobeniusSubstitution p (fun _ : Fin s => n) _ h) = ∑ y, ev (PrimeFieldClosure p) _ T (A y) * ev (PrimeFieldClosure p) _ v (P
           y)) :
     boundedFrobeniusDecomposition 𝓜 𝒞 p n c b D e := by
   let indexEquiv := Fintype.equivFin Y

@@ -145,9 +145,9 @@ theorem model_integral_le_pow (D : WeightedSupportSystem W) (hp : 3 ≤ p) {γ �
     (θ : ℝ≥0) {u ξ : W.M.F} (hu : Invariant2 (digitCoordPair p j 0 1) u)
     (controlled_approx_of_same_point : ControlledApprox (basePairPrefixSum W j) u (weighted_digit_sum_mem D (j + 1) γ (inputCoord p j 0) ⊞₂ weighted_digit_sum_mem D (j + 1) γ' (inputCoord p j 1)))
     (hξ : ξ = weighted_digit_sum_mem D (j + 1) (γ - fun _ _ => θ) (inputCoord p j 0) ⊞₂ weighted_digit_sum_mem D (j + 1) (γ' - fun _ _ => θ) (inputCoord p j 1)) :
-    ∃ C : ℝ, ∀ m N : ℕ, ∃ r, 0 ≤ r ∧ norm2 (transferMap (fun i => shiftedPairModel j θ u (m + i)) N) ^ 2 + r ^ 2 ≤ norm2 ξ ^ 2 + C / (N + 1) ∧
+    ∃ C : ℝ, ∀ m N : ℕ, ∃ r, 0 ≤ r ∧ norm2 (prefixBarycenter (fun i => shiftedPairModel j θ u (m + i)) N) ^ 2 + r ^ 2 ≤ norm2 ξ ^ 2 + C / (N + 1) ∧
       ∀ x, SupportedOn (pairIndexSet p j 0 1) x →
-        asymptoticDist (basePairPrefixSum W j) x ξ ≤ dist x (transferMap (fun i => shiftedPairModel j θ u (m + i)) N) + r + √(C / (N + 1)) := by
+        asymptoticDist (basePairPrefixSum W j) x ξ ≤ dist x (prefixBarycenter (fun i => shiftedPairModel j θ u (m + i)) N) + r + √(C / (N + 1)) := by
   have g₀ := generalPosition_pair (p := p) (j := j) zero_ne_one
   obtain ⟨u₀, u₁, -⟩ := nondegenerate_pair_iff.1 g₀.exists_uniform_multiplier_of_lifts
   have data := (splitting_digitVectorSum (n := j + 1) D hγ θ).vectorTimesRow (splitting_digitVectorSum (n := j + 1) D hγ' θ)
@@ -177,7 +177,7 @@ theorem model_integral_le_pow (D : WeightedSupportSystem W) (hp : 3 ≤ p) {γ �
       one hγ u₀, one hγ' u₁]
   refine ⟨norm2 (vectorTimesRow (digitVectorSum D ((fun _ _ => θ) - γ)) (digitVectorSum D ((fun _ _ => θ) - γ')) (digitInputVar p j 0 1)) ^ 2, fun m N => ?_⟩
   obtain ⟨Ξ, targetFiltration, R⟩ := exists_pairing_box_lower_bound W j (2 * (m + N) + 4)
-  obtain ⟨b₁, b₂⟩ := data.transferMap (digit_input_general_position zero_ne_one) (J := fun i => pairIndexSet p j (2 * (m + i) + 2) (2 * (m + i) + 3))
+  obtain ⟨b₁, b₂⟩ := data.prefixBarycenter (digit_input_general_position zero_ne_one) (J := fun i => pairIndexSet p j (2 * (m + i) + 2) (2 * (m + i) + 3))
     (fun i => digit_input_general_position (by omega)) (fun i => disjoint_pairIndexSet (by omega)) (fun i i' h => disjoint_pairIndexSet (by omega))
     (hInputVarXi.mono fun _ _ e => ((digitsEquiv p (j + 1)).prodCongr (digitsEquiv p (j + 1))).injective e) hip N
   rw [← hDigitEstimate] at b₁ b₂

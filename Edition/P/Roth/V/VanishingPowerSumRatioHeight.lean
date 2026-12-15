@@ -247,7 +247,7 @@ theorem vanishing_power_sum_ratio_height {A : ℕ → ℕ → ℕ → ℕ} (hN :
     have hk : |(k : ℝ)| * formHeight2 ![β (ι a0) / β (ι a1)] ≤
         formHeight2 ![x a0 / x a1] + formHeight2 ![c (ι a0)] + formHeight2 ![c (ι a1)] :=
       zpow_ratio_height_le hH k (hIAux _ (hIotaMem2 a0)) (hIAux _ (hIotaMem2 a1)) (hβ _) (hβ _)
-    have hyx : formHeight2 ![x a0 / x a1] ≤ affineHeight2 x := (hH K).2.2.2.1 (n + 1) x a0 a1 (hNeTop3 _ (hIotaMem2 a1))
+    have hyx : formHeight2 ![x a0 / x a1] ≤ absoluteLogProjectiveHeight x := (hH K).2.2.2.1 (n + 1) x a0 a1 (hNeTop3 _ (hIotaMem2 a1))
     have hA : (A n d 0 : ℝ) ≤ maxConstantUpTo A m d := by
       have h : A n d 0 ≤ maxConstantUpTo A m d :=
         Finset.le_sup (f := fun n => A n d 0) (Finset.mem_range.mpr hnm)

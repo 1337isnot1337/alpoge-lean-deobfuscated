@@ -22,55 +22,55 @@ open MetricCone CompleteCATZeroSpace
 set_option warn.classDefReducibility false
 universe u
 
-theorem Closed2.exists_continuous_lub_map (T : Closed2) {𝔏 : Type} [CompleteValuedLattice 𝔏] (hm : mass2 𝔏 = 1) (transferMap : 𝔏 →o T.toSubmoduleModel.Sub Unit)
-    (pure : ∀ S, T.isIntegralSaturated (transferMap S)) (valFrobenius : ∀ S, T.growthRate (transferMap S) = val S) :
+theorem Closed2.exists_continuous_lub_map (T : Closed2) {𝔏 : Type} [CompleteValuedLattice 𝔏] (hm : mass2 𝔏 = 1) (placeImage : 𝔏 →o T.toSubmoduleModel.Sub Unit)
+    (pure : ∀ S, T.isIntegralSaturated (placeImage S)) (valFrobenius : ∀ S, T.growthRate (placeImage S) = val S) :
     ∃ lubMap : Filtration2 𝔏 → T.toMeasuredLattice.X, Continuous lubMap ∧ ∀ y : Filtration2 𝔏, (Set.range y.step).Finite →
-      IsLUB (Set.range fun β : ℝ => T.scale2 (-β) (transferMap (y.step β))) (lubMap y).pt.1 :=
-  Closed2.PureLift.exists_continuous_lub_map ⟨hm, transferMap, pure, valFrobenius⟩
+      IsLUB (Set.range fun β : ℝ => T.scale2 (-β) (placeImage (y.step β))) (lubMap y).pt.1 :=
+  Closed2.PureLift.exists_continuous_lub_map ⟨hm, placeImage, pure, valFrobenius⟩
 
 structure IndexSet (𝔏 : Type) [CompleteValuedLattice 𝔏] where
   T : Closed2
   mass_eq_one : mass2 𝔏 = 1
-  transferMap : 𝔏 →o T.toSubmoduleModel.Sub Unit
-  pure : ∀ S, T.isIntegralSaturated (transferMap S)
-  valFrobenius : ∀ S, T.growthRate (transferMap S) = val S
+  placeImage : 𝔏 →o T.toSubmoduleModel.Sub Unit
+  pure : ∀ S, T.isIntegralSaturated (placeImage S)
+  valFrobenius : ∀ S, T.growthRate (placeImage S) = val S
   B : Set T.toMeasuredLattice.X
   closed_convex_nonempty : ClosedConvexSet B
   lubMap : Filtration2 𝔏 → T.toMeasuredLattice.X
   lifted_point_mem_C : ∀ y, lubMap y ∈ B
   lubContinuous : Continuous lubMap
   lubMapSpec : ∀ y : Filtration2 𝔏, (Set.range y.step).Finite →
-    IsLUB (Set.range fun β : ℝ => T.scale2 (-β) (transferMap (y.step β))) (lubMap y).pt.1
+    IsLUB (Set.range fun β : ℝ => T.scale2 (-β) (placeImage (y.step β))) (lubMap y).pt.1
 
 namespace IndexSet
 variable {𝔏 : Type} [CompleteValuedLattice 𝔏] (v : IndexSet 𝔏)
 def volume3 (n : v.T.toMeasuredLattice.X) : ℝ := v.T.toMeasuredLattice.volume3 n.pt.1
 def nu2 (y : Filtration2 𝔏) : v.T.toMeasuredLattice.X := v.lubMap y.center2
 def b (y : Filtration2 𝔏) (n : v.T.toMeasuredLattice.X) : ℝ := busemannSlope (fun ξ : ℝ≥0 => v.nu2 (ξ • y)) n
-def mkUniv (T : Closed2) (hm : mass2 𝔏 = 1) (transferMap : 𝔏 →o T.toSubmoduleModel.Sub Unit)
-    (pure : ∀ S, T.isIntegralSaturated (transferMap S)) (valFrobenius : ∀ S, T.growthRate (transferMap S) = val S) : IndexSet 𝔏 where
+def mkUniv (T : Closed2) (hm : mass2 𝔏 = 1) (placeImage : 𝔏 →o T.toSubmoduleModel.Sub Unit)
+    (pure : ∀ S, T.isIntegralSaturated (placeImage S)) (valFrobenius : ∀ S, T.growthRate (placeImage S) = val S) : IndexSet 𝔏 where
   T := T
   mass_eq_one := hm
-  transferMap := transferMap
+  placeImage := placeImage
   pure := pure
   valFrobenius := valFrobenius
   B := Set.univ
   closed_convex_nonempty := ⟨isClosed_univ, fun _ _ _ _ _ _ => trivial, ⟨ImportedChain.o, trivial⟩⟩
-  lubMap := (T.exists_continuous_lub_map hm transferMap pure valFrobenius).choose
+  lubMap := (T.exists_continuous_lub_map hm placeImage pure valFrobenius).choose
   lifted_point_mem_C _ := trivial
-  lubContinuous := (T.exists_continuous_lub_map hm transferMap pure valFrobenius).choose_spec.1
-  lubMapSpec := (T.exists_continuous_lub_map hm transferMap pure valFrobenius).choose_spec.2
+  lubContinuous := (T.exists_continuous_lub_map hm placeImage pure valFrobenius).choose_spec.1
+  lubMapSpec := (T.exists_continuous_lub_map hm placeImage pure valFrobenius).choose_spec.2
 
 open Closed2.PureLift
-private def pre : v.T.PureLift 𝔏 := ⟨v.mass_eq_one, v.transferMap, v.pure, v.valFrobenius⟩
+private def pre : v.T.PureLift 𝔏 := ⟨v.mass_eq_one, v.placeImage, v.pure, v.valFrobenius⟩
 private theorem pre_spec {y : Filtration2 𝔏} (hy : (Set.range y.step).Finite) : v.pre.IsEnvelope y.step (v.lubMap y).pt.1 :=
   v.lubMapSpec y hy
 private theorem eq_of_eq_on_finite {Y : Type} [MetricSpace Y] {f g : Filtration2 𝔏 → Y} (hf : Continuous f) (hg : Continuous g)
     (h : ∀ y : Filtration2 𝔏, (Set.range y.step).Finite → f y = g y) (y : Filtration2 𝔏) : f y = g y :=
   congrFun (hf.ext_on Filtration2.dense_finite_range hg h) y
 
-theorem lift_top2 : v.transferMap ⊤ = v.T.o := v.pre.lift_top2
-theorem lift_bot : v.transferMap ⊥ = ⊥ := v.pre.lift_bot
+theorem lift_top2 : v.placeImage ⊤ = v.T.o := v.pre.lift_top2
+theorem lift_bot : v.placeImage ⊥ = ⊥ := v.pre.lift_bot
 theorem lipschitz_map2 : LipschitzWith 1 v.lubMap := by
   refine LipschitzWith.mk_one fun y y' => ?_
   have closed : IsClosed {p : Filtration2 𝔏 × Filtration2 𝔏 | dist (v.lubMap p.1) (v.lubMap p.2) ≤ dist p.1 p.2} :=
@@ -112,10 +112,10 @@ private theorem ray_center (y : Filtration2 𝔏) : isConstSpeedGeodesic (fun ξ
 private theorem center_zero_smul (y : Filtration2 𝔏) : v.nu2 ((0 : ℝ≥0) • y) = ImportedChain.o := by rw [MetricCone.zero_smul2, center_zero]
 
 theorem busemann_eq_integral (y : Filtration2 𝔏) (hy : (Set.range y.step).Finite) (n) (h0 : v.volume3 n = 0) :
-    v.b y n = ∫ β, v.T.heightAt (v.transferMap (y.step β)) n.pt.1 := by
+    v.b y n = ∫ β, v.T.heightAt (v.placeImage (y.step β)) n.pt.1 := by
   have hy' : (Set.range y.center2.step).Finite := Filtration2.finite_range_shift hy _
   rw [b, rayPairing_eq_integral_heightIntegrand (P := v.pre) hy' (fun ξ => ?_) (v.ray_center y) (v.center_zero_smul y),
-    ← integral_sub_right_eq_self (fun β => v.T.heightAt (v.transferMap (y.step β)) n.pt.1) (-y.mean2)]
+    ← integral_sub_right_eq_self (fun β => v.T.heightAt (v.placeImage (y.step β)) n.pt.1) (-y.mean2)]
   · refine integral_congr_ae (.of_forall fun β => ?_)
     rw [heightIntegrand, show v.T.toMeasuredLattice.volume3 n.pt.1 = 0 from h0, ite_self, sub_zero]
     rfl

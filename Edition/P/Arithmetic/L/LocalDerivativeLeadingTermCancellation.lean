@@ -16,7 +16,7 @@ private theorem mul_derivation_zpow {Ω : Type} [Field Ω] [Algebra AlgNumbers �
   simp only [smul_eq_mul, zsmul_eq_mul, mul_one]
   field_simp
 
-private theorem weighted_derivative_zpow_cancel {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (D : Derivation AlgNumbers Ω Ω) {z : Ω} (hz : z ≠ 0)
+private theorem weighted_derivation_zpow_sub {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (D : Derivation AlgNumbers Ω Ω) {z : Ω} (hz : z ≠ 0)
     (hD : D z = 1) (a b : Ω) (m n : ℤ) :
     (m : Ω) * (a * z ^ m) * D (b * z ^ n) - n * (b * z ^ n) * D (a * z ^ m) =
       z ^ m * z ^ n * (m * a * D b - n * b * D a) := by
@@ -26,7 +26,7 @@ private theorem weighted_derivative_zpow_cancel {Ω : Type} [Field Ω] [Algebra 
   rw [Derivation.leibniz, Derivation.leibniz, smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul]
   linear_combination (↑m * a * z ^ m * b) * h1 - (↑n * b * z ^ n * a) * h2
 
-theorem local_derivative_cancellation : localDerivativeEstimate := by
+theorem local_derivative_estimate : LocalDerivativeLeadingTermEstimate := by
   intro Ω _ _ C v b e j w hwSpec hw
   have : coordinateData.V.hasGraphSizeBound AlgNumbers Ω := ⟨⟨C.t, C.transcendental, C.finite⟩⟩
   let P : coordinateData.V.Place2 AlgNumbers Ω := v
@@ -70,7 +70,7 @@ theorem local_derivative_cancellation : localDerivativeEstimate := by
   have hDxLeOne : v.1 (D x₁) ≤ 1 := FunctionFields.uniformizer_deriv_preserves_integral P hx1Val.le
   set E := (e : Ω) * x * D w - j * w * D x with hEEq2
   have hE : E = z ^ (e : ℤ) * z ^ j * ((e : Ω) * x₁ * D w₁ - j * w₁ * D x₁) := by
-    have := weighted_derivative_zpow_cancel D hzNe hDz x₁ w₁ (e : ℤ) j
+    have := weighted_derivation_zpow_sub D hzNe hDz x₁ w₁ (e : ℤ) j
     rw [Int.cast_natCast] at this
     rw [hEEq2, hww, hxx, this]
 

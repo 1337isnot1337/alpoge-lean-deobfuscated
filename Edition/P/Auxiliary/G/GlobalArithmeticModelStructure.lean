@@ -36,24 +36,24 @@ structure ArithmeticModel extends EquivariantModel ℚ where
   shiftEq : ∀ ℓ, (pl ℓ).B = Set.univ
   shiftOverlap : ∀ ℓ {ι} [Fintype ι] [DecidableEq ι], ∀ S ∈ (pl ℓ).T.C ι, ∀ q : ℤ, q ≠ 0 →
     SubmoduleModel.Sub.map (q • (1 : Matrix ι ι ℤ)) S = (pl ℓ).T.scale2 (padicValInt ℓ q) S
-  transferMap : ∀ ℓ {ι : Type} [Fintype ι], M.Sub ι →o (pl ℓ).T.toSubmoduleModel.Sub ι
-  embeddingEq : ∀ ℓ S, transferMap ℓ S = (pl ℓ).transferMap S
-  pure2 : ∀ ℓ {ι} [Fintype ι] (S : M.Sub ι), (pl ℓ).T.isIntegralSaturated (transferMap ℓ S) ∧ (pl ℓ).T.growthRate (transferMap ℓ S) = FiniteRankModel.size2 S
+  placeImage : ∀ ℓ {ι : Type} [Fintype ι], M.Sub ι →o (pl ℓ).T.toSubmoduleModel.Sub ι
+  embeddingEq : ∀ ℓ S, placeImage ℓ S = (pl ℓ).placeImage S
+  pure2 : ∀ ℓ {ι} [Fintype ι] (S : M.Sub ι), (pl ℓ).T.isIntegralSaturated (placeImage ℓ S) ∧ (pl ℓ).T.growthRate (placeImage ℓ S) = FiniteRankModel.size2 S
   blockSum3 : ∀ ℓ {ι κ} [Fintype ι] [Fintype κ] (S : M.Sub ι) (S' : M.Sub κ),
-    transferMap ℓ (S.blockSum S' : M.Sub (ι ⊕ κ)) = (transferMap ℓ S).blockSum (transferMap ℓ S')
+    placeImage ℓ (S.blockSum S' : M.Sub (ι ⊕ κ)) = (placeImage ℓ S).blockSum (placeImage ℓ S')
   frobeniusLift_comap : ∀ ℓ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ) (S : M.Sub ι) (S' : M.Sub κ),
-    transferMap ℓ (S ⊓ S'.comap2 (intMatrixCast ℚ t)) = transferMap ℓ S ⊓ (transferMap ℓ S').comap2 t
+    placeImage ℓ (S ⊓ S'.comap2 (intMatrixCast ℚ t)) = placeImage ℓ S ⊓ (placeImage ℓ S').comap2 t
   map_frobenius_lift2 : ∀ ℓ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ) (S : M.Sub ι),
-    (transferMap ℓ S).map t ≤ transferMap ℓ (S.map (intMatrixCast ℚ t))
+    (placeImage ℓ S).map t ≤ placeImage ℓ (S.map (intMatrixCast ℚ t))
   localAction : ∀ ℓ, (pl ℓ).T.GroupAction2 (finiteRenamingGroup CoordSlot)
-  actionCompat : ∀ ℓ g ι [Fintype ι] (S : M.Sub ι), (localAction ℓ).app g (transferMap ℓ S) = transferMap ℓ ((act.hom g).app ι S)
+  actionCompat : ∀ ℓ g ι [Fintype ι] (S : M.Sub ι), (localAction ℓ).app g (placeImage ℓ S) = placeImage ℓ ((act.hom g).app ι S)
   matrixCondition : ∀ {ρ : Type} [Fintype ρ] [DecidableEq ρ] (n : ℕ) (U : ρ → M.Sub Unit) (v : Matrix ρ (Fin n) ℤ)
     (S : ℕ → M.Sub ρ), (∀ j, U j ∈ toEquivariantModel.basicSubs) → S 0 = LocalModels.productSub U →
     (∀ i : Fin n, S (i + 1) = S i ⊔ SubmoduleModel.Sub.mapVector (fun j => (v j i : ℚ)) ⊤) → S n = ⊤ →
     ∃ w, IsTransport (Matrix.fromCols (1 : Matrix ρ ρ ℤ) v)
         (Sum.elim (fun j => FiniteRankModel.size2 (U j)) fun i : Fin n => FiniteRankModel.size2 (S (i + 1)) - FiniteRankModel.size2 (S i)) w ∧
-      ∑' ℓ : Nat.Primes, ENNReal.ofReal (Real.log ℓ) * ∑ i : Fin n, (pl ℓ).T.rel (transferMap ℓ (S (i + 1)))
-        (transferMap ℓ (S i) ⊔ SubmoduleModel.Sub.mapVector (fun j => v j i) (pl ℓ).T.o) ≤
+      ∑' ℓ : Nat.Primes, ENNReal.ofReal (Real.log ℓ) * ∑ i : Fin n, (pl ℓ).T.rel (placeImage ℓ (S (i + 1)))
+        (placeImage ℓ (S i) ⊔ SubmoduleModel.Sub.mapVector (fun j => v j i) (pl ℓ).T.o) ≤
       ENNReal.ofReal (transportEntropy (Matrix.fromCols (1 : Matrix ρ ρ ℤ) v) w)
   res : ∀ P : Nat.Primes, EquivariantModel (algClosureZMod P)
   red : ∀ P {ι : Type} [Fintype ι], M.Sub ι →o (res P).M.Sub ι
@@ -66,12 +66,12 @@ structure ArithmeticModel extends EquivariantModel ℚ where
   red_shift_bounds : ∀ P {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ) (S : M.Sub ι),
     (red P S).map (intMatrixCast _ t) ≤ red P (S.map (intMatrixCast ℚ t)) ∧
     (res P).M.rel (red P (S.map (intMatrixCast ℚ t))) ((red P S).map (intMatrixCast _ t)) ≤
-      (pl P).T.rel (transferMap P (S.map (intMatrixCast ℚ t))) ((transferMap P S).map t)
+      (pl P).T.rel (placeImage P (S.map (intMatrixCast ℚ t))) ((placeImage P S).map t)
 
 namespace ArithmeticModel
 variable (A : ArithmeticModel) {ι κ : Type} [Fintype ι] [Fintype κ]
 def localDefect (ℓ : Nat.Primes) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : ℝ :=
-  ((A.pl ℓ).T.rel (A.transferMap ℓ (S.map (intMatrixCast ℚ t))) ((A.transferMap ℓ S).map t)).toReal
+  ((A.pl ℓ).T.rel (A.placeImage ℓ (S.map (intMatrixCast ℚ t))) ((A.placeImage ℓ S).map t)).toReal
 def tau2 (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : ℝ := ∑' ℓ : Nat.Primes, Real.log ℓ * A.localDefect ℓ t S
 theorem reduction_top (P : Nat.Primes) : A.red P (⊤ : A.M.Sub Unit) = ⊤ :=
   CompleteValuedLattice.eq_top_of_total_le (L := (A.res P).M.Sub Unit) (((A.dim_red P ⊤).trans A.mass).trans (A.res P).mass.symm).ge
@@ -88,14 +88,14 @@ theorem place_tree_compatible (ℓ : Nat.Primes) : (A.pl ℓ).T.isPadicScaling �
 theorem truncation_eq_zero_of_invariant (y : A.M.F) (h : ∀ g : finiteRenamingGroup CoordSlot, A.toEquivariantModel.modularAction g y = y) : y.center2 = 0 :=
   A.toEquivariantModel.truncation_eq_zero_of_invariant A.prod (A.dense Unit) y h
 def placeEmbedding (ℓ : Nat.Primes) : PlaceEmbedding A.M (A.pl ℓ).T :=
-  ⟨A.transferMap ℓ, A.pure2 ℓ, A.blockSum3 ℓ, A.frobeniusLift_comap ℓ, A.map_frobenius_lift2 ℓ⟩
+  ⟨A.placeImage ℓ, A.pure2 ℓ, A.blockSum3 ℓ, A.frobeniusLift_comap ℓ, A.map_frobenius_lift2 ℓ⟩
 theorem reduce_embed (P : Nat.Primes) {x : PartitionPath CoordSlot} (h : x.IsAdapted2) : A.restrictValue P (A.F x) = (A.res P).F x :=
   Filtration2.ext (funext fun a => A.redStep P x a h)
 private theorem placeMap_actOn (ℓ) (g : finiteRenamingGroup CoordSlot) {y : A.M.F} (hy : (Set.range y.step).Finite) :
     (A.pl ℓ).lubMap (A.toEquivariantModel.modularAction g y) = (A.localAction ℓ).actOnChains g ((A.pl ℓ).lubMap y) := by
   have hy' : (Set.range (A.toEquivariantModel.modularAction g y).step).Finite :=
     (hy.image ((A.act.hom g).app Unit)).subset (Set.range_subset_iff.2 fun a => ⟨_, ⟨a, rfl⟩, rfl⟩)
-  have hC : ∀ S, (A.pl ℓ).transferMap S ∈ (A.pl ℓ).T.C Unit := fun S => ((A.pl ℓ).pure S).1
+  have hC : ∀ S, (A.pl ℓ).placeImage S ∈ (A.pl ℓ).T.C Unit := fun S => ((A.pl ℓ).pure S).1
   refine ImportedChain.ext (Subtype.ext ((A.localAction ℓ).app_isLUB_eq g (fun β => (A.pl ℓ).T.tensorPow_mem _ _ (hC _))
     ((A.pl ℓ).T.closure3 _ ((A.pl ℓ).lubMap y).pt.2) ((A.pl ℓ).T.closure3 _ ((A.pl ℓ).lubMap _).pt.2) ((A.pl ℓ).lubMapSpec y hy) ?_))
   simp only [(A.localAction ℓ).scale2 g _ _ (hC _)]

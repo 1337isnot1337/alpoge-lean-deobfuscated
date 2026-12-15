@@ -30,12 +30,12 @@ theorem step_le_smul_step (z : Filtration2 𝔏) (q : ℝ≥0) (a : ℝ) : z.ste
   · rw [Filtration2.smul_step_of_ne_zero hq, mul_div_cancel_left₀ a (NNReal.coe_ne_zero.2 hq)]
 
 theorem scaled_step_lift_le_scaled_point (hz : (Set.range z.step).Finite) (q : ℝ≥0) (R i : ℝ) :
-    v.T.scale2 (i * q) (v.transferMap (z.step (R - i))) ≤ v.T.scale2 (R * q) (v.lubMap (q • z)).pt.1 := by
-  have mem : ∀ S, v.transferMap S ∈ v.T.C Unit := fun S => (v.pure S).1
+    v.T.scale2 (i * q) (v.placeImage (z.step (R - i))) ≤ v.T.scale2 (R * q) (v.lubMap (q • z)).pt.1 := by
+  have mem : ∀ S, v.placeImage S ∈ v.T.C Unit := fun S => (v.pure S).1
   have h := (v.lubMapSpec _ (Filtration2.finite_range_smul hz q)).1 ⟨q * (R - i), rfl⟩
   rw [show i * q = R * q + -(q * (R - i)) by ring, shift_add5 _ _ (mem _),
     shift_le_shift_iff _ (v.T.tensorPow_mem _ _ (mem _)) (v.T.closure3 _ (v.lubMap (q • z)).pt.2)]
-  exact ((shift_le_shift_iff _ (mem _) (mem _)).2 (v.transferMap.mono (step_le_smul_step z q _))).trans h
+  exact ((shift_le_shift_iff _ (mem _) (mem _)).2 (v.placeImage.mono (step_le_smul_step z q _))).trans h
 
 theorem first_moment_rel_le_height {S : v.T.Sub Unit} (hS : v.T.isIntegralSaturated S) (z : Filtration2 𝔏) (q : ℝ≥0) (R : ℝ) :
     (R - z.mean2) * q * v.T.growthRate S - (v.T.rel S (v.T.scale2 (R * q) (v.lubMap (q • z)).pt.1)).toReal ≤

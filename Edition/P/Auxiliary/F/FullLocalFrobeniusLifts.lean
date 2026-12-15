@@ -49,7 +49,7 @@ private theorem measure_sup_shift_eq {x x' : PartitionPath CoordSlot} (hx : x.Is
   exact congrArg _ (congrArg₂ _ (SubmoduleModel.Sub.mapVector_one _).symm (SubmoduleModel.Sub.mapVector_one _).symm)
 
 private theorem frobeniusLift_sup_le {x x' : PartitionPath CoordSlot} (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) (b b' t : ℝ) :
-    D.placeEmbedding.transferMap ((Z.F x).step b ⊔ (Z.F x').step b') ≤ D.R.truncatedScaledSub x b t ⊔ D.R.truncatedScaledSub x' b' t := by
+    D.placeEmbedding.placeImage ((Z.F x).step b ⊔ (Z.F x').step b') ≤ D.R.truncatedScaledSub x b t ⊔ D.R.truncatedScaledSub x' b' t := by
   have pos := Real.exp_pos t
   have plus : ∀ {y : PartitionPath CoordSlot}, y.IsAdapted2 → (y.scale_transfer_props (Real.exp t)).IsAdapted2 := fun hy => finite_support_chain_closure.scale hy pos
   have step : ∀ {y : PartitionPath CoordSlot}, y.IsAdapted2 → ∀ a,
@@ -70,11 +70,11 @@ private theorem adapted_path_eventual_comparison {x : PartitionPath CoordSlot} (
   · exact finite_support_chain_closure.scale hx (Real.exp_pos t)
 
 theorem frobeniusLift_sup_eq {x x' : PartitionPath CoordSlot} (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) (b b' : ℝ) :
-    D.placeEmbedding.transferMap ((Z.F x).step b ⊔ (Z.F x').step b') =
-      D.placeEmbedding.transferMap ((Z.F x).step b) ⊔ D.placeEmbedding.transferMap ((Z.F x').step b') := by
-  have mem : ∀ S : Z.M.Sub Unit, D.placeEmbedding.transferMap S ∈ D.R.T.C Unit := fun S => (D.placeEmbedding.pure S).1.1
+    D.placeEmbedding.placeImage ((Z.F x).step b ⊔ (Z.F x').step b') =
+      D.placeEmbedding.placeImage ((Z.F x).step b) ⊔ D.placeEmbedding.placeImage ((Z.F x').step b') := by
+  have mem : ∀ S : Z.M.Sub Unit, D.placeEmbedding.placeImage S ∈ D.R.T.C Unit := fun S => (D.placeEmbedding.pure S).1.1
   refine le_antisymm (Closed2.le_of_le_joinShiftedUnit (mem _) ((D.R.T.C _).sup_mem (mem _) (mem _)) fun φ => ?_)
-    (D.placeEmbedding.transferMap.mono.le_map_sup _ _)
+    (D.placeEmbedding.placeImage.mono.le_map_sup _ _)
   rw [D.step_eq_of_adapted x b hx, D.step_eq_of_adapted x' b' hx', Closed2.joinShiftedUnit, sup_sup_distrib_right]
   exact D.R.T.toStrictMeasuredSystem.le_of_asymptotic_const (((D.adapted_path_eventual_comparison hℓ hx b φ).sup2 (D.adapted_path_eventual_comparison hℓ hx' b' φ)).mono
     (.of_forall (D.frobeniusLift_sup_le hℓ hx hx' b b')) (.of_forall fun _ => le_rfl))

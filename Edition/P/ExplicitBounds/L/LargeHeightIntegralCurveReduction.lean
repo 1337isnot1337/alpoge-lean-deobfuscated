@@ -20,14 +20,14 @@ def combinedConstant (cm baseBound5 : ℕ → ℕ → ℕ → ℕ) (a N d : ℕ)
   cm a N d + baseBound5 a N d * (cm a N d + 1)
 
 private theorem one_add_log_discr_le_input_height {F : Type} [Field F] [NumberField F]
-    (G : (hFLe3 F)[X]) (α β : F) (lam : hFLe3 F) :
+    (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F) :
     1 + Real.log |(discr F : ℝ)| ≤ dataHeight G α β lam := by
   unfold dataHeight
   linarith [nested_coeff_height_sum_nonneg G, ht_nonneg α, ht_nonneg β, polyHeight_nonneg lam]
 
 theorem height_bound_or_integral_model :
     ∀ (a N d : ℕ) (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
-    ∀ (G : (hFLe3 F)[X]) (α β : F) (lam : hFLe3 F), Data2 a N G α β lam →
+    ∀ (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F), WeightedCurveData a N G α β lam →
     ∀ s t : F, G.eval₂ (MvPolynomial.eval ![1, t]) s = 0 →
       1 ≤ d ∧ 1 ≤ dataHeight G α β lam ∧ 1 + Real.log |(discr F : ℝ)| ≤ dataHeight G α β lam ∧
       (StatementData.ht t ≤ (combinedConstant (heightReductionConstant heightConstant3) cubicConstant) a N d *
@@ -36,7 +36,7 @@ theorem height_bound_or_integral_model :
          (m0 : 𝓞 F)
          (z : Fin 5 → 𝓞 F),
         WeightedMonicFormOverRing a N poly4 ∧
-        Data2 a N (mapToField poly4) (α₁ : F) (β₁ : F) (cofactor.map (algebraMap (𝓞 F) F)) ∧
+        WeightedCurveData a N (mapToField poly4) (α₁ : F) (β₁ : F) (cofactor.map (algebraMap (𝓞 F) F)) ∧
         (∀ i m, Real.log (max 1 (house (((poly4.coeff i).coeff m : 𝓞 F) : F))) ≤ (combinedConstant
           (heightReductionConstant heightConstant3) cubicConstant) a N d * dataHeight G α β lam) ∧
         Real.log (max 1 (house ((α₁ : 𝓞 F) : F))) ≤ (combinedConstant (heightReductionConstant
@@ -60,8 +60,8 @@ theorem height_bound_or_integral_model :
         integerLogHeight (Algebra.norm ℤ (z 0)) ≤ (d : ℝ) * (StatementData.ht t + (combinedConstant (heightReductionConstant
           heightConstant3) cubicConstant) a N d * dataHeight G α β lam) ∧
         m0 ≠ 0 ∧ z 0 ≠ 0 ∧
-        MvPolynomial.eval ![0, 1] (upper_companion (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 ∧
-        MvPolynomial.eval ![((z 0 : 𝓞 F) : F), ((z 2 : 𝓞 F) : F)] (upper_companion (mapToField poly4) (derivative
+        MvPolynomial.eval ![0, 1] (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 ∧
+        MvPolynomial.eval ![((z 0 : 𝓞 F) : F), ((z 2 : 𝓞 F) : F)] (normInAdjoinRoot (mapToField poly4) (derivative
           (mapToField poly4))) ≠ 0) := by
   intro a N d F _ _ hd G α β lam hD s t hst
   have hX := one_add_log_discr_le_input_height G α β lam

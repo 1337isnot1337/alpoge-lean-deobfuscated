@@ -10,19 +10,19 @@ noncomputable section
 namespace ArithmeticCore.EffectiveMordell3
 open NumberField Polynomial D
 
-def baseSupplementStatement : Prop := ∀ a N d : ℕ, weightedCurveHeightBound a N d ((15 * a * N * d : ℝ) ^ (7 * 10 ^ 15 * d))
+def WeightedHeightLinearDegreeExponents : Prop := ∀ a N d : ℕ, weightedCurveHeightBound a N d ((15 * a * N * d : ℝ) ^ (7 * 10 ^ 15 * d))
 
 def sourceSuperelliptic : Prop := ∀ N m d : ℕ, SuperellipticDegreeCondition N m →
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
     ∀ f : F[X], Squarefree f → f.natDegree = m → ∀ s t : F, s ^ N = f.eval t →
-      StatementData.ht t ≤ (15 * (m + 1) * d : ℝ) ^ (10 ^ 16 * d) * (1 + sourceHU f + Real.log |(discr F : ℝ)|)
+      StatementData.ht t ≤ (15 * (m + 1) * d : ℝ) ^ (10 ^ 16 * d) * (1 + univariateCoeffHeightSum f + Real.log |(discr F : ℝ)|)
 
 def sourceSmoothPlane : Prop := ∀ N d : ℕ, 4 ≤ N →
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
     ∀ G : MvPolynomial (Fin 3) F, ProjectiveSmoothnessCondition N G → ∀ P : Fin 3 → F, MvPolynomial.eval P G = 0 → ∀ i j, P i ≠ 0 →
-      StatementData.ht (P j / P i) ≤ (15 * N * d : ℝ) ^ (10 ^ 16 * d) * (1 + sourceHP G + Real.log |(discr F : ℝ)|)
+      StatementData.ht (P j / P i) ≤ (15 * N * d : ℝ) ^ (10 ^ 16 * d) * (1 + multivariateCoeffHeightSum G + Real.log |(discr F : ℝ)|)
 
-def planeCurveHeightBound : Prop := ∀ (d δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* PlaneModel2.AlgNumbers)
+def GenusTwoOrMoreCoordinateBound : Prop := ∀ (d δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* PlaneModel2.AlgNumbers)
   (G : MvPolynomial (Fin 2) K) (H : ℝ), Module.finrank ℚ K = d → G.totalDegree ≤ δ →
     PlaneModel2.IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
     ∀ P : Fin 2 → K, MvPolynomial.eval P G = 0 → ∀ j,

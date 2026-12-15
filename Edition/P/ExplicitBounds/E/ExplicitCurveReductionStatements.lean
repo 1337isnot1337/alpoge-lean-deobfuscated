@@ -34,15 +34,15 @@ structure WeightedMonicFormOverRing {R : Type} [CommRing R] (a N : ℕ) (G : (Mv
   natDegree_eq : G.natDegree = N
   coeffHomogeneous : ∀ i ≤ N, (G.coeff i).IsHomogeneous (a * (N - i))
 
-structure ReducedCurveData {K : Type} [Field K] (a N : ℕ) (G : (hFLe3 K)[X]) (α β : K)
-    (lam : hFLe3 K) : Prop where
+structure ReducedCurveData {K : Type} [Field K] (a N : ℕ) (G : (BinaryPolynomial K)[X]) (α β : K)
+    (lam : BinaryPolynomial K) : Prop where
   one_le : 1 ≤ a
   two_le : 2 ≤ N
-  polyData : CoordDual a N G
+  polyData : WeightedMonicForm a N G
   lamHomogeneous : lam.IsHomogeneous (a - 1)
   irreducible : Irreducible G
-  commonDivisor : ∀ h : hFLe3 K, h ∣ upper_companion G (derivative G) →
-    h ∣ upper_companion G (weightedDirectionalDerivative G α β lam) → h.totalDegree + 2 * N < a * N * (N - 1)
+  commonDivisor : ∀ h : BinaryPolynomial K, h ∣ normInAdjoinRoot G (derivative G) →
+    h ∣ normInAdjoinRoot G (weightedDirectionalDerivative G α β lam) → h.totalDegree + 2 * N < a * N * (N - 1)
 
 def discriminantPower (a N : ℕ) : ℕ := 8 * a * N ^ 2
 
@@ -62,20 +62,20 @@ def wittReduction {p : ℕ} [Fact p.Prime] {K : Type} [CommRing K] : WittVector 
 def SingleWittWitnessStatement : Prop :=
   ∀ (a N p : ℕ) [Fact p.Prime], relationWeightCutoff a N < p →
   ∀ (G : (MvPolynomial (Fin 2) (WittVector p (PrimeFieldClosure p)))[X]) (m0 : WittVector p (PrimeFieldClosure p))
-    (ζ : Fin 5 → WittVector p (PrimeFieldClosure p)) (α β : PrimeFieldClosure p) (lam : hFLe3 (PrimeFieldClosure p)),
+    (ζ : Fin 5 → WittVector p (PrimeFieldClosure p)) (α β : PrimeFieldClosure p) (lam : BinaryPolynomial (PrimeFieldClosure p)),
     WeightedMonicFormOverRing a N G →
     ReducedCurveData a N (G.map (MvPolynomial.map wittReduction)) α β lam →
-    MvPolynomial.eval ![0, 1] (upper_companion (G.map (MvPolynomial.map wittReduction))
+    MvPolynomial.eval ![0, 1] (normInAdjoinRoot (G.map (MvPolynomial.map wittReduction))
       (derivative (G.map (MvPolynomial.map wittReduction)))) ≠ 0 →
     MvPolynomial.eval ![wittReduction (ζ 0), wittReduction (ζ 2)]
-      (upper_companion (G.map (MvPolynomial.map wittReduction))
+      (normInAdjoinRoot (G.map (MvPolynomial.map wittReduction))
         (derivative (G.map (MvPolynomial.map wittReduction)))) ≠ 0 →
     wittReduction (ζ 0) ≠ 0 → wittReduction m0 ≠ 0 →
     (∀ q, MvPolynomial.eval ζ (curveRelations G m0 q) = 0) →
     ∃ P : CoordPolynomial (PrimeFieldClosure p) fiveVariableWittDepth, P ∈ weightAtMost p fiveVariableWittDepth (PrimeFieldClosure p) 1 (relationWeightCutoff a N) ∧
       P ∈ weightAtMost p fiveVariableWittDepth (PrimeFieldClosure p) (fiveVariableWeights a) (witnessWeightBound a N) ∧
       P ∈ (Submodule.span (PrimeFieldClosure p)
-            {transferMap p fiveVariableWittDepth (PrimeFieldClosure p) (MvPolynomial.X 0) ^ (witnessWeightBound a N + 1)} ⊔
+            {wittFrobeniusSubstitution p fiveVariableWittDepth (PrimeFieldClosure p) (MvPolynomial.X 0) ^ (witnessWeightBound a N + 1)} ⊔
           ArithmeticCore.relationSpace p (PrimeFieldClosure p) 2 (relationWeightCutoff a N)
             (fun q => MvPolynomial.eval₂ (WittVector.map MvPolynomial.C) (wittVariables p fiveVariableWittDepth (PrimeFieldClosure p))
               (curveRelations G m0 q))) *
@@ -89,7 +89,7 @@ def ProductWittWitnessStatement : Prop :=
     (∀ i, ∃ P : CoordPolynomial (PrimeFieldClosure p) fiveVariableWittDepth, P ∈ weightAtMost p fiveVariableWittDepth (PrimeFieldClosure p) 1 (relationWeightCutoff a N) ∧
       P ∈ weightAtMost p fiveVariableWittDepth (PrimeFieldClosure p) (fiveVariableWeights a) (witnessWeightBound a N) ∧
       P ∈ (Submodule.span (PrimeFieldClosure p)
-            {transferMap p fiveVariableWittDepth (PrimeFieldClosure p) (MvPolynomial.X 0) ^ (witnessWeightBound a N + 1)} ⊔
+            {wittFrobeniusSubstitution p fiveVariableWittDepth (PrimeFieldClosure p) (MvPolynomial.X 0) ^ (witnessWeightBound a N + 1)} ⊔
           ArithmeticCore.relationSpace p (PrimeFieldClosure p) 2 (relationWeightCutoff a N)
             (fun q => MvPolynomial.eval₂ (WittVector.map MvPolynomial.C) (wittVariables p fiveVariableWittDepth (PrimeFieldClosure p))
               (curveRelations (G.map (MvPolynomial.map (σ i))) (σ i m0) q))) *
@@ -99,16 +99,16 @@ def ProductWittWitnessStatement : Prop :=
         (fun q => MvPolynomial.eval₂ ((WittVector.map MvPolynomial.C).comp (σ q.2))
           (fun l => wittVariables p (fun _ : Fin 5 × Fin d => 2) (PrimeFieldClosure p) (l, q.2)) (curveRelations G m0 q.1))
         (fun q => (fun l => heightParam * fiveVariableWeights a l) q.1) (fun _ => d * witnessWeightBound a N * heightParam)
-        (fun j _ => (∏ i, transferMap p _ _ (MvPolynomial.X ((fun _ : ℕ => (0 : Fin 5)) j, i))) ^
+        (fun j _ => (∏ i, wittFrobeniusSubstitution p _ _ (MvPolynomial.X ((fun _ : ℕ => (0 : Fin 5)) j, i))) ^
           (fun _ : ℕ => witnessWeightBound a N + 1) j) 1,
       ev (PrimeFieldClosure p) (fun _ : Fin 5 × Fin d => 2) (fun q => σ q.2 (z q.1)) nullPolynomial ≠ 0
 
 def LargeHeightReductionStatement (boundFn2 : ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (a N d J₀ Q : ℕ) (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
-  ∀ (G : (hFLe3 F)[X]) (α β : F) (lam : hFLe3 F), Data2 a N G α β lam →
+  ∀ (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F), WeightedCurveData a N G α β lam →
   ∀ s t : F, G.eval₂ (MvPolynomial.eval ![1, t]) s = 0 →
     ((boundFn2 a N d * (J₀ + Q + 1) : ℕ) : ℝ) *
-        (1 + nestedCoeffHeightSum G + StatementData.ht α + StatementData.ht β + sourceHP lam +
+        (1 + nestedCoeffHeightSum G + StatementData.ht α + StatementData.ht β + multivariateCoeffHeightSum lam +
           Real.log |(discr F : ℝ)|) < StatementData.ht t →
     ∃ (J : ℝ) (poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (m0 : 𝓞 F) (z : Fin 5 → 𝓞 F) (heightParam : ℝ) (M : ℤ),
       (J₀ : ℝ) ≤ J ∧ Q * (1 + Real.log |(discr F : ℝ)|) ≤ J ∧ 0 ≤ heightParam ∧
@@ -123,16 +123,16 @@ def LargeHeightReductionStatement (boundFn2 : ℕ → ℕ → ℕ → ℕ) : Pro
       M ≠ 0 ∧ ArithmeticCore.integerLogHeight M ≤ curveSelectionDegreeBound a N d * J ∧
       ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)), ¬ (p : ℤ) ∣ M →
         curveSelectionDegreeBound a N d < p →
-        ∃ (α' β' : PrimeFieldClosure p) (homogeneousCoeffs : hFLe3 (PrimeFieldClosure p)),
+        ∃ (α' β' : PrimeFieldClosure p) (homogeneousCoeffs : BinaryPolynomial (PrimeFieldClosure p)),
           WeightedMonicFormOverRing a N (poly4.map (MvPolynomial.map σ)) ∧
           ReducedCurveData a N ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction))
             α' β' homogeneousCoeffs ∧
           MvPolynomial.eval ![0, 1]
-            (upper_companion ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction))
+            (normInAdjoinRoot ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction))
               (derivative ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction))))
                 ≠ 0 ∧
           MvPolynomial.eval ![wittReduction (σ (z 0)), wittReduction (σ (z 2))]
-            (upper_companion ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction))
+            (normInAdjoinRoot ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction))
               (derivative ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction))))
                 ≠ 0 ∧
           wittReduction (σ (z 0)) ≠ 0 ∧ wittReduction (σ m0) ≠ 0 ∧
@@ -142,20 +142,20 @@ def LargeHeightReductionStatement (boundFn2 : ℕ → ℕ → ℕ → ℕ) : Pro
 def SuperellipticReductionStatement (cS : ℕ → ℕ → ℕ) : Prop :=
   ∀ (N m a : ℕ) (F : Type) [Field F] [NumberField F], 2 ≤ N → 3 ≤ a * (N - 1) →
     (m = a * N ∨ m + 1 = a * N) → ∀ f : F[X], Squarefree f → f.natDegree = m →
-      ∃ (G : (hFLe3 F)[X]) (α β : F) (lam : hFLe3 F), Data2 a N G α β lam ∧
-        nestedCoeffHeightSum G + StatementData.ht α + StatementData.ht β + sourceHP lam ≤
-          cS N m * (1 + sourceHU f) ∧
+      ∃ (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F), WeightedCurveData a N G α β lam ∧
+        nestedCoeffHeightSum G + StatementData.ht α + StatementData.ht β + multivariateCoeffHeightSum lam ≤
+          cS N m * (1 + univariateCoeffHeightSum f) ∧
         ∀ s t : F, s ^ N = f.eval t → G.eval₂ (MvPolynomial.eval ![1, t]) s = 0
 
 def SmoothPlaneCurveReductionStatement (heightFactor2 : ℕ → ℕ) : Prop :=
   ∀ (N : ℕ) (F : Type) [Field F] [NumberField F], 4 ≤ N → ∀ G : MvPolynomial (Fin 3) F,
     ProjectiveSmoothnessCondition N G →
-    ∃ (G' : (hFLe3 F)[X]) (α β : F) (lam : hFLe3 F), Data2 1 N G' α β lam ∧
-      nestedCoeffHeightSum G' + StatementData.ht α + StatementData.ht β + sourceHP lam ≤
-        heightFactor2 N * (1 + sourceHP G) ∧
+    ∃ (G' : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F), WeightedCurveData 1 N G' α β lam ∧
+      nestedCoeffHeightSum G' + StatementData.ht α + StatementData.ht β + multivariateCoeffHeightSum lam ≤
+        heightFactor2 N * (1 + multivariateCoeffHeightSum G) ∧
       ∀ P : Fin 3 → F, P ≠ 0 → MvPolynomial.eval P G = 0 → ∀ i j, P i ≠ 0 →
-        StatementData.ht (P j / P i) ≤ heightFactor2 N * (1 + sourceHP G) ∨
+        StatementData.ht (P j / P i) ≤ heightFactor2 N * (1 + multivariateCoeffHeightSum G) ∨
         ∃ s t : F, G'.eval₂ (MvPolynomial.eval ![1, t]) s = 0 ∧
-          StatementData.ht (P j / P i) ≤ heightFactor2 N * (1 + sourceHP G + StatementData.ht t)
+          StatementData.ht (P j / P i) ≤ heightFactor2 N * (1 + multivariateCoeffHeightSum G + StatementData.ht t)
 
 end ArithBounds.Curves2

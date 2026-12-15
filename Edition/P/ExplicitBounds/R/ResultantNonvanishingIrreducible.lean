@@ -12,17 +12,17 @@ open D Polynomial
 
 variable {F : Type} [Field F]
 
-theorem discriminant_ne_zero3 [CharZero F] {G : (hFLe3 F)[X]} (hG : G.Monic)
-    (hi : Irreducible (lift (AlgebraicClosure F) G)) : upper_companion G (derivative G) ≠ 0 := by
+theorem discriminant_ne_zero3 [CharZero F] {G : (BinaryPolynomial F)[X]} (hG : G.Monic)
+    (hi : Irreducible (lift (AlgebraicClosure F) G)) : normInAdjoinRoot G (derivative G) ≠ 0 := by
   set L := AlgebraicClosure F
-  set K := FractionRing (hFLe3 L)
-  set φ : hFLe3 F →+* hFLe3 L := MvPolynomial.map (algebraMap F L)
+  set K := FractionRing (BinaryPolynomial L)
+  set φ : BinaryPolynomial F →+* BinaryPolynomial L := MvPolynomial.map (algebraMap F L)
   have hPhiInjective : Function.Injective φ := MvPolynomial.map_injective _ (algebraMap F L).injective
-  set ψ : hFLe3 F →+* K := (algebraMap (hFLe3 L) K).comp φ
-  have hPsiInjective : Function.Injective ψ := (IsFractionRing.injective (hFLe3 L) K).comp hPhiInjective
+  set ψ : BinaryPolynomial F →+* K := (algebraMap (BinaryPolynomial L) K).comp φ
+  have hPsiInjective : Function.Injective ψ := (IsFractionRing.injective (BinaryPolynomial L) K).comp hPhiInjective
   have : CharZero K := charZero_of_injective_ringHom (f := ψ.comp MvPolynomial.C)
     (hPsiInjective.comp (MvPolynomial.C_injective _ _))
-  have hMapPsiEq : G.map ψ = (lift L G).map (algebraMap (hFLe3 L) K) := by
+  have hMapPsiEq : G.map ψ = (lift L G).map (algebraMap (BinaryPolynomial L) K) := by
     rw [lift, Polynomial.map_map]
   have hMapIrreducible : Irreducible (G.map ψ) := by
     rw [hMapPsiEq]
@@ -46,14 +46,14 @@ theorem discriminant_ne_zero3 [CharZero F] {G : (hFLe3 F)[X]} (hG : G.Monic)
       (derivative G) le_rfl le_rfl
     (Or.inl hNatDegreeNeZero)
   have hDerivativeMul : AdjoinRoot.mk G (derivative G) * AdjoinRoot.mk G q =
-      algebraMap (hFLe3 F) (AdjoinRoot G) (Polynomial.resultant G (derivative G)) := by
+      algebraMap (BinaryPolynomial F) (AdjoinRoot G) (Polynomial.resultant G (derivative G)) := by
     rw [← map_mul, AdjoinRoot.algebraMap_eq, ← AdjoinRoot.mk_C, ← e, map_add, map_mul,
       map_mul (AdjoinRoot.mk G) G p, AdjoinRoot.mk_self, zero_mul, zero_add]
-  have : Module.Free (hFLe3 F) (AdjoinRoot G) := .of_basis (AdjoinRoot.powerBasis' hG).basis
+  have : Module.Free (BinaryPolynomial F) (AdjoinRoot G) := .of_basis (AdjoinRoot.powerBasis' hG).basis
   intro h
-  have h3 := congrArg (Algebra.norm (hFLe3 F)) hDerivativeMul
+  have h3 := congrArg (Algebra.norm (BinaryPolynomial F)) hDerivativeMul
   rw [map_mul, Algebra.norm_algebraMap] at h3
-  have h4 : Algebra.norm (hFLe3 F) (AdjoinRoot.mk G (derivative G)) = 0 := h
+  have h4 : Algebra.norm (BinaryPolynomial F) (AdjoinRoot.mk G (derivative G)) = 0 := h
   rw [h4, zero_mul] at h3
   exact pow_ne_zero _ hr h3.symm
 

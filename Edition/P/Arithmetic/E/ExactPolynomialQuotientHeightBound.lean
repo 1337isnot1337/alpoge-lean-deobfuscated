@@ -12,7 +12,7 @@ open NumberField Polynomial IntermediateField Module WithZero D
 
 variable {K : Type} [Field K] [NumberField K]
 
-private lemma ht_le_log_house_of_integral {x : K} (hx : IsIntegral ℤ x) :
+private lemma ht_le_log_max_house_of_is_integral {x : K} (hx : IsIntegral ℤ x) :
     StatementData.ht x ≤ Real.log (max 1 (house x)) := by
   obtain ⟨a, rfl⟩ : ∃ a : 𝓞 K, algebraMap (𝓞 K) K a = x := ⟨⟨x, hx⟩, rfl⟩
   have hd : (0 : ℝ) < finrank ℚ K := by exact_mod_cast Module.finrank_pos
@@ -40,7 +40,7 @@ private lemma ht_le_log_house_of_integral {x : K} (hx : IsIntegral ℤ x) :
         ring
 
 omit [NumberField K] in
-private lemma coeff_mul_eq_sum_range (F G : K[X]) (m : ℕ) :
+private lemma coeff_mul_eq_sum_range_nat_degree (F G : K[X]) (m : ℕ) :
     (F * G).coeff m =
       ∑ b ∈ Finset.range (G.natDegree + 1), (if b ≤ m then F.coeff (m - b) else 0) * G.coeff b := by
   conv_lhs => rw [G.as_sum_range_C_mul_X_pow]
@@ -53,7 +53,7 @@ private lemma house_coeff_mul_le (F G : K[X]) {A B : ℝ} (hF : ∀ j, house (F.
     (hG : ∀ j, house (G.coeff j) ≤ B) (m : ℕ) :
     house ((F * G).coeff m) ≤ (G.natDegree + 1) * (A * B) := by
   have hA : 0 ≤ A := (house_nonneg _).trans (hF 0)
-  rw [coeff_mul_eq_sum_range]
+  rw [coeff_mul_eq_sum_range_nat_degree]
   refine (house_sum_le_sum_house _ _).trans ?_
   calc ∑ b ∈ Finset.range (G.natDegree + 1),
         house ((if b ≤ m then F.coeff (m - b) else 0) * G.coeff b)
@@ -85,7 +85,7 @@ private lemma house_sub_le2 (x y : K) : house (x - y) ≤ house x + house y := b
   rw [sub_eq_add_neg, ← hneg]
   exact house_add_le _ _
 
-private lemma scaled_top_coeff_integral_and_bound (Q E : K[X]) {H M : ℝ} (hH : 0 ≤ H) (hM : 1 ≤ M)
+private lemma integral_and_house_le_scaled_quotient_coeff (Q E : K[X]) {H M : ℝ} (hH : 0 ≤ H) (hM : 1 ≤ M)
     (hPi : ∀ j, IsIntegral ℤ ((Q * E).coeff j)) (hIntegralCoeff : ∀ j, IsIntegral ℤ (E.coeff j))
     (hProdHouseLe : ∀ j, house ((Q * E).coeff j) ≤ H) (hHouseLe5 : ∀ j, house (E.coeff j) ≤ M) (r : ℕ)
     (hr : r ≤ Q.natDegree) :
@@ -102,7 +102,7 @@ private lemma scaled_top_coeff_integral_and_bound (Q E : K[X]) {H M : ℝ} (hH :
   have hcM : house c ≤ M := hc' ▸ hHouseLe5 e
   have key : c ^ (r + 1) * Q.coeff (n - r) = c ^ r * (Q * E).coeff (n - r + e) -
       ∑ b ∈ Finset.range e, c ^ r * Q.coeff (n - r + e - b) * E.coeff b := by
-    rw [coeff_mul_eq_sum_range, Finset.sum_congr rfl fun b hb => by
+    rw [coeff_mul_eq_sum_range_nat_degree, Finset.sum_congr rfl fun b hb => by
       rw [ite_eq_left (by simp only [Finset.mem_range] at hb; omega)], Finset.sum_range_succ,
       Nat.add_sub_cancel, ← hc', ← he, mul_add, Finset.mul_sum]
     simp only [← mul_assoc]
@@ -223,7 +223,7 @@ theorem ht_coeff_div_pow_le {P D : (𝓞 K)[X]} (k : ℕ) {ℓ : ℝ} (hD : D �
   have hDegSum : n + e = P.natDegree := by
     rw [hn, he, ← natDegree_mul hjBound hENeZero, hQMulE, hPBound4, natDegree_map_eq_of_injective hinj]
   set r := n - j with hr
-  obtain ⟨hu, hUpper27⟩ := scaled_top_coeff_integral_and_bound Q E (Real.exp_pos ℓ).le hM hPi hIntegralCoeff
+  obtain ⟨hu, hUpper27⟩ := integral_and_house_le_scaled_quotient_coeff Q E (Real.exp_pos ℓ).le hM hPi hIntegralCoeff
     (by rw [hQMulE]; exact hProdHouseLe) hHouseLe5 r (by omega)
   have hnr : n - r = j := by omega
   rw [← hn, hnr] at hu hUpper27
@@ -243,9 +243,9 @@ theorem ht_coeff_div_pow_le {P D : (𝓞 K)[X]} (k : ℕ) {ℓ : ℝ} (hD : D �
     push_cast
     ring
   have hc1 : StatementData.ht c ≤ Real.log M :=
-    (ht_le_log_house_of_integral (hIntegralCoeff e)).trans (Real.log_le_log (by positivity) (max_le hM hcM))
+    (ht_le_log_max_house_of_is_integral (hIntegralCoeff e)).trans (Real.log_le_log (by positivity) (max_le hM hcM))
   have hu1 : StatementData.ht (c ^ (r + 1) * Q.coeff j) ≤ Real.log (Real.exp ℓ * ((e + 1) * M) ^ r) := by
-    refine (ht_le_log_house_of_integral hu).trans (Real.log_le_log (by positivity) (max_le ?_ hUpper27))
+    refine (ht_le_log_max_house_of_is_integral hu).trans (Real.log_le_log (by positivity) (max_le ?_ hUpper27))
     exact one_le_mul_of_one_le_of_one_le hOneLeExp (one_le_pow₀ (one_le_mul_of_one_le_of_one_le
       (by linarith [(Nat.cast_nonneg e : (0 : ℝ) ≤ e)]) hM))
   have hLogM : Real.log M = k * (Real.log (D.natDegree + 1) + ℓ) := by

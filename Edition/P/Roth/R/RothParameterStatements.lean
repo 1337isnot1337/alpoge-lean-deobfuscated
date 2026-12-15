@@ -55,7 +55,7 @@ def RothAuxiliaryNonvanishingAtGraphPoint (p : ℕ) [Fact p.Prime] (n k K h : �
     (γ₀ γ₁ : ℝ) : Prop :=
   ∃ P ∈ null p (PrimeCoordinates.PrimeFieldClosure p) n k (fun j => aeval (wittVariables p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p)) (graphRelationPoly F j)) τ
       (rothVanishingThresholds γ₀ γ₁)
-      (fun j f => transferMap p _ _ (MvPolynomial.map (Int.castRingHom _) (rothCoordinateMonomials j f)) ^ rothMonomialExponents K (3 * h) j f) 2,
+      (fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (rothCoordinateMonomials j f)) ^ rothMonomialExponents K (3 * h) j f) 2,
     ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin 3 => n) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (graphPoint F x y)) P ≠ 0
 
 def RothNonvanishingHypothesis (n d k K h e t₀ : ℕ) (κ : ℝ) : Prop :=

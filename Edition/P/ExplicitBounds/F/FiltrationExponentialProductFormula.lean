@@ -23,7 +23,7 @@ theorem exp_filtration_eq_place_product {n R : ℕ} (L : Fin R → Fin n → K)
     (T : Finset (FinitePlace K)) (matrixIndex2 : InfinitePlace K → Fin n → Fin R)
     (hSmulFixed5 : FinitePlace K → Fin n → Fin R) (a : FinitePlace K → Fin n → ℕ)
     (b : InfinitePlace K → Fin n → ℝ) :
-    Real.exp (logVolume (Scheme2.ofLinearForms L T matrixIndex2 hSmulFixed5) a b) =
+    Real.exp (logVolume (LocalFormMatrices.ofLinearForms L T matrixIndex2 hSmulFixed5) a b) =
       (∏ w, (∏ i, Real.exp (b w i)) ^ w.mult) * ∏ v ∈ T, ∏ i, placeNorm2 v ^ (-(a v i : ℤ)) := by
   show Real.exp ((∑ w : InfinitePlace K, (w.mult : ℝ) * ∑ i, b w i) -
     ∑ v ∈ T, ∑ i, (a v i : ℝ) * Real.log (placeNorm2 v)) = _

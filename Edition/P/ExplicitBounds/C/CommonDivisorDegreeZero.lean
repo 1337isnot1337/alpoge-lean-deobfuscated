@@ -13,7 +13,7 @@ open D Polynomial
 
 variable {F : Type} [Field F]
 
-private theorem eval_dehomogenize2 {K : Type} [Field K] (P : hFLe3 K) (s : K) :
+private theorem eval_dehomogenize2 {K : Type} [Field K] (P : BinaryPolynomial K) (s : K) :
     (dehomogenize P).eval s = MvPolynomial.eval ![1, s] P := by
   have key : (Polynomial.evalRingHom s).comp dehomogenize = MvPolynomial.eval ![1, s] := by
     apply MvPolynomial.ringHom_ext
@@ -23,7 +23,7 @@ private theorem eval_dehomogenize2 {K : Type} [Field K] (P : hFLe3 K) (s : K) :
       fin_cases i <;> simp [dehomogenize]
   exact RingHom.congr_fun key P
 
-private theorem eval_aeval {K : Type} [Field K] (g : Fin 2 → hFLe3 K) (v : Fin 2 → K) (P : hFLe3 K) :
+private theorem eval_aeval {K : Type} [Field K] (g : Fin 2 → BinaryPolynomial K) (v : Fin 2 → K) (P : BinaryPolynomial K) :
     MvPolynomial.eval v (MvPolynomial.aeval g P) =
         MvPolynomial.eval (fun i => MvPolynomial.eval v (g i)) P := by
   induction P using MvPolynomial.induction_on with
@@ -31,11 +31,11 @@ private theorem eval_aeval {K : Type} [Field K] (g : Fin 2 → hFLe3 K) (v : Fin
   | add p q hp hq => simp only [map_add, hp, hq]
   | mul_X p i hp => simp only [map_mul, MvPolynomial.aeval_X, MvPolynomial.eval_X, hp]
 
-theorem total_degree_eq_zero_of_no_common_zero {D : ℕ} {Δ Φ : hFLe3 F} (hΔ : Δ.IsHomogeneous D) (hDeltaNeZero6 : Δ ≠ 0)
+theorem total_degree_eq_zero_of_no_common_zero {D : ℕ} {Δ Φ : BinaryPolynomial F} (hΔ : Δ.IsHomogeneous D) (hDeltaNeZero6 : Δ ≠ 0)
     (hz : ∀ x z : AlgebraicClosure F, x ≠ 0 ∨ z ≠ 0 →
       MvPolynomial.eval ![x, z] (MvPolynomial.map (algebraMap F _) Δ) = 0 →
         MvPolynomial.eval ![x, z] (MvPolynomial.map (algebraMap F _) Φ) ≠ 0)
-    {h : hFLe3 F} (h1 : h ∣ Δ) (h2 : h ∣ Φ) : h.totalDegree = 0 := by
+    {h : BinaryPolynomial F} (h1 : h ∣ Δ) (h2 : h ∣ Φ) : h.totalDegree = 0 := by
   by_contra hIndexWeightEq
   have hinj : Function.Injective (MvPolynomial.map (σ := Fin 2)
       (algebraMap F (AlgebraicClosure F))) :=
@@ -52,9 +52,9 @@ theorem total_degree_eq_zero_of_no_common_zero {D : ℕ} {Δ Φ : hFLe3 F} (hΔ 
     push Not at hc
     exact hMappedNeZero (Polynomial.funext fun r => by simp [hc r])
   rw [eval_dehomogenize2] at hc
-  set g : Fin 2 → hFLe3 (AlgebraicClosure F) :=
+  set g : Fin 2 → BinaryPolynomial (AlgebraicClosure F) :=
     ![MvPolynomial.X 1, MvPolynomial.X 0 + MvPolynomial.C c * MvPolynomial.X 1] with hg
-  have hAevalComp : ∀ P : hFLe3 (AlgebraicClosure F),
+  have hAevalComp : ∀ P : BinaryPolynomial (AlgebraicClosure F),
       MvPolynomial.aeval ![MvPolynomial.X 1 - MvPolynomial.C c * MvPolynomial.X 0, MvPolynomial.X 0]
         (MvPolynomial.aeval g P) = P := by
     intro P
@@ -87,7 +87,7 @@ theorem total_degree_eq_zero_of_no_common_zero {D : ℕ} {Δ Φ : hFLe3 F} (hΔ 
       rw [← hh', hConst, MvPolynomial.map_C]
       congr 1
       simpa [hh', MvPolynomial.coeff_map] using
-          (congrArg (fun p : hFLe3 (AlgebraicClosure F) => p.coeff 0) hConst).symm)
+          (congrArg (fun p : BinaryPolynomial (AlgebraicClosure F) => p.coeff 0) hConst).symm)
     exact hIndexWeightEq (by rw [hC, MvPolynomial.totalDegree_C])
   have hle := total_degree_le_nat_degree_dehomogenize hAevalHomog hEvalNeZero hdvd
   obtain ⟨t, ht⟩ := IsAlgClosed.exists_root (dehomogenize (MvPolynomial.aeval g h')) (fun hd => by

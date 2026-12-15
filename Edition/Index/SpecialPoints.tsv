@@ -4,31 +4,48 @@ project-zilber-pink	P.M09462	P.SpecialPoints.A.AckermannIterateAndEquivalence	-	
 project-zilber-pink	P.M02019	P.SpecialPoints.A.AckermannIterationArithmetic	-	-
 project-zilber-pink	P.M06210	P.SpecialPoints.A.AckermannIterationScaleCalculus	-	-
 project-zilber-pink	P.M97746	P.SpecialPoints.A.AckermannLevelLowerBounds	-	-
+project-zilber-pink	P.M36602	P.SpecialPoints.A.AlgebraicDescentThroughValuations	-	v784864:mem_of_aeval_zero_ne_zero v858588:coeffProject w168800:eval_monomial_ne_zero_iff w284116:exists_functional_min_valuation w403806:exists_common_nonvanishing_point w897614:exists_monomial_pow_combination
 project-01 project-04 project-zilber-pink	P.M92289	P.SpecialPoints.A.AlgebraicHeightCalculus	-	v032406:square_le_bound w029762:int_mul3 w369498:tensor_pow_monotone w464795:sum_bound w552403:zero_bound2 w602807:prod_bound w802733:scaled_coordinate_bound w957165:monomialProduct
+project-zilber-pink	P.M94200	P.SpecialPoints.A.AlgebraicMatrixSolutionLifting	-	v376252:exists_row_submatrix_pseudoinverse v401834:coeffMatrix5 w365017:flagWeightsSatisfy_det w511838:of_int_cast_abs_le
 project-zilber-pink	P.M42314	P.SpecialPoints.A.ArithmeticIntersectionBoundStatement	-	-
 project-01 project-04 project-zilber-pink	P.M79974	P.SpecialPoints.B.BoundedAlgebraicInterface	-	w464795:sum_bound w511838:of_int_cast_abs_le w552403:zero_bound2 w602807:prod_bound
+project-zilber-pink	P.M67318	P.SpecialPoints.B.BoundedIntegerLatticeKernelBases	-	-
+project-zilber-pink	P.M08156	P.SpecialPoints.B.BoundedPrimitiveElementForAlgebraicSets	-	w085608:hFactorialCastNeZero w087246:hQDegree w105579:hQSpec w358612:hQCoeffWitness w583709:hBBound w636913:hIntCastLe w662402:hIntegralDegreeLe w747348:hBSpec
+project-zilber-pink	P.M79759	P.SpecialPoints.C.CoefficientBoundsFromSupNorms	-	w541076:norm_coeff_mul_le
 project-zilber-pink	P.M76120	P.SpecialPoints.D.DominantCoordinateWeights	-	v494659:norm_coord_div_norm_le_sum v596482:exp_neg_mul_le_of_div_pow_le w166225:exists_singleton_norm_lower_bound w222813:exp_neg_le_of_one_le_mul w382937:exists_singleton_sum_le_mul_ratio w855738:mul_pow_le_exp
 project-01 project-zilber-pink	P.M76228	P.SpecialPoints.E.EffectiveZilberPinkFormulations	-	w363232:UniformPointCoordinateBounds
+project-zilber-pink	P.M28427	P.SpecialPoints.E.EventualSignOfBoundedPolynomialsAtLargePoints	-	w481299:eval_eq_sum_coeff
+project-zilber-pink	P.M15206	P.SpecialPoints.E.ExplicitTowerExponentInequalities	-	w263080:two_mul_le_double_pow
 project-01 project-zilber-pink	P.M65479	P.SpecialPoints.F.FirstEffectiveCompanionStatement	-	w726491:EffectiveSubspaceAndDenominatorBounds
 project-zilber-pink	P.M13006	P.SpecialPoints.G.GaloisEquivariantCharacters	-	v918387:exists_nat_not_root_of_degree_le w424436:LatticeExpressionJoinBound w691908:IsAdditiveOnSums
 project-zilber-pink	P.M72658	P.SpecialPoints.H.HolomorphicPropagationBounds	-	-
-project-zilber-pink	P.M52390	P.SpecialPoints.H.HomogeneousIntegralClosureBounds	-	v081207:lineEval2 w429360:homogeneousComponent_mem2
+project-zilber-pink	P.M52390	P.SpecialPoints.H.HomogeneousIntegralClosureBounds	-	v081207:lineEval2 w155595:hEtaIntegral w429360:homogeneousComponent_mem2 w542239:hUIntegral w674330:hCo w748634:hAdjoinTop
 project-zilber-pink	P.M36573	P.SpecialPoints.H.HomogeneousPolynomialScaling	-	v133105:exists_annihilator_with_nonzero_const_coeff w954675:HasWeightedHomogeneousCoefficients
+project-zilber-pink	P.M39543	P.SpecialPoints.H.HouseBoundedAlgebraicIntegers	-	v928440:card_support_le5
 project-zilber-pink	P.M11866	P.SpecialPoints.I.IntegerEquationsForHermitianDomains	-	v531393:EffectiveImportedModelExistence
 project-zilber-pink	P.M56194	P.SpecialPoints.I.IntegerMatrixSpanAndBoundLemmas	-	v034729:det_smul_single_mem_span_rows
 project-zilber-pink	P.M11038	P.SpecialPoints.I.IntersectionCountingAndHeightBounds	-	-
+project-zilber-pink	P.M58760	P.SpecialPoints.I.IteratedRingEnlargementToIntegralClosure	-	v704198:fg3 v989661:algebraMap_ne_zero4 w094141:colon_le_integralClosure w112052:exists_trace_power_sums w707904:multiplierSubalgebra w932147:exists_trace_eq_mul
 project-01 project-04 project-zilber-pink	P.M67588	P.SpecialPoints.I.IteratedScalesAndCoordinateBounds	-	v032406:square_le_bound v688623:card_fun2 v940888:ackScale w141647:lexKey_pi w511838:of_int_cast_abs_le w738066:lexKey_prod w938532:levelPowerOperator_prod
+project-04 project-zilber-pink	P.M32886	P.SpecialPoints.I.IteratedTermValuationComparison	-	v385319:signedProduct v594145:bounds_lt_triple_iterate v992182:resultant_valuation_iff_exists_root w023256:exists_valuation_threshold w277002:exists_injective_family_of_distinct_fibers w350050:exists_generic_small_element w479701:rootValues w611470:generalPosition_comap w775321:exists_between_valuation w919419:prod_lt_prod_iff_exists_lt
+project-04 project-zilber-pink	P.M75234	P.SpecialPoints.L.LeveledFieldOperationClosure	-	v452230:one_mem_val_closure v730958:monic_inv_leading_coeff_mul w206100:eventually_ge_all w501216:fst_eval w799273:val_closure_subset_add
 project-zilber-pink	P.M81257	P.SpecialPoints.L.LinearFactorMatchingAndEvaluation	-	-
-project-zilber-pink	P.M47473	P.SpecialPoints.M.MatrixWordSpanningWithDenominators	-	w433810:abs_matrix_list_prod_entry_le
+project-zilber-pink	P.M47473	P.SpecialPoints.M.MatrixWordSpanningWithDenominators	-	w433810:abs_matrix_list_prod_entry_le w717726:hProdEntry
+project-04 project-zilber-pink	P.M75453	P.SpecialPoints.N.NoetherNormalizationWithDegreeBounds	-	v010477:coeff_totalDegree_le_of_infinite v156606:shearAlgHom w381272:exists_noether_normalization_hypersurface w501091:totalDegree_det_le w668019:totalDegree_prod_le w700363:card_primes_over_le
 project-zilber-pink	P.M78878	P.SpecialPoints.O.OptimalSetHeightBoundStatements	-	w545457:EffectiveOptimalSubvarietyBounds
 project-zilber-pink	P.M12759	P.SpecialPoints.O.OptimalSubsetFinitenessBounds	-	-
 project-zilber-pink	P.M73714	P.SpecialPoints.O.OptimalSubvarietyPullbackTransfer	-	v024928:restrictedPreimage v454483:finite_and_card_bound_of_rank_lt v522024:IsOptimal w685942:dimensionDefect
-project-zilber-pink	P.M23661	P.SpecialPoints.P.PeriodRepresentationCountingBounds	-	-
+project-zilber-pink	P.M23661	P.SpecialPoints.P.PeriodRepresentationCountingBounds	-	v665085:AdmissibleCondition
+project-04 project-zilber-pink	P.M79556	P.SpecialPoints.P.PolynomialControlOfFieldClosures	-	v150566:two_pow_le_ack_four v160903:exists_extension_within_bounds v281426:exponent_le_of_total_degree_le4 w799273:val_closure_subset_add w869194:diagonalUnionCoordPairs
 project-zilber-pink	P.M69940	P.SpecialPoints.P.PolynomialDescentAndMinimalPrimeSelection	-	w084031:aeval_eq_zero_of_algebraic_lift w237499:exists_linear_retraction_mem_valuationSubring w566004:exists_solution_in_valuationSubring w744033:exists_injective_to_complex
+project-zilber-pink	P.M93646	P.SpecialPoints.P.PolynomialFiberCountabilityLemmas	-	w395834:exists_finite_linear_vanishing_test w876644:coeff_rename_mem_subfield
 project-01 project-04 project-zilber-pink	P.M87200	P.SpecialPoints.P.PolynomialMapBoundsAndPredicateTransfer	-	v011456:exists_poly_pullback w511838:of_int_cast_abs_le w954241:ComplexRealCoordsCompat
 project-01 project-04 project-zilber-pink	P.M24435	P.SpecialPoints.Q.QuantitativeAlgebraAndDefinabilityStatements	-	w486047:ValuationDenominatorBound w844658:UniformBoundStatement
 project-zilber-pink	P.M39406	P.SpecialPoints.R.RationalInnerInversesAndApproximation	-	w079781:exists_bounded_rational_approximation w305471:scaled_trace_quadratic_form_le_one
+project-zilber-pink	P.M64941	P.SpecialPoints.S.SignConditionTransferForRealPolynomials	-	v467638:hasBoundedSpanningSet_inf w346028:eventually_sign_eval_eq
 project-zilber-pink	P.M21248	P.SpecialPoints.S.SpecializationGraphsAndRootLifting	-	w585816:exists_ring_hom_extension_of_integral
 project-zilber-pink	P.M94718	P.SpecialPoints.S.SummableIntegerCoordinateWeights	-	-
 project-zilber-pink	P.M97678	P.SpecialPoints.T.ThetaModelWithCountingBounds	-	-
+project-04 project-zilber-pink	P.M20502	P.SpecialPoints.T.TowerGrowthBoundsForNumberFields	-	v847465:logT_add w345936:abs_trace_le2
 project-zilber-pink	P.M04431	P.SpecialPoints.U.UniformBoundsForImportedModels	-	w545457:EffectiveOptimalSubvarietyBounds
+project-zilber-pink	P.M59423	P.SpecialPoints.V.ValuationIntegralSolutionsOfPolynomialSystems	t:126:1	v163401:map_residue_eq_zero_iff v201174:degree_option v376252:exists_row_submatrix_pseudoinverse v401834:coeffMatrix5 v926915:homogeneousComponent_mul_of_isHomogeneous w165243:polyOfCoeffs5 w201609:AllCoeffs w223984:theta_mem_projective_cone w308761:dehomogenize5 w775305:exists_integral_preimage w897359:HasSmallLift

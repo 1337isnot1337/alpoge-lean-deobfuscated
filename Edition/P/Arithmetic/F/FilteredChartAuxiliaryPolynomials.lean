@@ -11,7 +11,7 @@ public import P.CoordinateModels.W.WeightedWittCoordinatePolynomials
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hNPos4.AuxVar
+namespace ArithmeticCore.UniformSelection.AuxVar
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p]
 
@@ -79,4 +79,4 @@ def AuxiliaryPolynomials : Prop := ∀ (s g H l c' : ℕ) (B R : Type) [Fintype 
         eval₂ z.f.toRingHom (fun v => (z.x β v.1).coeff (v.2 + 1) * z.f (𝒯.compositeMap β v.1) ^ p ^ (v.2 + 1 : ℕ)) (q β)
 
 
-end ArithmeticCore.hNPos4.AuxVar
+end ArithmeticCore.UniformSelection.AuxVar

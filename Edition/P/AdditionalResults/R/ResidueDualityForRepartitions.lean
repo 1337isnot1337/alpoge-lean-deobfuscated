@@ -45,7 +45,7 @@ theorem exists_global_of_residue_pairing_zero {x : F} (hx : isSeparatingParamete
   have hfAux2 : f ∈ combinedStageValue (W - D) := by
     rcases eq_or_ne f 0 with rfl | hfNeZero3
     · exact zero_mem _
-    have := dualScalarMap_mem_annihilator_sub (hf ▸ hGenMem) ((mem_riemann_roch_iff_effective (D := coordWeight k f) (inv_ne_zero hfNeZero3)).2 (by
+    have := dualScalarMap_mem_annihilator_sub (hf ▸ hGenMem) ((mem_riemann_roch_iff_effective (D := principalDivisorOfFunction k f) (inv_ne_zero hfNeZero3)).2 (by
       rw [← principal_divisor_mul (inv_ne_zero hfNeZero3) hfNeZero3, inv_mul_cancel₀ hfNeZero3, principal_divisor_eq_zero_iff.2 ⟨1, map_one _⟩]))
     rw [show dualScalarAction (dualScalarAction ω' f) f⁻¹ = ω' from LinearMap.ext fun β => by simp [dualScalarMap_apply, hfNeZero3], m] at this
     rw [mem_riemann_roch_iff_effective hfNeZero3, ← add_sub_assoc, sub_nonneg, add_comm]

@@ -16,7 +16,7 @@ private theorem scaled_sixth_power_le_tenth_power (x : ℝ) (hx : 0 ≤ x) : 336
       15360 * x ^ 3 + 11520 * x ^ 2 + 5120 * x + 1024 := by positivity
   nlinarith [h]
 
-theorem scaleCoordinates : IteratedDerivativeNumeratorBound := by
+theorem iterated_derivative_numerator_bound : IteratedDerivativeNumeratorBound := by
   intro K _ _ δ Λ L M i Ω _ _ hDelta y A hM hA
   have hδ : 1 ≤ δ := by
     rcases Nat.eq_zero_or_pos δ with h0 | h

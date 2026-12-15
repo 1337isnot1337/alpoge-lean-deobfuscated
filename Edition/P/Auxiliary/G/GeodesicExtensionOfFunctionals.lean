@@ -20,7 +20,7 @@ variable {P : Type} (F : TensorValuation P)
 
 def satisfiesOpt (O : Option GrowthClass) (F : TensorValuation P) : Prop := ∀ O' ∈ O, F.AsympMonotone O'
 
-private theorem satisfiesOpt.comap2 {Q : Type} {O : Option GrowthClass} {F : TensorValuation P} (hF : F.satisfiesOpt O) (f : Q → P) :
+private theorem satisfiesOpt.comap_preserves_optional_bound {Q : Type} {O : Option GrowthClass} {F : TensorValuation P} (hF : F.satisfiesOpt O) (f : Q → P) :
     (F.comap2 f).satisfiesOpt O := fun O' h => AsympMonotone.comap2 (hF O' h) f
 
 private theorem exists_mixture_extension2 {Z Ω : Type} [Fintype Ω] {O : Option GrowthClass} (hF : F.satisfiesOpt O) (w : Ω → ℝ)
@@ -149,7 +149,7 @@ private theorem exists_extension_interpolating_next_depth {O : Option GrowthClas
       ∀ a b : InterpTree P, max a.depth b.depth = n → ∀ r ∈ Set.Icc (0 : ℝ) 1,
         K.1.d a (.interp a b r) = r * H.1.d a b ∧ K.1.d (.interp a b r) b = (1 - r) * H.1.d a b := by
   obtain ⟨G, hG, fiberSumTensor, log_house_one_div_le⟩ := H.1.exists_interpolation_extension O H.2
-  refine ⟨⟨G.comap2 (InterpTree.splitAtDepth n), hG.comap2 _⟩, fun x hx => ?_, fun a b hn r hr => ?_⟩
+  refine ⟨⟨G.comap2 (InterpTree.splitAtDepth n), hG.comap_preserves_optional_bound _⟩, fun x hx => ?_, fun a b hn r hr => ?_⟩
   · have hy : InterpTree.splitAtDepth n ∘ x.y = Sum.inl ∘ x.y := funext fun v => InterpTree.truncate_of_depth_le (hx v)
     rw [← fiberSumTensor]
     exact congrArg (fun y => G.val { x with y := y }) hy
@@ -161,7 +161,7 @@ private theorem exists_extension_interpolating_next_depth {O : Option GrowthClas
 theorem exists_geodesic_embedding (O : Option GrowthClass) (hF : F.satisfiesOpt O) :
     ∃ (Q : Type) (G : GeodesicValuation Q) (i : P → Q), G.toTensorValuation.comap2 i = F ∧ G.toTensorValuation.satisfiesOpt O := by
   choose next hAgree log_house_one_div_le using exists_extension_interpolating_next_depth (P := P) (O := O)
-  let S : ℕ → {H : TensorValuation (InterpTree P) // H.satisfiesOpt O} := Nat.rec ⟨F.comap2 InterpTree.leftLeaf, hF.comap2 _⟩ next
+  let S : ℕ → {H : TensorValuation (InterpTree P) // H.satisfiesOpt O} := Nat.rec ⟨F.comap2 InterpTree.leftLeaf, hF.comap_preserves_optional_bound _⟩ next
   have hMono : ∀ n m, n ≤ m → AgreeThroughDepth n (S m).1 (S n).1 := fun n m h x hx => by
     induction m, h using Nat.le_induction with
     | base => rfl

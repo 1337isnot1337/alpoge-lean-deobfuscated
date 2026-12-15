@@ -66,7 +66,7 @@ def hasBoundedWittRelations (I : Ideal (MvPolynomial γ ℤ)) (n k e : ℕ) : Pr
     vanishesOnIdeal I c →
     ∃ (m : ℕ) (Q A : Fin m → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : σ => n)
       (R : Fin m → φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ζ => n) (h : MvPolynomial σ (PrimeCoordinates.PrimeFieldClosure p)),
-      h ≠ 0 ∧ h.totalDegree ≤ e ∧ transferMap p _ _ h = ∑ i, A i * Q i ∧
+      h ≠ 0 ∧ h.totalDegree ≤ e ∧ wittFrobeniusSubstitution p _ _ h = ∑ i, A i * Q i ∧
       ∀ i, A i ∈ weightAtMost p _ _ 1 k ∧ ∀ f, R i f ∈ weightAtMost p _ _ 1 k ∧ 𝒜.wittEvaluationIdentity p n c f (Q i) (R i f)
 
 def smallHeightRelationCriterion (I : Ideal (MvPolynomial γ ℤ)) (d e : ℕ) (δ C : ℝ) : Prop :=

@@ -39,7 +39,7 @@ theorem DegreeCompatible.height_box_eq_add_of_comparable (h : S.DegreeCompatible
   filter_upwards [hc] with i hi
   rw [BoxAdditivity.height_box_le_add S.d (h.1.fin i) (h'.1.fin i) (component2 i) (hRho i) hi, add_div]
 
-private theorem DegreeCompatible.exists_truncation_approx (h : S.DegreeCompatible y x.1) (a : ℕ) : ∃ w, S.DegreeCompatible w (S.truncate2 a x).1 ∧
+private theorem DegreeCompatible.exists_degree_compatible_truncation_steps (h : S.DegreeCompatible y x.1) (a : ℕ) : ∃ w, S.DegreeCompatible w (S.truncate2 a x).1 ∧
     (∀ i, LocalModels.IsIntegerStep (w i) (2 * a * S.lam i)) ∧ ∀ i, BoxAdditivity.StepsIn (w i) (y i) := by
   obtain ⟨ρ, component2, -⟩ := h.1.range
   obtain ⟨v, hWitness, le, close, -⟩ := DegreeCompatible.truncate2 h a
@@ -75,9 +75,9 @@ private theorem basePairing_truncate_box_add (h : S.DegreeCompatible y x.1) (h' 
     (hc : ∀ᶠ i in (R.U : Filter ℕ), StepsComparable (y i) (y' i)) (z : S.X) (a : ℕ) :
     S.basePairing (S.truncate2 a x ⊞ S.truncate2 a x') (S.truncate2 a z) =
       S.basePairing (S.truncate2 a x) (S.truncate2 a z) + S.basePairing (S.truncate2 a x') (S.truncate2 a z) := by
-  obtain ⟨v, hWitness, int, steps⟩ := h.exists_truncation_approx a
-  obtain ⟨v', hv', boundedBy_dual, steps'⟩ := h'.exists_truncation_approx a
-  obtain ⟨w, hw, hBoxBound, -⟩ := (S.rep_spec2 z).exists_truncation_approx a
+  obtain ⟨v, hWitness, int, steps⟩ := h.exists_degree_compatible_truncation_steps a
+  obtain ⟨v', hv', boundedBy_dual, steps'⟩ := h'.exists_degree_compatible_truncation_steps a
+  obtain ⟨w, hw, hBoxBound, -⟩ := (S.rep_spec2 z).exists_degree_compatible_truncation_steps a
   have hScaleLe : ∀ i, 2 * a * S.lam i ≤ 4 * a * S.lam i := fun i => by gcongr; norm_num
   have hBoxBound2 := tendsto_laurentCorrection_basePairing (x := S.truncate2 a x ⊞ S.truncate2 a x') (hWitness.box hv').1 hw (c := 4 * a)
     (fun i => (int i).box (boundedBy_dual i)) hBoxBound (fun i => le_of_eq (by ring)) hScaleLe

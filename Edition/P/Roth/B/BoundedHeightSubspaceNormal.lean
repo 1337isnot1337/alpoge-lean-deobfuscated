@@ -49,7 +49,7 @@ theorem mulHeight_le_of_forall_sup_le {K ι ι' : Type} [Field K] [AdmissibleAbs
       (hasFiniteMulSupport_sup_nonarch hx) fun v ↦ H v.val
 
 theorem affineHeight_eq_log_mulHeight_div {K : Type} [Field K] [NumberField K] {n : ℕ} {x : Fin n → K}
-    (hx : x ≠ 0) : affineHeight2 x = Real.log (mulHeight x) / (Module.finrank ℚ K : ℝ) := by
+    (hx : x ≠ 0) : absoluteLogProjectiveHeight x = Real.log (mulHeight x) / (Module.finrank ℚ K : ℝ) := by
   rw [NumberField.mulHeight_eq hx]
   rfl
 

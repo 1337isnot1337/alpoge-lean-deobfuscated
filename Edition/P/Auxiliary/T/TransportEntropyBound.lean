@@ -26,8 +26,8 @@ theorem Full2.exists_transport_entropy_bound (Z : Full2) (D : ∀ ℓ : Nat.Prim
     (hS : ∀ i : Fin n, S (i + 1) = S i ⊔ SubmoduleModel.Sub.mapVector (fun j => (v j i : ℚ)) ⊤) (hn : S n = ⊤) :
     ∃ w, IsTransport (Matrix.fromCols (1 : Matrix ρ ρ ℤ) v)
         (Sum.elim (fun j => FiniteRankModel.size2 (U j)) fun i : Fin n => FiniteRankModel.size2 (S (i + 1)) - FiniteRankModel.size2 (S i)) w ∧
-      ∑' ℓ : Nat.Primes, ENNReal.ofReal (Real.log ℓ) * ∑ i : Fin n, (D ℓ).R.T.rel ((D ℓ).placeEmbedding.transferMap (S (i + 1)))
-        ((D ℓ).placeEmbedding.transferMap (S i) ⊔ SubmoduleModel.Sub.mapVector (fun j => v j i) (D ℓ).R.T.o) ≤
+      ∑' ℓ : Nat.Primes, ENNReal.ofReal (Real.log ℓ) * ∑ i : Fin n, (D ℓ).R.T.rel ((D ℓ).placeEmbedding.placeImage (S (i + 1)))
+        ((D ℓ).placeEmbedding.placeImage (S i) ⊔ SubmoduleModel.Sub.mapVector (fun j => v j i) (D ℓ).R.T.o) ≤
       ENNReal.ofReal (transportEntropy (Matrix.fromCols (1 : Matrix ρ ρ ℤ) v) w) := by
   choose x b hx e using hU
   obtain rfl : U = fun j => (Z.F (x j)).step (b j) := funext e

@@ -18,11 +18,11 @@ noncomputable section
 namespace ArithmeticCore.PlaneModel2
 open NumberField Polynomial IntermediateField Module D
 
-private theorem sized_mono {K : Type} [Field K] [NumberField K] {P : (𝓞 K)[X][X]} {n : ℕ} {Λ Λ' : ℝ}
+private theorem sized_mono_height2 {K : Type} [Field K] [NumberField K] {P : (𝓞 K)[X][X]} {n : ℕ} {Λ Λ' : ℝ}
     (h : Sized2 P n Λ) (hΛ : Λ ≤ Λ') : Sized2 P n Λ' :=
   ⟨h.1, fun k => ⟨(h.2 k).1, fun j => ((h.2 k).2 j).trans hΛ⟩⟩
 
-private theorem nested_growth_le_nine_iterates (δ : ℕ) (hδ : 1 ≤ δ) (L : ℝ) (hL : 0 ≤ L) :
+private theorem model_height_bounds_nonneg_and_le (δ : ℕ) (hδ : 1 ≤ δ) (L : ℝ) (hL : 0 ≤ L) :
     0 ≤ ((δ : ℝ) + 2) ^ 3 * (L + 1) ∧ 0 ≤ ((δ : ℝ) + 2) ^ 3 * (((δ : ℝ) + 2) ^ 3 * (L + 1) + 1) ∧
     ((δ : ℝ) + 2) ^ 3 * (L + 1) ≤ 5 * ((δ : ℝ) + 2) ^ 9 * (L + 1) ∧
     ((δ : ℝ) + 2) ^ 3 * (((δ : ℝ) + 2) ^ 3 * (L + 1) + 1) ≤ 5 * ((δ : ℝ) + 2) ^ 9 * (L + 1) ∧
@@ -53,7 +53,7 @@ private theorem nested_growth_le_nine_iterates (δ : ℕ) (hδ : 1 ≤ δ) (L : 
         mul_le_mul hn (by linarith) (by positivity) (by positivity)
     _ = 5 * (p * p * p) * u := by ring
 
-private theorem log_shift_add_log_two_le (e δ : ℕ) (he : e ≤ 2 * δ ^ 2 + δ) :
+private theorem log_succ_add_log_two_le (e δ : ℕ) (he : e ≤ 2 * δ ^ 2 + δ) :
     Real.log (e + 1) + Real.log 2 ≤ 2 * δ + 2 := by
   have heSuccLe : ((e : ℝ) + 1) ≤ 2 * ((δ : ℝ) + 1) ^ 2 := by
     have : (e : ℝ) ≤ 2 * (δ : ℝ) ^ 2 + δ := by exact_mod_cast he
@@ -67,7 +67,7 @@ private theorem log_shift_add_log_two_le (e δ : ℕ) (he : e ≤ 2 * δ ^ 2 + �
   have h3 : Real.log 2 ≤ 1 := by have := Real.log_two_lt_d9; norm_num at this ⊢; linarith
   linarith
 
-private theorem absorb_shift_cost_into_sixth_power (δ : ℕ) {A c : ℝ} (hA : 1 ≤ A) (hc : c ≤ 2 * δ + 2) :
+private theorem pow_four_mul_add_le_pow_six_mul (δ : ℕ) {A c : ℝ} (hA : 1 ≤ A) (hc : c ≤ 2 * δ + 2) :
     ((δ : ℝ) + 2) ^ 4 * (A + c) ≤ ((δ : ℝ) + 2) ^ 6 * A := by
   have h1 : A + c ≤ ((δ : ℝ) + 2) ^ 2 * A := by
     have h0 : (0 : ℝ) ≤ δ := by positivity
@@ -84,13 +84,13 @@ private theorem ht_nonneg {K : Type} [Field K] [NumberField K] (x : K) : 0 ≤ S
 private theorem ht_zero {K : Type} [Field K] [NumberField K] : StatementData.ht (0 : K) = 0 := by
   simp [StatementData.ht, Height.logHeight₁_zero]
 
-theorem exists_model_of_integral_multiple (δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* AlgNumbers)
+theorem exists_model_with_coordinate_height_bound (δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* AlgNumbers)
     (G : MvPolynomial (Fin 2) K) (H : ℝ) (hδ : G.totalDegree ≤ δ) (hG : IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G))
     (hH : ∀ m, StatementData.ht (G.coeff m) ≤ H) (G₀ : MvPolynomial (Fin 2) (𝓞 K)) (c : K) (hc : c ≠ 0)
     (hG₀ : G₀.map (algebraMap (𝓞 K) K) = c • G) (L : ℝ) (hL : 0 ≤ L)
     (hCoeffLogHouseLe2 : ∀ toExponent2, Real.log (max 1 (house ((G₀.coeff toExponent2 : 𝓞 K) : K))) ≤ L) :
     ∃ (M : ImportedModel K δ (5 * (δ + 2) ^ 9 * (L + 1))) (Ω : Type) (_ : Field Ω) (_ : Algebra AlgNumbers Ω) (C : SaturatedFiltration Ω)
-      (y : Ω) (g : ℕ), M.ForGenericSequence i C y ∧ C.unramifiedAtInfinity ∧ 2 ≤ g ∧ Genus2 Ω g ∧
+      (y : Ω) (g : ℕ), M.ForGenericSequence i C y ∧ C.SimplePolesOfT ∧ 2 ≤ g ∧ Genus2 Ω g ∧
       ∀ P : Fin 2 → K, MvPolynomial.eval P G = 0 → ∀ j, StatementData.ht (P j) ≤ (δ + 2) ^ 6 * (H + 1) ∨
         ∃ t₀ y₀ : K, value2 (RingHom.id K) t₀ y₀ M.g = 0 ∧ StatementData.ht (P j) ≤ (δ + 2) ^ 6 * (H + 1 + StatementData.ht t₀) := by
   have hG' := hG
@@ -109,16 +109,16 @@ theorem exists_model_of_integral_multiple (δ : ℕ) (K : Type) [Field K] [Numbe
   have hMapIrred : IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i (G₀.map (algebraMap (𝓞 K) K))) := by
     rw [MvPolynomial.map_map]
     exact ⟨hIrred, Ω, inferInstance, inferInstance, x, y, gg, hx, hgen, hAevalZero, hg2, hGenus⟩
-  have hDegPos : 0 < (toIteratedPolynomial G₀).natDegree := by
-    have h := nested_natDegree_pos_of_large_height hMapIrred
-    rwa [nested_polynomial_map, natDegree_map_eq_of_injective (fun p q h => Polynomial.map_injective _ halg h)] at h
-  have hDegEq : (toIteratedPolynomial F).natDegree = (toIteratedPolynomial G₀).natDegree := by
-    rw [hFDef, nested_polynomial_map, natDegree_map_eq_of_injective hfK]
+  have hDegPos : 0 < (toBivariate4 G₀).natDegree := by
+    have h := nat_degree_as_polynomial_in_y_pos hMapIrred
+    rwa [asPolynomialInY_map, natDegree_map_eq_of_injective (fun p q h => Polynomial.map_injective _ halg h)] at h
+  have hDegEq : (toBivariate4 F).natDegree = (toBivariate4 G₀).natDegree := by
+    rw [hFDef, asPolynomialInY_map, natDegree_map_eq_of_injective hfK]
   have hTotalDegLe : G₀.totalDegree ≤ δ := by
     have h1 : (G₀.map (algebraMap (𝓞 K) K)).totalDegree = G₀.totalDegree := by
       unfold MvPolynomial.totalDegree; rw [MvPolynomial.support_map_of_injective _ halg]
     rw [← h1, hG₀]; exact (MvPolynomial.totalDegree_smul_le c G).trans hδ
-  have hDegLe : (toIteratedPolynomial G₀).natDegree ≤ δ := (nested_natDegree_le_totalDegree G₀).trans hTotalDegLe
+  have hDegLe : (toBivariate4 G₀).natDegree ≤ δ := (natDegree_asPolynomialInY_le_totalDegree G₀).trans hTotalDegLe
   have hδ1 : 1 ≤ δ := hDegPos.trans_le hDegLe
   have hHNonneg : 0 ≤ H := by
     have hz : G.coeff (Finsupp.single 0 (δ + 1)) = 0 := by
@@ -127,7 +127,7 @@ theorem exists_model_of_integral_multiple (δ : ℕ) (K : Type) [Field K] [Numbe
       omega
     have h := hH (Finsupp.single 0 (δ + 1))
     rwa [hz, ht_zero] at h
-  obtain ⟨e, he, hlead, hsep⟩ := exists_good_shift_integral_expansion G₀ i δ hTotalDegLe hIrred hDegPos
+  obtain ⟨e, he, hlead, hsep⟩ := exists_small_separable_specialization2 G₀ i δ hTotalDegLe hIrred hDegPos
   obtain ⟨C, hkSqMul, hTangent⟩ := exists_analytic_tangent_curve F x y (e : AlgNumbers) hx hgen hAevalZero hIrred
   have hxe : x - (e : Ω) ≠ 0 := by
     intro h
@@ -137,18 +137,18 @@ theorem exists_model_of_integral_multiple (δ : ℕ) (K : Type) [Field K] [Numbe
   have hTEq : C.t = (x - (e : Ω))⁻¹ := by rw [hkSqMul, map_natCast]
   have htx : (x - (e : Ω)) * C.t = 1 := by rw [hTEq]; exact mul_inv_cancel₀ hxe
   set g := scaledMonicPolynomial δ (e : 𝓞 K) G₀ with hgDef
-  have hgMonic : g.Monic := shifted_monic_monic δ _ G₀
-  have hgDeg : g.natDegree = (toIteratedPolynomial G₀).natDegree := shifted_monic_natDegree δ _ G₀
-  have hw : ∀ k, (g.coeff k).natDegree ≤ δ * (g.natDegree - k) := shifted_monic_coeff_natDegree_le _ hTotalDegLe
-  have hsize := shifted_monic_log_house_le G₀ hTotalDegLe hL hCoeffLogHouseLe2 he
+  have hgMonic : g.Monic := scaledMonicPolynomial_monic δ _ G₀
+  have hgDeg : g.natDegree = (toBivariate4 G₀).natDegree := natDegree_scaledMonicPolynomial δ _ G₀
+  have hw : ∀ k, (g.coeff k).natDegree ≤ δ * (g.natDegree - k) := natDegree_coeff_scaledMonicPolynomial_le _ hTotalDegLe
+  have hsize := log_house_coeff_transformed_polynomial_le G₀ hTotalDegLe hL hCoeffLogHouseLe2 he
   set fieldMap : K →+* Ω := (algebraMap AlgNumbers Ω).comp i with hφ
-  have hCoeffAux2 : (toIteratedPolynomial G₀).leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr (ne_zero_of_natDegree_gt hDegPos)
-  have hLeadEval : (toIteratedPolynomial G₀).leadingCoeff.eval₂ (fieldMap.comp (algebraMap (𝓞 K) K)) x =
-      aeval x ((toIteratedPolynomial G₀).leadingCoeff.map f) := by
+  have hCoeffAux2 : (toBivariate4 G₀).leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr (ne_zero_of_natDegree_gt hDegPos)
+  have hLeadEval : (toBivariate4 G₀).leadingCoeff.eval₂ (fieldMap.comp (algebraMap (𝓞 K) K)) x =
+      aeval x ((toBivariate4 G₀).leadingCoeff.map f) := by
     rw [aeval_def, eval₂_map]; rfl
-  have hLeadEvalNe : (toIteratedPolynomial G₀).leadingCoeff.eval₂ (fieldMap.comp (algebraMap (𝓞 K) K)) x ≠ 0 := by
+  have hLeadEvalNe : (toBivariate4 G₀).leadingCoeff.eval₂ (fieldMap.comp (algebraMap (𝓞 K) K)) x ≠ 0 := by
     rw [hLeadEval]; intro h; exact hx ⟨_, (Polynomial.map_ne_zero_iff hf).mpr hCoeffAux2, h⟩
-  set a : Ω := (toIteratedPolynomial G₀).leadingCoeff.eval₂ (fieldMap.comp (algebraMap (𝓞 K) K)) x * C.t ^ δ with hA6
+  set a : Ω := (toBivariate4 G₀).leadingCoeff.eval₂ (fieldMap.comp (algebraMap (𝓞 K) K)) x * C.t ^ δ with hA6
   have ha0 : a ≠ 0 := mul_ne_zero hLeadEvalNe (pow_ne_zero _ (by rw [hTEq]; exact inv_ne_zero hxe))
   have hax : a ∈ AlgNumbers⟮x⟯ := by
     refine mul_mem ?_ (pow_mem ?_ _)
@@ -159,24 +159,24 @@ theorem exists_model_of_integral_multiple (δ : ℕ) (K : Type) [Field K] [Numbe
       rw [MvPolynomial.aeval_def, hFDef, MvPolynomial.eval₂_map]; rfl
     rw [← h, hAevalZero]
   have hEvalG : value2 fieldMap C.t (a * y) g = 0 := by
-    rw [value_shifted_monic fieldMap G₀ hTotalDegLe hDegPos e x y C.t htx, hEvalZero, mul_zero]
+    rw [eval_scaledMonicPolynomial_ringOfIntegers fieldMap G₀ hTotalDegLe hDegPos e x y C.t htx, hEvalZero, mul_zero]
   have hadj : AlgNumbers⟮C.t, a * y⟯ = ⊤ := by
-    have h := adjoin_shift_inv_mul_eq_top x y a (e : AlgNumbers) hgen ha0 hax
+    have h := adjoin_inv_sub_and_mul_eq_top x y a (e : AlgNumbers) hgen ha0 hax
     rwa [← hkSqMul] at h
   have hStepError : Function.Injective (aeval C.t : AlgNumbers[X] →ₐ[AlgNumbers] Ω) := transcendental_iff_injective.mp C.transcendental
   have hcomp : (aeval C.t).toRingHom.comp (mapRingHom f) = eval₂RingHom (fieldMap.comp (algebraMap (𝓞 K) K)) C.t := by
     refine Polynomial.ringHom_ext (fun r => ?_) ?_ <;> simp [hMapDef5, hφ]
   have hp0 : (g.map (mapRingHom f)).eval₂ (aeval C.t).toRingHom (a * y) = 0 := by
     rw [eval₂_map, hcomp]; exact hEvalG
-  have hpdeg : (g.map (mapRingHom f)).natDegree = C.degree3 := by
+  have hpdeg : (g.map (mapRingHom f)).natDegree = C.coveringDegree := by
     rw [natDegree_map_eq_of_injective hfK, hgDeg, hTangent, hDegEq]
-  have hCurve := separable_of_generator_full_degree C (g.map (mapRingHom f)) (hgMonic.map _) (a * y) hp0 hpdeg hadj
+  have hCurve := separable_map_of_monic_generator_relation C (g.map (mapRingHom f)) (hgMonic.map _) (a * y) hp0 hpdeg hadj
   rw [Polynomial.map_map] at hCurve
-  obtain ⟨lambda, hPowLeLambda, h1, h2, h3⟩ := nested_growth_le_nine_iterates δ hδ1 L hL
-  obtain ⟨B, Δ, hBezout, hΔ, hDerivation2, hDeltaBounds⟩ := exists_bounded_derivative_bezout g δ (((δ : ℝ) + 2) ^ 3 * (L + 1)) lambda hgMonic
+  obtain ⟨lambda, hPowLeLambda, h1, h2, h3⟩ := model_height_bounds_nonneg_and_le δ hδ1 L hL
+  obtain ⟨B, Δ, hBezout, hΔ, hDerivation2, hDeltaBounds⟩ := exists_sized_derivative_bezout_relation g δ (((δ : ℝ) + 2) ^ 3 * (L + 1)) lambda hgMonic
     (by rw [hgDeg]; exact hDegPos) (by rw [hgDeg]; exact hDegLe) hw hsize
     ⟨Ω, inferInstance, (aeval C.t).toRingHom.comp (mapRingHom f), hStepError.comp hfK, hCurve⟩
-  obtain ⟨R, hRBound, hFiltration, hRSpec⟩ := exists_bounded_separable_power_cover Δ (2 * δ ^ 3) _ hPowLeLambda hΔ hDeltaBounds
+  obtain ⟨R, hRBound, hFiltration, hRSpec⟩ := exists_sized_separable_pow_multiple Δ (2 * δ ^ 3) _ hPowLeLambda hΔ hDeltaBounds
   have hDeltaLe : δ ≤ 2 * δ ^ 3 := by nlinarith [Nat.le_self_pow (by norm_num : 3 ≠ 0) δ]
   have hδδ' : δ * δ ≤ 2 * δ ^ 3 := by nlinarith [Nat.le_self_pow (by norm_num : 3 ≠ 0) δ]
   have hApproxBound : Sized2 g (2 * δ ^ 3) (5 * ((δ : ℝ) + 2) ^ 9 * (L + 1)) := by
@@ -185,50 +185,50 @@ theorem exists_model_of_integral_multiple (δ : ℕ) (K : Type) [Field K] [Numbe
       _ ≤ δ * δ := Nat.mul_le_mul_left _ (by rw [hgDeg]; omega)
       _ ≤ 2 * δ ^ 3 := hδδ'
   refine ⟨⟨g, B, Δ, R, hgMonic, by rw [hgDeg]; exact hDegLe, hw, hBezout, hΔ, hRBound, hFiltration,
-    ⟨hApproxBound, sized_mono hDerivation2 h2, sized_mono hDeltaBounds h2, sized_mono hRSpec h3⟩⟩,
+    ⟨hApproxBound, sized_mono_height2 hDerivation2 h2, sized_mono_height2 hDeltaBounds h2, sized_mono_height2 hRSpec h3⟩⟩,
     Ω, inferInstance, inferInstance, C, a * y, gg, ⟨hEvalG, hadj, hTangent.trans (hDegEq.trans hgDeg.symm)⟩, ?_, hg2, hGenus, ?_⟩
   ·
     intro v hv2
     have hv' : v.1 (x - algebraMap AlgNumbers Ω e) < 1 := by
       rw [hkSqMul, map_inv₀] at hv2; exact (one_lt_inv_iff₀.mp hv2).2
-    have hLeadNe : (toIteratedPolynomial F).leadingCoeff.eval (e : AlgNumbers) ≠ 0 := by
-      rw [hFDef, nested_polynomial_map, leadingCoeff_map_of_injective hfK, coe_mapRingHom, eval_natCast_map]
+    have hLeadNe : (toBivariate4 F).leadingCoeff.eval (e : AlgNumbers) ≠ 0 := by
+      rw [hFDef, asPolynomialInY_map, leadingCoeff_map_of_injective hfK, coe_mapRingHom, eval_natCast_map]
       exact (map_ne_zero_iff f hf).mpr hlead
-    have hSeparable : ((toIteratedPolynomial F).map (evalRingHom (e : AlgNumbers))).Separable := by
+    have hSeparable : ((toBivariate4 F).map (evalRingHom (e : AlgNumbers))).Separable := by
       have h := hsep.map (f := i)
       rw [Polynomial.map_map, Polynomial.map_map] at h
-      rw [hFDef, nested_polynomial_map, Polynomial.map_map]
+      rw [hFDef, asPolynomialInY_map, Polynomial.map_map]
       convert h using 2
       refine Polynomial.ringHom_ext (fun r => ?_) ?_ <;> simp [hMapDef5]
-    have h := valuation_shift_of_separable_fiber F x y (e : AlgNumbers) hgen hAevalZero hLeadNe hSeparable v hv'
+    have h := valuation_sub_eq_exp_neg_one_of_separable F x y (e : AlgNumbers) hgen hAevalZero hLeadNe hSeparable v hv'
     rw [hkSqMul, map_inv₀, h, ← WithZero.exp_neg, neg_neg]
   ·
     intro P hP j
-    have hBound := ht_coordinate_le_of_nonzero_fiber G δ H hδ hH P hP (specialization_ne_zero_of_large_height hG' (P 0)) j
+    have hBound := coordinate_height_le G δ H hδ hH P hP (as_polynomial_in_y_map_eval_ne_zero hG' (P 0)) j
     by_cases hPe : P 0 = (e : K)
     · left
       have h0 : StatementData.ht (P 0) ≤ 2 * δ + 2 := by
-        have h := ht_natCast_add_inv_le e (0 : K)
+        have h := ht_nat_cast_add_inv_le e (0 : K)
         rw [inv_zero, add_zero, ht_zero, zero_add] at h
-        rw [hPe]; linarith [log_shift_add_log_two_le e δ he]
-      exact hBound.trans (absorb_shift_cost_into_sixth_power δ (by linarith) h0)
+        rw [hPe]; linarith [log_succ_add_log_two_le e δ he]
+      exact hBound.trans (pow_four_mul_add_le_pow_six_mul δ (by linarith) h0)
     · right
       have hsub : P 0 - (e : K) ≠ 0 := sub_ne_zero.mpr hPe
-      refine ⟨(P 0 - e)⁻¹, (toIteratedPolynomial G₀).leadingCoeff.eval₂ ((RingHom.id K).comp (algebraMap (𝓞 K) K)) (P 0) *
+      refine ⟨(P 0 - e)⁻¹, (toBivariate4 G₀).leadingCoeff.eval₂ ((RingHom.id K).comp (algebraMap (𝓞 K) K)) (P 0) *
         (P 0 - e)⁻¹ ^ δ * P 1, ?_, ?_⟩
       · have hP' : ![P 0, P 1] = P := by ext k; fin_cases k <;> rfl
         have hEvalZero3 : MvPolynomial.eval₂ ((RingHom.id K).comp (algebraMap (𝓞 K) K)) ![P 0, P 1] G₀ = 0 := by
           rw [hP', RingHom.id_comp, ← MvPolynomial.eval_map, hG₀, MvPolynomial.smul_eval, hP, mul_zero]
         show value2 (RingHom.id K) _ _ g = 0
-        rw [value_shifted_monic (RingHom.id K)        G₀ hTotalDegLe hDegPos e (P 0) (P 1) _ (mul_inv_cancel₀ hsub), hEvalZero3, mul_zero]
+        rw [eval_scaledMonicPolynomial_ringOfIntegers (RingHom.id K)        G₀ hTotalDegLe hDegPos e (P 0) (P 1) _ (mul_inv_cancel₀ hsub), hEvalZero3, mul_zero]
       · have hP0 : P 0 = (e : K) + ((P 0 - e)⁻¹)⁻¹ := by rw [inv_inv]; ring
         have h0 : StatementData.ht (P 0) ≤ StatementData.ht (P 0 - e)⁻¹ + (2 * δ + 2) := by
-          have h := ht_natCast_add_inv_le e (P 0 - e)⁻¹
-          rw [← hP0] at h; linarith [log_shift_add_log_two_le e δ he]
+          have h := ht_nat_cast_add_inv_le e (P 0 - e)⁻¹
+          rw [← hP0] at h; linarith [log_succ_add_log_two_le e δ he]
         have hA : 1 ≤ H + 1 + StatementData.ht (P 0 - e)⁻¹ := by linarith [ht_nonneg (P 0 - e)⁻¹]
         calc StatementData.ht (P j) ≤ ((δ : ℝ) + 2) ^ 4 * (H + 1 + StatementData.ht (P 0)) := hBound
           _ ≤ ((δ : ℝ) + 2) ^ 4 * ((H + 1 + StatementData.ht (P 0 - e)⁻¹) + (2 * δ + 2)) :=
             mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-          _ ≤ _ := absorb_shift_cost_into_sixth_power δ hA le_rfl
+          _ ≤ _ := pow_four_mul_add_le_pow_six_mul δ hA le_rfl
 
 end ArithmeticCore.PlaneModel2

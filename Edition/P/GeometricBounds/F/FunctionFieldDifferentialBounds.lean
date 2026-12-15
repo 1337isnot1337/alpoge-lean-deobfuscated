@@ -16,12 +16,12 @@ namespace ArithmeticCore.MilnorWood2
 section
 variable (k : Type) {K : Type} [Field k] [Field K] [Algebra k K]
 
-def poleBoundedSpace (φ : K) (m : ℕ) : Submodule k K := Submodule.span k
+def polePowerSpace (φ : K) (m : ℕ) : Submodule k K := Submodule.span k
   {f | IsIntegral (Algebra.adjoin k {φ}) f ∧ IsIntegral (Algebra.adjoin k {φ⁻¹}) (f / φ ^ m)}
 
 variable (K) in
 def HasRiemannRochGenus (g : ℕ) : Prop := (∃ φ, φ ∉ (algebraMap k K).range) ∧ ∀ φ ∉ (algebraMap k K).range, Transcendental k φ ∧
-  FiniteDimensional k⟮φ⟯ K ∧ ∀ᶠ m in atTop, finrank k (poleBoundedSpace k φ m) + g = m * finrank k⟮φ⟯ K + 1
+  FiniteDimensional k⟮φ⟯ K ∧ ∀ᶠ m in atTop, finrank k (polePowerSpace k φ m) + g = m * finrank k⟮φ⟯ K + 1
 
 variable {k}
 

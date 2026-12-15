@@ -216,7 +216,7 @@ private instance instPrimcodableProofCertificate : Primcodable FactorCertificate
 private lemma primrec_cone_generators : Primrec ChartCertificate.coneGenerators :=
   (list_append.comp fst (fst.comp snd)).of_eq fun _ => rfl
 
-private lemma primrec_chart_check : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.scaledLogSize x.2.1 x.2.2 := by
+private lemma primrec_chart_check : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.bounded_coordinate_chart x.2.1 x.2.2 := by
   have curveParamPoint : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.2.1 := fst.comp (snd.comp fst)
   have normalize_permutation_endpoints : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.2.2.1 := fst.comp (snd.comp (snd.comp fst))
   have pj : Primrec fun x : ChartCertificate × ℕ × ℕ => x.1.2.2.2.1 :=
@@ -324,7 +324,7 @@ private lemma primrec_certificate_check : Primrec fun x : FactorCertificate × �
     primrec_list_all (fst.comp (snd.comp fst)) (Primrec.and.comp
       (primrec_nonzero_bounded_polynomial.comp (shiftedPoint.comp fst) (fst.comp snd))
       (primrec_variables_allowed.comp (pair (succ.comp (shiftedPoint.comp fst)) (pair (const []) (snd.comp snd))))).to₂
-  have d3 : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.2.2.1.all (·.scaledLogSize x.2.1 x.2.2) :=
+  have d3 : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.2.2.1.all (·.bounded_coordinate_chart x.2.1 x.2.2) :=
     primrec_list_all (fst.comp (snd.comp (snd.comp fst)))
       (primrec_chart_check.comp (pair snd (pair (pa.comp fst) (shiftedPoint.comp fst)))).to₂
   have twice_combined_width_bound : Primrec fun x : FactorCertificate × ℕ × ℕ => x.1.2.2.2.1.length == x.1.inverseVariableSelections.length :=

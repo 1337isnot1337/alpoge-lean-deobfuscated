@@ -93,7 +93,7 @@ theorem lift_inf_const_of_supported (hc : c ≠ 0) (le : c ≤ ϱ) (hβ : ∀ μ
   have hConeMem := fun N => (uniform_barycenter_properties _ N).2.2.2 _ (cone.1.closed_convex_nonempty cone.2) fun i _ => mem i
   have hQMemCone : Q ∈ growthMatchingClosure G 1 := cone.2.mem_of_tendsto lim (.of_forall hConeMem)
   have low : norm2 scaledBasisSum ^ 2 ≤ pairing2 (O.inducedMap Q) scaledBasisSum := by
-    have lim' : Tendsto (fun N => O.inducedMap (transferMap (fun i => shiftedPair c x (evenLinearForm (basisVector 0)) (evenLinearForm (basisVector (i + 1)))) N)) atTop
+    have lim' : Tendsto (fun N => O.inducedMap (prefixBarycenter (fun i => shiftedPair c x (evenLinearForm (basisVector 0)) (evenLinearForm (basisVector (i + 1)))) N)) atTop
         (𝓝 (O.inducedMap Q)) := tendsto_iff_dist_tendsto_zero.2 ((tendsto_iff_dist_tendsto_zero.1 lim).congr fun N =>
           (map_preserves_cone_geometry h hG O.T (hConeMem N) hQMemCone).1.symm)
     refine ge_of_tendsto' ((continuous_inner2.tendsto (O.inducedMap Q, scaledBasisSum)).comp (lim'.prodMk_nhds tendsto_const_nhds))

@@ -16,11 +16,11 @@ open NumberField
 variable {K : Type} [Field K] [NumberField K]
 
 private theorem affine_height_eq_log_height_div {m : ℕ} {x : Fin m → K} (hx : x ≠ 0) :
-    affineHeight2 x = Height.logHeight x / (Module.finrank ℚ K : ℝ) := by
-  have h : relativeLogHeight2 x = Height.mulHeight x := by
+    absoluteLogProjectiveHeight x = Height.logHeight x / (Module.finrank ℚ K : ℝ) := by
+  have h : relativeMultiplicativeHeight x = Height.mulHeight x := by
     rw [NumberField.mulHeight_eq hx]
     rfl
-  rw [affineHeight2, h, Height.logHeight_eq_log_mulHeight]
+  rw [absoluteLogProjectiveHeight, h, Height.logHeight_eq_log_mulHeight]
 
 private theorem log_height_prod_le_sum2 {m : ℕ} {ι : Type} (s : Finset ι) (y : ι → Fin m → K) :
     Height.logHeight (∏ k ∈ s, y k) ≤ ∑ k ∈ s, Height.logHeight (y k) := by
@@ -50,7 +50,7 @@ theorem affine_height_coordwise_mul_bound : AffineHeightScalingStatement := by
   intro K _ _ n a x ha
   have hd : (0 : ℝ) < Module.finrank ℚ K := by exact_mod_cast Module.finrank_pos
   have ha0 : a ≠ 0 := fun h => ha 0 (congrFun h 0)
-  have hA : 0 ≤ affineHeight2 a := by
+  have hA : 0 ≤ absoluteLogProjectiveHeight a := by
     rw [affine_height_eq_log_height_div ha0]
     exact div_nonneg (Height.logHeight_nonneg a) hd.le
   refine ⟨hA, ?_⟩
@@ -59,7 +59,7 @@ theorem affine_height_coordwise_mul_bound : AffineHeightScalingStatement := by
       funext i
       simp [hx]
     rw [e]
-    have : (0 : ℝ) ≤ n * affineHeight2 a := mul_nonneg (Nat.cast_nonneg n) hA
+    have : (0 : ℝ) ≤ n * absoluteLogProjectiveHeight a := mul_nonneg (Nat.cast_nonneg n) hA
     linarith
   have hax : (fun i => a i * x i) ≠ 0 := by
     intro h

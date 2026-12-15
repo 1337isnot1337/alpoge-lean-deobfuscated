@@ -24,7 +24,7 @@ theorem height_recursion_properties : heightRecursionProperties := by
   intro F _ _
   have h1 := one_le_one_add_log_degree F
   have h0 := log_root_discriminant_nonneg F
-  unfold heightRecursion
+  unfold parameterBound4
   refine ⟨h0, fun B B' h => by gcongr, fun B => ?_, fun B c hc => by gcongr, fun B c => ?_⟩
   · exact le_mul_of_one_le_right (Nat.cast_nonneg _) (by linarith [one_le_pow₀ (n := B) h1])
   · rcases Nat.eq_zero_or_pos c with rfl | hc

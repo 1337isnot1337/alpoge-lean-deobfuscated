@@ -114,17 +114,17 @@ private theorem finiteNorm_cons_one_hasFiniteMulSupport {m : ℕ} (y : Fin m →
   · exact (FinitePlace.hasFiniteMulSupport h0).max Function.hasFiniteMulSupport_one
 
 private theorem relative_height_cons_one_pos {m : ℕ} (y : Fin m → K) :
-    0 < relativeLogHeight2 (Fin.cons 1 y : Fin (m + 1) → K) := by
-  unfold relativeLogHeight2
+    0 < relativeMultiplicativeHeight (Fin.cons 1 y : Fin (m + 1) → K) := by
+  unfold relativeMultiplicativeHeight
   refine mul_pos (Finset.prod_pos fun w _ => pow_pos ?_ _) ?_
   · exact lt_of_lt_of_le zero_lt_one (one_le_infiniteNorm_cons_one w y)
   · exact lt_of_lt_of_le zero_lt_one (one_le_finprod fun v => one_le_finiteNorm_cons_one v y)
 
 private theorem relative_height_int_linear_comb_le {n : ℕ} (α : Fin n → K) {x : Fin n → ℤ} (hx : x ≠ 0) :
-    relativeLogHeight2 (Fin.cons 1 ![∑ i, α i * (x i : K)] : Fin (1 + 1) → K) ≤
-      ((n : ℝ) * intSupNorm x) ^ Module.finrank ℚ K * relativeLogHeight2 (Fin.cons 1 α : Fin (n + 1) → K) := by
+    relativeMultiplicativeHeight (Fin.cons 1 ![∑ i, α i * (x i : K)] : Fin (1 + 1) → K) ≤
+      ((n : ℝ) * intSupNorm x) ^ Module.finrank ℚ K * relativeMultiplicativeHeight (Fin.cons 1 α : Fin (n + 1) → K) := by
   have hc : 0 ≤ (n : ℝ) * intSupNorm x := zero_le_one.trans (one_le_dim_mul_int_sup_norm hx)
-  unfold relativeLogHeight2
+  unfold relativeMultiplicativeHeight
   have hSup4 : (∏ w : InfinitePlace K,
       infiniteNorm2 w (Fin.cons 1 ![∑ i, α i * (x i : K)] : Fin (1 + 1) → K) ^ w.mult) ≤
       ((n : ℝ) * intSupNorm x) ^ Module.finrank ℚ K *
@@ -158,13 +158,13 @@ theorem form_height_int_linear_comb_le : IntegerLinearFormHeightBound := by
   have hc : (0 : ℝ) < n * intSupNorm x := zero_lt_one.trans_le (one_le_dim_mul_int_sup_norm hx)
   have hA := relative_height_cons_one_pos (K := F) α
   have hB := relative_height_cons_one_pos (K := F) ![∑ i, α i * (x i : F)]
-  unfold formHeight2 affineHeight2
+  unfold formHeight2 absoluteLogProjectiveHeight
   rw [div_add' _ _ _ hd.ne', div_le_div_iff_of_pos_right hd]
-  calc Real.log (relativeLogHeight2 (Fin.cons 1 ![∑ i, α i * (x i : F)] : Fin (1 + 1) → F))
+  calc Real.log (relativeMultiplicativeHeight (Fin.cons 1 ![∑ i, α i * (x i : F)] : Fin (1 + 1) → F))
       ≤ Real.log (((n : ℝ) * intSupNorm x) ^ Module.finrank ℚ F *
-          relativeLogHeight2 (Fin.cons 1 α : Fin (n + 1) → F)) :=
+          relativeMultiplicativeHeight (Fin.cons 1 α : Fin (n + 1) → F)) :=
         Real.log_le_log hB (relative_height_int_linear_comb_le α hx)
-    _ = Real.log (relativeLogHeight2 (Fin.cons 1 α : Fin (n + 1) → F)) +
+    _ = Real.log (relativeMultiplicativeHeight (Fin.cons 1 α : Fin (n + 1) → F)) +
           Real.log ((n : ℝ) * intSupNorm x) * Module.finrank ℚ F := by
         rw [Real.log_mul (pow_ne_zero _ hc.ne') hA.ne', Real.log_pow]
         ring

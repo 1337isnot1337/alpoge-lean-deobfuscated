@@ -101,7 +101,7 @@ theorem isShearCompatible_smul (hu : IsShearCompatible d g β u) (c : ℝ≥0) :
   rw [signedCoordinateSum_smul, ← smul_box, smul_comm, fix σ hσ]
 
 theorem isShearCompatible_frobeniusLift {z : ℕ → W.M.F} {N : ℕ} (off : ∀ i, AvoidsOddCoordinates p j (z i)) (hz : ∀ i ≤ N, IsShearCompatible d g β (z i)) :
-    IsShearCompatible d g β (transferMap z N) := by
+    IsShearCompatible d g β (prefixBarycenter z N) := by
   have mem := fun (z : ℕ → W.M.F) {𝒦} (h : IsBoxCone 𝒦 ∧ IsClosed 𝒦) => (uniform_barycenter_properties z N).2.2.2 𝒦 (h.1.closed_convex_nonempty h.2)
   obtain ⟨I, on, hI⟩ := exists_common_support_avoiding_odd (s := Finset.Iic N) fun i _ => off i
   refine isShearCompatible_iff.2 ⟨⟨I, mem z (supported_on_closed_subcone I) fun i hi => on i (Finset.mem_Iic.2 hi), hI⟩,

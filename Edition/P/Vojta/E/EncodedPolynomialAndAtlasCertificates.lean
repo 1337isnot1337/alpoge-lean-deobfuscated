@@ -34,7 +34,7 @@ abbrev ChartCertificate : Type := List ℕ × List ℕ × List SearchProcedure2 
 namespace ChartCertificate
 variable (C : ChartCertificate)
 def coneGenerators : List ℕ := C.1 ++ C.2.1
-def scaledLogSize (a N : ℕ) : Bool := C.1.length + a == N && C.2.2.1.length == C.2.1.length &&
+def bounded_coordinate_chart (a N : ℕ) : Bool := C.1.length + a == N && C.2.2.1.length == C.2.1.length &&
   C.2.2.2.1.length == C.2.1.length && C.2.2.2.2.length == N + 1 && C.coneGenerators.all (fun i => N < i && C.coneGenerators.count i == 1) &&
   C.2.2.1.all (SearchProcedure2.usesAllowedVariables a C.coneGenerators) && C.2.2.2.1.all (fun c => c.all (SearchProcedure2.usesAllowedVariables a C.coneGenerators)) &&
   C.2.2.2.2.all fun t => C.coneGenerators.contains t.1 && C.coneGenerators.contains t.2.1 && C.coneGenerators.contains t.2.2
@@ -52,7 +52,7 @@ def equations (N : ℕ) : List SearchProcedure2 := P.1 :: P.2.1.zipIdx.map fun d
 def inverseVariableSelections : List (List ℕ) := (P.2.2.1.map fun C => C.coneGenerators.map (· + 1)).sections
 def constraints : List SearchProcedure2 := P.2.2.1.flatMap ChartCertificate.constraints ++ P.2.2.2.1.map fun c => c.1.sub2 c.2
 def check (a N : ℕ) : Bool := P.1.usesAllowedVariables (N + 1) [] && P.2.1.all (fun d => d.1.isNonzeroBelow N && d.2.usesAllowedVariables (N + 1) []) &&
-  P.2.2.1.all (·.scaledLogSize a N) && P.2.2.2.1.length == P.inverseVariableSelections.length &&
+  P.2.2.1.all (·.bounded_coordinate_chart a N) && P.2.2.2.1.length == P.inverseVariableSelections.length &&
   (P.2.2.2.1.zip P.inverseVariableSelections).all (fun c => c.1.1.isNonzeroBelow a && c.1.2.usesAllowedVariables a c.2 && c.1.2.all fun m => m.2.any (a ≤ ·)) &&
   P.2.2.2.2.length == P.constraints.length && (P.2.2.2.2.zip P.constraints).all fun q =>
     q.1.1.isNonzeroBelow N && ((q.1.1.mul q.2).sub2 (SearchProcedure2.dotProduct2 q.1.2 (P.equations N))).isZero2

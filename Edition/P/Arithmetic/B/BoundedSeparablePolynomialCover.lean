@@ -14,7 +14,7 @@ open NumberField Polynomial IntermediateField Module D
 
 variable {K : Type} [Field K] [NumberField K]
 
-private theorem norm_leading_mul_root_le {p : ℂ[X]} {n : ℕ} {H : ℝ} (hH : 0 ≤ H)
+private theorem norm_leading_coeff_mul_root_le3 {p : ℂ[X]} {n : ℕ} {H : ℝ} (hH : 0 ≤ H)
     (hn : p.natDegree ≤ n) (hc : ∀ i, ‖p.coeff i‖ ≤ H) {b : ℂ} (hb : p.eval b = 0) :
     ‖p.leadingCoeff * b‖ ≤ (n + 1) * H := by
   have hn1 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
@@ -51,7 +51,7 @@ private theorem norm_leading_mul_root_le {p : ℂ[X]} {n : ℕ} {H : ℝ} (hH : 
     nlinarith
 
 omit [NumberField K] in
-private theorem isIntegral_leadingCoeff_mul_root (φ : 𝓞 K →+* ℂ) (Δ : (𝓞 K)[X]) {b : ℂ}
+private theorem is_integral_map_leading_coeff_mul_root (φ : 𝓞 K →+* ℂ) (Δ : (𝓞 K)[X]) {b : ℂ}
     (hb : (Δ.map φ).eval b = 0) : IsIntegral ℤ (φ Δ.leadingCoeff * b) := by
   let _ : Algebra (𝓞 K) ℂ := φ.toAlgebra
   have h : aeval b Δ = 0 := by rwa [aeval_def, eval₂_eq_eval_map]
@@ -59,12 +59,12 @@ private theorem isIntegral_leadingCoeff_mul_root (φ : 𝓞 K →+* ℂ) (Δ : (
   rw [Algebra.smul_def] at h2
   exact isIntegral_trans _ h2
 
-private theorem multiset_prod_le_pow_card {s : Multiset ℂ} {f : ℂ → ℝ} {B : ℝ} (h0 : ∀ x ∈ s, 0 ≤ f x)
+private theorem multiset_prod_map_le_pow_card {s : Multiset ℂ} {f : ℂ → ℝ} {B : ℝ} (h0 : ∀ x ∈ s, 0 ≤ f x)
     (h : ∀ x ∈ s, f x ≤ B) : (s.map f).prod ≤ B ^ Multiset.card s := by
   calc (s.map f).prod ≤ (s.map fun _ => B).prod := Multiset.prod_map_le_prod_map₀ _ _ h0 h
     _ = B ^ Multiset.card s := by rw [Multiset.map_const', Multiset.prod_replicate]
 
-theorem exists_bounded_separable_power_cover (Δ : (𝓞 K)[X]) (n : ℕ) (Λ : ℝ) (hΛ : 0 ≤ Λ) (hΔ : Δ ≠ 0) (hAtomCount2 : Sized2 (C Δ) n Λ) :
+theorem exists_sized_separable_pow_multiple (Δ : (𝓞 K)[X]) (n : ℕ) (Λ : ℝ) (hΛ : 0 ≤ Λ) (hΔ : Δ ≠ 0) (hAtomCount2 : Sized2 (C Δ) n Λ) :
     ∃ R : (𝓞 K)[X], (R.map (algebraMap (𝓞 K) K)).Separable ∧
       (∃ k, Δ.map (algebraMap (𝓞 K) K) ∣ R.map (algebraMap (𝓞 K) K) ^ k) ∧
       Sized2 (C R) n (n * (Λ + Real.log (4 * n + 4))) := by
@@ -120,7 +120,7 @@ theorem exists_bounded_separable_power_cover (Δ : (𝓞 K)[X]) (n : ℕ) (Λ : 
       refine Subsemiring.multiset_prod_mem _ _ fun f hf => ?_
       obtain ⟨b, hb, rfl⟩ := Multiset.mem_map.mp hf
       have hab : IsIntegral ℤ (σ c * b) :=
-        isIntegral_leadingCoeff_mul_root (σ.comp (algebraMap (𝓞 K) K)) Δ (hroots b hb)
+        is_integral_map_leading_coeff_mul_root (σ.comp (algebraMap (𝓞 K) K)) Δ (hroots b hb)
       exact (mem_lifts _).mpr ⟨C ⟨_, ha⟩ * X - C ⟨_, hab⟩, by simp⟩
     obtain ⟨x, hx⟩ := (lifts_iff_coeff_lifts _).mp hmem j
     have hσ : IsIntegral ℤ (σ (scaledQ.coeff j)) := by
@@ -144,7 +144,7 @@ theorem exists_bounded_separable_power_cover (Δ : (𝓞 K)[X]) (n : ℕ) (Λ : 
       exact ((canonicalEmbedding.norm_le_iff _ _).mp le_rfl σ).trans (hCoeffHouseLeExp i)
     have hRootMaxNormLe : ∀ b ∈ (Q.map σ).roots, max ‖σ c‖ ‖-(σ c * b)‖ ≤ (n + 1) * Real.exp Λ := by
       intro b hb
-      have h1 := norm_leading_mul_root_le (Real.exp_pos Λ).le
+      have h1 := norm_leading_coeff_mul_root_le3 (Real.exp_pos Λ).le
         ((natDegree_map_eq_of_injective hPhiInjective _).le.trans hDeltaDegreeAndLogBound.1) hMapCoeffNormLe (hroots b hb)
       rw [leadingCoeff_map_of_injective hPhiInjective] at h1
       have h2 : ‖σ c‖ ≤ Real.exp Λ := by
@@ -160,7 +160,7 @@ theorem exists_bounded_separable_power_cover (Δ : (𝓞 K)[X]) (n : ℕ) (Λ : 
       have hcard : Multiset.card (Q.map σ).roots = r := by
         rw [IsAlgClosed.card_roots_eq_natDegree, natDegree_map]
       rw [← hcard]
-      refine multiset_prod_le_pow_card (fun b _ => mahlerMeasure_nonneg _) fun b hb => ?_
+      refine multiset_prod_map_le_pow_card (fun b _ => mahlerMeasure_nonneg _) fun b hb => ?_
       simp only [Function.comp_apply, sub_eq_add_neg, ← C_neg]
       rw [mahlerMeasure_C_mul_X_add_C hSigmaCNeZero]
       exact hRootMaxNormLe b hb

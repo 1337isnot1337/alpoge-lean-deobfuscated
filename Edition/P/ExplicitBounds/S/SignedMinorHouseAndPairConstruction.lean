@@ -77,14 +77,14 @@ theorem minor_pair_data_of_auxiliary_bounds (hMN : CofactorsProportionalToNormal
   have hCoeEqX : ∀ j, ((signedMaximalMinor y j : 𝓞 F) : F) = X j := fun j => by rw [hcoe, hX]
   have hXEqSmul : X = μ • ξ := funext fun j => by simp [hCoordScale j]
   have hXNeZero : X ≠ 0 := by rw [hXEqSmul]; exact smul_ne_zero hμ hξ
-  have hHeightXEq : affineHeight2 X = affineHeight2 ξ := by rw [hXEqSmul]; exact hHeightSmul F N ξ μ hμ
+  have hHeightXEq : absoluteLogProjectiveHeight X = absoluteLogProjectiveHeight ξ := by rw [hXEqSmul]; exact hHeightSmul F N ξ μ hμ
   obtain ⟨j₁, j₂, hj, hX1, hPairProp⟩ := hPairSelection N F hN X hXNeZero
   have hResNeZero : signedMaximalMinor y j₁ ≠ 0 := fun h => hX1 (by simpa [h] using (hCoeEqX j₁).symm)
   obtain ⟨a, cc, g, s₀, t₀, M₀, haBound, hJ, hMBound, hFactorRelation, hr1, hRelSecond, hBezout, hcc, hPolyWitness, hg, hnorm⟩ :=
     hP d F hd (signedMaximalMinor y j₁) (signedMaximalMinor y j₂) hResNeZero
   have hPairVecEq : (![((signedMaximalMinor y j₁ : 𝓞 F) : F), ((signedMaximalMinor y j₂ : 𝓞 F) : F)] : Fin 2 → F) = ![X j₁, X j₂] := by
     rw [hCoeEqX, hCoeEqX]
-  obtain ⟨H, hH⟩ : ∃ H, H = affineHeight2 (![X j₁, X j₂] : Fin 2 → F) := ⟨_, rfl⟩
+  obtain ⟨H, hH⟩ : ∃ H, H = absoluteLogProjectiveHeight (![X j₁, X j₂] : Fin 2 → F) := ⟨_, rfl⟩
   rw [hPairVecEq, ← hH] at hPolyWitness hnorm
   rw [← hH] at hPairProp
   obtain ⟨S, hS⟩ : ∃ S, S = discLogBound F d := ⟨_, rfl⟩

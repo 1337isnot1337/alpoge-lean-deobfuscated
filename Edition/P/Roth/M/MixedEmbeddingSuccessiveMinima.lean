@@ -45,24 +45,24 @@ private theorem placeCoord_mixedEmbeddingCoords (w : InfinitePlace K) (k : Fin n
       LinearMap.mulRight_apply, ContinuousLinearMap.coe_coe, Complex.ofRealCLM_apply]
     exact Complex.re_add_im _
 
-private def coordLinearMap2 (A : Scheme2 K n) : (index K × Fin n → ℝ) →ₗ[ℝ] (index K × Fin n → ℝ) :=
+private def coordLinearMap2 (A : LocalFormMatrices K n) : (index K × Fin n → ℝ) →ₗ[ℝ] (index K × Fin n → ℝ) :=
   LinearMap.pi fun p => complexCoordProj p.1 ∘ₗ ∑ k,
     LinearMap.mulLeft ℝ ((indexPlace p.1).embedding (A.inf (indexPlace p.1) p.2 k)) ∘ₗ
       placeCoord (indexPlace p.1) k
 
-private theorem coordLinearMap_apply2 (A : Scheme2 K n) (y : index K × Fin n → ℝ) (p : index K × Fin n) :
+private theorem coordLinearMap_apply2 (A : LocalFormMatrices K n) (y : index K × Fin n → ℝ) (p : index K × Fin n) :
     coordLinearMap2 A y p = complexCoordProj p.1 (∑ k, (indexPlace p.1).embedding (A.inf (indexPlace p.1) p.2 k) *
       placeCoord (indexPlace p.1) k y) := by
   simp [coordLinearMap2, LinearMap.sum_apply]
 
-private theorem coordMap_mixedEmbeddingCoords (A : Scheme2 K n) (z : Fin n → K) (p : index K × Fin n) :
+private theorem coordMap_mixedEmbeddingCoords (A : LocalFormMatrices K n) (z : Fin n → K) (p : index K × Fin n) :
     coordLinearMap2 A (mixedEmbeddingCoords K n z) p =
       complexCoordProj p.1 ((indexPlace p.1).embedding ((A.inf (indexPlace p.1) *ᵥ z) p.2)) := by
   rw [coordLinearMap_apply2]
   congr 1
   simp only [placeCoord_mixedEmbeddingCoords, Matrix.mulVec, dotProduct, map_sum, map_mul]
 
-private theorem coordMap_injective (A : Scheme2 K n) (hA : ∀ w, (A.inf w).det ≠ 0) :
+private theorem coordMap_injective (A : LocalFormMatrices K n) (hA : ∀ w, (A.inf w).det ≠ 0) :
     Function.Injective (coordLinearMap2 A) := by
   refine (injective_iff_map_eq_zero (coordLinearMap2 A)).2 fun y hy => ?_
   have hζ : ∀ w : InfinitePlace K, ∀ k, placeCoord w k y = 0 := by
@@ -107,7 +107,7 @@ private theorem coordMap_injective (A : Scheme2 K n) (hA : ∀ w, (A.inf w).det 
     simp at hRe hIm
     fin_cases i <;> simp_all
 
-private theorem abs_coordMatrix_entry_le (A : Scheme2 K n) {h₁ : ℝ}
+private theorem abs_coordMatrix_entry_le (A : LocalFormMatrices K n) {h₁ : ℝ}
     (hh : ∀ w i j, house (A.inf w i j) ≤ Real.exp h₁) (p q : index K × Fin n) :
     |LinearMap.toMatrix' (coordLinearMap2 A) p q| ≤ 2 * n * Real.exp h₁ := by
   rw [LinearMap.toMatrix'_apply, coordLinearMap_apply2]
@@ -148,7 +148,7 @@ private theorem abs_coordMatrix_entry_le (A : Scheme2 K n) {h₁ : ℝ}
         rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
 
-private theorem det_coordMatrix_ne_zero (A : Scheme2 K n) (hA : ∀ w, (A.inf w).det ≠ 0) :
+private theorem det_coordMatrix_ne_zero (A : LocalFormMatrices K n) (hA : ∀ w, (A.inf w).det ≠ 0) :
     (LinearMap.toMatrix' (coordLinearMap2 A)).det ≠ 0 := by
   have hinj : Function.Injective (LinearMap.toMatrix' (coordLinearMap2 A)).mulVec := by
     intro y y' h
@@ -156,7 +156,7 @@ private theorem det_coordMatrix_ne_zero (A : Scheme2 K n) (hA : ∀ w, (A.inf w)
     simpa [LinearMap.toMatrix'_mulVec] using h
   exact ((isUnit_iff_isUnit_det _).mp (mulVec_injective_iff_isUnit.mp hinj)).ne_zero
 
-private theorem abs_det_coordMatrix_le (A : Scheme2 K n) {h₁ : ℝ}
+private theorem abs_det_coordMatrix_le (A : LocalFormMatrices K n) {h₁ : ℝ}
     (hh : ∀ w i j, house (A.inf w i j) ≤ Real.exp h₁) :
     |(LinearMap.toMatrix' (coordLinearMap2 A)).det| ≤
       (Fintype.card (index K × Fin n)).factorial *
@@ -175,11 +175,11 @@ private theorem card_index_eq_finrank : Fintype.card (index K) = Module.finrank 
   rw [← Module.finrank_eq_card_basis (mixedEmbedding.stdBasis K),
     NumberField.mixedEmbedding.finrank (K := K)]
 
-private def scaledPlaceMatrix (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (w : InfinitePlace K) :
+private def scaledPlaceMatrix (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) (w : InfinitePlace K) :
     Matrix (Fin n) (Fin n) ℂ :=
   Matrix.of fun i j => (Real.exp (-b w i) : ℂ) * w.embedding (A.inf w i j)
 
-private theorem norm_scaledPlaceMatrix_mulVec (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ)
+private theorem norm_scaledPlaceMatrix_mulVec (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ)
     (w : InfinitePlace K) (z : Fin n → K) (j : Fin n) :
     ‖(scaledPlaceMatrix A b w *ᵥ fun l => w.embedding (z l)) j‖ =
       Real.exp (-b w j) * w ((A.inf w *ᵥ z) j) := by
@@ -190,13 +190,13 @@ private theorem norm_scaledPlaceMatrix_mulVec (A : Scheme2 K n) (b : InfinitePla
   rw [h, norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le,
     InfinitePlace.norm_embedding_eq]
 
-private def placePermutation (hP : PermutedCoordinateBound2) (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ)
+private def placePermutation (hP : PermutedCoordinateBound2) (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ)
     (x : Fin n → Fin n → K) (w : InfinitePlace K) : Equiv.Perm (Fin n) :=
   Classical.choose (hP n (scaledPlaceMatrix A b w) fun i j => w.embedding (x i j))
 
-private theorem no_small_nonzero_lattice_point (hP : PermutedCoordinateBound2) (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
+private theorem no_small_nonzero_lattice_point (hP : PermutedCoordinateBound2) (A : LocalFormMatrices K n) (a : FinitePlace K → Fin n → ℕ)
     (b : InfinitePlace K → Fin n → ℝ) (x : Fin n → Fin n → K) (lam : Fin n → ℝ)
-    (hS : successiveMinima A a b x lam) (z : Fin n → K) (hz : z ∈ localShiftPoint A a) (hZNeZero4 : z ≠ 0)
+    (hS : successiveMinima A a b x lam) (z : Fin n → K) (hz : z ∈ locallyAdmissibleVectors A a) (hZNeZero4 : z ≠ 0)
     (hEq21 : ∀ w i, Real.exp (-b w (placePermutation hP A b x w i)) *
       w ((A.inf w *ᵥ z) (placePermutation hP A b x w i)) < lam i / (n * 2 ^ n)) : False := by
   obtain ⟨hli, hk⟩ := hS
@@ -219,17 +219,17 @@ private theorem no_small_nonzero_lattice_point (hP : PermutedCoordinateBound2) (
     by_contra h
     exact absurd (t.support.le_max' i (Finsupp.mem_support_iff.2 h)) (not_le.2 hi)
   have hMemIff : ∀ (y : Fin n → K) (k : ℕ),
-      y ∈ transformedFamily x k ↔ ↑(basisOfIndep.repr y).support ⊆ {j : Fin n | j.val < k} := by
+      y ∈ spanFirstVectors x k ↔ ↑(basisOfIndep.repr y).support ⊆ {j : Fin n | j.val < k} := by
     intro y k
-    rw [transformedFamily, ← hbx, Module.Basis.mem_span_image]
-  have hZNotMem : z ∉ transformedFamily x m.val := by
+    rw [spanFirstVectors, ← hbx, Module.Basis.mem_span_image]
+  have hZNotMem : z ∉ spanFirstVectors x m.val := by
     rw [hMemIff]
     intro h
     have h' : m.val < m.val := h (Finsupp.mem_support_iff.2 htm)
     exact lt_irrefl _ h'
   have hmono : ∀ i j : Fin n, i ≤ j → lam i ≤ lam j := by
     intro i j hij
-    have hxj : x j ∉ transformedFamily x i.val := by
+    have hxj : x j ∉ spanFirstVectors x i.val := by
       rw [hMemIff, ← hbx, basisOfIndep.repr_self, Finsupp.support_single_ne_zero _ one_ne_zero]
       simpa using not_lt.2 hij
     calc lam i ≤ weightedArchimedeanSup A b (x j) := (hk i).2.2 (x j) (hk j).1 hxj
@@ -299,16 +299,16 @@ private theorem no_small_nonzero_lattice_point (hP : PermutedCoordinateBound2) (
     exact hExpBound w₀ j₀
   exact absurd ((hk m).2.2 z hz hZNotMem) (not_le.2 hBoundLtLam)
 
-private def scaledCoordMatrix (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) :
+private def scaledCoordMatrix (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) :
     Matrix (index K × Fin n) (index K × Fin n) ℝ :=
   diagonal (fun p => Real.exp (-b (indexPlace p.1) p.2)) * LinearMap.toMatrix' (coordLinearMap2 A)
 
-private theorem scaledCoordMatrix_mulVec_apply (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ)
+private theorem scaledCoordMatrix_mulVec_apply (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ)
     (y : index K × Fin n → ℝ) (p : index K × Fin n) :
     (scaledCoordMatrix A b *ᵥ y) p = Real.exp (-b (indexPlace p.1) p.2) * coordLinearMap2 A y p := by
   rw [scaledCoordMatrix, ← Matrix.mulVec_mulVec, Matrix.mulVec_diagonal, LinearMap.toMatrix'_mulVec]
 
-private theorem abs_det_scaledCoordMatrix (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) :
+private theorem abs_det_scaledCoordMatrix (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) :
     |(scaledCoordMatrix A b).det| = Real.exp (-∑ w : InfinitePlace K, (w.mult : ℝ) * ∑ j, b w j) *
       |(LinearMap.toMatrix' (coordLinearMap2 A)).det| := by
   rw [scaledCoordMatrix, det_mul, det_diagonal, abs_mul, ← Real.exp_sum,
@@ -317,7 +317,7 @@ private theorem abs_det_scaledCoordMatrix (A : Scheme2 K n) (b : InfinitePlace K
   rw [← sum_index_eq_sum_mult (fun w => ∑ j, b w j)]
   simp only [sum_neg_distrib]
 
-private theorem scaled_place_lt_of_coord_lt (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
+private theorem scaled_place_lt_of_coord_lt (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
     (ρ : index K × Fin n → ℝ) (hEq21 : ∀ p, |(scaledCoordMatrix A b *ᵥ mixedEmbeddingCoords K n z) p| < ρ p)
     (w : InfinitePlace K) (j : Fin n) (c : ℝ) (hc : ∀ τ, indexPlace τ = w → ρ (τ, j) ≤ c) :
     Real.exp (-b w j) * w ((A.inf w *ᵥ z) j) < 2 * c := by
@@ -351,7 +351,7 @@ private theorem scaled_place_lt_of_coord_lt (A : Scheme2 K n) (b : InfinitePlace
     have := mul_le_mul_of_nonneg_left hn he.le
     linarith
 
-theorem successiveMinima_pos (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
+theorem successiveMinima_pos (A : LocalFormMatrices K n) (a : FinitePlace K → Fin n → ℕ)
     (b : InfinitePlace K → Fin n → ℝ) (x : Fin n → Fin n → K) (lam : Fin n → ℝ)
     (hS : successiveMinima A a b x lam) (hA : ∀ w, (A.inf w).det ≠ 0) (i : Fin n) : 0 < lam i := by
   obtain ⟨hli, hk⟩ := hS
@@ -363,7 +363,7 @@ theorem successiveMinima_pos (A : Scheme2 K n) (a : FinitePlace K → Fin n → 
   rw [(hk i).2.1]
   exact lt_of_lt_of_le (mul_pos (Real.exp_pos _) hpos) (weighted_coordinate_le_archimedean_sup A b (x i) w j)
 
-theorem successive_minima_product_le (hP : PermutedCoordinateBound2) (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
+theorem successive_minima_product_le (hP : PermutedCoordinateBound2) (A : LocalFormMatrices K n) (a : FinitePlace K → Fin n → ℕ)
     (b : InfinitePlace K → Fin n → ℝ) (x : Fin n → Fin n → K) (lam : Fin n → ℝ)
     (hS : successiveMinima A a b x lam) (hA : ∀ w, (A.inf w).det ≠ 0)
     (hT : ∀ v ∈ A.T, ∀ i j, IsIntegral ℤ (A.fin v i j)) {h₁ : ℝ}

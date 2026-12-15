@@ -47,7 +47,7 @@ def FiltrationConfiguration (O : GrowthActionCompatibility D η l G) (g : Linear
   w.1 ≠ 0 ∧ EventuallyMatchesGrowth G g (Finsupp.single 0 (w.2.1 : ℝ) + Finsupp.single 1 (w.2.2 : ℝ)) u ∧
     O.inducedMap u = O.Z.F γ w.1 ⊞₂ w.2.2 • O.G' (survives g 1) ⊞₂ w.2.1 • O.G' (survives g 0)
 
-def planeCurveHeightBound (g : LinearGroup p j) : Prop := DigitPartitions.SubFamily g {0, 1} = DigitPartitions.SubFamily 1 {0, 1}
+def preservesFirstTwoSpan (g : LinearGroup p j) : Prop := DigitPartitions.SubFamily g {0, 1} = DigitPartitions.SubFamily 1 {0, 1}
 
 variable {O : GrowthActionCompatibility D η l G} (h : PrimeCoordinates.Orthogonal2 p η l) (hG : Good D η l j G) {c : ℝ≥0} {γ : ℝ → ℝ≥0} {q : LevelFunction W (j + 1)}
   {g : LinearGroup p j}
@@ -60,13 +60,13 @@ theorem cycleLabelStep_second (hq : O.Lift c γ q) (g : LinearGroup p j) : Filtr
   ⟨SignedCoordinate.reduce_basis_image_ne_zero g 1, by simpa using hq.single_coordinate_condition h hG g 1, by
     rw [hq.map_eval_of_reduction_ne_zero h hG (SignedCoordinate.reduce_basis_image_ne_zero g 1), MetricCone.zero_smul2, box_zero, box_comm]⟩
 
-theorem pair_term_eq_of_same_subfamily (hg : planeCurveHeightBound g) : V' O g = V' O 1 := by
+theorem pair_term_eq_of_same_subfamily (hg : preservesFirstTwoSpan g) : V' O g = V' O 1 := by
   rw [V', V', DigitPartitions.generator_pair_eq_graph O h hG g zero_ne_one, DigitPartitions.generator_pair_eq_graph O h hG 1 zero_ne_one, generatorSum_eq_of_span_eq h hG g 1 _ _ hg]
-theorem matches_two_weights_iff_standard (hg : planeCurveHeightBound g) {u : W.M.F} : EventuallyMatchesGrowth G g (twoCoordinateWeight c) u ↔ EventuallyMatchesGrowth G 1 (twoCoordinateWeight c) u := by
+theorem matches_two_weights_iff_standard (hg : preservesFirstTwoSpan g) {u : W.M.F} : EventuallyMatchesGrowth G g (twoCoordinateWeight c) u ↔ EventuallyMatchesGrowth G 1 (twoCoordinateWeight c) u := by
   rw [twoCoordinateWeight, ← DigitPartitions.indicatorWeight_pair zero_ne_one]
   exact ⟨DigitPartitions.matches_growth_of_subFamily_eq h hG hg, DigitPartitions.matches_growth_of_subFamily_eq h hG hg.symm⟩
 
-theorem cycleLabelStep_shifted (hq : O.Lift c γ q) (hg : planeCurveHeightBound g) (s) :
+theorem cycleLabelStep_shifted (hq : O.Lift c γ q) (hg : preservesFirstTwoSpan g) (s) :
     FiltrationConfiguration O g γ (standardPencil j s, c, c) (scaledShiftFamily q (fun E => c • G.up (j + 1) E) 1 s) := by
   obtain ⟨mem, inducedMap⟩ := single_lift_shift_growth_and_image h hG hq 1 s
   have d := generator_pencil_ne_zero (1 : LinearGroup p j) s
@@ -86,7 +86,7 @@ theorem pencilSupportLimit_eq_ratIndicator (s : OnePoint (ZMod p)) : pencilSuppo
   · simp [representativeOrZero, primeFieldProjectiveEmbedding_one]
   · exact (ite_eq_right (OnePoint.infty_ne_coe _)).trans (ite_eq_right (OnePoint.infty_ne_coe _))
 
-theorem saturated_of_lift_base (hγ : isAdmissibleWeight p γ) (hg : planeCurveHeightBound g) {a₀ a₁ a₂ b₀ b₁ b₂ e : ℝ≥0} {u₀ u₁ secondVolume : W.M.F}
+theorem saturated_of_lift_base (hγ : isAdmissibleWeight p γ) (hg : preservesFirstTwoSpan g) {a₀ a₁ a₂ b₀ b₁ b₂ e : ℝ≥0} {u₀ u₁ secondVolume : W.M.F}
     (h₀ : FiltrationConfiguration O g γ (standardPencil j (0 : ZMod p), a₀, b₀) u₀) (h₁ : FiltrationConfiguration O g γ (standardPencil j (1 : ZMod p), a₁, b₁) u₁)
     (h₂ : FiltrationConfiguration O g γ (standardPencil j OnePoint.infty, a₂, b₂) secondVolume) (ha : a₀ + a₁ + a₂ = e) (hb : b₀ + b₁ + b₂ = e)
     {s : OnePoint (PrimeFieldClosure p)} (hs : s ∉ threePoints p ∨ ∃ t, embed2 p t = s) :

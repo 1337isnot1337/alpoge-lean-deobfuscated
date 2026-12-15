@@ -17,31 +17,31 @@ private lemma valuation_eval2_le_one {Ω R : Type} [Field Ω] [CommSemiring R] (
   rw [v.map_mul, v.map_pow]
   exact mul_le_one' (hf _) (pow_le_one' hx n)
 
-private lemma valuation_algebraMap_le_one {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (v : IndexSet Ω) (a : AlgNumbers) :
+private lemma valuation_algebra_map_le_one9 {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (v : FunctionFieldPlace Ω) (a : AlgNumbers) :
     v.1 (algebraMap AlgNumbers Ω a) ≤ 1 := by
   rcases eq_or_ne a 0 with rfl | ha
   · simp
   · exact (v.2.2 a ha).le
 
 private lemma valuation_value_le_one {K : Type} [Field K] [NumberField K] {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω]
-    (v : IndexSet Ω) (i : K →+* AlgNumbers) {t y : Ω} (ht : v.1 t ≤ 1) (hy : v.1 y ≤ 1) (P : (𝓞 K)[X][X]) :
+    (v : FunctionFieldPlace Ω) (i : K →+* AlgNumbers) {t y : Ω} (ht : v.1 t ≤ 1) (hy : v.1 y ≤ 1) (P : (𝓞 K)[X][X]) :
     v.1 (value2 ((algebraMap AlgNumbers Ω).comp i) t y P) ≤ 1 :=
   valuation_eval2_le_one v.1 _ (fun p => valuation_eval2_le_one v.1 _
-    (fun a => by simpa using valuation_algebraMap_le_one v (i a)) ht p) hy P
+    (fun a => by simpa using valuation_algebra_map_le_one9 v (i a)) ht p) hy P
 
 private lemma value_C_eq_aeval_map2 {K : Type} [Field K] [NumberField K] {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (i : K →+* AlgNumbers)
     (t y : Ω) (P : (𝓞 K)[X]) :
     value2 ((algebraMap AlgNumbers Ω).comp i) t y (.C P) = aeval t (P.map (i.comp (algebraMap (𝓞 K) K))) := by
   simp [value2, aeval_def, eval₂_map, RingHom.comp_assoc]
 
-private lemma valuation_t_le_one_of_over {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω) {v : IndexSet Ω} {b : AlgNumbers} {e : ℕ}
+private lemma valuation_t_le_one_of_over {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω) {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ}
     (hWitness : C.Over v b e) : v.1 C.t ≤ 1 := by
   have h : v.1 (C.t - algebraMap AlgNumbers Ω b) ≤ 1 := by
     rw [hWitness.2, ← exp_zero, exp_le_exp]
     omega
-  simpa using v.1.map_add_le h (valuation_algebraMap_le_one v b)
+  simpa using v.1.map_add_le h (valuation_algebra_map_le_one9 v b)
 
-private lemma valuation_aeval_eq_one_of_const_ne {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω) {v : IndexSet Ω} {b : AlgNumbers}
+private lemma valuation_aeval_eq_one_of_eval_ne_zero {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω) {v : FunctionFieldPlace Ω} {b : AlgNumbers}
     {e : ℕ} (hWitness : C.Over v b e) {Q : AlgNumbers[X]} (hQ : Q.eval b ≠ 0) : v.1 (aeval C.t Q) = 1 := by
   have hsplit := modByMonic_add_div Q (X - Polynomial.C b)
   rw [modByMonic_X_sub_C_eq_C_eval] at hsplit
@@ -51,21 +51,21 @@ private lemma valuation_aeval_eq_one_of_const_ne {Ω : Type} [Field Ω] [Algebra
   rw [h1, v.1.map_mul, hWitness.2]
   have hq : v.1 (aeval C.t (Q /ₘ (X - Polynomial.C b))) ≤ 1 := by
     rw [aeval_def]
-    exact valuation_eval2_le_one v.1 _ (valuation_algebraMap_le_one v) (valuation_t_le_one_of_over C hWitness) _
+    exact valuation_eval2_le_one v.1 _ (valuation_algebra_map_le_one9 v) (valuation_t_le_one_of_over C hWitness) _
   calc exp (-(e : ℤ)) * v.1 (aeval C.t (Q /ₘ (X - Polynomial.C b))) ≤ exp (-(e : ℤ)) * 1 := by gcongr
     _ < 1 := by rw [mul_one, ← exp_zero, exp_lt_exp]; have := hWitness.1; omega
 
 variable {K : Type} [Field K] [NumberField K] {δ : ℕ} {Λ : ℝ} (M : ImportedModel K δ Λ) (i : K →+* AlgNumbers) {Ω : Type} [Field Ω]
   [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω) (y : Ω)
 
-theorem ImportedModel.iterated_quotient_is_integral (hPAux2 : finitePlaceAndIntegralityBounds) (hPK : poleClearingOperatorBounds) (hN : IteratedDerivativeNumeratorBound) (hg : M.ForGenericSequence i C y)
+theorem ImportedModel.is_integral_pole_cleared_quotient (hPAux2 : FinitePlaceBoundsAndIntegrality) (hPK : LocalFilterValuationBounds) (hN : BoundedFilterNumerator) (hg : M.ForGenericSequence i C y)
     {A : (𝓞 K)[X][X]} {L : ℝ} (hA : Sized2 A (2 * δ ^ 3) L) :
-    IsIntegral (Algebra.adjoin AlgNumbers {C.t}) (C.map_filter_compl (value2 ((algebraMap AlgNumbers Ω).comp i) C.t y (.C M.R)) δ (2 * δ ^ 4)
+    IsIntegral (Algebra.adjoin AlgNumbers {C.t}) (C.iteratedTwistedDerivative (value2 ((algebraMap AlgNumbers Ω).comp i) C.t y (.C M.R)) δ (2 * δ ^ 4)
       (value2 ((algebraMap AlgNumbers Ω).comp i) C.t y A / value2 ((algebraMap AlgNumbers Ω).comp i) C.t y (.C M.Δ))) := by
   refine (hPAux2 Ω C).2.2.2 _ fun v hvt => ?_
   obtain ⟨b, e, hWitness⟩ := (hPAux2 Ω C).1 v hvt
-  have he : e ≤ δ := ((hPAux2 Ω C).2.1 v b e hWitness).trans (M.model_extension_degree_bounds i C y hg).2
-  have hy : v.1 y ≤ 1 := C.valuation_le_one_of_integral hvt (M.generator_is_integral i C y hg)
+  have he : e ≤ δ := ((hPAux2 Ω C).2.1 v b e hWitness).trans (M.degree_bounds_of_generic_sequence i C y hg).2
+  have hy : v.1 y ≤ 1 := C.valuation_le_one_of_isIntegral7 hvt (M.is_integral_y_over_adjoin_t i C y hg)
   set j : 𝓞 K →+* AlgNumbers := i.comp (algebraMap (𝓞 K) K) with hj
   have hDeltaMapNeZero : M.Δ.map j ≠ 0 :=
     (Polynomial.map_ne_zero_iff (f := j) (by
@@ -75,7 +75,7 @@ theorem ImportedModel.iterated_quotient_is_integral (hPAux2 : finitePlaceAndInte
     rw [value_C_eq_aeval_map2, ← hj]
     conv_lhs => rw [← pow_mul_divByMonic_rootMultiplicity_eq (M.Δ.map j) b]
     rw [map_mul, map_pow, map_sub, aeval_X, aeval_C, v.1.map_mul, v.1.map_pow, hWitness.2,
-      valuation_aeval_eq_one_of_const_ne C hWitness (eval_divByMonic_pow_rootMultiplicity_ne_zero b hDeltaMapNeZero), mul_one, ← exp_nsmul]
+      valuation_aeval_eq_one_of_eval_ne_zero C hWitness (eval_divByMonic_pow_rootMultiplicity_ne_zero b hDeltaMapNeZero), mul_one, ← exp_nsmul]
     congr 1
     rw [nsmul_eq_mul, hm]
     push_cast

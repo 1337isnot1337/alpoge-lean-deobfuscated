@@ -48,12 +48,12 @@ def evaluatedWittTriple : CoordinateFamily p (Fin 3) (CoordPolynomial K fun _ : 
   fun v => aeval (wittVariables p (fun _ : PointIndex r => m + 1) K) (relationPoly r v)
 def stageSpace (D N κ k : ℕ) (τ : PointIndex r → ℝ) : ℕ → Submodule K (CoordPolynomial K fun _ : PointIndex r => m + 1) :=
   null p K (m + 1) k (evaluatedWittTriple p K r m) τ (stageWeight D N κ τ)
-    fun j f => transferMap p _ _ (MvPolynomial.map (Int.castRingHom K) (stageFactor r j f)) ^ stageExponent r m D κ j f
+    fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom K) (stageFactor r j f)) ^ stageExponent r m D κ j f
 end Prime
 
 def HasCertificate (r m D N κ : ℕ) : Prop :=
   ∀ (p : ℕ) [Fact p.Prime], r < p → κ < p → ∃ (h : MvPolynomial (Fin 2) (PrimeFieldClosure p)) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧
-    δ ≤ κ ∧ transferMap p _ (PrimeFieldClosure p) h ∈ certificateSpace p (PrimeFieldClosure p) r m D N * weightAtMost p _ (PrimeFieldClosure p) 1 δ
+    δ ≤ κ ∧ wittFrobeniusSubstitution p _ (PrimeFieldClosure p) h ∈ certificateSpace p (PrimeFieldClosure p) r m D N * weightAtMost p _ (PrimeFieldClosure p) 1 δ
 
 def CertificateFromBalance : Prop := ∀ (r m D i N : ℕ) (T : ℝ), 0 < T → 1 ≤ m → 1 ≤ i → 1 ≤ N →
   AuxiliaryPolynomials.HarmonicDegreeBound 3 m D i N T → HasCertificate r m D N (PolynomialElimination.certificateDegreeBound 2 m N)
@@ -61,7 +61,7 @@ def CertificateFromBalance : Prop := ∀ (r m D i N : ℕ) (T : ℝ), 0 < T → 
 def WeightTransferSpec : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m : ℕ),
   (∀ (τ : PointIndex r → ℝ) (γ : ℝ) (P : CoordPolynomial K (constantDepth 2 (m + 1))), P ∈ weightAtMost p _ K (fun i => τ (.inl i)) γ →
     embedTwoVariables p K r m P ∈ weightAtMost p _ K τ γ) ∧
-  ∀ f : MvPolynomial (Fin 2) K, embedTwoVariables p K r m (transferMap p _ K f) = transferMap p _ K (rename Sum.inl f)
+  ∀ f : MvPolynomial (Fin 2) K, embedTwoVariables p K r m (wittFrobeniusSubstitution p _ K f) = wittFrobeniusSubstitution p _ K (rename Sum.inl f)
 
 def CoordinateSubstitutionSpec : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m : ℕ) (v : Fin 3) (e : Fin r),
   ∃ ψ : CoordPolynomial K (constantDepth 3 (m + 1)) →ₐ[K] CoordPolynomial K fun _ : PointIndex r => m + 1,
@@ -79,7 +79,7 @@ def SubstitutionWeightBounds : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [
 def FactorMembership : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m N G k : ℕ) (v : Fin 3) (e : Fin r) (g : ℝ)
   (P : CoordPolynomial K (constantDepth 2 (m + 1))), (r + 2) ^ 3 * (N + 1) ≤ k → P ∈ weightAtMost p _ K 1 N → P ∈ vanishingConditions p K m v (e + 1) g →
   (G : ℝ) + (e + m + 2) ≤ g → embedTwoVariables p K r m P ∈
-    (Submodule.span K {transferMap p _ K (X (.inr (.inr (v, e)))) ^ G} ⊔ relationSpace p K (m + 1) k (evaluatedWittTriple p K r m)) *
+    (Submodule.span K {wittFrobeniusSubstitution p _ K (X (.inr (.inr (v, e)))) ^ G} ⊔ relationSpace p K (m + 1) k (evaluatedWittTriple p K r m)) *
       weightAtMost p _ K 1 k
 
 def FirstStageMembership : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m D N κ k : ℕ) (τ : PointIndex r → ℝ), 1 ≤ m →
@@ -88,7 +88,7 @@ def FirstStageMembership : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Fiel
 
 def SecondStageMembership : Prop := ∀ (p : ℕ) [Fact p.Prime] (r m D N κ k : ℕ) (τ : PointIndex r → ℝ), HasCertificate r m D N κ →
   1 ≤ m → 2 * D ≤ N → minimumSize r N κ ≤ k → k < p → (∀ l, 0 ≤ τ l ∧ τ l ≤ 1 / 4) →
-  transferMap p _ (PrimeFieldClosure p) ((X (.inl 1) * (X (.inl 0) + X (.inl 1))) ^ (2 * κ + 1)) ∈ stageSpace p (PrimeFieldClosure p) r m D N κ k τ 2
+  wittFrobeniusSubstitution p _ (PrimeFieldClosure p) ((X (.inl 1) * (X (.inl 0) + X (.inl 1))) ^ (2 * κ + 1)) ∈ stageSpace p (PrimeFieldClosure p) r m D N κ k τ 2
 
 def CoprimePowerDecomposition : Prop := ∀ x r : ℕ, 0 < x → 0 < r → ∃ (w : ℕ) (u : Fin r → ℕ), x = w * ∏ e, u e ^ ((e : ℕ) + 1) ∧
   Pairwise (fun e e' => (u e).Coprime (u e')) ∧

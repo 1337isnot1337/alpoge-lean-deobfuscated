@@ -14,7 +14,7 @@ open NumberField Matrix
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
-theorem successiveMinima.monotone3 {A : Scheme2 K n} {a : FinitePlace K → Fin n → ℕ}
+theorem successiveMinima.monotone3 {A : LocalFormMatrices K n} {a : FinitePlace K → Fin n → ℕ}
     {b : InfinitePlace K → Fin n → ℝ} {x : Fin n → Fin n → K} {lam : Fin n → ℝ}
     (h : successiveMinima A a b x lam) : Monotone lam := by
   intro i j hij
@@ -25,7 +25,7 @@ theorem successiveMinima.monotone3 {A : Scheme2 K n} {a : FinitePlace K → Fin 
     absurd hl (not_lt.mpr (Fin.le_iff_val_le_val.mp hij))
   exact hli.notMem_span_image hj hmem
 
-theorem weighted_coordinate_le_archimedean_sup2 (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
+theorem weighted_coordinate_le_archimedean_sup2 (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
     (w : InfinitePlace K) (i : Fin n) : Real.exp (-b w i) * w ((A.inf w *ᵥ z) i) ≤ weightedArchimedeanSup A b z := by
   unfold weightedArchimedeanSup
   refine le_trans ?_ (le_ciSup (Set.finite_range _).bddAbove w)
@@ -103,9 +103,9 @@ theorem weighted_archimedean_sup_lower_bound (hDAux6 : DeterminantMinProductBoun
     (b : InfinitePlace K → Fin n → ℝ) (β : ℝ) (hb : ∀ w i, b w i ≤ β) (z : Fin n → K)
     (hz : ∀ j, IsIntegral ℤ (z j)) (hzNeZero : z ≠ 0) :
     Real.exp (-β) * (((n.factorial : ℝ) * Real.exp (n * h₁)) ^ (Module.finrank ℚ K + 1))⁻¹ ≤
-      weightedArchimedeanSup (Scheme2.ofPlacewiseRows L T fI2 fF2) b z := by
+      weightedArchimedeanSup (LocalFormMatrices.ofPlacewiseRows L T fI2 fF2) b z := by
   classical
-  set A := Scheme2.ofPlacewiseRows L T fI2 fF2
+  set A := LocalFormMatrices.ofPlacewiseRows L T fI2 fF2
   set m := weightedArchimedeanSup A b z
   set H : ℝ := (n.factorial : ℝ) * Real.exp (n * h₁)
   have hOneLeExp : 1 ≤ Real.exp h₁ := Real.one_le_exp hh₁

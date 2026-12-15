@@ -78,7 +78,7 @@ def productVanishingStatement : Prop :=
         (∀ i j, i ≠ j → (α i * β j - α j * β i).coeff 0 ≠ 0) →
     Q ∈ exactWeight p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 E →
     (∀ i, Q ∈ approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (linearWittForm p n (α i) (β i)) t) →
-    transferMap p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ ((d - 1) * (n + 2) * (t + 1)) * Q ∈
+    wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ ((d - 1) * (n + 2) * (t + 1)) * Q ∈
       approximationIdeal p (PrimeCoordinates.PrimeFieldClosure p) (constDepth n) n (∏ i, linearWittForm p n (α i) (β i)) t
 
 def derivativeLossStatement : Prop :=
@@ -93,7 +93,7 @@ def derivativeHomogeneousStatement : Prop :=
     ∀ (K : Type) [Field K] [CharP K p] (Q : CoordPolynomial K (constDepth n)) (γ : ℝ), Q ≠ 0 →
         Q ∈ exactWeight p (constDepth n) K 1 γ → γ ≤ N₁ →
       ∃ (h : MvPolynomial (Fin 2) K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧
-        δ ≤ polynomialCertificateDegreeBound (2 * (n - 1)) N₁ ∧ transferMap p (constDepth n) K h ∈ derivativeIdeal p (4 * n - 1) Q
+        δ ≤ polynomialCertificateDegreeBound (2 * (n - 1)) N₁ ∧ wittFrobeniusSubstitution p (constDepth n) K h ∈ derivativeIdeal p (4 * n - 1) Q
 
 def monomialCombinationStatement : Prop :=
   ∀ (K : Type) [Field K] (h : MvPolynomial (Fin 2) K) (δ H : ℕ), h ≠ 0 → h.IsHomogeneous δ → δ ≤ H →
@@ -119,7 +119,7 @@ def frobeniusEvalNonzeroStatement : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (n H : ℕ) (F : MvPolynomial (Fin 2) ℤ) (x y : ℤ), 1 ≤ n → ¬
       (p : ℤ) ∣ x * y →
     ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin 3 => n) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (graphPoint F x y))
-      (transferMap p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X 0 * X 1) ^ (2 * H)) ≠ 0
+      (wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X 0 * X 1) ^ (2 * H)) ≠ 0
 
 def binomialTailScalingStatement : Prop :=
   ∀ (n : ℕ) (c s : ℝ), 1 ≤ n → 0 ≤ c → c ≤ 1 → 0 ≤ s → s ≤ 1 / 2 → binomialUpperTail n (c * s) ≤ c

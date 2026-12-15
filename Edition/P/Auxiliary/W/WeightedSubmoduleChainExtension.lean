@@ -59,12 +59,12 @@ end OptionEquivalence
 variable {A : ArithmeticModel} {ι κ : Type} [Fintype ι] [Fintype κ]
 
 def index (ℓ : Nat.Primes) (S' S : A.M.Sub ι) (v : ι → ℤ) : ℝ≥0∞ :=
-  (A.pl ℓ).T.rel (A.transferMap ℓ S') (A.transferMap ℓ S ⊔ SubmoduleModel.Sub.mapVector v (A.pl ℓ).T.o)
+  (A.pl ℓ).T.rel (A.placeImage ℓ S') (A.placeImage ℓ S ⊔ SubmoduleModel.Sub.mapVector v (A.pl ℓ).T.o)
 
-theorem lift_step_zero_le (ℓ : Nat.Primes) (S : A.M.Sub ι) : A.transferMap ℓ S ≤ (A.pl ℓ).T.o.pow ι := (A.pure2 ℓ S).1.2.1
+theorem lift_step_zero_le (ℓ : Nat.Primes) (S : A.M.Sub ι) : A.placeImage ℓ S ≤ (A.pl ℓ).T.o.pow ι := (A.pure2 ℓ S).1.2.1
 
 theorem frobeniusLift_comap (ℓ : Nat.Primes) (s : Matrix κ ι ℤ) (T : A.M.Sub κ) :
-    A.transferMap ℓ (T.comap2 (intMatrixCast ℚ s)) = (A.pl ℓ).T.o.pow ι ⊓ (A.transferMap ℓ T).comap2 s := by
+    A.placeImage ℓ (T.comap2 (intMatrixCast ℚ s)) = (A.pl ℓ).T.o.pow ι ⊓ (A.placeImage ℓ T).comap2 s := by
   have := A.frobeniusLift_comap ℓ s ⊤ T
   rwa [top_inf_eq, lift_top2] at this
 

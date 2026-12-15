@@ -15,7 +15,7 @@ open NumberField Matrix Filter Topology
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
-theorem weighted_coordinate_le_archimedean_sup (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
+theorem weighted_coordinate_le_archimedean_sup (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
     (w : InfinitePlace K) (i : Fin n) :
     Real.exp (-b w i) * w ((A.inf w *ᵥ z) i) ≤ weightedArchimedeanSup A b z :=
   le_trans (le_ciSup (f := fun i => Real.exp (-b w i) * w ((A.inf w *ᵥ z) i))
@@ -23,8 +23,8 @@ theorem weighted_coordinate_le_archimedean_sup (A : Scheme2 K n) (b : InfinitePl
     (le_ciSup (f := fun w => ⨆ i, Real.exp (-b w i) * w ((A.inf w *ᵥ z) i))
       (Set.finite_range _).bddAbove w)
 
-theorem exists_common_single_mem (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ) :
-    ∃ c : K, c ≠ 0 ∧ ∀ j, Pi.single j c ∈ localShiftPoint A a := by
+theorem exists_common_single_mem (A : LocalFormMatrices K n) (a : FinitePlace K → Fin n → ℕ) :
+    ∃ c : K, c ≠ 0 ∧ ∀ j, Pi.single j c ∈ locallyAdmissibleVectors A a := by
   classical
   set N : ℕ := ∏ u ∈ A.T, Ideal.absNorm u.maximalIdeal.asIdeal
   have hNNeZero : N ≠ 0 := Finset.prod_ne_zero_iff.mpr fun u _ =>
@@ -65,8 +65,8 @@ theorem exists_common_single_mem (A : Scheme2 K n) (a : FinitePlace K → Fin n 
     rw [h1, map_mul, map_pow]
     exact (he v hWitness i j).le
 
-theorem exists_local_shift_outside (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
-    {W : Submodule K (Fin n → K)} (hW : W ≠ ⊤) : ∃ z ∈ localShiftPoint A a, z ∉ W := by
+theorem exists_local_shift_outside (A : LocalFormMatrices K n) (a : FinitePlace K → Fin n → ℕ)
+    {W : Submodule K (Fin n → K)} (hW : W ≠ ⊤) : ∃ z ∈ locallyAdmissibleVectors A a, z ∉ W := by
   classical
   obtain ⟨c, hc, hCSpec⟩ := exists_common_single_mem A a
   have hj : ∃ j : Fin n, (Pi.single j (1 : K) : Fin n → K) ∉ W := by
@@ -82,9 +82,9 @@ theorem exists_local_shift_outside (A : Scheme2 K n) (a : FinitePlace K → Fin 
     rwa [← Pi.single_smul, smul_eq_mul, mul_one]
   exact (Submodule.smul_mem_iff W hc).mp h'
 
-theorem finite_of_local_bounds (A : Scheme2 K n) (hA : ∀ w, IsUnit (A.inf w))
+theorem finite_of_local_bounds (A : LocalFormMatrices K n) (hA : ∀ w, IsUnit (A.inf w))
     (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ) (B : ℝ) :
-    {z | z ∈ localShiftPoint A a ∧ weightedArchimedeanSup A b z ≤ B}.Finite := by
+    {z | z ∈ locallyAdmissibleVectors A a ∧ weightedArchimedeanSup A b z ≤ B}.Finite := by
   set B' := max B 0
   have hB0 : 0 ≤ B' := le_max_right _ _
   set c : InfinitePlace K → Fin n → ℝ := fun w j =>
@@ -131,12 +131,12 @@ theorem finite_of_local_bounds (A : Scheme2 K n) (hA : ∀ w, IsUnit (A.inf w))
     _ ≤ D := Finset.single_le_sum (f := fun w => ∑ j', c w j')
         (fun w _ => Finset.sum_nonneg fun j' _ => hc0 w j') (Finset.mem_univ _)
 
-theorem exists_vector_outside_subspace (A : Scheme2 K n) (hA : ∀ w, IsUnit (A.inf w))
+theorem exists_vector_outside_subspace (A : LocalFormMatrices K n) (hA : ∀ w, IsUnit (A.inf w))
     (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ)
     {W : Submodule K (Fin n → K)} (hW : W ≠ ⊤) :
-    ∃ y ∈ localShiftPoint A a, y ∉ W ∧ ∀ z ∈ localShiftPoint A a, z ∉ W → weightedArchimedeanSup A b y ≤ weightedArchimedeanSup A b z := by
+    ∃ y ∈ locallyAdmissibleVectors A a, y ∉ W ∧ ∀ z ∈ locallyAdmissibleVectors A a, z ∉ W → weightedArchimedeanSup A b y ≤ weightedArchimedeanSup A b z := by
   obtain ⟨z₀, hz₀, hZNotMem⟩ := exists_local_shift_outside A a hW
-  have hfin : {z | (z ∈ localShiftPoint A a ∧ z ∉ W) ∧ weightedArchimedeanSup A b z ≤ weightedArchimedeanSup A b z₀}.Finite :=
+  have hfin : {z | (z ∈ locallyAdmissibleVectors A a ∧ z ∉ W) ∧ weightedArchimedeanSup A b z ≤ weightedArchimedeanSup A b z₀}.Finite :=
     (finite_of_local_bounds A hA a b (weightedArchimedeanSup A b z₀)).subset fun z hz => ⟨hz.1.1, hz.2⟩
   obtain ⟨y, ⟨⟨hy, hYNotMem⟩, hYLeZ⟩, hMin⟩ :=
     Set.exists_min_image _ (weightedArchimedeanSup A b) hfin ⟨z₀, ⟨hz₀, hZNotMem⟩, le_rfl⟩
@@ -170,25 +170,25 @@ theorem finrank_chain_ge (g : Submodule K (Fin n → K) → Fin n → K)
 
 omit [NumberField K] in
 theorem initial_span_eq_successive_span (g : Submodule K (Fin n → K) → Fin n → K) :
-    ∀ k ≤ n, transformedFamily (fun i : Fin n => g (successiveSpan g i.val)) k = successiveSpan g k
-  | 0, _ => by simp [transformedFamily, successiveSpan]
+    ∀ k ≤ n, spanFirstVectors (fun i : Fin n => g (successiveSpan g i.val)) k = successiveSpan g k
+  | 0, _ => by simp [spanFirstVectors, successiveSpan]
   | k + 1, hk => by
     have ih := initial_span_eq_successive_span g k (by omega)
     have hs : {j : Fin n | j.val < k + 1} = insert ⟨k, hk⟩ {j : Fin n | j.val < k} := by
       ext j
       simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Fin.ext_iff]
       omega
-    unfold transformedFamily at ih ⊢
+    unfold spanFirstVectors at ih ⊢
     rw [hs, Set.image_insert_eq, Submodule.span_insert, ih, sup_comm]
     rfl
 
 theorem linear_forms_estimate : SuccessiveMinimaExist := by
   intro n R K _ _ L T infData finData hF a b
-  set A := Scheme2.ofPlacewiseRows L T infData finData
+  set A := LocalFormMatrices.ofPlacewiseRows L T infData finData
   have hA : ∀ w, IsUnit (A.inf w) := fun w =>
     Matrix.linearIndependent_rows_iff_isUnit.mp (hF.1 w)
-  have hex : ∀ U : Submodule K (Fin n → K), U ≠ ⊤ → ∃ y ∈ localShiftPoint A a, y ∉ U ∧
-      ∀ z ∈ localShiftPoint A a, z ∉ U → weightedArchimedeanSup A b y ≤ weightedArchimedeanSup A b z :=
+  have hex : ∀ U : Submodule K (Fin n → K), U ≠ ⊤ → ∃ y ∈ locallyAdmissibleVectors A a, y ∉ U ∧
+      ∀ z ∈ locallyAdmissibleVectors A a, z ∉ U → weightedArchimedeanSup A b y ≤ weightedArchimedeanSup A b z :=
     fun U hU => exists_vector_outside_subspace A hA a b hU
   choose! g hgl hgU hRoot4 using hex
   set x : Fin n → Fin n → K := fun i => g (successiveSpan g i.val)

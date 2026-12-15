@@ -25,10 +25,10 @@ def frameProximitySum {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FiniteP
 def SubspaceBound (n R d t A : ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ (L : Fin R → Fin n → K) (x : Fin n → K), x ≠ 0 →
-      (∀ y : Fin n → K, y ≠ 0 → affineHeight2 y ≤ A * hhNonneg2 L → y ⬝ᵥ x ≠ 0) → (A : ℝ) * hhNonneg2 L < affineHeight2 x →
+      (∀ y : Fin n → K, y ≠ 0 → absoluteLogProjectiveHeight y ≤ A * hhNonneg2 L → y ⬝ᵥ x ≠ 0) → (A : ℝ) * hhNonneg2 L < absoluteLogProjectiveHeight x →
       ∀ (T : Finset (FinitePlace K)) (fI2 : InfinitePlace K → Fin n → Fin R) (fF2 : FinitePlace K → Fin n → Fin R),
         PlacewiseLinearIndependent L T fI2 fF2 →
-        frameProximitySum L T fI2 fF2 x ≤ ((n : ℝ) + 1 / ((t : ℝ) + 1)) * affineHeight2 x +
+        frameProximitySum L T fI2 fF2 x ≤ ((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight x +
           (n.choose 2 : ℝ) * (Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ))
 
 def SubspaceBoundExists : Prop := ∀ n R d t : ℕ, 2 ≤ n → ∃ A : ℕ, SubspaceBound n R d t A
@@ -39,10 +39,10 @@ def ComputableSubspaceBound : Prop :=
 def SplitSubspaceBound (n R d t A B : ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ (L : Fin R → Fin n → K) (x : Fin n → K), x ≠ 0 →
-      (∀ y : Fin n → K, y ≠ 0 → affineHeight2 y ≤ B * (1 + listHeight2 L) → y ⬝ᵥ x ≠ 0) → (A : ℝ) * hhNonneg2 L < affineHeight2 x →
+      (∀ y : Fin n → K, y ≠ 0 → absoluteLogProjectiveHeight y ≤ B * (1 + listHeight2 L) → y ⬝ᵥ x ≠ 0) → (A : ℝ) * hhNonneg2 L < absoluteLogProjectiveHeight x →
       ∀ (T : Finset (FinitePlace K)) (fI2 : InfinitePlace K → Fin n → Fin R) (fF2 : FinitePlace K → Fin n → Fin R),
         PlacewiseLinearIndependent L T fI2 fF2 →
-        frameProximitySum L T fI2 fF2 x ≤ ((n : ℝ) + 1 / ((t : ℝ) + 1)) * affineHeight2 x +
+        frameProximitySum L T fI2 fF2 x ≤ ((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight x +
           (n.choose 2 : ℝ) * (Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ))
 
 def SplitSubspaceBoundExists : Prop := ∃ B : ℕ → ℕ, ∀ n R d t : ℕ, 2 ≤ n → ∃ A : ℕ, SplitSubspaceBound n R d t A (B n)
@@ -65,11 +65,11 @@ def sumAndCoordinateForms (n : ℕ) : Fin (n + 1) → Fin n → K :=
 def ZeroSumProximityBound (n d t A : ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ x : Fin (n + 1) → K, ∑ i, x i = 0 → NoVanishingSubsum x →
-      (A : ℝ) * hhNonneg2 (sumAndCoordinateForms (K := K) n) < affineHeight2 (fun j : Fin n => x j.succ) →
+      (A : ℝ) * hhNonneg2 (sumAndCoordinateForms (K := K) n) < absoluteLogProjectiveHeight (fun j : Fin n => x j.succ) →
       ∀ (T : Finset (FinitePlace K)) (fI2 : InfinitePlace K → Fin n → Fin (n + 1))
         (fF2 : FinitePlace K → Fin n → Fin (n + 1)), PlacewiseLinearIndependent (sumAndCoordinateForms n) T fI2 fF2 →
         frameProximitySum (sumAndCoordinateForms n) T fI2 fF2 (fun j : Fin n => x j.succ) ≤
-          ((n : ℝ) + 1 / ((t : ℝ) + 1)) * affineHeight2 (fun j : Fin n => x j.succ) +
+          ((n : ℝ) + 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight (fun j : Fin n => x j.succ) +
             (n.choose 2 : ℝ) * (Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ))
 
 def ZeroSumProximityBoundExists : Prop := ∀ n d t : ℕ, 2 ≤ n → ∃ A : ℕ, ZeroSumProximityBound n d t A
@@ -87,8 +87,8 @@ def truncatedCountingSum {q : ℕ} (L : Fin q → Fin n → K) (x : Fin n → K)
 def TruncatedCountingBound (n q d t A : ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ L : Fin q → Fin n → K, FormsInGeneralPosition L → ∀ x : Fin n → K, x ≠ 0 →
-      (∀ y : Fin n → K, y ≠ 0 → affineHeight2 y ≤ A * hhNonneg2 L → y ⬝ᵥ x ≠ 0) → (A : ℝ) * hhNonneg2 L < affineHeight2 x →
-      ((q : ℝ) - n - 1 / ((t : ℝ) + 1)) * affineHeight2 x ≤ truncatedCountingSum L x
+      (∀ y : Fin n → K, y ≠ 0 → absoluteLogProjectiveHeight y ≤ A * hhNonneg2 L → y ⬝ᵥ x ≠ 0) → (A : ℝ) * hhNonneg2 L < absoluteLogProjectiveHeight x →
+      ((q : ℝ) - n - 1 / ((t : ℝ) + 1)) * absoluteLogProjectiveHeight x ≤ truncatedCountingSum L x
 
 def TruncatedCountingBoundExists : Prop := ∀ n q d t : ℕ, 2 ≤ n → ∃ A : ℕ, TruncatedCountingBound n q d t A
 def CubicBoundsWithThresholds (A : ℕ → ℕ → ℕ → ℕ → ℕ) : Prop := ∀ n q d t : ℕ, 2 ≤ n → TruncatedCountingBound n q d t (A n q d t)
@@ -97,7 +97,7 @@ def ComputableTruncatedCountingBound : Prop := ∃ A : ℕ × ℕ × ℕ × ℕ 
 def ZeroSumRadicalBound (n d t A : ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ x : Fin (n + 1) → K, ∑ i, x i = 0 → NoVanishingSubsum x →
-      affineHeight2 x ≤ ((n.choose 2 : ℝ) + 1 / ((t : ℝ) + 1)) * logRadical2 x + A * (1 + Real.log |(discr K : ℝ)|)
+      absoluteLogProjectiveHeight x ≤ ((n.choose 2 : ℝ) + 1 / ((t : ℝ) + 1)) * logRadical2 x + A * (1 + Real.log |(discr K : ℝ)|)
 
 def ZeroSumRadicalBoundExists : Prop := ∀ n d t : ℕ, 2 ≤ n → ∃ A : ℕ, ZeroSumRadicalBound n d t A
 def UniformZeroSumRadicalBound (A : ℕ → ℕ → ℕ → ℕ) : Prop := ∀ n d t : ℕ, 2 ≤ n → ZeroSumRadicalBound n d t (A n d t)

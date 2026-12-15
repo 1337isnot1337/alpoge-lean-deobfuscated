@@ -16,15 +16,15 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels.WittPolynomials MvPolynomi
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι : Type}
 
 theorem frobeniusLift_map_int_eq_coeff_zero [CharP K p] (n : ℕ) (F : MvPolynomial ι ℤ) :
-    transferMap p (fun _ : ι => n) K (map (Int.castRingHom K) F) =
+    wittFrobeniusSubstitution p (fun _ : ι => n) K (map (Int.castRingHom K) F) =
       (aeval (wittVariables p (fun _ : ι => n) K) F).coeff 0 ^ p ^ (n - 1) := by
   have : CharP (CoordPolynomial K fun _ : ι => n) p :=
     charP_of_injective_algebraMap (MvPolynomial.C_injective _ K) p
   have : ExpChar (CoordPolynomial K fun _ : ι => n) p := ExpChar.prime Fact.out
-  have h : (transferMap p (fun _ : ι => n) K).toRingHom.comp (map (Int.castRingHom K)) =
+  have h : (wittFrobeniusSubstitution p (fun _ : ι => n) K).toRingHom.comp (map (Int.castRingHom K)) =
       (iterateFrobenius (CoordPolynomial K fun _ : ι => n) p (n - 1)).comp
         (WittVector.constantCoeff.comp (aeval (wittVariables p (fun _ : ι => n) K)).toRingHom) :=
-    MvPolynomial.ringHom_ext (fun _ => by simp) fun _ => by simp [iterateFrobenius_def, transferMap]
+    MvPolynomial.ringHom_ext (fun _ => by simp) fun _ => by simp [iterateFrobenius_def, wittFrobeniusSubstitution]
   exact RingHom.congr_fun h F
 
 private def zeroWittCoordIdx (m : ℕ) (l : ι) : CoordIndex fun _ : ι => m + 1 := ⟨(l, 0), Nat.succ_pos m⟩
@@ -37,8 +37,8 @@ private theorem witt_variables_coeff_zero4 (m : ℕ) (l : ι) :
 
 omit [Fact p.Prime] in
 private theorem frobenius_lift_x_eq_pow2 (m : ℕ) (l : ι) :
-    transferMap p (fun _ : ι => m + 1) K (X l) = X (zeroWittCoordIdx m l) ^ p ^ m := by
-  rw [transferMap, aeval_X, witt_variables_coeff_zero4, Nat.add_sub_cancel]
+    wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (X l) = X (zeroWittCoordIdx m l) ^ p ^ m := by
+  rw [wittFrobeniusSubstitution, aeval_X, witt_variables_coeff_zero4, Nat.add_sub_cancel]
 
 private theorem pow_mul_zero_coord_weight (m : ℕ) (τ : ι → ℝ) (l : ι) :
     ((p ^ m : ℕ) : ℝ) * (τ l * coordWeight p (zeroWittCoordIdx m l)) = τ l := by
@@ -66,7 +66,7 @@ theorem coeff_zero_pow_mem_relation_space (m : ℕ) {κ : Type} (r : CoordinateF
 
 theorem frobenius_lift_mem_weight_of_vars_le (m : ℕ) (F : MvPolynomial ι K) (τ : ι → ℝ) (t₀ : ℝ)
     (ht : 0 ≤ t₀) (hτ : ∀ l ∈ F.vars, τ l ≤ t₀) :
-    transferMap p (fun _ : ι => m + 1) K F ∈ weightAtMost p _ K τ (t₀ * F.totalDegree) := by
+    wittFrobeniusSubstitution p (fun _ : ι => m + 1) K F ∈ weightAtMost p _ K τ (t₀ * F.totalDegree) := by
   classical
   refine mem_weightAtMost_iff.2 fun b hb => ?_
   obtain ⟨a, ha, rfl⟩ := PolynomialElimination.exists_up_of_mem_map_support (f := zeroWittCoordIdx m)
@@ -85,10 +85,10 @@ theorem frobenius_lift_mem_weight_of_vars_le (m : ℕ) (F : MvPolynomial ι K) (
       exact mul_le_mul_of_nonneg_left hle ht
 
 theorem ev_integer_witt_point_frobenius_lift [CharP K p] (m : ℕ) (F : MvPolynomial ι K) (z : ι → ℤ) :
-    ev K (fun _ : ι => m + 1) (integerWittPoint p K z) (transferMap p (fun _ : ι => m + 1) K F) =
+    ev K (fun _ : ι => m + 1) (integerWittPoint p K z) (wittFrobeniusSubstitution p (fun _ : ι => m + 1) K F) =
       eval (fun l => (z l : K)) F := by
   have : ExpChar K p := ExpChar.prime Fact.out
-  rw [← AlgHom.comp_apply, transferMap, comp_aeval]
+  rw [← AlgHom.comp_apply, wittFrobeniusSubstitution, comp_aeval]
   refine (congrArg (fun x => aeval x F) (funext fun l => ?_)).trans rfl
   rw [witt_variables_coeff_zero4, Nat.add_sub_cancel, map_pow, ev, aeval_X]
   change WittVector.constantCoeff (z l : WittVector p K) ^ p ^ m = (z l : K)

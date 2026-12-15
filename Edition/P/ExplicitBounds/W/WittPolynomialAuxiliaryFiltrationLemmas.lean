@@ -92,9 +92,9 @@ variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K]
 omit [Fact (Nat.Prime p)] in
 private theorem ev_frobeniusLift2 {ι S : Type} [CommRing S] [Algebra K S] {m : ℕ} (u : CoordinateFamily p ι S) (h :
     MvPolynomial ι K) :
-    ev K (fun _ : ι => m + 1) u (transferMap p (fun _ : ι => m + 1) K h) = aeval (fun l => (u l).coeff 0 ^
+    ev K (fun _ : ι => m + 1) u (wittFrobeniusSubstitution p (fun _ : ι => m + 1) K h) = aeval (fun l => (u l).coeff 0 ^
         p ^ m) h := by
-  rw [transferMap, ← AlgHom.comp_apply, comp_aeval]
+  rw [wittFrobeniusSubstitution, ← AlgHom.comp_apply, comp_aeval]
   refine congrArg (fun f => aeval f h) (funext fun l => ?_)
   have e : (wittVariables p (fun _ : ι => m + 1) K l).coeff 0 = X (⟨(l, 0), Nat.succ_pos m⟩ : CoordIndex fun _ : ι
       => m + 1) := by
@@ -121,7 +121,7 @@ def FrobeniusHomogeneousInDerivIdeal : Prop :=
   ∀ (m N₁ p : ℕ) [Fact p.Prime], (N₁ + 2 * m + 4) ^ (4 * m + 2) < p → ∀ (K : Type) [Field K]
     [CharP K p] (Q : CoordPolynomial K fun _ : Fin 2 => m + 1) (γ : ℝ), Q ≠ 0 → Q ∈ exactWeight p _ K 1 γ → γ ≤ N₁ →
       ∃ (h : MvPolynomial (Fin 2) K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧
-        δ ≤ (N₁ + 2 * m + 4) ^ (4 * m + 2) ∧ transferMap p _ K h ∈ derivativeIdeal p (4 * m + 3) Q
+        δ ≤ (N₁ + 2 * m + 4) ^ (4 * m + 2) ∧ wittFrobeniusSubstitution p _ K h ∈ derivativeIdeal p (4 * m + 3) Q
 
 theorem binary_reduction_assembly (hTransfer21 : FrobeniusHomogeneousInDerivIdeal) (hC : WittLinearCombinationInterpolation) (hR : SignedWittMinorProperties) (hE :
     BinaryCoefficientDerivativeIdentity) (hI :
@@ -289,7 +289,7 @@ theorem binary_reduction_assembly (hTransfer21 : FrobeniusHomogeneousInDerivIdea
         (show ((N - 1 : ℕ) : ℤ) + 1 = ((N : ℕ) : ℤ) by omega)
     · show WittAuxiliary.HasWittDegreeBound _ ((N : ℕ) : ℤ) m ξ
       exact hFirstReductionBound.mono hWeightFiltrationMono (show ((N - 1 : ℕ) : ℤ) ≤ ((N : ℕ) : ℤ) by omega)
-  have hScaledFrobEval : t ^ ((m + 1) * w) * ev K (fun _ : Fin 2 => m + 1) u (transferMap p (fun _ : Fin 2 => m + 1)
+  have hScaledFrobEval : t ^ ((m + 1) * w) * ev K (fun _ : Fin 2 => m + 1) u (wittFrobeniusSubstitution p (fun _ : Fin 2 => m + 1)
       K h₀) ∈
       hGammaBound * weightAtMost p (fun _ : ι => m + 1) K 1 (((m + 1) * (N - 1) : ℕ) * γ + (N : ℝ) * δ₀) := by
     have hsub : Submodule.span K {x | ∃ I : WittMultiIndex fun _ : Fin 2 => m + 1, indexWeight p 1 I ≤ 4 * m + 3 ∧
@@ -310,16 +310,16 @@ theorem binary_reduction_assembly (hTransfer21 : FrobeniusHomogeneousInDerivIdea
       rw [mul_assoc] at h3
       exact (Submodule.mul_le.2 fun _ ha _ hb => Submodule.mul_mem_mul ha (weightAtMost_mul_le2 _ _ hb)) h3
     exact hsub hgr
-  have hFrobEvalEq : ev K (fun _ : Fin 2 => m + 1) u (transferMap p (fun _ : Fin 2 => m + 1) K h₀) =
-      aeval ![-transferMap p (fun _ : ι => m + 1) K (signedMinorPoly K y j₂), transferMap p (fun _ : ι => m + 1) K (signedMinorPoly K y
+  have hFrobEvalEq : ev K (fun _ : Fin 2 => m + 1) u (wittFrobeniusSubstitution p (fun _ : Fin 2 => m + 1) K h₀) =
+      aeval ![-wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y j₂), wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y
           j₁)] h₀ := by
     rw [ev_frobeniusLift2]
     refine congrArg (fun f => aeval f h₀) (funext fun l => ?_)
     fin_cases l
     · show (∑ b, c j₂ b * wittVariables p (fun _ : ι => m + 1) K (y b j₁)).coeff 0 ^ p ^ m =
-        -transferMap p (fun _ : ι => m + 1) K (signedMinorPoly K y j₂)
+        -wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y j₂)
       rw [hc0 j₂ hj.symm, hFrob j₂, neg_pow, neg_one_pow_char_pow, neg_one_mul]
-    · show ξ.coeff 0 ^ p ^ m = transferMap p (fun _ : ι => m + 1) K (signedMinorPoly K y j₁)
+    · show ξ.coeff 0 ^ p ^ m = wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y j₁)
       rw [hFrob j₁]
   have hP : 0 < p ^ m := pow_pos hp0 m
   have hdm := Nat.div_add_mod ((m + 1) * w + p ^ m - 1) (p ^ m)
@@ -376,18 +376,18 @@ theorem binary_reduction_assembly (hTransfer21 : FrobeniusHomogeneousInDerivIdea
     generalize (degreeBound + 2 * m + 4) ^ (4 * m + 2) = B at hδ₀ ⊢
     generalize (m + 1) * degreeBound = normProduct at hEBoundSpec ⊢
     omega
-  · have hFrobAeval : ∀ H : MvPolynomial (Fin 2) K, transferMap p (fun _ : ι => m + 1) K (aeval ![signedMinorPoly K y j₁, signedMinorPoly
+  · have hFrobAeval : ∀ H : MvPolynomial (Fin 2) K, wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (aeval ![signedMinorPoly K y j₁, signedMinorPoly
       K y j₂] H) =
-        aeval ![transferMap p (fun _ : ι => m + 1) K (signedMinorPoly K y j₁), transferMap p (fun _ : ι => m + 1) K (signedMinorPoly K y
+        aeval ![wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y j₁), wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y
             j₂)] H := by
       intro H
       rw [← AlgHom.comp_apply, comp_aeval]
       refine congrArg (fun f => aeval f H) (funext fun i => ?_)
       fin_cases i <;> simp
-    have hAevalFrobEq : aeval ![transferMap p (fun _ : ι => m + 1) K (signedMinorPoly K y j₁), transferMap p (fun _ : ι => m + 1) K (signedMinorPoly
+    have hAevalFrobEq : aeval ![wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y j₁), wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly
         K y j₂)]
         (aeval ![(-X 1 : MvPolynomial (Fin 2) K), X 0] h₀) =
-        aeval ![-transferMap p (fun _ : ι => m + 1) K (signedMinorPoly K y j₂), transferMap p (fun _ : ι => m + 1) K (signedMinorPoly K y
+        aeval ![-wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y j₂), wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y
             j₁)] h₀ := by
       rw [← AlgHom.comp_apply, comp_aeval]
       refine congrArg (fun f => aeval f h₀) (funext fun i => ?_)
@@ -452,9 +452,9 @@ theorem binary_reduction_assembly (hTransfer21 : FrobeniusHomogeneousInDerivIdea
           (weightAtMost_mono hIndexWeightEq)) hb)
     have h4 := Submodule.mul_mem_mul hScaledFrobEval hPowMemWeight
     rw [mul_assoc] at h4
-    rw [show t ^ r * (t ^ ((m + 1) * w) * ev K (fun _ : Fin 2 => m + 1) u (transferMap p (fun _ : Fin 2 =>
+    rw [show t ^ r * (t ^ ((m + 1) * w) * ev K (fun _ : Fin 2 => m + 1) u (wittFrobeniusSubstitution p (fun _ : Fin 2 =>
         m + 1) K h₀)) =
-      t ^ ((m + 1) * w) * ev K (fun _ : Fin 2 => m + 1) u (transferMap p (fun _ : Fin 2 => m + 1) K
+      t ^ ((m + 1) * w) * ev K (fun _ : Fin 2 => m + 1) u (wittFrobeniusSubstitution p (fun _ : Fin 2 => m + 1) K
           h₀) * t ^ r from
       mul_comm _ _]
     exact hle h4

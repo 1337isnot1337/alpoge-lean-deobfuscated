@@ -74,8 +74,8 @@ private theorem ht_nat_cast_le_of_le {n N : ℕ} (hn : n ≤ N) : StatementData.
   have h0 : 0 ≤ Real.log 2 := Real.log_nonneg one_le_two
   nlinarith
 
-private theorem poly_height_nonneg (H : (hFLe3 F)[X]) : 0 ≤ nestedCoeffHeightSum H := by
-  unfold nestedCoeffHeightSum sourceHP
+private theorem poly_height_nonneg (H : (BinaryPolynomial F)[X]) : 0 ≤ nestedCoeffHeightSum H := by
+  unfold nestedCoeffHeightSum multivariateCoeffHeightSum
   exact Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => ht_nonneg5 _
 
 private theorem ht_ratio_le_of_scaled {P c : Fin 3 → F} {a : F} (hP : ∀ k, P k = a * c k) (ha : a ≠ 0)
@@ -101,8 +101,8 @@ private theorem eval_ternary_form_smul_of_homogeneous {N : ℕ} {G : MvPolynomia
   simp_rw [mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, ← hDegreeSum]
   ring
 
-private theorem lift_self_eq (H : (hFLe3 F)[X]) : lift F H = H := by
-  have e : (MvPolynomial.map (algebraMap F F) : hFLe3 F →+* hFLe3 F) = RingHom.id _ :=
+private theorem lift_self_eq (H : (BinaryPolynomial F)[X]) : lift F H = H := by
+  have e : (MvPolynomial.map (algebraMap F F) : BinaryPolynomial F →+* BinaryPolynomial F) = RingHom.id _ :=
     RingHom.ext fun p => by rw [Algebra.algebraMap_self, MvPolynomial.map_id]; rfl
   simp only [lift, e, Polynomial.map_id]
 theorem point_ratio_height_le [NumberField F] {N : ℕ} {G : MvPolynomial (Fin 3) F} (hH : G.IsHomogeneous N)
@@ -112,7 +112,7 @@ theorem point_ratio_height_le [NumberField F] {N : ℕ} {G : MvPolynomial (Fin 3
     StatementData.ht (P j / P i) ≤ 2 * nestedCoeffHeightSum (normalizedShear G u v) + 3 * (N + 1) ^ 2 ∨
       ∃ s t : F, evalTernary (normalizedShear G u v) 1 s t = 0 ∧
         StatementData.ht (P j / P i) ≤ 2 * nestedCoeffHeightSum (normalizedShear G u v) + 3 * (N + 1) ^ 3 * (1 + StatementData.ht t) := by
-  have hF : CoordDual 1 N (normalizedShear G (u : F) (v : F)) := masked_pushforward_coord_dual hH hc
+  have hF : WeightedMonicForm 1 N (normalizedShear G (u : F) (v : F)) := masked_pushforward_coord_dual hH hc
   have hMaskedNonneg : 0 ≤ nestedCoeffHeightSum (normalizedShear G (u : F) (v : F)) := poly_height_nonneg _
   have hu' : StatementData.ht (u : F) ≤ N := ht_nat_cast_le_of_le hu
   have hv' : StatementData.ht (v : F) ≤ N := ht_nat_cast_le_of_le hWitness

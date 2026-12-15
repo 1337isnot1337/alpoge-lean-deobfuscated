@@ -263,7 +263,7 @@ theorem ev_norm_eq_one_of_congr_one {f : E} (hf : ∀ Q, m.upper_companion Q = P
     rw [m.comm, Q.1.map_sub_eq_of_lt_left (by rw [this, Q.1.map_sub_swap]; exact hf Q h), this]
   exact ((P.ev_eq_zero_iff_lt_one u.le).1 ((hValLt3 a).symm.trans (isRoot_of_mem_roots ha))).ne u
 
-theorem FunctionFieldMorphism.push_principal_divisor_eq_div_norm (m : FunctionFieldMorphism k F k' E) (f : E) : m.push (coordWeight k' f) = coordWeight k (m.digitIndex f) := by
+theorem FunctionFieldMorphism.push_principal_divisor_eq_div_norm (m : FunctionFieldMorphism k F k' E) (f : E) : m.push (principalDivisorOfFunction k' f) = principalDivisorOfFunction k (m.digitIndex f) := by
   classical
   ext P
   rw [principal_divisor_apply, order_norm_eq_sum_fiber, FunctionFieldMorphism.push, Finsupp.lmapDomain_apply, Finsupp.mapDomain, Finsupp.sum_apply,

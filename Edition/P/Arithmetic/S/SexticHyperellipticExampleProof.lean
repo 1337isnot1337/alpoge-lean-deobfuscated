@@ -14,9 +14,9 @@ private theorem sexticPoly_monic : sexticHyperellipticPoly.Monic := monic_X_pow_
 
 private theorem sexticPoly_natDegree : sexticHyperellipticPoly.natDegree = 2 := natDegree_X_pow_sub_C
 
-private theorem coeff_coordDeriv {K : Type} [Field K] (i : Fin 2) (G : (hFLe3 K)[X]) (n : ℕ) :
-    (coordWeight i G).coeff n = MvPolynomial.pderiv i (G.coeff n) := by
-  unfold coordWeight
+private theorem coeff_coordDeriv {K : Type} [Field K] (i : Fin 2) (G : (BinaryPolynomial K)[X]) (n : ℕ) :
+    (coefficientPartialDerivative i G).coeff n = MvPolynomial.pderiv i (G.coeff n) := by
+  unfold coefficientPartialDerivative
   rw [finsetSum_coeff]
   simp only [coeff_monomial]
   rw [Finset.sum_ite_eq']
@@ -29,20 +29,20 @@ private theorem sexticPoly_coeff (n : ℕ) : sexticHyperellipticPoly.coeff n =
   simp only [sexticHyperellipticPoly, coeff_sub, coeff_X_pow, coeff_C]
   split_ifs <;> first | omega | simp_all
 
-private theorem directionalDeriv_sexticPoly : weightedDirectionalDerivative sexticHyperellipticPoly 1 0 0 = C (-(6 * MvPolynomial.X 0 ^ 5) : hFLe3 ℚ) := by
+private theorem directionalDeriv_sexticPoly : weightedDirectionalDerivative sexticHyperellipticPoly 1 0 0 = C (-(6 * MvPolynomial.X 0 ^ 5) : BinaryPolynomial ℚ) := by
   ext n : 1
   simp only [weightedDirectionalDerivative, map_one, one_mul, map_zero, zero_mul, add_zero, coeff_coordDeriv, coeff_C, sexticPoly_coeff]
   split_ifs <;> subst_vars <;> simp_all [Derivation.leibniz_pow]
 
-private theorem resultant_sexticPoly_C (c : hFLe3 ℚ) : upper_companion sexticHyperellipticPoly (C c) = c ^ 2 := by
-  unfold upper_companion
+private theorem resultant_sexticPoly_C (c : BinaryPolynomial ℚ) : normInAdjoinRoot sexticHyperellipticPoly (C c) = c ^ 2 := by
+  unfold normInAdjoinRoot
   rw [AdjoinRoot.mk_C, ← AdjoinRoot.algebraMap_eq,
     Algebra.norm_algebraMap_of_basis (AdjoinRoot.powerBasis' sexticPoly_monic).basis, Fintype.card_fin,
     AdjoinRoot.powerBasis'_dim, sexticPoly_natDegree]
 
 private theorem eval_zero_one_discriminant_sexticPoly :
-    MvPolynomial.eval ![0, 1] (upper_companion sexticHyperellipticPoly (derivative sexticHyperellipticPoly)) = 4 := by
-  unfold upper_companion
+    MvPolynomial.eval ![0, 1] (normInAdjoinRoot sexticHyperellipticPoly (derivative sexticHyperellipticPoly)) = 4 := by
+  unfold normInAdjoinRoot
   rw [map_adjoin_root_norm_mk (MvPolynomial.eval ![(0 : ℚ), 1]) sexticPoly_monic]
   have hMapEq12 : sexticHyperellipticPoly.map (MvPolynomial.eval ![(0 : ℚ), 1]) = X ^ 2 - C (-1 : ℚ) := by
     simp [sexticHyperellipticPoly]
@@ -110,10 +110,10 @@ theorem sextic_example_data_holds : SexticHyperellipticData := by
     intro h hΔ hΦ
     rw [directionalDeriv_sexticPoly, resultant_sexticPoly_C] at hΦ
     have hPhiAux : h ∣ MvPolynomial.X 0 ^ 10 := by
-      have hPowMono3 : (-(6 * MvPolynomial.X 0 ^ 5) : hFLe3 ℚ) ^ 2 = MvPolynomial.C (36 : ℚ) * MvPolynomial.X 0 ^ 10 := by
+      have hPowMono3 : (-(6 * MvPolynomial.X 0 ^ 5) : BinaryPolynomial ℚ) ^ 2 = MvPolynomial.C (36 : ℚ) * MvPolynomial.X 0 ^ 10 := by
         rw [map_ofNat]; ring
       rw [hPowMono3] at hΦ
-      have huAux12 : IsUnit (MvPolynomial.C (36 : ℚ) : hFLe3 ℚ) :=
+      have huAux12 : IsUnit (MvPolynomial.C (36 : ℚ) : BinaryPolynomial ℚ) :=
         IsUnit.of_mul_eq_one (MvPolynomial.C (1 / 36 : ℚ)) (by rw [← map_mul]; norm_num)
       exact (huAux12.dvd_mul_left).1 hΦ
     obtain ⟨i, hi, u, hu⟩ := (dvd_prime_pow MvPolynomial.X_prime 10).1 hPhiAux
@@ -122,14 +122,14 @@ theorem sextic_example_data_holds : SexticHyperellipticData := by
       have := zero_dvd_iff.1 hPhiAux
       exact pow_ne_zero 10 (MvPolynomial.X_ne_zero (R := ℚ) (0 : Fin 2)) this
     rcases Nat.eq_zero_or_pos i with rfl | hpos
-    · have hdeg : h.totalDegree + (u : hFLe3 ℚ).totalDegree = 0 := by
+    · have hdeg : h.totalDegree + (u : BinaryPolynomial ℚ).totalDegree = 0 := by
         rw [← MvPolynomial.totalDegree_mul_of_isDomain hHNeZero u.ne_zero, hu, pow_zero,
           MvPolynomial.totalDegree_one]
       omega
     · exfalso
-      have hX : (MvPolynomial.X 0 : hFLe3 ℚ) ∣ upper_companion sexticHyperellipticPoly (derivative sexticHyperellipticPoly) := by
+      have hX : (MvPolynomial.X 0 : BinaryPolynomial ℚ) ∣ normInAdjoinRoot sexticHyperellipticPoly (derivative sexticHyperellipticPoly) := by
         refine dvd_trans ?_ hΔ
-        refine ⟨MvPolynomial.X 0 ^ (i - 1) * ((u⁻¹ : (hFLe3 ℚ)ˣ) : hFLe3 ℚ), ?_⟩
+        refine ⟨MvPolynomial.X 0 ^ (i - 1) * ((u⁻¹ : (BinaryPolynomial ℚ)ˣ) : BinaryPolynomial ℚ), ?_⟩
         rw [← mul_assoc, ← pow_succ', Nat.sub_add_cancel hpos, ← hu, mul_assoc, Units.mul_inv, mul_one]
       have := map_dvd (MvPolynomial.eval ![(0 : ℚ), 1]) hX
       rw [eval_zero_one_discriminant_sexticPoly] at this

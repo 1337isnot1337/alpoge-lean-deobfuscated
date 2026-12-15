@@ -131,7 +131,7 @@ theorem polynomial_map_height_bound2 : PolynomialMapHeightBound := by
     intro j
     simp only [b', map_mul, map_natCast, hb j]
     rw [← mul_assoc, ← Nat.cast_mul, Finset.prod_erase_mul _ _ (Finset.mem_univ j)]
-  have hdeg : ∀ j, ∀ s ∈ (b' j).support, s.degree ≤ D := by
+  have hSupportDegreeLe : ∀ j, ∀ s ∈ (b' j).support, s.degree ≤ D := by
     intro j s hs
     have hs' : s ∈ (a j).support := by
       rw [MvPolynomial.mem_support_iff] at hs ⊢
@@ -149,10 +149,10 @@ theorem polynomial_map_height_bound2 : PolynomialMapHeightBound := by
       (fun j _ => Finset.sum_nonneg fun _ _ => abs_nonneg _) (Finset.mem_univ j))
   refine ⟨Real.log A, fun F _ _ r => ?_⟩
   have hp : ∀ j, (map (Int.castRingHom F) (h j)).IsHomogeneous D :=
-    fun j => (is_homogeneous_homogenize_to_degree2 (hdeg j)).map _
+    fun j => (is_homogeneous_homogenize_to_degree2 (hSupportDegreeLe j)).map _
   have key := logHeight_eval_le hp (fun o : Option ι => o.elim 1 r)
-  have hMFBound : (M : F) ≠ 0 := Nat.cast_ne_zero.mpr hM
-  have hVal2 : (fun j => eval (fun o : Option ι => o.elim 1 r) (map (Int.castRingHom F) (h j))) =
+  have hCastMNeZero : (M : F) ≠ 0 := Nat.cast_ne_zero.mpr hM
+  have hEvalMapEq : (fun j => eval (fun o : Option ι => o.elim 1 r) (map (Int.castRingHom F) (h j))) =
       (M : F) • fun j => aeval r (a j) := by
     funext j
     have h1 : aeval r (map (Int.castRingHom ℚ) (b' j)) = eval₂ (Int.castRingHom F) r (b' j) := by
@@ -161,7 +161,7 @@ theorem polynomial_map_height_bound2 : PolynomialMapHeightBound := by
       exact RingHom.ext_int _ _
     rw [eval_map, eval_homogenize_at_one, ← h1, hb' j, map_mul, aeval_C]
     simp
-  rw [hVal2, logHeight_smul_eq_logHeight _ hMFBound] at key
+  rw [hEvalMapEq, logHeight_smul_eq_logHeight _ hCastMNeZero] at key
   have hB := max_mul_height_bound_le_pow_finrank (F := F) h hA hsum
   have hLogBound : Real.log (max (mulHeightBound fun j => map (Int.castRingHom F) (h j)) 1) ≤
       Real.log A * finrank ℚ F := by

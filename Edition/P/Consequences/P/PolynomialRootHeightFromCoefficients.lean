@@ -177,7 +177,7 @@ theorem root_height_bound : EffectiveRootHeightBound2 := by
     calc S ≤ ∑ _i ∈ range (f.natDegree + 1), X ^ A := sum_le_sum fun i _ ↦ hcoeff i
       _ = (f.natDegree + 1) * X ^ A := by simp
       _ ≤ (r + 1) * X ^ A := by gcongr
-  have hLogXLe : Real.log 2 ≤ Real.log X := Real.log_le_log (by norm_num) hX
+  have hLogLe : Real.log 2 ≤ Real.log X := Real.log_le_log (by norm_num) hX
   have hr : Real.log ((r : ℝ) + 1) ≤ ((r : ℝ) + 1) * Real.log 2 := by
     have h2 : ((r : ℝ) + 1) ≤ 2 ^ (r + 1) := by
       exact_mod_cast (Nat.lt_two_pow_self (n := r + 1)).le
@@ -188,7 +188,7 @@ theorem root_height_bound : EffectiveRootHeightBound2 := by
     _ = Real.log ((r : ℝ) + 1) + A * Real.log X := by
         rw [Real.log_mul (by positivity) hXRange.ne', Real.log_pow]
     _ ≤ ((r : ℝ) + 1) * Real.log X + A * Real.log X := by
-        have := mul_le_mul_of_nonneg_left hLogXLe (by positivity : (0 : ℝ) ≤ (r : ℝ) + 1)
+        have := mul_le_mul_of_nonneg_left hLogLe (by positivity : (0 : ℝ) ≤ (r : ℝ) + 1)
         linarith
     _ = (rootHeightConstant r A : ℝ) * Real.log X := by
         simp only [rootHeightConstant]; push_cast; ring

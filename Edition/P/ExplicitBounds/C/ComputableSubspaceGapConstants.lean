@@ -104,8 +104,8 @@ theorem computable_bound_with_degree_bound {α : Type} [Primcodable α]
     (hSizeComputable : Computable fun p : ℕ × ℕ × ℕ => Cₛ p.1 p.2.1 p.2.2) (hDegreeComputable : Computable exponentFn)
     {n R d t : α → ℕ} (hn : Computable n) (hR : Computable R) (hd : Computable d)
     (ht : Computable t) :
-    Computable fun a => kappaBound3 growthFn C₃ degreeBound9 C₇ Cₛ exponentFn (n a) (R a) (d a) (t a) := by
-  unfold kappaBound3 importedKappa38
+    Computable fun a => assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn (n a) (R a) (d a) (t a) := by
+  unfold assembledSubspaceThreshold exceptionalSubspaceThreshold
   have hG := computable_imported_kappa37 hGrowthComputable2 h₃ hExpComputable hn hR hd
     (computable_nat_sub2 (computable_nat_mul (computable_nat_pow hn (computable_nat_const 2)) (computable_nat_add ht (computable_nat_const 1))) (computable_nat_const 1))
     (computable_nat_sub2 (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_mul (computable_nat_const 2) (computable_nat_pow hR hn)) (computable_nat_pow hn (computable_nat_const 2)))
@@ -130,11 +130,11 @@ theorem computable_bound_with_range_bound {α : Type} [Primcodable α]
     Computable fun a => totalBound2 growthFn C₃ degreeBound9 C₇ Cₛ exponentFn shiftFn (n a) (R a) (d a) (t a) := by
   unfold totalBound2 rationalSubspaceConstant
   have hsum : Computable fun a => ∑ e ∈ Finset.range ((d a).factorial + 1),
-      kappaBound3 growthFn C₃ degreeBound9 C₇ Cₛ exponentFn (n a) (R a * e) e (t a) := by
-    have hF : Computable fun p : α × ℕ => kappaBound3 growthFn C₃ degreeBound9 C₇ Cₛ exponentFn (n p.1) (R p.1 * p.2) p.2 (t p.1) :=
+      assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn (n a) (R a * e) e (t a) := by
+    have hF : Computable fun p : α × ℕ => assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn (n p.1) (R p.1 * p.2) p.2 (t p.1) :=
       computable_bound_with_degree_bound hGrowthComputable2 h₃ hExpComputable h₇ hSizeComputable hDegreeComputable (hn.comp Computable.fst)
         (computable_nat_mul (hR.comp Computable.fst) Computable.snd) Computable.snd (ht.comp Computable.fst)
-    exact computable_nat_sum_range (F := fun a e => kappaBound3 growthFn C₃ degreeBound9 C₇ Cₛ exponentFn (n a) (R a * e) e (t a))
+    exact computable_nat_sum_range (F := fun a e => assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn (n a) (R a * e) e (t a))
       (computable_nat_add (computable_nat_factorial hd) (computable_nat_const 1)) hF
   exact computable_nat_add (computable_nat_add (computable_nat_mul (computable_nat_mul (computable_nat_factorial hd) (computable_nat_add (hRangeBoundComputable.comp hd) (computable_nat_const 1))) hsum)
     (computable_nat_factorial hd)) (computable_nat_const 1)
@@ -152,7 +152,7 @@ theorem explicit_bound_of_balance
     (hControl9 : WedgeOrthogonalComplementBasis) (h₇ : LargeGapForcesRigidWedge C₇) (hNorm6 : RigidSubspaceHeightBound2) (hN :
         OrthogonalVectorSmallHeight) (hS : IntegralRowScalingExists Cₛ)
     (hP : IntegralRescalingWithNormBounds exponentFn) : SubspaceGapEffective :=
-  ⟨fun p => kappaBound3 growthFn C₃ degreeBound9 C₇ Cₛ exponentFn p.1 p.2.1 p.2.2.1 p.2.2.2,
+  ⟨fun p => assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn p.1 p.2.1 p.2.2.1 p.2.2.2,
     computable_bound_with_degree_bound hGrowthComp c₃ hC3Comp hC7Comp hCsComp hExpComp Computable.fst (Computable.fst.comp Computable.snd)
       (Computable.fst.comp (Computable.snd.comp Computable.snd))
       (Computable.snd.comp (Computable.snd.comp Computable.snd)),

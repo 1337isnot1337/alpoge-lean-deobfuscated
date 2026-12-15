@@ -38,7 +38,7 @@ private theorem finiteNorm_cons_one_binary (v : FinitePlace K) {m : ℕ} (y : Fi
   · rcases hy k with h | h <;> simp [h]
 
 private theorem coordinate_sum_form_height_zero (n : ℕ) (r : Fin (n + 1)) : formHeight2 (sumAndCoordinateForms (K := K) n r) = 0 := by
-  unfold formHeight2 affineHeight2 relativeLogHeight2
+  unfold formHeight2 absoluteLogProjectiveHeight relativeMultiplicativeHeight
   simp [infiniteNorm_cons_one_binary _ _ (coordinate_sum_form_eq_zero_or_one (K := K) n r),
     finiteNorm_cons_one_binary _ _ (coordinate_sum_form_eq_zero_or_one (K := K) n r)]
 

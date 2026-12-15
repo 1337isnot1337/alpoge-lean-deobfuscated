@@ -80,16 +80,16 @@ private theorem exists_weighted_bezout_identity {S T C V : CoordPolynomial K dep
 private theorem coeff_zero_pow_eq_frobeniusLift (K : Type) [Field K] [CharP K p] (n : ℕ)
     (P : MvPolynomial σ ℤ) :
     ((aeval (wittVariables p (fun _ : σ => n) K) P).coeff 0) ^ p ^ (n - 1) =
-      transferMap p (fun _ : σ => n) K (map (Int.castRingHom K) P) := by
+      wittFrobeniusSubstitution p (fun _ : σ => n) K (map (Int.castRingHom K) P) := by
   have : CharP (CoordPolynomial K fun _ : σ => n) p :=
     charP_of_injective_algebraMap (MvPolynomial.C_injective _ K) p
   have : ExpChar (CoordPolynomial K fun _ : σ => n) p := ExpChar.prime Fact.out
-  have h : (transferMap p (fun _ : σ => n) K).toRingHom.comp (map (Int.castRingHom K)) =
+  have h : (wittFrobeniusSubstitution p (fun _ : σ => n) K).toRingHom.comp (map (Int.castRingHom K)) =
       (iterateFrobenius (CoordPolynomial K fun _ : σ => n) p (n - 1)).comp
         ((WittVector.constantCoeff (p := p)).comp (aeval (wittVariables p (fun _ : σ => n) K)).toRingHom) :=
     MvPolynomial.ringHom_ext (fun _ => by simp) fun _ => by
       simp only [RingHom.coe_comp, Function.comp_apply, map_X, AlgHom.toRingHom_eq_coe,
-        AlgHom.coe_toRingHom, aeval_X, iterateFrobenius_def, transferMap]
+        AlgHom.coe_toRingHom, aeval_X, iterateFrobenius_def, wittFrobeniusSubstitution]
       rfl
   exact (RingHom.congr_fun h P).symm
 
@@ -122,7 +122,7 @@ variable {ι κ φ : Type} {n s k : ℕ}
 theorem extended_relation_coeff_zero_power (hn : 0 < n) (τ : ι → ℝ) (ρ : κ → MvPolynomial ι ℤ)
     (u : ℕ → φ → MvPolynomial ι ℤ) (p : ℕ) [Fact p.Prime] (i : LiftedEqIdx κ φ s) :
     ((extendedRelationFamily (s := s) p n k τ ρ u i).coeff 0) ^ p ^ (n - 1) =
-      transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (MvPolynomial.map (Int.castRingHom _)
+      wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (MvPolynomial.map (Int.castRingHom _)
         (loweredSystem n k τ ρ u i)) :=
   coeff_zero_pow_eq_frobeniusLift _ n _
 
@@ -150,7 +150,7 @@ theorem exists_auxiliary_bezout_identity (hn : 0 < n) (τ : ι → ℝ) (ρ : κ
     ∃ α β γ : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : LiftedVar ι φ s => n),
       α ∈ weightAtMost p _ _ 1 (2 * (a + G)) ∧ β ∈ weightAtMost p _ _ 1 (2 * (a + G)) ∧
       γ ∈ weightAtMost p _ _ 1 (2 * (a + G)) ∧
-      1 = homogenizingPower p _ n hn ^ a * α + transferMap p _ _ (X (auxVar j f 0)) ^ G * β +
+      1 = homogenizingPower p _ n hn ^ a * α + wittFrobeniusSubstitution p _ _ (X (auxVar j f 0)) ^ G * β +
         ((extendedRelationFamily (s := s) p n k τ ρ u (Sum.inr ((j, f), 1))).coeff 0) ^ p ^ (n - 1)
           * γ := by
   have : CharP (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : LiftedVar ι φ s => n) p :=
@@ -175,8 +175,8 @@ theorem exists_auxiliary_bezout_identity (hn : 0 < n) (τ : ι → ℝ) (ρ : κ
   have hT : homogenizingPower p _ n hn = x homogVar := by
     rw [show x homogVar = _ from congrArg (· ^ p ^ (n - 1)) (hc homogVar)]
     rfl
-  have hV : transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (X (auxVar j f 0)) = x (auxVar j f 0) := by
-    simp only [transferMap, aeval_X, x]
+  have hV : wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (auxVar j f 0)) = x (auxVar j f 0) := by
+    simp only [wittFrobeniusSubstitution, aeval_X, x]
   rw [hV, hB, hT]
   exact exists_weighted_bezout_identity (hx _) (hx _) (hx _) (hx _) a G
 

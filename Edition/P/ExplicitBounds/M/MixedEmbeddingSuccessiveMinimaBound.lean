@@ -43,24 +43,24 @@ private theorem recoverComplexCoordinate_embedding (w : InfinitePlace K) (k : Fi
       LinearMap.mulRight_apply, ContinuousLinearMap.coe_coe, Complex.ofRealCLM_apply]
     exact Complex.re_add_im _
 
-private def mixedMatrixMap (A : Scheme2 K n) : (index K × Fin n → ℝ) →ₗ[ℝ] (index K × Fin n → ℝ) :=
+private def mixedMatrixMap (A : LocalFormMatrices K n) : (index K × Fin n → ℝ) →ₗ[ℝ] (index K × Fin n → ℝ) :=
   LinearMap.pi fun p => indexComponent p.1 ∘ₗ ∑ k,
     LinearMap.mulLeft ℝ ((indexPlace p.1).embedding (A.inf (indexPlace p.1) p.2 k)) ∘ₗ
       recoverComplexCoordinate (indexPlace p.1) k
 
-private theorem mixedMatrixMap_apply (A : Scheme2 K n) (y : index K × Fin n → ℝ) (p : index K × Fin n) :
+private theorem mixedMatrixMap_apply (A : LocalFormMatrices K n) (y : index K × Fin n → ℝ) (p : index K × Fin n) :
     mixedMatrixMap A y p = indexComponent p.1 (∑ k, (indexPlace p.1).embedding (A.inf (indexPlace p.1) p.2 k) *
       recoverComplexCoordinate (indexPlace p.1) k y) := by
   simp [mixedMatrixMap, LinearMap.sum_apply]
 
-private theorem mixedMatrixMap_embedding (A : Scheme2 K n) (z : Fin n → K) (p : index K × Fin n) :
+private theorem mixedMatrixMap_embedding (A : LocalFormMatrices K n) (z : Fin n → K) (p : index K × Fin n) :
     mixedMatrixMap A (mixedEmbeddingCoords K n z) p =
       indexComponent p.1 ((indexPlace p.1).embedding ((A.inf (indexPlace p.1) *ᵥ z) p.2)) := by
   rw [mixedMatrixMap_apply]
   congr 1
   simp only [recoverComplexCoordinate_embedding, Matrix.mulVec, dotProduct, map_sum, map_mul]
 
-private theorem mixedMatrixMap_injective (A : Scheme2 K n) (hA : ∀ w, (A.inf w).det ≠ 0) :
+private theorem mixedMatrixMap_injective (A : LocalFormMatrices K n) (hA : ∀ w, (A.inf w).det ≠ 0) :
     Function.Injective (mixedMatrixMap A) := by
   refine (injective_iff_map_eq_zero (mixedMatrixMap A)).2 fun y hy => ?_
   have hζ : ∀ w : InfinitePlace K, ∀ k, recoverComplexCoordinate w k y = 0 := by
@@ -105,7 +105,7 @@ private theorem mixedMatrixMap_injective (A : Scheme2 K n) (hA : ∀ w, (A.inf w
     simp at hRe hIm
     fin_cases i <;> simp_all
 
-private theorem mixedMatrixMap_entry_bound (A : Scheme2 K n) {h₁ : ℝ}
+private theorem mixedMatrixMap_entry_bound (A : LocalFormMatrices K n) {h₁ : ℝ}
     (hh : ∀ w i j, house (A.inf w i j) ≤ Real.exp h₁) (p q : index K × Fin n) :
     |LinearMap.toMatrix' (mixedMatrixMap A) p q| ≤ 2 * n * Real.exp h₁ := by
   rw [LinearMap.toMatrix'_apply, mixedMatrixMap_apply]
@@ -146,7 +146,7 @@ private theorem mixedMatrixMap_entry_bound (A : Scheme2 K n) {h₁ : ℝ}
         rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
 
-private theorem mixedMatrixMap_det_ne_zero (A : Scheme2 K n) (hA : ∀ w, (A.inf w).det ≠ 0) :
+private theorem mixedMatrixMap_det_ne_zero (A : LocalFormMatrices K n) (hA : ∀ w, (A.inf w).det ≠ 0) :
     (LinearMap.toMatrix' (mixedMatrixMap A)).det ≠ 0 := by
   have hinj : Function.Injective (LinearMap.toMatrix' (mixedMatrixMap A)).mulVec := by
     intro y y' h
@@ -154,7 +154,7 @@ private theorem mixedMatrixMap_det_ne_zero (A : Scheme2 K n) (hA : ∀ w, (A.inf
     simpa [LinearMap.toMatrix'_mulVec] using h
   exact ((isUnit_iff_isUnit_det _).mp (mulVec_injective_iff_isUnit.mp hinj)).ne_zero
 
-private theorem mixedMatrixMap_abs_det_le (A : Scheme2 K n) {h₁ : ℝ}
+private theorem mixedMatrixMap_abs_det_le (A : LocalFormMatrices K n) {h₁ : ℝ}
     (hh : ∀ w i j, house (A.inf w i j) ≤ Real.exp h₁) :
     |(LinearMap.toMatrix' (mixedMatrixMap A)).det| ≤
       (Fintype.card (index K × Fin n)).factorial *
@@ -173,11 +173,11 @@ private theorem card_index_eq_finrank : Fintype.card (index K) = Module.finrank 
   rw [← Module.finrank_eq_card_basis (mixedEmbedding.stdBasis K),
     NumberField.mixedEmbedding.finrank (K := K)]
 
-private def scaledPlaceMatrix (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (w : InfinitePlace K) :
+private def scaledPlaceMatrix (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) (w : InfinitePlace K) :
     Matrix (Fin n) (Fin n) ℂ :=
   Matrix.of fun i j => (Real.exp (-b w i) : ℂ) * w.embedding (A.inf w i j)
 
-private theorem scaledPlaceMatrix_mulVec_norm (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ)
+private theorem scaledPlaceMatrix_mulVec_norm (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ)
     (w : InfinitePlace K) (z : Fin n → K) (j : Fin n) :
     ‖(scaledPlaceMatrix A b w *ᵥ fun l => w.embedding (z l)) j‖ =
       Real.exp (-b w j) * w ((A.inf w *ᵥ z) j) := by
@@ -188,14 +188,14 @@ private theorem scaledPlaceMatrix_mulVec_norm (A : Scheme2 K n) (b : InfinitePla
   rw [h, norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le,
     InfinitePlace.norm_embedding_eq]
 
-private def successiveMinimaPermutation (hP : ExistsPermDominatingCoords) (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ)
+private def successiveMinimaPermutation (hP : ExistsPermDominatingCoords) (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ)
     (x : Fin n → Fin n → K) (w : InfinitePlace K) : Equiv.Perm (Fin n) :=
   Classical.choose (hP n (scaledPlaceMatrix A b w) fun i j => w.embedding (x i j))
 
-private theorem no_nonzero_point_in_permuted_box (hP : ExistsPermDominatingCoords) (A : Scheme2 K n) (a : FinitePlace K → Fin
+private theorem no_nonzero_point_in_permuted_box (hP : ExistsPermDominatingCoords) (A : LocalFormMatrices K n) (a : FinitePlace K → Fin
     n → ℕ)
     (b : InfinitePlace K → Fin n → ℝ) (x : Fin n → Fin n → K) (lam : Fin n → ℝ)
-    (hS : IsSuccessiveMinimaFamily A a b x lam) (z : Fin n → K) (hz : z ∈ localShiftPoint A a) (hZNeZero4 : z ≠ 0)
+    (hS : IsSuccessiveMinimaFamily A a b x lam) (z : Fin n → K) (hz : z ∈ locallyAdmissibleVectors A a) (hZNeZero4 : z ≠ 0)
     (hEq21 : ∀ w i, Real.exp (-b w (successiveMinimaPermutation hP A b x w i)) *
       w ((A.inf w *ᵥ z) (successiveMinimaPermutation hP A b x w i)) < lam i / (n * 2 ^ n)) : False := by
   obtain ⟨hli, hk⟩ := hS
@@ -218,17 +218,17 @@ private theorem no_nonzero_point_in_permuted_box (hP : ExistsPermDominatingCoord
     by_contra h
     exact absurd (t.support.le_max' i (Finsupp.mem_support_iff.2 h)) (not_le.2 hi)
   have hMemIff : ∀ (y : Fin n → K) (k : ℕ),
-      y ∈ transformedFamily x k ↔ ↑(basisOfIndep.repr y).support ⊆ {j : Fin n | j.val < k} := by
+      y ∈ spanFirstVectors x k ↔ ↑(basisOfIndep.repr y).support ⊆ {j : Fin n | j.val < k} := by
     intro y k
-    rw [transformedFamily, ← hbx, Module.Basis.mem_span_image]
-  have hZNotMem : z ∉ transformedFamily x m.val := by
+    rw [spanFirstVectors, ← hbx, Module.Basis.mem_span_image]
+  have hZNotMem : z ∉ spanFirstVectors x m.val := by
     rw [hMemIff]
     intro h
     have h' : m.val < m.val := h (Finsupp.mem_support_iff.2 htm)
     exact lt_irrefl _ h'
   have hmono : ∀ i j : Fin n, i ≤ j → lam i ≤ lam j := by
     intro i j hij
-    have hxj : x j ∉ transformedFamily x i.val := by
+    have hxj : x j ∉ spanFirstVectors x i.val := by
       rw [hMemIff, ← hbx, basisOfIndep.repr_self, Finsupp.support_single_ne_zero _ one_ne_zero]
       simpa using not_lt.2 hij
     calc lam i ≤ weightedInfiniteNorm A b (x j) := (hk i).2.2 (x j) (hk j).1 hxj
@@ -298,16 +298,16 @@ private theorem no_nonzero_point_in_permuted_box (hP : ExistsPermDominatingCoord
     exact hExpBound w₀ j₀
   exact absurd ((hk m).2.2 z hz hZNotMem) (not_le.2 hBoundLtLam)
 
-private def scaledMixedMatrix (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) :
+private def scaledMixedMatrix (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) :
     Matrix (index K × Fin n) (index K × Fin n) ℝ :=
   diagonal (fun p => Real.exp (-b (indexPlace p.1) p.2)) * LinearMap.toMatrix' (mixedMatrixMap A)
 
-private theorem scaledMixedMatrix_mulVec (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ)
+private theorem scaledMixedMatrix_mulVec (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ)
     (y : index K × Fin n → ℝ) (p : index K × Fin n) :
     (scaledMixedMatrix A b *ᵥ y) p = Real.exp (-b (indexPlace p.1) p.2) * mixedMatrixMap A y p := by
   rw [scaledMixedMatrix, ← Matrix.mulVec_mulVec, Matrix.mulVec_diagonal, LinearMap.toMatrix'_mulVec]
 
-private theorem scaledMixedMatrix_abs_det (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) :
+private theorem scaledMixedMatrix_abs_det (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) :
     |(scaledMixedMatrix A b).det| = Real.exp (-∑ w : InfinitePlace K, (w.mult : ℝ) * ∑ j, b w j) *
       |(LinearMap.toMatrix' (mixedMatrixMap A)).det| := by
   rw [scaledMixedMatrix, det_mul, det_diagonal, abs_mul, ← Real.exp_sum,
@@ -316,7 +316,7 @@ private theorem scaledMixedMatrix_abs_det (A : Scheme2 K n) (b : InfinitePlace K
   rw [← sum_index_eq_sum_mult (fun w => ∑ j, b w j)]
   simp only [sum_neg_distrib]
 
-private theorem place_bound_of_mixed_box (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
+private theorem place_bound_of_mixed_box (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
     (ρ : index K × Fin n → ℝ) (hEq21 : ∀ p, |(scaledMixedMatrix A b *ᵥ mixedEmbeddingCoords K n z) p| < ρ p)
     (w : InfinitePlace K) (j : Fin n) (c : ℝ) (hc : ∀ τ, indexPlace τ = w → ρ (τ, j) ≤ c) :
     Real.exp (-b w j) * w ((A.inf w *ᵥ z) j) < 2 * c := by
@@ -350,7 +350,7 @@ private theorem place_bound_of_mixed_box (A : Scheme2 K n) (b : InfinitePlace K 
     have := mul_le_mul_of_nonneg_left hn he.le
     linarith
 
-theorem successive_minimum_pos (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
+theorem successive_minimum_pos (A : LocalFormMatrices K n) (a : FinitePlace K → Fin n → ℕ)
     (b : InfinitePlace K → Fin n → ℝ) (x : Fin n → Fin n → K) (lam : Fin n → ℝ)
     (hS : IsSuccessiveMinimaFamily A a b x lam) (hA : ∀ w, (A.inf w).det ≠ 0) (i : Fin n) : 0 < lam i := by
   obtain ⟨hli, hk⟩ := hS
@@ -362,7 +362,7 @@ theorem successive_minimum_pos (A : Scheme2 K n) (a : FinitePlace K → Fin n �
   rw [(hk i).2.1]
   exact lt_of_lt_of_le (mul_pos (Real.exp_pos _) hpos) (weighted_coord_le_weighted_infinite_norm A b (x i) w j)
 
-theorem successive_minima_product_bound2 (hP : ExistsPermDominatingCoords) (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
+theorem successive_minima_product_bound2 (hP : ExistsPermDominatingCoords) (A : LocalFormMatrices K n) (a : FinitePlace K → Fin n → ℕ)
     (b : InfinitePlace K → Fin n → ℝ) (x : Fin n → Fin n → K) (lam : Fin n → ℝ)
     (hS : IsSuccessiveMinimaFamily A a b x lam) (hA : ∀ w, (A.inf w).det ≠ 0)
     (hT : ∀ v ∈ A.T, ∀ i j, IsIntegral ℤ (A.fin v i j)) {h₁ : ℝ}

@@ -57,7 +57,7 @@ private theorem no_vanishing_subsum_of_unit_equation {n : ℕ} (a x : Fin n → 
   · exact tail I hI0 h0
 
 private theorem affine_height_cons_neg_one_eq {n : ℕ} (a : Fin n → K) :
-    affineHeight2 (Fin.cons (-1) a : Fin (n + 1) → K) = affineHeight2 (Fin.cons 1 a : Fin (n + 1) → K) := by
+    absoluteLogProjectiveHeight (Fin.cons (-1) a : Fin (n + 1) → K) = absoluteLogProjectiveHeight (Fin.cons 1 a : Fin (n + 1) → K) := by
   have hw : ∀ w : InfinitePlace K,
       infiniteNorm2 w (Fin.cons (-1) a : Fin (n + 1) → K) = infiniteNorm2 w (Fin.cons 1 a : Fin (n + 1) → K) := by
     intro w
@@ -76,10 +76,10 @@ private theorem affine_height_cons_neg_one_eq {n : ℕ} (a : Fin n → K) :
     refine Fin.cases ?_ (fun j => ?_) i
     · simp [finite_place_neg_one]
     · simp
-  simp only [affineHeight2, relativeLogHeight2, hw, hWitness]
+  simp only [absoluteLogProjectiveHeight, relativeMultiplicativeHeight, hw, hWitness]
 
 private theorem form_height_le_affine_add {n : ℕ} (a x : Fin n → K) (ha : ∀ i, a i ≠ 0) :
-    formHeight2 x ≤ affineHeight2 (augmentedUnitEquation a x) + n * formHeight2 a := by
+    formHeight2 x ≤ absoluteLogProjectiveHeight (augmentedUnitEquation a x) + n * formHeight2 a := by
   have ha' : ∀ i, (Fin.cons (-1) a : Fin (n + 1) → K) i ≠ 0 := by
     intro i
     refine Fin.cases ?_ (fun j => ?_) i

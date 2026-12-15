@@ -26,13 +26,13 @@ private theorem log_factorial_le_sq (m : ℕ) : Real.log (m.factorial : ℝ) ≤
     _ = (m : ℝ) ^ 2 := by ring
 
 private theorem coefficients_le_kappa34 (n R d : ℕ) :
-    5 * d * n ^ 2 + d ^ 2 * n ^ 2 ≤ importedKappa34 n R d ∧ d * n ≤ importedKappa34 n R d ∧
-      n ≤ importedKappa34 n R d ∧
-      (d * d + d * R ^ n) * n ^ 2 + d * n ^ 2 ≤ importedKappa34 n R d ∧
-      (d * d + d * R ^ n) * n ≤ importedKappa34 n R d := by
+    5 * d * n ^ 2 + d ^ 2 * n ^ 2 ≤ secondMinkowskiConstant n R d ∧ d * n ≤ secondMinkowskiConstant n R d ∧
+      n ≤ secondMinkowskiConstant n R d ∧
+      (d * d + d * R ^ n) * n ^ 2 + d * n ^ 2 ≤ secondMinkowskiConstant n R d ∧
+      (d * d + d * R ^ n) * n ≤ secondMinkowskiConstant n R d := by
   set X := R ^ n with hX
   set Q := (n + 1) ^ 2 * (d + 1) ^ 2 * (X + d + 2) with hQ
-  have hC : importedKappa34 n R d = 6 * Q := rfl
+  have hC : secondMinkowskiConstant n R d = 6 * Q := rfl
   have hn2 : n ^ 2 ≤ (n + 1) ^ 2 := Nat.pow_le_pow_left (by omega) 2
   have hn1 : n ≤ (n + 1) ^ 2 := le_trans (by omega) (Nat.le_self_pow two_ne_zero (n + 1))
   have hDLeSuccSq : d ≤ (d + 1) ^ 2 := le_trans (by omega) (Nat.le_self_pow two_ne_zero (d + 1))
@@ -70,7 +70,7 @@ private theorem coefficients_le_kappa34 (n R d : ℕ) :
       _ ≤ 6 * Q := by omega
       _ = _ := hC.symm
 
-theorem kappa34_bound_of_preliminary_bound (hP : ExistsPermDominatingCoords) : SecondMinkowskiBound importedKappa34 := by
+theorem kappa34_bound_of_preliminary_bound (hP : ExistsPermDominatingCoords) : SecondMinkowskiBound secondMinkowskiConstant := by
   intro n R d K _ _ hd L h₁ hL hh T fI fF hF a b x lam hS
   have hLogAbsDiscrNonneg : 0 ≤ Real.log |(discr K : ℝ)| := by
     apply Real.log_nonneg
@@ -79,12 +79,12 @@ theorem kappa34_bound_of_preliminary_bound (hP : ExistsPermDominatingCoords) : S
   have hs1 : 1 ≤ heightDiscriminantBound K h₁ := by unfold heightDiscriminantBound; linarith
   rcases Nat.eq_zero_or_pos n with hn | hn
   · subst hn
-    have hV : logVolume (Scheme2.ofLinearForms L T fI fF) a b = 0 := by simp [logVolume]
+    have hV : logVolume (LocalFormMatrices.ofLinearForms L T fI fF) a b = 0 := by simp [logVolume]
     rw [hV]
     simp only [Finset.univ_eq_empty, Finset.prod_empty, Real.log_one, mul_zero, add_zero,
       abs_zero]
     exact mul_nonneg (Nat.cast_nonneg _) (by linarith)
-  have hDetNe : ∀ w, ((Scheme2.ofLinearForms L T fI fF).inf w).det ≠ 0 := fun w =>
+  have hDetNe : ∀ w, ((LocalFormMatrices.ofLinearForms L T fI fF).inf w).det ≠ 0 := fun w =>
     ((Matrix.isUnit_iff_isUnit_det _).mp ((Matrix.linearIndependent_rows_iff_isUnit
       (A := Matrix.of fun i j => L (fI w i) j)).mp (hF.1 w))).ne_zero
   have hLamPos := successive_minimum_pos _ a b x lam hS hDetNe
@@ -98,11 +98,11 @@ theorem kappa34_bound_of_preliminary_bound (hP : ExistsPermDominatingCoords) : S
     refine sum_congr rfl fun v _ => ?_
     rw [Real.log_prod fun i _ => (pow_pos (hPlaceFactorPos v) _).ne']
     exact sum_congr rfl fun i _ => Real.log_pow _ _
-  have hV : logVolume (Scheme2.ofLinearForms L T fI fF) a b =
+  have hV : logVolume (LocalFormMatrices.ofLinearForms L T fI fF) a b =
       (∑ w : InfinitePlace K, (w.mult : ℝ) * ∑ i, b w i) -
         Real.log (∏ v ∈ T, ∏ i, placeNorm2 v ^ a v i) := by
     rw [hLogPlaceProd]; rfl
-  have hSchemeAux := det_prod_le_successive_minima_bound (Scheme2.ofLinearForms L T fI fF) a b x lam hS
+  have hSchemeAux := det_prod_le_successive_minima_bound (LocalFormMatrices.ofLinearForms L T fI fF) a b x lam hS
   have hSchemeBound := one_le_scaled_frame_det_prod L h₁ hL hh T fI fF hF
   rw [hd] at hSchemeAux hSchemeBound
   have hF0 : (0 : ℝ) < n.factorial := by exact_mod_cast Nat.factorial_pos n
@@ -112,16 +112,16 @@ theorem kappa34_bound_of_preliminary_bound (hP : ExistsPermDominatingCoords) : S
           (∏ j, lam j) ^ d) := by
     calc ∏ v ∈ T, ∏ i, placeNorm2 v ^ a v i ≤
           (((n.factorial : ℝ) * Real.exp (n * h₁)) ^ (d * d + d * R ^ n) *
-            ((∏ w : InfinitePlace K, w ((Scheme2.ofLinearForms L T fI fF).inf w).det ^ w.mult) *
-              ∏ v ∈ T, v ((Scheme2.ofLinearForms L T fI fF).fin v).det)) *
+            ((∏ w : InfinitePlace K, w ((LocalFormMatrices.ofLinearForms L T fI fF).inf w).det ^ w.mult) *
+              ∏ v ∈ T, v ((LocalFormMatrices.ofLinearForms L T fI fF).fin v).det)) *
             ∏ v ∈ T, ∏ i, placeNorm2 v ^ a v i := le_mul_of_one_le_left hPlaceProdPos.le hSchemeBound
       _ = ((n.factorial : ℝ) * Real.exp (n * h₁)) ^ (d * d + d * R ^ n) *
-            ((∏ w : InfinitePlace K, w ((Scheme2.ofLinearForms L T fI fF).inf w).det ^ w.mult) *
-              (∏ v ∈ T, v ((Scheme2.ofLinearForms L T fI fF).fin v).det) *
+            ((∏ w : InfinitePlace K, w ((LocalFormMatrices.ofLinearForms L T fI fF).inf w).det ^ w.mult) *
+              (∏ v ∈ T, v ((LocalFormMatrices.ofLinearForms L T fI fF).fin v).det) *
               ∏ v ∈ T, ∏ i, placeNorm2 v ^ a v i) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left hSchemeAux
             (pow_nonneg (mul_nonneg hF0.le (Real.exp_pos _).le) _)
-  have hProdAux := successive_minima_product_bound2 hP (Scheme2.ofLinearForms L T fI fF) a b x lam hS hDetNe
+  have hProdAux := successive_minima_product_bound2 hP (LocalFormMatrices.ofLinearForms L T fI fF) a b x lam hS hDetNe
     (fun v _ i j => (hL _ _).1) (fun w i j => (hL _ _).2) hn
   rw [hd] at hProdAux
   set P := ∏ j, lam j with hPEq
@@ -195,7 +195,7 @@ theorem kappa34_bound_of_preliminary_bound (hP : ExistsPermDominatingCoords) : S
     have := mul_le_mul_of_nonneg_left hLogTwoLeOne hnn
     linarith
   obtain ⟨hQuadraticLeC, hDnLeC, qc, hCoeffAux, hCoeffBound⟩ := coefficients_le_kappa34 n R d
-  set boundConst : ℝ := (importedKappa34 n R d : ℝ) with hConstantDef
+  set boundConst : ℝ := (secondMinkowskiConstant n R d : ℝ) with hConstantDef
   have hQuadraticLeCReal : (5 * d * n ^ 2 + d ^ 2 * n ^ 2 : ℝ) ≤ boundConst := by rw [hConstantDef]; exact_mod_cast hQuadraticLeC
   have hDnLeCReal : ((d : ℝ) * n) ≤ boundConst := by rw [hConstantDef]; exact_mod_cast hDnLeC
   have rc : (n : ℝ) ≤ boundConst := by rw [hConstantDef]; exact_mod_cast qc

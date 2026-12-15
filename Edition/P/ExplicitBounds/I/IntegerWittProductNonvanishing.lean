@@ -28,7 +28,7 @@ theorem eval_product_frobenius_power_ne_zero : frobeniusEvalNonzeroStatement := 
   intro p _ n H F x y hn hxy
   haveI : CharP (PrimeCoordinates.PrimeFieldClosure p) p :=
     charP_of_injective_algebraMap (algebraMap (ZMod p) (PrimeCoordinates.PrimeFieldClosure p)).injective p
-  rw [map_pow, map_mul, transferMap, aeval_X, aeval_X, map_mul, map_pow, map_pow,
+  rw [map_pow, map_mul, wittFrobeniusSubstitution, aeval_X, aeval_X, map_mul, map_pow, map_pow,
     eval_witt_variable_zero_at_integer p n hn, eval_witt_variable_zero_at_integer p n hn, ← mul_pow]
   refine pow_ne_zero _ (pow_ne_zero _ ?_)
   have hx : (graphPoint F x y 0 : PrimeCoordinates.PrimeFieldClosure p) * (graphPoint F x y 1 : PrimeCoordinates.PrimeFieldClosure p) =

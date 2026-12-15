@@ -194,18 +194,18 @@ theorem denominator_bound_by_field_degree : IntegralRowScalingExists fun _ _ d =
     intro r
     have hQ := one_le_infiniteNorm_product (L r)
     have hm1 : (1 : ℝ) ≤ m r := by exact_mod_cast hm0 r
-    have hrel : relativeLogHeight2 (Fin.cons 1 (L r) : Fin (n + 1) → K) = (m r : ℝ) * ∏ u : InfinitePlace K,
+    have hrel : relativeMultiplicativeHeight (Fin.cons 1 (L r) : Fin (n + 1) → K) = (m r : ℝ) * ∏ u : InfinitePlace K,
         infiniteNorm2 u (Fin.cons 1 (L r) : Fin (n + 1) → K) ^ u.mult := by
-      rw [hmP r, relativeLogHeight2, mul_comm]
-    have hpos : 0 < relativeLogHeight2 (Fin.cons 1 (L r) : Fin (n + 1) → K) := by
+      rw [hmP r, relativeMultiplicativeHeight, mul_comm]
+    have hpos : 0 < relativeMultiplicativeHeight (Fin.cons 1 (L r) : Fin (n + 1) → K) := by
       rw [hrel]; exact mul_pos (by linarith) (by linarith)
     have hDNe : (d : ℝ) ≠ 0 := by
       rw [← hd]; exact_mod_cast (Module.finrank_pos (R := ℚ) (M := K)).ne'
-    have hLogEq : Real.log (relativeLogHeight2 (Fin.cons 1 (L r) : Fin (n + 1) → K)) = d * formHeight2 (L r) := by
-      rw [formHeight2, affineHeight2, hd]; field_simp
+    have hLogEq : Real.log (relativeMultiplicativeHeight (Fin.cons 1 (L r) : Fin (n + 1) → K)) = d * formHeight2 (L r) := by
+      rw [formHeight2, absoluteLogProjectiveHeight, hd]; field_simp
     have hh : formHeight2 (L r) ≤ listHeight2 L := le_ciSup (f := fun r => formHeight2 (L r))
       (Set.finite_range _).bddAbove r
-    have hle : relativeLogHeight2 (Fin.cons 1 (L r) : Fin (n + 1) → K) ≤ Real.exp (d * (1 + listHeight2 L)) := by
+    have hle : relativeMultiplicativeHeight (Fin.cons 1 (L r) : Fin (n + 1) → K) ≤ Real.exp (d * (1 + listHeight2 L)) := by
       rw [← Real.exp_log hpos, hLogEq]
       exact Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg d))
     refine ⟨hrel ▸ hle, le_trans ?_ (hrel ▸ hle)⟩

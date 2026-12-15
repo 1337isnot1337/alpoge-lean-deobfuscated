@@ -54,13 +54,13 @@ private theorem formHeight_nonneg {K : Type} [Field K] [NumberField K] {n : ℕ}
   exact div_nonneg (Height.logHeight_nonneg _) (Nat.cast_nonneg _)
 
 private theorem affine_height_zero {K : Type} [Field K] [NumberField K] {n : ℕ} :
-    affineHeight2 (0 : Fin n → K) = 0 := by
+    absoluteLogProjectiveHeight (0 : Fin n → K) = 0 := by
   have hinf : ∀ w : InfinitePlace K, infiniteNorm2 w (0 : Fin n → K) = 0 := fun w => by
     simp [infiniteNorm2, Real.iSup_const_zero]
   have hProdBound : ∏ w : InfinitePlace K, infiniteNorm2 w (0 : Fin n → K) ^ w.mult = 0 := by
     obtain ⟨w⟩ := (inferInstance : Nonempty (InfinitePlace K))
     exact Finset.prod_eq_zero (Finset.mem_univ w) (by rw [hinf w]; exact zero_pow w.mult_ne_zero)
-  simp [affineHeight2, relativeLogHeight2, hProdBound]
+  simp [absoluteLogProjectiveHeight, relativeMultiplicativeHeight, hProdBound]
 
 theorem form_and_affine_height_bounds : FormHeightComparisonSpec := by
   intro K _ _ n x

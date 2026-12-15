@@ -44,7 +44,7 @@ private theorem join_shifted_unit_action (φ : ℝ) {S : T.Sub Unit} (hS : S ∈
 end Action2
 
 private theorem frobenius_lift_mem_cone (A : ArithmeticModel) (q : Nat.Primes) (S : A.M.Sub Unit) :
-    A.transferMap q S ∈ (A.pl q).T.C Unit :=
+    A.placeImage q S ∈ (A.pl q).T.C Unit :=
   (A.pure2 q S).1.1
 
 private theorem local_height_rename (A : ArithmeticModel) (q : Nat.Primes) (g : finiteRenamingGroup CoordSlot) (n : A.X q)
@@ -61,7 +61,7 @@ private theorem map_vector_rename (A : ArithmeticModel) (q : Nat.Primes) (g : fi
   refine congrArg ENNReal.toReal (iInf_congr fun s => ?_)
   rw [← A.toEquivariantModel.actOn_add]
   simp only [EquivariantModel.actOn_step, ← map_inf, ← A.actionCompat q g Unit]
-  have h := finset_sup_action_and_mem (A.localAction q) g s (fun a => A.transferMap q (y.step a ⊓ z.step (c - a)))
+  have h := finset_sup_action_and_mem (A.localAction q) g s (fun a => A.placeImage q (y.step a ⊓ z.step (c - a)))
     fun _ => frobenius_lift_mem_cone A q _
   rw [h.1, (A.localAction q).rel g _ (frobenius_lift_mem_cone A q _) _ h.2]
 
@@ -76,7 +76,7 @@ private theorem local_shifted_relation_rename (A : ArithmeticModel) (ℓ : Nat.P
     LocalRelations.localShiftedRel ℓ φ (renameSubobject A g U) (renameSubobject A g U') =
       LocalRelations.localShiftedRel ℓ φ U U' := by
   have hU' := frobenius_lift_mem_cone A ℓ U'
-  have hW : (A.pl ℓ).T.joinShiftedUnit φ (A.transferMap ℓ U') ∈ (A.pl ℓ).T.C Unit :=
+  have hW : (A.pl ℓ).T.joinShiftedUnit φ (A.placeImage ℓ U') ∈ (A.pl ℓ).T.C Unit :=
     ((A.pl ℓ).T.C Unit).sup_mem hU' ((A.pl ℓ).T.tensorPow_mem _ _ Closed2.base_pow_mem_closed)
   unfold LocalRelations.localShiftedRel renameSubobject
   rw [← A.actionCompat ℓ g Unit U, ← A.actionCompat ℓ g Unit U', join_shifted_unit_action (A.localAction ℓ) g φ hU',

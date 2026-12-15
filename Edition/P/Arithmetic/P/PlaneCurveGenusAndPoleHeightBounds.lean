@@ -13,7 +13,7 @@ open NumberField MvPolynomial IntermediateField Module PlaneModel2 IsDedekindDom
 def sourceTypePrime (G : MvPolynomial (Fin 2) AlgNumbers) (g n : ℕ) : Prop :=
   Irreducible G ∧ ∃ (Ω : Type) (_ : Field Ω) (_ : Algebra AlgNumbers Ω) (x y : Ω),
     Transcendental AlgNumbers x ∧ AlgNumbers⟮x, y⟯ = ⊤ ∧ aeval ![x, y] G = 0 ∧ Genus2 Ω g ∧
-      {v : IndexSet Ω | 1 < v.1 x ∨ 1 < v.1 y}.encard = n
+      {v : FunctionFieldPlace Ω | 1 < v.1 x ∨ 1 < v.1 y}.encard = n
 
 def sourceSiegel : Prop := ∀ (d δ g n : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* AlgNumbers) (G : MvPolynomial (Fin 2) K)
   (H : ℝ) (S : Finset (HeightOneSpectrum (𝓞 K))), finrank ℚ K = d → G.totalDegree ≤ δ → sourceTypePrime (map i G) g n →
@@ -24,6 +24,6 @@ def sourceSiegel : Prop := ∀ (d δ g n : ℕ) (K : Type) [Field K] [NumberFiel
         (15 * δ * d : ℝ) ^ (4 * 10 ^ 16 * d)
 
 def positiveGenusIntegralPointBound : Prop := ∀ (δ H g n : ℕ) (f : MvPolynomial (Fin 2) ℤ), Sized2 f δ H →
-  sourceTypePrime (map (Int.castRingHom AlgNumbers) f) g n → 0 < g → ∀ z : Fin 2 → ℤ, eval z f = 0 → ∀ j, |z j| ≤ 2 ^ dual_core_variant δ H
+  sourceTypePrime (map (Int.castRingHom AlgNumbers) f) g n → 0 < g → ∀ z : Fin 2 → ℤ, eval z f = 0 → ∀ j, |z j| ≤ 2 ^ integralPointBound δ H
 
 end ArithmeticCore.EffectiveDiophantineBounds

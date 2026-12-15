@@ -29,7 +29,7 @@ theorem index_weight_single_pow_eq_one (p : ℕ) [Fact p.Prime] {κ : Type} (m :
 
 theorem frobenius_lift_map_eq_constant_coeff_pow (p : ℕ) [Fact p.Prime] (m : ℕ) (R : Type) [CommRing R]
     (σ : R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)) {ι κ : Type} (i : κ) (f : MvPolynomial ι R) :
-    transferMap p (fun _ : ι × κ => m + 1) (PrimeCoordinates.PrimeFieldClosure p)
+    wittFrobeniusSubstitution p (fun _ : ι × κ => m + 1) (PrimeCoordinates.PrimeFieldClosure p)
             (map ((iterateFrobenius (PrimeCoordinates.PrimeFieldClosure p) p m).comp ((WittVector.constantCoeff).comp σ))
               (rename (fun l => (l, i)) f)) =
       (WittVector.constantCoeff (eval₂ ((WittVector.map C).comp σ)
@@ -40,7 +40,7 @@ theorem frobenius_lift_map_eq_constant_coeff_pow (p : ℕ) [Fact p.Prime] (m : �
     charP_of_injective_algebraMap (MvPolynomial.C_injective _ _) p
   haveI : ExpChar (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι × κ => m + 1) p :=
       ExpChar.prime (Fact.out : p.Prime)
-  have h : (transferMap p (fun _ : ι × κ => m + 1) (PrimeCoordinates.PrimeFieldClosure p)).toRingHom.comp
+  have h : (wittFrobeniusSubstitution p (fun _ : ι × κ => m + 1) (PrimeCoordinates.PrimeFieldClosure p)).toRingHom.comp
       ((map ((iterateFrobenius (PrimeCoordinates.PrimeFieldClosure p) p m).comp ((WittVector.constantCoeff).comp σ))).comp
         (rename (fun l => (l, i))).toRingHom) =
       (iterateFrobenius (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι × κ => m + 1) p m).comp
@@ -49,11 +49,11 @@ theorem frobenius_lift_map_eq_constant_coeff_pow (p : ℕ) [Fact p.Prime] (m : �
     refine MvPolynomial.ringHom_ext (fun a => ?_) (fun l => ?_)
     · simp only [RingHom.coe_comp, Function.comp_apply, AlgHom.toRingHom_eq_coe,
           AlgHom.coe_toRingHom,
-        rename_C, map_C, eval₂Hom_C, constant_coeff_map2, iterateFrobenius_def, transferMap, aeval_C,
+        rename_C, map_C, eval₂Hom_C, constant_coeff_map2, iterateFrobenius_def, wittFrobeniusSubstitution, aeval_C,
         MvPolynomial.algebraMap_eq, map_pow]
     · simp only [RingHom.coe_comp, Function.comp_apply, AlgHom.toRingHom_eq_coe,
           AlgHom.coe_toRingHom,
-        rename_X, map_X, eval₂Hom_X', iterateFrobenius_def, transferMap, aeval_X, Nat.add_sub_cancel]
+        rename_X, map_X, eval₂Hom_X', iterateFrobenius_def, wittFrobeniusSubstitution, aeval_X, Nat.add_sub_cancel]
       rfl
   have := RingHom.congr_fun h f
   simpa only [RingHom.coe_comp, Function.comp_apply, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,

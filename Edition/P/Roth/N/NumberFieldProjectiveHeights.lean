@@ -18,12 +18,12 @@ def infiniteNorm2 (w : InfinitePlace K) (x : Fin n → K) : ℝ := ⨆ i : Fin n
 
 def finiteNorm2 (v : FinitePlace K) (x : Fin n → K) : ℝ := ⨆ i : Fin n, v (x i)
 
-def relativeLogHeight2 (x : Fin n → K) : ℝ :=
+def relativeMultiplicativeHeight (x : Fin n → K) : ℝ :=
   (∏ w : InfinitePlace K, infiniteNorm2 w x ^ w.mult) * ∏ᶠ v : FinitePlace K, finiteNorm2 v x
 
-def affineHeight2 (x : Fin n → K) : ℝ := Real.log (relativeLogHeight2 x) / (Module.finrank ℚ K : ℝ)
+def absoluteLogProjectiveHeight (x : Fin n → K) : ℝ := Real.log (relativeMultiplicativeHeight x) / (Module.finrank ℚ K : ℝ)
 
-def formHeight2 (l : Fin n → K) : ℝ := affineHeight2 (Fin.cons 1 l : Fin (n + 1) → K)
+def formHeight2 (l : Fin n → K) : ℝ := absoluteLogProjectiveHeight (Fin.cons 1 l : Fin (n + 1) → K)
 
 def listHeight2 {R : ℕ} (L : Fin R → Fin n → K) : ℝ := ⨆ r : Fin R, formHeight2 (L r)
 

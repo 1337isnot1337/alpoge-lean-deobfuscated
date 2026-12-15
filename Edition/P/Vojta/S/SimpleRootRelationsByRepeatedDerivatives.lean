@@ -180,8 +180,8 @@ theorem finite_degree_steps_holds : SimpleRelationOfLift := by
   have hsucc : (pderiv none)^[m] H = pderiv none ((pderiv none)^[m - 1] H) := by
     conv_lhs => rw [← Nat.sub_add_cancel hm]
     rw [Function.iterate_succ_apply']
-  obtain ⟨hdeg, hnorm⟩ := iterate_pderiv_degree_and_coeff_norm_le none H (m - 1)
-  have hProductBound3 : m ≤ g := by
+  obtain ⟨hDegreeBound, hnorm⟩ := iterate_pderiv_degree_and_coeff_norm_le none H (m - 1)
+  have hMLeG : m ≤ g := by
     by_contra hlt
     have h0 : ((pderiv none)^[m - 1] H).totalDegree = 0 := by have := hErrorBound.1; omega
     rw [totalDegree_eq_zero_iff_eq_C] at h0

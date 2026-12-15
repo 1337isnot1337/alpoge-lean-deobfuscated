@@ -13,7 +13,7 @@ open NumberField Polynomial IntermediateField Module WithZero D
 
 variable {K : Type} [Field K] [NumberField K]
 
-private lemma leading_mul_max_root_le_coeff_sum {F : Type*} [Field F] (v : AbsoluteValue F ℝ)
+private lemma leading_coeff_mul_max_root_le_two_mul_sup2 {F : Type*} [Field F] (v : AbsoluteValue F ℝ)
     {Q : F[X]} (hQ : Q ≠ 0) {α : F} (h : Q.eval α = 0) :
     v Q.leadingCoeff * max (v α) 1 ≤ 2 * ⨆ k : Fin (Q.natDegree + 1), v (Q.coeff k) := by
   set n := Q.natDegree
@@ -54,7 +54,7 @@ private lemma leading_mul_max_root_le_coeff_sum {F : Type*} [Field F] (v : Absol
     have h3 : v Q.leadingCoeff * (r - 1) < M := lt_of_mul_lt_mul_right h2 hrn.le
     nlinarith
 
-private lemma nonarch_leading_mul_root_le_sup {F : Type*} [Field F]
+private lemma leading_coeff_mul_max_root_le_sup_nonarch2 {F : Type*} [Field F]
     {v : AbsoluteValue F ℝ} (hWitness : IsNonarchimedean v) {Q : F[X]} (hQ : Q ≠ 0) {α : F}
     (h : Q.eval α = 0) :
     v Q.leadingCoeff * max (v α) 1 ≤ ⨆ k : Fin (Q.natDegree + 1), v (Q.coeff k) := by
@@ -96,7 +96,7 @@ private lemma nonarch_leading_mul_root_le_sup {F : Type*} [Field F]
     have : v Q.leadingCoeff * r * r ^ m ≤ M * r ^ m := by rw [mul_assoc]; exact h1
     exact le_of_mul_le_mul_right this hrm
 
-private lemma sup_abs_smul_pair {F : Type*} [Field F] (v : AbsoluteValue F ℝ) (c α : F) :
+private lemma iSup_abs_smul_pair_eq_mul_max2 {F : Type*} [Field F] (v : AbsoluteValue F ℝ) (c α : F) :
     ⨆ i, v ((c • ![α, 1]) i) = v c * max (v α) 1 := by
   simp only [Pi.smul_apply, smul_eq_mul, map_mul]
   rw [← Real.mul_iSup_of_nonneg (v.nonneg c)]
@@ -106,7 +106,7 @@ private lemma sup_abs_smul_pair {F : Type*} [Field F] (v : AbsoluteValue F ℝ) 
   · exact max_le (Finite.le_ciSup_of_le 0 (by simp)) (Finite.le_ciSup_of_le 1 (by simp))
 
 open Height AdmissibleAbsValues in
-private lemma mulHeight_root_le_coeff_height {F : Type*} [Field F] [Height.AdmissibleAbsValues F]
+private lemma mul_height_root_le_mul_height_coeff2 {F : Type*} [Field F] [Height.AdmissibleAbsValues F]
     {Q : F[X]} (hQ : Q ≠ 0) {α : F} (h : Q.eval α = 0) :
     Height.mulHeight₁ α ≤ 2 ^ Height.totalWeight F *
       Height.mulHeight (fun k : Fin (Q.natDegree + 1) => Q.coeff k) := by
@@ -119,7 +119,7 @@ private lemma mulHeight_root_le_coeff_height {F : Type*} [Field F] [Height.Admis
     simpa [hl] using congrFun H 1
   rw [mulHeight₁_eq_mulHeight, ← mulHeight_smul_eq_mulHeight _ hl, mulHeight_eq hy,
     mulHeight_eq hx]
-  simp only [sup_abs_smul_pair]
+  simp only [iSup_abs_smul_pair_eq_mul_max2]
   rw [← mul_assoc]
   have hArchProductLe : (archAbsVal.map fun v : AbsoluteValue F ℝ => v Q.leadingCoeff * max (v α) 1).prod ≤
       2 ^ totalWeight F * (archAbsVal.map fun v : AbsoluteValue F ℝ =>
@@ -128,17 +128,17 @@ private lemma mulHeight_root_le_coeff_height {F : Type*} [Field F] [Height.Admis
       rw [Multiset.map_const', Multiset.prod_replicate, totalWeight]
     rw [h2, ← Multiset.prod_map_mul]
     exact Multiset.prod_map_le_prod_map₀ _ _ (fun _ _ => by positivity)
-      fun v _ => leading_mul_max_root_le_coeff_sum v hQ h
+      fun v _ => leading_coeff_mul_max_root_le_two_mul_sup2 v hQ h
   have hnon : ∏ᶠ v : nonarchAbsVal (K := F), v.val Q.leadingCoeff * max (v.val α) 1 ≤
       ∏ᶠ v : nonarchAbsVal (K := F), ⨆ k : Fin (Q.natDegree + 1), v.val (Q.coeff k) :=
     finprod_le_finprod₀ (by fun_prop)
       (fun v => mul_nonneg (v.val.nonneg _) (le_max_of_le_right zero_le_one)) (by fun_prop) fun v =>
-      nonarch_leading_mul_root_le_sup (isNonarchimedean _ v.prop) hQ h
+      leading_coeff_mul_max_root_le_sup_nonarch2 (isNonarchimedean _ v.prop) hQ h
   have h0 : 0 ≤ (archAbsVal.map fun v : AbsoluteValue F ℝ => v Q.leadingCoeff * max (v α) 1).prod :=
     Multiset.prod_map_nonneg fun v _ => mul_nonneg (v.nonneg _) (le_max_of_le_right zero_le_one)
   exact mul_le_mul hArchProductLe hnon (finprod_nonneg fun _ => by positivity) (h0.trans hArchProductLe)
 
-private lemma mulHeight_integral_vector_le_exp {ι : Type*} [Finite ι] {a : ι → 𝓞 K} (ha : a ≠ 0)
+private lemma mul_height_le_exp_pow_of_log_house_le {ι : Type*} [Finite ι] {a : ι → 𝓞 K} (ha : a ≠ 0)
     {Λ : ℝ} (hΛ : ∀ i, Real.log (max 1 (house (a i : K))) ≤ Λ) :
     Height.mulHeight (fun i => (a i : K)) ≤ Real.exp Λ ^ finrank ℚ K := by
   have ha' : (fun i => (a i : K)) ≠ 0 := fun H => ha (funext fun i => by
@@ -175,7 +175,7 @@ private lemma mulHeight_integral_vector_le_exp {ι : Type*} [Finite ι] {a : ι 
           (by positivity)
     _ = Real.exp Λ ^ finrank ℚ K := mul_one _
 
-theorem ht_root_le_of_bounded {P : (𝓞 K)[X]} {Λ : ℝ} (hP0 : P ≠ 0)
+theorem ht_root_le_of_log_house_coeff_le {P : (𝓞 K)[X]} {Λ : ℝ} (hP0 : P ≠ 0)
     (hP : ∀ k, Real.log (max 1 (house ((P.coeff k : 𝓞 K) : K))) ≤ Λ) {t₀ : K}
     (h : (P.map (algebraMap (𝓞 K) K)).eval t₀ = 0) : StatementData.ht t₀ ≤ Λ + 1 := by
   set Q := P.map (algebraMap (𝓞 K) K)
@@ -195,9 +195,9 @@ theorem ht_root_le_of_bounded {P : (𝓞 K)[X]} {Λ : ℝ} (hP0 : P ≠ 0)
     rw [hQa, H]
     funext k
     simp
-  have hmul := mulHeight_root_le_coeff_height hQ h
+  have hmul := mul_height_root_le_mul_height_coeff2 hQ h
   rw [hQa] at hmul
-  have hb := mulHeight_integral_vector_le_exp ha (fun k => hP k)
+  have hb := mul_height_le_exp_pow_of_log_house_le ha (fun k => hP k)
   have hd : (0 : ℝ) < finrank ℚ K := by exact_mod_cast Module.finrank_pos
   have hTotalWeightEqFinrank : Height.totalWeight K = finrank ℚ K := totalWeight_eq_finrank K
   have hbound : Height.mulHeight₁ t₀ ≤ (2 * Real.exp Λ) ^ finrank ℚ K := by

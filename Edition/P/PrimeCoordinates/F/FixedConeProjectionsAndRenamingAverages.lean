@@ -31,7 +31,7 @@ def boxSum (u : ℕ → X) : ℕ → X
   | i + 1 => boxSum u i ⊞₂ u i
 def boxAverage (u : ℕ → X) (N : ℕ) : X := (N : ℝ≥0)⁻¹ • boxSum u N
 def coneSum {σ : Type} (s : Finset σ) (u : σ → X) : X := (s.toList.map u).foldr (· ⊞₂ ·) 0
-def transferMap (u : ℕ → X) (N : ℕ) : X := weightedBarycenter (Finset.range (N + 1)) (fun _ => 1 / (N + 1 : ℝ)) u
+def prefixBarycenter (u : ℕ → X) (N : ℕ) : X := weightedBarycenter (Finset.range (N + 1)) (fun _ => 1 / (N + 1 : ℝ)) u
 def level2 (n n' : X) (α : ℝ) : X := α.toNNReal • n ⊞₂ (-α).toNNReal • n'
 
 private theorem box_sum_eq_cone_box_sum (u : ℕ → X) (N : ℕ) : boxSum u N = MetricCone.boxSum u N := by
@@ -70,11 +70,11 @@ theorem proj_eq_of_inner_eq_on_subcone {𝒦 : Set X} (h : IsBoxCone 𝒦) (hc :
   rw [← e _ mem, self] at h₂
   exact eq_of_dist_eq_zero (pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm (by linarith) (sq_nonneg _)))
 theorem uniform_barycenter_properties (u : ℕ → X) (N : ℕ) :
-    (∀ z, (∑ i ∈ Finset.range (N + 1), pairing2 (u i) z) / (N + 1) ≤ pairing2 (transferMap u N) z) ∧
-    (∑ i ∈ Finset.range (N + 1), dist (transferMap u N) (u i) ^ 2) / (N + 1) =
-      (∑ i ∈ Finset.range (N + 1), norm2 (u i) ^ 2) / (N + 1) - norm2 (transferMap u N) ^ 2 ∧
-    (∀ u' : ℕ → X, dist (transferMap u N) (transferMap u' N) ≤ (∑ i ∈ Finset.range (N + 1), dist (u i) (u' i)) / (N + 1)) ∧
-    ∀ 𝒦 : Set X, ClosedConvexSet 𝒦 → (∀ i ≤ N, u i ∈ 𝒦) → transferMap u N ∈ 𝒦 := by
+    (∀ z, (∑ i ∈ Finset.range (N + 1), pairing2 (u i) z) / (N + 1) ≤ pairing2 (prefixBarycenter u N) z) ∧
+    (∑ i ∈ Finset.range (N + 1), dist (prefixBarycenter u N) (u i) ^ 2) / (N + 1) =
+      (∑ i ∈ Finset.range (N + 1), norm2 (u i) ^ 2) / (N + 1) - norm2 (prefixBarycenter u N) ^ 2 ∧
+    (∀ u' : ℕ → X, dist (prefixBarycenter u N) (prefixBarycenter u' N) ≤ (∑ i ∈ Finset.range (N + 1), dist (u i) (u' i)) / (N + 1)) ∧
+    ∀ 𝒦 : Set X, ClosedConvexSet 𝒦 → (∀ i ≤ N, u i ∈ 𝒦) → prefixBarycenter u N ∈ 𝒦 := by
   have w₀ : ∀ i ∈ Finset.range (N + 1), (0 : ℝ) ≤ 1 / (N + 1 : ℝ) := fun _ _ => by positivity
   have w₁ : ∑ _i ∈ Finset.range (N + 1), 1 / (N + 1 : ℝ) = 1 := by simp; field_simp
   have mean : ∀ f : ℕ → ℝ, (∑ i ∈ Finset.range (N + 1), f i) / (N + 1) =
@@ -82,12 +82,12 @@ theorem uniform_barycenter_properties (u : ℕ → X) (N : ℕ) :
   obtain ⟨low, self⟩ := inner_barycenter_bounds _ _ u w₀ w₁
   refine ⟨fun z => mean _ ▸ low z, ?_, fun u' => mean _ ▸ dist_barycenter_le _ _ _ w₀ w₁ u',
     fun 𝒦 hK hu => barycenter_mem _ _ _ w₀ w₁ hK fun i hi => hu i (by simpa [Nat.lt_succ_iff] using hi)⟩
-  have expand : ∀ i, 1 / (N + 1 : ℝ) * dist (transferMap u N) (u i) ^ 2 = 1 / (N + 1 : ℝ) * norm2 (transferMap u N) ^ 2 +
-      1 / (N + 1 : ℝ) * norm2 (u i) ^ 2 - 2 * (1 / (N + 1 : ℝ) * pairing2 (u i) (transferMap u N)) := fun i => by
+  have expand : ∀ i, 1 / (N + 1 : ℝ) * dist (prefixBarycenter u N) (u i) ^ 2 = 1 / (N + 1 : ℝ) * norm2 (prefixBarycenter u N) ^ 2 +
+      1 / (N + 1 : ℝ) * norm2 (u i) ^ 2 - 2 * (1 / (N + 1 : ℝ) * pairing2 (u i) (prefixBarycenter u N)) := fun i => by
     rw [dist_sq_eq_norm_sq_sub_inner, inner_comm]; ring
   rw [mean, mean, Finset.sum_congr rfl fun i _ => expand i, Finset.sum_sub_distrib, Finset.sum_add_distrib,
     ← Finset.sum_mul, w₁, ← Finset.mul_sum _ _ 2]
-  change _ = norm2 (transferMap u N) ^ 2 at self
+  change _ = norm2 (prefixBarycenter u N) ^ 2 at self
   change 1 * _ + _ - 2 * (∑ i ∈ Finset.range (N + 1), 1 / (N + 1 : ℝ) * pairing2 (u i) (weightedBarycenter _ _ u)) = _
   rw [self]; ring
 theorem sum_inner_le_inner_sum (z : X) (u : ℕ → X) (N : ℕ) : ∑ i ∈ Finset.range N, pairing2 z (u i) ≤ pairing2 z (boxSum u N) :=
@@ -369,7 +369,7 @@ structure IndependentCopiesOver (Z : SampleDomain → Γ) (weightedWittMinor : �
   ind : ∀ i, Indep (weightedWittMinor i) (pair2 Z fun ω (l : Fin i) => weightedWittMinor l ω)
 theorem independent_copy_average_limits {Z : SampleDomain → Γ} {weightedWittMinor : ℕ → SampleDomain → Δ} {g} (h : IndependentCopiesOver Z weightedWittMinor g) {u : X} (hu : Invariant2 (pair2 Z (weightedWittMinor 0)) u) :
     (∀ N : ℕ, 0 < N → dist (boxAverage (fun i => g i • u) N) (stabilizerProj Z u) ^ 2 ≤ norm2 u ^ 2 / N) ∧
-    Tendsto (transferMap fun i => g i • u) atTop (𝓝 (stabilizerProj Z u)) := by
+    Tendsto (prefixBarycenter fun i => g i • u) atTop (𝓝 (stabilizerProj Z u)) := by
   have smul_equiv : RenamingInvariance.IsAdmissible4 (fun i => g i • u) (stabilizerProj Z u) := fun N i => by
     have fix : ∀ j, Invariant2 (pair2 Z (weightedWittMinor j)) (g j • u) := fun j => by
       simpa only [RenamingInvariance.rename_pair, h.keep, h.move] using hu.smul (g j)

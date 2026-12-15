@@ -39,7 +39,7 @@ def extend2 (A : Subalgebra F F⸨X⸩) (E : Type) [Field E] [Algebra F E] : Sub
 
 def UniformDifferentialHeightBound (g r : ℕ) (ε B : ℝ) : Prop := ∀ (F E : Type) [Field F] [NumberField F] [Field E] [NumberField E]
   [Algebra F E], finrank ℚ F ≤ r → ∀ (A : Subalgebra F F⸨X⸩) (S : Finset (FinitePlace F)), IsPointedCurve2 g A →
-  (∀ w ∉ S, GoodReduction2 g A w.1) → ∀ m : ℕ, 0 < m → FormsLe2 m (extend2 A E) (m * finrank F E *
+  (∀ w ∉ S, HasSmoothIntegralModel g A w.1) → ∀ m : ℕ, 0 < m → FormsLe2 m (extend2 A E) (m * finrank F E *
     ((1 + ε) * (primeSum2 (S : Set (FinitePlace F)) + Real.log |(NumberField.discr F : ℝ)|) + B))
 
 end ArithmeticCore.MilnorWood2

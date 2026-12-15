@@ -9,7 +9,7 @@ import Mathlib.NumberTheory.NumberField.Discriminant.Different
 
 noncomputable section
 
-namespace ArithBounds.FieldCounting.DiscriminantTools.kummerDiscrPrimes
+namespace ArithBounds.FieldCounting.DiscriminantTools.RootExtensionDiscriminantSupport
 open CountingFields2
 
 open NumberField IsDedekindDomain Polynomial
@@ -42,14 +42,14 @@ theorem div_pow_mul_identity {D y z n : K} (k : ℕ) (h : z / y ^ (k + 1) * D = 
   rw [← h]
   ring
 
-end ArithBounds.FieldCounting.DiscriminantTools.kummerDiscrPrimes
+end ArithBounds.FieldCounting.DiscriminantTools.RootExtensionDiscriminantSupport
 
 namespace ArithBounds.FieldCounting.DiscriminantTools
 open CountingFields2
 
-open NumberField IsDedekindDomain Polynomial kummerDiscrPrimes
+open NumberField IsDedekindDomain Polynomial RootExtensionDiscriminantSupport
 
-theorem kummer_discr_primes_holds : kummerDiscrPrimes := by
+theorem kummer_discr_primes_holds : RootExtensionDiscriminantSupport := by
   intro K M _ _ _ _ _ m l p z θ hz hθ hadj hNotDvd hp hM
   by_contra! h
   obtain ⟨hlm, hK⟩ := h

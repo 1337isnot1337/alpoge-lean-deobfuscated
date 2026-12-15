@@ -12,7 +12,7 @@ open _root_.NumberField Matrix
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
-theorem IsSuccessiveMinimaFamily.monotone3 {A : Scheme2 K n} {a : FinitePlace K → Fin n → ℕ}
+theorem IsSuccessiveMinimaFamily.monotone3 {A : LocalFormMatrices K n} {a : FinitePlace K → Fin n → ℕ}
     {b : InfinitePlace K → Fin n → ℝ} {x : Fin n → Fin n → K} {lam : Fin n → ℝ}
     (h : IsSuccessiveMinimaFamily A a b x lam) : Monotone lam := by
   intro i j hij
@@ -23,7 +23,7 @@ theorem IsSuccessiveMinimaFamily.monotone3 {A : Scheme2 K n} {a : FinitePlace K 
     absurd hl (not_lt.mpr (Fin.le_iff_val_le_val.mp hij))
   exact hli.notMem_span_image hj hmem
 
-theorem scaled_coord_le_twisted_norm (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
+theorem scaled_coord_le_twisted_norm (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
     (w : InfinitePlace K) (i : Fin n) : Real.exp (-b w i) * w ((A.inf w *ᵥ z) i) ≤ weightedInfiniteNorm A b z := by
   unfold weightedInfiniteNorm
   refine le_trans ?_ (le_ciSup (Set.finite_range _).bddAbove w)
@@ -107,9 +107,9 @@ theorem twisted_norm_lower_bound_of_integral (hDeterminantBound : ArchimedeanDet
     (b : InfinitePlace K → Fin n → ℝ) (β : ℝ) (hb : ∀ w i, b w i ≤ β) (z : Fin n → K)
     (hz : ∀ j, IsIntegral ℤ (z j)) (hzNeZero : z ≠ 0) :
     Real.exp (-β) * (((n.factorial : ℝ) * Real.exp (n * h₁)) ^ (Module.finrank ℚ K + 1))⁻¹ ≤
-      weightedInfiniteNorm (Scheme2.ofLinearForms L T matrixIndex2 hSmulFixed5) b z := by
+      weightedInfiniteNorm (LocalFormMatrices.ofLinearForms L T matrixIndex2 hSmulFixed5) b z := by
   classical
-  set A := Scheme2.ofLinearForms L T matrixIndex2 hSmulFixed5
+  set A := LocalFormMatrices.ofLinearForms L T matrixIndex2 hSmulFixed5
   set m := weightedInfiniteNorm A b z
   set H : ℝ := (n.factorial : ℝ) * Real.exp (n * h₁)
   have hOneLeExp : 1 ≤ Real.exp h₁ := Real.one_le_exp hh₁

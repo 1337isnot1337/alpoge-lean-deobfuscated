@@ -18,15 +18,15 @@ open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 section
 
-def dataHeight {F : Type} [Field F] [NumberField F] (G : (hFLe3 F)[X]) (α β : F) (lam : hFLe3 F) : ℝ :=
-  1 + nestedCoeffHeightSum G + StatementData.ht α + StatementData.ht β + sourceHP lam + Real.log |(discr F : ℝ)|
+def dataHeight {F : Type} [Field F] [NumberField F] (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F) : ℝ :=
+  1 + nestedCoeffHeightSum G + StatementData.ht α + StatementData.ht β + multivariateCoeffHeightSum lam + Real.log |(discr F : ℝ)|
 
 abbrev mapToField {F : Type} [Field F] [NumberField F] (poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]) :
-    (hFLe3 F)[X] :=
+    (BinaryPolynomial F)[X] :=
   poly4.map (MvPolynomial.map (algebraMap (𝓞 F) F))
 
 abbrev reduceModP {F : Type} [Field F] [NumberField F] {p : ℕ} [Fact p.Prime]
-    (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)) (poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]) : (hFLe3 (PrimeFieldClosure p))[X] :=
+    (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)) (poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]) : (BinaryPolynomial (PrimeFieldClosure p))[X] :=
   (poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map wittReduction)
 
 theorem reduce_eq_map_comp {F : Type} [Field F] [NumberField F] {p : ℕ} [Fact p.Prime]
@@ -58,13 +58,13 @@ theorem ht_nonneg (x : F) : 0 ≤ StatementData.ht x :=
 theorem ht_zero : StatementData.ht (0 : F) = 0 := by
   simp [StatementData.ht]
 
-theorem polyHeight_nonneg {σ : Type} (P : MvPolynomial σ F) : 0 ≤ sourceHP P :=
+theorem polyHeight_nonneg {σ : Type} (P : MvPolynomial σ F) : 0 ≤ multivariateCoeffHeightSum P :=
   Finset.sum_nonneg fun _ _ => ht_nonneg _
 
-theorem nested_coeff_height_sum_nonneg (G : (hFLe3 F)[X]) : 0 ≤ nestedCoeffHeightSum G :=
+theorem nested_coeff_height_sum_nonneg (G : (BinaryPolynomial F)[X]) : 0 ≤ nestedCoeffHeightSum G :=
   Finset.sum_nonneg fun _ _ => polyHeight_nonneg _
 
-theorem univariate_coeff_height_sum_nonneg (f : F[X]) : 0 ≤ sourceHU f :=
+theorem univariate_coeff_height_sum_nonneg (f : F[X]) : 0 ≤ univariateCoeffHeightSum f :=
   Finset.sum_nonneg fun _ _ => ht_nonneg _
 
 end
@@ -126,14 +126,14 @@ theorem directional_derivative_coeff_zero {a N : ℕ} {G : (MvPolynomial (Fin 2)
 
 theorem directional_derivative_coeff_hom {a N : ℕ} {G : (MvPolynomial (Fin 2) R)[X]}
     (hG : WeightedMonicFormOverRing a N G) (ha : 1 ≤ a) {lam : MvPolynomial (Fin 2) R}
-    (hLamLowerBound : lam.IsHomogeneous (a - 1)) (α β : R) (i : ℕ) :
+    (lambdaHomogeneous : lam.IsHomogeneous (a - 1)) (α β : R) (i : ℕ) :
     ((directionalDerivative3 G α β lam).coeff i).IsHomogeneous (a * N - 1 - a * i) := by
   rcases lt_or_ge i N with hi | hi
   · have h1 : a * (N - i) = a * N - a * i := Nat.mul_sub a N i
     have h2 : a * (N - (i + 1)) = a * N - a * i - a := by rw [Nat.mul_sub, Nat.mul_succ]; omega
     have h3 : a * i + a ≤ a * N := by rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left a hi
     have hCoeffHomogeneous := hG.coeffHomogeneous i hi.le
-    have hd := (hLamLowerBound.mul ((hG.coeffHomogeneous (i + 1) hi).mul (MvPolynomial.isHomogeneous_C _
+    have hd := (lambdaHomogeneous.mul ((hG.coeffHomogeneous (i + 1) hi).mul (MvPolynomial.isHomogeneous_C _
         ((i : R) + 1))))
     rw [coeff_directional_derivative, nat_cast_add_one_eq_constant]
     rw [h1] at hCoeffHomogeneous
@@ -156,15 +156,15 @@ section
 
 theorem admissible_map_to_field {R K : Type} [CommRing R] [Field K] {a N : ℕ}
     {G : (MvPolynomial (Fin 2) R)[X]} (hG : WeightedMonicFormOverRing a N G) (φ : R →+* K) :
-    CoordDual a N (G.map (MvPolynomial.map φ)) where
+    WeightedMonicForm a N (G.map (MvPolynomial.map φ)) where
   monic := hG.monic.map _
   deg := by rw [hG.monic.natDegree_map, hG.natDegree_eq]
   hom i hi := by
     rw [coeff_map]
     exact (hG.coeffHomogeneous i hi).map φ
 
-theorem map_ringHom {K L : Type} [Field K] [Field L] (f : K →+* L) {a N : ℕ} {G : (hFLe3 K)[X]}
-    (hG : CoordDual a N G) : CoordDual a N (G.map (MvPolynomial.map f)) :=
+theorem map_ringHom {K L : Type} [Field K] [Field L] (f : K →+* L) {a N : ℕ} {G : (BinaryPolynomial K)[X]}
+    (hG : WeightedMonicForm a N G) : WeightedMonicForm a N (G.map (MvPolynomial.map f)) :=
   admissible_map_to_field ⟨hG.monic, hG.deg, hG.hom⟩ f
 
 end
@@ -174,7 +174,7 @@ variable {F : Type} [Field F] [NumberField F]
 
 theorem of_integral3 {a N : ℕ} {poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]} (hG : WeightedMonicFormOverRing
     a N poly4) :
-    CoordDual a N (mapToField poly4) :=
+    WeightedMonicForm a N (mapToField poly4) :=
   admissible_map_to_field hG _
 
 end
@@ -242,16 +242,16 @@ theorem derivative_coeff_zero_of_le {R : Type} [CommRing R] {a N : ℕ}
     (derivative G).coeff i = 0 := by
   rw [coeff_derivative2, coeff_eq_zero_of_gt_degree_bound hG (Nat.lt_succ_of_le hi), mul_zero]
 
-theorem coeff_pderivCoeffs (i : Fin 2) (G : (hFLe3 K)[X]) (n : ℕ) :
-    (coordWeight i G).coeff n = MvPolynomial.pderiv i (G.coeff n) :=
+theorem coeff_pderivCoeffs (i : Fin 2) (G : (BinaryPolynomial K)[X]) (n : ℕ) :
+    (coefficientPartialDerivative i G).coeff n = MvPolynomial.pderiv i (G.coeff n) :=
   coeff_partial_derivative_apply i G n
 
-private theorem of_homogeneous2 {a N : ℕ} {G : (hFLe3 K)[X]} (hG : CoordDual a N G) : WeightedMonicFormOverRing a N
+private theorem of_homogeneous2 {a N : ℕ} {G : (BinaryPolynomial K)[X]} (hG : WeightedMonicForm a N G) : WeightedMonicFormOverRing a N
     G :=
   ⟨hG.monic, hG.deg, hG.hom⟩
 
-theorem discriminant_isHomogeneous {a N : ℕ} {G : (hFLe3 K)[X]} (hG : CoordDual a N G) :
-    (upper_companion G (derivative G)).IsHomogeneous (N * (a * (N - 1))) :=
+theorem discriminant_isHomogeneous {a N : ℕ} {G : (BinaryPolynomial K)[X]} (hG : WeightedMonicForm a N G) :
+    (normInAdjoinRoot G (derivative G)).IsHomogeneous (N * (a * (N - 1))) :=
   upper_companion_is_homogeneous hG (derivative_coeff_isHomogeneous (of_homogeneous2 hG)) fun i hi =>
     derivative_coeff_zero_of_le (of_homogeneous2 hG) i
         (by have := Nat.lt_of_mul_lt_mul_left hi; omega)
@@ -260,11 +260,11 @@ end
 
 section
 
-theorem resultant_isHomogeneous2 {K : Type} [Field K] {a N : ℕ} {G : (hFLe3 K)[X]} (hG : CoordDual a N G)
-    (ha : 1 ≤ a) {lam : hFLe3 K} (hLamLowerBound : lam.IsHomogeneous (a - 1)) (α β : K) :
-    (upper_companion G (weightedDirectionalDerivative G α β lam)).IsHomogeneous (N * (a * N - 1)) := by
+theorem resultant_isHomogeneous2 {K : Type} [Field K] {a N : ℕ} {G : (BinaryPolynomial K)[X]} (hG : WeightedMonicForm a N G)
+    (ha : 1 ≤ a) {lam : BinaryPolynomial K} (lambdaHomogeneous : lam.IsHomogeneous (a - 1)) (α β : K) :
+    (normInAdjoinRoot G (weightedDirectionalDerivative G α β lam)).IsHomogeneous (N * (a * N - 1)) := by
   refine upper_companion_is_homogeneous hG
-    (directional_derivative_coeff_hom (of_homogeneous2 hG) ha hLamLowerBound α β) fun i hi => ?_
+    (directional_derivative_coeff_hom (of_homogeneous2 hG) ha lambdaHomogeneous α β) fun i hi => ?_
   refine directional_derivative_coeff_zero (of_homogeneous2 hG) (not_lt.1 fun h => ?_)
   have := Nat.mul_le_mul_left a (Nat.succ_le_of_lt h)
   rw [Nat.mul_succ] at this
@@ -275,24 +275,24 @@ end
 section
 variable {K : Type} [Field K]
 
-theorem discriminant_ne_zero3 {a N : ℕ} {G : (hFLe3 K)[X]} {α β : K} {lam : hFLe3 K}
-    (hD : Data2 a N G α β lam) : upper_companion G (derivative G) ≠ 0 := by
+theorem discriminant_ne_zero3 {a N : ℕ} {G : (BinaryPolynomial K)[X]} {α β : K} {lam : BinaryPolynomial K}
+    (hD : WeightedCurveData a N G α β lam) : normInAdjoinRoot G (derivative G) ≠ 0 := by
   intro h0
   have ha := hD.a1
   have hN := hD.N2
   have hNLeNProduct : N ≤ N * (a * N) := Nat.le_mul_of_pos_right N (Nat.mul_pos (by omega) (by omega))
   have e1 : a * N * (N - 1) = N * (a * N) - a * N := by rw [Nat.mul_sub_one, mul_comm N]
   have e2 : N * (a * N - 1) = N * (a * N) - N := Nat.mul_sub_one _ _
-  by_cases hCompanionZero : upper_companion G (weightedDirectionalDerivative G α β lam) = 0
+  by_cases hCompanionZero : normInAdjoinRoot G (weightedDirectionalDerivative G α β lam) = 0
   · have h := hD.R (MvPolynomial.X 0 ^ (a * N * N)) (by rw [h0]; exact dvd_zero _)
       (by rw [hCompanionZero]; exact dvd_zero _)
     rw [MvPolynomial.totalDegree_X_pow, e1, mul_comm (a * N) N] at h
     omega
   · have h := hD.R _ (by rw [h0]; exact dvd_zero _) dvd_rfl
-    rw [(resultant_isHomogeneous2 hD.form ha hD.hLamLowerBound α β).totalDegree hCompanionZero] at h
+    rw [(resultant_isHomogeneous2 hD.form ha hD.lambdaHomogeneous α β).totalDegree hCompanionZero] at h
     omega
 
-theorem eval_scale {a N : ℕ} {G : (hFLe3 K)[X]} (hG : CoordDual a N G) (μ x z y : K) :
+theorem eval_scale {a N : ℕ} {G : (BinaryPolynomial K)[X]} (hG : WeightedMonicForm a N G) (μ x z y : K) :
     G.eval₂ (MvPolynomial.eval ![μ * x, μ * z]) (μ ^ a * y) =
       μ ^ (a * N) * G.eval₂ (MvPolynomial.eval ![x, z]) y := by
   rw [eval₂_eq_sum_range, eval₂_eq_sum_range, hG.deg, Finset.mul_sum]
@@ -354,7 +354,7 @@ end
 
 section
 
-theorem dehomogenize_properties {K : Type} [Field K] {a N : ℕ} {G : (hFLe3 K)[X]} (hG : CoordDual a N G) :
+theorem dehomogenize_properties {K : Type} [Field K] {a N : ℕ} {G : (BinaryPolynomial K)[X]} (hG : WeightedMonicForm a N G) :
     (Curves2.dehomogenize G).Monic ∧ (Curves2.dehomogenize G).natDegree = N ∧ HasBidegreeBound N (a * N)
         (Curves2.dehomogenize G) ∧
       HasWeightedDegreeBound a (a * N : ℕ) (Curves2.dehomogenize G) := by

@@ -136,8 +136,8 @@ theorem _root_.ArithmeticCore.canTransfer.one2 (a' : ℕ)
   have hScaledErrorASucc := mul_le_mul_of_nonneg_right (hs.hundred_mul_errorBound_le_of_lt (show a' + 1 < a₁ + a' + 2 by omega)) hl.le
   have hScaledErrorA := mul_le_mul_of_nonneg_right (hs.hundred_mul_errorBound_succ_le a') hl.le
   have range : IsBoundedBy y (s.lam ^ 2).toNNReal := by rw [Real.coe_toNNReal _ (sq_nonneg _)]; exact hy.range
-  obtain ⟨yo, hFormula, hrange, hRangeApprox⟩ := box_height_transfer_estimate (𝒮 p) hq B range (sh p (by linarith))
+  obtain ⟨yo, hyoMem, hrange, hRangeApprox⟩ := box_height_transfer_estimate (𝒮 p) hq B range (sh p (by linarith))
     (hp₃.trans (show _ ≤ 32 * (ε * s.lam) by linarith))
   rw [Real.coe_toNNReal _ (sq_nonneg _)] at hrange
-  exact ⟨yo, hFormula.mono (by linarith), hrange, by linarith⟩
+  exact ⟨yo, hyoMem.mono (by linarith), hrange, by linarith⟩
 end AuxiliaryTheory.PrimeCoordinates.ImportedChain

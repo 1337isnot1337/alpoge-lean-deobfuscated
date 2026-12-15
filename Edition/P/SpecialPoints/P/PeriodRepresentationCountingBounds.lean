@@ -32,7 +32,7 @@ def orbitClosureBounds (M : ℕ) (c : ℕ → ℕ) : Prop :=
 def OrderedLevels : Prop := everyAtom fun {n} L J₀ M s => ∀ (r : ℕ) (θ : Fin r → Frame2 L J₀ → ℂ) ζ, ImportedModel L J₀ θ M s ζ →
   uniformCountingBound L J₀ θ M s ζ (SampleDomain n (ackermannBound2 s)) (ackermannBound2 s) ∧ orbitClosureBounds L J₀ θ M fun ω => ackermannBound2 (ω + s)
 
-def PaddedRefines : Prop := everyAtom fun L J₀ M s => ∀ (r : ℕ) (θ : Fin r → Frame2 L J₀ → ℂ) ζ, ImportedModel L J₀ θ M s ζ →
+def AdmissibleCondition : Prop := everyAtom fun L J₀ M s => ∀ (r : ℕ) (θ : Fin r → Frame2 L J₀ → ℂ) ζ, ImportedModel L J₀ θ M s ζ →
   ∀ Γ, IsArithmeticSubgroup L J₀ Γ → ∀ V, Closed2 L J₀ Γ V → ∃ (s' r' : ℕ) (Θ : Fin r' → Frame2 L J₀ → ℂ) (δ D : ℕ) (K : IntermediateField ℚ ℂ),
     FinitelyGeneratedOfDegree2 D K ∧ ζ ∈ K ∧ PeriodRepresentation L J₀ θ (Γ ⊓ level2 L J₀ M) Θ K s' ∧ CutOutOverField2 L J₀ Θ K δ V
 

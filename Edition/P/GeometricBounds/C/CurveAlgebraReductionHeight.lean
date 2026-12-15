@@ -23,19 +23,19 @@ def IsSmoothFormDisk (g : ℕ) {A : Subalgebra F F⸨X⸩} (v : AbsoluteValue E 
   ∀ k ∈ Set.Icc (2 * g) (4 * g), ∃ f ∈ Submodule.span E (Set.range ι),
     f.order = -(k : ℤ) ∧ f.leadingCoeff = 1 ∧ ∀ n, v (f.coeff n) ≤ 1
 
-def GoodReduction2 (g : ℕ) (A : Subalgebra F F⸨X⸩) (w : AbsoluteValue F ℝ) : Prop :=
+def HasSmoothIntegralModel (g : ℕ) (A : Subalgebra F F⸨X⸩) (w : AbsoluteValue F ℝ) : Prop :=
   ∃ (ι : A →ₐ[F] F⸨X⸩) (μ : F) (O : Subring F) (B : Subalgebra O A), IsSmoothFormDisk g w ι μ ∧ (∀ a, a ∈ O ↔ w a ≤ 1) ∧
     (∀ f, f ∈ B ↔ ∀ n, w ((ι f).coeff n) ≤ 1) ∧ Submodule.span F (B : Set A) = ⊤ ∧ Algebra.Smooth O B
 
-def sourceHeightLe (g : ℕ) (A : Subalgebra F F⸨X⸩) (h : ℝ) : Prop := ∃ (E : Type) (_ : Field E) (_ : NumberField E)
+def ArithmeticHeightBound (g : ℕ) (A : Subalgebra F F⸨X⸩) (h : ℝ) : Prop := ∃ (E : Type) (_ : Field E) (_ : NumberField E)
   (_ : Algebra F E) (μ : InfinitePlace E → E) (ν : FinitePlace E → E),
     (∀ v, ∃ ι : A →ₐ[F] E⸨X⸩, IsSmoothFormDisk g v.1 ι (μ v)) ∧ (∀ v, ∃ ι : A →ₐ[F] E⸨X⸩, IsSmoothFormDisk g v.1 ι (ν v)) ∧
     {v : FinitePlace E | v (ν v) ≠ 1}.Finite ∧
     -(∑ v : InfinitePlace E, v.mult * Real.log (v (μ v)) + ∑ᶠ v : FinitePlace E, Real.log (v (ν v))) ≤ finrank F E * h
 
 def PointHeightAt2 (g r : ℕ) (ε B : ℝ) : Prop := ∀ (F : Type) [Field F] [NumberField F], finrank ℚ F ≤ r →
-  ∀ (A : Subalgebra F F⸨X⸩) (S : Finset (FinitePlace F)), IsPointedCurve2 g A → (∀ w ∉ S, GoodReduction2 g A w.1) →
-    sourceHeightLe g A ((1 + ε) * (primeSum2 (S : Set (FinitePlace F)) + Real.log |(NumberField.discr F : ℝ)|) + B)
+  ∀ (A : Subalgebra F F⸨X⸩) (S : Finset (FinitePlace F)), IsPointedCurve2 g A → (∀ w ∉ S, HasSmoothIntegralModel g A w.1) →
+    ArithmeticHeightBound g A ((1 + ε) * (primeSum2 (S : Set (FinitePlace F)) + Real.log |(NumberField.discr F : ℝ)|) + B)
 
 def CurveReductionHeightExists : Prop := ∀ g r : ℕ, 0 < g → ∀ ε > (0 : ℝ), ∃ B : ℝ, PointHeightAt2 g r ε B
 

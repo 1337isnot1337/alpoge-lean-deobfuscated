@@ -87,7 +87,7 @@ private theorem exists_bounded_vanishing_polynomial (l M : ℕ) {σ α k : Type}
 
 end Span
 
-private theorem eq_zero_of_eval_box_eq_zero (d n M p : ℕ) [Fact p.Prime] (hp : ArithmeticCore.ConstantTuple2.dimensionDepthBound d n M < p)
+private theorem eq_zero_of_witt_box_weight_bounds (d n M p : ℕ) [Fact p.Prime] (hp : ArithmeticCore.ConstantTuple2.dimensionDepthBound d n M < p)
     (K : Type) [Field K] [IsAlgClosed K] [CharP K p] (N θ : ℝ) (Q : CoordPolynomial K fun _ : Fin d => n)
     (hθ : 0 < θ) (hN : N ≤ M * θ) (hQ : Q ∈ weightAtMost p _ K 1 N)
     (hω : ∀ ω : Fin d → ℤ, (∀ i, 0 ≤ ω i ∧ ω i ≤ ArithmeticCore.ConstantTuple2.dimensionDepthBound d n M) →
@@ -125,7 +125,7 @@ theorem polynomial_evaluation_grid_extension : FiltrationTransfer := by
     have h2 : indexWeight p (indicatorWeight2 T) a ≤ indexWeight p 1 a :=
       indexWeight_mono (fun l => by unfold indicatorWeight2; split_ifs <;> simp) a
     linarith
-  have h0 := eq_zero_of_eval_box_eq_zero d n M p hp K _ θ _ hθ hN (FiltrationTransfer.substitution_weightAtMost hn hM2 hIndexWeightEq)
+  have h0 := eq_zero_of_witt_box_weight_bounds d n M p hp K _ θ _ hθ hN (FiltrationTransfer.substitution_weightAtMost hn hM2 hIndexWeightEq)
     fun ω h => FiltrationTransfer.substitution_translatedWeightAbove hn ω (hind ω h)
   rw [← FiltrationTransfer.ev_substitution_integer hn z, h0, map_zero]
 

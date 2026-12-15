@@ -13,24 +13,24 @@ namespace ArithBounds.CountingFieldsBounds2.FieldCountReductions
 open ArithmeticCore ArithmeticCore.Variants2 ArithmeticCore.Variants2.ExplicitConstants2 ArithmeticCore.Variants2.ExplicitConstants2.Torsion2 CountingFields2
 
 def UnramifiedOutsideFromCore : Prop :=
-  ∀ C : ℕ → ℕ → ℕ, FieldCounting.DiscriminantTools.discrDvdPow → BoundedDiscriminantSupportCount C → UnramifiedOutsideWith2
+  ∀ C : ℕ → ℕ → ℕ, FieldCounting.DiscriminantTools.discrDvdPow → BoundedDiscriminantSupportCount C → FieldsUnramifiedOutsideBound
       (supportCountConstant C)
 
 def MultiplicityFromUnramifiedOutside : Prop :=
-  ∀ C : ℕ → ℕ → ℕ, UnramifiedOutsideWith2 C → DiscriminantMultiplicityWith2 C
+  ∀ C : ℕ → ℕ → ℕ, FieldsUnramifiedOutsideBound C → DiscriminantMultiplicityBound C
 
 def NearlyLinearFromMultiplicity : Prop :=
-  ∀ C : ℕ → ℕ → ℕ, DiscriminantMultiplicityWith2 C → NearlyLinearWith2 C
+  ∀ C : ℕ → ℕ → ℕ, DiscriminantMultiplicityBound C → NearlyLinearFieldCountBound C
 
 def MalleUpperFromUnramifiedOutside : Prop :=
-  ∀ C : ℕ → ℕ → ℕ, FieldCounting.DiscriminantTools.RamifiedPrimeHasIndexPowerDivisor → UnramifiedOutsideWith2 C → MalleUpperWith2
+  ∀ C : ℕ → ℕ → ℕ, FieldCounting.DiscriminantTools.RamifiedPrimeHasIndexPowerDivisor → FieldsUnramifiedOutsideBound C → MalleFieldCountBound
       C
 
-def PowerClassesFromUnramifiedOutside : Prop := ∀ C : ℕ → ℕ → ℕ, FieldCounting.DiscriminantTools.kummerDiscrPrimes →
+def PowerClassesFromUnramifiedOutside : Prop := ∀ C : ℕ → ℕ → ℕ, FieldCounting.DiscriminantTools.RootExtensionDiscriminantSupport →
     FieldCounting.DiscriminantTools.RadicalClassesPerExtensionBound →
-  UnramifiedOutsideWith2 C → LocalPowerClassCount (powerClassCountConstant C)
+  FieldsUnramifiedOutsideBound C → ValuationRestrictedPowerClassBound (powerClassCountConstant C)
 
 def ClassGroupTorsionFromPowerClasses : Prop :=
-  ∀ C : ℕ → ℕ → ℕ → ℕ, LocalPowerClassCount C → ClassGroupTorsionWith2 C
+  ∀ C : ℕ → ℕ → ℕ → ℕ, ValuationRestrictedPowerClassBound C → ClassGroupTorsionBound C
 
 end ArithBounds.CountingFieldsBounds2.FieldCountReductions

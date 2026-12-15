@@ -12,13 +12,13 @@ noncomputable section
 namespace ArithmeticCore.PlaneModel2
 open NumberField Polynomial IntermediateField Module WithZero D
 
-private theorem exists_uniformizer_regular_at_finite {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] [coordinateData.V.hasGraphSizeBound AlgNumbers Ω] {t : Ω}
+private theorem exists_uniformizer_regular_at_finite_places {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] [coordinateData.V.hasGraphSizeBound AlgNumbers Ω] {t : Ω}
     (ht : Transcendental AlgNumbers t) (v : coordinateData.V.Place2 AlgNumbers Ω) (hWitness : 0 ≤ v.ord2 t) :
     ∃ T : Ω, v.1 T = exp (-1) ∧ ∀ P : coordinateData.V.Place2 AlgNumbers Ω, 0 ≤ P.ord2 t → 0 ≤ P.ord2 T := by
   classical
-  set E : coordinateData.V.Divisor3 AlgNumbers Ω := (2 * coordinateData.V.genus2 AlgNumbers Ω + 1) • (coordinateData.V.coordWeight AlgNumbers t)⁻ with hEEq2
+  set E : coordinateData.V.Divisor3 AlgNumbers Ω := (2 * coordinateData.V.genus2 AlgNumbers Ω + 1) • (coordinateData.V.principalDivisorOfFunction AlgNumbers t)⁻ with hEEq2
   have hVanishOfNonneg : ∀ P : coordinateData.V.Place2 AlgNumbers Ω, 0 ≤ P.ord2 t → E P = 0 := fun P hP => by
-    have h1 : (coordinateData.V.coordWeight AlgNumbers t)⁻ P = (coordinateData.V.coordWeight AlgNumbers t P)⁻ := rfl
+    have h1 : (coordinateData.V.principalDivisorOfFunction AlgNumbers t)⁻ P = (coordinateData.V.principalDivisorOfFunction AlgNumbers t P)⁻ := rfl
     rw [hEEq2, Finsupp.smul_apply, h1, coordinateData.V.principal_divisor_apply, negPart_eq_zero.2 hP, smul_zero]
   have hE : 2 * (coordinateData.V.genus2 AlgNumbers Ω : ℤ) + 1 ≤ E.degree := by
     have h1 := coordinateData.V.degree_pole_divisor_eq_finrank (k := AlgNumbers) ht
@@ -43,7 +43,7 @@ private theorem exists_uniformizer_regular_at_finite {Ω : Type} [Field Ω] [Alg
     rw [hVanishOfNonneg P hP, WithZero.exp_zero] at this
     exact (coordinateData.V.Place2.order_nonneg_iff_valuation_le_one2 P T).2 this
 
-theorem exists_bounded_uniformizer_quotient : ramifiedPlaceUniformizerBound := by
+theorem ramified_place_uniformizer_representation : RamifiedPlaceUniformizerRepresentation := by
   intro K _ _ δ Λ M i Ω _ _ transData y v b e hgen hOver hBranch
   classical
   have : coordinateData.V.hasGraphSizeBound AlgNumbers Ω := ⟨⟨transData.t, transData.transcendental, transData.finite⟩⟩
@@ -96,7 +96,7 @@ theorem exists_bounded_uniformizer_quotient : ramifiedPlaceUniformizerBound := b
       omega
     simpa using w.1.map_add_le h1 (coordinateData.V.valuation_constant_le_one w b)
   have hvy : w.1 y ≤ 1 := (coordinateData.V.Place2.order_nonneg_iff_valuation_le_one2 w y).1 (hy w ((coordinateData.V.Place2.order_nonneg_iff_valuation_le_one2 w _).2 hvt))
-  obtain ⟨T, hTAux2, hIntegers⟩ := exists_uniformizer_regular_at_finite transData.transcendental w ((coordinateData.V.Place2.order_nonneg_iff_valuation_le_one2 w _).2 hvt)
+  obtain ⟨T, hTAux2, hIntegers⟩ := exists_uniformizer_regular_at_finite_places transData.transcendental w ((coordinateData.V.Place2.order_nonneg_iff_valuation_le_one2 w _).2 hvt)
   let L := AlgNumbers⟮transData.t⟯
   let evalGen : AlgNumbers[X] →+* L := (aeval (AdjoinSimple.gen AlgNumbers transData.t)).toRingHom
   have hcomp : (algebraMap L Ω).comp evalGen = (aeval transData.t).toRingHom := RingHom.ext fun q => by

@@ -84,18 +84,18 @@ theorem _root_.ArithmeticCore.canTransfer.exists_integer_step_lower_sum_approx
       (R : ℝ) ≤ s.lam ^ 2 ∧ |z.mean2| ≤ 2 ∧ d.D z ≤ lo s.etaOfScale s.lam * (D₁ + D₂ + s.lam ^ C') ∧
       ForMostGoodPrimes (s.invLambdaPow 1) fun p : PowerOfTwoConstraints C₀ s.J => ∀ a b, dist (A.restrictValue p.1 z) (lowerScaleNN s.etaOfScale s.lam • (a ⊞₂ b)) ≤
         lo s.etaOfScale s.lam * (dist (A.restrictValue p.1 y₁) a + dist (A.restrictValue p.1 y₂) b) + 3) := by
-  obtain ⟨C', hConstPos, hProduct3⟩ := ArithmeticCore.canTransfer.exists_rat_approx_add_reduction hA h₀ 1 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C', hCPos, hApprox⟩ := ArithmeticCore.canTransfer.exists_rat_approx_add_reduction hA h₀ 1 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨C', by omega, ?_⟩
-  filter_upwards [hProduct3,
+  filter_upwards [hApprox,
     ArithmeticCore.canTransfer.eventually_unitIntervalModel,
     ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda 8 1 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
-    ArithmeticCore.canTransfer.eventually_scale_pos] with s hProduct3 hw hMulLe33 ⟨ht, hLe3, _⟩ y₁ y₂ D₁ D₂ h₁ h₂ hDFirst hDSecond
-  clear hConstPos
-  rw [pow_one] at hProduct3 hMulLe33
+    ArithmeticCore.canTransfer.eventually_scale_pos] with s hApprox hw hMulLe33 ⟨ht, hLe3, _⟩ y₁ y₂ D₁ D₂ h₁ h₂ hDFirst hDSecond
+  clear hCPos
+  rw [pow_one] at hApprox hMulLe33
   have hlo : 0 ≤ lo s.etaOfScale s.lam := by linarith [hw.lamLower]
   have e : (lowerScaleNN s.etaOfScale s.lam : ℝ) = lo s.etaOfScale s.lam := Real.coe_toNNReal _ hlo
-  obtain ⟨w, hw₀, -, hwBound⟩ := hProduct3 y₁ y₂ _ _ _ _ h₁ h₂ (by linarith) (by linarith) hDFirst hDSecond
-  obtain ⟨z, fin, hzProp, hD, hApprox, mean⟩ := (hw₀.smul hA (lowerScaleNN s.etaOfScale s.lam)).discretize hA one_pos
+  obtain ⟨w, hw₀, -, hwBound⟩ := hApprox y₁ y₂ _ _ _ _ h₁ h₂ (by linarith) (by linarith) hDFirst hDSecond
+  obtain ⟨z, fin, hzProp, hD, hApprox2, mean⟩ := (hw₀.smul hA (lowerScaleNN s.etaOfScale s.lam)).discretize hA one_pos
     (Nat.le_ceil (lowerScaleNN s.etaOfScale s.lam * (s.t + 1 + (s.t + 1) + 1) + 2 * 1))
   refine ⟨z, _, fin, grid_bounded_one_iff_integer_step.1 hzProp, ?_, by simpa using mean, e ▸ hD, hwBound.mono le_rfl fun p hp a b => ?_⟩
   · refine (Nat.ceil_lt_add_one (by positivity)).le.trans ?_
@@ -105,7 +105,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_integer_step_lower_sum_approx
   · have hti : lo s.etaOfScale s.lam * s.invLambdaPow 1 ≤ 1 := by
       rw [Sc.invLambdaPow, pow_one, ← div_eq_mul_inv, div_le_one (by linarith)]
       exact hw.lo_le
-    have h₃ := (lipschitz_reduce p.1 _ _).trans hApprox
+    have h₃ := (lipschitz_reduce p.1 _ _).trans hApprox2
     rw [ArithmeticModel.reduce_smul] at h₃
     have h₄ := (dist_triangle _ _ _).trans (add_le_add hp (dist_box_eq_of_compatible _ _ a b))
     have h₅ := dist_triangle (A.restrictValue p.1 z) (lowerScaleNN s.etaOfScale s.lam • A.restrictValue p.1 w) (lowerScaleNN s.etaOfScale s.lam • (a ⊞₂ b))

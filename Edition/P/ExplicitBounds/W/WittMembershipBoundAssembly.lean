@@ -36,7 +36,7 @@ private theorem membership_bound_core (jump_iterate_property : Construction6.wit
   obtain ⟨T, hTAdd, hFirst, hHomogeneous, hTSpec⟩ := hRegular α β den num N 1 hn one_pos hden hnum hDenNeZero5
   set k' : ℕ := b + n * N * b + (a + n) * N + a * k + (n * N + N + 1) * 1 with hk'
   set D := Construction6.denominatorPower p K n (β := β) den with hDDef
-  set H : Construction6.TruncWittPoly K n (α ⊕ β) := transferMap p _ K (rename
+  set H : Construction6.TruncWittPoly K n (α ⊕ β) := wittFrobeniusSubstitution p _ K (rename
       (fun s => Sum.inl (e s)) h) with hHDef
   set stageCost : Construction6.TruncWittPoly K n (α ⊕ β) := Construction6.coordinatePower p K n (β := β) u with
       hxb
@@ -153,7 +153,7 @@ private theorem membership_bound_core (jump_iterate_property : Construction6.wit
     have hT := hTSpec b _ hb1 hIndexWeightEq hPolyCondition2
     rw [hLevelEq] at hT
     have hProdPowEq : (D * H) ^ a = Construction6.renameWittVariables p K n Sum.inl
-        (((Construction6.wittEval p K (wittVariables p (fun _ : α => n) K) den).coeff 0 ^ p ^ (n - 1) * transferMap p _ K
+        (((Construction6.wittEval p K (wittVariables p (fun _ : α => n) K) den).coeff 0 ^ p ^ (n - 1) * wittFrobeniusSubstitution p _ K
             (rename e h)) ^ a) := by
       rw [map_pow, map_mul, (hIterRegular Sum.inl Sum.inl_injective).2.2.2.1, rename_rename,
           ← PeriodBounds.QuotientAndDeterminantSizeBounds.denominator_lift_eq_rename]

@@ -72,7 +72,7 @@ private theorem transfer_homogeneous_identity_data {γ σ ν ζ φ : Type} [None
       (∀ f i, evalParamsAndVars c' x 𝒜.D * Z f i = evalAtRoot c' x Θ (𝒜.z f i)) →
       (∀ f, evalParamsAndVars c' x 𝒜.D * β f = evalAtRoot c' x Θ (𝒜.β f)) →
       ∃ q : Fin m → S, (∀ i f, q i = leadingProduct (β f) (R i f) (Z f)) ∧
-        ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (transferMap p (fun _ : σ => n) _ hh) =
+        ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (wittFrobeniusSubstitution p (fun _ : σ => n) _ hh) =
           ∑ i, ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (A i) * q i)
     (Ω : Type) [Field Ω] [IsAlgClosed Ω] [Algebra (PrimeFieldClosure p) Ω] (x : CoordinateFamily p (σ ⊕ Option ν) Ω)
     (hinj : Function.Injective (ev (PrimeFieldClosure p) (fun _ : σ ⊕ Option ν => n) x))
@@ -87,7 +87,7 @@ private theorem transfer_homogeneous_identity_data {γ σ ν ζ φ : Type} [None
       ∃ P ∈ weightAtMost p
           (fun _ : WittChartReduction.ReducedChartIndex 𝒜.W.natDegree M ζ => n) (PrimeFieldClosure p) 1 ((k' + 1 : ℕ) : ℝ),
         q i = leadingProduct β P wittFamily3) ∧
-      ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (transferMap p (fun _ : σ => n) _ hh) =
+      ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (wittFrobeniusSubstitution p (fun _ : σ => n) _ hh) =
         ∑ i, ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (A i) * q i := by
   classical
   have : CharP Ω p := charP_of_injective_algebraMap (algebraMap (PrimeFieldClosure p) Ω).injective p
@@ -267,7 +267,7 @@ private theorem transfer_homogeneous_identity_data {γ σ ν ζ φ : Type} [None
       simp only [hy, Finset.mul_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
       ring
-  · have e : ∀ j, ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (transferMap p (fun _ : σ => n) _ hh) =
+  · have e : ∀ j, ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (wittFrobeniusSubstitution p (fun _ : σ => n) _ hh) =
         ∑ i, ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (A i) * coordValue2 j i := hSumIdentity
     symm
     calc ∑ i, ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (A i) *
@@ -281,7 +281,7 @@ private theorem transfer_homogeneous_identity_data {γ σ ν ζ φ : Type} [None
           exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => by ring
       _ = (cc (∑ i, WittChartReduction.rootDerivativeProduct ε i ^ E) ^ p ^ (n - 1))⁻¹ *
           ∑ j, (WittChartReduction.rootDerivativeProduct ε j).coeff 0 ^ (E * p ^ (n - 1)) *
-          ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (transferMap p (fun _ : σ => n) _ hh) := by
+          ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (wittFrobeniusSubstitution p (fun _ : σ => n) _ hh) := by
           simp only [← e]
       _ = _ := by
           rw [← Finset.sum_mul, ← hSumConstantPow, ← mul_assoc, inv_mul_cancel₀ (pow_ne_zero _ hSumConstantNeZero), one_mul]
@@ -325,7 +325,7 @@ private theorem chart_identity_of_weighted_root_sum {γ σ ν ζ φ : Type} [Non
   · have := key (homogeneousChartPolynomial p hn f₀ (P i f₀) - homogeneousChartPolynomial p hn f (P i f))
       (by rw [map_sub, ev_homogeneous_chart_polynomial, ev_homogeneous_chart_polynomial, ← hPrimeBound, ← hPrimeBound, sub_self])
     rwa [map_sub, ev_homogeneous_chart_polynomial, ev_homogeneous_chart_polynomial, sub_eq_zero] at this
-  · have := key (MvPolynomial.rename (baseCoordInclusion n) (transferMap p _ _ hh) -
+  · have := key (MvPolynomial.rename (baseCoordInclusion n) (wittFrobeniusSubstitution p _ _ hh) -
         ∑ i, MvPolynomial.rename (baseCoordInclusion n) (A i) * homogeneousChartPolynomial p hn f₀ (P i f₀))
       (by simp only [map_sub, map_sum, map_mul, ev_base_coord_inclusion, ev_homogeneous_chart_polynomial, ← hPrimeBound]; rw [hQSpec, sub_self])
     simpa only [map_sub, map_sum, map_mul, ev_base_coord_inclusion, ev_homogeneous_chart_polynomial, sub_eq_zero] using this

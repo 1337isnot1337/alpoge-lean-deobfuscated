@@ -15,12 +15,12 @@ section Helpers
 
 variable {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω]
 
-private lemma place_algebra_map_le_one2 (v : IndexSet Ω) (c : AlgNumbers) : v.1 (algebraMap AlgNumbers Ω c) ≤ 1 := by
+private lemma place_algebra_map_le_one2 (v : FunctionFieldPlace Ω) (c : AlgNumbers) : v.1 (algebraMap AlgNumbers Ω c) ≤ 1 := by
   by_cases hc : c = 0
   · simp [hc]
   · exact (v.2.2 c hc).le
 
-private lemma place_aeval_le_one2 (v : IndexSet Ω) {z : Ω} (hz : v.1 z ≤ 1) (q : AlgNumbers[X]) :
+private lemma place_aeval_le_one2 (v : FunctionFieldPlace Ω) {z : Ω} (hz : v.1 z ≤ 1) (q : AlgNumbers[X]) :
     v.1 (aeval z q) ≤ 1 := by
   refine Polynomial.induction_on q (fun a => ?_) (fun p q hp hq => ?_) (fun n a h => ?_)
   · simpa using place_algebra_map_le_one2 v a
@@ -80,7 +80,7 @@ theorem valuation_shift_of_separable_fiber {Ω : Type} [Field Ω] [Algebra AlgNu
     (F : MvPolynomial (Fin 2) AlgNumbers) (x y : Ω)
     (e : AlgNumbers) (hgen : AlgNumbers⟮x, y⟯ = ⊤) (hF : MvPolynomial.aeval ![x, y] F = 0)
     (hlead : (toIteratedPolynomial F).leadingCoeff.eval e ≠ 0) (hsep : ((toIteratedPolynomial F).map (evalRingHom e)).Separable)
-    (v : IndexSet Ω) (hWitness : v.1 (x - algebraMap AlgNumbers Ω e) < 1) :
+    (v : FunctionFieldPlace Ω) (hWitness : v.1 (x - algebraMap AlgNumbers Ω e) < 1) :
     v.1 (x - algebraMap AlgNumbers Ω e) = WithZero.exp (-1 : ℤ) := by
   classical
   set u := x - algebraMap AlgNumbers Ω e with huDef

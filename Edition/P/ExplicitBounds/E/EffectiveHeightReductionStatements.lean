@@ -101,7 +101,7 @@ def integralPointWittLift : Prop := ∀ (d : ℕ) (ι κ : Type) [Fintype ι] [F
       ∀ Q ∈ ArithmeticCore.null (ι := ι × Fin d) (κ := κ × Fin d) (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) n k
         (fun q => eval₂ ((WittVector.map C).comp (σ q.2))
           (fun l => wittVariables p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) (l, q.2)) (r q.1))
-        (fun q => τ q.1) γ (fun j _ => (∏ i, transferMap p _ _ (X (u j, i))) ^ g j) s,
+        (fun q => τ q.1) γ (fun j _ => (∏ i, wittFrobeniusSubstitution p _ _ (X (u j, i))) ^ g j) s,
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι × Fin d => n) (fun q => σ q.2 (z q.1)) Q = 0
 
 def productChainWeightBound : Prop := ∀ (d a c : ℕ) (Γ : Fin d → ℕ), ∃ k ≤ G (d + a + c + ∑ i, Γ i),
@@ -158,7 +158,7 @@ def multiPointWittVanishing : Prop := ∀ (d N n k a a' κ E : ℕ), 0 < n →
         (fun q => eval₂ (WittVector.map C)
           (fun l => wittVariables p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => n) K (l, q.2))
           (auxiliaryRelations2 (den q.2) (num q.2) e u a E mon q.1)) (fun q => τ q.1) γ
-        (fun j _ => (∏ i, transferMap p _ K (X (.inr (.inl (if j = 0 then 2 else 3)), i))) ^
+        (fun j _ => (∏ i, wittFrobeniusSubstitution p _ K (X (.inr (.inl (if j = 0 then 2 else 3)), i))) ^
           (if j = 0 then 1 else Γ (j - 1)))
         (d + 1), ev K _ x Q = 0) →
       ∃ i, (x (.inr (.inl 1), i) * eval (fun l => x (.inl (.inl l), i)) (den i) *
@@ -201,7 +201,7 @@ def degreeOneWittMembership : Prop := ∀ (γ σ ν ζ φ : Type) [Fintype σ] [
     ∀ (m : ℕ) (Q A : Fin m → Construction6.TruncWittPoly (PrimeCoordinates.PrimeFieldClosure p) n σ)
       (R : Fin m → φ → Construction6.TruncWittPoly (PrimeCoordinates.PrimeFieldClosure p) n ζ)
       (h : MvPolynomial σ (PrimeCoordinates.PrimeFieldClosure p)), h ≠ 0 → h.totalDegree ≤ e →
-      transferMap p _ _ h = ∑ i, A i * Q i →
+      wittFrobeniusSubstitution p _ _ h = ∑ i, A i * Q i →
     (∀ i, A i ∈ weightAtMost p _ _ 1 k ∧
       ∀ f, R i f ∈ weightAtMost p _ _ 1 k ∧ 𝒜.wittEvaluationIdentity p n c f (Q i) (R i f)) →
     ∀ (τ : AuxiliaryVariable (σ ⊕ ν) φ ⊕ ChartOutputIndex ζ φ → ℝ) (s s' : ℝ), 0 ≤ s →

@@ -41,7 +41,7 @@ private theorem finite_place_le_pair_norm (v : FinitePlace K) (γ : K) :
   exact le_ciSup_of_le (Set.finite_range _).bddAbove 1 (by simp)
 
 private theorem pair_norm_le_relative_height (v : FinitePlace K) (γ : K) :
-    finiteNorm2 v (Fin.cons 1 ![γ] : Fin (1 + 1) → K) ≤ relativeLogHeight2 (Fin.cons 1 ![γ] : Fin (1 + 1) → K) := by
+    finiteNorm2 v (Fin.cons 1 ![γ] : Fin (1 + 1) → K) ≤ relativeMultiplicativeHeight (Fin.cons 1 ![γ] : Fin (1 + 1) → K) := by
   classical
   have hs := finite_norm_cons_one_finite_support (F := K) ![γ]
   have hfin : finiteNorm2 v (Fin.cons 1 ![γ] : Fin (1 + 1) → K) ≤
@@ -52,7 +52,7 @@ private theorem pair_norm_le_relative_height (v : FinitePlace K) (γ : K) :
       (Finset.one_le_prod₀ fun u _ => one_le_finiteNorm_cons_one u ![γ])
   have hinf : 1 ≤ ∏ w : InfinitePlace K, infiniteNorm2 w (Fin.cons 1 ![γ] : Fin (1 + 1) → K) ^ w.mult :=
     Finset.one_le_prod₀ fun w _ => one_le_pow₀ (one_le_infiniteNorm_cons_one w ![γ])
-  unfold relativeLogHeight2
+  unfold relativeMultiplicativeHeight
   exact hfin.trans (le_mul_of_one_le_left
     (zero_le_one.trans ((one_le_finiteNorm_cons_one v ![γ]).trans hfin)) hinf)
 
@@ -139,8 +139,8 @@ theorem height_gap_of_not_root_of_unity : NonTorsionHeightLowerBound heightGapDe
   have hdPos : (0 : ℝ) < (Module.finrank ℚ K : ℝ) := Nat.cast_pos.mpr Module.finrank_pos
   have hhNonneg2 : 0 ≤ formHeight2 ![γ] := form_height_nonneg _
   have hE : (Module.finrank ℚ K : ℝ) * formHeight2 ![γ] =
-      Real.log (relativeLogHeight2 (Fin.cons 1 ![γ] : Fin (1 + 1) → K)) := by
-    unfold formHeight2 affineHeight2
+      Real.log (relativeMultiplicativeHeight (Fin.cons 1 ![γ] : Fin (1 + 1) → K)) := by
+    unfold formHeight2 absoluteLogProjectiveHeight
     rw [mul_div_cancel₀ _ hdPos.ne']
   have hN1 : (1 : ℝ) ≤ (powerCountThreshold (Module.finrank ℚ K) : ℝ) := by
     unfold powerCountThreshold; exact_mod_cast Nat.le_add_left 1 _
@@ -197,7 +197,7 @@ theorem height_gap_of_not_root_of_unity : NonTorsionHeightLowerBound heightGapDe
     have h2 : (2 : ℝ) ≤ v γ := by
       rw [← FinitePlace.norm_embedding_eq v γ] at hWitness ⊢
       exact FinitePlace.two_le_norm_of_one_lt_norm K _ hWitness
-    have hR : (2 : ℝ) ≤ relativeLogHeight2 (Fin.cons 1 ![γ] : Fin (1 + 1) → K) :=
+    have hR : (2 : ℝ) ≤ relativeMultiplicativeHeight (Fin.cons 1 ![γ] : Fin (1 + 1) → K) :=
       h2.trans ((finite_place_le_pair_norm v γ).trans (pair_norm_le_relative_height v γ))
     have hlog : Real.log 2 ≤ (Module.finrank ℚ K : ℝ) * formHeight2 ![γ] := by
       rw [hE]

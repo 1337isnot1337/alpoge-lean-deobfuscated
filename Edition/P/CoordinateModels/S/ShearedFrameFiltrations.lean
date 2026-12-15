@@ -42,7 +42,7 @@ structure GaussianFiltrationData (ζ : EffectiveMixedShimuraModelForm.PrimePower
 theorem second_line_hyp_opposite {m : ℕ} {Ω : FiniteRankModel.{0} (PrimeFieldClosure p)} (X : TorusOrbits m Ω κ) : Filtration2.IsOpposite (X.ζ (linearCombo (basisVector 1) (m + 1))) (X.ζ (hyp 1 1)) :=
   linePoint_full (p := p) (basisVector 1) ▸ (X.additionLawsExistIff.toIsModularEmbedding.compatible_line_pairs 1).of_equiv2 1
 
-section planeCurveHeightBound
+section ShearComplementarity
 variable {m : ℕ}
 private theorem admissible_span_singleton (v : LevelVector p m) : isTame (.span _ {v} : Condition p m) := .inl (Submodule.fg_span_singleton v)
 private theorem admissible_hyp (l : ℕ) : isTame (hyp 1 l : Condition p m) := .inr (cofinite_hyp 1 l)
@@ -54,7 +54,7 @@ private theorem is_compl_span_add_smul_hyp (w : ZMod (p ^ (m + 1))) :
   have hHypEq : hyp g 0 = hyp 1 0 := congrArg (Submodule.span _) (Set.image_congr off)
   have := isCompl_span_hyp g 0
   rwa [zero, hHypEq] at this
-end planeCurveHeightBound
+end ShearComplementarity
 
 namespace GaussianFiltrationData
 variable (d : GaussianFiltrationData ζ κ j E)

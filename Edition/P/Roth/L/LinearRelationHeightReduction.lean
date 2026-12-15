@@ -159,10 +159,10 @@ theorem reduce_linear_form_of_int_relation : LinearFormDimensionReduction := by
     have hne1 : (Fin.cons 1 α' : Fin (m + 1) → F) ≠ 0 := fun h ↦ by
       simpa using congrFun h 0
     have hne2 : u ≠ 0 := fun h ↦ by simpa [hu] using congrFun h 0
-    have e1 : relativeLogHeight2 (Fin.cons 1 α' : Fin (m + 1) → F) = mulHeight (Fin.cons 1 α' : Fin (m + 1) → F) := by
+    have e1 : relativeMultiplicativeHeight (Fin.cons 1 α' : Fin (m + 1) → F) = mulHeight (Fin.cons 1 α' : Fin (m + 1) → F) := by
       rw [NumberField.mulHeight_eq hne1]
       rfl
-    have e2 : relativeLogHeight2 u = mulHeight u := by
+    have e2 : relativeMultiplicativeHeight u = mulHeight u := by
       rw [NumberField.mulHeight_eq hne2]
       rfl
     have hd : (0 : ℝ) < (Module.finrank ℚ F : ℝ) := by exact_mod_cast Module.finrank_pos
@@ -173,8 +173,8 @@ theorem reduce_linear_form_of_int_relation : LinearFormDimensionReduction := by
         (Module.finrank ℚ F : ℝ) * Real.log (2 * intSupNorm y) + Real.log (mulHeight u) := by
       rw [← hmw, ← hSlotAdd, ← Real.log_pow, ← Real.log_mul (pow_pos h2B _).ne' (mulHeight_pos u).ne']
       exact Real.log_le_log (mulHeight_pos w) hle
-    show Real.log (relativeLogHeight2 (Fin.cons 1 α' : Fin (m + 1) → F)) / (Module.finrank ℚ F : ℝ) ≤
-      Real.log (relativeLogHeight2 u) / (Module.finrank ℚ F : ℝ) + Real.log (2 * intSupNorm y)
+    show Real.log (relativeMultiplicativeHeight (Fin.cons 1 α' : Fin (m + 1) → F)) / (Module.finrank ℚ F : ℝ) ≤
+      Real.log (relativeMultiplicativeHeight u) / (Module.finrank ℚ F : ℝ) + Real.log (2 * intSupNorm y)
     rw [e1, e2, div_le_iff₀ hd, add_mul, div_mul_cancel₀ _ hd.ne']
     linarith
 

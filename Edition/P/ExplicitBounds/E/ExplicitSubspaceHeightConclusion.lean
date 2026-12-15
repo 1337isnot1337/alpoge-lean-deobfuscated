@@ -22,16 +22,16 @@ theorem effective_subspace_annihilator (r R n : ℕ) (K : Type) [Field K] [Numbe
     (L : Fin R → Fin r → K) (T : Finset (FinitePlace K)) (infiniteRowIndex : InfinitePlace K → Fin r → Fin R)
     (finiteRowIndex : FinitePlace K → Fin r → Fin R) (hr : 2 ≤ r) (hF : PlacewiseLinearIndependent L T infiniteRowIndex finiteRowIndex) (x : Fin r → K)
     (hx : x ≠ 0)
-    (hle : lhs L T infiniteRowIndex finiteRowIndex x ≤ Real.exp (-(r + 1 / ((n : ℝ) + 1)) * finrank ℚ K * affineHeight2 x))
+    (hle : lhs L T infiniteRowIndex finiteRowIndex x ≤ Real.exp (-(r + 1 / ((n : ℝ) + 1)) * finrank ℚ K * absoluteLogProjectiveHeight x))
     (hlt : subspaceHeightThresholdFactor r R (finrank ℚ K) n * (1 + listHeight2 L + Real.log |(discr K : ℝ)| +
-        ∑ v ∈ T, Real.log (Ideal.absNorm v.maximalIdeal.asIdeal)) < affineHeight2 x) :
-    ∃ y : Fin r → K, y ≠ 0 ∧ y ⬝ᵥ x = 0 ∧ affineHeight2 y ≤ 4 ^ r * (r + 1) ^ 2 * (1 + listHeight2 L) := by
+        ∑ v ∈ T, Real.log (Ideal.absNorm v.maximalIdeal.asIdeal)) < absoluteLogProjectiveHeight x) :
+    ∃ y : Fin r → K, y ≠ 0 ∧ y ⬝ᵥ x = 0 ∧ absoluteLogProjectiveHeight y ≤ 4 ^ r * (r + 1) ^ 2 * (1 + listHeight2 L) := by
   have hd : (finrank ℚ K : ℝ) ≠ 0 := Nat.cast_ne_zero.2 finrank_pos.ne'
   obtain ⟨y, hy0, hy, hh⟩ := explicit_split_subspace_bound r R _ n hr K rfl L T infiniteRowIndex finiteRowIndex hF x hx
     (by
       rw [Real.rpow_def_of_pos (height_and_frame_norm_properties.2.2.1 K r x hx).1]
       refine hle.trans (le_of_eq (congrArg Real.exp ?_))
-      rw [affineHeight2]
+      rw [absoluteLogProjectiveHeight]
       field_simp)
     (by
       rw [subspaceHeightParameter, placesNormProduct, Real.log_prod fun v _ => Nat.cast_ne_zero.2

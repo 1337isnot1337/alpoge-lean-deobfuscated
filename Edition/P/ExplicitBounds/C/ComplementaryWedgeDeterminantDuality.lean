@@ -277,7 +277,7 @@ variable [NumberField K]
 
 theorem affine_height_signed_reindex {a b : ℕ} (c : Fin a ≃ Fin b) (ε : Fin a → K)
     (hε : ∀ i, ε i = 1 ∨ ε i = -1) (x : Fin b → K) :
-    affineHeight2 (fun i => ε i * x (c i)) = affineHeight2 x := by
+    absoluteLogProjectiveHeight (fun i => ε i * x (c i)) = absoluteLogProjectiveHeight x := by
   have habs : ∀ (f : AbsoluteValue K ℝ) i, f (ε i * x (c i)) = f (x (c i)) := by
     intro f i
     rcases hε i with he | he <;> simp [he, AbsoluteValue.map_neg]
@@ -291,7 +291,7 @@ theorem affine_height_signed_reindex {a b : ℕ} (c : Fin a ≃ Fin b) (ε : Fin
     unfold finiteNorm2
     simp only [FinitePlace.coe_apply, habs]
     exact c.iSup_comp (g := fun j => v.val (x j))
-  simp only [affineHeight2, relativeLogHeight2, h1, h2]
+  simp only [absoluteLogProjectiveHeight, relativeMultiplicativeHeight, h1, h2]
 
 end Height
 

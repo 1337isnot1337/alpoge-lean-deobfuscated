@@ -25,12 +25,12 @@ private theorem aeval_one_X_swapped_homogenize {K : Type} [Field K] {p : K[X]} {
     funext i; fin_cases i <;> rfl
   rw [hc, Polynomial.aeval_homogenize_X_one p hm]
 
-private theorem irreducible_X_pow_sub_C_of_prime_sq_not_dvd {K : Type} [Field K] {g l : hFLe3 K} (hl : Prime l)
+private theorem irreducible_X_pow_sub_C_of_prime_sq_not_dvd {K : Type} [Field K] {g l : BinaryPolynomial K} (hl : Prime l)
     (hg : l ∣ g) (hg2 : ¬ l ^ 2 ∣ g) {N : ℕ} (hN : 1 ≤ N) :
-    Irreducible (X ^ N - C g : (hFLe3 K)[X]) := by
+    Irreducible (X ^ N - C g : (BinaryPolynomial K)[X]) := by
   have hP : (Ideal.span {l}).IsPrime := (Ideal.span_singleton_prime hl.ne_zero).mpr hl
-  have hXPowSubCMonic : (X ^ N - C g : (hFLe3 K)[X]).Monic := monic_X_pow_sub_C _ (by omega)
-  have hDegreeEq6 : (X ^ N - C g : (hFLe3 K)[X]).degree = N := degree_X_pow_sub_C (by omega) g
+  have hXPowSubCMonic : (X ^ N - C g : (BinaryPolynomial K)[X]).Monic := monic_X_pow_sub_C _ (by omega)
+  have hDegreeEq6 : (X ^ N - C g : (BinaryPolynomial K)[X]).degree = N := degree_X_pow_sub_C (by omega) g
   refine irreducible_of_eisenstein_criterion hP ?_ ?_ ?_ ?_ hXPowSubCMonic.isPrimitive
   · rw [hXPowSubCMonic.leadingCoeff]
     exact (Ideal.ne_top_iff_one _).mp hP.ne_top
@@ -79,13 +79,13 @@ private theorem irreducible_superelliptic_of_degree_eq {K : Type} [Field K] {f :
             (max_le (MvPolynomial.totalDegree_X _).le ?_)
         exact (MvPolynomial.totalDegree_mul _ _).trans (by simp [MvPolynomial.totalDegree_X])
       · have hmem : Finsupp.single (1 : Fin 2) 1 ∈
-            (MvPolynomial.X 1 - MvPolynomial.C r * MvPolynomial.X 0 : hFLe3 K).support := by
+            (MvPolynomial.X 1 - MvPolynomial.C r * MvPolynomial.X 0 : BinaryPolynomial K).support := by
           rw [MvPolynomial.mem_support_iff]
           simp [MvPolynomial.coeff_X, MvPolynomial.coeff_C_mul, Finsupp.single_eq_single_iff]
         simpa using MvPolynomial.le_totalDegree hmem
     · intro x hx
       have h1 := hx (Finsupp.single 1 1)
-      have hc : (MvPolynomial.X 1 - MvPolynomial.C r * MvPolynomial.X 0 : hFLe3 K).coeff
+      have hc : (MvPolynomial.X 1 - MvPolynomial.C r * MvPolynomial.X 0 : BinaryPolynomial K).coeff
           (Finsupp.single 1 1) = 1 := by
         simp [MvPolynomial.coeff_X, MvPolynomial.coeff_C_mul, Finsupp.single_eq_single_iff]
       rw [hc] at h1
@@ -103,7 +103,7 @@ private theorem irreducible_superelliptic_of_degree_succ {K : Type} [Field K] {f
   have hnot : ¬ MvPolynomial.X 0 ^ 2 ∣ homogenizeSwap f n := by
     rintro ⟨h, hh⟩
     have hc := congrArg
-      (fun p : hFLe3 K => p.coeff (Finsupp.single (0 : Fin 2) 1 + Finsupp.single 1 f.natDegree)) hh
+      (fun p : BinaryPolynomial K => p.coeff (Finsupp.single (0 : Fin 2) 1 + Finsupp.single 1 f.natDegree)) hh
     have hle : ¬ Finsupp.single (0 : Fin 2) 2 ≤
         Finsupp.single 0 1 + Finsupp.single 1 f.natDegree := by
       intro hle

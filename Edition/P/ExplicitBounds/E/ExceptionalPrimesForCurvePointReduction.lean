@@ -119,8 +119,8 @@ theorem exists_point_reduction_exception :
       Real.log (max 1 (house ((z 0 : 𝓞 F) : F))) ≤ L → Real.log (max 1 (house ((z 2 : 𝓞 F) : F))) ≤
         L →
       m0 ≠ 0 → z 0 ≠ 0 →
-      MvPolynomial.eval ![0, 1] (upper_companion (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 →
-      MvPolynomial.eval ![((z 0 : 𝓞 F) : F), ((z 2 : 𝓞 F) : F)] (upper_companion (mapToField poly4) (derivative
+      MvPolynomial.eval ![0, 1] (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 →
+      MvPolynomial.eval ![((z 0 : 𝓞 F) : F), ((z 2 : 𝓞 F) : F)] (normInAdjoinRoot (mapToField poly4) (derivative
         (mapToField poly4))) ≠ 0 →
       (∀ q, MvPolynomial.eval z (curveRelations poly4 m0 q) = 0) →
       ∃ E : ℤ, E ≠ 0 ∧ E₃ ∣ E ∧ ArithmeticCore.integerLogHeight E ≤ ArithmeticCore.integerLogHeight E₃ + (resultantDegreeConstant heightConstant3) a N d * (1
@@ -128,8 +128,8 @@ theorem exists_point_reduction_exception :
         d * (a * N ^ 2 + 1) * L ∧
         ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)), ¬ (p : ℤ) ∣ E →
           WeightedMonicFormOverRing a N (poly4.map (MvPolynomial.map σ)) ∧
-          MvPolynomial.eval ![0, 1] (upper_companion (reduceModP σ poly4) (derivative (reduceModP σ poly4))) ≠ 0 ∧
-          MvPolynomial.eval ![wittReduction (σ (z 0)), wittReduction (σ (z 2))] (upper_companion (reduceModP σ poly4)
+          MvPolynomial.eval ![0, 1] (normInAdjoinRoot (reduceModP σ poly4) (derivative (reduceModP σ poly4))) ≠ 0 ∧
+          MvPolynomial.eval ![wittReduction (σ (z 0)), wittReduction (σ (z 2))] (normInAdjoinRoot (reduceModP σ poly4)
               (derivative
             (reduceModP σ poly4))) ≠ 0 ∧
           wittReduction (σ (z 0)) ≠ 0 ∧ wittReduction (σ m0) ≠ 0 ∧
@@ -140,7 +140,7 @@ theorem exists_point_reduction_exception :
   set D := N * (a * (N - 1)) with hD
   set R := adjoinRootNorm poly4 (derivative poly4)
   have hinj := FaithfulSMul.algebraMap_injective (𝓞 F) F
-  have hDerivativePairEq : upper_companion (mapToField poly4) (derivative (mapToField poly4)) =
+  have hDerivativePairEq : normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4)) =
       MvPolynomial.map (algebraMap (𝓞 F) F) R := by
     rw [Polynomial.derivative_map]
     exact (map_adjoin_root_norm _ _ _ poly4 _ hFBound.monic).symm
@@ -176,7 +176,7 @@ theorem exists_point_reduction_exception :
   set r1 := MvPolynomial.eval ![0, 1] R
   set r2 := MvPolynomial.eval ![z 0, z 2] R
   have hEvalCast : ∀ g : Fin 2 → 𝓞 F, MvPolynomial.eval (algebraMap (𝓞 F) F ∘ g)
-      (upper_companion (mapToField poly4) (derivative (mapToField poly4))) =
+      (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4))) =
       algebraMap (𝓞 F) F (MvPolynomial.eval g R) := fun g => by rw [hDerivativePairEq, MvPolynomial.map_eval]
   have hRoneNeZero : r1 ≠ 0 := fun h => hEvalZeroOneNeZero <| by
     rw [show ![(0 : F), 1] = algebraMap (𝓞 F) F ∘ ![0, 1] by ext i; fin_cases i <;> simp, hEvalCast]
@@ -241,7 +241,7 @@ theorem exists_point_reduction_exception :
     have hnd : ∀ u : 𝓞 F, Algebra.norm ℤ u ∣ E → wittReduction (σ u) ≠ 0 :=
       fun u hu => reduce_ne_zero_of_not_dvd_norm σ u fun h => hSigma (h.trans hu)
     have hEvalCompSigma : ∀ g : Fin 2 → 𝓞 F, MvPolynomial.eval (wittReduction.comp σ ∘ g)
-        (upper_companion (reduceModP σ poly4) (derivative (reduceModP σ poly4))) =
+        (normInAdjoinRoot (reduceModP σ poly4) (derivative (reduceModP σ poly4))) =
         wittReduction.comp σ (MvPolynomial.eval g R) := by
       intro g
       rw [reduce_eq_map_comp, Polynomial.derivative_map]

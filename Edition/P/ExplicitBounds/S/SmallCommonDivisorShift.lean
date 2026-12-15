@@ -23,15 +23,15 @@ variable {F : Type} [Field F]
 theorem exists_shift_common_divisor_small [CharZero F] {N : ℕ} (hN : 4 ≤ N) {G : MvPolynomial (Fin 3) F} (hS : ProjectiveSmoothnessCondition N G)
     {u v : F}
     (hc : MvPolynomial.eval ![u, 1, v] G ≠ 0) :
-    ∃ j : ℕ, j ≤ 2 * N ^ 3 ∧ ∀ h : hFLe3 F, h ∣ upper_companion (normalizedShear G u v) (derivative (normalizedShear G u v)) →
-      h ∣ upper_companion (normalizedShear G u v) (weightedDirectionalDerivative (normalizedShear G u v) 1 j (MvPolynomial.C ((j : F) ^ 2))) →
+    ∃ j : ℕ, j ≤ 2 * N ^ 3 ∧ ∀ h : BinaryPolynomial F, h ∣ normInAdjoinRoot (normalizedShear G u v) (derivative (normalizedShear G u v)) →
+      h ∣ normInAdjoinRoot (normalizedShear G u v) (weightedDirectionalDerivative (normalizedShear G u v) 1 j (MvPolynomial.C ((j : F) ^ 2))) →
         h.totalDegree + 2 * N < 1 * N * (N - 1) := by
   set G' := normalizedShear G u v
-  have hF : CoordDual 1 N G' := masked_pushforward_coord_dual hS.1 hc
-  have hΔ : upper_companion G' (derivative G') ≠ 0 := discriminant_ne_zero3 hF.monic (masked_pushforward_abs_irreducible hS hc)
+  have hF : WeightedMonicForm 1 N G' := masked_pushforward_coord_dual hS.1 hc
+  have hΔ : normInAdjoinRoot G' (derivative G') ≠ 0 := discriminant_ne_zero3 hF.monic (masked_pushforward_abs_irreducible hS hc)
   obtain ⟨j, hj, hJProp⟩ := exists_nonvanishing_direction_at_branch_points hF hΔ (fun x y z hp => partials_not_all_zero_of_smooth hS hc hp)
   refine ⟨j, hj, fun h h1 h2 => ?_⟩
-  have hHomog : (upper_companion G' (derivative G')).IsHomogeneous (N * (1 * (N - 1))) :=
+  have hHomog : (normInAdjoinRoot G' (derivative G')).IsHomogeneous (N * (1 * (N - 1))) :=
       Curves2.discriminant_isHomogeneous hF
   have h0 : h.totalDegree = 0 := by
     refine total_degree_eq_zero_of_no_common_zero hHomog hΔ (fun x z hxz hx => ?_) h1 h2

@@ -21,7 +21,7 @@ variable {k F : Type} [Field k] [IsAlgClosed k] [Field F] [Algebra k F] [hasGrap
 
 private theorem residue_support_subset_divisors {x : F} (hx : isSeparatingParameter k x) (h : F) :
     {P : Place2 k F | localBallFamily k x P h ≠ 0} ⊆
-      Function.support (coordWeight k h) ∪ Function.support (differentialDivisor k x) := by
+      Function.support (principalDivisorOfFunction k h) ∪ Function.support (differentialDivisor k x) := by
   intro P hP
   by_contra hnot
   simp only [Set.mem_union, Function.mem_support, not_or, not_not] at hnot
@@ -37,7 +37,7 @@ private theorem residue_support_subset_divisors {x : F} (hx : isSeparatingParame
 
 theorem residue_support_finite {x : F} (hx : isSeparatingParameter k x) (h : F) :
     {P : Place2 k F | localBallFamily k x P h ≠ 0}.Finite :=
-  (Set.Finite.union (coordWeight k h).hasFiniteSupport (differentialDivisor k x).hasFiniteSupport).subset
+  (Set.Finite.union (principalDivisorOfFunction k h).hasFiniteSupport (differentialDivisor k x).hasFiniteSupport).subset
     (residue_support_subset_divisors hx h)
 
 private theorem finsum_residue_add {x : F} (hx : isSeparatingParameter k x) (g h : F) :
@@ -57,11 +57,11 @@ private theorem finsum_residue_zpow_eq_zero {t : F} (ht : isSeparatingParameter 
   have hTNeZero : t ≠ 0 := fun e => ht.1 (e ▸ isAlgebraic_zero)
   by_cases hn : n = -1
   · subst hn
-    have e : ∀ P : Place2 k F, localBallFamily k t P (t ^ (-1 : ℤ)) = ((coordWeight k t P : ℤ) : k) := by
+    have e : ∀ P : Place2 k F, localBallFamily k t P (t ^ (-1 : ℤ)) = ((principalDivisorOfFunction k t P : ℤ) : k) := by
       intro P
       rw [principal_divisor_apply, ← residue_log_deriv_eq_order ht P hTNeZero, deriv_self_of_separating ht, zpow_neg_one, one_div]
     simp_rw [e]
-    rw [finsum_eq_sum_of_support_subset _ (s := (coordWeight k t).support), ← Int.cast_sum]
+    rw [finsum_eq_sum_of_support_subset _ (s := (principalDivisorOfFunction k t).support), ← Int.cast_sum]
     · have := degree_principal_divisor (k := k) t
       rw [Finsupp.degree_apply] at this
       rw [this, Int.cast_zero]

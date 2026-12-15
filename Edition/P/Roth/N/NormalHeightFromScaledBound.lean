@@ -15,7 +15,7 @@ open NumberField
 
 def AffineHeightScalingStatement : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (n : ℕ) (a x : Fin (n + 1) → K), (∀ i, a i ≠ 0) →
-    0 ≤ affineHeight2 a ∧ affineHeight2 x ≤ affineHeight2 (fun i => a i * x i) + n * affineHeight2 a
+    0 ≤ absoluteLogProjectiveHeight a ∧ absoluteLogProjectiveHeight x ≤ absoluteLogProjectiveHeight (fun i => a i * x i) + n * absoluteLogProjectiveHeight a
 
 def dimensionShiftedConstant (A : ℕ → ℕ → ℕ → ℕ) (n d t : ℕ) : ℕ := A n d t + n
 
@@ -31,11 +31,11 @@ theorem normal_height_bound_of_scaled_bound {A : ℕ → ℕ → ℕ → ℕ} (h
   have hNonneg : (0 : ℝ) ≤ A n d t := Nat.cast_nonneg _
   have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have h1 : (A n d t : ℝ) * (1 + Real.log |(discr K : ℝ)|) ≤
-      (A n d t : ℝ) * (1 + Real.log |(discr K : ℝ)| + affineHeight2 a) := mul_le_mul_of_nonneg_left (by linarith) hNonneg
-  have h2 : (n : ℝ) * affineHeight2 a ≤ (n : ℝ) * (1 + Real.log |(discr K : ℝ)| + affineHeight2 a) :=
+      (A n d t : ℝ) * (1 + Real.log |(discr K : ℝ)| + absoluteLogProjectiveHeight a) := mul_le_mul_of_nonneg_left (by linarith) hNonneg
+  have h2 : (n : ℝ) * absoluteLogProjectiveHeight a ≤ (n : ℝ) * (1 + Real.log |(discr K : ℝ)| + absoluteLogProjectiveHeight a) :=
     mul_le_mul_of_nonneg_left (by linarith) hnNonneg
-  have e1 : ((A n d t : ℝ) + n) * (1 + Real.log |(discr K : ℝ)| + affineHeight2 a) =
-      (A n d t : ℝ) * (1 + Real.log |(discr K : ℝ)| + affineHeight2 a) + (n : ℝ) * (1 + Real.log |(discr K : ℝ)| + affineHeight2 a) := by
+  have e1 : ((A n d t : ℝ) + n) * (1 + Real.log |(discr K : ℝ)| + absoluteLogProjectiveHeight a) =
+      (A n d t : ℝ) * (1 + Real.log |(discr K : ℝ)| + absoluteLogProjectiveHeight a) + (n : ℝ) * (1 + Real.log |(discr K : ℝ)| + absoluteLogProjectiveHeight a) := by
     ring
   rw [e1]
   linarith

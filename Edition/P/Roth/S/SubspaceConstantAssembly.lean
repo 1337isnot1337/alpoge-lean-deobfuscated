@@ -10,19 +10,19 @@ public import P.Roth.S.SuccessiveMinimaAndSubspaceReductions
 
 namespace ArithmeticCore.Roth2.Subspace2
 
-def totalBound (boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ) (exponentFn : ℕ → ℕ) :
+def assembledSubspaceThreshold (boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ) (exponentFn : ℕ → ℕ) :
     ℕ → ℕ → ℕ → ℕ → ℕ :=
-  subspaceHeightBoundConstant (wedgeHeightBoundConstant boundFn C₃ degreeBound9) C₃ C₇ Cₛ exponentFn
+  exceptionalSubspaceThreshold (wedgeHeightBoundConstant boundFn C₃ degreeBound9) C₃ C₇ Cₛ exponentFn
 
 def assembledRationalSubspaceConstant (boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ) (exponentFn shiftFn : ℕ → ℕ) :
     ℕ → ℕ → ℕ → ℕ → ℕ :=
-  factorialDegreeSumBound (totalBound boundFn C₃ degreeBound9 C₇ Cₛ exponentFn) shiftFn
+  factorialDegreeSumBound (assembledSubspaceThreshold boundFn C₃ degreeBound9 C₇ Cₛ exponentFn) shiftFn
 
 theorem subspace_bound_of_auxiliary_estimates {boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ} {exponentFn : ℕ → ℕ}
     (hH : OrthogonalHeightBoundWith boundFn) (hLAux3 : WedgeHeightBoundReduction) (hGlobal : SubspaceBoundFromMinima) (h₁ : SuccessiveMinimaExist) (h₃ : SuccessiveMinimaProductBound C₃)
     (h₄ : TriangularMinimaBasisBound degreeBound9) (hCB : CompoundMatrixIdentities) (hDAux6 : DeterminantMinProductBound) (hUProp : UltrametricDeterminantBound)
     (hWLe2 : ComplementaryWedgeNormal) (h₇ : MinimaGapImpliesWedgeRigidity C₇) (hBalance : RigidSubspaceHeightBound) (hN : SmallNormalToProperSubspace) (hS : IntegralFormScalingBound Cₛ)
-    (hP : IntegralVectorScalingBound exponentFn) : SubspaceGapWith (totalBound boundFn C₃ degreeBound9 C₇ Cₛ exponentFn) :=
+    (hP : IntegralVectorScalingBound exponentFn) : SubspaceGapWith (assembledSubspaceThreshold boundFn C₃ degreeBound9 C₇ Cₛ exponentFn) :=
   hGlobal _ C₃ C₇ Cₛ exponentFn h₁ h₃ h₇ hBalance hN hS hP (hLAux3 boundFn C₃ degreeBound9 hH h₃ h₄ hCB hDAux6 hUProp hWLe2)
 
 theorem rational_subspace_bound_of_estimates {boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ} {exponentFn shiftFn : ℕ → ℕ}

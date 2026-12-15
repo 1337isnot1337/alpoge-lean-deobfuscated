@@ -41,7 +41,7 @@ theorem at_most_of_bounded_union {S : Set EmbeddedNumberField} {T : ℕ → Set 
     _ ≤ Y * (C * X ^ ε) := mul_le_mul_of_nonneg_right (Nat.floor_le hY)
         (mul_nonneg hC (by positivity))
 
-theorem unramified_outside_of_core {C : ℕ → ℕ} (core : DiscriminantSupportCountBound C) : UnramifiedOutsideWith2
+theorem unramified_outside_of_core {C : ℕ → ℕ} (core : DiscriminantSupportCountBound C) : FieldsUnramifiedOutsideBound
     (shiftedCubicConstant C) := by
   intro g d hd m hm
   have hg : g ≤ (g + 1) ^ 3 := (Nat.le_succ g).trans (Nat.le_self_pow (by norm_num) _)
@@ -60,12 +60,12 @@ theorem unramified_outside_of_core {C : ℕ → ℕ} (core : DiscriminantSupport
     push_cast
     nlinarith [sq_nonneg (g : ℝ)]
 
-theorem multiplicity_of_unramified_outside2 {C : ℕ → ℕ} (h : UnramifiedOutsideWith2 C) :
-    DiscriminantMultiplicityWith2 C :=
+theorem multiplicity_of_unramified_outside2 {C : ℕ → ℕ} (h : FieldsUnramifiedOutsideBound C) :
+    DiscriminantMultiplicityBound C :=
   fun g d hd D hD => at_most_mono (h g d hd D hD)
       (FieldCounting.DiscriminantTools.DiscriminantFibers.disc_fiber_subset_unramified_outside d D) le_rfl
 
-theorem nearly_linear_of_unramified_outside {C : ℕ → ℕ} (h : UnramifiedOutsideWith2 C) : NearlyLinearWith2 C := by
+theorem nearly_linear_of_unramified_outside {C : ℕ → ℕ} (h : FieldsUnramifiedOutsideBound C) : NearlyLinearFieldCountBound C := by
   intro g d hd X hX
   have hXPos2 : 0 < X := by linarith
   refine at_most_mono (at_most_of_bounded_union (T := FieldCounting.DiscriminantTools.DiscriminantFibers.fieldsOfDegreeDisc d)
@@ -78,8 +78,8 @@ theorem nearly_linear_of_unramified_outside {C : ℕ → ℕ} (h : UnramifiedOut
   ring
 
 theorem malle_upper_of_unramified_outside2 {C : ℕ → ℕ} (index : FieldCounting.DiscriminantTools.RamifiedPrimeHasIndexPowerDivisor) (h :
-    UnramifiedOutsideWith2 C) :
-    MalleUpperWith2 C := by
+    FieldsUnramifiedOutsideBound C) :
+    MalleFieldCountBound C := by
   intro g d a hd ha X hX
   have hXPos2 : 0 < X := by linarith
   have hY : X ^ (1 / (a : ℝ)) ≤ X := by

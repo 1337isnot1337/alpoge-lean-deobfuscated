@@ -58,17 +58,17 @@ theorem rat_infinite_norm_intCast {n : ℕ} (w : InfinitePlace ℚ) (z : Fin n �
   simp only [rat_infinite_place_intCast]
 
 theorem rat_relative_height_of_coord_one {n : ℕ} (z : Fin n → ℤ) (i₀ : Fin n) (h1 : z i₀ = 1) :
-    relativeLogHeight2 (fun i => (z i : ℚ)) = intSupNorm z := by
+    relativeMultiplicativeHeight (fun i => (z i : ℚ)) = intSupNorm z := by
   have hw : ∀ w : InfinitePlace ℚ, infiniteNorm2 w (fun i => (z i : ℚ)) ^ w.mult = intSupNorm z := fun w => by
     rw [rat_infinite_place_mult, pow_one, rat_infinite_norm_intCast]
-  unfold relativeLogHeight2
+  unfold relativeMultiplicativeHeight
   rw [finprod_congr fun v => rat_finite_norm_of_coord_one v z i₀ h1, finprod_one, mul_one,
     Finset.prod_congr rfl fun w _ => hw w, Finset.prod_const, Finset.card_univ,
     card_rat_infinite_places, pow_one]
 
 theorem rat_affine_height_of_coord_one {n : ℕ} (z : Fin n → ℤ) (i₀ : Fin n) (h1 : z i₀ = 1) :
-    affineHeight2 (fun i => (z i : ℚ)) = Real.log (intSupNorm z) := by
-  unfold affineHeight2
+    absoluteLogProjectiveHeight (fun i => (z i : ℚ)) = Real.log (intSupNorm z) := by
+  unfold absoluteLogProjectiveHeight
   rw [rat_relative_height_of_coord_one z i₀ h1, Module.finrank_self, Nat.cast_one, div_one]
 
 theorem sup_norm_eq_of_attained_bound {n : ℕ} (z : Fin n → ℤ) (M : ℝ) (j : Fin n) (hj : |(z j : ℝ)| = M)
@@ -170,8 +170,8 @@ theorem sup_norm_zero_sum_triple (N : ℕ) : intSupNorm (zeroSumTriple N) = (N :
 theorem large_height_with_zero_height_normal (t : ℕ) (B : ℝ) :
     ∃ x : Fin 3 → ℚ, x ≠ 0 ∧
       lhs ratCoordinateForms (∅ : Finset (FinitePlace ℚ)) (fun _ => id) (fun _ => id) x ≤
-        relativeLogHeight2 x ^ (-(((3 : ℕ) : ℝ) + 1 / ((t : ℝ) + 1))) ∧
-      B < affineHeight2 x ∧ ∃ y : Fin 3 → ℚ, y ≠ 0 ∧ y ⬝ᵥ x = 0 ∧ affineHeight2 y = 0 := by
+        relativeMultiplicativeHeight x ^ (-(((3 : ℕ) : ℝ) + 1 / ((t : ℝ) + 1))) ∧
+      B < absoluteLogProjectiveHeight x ∧ ∃ y : Fin 3 → ℚ, y ≠ 0 ∧ y ⬝ᵥ x = 0 ∧ absoluteLogProjectiveHeight y = 0 := by
   obtain ⟨N, hN, hB⟩ := exists_nat_log_gt B
   refine ⟨fun i => (coordinatePlaneVector N i : ℚ), ?_, ?_, ?_, fun i => (lastUnitVector i : ℚ), ?_, ?_, ?_⟩
   · intro h
@@ -192,10 +192,10 @@ theorem rat_frame_large_solution_example (t A : ℕ) :
       PlacewiseLinearIndependent ratCoordinateForms (∅ : Finset (FinitePlace ℚ)) (fun _ => id) (fun _ => id) ∧
       ∃ x : Fin 3 → ℚ, x ≠ 0 ∧
         lhs ratCoordinateForms (∅ : Finset (FinitePlace ℚ)) (fun _ => id) (fun _ => id) x ≤
-          relativeLogHeight2 x ^ (-(((3 : ℕ) : ℝ) + 1 / ((t : ℝ) + 1))) ∧
-        (A : ℝ) * subspaceHeightParameter ratCoordinateForms (∅ : Finset (FinitePlace ℚ)) < affineHeight2 x ∧
+          relativeMultiplicativeHeight x ^ (-(((3 : ℕ) : ℝ) + 1 / ((t : ℝ) + 1))) ∧
+        (A : ℝ) * subspaceHeightParameter ratCoordinateForms (∅ : Finset (FinitePlace ℚ)) < absoluteLogProjectiveHeight x ∧
         ∃ y : Fin 3 → ℚ, y ≠ 0 ∧ y ⬝ᵥ x = 0 ∧
-          affineHeight2 y ≤ A * subspaceHeightParameter ratCoordinateForms (∅ : Finset (FinitePlace ℚ)) := by
+          absoluteLogProjectiveHeight y ≤ A * subspaceHeightParameter ratCoordinateForms (∅ : Finset (FinitePlace ℚ)) := by
   obtain ⟨x, hx, hl, hB, y, hy, hxy, hy0⟩ :=
     large_height_with_zero_height_normal t ((A : ℝ) * subspaceHeightParameter ratCoordinateForms (∅ : Finset (FinitePlace ℚ)))
   refine ⟨Module.finrank_self ℚ, rat_coordinate_forms_frames, x, hx, hl, hB, y, hy, hxy, ?_⟩
@@ -252,7 +252,7 @@ theorem zero_sum_triple_no_vanishing_subsum (N : ℕ) (hN : 1 ≤ N) :
        linarith)
 
 theorem exists_large_nondegenerate_zero_sum (B : ℝ) :
-    ∃ x : Fin 3 → ℚ, ∑ i, x i = 0 ∧ NoVanishingSubsum (n := 2) x ∧ B < affineHeight2 x := by
+    ∃ x : Fin 3 → ℚ, ∑ i, x i = 0 ∧ NoVanishingSubsum (n := 2) x ∧ B < absoluteLogProjectiveHeight x := by
   obtain ⟨N, hN, hB⟩ := exists_nat_log_gt B
   refine ⟨fun i => (zeroSumTriple N i : ℚ), zero_sum_triple_sum N,
     zero_sum_triple_no_vanishing_subsum N hN, ?_⟩
@@ -292,13 +292,13 @@ theorem exists_primitive_integer_rescaling {n : ℕ} (y : Fin n → ℚ) (hy : y
   linear_combination -h1
 
 private theorem relativeLogHeight_eq_mulHeight4 {K : Type} [Field K] [NumberField K] {n : ℕ} (x : Fin n → K)
-    (hx : x ≠ 0) : relativeLogHeight2 x = Height.mulHeight x := by
+    (hx : x ≠ 0) : relativeMultiplicativeHeight x = Height.mulHeight x := by
   rw [NumberField.mulHeight_eq hx]
   rfl
 
 theorem height_primitive_integer_rescaling {n : ℕ} [Nonempty (Fin n)] (c : ℚ) (z : Fin n → ℤ) (hc : c ≠ 0)
     (hz : Finset.univ.gcd z = 1) :
-    affineHeight2 (c • fun i => (z i : ℚ)) = Real.log (((⨆ i, |z i| : ℤ)) : ℝ) := by
+    absoluteLogProjectiveHeight (c • fun i => (z i : ℚ)) = Real.log (((⨆ i, |z i| : ℤ)) : ℝ) := by
   have hZero : (fun i => (z i : ℚ)) ≠ 0 := by
     intro h
     apply one_ne_zero (α := ℤ)
@@ -306,7 +306,7 @@ theorem height_primitive_integer_rescaling {n : ℕ} [Nonempty (Fin n)] (c : ℚ
     refine Finset.gcd_eq_zero_iff.mpr fun i _ => ?_
     have := congrFun h i
     simpa using this
-  unfold affineHeight2
+  unfold absoluteLogProjectiveHeight
   rw [relativeLogHeight_eq_mulHeight4 _ (smul_ne_zero hc hZero), Height.mulHeight_smul_eq_mulHeight _ hc,
     Module.finrank_self, Nat.cast_one, div_one,
     show (fun i => (z i : ℚ)) = Int.cast ∘ z from rfl, Rat.mulHeight_eq_max_abs_of_gcd_eq_one hz]
@@ -328,7 +328,7 @@ theorem small_quadratic_relation_trivial (N : ℕ) (hN : 1 ≤ N) (a b c : ℤ) 
   exact (mul_eq_zero.mp h3).resolve_right hNBound
 
 theorem quadratic_triple_normal_height_ge (N : ℕ) (hN : 1 ≤ N) (y : Fin 3 → ℚ) (hy : y ≠ 0)
-    (hyx : y ⬝ᵥ (fun i => (quadraticPowerTriple N i : ℚ)) = 0) : Real.log N ≤ affineHeight2 y := by
+    (hyx : y ⬝ᵥ (fun i => (quadraticPowerTriple N i : ℚ)) = 0) : Real.log N ≤ absoluteLogProjectiveHeight y := by
   obtain ⟨c, z, hc, hz, hyz⟩ := exists_primitive_integer_rescaling y hy
   subst hyz
   rw [height_primitive_integer_rescaling c z hc hz]
@@ -378,8 +378,8 @@ theorem rat_coordinate_height_factor_one : hhNonneg2 ratCoordinateForms = 1 := b
 
 theorem large_vector_avoiding_small_normals (A : ℕ) :
     ∃ x : Fin 3 → ℚ, x ≠ 0 ∧
-      (∀ y : Fin 3 → ℚ, y ≠ 0 → affineHeight2 y ≤ A * hhNonneg2 ratCoordinateForms → y ⬝ᵥ x ≠ 0) ∧
-      (A : ℝ) * hhNonneg2 ratCoordinateForms < affineHeight2 x := by
+      (∀ y : Fin 3 → ℚ, y ≠ 0 → absoluteLogProjectiveHeight y ≤ A * hhNonneg2 ratCoordinateForms → y ⬝ᵥ x ≠ 0) ∧
+      (A : ℝ) * hhNonneg2 ratCoordinateForms < absoluteLogProjectiveHeight x := by
   obtain ⟨N, hN, hB⟩ := exists_nat_log_gt ((A : ℝ) * hhNonneg2 ratCoordinateForms)
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
   refine ⟨fun i => (quadraticPowerTriple N i : ℚ), ?_, ?_, ?_⟩

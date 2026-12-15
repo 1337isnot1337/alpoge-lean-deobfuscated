@@ -22,13 +22,13 @@ universe u
 
 theorem PlaceEmbedding.exists_continuous_lub_map {M : FiniteRankModel.{0} ℚ} {T : Closed2} (b : PlaceEmbedding M T) (hm : M.mass2 = 1) :
     ∃ lubMap : M.F → T.X, Continuous lubMap ∧ ∀ y : M.F, (Set.range y.step).Finite →
-      IsLUB (Set.range fun β : ℝ => T.scale2 (-β) (b.transferMap (y.step β))) (lubMap y).pt.1 :=
-  T.exists_continuous_lub_map (𝔏 := M.Sub Unit) hm b.transferMap (fun S => (b.pure S).1) fun S => (b.pure S).2
+      IsLUB (Set.range fun β : ℝ => T.scale2 (-β) (b.placeImage (y.step β))) (lubMap y).pt.1 :=
+  T.exists_continuous_lub_map (𝔏 := M.Sub Unit) hm b.placeImage (fun S => (b.pure S).1) fun S => (b.pure S).2
 
 def PlaceEmbedding.stageFactor {M : FiniteRankModel.{0} ℚ} {T : Closed2} (b : PlaceEmbedding M T) (hm : M.mass2 = 1) : IndexSet (M.Sub Unit) where
   T := T
   mass_eq_one := hm
-  transferMap := b.transferMap
+  placeImage := b.placeImage
   pure S := (b.pure S).1
   valFrobenius S := (b.pure S).2
   B := Set.univ
@@ -49,7 +49,7 @@ theorem Full2.nonempty_cone_input (Z : Full2) : Nonempty ArithmeticModel := by
     pl := fun ℓ => (D ℓ).placeEmbedding.stageFactor Z.rep.mass
     shiftEq := fun _ => rfl
     shiftOverlap := fun ℓ => (D ℓ).place_tree_compatible ℓ.2
-    transferMap := fun ℓ => (D ℓ).placeEmbedding.transferMap
+    placeImage := fun ℓ => (D ℓ).placeEmbedding.placeImage
     embeddingEq := fun _ _ => rfl
     pure2 := fun ℓ => (D ℓ).placeEmbedding.pure
     blockSum3 := fun ℓ => (D ℓ).placeEmbedding.blockSum

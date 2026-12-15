@@ -26,13 +26,13 @@ namespace ArithBounds.SubspaceTheorem2.AuxiliaryPolynomial
 open ArithmeticCore ArithmeticCore.Roth2 ArithmeticCore.Roth2.Subspace2
 open PrimeBounds E E.TowerArith
 
-theorem imported_kappa28_estimate : IntegralSolutionExistence importedKappa28 :=
+theorem integral_solution_at_aux_threshold : IntegralSolutionExistence importedKappa28 :=
   assemble_auxiliary_estimate2 _ _ _ infinite_place_data_exists
     (finite_place_data_of_ideal_spec (local_to_global_membership_bound exists_integer_close_at_all_places norm_and_place_log_bounds))
     (minor_pair_data_of_auxiliary_bounds cofactor_eq_nonzero_smul_orthogonal exists_pair_controlling_affine_height two_term_gcd_reduction) initial_stage_estimate_bounds
         positive_stage_estimate_bounds norm_and_place_log_bounds
 
-theorem algebraic_step_of_aux_and_split (aux : ExactWeightPolynomialExistence) (hWittFactorization : WittSubstitutionFactorization) : AuxiliaryNullMembership :=
+theorem null_membership_of_aux_and_witt_split (aux : ExactWeightPolynomialExistence) (hWittFactorization : WittSubstitutionFactorization) : AuxiliaryNullMembership :=
   auxiliary_null_membership_of_bounds (binary_form_reduction_assembly aux hWittFactorization matrix_derivative_slot_weight_bound bounded_binary_minor_certificate
       lifted_relation_membership
     weighted_evaluation_reduction reduction_of_chart_and_refinement) product_null_space_closure
@@ -45,7 +45,7 @@ def orthogonalHeightThreshold : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ :=
 theorem orthogonal_height_of_null_membership (alg : AuxiliaryNullMembership) : OrthogonalHeightBoundWith orthogonalHeightThreshold := by
   refine reduction_via_place_log_norms _ (reduction_via_row_and_exponent_cases _
       (bounded_weight_height_of_prime_bounds (fun N q d t u hN hd => ?_)
-    bound_of_prime_selection_five_mul_sq auxiliary_presentation_bounds log_discr_bounds imported_kappa28_estimate alg))
+    bound_of_prime_selection_five_mul_sq auxiliary_presentation_bounds log_discr_bounds integral_solution_at_aux_threshold alg))
   obtain ⟨hL, hR, hs, hm, -⟩ := auxiliary_presentation_bounds N q d t u hN hd
   have bound := growth_mul_transfer_bound_le_two_pow (N := N) (q := q) (d := d) (t := t) (u := u) (by omega)
   have card : Fintype.card (PresentationEquation N q d) < Fintype.card (PresentationVariable N q d) := by
@@ -86,9 +86,9 @@ theorem combined_kappa_below_level_fourteen {N q d t u y : ℕ} (hN : 1 ≤ N) (
       (((c 6).mul (hd.pow 2)).mul
     (hN'.pow 2))).add (ht.of_le_value (by omega))).add ((((c 8).mul hN').mul hr).mul ht)) (by decide)
 
-theorem assembled_bound_le_single_bound {n R d t : ℕ} (hn : 2 ≤ n) : kappaBound3 orthogonalHeightThreshold importedKappa34
-    (importedKappa33 importedKappa32)
-    (importedKappa35 importedKappa34) (fun _ _ d => d) importedKappa36 n R d t ≤ subspaceHeightThresholdFactor n R d t := by
+theorem assembled_bound_le_single_bound {n R d t : ℕ} (hn : 2 ≤ n) : assembledSubspaceThreshold orthogonalHeightThreshold secondMinkowskiConstant
+    (reducedBasisConstant integralApproximationDegreeFactor)
+    (wedgeRigidityConstant secondMinkowskiConstant) (fun _ _ d => d) integralPointScalingConstant n R d t ≤ subspaceHeightThresholdFactor n R d t := by
   obtain ⟨W, hW⟩ : ∃ W, W = (d + 1) ^ 7 * (t + 1) ^ 6 * (Nat.log 2 ((d + 1) * (t + 1)) + 1) ^ 7 :=
       ⟨_, rfl⟩
   obtain ⟨G, hG⟩ : ∃ G, G = (16 * (n + R + 1)) ^ (3 * n + 38) * W := ⟨_, rfl⟩
@@ -132,7 +132,7 @@ theorem assembled_bound_le_single_bound {n R d t : ℕ} (hn : 2 ≤ n) : kappaBo
   have hF := imported_below_zero_of_pow_le (y := y) ((Nat.factorial_le_pow n).trans (pow n)) (by omega)
   have hS := ((hn'.pow 2).mul (ht.add (c 1))).of_le_value (Nat.sub_le _ 1)
   have hX := (hn'.mul (show TowerBelow 0 y 14 _ from le_rfl)).of_le_value sum
-  have hM : TowerBelow 0 y 12 (importedKappa34 n R d) := TowerBelow.mono
+  have hM : TowerBelow 0 y 12 (secondMinkowskiConstant n R d) := TowerBelow.mono
     ((c 6).mul ((((hn'.add (c 1)).pow 2).mul ((hd.add (c 1)).pow 2)).mul ((hq.add hd).add (c 2))))
         (by decide)
   have hΓ := TowerBelow.mono (c' := 30)
@@ -157,9 +157,9 @@ theorem assembled_bound_le_single_bound {n R d t : ℕ} (hn : 2 ≤ n) : kappaBo
 
 theorem subspace_statement_of_aux_and_split (aux : ExactWeightPolynomialExistence) (hWittFactorization : WittSubstitutionFactorization) : ExplicitSplitSubspaceGap :=
   fun n R d t hn K _ _ hd L T infiniteRowIndex finiteRowIndex hF x hx h₁ h₂ =>
-    subspace_theorem_of_inputs (orthogonal_height_of_null_membership (algebraic_step_of_aux_and_split aux hWittFactorization)) wedge_height_bound_assembly
+    subspace_theorem_of_inputs (orthogonal_height_of_null_membership (null_membership_of_aux_and_witt_split aux hWittFactorization)) wedge_height_bound_assembly
         exceptional_subspace_of_minima_gap
-    exists_successive_minima_family minkowski_second_bound reduced_basis_bound compound_matrix_action_laws det_le_factorial_weighted_bound det_le_prod_row_bounds_ultrametric exists_complementary_wedge_system importedKappa_spec
+    exists_successive_minima_family minkowski_second_bound reduced_basis_bound compound_matrix_action_laws det_le_factorial_weighted_bound det_le_prod_row_bounds_ultrametric exists_complementary_wedge_system large_gap_forces_rigid_wedge
     subspace_height_le_list_height_bound exists_annihilator_height_le denominator_bound_by_field_degree
         integral_scaling_bound_kappa36 height_and_frame_norm_properties
     n R d t hn K hd L T infiniteRowIndex finiteRowIndex hF x hx h₁ (lt_of_le_of_lt

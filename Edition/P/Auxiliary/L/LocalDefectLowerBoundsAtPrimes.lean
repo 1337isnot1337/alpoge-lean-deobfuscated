@@ -49,7 +49,7 @@ def localShiftPoint (q : ℕ) (y : A.M.F) (R₀ j : ℕ) : (A.pl ℓ).T.toSubmod
 theorem localShiftPoint_mem (q j : ℕ) : localShiftPoint ℓ q y R₀ j ∈ (A.pl ℓ).T.L Unit := shift_mem_lattice _ ((A.pl ℓ).lubMap _).pt.2
 
 theorem heightAt_localShiftPoint (q j : ℕ) (S : A.M.Sub Unit) :
-    (A.pl ℓ).T.heightAt (A.transferMap ℓ S) (localShiftPoint ℓ q y R₀ j) - (A.pl ℓ).T.toMeasuredLattice.volume3 (localShiftPoint ℓ q y R₀ j) =
+    (A.pl ℓ).T.heightAt (A.placeImage ℓ S) (localShiftPoint ℓ q y R₀ j) - (A.pl ℓ).T.toMeasuredLattice.volume3 (localShiftPoint ℓ q y R₀ j) =
       A.localHeight ℓ S ((A.pl ℓ).nu2 ((q : ℝ≥0) • y)) + q * ((1 - FiniteRankModel.size2 S) * (R₀ - j - y.mean2)) := by
   have hν := ((A.pl ℓ).nu2 ((q : ℝ≥0) • y)).pt.2
   have e : localShiftPoint ℓ q y R₀ j = (A.pl ℓ).T.scale2 (-(-(q * (R₀ - j - y.mean2)))) ((A.pl ℓ).nu2 ((q : ℝ≥0) • y)).pt.1 := by
@@ -63,7 +63,7 @@ theorem heightAt_localShiftPoint (q j : ℕ) (S : A.M.Sub Unit) :
   ring
 
 theorem scaled_step_le_localShiftPoint (hy : A.isFiniteBasic y) (hu : u ≠ 0) (hℓ : ((ℓ : ℕ) : ℤ) ∣ u) {i j : ℕ} {w : ℤ} (hw : u ^ (i - j) ∣ w) :
-    (A.transferMap ℓ (y.step (R₀ - i))).map (w • (1 : Matrix Unit Unit ℤ)) ≤ localShiftPoint ℓ (padicValInt ℓ u) y R₀ j := by
+    (A.placeImage ℓ (y.step (R₀ - i))).map (w • (1 : Matrix Unit Unit ℤ)) ≤ localShiftPoint ℓ (padicValInt ℓ u) y R₀ j := by
   have : Fact (ℓ : ℕ).Prime := ⟨ℓ.2⟩
   set q := padicValInt ℓ u with hq
   have hq₀ : (q : ℝ≥0) ≠ 0 := Nat.cast_ne_zero.2 fun h => by
@@ -86,17 +86,17 @@ theorem scaled_step_le_localShiftPoint (hy : A.isFiniteBasic y) (hu : u ≠ 0) (
   rw [← shift_add5 _ _ hC, A.shiftOverlap ℓ _ hC _ (pow_ne_zero _ hu), val]
   exact shift_antitone h₂ hC
 
-theorem mem_frobeniusLift_component {ι : Type} [Fintype ι] {U : ι → A.M.Sub Unit} {x} (hx : x ∈ (A.transferMap ℓ (LocalModels.productSub U)).1) (j : ι) :
-    (fun _ : Unit => x j) ∈ (A.transferMap ℓ (U j)).1 := by
+theorem mem_frobeniusLift_component {ι : Type} [Fintype ι] {U : ι → A.M.Sub Unit} {x} (hx : x ∈ (A.placeImage ℓ (LocalModels.productSub U)).1) (j : ι) :
+    (fun _ : Unit => x j) ∈ (A.placeImage ℓ (U j)).1 := by
   rw [lift_sigmaTensor] at hx
   exact mem_comap_coordinateMatrix.1 (mem_finset_inf.1 hx j (Finset.mem_univ j))
 
 theorem frobeniusLift_nodeIndex_eq_map {g : Matrix (Fin 2) (Fin 2) ℤ} (hg : g.det = 1) :
-    A.transferMap ℓ (branchSpace (intMatrixCast ℚ g) y R₀ e) = (A.transferMap ℓ (scalar_descends y R₀ e)).map (LocalModels.symPowMatrix g e) := by
+    A.placeImage ℓ (branchSpace (intMatrixCast ℚ g) y R₀ e) = (A.placeImage ℓ (scalar_descends y R₀ e)).map (LocalModels.symPowMatrix g e) := by
   have split : LocalModels.symPowMatrix g.adjugate e * LocalModels.symPowMatrix g e = 1 := by
     rw [← LocalModels.symPowMatrix_mul, mul_adjugate, hg, one_smul, LocalModels.symPowMatrix_one]
   rw [← lift_map_of_left_inverse ℓ split, branchSpace]
-  exact congrArg (fun t => A.transferMap ℓ (SubmoduleModel.Sub.map t _)) (LocalModels.map_symPowMatrix (Int.castRingHom ℚ) g e).symm
+  exact congrArg (fun t => A.placeImage ℓ (SubmoduleModel.Sub.map t _)) (LocalModels.map_symPowMatrix (Int.castRingHom ℚ) g e).symm
 
 variable (d : DegreeTheory A) {Γ : A.M.Sub (Fin e)} {g : Matrix (Fin 2) (Fin 2) ℤ} {r : Matrix (Fin (2 * R₁)) (Fin e) ℤ}
 include d
@@ -110,18 +110,18 @@ theorem local_defect_lower_bound (hΓ : A.Generated Γ) (hy : A.isFiniteBasic y)
       A.localDefect ℓ (fromCols r (1 : Matrix (Fin (2 * R₁)) (Fin (2 * R₁)) ℤ)) (blockSum2 Γ (LocalModels.jetStepSpace z R₁)) := by
   have fin := extendedLocalDefect_ne_top ℓ (d.summable (fromCols r (1 : Matrix (Fin (2 * R₁)) (Fin (2 * R₁)) ℤ)) _
     (generated_direct_sum hΓ (generated_sigma_tensor fun j : Fin (2 * R₁) => hz.2 (R₁ - j))))
-  have image : (A.transferMap ℓ Γ).map r ≤ (A.transferMap ℓ (scalar_descends y R₀ e)).map (r * LocalModels.symPowMatrix g e) := by
+  have image : (A.placeImage ℓ Γ).map r ≤ (A.placeImage ℓ (scalar_descends y R₀ e)).map (r * LocalModels.symPowMatrix g e) := by
     rw [← SubmoduleModel.Sub.map_map2, ← frobeniusLift_nodeIndex_eq_map ℓ hg]
-    exact map_mono2 r ((A.transferMap ℓ).mono le)
+    exact map_mono2 r ((A.placeImage ℓ).mono le)
   have coords := (A.pl ℓ).T.sum_rel_le_rel_pow (A.pl ℓ).T.o
-    (fun j : Fin (2 * R₁) => localShiftPoint ℓ (padicValInt ℓ u) y R₀ j ⊔ A.transferMap ℓ (z.step (R₁ - j)))
-    (X := (A.transferMap ℓ Γ).map r ⊔ A.transferMap ℓ (LocalModels.jetStepSpace z R₁)) fun x hx j => by
+    (fun j : Fin (2 * R₁) => localShiftPoint ℓ (padicValInt ℓ u) y R₀ j ⊔ A.placeImage ℓ (z.step (R₁ - j)))
+    (X := (A.placeImage ℓ Γ).map r ⊔ A.placeImage ℓ (LocalModels.jetStepSpace z R₁)) fun x hx j => by
       obtain ⟨f, hf, s, hs, rfl⟩ := mem_sup2.1 hx
       obtain ⟨c, hc, rfl⟩ := image hf
       exact mem_sup2.2 ⟨_, arithmeticAction_mem_of_terms j (mem_frobeniusLift_component ℓ hc) fun i => scaled_step_le_localShiftPoint ℓ hy hu hℓ (dvd j i), _,
         mem_frobeniusLift_component ℓ hs j, rfl⟩
   have tau : A.localMapDefect ℓ (fromCols r (1 : Matrix (Fin (2 * R₁)) (Fin (2 * R₁)) ℤ)) (blockSum2 Γ (LocalModels.jetStepSpace z R₁)) =
-      (A.pl ℓ).T.rel ((A.pl ℓ).T.o.pow _) ((A.transferMap ℓ Γ).map r ⊔ A.transferMap ℓ (LocalModels.jetStepSpace z R₁)) := by
+      (A.pl ℓ).T.rel ((A.pl ℓ).T.o.pow _) ((A.placeImage ℓ Γ).map r ⊔ A.placeImage ℓ (LocalModels.jetStepSpace z R₁)) := by
     rw [localMapDefect, show SubmoduleModel.Sub.map _ _ = _ from top, lift_top2, A.blockSum3, map_blockSum_fromCols, SubmoduleModel.Sub.map_one2]
   rw [← tau] at coords
   rw [local_b_eq_sum_height ℓ hR _ ((A.pl ℓ).center_properties _ y).2.1, sum_Ioc_eq_sum_fin R₁ fun a => A.localHeight ℓ (z.step a) _, Finset.mul_sum,

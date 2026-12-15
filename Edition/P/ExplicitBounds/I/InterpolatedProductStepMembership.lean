@@ -76,7 +76,7 @@ end Factors
 
 private theorem frobenius_mem_weightAtMost_of_totalDegree {ι : Type} {p : ℕ}
     [Fact p.Prime] {dep : ι → ℕ} (h0 : ∀ l, 1 ≤ dep l) {K : Type} [Field K]
-    (f : MvPolynomial ι K) {N : ℕ} (hf : f.totalDegree ≤ N) : transferMap p dep K f ∈ weightAtMost p dep K 1 N := by
+    (f : MvPolynomial ι K) {N : ℕ} (hf : f.totalDegree ≤ N) : wittFrobeniusSubstitution p dep K f ∈ weightAtMost p dep K 1 N := by
   rw [f.as_sum, map_sum]
   refine Submodule.sum_mem _ fun a ha ↦
     mem_weight_at_most_of_le (frobeniusLift_mem_weightAtMost2 h0 (isHomogeneous_monomial _ rfl)) ?_
@@ -110,13 +110,13 @@ theorem interpolatedProduct_succ_mem (s l m κ d r k : ℕ) (hd : 1 ≤ d) (hr :
     (hk : ArithmeticCore.HeightElimination.requiredDegree d r s l m κ ≤ k) (p : ℕ) [Fact p.Prime] (hp : k < p)
     (h : MvPolynomial (Fin 2) (PrimeFieldClosure p)) (δ : ℕ) (h0 : h ≠ 0) (hh : h.IsHomogeneous δ)
     (hδ : δ ≤ κ) (j : ℕ) (hj : j < d) :
-    transferMap p (uniformDepthProd d r m) _ (interpolatedProduct (PrimeFieldClosure p) d r h κ δ (j + 1)) ∈
+    wittFrobeniusSubstitution p (uniformDepthProd d r m) _ (interpolatedProduct (PrimeFieldClosure p) d r h κ δ (j + 1)) ∈
       (Submodule.span (PrimeFieldClosure p)
-          {(∏ i, transferMap p (uniformDepthProd d r m) _ (X (ArithmeticCore.HeightElimination.AuxVar2.c, i))) ^ ArithmeticCore.HeightElimination.degreeStepFactor d κ (j +
+          {(∏ i, wittFrobeniusSubstitution p (uniformDepthProd d r m) _ (X (ArithmeticCore.HeightElimination.AuxVar2.c, i))) ^ ArithmeticCore.HeightElimination.degreeStepFactor d κ (j +
               1)} ⊔
               relationSubspaceProd p (PrimeFieldClosure p) d r m k ⊔
         Submodule.span (PrimeFieldClosure p)
-          {transferMap p (uniformDepthProd d r m) _ (interpolatedProduct (PrimeFieldClosure p) d r h κ δ j)}) *
+          {wittFrobeniusSubstitution p (uniformDepthProd d r m) _ (interpolatedProduct (PrimeFieldClosure p) d r h κ δ j)}) *
       weightAtMost p (uniformDepthProd d r m) _ 1 ((ArithmeticCore.HeightElimination.requiredDegree d r s l m κ / 2 : ℕ) : ℝ) := by
   have hB := step_degree_le_half_bound hd hr s l m κ hj
   obtain ⟨hAuxLeft, hAuxRight⟩ := interpolatedProduct_eq_mul_erase (r := r) h κ δ hj
@@ -140,7 +140,7 @@ theorem interpolatedProduct_succ_mem (s l m κ d r k : ℕ) (hd : 1 ≤ d) (hr :
     rw [hAuxRight, hAuxLeft, hm, hE, ← hXPowMulEqProd]
     ring
   have hOneLeK : 1 ≤ k := by have := (encode_dominates_parameters s l m κ d r hd hr).1; omega
-  have hrel (t : Fin 7) : transferMap p (uniformDepthProd d r m) _ (relationCopy (PrimeFieldClosure p) d r t i₀) ∈
+  have hrel (t : Fin 7) : wittFrobeniusSubstitution p (uniformDepthProd d r m) _ (relationCopy (PrimeFieldClosure p) d r t i₀) ∈
       relationSubspaceProd p (PrimeFieldClosure p) d r m k := by
     have := relationSubspace_map_le p d r m k i₀
       (Submodule.mem_map_of_mem (frobenius_rel_mem_relationSubspace p r m k t hOneLeK))
@@ -165,7 +165,7 @@ theorem interpolatedProduct_succ_mem (s l m κ d r k : ℕ) (hd : 1 ≤ d) (hr :
     (Nat.mul_le_mul_left _ (prod_X_totalDegree_le _ _))
   have hD (y : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r × Fin d) (PrimeFieldClosure p)) (hy : y.totalDegree ≤ ArithmeticCore.HeightElimination.requiredDegree d
       r s l m κ / 2) :
-      transferMap p (uniformDepthProd d r m) _ y ∈
+      wittFrobeniusSubstitution p (uniformDepthProd d r m) _ y ∈
         weightAtMost p (uniformDepthProd d r m) _ 1 ((ArithmeticCore.HeightElimination.requiredDegree d r s l m κ / 2 : ℕ) : ℝ) :=
     frobenius_mem_weightAtMost_of_totalDegree (fun _ ↦ Nat.succ_pos m) y hy
   have hMulDegreeBound := totalDegree_mul R C

@@ -83,13 +83,13 @@ theorem sum_log_norms_nonneg {n : ℕ} {y : Fin n → K} (hy : y ≠ 0)
 
 theorem log_relative_height_eq_sum_log_norms {n : ℕ} (y : Fin n → K) (U : Finset (FinitePlace K))
     (hI : ∀ w, 0 < infiniteNorm2 w y) (hF : ∀ v, 0 < finiteNorm2 v y) (hU : ∀ v, v ∉ U → finiteNorm2 v y = 1) :
-    Real.log (relativeLogHeight2 y) = ∑ w : InfinitePlace K, (w.mult : ℝ) * Real.log (infiniteNorm2 w y) +
+    Real.log (relativeMultiplicativeHeight y) = ∑ w : InfinitePlace K, (w.mult : ℝ) * Real.log (infiniteNorm2 w y) +
       ∑ v ∈ U, Real.log (finiteNorm2 v y) := by
   have hsub : Function.mulSupport (fun v : FinitePlace K => finiteNorm2 v y) ⊆ (U : Set (FinitePlace K)) := by
     intro v hWitness
     by_contra h
     exact hWitness (hU v fun h' => h (Finset.mem_coe.mpr h'))
-  unfold relativeLogHeight2
+  unfold relativeMultiplicativeHeight
   rw [finprod_eq_prod_of_mulSupport_subset _ hsub]
   rw [Real.log_mul (Finset.prod_ne_zero_iff.mpr fun w _ => (pow_pos (hI w) _).ne')
     (Finset.prod_ne_zero_iff.mpr fun v _ => (hF v).ne'),
@@ -152,7 +152,7 @@ theorem sum_log_max_norms_le_list_height_mul {n q : ℕ} (hn : 1 ≤ n) (L : Fin
     intro j
     rw [← log_relative_height_eq_sum_log_norms (c j) U (fun w => lt_of_lt_of_le one_pos (hIc w j))
       (fun v => lt_of_lt_of_le one_pos (hFc v j)) (fun v hWitness => hFiniteNormOneOffU v hWitness j)]
-    have : formHeight2 (L j) = Real.log (relativeLogHeight2 (c j)) / d := rfl
+    have : formHeight2 (L j) = Real.log (relativeMultiplicativeHeight (c j)) / d := rfl
     rw [this]
     field_simp
   have hle : ∀ j, formHeight2 (L j) ≤ listHeight2 L := fun j => le_ciSup (Finite.bddAbove_range (fun r => formHeight2 (L r))) j

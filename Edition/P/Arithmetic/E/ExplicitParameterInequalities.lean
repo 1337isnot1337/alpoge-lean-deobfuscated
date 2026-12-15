@@ -60,7 +60,7 @@ def coordinateUpdateGramConstant (B growthBound2 : ℕ → ℕ) (boundFn2 : ℕ 
   boundFn2 a N d * (B (growthBound2 (ArithBounds.Curves2.curveSelectionDegreeBound a N d)) + (B (growthBound2 (ArithBounds.Curves2.curveSelectionDegreeBound a N d)) + 1) * growthBound2 (ArithBounds.Curves2.curveSelectionDegreeBound a N d) + 1)
 
 theorem coordinate_update_gram_bound_of_vanishing {B growthBound2 : ℕ → ℕ} {boundFn2 : ℕ → ℕ → ℕ → ℕ} (hB : uniformIntegerVanishing B) (hO : numberFieldVanishingReduction growthBound2)
-    (hF : ArithBounds.Curves2.LargeHeightReductionStatement boundFn2) (hA : ArithBounds.Curves2.SingleWittWitnessStatement) (hP : ArithBounds.Curves2.ProductWittWitnessStatement) : CoordinateUpdateGramBound (coordinateUpdateGramConstant B growthBound2 boundFn2) := by
+    (hF : ArithBounds.Curves2.LargeHeightReductionStatement boundFn2) (hA : ArithBounds.Curves2.SingleWittWitnessStatement) (hP : ArithBounds.Curves2.ProductWittWitnessStatement) : WeightedCurveHeightBoundFamily (coordinateUpdateGramConstant B growthBound2 boundFn2) := by
   intro a N d
   have h5 := five_le_selection_size a N d
   have hKBound := five_mul_degree_le_selection_size a N d

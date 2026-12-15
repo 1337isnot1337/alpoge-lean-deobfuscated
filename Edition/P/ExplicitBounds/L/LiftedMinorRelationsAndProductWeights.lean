@@ -108,7 +108,7 @@ theorem auxiliary_degree_and_weight_bounds {N q d t u : ℕ} (hN : 2 ≤ N) (hd 
 section WeightSection
 variable {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R : Type} [CommRing R]
 
-theorem frobenius_lift_C {K : Type} [Field K] {κ : Type} (dep : κ → ℕ) (c : K) : transferMap p dep K (C c) =
+theorem frobenius_lift_C {K : Type} [Field K] {κ : Type} (dep : κ → ℕ) (c : K) : wittFrobeniusSubstitution p dep K (C c) =
     C c := by
   rw [← algebraMap_eq, AlgHom.commutes, algebraMap_eq]
 
@@ -126,12 +126,12 @@ theorem lift_mem_relation_space_of_one_le_bound (hKey16 : LiftedRelationMembersh
     (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N)
     (i : Fin d)
     (hk : 1 ≤ complexityBound N q d t u) :
-    transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+    wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
             (C (M₀ : PrimeCoordinates.PrimeFieldClosure p) * signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p)
                 (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁ -
             X (PresentationVariable.g, i) * X (PresentationVariable.a, i)) ∈ relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1) (complexityBound N q d t u)
               (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1)) ∧
-    transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+    wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
             (C (M₀ : PrimeCoordinates.PrimeFieldClosure p) * (signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p)
                 (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₂ +
             C (shiftCoeff2 : PrimeCoordinates.PrimeFieldClosure p) * signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p)
@@ -153,23 +153,23 @@ variable {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R : Type} [CommRing R]
 theorem mem_relation_space_mul_weight_at_most (hN : 2 ≤ N) (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
     (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N)
     (i : Fin d)
-    (hr1 : transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+    (hr1 : wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
         (C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) * signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p)
             (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁ - X (PresentationVariable.g, i) * X (PresentationVariable.a, i)) ∈ relationSpace p
                 (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1) (complexityBound N q d t u)
           (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1)))
-    (hFrobMem : transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+    (hFrobMem : wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
         (C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) * (signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p)
             (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₂ + C (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) * signedMinorPoly
                 (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁) -
         X (PresentationVariable.g, i) * X (PresentationVariable.fifthSingleton, i)) ∈ relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1) (complexityBound N q d t u)
           (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1)))
     (h : MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)) {δ : ℕ} (hh : h.IsHomogeneous δ) :
-    transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.g, i)) ^ δ *
-            aeval ![transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.a, i)),
-                transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.fifthSingleton, i))]
+    wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.g, i)) ^ δ *
+            aeval ![wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.a, i)),
+                wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.fifthSingleton, i))]
                         (shearBinaryForm (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) h) -
-      C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) ^ δ * transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+      C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) ^ δ * wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
           (PrimeCoordinates.PrimeFieldClosure p) (aeval ![signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p)
               (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁,
                   signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₂] h) ∈
@@ -179,21 +179,21 @@ theorem mem_relation_space_mul_weight_at_most (hN : 2 ≤ N) (σ : Fin d → (R 
   classical
   rw [map_sub, map_mul, map_mul, frobenius_lift_C] at hr1
   rw [map_sub, map_mul, map_mul, map_add, map_mul, frobenius_lift_C, frobenius_lift_C] at hFrobMem
-  have hFrobeniusLift : transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+  have hFrobeniusLift : wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
       (aeval ![signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁,
           signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₂] h) =
-      aeval ![transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+      aeval ![wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
           (signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁),
-              transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+              wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
                       (signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₂)] h := by
     rw [← AlgHom.comp_apply, comp_aeval]
-    have e : (fun j => transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+    have e : (fun j => wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
         ((![signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁,
             signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₂] : Fin 2 →
                     MvPolynomial _ (PrimeCoordinates.PrimeFieldClosure p)) j)) =
-        ![transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+        ![wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
             (signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁),
-                transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+                wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
                         (signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₂)] := by
       funext j
       fin_cases j <;> rfl
@@ -205,7 +205,7 @@ theorem mem_relation_space_mul_weight_at_most (hN : 2 ≤ N) (σ : Fin d → (R 
   have hN2 : (2 : ℝ) ≤ (N : ℝ) + 1 := by
     have : (2 : ℝ) ≤ N := by exact_mod_cast hN
     linarith
-  have hX1 : ∀ l, transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X l) ∈ weightAtMost p
+  have hX1 : ∀ l, wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X l) ∈ weightAtMost p
       (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) 1 1 :=
           fun l => frobenius_lift_x_mem_weight_one2 (p := p) (K := (PrimeCoordinates.PrimeFieldClosure p)) (wittOrder N q t) l
   refine relax_mul_weight_bound _ (aeval_sub_aeval_mem_submodule_mul_weight (b := 0) (c := (N : ℝ) + 1) _ _ _
@@ -214,57 +214,57 @@ theorem mem_relation_space_mul_weight_at_most (hN : 2 ≤ N) (σ : Fin d → (R 
   · intro j
     fin_cases j
     · refine mem_mul_weight_of_nonneg _ le_rfl ?_
-      show transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.g, i)) * transferMap p
+      show wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.g, i)) * wittFrobeniusSubstitution p
           (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.a, i)) -
-        C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) * transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+        C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) * wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
             (PrimeCoordinates.PrimeFieldClosure p) (signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p)
                 (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁) ∈ _
-      have e : transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-          (X (PresentationVariable.g, i)) * transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+      have e : wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+          (X (PresentationVariable.g, i)) * wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
               (X (PresentationVariable.a, i)) -
-          C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) * transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+          C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) * wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
               (PrimeCoordinates.PrimeFieldClosure p) (signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p)
                   (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁) =
-          -(C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) * transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+          -(C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) * wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
               (PrimeCoordinates.PrimeFieldClosure p) (signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p)
-                  (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁) - transferMap p
+                  (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁) - wittFrobeniusSubstitution p
                   (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-                      (X (PresentationVariable.g, i)) * transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+                      (X (PresentationVariable.g, i)) * wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
                           (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.a, i))) := by
         ring
       rw [e]
       exact neg_mem hr1
     · refine mem_mul_weight_of_nonneg _ le_rfl ?_
-      show transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-          (X (PresentationVariable.g, i)) * (transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+      show wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+          (X (PresentationVariable.g, i)) * (wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
               (X (PresentationVariable.fifthSingleton, i)) -
-          algebraMap (PrimeCoordinates.PrimeFieldClosure p) _ (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) * transferMap p
+          algebraMap (PrimeCoordinates.PrimeFieldClosure p) _ (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) * wittFrobeniusSubstitution p
               (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.a, i))) -
-        C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) * transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+        C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) * wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
             (PrimeCoordinates.PrimeFieldClosure p) (signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p)
                 (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₂) ∈ _
-      have e : transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-          (X (PresentationVariable.g, i)) * (transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+      have e : wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+          (X (PresentationVariable.g, i)) * (wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
               (X (PresentationVariable.fifthSingleton, i)) -
-          algebraMap (PrimeCoordinates.PrimeFieldClosure p) _ (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) * transferMap p
+          algebraMap (PrimeCoordinates.PrimeFieldClosure p) _ (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) * wittFrobeniusSubstitution p
               (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.a, i))) -
-          C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) * transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+          C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) * wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
               (PrimeCoordinates.PrimeFieldClosure p) (signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p)
                   (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₂) =
-          -(C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) * (transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+          -(C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) * (wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
               (PrimeCoordinates.PrimeFieldClosure p) (signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p)
                   (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₂) + C
-                  (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) * transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+                  (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) * wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
                            (PrimeCoordinates.PrimeFieldClosure p) (signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p)
                                (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁)) -
-            transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-                    (X (PresentationVariable.g, i)) * transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+            wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+                    (X (PresentationVariable.g, i)) * wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
                         (X (PresentationVariable.fifthSingleton, i))) +
-          (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) • (C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) * transferMap p
+          (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) • (C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) * wittFrobeniusSubstitution p
                    (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
                        (signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁) -
-            transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-                    (X (PresentationVariable.g, i)) * transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+            wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+                    (X (PresentationVariable.g, i)) * wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
                         (X (PresentationVariable.a, i))) := by
         rw [Algebra.smul_def, algebraMap_eq]
         ring
@@ -272,24 +272,24 @@ theorem mem_relation_space_mul_weight_at_most (hN : 2 ≤ N) (σ : Fin d → (R 
       exact add_mem (neg_mem hFrobMem) (Submodule.smul_mem _ _ hr1)
   · intro j
     fin_cases j
-    · show transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.g, i)) * transferMap p
+    · show wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.g, i)) * wittFrobeniusSubstitution p
           (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.a, i)) ∈ _
       exact mem_weight_at_most_of_le2 (mul_mem_weightAtMost (hX1 _) (hX1 _)) (by linarith)
-    · show transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-          (X (PresentationVariable.g, i)) * (transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+    · show wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+          (X (PresentationVariable.g, i)) * (wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
               (X (PresentationVariable.fifthSingleton, i)) -
-          algebraMap (PrimeCoordinates.PrimeFieldClosure p) _ (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) * transferMap p
+          algebraMap (PrimeCoordinates.PrimeFieldClosure p) _ (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) * wittFrobeniusSubstitution p
               (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.a, i))) ∈ _
       rw [← Algebra.smul_def]
       exact mem_weight_at_most_of_le2 (mul_mem_weightAtMost (hX1 _) (sub_mem (hX1 _) (Submodule.smul_mem _ _ (hX1 _))))
           (by linarith)
   · intro j
     fin_cases j
-    · show C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) * transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+    · show C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) * wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
           (PrimeCoordinates.PrimeFieldClosure p) (signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁) ∈ _
       exact mem_weight_at_most_of_le2 (mul_mem_weightAtMost (constant_mem_weight_at_most le_rfl _) (frobenius_minor_mem_weight_at_most (wittOrder N q t) N _ j₁))
           (by linarith)
-    · show C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) * transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+    · show C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) * wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
           (PrimeCoordinates.PrimeFieldClosure p) (signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₂) ∈ _
       exact mem_weight_at_most_of_le2 (mul_mem_weightAtMost (constant_mem_weight_at_most le_rfl _) (frobenius_minor_mem_weight_at_most (wittOrder N q t) N _ j₂))
           (by linarith)
@@ -315,7 +315,7 @@ theorem inverse_witt_det_coeff_zero_ne_zero {p : ℕ} [Fact p.Prime] {N q d : �
 
 theorem frobenius_lift_aeval_fin_two {p : ℕ} [Fact p.Prime] {ι : Type} (dep : ι → ℕ) {K : Type} [Field K]
     (f : Fin 2 → MvPolynomial ι K) (h : MvPolynomial (Fin 2) K) :
-    transferMap p dep K (aeval f h) = aeval (fun j => transferMap p dep K (f j)) h := by
+    wittFrobeniusSubstitution p dep K (aeval f h) = aeval (fun j => wittFrobeniusSubstitution p dep K (f j)) h := by
   rw [← AlgHom.comp_apply, comp_aeval]
 
 theorem product_weight_at_most_max {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R : Type} [CommRing R]
@@ -325,8 +325,8 @@ theorem product_weight_at_most_max {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R
     (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (c : Fin d → Fin N → ℝ) (h' : ℝ) (hKeyLemma2 : LiftedRelationMembership)
     (hOneLeBound3 : 1 ≤ complexityBound N q d t u) (h : Fin d → MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)) (δ : Fin d → ℕ)
     (hhom : ∀ i, (h i).IsHomogeneous (δ i)) (hle : ∀ i, δ i ≤ stageIncrement N q d t) {δ₁ : ℝ}
-    (hProdMem6 : ∏ i, transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-        (X (PresentationVariable.energy, i)) ^ initialExponent N q d t * transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+    (hProdMem6 : ∏ i, wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+        (X (PresentationVariable.energy, i)) ^ initialExponent N q d t * wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
             (PrimeCoordinates.PrimeFieldClosure p) (aeval ![signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p)
                 (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁,
                     signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₂] (h i)) ∈
@@ -345,7 +345,7 @@ theorem product_weight_at_most_max {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R
             d * (initialExponent N q d t + stageIncrement N q d t))) := by
   classical
   have hIndexedBound := fun i => lift_mem_relation_space_of_one_le_bound hKeyLemma2 σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i hOneLeBound3
-  have hX1 : ∀ l, transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X l) ∈ weightAtMost p
+  have hX1 : ∀ l, wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X l) ∈ weightAtMost p
       (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) 1 1 :=
           fun l => frobenius_lift_x_mem_weight_one2 (p := p) (K := (PrimeCoordinates.PrimeFieldClosure p)) (wittOrder N q t) l
   have hDeltaBoundNonneg : (0 : ℝ) ≤ stageIncrement N q d t := Nat.cast_nonneg _
@@ -354,66 +354,66 @@ theorem product_weight_at_most_max {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R
     have : (2 : ℝ) ≤ N := by exact_mod_cast hN
     linarith
   have hDeltaCastLe : ∀ i, (δ i : ℝ) ≤ stageIncrement N q d t := fun i => by exact_mod_cast hle i
-  have hFrobeniusProdEq : liftedEnergyGProduct p N q d t = ∏ i, transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-      (X (PresentationVariable.energy, i)) ^ initialExponent N q d t * transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+  have hFrobeniusProdEq : liftedEnergyGProduct p N q d t = ∏ i, wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+      (X (PresentationVariable.energy, i)) ^ initialExponent N q d t * wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
           (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.g, i)) ^ stageIncrement N q d t := by
     simp only [liftedEnergyGProduct, map_prod, map_mul, map_pow]
   have hEvalFamilyEq : liftedBinaryFormProduct2 p N q d t (fun i => shearBinaryForm (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) (h i)) =
-      ∏ i, aeval (fun j => transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+      ∏ i, aeval (fun j => wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
           ((![X (PresentationVariable.a, i), X (PresentationVariable.fifthSingleton, i)] : Fin 2 → MvPolynomial _ (PrimeCoordinates.PrimeFieldClosure p)) j))
         (shearBinaryForm (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) (h i)) := by
     simp only [liftedBinaryFormProduct2, map_prod, frobenius_lift_aeval_fin_two]
-  have eA : ∀ i, (fun j => transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+  have eA : ∀ i, (fun j => wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
       ((![X (PresentationVariable.a, i), X (PresentationVariable.fifthSingleton, i)] : Fin 2 → MvPolynomial _ (PrimeCoordinates.PrimeFieldClosure p)) j)) =
-      ![transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.a, i)),
-          transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.fifthSingleton, i))] := by
+      ![wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.a, i)),
+          wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.fifthSingleton, i))] := by
     intro i; funext j; fin_cases j <;> rfl
   simp only [eA] at hEvalFamilyEq
   rw [hFrobeniusProdEq, hEvalFamilyEq, ← Finset.prod_mul_distrib]
-  have eT : ∀ i, transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-      (X (PresentationVariable.energy, i)) ^ initialExponent N q d t * transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+  have eT : ∀ i, wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+      (X (PresentationVariable.energy, i)) ^ initialExponent N q d t * wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
           (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.g, i)) ^ stageIncrement N q d t *
-      aeval ![transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.a, i)),
-          transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.fifthSingleton, i))]
+      aeval ![wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.a, i)),
+          wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.fifthSingleton, i))]
                   (shearBinaryForm (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) (h i)) =
-      (transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-          (X (PresentationVariable.energy, i)) ^ initialExponent N q d t * transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+      (wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+          (X (PresentationVariable.energy, i)) ^ initialExponent N q d t * wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
               (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.g, i)) ^ (stageIncrement N q d t - δ i)) *
-      (transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.g, i)) ^ δ i *
-        aeval ![transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.a, i)),
-            transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.fifthSingleton, i))]
+      (wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.g, i)) ^ δ i *
+        aeval ![wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.a, i)),
+            wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.fifthSingleton, i))]
                     (shearBinaryForm (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) (h i))) := by
     intro i
-    have e : transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+    have e : wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
         (X (PresentationVariable.g, i)) ^ stageIncrement N q d t =
-        transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-                (X (PresentationVariable.g, i)) ^ (stageIncrement N q d t - δ i) * transferMap p
+        wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+                (X (PresentationVariable.g, i)) ^ (stageIncrement N q d t - δ i) * wittFrobeniusSubstitution p
                 (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.g, i)) ^ δ i := by
       rw [← pow_add, Nat.sub_add_cancel (hle i)]
     rw [e]; ring
   rw [Finset.prod_congr rfl fun i _ => eT i, Finset.prod_mul_distrib]
   set α : Fin d → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1 :=
-      fun i => transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+      fun i => wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
           (X (PresentationVariable.g, i)) ^ δ i *
-    aeval ![transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.a, i)),
-        transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.fifthSingleton, i))]
+    aeval ![wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.a, i)),
+        wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.fifthSingleton, i))]
                 (shearBinaryForm (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) (h i)) with hα
   set β : Fin d → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1 :=
       fun i => C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) ^ δ i *
-    transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+    wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
             (aeval ![signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁,
                 signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₂] (h i)) with hβ
   set coordFamily : Fin d → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1 :=
-      fun i => transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+      fun i => wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
           (X (PresentationVariable.energy, i)) ^ initialExponent N q d t *
-    transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+    wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
             (X (PresentationVariable.g, i)) ^ (stageIncrement N q d t - δ i) with hP1
   have hAlphaWeightOne : ∀ i, α i ∈ weightAtMost p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) 1
       (((N : ℝ) + 1) * stageIncrement N q d t) := by
     intro i
     have h1 := aeval_mem_weight_of_total_degree_le (p := p) (ω := 1)
-        ![transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.a, i)),
-            transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.fifthSingleton, i))]
+        ![wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.a, i)),
+            wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.fifthSingleton, i))]
       zero_le_one (fun j => by fin_cases j <;> exact hX1 _)
           (shearBinaryForm (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) (h i))
       (shear_binary_form_homogeneous _ (hhom i)).totalDegree_le
@@ -423,15 +423,15 @@ theorem product_weight_at_most_max {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R
       (((N : ℝ) + 1) * stageIncrement N q d t) := by
     intro i
     have h1 := aeval_mem_weight_of_total_degree_le (p := p) (ω := 1)
-        (fun j => transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+        (fun j => wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
             ((![signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁,
                 signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₂] :
       Fin 2 → MvPolynomial _ (PrimeCoordinates.PrimeFieldClosure p)) j)) (Nat.cast_nonneg (N - 1)) (fun j => by
         fin_cases j
-        · show transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+        · show wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
               (signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁) ∈ _
           exact frobenius_minor_mem_weight_at_most (p := p) (K := (PrimeCoordinates.PrimeFieldClosure p)) (wittOrder N q t) N _ j₁
-        · show transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+        · show wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
               (signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₂) ∈ _
           exact frobenius_minor_mem_weight_at_most (p := p) (K := (PrimeCoordinates.PrimeFieldClosure p)) (wittOrder N q t) N _ j₂) (h i)
               (hhom i).totalDegree_le
@@ -462,18 +462,18 @@ theorem product_weight_at_most_max {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R
   rw [hSumConstFin] at hProdWeightOne
   rw [hSumConstFin] at hdiff
   have e2 : (∏ i, coordFamily i) * ∏ i, α i = (∏ i, coordFamily i) * (∏ i, α i - ∏ i, β i) +
-      (∏ i, (C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) ^ δ i * transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+      (∏ i, (C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) ^ δ i * wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
           (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.g, i)) ^ (stageIncrement N q d t - δ i))) *
-        ∏ i, transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+        ∏ i, wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
             (X (PresentationVariable.energy, i)) ^ initialExponent N q d t *
-          transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+          wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
                   (aeval ![signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁,
                       signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₂] (h i)) := by
-    have : (∏ i, coordFamily i) * ∏ i, β i = (∏ i, (C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) ^ δ i * transferMap p
+    have : (∏ i, coordFamily i) * ∏ i, β i = (∏ i, (C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) ^ δ i * wittFrobeniusSubstitution p
         (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
             (X (PresentationVariable.g, i)) ^ (stageIncrement N q d t - δ i))) *
-        ∏ i, transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-            (X (PresentationVariable.energy, i)) ^ initialExponent N q d t * transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
+        ∏ i, wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+            (X (PresentationVariable.energy, i)) ^ initialExponent N q d t * wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1)
                 (PrimeCoordinates.PrimeFieldClosure p) (aeval ![signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p)
                     (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁,
                         signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₂]
@@ -485,7 +485,7 @@ theorem product_weight_at_most_max {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R
   refine add_mem ?_ ?_
   · exact mem_submodule_mul_of_le le_sup_right (weight_at_most_mono4 (le_max_of_le_right (le_of_eq (by ring))))
       (mul_mem_submodule_mul_weight_left _ hProdWeightOne hdiff)
-  · have hQ : ∏ i, (C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) ^ δ i * transferMap p
+  · have hQ : ∏ i, (C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) ^ δ i * wittFrobeniusSubstitution p
         (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
             (X (PresentationVariable.g, i)) ^ (stageIncrement N q d t - δ i)) ∈
         weightAtMost p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) 1

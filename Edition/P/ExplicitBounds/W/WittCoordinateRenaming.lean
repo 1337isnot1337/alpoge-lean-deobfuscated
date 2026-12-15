@@ -149,12 +149,12 @@ theorem witt_reindex_derivative {e : σ → ι} (he : Function.Injective e) (I :
 
 omit [Fact p.Prime] in
 theorem witt_reindex_frobenius_lift (e : σ → ι) (h : MvPolynomial σ K) :
-    Construction6.renameWittVariables p K n e (transferMap p _ K h) = transferMap p _ K (rename e h) := by
+    Construction6.renameWittVariables p K n e (wittFrobeniusSubstitution p _ K h) = wittFrobeniusSubstitution p _ K (rename e h) := by
   rw [witt_reindex_eq_rename]
-  have key : (rename (renameWittCoord n e)).comp (transferMap p (fun _ : σ => n) K) =
-      (transferMap p (fun _ : ι => n) K).comp (rename e) := by
+  have key : (rename (renameWittCoord n e)).comp (wittFrobeniusSubstitution p (fun _ : σ => n) K) =
+      (wittFrobeniusSubstitution p (fun _ : ι => n) K).comp (rename e) := by
     refine algHom_ext fun s => ?_
-    simp only [AlgHom.comp_apply, transferMap, aeval_X, rename_X, map_pow, rename_witt_variables_coeff]
+    simp only [AlgHom.comp_apply, wittFrobeniusSubstitution, aeval_X, rename_X, map_pow, rename_witt_variables_coeff]
   exact DFunLike.congr_fun key h
 
 private theorem map_relation_space_le {κ κ' : Type} (e : σ → ι) (e' : κ → κ') (r : CoordinateFamily p κ

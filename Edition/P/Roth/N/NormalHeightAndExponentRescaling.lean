@@ -37,7 +37,7 @@ def IntegralNormalHeightBound (boundFn : ℕ → ℕ → ℕ → ℕ → ℕ →
     (∑ w : InfinitePlace F, ∑ i : Fin N, (w.mult : ℝ) * c w i) * J - finiteExponentExcessSum T a ≤
       -((d : ℝ) * J / ((t : ℝ) + 1)) →
     (boundFn N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →
-    ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) → affineHeight2 ξ ≤ J / ((u : ℝ) + 1)
+    ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) → absoluteLogProjectiveHeight ξ ≤ J / ((u : ℝ) + 1)
 
 def BoundedWeightNormalHeightBound (boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (N q d t u : ℕ), 2 ≤ N →
@@ -57,7 +57,7 @@ def BoundedWeightNormalHeightBound (boundFn : ℕ → ℕ → ℕ → ℕ → �
     (∑ w : InfinitePlace F, ∑ i : Fin N, (w.mult : ℝ) * c w i) * J - finiteExponentExcessSum T a ≤
       -((d : ℝ) * J / ((t : ℝ) + 1)) →
     (boundFn N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →
-    ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) → affineHeight2 ξ ≤ J / ((u : ℝ) + 1)
+    ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) → absoluteLogProjectiveHeight ξ ≤ J / ((u : ℝ) + 1)
 
 def kappa30_2 (boundFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (N q d t u : ℕ) : ℕ :=
   boundFn N q d t u + (u + 1) + 6 * d ^ 2 * N ^ 2

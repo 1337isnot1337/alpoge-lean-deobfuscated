@@ -72,7 +72,7 @@ def CoordinateDualityTransfer : Prop :=
       ∀ Q₀ : Construction6.TruncWittPoly (PrimeCoordinates.PrimeFieldClosure p) n (Fin s), Q₀ ≠ 0 → Q₀ ∈ weightAtMost p _ _ 1 k →
         ∃ (m : ℕ) (Q A : Fin m → Construction6.TruncWittPoly (PrimeCoordinates.PrimeFieldClosure p) n (Fin s))
           (h : MvPolynomial (Fin s) (PrimeCoordinates.PrimeFieldClosure p)), h ≠ 0 ∧ h.totalDegree ≤ e ∧
-          transferMap p _ _ h = ∑ i, A i * Q i ∧
+          wittFrobeniusSubstitution p _ _ h = ∑ i, A i * Q i ∧
           ∀ i, A i ∈ weightAtMost p _ _ 1 e ∧ ∀ (κ : PeriodBounds.TowerIndex Φ B s) (l E : ℕ) R₀, R₀ ∈ weightAtMost p _ _ 1 k
               →
             κ.CoordDual 𝓜 l E p n c Q₀ R₀ →

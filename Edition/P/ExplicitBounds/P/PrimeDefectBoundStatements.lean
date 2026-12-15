@@ -106,7 +106,7 @@ def LiftPowerConstraint : Prop := TranslatedWeightCongruence →
       SatisfiesConstraint p N y' (gridConstraint κ n i ⊓
           .atom (.t (.inl ()) {.inr (.inr (.inl (i, f)))} (gg + baseMargin k s)))
         (embedBase (κ := κ) (φ := φ) (s := s) p n
-            (transferMap p _ _ (MvPolynomial.map (Int.castRingHom _) (u i f))) ^ E * A)
+            (wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (u i f))) ^ E * A)
 
 def TaylorRemainderConstraint : Prop := TranslatedWeightCongruence →
     ∀ (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ] (n s k : ℕ),
@@ -136,7 +136,7 @@ def EmbeddedWeightBounds : Prop :=
     (u : ℕ → φ → MvPolynomial ι ℤ) (p : ℕ) [Fact p.Prime], 0 < n → (∀ c, (ρ c).totalDegree ≤ k) →
     (∀ j, j < s → ∀ f, (u j f).totalDegree ≤ k) →
   (∀ j, j < s → ∀ f, embedBase (κ := κ) (φ := φ) (s := s) p n
-      (transferMap p _ _ (MvPolynomial.map (Int.castRingHom _) (u j f))) ∈
+      (wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (u j f))) ∈
       weightAtMost p (defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) 1 k) ∧
   ∀ B : WittMultiIndex (fun _ : κ => n), embedBase (κ := κ) (φ := φ) (s := s) p n
       (ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : κ => n)

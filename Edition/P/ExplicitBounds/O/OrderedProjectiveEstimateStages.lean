@@ -39,7 +39,7 @@ def HasHomogeneousWittIdentity {γ σ ν ζ φ : Type} (𝒜 : MonicEquationData
       (∀ f i, evalParamsAndVars c' x 𝒜.D * Z f i = evalAtRoot c' x Θ (𝒜.z f i)) →
       (∀ f, evalParamsAndVars c' x 𝒜.D * β f = evalAtRoot c' x Θ (𝒜.β f)) →
       ∃ q : Fin m → S, (∀ i f, q i = leadingProduct (β f) (R i f) (Z f)) ∧
-        ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (transferMap p (fun _ : σ => n) _ h) =
+        ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (wittFrobeniusSubstitution p (fun _ : σ => n) _ h) =
           ∑ i, ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (A i) * q i
 
 def heightAlgebraicityForDegrees (q : ℕ → Prop) : Prop :=
@@ -71,7 +71,7 @@ def numberFieldWittVanishingBound : Prop := ∀ (d : ℕ) (ι κ : Type) [Fintyp
       ∀ Q ∈ null (ι := ι × Fin d) (κ := κ × Fin d) (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) n k
         (fun q => eval₂ ((WittVector.map C).comp (σ q.2))
           (fun l => wittVariables p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) (l, q.2)) (r q.1))
-        (fun q => τ q.1) γ (fun j _ => (∏ i, transferMap p _ _ (X (u j, i))) ^ g j) s,
+        (fun q => τ q.1) γ (fun j _ => (∏ i, wittFrobeniusSubstitution p _ _ (X (u j, i))) ^ g j) s,
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι × Fin d => n) (fun q => σ q.2 (z q.1)) Q = 0
 
 def explicitPeriodIndependenceBound : Prop := ∀ (γ α β σ : Type) [Fintype γ] [Fintype α] [Fintype β] [Fintype σ]
@@ -130,7 +130,7 @@ def wittDerivativeGenerationBound : Prop := ∀ s n k : ℕ, s + n ≤ a → 0 <
         fun _ : Fin s =>
       n) (A : Fin m → Construction6.TruncWittPoly K n (Fin s)) (h : MvPolynomial (Fin s) K), h ≠ 0 ∧
           h.totalDegree ≤ e ∧
-      transferMap p _ K h = ∑ i, A i * D p K (J i) Q ∧ ∀ i, indexWeight p 1 (J i) ≤ (2 * (s + 1) * n : ℕ) ∧
+      wittFrobeniusSubstitution p _ K h = ∑ i, A i * D p K (J i) Q ∧ ∀ i, indexWeight p 1 (J i) ≤ (2 * (s + 1) * n : ℕ) ∧
               A i ∈ weightAtMost p _ K 1 e
 
 end Rational

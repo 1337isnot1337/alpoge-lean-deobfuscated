@@ -163,17 +163,17 @@ theorem exists_scaled_integral_pair (d : ℕ) (hd : Module.finrank ℚ F = d) (�
     ∃ (μ : F) (a a' c₀ c₁ : 𝓞 F) (N : ℕ), μ ≠ 0 ∧ (a : F) = μ * ξ₁ ∧ (a' : F) = μ * ξ₂ ∧
       c₀ * a + c₁ * a' = (N : 𝓞 F) ∧ 1 ≤ N ∧
       Real.log N ≤ (2 * d + 2) * (1 + Real.log |(discr F : ℝ)|) ∧
-      0 ≤ affineHeight2 (![(ξ₁ : F), (ξ₂ : F)] : Fin 2 → F) ∧
+      0 ≤ absoluteLogProjectiveHeight (![(ξ₁ : F), (ξ₂ : F)] : Fin 2 → F) ∧
       (∀ w : InfinitePlace F, max (w (a : F)) (w (a' : F)) ≤
-        Real.exp (affineHeight2 (![(ξ₁ : F), (ξ₂ : F)] : Fin 2 → F) + (2 * d + 2) * (1 + Real.log |(discr F
+        Real.exp (absoluteLogProjectiveHeight (![(ξ₁ : F), (ξ₂ : F)] : Fin 2 → F) + (2 * d + 2) * (1 + Real.log |(discr F
             : ℝ)|))) ∧
-      (d : ℝ) * affineHeight2 (![(ξ₁ : F), (ξ₂ : F)] : Fin 2 → F) ≤
+      (d : ℝ) * absoluteLogProjectiveHeight (![(ξ₁ : F), (ξ₂ : F)] : Fin 2 → F) ≤
         ∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (max (w (a : F)) (w (a' : F))) := by
   set X : Fin 2 → F := ![(ξ₁ : F), (ξ₂ : F)] with hXDef4
   have hXiCastNeZero : (ξ₁ : F) ≠ 0 := fun h => hξ (RingOfIntegers.ext (by simpa using h))
   have hX : X ≠ 0 := fun h => hXiCastNeZero (by simpa [hXDef4] using congrFun h 0)
   obtain ⟨μ, hμ, hint, hScaleBound30, hfin⟩ := integral_scaling_bound_kappa36 2 d F hd X hX
-  have hC : ((importedKappa36 d : ℕ) : ℝ) = 2 * d + 2 := by simp [importedKappa36]
+  have hC : ((integralPointScalingConstant d : ℕ) : ℝ) = 2 * d + 2 := by simp [integralPointScalingConstant]
   rw [hC] at hScaleBound30 hfin
   set s0 := 1 + Real.log |(discr F : ℝ)| with hs0
   let a : 𝓞 F := ⟨μ * X 0, hint 0⟩
@@ -228,9 +228,9 @@ theorem exists_scaled_integral_pair (d : ℕ) (hd : Module.finrank ℚ F = d) (�
   have hHeightBound28 := (height_and_frame_norm_properties.2.2.1 F 2 X hX).2
   have hHeightSmul := height_and_frame_norm_properties.1 F 2 X μ hμ
   have hDPos : (0 : ℝ) < d := by rw [← hd]; exact_mod_cast Module.finrank_pos
-  have hLogHeight : Real.log (relativeLogHeight2 (μ • X)) = d * affineHeight2 X := by
+  have hLogHeight : Real.log (relativeMultiplicativeHeight (μ • X)) = d * absoluteLogProjectiveHeight X := by
     rw [← hHeightSmul]
-    unfold affineHeight2
+    unfold absoluteLogProjectiveHeight
     rw [hd]
     field_simp
   have hm : ∀ w : InfinitePlace F, infiniteNorm2 w (μ • X) = max (w (a : F)) (w (a' : F)) := fun w => by
@@ -239,9 +239,9 @@ theorem exists_scaled_integral_pair (d : ℕ) (hd : Module.finrank ℚ F = d) (�
   have hMaxPos : ∀ w : InfinitePlace F, 0 < max (w (a : F)) (w (a' : F)) := fun w => by
     rw [← hm]
     exact MinkowskiScaling.infinite_norm_pos3 w _ hSmulNeZero
-  have hHeightEq : relativeLogHeight2 (μ • X) = (∏ w : InfinitePlace F, (max (w (a : F)) (w (a' : F))) ^
+  have hHeightEq : relativeMultiplicativeHeight (μ • X) = (∏ w : InfinitePlace F, (max (w (a : F)) (w (a' : F))) ^
       w.mult) * P := by
-    unfold relativeLogHeight2
+    unfold relativeMultiplicativeHeight
     rw [hPEq]
     congr 1
     exact Finset.prod_congr rfl fun w _ => by rw [hm]
@@ -249,7 +249,7 @@ theorem exists_scaled_integral_pair (d : ℕ) (hd : Module.finrank ℚ F = d) (�
       rw [← hm]; exact hScaleBound30 w, ?_⟩
   have hProdPos2 : 0 < ∏ w : InfinitePlace F, (max (w (a : F)) (w (a' : F))) ^ w.mult :=
     Finset.prod_pos fun w _ => pow_pos (hMaxPos w) _
-  have hsplit : Real.log (relativeLogHeight2 (μ • X)) =
+  have hsplit : Real.log (relativeMultiplicativeHeight (μ • X)) =
       (∑ w : InfinitePlace F, (w.mult : ℝ) * Real.log (max (w (a : F)) (w (a' :
           F)))) + Real.log P := by
     rw [hHeightEq, Real.log_mul hProdPos2.ne' hPPos.ne',
@@ -267,7 +267,7 @@ theorem two_term_gcd_reduction : TwoTermGcdReduction := by
   intro d F _ _ hd ξ₁ ξ₂ hξ
   obtain ⟨μ, a, a', c₀, c₁, N, hμ, ha, ha', hc, hN1, hLogNLe, hHeightBound28, hScaleBound30, hsum⟩ :=
     exists_scaled_integral_pair d hd ξ₁ ξ₂ hξ
-  set h := affineHeight2 (![(ξ₁ : F), (ξ₂ : F)] : Fin 2 → F) with hDef2
+  set h := absoluteLogProjectiveHeight (![(ξ₁ : F), (ξ₂ : F)] : Fin 2 → F) with hDef2
   set s0 := 1 + Real.log |(discr F : ℝ)| with hs0
   have hSGeOne : 1 ≤ s0 := by
     have := Real.log_nonneg (MinkowskiScaling.one_le_abs_discr (K := F))
@@ -329,7 +329,7 @@ theorem two_term_gcd_reduction : TwoTermGcdReduction := by
     exact this
   obtain ⟨β, hBetaInt, hβ⟩ := integral_approximation_bound d F hd (fun w => w.embedding ((s : F) / cc))
     (fun w hw => embedding_im_eq_zero_of_isReal hw _)
-  have hK : ((importedKappa32 d : ℕ) : ℝ) = 2 * d * (d + 1) := by simp [importedKappa32]
+  have hK : ((integralApproximationDegreeFactor d : ℕ) : ℝ) = 2 * d * (d + 1) := by simp [integralApproximationDegreeFactor]
   rw [hK] at hβ
   set K : ℝ := 2 * d * (d + 1) with hKEq
   obtain ⟨β', hβ'⟩ : ∃ β' : 𝓞 F, (β' : F) = β := ⟨⟨β, hBetaInt⟩, rfl⟩

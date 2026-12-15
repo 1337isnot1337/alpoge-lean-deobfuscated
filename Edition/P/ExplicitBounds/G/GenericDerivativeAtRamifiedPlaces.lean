@@ -18,20 +18,20 @@ def BoundedMonicModel.weightedDerivativeOfQuotient (c : Fin (2 * δ ^ 3 + 1) × 
     ((∑ p, c p • (C.t ^ (p.1 : ℕ) * y ^ (p.2 : ℕ))) /
       evalBivariate ((algebraMap AlgNumbers Ω).comp i) C.t y (.C M.Δ))
 
-private theorem valuation_smul_le (v : IndexSet Ω) (a : AlgNumbers) (x : Ω) : v.1 (a • x) ≤ v.1 x := by
+private theorem valuation_smul_le (v : FunctionFieldPlace Ω) (a : AlgNumbers) (x : Ω) : v.1 (a • x) ≤ v.1 x := by
   rw [Algebra.smul_def, map_mul]
   by_cases ha : a = 0
   · simp [ha]
   · rw [v.2.2 a ha, one_mul]
 
-private theorem place_aeval_le_one (v : IndexSet Ω) {x : Ω} (hx : v.1 x ≤ 1) (P : AlgNumbers[X]) :
+private theorem place_aeval_le_one (v : FunctionFieldPlace Ω) {x : Ω} (hx : v.1 x ≤ 1) (P : AlgNumbers[X]) :
     v.1 (aeval x P) ≤ 1 := by
   rw [aeval_eq_sum_range]
   refine Valuation.map_sum_le _ fun k _ => (valuation_smul_le v _ _).trans ?_
   rw [map_pow]
   exact pow_le_one' hx k
 
-private theorem valuation_t_le_one_of_over {v : IndexSet Ω} {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e) :
+private theorem valuation_t_le_one_of_over {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e) :
     v.1 C.t ≤ 1 := by
   have h : C.t = (C.t - algebraMap AlgNumbers Ω b) + algebraMap AlgNumbers Ω b := by ring
   rw [h]
@@ -41,7 +41,7 @@ private theorem valuation_t_le_one_of_over {v : IndexSet Ω} {b : AlgNumbers} {e
   · have := valuation_smul_le v b (1 : Ω)
     rwa [← Algebra.algebraMap_eq_smul_one, map_one] at this
 
-private theorem exists_aeval_valuation_exponent {v : IndexSet Ω} {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e)
+private theorem exists_aeval_valuation_exponent {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e)
     {P : AlgNumbers[X]} (hP : P ≠ 0) :
     ∃ m ≤ P.natDegree, v.1 (aeval C.t P) = exp (-(e * m : ℕ) : ℤ) := by
   obtain ⟨Q, hPQ, hQ⟩ := P.exists_eq_pow_rootMultiplicity_mul_and_not_dvd hP b
@@ -109,7 +109,7 @@ private theorem stage_space_smul (a : AlgNumbers) (c : Fin (2 * δ ^ 3 + 1) × F
   exact C.iterated_operator_smul _ _ _ _ _
 
 private theorem stage_space_valuation_le_one (hModel4 : finitePlaceAndIntegralityBounds) (hPK : poleClearingOperatorBounds) (hU : ramifiedPlaceUniformizerBound)
-    (hg : M.PresentsFunctionField i C y) {v : IndexSet Ω} {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e) (he : 2 ≤ e)
+    (hg : M.PresentsFunctionField i C y) {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e) (he : 2 ≤ e)
     (c : Fin (2 * δ ^ 3 + 1) × Fin δ → AlgNumbers) : v.1 (M.weightedDerivativeOfQuotient i C y c) ≤ 1 := by
   obtain ⟨hb, -⟩ := hU K δ Λ M i Ω C y v b e hg hWitness he
   have ht := valuation_t_le_one_of_over C hWitness
@@ -142,7 +142,7 @@ private theorem stage_space_valuation_le_one (hModel4 : finitePlaceAndIntegralit
       exact_mod_cast hem
 
 theorem BoundedMonicModel.exists_derivative_exception_submodule (hModel4 : finitePlaceAndIntegralityBounds) (hChar3 : localDerivativeEstimate) (hPK : poleClearingOperatorBounds)
-    (hU : ramifiedPlaceUniformizerBound) (hg : M.PresentsFunctionField i C y) {v : IndexSet Ω} {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e)
+    (hU : ramifiedPlaceUniformizerBound) (hg : M.PresentsFunctionField i C y) {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e)
     (he : 2 ≤ e) :
     ∃ W : Submodule AlgNumbers (Fin (2 * δ ^ 3 + 1) × Fin δ → AlgNumbers), W ≠ ⊤ ∧
       ∀ c ∉ W, v.1 (C.d (M.weightedDerivativeOfQuotient i C y c)) = exp (e - 1 : ℤ) := by

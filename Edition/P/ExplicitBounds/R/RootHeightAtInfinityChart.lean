@@ -112,7 +112,7 @@ private lemma ht_root_le_log_add_sum [NumberField K] {N : ℕ} (c : ℕ → K) {
 
 end AuxiliaryResults7
 
-private lemma eval_zero_left_of_homogeneous {P : hFLe3 F} {d : ℕ} (hP : P.IsHomogeneous d) (z : F) :
+private lemma eval_zero_left_of_homogeneous {P : BinaryPolynomial F} {d : ℕ} (hP : P.IsHomogeneous d) (z : F) :
     MvPolynomial.eval ![0, z] P = P.coeff (Finsupp.single 1 d) * z ^ d := by
   rw [MvPolynomial.eval_eq', Finset.sum_eq_single (Finsupp.single 1 d)]
   · simp [Fin.prod_univ_two]
@@ -131,7 +131,7 @@ private lemma eval_zero_left_of_homogeneous {P : hFLe3 F} {d : ℕ} (hP : P.IsHo
   · intro hm
     simp [MvPolynomial.notMem_support_iff.mp hm]
 
-theorem height_ratio_le_at_infinity [NumberField F] {N : ℕ} {G : (hFLe3 F)[X]} (hF : CoordDual 1 N G) {y z : F}
+theorem height_ratio_le_at_infinity [NumberField F] {N : ℕ} {G : (BinaryPolynomial F)[X]} (hF : WeightedMonicForm 1 N G) {y z : F}
     (hz : z ≠ 0)
     (h : evalTernary G 0 y z = 0) : StatementData.ht (y / z) ≤ nestedCoeffHeightSum G + (N + 1) ^ 2 := by
   set c : ℕ → F := fun k => (G.coeff k).coeff (Finsupp.single 1 (N - k)) with hc
@@ -163,10 +163,10 @@ theorem height_ratio_le_at_infinity [NumberField F] {N : ℕ} {G : (hFLe3 F)[X]}
     (mul_eq_zero.mp (key.trans hsum)).resolve_left hZPowNNeZero
   have hnn : ∀ x : F, 0 ≤ StatementData.ht x := fun x =>
       div_nonneg (Height.zero_le_logHeight₁ x) (Nat.cast_nonneg _)
-  have hP0 : ∀ P : hFLe3 F, 0 ≤ sourceHP P := fun P => Finset.sum_nonneg fun _ _ => hnn _
-  have hCoeffHeightLe : ∀ k, StatementData.ht (c k) ≤ sourceHP (G.coeff k) := fun k => by
+  have hP0 : ∀ P : BinaryPolynomial F, 0 ≤ multivariateCoeffHeightSum P := fun P => Finset.sum_nonneg fun _ _ => hnn _
+  have hCoeffHeightLe : ∀ k, StatementData.ht (c k) ≤ multivariateCoeffHeightSum (G.coeff k) := fun k => by
     by_cases hm : Finsupp.single 1 (N - k) ∈ (G.coeff k).support
-    · unfold D.sourceHP
+    · unfold D.multivariateCoeffHeightSum
       exact Finset.single_le_sum (f := fun m => StatementData.ht ((G.coeff k).coeff m))
           (fun m _ => hnn _) hm
     · rw [show c k = 0 from MvPolynomial.notMem_support_iff.mp hm]
@@ -179,7 +179,7 @@ theorem height_ratio_le_at_infinity [NumberField F] {N : ℕ} {G : (hFLe3 F)[X]}
         have : G.coeff k = 0 := by
           simp only [Finset.mem_filter, not_and, not_not] at hk'
           exact hk' hk
-        simp [this, D.sourceHP])]
+        simp [this, D.multivariateCoeffHeightSum])]
     exact Finset.sum_le_sum_of_subset_of_nonneg
       (fun k hk => Polynomial.mem_support_iff.mpr (Finset.mem_filter.mp hk).2) fun k _ _ => hP0 _
   have hLogBound30 : Real.log N ≤ N := Real.log_le_self (Nat.cast_nonneg N)

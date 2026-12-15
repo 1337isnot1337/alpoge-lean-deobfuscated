@@ -117,7 +117,7 @@ def SignedMinorAuxiliaryExistence (growthBound3 : ℕ → ℕ → ℕ → ℕ �
     LinearIndependent F (fun b i => ((y b i : 𝓞 F) : F)) →
   ∀ J : ℝ, (∀ b i, HeightElimination.logHouse (y b i) ≤ (1 + 1 / (8 * (N : ℝ))) * J) → (growthBound3 N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →
   ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) → J / ((u : ℝ) +
-      1) < affineHeight2 ξ →
+      1) < absoluteLogProjectiveHeight ξ →
     ∃ (j₁ j₂ : Fin N) (shiftCoeff2 : ℕ) (M₀ : ℤ) (a cc g s₀ t₀ : 𝓞 F) (h' : ℝ),
       SignedMinorAuxiliaryData N q d t u y ((growthBound3 N q d t u : ℝ) * matrixDiscriminantHeight B) J j₁ j₂ shiftCoeff2 M₀ a cc g s₀ t₀ h'
 

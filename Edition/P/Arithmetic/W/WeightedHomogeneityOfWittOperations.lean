@@ -9,7 +9,7 @@ section
 
 open Polynomial
 
-namespace ArithmeticCore.hNPos4.ExplicitInequalities2.Loc
+namespace ArithmeticCore.UniformSelection.ExplicitInequalities2.Loc
 
 section Weights
 
@@ -99,4 +99,4 @@ variable {p} {σ k : Type} [CommRing k]
 
 end Weights
 
-end ArithmeticCore.hNPos4.ExplicitInequalities2.Loc
+end ArithmeticCore.UniformSelection.ExplicitInequalities2.Loc

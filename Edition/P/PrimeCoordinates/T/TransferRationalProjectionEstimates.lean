@@ -188,7 +188,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_rational_box_approx (c : ℕ)
         let u := cutBoxAtSix (upperLevel s.etaOfScale s.lam) B (localLift p)
         dist (B.g 6 • A.restrictValue p.1 w) ((𝒮 p).shiftIncrement (stabilizerProj B.pointAtSix u)) ≤ e ∧ norm2 (fixedProj u) ≤ e ∧ norm2 (fixedProj (stabilizerProj B.pointAtSix u)) ≤ e) := by
   obtain ⟨C₁, hConstPos, pre⟩ := ArithmeticCore.canTransfer.exists_rat_indexed_cut_approx hA h₀ (c + 3) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
-  obtain ⟨C₂, hConstantPos, proj⟩ := ArithmeticCore.canTransfer.exists_rational_projection_approx (n := n) hA h₀ (c + 3) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₂, hC2Proj, proj⟩ := ArithmeticCore.canTransfer.exists_rational_projection_approx (n := n) hA h₀ (c + 3) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   set m := C₁ + C₂
   refine ⟨m + 1, by omega, ?_⟩
   filter_upwards [pre,
@@ -203,7 +203,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_rational_box_approx (c : ℕ)
     ArithmeticCore.canTransfer.eventually_lambda_power_absorption 5 0 c (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_invPowers_pos_antitone]
     with s pre proj wittAdditionPullback seven_le_p hl hTLeL ht hm hIndexJ small ⟨_, _, pos, anti⟩ 𝒮 q q' B z R D localLift hq hq' partitionEntropy hz hR hD fix
-  clear hOffNe hConstPos hConstantPos
+  clear hOffNe hConstPos hC2Proj
   have h1 : 1 ≤ s.lam := by linarith
   have hLamPowMono : ∀ {a b : ℕ}, a ≤ b → s.lam ^ a ≤ s.lam ^ b := pow_le_pow_right₀ h1
   have hInvLambdaPowLeOne : s.invLambdaPow (c + 3) ≤ 1 := by simpa [Sc.invLambdaPow] using anti (Nat.zero_le (c + 3))

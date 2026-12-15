@@ -39,12 +39,12 @@ def incidentLineFamily (z : OnePoint (ZMod p) → ZMod p → M.F) (a b : ZMod p)
   extendProjectiveFamily p fun t => t.elim (z OnePoint.infty b) fun s => z s (a + s * b)
 
 variable (p) in
-structure planeCurveHeightBound (M : FiniteRankModel.{0} K) where
+structure ProjectivePlaneFiltrationData (M : FiniteRankModel.{0} K) where
   c : CellDecomposition M
   z : OnePoint (ZMod p) → ZMod p → M.F
   int : ∀ j a, IsIntegerStep (z j a) c.R
-namespace planeCurveHeightBound
-variable (P : planeCurveHeightBound p M)
+namespace ProjectivePlaneFiltrationData
+variable (P : ProjectivePlaneFiltrationData p M)
 def E (n : ℕ) : M.Sub (WittMultiIndex n) := transformedStepSubmodule 1 P.c.z P.c.R n ⊓ ⨅ j, ⨅ a, transformedStepSubmodule (lineChartMatrix2 p j a) (P.z j a) P.c.R n
 variable [Infinite K]
 def parallelLineFiber (j : OnePoint (ZMod p)) : M.F := truncatedSupportFiber (primeFieldProjectivePoints p K) (parallelLineFamily P.c.z P.z j) P.c.R OnePoint.infty
@@ -52,5 +52,5 @@ def incidentLineFiber (a b : ZMod p) : M.F := truncatedSupportFiber (primeFieldP
 def H (j : OnePoint (ZMod p)) : M.F := (chartSupportData (primeFieldProjectivePoints p K) (parallelLineFamily P.c.z P.z j) P.c.R).supportFiltration.gradedJetSpace
   (chartMatrix OnePoint.infty) (by rw [det_chartMatrix]; exact one_ne_zero) P.c
 def signedCoordinateSum : M.F := truncatedSupportFiber (primeFieldProjectivePoints p K) (extendProjectiveFamily p P.H) ((p + 1) * P.c.R) OnePoint.infty ⊞₂ (p : ℝ≥0) • P.c.z'
-end planeCurveHeightBound
+end ProjectivePlaneFiltrationData
 end AuxiliaryTheory.PrimeCoordinates

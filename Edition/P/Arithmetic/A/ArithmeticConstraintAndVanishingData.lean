@@ -103,7 +103,7 @@ def PrimeSelectionBound (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fintype φ]
     M ≠ 0 → integerLogHeight M ≤ k * J →
     ∃ (p : ℕ) (_ : Fact p.Prime), ¬ (p : ℤ) ∣ M ∧ k < p ∧
       ∀ F ∈ null p (PrimeCoordinates.PrimeFieldClosure p) n k (fun i => aeval (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ i)) τ γ
-        (fun j f => transferMap p _ _ (MvPolynomial.map (Int.castRingHom _) (u j f)) ^ g j f) s,
+        (fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (u j f)) ^ g j f) s,
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z) F = 0
 
 open NumberField in
@@ -121,7 +121,7 @@ def NumberFieldPrimeSelectionBound (d : ℕ) (ι κ : Type) [Fintype ι] [Fintyp
       ∀ G ∈ null (ι := ι × Fin d) (κ := κ × Fin d) (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) n k
         (fun q => eval₂ ((WittVector.map C).comp (σ q.2))
           (fun l => wittVariables p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) (l, q.2)) (ρ q.1)) (fun q => τ q.1) γ
-        (fun j _ => (∏ i, transferMap p _ _ (X (u j, i))) ^ g j) s,
+        (fun j _ => (∏ i, wittFrobeniusSubstitution p _ _ (X (u j, i))) ^ g j) s,
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι × Fin d => n) (fun q => σ q.2 (z q.1)) G = 0
 
 end ArithmeticCore

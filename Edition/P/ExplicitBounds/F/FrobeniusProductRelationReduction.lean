@@ -31,12 +31,12 @@ private theorem span_mul_weight_sup_mul_weight_mono (v : CoordPolynomial K dep) 
   sup_le_sup (mul_le_mul' le_rfl (weight_at_most_le_of_le p h)) (mul_le_mul' le_rfl (weight_at_most_le_of_le p h))
 
 private theorem frobenius_lift_x_eq_pow (m : ℕ) (l : ι) :
-    transferMap p (fun _ : ι => m + 1) K (X l) = X (zeroCoordIdx3 m l) ^ p ^ m := by
-  rw [transferMap, aeval_X, Nat.add_sub_cancel]
+    wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (X l) = X (zeroCoordIdx3 m l) ^ p ^ m := by
+  rw [wittFrobeniusSubstitution, aeval_X, Nat.add_sub_cancel]
   congr 1
 
 private theorem frobenius_lift_x_mem_weight_one (m : ℕ) (l : ι) :
-    transferMap p (fun _ : ι => m + 1) K (X l) ∈ weightAtMost p _ K 1 1 := by
+    wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (X l) ∈ weightAtMost p _ K 1 1 := by
   rw [frobenius_lift_x_eq_pow, X_pow_eq_monomial, mem_weightAtMost_iff]
   intro a ha
   rw [Finset.mem_singleton.1 (support_monomial_subset ha), index_weight_single_pow_eq_one]
@@ -94,7 +94,7 @@ end num
 
 def frobeniusUProduct (p : ℕ) [Fact p.Prime] (N q d t : ℕ) (i : Fin d) (g : Fin q) :
     CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1 :=
-  ∏ k, transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.u g k, i)) ^ hRenameD N q t
+  ∏ k, wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.u g k, i)) ^ hRenameD N q t
 
 section rel
 variable (p : ℕ) [Fact p.Prime] (N q d t u : ℕ) {R : Type} [CommRing R]
@@ -102,8 +102,8 @@ variable (p : ℕ) [Fact p.Prime] (N q d t u : ℕ) {R : Type} [CommRing R]
   (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (i : Fin d)
 
 private theorem square_interp_sub_energy_prod_mem_relation :
-    transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.squareInterp, i)) -
-            transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.energy, i)) *
+    wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.squareInterp, i)) -
+            wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.energy, i)) *
               ∏ g, frobeniusUProduct p N q d t i g ∈
       relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1) (complexityBound N q d t u)
         (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1)) := by
@@ -113,7 +113,7 @@ private theorem square_interp_sub_energy_prod_mem_relation :
   simp [auxiliaryRelations, presentationEquationPolynomial, poweredRowProduct, frobeniusUProduct, map_sub, map_mul, map_prod, map_pow]
 
 private theorem sum_mul_prod_erase_sub_constant_mem_relation :
-    (∑ g : Fin q, transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+    (∑ g : Fin q, wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
         (X (PresentationVariable.A g, i)) * ∏ g' ∈ Finset.univ.erase g, frobeniusUProduct p N q d t i g') -
         C ((M : PrimeCoordinates.PrimeFieldClosure p) ^ scalarExponent N q t) ∈
       relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1) (complexityBound N q d t u)
@@ -329,7 +329,7 @@ theorem reduction_of_chart_and_refinement : EvaluationDivisibilityReduction := b
   have hc : ((M : PrimeCoordinates.PrimeFieldClosure p) ^ scalarExponent N q t) ≠ 0 :=
     pow_ne_zero _ fun h => hM ((CharP.intCast_eq_zero_iff (PrimeCoordinates.PrimeFieldClosure p) p M).1 h)
   have h4 := product_power_mem_of_factor_powers p J (frobeniusUProduct p N q d t i)
-    (fun g => transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.A g, i)))
+    (fun g => wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.A g, i)))
     (fun _ => scalarExponent N q t) (initialExponent N q d t) _ hc (frobeniusUProduct_mem_weightAtMost p N q d t i) (fun g => frobenius_lift_x_mem_weight_one p _ _)
     (sum_mul_prod_erase_sub_constant_mem_relation p N q d t u σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i) hPx
     (fun g => substitution_mem_product_sup_relations p N q d t u σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ chart2 hExists10

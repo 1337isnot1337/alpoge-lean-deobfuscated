@@ -27,11 +27,11 @@ private theorem wittMap_embed_genericWitt (i : Fin 2) :
   exact wittMap_rename_genericWitt _ i
 
 private theorem embed_polyLift (f : MvPolynomial (Fin 2) K) :
-    embedTwoVariables p K r m (transferMap p _ K f) = transferMap p _ K (rename Sum.inl f) := by
-  have key : (embedTwoVariables p K r m).comp (transferMap p (constantDepth 2 (m + 1)) K) =
-      (transferMap p (fun _ : PointIndex r => m + 1) K).comp (rename Sum.inl) := by
+    embedTwoVariables p K r m (wittFrobeniusSubstitution p _ K f) = wittFrobeniusSubstitution p _ K (rename Sum.inl f) := by
+  have key : (embedTwoVariables p K r m).comp (wittFrobeniusSubstitution p (constantDepth 2 (m + 1)) K) =
+      (wittFrobeniusSubstitution p (fun _ : PointIndex r => m + 1) K).comp (rename Sum.inl) := by
     refine MvPolynomial.algHom_ext fun i => ?_
-    rw [AlgHom.comp_apply, AlgHom.comp_apply, rename_X, transferMap, transferMap, aeval_X, aeval_X, map_pow,
+    rw [AlgHom.comp_apply, AlgHom.comp_apply, rename_X, wittFrobeniusSubstitution, wittFrobeniusSubstitution, aeval_X, aeval_X, map_pow,
       ← wittMap_embed_genericWitt p K r m i, WittVector.map_coeff]
     rfl
   exact DFunLike.congr_fun key f

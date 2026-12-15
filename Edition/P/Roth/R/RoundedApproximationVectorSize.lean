@@ -16,16 +16,16 @@ open NumberField
 variable {F : Type} [Field F] [NumberField F]
 
 theorem exp_degree_height_eq_relative_height {n : ℕ} (α : Fin n → F) :
-    Real.exp ((Module.finrank ℚ F : ℝ) * formHeight2 α) = relativeLogHeight2 (Fin.cons 1 α : Fin (n + 1) → F) := by
+    Real.exp ((Module.finrank ℚ F : ℝ) * formHeight2 α) = relativeMultiplicativeHeight (Fin.cons 1 α : Fin (n + 1) → F) := by
   have hd : (0 : ℝ) < Module.finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have hR : 0 < relativeLogHeight2 (Fin.cons 1 α : Fin (n + 1) → F) := zero_lt_one.trans_le (one_le_relativeLogHeight_cons_one α)
-  have hh : (Module.finrank ℚ F : ℝ) * formHeight2 α = Real.log (relativeLogHeight2 (Fin.cons 1 α : Fin (n + 1) → F)) := by
-    rw [formHeight2, affineHeight2]
+  have hR : 0 < relativeMultiplicativeHeight (Fin.cons 1 α : Fin (n + 1) → F) := zero_lt_one.trans_le (one_le_relativeLogHeight_cons_one α)
+  have hh : (Module.finrank ℚ F : ℝ) * formHeight2 α = Real.log (relativeMultiplicativeHeight (Fin.cons 1 α : Fin (n + 1) → F)) := by
+    rw [formHeight2, absoluteLogProjectiveHeight]
     field_simp
   rw [hh, Real.exp_log hR]
 
 theorem abs_embedding_le_relative_height (σ : F →+* ℝ) {n : ℕ} (α : Fin n → F) (i : Fin n) :
-    |σ (α i)| ≤ relativeLogHeight2 (Fin.cons 1 α : Fin (n + 1) → F) := by
+    |σ (α i)| ≤ relativeMultiplicativeHeight (Fin.cons 1 α : Fin (n + 1) → F) := by
   classical
   set x : Fin (n + 1) → F := Fin.cons 1 α with hx
   set w₀ : InfinitePlace F := InfinitePlace.mk (Complex.ofRealHom.comp σ)
@@ -43,8 +43,8 @@ theorem abs_embedding_le_relative_height (σ : F →+* ℝ) {n : ℕ} (α : Fin 
       (Finset.mem_univ w₀)]
     exact le_mul_of_one_le_right (pow_nonneg (zero_le_one.trans (one_le_infiniteNorm_cons_one w₀ α)) _)
       (Finset.one_le_prod₀ fun w _ => one_le_pow₀ (one_le_infiniteNorm_cons_one w α))
-  have h4 : ∏ w : InfinitePlace F, infiniteNorm2 w x ^ w.mult ≤ relativeLogHeight2 x := by
-    unfold relativeLogHeight2
+  have h4 : ∏ w : InfinitePlace F, infiniteNorm2 w x ^ w.mult ≤ relativeMultiplicativeHeight x := by
+    unfold relativeMultiplicativeHeight
     exact le_mul_of_one_le_right
       (Finset.prod_nonneg fun w _ => pow_nonneg (zero_le_one.trans (one_le_infiniteNorm_cons_one w α)) _)
       (one_le_finprod fun v => one_le_finiteNorm_cons_one v α)
@@ -59,11 +59,11 @@ theorem abs_round_le_add_half (r : ℝ) : |(round r : ℝ)| ≤ |r| + 1 / 2 := b
 
 theorem rounded_vector_size_le : RoundedVectorSupNormBound := by
   intro F _ _ n α σ q hq
-  have hE : Real.exp ((Module.finrank ℚ F : ℝ) * formHeight2 α) = relativeLogHeight2 (Fin.cons 1 α : Fin (n + 1) → F) :=
+  have hE : Real.exp ((Module.finrank ℚ F : ℝ) * formHeight2 α) = relativeMultiplicativeHeight (Fin.cons 1 α : Fin (n + 1) → F) :=
     exp_degree_height_eq_relative_height α
   have hEBound : 1 ≤ Real.exp ((Module.finrank ℚ F : ℝ) * formHeight2 α) := by
     rw [hE]; exact one_le_relativeLogHeight_cons_one α
-  have hqLower : (1 : ℝ) ≤ |(q : ℝ)| := by exact_mod_cast Int.one_le_abs hq
+  have hAbsOneLe : (1 : ℝ) ≤ |(q : ℝ)| := by exact_mod_cast Int.one_le_abs hq
   unfold intSupNorm
   refine ciSup_le fun k => ?_
   refine Fin.cases ?_ (fun i => ?_) k

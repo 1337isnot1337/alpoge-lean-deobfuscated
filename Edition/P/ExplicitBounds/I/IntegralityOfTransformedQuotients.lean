@@ -18,14 +18,14 @@ private lemma valuation_eval2_le_one {Ω R : Type} [Field Ω] [CommSemiring R] (
   rw [v.map_mul, v.map_pow]
   exact mul_le_one' (hf _) (pow_le_one' hx n)
 
-private lemma place_algebra_map_le_one {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (v : IndexSet Ω)
+private lemma place_algebra_map_le_one {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (v : FunctionFieldPlace Ω)
     (a : AlgNumbers) : v.1 (algebraMap AlgNumbers Ω a) ≤ 1 := by
   rcases eq_or_ne a 0 with rfl | ha
   · simp
   · exact (v.2.2 a ha).le
 
 private lemma valuation_value_le_one {K : Type} [Field K] [NumberField K] {Ω : Type} [Field Ω]
-    [Algebra AlgNumbers Ω] (v : IndexSet Ω) (i : K →+* AlgNumbers) {t y : Ω} (ht : v.1 t ≤ 1) (hy : v.1 y ≤ 1)
+    [Algebra AlgNumbers Ω] (v : FunctionFieldPlace Ω) (i : K →+* AlgNumbers) {t y : Ω} (ht : v.1 t ≤ 1) (hy : v.1 y ≤ 1)
     (P : (𝓞 K)[X][X]) : v.1 (evalBivariate ((algebraMap AlgNumbers Ω).comp i) t y P) ≤ 1 :=
   valuation_eval2_le_one v.1 _ (fun p => valuation_eval2_le_one v.1 _
     (fun a => by simpa using place_algebra_map_le_one v (i a)) ht p) hy P
@@ -36,14 +36,14 @@ private lemma value_C_eq_aeval_map2 {K : Type} [Field K] [NumberField K] {Ω : T
       aeval t (P.map (i.comp (algebraMap (𝓞 K) K))) := by
   simp [evalBivariate, aeval_def, eval₂_map, RingHom.comp_assoc]
 
-private lemma place_parameter_le_one_of_over {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (C : DifferentialFunctionFieldChart Ω) {v : IndexSet Ω}
+private lemma place_parameter_le_one_of_over {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (C : DifferentialFunctionFieldChart Ω) {v : FunctionFieldPlace Ω}
     {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e) : v.1 C.t ≤ 1 := by
   have h : v.1 (C.t - algebraMap AlgNumbers Ω b) ≤ 1 := by
     rw [hWitness.2, ← exp_zero, exp_le_exp]
     omega
   simpa using v.1.map_add_le h (place_algebra_map_le_one v b)
 
-private lemma place_aeval_eq_one_of_eval_ne_zero {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (C : DifferentialFunctionFieldChart Ω) {v : IndexSet Ω}
+private lemma place_aeval_eq_one_of_eval_ne_zero {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (C : DifferentialFunctionFieldChart Ω) {v : FunctionFieldPlace Ω}
     {b : AlgNumbers} {e : ℕ} (hWitness : C.Over v b e) {Q : AlgNumbers[X]} (hQ : Q.eval b ≠ 0) :
     v.1 (aeval C.t Q) = 1 := by
   have hsplit := modByMonic_add_div Q (X - Polynomial.C b)

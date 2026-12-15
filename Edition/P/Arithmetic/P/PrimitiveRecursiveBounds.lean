@@ -9,7 +9,7 @@ public import P.Arithmetic.P.PolynomialHeightStatements
 
 @[expose] public section
 
-namespace ArithmeticCore.hNPos4.ExplicitInequalities2
+namespace ArithmeticCore.UniformSelection.ExplicitInequalities2
 
 def squareStep (N : ℕ) : ℕ := (N + 1) * N
 
@@ -73,4 +73,4 @@ theorem computable_auxiliary_bounds : ComputableAuxiliaryBounds := by
       Primrec.nat_mul.comp (primrec_nat_factorial.comp hsum) (primrec_nat_pow.comp (Primrec.snd.comp Primrec.snd) hsum)
     exact h.to_comp
 
-end ArithmeticCore.hNPos4.ExplicitInequalities2
+end ArithmeticCore.UniformSelection.ExplicitInequalities2

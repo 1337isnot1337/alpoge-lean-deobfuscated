@@ -85,7 +85,7 @@ def differenceQuotient (S : GradedSL2Data M) (h : S.BoundedTensorSublattice O) :
     exact congrArg _ (S.join i)
 
 theorem BoundedTensorSublattice.differenceQuotient (h : S.BoundedTensorSublattice O) (hT : S.BoundedTensorSublattice T) : (S.differenceQuotient h).BoundedTensorSublattice (upper_companion ⊤ O le_top Unit T) :=
-  ⟨fun i => Stab.transferMap (hT.1 i), fun l => ⟨Stab.transferMap (hT.2 l).1, Stab.transferMap (hT.2 l).2⟩⟩
+  ⟨fun i => Stab.stabilizesTransportedSubmodule (hT.1 i), fun l => ⟨Stab.stabilizesTransportedSubmodule (hT.2 l).1, Stab.stabilizesTransportedSubmodule (hT.2 l).2⟩⟩
 end GradedSL2Data
 
 namespace SL2GradedModel

@@ -9,30 +9,30 @@ noncomputable section
 namespace ArithmeticCore.PlaneModel2
 open NumberField Polynomial IntermediateField Module D
 
-private def nestedToBivariate {R : Type*} [CommRing R] : R[X][X] →+* MvPolynomial (Fin 2) R :=
+private def fromPolynomialInY {R : Type*} [CommRing R] : R[X][X] →+* MvPolynomial (Fin 2) R :=
   eval₂RingHom (eval₂RingHom MvPolynomial.C (MvPolynomial.X 0)) (MvPolynomial.X 1)
 
-private theorem nested_to_bivariate_left_inverse {R : Type*} [CommRing R] (G : MvPolynomial (Fin 2) R) : nestedToBivariate (toIteratedPolynomial G) = G := by
-  have h : nestedToBivariate.comp (MvPolynomial.eval₂Hom ((C : R[X] →+* R[X][X]).comp (C : R →+* R[X])) ![C X, X]) =
+private theorem from_polynomial_in_y_as_polynomial_in_y {R : Type*} [CommRing R] (G : MvPolynomial (Fin 2) R) : fromPolynomialInY (toBivariate4 G) = G := by
+  have h : fromPolynomialInY.comp (MvPolynomial.eval₂Hom ((C : R[X] →+* R[X][X]).comp (C : R →+* R[X])) ![C X, X]) =
       RingHom.id _ := by
     apply MvPolynomial.ringHom_ext
     · intro r
-      simp [nestedToBivariate]
+      simp [fromPolynomialInY]
     · intro j
-      fin_cases j <;> simp [nestedToBivariate]
+      fin_cases j <;> simp [fromPolynomialInY]
   exact RingHom.congr_fun h G
 
 variable {K : Type} [Field K] [NumberField K]
 
-theorem nested_natDegree_pos_of_large_height {G : MvPolynomial (Fin 2) K} {i : K →+* AlgNumbers} (hG : IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G)) :
-    0 < (toIteratedPolynomial G).natDegree := by
+theorem nat_degree_as_polynomial_in_y_pos {G : MvPolynomial (Fin 2) K} {i : K →+* AlgNumbers} (hG : IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G)) :
+    0 < (toBivariate4 G).natDegree := by
   obtain ⟨hirr, Ω, _, _, x, y, g, hx, -, hxy, -, -⟩ := hG
   by_contra h0
-  have hc : toIteratedPolynomial G = C ((toIteratedPolynomial G).coeff 0) := eq_C_of_natDegree_eq_zero (by omega)
-  set a := (toIteratedPolynomial G).coeff 0
+  have hc : toBivariate4 G = C ((toBivariate4 G).coeff 0) := eq_C_of_natDegree_eq_zero (by omega)
+  set a := (toBivariate4 G).coeff 0
   have hGEqEval : G = eval₂ MvPolynomial.C (MvPolynomial.X 0) a := by
-    rw [← nested_to_bivariate_left_inverse G, hc]
-    simp [nestedToBivariate]
+    rw [← from_polynomial_in_y_as_polynomial_in_y G, hc]
+    simp [fromPolynomialInY]
   have key : ((MvPolynomial.aeval ![x, y] : MvPolynomial (Fin 2) AlgNumbers →ₐ[AlgNumbers] Ω) : MvPolynomial (Fin 2) AlgNumbers →+* Ω).comp
       ((MvPolynomial.map i).comp (eval₂RingHom MvPolynomial.C (MvPolynomial.X 0))) =
       ((aeval x : AlgNumbers[X] →ₐ[AlgNumbers] Ω) : AlgNumbers[X] →+* Ω).comp (mapRingHom i) := by
@@ -50,20 +50,20 @@ theorem nested_natDegree_pos_of_large_height {G : MvPolynomial (Fin 2) K} {i : K
   rw [hGEqEval, ha0]
   simp
 
-theorem specialization_ne_zero_of_large_height {G : MvPolynomial (Fin 2) K} {i : K →+* AlgNumbers} (hG : IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G))
-    (x₀ : K) : (toIteratedPolynomial G).map (evalRingHom x₀) ≠ 0 := by
+theorem as_polynomial_in_y_map_eval_ne_zero {G : MvPolynomial (Fin 2) K} {i : K →+* AlgNumbers} (hG : IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G))
+    (x₀ : K) : (toBivariate4 G).map (evalRingHom x₀) ≠ 0 := by
   obtain ⟨hirr, Ω, _, _, x, y, g, hx, -, hxy, -, -⟩ := hG
   intro h0
-  have hdvd : (C (X - C x₀) : K[X][X]) ∣ toIteratedPolynomial G := by
+  have hdvd : (C (X - C x₀) : K[X][X]) ∣ toBivariate4 G := by
     rw [Polynomial.C_dvd_iff_dvd_coeff]
     intro j
     rw [Polynomial.dvd_iff_isRoot]
     have := congrArg (fun p => p.coeff j) h0
     simpa [Polynomial.coeff_map] using this
   have hLinearFactorDvdG : (MvPolynomial.X 0 - MvPolynomial.C x₀ : MvPolynomial (Fin 2) K) ∣ G := by
-    have := map_dvd nestedToBivariate hdvd
-    rw [nested_to_bivariate_left_inverse] at this
-    simpa [nestedToBivariate] using this
+    have := map_dvd fromPolynomialInY hdvd
+    rw [from_polynomial_in_y_as_polynomial_in_y] at this
+    simpa [fromPolynomialInY] using this
   obtain ⟨q, hq⟩ := map_dvd (MvPolynomial.map i) hLinearFactorDvdG
   rcases hirr.isUnit_or_isUnit hq with hu | hu
   · have := hu.map (MvPolynomial.eval (fun _ => i x₀))

@@ -34,14 +34,14 @@ def NullMembershipOfRelations : Prop :=
 def frobeniusLiftProperties : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (ι : Type) [Fintype ι] (n : ℕ),
     0 < n →
-    (∀ F : MvPolynomial ι ℤ, transferMap p (fun _ : ι => n) K (MvPolynomial.map (Int.castRingHom K) F) =
+    (∀ F : MvPolynomial ι ℤ, wittFrobeniusSubstitution p (fun _ : ι => n) K (MvPolynomial.map (Int.castRingHom K) F) =
       (aeval (wittVariables p (fun _ : ι => n) K) F).coeff 0 ^ p ^ (n - 1)) ∧
     (∀ (κ : Type) (r : CoordinateFamily p κ (TruncWittPoly K n ι)) (k : ℕ) (i : κ), 1 ≤ k →
       (r i).coeff 0 ^ p ^ (n - 1) ∈ ArithmeticCore.relationSpace p K n k r) ∧
     (∀ (F : MvPolynomial ι K) (τ : ι → ℝ) (t₀ : ℝ), 0 ≤ t₀ → (∀ l ∈ F.vars, τ l ≤ t₀) →
-      transferMap p (fun _ : ι => n) K F ∈ weightAtMost p _ K τ (t₀ * F.totalDegree)) ∧
+      wittFrobeniusSubstitution p (fun _ : ι => n) K F ∈ weightAtMost p _ K τ (t₀ * F.totalDegree)) ∧
     ∀ (F : MvPolynomial ι K) (z : ι → ℤ),
-      ev K _ (integerWittPoint p K z) (transferMap p (fun _ : ι => n) K F) = eval (fun l => (z l : K)) F
+      ev K _ (integerWittPoint p K z) (wittFrobeniusSubstitution p (fun _ : ι => n) K F) = eval (fun l => (z l : K)) F
 
 def ExistsHeightInCongruenceClass : Prop := ∀ (d : ℤ) (E : ℕ) (X : ℝ), d ≠ 0 → 0 ≤ X →
   ∃ a : ℤ, 0 < 1 + a * d ^ E ∧ X ≤ ArithmeticCore.integerLogHeight (1 + a * d ^ E) ∧

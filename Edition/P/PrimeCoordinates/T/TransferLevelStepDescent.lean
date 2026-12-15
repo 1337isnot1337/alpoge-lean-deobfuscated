@@ -41,9 +41,9 @@ theorem _root_.ArithmeticCore.canTransfer.level_step_approximable_of_local_bound
     (∀ p E, PrimePowerApproximation s E L → dist (stabilizerProj L (u p)) ((𝒮 p).T.interpolated j α E) ≤ s.invLambdaPow 1) →
     ς + s.invLambdaPow 1 ≤ ε → e + 4 * s.invLambdaPow 1 ≤ ε → ε ≤ 1 / 2 →
     HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.interpolated j α) z ε (D + s.lam ^ C')) := by
-  obtain ⟨C', hConstPos, hProj⟩ := ArithmeticCore.canTransfer.exists_rational_projection_approx (n := n) hA h₀ (C₁ + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C', hConstPos, hTransferBound⟩ := ArithmeticCore.canTransfer.exists_rational_projection_approx (n := n) hA h₀ (C₁ + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨C', by omega, ?_⟩
-  filter_upwards [hProj,
+  filter_upwards [hTransferBound,
     ArithmeticCore.canTransfer.eventually_approx_bounded_radius (n := n) hA h₀ 1 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.approximable_of_good_approx (n := n) hA h₀,
     ArithmeticCore.canTransfer.eventually_size_params_of_lower_bound n (C₀ := C₀) (by omega),
@@ -51,11 +51,11 @@ theorem _root_.ArithmeticCore.canTransfer.level_step_approximable_of_local_bound
     ArithmeticCore.canTransfer.eventually_unitIntervalModel,
     ArithmeticCore.canTransfer.eventually_log_power_absorption n 0 1 (ArithmeticCore.canTransfer.linear_approach_le_t (n : ℝ)),
     ArithmeticCore.canTransfer.eventually_le_lambda 1 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))]
-    with s hProj hDistBound2 hLim3 eventually_sizeParams_of_large_radius ⟨_, invLogPow, pos, anti⟩ hw hn hl 𝒮 j α z ς e ε D L w u hj hα hz hL hParam6 hD controlled_approx_of_same_point hu hSigmaLe he hε
+    with s hTransferBound hDistBound2 hLim3 eventually_sizeParams_of_large_radius ⟨_, invLogPow, pos, anti⟩ hw hn hl 𝒮 j α z ς e ε D L w u hj hα hz hL hParam6 hD controlled_approx_of_same_point hu hSigmaLe he hε
   clear hOffNe hConstPos
   have invLambdaPow : s.invLambdaPow (C₁ + 1) ≤ s.invLambdaPow 1 := anti (by omega)
   have hw₀ : 0 ≤ dyadicScale s.etaOfScale := by linarith [hw.hLowerLe, hw.pos]
-  obtain ⟨w', hProjectedBound, -, hDistLe17⟩ := hProj 𝒮 L w _ D u hL.compare_of_coordinate_dependence hParam6 (pow_le_pow_right₀ hl (by omega)) hD
+  obtain ⟨w', hProjectedBound, -, hDistLe17⟩ := hTransferBound 𝒮 L w _ D u hL.compare_of_coordinate_dependence hParam6 (pow_le_pow_right₀ hl (by omega)) hD
   have lift : GoodApprox 𝒮 (ς + s.invLambdaPow 1) (e + 2 * s.invLambdaPow 1) w' (fun p => (𝒮 p).T.interpolated j α) L :=
     (controlled_approx_of_same_point.conj2 hDistLe17).mono (by linarith) fun p ⟨h₁, h₂⟩ E hE => by
       have h₃ := hu p E hE
@@ -80,11 +80,11 @@ theorem _root_.ArithmeticCore.canTransfer.approximable_level_step_sub_inv (C₁ 
       (D₁ + D₂ + s.residueRatio * Real.log (halfExpFloor z) + s.lam ^ C')) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · exact ⟨_, rfl, .of_forall fun _ _ _ _ hj => absurd hj (Nat.not_lt_zero _)⟩
-  obtain ⟨c₁, hConstPos, hFiberSum⟩ := ArithmeticCore.canTransfer.exists_rat_split_level_approx (n := n) hA h₀ C₁ κ (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
-  obtain ⟨c₂, hConstantPos, hDiff3⟩ := ArithmeticCore.canTransfer.level_step_approximable_of_local_bounds (n := n) hA h₀ 4 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨c₁, hConstPos, hTransferEstimate⟩ := ArithmeticCore.canTransfer.exists_rat_split_level_approx (n := n) hA h₀ C₁ κ (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨c₂, hConstantSpec, hTransferAux⟩ := ArithmeticCore.canTransfer.level_step_approximable_of_local_bounds (n := n) hA h₀ 4 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨c₁ + c₂ + 1, by omega, ?_⟩
-  filter_upwards [hFiberSum,
-    hDiff3,
+  filter_upwards [hTransferEstimate,
+    hTransferAux,
     ArithmeticCore.canTransfer.eventually_split_scale_coords n (C₀ := C₀) (by omega),
     ArithmeticCore.canTransfer.exists_pair_approx_linear_combination n h₀ 1 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_size_params_of_lower_bound n (C₀ := C₀) (by omega),
@@ -101,9 +101,9 @@ theorem _root_.ArithmeticCore.canTransfer.approximable_level_step_sub_inv (C₁ 
     ArithmeticCore.canTransfer.eventually_scale_pos,
     ArithmeticCore.canTransfer.eventually_le_log 8 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_goodPrimeCount_pos h₀]
-    with s hFiberSum hDiff3 hSpec23 hloc eventually_sizeParams_of_large_radius ⟨hΔ, _⟩ ⟨weight_test_cost_bound, _⟩ ⟨_, hBound20⟩ hw ⟨_, slope⟩ hti ⟨_, invLogPow, pos, _⟩ hκ hc₁ hC₁
+    with s hTransferEstimate hTransferAux hSpec23 hloc eventually_sizeParams_of_large_radius ⟨hΔ, _⟩ ⟨weight_test_cost_bound, _⟩ ⟨_, hBound20⟩ hw ⟨_, slope⟩ hti ⟨_, invLogPow, pos, _⟩ hκ hc₁ hC₁
       ⟨_, hLe3, hLamPowLeJ⟩ ht hLogPowLe 𝒮 j k hj hk hkBound7 α z ε₁ ε₂ D₁ D₂ hz hzJ hα hα' h₁ h₂ hε hDFirst hDSecond
-  clear hCoeffAux3 hConstPos hConstantPos
+  clear hCoeffAux3 hConstPos hConstantSpec
   have hk' : (5 : ℝ) ≤ k := by exact_mod_cast hk
   have hEightLeJ : 8 ≤ s.J := ht.trans (hLe3.trans hLamPowLeJ)
   obtain ⟨hQ, -, hQAux⟩ := floor_exp_half_log_bounds (show 0 ≤ z by linarith)
@@ -122,10 +122,10 @@ theorem _root_.ArithmeticCore.canTransfer.approximable_level_step_sub_inv (C₁ 
     (eventually_sizeParams_of_large_radius z _ (by linarith) hSupport) (hSupportAux p).1 (hSupportAux p).2.1 (hSupportAux p).2.2
   obtain ⟨y₁, r₁, l₁⟩ := h₁ _ hScaleEstimate
   obtain ⟨y₂, r₂, l₂⟩ := h₂ _ sY
-  obtain ⟨w, hParam6, hDistLe17⟩ := hFiberSum 𝒮 j k (halfExpFloor z) α ε₁ ε₂ D₁ D₂ ⟨_, _, hScaleEstimate.compare_of_coordinate_dependence, sY.compare_of_coordinate_dependence, y₁, y₂, r₁, r₂, l₁, l₂, g, E₁, E₂,
+  obtain ⟨w, hParam6, hDistLe17⟩ := hTransferEstimate 𝒮 j k (halfExpFloor z) α ε₁ ε₂ D₁ D₂ ⟨_, _, hScaleEstimate.compare_of_coordinate_dependence, sY.compare_of_coordinate_dependence, y₁, y₂, r₁, r₂, l₁, l₂, g, E₁, E₂,
     exists_uniform_multiplier_of_lifts, fun p v => line_pair_approx_of_rename_error (by linarith) (exists_uniform_multiplier_of_lifts p) (controlled_approx_of_same_point p) (hg v)⟩ hj hk hkBound7 hQ (by linarith) hα hα' hε hDFirst hDSecond
   have hw₁ : 0 ≤ 2 * s.etaOfScale * √(dyadicScale s.etaOfScale) / k := by have := hw.pos; positivity
-  refine approximable_mono (hDiff3 𝒮 j _ z _ _ _ _ _ w _ hj m₁ (by linarith) hSupport hParam6 ?_ hDistLe17 hu (by linarith [pos 1])
+  refine approximable_mono (hTransferAux 𝒮 j _ z _ _ _ _ _ w _ hj m₁ (by linarith) hSupport hParam6 ?_ hDistLe17 hu (by linarith [pos 1])
     (by linarith) ?_) le_rfl (by linarith [add_powers_le_power_sum_succ (show 2 ≤ s.lam by linarith) c₁ c₂])
   · have h₃ : s.residueRatio * Real.log (halfExpFloor z) ≤ s.lam * (C₁ * s.J) :=
       mul_le_mul slope (by linarith) (Real.log_natCast_nonneg _) (by linarith)

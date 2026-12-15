@@ -69,10 +69,10 @@ theorem fourierCoeff_periodization_eq_integral {ι : Type*} [Fintype ι] (F : (�
   classical
   set G : (ι → ℝ) → ℂ := fun u ↦ F u * exp (-((2 * Real.pi * ∑ i, (n i : ℝ) * u i : ℝ) : ℂ) * I)
     with hGEq2
-  have hGAux : Continuous G := by
+  have hGContinuous : Continuous G := by
     simp only [hGEq2]
     fun_prop
-  have hNormEq6 : ∀ u, ‖G u‖ = ‖F u‖ := by
+  have hNormGEqNormF : ∀ u, ‖G u‖ = ‖F u‖ := by
     intro u
     simp only [hGEq2]
     rw [norm_mul, ← ofReal_neg, norm_exp_ofReal_mul_I, mul_one]
@@ -81,12 +81,12 @@ theorem fourierCoeff_periodization_eq_integral {ι : Type*} [Fintype ι] (F : (�
     refine this.congr (Filter.Eventually.of_forall fun t ↦ ?_)
     simp only [Real.norm_eq_abs]
     rw [Real.rpow_neg (by positivity), Real.rpow_two]
-  have hProdBound : Integrable (fun t : ι → ℝ ↦ ∏ i, ((1 + |t i|) ^ 2)⁻¹) :=
+  have hInvSqProdIntegrable : Integrable (fun t : ι → ℝ ↦ ∏ i, ((1 + |t i|) ^ 2)⁻¹) :=
     Integrable.fintype_prod (f := fun _ t ↦ ((1 + |t|) ^ 2)⁻¹) (fun _ ↦ h1)
   have hFi : Integrable F :=
-    (hProdBound.const_mul C).mono' hF.aestronglyMeasurable (ae_of_all _ hC)
-  have hIntegrable : Integrable G :=
-    hFi.norm.mono' hGAux.aestronglyMeasurable (ae_of_all _ fun u ↦ (hNormEq6 u).le)
+    (hInvSqProdIntegrable.const_mul C).mono' hF.aestronglyMeasurable (ae_of_all _ hC)
+  have hGIntegrable : Integrable G :=
+    hFi.norm.mono' hGContinuous.aestronglyMeasurable (ae_of_all _ fun u ↦ (hNormGEqNormF u).le)
   have hper : ∀ (u : ι → ℝ) (k : ι → ℤ),
       exp (-((2 * Real.pi * ∑ i, (n i : ℝ) * (u + fun i ↦ (k i : ℝ)) i : ℝ) : ℂ) * I) =
         exp (-((2 * Real.pi * ∑ i, (n i : ℝ) * u i : ℝ) : ℂ) * I) := by
@@ -121,9 +121,9 @@ theorem fourierCoeff_periodization_eq_integral {ι : Type*} [Fintype ι] (F : (�
   simp only [Pi.zero_apply, zero_add]
   refine (integral_congr_ae (ae_of_all _ hint)).trans ?_
   rw [← integral_tsum_of_summable_integral_norm]
-  · exact (hasSum_integral_unit_cube_translates G hIntegrable).tsum_eq
+  · exact (hasSum_integral_unit_cube_translates G hGIntegrable).tsum_eq
   · intro k
-    exact (hIntegrable.comp_add_right (fun i ↦ (k i : ℝ))).integrableOn
-  · exact (hasSum_integral_unit_cube_translates (fun u ↦ ‖G u‖) hIntegrable.norm).summable
+    exact (hGIntegrable.comp_add_right (fun i ↦ (k i : ℝ))).integrableOn
+  · exact (hasSum_integral_unit_cube_translates (fun u ↦ ‖G u‖) hGIntegrable.norm).summable
 
 end Deduction2.HeckeAnalysis.FourierTransform2

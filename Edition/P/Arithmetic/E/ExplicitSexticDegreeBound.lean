@@ -8,8 +8,8 @@ public import Mathlib.Computability.Primrec.List
 
 @[expose] public section
 
-namespace ArithmeticCore.existsAtypicalCoverBound.ExplicitInequalities2
+namespace ArithmeticCore.UniformDegreeBound2.ExplicitInequalities2
 
 def sexticDegreeBound (d : ℕ) : ℕ := 2 * d ^ 2 * (d ^ 4 + d ^ 2 + d) + d ^ 2
 
-end ArithmeticCore.existsAtypicalCoverBound.ExplicitInequalities2
+end ArithmeticCore.UniformDegreeBound2.ExplicitInequalities2

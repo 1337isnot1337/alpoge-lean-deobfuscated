@@ -15,7 +15,7 @@ namespace AuxiliaryTheory.PrimeCoordinates
 namespace ProjectiveStarData
 open LocalModels LocalModels.ProjectiveStarData SubmoduleModel.Sub FiniteRankModel GradedReduction MetricCone
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {p : ℕ} [Fact p.Prime] [Algebra (ZMod p) K]
-variable (P : planeCurveHeightBound p M) {n : ℕ}
+variable (P : ProjectivePlaneFiltrationData p M) {n : ℕ}
 
 theorem plane_space_le_stage_zero : P.E n ≤ chain_of_normal P n 0 := fun _ hx =>
   ⟨hx, (mem_sigmaTensor_iff _ _).2 fun m => by simpa using ((mem_E_iff P).1 hx).1 m⟩

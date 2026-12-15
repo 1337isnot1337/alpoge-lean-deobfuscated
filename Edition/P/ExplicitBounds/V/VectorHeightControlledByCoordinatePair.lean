@@ -58,27 +58,27 @@ theorem exists_pair_controlling_affine_height : HeightControlledByTwoCoords := b
     rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
   have hEraseNonempty : (Finset.univ.erase j₁).Nonempty := Finset.card_pos.1 (by omega)
   obtain ⟨j₂, hj₂, hmax⟩ := (Finset.univ.erase j₁).exists_max_image
-    (fun j => affineHeight2 (![ξ j₁, ξ j] : Fin 2 → F)) hEraseNonempty
+    (fun j => absoluteLogProjectiveHeight (![ξ j₁, ξ j] : Fin 2 → F)) hEraseNonempty
   refine ⟨j₁, j₂, (Finset.ne_of_mem_erase hj₂).symm, h₁, ?_⟩
   have hd : (0 : ℝ) < (Module.finrank ℚ F : ℝ) := by exact_mod_cast Module.finrank_pos
-  have hrel : ∀ {m : ℕ} (x : Fin m → F), x ≠ 0 → relativeLogHeight2 x = Height.mulHeight x := by
+  have hrel : ∀ {m : ℕ} (x : Fin m → F), x ≠ 0 → relativeMultiplicativeHeight x = Height.mulHeight x := by
     intro m x hx
     rw [NumberField.mulHeight_eq hx]
     rfl
   have hPairNeZero : ∀ j, (![ξ j₁, ξ j] : Fin 2 → F) ≠ 0 := fun j h => h₁ (by simpa using congrFun h 0)
-  have hLogSumEq : ∑ j ∈ Finset.univ.erase j₁, Real.log (relativeLogHeight2 (![ξ j₁, ξ j] : Fin 2 → F)) =
+  have hLogSumEq : ∑ j ∈ Finset.univ.erase j₁, Real.log (relativeMultiplicativeHeight (![ξ j₁, ξ j] : Fin 2 → F)) =
       Real.log (∏ j ∈ Finset.univ.erase j₁, Height.mulHeight (![ξ j₁, ξ j] : Fin 2 → F)) := by
     rw [Real.log_prod (fun j _ => Height.mulHeight_ne_zero _)]
     exact Finset.sum_congr rfl fun j _ => by rw [hrel _ (hPairNeZero j)]
-  have hsum : affineHeight2 ξ ≤ ∑ j ∈ Finset.univ.erase j₁, affineHeight2 (![ξ j₁, ξ j] : Fin 2 → F) := by
-    unfold affineHeight2
+  have hsum : absoluteLogProjectiveHeight ξ ≤ ∑ j ∈ Finset.univ.erase j₁, absoluteLogProjectiveHeight (![ξ j₁, ξ j] : Fin 2 → F) := by
+    unfold absoluteLogProjectiveHeight
     rw [← Finset.sum_div, hLogSumEq, hrel ξ hξ]
     exact (div_le_div_iff_of_pos_right hd).2
       (Real.log_le_log (Height.mulHeight_pos _) (mulHeight_le_prod_pair_heights ξ j₁ h₁))
-  calc affineHeight2 ξ ≤ ∑ j ∈ Finset.univ.erase j₁, affineHeight2 (![ξ j₁, ξ j] : Fin 2 → F) := hsum
-    _ ≤ (Finset.univ.erase j₁).card • affineHeight2 (![ξ j₁, ξ j₂] : Fin 2 → F) :=
+  calc absoluteLogProjectiveHeight ξ ≤ ∑ j ∈ Finset.univ.erase j₁, absoluteLogProjectiveHeight (![ξ j₁, ξ j] : Fin 2 → F) := hsum
+    _ ≤ (Finset.univ.erase j₁).card • absoluteLogProjectiveHeight (![ξ j₁, ξ j₂] : Fin 2 → F) :=
         Finset.sum_le_card_nsmul _ _ _ hmax
-    _ = ((N : ℝ) - 1) * affineHeight2 (![ξ j₁, ξ j₂] : Fin 2 → F) := by
+    _ = ((N : ℝ) - 1) * absoluteLogProjectiveHeight (![ξ j₁, ξ j₂] : Fin 2 → F) := by
         rw [nsmul_eq_mul, hcard, Nat.cast_sub (by omega), Nat.cast_one]
 
 end ArithBounds.SubspaceTheorem2

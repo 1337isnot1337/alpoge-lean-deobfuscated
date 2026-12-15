@@ -191,9 +191,9 @@ theorem homogeneousLiftFromLevelZero : BaseHomogeneousLiftExtraction := by
       · exact fun h => absurd (Finset.mem_filter.2 ⟨ha₀, hImageAZeroEqBeta⟩) h
     exact fun h => MvPolynomial.mem_support_iff.1 ha₀ (by rw [← hc, h]; simp)
   have h0 : ∀ l, 1 ≤ constantDepth r (m + 1) l := fun _ => Nat.le_add_left 1 m
-  have hFrobeniusLiftX : ∀ l, transferMap p (constantDepth r (m + 1)) K (X l) =
+  have hFrobeniusLiftX : ∀ l, wittFrobeniusSubstitution p (constantDepth r (m + 1)) K (X l) =
       X (PolynomialElimination.map_const_bot h0 l) ^ (fun l => p ^ (constantDepth r (m + 1) l - 1)) l := fun l => by
-    rw [transferMap, aeval_X, ← PolynomialElimination.witt_variable_coeff_of_lt (p := p) (PolynomialElimination.map_const_bot h0 l)]
+    rw [wittFrobeniusSubstitution, aeval_X, ← PolynomialElimination.witt_variable_coeff_of_lt (p := p) (PolynomialElimination.map_const_bot h0 l)]
     rfl
   obtain ⟨h, hh, hsupp⟩ := PolynomialElimination.exists_preimage_of_support_in_range hFrobeniusLiftX (R := H) fun b hb => by
     obtain ⟨a, ha, hBetaLe9, rfl⟩ := hHs b hb

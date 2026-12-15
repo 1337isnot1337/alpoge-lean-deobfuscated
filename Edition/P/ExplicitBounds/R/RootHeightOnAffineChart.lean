@@ -142,12 +142,12 @@ private lemma ht_root_le_log_add_sum3 {N : ℕ} (hN : 1 ≤ N) (b : ℕ → F) {
   rw [← Finset.sum_div, div_le_iff₀ hd, add_mul, div_mul_cancel₀ _ hd.ne']
   linarith [mul_comm (Real.log N) (Module.finrank ℚ F : ℝ)]
 
-private lemma source_height_nonneg2 (P : hFLe3 F) : 0 ≤ sourceHP P :=
+private lemma source_height_nonneg2 (P : BinaryPolynomial F) : 0 ≤ multivariateCoeffHeightSum P :=
   Finset.sum_nonneg fun _ _ => ht_nonneg5 _
 
-private lemma ht_eval_one_le_of_homogeneous {n N : ℕ} {P : hFLe3 F} (hom : P.IsHomogeneous n) (hn : n ≤ N) (t : F) :
+private lemma ht_eval_one_le_of_homogeneous {n N : ℕ} {P : BinaryPolynomial F} (hom : P.IsHomogeneous n) (hn : n ≤ N) (t : F) :
     StatementData.ht (MvPolynomial.eval ![1, t] P) ≤
-        ((N : ℝ) + 1) + sourceHP P + ((N : ℝ) + 1) * N * StatementData.ht t := by
+        ((N : ℝ) + 1) + multivariateCoeffHeightSum P + ((N : ℝ) + 1) * N * StatementData.ht t := by
   classical
   have hsum : ∀ m ∈ P.support, m 0 + m 1 = n := fun m hm => by
     have := hom.degree_eq_sum_deg_support hm
@@ -185,16 +185,16 @@ private lemma ht_eval_one_le_of_homogeneous {n N : ℕ} {P : hFLe3 F} (hom : P.I
   calc Real.log P.support.card + ∑ m ∈ P.support, StatementData.ht (P.coeff m * t ^ m 1)
       ≤ P.support.card + ∑ m ∈ P.support, (StatementData.ht (P.coeff m) + N * StatementData.ht t) :=
         add_le_add (log_le_self_nat _) (Finset.sum_le_sum hTermHt)
-    _ = P.support.card + sourceHP P + P.support.card * (N * StatementData.ht t) := by
+    _ = P.support.card + multivariateCoeffHeightSum P + P.support.card * (N * StatementData.ht t) := by
         rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
-        simp only [sourceHP]
+        simp only [multivariateCoeffHeightSum]
         ring
-    _ ≤ ((N : ℝ) + 1) + sourceHP P + ((N : ℝ) + 1) * N * StatementData.ht t := by
+    _ ≤ ((N : ℝ) + 1) + multivariateCoeffHeightSum P + ((N : ℝ) + 1) * N * StatementData.ht t := by
         nlinarith
 
 end Helpers
 
-theorem ht_root_le_of_coord_dual [NumberField F] {N : ℕ} {G : (hFLe3 F)[X]} (hF : CoordDual 1 N G) {s t : F}
+theorem ht_root_le_of_coord_dual [NumberField F] {N : ℕ} {G : (BinaryPolynomial F)[X]} (hF : WeightedMonicForm 1 N G) {s t : F}
     (h : evalTernary G 1 s t = 0) :
     StatementData.ht s ≤ nestedCoeffHeightSum G + (N + 1) ^ 3 * StatementData.ht t + (N + 1) ^ 2 := by
   classical
@@ -214,19 +214,19 @@ theorem ht_root_le_of_coord_dual [NumberField F] {N : ℕ} {G : (hFLe3 F)[X]} (h
     · exact h0
   have h1 := ht_root_le_log_add_sum3 hN (fun l => MvPolynomial.eval ![1, t] (G.coeff l)) hMinPoly
   have hCoeffHt : ∀ l ∈ Finset.range N, StatementData.ht (MvPolynomial.eval ![1, t] (G.coeff l)) ≤
-      ((N : ℝ) + 1) + sourceHP (G.coeff l) + ((N : ℝ) + 1) * N * StatementData.ht t := fun l hl =>
+      ((N : ℝ) + 1) + multivariateCoeffHeightSum (G.coeff l) + ((N : ℝ) + 1) * N * StatementData.ht t := fun l hl =>
     ht_eval_one_le_of_homogeneous (hF.hom l (Finset.mem_range.1 hl).le) (by omega) t
   have hSumLe := Finset.sum_le_sum hCoeffHt
   rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_const, Finset.sum_const,
       Finset.card_range,
     nsmul_eq_mul, nsmul_eq_mul] at hSumLe
-  have hSourceLe : ∑ l ∈ Finset.range N, sourceHP (G.coeff l) ≤ nestedCoeffHeightSum G := by
-    have hFilterSum : ∑ l ∈ (Finset.range N).filter (· ∈ G.support), sourceHP (G.coeff l) =
-        ∑ l ∈ Finset.range N, sourceHP (G.coeff l) :=
+  have hSourceLe : ∑ l ∈ Finset.range N, multivariateCoeffHeightSum (G.coeff l) ≤ nestedCoeffHeightSum G := by
+    have hFilterSum : ∑ l ∈ (Finset.range N).filter (· ∈ G.support), multivariateCoeffHeightSum (G.coeff l) =
+        ∑ l ∈ Finset.range N, multivariateCoeffHeightSum (G.coeff l) :=
       Finset.sum_filter_of_ne fun l _ hNonzero => by
         by_contra hl
         rw [Polynomial.notMem_support_iff.1 hl] at hNonzero
-        exact hNonzero (by simp [sourceHP])
+        exact hNonzero (by simp [multivariateCoeffHeightSum])
     rw [← hFilterSum]
     exact Finset.sum_le_sum_of_subset_of_nonneg (fun l hl => (Finset.mem_filter.1 hl).2)
       fun l _ _ => source_height_nonneg2 _

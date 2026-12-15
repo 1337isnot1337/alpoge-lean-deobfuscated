@@ -14,8 +14,8 @@ open NumberField
 
 private theorem affine_height_eq_log_height_div_finrank2 {K : Type} [Field K] [NumberField K] {n : ℕ}
     (x : Fin n → K) (hx : x ≠ 0) :
-    affineHeight2 x = Height.logHeight x / (Module.finrank ℚ K : ℝ) := by
-  rw [affineHeight2, relativeLogHeight2, Height.logHeight_eq_log_mulHeight, NumberField.mulHeight_eq hx]
+    absoluteLogProjectiveHeight x = Height.logHeight x / (Module.finrank ℚ K : ℝ) := by
+  rw [absoluteLogProjectiveHeight, relativeMultiplicativeHeight, Height.logHeight_eq_log_mulHeight, NumberField.mulHeight_eq hx]
   rfl
 
 private theorem scalar_height_eq_log_height_div_degree {K : Type} [Field K] [NumberField K] (a : K) :

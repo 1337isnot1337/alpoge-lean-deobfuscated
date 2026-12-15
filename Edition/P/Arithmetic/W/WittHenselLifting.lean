@@ -10,7 +10,7 @@ public import Mathlib
 
 open Polynomial
 
-namespace ArithmeticCore.hNPos4.ExplicitInequalities2.Loc
+namespace ArithmeticCore.UniformSelection.ExplicitInequalities2.Loc
 
 def WittReduction : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (S : Type) [CommRing S] [CharP S p] (n : ℕ) (g : (WittVector p S)[X]) (a : S),
@@ -32,4 +32,4 @@ def HenselLiftCoeffFormula : Prop :=
       ∀ j < n, Θ.coeff j = MvPolynomial.aeval (fun o : Option (Option (Fin r × Fin n)) =>
         o.elim u fun o' => o'.elim a fun li => (g.coeff li.1).coeff li.2) (P j)
 
-end ArithmeticCore.hNPos4.ExplicitInequalities2.Loc
+end ArithmeticCore.UniformSelection.ExplicitInequalities2.Loc

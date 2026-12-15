@@ -291,8 +291,8 @@ theorem one_le_norm_mul_finprod_finite_norm {n : ℕ} (x : Fin n → K) (c : Fin
 
 theorem exists_integral_scaling_with_bound {n : ℕ} (x : Fin n → K) (hx : x ≠ 0) :
     ∃ μ : K, μ ≠ 0 ∧ (∀ i, IsIntegral ℤ (μ * x i)) ∧ (∀ w : InfinitePlace K,
-      w μ * infiniteNorm2 w x ≤ (minkowskiScalingFactor K ^ 2 * relativeLogHeight2 x) ^ ((Module.finrank ℚ K : ℝ)⁻¹)) ∧
-      0 < relativeLogHeight2 x := by
+      w μ * infiniteNorm2 w x ≤ (minkowskiScalingFactor K ^ 2 * relativeMultiplicativeHeight x) ^ ((Module.finrank ℚ K : ℝ)⁻¹)) ∧
+      0 < relativeMultiplicativeHeight x := by
   set a := FractionalIdeal.spanFinset (𝓞 K) Finset.univ x with ha
   have ha0 : a ≠ 0 := span_finset_ne_zero x hx
   set unitIdeal : (FractionalIdeal (nonZeroDivisors (𝓞 K)) K)ˣ := Units.mk0 a ha0 with hau
@@ -309,7 +309,7 @@ theorem exists_integral_scaling_with_bound {n : ℕ} (x : Fin n → K) (hx : x �
     obtain ⟨c, rfl⟩ := (mem_span_finset_iff_exists_sum_smul x z).1 hz
     exact (one_le_norm_mul_finprod_finite_norm x c hzNonzero).trans (mul_le_mul_of_nonneg_right hzBound hP)
   have hPPos : 0 < P := pos_of_mul_pos_right (lt_of_lt_of_le one_pos h1) (mul_pos hK hPos).le
-  have hHeightEq : relativeLogHeight2 x = (∏ w, m w ^ w.mult) * P := rfl
+  have hHeightEq : relativeMultiplicativeHeight x = (∏ w, m w ^ w.mult) * P := rfl
   obtain ⟨t, ht, htBound, hSlotAdd⟩ := exists_mem_weighted_place_bound unitIdeal⁻¹ m hm
   have hInvNorm : (FractionalIdeal.absNorm
       ((unitIdeal⁻¹ : (FractionalIdeal (nonZeroDivisors (𝓞 K)) K)ˣ) :
@@ -319,7 +319,7 @@ theorem exists_integral_scaling_with_bound {n : ℕ} (x : Fin n → K) (hx : x �
   rw [hInvNorm] at hSlotAdd
   set X := minkowskiScalingFactor K * idealNorm⁻¹ * ∏ w, m w ^ w.mult with hX
   have hXPos : 0 < X := mul_pos (mul_pos hK (inv_pos.2 hPos)) hG
-  have hXLe : X ≤ minkowskiScalingFactor K ^ 2 * relativeLogHeight2 x := by
+  have hXLe : X ≤ minkowskiScalingFactor K ^ 2 * relativeMultiplicativeHeight x := by
     rw [hHeightEq]
     have hinv : idealNorm⁻¹ ≤ minkowskiScalingFactor K * P := by
       rw [inv_eq_one_div, div_le_iff₀ hPos]
@@ -344,7 +344,7 @@ theorem exists_integral_scaling_with_bound {n : ℕ} (x : Fin n → K) (hx : x �
 
 end MinkowskiScaling
 
-theorem integral_scaling_bound_kappa36 : IntegralRescalingWithNormBounds importedKappa36 := by
+theorem integral_scaling_bound_kappa36 : IntegralRescalingWithNormBounds integralPointScalingConstant := by
   intro n d K _ _ hd x hx
   subst hd
   obtain ⟨μ, hμ0, hint, hw, hR⟩ := MinkowskiScaling.exists_integral_scaling_with_bound x hx
@@ -358,36 +358,36 @@ theorem integral_scaling_bound_kappa36 : IntegralRescalingWithNormBounds importe
     linarith
   have hKappaLe : κ ≤ Real.exp (((Module.finrank ℚ K : ℝ) + 1) * s) :=
     MinkowskiScaling.minkowski_scaling_factor_le_exp
-  have hC : ((importedKappa36 (Module.finrank ℚ K) : ℕ) : ℝ) * s =
+  have hC : ((integralPointScalingConstant (Module.finrank ℚ K) : ℕ) : ℝ) * s =
       ((Module.finrank ℚ K : ℝ) + 1) * s + ((Module.finrank ℚ K : ℝ) + 1) * s := by
-    simp only [importedKappa36]
+    simp only [integralPointScalingConstant]
     push_cast
     ring
-  have hKappaSqLe : κ ^ 2 ≤ Real.exp ((importedKappa36 (Module.finrank ℚ K) : ℝ) * s) := by
+  have hKappaSqLe : κ ^ 2 ≤ Real.exp ((integralPointScalingConstant (Module.finrank ℚ K) : ℝ) * s) := by
     rw [hC, Real.exp_add, sq]
     exact mul_le_mul hKappaLe hKappaLe hKappaPos.le (Real.exp_pos _).le
-  have hOneLeExp : 1 ≤ Real.exp ((importedKappa36 (Module.finrank ℚ K) : ℝ) * s) :=
+  have hOneLeExp : 1 ≤ Real.exp ((integralPointScalingConstant (Module.finrank ℚ K) : ℝ) * s) :=
     Real.one_le_exp (mul_nonneg (Nat.cast_nonneg _) hs0)
   have hOneLeDeg : (1 : ℝ) ≤ (Module.finrank ℚ K : ℝ) := Nat.one_le_cast.mpr Module.finrank_pos
   refine ⟨μ, hμ0, hint, fun w => ?_, ?_⟩
   · rw [MinkowskiScaling.infinite_norm_smul2, Real.exp_add]
-    have hHeightRpow : relativeLogHeight2 x ^ ((Module.finrank ℚ K : ℝ)⁻¹) = Real.exp (affineHeight2 x) := by
+    have hHeightRpow : relativeMultiplicativeHeight x ^ ((Module.finrank ℚ K : ℝ)⁻¹) = Real.exp (absoluteLogProjectiveHeight x) := by
       rw [Real.rpow_def_of_pos hR]
-      unfold affineHeight2
+      unfold absoluteLogProjectiveHeight
       rw [div_eq_mul_inv]
     have hKappaRpowLe : (κ ^ 2) ^ ((Module.finrank ℚ K : ℝ)⁻¹) ≤
-        Real.exp ((importedKappa36 (Module.finrank ℚ K) : ℝ) * s) := by
+        Real.exp ((integralPointScalingConstant (Module.finrank ℚ K) : ℝ) * s) := by
       calc (κ ^ 2) ^ ((Module.finrank ℚ K : ℝ)⁻¹)
-          ≤ (Real.exp ((importedKappa36 (Module.finrank ℚ K) : ℝ) * s)) ^
+          ≤ (Real.exp ((integralPointScalingConstant (Module.finrank ℚ K) : ℝ) * s)) ^
               ((Module.finrank ℚ K : ℝ)⁻¹) :=
             Real.rpow_le_rpow (by positivity) hKappaSqLe (by positivity)
-        _ ≤ (Real.exp ((importedKappa36 (Module.finrank ℚ K) : ℝ) * s)) ^ (1 : ℝ) :=
+        _ ≤ (Real.exp ((integralPointScalingConstant (Module.finrank ℚ K) : ℝ) * s)) ^ (1 : ℝ) :=
             Real.rpow_le_rpow_of_exponent_le hOneLeExp (inv_le_one_of_one_le₀ hOneLeDeg)
-        _ = Real.exp ((importedKappa36 (Module.finrank ℚ K) : ℝ) * s) := Real.rpow_one _
-    calc w μ * infiniteNorm2 w x ≤ (κ ^ 2 * relativeLogHeight2 x) ^ ((Module.finrank ℚ K : ℝ)⁻¹) := hw w
-      _ = relativeLogHeight2 x ^ ((Module.finrank ℚ K : ℝ)⁻¹) * (κ ^ 2) ^ ((Module.finrank ℚ K : ℝ)⁻¹) := by
+        _ = Real.exp ((integralPointScalingConstant (Module.finrank ℚ K) : ℝ) * s) := Real.rpow_one _
+    calc w μ * infiniteNorm2 w x ≤ (κ ^ 2 * relativeMultiplicativeHeight x) ^ ((Module.finrank ℚ K : ℝ)⁻¹) := hw w
+      _ = relativeMultiplicativeHeight x ^ ((Module.finrank ℚ K : ℝ)⁻¹) * (κ ^ 2) ^ ((Module.finrank ℚ K : ℝ)⁻¹) := by
           rw [Real.mul_rpow (by positivity) hR.le, mul_comm]
-      _ ≤ Real.exp (affineHeight2 x) * Real.exp ((importedKappa36 (Module.finrank ℚ K) : ℝ) * s) :=
+      _ ≤ Real.exp (absoluteLogProjectiveHeight x) * Real.exp ((integralPointScalingConstant (Module.finrank ℚ K) : ℝ) * s) :=
           mul_le_mul (le_of_eq hHeightRpow) hKappaRpowLe (by positivity) (Real.exp_pos _).le
   · have hfin : ∏ᶠ v : FinitePlace K, finiteNorm2 v (μ • x) =
         (∏ᶠ v : FinitePlace K, v μ) * ∏ᶠ v : FinitePlace K, finiteNorm2 v x := by
@@ -401,45 +401,45 @@ theorem integral_scaling_bound_kappa36 : IntegralRescalingWithNormBounds importe
     have hP0 : 0 ≤ ∏ᶠ v : FinitePlace K, finiteNorm2 v x :=
       finprod_nonneg fun v => MinkowskiScaling.finite_norm_nonneg v x
     have hFinProdNonneg : 0 ≤ ∏ᶠ v : FinitePlace K, v μ := finprod_nonneg fun v => apply_nonneg v μ
-    have hHeightSplit : relativeLogHeight2 x = (∏ w : InfinitePlace K, infiniteNorm2 w x ^ w.mult) *
+    have hHeightSplit : relativeMultiplicativeHeight x = (∏ w : InfinitePlace K, infiniteNorm2 w x ^ w.mult) *
         ∏ᶠ v : FinitePlace K, finiteNorm2 v x := rfl
     have hProdMulLe : (∏ w : InfinitePlace K, w μ ^ w.mult) * ∏ w : InfinitePlace K, infiniteNorm2 w x ^ w.mult ≤
-        κ ^ 2 * relativeLogHeight2 x := by
+        κ ^ 2 * relativeMultiplicativeHeight x := by
       calc (∏ w : InfinitePlace K, w μ ^ w.mult) * ∏ w : InfinitePlace K, infiniteNorm2 w x ^ w.mult
           = ∏ w : InfinitePlace K, (w μ * infiniteNorm2 w x) ^ w.mult := by
             rw [← Finset.prod_mul_distrib]
             simp_rw [mul_pow]
-        _ ≤ ∏ w : InfinitePlace K, ((κ ^ 2 * relativeLogHeight2 x) ^ ((Module.finrank ℚ K : ℝ)⁻¹)) ^ w.mult :=
+        _ ≤ ∏ w : InfinitePlace K, ((κ ^ 2 * relativeMultiplicativeHeight x) ^ ((Module.finrank ℚ K : ℝ)⁻¹)) ^ w.mult :=
             Finset.prod_le_prod₀
               (fun w _ => pow_nonneg (mul_nonneg (apply_nonneg _ _)
                 (MinkowskiScaling.infinite_norm_pos3 w x hx).le) _)
               (fun w _ => pow_le_pow_left₀ (mul_nonneg (apply_nonneg _ _)
                 (MinkowskiScaling.infinite_norm_pos3 w x hx).le) (hw w) _)
-        _ = κ ^ 2 * relativeLogHeight2 x := by
+        _ = κ ^ 2 * relativeMultiplicativeHeight x := by
             rw [Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq,
               Real.rpow_inv_natCast_pow (mul_pos (pow_pos hKappaPos 2) hR).le Module.finrank_pos.ne']
     have hInfProdLe : ∏ w : InfinitePlace K, w μ ^ w.mult ≤ κ ^ 2 * ∏ᶠ v : FinitePlace K, finiteNorm2 v x := by
       refine le_of_mul_le_mul_right ?_ hInfProdPos
       calc (∏ w : InfinitePlace K, w μ ^ w.mult) * ∏ w : InfinitePlace K, infiniteNorm2 w x ^ w.mult
-          ≤ κ ^ 2 * relativeLogHeight2 x := hProdMulLe
+          ≤ κ ^ 2 * relativeMultiplicativeHeight x := hProdMulLe
         _ = κ ^ 2 * (∏ᶠ v : FinitePlace K, finiteNorm2 v x) *
             ∏ w : InfinitePlace K, infiniteNorm2 w x ^ w.mult := by rw [hHeightSplit]; ring
-    have hE : Real.exp (-((importedKappa36 (Module.finrank ℚ K) : ℝ) * s)) * κ ^ 2 ≤ 1 := by
+    have hE : Real.exp (-((integralPointScalingConstant (Module.finrank ℚ K) : ℝ) * s)) * κ ^ 2 ≤ 1 := by
       rw [Real.exp_neg]
-      calc (Real.exp ((importedKappa36 (Module.finrank ℚ K) : ℝ) * s))⁻¹ * κ ^ 2
-          ≤ (Real.exp ((importedKappa36 (Module.finrank ℚ K) : ℝ) * s))⁻¹ *
-              Real.exp ((importedKappa36 (Module.finrank ℚ K) : ℝ) * s) :=
+      calc (Real.exp ((integralPointScalingConstant (Module.finrank ℚ K) : ℝ) * s))⁻¹ * κ ^ 2
+          ≤ (Real.exp ((integralPointScalingConstant (Module.finrank ℚ K) : ℝ) * s))⁻¹ *
+              Real.exp ((integralPointScalingConstant (Module.finrank ℚ K) : ℝ) * s) :=
             mul_le_mul_of_nonneg_left hKappaSqLe (inv_nonneg.2 (Real.exp_pos _).le)
         _ = 1 := inv_mul_cancel₀ (Real.exp_pos _).ne'
     rw [hfin]
-    calc Real.exp (-((importedKappa36 (Module.finrank ℚ K) : ℝ) * s))
-        = Real.exp (-((importedKappa36 (Module.finrank ℚ K) : ℝ) * s)) *
+    calc Real.exp (-((integralPointScalingConstant (Module.finrank ℚ K) : ℝ) * s))
+        = Real.exp (-((integralPointScalingConstant (Module.finrank ℚ K) : ℝ) * s)) *
             ((∏ w : InfinitePlace K, w μ ^ w.mult) * ∏ᶠ v : FinitePlace K, v μ) := by
           rw [hpf, mul_one]
-      _ ≤ Real.exp (-((importedKappa36 (Module.finrank ℚ K) : ℝ) * s)) *
+      _ ≤ Real.exp (-((integralPointScalingConstant (Module.finrank ℚ K) : ℝ) * s)) *
             (κ ^ 2 * (∏ᶠ v : FinitePlace K, finiteNorm2 v x) * ∏ᶠ v : FinitePlace K, v μ) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hInfProdLe hFinProdNonneg) (Real.exp_pos _).le
-      _ = (Real.exp (-((importedKappa36 (Module.finrank ℚ K) : ℝ) * s)) * κ ^ 2) *
+      _ = (Real.exp (-((integralPointScalingConstant (Module.finrank ℚ K) : ℝ) * s)) * κ ^ 2) *
             ((∏ᶠ v : FinitePlace K, finiteNorm2 v x) * ∏ᶠ v : FinitePlace K, v μ) := by ring
       _ ≤ 1 * ((∏ᶠ v : FinitePlace K, finiteNorm2 v x) * ∏ᶠ v : FinitePlace K, v μ) :=
           mul_le_mul_of_nonneg_right hE (mul_nonneg hP0 hFinProdNonneg)

@@ -12,26 +12,26 @@ open NumberField Polynomial IntermediateField Module WithZero D
 section Degrees
 variable {F : Type} [Field F]
 
-private def supportDegreeAtMost (x : hFLe3 F) (d : ℤ) : Prop := ∀ m ∈ x.support, ((m.sum fun _ e => e : ℕ) : ℤ) ≤ d
+private def TotalDegreeAtMost (x : BinaryPolynomial F) (d : ℤ) : Prop := ∀ m ∈ x.support, ((m.sum fun _ e => e : ℕ) : ℤ) ≤ d
 
-private lemma support_degree_zero (d : ℤ) : supportDegreeAtMost (0 : hFLe3 F) d := by simp [supportDegreeAtMost]
+private lemma totalDegreeAtMost_zero (d : ℤ) : TotalDegreeAtMost (0 : BinaryPolynomial F) d := by simp [TotalDegreeAtMost]
 
-private lemma supportDegreeAtMost.mono {x : hFLe3 F} {d e : ℤ} (h : supportDegreeAtMost x d) (hde : d ≤ e) : supportDegreeAtMost x e :=
+private lemma TotalDegreeAtMost.mono {x : BinaryPolynomial F} {d e : ℤ} (h : TotalDegreeAtMost x d) (hde : d ≤ e) : TotalDegreeAtMost x e :=
   fun m hm => (h m hm).trans hde
 
-private lemma supportDegreeAtMost.add {x y : hFLe3 F} {d : ℤ} (hx : supportDegreeAtMost x d) (hy : supportDegreeAtMost y d) : supportDegreeAtMost (x + y) d :=
+private lemma TotalDegreeAtMost.add {x y : BinaryPolynomial F} {d : ℤ} (hx : TotalDegreeAtMost x d) (hy : TotalDegreeAtMost y d) : TotalDegreeAtMost (x + y) d :=
   fun m hm => (Finset.mem_union.1 (MvPolynomial.support_add hm)).elim (hx m) (hy m)
 
-private lemma supportDegreeAtMost.neg2 {x : hFLe3 F} {d : ℤ} (hx : supportDegreeAtMost x d) : supportDegreeAtMost (-x) d := by
+private lemma TotalDegreeAtMost.neg2 {x : BinaryPolynomial F} {d : ℤ} (hx : TotalDegreeAtMost x d) : TotalDegreeAtMost (-x) d := by
   intro m hm
   rw [MvPolynomial.support_neg] at hm
   exact hx m hm
 
-private lemma support_degree_sum {ι : Type*} (s : Finset ι) (f : ι → hFLe3 F) {d : ℤ} (h : ∀ k ∈ s, supportDegreeAtMost (f k) d) :
-    supportDegreeAtMost (∑ k ∈ s, f k) d :=
-  Finset.sum_induction f (fun x => supportDegreeAtMost x d) (fun _ _ hx hy => hx.add hy) (support_degree_zero d) h
+private lemma totalDegreeAtMost_sum {ι : Type*} (s : Finset ι) (f : ι → BinaryPolynomial F) {d : ℤ} (h : ∀ k ∈ s, TotalDegreeAtMost (f k) d) :
+    TotalDegreeAtMost (∑ k ∈ s, f k) d :=
+  Finset.sum_induction f (fun x => TotalDegreeAtMost x d) (fun _ _ hx hy => hx.add hy) (totalDegreeAtMost_zero d) h
 
-private lemma supportDegreeAtMost.mul {x y : hFLe3 F} {d e : ℤ} (hx : supportDegreeAtMost x d) (hy : supportDegreeAtMost y e) : supportDegreeAtMost (x * y) (d + e) := by
+private lemma TotalDegreeAtMost.mul {x y : BinaryPolynomial F} {d e : ℤ} (hx : TotalDegreeAtMost x d) (hy : TotalDegreeAtMost y e) : TotalDegreeAtMost (x * y) (d + e) := by
   classical
   intro m hm
   obtain ⟨p, hp, q, hq, rfl⟩ := Finset.mem_add.1 (MvPolynomial.support_mul x y hm)
@@ -39,30 +39,30 @@ private lemma supportDegreeAtMost.mul {x y : hFLe3 F} {d e : ℤ} (hx : supportD
   rw [Nat.cast_add]
   exact add_le_add (hx p hp) (hy q hq)
 
-private lemma support_degree_one : supportDegreeAtMost (1 : hFLe3 F) 0 := by
+private lemma totalDegreeAtMost_one : TotalDegreeAtMost (1 : BinaryPolynomial F) 0 := by
   intro m hm
   rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_one] at hm
   split_ifs at hm with h
   · subst h; simp
   · exact absurd rfl hm
 
-private lemma support_degree_prod {ι : Type*} (s : Finset ι) (f : ι → hFLe3 F) (d : ι → ℤ)
-    (h : ∀ k ∈ s, supportDegreeAtMost (f k) (d k)) : supportDegreeAtMost (∏ k ∈ s, f k) (∑ k ∈ s, d k) := by
+private lemma totalDegreeAtMost_prod {ι : Type*} (s : Finset ι) (f : ι → BinaryPolynomial F) (d : ι → ℤ)
+    (h : ∀ k ∈ s, TotalDegreeAtMost (f k) (d k)) : TotalDegreeAtMost (∏ k ∈ s, f k) (∑ k ∈ s, d k) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simpa using support_degree_one
+  | empty => simpa using totalDegreeAtMost_one
   | insert k s hk ih =>
     rw [Finset.prod_insert hk, Finset.sum_insert hk]
     exact (h k (Finset.mem_insert_self k s)).mul (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
-private lemma support_degree_of_homogeneous {x : hFLe3 F} {n : ℕ} (h : x.IsHomogeneous n) : supportDegreeAtMost x n := by
+private lemma totalDegreeAtMost_of_isHomogeneous {x : BinaryPolynomial F} {n : ℕ} (h : x.IsHomogeneous n) : TotalDegreeAtMost x n := by
   intro m hm
   have := h (MvPolynomial.mem_support_iff.1 hm)
   rw [Finsupp.weight_apply] at this
   simp only [Pi.one_apply, smul_eq_mul, mul_one] at this
   exact_mod_cast this.le
 
-private lemma total_degree_le_of_support_degree {x : hFLe3 F} {n : ℕ} (h : supportDegreeAtMost x n) : x.totalDegree ≤ n :=
+private lemma totalDegree_le_of_totalDegreeAtMost {x : BinaryPolynomial F} {n : ℕ} (h : TotalDegreeAtMost x n) : x.totalDegree ≤ n :=
   Finset.sup_le fun m hm => by exact_mod_cast h m hm
 
 end Degrees
@@ -70,65 +70,65 @@ end Degrees
 section FieldSection2
 variable {F : Type} [Field F] {n : ℕ}
 
-private lemma support_degree_C (c : F) : supportDegreeAtMost (MvPolynomial.C c : hFLe3 F) 0 := by
+private lemma totalDegreeAtMost_C (c : F) : TotalDegreeAtMost (MvPolynomial.C c : BinaryPolynomial F) 0 := by
   intro m hm
   rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_C] at hm
   split_ifs at hm with h
   · subst h; simp
   · exact absurd rfl hm
 
-private def matrixDegreeAtMost (a : ℕ) (w : ℤ) (E : Matrix (Fin n) (Fin n) (hFLe3 F)) : Prop :=
-  ∀ i j : Fin n, supportDegreeAtMost (E i j) (w + a * (j : ℕ) - a * (i : ℕ))
+private def GradedMatrix (a : ℕ) (w : ℤ) (E : Matrix (Fin n) (Fin n) (BinaryPolynomial F)) : Prop :=
+  ∀ i j : Fin n, TotalDegreeAtMost (E i j) (w + a * (j : ℕ) - a * (i : ℕ))
 
-private lemma matrix_degree_one (a : ℕ) : matrixDegreeAtMost a 0 (1 : Matrix (Fin n) (Fin n) (hFLe3 F)) := by
+private lemma gradedMatrix_one (a : ℕ) : GradedMatrix a 0 (1 : Matrix (Fin n) (Fin n) (BinaryPolynomial F)) := by
   intro i j
   rw [Matrix.one_apply]
   split_ifs with h
-  · subst h; exact support_degree_one.mono (le_of_eq (by ring))
-  · exact support_degree_zero _
+  · subst h; exact totalDegreeAtMost_one.mono (le_of_eq (by ring))
+  · exact totalDegreeAtMost_zero _
 
-private lemma matrixDegreeAtMost.mul {a : ℕ} {w v : ℤ} {E E' : Matrix (Fin n) (Fin n) (hFLe3 F)} (hE : matrixDegreeAtMost a w E)
-    (hBound22 : matrixDegreeAtMost a v E') : matrixDegreeAtMost a (w + v) (E * E') := by
+private lemma GradedMatrix.mul {a : ℕ} {w v : ℤ} {E E' : Matrix (Fin n) (Fin n) (BinaryPolynomial F)} (hE : GradedMatrix a w E)
+    (hBound22 : GradedMatrix a v E') : GradedMatrix a (w + v) (E * E') := by
   intro i j
   rw [Matrix.mul_apply]
-  exact support_degree_sum _ _ fun k _ => ((hE i k).mul (hBound22 k j)).mono (le_of_eq (by ring))
+  exact totalDegreeAtMost_sum _ _ fun k _ => ((hE i k).mul (hBound22 k j)).mono (le_of_eq (by ring))
 
-private lemma matrixDegreeAtMost.pow {a : ℕ} {w : ℤ} {E : Matrix (Fin n) (Fin n) (hFLe3 F)} (hE : matrixDegreeAtMost a w E) (k : ℕ) :
-    matrixDegreeAtMost a (k * w) (E ^ k) := by
+private lemma GradedMatrix.pow {a : ℕ} {w : ℤ} {E : Matrix (Fin n) (Fin n) (BinaryPolynomial F)} (hE : GradedMatrix a w E) (k : ℕ) :
+    GradedMatrix a (k * w) (E ^ k) := by
   induction k with
-  | zero => simpa using matrix_degree_one (F := F) (n := n) a
+  | zero => simpa using gradedMatrix_one (F := F) (n := n) a
   | succ k ih =>
     rw [pow_succ]
     have := ih.mul hE
     convert this using 2
     push_cast; ring
 
-private lemma matrixDegreeAtMost.smul {a : ℕ} {w v : ℤ} {c : hFLe3 F} {E : Matrix (Fin n) (Fin n) (hFLe3 F)} (hc : supportDegreeAtMost c v)
-    (hE : matrixDegreeAtMost a w E) : matrixDegreeAtMost a (v + w) (c • E) := by
+private lemma GradedMatrix.smul {a : ℕ} {w v : ℤ} {c : BinaryPolynomial F} {E : Matrix (Fin n) (Fin n) (BinaryPolynomial F)} (hc : TotalDegreeAtMost c v)
+    (hE : GradedMatrix a w E) : GradedMatrix a (v + w) (c • E) := by
   intro i j
   rw [Matrix.smul_apply, smul_eq_mul]
   exact (hc.mul (hE i j)).mono (le_of_eq (by ring))
 
-private lemma matrix_degree_sum {ι : Type*} (s : Finset ι) (f : ι → Matrix (Fin n) (Fin n) (hFLe3 F)) {a : ℕ} {w : ℤ}
-    (h : ∀ k ∈ s, matrixDegreeAtMost a w (f k)) : matrixDegreeAtMost a w (∑ k ∈ s, f k) := by
+private lemma gradedMatrix_sum {ι : Type*} (s : Finset ι) (f : ι → Matrix (Fin n) (Fin n) (BinaryPolynomial F)) {a : ℕ} {w : ℤ}
+    (h : ∀ k ∈ s, GradedMatrix a w (f k)) : GradedMatrix a w (∑ k ∈ s, f k) := by
   intro i j
   rw [Matrix.sum_apply]
-  exact support_degree_sum _ _ fun k hk => h k hk i j
+  exact totalDegreeAtMost_sum _ _ fun k hk => h k hk i j
 
-private lemma matrix_degree_aeval {a : ℕ} {w : ℤ} {E : Matrix (Fin n) (Fin n) (hFLe3 F)} (hE : matrixDegreeAtMost a a E) (H : (hFLe3 F)[X])
-    (hH : ∀ k, supportDegreeAtMost (H.coeff k) (w - a * k)) : matrixDegreeAtMost a w (aeval E H) := by
+private lemma gradedMatrix_aeval {a : ℕ} {w : ℤ} {E : Matrix (Fin n) (Fin n) (BinaryPolynomial F)} (hE : GradedMatrix a a E) (H : (BinaryPolynomial F)[X])
+    (hH : ∀ k, TotalDegreeAtMost (H.coeff k) (w - a * k)) : GradedMatrix a w (aeval E H) := by
   rw [aeval_eq_sum_range]
-  refine matrix_degree_sum _ _ fun k _ => ?_
-  have := matrixDegreeAtMost.smul (hH k) (hE.pow k)
+  refine gradedMatrix_sum _ _ fun k _ => ?_
+  have := GradedMatrix.smul (hH k) (hE.pow k)
   convert this using 1
   ring
 
-private lemma support_degree_det {a : ℕ} {w : ℤ} {E : Matrix (Fin n) (Fin n) (hFLe3 F)} (hE : matrixDegreeAtMost a w E) :
-    supportDegreeAtMost E.det (n * w) := by
+private lemma totalDegreeAtMost_det_of_gradedMatrix {a : ℕ} {w : ℤ} {E : Matrix (Fin n) (Fin n) (BinaryPolynomial F)} (hE : GradedMatrix a w E) :
+    TotalDegreeAtMost E.det (n * w) := by
   rw [Matrix.det_apply]
-  refine support_degree_sum _ _ fun σ _ => ?_
-  have hProductWeightBound : supportDegreeAtMost (∏ i, E (σ i) i) (n * w) := by
-    have := support_degree_prod Finset.univ (fun i => E (σ i) i)
+  refine totalDegreeAtMost_sum _ _ fun σ _ => ?_
+  have hProductWeightBound : TotalDegreeAtMost (∏ i, E (σ i) i) (n * w) := by
+    have := totalDegreeAtMost_prod Finset.univ (fun i => E (σ i) i)
       (fun i => w + a * ((i : Fin n) : ℕ) - a * ((σ i : Fin n) : ℕ)) fun i _ => hE (σ i) i
     convert this using 1
     rw [Finset.sum_sub_distrib, Finset.sum_add_distrib,
@@ -138,20 +138,20 @@ private lemma support_degree_det {a : ℕ} {w : ℤ} {E : Matrix (Fin n) (Fin n)
   · rwa [one_smul]
   · rw [Units.neg_smul, one_smul]; exact hProductWeightBound.neg2
 
-private def genericFiberMap {R : Type*} [CommRing R] (G : R[X]) : Matrix (Fin G.natDegree) (Fin G.natDegree) R :=
+private def companionMatrix5 {R : Type*} [CommRing R] (G : R[X]) : Matrix (Fin G.natDegree) (Fin G.natDegree) R :=
   Matrix.of fun i j => (X ^ ((j : ℕ) + 1) %ₘ G).coeff i
 
-private lemma left_mul_root_eq_root_matrix {R : Type*} [CommRing R] {G : R[X]} (hG : G.Monic) :
-    Algebra.leftMulMatrix (AdjoinRoot.powerBasis' hG).basis (AdjoinRoot.root G) = genericFiberMap G := by
+private lemma leftMulMatrix_root_eq_companionMatrix {R : Type*} [CommRing R] {G : R[X]} (hG : G.Monic) :
+    Algebra.leftMulMatrix (AdjoinRoot.powerBasis' hG).basis (AdjoinRoot.root G) = companionMatrix5 G := by
   ext i j
   rw [Algebra.leftMulMatrix_eq_repr_mul, PowerBasis.coe_basis, AdjoinRoot.powerBasis'_gen, ← pow_succ',
     ← AdjoinRoot.mk_X, ← map_pow]
   exact (AdjoinRoot.powerBasisAux'_repr_apply_to_fun hG _ i).trans (by rw [AdjoinRoot.modByMonicHom_mk]; rfl)
 
-private lemma norm_mk_eq_det_aeval_root_matrix {R : Type*} [CommRing R] {G : R[X]} (hG : G.Monic) (H : R[X]) :
-    Algebra.norm R (AdjoinRoot.mk G H) = (aeval (genericFiberMap G) H).det := by
+private lemma norm_mk_eq_det_aeval_companionMatrix {R : Type*} [CommRing R] {G : R[X]} (hG : G.Monic) (H : R[X]) :
+    Algebra.norm R (AdjoinRoot.mk G H) = (aeval (companionMatrix5 G) H).det := by
   rw [Algebra.norm_eq_matrix_det (AdjoinRoot.powerBasis' hG).basis, ← AdjoinRoot.aeval_eq, ← aeval_algHom_apply,
-    left_mul_root_eq_root_matrix hG]
+    leftMulMatrix_root_eq_companionMatrix hG]
   rfl
 
 end FieldSection2
@@ -159,7 +159,7 @@ end FieldSection2
 section Resultant
 variable {F : Type} [Field F]
 
-private lemma X_pow_nat_degree_mod_by_monic {R : Type*} [CommRing R] [Nontrivial R] {G : R[X]} (hG : G.Monic) :
+private lemma X_pow_natDegree_modByMonic {R : Type*} [CommRing R] [Nontrivial R] {G : R[X]} (hG : G.Monic) :
     X ^ G.natDegree %ₘ G = X ^ G.natDegree - G := by
   have hX : (X ^ G.natDegree : R[X]).degree = G.degree := by
     rw [degree_X_pow, degree_eq_natDegree hG.ne_zero]
@@ -168,10 +168,10 @@ private lemma X_pow_nat_degree_mod_by_monic {R : Type*} [CommRing R] [Nontrivial
   calc X ^ G.natDegree %ₘ G = (X ^ G.natDegree - G) %ₘ G := by rw [sub_modByMonic, modByMonic_self hG, sub_zero]
     _ = X ^ G.natDegree - G := (modByMonic_eq_self_iff hG).2 hlt
 
-private lemma matrix_degree_root_matrix2 {G : (hFLe3 F)[X]} {a : ℕ} (hG : G.Monic)
-    (hom : ∀ k ≤ G.natDegree, (G.coeff k).IsHomogeneous (a * (G.natDegree - k))) : matrixDegreeAtMost a a (genericFiberMap G) := by
+private lemma matrix_degree_root_matrix2 {G : (BinaryPolynomial F)[X]} {a : ℕ} (hG : G.Monic)
+    (hom : ∀ k ≤ G.natDegree, (G.coeff k).IsHomogeneous (a * (G.natDegree - k))) : GradedMatrix a a (companionMatrix5 G) := by
   intro i j
-  simp only [genericFiberMap, Matrix.of_apply]
+  simp only [companionMatrix5, Matrix.of_apply]
   have hi := i.isLt
   have hj := j.isLt
   rcases Nat.lt_or_ge ((j : ℕ) + 1) G.natDegree with h | h
@@ -179,45 +179,45 @@ private lemma matrix_degree_root_matrix2 {G : (hFLe3 F)[X]} {a : ℕ} (hG : G.Mo
       coeff_X_pow]
     split_ifs with hij
     · have e : (((i : ℕ) : ℤ)) = ((j : ℕ) : ℤ) + 1 := by exact_mod_cast hij
-      exact support_degree_one.mono (le_of_eq (by rw [e]; ring))
-    · exact support_degree_zero _
+      exact totalDegreeAtMost_one.mono (le_of_eq (by rw [e]; ring))
+    · exact totalDegreeAtMost_zero _
   · have hJMem : (j : ℕ) + 1 = G.natDegree := by omega
-    rw [hJMem, X_pow_nat_degree_mod_by_monic hG, coeff_sub,             coeff_X_pow, ite_eq_right (Nat.ne_of_lt hi), zero_sub]
-    refine (support_degree_of_homogeneous (hom i hi.le)).neg2.mono     (le_of_eq ?_)
+    rw [hJMem, X_pow_natDegree_modByMonic hG, coeff_sub,             coeff_X_pow, ite_eq_right (Nat.ne_of_lt hi), zero_sub]
+    refine (totalDegreeAtMost_of_isHomogeneous (hom i hi.le)).neg2.mono     (le_of_eq ?_)
     have e1 : (((G.natDegree - (i : ℕ) : ℕ)) : ℤ)   = (G.natDegree : ℤ) - (i : ℕ) := by omega
     have e2 : (G.natDegree : ℤ) = ((j : ℕ) : ℤ)     + 1 := by exact_mod_cast hJMem.symm
     rw [Nat.cast_mul, e1, e2]
     ring
 
-private lemma derivative_norm_total_degree_le {G : (hFLe3 F)[X]} {a : ℕ} (hG : G.Monic)
+private lemma totalDegree_discriminant_le {G : (BinaryPolynomial F)[X]} {a : ℕ} (hG : G.Monic)
     (hom : ∀ k ≤ G.natDegree, (G.coeff k).IsHomogeneous (a * (G.natDegree - k))) :
-    (upper_companion G (derivative G)).totalDegree ≤ G.natDegree * (a * (G.natDegree - 1)) := by
-  have hD : ∀ k : ℕ, supportDegreeAtMost ((derivative G).coeff k) (((a * (G.natDegree - 1) : ℕ) : ℤ) - a * k) := by
+    (normInAdjoinRoot G (derivative G)).totalDegree ≤ G.natDegree * (a * (G.natDegree - 1)) := by
+  have hD : ∀ k : ℕ, TotalDegreeAtMost ((derivative G).coeff k) (((a * (G.natDegree - 1) : ℕ) : ℤ) - a * k) := by
     intro k
     rw [coeff_derivative]
     rcases Nat.lt_or_ge k G.natDegree with hk | hk
-    · have hc : ((k : hFLe3 F) + 1) = MvPolynomial.C ((k : F) + 1) := by simp
+    · have hc : ((k : BinaryPolynomial F) + 1) = MvPolynomial.C ((k : F) + 1) := by simp
       rw [hc]
-      refine ((support_degree_of_homogeneous (hom (k + 1) hk)).mul (support_degree_C _)).mono              (le_of_eq ?_)
+      refine ((totalDegreeAtMost_of_isHomogeneous (hom (k + 1) hk)).mul (totalDegreeAtMost_C _)).mono              (le_of_eq ?_)
       have e1 : (((G.natDegree - (k + 1) : ℕ)) : ℤ) = (G.natDegree : ℤ)     - k - 1 := by omega
       have e2 : (((G.natDegree - 1 : ℕ)) : ℤ) = (G.natDegree : ℤ) - 1 :=    by omega
       rw [Nat.cast_mul, Nat.cast_mul, e1, e2]
       ring
     · rw [coeff_eq_zero_of_natDegree_lt (by omega : G.natDegree < k + 1), zero_mul]
-      exact support_degree_zero _
-  have := support_degree_det (matrix_degree_aeval (matrix_degree_root_matrix2 hG hom) _ hD)
-  rw [upper_companion, norm_mk_eq_det_aeval_root_matrix hG]
-  exact total_degree_le_of_support_degree (by rw [Nat.cast_mul]; exact this)
+      exact totalDegreeAtMost_zero _
+  have := totalDegreeAtMost_det_of_gradedMatrix (gradedMatrix_aeval (matrix_degree_root_matrix2 hG hom) _ hD)
+  rw [normInAdjoinRoot, norm_mk_eq_det_aeval_companionMatrix hG]
+  exact totalDegree_le_of_totalDegreeAtMost (by rw [Nat.cast_mul]; exact this)
 
-private lemma map_norm_adjoin_root_mk {R S : Type*} [CommRing R] [CommRing S] [Nontrivial S] (φ : R →+* S) {G : R[X]}
+private lemma map_norm_adjoinRoot_mk {R S : Type*} [CommRing R] [CommRing S] [Nontrivial S] (φ : R →+* S) {G : R[X]}
     (hG : G.Monic) (H : R[X]) :
     φ (Algebra.norm R (AdjoinRoot.mk G H)) = Algebra.norm S (AdjoinRoot.mk (G.map φ) (H.map φ)) := by
-  rw [norm_mk_eq_det_aeval_root_matrix hG, norm_mk_eq_det_aeval_root_matrix (hG.map φ), RingHom.map_det]
+  rw [norm_mk_eq_det_aeval_companionMatrix hG, norm_mk_eq_det_aeval_companionMatrix (hG.map φ), RingHom.map_det]
   have hNatDegree3 : (G.map φ).natDegree = G.natDegree := hG.natDegree_map φ
   let e : Fin (G.map φ).natDegree ≃ Fin G.natDegree := finCongr hNatDegree3
-  have hExpFactor : φ.mapMatrix (genericFiberMap G) = Matrix.reindex e e (genericFiberMap (G.map φ)) := by
+  have hExpFactor : φ.mapMatrix (companionMatrix5 G) = Matrix.reindex e e (companionMatrix5 (G.map φ)) := by
     ext i j
-    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.reindex_apply, Matrix.submatrix_apply, genericFiberMap,
+    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.reindex_apply, Matrix.submatrix_apply, companionMatrix5,
       Matrix.of_apply]
     rw [← coeff_map, map_modByMonic φ hG, Polynomial.map_pow, map_X]
     rfl
@@ -239,7 +239,7 @@ end Resultant
 section SaturatedFiltration
 variable {K : Type} [Field K] {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω]
 
-private lemma derivation_eval_eq_eval_pderiv (C : SaturatedFiltration Ω) (i : K →+* AlgNumbers) (P : hFLe3 K) :
+private lemma derivation_eval_eq_eval_pderiv (C : SaturatedFiltration Ω) (i : K →+* AlgNumbers) (P : BinaryPolynomial K) :
     C.d (MvPolynomial.eval₂Hom ((algebraMap AlgNumbers Ω).comp i) ![1, C.t] P) =
       MvPolynomial.eval₂Hom ((algebraMap AlgNumbers Ω).comp i) ![1, C.t] (MvPolynomial.pderiv 1 P) := by
   set ψ := MvPolynomial.eval₂Hom ((algebraMap AlgNumbers Ω).comp i) ![1, C.t]
@@ -252,14 +252,14 @@ private lemma derivation_eval_eq_eval_pderiv (C : SaturatedFiltration Ω) (i : K
     rw [map_mul, Derivation.leibniz, hp, Derivation.leibniz, smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul,
       map_add, map_mul, map_mul, hX]
 
-private lemma derivation_eval_chain_rule2 (C : SaturatedFiltration Ω) (i : K →+* AlgNumbers) (s : Ω) (P : (hFLe3 K)[X]) :
+private lemma derivation_eval_polynomial_chain_rule (C : SaturatedFiltration Ω) (i : K →+* AlgNumbers) (s : Ω) (P : (BinaryPolynomial K)[X]) :
     C.d (P.eval₂ (MvPolynomial.eval₂Hom ((algebraMap AlgNumbers Ω).comp i) ![1, C.t]) s) =
-      (coordWeight 1 P).eval₂ (MvPolynomial.eval₂Hom ((algebraMap AlgNumbers Ω).comp i) ![1, C.t]) s +
+      (coefficientPartialDerivative 1 P).eval₂ (MvPolynomial.eval₂Hom ((algebraMap AlgNumbers Ω).comp i) ![1, C.t]) s +
         (derivative P).eval₂ (MvPolynomial.eval₂Hom ((algebraMap AlgNumbers Ω).comp i) ![1, C.t]) s * C.d s := by
   set ψ := MvPolynomial.eval₂Hom ((algebraMap AlgNumbers Ω).comp i) ![1, C.t]
   have e1 : P.eval₂ ψ s = ∑ j ∈ P.support, ψ (P.coeff j) * s ^ j := eval₂_eq_sum
-  have e2 : (coordWeight 1 P).eval₂ ψ s = ∑ j ∈ P.support, ψ (MvPolynomial.pderiv 1 (P.coeff j)) * s ^ j := by
-    simp only [coordWeight, eval₂_finsetSum, eval₂_monomial]
+  have e2 : (coefficientPartialDerivative 1 P).eval₂ ψ s = ∑ j ∈ P.support, ψ (MvPolynomial.pderiv 1 (P.coeff j)) * s ^ j := by
+    simp only [coefficientPartialDerivative, eval₂_finsetSum, eval₂_monomial]
   have hDerivativeEvalSum : (derivative P).eval₂ ψ s = ∑ j ∈ P.support, ψ (P.coeff j) * j * s ^ (j - 1) := by
     rw [derivative_apply, Polynomial.sum_def, eval₂_finsetSum]
     simp only [eval₂_mul, eval₂_C, eval₂_X_pow, map_mul, map_natCast, eval₂_natCast]
@@ -269,7 +269,7 @@ private lemma derivation_eval_chain_rule2 (C : SaturatedFiltration Ω) (i : K �
   simp only [smul_eq_mul, nsmul_eq_mul]
   ring
 
-private lemma dehomogenize_nat_degree_le (i : K →+* AlgNumbers) (P : hFLe3 K) :
+private lemma natDegree_eval_one_X_le_totalDegree (i : K →+* AlgNumbers) (P : BinaryPolynomial K) :
     (MvPolynomial.eval₂Hom (Polynomial.C.comp i) ![1, X] P).natDegree ≤ P.totalDegree := by
   rw [MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_eq']
   refine natDegree_sum_le_of_forall_le _ _ fun m hm => ?_
@@ -282,17 +282,17 @@ private lemma dehomogenize_nat_degree_le (i : K →+* AlgNumbers) (P : hFLe3 K) 
 
 end SaturatedFiltration
 
-theorem data_of_norm_denominator_bound : dataFromNormDenominatorBound := by
+theorem planeModelNormBound_holds : DehomogenizedEquationBounds := by
   intro K _ _ i Ω _ _ C s a l G ha h2 hF hGSpec hs hR
   have : FiniteDimensional AlgNumbers⟮C.t⟯ Ω := C.finite
-  let baseHom : hFLe3 K →+* AlgNumbers⟮C.t⟯ :=
+  let baseHom : BinaryPolynomial K →+* AlgNumbers⟮C.t⟯ :=
     MvPolynomial.eval₂Hom ((algebraMap AlgNumbers AlgNumbers⟮C.t⟯).comp i) ![1, AdjoinSimple.gen AlgNumbers C.t]
-  set ψ : hFLe3 K →+* Ω := MvPolynomial.eval₂Hom ((algebraMap AlgNumbers Ω).comp i) ![1, C.t] with hPsiDef3
+  set ψ : BinaryPolynomial K →+* Ω := MvPolynomial.eval₂Hom ((algebraMap AlgNumbers Ω).comp i) ![1, C.t] with hPsiDef3
   have hψ : (algebraMap AlgNumbers⟮C.t⟯ Ω).comp baseHom = ψ := by
     refine MvPolynomial.ringHom_ext (fun r => ?_) (fun n => ?_)
     · simp [baseHom, ψ]
     · fin_cases n <;> simp [baseHom, ψ]
-  have hAevalMapEq : ∀ P : (hFLe3 K)[X], aeval s (P.map baseHom) = P.eval₂ ψ s := fun P => by
+  have hAevalMapEq : ∀ P : (BinaryPolynomial K)[X], aeval s (P.map baseHom) = P.eval₂ ψ s := fun P => by
     rw [aeval_def, eval₂_map, hψ]
   have htop : AlgNumbers⟮C.t⟯⟮s⟯ = ⊤ :=
     restrictScalars_eq_top_iff.1 (by rw [adjoin_adjoin_left, Set.singleton_union]; exact hGSpec)
@@ -314,10 +314,10 @@ theorem data_of_norm_denominator_bound : dataFromNormDenominatorBound := by
       congr 1
       simp [e, adjoinRootEquivAdjoin_apply_root]
     rw [← he, Algebra.norm_eq_of_algEquiv]
-  have hres : ∀ H : (hFLe3 K)[X], baseHom (upper_companion G H) = Algebra.norm AlgNumbers⟮C.t⟯ (H.eval₂ ψ s) := by
+  have hres : ∀ H : (BinaryPolynomial K)[X], baseHom (normInAdjoinRoot G H) = Algebra.norm AlgNumbers⟮C.t⟯ (H.eval₂ ψ s) := by
     intro H
-    rw [upper_companion, map_norm_adjoin_root_mk baseHom hF.monic, hMapEqMinpoly, hnorm, hAevalMapEq]
-  have hd := derivation_eval_chain_rule2 C i s G
+    rw [normInAdjoinRoot, map_norm_adjoinRoot_mk baseHom hF.monic, hMapEqMinpoly, hnorm, hAevalMapEq]
+  have hd := derivation_eval_polynomial_chain_rule C i s G
   rw [← hPsiDef3, hs, map_zero] at hd
   have hf : (weightedDirectionalDerivative G 0 (-1) (MvPolynomial.C (l : K) * MvPolynomial.X 0 ^ (a - 1))).eval₂ ψ s =
       (derivative G).eval₂ ψ s * ((l : Ω) + C.d s) := by
@@ -331,13 +331,13 @@ theorem data_of_norm_denominator_bound : dataFromNormDenominatorBound := by
     rw [← hAevalMapEq, ← derivative_map, hMapEqMinpoly]
     exact (Algebra.IsSeparable.isSeparable _ s).aeval_derivative_ne_zero (minpoly.aeval _ s)
   set ν := Algebra.norm AlgNumbers⟮C.t⟯ ((l : Ω) + C.d s) with hν
-  have hΔ : baseHom (upper_companion G (derivative G)) ≠ 0 := by
+  have hΔ : baseHom (normInAdjoinRoot G (derivative G)) ≠ 0 := by
     rw [hres]
     exact Algebra.norm_ne_zero_iff.2 hG'
-  have hΦ : baseHom (upper_companion G (weightedDirectionalDerivative G 0 (-1) (MvPolynomial.C (l : K) * MvPolynomial.X 0 ^ (a - 1)))) =
-      baseHom (upper_companion G (derivative G)) * ν := by
+  have hΦ : baseHom (normInAdjoinRoot G (weightedDirectionalDerivative G 0 (-1) (MvPolynomial.C (l : K) * MvPolynomial.X 0 ^ (a - 1)))) =
+      baseHom (normInAdjoinRoot G (derivative G)) * ν := by
     rw [hres, hres, hf, map_mul]
-  let ρ : hFLe3 K →+* AlgNumbers[X] := MvPolynomial.eval₂Hom (Polynomial.C.comp i) ![1, X]
+  let ρ : BinaryPolynomial K →+* AlgNumbers[X] := MvPolynomial.eval₂Hom (Polynomial.C.comp i) ![1, X]
   have hρ : ∀ P, ((baseHom P : AlgNumbers⟮C.t⟯) : Ω) = aeval C.t (ρ P) := by
     have : (algebraMap AlgNumbers⟮C.t⟯ Ω).comp baseHom = (aeval C.t).toRingHom.comp ρ := by
       rw [hψ]
@@ -349,7 +349,7 @@ theorem data_of_norm_denominator_bound : dataFromNormDenominatorBound := by
   · simpa using (MvPolynomial.isHomogeneous_C (Fin 2) (l : K)).mul (MvPolynomial.isHomogeneous_X_pow 0 (a - 1))
   · let _ : Algebra K AlgNumbers := i.toAlgebra
     let j : AlgebraicClosure K →ₐ[K] AlgNumbers := IsAlgClosed.lift
-    let closureEval : hFLe3 (AlgebraicClosure K) →+* AlgNumbers⟮C.t⟯ :=
+    let closureEval : BinaryPolynomial (AlgebraicClosure K) →+* AlgNumbers⟮C.t⟯ :=
       MvPolynomial.eval₂Hom ((algebraMap AlgNumbers AlgNumbers⟮C.t⟯).comp j.toRingHom) ![1, AdjoinSimple.gen AlgNumbers C.t]
     have hcomp : closureEval.comp (MvPolynomial.map (algebraMap K (AlgebraicClosure K))) = baseHom := by
       refine MvPolynomial.ringHom_ext (fun r => ?_) (fun n => ?_)
@@ -359,7 +359,7 @@ theorem data_of_norm_denominator_bound : dataFromNormDenominatorBound := by
       · simp [closureEval, baseHom]
     have hCoeffBound2 : (G.map (MvPolynomial.map (algebraMap K (AlgebraicClosure K)))).Monic := hF.monic.map _
     have hirr : Irreducible (G.map baseHom) := hMapEqMinpoly ▸ minpoly.irreducible hsi
-    have key : ∀ P : (hFLe3 (AlgebraicClosure K))[X], IsUnit P.leadingCoeff → IsUnit (P.map closureEval) → IsUnit P := by
+    have key : ∀ P : (BinaryPolynomial (AlgebraicClosure K))[X], IsUnit P.leadingCoeff → IsUnit (P.map closureEval) → IsUnit P := by
       intro P hu hPolySpec
       have h0 : closureEval P.leadingCoeff ≠ 0 := (hu.map closureEval).ne_zero
       have hP := natDegree_eq_zero_of_isUnit hPolySpec
@@ -395,15 +395,15 @@ theorem data_of_norm_denominator_bound : dataFromNormDenominatorBound := by
       rw [h0, map_zero] at this
       exact_mod_cast this
     have hRelationAtMK := hR (ρ m) (ρ k) hB (by rw [← hρ, ← hρ, hMapMEqMul]; push_cast; ring)
-    have hNatDegree3 : (ρ k).natDegree ≤ k.totalDegree := dehomogenize_nat_degree_le i k
+    have hNatDegree3 : (ρ k).natDegree ≤ k.totalDegree := natDegree_eval_one_X_le_totalDegree i k
     have hom : ∀ j ≤ G.natDegree, (G.coeff j).IsHomogeneous (a * (G.natDegree - j)) := by
       intro j hj
       rw [hF.deg] at hj ⊢
       exact hF.hom j hj
-    have hTotalDegreeEstimate := derivative_norm_total_degree_le hF.monic hom
+    have hTotalDegreeEstimate := totalDegree_discriminant_le hF.monic hom
     rw [hk, MvPolynomial.totalDegree_mul_of_isDomain (fun h0 => hMapHNeZero (by rw [h0, map_zero]))
       (fun h0 => hMapKNeZero (by rw [h0, map_zero])), hF.deg] at hTotalDegreeEstimate
-    have e : C.degree3 * (a * (C.degree3 - 1)) = a * C.degree3 * (C.degree3 - 1) := by ring
+    have e : C.coveringDegree * (a * (C.coveringDegree - 1)) = a * C.coveringDegree * (C.coveringDegree - 1) := by ring
     omega
 
 end ArithmeticCore.PlaneModel2

@@ -81,25 +81,25 @@ theorem gram_box_zero_of_cancel {n n' x y : X} (h : n ⊞₂ n' = 0) (hx : pairi
   simp only [inner_comm n, inner_comm n', hx.1, hx.2, hy.1, hy.2] at h₁ h₂
   constructor <;> linarith
 
-theorem norm_average_le (u : ℕ → X) (N : ℕ) : (N + 1) * norm2 (transferMap u N) ≤ norm2 (boxSum u (N + 1)) := by
+theorem norm_average_le (u : ℕ → X) (N : ℕ) : (N + 1) * norm2 (prefixBarycenter u N) ≤ norm2 (boxSum u (N + 1)) := by
   have pos : (0 : ℝ) < N + 1 := by positivity
   have h₁ := (inner_barycenter_bounds (Finset.range (N + 1)) (fun _ => 1 / (N + 1 : ℝ)) u (fun _ _ => by positivity)
     (by simp; field_simp)).2
   rw [← Finset.mul_sum] at h₁
-  change _ * ∑ i ∈ _, pairing2 (u i) (transferMap u N) = norm2 (transferMap u N) ^ 2 at h₁
-  simp only [inner_comm _ (transferMap u N)] at h₁
-  have h₂ := (sum_inner_le_inner_sum (transferMap u N) u (N + 1)).trans (le_abs_self _ |>.trans (abs_inner_le_norm_mul_norm _ _))
-  rcases (normOf_nonneg (transferMap u N)).eq_or_lt with e | lt
+  change _ * ∑ i ∈ _, pairing2 (u i) (prefixBarycenter u N) = norm2 (prefixBarycenter u N) ^ 2 at h₁
+  simp only [inner_comm _ (prefixBarycenter u N)] at h₁
+  have h₂ := (sum_inner_le_inner_sum (prefixBarycenter u N) u (N + 1)).trans (le_abs_self _ |>.trans (abs_inner_le_norm_mul_norm _ _))
+  rcases (normOf_nonneg (prefixBarycenter u N)).eq_or_lt with e | lt
   · rw [← e, mul_zero]; exact normOf_nonneg _
   · refine le_of_mul_le_mul_left ?_ lt
-    have : ∑ i ∈ Finset.range (N + 1), pairing2 (transferMap u N) (u i) = (N + 1) * norm2 (transferMap u N) ^ 2 := by
+    have : ∑ i ∈ Finset.range (N + 1), pairing2 (prefixBarycenter u N) (u i) = (N + 1) * norm2 (prefixBarycenter u N) ^ 2 := by
       rw [← h₁]; field_simp
     nlinarith
 
 theorem average_box_norm_bound {ξ : X} {P N : ℕ → X} (of_equiv2 : ∀ i, N i ⊞₂ P i = 0) (hξ : ∀ i, pairing2 ξ (N i) = 0 ∧ pairing2 ξ (P i) = 0)
     (hN : ∀ i i', i' ≠ i → pairing2 (N i') (N i) = 0 ∧ pairing2 (N i') (P i) = 0) {C : ℝ} (hC : ∀ i, norm2 (N i) ^ 2 = C)
-    (n : ℕ) : norm2 (transferMap (fun i => ξ ⊞₂ N i) n) ^ 2 ≤ norm2 ξ ^ 2 + C / (n + 1) ∧
-      dist (transferMap (fun i => ξ ⊞₂ N i) n) ξ ^ 2 ≤ C / (n + 1) := by
+    (n : ℕ) : norm2 (prefixBarycenter (fun i => ξ ⊞₂ N i) n) ^ 2 ≤ norm2 ξ ^ 2 + C / (n + 1) ∧
+      dist (prefixBarycenter (fun i => ξ ⊞₂ N i) n) ξ ^ 2 ≤ C / (n + 1) := by
   have par : ∀ {i x}, pairing2 x (N i) = 0 ∧ pairing2 x (P i) = 0 → MetricCone.Orthogonal2 (N i) (P i) x := fun hx => by
     rw [MetricCone.Orthogonal2, hx.1, hx.2, add_zero]
   have sum : ∀ m, (∀ i ≥ m, pairing2 (boxSum (fun i => ξ ⊞₂ N i) m) (N i) = 0 ∧
@@ -118,7 +118,7 @@ theorem average_box_norm_bound {ξ : X} {P N : ℕ → X} (of_equiv2 : ∀ i, N 
       push_cast
       constructor <;> ring
   have pos : (0 : ℝ) < n + 1 := by positivity
-  have h₁ : norm2 (transferMap (fun i => ξ ⊞₂ N i) n) ^ 2 ≤ norm2 ξ ^ 2 + C / (n + 1) := by
+  have h₁ : norm2 (prefixBarycenter (fun i => ξ ⊞₂ N i) n) ^ 2 ≤ norm2 ξ ^ 2 + C / (n + 1) := by
     have := pow_le_pow_left₀ (mul_nonneg pos.le (normOf_nonneg _)) (norm_average_le (fun i => ξ ⊞₂ N i) n) 2
     rw [(sum _).2.2, mul_pow] at this
     push_cast at this
@@ -132,7 +132,7 @@ theorem average_box_norm_bound {ξ : X} {P N : ℕ → X} (of_equiv2 : ∀ i, N 
   rw [mul_div_cancel_left₀ _ pos.ne'] at h₂
   exact ⟨h₁, by rw [dist_sq_eq_norm_sq_sub_inner, inner_comm]; linarith⟩
 
-theorem prefix_congr {u v : ℕ → X} {N : ℕ} (h : ∀ i ≤ N, u i = v i) : transferMap u N = transferMap v N := by
+theorem prefix_congr {u v : ℕ → X} {N : ℕ} (h : ∀ i ≤ N, u i = v i) : prefixBarycenter u N = prefixBarycenter v N := by
   refine dist_le_zero.1 (((uniform_barycenter_properties u N).2.2.1 v).trans_eq ?_)
   rw [Finset.sum_eq_zero fun i hi => by rw [h i (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)), dist_self], zero_div]
 end Cone

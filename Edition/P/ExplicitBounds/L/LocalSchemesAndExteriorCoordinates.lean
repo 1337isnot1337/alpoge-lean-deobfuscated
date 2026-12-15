@@ -13,13 +13,13 @@ open _root_.NumberField Matrix
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
-structure Scheme2 (K : Type) [Field K] [NumberField K] (n : ℕ) where
+structure LocalFormMatrices (K : Type) [Field K] [NumberField K] (n : ℕ) where
   T : Finset (FinitePlace K)
   inf : InfinitePlace K → Matrix (Fin n) (Fin n) K
   fin : FinitePlace K → Matrix (Fin n) (Fin n) K
 
-def Scheme2.ofLinearForms {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
-    (infiniteRowIndex : InfinitePlace K → Fin n → Fin R) (finiteRowIndex : FinitePlace K → Fin n → Fin R) : Scheme2 K n where
+def LocalFormMatrices.ofLinearForms {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
+    (infiniteRowIndex : InfinitePlace K → Fin n → Fin R) (finiteRowIndex : FinitePlace K → Fin n → Fin R) : LocalFormMatrices K n where
   T := T
   inf w := Matrix.of fun i j => L (infiniteRowIndex w i) j
   fin v := Matrix.of fun i j => L (finiteRowIndex v i) j
@@ -31,24 +31,24 @@ def heightDiscriminantBound (K : Type) [Field K] [NumberField K] (h₁ : ℝ) : 
 
 def placeNorm2 (v : FinitePlace K) : ℝ := (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)
 
-def localShiftPoint (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ) : Set (Fin n → K) :=
+def locallyAdmissibleVectors (A : LocalFormMatrices K n) (a : FinitePlace K → Fin n → ℕ) : Set (Fin n → K) :=
   {z | (∀ j, IsIntegral ℤ (z j)) ∧
     ∀ v ∈ A.T, ∀ i, v ((A.fin v *ᵥ z) i) ≤ placeNorm2 v ^ (-(a v i : ℤ))}
 
-def weightedInfiniteNorm (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K) : ℝ :=
+def weightedInfiniteNorm (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K) : ℝ :=
   ⨆ w : InfinitePlace K, ⨆ i : Fin n, Real.exp (-b w i) * w ((A.inf w *ᵥ z) i)
 
-def logVolume (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ) : ℝ :=
+def logVolume (A : LocalFormMatrices K n) (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ) : ℝ :=
   (∑ w : InfinitePlace K, (w.mult : ℝ) * ∑ i, b w i) -
     ∑ v ∈ A.T, ∑ i, (a v i : ℝ) * Real.log (placeNorm2 v)
 
-def transformedFamily (x : Fin n → Fin n → K) (k : ℕ) : Submodule K (Fin n → K) :=
+def spanFirstVectors (x : Fin n → Fin n → K) (k : ℕ) : Submodule K (Fin n → K) :=
   Submodule.span K (x '' {j | j.val < k})
 
-def IsSuccessiveMinimaFamily (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ)
+def IsSuccessiveMinimaFamily (A : LocalFormMatrices K n) (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ)
     (x : Fin n → Fin n → K) (lam : Fin n → ℝ) : Prop :=
-  LinearIndependent K x ∧ ∀ k, x k ∈ localShiftPoint A a ∧ lam k = weightedInfiniteNorm A b (x k) ∧
-    ∀ z ∈ localShiftPoint A a, z ∉ transformedFamily x k.val → lam k ≤ weightedInfiniteNorm A b z
+  LinearIndependent K x ∧ ∀ k, x k ∈ locallyAdmissibleVectors A a ∧ lam k = weightedInfiniteNorm A b (x k) ∧
+    ∀ z ∈ locallyAdmissibleVectors A a, z ∉ spanFirstVectors x k.val → lam k ≤ weightedInfiniteNorm A b z
 
 def initialFamily (x : Fin n → Fin n → K) (k : ℕ) (hk : k ≤ n) : Fin k → Fin n → K :=
   fun a => x (Fin.castLE hk a)
@@ -71,7 +71,7 @@ def wedge2 {R : Type} [CommRing R] {s : ℕ} (u : Fin s → Fin n → R) : Fin (
 def subspaceBasis (U : Submodule K (Fin n → K)) : Fin (Module.finrank K U) → Fin n → K :=
   fun j => ((Module.finBasisOfFinrankEq K U rfl j : U) : Fin n → K)
 
-def subspaceAffineHeight (U : Submodule K (Fin n → K)) : ℝ := affineHeight2 (wedge2 (subspaceBasis U))
+def subspaceAffineHeight (U : Submodule K (Fin n → K)) : ℝ := absoluteLogProjectiveHeight (wedge2 (subspaceBasis U))
 
 def selectedWedge {R k : ℕ} (L : Fin R → Fin n → K) (J : Fin k → Fin R) : Fin (n.choose k) → K :=
   wedge2 fun a => L (J a)

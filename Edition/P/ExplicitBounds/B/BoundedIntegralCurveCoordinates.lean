@@ -79,8 +79,8 @@ theorem exists_bounded_integral_coordinates :
     ∀ (poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (s' t' : F) (Λ : ℝ), 0 ≤ Λ → 1 ≤ a → 2 ≤ N →
       WeightedMonicFormOverRing a N poly4 →
       (∀ i m, Real.log (max 1 (house (((poly4.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) →
-      MvPolynomial.eval ![0, 1] (upper_companion (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 →
-      MvPolynomial.eval ![1, t'] (upper_companion (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 →
+      MvPolynomial.eval ![0, 1] (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 →
+      MvPolynomial.eval ![1, t'] (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 →
       (mapToField poly4).eval₂ (MvPolynomial.eval ![1, t']) s' = 0 →
       (∀ w : InfinitePlace F, w t' ≤ 2) →
       ∃ (m0 : 𝓞 F) (z : Fin 5 → 𝓞 F),
@@ -101,7 +101,7 @@ theorem exists_bounded_integral_coordinates :
             (StatementData.ht t' + cubicConstant a N d * (1 + Λ + Real.log |(discr F : ℝ)|)) ∧
         m0 ≠ 0 ∧ z 0 ≠ 0 ∧
         MvPolynomial.eval ![((z 0 : 𝓞 F) : F), ((z 2 : 𝓞 F) : F)]
-          (upper_companion (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 := by
+          (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 := by
   intro a N d F _ _ hd poly4 s' t' Λ hΛ ha hN hG hc _ h₁ hBound ht
   subst hd
   have hFinrankNonneg : (0 : ℝ) ≤ finrank ℚ F := (finrank ℚ F).cast_nonneg

@@ -85,7 +85,7 @@ theorem EventuallyMatchesGrowth.box {g : LinearGroup p j} {β β'} {u u' : W.M.F
   exact (box_preserves_gram_equality h hG b.1 b.2 b'.2 a.1 a'.1 a.2 a'.2).imp_right And.left
 theorem EventuallyMatchesGrowth.smul {g : LinearGroup p j} {β} {u : W.M.F} (hu : EventuallyMatchesGrowth G g β u) (c : ℝ≥0) : EventuallyMatchesGrowth G g ((c : ℝ) • β) (c • u) :=
   hu.mono fun _ hd => ⟨isShearCompatible_smul hd.1 c, by rw [signedCoordinateSum_smul, inner_smul_right2, inner_smul_right2, hd.2]⟩
-theorem EventuallyMatchesGrowth.average2 {g : LinearGroup p j} {β} {u : ℕ → W.M.F} (hu : ∀ i, EventuallyMatchesGrowth G g β (u i)) (N : ℕ) : EventuallyMatchesGrowth G g β (transferMap u N) := by
+theorem EventuallyMatchesGrowth.average2 {g : LinearGroup p j} {β} {u : ℕ → W.M.F} (hu : ∀ i, EventuallyMatchesGrowth G g β (u i)) (N : ℕ) : EventuallyMatchesGrowth G g β (prefixBarycenter u N) := by
   filter_upwards [(eventually_all_finset (Finset.range (N + 1))).2 fun i _ => hu i, eventually_supported_range g β] with d a b
   have prec := isShearCompatible_frobeniusLift (fun i => (hu i).exists.choose_spec.1.1)
     fun i hi => (a i (Finset.mem_range_succ_iff.2 hi)).1
@@ -148,7 +148,7 @@ theorem map_preserves_cone_geometry {g : LinearGroup p j} {u u' : W.M.F} (hu : u
     exact (box_preserves_gram_equality h hG b.1 b.2 b'.2 a.1 a'.1 a.2 a'.2).2.2
   exact ⟨iso, map_box_of_dist_eq hFiltrationLipschitz T.transfer_smul2 iso, by rw [pairing2, pairing2, norm, norm, iso]⟩
 theorem map_finite_average {g : LinearGroup p j} {u : ℕ → W.M.F} (hu : ∀ i, u i ∈ growthMatchingClosure G g) (N : ℕ) :
-    T.inducedMap.toFiltration3 (transferMap u N) = transferMap (fun i => T.inducedMap.toFiltration3 (u i)) N :=
+    T.inducedMap.toFiltration3 (prefixBarycenter u N) = prefixBarycenter (fun i => T.inducedMap.toFiltration3 (u i)) N :=
   map_barycenter_of_isometry_on ((isSubcone_and_isClosed h hG g).1.closed_convex_nonempty isClosed_closure) (fun _ hx _ hy => (map_preserves_cone_geometry h hG T hx hy).1) hu N
 theorem map_projective_evaluation {g : LinearGroup p j} (C : Finset (OnePoint (ZMod p))) {β : OnePoint (ZMod p) → ℕ →₀ ℝ}
     {z : OnePoint (ZMod p) → W.M.F} (hz : ∀ v ∈ C, EventuallyMatchesGrowth G g (β v) (z v)) (s) :

@@ -88,10 +88,10 @@ theorem witt_eval_specialize {γ α S : Type} [CommRing S] [Algebra K S]
 
 theorem ev_frobenius_lift {ι S : Type} [CommRing S] [Algebra K S] [CharP S p] (hn : 0 < n)
     (x : CoordinateFamily p ι S) (h : MvPolynomial ι K) :
-    ev K _ x (transferMap p (fun _ : ι => n) K h) = aeval (fun l => frobeniusConstantCoeff3 p n S (x l)) h := by
-  have : (ev K _ x).comp (transferMap p (fun _ : ι => n) K) = aeval fun l => frobeniusConstantCoeff3 p n S (x l) := by
+    ev K _ x (wittFrobeniusSubstitution p (fun _ : ι => n) K h) = aeval (fun l => frobeniusConstantCoeff3 p n S (x l)) h := by
+  have : (ev K _ x).comp (wittFrobeniusSubstitution p (fun _ : ι => n) K) = aeval fun l => frobeniusConstantCoeff3 p n S (x l) := by
     refine algHom_ext fun l => ?_
-    rw [AlgHom.comp_apply, transferMap, aeval_X, aeval_X]
+    rw [AlgHom.comp_apply, wittFrobeniusSubstitution, aeval_X, aeval_X]
     exact ev_frobenius_coord hn x l
   exact DFunLike.congr_fun this h
 
@@ -253,7 +253,7 @@ theorem bounded_family_of_linear_chart {γ σ ν ζ φ : Type} [Fintype σ] [Fin
       (c : γ → WittVector p (PrimeCoordinates.PrimeFieldClosure p)), (∀ g, c' (some g) = c' none * c g) →
       ∀ (m : ℕ) (Q A : Fin m → TruncWittPoly (PrimeCoordinates.PrimeFieldClosure p) n σ)
         (R : Fin m → φ → TruncWittPoly (PrimeCoordinates.PrimeFieldClosure p) n ζ) (h : MvPolynomial σ (PrimeCoordinates.PrimeFieldClosure p)),
-        h ≠ 0 → h.totalDegree ≤ e → transferMap p _ _ h = ∑ i, A i * Q i →
+        h ≠ 0 → h.totalDegree ≤ e → wittFrobeniusSubstitution p _ _ h = ∑ i, A i * Q i →
       (∀ i, A i ∈ weightAtMost p _ _ 1 k ∧
         ∀ f, R i f ∈ weightAtMost p _ _ 1 k ∧ 𝒜.wittEvaluationIdentity p n c f (Q i) (R i f)) →
       ∀ (τ : AuxiliaryVariable (σ ⊕ ν) φ ⊕ ChartOutputIndex ζ φ → ℝ) (s s' : ℝ), 0 ≤ s →
@@ -293,7 +293,7 @@ theorem bounded_family_of_linear_chart {γ σ ν ζ φ : Type} [Fintype σ] [Fin
       (∀ i, ev (PrimeCoordinates.PrimeFieldClosure p) _ x (scaledTrueSectionSum p _ n (R' i) -
         frobeniusVariable p _ n (.inl (.inr (.inr 0))) * combinedSectionSum p _ n (R' i)) = 0) ∧
       ev (PrimeCoordinates.PrimeFieldClosure p) _ x (denominatorPower p _ n (β := ChartOutputIndex ζ φ) (specialize c' den) *
-          transferMap p _ _ (rename (fun s => Sum.inl (AuxiliaryVariable.baseVariable2 s)) (homogenizeToDegree2 e h)) -
+          wittFrobeniusSubstitution p _ _ (rename (fun s => Sum.inl (AuxiliaryVariable.baseVariable2 s)) (homogenizeToDegree2 e h)) -
         ∑ i, renameWittVariables p _ n Sum.inl (cofactorSection p _ n c' cof (A' i)) * scaledTrueSectionSum p _ n (R' i)) =
         0 := by
     intro S _ _ _ x h0 hrel
@@ -393,7 +393,7 @@ theorem bounded_family_of_linear_chart {γ σ ν ζ φ : Type} [Fintype σ] [Fin
         rfl
       have hEvalAtT := ev_frobenius_lift (K := PrimeCoordinates.PrimeFieldClosure p) hn (fun l => t (.inl l)) h
       have hFullEval : ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : AuxiliaryVariable (σ ⊕ ν) φ ⊕ ChartOutputIndex ζ φ => n) x
-          (transferMap p _ _ (rename (fun s => Sum.inl (AuxiliaryVariable.baseVariable2 s)) (homogenizeToDegree2 e h))) =
+          (wittFrobeniusSubstitution p _ _ (rename (fun s => Sum.inl (AuxiliaryVariable.baseVariable2 s)) (homogenizeToDegree2 e h))) =
           frobeniusConstantCoeff3 p n S (x (.inl (.inl none))) ^ e *
             ∑ i, ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun l => t (.inl l)) (A i) *
               ev (PrimeCoordinates.PrimeFieldClosure p) _ (fun l => t (.inl l)) (Q i) := by

@@ -50,7 +50,7 @@ variable {A : ArithmeticModel}
 
 private theorem addition_defect_eq_sup_rel (ℓ : Nat.Primes) (S S' : A.M.Sub Unit) :
     A.localMapDefect ℓ (Matrix.fromCols (1 : Matrix Unit Unit ℤ) 1) (blockSum2 S S') =
-      (A.pl ℓ).T.rel (A.transferMap ℓ (S ⊔ S')) (A.transferMap ℓ S ⊔ A.transferMap ℓ S') := by
+      (A.pl ℓ).T.rel (A.placeImage ℓ (S ⊔ S')) (A.placeImage ℓ S ⊔ A.placeImage ℓ S') := by
   have : intMatrixCast ℚ (Matrix.fromCols (1 : Matrix Unit Unit ℤ) (1 : Matrix Unit Unit ℤ)) = Matrix.fromCols 1 1 := by
     ext i (j | j) <;> simp [intMatrixCast]
   rw [localMapDefect, this, A.blockSum3, SubmoduleModel.Sub.map_blockSum_fromCols, SubmoduleModel.Sub.map_blockSum_fromCols]
@@ -63,14 +63,14 @@ instance : IsModularLattice A.LocalLiftPair where
   sup_inf_le_assoc_of_le {_} b {_} h :=
     ⟨IsModularLattice.sup_inf_le_assoc_of_le b.1 h.1, fun ℓ => IsModularLattice.sup_inf_le_assoc_of_le (b.2 ℓ) (h.2 ℓ)⟩
 
-def canonicalLift (S : A.M.Sub Unit) : A.LocalLiftPair := (S, fun ℓ => A.transferMap ℓ S)
+def canonicalLift (S : A.M.Sub Unit) : A.LocalLiftPair := (S, fun ℓ => A.placeImage ℓ S)
 
 namespace LocalLiftPair
-def indicator2 (a : A.LocalLiftPair) (ℓ : Nat.Primes) : ℝ≥0∞ := (A.pl ℓ).T.rel (A.transferMap ℓ a.1) (a.2 ℓ)
+def indicator2 (a : A.LocalLiftPair) (ℓ : Nat.Primes) : ℝ≥0∞ := (A.pl ℓ).T.rel (A.placeImage ℓ a.1) (a.2 ℓ)
 
 structure Good (a : A.LocalLiftPair) : Prop where
   word : A.Generated a.1
-  le : ∀ ℓ, a.2 ℓ ≤ A.transferMap ℓ a.1
+  le : ∀ ℓ, a.2 ℓ ≤ A.placeImage ℓ a.1
   fin : LogSummable a.indicator2
 
 variable {a b : A.LocalLiftPair}
@@ -82,8 +82,8 @@ theorem canonicalLift_isGrowthFunction {S : A.M.Sub Unit} (h : A.Generated S) : 
 
 theorem defect_sup_add_inf (ha : a.Good) (hb : b.Good) (ℓ : Nat.Primes) :
     (a ⊔ b).indicator2 ℓ + (a ⊓ b).indicator2 ℓ =
-      a.indicator2 ℓ + b.indicator2 ℓ + (A.pl ℓ).T.rel (A.transferMap ℓ (a.1 ⊔ b.1)) (A.transferMap ℓ a.1 ⊔ A.transferMap ℓ b.1) := by
-  have hle : A.transferMap ℓ a.1 ⊔ A.transferMap ℓ b.1 ≤ A.transferMap ℓ (a.1 ⊔ b.1) := (A.transferMap ℓ).mono.le_map_sup _ _
+      a.indicator2 ℓ + b.indicator2 ℓ + (A.pl ℓ).T.rel (A.placeImage ℓ (a.1 ⊔ b.1)) (A.placeImage ℓ a.1 ⊔ A.placeImage ℓ b.1) := by
+  have hle : A.placeImage ℓ a.1 ⊔ A.placeImage ℓ b.1 ≤ A.placeImage ℓ (a.1 ⊔ b.1) := (A.placeImage ℓ).mono.le_map_sup _ _
   simp only [indicator2, Prod.fst_sup, Prod.snd_sup, Prod.fst_inf, Prod.snd_inf, Pi.sup_apply, Pi.inf_apply]
   rw [lift_inf2, (A.pl ℓ).T.rel_add (sup_le_sup (ha.le ℓ) (hb.le ℓ)) hle, add_assoc,
     ← (A.pl ℓ).T.rel_add_rel_eq_rel_sup_add_rel_inf (ha.le ℓ) (hb.le ℓ), add_comm]
@@ -92,13 +92,13 @@ variable (d : DegreeTheory A)
 include d
 
 theorem sup_defect_logSummable (ha : a.Good) (hb : b.Good) :
-    LogSummable fun ℓ => (A.pl ℓ).T.rel (A.transferMap ℓ (a.1 ⊔ b.1)) (A.transferMap ℓ a.1 ⊔ A.transferMap ℓ b.1) := by
+    LogSummable fun ℓ => (A.pl ℓ).T.rel (A.placeImage ℓ (a.1 ⊔ b.1)) (A.placeImage ℓ a.1 ⊔ A.placeImage ℓ b.1) := by
   simp only [← addition_defect_eq_sup_rel]
   exact d.summable _ _ (generated_direct_sum ha.word hb.word)
 
 theorem Good.sup2 (ha : a.Good) (hb : b.Good) : (a ⊔ b).Good where
   word := generated_sup ha.word hb.word
-  le ℓ := (sup_le_sup (ha.le ℓ) (hb.le ℓ)).trans ((A.transferMap ℓ).mono.le_map_sup _ _)
+  le ℓ := (sup_le_sup (ha.le ℓ) (hb.le ℓ)).trans ((A.placeImage ℓ).mono.le_map_sup _ _)
   fin := ((ha.fin.add hb.fin).add (sup_defect_logSummable d ha hb)).mono fun ℓ =>
     le_self_add.trans (defect_sup_add_inf ha hb ℓ).le
 
@@ -127,7 +127,7 @@ variable {r : ℕ} {Y Z : ℤ → A.M.Sub Unit}
 
 theorem canonicalLift_bot : canonicalLift (⊥ : A.M.Sub Unit) = ⊥ := Prod.ext rfl (funext fun ℓ => lift_bot ℓ)
 
-theorem canonicalLift_monotone : Monotone (canonicalLift : A.M.Sub Unit → A.LocalLiftPair) := fun _ _ h => ⟨h, fun ℓ => (A.transferMap ℓ).mono h⟩
+theorem canonicalLift_monotone : Monotone (canonicalLift : A.M.Sub Unit → A.LocalLiftPair) := fun _ _ h => ⟨h, fun ℓ => (A.placeImage ℓ).mono h⟩
 
 theorem canonicalLift_preserves_bounds (hY : LatticeConvolution.BoundedFiltration r Y) : LatticeConvolution.BoundedFiltration r fun j => canonicalLift (Y j) :=
   ⟨canonicalLift_monotone.comp_antitone hY.anti, fun j => canonicalLift_monotone (hY.top j), fun j hj => by rw [hY.bot j hj, canonicalLift_bot]⟩
@@ -139,7 +139,7 @@ theorem liftedConvolution_fst (i : ℤ) : (liftedConvolution r Y Z i).1 = Lattic
   Finset.apply_sup_eq_sup_comp (fun a : A.LocalLiftPair => a.1) (fun _ _ => rfl) rfl
 
 theorem liftedConvolution_snd (i : ℤ) (ℓ : Nat.Primes) :
-    (liftedConvolution r Y Z i).2 ℓ = (Finset.Icc (-(r : ℤ)) r).sup fun j => A.transferMap ℓ (Y j ⊓ Z (i - j)) := by
+    (liftedConvolution r Y Z i).2 ℓ = (Finset.Icc (-(r : ℤ)) r).sup fun j => A.placeImage ℓ (Y j ⊓ Z (i - j)) := by
   simp only [lift_inf2]
   exact Finset.apply_sup_eq_sup_comp (fun a : A.LocalLiftPair => a.2 ℓ) (fun _ _ => rfl) rfl
 

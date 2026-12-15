@@ -32,11 +32,11 @@ def logRowSupport {ι κ : Type} [Fintype ι] [Fintype κ] (g : Matrix κ ι ℤ
 namespace ArithmeticModel
 variable (A : ArithmeticModel) {ι κ : Type} [Fintype ι] [Fintype κ]
 def localMapDefect (ℓ : Nat.Primes) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : ℝ≥0∞ :=
-  (A.pl ℓ).T.rel (A.transferMap ℓ (S.map (intMatrixCast ℚ t))) ((A.transferMap ℓ S).map t)
+  (A.pl ℓ).T.rel (A.placeImage ℓ (S.map (intMatrixCast ℚ t))) ((A.placeImage ℓ S).map t)
 def globalMapDefect (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : ℝ≥0∞ :=
   ∑' ℓ : Nat.Primes, ENNReal.ofReal (Real.log ℓ) * A.localMapDefect ℓ t S
 def localJoinDefect (ℓ : Nat.Primes) (S S' : A.M.Sub ι) : ℝ :=
-  ((A.pl ℓ).T.rel (A.transferMap ℓ (S ⊔ S')) (A.transferMap ℓ S ⊔ A.transferMap ℓ S')).toReal
+  ((A.pl ℓ).T.rel (A.placeImage ℓ (S ⊔ S')) (A.placeImage ℓ S ⊔ A.placeImage ℓ S')).toReal
 variable {A}
 abbrev commutant_bound_of_pow_sub (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : A.M.Sub κ := SubmoduleModel.Sub.map (intMatrixCast ℚ t) S
 abbrev nsmul_eq_zero_of_mem_kernel (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : A.M.Sub ι := S ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast ℚ t) ⊥

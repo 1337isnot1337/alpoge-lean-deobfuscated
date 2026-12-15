@@ -79,14 +79,14 @@ theorem _root_.ArithmeticCore.canTransfer.exists_transfer_parameters {j : ℕ} (
     ∃ a : ℕ, a = 5 * a' + 16 ∧ (∀ c : ℕ, c + 17 ≤ ArithmeticCore.canTransfer.logT.be → ∃ C' : ℕ, C' = c + 380 ∧ (ArithmeticCore.canTransfer.HasUniformCoordinateApproximation d n C₀ j a c → ArithmeticCore.canTransfer.HasBoundedInputLifts d n C₀ j a c → ArithmeticCore.canTransfer.FourPointHypotheses d n C₀ j a' C')) := by
   obtain ⟨a₁, hConstPos, hloc⟩ := ArithmeticCore.canTransfer.exists_box_witness_step n h₀ (a' + 1) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨a₁ + a' + 2, by omega, fun c hOffNe => ?_⟩
-  obtain ⟨C₁, hConstantPos, hProduct3⟩ := ArithmeticCore.canTransfer.exists_rat_approx_add_reduction hA h₀ 4 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₁, hConstantPos, hApprox⟩ := ArithmeticCore.canTransfer.exists_rat_approx_add_reduction hA h₀ 4 (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   obtain ⟨C₂, hCSecond, hQ⟩ := ArithmeticCore.canTransfer.exists_rat_near_stabilizerProj (n := n) hA h₀ 5 (c + C₁ + 2) (by omega) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))
   refine ⟨C₂, by omega, fun h h' => ?_⟩
   filter_upwards [ArithmeticCore.canTransfer.eventually_scale_bounds,
     h,
     h',
     hloc,
-    hProduct3,
+    hApprox,
     hQ,
     ArithmeticCore.canTransfer.eventually_small_budget n h₀,
     ArithmeticCore.canTransfer.eventually_sizeParams_integerLift n h₀,
@@ -95,7 +95,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_transfer_parameters {j : ℕ} (
     ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J 1 (c + 1) (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_one_le_invLogPow_mul_lambda (a₁ + a' + 2) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_invLambda_le_invLogPow 1 (a' + 1) (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega))]
-    with s hs h h' hloc hProduct3 hQ small eventually_sizeParams_of_large_radius hat base hIndexJ one invLambdaPow 𝒮
+    with s hs h h' hloc hApprox hQ small eventually_sizeParams_of_large_radius hat base hIndexJ one invLambdaPow 𝒮
   clear hCoeffAux3 hOffNe hConstPos hConstantPos hCSecond
   set δ := s.invLogPow (a₁ + a' + 2) * s.lam
   obtain ⟨l, y, hy, shadow⟩ := h 𝒮
@@ -112,7 +112,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_transfer_parameters {j : ℕ} (
     have : s.lam * (s.t + 1) ≤ s.lam * s.t ^ 2 := by gcongr; linarith [hs.hundred_mul_t_le_sq, hs.t]
     linarith [hs.hundred_mul_lam_mul_t_sq_le_lam_sq, hs.twice_pow_le (show 2 ≤ 4 by omega), hs.one_le_lam_pow 2]
   have hc := hs.twice_pow_le (show c ≤ c + 1 by omega)
-  obtain ⟨z, hz, -, hzDist⟩ := hProduct3 y _ _ _ _ _ hy hSmul le_rfl (by linarith [hs.one_le_lam_pow 4])
+  obtain ⟨z, hz, -, hzDist⟩ := hApprox y _ _ _ _ _ hy hSmul le_rfl (by linarith [hs.one_le_lam_pow 4])
     (by linarith [hs.J_le_cube]) (by linarith [hs.J_le_cube])
   have height : s.lam ^ c + s.lam ^ (c + 1) + s.lam ^ C₁ ≤ s.lam ^ (c + C₁ + 2) := by
     linarith [hs.hundred_mul_lam_pow_le_of_lt (show c + 1 < c + C₁ + 2 by omega), hs.hundred_mul_lam_pow_le_of_lt (show C₁ < c + C₁ + 2 by omega),

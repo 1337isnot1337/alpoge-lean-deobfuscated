@@ -11,7 +11,7 @@ open NumberField Height MvPolynomial
 namespace ArithmeticCore.MilnorWood2
 
 def PrimitivePointHeightBound (δ : ℕ) (ε B : ℝ) : Prop := ∀ (G : MvPolynomial (Fin 3) ℤ) (L : ℝ) (x : Fin 3 → ℤ), G.IsHomogeneous δ →
-  IsSmoothForm2 (map (Int.castRingHom ℚ) G) → (∀ m, |(G.coeff m : ℝ)| ≤ L) → Finset.univ.gcd x = 1 → eval x G = 0 →
+  DefinesSmoothPlaneCurve (map (Int.castRingHom ℚ) G) → (∀ m, |(G.coeff m : ℝ)| ≤ L) → Finset.univ.gcd x = 1 → eval x G = 0 →
     ∀ i, |(x i : ℝ)| ^ (δ - 3) ≤ B * L ^ (3 * (δ - 1) ^ 2 - 1 + ε : ℝ)
 
 theorem log_height_le_log_of_coeff_bound {ι : Type} [Fintype ι] [Nonempty ι] (c : ι → ℤ) (L : ℝ) (hc : ∀ i, c i ≠ 0)
@@ -63,7 +63,7 @@ theorem point_bound_of_plane_curve_bound {δ r : ℕ} {ε B : ℝ} (three : 3 �
         nlinarith [mul_le_mul_of_nonneg_left coeffs κ]
     _ = _ := by rw [Real.exp_add, Real.rpow_def_of_pos pos]
 
-theorem fermat_curve_is_smooth (n : ℕ) : IsSmoothForm2 (X 0 ^ (n + 2) + X 1 ^ (n + 2) - X 2 ^ (n + 2) : MvPolynomial _ ℚ) := by
+theorem fermat_curve_is_smooth (n : ℕ) : DefinesSmoothPlaneCurve (X 0 ^ (n + 2) + X 1 ^ (n + 2) - X 2 ^ (n + 2) : MvPolynomial _ ℚ) := by
   intro L _ ρ x _ h
   haveI := ρ.charZero_iff ρ.injective |>.1 inferInstance
   have c : (n + 2 : L) ≠ 0 := by exact_mod_cast n.succ.succ_ne_zero

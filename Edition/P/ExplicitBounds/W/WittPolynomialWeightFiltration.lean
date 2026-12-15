@@ -173,8 +173,8 @@ theorem algHom_homogeneous_mem_weightAtMost {σ : Type} (φ : MvPolynomial σ K 
   exact Submodule.smul_mem _ _
     (prod_mem_weightAtMost _ _ _ fun i _ => by rw [map_pow]; exact pow_mem_weight_le (hX i) _)
 
-private theorem frobenius_lift_X_mem_weight_at_most_one {l : ι} (hl : 1 ≤ dep l) : transferMap p dep K (X l) ∈ weightAtMost p dep K 1 1 := by
-  rw [transferMap, aeval_X, AdditionPullback.wittVariables_coeff hl, X_pow_eq_monomial]
+private theorem frobenius_lift_X_mem_weight_at_most_one {l : ι} (hl : 1 ≤ dep l) : wittFrobeniusSubstitution p dep K (X l) ∈ weightAtMost p dep K 1 1 := by
+  rw [wittFrobeniusSubstitution, aeval_X, AdditionPullback.wittVariables_coeff hl, X_pow_eq_monomial]
   refine mem_weightAtMost_iff.2 fun a ha => ?_
   rw [Finset.mem_singleton.1 (support_monomial_subset ha), indexWeight, Finsupp.weight_single,
     nsmul_eq_mul]
@@ -186,8 +186,8 @@ private theorem frobenius_lift_X_mem_weight_at_most_one {l : ι} (hl : 1 ≤ dep
   exact (pow_succ (p : ℝ) k).ge
 
 theorem frobeniusLift_mem_weightAtMost2 (h0 : ∀ l, 1 ≤ dep l)
-    {f : MvPolynomial ι K} {δ : ℕ} (hf : f.IsHomogeneous δ) : transferMap p dep K f ∈ weightAtMost p dep K 1 δ := by
-  simpa using algHom_homogeneous_mem_weightAtMost (transferMap p dep K) (fun l => frobenius_lift_X_mem_weight_at_most_one (h0 l)) hf
+    {f : MvPolynomial ι K} {δ : ℕ} (hf : f.IsHomogeneous δ) : wittFrobeniusSubstitution p dep K f ∈ weightAtMost p dep K 1 δ := by
+  simpa using algHom_homogeneous_mem_weightAtMost (wittFrobeniusSubstitution p dep K) (fun l => frobenius_lift_X_mem_weight_at_most_one (h0 l)) hf
 
 end ArithBounds.WittPolynomials
 

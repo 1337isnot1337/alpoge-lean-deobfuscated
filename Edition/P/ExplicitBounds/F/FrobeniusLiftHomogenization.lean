@@ -46,7 +46,7 @@ private theorem weight_mono2 {σ : Type} {w w' : σ → ℕ} (h : ∀ v, w v ≤
   simp only [Finsupp.weight_apply, Finsupp.sum, smul_eq_mul]
   exact Finset.sum_le_sum fun v _ => Nat.mul_le_mul_left _ (h v)
 
-section transferMap
+section wittFrobeniusSubstitution
 variable (p : ℕ) (hn : 0 < n)
 
 private abbrev frobeniusExponentMap : (LiftedVar ι φ s →₀ ℕ) →+ WittMultiIndex (fun _ : LiftedVar ι φ s => n) :=
@@ -54,15 +54,15 @@ private abbrev frobeniusExponentMap : (LiftedVar ι φ s →₀ ℕ) →+ WittMu
     fun _ => p ^ (n - 1)
 
 private theorem frobeniusLift_X (K : Type) [Field K] (l : LiftedVar ι φ s) :
-    transferMap p (fun _ : LiftedVar ι φ s => n) K (X l) =
+    wittFrobeniusSubstitution p (fun _ : LiftedVar ι φ s => n) K (X l) =
       X (PolynomialElimination.map_const_bot (dep := fun _ : LiftedVar ι φ s => n) (fun _ => hn) l) ^ p ^ (n - 1) := by
-  rw [transferMap, aeval_X]
+  rw [wittFrobeniusSubstitution, aeval_X]
   simp only [wittVariables, WittVector.coeff_mk, hn, ↓reduceDIte]
   rfl
 
 private theorem frobeniusLift_map_sum_monomial (K : Type) [Field K] {α : Type} (S : Finset α)
     (m : α → LiftedVar ι φ s →₀ ℕ) (c : α → ℤ) :
-    transferMap p (fun _ : LiftedVar ι φ s => n) K
+    wittFrobeniusSubstitution p (fun _ : LiftedVar ι φ s => n) K
             (map (Int.castRingHom K) (∑ a ∈ S, monomial (m a) (c a))) =
       ∑ a ∈ S, monomial (frobeniusExponentMap p hn (m a)) (Int.castRingHom K (c a)) := by
   simp only [map_sum, map_monomial]
@@ -82,7 +82,7 @@ private theorem totalWeight_mapDomain_inl (τ : ι → ℝ) (a : ι →₀ ℕ) 
   simp only [PolynomialElimination.map_const_bot, pow_zero, mul_one]
   rfl
 
-end transferMap
+end wittFrobeniusSubstitution
 
 section homogenize
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] (hn : 0 < n) (τ : ι → ℝ)
@@ -118,9 +118,9 @@ variable (p)
 
 private theorem homogenizeWitt_lift_rename (U : MvPolynomial ι ℤ) :
     homogenizeToWeight p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ (p ^ (n - 1) * weightedDegree (scaledWeight n k τ) U)
-        (transferMap p _ (PrimeCoordinates.PrimeFieldClosure p)
+        (wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p)
           (map (Int.castRingHom _) (rename (Sum.inl : ι → LiftedVar ι φ s) U))) =
-      transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (map (Int.castRingHom _) (homogenizeWith (s := s) (φ := φ)
+      wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (map (Int.castRingHom _) (homogenizeWith (s := s) (φ := φ)
         (scaledWeight n k τ) (weightedDegree (scaledWeight n k τ) U) U)) := by
   rw [rename_inl_eq_sum, homogenizeWith, frobeniusLift_map_sum_monomial p hn, frobeniusLift_map_sum_monomial p hn, homogenizeWitt_sum]
   refine Finset.sum_congr rfl fun a _ => ?_
@@ -130,7 +130,7 @@ private theorem homogenizeWitt_lift_rename (U : MvPolynomial ι ℤ) :
 
 include hn in
 private theorem lift_rename_mem_weighted (U : MvPolynomial ι ℤ) :
-    transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (map (Int.castRingHom _) (rename (Sum.inl : ι → LiftedVar ι φ s) U)) ∈
+    wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (map (Int.castRingHom _) (rename (Sum.inl : ι → LiftedVar ι φ s) U)) ∈
       tupleWeightAtMost p (PrimeCoordinates.PrimeFieldClosure p) n k τ (p ^ (n - 1) * weightedDegree (scaledWeight n k τ) U) := by
   rw [rename_inl_eq_sum, frobeniusLift_map_sum_monomial p hn]
   refine Submodule.sum_mem _ fun a ha => (monomial_mem_restrictSupport _).2 (Or.inl ?_)
@@ -141,7 +141,7 @@ private theorem lift_rename_mem_weighted (U : MvPolynomial ι ℤ) :
 include hn in
 private theorem lift_mem_weightAtMost {d : ℕ} (V : MvPolynomial (LiftedVar ι φ s) ℤ)
     (hV : V.totalDegree ≤ d) :
-    transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (map (Int.castRingHom _) V) ∈
+    wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (map (Int.castRingHom _) V) ∈
       weightAtMost p (fun _ : LiftedVar ι φ s => n) (PrimeCoordinates.PrimeFieldClosure p) 1 d := by
   have h := frobeniusLift_map_sum_monomial p hn (PrimeCoordinates.PrimeFieldClosure p) V.support id V.coeff
   simp only [id, ← V.as_sum] at h
@@ -212,7 +212,7 @@ theorem lifted_factor_criterion (hn : 0 < n) (hnk : n ≤ k) {τ : ι → ℝ} (
     exact mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 hA a ha) (Nat.cast_nonneg _)
   obtain ⟨hφA, hPhiAux⟩ := substitution_degree_bound (s := s) (φ := φ) k τ hn hA hAMem
   set Φ := weightedHomogenization (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ A
-  set B := transferMap p _ (PrimeCoordinates.PrimeFieldClosure p)
+  set B := wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p)
     (map (Int.castRingHom _) (rename (Sum.inl : ι → LiftedVar ι φ s) (u j f)))
   have hφ : weightedHomogenization (s := s) (φ := φ) p (PrimeCoordinates.PrimeFieldClosure p) n k τ (liftPowers p n u g j f * A) =
       B ^ G * Φ := by
@@ -246,7 +246,7 @@ theorem lifted_factor_criterion (hn : 0 < n) (hnk : n ≤ k) {τ : ι → ℝ} (
     (lift_mem_weightAtMost p hn (rename (Sum.inl : ι → LiftedVar ι φ s) (u j f))
       ((totalDegree_rename_le _ _).trans hu))
   rw [hCastMulDivCancel, homogenizeWitt_lift_rename p hn τ] at hY
-  have hX : ∀ l : LiftedVar ι φ s, transferMap p (fun _ : LiftedVar ι φ s => n) (PrimeCoordinates.PrimeFieldClosure p) (X l) ∈
+  have hX : ∀ l : LiftedVar ι φ s, wittFrobeniusSubstitution p (fun _ : LiftedVar ι φ s => n) (PrimeCoordinates.PrimeFieldClosure p) (X l) ∈
       weightAtMost p (fun _ : LiftedVar ι φ s => n) (PrimeCoordinates.PrimeFieldClosure p) 1 1 := fun l => by
     simpa using lift_mem_weightAtMost p hn (X l) (totalDegree_X l).le
   have hrel := extended_relation_coeff_power_bound (s := s) (k := k) hn hk τ ρ u p
@@ -258,18 +258,18 @@ theorem lifted_factor_criterion (hn : 0 < n) (hnk : n ≤ k) {τ : ι → ℝ} (
   rw [hRightZeroEq] at hrel
   simp only [map_sub, map_mul, map_X] at hrel
   have hFrobeniusPowEq : auxiliaryLiftPowers (s := s) p n g j f =
-      transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (X (auxVar (φ := φ) (ι := ι) ⟨j, hj⟩ f 0)) ^ G := by
+      wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (auxVar (φ := φ) (ι := ι) ⟨j, hj⟩ f 0)) ^ G := by
     simp only [auxiliaryLiftPowers, factorVar, hj, ↓reduceDIte, map_X, G]
   rw [hFrobeniusPowEq]
-  generalize transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (map (Int.castRingHom _)
+  generalize wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (map (Int.castRingHom _)
     (homogenizeWith (s := s) (φ := φ) w U (u j f))) = Y at hY hrel ⊢
   generalize homogenizeToWeight p (PrimeCoordinates.PrimeFieldClosure p) n k hn τ (p ^ (n - 1) * (extendedDegreeBound n k - G * U))
     Φ = H at hH ⊢
   have hXAtZero := hX (auxVar ⟨j, hj⟩ f 0)
   have he := hX (auxVar ⟨j, hj⟩ f 1)
-  generalize transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (X (auxVar (φ := φ) (ι := ι) ⟨j, hj⟩ f 0)) = v
+  generalize wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (auxVar (φ := φ) (ι := ι) ⟨j, hj⟩ f 0)) = v
     at hXAtZero hrel ⊢
-  generalize transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (X (auxVar (φ := φ) (ι := ι) ⟨j, hj⟩ f 1)) = e
+  generalize wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (auxVar (φ := φ) (ι := ι) ⟨j, hj⟩ f 1)) = e
     at he hrel ⊢
   set D : ℝ := k + U + 2
   have hYMem : Y ∈ weightAtMost p _ (PrimeCoordinates.PrimeFieldClosure p) 1 D := WeightBounds.relax_weight_bound (fun _ => le_rfl)

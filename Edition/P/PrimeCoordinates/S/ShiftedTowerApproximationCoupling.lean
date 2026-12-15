@@ -54,11 +54,11 @@ theorem _root_.ArithmeticCore.Scales.exists_shift_approx_tower_step_bound {T : T
   replace hEZeroErr := hEZeroErr.trans hXZeroIndep
   refine ⟨E₀, ⟨hEZeroNondeg, hEZeroErr.trans (by linarith)⟩, fun E hE => ?_⟩
   obtain ⟨hFstCond, hSndCond⟩ := nondegenerate_indep_integer_shift hX iL.symm (snd_factors_through_pair _ _)
-  obtain ⟨E'', Q, hPairNondeg, hAgreeL, split⟩ := exists_splitting_of_ker_le_range hle hFstCond hSndCond
+  obtain ⟨E'', Q, hPairNondeg, hQProp, split⟩ := exists_splitting_of_ker_le_range hle hFstCond hSndCond
   replace split := split.trans (by exact_mod_cast hPowLe23)
   have wrap := (shift_wraparound_prob_le hX hi hm).trans hRatioLe9
   have hENondeg := (nondegenerate_pair_iff.1 hPairNondeg).1
-  have uD := (nondegenerate_indep_sub hENondeg (hAgreeL.mono (fst_factors_through_pair _ _) (fst_factors_through_pair _ _)) (factors_through_self L)).1
+  have uD := (nondegenerate_indep_sub hENondeg (hQProp.mono (fst_factors_through_pair _ _) (fst_factors_through_pair _ _)) (factors_through_self L)).1
   have hDiffProbLe : prob (fun ω => E₀ ω ≠ E'' ω - L ω) ≤ s.J⁻¹ ^ 3 := by
     refine (event_measure_le_add_of_imp_or (prob_or_le_add hEZeroErr hLBound7) (prob_or_le_add split wrap) fun ω h₁ h₂ => not_not.2 ?_).trans (by linarith)
     simp only [not_or, not_not, project2] at h₁ h₂
@@ -67,17 +67,17 @@ theorem _root_.ArithmeticCore.Scales.exists_shift_approx_tower_step_bound {T : T
     rw [h₁.1, h₁.2, this, add_sub_cancel_right]
   have hLevel := T.q_equivariant j hj
   have dq := controlled_approx_of_same_point h.two_le_J h.log_card_prime_power_le_J hLevel.eqv (app_le_app_iff.1 (T.q_le_integrated_column_dimension j hj)) hEZeroNondeg uD hDiffProbLe
-  have hSplitBound := ArithmeticCore.Scales.dist_partition_pair_le_of_lift_error (W := W) h hq hFstCond.1 hPairNondeg.1 (split.trans (by linarith))
+  have hScaleRegime := ArithmeticCore.Scales.dist_partition_pair_le_of_lift_error (W := W) h hq hFstCond.1 hPairNondeg.1 (split.trans (by linarith))
   have hApproxNext := controlled_approx_of_same_point h.two_le_J h.log_card_prime_power_le_J (T.up_symmetric (j + 1) hj).eqv (approx_le_zero_of_le_partition (T.generator_mono (j + 1) hj)) hNondegenerate9 hE.1
     ((event_measure_le_add_of_imp_or hLBound7 hE.2 fun ω h₁ h₂ => not_not.2 ((not_not.1 h₁).trans (not_not.1 h₂).symm)).trans (by linarith))
   set u := ρ • T.q j E₀ ⊞₂ s.lambdaNNReal • partitionValue W (shift2 X' V) with hu
   set u' := ρ • T.q j (fun ω => E'' ω - L ω) ⊞₂ s.lambdaNNReal • partitionValue W (pair2 E'' Q) with hu'
   have e₁ : stabilizerProj (pair2 L V) u = stabilizerProj V u := stabilizer_proj_eq_of_indep hEZeroIndep2 (snd_factors_through_pair _ _)
     (fixed_box (fixed_smul_of_determined_by hLevel.eqv hEZeroNondeg (by prove_determined_by) ρ) (fixed_smul_of_determined_by partitionElement_equivariant hFstCond (by prove_determined_by) _))
-  have e₂ : stabilizerProj (pair2 L V) u' = stabilizerProj L u' := stabilizer_proj_eq_of_indep hAgreeL (fst_factors_through_pair _ _)
+  have e₂ : stabilizerProj (pair2 L V) u' = stabilizerProj L u' := stabilizer_proj_eq_of_indep hQProp (fst_factors_through_pair _ _)
     (fixed_box (fixed_smul_of_determined_by hLevel.eqv uD (by prove_determined_by) ρ) (fixed_smul_of_determined_by partitionElement_equivariant hPairNondeg (fst_factors_through_pair _ _) _))
   have e₃ : stabilizerProj L u' = meet2 W s.lambdaNNReal (fun E' => ρ • T.q j E') L :=
-    stabilizer_proj_sub_box_add_partition (eqv_smul hLevel.eqv ρ) s.lambdaNNReal hPairNondeg hNondegenerate9 (indep_of_determined_right hAgreeL (fst_factors_through_pair _ _))
+    stabilizer_proj_sub_box_add_partition (eqv_smul hLevel.eqv ρ) s.lambdaNNReal hPairNondeg hNondegenerate9 (indep_of_determined_right hQProp (fst_factors_through_pair _ _))
   have hLeSqrt := Real.le_sqrt_of_sq_le (T.scaled_q_bounds j hj ρ hρ L hNondegenerate9).2
   have hDistLeTwo : dist u u' ≤ 2 := by
     refine (dist_box_eq_of_compatible _ _ _ _).trans ?_
@@ -88,7 +88,7 @@ theorem _root_.ArithmeticCore.Scales.exists_shift_approx_tower_step_bound {T : T
       have := ackermann_bound_nonneg s
       rw [mul_zero, zero_add]
       gcongr
-    have h₂ := mul_le_mul_of_nonneg_left hSplitBound h.eventually_lam_pos.le
+    have h₂ := mul_le_mul_of_nonneg_left hScaleRegime h.eventually_lam_pos.le
     nlinarith [h.hLamAck, h.four_mul_scale_bound_le_one (ϱ := s.lam) (by linarith [h.eventually_lam_pos]), ackermann_bound_nonneg s, h.eventually_lam_pos]
   have hDistSmulLeOne : dist (s.lambdaNNReal • T.G (j + 1) L) (s.lambdaNNReal • T.G (j + 1) E) ≤ 1 := by
     rw [MetricCone.dist_smul_smul, h.coe_level_param]

@@ -18,7 +18,7 @@ def HeightProperties : Prop :=
     (∀ a b : K, formHeight2 ![a * b] ≤ formHeight2 ![a] + formHeight2 ![b]) ∧
     (∀ (a : K) (i : ℤ), a ≠ 0 → formHeight2 ![a ^ i] = |(i : ℝ)| * formHeight2 ![a]) ∧
     (∀ a b : K, formHeight2 ![a + b] ≤ formHeight2 ![a] + formHeight2 ![b] + Real.log 2) ∧
-    (∀ (n : ℕ) (x : Fin n → K) (i j : Fin n), x j ≠ 0 → formHeight2 ![x i / x j] ≤ affineHeight2 x) ∧
+    (∀ (n : ℕ) (x : Fin n → K) (i j : Fin n), x j ≠ 0 → formHeight2 ![x i / x j] ≤ absoluteLogProjectiveHeight x) ∧
     (∀ a : K, a ≠ 0 → (∑ᶠ v : FinitePlace K, if v a ≠ 1 then
         Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) else 0) / (Module.finrank ℚ K : ℝ) ≤
       2 * formHeight2 ![a])
@@ -38,7 +38,7 @@ def BivariateExponentGapBound (A : ℕ → ℕ → ℕ → ℕ) : Prop :=
     ∀ c : Fin k → K, c ≠ 0 → ∑ m, c m * u ^ (e m).1 * v ^ (e m).2 = 0 →
       ∃ m m', m ≠ m' ∧
         formHeight2 ![u ^ ((e m).1 - (e m').1) * v ^ ((e m).2 - (e m').2)] ≤
-          ((k : ℝ) ^ 2 / 2) * hUControl u v + ((k : ℝ) ^ 3 + 1) * affineHeight2 c +
+          ((k : ℝ) ^ 2 / 2) * hUControl u v + ((k : ℝ) ^ 3 + 1) * absoluteLogProjectiveHeight c +
             maxConstantUpTo A k d * (1 + Real.log |(discr K : ℝ)|)
 
 def ExplicitConstantImpliesGapBound : Prop := ∀ A : ℕ → ℕ → ℕ → ℕ, UniformZeroSumRadicalBound A → BivariateExponentGapBound A

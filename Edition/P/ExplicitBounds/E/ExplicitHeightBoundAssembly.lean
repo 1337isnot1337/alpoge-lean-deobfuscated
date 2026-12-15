@@ -33,9 +33,9 @@ private lemma ht_nat_cast_le3 {K : Type} [Field K] [NumberField K] (n : ℕ) :
     _ = n * finrank ℚ K := mul_comm _ _
 
 private lemma sourceHP_natCast_mul_X_pow_le {K : Type} [Field K] [NumberField K] (l k : ℕ) :
-    sourceHP (MvPolynomial.C (l : K) * MvPolynomial.X (0 : Fin 2) ^ k) ≤ l := by
+    multivariateCoeffHeightSum (MvPolynomial.C (l : K) * MvPolynomial.X (0 : Fin 2) ^ k) ≤ l := by
   classical
-  rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.C_mul_monomial, mul_one, sourceHP,
+  rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.C_mul_monomial, mul_one, multivariateCoeffHeightSum,
     MvPolynomial.support_monomial]
   split_ifs with h
   · simp
@@ -159,10 +159,10 @@ theorem weighted_model_of_auxiliary_results : polynomialDataFromModelBounds := b
     (Multiset.toFinset_card_le _).trans ((card_roots' mappedDelta).trans
         ((natDegree_map_le (f := f)).trans hDeltaDeg))
   obtain ⟨hTwoLeCoveringDegree, l, hl, hnorm⟩ := hShiftedNormDenominators Ω C g _ S hg2 hGenusAux hSimplePolesAtInfinity hAdaptedQuotient hRamifiedMem
-  have hDegLeDelta : C.degree3 ≤ δ := hgen.2.2 ▸ M.degree
+  have hDegLeDelta : C.coveringDegree ≤ δ := hgen.2.2 ▸ M.degree
   have hδ2 : 2 ≤ δ := hTwoLeCoveringDegree.trans hDegLeDelta
   have hl' : l ≤ 2 * δ ^ 4 := by
-    calc l ≤ S.card * C.degree3 := hl
+    calc l ≤ S.card * C.coveringDegree := hl
       _ ≤ 2 * δ ^ 3 * δ := Nat.mul_le_mul hCardS hDegLeDelta
       _ = 2 * δ ^ 4 := by ring
   have hnm : 2 * δ ^ 5 + 1 ≤ 14 * δ ^ 8 := by
@@ -178,7 +178,7 @@ theorem weighted_model_of_auxiliary_results : polynomialDataFromModelBounds := b
   have hx2 : (2 : ℝ) ≤ δ := by exact_mod_cast hδ2
   have hFinrankOne : (1 : ℝ) ≤ finrank ℚ K := by exact_mod_cast Module.finrank_pos (R := ℚ) (M := K)
   have hHNonneg : 0 ≤ H := (ht_nonneg _).trans (hH 0)
-  refine ⟨C.degree3, hDegLeDelta, G', 0, -1, _, hWeightedCurveData, ?_, ?_⟩
+  refine ⟨C.coveringDegree, hDegLeDelta, G', 0, -1, _, hWeightedCurveData, ?_, ?_⟩
   · rw [ht_zero, ht_neg_one]
     have hp := sourceHP_natCast_mul_X_pow_le (K := K) l (28 * δ ^ 9 - 1)
     have hlBound : (l : ℝ) ≤ 2 * (δ : ℝ) ^ 4 := by exact_mod_cast hl'

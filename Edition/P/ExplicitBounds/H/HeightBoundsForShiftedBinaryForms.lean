@@ -130,7 +130,7 @@ theorem height_le_logHouse_add_log_two {c y : 𝓞 F} (hc : c ≠ 0) {t : F} (hy
   linarith
 
 omit [NumberField F] in
-private theorem C_pow_mul_substitution_eq_sum (p : hFLe3 F) (m j : F) (c : ℕ) :
+private theorem C_pow_mul_substitution_eq_sum (p : BinaryPolynomial F) (m j : F) (c : ℕ) :
     MvPolynomial.C (m ^ c) * linearChangeVar m j p = ∑ e ∈ p.support,
       MvPolynomial.C (p.coeff e * m ^ (e 0 + e 1 + c)) *
         ((MvPolynomial.X 0 - MvPolynomial.C j * MvPolynomial.X 1) ^ e 0 *
@@ -143,7 +143,7 @@ private theorem C_pow_mul_substitution_eq_sum (p : hFLe3 F) (m j : F) (c : ℕ) 
   ring
 
 omit [NumberField F] in
-theorem C_pow_mul_substitution_integral (p : hFLe3 F) (m j c : ℕ)
+theorem C_pow_mul_substitution_integral (p : BinaryPolynomial F) (m j c : ℕ)
     (hint : ∀ e ∈ p.support, ∃ y : 𝓞 F, (y : F) = p.coeff e * (m : F) ^ (e 0 + e 1 + c)) :
     MvPolynomial.C ((m : F) ^ c) * linearChangeVar (m : F) (j : F) p ∈
       (MvPolynomial.map (algebraMap (𝓞 F) F)).range := by
@@ -155,7 +155,7 @@ theorem C_pow_mul_substitution_integral (p : hFLe3 F) (m j c : ℕ)
   · exact ⟨MvPolynomial.X 0 - MvPolynomial.C (j : 𝓞 F) * MvPolynomial.X 1, by simp⟩
   · exact ⟨MvPolynomial.X 1, by simp⟩
 
-private theorem house_norm_substitution_le (p : hFLe3 F) (m j c : ℕ) :
+private theorem house_norm_substitution_le (p : BinaryPolynomial F) (m j c : ℕ) :
     houseLength (MvPolynomial.C ((m : F) ^ c) * linearChangeVar (m : F) (j : F) p) ≤
       ∑ e ∈ p.support, house (p.coeff e * (m : F) ^ (e 0 + e 1 + c)) * (1 + j) ^ e 0 := by
   rw [C_pow_mul_substitution_eq_sum]
@@ -165,11 +165,11 @@ private theorem house_norm_substitution_le (p : hFLe3 F) (m j c : ℕ) :
   refine mul_le_mul_of_nonneg_left ((houseLength_mul_le _ _).trans ?_) (house_nonneg _)
   have h1 := (houseLength_pow_le _ (e 0)).trans (pow_le_pow_left₀ (houseLength_nonneg _)
     (house_norm_X_sub_nat_mul_X_le (F := F) j) _)
-  have h2 : houseLength ((MvPolynomial.X 1 : hFLe3 F) ^ e 1) ≤ 1 :=
+  have h2 : houseLength ((MvPolynomial.X 1 : BinaryPolynomial F) ^ e 1) ≤ 1 :=
     (houseLength_pow_le _ _).trans (by rw [bivariate_house_norm_X, one_pow])
   simpa using mul_le_mul h1 h2 (houseLength_nonneg _) (by positivity)
 
-theorem log_house_coeff_substitution_le {p : hFLe3 F} {n : ℕ} (hp : p.IsHomogeneous n)
+theorem log_house_coeff_substitution_le {p : BinaryPolynomial F} {n : ℕ} (hp : p.IsHomogeneous n)
     (m j c : ℕ) (hm : 1 ≤ m) {L : ℝ} (hL : 0 ≤ L)
     (hpL : ∀ e, Real.log (max 1 (house (p.coeff e))) ≤ L)
     (hLogLe24 : Real.log m ≤ L) (e' : Fin 2 →₀ ℕ) :

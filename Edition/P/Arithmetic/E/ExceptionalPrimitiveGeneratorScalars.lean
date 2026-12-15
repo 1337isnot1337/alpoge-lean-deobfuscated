@@ -9,7 +9,7 @@ noncomputable section
 namespace ArithmeticCore.PlaneModel2
 open IntermediateField Module
 
-theorem finite_bad_primitive_shifts {k Ω : Type*} [Field k] [CharZero k] [Field Ω] [Algebra k Ω] (t y w : Ω)
+theorem nongenerating_scalars_finite_and_ncard_le {k Ω : Type*} [Field k] [CharZero k] [Field Ω] [Algebra k Ω] (t y w : Ω)
     [FiniteDimensional k⟮t⟯ Ω] (hy : k⟮t, y⟯ = ⊤) :
     {c : k | k⟮t, w + algebraMap k Ω c * y⟯ ≠ ⊤}.Finite ∧
       {c : k | k⟮t, w + algebraMap k Ω c * y⟯ ≠ ⊤}.ncard ≤ finrank k⟮t⟯ Ω ^ 2 := by

@@ -10,8 +10,8 @@ public import P.Arithmetic.A.AuxiliaryFrameWeightedReduction
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hNPos4.Approximation3
-open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.hNPos4.AuxVar
+namespace ArithmeticCore.UniformSelection.Approximation3
+open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar
 
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p]
 
@@ -62,4 +62,4 @@ def CoprimeReductionFromLemmas : Prop := TruncatedWittNormalization p → Weight
 
 def UnitReductionFromLemmas : Prop := TruncatedWittNormalization p → WeightedHomogenization2 → UnitShiftReduction p K
 
-end ArithmeticCore.hNPos4.Approximation3
+end ArithmeticCore.UniformSelection.Approximation3

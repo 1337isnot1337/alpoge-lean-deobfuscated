@@ -55,7 +55,7 @@ theorem witt_witness_of_homogenization (h : TowerNonvanishingStatement) : Single
     nlinarith [Nat.zero_le (a * N ^ 2 * (a * N)), Nat.zero_le (a * (N - 1)),
       Nat.zero_le (a ^ 2 * N ^ 4)]
   set mappedG := G.map (MvPolynomial.map (wittReduction (p := p) (K := PrimeFieldClosure p)))
-  set Δ := ArithmeticCore.D.upper_companion mappedG (derivative mappedG)
+  set Δ := ArithmeticCore.D.normInAdjoinRoot mappedG (derivative mappedG)
   set ξ := curveWittCoordinateValues ζ
   have hw := weighted_homogeneous_curve_embedding hG
   obtain ⟨C0, cAux, hc0, hc1, hCAux⟩ := exists_witt_coordinate_correction (p := p) (K := PrimeFieldClosure p) hw

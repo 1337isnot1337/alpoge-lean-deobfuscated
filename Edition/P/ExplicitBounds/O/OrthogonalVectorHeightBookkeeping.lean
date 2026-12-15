@@ -15,7 +15,7 @@ open _root_.NumberField
 variable {F : Type} [Field F] [NumberField F]
 
 private theorem relativeLogHeight_eq_mulHeight {n : ℕ} (x : Fin n → F) (hx : x ≠ 0) :
-    relativeLogHeight2 x = Height.mulHeight x := by
+    relativeMultiplicativeHeight x = Height.mulHeight x := by
   rw [NumberField.mulHeight_eq hx]
   rfl
 
@@ -23,7 +23,7 @@ theorem orthogonal_vector_height_le_log_bound {q N : ℕ} (hN : 2 ≤ N) (B : Fi
     (hB : ∀ f, (B f).det ≠ 0) (y : Fin (N - 1) → Fin N → 𝓞 F)
     (hy : LinearIndependent F (fun b i => ((y b i : 𝓞 F) : F))) (f : Fin q) (i : Fin N)
     (hfi : ∀ b, blockMatrixRow B f i (fun j => ((y b j : 𝓞 F) : F)) = 0) (ξ : Fin N → F) (hξ : ξ ≠ 0)
-    (hOrth8 : ∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) : affineHeight2 ξ ≤ Real.log (matrixFamilyHouse B) := by
+    (hOrth8 : ∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) : absoluteLogProjectiveHeight ξ ≤ Real.log (matrixFamilyHouse B) := by
   classical
   haveI : Nonempty (Fin N) := ⟨⟨0, by omega⟩⟩
   have hNormOne3 := one_le_matrixHouseBound B
@@ -76,22 +76,22 @@ theorem orthogonal_vector_height_le_log_bound {q N : ℕ} (hN : 2 ≤ N) (B : Fi
             (fun w _ => pow_le_pow_left₀ (hInfiniteNormNonneg w) (hInfiniteNormLe w) _)
       _ = matrixFamilyHouse B ^ Module.finrank ℚ F := by
           rw [Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq]
-  have hrel : relativeLogHeight2 r ≤ matrixFamilyHouse B ^ Module.finrank ℚ F := by
-    unfold relativeLogHeight2
+  have hrel : relativeMultiplicativeHeight r ≤ matrixFamilyHouse B ^ Module.finrank ℚ F := by
+    unfold relativeMultiplicativeHeight
     calc (∏ w : InfinitePlace F, infiniteNorm2 w r ^ w.mult) * ∏ᶠ v : FinitePlace F, finiteNorm2 v r
         ≤ matrixFamilyHouse B ^ Module.finrank ℚ F * 1 :=
           mul_le_mul hinf (finprod_le_one_of_nonneg hFiniteNormNonneg hFiniteNormLeOne)
             (finprod_nonneg fun v => hFiniteNormNonneg v) (pow_nonneg (by linarith) _)
       _ = matrixFamilyHouse B ^ Module.finrank ℚ F := mul_one _
-  have hpos : 0 < relativeLogHeight2 r := by
+  have hpos : 0 < relativeMultiplicativeHeight r := by
     rw [relativeLogHeight_eq_mulHeight r hr0]
     exact Height.mulHeight_pos r
   rw [hXiEqSmul]
-  unfold affineHeight2
+  unfold absoluteLogProjectiveHeight
   rw [relativeLogHeight_eq_mulHeight _ (smul_ne_zero hs0 hr0), Height.mulHeight_smul_eq_mulHeight _
       hs0,
     ← relativeLogHeight_eq_mulHeight r hr0, div_le_iff₀ hFinrankCastPos]
-  calc Real.log (relativeLogHeight2 r) ≤ Real.log (matrixFamilyHouse B ^ Module.finrank ℚ F) := Real.log_le_log hpos hrel
+  calc Real.log (relativeMultiplicativeHeight r) ≤ Real.log (matrixFamilyHouse B ^ Module.finrank ℚ F) := Real.log_le_log hpos hrel
     _ = Real.log (matrixFamilyHouse B) * Module.finrank ℚ F := by rw [Real.log_pow]; ring
 
 theorem sum_update_exponent_swap {ι κ M : Type*} [DecidableEq ι] [Fintype κ] [AddCommMonoid M]

@@ -13,8 +13,8 @@ open D Polynomial
 
 variable {F : Type} [Field F]
 
-theorem map_upper_companion (L : Type) [Field L] [Algebra F L] {G : (hFLe3 F)[X]} (hG : G.Monic) (H : (hFLe3 F)[X]) :
-    MvPolynomial.map (algebraMap F L) (upper_companion G H) = upper_companion (lift L G) (lift L H) :=
+theorem map_upper_companion (L : Type) [Field L] [Algebra F L] {G : (BinaryPolynomial F)[X]} (hG : G.Monic) (H : (BinaryPolynomial F)[X]) :
+    MvPolynomial.map (algebraMap F L) (normInAdjoinRoot G H) = normInAdjoinRoot (lift L G) (lift L H) :=
   map_norm_adjoin_root (MvPolynomial.map (algebraMap F L)) hG H
 
 end ArithBounds.EffectiveMordell2.PlaneCurveChart

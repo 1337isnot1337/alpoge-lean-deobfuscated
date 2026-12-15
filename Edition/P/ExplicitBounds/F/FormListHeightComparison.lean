@@ -80,16 +80,16 @@ theorem finprod_finite_norm_le_cons_one {n : ℕ} (x : Fin n → K) :
   · rw [finprod_of_not_hasFiniteMulSupport hf]
     exact one_le_finprod fun v => one_le_finiteNorm_cons v x
 
-theorem relative_height_nonneg {n : ℕ} (x : Fin n → K) : 0 ≤ relativeLogHeight2 x :=
+theorem relative_height_nonneg {n : ℕ} (x : Fin n → K) : 0 ≤ relativeMultiplicativeHeight x :=
   mul_nonneg (Finset.prod_nonneg fun w _ => pow_nonneg (infinite_norm_nonneg w x) _)
     (finprod_nonneg fun v => finiteNorm_nonneg2 v x)
 
-private theorem one_le_relative_height_cons_one {n : ℕ} (x : Fin n → K) : 1 ≤ relativeLogHeight2 (Fin.cons 1 x : Fin (n + 1) →
+private theorem one_le_relative_height_cons_one {n : ℕ} (x : Fin n → K) : 1 ≤ relativeMultiplicativeHeight (Fin.cons 1 x : Fin (n + 1) →
     K) :=
   one_le_mul_of_one_le_of_one_le (Finset.one_le_prod₀ fun w _ => one_le_pow₀ (one_le_infiniteNorm_cons w x))
     (one_le_finprod fun v => one_le_finiteNorm_cons v x)
 
-theorem relative_height_le_cons_one {n : ℕ} (x : Fin n → K) : relativeLogHeight2 x ≤ relativeLogHeight2 (Fin.cons 1 x : Fin (n + 1) →
+theorem relative_height_le_cons_one {n : ℕ} (x : Fin n → K) : relativeMultiplicativeHeight x ≤ relativeMultiplicativeHeight (Fin.cons 1 x : Fin (n + 1) →
     K) :=
   mul_le_mul
     (Finset.prod_le_prod₀ (fun w _ => pow_nonneg (infinite_norm_nonneg w x) _)
@@ -100,8 +100,8 @@ theorem relative_height_le_cons_one {n : ℕ} (x : Fin n → K) : relativeLogHei
 private theorem form_height_nonneg {n : ℕ} (l : Fin n → K) : 0 ≤ formHeight2 l :=
   div_nonneg (Real.log_nonneg (one_le_relative_height_cons_one l)) (Nat.cast_nonneg _)
 
-theorem affine_height_le_form_height {n : ℕ} (l : Fin n → K) : affineHeight2 l ≤ formHeight2 l := by
-  unfold formHeight2 affineHeight2
+theorem affine_height_le_form_height {n : ℕ} (l : Fin n → K) : absoluteLogProjectiveHeight l ≤ formHeight2 l := by
+  unfold formHeight2 absoluteLogProjectiveHeight
   refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
   rcases (relative_height_nonneg l).eq_or_lt with h | h
   · rw [← h, Real.log_zero]

@@ -19,7 +19,7 @@ variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ} {η l : 
 
 section Cone
 variable {X : Type} [MetricSpace X] [MetricCone X] [CompleteCATZeroSpace X] {u : ℕ → X} {x z : X} {c : ℝ}
-theorem gram_lower_bound_average (h : ∀ i, c ≤ pairing2 (u i) z) (N : ℕ) : c ≤ pairing2 (transferMap u N) z := by
+theorem gram_lower_bound_average (h : ∀ i, c ≤ pairing2 (u i) z) (N : ℕ) : c ≤ pairing2 (prefixBarycenter u N) z := by
   refine le_trans ?_ ((uniform_barycenter_properties u N).1 z)
   rw [le_div_iff₀ (by positivity)]
   simpa [mul_comm] using Finset.card_nsmul_le_sum (Finset.range (N + 1)) _ _ fun i _ => h i
@@ -182,7 +182,7 @@ theorem exists_limit_of_cauchy (hb : BranchWeights p η l leftWeight2 rightWeigh
           (fun i => (weight3 (hb.hm.indicator3 hS) i).sub2 measurable_const)
           (fun i hi μ hμ => (hb.scaled_adjoint_product_nonneg h hA hi hμ).2.symm) (generalPosition_inputCoord 1).exists_uniform_multiplier_of_lifts)
   set combined := limitPair O (basisVector 0) (basisVector 1)
-  set β : ℕ → ℕ → W.M.F := fun m N => transferMap (fun i => shiftedPairModel j (doubleLowerThreshold η l) u (m + i)) N with hβ
+  set β : ℕ → ℕ → W.M.F := fun m N => prefixBarycenter (fun i => shiftedPairModel j (doubleLowerThreshold η l) u (m + i)) N with hβ
   choose r r₀ r₁ r₂ using up
   have single_coordinate_condition : ∀ m N, EventuallyMatchesGrowth G 1 (indicatorWeight3 {0, 1} (upperThreshold η l)) (β m N) := fun m N =>
     EventuallyMatchesGrowth.average2 h hG (fun i => matches_growth_rescaled h hG hu.single_coordinate_condition (m + i)) N

@@ -1,11 +1,80 @@
 projects	original	reading	layout	locals
+project-01 project-03 project-04 project-zilber-pink	P.M80466	P.AbelianHeights.A.AlgebraicInputStatements	-	w024410:WittLiftRingExists w108579:CarryCocycleIdentities
+project-01 project-03 project-zilber-pink	P.M14724	P.AbelianHeights.A.AnalyticIntegralityCriteria	-	-
+project-01 project-03 project-zilber-pink	P.M55042	P.AbelianHeights.A.AssociatedPrimesHeightOne	-	w300189:hLoc w745873:haMemP
+project-01 project-03 project-zilber-pink	P.M11189	P.AbelianHeights.A.AssociatedPrimesRegularPairs	-	-
+project-01 project-03 project-zilber-pink	P.M55844	P.AbelianHeights.A.AvoidanceOfFiniteSubspaces	-	-
 project-01 project-02 project-03 project-04	P.M59468	P.AbelianHeights.B.BaseElementsWithExactPrimeOrder	-	-
+project-01 project-03	P.M28447	P.AbelianHeights.C.CommonNonvanishingLinearCombination	-	-
+project-01 project-03 project-zilber-pink	P.M67725	P.AbelianHeights.C.CommutativeAlgebraStatementAssembly	-	-
 project-02 project-04	P.M72837	P.AbelianHeights.C.ContractionOfExactPrimePowers	-	-
+project-01 project-03	P.M96425	P.AbelianHeights.D.DerivationOfCarryPolynomial	-	w339130:map_carry w894359:pderiv_carry w936188:derivation_aeval2
+project-01 project-03	P.M91289	P.AbelianHeights.D.DerivationTaylorExpansionTools	-	-
+project-01 project-03 project-04 project-zilber-pink	P.M44222	P.AbelianHeights.D.DerivedThetaCharacteristicShifts	-	v711957:intModFin w223043:multisetMonomial w745677:thetaExpTerm w935068:ThetaCharacteristic
 project-01 project-02 project-03 project-04	P.M16943	P.AbelianHeights.D.DifferentDivisibilityFromLocalExponents	-	-
 project-01 project-02 project-03 project-04	P.M28868	P.AbelianHeights.D.DifferentExponentViaLocalTrace	-	w307765:hQNeBot
 project-01 project-02 project-03 project-04 project-08 project-zilber-pink	P.M27534	P.AbelianHeights.D.DifferentIdealAndRootDiscriminant	-	-
+project-01 project-03 project-04 project-zilber-pink	P.M08993	P.AbelianHeights.D.DifferentialDatumMorphismsAndMinors	-	v124024:poleBoundedSubmodule2 v157218:evalForm2 v265048:HasDualBasis v414766:FormsCompatible w005195:compositeMap w026080:FrobeniusFrameCondition w076961:IsCompatiblePDerivationLift w194980:DifferentialReductionData w774583:formDeterminant
+project-01 project-03 project-04 project-zilber-pink	P.M35967	P.AbelianHeights.E.ExplicitThetaApproximationBounds	-	w223043:multisetMonomial w745677:thetaExpTerm
+project-01 project-03 project-zilber-pink	P.M61028	P.AbelianHeights.F.FiniteIntegralClosureIsNormal	-	-
+project-03	P.M80819	P.AbelianHeights.F.FlatLocalDivisibility	-	v290977:exists_mul_sq_eq_of_etale v675756:mem_sup_of_mul_const_mem_of_flat v688444:exists_algebra_map_eq_of_is_integral
+project-01 project-03	P.M03227	P.AbelianHeights.F.FormallySmoothTwistedDerivationLift	-	w637658:pDerivationLift
+project-01 project-03	P.M66309	P.AbelianHeights.F.FractionalIdealNormEstimates	-	-
+project-01 project-03	P.M98676	P.AbelianHeights.G.GaussNormMultiplicativity	-	-
+project-01 project-03 project-zilber-pink	P.M48568	P.AbelianHeights.G.GenericRegularPairBaseChange	-	w049241:hFAux w172889:hFb w206081:hFMem w249014:fc w477261:hSpanMap w652731:hMulZero w741467:hfa w947021:hBase
+project-01 project-03 project-zilber-pink	P.M70346	P.AbelianHeights.G.GenericRegularityStatements	-	-
+project-01 project-03 project-zilber-pink	P.M83615	P.AbelianHeights.G.GradedAlgebraIntegralityStatements	-	-
+project-01 project-03 project-zilber-pink	P.M22419	P.AbelianHeights.G.GradedComponentsOfIntegralElements	-	-
+project-01 project-03 project-zilber-pink	P.M32986	P.AbelianHeights.G.GradedUnitLaurentIntegralClosure	-	w731817:aeval_injective_of_degree_one_ne_zero
+project-01 project-03 project-zilber-pink	P.M75208	P.AbelianHeights.H.HeightTwoFromDimensionGap	-	-
+project-01 project-03 project-zilber-pink	P.M04358	P.AbelianHeights.H.HypersurfaceKrullDimension	-	w240610:hSpanLeM w849045:num_vars_le_height_of_maximal
+project-01 project-03 project-zilber-pink	P.M21054	P.AbelianHeights.I.InfiniteFieldScalingSeparation	-	-
+project-01 project-03 project-zilber-pink	P.M05138	P.AbelianHeights.I.IntegralClosureFinitenessCharZero	-	-
+project-01 project-03 project-04 project-zilber-pink	P.M85453	P.AbelianHeights.I.IntegralClosureFinitenessStatements	-	-
+project-01 project-03 project-zilber-pink	P.M65230	P.AbelianHeights.I.IntegralOverIdealInRadical	-	-
+project-01 project-03 project-zilber-pink	P.M95163	P.AbelianHeights.I.IntegralOverIdealLocalizationStatements	-	-
+project-01 project-03	P.M03735	P.AbelianHeights.I.IteratedDerivationPthPowerIdentity	-	-
+project-01 project-03	P.M03637	P.AbelianHeights.K.KaehlerFactorizationOfFrobDerivations	-	-
+project-01 project-03 project-zilber-pink	P.M68536	P.AbelianHeights.K.KrullDimensionIntegralExtension	-	-
+project-01 project-03 project-zilber-pink	P.M97562	P.AbelianHeights.K.KrullDimensionStatements	-	-
 project-01 project-02 project-03 project-04	P.M89106	P.AbelianHeights.L.LocalTraceCongruenceByPrimeStabilizer	-	-
+project-01 project-03 project-zilber-pink	P.M45568	P.AbelianHeights.L.LocalizationAwayProductIntegrality	-	-
 project-01 project-02 project-03 project-04	P.M33680	P.AbelianHeights.L.LogDifferentBoundFromIdealNorms	-	-
+project-01 project-03 project-zilber-pink	P.M27880	P.AbelianHeights.N.NoetherNormalizationDimensionStep	-	-
+project-01 project-03	P.M81903	P.AbelianHeights.N.NonZeroDivisorsAndLocalizationAway	-	-
+project-01 project-03	P.M13779	P.AbelianHeights.N.NonvanishingMinorFromIndependence	-	-
+project-01 project-03 project-zilber-pink	P.M16226	P.AbelianHeights.P.PolynomialLineDifferentiability	-	-
+project-01 project-03 project-zilber-pink	P.M81577	P.AbelianHeights.P.PrimeAvoidanceForRegularElements	-	-
+project-01 project-03	P.M72837	P.AbelianHeights.P.PrimePowerComapBound	-	w509623:prime_under_of_ne_bot
+project-01 project-03 project-zilber-pink	P.M30207	P.AbelianHeights.P.PrincipalMaximalIdealFromAssociatedPrime	-	-
+project-01 project-03 project-zilber-pink	P.M52211	P.AbelianHeights.R.RadicalSpanLocalizationTop	-	w477261:hSpanEq
+project-01 project-03 project-zilber-pink	P.M67902	P.AbelianHeights.R.RegularPairDivisibility	-	-
 project-02 project-04	P.M79074	P.AbelianHeights.R.RootDiscriminantBoundAssembly	-	-
+project-01 project-03	P.M79074	P.AbelianHeights.R.RootDiscriminantBoundAssemblyPart2	-	-
 project-01 project-02 project-03 project-04	P.M89720	P.AbelianHeights.R.RootDiscriminantFromDifferentEstimates	-	-
+project-01 project-03	P.M16554	P.AbelianHeights.S.ScalingEigenvectorsAreHomogeneous	-	-
+project-01 project-03 project-zilber-pink	P.M37928	P.AbelianHeights.S.SiegelBlockExtension	-	v281166:BoundedDifferenceChartEquations w935068:ThetaCharacteristic
+project-02 project-05	P.M30620	P.AbelianHeights.S.SiegelThetaConstantsAndFrameDeterminants	-	w593078:thetaFrameDeterminant w935068:ThetaCharacteristic
+project-01 project-03 project-04 project-zilber-pink	P.M18663	P.AbelianHeights.T.ThetaCharacteristicAveraging	-	w223043:multisetMonomial w745677:thetaExpTerm w935068:ThetaCharacteristic w938983:sum_exp_eq_ite_dvd
+project-01 project-03 project-04 project-zilber-pink	P.M91051	P.AbelianHeights.T.ThetaCharacteristicShiftAndNonvanishing	-	w223043:multisetMonomial w745677:thetaExpTerm
+project-01 project-03 project-04	P.M37356	P.AbelianHeights.T.ThetaConeRegularityStatement	-	v768034:WittLiftProperty v907411:HasThetaFrameRealization w593078:thetaFrameDeterminant w693887:thetaEquiv w935068:ThetaCharacteristic
+project-01 project-03 project-zilber-pink	P.M86359	P.AbelianHeights.T.ThetaDerivativeIdentities	-	w935068:ThetaCharacteristic w990265:hThetaLine
+project-01 project-03 project-04 project-zilber-pink	P.M73240	P.AbelianHeights.T.ThetaFrameIntegralDependence	-	w593078:thetaFrameDeterminant w935068:ThetaCharacteristic
+project-01 project-03 project-04 project-zilber-pink	P.M93282	P.AbelianHeights.T.ThetaFramesAndRelativeHeights	-	w593078:thetaFrameDeterminant w935068:ThetaCharacteristic
+project-02 project-05	P.M72649	P.AbelianHeights.T.ThetaHeightDiscriminantStatement	-	w441119:log_abs_discr_nonneg46 w935068:ThetaCharacteristic
+project-01 project-03 project-04	P.M99167	P.AbelianHeights.T.ThetaPointHeightDiscriminantBound	-	w935068:ThetaCharacteristic
+project-01 project-03 project-04 project-zilber-pink	P.M50379	P.AbelianHeights.T.ThetaSeriesSummability	-	w159613:hMin w223043:multisetMonomial w422179:norm_multisetMonomial w430392:summable_pi_prod_of_nonneg w745677:thetaExpTerm
+project-01 project-03	P.M24392	P.AbelianHeights.T.TraceDivisibilityFromDifferent	-	-
 project-02 project-04	P.M24392	P.AbelianHeights.T.TraceDivisibilityFromTheDifferent	-	-
+project-01 project-03 project-04 project-zilber-pink	P.M06749	P.AbelianHeights.T.TwistedPDerivations	-	w087154:carry_zero_left w339130:map_carry
+project-01 project-03 project-zilber-pink	P.M38720	P.AbelianHeights.U.UnimodularThetaTransformation	-	w223043:multisetMonomial w745677:thetaExpTerm
+project-03	P.M39913	P.AbelianHeights.W.WeierstrassPointReduction	-	v035323:ShareProjectiveRepresentative v040221:exists_residue_point_of_coord_not_mem w294847:point_class_eq_iff_orthogonal w305471:exists_sub_coords_of_congruent w321856:model5 w332229:affineOrigin w416847:orthogonal_of_same_point w828406:exists_point_of_equation_of_is_unit_delta
+project-01 project-03 project-zilber-pink	P.M86776	P.AbelianHeights.W.WeightedExponentVectorCounting	-	v281166:BoundedDifferenceChartEquations
+project-01 project-03 project-zilber-pink	P.M72015	P.AbelianHeights.W.WeightedLowestComponentLimits	-	v281166:BoundedDifferenceChartEquations w619596:rightSummandWeight
+project-01 project-03 project-zilber-pink	P.M65067	P.AbelianHeights.W.WeightedNormalizationPresentation	-	v863302:evalIntegralClosure w469312:quotientFractionMap2
+project-01 project-03 project-04 project-zilber-pink	P.M05803	P.AbelianHeights.W.WeightedNormalizationStatements	-	-
+project-01 project-03 project-zilber-pink	P.M94780	P.AbelianHeights.W.WeightedThetaAnalyticStatements	-	w593078:thetaFrameDeterminant w935068:ThetaCharacteristic
+project-01 project-03 project-04 project-zilber-pink	P.M24649	P.AbelianHeights.W.WeightedThetaSeriesDerivatives	-	w223043:multisetMonomial w745677:thetaExpTerm w935068:ThetaCharacteristic
+project-01 project-03 project-04 project-zilber-pink	P.M40513	P.AbelianHeights.W.WeightedThetaSumsAndSiegelReduction	-	w223043:multisetMonomial w745677:thetaExpTerm w935068:ThetaCharacteristic
+project-01 project-03	P.M05564	P.AbelianHeights.W.WittCarryPolynomialIdentities	-	w108579:CarryCocycleIdentities w339130:map_carry
+project-01 project-03	P.M06927	P.AbelianHeights.W.WittSecondCoefficientDerivation	-	w339130:map_carry w667798:wittMul_one w977662:wittAdd_one

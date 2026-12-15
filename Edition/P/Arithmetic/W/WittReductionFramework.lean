@@ -9,8 +9,8 @@ import Q.AdditionalResults.T.TruncatedWittChartRepresentation
 section
 
 noncomputable section
-namespace ArithmeticCore.hNPos4.Approximation3
-open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.hNPos4.AuxVar
+namespace ArithmeticCore.UniformSelection.Approximation3
+open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar
 
 structure ChartTree (Λ 𝒜 : Type) [CommRing Λ] [CommRing 𝒜] [Algebra Λ 𝒜] (s g ρ : ℕ)
     (G B : Type) where
@@ -64,7 +64,7 @@ def wittVarEval {s m : ℕ} {A : Type} [CommRing A] (u : WittVector p A) (u' : F
 
 variable (K : Type) [Field K] [CharP K p]
 
-end ArithmeticCore.hNPos4.Approximation3
+end ArithmeticCore.UniformSelection.Approximation3
 
 end
 
@@ -73,8 +73,8 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.hNPos4.Approximation3
-open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.hNPos4.AuxVar
+namespace ArithmeticCore.UniformSelection.Approximation3
+open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar
 
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p]
 
@@ -126,7 +126,7 @@ def CoprimeReductionFromLemmas : Prop := TruncatedWittNormalization p → Weight
 
 def UnitReductionFromLemmas : Prop := TruncatedWittNormalization p → WeightedHomogenization2 → UnitShiftReduction p K
 
-end ArithmeticCore.hNPos4.Approximation3
+end ArithmeticCore.UniformSelection.Approximation3
 
 end
 
@@ -134,7 +134,7 @@ end
 
 section
 
-namespace ArithmeticCore.hNPos4.Approximation3
+namespace ArithmeticCore.UniformSelection.Approximation3
 
 theorem coeff_eq_iff_truncate_eq {p : ℕ} [Fact p.Prime] {A : Type} [CommRing A] (m : ℕ)
     (x y : WittVector p A) :
@@ -189,14 +189,14 @@ theorem truncated_witt_normalization : ∀ (p : ℕ) [Fact p.Prime], TruncatedWi
   · rw [← map_mul, ← map_mul, hu, map_one, map_one]
   · rw [← pow_succ', Nat.sub_add_cancel (pow_pos hp m), ← map_pow, WittAuxiliary.truncate_pow_p_pow_eq_one hTeichMulConstCoeff]
 
-end ArithmeticCore.hNPos4.Approximation3
+end ArithmeticCore.UniformSelection.Approximation3
 
 end
 
 section
 
 noncomputable section
-namespace ArithmeticCore.hNPos4.Approximation3
+namespace ArithmeticCore.UniformSelection.Approximation3
 open MvPolynomial
 
 theorem weight_eq_sum_support2 {ι : Type} (d : ι → ℕ) (b : ι →₀ ℕ) :
@@ -204,10 +204,10 @@ theorem weight_eq_sum_support2 {ι : Type} (d : ι → ℕ) (b : ι →₀ ℕ) 
   rw [Finsupp.weight_apply, Finsupp.sum]
   exact Finset.sum_congr rfl fun v _ => by rw [smul_eq_mul, mul_comm]
 
-end ArithmeticCore.hNPos4.Approximation3
+end ArithmeticCore.UniformSelection.Approximation3
 
 open MvPolynomial in
-theorem ArithmeticCore.hNPos4.Approximation3.weighted_homogenization : ArithmeticCore.hNPos4.Approximation3.WeightedHomogenization2 := by
+theorem ArithmeticCore.UniformSelection.Approximation3.weighted_homogenization : ArithmeticCore.UniformSelection.Approximation3.WeightedHomogenization2 := by
   intro R A ι κ _ _ f d N q y G z i₀ hq hG
   rw [eval₂_eq, Finset.mul_sum]
   simp only [eval₂_sum, eval₂_mul, eval₂_C, eval₂_pow, eval₂_X, eval₂_prod]
@@ -215,7 +215,7 @@ theorem ArithmeticCore.hNPos4.Approximation3.weighted_homogenization : Arithmeti
   have hz : z i₀ ^ N = z i₀ ^ (N - Finsupp.weight d b) * ∏ v ∈ b.support, (z i₀ ^ d v) ^ b v := by
     rw [Finset.prod_congr rfl (fun v _ => (pow_mul (z i₀) (d v) (b v)).symm),
         Finset.prod_pow_eq_pow_sum,
-      ← ArithmeticCore.hNPos4.Approximation3.weight_eq_sum_support2, ← pow_add, Nat.sub_add_cancel (hq b hb)]
+      ← ArithmeticCore.UniformSelection.Approximation3.weight_eq_sum_support2, ← pow_add, Nat.sub_add_cancel (hq b hb)]
   have hG' : ∏ v ∈ b.support, eval₂ f z (G v) ^ b v =
       (∏ v ∈ b.support, (z i₀ ^ d v) ^ b v) * ∏ v ∈ b.support, y v ^ b v := by
     rw [← Finset.prod_mul_distrib]
@@ -230,8 +230,8 @@ end
 section
 
 noncomputable section
-namespace ArithmeticCore.hNPos4.Approximation3
-open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.hNPos4.AuxVar
+namespace ArithmeticCore.UniformSelection.Approximation3
+open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar
 
 variable (p : ℕ)
 
@@ -288,14 +288,14 @@ theorem bind_frobenius_weight_bound {R : Type} [CommRing R] {s m W : ℕ} (q : H
       gcongr
       omega
 
-end ArithmeticCore.hNPos4.Approximation3
+end ArithmeticCore.UniformSelection.Approximation3
 
-theorem ArithmeticCore.hNPos4.Approximation3.approximation_field_condition : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p],
-    ArithmeticCore.hNPos4.Approximation3.TrivialReductionFromHomogenization p K := by
+theorem ArithmeticCore.UniformSelection.Approximation3.approximation_field_condition : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p],
+    ArithmeticCore.UniformSelection.Approximation3.TrivialReductionFromHomogenization p K := by
   intro p _ K _ _ _ R _ _ s m W V q hq hW
-  refine ⟨MvPolynomial.bind₁ (ArithmeticCore.hNPos4.Approximation3.frobeniusSubstitution p) q,
-    ArithmeticCore.hNPos4.Approximation3.bind_frobenius_coeff_mem p V q hq,
-    ArithmeticCore.hNPos4.Approximation3.bind_frobenius_weight_bound p q hW, ?_⟩
+  refine ⟨MvPolynomial.bind₁ (ArithmeticCore.UniformSelection.Approximation3.frobeniusSubstitution p) q,
+    ArithmeticCore.UniformSelection.Approximation3.bind_frobenius_coeff_mem p V q hq,
+    ArithmeticCore.UniformSelection.Approximation3.bind_frobenius_weight_bound p q hW, ?_⟩
   intro A _ _ f x u' u x' t hx' _ ht hxu
   have hcoeff : ∀ i, ∀ j ≤ m, (x i).coeff j = (u' i).coeff j := by
     intro i j hj
@@ -314,8 +314,8 @@ theorem ArithmeticCore.hNPos4.Approximation3.approximation_field_condition : ∀
   congr 1
   congr 1
   funext v
-  simp only [ArithmeticCore.hNPos4.Approximation3.frobeniusSubstitution, MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_mul,
-    MvPolynomial.eval₂_X, MvPolynomial.eval₂_pow, ArithmeticCore.hNPos4.Approximation3.wittVarEval, Sum.elim_inl, Sum.elim_inr,
+  simp only [ArithmeticCore.UniformSelection.Approximation3.frobeniusSubstitution, MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_mul,
+    MvPolynomial.eval₂_X, MvPolynomial.eval₂_pow, ArithmeticCore.UniformSelection.Approximation3.wittVarEval, Sum.elim_inl, Sum.elim_inr,
     Option.elim_some, Fin.val_succ, hinv]
   rw [hcoeff v.1 (v.2 + 1) v.2.isLt]
 

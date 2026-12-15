@@ -70,8 +70,8 @@ private theorem cast_mul_one_div (x : ℕ) : ((p * x : ℕ) : ℝ) * (1 / p) = x
 
 omit [Fact p.Prime] in
 private theorem frobenius_lift_X_zero :
-    transferMap p fiveVariableWittDepth K (X 0) = X (wittCoordinateIndex 0 0) ^ p := by
-  simp [transferMap, wittVariables, wittCoordinateIndex, WittVector.coeff_mk]
+    wittFrobeniusSubstitution p fiveVariableWittDepth K (X 0) = X (wittCoordinateIndex 0 0) ^ p := by
+  simp [wittFrobeniusSubstitution, wittVariables, wittCoordinateIndex, WittVector.coeff_mk]
 
 private theorem witt_coeffs_mem_relation_space (r : Fin 2 → WittVector p (CoordPolynomial K fiveVariableWittDepth)) {k : ℕ} (hk : 1 ≤ k)
     (q : Fin 2) :
@@ -97,7 +97,7 @@ private theorem exists_weighted_monomial_decomp {Δ : MvPolynomial (Fin 2) K} {�
     (hij : i + j = p * (T * δ + n + 1)) :
     ∃ a b : CoordPolynomial K fiveVariableWittDepth, X (wittCoordinateIndex 0 0) ^ i * X (wittCoordinateIndex 2 0) ^ j =
       a * aeval ![X (wittCoordinateIndex 0 0), X (wittCoordinateIndex 2 0)] Δ ^ (p * T) +
-        b * transferMap p fiveVariableWittDepth K (X 0) ^ (n + 1) ∧
+        b * wittFrobeniusSubstitution p fiveVariableWittDepth K (X 0) ^ (n + 1) ∧
       a ∈ weightAtMost p fiveVariableWittDepth K 1 ((n + 1 : ℕ) : ℝ) ∧ b ∈ weightAtMost p fiveVariableWittDepth K 1 ((T * δ : ℕ) : ℝ) := by
   have h1 : 1 ≤ p * (n + 1) := Nat.mul_pos (Fact.out : p.Prime).pos n.succ_pos
   have hF : (X 0 ^ i * X 1 ^ j : MvPolynomial (Fin 2) K).IsHomogeneous (p * (T * δ + n + 1)) :=
@@ -128,13 +128,13 @@ private theorem exists_weighted_bilinear_pow_decomp {Δ : MvPolynomial (Fin 2) K
     ∃ a b : CoordPolynomial K fiveVariableWittDepth, (X (wittCoordinateIndex 3 0) * X (wittCoordinateIndex 0 0) +
         X (wittCoordinateIndex 4 0) * X (wittCoordinateIndex 2 0)) ^ (p * (T * δ + n + 1)) =
       a * aeval ![X (wittCoordinateIndex 0 0), X (wittCoordinateIndex 2 0)] Δ ^ (p * T) +
-        b * transferMap p fiveVariableWittDepth K (X 0) ^ (n + 1) ∧
+        b * wittFrobeniusSubstitution p fiveVariableWittDepth K (X 0) ^ (n + 1) ∧
       a ∈ weightAtMost p fiveVariableWittDepth K 1 (((T * δ + n + 1 : ℕ) : ℝ) + ((n + 1 : ℕ) : ℝ)) ∧
       b ∈ weightAtMost p fiveVariableWittDepth K 1 (((T * δ + n + 1 : ℕ) : ℝ) + ((T * δ : ℕ) : ℝ)) := by
   rw [add_pow]
   refine Finset.sum_induction _ (fun y => ∃ a b : CoordPolynomial K fiveVariableWittDepth,
       y = a * aeval ![X (wittCoordinateIndex 0 0), X (wittCoordinateIndex 2 0)] Δ ^ (p * T) +
-        b * transferMap p fiveVariableWittDepth K (X 0) ^ (n + 1) ∧
+        b * wittFrobeniusSubstitution p fiveVariableWittDepth K (X 0) ^ (n + 1) ∧
       a ∈ weightAtMost p fiveVariableWittDepth K 1 (((T * δ + n + 1 : ℕ) : ℝ) + ((n + 1 : ℕ) : ℝ)) ∧
       b ∈ weightAtMost p fiveVariableWittDepth K 1 (((T * δ + n + 1 : ℕ) : ℝ) + ((T * δ : ℕ) : ℝ))) ?_ ?_ ?_
   · rintro _ _ ⟨a, b, rfl, ha, hb⟩ ⟨a', b', rfl, ha', hb'⟩
@@ -187,10 +187,10 @@ theorem mem_frobenius_span_sup_relations {p : ℕ} [Fact p.Prime] {K : Type} [Fi
     (hFirstMem4 : hCastNonneg2 ∈ weightAtMost p fiveVariableWittDepth K 1 c) (hSecondMem2 : secondPoly2 ∈ weightAtMost p fiveVariableWittDepth K 1 c)
     (heq : MvPolynomial.aeval ![MvPolynomial.X (wittCoordinateIndex 0 0),
         MvPolynomial.X (wittCoordinateIndex 2 0)] Δ ^ (p * T) * P =
-      A * transferMap p fiveVariableWittDepth K (MvPolynomial.X 0) ^ (n + 1) + hCastNonneg2 * (r 0).coeff 0 ^ p +
+      A * wittFrobeniusSubstitution p fiveVariableWittDepth K (MvPolynomial.X 0) ^ (n + 1) + hCastNonneg2 * (r 0).coeff 0 ^ p +
         secondPoly2 * (r 0).coeff 1)
     (hk : 1 ≤ k) (hkBound8 : 2 * T * δ + 3 * n + 2 + c ≤ k) :
-    P ∈ (Submodule.span K {transferMap p fiveVariableWittDepth K (MvPolynomial.X 0) ^ (n + 1)} ⊔ ArithmeticCore.relationSpace p K 2
+    P ∈ (Submodule.span K {wittFrobeniusSubstitution p fiveVariableWittDepth K (MvPolynomial.X 0) ^ (n + 1)} ⊔ ArithmeticCore.relationSpace p K 2
         k r) *
       weightAtMost p fiveVariableWittDepth K 1 k := by
   obtain ⟨a, b, hη, ha, hb⟩ := exists_weighted_bilinear_pow_decomp (p := p) (K := K) (T := T) (n := n) hΔ hPairZeroOne
@@ -204,7 +204,7 @@ theorem mem_frobenius_span_sup_relations {p : ℕ} [Fact p.Prime] {K : Type} [Fi
     rw [pow_mul, pow_mul, hr, sub_pow_char]
     linear_combination -geom_sum₂_mul ((C m : CoordPolynomial K fiveVariableWittDepth) ^ p) (η ^ p) (T * δ + n + 1)
   have hCMulPowMulPEq : (C m : CoordPolynomial K fiveVariableWittDepth) ^ (p * (T * δ + n + 1)) * P =
-      transferMap p fiveVariableWittDepth K (X 0) ^ (n + 1) * (a * A + b * P) + (r 0).coeff 0 ^ p * (a * hCastNonneg2) +
+      wittFrobeniusSubstitution p fiveVariableWittDepth K (X 0) ^ (n + 1) * (a * A + b * P) + (r 0).coeff 0 ^ p * (a * hCastNonneg2) +
         (r 0).coeff 1 * (a * secondPoly2) + (r 1).coeff 0 ^ p * (g * P) := by
     linear_combination P * hCMulPowEq + P * hη + a * heq
   have hk' : 2 * ((T * δ : ℕ) : ℝ) + 3 * n + 2 + c ≤ k := by
@@ -214,7 +214,7 @@ theorem mem_frobenius_span_sup_relations {p : ℕ} [Fact p.Prime] {K : Type} [Fi
   push_cast at ha hb hg hk' this
   obtain ⟨hw0, hw1⟩ := witt_coeffs_mem_relation_space r hk 0
   have hmem : (C m : CoordPolynomial K fiveVariableWittDepth) ^ (p * (T * δ + n + 1)) * P ∈
-      (Submodule.span K {transferMap p fiveVariableWittDepth K (X 0) ^ (n + 1)} ⊔ ArithmeticCore.relationSpace p K 2 k r) *
+      (Submodule.span K {wittFrobeniusSubstitution p fiveVariableWittDepth K (X 0) ^ (n + 1)} ⊔ ArithmeticCore.relationSpace p K 2 k r) *
         weightAtMost p fiveVariableWittDepth K 1 k := by
     rw [hCMulPowMulPEq]
     refine add_mem (add_mem (add_mem ?_ ?_) ?_) ?_

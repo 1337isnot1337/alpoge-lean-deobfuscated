@@ -1,10 +1,29 @@
 projects	original	reading	layout	locals
-project-13	P.M57941	P.NumberFields.D.DiscriminantAndBinaryFormHeightData	-	-
+project-01 project-02 project-06 project-zilber-pink	P.M31345	P.NumberFields.B.BinaryCubicRadicalComparison	-	-
+project-01 project-02 project-06 project-zilber-pink	P.M27503	P.NumberFields.C.ConvexBodyFactorEstimate	-	-
+project-13	P.M57941	P.NumberFields.D.DiscriminantAndBinaryFormHeightData	-	v088870:degreeDiscriminantBound2
+project-13	P.M42151	P.NumberFields.D.DiscriminantDegreeAndSquarefreeCubic	-	-
 project-02 project-06	P.M46991	P.NumberFields.D.DoubleTowerAbcInequality	-	-
 project-13	P.M46991	P.NumberFields.D.DoubleTowerAbcInequalityPart2	-	-
+project-01 project-02 project-06	P.M56570	P.NumberFields.E.EquivariantFrobeniusBaseChange	-	w009409:map_renaming_eq_action w099784:red_add w169061:mapComm w738573:red_shift_bounds w858931:equivariant_of_base_change
+project-01 project-02 project-06 project-zilber-pink	P.M19607	P.NumberFields.F.FractionalIdealInfinitePlaceBound	-	-
+project-01 project-02 project-06 project-zilber-pink	P.M68823	P.NumberFields.F.FractionalIdealLatticePointCount	-	-
+project-01 project-02 project-06 project-zilber-pink	P.M99985	P.NumberFields.F.FractionalIdealTranslateVolume	-	-
 project-01 project-02 project-06	P.M70428	P.NumberFields.F.FrobeniusReductionScalarRestriction	-	w009409:map_renaming_eq_action w099784:red_add w169061:mapComm w570603:closedUnderReindexing w738573:red_shift_bounds
-project-01 project-02 project-06 project-zilber-pink	P.M69347	P.NumberFields.N.NumberFieldHeightRecursionProperties	-	-
-project-13	P.M39454	P.NumberFields.S.ScalarRestrictionAndFrobeniusBaseChange	-	w009409:map_renaming_eq_action w099784:red_add w169061:mapComm w570603:closedUnderReindexing w738573:red_shift_bounds
+project-06	P.M52806	P.NumberFields.H.HeightRecursionDiscriminantEstimate	-	v088870:parameterBound4 w992759:one_add_log_pow_le_factorial_mul
+project-13	P.M08586	P.NumberFields.H.HeightRecursionGrowthConditions	-	v088870:degreeDiscriminantBound2
+project-01 project-02 project-06 project-zilber-pink	P.M79095	P.NumberFields.I.IntegerMatrixKernelSplitting	-	-
+project-13	P.M83699	P.NumberFields.L.LatticeReductionAndIdealApproximation	-	-
+project-01 project-02 project-06 project-zilber-pink	P.M69927	P.NumberFields.M.MixedMultiplicationVolumeScaling	-	-
+project-01 project-06 project-zilber-pink	P.M77537	P.NumberFields.N.NumberFieldDegreeDiscriminantBound	-	-
+project-13	P.M16670	P.NumberFields.N.NumberFieldHeightRecursion	-	v088870:degreeDiscriminantBound2
+project-01 project-02 project-06 project-zilber-pink	P.M69347	P.NumberFields.N.NumberFieldHeightRecursionProperties	-	v088870:parameterBound4
+project-06	P.M22978	P.NumberFields.P.ParameterChoiceInequalities	-	-
+project-01 project-02 project-06 project-zilber-pink	P.M14198	P.NumberFields.P.PeriodicMeasureAcrossSublattices	-	-
+project-13	P.M39454	P.NumberFields.S.ScalarRestrictionAndFrobeniusBaseChange	-	w009409:map_renaming_eq_action w099784:red_add w169061:mapComm w570603:closedUnderReindexing w738573:red_shift_bounds w858931:equivariant_of_base_change
+project-01 project-06 project-zilber-pink	P.M37530	P.NumberFields.S.SquarefreeProductOfThreeLinearForms	-	-
+project-13	P.M74104	P.NumberFields.S.SublatticeCovolumeCounting	-	-
 project-06	P.M43372	P.NumberFields.T.TripleTowerAbcInequality	-	-
 project-13	P.M43372	P.NumberFields.T.TripleTowerAbcInequalityPart2	-	-
-project-01 project-02 project-06 project-zilber-pink	P.M57941	P.NumberFields.U.UniformHeightAndBinaryFormRadicals	-	-
+project-01 project-02 project-06 project-zilber-pink	P.M57941	P.NumberFields.U.UniformHeightAndBinaryFormRadicals	-	v088870:parameterBound4
+project-13	P.M00913	P.NumberFields.W.WeightedIdealLatticeGeometry	-	w110546:hDualNe w270907:hTz w577920:hbMem w595136:hNNe w779527:basisE w800312:hBetaDual w814361:hBetaNe w966046:hProdNe

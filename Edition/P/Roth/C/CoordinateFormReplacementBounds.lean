@@ -27,8 +27,8 @@ theorem one_le_finiteNorm_cons_one (v : FinitePlace F) {m : ℕ} (l : Fin m → 
   refine le_ciSup_of_le (Set.finite_range _).bddAbove 0 ?_
   simp
 
-theorem one_le_relativeLogHeight_cons_one {m : ℕ} (l : Fin m → F) : 1 ≤ relativeLogHeight2 (Fin.cons 1 l : Fin (m + 1) → F) := by
-  unfold relativeLogHeight2
+theorem one_le_relativeLogHeight_cons_one {m : ℕ} (l : Fin m → F) : 1 ≤ relativeMultiplicativeHeight (Fin.cons 1 l : Fin (m + 1) → F) := by
+  unfold relativeMultiplicativeHeight
   have h1 : 1 ≤ ∏ w : InfinitePlace F, infiniteNorm2 w (Fin.cons 1 l : Fin (m + 1) → F) ^ w.mult :=
     Finset.one_le_prod₀ fun w _ => one_le_pow₀ (one_le_infiniteNorm_cons_one w l)
   have h2 : 1 ≤ ∏ᶠ v : FinitePlace F, finiteNorm2 v (Fin.cons 1 l : Fin (m + 1) → F) :=
@@ -59,7 +59,7 @@ theorem finite_norm_cons_one_single (v : FinitePlace F) {m : ℕ} (j : Fin m) :
     · simp [Pi.single_apply, h]
 
 theorem formHeight_single_one {m : ℕ} (j : Fin m) : formHeight2 (Pi.single j 1 : Fin m → F) = 0 := by
-  unfold formHeight2 affineHeight2 relativeLogHeight2
+  unfold formHeight2 absoluteLogProjectiveHeight relativeMultiplicativeHeight
   simp [infinite_norm_cons_one_single, finite_norm_cons_one_single]
 
 theorem list_height_coordinate_extension {n : ℕ} (α : Fin n → F) : listHeight2 (augmentedCoordinateForms α) = formHeight2 α := by

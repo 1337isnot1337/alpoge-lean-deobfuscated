@@ -141,7 +141,7 @@ theorem exists_limit_of_cauchy (hb : BranchWeights p η' l' leftWeight2 rightWei
           (fun i => (weight3 (hb.hm.indicator3 hS) i).sub2 measurable_const)
           (fun i _ μ hμ => (transitionWeights_sub_branch_cut hb h' hA i hμ).2.symm) (generalPosition_inputCoord 1).exists_uniform_multiplier_of_lifts)
   set basisPairValue := limitPair O η' l' (basisVector 0) (basisVector 1)
-  set β : ℕ → ℕ → W.M.F := fun m N => transferMap (fun i => shiftedPairModel j (doubleLowerThreshold η' l') u (m + i)) N with hβ
+  set β : ℕ → ℕ → W.M.F := fun m N => prefixBarycenter (fun i => shiftedPairModel j (doubleLowerThreshold η' l') u (m + i)) N with hβ
   choose r r₀ r₁ r₂ using up
   have single_coordinate_condition : ∀ m N, EventuallyMatchesGrowth G 1 (indicatorWeight3 {0, 1} (upperThreshold η' l')) (β m N) := fun m N =>
     EventuallyMatchesGrowth.average2 h hG (fun i => matches_growth_rescaled h hG h' hu.single_coordinate_condition (m + i)) N

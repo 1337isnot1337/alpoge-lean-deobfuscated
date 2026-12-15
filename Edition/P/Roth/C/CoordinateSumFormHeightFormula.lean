@@ -39,7 +39,7 @@ private theorem finite_norm_cons_one_of_zero_or_one (v : FinitePlace K) {m : ℕ
   · rcases hy k with h | h <;> simp [h]
 
 private theorem form_height_sum_coordinate_forms (n : ℕ) (r : Fin (n + 1)) : formHeight2 (sumAndCoordinateForms (K := K) n r) = 0 := by
-  unfold formHeight2 affineHeight2 relativeLogHeight2
+  unfold formHeight2 absoluteLogProjectiveHeight relativeMultiplicativeHeight
   simp [infinite_norm_cons_one_of_zero_or_one _ _ (sum_coordinate_forms_eq_zero_or_one (K := K) n r),
     finite_norm_cons_one_of_zero_or_one _ _ (sum_coordinate_forms_eq_zero_or_one (K := K) n r)]
 

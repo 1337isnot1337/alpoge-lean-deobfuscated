@@ -121,48 +121,48 @@ def CoreTowerCountReduction : Prop := FieldCounting.radicalIntegralOfDiscr → S
 def AllTowerCountsReduction : Prop := CoreTowerCount → AllTowerCounts
 
 structure CountingPrerequisites : Prop where
-  additionLawsExistIff : PolynomialBoundProperties
-  primeDivisors : RationalHeights.ArithmeticFoundations.RationalFinitePlaceEquivalence
-  compatibility2 : RationalHeights.Elimination3.FinitePlaceDiscriminantBounds
+  polynomialBoundLaws : PolynomialBoundProperties
+  rationalPlaceEquivalence : RationalHeights.ArithmeticFoundations.RationalFinitePlaceEquivalence
+  finitePlaceDiscriminantBounds : RationalHeights.Elimination3.FinitePlaceDiscriminantBounds
   radical : FieldCounting.integralityTransfer
   discriminant : FieldCounting.radicalIntegralOfDiscr
   generated : SmallConjugateFieldGenerators
-  minimalityData : MinimalPolynomialCoefficientBound
+  minimalPolynomialCoeffBound : MinimalPolynomialCoefficientBound
   short : BoundedMonochromaticPair
   roots : Interpolation.AuxiliaryEstimates3
   mono : ProjectiveEstimates.LevelBounds.restrictionInheritsBound
 
 structure AuxiliaryEstimates3 : Prop where
   cut : RegularSystemCut
-  stepInput2 : RegularSystemFrameConstruction
+  regularFrameConstruction : RegularSystemFrameConstruction
   auxiliary_structure_of_components : ProjectiveLevelReduction
   height : PolynomialEvaluationHeightBound2
   step : FrameStepReduction
   frames : IndependentFrameReduction
-  frameReduction : ControlledColorPairReduction
+  deriveControlledColorPairs : ControlledColorPairReduction
   avoid : SmallRelationAvoidance
   rigid_cluster_coloring : RigidClusterColoring
   cells : RelativeEvaluationCells
   cluster : ClusterRelationReduction
   count : RigidPointCountReduction
-  growth3 : RootProductCoefficientReduction
+  deriveRootProductBound : RootProductCoefficientReduction
   speed : DerivativeControlReduction
   linear : LinearFormControlReduction
   integral : ScaledIntegralityReduction
-  rootData2 : MinimalPolynomialRigidityReduction
+  deriveMinimalPolynomialRigidity : MinimalPolynomialRigidityReduction
   minimal : MinimalElementCountReduction
   core : CoreTowerCountReduction
   all : AllTowerCountsReduction
 
 theorem all_tower_counts_of_ingredients (k : CountingPrerequisites) (s : AuxiliaryEstimates3) (hProjectiveInput2 : ProjectiveEstimates.LevelBounds.LevelBoundsAllLevels) :
     AllTowerCounts :=
-  have frameReduction := s.frameReduction k.additionLawsExistIff k.short
-      (s.frames s.cut (s.step s.stepInput2 (s.auxiliary_structure_of_components k.primeDivisors) k.mono s.height hProjectiveInput2))
-  have linear := s.linear k.additionLawsExistIff (s.speed k.additionLawsExistIff k.roots.dual k.roots.product k.roots.separation
-    k.roots.vector (s.growth3 k.additionLawsExistIff (k.roots.roots k.additionLawsExistIff)))
-  s.all (s.core k.discriminant k.generated (s.minimal k.minimalityData linear
-    (s.rootData2 k.roots.pairModel_property k.roots.coefficientVariation k.roots.split
-    (s.integral k.compatibility2 k.radical k.roots.pairModel_property k.roots.strict))
-        (s.count s.avoid s.cells (s.cluster k.additionLawsExistIff frameReduction s.rigid_cluster_coloring))))
+  have deriveControlledColorPairs := s.deriveControlledColorPairs k.polynomialBoundLaws k.short
+      (s.frames s.cut (s.step s.regularFrameConstruction (s.auxiliary_structure_of_components k.rationalPlaceEquivalence) k.mono s.height hProjectiveInput2))
+  have linear := s.linear k.polynomialBoundLaws (s.speed k.polynomialBoundLaws k.roots.dual k.roots.product k.roots.separation
+    k.roots.vector (s.deriveRootProductBound k.polynomialBoundLaws (k.roots.roots k.polynomialBoundLaws)))
+  s.all (s.core k.discriminant k.generated (s.minimal k.minimalPolynomialCoeffBound linear
+    (s.deriveMinimalPolynomialRigidity k.roots.pairModel_property k.roots.coefficientVariation k.roots.split
+    (s.integral k.finitePlaceDiscriminantBounds k.radical k.roots.pairModel_property k.roots.strict))
+        (s.count s.avoid s.cells (s.cluster k.polynomialBoundLaws deriveControlledColorPairs s.rigid_cluster_coloring))))
 
 end ArithBounds.CountingFieldsBounds2.TowerConstants2

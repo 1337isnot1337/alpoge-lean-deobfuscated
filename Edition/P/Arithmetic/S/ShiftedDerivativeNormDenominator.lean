@@ -15,7 +15,7 @@ namespace ArithmeticCore.PlaneModel2
 open NumberField Polynomial IntermediateField Module WithZero D
 open coordinateData.V FunctionFields
 
-private theorem push_eq_sum_over_fiber {K Ω : Type} [Field K] [Algebra AlgNumbers K] [hasGraphSizeBound AlgNumbers K] [Field Ω] [Algebra AlgNumbers Ω]
+private theorem push_apply_eq_sum_fiber {K Ω : Type} [Field K] [Algebra AlgNumbers K] [hasGraphSizeBound AlgNumbers K] [Field Ω] [Algebra AlgNumbers Ω]
     [hasGraphSizeBound AlgNumbers Ω] (m : FunctionFieldMorphism AlgNumbers K AlgNumbers Ω) (D : Divisor3 AlgNumbers Ω) (P : Place2 AlgNumbers K) :
     m.push D P = ∑ Q ∈ (m.finite_preimage P).toFinset, D Q := by
   classical
@@ -24,7 +24,7 @@ private theorem push_eq_sum_over_fiber {K Ω : Type} [Field K] [Algebra AlgNumbe
   exact Finset.sum_subset (fun Q h => by simpa using (Finset.mem_filter.1 h).2) fun Q h h' =>
     by_contra fun c => h' (Finset.mem_filter.2 ⟨Finsupp.mem_support_iff.2 c, by simpa using h⟩)
 
-private theorem sum_root_exponents_le_natDegree (S : Finset AlgNumbers) (k : AlgNumbers → ℕ) {p : AlgNumbers[X]} (hp : p ≠ 0)
+private theorem sum_le_nat_degree_of_pow_sub_dvd (S : Finset AlgNumbers) (k : AlgNumbers → ℕ) {p : AlgNumbers[X]} (hp : p ≠ 0)
     (h : ∀ b ∈ S, (X - C b) ^ k b ∣ p) : ∑ b ∈ S, k b ≤ p.natDegree := by
   have hd : ∏ b ∈ S, (X - C b) ^ k b ∣ p :=
     Finset.prod_dvd_of_coprime (fun b _ b' _ hNe =>
@@ -33,7 +33,7 @@ private theorem sum_root_exponents_le_natDegree (S : Finset AlgNumbers) (k : Alg
   rw [natDegree_prod_of_monic _ _ fun b _ => (monic_X_sub_C _).pow _] at this
   simpa using this
 
-theorem exists_shift_large_norm_denominator : shiftedNormDenominatorBound := by
+theorem exists_shift_large_norm_denominator : ShiftedDerivativeNormDenominatorBound := by
   intro Ω _ _ fieldData g s S hg hgen hUpperEstimate hTauAux hS
   have : hasGraphSizeBound AlgNumbers Ω := ⟨⟨fieldData.t, fieldData.transcendental, fieldData.finite⟩⟩
   have := fieldData.finite
@@ -48,14 +48,14 @@ theorem exists_shift_large_norm_denominator : shiftedNormDenominatorBound := by
     refine Eq.trans ?_ (hN D hD)
     congr 2
     exact congrArg (fun M : Submodule AlgNumbers Ω => finrank AlgNumbers M) (Submodule.span_eq (combinedStageValue D)).symm
-  have hn2 : 2 ≤ fieldData.degree3 := by
-    have hpos : 0 < fieldData.degree3 := Module.finrank_pos
+  have hn2 : 2 ≤ fieldData.coveringDegree := by
+    have hpos : 0 < fieldData.coveringDegree := Module.finrank_pos
     by_contra hlt
     have htop : AlgNumbers⟮t⟯ = ⊤ := by
       have hb : (⊤ : IntermediateField AlgNumbers⟮t⟯ Ω) = ⊥ :=
         IntermediateField.finrank_eq_one_iff.1 (by
           rw [IntermediateField.finrank_top']
-          change fieldData.degree3 = 1
+          change fieldData.coveringDegree = 1
           omega)
       refine eq_top_iff.2 fun y _ => ?_
       have hy : y ∈ (⊥ : IntermediateField AlgNumbers⟮t⟯ Ω) := hb ▸ IntermediateField.mem_top
@@ -63,7 +63,7 @@ theorem exists_shift_large_norm_denominator : shiftedNormDenominatorBound := by
       exact a.2
     have := genus_eq_zero_of_adjoin_eq_top htop
     omega
-  set R : Divisor3 AlgNumbers Ω := differentialDivisor AlgNumbers t + (2 : ℤ) • (coordWeight AlgNumbers t)⁻ with hR
+  set R : Divisor3 AlgNumbers Ω := differentialDivisor AlgNumbers t + (2 : ℤ) • (principalDivisorOfFunction AlgNumbers t)⁻ with hR
   have hRZeroOfOrderNeg : ∀ Q : Place2 AlgNumbers Ω, Q.ord2 t < 0 → R Q = 0 := by
     intro Q hQ
     have h1 : 1 < Q.1 t := not_le.1 fun h => (not_le.2 hQ) ((Q.order_nonneg_iff_valuation_le_one2 t).2 h)
@@ -72,7 +72,7 @@ theorem exists_shift_large_norm_denominator : shiftedNormDenominatorBound := by
     have hDistanceAux : t ≠ 0 := fun e => by simp [e, Place2.ord2] at h2
     obtain ⟨-, h3⟩ := deriv_order_eq_order_sub_one Q hDistanceAux (by rw [h2]; norm_num)
     rw [hR, Finsupp.add_apply, Finsupp.smul_apply, differential_divisor_apply hsep, differentialOrder, h3,
-      show (coordWeight AlgNumbers t)⁻ Q = (coordWeight AlgNumbers t Q)⁻ from rfl, principal_divisor_apply, h2]
+      show (principalDivisorOfFunction AlgNumbers t)⁻ Q = (principalDivisorOfFunction AlgNumbers t Q)⁻ from rfl, principal_divisor_apply, h2]
     simp
   have hOrderPosAux : ∀ (Q : Place2 AlgNumbers Ω) (b : AlgNumbers), 0 < Q.ord2 (t - algebraMap AlgNumbers Ω b) →
       R Q = Q.ord2 (t - algebraMap AlgNumbers Ω b) - 1 := by
@@ -86,9 +86,9 @@ theorem exists_shift_large_norm_denominator : shiftedNormDenominatorBound := by
     have hd : derivWithRespectTo AlgNumbers Q.u (t - algebraMap AlgNumbers Ω b) = derivWithRespectTo AlgNumbers Q.u t := by
       rw [map_sub, Derivation.map_algebraMap, sub_zero]
     rw [hR, Finsupp.add_apply, Finsupp.smul_apply, differential_divisor_apply hsep, differentialOrder, ← hd, h3,
-      show (coordWeight AlgNumbers t)⁻ Q = (coordWeight AlgNumbers t Q)⁻ from rfl, principal_divisor_apply, negPart_eq_zero.2 hOrderTNonneg]
+      show (principalDivisorOfFunction AlgNumbers t)⁻ Q = (principalDivisorOfFunction AlgNumbers t Q)⁻ from rfl, principal_divisor_apply, negPart_eq_zero.2 hOrderTNonneg]
     simp
-  have hDegreeR : R.degree = 2 * (g : ℤ) - 2 + 2 * fieldData.degree3 := by
+  have hDegreeR : R.degree = 2 * (g : ℤ) - 2 + 2 * fieldData.coveringDegree := by
     rw [hR, map_add, map_zsmul, (canonical_degree_and_dimension hsep).1, degree_pole_divisor_eq_finrank fieldData.transcendental, hgg,
       smul_eq_mul]
     rfl
@@ -105,13 +105,13 @@ theorem exists_shift_large_norm_denominator : shiftedNormDenominatorBound := by
     have hWitness := hTauAux.2.2 Q b _ hOver h2
     rwa [Int.toNat_of_nonneg (by omega)] at hWitness
   classical
-  let T : AlgNumbers → Finset (Place2 AlgNumbers Ω) := fun b => (coordWeight AlgNumbers (t - algebraMap AlgNumbers Ω b))⁺.support
+  let T : AlgNumbers → Finset (Place2 AlgNumbers Ω) := fun b => (principalDivisorOfFunction AlgNumbers (t - algebraMap AlgNumbers Ω b))⁺.support
   have hT : ∀ b Q, Q ∈ T b ↔ 0 < Q.ord2 (t - algebraMap AlgNumbers Ω b) := by
     intro b Q
     simp only [T, Finsupp.mem_support_iff,
       show ∀ f : Divisor3 AlgNumbers Ω, f⁺ Q = (f Q)⁺ from fun _ => rfl, principal_divisor_apply]
     rw [Ne, posPart_eq_zero, not_le]
-  have hTcard : ∀ b, (T b).card ≤ fieldData.degree3 := by
+  have hTcard : ∀ b, (T b).card ≤ fieldData.coveringDegree := by
     intro b
     have hSubTranscendental : Transcendental AlgNumbers (t - algebraMap AlgNumbers Ω b) := fun h =>
       fieldData.transcendental (by simpa using h.add (isAlgebraic_algebraMap (R := AlgNumbers) (A := Ω) b))
@@ -123,21 +123,21 @@ theorem exists_shift_large_norm_denominator : shiftedNormDenominatorBound := by
           (IntermediateField.algebraMap_mem AlgNumbers⟮t - algebraMap AlgNumbers Ω b⟯ b)))
     have hDegreeAux := degree_zero_divisor_eq_finrank hSubTranscendental
     rw [hadj, Finsupp.degree_apply] at hDegreeAux
-    have h1 : (T b).card • (1 : ℤ) ≤ ∑ Q ∈ T b, (coordWeight AlgNumbers (t - algebraMap AlgNumbers Ω b))⁺ Q :=
+    have h1 : (T b).card • (1 : ℤ) ≤ ∑ Q ∈ T b, (principalDivisorOfFunction AlgNumbers (t - algebraMap AlgNumbers Ω b))⁺ Q :=
       Finset.card_nsmul_le_sum _ _ _ fun Q hQ => by
         have h0 := Finsupp.mem_support_iff.1 hQ
-        have h1 : 0 ≤ (coordWeight AlgNumbers (t - algebraMap AlgNumbers Ω b))⁺ Q := posPart_nonneg (coordWeight AlgNumbers _ Q)
+        have h1 : 0 ≤ (principalDivisorOfFunction AlgNumbers (t - algebraMap AlgNumbers Ω b))⁺ Q := posPart_nonneg (principalDivisorOfFunction AlgNumbers _ Q)
         omega
     have h2 : ((T b).card : ℤ) ≤ finrank AlgNumbers⟮t⟯ Ω := by
       simpa using h1.trans hDegreeAux.le
     exact_mod_cast h2
   let excludedValues : Finset AlgNumbers := S.biUnion fun b => (T b).image fun Q => -Q.ev (fieldData.d s)
-  have hExcludedCard : excludedValues.card ≤ S.card * fieldData.degree3 := by
-    refine Finset.card_biUnion_le.trans ((Finset.sum_le_card_nsmul _ _ fieldData.degree3 fun b _ =>
+  have hExcludedCard : excludedValues.card ≤ S.card * fieldData.coveringDegree := by
+    refine Finset.card_biUnion_le.trans ((Finset.sum_le_card_nsmul _ _ fieldData.coveringDegree fun b _ =>
       Finset.card_image_le.trans (hTcard b)).trans ?_)
     simp
   obtain ⟨l', hLMem, hLNotMem⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := excludedValues) (t := (Finset.range (S.card * fieldData.degree3 + 1)).image (Nat.cast : ℕ → AlgNumbers)) (by
+    (s := excludedValues) (t := (Finset.range (S.card * fieldData.coveringDegree + 1)).image (Nat.cast : ℕ → AlgNumbers)) (by
       rw [Finset.card_image_of_injective _ Nat.cast_injective, Finset.card_range]
       omega)
   obtain ⟨l, hl, rfl⟩ := Finset.mem_image.1 hLMem
@@ -185,14 +185,14 @@ theorem exists_shift_large_norm_denominator : shiftedNormDenominatorBound := by
     (Set.Finite.mem_toFinset _).trans
       (generator_sub_const_zero_fiber_order hsep b Q (P' b) (by rw [hP' b]; norm_num))
   have hPushNonneg : ∀ b, 0 ≤ m.push R (P' b) := fun b => by
-    rw [push_eq_sum_over_fiber]
+    rw [push_apply_eq_sum_fiber]
     refine Finset.sum_nonneg fun Q hQ => ?_
     have := (hFiberMemIff b Q).1 hQ
     rw [hOrderPosAux Q b this]
     omega
   have hOrderLeNegPush : ∀ b ∈ S, (P' b).ord2 (m.digitIndex x) ≤ -m.push R (P' b) := by
     intro b hb
-    rw [order_norm_eq_sum_fiber, push_eq_sum_over_fiber, ← Finset.sum_neg_distrib]
+    rw [order_norm_eq_sum_fiber, push_apply_eq_sum_fiber, ← Finset.sum_neg_distrib]
     refine Finset.sum_le_sum fun Q hQ => ?_
     have hQ' := (hFiberMemIff b Q).1 hQ
     rw [hOrderPosAux Q b hQ']
@@ -239,7 +239,7 @@ theorem exists_shift_large_norm_denominator : shiftedNormDenominatorBound := by
     rw [← e₁, ← e₂, h]
   have hsupp : (m.push R).support ⊆ S.image P' := by
     intro P hP
-    rw [Finsupp.mem_support_iff, push_eq_sum_over_fiber] at hP
+    rw [Finsupp.mem_support_iff, push_apply_eq_sum_fiber] at hP
     obtain ⟨Q, hQ, hSummandNeZero⟩ := Finset.exists_ne_zero_of_sum_ne_zero hP
     have hDistanceAux : 0 ≤ Q.ord2 t := by
       by_contra h
@@ -254,7 +254,7 @@ theorem exists_shift_large_norm_denominator : shiftedNormDenominatorBound := by
   have hsum : (m.push R).degree = ∑ b ∈ S, m.push R (P' b) := by
     rw [Finsupp.degree_apply, Finset.sum_subset hsupp fun P _ hP => Finsupp.notMem_support_iff.1 hP,
       Finset.sum_image hinj]
-  have hle := sum_root_exponents_le_natDegree S (fun b => (m.push R (P' b)).toNat) hB hdvd
+  have hle := sum_le_nat_degree_of_pow_sub_dvd S (fun b => (m.push R (P' b)).toNat) hB hdvd
   have hcast : ∑ b ∈ S, ((m.push R (P' b)).toNat : ℤ) ≤ B.natDegree := by exact_mod_cast hle
   rw [Finset.sum_congr rfl fun b _ => Int.toNat_of_nonneg (hPushNonneg b), ← hsum, FunctionFieldMorphism.degree_push,
     hDegreeR] at hcast

@@ -23,7 +23,7 @@ private def quotientCharpolyCoeff {δ : ℕ} {Λ : ℝ} (M : BoundedMonicModel K
   ((mulCharpoly M.g A M.monic).coeff j).map (algebraMap (𝓞 K) K) /
     M.Δ.map (algebraMap (𝓞 K) K) ^ (n * (M.g.natDegree - j))
 
-private def homogenizedQuotientCharpoly {δ : ℕ} {Λ : ℝ} (M : BoundedMonicModel K δ Λ) (A : (𝓞 K)[X][X]) (m n : ℕ) : (hFLe3 K)[X] :=
+private def homogenizedQuotientCharpoly {δ : ℕ} {Λ : ℝ} (M : BoundedMonicModel K δ Λ) (A : (𝓞 K)[X][X]) (m n : ℕ) : (BinaryPolynomial K)[X] :=
   ∑ j ∈ Finset.range (M.g.natDegree + 1),
     monomial j (homogenizeToDegree4 (2 * δ * m * (M.g.natDegree - j)) (quotientCharpolyCoeff M A n j))
 
@@ -52,7 +52,7 @@ private theorem weighted_degree_le_uniform_bound (j : ℕ) : (m + δ * m) * (M.g
     _ = m * δ * (δ + 1) := by ring
 
 private theorem homogenized_charpoly_coord_dual (hA : HasBivariateSizeBound A m L) :
-    CoordDual (2 * δ * m) M.g.natDegree (homogenizedQuotientCharpoly M A m n) := by
+    WeightedMonicForm (2 * δ * m) M.g.natDegree (homogenizedQuotientCharpoly M A m n) := by
   have hCoeffOne : (homogenizedQuotientCharpoly M A m n).coeff M.g.natDegree = 1 := by
     have h1 : (1 : K[X]).support = {0} := by simpa using support_C (one_ne_zero : (1 : K) ≠ 0)
     simp [coeff_homogenized_quotient_charpoly, quotient_charpoly_top_coeff, homogenizeToDegree4, h1]
@@ -207,7 +207,7 @@ private theorem homogenized_charpoly_height_le (M : BoundedMonicModel K δ Λ) (
     rw [← hF.deg]; exact supp_subset_range_natDegree_succ
   have hsum : nestedCoeffHeightSum (homogenizedQuotientCharpoly M A m n) = ∑ j ∈ Finset.range (M.g.natDegree + 1),
       ∑ k ∈ (quotientCharpolyCoeff M A n j).support, StatementData.ht ((quotientCharpolyCoeff M A n j).coeff k) := by
-    rw [nestedCoeffHeightSum, Finset.sum_subset hsub fun j _ hj => by rw [notMem_support_iff.mp hj]; simp [sourceHP]]
+    rw [nestedCoeffHeightSum, Finset.sum_subset hsub fun j _ hj => by rw [notMem_support_iff.mp hj]; simp [multivariateCoeffHeightSum]]
     refine Finset.sum_congr rfl fun j hj => ?_
     simp only [coeff_homogenized_quotient_charpoly, Nat.lt_succ_iff.mp (Finset.mem_range.mp hj), ↓reduceIte,
         sourceHP_homogenize_on]

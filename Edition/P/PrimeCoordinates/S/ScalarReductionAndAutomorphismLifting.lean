@@ -18,18 +18,18 @@ namespace AuxiliaryTheory.PrimeCoordinates.CoordinateLinearActions
 section Reduction
 variable {R K : Type} [CommRing R] [CommRing K] (φ : R →+* K)
 
-def transferMap (a : ℕ →₀ R) : ℕ →₀ K := a.mapRange φ φ.map_zero
+def mapFinsuppCoefficients (a : ℕ →₀ R) : ℕ →₀ K := a.mapRange φ φ.map_zero
 def reduceEnd (f : Module.End R (ℕ →₀ R)) : Module.End K (ℕ →₀ K) :=
-  linearCombination K fun l => transferMap φ (f (single l 1))
+  linearCombination K fun l => mapFinsuppCoefficients φ (f (single l 1))
 
-theorem frobeniusLift_add (a b : ℕ →₀ R) : transferMap φ (a + b) = transferMap φ a + transferMap φ b := by ext; simp [transferMap]
-theorem frobeniusLift_smul (c : R) (a : ℕ →₀ R) : transferMap φ (c • a) = φ c • transferMap φ a := by ext; simp [transferMap]
-theorem frobeniusLift_single (l : ℕ) (c : R) : transferMap φ (single l c) = single l (φ c) := mapRange_single
-theorem reduceEnd_basis (f : Module.End R (ℕ →₀ R)) (l : ℕ) : reduceEnd φ f (single l 1) = transferMap φ (f (single l 1)) := by
+theorem frobeniusLift_add (a b : ℕ →₀ R) : mapFinsuppCoefficients φ (a + b) = mapFinsuppCoefficients φ a + mapFinsuppCoefficients φ b := by ext; simp [mapFinsuppCoefficients]
+theorem frobeniusLift_smul (c : R) (a : ℕ →₀ R) : mapFinsuppCoefficients φ (c • a) = φ c • mapFinsuppCoefficients φ a := by ext; simp [mapFinsuppCoefficients]
+theorem frobeniusLift_single (l : ℕ) (c : R) : mapFinsuppCoefficients φ (single l c) = single l (φ c) := mapRange_single
+theorem reduceEnd_basis (f : Module.End R (ℕ →₀ R)) (l : ℕ) : reduceEnd φ f (single l 1) = mapFinsuppCoefficients φ (f (single l 1)) := by
   simp [reduceEnd]
-theorem reduceEnd_frobeniusLift (f : Module.End R (ℕ →₀ R)) (a : ℕ →₀ R) : reduceEnd φ f (transferMap φ a) = transferMap φ (f a) := by
+theorem reduceEnd_frobeniusLift (f : Module.End R (ℕ →₀ R)) (a : ℕ →₀ R) : reduceEnd φ f (mapFinsuppCoefficients φ a) = mapFinsuppCoefficients φ (f a) := by
   induction a using Finsupp.induction_linear with
-  | zero => simp [transferMap]
+  | zero => simp [mapFinsuppCoefficients]
   | add a b ha hb => rw [frobeniusLift_add, map_add, ha, hb, map_add, frobeniusLift_add]
   | single l c =>
     rw [frobeniusLift_single, ← smul_single_one, map_smul, reduceEnd_basis, ← smul_single_one l c, map_smul, frobeniusLift_smul]
@@ -58,12 +58,12 @@ structure NilpotentSectionData where
 
 variable {φ} (T : NilpotentSectionData φ)
 def NilpotentSectionData.lift (a : ℕ →₀ K) : ℕ →₀ R := a.mapRange T.sec T.sec_zero
-theorem NilpotentSectionData.frobeniusLift_lift (a : ℕ →₀ K) : transferMap φ (T.lift a) = a := by ext; simp [transferMap, NilpotentSectionData.lift, T.baseChange5]
+theorem NilpotentSectionData.frobeniusLift_lift (a : ℕ →₀ K) : mapFinsuppCoefficients φ (T.lift a) = a := by ext; simp [mapFinsuppCoefficients, NilpotentSectionData.lift, T.baseChange5]
 theorem NilpotentSectionData.lift_basis (l : ℕ) : T.lift (single l 1) = single l 1 := by simp [NilpotentSectionData.lift, T.sec_one]
 theorem NilpotentSectionData.support_lift_subset (a : ℕ →₀ K) : (T.lift a).support ⊆ a.support := support_mapRange
 
-theorem NilpotentSectionData.exists_finite_approx_smul {a : ℕ →₀ R} (h : transferMap φ a = 0) : ∃ b, a = T.π • b := by
-  have dvd : ∀ l, ∃ c, a l = T.π * c := fun l => T.dvd _ (by simpa [transferMap] using DFunLike.congr_fun h l)
+theorem NilpotentSectionData.exists_finite_approx_smul {a : ℕ →₀ R} (h : mapFinsuppCoefficients φ a = 0) : ∃ b, a = T.π • b := by
+  have dvd : ∀ l, ∃ c, a l = T.π * c := fun l => T.dvd _ (by simpa [mapFinsuppCoefficients] using DFunLike.congr_fun h l)
   choose c hc using dvd
   classical
   refine ⟨onFinset a.support (fun l => if l ∈ a.support then c l else 0) fun l hl => by_contra fun h =>
@@ -79,7 +79,7 @@ theorem NilpotentSectionData.isUnit_of_reduceEnd_eq_one {f : Module.End R (ℕ �
     have := reduceEnd_frobeniusLift φ f a
     rw [h] at this
     ext l
-    simpa [transferMap, sub_eq_zero] using (DFunLike.congr_fun this l).symm
+    simpa [mapFinsuppCoefficients, sub_eq_zero] using (DFunLike.congr_fun this l).symm
   have pow : ∀ k a, ∃ b, ((f - 1) ^ k) a = T.π ^ k • b := fun k a => by
     induction k with
     | zero => exact ⟨a, by simp⟩
@@ -94,7 +94,7 @@ theorem NilpotentSectionData.isUnit_of_reduceEnd_eq_one {f : Module.End R (ℕ �
   simpa using nil.isUnit_add_one
 
 include T in
-theorem NilpotentSectionData.exists_differential_equiv_rat (h : (ℕ →₀ K) ≃ₗ[K] (ℕ →₀ K)) (v : ℕ → ℕ →₀ R) (hWitness : ∀ l, transferMap φ (v l) = h (single l 1)) :
+theorem NilpotentSectionData.exists_differential_equiv_rat (h : (ℕ →₀ K) ≃ₗ[K] (ℕ →₀ K)) (v : ℕ → ℕ →₀ R) (hWitness : ∀ l, mapFinsuppCoefficients φ (v l) = h (single l 1)) :
     ∃ g : (ℕ →₀ R) ≃ₗ[R] (ℕ →₀ R), reduceEquiv φ g = h ∧ ∀ l, g (single l 1) = v l := by
   let f : Module.End R (ℕ →₀ R) := linearCombination R v
   let f' : Module.End R (ℕ →₀ R) := linearCombination R fun l => T.lift (h.symm (single l 1))

@@ -10,7 +10,7 @@ noncomputable section
 namespace ArithBounds.SubspaceTheorem2
 open ArithmeticCore ArithmeticCore.Roth2 ArithmeticCore.Roth2.Subspace2
 def reducedBound (growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ degreeBound9 C₇ : ℕ → ℕ → ℕ → ℕ) (exponentFn : ℕ → ℕ) : ℕ → ℕ → ℕ → ℕ :=
-  fun n d t => importedKappa38 (importedKappa37 growthFn C₃ degreeBound9) C₃ C₇ (fun _ _ _ => 0) exponentFn n (n + 1) d t
+  fun n d t => exceptionalSubspaceThreshold (importedKappa37 growthFn C₃ degreeBound9) C₃ C₇ (fun _ _ _ => 0) exponentFn n (n + 1) d t
 
 theorem bound_pair_holds {growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ} {exponentFn : ℕ
     → ℕ}
@@ -20,7 +20,7 @@ theorem bound_pair_holds {growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
     (hdu : UltrametricDetBound) (hw : WedgeOrthogonalComplementBasis) (h7 : LargeGapForcesRigidWedge C₇) (hBounds6 :
         RigidSubspaceHeightStatement) (hn : OrthogonalVectorSmallHeight)
     (hs : IntegralRowScalingExists Cₛ) (hp : IntegralRescalingWithNormBounds
-        exponentFn) : UniformSplitSubspaceBound (kappaBound3 growthFn C₃ degreeBound9 C₇ Cₛ exponentFn) rigidExponentConstant :=
+        exponentFn) : UniformSplitSubspaceBound (assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn) rigidExponentConstant :=
   hE _ C₃ C₇ Cₛ exponentFn h1 h3 h7 hBounds6 hn hs hp (hG growthFn C₃ degreeBound9 hH h3 he hcb hdm hdu hw)
 
 theorem holds_max {A : ℕ → ℕ → ℕ → ℕ → ℕ} {B : ℕ → ℕ} (h : UniformSplitSubspaceBound A B)
@@ -37,7 +37,7 @@ theorem holds_max {A : ℕ → ℕ → ℕ → ℕ → ℕ} {B : ℕ → ℕ} (h
   have hh : 1 + listHeight2 L ≤ hhNonneg2 L := by unfold hhNonneg2; linarith
   have hLBoundNonneg : 0 ≤ hhNonneg2 L := by linarith
   refine h n R d t hn K hd L x hx (fun y hy0 hyBound => hy y hy0 ?_) ?_ T fI fF hFApplied
-  · calc affineHeight2 y ≤ (B n : ℝ) * (1 + listHeight2 L) := hyBound
+  · calc absoluteLogProjectiveHeight y ≤ (B n : ℝ) * (1 + listHeight2 L) := hyBound
       _ ≤ ((max (A n R d t) (B n) : ℕ) : ℝ) * hhNonneg2 L :=
         mul_le_mul hBLeMax hh (by linarith) (hB0.trans hBLeMax)
   · exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right hALeMax hLBoundNonneg) hA
@@ -49,7 +49,7 @@ theorem max_holds {growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃
     (hdu : UltrametricDetBound) (hw : WedgeOrthogonalComplementBasis) (h7 : LargeGapForcesRigidWedge C₇) (hBounds6 :
         RigidSubspaceHeightStatement) (hn : OrthogonalVectorSmallHeight)
     (hs : IntegralRowScalingExists Cₛ) (hp : IntegralRescalingWithNormBounds exponentFn) (hF : HeightBasicFacts) :
-    UniformSubspaceBound fun n R d t => max (kappaBound3 growthFn C₃ degreeBound9 C₇ Cₛ exponentFn n R d t) (rigidExponentConstant n) :=
+    UniformSubspaceBound fun n R d t => max (assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn n R d t) (rigidExponentConstant n) :=
   holds_max
     (bound_pair_holds hH hG hE h1 h3 he hcb hdm hdu hw h7 hBounds6 hn hs hp) hF
 

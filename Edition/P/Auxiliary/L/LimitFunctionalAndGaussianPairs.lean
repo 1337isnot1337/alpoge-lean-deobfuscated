@@ -71,7 +71,7 @@ variable {P W 𝒰} {J : Functional CoordSlot} {Δ : ℕ → Functional CoordSlo
   (h𝒰 : (𝒰 : Filter ℕ) ≤ atTop) (hW : SystemTransform.VanishingWeights W)
 include hl h𝒰 hW
 
-private theorem SchemeValuesConverge.pair2 {x x' : PartitionPath CoordSlot} (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) (ϑ : ℝ) :
+private theorem SchemeValuesConverge.pair_value_eq_add_gaussian_hinge {x x' : PartitionPath CoordSlot} (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) (ϑ : ℝ) :
     J (Scheme2.pair2 x x' ϑ) = ϑ + gaussianHinge (dist (P.F x) (P.F x')) ϑ := by
   obtain ⟨p, q, r, hd, lim⟩ := P.exists_gaussian_limit_joint hW hx hx'
   have bound : ∀ z : ℝ × ℝ, |max (z.1 - z.2 - ϑ) 0| ≤ (2 + |ϑ|) * (1 + ‖z‖) := fun z => by
@@ -98,7 +98,7 @@ theorem SchemeValuesConverge.isModelIff : importedIsModel PartitionPath.IsAdapte
     convex := fun s hs => lim.convexOn_weights P.model s hs
     pair := fun _ _ _ ϑ hx hx' hc => by
       rw [← P.rep.dist_eq_quantileDist finite_support_chain_closure P.model hx hx' hc]
-      exact hl.pair2 h𝒰 hW hx hx' ϑ }
+      exact hl.pair_value_eq_add_gaussian_hinge h𝒰 hW hx hx' ϑ }
 variable {M : FiniteRankModel.{0} ℚ} {F : PartitionPath CoordSlot → M.F} (r : DegreeCompatible PartitionPath.IsAdapted2 J M F)
 include r
 

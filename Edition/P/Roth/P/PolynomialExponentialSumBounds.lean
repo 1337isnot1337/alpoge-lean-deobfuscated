@@ -27,7 +27,7 @@ def infinitePlaceSumFrameBound : Prop :=
       (∀ v : FinitePlace K, (∃ l l', v (y l) ≠ v (y l')) → v ∈ T) → ∀ w : InfinitePlace K,
         ∃ (fI2 : InfinitePlace K → Fin m → Fin (m + 1)) (fF2 : FinitePlace K → Fin m → Fin (m + 1)),
           PlacewiseLinearIndependent (sumAndCoordinateForms m) T fI2 fF2 ∧
-            (m : ℝ) * affineHeight2 y + (w.mult : ℝ) / (Module.finrank ℚ K : ℝ) * Real.log (infiniteNorm2 w y / w (∑ l, y l)) ≤
+            (m : ℝ) * absoluteLogProjectiveHeight y + (w.mult : ℝ) / (Module.finrank ℚ K : ℝ) * Real.log (infiniteNorm2 w y / w (∑ l, y l)) ≤
               frameProximitySum (sumAndCoordinateForms m) T fI2 fF2 y
 
 open Classical in
@@ -37,7 +37,7 @@ def finitePlaceSumFrameBound : Prop :=
       (∀ v : FinitePlace K, (∃ l l', v (y l) ≠ v (y l')) → v ∈ T) → ∀ v : FinitePlace K,
         ∃ (fI2 : InfinitePlace K → Fin m → Fin (m + 1)) (fF2 : FinitePlace K → Fin m → Fin (m + 1)),
           PlacewiseLinearIndependent (sumAndCoordinateForms m) (insert v T) fI2 fF2 ∧
-            (m : ℝ) * affineHeight2 y + Real.log (finiteNorm2 v y / v (∑ l, y l)) / (Module.finrank ℚ K : ℝ) ≤
+            (m : ℝ) * absoluteLogProjectiveHeight y + Real.log (finiteNorm2 v y / v (∑ l, y l)) / (Module.finrank ℚ K : ℝ) ≤
               frameProximitySum (sumAndCoordinateForms m) (insert v T) fI2 fF2 y ∧
             Real.log (placesNormProduct (insert v T)) ≤
               Real.log (placesNormProduct T) + Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)
@@ -63,9 +63,9 @@ def selectedTermHeightBounds : Prop :=
       ∀ (α : Fin n → K) (P : Fin n → Polynomial K), hasNondegenerateBases α →
         (∀ i, (P i).natDegree ≤ e) → ∀ (k m : ℕ) (ι : Fin m → Fin n), Function.Injective ι →
           (∀ l, (P (ι l)).eval (k : K) ≠ 0) →
-          1 ≤ (c1_2 d : ℝ) * affineHeight2 α ∧
-          affineHeight2 (selectedExponentialTerms α P ι k) ≤ k * affineHeight2 α + m * polynomialEvalHeightBound e α P k ∧
-          (2 ≤ m → (k : ℝ) ≤ c1_2 d * (affineHeight2 (selectedExponentialTerms α P ι k) + 2 * polynomialEvalHeightBound e α P k)) ∧
+          1 ≤ (c1_2 d : ℝ) * absoluteLogProjectiveHeight α ∧
+          absoluteLogProjectiveHeight (selectedExponentialTerms α P ι k) ≤ k * absoluteLogProjectiveHeight α + m * polynomialEvalHeightBound e α P k ∧
+          (2 ≤ m → (k : ℝ) ≤ c1_2 d * (absoluteLogProjectiveHeight (selectedExponentialTerms α P ι k) + 2 * polynomialEvalHeightBound e α P k)) ∧
           (∃ T : Finset (FinitePlace K),
             (∀ v : FinitePlace K, (∃ l l', v (selectedExponentialTerms α P ι k l) ≠ v (selectedExponentialTerms α P ι k l')) → v ∈ T) ∧
               Real.log (placesNormProduct T) ≤ 4 * d * m * polynomialEvalHeightBound e α P k) ∧

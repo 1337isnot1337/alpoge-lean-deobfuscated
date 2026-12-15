@@ -16,11 +16,11 @@ section Helpers
 
 variable {S : Type*} [CommRing S]
 
-private lemma coeff_coeff_nested_polynomial (G : MvPolynomial (Fin 2) S) (j k : ℕ) :
-    ((toIteratedPolynomial G).coeff j).coeff k = G.coeff (Finsupp.single 0 k + Finsupp.single 1 j) := by
+private lemma coeff_coeff_as_polynomial_in_y2 (G : MvPolynomial (Fin 2) S) (j k : ℕ) :
+    ((toBivariate4 G).coeff j).coeff k = G.coeff (Finsupp.single 0 k + Finsupp.single 1 j) := by
   refine MvPolynomial.induction_on' G (fun s c => ?_) (fun p q hp hq => ?_)
-  · have hs : toIteratedPolynomial (MvPolynomial.monomial s c) = C (C c * X ^ s 0) * X ^ s 1 := by
-      simp [toIteratedPolynomial, MvPolynomial.eval₂_monomial, Finsupp.prod_fintype _ _ (fun _ => pow_zero _),
+  · have hs : toBivariate4 (MvPolynomial.monomial s c) = C (C c * X ^ s 0) * X ^ s 1 := by
+      simp [toBivariate4, MvPolynomial.eval₂_monomial, Finsupp.prod_fintype _ _ (fun _ => pow_zero _),
         Fin.prod_univ_two, C_mul, C_pow, mul_assoc]
     have key : s = Finsupp.single 0 k + Finsupp.single 1 j ↔ j = s 1 ∧ k = s 0 := by
       constructor
@@ -36,25 +36,25 @@ private lemma coeff_coeff_nested_polynomial (G : MvPolynomial (Fin 2) S) (j k : 
       by_cases h1 : j = s 1
       · rw [ite_eq_left h1, coeff_C_mul_X_pow, ite_eq_right (fun h0 => h ⟨h1, h0⟩)]
       · rw [ite_eq_right h1, coeff_zero]
-  · rw [show toIteratedPolynomial (p + q) = toIteratedPolynomial p + toIteratedPolynomial q from MvPolynomial.eval₂_add _ _, coeff_add, coeff_add, hp, hq]
+  · rw [show toBivariate4 (p + q) = toBivariate4 p + toBivariate4 q from MvPolynomial.eval₂_add _ _, coeff_add, coeff_add, hp, hq]
     simp
 
 private lemma exponent_sum_le_of_nested_coeff_ne_zero (G : MvPolynomial (Fin 2) S) {j k : ℕ}
-    (h : ((toIteratedPolynomial G).coeff j).coeff k ≠ 0) : k + j ≤ G.totalDegree := by
-  rw [coeff_coeff_nested_polynomial] at h
+    (h : ((toBivariate4 G).coeff j).coeff k ≠ 0) : k + j ≤ G.totalDegree := by
+  rw [coeff_coeff_as_polynomial_in_y2] at h
   have := MvPolynomial.le_totalDegree (MvPolynomial.mem_support_iff.mpr h)
   simpa [Finsupp.sum_add_index', Finsupp.sum_single_index] using this
 
-private lemma nested_coeff_natDegree_le (G : MvPolynomial (Fin 2) S) (j : ℕ) :
-    ((toIteratedPolynomial G).coeff j).natDegree ≤ G.totalDegree := by
+private lemma nat_degree_coeff_as_polynomial_in_y_le (G : MvPolynomial (Fin 2) S) (j : ℕ) :
+    ((toBivariate4 G).coeff j).natDegree ≤ G.totalDegree := by
   rw [natDegree_le_iff_coeff_eq_zero]
   intro k hk
   by_contra h
   have := exponent_sum_le_of_nested_coeff_ne_zero G h
   omega
 
-private lemma nested_natDegree_le_totalDegree (G : MvPolynomial (Fin 2) S) :
-    (toIteratedPolynomial G).natDegree ≤ G.totalDegree := by
+private lemma nat_degree_to_bivariate_le_total_degree (G : MvPolynomial (Fin 2) S) :
+    (toBivariate4 G).natDegree ≤ G.totalDegree := by
   rw [natDegree_le_iff_coeff_eq_zero]
   intro j hj
   ext k
@@ -62,12 +62,12 @@ private lemma nested_natDegree_le_totalDegree (G : MvPolynomial (Fin 2) S) :
   have := exponent_sum_le_of_nested_coeff_ne_zero G h
   omega
 
-private lemma nested_polynomial_map {T : Type*} [CommRing T] (f : S →+* T) (G : MvPolynomial (Fin 2) S) :
-    toIteratedPolynomial (MvPolynomial.map f G) = (toIteratedPolynomial G).map (mapRingHom f) := by
+private lemma as_polynomial_in_y_map {T : Type*} [CommRing T] (f : S →+* T) (G : MvPolynomial (Fin 2) S) :
+    toBivariate4 (MvPolynomial.map f G) = (toBivariate4 G).map (mapRingHom f) := by
   ext j k
-  simp [coeff_coeff_nested_polynomial, Polynomial.coeff_map, MvPolynomial.coeff_map]
+  simp [coeff_coeff_as_polynomial_in_y2, Polynomial.coeff_map, MvPolynomial.coeff_map]
 
-private def nestedPolynomialEquiv : MvPolynomial (Fin 2) S ≃+* S[X][X] :=
+private def asPolynomialInYEquiv : MvPolynomial (Fin 2) S ≃+* S[X][X] :=
   RingEquiv.ofRingHom
     (MvPolynomial.eval₂Hom ((C : S[X] →+* S[X][X]).comp (C : S →+* S[X])) ![C X, X])
     (eval₂RingHom (eval₂RingHom MvPolynomial.C (MvPolynomial.X 0)) (MvPolynomial.X 1))
@@ -82,7 +82,7 @@ private def nestedPolynomialEquiv : MvPolynomial (Fin 2) S ≃+* S[X][X] :=
       · simp
       · fin_cases i <;> simp)
 
-private lemma det_nat_degree_le_card_mul {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n S[X]) (d : ℕ)
+private lemma nat_degree_det_le_card_mul4 {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n S[X]) (d : ℕ)
     (h : ∀ i j, (A i j).natDegree ≤ d) : A.det.natDegree ≤ Fintype.card n * d := by
   rw [Matrix.det_apply]
   refine natDegree_sum_le_of_forall_le _ _ (fun σ _ => ?_)
@@ -91,10 +91,10 @@ private lemma det_nat_degree_le_card_mul {n : Type*} [Fintype n] [DecidableEq n]
   calc ∑ i, (A (σ i) i).natDegree ≤ ∑ _i : n, d := Finset.sum_le_sum (fun i _ => h _ _)
     _ = Fintype.card n * d := by simp
 
-private lemma resultant_derivative_degree_le (f g : S[X][X]) (m n d : ℕ) (hf : ∀ k, (f.coeff k).natDegree ≤ d)
+private lemma nat_degree_resultant_le4 (f g : S[X][X]) (m n d : ℕ) (hf : ∀ k, (f.coeff k).natDegree ≤ d)
     (hg : ∀ k, (g.coeff k).natDegree ≤ d) : (resultant f g m n).natDegree ≤ (m + n) * d := by
   rw [resultant]
-  refine (det_nat_degree_le_card_mul _ d (fun i j => ?_)).trans (by simp)
+  refine (nat_degree_det_le_card_mul4 _ d (fun i j => ?_)).trans (by simp)
   induction j using Fin.addCases <;> simp only [sylvester, Matrix.of_apply, Fin.addCases_left,
     Fin.addCases_right] <;> split_ifs <;> simp [hf, hg]
 
@@ -102,20 +102,20 @@ end Helpers
 
 variable {K : Type} [Field K] [NumberField K]
 
-theorem exists_good_shift_integral_expansion (G₀ : MvPolynomial (Fin 2) (𝓞 K)) (i : K →+* AlgNumbers) (δ : ℕ) (hδ : G₀.totalDegree ≤ δ)
-    (hirr : Irreducible (MvPolynomial.map (i.comp (algebraMap (𝓞 K) K)) G₀)) (hy : 0 < (toIteratedPolynomial G₀).natDegree) :
-    ∃ e : ℕ, e ≤ 2 * δ ^ 2 + δ ∧ (toIteratedPolynomial G₀).leadingCoeff.eval (e : 𝓞 K) ≠ 0 ∧
-      (((toIteratedPolynomial G₀).map (evalRingHom (e : 𝓞 K))).map (algebraMap (𝓞 K) K)).Separable := by
+theorem exists_small_separable_specialization2 (G₀ : MvPolynomial (Fin 2) (𝓞 K)) (i : K →+* AlgNumbers) (δ : ℕ) (hδ : G₀.totalDegree ≤ δ)
+    (hirr : Irreducible (MvPolynomial.map (i.comp (algebraMap (𝓞 K) K)) G₀)) (hy : 0 < (toBivariate4 G₀).natDegree) :
+    ∃ e : ℕ, e ≤ 2 * δ ^ 2 + δ ∧ (toBivariate4 G₀).leadingCoeff.eval (e : 𝓞 K) ≠ 0 ∧
+      (((toBivariate4 G₀).map (evalRingHom (e : 𝓞 K))).map (algebraMap (𝓞 K) K)).Separable := by
   classical
-  set A := toIteratedPolynomial G₀ with hA
+  set A := toBivariate4 G₀ with hA
   set φ : 𝓞 K →+* AlgNumbers := i.comp (algebraMap (𝓞 K) K) with hPhiEq4
   have hφ : Function.Injective φ := i.injective.comp (FaithfulSMul.algebraMap_injective (𝓞 K) K)
   have hMapRingHomInj : Function.Injective (mapRingHom φ) := map_injective φ hφ
   obtain ⟨B, hB⟩ : ∃ B : AlgNumbers[X][X], B = A.map (mapRingHom φ) := ⟨_, rfl⟩
   have hDegreeBEqA : B.natDegree = A.natDegree := by rw [hB]; exact natDegree_map_eq_of_injective hMapRingHomInj A
   have hBIrreducible : Irreducible B := by
-    have := (MulEquiv.irreducible_iff (nestedPolynomialEquiv (S := AlgNumbers))).mpr hirr
-    rwa [show nestedPolynomialEquiv (MvPolynomial.map φ G₀) = B from hB ▸ nested_polynomial_map φ G₀] at this
+    have := (MulEquiv.irreducible_iff (asPolynomialInYEquiv (S := AlgNumbers))).mpr hirr
+    rwa [show asPolynomialInYEquiv (MvPolynomial.map φ G₀) = B from hB ▸ as_polynomial_in_y_map φ G₀] at this
   have hprim : B.IsPrimitive := hBIrreducible.isPrimitive (by omega)
   have hMapBSeparable : (B.map (algebraMap AlgNumbers[X] (FractionRing AlgNumbers[X]))).Separable :=
     ((hprim.irreducible_iff_irreducible_map_fraction_map (K := FractionRing AlgNumbers[X])).mp hBIrreducible).separable
@@ -130,8 +130,8 @@ theorem exists_good_shift_integral_expansion (G₀ : MvPolynomial (Fin 2) (𝓞 
     exact resultant_ne_zero _ _ hMapBSeparable (by rw [h1, h0, map_zero])
   obtain ⟨P, Q, -, -, hPQ⟩ := exists_mul_add_mul_eq_C_resultant B (derivative B) le_rfl le_rfl
     (Or.inl (by omega))
-  have hCoeffDegree : ∀ k, (A.coeff k).natDegree ≤ δ := fun k => (nested_coeff_natDegree_le G₀ k).trans hδ
-  have hADegreeLe : A.natDegree ≤ δ := (nested_natDegree_le_totalDegree G₀).trans hδ
+  have hCoeffDegree : ∀ k, (A.coeff k).natDegree ≤ δ := fun k => (nat_degree_coeff_as_polynomial_in_y_le G₀ k).trans hδ
+  have hADegreeLe : A.natDegree ≤ δ := (nat_degree_to_bivariate_le_total_degree G₀).trans hδ
   have hBCoeffDegree : ∀ k, (B.coeff k).natDegree ≤ δ := fun k => by
     rw [hB, coeff_map, coe_mapRingHom]
     exact natDegree_map_le.trans (hCoeffDegree k)
@@ -140,7 +140,7 @@ theorem exists_good_shift_integral_expansion (G₀ : MvPolynomial (Fin 2) (𝓞 
     have : ((k : AlgNumbers[X]) + 1).natDegree = 0 := by rw [← Nat.cast_succ, natDegree_natCast]
     exact natDegree_mul_le.trans (by rw [this, add_zero]; exact hBCoeffDegree (k + 1))
   have hResultantDegreeLe : (resultant B (derivative B)).natDegree ≤ (A.natDegree + (A.natDegree - 1)) * δ := by
-    refine (resultant_derivative_degree_le B (derivative B) _ _ δ hBCoeffDegree hDerivativeCoeffDegree).trans ?_
+    refine (nat_degree_resultant_le4 B (derivative B) _ _ δ hBCoeffDegree hDerivativeCoeffDegree).trans ?_
     have := natDegree_derivative_le B
     exact Nat.mul_le_mul_right _ (by omega)
   have hB0 : B ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by omega)

@@ -257,7 +257,7 @@ theorem mulHeight_unit_one : mulHeight (fun _ : Unit => (1 : K)) = 1 := by
   rw [mulHeight_eq_prod_of_ne_zero _ (fun h => one_ne_zero (congrFun h ()))]
   simp
 
-theorem logHeight_le_sum_logHeightOne {M : ℕ} (x : Fin (M + 1) → K) :
+theorem log_height_le_sum_log_height_one3 {M : ℕ} (x : Fin (M + 1) → K) :
     logHeight x ≤ ∑ b, logHeight₁ (x b) := by
   have hu : (fun _ : Unit => (1 : K)) ≠ 0 := fun h => one_ne_zero (congrFun h ())
   have hy : ∀ b, (![x b, 1] : Fin 2 → K) ≠ 0 := fun b h => by

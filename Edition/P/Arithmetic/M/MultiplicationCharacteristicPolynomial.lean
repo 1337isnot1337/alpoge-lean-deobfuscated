@@ -17,12 +17,12 @@ def mulCharpoly (g A : R[X][X]) (hg : g.Monic) : R[X][X] :=
 theorem mul_charpoly_monic (g A : R[X][X]) (hg : g.Monic) : (mulCharpoly g A hg).Monic := by
   exact Matrix.charpoly_monic _
 
-theorem mul_charpoly_natDegree [Nontrivial R] (g A : R[X][X]) (hg : g.Monic) :
+theorem nat_degree_mul_charpoly [Nontrivial R] (g A : R[X][X]) (hg : g.Monic) :
     (mulCharpoly g A hg).natDegree = g.natDegree := by
   rw [mulCharpoly, Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin]
   rfl
 
-theorem mul_charpoly_eval_eq_zero {S : Type} [CommRing S] (g A : R[X][X]) (hg : g.Monic) (ψ : R →+* S)
+theorem eval_mul_charpoly_eq_zero_of_eval_eq_zero {S : Type} [CommRing S] (g A : R[X][X]) (hg : g.Monic) (ψ : R →+* S)
     (t y : S) (hy : g.eval₂ (eval₂RingHom ψ t) y = 0) :
     (mulCharpoly g A hg).eval₂ (eval₂RingHom ψ t) (A.eval₂ (eval₂RingHom ψ t) y) = 0 := by
   set φ : AdjoinRoot g →+* S := AdjoinRoot.lift (eval₂RingHom ψ t) y hy

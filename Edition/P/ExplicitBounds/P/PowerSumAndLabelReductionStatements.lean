@@ -102,7 +102,7 @@ def derivativeIdealContainsLift : Prop :=
     Q ∈ weightAtMost p _ K 1 k →
     ∃ (m : ℕ) (J : Fin m → WittMultiIndex fun _ : Fin s => n) (A : Fin m → TruncWittPoly K n (Fin s))
       (h : MvPolynomial (Fin s) K),
-      h ≠ 0 ∧ h.totalDegree ≤ e ∧ transferMap p _ K h = ∑ i, A i * D p K (J i) Q ∧
+      h ≠ 0 ∧ h.totalDegree ≤ e ∧ wittFrobeniusSubstitution p _ K h = ∑ i, A i * D p K (J i) Q ∧
       ∀ i, indexWeight p 1 (J i) ≤ (2 * (s + 1) * n : ℕ) ∧ A i ∈ weightAtMost p _ K 1 e
 
 def derivativeShiftCoordBound : Prop :=
@@ -114,7 +114,7 @@ def derivativeShiftCoordBound : Prop :=
       ∀ Q₀ : TruncWittPoly (PrimeCoordinates.PrimeFieldClosure p) n (Fin s), Q₀ ≠ 0 → Q₀ ∈ weightAtMost p _ _ 1 k →
       ∃ (m : ℕ) (Q A : Fin m → TruncWittPoly (PrimeCoordinates.PrimeFieldClosure p) n (Fin s))
         (h : MvPolynomial (Fin s) (PrimeCoordinates.PrimeFieldClosure p)),
-        h ≠ 0 ∧ h.totalDegree ≤ e ∧ transferMap p _ _ h = ∑ i, A i * Q i ∧
+        h ≠ 0 ∧ h.totalDegree ≤ e ∧ wittFrobeniusSubstitution p _ _ h = ∑ i, A i * Q i ∧
         ∀ i, A i ∈ weightAtMost p _ _ 1 e ∧
           ∀ (κ : TowerIndex Φ B s) (l E : ℕ) R₀, R₀ ∈ weightAtMost p _ _ 1 k → κ.CoordDual 𝓜 l E p n c Q₀ R₀ →
             ∃ R, R ∈ weightAtMost p _ _ 1 e ∧

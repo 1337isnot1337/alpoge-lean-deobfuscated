@@ -17,9 +17,9 @@ private theorem exists_uniformizer_regular_at_finite {Ω : Type} [Field Ω] [Alg
     (ht : Transcendental AlgNumbers t) (v : coordinateData.V.Place2 AlgNumbers Ω) (hWitness : 0 ≤ v.ord2 t) :
     ∃ T : Ω, v.1 T = exp (-1) ∧ ∀ P : coordinateData.V.Place2 AlgNumbers Ω, 0 ≤ P.ord2 t → 0 ≤ P.ord2 T := by
   classical
-  set E : coordinateData.V.Divisor3 AlgNumbers Ω := (2 * coordinateData.V.genus2 AlgNumbers Ω + 1) • (coordinateData.V.coordWeight AlgNumbers t)⁻ with hEEq2
+  set E : coordinateData.V.Divisor3 AlgNumbers Ω := (2 * coordinateData.V.genus2 AlgNumbers Ω + 1) • (coordinateData.V.principalDivisorOfFunction AlgNumbers t)⁻ with hEEq2
   have hVanishOfNonneg : ∀ P : coordinateData.V.Place2 AlgNumbers Ω, 0 ≤ P.ord2 t → E P = 0 := fun P hP => by
-    have h1 : (coordinateData.V.coordWeight AlgNumbers t)⁻ P = (coordinateData.V.coordWeight AlgNumbers t P)⁻ := rfl
+    have h1 : (coordinateData.V.principalDivisorOfFunction AlgNumbers t)⁻ P = (coordinateData.V.principalDivisorOfFunction AlgNumbers t P)⁻ := rfl
     rw [hEEq2, Finsupp.smul_apply, h1, coordinateData.V.principal_divisor_apply, negPart_eq_zero.2 hP, smul_zero]
   have hE : 2 * (coordinateData.V.genus2 AlgNumbers Ω : ℤ) + 1 ≤ E.degree := by
     have h1 := coordinateData.V.degree_pole_divisor_eq_finrank (k := AlgNumbers) ht

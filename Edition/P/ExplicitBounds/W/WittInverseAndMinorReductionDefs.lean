@@ -58,7 +58,7 @@ def SignedMinorReductionStatement : Prop :=
       ev K (fun _ : Fin N => m + 1) (linearCombinationFamily p K m N y a) (D p K I P₀) ∈ commonSpan) →
   ∀ j₁ j₂ : Fin N, j₁ ≠ j₂ →
     ∃ (h : MvPolynomial (Fin 2) K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ δ ≤ homogeneousDegreeBound m degreeParam ∧
-      transferMap p (fun _ : ι => m + 1) K (aeval ![signedMinorPoly K y j₁, signedMinorPoly K y j₂] h) ∈
+      wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (aeval ![signedMinorPoly K y j₁, signedMinorPoly K y j₂] h) ∈
         commonSpan * weightAtMost p (fun _ : ι => m + 1) K 1 (finalWeightBound N m degreeParam)
 
 end ArithBounds.SubspaceTheorem2

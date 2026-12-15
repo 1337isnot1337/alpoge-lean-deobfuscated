@@ -14,35 +14,35 @@ open NumberField Polynomial IntermediateField Module D
 
 variable {K : Type} [Field K] [NumberField K]
 
-private theorem bivariate_house_norm_zero2 : bivariateHouseNorm (0 : (𝓞 K)[X][X]) = 0 := by
-  simp [bivariateHouseNorm]
+private theorem house_sum_zero : houseSum (0 : (𝓞 K)[X][X]) = 0 := by
+  simp [houseSum]
 
-private theorem bivariate_house_norm_one_le : bivariateHouseNorm (1 : (𝓞 K)[X][X]) ≤ 1 := by
-  simpa using bivariate_house_norm_pow_le (1 : (𝓞 K)[X][X]) 0
+private theorem bivariate_house_norm_one_le : houseSum (1 : (𝓞 K)[X][X]) ≤ 1 := by
+  simpa using house_sum_pow_le (1 : (𝓞 K)[X][X]) 0
 
-private theorem house_sum_neg (P : (𝓞 K)[X][X]) : bivariateHouseNorm (-P) = bivariateHouseNorm P := by
-  simp [bivariateHouseNorm, house]
+private theorem house_sum_neg (P : (𝓞 K)[X][X]) : houseSum (-P) = houseSum P := by
+  simp [houseSum, house]
 
-private theorem house_norm_C_coeff_le (P : (𝓞 K)[X][X]) (i : ℕ) : bivariateHouseNorm (C (P.coeff i)) ≤ bivariateHouseNorm P := by
-  rw [bivariate_house_norm_C]
+private theorem house_sum_C_coeff_le (P : (𝓞 K)[X][X]) (i : ℕ) : houseSum (C (P.coeff i)) ≤ houseSum P := by
+  rw [house_sum_C]
   by_cases hi : i ∈ P.support
   · exact Finset.single_le_sum (f := fun k => ∑ j ∈ (P.coeff k).support, house (((P.coeff k).coeff j : 𝓞 K) : K))
       (fun k _ => Finset.sum_nonneg fun _ _ => house_nonneg _) hi
   · rw [notMem_support_iff.mp hi]
-    simpa using bivariate_house_norm_nonneg P
+    simpa using house_sum_nonneg P
 
-private theorem house_norm_C_prod_le {ι : Type*} (s : Finset ι) (f : ι → (𝓞 K)[X]) :
-    bivariateHouseNorm (C (∏ i ∈ s, f i)) ≤ ∏ i ∈ s, bivariateHouseNorm (C (f i)) := by
+private theorem house_sum_C_prod_le {ι : Type*} (s : Finset ι) (f : ι → (𝓞 K)[X]) :
+    houseSum (C (∏ i ∈ s, f i)) ≤ ∏ i ∈ s, houseSum (C (f i)) := by
   classical
   induction s using Finset.induction_on with
   | empty => simpa using bivariate_house_norm_one_le
   | insert a s ha ih =>
     rw [Finset.prod_insert ha, Finset.prod_insert ha, map_mul]
-    exact (bivariate_house_norm_mul_le _ _).trans (mul_le_mul_of_nonneg_left ih (bivariate_house_norm_nonneg _))
+    exact (house_sum_mul_le _ _).trans (mul_le_mul_of_nonneg_left ih (house_sum_nonneg _))
 
-private theorem det_degree_and_height_bounds {n : ℕ} (M : Matrix (Fin n) (Fin n) (𝓞 K)[X]) (d : ℕ) (H : ℝ)
-    (hd : ∀ i j, (M i j).natDegree ≤ d) (hh : ∀ i j, bivariateHouseNorm (C (M i j)) ≤ H) :
-    M.det.natDegree ≤ n * d ∧ bivariateHouseNorm (C M.det) ≤ (Nat.factorial n : ℝ) * H ^ n := by
+private theorem det_nat_degree_and_house_sum_le {n : ℕ} (M : Matrix (Fin n) (Fin n) (𝓞 K)[X]) (d : ℕ) (H : ℝ)
+    (hd : ∀ i j, (M i j).natDegree ≤ d) (hh : ∀ i j, houseSum (C (M i j)) ≤ H) :
+    M.det.natDegree ≤ n * d ∧ houseSum (C M.det) ≤ (Nat.factorial n : ℝ) * H ^ n := by
   have hUnitSmul : ∀ (u : ℤˣ) (p : (𝓞 K)[X]), u • p = p ∨ u • p = -p := fun u p => by
     rcases Int.units_eq_one_or u with rfl | rfl <;> simp
   rw [Matrix.det_apply]
@@ -53,18 +53,18 @@ private theorem det_degree_and_height_bounds {n : ℕ} (M : Matrix (Fin n) (Fin 
     · exact hp
     · rwa [natDegree_neg]
   · rw [map_sum]
-    refine (Finset.le_sum_of_subadditive bivariateHouseNorm bivariate_house_norm_zero2.le bivariate_house_norm_add_le _ _).trans ?_
-    calc ∑ σ : Equiv.Perm (Fin n), bivariateHouseNorm (C (Equiv.Perm.sign σ • ∏ i, M (σ i) i))
+    refine (Finset.le_sum_of_subadditive houseSum house_sum_zero.le house_sum_add_le _ _).trans ?_
+    calc ∑ σ : Equiv.Perm (Fin n), houseSum (C (Equiv.Perm.sign σ • ∏ i, M (σ i) i))
         ≤ ∑ _σ : Equiv.Perm (Fin n), H ^ n := Finset.sum_le_sum fun σ _ => by
-          have hp : bivariateHouseNorm (C (∏ i, M (σ i) i)) ≤ H ^ n :=
-            (house_norm_C_prod_le _ _).trans ((Finset.prod_le_prod₀ (fun i _ => bivariate_house_norm_nonneg _)
+          have hp : houseSum (C (∏ i, M (σ i) i)) ≤ H ^ n :=
+            (house_sum_C_prod_le _ _).trans ((Finset.prod_le_prod₀ (fun i _ => house_sum_nonneg _)
               fun i _ => hh (σ i) i).trans (by simp))
           rcases hUnitSmul (Equiv.Perm.sign σ) (∏ i, M (σ i) i) with h | h <;> rw [h]
           · exact hp
           · rwa [map_neg, house_sum_neg]
       _ = (Nat.factorial n : ℝ) * H ^ n := by simp [Fintype.card_perm]
 
-private theorem factorial_power_le_cubic_exp (δ n : ℕ) (Λ : ℝ) (hδ : 1 ≤ δ) (hΛ : 0 ≤ Λ) (hn : n ≤ 2 * δ) :
+private theorem factorial_mul_pow_le_exp2 (δ n : ℕ) (Λ : ℝ) (hδ : 1 ≤ δ) (hΛ : 0 ≤ Λ) (hn : n ≤ 2 * δ) :
     (Nat.factorial n : ℝ) * ((δ : ℝ) * ((δ : ℝ) ^ 2 + 1) ^ 2 * Real.exp Λ) ^ n ≤
       Real.exp ((δ + 2) ^ 3 * (Λ + 1)) := by
   have hOneLeDeltaReal : (1 : ℝ) ≤ δ := by exact_mod_cast hδ
@@ -107,16 +107,16 @@ private theorem factorial_power_le_cubic_exp (δ n : ℕ) (Λ : ℝ) (hδ : 1 �
       push_cast
       nlinarith [mul_le_mul_of_nonneg_left hTwoDeltaLe hΛ]
 
-private theorem sized_of_coeff_house_norm_le {P : (𝓞 K)[X][X]} {n : ℕ} {Λ : ℝ} (hΛ : 0 ≤ Λ) (hdeg : P.natDegree ≤ n)
-    (h : ∀ i, (P.coeff i).natDegree ≤ n ∧ bivariateHouseNorm (C (P.coeff i)) ≤ Real.exp Λ) : Sized2 P n Λ := by
+private theorem sized_of_coeff_house_sum_le {P : (𝓞 K)[X][X]} {n : ℕ} {Λ : ℝ} (hΛ : 0 ≤ Λ) (hdeg : P.natDegree ≤ n)
+    (h : ∀ i, (P.coeff i).natDegree ≤ n ∧ houseSum (C (P.coeff i)) ≤ Real.exp Λ) : Sized2 P n Λ := by
   refine ⟨hdeg, fun i => ⟨(h i).1, fun j => ?_⟩⟩
   rw [Real.log_le_iff_le_exp (lt_of_lt_of_le zero_lt_one (le_max_left _ _))]
   refine max_le (Real.one_le_exp hΛ) ?_
-  have := house_coeff_le_bivariate_house_norm (C (P.coeff i)) 0 j
+  have := house_coeff_coeff_le_house_sum (C (P.coeff i)) 0 j
   rw [coeff_C_zero] at this
   exact this.trans (h i).2
 
-theorem exists_bounded_derivative_bezout (g : (𝓞 K)[X][X]) (δ : ℕ) (Λ : ℝ) (hΛ : 0 ≤ Λ) (hgMonic : g.Monic)
+theorem exists_sized_derivative_bezout_relation (g : (𝓞 K)[X][X]) (δ : ℕ) (Λ : ℝ) (hΛ : 0 ≤ Λ) (hgMonic : g.Monic)
     (hN : 1 ≤ g.natDegree) (hDegreeLeDelta : g.natDegree ≤ δ) (hw : ∀ i, (g.coeff i).natDegree ≤ δ * (g.natDegree - i))
     (hsize : ∀ i j, Real.log (max 1 (house (((g.coeff i).coeff j : 𝓞 K) : K))) ≤ Λ)
     (hsep : ∃ (L : Type) (_ : Field L) (φ : (𝓞 K)[X] →+* L), Function.Injective φ ∧ (g.map φ).Separable) :
@@ -146,25 +146,25 @@ theorem exists_bounded_derivative_bezout (g : (𝓞 K)[X][X]) (δ : ℕ) (Λ : �
   have hA1 : 1 ≤ A := one_le_mul_of_one_le_of_one_le
     (one_le_mul_of_one_le_of_one_le hOneLeDeltaReal (one_le_pow₀ (by nlinarith))) (Real.one_le_exp hΛ)
   have hANonneg : 0 ≤ A := zero_le_one.trans hA1
-  have hgs : bivariateHouseNorm g ≤ ((δ : ℝ) ^ 2 + 1) ^ 2 * Real.exp Λ := by
-    have := bivariate_house_norm_le_of_sized (P := g) (n := δ ^ 2) (Λ := Λ)
+  have hgs : houseSum g ≤ ((δ : ℝ) ^ 2 + 1) ^ 2 * Real.exp Λ := by
+    have := house_sum_le_of_sized (P := g) (n := δ ^ 2) (Λ := Λ)
       ⟨hDegreeLeDelta.trans (Nat.le_self_pow two_ne_zero δ), fun i => ⟨hcd i, fun j => hsize i j⟩⟩
     push_cast at this
     exact this
-  have hgA : bivariateHouseNorm g ≤ A := by
+  have hgA : houseSum g ≤ A := by
     rw [hA, mul_assoc]; nlinarith [mul_le_mul_of_nonneg_right hOneLeDeltaReal hQ]
-  have hDerivBound : bivariateHouseNorm (derivative g) ≤ A := by
-    refine (bivariate_house_norm_derivative_le g).trans ?_
+  have hDerivBound : houseSum (derivative g) ≤ A := by
+    refine (house_sum_derivative_le g).trans ?_
     rw [hA, mul_assoc]
-    exact mul_le_mul (by exact_mod_cast hDegreeLeDelta) hgs (bivariate_house_norm_nonneg g) (by positivity)
+    exact mul_le_mul (by exact_mod_cast hDegreeLeDelta) hgs (house_sum_nonneg g) (by positivity)
   set S := sylvester g (derivative g) N (N - 1) with hS
-  have hZeroEntry : ((0 : (𝓞 K)[X])).natDegree ≤ δ ^ 2 ∧ bivariateHouseNorm (C (0 : (𝓞 K)[X])) ≤ A := by
-    simp [bivariate_house_norm_zero2, hANonneg]
-  have hG : ∀ k, (g.coeff k).natDegree ≤ δ ^ 2 ∧ bivariateHouseNorm (C (g.coeff k)) ≤ A := fun k =>
-    ⟨hcd k, (house_norm_C_coeff_le _ _).trans hgA⟩
-  have hG' : ∀ k, ((derivative g).coeff k).natDegree ≤ δ ^ 2 ∧ bivariateHouseNorm (C ((derivative g).coeff k)) ≤ A :=
-    fun k => ⟨hCoeffDeg k, (house_norm_C_coeff_le _ _).trans hDerivBound⟩
-  have hSEntryBounds : ∀ i j, (S i j).natDegree ≤ δ ^ 2 ∧ bivariateHouseNorm (C (S i j)) ≤ A := by
+  have hZeroEntry : ((0 : (𝓞 K)[X])).natDegree ≤ δ ^ 2 ∧ houseSum (C (0 : (𝓞 K)[X])) ≤ A := by
+    simp [house_sum_zero, hANonneg]
+  have hG : ∀ k, (g.coeff k).natDegree ≤ δ ^ 2 ∧ houseSum (C (g.coeff k)) ≤ A := fun k =>
+    ⟨hcd k, (house_sum_C_coeff_le _ _).trans hgA⟩
+  have hG' : ∀ k, ((derivative g).coeff k).natDegree ≤ δ ^ 2 ∧ houseSum (C ((derivative g).coeff k)) ≤ A :=
+    fun k => ⟨hCoeffDeg k, (house_sum_C_coeff_le _ _).trans hDerivBound⟩
+  have hSEntryBounds : ∀ i j, (S i j).natDegree ≤ δ ^ 2 ∧ houseSum (C (S i j)) ≤ A := by
     intro i j
     refine Fin.addCases (fun j => ?_) (fun j => ?_) j
     · simp only [hS, sylvester, Matrix.of_apply, Fin.addCases_left]
@@ -175,7 +175,7 @@ theorem exists_bounded_derivative_bezout (g : (𝓞 K)[X][X]) (δ : ℕ) (Λ : �
       exacts [hG _, hZeroEntry]
   have hUpdateBounds : ∀ (i j : Fin (N + (N - 1))) a b,
       ((S.updateRow j (Pi.single i 1)) a b).natDegree ≤ δ ^ 2 ∧
-        bivariateHouseNorm (C ((S.updateRow j (Pi.single i 1)) a b)) ≤ A := by
+        houseSum (C ((S.updateRow j (Pi.single i 1)) a b)) ≤ A := by
     intro i j a b
     rw [Matrix.updateRow_apply]
     split_ifs
@@ -185,15 +185,15 @@ theorem exists_bounded_derivative_bezout (g : (𝓞 K)[X][X]) (δ : ℕ) (Λ : �
       · exact hZeroEntry
     · exact hSEntryBounds a b
   have hadj : ∀ i j, (S.adjugate i j).natDegree ≤ 2 * δ ^ 3 ∧
-      bivariateHouseNorm (C (S.adjugate i j)) ≤ Real.exp (((δ : ℝ) + 2) ^ 3 * (Λ + 1)) := by
+      houseSum (C (S.adjugate i j)) ≤ Real.exp (((δ : ℝ) + 2) ^ 3 * (Λ + 1)) := by
     intro i j
     rw [Matrix.adjugate_apply]
-    obtain ⟨h1, h2⟩ := det_degree_and_height_bounds (S.updateRow j (Pi.single i 1)) (δ ^ 2) A
+    obtain ⟨h1, h2⟩ := det_nat_degree_and_house_sum_le (S.updateRow j (Pi.single i 1)) (δ ^ 2) A
       (fun a b => (hUpdateBounds i j a b).1) (fun a b => (hUpdateBounds i j a b).2)
-    exact ⟨h1.trans hnd, h2.trans (factorial_power_le_cubic_exp δ _ Λ hδ hΛ hn)⟩
+    exact ⟨h1.trans hnd, h2.trans (factorial_mul_pow_le_exp2 δ _ Λ hδ hΛ hn)⟩
   set Δ := resultant g (derivative g) N (N - 1) with hΔ
   have hDeltaDet : Δ = S.det := rfl
-  obtain ⟨hDeltaDeg, hFormAux⟩ := det_degree_and_height_bounds S (δ ^ 2) A (fun i j => (hSEntryBounds i j).1) (fun i j => (hSEntryBounds i j).2)
+  obtain ⟨hDeltaDeg, hFormAux⟩ := det_nat_degree_and_house_sum_le S (δ ^ 2) A (fun i j => (hSEntryBounds i j).1) (fun i j => (hSEntryBounds i j).2)
   rw [← hDeltaDet] at hDeltaDeg hFormAux
   have hpos : 0 < N + (N - 1) := by omega
   have hmem : (1 : (𝓞 K)[X][X]) ∈ degreeLT (𝓞 K)[X] (N + (N - 1)) := by
@@ -241,18 +241,18 @@ theorem exists_bounded_derivative_bezout (g : (𝓞 K)[X][X]) (δ : ℕ) (Λ : �
     have hResultant : φ Δ = resultant (g.map φ) (derivative (g.map φ)) := by
       rw [hΔ, ← resultant_map_map, ← hDerivMap, hk, hres, hc, one_pow, one_mul, hfN]
     exact resultant_ne_zero _ _ hsep (by rw [← hResultant, h0, map_zero])
-  · refine sized_of_coeff_house_norm_le hNonnegProd ((natDegree_le_iff_coeff_eq_zero).mpr fun k hk => hCoeffZero k (by omega))
+  · refine sized_of_coeff_house_sum_le hNonnegProd ((natDegree_le_iff_coeff_eq_zero).mpr fun k hk => hCoeffZero k (by omega))
       fun k => ?_
     by_cases hk : k < N
     · obtain ⟨i, hi⟩ := hCoeffAdj k hk
       rw [hi]
       exact hadj _ _
     · rw [hCoeffZero k (not_lt.mp hk)]
-      exact ⟨by simp, by simpa [bivariate_house_norm_zero2] using (Real.exp_pos _).le⟩
-  · refine sized_of_coeff_house_norm_le hNonnegProd (by rw [natDegree_C]; exact Nat.zero_le _) fun k => ?_
+      exact ⟨by simp, by simpa [house_sum_zero] using (Real.exp_pos _).le⟩
+  · refine sized_of_coeff_house_sum_le hNonnegProd (by rw [natDegree_C]; exact Nat.zero_le _) fun k => ?_
     rw [coeff_C]
     split_ifs
-    · exact ⟨hDeltaDeg.trans hnd, hFormAux.trans (factorial_power_le_cubic_exp δ _ Λ hδ hΛ hn)⟩
-    · exact ⟨by simp, by simpa [bivariate_house_norm_zero2] using (Real.exp_pos _).le⟩
+    · exact ⟨hDeltaDeg.trans hnd, hFormAux.trans (factorial_mul_pow_le_exp2 δ _ Λ hδ hΛ hn)⟩
+    · exact ⟨by simp, by simpa [house_sum_zero] using (Real.exp_pos _).le⟩
 
 end ArithmeticCore.PlaneModel2

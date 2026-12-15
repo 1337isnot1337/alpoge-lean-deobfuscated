@@ -8,13 +8,13 @@ section
 
 namespace ArithBounds.SubspaceTheorem2
 open ArithmeticCore ArithmeticCore.Roth2.Subspace2
-def kappaBound3 (growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ) (exponentFn : ℕ → ℕ) :
+def assembledSubspaceThreshold (growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ) (exponentFn : ℕ → ℕ) :
     ℕ → ℕ → ℕ → ℕ → ℕ :=
-  importedKappa38 (importedKappa37 growthFn C₃ degreeBound9) C₃ C₇ Cₛ exponentFn
+  exceptionalSubspaceThreshold (importedKappa37 growthFn C₃ degreeBound9) C₃ C₇ Cₛ exponentFn
 
 def totalBound2 (growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ) (exponentFn shiftFn : ℕ → ℕ) :
     ℕ → ℕ → ℕ → ℕ → ℕ :=
-  rationalSubspaceConstant (kappaBound3 growthFn C₃ degreeBound9 C₇ Cₛ exponentFn) shiftFn
+  rationalSubspaceConstant (assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn) shiftFn
 
 theorem kappaBound_holds {growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ} {exponentFn : ℕ → ℕ}
     (hH : OrthogonalHeightBoundWith growthFn) (hWitness22 : GapBoundFromIngredients) (hClosure15 : SubspaceTheoremFromIngredients) (h₁ :
@@ -23,7 +23,7 @@ theorem kappaBound_holds {growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
         UltrametricDetBound)
     (hControl9 : WedgeOrthogonalComplementBasis) (h₇ : LargeGapForcesRigidWedge C₇) (hNorm6 : RigidSubspaceHeightBound2) (hN :
         OrthogonalVectorSmallHeight) (hS : IntegralRowScalingExists Cₛ)
-    (hP : IntegralRescalingWithNormBounds exponentFn) : SubspaceGapWith (kappaBound3 growthFn C₃ degreeBound9 C₇ Cₛ exponentFn) :=
+    (hP : IntegralRescalingWithNormBounds exponentFn) : SubspaceGapWith (assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn) :=
   hClosure15 _ C₃ C₇ Cₛ exponentFn h₁ h₃ h₇ hNorm6 hN hS hP (hWitness22 growthFn C₃ degreeBound9 hH h₃ h₄ hCB hCover19 hSaturated3 hControl9)
 
 theorem totalBound_holds {growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ} {C₃ degreeBound9 C₇ Cₛ : ℕ → ℕ → ℕ → ℕ} {exponentFn shiftFn : ℕ → ℕ}

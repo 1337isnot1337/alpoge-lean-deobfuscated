@@ -140,7 +140,7 @@ theorem wedge_height_bound_reduction : WedgeHeightBoundReduction := by
   set sumLogLam := ∑ i, Real.log (lam i) with hSumIdentity2
   have hMk := hM n R d K hd L h₁ hL hh₁ T fI fF hFApplied a b x lam hAntitone7
   rw [Real.log_prod (s := Finset.univ) (f := lam) (fun i _ => (hLamPos i).ne')] at hMk
-  have hSumLogBound : (d : ℝ) * sumLogLam + placeWeightSum (Scheme2.ofPlacewiseRows L T fI fF) a b ≤ C₃ n R d * discriminantHeight K h₁ :=
+  have hSumLogBound : (d : ℝ) * sumLogLam + placeWeightSum (LocalFormMatrices.ofPlacewiseRows L T fI fF) a b ≤ C₃ n R d * discriminantHeight K h₁ :=
     (abs_le.mp hMk).2
   have hSumLogLamLe : sumLogLam ≤ R * h + S₀ + C₃ n R d * discriminantHeight K h₁ := by
     have h2 : (C₃ n R d : ℝ) * discriminantHeight K h₁ ≤ d * (C₃ n R d * discriminantHeight K h₁) :=
@@ -411,7 +411,7 @@ theorem wedge_height_bound_reduction : WedgeHeightBoundReduction := by
     have hsum := Finset.sum_le_sum fun w (_ : w ∈ Finset.univ) => hC w
     rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.mul_sum, hSumMultEqD] at hsum
     linarith [hsum]
-  have hDiffEq : placeWeightSum (Scheme2.ofPlacewiseRows L T fI fF) a b = (∑ w, (w.mult : ℝ) * ∑ r, b w r) -
+  have hDiffEq : placeWeightSum (LocalFormMatrices.ofPlacewiseRows L T fI fF) a b = (∑ w, (w.mult : ℝ) * ∑ r, b w r) -
       ∑ v ∈ T, ∑ i, (a v i : ℝ) * Real.log (placeNorm2 v) := rfl
   have hChooseTermLe : (n.choose (n - k) : ℝ) * (Real.log ((n - k).factorial) +
       ((n - k : ℕ) : ℝ) * (cExp n R d * discriminantHeight K h₁)) ≤ n.factorial * (1 + cExp n R d * discriminantHeight K h₁) := by
