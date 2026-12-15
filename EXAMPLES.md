@@ -73,6 +73,7 @@ Use the name in the first column in place of `Doubling`.
 | `SzpiroRationals` | [How does rational abc bound the invariants of a minimal Weierstrass equation?](SzpiroRationals/README.md#use-the-published-abc-proof) |
 | `Notes/DominantTermLowerBound` | [Why does the dominant-term lower bound use the generated field?](Notes/DominantTermLowerBound/README.md) |
 | `Notes/ProjectiveTriples` | [How can a matrix send three projective points to three prescribed targets?](Notes/ProjectiveTriples/README.md) |
+| `Notes/FiniteIntegralFibres` | [How can a finite integral fibre be separated by one element?](Notes/FiniteIntegralFibres/README.md) |
 | `Notes/UnitDerivatives` | [Why is the logarithmic derivative bounded by one?](Notes/UnitDerivatives/README.md) |
 | `Notes/LagrangeCoefficients` | [How can samples pick out a single coefficient?](Notes/LagrangeCoefficients/README.md) |
 | `Notes/PrimeFactorization` | [Why does a sum over all primes recover a logarithm?](Notes/PrimeFactorization/README.md) |
