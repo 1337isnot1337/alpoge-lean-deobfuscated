@@ -1,7 +1,33 @@
 /- Reading edition
-Proves basic facts about endomorphisms commuting with a complex structure under a
-polarization, including positivity of Rosati traces, trace symmetry, closure properties,
-and rigidity of isometries congruent to identity modulo at least three.
+P.M10297 · When is an isometry that is the identity modulo n equal to the identity?
+
+Let j be a real square matrix. An integer matrix E is a polarization form for j of exponent k if
+Eᵀ = −E, jᵀE is positive definite, and E' E = k · 1 for some integer matrix E' (P.M01729).
+The ring End(j), called endomorphismRing j, consists of the integer matrices that commute with j.
+
+1. A positive form on End(j). Let k ≠ 0 and E' E = k · 1, and put B(a, b) = trace(E' aᵀ E b). This
+   is symmetric because E and E' are both alternating (source lines 111–124). If a in End(j) is
+   not 0, then B(a, a) > 0 (lines 126–142). Indeed, with P = jᵀE we have E' = k P⁻¹ jᵀ, and a
+   commutes with j, so B(a, a) = k · trace(P⁻¹ aᵀ P a). Write P⁻¹ = UᵀU with U invertible. The
+   trace is then the sum of the values of P at the columns of a Uᵀ, and one column is not 0
+   (lines 48–64).
+2. The congruence (lines 75–100). Let B be a symmetric positive definite integer-valued form on
+   a commutative group M, and T an additive map with B(T x, T y) = B(x, y). Suppose n ≥ 3 and
+   that for every x some y satisfies T x = x + n y. Then T x = x for all x. The proof is by
+   induction on B(x, x). Since T preserves B(x, x), we get 2n B(x, y) + n² B(y, y) = 0. Then
+   0 ≤ B(2x + n y, 2x + n y) = 4 B(x, x) − n² B(y, y). If y ≠ 0, then n ≥ 3 gives
+   9 B(y, y) ≤ 4 B(x, x), so B(y, y) < B(x, x) and T y = y by induction. Now B(T x, T y) = B(x, y)
+   becomes n B(y, y) = 0, a contradiction. For n = 2 the map T x = −x = x + 2(−x) satisfies the
+   other conditions.
+3. Both together (lines 144–171). Let k ≠ 0 and n ≥ 3. If c in End(j) satisfies cᵀ E c = E and
+   c ≡ 1 modulo n, then c = 1. Here M = End(j) and T is left multiplication by c. The matrix
+   (c − 1)/n is integral and commutes with j, so it lies in End(j) (lines 70–73 and 153–162).
+
+Two smaller facts are used later. If E and F are polarization forms for j, a is in End(j) and the
+integer matrix b satisfies E b = aᵀ F, then b is in End(j) (lines 102–109). Divisibility between
+integers can be checked in the product of all rings ℤ/N (lines 9–18).
+
+P.M39478 applies step 2 to ring automorphisms of End(j).
 -/
 
 import P.Periods.A.AdelicGaloisPolarizationStatements

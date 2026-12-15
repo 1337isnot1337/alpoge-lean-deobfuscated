@@ -1,6 +1,28 @@
 /- Reading edition
-Derives a reverse comparison between positive forms from an upper comparison using a
-determinant lower bound and a dimension bound.
+P.M30911 · Why does an upper bound for one polarization form also give a lower bound?
+
+E is a polarization form for j of exponent k ≠ 0 (P.M10297), of size at most t. E₁ is an integer
+matrix with jᵀE₁ positive definite. If jᵀ(H E − E₁) is positive semidefinite for a natural number
+H, then so is
+  jᵀ (k (kH + 1)^t E₁ − E).
+This is the last theorem (source lines 36–82).
+
+1. Eigenvalues (lines 9–34). Let A be a positive definite real matrix of size at most t with
+   det A ≥ 1, and let c ≥ 1 be such that c · 1 − A is positive semidefinite. All eigenvalues are
+   at most c and their product is at least 1. So each eigenvalue λ satisfies c^t λ ≥ 1, and
+   c^t A − 1 is positive semidefinite. For example, a 2 × 2 matrix with c = 4 has eigenvalues at
+   least 1/4.
+2. The determinant (lines 51–59). Choose an integer matrix E' with E' E = k · 1. If n is the size,
+   this gives k^n det(jᵀE₁) = det(E' E₁) · det(jᵀE). The number det(E' E₁) is an integer, and it
+   is positive because the other determinants are. So it is at least 1, and
+   k^n det(jᵀE₁) ≥ det(jᵀE).
+3. The comparison (lines 70–82). Write jᵀE = UᵀU with U invertible, and apply step 1 to
+   A = k (U⁻¹)ᵀ (jᵀE₁) U⁻¹ and c = kH + 1. By step 2 its determinant is at least 1. The
+   hypothesis gives A ≤ kH ≤ c as quadratic forms, and the added 1 ensures c ≥ 1. Multiplying
+   c^t A − 1 by Uᵀ and U gives the claim.
+
+Positive definiteness alone gives no such bound. The integrality of E₁ enters in step 2, where a
+positive integer is at least 1. P.M68889 uses this to bound both forms by multiples of each other.
 -/
 
 import P.Periods.A.AdelicGaloisPolarizationStatements
@@ -39,7 +61,7 @@ private theorem pow_smul_sub_one_posSemidef {A : Matrix κ κ ℝ} (hA : A.PosDe
   exact (PosSemidef.diagonal fun i => sub_nonneg.2 (low i)).mul_mul_conjTranspose_same _
 
 open scoped MatrixOrder in
-theorem IsPolarizationForm.list_reverse2 {j : Matrix κ κ ℝ} {E E₁ : Matrix κ κ ℤ} {k H t : ℕ} (hE : IsPolarizationForm j E k)
+theorem IsPolarizationForm.reverse_comparison {j : Matrix κ κ ℝ} {E E₁ : Matrix κ κ ℤ} {k H t : ℕ} (hE : IsPolarizationForm j E k)
     (k₀ : k ≠ 0) (h₁ : (jᵀ * E₁.map ((↑) : ℤ → ℝ)).PosDef) (h : (jᵀ * (H • E - E₁).map ((↑) : ℤ → ℝ)).PosSemidef)
     (ht : Fintype.card κ ≤ t) : (jᵀ * ((k * (k * H + 1) ^ t) • E₁ - E).map ((↑) : ℤ → ℝ)).PosSemidef := by
   obtain ⟨E', hExpEq⟩ := hE.exponent

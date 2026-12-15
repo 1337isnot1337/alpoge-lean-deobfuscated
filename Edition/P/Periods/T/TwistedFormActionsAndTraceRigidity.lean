@@ -1,6 +1,39 @@
 /- Reading edition
-Defines a twisted group action on matrices and proves that trace and adjoint preserving
-ring automorphisms congruent to the identity modulo 16 are trivial.
+P.M39478 · How is an infinite group acting on polarization forms replaced by a finite one?
+
+A group G acts through matrices ρ(s) and numbers χ(s) over the product of all rings ℤ/N. In the
+applications these come from a Galois group. An integer matrix E is sent by s to
+χ(s) (ρ(s)⁻¹)ᵀ E ρ(s)⁻¹ (source lines 11–29), and E' is this matrix exactly when
+ρ(s)ᵀ E' ρ(s) = χ(s) E (lines 33–38). Let j be a real matrix and suppose that for all s and all a
+in End(j) (P.M10297) the matrix ρ(s) a ρ(s)⁻¹ again comes from an element of End(j).
+
+1. The action on End(j) (lines 45–65). This element is unique, because an integer matrix is
+   determined by its residues. So s ↦ α s, with α s (a) = ρ(s) a ρ(s)⁻¹, is a homomorphism from G
+   to the ring automorphisms of End(j).
+2. The exponent is kept (lines 72–90). Let E be a polarization form of exponent k. Let E' be an
+   alternating integer matrix with jᵀE' positive definite and ρ(s)ᵀ E' ρ(s) = χ(s) E. Over the
+   product of the rings ℤ/N there is X with X E' = k · 1. Hence k · adj(E') = det(E') X, so
+   det(E') divides every entry of k · adj(E') there, and then also in ℤ. The quotient Y is an
+   integer matrix with Y E' = k · 1.
+3. Why 16 is enough (lines 101–128). Let E have exponent k ≠ 0. Let β be a ring automorphism of
+   End(j) that preserves traces, keeps every relation E b = aᵀ E between elements of End(j), and
+   satisfies β(a) ≡ a modulo 16 for all a. Then β preserves the positive form of P.M10297, and
+   step 2 there gives β = 1. That step needs a modulus of at least 3. The number 16 is the
+   modulus in the hypothesis GaloisPreservesPolarizations (P.M01729).
+4. The reduction (lines 130–175). Let E have exponent t!, and let every additive φ : End(j) → ℤ
+   have some b in End(j) with trace(a b) = t! φ(a) for all a in End(j). Suppose every image of E
+   under G is given by an alternating integer matrix E s with jᵀ(E s) positive definite, and
+   that E is fixed by every s with ρ(s) ≡ 1 and χ(s) ≡ 1 modulo 16. These s form a normal
+   subgroup N. On N the automorphism α s is 1 by step 3, and E s depends only on the class of s
+   modulo N (lines 147–154). For matrices of size at most t, the group G/N has at most (16^t)^t
+   · 16 elements. The finite statement AveragedPolarizationBound then gives y 1, …, y r in
+   End(j) for which
+     Σ_i Σ_s α s (y i)ᵀ · E s · α s (y i),        s in G/N,
+   is a polarization form of bounded exponent. An element of G only permutes the terms with the
+   same i, so the sum is invariant (lines 167–175).
+
+P.M97644 proves AveragedPolarizationBound, which the last theorem takes as its hypothesis.
+P.M67127 uses steps 1 and 3 and compares two forms that are already invariant.
 -/
 
 import P.Periods.P.PolarizedEndomorphismTraceLemmas
@@ -74,7 +107,7 @@ theorem det_ne_zero_of_pos_def_product (h : (jᵀ * E.map ((↑) : ℤ → ℝ))
   rw [det_mul, ← Int.cast_det, e] at this
   simp at this
 
-theorem IsPolarizationForm.quadratic_packing_normal_form (h : IsPolarizationForm j E k) {s : G} (alt : E'ᵀ = -E')
+theorem IsPolarizationForm.of_scalesPolarization (h : IsPolarizationForm j E k) {s : G} (alt : E'ᵀ = -E')
     (pos : (jᵀ * E'.map ((↑) : ℤ → ℝ)).PosDef) (e : ScalesPolarization (ρ s) (χ s) E E') : IsPolarizationForm j E' k := by
   obtain ⟨D, hD⟩ := h.exponent
   let c := (Int.castRingHom ProfiniteIntegers2).mapMatrix (m := κ)
@@ -134,7 +167,7 @@ theorem IsPolarizationForm.aut_eq_one_of_congruent_mod_sixteen (h : IsPolarizati
 
 theorem reduction_via_congruence_rigidity (h : AveragedPolarizationBound) : InvariantPolarizationBound := by
   obtain ⟨H, hH, h⟩ := h
-  refine ⟨fun t => H (t + (16 ^ t) ^ t * 16), by fun_prop, fun κ G _ _ _ j ρ χ E t hκ dual hSpec ⟨conj, keep⟩ lin => ?_⟩
+  refine ⟨fun t => H (t + (16 ^ t) ^ t * 16), by fun_prop, fun κ G _ _ _ j ρ χ E t hκ dual hE ⟨conj, keep⟩ lin => ?_⟩
   obtain ⟨α, hα⟩ := exists_centralizer_conjugation_action lin
   choose F alt pos conj using conj
   have hF s := similitude_iff_twisted_form_action.1 (conj s)
@@ -152,7 +185,7 @@ theorem reduction_via_congruence_rigidity (h : AveragedPolarizationBound) : Inva
   have fix (s) {u} (hu : u ∈ φ.ker) : F (s * u) = F s := ProfiniteIntegers2.map_injective12 (by
     rw [hF, hF, twisted_form_action_mul, ← similitude_iff_twisted_form_action.1 (keep u (ker hu).1 (ker hu).2)])
   have one (u) (hu : u ∈ φ.ker) : α u = 1 :=
-    (hSpec.quadratic_packing_normal_form (alt 1) (pos 1) (conj 1)).aut_eq_one_of_congruent_mod_sixteen t.factorial_ne_zero (trace u)
+    (hE.of_scalesPolarization (alt 1) (pos 1) (conj 1)).aut_eq_one_of_congruent_mod_sixteen t.factorial_ne_zero (trace u)
       (fun a b e => by simpa only [mul_one, ← fix 1 hu, one_mul] using adjoint u 1 1 a b e) fun a => by
         have := congrArg π.mapMatrix (hα u a)
         rw [map_mul, map_mul, (ker hu).1, (ker (inv_mem hu)).1, one_mul, mul_one] at this
@@ -167,7 +200,7 @@ theorem reduction_via_congruence_rigidity (h : AveragedPolarizationBound) : Inva
       rw [Fintype.card_prod, ← Fintype.card_congr of, Fintype.card_fun, Fintype.card_fun, ZMod.card]
       exact Nat.mul_le_mul_right _ ((Nat.pow_le_pow_left (Nat.pow_le_pow_right (by decide) hκ) _).trans
         (Nat.pow_le_pow_right (by positivity) hκ))))) (dual.of_dvd3 d)
-    (by rintro ⟨s⟩; exact (hSpec.quadratic_packing_normal_form (alt s) (pos s) (conj s)).of_dvd3 d) (by rintro ⟨s⟩; exact trace s)
+    (by rintro ⟨s⟩; exact (hE.of_scalesPolarization (alt s) (pos s) (conj s)).of_dvd3 d) (by rintro ⟨s⟩; exact trace s)
     (by rintro ⟨γ⟩ ⟨s⟩ ⟨u⟩; exact adjoint γ s u)
   refine ⟨_, k, fun γ => similitude_iff_twisted_form_action.2 ?_⟩
   change (Int.castRingHom ProfiniteIntegers2).mapMatrix _ = twistedFormAction ρ χ γ ((Int.castRingHom ProfiniteIntegers2).mapMatrix _)

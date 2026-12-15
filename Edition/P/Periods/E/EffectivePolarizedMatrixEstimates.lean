@@ -265,7 +265,7 @@ theorem exists_bounded_equivariant_pol : ∀ (κ G : Type) [Fintype κ] [Decidab
   have fix (s) {u} (hu : u ∈ φ.ker) : F (s * u) = F s := ProfiniteIntegers2.map_injective12 (by
     rw [hF, hF, twisted_form_action_mul, ← similitude_iff_twisted_form_action.1 (keep u (ker hu).1 (ker hu).2)])
   have one (u) (hu : u ∈ φ.ker) : α u = 1 :=
-    (hForm.quadratic_packing_normal_form (alt 1) (pos 1) (conj 1)).aut_eq_one_of_congruent_mod_sixteen t.factorial_ne_zero (trace u)
+    (hForm.of_scalesPolarization (alt 1) (pos 1) (conj 1)).aut_eq_one_of_congruent_mod_sixteen t.factorial_ne_zero (trace u)
       (fun a b e => by simpa only [mul_one, ← fix 1 hu, one_mul] using adjoint u 1 1 a b e) fun a => by
         have := congrArg π.mapMatrix (hα u a)
         rw [map_mul, map_mul, (ker hu).1, (ker (inv_mem hu)).1, one_mul, mul_one] at this
@@ -280,7 +280,7 @@ theorem exists_bounded_equivariant_pol : ∀ (κ G : Type) [Fintype κ] [Decidab
       rw [Fintype.card_prod, ← Fintype.card_congr of, Fintype.card_fun, Fintype.card_fun, ZMod.card]
       exact Nat.mul_le_mul_right _ ((Nat.pow_le_pow_left (Nat.pow_le_pow_right (by decide) hκ) _).trans
         (Nat.pow_le_pow_right (by positivity) hκ))))) (dual.of_dvd3 d)
-    (by rintro ⟨s⟩; exact (hForm.quadratic_packing_normal_form (alt s) (pos s) (conj s)).of_dvd3 d) (by rintro ⟨s⟩; exact trace s)
+    (by rintro ⟨s⟩; exact (hForm.of_scalesPolarization (alt s) (pos s) (conj s)).of_dvd3 d) (by rintro ⟨s⟩; exact trace s)
     (by rintro ⟨γ⟩ ⟨s⟩ ⟨u⟩; exact adjoint γ s u)
   refine ⟨_, k, fun γ => similitude_iff_twisted_form_action.2 ?_⟩
   change (Int.castRingHom ProfiniteIntegers2).mapMatrix _ = twistedFormAction ρ χ γ ((Int.castRingHom ProfiniteIntegers2).mapMatrix _)

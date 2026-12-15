@@ -1,6 +1,33 @@
 /- Reading edition
-Constructs trace duals on fixed endomorphism subrings and derives a computable comparison
-bound for two compatible forms under an equivariant integral unit.
+P.M67127 · How is the unit of P.M49154 made to commute with a group action?
+
+j is a real matrix of size at most t, and E and E' are polarization forms for j of exponent t!.
+Every additive φ : End(j) → ℤ has some b in End(j) with trace(a b) = t! φ(a) for all a in
+End(j). A group G acts as in P.M39478, through matrices ρ(s) and numbers χ(s), and every
+ρ(s) a ρ(s)⁻¹ with a in End(j) comes from End(j) again. Both forms are invariant:
+ρ(s)ᵀ E ρ(s) = χ(s) E, and the same for E'. The theorem (source lines 52–111) gives an invertible
+integer matrix u that commutes with j and with every ρ(s), such that jᵀ (c E − uᵀ E' u) is
+positive semidefinite. The number c = equivariantFormComparisonBound t is a computable
+function of t and does not depend on G.
+
+1. A finite group acts. If ρ(s) ≡ 1 modulo 16, then s acts trivially on End(j) by P.M39478 (lines
+   71–77). So the action on End(j) factors through a quotient Q of G that embeds in the invertible
+   matrices over ℤ/16 of size at most t. Hence |Q| ≤ (16^t)^t (lines 80–83).
+2. The ring R of fixed elements (lines 11–16). An element of End(j) commutes with every ρ(s)
+   exactly when it is fixed by Q.
+3. The trace duality passes to R with factor |Q|² t! (lines 18–43). Let φ : R → ℤ be additive. The
+   sum T(a) = Σ_s s(a) over Q maps End(j) to R. The hypothesis for φ ∘ T gives b in End(j) with
+   trace(a b) = t! φ(T(a)). For a in R we have T(a) = |Q| a, and
+   trace(a s(b)) = trace(s(a b)) = trace(a b) because s(a) = a and s preserves traces. Adding over
+   s gives trace(a T(b)) = |Q| · t! · |Q| φ(a).
+4. R contains the adjoints (lines 86–96). Let a be in R and F b = aᵀ E, where F is E or E'. Then b
+   is in End(j) by P.M10297. Since F, E and a are fixed by s, also F s(b) = aᵀ E = F b. An integer
+   multiple of F⁻¹ is integral, so s(b) = b.
+5. Now P.M49154 applies to R with t' = t + ((16^t)^t)² t! in place of t (line 47). The factor
+   |Q|² t! is a positive number at most t', so it divides t'!. Also t! divides t'!, so all
+   hypotheses hold with t'! (lines 97–105). The unit u lies in R.
+
+P.M68889 applies this to the period lattice of an abelian variety and its Galois action.
 -/
 
 import P.Periods.T.TwistedFormActionsAndTraceRigidity
@@ -61,7 +88,7 @@ theorem exists_equivariant_unit_bounded_form : ∀ (κ G : Type) [Fintype κ] [D
     (∀ s a, IntertwinesComplex j j a → ∃ a', IntertwinesComplex j j a' ∧ IntertwinesGalois (ρ s) (ρ s) a a') →
     ∃ u, IsUnit u ∧ IntertwinesComplex j j u ∧ (∀ s, IntertwinesGalois (ρ s) (ρ s) u u) ∧
       (jᵀ * (equivariantFormComparisonBound t • E - uᵀ * E' * u).map ((↑) : ℤ → ℝ)).PosSemidef := by
-  intro κ G _ _ _ j ρ χ E E' t hκ dual hDualFst hDualSnd conj conj' lin
+  intro κ G _ _ _ j ρ χ E E' t hκ dual hE hE2 conj conj' lin
   obtain ⟨α, hα⟩ := exists_centralizer_conjugation_action lin
   have trace (s a) : (α s a : Matrix κ κ ℤ).trace = (a : Matrix κ κ ℤ).trace := by
     refine sub_eq_zero.1 (zero_dvd_iff.1 (ProfiniteIntegers2.int_dvd_of_coe_dvd (Dvd.intro 0 ?_)))
@@ -76,7 +103,7 @@ theorem exists_equivariant_unit_bounded_form : ∀ (κ G : Type) [Fintype κ] [D
   let φ := (π.mapMatrix.toMonoidHom.comp ρ).toHomUnits
   have ker {s} (hs : s ∈ φ.ker) : π.mapMatrix (ρ s) = 1 := congrArg Units.val hs
   have one (u) (hu : u ∈ φ.ker) : α u = 1 :=
-    hDualFst.aut_eq_one_of_congruent_mod_sixteen t.factorial_ne_zero (trace u) (adjoint conj u) fun a => by
+    hE.aut_eq_one_of_congruent_mod_sixteen t.factorial_ne_zero (trace u) (adjoint conj u) fun a => by
       have := congrArg π.mapMatrix (hα u a)
       rw [map_mul, map_mul, ker hu, ker (inv_mem hu), one_mul, mul_one] at this
       exact this.symm
@@ -91,9 +118,9 @@ theorem exists_equivariant_unit_bounded_form : ∀ (κ G : Type) [Fintype κ] [D
   have closed {F} (hPolarization2 : IsPolarizationForm j F t.factorial) (hF : ∀ s, ScalesPolarization (ρ s) (χ s) F F) :
       ∀ a ∈ fixedEndomorphismSubring β, ∀ b, F * b = aᵀ * E → b ∈ fixedEndomorphismSubring β := fun a ha b e => by
     obtain ⟨ha, fix⟩ := mem_fixedEndomorphismSubring_iff.1 ha
-    refine mem_fixedEndomorphismSubring_iff.2 ⟨hPolarization2.mem_of_adjoint_relation hDualFst ha e, ?_⟩
+    refine mem_fixedEndomorphismSubring_iff.2 ⟨hPolarization2.mem_of_adjoint_relation hE ha e, ?_⟩
     rintro ⟨s⟩
-    have := adjoint hF s ⟨a, ha⟩ ⟨b, hPolarization2.mem_of_adjoint_relation hDualFst ha e⟩ e
+    have := adjoint hF s ⟨a, ha⟩ ⟨b, hPolarization2.mem_of_adjoint_relation hE ha e⟩ e
     rw [show α s ⟨a, ha⟩ = ⟨a, ha⟩ from fix s, ← e] at this
     obtain ⟨D, hD⟩ := hPolarization2.exponent
     have q := congrArg (D * ·) this
@@ -101,7 +128,7 @@ theorem exists_equivariant_unit_bounded_form : ∀ (κ G : Type) [Fintype κ] [D
     exact Subtype.ext (Matrix.ext fun x y => nsmul_right_injective t.factorial_ne_zero (congrFun₂ q x y))
   obtain ⟨u, hu, unit, pos⟩ := exists_unit_with_bounded_pullback κ j (fixedEndomorphismSubring β) E E' _ (hκ.trans le_self_add)
     (fun a ha => (mem_fixedEndomorphismSubring_iff.1 ha).1)
-    (hDualFst.of_dvd3 d) (hDualSnd.of_dvd3 d) (closed hDualFst conj) (closed hDualSnd conj') fun ψ => by
+    (hE.of_dvd3 d) (hE2.of_dvd3 d) (closed hE conj) (closed hE2 conj') fun ψ => by
       obtain ⟨m, hm⟩ : Fintype.card (G ⧸ φ.ker) ^ 2 * t.factorial ∣
           (t + ((16 ^ t) ^ t) ^ 2 * t.factorial).factorial :=
         Nat.dvd_factorial (Nat.mul_pos (pow_pos Fintype.card_pos _) t.factorial_pos)

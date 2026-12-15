@@ -1,6 +1,40 @@
 /- Reading edition
-Uses scaled trace duality and Euclidean lattice embeddings to find an integral matrix unit
-whose pullback of one form is bounded by a computable multiple of another.
+P.M49154 · How can a unit make one polarization form small compared with another?
+
+Let j be a real matrix of size at most t, and let E and E' be polarization forms for j of
+exponent k = t! (P.M10297). R is a subring of End(j) with three properties: if a is in R and the
+integer matrix b satisfies E b = aᵀ E or E' b = aᵀ E, then b is in R; and every additive
+φ : R → ℤ has some b in R with trace(a b) = k φ(a) for all a in R. The theorem (source lines
+121–193) finds u in R, invertible as an integer matrix, such that
+  jᵀ (c E − uᵀ E' u) is positive semidefinite,        c = formComparisonBound2 t.
+The number c is a computable function of t.
+
+Write jᵀE = UᵀU and jᵀE' = U'ᵀU' with U and U' invertible, and put V = U⁻¹. The two forms become
+two embeddings of the same group R in the space of real matrices:
+  ι(a) = k U a V,        ι'(a) = k U' a V.
+
+1. Inner products (lines 68–95). For x, y in R there is an integer matrix b with E b = k yᵀ E',
+   because E has exponent k. Then ⟨ι'(x), ι'(y)⟩ = k trace(x b) is an integer. For an additive φ
+   take b in R with trace(a b) = k φ(a), and y with E' y = k bᵀ E. The element y is in R, and
+   ⟨ι'(x), ι'(y)⟩ = k⁴ φ(x). With E' = E this also covers ι.
+2. Finitely many multiplications. By step 2 of P.M80916 there are at most t² elements x i of R,
+   with ‖ι(x i)‖ ≤ k⁴ · approximationBound(t²), that generate R up to a nonzero factor n (line
+   143). Let the maps be right multiplication by k x i and by y i, where E y i = k (x i)ᵀ E.
+   After the change of basis these two are transposes of each other (lines 147–154). So the list
+   contains the adjoint of each of its maps, and the bound for ‖ι(x i)‖ bounds all of them.
+3. The automorphism (lines 171–185). P.M80916 applies to ι, ι' and these at most 2t² maps. Its
+   parameter is T = intertwinerBound t (line 107), which is at least 2t², k⁴ and the bound in
+   step 2. It gives an additive automorphism v of R that commutes with the maps and satisfies
+   ‖ι'(v(m))‖² ≤ latticeComparisonBound T · ‖ι(m)‖² for all m.
+4. It is a multiplication (lines 99–105 and 186–190). Put u = v(1). Then v(k x i) = u k x i. Every
+   k n m is an integral combination of the k x i, and R has no torsion, so v(m) = u m. Applied to
+   m = v⁻¹(1), this says that u has an inverse in R.
+5. Back to forms. For m = 1 the bound in step 3 says that W = U' u V satisfies
+   ‖W‖² ≤ latticeComparisonBound T · t, since ‖U V‖² is the size of the matrices. For a real
+   vector z, ‖U' u z‖² = ‖W (U z)‖² ≤ ‖W‖² ‖U z‖² (lines 41–66). The left side is the value of
+   uᵀ jᵀE' u at z, and ‖U z‖² is the value of jᵀE. As u commutes with j, this is the claim.
+
+P.M67127 takes for R the endomorphisms fixed by a group.
 -/
 
 import P.Periods.P.PolarizedEndomorphismTraceLemmas
