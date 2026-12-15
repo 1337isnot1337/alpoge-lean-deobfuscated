@@ -10,7 +10,7 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 ![Checked teaching translations](.github/teaching-progress.svg)
 
-The checks cover [Mordell arithmetic](VERIFICATION.md#mordell-arithmetic), [rational abc](VERIFICATION.md#rational-abc-and-local-estimates), [Effective Roth](VERIFICATION.md#effective-roth), [Effective Subspace](VERIFICATION.md#effective-subspace) and [counting number fields](VERIFICATION.md#counting-number-fields). Each checked module has a Lean build, a comparison with the archive, an axiom audit and a review of the explanation. A checked proof can still depend on an explicit hypothesis.
+The checks cover [Mordell arithmetic](VERIFICATION.md#mordell-arithmetic), [rational abc](VERIFICATION.md#rational-abc-and-local-estimates), [Effective Roth](VERIFICATION.md#effective-roth), [Effective Subspace](VERIFICATION.md#effective-subspace), [counting number fields](VERIFICATION.md#counting-number-fields) and [minimal Weierstrass equations](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals). Each checked module has a Lean build, a comparison with the archive, an axiom audit and a review of the explanation. A checked proof can still depend on an explicit hypothesis.
 
 <!-- edition-coverage -->
 **[Proof library drafts](Edition/)** · 100,481 of 100,481 original paths (100.00%) · 44,128 reading modules · 282,394 proposed names
@@ -32,7 +32,9 @@ Coverage measures byte-for-byte source recovery. It includes the 41 unchanged st
 
 **[Effective Mordell for plane curves](MordellPlaneCurves/README.md)** · The [geometric change of model](MordellPlaneCurves.lean#L111-L123) and [arithmetic reduction](MordellPlaneCurves.lean#L148-L155) now give the [plane-curve theorem](MordellPlaneCurves.lean#L161-L164) assuming one [prime-selection estimate with two cutoffs](MordellPlaneCurves/README.md#why-two-cutoffs-matter). The two additional height corollaries use the same assumption.
 
-**[Class groups and number fields](ClassGroupsAndFields.lean)** · A bound for fields unramified outside m gives a bound for [one absolute discriminant](ClassGroupsAndFields/FixedDiscriminant.lean#L23), then a nearly linear bound [after summing over discriminants](ClassGroupsAndFields/NearlyLinear.lean#L33). With the index divisibility law, summing over possible radicals gives a [Malle-type upper bound](ClassGroupsAndFields/MalleUpper.lean#L65-L115). The [ten checked modules](VERIFICATION.md#counting-number-fields) leave the initial field count, divisibility law and torsion bound open.
+**[Class groups and number fields](ClassGroupsAndFields.lean)** · A bound for fields unramified outside m gives a bound for [one absolute discriminant](ClassGroupsAndFields/FixedDiscriminant.lean#L23), then a nearly linear bound [after summing over discriminants](ClassGroupsAndFields/NearlyLinear.lean#L33). With the index divisibility law, summing over possible radicals gives a [Malle-type upper bound](ClassGroupsAndFields/MalleUpper.lean#L65-L115). The [torsion argument](ClassGroupsAndFields/TorsionClasses.lean#L73-L118) counts generators modulo powers. The [twelve checked modules](VERIFICATION.md#counting-number-fields) still use the initial field count, the divisibility law and the power-class bound as inputs.
+
+**[From rational abc to a Szpiro estimate](SzpiroRationals/README.md#use-the-published-abc-proof)** · The [verified abc theorem](Edition/Statements/AbcInequalityRationalsProved.lean) gives a bound on the invariants of a globally minimal integral Weierstrass equation with nonzero discriminant. At the first allowed index, the weighted radical has exponent 42. The conductor comparison remains open in this teaching route.
 
 ## Rational abc progress
 

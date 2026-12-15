@@ -56,6 +56,10 @@ For changes under `Edition/`, [build the affected module](Edition/README.md#lean
 
 Start with a whole source module in the [teaching table](PROGRESS.md#teaching-translations-by-source-module). Check the explanation against the hypotheses and proof, including the private lemmas. Add a short note to [the verification guide](VERIFICATION.md) describing the main step. Only list modules covered by a complete comparison table.
 
+Use the same source label in the teaching table and the review note. Unqualified labels such as `P.M51584` refer to project 11. Include the project for other archives, as in `project-10/P.M86726`. Keep the project and source module in separate columns in the declaration map.
+
+The [Szpiro replay](SzpiroRationals/README.md) illustrates the distinction between a whole module and a supporting excerpt. It compares four complete modules, definitions and four lines of P.M75345. Only the four complete modules get records. Run `python3 scripts/verification.py szpiro-rationals ARCHIVE_DIR` to reproduce that comparison with archive 10.
+
 Run the matching replay, for example `python3 scripts/verification.py mordell-arithmetic ARCHIVE_DIR --record`. This builds the translations, compares their declarations and checks every mapped axiom dependency before writing [the results](data/checked.tsv). Run `python3 scripts/update_progress.py` to mark the reviewed rows, update the counts and redraw the teaching progress bar. Run this command whenever you add a whole-file translation, too. If a checked file changes, review the affected explanations and rerun its replay. A passing source-only check confirms the recorded inputs still match. Lean runs separately.
 
 ## Report what you checked
