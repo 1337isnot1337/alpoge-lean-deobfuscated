@@ -66,3 +66,24 @@ class EvidenceTest(unittest.TestCase):
         (self.root / "VERIFICATION.md").write_text(note * 2)
         with self.assertRaisesRegex(SystemExit, "Repeated review"):
             verification.reviews()
+
+    def test_stale_reviews_are_grouped_by_replay(self):
+        tables = {"first": {"P.M12345": self.mapped, "P.M12346": self.mapped},
+                  "second": {"P.M12347": self.mapped, "P.M12348": self.mapped}}
+        records = [verification.record(suite, module, mapped, "source", "original")
+                   for suite, table in tables.items() for module, mapped in table.items()]
+        notes = {r["module"]: "edited" for r in records}
+        notes["P.M12348"] = "original"
+        sources = {verification.source_key(module): "source" for module in notes}
+        with (patch.object(verification, "SUITES", tables),
+              patch.object(verification, "groups", tables.get),
+              patch.object(verification, "reviews", return_value=notes),
+              patch.object(verification, "rows", return_value=records),
+              self.assertRaises(SystemExit) as error):
+            verification.check_records(sources, notes)
+        first, second = str(error.exception).splitlines()
+        self.assertIn("P.M12345, P.M12346", first)
+        self.assertIn("replay first", first)
+        self.assertIn("P.M12347", second)
+        self.assertIn("replay second", second)
+        self.assertNotIn("P.M12348", second)

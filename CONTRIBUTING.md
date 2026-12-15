@@ -61,9 +61,11 @@ Start with a whole source module in the [teaching table](PROGRESS.md#teaching-tr
 
 Use the same source label in the teaching table and the review note. Unqualified labels such as `P.M51584` refer to project 11. Include the project for other archives, as in `project-10/P.M86726`. Keep the project and source module in separate columns in the declaration map.
 
-The [Szpiro replay](SzpiroRationals/README.md) illustrates the distinction between a whole module and a supporting excerpt. It compares four complete modules, definitions and four lines of P.M75345. Only the four complete modules get records. Run `python3 scripts/verification.py szpiro-rationals ARCHIVE_DIR` to reproduce that comparison with archive 10.
+The [Szpiro replay](SzpiroRationals/README.md#replay-from-the-repository-root) checks ten complete modules and several supporting excerpts. For example, the proof of cubic integrability in `P.M45237` gets a [verification record](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals). The selected lines of `P.M75345` supply intermediate results and get no separate record. Run `python3 scripts/verification.py szpiro-rationals ARCHIVE_DIR` with archive 10 to reproduce the comparison.
 
-Run the matching replay, for example `python3 scripts/verification.py mordell-arithmetic ARCHIVE_DIR --record`. This builds the translations, compares their declarations and checks every mapped axiom dependency before writing [the results](data/checked.tsv). Run `python3 scripts/update_progress.py` to mark the reviewed rows, update the counts and redraw the teaching progress bar. Run this command whenever you add a whole-file translation, too. If a checked file changes, review the affected explanations and rerun its replay. A passing source-only check confirms the recorded inputs still match. Lean runs separately.
+Run the matching replay, for example `python3 scripts/verification.py mordell-arithmetic ARCHIVE_DIR --record`. This builds the translations, compares their declarations and checks every mapped axiom dependency before writing [the results](data/checked.tsv). Run `python3 scripts/update_progress.py` to mark the reviewed rows, update the counts and redraw the teaching progress bar. Run this command whenever you add a whole-file translation, too.
+
+The verification hash depends on the exact text of the review note, including math formatting. If `python3 scripts/check.py` reports stale records, review all the listed modules and rerun each affected suite once with `--record`. A passing source-only check confirms the recorded inputs still match. Lean runs separately.
 
 ## Report what you checked
 
