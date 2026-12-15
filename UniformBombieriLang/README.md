@@ -47,3 +47,5 @@ lake env sh -ec '
 
 The teaching file has only Mathlib imports. The Edition build is only
 for the comparison; it is not a build of the published theorem.
+
+The [pinned Lean 4.34.1 replay](https://github.com/aadrianvv/alpoge-lean-deobfuscated/actions/runs/49504812484) passed the exact type, standard-axiom and proof-dependency checks.
