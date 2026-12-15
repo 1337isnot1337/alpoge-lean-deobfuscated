@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace ArithmeticDeductions
+namespace RelativeAbcProof
 
 theorem relative_form_log_height_eq : @AbcInequalityRelative.AbcStatement.absoluteLogHeight = @_root_.StatementData.ht := rfl
 theorem relative_form_log_radical_eq : @AbcInequalityRelative.AbcStatement.logarithmicRadical = @_root_.StatementData.logarithmicRadical2 := rfl
@@ -21,4 +21,4 @@ theorem target_matches : AbcInequalityRelative.RelativeForm = (_root_.Arithmetic
 
 theorem published_result : AbcInequalityRelative.RelativeForm := Eq.mpr target_matches _root_.ArithmeticCore.FixedDegree2.fixedDegreeProof
 
-end ArithmeticDeductions
+end RelativeAbcProof

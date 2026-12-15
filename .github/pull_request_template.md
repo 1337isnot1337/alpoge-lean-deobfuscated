@@ -4,8 +4,8 @@
 
 ## Source and changes
 
-<!-- Cite the project, module, lines and original declaration. Distinguish renaming from changes to a statement or proof. -->
+<!-- Cite the project, module, lines and original declaration. Link the corresponding Edition file. Keep the original hypotheses and proof steps. -->
 
 ## Checks and remaining hypotheses
 
-<!-- Give the revision, commands and results, or state that the edit is uncompiled. Which assumptions are still open? -->
+<!-- Give the revision, commands and results, or state that the edit is uncompiled. Identify any affected build or entry checks that remain pending. -->

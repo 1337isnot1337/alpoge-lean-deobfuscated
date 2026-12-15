@@ -39,14 +39,14 @@ A statement split across several projects needs every part. Follow a statement l
 | [ErdosSzemeredi](../Guides/ErdosSzemeredi.md) | project-03 | 3,736 / 3,736 | 3,700 / 3,736 | [Read Lean](Statements/ErdosSzemerediProved.lean) |
 | [ExtendedRiemannHypothesis · B](../Guides/ERH.md) | project-zeros | 3,707 / 3,707 | 445 / 3,707 | [Read Lean](Statements/ExtendedRiemannHypothesisProvedB.lean) |
 | [FourTermEquation · A](../Guides/FourTermEquation.md) | project-12 | 3,282 / 3,282 | 3,282 / 3,282 | [Read Lean](Statements/FourTermEquationProvedA.lean) |
-| [FueterPolyaConjecture · A](../Guides/FueterPolyaConjecture.md) | project-07 | 3,800 / 3,800 | 3,789 / 3,800 | [Read Lean](Statements/FueterPolyaConjectureProvedA.lean) |
+| [FueterPolyaConjecture · A](../Guides/FueterPolyaConjecture.md) | project-07 | 3,800 / 3,800 | 3,800 / 3,800 | [Read Lean](Statements/FueterPolyaConjectureProvedA.lean) |
 | [FueterPolyaConjecture · B](../Guides/FueterPolyaConjecture.md) | project-05 | 4,149 / 4,149 | 4,138 / 4,149 | [Read Lean](Statements/FueterPolyaConjectureProvedB.lean) |
 | [FueterPolyaExplicit](../Guides/FueterPolyaExplicit.md) | project-03 | 3,008 / 3,008 | 3,008 / 3,008 | [Read Lean](Statements/FueterPolyaExplicitProved.lean) |
 | [HeightConjecture](../Guides/HeightConjecture.md) | project-03 | 6,211 / 6,211 | 3,743 / 6,211 | [Read Lean](Statements/HeightConjectureProved.lean) |
 | [LangSilvermanConjecture](../Guides/LangSilvermanConjecture.md) | project-01 | 9,943 / 9,943 | 3,872 / 9,943 | [Read Lean](Statements/LangSilvermanConjectureProved.lean) |
 | [MordellPlaneCurves](../Guides/MordellPlaneCurves.md) | project-11 | 2,696 / 2,696 | 2,696 / 2,696 | [Read Lean](Statements/MordellPlaneCurvesProved.lean) |
-| [PolynomialValues · A](../Guides/PolynomialValues.md) | project-07 | 3,800 / 3,800 | 3,788 / 3,800 | [Read Lean](Statements/PolynomialValuesProvedA.lean) |
-| [PolynomialValues · B](../Guides/PolynomialValues.md) | project-07 | 3,818 / 3,818 | 3,792 / 3,818 | [Read Lean](Statements/PolynomialValuesProvedB.lean) |
+| [PolynomialValues · A](../Guides/PolynomialValues.md) | project-07 | 3,800 / 3,800 | 3,800 / 3,800 | [Read Lean](Statements/PolynomialValuesProvedA.lean) |
+| [PolynomialValues · B](../Guides/PolynomialValues.md) | project-07 | 3,818 / 3,818 | 3,818 / 3,818 | [Read Lean](Statements/PolynomialValuesProvedB.lean) |
 | [SerreUniformityQuestion · WA](../Guides/SerreUniformityQuestion.md) | project-06 | 4,255 / 4,255 | 2,889 / 4,255 | [Read Lean](Statements/SerreUniformityQuestionProvedWA.lean) |
 | [SerreUniformityQuestion · WB](../Guides/SerreUniformityQuestion.md) | project-04 | 3,993 / 3,993 | 3,212 / 3,993 | [Read Lean](Statements/SerreUniformityQuestionProvedWB.lean) |
 | [SerreUniformityQuestion · WC](../Guides/SerreUniformityQuestion.md) | project-08 | 3,446 / 3,446 | 3,446 / 3,446 | [Read Lean](Statements/SerreUniformityQuestionProvedWC.lean) |
@@ -62,9 +62,9 @@ A statement split across several projects needs every part. Follow a statement l
 | [SzpiroConjectureSharp · Q](../Guides/SzpiroConjectureSharp.md) | project-10 | 4,074 / 4,074 | 4,074 / 4,074 | [Read Lean](Statements/SzpiroConjectureSharpProvedQ.lean) |
 | [TorsionConjecture](../Guides/TorsionConjecture.md) | project-01 | 6,566 / 6,566 | 3,331 / 6,566 | [Read Lean](Statements/TorsionConjectureProved.lean) |
 | [UniformBombieriLang](../Guides/UniformBombieriLang.md) | project-04 | 6,043 / 6,043 | 4,113 / 6,043 | [Read Lean](Statements/UniformBombieriLangProved.lean) |
-| [UniformMordellCount](../Guides/UniformMordellCount.md) | project-08 | 3,740 / 3,740 | 3,729 / 3,740 | [Read Lean](Statements/UniformMordellCountProved.lean) |
+| [UniformMordellCount](../Guides/UniformMordellCount.md) | project-08 | 3,740 / 3,740 | 3,732 / 3,740 | [Read Lean](Statements/UniformMordellCountProved.lean) |
 | [UniformMordellCountSharp · C](../Guides/UniformMordellCountSharp.md) | project-03 | 4,249 / 4,249 | 4,226 / 4,249 | [Read Lean](Statements/UniformMordellCountSharpProvedC.lean) |
-| [UniformMordellCountSharp · M](../Guides/UniformMordellCountSharp.md) | project-08 | 3,739 / 3,739 | 3,729 / 3,739 | [Read Lean](Statements/UniformMordellCountSharpProvedM.lean) |
+| [UniformMordellCountSharp · M](../Guides/UniformMordellCountSharp.md) | project-08 | 3,739 / 3,739 | 3,732 / 3,739 | [Read Lean](Statements/UniformMordellCountSharpProvedM.lean) |
 | [VojtaConjecture](../Guides/VojtaConjecture.md) | project-06 | 5,087 / 5,087 | 3,712 / 5,087 | [Read Lean](Statements/VojtaConjectureProved.lean) |
 | [ZilberPinkConjecture · C](../Guides/ZilberPinkConjecture.md) | project-zilber-pink | 12,518 / 12,518 | 647 / 12,518 | [Read Lean](Statements/ZilberPinkConjectureProvedC.lean) |
 | [ZilberPinkHeights · C](../Guides/ZilberPinkHeights.md) | project-zilber-pink | 12,525 / 12,525 | 647 / 12,525 | [Read Lean](Statements/ZilberPinkHeightsProvedC.lean) |

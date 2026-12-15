@@ -9,7 +9,7 @@ import Statements.LangSilvermanConjecture
 import P.AdditionalResults.P.PolynomialHeightResultExports
 
 noncomputable section
-namespace LangSilverman2
+namespace LangSilvermanProof
 
 open NumberField
 
@@ -143,5 +143,5 @@ theorem iff : LangSilvermanConjecture.Statement ↔
 theorem published_result : LangSilvermanConjecture.Statement :=
   iff.2 ⟨PolynomialHeightResults.importedLangSilvermanProof, PolynomialHeightResults.importedOverGroundProof, PolynomialHeightResults.importedHeightGapProof⟩
 
-end LangSilverman2
+end LangSilvermanProof
 end

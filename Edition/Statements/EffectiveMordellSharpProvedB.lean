@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace Arithmetic5
+namespace SharpMordellAllDegreesProof
 
 theorem all_degrees_absolute_log_height_eq : @EffectiveMordellSharp.AbcStatement.absoluteLogHeight = @_root_.StatementData.ht := rfl
 theorem plane_model_place_eq : @EffectiveMordellSharp.Arithmetic.PlaneModel.Place = @_root_.ArithmeticCore.PlaneModel2.FunctionFieldPlace := rfl
@@ -25,4 +25,4 @@ theorem target_matches : EffectiveMordellSharp.AllDegrees = (_root_.ArithmeticCo
 
 theorem published_result : EffectiveMordellSharp.AllDegrees := Eq.mpr target_matches (⟨_root_.ArithmeticCore.EffectiveDiophantineBounds.SourceBounds.mordellProof, _root_.ArithmeticCore.EffectiveDiophantineBounds.SourceBounds.siegelProof⟩ : _root_.ArithmeticCore.EffectiveDiophantineBounds.SourceBounds.sourceMordell ∧ _root_.ArithmeticCore.EffectiveDiophantineBounds.SourceBounds.sourceSiegel)
 
-end Arithmetic5
+end SharpMordellAllDegreesProof
