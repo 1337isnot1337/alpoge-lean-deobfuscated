@@ -51,6 +51,48 @@ Set $L=\log|\operatorname{disc} F|$, $R_F=L/d$ and $W=(8+\varepsilon)\log N+2(\l
 4. **Round the coefficient with the correct sign.** In `P.M11458 197–234` the input uses $1/(j+1)$. For $h_A\ge0$, choose $j=J$. For $h_A\le0$, choose $j=0$. In the latter case $h_A\le\varepsilon h_A$ if $\varepsilon\le1$, and otherwise the lower bound gives $h_A\le\varepsilon h_A+\varepsilon\log N$. This explains the extra $\varepsilon\log N$. Avoiding $Z_{\max(G(g),B)}$ eliminates both possible relation exceptions.
 5. **Normalize and forget the data.** `P.M11458 242–285, 301–317` uses monotonicity in $j$ and the size parameter, $d=[F:k][k:\mathbb Q]$, and $1+\log d\le2\log(2d)$. These give the two displayed rows. `P.M11458 287–297` chooses one package and uses the corresponding exceptional sets to prove `VojtaBothDegrees` (`Statements.VojtaConjecture 347–359`). For fixed $r$ the error becomes $R_F+C$. For all degrees it becomes $C\log(2d)^B(1+R_F)$. In each case the proper closed set containing the three supports is chosen before $S$ and the Weil functions. The constant $C$ may depend on them.
 
+### How $S$ and the three moduli enter the Weil comparison and lower bound
+
+`global_height_bound_of_local_bounds` chooses a maximizing chart
+$c(w)$ by `exists_isMaximizingPair2`; `hWeightRelation2` gives the
+coordinate-norm bound required by `HasModulus2` at $c(w)$
+(`P.M95354 106–139`). For $E\in\{K,D,A\}$ with equations $f$, local
+height $l$, `HasModulus2 𝒜 E f l (factorialPNat (G g)) N`, and $P$
+off `E.support2`, `close` gives finite support for the negative
+log norms of $f(c(w))$ and error at most $\log(\texttt{w.bound}\ N)$ at
+each place. `transfer_truncated_sum_bound`, with each summed
+replacement bounded by $B$, is applied with $b(w)=\log(\texttt{w.bound}\ N)$,
+$n(w)=$ `w.logNorm2`, $\varepsilon=1/(j+1)$: places over no $v\in S$
+enter $\min\{l_D(w),n(w)\}$ in the truncated count; places over
+some $v\in S$ form a finite $T$ with $\sum_{w\in T}n(w)\le
+C=2[F:\mathbb Q]\log R$, by `bound_ne_one_of_liesOver` and
+`AtlasMainInequalityReduction.sum_log_bound_le`, using
+`v.norm ((R : ℕ) : k) ≠ 1` for $v\in S$; division by $[F:k]$
+then normalizes the error $4B+C$.
+
+`exists_modulus_for_places` (`P.M11458 95–103`) sets $p(v)=1$ at
+infinity, $p(v)$ the maximal-ideal absolute norm at a finite place,
+and $R=2\prod_{v\in S}p(v)$ in `ℕ+`. It proves
+`v.norm ((R : ℕ) : k) ≠ 1` for $v\in S$ and
+$\log R=\log2+\sum_{v\in S}$ `v.logNorm2`; hence $2\log R$ is the
+second summand $2(\log2+\sum_{v\in S}n_v)$ of $W$.
+
+`exists_calibration` (`P.M11458 165–195`) gets `domainK`,
+`domainD`, `domainA` from `bounded_fundamental_domain_modulus2`
+for $K,D,A$ at `factorialPNat (G g)`, and $M$ from
+`AtlasMainInequalityReduction.local_equation_sum_lower_bound`
+for $A,a,m,\sigma_0$. The common modulus is
+`domainK * (domainD * (domainA * (domainA * (M * M))))`;
+commutations give `HasModulus2` for $K,D,A$ at this $N$. Off the
+exceptional set, $\sigma_0$ is a unit and $P$ is off $A$'s support,
+so that estimate, at $c(w)$ under coordinate control, bounds $x$,
+the summed negative log norm of $a(c(w))$, below by
+$-2[F:\mathbb Q]\log M$, using $1\le m$ when $x\le0$.
+`finite_support_and_finsum_error` at `domainA` compares
+$x$ with the summed $A$ local height; splitting $\log N$ over the
+product and dropping nonnegative $\log$ `domainK`, $\log$ `domainD`
+terms gives $-\log N\le h_A$, used when $\varepsilon>1$ below.
+
 ### Why the sign of $h_A$ decides the choice of $j$
 
 Write $x$ for the normalized $A$-height $h_A$ above. The rounding step
