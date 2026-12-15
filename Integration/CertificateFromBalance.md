@@ -32,21 +32,21 @@ w403962.w233010.w854193.w473868 w286904.w199459 w846084.elim
 
 The first argument is `w439130.w286904.w199459 : w506519` ([P.M29792:21–22](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M29792.lean#L21-L22)), the first projection of `v357201`. The second is `w439130.w846084.elim : w711835` ([P.M85002:32–40](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M85002.lean#L32-L40)), the second projection of its own `v357201`. Both are imported through [P.M95433:8–9](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M95433.lean#L8-L9). The target `w265599` is defined in [P.M41697:110](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M41697.lean#L110) and re-exported into the namespace of `w473868` in [P.M46214:3–9](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M46214.lean#L3-L9). In the reading edition this is `certificate_of_elimination Auxiliary.auxiliary_polynomial Elimination.eliminate` ([Integration/RationalAbc.lean](RationalAbc.lean#L53-L55)).
 
-**Auxiliary polynomial (dimension).** The predicate `w439130.w286904.w506519` (P.M53904:56–59) supplies a nonzero polynomial P on two slots of m+1 Witt coordinates, having exact normalized weight N, slot weights at most N−D−i, and the required vanishing conditions with threshold (e−1)D for each v in Fin 3 and e not divisible by p. The harmonic inequality is a sufficient numerical hypothesis for this construction. The source uses a **weighted** kernel criterion, not an unweighted inequality between the numbers of equations and unknowns. Here are the details.
+**Auxiliary polynomial (dimension).** The predicate `w439130.w286904.w506519` (P.M53904:56–59) supplies a nonzero polynomial $P$ on two slots of $m+1$ Witt coordinates, having exact normalized weight $N$, slot weights at most $N-D-i$, and the required vanishing conditions with threshold $(e-1)D$ for each $v\in\operatorname{Fin}(3)$ and $e$ not divisible by $p$. The harmonic inequality is a sufficient numerical hypothesis for this construction. The source uses a **weighted** kernel criterion, not an unweighted inequality between the numbers of equations and unknowns. Here are the details.
 
 For $\alpha\in\mathbb N^m$, write
 
-$S(\alpha)=\sum_{j=1}^m p^j\alpha_j,\qquad L(\alpha)=\sum_{j=1}^m j p^j\alpha_j,\qquad y=\exp(-1/(Tp^m))\in(0,1).$
+$$S(\alpha)=\sum_{j=1}^m p^j\alpha_j,\qquad L(\alpha)=\sum_{j=1}^m j p^j\alpha_j,\qquad y=\exp(-1/(Tp^m))\in(0,1).$$
 
 The columns (candidate coefficients of exact weight $N$) are indexed by
 
-$A=\{(c,\alpha,\beta):c+S(\alpha)+S(\beta)\le Np^m\}.$
+$$A=\{(c,\alpha,\beta):c+S(\alpha)+S(\beta)\le Np^m\}.$$
 
 The remaining level-zero exponent is $Np^m-c-S(\alpha)-S(\beta)$. There are two types of constraint rows:
 
-$B=\{(c,\alpha,\beta):c+S(\alpha)<(D+i)p^m\},$
+$$B=\{(c,\alpha,\beta):c+S(\alpha)<(D+i)p^m\},$$
 
-$E=\{((k,c),\alpha,\beta):Dp^m+(k+2)(ip^m+c)<S(\alpha)\}.$
+$$E=\{((k,c),\alpha,\beta):Dp^m+(k+2)(ip^m+c)<S(\alpha)\}.$$
 
 There are $q$ copies, one for each change of coordinates. All free indices are nonnegative integers. Each column or row has weight $y^{L(\alpha)+L(\beta)}$. See [P.M82031:7–13](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M82031.lean#L7-L13) and [P.M82031:27–42](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M82031.lean#L27-L42). The constraints are coefficient extractions after the linear change of Witt variables or its composition with a power substitution ([P.M66244:125–143](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M66244.lean#L125-L143)).
 
@@ -68,11 +68,11 @@ The formula defining κ and the derivative budget are fixed before elimination; 
 
 Let $w(I)$ denote the normalized index weight of the Witt derivative $\partial_I$. At depth $m+1$ the coordinate at level $j$ has weight $p^{j-m}$. The lift of a monomial $X^uY^v$ substitutes the $p^m$-th powers of the two level-zero variables, so its total normalized weight is $u+v$. Hence a homogeneous $h$ of ordinary degree $\delta$ lifts to a polynomial of exact weight $\delta$. The Witt derivative is coefficient extraction from the Witt-addition pullback; it is not ordinary repeated differentiation divided by factorials ([WittCoordinates.lean](WittCoordinates.lean#L49-L69), [derivative definition](WittCoordinates.lean#L99-L109)).
 
-For each v∈Fin 3 and 1≤e≤r, the certificate space C imposes the following three requirements:
+For each $v\in\operatorname{Fin}(3)$ and $1\le e\le r$, the certificate space $C$ imposes the following three requirements:
 
-- total weight at most N;
-- each of the two slot weights at most N−D;
-- vanishing threshold at least (e−1)D−(e+m+1)(4m+3).
+- total weight at most $N$;
+- each of the two slot weights at most $N-D$;
+- vanishing threshold at least $(e-1)D-(e+m+1)(4m+3)$.
 
 These are exactly the intersection conditions of [P.M41697:36–38](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M41697.lean#L36-L38) ([Predicates.lean](Predicates.lean#L92-L101)). We claim that every ∂_I P with w(I)≤4m+3 belongs to C. The total and slot weights do not increase on differentiation, and N−D−i≤N−D. For the third condition, 1≤e≤r<p implies p∤e, so the auxiliary polynomial's vanishing hypothesis applies. The derivative estimate gives a threshold at least
 
@@ -82,7 +82,7 @@ The inequality follows from e+m+1≥0. Vanishing subspaces are antitone in the r
 
 ## 4. The span inclusion completing P.M58921:41–50
 
-The elimination specialization has derivative budget 2(2m)+1+2=4m+3. It initially yields **ideal** membership; the exact-weight property of P and lift(h) allows `w202732` to convert this into membership in a bounded derivative-product span. In [P.M58921:43–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M58921.lean#L43-L50), `w952297` supplies exact weight δ for the lift ([P.M58801:56–61](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M58801.lean#L56-L61)), and `w202732` supplies a span of terms (∂_I P)A with w(I)≤4m+3 and A∈W_δ. Thus the bounded multiplier condition is not an additional claim of the elimination theorem alone. Each first factor is in C by §3. Each second factor already meets the multiplier-weight requirement. The submodule C·W_δ contains each product and hence the whole span. Consequently it contains lift_m(h).
+The elimination specialization has derivative budget $2(2m)+1+2=4m+3$. It initially yields **ideal** membership; the exact-weight property of P and lift(h) allows `w202732` to convert this into membership in a bounded derivative-product span. In [P.M58921:43–50](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M58921.lean#L43-L50), `w952297` supplies exact weight δ for the lift ([P.M58801:56–61](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M58801.lean#L56-L61)), and `w202732` supplies a span of terms (∂_I P)A with w(I)≤4m+3 and A∈W_δ. Thus the bounded multiplier condition is not an additional claim of the elimination theorem alone. Each first factor is in C by §3. Each second factor already meets the multiplier-weight requirement. The submodule C·W_δ contains each product and hence the whole span. Consequently it contains lift_m(h).
 
 This is exactly the `Submodule.span_le` and `Submodule.mul_mem_mul` step in [Construction.lean:85–101](Construction.lean#L85-L101), with target `w403962.w233010.w854193.w265599`. The nonzero, homogeneous and degree conditions on h come from elimination, not from the span inclusion. Together they prove `HasCertificate` and therefore `CertificateFromBalance` (conditional on the two upstream existence theorems, which the original project supplies).
 
@@ -129,4 +129,4 @@ The following 18 mirror files were fetched as bytes; each SHA-256 digest and new
 | [P.M63074](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M63074.lean) | 122 | `fcfa3dd113c66403826fce72c90685b591b7388ae0e445133ae3254aaa42ed1a` |
 | [P.M21694](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M21694.lean) | 103 | `55ed6a6ab8e752df4a6152fac0d7c03d671cadf21452abc9f1039806f8d85606` |
 
-The primary requirements of issue #2 are addressed: original call and both argument declarations, the analytic-to-algebraic transition, field, explicit degree bound, and separation of hypotheses and conclusions. This is a documentation-only contribution; no Lean declarations, axioms, or placeholders have changed. Lean compilation and the repository-wide `scripts/check.py` were not run. The translated standalone proof remains conditional; the documentation does not claim a new proof of abc.
+The scope of this note is issue #2: original call and both argument declarations, the analytic-to-algebraic transition, field, explicit degree bound, and separation of hypotheses and conclusions. This is a documentation-only contribution; no Lean declarations, axioms, or placeholders have changed. Lean compilation and the repository-wide `scripts/check.py` were not run. The translated standalone proof remains conditional; the documentation does not claim a new proof of abc.
