@@ -164,7 +164,10 @@ run_cmd do
       ``LocalEstimate.normalize_relative_lower,
       ``LocalEstimate.box_measure_bounds, ``LocalEstimate.uniform_shift_cost,
       ``LocalEstimate.BoxParameters.volume_secondCylinder, ``LocalEstimate.BoxParameters.volume_reflectedCylinder,
-      ``LocalEstimate.exists_flat_boxes,
+      ``LocalEstimate.exists_flat_boxes, ``LocalEstimate.BoxParameters.retained_eq_cylinder,
+      ``LocalEstimate.BoxParameters.IsGood.mass_pos, ``LocalEstimate.BoxParameters.IsGood.cube_le_twice_mass,
+      ``LocalEstimate.BoxParameters.IsGood.cut_error, ``LocalEstimate.BoxParameters.exists_cut_growth_constant,
+      ``LocalEstimate.exists_uniform_boxes,
       ``LocalEstimate.exists_simplex_growth_constant, ``LocalEstimate.scaled_volume_le_latticePoints,
       ``LocalEstimate.latticePoints_le_scaled_volume, ``LocalEstimate.exists_box_with_small_growth,
       ``LocalEstimate.support_translate, ``LocalEstimate.translatedWeightAbove_eq,
@@ -2731,6 +2734,9 @@ def all_weights(directory):
     (`w357961.w560388.w779380.w478944.w179815, `RationalAbcReading.LocalEstimate.BoxParameters.outerTail),
     (`w357961.w560388.w779380.w478944.w040854, `RationalAbcReading.LocalEstimate.BoxParameters.secondCylinder),
     (`w357961.w560388.w779380.w478944.w533395, `RationalAbcReading.LocalEstimate.BoxParameters.reflectedCylinder)"""))
+            parts.append(excerpt("P.M21260", (14, 14), (23, 28)) + "\nend w357961.w560388")
+            parts.append(CHECK_PAIRS.replace("PAIRS", """
+    (`w357961.w560388.w865349, `RationalAbcReading.LocalEstimate.eventually_below_cube)"""))
         if module == "P.M35664":
             # Confine its `open Real` to the original file. The π notation
             # would otherwise mask the linear map named π in P.M62496.

@@ -3536,6 +3536,7 @@ w864268	importedAbelianVariety	alias	project-05	Statements.EffectiveFaltingsCose
 w864968	fromImportedCharts	body	project-05	Statements.EffectiveFaltingsCosetsProved	67	EntryPoints/project-05/EffectiveFaltingsCosets.lean	152
 w864968	fromImportedCharts	body	project-05	Statements.EffectiveFaltingsCosetsProved	75	EntryPoints/project-05/EffectiveFaltingsCosets.lean	162
 w864968	fromImportedCharts	body	project-05	Statements.EffectiveFaltingsCosetsProved	180	EntryPoints/project-05/EffectiveFaltingsCosets.lean	293
+w865349	eventually_below_cube	declaration	project-11	P.M21260	23	RationalAbc/LocalEstimate/UniformBoxes.lean	147
 w865801	importedSzpiroIndex	alias	project-05	Statements.SzpiroConjectureProvedA	20	EntryPoints/project-05/SzpiroConjectureA.lean	26
 w865801	importedSzpiroIndex	body	project-05	Statements.SzpiroConjectureProvedA	20	EntryPoints/project-05/SzpiroConjectureA.lean	53
 w866383	abs_coeff_tripleForm_le_two	body	project-11	P.M94397	89	RationalAbc/WeightedPoint/PolynomialBounds.lean	101
