@@ -4,8 +4,8 @@ import P.Arithmetic.U.UniformityFromHeightEstimates
 /-!
 The proof identifies the public strong uniformity assertion with the imported theorem
 type and transports its proof. For primes above the stated degree-dependent bound, the
-assertion realizes every determinant-one matrix on the elliptic curve’s p-torsion and
-every invertible matrix when the prime is unramified.
+Galois action on the p-torsion of a non-CM elliptic curve realizes every determinant-one
+matrix, and every invertible matrix when the prime is unramified.
 
 Source · project-04 · Statements.SerreUniformityQuestionProvedWB · lines 1–13
 -/

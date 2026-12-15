@@ -25,8 +25,8 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxSynthPendingDepth 3
 
--- The public and imported predicates describe the same torsion points, Galois action
--- and image conditions.
+-- The predicates agree on the full point group over the algebraic closure,
+-- the Galois action and the image conditions.
 theorem SerreLargeImageProof.galoisImageDefinitions_eq_imported :
     @SerreUniformityQuestion.GaloisImages.Points = @importedPoints ∧
     @SerreUniformityQuestion.GaloisImages.arithmeticAction = @importedArithmeticAction ∧

@@ -24,7 +24,7 @@ open FaltingsCosetsBridge renaming
   offCosetsWithIff → offCosetsWithIffImported,
   additionLawsExistIff → additionLawsExistIffImported
 open ArithmeticCore.Effective.LogCotangent2 renaming
-  importedIteratedJumpProperties → iteratedBoundComputabilityResult
+  importedIteratedJumpProperties → iteratedBoundProperties
 open ArithmeticCore.VojtaJumpTower renaming
   importedIteratedJumpAckermannBound → iteratedBoundLeAckermann
 
@@ -56,7 +56,7 @@ theorem offCosetsWithFiveIteratesIffImported : EffectiveFaltings.AbelianSetting.
 -- Establish computability, the height estimate, and the Ackermann upper bound for the
 -- same witness.
 theorem fiveIteratesSatisfyEffectiveFaltingsBounds : EffectiveFaltings.StatementWith (heightBoundOperator^[5] initialHeightBound) :=
-  ⟨(iteratedBoundComputabilityResult 5).1, offCosetsWithFiveIteratesIffImported.mpr importedOffCosetsProof,
+  ⟨(iteratedBoundProperties 5).1, offCosetsWithFiveIteratesIffImported.mpr importedOffCosetsProof,
     -- Specialize the pointwise Ackermann estimate to five iterations.
     fun b => iteratedBoundLeAckermann 5 b⟩
 

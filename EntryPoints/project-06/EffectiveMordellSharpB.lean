@@ -2,7 +2,7 @@ import Statements.EffectiveMordellSharp
 import P.Arithmetic.S.SiegelBoundFromThreeHeightInputs
 
 /-!
-After matching the place, genus and height conventions, pair the Mordell and Siegel results.
+Pair the Mordell and Siegel bounds for all degrees. The public predicate `HasLargeHeight` encodes irreducibility and genus at least two.
 
 Source · project-06 · Statements.EffectiveMordellSharpProvedB · lines 1–23
 -/
@@ -16,7 +16,7 @@ open StatementData renaming
 open ArithmeticCore.PlaneModel2 renaming
   FunctionFieldPlace → sourcePlace,
   Genus2 → sourceGenus,
-  IrreducibleWithGenusAtLeastTwo → sourceHasLargeHeight
+  IrreducibleWithGenusAtLeastTwo → sourceIrreducibleOfGenusAtLeastTwo
 open ArithmeticCore.EffectiveDiophantineBounds renaming
   sourceTypePrime → sourceType'
 
@@ -27,7 +27,7 @@ set_option maxSynthPendingDepth 3
 theorem sourceAbsoluteLogHeight_eq : @EffectiveMordellSharp.AbcStatement.absoluteLogHeight = @sourceAbsoluteLogHeight := rfl
 theorem sourcePlace_eq : @EffectiveMordellSharp.Arithmetic.PlaneModel.Place = @sourcePlace := rfl
 theorem sourceGenus_eq : @EffectiveMordellSharp.Arithmetic.PlaneModel.Genus = @sourceGenus := rfl
-theorem sourceHasLargeHeight_eq : @EffectiveMordellSharp.Arithmetic.PlaneModel.HasLargeHeight = @sourceHasLargeHeight := rfl
+theorem planeModelHypothesis_eq : @EffectiveMordellSharp.Arithmetic.PlaneModel.HasLargeHeight = @sourceIrreducibleOfGenusAtLeastTwo := rfl
 theorem sourceType'_eq : @EffectiveMordellSharp.Arithmetic.IntegralPoints.Type' = @sourceType' := rfl
 theorem sourceFieldTerm_eq : @EffectiveMordellSharp.Arithmetic.IntegralPoints.AllDegrees.fieldTerm = @sourceFieldTerm := rfl
 theorem sourceMordell_eq : @EffectiveMordellSharp.Arithmetic.IntegralPoints.AllDegrees.Mordell = @sourceMordell := rfl
@@ -35,6 +35,6 @@ theorem sourceSiegel_eq : @EffectiveMordellSharp.Arithmetic.IntegralPoints.AllDe
 
 theorem target_eq : EffectiveMordellSharp.AllDegrees = (sourceMordell ∧ sourceSiegel) := rfl
 
-theorem allDegreesMordell : EffectiveMordellSharp.AllDegrees := Eq.mpr target_eq (⟨mordellProof, siegelProof⟩ : sourceMordell ∧ sourceSiegel)
+theorem allDegreesMordellAndSiegel : EffectiveMordellSharp.AllDegrees := Eq.mpr target_eq (⟨mordellProof, siegelProof⟩ : sourceMordell ∧ sourceSiegel)
 
 end ReadingEdition.EffectiveMordellSharpBAdapter

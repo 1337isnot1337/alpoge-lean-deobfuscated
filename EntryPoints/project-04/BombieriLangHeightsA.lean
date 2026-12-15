@@ -149,7 +149,7 @@ theorem logarithmicGeneralWithIff (G : ℕ → ℕ) : BombieriLangHeights.Arithm
   ⟨fun h g M r e B X => h g M r e B (fromImportedSite X),
     fun h g M r e B X => h g M r e B (toImportedSite X)⟩
 
--- The site conversion preserves the witness and its logarithmic height conditions.
+-- The site conversion preserves the witness and the conditions on its site.
 theorem logarithmicSpecialWithIff (G : ℕ → ℕ) : BombieriLangHeights.Arithmetic.LogarithmicHeights.SpecialWith G ↔ importedLogarithmicSpecialWith G :=
   ⟨fun h g M r e B hD F _ _ y hy hB => (h g M r e B hD F y hy hB).elim (fun x => Or.inl x)
       fun hX => hX.elim fun X hX => Or.inr ⟨toImportedSite X, hX⟩,

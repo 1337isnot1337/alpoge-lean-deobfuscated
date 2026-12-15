@@ -2,7 +2,7 @@ import Statements.EffectiveSubspace
 import P.ExplicitBounds.E.ExplicitSubspaceHeightConclusion
 
 /-!
-Check the norms and heights before identifying the public statement with the theorem about frames.
+The public `relativeLogHeight` is a product of local norms. The logarithm and division by the field degree occur in `affineHeight`, the projective log height. The form height also uses a leading coordinate equal to one.
 
 Source · project-11 · Statements.EffectiveSubspaceProved · lines 1–21
 -/
@@ -14,8 +14,8 @@ open ArithBounds.SubspaceTheorem2 renaming
 open ArithmeticCore.Roth2.Subspace2 renaming
   infiniteNorm2 → sourceInfiniteNorm,
   finiteNorm2 → sourceFiniteNorm,
-  relativeMultiplicativeHeight → sourceRelativeLogHeight,
-  absoluteLogProjectiveHeight → sourceAffineHeight,
+  relativeMultiplicativeHeight → sourceRelativeMultiplicativeHeight,
+  absoluteLogProjectiveHeight → sourceProjectiveLogHeight,
   formHeight2 → sourceFormHeight,
   listHeight2 → sourceListHeight,
   lhs → sourceLeftHandSide,
@@ -25,8 +25,8 @@ open ArithmeticCore.Roth2.Subspace2 renaming
 theorem definitions_eq :
     @EffectiveSubspace.Arithmetic.Roth.Subspace.infiniteNorm = @sourceInfiniteNorm ∧
     @EffectiveSubspace.Arithmetic.Roth.Subspace.finiteNorm = @sourceFiniteNorm ∧
-    @EffectiveSubspace.Arithmetic.Roth.Subspace.relativeLogHeight = @sourceRelativeLogHeight ∧
-    @EffectiveSubspace.Arithmetic.Roth.Subspace.affineHeight = @sourceAffineHeight ∧
+    @EffectiveSubspace.Arithmetic.Roth.Subspace.relativeLogHeight = @sourceRelativeMultiplicativeHeight ∧
+    @EffectiveSubspace.Arithmetic.Roth.Subspace.affineHeight = @sourceProjectiveLogHeight ∧
     @EffectiveSubspace.Arithmetic.Roth.Subspace.formHeight = @sourceFormHeight ∧
     @EffectiveSubspace.Arithmetic.Roth.Subspace.listHeight = @sourceListHeight ∧
     @EffectiveSubspace.Arithmetic.Roth.Subspace.leftHandSide = @sourceLeftHandSide ∧

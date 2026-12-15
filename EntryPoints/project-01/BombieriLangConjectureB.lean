@@ -29,8 +29,8 @@ open ArithmeticCore.Hyperbolic2 renaming
 
 namespace LangVojtaFinitenessProof
 
--- Check that the differential forms, logarithmic conditions, and hyperbolic finiteness
--- predicate agree definitionally.
+-- Compare differential forms, transcendence, independence of ratios, logarithmic
+-- conditions and the hyperbolic finiteness predicate by definitional equality.
 theorem logarithmicAndHyperbolicDefinitionsAgree :
     @BombieriLangConjecture.Arithmetic.VojtaInequality.SchemeSetting.wedgeD = @importedWedgeD ∧
     @BombieriLangConjecture.Arithmetic.VojtaInequality.SchemeSetting.PluriForm = @importedPluriForm ∧
@@ -51,8 +51,8 @@ def toImportedModel {k K : Type} [Field k] [Field K] [Algebra k K] (Y : Bombieri
   x_ne := Y.x_ne
   auxProof := Y.adjoin_x
 
--- Recover a public model from the imported representation by reversing the field
--- correspondence.
+-- Recover a public model by copying each structure field back. The generation
+-- proof called `auxProof` supplies `adjoin_x`.
 def toPublicModel {k K : Type} [Field k] [Field K] [Algebra k K] (Y : ImportedModel k K) :
     BombieriLangConjecture.Arithmetic.VojtaInequality.SchemeSetting.Model k K where
   M := Y.M

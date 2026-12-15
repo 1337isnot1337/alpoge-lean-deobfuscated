@@ -2,7 +2,7 @@ import Statements.ClassGroupsAndFields
 import P.ExplicitBounds.F.FiveExponentialsCountingConclusions
 
 /-!
-Separate the five-exponential and six-exponential estimates. The two families of counting definitions refer to different internal namespaces.
+The two counting estimates use different internal namespaces. After identifying the definitions, the proof pairs the five-exponential and six-exponential bounds.
 
 Source · project-11 · Statements.ClassGroupsAndFieldsProved · lines 1–33
 -/

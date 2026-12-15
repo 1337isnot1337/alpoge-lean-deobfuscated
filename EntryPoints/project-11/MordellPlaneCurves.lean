@@ -2,7 +2,7 @@ import Statements.MordellPlaneCurves
 import P.ExplicitBounds.P.PlaneCurveHeightOfGenusAtLeastTwo
 
 /-!
-Identify the height, place and genus conventions for plane models. The last equality checks the type of the imported bound.
+The public predicate `HasLargeHeight` encodes irreducibility and genus at least two. The separate hypothesis on coefficient heights enters the bound for points.
 
 Source · project-11 · Statements.MordellPlaneCurvesProved · lines 1–17
 -/
@@ -17,14 +17,14 @@ open ArithmeticCore.PlaneModel2 renaming
   AlgNumbers → sourceAlgebraicNumbers,
   FunctionFieldPlace → sourcePlace,
   Genus2 → sourceGenus,
-  IrreducibleWithGenusAtLeastTwo → sourceHasLargeHeight
+  IrreducibleWithGenusAtLeastTwo → sourceIrreducibleOfGenusAtLeastTwo
 
 theorem definitions_eq :
     @MordellPlaneCurves.AbcStatement.absoluteLogHeight = @sourceAbsoluteLogHeight ∧
     @MordellPlaneCurves.Arithmetic.PlaneModel.AlgebraicNumbers = @sourceAlgebraicNumbers ∧
     @MordellPlaneCurves.Arithmetic.PlaneModel.Place = @sourcePlace ∧
     @MordellPlaneCurves.Arithmetic.PlaneModel.Genus = @sourceGenus ∧
-    @MordellPlaneCurves.Arithmetic.PlaneModel.HasLargeHeight = @sourceHasLargeHeight :=
+    @MordellPlaneCurves.Arithmetic.PlaneModel.HasLargeHeight = @sourceIrreducibleOfGenusAtLeastTwo :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 theorem target_eq :

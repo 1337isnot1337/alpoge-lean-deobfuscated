@@ -7,8 +7,8 @@ import P.Arithmetic.R.RationalBaseHeightSpecialization
 /-!
 The public height, radical and inequality definitions agree definitionally with the
 imported ones. Applying the imported all-degrees result to its required input and
-adjoining the two fixed-degree results gives the three asserted number field abc
-inequalities.
+adjoining the fixed-degree estimate and the bound with explicit degree dependence gives all three
+number field abc inequalities.
 
 Source · project-13 · Statements.AbcInequalityFieldsProved · lines 1–27
 -/
@@ -50,7 +50,7 @@ theorem AbcNumberFieldsTransfer.statementEqImportedInequalities :
   rfl
 
 -- The first component applies the all-degrees derivation to its input, while the
--- remaining components use the two fixed-degree theorems directly.
+-- next two use the fixed-degree result and the one quantified over all fields.
 theorem AbcNumberFieldsTransfer.abcInequalityFieldsProved : AbcInequalityFields.Statement :=
   ⟨(deriveSharpAllDegrees sharpAllDegreesInput),
     importedSharpFixedDegreeProof,

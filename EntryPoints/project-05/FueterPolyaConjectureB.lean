@@ -5,7 +5,7 @@ import P.Arithmetic.R.RationalPairingConclusions
 The proof identifies the public arithmetic constants with their imported counterparts by
 unfolding definitions and rewriting previously established equalities, using recursion
 for kappa18. It then transports the two imported rational results to the public rational
-statement and combines them with the integer statement.
+statement. The final implication assumes the integer statement.
 
 Source · project-05 · Statements.FueterPolyaConjectureProvedB · lines 1–202
 -/

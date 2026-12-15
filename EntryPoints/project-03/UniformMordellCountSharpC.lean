@@ -32,7 +32,7 @@ namespace SharpUniformMordellCountProof
 
 -- The constructions of local differential forms, constants and local rings agree
 -- definitionally.
-theorem differentialDefinitions_eq :
+theorem curveDefinitions_eq :
     @UniformMordellCountSharp.Arithmetic.SmoothCurve.formsOn = @importedFormsOn ∧
     @UniformMordellCountSharp.Arithmetic.SmoothCurve.constants = @importedConstants ∧
     @UniformMordellCountSharp.Arithmetic.SmoothCurve.localRing = @importedLocalRing :=

@@ -2,7 +2,7 @@ import Statements.AbcInequalityRationals
 import P.Arithmetic.E.ExplicitAbcAndPrimeSelection
 
 /-!
-The same radical, exponent and tower occur in the internal and public formulations. The proof of the inequality is the first projection of a pair of bounds.
+The radical, exponent and tower agree by definition. Upstream, `ArithmeticCore.rational_abc` takes the first projection of `PrimeBounds.abc_and_gap`. Here it proves the entire public statement.
 
 Source · project-11 · Statements.AbcInequalityRationalsProved · lines 1–17
 -/
@@ -10,7 +10,7 @@ Source · project-11 · Statements.AbcInequalityRationalsProved · lines 1–17
 namespace ReadingEdition.AbcInequalityRationalsAdapter
 
 open ArithmeticCore renaming
-  rational_abc → rationalBound
+  rational_abc → sourceRationalAbc
 open StatementData renaming
   abcRadical → sourceNaturalRadical,
   AbcInequalityAt → sourceNaturalInequalityAt,
@@ -26,10 +26,10 @@ theorem definitions_eq :
   ⟨rfl, rfl, rfl, rfl⟩
 
 theorem target_eq :
-    AbcInequalityRationals.Statement = (type_of% rationalBound) :=
+    AbcInequalityRationals.Statement = (type_of% sourceRationalAbc) :=
   rfl
 
 theorem rationalAbc : AbcInequalityRationals.Statement :=
-  rationalBound
+  sourceRationalAbc
 
 end ReadingEdition.AbcInequalityRationalsAdapter

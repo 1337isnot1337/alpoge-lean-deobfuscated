@@ -3,8 +3,8 @@ import P.Arithmetic.I.ImportedPlaneCurveHeightTheoremPart2
 import P.Curves.S.ShafarevichFinalCorollaries
 
 /-!
-The proof transfers the characterization of plane polynomials of large height by
-translating the smooth curve model of genus at least two and preserving irreducibility.
+Despite its name, `HasLargeHeight` asks for irreducibility and a function field of genus
+at least two. The characterization translates this condition into a smooth curve model.
 It combines this characterization with the imported plane height bound and derives the
 joint coordinate height estimate.
 
@@ -18,7 +18,7 @@ open ArithmeticCore.SmoothCurveData renaming
   plane_genus_comparison → importedPlaneGenusTheorem
 open EffectiveMordell4 renaming
   model → smoothCurveModelIff,
-  definitions_eq → planeHeightDefinitionsAgree,
+  definitions_eq → planeDefinitionsAgree,
   row → jointStatementOfEffectiveMordell
 open ArithmeticCore.EffectiveMordell2 renaming
   plane_curve_coordinate_height_bound → importedPlaneHeightTheorem
@@ -32,7 +32,7 @@ noncomputable section
 namespace EffectiveMordellProof
 
 -- For each polynomial only the existential curve model requires translation because the
--- large height and irreducibility predicates already agree.
+-- predicate `HasLargeHeight` and the irreducibility condition already agree.
 theorem planeGenusIff : EffectiveMordell.Arithmetic.SmoothCurve.PlaneGenus ↔ importedPlaneGenus :=
   forall_congr' fun G => iff_congr Iff.rfl (and_congr Iff.rfl (smoothCurveModelIff G))
 
@@ -40,10 +40,10 @@ theorem planeGenusIff : EffectiveMordell.Arithmetic.SmoothCurve.PlaneGenus ↔ i
 -- public statement.
 theorem effectiveMordellStatementIff : EffectiveMordell.Statement ↔
     ((type_of% @importedPlaneHeightTheorem) ∧ (type_of% @importedPlaneGenusTheorem)) :=
-  and_congr (Iff.of_eq planeHeightDefinitionsAgree.2.2.2.2.2.1) planeGenusIff
+  and_congr (Iff.of_eq planeDefinitionsAgree.2.2.2.2.2.1) planeGenusIff
 
--- The two imported theorems supply the height estimate and its geometric
--- characterization.
+-- One imported theorem supplies the height estimate. The other characterizes
+-- the geometric hypothesis in terms of a smooth curve.
 theorem proveEffectiveMordell : EffectiveMordell.Statement :=
   effectiveMordellStatementIff.mpr ⟨importedPlaneHeightTheorem, importedPlaneGenusTheorem⟩
 
