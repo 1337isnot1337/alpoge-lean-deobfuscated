@@ -24,7 +24,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 
 | Original module | Reading edition |
 | --- | --- |
-| P.M00169 | [Cardinalities and thresholds](RationalAbc/UniformTransfer.lean), [pointwise transfer](RationalAbc/UniformTransfer/Pointwise.lean#L120-L145), [assembly](RationalAbc/UniformTransfer/Assembly.lean#L26-L29) and [uniform selection](Integration/UniformSelection.lean#L45-L49) |
+| P.M00169 | [Cardinalities and thresholds](RationalAbc/UniformTransfer.lean), [pointwise transfer](RationalAbc/UniformTransfer/Pointwise.lean#L120-L145), [assembly](RationalAbc/UniformTransfer/Assembly.lean#L26-L29) and [uniform selection](Integration/UniformSelection.lean#L36-L41) |
 | P.M01451 | [Counting leaves after expanding the rule tests](RationalAbc/SelectionLeaves.lean) |
 | P.M02305 | [Assembling the local estimate](Integration/LocalEstimate.lean) |
 | P.M02479 | [Encoded points and factor polynomials](EffectiveRoth/PointWeights.lean) |

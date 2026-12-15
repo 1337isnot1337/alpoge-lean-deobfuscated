@@ -1,4 +1,4 @@
-import Integration.LengthBounds
+import Integration.RawRules
 import Integration.LocalEstimate
 import Integration.Elimination
 import RationalAbc
@@ -42,21 +42,37 @@ def geometricWords : WordLengthModel where
 abbrev geometricLengths : LocalLengthModel := geometricWords.toReading
 
 -- Project 11 · P.M02305 · lines 28–31 · adapted
-theorem geometric_length_estimate : LocalLengthEstimate geometricLengths := by
+theorem geometric_length_estimate_of (estimate : w873140.w779380 w873140.w885786) :
+    LocalLengthEstimate geometricLengths := by
   apply WordLengthModel.read_estimate
   intro ι _ _ dep n c E hι hdep hc hE
-  obtain ⟨s, hA, hε, hN, hFN, bounds⟩ := local_estimate dep n c E hι hdep hc hE
+  obtain ⟨s, hA, hε, hN, hFN, bounds⟩ := estimate dep n c E hι hdep hc hE
   refine ⟨s, hA, hε, hN, hFN, ?_⟩
   intro p _ _ σ u V y k hk hσ hp
   exact bounds p u.W u.ζ σ u.X y k hk u.realization u.independent hσ hp
+
+-- Project 11 · P.M67108 · lines 69–76 and 86–87 · adapted
+-- The original estimate chooses the space, its realization and X
+-- before y'. Bundle these data once and keep the same length on each
+-- side of every inequality.
+theorem geometric_rule_estimate {L : ℕ → ℕ → ℕ} (h : w873140.w904974 L) :
+    RawRuleEstimate geometricLengths L := by
+  apply WordLengthModel.read_ruleEstimate
+  intro T t s m J hsize ht hJ M hM hMJ
+  obtain ⟨q, hq, hqM, hqJ, choose⟩ := h T t s m J hsize ht hJ M hM hMJ
+  refine ⟨q, hq, hqM, hqJ, ?_⟩
+  intro y e hy
+  obtain ⟨p, hp, hp0, W, ζ, σ, X, hpM, hr, hi, hm, hσ, rules⟩ := choose y e hy
+  exact ⟨p, hp, hp0, σ, ⟨W, ζ, X, hr, hi⟩, hpM, hm, hσ, rules⟩
 
 -- Project 11 · P.M12451 · lines 25–28 · adapted
 -- Use the recursive extension from P.M81580, line 111, and the
 -- factorial extension assembled together with elimination.
 theorem uniform_selection_of_geometric_rules {L : ℕ → ℕ → ℕ}
+    (estimate : w873140.w779380 w873140.w885786)
     (rules : RawRuleEstimate geometricLengths L) :
     UniformFiniteBound (PrimeSelection WeightedPoint.terminalVanishing) (heightEnvelope L) :=
-  uniform_prime_selection_of_rules geometricLengths geometric_length_estimate rules
+  uniform_prime_selection_of_rules geometricLengths (geometric_length_estimate_of @estimate) rules
     w403962.v823908.w607789 Elimination.extend_from_bounded_grid pointwise_transfer_holds
 
 -- Project 11 · P.M51623 · lines 25–30 · adapted
@@ -64,6 +80,6 @@ theorem abc_and_logGap_of_geometric_rules
     (rules : RawRuleEstimate geometricLengths explicitGrowth) :
     AbcInequality ∧ LogGap 12 78 :=
   abc_and_logGap_of_elimination_and_selection Elimination.eliminate
-    (uniform_selection_of_geometric_rules rules)
+    (uniform_selection_of_geometric_rules @local_estimate rules)
 
 end RationalAbcReading.Original

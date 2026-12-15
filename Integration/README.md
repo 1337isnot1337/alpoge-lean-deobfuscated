@@ -15,7 +15,7 @@ The [scale estimates](../RationalAbc/Lifts/ScaleParameters.md) explain the three
 
 The [half-scale distance bound](../RationalAbc/Lifts/HalfScaleDistance.md) is proved for any Hadamard metric cone. [Its application to filtrations](Lifts.lean#L157-L162) uses the original metric instances. The standalone checker compares the two metric structures and replays the general inequality. The specialization still needs an integration build.
 
-The integration still imports 2,424 project 11 modules transitively. The original final proof P.M51623 and its proof wrapper are absent from this dependency graph. Importing the untranslated lemmas lets us test the surrounding argument while we continue to explain them.
+The integration still imports 2,334 project 11 modules transitively. The original final proof P.M51623 and its proof wrapper are absent from this dependency graph. Importing the untranslated lemmas lets us test the surrounding argument while we continue to explain them.
 
 ## Checking the integration
 
@@ -45,7 +45,7 @@ The third replay checks the [cell representation](CellRepresentation.lean), P.M7
 
 [LocalEstimateInputs](LocalEstimateInputs.lean) gives the 34 predicates and constructor of P.M57609. See [how the 24 arguments fit together](LocalBounds.md#assembling-the-local-estimate). The same assembly command checks the argument order in P.M02305 and replays the constructor with its base predicates as variables. The weighted-count and local lift replays compare 32 of the concrete predicates. The two remaining predicates depend on the original geometric data and the full local statement.
 
-[LocalWords](LocalWords.lean) converts between the two versions of a constraint word. [LengthBounds](LengthBounds.lean) transports the five length inequalities and the rescaling to the [standalone length model](../RationalAbc/RuleRescaling.lean). The local assembly command replays these conversions. [GeometricLengths](GeometricLengths.lean) specializes them to the actual geometric family and applies the [uniform selection theorem](../RationalAbc/LocalAssembly.lean). This specialization requires the full build. See [the witness and its quantifiers](LocalBounds.md#one-witness-for-all-representatives).
+[LocalWords](LocalWords.lean) converts between the two versions of a constraint word. [LengthBounds](LengthBounds.lean) transports the five length inequalities and the rescaling to the [standalone length model](../RationalAbc/RuleRescaling.lean). [RawRules](RawRules.lean) writes the rules in the original language and carries their inequalities back. The local assembly command replays both conversions and checks their use together at the explicit growth function. [GeometricLengths](GeometricLengths.lean) specializes them to the actual geometric family and applies the [uniform selection theorem](../RationalAbc/LocalAssembly.lean). This specialization requires the full build. See [the witness and its quantifiers](LocalBounds.md#one-witness-for-all-representatives).
 
 Build the original project 11 with the pinned dependencies in a separate environment. Keep its source unchanged. Set `PROJECT11_LEAN_PATH` to the absolute search path from that build, including the original project libraries. From the root of this repository, run
 
@@ -62,7 +62,7 @@ for unit in AuxiliaryPolynomial Elimination WittCoordinates Vanishing Predicates
             LiftWordBounds CoordinateKernel BoxKernel \
             RelativeUpperBound RelativeLowerBound CellTrace UniformLiftScale ApproximateLifts \
             CellRepresentation ThresholdExtension CombineLocalBounds \
-            LocalEstimate LengthBounds GeometricLengths Lifts UniformSelection WeightTransfer SubstitutionWeights RationalAbc; do
+            LocalEstimate LengthBounds RawRules GeometricLengths Lifts UniformSelection WeightTransfer SubstitutionWeights RationalAbc; do
   lean -o "$out/Integration/$unit.olean" "Integration/$unit.lean"
 done
 ```
