@@ -89,3 +89,6 @@ project-11	P.M36259	82	w439130.w846084.w168667	theorem	RationalAbcReading.Elimin
 project-11	P.M36259	90	w439130.w846084.w650429	theorem	RationalAbcReading.Elimination.translate_monomial_off_slot	RationalAbc/Elimination/SlotSlice.lean	124
 project-11	P.M36259	96	w439130.w846084.w718232	theorem	RationalAbcReading.Elimination.translate_rename_slot	RationalAbc/Elimination/SlotSlice.lean	131
 project-11	P.M36259	118	w439130.w846084.w640534	theorem	RationalAbcReading.Elimination.slice_commutes_with_translation	RationalAbc/Elimination/SlotSlice.lean	161
+project-11	P.M62172	39	w357961.w560388.w846893.w190906.v692861	theorem	RationalAbcReading.Elimination.WittMultiplicativePolynomial.coeff_frobenius_shift	RationalAbc/Elimination/WittCharacterCoefficients.lean	36
+project-11	P.M62172	48	w357961.w560388.w846893.w190906.w802741	theorem	RationalAbcReading.Elimination.WittMultiplicativePolynomial.coeff_top_frobenius_zero	RationalAbc/Elimination/WittCharacterCoefficients.lean	50
+project-11	P.M62172	16	w357961.w560388.w846893.w190906	structure	RationalAbcReading.Elimination.WittMultiplicativePolynomial	RationalAbc/Elimination/WittCharacterCoefficients.lean	27

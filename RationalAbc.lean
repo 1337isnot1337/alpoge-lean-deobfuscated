@@ -31,6 +31,7 @@ import RationalAbc.Elimination.SingleCoordinateWitt
 import RationalAbc.Elimination.ClosedSupportDerivative
 import RationalAbc.Elimination.WeightedSimplexCount
 import RationalAbc.Elimination.SlotSlice
+import RationalAbc.Elimination.WittCharacterCoefficients
 import RationalAbc.UniformTransfer
 
 /-!

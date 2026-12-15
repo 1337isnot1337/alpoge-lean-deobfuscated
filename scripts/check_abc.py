@@ -41,6 +41,8 @@ run_cmd do
       ``Elimination.weighted_simplex_lower_bound, ``Elimination.weighted_simplex_upper_bound,
       ``Elimination.finite_weight_sublevel,
       ``Elimination.slice_commutes_with_translation,
+      ``Elimination.WittMultiplicativePolynomial.coeff_frobenius_shift,
+      ``Elimination.WittMultiplicativePolynomial.coeff_top_frobenius_zero,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
