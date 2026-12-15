@@ -1,6 +1,5 @@
 import Mathlib.Algebra.MvPolynomial.Supported
 import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
-import Lean.Elab.Tactic.Omega
 
 /-!
 # Divisors preserve variable support
@@ -34,6 +33,6 @@ theorem divisor_preserves_support : DivisorPreservesSupport := by
   apply hRS
   rw [Finset.mem_coe, mem_vars_iff_degreeOf_ne_zero] at hi ⊢
   rw [degreeOf_mul_eq hF hG]
-  omega
+  exact ne_of_gt (lt_of_lt_of_le (Nat.pos_of_ne_zero hi) (Nat.le_add_right _ _))
 
 end RationalAbcReading.Elimination
