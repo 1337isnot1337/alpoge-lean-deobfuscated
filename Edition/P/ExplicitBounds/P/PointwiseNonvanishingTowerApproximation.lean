@@ -83,9 +83,9 @@ private theorem exists_nonzero_const_mod_mul {G H : K[X][X]} (hG : G.Monic) (hir
     refine ⟨polyRep, AdjoinRoot.mk_eq_mk.mp ?_⟩
     rw [map_mul, hy, AdjoinRoot.mk_C, AdjoinRoot.algebraMap_eq]
 
-private theorem HasWeightedDegreeBound.jacobian_derivation {a N : ℕ} {G u : K[X][X]} {n : ℤ}
+private theorem HasWeightedDegreeBound.curveTangentDerivative {a N : ℕ} {G u : K[X][X]} {n : ℤ}
     (hu : HasWeightedDegreeBound a n u) (hG : HasWeightedDegreeBound a (a * N) G) :
-    HasWeightedDegreeBound a (n + a * N - a - 1) (jacobian_derivation G u) :=
+    HasWeightedDegreeBound a (n + a * N - a - 1) (curveTangentDerivative G u) :=
   HasWeightedDegreeBound.sub2 ((hG.derivative3.mul hu.inner_derivative_weight_bound).mono (by linarith))
     ((hG.inner_derivative_weight_bound.mul hu.derivative3).mono (by linarith))
 
@@ -118,10 +118,10 @@ theorem exists_nonvanishing_tower_approx {K : Type} [Field K] [IsAlgClosed K] {p
   have hPolyWeight : HasWeightedDegreeBound a ((p - 1 : ℕ) : ℤ) (innerXPowPred p : K[X][X]) := by
     have := HasWeightedDegreeBound.const_X_pow_mul_X_pow (K := K) (a := a) (p - 1) 0
     rwa [pow_zero, mul_one, mul_zero, add_zero] at this
-  have hTransformedWeight := (hRWeight.jacobian_derivation hA.hWeightG).sub2
+  have hTransformedWeight := (hRWeight.curveTangentDerivative hA.hWeightG).sub2
     (((hA.hWeightG.derivative3.mul hPolyWeight).mul hInvMemR).mono (by linarith))
-  have hInvTransform := hInvMemR.jacobian_derivation hA.hWeightG
-  have hRepTransform := hrep.jacobian_derivation hA
+  have hInvTransform := hInvMemR.curveTangentDerivative hA.hWeightG
+  have hRepTransform := hrep.curveTangentDerivative hA
   obtain ⟨h, hh, polyRep, hHs⟩ := exists_nonzero_const_mod_mul hA.monic hA.irreducible
     (not_dvd_tangent_quotient_obstruction hA hp hR')
   have hGNeOne : G ≠ 1 := fun e => by
@@ -134,22 +134,22 @@ theorem exists_nonvanishing_tower_approx {K : Type} [Field K] [IsAlgClosed K] {p
   obtain ⟨m1, rho, hA1, hRhoBound⟩ :=
     exists_coeff_mod_decomposition h ((C (Δ ^ p) * polyRep * R') %ₘ G)
   obtain ⟨mSecond, rhoSecond, hA2, hRhoSecondBound⟩ :=
-    exists_coeff_mod_decomposition h ((-(C (Δ ^ p) * polyRep * jacobian_derivation G R')) %ₘ G)
+    exists_coeff_mod_decomposition h ((-(C (Δ ^ p) * polyRep * curveTangentDerivative G R')) %ₘ G)
   have hRhoEstimate2 := weight_bound_coeff_remainder (a := a) hh (hIndexWeightEq _) hRhoBound
   have hRhoSecondEstimate := weight_bound_coeff_remainder (a := a) hh (hIndexWeightEq _) hRhoSecondBound
   have d1 : G ∣ C h * m1 + rho - C (Δ ^ p) * polyRep * R' := hA1 ▸ dvd_modByMonic_sub _ _
-  have d2 : G ∣ C h * mSecond + rhoSecond + C (Δ ^ p) * polyRep * jacobian_derivation G R' := by
+  have d2 : G ∣ C h * mSecond + rhoSecond + C (Δ ^ p) * polyRep * curveTangentDerivative G R' := by
     simpa only [hA2, sub_neg_eq_add] using dvd_modByMonic_sub
-      (-(C (Δ ^ p) * polyRep * jacobian_derivation G R')) G
+      (-(C (Δ ^ p) * polyRep * curveTangentDerivative G R')) G
   have hCombinedRep := ((tower_approximation_one.add (hRepTransform.mul_left2 (-m1))).add (hrep.mul_left2 (-mSecond))).mod_by_monic
-  set adjustedR := jacobian_derivation G R - derivative G * innerXPowPred p * R'
+  set adjustedR := curveTangentDerivative G R - derivative G * innerXPowPred p * R'
   have dX : G ∣ C h * (C (Δ ^ p) + -m1 * adjustedR + -mSecond * R) - (rho * adjustedR + rhoSecond * R) := by
     convert dvd_sub (dvd_sub (dvd_mul_of_dvd_right hHs (C (Δ ^ p)))
       (dvd_mul_of_dvd_right d1 adjustedR)) (dvd_mul_of_dvd_right d2 R) using 1
     ring
-  have hDvdSecondRelation : G ∣ C h * (0 + -m1 * jacobian_derivation G R' + -mSecond * R') -
-      (rho * jacobian_derivation G R' + rhoSecond * R') := by
-    convert dvd_sub (dvd_neg.mpr (dvd_mul_of_dvd_right d1 (jacobian_derivation G R')))
+  have hDvdSecondRelation : G ∣ C h * (0 + -m1 * curveTangentDerivative G R' + -mSecond * R') -
+      (rho * curveTangentDerivative G R' + rhoSecond * R') := by
+    convert dvd_sub (dvd_neg.mpr (dvd_mul_of_dvd_right d1 (curveTangentDerivative G R')))
       (dvd_mul_of_dvd_right d2 R') using 1
     ring
   have hXRelation := weight_bound_mod_of_scaled_congr hA.monic hA.natDegree_eq hA.hWeightG hh dX
@@ -159,7 +159,7 @@ theorem exists_nonvanishing_tower_approx {K : Type} [Field K] [IsAlgClosed K] {p
   by_cases hWitness : evalBivariate2 R t0 s0 + evalBivariate2 R' t0 s0 * t1 = 0
   swap
   · exact ⟨q, qs, lhsPoly, R, R', hrep, ⟨hRWeight.mono (by linarith), hInvMemR.mono (by linarith)⟩, hWitness⟩
-  by_cases hLinearEvalZero : evalBivariate2 adjustedR t0 s0 + evalBivariate2 (jacobian_derivation G R') t0 s0 * t1 = 0
+  by_cases hLinearEvalZero : evalBivariate2 adjustedR t0 s0 + evalBivariate2 (curveTangentDerivative G R') t0 s0 * t1 = 0
   swap
   · exact ⟨_, _, _, _, _, hRepTransform, ⟨hTransformedWeight.mono (by linarith), hInvTransform.mono (by linarith)⟩, hLinearEvalZero⟩
   refine ⟨_, _, _, _, _, hCombinedRep, ⟨hXRelation.mono (by linarith), hSecondRelation.mono (by linarith)⟩, ?_⟩
