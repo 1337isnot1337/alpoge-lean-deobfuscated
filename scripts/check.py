@@ -264,15 +264,23 @@ def main():
     checked = verification.check_records(hashes, dict(modules))
     marked = {m for m, cell in modules if "[Checked](VERIFICATION.md" in cell}
     check(marked == checked, "PROGRESS.md: checked markers differ from the verification records")
-    check(update_progress.BAR.read_text() == update_progress.bar(len(checked), total),
+    targets = verify_entry.catalog()
+    entry_checks = verify_entry.check_records(library, edition_builds.read())
+    results = Path("EntryPoints/README.md").read_text().partition("## Results\n\n")[2]
+    check(results == update_progress.entry_table(targets, entry_checks),
+          "Refresh entry results with python3 scripts/update_progress.py")
+    check(update_progress.entry_summary(targets, entry_checks) in readme,
+          "Refresh entry counts with python3 scripts/update_progress.py")
+    verified = len(checked) + len(entry_checks)
+    check(update_progress.BAR.read_text() == update_progress.bar(verified, total),
           "Refresh the teaching progress bar with python3 scripts/update_progress.py")
-    pending = total - len(checked)
+    pending = total - verified
     for name, text in [("README.md", readme), ("PROGRESS.md", progress)]:
         check_count(text, "whole-file translations", total, name)
-        check_count(text, "checked translations", len(checked), name)
+        check_count(text, "checked translations", verified, name)
         check_count(text, "drafts remaining", pending, name)
     print(f"{len(sources):,} sources, {entries} entries, {total} whole-file translations, "
-          f"{len(checked)} checked, {pending} drafts remaining, {upstream:,} upstream modules")
+          f"{verified} checked, {pending} drafts remaining, {upstream:,} upstream modules")
 
 
 if __name__ == "__main__":

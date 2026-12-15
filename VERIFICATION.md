@@ -1,6 +1,7 @@
 # Checked teaching translations
 
-A check applies to one complete project 11 module in the teaching collection.
+Each check below covers one complete project 11 module in the teaching collection.
+[Entry checks](EntryPoints/README.md#results) cover the final proof steps separately.
 It does not discharge hypotheses of the translated theorems or certify a
 published conjecture. The [reversible edition](Edition/STATUS.md) has its
 own coverage measure.
