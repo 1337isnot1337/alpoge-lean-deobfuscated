@@ -22,3 +22,12 @@ project-11	P.M86419	155	w439130.w873140.w430833	theorem	RationalAbcReading.Origi
 project-11	P.M86419	162	w439130.w873140.w570769	theorem	RationalAbcReading.Original.intersection_le_threshold	Integration/ThresholdExtension.lean	212
 project-11	P.M86419	168	w439130.w873140.w788938	theorem	RationalAbcReading.Original.threshold_tail	Integration/ThresholdExtension.lean	222
 project-11	P.M86419	196	w439130.w873140.w514697	theorem	RationalAbcReading.Original.extendWithThresholds	Integration/ThresholdExtension.lean	249
+project-11	P.M77216	16	w439130.w873140.w816255	theorem	RationalAbcReading.Original.closedWeight_le_open	Integration/CombineLocalBounds.lean	45
+project-11	P.M77216	20	w439130.w873140.w376082	theorem	RationalAbcReading.Original.openWeight_mono	Integration/CombineLocalBounds.lean	49
+project-11	P.M77216	24	w439130.w873140.w592518	theorem	RationalAbcReading.Original.vanishing_antitone	Integration/CombineLocalBounds.lean	53
+project-11	P.M77216	29	w439130.w873140.w417832	theorem	RationalAbcReading.Original.evaluation_mod_prime_power	Integration/CombineLocalBounds.lean	61
+project-11	P.M77216	35	w439130.w873140.w344028	theorem	RationalAbcReading.Original.constraint_le_truncation	Integration/CombineLocalBounds.lean	67
+project-11	P.M77216	46	w439130.w873140.w315453	theorem	RationalAbcReading.Original.map_threshold_join	Integration/CombineLocalBounds.lean	81
+project-11	P.M77216	56	w439130.w873140.w139220	theorem	RationalAbcReading.Original.mapped_word_admissible	Integration/CombineLocalBounds.lean	93
+project-11	P.M77216	71	w439130.w873140.w671823	theorem	RationalAbcReading.Original.word_value_eq_level_eval	Integration/CombineLocalBounds.lean	111
+project-11	P.M77216	86	w439130.w873140.w081014	theorem	RationalAbcReading.Original.combineLocalBounds	Integration/CombineLocalBounds.lean	130

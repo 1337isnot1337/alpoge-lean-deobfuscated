@@ -409,7 +409,50 @@ cells and an inclusion at the sum of two cutoffs.
 
 The [assembly checker](../scripts/check_local_assembly.py) matches
 the declaration text after reversing the names and ignoring whitespace.
-It compares only the statement for the adapted threshold tail proof.
+For the adapted threshold tail proof it compares only the statement.
 Lean separately checks the two predictor lemmas, the two definitions
 and the probability bound under the stated covariance hypotheses.
 The construction of the joint law in the lattice still uses project 11.
+
+## The final comparison
+
+[CombineLocalBounds](CombineLocalBounds.lean) follows P.M77216. It
+takes the two relative length estimates from P.M57609, lines 82–90,
+and proves the comparison required in P.M67108, lines 54–61. There
+are two changes of scale. With b Witt coordinates and e = 1/E, first
+set A = na, ε = e/(2b) and N = ε/A. At the chosen σ the corresponding
+box has parameters Aσ, Nσ and Δ = εNσ. Its scale conditions follow
+from the explicit height bound and σ ≥ (k + 1)F².
+
+To use the same box for both estimates, take a precision D large
+enough for the original approximation and the grid lift. Evaluate
+words on representatives modulo pⁿ. Each slot has depth at most n,
+so the representatives have the same truncated Witt vectors, hence
+the same polynomial evaluations. The map on constraints changes
+the cutoffs but preserves the number of leaves.
+
+* **Upper bound.** Transfer the vanishing hypothesis to the
+  representatives. For 0 < e ≤ 1/4 the inequality
+  1 + e ≤ (1 + 3e)(1 − e) puts every test polynomial in the
+  required weight space. The two threshold cutoffs add to the
+  prescribed cutoff after the loss of e. The relative length is
+  at most 5b/σ.
+* **Lower bound.** Divide locally by Q, whose evaluation is nonzero.
+  Congruence transfer puts QH in the word constraint. The remainder
+  lies in the vanishing summand, so their sum meets the polynomial
+  condition. For a word with m leaves the relative length is at
+  least the mass bound minus (m + 1)5b/σ.
+
+The [normalization lemmas](../RationalAbc/LocalEstimate/Normalization.lean)
+use 5b ≤ F, m ≤ k and σ ≥ (k + 1)F². Multiplying the upper error by
+F gives at most 1/k. The scaled loss on the lower side is at most
+one and the scaled mass is at least two. Thus the lower bound after
+multiplication by F is at least one.
+
+The [assembly checker](../scripts/check_local_assembly.py) compares
+the seven helpers in the spaces and words sections in Lean. The
+[source map](../data/local-assembly.tsv) also covers evaluation at
+the prime and the final theorem. The comparison of source text for
+the latter stops at its statement because the numerical arguments
+were factored out. The evaluation at the geometric point and the
+final application still need the full integration build.
