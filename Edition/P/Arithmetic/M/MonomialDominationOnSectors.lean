@@ -113,41 +113,41 @@ theorem monomial_lower_y_le {u v δ : ℝ} {t j s : ℕ} (hu : 0 ≤ u) (hWitnes
   calc u ^ t * v ^ j ≤ u ^ t * (δ * v ^ s) := mul_le_mul_of_nonneg_left h1 (pow_nonneg hu _)
     _ = δ * (u ^ t * v ^ s) := by ring
 
-theorem monomial_le_of_power_dominance {u v A : ℝ} {lowerExp3 : ℚ} {i j t s : ℕ} (hu : 0 < u) (hWitness : 1 ≤ v) (hA : 1 ≤ A)
-    (hLowerU : A * v ^ (lowerExp3 : ℝ) ≤ u) (hIndexLt10 : i < t) (hj : (j : ℚ) ≤ s + lowerExp3 * (t - i)) :
+theorem monomial_le_of_power_dominance {u v A : ℝ} {slope : ℚ} {i j t s : ℕ} (hu : 0 < u) (hWitness : 1 ≤ v) (hA : 1 ≤ A)
+    (hLowerU : A * v ^ (slope : ℝ) ≤ u) (hIndexLt10 : i < t) (hj : (j : ℚ) ≤ s + slope * (t - i)) :
     A * (u ^ i * v ^ j) ≤ u ^ t * v ^ s := by
   have hvPos6 : 0 < v := by linarith
   obtain ⟨n, rfl⟩ : ∃ n, t = i + (n + 1) := ⟨t - i - 1, by omega⟩
-  have hw : 0 ≤ v ^ (lowerExp3 : ℝ) := Real.rpow_nonneg hvPos6.le _
-  have h1 : A * (v ^ (lowerExp3 : ℝ)) ^ (n + 1) ≤ u ^ (n + 1) :=
-    calc A * (v ^ (lowerExp3 : ℝ)) ^ (n + 1) ≤ A ^ (n + 1) * (v ^ (lowerExp3 : ℝ)) ^ (n + 1) :=
+  have hw : 0 ≤ v ^ (slope : ℝ) := Real.rpow_nonneg hvPos6.le _
+  have h1 : A * (v ^ (slope : ℝ)) ^ (n + 1) ≤ u ^ (n + 1) :=
+    calc A * (v ^ (slope : ℝ)) ^ (n + 1) ≤ A ^ (n + 1) * (v ^ (slope : ℝ)) ^ (n + 1) :=
           mul_le_mul_of_nonneg_right (le_self_pow₀ hA (by omega)) (pow_nonneg hw _)
-      _ = (A * v ^ (lowerExp3 : ℝ)) ^ (n + 1) := by ring
+      _ = (A * v ^ (slope : ℝ)) ^ (n + 1) := by ring
       _ ≤ u ^ (n + 1) := pow_le_pow_left₀ (mul_nonneg (by linarith) hw) hLowerU _
-  have h2 : v ^ j ≤ v ^ s * (v ^ (lowerExp3 : ℝ)) ^ (n + 1) := by
+  have h2 : v ^ j ≤ v ^ s * (v ^ (slope : ℝ)) ^ (n + 1) := by
     rw [← Real.rpow_mul_natCast hvPos6.le, ← Real.rpow_natCast v j, ← Real.rpow_natCast v s,
       ← Real.rpow_add hvPos6]
     apply Real.rpow_le_rpow_of_exponent_le hWitness
-    have h3 : (j : ℚ) ≤ s + lowerExp3 * ((n + 1 : ℕ) : ℚ) := by
+    have h3 : (j : ℚ) ≤ s + slope * ((n + 1 : ℕ) : ℚ) := by
       push_cast at hj ⊢
       linarith
     exact_mod_cast h3
   have hui : 0 ≤ u ^ i := pow_nonneg hu.le _
   have hvs : 0 ≤ v ^ s := pow_nonneg hvPos6.le _
-  calc A * (u ^ i * v ^ j) ≤ A * (u ^ i * (v ^ s * (v ^ (lowerExp3 : ℝ)) ^ (n + 1))) :=
+  calc A * (u ^ i * v ^ j) ≤ A * (u ^ i * (v ^ s * (v ^ (slope : ℝ)) ^ (n + 1))) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h2 hui) (by linarith)
-    _ = u ^ i * v ^ s * (A * (v ^ (lowerExp3 : ℝ)) ^ (n + 1)) := by ring
+    _ = u ^ i * v ^ s * (A * (v ^ (slope : ℝ)) ^ (n + 1)) := by ring
     _ ≤ u ^ i * v ^ s * u ^ (n + 1) := mul_le_mul_of_nonneg_left h1 (mul_nonneg hui hvs)
     _ = u ^ (i + (n + 1)) * v ^ s := by ring
 
-def sectorRegion (lam lowerExp3 : ℚ) (κ A c : ℝ) : Set (ℚ × ℚ) :=
+def sectorRegion (lam slope : ℚ) (κ A c : ℝ) : Set (ℚ × ℚ) :=
   {z | 0 < z.1 ∧ (z.1 : ℝ) ≤ κ * (z.2 : ℝ) ^ (lam : ℝ) ∧ c < (z.2 : ℝ) ∧
-    A * (z.2 : ℝ) ^ (lowerExp3 : ℝ) ≤ z.1}
+    A * (z.2 : ℝ) ^ (slope : ℝ) ≤ z.1}
 
-theorem dominant_on_truncated_sector {f : BinaryPolynomial2} {lam lowerExp3 : ℚ} {m₀ : Fin 2 →₀ ℕ} (hm₀ : m₀ ∈ f.support)
+theorem dominant_on_truncated_sector {f : BinaryPolynomial2} {lam slope : ℚ} {m₀ : Fin 2 →₀ ℕ} (hm₀ : m₀ ∈ f.support)
     (htop : ∀ m ∈ f.support, wt lam m ≤ wt lam m₀)
-    (hleft : ∀ m ∈ f.support, m 0 < m₀ 0 → (m 1 : ℚ) ≤ m₀ 1 + lowerExp3 * (m₀ 0 - m 0)) :
-    ∃ κ C : ℝ, 0 < κ ∧ 1 ≤ C ∧ ∀ A c : ℝ, C ≤ A → C ≤ c → IsMonomialDominant f (sectorRegion lam lowerExp3 κ A c) := by
+    (hleft : ∀ m ∈ f.support, m 0 < m₀ 0 → (m 1 : ℚ) ≤ m₀ 1 + slope * (m₀ 0 - m 0)) :
+    ∃ κ C : ℝ, 0 < κ ∧ 1 ≤ C ∧ ∀ A c : ℝ, C ≤ A → C ≤ c → IsMonomialDominant f (sectorRegion lam slope κ A c) := by
   have hc₀ : f.coeff m₀ ≠ 0 := mem_support_iff.1 hm₀
   set a : ℝ := |(f.coeff m₀ : ℝ)| with haDef
   have ha : 0 < a := abs_pos.2 (by exact_mod_cast hc₀)

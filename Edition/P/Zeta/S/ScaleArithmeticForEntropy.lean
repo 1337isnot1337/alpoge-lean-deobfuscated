@@ -62,11 +62,11 @@ theorem count_mul_theta_le {count5 : ℕ} {Θ A : ℝ} (hΘ : 100 ≤ Θ) (hLeTh
   rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num)]
   linarith [mul_le_mul_of_nonneg_left hHundredLeThetaSq hpos.le]
 
-theorem entropy_term_bounds2 {degree16 n κ tetrahedralNumber : ℕ} {ϖ h Θ T : ℝ} (hΘ : 100 ≤ Θ) (hCLeTheta : (degree16 : ℝ) ≤ Θ) (hNLeTheta4 : (n : ℝ) ≤ Θ)
+theorem entropy_term_bounds2 {localConst n κ tetrahedralNumber : ℕ} {ϖ h Θ T : ℝ} (hΘ : 100 ≤ Θ) (hCLeTheta : (localConst : ℝ) ≤ Θ) (hNLeTheta4 : (n : ℝ) ≤ Θ)
     (hKappaLe3 : (κ : ℝ) ≤ Θ) (hKappaN : 1 ≤ (κ : ℝ) * n) (hLogFormLe : 1 ≤ (tetrahedralNumber : ℝ)) (hLogLe42 : Real.log tetrahedralNumber ≤ Θ)
     (hVarpiNonneg4 : 0 ≤ ϖ) (hϖ : ϖ ≤ h) (hT : Θ ^ 10 ≤ T) :
-    0 ≤ (degree16 : ℝ) * ϖ * n ^ 2 * (κ * (n + 1) * (Real.log tetrahedralNumber + degree16 * n + degree16 * Real.log (κ * n))) ∧
-      (degree16 : ℝ) * ϖ * n ^ 2 * (κ * (n + 1) * (Real.log tetrahedralNumber + degree16 * n + degree16 * Real.log (κ * n))) ≤ h * T / 4 := by
+    0 ≤ (localConst : ℝ) * ϖ * n ^ 2 * (κ * (n + 1) * (Real.log tetrahedralNumber + localConst * n + localConst * Real.log (κ * n))) ∧
+      (localConst : ℝ) * ϖ * n ^ 2 * (κ * (n + 1) * (Real.log tetrahedralNumber + localConst * n + localConst * Real.log (κ * n))) ≤ h * T / 4 := by
   have hOneLeTheta12 : 1 ≤ Θ := by linarith
   have hLogKappaN : 0 ≤ Real.log ((κ : ℝ) * n) := Real.log_nonneg hKappaN
   have hLogNatNonneg : 0 ≤ Real.log (tetrahedralNumber : ℝ) := Real.log_nonneg hLogFormLe
@@ -74,17 +74,17 @@ theorem entropy_term_bounds2 {degree16 n κ tetrahedralNumber : ℕ} {ϖ h Θ T 
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < κ * n by linarith)
     have : (κ : ℝ) * n ≤ Θ * Θ := mul_le_mul hKappaLe3 hNLeTheta4 (by positivity) (by linarith)
     nlinarith
-  have hLogSumNonneg8 : 0 ≤ Real.log (tetrahedralNumber : ℝ) + (degree16 : ℝ) * n + degree16 * Real.log ((κ : ℝ) * n) :=
+  have hLogSumNonneg8 : 0 ≤ Real.log (tetrahedralNumber : ℝ) + (localConst : ℝ) * n + localConst * Real.log ((κ : ℝ) * n) :=
     add_nonneg (add_nonneg hLogNatNonneg (by positivity)) (mul_nonneg (Nat.cast_nonneg _) hLogKappaN)
-  have hL : Real.log (tetrahedralNumber : ℝ) + (degree16 : ℝ) * n + degree16 * Real.log ((κ : ℝ) * n) ≤ 3 * Θ ^ 3 := by
-    have a1 : (degree16 : ℝ) * n ≤ Θ * Θ := mul_le_mul hCLeTheta hNLeTheta4 (by positivity) (by linarith)
-    have a2 : (degree16 : ℝ) * Real.log ((κ : ℝ) * n) ≤ Θ * Θ ^ 2 := mul_le_mul hCLeTheta hLogKNLe hLogKappaN (by linarith)
+  have hL : Real.log (tetrahedralNumber : ℝ) + (localConst : ℝ) * n + localConst * Real.log ((κ : ℝ) * n) ≤ 3 * Θ ^ 3 := by
+    have a1 : (localConst : ℝ) * n ≤ Θ * Θ := mul_le_mul hCLeTheta hNLeTheta4 (by positivity) (by linarith)
+    have a2 : (localConst : ℝ) * Real.log ((κ : ℝ) * n) ≤ Θ * Θ ^ 2 := mul_le_mul hCLeTheta hLogKNLe hLogKappaN (by linarith)
     have hPowLe42 : Θ ^ 2 ≤ Θ ^ 3 := pow_le_pow_right₀ hOneLeTheta12 (by norm_num)
     have hPowMono12 : Θ ≤ Θ ^ 2 := by nlinarith
     nlinarith
   refine ⟨mul_nonneg (by positivity) (mul_nonneg (by positivity) hLogSumNonneg8), ?_⟩
   have hn2 : (n : ℝ) + 1 ≤ 2 * Θ := by linarith
-  have e1 : (degree16 : ℝ) * ϖ * n ^ 2 * (κ * (n + 1) * (Real.log tetrahedralNumber + degree16 * n + degree16 * Real.log (κ * n)))
+  have e1 : (localConst : ℝ) * ϖ * n ^ 2 * (κ * (n + 1) * (Real.log tetrahedralNumber + localConst * n + localConst * Real.log (κ * n)))
       ≤ Θ * h * Θ ^ 2 * (Θ * (2 * Θ) * (3 * Θ ^ 3)) := by
     have hThetaPos : 0 ≤ Θ := by linarith
     have hHNonneg : 0 ≤ h := le_trans hVarpiNonneg4 hϖ
@@ -97,11 +97,11 @@ theorem entropy_term_bounds2 {degree16 n κ tetrahedralNumber : ℕ} {ϖ h Θ T 
   have hMulBound := mul_le_mul_of_nonneg_left e2 (show (0 : ℝ) ≤ h by linarith)
   linarith
 
-theorem error_sum_le2 {degree16 n κ tetrahedralNumber : ℕ} {ϖ h constC3 t₁ t₂ t₃ t₄ : ℝ} (hn : 1 ≤ (n : ℝ)) (hκ : 1 ≤ (κ : ℝ))
+theorem error_sum_le2 {localConst n κ tetrahedralNumber : ℕ} {ϖ h constC3 t₁ t₂ t₃ t₄ : ℝ} (hn : 1 ≤ (n : ℝ)) (hκ : 1 ≤ (κ : ℝ))
     (hLogFormLe : 1 ≤ (tetrahedralNumber : ℝ)) (hh : 1 ≤ h) (hϖ : ϖ ≤ h)
     (h₁ : 0 ≤ t₁) (h₁' : t₁ * 100 ≤ h) (h₂ : 0 ≤ t₂) (h₂' : t₂ * 100 ≤ h) (h₃ : 0 ≤ t₃)
-    (h₃' : t₃ * 100 ≤ h) (h₄ : 0 ≤ t₄) (hTFourLe : t₄ * 100 ≤ h) (hConstGe : (degree16 : ℝ) * (degree16 + 1) + 1 ≤ constC3) :
-    5 * ((5 * (n : ℝ))⁻¹ * ((degree16 : ℝ) * ϖ * n ^ 2 * (κ * (n + 1) * (Real.log tetrahedralNumber + degree16 * n + degree16 * Real.log (κ * n))) + t₁)
+    (h₃' : t₃ * 100 ≤ h) (h₄ : 0 ≤ t₄) (hTFourLe : t₄ * 100 ≤ h) (hConstGe : (localConst : ℝ) * (localConst + 1) + 1 ≤ constC3) :
+    5 * ((5 * (n : ℝ))⁻¹ * ((localConst : ℝ) * ϖ * n ^ 2 * (κ * (n + 1) * (Real.log tetrahedralNumber + localConst * n + localConst * Real.log (κ * n))) + t₁)
         + t₂) + t₃ + t₄
       ≤ constC3 * h * (κ * (n + 1)) * n * (Real.log tetrahedralNumber + n + Real.log (κ * n)) := by
   have hNNeZero : (n : ℝ) ≠ 0 := by linarith
@@ -116,21 +116,21 @@ theorem error_sum_le2 {degree16 n κ tetrahedralNumber : ℕ} {ϖ h constC3 t₁
   have hHLeP : h ≤ P := by
     have := mul_le_mul_of_nonneg_left hOneLeProduct (show (0 : ℝ) ≤ h by linarith)
     rw [hP]; linarith
-  have hLogSumBound : Real.log (tetrahedralNumber : ℝ) + degree16 * n + degree16 * Real.log ((κ : ℝ) * n)
-      ≤ (degree16 + 1) * (Real.log tetrahedralNumber + n + Real.log (κ * n)) := by
-    nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) degree16) hLogNatNonneg]
-  have e1 : 5 * ((5 * (n : ℝ))⁻¹ * ((degree16 : ℝ) * ϖ * n ^ 2 * (κ * (n + 1) * (Real.log tetrahedralNumber + degree16 * n + degree16 * Real.log (κ * n)))
+  have hLogSumBound : Real.log (tetrahedralNumber : ℝ) + localConst * n + localConst * Real.log ((κ : ℝ) * n)
+      ≤ (localConst + 1) * (Real.log tetrahedralNumber + n + Real.log (κ * n)) := by
+    nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) localConst) hLogNatNonneg]
+  have e1 : 5 * ((5 * (n : ℝ))⁻¹ * ((localConst : ℝ) * ϖ * n ^ 2 * (κ * (n + 1) * (Real.log tetrahedralNumber + localConst * n + localConst * Real.log (κ * n)))
         + t₁) + t₂) + t₃ + t₄
-      = (degree16 : ℝ) * ϖ * n * (κ * (n + 1) * (Real.log tetrahedralNumber + degree16 * n + degree16 * Real.log (κ * n)))
+      = (localConst : ℝ) * ϖ * n * (κ * (n + 1) * (Real.log tetrahedralNumber + localConst * n + localConst * Real.log (κ * n)))
         + ((n : ℝ)⁻¹ * t₁ + 5 * t₂ + t₃ + t₄) := by
     field_simp
     ring
   rw [e1]
-  have e2 : (degree16 : ℝ) * ϖ * n * (κ * (n + 1) * (Real.log tetrahedralNumber + degree16 * n + degree16 * Real.log (κ * n)))
-      ≤ degree16 * (degree16 + 1) * P := by
-    have hLogSumNonneg8 : 0 ≤ Real.log (tetrahedralNumber : ℝ) + (degree16 : ℝ) * n + degree16 * Real.log ((κ : ℝ) * n) :=
+  have e2 : (localConst : ℝ) * ϖ * n * (κ * (n + 1) * (Real.log tetrahedralNumber + localConst * n + localConst * Real.log (κ * n)))
+      ≤ localConst * (localConst + 1) * P := by
+    have hLogSumNonneg8 : 0 ≤ Real.log (tetrahedralNumber : ℝ) + (localConst : ℝ) * n + localConst * Real.log ((κ : ℝ) * n) :=
       add_nonneg (add_nonneg hLogNatNonneg (by positivity)) (mul_nonneg (Nat.cast_nonneg _) hLogKappaN)
-    calc _ ≤ (degree16 : ℝ) * h * n * (κ * (n + 1) * ((degree16 + 1) * (Real.log tetrahedralNumber + n + Real.log (κ * n)))) := by
+    calc _ ≤ (localConst : ℝ) * h * n * (κ * (n + 1) * ((localConst + 1) * (Real.log tetrahedralNumber + n + Real.log (κ * n)))) := by
           gcongr
       _ = _ := by rw [hP]; ring
   have hInvNLeOne : (n : ℝ)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hn
@@ -138,8 +138,8 @@ theorem error_sum_le2 {degree16 n κ tetrahedralNumber : ℕ} {ϖ h constC3 t₁
     have := mul_le_of_le_one_left h₁ hInvNLeOne
     linarith
   have hP0 : 0 ≤ P := by linarith
-  calc _ ≤ degree16 * (degree16 + 1) * P + P := add_le_add e2 hExpand11
-    _ = ((degree16 : ℝ) * (degree16 + 1) + 1) * P := by ring
+  calc _ ≤ localConst * (localConst + 1) * P + P := add_le_add e2 hExpand11
+    _ = ((localConst : ℝ) * (localConst + 1) + 1) * P := by ring
     _ ≤ constC3 * P := mul_le_mul_of_nonneg_right hConstGe hP0
     _ = _ := by rw [hP]; ring
 

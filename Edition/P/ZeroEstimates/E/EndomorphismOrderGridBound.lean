@@ -145,17 +145,17 @@ theorem endomorphism_order_bound (w : Setup2) (sc : InfiniteDepthScaling) (g : E
   have hNPos : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N)
   have hTermNonneg : 0 ≤ ((k : ℝ) + 2 + ((q₀ : ℕ) : ℝ)) * AlgNumbers (.inr j) / N := by positivity
   have hTauQuarterNonneg : 0 ≤ sc.τ / 4 := by have := sc.tauPos; positivity
-  have hTauQuarterLe : sc.τ / 4 ≤ (sc.T ^ 900)⁻¹ := by linarith only [hSumBound, hTermNonneg]
+  have hTauLeErr : sc.τ / 4 ≤ (sc.T ^ 900)⁻¹ := by linarith only [hSumBound, hTermNonneg]
   have hTermLe : ((k : ℝ) + 2 + ((q₀ : ℕ) : ℝ)) * AlgNumbers (.inr j) / N ≤ (sc.T ^ 900)⁻¹ := by linarith only [hSumBound, hTauQuarterNonneg]
-  obtain ⟨hFirst, hSecond⟩ := ApproximationBounds5.aux_bound_and_card_small (card := Fintype.card (Option (σ₀ ⊕ σ₁))) (k := k) hT hTPowThousandLeBeta hKLeTPowSixtyOne
+  obtain ⟨hFirst, hCardErrLeHalf⟩ := ApproximationBounds5.aux_bound_and_card_small (card := Fintype.card (Option (σ₀ ⊕ σ₁))) (k := k) hT hTPowThousandLeBeta hKLeTPowSixtyOne
     hcard (by positivity) le_rfl
   have hLoLeP : ∀ P ∈ sc.ω.S, sc.lo ≤ (P : ℝ) := fun P hP => (sc.bounded2 P hP).1
   have hn : ∀ P ∈ sc.ω.S, sc.n * Real.log P ≤ sc.T := by
     intro P hP
     have hSevenLeP : (7 : ℝ) ≤ (P : ℕ) := by exact_mod_cast sc.ω.primeGe P hP
-    have hLogPLeLogY : Real.log P ≤ Real.log sc.Y := Real.log_le_log (by linarith only [hSevenLeP]) (sc.bounded2 P hP).2
+    have hLogCoeffBound : Real.log P ≤ Real.log sc.Y := Real.log_le_log (by linarith only [hSevenLeP]) (sc.bounded2 P hP).2
     have hnNonneg : (0 : ℝ) ≤ sc.n := Nat.cast_nonneg _
-    exact mul_le_of_le_of_mul_le2 hnNonneg hLogPLeLogY sc.depthBound2
+    exact mul_le_of_le_of_mul_le2 hnNonneg hLogCoeffBound sc.depthBound2
   have hOneLtBetaT : 1 < g.β * sc.T := one_lt_beta_mul_threshold hOneLeBeta hT
   have hK' : g.β * Real.exp (g.K * g.η) < sc.lo := by
     have h1 : g.β * Real.exp (g.K * g.η) ≤ g.β * sc.T := mul_le_mul_of_nonneg_left hExp hBetaPos.le
@@ -185,7 +185,7 @@ theorem endomorphism_order_bound (w : Setup2) (sc : InfiniteDepthScaling) (g : E
     cases α with
     | none => exact Loc.comp hXNondeg.1 (fun z : ZMod N => ((z.val : ℕ) : ℤ))
     | some β => exact Loc.comp (hU β).1 (fun z : ZMod (AlgNumbers β) => ((z.val : ℕ) : ℤ))
-  have hVInl : ∀ a, determinedBy (V (some (.inl a))) T₀ := by
+  have hVLeft : ∀ a, determinedBy (V (some (.inl a))) T₀ := by
     intro a ω ω' h
     show (((U (.inl a) ω).val : ℕ) : ℤ) = (((U (.inl a) ω').val : ℕ) : ℤ)
     rw [hU₀ a ω ω' h]
@@ -193,7 +193,7 @@ theorem endomorphism_order_bound (w : Setup2) (sc : InfiniteDepthScaling) (g : E
     intro b ω ω' h
     show (((U (.inr b) ω).val : ℕ) : ℤ) = (((U (.inr b) ω').val : ℕ) : ℤ)
     rw [hU₁ b ω ω' h]
-  have hUlNe : ∀ v : ZMod (q₀ : ℕ), prob (fun ω => lift2 (shift2 X (fun ω => ul v * V (some (.inr j)) ω)) ω ≠
+  have hWrapProb : ∀ v : ZMod (q₀ : ℕ), prob (fun ω => lift2 (shift2 X (fun ω => ul v * V (some (.inr j)) ω)) ω ≠
       lift2 X ω + ul v * V (some (.inr j)) ω) ≤ (sc.T ^ 900)⁻¹ := by
     intro v
     have hind : Indep X (fun ω => ul v * V (some (.inr j)) ω) :=
@@ -246,7 +246,7 @@ theorem endomorphism_order_bound (w : Setup2) (sc : InfiniteDepthScaling) (g : E
   have hScaledLe2 : ∀ α m μ, ((betaScale2.toNNReal • a) α m μ : ℝ) ≤ g.β * sc.T ^ 2 := fun α m μ => (hScaledBound α m μ).trans hMatchLe
   have hHiDivKLe : 2 * hi / k ≤ g.β / sc.T ^ 2 := two_hi_div_le hT hBetaPos hhi hTPowSixtyLeK
   obtain ⟨hint', hMidBound, -⟩ := scaled_profile_gap_bounds (n := sc.n) (i := none) (j := (some (Sum.inr j) : Option (σ₀ ⊕ σ₁))) (β := g.β) (T := sc.T)
-    (scale12 := g.β * sc.T ^ 2) (k := k) hMatchNonneg hhi hKPos hHiDivKLe hint hEval13
+    (scaleUpper := g.β * sc.T ^ 2) (k := k) hMatchNonneg hhi hKPos hHiDivKLe hint hEval13
   have hR₀ : ((⌈2 * betaScale2 * sc.T ^ 4⌉₊ + 4 : ℕ) : ℝ) ≤ 3 * g.β * sc.T ^ 6 := ceil_activity_bound hT hOneLeBeta hMatchNonneg.le hMatchLe
   have hParamBound := ApproximationBounds5.parameter_constraints_bundle (c' := supportedSet) (c := 2000 * (supportedSet + 100)) (R₀ := ⌈2 * betaScale2 * sc.T ^ 4⌉₊ + 4) (k := k)
     hT (by omega) hExpNonneg3 hTPowLeBeta sc.tPowInvPos he sc.threshold_le_half sc.lambdaLe hApplySixth hMatchNonneg.le hMatchLe hKLeTPowSixtyOne hR₀
@@ -255,29 +255,29 @@ theorem endomorphism_order_bound (w : Setup2) (sc : InfiniteDepthScaling) (g : E
     intro v
     rw [hREq3 v]
     exact le_add_of_nonneg_left (by positivity)
-  have hLeAddCeil : (g.β * sc.T ^ 2) ^ 2 * sc.T ^ 2 + 1 ≤
+  have hScaledSqLeR : (g.β * sc.T ^ 2) ^ 2 * sc.T ^ 2 + 1 ≤
       (g.β * sc.T ^ 2) ^ 2 * sc.T ^ 2 + 1 + ((⌈2 * betaScale2 * sc.T ^ 4⌉₊ + 4 : ℕ) : ℝ) := by
     exact le_add_of_nonneg_right (Nat.cast_nonneg _)
-  have hHundredLeBetaTSq : 100 ≤ g.β * sc.T ^ 2 := hundred_le_beta_mul_sq hT hOneLeBeta
+  have hScaleLarge : 100 ≤ g.β * sc.T ^ 2 := hundred_le_beta_mul_sq hT hOneLeBeta
   have he₁ : g.β * (sc.T ^ 190)⁻¹ ≤ g.β * sc.T ^ 2 := by
     have h1 : (sc.T ^ 190)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ hOneLeT5)
     have h2 : (1 : ℝ) ≤ sc.T ^ 2 := one_le_pow₀ hOneLeT5
     exact mul_le_mul_of_nonneg_left (h1.trans h2) hBetaPos.le
-  have hStepBound := exists_approximation_with_bounds (c := 2000 * (supportedSet + 100)) (by omega) hApplyFull j hNondegData hU₀ hU₁ hQb hEncodings hNLarge2
+  have hExistsApproximation := exists_approximation_with_bounds (c := 2000 * (supportedSet + 100)) (by omega) hApplyFull j hNondegData hU₀ hU₁ hQb hEncodings hNLarge2
   have hθ : (0 : ℝ) < 1 / sc.T := by positivity
-  have hInvTLeOne : 1 / sc.T ≤ 1 := by rw [div_le_one hTPos4]; exact hOneLeT5
+  have hThetaLeOne : 1 / sc.T ≤ 1 := by rw [div_le_one hTPos4]; exact hOneLeT5
   have hApplyBound := finite_order_le_shear_error (w := w) (j := j) (b := betaScale2.toNNReal • a) (V := V) (c := c) (D := D)
-    (ω := sc.ω) (n := sc.n) (T := sc.T) (scale12 := g.β * sc.T ^ 2) (lo := lo) (hi := hi) (supportUpper := sc.lo)
+    (ω := sc.ω) (n := sc.n) (T := sc.T) (scaleUpper := g.β * sc.T ^ 2) (lo := lo) (hi := hi) (supportUpper := sc.lo)
     (τ := sc.τ / 4) (gatherBound := (sc.T ^ 900)⁻¹) (ε := errorEps) (e₁ := g.β * (sc.T ^ 190)⁻¹)
     (R := (g.β * sc.T ^ 2) ^ 2 * sc.T ^ 2 + 1 + ((⌈2 * betaScale2 * sc.T ^ 4⌉₊ + 4 : ℕ) : ℝ)) (B := (g.β * sc.T) ^ supportedSet)
-    (hT := hT) (hn := hn) (hcard := hcard) (hb := hUniform) (hHundredLeBetaTSq := hHundredLeBetaTSq) (hLowerBound17 := hScaledLe2) (he₁ := he₁)
-    (hLeAddCeil := hLeAddCeil) (hsupp := hTailBound) (hPrimeCondition3 := hLoLeP) (hint := hint') (hk := hThreeLeK) (hEval13 := hMidBound)
-    (hlo := hOneLeBeta.trans hBetaLeLo) (hlh := hLoLeHi4) (hhi := hhi) (hV := hVLoc) (hStepBound := hStepBound) (hτ := hTauQuarterNonneg)
-    (hTauQuarterLe := hTauQuarterLe) (hSecond := hSecond) (hc := hc) (hLogPLeLogY := hLogCLe) (hMostPrimes3 := hMostPrimes3) (hg := hGEq15) (hR := hR)
+    (hT := hT) (hn := hn) (hcard := hcard) (hb := hUniform) (hScaleLarge := hScaleLarge) (hLowerBound17 := hScaledLe2) (he₁ := he₁)
+    (hScaledSqLeR := hScaledSqLeR) (hsupp := hTailBound) (hPrimeCondition3 := hLoLeP) (hint := hint') (hk := hThreeLeK) (hEval13 := hMidBound)
+    (hlo := hOneLeBeta.trans hBetaLeLo) (hlh := hLoLeHi4) (hhi := hhi) (hV := hVLoc) (hExistsApproximation := hExistsApproximation) (hτ := hTauQuarterNonneg)
+    (hTauLeErr := hTauLeErr) (hCardErrLeHalf := hCardErrLeHalf) (hc := hc) (hLogCoeffBound := hLogCLe) (hMostPrimes3 := hMostPrimes3) (hg := hGEq15) (hR := hR)
     (hfin := hfin) (hD := hD) (hCover18 := hCover18) (hε := hε) (hΛ := hParamBound.2.1) (X := X) (T₀ := T₀) (T₁ := T₁)
-    (hNondegData := hNondegData) (hN := hN) (hCardLe35 := hCardLe35) (hCardSecondLe := hCardSecondLe) (hVNoneEq := rfl) (hVInl := hVInl) (hV₁ := hV₁) (P := q₀)
-    (ul := ul) (hul := fun v => (hul v).1) (hLogUlBound := hLogUlLe) (hcNeUl := hcNeUl) (hv' := hv') (hUlNe := hUlNe)
-    (θ := 1 / sc.T) (hθ := hθ) (hInvTLeOne := hInvTLeOne) (hRatioLe10 := hRatioLe10)
+    (hNondegData := hNondegData) (hN := hN) (hCardLe35 := hCardLe35) (hCardSecondLe := hCardSecondLe) (hVNoneEq := rfl) (hVLeft := hVLeft) (hV₁ := hV₁) (P := q₀)
+    (ul := ul) (hul := fun v => (hul v).1) (hLogUlBound := hLogUlLe) (hcNeUl := hcNeUl) (hv' := hv') (hWrapProb := hWrapProb)
+    (θ := 1 / sc.T) (hθ := hθ) (hThetaLeOne := hThetaLeOne) (hRatioLe10 := hRatioLe10)
     (q := max threshold4 (2 * shearGridSize (g.β * sc.T ^ 2) sc.T)) (hq := le_max_right _ _) (v := v)
   have hModBound := monotone_integratedDefect q₀ D.supportFiltration v (le_max_left threshold4 (2 * shearGridSize (g.β * sc.T ^ 2) sc.T))
   refine le_trans hModBound (le_trans hApplyBound ?_)

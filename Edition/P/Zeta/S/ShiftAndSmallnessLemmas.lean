@@ -188,7 +188,7 @@ theorem shift (hH : BandApproximantExists) : ∃ C c : ℕ, ∀ (w : ZeroEstimat
   set hat : StructuralData w (ResidueBox (κ := κ) Q × weightedSimplex 𝓔 N) :=
     TransferCertificate.comap2 (fun p : ResidueBox (κ := κ) Q × weightedSimplex 𝓔 N => shiftModVector 1 p.1 p.2) shiftModVector_balanced
       (StructuralData.stack fun α => (J α).toRationalApproximantFamily.toStructuralData)
-  let shiftMap : ResidueBox (κ := κ) Q × weightedSimplex 𝓔 N → (CoordIndex2 κ m → ZMod N₁) → ResidueBox (κ := κ) Q × weightedSimplex 𝓔 N := fun p D =>
+  let actPair : ResidueBox (κ := κ) Q × weightedSimplex 𝓔 N → (CoordIndex2 κ m → ZMod N₁) → ResidueBox (κ := κ) Q × weightedSimplex 𝓔 N := fun p D =>
     (fun α => p.1 α + ((gridLiftInt 𝓔 N p.2 α - gridLiftInt 𝓔 N (residualShiftAct p.2 D) α : ℤ) : ZMod (Q α.2)), residualShiftAct p.2 D)
   let act : ResidueBox (κ := κ) Q × weightedSimplex 𝓔 N → (CoordIndex2 κ m → ZMod N₁) → ResidueBox (κ := κ) Q × weightedSimplex 𝓔 N := fun p D =>
     (fun α => p.1 α - (((D α).val : ℕ) : ZMod (Q α.2)), residualShiftAct p.2 D)
@@ -202,17 +202,17 @@ theorem shift (hH : BandApproximantExists) : ∃ C c : ℕ, ∀ (w : ZeroEstimat
     intro x D
     refine Prod.ext rfl (funext fun α => ?_)
     simp [residualShiftAct, liftAdd]
-  have hShiftBij : ∀ D, Function.Bijective fun p => shiftMap p D := by
+  have hShiftBij : ∀ D, Function.Bijective fun p => actPair p D := by
     intro D
     refine Function.bijective_iff_has_inverse.mpr ⟨fun q =>
       (fun α => q.1 α - ((gridLiftInt 𝓔 N (q.2.1, fun β => q.2.2 β - (((D β).val : ℕ) : ZMod N)) α -
         gridLiftInt 𝓔 N q.2 α : ℤ) : ZMod (Q α.2)), (q.2.1, fun β => q.2.2 β - (((D β).val : ℕ) : ZMod N))),
       fun p => ?_, fun q => ?_⟩
     · refine Prod.ext (funext fun α => ?_) (hus p.2 D)
-      simp only [shiftMap, hus p.2 D]
+      simp only [actPair, hus p.2 D]
       ring
     · refine Prod.ext (funext fun α => ?_) (hShiftSpec q.2 D)
-      simp only [shiftMap, hShiftSpec q.2 D]
+      simp only [actPair, hShiftSpec q.2 D]
       ring
   have hbij : ∀ D, Function.Bijective fun p => act p D := by
     intro D
@@ -225,27 +225,27 @@ theorem shift (hH : BandApproximantExists) : ∃ C c : ℕ, ∀ (w : ZeroEstimat
     · refine Prod.ext (funext fun α => ?_) (hShiftSpec q.2 D)
       simp only [act]
       ring
-  have hA : Le shiftMap hat (TransferCertificate.topPath : StructuralData w (CoordIndex2 κ m → ZMod N₁)) 0 := by
+  have hA : Le actPair hat (TransferCertificate.topPath : StructuralData w (CoordIndex2 κ m → ZMod N₁)) 0 := by
     refine ⟨hShiftBij, fun A X _ => ?_⟩
-    have hg : ∀ p D, shiftModVector 1 (shiftMap p D).1 (shiftMap p D).2 = shiftModVector (𝓔 := 𝓔) (N := N) 1 p.1 p.2 := by
+    have hg : ∀ p D, shiftModVector 1 (actPair p D).1 (actPair p D).2 = shiftModVector (𝓔 := 𝓔) (N := N) 1 p.1 p.2 := by
       intro p D
       funext α
-      simp only [shiftModVector, shiftMap]
+      simp only [shiftModVector, actPair]
       push_cast
       ring
-    have e : hat.Y (fun o => shiftMap (A o) (X o)) = hat.Y A := by
-      show (StructuralData.stack fun α => (J α).toRationalApproximantFamily.toStructuralData).Y (fun o => shiftModVector 1 (shiftMap (A o) (X o)).1 (shiftMap (A o) (X o)).2) =
+    have e : hat.Y (fun o => actPair (A o) (X o)) = hat.Y A := by
+      show (StructuralData.stack fun α => (J α).toRationalApproximantFamily.toStructuralData).Y (fun o => shiftModVector 1 (actPair (A o) (X o)).1 (actPair (A o) (X o)).2) =
         (StructuralData.stack fun α => (J α).toRationalApproximantFamily.toStructuralData).Y (fun o => shiftModVector 1 (A o).1 (A o).2)
       simp only [hg]
     rw [e, dist_self]
   have hoff : ∀ p : ResidueBox (κ := κ) Q × weightedSimplex 𝓔 N, ∀ D : CoordIndex2 κ m → ZMod N₁,
-      (∀ α, (p.2.2 α).val + (D α).val < N) → act p D = shiftMap p D := by
+      (∀ α, (p.2.2 α).val + (D α).val < N) → act p D = actPair p D := by
     intro p D hw
     refine Prod.ext (funext fun α => ?_) rfl
     have hValAdd : (p.2.2 α + (((D α).val : ℕ) : ZMod N)).val = (p.2.2 α).val + (D α).val := by
       rw [ZMod.val_add, ZMod.val_natCast, Nat.mod_eq_of_lt (lt_of_le_of_lt (Nat.le_add_left _ _) (hw α)),
         Nat.mod_eq_of_lt (hw α)]
-    simp only [act, shiftMap, residualShiftAct, liftAdd, gridLiftInt, hValAdd]
+    simp only [act, actPair, residualShiftAct, liftAdd, gridLiftInt, hValAdd]
     push_cast
     ring
   set x : ℝ := ((κ * (m + 1) : ℕ) : ℝ) with hx
@@ -292,7 +292,7 @@ theorem shift (hH : BandApproximantExists) : ∃ C c : ℕ, ∀ (w : ZeroEstimat
     rw [hcard] at h
     exact TransferCertificate.asympMonotone_comap shiftModVector_balanced h
   have hCardFilter : ((Finset.univ.filter fun p : (ResidueBox (κ := κ) Q × weightedSimplex 𝓔 N) × (CoordIndex2 κ m → ZMod N₁) =>
-      act p.1 p.2 ≠ shiftMap p.1 p.2).card : ℝ) ≤
+      act p.1 p.2 ≠ actPair p.1 p.2).card : ℝ) ≤
         τ * (Fintype.card (ResidueBox (κ := κ) Q × weightedSimplex 𝓔 N) * Fintype.card (CoordIndex2 κ m → ZMod N₁)) := by
     refine le_trans ?_ (ZetaTheory.ShearErrorBounds.residue_box_carry_count_bound 𝓔)
     refine Nat.cast_le.mpr (Finset.card_le_card fun p hp => ?_)
@@ -312,6 +312,6 @@ theorem shift (hH : BandApproximantExists) : ∃ C c : ℕ, ∀ (w : ZeroEstimat
     · simp only [TransferCertificate.add, StructuralData.addFamily, TransferCertificate.reweight, TransferCertificate.topPath, MetricCone.zero_box]
     · simp only [TransferCertificate.add, StructuralData.addFamily, TransferCertificate.reweight, TransferCertificate.topPath, MetricCone.zero_box]
   have hF := TransferCertificate.le_comap_equiv_left hE (Equiv.prodComm (weightedSimplex 𝓔 N) (ResidueBox (κ := κ) Q))
-  have hG := TransferCertificate.le_push_left (shiftMap := fun x D => residualShiftAct x D) (fun D => weighted_simplex_shift_bijective2 D) (fun p d => rfl) hF
+  have hG := TransferCertificate.le_push_left (actPair := fun x D => residualShiftAct x D) (fun D => weighted_simplex_shift_bijective2 D) (fun p d => rfl) hF
   refine TransferCertificate.le_mono_error2 (le_congr_of_Y_eq (fun X => push_comap_prodComm_Y _ X) (fun _ => rfl) hG) ?_
   linarith

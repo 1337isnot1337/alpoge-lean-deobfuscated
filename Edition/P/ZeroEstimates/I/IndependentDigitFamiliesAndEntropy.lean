@@ -40,10 +40,10 @@ theorem quotient_digits_nondegenerate {σ : Type} [Fintype σ] [DecidableEq σ] 
   exact hX.comp (isBalanced_pi_map (f := fun α (x : ZMod (q α)) => (((x.val / Ω α : ℕ)) : ZMod (v α)))
     fun α => isBalanced_div_cast (hq α))
 
-theorem shift_reduction_error_le {q P : ℕ} [NeZero q] {X : SampleDomain → ZMod q} (hX : Uniform2 X) {familySeq : SampleDomain → ℤ}
-    (hW : ∀ ω, 0 ≤ familySeq ω ∧ familySeq ω < P) :
-    prob (fun ω => project2 P (lift2 (shift2 X familySeq)) ω ≠ project2 P (lift2 X) ω + (familySeq ω : ZMod P)) ≤ (P : ℝ) / q := by
-  have key : ∀ ω, ¬ (q < (X ω).val + P) → project2 P (lift2 (shift2 X familySeq)) ω = project2 P (lift2 X) ω + (familySeq ω : ZMod P) := by
+theorem shift_reduction_error_le {q P : ℕ} [NeZero q] {X : SampleDomain → ZMod q} (hX : Uniform2 X) {shifted : SampleDomain → ℤ}
+    (hW : ∀ ω, 0 ≤ shifted ω ∧ shifted ω < P) :
+    prob (fun ω => project2 P (lift2 (shift2 X shifted)) ω ≠ project2 P (lift2 X) ω + (shifted ω : ZMod P)) ≤ (P : ℝ) / q := by
+  have key : ∀ ω, ¬ (q < (X ω).val + P) → project2 P (lift2 (shift2 X shifted)) ω = project2 P (lift2 X) ω + (shifted ω : ZMod P) := by
     intro ω hω
     obtain ⟨h0, h1⟩ := hW ω
     obtain ⟨w, hw⟩ := Int.eq_ofNat_of_zero_le h0
@@ -62,7 +62,7 @@ theorem shift_reduction_error_le {q P : ℕ} [NeZero q] {X : SampleDomain → ZM
         exact ⟨by omega, ZMod.val_lt c⟩) (fun a _ b _ h => ZMod.val_injective q h)
     rw [Nat.card_Ico] at h
     exact h.trans (by omega)
-  calc prob (fun ω => project2 P (lift2 (shift2 X familySeq)) ω ≠ project2 P (lift2 X) ω + (familySeq ω : ZMod P))
+  calc prob (fun ω => project2 P (lift2 (shift2 X shifted)) ω ≠ project2 P (lift2 X) ω + (shifted ω : ZMod P))
       ≤ prob (fun ω => q < (X ω).val + P) := FiniteProbability.prob_mono fun ω hω => by
         by_contra h
         exact hω (key ω h)

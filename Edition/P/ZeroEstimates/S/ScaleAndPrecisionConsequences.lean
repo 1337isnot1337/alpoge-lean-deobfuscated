@@ -46,31 +46,31 @@ theorem param_chain_bounds {T β Λ : ℝ} {a cH aH c : ℕ} (hHundredLeT : 100 
       _ ≤ (β * T) ^ c := pow_le_pow_right₀ hOneLeBetaT8 hc
       _ ≤ Λ := hΛ
 
-theorem param_chain_bounds_max {T β Λ G e : ℝ} {auxWeight totalExp2 c : ℕ} (hHundredLeT : 100 ≤ T) (hTPowLe13 : T ^ c ≤ β)
-    (hΛ : (β * T) ^ c ≤ Λ) (hG : T ≤ G) (he0 : 0 < e) (hRatioPowLe3 : (G / e) ^ 20 ≤ Λ) (hee : e ≤ (T ^ (20 * auxWeight))⁻¹)
-    (hTwentyLe3 : 20 ≤ totalExp2) (hc : 20 * (totalExp2 + 20 * auxWeight) ≤ c) (hCLarge5 : 4 * (20 * auxWeight + 20) ≤ c) (hWeightLower : 1 ≤ auxWeight) :
-    T ^ 20 ≤ max G ((β * T) ^ totalExp2) ∧ (T ^ (20 * auxWeight))⁻¹ ≤ 1 / T ^ 20 ∧
-      β⁻¹ ≤ ((T ^ (20 * auxWeight))⁻¹ / T ^ 20) ^ 4 ∧ (max G ((β * T) ^ totalExp2) / (T ^ (20 * auxWeight))⁻¹) ^ 20 ≤ Λ := by
+theorem param_chain_bounds_max {T β Λ G e : ℝ} {shiftedExponent combinedExponent c : ℕ} (hHundredLeT : 100 ≤ T) (hTPowLe13 : T ^ c ≤ β)
+    (hΛ : (β * T) ^ c ≤ Λ) (hG : T ≤ G) (he0 : 0 < e) (hRatioPowLe3 : (G / e) ^ 20 ≤ Λ) (hee : e ≤ (T ^ (20 * shiftedExponent))⁻¹)
+    (hTwentyLe3 : 20 ≤ combinedExponent) (hc : 20 * (combinedExponent + 20 * shiftedExponent) ≤ c) (hCLarge5 : 4 * (20 * shiftedExponent + 20) ≤ c) (hWeightLower : 1 ≤ shiftedExponent) :
+    T ^ 20 ≤ max G ((β * T) ^ combinedExponent) ∧ (T ^ (20 * shiftedExponent))⁻¹ ≤ 1 / T ^ 20 ∧
+      β⁻¹ ≤ ((T ^ (20 * shiftedExponent))⁻¹ / T ^ 20) ^ 4 ∧ (max G ((β * T) ^ combinedExponent) / (T ^ (20 * shiftedExponent))⁻¹) ^ 20 ≤ Λ := by
   have hOneLeT5 : 1 ≤ T := by linarith
   have hTPos4 : 0 < T := by linarith
   have hOneLeBeta3 : 1 ≤ β := (one_le_pow₀ hOneLeT5).trans hTPowLe13
   have hOneLeBetaT8 : 1 ≤ β * T := by nlinarith
   have hTPowPos : 0 < T ^ 20 := by positivity
-  have hTPowLe : T ^ 20 ≤ T ^ (20 * auxWeight) := pow_le_pow_right₀ hOneLeT5 (by omega)
+  have hTPowLe : T ^ 20 ≤ T ^ (20 * shiftedExponent) := pow_le_pow_right₀ hOneLeT5 (by omega)
   refine ⟨?_, by rw [one_div]; exact inv_anti₀ hTPowPos hTPowLe, ?_, ?_⟩
   · refine le_max_of_le_right ?_
     calc T ^ 20 ≤ (β * T) ^ 20 := by gcongr; exact le_mul_of_one_le_left hTPos4.le hOneLeBeta3
-      _ ≤ (β * T) ^ totalExp2 := pow_le_pow_right₀ hOneLeBetaT8 hTwentyLe3
-  · have h : ((T ^ (20 * auxWeight))⁻¹ / T ^ 20) ^ 4 = (T ^ (4 * (20 * auxWeight + 20)))⁻¹ := by
+      _ ≤ (β * T) ^ combinedExponent := pow_le_pow_right₀ hOneLeBetaT8 hTwentyLe3
+  · have h : ((T ^ (20 * shiftedExponent))⁻¹ / T ^ 20) ^ 4 = (T ^ (4 * (20 * shiftedExponent + 20)))⁻¹ := by
       rw [div_eq_mul_inv, ← mul_inv, ← pow_add, inv_pow, ← pow_mul']
     rw [h]
     exact inv_anti₀ (by positivity) ((pow_le_pow_right₀ hOneLeT5 hCLarge5).trans hTPowLe13)
-  · rcases le_total G ((β * T) ^ totalExp2) with h | h
+  · rcases le_total G ((β * T) ^ combinedExponent) with h | h
     · rw [max_eq_right h, div_inv_eq_mul]
-      have h2 : T ^ (20 * auxWeight) ≤ (β * T) ^ (20 * auxWeight) := by
+      have h2 : T ^ (20 * shiftedExponent) ≤ (β * T) ^ (20 * shiftedExponent) := by
         gcongr; exact le_mul_of_one_le_left hTPos4.le hOneLeBeta3
-      calc ((β * T) ^ totalExp2 * T ^ (20 * auxWeight)) ^ 20 ≤ ((β * T) ^ totalExp2 * (β * T) ^ (20 * auxWeight)) ^ 20 := by gcongr
-        _ = (β * T) ^ (20 * (totalExp2 + 20 * auxWeight)) := by rw [← pow_add, ← pow_mul]; ring_nf
+      calc ((β * T) ^ combinedExponent * T ^ (20 * shiftedExponent)) ^ 20 ≤ ((β * T) ^ combinedExponent * (β * T) ^ (20 * shiftedExponent)) ^ 20 := by gcongr
+        _ = (β * T) ^ (20 * (combinedExponent + 20 * shiftedExponent)) := by rw [← pow_add, ← pow_mul]; ring_nf
         _ ≤ (β * T) ^ c := pow_le_pow_right₀ hOneLeBetaT8 hc
         _ ≤ Λ := hΛ
     · rw [max_eq_left h]

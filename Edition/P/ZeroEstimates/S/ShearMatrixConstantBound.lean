@@ -91,7 +91,7 @@ theorem shearMatrix (h : BandApproximantExists) : ProfilePerturbationBound := by
 
   set V : Option (σ₀ ⊕ σ₁) → SampleDomain → ℤ := fun α => α.elim (lift2 X) fun β => lift2 (U β) with hVDef
   set b : Option (σ₀ ⊕ σ₁) → ℕ → ℝ → ℝ≥0 := fun α m μ => betaBound.toNNReal * a α m μ with hBEqSmul
-  set betaTSq : ℝ := g.β * sc.T ^ 2 with hScaleDef3
+  set scaleUpper : ℝ := g.β * sc.T ^ 2 with hScaleDef3
   set R₀ : ℕ := ⌈2 * betaBound * sc.T ^ 4⌉₊ + 4 with hRZeroEq
   have hBetaBoundNonneg : 0 ≤ betaBound := g.betaPos.le.trans hBetaLower
   obtain ⟨hRadNonneg, hProdLe, hNormMulLe, he₁, hAuxEstimate, hPowerBound, hKBound, hTenLeBetaT, hPowerEstimate⟩ := integer_step_scale_bounds (c := 2000 * (c' + 100)) (by omega) hT
@@ -108,7 +108,7 @@ theorem shearMatrix (h : BandApproximantExists) : ProfilePerturbationBound := by
   have hLoEstimate := scaled_profile_decreasing_bounded_supp hst hti hle (supportUpper := sc.lo) hBetaBoundNonneg hOneLeBeta3 hBetaMulExpLtLo
   have hb : ∀ α, IsDecreasingProfile sc.n (b α) := by
     exact hLoEstimate.1
-  have hBUniformBound : ∀ α m μ, (b α m μ : ℝ) ≤ betaTSq := by
+  have hBUniformBound : ∀ α m μ, (b α m μ : ℝ) ≤ scaleUpper := by
     exact fun α m μ => (hLoEstimate.2.1 α m μ).trans hBetaUpper
   have hsupp : ∀ α m μ, b α m μ ≠ 0 → 1 < μ ∧ μ < sc.lo := by
     exact hLoEstimate.2.2
@@ -120,14 +120,14 @@ theorem shearMatrix (h : BandApproximantExists) : ProfilePerturbationBound := by
     calc sc.n * Real.log P ≤ sc.n * Real.log sc.Y :=
           mul_le_mul_of_nonneg_left (Real.log_le_log hP0 (sc.bounded2 P hP).2) (Nat.cast_nonneg _)
       _ ≤ sc.T := sc.depthBound2
-  have hsg := scaled_profile_gap_bounds (n := sc.n) (i := (none : Option (σ₀ ⊕ σ₁))) (j := some (Sum.inr j)) (betaTSq := betaTSq) (lo := lo) (hi := hi)
+  have hsg := scaled_profile_gap_bounds (n := sc.n) (i := (none : Option (σ₀ ⊕ σ₁))) (j := some (Sum.inr j)) (scaleUpper := scaleUpper) (lo := lo) (hi := hi)
     (lt_of_lt_of_le g.betaPos hBetaLower) hHiLe (by omega) hKBound hint hGapLe
   have hBInterleaves : ∀ m μ, b (some (.inr j)) m μ ≤ b none m μ ∧ b none (m + 1) μ ≤ b (some (.inr j)) m μ := by
     exact hsg.1
   have hDiffSupportBounds : ∀ m μ, (b none m μ : ℝ) - b (some (.inr j)) m μ ≠ 0 → (lo ≤ μ ∧ μ ≤ hi) ∧
       2 * μ / k ≤ (b none m μ : ℝ) - b (some (.inr j)) m μ ∧ (b none m μ : ℝ) - b (some (.inr j)) m μ ≤ μ := by
     exact hsg.2.1
-  have hBDiffSupport : ∀ m μ, (b none m μ : ℝ) - b (some (.inr j)) m μ ≠ 0 → μ ≤ betaTSq ∧
+  have hBDiffSupport : ∀ m μ, (b none m μ : ℝ) - b (some (.inr j)) m μ ≠ 0 → μ ≤ scaleUpper ∧
       2 * μ / k ≤ (b none m μ : ℝ) - b (some (.inr j)) m μ ∧ (b none m μ : ℝ) - b (some (.inr j)) m μ ≤ μ := by
     exact hsg.2.2
   have hVLoc : ∀ α, Loc (V α) := by
@@ -151,7 +151,7 @@ theorem shearMatrix (h : BandApproximantExists) : ProfilePerturbationBound := by
       Loc V₁ → prob (fun ω => V₁ ω ≠ lift2 X ω + u₁ * lift2 (U (.inr j)) ω) ≤ sc.τ / 4 →
       w.IsGoodCombinedPoint sc a (fun α => α.elim V₁ fun β => lift2 (U β)) y →
       dist ((k : ℝ≥0)⁻¹ • (D.supportFiltration.eval2 ((u₁ : ℚ), 1)).center2) (betaBound.toNNReal • y) ≤
-        3 * (g.β * (sc.T ^ 190)⁻¹ + betaBound * sc.e) + 2 * betaTSq * sc.T ^ 2 / k + 10 := by
+        3 * (g.β * (sc.T ^ 190)⁻¹ + betaBound * sc.e) + 2 * scaleUpper * sc.T ^ 2 / k + 10 := by
     intro u₁ V₁ y hu₁ hCNNeU hFiberInput hV₁ hFiberAux2 hy
     exact dist_centered_fiber_smul_le w sc g j hst hT hTPowLeBeta2 hBetaTPowLeLambda hBetaLower hBetaUpper hHiLe hcard hkLe hThreeLeK (by funext α m μ; rfl) hb hBUniformBound hsupp
       hLoLeP hNMulLogPLeT hBInterleaves hDiffSupportBounds rfl (fun β => rfl) hVLoc hExistsEForPrime hCNCondition hCLogBound D hRZeroEq (fun v => rfl) (fun v => rfl) hCompat33
@@ -191,7 +191,7 @@ theorem shearMatrix (h : BandApproximantExists) : ProfilePerturbationBound := by
     exact_mod_cast (by linarith : (cN v : ℚ) = u₁)
   have hModularEstimate := dist_nu_sq_le_of_congruent q₀ D (by omega) (R₀ := R₀) (fun v => le_rfl) hOneLeCeil (hPDvdSub.symm.dvd)
     (hPairCondition u fun v => (hcb v).2.2.1) (hPairCondition u' fun v => (hcb v).2.2.2)
-  have hnum := total_error_le_beta_div_T (β := g.β) (T := sc.T) (betaBound := betaBound) (betaTSq := betaTSq) (e := sc.e) (e₁ := g.β * (sc.T ^ 190)⁻¹)
+  have hnum := total_error_le_beta_div_T (β := g.β) (T := sc.T) (betaBound := betaBound) (scaleUpper := scaleUpper) (e := sc.e) (e₁ := g.β * (sc.T ^ 190)⁻¹)
     (R₀ := R₀) (Ord := filtrationDefect q₀ D.supportFiltration (u : ZMod (q₀ : ℕ)) ceilCount) (k := k) (q := ceilCount) hT hPowerEstimate le_rfl hRadNonneg hProdLe hNormMulLe
     he₁ hAuxEstimate hTPowSixtyLeK hRatioLeCeil hCeilLe (Nat.cast_nonneg _) hPowerBound (integratedDefect_nonneg _ _ _ _) hModularValueLe
   have hmid : dist ((w.A.pl q₀).nu2 ((k : ℝ≥0)⁻¹ • (D.supportFiltration.eval2 ((u : ℚ), 1)).center2))

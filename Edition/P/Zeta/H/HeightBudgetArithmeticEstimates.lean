@@ -194,13 +194,13 @@ theorem two_pow_depth_div_le_sq {A x S : ℝ} {n : ℕ} (hA : 0 ≤ A) (hx : 1 �
   have h3 : 64 * S ^ 2 ≤ S ^ 2 * (64 * n) := by nlinarith [sq_nonneg S]
   linarith
 
-theorem heightBudget_add_le {d n : ℕ} {a termVal S h ν auxWeight eL x P errOne A : ℝ} (hd : 1 ≤ (d : ℝ))
+theorem heightBudget_add_le {d n : ℕ} {a termVal S h ν baseTerm eL x P errOne A : ℝ} (hd : 1 ≤ (d : ℝ))
     (hn : 1 ≤ (n : ℝ)) (hnx : (n : ℝ) ≤ x) (hx : 1 ≤ x) (hxS : x ≤ S) (hPx : P * x ^ 7 ≤ S)
     (hP : 1 ≤ P) (ha0 : 0 < a) (hOneLeA3 : a ≤ 1) (hInvAux5 : 1 / a ≤ P) (hKeyBound : 0 ≤ termVal)
     (hTermBound8 : termVal ≤ h * (P * x ^ 4) * errOne) (hWithinBoundsFirst : 0 ≤ errOne) (hh : 1 ≤ h) (hNuNonneg6 : 0 ≤ ν)
     (hν : ν ^ 2 ≤ 2000 * d * n ^ 4) (hELNonneg2 : 0 ≤ eL) (hELLeOne2 : eL ≤ 1) (hA : 0 ≤ A)
-    (hE : 3000 * d * errOne + |auxWeight| * (4000 * d + 50) + 2 * |auxWeight| + 3 + (4 * A + 25) ≤ x) :
-    heightBudget5 d n a termVal S h ν auxWeight eL + binaryPrecision A x * S ^ 46 ≤ h * S ^ 48 := by
+    (hE : 3000 * d * errOne + |baseTerm| * (4000 * d + 50) + 2 * |baseTerm| + 3 + (4 * A + 25) ≤ x) :
+    heightBudget5 d n a termVal S h ν baseTerm eL + binaryPrecision A x * S ^ 46 ≤ h * S ^ 48 := by
   have hS1 : 1 ≤ S := le_trans hx hxS
   have hS0 : 0 ≤ S := by linarith
   have hhNonneg : 0 ≤ h := by linarith
@@ -279,9 +279,9 @@ theorem heightBudget_add_le {d n : ℕ} {a termVal S h ν auxWeight eL x P errOn
     have hLogArgLe : (2 * h) * (S ^ 10 * P) ≤ (2 * h) * S ^ 47 := mul_le_mul_of_nonneg_left hS10PLe (by positivity)
     have e2 : 2 * (h * S ^ 47) = (2 * h) * S ^ 47 := by ring
     linarith
-  have hGateTermLe : auxWeight * (h / a * (ν + 3 * eL + 2) ^ 2 + S ^ 5 * Real.log (2 * h * S ^ 5 / a)) ≤
-      |auxWeight| * ((4000 * d + 50) * (h * S ^ 47) + 2 * (h * S ^ 47)) :=
-    le_trans (mul_le_mul_of_nonneg_right (le_abs_self auxWeight) hBracketNonneg)
+  have hGateTermLe : baseTerm * (h / a * (ν + 3 * eL + 2) ^ 2 + S ^ 5 * Real.log (2 * h * S ^ 5 / a)) ≤
+      |baseTerm| * ((4000 * d + 50) * (h * S ^ 47) + 2 * (h * S ^ 47)) :=
+    le_trans (mul_le_mul_of_nonneg_right (le_abs_self baseTerm) hBracketNonneg)
       (mul_le_mul_of_nonneg_left hBracketLe (abs_nonneg _))
   have hCountTermLe : (binaryPrecision A x : ℝ) * S ^ 46 ≤ (4 * A + 25) * (h * S ^ 47) := by
     have hLogbBound := dyadicDepth_le_linear hA hx
@@ -296,12 +296,12 @@ theorem heightBudget_add_le {d n : ℕ} {a termVal S h ν auxWeight eL x P errOn
     have hLogRatioLe6 : (4 * A + 25) * (x * S ^ 46) ≤ (4 * A + 25) * (h * S ^ 47) :=
       mul_le_mul_of_nonneg_left hXS46Le (by linarith)
     linarith
-  have hTotalEq : heightBudget5 d n a termVal S h ν auxWeight eL = stageCount2 d n * (a * termVal) + S ^ 30 + S ^ 31 +
-      auxWeight * (h / a * (ν + 3 * eL + 2) ^ 2 + S ^ 5 * Real.log (2 * h * S ^ 5 / a)) + S ^ 40 := rfl
+  have hTotalEq : heightBudget5 d n a termVal S h ν baseTerm eL = stageCount2 d n * (a * termVal) + S ^ 30 + S ^ 31 +
+      baseTerm * (h / a * (ν + 3 * eL + 2) ^ 2 + S ^ 5 * Real.log (2 * h * S ^ 5 / a)) + S ^ 40 := rfl
   have hTotalLe : 3000 * d * errOne * h * S ^ 47 + 3 * (h * S ^ 47) +
-      |auxWeight| * ((4000 * d + 50) * (h * S ^ 47) + 2 * (h * S ^ 47)) + (4 * A + 25) * (h * S ^ 47) =
-      (3000 * d * errOne + |auxWeight| * (4000 * d + 50) + 2 * |auxWeight| + 3 + (4 * A + 25)) * (h * S ^ 47) := by ring
-  have l1 : (3000 * d * errOne + |auxWeight| * (4000 * d + 50) + 2 * |auxWeight| + 3 + (4 * A + 25)) * (h * S ^ 47) ≤
+      |baseTerm| * ((4000 * d + 50) * (h * S ^ 47) + 2 * (h * S ^ 47)) + (4 * A + 25) * (h * S ^ 47) =
+      (3000 * d * errOne + |baseTerm| * (4000 * d + 50) + 2 * |baseTerm| + 3 + (4 * A + 25)) * (h * S ^ 47) := by ring
+  have l1 : (3000 * d * errOne + |baseTerm| * (4000 * d + 50) + 2 * |baseTerm| + 3 + (4 * A + 25)) * (h * S ^ 47) ≤
       S * (h * S ^ 47) := mul_le_mul_of_nonneg_right (le_trans hE hxS) (by positivity)
   have e2 : S * (h * S ^ 47) = h * S ^ 48 := by ring
   rw [hTotalEq]

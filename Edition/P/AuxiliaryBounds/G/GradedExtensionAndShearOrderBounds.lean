@@ -164,22 +164,22 @@ private theorem exists_digit_expansion_for_shifts {A : ArithmeticModel} {T : ℝ
       simp only [shift2, hf ω, hf ω', h1] at hX
       exact add_right_cancel hX
 
-variable (w : Setup2) {ω : PrimeWeights2} {n : ℕ} {T scale12 lo hi supportUpper τ gatherBound ε e₁ R B : ℝ} {σ₀ σ₁ : Type} [Fintype σ₀]
+variable (w : Setup2) {ω : PrimeWeights2} {n : ℕ} {T scaleUpper lo hi supportUpper τ gatherBound ε e₁ R B : ℝ} {σ₀ σ₁ : Type} [Fintype σ₀]
   [DecidableEq σ₀] [Fintype σ₁] [DecidableEq σ₁] (j : σ₁) (b : Option (σ₀ ⊕ σ₁) → ℕ → ℝ → ℝ≥0) {k : ℕ}
   (V : Option (σ₀ ⊕ σ₁) → SampleDomain → ℤ) (c : Fin k → ℤ) (D : LocalModels.Data2 w.A.M k)
 
 theorem finite_order_le_shear_error (hT : 100 ≤ T) (hn : ∀ P ∈ ω.S, n * Real.log P ≤ T)
     (hcard : (Fintype.card (Option (σ₀ ⊕ σ₁)) : ℝ) ≤ T) (hb : ∀ α, IsDecreasingProfile n (b α))
-    (hScaleLarge : 100 ≤ scale12) (hLowerBound17 : ∀ α m μ, (b α m μ : ℝ) ≤ scale12) (he₁ : e₁ ≤ scale12)
-    (hScaledSqLeR : scale12 ^ 2 * T ^ 2 + 1 ≤ R) (hsupp : ∀ α m μ, b α m μ ≠ 0 → 1 < μ ∧ μ < supportUpper)
+    (hScaleLarge : 100 ≤ scaleUpper) (hLowerBound17 : ∀ α m μ, (b α m μ : ℝ) ≤ scaleUpper) (he₁ : e₁ ≤ scaleUpper)
+    (hScaledSqLeR : scaleUpper ^ 2 * T ^ 2 + 1 ≤ R) (hsupp : ∀ α m μ, b α m μ ≠ 0 → 1 < μ ∧ μ < supportUpper)
     (hPrimeCondition3 : ∀ P ∈ ω.S, supportUpper ≤ (P : ℝ))
     (hint : ∀ m μ, b (some (.inr j)) m μ ≤ b none m μ ∧ b none (m + 1) μ ≤ b (some (.inr j)) m μ) (hk : 3 ≤ k)
     (hEval13 : ∀ m μ, (b none m μ : ℝ) - b (some (.inr j)) m μ ≠ 0 → (lo ≤ μ ∧ μ ≤ hi) ∧
       2 * μ / k ≤ (b none m μ : ℝ) - b (some (.inr j)) m μ ∧ (b none m μ : ℝ) - b (some (.inr j)) m μ ≤ μ)
-    (hlo : 1 ≤ lo) (hlh : lo ≤ hi) (hhi : hi ≤ scale12) (hV : ∀ α, Loc (V α))
+    (hlo : 1 ≤ lo) (hlh : lo ≤ hi) (hhi : hi ≤ scaleUpper) (hV : ∀ α, Loc (V α))
     (hExistsApproximation : ∀ P ∈ ω.S, ∃ E : Option (σ₀ ⊕ σ₁) → SampleDomain → ZMod ((P : ℕ) ^ n), Bounds5 τ E V)
     (hτ : 0 ≤ τ) (hTauLeErr : τ ≤ gatherBound) (hCardErrLeHalf : 8 * Fintype.card (Option (σ₀ ⊕ σ₁)) * gatherBound ≤ 1 / 2)
-    (hc : Function.Injective c) (hLogBound28 : ∀ v, Real.log (1 + |(c v : ℝ)|) ≤ T ^ 2)
+    (hc : Function.Injective c) (hLogCoeffBound : ∀ v, Real.log (1 + |(c v : ℝ)|) ≤ T ^ 2)
     (hMostPrimes3 : ω.ForMostGoodPrimes ε fun P => Function.Injective fun v => (c v : ZMod P))
     (hg : ∀ v, D.g v = shear6 (c v)) (hR : ∀ v, (D.R v : ℝ) ≤ R) (hfin : ∀ v, w.A.isFiniteBasic (D.z v))
     (hD : ∀ v, w.d.D (D.z v) ≤ B)
@@ -193,17 +193,17 @@ theorem finite_order_le_shear_error (hT : 100 ≤ T) (hn : ∀ P ∈ ω.S, n * R
     (P : Nat.Primes) (ul : ZMod P → ℤ) (hul : ∀ v, ((ul v : ℤ) : ZMod P) = v)
     (hLogUlBound : ∀ v, Real.log (1 + |(ul v : ℝ)|) ≤ T ^ 2) (hcNeUl : ∀ v w', c w' ≠ ul v)
     (hv' : ∀ v, ω.ForMostGoodPrimes ε fun P' => ∀ w', (c w' : ZMod P') ≠ (ul v : ZMod P'))
-    (hNonzero25 : ∀ v, prob (fun ω => lift2 (shift2 X (fun ω => ul v * V (some (.inr j)) ω)) ω ≠
+    (hWrapProb : ∀ v, prob (fun ω => lift2 (shift2 X (fun ω => ul v * V (some (.inr j)) ω)) ω ≠
       lift2 X ω + ul v * V (some (.inr j)) ω) ≤ gatherBound)
     {θ : ℝ} (hθ : 0 < θ) (hThetaLeOne : θ ≤ 1) (hRatioLe10 : hi / lo ≤ ((P : ℕ) : ℝ) * (1 - θ))
-    {q : ℕ} (hq : 2 * shearGridSize scale12 T ≤ q) (v : ZMod P) :
-    filtrationDefect P D.supportFiltration v q ≤ (1 + 1 / θ) * (5 * (1 + hi / lo) * shearErrorBudget scale12 T gatherBound e₁ (Fintype.card (Option (σ₀ ⊕ σ₁))) k) := by
+    {q : ℕ} (hq : 2 * shearGridSize scaleUpper T ≤ q) (v : ZMod P) :
+    filtrationDefect P D.supportFiltration v q ≤ (1 + 1 / θ) * (5 * (1 + hi / lo) * shearErrorBudget scaleUpper T gatherBound e₁ (Fintype.card (Option (σ₀ ⊕ σ₁))) k) := by
   classical
   have hOneLeK : 1 ≤ k := le_trans (by norm_num) hk
   have hOneLeKReal : (1 : ℝ) ≤ k := by exact_mod_cast hOneLeK
   have hThreeLeK : (3 : ℝ) ≤ k := by exact_mod_cast hk
   have hTPos4 : (0 : ℝ) ≤ T := by linarith only [hT]
-  have hMulSpecNonneg : (0 : ℝ) ≤ scale12 := by linarith only [hScaleLarge]
+  have hMulSpecNonneg : (0 : ℝ) ≤ scaleUpper := by linarith only [hScaleLarge]
   have hLoNonneg : (0 : ℝ) ≤ lo := by linarith only [hlo]
   have hHiNonneg : (0 : ℝ) ≤ hi := by linarith only [hlo, hlh]
   have hENonneg2 : 0 ≤ e₁ := by
@@ -216,23 +216,23 @@ theorem finite_order_le_shear_error (hT : 100 ≤ T) (hn : ∀ P ∈ ω.S, n * R
     obtain ⟨E, hE⟩ := hExistsApproximation P' hP'
     exact dist_nonneg.trans (hQ E hE)
   obtain ⟨hMemSpec, hValSpec, hzBound, hNotMaxIdeal, hneg⟩ := gram_lower_bound_of_profile_bounds w j b V c D hT hn hcard hb hScaleLarge hLowerBound17 he₁ hScaledSqLeR hsupp hPrimeCondition3
-    hint hk hEval13 (by linarith only [hlo]) hlh hhi hV hExistsApproximation hτ hTauLeErr hCardErrLeHalf hc hLogBound28 hMostPrimes3 hg hR hfin hD hCover18 hε hΛ
+    hint hk hEval13 (by linarith only [hlo]) hlh hhi hV hExistsApproximation hτ hTauLeErr hCardErrLeHalf hc hLogCoeffBound hMostPrimes3 hg hR hfin hD hCover18 hε hΛ
   obtain ⟨y, -, hyIntegral, hyStep, hyAux, hySpec⟩ := normSq_gain_lower_bound w j b V c D hT hn hcard hb hScaleLarge hLowerBound17 he₁ hScaledSqLeR hsupp hPrimeCondition3
-    hint hk hEval13 hlo hlh hhi hV hExistsApproximation hτ hTauLeErr hCardErrLeHalf hc hLogBound28 hMostPrimes3 hg hR hfin hD hCover18 hε hΛ X T₀ T₁ hNondegData hN hCardLe35 hCardSecondLe
+    hint hk hEval13 hlo hlh hhi hV hExistsApproximation hτ hTauLeErr hCardErrLeHalf hc hLogCoeffBound hMostPrimes3 hg hR hfin hD hCover18 hε hΛ X T₀ T₁ hNondegData hN hCardLe35 hCardSecondLe
     hVNoneEq hVLeft hV₁
   have hPointwise := fun v : ZMod P => energy_increment_ge w j b V c D hT hn hcard hb hScaleLarge hLowerBound17 he₁ hScaledSqLeR hsupp hPrimeCondition3
-    hint hk hEval13 hlo hlh hhi hV hExistsApproximation hτ hTauLeErr hCardErrLeHalf hc hLogBound28 hMostPrimes3 hg hR hfin hD hCover18 hε hΛ X T₀ T₁ hNondegData hN hCardLe35 hCardSecondLe
-    hVNoneEq hVLeft hV₁ (ul v) (hLogUlBound v) (hv' v) (hNonzero25 v)
+    hint hk hEval13 hlo hlh hhi hV hExistsApproximation hτ hTauLeErr hCardErrLeHalf hc hLogCoeffBound hMostPrimes3 hg hR hfin hD hCover18 hε hΛ X T₀ T₁ hNondegData hN hCardLe35 hCardSecondLe
+    hVNoneEq hVLeft hV₁ (ul v) (hLogUlBound v) (hv' v) (hWrapProb v)
   choose x _ hxPointwise hxd hxn hPointwise7 using hPointwise
   obtain ⟨hSignedDigits, hSecondNondegenerate, hBoundSpec, hFinalSpec⟩ := exists_digit_expansion_for_shifts (A := w.A) X T₀ T₁ hNondegData hN hCardLe35 hCardSecondLe (V (some (.inr j))) (hV₁ j) P
-  have hTermNonneg : 0 ≤ shearErrorBound scale12 T gatherBound (Fintype.card (Option (σ₀ ⊕ σ₁))) k := by
+  have hTermNonneg : 0 ≤ shearErrorBound scaleUpper T gatherBound (Fintype.card (Option (σ₀ ⊕ σ₁))) k := by
     unfold shearErrorBound conditionalEntropy_le_error_bound
     positivity
-  have hSumLe : 100 * (k : ℝ) ^ 2 * (e₁ + 3) * scale12 * T + 10 * scale12 ^ 2 * T + 1 ≤
-      shearErrorBudget scale12 T gatherBound e₁ (Fintype.card (Option (σ₀ ⊕ σ₁))) k := by
+  have hSumLe : 100 * (k : ℝ) ^ 2 * (e₁ + 3) * scaleUpper * T + 10 * scaleUpper ^ 2 * T + 1 ≤
+      shearErrorBudget scaleUpper T gatherBound e₁ (Fintype.card (Option (σ₀ ⊕ σ₁))) k := by
     unfold shearErrorBudget
     linarith only [hTermNonneg]
-  have hOneLeMulT : (1 : ℝ) ≤ scale12 * T := by nlinarith only [hScaleLarge, hT]
+  have hOneLeMulT : (1 : ℝ) ≤ scaleUpper * T := by nlinarith only [hScaleLarge, hT]
   have hKLeKSq : (k : ℝ) ≤ (k : ℝ) ^ 2 := by nlinarith only [hOneLeKReal]
   have hDetNe : (chartMatrix (OnePoint.infty : OnePoint ℚ)).det ≠ 0 := by
     simp [chartMatrix, Matrix.det_fin_two_of]
@@ -252,9 +252,9 @@ theorem finite_order_le_shear_error (hT : 100 ≤ T) (hn : ∀ P ∈ ω.S, n * R
       Matrix.empty_val', Matrix.cons_val_fin_one, one_mul, mul_one]
     intro h
     exact h1 (by linarith only [h])
-  let extData := appendGradedData D (chartMatrix OnePoint.infty) hDetNe hNeInfty y (shearGridSize scale12 T) hyIntegral
+  let extData := appendGradedData D (chartMatrix OnePoint.infty) hDetNe hNeInfty y (shearGridSize scaleUpper T) hyIntegral
   let placeData : ZMod P → LocalModels.Data2 w.A.M (k + 1) := fun v =>
-    appendGradedData D (shear6 (ul v)) (hDetNeV v) (hNeV v) (x v) (shearGridSize scale12 T) (hxPointwise v)
+    appendGradedData D (shear6 (ul v)) (hDetNeV v) (hNeV v) (x v) (shearGridSize scaleUpper T) (hxPointwise v)
   have hgi : ∀ w' : Fin k, extData.g w'.castSucc = D.g w' := fun w' => by simp [extData, appendGradedData]
   have hzi : ∀ w' : Fin k, extData.z w'.castSucc = D.z w' := fun w' => by simp [extData, appendGradedData]
   have hExtR : ∀ w' : Fin k, extData.R w'.castSucc = D.R w' := fun w' => by simp [extData, appendGradedData]
@@ -263,10 +263,10 @@ theorem finite_order_le_shear_error (hT : 100 ≤ T) (hn : ∀ P ∈ ω.S, n * R
   have hPlaceR : ∀ v (w' : Fin k), (placeData v).R w'.castSucc = D.R w' := fun v w' => by simp [placeData, appendGradedData]
   have hExtGLast : extData.g (Fin.last k) = chartMatrix OnePoint.infty := by simp [extData, appendGradedData]
   have hExtZLast : extData.z (Fin.last k) = y := by simp [extData, appendGradedData]
-  have hExtRLast : extData.R (Fin.last k) = shearGridSize scale12 T := by simp [extData, appendGradedData]
+  have hExtRLast : extData.R (Fin.last k) = shearGridSize scaleUpper T := by simp [extData, appendGradedData]
   have hgl : ∀ v, (placeData v).g (Fin.last k) = shear6 (ul v) := fun v => by simp [placeData, appendGradedData]
   have hPlaceZLast : ∀ v, (placeData v).z (Fin.last k) = x v := fun v => by simp [placeData, appendGradedData]
-  have hPlaceRLast : ∀ v, (placeData v).R (Fin.last k) = shearGridSize scale12 T := fun v => by simp [placeData, appendGradedData]
+  have hPlaceRLast : ∀ v, (placeData v).R (Fin.last k) = shearGridSize scaleUpper T := fun v => by simp [placeData, appendGradedData]
   have hHiCoe : ((hi.toNNReal : ℝ≥0) : ℝ) = hi := Real.coe_toNNReal _ hHiNonneg
   have hLoCoe : ((lo.toNNReal : ℝ≥0) : ℝ) = lo := Real.coe_toNNReal _ hLoNonneg
   have hLoPos : (0 : ℝ≥0) < lo.toNNReal := Real.toNNReal_pos.mpr (by linarith only [hlo])
@@ -275,57 +275,57 @@ theorem finite_order_le_shear_error (hT : 100 ≤ T) (hn : ∀ P ∈ ω.S, n * R
     rw [hHiCoe, hLoCoe]; exact hRatioLe10
   have hsq := Real.sq_sqrt hMemSpec
   have hs0 := Real.sqrt_nonneg (selfPairingSum n b)
-  have hKSqNonneg : 0 ≤ (k : ℝ) ^ 2 * scale12 * T := by positivity
-  have hz2 : ∀ w', norm2 (D.z w') ^ 2 ≤ selfPairingSum n b + 3 * scale12 * T * e₁ := by
+  have hKSqNonneg : 0 ≤ (k : ℝ) ^ 2 * scaleUpper * T := by positivity
+  have hz2 : ∀ w', norm2 (D.z w') ^ 2 ≤ selfPairingSum n b + 3 * scaleUpper * T * e₁ := by
     intro w'
     have h2 : norm2 (D.z w') ^ 2 ≤ (√(selfPairingSum n b) + e₁) ^ 2 := pow_le_pow_left₀ (normOf_nonneg _) (hzBound w') 2
     have h3 := mul_le_mul_of_nonneg_right hValSpec hENonneg2
     have h4 := mul_le_mul_of_nonneg_right he₁ hENonneg2
-    have h5 : scale12 * e₁ * 1 ≤ scale12 * e₁ * T :=
+    have h5 : scaleUpper * e₁ * 1 ≤ scaleUpper * e₁ * T :=
       mul_le_mul_of_nonneg_left (by linarith only [hT]) (mul_nonneg hMulSpecNonneg hENonneg2)
     nlinarith only [h2, hsq, h3, h4, h5]
   have hScaledZNormSqBound : ∀ w', (k : ℝ) ^ 2 * norm2 (D.z w') ^ 2 ≤ (k : ℝ) ^ 2 * selfPairingSum n b +
-      shearErrorBudget scale12 T gatherBound e₁ (Fintype.card (Option (σ₀ ⊕ σ₁))) k := by
+      shearErrorBudget scaleUpper T gatherBound e₁ (Fintype.card (Option (σ₀ ⊕ σ₁))) k := by
     intro w'
     have h1 := mul_le_mul_of_nonneg_left (hz2 w') (sq_nonneg (k : ℝ))
-    have h2 : 3 * (k : ℝ) ^ 2 * scale12 * T * e₁ ≤ 100 * (k : ℝ) ^ 2 * (e₁ + 3) * scale12 * T := by
+    have h2 : 3 * (k : ℝ) ^ 2 * scaleUpper * T * e₁ ≤ 100 * (k : ℝ) ^ 2 * (e₁ + 3) * scaleUpper * T := by
       nlinarith only [hKSqNonneg, hENonneg2]
     nlinarith only [h1, h2, hSumLe, hMulSpecNonneg, hTPos4]
-  have hCostNonneg : 0 ≤ shearErrorBudget scale12 T gatherBound e₁ (Fintype.card (Option (σ₀ ⊕ σ₁))) k := by
-    have : 0 ≤ 100 * (k : ℝ) ^ 2 * (e₁ + 3) * scale12 * T := by
+  have hCostNonneg : 0 ≤ shearErrorBudget scaleUpper T gatherBound e₁ (Fintype.card (Option (σ₀ ⊕ σ₁))) k := by
+    have : 0 ≤ 100 * (k : ℝ) ^ 2 * (e₁ + 3) * scaleUpper * T := by
       have : 0 ≤ e₁ + 3 := by linarith only [hENonneg2]
       positivity
     nlinarith only [this, hSumLe, hMulSpecNonneg, hTPos4]
-  have hFiberNormBound : norm2 (D.supportFiltration.eval2 (0, 1)) ≤ k * (scale12 * T + e₁) := by
+  have hFiberNormBound : norm2 (D.supportFiltration.eval2 (0, 1)) ≤ k * (scaleUpper * T + e₁) := by
     refine (norm_generic_fiber_le_sum D (by simp)).trans ?_
-    calc ∑ w', norm2 (D.z w') ≤ ∑ summandIndex : Fin k, (scale12 * T + e₁) :=
+    calc ∑ w', norm2 (D.z w') ≤ ∑ summandIndex : Fin k, (scaleUpper * T + e₁) :=
           Finset.sum_le_sum fun w' _ => (hzBound w').trans (by linarith only [hValSpec])
-      _ = k * (scale12 * T + e₁) := by
+      _ = k * (scaleUpper * T + e₁) := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  have hδ : 3 * norm2 (D.supportFiltration.eval2 (0, 1)) ≤ shearErrorBudget scale12 T gatherBound e₁ (Fintype.card (Option (σ₀ ⊕ σ₁))) k := by
-    have h1 : 3 * ((k : ℝ) * (scale12 * T)) ≤ 300 * ((k : ℝ) ^ 2 * scale12 * T) := by
-      nlinarith only [mul_le_mul_of_nonneg_right hKLeKSq (by positivity : (0 : ℝ) ≤ scale12 * T), hKSqNonneg]
-    have h2 : 3 * ((k : ℝ) * e₁) ≤ 100 * ((k : ℝ) ^ 2 * scale12 * T) * e₁ := by
+  have hδ : 3 * norm2 (D.supportFiltration.eval2 (0, 1)) ≤ shearErrorBudget scaleUpper T gatherBound e₁ (Fintype.card (Option (σ₀ ⊕ σ₁))) k := by
+    have h1 : 3 * ((k : ℝ) * (scaleUpper * T)) ≤ 300 * ((k : ℝ) ^ 2 * scaleUpper * T) := by
+      nlinarith only [mul_le_mul_of_nonneg_right hKLeKSq (by positivity : (0 : ℝ) ≤ scaleUpper * T), hKSqNonneg]
+    have h2 : 3 * ((k : ℝ) * e₁) ≤ 100 * ((k : ℝ) ^ 2 * scaleUpper * T) * e₁ := by
       have h3 : (k : ℝ) * e₁ ≤ (k : ℝ) ^ 2 * e₁ := mul_le_mul_of_nonneg_right hKLeKSq hENonneg2
-      have h4 : (k : ℝ) ^ 2 * e₁ ≤ (k : ℝ) ^ 2 * (scale12 * T) * e₁ := by
+      have h4 : (k : ℝ) ^ 2 * e₁ ≤ (k : ℝ) ^ 2 * (scaleUpper * T) * e₁ := by
         have h5 : 0 ≤ (k : ℝ) ^ 2 * e₁ := by positivity
         nlinarith only [h5, hOneLeMulT]
       nlinarith only [h3, h4, hENonneg2, hKSqNonneg]
-    have hScaledErrorIdentity : 100 * ((k : ℝ) ^ 2 * scale12 * T) * e₁ + 300 * ((k : ℝ) ^ 2 * scale12 * T) =
-        100 * (k : ℝ) ^ 2 * (e₁ + 3) * scale12 * T := by ring
+    have hScaledErrorIdentity : 100 * ((k : ℝ) ^ 2 * scaleUpper * T) * e₁ + 300 * ((k : ℝ) ^ 2 * scaleUpper * T) =
+        100 * (k : ℝ) ^ 2 * (e₁ + 3) * scaleUpper * T := by ring
     nlinarith only [hFiberNormBound, h1, h2, hScaledErrorIdentity, hSumLe, hMulSpecNonneg, hTPos4]
   have hAux := hNotMaxIdeal
   have hYSpec := hySpec extData hgi hzi hExtR hExtGLast hExtZLast hExtRLast
   rw [← hHiCoe] at hYSpec
   have hLoBound : ∀ v, 2 * k * (lo.toNNReal : ℝ) * (totalWeight5 n (b none) +
-      profileMassSum n (fun a : σ₀ => b (some (.inl a)))) - shearErrorBudget scale12 T gatherBound e₁ (Fintype.card (Option (σ₀ ⊕ σ₁))) k ≤
+      profileMassSum n (fun a : σ₀ => b (some (.inl a)))) - shearErrorBudget scaleUpper T gatherBound e₁ (Fintype.card (Option (σ₀ ⊕ σ₁))) k ≤
       norm2 ((placeData v).supportFiltration.eval2 (0, 1)) ^ 2 - norm2 (D.supportFiltration.eval2 (0, 1)) ^ 2 := by
     intro v
     rw [hLoCoe]
     exact hPointwise7 v (placeData v) (hPlaceG v) (hPlaceZ v) (hPlaceR v) (hgl v) (hPlaceZLast v) (hPlaceRLast v)
   have hHiLowerBound : -(k * (hi.toNNReal : ℝ) * (profileMassSum n (fun b' : σ₁ => b (some (.inr b'))) +
       (totalWeight5 n (b none) + profileMassSum n (fun a : σ₀ => b (some (.inl a)))))) -
-      shearErrorBudget scale12 T gatherBound e₁ (Fintype.card (Option (σ₀ ⊕ σ₁))) k ≤
+      shearErrorBudget scaleUpper T gatherBound e₁ (Fintype.card (Option (σ₀ ⊕ σ₁))) k ≤
       (hi.toNNReal : ℝ) * ∑ w', pairing2 (D.z w') (hSignedDigits.neg2 w.A.toEquivariantModel) := by
     rw [hHiCoe]
     set M := profileMassSum n (fun b' : σ₁ => b (some (.inr b'))) +
@@ -335,13 +335,13 @@ theorem finite_order_le_shear_error (hT : 100 ≤ T) (hn : ∀ P ∈ ω.S, n * R
             rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         _ ≤ _ := Finset.sum_le_sum fun w' _ => hneg hSignedDigits hSecondNondegenerate w'
     have h1 := mul_le_mul_of_nonneg_left hsum hHiNonneg
-    have h2 : hi * ((k : ℝ) * (10 * (e₁ + 3) * T)) ≤ 100 * (k : ℝ) ^ 2 * (e₁ + 3) * scale12 * T := by
+    have h2 : hi * ((k : ℝ) * (10 * (e₁ + 3) * T)) ≤ 100 * (k : ℝ) ^ 2 * (e₁ + 3) * scaleUpper * T := by
       have hErrorMulTNonneg : 0 ≤ (e₁ + 3) * T := by
         have : 0 ≤ e₁ + 3 := by linarith only [hENonneg2]
         positivity
-      have h3 : hi * (k : ℝ) ≤ scale12 * (k : ℝ) ^ 2 :=
+      have h3 : hi * (k : ℝ) ≤ scaleUpper * (k : ℝ) ^ 2 :=
         mul_le_mul hhi hKLeKSq (by positivity) hMulSpecNonneg
-      have hpos : 0 ≤ scale12 * (k : ℝ) ^ 2 * ((e₁ + 3) * T) := by positivity
+      have hpos : 0 ≤ scaleUpper * (k : ℝ) ^ 2 * ((e₁ + 3) * T) := by positivity
       nlinarith only [mul_le_mul_of_nonneg_right h3 hErrorMulTNonneg, hpos]
     nlinarith only [h1, h2, hSumLe, hMulSpecNonneg, hTPos4]
   have key := endomorphismOrders_le_of_extension (A := w.A) P hOneLeK D extData placeData hgi hzi hExtR hPlaceG hPlaceZ hPlaceR hLoPos hLoLeHi hθ hThetaLeOne hRatioLe

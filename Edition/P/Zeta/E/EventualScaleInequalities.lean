@@ -49,24 +49,24 @@ theorem eventually_tangentHeightStep_bounds {h₀ b : ℝ} (hh₀ : 0 < h₀) (h
   calc 1 / x ^ (h₀ + 1) ≤ L / x ^ (h₀ + 1) := div_le_div_of_nonneg_right hL hPowPos.le
     _ ≤ L / (⌈P⌉₊ : ℝ) := div_le_div_of_nonneg_left hLNonneg10 hnpos hBoundLe2
 
-theorem eventually_depth_scale_bounds {d β a' h₀ slack7 c : ℝ} (hβ : 0 < β) (hd : 0 ≤ d) (hSlackNonneg : 0 ≤ slack7)
+theorem eventually_depth_scale_bounds {d β a' h₀ xOneMax c : ℝ} (hβ : 0 < β) (hd : 0 ≤ d) (hSlackNonneg : 0 ≤ xOneMax)
     (hc : 3 * |a'| + 5 ≤ c) (hh₀ : 0 < h₀) : ∀ᶠ x : ℝ in atTop, ∀ N : ℝ, 2 * x ^ (|a'| + 1) ≤ N →
       N ≤ 4 * x ^ (|a'| + 1) + 4 →
       d * (Real.log x / β + 1) ≤ x ∧ d * (Real.log x / β + 1) ≤ N ∧
-      d * (Real.log x / β + 1) * N ^ 2 * (1 + slack7) * (2 * Real.log x * x ^ a' + 1) ≤
+      d * (Real.log x / β + 1) * N ^ 2 * (1 + xOneMax) * (2 * Real.log x * x ^ a' + 1) ≤
         x ^ (3 * |a'| + h₀ + 8) ∧
-      d * (Real.log x / β + 1) * N ^ 2 * (1 + slack7) * x ^ a' ≤ x ^ c ∧
-      Real.log x / x + (1 + d * (Real.log x / β + 1) * slack7) / Real.sqrt x ≤ 1 := by
+      d * (Real.log x / β + 1) * N ^ 2 * (1 + xOneMax) * x ^ a' ≤ x ^ c ∧
+      Real.log x / x + (1 + d * (Real.log x / β + 1) * xOneMax) / Real.sqrt x ≤ 1 := by
   set a := |a'| with ha
   have ha0 : 0 ≤ a := abs_nonneg a'
   set D := d / β + d with hD
   have hD0 : 0 ≤ D := add_nonneg (div_nonneg hd hβ.le) hd
   filter_upwards [eventually_gt_atTop (1 : ℝ), Real.tendsto_log_atTop.eventually_ge_atTop (1 : ℝ),
     eventually_mul_log_le_rpow D 1 one_pos,
-    eventually_mul_rpow_log_pow_le (192 * D * (1 + slack7)) (3 * a + 2) (3 * a + h₀ + 8) 2 (by linarith),
-    eventually_mul_rpow_log_pow_le (64 * D * (1 + slack7)) (3 * a + 2) c 1 (by linarith),
+    eventually_mul_rpow_log_pow_le (192 * D * (1 + xOneMax)) (3 * a + 2) (3 * a + h₀ + 8) 2 (by linarith),
+    eventually_mul_rpow_log_pow_le (64 * D * (1 + xOneMax)) (3 * a + 2) c 1 (by linarith),
     eventually_mul_log_le_rpow 2 1 one_pos,
-    eventually_mul_log_le_rpow (2 + 2 * D * slack7) (1 / 2) (by norm_num)] with x h1 hL hM h3 h4 h5 h6
+    eventually_mul_log_le_rpow (2 + 2 * D * xOneMax) (1 / 2) (by norm_num)] with x h1 hL hM h3 h4 h5 h6
   intro N hN1 hN2
   have hx0 : 0 < x := by linarith
   rw [Real.rpow_one] at hM h5
@@ -92,47 +92,47 @@ theorem eventually_depth_scale_bounds {d β a' h₀ slack7 c : ℝ} (hβ : 0 < �
   have h64Nonneg : 0 ≤ 64 * (x ^ (a + 1) * x ^ (a + 1)) := by nlinarith
   have e1 : d * (L / β + 1) * N ^ 2 ≤ D * L * (64 * (x ^ (a + 1) * x ^ (a + 1))) :=
     mul_le_mul hDLe hNSqLe (sq_nonneg N) hDL
-  have hC4RatioAux : 0 ≤ 1 + slack7 := by linarith
-  have hProdNonneg : 0 ≤ D * L * (64 * (x ^ (a + 1) * x ^ (a + 1))) * (1 + slack7) :=
+  have hC4RatioAux : 0 ≤ 1 + xOneMax := by linarith
+  have hProdNonneg : 0 ≤ D * L * (64 * (x ^ (a + 1) * x ^ (a + 1))) * (1 + xOneMax) :=
     mul_nonneg (mul_nonneg hDL h64Nonneg) hC4RatioAux
-  have e2 : d * (L / β + 1) * N ^ 2 * (1 + slack7) ≤
-      D * L * (64 * (x ^ (a + 1) * x ^ (a + 1))) * (1 + slack7) :=
+  have e2 : d * (L / β + 1) * N ^ 2 * (1 + xOneMax) ≤
+      D * L * (64 * (x ^ (a + 1) * x ^ (a + 1))) * (1 + xOneMax) :=
     mul_le_mul_of_nonneg_right e1 hC4RatioAux
   have hLinLe : 2 * L * x ^ a' + 1 ≤ 3 * L * x ^ a := by
     nlinarith [mul_le_mul_of_nonneg_left hPowMono (by linarith : (0 : ℝ) ≤ 2 * L),
       mul_le_mul hL hxa zero_le_one hLNonneg10]
   refine ⟨by linarith, by linarith, ?_, ?_, ?_⟩
-  · calc d * (L / β + 1) * N ^ 2 * (1 + slack7) * (2 * L * x ^ a' + 1)
-        ≤ D * L * (64 * (x ^ (a + 1) * x ^ (a + 1))) * (1 + slack7) * (3 * L * x ^ a) :=
+  · calc d * (L / β + 1) * N ^ 2 * (1 + xOneMax) * (2 * L * x ^ a' + 1)
+        ≤ D * L * (64 * (x ^ (a + 1) * x ^ (a + 1))) * (1 + xOneMax) * (3 * L * x ^ a) :=
           mul_le_mul e2 hLinLe (by positivity) hProdNonneg
-      _ = 192 * D * (1 + slack7) * (x ^ (3 * a + 2) * L ^ 2) := by rw [hPowSplit]; ring
+      _ = 192 * D * (1 + xOneMax) * (x ^ (3 * a + 2) * L ^ 2) := by rw [hPowSplit]; ring
       _ ≤ _ := h3
-  · calc d * (L / β + 1) * N ^ 2 * (1 + slack7) * x ^ a'
-        ≤ D * L * (64 * (x ^ (a + 1) * x ^ (a + 1))) * (1 + slack7) * x ^ a :=
+  · calc d * (L / β + 1) * N ^ 2 * (1 + xOneMax) * x ^ a'
+        ≤ D * L * (64 * (x ^ (a + 1) * x ^ (a + 1))) * (1 + xOneMax) * x ^ a :=
           mul_le_mul e2 hPowMono hXPowNonneg3 hProdNonneg
-      _ = 64 * D * (1 + slack7) * (x ^ (3 * a + 2) * L) := by rw [hPowSplit]; ring
+      _ = 64 * D * (1 + xOneMax) * (x ^ (3 * a + 2) * L) := by rw [hPowSplit]; ring
       _ ≤ _ := h4
   · have hs : 0 < Real.sqrt x := Real.sqrt_pos.2 hx0
     have hA : L / x ≤ 1 / 2 := by rw [div_le_iff₀ hx0]; linarith
-    have hMulLe : d * (L / β + 1) * slack7 ≤ D * L * slack7 := mul_le_mul_of_nonneg_right hDLe hSlackNonneg
-    have hDMulNonneg : 0 ≤ D * slack7 := mul_nonneg hD0 hSlackNonneg
+    have hMulLe : d * (L / β + 1) * xOneMax ≤ D * L * xOneMax := mul_le_mul_of_nonneg_right hDLe hSlackNonneg
+    have hDMulNonneg : 0 ≤ D * xOneMax := mul_nonneg hD0 hSlackNonneg
     rw [← Real.sqrt_eq_rpow] at h6
-    have hB : (1 + d * (L / β + 1) * slack7) / Real.sqrt x ≤ 1 / 2 := by
-      have e : (2 + 2 * D * slack7) * L = 2 * L + 2 * (D * L * slack7) := by ring
+    have hB : (1 + d * (L / β + 1) * xOneMax) / Real.sqrt x ≤ 1 / 2 := by
+      have e : (2 + 2 * D * xOneMax) * L = 2 * L + 2 * (D * L * xOneMax) := by ring
       rw [div_le_iff₀ hs]; linarith
     linarith
 
-theorem eventually_log_and_rpow_bounds {A ε δ slack7 K d c : ℝ} (hε : 0 < ε) (hε' : ε < 1 / 4) (hδ : 0 < δ)
+theorem eventually_log_and_rpow_bounds {A ε δ xOneMax K d c : ℝ} (hε : 0 < ε) (hε' : ε < 1 / 4) (hδ : 0 < δ)
     (hc : |A| + 3 ≤ c) :
     ∀ᶠ x : ℝ in atTop,
       4 * Real.log x * (x ^ (-(A + 2)) + 1 / x ^ c) ≤ x ^ (-A) ∧
-      K ≤ ε * Real.log x ∧ d * slack7 * Real.log x ≤ δ / 2 * x ^ ε ∧ Real.log x ^ 2 ≤ x ^ ε ∧
+      K ≤ ε * Real.log x ∧ d * xOneMax * Real.log x ≤ δ / 2 * x ^ ε ∧ Real.log x ^ 2 ≤ x ^ ε ∧
       (⌈x ^ ε⌉₊ : ℝ) ≤ x ^ (0.9 : ℝ) ∧ 1 ≤ Real.log x := by
   have hEpsilonLtNineTenths : ε < (0.9 : ℝ) := by norm_num; linarith
   filter_upwards [eventually_gt_atTop (1 : ℝ),
     Real.tendsto_log_atTop.eventually_ge_atTop (max 1 (K / ε)),
     eventually_mul_rpow_log_pow_le 8 (-(A + 2)) (-A) 1 (by linarith),
-    eventually_mul_log_le_rpow (2 * d * slack7 / δ) ε hε,
+    eventually_mul_log_le_rpow (2 * d * xOneMax / δ) ε hε,
     eventually_mul_rpow_log_pow_le 1 0 ε 2 hε,
     eventually_mul_rpow_log_pow_le 2 ε (0.9 : ℝ) 0 hEpsilonLtNineTenths] with x h1 hL hRpowBound2 hdc hsq h2
   have hx0 : 0 < x := by linarith
@@ -147,7 +147,7 @@ theorem eventually_log_and_rpow_bounds {A ε δ slack7 K d c : ℝ} (hε : 0 < �
     nlinarith [mul_le_mul_of_nonneg_left hc' hLNonneg10]
   · calc K = ε * (K / ε) := by field_simp
       _ ≤ ε * Real.log x := by gcongr
-  · have e : d * slack7 * Real.log x = δ / 2 * (2 * d * slack7 / δ * Real.log x) := by
+  · have e : d * xOneMax * Real.log x = δ / 2 * (2 * d * xOneMax / δ * Real.log x) := by
       field_simp
     rw [e]
     exact mul_le_mul_of_nonneg_left hdc (by positivity)

@@ -9,27 +9,27 @@ set_option autoImplicit false
 
 namespace ProjectiveVarieties2.E.ProductExpansionNormBounds
 variable {K : Type} [Field K] {m p q : ℕ} {π : (Fin m → Fin p) → K} {t : Fin q → Fin p → K} {v : Fin m → Fin p → K}
-  {size2 : Fin m → Fin q → K} {w : AbsoluteValue K ℝ}
+  {expansionCoeffs : Fin m → Fin q → K} {w : AbsoluteValue K ℝ}
 
-theorem ex (h : ∀ i a, v i a = ∑ l, t l a * size2 i l) (x : K) :
-    x * multilinearContract π v = ∑ L : Fin m → Fin q, x * multilinearContract π (t ∘ L) * ∏ i, size2 i (L i) := by
+theorem ex (h : ∀ i a, v i a = ∑ l, t l a * expansionCoeffs i l) (x : K) :
+    x * multilinearContract π v = ∑ L : Fin m → Fin q, x * multilinearContract π (t ∘ L) * ∏ i, expansionCoeffs i (L i) := by
   simp only [multilinearContract, h, Finset.prod_univ_sum, Fintype.piFinset_univ, Finset.mul_sum, Finset.sum_mul, Finset.prod_mul_distrib,
     mul_assoc, Function.comp_apply]
   exact Finset.sum_comm
 
-theorem prob {Λ : ℝ} {L : Fin m → Fin q} (h : ∀ i, w (size2 i (L i)) ≤ Λ) : w (∏ i, size2 i (L i)) ≤ Λ ^ m := by
+theorem prob {Λ : ℝ} {L : Fin m → Fin q} (h : ∀ i, w (expansionCoeffs i (L i)) ≤ Λ) : w (∏ i, expansionCoeffs i (L i)) ≤ Λ ^ m := by
   rw [map_prod]
   exact (Finset.prod_le_prod₀ (fun _ _ => w.nonneg _) fun i _ => h i).trans_eq (by simp)
 
-theorem weighted_product_le (h : ∀ i a, v i a = ∑ l, t l a * size2 i l) {x : K} {C Λ : ℝ} (b : ∀ L, w (x * multilinearContract π (t ∘ L)) ≤ C)
-    (hl : ∀ i l, w (size2 i l) ≤ Λ) : w (x * multilinearContract π v) ≤ (q ^ m : ℕ) * C * Λ ^ m := by
+theorem weighted_product_le (h : ∀ i a, v i a = ∑ l, t l a * expansionCoeffs i l) {x : K} {C Λ : ℝ} (b : ∀ L, w (x * multilinearContract π (t ∘ L)) ≤ C)
+    (hl : ∀ i l, w (expansionCoeffs i l) ≤ Λ) : w (x * multilinearContract π v) ≤ (q ^ m : ℕ) * C * Λ ^ m := by
   rw [ex h]
   refine (w.sum_le _ _).trans ((Finset.sum_le_sum (g := fun _ => C * Λ ^ m) fun L _ => ?_).trans_eq (by simp [mul_assoc]))
   rw [map_mul]
   exact mul_le_mul (b L) (prob fun i => hl _ _) (w.nonneg _) ((w.nonneg _).trans (b L))
 
-theorem nonarch_weighted_product_le (hw : IsNonarchimedean w) (h : ∀ i a, v i a = ∑ l, t l a * size2 i l) {x : K} {Λ : ℝ} (hLambdaNonneg2 : 0 ≤ Λ)
-    (b : ∀ L, w (x * multilinearContract π (t ∘ L)) ≤ 1) (hl : ∀ i l, t l = 0 ∨ w (size2 i l) ≤ Λ) : w (x * multilinearContract π v) ≤ Λ ^ m := by
+theorem nonarch_weighted_product_le (hw : IsNonarchimedean w) (h : ∀ i a, v i a = ∑ l, t l a * expansionCoeffs i l) {x : K} {Λ : ℝ} (hLambdaNonneg2 : 0 ≤ Λ)
+    (b : ∀ L, w (x * multilinearContract π (t ∘ L)) ≤ 1) (hl : ∀ i l, t l = 0 ∨ w (expansionCoeffs i l) ≤ Λ) : w (x * multilinearContract π v) ≤ Λ ^ m := by
   have z : w 0 ≤ Λ ^ m := by rw [map_zero]; positivity
   rw [ex h]
   refine Finset.sum_induction _ (fun y => w y ≤ Λ ^ m) (fun a b ha hb => (hw a b).trans (max_le ha hb)) z fun L _ => ?_

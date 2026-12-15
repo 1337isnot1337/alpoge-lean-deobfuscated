@@ -130,7 +130,7 @@ private theorem pullback_compat_of_prefix_and_shift
     (LT : List Y.IdealSheafData)
     (hStandardData : ((V.pullbackAlong Y structY hStepEq13).withBoundary LT).Valid3)
     (hP' : P ((V.pullbackAlong Y structY hStepEq13).withBoundary LT).dim)
-    (hOrderBound11 : ((V.pullbackAlong Y structY hStepEq13).withBoundary LT).OrderBoundedByMult)
+    (hOrderLe : ((V.pullbackAlong Y structY hStepEq13).withBoundary LT).OrderBoundedByMult)
     (hLftPull : AlgebraicGeometry.LocallyOfFiniteType
       ((V.pullbackAlong Y structY hStepEq13).withBoundary LT).structureMap2)
     (hDerivInv2 : ((V.pullbackAlong Y structY hStepEq13).withBoundary LT).DifferentialPowerCondition hLftPull)
@@ -158,7 +158,7 @@ private theorem pullback_compat_of_prefix_and_shift
     rw [hPullLen]
     exact hjLen2
   have hPDim2 : P (V.pullbackAlong Y structY hStepEq13).dim := hP'
-  have hOrderBound : (V.pullbackAlong Y structY hStepEq13).OrderBoundedByMult := hOrderBound11
+  have hOrderBound : (V.pullbackAlong Y structY hStepEq13).OrderBoundedByMult := hOrderLe
   have hLftPullback : AlgebraicGeometry.LocallyOfFiniteType (V.pullbackAlong Y structY hStepEq13).structureMap2 := hLftPull
   have hAuxProp : (V.pullbackAlong Y structY hStepEq13).DifferentialPowerCondition hLftPullback := hDerivInv2
   have hRel10 : ResolutionProblem.BoundaryEquiv LT (V.pullbackAlong Y structY hStepEq13).boundary :=
@@ -221,7 +221,7 @@ variable (P : ℕ → Prop) (A : ℕ → ResolutionAlgorithm.{u}) (limitAlg2 : R
       (BoundaryPullbackComparison.reducedPullbackProblem S q).mult (BoundaryPullbackComparison.reducedPullbackProblem S q).boundary)
   (Datum2 : ReindexedPullbackData q s'.toPrincipalization2.toBlowupSequence2 s.toPrincipalization2.toBlowupSequence2)
   (hFiniteType : AlgebraicGeometry.LocallyOfFiniteType (s.proj s.length ≫ S.structureMap2))
-  (hLocallyFiniteType : AlgebraicGeometry.LocallyOfFiniteType
+  (hLftReduced : AlgebraicGeometry.LocallyOfFiniteType
     (s'.proj s'.length ≫ (BoundaryPullbackComparison.reducedPullbackProblem S q).structureMap2))
 
 theorem auxiliary_pullback_at_surviving_index
@@ -231,17 +231,17 @@ theorem auxiliary_pullback_at_surviving_index
     (hV : S.Valid3) (hV' : (BoundaryPullbackComparison.reducedPullbackProblem S q).Valid3)
     (hm : 1 ≤ S.mult)
     (hO : ∀ x : ↥S.scheme, orderAt S.ideal x ≤ ((S.mult : ℕ) : ℕ∞))
-    (hOrderBound11 : ∀ x : ↥(BoundaryPullbackComparison.reducedPullbackProblem S q).scheme,
+    (hOrderLe : ∀ x : ↥(BoundaryPullbackComparison.reducedPullbackProblem S q).scheme,
       orderAt (BoundaryPullbackComparison.reducedPullbackProblem S q).ideal x ≤ ((S.mult : ℕ) : ℕ∞))
     (hj : j < S.boundary.length)
     (hjValid : (S.boundary[j]'hj).comap q ≠ ⊤)
-    (hjRetained : P (CoordinateCoverResolutionEquations.auxiliaryProblem S s hFiniteType [] 0).dim)
+    (hPAux : P (CoordinateCoverResolutionEquations.auxiliaryProblem S s hFiniteType [] 0).dim)
     (hVU : (CoordinateCoverResolutionEquations.auxiliaryProblem S s hFiniteType [] 0).Valid3)
-    (hRestrict5 : P (CoordinateCoverResolutionEquations.auxiliaryProblem (BoundaryPullbackComparison.reducedPullbackProblem S q) s' hLocallyFiniteType [] 0).dim)
-    (hVU' : (CoordinateCoverResolutionEquations.auxiliaryProblem (BoundaryPullbackComparison.reducedPullbackProblem S q) s' hLocallyFiniteType [] 0).Valid3) :
+    (hPAuxReduced : P (CoordinateCoverResolutionEquations.auxiliaryProblem (BoundaryPullbackComparison.reducedPullbackProblem S q) s' hLftReduced [] 0).dim)
+    (hVU' : (CoordinateCoverResolutionEquations.auxiliaryProblem (BoundaryPullbackComparison.reducedPullbackProblem S q) s' hLftReduced [] 0).Valid3) :
     isPullbackAfterOmittingEmptyCenters Datum2.finalMap
       (A (BoundaryPullbackComparison.survivingPrefixLength S q j)
-        (CoordinateCoverResolutionEquations.auxiliaryProblem (BoundaryPullbackComparison.reducedPullbackProblem S q) s' hLocallyFiniteType [] 0)).toBlowupSequence2
+        (CoordinateCoverResolutionEquations.auxiliaryProblem (BoundaryPullbackComparison.reducedPullbackProblem S q) s' hLftReduced [] 0)).toBlowupSequence2
       (A j (CoordinateCoverResolutionEquations.auxiliaryProblem S s hFiniteType [] 0)).toBlowupSequence2 := by
   classical
   have hFlatQ : AlgebraicGeometry.Flat q := inferInstance
@@ -249,13 +249,13 @@ theorem auxiliary_pullback_at_surviving_index
   have hSmooth31 : AlgebraicGeometry.Smooth (s.proj s.length ≫ S.structureMap2) := by
     have hVUSmooth := hVU.smooth
     rwa [CoordinateCoverRecursion.auxiliary_problem_structure_map2] at hVUSmooth
-  have hComparison := BoundaryPullbackComparison.auxiliary_problem_pullback_eq S q s s' Datum2 hCoverCenter hV hV' hFiniteType hLocallyFiniteType hSmooth31 [] 0 0
+  have hComparison := BoundaryPullbackComparison.auxiliary_problem_pullback_eq S q s s' Datum2 hCoverCenter hV hV' hFiniteType hLftReduced hSmooth31 [] 0 0
   have hRecFirst := CoordinateCoverRecursion.auxiliary_problem_order_bounded hCoverCenter S hV hm hO s hFiniteType [] 0 hVU
   have hRecSecond := CoordinateCoverRecursion.auxiliary_problem_differential_power hCoverCenter S hV hm hO s hFiniteType [] 0 hVU
-  have hRecFirstPb := CoordinateCoverRecursion.auxiliary_problem_order_bounded hCoverCenter (BoundaryPullbackComparison.reducedPullbackProblem S q) hV' hm hOrderBound11 s'
-    hLocallyFiniteType [] 0 hVU'
-  have hRecSecondPb := CoordinateCoverRecursion.auxiliary_problem_differential_power hCoverCenter (BoundaryPullbackComparison.reducedPullbackProblem S q) hV' hm hOrderBound11 s'
-    hLocallyFiniteType [] 0 hVU'
+  have hRecFirstPb := CoordinateCoverRecursion.auxiliary_problem_order_bounded hCoverCenter (BoundaryPullbackComparison.reducedPullbackProblem S q) hV' hm hOrderLe s'
+    hLftReduced [] 0 hVU'
+  have hRecSecondPb := CoordinateCoverRecursion.auxiliary_problem_differential_power hCoverCenter (BoundaryPullbackComparison.reducedPullbackProblem S q) hV' hm hOrderLe s'
+    hLftReduced [] 0 hVU'
   have hBoundaryEq : (CoordinateCoverResolutionEquations.auxiliaryProblem S s hFiniteType [] 0).boundary = s.boundary s.length := by
     simp
   have hjLt : j < (s.boundary s.length).length :=
@@ -288,12 +288,12 @@ theorem auxiliary_pullback_at_surviving_index
   have happ := boundary_equiv_congr2 _ _ _ _ hTakeComap hTakeComapS hBoundaryEquiv3
   have hMulBound14 := BoundaryPullbackComparison.boundary_equiv_append_cancel_left happ hPrefixEq
   have hCompatA2 := standard_of_problem_eq hComparison hVU'
-  have hPresB := dim_predicate_of_problem_eq hComparison P hRestrict5
+  have hPresB := dim_predicate_of_problem_eq hComparison P hPAuxReduced
   have hFiniteType2 := order_bound_of_problem_eq hComparison hRecFirstPb
   have hLftComp := locally_finite_type_of_problem_eq hComparison hVU'.locallyOfFiniteType
   have hFinal13 := differential_power_of_problem_eq hComparison hLftComp hVU'.locallyOfFiniteType hRecSecondPb
   have hinner := pullback_compat_of_prefix_and_shift P A limitAlg2 j (BoundaryPullbackComparison.survivingPrefixLength S q j) hspec hshift
-    (CoordinateCoverResolutionEquations.auxiliaryProblem S s hFiniteType [] 0) hVU hjRetained hRecFirst hVU.locallyOfFiniteType hRecSecond
+    (CoordinateCoverResolutionEquations.auxiliaryProblem S s hFiniteType [] 0) hVU hPAux hRecFirst hVU.locallyOfFiniteType hRecSecond
     (s'.obj s'.length) (Datum2.finalMap ≫ (CoordinateCoverResolutionEquations.auxiliaryProblem S s hFiniteType [] 0).structureMap2)
     Datum2.finalMap hSmoothMap2 rfl (s'.boundary s'.length)
     hCompatA2 hPresB hFiniteType2 hLftComp hFinal13
@@ -313,16 +313,16 @@ theorem append_pullback_at_surviving_index
     (hV : S.Valid3) (hV' : (BoundaryPullbackComparison.reducedPullbackProblem S q).Valid3)
     (hm : 1 ≤ S.mult)
     (hO : ∀ x : ↥S.scheme, orderAt S.ideal x ≤ ((S.mult : ℕ) : ℕ∞))
-    (hOrderBound11 : ∀ x : ↥(BoundaryPullbackComparison.reducedPullbackProblem S q).scheme,
+    (hOrderLe : ∀ x : ↥(BoundaryPullbackComparison.reducedPullbackProblem S q).scheme,
       orderAt (BoundaryPullbackComparison.reducedPullbackProblem S q).ideal x ≤ ((S.mult : ℕ) : ℕ∞))
     (hj : j < S.boundary.length)
     (hjValid : (S.boundary[j]'hj).comap q ≠ ⊤)
-    (hjRetained : P (CoordinateCoverResolutionEquations.auxiliaryProblem S s hFiniteType [] 0).dim)
+    (hPAux : P (CoordinateCoverResolutionEquations.auxiliaryProblem S s hFiniteType [] 0).dim)
     (hVU : (CoordinateCoverResolutionEquations.auxiliaryProblem S s hFiniteType [] 0).Valid3)
-    (hRestrict5 : P (CoordinateCoverResolutionEquations.auxiliaryProblem (BoundaryPullbackComparison.reducedPullbackProblem S q) s' hLocallyFiniteType [] 0).dim)
-    (hVU' : (CoordinateCoverResolutionEquations.auxiliaryProblem (BoundaryPullbackComparison.reducedPullbackProblem S q) s' hLocallyFiniteType [] 0).Valid3)
-    (hDimLe3 : (CoordinateCoverResolutionEquations.auxiliaryProblem S s hFiniteType [] 0).dim ≤ T.dim)
-    (hRestrictedModel : (CoordinateCoverResolutionEquations.auxiliaryProblem (BoundaryPullbackComparison.reducedPullbackProblem S q) s' hLocallyFiniteType [] 0).dim ≤ T.dim) :
+    (hPAuxReduced : P (CoordinateCoverResolutionEquations.auxiliaryProblem (BoundaryPullbackComparison.reducedPullbackProblem S q) s' hLftReduced [] 0).dim)
+    (hVU' : (CoordinateCoverResolutionEquations.auxiliaryProblem (BoundaryPullbackComparison.reducedPullbackProblem S q) s' hLftReduced [] 0).Valid3)
+    (hDimLe : (CoordinateCoverResolutionEquations.auxiliaryProblem S s hFiniteType [] 0).dim ≤ T.dim)
+    (hAuxReduced : (CoordinateCoverResolutionEquations.auxiliaryProblem (BoundaryPullbackComparison.reducedPullbackProblem S q) s' hLftReduced [] 0).dim ≤ T.dim) :
     isPullbackAfterOmittingEmptyCenters q
       (CoordinateCoverResolution.appendRecursiveResolution hinv T (fun S₀ _ i => A i S₀) (BoundaryPullbackComparison.reducedPullbackProblem S q) s'
         [] 0 (BoundaryPullbackComparison.survivingPrefixLength S q j)).toPrincipalization2.toBlowupSequence2
@@ -338,18 +338,18 @@ theorem append_pullback_at_surviving_index
     simpa using lt_of_lt_of_le (BoundaryPullbackComparison.surviving_prefix_lt_of_ne_top S q j hj hjValid)
       (BoundaryPullbackComparison.boundary_length_le_final_length (BoundaryPullbackComparison.reducedPullbackProblem S q) s')
   obtain ⟨appendedSeq, hIndexEq22, -⟩ := CoordinateCoverRecursion.append_recursive_of_compatible hCoverCenter hinv T P A limitAlg2 j hspec
-    (fun S₀ _ i => A i S₀) (fun _ _ _ => rfl) S hV hm hO s [] 0 hFiniteType hDimLe3 hjRetained hVU hjLt2 (by simp)
+    (fun S₀ _ i => A i S₀) (fun _ _ _ => rfl) S hV hm hO s [] 0 hFiniteType hDimLe hPAux hVU hjLt2 (by simp)
   obtain ⟨appendedSeq2, hAppendEq, -⟩ := CoordinateCoverRecursion.append_recursive_of_compatible hCoverCenter hinv T P A limitAlg2
     (BoundaryPullbackComparison.survivingPrefixLength S q j) hSpecializes3 (fun S₀ _ i => A i S₀) (fun _ _ _ => rfl)
-    (BoundaryPullbackComparison.reducedPullbackProblem S q) hV' hm hOrderBound11 s' [] 0 hLocallyFiniteType hRestrictedModel hRestrict5 hVU' hIdxLt4 (by simp)
+    (BoundaryPullbackComparison.reducedPullbackProblem S q) hV' hm hOrderLe s' [] 0 hLftReduced hAuxReduced hPAuxReduced hVU' hIdxLt4 (by simp)
   rw [hIndexEq22, hAppendEq]
   refine append_principalization_pullback q s _ s' _ hinv Datum2 ?_
   exact ReindexedPullbackData.toData2
     (isPullbackAfterOmittingEmptyCenters.nonempty_reindexed_pullback_data
       (auxiliary_pullback_at_surviving_index (P := P) (A := A) (limitAlg2 := limitAlg2) (j := j) (S := S) (q := q)
-        (s := s) (s' := s') (Datum2 := Datum2) (hFiniteType := hFiniteType) (hLocallyFiniteType := hLocallyFiniteType) (hCoverCenter := hCoverCenter)
+        (s := s) (s' := s') (Datum2 := Datum2) (hFiniteType := hFiniteType) (hLftReduced := hLftReduced) (hCoverCenter := hCoverCenter)
         (hspec := hspec) (hshift := hshift) (hV := hV) (hV' := hV') (hm := hm) (hO := hO)
-        (hOrderBound11 := hOrderBound11) (hj := hj) (hjValid := hjValid) (hjRetained := hjRetained) (hVU := hVU) (hRestrict5 := hRestrict5)
+        (hOrderLe := hOrderLe) (hj := hj) (hjValid := hjValid) (hPAux := hPAux) (hVU := hVU) (hPAuxReduced := hPAuxReduced)
         (hVU' := hVU'))).some
 
 include Datum2 in
@@ -363,27 +363,27 @@ def survivingIndexPullbackData
     (hV : S.Valid3) (hV' : (BoundaryPullbackComparison.reducedPullbackProblem S q).Valid3)
     (hm : 1 ≤ S.mult)
     (hO : ∀ x : ↥S.scheme, orderAt S.ideal x ≤ ((S.mult : ℕ) : ℕ∞))
-    (hOrderBound11 : ∀ x : ↥(BoundaryPullbackComparison.reducedPullbackProblem S q).scheme,
+    (hOrderLe : ∀ x : ↥(BoundaryPullbackComparison.reducedPullbackProblem S q).scheme,
       orderAt (BoundaryPullbackComparison.reducedPullbackProblem S q).ideal x ≤ ((S.mult : ℕ) : ℕ∞))
     (hj : j < S.boundary.length)
     (hjValid : (S.boundary[j]'hj).comap q ≠ ⊤)
-    (hjRetained : P (CoordinateCoverResolutionEquations.auxiliaryProblem S s hFiniteType [] 0).dim)
+    (hPAux : P (CoordinateCoverResolutionEquations.auxiliaryProblem S s hFiniteType [] 0).dim)
     (hVU : (CoordinateCoverResolutionEquations.auxiliaryProblem S s hFiniteType [] 0).Valid3)
-    (hRestrict5 : P (CoordinateCoverResolutionEquations.auxiliaryProblem (BoundaryPullbackComparison.reducedPullbackProblem S q) s' hLocallyFiniteType [] 0).dim)
-    (hVU' : (CoordinateCoverResolutionEquations.auxiliaryProblem (BoundaryPullbackComparison.reducedPullbackProblem S q) s' hLocallyFiniteType [] 0).Valid3)
-    (hDimLe3 : (CoordinateCoverResolutionEquations.auxiliaryProblem S s hFiniteType [] 0).dim ≤ T.dim)
-    (hRestrictedModel : (CoordinateCoverResolutionEquations.auxiliaryProblem (BoundaryPullbackComparison.reducedPullbackProblem S q) s' hLocallyFiniteType [] 0).dim ≤ T.dim) :
+    (hPAuxReduced : P (CoordinateCoverResolutionEquations.auxiliaryProblem (BoundaryPullbackComparison.reducedPullbackProblem S q) s' hLftReduced [] 0).dim)
+    (hVU' : (CoordinateCoverResolutionEquations.auxiliaryProblem (BoundaryPullbackComparison.reducedPullbackProblem S q) s' hLftReduced [] 0).Valid3)
+    (hDimLe : (CoordinateCoverResolutionEquations.auxiliaryProblem S s hFiniteType [] 0).dim ≤ T.dim)
+    (hAuxReduced : (CoordinateCoverResolutionEquations.auxiliaryProblem (BoundaryPullbackComparison.reducedPullbackProblem S q) s' hLftReduced [] 0).dim ≤ T.dim) :
     ReindexedPullbackData q
       (CoordinateCoverResolution.appendRecursiveResolution hinv T (fun S₀ _ i => A i S₀) (BoundaryPullbackComparison.reducedPullbackProblem S q) s'
         [] 0 (BoundaryPullbackComparison.survivingPrefixLength S q j)).toPrincipalization2.toBlowupSequence2
       (CoordinateCoverResolution.appendRecursiveResolution hinv T (fun S₀ _ i => A i S₀) S s [] 0 j).toPrincipalization2.toBlowupSequence2 :=
   (isPullbackAfterOmittingEmptyCenters.nonempty_reindexed_pullback_data
     (append_pullback_at_surviving_index (P := P) (A := A) (limitAlg2 := limitAlg2) (j := j) (S := S) (q := q)
-      (s := s) (s' := s') (Datum2 := Datum2) (hFiniteType := hFiniteType) (hLocallyFiniteType := hLocallyFiniteType)
+      (s := s) (s' := s') (Datum2 := Datum2) (hFiniteType := hFiniteType) (hLftReduced := hLftReduced)
       (hinv := hinv) (T := T) (hCoverCenter := hCoverCenter) (hspec := hspec) (hSpecializes3 := hSpecializes3)
-      (hshift := hshift) (hV := hV) (hV' := hV') (hm := hm) (hO := hO) (hOrderBound11 := hOrderBound11)
-      (hj := hj) (hjValid := hjValid) (hjRetained := hjRetained) (hVU := hVU) (hRestrict5 := hRestrict5) (hVU' := hVU')
-      (hDimLe3 := hDimLe3) (hRestrictedModel := hRestrictedModel))).some
+      (hshift := hshift) (hV := hV) (hV' := hV') (hm := hm) (hO := hO) (hOrderLe := hOrderLe)
+      (hj := hj) (hjValid := hjValid) (hPAux := hPAux) (hVU := hVU) (hPAuxReduced := hPAuxReduced) (hVU' := hVU')
+      (hDimLe := hDimLe) (hAuxReduced := hAuxReduced))).some
 
 end CoordinateResolutionSmoothPullback
 

@@ -21,22 +21,22 @@ theorem compare_of_coordinate_dependence (etale_coordinate_ring_properties : Eta
     ∃ a' ∈ W.chartAlgebraFamily v M, ∃ η, paddedTensor a a' r η := by
   obtain ⟨r₀, e⟩ := h.cp.2.2.1 r
   have inducedMap := groundRelation_localizationAway etale_coordinate_ring_properties δ.inducedMap (a := r₀) fun u => n (by simpa using e.add (coordWeight ι u))
-  set locMap := algebraMap R (Localization.Away r₀) with e₀
-  obtain ⟨x, y, t, -⟩ := (valuation_point_comparison_holds _ _ _ _ W _ H _ A p v P M R δ).2.2.2 _ locMap inducedMap 1 fun u =>
+  set baseHom3 := algebraMap R (Localization.Away r₀) with e₀
+  obtain ⟨x, y, t, -⟩ := (valuation_point_comparison_holds _ _ _ _ W _ H _ A p v P M R δ).2.2.2 _ baseHom3 inducedMap 1 fun u =>
     ((Ideal.Quotient.isDomain_iff_prime _).1 inducedMap.2.2).ne_top ((Ideal.eq_top_iff_one _).2 (Ideal.mem_span_singleton.2 u))
-  obtain ⟨a', ι', h'⟩ := mk A P torsion_bound_of_projection_inputs residue_agreement_statement_of_inputs (push δ locMap inducedMap x t)
-  obtain ⟨η, e', -⟩ := lift torsion_bound_of_projection_inputs h a'.torsion_bound_of_projection_inputs (ι'.comp locMap)
-  have c : ∀ q, η (ι q) = ι' (locMap q) := RingHom.congr_fun e'
+  obtain ⟨a', ι', h'⟩ := mk A P torsion_bound_of_projection_inputs residue_agreement_statement_of_inputs (push δ baseHom3 inducedMap x t)
+  obtain ⟨η, e', -⟩ := lift torsion_bound_of_projection_inputs h a'.torsion_bound_of_projection_inputs (ι'.comp baseHom3)
+  have c : ∀ q, η (ι q) = ι' (baseHom3 q) := RingHom.congr_fun e'
   have d := c r₀ ▸ dvd_map_sub η e
-  refine ⟨a', mem_hom_iff_intertwines h', η, mutuallyComparable_of_hom A P exists_congruence_elt_of_activity h' h (locMap := locMap) ⟨rfl, rfl, fun _ => rfl⟩ (fun _ _ t => t) e',
+  refine ⟨a', mem_hom_iff_intertwines h', η, mutuallyComparable_of_hom A P exists_congruence_elt_of_activity h' h (baseHom3 := baseHom3) ⟨rfl, rfl, fun _ => rfl⟩ (fun _ _ t => t) e',
     isUnit_of_dvd_sub a'.torsion_bound_of_projection_inputs ((IsLocalization.Away.algebraMap_isUnit r₀).map ι') d, fun q => ?_, fun q u => ?_, fun x y E u => ?_, fun T _ f k u => ?_⟩
   · obtain ⟨q₁, e₁⟩ := h'.cp.2.2.1 q
     obtain ⟨k, q₀, e₂⟩ := IsLocalization.Away.surj r₀ q₁
     refine ⟨ι q₀, k, ?_⟩
-    convert ((d.trans (sub_dvd_pow_sub_pow _ _ k)).mul_right q).add (e₁.mul_left (ι' (locMap r₀) ^ k)) using 1
+    convert ((d.trans (sub_dvd_pow_sub_pow _ _ k)).mul_right q).add (e₁.mul_left (ι' (baseHom3 r₀) ^ k)) using 1
     rw [c, e₀, ← e₂, map_mul, map_pow]; ring
   · obtain ⟨q₀, e₁⟩ := h.cp.2.2.1 q
-    simpa using e₁.add (coordWeight ι (((etale_coordinate_ring_properties _ R _ δ.inducedMap.1).2.2.2.1 _ locMap).2 p (localizationAway_etale r₀) δ.inducedMap inducedMap q₀ (h'.cp.2.2.2 _
+    simpa using e₁.add (coordWeight ι (((etale_coordinate_ring_properties _ R _ δ.inducedMap.1).2.2.2.1 _ baseHom3).2 p (localizationAway_etale r₀) δ.inducedMap inducedMap q₀ (h'.cp.2.2.2 _
       (by simpa [c] using u.sub (dvd_map_sub η e₁)))))
   · have := (h.on _ _ _).1 u
     rw [RingHom.comp_assoc, e'] at this

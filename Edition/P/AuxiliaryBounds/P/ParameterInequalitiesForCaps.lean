@@ -210,7 +210,7 @@ theorem good_prime_data_and_card_bound {c' : ℕ} (hc' : 1 ≤ c') (hc : 2000 * 
     have : 0 < g.β / sc.T ^ 2 := by positivity
     exact ⟨⟨by linarith, by linarith⟩, h1, h2⟩
   have hsg := ZeroEstimates.scaled_profile_gap_bounds (n := sc.n) (i := ((none : Option (σ₀ ⊕ σ₁)), frame4.τ))
-    (j := (some (Sum.inr frame4.j), frame4.τ)) (scale12 := g.β * sc.T ^ 2) (lo := 0) (hi := 2 * g.β * sc.T) hActivityPos hhi
+    (j := (some (Sum.inr frame4.j), frame4.τ)) (scaleUpper := g.β * sc.T ^ 2) (lo := 0) (hi := 2 * g.β * sc.T) hActivityPos hhi
     hCardNe2 hFieldBound frame4.int hDiffSupportLt
   have hIndexCardLeT : (Fintype.card (Option (σ₀ ⊕ σ₁) × (L ≃ₐ[ℚ] L)) : ℝ) ≤ sc.T := by
     have hd : (Fintype.card w.D : ℝ) = Module.finrank ℚ L := by
