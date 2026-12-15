@@ -25,7 +25,9 @@ run_cmd do
       ``Elimination.eliminate_variable_from_pair,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
-      ``LocalEstimate.choose_local_parameters,
+      ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
+      ``LocalEstimate.second_coordinate_tail, ``LocalEstimate.slab_measure_bound,
+      ``LocalEstimate.box_measure_bounds, ``LocalEstimate.uniform_shift_cost,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
       ``abc_and_logGap_of_elimination, ``WeightedPoint.polynomial_bounds,
       ``WeightedPoint.point_and_weights, ``WeightedPoint.prime_avoiding_bc,
@@ -287,7 +289,11 @@ def local_estimate_comparisons(directory):
     parameter_bounds = prefix.replace("def w779380 ", "def originalParameterBounds ", 1).removesuffix(" ∧")
     return "\n".join([
         original(directory, "P.M41727", (11, 11), (147, 156), (170, 172)),
-        original(directory, "P.M31764", (11, 11), (25, 32), (167, 167)),
+        "section",
+        "open MeasureTheory ProbabilityTheory",
+        original(directory, "P.M31764", (11, 11), (17, 20), (22, 22), (25, 35),
+                 (38, 40), (59, 59), (167, 167)),
+        original(directory, "P.M29448", (12, 12), (15, 17), (84, 84)),
         original(directory, "P.M67108", (5, 8), (14, 14)),
         original(directory, "P.M31216", (13, 13)),
         "open w357961.w560388.w779380 (w478944)",
@@ -296,8 +302,10 @@ def local_estimate_comparisons(directory):
         original(directory, "P.M57609", (6, 6)),
         "open w357961.w560388.w779380 (w478944)",
         "open w357961.w560388.w846893 (v973332)",
-        original(directory, "P.M57609", (39, 41), (98, 101), (130, 130)),
+        "open w357961.w560388.w779380 (w733344 w957165)",
+        original(directory, "P.M57609", (39, 50), (98, 101), (104, 104), (130, 130)),
         integration_proof("LocalParameters"),
+        integration_proof("LocalGeometry"),
         """
 section
 open w439130.w873140 RationalAbcReading RationalAbcReading.LocalEstimate
@@ -316,6 +324,13 @@ example : @w132213 = @massLowerBound := rfl
 example : w147890 = ExplicitHeightBounds := rfl
 example : w147890 := Original.explicitHeightBounds
 example : w344962 := Original.scaleInequalities
+example : @w357961.w560388.w779380.w733344 = @gaussianPairs := rfl
+example : @w357961.w560388.w779380.w957165 = @level := rfl
+example : w735663 = SlabBound := rfl
+example : w735663 := Original.slabMeasureBound
+example : w693193 := Original.boxMeasureBounds
+example : w756988 := Original.boxMeasureBounds Original.scaleInequalities
+end
 end
 """,
     ])
@@ -345,7 +360,7 @@ WEIGHT_MODULES = (
     "P.M26744", "P.M84377", "P.M68349", "P.M42692", "P.M21827", "P.M29515",
     "P.M55483", "P.M29792", "P.M58921",
     "P.M63695", "P.M94397", "P.M53227", "P.M03901",
-    "P.M50915", "P.M84465",
+    "P.M50915", "P.M84465", "P.M32309", "P.M13835", "P.M38660",
     "P.M42316", "P.M65465", "P.M41035", "P.M77618", "P.M12917", "P.M10113", "P.M34862",
 )
 
@@ -538,8 +553,8 @@ def main():
                        encoding="utf-8", cwd=ROOT, check=True)
     if args.directory:
         print("Matched project 11 weighted counts, polynomial support, auxiliary polynomial, "
-              "local scale and height, elimination inputs, certificates, weighted point, "
-              "both membership stages, radical bound and public abc conclusion.")
+              "local scale, height and Gaussian bounds, elimination inputs, certificates, "
+              "weighted point, both membership stages, radical bound and public abc conclusion.")
     else:
         print("Source comparisons skipped. Pass the directory containing archives 10 and 11.")
 
