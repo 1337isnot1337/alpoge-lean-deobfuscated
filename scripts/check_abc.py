@@ -27,6 +27,8 @@ run_cmd do
       ``Elimination.monic_relation_of_filtration,
       ``Elimination.eliminate_variable_from_pair, ``Elimination.reduce_ideal_powers,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
+      ``Elimination.dvd_exponent_of_pderiv_zero, ``Elimination.exists_frobenius_root_of_dvd_exponents,
+      ``Elimination.irreducible_has_nonzero_partial,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters,
       ``Certificates.certificate_from_balance, ``Certificates.certificates_of_elimination,
