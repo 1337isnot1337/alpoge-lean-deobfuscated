@@ -114,6 +114,8 @@ import RationalAbc.Lifts.CoordinateShear
 import RationalAbc.Lifts.ShiftedBoxEstimate
 import RationalAbc.Lifts.LineAndBoxInit
 import RationalAbc.Lifts.PreScalingAndIter
+import RationalAbc.Lifts.RationalApproxStep
+import RationalAbc.Lifts.ResidueCongruenceStep
 import RationalAbc.UniformTransfer.Assembly
 import RationalAbc.SingleExchange
 import RationalAbc.ExchangeUniformity
