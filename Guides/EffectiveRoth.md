@@ -32,6 +32,8 @@ The proof first treats positive inputs within a factor $d+2$ of each other, with
 2. **Select a prime.** The auxiliary construction supplies a nonzero integer $D$ depending on the form. `P.M07083 168–182` applies the selection rule with excluded integer $xyD$. The rule in `P.M56484 90–101` gives a prime $p>k$ avoiding that integer. Every polynomial in the specified `null` space evaluates to zero at the Witt-coordinate point obtained from $z$. The quantifier over polynomials comes **after** the choice of $p$.
 3. **Contradict vanishing.** The other input, `w428036` in `P.M10391 48–62`, supplies a polynomial in that very space with nonzero evaluation for any such prime once its weight inequalities hold. `P.M07083 232–247` verifies the remaining coordinate bounds and applies the universal vanishing result to this witness. `P.M02176 37–46` assembles the parameter, positive-input and change-of-variables lemmas. The construction of the nonvanishing witness is a substantial input here.
 
+See the line-anchored passage translation below for the definitions, the quantifier order, and the weight bounds.
+
 ### Why the minimum becomes a maximum
 
 Sign changes and a possible interchange of coordinates give a form $G$ and $0\le u\le v=M$ with $G(u,v)=F(x,y)$ (`P.M11173 34–60`). Choose $1\le j\le d+1$ with $G(-j,1)\ne0$. For the new form and point,
@@ -41,6 +43,133 @@ G'(A,B)=G(B-jA,A),\qquad (A,B)=(v,u+jv),
 $$
 
 we have $G'(1,0)\ne0$, $G'(A,B)=F(x,y)$ and $v\le u+jv\le(d+2)v$. The minimum of these two positive inputs is exactly the original maximum. The determinant is $-1$, and $L(G')\le(d+2)^d L(F)$. `P.M11173 85–149` absorbs this cost by replacing a threshold coefficient $C$ with $(C+1)(d+2)^2$.
+
+## Line-anchored passage translation: the nonvanishing witness package
+
+<!-- passage-translation:start -->
+The passage below is translated directly from the archive source. Every citation
+`P.Mxxxxx:a–b` refers to lines `a–b` of the original obfuscated module in
+project-11, recoverable byte-for-byte (SHA-256 checked against the source
+inventory) with `python3 scripts/edition.py --restore project-11 P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level. Renamed counterparts
+live in the reading edition and are cited as `Edition/...lean:a–b`.
+
+Step 3 above says that `w428036` supplies a polynomial in the null space with
+nonzero evaluation once the weight inequalities hold. The citation
+`P.M10391 48–62` spans definitions, not a proof. `w307991` is the nonvanishing
+property itself, and `w428036` is a hypothesis package stating that the property
+holds for all forms, points, primes and weights in range, after one excluded
+integer `D` has been fixed. This passage unpacks those definitions and the
+quantifier order. The proof that the package holds for suitable parameters is a
+separate input, packaged with the parameter conditions in `w690265`
+(`P.M10391:68–71`). It is not traced here.
+
+### Identifier dictionary
+
+| Symbol | Source anchor | Lean excerpt or abbreviated form | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w428036` | `P.M10391:55–62` | `def w428036 (n d k K h e t₀ : ℕ) (κ : ℝ) : Prop := ∀ F, w000119 d F → w206100 F 1 0 ≠ 0 → ∃ D : ℤ, D ≠ 0 ∧ v023688 D ≤ k * (1 + Real.log (w859874 F)) ∧ ∀ x y, ... → ∀ p, ... → ∀ lam s τ, ... → w307991 p n k K h F x y τ (lam * ((1 + s) * (K + e) − κ * ((t₀ : ℝ) − 1))) (lam * (4 * h * (1 + s)))` | for each form, one excluded integer D, then the nonvanishing property for all points, primes and weights in range: reading name `RothNonvanishingHypothesis` |
+| `w307991` | `P.M10391:48–53` | `∃ P ∈ null p (w080701.w702044 p) n k (fun j => aeval (w317477 p (fun _ : Fin 3 => n) (w080701.w702044 p)) (w192940 F j)) τ (w209927 γ₀ γ₁) (fun j f => w199037 p _ _ (MvPolynomial.map (Int.castRingHom _) (w793855 j f)) ^ w540466 K (3 * h) j f) 2, ev (w080701.w702044 p) (fun _ : Fin 3 => n) (w664217 p (w080701.w702044 p) (w041377 F x y)) P ≠ 0` | some polynomial in the null space, at weights τ and thresholds γ, has nonzero evaluation at the Witt graph point: reading name `RothAuxiliaryNonvanishingAtGraphPoint` |
+| `w793855` | `P.M10391:36–38` | `def w793855 : ℕ → Fin 2 → MvPolynomial (Fin 3) ℤ \| 0 => ![X 1, 1] \| _ + 1 => ![X 0, X 1]` | the two coordinate pairs: (Y, 1) at index 0, and (X, Y) afterwards |
+| `w540466` | `P.M10391:40–42` | `def w540466 (K g : ℕ) : ℕ → Fin 2 → ℕ \| 0 => ![K, 0] \| _ + 1 => ![g, g]` | their exponents: (K, 0) at index 0, and (g, g) afterwards, called with g = 3h |
+| `w209927` | `P.M10391:44–46` | `def w209927 (γ₀ γ₁ : ℝ) : ℕ → ℝ \| 0 => γ₀ \| _ + 1 => γ₁` | the vanishing threshold selector: γ₀ at index 0, γ₁ at every successor index |
+| `w000119` | `P.M21204:16–17` | `def w000119 (d : ℕ) (F : MvPolynomial (Fin 2) ℤ) : Prop := F.IsHomogeneous d ∧ Squarefree (MvPolynomial.map (Int.castRingHom ℚ) F)` | F is a squarefree homogeneous binary form of degree d over ℚ |
+| `w206100` | `Edition/P/Roth/W/WeightedHomogeneousValueBounds.lean:17` | `def evalBinaryPoly (Φ : MvPolynomial (Fin 2) ℤ) (x y : ℤ) : ℤ := eval ![x, y] Φ` | evaluation of the binary form at (x, y) |
+| `w192940` | `P.M05058:23–24` | `def w192940 (Φ : MvPolynomial (Fin 2) ℤ) : Unit → MvPolynomial (Fin 3) ℤ := fun _ => X 2 − rename (Fin.castSucc : Fin 2 → Fin 3) Φ` | the graph relation X₂ − F(X, Y): the third coordinate records the value |
+| `w041377` | `P.M05058:28` | `def w041377 (Φ : MvPolynomial (Fin 2) ℤ) (x y : ℤ) : Fin 3 → ℤ := ![x, y, w206100 Φ x y]` | the graph point (x, y, F(x, y)) |
+| `w859874` | `Edition/P/Roth/W/WeightedHomogeneousValueBounds.lean:19` | `def binaryPolyCoeffL1Norm (Φ : MvPolynomial (Fin 2) ℤ) : ℝ := ∑ m ∈ Φ.support, \|(Φ.coeff m : ℝ)\|` | the coefficient size L(F) of the form |
+| `v023688` | `Edition/P/Roth/R/RothParameterStatements.lean:63` | `integerLogHeight D ≤ k * (1 + Real.log (binaryPolyCoeffL1Norm F))` | logarithmic size bound on the excluded integer D |
+| `w053542` | `P.M10391:64–66` | `1 ≤ t₀ ∧ 1 ≤ h ∧ 4 ≤ K + e ∧ 0 < n ∧ n ≤ k ∧ 3 * h ≤ k ∧ K + e ≤ k ∧ 4 * (d + 2) ≤ k ∧ 0 ≤ κ ∧ κ * ((t₀ : ℝ) − 1) ≤ K + e + 1 ∧ (e : ℝ) + 1 + 4 * ((d : ℝ) + 2) / k ≤ κ * ((t₀ : ℝ) − 1)` | the parameter conditions under which the package is proved to exist |
+
+### The nonvanishing property (`P.M10391:48–53`)
+
+Read `w307991` from the inside out. The relations fed to the null space are the
+graph relation `w192940 F` (`P.M05058:23–24`), transported by `aeval` along the
+Witt variables `w317477` at depth `n` over the ring `w080701.w702044 p`. The
+weights are `τ : Fin 3 → ℝ`, one for each of the three coordinates of the graph
+point. The thresholds are selected by `w209927 γ₀ γ₁`: the exceptional threshold
+γ₀ governs index `0`, and γ₁ governs every successor index
+(`P.M10391:44–46`). The monomials are built from the pairs `w793855` by
+`w199037` (the Witt Frobenius substitution), raised to the exponents
+`w540466 K (3 * h)`. At index `0` the pair is `(X 1, 1)` with exponents
+`(K, 0)`, so the monomial factor is the second coordinate raised to `K`. At
+successor indices the pair is `(X 0, X 1)` with exponents `(3h, 3h)`, so the
+factor is `(X 0 * X 1) ^ (3h)`. The final argument `2` is the Witt length. The
+conclusion is a single existential: some polynomial `P` in this null space has
+nonzero evaluation at the Witt-coordinate point over the graph point
+`w041377 F x y = (x, y, F(x, y))` (`P.M05058:28`), via `w664217`.
+
+Two features matter for step 3 above. First, the pairs evaluate to `(y, 1)` and
+`(x, y)` at the graph point, which is the claim made in step 1 of the guide
+from `P.M10391:36–42`. The condition `p ∤ x * y * D` makes both `x` and `y` units locally at `p`.
+Coprimality alone would permit `p` to divide one of them. Second, the index `0` threshold γ₀ is allowed to differ from γ₁. That
+separation is the whole reason the selector `w209927` exists.
+
+### The hypothesis package (`P.M10391:55–62`)
+
+`w428036` fixes the order in which everything is chosen:
+
+1. **The form.** `F` is any homogeneous binary form of degree `d` that is squarefree over `ℚ`
+   (`w000119`, `P.M21204:16–17`) with `F(1, 0) ≠ 0`.
+2. **The excluded integer.** Next comes `D ≠ 0` with logarithmic size at most
+   `k * (1 + log L(F))`. Everything after this point may depend on `D`, and the
+   prime is required not to divide `x * y * D`. In step 2 of the guide, `D` is
+   the integer supplied by the auxiliary construction, and the selection rule
+   `P.M56484 90–101` chooses `p > k` avoiding `x * y * D`.
+3. **The point.** Any positive coprime `x, y` with `F(x, y) ≠ 0`.
+4. **The prime.** Any prime `p > k` with `p ∤ x * y * D`. The quantifier over
+   polynomials in `w307991` comes after the choice of `p`, as step 2 stresses.
+5. **The weights.** Any `lam ≥ 0`, `s ≥ 0`, and `τ` with
+   `τ 0 ≤ (1 + s) * lam`, `τ 1 ≤ (1 + s) * lam`, and
+   `τ 2 ≤ (d * (1 + s) − κ) * lam`. The first two coordinates may each carry
+   weight `(1 + s) * lam`. The third coordinate, which records the value
+   `F(x, y)`, carries the reduced weight `(d * (1 + s) − κ) * lam`. The deficit
+   `κ * lam` in the third coordinate is where a hypothetical small value of
+   `F(x, y)` will be spent.
+
+The thresholds fed into `w307991` are
+`γ₀ = lam * ((1 + s) * (K + e) − κ * (t₀ − 1))` at index `0` and
+`γ₁ = lam * (4 * h * (1 + s))` at successor indices. So the exceptional pair
+`(y, 1)` is controlled at the scale set by `K + e`, discounted by
+`κ * (t₀ − 1)`, while the pair `(x, y)` is controlled at the scale set by `4h`.
+The parameter conditions `w053542` (`P.M10391:64–66`) keep these scales in the
+range where the later proof operates. In particular `3h ≤ k`, `K + e ≤ k`, and
+`κ * (t₀ − 1)` lies between `(e : ℝ) + 1 + 4(d + 2)/k` and `K + e + 1`.
+
+### The use site (`P.M07083:233–247`)
+
+At the call site the three weight bounds are exactly the hypotheses in item 5
+above, proved at `P.M07083:233–244` from the definitions of the weights in that
+proof. Line 245 then obtains `⟨P, hP, w407867⟩` by applying the package: a
+polynomial `P` in the null space, with `w407867` its nonzero evaluation at the
+graph point. The universal vanishing side was obtained earlier in the same
+proof (`P.M07083:177`, as component `w307406`): every polynomial in the null
+space evaluates to zero at the point. Line 247 closes the contradiction by
+applying the nonzero evaluation to the vanishing statement:
+`exact w407867 (w307406 P hP)`. In the reading edition the facing definitions
+are `RothAuxiliaryNonvanishingAtGraphPoint` and `RothNonvanishingHypothesis`
+at `Edition/P/Roth/R/RothParameterStatements.lean:54–68`.
+
+### Upstream results used here
+
+This translation verifies every cited line above directly from the recovered
+source, but the following inputs are used as black boxes at the cited call
+sites. Their own proofs were not inspected here:
+
+- The definition of the null space `null`, with its arguments (prime, ring,
+  depth `n`, bound `k`, relations, weights, thresholds, monomials, Witt length
+  `2`). Only its use as a membership predicate in `w307991` is read here.
+- The proof that `w428036` holds for suitable parameters. `w690265`
+  (`P.M10391:68–71`) packages the statement: under the admissibility condition
+  `2 ≤ n`, `3 ≤ d` and `1 / (t + 1) ≤ d − κ`, suitable `K, h, e, t₀` exist.
+  Both `w053542` and `w428036` then use the **increased** parameter
+  `κ + 1 / (t + 1)` and `k = w581183 n d t`. The existence proof lies upstream.
+- The Witt substitution machinery: `w317477`, `w199037`, `w664217` and the ring
+  `w080701.w702044 p`, used at `P.M10391:50–53` at their types only.
+- The universal vanishing component `w307406` at `P.M07083:177`, used at line
+  247. Step 2 above already traces its prime selection. Its proof is not read
+  here beyond the call site.
+<!-- passage-translation:end -->
 
 ## Accounting for the exponent
 
