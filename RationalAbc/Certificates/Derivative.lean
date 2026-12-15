@@ -41,7 +41,7 @@ private theorem map_wittVariables {A B : Type} [CommRing A] [CommRing B]
   · simp [wittVariables, hj]
 
 omit [Fact p.Prime] in
-private theorem evalWitt_variables_extend (Q : WittCoordinatePolynomial K dep) :
+theorem evalWitt_variables_extend (Q : WittCoordinatePolynomial K dep) :
     evalWitt K dep (wittVariables p dep S) Q = MvPolynomial.map (algebraMap K S) Q := by
   have : evalWitt K dep (wittVariables p dep S) = mapAlgHom (Algebra.ofId K S) := by
     refine algHom_ext fun v => ?_
@@ -91,7 +91,6 @@ theorem finite_slotDegree [Finite ι] [DecidableEq ι] (w : ι → ℕ) :
   simp [(Fact.out : p.Prime).ne_zero]
 
 -- Expand first in the combined increment η + ζ, then extract the two coefficients.
--- Expose this original helper for the separate coefficient symmetry/commutation translation.
 theorem derivative_derivative_sum (I J : WittMultiIndex dep)
     (Q : WittCoordinatePolynomial K dep)
     {s : Finset (WittMultiIndex dep)} (hs : (expandAtSum p dep K Q).support ⊆ s) :
@@ -182,7 +181,7 @@ theorem exactWeight_mul (h : Q ∈ exactWeight p dep K ω γ) (h' : R ∈ exactW
 variable [Fintype ι] [DecidableEq ι]
 
 -- The joint degree identity applies to every choice of slot weights.
-private theorem weight_of_derivative_term {I a : WittMultiIndex dep}
+theorem weight_of_derivative_term {I a : WittMultiIndex dep}
     (ha : a ∈ (wittDerivative p K I Q).support) (ω : ι → ℝ) :
     ∃ b ∈ Q.support, indexWeight p ω a = indexWeight p ω b - indexWeight p ω I := by
   obtain ⟨b, hb, e⟩ := support_derivative ha

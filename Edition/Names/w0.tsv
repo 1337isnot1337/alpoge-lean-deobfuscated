@@ -6699,7 +6699,7 @@ w028155	hPowerAux8
 w028156	algebraic_hom_eq_zero_of_torsion
 w028157	base_bound_comparisons
 w028164	nu_subadditive_mono
-w028171	translate_translate
+w028171	translate2_translate2
 w028175	final_bound_combiner
 w028177	hPlaceLe2
 w028182	embed_frobeniusLift_pow

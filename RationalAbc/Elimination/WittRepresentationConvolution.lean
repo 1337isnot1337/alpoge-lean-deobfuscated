@@ -1,5 +1,7 @@
 import RationalAbc.Certificates.Derivative
 import RationalAbc.LocalEstimate.Translation
+import RationalAbc.Elimination.DerivativeBaseChange
+import RationalAbc.Elimination.DerivativePowerSlotSpan
 import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
@@ -63,28 +65,6 @@ theorem witt_derivative_commute (I J : WittMultiIndex dep) :
     derivative_derivative_sum J I Q subset_rfl]
   exact Finset.sum_congr rfl fun L _ => by rw [derivative_coefficient_symmetry]
 
--- Temporary private dependency: P.M44118:233–240, also submitted in PR #59.
--- Use the shared coefficient evaluation argument until #59 lands, then remove this helper.
-private theorem wittDerivative_map_coefficients {A : Type} [CommRing A]
-    (f : R₀ →+* A) (I : WittMultiIndex dep) (Q : WittCoordinatePolynomial R₀ dep) :
-    wittDerivative p A I (MvPolynomial.map f Q) =
-      MvPolynomial.map f (wittDerivative p R₀ I Q) := by
-  letI : Algebra R₀ A := f.toAlgebra
-  have h := evalWitt_derivative (p := p) (wittVariables p dep A) I Q
-  have heval : ∀ R : WittCoordinatePolynomial R₀ dep,
-      evalWitt R₀ dep (wittVariables p dep A) R = MvPolynomial.map f R := by
-    intro R
-    have e : evalWitt R₀ dep (wittVariables p dep A) = mapAlgHom (Algebra.ofId R₀ A) := by
-      refine algHom_ext fun v => ?_
-      rw [evalWitt_X, Coord.coeff_index, mapAlgHom_apply, map_X]
-    rw [e]
-    rfl
-  rw [heval] at h
-  refine Eq.trans ?_ h
-  rw [wittDerivative_eq_coeff, expandAtSum, evalWitt, evalWitt]
-  exact congrArg (fun G : WittCoordinatePolynomial (WittCoordinatePolynomial A dep) dep => G.coeff I)
-    (aeval_map_algebraMap A _ Q)
-
 end Naturality
 
 -- Project 11 · P.M81871 · line 13
@@ -97,7 +77,7 @@ theorem monomial_derivative_integer_coefficient {A : Type} [CommRing A]
     (I J L : WittMultiIndex dep) :
     (wittDerivative p A J (monomial L 1)).coeff I =
       (integerDerivativeCoefficient p I J L : A) := by
-  have h := wittDerivative_map_coefficients (p := p) (Int.castRingHom A) J (monomial L (1 : ℤ))
+  have h := derivative_map_ringHom (p := p) (Int.castRingHom A) J (monomial L (1 : ℤ))
   rw [MvPolynomial.map_monomial, map_one] at h
   rw [h, coeff_map]
   rfl
@@ -203,18 +183,6 @@ theorem witt_multiplicativity_of_derivative_eigen {A S : Type}
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun I _ => ?_
   rw [h, ← smul_eq_C_mul, map_smul, smul_mul_assoc, mul_smul_comm]
-
--- Project 11 · P.M81871 · lines 91–98
-theorem mul_mem_span_of_generators {R E : Type} [CommRing R] [Ring E] [Algebra R E]
-    {s s' : Set E} {M : Submodule R E}
-    (h : ∀ a ∈ s, ∀ b ∈ s', a * b ∈ M)
-    {x y : E} (hx : x ∈ Submodule.span R s) (hy : y ∈ Submodule.span R s') :
-    x * y ∈ M := by
-  have e := Submodule.mul_mem_mul hx hy
-  rw [Submodule.span_mul_span] at e
-  refine Submodule.span_le.mpr ?_ e
-  rintro _ ⟨a, ha, b, hb, rfl⟩
-  exact h a ha b hb
 
 -- Project 11 · P.M81871 · lines 100–107
 theorem integer_derivative_sum_mem [DecidableEq ι] {R E : Type} [CommRing R] [AddCommGroup E]

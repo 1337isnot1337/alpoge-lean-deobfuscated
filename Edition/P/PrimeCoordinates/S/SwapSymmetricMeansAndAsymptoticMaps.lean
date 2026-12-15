@@ -165,7 +165,7 @@ theorem IsSwapSymmetric.dist_inductive_mean_sq_le (h : IsSwapSymmetric x) (n : �
     dist (runningMean x n) (vertexProduct x) ^ 2 ≤ dist (x 0) (vertexProduct x) ^ 2 / (n + 1) := by
   rw [dist_comm (x 0)]
   exact h.limit_is_equidistant_center.dist_running_mean_center_sq_le h n
-theorem IsSwapSymmetric.tendsto_average (h : IsSwapSymmetric x) : Tendsto (runningMean x) atTop (𝓝 (vertexProduct x)) := h.limit_is_equidistant_center.tendsto_average h
+theorem IsSwapSymmetric.tendsto_average (h : IsSwapSymmetric x) : Tendsto (runningMean x) atTop (𝓝 (vertexProduct x)) := h.limit_is_equidistant_center.running_mean_tendsto_center h
 theorem IsSwapSymmetric.limit_fixed_of_eventually_fixed (h : IsSwapSymmetric x) {f : X → X} (hf : Isometry f) (hx : ∀ᶠ i in atTop, f (x i) = x i) :
     f (vertexProduct x) = vertexProduct x := h.limit_is_equidistant_center.fixed_of_isometry hf hx
 theorem IsSwapSymmetric.limit_fixed_by_swap (h : IsSwapSymmetric x) {f : X → X} (hf : Isometry f) {i j : ℕ}
