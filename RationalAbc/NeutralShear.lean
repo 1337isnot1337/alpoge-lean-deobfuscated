@@ -39,9 +39,12 @@ private def masked {ι : Type} {dep : ι → ℕ} {N : ℕ} (z : ι → ℤ)
   | (β, true) => u (β, true)
 
 -- Project 11 · P.M46515 · lines 82–107, 109–125
-theorem neutral_frame (hlocal : LocalComposition A) (model : Levels.LocalModel L)
+-- P.M40186:187–198 also needs this when the shear vanishes on the
+-- exceptional slot. At that slot the tuple stays unchanged.
+theorem neutral_frame_on_support (hlocal : LocalComposition A) (model : Levels.LocalModel L)
     (P : Nat.Primes) (hP : P ∈ S.primes) (z : T.ι → ℤ)
-    {s t : WittCoordIdx T.dep → ℝ≥0} (hst : s ≤ t)
+    {s t : WittCoordIdx T.dep → ℝ≥0}
+    (hst : ∀ β, s β ≤ t β ∨ z (slotOf β) = 0)
     (E : Label T.dep → A.Ω → ZMod ((P : ℕ) ^ T.n)) (hu : A.uniform (fun ω α => E α ω)) :
     S.ζ P (frame 1 0 z E) (weights T.dep s t) = S.ζ P E (weights T.dep s t) := by
   let F (U : Finset (WittCoordIdx T.dep)) (α : Label T.dep) (ω : A.Ω) := masked z U (E · ω) α
@@ -69,6 +72,9 @@ theorem neutral_frame (hlocal : LocalComposition A) (model : Levels.LocalModel L
           cases b <;> simp [F, masked, Function.update, hβ]
         · cases b <;> simp [F, masked, Function.update, h]
       rw [he, ← ih]
+      by_cases hzero : z (slotOf β) = 0
+      · simp [hzero]
+      have hle := (hst β).resolve_right hzero
       have ht : ∀ m, tailWeight (fun j => weights (n := T.n) T.dep s t ((β, false), j)) m ≤
           tailWeight (fun j => weights (n := T.n) T.dep s t ((β, true), j)) m := by
         intro m
@@ -76,7 +82,7 @@ theorem neutral_frame (hlocal : LocalComposition A) (model : Levels.LocalModel L
         apply Finset.sum_le_sum
         intro j _
         simp only [weights, Bool.false_eq_true, ite_false, ite_true]
-        split_ifs <;> first | exact hst β | exact le_rfl
+        split_ifs <;> first | exact hle | exact le_rfl
       simpa only [one_mul] using (model.witness_rules S hP).shear (F U)
         (weights T.dep s t) (β, false) (β, true) 1 (z (slotOf β)) (by simp)
         isUnit_one (uniform U) ht
@@ -85,9 +91,17 @@ theorem neutral_frame (hlocal : LocalComposition A) (model : Levels.LocalModel L
     cases b <;> simp [F, masked, frame]
   exact he.symm ▸ key Finset.univ
 
+theorem neutral_frame (hlocal : LocalComposition A) (model : Levels.LocalModel L)
+    (P : Nat.Primes) (hP : P ∈ S.primes) (z : T.ι → ℤ)
+    {s t : WittCoordIdx T.dep → ℝ≥0} (hst : s ≤ t)
+    (E : Label T.dep → A.Ω → ZMod ((P : ℕ) ^ T.n)) (hu : A.uniform (fun ω α => E α ω)) :
+    S.ζ P (frame 1 0 z E) (weights T.dep s t) = S.ζ P E (weights T.dep s t) :=
+  neutral_frame_on_support hlocal model P hP z (fun β => Or.inl (hst β)) E hu
+
 -- Project 11 · P.M72146 · lines 189–199
-theorem CloseOn.neutral (h : fromArithmetic A = Coordinates.experiment) (model : Levels.LocalModel L)
-    {x : IntegerAtom T} {y : A.Global} {e p m : ℝ} (hst : x.s ≤ x.t)
+theorem CloseOn.neutral_on_support (h : fromArithmetic A = Coordinates.experiment) (model : Levels.LocalModel L)
+    {x : IntegerAtom T} {y : A.Global} {e p m : ℝ}
+    (hst : ∀ β, x.s β ≤ x.t β ∨ x.y (slotOf β) = 0)
     (close : CloseOn S (shearInteger x.y B.Z) (weights T.dep x.s x.t) y e p m) :
     CloseOn S (shearInteger 0 B.Z) (weights T.dep x.s x.t) y e p m := by
   have he : shearInteger 0 B.Z = B.Z := by
@@ -97,8 +111,14 @@ theorem CloseOn.neutral (h : fromArithmetic A = Coordinates.experiment) (model :
   obtain ⟨bad, count, good⟩ := close
   refine ⟨bad, count, fun P hP outside E hE => ?_⟩
   have bound := good P hP outside _ (coupled_shear h x.y hE)
-  rw [neutral_frame (localComposition_of_coordinates h) model P hP x.y hst E hE.1] at bound
+  rw [neutral_frame_on_support (localComposition_of_coordinates h) model P hP x.y hst E hE.1] at bound
   exact bound
+
+theorem CloseOn.neutral (h : fromArithmetic A = Coordinates.experiment) (model : Levels.LocalModel L)
+    {x : IntegerAtom T} {y : A.Global} {e p m : ℝ} (hst : x.s ≤ x.t)
+    (close : CloseOn S (shearInteger x.y B.Z) (weights T.dep x.s x.t) y e p m) :
+    CloseOn S (shearInteger 0 B.Z) (weights T.dep x.s x.t) y e p m :=
+  CloseOn.neutral_on_support (B := B) (x := x) h model (fun β => Or.inl (hst β)) close
 
 end IntegerFrame
 

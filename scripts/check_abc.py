@@ -232,10 +232,64 @@ run_cmd do
       ``Preliminary.ResidueSampling.Coordinates.Uniform.with_fresh,
       ``Preliminary.ResidueSampling.Coordinates.Uniform.paired,
       ``LocalGeometry.PrimeGeometry.Estimates.PrimeArithmetic.gaussian_laws,
+      ``LocalGeometry.PrimeGeometry.Estimates.PrimeArithmetic.UnitSpaces.red_top,
+      ``LocalGeometry.PrimeGeometry.Estimates.PrimeArithmetic.UnitSpaces.IndicatorAction.reduce_unit,
+      ``LocalGeometry.PrimeGeometry.Estimates.PrimeArithmetic.UnitSpaces.IndicatorAction.moveStep,
+      ``LocalGeometry.PrimeGeometry.Estimates.PrimeArithmetic.UnitSpaces.IndicatorAction.unitFiltrations,
       ``LocalGeometry.PrimeCosts.UnitModel.units,
       ``LocalGeometry.PrimeCosts.UnitModel.FrameData.integerPotential,
       ``LocalGeometry.PrimeCosts.UnitModel.grid_supply,
       ``LocalGeometry.PrimeCosts.UnitModel.sampled_rules_of_moving_grid,
+      ``LocalGeometry.PrimeCosts.pairing_upper,
+      ``LocalGeometry.PrimeCosts.pairing_lower,
+      ``LocalGeometry.PrimeCosts.centeredPairing,
+      ``LocalGeometry.PrimeCosts.centeredPairing_eq,
+      ``LocalGeometry.PrimeCosts.pairing_gap,
+      ``LocalGeometry.PrimeCosts.away_defect_of_pairings,
+      ``LocalGeometry.PrimeCosts.rel_unit,
+      ``LocalGeometry.PrimeCosts.liouville_budget,
+      ``LocalGeometry.PrimeCosts.DirectionData.bound,
+      ``LocalGeometry.PrimeCosts.UnitModel.frame_of_directions,
+      ``LocalGeometry.PrimeCosts.UnitModel.frame_of_paths,
+      ``LocalGeometry.PrimeCosts.Congruence.height_at_index,
+      ``LocalGeometry.PrimeCosts.Congruence.spacing_error,
+      ``LocalGeometry.PrimeCosts.Congruence.normalized_error,
+      ``LocalGeometry.PrimeCosts.Congruence.close_of_normalized,
+      ``LocalGeometry.PrimeCosts.Congruence.Path.of_interpolation,
+      ``LocalGeometry.PrimeCosts.Congruence.divisor_log,
+      ``LocalGeometry.PrimeCosts.Congruence.average,
+      ``LocalGeometry.PrimeCosts.Congruence.outer_rel,
+      ``LocalGeometry.PrimeCosts.Congruence.sandwich,
+      ``LocalGeometry.PrimeCosts.Congruence.ScaledCuts,
+      ``LocalGeometry.PrimeCosts.Congruence.cost_of_window,
+      ``LocalGeometry.PrimeCosts.Congruence.divide_close,
+      ``LocalGeometry.PrimeCosts.Congruence.scaled_cuts,
+      ``LocalGeometry.PrimeCosts.Congruence.undo,
+      ``LocalGeometry.PrimeCosts.Congruence.undo_slot,
+      ``LocalGeometry.PrimeCosts.Congruence.Path.changed,
+      ``LocalGeometry.PrimeCosts.Congruence.Path.toWindow,
+      ``LocalGeometry.PrimeCosts.Congruence.LocalLoss.total,
+      ``LocalGeometry.PrimeCosts.Congruence.LocalLoss.sum_le,
+      ``LocalGeometry.PrimeCosts.Congruence.LocalLoss.choose,
+      ``LocalGeometry.PrimeCosts.Congruence.tail_at_size,
+      ``LocalGeometry.PrimeCosts.Congruence.LocalLoss.select,
+      ``LocalGeometry.PrimeCosts.Congruence.wordError,
+      ``LocalGeometry.PrimeCosts.Congruence.WordDegrees.step_bound,
+      ``LocalGeometry.PrimeCosts.Congruence.WordDegrees.total_bound,
+      ``LocalGeometry.PrimeCosts.Congruence.WordDegrees.select,
+      ``LocalGeometry.PrimeCosts.Congruence.Evaluation.loss,
+      ``LocalGeometry.PrimeCosts.Congruence.Evaluation.shifted_le,
+      ``LocalGeometry.PrimeCosts.Congruence.Evaluation.localLoss,
+      ``LocalGeometry.PrimeCosts.Congruence.translate,
+      ``LocalGeometry.PrimeCosts.Congruence.evalRow,
+      ``LocalGeometry.PrimeCosts.Congruence.translate_cast,
+      ``LocalGeometry.PrimeCosts.Congruence.evaluation_after_translation,
+      ``LocalGeometry.PrimeCosts.Congruence.coefficientBox,
+      ``LocalGeometry.PrimeCosts.Congruence.row_bound,
+      ``LocalGeometry.PrimeCosts.Congruence.Coefficients.evaluation,
+      ``LocalGeometry.PrimeCosts.Congruence.translate_det,
+      ``LocalGeometry.PrimeCosts.Congruence.Reduction.translated_bound,
+      ``LocalGeometry.PrimeCosts.Congruence.Reduction.of_maps,
       ``LocalGeometry.PrimeGeometry.Estimates.read_local_test,
       ``LocalGeometry.PrimeGeometry.Estimates.read_rank_eval,
       ``LocalGeometry.PrimeGeometry.Estimates.PrimeArithmetic.experiment_eq,
@@ -251,8 +305,11 @@ run_cmd do
       ``LocalGeometry.PrimeGeometry.Estimates.PrimeArithmetic.UnitSpaces.gap_bounds,
       ``LocalGeometry.PrimeGeometry.Estimates.PrimeArithmetic.UnitSpaces.sampled_rules_of_units,
       ``Preliminary.Selection.IntegerFrame.CloseOn.change_frame,
+      ``Preliminary.Selection.IntegerFrame.neutral_frame_on_support,
+      ``Preliminary.Selection.IntegerFrame.CloseOn.neutral_on_support,
       ``Preliminary.Selection.IntegerFrame.neutral_frame,
       ``Preliminary.Selection.IntegerFrame.CloseOn.neutral,
+      ``Preliminary.Selection.IntegerFrame.approximation_of_reduction,
       ``Preliminary.Selection.IntegerFrame.LiftAt.approximates,
       ``Preliminary.Selection.IntegerFrame.MovingCuts.close,
       ``Preliminary.Selection.IntegerFrame.MovingCuts.lifted,
@@ -726,6 +783,78 @@ run_cmd do
       ``Preliminary.Exchange.ProjectiveInterpolation.primeNodes,
       ``Preliminary.Exchange.ProjectiveInterpolation.inverseFrobenius,
       ``Preliminary.Exchange.ProjectiveInterpolation.inverseFrobenius_fixed,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralLevels.step_box_eq,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralLevels.mono,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralLevels.box,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralLevels.smul,
+      ``Preliminary.Exchange.ProjectiveInterpolation.common_radius,
+      ``Preliminary.Exchange.ProjectiveInterpolation.BasisSplit,
+      ``Preliminary.Exchange.ProjectiveInterpolation.BasisSplit.of_maximizer,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ReadsJet,
+      ``Preliminary.Exchange.ProjectiveInterpolation.AffineGapLaw,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ProjectiveCovariance,
+      ``Preliminary.Exchange.ProjectiveInterpolation.readsJet_chart,
+      ``Preliminary.Exchange.ProjectiveInterpolation.evenFibre_of_affine_gap,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ReadsJet.ceil,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ReadsJet.firstMoment,
+      ``Preliminary.Exchange.ProjectiveInterpolation.OddShifts,
+      ``Preliminary.Exchange.ProjectiveInterpolation.OddShifts.incidence,
+      ``Preliminary.Exchange.ProjectiveInterpolation.affineGapLaw_of_shifts,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.output_mapEnd_le,
+      ``Preliminary.Exchange.ProjectiveInterpolation.finite_resolution_sum,
+      ``Preliminary.Exchange.ProjectiveInterpolation.weight_cutoff,
+      ``Preliminary.Exchange.ProjectiveInterpolation.oddShifts_of_projected_transfer,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ProjectedTransfer,
+      ``Preliminary.Exchange.ProjectiveInterpolation.affineGapLaw_of_projected_transfer,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.Admissible,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.stable,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.direction,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.affine_gap,
+      ``Preliminary.Exchange.ProjectiveInterpolation.slotSubspace,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSectionFormula,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.node_step,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.projected_transfer,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.vectorPolynomial,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.vectorPolynomial_sum,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.vectorPolynomial_matrix,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.vectorPolynomial_multiply,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.vectorPolynomial_translate,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.vectorPolynomial_value,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.nodeLevels,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.constraint_test,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.enumerate_nodes,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.node_count,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.jet_denominator,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.section_of_constraints,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.sectionSpan_of_constraints,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.sectionSpan_of_shifts,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.sectionSpan_of_coefficients,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.representative_of_jet,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.polynomial_reconstruction,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.clear_reduced,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.factor_of_regular,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.node_coefficient,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.constraints_of_section,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.HasValue.unique,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.vectorPolynomial_injective,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.cancel_parameter,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.AdmitsMultiples,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.Represented,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.Represented.combine,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.CancelsParameter,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.Represented.cancel,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.clearedSpace,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.value_in_image,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.coefficientFamily,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.polynomial_of_monomials,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.shift_mem,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.span_multiples,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.coefficient_multiples,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.JetSaturation,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.short_inclusion,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.constant_at_long_length,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.jet_of_representative,
+      ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.jetSectionFormula_of_saturation,
       ``LocalGeometry.LinearSystems.ValuedSpace.traceFiltration,
       ``LocalGeometry.LinearSystems.ValuedSpace.traceTo_val_sub_le,
       ``LocalGeometry.LinearSystems.Subquotients.liftFromQuotient_comap,
@@ -3654,6 +3783,155 @@ def single_exchange_comparisons(directory):
         ("theorem w878228 [Algebra (ZMod p) K]", "example"), ("w926984 p", "J.interpolate"),
         ("z s :=", "z (primeNodes K p t) :="), ("v343061 p", "primeNodes K p"), ("v485831 p e s", "inverseFrobenius K p e (primeNodes K p t)"),
     ])
+    closure = [example("P.M19127", line, line, "theorem w327685." + name, proof, [
+        ("theorem w327685." + name, "example"), ("M.F", "LatticeFiltration A"),
+        ("w327685", "IntegralLevels"),
+    ]) for line, name, proof in ((89, "mono", "h.mono hR"), (93, "box", "h.box h'"), (98, "smul", "h.smul n"))]
+    integral_box = example("P.M19127", 95, 96, "theorem w327685.w823686",
+        "by simpa only [Int.ceil_intCast] using h.step_box_eq h' c", [
+        ("theorem w327685.w823686", "example"), ("M.F", "LatticeFiltration A"), ("w327685", "IntegralLevels"),
+    ])
+    # P.M89266:17–19 supply the geometric hypotheses. Retain the score
+    # test on Fin k and its conclusion given the first-column split.
+    gap_result = example("P.M89266", 20, 24, "{f", "split.of_maximizer injective hfg w113067", [
+        ("{f g : K[X]}", "example {f g : Polynomial K}"), ("(s : K) :", ":"),
+        ("w057002", "totalScore"), ("D'.v565840.v892529 (s, 1)", "y"),
+        ("D.v565840.v892529 (s, 1)", "x"), ("S.w132972", "L"), ("w689577", "projectiveMap"),
+    ])
+    even_gap = example("P.M14438", 60, 66, "theorem w496992",
+        "evenFibre_of_affine_gap L U integral cov directions gap C n f g w814347 z z' int hy hz s", [
+        ("theorem w496992 {S : w366606 M} {m : ℕ} (hS : S.tow067741.w083006 m)", "example"),
+        ("(ZMod p)[X]", "Polynomial (ZMod p)"), ("w912014", "Maximizes"),
+        ("w559729 M", "LatticeFiltration (M.Sub Unit)"), ("w327685", "IntegralLevels"),
+        ("v343061 p", "primeNodes K p"), ("S.v240138", "U"), ("S.w132972", "L"),
+        ("w926984 p", "J.interpolate"), ("w203314", "score"), ("w689577", "projectiveMap"),
+    ])
+    # The integer shifts here are stated already in the final coordinates.
+    step_inclusion = example("P.M96181", 39, 40, "theorem v005872", "shift.incidence hx hy a a'", [
+        ("theorem v005872", "example"), ("w610807 (S.ρ g₀) S.tow067741.v204373", "d"),
+        ("D'.v565840.v892529 (s, 1)", "y"), ("D.v565840.v892529 (s, 1)", "x"),
+    ])
+    finite_sum = example("P.M83111", 35, 35, "theorem w934782", """by
+    have h := congrArg (fun f : M.toSubmoduleModel.endomorphismAlgebra => f.1 x)
+      (finite_resolution_sum P hG)
+    simpa [LinearMap.sum_apply] using h""", [
+        ("theorem w934782", "example"), ("G.w083006 m", "∀ i : ℤ, i < -m ∨ m ≤ i → P.π i = 0"),
+        ("G.π", "P.π"),
+    ])
+    # Recover the untransported projection test at the identity unit.
+    weight_bound = example("P.M83111", 60, 61, "theorem w071772", """by
+    by_contra! high
+    have kill := weight_cutoff P 1 (d := d)
+      (fun r => (cut r).trans (Sub.mapEnd_one _).symm) n i a high
+    simp only [inv_one, Units.val_one, one_mul, mul_one] at kill
+    exact hi (congrFun (Sub.mem_bot2.1 (Sub.mapEnd_le_iff.1 kill (fun _ => x) hx)) ())""", [
+        ("theorem w071772", "example"), ("G.v204373", "d"), ("G.π", "P.π"),
+        ("v602622", "slotSubspace"),
+    ])
+    stable_action = example("P.M83922", 30, 30, "theorem w789875", "B.stable T h g", [
+        ("theorem w789875", "example"), ("S.v240138", "B.Admissible"),
+        ("Stab (S.ρ g)", "Stabilizes (ρ g)"),
+    ])
+    # At every cutoff, compare the two directions in the first-column law.
+    action_direction = example("P.M83922", 53, 53, "theorem w302361",
+        "(B.direction L frame g a).symm", [
+        ("theorem w302361", "example"), ("K) : w610807 (S.ρ g) S.tow067741.v204373",
+          "K) (a : ℝ) : (P.atLeast ⌈a - 1 / 2⌉).mapEnd (ρ g).1"),
+        ("S.w132972 (v455516 (g 0 0) (g 1 0))", "(L (ratio (g 0 0) (g 1 0))).step a"),
+    ])
+    # Specialize the matrix at a node to the target frame. The second
+    # check supplies the section comparison and rational action explicitly.
+    node_step = example("P.M83111", 127, 129, "theorem w372106",
+        "B.node_step L frame v n y a hy i hx", [
+        ("theorem w372106 (g : SpecialLinearGroup (Fin 2) K)", "example (v : OnePoint K)"),
+        ("M.F", "LatticeFiltration (M.Sub Unit)"), ("S.v240138", "B.Admissible"),
+        ("w610807 (S.ρ g) S.tow067741.v204373", "L v"),
+        ("(S.ρ g)", "(ρ (GapFrame.targetFrame v))"), ("S.π", "P.π"), ("v602622", "slotSubspace"),
+    ])
+    projected = example("P.M96181", 26, 27, "theorem w207952",
+        """by
+    have shift := B.projected_transfer L frame formula E proj down up act
+      b l n N injective cover z z' R R' hz hz' adm add G g prescribed t β h s spec i c
+    exact Sub.mapEnd_le_iff.1 shift (fun _ => x) hx""", [
+        ("theorem w207952", "example"), ("v602622", "slotSubspace"),
+        ("(D.v565840.v892529 (s, 1)).step", "JetSteps.output N id R ⊥ (fun v => (z v).step) s"),
+        ("(D'.v565840.v892529 (s, 1)).step", "JetSteps.output N id R' ⊥ (fun v => (z' v).step) s"),
+        ("S.ρ g₀", "ρ h"), ("S.π", "P.π"),
+    ])
+    # Fixed-radius finite-node specialization of the polynomial and
+    # section tests. Here b, N and cover play the role of the archive's
+    # enumerated system, with the coordinate changes fixed at its nodes.
+    jet_poly = [("v602423", "vectorPolynomial"), ("w455305", "embedPolynomial")]
+    jet_action = [("v089970", "matrixAction")]
+    jet_product = example("P.M77634", 36, 37, "theorem w497324",
+        "vectorPolynomial_multiply h x", [
+            ("theorem w497324", "example"), ("w165934", "JetSteps.multiply"), *jet_poly, *jet_action,
+        ])
+    jet_translate = example("P.M77634", 42, 43, "theorem w340663",
+        "vectorPolynomial_translate c e u", [
+            ("theorem w340663", "example"), ("w741098", "JetSteps.changeMatrix"),
+            ("w004295", "JetSteps.nodeMatrix"), ("X - C c", "Polynomial.X - Polynomial.C c"), *jet_poly, *jet_action,
+        ])
+    jet_value = example("P.M77634", 47, 47, "theorem w715161",
+        "vectorPolynomial_value c e x", [
+            ("theorem w715161", "example"), ("w559344", "HasValue"), ("w781849", "JetSteps.evaluation"),
+            ("v602423", "vectorPolynomial"), *jet_action,
+        ])
+    jet_constraints = [("D.w915440", "JetSteps.constraints N id R ⊥ (fun v => (z v).step)")]
+    jet_levels = [("w501155 D", "nodeLevels b z")]
+    jet_denominator = [("w119898 b D.R", "halfModulus b (fun _ => R)")]
+    jet_degree = [("D.w492462", "(N.card * R : ℕ)")]
+    point_test = example("P.M76080", 29, 30, "theorem w176946", "constraint_test cover", [
+        ("theorem w176946", "example"), *jet_constraints, *jet_levels, ("D.R v", "R"),
+        *jet_action, ("w741098", "JetSteps.changeMatrix"), ("w004295", "JetSteps.nodeMatrix"),
+    ])
+    jet_section = example("P.M76080", 34, 35, "theorem w664654",
+        "section_of_constraints injective cover hx hc", [
+        ("theorem w664654", "example"), *jet_constraints, *jet_degree, ("w380327", "SectionAt"),
+        *jet_levels, *jet_denominator, *jet_poly,
+    ])
+    jet_coefficient = example("P.M76080", 79, 81, "theorem w907199",
+        "node_coefficient injective v hw h j", [
+        ("theorem w907199", "example"), ("w156585", "localLattice"), *jet_levels, *jet_denominator,
+        ("w455305", "embedPolynomial"), ("D.R v", "R"), ("X - C (b v)", "Polynomial.X - Polynomial.C (b v)"),
+    ])
+    jet_recover = example("P.M76080", 94, 95, "theorem w884257",
+        "constraints_of_section injective cover hz hw he", [
+        ("theorem w884257", "example"), ("w380327", "SectionAt"), *jet_levels,
+        *jet_degree, *jet_constraints, *jet_poly, *jet_denominator,
+    ])
+    jet_output = [("v602622", "slotSubspace"), ("(D.v565840.v892529 (s, 1)).step c",
+        "JetSteps.output N id R ⊥ (fun v => (z v).step) s c"), ("gen b", "sectionSpan b"), *jet_levels,
+        ("w559344", "HasValue")]
+    jet_forward = example("P.M76080", 120, 121, "theorem w211147",
+        "representative_of_jet injective cover hx", [("theorem w211147", "example"), *jet_output])
+    # Extract the multiplication and cancellation consequences used
+    # here, rather than importing the archive's saturated-family record.
+    jet_unique = example("P.M28492", 42, 43, "theorem w559344.v633342", "h.unique h'", [
+        ("theorem w559344.v633342", "example"), ("w559344", "HasValue"),
+    ])
+    jet_combine = example("P.M77634", 74, 75, "theorem w711096.v585152",
+        "hw.combine h hw' q q'", [
+        ("theorem w711096.v585152", "example"), ("a.v813164", "AdmitsMultiples a"),
+        ("w711096", "Represented"), ("w455305", "embedPolynomial"),
+    ])
+    jet_cancel = example("P.M77634", 83, 84, "theorem w711096.w228408",
+        "h'.cancel h hw", [
+        ("theorem w711096.w228408", "example"), ("a.v795985", "CancelsParameter a"),
+        ("w711096", "Represented"), ("w882759", "regularVectors"), ("w317477", "parameter"),
+    ])
+    jet_read = example("P.M77634", 151, 152, "theorem w168149",
+        "value_in_image closed cancel s T read hw hx", [
+        ("theorem w168149 [IsAlgClosed K] (𝔟 : w657597 M) {s : K}",
+         """example (closed : AdmitsMultiples a) (cancel : CancelsParameter a)
+    {s : K} (T : M.Sub Unit) (read : ∀ e, (a e).map (JetSteps.evaluation (s, 1) e) ≤ T)"""),
+        ("clear 𝔟.sat.mul", "clearedSpace closed"), ("w559344", "HasValue"),
+        ("v602622 (𝔟.v892529 (s, 1))", "slotSubspace T"),
+    ])
+    jet_backward = example("P.M76080", 114, 115, "theorem w854777",
+        "jet_of_representative injective cover hz sat hw hx", [
+        ("theorem w854777", "example (sat : JetSaturation M)"), *jet_output,
+    ])
     jet_matrices = project(original(directory, "P.M75980", (20, 21), (28, 32), (39, 40)), [
         (".v663963", ".comap2"), ("{J : Type} [Fintype J]", "{J : Type} [Fintype J] [DecidableEq J]"),
         (" : A[X]", " : K[X]"), ("* X", "* Polynomial.X"), ("(p : A × A)", "(p : K × K)"),
@@ -4269,6 +4547,114 @@ variable {K Y : Type} [Field K] [MetricSpace Y] [MetricCone Y] {M : ValuedSpace.
 include limits integral four in
 """,
         prime_scale,
+        "end",
+        """
+section
+open RationalAbcReading.LocalGeometry.LinearSystems
+open RationalAbcReading.Lifts.MetricCone ProjectiveInterpolation ProjectiveScore
+variable {A : Type} [CompleteValuedLattice A]
+""",
+        *closure,
+        integral_box,
+        """
+variable {K : Type} [Field K] {k : ℕ} (b : Fin k → K) (l : Fin k → OnePoint K) (n : Fin k → ℕ)
+  (s : K) (x y : LatticeFiltration A) (L : OnePoint K → LatticeFiltration A)
+  (injective : Set.InjOn (fun v => (b v : OnePoint K)) (Finset.univ : Finset (Fin k)))
+  (split : BasisSplit Finset.univ n (fun v => (b v : OnePoint K)) l L s x y)
+include injective split in
+""",
+        gap_result,
+        """
+end
+section
+open RationalAbcReading.LocalGeometry.LinearSystems
+open RationalAbcReading.Lifts.MetricCone ProjectiveInterpolation ProjectiveScore
+variable {K Y : Type} [Field K] [MetricSpace Y] [MetricCone Y] {M : ValuedSpace.{0} K}
+  {p : ℕ} [Fact p.Prime] [DecidableEq K] [DecidableEq (OnePoint K)] [Infinite K] [Algebra (ZMod p) K]
+  (J : ProjectiveInterpolation K (LatticeFiltration (M.Sub Unit)) Y)
+  (L : OnePoint K → LatticeFiltration (M.Sub Unit)) (U : M.Sub Unit → Prop)
+  (integral : J.IntegralJetSteps) (cov : J.ProjectiveCovariance)
+  (directions : ∀ v, ∃ R, IntegralLevels ((2 : ℝ≥0) • L v) R)
+  (gap : AffineGapLaw p L U)
+include integral cov directions gap in
+""",
+        even_gap,
+        """
+variable {N : Finset (OnePoint K)} {z z' : OnePoint K → LatticeFiltration (M.Sub Unit)}
+  {R R' G : ℕ} {s : OnePoint K} {x y d : LatticeFiltration (M.Sub Unit)}
+  (shift : OddShifts N z z' R R' s G d)
+  (hx : ReadsJet N z s R x) (hy : ReadsJet N z' s R' y)
+include shift hx hy in
+""",
+        step_inclusion,
+        "end",
+        """
+section
+open RationalAbcReading.LocalGeometry.LinearSystems
+open SubmoduleModel Coordinates.GaussianGrid Matrix ProjectiveInterpolation ProjectiveScore
+variable {K : Type} [Field K] {M : ValuedSpace.{0} K} {m : ℕ}
+  (P : IntegerResolution M) (ρ : SpecialLinearGroup (Fin 2) K →* M.toSubmoduleModel.endomorphismAlgebraˣ)
+  (B : WeightAction P ρ)
+  (d : LatticeFiltration (M.Sub Unit)) (cut : ∀ r, d.step r = P.atLeast ⌈r - 1 / 2⌉)
+  (L : OnePoint K → LatticeFiltration (M.Sub Unit))
+  (frame : ∀ v a, (L v).step a = (P.atLeast ⌈a - 1 / 2⌉).mapEnd (ρ (GapFrame.targetFrame v)).1)
+""",
+        finite_sum,
+        "include cut in",
+        weight_bound,
+        stable_action,
+        "include B frame in",
+        action_direction,
+        "include frame in",
+        node_step,
+        """
+open GapFrame
+variable {k : ℕ} (formula : JetSectionFormula M) (E : RationalAction K M.W m)
+  (proj : ∀ i, E.π i = (P.π i).1)
+  (down : ∀ l, E.U l = (B.down l).1) (up : ∀ l, E.V l = (B.up l).1)
+  (act : ∀ g, (E.ρ g).1 = (ρ g).1.1)
+  (b : Fin k → K) (l : Fin k → OnePoint K) (n : Fin k → ℕ)
+  (N : Finset (OnePoint K)) (injective : Function.Injective b)
+  (cover : ∀ v, v ∈ N ↔ ∃ j, (b j : OnePoint K) = v)
+  (z z' : OnePoint K → LatticeFiltration (M.Sub Unit)) (R R' : ℕ)
+  (hz : ∀ j, IntegralLevels (z (b j)) R) (hz' : ∀ j, IntegralLevels (z' (b j)) R')
+  (adm : ∀ j a, B.Admissible ((z (b j)).step a))
+  (add : ∀ j, z' (b j) = ((2 * n j : ℕ) : ℝ≥0) • L (l j) ⊞₂ z (b j))
+  (G : ℕ) (g : SpecialLinearGroup (Fin 2) (RatFunc K))
+  (prescribed : PrescribedFrame b (fun j => targetFrame (l j)) n G g)
+  (t : (RatFunc K)ˣ) (β : RatFunc K) (h : SpecialLinearGroup (Fin 2) K) (s : K)
+  (spec : ∀ i j, regularAt (s : OnePoint K) ((g * (torus t * upper β)) i j) ∧
+    h i j = RatFunc.eval (RingHom.id K) s ((g * (torus t * upper β)) i j))
+include B frame formula E proj down up act injective cover hz hz' adm add prescribed spec in
+""",
+        projected,
+        """
+section
+open Polynomial TensorProduct
+variable {W : Type} [AddCommGroup W] [Module K W]
+""",
+        jet_product, jet_translate, jet_value,
+        "include cover in",
+        point_test,
+        "include injective cover in",
+        jet_section,
+        "include injective in",
+        jet_coefficient,
+        "include injective cover in",
+        jet_forward,
+        "variable [IsAlgClosed K]",
+        "include injective cover hz in",
+        jet_recover,
+        jet_unique,
+        "variable {a : ∀ e : ℕ, M.Sub (Fin e)}",
+        jet_combine,
+        jet_cancel,
+        jet_read,
+        "include injective cover hz in",
+        jet_backward,
+        """example (e : ℕ) : coefficientFamily N R z e e =
+    JetSteps.coefficients N id R ⊥ (fun v => (z v).step) e := rfl""",
+        "end",
         "end",
         """
 namespace Scores

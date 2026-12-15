@@ -126,13 +126,20 @@ def LiftedAtoms (H : CutGeometry D) (Q : ℕ) (f : IntegerAtom T → D.carrier) 
 
 variable {B} {H : CutGeometry D}
 
--- Project 11 · P.M88351 · lines 67–194, specialized to N = c = 1
-theorem LiftAt.approximates (h : fromArithmetic A = Coordinates.experiment)
+-- Project 11 · P.M88351 · lines 67–194. After rescaling, the level
+-- l can be fractional. c bounds the degree loss and the bad-prime count.
+theorem approximation_of_reduction (h : fromArithmetic A = Coordinates.experiment)
     (pre : Preconditions S b C J t Q) (bounds : FrameBounds T Q)
-    {x : IntegerAtom T} (hx : B.admissible Q x) {l : ℤ} {X : D.carrier}
-    (lift : B.LiftAt H Q x l X) (u δ : ℝ) (hl : |(l : ℝ) - u| ≤ δ) :
-    B.Approximates D X (B.atLevel (G := G) x u) (1 / (Q : ℝ) ^ 32 + 2 * δ / S.lam) 3 := by
-  obtain ⟨y, he, reg, degree, close⟩ := lift
+    {x : IntegerAtom T} (hx : B.admissible Q x) (l : ℝ) (c : ℕ)
+    {X : D.carrier} {y : A.Global} (he : X = H.step y l) (reg : D.regular X)
+    (degree : -D.degree X ≤ c * J ^ 2)
+    (close : S.exceptAtMost (c * J ^ 6) fun P => ∀ E,
+      A.coupled ((P : ℕ) ^ T.n) (shearInteger x.y B.Z) E (90 * tolerance J) →
+      A.distance P (A.reduce P y) (S.ζ P E (weights T.dep x.s x.t)) ≤
+        (S.lam : ℝ) / (Q : ℝ) ^ 52)
+    (u δ : ℝ) (hl : |l - u| ≤ δ) :
+    B.Approximates D X (B.atLevel (G := G) x u)
+      (1 / (Q : ℝ) ^ 32 + 2 * δ / S.lam) (c + 2) := by
   have hQ : (100 : ℝ) ≤ Q := by exact_mod_cast pre.large
   have hp : 0 < (Q : ℝ) := by linarith
   have hlam : 0 < (S.lam : ℝ) := by linarith [pre.ranges.2.1]
@@ -141,10 +148,10 @@ theorem LiftAt.approximates (h : fromArithmetic A = Coordinates.experiment)
     ⟨{B.q}, by simp, fun P _ hP => by simpa using hP⟩
   refine ⟨reg, ?_, exception_mono S _ _ _ _
     (exception_and S _ _ _ _ avoid close) ?_ fun P hP good => ⟨good.1, fun E hE => ?_⟩⟩
-  · norm_num
+  · push_cast
     nlinarith
   · have : 1 ≤ J ^ 6 := one_le_pow₀ (by linarith)
-    norm_num
+    push_cast
     linarith
   · have hq : IsUnit ((B.q : ℕ) : ZMod ((P : ℕ) ^ T.n)) :=
       (ZMod.isUnit_iff_coprime _ _).2 <| Nat.Coprime.pow_right _ <|
@@ -178,6 +185,16 @@ theorem LiftAt.approximates (h : fromArithmetic A = Coordinates.experiment)
       nlinarith [mul_le_mul_of_nonneg_right hl hlam.le, mul_le_mul_of_nonneg_left density hδ]
     rw [he]
     exact ((D.localRank P).triangle _ (G.step P w l) _).trans (add_le_add hfixed hshift)
+
+-- Project 11 · P.M88351 · lines 67–194, specialized to N = c = 1
+theorem LiftAt.approximates (h : fromArithmetic A = Coordinates.experiment)
+    (pre : Preconditions S b C J t Q) (bounds : FrameBounds T Q)
+    {x : IntegerAtom T} (hx : B.admissible Q x) {l : ℤ} {X : D.carrier}
+    (lift : B.LiftAt H Q x l X) (u δ : ℝ) (hl : |(l : ℝ) - u| ≤ δ) :
+    B.Approximates D X (B.atLevel (G := G) x u) (1 / (Q : ℝ) ^ 32 + 2 * δ / S.lam) 3 := by
+  obtain ⟨y, he, reg, degree, close⟩ := lift
+  exact approximation_of_reduction (H := H) (y := y) h pre bounds hx l 1 he reg
+    (by simpa using degree) (by simpa using close) u δ hl
 
 -- Project 11 · P.M72146 · lines 201–215
 theorem LiftedAtoms.atomic (h : fromArithmetic A = Coordinates.experiment)

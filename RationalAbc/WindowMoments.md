@@ -669,6 +669,172 @@ recovers exactly the specialization used in P.M04596 lines 85–87.
 The full coordinate covariance of P.M12300 lines 85–90 lies outside
 this argument.
 
+## The remaining finite geometry
+
+The input to the even-weight argument was a formula for **any**
+maximizer. The geometry in P.M96181 lines 65–75 only treats a
+primitive representative of the first column of a gap basis. Here
+is how the two statements meet.
+
+1. [Move the chart](ScoreCharts.lean#L70-L102) so every prime-field
+   input and query, including infinity, has a finite coordinate. The
+   mapped basis bounds every competing score in the larger field.
+   The new pair has the old score and gives the transported map.
+2. The doubled directions are assumed integral. [Integer scaling and
+   doubled midpoints](LocalEstimate/IntegralClosure.lean#L37-L90)
+   keep integer steps, so we may choose [one radius](LocalEstimate/IntegralClosure.lean#L92-L99)
+   for each of the original and weighted lists separately. Using the
+   integral formula and projective covariance, [read the outputs](LocalEstimate/GapFibre.lean#L96-L122)
+   in the finite chart.
+3. If the maximizing pair represents the first column, the score is
+   $2G$, where $G$ is the degree gap parameter. Otherwise its score
+   is at most $-2G$, but a primitive representative of that column
+   scores $2G$. [Maximality forces $G=0$](LocalEstimate/GapFibre.lean#L45-L66).
+   The direction term drops out, so a tie needs no canonical choice.
+   [This proves the even-weight formula](LocalEstimate/GapFibre.lean#L126-L164)
+   given the finite split.
+
+To prove that split, it suffices to supply the [odd integer shifts](LocalEstimate/GapResolution.lean#L48-L59)
+and show that the directions have zero first moment. For each finite
+test and primitive representative, write the identity as a finite sum
+of endomorphisms $T_i$ in the coordinates at the query. Set
+$\delta_i=G(2i+1)$. The term $T_i$ must kill the directional step
+above $\delta_i$ and take the background step at integer $c$ into
+the weighted output step at $c+\delta_i$.
+
+For real cutoffs $a,b$, either $a>\delta_i$ and the term vanishes,
+or $\lceil b\rceil+\delta_i\ge a+b$. [Summing the images](LocalEstimate/GapResolution.lean#L61-L79)
+gives the step inclusion. [Equality of first moments](LocalEstimate/GapResolution.lean#L81-L116)
+then gives the reverse inequality.
+
+### Producing the odd shifts from an action
+
+The [block identities](LocalEstimate/WeightAction.lean#L27-L50) come
+from P.M33961. The diagonal matrix with entries $t^{-1},t$ acts on
+weight $i$ by $t^{-2i-1}$. The two elementary shears have opposite
+triangular patterns. Each [admissible background](LocalEstimate/WeightAction.lean#L66-L95)
+is stable under the whole action. An upper triangular change of
+basis fixes each upper weight space. This explains why a transported
+[direction depends only on the first column line](LocalEstimate/WeightAction.lean#L126-L150).
+
+1. Enumerate the finite nodes. Divide both columns of the interpolation
+   basis by $Q=\prod_v(X-b_v)^{n_v}$. Their determinant was $Q^2$,
+   so the [rational frame](LocalEstimate/RationalFrame.lean#L101-L132)
+   has determinant one. At the query, even if this frame has a pole,
+   [Bézout gives a polynomial frame](LocalEstimate/RationalFrame.lean#L141-L156)
+   with prescribed primitive first column. Write $u$ for the action
+   of its value there.
+2. Use $T_i=uP_i u^{-1}$ for the weight projections $P_i$. Their
+   [finite sum is one](LocalEstimate/OddProjections.lean#L30-L41).
+   Transporting the half-integral weight $i+1/2$ and scaling by $2G$
+   gives the [cutoff](LocalEstimate/OddProjections.lean#L53-L70)
+   $G(2i+1)$, also when $G=0$.
+3. [Stability of the jet](LocalEstimate/JetStability.lean#L40-L58)
+   allows us to apply $u^{-1}$ to the input. The remaining
+   [projected transfer](LocalEstimate/FrameTransfer.lean#L30-L49)
+   must show that $uP_i$ shifts each resulting integer level by
+   $G(2i+1)$. This is the rational-section argument of P.M96181
+   lines 26–37, treated below.
+
+[The assembly](LocalEstimate/WeightAction.lean#L152-L164) also assumes
+the action data, finite support, the step formula for the directions,
+their zero first moments and identification of integral interpolation
+with the jet output. It concludes the affine gap law for backgrounds
+admissible for this action.
+
+### Transporting a projected section
+
+The [local lattice](LocalEstimate/RationalSections.lean#L164-L201)
+allows a vector in level $a$ at node $b$ to have a pole of order
+$a$. A negative level requires vanishing. Test these lattices at
+every node, regularity elsewhere in the affine line and regularity
+at infinity after multiplying by $X^c$. Then take the
+[span over the rational function field](LocalEstimate/RationalSections.lean#L206-L225).
+A vector in the span need not be regular at the query.
+
+Here the correction to the frame matters. The [shifted span](LocalEstimate/RationalAction.lean#L122-L166)
+at level $c$ uses weight-$i$ sections satisfying the test at
+$c-G(2i+1)$. The upper shear raises $i$ by some $l\ge0$, lowering the
+required level by $2Gl$. A diagonal acts by a scalar on that
+weight. Hence the upper triangular correction preserves the span.
+The [node calculation](LocalEstimate/SectionTransfer.lean#L50-L71)
+then supplies the shifted local tests for the original frame.
+
+[Reading the result at the query](LocalEstimate/SectionTransfer.lean#L73-L104)
+uses two further inputs. The first is a compatible rational action
+with regularity and specialization as in P.M87624 lines 24–37.
+The second is the [jet section formula](LocalEstimate/SectionTransfer.lean#L39-L48)
+from P.M76080 lines 114–129. It identifies the finite output step
+with the values of sections in this span that admit a value at the
+query. The input step supplies a section and a value. The corrected
+frame transports both and the output step receives the new value.
+
+### Reading jets as rational sections
+
+Let the nodes be distinct finite points $b_j$ with a common radius
+$R$. Put $Q=\prod_j(X-b_j)^R$ and $d=\deg Q$. The coefficient
+construction uses $Q^2$ as its common denominator. A constrained
+polynomial of length $e$ has a simpler interpretation. Dividing it
+by **one** copy of $Q$ gives a section at integer level $c$ whenever
+$c+e\le d+1$. Indeed the $i$th coefficient in the coordinate
+$X-b_j$ belongs to the filtration step $R-i$, and at infinity
+the numerator has degree at most $e-1$ when nonzero. See
+[polynomial changes of coordinates](LocalEstimate/SectionPolynomials.lean)
+and [the forward implication](LocalEstimate/JetRepresentatives.lean)
+for P.M77634 lines 17–49 and P.M76080 lines 27–77, 120–129.
+
+The span is taken over $K(X)$. Multiplying by a monomial or undoing
+a nonzero denominator preserves membership there. Thus every jet
+output at a finite query admits a representative with that value,
+including when the query is a node. The zero-length case contributes
+only zero.
+
+In the other direction start with a **single section** $w$ over an
+algebraically closed field, with integral jumps bounded by $R$.
+The vector $Qw$ is regular at every finite point. In a basis each
+nonconstant denominator would have a root. The bound at infinity
+forces the polynomial coordinates to have degree below $e$ if
+$d<c+e$. This [direct reconstruction](LocalEstimate/PolynomialReconstruction.lean)
+takes the place of P.M77634 lines 51–67 and 132–144. To recover a
+particular coefficient condition, apply every functional vanishing on
+the required filtration step. Divisibility of the resulting scalar
+polynomial by $(X-b_j)^{i+1}$ kills its $i$th coefficient. See
+[the node test](LocalEstimate/SectionConstraints.lean) for P.M76080
+lines 79–112.
+
+### What happens to denominators at the query
+
+To go from one section to an arbitrary element of its rational span,
+fix the diagonal length $e=\max(0,d-c+1)$. The auxiliary family
+$A_e(f)$ consists of length-$f$ columns whose product by $Q^2$
+belongs to the span of shifts of the constrained columns of length
+$\min(e,2d+1)$. Its diagonal $A_e(e)$ is exactly the coefficient
+space used by the jet output. [Multiplication by a polynomial](LocalEstimate/JetMultiples.lean)
+raises the allowed length by its degree. The calculation commutes
+the two multipliers as in P.M49581 lines 203–208.
+
+For $e\le 2d+1$ the constrained columns themselves lie in $A_e(e)$.
+Any single section therefore becomes represented after multiplication
+by $Q$. The [cleared space](LocalEstimate/ClearedSections.lean)
+of vectors admitting some nonzero polynomial multiplier is a
+$K(X)$-subspace. It contains the rational span. Now factor a clearing
+multiplier at $s$ as $(X-s)^k q$ with $q(s)\ne 0$. Provided the
+original vector has a value at $s$, each division by $X-s$ leaves a
+regular vector there. [Recover the shorter polynomial](LocalEstimate/ValueCancellation.lean)
+using algebraic closure as above, then apply cancellation in the family.
+The resulting value is $q(s)$ times the desired one. This is the role
+of P.M77634 lines 72–130 and 151–166.
+
+[The comparison](LocalEstimate/JetSaturation.lean) over an algebraically
+closed field takes two properties of $A_e$ as inputs. One can cancel
+$X-s$ while reducing the length by one, and every evaluation at $s$
+in any length lies in the image at length $e$. These are the pieces
+of P.M49581 lines 200–211 and 285–292 needed even at a node. For
+$e\ge 2d+1$ the section $Q\otimes x$ at level $-d$ supplies a constant
+representative in $A_e(1)$ for every $x$, since step $-R$ is the whole
+space. Diagonal control alone then gives every value at the query.
+This branch needs neither the chosen section nor cancellation.
+
 ## The polynomial calculation behind the active range
 
 On the projective line over $\mathbf F_p$, write a quotient as $g/f$

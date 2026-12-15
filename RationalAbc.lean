@@ -217,6 +217,19 @@ import RationalAbc.ProfileField
 import RationalAbc.FrobeniusScore
 import RationalAbc.ScoreSeparation
 import RationalAbc.NodeResponse
+import RationalAbc.LocalEstimate.UnitIndicators
+import RationalAbc.LocalEstimate.DirectionEstimate
+import RationalAbc.LocalEstimate.GapResolution
+import RationalAbc.LocalEstimate.ScaledCongruence
+import RationalAbc.LocalEstimate.CongruencePath
+import RationalAbc.LocalEstimate.WeightAction
+import RationalAbc.LocalEstimate.CongruenceImage
+import RationalAbc.LocalEstimate.SectionTransfer
+import RationalAbc.LocalEstimate.FrameFromPaths
+import RationalAbc.LocalEstimate.CongruenceReduction
+import RationalAbc.LocalEstimate.InterpolatedPath
+import RationalAbc.LocalEstimate.SectionConstraints
+import RationalAbc.LocalEstimate.JetSaturation
 import RationalAbc.ThreeNodeResponse
 
 /-!
