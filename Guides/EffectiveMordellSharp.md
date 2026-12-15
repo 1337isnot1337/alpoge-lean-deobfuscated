@@ -72,7 +72,40 @@ The distinction from project 03 is especially visible in the exponent of $\delta
 
 ### One vanishing rule for both proofs
 
-The two assembly steps `P.M48073 6` and `P.M83497 8` both supply `w302021`. This is the uniform estimate in `P.M65108 7–8`, proved at `P.M89969 48–59`. For $k\ge5$ there is a natural number $B\le k^{2^{406}}$ that works over every number field once the real parameter $J$ satisfies $J\ge B T_K$.
+The two assembly steps `P.M48073 6` and `P.M83497 8` both supply `w302021`. This is the uniform estimate `w091420` in `P.M65108 7–8`, proved at `P.M89969 48–59`. For $k\ge5$ there is a natural number $B\le k^{2^{406}}$ that works over every number field once the real parameter $J$ satisfies $J\ge B T_K$.
+
+<!-- passage-translation:start -->
+The passage below is translated directly from the archive source. Every citation
+`P.Mxxxxx a–b` refers to lines `a–b` of the original obfuscated module in
+project-06, recoverable byte-for-byte (SHA-256 checked against the source
+inventory) with `python3 scripts/edition.py --restore project-06 P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level.
+
+### The uniform estimate and its proof
+
+1. `w091420` (`P.M65108 7–8`) states the rule. For every $k\ge5$ it asks for some $B\le k^{2^{406}}$ such that over every number field $F$, the hypothesis $B\cdot w093581\,F\le J$ implies `w509073 F (Fin 5) (Fin 2) 2 1 k B J`. The predicate `w509073` is the five-coordinate vanishing rule defined at `P.M47063 38` and described in the paragraph below. The scale `w093581 F` is bounded below by the guide's $T_K$ (`P.M57941 7` and `P.M65108 10–13`, theorem `w077420`).
+2. `w469889` (`P.M89969 10`) proves `w397788 2 ≤ 2 ^ 55` by `decide`. It certifies the exponent $2^{55}$ that appears in the guide's definition of $T_K$.
+3. `w810823` (`P.M89969 12–38`) is the growth lemma. From `w098372 0 z 0 k` it produces `w098372 0 (z + 385) 0 (w589510 2 5 k)`. It chains multiplication, addition and power steps through `w650241` and `w180281`, with `norm_num` certificates at `P.M89969 15–17` and monotonicity lifts at `P.M89969 21–38`.
+4. `v607117` (`P.M89969 40–46`) sandwiches $k$ between two iterated powers of two: it gives $z$ with $k\le 2^{2^z}\le k^2$, using `Nat.find` on the existence at `P.M89969 41`.
+5. `w713612` (`P.M89969 48–54`) derives the advertised bound `w589510 2 5 k ≤ k ^ 2 ^ 406`. It applies `w810823` at `z := z + 20` to reach $2^{2^{z+405}}$ (`P.M89969 50–51`), rewrites $406=405+1$ (`P.M89969 52–53`), and closes with the upper half of the sandwich `h₂`.
+6. `w302021` (`P.M89969 56–59`) packages the rule. It takes `k` and `hk : 5 ≤ k`, supplies `w713612` as the bound on $B$, and reduces the hypothesis $B\cdot w093581\,F\le J$ to the call `w979751` (`P.M89969 57–59`). The inequality at `P.M89969 58–59` uses `w469889` to compare $2^{55}$ with the logarithm term.
+
+### Identifier dictionary
+
+| Symbol | Source anchor | Lean excerpt or abbreviated form | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w091420` | `P.M65108 7–8` | `def w091420 : Prop := ∀ k : ℕ, 5 ≤ k → ∃ B : ℕ, B ≤ k ^ 2 ^ 406 ∧ ∀ (F : Type) [Field F] [NumberField F] (J : ℝ), B * w093581 F ≤ J → w509073 F (Fin 5) (Fin 2) 2 1 k B J` | the uniform vanishing rule with exponent $2^{406}$ |
+| `w302021` | `P.M89969 56` | `theorem w302021 : w091420 := fun k hk => ⟨_, w713612 (by omega), fun F _ _ J w513829 => ...⟩` | the proof of the rule |
+| `w713612` | `P.M89969 48–54` | `theorem w713612 {k : ℕ} (hk : 2 ≤ k) : w589510 2 5 k ≤ k ^ 2 ^ 406 := ...` | the size bound $B\le k^{2^{406}}$ |
+| `w810823` | `P.M89969 12–38` | `theorem w810823 {z k : ℕ} (hz : 20 ≤ z) (hk : w098372 0 z 0 k) : w098372 0 (z + 385) 0 (w589510 2 5 k) := ...` | growth step absorbing $k$ into the iterated exponential |
+| `v607117` | `P.M89969 40–46` | `theorem v607117 {k : ℕ} (hk : 2 ≤ k) : ∃ z, k ≤ 2 ^ 2 ^ z ∧ 2 ^ 2 ^ z ≤ k ^ 2 := ...` | sandwich of $k$ between iterated powers of two |
+| `w469889` | `P.M89969 10` | `theorem w469889 : w397788 2 ≤ 2 ^ 55 := by decide` | the constant certificate $2^{55}$ |
+| `w589510 2 5 k` | `P.M89969 48–54` | abbreviated form: the iterated-exponential size `w589510 2 5 k` chosen as $B$ | candidate bound $B$ |
+| `w509073` | `P.M47063 38` | `def w509073 : Prop := w923919 F ι κ n s k Q J fun u => u ≠ 0` | the five-coordinate vanishing rule at a prime |
+| `w093581` | `P.M65108 7–8` | the per-field scale in `B * w093581 F ≤ J` | bounded below by $T_K$ (`P.M57941 7` and `P.M65108 10–13`) |
+
+This is a source review only. No Lean build is claimed.
+<!-- passage-translation:end -->
 
 The rule applies to five integral coordinates and two polynomial relations, subject to degree, size and norm bounds. Given also a controlled nonzero $M\in\mathcal O_K$, it produces a prime $p>k$ and **one** map $\sigma:\mathcal O_K\to W_p$ into the Witt vector ring used by the proof. The image of $M$ is a unit, and a specified space of polynomials vanishes at the mapped coordinates (`P.M47063 10–15` and `P.M47063 23–38`). Both proofs use a local construction at that same map to obtain a polynomial in the space with nonzero value. Compare `P.M76642 67–77` with `P.M24416 79–96`.
 
