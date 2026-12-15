@@ -73,6 +73,345 @@ $$
 The final `bound` lemma of P.M68881 proves $C(g)\le\operatorname{ackIterate}(19,100,g)$ by the indexed `Control` arithmetic. This is the growth requirement of `ExceptionalOrBoundedHeight` (P.M16746 26–28). The inputs for regular ratio generation, adapted valuation bases and the recursive projective estimate come from earlier parts of the published proof.
 
 
+### Why sufficiently high regular ratios generate the function field
+
+The ratio-generation theorem used to choose the common denominator below is not merely a consequence of the definition of general type.
+It is the specialization to weight one of a theorem about determinant-controlled sections with varying valuation weights.
+The assembly is [P.M83751 8–24](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M83751.lean#L8-L24) (original w105376), using the controlled-ratio theorem from [P.M78904 96–113](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M78904.lean#L96-L113).
+The latter uses both a bounded-degree witness theorem and a large-degree generation theorem; the cutoff comes from their combination.
+This passage follows those calls and the direct auxiliary proofs in P.M88234 and P.M79677.
+
+#### The weighted section criterion and its zero-degree case
+
+Fix a characteristic-zero base field $k$, a finitely generated extension $K/k$, a transcendence basis $z=(z_i)_{i<n}$, and derivations $D_i$ dual to $z$.
+The matrix of the values $D_i(z_j)$ is the identity.
+The controlled-ratio theorem also assumes that elements of $K$ algebraic over $k$ belong to the image of $k$.
+This last assumption is the relative algebraic closedness predicate v775441, not algebraic closedness of the whole field $K$.
+For a function $\mu$ assigning a natural number to every valuation subring, let $V_m(\mu)$ be the $k$-span of the elements satisfying the adapted height predicate w141995 with value-group bound one.
+The definition in [P.M61470 17–19](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L17-L19) uses a span, not a priori a subalgebra.
+The separate weighted-section properties theorem proves that membership is equivalent to the original adapted height predicate.
+It is this equivalence that permits repeated application of the valuation inequalities to elements already known to belong to the span.
+
+For each discrete valuation ring $O$ containing the image of $k$ and each uniformizer $\pi$, the determinant condition controls
+$$
+v_O\bigl(g\pi^{m-\lceil m/\mu(O)\rceil}\bigr).
+$$
+The exponent uses the source's natural-number ceiling-division convention, including its zero-denominator case.
+The required upper bound is the $m$th power of the valuation of a determinant of the $D_i$ evaluated on a tuple of elements of $O$.
+For general value-group bounds, the predicate w141995 also includes a multiplicative factor in that inequality.
+Here the factor is one.
+In [P.M45545 8–16](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M45545.lean#L8-L16), the field generated over $k$ by all ratios of pairs of determinant-controlled elements at degree $m$ is w546738.
+The lemma [P.M88234 13–27](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M88234.lean#L13-L27) identifies the determinant condition phrased with irreducible elements of $O$ with the adapted-height formulation.
+In a discrete valuation ring, irreducibility of $\pi$ means that its principal ideal is the maximal ideal.
+Membership in the principal ideal is the inequality $v_O(a)\le v_O(\pi)$, expressed by divisibility in the ring.
+Membership in the maximal ideal is $v_O(a)<1$.
+Thus an irreducible $\pi$ is nonzero, has valuation below one, and bounds the valuation of every element of valuation below one.
+Conversely those three conditions identify its principal ideal with the maximal ideal.
+This proves the uniformizer equivalence used in both directions of the adapted-height comparison.
+The tuple witnessing the determinant inequality can consequently be converted between elements of $O$ and elements of $K$ with membership proofs.
+No change in the exponent or the valuation estimate is required.
+
+The resulting field identity is [P.M78904 62–66](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M78904.lean#L62-L66):
+$$
+F_m(\mu)
+ = k\bigl(g/g':g,g'\in V_m(\mu)\bigr).
+$$
+The statement includes all pairs of elements, with Lean's convention for division by zero.
+The notation does not require an independent assertion that every denominator is nonzero.
+For nonzero ratios used as generators later, the proof does verify the chosen common denominator is nonzero.
+In this notation $L_w(D,\mu)$ means
+$$
+w>0,\quad
+\exists y,g:\ 
+ y\text{ is a transcendence basis over }k,\quad
+ g\ne0,\quad
+ g,\ gy_i\in V_w(\mu).
+$$
+The basis $y$ in this witness need not be the original basis $z$ dual to the derivations.
+The parameter $w$ is a degree at which the witness is available.
+The finite-exception condition w049370 says that some finite set $T\subset K$ forces $\mu(O)=1$ for the relevant valuation subrings containing $T$.
+The controlled-ratio theorem assumes this condition in the stronger form for all valuation subrings containing $T$.
+
+Suppose $K$ is algebraic over $F_w(\mu)$ for some degree $w$.
+The goal of the first reduction in [P.M78904 88–94](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M78904.lean#L88-L94) is either to obtain $L_w(D,\mu)$ or to show that every intermediate field is already the top field.
+The degree-zero case cannot simply invoke the positive-degree witness theorem.
+At degree zero the product rule for adapted-height bounds in [P.M78904 68–71](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M78904.lean#L68-L71) gives multiplicative closure of $V_0(\mu)$.
+Both inputs have degree zero and value-group factor one.
+Their product has degree $0+0=0$ and factor $1\cdot1=1$.
+The finite-exception condition supplies finite generation of this submodule via the weighted-section properties theorem.
+
+The auxiliary lemma triv in [P.M88234 53–63](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M88234.lean#L53-L63) applies to a submodule $U$ whose ratio field makes $K$ algebraic.
+It assumes either $U=\{0\}$ or that $U$ is finitely generated as a $k$-module and closed under multiplication.
+If $U=\{0\}$, all its elements belong to the bottom intermediate field.
+Otherwise every $a\in U$ sends $U$ into itself by multiplication.
+The integrality criterion for multiplication on a nonzero finitely generated module gives integrality, hence algebraicity, of $a$ over $k$.
+Relative algebraic closedness places $a$ in the bottom intermediate field again.
+It follows that every ratio of two members of $U$ lies in that field.
+The entire ratio field is therefore bottom.
+By the assumed algebraicity of $K$ over the ratio field, every element of $K$ is algebraic over $k$.
+Relative algebraic closedness then places all of $K$ in the bottom field.
+Every intermediate field equals top in this situation.
+This also treats positive degree when $V_w(\mu)=\{0\}$.
+
+For $w>0$ and $V_w(\mu)\ne\{0\}$, the final clause of the first weighted-section-properties conjunction (P.M61470 48–49) gives $L_w(D,\mu)$ from algebraicity over the ratio field.
+These are the only cases in low.
+The proof does not infer a basis witness from an empty section space.
+
+#### Removing zero multiplicities without changing the desired conclusion
+
+The theorem for a finitely generated base requires all weights to be positive.
+The original $\mu$ may have zero values.
+The repair in [P.M88234 76–111](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M88234.lean#L76-L111) starts from a genuine $L_l(D,\mu)$ witness with $l>0$, basis $y$ and nonzero $g$.
+For any relevant valuation, the height $H_y(O)=\max(1,v_O(y_i))$ is attained by a nonzero element $\beta$ of $\{1\}\cup\{y_i\}$.
+The witness bounds $g\beta$ at degree $l$ with factor one.
+Multiply by $\beta^{-1}$ to get a bound on $g$ at degree $l$ with factor $H_y(O)^{-1}$.
+The equality of valuations of $\beta$ and $H_y(O)$ is why the inverse-height factor is exactly the required one.
+The multiplicative property of the adapted-height bounds then proves by induction on $e$ that for every $a\in\{1\}\cup\{y_i\}$,
+$$
+g\,a\,g^e
+$$
+has degree $(e+1)l$ and value-group factor $H_y(O)^{-e}$.
+For $e=0$ this is the original witness.
+For the successor step, multiply by the new bound on $g$; the degrees and inverse-height exponents add.
+The valuation-weight function remains $\mu$ throughout this induction.
+
+Apply the uniform general-type-bound input to the finite tuple enumerating $T$ and the basis $y$.
+Every element of $T$ is algebraic over $k(y)$, because $y$ is a transcendence basis.
+The input gives a nonzero multiplier $d$, an exponent $e$, and a height inequality for $d$ in terms of the heights of $y$ and $T$.
+In the local multiplication step of lines 93–96, that inequality is used in the form
+$$
+v_O(d)H_y(O)^{-e}\le H_T(O)^{-1}.
+$$
+Here $H_T(O)$ is the height of the tuple enumerating $T$.
+Set $w=(e+1)l$, which is strictly positive, and $G=d\,g^{e+1}$.
+It is nonzero because both $d$ and $g$ are nonzero.
+For every $a$ in the witness set the new product $Ga$ satisfies the bound at degree $w$ with the inverse-$H_T$ factor.
+
+Define $\nu(O)=w$ when $\mu(O)=0$, and $\nu(O)=\mu(O)$ otherwise.
+To prove the determinant inequality for this new weight, distinguish the two cases.
+If $\mu(O)\ne0$, the weight is unchanged and $H_T(O)^{-1}\le1$, so the stronger estimate implies the desired one.
+If $\mu(O)=0$, the assumption on $T$ implies that some $t\in T$ is not in $O$.
+Consequently $v_O(t)>1$ and $t^{-1}$ has valuation below one.
+The uniformizer property gives $v_O(t^{-1})\le v_O(\pi)$.
+Since $H_T(O)\ge v_O(t)$, it follows that $H_T(O)^{-1}\le v_O(\pi)$.
+Multiplication of the controlled expression by $\pi^{-1}$ therefore allows its value-group factor to be increased to one.
+The old exponent at $\mu(O)=0$ is $w$, whereas at the new positive weight $w$ it is $w-1$.
+The cancellation of one factor of $\pi$ is exactly this change of exponent.
+The proof explicitly uses ceiling division by zero and ceiling division of $w$ by itself.
+It yields $L_w(D,\nu)$ with the same transcendence basis $y$ and the new common multiplier $G$.
+
+The theorem reduce2, [P.M78904 73–86](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M78904.lean#L73-L86), packages the local repair.
+The new weight is positive at every valuation.
+It still has generic multiplicity one, witnessed by the same finite set $T$:
+if $T\subseteq O$, the old weight was one and the repaired weight is unchanged.
+The weight-monotonicity clause of the control-assignment theorem shows
+$$
+V_m(\nu)\subseteq V_m(\mu)
+\quad\text{for every }m .
+$$
+At an old nonzero weight the two weights agree; at an old zero weight the special zero-weight clause of that theorem applies.
+It is not necessary to assert ordinary monotonicity in a numerical weight without this exceptional clause.
+Thus generating $K$ using the repaired weights suffices for generating it using the original weights.
+
+#### The double-exponential witness bound
+
+The bounded witness theorem is assembled from the induction interfaces in [P.M61470 46–53](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L46-L53) and [P.M61470 119–121](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M61470.lean#L119-L121).
+For a base field finitely generated over $\overline{\mathbb Q}$, the predicate v413262 asks for a positive-degree basis witness of degree at most a given bound $B$ whenever one exists.
+The first argument of v413262 is a proposition.
+When it is true the relative algebraic closedness hypothesis on $K/k$ is required; when false the implication requiring that hypothesis is vacuous.
+The dimension is the number of derivations.
+The weights must be positive, and the finite-exception condition is retained.
+The induction-step input uses all dimensions $d<n$, with their bounds $b(d)$ in the false version.
+It supplies the true version in dimension $n$ at
+$$
+2^{4(n+3)^3}\prod_{d<n} b(d).
+$$
+Its assumptions include monotonicity of $b$ and positivity of $b(0)$.
+The remove-companion input turns the true version into the false version at the same bound.
+The numerical induction below therefore applies to the false version throughout, without losing the relative algebraic closedness assumption in any theorem that still needs it.
+
+The exact recurrence in [P.M79677 4–14](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M79677.lean#L4-L14) is
+$$
+e_0=108,\qquad
+e_{n+1}=2e_n+12n^2+84n+148 .
+$$
+Its key identity is
+$$
+e_n=4(n+3)^3+\sum_{d<n}e_d.
+$$
+For $n=0$ the sum is empty and $4\cdot3^3=108$.
+At the successor step the new sum is the previous sum plus $e_n$.
+Subtracting the previous cubic contribution from the next cubic contribution gives $12n^2+84n+148$.
+Inserting the induction hypothesis yields the stated recurrence.
+Exponentiation with base two turns the identity into
+$$
+2^{4(n+3)^3}\prod_{d<n}2^{e_d}=2^{e_n}.
+$$
+The exponents are nondecreasing by the recurrence, hence so is the bound function $b(n)=2^{e_n}$.
+Also $b(0)>0$.
+The strong-induction lemma v777704 in lines 23–25 uses exactly this $b$.
+At dimension $n$ the strong induction hypotheses provide every needed $p(d,b(d))$ with $d<n$.
+The product identity rewrites the resulting bound as $b(n)$.
+
+For the final numerical comparison the source proves the stronger invariant
+$$
+e_n+12n^2+108n+268\le 2^{n+10}
+$$
+by ordinary induction (P.M79677 15–22).
+At zero, the left side is $108+268$.
+For the successor step, twice the previous polynomial correction is
+$24n^2+216n+536$.
+The new recurrence correction plus the new polynomial correction is
+$12n^2+84n+148+12(n+1)^2+108(n+1)+268$.
+Expanding gives $24n^2+216n+536$ again.
+Thus twice the previous bound supplies the new one.
+Dropping the nonnegative correction and exponentiating gives $2^{e_n}\le2^{2^{n+10}}$.
+The theorem mono in [P.M72162 5–9](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M72162.lean#L5-L9) increases a witness bound by retaining the very same witness degree.
+The theorem all first applies the strong induction with the geometric induction-step and companion-removal inputs composed, then uses mono with this numerical comparison.
+Hence the false-version witness theorem holds at $B=2^{2^{n+10}}$ in every dimension.
+This does not re-prove the geometric induction step; it traces exactly the numerical argument and the logical change of the first proposition argument.
+
+The final degree comparison is a different bound, [P.M88234 65–74](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M88234.lean#L65-L74).
+Given $l\le B=2^{2^{n+10}}$ and $m\ge2^{2^{n+12}}$, the source shows $(n+2)(l+1)^2\le m$.
+Indeed $n+10<B$, so $n+2\le B$; also $l+1\le2B$ and $4\le B$.
+The calculation is
+$$
+(n+2)(l+1)^2\le B(2B)^2=4B^3\le B^4=2^{2^{n+12}}.
+$$
+The fourth power arises from the two-unit increase in the inner exponent.
+This explains the shift from $n+10$ in the basis-witness bound to $n+12$ in the field-generation cutoff.
+The large-degree generation input w026154 has precisely the hypothesis $m\ge(n+2)(l+1)^2$.
+
+#### Descent to a finitely generated base and lifting the sections
+
+In [P.M78904 14–38](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M78904.lean#L14-L38), the base is first assumed to have an algebra structure over $\overline{\mathbb Q}$ but need not itself be finitely generated over it.
+The proof reduces to a finite model containing the original coordinates $z_i$, the witness coordinates $y_i$, and the nonzero multiplier $g$.
+The model lemma [P.M88234 29–46](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M88234.lean#L29-L46) applies more generally to a tower $q\subset\Omega\subset R$ and a finite subset $A\subset R$.
+Assume $R/\Omega$ is finitely generated and $\Omega$ is relatively algebraically closed in $R$.
+The finite-descent input supplies finite sets $s\subset\Omega$ and $G_0\subset R$, with $A\subseteq G_0$.
+It gives generation of $R$ from $G_0$ over $\Omega$ and preservation of transcendence degree for intermediate coefficient fields containing $s$.
+Form $R_1=q(\operatorname{image}(s),G_0)$ inside $R$.
+It is finitely generated over $q$ because the displayed generating set is finite.
+Take $\Omega_0$ to be its inverse image under the embedding of $\Omega$ in $R$.
+The equivalence $x\in\Omega_0\iff x\in R_1$ under that embedding gives $s\subseteq\Omega_0$.
+Let $R_0=\Omega_0(G_0)$ inside $R$.
+Its image together with $\Omega$ generates $R$, by generation from $G_0$ over $\Omega$.
+The transcendence-degree equality follows from the finite-descent input, since $\Omega_0$ contains $s$.
+These are the two requirements of the embedding comparison used for base change.
+
+The image of $\Omega_0$ is an intermediate subfield of the finitely generated field $R_1$ over $q$.
+The finite-generation theorem for intermediate fields gives finite generation of this image; transport it back along the induced field equivalence.
+The extension $R_0/\Omega_0$ is finitely generated by the finite set $G_0$.
+To check relative algebraic closedness, take an element of $R_0$ algebraic over $\Omega_0$.
+Its image in $R$ is algebraic over $\Omega$ by extension of scalars and hence lies in the image of $\Omega$.
+On the other hand it belongs to $R_1$, since the generators and the images of $\Omega_0$ lie there.
+Its preimage in $\Omega$ therefore belongs to $\Omega_0$ by the defining inverse-image condition.
+This proves relative algebraic closedness in the smaller model as well.
+
+The lemma [P.M88234 48–51](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M88234.lean#L48-L51) transports transcendence bases along an embedding with the two comparison properties just obtained.
+In the forward direction, the base-change theorem gives independence and algebraicity over the field generated by the image tuple.
+In the reverse direction, independence descends by restriction of scalars and injectivity.
+The preserved transcendence degree and the finite index type give the maximal cardinality needed for the original tuple to be a transcendence basis.
+Thus both the original duality basis and the basis occurring in $L_w$ can be lifted to the finite model, where they remain transcendence bases.
+
+Apply the finite-model lemma with $q=\overline{\mathbb Q}$ and the finite set consisting of $z,y,g$.
+Call the smaller fields $k_1,K_1$ and write $j:K_1\to K$ for the inclusion.
+The original $z,y,g$ are images of $z_1,y_1,g_1$ in $K_1$, with $g_1\ne0$ by injectivity.
+The derivation-frame theorem supplies derivations $D_1$ over $k_1$ dual to $z_1$.
+Choose the option-indexed tuple $b$ of length $n+1$ in $K_1$:
+$b_{\mathrm{none}}=g_1$ and $b_{\mathrm{some}(i)}=g_1y_{1,i}$.
+Its images are exactly the elements of the original basis witness.
+The second weighted-section-transfer clause (P.M61470 54–56) applies at the original positive degree $w$ and positive weights $\mu$.
+It gives uniform level control of every $b_i$ in the smaller field.
+It also guarantees that for every degree $m$, the image of every element of the section space with the smaller model's canonical weight belongs to the original space $V_m(\mu)$.
+
+The canonical weight in P.M61470 19 is a maximum of one and an infimum of admissible positive weights for the finite tuple $b$.
+It is positive by construction.
+The second clause of the weighted-section properties gives the finite-exception condition and membership of each $b_i$ in that canonical space at degree $w$.
+Consequently $y_1,g_1$ give the smaller-field witness $L_w$.
+Apply the double-exponential basis-degree bound in dimension $n$ over $k_1$.
+This is permitted because $k_1$ is finitely generated over $\overline{\mathbb Q}$.
+The output is another witness, now at some $l\le2^{2^{n+10}}$.
+The proof does not require that this new witness have the original basis or common multiplier.
+At $m\ge2^{2^{n+12}}$, the numerical comparison just proved verifies the large-degree generation hypothesis.
+It follows that ratios of the canonical sections generate $K_1$ over $k_1$.
+Because the image of $K_1$ together with $k$ generates $K$, the ratio-generation transport lemma gives generation over $k$ by ratios from the $k$-span of the image sections.
+Every generator of that span belongs to the original section space by the weighted-section-transfer clause.
+The inclusion extends to the span.
+Monotonicity of ratio generation under inclusion, P.M78904 12, gives generation of $K$ by ratios from $V_m(\mu)$.
+This proves mid without imposing finite generation on the original base field over $\overline{\mathbb Q}$.
+
+#### Extending the base to contain algebraic numbers and descending the result
+
+The theorem top in [P.M78904 40–60](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M78904.lean#L40-L60) removes the assumption that $k$ contains $\overline{\mathbb Q}$.
+Take $F$ to be an algebraic closure of $k$.
+Since $k$ has characteristic zero, there is an embedding of $\overline{\mathbb Q}$ into $F$ over $\mathbb Q$.
+Use the base-change input to obtain an extension $L/F$ and a $k$-embedding $j:K\to L$ with the generating-image and equal-transcendence-degree properties.
+This is not a choice of an arbitrary field extension lacking those properties.
+The original finite generation and the generating-image condition give finite generation of $L/F$.
+The transported $jz$ is a transcendence basis over $F$ by the preceding basis comparison.
+Choose the derivations $D'$ dual to that basis.
+
+Pull the valuation weight to $L$ by the definition in P.M61470 34.
+The value is one when the valuation ring contains every image of an element of $K$.
+Otherwise it is the old weight of the inverse-image valuation subring.
+In both branches the new weight $\nu$ is positive.
+The first weighted-section-transfer clause, using the finite-exception condition for $\mu$, gives the equality
+$$
+V_m(D',\nu)=\operatorname{span}_F j(V_m(D,\mu))
+$$
+at every degree.
+The original basis witness $y,G$ transports to a witness with $jy,jG$:
+the basis comparison preserves the basis condition, the embedding preserves nonvanishing, and the span equality supplies section membership.
+The base-change input also supplies the relative algebraic closedness condition needed for mid on $L/F$.
+That theorem now gives ratio generation over $F$ at the same cutoff $2^{2^{n+12}}$.
+Substitute the equality of section spaces in that conclusion.
+The ratio-field descent lemma applied with the base-change algebraicity property then gives generation over $k$ by ratios of the original sections.
+The conclusion depends on this descent lemma, not on an assumption that a general field extension reflects equality of arbitrary intermediate fields.
+
+Combining low, the positivity repair and top gives w283281 in [P.M78904 96–103](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M78904.lean#L96-L103).
+In the nontrivial case the repaired section spaces generate, so the inclusion into the old spaces implies generation there as well.
+Rewrite the field of determinant-controlled ratios using the identity above.
+In the degenerate case low has proved every intermediate field is top, and the conclusion follows directly.
+The final wrapper w504903 (lines 105–113) converts the finite-generation, transcendence-basis and dual-matrix hypotheses into the derivation-frame structure.
+The witness that some controlled-ratio field makes $K$ algebraic supplies its degree $l$.
+The theorem applies for every $m$ at least the stated double-exponential cutoff, not just for one degree produced by the proof.
+This is the predicate w206550 in P.M45545 15–16.
+
+#### Recovering the ordinary regular-ratio theorem
+
+In [P.M83751 8–24](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M83751.lean#L8-L24) the weight is constantly one.
+Then $\lceil m/1\rceil=m$ and the uniformizer twist has exponent zero.
+The controlled condition is independent of the uniformizer.
+Every discrete valuation ring has an irreducible element, which allows the uniformizer quantifier to be eliminated in the forward direction.
+The reverse direction simply reinstates it.
+For any tuple $u$ in the valuation ring, the inequality
+$v_O(g)\le v_O(\det(D_i(u_j))^m)$
+is equivalent to existence of an element of $O$ multiplying that determinant power to give $g$.
+The valuation-divisibility equivalence includes the possible zero determinant.
+Together with commutation of the existential quantifiers this is exactly the regular-section definition, GT.v703907.
+Therefore the field of controlled ratios at weight one is the field of ratios of regular sections of order $m$.
+
+The general-type input w710439 used in line 18 supplies an order $l$ and a nonzero $g$ with the local determinant estimates including the height of the original basis $z$.
+For an element $a$ satisfying $v_O(a)\le H_z(O)$ at every valuation ring, multiply this estimate by $a$.
+The inequality $v_O(a)H_z(O)^{-1}\le1$ changes the value-group factor to one.
+Thus $ag$ is controlled at order $l$ and weight one.
+Apply this first to each $a=z_i$, and then to $a=1$.
+Each $z_i$ is the ratio $(z_i g)/(1g)$ of two controlled elements, since $g\ne0$.
+The field of controlled ratios at order $l$ contains the field generated by $z$.
+The transcendence basis condition makes $K$ algebraic over the latter field and therefore over the controlled-ratio field.
+The finite-exception condition holds for the constantly-one weights with the empty finite set.
+Apply w206550 to obtain the top intermediate field at every order $m\ge2^{2^{n+12}}$.
+Finally the regular-section equivalence identifies that conclusion with w380666, the ordinary regular-ratio generation theorem.
+In the source assembly [P.M22716 72–78](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M22716.lean#L72-L78), the double-exponential witness theorem, the large-degree generation theorem and the controlled-ratio theorem are already proved inputs of this final step.
+The application below in P.M68881 uses this theorem with its full hypotheses and the exact same cutoff.
+
+See [the reading filtration auxiliaries](../Edition/P/UniformPoints/F/FiltrationAuxiliaryFacts.lean#L19-L117),
+[the controlled-ratio field proof](../Edition/P/UniformPoints/D/DerivationFiltrationGeneratesField.lean#L18-L119),
+[the recurrence](../Edition/P/UniformPoints/D/DoubleExponentialInductionBounds.lean#L9-L33),
+[the witness-bound assembly](../Edition/P/UniformPoints/D/DoubleExponentialBasisDegreeBound.lean#L10-L14),
+and [the ordinary ratio-generation theorem](../Edition/P/UniformPoints/G/GeneralTypeRatioGeneration.lean#L14-L30).
+
 ### Choosing a common regular denominator
 
 The height argument needs a transcendence basis of regular ratios with one common denominator. The proof chooses this basis in [P.M68881 88–126](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M68881.lean#L88-L126) (original `w229921`, reading [exists_regular_independent_ratios](../Edition/P/UniformPoints/R/RegularRatiosAndEffectiveHeightTools.lean#L93-L131)). Its ratio-generation input is the predicate `w380666` of [P.M45545 12–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M45545.lean#L12-L17), [generalTypeRatiosGenerate](../Edition/P/UniformPoints/D/DeterminantControlledRatioFields.lean#L18-L23). It requires finite generation, characteristic zero, relative algebraic closedness of the base, a transcendence basis and dual derivations. It says that, for a general-type extension and $m\ge 2^{2^{n+12}}$, the field generated by all ratios of regular elements of order $m$ is the whole extension.
