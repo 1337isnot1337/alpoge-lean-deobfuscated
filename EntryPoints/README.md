@@ -59,7 +59,7 @@ The fingerprint includes the two checks, the entry source, the review and the bu
 | [FourTermEquation.Bound](project-12/FourTermEquationA.lean) | project-12 | `Statements.FourTermEquationProvedA` | Draft |
 | [FueterPolyaConjecture.IntegerStatement](project-07/FueterPolyaConjectureA.lean) | project-07 | `Statements.FueterPolyaConjectureProvedA` | Draft |
 | [FueterPolyaConjecture.RationalCase](project-05/FueterPolyaConjectureB.lean) | project-05 | `Statements.FueterPolyaConjectureProvedB` | Draft |
-| [FueterPolyaExplicit.Statement](project-03/FueterPolyaExplicit.lean) | project-03 | `Statements.FueterPolyaExplicitProved` | Draft |
+| [FueterPolyaExplicit.Statement](project-03/FueterPolyaExplicit.lean) | project-03 | `Statements.FueterPolyaExplicitProved` | **Checked** · The imported injectivity criterion is applied at 421. It requires an odd exponent at least the sixth iterate of x ↦ 2 ^ x starting at 421. |
 | [HeightConjecture.Statement](project-03/HeightConjecture.lean) | project-03 | `Statements.HeightConjectureProved` | Draft |
 | [LangSilvermanConjecture.Statement](project-01/LangSilvermanConjecture.lean) | project-01 | `Statements.LangSilvermanConjectureProved` | Draft |
 | [MordellPlaneCurves.Statement](project-11/MordellPlaneCurves.lean) | project-11 | `Statements.MordellPlaneCurvesProved` | **Checked** · HasLargeHeight encodes irreducibility and genus at least two. The bound on coefficient heights is a separate hypothesis in the plane curve theorem. |
@@ -73,7 +73,7 @@ The fingerprint includes the two checks, the entry source, the review and the bu
 | [ShafarevichVarieties.Varieties](project-01/ShafarevichVarietiesB.lean) | project-01 | `Statements.ShafarevichVarietiesProvedB` | Draft |
 | [SharpMordellConjecture.Statement](project-02/SharpMordellConjecture.lean) | project-02 | `Statements.SharpMordellConjectureProved` | Draft |
 | [SkolemPositivity.Statement](project-03/SkolemPositivity.lean) | project-03 | `Statements.SkolemPositivityProved` | **Checked** · The ten conjuncts agree in order, from the class form through the positivity decisions. The separate implication restricting a decision procedure to simple lists is outside the ten-part assembly. |
-| [SkolemProblem.Statement](project-03/SkolemProblem.lean) | project-03 | `Statements.SkolemProblemProved` | Draft |
+| [SkolemProblem.Statement](project-03/SkolemProblem.lean) | project-03 | `Statements.SkolemProblemProved` | **Checked** · The seven assertions include the computability, bound, periodicity and positivity results in the published order. The proof compares the recurrence functions and sign predicates before assembling the conjunction. |
 | [SzpiroConjecture.OverField ∧ SzpiroConjecture.ConstantComputable](project-05/SzpiroConjectureA.lean) | project-05 | `Statements.SzpiroConjectureProvedA` | Draft |
 | [SzpiroConjecture.OverRationals](project-10/SzpiroConjectureB.lean) | project-10 | `Statements.SzpiroConjectureProvedB` | Draft |
 | [SzpiroConjectureSharp.OverField](project-01/SzpiroConjectureSharpF.lean) | project-01 | `Statements.SzpiroConjectureSharpProvedF` | Draft |
