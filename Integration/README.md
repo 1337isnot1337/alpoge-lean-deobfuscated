@@ -4,14 +4,14 @@
 
 Start with [Witt coordinates](WittCoordinates.lean) for the polynomial variables, [vanishing](Vanishing.lean) for the submodule filtration and [the predicates](Predicates.lean) for the two-stage argument. These companion files give the definitions separately. The proofs below still refer to the corresponding upstream definitions.
 
-1. [Construction](Construction.lean) takes [an auxiliary polynomial](AuxiliaryPolynomial.lean) and [an elimination result](Elimination.lean) and produces the certificate. It translates P.M58921.
+1. [Construction](Construction.lean) takes [an auxiliary polynomial](AuxiliaryPolynomial.lean) and [an elimination result](Elimination.lean) and produces the certificate. It translates P.M58921. The [standalone support proof](../RationalAbc/Weights.lean) supplies the first eight inputs to P.M29792. The four remaining inputs cover divisibility, loss under differentiation, vanishing and elimination.
 2. [Contradiction](Contradiction.lean) explains why vanishing modulo a prime that avoids the product bc rules out a counterexample. It translates P.M03901.
 3. [PointWeights](PointWeights.lean) normalizes the heights of the factors found by [Factorization](../RationalAbc/Factorization.lean). [PolynomialBounds](PolynomialBounds.lean) controls the degrees and coefficients.
 4. [FirstStage](FirstStage.lean) and [SecondStage](SecondStage.lean) put a polynomial in a submodule where its value must vanish. For each factor, [substitute its coordinates](CoordinateSubstitution.lean) and [expand in Taylor terms](FactorMembership.lean). The argument tracks [substitutions](SubstitutionWeights.lean) and [changes of variables](WeightTransfer.lean).
 5. [UniformSelection](UniformSelection.lean) combines [the local estimate](LocalEstimate.lean) with [the lifting argument](Lifts.lean).
 6. [RationalAbc](RationalAbc.lean) restores the original vanishing predicate, uses the upstream prime-selection estimate, and applies the readable cutoff proof. The last theorem targets the public statement and requests an axiom report.
 
-The integration still imports 2,485 project 11 modules transitively. The original final proof P.M51623 and its proof wrapper are absent from this dependency graph. Importing the untranslated lemmas lets us test the surrounding argument while we continue to explain them.
+The integration still imports 2,476 project 11 modules transitively. The original final proof P.M51623 and its proof wrapper are absent from this dependency graph. Importing the untranslated lemmas lets us test the surrounding argument while we continue to explain them.
 
 ## Checking the integration
 

@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # The explicit growth function and an intermediate scale

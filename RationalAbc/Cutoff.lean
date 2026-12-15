@@ -19,7 +19,7 @@ def CutoffBound : Prop := ∀ j : ℕ, 2 ≤ j → cutoffAt (heightEnvelope expl
 -- Project 11 · P.M12451 · lines 23–23
 def CutoffReduction : Prop := SizeBound → HeightBound → CutoffBound
 
--- Project 11 · P.M74499 · lines 69–117
+-- Project 11 · P.M74499 · lines 69–78
 -- Bound j²(j + 300) at the right endpoint 11q + 10 of each block.
 theorem polynomial_factor_bound (j : ℕ) : j ^ 2 * (j + 300) ≤ 2 ^ (15 + 3 * (j / 11)) := by
   have key : ∀ q : ℕ, (11 * q + 10) ^ 2 * (11 * q + 310) ≤ 2 ^ (15 + 3 * q) := by
@@ -32,6 +32,8 @@ theorem polynomial_factor_bound (j : ℕ) : j ^ 2 * (j + 300) ≤ 2 ^ (15 + 3 * 
       nlinarith [Nat.zero_le q, Nat.zero_le (q ^ 2), Nat.zero_le (q ^ 3)]
   exact le_trans (Nat.mul_le_mul (Nat.pow_le_pow_left (by omega) 2) (by omega)) (key (j / 11))
 
+-- Project 11 · P.M74499 · lines 80–117 · adapted
+-- Compare the exponents 7 · 200 and (D + 1)² before applying the bound on m.
 -- At the explicit growth function we may take K = 2^26 times (depth + 1).
 theorem cutoff_of_height : CutoffReduction := by
   intro hSize hHeight j hj
@@ -44,11 +46,11 @@ theorem cutoff_of_height : CutoffReduction := by
     nlinarith [Nat.mul_le_mul_right (D * D) hDepth, Nat.mul_le_mul_right D hDepth]
   have H := hHeight hSize explicitGrowth (2 ^ 26 * (depth j + 1)) j hj (by omega) fun m hm => by
     generalize depth j = D at hDepth hm
-    have sq : 1400 ≤ (D + 1) ^ 2 := by nlinarith
+    have sq : 7 * 200 ≤ (D + 1) ^ 2 := by nlinarith
     have h₁ : 100 ^ 200 ≤ m :=
       calc 100 ^ 200 ≤ (2 ^ 7) ^ 200 := Nat.pow_le_pow_left (by norm_num) 200
-        _ = 2 ^ (7 * 200) := (pow_mul _ _ _).symm
-        _ ≤ m := (Nat.pow_le_pow_right (by norm_num) sq).trans hm
+        _ ≤ 2 ^ (D + 1) ^ 2 := by rw [← pow_mul]; gcongr
+        _ ≤ m := hm
     have h₂ : 3 ^ (100 * (D + 1) ^ 2) ≤ m ^ 200 :=
       calc 3 ^ (100 * (D + 1) ^ 2) ≤ (2 ^ 2) ^ (100 * (D + 1) ^ 2) := Nat.pow_le_pow_left (by norm_num) _
         _ = (2 ^ (D + 1) ^ 2) ^ 200 := by

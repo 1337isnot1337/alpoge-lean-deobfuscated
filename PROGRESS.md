@@ -18,35 +18,49 @@ The separate teaching drafts below reorganize selected proofs around the mathema
 
 ## Drafts covering entire source passages
 
-There are **81 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **25** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
+There are **95 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **39** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
 
 | Original module | Reading edition |
 | --- | --- |
 | P.M02305 | [Assembling the local estimate](Integration/LocalEstimate.lean) |
+| P.M03202 | [Support under power substitution](RationalAbc/Weights/Substitution.lean) |
 | P.M03901 | [Terminal contradiction](Integration/Contradiction.lean) |
 | P.M06157 | [Height estimates](RationalAbc/Height.lean) |
+| P.M09440 | [Transporting weights through evaluation](RationalAbc/Weights/Frame.lean) |
 | P.M10113 | [First-stage membership](Integration/FirstStage.lean) |
 | P.M12122 | [Harmonic estimate](RationalAbc/Harmonic.lean) |
 | P.M12917 | [Factor membership by Taylor expansion](Integration/FactorMembership.lean) |
 | P.M29792 | [Auxiliary polynomial](Integration/AuxiliaryPolynomial.lean) |
 | P.M34862 | [Second-stage membership](Integration/SecondStage.lean) |
+| P.M35664 | [Harmonic balance for the certificate family](RationalAbc/Weights/CertificateScale.lean) |
 | P.M36453 | [Witt coordinate polynomials](Integration/WittCoordinates.lean) |
 | P.M41035 | [Weights under substitution](Integration/SubstitutionWeights.lean) |
 | P.M41697 | [Definitions of both stages](Integration/Predicates.lean) |
+| P.M48633 | [Weights under a Witt matrix](RationalAbc/Weights/Frame.lean) |
 | P.M53227 | [Weighted point from a small radical](Integration/PointWeights.lean) |
 | P.M56484 | [Vanishing and prime selection](Integration/Vanishing.lean) |
 | P.M58480 | [Size bound](RationalAbc/Size.lean) |
 | P.M58921 | [Certificate construction](Integration/Construction.lean) |
 | P.M59357 | [Admissibility](RationalAbc/Parameters.lean) |
+| P.M60500 | [Geometric sums in independent coordinates](RationalAbc/Weights/Geometric.lean) |
 | P.M63695 | [Factorization by prime exponents](RationalAbc/Factorization.lean) |
 | P.M65465 | [Transfer of weights](Integration/WeightTransfer.lean) |
+| P.M66244 | [A nonzero polynomial with prescribed support](RationalAbc/Weights/Support.lean) |
+| P.M70114 | [Exponential tail for the degree](RationalAbc/Weights/Tail.lean) |
 | P.M74499 | [Growth](RationalAbc/Growth.lean) and [explicit cutoff](RationalAbc/Cutoff.lean) |
+| P.M74503 | [Strict weighted dimension inequality](RationalAbc/Weights/Dimension.lean) |
+| P.M76242 | [Sum over excess constraints](RationalAbc/Weights/Excess.lean) |
 | P.M77181 | [Logarithmic gap](RationalAbc/LogGap.lean) |
 | P.M77618 | [Witt coordinate substitution](Integration/CoordinateSubstitution.lean) |
+| P.M82031 | [Degree, weights and index sets](RationalAbc/Weights/Basic.lean) and [harmonic balance](RationalAbc/Harmonic.lean) |
 | P.M85002 | [Grid extension and elimination](Integration/Elimination.lean) |
 | P.M86911 | [Cutoff reduction](RationalAbc/Reduction.lean) |
 | P.M94397 | [Polynomial degree and coefficients](Integration/PolynomialBounds.lean) |
+| P.M96790 | [Mean degree and harmonic sum](RationalAbc/Weights/Mean.lean) |
 | P.M98521 | [Lifts](Integration/Lifts.lean) |
+| Q.M31110 | [Witt coefficient bounds via Laurent polynomials](RationalAbc/Weights/DegreeBound.lean) |
+| Q.M49862 | [Weighted counts and the kernel of a matrix](RationalAbc/Weights/Kernel.lean) |
+| Q.M54411 | [Level bounds and products of Witt digits](RationalAbc/Weights/LevelBound.lean) |
 
 ## Reuse across projects
 

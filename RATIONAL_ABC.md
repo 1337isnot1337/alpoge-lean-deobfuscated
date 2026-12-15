@@ -15,7 +15,7 @@ apply to the original project. This is a source-level account of the reading edi
 | Start here | What to look for |
 | --- | --- |
 | [The original entry point, renamed](EntryPoints/project-11/AbcInequalityRationals.lean#L1-L33) | It imports the final result from P.M51623 and compares the public definitions with the internal ones. |
-| [The standalone theorem](RationalAbc.lean#L19-L28) | It takes three explicit hypotheses and returns a pair of estimates. These are the dependencies to understand. |
+| [The standalone theorem](RationalAbc.lean#L20-L29) | It takes three explicit hypotheses and returns a pair of estimates. These are the dependencies to understand. |
 | [The optional integration](Integration/RationalAbc.lean#L40-L78) | It supplies the three inputs using project 11 lemmas, takes the first estimate, and transports it to the public statement. |
 
 Read the [original modules](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) alongside this guide.
@@ -34,7 +34,7 @@ B_j\le T_2(12j+65),\qquad
 (1-1/j)\log c < \log R.
 $$
 
-The [size estimate](RationalAbc/Cutoff.lean#L36-L80) and [large-case implication](RationalAbc/LargeCase.lean#L58-L82)
+The [size estimate](RationalAbc/Cutoff.lean#L38-L82) and [large-case implication](RationalAbc/LargeCase.lean#L58-L82)
 must refer to the same cutoff. An existence result for an unspecified threshold would lose the explicit constant.
 
 **Fix the desired exponent.** Put $j=n+2$ for $n\ge0$. The reciprocal of $1-1/j$ is $1+1/(n+1)$.
@@ -47,14 +47,14 @@ c\le T_3(12n+90)\,R^{1+1/(n+1)}.
 $$
 
 **Fix the triple instead.** For $c\ge4$ and $x=\log_2\log_2\log_2 c>78$, take $j=\lfloor(x-66)/12\rfloor$.
-If $j\ge2$, the [change of base estimate](RationalAbc/LogGap.lean#L28-L64) gives $T_2(12j+65)\le\log c$.
+If $j\ge2$, the [change of base estimate](RationalAbc/LogGap.lean#L29-L65) gives $T_2(12j+65)\le\log c$.
 The floor also gives $x-78<12j$. The result is $\log c-\log R\le12\log c/(x-78)$.
-[The proof handles $j<2$ separately](RationalAbc/LogGap.lean#L67-L120), since then $x-78\le12$ and $\log R\ge0$.
+[The proof handles $j<2$ separately](RationalAbc/LogGap.lean#L68-L121), since then $x-78\le12$ and $\log R\ge0$.
 This is the second estimate in the pair. Only the first is needed for the stated rational abc theorem.
 
 ## 2. Which data determine the cutoff?
 
-[Size](RationalAbc/Size.lean#L15-L33) and [Parameters](RationalAbc/Parameters.lean#L15-L38) choose the following values.
+[Size](RationalAbc/Size.lean#L18-L36) and [Parameters](RationalAbc/Parameters.lean#L15-L38) choose the following values.
 
 | Quantity | Value |
 | --- | --- |
@@ -68,8 +68,8 @@ Let $H$ denote `heightEnvelope explicitGrowth`. The formula is $B_j=H(3r+5,2,m+1
 There are $3r+5$ variables, three relations and $3r+2$ factor indices. Their common cardinality bound is $3r+5$.
 The second argument counts two stages. The third counts Witt coordinates from level zero through $m$.
 
-To see the linear dependence on $j$, [the height estimate](RationalAbc/Height.lean#L35-L38) and the
-[explicit growth calculation](RationalAbc/Cutoff.lean#L36-L75) give
+To see the linear dependence on $j$, [the height estimate](RationalAbc/Height.lean#L39-L42) and the
+[explicit growth calculation](RationalAbc/Cutoff.lean#L38-L77) give
 
 $$
 \log_2 B_j \le 2^{54}j^2(j+300)(m+1)^3
@@ -84,7 +84,8 @@ This rearrangement only explains the arithmetic of the bound. It does not establ
 ### Build a certificate
 
 The [harmonic estimate](RationalAbc/Harmonic.lean#L18-L26) uses $q=3$, $i=5t$ and $T=20t/\log 2$.
-It controls a weighted count of constraints in the [auxiliary polynomial construction](Integration/AuxiliaryPolynomial.lean#L44-L71).
+It controls the [weighted count of constraints](RationalAbc/Weights.lean#L21-L31) in the
+[auxiliary polynomial construction](Integration/AuxiliaryPolynomial.lean#L42-L73).
 For each eligible prime $p>\max(r,\kappa)$, work over the algebraic closure of the field with $p$ elements.
 P.M53904 lines 56–59 give a nonzero Witt-coordinate polynomial of exact weight $N$, with separate
 coordinate bounds $N-D-i$ and simultaneous vanishing conditions.
@@ -97,10 +98,10 @@ The restriction $1\le e\le r<p$ ensures $p$ does not divide $e$.
 
 ### Select a suitable prime uniformly
 
-[PrimeSelection](RationalAbc/PrimeSelection.lean#L39-L50) asks for a prime $p>k$ avoiding a nonzero integer $M$,
+[PrimeSelection](RationalAbc/PrimeSelection.lean#L42-L53) asks for a prime $p>k$ avoiding a nonzero integer $M$,
 with an additional vanishing property. The [uniformity requirement](RationalAbc/LargeCase.lean#L39-L43) fixes
 two thresholds to the same value $H(3r+5,2,m+1,k)$ before seeing the individual integer point.
-Increasing both by two only restricts permitted inputs, as [monotonicity](RationalAbc/PrimeSelection.lean#L52-L62) shows.
+Increasing both by two only restricts permitted inputs, as [monotonicity](RationalAbc/PrimeSelection.lean#L55-L65) shows.
 
 The [integration](Integration/UniformSelection.lean#L12-L51) combines a [local estimate](Integration/LocalEstimate.lean#L80-L90)
 with a [family of lifts](Integration/Lifts.lean#L155-L197). P.M67108 lines 54–61 and P.M54950 lines 17–19 state these inputs.
@@ -114,7 +115,7 @@ submodule to vanish at the Witt point determined by the integer data.
 Assume $\log c\ge B_j$ and $\log R\le(1-1/j)\log c$. Exchange $a,b$ if necessary so $a\le b$.
 The cutoff ensures $\log c\ge2$, hence $c\ge4$. Take $J=4\log c$ and $M=bc$.
 
-1. [Factor each entry](RationalAbc/Factorization.lean#L16-L55) as $x=W\prod_{e=1}^r U_e^e$, with pairwise coprime bases.
+1. [Factor each entry](RationalAbc/Factorization.lean#L17-L56) as $x=W\prod_{e=1}^r U_e^e$, with pairwise coprime bases.
    The weighted sum $\sum_e(e-1)\log U_e$ is at least $(1-2/r)\log x-\log\operatorname{rad}(x)$.
    Lean indexes the group with exponent $e$ by $e-1$.
 2. [Construct an integer point](Integration/PointWeights.lean#L76-L135) from $a,b$, the three residuals and all the bases.
@@ -144,7 +145,7 @@ This contradiction rules out the assumed small radical above the cutoff.
 
 Take $1+80=81$. The radical is $2\cdot3\cdot5=30$. At $j=5$ we have $30^5=24,300,000<81^4=43,046,721$.
 Thus the strict large-case radical inequality really can fail for a small triple.
-The actual $r=3000$ and $k>r$ already force $B_5>\log 81$ by the [outer square](RationalAbc/Height.lean#L17-L19).
+The actual $r=3000$ and $k>r$ already force $B_5>\log 81$ by the [outer square](RationalAbc/Height.lean#L21-L23).
 
 For a hand calculation of the factorization alone, choose $r=3$.
 A prime of exponent $v$ enters group $e=\lfloor v/q\rfloor$ with power $q=\lceil v/r\rceil$.
