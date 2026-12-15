@@ -86,6 +86,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/SampledColors` | [How many interpolation nodes suffice to copy a color?](Notes/SampledColors/README.md) |
 | `Notes/CurveNorthcott` | [Why does a height bound give finitely many points on a plane curve?](Notes/CurveNorthcott/README.md) |
 | `Notes/SkolemSigns` | [Can a recurrence have only finitely many negative terms?](Notes/SkolemSigns/README.md) |
+| `Notes/RationalNearestPoint` | [Why does a rational polytope have a rational nearest point?](Notes/RationalNearestPoint/README.md) |
 | `Notes/EqualitySelector` | [How can one coefficient test whether all labels agree?](Notes/EqualitySelector/README.md) |
 | `Notes/SeparatingDifferentials` | [When do the coordinate differentials form a basis?](Notes/SeparatingDifferentials/README.md) |
 | `Notes/HyperplaneCover` | [Why can a finite set of hyperplanes work for every exponent loss?](Notes/HyperplaneCover/README.md) |
