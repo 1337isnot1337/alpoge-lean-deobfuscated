@@ -21,7 +21,7 @@ include hm
 theorem degree_truncation (x : Filtration2 L) : x.center2.mean2 = 0 := by rw [center2, degree_translate, hm]; ring
 
 theorem truncation_translate (x : Filtration2 L) (c : ℝ) : (x.translate2 c).center2 = x.center2 := by
-  rw [center2, center2, translate_translate, degree_translate, hm]; congr 1; ring
+  rw [center2, center2, translate2_translate2, degree_translate, hm]; congr 1; ring
 
 theorem truncation_idempotent (x : Filtration2 L) : x.center2.center2 = x.center2 := truncation_translate hm x _
 

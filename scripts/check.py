@@ -115,6 +115,38 @@ def check_imports(sources):
     return len(seen & upstream)
 
 
+def check_reading_bindings(library):
+    """A reversible rename can still misbind a named argument or a projection (#45)."""
+    def name(module, line, code, index=0):
+        source = library.lookup("project-11", "P.M" + module)
+        _, rows = library.reading_lines(source, line)
+        local = dict(source.aliases)
+        names = [word for word in edition.WORD.findall(b"\n".join(rows))
+                 if local.get(word, library.inverse.get(word)) == code]
+        check(index < len(names), f"P.M{module}:{line}: missing occurrence {index + 1} of {code!r}")
+        return names[index]
+
+    # The argument label must match the binder. The expression to its right
+    # may have the same original spelling but a different local reading.
+    for code, binder, use in [
+        (b"w253276", ("63457", 20), ("31428", 37)),
+        (b"w161820", ("13608", 40), ("31428", 44)),
+        (b"w426217", ("92157", 62), ("12880", 218)),
+        (b"w028171", ("59505", 115), ("37829", 47)),
+    ]:
+        check(name(*binder, code) == name(*use, code),
+              f"P.M{use[0]}:{use[1]}: reading of {code!r} differs from P.M{binder[0]}:{binder[1]}")
+    check(name("59505", 115, b"w028171") != b"translate_translate",
+          "P.M59505:115: translate_translate collides with an imported declaration")
+
+    # Line 163 defines the public lemma and uses the private lemma in its proof.
+    def limit(line, index=0):
+        return name("65106", line, b"v840176", index)
+
+    check(limit(148) == limit(157) == limit(163, 1) and limit(163) == limit(207),
+          "P.M65106: inconsistent projections for the two running mean limits")
+
+
 def main():
     sources = {}
     for row in rows("source-files.tsv.gz"):
@@ -128,6 +160,7 @@ def main():
     library = edition.Library()
     graph, sizes = routes.inputs()
     library.verify(graph)
+    check_reading_bindings(library)
 
     def source(module):
         return library.recover(library.lookup("project-11", module)).decode()

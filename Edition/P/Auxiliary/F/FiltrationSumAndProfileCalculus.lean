@@ -44,7 +44,7 @@ theorem sum_translate_left_le (x y : Filtration2 L) (c : ℝ) : sum2 (x.translat
 theorem sum_translate_left (x y : Filtration2 L) (c : ℝ) : sum2 (x.translate2 c) y = (sum2 x y).translate2 c := by
   refine le_antisymm (sum_translate_left_le x y c) fun a => ?_
   have := sum_translate_left_le (x.translate2 c) y (-c) (a - c)
-  rwa [translate_translate, add_neg_cancel, translate_zero, step_translate, sub_neg_eq_add, sub_add_cancel] at this
+  rwa [translate2_translate2, add_neg_cancel, translate_zero, step_translate, sub_neg_eq_add, sub_add_cancel] at this
 
 section Comp
 variable {φ : ℝ → ℝ} (h : FrobeniusData φ) (x : Filtration2 L) {a : ℝ}
