@@ -13902,7 +13902,7 @@ w349741	Construction9
 w349744	gammaOrbit_gammaOrbit
 w349752	exists_trace_projection_of_nondegenerate
 w349753	deltaProduct2
-w349758	exists_ultralimit_of_mass_one
+w349758	pairing_lim_const_eq_of_eventually
 w349759	value_aeval_normalization_forms
 w349762	three_mul_le_valuation_triple_product
 w349764	HypLift

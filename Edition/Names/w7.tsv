@@ -25657,7 +25657,7 @@ w792548	place_valuation_polynomial_le_one
 w792549	exists_valuationSubring_comap_eq
 w792557	prepend_digit_flat
 w792563	growth_path_of_bounded_germ
-w792569	tiltedWeights_le_bound
+w792569	tiltedWeights_eq_sum_add
 w792571	ExtendedStageAndNormBounds
 w792576	false_of_restriction_and_log_approx
 w792577	logHeight_natCast_le_log_succ
