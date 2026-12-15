@@ -90,6 +90,48 @@ $$
 
 The proof combines these with the discriminant estimates to contradict the assumed prime size. `P.M08271 16–19` and `P.M71246 34–49` assemble SL and the unramified upgrade. `P.M20755 23–42` bounds $Q(d)+20$ by $T(2^{360d^2+13})$ and splits on $p\mid D$. Follow `P.M83833 31–33` to `Statements.SerreUniformityQuestionProvedWB 8–13`.
 
+### Where a trace-zero matrix or the orders 12, 24 and 60 come from
+
+Let $G$ be a subgroup of $\mathrm{GL}_2(\mathbb F_p)$ whose order is prime to $p$.
+[`P.M67264 14–56`](../Edition/P/Consequences/C/CoprimeGL2SubgroupDichotomy.lean#L20-L62)
+leaves two possibilities. Either some invertible $J$ of trace zero satisfies
+$gJ=\pm Jg$ for every $g\in G$, or $G$ has 12, 24 or 60 elements modulo scalars.
+In the second case every $g\in G$ also has a scalar power $g^e$ with $1\le e\le5$.
+
+The proof counts fixed points. Let $H$ be $G$ modulo scalars, with $n>1$ elements,
+acting on the projective line over $\mathbb F_{p^2}$. Every $h\ne1$ in $H$ fixes exactly
+two points, because a nonscalar matrix of order prime to $p$ has two eigenlines there
+([lines 29–33](../Edition/P/Consequences/C/CoprimeGL2SubgroupDichotomy.lean#L35-L39)).
+
+1. **Count the fixed points by orbits.** An orbit of $d$ points has stabilizers of order
+   $n/d$, so it accounts for $d(n/d-1)=n-d$ pairs $(h,x)$ with $h\ne1$ and $hx=x$. Each
+   $h\ne1$ accounts for two pairs. Hence $\sum(n-d)=2(n-1)$ over all orbits
+   ([`P.M25166 9–42`](../Edition/P/Consequences/O/OrbitDefectCounting.lean#L14-L47)).
+   The source gets this identity from Burnside's lemma.
+2. **Solve for the orbit sizes.** An orbit with $d<n$ has $d\mid n$, so $d\le n/2$ and
+   $n/2\le n-d\le n-1$. The total $2n-2$ therefore needs two or three such orbits. If there
+   are two, both have size 1. If there are three, their sizes add up to $n+2$. They cannot
+   all be at most $n/3$, so one is $n/2$ and the other two add up to $n/2+2$. If one of
+   those is $n/2$, the last one is 2. They cannot both be at most $n/4$, so otherwise one is
+   $n/3$ and the last is $n/6+2$. That number must be $n/3$, $n/4$ or $n/5$, which gives
+   $n=12$, $24$ or $60$
+   ([`P.M24624 9–87`](../Edition/P/Consequences/B/BranchDivisorClassification.lean#L14-L92)).
+3. **Return to the matrices.** Two orbits of size 1, or one orbit of size 2, give a pair of
+   points preserved by $H$, together with some $h\ne1$ fixing both
+   ([`P.M98092 74–108`](../Edition/P/Consequences/F/FiniteActionsWithTwoFixedPoints.lean#L80-L114)).
+   If $g\in G$ represents $h$, then $J=2g-\operatorname{tr}(g)I$ has trace zero and the
+   required property
+   ([`P.M67264 44–53`](../Edition/P/Consequences/C/CoprimeGL2SubgroupDichotomy.lean#L50-L59)).
+   In the remaining case every orbit size below $n$ is at least $n/5$. The stabilizer of a
+   fixed point of $h$ then has at most five elements, and its order serves as $e$
+   ([`P.M98092 109–129`](../Edition/P/Consequences/F/FiniteActionsWithTwoFixedPoints.lean#L115-L135)).
+
+If every element of $G$ is scalar, $J=\operatorname{diag}(1,-1)$ works.
+[`P.M44468 13–29`](../Edition/P/Consequences/P/PrimeFieldLinearSubgroupTrichotomy.lean#L18-L34)
+adds the case $p\mid|G|$. The result is containment of $\mathrm{SL}_2(\mathbb F_p)$, at most 60
+elements modulo scalars with $p\nmid|G|$, or a nonzero trace-zero matrix $\psi$ for which
+each $g\psi$ is a multiple of $\psi g$.
+
 ## WC · Project 08 · Keeping a logarithm of the discriminant
 
 The hypothesis $p\nmid D$ is explicit in `Statements.SerreUniformityQuestion 67–77`. Here the main estimate for failure of SL, when $p\ge T(160)$ and $720d<p$, is the alternative

@@ -1,6 +1,25 @@
 /- Reading edition
-Shows that a primitive two by two integer matrix of positive determinant has cyclic
-cokernel of that order and transfers the result to homomorphic images.
+P.M70969 · Why is ℤ²/Aℤ² cyclic when the entries of A have no common factor?
+
+Let A be a 2 × 2 integer matrix with determinant n > 0, and let Q = ℤ²/Aℤ². Then Q has n
+elements (source lines 41–47). A finite abelian group is cyclic when its exponent equals its
+order (lines 82–85), so the task is to show that the exponent e of Q is n.
+
+One direction needs nothing about the entries. Since A · adj(A) = n · I, every n v lies in Aℤ²,
+so e divides n (lines 50–54).
+
+For the other direction, e kills Q, so e times each unit vector has the form A m. Multiply by
+adj(A): n m = e · adj(A) times the unit vector. Hence n divides e times every entry of adj(A)
+(lines 55–72). For two rows the entries of adj(A) are those of A up to order and sign, so they
+have no common factor either (lines 73–80). Lines 12–24 conclude that n divides e: remove
+gcd(n, e) from both, and what is left of n divides every entry, so it is a unit.
+
+The condition on the entries cannot be dropped. For A = 2I the quotient has four elements and
+exponent 2.
+
+Lines 87–110 apply this to a homomorphism φ on ℤ² whose kernel is Aℤ². Its image is a copy of
+Q, so some φ(w₀) has order n and generates the image. P.M09727 uses this to find a point that
+generates a cyclic subgroup of order n on an elliptic curve.
 -/
 
 module
