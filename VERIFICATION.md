@@ -1007,11 +1007,11 @@ The comparison checks the two strengthened weight lemmas after removing the unus
 
 ## Counting number fields
 
-The [seven-module map](data/classgroups.tsv) covers 41 named declarations
+The [eight-module map](data/classgroups.tsv) covers 45 named declarations
 including 37 definitions and abbreviations. The replay separately checks
 the anonymous number field instance from P.M51584, the export in P.M26212
 as a dependency and the 20 declarations of the [published statement](ClassGroupsAndFields/Statement.lean).
-Only the seven complete proof modules enter the ledger. The last proof
+Only the eight complete proof modules enter the ledger. The last proof
 in [the overview](ClassGroupsAndFields.lean) composes the two reductions.
 The counting bound for fields unramified outside m remains a hypothesis.
 
@@ -1024,6 +1024,7 @@ The counting bound for fields unramified outside m remains a hypothesis.
 | P.M47634 | [Implications between counts](ClassGroupsAndFields/Basic.lean#L184) identify where a change of constant or a discriminant hypothesis enters. Multiplicity and the nearly linear bound both use the original constant. |
 | P.M50657 | [A fixed absolute discriminant](ClassGroupsAndFields/FixedDiscriminant.lean#L16) D forces every prime divisor of the discriminant to divide D. Apply the bound with m = D for D positive and pass finiteness and the cardinality bound to the subset. |
 | P.M58567 | [Grouping by absolute discriminant](ClassGroupsAndFields/NearlyLinear.lean#L23) gives at most ⌊X⌋ finite families because the discriminant is nonzero. For 1 ≤ X each contributes at most C d g times X^ε, giving exponent 1 + ε after summation. |
+| P.M09632 | [Removing the discriminant cutoff](ClassGroupsAndFields/RemoveCutoff.lean#L49). Assume the discriminant divisibility law and the cutoff count. For a degree $d$ field with discriminant primes dividing $m$, use the cutoff $m^{d^2+1}$. Taking the saving parameter $(d^2+1)(g+1)-1$ cancels $d^2+1$ in the exponent and leaves $m^{1/(g+1)}$. |
 
 ## Stage predicates
 
