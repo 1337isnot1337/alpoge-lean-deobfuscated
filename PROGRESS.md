@@ -18,9 +18,9 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-Of **251 whole-file translations**, **8 checked translations** have passed a Lean build, comparison with the archived declarations, an axiom audit and a review of the explanation. With 243 drafts remaining, the count tracks work on individual modules. See [the proof notes and replay commands](VERIFICATION.md).
+Of **252 whole-file translations**, **8 checked translations** have passed a Lean build, comparison with the archived declarations, an axiom audit and a review of the explanation. With 244 drafts remaining, the count tracks work on individual modules. See [the proof notes and replay commands](VERIFICATION.md).
 
-The [56 entry files](EntryPoints/) connect the published targets to their imported results. The following **195** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
+The [56 entry files](EntryPoints/) connect the published targets to their imported results. The following **196** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -205,6 +205,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M86572 | [A Bézout identity for lifted factors](RationalAbc/UniformTransfer/BezoutIdentities.lean) |
 | P.M86852 | [Extremal weights in products](RationalAbc/Elimination/ProductWeights.lean) |
 | P.M86911 | [Cutoff reduction](RationalAbc/Reduction.lean) |
+| P.M89446 | [Simplex volumes, lattice counts and growth of Witt degree boxes](RationalAbc/LocalEstimate/BoxGrowth.lean) |
 | P.M90617 | [Descend from an ideal power](RationalAbc/Elimination/IdealPowerDescent.lean) |
 | P.M93701 | [Reduce the one-slot zero criterion to level zero](RationalAbc/Elimination/OneSlotCriterion.lean) |
 | P.M93719 | [Weight bounds for Witt products](RationalAbc/UniformTransfer/ProductWeights.lean) |
