@@ -94,6 +94,32 @@ The [plane curve guide](MordellPlaneCurves.md) develops the related project 11 a
 
 The divisor $\operatorname{div}(dt)+2(t)_\infty$ has degree $2g-2+2N>2N$ and is supported over finite branch values (`P.M02308 60–87`). Adding a suitable integer to $ds/dt$ prevents zeroes on other sheets from cancelling these poles in the norm (`P.M02308 128–146`). Summing the resulting divisibility bounds forces every denominator of the norm to have degree greater than $2N$ (`P.M02308 248–255`). This is the strict margin that enters the common-divisor condition of `P.M40876 26–32`.
 
+### Why the added integer cannot cancel a ramified pole
+
+Write $x=l+ds/dt$ for the [derivation taking $t$ to $1$](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L18-L19).
+There are two operations at a place $Q$. Lean uses `Q.ev` to evaluate a function
+at $Q$ and `Q.1` for its multiplicative valuation, written $|·|_Q$ below.
+We need the first to choose $l$ and the second to measure poles.
+
+For every $b\in S$ there are at most $N$ places over $b$.
+[Exclude the values](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L134-L143)
+$-\operatorname{ev}_Q(ds/dt)$ at these places. This removes at most $|S|N$
+choices from $0,\ldots,|S|N$, so some integer $l$ remains. If $|x|_Q<1$
+over $S$, then $\operatorname{ev}_Q(ds/dt)=-l$, which would exclude $l$.
+Thus [$x$ has no zero over $S$](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L145-L154).
+
+Now let $e=\operatorname{ord}_Q(t-b)\ge2$. The hypotheses give
+[$b\in S$ and $|ds/dt|_Q=\exp(e-1)>1$](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L97-L106).
+Every constant $l$ has $|l|_Q\le1$. Since the two sizes differ, the
+ultrametric inequality gives $|x|_Q=|ds/dt|_Q$. In particular
+[$x\ne0$ and $\operatorname{ord}_Q(x)=-(e-1)$](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L155-L166)
+for **every** choice of $l$ at such a place.
+
+[When summing the orders in a fiber](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L193-L203),
+each ramified place contributes $-(e-1)$. At an unramified place over
+$S$ the chosen $l$ guarantees an order at most zero. This is all the
+degree bound needs, since no positive term can offset a ramified pole.
+
 The transformed polynomial $F(U,V,Z)$ has degree $2\le N\le\delta$ in $Z$ and weight $a=28\delta^9$. Write $\Sigma$ for the sum of its coefficient heights and the heights of the auxiliary data in `P.M24014 121`. Set $C_0=(\delta d+2)^{200}(H+1)$. Then $\Sigma\le C_0$. For each original coordinate, either $h(P_j)\le C_0$ already or there are $s_0,t_0\in K$ with $F(1,t_0,s_0)=0$ and
 
 $$
