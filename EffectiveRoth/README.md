@@ -1,14 +1,14 @@
 # Effective Roth dependency coverage
 
-The [final corollary](../EffectiveRoth.lean#L168-L177) derives the published bound from the same two assumptions used in the rational abc teaching proof. Neither input is proved here in full. To see how they enter, start with the [restricted selection theorem](../EffectiveRoth.lean#L152-L163). Follow the [witness construction](../EffectiveRoth.lean#L129-L147) and the [comparison of cutoffs](ExplicitCutoff.lean#L283) separately.
+The [final corollary](../EffectiveRoth.lean#L180-L185) has one remaining hypothesis, uniform prime selection. It uses the [standalone elimination proof](../RationalAbc/Elimination/Assembly.lean#L83) to discharge the other argument of the [two-input reduction](../EffectiveRoth.lean#L168-L177). To see how they enter, start with the [restricted selection theorem](../EffectiveRoth.lean#L152-L163). Follow the [witness construction](../EffectiveRoth.lean#L129-L147) and the [comparison of cutoffs](ExplicitCutoff.lean#L283) separately.
 
-The [checker](../scripts/check_roth.py) builds the teaching proof, inspects 89 declarations for unexpected axioms and compares the selected original declarations. See [how to reproduce the checks](../CONTRIBUTING.md#report-what-you-checked).
+The [checker](../scripts/check_roth.py) builds the teaching proof, inspects 90 declarations for unexpected axioms and compares the selected original declarations. See [how to reproduce the checks](../CONTRIBUTING.md#report-what-you-checked).
 
-## What remains to prove in the standalone reduction
+## How the two inputs enter the standalone reduction
 
 | Input | Archived use | Reading and next step |
 | --- | --- | --- |
-| Elimination | P.M85002 lines 32–40 supplies `elim` to P.M61144 lines 7–22, specialized to two variables, depth `m = n − 1` and degree parameter `N + 1`. | `EffectiveRothReading.eliminationBound` makes the specialization. Supply `RationalAbcReading.Certificates.Elimination`. The optional integration obtains the archived proposition via `Original.Elimination.eliminate` with upstream imports. |
+| Elimination | P.M85002 lines 32–40 supplies `elim` to P.M61144 lines 7–22, specialized to two variables, depth `m = n − 1` and degree parameter `N + 1`. | `EffectiveRothReading.eliminationBound` makes the specialization. The proof `RationalAbcReading.Elimination.elimination` has the required type `RationalAbcReading.Certificates.Elimination`. The optional integration obtains the archived proposition via `Original.Elimination.eliminate` with upstream imports. |
 | Prime selection | P.M51623 lines 32–33 combines P.M95433 line 17 with P.M02305 line 28 and P.M98521 line 65. P.M00090 lines 101–107 requests only sizes 3, 1, 2, two stages and level `witnessLevel n d t`. | `effective_roth_of_elimination_and_selection` accepts this restricted selector. The uniform corollary uses the same `UniformFiniteBound` as rational abc. The optional integration uses `Original.uniformSelection`, with the archived terminal predicate. |
 
 P.M57823 lines 22–26 and P.M75506 lines 158–167 supply the witness family. P.M00090 lines 98–142 and P.M45653 lines 9–15 finish the explicit bound. The reading constructs the witnesses and proves the cutoff inequality independently of the conclusion of rational abc. Connecting the optional integration would require checking both original predicates against the standalone versions.

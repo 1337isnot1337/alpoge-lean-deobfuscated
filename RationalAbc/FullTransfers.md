@@ -28,11 +28,11 @@ The selected factor has its own depth-one slot with first digit $\pi$. [Translat
 
 ## What remains
 
-[The assembly](FullTransfers.lean#L20-L38) uses the three proofs in the [product argument](ProductExtension.md), then obtains the terminal and fixed-system reductions. The transfer statements take congruence monotonicity as an argument. The assembly supplies it. The preliminary estimate still needs two passages from a finite grid to **all** integer points, and a uniform local choice of primes.
+[The assembly](FullTransfers.lean#L20-L38) uses the three proofs in the [product argument](ProductExtension.md), then obtains the terminal and fixed-system reductions. The transfer statements take congruence monotonicity as an argument. The assembly supplies it. [The factorial-grid theorem](Elimination/Assembly.lean#L80) gives one passage from a finite grid to **all** integer points. The other uses [a recursive elimination witness](RecursiveGrid.lean#L66-L74). The preliminary estimate also needs a uniform local choice of primes.
 
 * P.M18430 lines 20–32 and P.M78561 lines 9–22 give the factorial-grid formulation. P.M87160 lines 17–25 and P.M81580 lines 84–124 give the recursive formulation. The same substitution and derivative argument can be used with either bound $B$, provided the zero criterion uses $B$ both in $B(d,n,M)<p$ and in the cube $[0,B(d,n,M)]^d$. In the recursive criterion set the degree parameter to $M\theta$. Conversely the bound $N\le M\theta$ allows weakening the upper weight estimate to $M\theta$.
 * A factorial-grid theorem alone does not settle the recursive case by inclusion. For $d=n=M=1$ the bounds are $3$ and $2$, respectively. For $d=2,n=M=1$ the factorial bound is $5$ and the recursive bound is $146$. The minimum used in the fixed system may pick either.
-* [Rescaling the local rules](RuleRescaling.md) and [assembling the two local estimates](RuleRescaling.lean#L154-L241) isolate the remaining arithmetic and length inputs. [The final composition](LocalAssembly.lean#L20-L26) also needs the pointwise bridge for the enlarged system.
+* [Rescaling the local rules](RuleRescaling.md) and [assembling the two local estimates](RuleRescaling.lean#L154-L241) isolate the remaining arithmetic and length inputs. [The final composition](LocalAssembly.lean#L20-L26) uses the [pointwise bridge](UniformTransfer/Pointwise.md) for the enlarged system.
 
 ### How the same grid argument uses either zero criterion
 

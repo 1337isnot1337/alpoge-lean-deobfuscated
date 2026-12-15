@@ -5,10 +5,10 @@ only the lowest Witt coordinates, and lies in a **power** of a derivative
 ideal. For the grid argument, the power multiplies the order of vanishing.
 For the certificate argument, one has to get back to the ideal itself.
 
-Start with [the four lines of assembly in P.M00775:103–106](../Edition/P/Elimination/W/WittEliminationAndGridExtensionAssembly.lean#L129-L133).
-The value `hp` is input 13 applied to its prerequisites. The value `hz`
-is input 19 applied to `hp` and the result of removing one coordinate.
-Both conclusions use `hz`. The two conclusions are [stated in
+Start with [the assembly of P.M00775](Elimination/Assembly.lean#L43-L63).
+The value `bound` is input 13 applied to its prerequisites. The value `reduce`
+is input 19 applied to `bound` and the result of removing one coordinate.
+Both conclusions use `reduce`. The two conclusions are [stated in
 P.M18430:20–39](../Edition/P/Elimination/E/ExplicitWittGridAndEliminationBounds.lean#L26-L46).
 
 ## How to read the table
@@ -25,9 +25,9 @@ A dash means no other input from this table is passed. The precise implications
 are in [P.M90124:97–100](../Edition/P/Elimination/W/WeightedPolynomialEliminationPrinciples.lean#L102-L106)
 and [P.M00775:85–94](../Edition/P/Elimination/W/WittEliminationAndGridExtensionAssembly.lean#L100-L112).
 A standalone link gives a proof of that input **with its stated premises**.
-“Open” marks an input for which this guide has no complete standalone
-counterpart. The archived application already has all 27 proofs.
-This is a source map, with 20 standalone entries and seven open entries.
+[P.M85002](Elimination/Assembly.lean#L66-L83) supplies all 27 proofs and extracts both conclusions.
+The [verification ledger](../data/abc-elimination.tsv) lists the two assembly modules.
+The source comparison checks the provider statements and replays the assembly. Each provider’s own proof is a separate review target.
 
 | No. | What the input supplies | Uses | Archive | Standalone |
 |---:|---|---|---|---|
@@ -37,27 +37,27 @@ This is a source map, with 20 standalone entries and seven open entries.
 | 4 | Reduction to the box preserves the combined weight bound. | — | [P.M37136:125](../Edition/P/Elimination/W/WeightPreservingPolynomialRemainders.lean#L131) | [WeightedRemainder](Elimination/WeightedRemainder.lean#L176) |
 | 5 | Any divisor of a nonzero polynomial supported on S stays supported on S. | — | [P.M85644:7](../Edition/P/Elimination/D/DivisorsPreserveVariableSupport.lean#L12) | [Support](Elimination/Support.lean#L27) |
 | 6 | Eliminate one variable from an irreducible F and a G not divisible by F. | — | [P.M39999:54](../Edition/P/Elimination/E/EliminateOneVariableFromTwoPolynomials.lean#L59) | [EliminateVariable](Elimination/EliminateVariable.lean#L84) |
-| 7 | Construct a relation with nonzero leading coefficient in the retained variables. | 1, 2 | [P.M79590:351](../Edition/P/Elimination/N/NormalizationYieldsLeadingEliminant.lean#L372) | Open |
-| 8 | Take a determinant to obtain a supported element of an ideal power. | 3, 4, 5, 7 | [P.M78287:185](../Edition/P/Elimination/Q/QuotientMonomialBasisAndDeterminantBounds.lean#L191) | Open |
+| 7 | Construct a relation with nonzero leading coefficient in the retained variables. | 1, 2 | [P.M79590:351](../Edition/P/Elimination/N/NormalizationYieldsLeadingEliminant.lean#L372) | [LeadingCoefficient](Elimination/LeadingCoefficient.lean#L390) |
+| 8 | Take a determinant to obtain a supported element of an ideal power. | 3, 4, 5, 7 | [P.M78287:185](../Edition/P/Elimination/Q/QuotientMonomialBasisAndDeterminantBounds.lean#L191) | [DeterminantPower](Elimination/DeterminantPower.lean#L225) |
 | 9 | In n variables choose n + 1 elements of J generating I with J^(s+j) ⊆ I^j for all j. | 1, 2 | [P.M55705:58](../Edition/P/Elimination/I/IdealPowerReductionByNormalization.lean#L64) | [IdealPowerReduction](Elimination/IdealPowerReduction.lean#L86) |
 | 10 | Descend from J^ρ to J at a cost of n + 2 in the weight per power. | 9 | [P.M90617:141](../Edition/P/Elimination/F/FrobeniusSlicesAndIdealPowerBounds.lean#L146) | [IdealPowerDescent](Elimination/IdealPowerDescent.lean#L185) |
 | 11 | Witt derivatives preserve support on a downward-closed set. | — | [P.M44334:26](../Edition/P/Elimination/W/WittDerivativesPreserveSupport.lean#L33) | [ClosedSupportDerivative](Elimination/ClosedSupportDerivative.lean#L123) |
 | 12 | Realize complementary Witt derivatives as coefficients of a triangular substitution. | — | [P.M36572:70](../Edition/P/Elimination/W/WittAdditionComplementShear.lean#L75) | [ComplementTranslation](Elimination/ComplementTranslation.lean#L126) |
-| 13 | Bound the weight of a supported element of a power of the enlarged derivative ideal. | 8, 12 | [P.M71548:40](../Edition/P/Elimination/W/WeightedEliminationForWittShears.lean#L45) | Open |
+| 13 | Bound the weight of a supported element of a power of the enlarged derivative ideal. | 8, 12 | [P.M71548:40](../Edition/P/Elimination/W/WeightedEliminationForWittShears.lean#L45) | [ClosedSupportPower](Elimination/ClosedSupportPower.lean#L62) |
 | 14 | If J_(c+δ) ⊆ q and R ∈ J_c^ρ with ρ > 0, derivatives of R through weight ρδ lie in q. | — | [P.M17311:28](../Edition/P/Elimination/W/WittDerivativeBoundsForIdealPowers.lean#L35) | [IdealPowerDerivative](Elimination/IdealPowerDerivative.lean#L68) |
 | 15 | Over a domain, product weights bound each sum of factor weights from below and above. | — | [P.M86852:58](../Edition/P/Elimination/E/ExtremalWeightsOfPolynomialProducts.lean#L63) | [ProductWeights](Elimination/ProductWeights.lean#L85) |
 | 16 | Extract an irreducible divisor whose derivatives stay in the prime ideal. | 15 | [P.M30838:24](../Edition/P/Elimination/W/WittDerivativeWeightsModuloIdeals.lean#L31) | [IrreducibleFactor](Elimination/IrreducibleFactor.lean#L57) |
 | 17 | An irreducible polynomial has a nonzero first Witt derivative at level zero. | — | [P.M55106:22](../Edition/P/Elimination/N/NonzeroLowestWittDerivative.lean#L27) | [LevelZeroStrict](Elimination/LevelZeroStrict.lean#L90) |
-| 18 | Remove a positive-level coordinate at a cost of 2δ. | 11, 5, 6, 15, 13, 14, 16, 17 | [P.M81542:37](../Edition/P/Elimination/S/SingleHigherWittCoordinateElimination.lean#L44) | Open |
-| 19 | Remove all higher levels and take one last bounded ideal power. | 13, 18 | [P.M21694:88](../Edition/P/Elimination/I/IteratedHigherWittCoordinateElimination.lean#L97) | Open |
+| 18 | Remove a positive-level coordinate at a cost of 2δ. | 11, 5, 6, 15, 13, 14, 16, 17 | [P.M81542:37](../Edition/P/Elimination/S/SingleHigherWittCoordinateElimination.lean#L44) | [CoordinateRemoval](Elimination/CoordinateRemoval.lean#L86) |
+| 19 | Remove all higher levels and take one last bounded ideal power. | 13, 18 | [P.M21694:88](../Edition/P/Elimination/I/IteratedHigherWittCoordinateElimination.lean#L97) | [LevelZeroInduction](Elimination/LevelZeroInduction.lean#L108) |
 | 20 | Extract a homogeneous polynomial whose Frobenius lift is a derivative. | — | [P.M26972:151](../Edition/P/Elimination/L/LowestWittLayerFrobeniusExtraction.lean#L162) | [HomogeneousLiftLevelZero](Elimination/HomogeneousLiftLevelZero.lean#L178) |
 | 21 | Prove vanishing for a one-slot polynomial supported at level zero. | — | [P.M62557:34](../Edition/P/Elimination/L/LowestWittCoordinateGridVanishing.lean#L41) | [OneSlotGrid](Elimination/OneSlotGrid.lean#L61) |
 | 22 | Slicing coefficients commutes with translating the selected slot. | — | [P.M36259:118](../Edition/P/Elimination/S/SingleSlotWittCoefficientExtraction.lean#L130) | [SlotSlice](Elimination/SlotSlice.lean#L161) |
 | 23 | Prove the one-slot zero criterion at arbitrary depth. | 19, 14, 21 | [P.M93701:46](../Edition/P/Elimination/O/OneDimensionalWittGridVanishing.lean#L54) | [OneSlotCriterion](Elimination/OneSlotCriterion.lean#L89) |
 | 24 | Extend the zero criterion to any finite number of slots. | 22, 23 | [P.M58460:43](../Edition/P/Elimination/G/GridVanishingFromSingleSlot.lean#L49) | [MultislotCriterion](Elimination/MultislotCriterion.lean#L68) |
 | 25 | Propagate strict vanishing along integer polynomial images. | 24 | [P.M78561:9](../Edition/P/Elimination/P/PolynomialGridExtensionFromVanishing.lean#L14) | [GridExtensionCore](Elimination/GridExtensionCore.lean#L76) |
-| 26 | Produce a homogeneous certificate over an algebraically closed field. | 19, 10, 20 | [P.M04806:26](../Edition/P/Elimination/A/AlgebraicallyClosedWittElimination.lean#L31) | Open |
-| 27 | Descend the certificate to the original field. | 26 | [P.M63074:99](../Edition/P/Elimination/W/WittEliminationScalarDescent.lean#L105) | Open |
+| 26 | Produce a homogeneous certificate over an algebraically closed field. | 19, 10, 20 | [P.M04806:26](../Edition/P/Elimination/A/AlgebraicallyClosedWittElimination.lean#L31) | [ClosedFieldElimination](Elimination/ClosedFieldElimination.lean#L50) |
+| 27 | Descend the certificate to the original field. | 26 | [P.M63074:99](../Edition/P/Elimination/W/WittEliminationScalarDescent.lean#L105) | [BaseFieldElimination](Elimination/BaseFieldElimination.lean#L127) |
 
 ## The shared problem
 
@@ -96,13 +96,17 @@ Only the leading coefficient of M in T is required to be nonzero and
 supported on the unselected variables. To see why, [localize in those
 variables](../Edition/P/Elimination/N/NormalizationYieldsLeadingEliminant.lean#L372-L403).
 The initial supported witness becomes a unit. Use inputs 1 and 2 to
-[choose a normalization](../Edition/P/Elimination/P/PurePowerNormalizationSpace.lean#L65),
-obtain a monic relation there, and [clear denominators](../Edition/P/Elimination/C/ComplementVariableLocalizationAndDescent.lean#L203).
+[choose a normalization](Elimination/ParameterSpace.lean#L94),
+obtain a monic relation there, and [clear denominators](Elimination/ComplementField.lean#L262).
 The standalone [filtration argument](Elimination/WeightedFiltration.lean#L266-L271)
 gives the monic relation once a finitely generated Z and a power estimate
 are supplied. For W the sum of Z and the span of the pure powers it needs
 W^(s+1) ⊆ I + F_((s+1)g−1) for some s, and T in some filtration step F_y.
-Constructing that data and descending the relation are still necessary.
+The [parameter bound](Elimination/LeadingCoefficient.lean#L186) puts T in the filtration.
+The [power reduction](Elimination/LeadingCoefficient.lean#L338) supplies the other estimate.
+Clearing denominators multiplies the monic relation by a polynomial
+in the unselected variables. Since the relation was monic, that
+denominator is exactly the leading coefficient after descent.
 
 For [input 8](../Edition/P/Elimination/W/WeightedPolynomialEliminationPrinciples.lean#L75-L81),
 assume δ < g and that every coefficient of τ(Q), Q ∈ U, of index weight
@@ -253,8 +257,8 @@ at every point of {0,…,B}^d force the polynomial to vanish identically.
 
 The [standalone composition](Elimination/GridExtensionCore.lean#L74-L84)
 supplies the transport, the dimension induction and the one-slot argument.
-Its only remaining proof input is `LevelZeroReduction`, the conclusion
-produced using inputs 13, 18 and 19.
+Its argument `LevelZeroReduction` is supplied by [the induction](Elimination/LevelZeroInduction.lean#L108)
+using inputs 13 and 18. This yields [the factorial grid theorem](Elimination/Assembly.lean#L80).
 
 ## Second conclusion · A homogeneous certificate
 
@@ -295,3 +299,20 @@ helps on the way up. On the way down the functional is only K-linear.
 One must [transport products with a base-field factor](../Edition/P/Elimination/W/WittEliminationScalarDescent.lean#L93-L103)
 and [commute the functional with Frobenius substitution](../Edition/P/Elimination/W/WittEliminationScalarDescent.lean#L76-L87). This recovers the
 same degree and ideal bounds over any field of characteristic p.
+
+## Where the two conclusions enter rational abc
+
+* [The second projection](Elimination/Assembly.lean#L83) supplies
+  [the certificate construction](Certificates.lean#L26-L28) used in the
+  [reduction to prime selection](../RationalAbc.lean). This route needs
+  the uniform prime-selection theorem with the original vanishing test.
+* [The first projection](Elimination/Assembly.lean#L80) helps prove that
+  very selection theorem. The [choice of grid](PreliminarySelection.md#why-two-grids-appear)
+  takes the smaller of two bounds. The factorial bound wins in some
+  dimensions and the recursive one in others. [Concrete comparisons](FullTransfers.md#what-remains)
+  show why one extension theorem alone cannot justify this minimum.
+* The recursive argument uses a different [elimination witness](RecursiveGrid.lean#L66-L74).
+  A single polynomial of recursively bounded degree must vanish at **every**
+  translation passing the order test. The [recursive grid proof](RecursiveGrid.lean#L220)
+  still assumes that witness. The [two local estimates](RuleRescaling.md)
+  must also hold for the same length model.

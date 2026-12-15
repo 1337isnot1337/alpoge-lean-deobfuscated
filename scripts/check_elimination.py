@@ -822,7 +822,153 @@ def support_power_comparisons(directory):
     return "\n".join(parts)
 
 
+def leading_coefficient_comparisons(directory):
+    """Replay the reduction, localization and leading-coefficient proofs."""
+    def source(module):
+        return original(directory, module)
+
+    modules = ("P.M07592", "P.M90908", "P.M79590")
+    pairs = checked_pairs(source, "abc-leading-coefficient.tsv", modules)
+    parts = relations_prelude(directory)
+    # The weighted filtration is independently compared in abc-polynomial.
+    for module in ("P.M72643", *modules):
+        imports = 3 if module == "P.M79590" else 1
+        body = source(module).split("\n", imports)[-1].replace(".w537560", ".hasWitness")
+        if module == "P.M90908":
+            # Factor out the general ring map before specializing to the fraction field.
+            body = body.replace("theorem w008660", """-- P.M90908:200–232. Clear the ideal membership first and take the
+-- constant coefficient in the outer variables. The resulting polynomial
+-- has leading coefficient equal to the denominator by monicity.
+private theorem clear_monic_ideal_relation {A B : Type} [CommRing A] [CommRing B] [IsDomain B]
+    (g : A →+* B) (hg : Function.Injective g) (D : Submonoid A)
+    (h : ∀ b, ∃ d ∈ D, ∃ a, g a = g d * b)
+    (G : Set (MvPolynomial φ (Polynomial A))) (p : Polynomial B) (hp : p.Monic)
+    (hmem : (C p : MvPolynomial φ (Polynomial B)) ∈
+      Ideal.span (MvPolynomial.map (Polynomial.mapRingHom g) '' G)) :
+    ∃ M : Polynomial A, M.leadingCoeff ∈ D ∧ (C M : MvPolynomial φ (Polynomial A)) ∈ Ideal.span G := by
+  have hmv := w305000 (ι := φ) (Polynomial.mapRingHom g)
+    (D.map Polynomial.C) (w985322 g D h)
+  obtain ⟨d, hd, x, hx, e⟩ := w545492
+    (MvPolynomial.map (Polynomial.mapRingHom g)) _ hmv G (y := C p) hmem
+  obtain ⟨d₁, ⟨d₀, hd₀, rfl⟩, rfl⟩ := hd
+  rw [MvPolynomial.map_C, Polynomial.coe_mapRingHom, Polynomial.map_C, ← map_mul] at e
+  set M := x.coeff 0
+  have hcleared : M.map g = Polynomial.C (g d₀) * p := by
+    have h0 := congrArg (fun y : MvPolynomial φ (Polynomial B) => y.coeff 0) e
+    simpa [M, MvPolynomial.coeff_map] using h0
+  have hconstant : x = C M := by
+    apply MvPolynomial.map_injective (Polynomial.mapRingHom g) (Polynomial.map_injective _ hg)
+    rw [e, MvPolynomial.map_C, Polynomial.coe_mapRingHom, hcleared]
+  have hlc : M.leadingCoeff = d₀ := by
+    apply hg
+    have h1 := Polynomial.leadingCoeff_map_of_injective hg M
+    rw [hcleared, Polynomial.leadingCoeff_mul, Polynomial.leadingCoeff_C, hp.leadingCoeff, mul_one] at h1
+    exact h1.symm
+  exact ⟨M, hlc.symm ▸ hd₀, hconstant ▸ hx⟩
+
+theorem w008660""")
+            body = body.replace(original(directory, module, (200, 237)).rstrip(), """  obtain ⟨M, ⟨q, hq, hqM⟩, hM⟩ := clear_monic_ideal_relation
+    (w395565 f (K := K)).toRingHom (w233797 f)
+    (w727461 f K) (w955377 f) G p hp hmem
+  refine ⟨M, ?_, ?_, hM⟩
+  · rw [← hqM]
+    exact fun h0 => nonZeroDivisors.ne_zero hq
+      (rename_injective _ Subtype.val_injective (h0.trans (map_zero _).symm))
+  · rw [← hqM, supported_eq_range_rename]
+    exact (AlgHom.mem_range _).mpr ⟨q, rfl⟩""")
+        if module == "P.M07592":
+            # The kernel has rank at most one. Pull the argument out of the
+            # nested polynomial ring while retaining rank-nullity and the same generator.
+            body = body.replace("theorem w444247", """-- Rank-nullity leaves at most one new generator in the kernel.
+-- Work with the underlying vectors so subsequent spans use a single carrier.
+private theorem kernel_generator_of_rank {A B : Type} [AddCommGroup A] [Module K A]
+    [AddCommGroup B] [Module K B] (π : A →ₗ[K] B) (V : Submodule K A)
+    [FiniteDimensional K V] (n : ℕ) (hr : Module.finrank K V ≤ n + 1)
+    (hi : Module.finrank K (V.map π) = n) :
+    ∃ w ∈ V, π w = 0 ∧ ∀ x ∈ V, π x = 0 → ∃ d : K, d • w = x := by
+  have hk : Module.finrank K (LinearMap.ker (π.domRestrict V)) ≤ 1 := by
+    have h := LinearMap.finrank_range_add_finrank_ker (K := K) (V := ↥V) (V₂ := B) (π.domRestrict V)
+    rw [LinearMap.range_domRestrict, hi] at h
+    omega
+  obtain ⟨w, hw⟩ := (finrank_le_one_iff (K := K) (V := ↥(LinearMap.ker (π.domRestrict V)))).mp hk
+  refine ⟨w.val.val, w.val.property, w.property, ?_⟩
+  intro x hx hx0
+  obtain ⟨d, hd⟩ := hw ⟨⟨x, hx⟩, hx0⟩
+  exact ⟨d, congrArg (fun z : LinearMap.ker (π.domRestrict V) => z.val.val) hd⟩
+
+theorem w444247""")
+            body = body.replace(original(directory, module, (99, 106)).rstrip(), """  obtain ⟨w, hwMem, hw0, hw⟩ := kernel_generator_of_rank π V' (Fintype.card φ) w715621
+    (by rw [w826206, w890727, w573931])
+  obtain ⟨-, f₀, hf₀, hwf⟩ := w022271 (w527709 hwMem)""")
+            body = body.replace(original(directory, module, (118, 126)).rstrip(), """    have hrk : π (y - ∑ v, c v • q v) = 0 := by
+      rw [map_sub, map_sum]
+      simp only [map_smul, w022775]
+      rw [hc, sub_self]
+    obtain ⟨d, hd'⟩ := hw _ hr hrk""")
+            body = body.replace("      abel", "      exact (sub_add_cancel _ _).symm")
+        parts.extend(["section", "set_option maxHeartbeats 1600000", body, "end\nend"])
+    parts.append(CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)))
+    return "\n".join(parts)
+
+
+def elimination_assembly_comparisons(directory):
+    """Supply the 27 named providers at their original types and replay both assemblies."""
+    def source(module):
+        return original(directory, module)
+
+    pairs = checked_pairs(source, "abc-elimination.tsv", ("P.M00775", "P.M85002"))
+    parts = removal_prelude(directory) + relations_prelude(directory)
+    parts.extend([
+        "section",
+        original(directory, "P.M00775", (4, 108))
+        .replace("w473735", "RationalAbcReading.Elimination.ComplementShift"),
+        "end\nend", "namespace w439130.w846084",
+    ])
+    providers = (
+        ("P.M13026", 7, "polynomial_dependence"),
+        ("P.M20280", 288, "reduce_subspace_preserving_image"),
+        ("P.M31342", 216, "unique_box_remainder"),
+        ("P.M37136", 125, "weighted_remainder_bound"),
+        ("P.M85644", 7, "divisor_preserves_support"),
+        ("P.M39999", 54, "eliminate_variable_from_pair"),
+        ("P.M79590", 351, "construct_leading_coefficient_relation"),
+        ("P.M78287", 185, "determinant_ideal_power"),
+        ("P.M55705", 58, "reduce_ideal_powers"),
+        ("P.M90617", 141, "descend_from_ideal_power"),
+        ("P.M44334", 26, "derivative_preserves_closed_support"),
+        ("P.M36572", 70, "translation_on_complement"),
+        ("P.M71548", 40, "power_bound_for_closed_support"),
+        ("P.M17311", 28, "ideal_power_derivative_bound"),
+        ("P.M86852", 58, "product_weight_extremes"),
+        ("P.M30838", 24, "extract_irreducible_factor"),
+        ("P.M55106", 22, "nonzero_level_zero_derivative"),
+        ("P.M81542", 37, "remove_higher_coordinate"),
+        ("P.M21694", 88, "reduce_to_level_zero"),
+        ("P.M26972", 151, "homogeneous_lift_from_level_zero"),
+        ("P.M62557", 34, "one_slot_grid_vanishing"),
+        ("P.M36259", 118, "slice_commutes_with_translation"),
+        ("P.M93701", 46, "one_slot_zero_criterion_of_reduction"),
+        ("P.M58460", 43, "multislot_zero_criterion_of_one_slot"),
+        ("P.M78561", 9, "grid_extension"),
+        ("P.M04806", 26, "elimination_over_algebraically_closed"),
+        ("P.M63074", 99, "descend_elimination_to_base_field"),
+    )
+    for module, line, term in providers:
+        header = original(directory, module, (line, line)).rstrip()
+        if not header.startswith("theorem ") or not header.endswith(" := by"):
+            raise ValueError(f"Unexpected theorem statement {module}:{line}")
+        parts.append(header + "\n  exact RationalAbcReading.Elimination." + term)
+    parts.extend([
+        "end w439130.w846084",
+        original(directory, "P.M85002", (29, 42)), "end\nend",
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
+    ])
+    return "\n".join(parts)
+
+
 SUITES = {
+    "abc-elimination": elimination_assembly_comparisons,
+    "abc-leading-coefficient": leading_coefficient_comparisons,
     "abc-box-norm": box_norm_comparisons,
     "abc-support-power": support_power_comparisons,
     "abc-removal": removal_comparisons,

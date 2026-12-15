@@ -2,11 +2,11 @@
 
 This independent reading edition gives the Alpöge–Anonymous–Claude proofs descriptive names, mathematical explanations and a trail back to the original Lean declarations.
 
-> **Work in progress.** [Complete source trees for 41 of 41 statements](Edition/STATUS.md) are available as reading drafts. **0 of 41** have a full Lean build and mathematical review here. The [rational abc teaching draft](RationalAbc.lean) still assumes elimination and uniform prime selection. [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) cover the original projects.
+> **Work in progress.** [Complete source trees for 41 of 41 statements](Edition/STATUS.md) are available as reading drafts. **0 of 41** have a full Lean build and mathematical review here. The [rational abc teaching draft](RationalAbc.lean) still assumes uniform prime selection. [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) cover the original projects.
 
 **All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents
 
-**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 403 whole-file translations · [328 checked translations](VERIFICATION.md) · 75 drafts remaining
+**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 407 whole-file translations · [333 checked translations](VERIFICATION.md) · 74 drafts remaining
 
 ![Checked teaching translations](.github/teaching-progress.svg)
 
@@ -22,7 +22,7 @@ Coverage measures byte-for-byte source recovery. It includes the 41 unchanged st
 
 [Walk through rational abc](RATIONAL_ABC.md) · [Read the guides to all 41 statements](Guides/) · [Browse all 56 proof entry points](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
 
-**[Effective Roth](EffectiveRoth.lean#L168-L177)** · The teaching proof derives the published bound from the same two open inputs as rational abc. It [constructs the witnesses](EffectiveRoth.lean#L129-L147) using elimination, applies prime selection at [specific levels](EffectiveRoth.lean#L152-L163) and [bounds the cutoff](EffectiveRoth/ExplicitCutoff.lean#L283). [See the assumptions and source comparisons](EffectiveRoth/README.md) or [replay the checks](CONTRIBUTING.md#report-what-you-checked).
+**[Effective Roth](EffectiveRoth.lean#L180-L185)** · The teaching proof uses the [same elimination theorem](RationalAbc/Elimination/Assembly.lean#L83) as rational abc. Uniform prime selection remains open. It [constructs the witnesses](EffectiveRoth.lean#L129-L147) using elimination, applies prime selection at [specific levels](EffectiveRoth.lean#L152-L163) and [bounds the cutoff](EffectiveRoth/ExplicitCutoff.lean#L283). [See the assumptions and source comparisons](EffectiveRoth/README.md) or [replay the checks](CONTRIBUTING.md#report-what-you-checked).
 
 **[Effective Subspace](EffectiveSubspace.lean)** · The [reduction](EffectiveSubspace/Reduction.lean#L121) constructs an auxiliary polynomial and proves a Witt vector estimate. The implication from those two inputs to the core bound remains a hypothesis. The [verification notes](VERIFICATION.md#effective-subspace) trace the checked parts to the archive.
 
@@ -36,28 +36,28 @@ Coverage measures byte-for-byte source recovery. It includes the 41 unchanged st
 
 ### Standalone teaching draft
 
-**7 of 10 milestones drafted** · 2 mathematical inputs open · 1 verification milestone open
+**8 of 10 milestones checked in Lean** · 1 mathematical input open · 1 verification milestone open
 
-![Seven of ten rational abc milestones drafted](.github/abc-progress.svg)
+![Eight of ten rational abc milestones checked in Lean](.github/abc-progress.svg)
 
-Each segment represents one row below. The remaining mathematical inputs may account for most of the work. The bar tracks the reading plan, not the fraction of proof lines translated.
+Each segment represents one row below. Lean checked the first eight steps together in a [conditional theorem](RationalAbc.lean#L210-L214). Its proof uses only the three standard axioms. The remaining selection bound may account for much of the work. See [verification](VERIFICATION.md) for the separate source comparisons on individual modules.
 
 | Milestone | Status | Read or contribute |
 | --- | --- | --- |
-| 1. Remove the cutoff for small values of c | Draft | [Reduction](RationalAbc/Reduction.lean) |
-| 2. Obtain a second estimate by varying the exponent | Draft | [Logarithmic gap](RationalAbc/LogGap.lean) |
-| 3. Choose admissible dimensions and control the factorial term | Draft | [Parameters](RationalAbc/Parameters.lean) · [Size](RationalAbc/Size.lean) |
-| 4. Bound the explicit cutoff by a double exponential | Draft | [Growth](RationalAbc/Growth.lean) · [Height](RationalAbc/Height.lean) · [Cutoff](RationalAbc/Cutoff.lean) |
-| 5. Establish the harmonic inequality at powers of two | Draft | [Harmonic estimate](RationalAbc/Harmonic.lean) |
-| 6. Combine the inputs using the same cutoff for both conclusions | Draft | [Large case](RationalAbc/LargeCase.lean) · [Prime selection](RationalAbc/PrimeSelection.lean) · [Final step](RationalAbc.lean) |
-| 7. Construct the homogeneous polynomial certificate | Open | The [auxiliary polynomial](RationalAbc/Auxiliary.lean) satisfies all three vanishing conditions. [Certificate construction](RationalAbc/Certificates.lean) now needs only [elimination](RationalAbc/Certificates/Construction.lean#L28-L37). See [polynomial dependence](RationalAbc/Elimination/PolynomialDependence.lean), [variable support of divisors](RationalAbc/Elimination/Support.lean) and [extremal weights in products](RationalAbc/Elimination/ProductWeights.lean). |
-| 8. Derive the radical bound from the certificate and prime selection | Draft | [Both membership stages](RationalAbc/Membership.lean) and the [contradiction at the selected prime](RationalAbc/WeightedPoint.lean) |
-| 9. Prove uniform prime selection with the original vanishing condition | Open | [The outer square](RationalAbc/UniformTransfer.md) follows from a preliminary prime estimate and a pointwise transfer. The [preliminary estimate](RationalAbc/PreliminarySelection.md) now reduces to [two grid extensions](RationalAbc/FullTransfers.md) and [two bounds for the same local length model](RationalAbc/RuleRescaling.md). The [integer frame](RationalAbc/IntegerSupply.md) explains how one prime serves all the rules. The arithmetic model and local bounds remain open. The [pointwise transfer](RationalAbc/UniformTransfer/Pointwise.md) is proved and used in the [combined reduction](RationalAbc.lean#L194-L203). The local argument now has [height and scale bounds](RationalAbc/LocalEstimate.md), [Gaussian slab and box estimates](RationalAbc/LocalEstimate/Gaussian.md), [local division and congruence transfer](RationalAbc/LocalEstimate/Division.md) and the [translated span](RationalAbc/LocalEstimate/TranslatedSpan.md). The [lift and projection argument](RationalAbc/LocalEstimate/Projection.md) then rules out low-weight coefficients. [Grid shifts and units](RationalAbc/LocalEstimate/GridShifts.md) explains how the finite grid forces nilpotence. The single-pair input [`SingleExchange`](RationalAbc/SingleExchange.md) of the [common level model](RationalAbc/ExchangeLaw.lean#L84-L92) uses three further hypotheses on a Hadamard fibre with the [sampling laws](RationalAbc/ExchangeUniformity.lean#L119-L134). The [projective construction](RationalAbc/ProjectiveExchange.md) gives the disjoint-set test and reduces the affine identity to the pair identity on the projective line. The projective laws, that pair identity and agreement with the cone operations remain inputs. |
+| 1. Remove the cutoff for small values of c | Lean-checked | [Reduction](RationalAbc/Reduction.lean) |
+| 2. Obtain a second estimate by varying the exponent | Lean-checked | [Logarithmic gap](RationalAbc/LogGap.lean) |
+| 3. Choose admissible dimensions and control the factorial term | Lean-checked | [Parameters](RationalAbc/Parameters.lean) · [Size](RationalAbc/Size.lean) |
+| 4. Bound the explicit cutoff by a double exponential | Lean-checked | [Growth](RationalAbc/Growth.lean) · [Height](RationalAbc/Height.lean) · [Cutoff](RationalAbc/Cutoff.lean) |
+| 5. Establish the harmonic inequality at powers of two | Lean-checked | [Harmonic estimate](RationalAbc/Harmonic.lean) |
+| 6. Combine the inputs using the same cutoff for both conclusions | Lean-checked | [Large case](RationalAbc/LargeCase.lean) · [Prime selection](RationalAbc/PrimeSelection.lean) · [Final step](RationalAbc.lean) |
+| 7. Construct the homogeneous polynomial certificate | Lean-checked | The [auxiliary polynomial](RationalAbc/Auxiliary.lean) satisfies the three vanishing conditions. [Elimination](RationalAbc/Elimination/Assembly.lean#L83) supplies the remaining argument to the [certificate construction](RationalAbc/Certificates.lean#L26-L28). |
+| 8. Derive the radical bound from the certificate and prime selection | Lean-checked | [Both membership stages](RationalAbc/Membership.lean) and the [contradiction at the selected prime](RationalAbc/WeightedPoint.lean) |
+| 9. Prove uniform prime selection with the original vanishing condition | Open | [The outer square](RationalAbc/UniformTransfer.md) follows from a preliminary prime estimate and a pointwise transfer. The [preliminary estimate](RationalAbc/PreliminarySelection.md) now reduces to [the recursive grid extension](RationalAbc/FullTransfers.md#what-remains) and [two bounds for the same local length model](RationalAbc/RuleRescaling.md). The [integer frame](RationalAbc/IntegerSupply.md) explains how one prime serves all the rules. The arithmetic model and local bounds remain open. The [pointwise transfer](RationalAbc/UniformTransfer/Pointwise.md) is proved and used in the [combined reduction](RationalAbc.lean#L218-L224). The local argument now has [height and scale bounds](RationalAbc/LocalEstimate.md), [Gaussian slab and box estimates](RationalAbc/LocalEstimate/Gaussian.md), [local division and congruence transfer](RationalAbc/LocalEstimate/Division.md) and the [translated span](RationalAbc/LocalEstimate/TranslatedSpan.md). The [lift and projection argument](RationalAbc/LocalEstimate/Projection.md) then rules out low-weight coefficients. [Grid shifts and units](RationalAbc/LocalEstimate/GridShifts.md) explains how the finite grid forces nilpotence. The single-pair input [`SingleExchange`](RationalAbc/SingleExchange.md) of the [common level model](RationalAbc/ExchangeLaw.lean#L84-L92) uses three further hypotheses on a Hadamard fibre with the [sampling laws](RationalAbc/ExchangeUniformity.lean#L119-L134). The [projective construction](RationalAbc/ProjectiveExchange.md) gives the disjoint-set test and reduces the affine identity to the pair identity on the projective line. The projective laws, that pair identity and agreement with the cone operations remain inputs. |
 | 10. Check the complete translated result against the public statement | Open | Compile, compare the statement and audit the axioms |
 
-The [entry theorem](RationalAbc.lean) `abc_and_logGap_of_elimination_and_selection` uses the original [homogeneous certificate](RationalAbc/Certificates/Construction.lean#L60-L67) and [vanishing test](RationalAbc/WeightedPoint/Vanishing.lean#L57-L65). Its two hypotheses are elimination (`eliminate`) and uniform prime selection (`uniform`).
+The [entry theorem](RationalAbc.lean#L210-L214) `abc_and_logGap_of_selection` uses the original [homogeneous certificate](RationalAbc/Certificates/Construction.lean#L60-L67) and [vanishing test](RationalAbc/WeightedPoint/Vanishing.lean#L57-L65). Its only hypothesis is uniform prime selection. The more explicit `abc_and_logGap_of_recursive_grid_and_rules` needs a recursive grid extension and two bounds for one local length model.
 
-The [optional integration draft](Integration/) connects these two inputs to original project 11 lemmas. It still depends on 2,334 upstream modules. Its full build is pending. [Constructing the coefficient projections](Integration/CoefficientProjections.md) follows the grid argument through [110 declarations](data/coefficient-projections.tsv).
+The [optional integration draft](Integration/) connects elimination and uniform selection to original project 11 lemmas. It still depends on 2,334 upstream modules. Its full build is pending. [Constructing the coefficient projections](Integration/CoefficientProjections.md) follows the grid argument through [110 declarations](data/coefficient-projections.tsv).
 
 ## How do we find the auxiliary polynomial?
 
@@ -77,13 +77,13 @@ The standalone theorem [`Auxiliary.auxiliary_polynomial`](RationalAbc/Auxiliary.
 
 [Elimination](RationalAbc/Certificates/Construction.lean#L28-L37) would give a nonzero homogeneous binary form of degree $\delta$ whose [lift](RationalAbc/Certificates/Lift.lean) lies in the derivative ideal of the auxiliary polynomial. The ideal allows arbitrary multipliers. The certificate bounds their weight by $\delta$.
 
-The lift has exact weight $\delta$, so [projecting the ideal expression](RationalAbc/Certificates/Ideal.lean#L160-L200) to this weight preserves the lift. Each nonzero derivative has nonnegative weight, leaving at most $\delta$ for its multiplier. The [derivative estimates](RationalAbc/Certificates/Derivative.lean) put the other factor in the [certificate space](RationalAbc/Certificates/Construction.lean#L89-L116). This proves [`certificate_from_balance`](RationalAbc/Certificates.lean#L24-L28) conditional on elimination.
+The lift has exact weight $\delta$, so [projecting the ideal expression](RationalAbc/Certificates/Ideal.lean#L160-L200) to this weight preserves the lift. Each nonzero derivative has nonnegative weight, leaving at most $\delta$ for its multiplier. The [derivative estimates](RationalAbc/Certificates/Derivative.lean) put the other factor in the [certificate space](RationalAbc/Certificates/Construction.lean#L89-L116). This proves [`certificate_from_balance`](RationalAbc/Certificates.lean#L24-L28) with elimination as its argument. [The second projection of the assembly](RationalAbc/Elimination/Assembly.lean#L83) supplies it.
 
 ## Why does the terminal polynomial belong to the second space?
 
 In [stage one](RationalAbc/Membership/FirstStage.lean), substitute coordinates for each factor and [expand in Taylor terms](RationalAbc/Membership/FactorMembership.lean). Above the degree bound $N$, the derivative vanishes. For weights between $1$ and $N$, the evaluated monomial lies in the relation space. Below weight one, the vanishing condition supplies the required power of the factor. The bounds on the remaining multipliers put the embedded certificate space in the first stage.
 
-To see exactly where stage one enters, read [the intermediate theorem](RationalAbc.lean#L182-L189). It takes first-stage membership as a hypothesis and uses weight transfer to reach stage two. [The combined theorem](RationalAbc.lean#L171-L177) supplies the proof of that hypothesis.
+To see exactly where stage one enters, read [the intermediate theorem](RationalAbc.lean#L186-L193). It takes first-stage membership as a hypothesis and uses weight transfer to reach stage two. [The combined theorem](RationalAbc.lean#L175-L181) supplies the proof of that hypothesis.
 
 In [stage two](RationalAbc/Membership/SecondStage.lean), let $h$ be the certificate of degree $\delta\le\kappa$. We need [two decompositions](RationalAbc/Membership/BinaryForms.lean) of the same polynomial, one for each $\ell\in\{Y,X+Y\}$.
 
@@ -101,7 +101,7 @@ The lift of $(Y(X+Y))^{2\kappa+1}$ belongs to the second space, so the vanishing
 
 ## How much of elimination can I read on its own?
 
-The [assembly proof](Integration/Elimination.lean#L57-L108) supplies 27 inputs to a single argument. 20 of 27 now have standalone proofs under their stated hypotheses. The [guide to all 27 inputs](RationalAbc/Elimination.md) follows the dependencies and explains how a single polynomial gives both conclusions.
+The [standalone assembly](RationalAbc/Elimination/Assembly.lean#L66-L83) supplies all 27 inputs. The [guide to the argument](RationalAbc/Elimination.md) follows the dependencies and explains how a single reduction to level zero gives two conclusions. [Compare the original proofs](Integration/Elimination.lean#L57-L108).
 
 | Input | What it gives |
 | --- | --- |
@@ -111,24 +111,31 @@ The [assembly proof](Integration/Elimination.lean#L57-L108) supplies 27 inputs t
 | [4. Weight of the remainder](RationalAbc/Elimination/WeightedRemainder.lean) | Each reduction lowers the outer monomial weight while preserving the bound on combined weight. |
 | [5. Divisor support](RationalAbc/Elimination/Support.lean) | A divisor of a nonzero polynomial introduces no new variables. |
 | [6. Eliminate a variable](RationalAbc/Elimination/EliminateVariable.lean) | From an irreducible polynomial and a second polynomial it does not divide, find a nonzero element of their ideal that omits a chosen variable. |
+| [7. Clear denominators](RationalAbc/Elimination/LeadingCoefficient.lean#L390) | Construct a relation whose nonzero leading coefficient uses only the retained variables. |
+| [8. Take a determinant](RationalAbc/Elimination/DeterminantPower.lean#L225) | Count low-weight rows to bound the ideal power. Row and column weight offsets cancel in each determinant term. |
 | [9. Reduce ideal powers](RationalAbc/Elimination/IdealPowerReduction.lean) | For a polynomial ideal $J$ in $n$ variables over an infinite field, use inputs 1 and 2 to choose $n+1$ elements generating an ideal $I$ with $J^{s+j} ⊆ I^j$ for some fixed $s$ and every $j$. |
 | [10. Descend from an ideal power](RationalAbc/Elimination/IdealPowerDescent.lean) | From a nonzero polynomial in $J^r$ of weight at most $cr$, extract one in $J$ using the same variables and with weight at most $(n+2)c$ in $n$ variables. |
 | [11. Preserve downward-closed support](RationalAbc/Elimination/ClosedSupportDerivative.lean) | A Witt carry uses lower coordinates in its slot. Closing the allowed coordinates downwards keeps each derivative in the same support. |
 | [12. Translate on the complementary coordinates](RationalAbc/Elimination/ComplementTranslation.lean) | Extract coefficients in the complement of a downward-closed set. The inner weight and outer weight together stay within the original budget. |
+| [13. Choose the pure powers](RationalAbc/Elimination/ClosedSupportPower.lean#L62) | Scale the Witt weights to integers and apply the determinant estimate on the complementary coordinates. |
 | [14. Ideal powers](RationalAbc/Elimination/IdealPowerDerivative.lean) | The derivative weight budget grows in proportion to the power of the ideal. |
 | [15. Product weights](RationalAbc/Elimination/ProductWeights.lean) | The smallest and largest weights in the product bound the sum of any two factor weights. |
 | [16. Extract an irreducible factor](RationalAbc/Elimination/IrreducibleFactor.lean) | Use the two product weight bounds to find an irreducible factor that preserves the required derivative vanishing. |
 | [17. Find a nonzero Witt derivative](RationalAbc/Elimination/LevelZeroStrict.lean#L82-L109) | If all first Witt derivatives at level zero vanished, the polynomial would be a $p$th power, contradicting irreducibility. |
+| [18. Remove one higher coordinate](RationalAbc/Elimination/CoordinateRemoval.lean#L86) | Remove a positive-level coordinate from the allowed support at a cost of twice the weight increment. |
+| [19. Reduce to level zero](RationalAbc/Elimination/LevelZeroInduction.lean#L108) | Remove coordinates of maximal remaining level first. A final ideal-power estimate gives the input to both conclusions. |
 | [20. Lift a homogeneous form at level zero](RationalAbc/Elimination/HomogeneousLiftLevelZero.lean) | Choose a maximal residue exponent and differentiate to recover an ordinary homogeneous form with a controlled weight cost. |
 | [21. Vanishing on a one-slot grid](RationalAbc/Elimination/OneSlotGrid.lean) | Count root multiplicities in a single-variable polynomial to extend vanishing from the integers $0$ through $B$ when $B < p$. |
 | [22. Commute a slot slice with translation](RationalAbc/Elimination/SlotSlice.lean) | Fix the exponents in the other slots. A translation in the chosen slot fixes those variables, so we can extract their coefficient before translating. |
-| [23. Reduce the one-slot zero criterion to level zero](RationalAbc/Elimination/OneSlotCriterion.lean) | Raise to a power, round the weight and vanishing bounds, then use the level-zero reduction. The reduction itself is still a hypothesis. |
-| [24. Extend the grid criterion to every dimension](RationalAbc/Elimination/MultislotCriterion.lean) | Induct on the slots, taking coefficient slices and applying the one-slot bound. The one-slot criterion still uses level-zero reduction. |
+| [23. Reduce the one-slot zero criterion to level zero](RationalAbc/Elimination/OneSlotCriterion.lean) | Raise to a power, round the weight and vanishing bounds, then use the level-zero reduction. Input 19 supplies the reduction. |
+| [24. Extend the grid criterion to every dimension](RationalAbc/Elimination/MultislotCriterion.lean) | Induct on the slots, taking coefficient slices and applying the one-slot bound. Input 23 supplies the one-slot criterion. |
 | [25. Extend grid vanishing to every integer point](RationalAbc/Elimination/GridExtensionCore.lean) | Pull back each derivative by the grid substitution. [Strict vanishing survives](RationalAbc/Elimination/GridVanishingTransport.lean) over commutative rings. Apply the zero criterion in every dimension and evaluate at the chosen point. |
+| [26. Construct a homogeneous certificate](RationalAbc/Elimination/ClosedFieldElimination.lean#L50) | Descend from an ideal power and lift a homogeneous form over an algebraically closed field. |
+| [27. Return to the original field](RationalAbc/Elimination/BaseFieldElimination.lean#L127) | Apply a linear functional that preserves a chosen nonzero coefficient and commutes with multiplication by base-field polynomials. |
 
 Input 7 uses a [weighted filtration](RationalAbc/Elimination/WeightedFiltration.lean). Reducing high powers puts every element of the quotient into a bounded part of the filtration. This makes the quotient finite as a module, so the auxiliary variable satisfies a monic polynomial.
 
-The [remaining work](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues/8) includes putting these inputs together to eliminate higher Witt coordinates and extend vanishing from a bounded grid.
+The first result extends vanishing from the factorial grid. The [choice of grid](RationalAbc/PreliminarySelection.md#why-two-grids-appear) also uses a recursive bound. That argument still assumes a [different elimination witness](RationalAbc/RecursiveGrid.lean#L66-L74).
 
 Run `python3 scripts/check_abc.py` to build and audit the main results. With [archive parts 10 and 11](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) in one directory, `python3 scripts/check_abc.py ARCHIVE_DIR` also checks the translated statements against project 11. Add [`--all-weights`](CONTRIBUTING.md) to compare the 460 mapped declarations across the weighted-count, certificate, weighted-point, membership and local estimate proofs.
 

@@ -101,6 +101,7 @@ THEOREMS = [
     "witness_family_of_elimination",
     "effective_roth_of_elimination_and_selection",
     "effective_roth_of_elimination_and_uniform_selection",
+    "effective_roth_of_uniform_selection",
 ]
 
 AUDIT = (
@@ -289,6 +290,12 @@ example (hElim : RationalAbcReading.Certificates.Elimination)
       (RationalAbcReading.heightEnvelope RationalAbcReading.explicitGrowth)) :
     EffectiveRoth.Statement :=
   effective_roth_of_elimination_and_uniform_selection hElim uniform
+
+example (uniform : RationalAbcReading.UniformFiniteBound
+      (RationalAbcReading.PrimeSelection RationalAbcReading.WeightedPoint.terminalVanishing)
+      (RationalAbcReading.heightEnvelope RationalAbcReading.explicitGrowth)) :
+    EffectiveRoth.Statement :=
+  effective_roth_of_uniform_selection uniform
 
 -- The intermediate reduction accepts a general selector, a witness family
 -- (P.M74725, lines 17–20), and a scaled and sheared cutoff bound.
@@ -852,7 +859,7 @@ def main():
                    cwd=ROOT, check=True)
     if args.directory:
         print("Replayed the selected project 11 excerpts and compared the listed Effective Roth "
-              "declarations. The uniform corollary assumes elimination and the uniform "
+              "declarations. The final corollary uses the proved elimination lemma and assumes the "
               "two-stage prime-selection bound used for rational abc.")
     else:
         print("Source comparisons skipped. Pass the directory containing archives 10 and 11.")

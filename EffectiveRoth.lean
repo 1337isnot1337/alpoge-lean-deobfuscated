@@ -36,9 +36,9 @@ import EffectiveRoth.WitnessAssembly
 import EffectiveRoth.EliminationBridge
 import EffectiveRoth.ExplicitCutoff
 import EffectiveRoth.AlternativeBounds
+import RationalAbc.Elimination.Assembly
 /-!
-# Effective Roth's Theorem from Elimination and Uniform Prime Selection
-
+# Effective Roth's theorem from uniform prime selection
 The proofs below follow the argument in project 11 for the published bound.
 They use the witness assembly in P.M57823 and the cutoff estimate in
 P.M00090. The last step follows P.M45653. The original mathematics is
@@ -48,8 +48,8 @@ The binary-form argument needs prime selection only at the levels
 `witnessLevel n d t` and with three point coordinates, one relation
 and two factors. `effective_roth_of_elimination_and_selection` uses this
 special case. The final corollary supplies it from the same uniform
-bound used for rational abc. Elimination and uniform prime selection
-remain hypotheses.
+bound used for rational abc and applies the proved elimination theorem.
+Uniform prime selection remains a hypothesis.
 -/
 
 namespace EffectiveRothReading
@@ -175,5 +175,13 @@ theorem effective_roth_of_elimination_and_uniform_selection
   obtain ⟨hnk, h3k, -⟩ := witnessLevel_bounds n d t
   exact uniform (Fin 3) Unit (Fin 2) n 2 3 (witnessLevel n d t)
     (by simp) (by simp) (by simp) (by norm_num) h3k (by omega) hnk (by omega)
+
+/-- Use the same elimination proof and the same selector as in rational abc. -/
+theorem effective_roth_of_uniform_selection
+    (uniform : UniformFiniteBound (PrimeSelection terminalVanishing)
+      (heightEnvelope explicitGrowth)) :
+    EffectiveRothStatement :=
+  effective_roth_of_elimination_and_uniform_selection
+    RationalAbcReading.Elimination.elimination uniform
 
 end EffectiveRothReading

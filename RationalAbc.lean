@@ -85,6 +85,10 @@ import RationalAbc.Elimination.BaseFieldElimination
 import RationalAbc.Elimination.EliminationData
 import RationalAbc.Elimination.DeterminantPower
 import RationalAbc.Elimination.ClosedSupportPower
+import RationalAbc.Elimination.ParameterSpace
+import RationalAbc.Elimination.ComplementField
+import RationalAbc.Elimination.LeadingCoefficient
+import RationalAbc.Elimination.Assembly
 import RationalAbc.Lifts.HalfScaleDistance
 import RationalAbc.Lifts.ScaleParameters
 import RationalAbc.Lifts.EquivariantChoice
@@ -122,8 +126,8 @@ The numerical cutoff is explicit. The first theorem isolates three
 inputs. The second fixes the certificate predicate and reduces its
 construction to elimination. The third restores the original vanishing
 test and reduces the radical bound to second-stage membership.
-The final theorem reduces both conclusions to elimination, two grid
-extensions and two estimates on the same local model.
+The elimination assembly supplies the certificate and factorial grid.
+The last theorem needs the recursive grid and two estimates on the same local model.
 
 The same inequality for large c yields two results. In the first, j depends
 only on the requested exponent. In the second, j depends on c itself.
@@ -201,5 +205,22 @@ theorem abc_and_logGap_of_grids_and_rules
   abc_and_logGap_of_elimination_and_selection eliminate
     (Preliminary.uniform_prime_selection_of_rules D lengths rules hRec hGrid
       UniformTransfer.pointwise_transfer_holds)
+
+-- P.M85002:40 supplies the elimination input in the certificate construction.
+theorem abc_and_logGap_of_selection
+    (uniform : UniformFiniteBound (PrimeSelection WeightedPoint.terminalVanishing)
+      (heightEnvelope explicitGrowth)) :
+    AbcInequality ∧ LogGap 12 78 :=
+  abc_and_logGap_of_elimination_and_selection Elimination.elimination uniform
+
+-- The two projections of P.M85002 discharge different hypotheses.
+-- Its first projection concerns the factorial grid only.
+theorem abc_and_logGap_of_recursive_grid_and_rules
+    (D : Preliminary.LocalLengthModel) (lengths : Preliminary.LocalLengthEstimate D)
+    (rules : Preliminary.RawRuleEstimate D explicitGrowth)
+    (hRec : Preliminary.GridExtension Preliminary.recursiveGridBound) :
+    AbcInequality ∧ LogGap 12 78 :=
+  abc_and_logGap_of_grids_and_rules Elimination.elimination D lengths rules hRec
+    Elimination.factorial_grid_extension
 
 end RationalAbcReading

@@ -353,6 +353,7 @@ run_cmd do
       ``Membership.factors, ``Membership.first_stage, ``Membership.second_stage,
       ``Membership.radical_bound_from_certificate, ``abc_and_logGap_of_elimination_and_selection,
       ``abc_and_logGap_of_grids_and_rules,
+      ``abc_and_logGap_of_selection, ``abc_and_logGap_of_recursive_grid_and_rules,
       ``abc_and_logGap_of_first_stage,
       ``Preliminary.Exchange.single_exchange_le, ``Preliminary.Exchange.single_exchange,
       ``Preliminary.Exchange.single_exchange_of_hadamard,
@@ -527,6 +528,11 @@ example (eliminate : w439130.w846084.w711835)
     (uniform : UniformFiniteBound w439130.v285448 (heightEnvelope explicitGrowth)) :
     AbcInequalityRationals.Statement ∧ LogGap 12 78 :=
   abc_and_logGap_of_elimination_and_selection eliminate uniform
+
+set_option smartUnfolding false in
+example (uniform : UniformFiniteBound w439130.v285448 (heightEnvelope explicitGrowth)) :
+    AbcInequalityRationals.Statement ∧ LogGap 12 78 :=
+  abc_and_logGap_of_selection uniform
 
 set_option smartUnfolding false in
 example (eliminate : w439130.w846084.w711835) (first : w439130.w564828.w996287)
@@ -1190,6 +1196,12 @@ example (eliminate : w439130.w846084.w711835) (D : LocalLengthModel) (hD : Local
     (hL : RawRuleEstimate D explicitGrowth) (hRec : w600693) (hGrid : w846084.w158538 w846084.w892680) :
     AbcInequalityRationals.Statement ∧ LogGap 12 78 :=
   abc_and_logGap_of_grids_and_rules eliminate D hD hL hRec hGrid
+
+set_option smartUnfolding false in
+example (D : LocalLengthModel) (hD : LocalLengthEstimate D)
+    (hL : RawRuleEstimate D explicitGrowth) (hRec : w600693) :
+    AbcInequalityRationals.Statement ∧ LogGap 12 78 :=
+  abc_and_logGap_of_recursive_grid_and_rules D hD hL hRec
 end OriginalScaling
 """,
     ])
