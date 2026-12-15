@@ -79,6 +79,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/CopyCost` | [What does it cost to copy a common color?](Notes/CopyCost/README.md) |
 | `Notes/SkolemPeriod` | [How does a list of progressions give a periodic zero set?](Notes/SkolemPeriod/README.md) |
 | `Notes/CubicDiscriminantBound` | [Why does a generating tuple give a cubic discriminant bound?](Notes/CubicDiscriminantBound/README.md) |
+| `Notes/MahlerDiscriminant` | [How can one product cancellation prove the Mahler discriminant bound?](Notes/MahlerDiscriminant/README.md) |
 | `Notes/TensorPowers` | [Why does a polynomial degeneration give a valuation inequality?](Notes/TensorPowers/README.md) |
 | `Notes/RationalBoxes` | [How can one polynomial encode a tuple of rationals?](Notes/RationalBoxes/README.md) |
 | `Notes/RecurrenceTails` | [How far must we search for the first negative term?](Notes/RecurrenceTails/README.md) |
