@@ -101,6 +101,9 @@ import check_rank_operators
 import check_step_errors
 import check_resolution_changes
 import check_resolution_filtrations
+import check_block_diagonal
+import check_dyadic_limits
+import check_witt_symbols
 import check_standalone_local
 import check_mordell
 import check_classgroups
@@ -216,6 +219,9 @@ ABC_SUITES = (
     | check_step_errors.SUITES
     | check_resolution_changes.SUITES
     | check_resolution_filtrations.SUITES
+    | check_block_diagonal.SUITES
+    | check_dyadic_limits.SUITES
+    | check_witt_symbols.SUITES
 )
 SUITES = ("szpiro-rationals", "abc-prime-lifts", "classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those

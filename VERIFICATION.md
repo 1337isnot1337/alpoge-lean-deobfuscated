@@ -2265,6 +2265,30 @@ The `abc-resolution-changes` replay compares all 21 theorem types in archive P.M
 | --- | --- |
 | P.M92882 | [Replace all upper cuts while keeping the lower cuts](RationalAbc/LocalEstimate/ResolutionChanges.lean#L59) — For an antitone chain complementary to the given lower cuts, modularity fixes the upper lengths. This supplies the summability and extreme-cut conditions for a new integer resolution. |
 
+## The block diagonal of a filtration-preserving operator
+
+The `abc-block-diagonal` replay uses the existing resolution, its upper steps and the shared endomorphism algebra. For `Stab` it uses the predicate `Stabilizes` on the underlying submodule model. The three new definitions are compared by value as well as by type.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M62154 | [Bound rank after taking the diagonal blocks](RationalAbc/LocalEstimate/BlockDiagonal.lean#L209) — Assume the operator stabilizes every upper step. Its block diagonal maps the associated graded subspace into the associated graded of the image. A telescoping sum shows that passing to the associated graded preserves length. For a unit the equality on subspaces requires stability for the inverse too. |
+
+## Dyadic diagonal and graded limits
+
+The `abc-dyadic-limits` replay compares every declaration in archive P.M89363 on the shared opposite pair, including private estimates. It uses the base-two resolutions from SpectralEvaluation and the stability predicate specialized to valued spaces from ResolutionFiltrations. The diagonal limit requires upper-step stability of the source operator. The product proof expands both differences and uses additive cancellation. The filtration approximation laws from archive P.M77897 enter through BlockDiagonal, ResolutionFiltrations and PairLimit. A graded limit compares individual thresholds in lattice distance.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M89363 | [Pass spectral evaluation through the limit](RationalAbc/LocalEstimate/DyadicLimits.lean#L193) — The source pair must cancel on the base upper steps and both its filtrations must have graded limits. First handle rays away from target atoms. The image and complementary image bounds give the operator rank estimate. Fiber induction extends this to functions with countable image and measurable fibers. Both evaluations vanish outside this class. |
+
+## The Witt symbol modulo powers of the defect ideal
+
+The `abc-witt-symbols` replay compares all of archive P.M72738, including private lemmas. The multiplication in `SymbolRing A` comes from the multiplicative monoid of A. No relation [s+t] = [s] + [t] is imposed until taking a quotient. For a perfect ring of characteristic p, the inverse image of (pⁿ) under Teichmüller evaluation is precisely the n-th power of the ideal of these relations. Over a function ring with values in an infinite field, each element of a positive ideal power lies in the additive span of defect products in which each sum s+t is nowhere zero.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M72738 | [Additivity modulo an ideal power](RationalAbc/LocalEstimate/WittSymbols.lean#L277) — For odd p and 2h ≡ 1 mod pⁿ, the finite signed symbol evaluates to the (n−1)-fold Witt Frobenius modulo pⁿ. The coefficient formula checks all j < n. Additivity and the integer-cast formula descend through the ideal criterion. The case n = 0 uses the whole ring as the zeroth ideal power. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2282,6 +2306,9 @@ python3 scripts/verification.py abc-step-errors ARCHIVE_DIR
 python3 scripts/verification.py abc-fiber-induction ARCHIVE_DIR
 python3 scripts/verification.py abc-resolution-filtrations ARCHIVE_DIR
 python3 scripts/verification.py abc-resolution-changes ARCHIVE_DIR
+python3 scripts/verification.py abc-block-diagonal ARCHIVE_DIR
+python3 scripts/verification.py abc-dyadic-limits ARCHIVE_DIR
+python3 scripts/verification.py abc-witt-symbols ARCHIVE_DIR
 ```sh
 python3 scripts/verification.py mordell-arithmetic ARCHIVE_DIR
 python3 scripts/verification.py weighted-count ARCHIVE_DIR

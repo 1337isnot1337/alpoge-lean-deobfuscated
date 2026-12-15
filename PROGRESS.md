@@ -18,11 +18,11 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**621 whole-file translations** · **570 checked translations** · 51 drafts remaining
+**624 whole-file translations** · **573 checked translations** · 51 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
-The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **561** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
+The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **564** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -364,6 +364,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M61187 | [One sequence for every target ring](RationalAbc/LocalEstimate/WittCharacter.lean) · [Checked](VERIFICATION.md#an-integral-witt-character) |
 | P.M61223 | [Constructing the four fields](RationalAbc/LocalEstimate/CharacterLift.lean) · [Checked](VERIFICATION.md#existence-of-the-operator-lift) |
 | P.M61352 | [Perturb a basis vector while keeping its complementary hyperplane](RationalAbc/LocalEstimate/BlockLines.lean) · [Checked](VERIFICATION.md#the-perturbed-line-and-the-oneslot-interface) |
+| P.M62154 | [Bound rank after taking the diagonal blocks](RationalAbc/LocalEstimate/BlockDiagonal.lean) · [Checked](VERIFICATION.md#the-block-diagonal-of-a-filtrationpreserving-operator) |
 | P.M62161 | [Lattice order bounds for the box and the rule target](RationalAbc/SelectionOrder.lean) · [Checked](VERIFICATION.md#rule-selection) |
 | P.M62172 | [Multiplicative coefficients and the adjacent prime shift](RationalAbc/Elimination/WittRepresentationPrimeShift.lean) · [Character coefficients](RationalAbc/Elimination/WittCharacterCoefficients.lean) · [Powers](RationalAbc/Elimination/DerivativePowerSlotSpan.lean) · [Checked](VERIFICATION.md#from-finite-derivative-families-to-a-prime-shift) |
 | P.M62246 | [The metric quotient](RationalAbc/LocalEstimate/LatticeUltraproduct.lean) · [Checked](VERIFICATION.md#ultraproducts-for-lattice-distance) |
@@ -423,6 +424,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M72098 | [Forgetting fresh coordinates](RationalAbc/LocalEstimate/MeasuredCompletion.lean) · [Checked](VERIFICATION.md#completing-measured-systems) |
 | P.M72296 | [Interlaced tails and the paired decomposition of weights](RationalAbc/ExchangeWeights.lean) · [Checked](VERIFICATION.md#prime-selection) |
 | P.M72643 | [Weighted filtration and a monic relation](RationalAbc/Elimination/WeightedFiltration.lean) · [Checked](VERIFICATION.md#polynomial-elimination) |
+| P.M72738 | [Additivity modulo an ideal power](RationalAbc/LocalEstimate/WittSymbols.lean) · [Checked](VERIFICATION.md#the-witt-symbol-modulo-powers-of-the-defect-ideal) |
 | P.M72799 | [The pointed lift](RationalAbc/LocalEstimate/PointedLift.lean) · [Checked](VERIFICATION.md#a-pointed-lift-for-every-approximate-action-in-range) |
 | P.M72803 | [Closing conditions on the steps](RationalAbc/LocalEstimate/FiltrationOperations.lean) · [Checked](VERIFICATION.md#filtration-sums-and-changes-of-level) |
 | P.M72871 | [Gaussian steps and lattice distance](RationalAbc/LocalEstimate/GaussianCuts.lean) · [Checked](VERIFICATION.md#gaussian-steps-and-their-distances) |
@@ -518,6 +520,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M89119 | [Multi-slot margin property](EffectiveSubspace/LinearFormReduction.lean) · [Checked](VERIFICATION.md#weighted-series-and-counting) |
 | P.M89247 | [Leading terms after refactorization](RationalAbc/LocalEstimate/CharacterReversal.lean) · [Checked](VERIFICATION.md#reversing-the-level-index) |
 | P.M89326 | [Mixed matrix maps and successive minima product bounds](EffectiveSubspace/BranchB1Helpers.lean) · [Checked](VERIFICATION.md#successive-minima-and-local-lattices) |
+| P.M89363 | [Pass spectral evaluation through the limit](RationalAbc/LocalEstimate/DyadicLimits.lean) · [Checked](VERIFICATION.md#dyadic-diagonal-and-graded-limits) |
 | P.M89446 | [Simplex volumes, lattice counts and growth of Witt degree boxes](RationalAbc/LocalEstimate/BoxGrowth.lean) · [Checked](VERIFICATION.md#rational-abc-and-local-estimates) |
 | P.M89810 | [Weighted homogeneity and head extraction for auxiliary polynomials](EffectiveSubspace/LinearFormReduction.lean) · [Checked](VERIFICATION.md#auxiliary-polynomial-in-a-frame) |
 | P.M90124 | [Specify the shift and the elimination data](RationalAbc/Elimination/EliminationData.lean) · [Checked](VERIFICATION.md#the-determinant-and-the-closed-support-bound) |
