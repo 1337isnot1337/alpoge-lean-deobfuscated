@@ -4,7 +4,7 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 > **Work in progress.** **1 of 41 statements** has a standalone proof draft. **0 of 41** have a complete, checked reading edition. The rational abc library draft covers all 2,511 source files and remains uncompiled. The [contributor’s build](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/5) of the teaching draft retains three explicit hypotheses. [MIT’s verification](https://math.mit.edu/~drew/alpoge-anon-claude/) covers the original projects.
 
-**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 99 whole-file drafts · 0 checked
+**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 104 whole-file drafts · 0 checked
 
 <!-- edition-coverage -->
 **[Proof library drafts](Edition/)** · 28,029 of 100,481 original paths (27.89%) · 2,801 reading modules · 67,015 proposed names
@@ -36,14 +36,14 @@ Each segment represents one row below. The remaining mathematical inputs may acc
 | 4. Bound the explicit cutoff by a double exponential | Draft | [Growth](RationalAbc/Growth.lean) · [Height](RationalAbc/Height.lean) · [Cutoff](RationalAbc/Cutoff.lean) |
 | 5. Establish the harmonic inequality at powers of two | Draft | [Harmonic estimate](RationalAbc/Harmonic.lean) |
 | 6. Combine the inputs using the same cutoff for both conclusions | Draft | [Large case](RationalAbc/LargeCase.lean) · [Prime selection](RationalAbc/PrimeSelection.lean) · [Final step](RationalAbc.lean) |
-| 7. Construct the homogeneous polynomial certificate | Open | The [auxiliary polynomial](RationalAbc/Auxiliary.lean) satisfies all three vanishing conditions. Elimination and the passage to certificates remain for `build` |
+| 7. Construct the homogeneous polynomial certificate | Open | The [auxiliary polynomial](RationalAbc/Auxiliary.lean) satisfies all three vanishing conditions. [Certificate construction](RationalAbc/Certificates.lean) now needs only [elimination](RationalAbc/Certificates/Construction.lean#L28-L37) |
 | 8. Derive the radical bound from the certificate and prime selection | Open | Supply `deduce` by evaluating the polynomial at the chosen prime |
 | 9. Prove uniform prime selection with the original vanishing condition | Open | Supply `uniform` at the explicit height bound |
 | 10. Check the complete translated result against the public statement | Open | Compile, compare the statement and audit the axioms |
 
-The [entry theorem](RationalAbc.lean) states all three outstanding hypotheses explicitly. Its two abstract predicates stand in for the original certificate and vanishing conditions. A complete solution must instantiate those predicates and prove all three hypotheses.
+The [entry theorem](RationalAbc.lean#L32-L41) uses the [homogeneous certificate](RationalAbc/Certificates/Construction.lean#L60-L67) from the original proof. It assumes elimination (`eliminate`), the radical bound from the certificate and prime selection (`deduce`), and uniform prime selection (`uniform`). The vanishing predicate `V` still needs to be instantiated.
 
-The [optional integration draft](Integration/) connects the three inputs to original project 11 lemmas. It translates the [prime-exponent factorization](RationalAbc/Factorization.lean), [construction of the weighted point](Integration/PointWeights.lean), [certificate construction](Integration/Construction.lean) and [terminal contradiction](Integration/Contradiction.lean), and still depends on 2,472 upstream modules. Its build is pending.
+The [optional integration draft](Integration/) connects the three inputs to original project 11 lemmas. It translates the [prime-exponent factorization](RationalAbc/Factorization.lean), [construction of the weighted point](Integration/PointWeights.lean), [certificate construction](RationalAbc/Certificates/Construction.lean) and [terminal contradiction](Integration/Contradiction.lean), and still depends on 2,471 upstream modules. Its build is pending.
 
 ## How do we find the auxiliary polynomial?
 
@@ -57,7 +57,13 @@ Fix the total degree. Each available monomial gives one unknown coefficient. In 
 6. [Bound the loss from differentiation](RationalAbc/Auxiliary/Derivative.lean) by expanding in two new Witt variables. The substitution that introduces them fixes $U_0$, so the same power divides every coefficient of the expansion.
 7. [Apply the estimate in three frames](RationalAbc/Auxiliary/Vanishing.lean). The identity, swap and shear give the three test points for the same polynomial.
 
-The standalone theorem [`Auxiliary.auxiliary_polynomial`](RationalAbc/Auxiliary.lean) proves the existence statement in P.M53904, lines 56–59, using only Mathlib and the reading edition. The [integration](Integration/AuxiliaryPolynomial.lean) shows where elimination enters the certificate construction.
+The standalone theorem [`Auxiliary.auxiliary_polynomial`](RationalAbc/Auxiliary.lean) proves the existence statement in P.M53904, lines 56–59, using only Mathlib and the reading edition.
+
+## How does the polynomial give a certificate?
+
+[Elimination](RationalAbc/Certificates/Construction.lean#L28-L37) would give a nonzero homogeneous binary form of degree $\delta$ whose [lift](RationalAbc/Certificates/Lift.lean) lies in the derivative ideal of the auxiliary polynomial. The ideal allows arbitrary multipliers. The certificate bounds their weight by $\delta$.
+
+The lift has exact weight $\delta$, so [projecting the ideal expression](RationalAbc/Certificates/Ideal.lean#L160-L200) to this weight preserves the lift. Every derivative has nonnegative weight, leaving at most $\delta$ for its multiplier. The [derivative estimates](RationalAbc/Certificates/Derivative.lean) put the other factor in the [certificate space](RationalAbc/Certificates/Construction.lean#L89-L116). This proves [`certificate_from_balance`](RationalAbc/Certificates.lean#L24-L28) conditional on elimination.
 
 Run `python3 scripts/check_abc.py` to build and audit the main results. With [archive parts 10 and 11](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) in one directory, `python3 scripts/check_abc.py ARCHIVE_DIR` also checks the translated statements against project 11.
 
@@ -97,7 +103,7 @@ The two helper lemmas and main reduction preserve the proof text after reversing
 ## Source indexes
 
 - [Name evidence](data/name-evidence.tsv) records 3,590 comparisons with the public statements or reading drafts. Try `python3 scripts/inventory.py --name w719260` to see the relevant files and lines.
-- [The weighted-count index](data/weighted-count.tsv) maps all 241 declarations in 18 project 11 modules to their reading names, files and lines. Source checks cover all 241 mappings. The [contributor’s Lean comparison](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/5) covered 239. The two additional private definitions are `levelRatio` and `meanContribution`. [Reproduce the comparison in Lean](CONTRIBUTING.md#report-what-you-checked).
+- [The weighted-count index](data/weighted-count.tsv) maps all 307 declarations in 25 project 11 modules to their reading names, files and lines. Lean compares all 307 types and the values of 65 definitions and abbreviations. This extends the [239 comparisons in PR #5](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/5) to include the private definitions `levelRatio` and `meanContribution` and the certificate construction. [Reproduce the comparison in Lean](CONTRIBUTING.md#report-what-you-checked).
 - [Name correspondences](data/names.tsv) lists 297 equalities written in the original proof files. Use the project and full declaration name for lookup. A local hypothesis and a global definition can share a short name.
 - [Proof entry points](data/targets.tsv) covers 56 files for 41 published statements. Each row counts the modules reachable through imports, including the entry point. Rows overlap.
 - [Rational abc imports](data/rational-abc-imports.tsv) lists 2,511 modules in project 11. A dash means there are no project-local imports. An imported module may contain many declarations unused by this result.

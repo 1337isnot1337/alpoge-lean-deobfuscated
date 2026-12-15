@@ -131,7 +131,7 @@ theorem evalWitt_variables {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → �
 theorem wittDerivative_eq_coeff (I : WittMultiIndex dep) (Q : WittCoordinatePolynomial K dep) :
     wittDerivative p K I Q = (expandAtSum p dep K Q).coeff I := rfl
 
-private theorem mapFamily_comp {A B E : Type} [CommRing A] [CommRing B] [CommRing E] (g : B →+* E) (f : A →+* B)
+theorem mapFamily_comp {A B E : Type} [CommRing A] [CommRing B] [CommRing E] (g : B →+* E) (f : A →+* B)
     (z : WittFamily p ι A) : mapFamily g (mapFamily f z) = mapFamily (g.comp f) z := by
   funext l
   ext j
@@ -182,6 +182,21 @@ theorem evalWitt_add (x η : WittFamily p ι S) (Q : WittCoordinatePolynomial K 
       ∑ I ∈ s, evalWitt K dep x (wittDerivative p K I Q) * evalWitt K dep η (monomial I 1) := by
   rw [← evalAtPair_expand, evalAtPair_sum x η hs]
   rfl
+
+-- Project 11 · P.M44118 · lines 157–166
+-- The coefficient of the zero increment is the original polynomial.
+theorem derivative_zero : wittDerivative p K (0 : WittMultiIndex dep) = 1 := by
+  refine LinearMap.ext fun Q => ?_
+  have h : (evalAtPair dep K (wittVariables p dep K) 0 :
+      WittCoordinatePolynomial (WittCoordinatePolynomial K dep) dep →+*
+        WittCoordinatePolynomial K dep) = constantCoeff := by
+    refine ringHom_ext (fun R => ?_) fun v => ?_
+    · rw [RingHom.coe_coe, evalAtPair, aevalTower_C, evalWitt_variables, constantCoeff_C]
+    · rw [RingHom.coe_coe, evalAtPair, aevalTower_X, constantCoeff_X]
+      exact WittVector.zero_coeff _ _ _
+  have h' := evalAtPair_expand (wittVariables p dep K) 0 Q
+  rw [add_zero, evalWitt_variables, ← RingHom.coe_coe, h] at h'
+  exact h'
 
 end Evaluation
 
