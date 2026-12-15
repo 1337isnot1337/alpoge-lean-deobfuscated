@@ -152,13 +152,13 @@ private theorem substitution_mem_zero_filtration (k : ℕ) (τ : ι → ℝ)
     simp [Finsupp.weight_apply]] at h
 
 -- Project 11 · P.M51915 · lines 134–161
-private theorem substitution_monomial_weight (k : ℕ) (τ : ι → ℝ) (weights6 : ExtendedVariables ι φ s → ℕ)
-    (c : ι → ℕ) (g : ℕ) (hc : ∀ l, weights6 (Sum.inl l) ≤ c l) (hg : weights6 homogenizingVariable ≤ g)
+private theorem substitution_monomial_weight (k : ℕ) (τ : ι → ℝ) (extendedDegrees : ExtendedVariables ι φ s → ℕ)
+    (c : ι → ℕ) (g : ℕ) (hc : ∀ l, extendedDegrees (Sum.inl l) ≤ c l) (hg : extendedDegrees homogenizingVariable ≤ g)
     (a : WittMultiIndex (fun _ : ι => n)) (c₀ : K) :
-    extendedSubstitution (s := s) (φ := φ) p K n k τ (monomial a c₀) ∈ weightAtMost p _ K (fun l => (weights6 l : ℝ))
+    extendedSubstitution (s := s) (φ := φ) p K n k τ (monomial a c₀) ∈ weightAtMost p _ K (fun l => (extendedDegrees l : ℝ))
       (indexWeight p (fun l => (c l : ℝ)) a + ((n : ℝ) - 1) * indexWeight p (fun _ => (g : ℝ)) a) := by
   have hp : (0 : ℝ) < p := Nat.cast_pos.2 (Fact.out : p.Prime).pos
-  set u : WittCoordIdx (fun _ : ExtendedVariables ι φ s => n) → ℤ := fun v => ((weights6 v.1.1 * p ^ v.1.2 : ℕ) : ℤ)
+  set u : WittCoordIdx (fun _ : ExtendedVariables ι φ s => n) → ℤ := fun v => ((extendedDegrees v.1.1 * p ^ v.1.2 : ℕ) : ℤ)
     with hu
   have hG : ∀ v : WittCoordIdx (fun _ : ι => n),
       (wittVariables p (fun _ : ExtendedVariables ι φ s => n) K (Sum.inl v.1.1) *
@@ -172,7 +172,7 @@ private theorem substitution_monomial_weight (k : ℕ) (τ : ι → ℝ) (weight
         (degreeBound_homogenizer u _ (fun j hj => by
           simp only [hu]; push_cast
           exact mul_le_mul_of_nonneg_right (by exact_mod_cast hg) (by positivity)) _))
-  have h := mem_weightAtMost_of_filtration weights6 (substitution_monomial_mem k τ u _ hG a c₀)
+  have h := mem_weightAtMost_of_filtration extendedDegrees (substitution_monomial_mem k τ u _ hG a c₀)
   rw [weight_add_smul, weight_cast, weight_cast] at h
   refine mem_weightAtMost_iff.2 fun b hb => (mem_weightAtMost_iff.1 h b hb).trans (le_of_eq ?_)
   have hCAux := indexWeight_mul_pow (p := p) c a
