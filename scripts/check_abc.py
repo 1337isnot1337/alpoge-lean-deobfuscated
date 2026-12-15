@@ -37,6 +37,29 @@ run_cmd do
       ``Elimination.coeff_restrictToCoordinate, ``Elimination.prime_nsmul_singleCoordinateFamily,
       ``Elimination.eval_singleCoordinate_expand, ``Elimination.multiplicative_eval_nsmul,
       ``Elimination.coeff_prime_shift, ``Elimination.eval_above_depth,
+      ``Elimination.derivative_coefficient_symmetry,
+      ``Elimination.witt_derivative_commute,
+      ``Elimination.wittDerivative_map_coefficients,
+      ``Elimination.monomial_derivative_integer_coefficient,
+      ``Elimination.integer_derivative_coefficient_degree,
+      ``Elimination.integer_derivative_coefficient_symmetry,
+      ``Elimination.derivative_coeff_integer_sum,
+      ``Elimination.eval_polynomial_sum,
+      ``Elimination.derivative_eigen_of_witt_multiplicativity,
+      ``Elimination.witt_multiplicativity_of_derivative_eigen,
+      ``Elimination.mul_mem_span_of_generators,
+      ``Elimination.integer_derivative_sum_mem,
+      ``Elimination.eval_monomial_map_family,
+      ``Elimination.eval_zero_family_constantCoeff,
+      ``Elimination.polynomial_eq_of_witt_evaluations,
+      ``Elimination.coeff_dualCoefficientPolynomial,
+      ``Elimination.support_dualCoefficientPolynomial,
+      ``Elimination.eval_dualCoefficientPolynomial,
+      ``Elimination.mapFamily_algebraMap_self,
+      ``Elimination.exists_coefficient_polynomial,
+      ``Elimination.translate_dualCoefficientPolynomial,
+      ``Elimination.derivative_dualCoefficientPolynomial,
+      ``Elimination.operator_representation_convolution,
       ``Elimination.derivative_preserves_closed_support, ``Elimination.additionCarry_mem,
       ``Elimination.weighted_simplex_lower_bound, ``Elimination.weighted_simplex_upper_bound,
       ``Elimination.finite_weight_sublevel,
@@ -502,7 +525,7 @@ run_meta do
 """
 
 
-DECLARATION = re.compile(r"^(?:private )?(?:noncomputable )?(theorem|lemma|def|abbrev) ([\w.']+)")
+DECLARATION = re.compile(r"^(?:private )?(?:noncomputable )?(theorem|lemma|def|abbrev|structure) ([\w.']+)")
 SCOPE = re.compile(r"(?:(?:noncomputable|@\[expose\] public) )?(namespace|section|end)(?: ([\w.']+))?")
 
 
