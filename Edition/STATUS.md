@@ -37,10 +37,10 @@ A statement split across several projects needs every part. Follow a statement l
 | ErdosSzemeredi | project-03 | 2,092 / 3,736 | In progress |
 | [ExtendedRiemannHypothesis · B](../Guides/ERH.md) | project-zeros | 6 / 3,707 | In progress |
 | FourTermEquation · A | project-12 | 2,062 / 3,282 | In progress |
-| FueterPolyaConjecture · A | project-07 | 2,062 / 3,800 | In progress |
-| FueterPolyaConjecture · B | project-05 | 2,063 / 4,149 | In progress |
-| FueterPolyaExplicit | project-03 | 2,091 / 3,008 | In progress |
-| HeightConjecture | project-03 | 2,133 / 6,211 | In progress |
+| [FueterPolyaConjecture · A](../Guides/FueterPolyaConjecture.md) | project-07 | 2,062 / 3,800 | In progress |
+| [FueterPolyaConjecture · B](../Guides/FueterPolyaConjecture.md) | project-05 | 2,063 / 4,149 | In progress |
+| [FueterPolyaExplicit](../Guides/FueterPolyaExplicit.md) | project-03 | 2,091 / 3,008 | In progress |
+| [HeightConjecture](../Guides/HeightConjecture.md) | project-03 | 2,133 / 6,211 | In progress |
 | LangSilvermanConjecture | project-01 | 2,168 / 9,943 | In progress |
 | [MordellPlaneCurves](../Guides/MordellPlaneCurves.md) | project-11 | 2,510 / 2,696 | In progress |
 | PolynomialValues · A | project-07 | 2,062 / 3,800 | In progress |
@@ -51,7 +51,7 @@ A statement split across several projects needs every part. Follow a statement l
 | SerreUniformityQuestion · WD | project-07 | 2,092 / 3,480 | In progress |
 | ShafarevichVarieties · A | project-01 | 2,095 / 5,781 | In progress |
 | ShafarevichVarieties · B | project-01 | 2,097 / 7,391 | In progress |
-| SharpMordellConjecture | project-02 | 2,095 / 7,575 | In progress |
+| [SharpMordellConjecture](../Guides/SharpMordellConjecture.md) | project-02 | 2,095 / 7,575 | In progress |
 | [SkolemPositivity](../Guides/SkolemPositivity.md) | project-03 | 2,060 / 2,869 | In progress |
 | [SkolemProblem](../Guides/SkolemProblem.md) | project-03 | 2,091 / 3,109 | In progress |
 | [SzpiroConjecture · A](../Guides/SzpiroConjecture.md) | project-05 | 2,093 / 4,558 | In progress |

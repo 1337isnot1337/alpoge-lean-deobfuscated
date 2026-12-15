@@ -97,15 +97,15 @@ A statement can have multiple [proof entry points](data/targets.tsv). The table 
 | ErdosSzemeredi | [03](EntryPoints/project-03/ErdosSzemeredi.lean) | Open |
 | [ExtendedRiemannHypothesis](Guides/ERH.md) | [zeros · B](EntryPoints/project-zeros/ExtendedRiemannHypothesisB.lean) | Open |
 | FourTermEquation | [12 · A](EntryPoints/project-12/FourTermEquationA.lean) | Open |
-| FueterPolyaConjecture | [05 · B](EntryPoints/project-05/FueterPolyaConjectureB.lean), [07 · A](EntryPoints/project-07/FueterPolyaConjectureA.lean) | Open |
-| FueterPolyaExplicit | [03](EntryPoints/project-03/FueterPolyaExplicit.lean) | Open |
-| HeightConjecture | [03](EntryPoints/project-03/HeightConjecture.lean) | Open |
+| [FueterPolyaConjecture](Guides/FueterPolyaConjecture.md) | [05 · B](EntryPoints/project-05/FueterPolyaConjectureB.lean), [07 · A](EntryPoints/project-07/FueterPolyaConjectureA.lean) | Open |
+| [FueterPolyaExplicit](Guides/FueterPolyaExplicit.md) | [03](EntryPoints/project-03/FueterPolyaExplicit.lean) | Open |
+| [HeightConjecture](Guides/HeightConjecture.md) | [03](EntryPoints/project-03/HeightConjecture.lean) | Open |
 | LangSilvermanConjecture | [01](EntryPoints/project-01/LangSilvermanConjecture.lean) | Open |
 | [MordellPlaneCurves](Guides/MordellPlaneCurves.md) | [11](EntryPoints/project-11/MordellPlaneCurves.lean) | Open |
 | PolynomialValues | [07 · A](EntryPoints/project-07/PolynomialValuesA.lean), [07 · B](EntryPoints/project-07/PolynomialValuesB.lean) | Open |
 | SerreUniformityQuestion | [04 · WB](EntryPoints/project-04/SerreUniformityQuestionWB.lean), [06 · WA](EntryPoints/project-06/SerreUniformityQuestionWA.lean), [07 · WD](EntryPoints/project-07/SerreUniformityQuestionWD.lean), [08 · WC](EntryPoints/project-08/SerreUniformityQuestionWC.lean) | Open |
 | ShafarevichVarieties | [01 · A](EntryPoints/project-01/ShafarevichVarietiesA.lean), [01 · B](EntryPoints/project-01/ShafarevichVarietiesB.lean) | Open |
-| SharpMordellConjecture | [02](EntryPoints/project-02/SharpMordellConjecture.lean) | Open |
+| [SharpMordellConjecture](Guides/SharpMordellConjecture.md) | [02](EntryPoints/project-02/SharpMordellConjecture.lean) | Open |
 | [SkolemPositivity](Guides/SkolemPositivity.md) | [03](EntryPoints/project-03/SkolemPositivity.lean) | Open |
 | [SkolemProblem](Guides/SkolemProblem.md) | [03](EntryPoints/project-03/SkolemProblem.lean) | Open |
 | [SzpiroConjecture](Guides/SzpiroConjecture.md) | [05 · A](EntryPoints/project-05/SzpiroConjectureA.lean), [10 · B](EntryPoints/project-10/SzpiroConjectureB.lean) | Open |

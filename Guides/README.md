@@ -19,7 +19,11 @@ For source line numbers, use the original project named in the guide. [Look up a
 | `EffectiveMordellSharp` | [Effective Mordell Sharp and the four height estimates](EffectiveMordellSharp.md) |
 | `EffectiveRoth` | [Effective Roth through a lower bound for binary forms](EffectiveRoth.md) |
 | `EffectiveSubspace` | [Effective Subspace and the height of a hyperplane](EffectiveSubspace.md) |
+| `FueterPolyaConjecture` | [Fueter–Pólya over three domains](FueterPolyaConjecture.md) |
+| `FueterPolyaExplicit` | [Fueter–Pólya explicit injectivity over the rationals](FueterPolyaExplicit.md) |
+| `HeightConjecture` | [Stable height and the slope $g/2$](HeightConjecture.md) |
 | `MordellPlaneCurves` | [How genus enters the height bound for plane curves](MordellPlaneCurves.md) |
+| `SharpMordellConjecture` | [Sharp Mordell and the choice of ψ-height](SharpMordellConjecture.md) |
 | `SkolemPositivity` | [Skolem positivity and the sign of a residue class](SkolemPositivity.md) |
 | `SkolemProblem` | [Skolem’s problem and the first zero](SkolemProblem.md) |
 | `SzpiroConjecture` | [Szpiro’s conjecture over number fields and over the rationals](SzpiroConjecture.md) |
