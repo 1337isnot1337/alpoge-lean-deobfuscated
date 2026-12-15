@@ -18,11 +18,11 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**594 whole-file translations** · **537 checked translations** · 57 drafts remaining
+**597 whole-file translations** · **540 checked translations** · 57 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
-The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **538** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
+The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **541** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -204,6 +204,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M33011 | [Weight-bounded forms and null filtration chains](EffectiveSubspace/MultivariateSpecialization.lean) · [Checked](VERIFICATION.md#multivariate-specialization) |
 | P.M33124 | [Admissible parameters for the binary witness](EffectiveRoth/WitnessParameters.lean) · [Checked](VERIFICATION.md#effective-roth) |
 | P.M33131 | [Budget estimates](RationalAbc/Product/Budget.lean) · [Loss rate](RationalAbc/Terminal/Upper.lean) · [Slot depth](RationalAbc/Transfers/Centered.lean) · [Checked](VERIFICATION.md#products-and-powers) |
+| P.M33384 | [Combine opposite pairs](RationalAbc/LocalEstimate/FiltrationLevels.lean) · [Checked](VERIFICATION.md#integrated-levels-and-box-sums-of-opposite-pairs) |
 | P.M33397 | [Which tuples survive truncation?](RationalAbc/LocalEstimate/GridCoefficients.lean) · [Checked](VERIFICATION.md#polynomial-translation-in-a-finite-box) |
 | P.M34018 | [Limiting gain, selected directions and response estimates](RationalAbc/ScoreSelection.lean) · [Checked](VERIFICATION.md#the-normalized-score-and-the-selected-map) |
 | P.M34782 | [Controlling the correction in an ordered product](RationalAbc/LocalEstimate/RelativeProjectionFactors.lean) · [Checked](VERIFICATION.md#constructing-the-coefficient-projections) |
@@ -222,6 +223,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M37136 | [Bounding the weight of a box remainder](RationalAbc/Elimination/WeightedRemainder.lean) · [Checked](VERIFICATION.md#polynomial-elimination) |
 | P.M38082 | [Choosing a nonvanishing shear direction](EffectiveRoth/ShearChoice.lean) · [Checked](VERIFICATION.md#effective-roth) |
 | P.M38138 | [Weighted residue steps and the constraint envelope](RationalAbc/LocalEstimate/ResidueEvaluation.lean) · [Checked](VERIFICATION.md#from-residue-labels-to-constraint-words) |
+| P.M38440 | [Extend the closed-ray test to a product](RationalAbc/LocalEstimate/CellCancellation.lean) · [Checked](VERIFICATION.md#cancellation-on-measurable-cells) |
 | P.M38660 | [Inner and shifted Gaussian boxes](RationalAbc/LocalEstimate/Boxes.lean) · [Checked](VERIFICATION.md#standalone-local-estimates) |
 | P.M39043 | [Unit form product polynomials and elimination equations](EffectiveSubspace/SubspaceWittSetup.lean) · [Checked](VERIFICATION.md#effective-subspace) |
 | P.M39137 | [Closure under transformations](RationalAbc/LocalEstimate/LatticeFiltrations.lean) · [Checked](VERIFICATION.md#real-filtrations-of-a-valued-lattice) |
@@ -451,6 +453,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M79861 | [Assembling an operator polynomial](RationalAbc/LocalEstimate/TracePolynomials.lean) · [Checked](VERIFICATION.md#polynomial-actions-on-the-quotient) |
 | P.M79881 | [Frame scale, exponent and weight parameters](EffectiveSubspace/SubspaceWittSetup.lean) · [Checked](VERIFICATION.md#effective-subspace) |
 | P.M80258 | [The mixed moment and addition](RationalAbc/LocalEstimate/FiltrationMetric.lean) · [Checked](VERIFICATION.md#the-filtration-metric) |
+| P.M80717 | [Apply a finite operation to corresponding levels](RationalAbc/LocalEstimate/FiltrationLevels.lean) · [Checked](VERIFICATION.md#integrated-levels-and-box-sums-of-opposite-pairs) |
 | P.M80769 | [Cauchy–Binet formula and compound matrix laws](EffectiveSubspace/BranchB1Helpers.lean) · [Checked](VERIFICATION.md#compound-matrices-gaps-and-descent) |
 | P.M80787 | [Morphisms on generators](RationalAbc/LocalEstimate/GeometryLattices.lean) · [Checked](VERIFICATION.md#subspaces-and-lattice-valuations) |
 | P.M80790 | [Local orders and prescribed projective zeros](RationalAbc/LocalOrders.lean) · [Checked](VERIFICATION.md#the-two-interpolation-degrees-and-the-best-score) |

@@ -2026,6 +2026,23 @@ The [comparison](scripts/check_filtration_centering.py) pairs all nineteen theor
 | P.M88122 | [Centering a filtration](RationalAbc/LocalEstimate/FiltrationCentering.lean#L66). On a lattice of total value one, the first moment splits off as a scalar component of squared distance. The midpoint inequality applies the Hadamard bound before removing this component. |
 | P.M09622 | [Indicator pairings on a grid](RationalAbc/LocalEstimate/FiltrationCentering.lean#L122). Discretize to a bounded grid and use the right endpoint of each interval to evaluate its integral. The replay includes the range and grid predicates from P.M47483:13–16. |
 
+## Cancellation on measurable cells
+
+The `abc-cell-cancellation` replay checks all three theorem statements and the measurable-space definition in archive P.M38440. The application to the inverse image of a measurable set under a sum of coordinate pairs occurs in archive P.M73559:260–270.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M38440 | [Extend the closed-ray test to a product](RationalAbc/LocalEstimate/CellCancellation.lean#L58) — The auxiliary σ-algebra controls both the cell and its complement. Check the inverse images of the closed rays for each coordinate to obtain measurability for the product map. No countability assumption on the index set is needed. |
+
+## Integrated levels and box sums of opposite pairs
+
+The `abc-filtration-levels` replay checks the nine theorem types of archive P.M80717 and seven of archive P.M33384.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M80717 | [Apply a finite operation to corresponding levels](RationalAbc/LocalEstimate/FiltrationLevels.lean#L110) — Use monotonicity and the bound on decreases to pass left continuity, both limits at infinity and the weighted tail integrals. The earlier integrated distance bound uses total length one but this construction does not. |
+| P.M33384 | [Combine opposite pairs](RationalAbc/LocalEstimate/FiltrationLevels.lean#L171) — Require the first pair to cancel on the steps of both members of the second pair. A filtration with cancellation against each pair separately then has cancellation against their box sum. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2201,6 +2218,8 @@ python3 scripts/verification.py abc-filtration-cuts ARCHIVE_DIR
 python3 scripts/verification.py abc-spectral-cells ARCHIVE_DIR
 python3 scripts/verification.py abc-score-charts ARCHIVE_DIR
 python3 scripts/verification.py abc-filtration-centering ARCHIVE_DIR
+python3 scripts/verification.py abc-filtration-levels ARCHIVE_DIR
+python3 scripts/verification.py abc-cell-cancellation ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
