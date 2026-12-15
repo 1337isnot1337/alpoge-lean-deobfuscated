@@ -160,6 +160,22 @@ def check_reading_bindings(library):
         local = dict(source.aliases)
         return {word for word in names if local.get(word, library.inverse.get(word)) == code}
 
+    # P.M23717 assigns a field using a private lemma with the same
+    # archive spelling. Check both sides of the assignment in order.
+    for project, lemma, assignment in [
+        ("project-11", 166, 197),
+        ("project-zeros", 198, 229),
+        ("project-zilber-pink", 198, 229),
+    ]:
+        field = argument_names(project, "P.M30832", 70, b"w871252")
+        proof = argument_names(project, "P.M23717", lemma, b"w871252")
+        module = library.lookup(project, "P.M23717")
+        _, lines = library.reading_lines(module, assignment)
+        left, _, right = b" ".join(lines).partition(b":=")
+        check(len(field) == len(proof) == 1 and left.split()[:1] == list(field)
+              and proof <= set(edition.WORD.findall(right)),
+              f"{project} P.M23717:{assignment} should use the cofinite pairing field and its proof")
+
     # P.M41081 uses the same suffix for a lemma on lifts and a
     # permutation of the first coordinate of a uniform pair.
     for project, provider_line, uses in [
