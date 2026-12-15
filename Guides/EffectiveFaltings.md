@@ -85,11 +85,51 @@ Finally `P.M37256 111–129` pulls an infinite subgroup back through $f$, or use
 
 ## Why the Ackermann index is 17
 
-Define $J(G)(b)=G^{\circ (G^{\circ99}(b))}(b)$, where the superscript denotes repeated composition (`P.M51105 11`). In `P.M51912 87–95` and `P.M32890 153` the starting function $V$ is already $J^{\circ7}(B_0)$ for a specified base function $B_0$. The witness in the wrapper is $a=J^{\circ5}(V)$. The operator acts on functions, so its five iterations differ from evaluating $V$ five times on $b$.
+Define $J(G)(b)=G^{\circ (G^{\circ99}(b))}(b)$, where the superscript denotes
+repeated composition (`P.M51105 11`). The number of applications of $G$ is
+not fixed. It grows at the input, since $G^{\circ99}(b)$ counts them. The
+operator therefore acts on functions, and iterating it means composing $J$
+with itself. It does not mean applying the resulting function to $b$ five
+times. Each application of $J$ will cost one increment of the Ackermann
+index, and a single final collapse will cost one more.
 
-* `P.M77791 51–55` supplies computability of both the unary iterate and its two-variable version. The public theorem uses the first projection.
-* `P.M12325 44–49, 77–89` bounds $B_0$ by five iterates of $\operatorname{ack}(4,\cdot)$ and raises the index by one for each $J$. The $7+5$ applications give index $16$ at this stage.
-* `P.M12325 7–12` bounds five iterates of $\operatorname{ack}(16,\cdot)$ by $\operatorname{ack}(17,5+b)$. `P.M86270 9–14` proves the general bound with index $12+j$ and input $b+5$.
+The base function already has the fivefold form needed for that cost
+accounting. For the instantiated $B_0$ used in the source,
+$B_0(k)\le(\operatorname{ack}4)^{\circ5}(k)$ (`P.M12325 77–89`).
+
+One step of $J$ preserves this form. If $m\ge4$ and
+$G(b)\le(\operatorname{ack}m)^{\circ5}(b)$ for every $b$, then
+$J(G)(b)\le(\operatorname{ack}(m+1))^{\circ5}(b)$ (`P.M12325 20–21`).
+Induction on the number of steps of $J$ gives
+$J^{\circ i}(G)(b)\le(\operatorname{ack}(4+i))^{\circ5}(b)$ whenever the
+hypothesis holds at $m=4$ (`P.M12325 44–49`). Nothing in the induction
+changes the number five. Only the Ackermann index moves.
+
+The fivefold iterate collapses to one Ackermann value by a separate lemma.
+For every $m$, $n$ and $b$,
+$(\operatorname{ack}m)^{\circ n}(b)\le\operatorname{ack}(m+1)(n+b)$,
+by induction on $n$ (`P.M12325 7–12`). Applied once, at the end, with
+$n=5$, this raises the index by one and adds five to the argument. It is
+applied once, not after every step of $J$.
+
+Now count the steps of $J$. The starting function is
+$V=J^{\circ7}(B_0)$, in source notation $w235124$ applied to the same
+instantiated base and size functions (`P.M51912 92–95` and
+`P.M32890 153`). The final witness is $a=J^{\circ5}(V)$
+(`P.M74759 30–32`). Combining the iterates gives $J^{\circ12}(B_0)$, and
+the general bound in the source records the count in exactly this form:
+$J^{\circ j}(V)(b)\le\operatorname{ack}(12+j)(b+5)$ for every $j$
+(`P.M86270 9–14`). The $12$ is $4+7+1$: the base index $4$, the seven
+steps already inside $V$, and the one final collapse of the fivefold
+iterate. The argument shift $5$ is that same collapse, with $n=5$ in
+`P.M12325 7–12`.
+
+At $j=5$ this is $a(b)\le\operatorname{ack}17(b+5)$, which is the bound in
+the public statement. The intermediate value
+$V(g)\le\operatorname{ack}12(g+5)$, obtained from the same two lemmas at
+$i=7$, is `P.M12325 91–93`. Computability is separate from the size bound:
+`P.M77791 51–55` supplies computability of the unary iterate and of its
+two-variable version, and the public theorem uses the first projection.
 
 ## How a closed set acquires equations and laws
 
