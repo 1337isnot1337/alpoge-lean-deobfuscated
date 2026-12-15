@@ -1,7 +1,12 @@
 /- Reading edition
-Establishes precompleteness for finite algebras and powers of ideals, then shows finite
-separable extensions of Laurent series fields are again Laurent series fields preserving
-integral elements.
+Let k be algebraically closed and K a finite separable extension of k((X)). The integral
+closure B of k⟦X⟧ in K is a finite Dedekind algebra. Completeness along (X)B and lifting
+idempotents force that ideal to be a positive power of a maximal ideal M. This gives M-adic
+completeness, and the residue field is k.
+
+Evaluating power series at a uniformizer identifies k⟦X⟧ with B and preserves constants.
+Passing to fraction fields gives an isomorphism from K to k((X)) taking the integral
+elements exactly to the power series. It need not preserve the chosen parameter X.
 -/
 
 import Mathlib

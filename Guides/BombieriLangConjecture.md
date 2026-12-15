@@ -95,6 +95,12 @@ The original equations vanish on $Q$. After extending the embedding to $F$, the 
 
 `Statements.BombieriLangConjectureProvedB 33–46` converts the model records and combines these two distinct finiteness results.
 
+### Why the Picard fixed point depends analytically on its parameters
+
+In [the fixed point lemma](../Edition/P/Hyperbolicity/A/AnalyticPicardFixedPoints.lean#L24-L31), the parameters are the initial value $y$ and coefficients $c$, with $\lVert y\rVert<T$ and $\lVert c\rVert<\rho$. Write $P_{y,c}$ for the Picard operator on paths. The hypotheses put the fixed point $X(y,c)$ strictly inside the ball of radius $T+1$ and give uniqueness on the **closed** ball. Both facts matter.
+
+[Differentiate $x-P_{y,c}(x)$ in the path variable](../Edition/P/Hyperbolicity/A/AnalyticPicardFixedPoints.lean#L32-L53). At the fixed point the derivative is $I-A$, where the Lipschitz bound on the open ball gives $\lVert A\rVert\le 1/2$. Thus $I-A$ is invertible and the implicit function theorem supplies a local analytic branch of zeros. Since the original point is in the interior, continuity keeps the branch inside the ball for nearby parameters. [Uniqueness then identifies the branch with $X$](../Edition/P/Hyperbolicity/A/AnalyticPicardFixedPoints.lean#L54-L66).
+
 ### The maximum principle behind one input
 
 One of the analytic inputs assembled in

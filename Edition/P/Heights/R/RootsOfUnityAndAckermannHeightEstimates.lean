@@ -1,6 +1,11 @@
 /- Reading edition
-Proves uniqueness of nearby roots of unity when the exponent has absolute value one and
-combines logarithmic and Ackermann bounds into a final linear estimate.
+Let v be a nonarchimedean absolute value with v(n) = 1. Two nth roots of unity η and ζ with
+v(η − ζ) < 1 coincide. For u = η/ζ, the ultrametric inequality gives v(uⁱ − 1) < 1 for every
+i. Thus the sum 1 + u + ⋯ + uⁿ⁻¹ differs from n by an element of absolute value less than
+one and cannot vanish. Multiplying that sum by u − 1 gives uⁿ − 1 = 0, so u = 1.
+
+The remaining estimates bound a logarithm of a product and combine Ackermann function bounds
+into a linear height estimate.
 -/
 
 import Mathlib
