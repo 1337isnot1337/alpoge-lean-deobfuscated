@@ -142,6 +142,9 @@ run_cmd do
       ``Elimination.first_derivative_preserves_omitted_top_coordinate,
       ``Elimination.first_derivative_omitted_top_coordinate_zero,
       ``Elimination.exists_last_nonzero_iterate,
+      ``Elimination.first_derivative_level_power,
+      ``Elimination.eliminate_slot_partials,
+      ``Elimination.nonzero_level_zero_derivative,
       ``Elimination.weight_of_aeval_difference, ``Elimination.translated_variable_weight,
       ``Membership.digitWeight_eq,
       ``Elimination.grid_extension_of_vanishing_transport,
@@ -1298,8 +1301,29 @@ def omitted_coordinate_comparisons(directory):
         original(directory, "P.M82888", (47, 49)),
         at(51, 52, "first_derivative_preserves_omitted_top_coordinate (p := p) (y := y) hy v h"),
         at(61, 62, "first_derivative_omitted_top_coordinate_zero (p := p) (y := y) hy h"),
+        at(74, 75, "first_derivative_level_power (p := p) (K := K) l h0 i hi"),
         at(80, 81, "exists_last_nonzero_iterate (K := K) (T := T) hx hn"),
+        at(90, 93, "eliminate_slot_partials (p := p) (y := y) hy hQ hγ hs")
+            .replace("w652669", "RationalAbcReading.Certificates.derivativeIdeal"),
         "end w357961.w560388.w846893.w846084\nend",
+    ])
+
+
+def level_zero_derivative_comparisons(directory):
+    """Recreate the original nonzero-level-zero derivative predicate."""
+    source = original(directory, "P.M00775", (48, 50))
+    source = source.replace("w263877", "originalNonzeroLevelZeroDerivative")
+    source = source.replace("v129527", "WittCoordinatePolynomial")
+    source = source.replace("w158898", "constantDepth").replace("v973332", "WittCoordIdx")
+    source = re.sub(r"\bD\b", "wittDerivative", source)
+    return "\n".join([
+        "section",
+        "open MvPolynomial Finsupp RationalAbcReading.WeightedCount.Support",
+        "open RationalAbcReading.Auxiliary RationalAbcReading.Certificates RationalAbcReading.Elimination",
+        source,
+        "example : originalNonzeroLevelZeroDerivative = NonzeroLevelZeroDerivative := rfl",
+        "example : originalNonzeroLevelZeroDerivative := nonzero_level_zero_derivative",
+        "end",
     ])
 
 
@@ -1400,6 +1424,7 @@ def comparisons(directory):
                       elimination_comparisons(directory), uniform_comparisons(directory),
                       multislot_comparisons(directory),
                       omitted_coordinate_comparisons(directory),
+                      level_zero_derivative_comparisons(directory),
                       preliminary_comparisons(directory), fixed_comparisons(directory),
                       grid_transport_comparisons(directory),
                       terminal_comparisons(directory), product_weight_comparisons(directory),
