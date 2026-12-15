@@ -102,6 +102,26 @@ $$
 Frobenius gives the equality because $a+b=c$. The [nonvanishing](Edition/P/Abc/R/RadicalContradictionViaWittEvaluation.lean#L78-L89) uses exactly $p\nmid bc$.
 This contradicts step 3 and proves the strict lower bound on $\log R$.
 
+## How the grid argument bounds its error
+
+The [grid restriction argument](Edition/P/Auxiliary/G/GridExpansionToAsymptoticRestriction.lean#L93-L103) needs an error at most $e^{-Cn}$. Its [truncation step](Edition/P/Auxiliary/G/GridExpansionToAsymptoticRestriction.lean#L118-L126) applies the following estimate with $u,n\ge1$, $C\ge1$ and $N\ge400Cn$. Write $q=\lfloor N/100\rfloor$ and $A=q+1$. The [two error terms](Edition/P/Auxiliary/G/GridExpansionNumericalEstimates.lean#L14-L24) are
+
+$$
+2^{-A}+3^N\,2^{-1100uA}\,2^{8u(N-A)}.
+$$
+
+The first use of the block size is to control the second term. Since $N\le100A$ and $u\ge1$, the [exponent calculation](Edition/P/Auxiliary/G/GridExpansionNumericalEstimates.lean#L24-L41) gives $2N+8uN+A\le1100uA$. Replacing $3^N$ by $2^{2N}$ and $N-A$ by $N$ therefore bounds the second term by $2^{-A}$ as well.
+
+The second use is to [convert the sum to exponential decay](Edition/P/Auxiliary/G/GridExpansionNumericalEstimates.lean#L42-L48). The sum is at most $2^{-q}$. We have $q\ge4Cn-1\ge3Cn$, so $q\log 2\ge Cn$. This is where the factor $400$ in the hypothesis enters.
+
+## A separate scale estimate in the imported library
+
+The [large-scale lemma](Edition/P/ExplicitBounds/E/ExplicitLargeScaleThreshold.lean#L20-L34) is useful for reading the constants. It is imported with the proof. Its variable $J$ is local to the lemma and should be distinguished from the final cutoff for $c$ in section 1.
+
+Write $K$ for `combinedExponent M n` and $R$ for the remaining terms in `thresholdExponent M n`. The one hypothesis $J\ge3^{K^2+R}$ serves two purposes. Since $\log 3\ge1$, it gives $t=\log J\ge R$ for the required lower bounds, including $t\ge10^{30}$. It also gives $t\ge K^2$, which controls [every power $t^a$ with $a\le K$](Edition/P/ExplicitBounds/E/ExplicitLargeScaleThreshold.lean#L35-L57).
+
+Indeed, for $K>0$ put $x=t/K$. Then $x\ge K$, so $t=Kx\le x^2\le e^x$. Raising to the power $K$ gives $t^K\le e^t=J$. The [power lemma](Edition/P/ExplicitBounds/E/ExponentialPowerBounds.lean#L17-L31) handles $K=0$ separately, and $t\ge1$ lets the same bound cover smaller natural exponents.
+
 ## Source commentary
 
 [555tery](https://github.com/555tery) has contributed detailed notes on
