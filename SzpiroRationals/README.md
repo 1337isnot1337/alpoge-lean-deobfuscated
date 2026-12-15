@@ -227,7 +227,9 @@ conclusions under the comparison and a bound for the Tamagawa product (`w093067`
 prove the first one and do not use the Tamagawa bound, so the adaptation drops that hypothesis
 and the other two conclusions. Its hypotheses keep the order of the source. The comparison stays
 a hypothesis. Under `OggFormula`, `TateNormalFormExists` and `AdditiveDiscValuationBound`,
-`(conductorComparison_of_tateData hOgg hTate hAdd).1` provides it.
+`(conductorComparison_of_tateData hOgg hTate hAdd).1` provides it. An
+[example](ConductorBound.lean#L93-L99) at the end of the file states the bound under these three
+hypotheses and abc, with `conductor (W.baseChange ℚ)` in place of `N`.
 
 The first conclusion is the part of `w689739` that the published statement uses.
 `P.M04824`, lines 15–25, specializes all three conclusions through `w322033` (lines 9–10), which

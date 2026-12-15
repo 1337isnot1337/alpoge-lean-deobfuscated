@@ -88,4 +88,14 @@ theorem invariantBound_of_abc_of_conductor (hT : WeightedRadicalDividesConductor
   rw [← sizeRoot_pow_twelve hε5 hK]
   exact pow_le_pow_left₀ (sizeRoot_pos hK hpos).le (sizeRoot_mono hε hε5 hK hle) 12
 
+-- Not a source declaration. With the three local facts about Tate forms in place of the
+-- comparison, through the first component of `conductorComparison_of_tateData`.
+example (hOgg : OggFormula) (hTate : TateNormalFormExists) (hAdd : AdditiveDiscValuationBound)
+    (ε K : ℝ) (hε : 0 < ε) (hε5 : ε < 1 / 5) (hK : 1 ≤ K) (habc : NaturalInequalityAt ε K)
+    (W : WeierstrassCurve ℤ) (hΔ : W.Δ ≠ 0) (hW : IsGloballyMinimal W) :
+    ((max (max (|W.c₄| ^ 3) (W.c₆ ^ 2)) (1728 * |W.Δ|) : ℤ) : ℝ) ≤
+      sizeRoot ε K (conductor (W.baseChange ℚ)) ^ 12 :=
+  invariantBound_of_abc_of_conductor (conductorComparison_of_tateData hOgg hTate hAdd).1
+    ε K hε hε5 hK habc W hΔ hW _ rfl
+
 end SzpiroRationals
