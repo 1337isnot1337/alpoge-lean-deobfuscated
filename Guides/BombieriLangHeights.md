@@ -46,6 +46,55 @@ The divisorial test asks for a **single** tuple $u$ with $J(u)\ne0$ and $f/(x_b^
 2. Among admissible tuples choose one maximizing the multiplicative valuation of its determinant $J$. Every determinant occurring in the local expression, divided by $J$, belongs to $O$. A zero determinant gives zero. For a nonzero one the unit condition ensures it participated in the comparison.
 3. Divide each of the $m$ factors by $J$. The local coefficients and the resulting products lie in $O$ (`P.M06974 43–79`). `P.M67226 10–11` and `P.M25194 26–34` apply the construction to a family of one form.
 
+### Why the maximum determinant works
+
+Use the **multiplicative** valuation $v$ of $O$. We have $v(0)=0$,
+$x\in O$ exactly when $v(x)\le 1$, and $x$ is a unit in $O$ exactly
+when $v(x)=1$. Thus a nonzero determinant $J$ with the largest valuation
+is a useful denominator. Whenever $v(D)\le v(J)$ we get $D/J\in O$.
+
+**Where does the first candidate come from?** Before choosing a chart,
+`P.M98187 19–27` puts every argument $\mathcal C.u\,p\,a\,l\,i$ of every
+local expression into a finite list $u$ of length $t$. It also includes
+$x_i/x_b$ and $1+x_i/x_b$ for every pair $i,b$. The two parts of this
+list supply the two coverage hypotheses of `w674203`.
+
+Fix $O,b$ satisfying the divisorial test's hypotheses. The proof chooses
+one local expression $p$ over $b$ whose scalar $s$, evaluated on this
+chart, has $v(s)=1$ (`P.M06974 16–19`). A candidate selects $n$ entries
+of $u$ using $I:\mathrm{Fin}\,n\to\mathrm{Fin}\,t$, where $n$ is `P.n`.
+Its determinant must be nonzero. If some boundary equation $g_j$
+evaluates to a unit, every selected entry must also be a unit.
+The initial tuple $I_0$ meets the stronger condition that every entry
+is a unit regardless of $g_j$. For each position $l$, a switch $e_l$
+chooses between $x_{S_l}/x_b$ and $1+x_{S_l}/x_b$. Both are available
+in the list (`P.M06974 20–38`).
+
+**Why does one denominator work for the whole family?** The admissible
+tuples form a finite nonempty set. Choose a tuple $I$ whose determinant
+$J$ maximizes $v(J)$ (`P.M06974 39–43`). Consider any determinant
+$D_{a,l}$ in the chosen expression $p$. If it vanishes, it cannot compete
+in the maximum, but its quotient by $J$ is zero. Otherwise the first
+part of the list supplies a tuple $I'$ with this determinant. When a
+boundary equation is a unit, `w584784` uses $v(s)=1$ to show that its
+entries are units. Now $I'$ is admissible, so $v(D_{a,l})\le v(J)$
+and $D_{a,l}/J\in O$ (`P.M06974 49–63`).
+
+The identity `𝒞.expand` has a factor $s$ on the left. Since $v(s)=1$,
+we can cancel it (`P.M06974 44–47, 64–68`). Each product has $m$
+factors, so dividing by $J^m$ gives one copy of $J$ under each factor.
+
+$$
+\frac{f_i}{x_b^k J^m}
+= s^{-1} \sum_a c_{i,a}\prod_{l=1}^m \frac{D_{a,l}}{J}.
+$$
+
+The evaluated coefficients $c_{i,a}$ belong to $O$ by `w492101`, and
+$s^{-1}$ is a unit (`P.M06974 69–79`). Only the coefficients depend
+on $i$ on the right, so the same tuple works for every form.
+`P.M67226 10–11` packages the result and `P.M25194 26–34` recovers
+a single form by setting $N=1$ and taking component $0$.
+
 ### Why the point height can be isolated
 
 `P.M54371 33–57` chooses integer polynomials $p_i$ representing the $f_i$ up to a common multiplier. Write $X=h_F(y)/d$, $Y=h_F((p_i(y))_i)/d$, $t=N_B(y)/d$ and $A=G_0(2g)$ for the intermediate bound function. Outside an exceptional relation the comparison gives $X\le A(1+Y)$.

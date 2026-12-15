@@ -16,7 +16,7 @@ Some statements have several parts. We count a statement only when **every part*
 
 ![Renamed proof library compiled with Lean](.github/edition-progress.svg)
 
-**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 670 whole-file translations · [627 checked translations](VERIFICATION.md) · 43 drafts remaining
+**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 673 whole-file translations · [630 checked translations](VERIFICATION.md) · 43 drafts remaining
 
 ![Checked teaching translations](.github/teaching-progress.svg)
 
