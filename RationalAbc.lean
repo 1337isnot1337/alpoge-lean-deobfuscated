@@ -20,6 +20,7 @@ import RationalAbc.Elimination.ProductWeights
 import RationalAbc.Elimination.EliminateVariable
 import RationalAbc.Elimination.IdealPowerReduction
 import RationalAbc.Elimination.IdealPowerDescent
+import RationalAbc.Elimination.WeightedSimplexCount
 import RationalAbc.UniformTransfer
 
 /-!

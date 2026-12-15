@@ -29,6 +29,8 @@ run_cmd do
       ``Elimination.monic_relation_of_filtration,
       ``Elimination.eliminate_variable_from_pair, ``Elimination.reduce_ideal_powers,
       ``Elimination.descend_from_ideal_power, ``Elimination.ideal_power_descent,
+      ``Elimination.weighted_simplex_lower_bound, ``Elimination.weighted_simplex_upper_bound,
+      ``Elimination.finite_weight_sublevel,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
@@ -219,6 +221,16 @@ def elimination_comparisons(directory):
         original(directory, "P.M90124", (3, 8), (10, 12), (14, 34), (36, 40), (78, 87), (89, 90), (92, 95), (99, 100), (102, 102)),
         original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
+        # Compare original theorem headers, not the archived proof bodies.
+        "section",
+        original(directory, "P.M19582", (13, 13)),
+        original(directory, "P.M19582", (15, 15)).replace("theorem w453686", "example").strip()
+            + " RationalAbcReading.Elimination.finite_weight_sublevel hw T",
+        original(directory, "P.M19582", (18, 20)).replace("theorem w574760", "example").strip().removesuffix("by")
+            + " RationalAbcReading.Elimination.weighted_simplex_lower_bound hw hT",
+        original(directory, "P.M19582", (26, 28)).replace("theorem v708517", "example").strip().removesuffix("by")
+            + " RationalAbcReading.Elimination.weighted_simplex_upper_bound hw hT",
+        "end",
         """
 section
 open w439130.w846084 RationalAbcReading.Elimination
