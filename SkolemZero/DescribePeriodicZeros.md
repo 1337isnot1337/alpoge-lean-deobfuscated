@@ -49,3 +49,5 @@ compares the shared statement value, the seven theorem types, and the two
 definition types and values. It rejects nonstandard axioms and any
 transitive dependency on a declaration from the
 [original proof module](../Edition/P/Roth/C/ComputablePeriodicRecurrenceZeros.lean).
+
+The [pinned Lean 4.34.1 replay](https://github.com/aadrianvv/alpoge-lean-deobfuscated/actions/runs/49506411685) passed exact comparisons, standard axioms only, and the proof dependency audit.
