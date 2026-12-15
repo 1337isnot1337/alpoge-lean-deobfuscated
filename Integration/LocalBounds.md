@@ -75,6 +75,10 @@ the coordinate shifts. There are b coordinates. Put h = ⌈N⌉. For a set I
 of already shifted coordinates, let H be the grid box with weight intervals
 [Δ + 3, 2Δ + 3), translated by h in the coordinates of I. Take β outside I.
 
+The [assembly](LocalEstimate.lean) supplies the scale and lift-length
+bounds for the one-coordinate argument. The product estimate uses the
+scale and Gaussian box bounds together with the one-coordinate result.
+
 ### One fresh coordinate
 
 [CoordinateKernel](CoordinateKernel.lean) follows P.M28370. Write g for
@@ -124,7 +128,7 @@ same estimate applies. Adding the b losses gives
 b · (3v · exp(−(a − 1)²/4) + 1/σ + 1/(2σ)) ≤ v/2 + 3b/(2σ).
 ```
 
-The scale hypothesis gives 6b ≤ exp((a − 1)²/4), and v is at least
+The size hypothesis `S.sizes.tail.2` gives 6b ≤ exp((a − 1)²/4), and v is at least
 twice the required main term. Subtracting the loss gives
 `massLowerBound dep n a e − 3b/(2σ)` as a lower bound on the length
 outside the product kernel, as required in P.M57609 lines 69–70.
