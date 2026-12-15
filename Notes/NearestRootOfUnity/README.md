@@ -82,8 +82,8 @@ The proof with a valuation also avoids a separate case. The source counts
 exponents, so it treats $x^n=1$ first, where the exponent of $x^n-1$
 is infinite. Here that value is simply 0.
 
-The source goes on to [count the solutions of $x^n=1$ modulo $\mathfrak p^k$](../../Edition/P/Analytic/N/NthRootsModuloPrimePowerCount.lean#L20-L24).
-That count is not part of this note.
+The source goes on to [bound the number of solutions of $x^n=1$ modulo $\mathfrak p^k$](../../Edition/P/Analytic/N/NthRootsModuloPrimePowerCount.lean#L20-L24).
+That bound is not part of this note.
 
 ## Source and replay
 
