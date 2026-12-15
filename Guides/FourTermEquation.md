@@ -103,6 +103,42 @@ Two costs remain.
 The inequality $d+A(28)d+A(d+28)\le A(d+29)$ in `P.M08018 29–38` pays for both.
 `P.M08018 232–270` joins the nonzero case to the four possible positions of a zero.
 
+### Why a term distinct from the other two always exists
+
+The choice of $t$ above is not made by searching among the three terms.
+`v918387` in `P.M08018 213–217` takes three indices $p,q,r$ covering every
+nonzero coordinate of $x$, with the three terms $c_px_p^N$, $c_qx_q^N$ and
+$c_rx_r^N$ all nonzero and summing to zero. It then tries the terms in a
+fixed order. The last line, `P.M08018 228`, splits the first term $p$ when
+it differs from both of the others, which is exactly the pair
+`hab` and `hae` required by `v537254` at `P.M08018 150–156`.
+
+If the first two terms are equal, the proof splits the third term instead.
+The application at `P.M08018 219` passes the indices in the order $r,p,q$,
+so $r$ becomes the term to be split and $p$ and $q$ become the other two.
+Distinctness is proved, not assumed. If the $r$ term equalled the $p$ term,
+then $(hs+hpq-h)/3$ would give the $p$ term equal to zero, contradicting
+`hp` (`P.M08018 221`). If it equalled the $q$ term, then
+$(hs+2hpq-h)/3$ would give the same contradiction (`P.M08018 222`).
+Here $hs$ is the three-term sum, $hpq$ is the assumed equality of the
+$p$ and $q$ terms, and $h$ is the supposed equality involving $r$.
+Each combination isolates three copies of the $p$ term and divides by $3$,
+so three equal nonzero terms cannot sum to zero. The second equality case
+keeps the same shape: if the $p$ term equals the $r$ term, the proof
+splits $q$ instead, with the two contradictions at `P.M08018 226–227`.
+
+With a term $t$ distinct from the other two $u$ and $v$, the replacement
+$(2t,-t,u,v)$ is checked by `w814917` at `P.M08018 122–124`. Its proof has
+three components. The sum is zero by `linear_combination hs`
+(`P.M08018 126`). Every entry is nonzero by `fin_cases` and the three
+nonvanishing hypotheses (`P.M08018 127`). The six pair sums are nonzero:
+$2t+(-t)=t$, $2t+u=t-v$, $2t+v=t-u$, $-t+u=-(t-u)$, $-t+v=-(t-v)$ and
+$u+v=-t$, after using $t+u+v=0$ to rewrite each sum. The six cases are
+closed in `P.M08018 128–136` by the nonvanishing of $t$ and the two
+distinctness hypotheses. `v537254` then rewrites the substituted terms as
+$![2*(c_ax_a^N),-(c_ax_a^N),c_bx_b^N,c_ex_e^N]$ and applies `w814917`
+(`P.M08018 159–164`), so the four-term bound applies to the new tuple.
+
 ## Reading the source
 
 References give module names and inclusive lines in the Alpöge–Anonymous–Claude
