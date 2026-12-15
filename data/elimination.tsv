@@ -203,3 +203,9 @@ project-11	P.M21505	79	w357961.w560388.w846893.w769929.w026292	theorem	RationalA
 project-11	P.M62496	27	w357961.w560388.w846893.val	def	RationalAbcReading.Elimination.operatorValue	RationalAbc/Elimination/WittRepresentationConvolution.lean	204
 project-11	P.M62496	30	w357961.w560388.w846893.w710721	structure	RationalAbcReading.Elimination.WittOperatorRepresentation	RationalAbc/Elimination/WittRepresentationConvolution.lean	209
 project-11	P.M62496	37	w357961.w560388.w846893.w189907	def	RationalAbcReading.Elimination.operatorDegreeSpan	RationalAbc/Elimination/WittRepresentationConvolution.lean	323
+project-11	P.M00775	91	w439130.w846084.w280465	def	RationalAbcReading.Elimination.MultislotCriterionReduction	RationalAbc/Elimination/MultislotCriterion.lean	26
+project-11	P.M58460	9	w439130.w846084.w923489	theorem	RationalAbcReading.Elimination.embed_injective	RationalAbc/Elimination/MultislotCriterion.lean	30
+project-11	P.M58460	17	w439130.w846084.w569072	theorem	RationalAbcReading.Elimination.slotDegree_embed	RationalAbc/Elimination/MultislotCriterion.lean	39
+project-11	P.M58460	33	w439130.w846084.w456614	theorem	RationalAbcReading.Elimination.slotDegree_off	RationalAbc/Elimination/MultislotCriterion.lean	56
+project-11	P.M58460	38	w439130.w846084.w792439	theorem	RationalAbcReading.Elimination.unit_weight_sum	RationalAbc/Elimination/MultislotCriterion.lean	62
+project-11	P.M58460	43	w439130.w846084.w614769	theorem	RationalAbcReading.Elimination.multislot_zero_criterion_of_one_slot	RationalAbc/Elimination/MultislotCriterion.lean	68

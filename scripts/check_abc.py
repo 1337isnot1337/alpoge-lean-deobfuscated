@@ -44,6 +44,7 @@ run_cmd do
       ``Elimination.WittMultiplicativePolynomial.coeff_frobenius_shift,
       ``Elimination.WittMultiplicativePolynomial.coeff_top_frobenius_zero,
       ``Elimination.one_slot_zero_criterion_of_reduction, ``Elimination.one_slot_zero_criterion,
+      ``Elimination.multislot_zero_criterion_of_one_slot, ``Elimination.multislot_zero_criterion,
       ``Elimination.translate_derivative, ``Membership.indexWeight_mono,
       ``Certificates.weight_of_derivative_term, ``Elimination.derivative_vanishingAt,
       ``Elimination.derivative_pow_mem_slot_span,
@@ -303,7 +304,7 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 8), (10, 12), (14, 34), (36, 40), (42, 46), (78, 87), (89, 90), (92, 95), (99, 100), (102, 102)),
-        original(directory, "P.M00775", (6, 10), (15, 20), (22, 26), (34, 41), (43, 46), (58, 62), (64, 68), (70, 81), (86, 86), (90, 90), (108, 108)),
+        original(directory, "P.M00775", (6, 10), (15, 20), (22, 26), (34, 41), (43, 46), (58, 62), (64, 68), (70, 81), (86, 86), (90, 91), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
         "namespace w357961.w560388.w846893\nopen MvPolynomial",
         original(directory, "P.M44118", (12, 12)),
@@ -375,6 +376,9 @@ example : w470843 = LevelZeroReduction := rfl
 example : w180373 = OneSlotCriterionReduction := rfl
 example : w180373 := one_slot_zero_criterion_of_reduction
 example (reduce : w470843) : w756646 1 := one_slot_zero_criterion reduce
+example : w280465 = MultislotCriterionReduction := rfl
+example : w280465 := multislot_zero_criterion_of_one_slot
+example (reduce : w470843) (d : ℕ) : w756646 d := multislot_zero_criterion reduce d
 section
 open w357961.w560388.w846893
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [CommRing K]
