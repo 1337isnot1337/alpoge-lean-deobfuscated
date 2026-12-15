@@ -14,7 +14,7 @@
 
 Some statements have several parts. We count a statement only when **every part** builds, matches the published type and passes the axiom check. [See the results by statement](EntryPoints/README.md#results).
 
-**Lean builds** · [16,281 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (36.89%). [See each proof](Edition/STATUS.md#proofs)
+**Lean builds** · [16,280 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (36.89%). [See each proof](Edition/STATUS.md#proofs)
 
 ![Renamed proof library compiled with Lean](.github/edition-progress.svg)
 
