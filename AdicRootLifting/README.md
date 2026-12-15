@@ -48,3 +48,5 @@ lake env sh -ec '
 
 Only the checker imports the Edition. Neither command builds the
 published height statement.
+
+The [pinned Lean 4.34.1 replay](https://github.com/aadrianvv/alpoge-lean-deobfuscated/actions/runs/49508952038) passed the exact type, standard axioms, both proof-isolation guards and the Newton/completeness milestones.
