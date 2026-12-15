@@ -660,6 +660,309 @@ See the [reading factorization and relation proof](../Edition/P/UniformPoints/E/
 
 The preparatory theorem [P.M19827 363–514](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L363-L514), original and reading `pre`, supplies the data used by P.M41029 before applying the trace-height result. Retain the notation of the preceding two sections and put $k_0=\overline{\mathbb Q}$. The parameter tuple comes from a finite generating tuple $e$ of $\Omega/k_0$, and $F$ is an algebraic closure of $\Omega$ inside the algebraically closed ambient field $K$. These fields are chosen in [P.M19827 520–529](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L520-L529), original `v929462`; $\Omega$ is countable because it is finitely generated over the countable field $k_0$. The input to `pre` includes the size-$s$ bounded-defect condition on the parameter tuple, $|\iota|+N\le s$, the size-$s$ equations $T$, the exact generic-point test over $K$ for the fibre tuple $\xi$ in an extension $L/K$, and the bounded ratio presentation of size $c$ with a nonzero denominator and a nontrivial general-type ratio field. The budgets $B,g,G$ satisfy the three inequalities displayed in the preceding section.
 
+#### The field model, its evaluation kernels and scalar descent
+
+The following details expand the field-theoretic part of `pre` without repeating
+the trace-height and coefficient-presentation estimates. Write $k_0=\overline{\mathbb Q}$.
+The field symbols in each auxiliary lemma are local to that lemma.
+
+**Evaluation in a field tower.** The first identities in
+[P.M19827 19–27](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L19-L27)
+(`w468006`, `w441663`, `ev`; [reading lines 24–32](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L24-L32))
+are used both for constructing the model and for comparing the prime ideals.
+For a $k$-embedding $j:L\to E$ and a polynomial $Q$ over $k$,
+
+$
+Q(j\circ x)=j(Q(x)).
+$
+
+This follows from compatibility of polynomial evaluation with composition of
+algebra homomorphisms. Since the field homomorphism is injective,
+$I_k(j\circ x)=I_k(x)$, as an equality of ideals, not just equality on bounded tests.
+
+For $k\subseteq\Omega\subseteq E$, the parameter tuple $e$ is in $\Omega$ and
+the point tuple $x$ is in $E$. The map defining $Q_e$ sends $X_i$ in the
+parameter block to the constant $e_i$, and $Y_l$ in the point block to $Y_l$.
+Its composition with evaluation at $x$ is a $k$-algebra homomorphism.
+The evaluation homomorphism at the combined tuple agrees with that composition
+on every variable in either summand of the disjoint index set. The source uses
+extensionality on those generators to conclude $Q_e(x)=Q(e,x)$ for every $Q$.
+
+**From closed-field points to arbitrary extension-valued solutions.**
+[P.M19827 28–33](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L28-L33)
+(`w844245`; [reading `aeval_zero_of_vanishing_over_closed`](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L33-L38))
+takes an algebraically closed extension $K/\Omega$, a finite variable set,
+and a set $T$ of polynomials over $\Omega$.
+If $P$ vanishes at all $K$-valued common zeros of $T$, the vanishing-ideal
+identity gives $P\in\sqrt{(T)}$. The zero loci of $T$ and of its generated
+ideal agree because evaluating a polynomial is a ring homomorphism.
+For any field extension $E/\Omega$ and common zero $y$ in $E$,
+
+$
+(T)\subseteq I_\Omega(y),\qquad
+\sqrt{(T)}\subseteq I_\Omega(y).
+$
+
+The second inclusion uses primeness of the evaluation kernel. Consequently
+$P(y)=0$. Neither algebraic closedness of $E$ nor finite generation of $T$
+is required. In `pre` this is the implication used to transfer the
+$K$-point genericity test to arbitrary extension-valued tuples.
+
+**Nonzero denominators.**
+[P.M19827 34–39](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L34-L39)
+(`w348245`; [reading `rescaleUnit`](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L39-L44))
+starts with the fraction representation $a=p(x)/q(x)$ given by membership in
+the generated intermediate field. If $q(x)=0$, division in the field as
+formalized in Lean gives $a=0$; the proof replaces the numerator and denominator
+by $0$ and $1$. Otherwise multiplication by the nonzero $q(x)$ gives
+$p(x)=q(x)a$. This is why the resulting representation always has a nonzero
+denominator, even before it is used in a finite product of denominators.
+
+**Constructing the two fields rather than postulating them.**
+[P.M19827 185–194](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L185-L194)
+(`w763651`; [reading `exists_generated_field_tower_lift`](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L190-L199))
+chooses the intermediate fields $R=\Omega(\xi)$ and $M=F(\xi)$ inside $L$.
+The restriction of scalars of $M$ to $\Omega$ contains every $\xi_l$ and thus
+contains $R$. The map $j:R\to M$ is the inclusion with codomain restricted to
+$M$, and $v:M\to L$ is its underlying field inclusion. The model coordinate
+$\rho_l$ is $\xi_l$ equipped with its membership proof in $R$.
+The $k$-algebra structures are compositions through $\Omega$; the two
+scalar-tower identities are verified on scalars. To show generation of the
+whole field, the proof uses `w887455` in
+[P.M57778 21–22](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M57778.lean#L21-L22)
+([reading `adjoin_eq_top_of_le`](../Edition/P/AdditionalResults/G/GeneralTypeDescentAndProducts.lean#L27-L28)).
+This lemma lifts the inclusion of an intermediate field in the field generated
+by the underlying values of its proposed generators to an inclusion inside
+that intermediate field. Here the underlying values of both tuples are
+exactly the original $\xi_l$. It proves the required identities
+
+$
+\Omega(\rho)=R,\qquad F(j\circ\rho)=M,\qquad v(j(\rho_l))=\xi_l.
+$
+
+The first two statements are generation identities in two different ambient
+fields; the last is an equality in $L$.
+
+**The monomial bridge used in the general-type descent.**
+[P.M84306 45–63](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84306.lean#L45-L63)
+(`w287700`, `w938328`, `w535553`, `w209985`, `w560915`;
+[reading lines 51–69](../Edition/P/UniformPoints/G/GenericPointAndTensorSpecialization.lean#L51-L69))
+defines polynomial independence of a finite coefficient family $(c_n)$
+relative to a tuple $x$ by the implication
+
+$
+\sum_n Q_n(x)c_n=0\quad\Longrightarrow\quad Q_n=0\text{ for every }n.
+$
+
+On the vector space of polynomial families $(Q_n)$ use the linear map
+$\Phi(Q)=\sum_n Q_n(x)c_n$. Its basis is the product-indexed family with one
+monomial in one component and zero in the other components. On the basis
+indexed by $(n,m)$ its image is $x^m c_n$. The implication in the definition
+is equivalent to injectivity of $\Phi$, hence to linear independence of the
+image of this basis. This establishes the equivalence `w938328`.
+
+If $x$ is algebraically independent and $(c_n)$ is linearly independent over
+$k(x)$, each coefficient $Q_n(x)$ of a zero sum is zero by field-linear
+independence. Algebraic independence gives $Q_n=0$, proving `w535553`.
+Conversely `w209985` first proves independence over the generated subalgebra
+$k[x]$: write each coefficient as a polynomial evaluation and use polynomial
+independence. The fraction-field independence lemma then extends independence
+to $k(x)$. No extra algebraic independence hypothesis is imposed in this
+reverse implication. Finally with the singleton coefficient family $c=1$,
+polynomial independence is precisely algebraic independence of $x$ (`w560915`).
+In P.M19827 225–228 the proof uses `w560915` and `w938328` to pass from
+algebraic independence to linear independence of the monomials over $F$.
+It transfers the latter to $K$ via `v341924` and applies the two equivalences
+in reverse.
+
+#### Why the generic-point test permits descent of the coefficient field
+
+These are the two field properties needed by the preparation theorem `pre`.
+The original is project-04 [P.M19827 196–230](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L196-L230) (`toF`, `w177561`, `v341924`, `w877883`) and [232–251](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L232-L251) (`w281695`). Compare the [reading proof](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L201-L256).
+
+Write $I_\Omega(x)$ for the evaluation kernel over $\Omega$. The finite coordinate tuple $\xi$ lies in an extension $L$ of $K$, with $\Omega\subseteq F\subseteq K\subseteq L$ and $F$ algebraically closed. The hypothesis `hK` (line 200) says that every polynomial over $K$ vanishing at $\xi$ vanishes at each $x\in K^\nu$ satisfying $I_\Omega(\xi)\subseteq I_\Omega(x)$. This is an implication about relations, not an assertion that every such $x$ has the full kernel of $\xi$.
+
+**Return from the closed field to the generic tuple (`toF`, lines 196–198).** Map the ideal $I_\Omega(\xi)$ into $F[X_i:i\in\nu]$ by mapping its coefficients. The tuple $\xi$ satisfies every polynomial in the resulting image set. If a polynomial $P$ over $F$ vanishes at every $F$-valued solution of this set, the earlier vanishing lemma `w844245` implies $P(\xi)=0$. This uses algebraic closedness of $F$, not of $L$. In particular the test applies to a polynomial with arbitrary coefficients in $F$, even though the solution set is defined by relations over $\Omega$.
+
+**Apply a linear functional to coefficients (`w177561`, lines 202–209).** Suppose $m_a$ are polynomials over $F$, $c_a\in K$, and for a finite index set $S$,
+
+$
+\sum_{a\in S}c_a m_a(\xi)=0.
+$
+
+For each admissible $x\in F^\nu$, its image in $K^\nu$ still satisfies the kernel inclusion, since the embedding preserves evaluations. The hypothesis `hK` therefore gives $\sum_a c_a m_a(x)=0$ in $K$. Now let $\phi:K\to F$ be any $F$-linear map. Applying it to this identity gives
+
+$
+\sum_{a\in S}\phi(c_a)m_a(x)=0.
+$
+
+Apply `toF` to the polynomial with coefficients $\phi(c_a)$ to obtain the same identity at $\xi$. The linear map is applied to a relation evaluated at an $F$-valued solution, not directly to elements of $L$; no multiplicativity of $\phi$ is assumed.
+
+**Clear denominators before extending linear independence (`v341924`, lines 210–220).** Let $(\psi_a)$ be an $F$-linearly independent family in $F(\xi)$. Choose polynomials $p_a,q_a$ over $F$ with $q_a(\xi)\ne0$ and $p_a(\xi)=q_a(\xi)\psi_a$. For a finite relation $\sum_{a\in S}c_a\psi_a=0$ over $K$, put
+
+$
+D=\prod_{b\in S}q_b(\xi),\qquad
+m_a=p_a\prod_{b\in S\setminus\{a\}}q_b.
+$
+
+Then $D\ne0$ and $m_a(\xi)=D\psi_a$ for $a\in S$. Apply `w177561` to the relation $\sum_a c_a m_a(\xi)=0$. Cancellation of $D$ yields $\sum_a\phi(c_a)\psi_a=0$. Independence over $F$ implies $\phi(c_a)=0$ for all $a\in S$. Since this holds for every $F$-linear functional on $K$, the dual-separation lemma implies $c_a=0$. This proves independence over $K$ without assuming $K/F$ is finite.
+
+**Match the transcendence degrees (`w877883`, lines 221–230).** Assume $F$ has characteristic zero. Let $J:E\hookrightarrow L$ be the given $F$-embedding of the finitely generated extension $E/F$, with image in $F(\xi)$. Corestrict $J$ to $E'=K(J(E))$ and call this map $j$. By construction $K(j(E))=E'$. Choose a transcendence basis $z$ of $E/F$. The monomials in $J(z)$ are linearly independent over $F$ and belong to $F(\xi)$; the preceding lemma makes them linearly independent over $K$. Hence $j(z)$ is algebraically independent over $K$. The earlier algebraicity lemma `w897264.v784864`, applied to $j$, $z$ and the generation property, gives algebraicity of $E'$ over $K(j(z))$. Thus $j(z)$ is a transcendence basis and
+
+$
+\operatorname{trdeg}_K E'=\operatorname{trdeg}_F E.
+$
+
+The proof invokes the supplied `GeneralTypeDescends` input with this equality and the generation property. This transfers general type of $E'/K$ to $E/F$; it does not establish general-type descent independently of that input.
+
+**Relative algebraic closedness over the smaller field (`w281695`, lines 232–251).** Here characteristic zero is required for $\Omega$, and $F/\Omega$ is algebraic as well as algebraically closed. An element $a\in\Omega(\xi)$ algebraic over $\Omega$ is represented by $c\in F$: its minimal polynomial over $F$ is irreducible and of degree one. Choose $p,q$ over $\Omega$ with $p(\xi)=q(\xi)c$ and $q(\xi)\ne0$. Map the polynomial $p-cq$ to $K$ and apply `hK`. Injectivity of $F\hookrightarrow K$ gives
+
+$
+p(x)=q(x)c\quad\text{for every }x\in F^\nu\text{ with }I_\Omega(\xi)\subseteq I_\Omega(x).
+$
+
+There is at least one such $x$ with $q(x)\ne0$: otherwise `toF` applied to the coefficient-mapped polynomial $q$ would imply $q(\xi)=0$. For each $\Omega$-automorphism $\sigma$ of $F$, the tuple $\sigma(x)$ satisfies the same kernel inclusion. Since $p,q$ have coefficients over $\Omega$, their evaluations commute with $\sigma$, giving both
+
+$
+p(\sigma(x))=q(\sigma(x))c,\qquad
+p(\sigma(x))=q(\sigma(x))\sigma(c).
+$
+
+The denominator remains nonzero, so $\sigma(c)=c$. The algebraic closure $F/\Omega$ in characteristic zero is Galois; the fixed-field lemma `InfiniteGalois.mem_bot_iff_fixed` implies $c$ comes from $\Omega$. This proves that $\Omega$ is relatively algebraically closed in $\Omega(\xi)$.
+
+#### How the bounded equations control the model
+
+The following details explain the bounded-coordinate step of `pre`. Use $k_0=\overline{\mathbb Q}$ and retain the model
+fields and embeddings of `pre`. The size predicates here are the predicates of
+the released proof, rather than logarithmic heights or bounds on extension degrees.
+
+**Transporting a size certificate (P.M19827 259–261, `w064912`).**
+[Original](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L259-L261);
+[reading `size_at_most_map_iff`](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L264-L266).
+For a field homomorphism $j:R\to L$, the predicate
+$S_g(z,a)$ (`BoundedAlgebraicPresentation z g a`) holds if and only if
+$S_g(j\circ z,j(a))$ holds. Its integer-polynomial witness is the same in
+both directions. The cardinality condition, nonzero polynomial condition and
+size condition are unchanged. With the `none` coordinate denoting $a$, the
+identity of evaluations is
+
+$
+H(j(a),j(z))=j(H(a,z)).
+$
+
+The coefficient map is the integer algebra map induced by $j$; injectivity of
+$j$ gives the reverse implication for vanishing. No algebraic independence of
+$z$ is required for this lemma.
+
+**Why the joint ideal is a minimal prime (P.M19827 262–284, `w750059`).**
+[Original](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L262-L284);
+[reading `bounded_generators_of_defect_ideal_equations`](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L267-L289).
+Take $e:\iota\to\Omega$ generating $\Omega/k_0$ and $\rho:\nu\to R$.
+Let $g\ge1$, $|\iota|+|\nu|\le g$; the parameter kernel $I_{k_0}(e)$
+satisfies `KernelConsequences g`. The family $T$ consists of polynomials in the
+joint variables satisfying `productCoeff g`. The hypothesis `gen` is the
+following equivalence for every field extension $E/\Omega$ and tuple $x$:
+
+$
+I_\Omega(\rho)\subseteq I_\Omega(x)
+\quad\Longleftrightarrow\quad
+A_e(x)=0\text{ for every }A\in T.
+$
+
+Here $A_e$ is obtained by evaluating just the parameter variables of $A$ at
+$e$, leaving the other variables indeterminate. In the polynomial ring
+$k_0[X_i,Y_l]$ define
+
+$
+J=\big(T\cup\{P(X):P\in I_{k_0}(e),\ \operatorname{productCoeff}(g,P)\}\big),
+\qquad I=I_{k_0}(e,\rho).
+$
+
+The source uses the injection `Sum.inl` for the parameter-only polynomials.
+The reindexing rule preserves their size bound because the injection is
+one-to-one and $g\ge1$. Both types of generators lie in $I$: for $T$ use
+`gen` at $\rho$ and for the parameter-only polynomials use evaluation after
+renaming. Thus $J\subseteq I$, and $I$ is prime as an evaluation kernel in a
+field. To apply the supplied `tupleAndIdealClosureBounds` input, it remains to
+show minimality of $I$ over $J$.
+
+Let $\mathfrak p$ be any prime satisfying $J\subseteq\mathfrak p\subseteq I$.
+In lines 271–274 the source realizes $\mathfrak p$ as the kernel of a tuple
+$x$ in the field
+
+$
+E=\operatorname{Frac}(k_0[X,Y]/\mathfrak p).
+$
+
+Its coordinates are the images of the residue classes of the variables.
+For every joint polynomial $Q$,
+
+$
+Q(x)=0\quad\Longleftrightarrow\quad Q\in\mathfrak p.
+$
+
+Indeed evaluation is the quotient map followed by the injective map into the
+fraction field. Write $x_X,x_Y$ for the two restrictions of the tuple.
+Pulling $\mathfrak p$ back along the parameter-variable inclusion gives a
+parameter ideal contained in $I_{k_0}(e)$, since $\mathfrak p\subseteq I$.
+It contains all size-$g$ members of $I_{k_0}(e)$ because $J\subseteq\mathfrak p$.
+The `KernelConsequences` hypothesis gives the reverse ideal inclusion, so
+$I_{k_0}(x_X)=I_{k_0}(e)$. This is where bounded generation of the parameter
+relations is needed; having just a finite list of arbitrary relations would
+not suffice.
+
+The field-lifting lemma `w329800.S.w620623` now supplies a $k_0$-embedding
+$\phi:\Omega\to E$ sending $e_i$ to $(x_X)_i$. The source makes $E$ an
+$\Omega$-algebra using this map and supplies the scalar tower over $k_0$.
+Thus the combined tuple is $(\phi(e),x_Y)$. For $A\in T$ the containment
+$J\subseteq\mathfrak p$ gives $A(x)=0$. The identity `ev` turns this into
+$A_e(x_Y)=0$, so `gen` gives $I_\Omega(\rho)\subseteq I_\Omega(x_Y)$.
+For every $Q\in I$, its specialization $Q_e$ belongs to $I_\Omega(\rho)$
+by `ev`. Hence $Q_e(x_Y)=0$, and applying `ev` again gives $Q(x)=0$.
+Consequently $Q\in\mathfrak p$. This proves $I\subseteq\mathfrak p$, and
+therefore $I=\mathfrak p$.
+
+The minimal-prime part of the closure input now gives bounded generators for
+$I$ at size $U(25,g)$. Along with the coordinate count bound this is precisely
+`BoundedDefectTuple (U 25 g) (e,ρ)`. Neither the equality $J=I$ nor a bound on
+all elements of $I$ is asserted. The application in `pre` uses $g=2s+2$ here,
+and only subsequently invokes the coordinate-size estimate at $U(65,2s+2)$.
+
+**Why bounded generators suffice for recovering the parameter kernel.**
+The lemma `w020736.le` in
+[P.M99259 14–18](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99259.lean#L14-L18)
+([reading `KernelConsequences.of_dist_le2` and `.le`](../Edition/P/AdditionalResults/B/BoundedPolynomialMonotonicity.lean#L20-L24))
+is an ideal-generation argument. If $I$ is generated by a set of size-$g$
+polynomials, it equals the ideal generated by all size-$g$ members of $I$:
+one inclusion follows from containment of the specified generators in this
+larger set, and the other follows because all of its members belong to $I$.
+Thus to prove $I\subseteq J$ it suffices to prove membership in $J$ of every
+size-$g$ member of $I$. This is exactly the direction used for the pullback
+of the prime $\mathfrak p$ in the preceding argument; no degree bound on
+arbitrary ideal combinations is involved.
+
+**Lifting a parameter field from equality of evaluation kernels.**
+[P.M99418 47–60](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99418.lean#L47-L60)
+(`w620623`; [reading `exists_int_lift_of_reduction`](../Edition/P/UniformPoints/G/GenericLinearFormSpecialization.lean#L53-L66))
+takes a tuple $w$ generating a field $W/k$ and a tuple $r$ in another field $L/k$,
+with $I_k(w)=I_k(r)$. The source first shows that $W$ is the fraction field of
+$A=\operatorname{im}(\operatorname{ev}_w)$, using field generation to write
+each element of $W$ as a fraction of polynomial evaluations.
+The range-restricted evaluation map onto $A$ is surjective. The implication
+$P(w)=0\Rightarrow P(r)=0$ allows evaluation at $r$ to factor through this
+surjection, giving a $k$-algebra map $f:A\to L$ with $f(P(w))=P(r)$.
+To prove injectivity, write an element in the kernel of $f$ as $P(w)$ by
+surjectivity; $P(r)=0$ implies $P(w)=0$ by the other kernel inclusion.
+The fraction-field lift of the injective map $f$ is now defined on all of $W$.
+Evaluating this lift on the images of the variable polynomials proves that it
+sends $w_i$ to $r_i$ for each $i$. This is the embedding used to equip the
+fraction field of the prime quotient with its $\Omega$-algebra structure.
+The argument needs equality of full kernels. In general, agreement on bounded
+tests alone would leave higher degrees open. Here bounded generation and the
+known inclusion of kernels supply the other inclusion.
+
+#### Assembly of the bounded field model
+
 **Generic relations and the smaller fields (lines 384–420).** Evaluate the parameter variables of each equation $A\in T$ at $e$, leaving the point variables indeterminate, to obtain a polynomial $A_e$ over $\Omega$. The evaluation identity `ev` (P.M19827 24–27) identifies evaluation of $A_e$ with evaluation on the combined tuple. For every field extension $E/\Omega$ and every $x\in E^N$ the proof establishes
 
 $$
