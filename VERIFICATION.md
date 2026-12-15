@@ -1928,6 +1928,14 @@ The [six declarations](data/abc-gaussian-cuts.tsv) use the distribution of one c
 | --- | --- |
 | P.M72871 | [Gaussian steps and lattice distance](RationalAbc/LocalEstimate/GaussianCuts.lean#L120). At variance v > 0, moving the cut by r costs at most r / √(2πv). Comparing two filtrations at distance at most e then costs at most 2(e/r)² + 2r / √(2πv). The last theorem projects the global model to a reduction that preserves filtration steps. |
 
+## The interval model of a subquotient
+
+The [ledger](data/abc-trace-interval.tsv) covers all 19 declarations of P.M21307. The [replay](scripts/check_trace_interval.py) checks the types and both definition bodies. It shares the submodule and filtration types and expands the filtration abbreviation. The image identity and concrete trace on filtrations use the supporting declarations of P.M24813. The extra preimage formula in the reading is outside this count.
+
+| Original module | Proof review |
+| --- | --- |
+| P.M21307 | [Lifting through a quotient](RationalAbc/LocalEstimate/TraceInterval.lean#L72) — [Lift a subspace](RationalAbc/LocalEstimate/TraceSpace.lean#L201) by taking its preimage and removing the singleton index. This preserves [intersections](RationalAbc/LocalEstimate/TraceLength.lean#L118) and sums. For matrix images add the kernel in every output coordinate. In one coordinate, trace and lift give inverse order maps between the interval [b,a] and subspaces of a/b. The trace length on this interval is the original value minus the value of b, so restricting every filtration step and applying the isomorphism gives the concrete trace. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2093,6 +2101,7 @@ python3 scripts/verification.py abc-local-estimate-proof ARCHIVE_DIR
 python3 scripts/verification.py abc-slot-polynomial ARCHIVE_DIR
 python3 scripts/verification.py abc-slot-products ARCHIVE_DIR
 python3 scripts/verification.py abc-gaussian-cuts ARCHIVE_DIR
+python3 scripts/verification.py abc-trace-interval ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
