@@ -9,6 +9,16 @@ The [large-case argument](../RationalAbc.lean) needs [a single function of four 
 
 The standalone theorem assumes these two inputs. It proves how the uniform thresholds change.
 
+### How the preliminary estimate breaks down
+
+The argument uses two primes. The first one fixes a system of representatives. After the local construction chooses the second prime, a single test polynomial must handle every allowed factor and copy. The following steps explain where uniformity is needed.
+
+1. [Count the tests and choose the thresholds](PreliminarySelection.md). The bounds must hold independently of the finite index sets.
+2. [Fix the data before choosing the numerators](FixedReduction.md). The height and separation estimates survive each allowable choice of representatives.
+3. [Reduce terminal vanishing to a product](TerminalReduction.md). The [product argument](ProductExtension.md) tracks weight as the stages accumulate.
+4. [Transfer relations, factors and copies](FullTransfers.md). The two grid extensions enter here.
+5. [Rescale the local estimates](RuleRescaling.md). Both estimates have to use the same lengths. The [assembly theorem](LocalAssembly.lean#L20-L26) lists the exact remaining hypotheses.
+
 ## Count first, then raise the thresholds
 
 Let $a>0$ bound the three original cardinalities. The enlarged sets of variables and relations have sizes
@@ -34,9 +44,9 @@ P.M51623 lines 32–33 isolate this bound. Lines 25–30 use it through P.M95433
 | Step | Project 11 source | Standalone status |
 | --- | --- | --- |
 | Choose the scale | P.M74499 lines 6–67 | [Proved](Growth.lean#L23-L92) |
-| Realize the prescribed sizes from lifts, then obtain the selection rule | P.M77876 lines 45–60 and P.M35315 lines 10–41 | Uses original proofs. [Integration assembles the lift family](../Integration/Lifts.lean#L154-L197) from P.M98521 lines 65–84. |
-| Combine the rule with the auxiliary estimate | P.M56765 lines 104–147 | Uses the original proof. [Integration assembles the estimate](../Integration/LocalEstimate.lean#L79-L90) from P.M02305 lines 28–31. |
-| Obtain the uniform preliminary bound | P.M86123 lines 220–249 | Uses the preceding result and [bounded-grid extension](../Integration/Elimination.lean#L105-L108), the first projection of P.M85002 lines 32–40. |
+| Realize the prescribed sizes from lifts, then obtain the selection rule | P.M77876 lines 45–60 and P.M35315 lines 10–41 | The [rule and its size bounds](RuleSizes.lean#L125-L192) assume size construction and selection from the resulting witness. [Integration assembles the lift family](../Integration/Lifts.lean#L154-L197) from P.M98521 lines 65–84. |
+| Combine the rule with the auxiliary estimate | P.M56765 lines 104–147 | [The rescaling](RuleRescaling.md) takes a local length estimate and a raw rule estimate on the same model. [Integration assembles the local estimate](../Integration/LocalEstimate.lean#L71-L82) from P.M02305 lines 28–31. |
+| Obtain the uniform preliminary bound | P.M86123 lines 220–249 | The [fixed-system argument](FullTransfers.md) needs the preceding result and two grid extensions. The [factorial version](../Integration/Elimination.lean#L105-L108) is the first projection of P.M85002 lines 32–40. |
 | Convert one enlarged problem | P.M00169 lines 23–49 | The statement is explicit. The proof uses P.M14996 lines 100–206 for the preliminary data, P.M65297 lines 307–333 and P.M21381 lines 272–293 for the new point and relations, and P.M20350 lines 27–52 to descend vanishing. |
 | Pass to the common bound | P.M14996 lines 85–98 and P.M00169 lines 8–21 and 51–61 | Proved from the two inputs above. |
 
