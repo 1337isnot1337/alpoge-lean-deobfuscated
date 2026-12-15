@@ -1,6 +1,24 @@
 /- Reading edition
-Proves 1/m + 1/n ≤ 5/6 for exponents at least two not both two, then uses a weighted gap
-bound to show finiteness of power difference equations.
+P.M27249 · Why does Axᵐ − Byⁿ = k have only finitely many solutions, with m and n varying?
+
+Here A, B and k are fixed and nonzero, all four unknowns are at least 2, and (m, n) ≠ (2, 2).
+The hypothesis is the weighted gap of P.M21766 at the single value ε = 1/11.
+
+Where 1/11 comes from (source lines 8–21 and 44–48). One exponent is at least 3 and the other
+at least 2, so 1/m + 1/n ≤ 1/3 + 1/2 = 5/6. At ε = 1/11 the exponent of M satisfies
+  1 − (12/11)(1/m + 1/n) ≥ 1 − (12/11)(5/6) = 1/11.
+Since M ≥ 1, the weighted gap gives M^(1/11) ≤ C, where C = K (rad(AB) |k|)^(12/11). This C
+does not depend on x, y, m or n. So M ≤ C¹¹ ≤ N for a fixed natural number N (lines 25–26 and
+49–51).
+
+From M to the four unknowns (lines 34–41 and 52–58). As |A| ≥ 1 and |B| ≥ 1, both xᵐ and yⁿ are
+at most M ≤ N. Then x ≤ xᵐ ≤ N, and x ≥ 2 gives m < 2ᵐ ≤ xᵐ ≤ N. This is how the exponents are
+bounded too. The same holds for y and n. All solutions lie in the finite set of (x, y, m, n)
+with every entry at most N.
+
+The bound 5/6 fails for m = n = 2. There the exponent would be 1 − 12/11 = −1/11, and the
+inequality would not bound M. The exclusion is needed for the result too: x² − 2y² = 1 has
+infinitely many solutions.
 -/
 
 module
