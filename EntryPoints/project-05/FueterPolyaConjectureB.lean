@@ -1,5 +1,5 @@
 import Statements.FueterPolyaConjecture
-import P.M90531
+import P.Arithmetic.R.RationalPairingConclusions
 
 /-!
 The proof identifies the public arithmetic constants with their imported counterparts by
@@ -12,72 +12,59 @@ Source · project-05 · Statements.FueterPolyaConjectureProvedB · lines 1–202
 
 namespace ReadingEdition.FueterPolyaConjectureBAdapter
 
-open w439130.v648205.w308999 renaming
-  w906681 → importedNoRatPairing,
-  w061301 → importedRatInjective,
-  w131799 → importedSubspaceConstant,
-  w036539 → importedSumOfTwoBounds,
-  w971689 → importedTermsConstant,
-  w574012 → importedNoRatPairingProof,
-  w106459 → importedRatInjectiveBoundProof
-open w439130.w949381 renaming
-  w468242 → importedConstantSizeC
-open w439130.E.w497490 renaming
-  w472919 → importedComparisonConstant,
-  w780137 → importedComparisonConstantDiagonal
-open w439130.E renaming
-  w933082 → importedAuxiliaryConstant,
-  w815907 → importedConstantM,
-  w305122 → importedConstantC,
-  w295084 → importedConstantH,
-  w963279 → importedDerivativeConstant,
-  w858269 → importedConstantZero
-open w439130 renaming
-  w066321 → importedPrimitiveElementConstant,
-  w148855 → importedNormFormConstant,
-  w330191 → importedKappa1,
-  w949398 → importedBlockSize
-open w439130.v447140.v804606 renaming
-  w420466 → importedKappa2,
-  w087953 → importedKappa3,
-  w780044 → importedKappa4,
-  w818331 → importedKappa5,
-  w051587 → importedKappa6,
-  w530183 → importedKappa7,
-  w786239 → importedKappa8,
-  w852908 → importedKappa9,
-  w907265 → importedKappa10,
-  w493496 → importedKappa11,
-  w391680 → importedKappa12,
-  w851471 → importedKappa13,
-  w376178 → importedKappa14,
-  w710829 → importedKappa15,
-  w457337 → importedKappa16,
-  w540520 → importedKappa17,
-  w494067 → importedKappa18,
-  w970884 → importedKappa19,
-  w823957 → importedKappa20,
-  w951485 → importedKappa21,
-  w898457 → importedKappa22,
-  w712664 → importedKappa23,
-  w326709 → importedKappa24,
-  w465163 → importedKappa25,
-  w248940 → importedKappa26,
-  w435140 → importedKappa27,
-  w854341 → importedKappa28,
-  w135238 → importedKappa29,
-  w761581 → importedKappa30,
-  w893043 → importedKappa31,
-  w426207 → importedKappa32,
-  w326984 → importedKappa33,
-  w029046 → importedKappa34,
-  w004418 → importedKappa35,
-  w112560 → importedKappa36,
-  w235643 → importedKappa37,
-  w414760 → importedKappa38,
-  w662709 → importedKappa39,
-  w645805 → importedKappa40,
-  w994648 → importedKappa41
+open ArithmeticCore.Deduction2.RationalValues2 (importedSubspaceConstant importedSumOfTwoBounds)
+open ArithmeticCore.Deduction2.RationalValues2 (importedTermsConstant importedNoRatPairingProof)
+open ArithmeticCore.Deduction2.RationalValues2 (importedRatInjectiveBoundProof)
+open ArithmeticCore.Deduction2.RationalValues2 renaming
+  NoPolynomialRationalPairing → importedNoRatPairing,
+  OddPowerInjectionAbove → importedRatInjective
+open ArithmeticCore.ConstantTuple2 (importedConstantSizeC)
+open ArithmeticCore.E.UniformDimensionBounds (importedComparisonConstant importedComparisonConstantDiagonal)
+open ArithmeticCore.E (importedAuxiliaryConstant importedConstantM importedConstantC importedDerivativeConstant)
+open ArithmeticCore.E (importedConstantZero)
+open ArithmeticCore.E renaming
+  constantH2 → importedConstantH
+open ArithmeticCore (importedPrimitiveElementConstant importedNormFormConstant importedBlockSize)
+open ArithmeticCore renaming
+  importedCRel → importedKappa1
+open ArithmeticCore.Roth2.Subspace2 (importedKappa2 importedKappa29 importedKappa39 importedKappa41)
+open ArithmeticCore.Roth2.Subspace2 renaming
+  discriminantHeightConstant → importedKappa3,
+  baseScale3 → importedKappa4,
+  rankBound2 → importedKappa5,
+  logSizeBound3 → importedKappa6,
+  auxCount3 → importedKappa7,
+  logOffset2 → importedKappa8,
+  exponentScale → importedKappa9,
+  wittLength → importedKappa10,
+  heightParam2 → importedKappa11,
+  relationDegree → importedKappa12,
+  approxDenominator → importedKappa13,
+  degreeProduct → importedKappa14,
+  maxExponent2 → importedKappa15,
+  importedOrder → importedKappa16,
+  degreeIncrement → importedKappa17,
+  degreeSeq → importedKappa18,
+  slotDegreeBound → importedKappa19,
+  controlCount → importedKappa20,
+  heightCap → importedKappa21,
+  totalSize → importedKappa22,
+  kappa23_2 → importedKappa23,
+  kappa24_2 → importedKappa24,
+  kappa25_2 → importedKappa25,
+  kappa26_2 → importedKappa26,
+  kappa27_2 → importedKappa27,
+  compositeKappa → importedKappa28,
+  kappa30_2 → importedKappa30,
+  blockPrimeSelectionBound → importedKappa31,
+  integralApproximationDegreeFactor → importedKappa32,
+  reducedBasisConstant → importedKappa33,
+  secondMinkowskiConstant → importedKappa34,
+  wedgeRigidityConstant → importedKappa35,
+  integralPointScalingConstant → importedKappa36,
+  wedgeHeightBoundConstant → importedKappa37,
+  exceptionalSubspaceThreshold → importedKappa38,
+  kappa40_2 → importedKappa40
 
 -- Both rational predicates agree definitionally with the predicates used by the
 -- imported proofs.

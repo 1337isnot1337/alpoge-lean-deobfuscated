@@ -1,6 +1,6 @@
 # Effective Shafarevich for curves
 
-The [entry point](../EntryPoints/project-02/EffectiveShafarevich.lean#L15-L22) gives a plane equation over the original number field. The main step is to replace a spanning family of functions by another whose multiplication coefficients have smaller heights. A separate projection argument turns the improved family into two generators and one equation.
+The [entry point](../EntryPoints/project-02/EffectiveShafarevich.lean#L15-L21) gives a plane equation over the original number field. The main step is to replace a spanning family of functions by another whose multiplication coefficients have smaller heights. A separate projection argument turns the improved family into two generators and one equation.
 
 This guide follows project 02 of the Alpöge–Anonymous–Claude source. The references are to original line numbers. It records a reading of the argument without a new Lean build or independent verification.
 

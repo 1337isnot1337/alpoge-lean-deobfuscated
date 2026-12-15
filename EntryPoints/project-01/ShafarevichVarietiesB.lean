@@ -1,5 +1,5 @@
 import Statements.ShafarevichVarieties
-import P.M78656
+import P.AdditionalResults.C.CollectedHeightBoundResults
 
 /-!
 The argument lifts the equivalence of the two smoothness predicates through the
@@ -12,38 +12,34 @@ Source · project-01 · Statements.ShafarevichVarietiesProvedB · lines 1–63
 
 namespace ReadingEdition.ShafarevichVarietiesBAdapter
 
-open w341306 renaming
+open SmoothHypersurfaces2 renaming
   subst → importedHypersurfaceSubst
-open w341306.w063834 renaming
-  v966035 → importedCond
+open SmoothHypersurfaces2.EffectiveCase2 renaming
+  discriminantBound5 → importedCond
 open GT renaming
-  v703907 → ImportedRegular,
-  w909576 → ImportedGeneralType
-open w675311 renaming
-  v795985 → ImportedIsSaturated,
-  v466447 → importedTangent,
+  Regular2 → ImportedRegular,
+  GeneralType2 → ImportedGeneralType
+open ProjectiveVarieties2 renaming
+  IsSaturated2 → ImportedIsSaturated,
+  tangent2 → importedTangent,
   move → importedMove
-open w675311.w785506 renaming
-  w199692 → ImportedIsFunctionField,
-  v405209 → ImportedBirational
-open w675311.w335229 renaming
-  v374654 → ImportedSmooth,
-  w774226 → ImportedGoodOutside,
-  w692003 → ImportedIsGeneral
-open w675311.w124916 renaming
-  v349236 → ImportedLocal,
-  w590309 → ImportedSameModel,
-  w363542 → ImportedGenerate,
-  w926949 → ImportedIsomorphic,
-  w329193 → ImportedIsCanonicallyPolarised,
-  w039790 → ImportedIsMinimalSurface,
-  w833705 → ImportedIsRigid
-open w675311.w403748 renaming
-  w755449 → ImportedIsSmooth
-open w675311.w300371 renaming
-  w206673 → ImportedGeneralCase
-open w685619 renaming
-  w705080 → importedShafarevichForVarieties
+open ProjectiveVarieties2.BirationalCase2 renaming
+  IsHomogeneousGenericPoint → ImportedIsFunctionField,
+  Birational2 → ImportedBirational
+open ProjectiveVarieties2.FieldCase2 (ImportedIsGeneral)
+open ProjectiveVarieties2.FieldCase2 renaming
+  ProjectiveSmoothnessCondition → ImportedSmooth,
+  GoodOutside2 → ImportedGoodOutside
+open ProjectiveVarieties2.GeneralTypeCase2 (ImportedIsCanonicallyPolarised ImportedIsMinimalSurface)
+open ProjectiveVarieties2.GeneralTypeCase2 (ImportedIsRigid)
+open ProjectiveVarieties2.GeneralTypeCase2 renaming
+  Local2 → ImportedLocal,
+  SameModel2 → ImportedSameModel,
+  HasRegularDerivationBound → ImportedGenerate,
+  AreModelEquivalent → ImportedIsomorphic
+open ProjectiveVarieties2.SmoothCase2 (ImportedIsSmooth)
+open ProjectiveVarieties2.GeneralCaseStatement (ImportedGeneralCase)
+open CollectedHeightResults (importedShafarevichForVarieties)
 
 namespace ShafarevichVarietiesProof
 

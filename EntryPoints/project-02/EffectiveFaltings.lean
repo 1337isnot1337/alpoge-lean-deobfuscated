@@ -1,6 +1,6 @@
 import Statements.EffectiveFaltingsDefinitions
-import P.M74759
-import P.M86270
+import P.Arithmetic.I.IteratedJumpFaltingsBounds
+import P.Arithmetic.A.AckermannBoundsForVojtaJumpTowers
 
 /-!
 The proof chooses a fivefold iterate as the computable coefficient bound and identifies
@@ -13,20 +13,20 @@ Source · project-02 · Statements.EffectiveFaltingsProved · lines 1–31
 
 namespace ReadingEdition.EffectiveFaltingsAdapter
 
-open w439130.V.w618655 renaming
-  w126701 → heightBoundOperator
-open w439130.w832602 renaming
-  w048771 → initialHeightBound
-open w630365 renaming
-  w000626 → importedOffCosetsProof,
-  w284056 → importedAdditionLawsExistProof
-open w456112 renaming
-  w517735 → offCosetsWithIffImported,
-  w727006 → additionLawsExistIffImported
-open w439130.w276051.w430892 renaming
-  w329724 → iteratedBoundComputabilityResult
-open w439130.w884085 renaming
-  w581994 → iteratedBoundLeAckermann
+open ArithmeticCore.V.Vojta renaming
+  jump2 → heightBoundOperator
+open ArithmeticCore.EffectiveDiophantineBounds2 renaming
+  importedVojtaConst → initialHeightBound
+open AbelianSetting2 (importedAdditionLawsExistProof)
+open AbelianSetting2 renaming
+  importedExplicitOffCosetsBound → importedOffCosetsProof
+open FaltingsCosetsBridge renaming
+  offCosetsWithIff → offCosetsWithIffImported,
+  additionLawsExistIff → additionLawsExistIffImported
+open ArithmeticCore.Effective.LogCotangent2 renaming
+  importedIteratedJumpProperties → iteratedBoundComputabilityResult
+open ArithmeticCore.VojtaJumpTower renaming
+  importedIteratedJumpAckermannBound → iteratedBoundLeAckermann
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -38,8 +38,8 @@ namespace EffectiveFaltingsProof
 
 -- Identify the imported two-variable coefficient with evaluation of the unary bound at
 -- the sum of its arguments.
-open w439130.V.w618655 w439130.w832602 w387988.w430892 w439130.w276051.w430892 in
-theorem degreeDependentBoundEqEvalAtSum (a : ℕ → ℕ) : w300917 a = fun g d => a (g + d) := rfl
+open ArithmeticCore.V.Vojta ArithmeticCore.EffectiveDiophantineBounds2 ArithmeticResults.LogCotangent2 ArithmeticCore.Effective.LogCotangent2 in
+theorem degreeDependentBoundEqEvalAtSum (a : ℕ → ℕ) : growthValue a = fun g d => a (g + d) := rfl
 
 -- Relate the public height estimate for the chosen fivefold iterate to the imported
 -- theorem.

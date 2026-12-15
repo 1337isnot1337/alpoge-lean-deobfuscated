@@ -1,5 +1,5 @@
 import Statements.SzpiroConjectureSharp
-import P.M04824
+import P.Arithmetic.E.ExplicitWeierstrassConductorBounds
 
 /-!
 The argument identifies the public and imported sets of possible conductor exponents by
@@ -12,40 +12,24 @@ Source · project-10 · Statements.SzpiroConjectureSharpProvedQ · lines 1–92
 
 namespace ReadingEdition.SzpiroConjectureSharpQAdapter
 
-open w351061 renaming
-  w719260 → importedTower
-open w387988.w007212 renaming
-  w022120 → ImportedHasCoefficientOrders,
-  w233671 → ImportedHasCuspAtOrigin,
-  w416330 → importedCubicDisc,
-  w213565 → ImportedHasStarOrders,
-  w195938 → ImportedSatisfiesStarCondition,
-  w990196 → ImportedIsModelOf,
-  w125112 → importedOggValues,
-  w171622 → importedConductorExponent,
-  v579723 → importedConductor
-open w387988 renaming
-  w526547 → importedTwoCubic,
-  w019722 → importedCurveArea,
-  w217776 → importedFaltingsHeightInt,
-  w311478 → importedNonsingularPoints,
-  w111975 → importedLocalIndex,
-  w283458 → importedTamagawaProduct,
-  w588313 → ImportedIsGloballyMinimal,
-  w707298 → importedSizeRoot
-open w439130.w363232 renaming
-  w704592 → importedIntegerConstant
-open w387988.w007212.w594332 renaming
-  w316087 → importedTypeI,
-  w795114 → importedTypeII,
-  w832021 → importedTypeIII,
-  w312668 → importedTypeIV,
-  w401001 → importedTypeIStar,
-  w164508 → importedTypeIVStar,
-  w254273 → importedTypeIIIStar,
-  w977806 → importedTypeIIStar
-open w439130.v850939.v215566 renaming
-  w066376 → importedSharpSzpiroOverRationals
+open StatementData renaming
+  expTower → importedTower
+open ArithmeticResults.ConductorCount2 (importedOggValues importedConductorExponent importedConductor)
+open ArithmeticResults.ConductorCount2 renaming
+  HasCoefficientOrders2 → ImportedHasCoefficientOrders,
+  HasCuspAtOrigin2 → ImportedHasCuspAtOrigin,
+  cubicDisc2 → importedCubicDisc,
+  HasStarOrders2 → ImportedHasStarOrders,
+  SatisfiesStarCondition2 → ImportedSatisfiesStarCondition,
+  IsModelOf2 → ImportedIsModelOf
+open ArithmeticResults (importedTwoCubic importedCurveArea importedFaltingsHeightInt importedNonsingularPoints)
+open ArithmeticResults (importedLocalIndex importedTamagawaProduct ImportedIsGloballyMinimal importedSizeRoot)
+open ArithmeticCore.ImportedConstants (importedIntegerConstant)
+open ArithmeticResults.ConductorCount2.KodairaSymbol2 (importedTypeI importedTypeII importedTypeIII)
+open ArithmeticResults.ConductorCount2.KodairaSymbol2 (importedTypeIV importedTypeIStar importedTypeIVStar)
+open ArithmeticResults.ConductorCount2.KodairaSymbol2 (importedTypeIIIStar importedTypeIIStar)
+open ArithmeticCore.EllipticCurves.ConductorBounds renaming
+  importedRationalSzpiroBounds → importedSharpSzpiroOverRationals
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

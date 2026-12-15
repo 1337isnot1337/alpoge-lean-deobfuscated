@@ -1,6 +1,6 @@
 import Statements.HeightConjectureDefinitions
-import P.M67914
-import P.M34430
+import P.AbelianHeights.A.AbelianHeightConjectureAssembly
+import P.Arithmetic.A.AckermannPointsAndHeightBoundsPart2
 
 /-!
 The proof applies the established equivalence between the public height conjecture and
@@ -13,15 +13,11 @@ Source · project-03 · Statements.HeightConjectureProved · lines 1–8
 
 namespace ReadingEdition.HeightConjectureAdapter
 
-open w031474 renaming
+open HeightConjectureEquiv renaming
   iff → heightConjectureStatementIff
-open w439130.w611278.w732448 renaming
-  w235024 → importedStableHeightBound,
-  w780226 → importedDegreeStability,
-  w244196 → importedSlopeSharpness
-open w439130.w276051.w395789 renaming
-  w570642 → importedStableNeronHeightBound,
-  w627143 → importedAllVarietiesOccurInFamilies
+open ArithmeticCore.AbelianHeights2.ArtinSchreier (importedStableHeightBound importedDegreeStability)
+open ArithmeticCore.AbelianHeights2.ArtinSchreier (importedSlopeSharpness)
+open ArithmeticCore.Effective.DualAssembly (importedStableNeronHeightBound importedAllVarietiesOccurInFamilies)
 
 -- The reverse direction of the equivalence reduces the public conjecture to the five
 -- imported results.

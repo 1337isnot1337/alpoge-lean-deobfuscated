@@ -2,7 +2,7 @@
 
 The proof bounds more than the $K$-rational torsion. It first bounds a set of geometric torsion points fixed by a specified subgroup of the Galois group, then injects the rational torsion into that set. The key counting trick is to use a factorial to put all the points at one level **without** paying for all the torsion at that level.
 
-The [entry point](../EntryPoints/project-01/TorsionConjecture.lean#L70-L88) is in project 01. This guide follows the Alpöge–Anonymous–Claude source and records a reading of the proof without a fresh Lean build or independent verification.
+The [entry point](../EntryPoints/project-01/TorsionConjecture.lean#L67-L85) is in project 01. This guide follows the Alpöge–Anonymous–Claude source and records a reading of the proof without a fresh Lean build or independent verification.
 
 ## Which points are counted?
 

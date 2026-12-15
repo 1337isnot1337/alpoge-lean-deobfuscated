@@ -1,16 +1,15 @@
 import Statements.ArtinHolomorphy
-import P.M13623
+import P.Zeta.C.ClosedArtinHolomorphy
 
 /-!
-The published target is supplied directly by the theorem imported from P.M13623.
+The published target is supplied directly by the theorem imported from P.Zeta.C.ClosedArtinHolomorphy.
 
 Source · project-zeros · Statements.ArtinHolomorphyProved · lines 1–4
 -/
 
 namespace ReadingEdition.ArtinHolomorphyAdapter
 
-open w920300.v556251 renaming
-  w562178 → holomorphyProof
+open ZetaTheory.Closed2 (holomorphyProof)
 
 theorem artinHolomorphy : ArtinHolomorphy.Statement := holomorphyProof
 

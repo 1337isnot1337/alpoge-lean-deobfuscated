@@ -1,5 +1,5 @@
 import Statements.SzpiroConjectureSharp
-import P.M62298
+import P.Arithmetic.E.ExplicitDoubleExponentialSzpiroBounds
 
 /-!
 The proof identifies the public sharp Szpiro, j-invariant height and generalized Szpiro
@@ -12,23 +12,22 @@ Source · project-01 · Statements.SzpiroConjectureSharpProvedF · lines 1–34
 
 namespace ReadingEdition.SzpiroConjectureSharpFAdapter
 
-open w351061 renaming
+open StatementData renaming
   ht → importedAbsoluteLogHeight
-open w387988 renaming
-  w601363 → importedDivAt,
-  w737083 → importedIntegralAt,
-  w116968 → importedIsModelAt,
-  w029572 → importedMinDiscOrd,
-  v405730 → importedCondExp,
-  w072606 → importedLogMinDisc,
-  w372971 → importedLogTameCond,
-  w420111 → importedJInv,
-  w021869 → importedNaiveCurveHeight,
-  w482761 → importedSzpiroFieldSharpWith,
-  w547942 → importedJInvariantHeightFieldSharpWith,
-  w405191 → importedGeneralisedSzpiroFieldSharpWith
-open w439130.w658736 renaming
-  w408426 → importedSharpSzpiroFieldBounds
+open ArithmeticResults (importedJInvariantHeightFieldSharpWith importedGeneralisedSzpiroFieldSharpWith)
+open ArithmeticResults renaming
+  DivAt2 → importedDivAt,
+  IntegralAt2 → importedIntegralAt,
+  IsModelAt2 → importedIsModelAt,
+  minDiscOrd2 → importedMinDiscOrd,
+  condExp2 → importedCondExp,
+  logMinDisc2 → importedLogMinDisc,
+  logTameCond2 → importedLogTameCond,
+  jInv2 → importedJInv,
+  naiveCurveHeight2 → importedNaiveCurveHeight,
+  ImportedSzpiroFieldSharpWith → importedSzpiroFieldSharpWith
+open ArithmeticCore.DoubleExponentialSzpiro renaming
+  sharp_field_bounds_of_double_exp_formula → importedSharpSzpiroFieldBounds
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

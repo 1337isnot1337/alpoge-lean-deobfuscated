@@ -1,5 +1,5 @@
 import Statements.UniformMordellCountSharp
-import P.M25770
+import P.Curves.I.ImportedPointAndModelBounds
 
 /-!
 The proof identifies the two smooth curve structures by preserving their schemes and
@@ -12,24 +12,24 @@ Source · project-08 · Statements.UniformMordellCountSharpProvedM · lines 1–
 
 namespace ReadingEdition.UniformMordellCountSharpMAdapter
 
-open w439130.w285463 renaming
-  w334086 → importedFormsOn,
-  v996365 → importedCurveConstants,
-  w461946 → importedCurveLocalRing,
+open ArithmeticCore.SmoothCurveData (importedUniformModelTheorem)
+open ArithmeticCore.SmoothCurveData renaming
+  formsOn2 → importedFormsOn,
+  constants2 → importedCurveConstants,
+  localRing2 → importedCurveLocalRing,
   mk → mkImportedSmoothCurve,
-  w190998 → importedUniformPoints,
-  w396448 → importedUniformModel,
-  w856920 → importedUniformModelTheorem
-open w439130 renaming
-  w285463 → ImportedSmoothCurve
-open w351061 renaming
+  RationalPointBoundByGenusAndDegree → importedUniformPoints,
+  ManyPointsGiveBoundedModel → importedUniformModel
+open ArithmeticCore renaming
+  SmoothCurveData → ImportedSmoothCurve
+open StatementData renaming
   ht → importedAbsoluteLogHeight
-open w387988.w897473 renaming
-  w027929 → importedModelDegreeLe,
-  v319926 → importedModelHeight,
-  w887255 → importedIsModel
-open w439130.w839823 renaming
-  w451595 → importedStrongBound
+open ArithmeticResults.Curves2 (importedIsModel)
+open ArithmeticResults.Curves2 renaming
+  DegreeLe2 → importedModelDegreeLe,
+  height2 → importedModelHeight
+open ArithmeticCore.CurveBounds2 renaming
+  manyPointsModelConstant → importedStrongBound
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -58,7 +58,7 @@ abbrev fromImportedCurve {F : Type} [Field F] (C : ImportedSmoothCurve F) : Unif
 -- The inverse identities and genus equality allow numerical hypotheses to pass between
 -- the curve structures.
 theorem inverse {F : Type} [Field F] :
-    (∀ C : UniformMordellCountSharp.Arithmetic.SmoothCurve F, fromImportedCurve (toImportedCurve C) = C ∧ (toImportedCurve C).w236986 = C.genus) ∧
+    (∀ C : UniformMordellCountSharp.Arithmetic.SmoothCurve F, fromImportedCurve (toImportedCurve C) = C ∧ (toImportedCurve C).genus2 = C.genus) ∧
     ∀ C : ImportedSmoothCurve F, toImportedCurve (fromImportedCurve C) = C :=
   ⟨fun _ => ⟨rfl, rfl⟩, fun _ => rfl⟩
 

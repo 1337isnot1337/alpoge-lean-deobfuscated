@@ -121,7 +121,7 @@ In fact `P.M12871 44–52` proves the predicate for every starting value $z\ge42
 
 ## Compare the other rational statement
 
-The [rational part of the conjecture](../EntryPoints/project-05/FueterPolyaConjectureB.lean#L285-L310) uses a different choice, $A=U(2,1,0)+U(3,1,0)$ with its own named constant function, and states $n>24+2A$.
+The [rational part of the conjecture](../EntryPoints/project-05/FueterPolyaConjectureB.lean#L272-L297) uses a different choice, $A=U(2,1,0)+U(3,1,0)$ with its own named constant function, and states $n>24+2A$.
 The explicit theorem bounds the individual constants directly and uses a common majorant.
 Its conclusion concerns injectivity alone. The impossibility of a polynomial bijection $\mathbb Q^2\to\mathbb Q$ is a separate assertion in the other project.
 

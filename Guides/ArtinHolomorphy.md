@@ -4,7 +4,7 @@ An integer combination of induced characters leads to a product of entire functi
 To extend that product holomorphically, the proof needs a nonnegative total order of vanishing at every point.
 The difficult case is the critical line. There the proof turns the order into a pairing with a character and argues that the pairing is nonnegative.
 
-This guide follows the Alpöge–Anonymous–Claude `project-zeros` source. The [reading edition entry](../EntryPoints/project-zeros/ArtinHolomorphy.lean#L12-L15) names the imported theorem `holomorphyProof`.
+This guide follows the Alpöge–Anonymous–Claude `project-zeros` source. The [reading edition entry](../EntryPoints/project-zeros/ArtinHolomorphy.lean#L12-L14) names the imported theorem `holomorphyProof`.
 The guide traces the argument in the archive without a fresh Lean build or independent verification of the estimates.
 
 ## The precise target

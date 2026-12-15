@@ -39,7 +39,7 @@ The tuple images in `Statements.ErdosSzemeredi 17–21` permit repetitions and
 count each output once. For $A=\{0,1,2\}$, $S_2=\{0,1,2,3,4\}$ and
 $P_2=\{0,1,2,4\}$. The value $4$ uses the same input twice in each operation.
 
-The [entry point](../EntryPoints/project-03/ErdosSzemeredi.lean#L44-L51)
+The [entry point](../EntryPoints/project-03/ErdosSzemeredi.lean#L43-L50)
 pairs two imported proofs. Compare `Statements.ErdosSzemeredi 60–61` with
 `Statements.ErdosSzemerediProved 4–21`. Both come from one theorem in
 `P.M05309 18–26`, assembled in `P.M64160 99–119`.

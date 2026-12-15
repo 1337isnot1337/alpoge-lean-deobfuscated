@@ -6,8 +6,8 @@ Why can the same constant bound a discriminant **plus** an archimedean term? The
 
 | Project and reading edition | Public part | Original theorem |
 | --- | --- | --- |
-| [project-01, part F](../EntryPoints/project-01/SzpiroConjectureSharpF.lean#L60-L73) | `OverField` | `w791800.w765667` |
-| [project-10, part Q](../EntryPoints/project-10/SzpiroConjectureSharpQ.lean#L145-L159) | `OverRationals` | `w345333.w765667` |
+| [project-01, part F](../EntryPoints/project-01/SzpiroConjectureSharpF.lean#L59-L72) | `OverField` | `w791800.w765667` |
+| [project-10, part Q](../EntryPoints/project-10/SzpiroConjectureSharpQ.lean#L129-L143) | `OverRationals` | `w345333.w765667` |
 
 This is a source walkthrough with original line references. It records the definitions used here, without a new build, an independent proof check or a comparison of the height and local index conventions with other normalizations. For the shared Szpiro reductions see [the companion guide](SzpiroConjecture.md).
 

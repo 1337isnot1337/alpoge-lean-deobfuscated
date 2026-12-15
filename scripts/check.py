@@ -48,7 +48,7 @@ def check_evidence(sources):
                   f"Update name evidence for {row['original']} at {target}:{n}")
 
 
-def check_entries(sources):
+def check_entries(sources, library, graph):
     targets = set()
     for row in rows("targets.tsv"):
         key = row["project"], "Statements." + row["wrapper"].removesuffix(".lean")
@@ -59,7 +59,8 @@ def check_entries(sources):
 
     entries = set()
     for path in Path("EntryPoints").glob("*/*.lean"):
-        matches = re.findall(r"^Source · (\S+) · (\S+) · lines 1–(\d+)$", path.read_text(), re.M)
+        text = path.read_text()
+        matches = re.findall(r"^Source · (\S+) · (\S+) · lines 1–(\d+)$", text, re.M)
         check(len(matches) == 1, f"{path}: expected one source marker")
         project, module, end = matches[0]
         key = project, module
@@ -67,6 +68,10 @@ def check_entries(sources):
         check(module.replace("Proved", "") == "Statements." + path.stem, f"{path}: wrong target {module}")
         check(key not in entries, f"{path}: duplicate draft for {key}")
         check(int(end) == sources[key], f"{path}: source ends on line {sources[key]}")
+        expected = [library.lookup(*dep).reading for dep in graph[key]]
+        imports = [name.decode() for _, name in edition.IMPORT.findall(text.encode())]
+        check(imports == expected, f"{path}: use the exact reading imports for {project} {module}")
+        check(not edition.CODE.search(text.encode()), f"{path}: coded declaration name")
         entries.add(key)
     check(entries == targets, f"Missing entry drafts: {sorted(targets - entries)}")
     return len(entries)
@@ -218,7 +223,7 @@ def main():
     check(f"{recovered:,} of {len(sources):,} original paths" in readme, "Update path coverage in README.md")
     check_count(readme, "reading modules", len(library.by_name), "README.md")
     check_count(readme, "proposed names", len(library.inverse), "README.md")
-    entries = check_entries(sources)
+    entries = check_entries(sources, library, graph)
     progress = Path("PROGRESS.md").read_text()
     modules = re.findall(r"^\| ([PQR]\.M\d+) \| (.+) \|$", progress, re.M)
     check(len({m for m, _ in modules}) == len(modules), "Duplicate source in PROGRESS.md")

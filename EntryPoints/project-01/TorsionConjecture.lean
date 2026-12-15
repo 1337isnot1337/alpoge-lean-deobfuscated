@@ -1,5 +1,5 @@
 import Statements.TorsionConjecture
-import P.M29306
+import P.AdditionalResults.A.AbelianVarietyBoundAssembly
 
 /-!
 The proof specializes an imported result on two abelian varieties to the same variety in
@@ -12,19 +12,16 @@ Source · project-01 · Statements.TorsionConjectureProved · lines 1–47
 
 namespace ReadingEdition.TorsionConjectureAdapter
 
-open w630365 renaming
-  v864631 → importedAlgebraic,
-  w186652 → ImportedGround,
-  w756521 → importedSpecMap,
-  w864268 → ImportedAbelianVariety
-open w872523 renaming
+open NumberFieldHeights4 renaming
+  Algebraic2 → importedAlgebraic,
+  Ground2 → ImportedGround,
+  specMap2 → importedSpecMap,
+  AbelianVariety2 → ImportedAbelianVariety
+open TorsionPoints2 (importedTorsionCM importedTwoVarietyStatement cmFieldPropertiesProof twoVarietyResultProof)
+open TorsionPoints2 renaming
   bound → importedTorsionBound,
-  w974330 → importedIsCM,
-  w731238 → importedCMFieldProperties,
-  w490614 → importedTorsionCM,
-  v227629 → importedTwoVarietyStatement,
-  w395860 → cmFieldPropertiesProof,
-  w196243 → twoVarietyResultProof
+  IsCM2 → importedIsCM,
+  CMFieldProperties2 → importedCMFieldProperties
 
 namespace TorsionConjectureProof
 
@@ -63,7 +60,7 @@ theorem inverse {F : Type} [Field F] :
 
 -- Express the desired torsion bound using the imported variety and its dimension.
 def Clause : Prop := ∀ g d (K : ImportedGround) [NumberField K] (A : ImportedAbelianVariety K),
-  finrank ℚ K ≤ d → A.v931964 ≤ g → importedTorsionCM (importedTorsionBound g d) A
+  finrank ℚ K ≤ d → A.dim2 ≤ g → importedTorsionCM (importedTorsionBound g d) A
 
 -- Convert the variety argument in each direction while retaining the degree and
 -- dimension bounds.

@@ -1,6 +1,6 @@
 import Statements.ZilberPinkConjectureDefinitions
-import P.M06008
-import P.M08372
+import P.SpecialSubvarieties.C.ClosedPairedFinitenessResults
+import P.SpecialSubvarieties.C.ClosedTwoVarietyResults
 
 /-!
 The proof combines the pure and mixed Shimura versions of Zilber–Pink with their
@@ -12,16 +12,13 @@ Source · project-zilber-pink · Statements.ZilberPinkConjectureProvedC · lines
 
 namespace ReadingEdition.ZilberPinkConjectureCAdapter
 
-open w430746 renaming
+open ConjectureBridge renaming
   iff → zilberPinkStatementIff
-open v556251.w581521 renaming
-  w418208 → importedPureShimuraZilberPink
-open v556251.w175273 renaming
-  w418208 → importedMixedShimuraZilberPink
-open v556251.w811610 renaming
-  w341522 → importedPureShimuraEffectiveBound
-open v556251.w837530.J renaming
-  v785543 → importedMixedShimuraEffectiveBound
+open Closed2.PureShimura2 renaming
+  importedMixedShimuraZilberPink → importedPureShimuraZilberPink
+open Closed2.MixedShimura3 (importedMixedShimuraZilberPink)
+open Closed2.ZilberPinkCorollaries (importedPureShimuraEffectiveBound)
+open Closed2.ShimuraComponentBounds.J (importedMixedShimuraEffectiveBound)
 
 -- The statement equivalence expects the pure and mixed conjectures followed by their
 -- effective bounds in the same order.

@@ -1,9 +1,9 @@
 import Statements.SkolemProblem
-import P.M59839
-import P.M72402
-import P.M44661
-import P.M89629
-import P.M76209
+import P.Roth.C.ComputableSkolemZeroSets
+import P.Roth.P.PrimitiveRecursiveExplicitSkolemBound
+import P.Roth.E.ExplicitSkolemPeriodicity
+import P.Roth.C.ComputableSimpleRecurrencePositivity
+import P.Roth.S.SevenfoldPositivityTower
 
 /-!
 The proof combines decidability and zero set results for linear recurrences with a
@@ -15,36 +15,36 @@ Source · project-03 · Statements.SkolemProblemProved · lines 1–50
 
 namespace ReadingEdition.SkolemProblemAdapter
 
-open w351061 renaming
-  w719260 → importedTower
-open w439130.v447140.v804606 renaming
-  w240287 → importedRecStep,
-  w449845 → importedRecSeq,
-  w859300 → importedSkolemBound,
-  w242764 → importedRecSeqList,
-  w903774 → importedSkolemDecidable,
-  w328611 → importedSkolemZeroSet,
-  w806292 → importedIsLinearRecurrence,
-  w643889 → importedRecurrenceCharPoly,
-  w019829 → importedIsSimpleRecurrence,
-  w026530 → importedTorsionBound,
-  w905459 → importedZerosPeriodicFrom,
-  w558593 → importedSkolemPeriod,
-  w619953 → importedSkolemZerosPeriodic,
-  w490258 → importedSkolemExplicit,
-  w438141 → importedPositivityThresholdWith,
-  w682054 → importedPositivityFiniteWith,
-  w867768 → importedRecurrenceStep,
-  w875853 → importedListRecurrence,
-  w622670 → importedIsSimpleList,
-  w494064 → importedSignsExplicit,
-  w633003 → skolemDecidabilityProof,
-  w094446 → skolemZeroSetProof,
-  w433524 → explicitSkolemBoundProof,
-  w215774 → skolemBoundComputabilityProof,
-  w351699 → simplePositivityDecisionProof,
-  w695144 → explicitZeroPeriodicityProof,
-  w994191 → explicitPositivityThresholdAndFiniteTestProof
+open StatementData renaming
+  expTower → importedTower
+open ArithmeticCore.Roth2.Subspace2 renaming
+  reverseStateRecurrenceStep → importedRecStep,
+  reverseStateRecurrenceTerm → importedRecSeq,
+  FirstZeroWithinBound → importedSkolemBound,
+  paddedSkolemSequence → importedRecSeqList,
+  SkolemZeroExistenceDecidable → importedSkolemDecidable,
+  ComputableSkolemZeroDescription → importedSkolemZeroSet,
+  IsLinearRecurrence2 → importedIsLinearRecurrence,
+  recurrenceCharPoly2 → importedRecurrenceCharPoly,
+  IsSimpleRecurrence2 → importedIsSimpleRecurrence,
+  torsionBound2 → importedTorsionBound,
+  ZerosPeriodicStrictlyAfter → importedZerosPeriodicFrom,
+  skolemResiduePeriod → importedSkolemPeriod,
+  UniformZeroPeriodicity → importedSkolemZerosPeriodic,
+  explicitSkolemSearchBound → importedSkolemExplicit,
+  EventualNonnegativityCutoff → importedPositivityThresholdWith,
+  FiniteNonnegativityTest → importedPositivityFiniteWith,
+  forwardDotRecurrenceStep → importedRecurrenceStep,
+  forwardListRecurrenceTerm → importedListRecurrence,
+  SimpleRecurrenceListInput → importedIsSimpleList,
+  sevenfoldSignBound → importedSignsExplicit,
+  skolem_zero_existence_decidable → skolemDecidabilityProof,
+  skolem_zero_description_computable → skolemZeroSetProof,
+  first_zero_within_explicit_bound → explicitSkolemBoundProof,
+  explicit_skolem_bound_computable → skolemBoundComputabilityProof,
+  simple_list_nonnegativity_decidable → simplePositivityDecisionProof,
+  zeros_periodic_after_explicit_bound → explicitZeroPeriodicityProof,
+  sevenfold_bound_for_both_sign_tests → explicitPositivityThresholdAndFiniteTestProof
 
 -- Disable smart unfolding locally for the definitional equality check.
 set_option smartUnfolding false in

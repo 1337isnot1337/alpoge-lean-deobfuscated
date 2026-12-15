@@ -140,7 +140,7 @@ In `P.M76481 130–199`, assume a negative term beyond the proposed finite test.
 An imported bound on a negative value of the dominant sum gives another negative term in the same class inside the tested prefix, a contradiction.
 `P.M76481 201–209` supplies two results. `P.M76209 159–182` enlarges their cutoffs to the same explicit $T$.
 The list decision in `P.M89629 22–30` uses computable bounds via `P.M01656 45–52`.
-The [companion positivity entry point](../EntryPoints/project-03/SkolemPositivity.lean#L130-L146) gives another route for simple lists and also addresses eventual positivity.
+The [companion positivity entry point](../EntryPoints/project-03/SkolemPositivity.lean#L126-L142) gives another route for simple lists and also addresses eventual positivity.
 
 `Statements.SkolemProblemProved 33–50` identifies the conjunction by reflexivity and supplies each theorem.
 To read the two cancellation cases use the [inventory reader](../CONTRIBUTING.md#trace-the-mathematics) with the indicated archive present.

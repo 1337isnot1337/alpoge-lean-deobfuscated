@@ -2,7 +2,7 @@
 
 Which point gets the height bound? In `CosetsUniform` it is the point you started with, unless that point lies on an infinite coset. In `CosetListWith` you get a representative of a coset containing your point, possibly over a larger number field. In `CutOutInWeight` the new information concerns the degrees of equations for the exceptional subgroup and its translate.
 
-This guide traces the Alpöge–Anonymous–Claude `project-05` source and its [reading edition](../EntryPoints/project-05/EffectiveFaltingsCosets.lean#L263-L339). References use original line numbers. The argument below comes from reading the source, without a new Lean build or an independent check of the imported results.
+This guide traces the Alpöge–Anonymous–Claude `project-05` source and its [reading edition](../EntryPoints/project-05/EffectiveFaltingsCosets.lean#L239-L315). References use original line numbers. The argument below comes from reading the source, without a new Lean build or an independent check of the imported results.
 
 ## Read the quantifiers first
 

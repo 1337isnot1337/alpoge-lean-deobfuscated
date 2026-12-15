@@ -11,7 +11,7 @@ Each row concerns a **prime** $p$ strictly greater than the indicated threshold 
 
 | Component | Threshold | Conclusion |
 |---|---|---|
-| [WA · Project 06](../EntryPoints/project-06/SerreUniformityQuestionWA.lean#L41-L51) | $T(2^{20})d^4$ | SL always, GL if $p\nmid D$ |
+| [WA · Project 06](../EntryPoints/project-06/SerreUniformityQuestionWA.lean#L40-L50) | $T(2^{20})d^4$ | SL always, GL if $p\nmid D$ |
 | [WB · Project 04](../EntryPoints/project-04/SerreUniformityQuestionWB.lean#L21-L28) | $T(2^{360d^2+13})$ | All matrices of determinant one, and every invertible matrix if $p\nmid D$, in one basis |
 | [WC · Project 08](../EntryPoints/project-08/SerreUniformityQuestionWC.lean#L21-L29) | $T(252500\cdot 2^d+8)L(D)^{120}$ | Requires $p\nmid D$, gives GL |
 | [WD · Project 07](../EntryPoints/project-07/SerreUniformityQuestionWD.lean#L19-L28) | $T(161)$ | GL over $\mathbb Q$ |

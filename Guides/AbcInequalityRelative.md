@@ -32,8 +32,8 @@ Write $\varepsilon_j=1/(j+1)$, $T_1(z)=2^z$, $T_2(z)=2^{2^z}$ and $U(r,n)=((r+3)
 
 The smaller slope on $R$ in $B_1$ comes with a much larger coefficient on $D_F$. The exponents in Lean associate to the right.
 
-* [Relative adapter](../EntryPoints/project-13/AbcInequalityRelativeA.lean#L25-L32) · `project-13 Statements.AbcInequalityRelativeProvedA 10–17` identifies $A$ with `w439130.w078010.w968224` by `rfl`. The proof travels back along that equality by `Eq.mpr`.
-* [All-degrees adapter](../EntryPoints/project-02/AbcInequalityRelativeB.lean#L28-L38) · `project-02 Statements.AbcInequalityRelativeProvedB 10–20` first pairs `w371920` and `w166037`, then uses `Eq.mpr` to obtain $B_2\land B_1$. Each wrapper concludes just its named part. Even identical source text in the two projects does not put both imported proofs in a single Lean environment.
+* [Relative adapter](../EntryPoints/project-13/AbcInequalityRelativeA.lean#L22-L29) · `project-13 Statements.AbcInequalityRelativeProvedA 10–17` identifies $A$ with `w439130.w078010.w968224` by `rfl`. The proof travels back along that equality by `Eq.mpr`.
+* [All-degrees adapter](../EntryPoints/project-02/AbcInequalityRelativeB.lean#L22-L32) · `project-02 Statements.AbcInequalityRelativeProvedB 10–20` first pairs `w371920` and `w166037`, then uses `Eq.mpr` to obtain $B_2\land B_1$. Each wrapper concludes just its named part. Even identical source text in the two projects does not put both imported proofs in a single Lean environment.
 
 The [MIT archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and [inventory instructions](../CONTRIBUTING.md#trace-the-mathematics) let you read any cited range. The modules below span parts 11 and 12 for `project-13` and parts 3 and 4 for `project-02`. With those archives in the current directory, try
 

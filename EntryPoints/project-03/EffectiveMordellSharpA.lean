@@ -1,5 +1,5 @@
 import Statements.EffectiveMordellSharp
-import P.M87023
+import P.Arithmetic.I.ImportedPlaneCurveHeightTheoremPart2
 
 /-!
 The special case pairs a bound for smooth plane curves with the superelliptic bound.
@@ -9,18 +9,17 @@ Source · project-03 · Statements.EffectiveMordellSharpProvedA · lines 1–22
 
 namespace ReadingEdition.EffectiveMordellSharpAAdapter
 
-open w439130.w180618 renaming
-  w205797 → smoothPlaneProof,
-  w604577 → superellipticProof,
-  w443143 → sourceSuperelliptic,
-  w906751 → sourceSmoothPlane
-open w351061 renaming
+open ArithmeticCore.EffectiveMordell2 (sourceSuperelliptic sourceSmoothPlane)
+open ArithmeticCore.EffectiveMordell2 renaming
+  smooth_plane_ratio_height_bound → smoothPlaneProof,
+  superelliptic_parameter_height_bound → superellipticProof
+open StatementData renaming
   ht → sourceAbsoluteLogHeight
-open w439130.D renaming
-  v374654 → sourceSmooth,
-  w732003 → sourceSuperellipticCondition,
-  v088786 → sourceHP,
-  v074802 → sourceHU
+open ArithmeticCore.D renaming
+  ProjectiveSmoothnessCondition → sourceSmooth,
+  SuperellipticDegreeCondition → sourceSuperellipticCondition,
+  multivariateCoeffHeightSum → sourceHP,
+  univariateCoeffHeightSum → sourceHU
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

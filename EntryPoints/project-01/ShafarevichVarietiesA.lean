@@ -1,5 +1,5 @@
 import Statements.ShafarevichVarieties
-import P.M27131
+import P.AdditionalResults.E.EffectiveHeightResultExports
 
 /-!
 The argument checks that the smooth hypersurface and good reduction definitions agree
@@ -12,18 +12,18 @@ Source · project-01 · Statements.ShafarevichVarietiesProvedA · lines 1–17
 
 namespace ReadingEdition.ShafarevichVarietiesAAdapter
 
-open w341306 renaming
-  w209013 → importedIsSmoothForm,
+open SmoothHypersurfaces2 renaming
+  IsSmoothForm2 → importedIsSmoothForm,
   subst → importedSubstitution
-open w341306.v690086 renaming
-  w060234 → importedGoodReduction
-open w341306.w063834 renaming
-  v966035 → importedConductor,
-  w321121 → ImportedSzpiro,
-  v028199 → ImportedCount
-open w099622 renaming
-  v655071 → importedHypersurfaceCountProof,
-  w408426 → importedHypersurfaceSzpiroProof
+open SmoothHypersurfaces2.Quantitative2 renaming
+  GoodReduction2 → importedGoodReduction
+open SmoothHypersurfaces2.EffectiveCase2 renaming
+  discriminantBound5 → importedConductor,
+  Szpiro2 → ImportedSzpiro,
+  Count2 → ImportedCount
+open EffectiveHeightResults (importedHypersurfaceSzpiroProof)
+open EffectiveHeightResults renaming
+  count2 → importedHypersurfaceCountProof
 
 -- Definitional equality verifies that both formulations use the same smoothness,
 -- reduction and effective bound predicates.

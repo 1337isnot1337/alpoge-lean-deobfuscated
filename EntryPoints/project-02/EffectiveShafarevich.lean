@@ -1,5 +1,5 @@
 import Statements.EffectiveShafarevichDefinitions
-import P.M01366
+import P.Curves.S.ShafarevichFinalCorollaries
 
 /-!
 The proof transfers an imported small-model theorem through the equivalence with the
@@ -12,10 +12,9 @@ Source · project-02 · Statements.EffectiveShafarevichProved · lines 1–4
 
 namespace ReadingEdition.EffectiveShafarevichAdapter
 
-open w788194 renaming
+open ShafarevichBridge renaming
   iff → effectiveShafarevichIffImported
-open w439130.w285463 renaming
-  w276827 → importedSmallModelProof
+open ArithmeticCore.SmoothCurveData (importedSmallModelProof)
 
 -- Use the reverse implication of the established equivalence to obtain the public plane
 -- model bound.

@@ -1,5 +1,5 @@
 import Statements.UniformBombieriLang
-import P.M99965
+import P.AdditionalResults.U.UniformBombieriLangPointBounds
 
 /-!
 The public predicates for general type, domination and uniform point bounds agree
@@ -12,25 +12,25 @@ Source · project-04 · Statements.UniformBombieriLangProved · lines 1–22
 
 namespace ReadingEdition.UniformBombieriLangAdapter
 
-open w848704 renaming
-  v556251 → importedClosed,
-  w508020 → importedIrred
-open w258468.v819083 renaming
-  w805659 → importedLang,
-  w096640 → importedUniformly,
-  v419420 → importedUniform,
-  v028199 → importedCount
+open Coordinates4 renaming
+  Closed2 → importedClosed,
+  Irred2 → importedIrred
+open UniformPoints2.PointBounds2 renaming
+  Lang2 → importedLang,
+  Uniformly2 → importedUniformly,
+  Uniform3 → importedUniform,
+  Count2 → importedCount
 open GT renaming
-  v703907 → importedRegular,
-  w909576 → importedGeneralType
-open w803620.v893965 renaming
-  v468098 → importedCutOutInWeight,
-  w685947 → importedDominates,
-  v566686 → importedPoints
-open w395926 renaming
-  v656763 → importedUniformVanishingPolynomial,
-  v551462 → importedUniformLangCover,
-  v655071 → importedUniformPointCount
+  Regular2 → importedRegular,
+  GeneralType2 → importedGeneralType
+open UniformBounds2.GeneralPosition2 renaming
+  CutOutInWeight2 → importedCutOutInWeight,
+  Dominates2 → importedDominates,
+  points2 → importedPoints
+open UniformPointResults (importedUniformLangCover)
+open UniformPointResults renaming
+  importedStrengthenedLargeImageExplicitBound → importedUniformVanishingPolynomial,
+  count2 → importedUniformPointCount
 
 -- Checking the underlying predicates ensures that both formulations impose the same
 -- geometric and arithmetic conditions.

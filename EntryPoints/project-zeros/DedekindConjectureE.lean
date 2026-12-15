@@ -1,5 +1,5 @@
 import Statements.DedekindConjecture
-import P.M72031
+import P.Zeta.D.DedekindConjectureResults
 
 /-!
 Transport the zeta function along a ring equivalence by matching ideals of each norm. A common normal closure lets us handle the join and meet inside a Galois extension.
@@ -9,8 +9,7 @@ Source · project-zeros · Statements.DedekindConjectureProvedE · lines 1–168
 
 namespace ReadingEdition.DedekindConjectureEAdapter
 
-open w920300.w696083 renaming
-  w353361 → compositumIdentity
+open ZetaTheory.DedekindResults (compositumIdentity)
 
 set_option autoImplicit false
 

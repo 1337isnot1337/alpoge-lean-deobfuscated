@@ -4,7 +4,7 @@ The decisive question in this argument is **why a weighted upper bound for prime
 The proof continues a derivative, takes a primitive and exponentiates. A separate functional equation then reflects any offending zero across the critical line.
 
 This guide follows the Alpöge–Anonymous–Claude `project-zeros` source.
-The [reading edition](../EntryPoints/project-zeros/ExtendedRiemannHypothesisB.lean#L12-L21) renames two imports.
+The [reading edition](../EntryPoints/project-zeros/ExtendedRiemannHypothesisB.lean#L12-L19) renames two imports.
 The mathematics below is in the original archive. This is a source walkthrough, without a fresh Lean build or independent verification of the estimates.
 
 ## Start with the quantifiers

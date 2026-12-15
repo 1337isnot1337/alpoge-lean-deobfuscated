@@ -1,6 +1,6 @@
 import Statements.BogomolovMiyaokaYauDefinitions
-import P.M04018
-import P.M09252
+import P.SurfaceInequalities.B.BmySchemeInequality
+import P.SurfaceInequalities.E.EffectiveBmyCurveEstimates
 
 /-!
 The proof assembles computable bounds, four identities concerning sections, degrees,
@@ -13,13 +13,13 @@ Source · project-02 · Statements.BogomolovMiyaokaYauProved · lines 1–19
 
 namespace ReadingEdition.BogomolovMiyaokaYauAdapter
 
-open w164065 renaming
+open ParshinBridge renaming
   iff → bogomolovMiyaokaYauStatementIff
-open w439130.w893729.w052580 renaming
-  w168218 → importedComputableBoundsProof,
-  w395860 → importedSectionDegreeNodeAndRankProofs,
-  w258732 → importedFibreIdentitiesProof,
-  w538445 → importedGlobalModelProof
+open ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2 (importedComputableBoundsProof)
+open ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2 (importedFibreIdentitiesProof)
+open ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2 (importedGlobalModelProof)
+open ArithmeticCore.BogomolovMiyaokaYauTheory.SchemeSetting2 renaming
+  section_degree_node_rank_identities → importedSectionDegreeNodeAndRankProofs
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

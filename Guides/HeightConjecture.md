@@ -2,7 +2,7 @@
 
 Project 03 gives upper bounds with every slope $g/2+1/(n+1)$, then constructs examples defeating every slope strictly below $g/2$. **The endpoint $g/2$ itself is left open by these statements.** The distinction matters because the additive constant in the upper bound grows with $n$.
 
-The [entry point](../EntryPoints/project-03/HeightConjecture.lean#L28-L36) assembles five assertions (`Statements.HeightConjecture 303–308`). The references follow the Alpöge–Anonymous–Claude source. This is a reading guide, without a new Lean build or an independent check of the proofs.
+The [entry point](../EntryPoints/project-03/HeightConjecture.lean#L24-L32) assembles five assertions (`Statements.HeightConjecture 303–308`). The references follow the Alpöge–Anonymous–Claude source. This is a reading guide, without a new Lean build or an independent check of the proofs.
 
 ## What the two upper bounds measure
 

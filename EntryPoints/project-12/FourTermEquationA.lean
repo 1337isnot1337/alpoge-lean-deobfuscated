@@ -1,5 +1,5 @@
 import Statements.FourTermEquation
-import P.M20912
+import P.Arithmetic.P.PlaneOcticMainAssembly
 
 /-!
 Match the height condition on the plane octic before transporting the bound away from the lines.
@@ -9,12 +9,9 @@ Source · project-12 · Statements.FourTermEquationProvedA · lines 1–18
 
 namespace ReadingEdition.FourTermEquationAAdapter
 
-open w439130.w242815 renaming
-  w646867 → offLinesProof,
-  w493557 → sourceHeightLe,
-  w356692 → sourceOffLines
-open w439130.w559789.Field renaming
-  v655071 → sourceCount
+open ArithmeticCore.PlaneOctic2 (offLinesProof sourceHeightLe sourceOffLines)
+open ArithmeticCore.DiophantineExamples.Field renaming
+  primeLogNormSum → sourceCount
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

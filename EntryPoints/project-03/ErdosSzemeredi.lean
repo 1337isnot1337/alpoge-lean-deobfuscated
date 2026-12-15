@@ -1,5 +1,5 @@
 import Statements.ErdosSzemeredi
-import P.M05309
+import P.Consequences.E.ExplicitSumProductCorollaries
 
 /-!
 The argument checks that the public iterated sumsets, product sets and explicit tower
@@ -12,18 +12,17 @@ Source · project-03 · Statements.ErdosSzemerediProved · lines 1–21
 
 namespace ReadingEdition.ErdosSzemerediAdapter
 
-open w387988.w898504 renaming
-  w903181 → importedSums,
-  v347419 → importedProds
-open w351061 renaming
-  w719260 → importedTower
-open w387988.w898504.w363232 renaming
-  w227842 → ImportedSumProductWith,
-  w159041 → ImportedThreeSets,
-  w496674 → ImportedManyFoldWith,
-  w906684 → ImportedManyTerms,
-  w097985 → importedThreeSetsBound,
-  w165977 → importedManyTermsBound
+open ArithmeticResults.SumProduct2 renaming
+  sums2 → importedSums,
+  productSet → importedProds
+open StatementData renaming
+  expTower → importedTower
+open ArithmeticResults.SumProduct2.ExplicitConstantsForm2 (importedThreeSetsBound importedManyTermsBound)
+open ArithmeticResults.SumProduct2.ExplicitConstantsForm2 renaming
+  SumProductWith2 → ImportedSumProductWith,
+  ThreeSets2 → ImportedThreeSets,
+  ManyFoldWith2 → ImportedManyFoldWith,
+  ManyTerms2 → ImportedManyTerms
 
 set_option smartUnfolding false in
 -- Checking the underlying constructions and their explicit specialisations ensures that

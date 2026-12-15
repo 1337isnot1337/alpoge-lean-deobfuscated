@@ -1,5 +1,5 @@
 import Statements.ExtendedRiemannHypothesis
-import P.M80051
+import P.Zeta.U.UnconditionalRiemannConsequences
 
 /-!
 The equality checks that the internal proposition is the published extended Riemann hypothesis. The second declaration supplies its proof.
@@ -9,10 +9,8 @@ Source · project-zeros · Statements.ExtendedRiemannHypothesisProvedB · lines 
 
 namespace ReadingEdition.ExtendedRiemannHypothesisBAdapter
 
-open w920300 renaming
-  w740790 → internalERH
-open w920300.w591126 renaming
-  w012975 → erhProof
+open ZetaTheory (internalERH)
+open ZetaTheory.Consequences (erhProof)
 
 set_option autoImplicit false
 

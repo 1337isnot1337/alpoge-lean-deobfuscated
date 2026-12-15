@@ -1,5 +1,5 @@
 import Statements.DedekindConjecture
-import P.M72031
+import P.Zeta.D.DedekindConjectureResults
 
 /-!
 The quotient is expressed by a product identity on the half-plane Re(s) > 1. The original proof tries both field orders and both orientations of that identity.
@@ -9,8 +9,7 @@ Source · project-zeros · Statements.DedekindConjectureProvedC · lines 1–34
 
 namespace ReadingEdition.DedekindConjectureCAdapter
 
-open w920300.w696083 renaming
-  w715011 → quotientIdentity
+open ZetaTheory.DedekindResults (quotientIdentity)
 
 set_option autoImplicit false
 

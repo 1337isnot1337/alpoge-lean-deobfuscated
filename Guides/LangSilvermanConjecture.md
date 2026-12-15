@@ -5,7 +5,7 @@ much of the variety the point generates. A second, uniform lower bound
 applies to every point of infinite order. The proof uses the second answer
 to obtain a bound in terms of a regulator.
 
-The [adapter](../EntryPoints/project-01/LangSilvermanConjecture.lean#L169-L203)
+The [adapter](../EntryPoints/project-01/LangSilvermanConjecture.lean#L164-L198)
 combines three assertions. `Statements.LangSilvermanConjecture 351–376` gives
 the quantifiers. The table below uses $q$ for the canonical height and
 $S_t=\{P\in A(K):q(P)\le t\}$.
@@ -165,7 +165,7 @@ generates, and the threshold bound followed by monotonicity proves the claim.
 
 ## Reading the source
 
-The [two equivalences](../EntryPoints/project-01/LangSilvermanConjecture.lean#L152-L167)
+The [two equivalences](../EntryPoints/project-01/LangSilvermanConjecture.lean#L147-L162)
 correspond to `Statements.LangSilvermanConjectureProved 99–110`.
 `Statements.LangSilvermanConjectureProved 112–137` transports the three
 results. References give inclusive lines in the Alpöge–Anonymous–Claude

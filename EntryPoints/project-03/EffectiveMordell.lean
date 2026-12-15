@@ -1,6 +1,6 @@
 import Statements.EffectiveMordellDefinitions
-import P.M87023
-import P.M01366
+import P.Arithmetic.I.ImportedPlaneCurveHeightTheoremPart2
+import P.Curves.S.ShafarevichFinalCorollaries
 
 /-!
 The proof transfers the characterization of plane polynomials of large height by
@@ -13,15 +13,15 @@ Source · project-03 · Statements.EffectiveMordellProved · lines 1–27
 
 namespace ReadingEdition.EffectiveMordellAdapter
 
-open w439130.w285463 renaming
-  w878431 → importedPlaneGenus,
-  w924706 → importedPlaneGenusTheorem
-open w822756 renaming
+open ArithmeticCore.SmoothCurveData renaming
+  PlaneGenusModelEquivalence → importedPlaneGenus,
+  plane_genus_comparison → importedPlaneGenusTheorem
+open EffectiveMordell4 renaming
   model → smoothCurveModelIff,
-  w685450 → planeHeightDefinitionsAgree,
+  definitions_eq → planeHeightDefinitionsAgree,
   row → jointStatementOfEffectiveMordell
-open w439130.w180618 renaming
-  w284285 → importedPlaneHeightTheorem
+open ArithmeticCore.EffectiveMordell2 renaming
+  plane_curve_coordinate_height_bound → importedPlaneHeightTheorem
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

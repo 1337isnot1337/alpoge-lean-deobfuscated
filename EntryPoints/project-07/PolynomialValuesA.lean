@@ -1,5 +1,5 @@
 import Statements.PolynomialValues
-import P.M03983
+import P.Arithmetic.S.ShafarevichPairingConsequences
 
 /-!
 The binary polynomial is evaluated at integer pairs. Its values can be rational. The proof applies the imported sparsity bound.
@@ -9,12 +9,10 @@ Source · project-07 · Statements.PolynomialValuesProvedA · lines 1–19
 
 namespace ReadingEdition.PolynomialValuesAAdapter
 
-open w439130.v648205.w626428 renaming
-  w627533 → fewValuesProof,
+open ArithmeticCore.Deduction2.BinaryValues2 (fewValuesProof sourceLandauFew sourceFewIfBelow)
+open ArithmeticCore.Deduction2.BinaryValues2 renaming
   ev → sourceEvaluation,
-  val → sourceIntegerEvaluation,
-  w856689 → sourceLandauFew,
-  w678157 → sourceFewIfBelow
+  val → sourceIntegerEvaluation
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

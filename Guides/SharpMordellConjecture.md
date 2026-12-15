@@ -2,7 +2,7 @@
 
 The conclusion is a height inequality on a **curve with a distinguished point and a divisor**. It is uniform over curves of the specified type and number fields of bounded degree. The choice of height matters. The source gives an explicit additive constant for one representative and allows a further bounded correction for other representatives.
 
-The [entry point](../EntryPoints/project-02/SharpMordellConjecture.lean#L102-L119) assembles eight groups of results, listed in `Statements.SharpMordellConjecture 748–783`. This guide traces those groups in project 02 of the Alpöge–Anonymous–Claude source, without a fresh Lean build or independent verification.
+The [entry point](../EntryPoints/project-02/SharpMordellConjecture.lean#L81-L98) assembles eight groups of results, listed in `Statements.SharpMordellConjecture 748–783`. This guide traces those groups in project 02 of the Alpöge–Anonymous–Claude source, without a fresh Lean build or independent verification.
 
 ## Keep the two marking conventions separate
 

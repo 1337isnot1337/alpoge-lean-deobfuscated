@@ -1,7 +1,7 @@
 # Zilber–Pink heights and the choice of coordinates
 
 Who chooses the model, and when? This determines what a height bound means.
-The [entry point](../EntryPoints/project-zilber-pink/ZilberPinkHeightsC.lean#L14-L25) takes three results from `P.M90928 9–11`.
+The [entry point](../EntryPoints/project-zilber-pink/ZilberPinkHeightsC.lean#L14-L22) takes three results from `P.M90928 9–11`.
 In `Statements.ZilberPinkHeights 392–393` the public proposition is their conjunction.
 
 | Clause | Supplied | Produced |

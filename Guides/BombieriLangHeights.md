@@ -6,9 +6,9 @@ There are three kinds of output here. A point can have bounded height or satisfy
 
 | Part and reading edition | Public predicate | Original theorem |
 | --- | --- | --- |
-| [C, project-05](../EntryPoints/project-05/BombieriLangHeightsC.lean#L64-L77) | `WithForms` | `w193599.w765667` |
-| [A, project-04](../EntryPoints/project-04/BombieriLangHeightsA.lean#L175-L191) | `FromEquations` | `w623813.w765667` |
-| [D, project-09](../EntryPoints/project-09/BombieriLangHeightsD.lean#L60-L70) | `ExplicitlyComputed` | `w349047.w765667` |
+| [C, project-05](../EntryPoints/project-05/BombieriLangHeightsC.lean#L62-L75) | `WithForms` | `w193599.w765667` |
+| [A, project-04](../EntryPoints/project-04/BombieriLangHeightsA.lean#L169-L185) | `FromEquations` | `w623813.w765667` |
+| [D, project-09](../EntryPoints/project-09/BombieriLangHeightsD.lean#L59-L69) | `ExplicitlyComputed` | `w349047.w765667` |
 
 This guide traces the Alpöge–Anonymous–Claude originals. It is a source reading with inventory checks. No new compilation, independent verification of the underlying geometric estimates or execution of the search is claimed.
 

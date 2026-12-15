@@ -24,7 +24,7 @@ $$
 
 The inner 99 iterations determine **how many times** to iterate $f$ starting again at $b$. The outer 16 iterations act on functions. For genus two over $\mathbb Q$, the input is $3$ and the starting value is $G_0(3)=A(33,8)$. The final bound uses $G_{16}(3)$. These are upper bounds, with no claim of asymptotic optimality. Finiteness is part of the conclusion because `ENat.card` allows infinity (`Statements.UniformMordellCount 12–19`, `Statements.UniformMordellCount 62–63` and `Statements.UniformMordellCount 70–71`).
 
-The [reading edition](../EntryPoints/project-08/UniformMordellCount.lean#L32-L44) uses `Statements.UniformMordellCountDefinitions 20–33` to transport the point count. In `P.M25770 7–9` the count and a separate conditional model theorem are adjacent. The model theorem belongs to [Uniform Mordell Count Sharp](UniformMordellCountSharp.md).
+The [reading edition](../EntryPoints/project-08/UniformMordellCount.lean#L31-L43) uses `Statements.UniformMordellCountDefinitions 20–33` to transport the point count. In `P.M25770 7–9` the count and a separate conditional model theorem are adjacent. The model theorem belongs to [Uniform Mordell Count Sharp](UniformMordellCountSharp.md).
 
 ## Pass to a function field
 

@@ -1,5 +1,5 @@
 import Statements.AbcInequalityRationals
-import P.M51623
+import P.Arithmetic.E.ExplicitAbcAndPrimeSelection
 
 /-!
 The same radical, exponent and tower occur in the internal and public formulations. The proof of the inequality is the first projection of a pair of bounds.
@@ -9,13 +9,13 @@ Source · project-11 · Statements.AbcInequalityRationalsProved · lines 1–17
 
 namespace ReadingEdition.AbcInequalityRationalsAdapter
 
-open w439130 renaming
-  w398142 → rationalBound
-open w351061 renaming
-  w856042 → sourceNaturalRadical,
-  w481361 → sourceNaturalInequalityAt,
-  w719260 → sourceTower,
-  w773498 → sourceAbcInequality
+open ArithmeticCore renaming
+  rational_abc → rationalBound
+open StatementData renaming
+  abcRadical → sourceNaturalRadical,
+  AbcInequalityAt → sourceNaturalInequalityAt,
+  expTower → sourceTower,
+  RationalAbcInequality → sourceAbcInequality
 
 set_option smartUnfolding false in
 theorem definitions_eq :

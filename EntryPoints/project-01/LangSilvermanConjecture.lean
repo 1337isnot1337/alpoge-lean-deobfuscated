@@ -1,5 +1,5 @@
 import Statements.LangSilvermanConjecture
-import P.M21797
+import P.AdditionalResults.P.PolynomialHeightResultExports
 
 /-!
 The argument converts abelian varieties, differential form models, smooth models and
@@ -12,37 +12,32 @@ Source · project-01 · Statements.LangSilvermanConjectureProved · lines 1–14
 
 namespace ReadingEdition.LangSilvermanConjectureAdapter
 
-open w439130.w611278 renaming
-  w316878 → importedPlaceOrder,
-  w886516 → importedIsAbovePlace,
-  w823236 → importedNormalizedLogAbs,
-  w052957 → importedInLogLattice,
-  w765773 → importedIsCompositum,
-  w864268 → ImportedAbelianVariety,
-  w219925 → ImportedTopFormModel
-open w439130.w611278.w864268 renaming
-  w189154 → importedSpecOver,
-  w331436 → importedSectionValue,
-  w432164 → importedIsInertiaAt
-open w439130.w611278.w681870 renaming
-  w620455 → importedRegularOn,
-  w605109 → importedIsSmoothPlace,
-  w170831 → importedSmoothMultipliers,
-  v133500 → importedEventually,
-  w611878 → ImportedSmoothModel
-open w249175 renaming
-  w186652 → ImportedGround,
-  v106995 → ImportedEmbedding,
-  w098372 → ImportedBelow
-open w249175.Poly renaming
+open ArithmeticCore.AbelianHeights2 (ImportedTopFormModel)
+open ArithmeticCore.AbelianHeights2 renaming
+  placeOrder2 → importedPlaceOrder,
+  IsAbovePlace2 → importedIsAbovePlace,
+  normalizedLogAbs2 → importedNormalizedLogAbs,
+  InLogLattice2 → importedInLogLattice,
+  IsCompositum2 → importedIsCompositum,
+  AbelianVariety2 → ImportedAbelianVariety
+open ArithmeticCore.AbelianHeights2.AbelianVariety2 renaming
+  specOver2 → importedSpecOver,
+  sectionValue2 → importedSectionValue,
+  IsInertiaAt2 → importedIsInertiaAt
+open ArithmeticCore.AbelianHeights2.Neron2 (ImportedSmoothModel)
+open ArithmeticCore.AbelianHeights2.Neron2 renaming
+  RegularOn2 → importedRegularOn,
+  IsSmoothPlace2 → importedIsSmoothPlace,
+  smoothMultipliers2 → importedSmoothMultipliers,
+  Eventually2 → importedEventually
+open CanonicalHeights2 (ImportedEmbedding ImportedBelow)
+open CanonicalHeights2 renaming
+  Ground2 → ImportedGround
+open CanonicalHeights2.Poly (ImportedLangSilverman ImportedOverGround)
+open CanonicalHeights2.Poly renaming
   Over → ImportedOver,
-  w662277 → ImportedLangSilverman,
-  w674139 → ImportedOverGround,
-  w551207 → ImportedHeightGap
-open w310353 renaming
-  w794066 → importedLangSilvermanProof,
-  w013952 → importedOverGroundProof,
-  w938749 → importedHeightGapProof
+  DegreeBalance → ImportedHeightGap
+open PolynomialHeightResults (importedLangSilvermanProof importedOverGroundProof importedHeightGapProof)
 
 noncomputable section
 namespace LangSilvermanTransfer
@@ -91,19 +86,19 @@ variable {K : ImportedGround} {A : LangSilvermanConjecture.Arithmetic.AbelianHei
 -- The top form conversions preserve the coordinate ring, transcendence basis and
 -- nonzero coefficient.
 def toM (ω : LangSilvermanConjecture.Arithmetic.AbelianHeights.TopFormModel K A.functionField A.dim) :
-    ImportedTopFormModel K (toA A).v777681 (toA A).dim where
+    ImportedTopFormModel K (toA A).functionField2 (toA A).dim where
   ring := ω.ring
-  w045900 := ω.ring_fg
+  toAlgebra2 := ω.ring_fg
   isFractionRing := ω.isFractionRing
   coord := ω.coord
   isTranscendenceBasis := ω.isTranscendenceBasis
   coeff := ω.coeff
   coeff_ne_zero := ω.coeff_ne_zero
 
-def ofM (ω : ImportedTopFormModel K (toA A).v777681 (toA A).dim) :
+def ofM (ω : ImportedTopFormModel K (toA A).functionField2 (toA A).dim) :
     LangSilvermanConjecture.Arithmetic.AbelianHeights.TopFormModel K A.functionField A.dim where
   ring := ω.ring
-  ring_fg := ω.w045900
+  ring_fg := ω.toAlgebra2
   isFractionRing := ω.isFractionRing
   coord := ω.coord
   isTranscendenceBasis := ω.isTranscendenceBasis
@@ -117,8 +112,8 @@ def toN (𝒩 : LangSilvermanConjecture.Arithmetic.AbelianHeights.Neron.SmoothMo
   hom := 𝒩.hom
   smooth := 𝒩.smooth
   separated := 𝒩.separated
-  w004176 := 𝒩.quasiCompact
-  w630204 := 𝒩.generic
+  algInst2 := 𝒩.quasiCompact
+  generic2 := 𝒩.generic
   isPullback := 𝒩.isPullback
 
 def ofN (𝒩 : ImportedSmoothModel (toA A) (𝓞 K)) : LangSilvermanConjecture.Arithmetic.AbelianHeights.Neron.SmoothModel A (𝓞 K) where
@@ -126,8 +121,8 @@ def ofN (𝒩 : ImportedSmoothModel (toA A) (𝓞 K)) : LangSilvermanConjecture.
   hom := 𝒩.hom
   smooth := 𝒩.smooth
   separated := 𝒩.separated
-  quasiCompact := 𝒩.w004176
-  generic := 𝒩.w630204
+  quasiCompact := 𝒩.algInst2
+  generic := 𝒩.generic2
   isPullback := 𝒩.isPullback
 
 -- The embedding conversions preserve the sections that determine the height.

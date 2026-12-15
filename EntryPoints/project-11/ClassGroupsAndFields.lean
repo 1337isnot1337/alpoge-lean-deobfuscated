@@ -1,5 +1,5 @@
 import Statements.ClassGroupsAndFields
-import P.M24334
+import P.ExplicitBounds.F.FiveExponentialsCountingConclusions
 
 /-!
 Separate the five-exponential and six-exponential estimates. The two families of counting definitions refer to different internal namespaces.
@@ -9,31 +9,31 @@ Source · project-11 · Statements.ClassGroupsAndFieldsProved · lines 1–33
 
 namespace ReadingEdition.ClassGroupsAndFieldsAdapter
 
-open w403962.w179356.v298554 renaming
-  w915776 → fiveExponentials,
-  w379400 → sixExponentials,
-  w792482 → sourceFiveExponentialsConstant,
-  w756217 → sourceCountsFiveExponentials,
-  w352827 → sourceTowerConst
-open w351061 renaming
-  w719260 → sourceTower
-open w702762 renaming
-  w061165 → sourceSubfields,
-  w468562 → sourceAtMost,
+open ArithBounds.CountingFieldsBounds2.TowerConstants2 renaming
+  field_counts_five_exponentials → fiveExponentials,
+  field_counts_six_exponentials → sixExponentials,
+  fiveLevelFieldCountConstant → sourceFiveExponentialsConstant,
+  FiveLevelFieldAndTorsionBounds → sourceCountsFiveExponentials,
+  sixfoldTowerBound → sourceTowerConst
+open StatementData renaming
+  expTower → sourceTower
+open CountingFields2 renaming
+  EmbeddedNumberField → sourceSubfields,
+  FiniteWithCardAtMost → sourceAtMost,
   index → sourceIndex,
-  w848634 → sourceUnramifiedOutsideWith,
-  w687192 → sourceDiscriminantMultiplicityWith,
-  w156827 → sourceNearlyLinearWith,
-  w921125 → sourceMalleUpperWith,
-  w547393 → sourceClassGroupTorsionWith
-open w439130.v262029.w451509.v502029 renaming
-  w848634 → sourceUnramifiedOutsideWithTorsion,
-  w687192 → sourceDiscriminantMultiplicityWithTorsion,
-  w156827 → sourceNearlyLinearWithTorsion,
-  w921125 → sourceMalleUpperWithTorsion,
-  w547393 → sourceClassGroupTorsionWithTorsion
-open w403962.w179356 renaming
-  w932337 → sourceAllCountsWith
+  FieldsUnramifiedOutsideBound → sourceUnramifiedOutsideWith,
+  DiscriminantMultiplicityBound → sourceDiscriminantMultiplicityWith,
+  NearlyLinearFieldCountBound → sourceNearlyLinearWith,
+  MalleFieldCountBound → sourceMalleUpperWith,
+  ClassGroupTorsionBound → sourceClassGroupTorsionWith
+open ArithmeticCore.Variants2.ExplicitConstants2.Torsion2 renaming
+  FieldsUnramifiedOutsideBound → sourceUnramifiedOutsideWithTorsion,
+  DiscriminantMultiplicityBound → sourceDiscriminantMultiplicityWithTorsion,
+  NearlyLinearFieldCountBound → sourceNearlyLinearWithTorsion,
+  MalleFieldCountBound → sourceMalleUpperWithTorsion,
+  ClassGroupTorsionBound → sourceClassGroupTorsionWithTorsion
+open ArithBounds.CountingFieldsBounds2 renaming
+  UniformFieldAndTorsionBounds → sourceAllCountsWith
 
 set_option smartUnfolding false in
 theorem definitions_eq :

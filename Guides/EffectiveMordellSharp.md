@@ -6,7 +6,7 @@ This guide traces the Alpöge–Anonymous–Claude source. It does not report a 
 
 ## Project 03 · Special
 
-The [first entry point](../EntryPoints/project-03/EffectiveMordellSharpA.lean#L29-L39) pairs two results from `P.M73700`. Both use a **sum** of absolute logarithmic heights of nonzero coefficients, denoted here by $A$. This is `hP` or `hU` in `Statements.EffectiveMordellSharp 34–36`. Define
+The [first entry point](../EntryPoints/project-03/EffectiveMordellSharpA.lean#L28-L38) pairs two results from `P.M73700`. Both use a **sum** of absolute logarithmic heights of nonzero coefficients, denoted here by $A$. This is `hP` or `hU` in `Statements.EffectiveMordellSharp 34–36`. Define
 
 $$
 B(b,A)=(15bd)^{2\cdot10^8d}(1+A+\log D_K)
@@ -56,7 +56,7 @@ In `P.M73700 38–62` a putative violation leads to a prime and $d$ maps into Wi
 
 ## Project 06 · AllDegrees
 
-The [second entry point](../EntryPoints/project-06/EffectiveMordellSharpB.lean#L31-L42) uses a different dependence on the field. For a bivariate $G\in K[X,Y]$ of total degree at most $\delta$, take $H$ bounding **each** coefficient height and choose an embedding into $\overline{\mathbb Q}$. Define
+The [second entry point](../EntryPoints/project-06/EffectiveMordellSharpB.lean#L27-L38) uses a different dependence on the field. For a bivariate $G\in K[X,Y]$ of total degree at most $\delta$, take $H$ bounding **each** coefficient height and choose an embedding into $\overline{\mathbb Q}$. Define
 
 $$
 T_K=\frac{\log D_K}{d}+(1+\log d)^{2^{55}},\qquad

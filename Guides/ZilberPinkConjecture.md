@@ -5,7 +5,7 @@ There are **finitely many optimal subvarieties** of $V$.
 Inside a fixed special ambient set $S$ containing $V$, there is a **finite cover by atypical subvarieties** of all the atypical components in $V$.
 The second assertion allows many different components inside one member of the cover.
 
-The [entry point](../EntryPoints/project-zilber-pink/ZilberPinkConjectureC.lean#L15-L29) combines four results from the Alpöge–Anonymous–Claude archive `project-zilber-pink`.
+The [entry point](../EntryPoints/project-zilber-pink/ZilberPinkConjectureC.lean#L15-L26) combines four results from the Alpöge–Anonymous–Claude archive `project-zilber-pink`.
 The order in `Statements.ZilberPinkConjecture 310–311` is pure finiteness, mixed finiteness, pure effective bounds and mixed effective bounds.
 Each of the first two includes geometric conclusions needed to interpret the dimensions and defects.
 

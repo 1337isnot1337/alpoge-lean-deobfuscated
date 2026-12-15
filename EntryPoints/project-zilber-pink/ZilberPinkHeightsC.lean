@@ -1,5 +1,5 @@
 import Statements.ZilberPinkHeightsDefinitions
-import P.M90928
+import P.SpecialSubvarieties.C.ClosedEncodingConsequences
 
 /-!
 The argument applies an imported assembly theorem to three results establishing the pure
@@ -11,13 +11,10 @@ Source · project-zilber-pink · Statements.ZilberPinkHeightsProvedC · lines 1�
 
 namespace ReadingEdition.ZilberPinkHeightsCAdapter
 
-open w894081 renaming
+open HeightsBridge renaming
   of → assembleZilberPinkHeights
-open v556251.w811610 renaming
-  w799047 → importedPureModelHeightsProof,
-  w701125 → importedPureAnyModelBoundsProof
-open v556251.w837530.J renaming
-  w580392 → importedMixedShimuraHeightsProof
+open Closed2.MainResult2 (importedPureModelHeightsProof importedPureAnyModelBoundsProof)
+open Closed2.ShimuraComponentBounds.J (importedMixedShimuraHeightsProof)
 
 theorem ZilberPinkHeightsTransfer.zilberPinkHeightsProved : ZilberPinkHeights.Statement :=
   -- The assembly theorem combines the two pure Shimura results and the mixed Shimura

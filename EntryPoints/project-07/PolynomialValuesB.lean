@@ -1,5 +1,5 @@
 import Statements.PolynomialValues
-import P.M06320
+import P.Arithmetic.S.SectorDegreeTwoAssembly
 
 /-!
 Combine the degree-two result with the packing result for sectors.
@@ -9,13 +9,8 @@ Source · project-07 · Statements.PolynomialValuesProvedB · lines 1–18
 
 namespace ReadingEdition.PolynomialValuesBAdapter
 
-open w439130.v648205.w540248 renaming
-  w303375 → degreeTwoProof,
-  w337433 → sourceSector,
-  w857601 → sourceDegreeTwo
-open w439130.v648205.w519749 renaming
-  w849908 → packingProof,
-  w519749 → sourceSectorPacking
+open ArithmeticCore.Deduction2.SectorPacking2 (degreeTwoProof sourceSector sourceDegreeTwo)
+open ArithmeticCore.Deduction2.sourceSectorPacking (packingProof sourceSectorPacking)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

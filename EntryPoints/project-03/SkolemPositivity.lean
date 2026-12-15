@@ -1,6 +1,6 @@
 import Statements.SkolemPositivity
-import P.M30657
-import P.M89629
+import P.Roth.S.SimpleRecurrenceNonnegativityDeciders
+import P.Roth.C.ComputableSimpleRecurrencePositivity
 
 /-!
 The proof assembles ten results on recurrence class forms, effective sign thresholds,
@@ -12,53 +12,49 @@ Source · project-03 · Statements.SkolemPositivityProved · lines 1–76
 
 namespace ReadingEdition.SkolemPositivityAdapter
 
-open w439130.v447140.v804606 renaming
-  w806292 → importedIsLinearRecurrence,
-  w643889 → importedRecurrenceCharPoly,
-  w026530 → importedTorsionBound,
-  w321188 → importedExpPolySum,
-  w558593 → importedSkolemPeriod,
-  w867768 → importedRecurrenceStep,
-  w875853 → importedListRecurrence,
-  w622670 → importedIsSimpleList,
-  w351699 → subspaceSimplePositivityProof
-open w439130.v447140.v204334 renaming
-  w733343 → importedIsRecurrence,
-  w467722 → importedIsClassForm,
-  w820725 → importedIsRecList,
-  w966123 → importedDominantModulus,
-  w141269 → importedDominantIndices,
-  w035868 → importedDominantPart,
-  w146320 → importedDominantDegree,
-  w570454 → importedDominantLead,
-  w612299 → importedDominantCount,
-  w389237 → importedIsStableClass,
-  w643925 → importedIsOscillatingClass,
-  w940569 → importedIsCriticalClass,
-  w800532 → importedIsTameClass,
-  w368302 → importedClassesSatisfy,
-  w609207 → importedClassFormExists,
-  w354126 → importedClassFormCount,
-  w691623 → importedSignThresholdWith,
-  w276568 → importedSignThresholdEffective,
-  w604360 → importedClassDichotomyWith,
-  w081435 → importedClassDichotomyEffective,
-  w155325 → importedPositivityDecisionOn,
-  w782307 → importedUltimatePositivityDecisionOn,
-  w572746 → importedPositivityStableOrOscillating,
-  w762158 → importedPositivitySimpleDominant,
-  w647727 → importedPositivityTame,
-  w295832 → importedPositivityOrderFive,
-  w511258 → classFormExistenceProof,
-  w571790 → classFormCountProof,
-  w495561 → effectiveSignThresholdProof,
-  w704277 → stableOrOscillatingPositivityProof,
-  w927664 → tamePositivityProof,
-  w295491 → simpleDominantPositivityProof,
-  w237079 → orderFivePositivityProof,
-  w890083 → simpleListDominantProof,
-  w250215 → simplePositivityProof,
-  w232450 → simpleUltimatePositivityProof
+open ArithmeticCore.Roth2.Subspace2 renaming
+  IsLinearRecurrence2 → importedIsLinearRecurrence,
+  recurrenceCharPoly2 → importedRecurrenceCharPoly,
+  torsionBound2 → importedTorsionBound,
+  exponentialPolynomialValue → importedExpPolySum,
+  skolemResiduePeriod → importedSkolemPeriod,
+  forwardDotRecurrenceStep → importedRecurrenceStep,
+  forwardListRecurrenceTerm → importedListRecurrence,
+  SimpleRecurrenceListInput → importedIsSimpleList,
+  simple_list_nonnegativity_decidable → subspaceSimplePositivityProof
+open ArithmeticCore.Roth2.Positivity2 (classFormExistenceProof classFormCountProof effectiveSignThresholdProof)
+open ArithmeticCore.Roth2.Positivity2 (stableOrOscillatingPositivityProof tamePositivityProof)
+open ArithmeticCore.Roth2.Positivity2 (simpleDominantPositivityProof simpleListDominantProof)
+open ArithmeticCore.Roth2.Positivity2 renaming
+  BoundedRecurrenceData → importedIsRecurrence,
+  ResidueClassExponentialForm → importedIsClassForm,
+  ValidRecurrenceListInput → importedIsRecList,
+  dominantModulus2 → importedDominantModulus,
+  maximalModulusIndices → importedDominantIndices,
+  realDominantPart → importedDominantPart,
+  maximalDominantDegree → importedDominantDegree,
+  dominantLead2 → importedDominantLead,
+  dominantMultiplicitySum → importedDominantCount,
+  IsStableClass2 → importedIsStableClass,
+  IsOscillatingClass2 → importedIsOscillatingClass,
+  IsCriticalClass2 → importedIsCriticalClass,
+  IsTameClass2 → importedIsTameClass,
+  AllNonemptyClassesSatisfy → importedClassesSatisfy,
+  ClassFormExists2 → importedClassFormExists,
+  ClassMultiplicityBound → importedClassFormCount,
+  StrictDominantSignAgreement → importedSignThresholdWith,
+  ComputableSignAgreementThreshold → importedSignThresholdEffective,
+  ClassDichotomyWith2 → importedClassDichotomyWith,
+  ClassDichotomyEffective2 → importedClassDichotomyEffective,
+  PositivityDecisionOn2 → importedPositivityDecisionOn,
+  UltimatePositivityDecisionOn2 → importedUltimatePositivityDecisionOn,
+  PositivityStableOrOscillating2 → importedPositivityStableOrOscillating,
+  DominantDegreeZeroDecisions → importedPositivitySimpleDominant,
+  PositivityTame2 → importedPositivityTame,
+  NonnegativityUpToOrderFive → importedPositivityOrderFive,
+  nonnegativity_up_to_order_five → orderFivePositivityProof,
+  simple_nonnegativity_via_class_forms → simplePositivityProof,
+  simple_eventual_nonnegativity_decidable → simpleUltimatePositivityProof
 
 -- Check that the public recurrence and positivity definitions coincide definitionally
 -- with their imported counterparts.

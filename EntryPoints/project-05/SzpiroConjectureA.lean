@@ -1,6 +1,6 @@
 import Statements.SzpiroConjecture
-import P.M52474
-import P.M25538
+import P.Arithmetic.I.ImportedConstantSpecifications
+import P.Arithmetic.C.ConstantComputability
 
 /-!
 The argument identifies the explicit sharp constant by unfolding its formula and
@@ -13,25 +13,22 @@ Source · project-05 · Statements.SzpiroConjectureProvedA · lines 1–42
 
 namespace ReadingEdition.SzpiroConjectureAAdapter
 
-open w351061 renaming
-  w719260 → importedTower
-open w387988 renaming
-  w601363 → ImportedDivAt,
-  w737083 → ImportedIntegralAt,
-  w116968 → ImportedIsModelAt,
-  w029572 → importedMinDiscOrd,
-  v405730 → importedCondExp,
-  w072606 → importedLogMinDisc,
-  w372971 → importedLogTameCond,
-  w865801 → importedSzpiroIndex,
-  w155440 → importedSzpiroFieldSharpConst,
-  w482761 → ImportedSzpiroFieldSharpWith
-open w439130.w363232 renaming
-  w221412 → importedSharpConstant
-open w439130.w276051.w460399 renaming
-  w336477 → importedFieldBounds
-open w439130.w276051.w141059 renaming
-  w229061 → importedConstantComputable
+open StatementData renaming
+  expTower → importedTower
+open ArithmeticResults (ImportedSzpiroFieldSharpWith)
+open ArithmeticResults renaming
+  DivAt2 → ImportedDivAt,
+  IntegralAt2 → ImportedIntegralAt,
+  IsModelAt2 → ImportedIsModelAt,
+  minDiscOrd2 → importedMinDiscOrd,
+  condExp2 → importedCondExp,
+  logMinDisc2 → importedLogMinDisc,
+  logTameCond2 → importedLogTameCond,
+  szpiroIndex2 → importedSzpiroIndex,
+  szpiroFieldSharpConst2 → importedSzpiroFieldSharpConst
+open ArithmeticCore.ImportedConstants (importedSharpConstant)
+open ArithmeticCore.Effective.ImportedConstantSpecs (importedFieldBounds)
+open ArithmeticCore.Effective.PrimrecClosure (importedConstantComputable)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

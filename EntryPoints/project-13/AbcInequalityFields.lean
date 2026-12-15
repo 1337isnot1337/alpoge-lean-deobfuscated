@@ -1,8 +1,8 @@
 import Statements.AbcInequalityFields
-import P.M30189
-import P.M23062
-import P.M26645
-import P.M79240
+import P.NumberFields.B.BoundedAbcInequalities
+import P.Arithmetic.F.FixedDegreeAbcProofAssembly
+import P.Arithmetic.E.ExplicitRelativeHeightBounds
+import P.Arithmetic.R.RationalBaseHeightSpecialization
 
 /-!
 The public height, radical and inequality definitions agree definitionally with the
@@ -15,21 +15,19 @@ Source · project-13 · Statements.AbcInequalityFieldsProved · lines 1–27
 
 namespace ReadingEdition.AbcInequalityFieldsAdapter
 
-open w351061 renaming
+open StatementData renaming
   ht → importedAbsoluteLogHeight,
-  w647290 → importedLogarithmicRadical,
-  w719260 → importedTower,
-  w725609 → ImportedSharpInequalityAt,
-  w247849 → ImportedSharpInequalityAllDegrees
-open w439130.w078010 renaming
-  w754962 → ImportedSharpInequalityFixedDegree,
-  w681638 → importedSharpFixedDegreeProof
-open w439130.w906888.v992012 renaming
-  w311916 → ImportedInequalityFixedDegree,
-  w737428 → importedFixedDegreeInequalityProof
-open w439130.v274497 renaming
-  w180504 → deriveSharpAllDegrees,
-  w290036 → sharpAllDegreesInput
+  logarithmicRadical2 → importedLogarithmicRadical,
+  expTower → importedTower,
+  SharpInequalityAt2 → ImportedSharpInequalityAt,
+  SharpInequalityAllDegrees2 → ImportedSharpInequalityAllDegrees
+open ArithmeticCore.FixedDegree2 (importedSharpFixedDegreeProof)
+open ArithmeticCore.FixedDegree2 renaming
+  SharpInequalityFixedDegree2 → ImportedSharpInequalityFixedDegree
+open ArithmeticCore.NumberFields.Bounded2 renaming
+  InequalityFixedDegree2 → ImportedInequalityFixedDegree,
+  inequality_fixed_degree → importedFixedDegreeInequalityProof
+open ArithmeticCore.UniformExplicitBoundsForm (deriveSharpAllDegrees sharpAllDegreesInput)
 
 -- Checking definitional equality verifies that the height normalization, radical and
 -- explicit constants agree.

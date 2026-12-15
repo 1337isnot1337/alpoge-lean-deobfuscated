@@ -1,5 +1,5 @@
 import Statements.SerreUniformityQuestion
-import P.M83833
+import P.Arithmetic.U.UniformityFromHeightEstimates
 
 /-!
 The proof identifies the public strong uniformity assertion with the imported theorem
@@ -18,13 +18,13 @@ set_option maxSynthPendingDepth 3
 
 -- Check that the public and imported strong uniformity propositions are definitionally
 -- equal.
-theorem StrongSerreUniformityProof.strongUniformityDefinitionsAgree : @SerreUniformityQuestion.StrongUniformity = @_root_.w882379 := rfl
+theorem StrongSerreUniformityProof.strongUniformityDefinitionsAgree : @SerreUniformityQuestion.StrongUniformity = @_root_.largePrimeTorsionGaloisImage := rfl
 
 -- Express this equality using the actual type of the imported proof.
-theorem StrongSerreUniformityProof.strongUniformityEqImportedTheoremType : SerreUniformityQuestion.StrongUniformity = (type_of% @w849015) :=
+theorem StrongSerreUniformityProof.strongUniformityEqImportedTheoremType : SerreUniformityQuestion.StrongUniformity = (type_of% @strong_uniformity) :=
   StrongSerreUniformityProof.strongUniformityDefinitionsAgree
 
 -- Transport the imported proof back to the public strong uniformity proposition.
-theorem StrongSerreUniformityProof.proveStrongSerreUniformity : SerreUniformityQuestion.StrongUniformity := StrongSerreUniformityProof.strongUniformityEqImportedTheoremType.mpr @w849015
+theorem StrongSerreUniformityProof.proveStrongSerreUniformity : SerreUniformityQuestion.StrongUniformity := StrongSerreUniformityProof.strongUniformityEqImportedTheoremType.mpr @strong_uniformity
 
 end ReadingEdition.SerreUniformityQuestionWBAdapter

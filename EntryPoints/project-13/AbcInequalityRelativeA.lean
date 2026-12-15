@@ -1,5 +1,5 @@
 import Statements.AbcInequalityRelative
-import P.M23062
+import P.Arithmetic.F.FixedDegreeAbcProofAssembly
 
 /-!
 The relative form is the fixed-degree statement. Transport its proof along the definitional equality.
@@ -9,14 +9,11 @@ Source · project-13 · Statements.AbcInequalityRelativeProvedA · lines 1–19
 
 namespace ReadingEdition.AbcInequalityRelativeAAdapter
 
-open w439130.w078010 renaming
-  w343941 → fixedDegreeProof,
-  w968224 → sourceAbcRelativeFixedDegree
-open w351061 renaming
+open ArithmeticCore.FixedDegree2 (fixedDegreeProof sourceAbcRelativeFixedDegree)
+open StatementData renaming
   ht → sourceAbsoluteLogHeight,
-  w647290 → sourceLogarithmicRadical
-open w439130.v274497 renaming
-  w412950 → sourceRelativeAt
+  logarithmicRadical2 → sourceLogarithmicRadical
+open ArithmeticCore.UniformExplicitBoundsForm (sourceRelativeAt)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

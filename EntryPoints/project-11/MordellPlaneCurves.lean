@@ -1,5 +1,5 @@
 import Statements.MordellPlaneCurves
-import P.M09518
+import P.ExplicitBounds.P.PlaneCurveHeightOfGenusAtLeastTwo
 
 /-!
 Identify the height, place and genus conventions for plane models. The last equality checks the type of the imported bound.
@@ -9,15 +9,15 @@ Source · project-11 · Statements.MordellPlaneCurvesProved · lines 1–17
 
 namespace ReadingEdition.MordellPlaneCurvesAdapter
 
-open w403962.w180618 renaming
-  w921537 → planeCurveBound
-open w351061 renaming
+open ArithBounds.EffectiveMordell2 renaming
+  plane_curve_max_height_bound → planeCurveBound
+open StatementData renaming
   ht → sourceAbsoluteLogHeight
-open w439130.w845435 renaming
-  w340002 → sourceAlgebraicNumbers,
-  w877358 → sourcePlace,
-  w541206 → sourceGenus,
-  w650212 → sourceHasLargeHeight
+open ArithmeticCore.PlaneModel2 renaming
+  AlgNumbers → sourceAlgebraicNumbers,
+  FunctionFieldPlace → sourcePlace,
+  Genus2 → sourceGenus,
+  IrreducibleWithGenusAtLeastTwo → sourceHasLargeHeight
 
 theorem definitions_eq :
     @MordellPlaneCurves.AbcStatement.absoluteLogHeight = @sourceAbsoluteLogHeight ∧

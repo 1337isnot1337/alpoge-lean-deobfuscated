@@ -1,6 +1,6 @@
 import Statements.BombieriLangHeights
-import P.M28944
-import P.M71396
+import P.Arithmetic.L.LogarithmicBoundsFromUniformPoints
+import P.Arithmetic.D.DoubleExponentialInputInstances
 
 /-!
 The proof transfers seven height bounds from the imported results by identifying the
@@ -13,56 +13,50 @@ Source · project-04 · Statements.BombieriLangHeightsProvedA · lines 1–108
 
 namespace ReadingEdition.BombieriLangHeightsAAdapter
 
-open w439130.V.w618655 renaming
-  v992012 → importedBounded,
-  w536890 → importedExceptional,
-  w854558 → importedAlgOfSize,
-  w440010 → importedSpecialises
-open w439130.V.w052580 renaming
-  w172914 → importedWedgeD,
-  w187923 → importedPluriForm,
-  w818004 → importedIsRegularOn,
-  w502629 → importedHasTrdeg,
-  w556954 → importedIsDivisorial,
-  w816067 → importedIndependentRatios,
-  w776944 → importedIsGeneralType
-open w439130.v518328 renaming
-  v655071 → importedHeightTransferCount,
-  v999155 → ImportedHeightTransferData,
-  w379801 → ImportedHeightTransferSite
-open w439130.w772194 renaming
-  v506607 → ImportedHyperbolicSpace,
-  w450912 → importedNoEntireCurve,
-  v887503 → ImportedChain,
-  w910908 → importedHyperbolicModulo
-open w439130.w772194.v795747 renaming
-  w193029 → importedOffBoundary,
-  w311490 → importedIsLogOn,
-  w015583 → importedIsLogGeneralType
-open w439130.w494928 renaming
-  v080867 → importedBrodyValue,
-  w232148 → importedBrodyIsForm,
-  v439092 → importedBrodyCone,
-  v064836 → importedBrodyBoundary
-open w439130.w680124 renaming
-  w097496 → importedProjectiveZerosAt,
-  w175543 → importedProjectiveLevelWith,
-  w535252 → importedProjectiveGeneralWith,
-  w062880 → importedProjectiveSpecialWith,
-  w588208 → importedProjectiveHyperbolicWith,
-  v538031 → importedProjectiveLevelBound,
-  w225906 → importedProjectiveGeneralBound,
-  w156835 → importedProjectiveSpecialBound,
-  w942444 → importedProjectiveHyperbolicBound
-open w439130.v518328.w379801 renaming
+open ArithmeticCore.V.Vojta renaming
+  Bounded2 → importedBounded,
+  Exceptional2 → importedExceptional,
+  AlgOfSize2 → importedAlgOfSize,
+  Specialises2 → importedSpecialises
+open ArithmeticCore.V.SchemeSetting2 renaming
+  wedgeD2 → importedWedgeD,
+  PluriForm2 → importedPluriForm,
+  IsRegularOn2 → importedIsRegularOn,
+  HasTrdeg2 → importedHasTrdeg,
+  IsDivisorial2 → importedIsDivisorial,
+  IndependentRatios2 → importedIndependentRatios,
+  IsGeneralType2 → importedIsGeneralType
+open ArithmeticCore.HeightTransfer2 (ImportedHeightTransferSite)
+open ArithmeticCore.HeightTransfer2 renaming
+  count2 → importedHeightTransferCount,
+  Data2 → ImportedHeightTransferData
+open ArithmeticCore.Hyperbolic2 (ImportedChain importedHyperbolicModulo)
+open ArithmeticCore.Hyperbolic2 renaming
+  ComplexVec → ImportedHyperbolicSpace,
+  NoEntireCurve2 → importedNoEntireCurve
+open ArithmeticCore.Hyperbolic2.Log2 renaming
+  OffBoundary2 → importedOffBoundary,
+  IsLogOn2 → importedIsLogOn,
+  IsLogGeneralType2 → importedIsLogGeneralType
+open ArithmeticCore.Brody2 renaming
+  value2 → importedBrodyValue,
+  IsForm2 → importedBrodyIsForm,
+  cone2 → importedBrodyCone,
+  boundary2 → importedBrodyBoundary
+open ArithmeticCore.ProjectiveHeights2 (importedProjectiveLevelWith importedProjectiveLevelBound)
+open ArithmeticCore.ProjectiveHeights2 renaming
+  zerosAt2 → importedProjectiveZerosAt,
+  importedLogarithmicGeneralWith → importedProjectiveGeneralWith,
+  importedLogarithmicSpecialWith → importedProjectiveSpecialWith,
+  importedLogarithmicHyperbolicWith → importedProjectiveHyperbolicWith,
+  importedLogarithmicGeneralBound → importedProjectiveGeneralBound,
+  importedLogarithmicSpecialBound → importedProjectiveSpecialBound,
+  importedLogarithmicHyperbolicBound → importedProjectiveHyperbolicBound
+open ArithmeticCore.HeightTransfer2.ImportedHeightTransferSite renaming
   mk → mkImportedHeightTransferSite
-open w439130.w101341 renaming
-  w535252 → importedLogarithmicGeneralWith,
-  w062880 → importedLogarithmicSpecialWith,
-  w588208 → importedLogarithmicHyperbolicWith,
-  w225906 → importedLogarithmicGeneralBound,
-  w156835 → importedLogarithmicSpecialBound,
-  w942444 → importedLogarithmicHyperbolicBound
+open ArithmeticCore.DoubleExpInput (importedLogarithmicGeneralWith importedLogarithmicSpecialWith)
+open ArithmeticCore.DoubleExpInput (importedLogarithmicHyperbolicWith importedLogarithmicGeneralBound)
+open ArithmeticCore.DoubleExpInput (importedLogarithmicSpecialBound importedLogarithmicHyperbolicBound)
 
 namespace HeightsFromEquationsProof
 

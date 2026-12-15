@@ -19,8 +19,8 @@ A reference such as `07/P.M03983 6–12` means lines 6–12 in the named module 
 The public statement files in the two projects have identical SHA-256 hashes.
 See `07/Statements.FueterPolyaConjecture 15–40` for the predicates and `05/Statements.FueterPolyaConjecture 257–280` for the quantifiers and conjunctions.
 
-* The [integer entry point](../EntryPoints/project-07/FueterPolyaConjectureA.lean#L28-L50) supplies `IntegerStatement` from `07/Statements.FueterPolyaConjectureProvedA 13–22`.
-* The [rational entry point](../EntryPoints/project-05/FueterPolyaConjectureB.lean#L300-L315) supplies `RationalCase`. Its final theorem takes `IntegerStatement` **as an argument** (`05/Statements.FueterPolyaConjectureProvedB 184–202`).
+* The [integer entry point](../EntryPoints/project-07/FueterPolyaConjectureA.lean#L27-L49) supplies `IntegerStatement` from `07/Statements.FueterPolyaConjectureProvedA 13–22`.
+* The [rational entry point](../EntryPoints/project-05/FueterPolyaConjectureB.lean#L287-L302) supplies `RationalCase`. Its final theorem takes `IntegerStatement` **as an argument** (`05/Statements.FueterPolyaConjectureProvedB 184–202`).
 
 This is a source walkthrough. It does not independently check the imported estimates or compile the two projects together.
 
@@ -151,7 +151,7 @@ Every odd $n>24+2A$ gives an injection. The preceding theorem then implies that 
 `05/P.M15143 295–331` and `05/P.M15143 340–360` finish the integer and rational reductions.
 The [explicit theorem](../EntryPoints/project-03/FueterPolyaExplicit.lean#L16-L24) gives the same kind of injection for odd $n$ at least six iterations of $x\mapsto2^x$ starting at $421$.
 
-The [recursive constant comparison](../EntryPoints/project-05/FueterPolyaConjectureB.lean#L191-L201) illustrates the work needed to transport these bounds into the public definitions.
+The [recursive constant comparison](../EntryPoints/project-05/FueterPolyaConjectureB.lean#L178-L188) illustrates the work needed to transport these bounds into the public definitions.
 For the final collision on the quadrant, use the [inventory reader](../CONTRIBUTING.md#trace-the-mathematics) with the indicated archive present.
 
 ```sh

@@ -1,5 +1,5 @@
 import Statements.UniformMordellCountSharp
-import P.M64130
+import P.Curves.U.UniformPointsFromCurveModels
 
 /-!
 The argument converts smooth curves between the public and imported structures by
@@ -12,15 +12,15 @@ Source · project-03 · Statements.UniformMordellCountSharpProvedC · lines 1–
 
 namespace ReadingEdition.UniformMordellCountSharpCAdapter
 
-open w439130.w285463 renaming
-  w334086 → importedFormsOn,
-  v996365 → importedConstants,
-  w461946 → importedLocalRing,
+open ArithmeticCore.SmoothCurveData (importedSharpUniformMordellCount)
+open ArithmeticCore.SmoothCurveData renaming
+  formsOn2 → importedFormsOn,
+  constants2 → importedConstants,
+  localRing2 → importedLocalRing,
   mk → mkImportedSmoothCurve,
-  w190998 → ImportedUniformPoints,
-  w173159 → importedSharpUniformMordellCount
-open w439130 renaming
-  w285463 → ImportedSmoothCurve
+  RationalPointBoundByGenusAndDegree → ImportedUniformPoints
+open ArithmeticCore renaming
+  SmoothCurveData → ImportedSmoothCurve
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -50,7 +50,7 @@ abbrev fromImportedCurve {F : Type} [Field F] (C : ImportedSmoothCurve F) : Unif
 -- The round trips recover the original curves and the forward conversion preserves
 -- genus.
 theorem inverse {F : Type} [Field F] :
-    (∀ C : UniformMordellCountSharp.Arithmetic.SmoothCurve F, fromImportedCurve (toImportedCurve C) = C ∧ (toImportedCurve C).w236986 = C.genus) ∧
+    (∀ C : UniformMordellCountSharp.Arithmetic.SmoothCurve F, fromImportedCurve (toImportedCurve C) = C ∧ (toImportedCurve C).genus2 = C.genus) ∧
     ∀ C : ImportedSmoothCurve F, toImportedCurve (fromImportedCurve C) = C :=
   ⟨fun _ => ⟨rfl, rfl⟩, fun _ => rfl⟩
 

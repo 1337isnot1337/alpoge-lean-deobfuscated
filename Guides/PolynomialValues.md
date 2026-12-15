@@ -6,9 +6,9 @@ helps answer both questions. Its role depends on which points belong to the doma
 
 `Statements.PolynomialValues 47–54` groups three claims as `FewValues ∧ Sectors`,
 where the second component is itself a conjunction.
-The [first adapter](../EntryPoints/project-07/PolynomialValuesA.lean#L23-L30)
+The [first adapter](../EntryPoints/project-07/PolynomialValuesA.lean#L21-L28)
 follows `Statements.PolynomialValuesProvedA 10–17`. The
-[second adapter](../EntryPoints/project-07/PolynomialValuesB.lean#L24-L30)
+[second adapter](../EntryPoints/project-07/PolynomialValuesB.lean#L19-L25)
 follows `Statements.PolynomialValuesProvedB 10–16`.
 
 ## Counting distinct outputs on the whole lattice

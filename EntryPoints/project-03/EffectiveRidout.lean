@@ -1,5 +1,5 @@
 import Statements.EffectiveRidout
-import P.M59793
+import P.Roth.E.ExplicitRidoutConstantBound
 
 /-!
 The comparison includes both the coefficient norm and the explicit choice of bound in the Ridout estimate.
@@ -9,13 +9,13 @@ Source · project-03 · Statements.EffectiveRidoutProved · lines 1–17
 
 namespace ReadingEdition.EffectiveRidoutAdapter
 
-open w439130.v447140 renaming
-  w079463 → ridoutBound,
-  v804937 → sourceCoefficientNorm,
-  w990363 → sourceLogSum,
-  w589546 → sourceRidoutBound,
-  w066673 → sourceRidoutWith,
-  w121076 → sourceRidoutExplicit
+open ArithmeticCore.Roth2 renaming
+  ridout_with_explicit_constant → ridoutBound,
+  integerPolynomialCoeffL1 → sourceCoefficientNorm,
+  sumOfPrimeLogs → sourceLogSum,
+  RidoutLocalProductBound → sourceRidoutBound,
+  RidoutBoundWithConstant → sourceRidoutWith,
+  explicitRidoutConstant → sourceRidoutExplicit
 
 theorem definitions_eq :
     @EffectiveRidout.Arithmetic.Roth.coefficientNorm = @sourceCoefficientNorm ∧

@@ -1,5 +1,5 @@
 import Statements.UniformMordellCountDefinitions
-import P.M25770
+import P.Curves.I.ImportedPointAndModelBounds
 
 /-!
 The explicit degree bound agrees definitionally with the imported bound obtained by
@@ -12,11 +12,10 @@ Source · project-08 · Statements.UniformMordellCountProved · lines 1–23
 
 namespace ReadingEdition.UniformMordellCountAdapter
 
-open w439130.w839823 renaming
-  w565234 → importedDegreeBound
-open w439130.w285463 renaming
-  w137155 → importedUniformMordellCount
-open w282237 renaming
+open ArithmeticCore.CurveBounds2 renaming
+  sixteenJumpPointBound → importedDegreeBound
+open ArithmeticCore.SmoothCurveData (importedUniformMordellCount)
+open PointData2 renaming
   points → uniformCurvePointsIff
 
 set_option autoImplicit false

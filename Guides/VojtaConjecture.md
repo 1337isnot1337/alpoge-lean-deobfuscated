@@ -2,7 +2,7 @@
 
 The easiest way to see what changes when you let the point field grow is to look at the **error term**. With a fixed relative degree bound the logarithmic root discriminant enters with coefficient one. Allow all degrees and the exceptional set can be fixed independently of degree, at the cost of a power of a logarithm multiplying the discriminant term.
 
-The [project-06 reading edition](../EntryPoints/project-06/VojtaConjecture.lean#L14-L23) follows `Statements.VojtaConjectureProved 4–5`. The adapter `w873921.iff` in `Statements.VojtaConjectureDefinitions 184–194` uses conversions in both directions. The public result pairs an explicit theorem with a consequence, `Statements.VojtaConjecture 375–386`. This guide traces the Alpöge–Anonymous–Claude source and checks locations and file hashes. It does not report a fresh build or independent verification of the underlying estimates.
+The [project-06 reading edition](../EntryPoints/project-06/VojtaConjecture.lean#L14-L21) follows `Statements.VojtaConjectureProved 4–5`. The adapter `w873921.iff` in `Statements.VojtaConjectureDefinitions 184–194` uses conversions in both directions. The public result pairs an explicit theorem with a consequence, `Statements.VojtaConjecture 375–386`. This guide traces the Alpöge–Anonymous–Claude source and checks locations and file hashes. It does not report a fresh build or independent verification of the underlying estimates.
 
 ## Read the inequality with the same normalizations
 

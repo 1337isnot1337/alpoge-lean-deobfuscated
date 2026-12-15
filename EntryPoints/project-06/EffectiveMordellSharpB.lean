@@ -1,5 +1,5 @@
 import Statements.EffectiveMordellSharp
-import P.M83497
+import P.Arithmetic.S.SiegelBoundFromThreeHeightInputs
 
 /-!
 After matching the place, genus and height conventions, pair the Mordell and Siegel results.
@@ -9,20 +9,16 @@ Source · project-06 · Statements.EffectiveMordellSharpProvedB · lines 1–23
 
 namespace ReadingEdition.EffectiveMordellSharpBAdapter
 
-open w439130.w660845.w517469 renaming
-  w538457 → mordellProof,
-  w499241 → siegelProof,
-  w093581 → sourceFieldTerm,
-  w092545 → sourceMordell,
-  w137641 → sourceSiegel
-open w351061 renaming
+open ArithmeticCore.EffectiveDiophantineBounds.SourceBounds (mordellProof siegelProof sourceFieldTerm)
+open ArithmeticCore.EffectiveDiophantineBounds.SourceBounds (sourceMordell sourceSiegel)
+open StatementData renaming
   ht → sourceAbsoluteLogHeight
-open w439130.w845435 renaming
-  w877358 → sourcePlace,
-  w541206 → sourceGenus,
-  w650212 → sourceHasLargeHeight
-open w439130.w660845 renaming
-  w830753 → sourceType'
+open ArithmeticCore.PlaneModel2 renaming
+  FunctionFieldPlace → sourcePlace,
+  Genus2 → sourceGenus,
+  IrreducibleWithGenusAtLeastTwo → sourceHasLargeHeight
+open ArithmeticCore.EffectiveDiophantineBounds renaming
+  sourceTypePrime → sourceType'
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -1,5 +1,5 @@
 import Statements.BombieriLangHeights
-import P.M74634
+import P.AdditionalResults.S.SingleModuleImportPart3
 
 /-!
 The proof identifies the search procedures and their zero sets, then proves equivalence
@@ -11,17 +11,16 @@ Source · project-09 · Statements.BombieriLangHeightsProvedD · lines 1–40
 
 namespace ReadingEdition.BombieriLangHeightsDAdapter
 
-open w439130.V.w052580 renaming
-  v107705 → ImportedSearchProcedure
-open w439130.V.w052580.v107705 renaming
+open ArithmeticCore.V.SchemeSetting2 renaming
+  SearchProcedure2 → ImportedSearchProcedure
+open ArithmeticCore.V.SchemeSetting2.SearchProcedure2 renaming
   val → importedSearchProcedureValue
-open w439130.w772194 renaming
-  v506607 → ImportedHyperbolicSpace,
-  v887503 → ImportedChain,
-  w910908 → importedHyperbolicModulo
-open w439130.w824234 renaming
-  w410638 → importedSearchZerosOf,
-  w203157 → importedHyperbolicAlgorithmTheorem
+open ArithmeticCore.Hyperbolic2 (ImportedChain importedHyperbolicModulo)
+open ArithmeticCore.Hyperbolic2 renaming
+  ComplexVec → ImportedHyperbolicSpace
+open ArithmeticCore.SearchHeights2 (importedHyperbolicAlgorithmTheorem)
+open ArithmeticCore.SearchHeights2 renaming
+  commonZerosAtParameter → importedSearchZerosOf
 
 namespace ExplicitHeightAlgorithmProof
 

@@ -1,6 +1,6 @@
 # A four-term height bound, including one zero coordinate
 
-The [entry point](../EntryPoints/project-12/FourTermEquationA.lean#L23-L29) proves `FourTermEquation.Bound`.
+The [entry point](../EntryPoints/project-12/FourTermEquationA.lean#L20-L26) proves `FourTermEquation.Bound`.
 Its most instructive step is a change of variables. A bound for **four nonzero terms**
 can control a solution with just **three nonzero terms**. It costs one increment in
 an argument of the Ackermann function.

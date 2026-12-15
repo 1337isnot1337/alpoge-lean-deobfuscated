@@ -6,8 +6,8 @@ The Alpöge–Anonymous–Claude release uses two projects with byte-identical c
 
 | Reading edition | Original theorem | Public part |
 | --- | --- | --- |
-| [project-05, A](../EntryPoints/project-05/BombieriLangConjectureA.lean#L85-L99) | `w453711.w765667` | `BombieriLangBound` combines non-density and a quantitative height alternative. |
-| [project-01, B](../EntryPoints/project-01/BombieriLangConjectureB.lean#L74-L86) | `w692440.w765667` | `LangVojtaFiniteness` combines finiteness off a hypersurface for a logarithmic model and finiteness for a projectively hyperbolic set. |
+| [project-05, A](../EntryPoints/project-05/BombieriLangConjectureA.lean#L81-L95) | `w453711.w765667` | `BombieriLangBound` combines non-density and a quantitative height alternative. |
+| [project-01, B](../EntryPoints/project-01/BombieriLangConjectureB.lean#L73-L85) | `w692440.w765667` | `LangVojtaFiniteness` combines finiteness off a hypersurface for a logarithmic model and finiteness for a projectively hyperbolic set. |
 
 This walkthrough traces original source, with inventory and line checks. It does not report a new Lean build or independent verification of the geometric and height theorems used as inputs.
 

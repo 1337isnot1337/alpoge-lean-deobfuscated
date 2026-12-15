@@ -1,5 +1,5 @@
 import Statements.SerreUniformityQuestion
-import P.M38520
+import P.AdditionalResults.E.ExplicitUniformGaloisImageBound
 
 /-!
 Let d be the degree of the number field. For a non-CM elliptic curve and a
@@ -12,15 +12,14 @@ Source · project-06 · Statements.SerreUniformityQuestionProvedWA · lines 1–
 
 namespace ReadingEdition.SerreUniformityQuestionWAAdapter
 
-open w908563 renaming
-  v819083 → importedPoints,
-  v089970 → importedArithmeticAction,
-  w192991 → importedWithoutComplexMultiplication,
-  w524132 → importedContainsSpecialLinear,
-  v359527 → importedFullImage,
-  v419420 → importedStrengthenedLargeImageAbove
-open w461327 renaming
-  v656763 → importedStrengthenedLargeImageExplicitBound
+open GaloisImages2 renaming
+  AlgClosurePoints → importedPoints,
+  act2 → importedArithmeticAction,
+  WithoutComplexMultiplication2 → importedWithoutComplexMultiplication,
+  ContainsSpecialLinear2 → importedContainsSpecialLinear,
+  Full2 → importedFullImage,
+  Uniform3 → importedStrengthenedLargeImageAbove
+open LargeGaloisImages (importedStrengthenedLargeImageExplicitBound)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

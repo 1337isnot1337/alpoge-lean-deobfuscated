@@ -1,5 +1,5 @@
 import Statements.BombieriLangConjecture
-import P.M33423
+import P.Hyperbolicity.H.HyperbolicProofInputAssembly
 
 /-!
 The proof transfers the generated Lang–Vojta finiteness result between two equivalent
@@ -12,21 +12,20 @@ Source · project-01 · Statements.BombieriLangConjectureProvedB · lines 1–48
 
 namespace ReadingEdition.BombieriLangConjectureBAdapter
 
-open w439130.V.w052580 renaming
-  w172914 → importedWedgeD,
-  w187923 → importedPluriForm,
-  w502629 → importedHasTrdeg,
-  w816067 → importedIndependentRatios,
-  v827334 → ImportedModel
-open w439130.w772194.v795747 renaming
-  w193029 → importedOffBoundary,
-  w311490 → importedIsLogOn,
-  w015583 → importedIsLogGeneralType,
-  w360671 → importedLangVojtaGenerated,
-  w101065 → generatedLangVojtaFinitenessProof
-open w439130.w772194 renaming
-  w536342 → importedHyperbolicFinite,
-  w323190 → hyperbolicFinitenessProof
+open ArithmeticCore.V.SchemeSetting2 (ImportedModel)
+open ArithmeticCore.V.SchemeSetting2 renaming
+  wedgeD2 → importedWedgeD,
+  PluriForm2 → importedPluriForm,
+  HasTrdeg2 → importedHasTrdeg,
+  IndependentRatios2 → importedIndependentRatios
+open ArithmeticCore.Hyperbolic2.Log2 (importedLangVojtaGenerated generatedLangVojtaFinitenessProof)
+open ArithmeticCore.Hyperbolic2.Log2 renaming
+  OffBoundary2 → importedOffBoundary,
+  IsLogOn2 → importedIsLogOn,
+  IsLogGeneralType2 → importedIsLogGeneralType
+open ArithmeticCore.Hyperbolic2 (hyperbolicFinitenessProof)
+open ArithmeticCore.Hyperbolic2 renaming
+  HyperbolicFinite2 → importedHyperbolicFinite
 
 namespace LangVojtaFinitenessProof
 
@@ -50,7 +49,7 @@ def toImportedModel {k K : Type} [Field k] [Field K] [Algebra k K] (Y : Bombieri
   x := Y.x
   x_zero := Y.x_zero
   x_ne := Y.x_ne
-  w501751 := Y.adjoin_x
+  auxProof := Y.adjoin_x
 
 -- Recover a public model from the imported representation by reversing the field
 -- correspondence.
@@ -60,7 +59,7 @@ def toPublicModel {k K : Type} [Field k] [Field K] [Algebra k K] (Y : ImportedMo
   x := Y.x
   x_zero := Y.x_zero
   x_ne := Y.x_ne
-  adjoin_x := Y.w501751
+  adjoin_x := Y.auxProof
 
 -- Both conversions preserve every field, so their composites are identities by
 -- reflexivity.

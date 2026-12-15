@@ -1,5 +1,5 @@
 import Statements.SzpiroConjecture
-import P.M04824
+import P.Arithmetic.E.ExplicitWeierstrassConductorBounds
 
 /-!
 The proof identifies the public and imported conductors by matching Kodaira symbols and
@@ -12,34 +12,24 @@ Source · project-10 · Statements.SzpiroConjectureProvedB · lines 1–78
 
 namespace ReadingEdition.SzpiroConjectureBAdapter
 
-open w351061 renaming
-  w719260 → importedTower
-open w387988.w007212 renaming
-  w022120 → importedHasCoefficientOrders,
-  w233671 → importedHasCuspAtOrigin,
-  w416330 → importedCubicDisc,
-  w213565 → importedHasStarOrders,
-  w195938 → importedSatisfiesStarCondition,
-  w990196 → importedIsModelOf,
-  w125112 → importedOggValues,
-  w171622 → importedConductorExponent,
-  v579723 → importedConductor
-open w387988 renaming
-  w588313 → importedIsGloballyMinimal,
-  w707298 → importedSizeRoot
-open w439130.w363232 renaming
-  w704592 → importedIntegerConstant
-open w387988.w007212.w594332 renaming
-  w316087 → importedTypeI,
-  w795114 → importedTypeII,
-  w832021 → importedTypeIII,
-  w312668 → importedTypeIV,
-  w401001 → importedTypeIStar,
-  w164508 → importedTypeIVStar,
-  w254273 → importedTypeIIIStar,
-  w977806 → importedTypeIIStar
-open w439130.v850939.v215566 renaming
-  w066376 → importedRationalSzpiroBounds
+open StatementData renaming
+  expTower → importedTower
+open ArithmeticResults.ConductorCount2 (importedOggValues importedConductorExponent importedConductor)
+open ArithmeticResults.ConductorCount2 renaming
+  HasCoefficientOrders2 → importedHasCoefficientOrders,
+  HasCuspAtOrigin2 → importedHasCuspAtOrigin,
+  cubicDisc2 → importedCubicDisc,
+  HasStarOrders2 → importedHasStarOrders,
+  SatisfiesStarCondition2 → importedSatisfiesStarCondition,
+  IsModelOf2 → importedIsModelOf
+open ArithmeticResults (importedSizeRoot)
+open ArithmeticResults renaming
+  ImportedIsGloballyMinimal → importedIsGloballyMinimal
+open ArithmeticCore.ImportedConstants (importedIntegerConstant)
+open ArithmeticResults.ConductorCount2.KodairaSymbol2 (importedTypeI importedTypeII importedTypeIII)
+open ArithmeticResults.ConductorCount2.KodairaSymbol2 (importedTypeIV importedTypeIStar importedTypeIVStar)
+open ArithmeticResults.ConductorCount2.KodairaSymbol2 (importedTypeIIIStar importedTypeIIStar)
+open ArithmeticCore.EllipticCurves.ConductorBounds (importedRationalSzpiroBounds)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

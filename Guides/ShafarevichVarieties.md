@@ -46,7 +46,7 @@ in `P.M72386 6–25` and `P.M72386 28–42`.
 
 ## B · A homogeneous ideal
 
-Here $N$ counts the variables, $n$ is the projective dimension and $d$ controls the degrees of equations generating the ideal after saturation. The [second entry point](../EntryPoints/project-01/ShafarevichVarietiesB.lean#L98-L126) preserves **one computable function** $G$ for three conclusions. Put
+Here $N$ counts the variables, $n$ is the projective dimension and $d$ controls the degrees of equations generating the ideal after saturation. The [second entry point](../EntryPoints/project-01/ShafarevichVarietiesB.lean#L94-L122) preserves **one computable function** $G$ for three conclusions. Put
 
 $$
 \sigma=N+d,\qquad \kappa=(2r)^{G(\sigma)}.

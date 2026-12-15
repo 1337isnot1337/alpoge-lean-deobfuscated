@@ -1,5 +1,5 @@
 import Statements.BombieriLangConjecture
-import P.M15044
+import P.Arithmetic.A.AssembledExplicitInequalitiesPart2
 
 /-!
 The argument identifies the effective and geometric predicates and converts projective
@@ -12,26 +12,22 @@ Source · project-05 · Statements.BombieriLangConjectureProvedA · lines 1–53
 
 namespace ReadingEdition.BombieriLangConjectureAAdapter
 
-open w439130.V.w618655 renaming
-  v992012 → importedBounded,
-  w536890 → importedExceptional,
-  w854558 → importedAlgOfSize,
-  w913216 → importedQuotOfSize
-open w439130.V.w052580 renaming
-  w172914 → importedWedgeD,
-  w187923 → ImportedPluriForm,
-  w818004 → importedIsRegularOn,
-  w502629 → importedHasTrdeg,
-  w556954 → importedIsDivisorial,
-  w816067 → importedIndependentRatios,
-  w776944 → importedIsGeneralType,
-  w736076 → importedBigDivisorial,
-  w475708 → ImportedProjVariety,
-  w610358 → ImportedBombieriLang,
-  w513902 → ImportedBombieriLangWith
-open w439130.w534333 renaming
-  w602599 → importedBombieriLangProof,
-  w805179 → importedQuantitativeBombieriLangProof
+open ArithmeticCore.V.Vojta renaming
+  Bounded2 → importedBounded,
+  Exceptional2 → importedExceptional,
+  AlgOfSize2 → importedAlgOfSize,
+  QuotOfSize2 → importedQuotOfSize
+open ArithmeticCore.V.SchemeSetting2 (ImportedProjVariety ImportedBombieriLang ImportedBombieriLangWith)
+open ArithmeticCore.V.SchemeSetting2 renaming
+  wedgeD2 → importedWedgeD,
+  PluriForm2 → ImportedPluriForm,
+  IsRegularOn2 → importedIsRegularOn,
+  HasTrdeg2 → importedHasTrdeg,
+  IsDivisorial2 → importedIsDivisorial,
+  IndependentRatios2 → importedIndependentRatios,
+  IsGeneralType2 → importedIsGeneralType,
+  BigDivisorial2 → importedBigDivisorial
+open ArithmeticCore.ProofSteps (importedBombieriLangProof importedQuantitativeBombieriLangProof)
 
 namespace BombieriLangBoundTransfer
 

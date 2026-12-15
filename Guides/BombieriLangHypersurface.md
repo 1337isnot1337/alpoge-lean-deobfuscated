@@ -2,7 +2,7 @@
 
 The key observation is that a bound for **one coordinate ratio** is enough. If this ratio has bounded height and lies in a number field of bounded degree, it satisfies an integer polynomial from a fixed finite collection. Taking a product covers all possibilities without listing the fields or finding their rational points.
 
-This guide follows the Alpöge–Anonymous–Claude `project-04` originals. The [reading edition](../EntryPoints/project-04/BombieriLangHypersurface.lean#L102-L117) names the final inputs. This is source inspection with inventory checks, without a fresh Lean build or independent verification of the underlying height estimates.
+This guide follows the Alpöge–Anonymous–Claude `project-04` originals. The [reading edition](../EntryPoints/project-04/BombieriLangHypersurface.lean#L96-L111) names the final inputs. This is source inspection with inventory checks, without a fresh Lean build or independent verification of the underlying height estimates.
 
 ## What is uniform?
 

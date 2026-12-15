@@ -6,8 +6,8 @@ The Alpöge–Anonymous–Claude release splits `Statements.SzpiroConjecture 175
 
 | Project and reading edition | Public parts | Original theorem |
 | --- | --- | --- |
-| [project-05, part A](../EntryPoints/project-05/SzpiroConjectureA.lean#L70-L85) | `OverField ∧ ConstantComputable` | `w307933.w765667` |
-| [project-10, part B](../EntryPoints/project-10/SzpiroConjectureB.lean#L124-L136) | `OverRationals` | `w266767.w765667` |
+| [project-05, part A](../EntryPoints/project-05/SzpiroConjectureA.lean#L67-L82) | `OverField ∧ ConstantComputable` | `w307933.w765667` |
+| [project-10, part B](../EntryPoints/project-10/SzpiroConjectureB.lean#L114-L126) | `OverRationals` | `w266767.w765667` |
 
 These are original source references, checked against the inventory. This walkthrough does not independently verify the imported abc estimates, identify the formal conductor with other definitions in the literature, or report a new Lean build. The [sharp version](SzpiroConjectureSharp.md) has additional conclusions.
 

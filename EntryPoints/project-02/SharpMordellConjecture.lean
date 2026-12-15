@@ -1,8 +1,8 @@
 import Statements.SharpMordellConjectureDefinitions
-import P.M90027
-import P.M81726
-import P.M12030
-import P.M98984
+import P.Curves.A.AckermannConductorAndMordellBounds
+import P.Curves.M.MordellTowerBoundInstance
+import P.GeometricBounds.T.TwoStepMordellConeBound
+import P.GeometricBounds.T.ThreeStepMordellConeCorollaries
 
 /-!
 The proof combines eight equivalences that identify the public groups of sharp Mordell
@@ -15,43 +15,22 @@ Source · project-02 · Statements.SharpMordellConjectureProved · lines 1–59
 
 namespace ReadingEdition.SharpMordellConjectureAdapter
 
-open w439130.w285463 renaming
-  w215705 → importedSharpMordellExplicitAckermann,
-  w188566 → importedSharpMordellAllWithAckermann,
-  w074223 → importedPsiExists,
-  w328907 → importedSharpMordellAll,
-  w318829 → importedFiniteBad,
-  v452909 → importedComplete,
-  w932023 → importedComparable,
-  w039976 → importedPsiOfOne,
-  w137915 → importedSharpMordellAllWithNestedBound,
-  w098485 → importedDiscIsPsi,
-  w755491 → importedSharpMordellDiscWithNestedBound,
-  w397653 → importedDiscsOfWeil,
-  w871127 → importedDiscHeightIsGLB,
-  w639321 → importedSharpMordellWithAckermann,
-  w267157 → importedDiscMordellWithAckermann,
-  w670620 → importedHeightAckermannBounds,
-  w285260 → importedCanonicalAckermannBounds,
-  w211664 → importedDivisorAckermannBounds,
-  w438591 → importedWeilOfDiscs,
-  w227862 → importedPsiFibre,
-  w069825 → importedSharpMordell,
-  w987453 → importedPointedHeight,
-  w975502 → importedDivisorForms,
-  w578598 → importedSplittingProperties
-open w439130.w705092 renaming
-  w097608 → importedPointHeightDiagonal,
-  w754460 → importedPairHeightDiagonal
-open w888971 renaming
-  w297038 → explicitInequalities_iff_imported,
-  w919388 → sharpInequality_iff_imported,
-  w047254 → comparisons_iff_imported,
-  w462809 → explicitConstantsForm_iff_imported,
-  w357693 → ackermannBounds_iff_imported,
-  w724987 → auxiliaryInequalities_iff_imported,
-  w258880 → families_iff_imported,
-  w088338 → rings_iff_imported
+open ArithmeticCore.SmoothCurveData (importedSharpMordellExplicitAckermann importedSharpMordellAllWithAckermann)
+open ArithmeticCore.SmoothCurveData (importedPsiExists importedSharpMordellAll importedFiniteBad)
+open ArithmeticCore.SmoothCurveData (importedComplete importedComparable importedPsiOfOne)
+open ArithmeticCore.SmoothCurveData (importedSharpMordellAllWithNestedBound importedDiscIsPsi)
+open ArithmeticCore.SmoothCurveData (importedSharpMordellDiscWithNestedBound importedDiscsOfWeil)
+open ArithmeticCore.SmoothCurveData (importedDiscHeightIsGLB importedSharpMordellWithAckermann)
+open ArithmeticCore.SmoothCurveData (importedDiscMordellWithAckermann importedHeightAckermannBounds)
+open ArithmeticCore.SmoothCurveData (importedCanonicalAckermannBounds importedDivisorAckermannBounds)
+open ArithmeticCore.SmoothCurveData (importedWeilOfDiscs importedPsiFibre importedSharpMordell)
+open ArithmeticCore.SmoothCurveData (importedPointedHeight importedDivisorForms importedSplittingProperties)
+open ArithmeticCore.MilnorWood2 (importedPointHeightDiagonal importedPairHeightDiagonal)
+open SharpMordellBridge (explicitInequalities_iff_imported sharpInequality_iff_imported)
+open SharpMordellBridge (comparisons_iff_imported explicitConstantsForm_iff_imported)
+open SharpMordellBridge (auxiliaryInequalities_iff_imported families_iff_imported rings_iff_imported)
+open SharpMordellBridge renaming
+  ackermannBoundsIff → ackermannBounds_iff_imported
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

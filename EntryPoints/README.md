@@ -1,12 +1,23 @@
 # How published statements connect to the proof library
 
-These are uncompiled reading drafts of all 56 original entry files across 41 statements. Each file keeps its upstream imports. The numbered names are concentrated in the opening alias list so the proof body can refer to the mathematical objects by name. A few numbered imports, field projections and root declarations still appear in the proofs to match the upstream API.
+These 56 reading drafts connect 41 published statements to their proofs. Each entry imports the [renamed proof library](../Edition/) for its source project. The opening `open` commands give shorter names to the imported objects used in the proof. The source marker identifies the corresponding archive file. The [name index](../data/name-evidence.tsv) traces the local terminology to the original declarations.
+
+The repository checks the project, import list and source references of every entry. The entries remain drafts until their complete import trees build, their conclusions are compared with the published statements and their explanations are reviewed.
 
 Start with [Effective Roth](project-11/EffectiveRoth.lean). The first equality compares the threshold functions. The second compares the published proposition with the type of the internal theorem. The proof itself is supplied by that theorem. In contrast, the [Dedekind compositum argument](project-zeros/DedekindConjectureE.lean) also proves a transport result by matching ideals of each norm across a ring equivalence.
 
-An entry file explains how a proof is presented to a reader of the public statement. Its imported mathematics can still be opaque. [Rational abc](../RationalAbc.lean) is the first result with a separate standalone reading edition under development.
+The [rational abc walkthrough](../RATIONAL_ABC.md) follows the argument beyond the entry. The separate [teaching proof](../RationalAbc.lean) exposes the remaining hypotheses of that reconstruction.
 
-To check one file, use the environment of the **matching original project**. The same short module name can have a different meaning in another project. These files are outside the standalone Lake target.
+## Checking an entry
+
+From the repository root, use Lake to build the modules in the entry's imports. Then check the entry in that environment. For [rational abc](project-11/AbcInequalityRationals.lean) the commands are
+
+```sh
+lake build Statements.AbcInequalityRationals P.Arithmetic.E.ExplicitAbcAndPrimeSelection
+lake env lean --stdin < EntryPoints/project-11/AbcInequalityRationals.lean
+```
+
+The first command can require thousands of modules. The [build notes](../Edition/README.md) describe the proof library. A successful check of the entry establishes that the imported proof has the stated type. The mathematical interpretation of the definitions also needs review.
 
 | Published target | Project | Original module |
 | --- | --- | --- |

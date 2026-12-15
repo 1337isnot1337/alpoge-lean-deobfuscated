@@ -1,5 +1,5 @@
 import Statements.BombieriLangHeights
-import P.M15044
+import P.Arithmetic.A.AssembledExplicitInequalitiesPart2
 
 /-!
 The argument converts the pairs underlying the divisorial height inequality while
@@ -12,22 +12,20 @@ Source · project-05 · Statements.BombieriLangHeightsProvedC · lines 1–37
 
 namespace ReadingEdition.BombieriLangHeightsCAdapter
 
-open w439130.V.w618655 renaming
-  v992012 → importedBounded,
-  w536890 → importedExceptional,
-  w854558 → importedAlgOfSize,
-  w913216 → importedQuotOfSize,
-  w440010 → importedSpecialises
-open w439130.V.w052580 renaming
-  w556954 → importedIsDivisorial
-open w351061 renaming
+open ArithmeticCore.V.Vojta renaming
+  Bounded2 → importedBounded,
+  Exceptional2 → importedExceptional,
+  AlgOfSize2 → importedAlgOfSize,
+  QuotOfSize2 → importedQuotOfSize,
+  Specialises2 → importedSpecialises
+open ArithmeticCore.V.SchemeSetting2 renaming
+  IsDivisorial2 → importedIsDivisorial
+open StatementData renaming
   Pair → ImportedPair
-open w351061.Pair renaming
+open StatementData.Pair renaming
   mk → makeImportedPair
-open w439130.w534333 renaming
-  w910345 → ImportedLangVojtaWith,
-  w684304 → importedLogFormsAreDivisorialProof,
-  w206605 → importedQuantitativeLangVojtaProof
+open ArithmeticCore.ProofSteps (ImportedLangVojtaWith importedLogFormsAreDivisorialProof)
+open ArithmeticCore.ProofSteps (importedQuantitativeLangVojtaProof)
 
 namespace BombieriLangFormsTransfer
 
@@ -48,7 +46,7 @@ def toPair (P : BombieriLangHeights.AbcStatement.Pair) : ImportedPair :=
   @makeImportedPair P.K P.field P.charZero P.M P.x P.x_zero P.x_ne P.adjoin_x P.n P.der P.r P.g P.deg P.homogeneous P.proper
 
 def ofPair (P : ImportedPair) : BombieriLangHeights.AbcStatement.Pair :=
-  @BombieriLangHeights.AbcStatement.Pair.mk P.K P.field P.charZero P.M P.x P.x_zero P.x_ne P.w501751 P.n P.w107538 P.r P.g P.deg P.homogeneous P.proper
+  @BombieriLangHeights.AbcStatement.Pair.mk P.K P.field P.charZero P.M P.x P.x_zero P.x_ne P.auxProof P.n P.shiftDerivation P.r P.g P.deg P.homogeneous P.proper
 
 -- Both round trips reduce to the original pair by definitional equality.
 theorem inverse : (∀ P, ofPair (toPair P) = P) ∧ ∀ P, toPair (ofPair P) = P :=

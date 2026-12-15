@@ -14,8 +14,8 @@ For each row one seeks an entire $f$ satisfying the given identity for all $\Re 
 
 | Entry | Fields | Identity |
 | --- | --- | --- |
-| [C, quotient](../EntryPoints/project-zeros/DedekindConjectureC.lean#L12-L25) | A number field extension $k\subseteq K$ | $f(s)\zeta_k(s)=\zeta_K(s)$ |
-| [E, compositum](../EntryPoints/project-zeros/DedekindConjectureE.lean#L96-L104) | Number fields $K_1,K_2$ in a fixed algebraic closure of $\mathbb Q$ | $f(s)\zeta_{K_1}(s)\zeta_{K_2}(s)=\zeta_{K_1K_2}(s)\zeta_{K_1\cap K_2}(s)$ |
+| [C, quotient](../EntryPoints/project-zeros/DedekindConjectureC.lean#L12-L24) | A number field extension $k\subseteq K$ | $f(s)\zeta_k(s)=\zeta_K(s)$ |
+| [E, compositum](../EntryPoints/project-zeros/DedekindConjectureE.lean#L95-L103) | Number fields $K_1,K_2$ in a fixed algebraic closure of $\mathbb Q$ | $f(s)\zeta_{K_1}(s)\zeta_{K_2}(s)=\zeta_{K_1K_2}(s)\zeta_{K_1\cap K_2}(s)$ |
 
 Neither row assumes that the displayed fields are Galois over $\mathbb Q$.
 The product formulations avoid division at possible zeros. The equality with the original zeta functions only has to hold in the domain of convergence.
@@ -28,7 +28,7 @@ The second type takes intermediate fields in an arbitrary ambient **number field
 Both calls in `P.M72031` take `w920300.v556251.w750324` (`P.M13623 7–8`) as their argument.
 This theorem supplies `w165825`, defined in `P.M58662 40–50`, for **all** finite-dimensional complex representations of a Galois group.
 It allows a factor $(s-1)^{-\dim V^G}$ multiplying an entire function in the Euler product formula.
-The [published Artin entry](../EntryPoints/project-zeros/ArtinHolomorphy.lean#L12-L15) handles nontrivial irreducible representations. The two results share `w619974` in `P.M20676 54–71`.
+The [published Artin entry](../EntryPoints/project-zeros/ArtinHolomorphy.lean#L12-L14) handles nontrivial irreducible representations. The two results share `w619974` in `P.M20676 54–71`.
 The quotient representations used here may be reducible or even zero-dimensional.
 
 Work inside a finite Galois extension $M/\mathbb Q$ with group $G$.
@@ -123,10 +123,10 @@ If instead $K_1\subseteq K_2$, the quotient space vanishes because the two space
 
 ### Returning to the algebraic closure
 
-[The transport lemma](../EntryPoints/project-zeros/DedekindConjectureE.lean#L20-L37) matches ideals of each norm through a ring equivalence.
+[The transport lemma](../EntryPoints/project-zeros/DedekindConjectureE.lean#L19-L36) matches ideals of each norm through a ring equivalence.
 `Statements.DedekindConjectureProvedE 11–28` obtains norm preservation by comparing the finite quotient rings. This gives equality of the defining coefficients of both zeta functions.
 
-[The normal closure argument](../EntryPoints/project-zeros/DedekindConjectureE.lean#L39-L60) takes the normal closure of $K_1K_2$ inside the given algebraic closure.
+[The normal closure argument](../EntryPoints/project-zeros/DedekindConjectureE.lean#L38-L59) takes the normal closure of $K_1K_2$ inside the given algebraic closure.
 `Statements.DedekindConjectureProvedE 30–51` restricts both fields to this finite ambient field, applies the intermediate-field result and identifies both join and meet after lifting.
 The first route in `Statements.DedekindConjectureProvedE 87–99` has the required types after reversing the equality.
 The additional routes via subfields or complex embeddings are tactic alternatives. They impose no extra hypotheses.

@@ -1,5 +1,5 @@
 import Statements.FueterPolyaConjecture
-import P.M03983
+import P.Arithmetic.S.ShafarevichPairingConsequences
 
 /-!
 The proof checks that the binary polynomial evaluations and the three integer pairing
@@ -12,16 +12,15 @@ Source · project-07 · Statements.FueterPolyaConjectureProvedA · lines 1–22
 
 namespace ReadingEdition.FueterPolyaConjectureAAdapter
 
-open w439130.v648205.w626428 renaming
-  w260135 → ImportedBinaryPolynomial,
+open ArithmeticCore.Deduction2.BinaryValues2 (importedPairingUniquenessTheorem importedNoIntPairingTheorem)
+open ArithmeticCore.Deduction2.BinaryValues2 renaming
+  BinaryPolynomial2 → ImportedBinaryPolynomial,
   ev → importedBinaryEvaluation,
   val → importedIntegerEvaluation,
-  w374878 → importedNotOntoNat,
-  w237231 → importedPairingUnique,
-  w508086 → importedNoIntPairing,
-  w154633 → importedPairingUniquenessTheorem,
-  w138156 → importedNotOntoNatTheorem,
-  w399849 → importedNoIntPairingTheorem
+  BinaryRangeNeNaturals → importedNotOntoNat,
+  PairingUnique2 → importedPairingUnique,
+  NoIntPairing2 → importedNoIntPairing,
+  binary_range_ne_naturals → importedNotOntoNatTheorem
 
 -- The polynomial type and both evaluation functions agree definitionally, as do the
 -- three predicates built from them.

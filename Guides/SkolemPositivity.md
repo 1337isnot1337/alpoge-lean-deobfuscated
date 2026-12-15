@@ -4,7 +4,7 @@ The word *positive* here means **nonnegative**. Global positivity asks whether e
 For example, $u_m=2^m-2$ has initial terms $-1,0$ and satisfies $u_{m+2}=-2u_m+3u_{m+1}$.
 It passes only the ultimate test.
 
-The [entry point](../EntryPoints/project-03/SkolemPositivity.lean#L117-L128) combines ten results from the Alpöge–Anonymous–Claude archive `project-03`.
+The [entry point](../EntryPoints/project-03/SkolemPositivity.lean#L113-L124) combines ten results from the Alpöge–Anonymous–Claude archive `project-03`.
 Write **P** for `Statements.SkolemPositivity`. The quantifiers in **P** 145–173 and 185–211 matter.
 
 * The theorem gives computable Boolean functions for both questions on specified families.

@@ -2,7 +2,7 @@
 
 The three estimates in `AbcInequalityFields` have two quite different sources. For the first two, **set the base field equal to $\mathbb Q$** in a relative inequality. For the third, **apply an estimate for squarefree binary forms to $XY(X-Y)$**. The second move explains both the radical in the statement and the shift of one in the exponent parameter.
 
-This is a walkthrough of the Alpöge–Anonymous–Claude release. All module references are to `project-13` unless marked otherwise. The [reading edition](../EntryPoints/project-13/AbcInequalityFields.lean#L18-L59) renames the imported results. No new project build or independent verification of the underlying estimates is claimed here.
+This is a walkthrough of the Alpöge–Anonymous–Claude release. All module references are to `project-13` unless marked otherwise. The [reading edition](../EntryPoints/project-13/AbcInequalityFields.lean#L18-L57) renames the imported results. No new project build or independent verification of the underlying estimates is claimed here.
 
 ## What the three bounds say
 

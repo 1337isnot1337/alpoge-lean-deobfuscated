@@ -1,6 +1,6 @@
 import Statements.BombieriLangHypersurface
-import P.M53116
-import P.M79390
+import P.Arithmetic.P.ProjectiveHeightAndVanishingBounds
+import P.Vojta.G.GeneralTypeChartPresentation
 
 /-!
 The proof converts projective varieties between the public and imported structures while
@@ -13,31 +13,25 @@ Source · project-04 · Statements.BombieriLangHypersurfaceProved · lines 1–6
 
 namespace ReadingEdition.BombieriLangHypersurfaceAdapter
 
-open w439130.V.w618655 renaming
-  v992012 → importedBounded,
-  w536890 → importedExceptional,
-  w854558 → importedAlgOfSize,
-  w913216 → importedQuotOfSize
-open w439130.V.w052580 renaming
-  w172914 → importedWedgeD,
-  w187923 → importedPluriForm,
-  w818004 → importedIsRegularOn,
-  w502629 → importedHasTrdeg,
-  w556954 → importedIsDivisorial,
-  w816067 → importedIndependentRatios,
-  w776944 → importedIsGeneralType,
-  w736076 → importedBigDivisorial,
-  w475708 → ImportedProjVariety,
-  w666077 → importedSizedDataExist,
-  w853209 → importedSizedDataExistenceTheorem
-open w439130.w534333 renaming
-  w484235 → importedOneHypersurface,
-  w800559 → importedDivisorialHypersurfaceTheorem
-open w439130.w680124 renaming
-  w937632 → importedGeneralOver,
-  w692478 → importedOneHypersurfaceOver,
-  w457810 → importedGeneralHeightTheorem,
-  w521295 → importedProjectiveHypersurfaceTheorem
+open ArithmeticCore.V.Vojta renaming
+  Bounded2 → importedBounded,
+  Exceptional2 → importedExceptional,
+  AlgOfSize2 → importedAlgOfSize,
+  QuotOfSize2 → importedQuotOfSize
+open ArithmeticCore.V.SchemeSetting2 (ImportedProjVariety importedSizedDataExist)
+open ArithmeticCore.V.SchemeSetting2 (importedSizedDataExistenceTheorem)
+open ArithmeticCore.V.SchemeSetting2 renaming
+  wedgeD2 → importedWedgeD,
+  PluriForm2 → importedPluriForm,
+  IsRegularOn2 → importedIsRegularOn,
+  HasTrdeg2 → importedHasTrdeg,
+  IsDivisorial2 → importedIsDivisorial,
+  IndependentRatios2 → importedIndependentRatios,
+  IsGeneralType2 → importedIsGeneralType,
+  BigDivisorial2 → importedBigDivisorial
+open ArithmeticCore.ProofSteps (importedOneHypersurface importedDivisorialHypersurfaceTheorem)
+open ArithmeticCore.ProjectiveHeights2 (importedGeneralOver importedOneHypersurfaceOver)
+open ArithmeticCore.ProjectiveHeights2 (importedGeneralHeightTheorem importedProjectiveHypersurfaceTheorem)
 
 namespace BombieriLangHypersurfaceProof
 

@@ -1,5 +1,5 @@
 import Statements.EffectiveFaltingsCosets
-import P.M74223
+import P.AdditionalResults.D.DegreeBoundedExceptionalCosets
 
 /-!
 The proof translates abelian varieties, coordinate charts, logarithmic forms and group
@@ -13,69 +13,45 @@ Source · project-05 · Statements.EffectiveFaltingsCosetsProved · lines 1–21
 
 namespace ReadingEdition.EffectiveFaltingsCosetsAdapter
 
-open w630365 renaming
-  v864631 → importedAlgebraic,
-  w186652 → importedGround,
-  w756521 → importedSpecMap,
-  v080867 → importedValue,
-  w864268 → importedAbelianVariety,
-  w881658 → importedAdditionLawsExist,
-  w765373 → importedOffCosetsWith,
-  w284056 → importedAdditionLawsTheorem,
-  w000626 → importedExplicitOffCosetsBound,
-  w120610 → importedAckermannOffCosetsBound,
-  w877580 → importedOffCutCosetsWith,
-  w267846 → importedCutOutInWeightTheorem
-open w439130.V.w618655 renaming
-  w126701 → importedJump,
-  v992012 → importedBounded,
-  w536890 → importedExceptional,
-  w854558 → importedAlgOfSize,
-  w347205 → importedBaseBound,
-  w235124 → importedVojtaBound
-open w439130.w408040 renaming
-  v732650 → importedTangent
-open w387988.w607049 renaming
-  w809924 → importedSpecialise
-open w387988.w430892 renaming
-  v178736 → importedHomogeneous,
-  w728480 → importedInterior,
-  w398704 → importedLogValue,
-  v686540 → importedSized,
-  w913095 → importedCoeffHeight,
-  w473788 → importedLogForms,
-  w256949 → importedCosetsUniform,
-  w517497 → importedCosetListWith
-open w630365.w864268 renaming
-  w874488 → importedCharts
-open w387988.w430892.w473788 renaming
-  w606158 → importedGroupLaw
-open w439130.w949381 renaming
-  w468242 → importedConstantSizeC
-open w439130.E.w497490 renaming
-  w472919 → importedComparisonConstant,
-  w780137 → importedComparisonConstantDiagonal
-open w439130.E renaming
-  w933082 → importedAuxiliaryConstant,
-  w815907 → importedConstantM,
-  w305122 → importedConstantC,
-  w295084 → importedConstantH,
-  w963279 → importedDerivativeConstant,
-  w858269 → importedConstantZero
-open w439130 renaming
-  w066321 → importedPrimitiveElementConstant,
-  w148855 → importedNormFormConstant,
-  w330191 → importedCRel,
-  w949398 → importedBlockSize
-open w439130.w832602 renaming
-  w048771 → importedVojtaConst
-open w439130.w884085 renaming
-  w581994 → importedIteratedJumpAckermannBound
-open w439130.w276051.w430892 renaming
-  w159533 → importedExplicitUniformCosetsBound,
-  w113449 → importedExplicitCosetListBound,
-  w219242 → importedAckermannCosetListBound,
-  w329724 → importedIteratedJumpProperties
+open AbelianSetting2 (importedAdditionLawsExist importedOffCosetsWith importedExplicitOffCosetsBound)
+open AbelianSetting2 (importedAckermannOffCosetsBound importedOffCutCosetsWith importedCutOutInWeightTheorem)
+open AbelianSetting2 renaming
+  Algebraic2 → importedAlgebraic,
+  Ground2 → importedGround,
+  specMap2 → importedSpecMap,
+  value2 → importedValue,
+  AbelianVariety2 → importedAbelianVariety,
+  importedAdditionLawsExistProof → importedAdditionLawsTheorem
+open ArithmeticCore.V.Vojta (importedBaseBound importedVojtaBound)
+open ArithmeticCore.V.Vojta renaming
+  jump2 → importedJump,
+  Bounded2 → importedBounded,
+  Exceptional2 → importedExceptional,
+  AlgOfSize2 → importedAlgOfSize
+open ArithmeticCore.Specialization16 renaming
+  IsTangentData → importedTangent
+open ArithmeticResults.GeneratedCotangent2 renaming
+  specialise2 → importedSpecialise
+open ArithmeticResults.LogCotangent2 (importedLogForms importedCosetsUniform importedCosetListWith)
+open ArithmeticResults.LogCotangent2 renaming
+  Homogeneous2 → importedHomogeneous,
+  Interior2 → importedInterior,
+  logValue2 → importedLogValue,
+  Sized2 → importedSized,
+  coeffHeight2 → importedCoeffHeight
+open AbelianSetting2.AbelianVariety2 (importedCharts)
+open ArithmeticResults.LogCotangent2.importedLogForms (importedGroupLaw)
+open ArithmeticCore.ConstantTuple2 (importedConstantSizeC)
+open ArithmeticCore.E.UniformDimensionBounds (importedComparisonConstant importedComparisonConstantDiagonal)
+open ArithmeticCore.E (importedAuxiliaryConstant importedConstantM importedConstantC importedDerivativeConstant)
+open ArithmeticCore.E (importedConstantZero)
+open ArithmeticCore.E renaming
+  constantH2 → importedConstantH
+open ArithmeticCore (importedPrimitiveElementConstant importedNormFormConstant importedCRel importedBlockSize)
+open ArithmeticCore.EffectiveDiophantineBounds2 (importedVojtaConst)
+open ArithmeticCore.VojtaJumpTower (importedIteratedJumpAckermannBound)
+open ArithmeticCore.Effective.LogCotangent2 (importedExplicitUniformCosetsBound importedExplicitCosetListBound)
+open ArithmeticCore.Effective.LogCotangent2 (importedAckermannCosetListBound importedIteratedJumpProperties)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -122,8 +98,8 @@ abbrev toImportedCharts {K : EffectiveFaltingsCosets.AbelianSetting.Ground} {A :
   ⟨c.domain, c.ratio, c.affine, c.cover, c.ratio_self, c.inf_eq, c.ratio_mul, c.generate⟩
 
 abbrev fromImportedCharts {K : importedGround} {A : importedAbelianVariety K} {m : ℕ}
-    (c : A.w874488 m) : EffectiveFaltingsCosets.AbelianSetting.AbelianVariety.Charts (K := K) (fromImportedAbelianVariety A) m :=
-  ⟨c.domain, c.ratio, c.affine, c.cover, c.w614925, c.inf_eq, c.ratio_mul, c.generate⟩
+    (c : A.importedCharts m) : EffectiveFaltingsCosets.AbelianSetting.AbelianVariety.Charts (K := K) (fromImportedAbelianVariety A) m :=
+  ⟨c.domain, c.ratio, c.affine, c.cover, c.ratio_self2, c.inf_eq, c.ratio_mul, c.generate⟩
 
 -- The logarithmic forms and their compatibility conditions must be transferred before
 -- their group laws can be compared.
@@ -137,10 +113,10 @@ abbrev toImportedGroupLaw {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι �
 
 abbrev fromImportedLogForms {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (Fin (r + 1)) k}
     (ω : importedLogForms ρ) : EffectiveFaltingsCosets.Corollaries.LogCotangent.LogForms ρ :=
-  ⟨ω.M, ω.g, ω.c, ω.Λ, ω.homogeneous, ω.unit, ω.w049674, ω.glue⟩
+  ⟨ω.M, ω.g, ω.c, ω.Λ, ω.homogeneous, ω.unit, ω.linearRelation2, ω.glue⟩
 
 abbrev fromImportedGroupLaw {k : Type} [Field k] {r : ℕ} {ι : Type} {ρ : ι → MvPolynomial (Fin (r + 1)) k}
-    {ω : importedLogForms ρ} (G : ω.w606158) : EffectiveFaltingsCosets.Corollaries.LogCotangent.LogForms.GroupLaw (fromImportedLogForms ω) :=
+    {ω : importedLogForms ρ} (G : ω.importedGroupLaw) : EffectiveFaltingsCosets.Corollaries.LogCotangent.LogForms.GroupLaw (fromImportedLogForms ω) :=
   ⟨G.group, G.n, G.law, G.complete, G.sound, G.invariant⟩
 
 -- Each implication applies the given addition law assertion to the corresponding
@@ -163,11 +139,11 @@ theorem offCosetsWithIff (a : ℕ → ℕ) (B : ℕ → ℕ → ℕ) :
   · intro h g K numberFieldInstance A r c
     exact @h g K numberFieldInstance (toImportedAbelianVariety A) r (toImportedCharts c)
 
-open w439130.V.w618655 w439130.w832602 w387988.w430892 w439130.w276051.w430892 in
+open ArithmeticCore.V.Vojta ArithmeticCore.EffectiveDiophantineBounds2 ArithmeticResults.LogCotangent2 ArithmeticCore.Effective.LogCotangent2 in
 -- Specializing the second bound to the first bound evaluated at the sum matches the
 -- explicit estimate.
 theorem offCosetsWithSumIff (a : ℕ → ℕ) :
-    (EffectiveFaltingsCosets.AbelianSetting.OffCosetsWith a fun g d => a (g + d)) ↔ importedOffCosetsWith a (w300917 a) :=
+    (EffectiveFaltingsCosets.AbelianSetting.OffCosetsWith a fun g d => a (g + d)) ↔ importedOffCosetsWith a (growthValue a) :=
   EffectiveFaltingsCosetsProof.offCosetsWithIff a _
 
 -- Converting the forms and the dependent group law together preserves the hypotheses of
@@ -180,9 +156,9 @@ theorem uniform (a : ℕ → ℕ) (B : ℕ → ℕ → ℕ) :
   · intro h g k fieldInstance arithmeticFieldInstance r ι ι' firstIndexInstance secondIndexInstance ρ hρ ω G
     exact @h g k fieldInstance arithmeticFieldInstance r ι ι' firstIndexInstance secondIndexInstance ρ hρ (toImportedLogForms ω) (toImportedGroupLaw G)
 
-open w439130.V.w618655 w439130.w832602 w387988.w430892 w439130.w276051.w430892 in
+open ArithmeticCore.V.Vojta ArithmeticCore.EffectiveDiophantineBounds2 ArithmeticResults.LogCotangent2 ArithmeticCore.Effective.LogCotangent2 in
 theorem cosetsUniformSumIff (a : ℕ → ℕ) :
-    (EffectiveFaltingsCosets.Corollaries.LogCotangent.CosetsUniform a fun g d => a (g + d)) ↔ importedCosetsUniform a (w300917 a) :=
+    (EffectiveFaltingsCosets.Corollaries.LogCotangent.CosetsUniform a fun g d => a (g + d)) ↔ importedCosetsUniform a (growthValue a) :=
   EffectiveFaltingsCosetsProof.uniform a _
 
 -- The coset list assertion requires the same conversions while retaining its additional
@@ -195,9 +171,9 @@ theorem list (a : ℕ → ℕ) (B : ℕ → ℕ → ℕ) :
   · intro h g k fieldInstance arithmeticFieldInstance θ r ι ι' firstIndexInstance ρ hρ ω G
     exact @h g k fieldInstance arithmeticFieldInstance θ r ι ι' firstIndexInstance ρ hρ (toImportedLogForms ω) (toImportedGroupLaw G)
 
-open w439130.V.w618655 w439130.w832602 w387988.w430892 w439130.w276051.w430892 in
+open ArithmeticCore.V.Vojta ArithmeticCore.EffectiveDiophantineBounds2 ArithmeticResults.LogCotangent2 ArithmeticCore.Effective.LogCotangent2 in
 theorem listSum (a : ℕ → ℕ) :
-    (EffectiveFaltingsCosets.Corollaries.LogCotangent.CosetListWith a fun g d => a (g + d)) ↔ importedCosetListWith a (w300917 a) :=
+    (EffectiveFaltingsCosets.Corollaries.LogCotangent.CosetListWith a fun g d => a (g + d)) ↔ importedCosetListWith a (growthValue a) :=
   EffectiveFaltingsCosetsProof.list a _
 
 -- The component constants are identified first so that the composite bounds can be
