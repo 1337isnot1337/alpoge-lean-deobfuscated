@@ -41,6 +41,9 @@ import RationalAbc.LocalEstimate.TraceApproximation
 import RationalAbc.LocalEstimate.TraceCells
 import RationalAbc.LocalEstimate.TraceLimits
 import RationalAbc.LocalEstimate.TraceProducts
+import RationalAbc.LocalEstimate.BlockLines
+import RationalAbc.LocalEstimate.PowerFiltrations
+import RationalAbc.LocalEstimate.SampledGrid
 import RationalAbc.LocalEstimate.BlockShift
 import RationalAbc.LocalEstimate.RationalAction
 import RationalAbc.LocalEstimate.RationalFrame

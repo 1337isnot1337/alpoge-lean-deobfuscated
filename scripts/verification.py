@@ -91,6 +91,11 @@ import check_filtration_symmetry
 import check_gaussian_projectors
 import check_spectral_evaluation
 import check_block_shift
+import check_block_lines
+import check_block_support
+import check_power_filtrations
+import check_sampled_blocks
+import check_valued_actions
 import check_standalone_local
 import check_mordell
 import check_classgroups
@@ -195,6 +200,11 @@ ABC_SUITES = (
     | check_gaussian_projectors.SUITES
     | check_spectral_evaluation.SUITES
     | check_block_shift.SUITES
+    | check_block_lines.SUITES
+    | check_block_support.SUITES
+    | check_power_filtrations.SUITES
+    | check_sampled_blocks.SUITES
+    | check_valued_actions.SUITES
 )
 SUITES = ("abc-prime-lifts", "classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those

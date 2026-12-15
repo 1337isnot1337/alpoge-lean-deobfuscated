@@ -1,0 +1,11 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M04798	18	w357961.w904066.w704282	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Endomorphisms.jointMeasure_powerFiltration	RationalAbc/LocalEstimate/PowerFiltrations.lean	31
+project-11	P.M04798	23	w357961.w904066.w187806	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Endomorphisms.distribution_powerFiltration	RationalAbc/LocalEstimate/PowerFiltrations.lean	36
+project-11	P.M04798	26	w357961.w904066.w806421	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Endomorphisms.powerFiltration_box	RationalAbc/LocalEstimate/PowerFiltrations.lean	39
+project-11	P.M04798	36	w357961.w904066.w590117	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Endomorphisms.powerFiltration_zero	RationalAbc/LocalEstimate/PowerFiltrations.lean	49
+project-11	P.M04798	43	w357961.w904066.w901900	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Endomorphisms.opposite_powerFiltration	RationalAbc/LocalEstimate/PowerFiltrations.lean	56
+project-11	P.M04798	46	w357961.w904066.w530824	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Endomorphisms.powerFiltration_unit	RationalAbc/LocalEstimate/PowerFiltrations.lean	59
+project-11	P.M04798	48	w357961.w904066.w859260	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Endomorphisms.exists_projectors_for_powers	RationalAbc/LocalEstimate/PowerFiltrations.lean	62
+project-11	P.M04798	63	w357961.w904066.w880382	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Endomorphisms.cancelsOnIndicator_map	RationalAbc/LocalEstimate/PowerFiltrations.lean	77
+project-11	P.M04798	70	w357961.w904066.w405950	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Endomorphisms.cancelsOnIndicator_comap	RationalAbc/LocalEstimate/PowerFiltrations.lean	84
+project-11	P.M04798	77	w357961.w904066.w029264	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Endomorphisms.cancelsOnIndicator_generated	RationalAbc/LocalEstimate/PowerFiltrations.lean	91

@@ -2156,6 +2156,56 @@ The `abc-block-shift` replay compares all ten declarations in archive P.M06831, 
 | --- | --- |
 | P.M06831 | [Twist the first line by the last digit](RationalAbc/LocalEstimate/BlockShift.lean#L76) — The original and twisted lines have the same join and meet as the original line and the shift submodule. Modularity turns those identities into an equality of filtration sums. |
 
+## The law and exponential bound from sampled blocks
+
+In P.M30832 the first argument of `hyp` changes the basis. The argument 1 in
+`hyp 1 l` is the identity map (P.M60767). Its hyperplane is the
+[span of all standard basis vectors except l](RationalAbc/LocalEstimate/BlockPairings.lean#L40),
+exactly the submodule used for cancellation here.
+
+The `abc-sampled-blocks` replay compares the 31 declarations of archive P.M16955, including the private steps and six definitions. It substitutes [SampledBlocks](RationalAbc/LocalEstimate/GaussianSample.lean#L29) for the imported record at P.M73559:30–34 in both versions. This is a projection of dependencies, without a proof of equivalence to the full archived record. The needed hypotheses are embedded block images with the uniform tuple and linear laws, their pairing laws, κ > 0, centered Gaussianity for all nonnegative weights on this tuple, and the length-preserving transport at P.M73559:317–318. The [signed lattice](RationalAbc/LocalEstimate/GaussianSample.lean#L41) is constructed from those pairings.
+
+The alternative proofs of P.M16955:21–48 and 105–124 use the preceding image, incidence and shift lemmas. The second coordinate uses the explicit positive-half equality instead of unfolding the original pair. The variance and tail calculations use the original expressions on the projected data. [The grid adapter](RationalAbc/LocalEstimate/SampledGrid.lean#L23) still needs compatible block motions. The supporting input and adapter are outside the 31 comparisons.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M16955 | [Condition the shifted step on observed coordinates](RationalAbc/LocalEstimate/SampledBlocks.lean#L203) — Adding the first coordinate to the shifted step turns the lower bound on the event into a threshold for a coupled Gaussian variable. The prediction leaves residual variance 2κj/(j + 1), bounded by 2κ. The estimate from archive P.M04207:65–77 then gives exp(−s²/(4κ)). |
+
+## The perturbed line and the one-slot interface
+
+The `abc-block-lines` replay compares all eight declarations of archive P.M61352, including the three definitions and both structure constructors. Its first five use [the block laws](RationalAbc/LocalEstimate/BlockMetric.lean#L71) from P.M30832:62–70 with the assignment exposed, omitting the extra action and geometric data of P.M30832:81–89. The line through e₀ + erase₀(v) meets the coordinate hyperplane only at zero. Their sum contains e₀ because erase₀(v) already belongs to the hyperplane. The helper proving this complement is shared by both proofs.
+
+The [monomial and coefficient laws](RationalAbc/LocalEstimate/SlotPolynomial.lean#L27) use an explicit family of cut operators. The [approximation record](RationalAbc/LocalEstimate/SlotEstimates.lean#L119) supplies those cuts from a `SlotCalculus` and writes both action estimates as pairs of step inclusions using P.M94311:198–200. These comparisons concern the adapted interfaces. They do not supply an approximation at any scale.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M61352 | [Perturb a basis vector while keeping its complementary hyperplane](RationalAbc/LocalEstimate/BlockLines.lean#L42) — Taking v = z e₁ gives the upper line at full level m + 1, while the lower half remains the hyperplane obtained by omitting e₀. |
+
+## Coordinate supports in one block
+
+The `abc-block-support` replay compares all 15 declarations of archive P.M28404. The frame in every occurrence of the hyperplane is the identity. The equality of this specialization to the span of the other basis vectors follows from P.M60767:20–21. The [coordinate complement](RationalAbc/LocalEstimate/BlockSupport.lean#L49) applies over the residue ring because the chosen vector already has coordinate one.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M28404 | [Split a graded submodule at one integer level](RationalAbc/LocalEstimate/BlockSupport.lean#L91) — Given a decomposition across all levels of a finitely supported integer weight, each other level lies in the complementary coordinate support. The level zero may be infinite, so only nonzero indicator functions enter the weighted sum. |
+
+## Length-preserving actions on filtrations
+
+The `abc-valued-actions` replay compares every declaration in archive P.M75375 and P.M55099 on the shared valued space, including the constructor of the action record. For P.M55099 the replay also extracts the intermediate projector lemma `v420153` from P.M09775:19–21. The reading inlines its two calls. The [general lattice theorem](RationalAbc/LocalEstimate/FiltrationIdentities.lean#L66) of P.M17602:36 gives complementarity and the [projector lemma](RationalAbc/LocalEstimate/GeometryLattices.lean#L1154) of P.M19394:87 realizes that pair by an idempotent. Recovering complementarity from its two images uses those earlier results.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M75375 | [Transport a group action to filtrations](RationalAbc/LocalEstimate/ValuedActions.lean#L46) — The homomorphism acts at each threshold. Length preservation at arity Unit gives the isometry. The stronger action record includes length preservation at every finite arity. |
+| P.M55099 | [The two steps at an atom-free threshold](RationalAbc/LocalEstimate/ValuedActions.lean#L71) — For opposite filtrations, a vanishing singleton mass at a gives complementary subspaces at a and −a. These are the images of the same idempotent and its complement. |
+
+## Cancellation in finite powers
+
+The `abc-power-filtrations` replay compares all ten theorem types in archive P.M04798. The same projector on the underlying space can act on every coordinate. [Projectors for the opposite cuts](RationalAbc/LocalEstimate/PowerFiltrations.lean#L62) are chosen at thresholds where the original distribution has no atom. For a nonempty finite power, the thresholds are unchanged because the measure is multiplied by a positive cardinality. In the empty power there is only one subspace.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M04798 | [Keep cancellation through matrix operations](RationalAbc/LocalEstimate/PowerFiltrations.lean#L91) — An invariant subspace still splits along the opposite steps after a matrix image or preimage. Closure under infimum and supremum then gives cancellation for every subspace generated by the specified family. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2163,6 +2213,11 @@ of the [Arithmetic archive](https://math.mit.edu/~drew/alpoge-anon-claude/source
 in one directory, run
 
 python3 scripts/verification.py abc-block-shift ARCHIVE_DIR
+python3 scripts/verification.py abc-block-support ARCHIVE_DIR
+python3 scripts/verification.py abc-block-lines ARCHIVE_DIR
+python3 scripts/verification.py abc-valued-actions ARCHIVE_DIR
+python3 scripts/verification.py abc-sampled-blocks ARCHIVE_DIR
+python3 scripts/verification.py abc-power-filtrations ARCHIVE_DIR
 ```sh
 python3 scripts/verification.py mordell-arithmetic ARCHIVE_DIR
 python3 scripts/verification.py weighted-count ARCHIVE_DIR

@@ -1,0 +1,9 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M61352	18	w357961.w560388.w248723.w291032	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockLaws.perturbed_opposite	RationalAbc/LocalEstimate/BlockLines.lean	34
+project-11	P.M61352	22	w357961.w560388.w248723.v836415	def	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockLaws.perturbedPair	RationalAbc/LocalEstimate/BlockLines.lean	40
+project-11	P.M61352	23	w357961.w560388.w248723.w284285	def	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockLaws.twistedPair	RationalAbc/LocalEstimate/BlockLines.lean	42
+project-11	P.M61352	24	w357961.w560388.w248723.w744189	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockLaws.twistedPair_up	RationalAbc/LocalEstimate/BlockLines.lean	44
+project-11	P.M61352	26	w357961.w560388.w248723.w152944	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockLaws.twistedPair_down	RationalAbc/LocalEstimate/BlockLines.lean	48
+project-11	P.M61352	30	w357961.w560388.w755072	def	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.slotMonomial	RationalAbc/LocalEstimate/SlotPolynomial.lean	27
+project-11	P.M61352	32	w357961.w560388.v897839	structure	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.SlotPolynomial	RationalAbc/LocalEstimate/SlotPolynomial.lean	29
+project-11	P.M61352	39	w357961.w560388.w891323	structure	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.SlotApproximation	RationalAbc/LocalEstimate/SlotEstimates.lean	119

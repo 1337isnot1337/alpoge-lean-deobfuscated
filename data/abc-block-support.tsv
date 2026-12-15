@@ -1,0 +1,16 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M28404	13	w357961.w560388.w804277.co	abbrev	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockSupport.supported	RationalAbc/LocalEstimate/BlockSupport.lean	26
+project-11	P.M28404	15	w357961.w560388.w804277.w978653	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockSupport.hyperplane_eq_supported	RationalAbc/LocalEstimate/BlockSupport.lean	28
+project-11	P.M28404	17	w357961.w560388.w804277.w414776	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockSupport.span_eq_supported	RationalAbc/LocalEstimate/BlockSupport.lean	30
+project-11	P.M28404	20	w357961.w560388.w804277.w528877	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockSupport.mem_hyperplane	RationalAbc/LocalEstimate/BlockSupport.lean	33
+project-11	P.M28404	23	w357961.w560388.w804277.w705636	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockSupport.finite_support_fg	RationalAbc/LocalEstimate/BlockSupport.lean	36
+project-11	P.M28404	27	w357961.w560388.w804277.w014114	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockSupport.cofinite_support_containsTail	RationalAbc/LocalEstimate/BlockSupport.lean	40
+project-11	P.M28404	31	w357961.w560388.w804277.w881579	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockSupport.isCompl_supported	RationalAbc/LocalEstimate/BlockSupport.lean	44
+project-11	P.M28404	35	w357961.w560388.w804277.w080881	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockSupport.isCompl_of_coord_one	RationalAbc/LocalEstimate/BlockSupport.lean	49
+project-11	P.M28404	48	w357961.w560388.w804277.w079863	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockSupport.hyperplane_containsTail	RationalAbc/LocalEstimate/BlockSupport.lean	62
+project-11	P.M28404	50	w357961.w560388.w804277.v777704	def	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockSupport.nonzeroLevel	RationalAbc/LocalEstimate/BlockSupport.lean	65
+project-11	P.M28404	52	w357961.w560388.w804277.w442990	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockSupport.nonzeroLevel_zero	RationalAbc/LocalEstimate/BlockSupport.lean	67
+project-11	P.M28404	56	w357961.w560388.w804277.w897848	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockSupport.nonzeroLevel_apply	RationalAbc/LocalEstimate/BlockSupport.lean	71
+project-11	P.M28404	60	w357961.w560388.w804277.w963056	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockSupport.sum_nonzeroLevel	RationalAbc/LocalEstimate/BlockSupport.lean	75
+project-11	P.M28404	70	w357961.w560388.w804277.w875545	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockSupport.supported_complement	RationalAbc/LocalEstimate/BlockSupport.lean	85
+project-11	P.M28404	76	w357961.w560388.w804277.w828692	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockSupport.split_at_level	RationalAbc/LocalEstimate/BlockSupport.lean	91
