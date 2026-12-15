@@ -71,7 +71,22 @@ Assume the logarithmic radical bound fails and order the summands so $a\le b$. [
 
 If the lift of $(Y(X+Y))^{2\kappa+1}$ belongs to the second space, the vanishing test forces its value to be zero. [Evaluation at the point](RationalAbc/WeightedPoint.lean#L40-L66) gives $(bc)^{p^m(2\kappa+1)}$ in characteristic $p$. Since $p$ divides neither $b$ nor $c$, this value is nonzero. [Read the full argument](Integration/PrimeAvoidingBC.md).
 
-Run `python3 scripts/check_abc.py` to build and audit the main results. With [archive parts 10 and 11](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) in one directory, `python3 scripts/check_abc.py ARCHIVE_DIR` also checks the translated statements against project 11.
+## How much of elimination can I read on its own?
+
+The [assembly proof](Integration/Elimination.lean#L57-L108) supplies 27 inputs to a single argument. Six now have standalone proofs. Their numbers below follow the order in the source.
+
+| Input | What it gives |
+| --- | --- |
+| [1. Polynomial dependence](RationalAbc/Elimination/PolynomialDependence.lean) | A bound on the length of a family of algebraically independent polynomials. |
+| [2. Subspace reduction](RationalAbc/Elimination/SubspaceReduction.lean) | A smaller subspace with the same image under a linear map and control of high powers. |
+| [3. Box remainder](RationalAbc/Elimination/BoxRemainder.lean) | A unique representative modulo the ideal, with each exponent below the corresponding leading power. |
+| [5. Divisor support](RationalAbc/Elimination/Support.lean) | A divisor of a nonzero polynomial introduces no new variables. |
+| [14. Ideal powers](RationalAbc/Elimination/IdealPowerDerivative.lean) | The derivative weight budget grows in proportion to the power of the ideal. |
+| [15. Product weights](RationalAbc/Elimination/ProductWeights.lean) | The smallest and largest weights in the product bound the sum of any two factor weights. |
+
+The [remaining work](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues/8) includes putting these inputs together to eliminate higher Witt coordinates and extend vanishing from a bounded grid.
+
+Run `python3 scripts/check_abc.py` to build and audit the main results. With [archive parts 10 and 11](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) in one directory, `python3 scripts/check_abc.py ARCHIVE_DIR` also checks the translated statements against project 11. Add [`--all-weights`](CONTRIBUTING.md) to compare the 326 mapped declarations in the weighted-count, certificate and weighted-point proofs.
 
 ## Where does the exponent come from?
 
