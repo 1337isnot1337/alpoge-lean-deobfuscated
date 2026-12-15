@@ -15,57 +15,57 @@ A statement split across several projects needs every part. Follow a statement l
 | [AbcInequalityFields](../Guides/AbcInequalityFields.md) | project-13 | 3,173 / 3,173 | 2,107 / 3,173 | [Read Lean](Statements/AbcInequalityFieldsProved.lean) |
 | [AbcInequalityRationals](../RATIONAL_ABC.md) | project-11 | 2,511 / 2,511 | 2,511 / 2,511 | [Read Lean](Statements/AbcInequalityRationalsProved.lean) |
 | [AbcInequalityRelative · A](../Guides/AbcInequalityRelative.md) | project-13 | 3,163 / 3,163 | 2,107 / 3,163 | [Read Lean](Statements/AbcInequalityRelativeProvedA.lean) |
-| [AbcInequalityRelative · B](../Guides/AbcInequalityRelative.md) | project-02 | 3,475 / 3,475 | 2,462 / 3,475 | [Read Lean](Statements/AbcInequalityRelativeProvedB.lean) |
+| [AbcInequalityRelative · B](../Guides/AbcInequalityRelative.md) | project-02 | 3,475 / 3,475 | 2,465 / 3,475 | [Read Lean](Statements/AbcInequalityRelativeProvedB.lean) |
 | [ArtinHolomorphy](../Guides/ArtinHolomorphy.md) | project-zeros | 6,392 / 6,392 | 409 / 6,392 | [Read Lean](Statements/ArtinHolomorphyProved.lean) |
-| [BogomolovMiyaokaYau](../Guides/BogomolovMiyaokaYau.md) | project-02 | 8,257 / 8,257 | 2,491 / 8,257 | [Read Lean](Statements/BogomolovMiyaokaYauProved.lean) |
-| [BombieriLangConjecture · A](../Guides/BombieriLangConjecture.md) | project-05 | 3,503 / 3,503 | 2,468 / 3,503 | [Read Lean](Statements/BombieriLangConjectureProvedA.lean) |
+| [BogomolovMiyaokaYau](../Guides/BogomolovMiyaokaYau.md) | project-02 | 8,257 / 8,257 | 2,570 / 8,257 | [Read Lean](Statements/BogomolovMiyaokaYauProved.lean) |
+| [BombieriLangConjecture · A](../Guides/BombieriLangConjecture.md) | project-05 | 3,503 / 3,503 | 2,547 / 3,503 | [Read Lean](Statements/BombieriLangConjectureProvedA.lean) |
 | [BombieriLangConjecture · B](../Guides/BombieriLangConjecture.md) | project-01 | 3,418 / 3,418 | 2,194 / 3,418 | [Read Lean](Statements/BombieriLangConjectureProvedB.lean) |
-| [BombieriLangHeights · A](../Guides/BombieriLangHeights.md) | project-04 | 6,203 / 6,203 | 2,498 / 6,203 | [Read Lean](Statements/BombieriLangHeightsProvedA.lean) |
-| [BombieriLangHeights · C](../Guides/BombieriLangHeights.md) | project-05 | 3,503 / 3,503 | 2,468 / 3,503 | [Read Lean](Statements/BombieriLangHeightsProvedC.lean) |
-| [BombieriLangHeights · D](../Guides/BombieriLangHeights.md) | project-09 | 4,235 / 4,235 | 2,482 / 4,235 | [Read Lean](Statements/BombieriLangHeightsProvedD.lean) |
-| [BombieriLangHypersurface](../Guides/BombieriLangHypersurface.md) | project-04 | 5,859 / 5,859 | 2,498 / 5,859 | [Read Lean](Statements/BombieriLangHypersurfaceProved.lean) |
+| [BombieriLangHeights · A](../Guides/BombieriLangHeights.md) | project-04 | 6,203 / 6,203 | 2,577 / 6,203 | [Read Lean](Statements/BombieriLangHeightsProvedA.lean) |
+| [BombieriLangHeights · C](../Guides/BombieriLangHeights.md) | project-05 | 3,503 / 3,503 | 2,547 / 3,503 | [Read Lean](Statements/BombieriLangHeightsProvedC.lean) |
+| [BombieriLangHeights · D](../Guides/BombieriLangHeights.md) | project-09 | 4,235 / 4,235 | 2,561 / 4,235 | [Read Lean](Statements/BombieriLangHeightsProvedD.lean) |
+| [BombieriLangHypersurface](../Guides/BombieriLangHypersurface.md) | project-04 | 5,859 / 5,859 | 2,577 / 5,859 | [Read Lean](Statements/BombieriLangHypersurfaceProved.lean) |
 | [ClassGroupsAndFields](../Guides/ClassGroupsAndFields.md) | project-11 | 3,011 / 3,011 | 3,011 / 3,011 | [Read Lean](Statements/ClassGroupsAndFieldsProved.lean) |
 | [DedekindConjecture · C](../Guides/DedekindConjecture.md) | project-zeros | 6,402 / 6,402 | 409 / 6,402 | [Read Lean](Statements/DedekindConjectureProvedC.lean) |
 | [DedekindConjecture · E](../Guides/DedekindConjecture.md) | project-zeros | 6,402 / 6,402 | 409 / 6,402 | [Read Lean](Statements/DedekindConjectureProvedE.lean) |
-| [EffectiveFaltingsCosets](../Guides/EffectiveFaltingsCosets.md) | project-05 | 3,876 / 3,876 | 2,465 / 3,876 | [Read Lean](Statements/EffectiveFaltingsCosetsProved.lean) |
-| [EffectiveFaltings](../Guides/EffectiveFaltings.md) | project-02 | 3,873 / 3,873 | 2,465 / 3,873 | [Read Lean](Statements/EffectiveFaltingsProved.lean) |
-| [EffectiveMordell](../Guides/EffectiveMordell.md) | project-03 | 3,648 / 3,648 | 2,507 / 3,648 | [Read Lean](Statements/EffectiveMordellProved.lean) |
-| [EffectiveMordellSharp · A](../Guides/EffectiveMordellSharp.md) | project-03 | 2,963 / 2,963 | 2,501 / 2,963 | [Read Lean](Statements/EffectiveMordellSharpProvedA.lean) |
-| [EffectiveMordellSharp · B](../Guides/EffectiveMordellSharp.md) | project-06 | 4,263 / 4,263 | 2,509 / 4,263 | [Read Lean](Statements/EffectiveMordellSharpProvedB.lean) |
-| [EffectiveRidout](../Guides/EffectiveRidout.md) | project-03 | 3,003 / 3,003 | 2,488 / 3,003 | [Read Lean](Statements/EffectiveRidoutProved.lean) |
+| [EffectiveFaltingsCosets](../Guides/EffectiveFaltingsCosets.md) | project-05 | 3,876 / 3,876 | 2,544 / 3,876 | [Read Lean](Statements/EffectiveFaltingsCosetsProved.lean) |
+| [EffectiveFaltings](../Guides/EffectiveFaltings.md) | project-02 | 3,873 / 3,873 | 2,544 / 3,873 | [Read Lean](Statements/EffectiveFaltingsProved.lean) |
+| [EffectiveMordell](../Guides/EffectiveMordell.md) | project-03 | 3,648 / 3,648 | 2,585 / 3,648 | [Read Lean](Statements/EffectiveMordellProved.lean) |
+| [EffectiveMordellSharp · A](../Guides/EffectiveMordellSharp.md) | project-03 | 2,963 / 2,963 | 2,579 / 2,963 | [Read Lean](Statements/EffectiveMordellSharpProvedA.lean) |
+| [EffectiveMordellSharp · B](../Guides/EffectiveMordellSharp.md) | project-06 | 4,263 / 4,263 | 2,588 / 4,263 | [Read Lean](Statements/EffectiveMordellSharpProvedB.lean) |
+| [EffectiveRidout](../Guides/EffectiveRidout.md) | project-03 | 3,003 / 3,003 | 2,571 / 3,003 | [Read Lean](Statements/EffectiveRidoutProved.lean) |
 | [EffectiveRoth](../Guides/EffectiveRoth.md) | project-11 | 2,564 / 2,564 | 2,564 / 2,564 | [Read Lean](Statements/EffectiveRothProved.lean) |
-| [EffectiveShafarevich](../Guides/EffectiveShafarevich.md) | project-02 | 3,268 / 3,268 | 2,476 / 3,268 | [Read Lean](Statements/EffectiveShafarevichProved.lean) |
+| [EffectiveShafarevich](../Guides/EffectiveShafarevich.md) | project-02 | 3,268 / 3,268 | 2,554 / 3,268 | [Read Lean](Statements/EffectiveShafarevichProved.lean) |
 | [EffectiveSubspace](../Guides/EffectiveSubspace.md) | project-11 | 2,716 / 2,716 | 2,716 / 2,716 | [Read Lean](Statements/EffectiveSubspaceProved.lean) |
-| [ErdosSzemeredi](../Guides/ErdosSzemeredi.md) | project-03 | 3,736 / 3,736 | 2,496 / 3,736 | [Read Lean](Statements/ErdosSzemerediProved.lean) |
+| [ErdosSzemeredi](../Guides/ErdosSzemeredi.md) | project-03 | 3,736 / 3,736 | 2,563 / 3,736 | [Read Lean](Statements/ErdosSzemerediProved.lean) |
 | [ExtendedRiemannHypothesis · B](../Guides/ERH.md) | project-zeros | 3,707 / 3,707 | 406 / 3,707 | [Read Lean](Statements/ExtendedRiemannHypothesisProvedB.lean) |
-| [FourTermEquation · A](../Guides/FourTermEquation.md) | project-12 | 3,282 / 3,282 | 2,492 / 3,282 | [Read Lean](Statements/FourTermEquationProvedA.lean) |
-| [FueterPolyaConjecture · A](../Guides/FueterPolyaConjecture.md) | project-07 | 3,800 / 3,800 | 2,470 / 3,800 | [Read Lean](Statements/FueterPolyaConjectureProvedA.lean) |
-| [FueterPolyaConjecture · B](../Guides/FueterPolyaConjecture.md) | project-05 | 4,149 / 4,149 | 2,480 / 4,149 | [Read Lean](Statements/FueterPolyaConjectureProvedB.lean) |
-| [FueterPolyaExplicit](../Guides/FueterPolyaExplicit.md) | project-03 | 3,008 / 3,008 | 2,507 / 3,008 | [Read Lean](Statements/FueterPolyaExplicitProved.lean) |
-| [HeightConjecture](../Guides/HeightConjecture.md) | project-03 | 6,211 / 6,211 | 2,501 / 6,211 | [Read Lean](Statements/HeightConjectureProved.lean) |
-| [LangSilvermanConjecture](../Guides/LangSilvermanConjecture.md) | project-01 | 9,943 / 9,943 | 2,514 / 9,943 | [Read Lean](Statements/LangSilvermanConjectureProved.lean) |
+| [FourTermEquation · A](../Guides/FourTermEquation.md) | project-12 | 3,282 / 3,282 | 2,571 / 3,282 | [Read Lean](Statements/FourTermEquationProvedA.lean) |
+| [FueterPolyaConjecture · A](../Guides/FueterPolyaConjecture.md) | project-07 | 3,800 / 3,800 | 2,549 / 3,800 | [Read Lean](Statements/FueterPolyaConjectureProvedA.lean) |
+| [FueterPolyaConjecture · B](../Guides/FueterPolyaConjecture.md) | project-05 | 4,149 / 4,149 | 2,639 / 4,149 | [Read Lean](Statements/FueterPolyaConjectureProvedB.lean) |
+| [FueterPolyaExplicit](../Guides/FueterPolyaExplicit.md) | project-03 | 3,008 / 3,008 | 2,671 / 3,008 | [Read Lean](Statements/FueterPolyaExplicitProved.lean) |
+| [HeightConjecture](../Guides/HeightConjecture.md) | project-03 | 6,211 / 6,211 | 2,584 / 6,211 | [Read Lean](Statements/HeightConjectureProved.lean) |
+| [LangSilvermanConjecture](../Guides/LangSilvermanConjecture.md) | project-01 | 9,943 / 9,943 | 2,597 / 9,943 | [Read Lean](Statements/LangSilvermanConjectureProved.lean) |
 | [MordellPlaneCurves](../Guides/MordellPlaneCurves.md) | project-11 | 2,696 / 2,696 | 2,696 / 2,696 | [Read Lean](Statements/MordellPlaneCurvesProved.lean) |
-| [PolynomialValues · A](../Guides/PolynomialValues.md) | project-07 | 3,800 / 3,800 | 2,470 / 3,800 | [Read Lean](Statements/PolynomialValuesProvedA.lean) |
-| [PolynomialValues · B](../Guides/PolynomialValues.md) | project-07 | 3,818 / 3,818 | 2,472 / 3,818 | [Read Lean](Statements/PolynomialValuesProvedB.lean) |
-| [SerreUniformityQuestion · WA](../Guides/SerreUniformityQuestion.md) | project-06 | 4,255 / 4,255 | 2,470 / 4,255 | [Read Lean](Statements/SerreUniformityQuestionProvedWA.lean) |
-| [SerreUniformityQuestion · WB](../Guides/SerreUniformityQuestion.md) | project-04 | 3,993 / 3,993 | 2,482 / 3,993 | [Read Lean](Statements/SerreUniformityQuestionProvedWB.lean) |
-| [SerreUniformityQuestion · WC](../Guides/SerreUniformityQuestion.md) | project-08 | 3,446 / 3,446 | 2,482 / 3,446 | [Read Lean](Statements/SerreUniformityQuestionProvedWC.lean) |
-| [SerreUniformityQuestion · WD](../Guides/SerreUniformityQuestion.md) | project-07 | 3,480 / 3,480 | 2,481 / 3,480 | [Read Lean](Statements/SerreUniformityQuestionProvedWD.lean) |
-| [ShafarevichVarieties · A](../Guides/ShafarevichVarieties.md) | project-01 | 5,781 / 5,781 | 2,511 / 5,781 | [Read Lean](Statements/ShafarevichVarietiesProvedA.lean) |
-| [ShafarevichVarieties · B](../Guides/ShafarevichVarieties.md) | project-01 | 7,391 / 7,391 | 2,529 / 7,391 | [Read Lean](Statements/ShafarevichVarietiesProvedB.lean) |
-| [SharpMordellConjecture](../Guides/SharpMordellConjecture.md) | project-02 | 7,575 / 7,575 | 2,525 / 7,575 | [Read Lean](Statements/SharpMordellConjectureProved.lean) |
-| [SkolemPositivity](../Guides/SkolemPositivity.md) | project-03 | 2,869 / 2,869 | 2,497 / 2,869 | [Read Lean](Statements/SkolemPositivityProved.lean) |
-| [SkolemProblem](../Guides/SkolemProblem.md) | project-03 | 3,109 / 3,109 | 2,522 / 3,109 | [Read Lean](Statements/SkolemProblemProved.lean) |
-| [SzpiroConjecture · A](../Guides/SzpiroConjecture.md) | project-05 | 4,558 / 4,558 | 2,507 / 4,558 | [Read Lean](Statements/SzpiroConjectureProvedA.lean) |
-| [SzpiroConjecture · B](../Guides/SzpiroConjecture.md) | project-10 | 4,074 / 4,074 | 2,501 / 4,074 | [Read Lean](Statements/SzpiroConjectureProvedB.lean) |
-| [SzpiroConjectureSharp · F](../Guides/SzpiroConjectureSharp.md) | project-01 | 4,466 / 4,466 | 2,501 / 4,466 | [Read Lean](Statements/SzpiroConjectureSharpProvedF.lean) |
-| [SzpiroConjectureSharp · Q](../Guides/SzpiroConjectureSharp.md) | project-10 | 4,074 / 4,074 | 2,501 / 4,074 | [Read Lean](Statements/SzpiroConjectureSharpProvedQ.lean) |
-| [TorsionConjecture](../Guides/TorsionConjecture.md) | project-01 | 6,566 / 6,566 | 2,505 / 6,566 | [Read Lean](Statements/TorsionConjectureProved.lean) |
-| [UniformBombieriLang](../Guides/UniformBombieriLang.md) | project-04 | 6,043 / 6,043 | 2,499 / 6,043 | [Read Lean](Statements/UniformBombieriLangProved.lean) |
-| [UniformMordellCount](../Guides/UniformMordellCount.md) | project-08 | 3,740 / 3,740 | 2,469 / 3,740 | [Read Lean](Statements/UniformMordellCountProved.lean) |
-| [UniformMordellCountSharp · C](../Guides/UniformMordellCountSharp.md) | project-03 | 4,249 / 4,249 | 2,496 / 4,249 | [Read Lean](Statements/UniformMordellCountSharpProvedC.lean) |
-| [UniformMordellCountSharp · M](../Guides/UniformMordellCountSharp.md) | project-08 | 3,739 / 3,739 | 2,469 / 3,739 | [Read Lean](Statements/UniformMordellCountSharpProvedM.lean) |
-| [VojtaConjecture](../Guides/VojtaConjecture.md) | project-06 | 5,087 / 5,087 | 2,504 / 5,087 | [Read Lean](Statements/VojtaConjectureProved.lean) |
+| [PolynomialValues · A](../Guides/PolynomialValues.md) | project-07 | 3,800 / 3,800 | 2,549 / 3,800 | [Read Lean](Statements/PolynomialValuesProvedA.lean) |
+| [PolynomialValues · B](../Guides/PolynomialValues.md) | project-07 | 3,818 / 3,818 | 2,551 / 3,818 | [Read Lean](Statements/PolynomialValuesProvedB.lean) |
+| [SerreUniformityQuestion · WA](../Guides/SerreUniformityQuestion.md) | project-06 | 4,255 / 4,255 | 2,491 / 4,255 | [Read Lean](Statements/SerreUniformityQuestionProvedWA.lean) |
+| [SerreUniformityQuestion · WB](../Guides/SerreUniformityQuestion.md) | project-04 | 3,993 / 3,993 | 2,546 / 3,993 | [Read Lean](Statements/SerreUniformityQuestionProvedWB.lean) |
+| [SerreUniformityQuestion · WC](../Guides/SerreUniformityQuestion.md) | project-08 | 3,446 / 3,446 | 2,546 / 3,446 | [Read Lean](Statements/SerreUniformityQuestionProvedWC.lean) |
+| [SerreUniformityQuestion · WD](../Guides/SerreUniformityQuestion.md) | project-07 | 3,480 / 3,480 | 2,545 / 3,480 | [Read Lean](Statements/SerreUniformityQuestionProvedWD.lean) |
+| [ShafarevichVarieties · A](../Guides/ShafarevichVarieties.md) | project-01 | 5,781 / 5,781 | 2,589 / 5,781 | [Read Lean](Statements/ShafarevichVarietiesProvedA.lean) |
+| [ShafarevichVarieties · B](../Guides/ShafarevichVarieties.md) | project-01 | 7,391 / 7,391 | 2,607 / 7,391 | [Read Lean](Statements/ShafarevichVarietiesProvedB.lean) |
+| [SharpMordellConjecture](../Guides/SharpMordellConjecture.md) | project-02 | 7,575 / 7,575 | 2,606 / 7,575 | [Read Lean](Statements/SharpMordellConjectureProved.lean) |
+| [SkolemPositivity](../Guides/SkolemPositivity.md) | project-03 | 2,869 / 2,869 | 2,674 / 2,869 | [Read Lean](Statements/SkolemPositivityProved.lean) |
+| [SkolemProblem](../Guides/SkolemProblem.md) | project-03 | 3,109 / 3,109 | 2,699 / 3,109 | [Read Lean](Statements/SkolemProblemProved.lean) |
+| [SzpiroConjecture · A](../Guides/SzpiroConjecture.md) | project-05 | 4,558 / 4,558 | 2,586 / 4,558 | [Read Lean](Statements/SzpiroConjectureProvedA.lean) |
+| [SzpiroConjecture · B](../Guides/SzpiroConjecture.md) | project-10 | 4,074 / 4,074 | 2,580 / 4,074 | [Read Lean](Statements/SzpiroConjectureProvedB.lean) |
+| [SzpiroConjectureSharp · F](../Guides/SzpiroConjectureSharp.md) | project-01 | 4,466 / 4,466 | 2,582 / 4,466 | [Read Lean](Statements/SzpiroConjectureSharpProvedF.lean) |
+| [SzpiroConjectureSharp · Q](../Guides/SzpiroConjectureSharp.md) | project-10 | 4,074 / 4,074 | 2,580 / 4,074 | [Read Lean](Statements/SzpiroConjectureSharpProvedQ.lean) |
+| [TorsionConjecture](../Guides/TorsionConjecture.md) | project-01 | 6,566 / 6,566 | 2,583 / 6,566 | [Read Lean](Statements/TorsionConjectureProved.lean) |
+| [UniformBombieriLang](../Guides/UniformBombieriLang.md) | project-04 | 6,043 / 6,043 | 2,578 / 6,043 | [Read Lean](Statements/UniformBombieriLangProved.lean) |
+| [UniformMordellCount](../Guides/UniformMordellCount.md) | project-08 | 3,740 / 3,740 | 2,548 / 3,740 | [Read Lean](Statements/UniformMordellCountProved.lean) |
+| [UniformMordellCountSharp · C](../Guides/UniformMordellCountSharp.md) | project-03 | 4,249 / 4,249 | 2,563 / 4,249 | [Read Lean](Statements/UniformMordellCountSharpProvedC.lean) |
+| [UniformMordellCountSharp · M](../Guides/UniformMordellCountSharp.md) | project-08 | 3,739 / 3,739 | 2,548 / 3,739 | [Read Lean](Statements/UniformMordellCountSharpProvedM.lean) |
+| [VojtaConjecture](../Guides/VojtaConjecture.md) | project-06 | 5,087 / 5,087 | 2,585 / 5,087 | [Read Lean](Statements/VojtaConjectureProved.lean) |
 | [ZilberPinkConjecture · C](../Guides/ZilberPinkConjecture.md) | project-zilber-pink | 12,518 / 12,518 | 374 / 12,518 | [Read Lean](Statements/ZilberPinkConjectureProvedC.lean) |
 | [ZilberPinkHeights · C](../Guides/ZilberPinkHeights.md) | project-zilber-pink | 12,525 / 12,525 | 374 / 12,525 | [Read Lean](Statements/ZilberPinkHeightsProvedC.lean) |
 
