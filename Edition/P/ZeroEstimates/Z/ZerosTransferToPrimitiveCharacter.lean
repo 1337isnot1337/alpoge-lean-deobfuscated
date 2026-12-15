@@ -1,6 +1,8 @@
 /- Reading edition
-Shows that a Dirichlet L-function zero with positive real part away from one is also a
-zero of the associated primitive L-function.
+Changing from the conductor to the given level multiplies the primitive
+L-function by finitely many Euler factors. For Re s > 0 each subtracted
+term has norm at most p^(−Re s) < 1. None of these factors can vanish,
+so a zero away from s = 1 must come from the primitive L-function.
 -/
 
 module

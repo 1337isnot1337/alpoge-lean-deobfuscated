@@ -1,6 +1,9 @@
 /- Reading edition
-Deduces that critical-strip zeros of primitive Dirichlet characters of modulus other than
-one lie on the critical line under the right-half-plane zero-free hypothesis.
+A primitive character of modulus other than one cannot be principal.
+A zero to the right of the critical line contradicts the hypothesis directly.
+For a zero to the left, the gamma factor is nonzero in the open strip.
+The functional equation carries the completed zero to the inverse character
+at 1 − s, now to the right of the line. The same hypothesis rules it out.
 -/
 
 module
@@ -15,7 +18,7 @@ theorem primitive_zero_re_eq_half_of_zero_free (hH : dirichletZeroFreeRightHalfP
     {χ : DirichletCharacter ℂ N} (hχ : χ.IsPrimitive) (hN : N ≠ 1) {s : ℂ} (h0 : 0 < s.re)
     (h1 : s.re < 1) (hz : χ.LFunction s = 0) : s.re = 1 / 2 := by
   classical
-  have hChiNeOne : χ ≠ 1 := by
+  have hNonprincipal : χ ≠ 1 := by
     rintro rfl
     have h1 : (1 : DirichletCharacter ℂ N).conductor = N := hχ
     rw [DirichletCharacter.conductor_one] at h1
@@ -44,11 +47,11 @@ theorem primitive_zero_re_eq_half_of_zero_free (hH : dirichletZeroFreeRightHalfP
     rw [inv_inv, hc, mul_zero] at hfe
     have hL : (χ⁻¹).LFunction (1 - s) = 0 := by
       rw [DirichletCharacter.LFunction_eq_completed_div_gammaFactor _ _ (Or.inr hN), hfe, zero_div]
-    have hHalfLtOneSubSRe : 1 / 2 < (1 - s).re := by
+    have hReflectedRightOfHalf : 1 / 2 < (1 - s).re := by
       rw [Complex.sub_re, Complex.one_re]
       linarith
-    exact hH N χ⁻¹ (1 - s) hHalfLtOneSubSRe (Or.inl (inv_ne_one.mpr hChiNeOne)) hL
+    exact hH N χ⁻¹ (1 - s) hReflectedRightOfHalf (Or.inl (inv_ne_one.mpr hNonprincipal)) hL
   · exact heq
-  · exact absurd hz (hH N χ s hgt (Or.inl hChiNeOne))
+  · exact absurd hz (hH N χ s hgt (Or.inl hNonprincipal))
 
 end ZeroEstimates.FieldBounds

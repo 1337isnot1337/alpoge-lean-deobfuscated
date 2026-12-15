@@ -1,6 +1,8 @@
 /- Reading edition
-Combines the zero-free region obtained from the Galois share kernel hypothesis and RH with
-the reduction to critical-line zeros to establish Dirichlet GRH.
+This implication assumes both the Galois share kernel hypothesis and RH.
+The kernel controls nonprincipal characters to the right of the critical
+line. RH handles principal characters there and the conductor-one case
+after passage to the primitive character.
 -/
 
 module
