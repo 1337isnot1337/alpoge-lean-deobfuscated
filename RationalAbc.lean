@@ -11,6 +11,7 @@ import RationalAbc.Elimination.SubspaceReduction
 import RationalAbc.Elimination.BoxRemainder
 import RationalAbc.Elimination.WeightedRemainder
 import RationalAbc.Elimination.ProductWeights
+import RationalAbc.Elimination.IrreducibleFactor
 import RationalAbc.Elimination.EliminateVariable
 import RationalAbc.UniformTransfer
 
