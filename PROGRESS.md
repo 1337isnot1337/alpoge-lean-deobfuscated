@@ -18,7 +18,7 @@ The separate teaching drafts below reorganize selected proofs around the mathema
 
 ## Drafts covering entire source passages
 
-There are **134 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **78** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
+There are **136 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **80** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -59,6 +59,7 @@ There are **134 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M42112 | [Single-coordinate Witt evaluation and prime shifts](RationalAbc/Elimination/SingleCoordinateWitt.lean) |
 | P.M42316 | [Two decompositions of a binary form](RationalAbc/Membership/BinaryForms.lean) |
 | P.M42692 | [Vanishing in three frames](RationalAbc/Auxiliary/Vanishing.lean) |
+| P.M44334 | [Preserve downward-closed support](RationalAbc/Elimination/ClosedSupportDerivative.lean) |
 | P.M45432 | [Length bounds for a lift](RationalAbc/LocalEstimate/LiftLength.lean) and [original input](Integration/LowWeightProjection.lean) |
 | P.M48219 | [Division up to a strict weight cutoff](RationalAbc/LocalEstimate/Division.lean) |
 | P.M48633 | [Weights under a Witt matrix](RationalAbc/Weights/Frame.lean) |
@@ -71,6 +72,7 @@ There are **134 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M58480 | [Size bound](RationalAbc/Size.lean) |
 | P.M58921 | [Certificate construction](RationalAbc/Certificates/Construction.lean) |
 | P.M59357 | [Admissibility](RationalAbc/Parameters.lean) |
+| P.M59446 | [Carry terms in Witt addition](RationalAbc/Elimination/ClosedSupportDerivative.lean) |
 | P.M60500 | [Geometric sums in independent coordinates](RationalAbc/Weights/Geometric.lean) |
 | P.M62557 | [Vanishing on a one-slot grid](RationalAbc/Elimination/OneSlotGrid.lean) |
 | P.M63695 | [Factorization by prime exponents](RationalAbc/Factorization.lean) |

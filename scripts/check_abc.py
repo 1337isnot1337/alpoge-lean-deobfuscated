@@ -37,6 +37,7 @@ run_cmd do
       ``Elimination.coeff_restrictToCoordinate, ``Elimination.prime_nsmul_singleCoordinateFamily,
       ``Elimination.eval_singleCoordinate_expand, ``Elimination.multiplicative_eval_nsmul,
       ``Elimination.coeff_prime_shift, ``Elimination.eval_above_depth,
+      ``Elimination.derivative_preserves_closed_support, ``Elimination.additionCarry_mem,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
@@ -232,7 +233,7 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 8), (10, 12), (14, 34), (36, 40), (78, 87), (89, 90), (92, 95), (99, 100), (102, 102)),
-        original(directory, "P.M00775", (6, 7), (15, 16), (34, 41), (43, 46), (64, 68), (70, 73), (86, 86), (108, 108)),
+        original(directory, "P.M00775", (6, 10), (15, 20), (34, 41), (43, 46), (64, 68), (70, 73), (86, 86), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
         """
 section
@@ -278,6 +279,9 @@ example : w451583 = IrreducibleFactorFromExtremes := rfl
 example : w451583 := extract_irreducible_factor
 example : w401401 = OneSlotGridVanishing := rfl
 example : w401401 := one_slot_grid_vanishing
+example : @v696127 = @ClosedCoordinateSupport := rfl
+example : w794885 = DerivativePreservesClosedSupport := rfl
+example : w794885 := derivative_preserves_closed_support
 example : w560482 = HomogeneousLiftFromLevelZero := rfl
 example : w560482 := homogeneous_lift_from_level_zero
 end
