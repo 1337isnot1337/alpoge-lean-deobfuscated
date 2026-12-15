@@ -20,9 +20,9 @@ noncomputable section
 namespace RationalAbcReading.Membership
 
 -- Project 11 · P.M77618 · lines 13–90
--- Define the three substitution polynomials sending the local coordinates to the
--- complementary base variable, the chosen power factor, and the product of the
--- remaining factors.
+-- The first coordinate is base variable 0 for v = 1 and base variable 1 otherwise.
+-- The middle coordinate is the base of the chosen power. The last multiplies
+-- the remainder by the other powered factors.
 private def substPoly (r : ℕ) (v : Fin 3) (e : Fin r) : Fin 3 → MvPolynomial (VariableIndex r) ℤ :=
   ![X (.inl (if v = 1 then 0 else 1)), X (.inr (.inr (v, e))),
     X (.inr (.inl v)) * ∏ e' ∈ Finset.univ.erase e, X (.inr (.inr (v, e'))) ^ ((e' : ℕ) + 1)]
@@ -61,7 +61,7 @@ theorem coordinate_substitution : FactorSubstitution := by
       (substPoly r v e l) with hz
   refine ⟨evalWitt K _ z, ?_, ?_, ?_⟩
   -- Verify that the homomorphism maps the zeroth Witt coordinate of the middle
-  -- variable directly to the chosen power-factor coordinate.
+  -- variable directly to the base of the chosen power.
   · rw [evalWitt_X]
     simp [hz, substPoly, U, wittVariables, vanishingCoord]
   -- Transfer the polynomial degree bound through the Witt-degree filtration to show

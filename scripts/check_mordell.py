@@ -63,9 +63,28 @@ THEOREMS = [
     "Arith.mulLeftDimensionBound_holds",
     "Arith.exists_wittLiftCongruence_eval_ne_zero",
     "Arith.exists_integral_fiveVar_witness_of_infinitePlaces_le_two",
+    "Arith.exists_good_prime_model_reduction",
+    "Arith.exists_good_prime_fieldModelData",
+    "Arith.exists_fiveVar_integral_witness_or_height_bound",
+    "Arith.number_field_model_reduction",
+    "Arith.clearingMultiplierBound_holds",
+    "Arith.cutoffNfBridgeBounds_holds",
+    "Arith.integralReductionBound_of_witnessReduction",
+    "Arith.arithmetic_height_of_bridge_and_selection",
+    "Arith.arithmetic_height_of_witness_bridge_and_selection",
+    "Arith.superellipticHeightBound_of_arithmetic",
+    "Arith.smoothPlaneHeightBound_of_arithmetic",
+    "Arith.exists_integralBasisModel",
+    "Arith.nfWittNullVanishing_of_intWittNullVanishing",
+    "Arith.number_field_bridge",
+    "number_field_witness_reduction",
+    "arithmetic_height_of_split_preliminary",
     "mordell_plane_curves_of_model_and_arithmetic",
     "mordell_plane_curves_of_geometry_and_arithmetic",
     "mordell_plane_curves_of_arithmetic",
+    "mordell_plane_curves_of_split_preliminary",
+    "superelliptic_height_bound_of_split_preliminary",
+    "smooth_plane_height_bound_of_split_preliminary",
 ]
 
 AUDIT = (
@@ -163,6 +182,12 @@ example (hInt : w403962.w578840.w016441) (hRam : w403962.w578840.w970938)
 
 example (hArith : w439130.w180618.v406768) : MordellPlaneCurves.Statement :=
   mordell_plane_curves_of_arithmetic hArith
+
+example (hPrelim : Arith.SplitPreliminarySelectionProp) : w439130.w180618.v406768 :=
+  arithmetic_height_of_split_preliminary hPrelim
+
+example (hPrelim : Arith.SplitPreliminarySelectionProp) : MordellPlaneCurves.Statement :=
+  mordell_plane_curves_of_split_preliminary hPrelim
 
 example : w403962.w180618.m09518Statement = MordellPlaneCurves.Statement := rfl
 
@@ -436,6 +461,65 @@ example : w669579 (fun N => 100 * (N + 1) ^ 6) := smoothTernaryModelReductionPro
     ])
 
 
+def split_comparisons(directory):
+    """Compare both cutoffs, the full split hypothesis and the two curve corollaries."""
+    return "\n".join([
+        "noncomputable section",
+        original(directory, "P.M35199", (5, 6), (15, 16), (26, 31), (46, 46)),
+        original(directory, "P.M44363", (10, 10)), "open MvPolynomial",
+        original(directory, "P.M44363", (22, 36), (38, 38)),
+        original(directory, "P.M09223", (18, 18), (20, 20), (60, 60)),
+        original(directory, "P.M67108", (5, 10), (14, 14)),
+        original(directory, "P.M69332", (4, 6)), "end w403962",
+        original(directory, "P.M54950", (9, 9), (15, 15)), "end w439130.E.w969710",
+        original(directory, "P.M12451", (5, 7)),
+        original(directory, "P.M26061", (5, 11)),
+        original(directory, "P.M82765", (18, 18), (22, 29), (82, 82)),
+        original(directory, "P.M44798", (5, 5), (24, 24), (89, 89)),
+        original(directory, "P.M10611", (14, 15)),
+        "open RationalAbcReading MordellPlaneCurvesReading MordellPlaneCurvesReading.Arith",
+        "set_option smartUnfolding false",
+        original(directory, "P.M87940", (13, 14)),
+        original(directory, "P.M10611", (76, 80)),
+        # Abstract precisely the binders in w377850, leaving the original conclusion intact.
+        "set_option linter.unusedVariables false in",
+        original(directory, "P.M10611", (61, 68)).replace(
+            "theorem w377850", "def archivedSplitSelection : Prop := ∀"
+        ).replace("(hs : s ≤ k) :", "(hs : s ≤ k),").rstrip().removesuffix(":="),
+        """
+example : @w439130.E.w157367 = @UniformTransfer.PreliminarySelection := rfl
+example : w873140.w257939 = explicitGrowth := rfl
+example : w400066 = cutoffLocalMultiplier := rfl
+example : w482136 = scaledCutoffArg := rfl
+example : w395421 = amplifiedCutoffArg := rfl
+example : w338964 = amplifiedCutoffMultiplier := rfl
+example : archivedSplitSelection = SplitPreliminarySelectionProp := rfl
+example : w693281.w713114 = nfBridgeCutoff := rfl
+example : w210927 = cutoffNfBridge := rfl
+example : w989985 = splitAdditiveCutoff := rfl
+example : w560409 = splitMultCutoff := rfl
+example : w872128 w693281.w713114 := number_field_bridge
+example : w439130.D.w732003 = SuperellipticCurveCondition := rfl
+example : w443143 = SuperellipticHeightBoundProp := rfl
+example : w906751 = SmoothPlaneHeightBoundProp := rfl
+example (hs : archivedSplitSelection) : MordellPlaneCurves.Statement :=
+  mordell_plane_curves_of_split_preliminary hs
+""",
+        original(directory, "P.M10611", (82, 86)).replace(
+            "theorem w166170", "example (hs : archivedSplitSelection)").replace(
+            ":= by", ":= numberFieldPrimeSelection_of_splitPreliminary number_field_bridge "
+            "UniformTransfer.pointwise_transfer_holds hs a N d hd"),
+        original(directory, "P.M10611", (208, 208)).replace(
+            "theorem w604577", "example (hs : archivedSplitSelection)").replace(
+            ":= by", ":= superelliptic_height_bound_of_split_preliminary hs"),
+        original(directory, "P.M10611", (235, 235)).replace(
+            "theorem w205797", "example (hs : archivedSplitSelection)").replace(
+            ":= by", ":= smooth_plane_height_bound_of_split_preliminary hs"),
+        "end w403962.w180618",
+        "end",
+    ])
+
+
 def comparisons(directory):
     """Replay original project-11 MordellPlaneCurves declarations and compare with MordellPlaneCurvesReading."""
 
@@ -521,6 +605,7 @@ def comparisons(directory):
         DEFINITION_RFL_CHECKS,
         geometry_comparisons(directory),
         model_comparisons(directory),
+        split_comparisons(directory),
         arithmetic_comparisons(directory),
         CHECK_PAIRS.replace("PAIRS", pair_literals),
     ])
