@@ -1,7 +1,47 @@
 /- Reading edition
-Establishes the tail estimate for shifted polynomial roots. It bounds how many integers
-hit roots along arithmetic shifts by degree times shift count, then uses power and size
-inequalities to rule out large windows.
+P.M50122 · Values divisible by the square of a prime above a cutoff, under a radical bound
+
+Let f be an integer polynomial that is separable over ℚ, of degree d, with all coefficients at
+most H in absolute value. Assume the radical bound of P.M82597 with a function K. For natural
+numbers a and b, which may be zero, let
+
+  z = B(d, H) + 18 (d + 1)(b + 1),
+
+where B(d, H) is the bound for the nonzero integer D in u f + v f' = D from P.M17062. Let N be
+at least an explicit threshold, which depends on d, H, a, b and K. If L ≤ N ≤ L^(a + 1), then
+at most L / (3(b + 1)) integers m with N < m ≤ N + L have p² ∣ f(m) for some prime p > z. The
+cutoff z does not depend on N or L.
+
+Primes with p z ≤ L (lines 122 and 141–148). Since p > z ≥ |D|, such a prime does not divide D.
+P.M18087 gives at most 3 d L / z integers m, and z ≥ 18 (d + 1)(b + 1) makes this at most
+L / (6(b + 1)).
+
+Primes with p > P = L / z (lines 124 and 149–179). Let S be the set of m in the
+interval with p² ∣ f(m) for such a prime, and put
+
+  j = 4(a + 1),   J = 12 (j + 1)(b + 1),   l = 2H + 3.
+
+  Let N − J l < m ≤ N + L, and suppose that more than j of the numbers m + i l with i < J lie
+  in S. If no f(m + i l) with i < J were zero, P.M82597 would give
+
+    (L/z)^(4a + 5) ≤ C (|m| + 1)² ≤ 9 C N².
+
+  Here C is the constant of P.M82597 for this J. The last step uses L ≤ N and J l ≤ N, where
+  the second inequality is part of the threshold.
+  But L^(4a + 5) ≥ L^(4(a + 1)) ≥ N⁴, so N⁴ ≤ 9 C z^(4a + 5) N². This contradicts
+  N > 9 C z^(4a + 5), which follows from the threshold (lines 48–79, 91–93 and 157–172). The
+  exponent 4a + 5 is j + 1. With j = 4(a + 1) the power of L is at least N⁴, against the N² that
+  comes from P.M82597.
+
+  So some f(m + i l) is zero. As f is nonzero and has at most d integer roots, this leaves at
+  most d J values of m (lines 13–29 and 150–153).
+
+  P.M90788 now gives J |S| ≤ j (L + J l) + J · d J. With J = 12 (j + 1)(b + 1) the term j L
+  costs less than L / (12(b + 1)) after division by J. By the threshold, j l + d J is at most
+  L / (12(b + 1)) as well. Hence |S| ≤ L / (6(b + 1)) (lines 31–46).
+
+The two parts add up to L / (3(b + 1)) (lines 180–183). P.M15945 uses this as one of three
+errors.
 -/
 
 module
@@ -85,7 +125,7 @@ private theorem false_of_power_ratio_bound {L N z C a : ℕ} (hz : 0 < z) (hL : 
 
 open scoped Classical in
 theorem tail_count_bound : LargeSquareBoundFromShiftEstimates := by
-  intro hBezoutAux hMid hConjEq hPrimeBound K hK f hf H hH a b N L hN hNLeLPow hLLeN
+  intro hBezoutAux hMid hDoubleCount hPrimeBound K hK f hf H hH a b N L hN hNLeLPow hLLeN
   obtain ⟨u, v, D, hD, hBezoutEq, huv⟩ := hBezoutAux f hf H hH
   have hfNe : f ≠ 0 := by
     rintro rfl
@@ -125,12 +165,12 @@ theorem tail_count_bound : LargeSquareBoundFromShiftEstimates := by
   have hP1 : 1 ≤ P := by
     rw [hP, le_div_iff₀ hzpos, one_mul]
     exact_mod_cast hCutoffLe
-  set largePrimeMultiples := {m ∈ Ioc (N : ℤ) (N + L) | ∃ p : ℕ, p.Prime ∧ z < p ∧ p * z ≤ L ∧
+  set mediumPrimeValues := {m ∈ Ioc (N : ℤ) (N + L) | ∃ p : ℕ, p.Prime ∧ z < p ∧ p * z ≤ L ∧
       ¬ (p : ℤ) ∣ D ∧ (p : ℤ) ^ 2 ∣ f.eval m} with hB1
   set S := {m ∈ Ioc (N : ℤ) (N + L) | ∃ p : ℕ, p.Prime ∧ P < p ∧ (p : ℤ) ^ 2 ∣ f.eval m}
     with hS
   have hsplit : #{m ∈ Ioc (N : ℤ) (N + L) | ∃ p : ℕ, p.Prime ∧ z < p ∧
-      (p : ℤ) ^ 2 ∣ f.eval m} ≤ #largePrimeMultiples + #S := by
+      (p : ℤ) ^ 2 ∣ f.eval m} ≤ #mediumPrimeValues + #S := by
     refine (card_le_card ?_).trans (card_union_le _ _)
     intro m hm
     obtain ⟨hm, p, hp, hZLtP, hdvd⟩ := mem_filter.mp hm
@@ -144,7 +184,7 @@ theorem tail_count_bound : LargeSquareBoundFromShiftEstimates := by
       refine mem_filter.mpr ⟨hm, p, hp, ?_, hdvd⟩
       rw [hP, div_lt_iff₀ hzpos]
       exact_mod_cast not_le.mp hpz
-  have hBadCardLe : (#largePrimeMultiples : ℝ) ≤ L / (6 * ((b : ℝ) + 1)) := by
+  have hMediumCardLe : (#mediumPrimeValues : ℝ) ≤ L / (6 * ((b : ℝ) + 1)) := by
     refine (hMid f u v D huv N L z hOneLeZ).trans ?_
     rw [div_le_div_iff₀ hzpos (by positivity)]
     have hZLower : (18 * ((d : ℝ) + 1) * ((b : ℝ) + 1)) ≤ z := by exact_mod_cast hCutoffLower
@@ -152,7 +192,7 @@ theorem tail_count_bound : LargeSquareBoundFromShiftEstimates := by
     have hBNonneg : (0 : ℝ) ≤ b := by positivity
     have hDNonneg : (0 : ℝ) ≤ d := by positivity
     nlinarith [mul_le_mul_of_nonneg_right hZLower hLNonneg, mul_nonneg hBNonneg hLNonneg]
-  have hE := hConjEq S N L l J j hLPos (filter_subset _ _)
+  have hE := hDoubleCount S N L l J j hLPos (filter_subset _ _)
   have hCountBound : #{m ∈ Ioc ((N : ℤ) - ((J * l : ℕ) : ℤ)) ((N : ℤ) + (L : ℤ)) |
       j < #{i ∈ range J | m + ((i * l : ℕ) : ℤ) ∈ S}} ≤ d * J := by
     refine le_trans (card_le_card fun m hm => ?_) (card_shifted_root_hits_le f hfNe
@@ -184,8 +224,8 @@ theorem tail_count_bound : LargeSquareBoundFromShiftEstimates := by
     push_cast at h'
     linarith
   calc (#{m ∈ Ioc (N : ℤ) (N + L) | ∃ p : ℕ, p.Prime ∧ z < p ∧ (p : ℤ) ^ 2 ∣ f.eval m} : ℝ)
-      ≤ #largePrimeMultiples + #S := by exact_mod_cast hsplit
-    _ ≤ L / (6 * ((b : ℝ) + 1)) + L / (6 * ((b : ℝ) + 1)) := add_le_add hBadCardLe hSCardLe
+      ≤ #mediumPrimeValues + #S := by exact_mod_cast hsplit
+    _ ≤ L / (6 * ((b : ℝ) + 1)) + L / (6 * ((b : ℝ) + 1)) := add_le_add hMediumCardLe hSCardLe
     _ = L / (3 * ((b : ℝ) + 1)) := by field_simp; ring
 
 end ArithmeticResults.PolynomialSieveBounds

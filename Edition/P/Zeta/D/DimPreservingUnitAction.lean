@@ -84,7 +84,7 @@ private theorem shifted_basis_vector_self (r m : ℕ) (α : Fin (r + 1)) : shift
     exact absurd (Finset.mem_univ α) h
 
 private theorem shifted_basis_vector_primitive (r m : ℕ) (α : Fin (r + 1)) : IsPrimitive2 (shiftedBasisVector2 p r m α) := by
-  rw [isPrimitive_iff]
+  rw [CoordinateModels.isPrimitive_iff]
   intro h
   have h1 := congrArg (fun b => b (α : ℕ)) h
   simp only [reduceCoeffs, Finsupp.mapRange_apply, shifted_basis_vector_self, Finsupp.coe_zero, Pi.zero_apply] at h1
