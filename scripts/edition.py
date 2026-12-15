@@ -49,6 +49,12 @@ def dictionary():
 
 
 def restore_names(body, inverse, aliases=None):
+    # A reading may need an explicit namespace to avoid a Mathlib name.
+    # Only strip qualifiers registered for this file, before decoding words.
+    for spelling, code in (aliases or {}).items():
+        if b"." in spelling:
+            body = re.sub(rb"(?<![\w.])" + re.escape(spelling) + rb"(?![\w'])", code, body)
+
     def lookup(name):
         if aliases and name in aliases:
             return aliases[name]
@@ -147,7 +153,8 @@ class Library:
                 if pair == "-":
                     continue
                 code, _, name = pair.encode().partition(b":")
-                require(CODE.fullmatch(code) and WORD.fullmatch(name) and not CODE.search(name),
+                require(CODE.fullmatch(code) and not CODE.search(name)
+                        and all(WORD.fullmatch(part) for part in name.split(b".")),
                         f"Invalid local name {pair} in {new}")
                 aliases.append((name, code))
             require(len(dict(aliases)) == len({code for _, code in aliases}) == len(aliases),

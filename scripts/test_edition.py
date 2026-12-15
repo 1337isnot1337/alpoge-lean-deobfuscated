@@ -108,6 +108,13 @@ class RecoveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Coded name"):
             self.lib.recover(self.module)
 
+    def test_only_registered_qualification_is_undone(self):
+        body = b"F.translate_zero translate_zero G.F.translate_zero F.translate_zero_extra"
+        self.assertEqual(
+            edition.restore_names(body, {b"F": b"v000005"}, {b"F.translate_zero": b"w000001"}),
+            b"w000001 translate_zero G.v000005.translate_zero v000005.translate_zero_extra",
+        )
+
     def test_generated_identifiers_and_token_boundaries(self):
         inverse = {b"Parent": b"v000001", b"add_comm_step": b"w000002"}
         text = b"x.toParent add_comm_step_assoc hParent Parent' ParentX"

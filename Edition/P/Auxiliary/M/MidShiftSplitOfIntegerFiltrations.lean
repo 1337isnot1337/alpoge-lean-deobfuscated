@@ -124,7 +124,7 @@ theorem exists_step_degree_le_centered (fin : S.A.isFiniteBasic y) (h : LocalMod
     ⟨a + k, Finset.mem_Ioc.2 ⟨by omega, le_rfl⟩⟩
   refine ⟨j, (Finset.mem_Ioc.1 hj).1, (Finset.mem_Ioc.1 hj).2, ?_⟩
   have flat : S.d.D ((k : ℝ≥0) • indicator2 (y.step j)) = k * -S.d.deg (y.step j) := by
-    rw [← S.d.D_boolIndicator, ← NNReal.coe_natCast, ← S.d.D_smul_translate _ 0, translate_zero]
+    rw [← S.d.D_boolIndicator, ← NNReal.coe_natCast, ← S.d.D_smul_translate _ 0, Filtration2.translate_zero]
   rw [← flat, centeredMid, FiltrationApproximation.defect_translate]
   refine neg_le_neg (integral_mono (S.d.integrable_deg_step (fin.of_step_range_subset steps_from_mid))
     (S.d.integrable_deg_step ((ArithmeticModel.isFiniteBasic.indicator2 (fin.2 _)).smul _)) fun c => ?_)
