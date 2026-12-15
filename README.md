@@ -15,12 +15,12 @@ The checks cover [Mordell arithmetic](VERIFICATION.md#mordell-arithmetic), [rati
 <!-- edition-coverage -->
 **[Proof library drafts](Edition/)** · 100,481 of 100,481 original paths (100.00%) · 44,128 reading modules · 282,390 proposed names
 
-![100.00% of archived paths recoverable from the reading drafts](.github/edition-progress.svg)
-
 Coverage measures byte-for-byte source recovery. It includes the 41 unchanged statement files. Lean checks and mathematical review are tracked separately.
 <!-- /edition-coverage -->
 
-**Lean builds** · [407 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports.
+**Lean builds** · [606 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (1.37%). [See each proof](Edition/STATUS.md#proofs)
+
+![Renamed proof library compiled with Lean](.github/edition-progress.svg)
 
 [Walk through rational abc](RATIONAL_ABC.md) · [Read the guides to all 41 statements](Guides/) · [Browse all 56 proof entry points](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
 

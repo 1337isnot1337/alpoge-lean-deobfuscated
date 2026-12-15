@@ -7,9 +7,9 @@ import verification
 BAR = Path(".github/teaching-progress.svg")
 
 
-def bar(checked, total):
+def bar(checked, total, description="whole-file teaching translations checked"):
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="540" height="18" viewBox="0 0 540 18" role="img" aria-labelledby="label">
-  <title id="label">{checked} of {total} whole-file teaching translations checked ({checked / total:.1%})</title>
+  <title id="label">{checked} of {total} {description} ({checked / total:.1%})</title>
   <rect width="540" height="16" y="1" rx="4" fill="#94a3b8" opacity=".3"/>
   <rect width="{540 * checked / total:.3f}" height="16" y="1" rx="3" fill="#168580"/>
 </svg>

@@ -235,7 +235,7 @@ def main():
     print(f"Checked {len(pairs)} complete-module pairs and {len(elimination)} elimination pairs")
     check_count(readme, f"declarations in {len(check_abc.WEIGHT_MODULES)} project 11 modules",
                 len(pairs), "README.md")
-    check(routes.status(library, graph, sizes) == routes.STATUS.read_text(),
+    check(routes.status(library, graph, sizes, edition_builds.read()) == routes.STATUS.read_text(),
           "Update proof coverage with python3 scripts/routes.py --update")
     recovered = len(library.by_source)
     check(f"{recovered:,} of {len(sources):,} original paths" in readme, "Update path coverage in README.md")
