@@ -420,7 +420,7 @@ theorem model_construction_of_field_estimates : FieldModelConstructionStatement 
       u' := fun β => ⟨(localUnit β)⁻¹, hF0SubF _ (hInvMem β)⟩
       twistedBlock := fun β => ⟨(logJacobianDet X.D (η β))⁻¹, hF0SubF _ (hDerivInvMem2 β)⟩
       monic := ⟨hWAux, fun _ => Polynomial.monic_X⟩
-      rank_le_s := fun β => (hη β).2.2
+      growthRate_le := fun β => (hη β).2.2
       base_eq := hrk
       step := fun β h => ⟨(hOcticSplit β h).1, fun i hi => Subtype.ext ((hOcticSplit β h).2 i hi)⟩ }
   have hmb : ImportedModelSize (G' g) 𝓜 := by

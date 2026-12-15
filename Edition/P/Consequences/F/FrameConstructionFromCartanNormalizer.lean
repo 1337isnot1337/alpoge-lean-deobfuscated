@@ -102,7 +102,7 @@ theorem Frame3.nonempty_frame_of_cartan {F : Type} [Field F] [NumberField F] {W 
     invariant := f.invariant
     compat12 := f.compat12
     integral6 := ?_
-    xi_apply_galois := f.xi_apply_galois
+    galoisEquivariant := f.xi_apply_galois
     det := f.det
     semilinear := ?_ }⟩
   · have h1 := rootOfUnity_isPrimitive (p := p)

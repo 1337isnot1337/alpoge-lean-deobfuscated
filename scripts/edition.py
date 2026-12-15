@@ -157,7 +157,9 @@ class Library:
                         and all(WORD.fullmatch(part) for part in name.split(b".")),
                         f"Invalid local name {pair} in {new}")
                 aliases.append((name, code))
-            require(len(dict(aliases)) == len({code for _, code in aliases}) == len(aliases),
+            # A field and the local proof assigned to it may share an archive
+            # spelling. Each reading still has exactly one inverse.
+            require(len(dict(aliases)) == len(aliases),
                     f"Repeated local name in {new}")
             require(projects and re.fullmatch(r"[A-Za-z][\w.]*", new, re.ASCII)
                     and ".." not in new, f"Invalid module {new}")

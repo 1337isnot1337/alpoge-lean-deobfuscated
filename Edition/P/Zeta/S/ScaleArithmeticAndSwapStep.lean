@@ -189,8 +189,8 @@ theorem transport_le_update_add_err (hH : Quantitative2.BandApproximantExists L)
       hGramS := by
         show pairing2 (E.S.reduce2 (E.combinedOutput _ q _)) (E.S.stepFiber G.transfer16.X) ≤ _
         rw [hGX, hGXEq, hUnitLaSubOne]; exact hst
-      hXBound := hXBound
-      hYBound := hYBound
+      firstPoint := hXBound
+      hSymm := hYBound
       hQuantDX := by rw [hDX]; exact hJointBound
       hQuantXB := hQuantX
       hQuantDY := by rw [hDRelation]; exact hOrth

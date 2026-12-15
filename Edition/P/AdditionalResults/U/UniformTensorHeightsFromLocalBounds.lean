@@ -221,7 +221,7 @@ theorem uniform_tensor_bounds_of_local_inputs : special_conjugation_invariance :
   obtain ⟨A, C₀, h0, h⟩ := normalize_with_positions degree5 loc matrix_height_statement
     { s := s, M := D.M, κ := D.κ, δ := D.δ, b := b, top := top, reg := fun a => reg2 a ((hT _).1 (hyBound a)).1, two := D.two
       pos := D.pos, I := D.J, hom := d1, interp := d2, dim := d3.trans D.dim, F := F, mapFilt := hWidth, maps := hCost
-      hS2 := fun L _ _ O x _ => hS2 L O x } T (fun a => (hT a).1) hyBound y (by rw [hyMem, D.one]; exact one_ne_zero) hH
+      right_base_of_compatible_forms := fun L _ _ O x _ => hS2 L O x } T (fun a => (hT a).1) hyBound y (by rw [hyMem, D.one]; exact one_ne_zero) hH
   refine ⟨A, C₀, h0, fun a m => ?_⟩
   obtain ⟨C, h1, h2⟩ := h a m
   refine ⟨C, h1, fun x hx hi => h2 x (fun i => (hi.1 i).2.elim (hMemT _ (hx i))) (fun i ν => ?_) hi⟩

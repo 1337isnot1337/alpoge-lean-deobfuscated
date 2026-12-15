@@ -90,6 +90,6 @@ theorem bounded_product_expansion_exists : BoundedProductExpansionReduction := b
     thetaProp := fun ω => (hΘ ω).2.1
     consistency := fun ω => hBaseStage K hDerivAux.num (base_proof K dep τ) Z _ _ _ _ _ _ hGeodesic2.1 hInitial.injective9
       hInitial.kind.2 (hInitial.weightSpec3 ω).1 (hInitial.weightSpec3 ω).2 (hΘ ω).2.1
-    replicate := hU }⟩
+    replicate2 := hU }⟩
 
 end ArithmeticCore.NumberFields.SlopeEstimates.Bounded2

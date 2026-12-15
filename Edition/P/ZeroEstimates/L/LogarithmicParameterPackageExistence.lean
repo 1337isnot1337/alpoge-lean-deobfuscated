@@ -252,7 +252,7 @@ theorem exists_log_length_bound (c c' growthExponent3 cH : ℕ) (hc : 1 ≤ c) :
   refine ⟨{
       sc := sc, sc₁ := sc₁, g := g, L := L, q₀ := ⟨q, hqp⟩, ℓ := ℓ,
       b := b,
-      totalExponent := totalExponent,
+      auxExponent := totalExponent,
       k := k,
       T' := T ^ A,
       n_eq := hScaleC, n₁ := hScaleOneC, ω₁ := hScaleOneData.trans hScaleData.symm, T₁ := hOneLeTPow.trans hTLarge.symm,

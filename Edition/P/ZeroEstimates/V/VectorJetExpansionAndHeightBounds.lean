@@ -37,7 +37,7 @@ def integerExpansionData (w : Setup2 L) {k : ℕ} (coeffMatrices : Fin k → Mat
     (hy : ∀ v, LocalModels.IsIntegerStep (y v) R) (hfin : ∀ v, w.isFiniteBasic (y v)) (Hn : ℕ) (hOneLeHn4 : 1 ≤ Hn)
     (hH : ∀ v i j, NumberField.house ((coeffMatrices v i j : 𝓞 L) : L) ≤ Hn) : w.ExpansionData k :=
   { gradedDataOfIntegralMatrices w coeffMatrices hDetOne5 hap y R hy with
-    coeffMatrices := coeffMatrices
+    mappedLift := coeffMatrices
     cast := fun _ => rfl
     one := hDetOne5
     fin := hfin

@@ -291,10 +291,10 @@ theorem good_prime_data_and_card_bound {c' : ℕ} (hc' : 1 ≤ c') (hc : 2000 * 
     hn := hn
     hcard := transfer16.card
     hb := hFieldEst.1
-    hHundredLeBT2 := hHundredLeBT2
+    hScaleLarge := hHundredLeBT2
     hLowerBound17 := fun i m μ => (hFieldEst.2.1 i m μ).trans transfer16.betaUpper
     he₁ := he₁
-    hRLeR0 := hRLeR0
+    hScaledSqLeR := hRLeR0
     hsupp := hFieldEst.2.2
     hPrimeCondition3 := fun P hP => (sc.bounded2 P hP).1
     hint := hsg.1
@@ -303,15 +303,15 @@ theorem good_prime_data_and_card_bound {c' : ℕ} (hc' : 1 ≤ c') (hc : 2000 * 
     heq := heq
     hV := hV
     hω := hω
-    hDepthLeT := hDepthLeT
+    hExpNonneg3 := hDepthLeT
     hExistsApproximation := Setup2.exists_residue_conjugates_of_profile hTwoLeC hBalance6 hω transfer16
     hτ := hτ
-    hFieldApply := hFieldApply
+    hTauLeErr := hFieldApply
     hCardErrLeHalf := LevelBounds4.eight_mul_le_half_of_le_T hT hIndexCardLeT
     hc := hinj
     hneg := hrange
-    hLogBound := hLogBound
-    hInjective := hInjective
+    hLogBound28 := hLogBound
+    hMostPrimes3 := hInjective
     hg := hg
     hR := hRBound2
     hfin := hfin

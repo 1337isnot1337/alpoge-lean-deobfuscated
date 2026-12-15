@@ -126,7 +126,7 @@ theorem CanonicalHeights2.P.torsion_field_descent_of_inputs (t : CanonicalHeight
         (TorsionFieldOfDefinition.bound_of_combined_polynomial_families T v0 (fun a o => fx' (CanonicalHeights2.is_galois_of_algebraic_alg_closed le_rfl σ) a _ o (hU a o)) b)
   choose x hx using mem
   refine ⟨{ e := e, ε := ε, M := M, k := k', X := X, y := y, j := j, Λ := Λ, u := u, π := π, W := W, φ := φ, l := l, κ := κ,
-            θ := θ, binaryEquiv := i, emb := em, hBasisSpec := hBasisSpec, un := z, shearMatrix := s, hKappaTheta := hKappaTheta, le := le.trans le',
+            θ := θ, binaryEquiv := i, emb := em, hAnalytic2 := hBasisSpec, un := z, shearMatrix := s, hFinMod := hKappaTheta, le := le.trans le',
             fd := ⟨inferInstance, ?_⟩, fix := fun σ P o => (fx (CanonicalHeights2.is_galois_of_algebraic_alg_closed le' σ)).1 P o, law := fun σ N hNNeZero7 => ?_ },
     ⟨W, e.comp (algebraMap k' CanonicalHeights2.Q), x, hKappaTheta.sg, ⟨⟨_, le' hFieldProp⟩, (hε _).trans (by push_cast; rfl)⟩, κ, c0, funext fun b => ?_⟩, rfl, rfl,
     fun γ p hp n f g => hTorsionSpec ⟨γ.1, hFieldSpec γ (fun P => f 8 P (by simpa using nd p hp n 3 0)) fun ζ => g _ ζ (nd p hp n 4 2)⟩ p hp (nd p hp n 5 2) f⟩

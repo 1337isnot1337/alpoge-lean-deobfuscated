@@ -72,7 +72,7 @@ theorem nonempty_general_position_data (system : Scheme2 D) (hw : StandardWindow
       hyps := h
       exists_uniform_multiplier_of_lifts := hU
       T := T
-      hInvKLe := hInvKLe
+      hDeltaNonneg10 := hInvKLe
       hM := hS
       hn := hn
       hnp := hnp

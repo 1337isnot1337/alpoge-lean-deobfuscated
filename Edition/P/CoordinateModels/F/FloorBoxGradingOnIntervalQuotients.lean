@@ -514,8 +514,8 @@ theorem eventually_nonempty_geometric_lift (X : GeometricPoint2 p Ω j κ) {P : 
     upperBound5 := fun S => (g.upperBound5 _).trans (by
       rw [← IntervalAction.val_subquotientMap (X.baseKernel_le_main P) S]; nlinarith [X.interval_dim_le_one P S])
     top := top g hw hs'
-    grade_le_lift_degree_window := grade_le_lift_degree_window g hw hs'
-    lift_cell_le_nearby_grades := lift_cell_le_nearby_grades g hw hs'
+    singleton_le_lift_cell := grade_le_lift_degree_window g hw hs'
+    lift_cell_le_sub := lift_cell_le_nearby_grades g hw hs'
     move := move g hw u (by omega) hU }⟩
 
 end AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate

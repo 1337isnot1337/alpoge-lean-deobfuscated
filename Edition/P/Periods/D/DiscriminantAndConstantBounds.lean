@@ -197,7 +197,7 @@ theorem main_of_components6 : eightfoldRetractionExists → retractionTransfersP
        addition_certificate_holds := hNZeroSpec
        dependent := hfSpec
        equations := ⟨u₀, l, Φ, heq⟩
-       hDenomBound := by
+       generic2 := by
          obtain ⟨b, hb₁, hb₂, hbThird⟩ := hDenomBound K B e m hChooseSpec.toChartAtlas U t u hu k Z X G W χ f hX
            (fun a => ⟨_, hLeftInv a⟩) hf
          obtain ⟨χ', hχ'⟩ := (hNext K ℂ A (base_proof K)).2.2.1 (Z.cover (χ.real b)) hbThird

@@ -116,13 +116,13 @@ theorem digit_lift_profile_estimate (system : Scheme2 D) (hw : StandardWindowCon
       hyps := h
       exists_uniform_multiplier_of_lifts := hU
       T := T
-      hInvKLe := hInvKLe
+      hDeltaNonneg10 := hInvKLe
       hM := hS
       hn := hn
       hnp := hnp
       hSM := le_rfl
       hNormBound23 := hNormSucc
-      hNormLeS := hNormLeS
+      normLeM := hNormLeS
       ht := ht
       hH := hHN
       edges := edges

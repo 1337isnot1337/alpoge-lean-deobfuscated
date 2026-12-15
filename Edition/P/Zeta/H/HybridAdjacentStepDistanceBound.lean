@@ -287,7 +287,7 @@ theorem dist_nu_mixRows_succ_le (hH : Quantitative2.BandApproximantExists L) : â
         rw [otherVar_inr]
         exact Locality.factors_through_self _
       qBounds := hDepthScaleBound
-      hExistsMapForPrime := hExistsMapForPrime
+      errorBound5 := hExistsMapForPrime
       cardBounds := hUnitSizeBounds }
   have hw := parameter_bounds F hZT
   have hModelCompat : fieldData2.UnitIntervalModel (E.bandScale F.i) (bandUpper E F.i) := fun m Î¼ h => by

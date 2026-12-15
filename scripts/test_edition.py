@@ -115,6 +115,21 @@ class RecoveryTest(unittest.TestCase):
             b"w000001 translate_zero G.v000005.translate_zero v000005.translate_zero_extra",
         )
 
+    def test_field_and_local_proof_can_share_an_archive_spelling(self):
+        row = dict(projects="a", original="P.M00012", reading="P.Step", layout="-",
+                   locals="w000123:fieldBound w000123:hBound")
+        raw = b"example := { w000123 := w000123 }\n"
+        self.module.path.write_bytes(b"example := { fieldBound := hBound }\n")
+        hashes = {("a", "P.M00012"): sha256(raw).hexdigest()}
+        with patch.object(edition, "tables", return_value=[row]), \
+                patch.object(edition, "inventory", return_value=hashes), \
+                patch.object(edition, "dictionary", return_value={}):
+            lib = edition.Library()
+            self.assertEqual(lib.recover(lib.lookup("a", "P.M00012")), raw)
+            row["locals"] = "w000123:fieldBound w000124:fieldBound"
+            with self.assertRaisesRegex(ValueError, "Repeated local name"):
+                edition.Library()
+
     def test_generated_identifiers_and_token_boundaries(self):
         inverse = {b"Parent": b"v000001", b"add_comm_step": b"w000002"}
         text = b"x.toParent add_comm_step_assoc hParent Parent' ParentX"

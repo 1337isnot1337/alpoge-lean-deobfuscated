@@ -57,7 +57,7 @@ theorem arithmetic_model_of_scalar_extension : ScalarExtensionExistenceReduction
             red_shift_bounds := fun P s ι κ _ _ t S =>
               (hPairMapLe P s ι κ t S).trans_eq (E.rel_restrictScalarsSub_eq_defect P (h P) t S).symm
             ext := E.ext Unit
-            hExtInvariant := hExtInvariant
+            dim_ext2 := hExtInvariant
             ext_top := CompleteValuedLattice.eq_top_of_total_le (((hExtInvariant ⊤).trans A.mass).trans E.B.mass.symm).ge
             ext_pred := fun U hU => hFieldProperties.2.1 Unit U hU
             red_ext := fun π U => (pairMap π).2.2.2 U },

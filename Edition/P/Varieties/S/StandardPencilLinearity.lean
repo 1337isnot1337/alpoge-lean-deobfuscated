@@ -63,7 +63,7 @@ theorem gaussian_filtration_model_exists : ChartAnalysisLaws → volumeMeasureEx
       obtain ⟨r, hR, q⟩ := dt x
       rw [q, Complex.div_ofReal_re]
       exact div_pos ((K.hodgeSign n V G _ (Z.pos x)).2.2.1 u u0) hR) fun s p s' p' => ((K.CompactUniformBounds n V G Z).1 s _ p (sg s' p')).1
-  exact ⟨{ μ := μ, hMu := hμ, S := S, ι := W.subtype ∘ₗ e.toLinearMap, inj := Subtype.val_injective.comp e.injective
+  exact ⟨{ μ := μ, exists_measure_of_chart_densities := hμ, S := S, ι := W.subtype ∘ₗ e.toLinearMap, inj := Subtype.val_injective.comp e.injective
            range := fun u => ⟨fun ⟨s, q⟩ => q ▸ (e s).2, fun p => ⟨e.symm ⟨u, p⟩, congrArg Subtype.val (e.apply_symm_apply _)⟩⟩
            inner := he, d := e.symm.toLinearMap ∘ₗ d ∘ₗ e.toLinearMap
            d_eq := fun s => congrArg Subtype.val (e.apply_symm_apply (d (e s))) }⟩

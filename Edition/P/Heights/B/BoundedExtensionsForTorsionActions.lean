@@ -72,7 +72,7 @@ theorem CanonicalHeights2.P.base_witness_of_siegel_input (t : CanonicalHeights2.
     obtain ⟨U, ac, hU⟩ := lw _ (hZSpec _ (fx γ)) N hNNeZero7
     exact ⟨U a, hU a hN, ac.1 a⟩
   refine ⟨{ e := e, ε := ε, M := M, k := k', X := X, y := y, j := j, Λ := Λ, u := u, π := π, W := W, φ := φ, l := l, κ := κ,
-            θ := θ, binaryEquiv := i, emb := em, hBasisSpec := hBasisSpec, un := z, shearMatrix := s, hThetaSpec := hThetaSpec, le := le.trans le',
+            θ := θ, binaryEquiv := i, emb := em, hAnalytic2 := hBasisSpec, un := z, shearMatrix := s, hFinMod := hThetaSpec, le := le.trans le',
             fd := ⟨inferInstance, ?_⟩, fix := fun σ P o => (fx (CanonicalHeights2.is_galois_of_algebraic_alg_closed le' σ)).1 P o, law := fun σ N hNNeZero7 => ?_ }⟩
   · have q := (ActionDescent.size A.dim _ (t.2.1 0 A.dim)).trans (t.2.2.1 0 A.dim _ le_rfl)
     refine hDegPrime.trans ((Nat.mul_le_mul_left _ deg).trans (le_trans (le_of_eq ?_) (Nat.mul_le_mul_right _ q)))

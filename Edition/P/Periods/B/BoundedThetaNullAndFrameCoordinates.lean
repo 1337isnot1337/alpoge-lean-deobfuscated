@@ -182,7 +182,7 @@ theorem exists_bounded_theta_frame_system (hL : thetaFrameLevelThreshold g ≤ M
       hPeriodShift := fun ξ hξ t ht => siegel_add_const hξ ht
       leftFourier := fun s b => ⟨_, hasBoundedFourierExpansion_null_explicit hM s.1 b⟩
       rightFourier := fun _ _ => ⟨0, unit 0⟩
-      bounded_fourier_scaled_frame_form := fun s f => ⟨_, (bounded_fourier_scaled_frame_form hM s.1 f).congr fun _ _ => (one_mul _).symm⟩
+      hasBoundedFourierExpansion_frame := fun s f => ⟨_, (bounded_fourier_scaled_frame_form hM s.1 f).congr fun _ _ => (one_mul _).symm⟩
       conjugate := fun s s' ξ hξ => by
         obtain ⟨Ω, h₁, h₃⟩ := s.2.2 _ hξ
         obtain ⟨W, k₁, k₃⟩ := s'.2.1 Ω h₁

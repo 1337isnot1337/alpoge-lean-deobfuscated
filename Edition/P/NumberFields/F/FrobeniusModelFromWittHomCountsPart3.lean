@@ -35,7 +35,7 @@ theorem heights_combination_holds : ModelExistenceFromWittCounts := by
   have mem : ∀ P ∈ S₀.W.sigma s, P.1 ∈ S₀.W := fun P hP => (Finset.mem_sigma.1 hP).1
   refine ⟨
     { c₀ := 2000
-      hXi := hXi
+      additionLawsExistIff := hXi
       W := S₀.W.sigma s
       pmin := S₀.pmin
       logP2 := S₀.logP2

@@ -109,7 +109,7 @@ theorem bounded_model_of_tree_presentation : ModelConstructionExists := by
     twistedBlock := fun β => treeAuxIndex β 2
     monic := ⟨(minpoly.monic (integralClosure.isIntegral _)).map _,
       fun _ => (minpoly.monic (integralClosure.isIntegral _)).map _⟩
-    rank_le_s := fun β => (Finset.card_le_univ _).trans (Fintype.card_fin s).le
+    growthRate_le := fun β => (Finset.card_le_univ _).trans (Fintype.card_fin s).le
     base_eq := by simp [𝒯.rootLabelsNone]
     step := fun β hβ => ?_ }, ⟨small_rename_inr_of_le hX h₂ R.small.1, small_univariate_rename_inr_of_le hX h₂ R.small.2.2.1,
       fun φ => ⟨small_univariate_rename_inr_of_le hX h₂ (R.small.2.2.2 φ).1, small_univariate_rename_inr_of_le hX h₂ (R.small.2.2.2 φ).2⟩,

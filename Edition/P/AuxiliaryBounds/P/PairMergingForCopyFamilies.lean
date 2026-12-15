@@ -227,7 +227,7 @@ theorem exists_merge_witness (K : PrimePowerSetup w c₂ cF sc g cardBound σ p 
       baseCondition2 := fun γ _ _ h => congrFun h γ
       mono36 := fun _ _ _ h => h
       pow_bounds2 := hIndexedBounds
-      hExistsEForEachP := hExistsEForEachP
+      exists_encoding := hExistsEForEachP
       scale_bounds2 := ⟨hQ, (modulus_lower_and_log_bounds K hc (hK.2 x)).2⟩ }
   refine ⟨frame4, ?_⟩
   exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, fun _ => rfl, fun _ => rfl⟩

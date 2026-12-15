@@ -86,7 +86,7 @@ theorem sphere_cap_extension_exists (hH : BandApproximantExists L) (c₂ : ℕ) 
       _ = (sc.T ^ 4) ^ 2 := by ring
   have hTFourthNonneg : 0 ≤ sc.T ^ 4 := by have := sc.hundred_le_T; positivity
   refine ⟨{
-    thetaAux := thetaAux
+    targetType := thetaAux
     Z := Z
     exists_uniform_multiplier_of_lifts := hu
     basePoint6 := (coneSum Finset.univ fun i => coefficients.part (Sum.inr i) (pointMap (Sum.inr i)))
@@ -94,7 +94,7 @@ theorem sphere_cap_extension_exists (hH : BandApproximantExists L) (c₂ : ℕ) 
     fix := hfix
     norm_le_of_boundedBy := ?_
     approx := hRightSumEq ▸ hCombinedBound
-    pointMap := pointMap
+    copyPoints := pointMap
     pointMap_inl := hinl
     pointMap_inr_factors := hFun
     nondegenerate := hPointNondeg

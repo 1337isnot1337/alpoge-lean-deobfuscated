@@ -126,10 +126,10 @@ theorem rectangle_change_of_swap_sigma_or_one (hH : BandApproximantExists L) :
       hE := by rw [hEData]; exact hSE
       hAuxEq5 := by rw [hCoeffAux, hDCoeffAux]
       hCoeffEq23 := by rw [hCoeffRel, hDCoeffRel]
-      zWitness := zWitness
+      graded2 := zWitness
       hFamilyOnPositions := hZWitnessSpec
       hPartZeroOffRange := hz
-      updatedZWitness := updatedZWitness
+      updatedFamily := updatedZWitness
       hFamilyOnUpdatedPositions := hUpdatedZWitnessSpec
       hUpdatedPartZeroOffRange := hz' }
   exact ⟨construction3, hDLower, hDUpper, hELower, hEUpper⟩

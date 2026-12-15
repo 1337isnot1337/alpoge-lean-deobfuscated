@@ -195,6 +195,6 @@ theorem log_jacobian_height_bound_reduction : ExceptionalSplitStatement := by
     have : (0 : ℝ) ≤ i := Nat.cast_nonneg i
     linarith
   exact (hno P 𝒰 d ε hε).elim
-    { U := U, J := J, tendsto := hJTendsto, F := F, degree := hIndexWeightEq, 𝔸 := 𝔸, ι := ι, hDiscrBound := hDiscrBound }
+    { U := U, J := J, tendsto := hJTendsto, F := F, degree := hIndexWeightEq, 𝔸 := 𝔸, ι := ι, hEventuallyLt2 := hDiscrBound }
 
 end ArithmeticCore.V.AbcCriteria.Compatibility

@@ -136,7 +136,7 @@ theorem exists_main_band_estimate (L : Type) [Field L] [NumberField L] [IsGalois
       hZLeT5 := hzBound3, weightsA := weightsA, JB := JB, R := R, heightA := heightA, heightB := heightB, ε := ε, hAControl := hA3, hBControl2 := hBControl,
       one_le_radius2 := hR1, hRPowLeBeta := hRPowLe, hHeightALeG := hDA, hHeightBLeG := hHeightSum, hEpsNonneg2 := hε0, eps_le_one := hkAux4, Ps := Ps,
       hPsSpec := hPs, s := s, radius7 := radius7, hWeightRange := hs, hLeSupWeight := hSupWeight, hSupWeightNonneg := hSupNonneg3, a₂ := a₂,
-      hATwoLower := ha₂, hATwoUpper := hStepAux12, hBetaExpLeATwo := htop, sc' := sc', scOne := scOne, innerScale := innerScale, baseUnit := baseUnit,
+      hATwoLower := ha₂, hATwoUpper := hStepAux12, hBetaExpLeATwo := htop, sc' := sc', scaleAPrime := scOne, innerScale := innerScale, unitScale := baseUnit,
       inner' := hScSpec, hInnerScale := hBaseScale2, n₁' := rfl, ω₁' := rfl, T₁' := rfl, e₁' := rfl, τ₁' := rfl,
       scOne_G_eq := rfl, hLoPrimeEq2 := rfl, Y₁' := rfl, hNEqOne := rfl, hOmegaEq5 := rfl, hTEq6 := rfl, hEEq3 := rfl, hTauEq5 := rfl,
       hGEq14 := rfl, hLoEq2 := rfl, hYEq6 := rfl, N := ⌈sc'.T ^ c₁⌉₊,

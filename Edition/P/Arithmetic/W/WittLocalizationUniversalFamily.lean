@@ -241,7 +241,7 @@ theorem cleared_denominator_bound : ForwardChainVanishingReduction := by
       pullCommute := hWeightPreserved, T_one := by rw [hHouseOneLe, mul_one],
       weightBound8 := fun ω t₀ δ A ht₀ hω hA => by simpa only [mul_one] using hHomogenize ω t₀ δ A ht₀ hω hA,
       transfer_bound2 := fun b A hb hA hV => by simpa [squareThickening, relationSpace] using hEvalZero b A hb hA hV,
-      split_gadget_property_all_levels := (iterRegular p (PrimeFieldClosure p) n).2.2.2.1, iterBound := iterBound, iterExtra := iterExtra }
+      split_gadget_property_all_levels := (iterRegular p (PrimeFieldClosure p) n).2.2.2.1, localData18 := iterBound, generic2 := iterExtra }
   obtain ⟨𝒞, h𝒞⟩ := D.exists_forward_chain hData10
   have hStep : ∀ a ≤ D.len, D.CoverStage 𝒞 a := by
     intro a

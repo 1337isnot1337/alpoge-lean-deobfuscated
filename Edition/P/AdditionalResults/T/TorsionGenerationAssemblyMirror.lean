@@ -171,7 +171,7 @@ theorem _root_.DynamicalHeightDescent.P.gen (al : AlgebraicDependenceBound4) (hF
   choose B b1 b2 first_index_card_le_two_pow_T using hC
   exact ⟨{
     L := L, v := v, n := n, IsUniformizingCoord := IsUniformizingCoord, S := S, boundedPolyCount_bound := cr, weightedColumnBlocks := weightedColumnBlocks F (T_mono (by omega) le_rfl) S, spec := sp, E := A.e, r := A.r, w := w, le := le
-    pos := A.ne, hWeightLe := hWeightLe, c := c, P := P, hP := hP, i₀ := i₀, selectionMatrix := fun l => (s₁ l, s₂ l), d := d, em := fun a => Fin.castLE (hRankLeM a)
+    pos := A.ne, coeff_weight_le := hWeightLe, c := c, P := P, hP := hP, i₀ := i₀, selectionMatrix := fun l => (s₁ l, s₂ l), d := d, em := fun a => Fin.castLE (hRankLeM a)
     hSupport20 := fun l => (congrArg (aeval (x i₀)) (hs l)).trans ((map_mul _ _ _).trans (congrArg (· * _) (aeval_X _ _)))
     hd := fun u => ⟨(ev _).trans_ne ((_root_.map_ne_zero _).2 (d2 u)), by
       have := d3 u

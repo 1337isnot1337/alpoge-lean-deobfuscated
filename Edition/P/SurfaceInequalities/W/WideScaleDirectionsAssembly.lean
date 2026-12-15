@@ -64,7 +64,7 @@ theorem includeDirections (k : GaloisBasis) (projectiveIndex : ProjectiveLineToo
   have matrix_height_statement := degree_bound_holds2 k projectiveIndex hAux
   have hResult := quadratic_growth_proof k projectiveIndex can (cubic_section_existence_holds k projectiveIndex) hAux matrix_height_statement
   { k := k, projectiveIndex := projectiveIndex, gen := generic_point_base_change_proof, genSpec := matrix_height_uniformity_holds k, logSummable := log_summable_proof k, matrixNormDrop := transfer_cost_proof k
-    flags := isometric_transfer_holds k (degree_bound_proof k (transfer_cost_proof k)) (basis_approx_step_holds k) (base_change_step_holds k projectiveIndex hBase), hBase := hBase
+    flags := isometric_transfer_holds k (degree_bound_proof k (transfer_cost_proof k)) (basis_approx_step_holds k) (base_change_step_holds k projectiveIndex hBase), transversal := hBase
     generation3 := general_case_step_proof k projectiveIndex, genBound := height_pairing_proof k projectiveIndex generic_point_base_change_proof
     thin := uniform_box_step_proof k projectiveIndex generic_point_base_change_proof (span_obstruction_step_holds hBaseChange25 differential_dependence_proof valuation_descent_step_holds), flag := tagged_basis_proof k projectiveIndex generic_point_base_change_proof
     localData15 := split_gadget_estimate_holds k projectiveIndex generic_point_base_change_proof, twist := hStep, canonical2 := can, mean := preliminaries_holds k projectiveIndex
@@ -73,7 +73,7 @@ theorem includeDirections (k : GaloisBasis) (projectiveIndex : ProjectiveLineToo
     slotData2 := expression_bound_existence_holds k projectiveIndex hStep (span_holds k projectiveIndex keep) (branch_ideal_proof k projectiveIndex) (local_drop_bound_proof k projectiveIndex), canonicalData := admissible_extension_holds k projectiveIndex can
     zeros := plane_points_in_box_proof k projectiveIndex, placeData5 := basis_change_invariance_holds k, finiteness8 := finite_place_step_proof k projectiveIndex, closure := alg_closure_ratfunc_proof k
     mainEstimate := derivation_invariance_proof k, boundData := automorphism_invariance_holds k, bounded := large_defect_reduction2 k projectiveIndex hAux
-    comparison8 := cofinite_generic_behavior_proof k projectiveIndex hAux, glue := main_height_statement_holds k, cubicSection := cubic_section_existence_holds k projectiveIndex, nullstellensatz := nullstellensatz_witness_proof, hAux := hAux
+    comparison8 := cofinite_generic_behavior_proof k projectiveIndex hAux, glue := main_height_statement_holds k, cubicSection := cubic_section_existence_holds k projectiveIndex, nullstellensatz := nullstellensatz_witness_proof, poleDivisor := hAux
     horizontal := matrix_height_statement, volume4 := hResult, vert := nontrivial_cluster_reduction_proof k (alg_closure_ratfunc_proof k) hAux (pairing_bound_reduction_proof k nullstellensatz_witness_proof hAux (degree_balance_holds k projectiveIndex hAux)) matrix_height_statement hResult }
 
 end ArithmeticCore.BogomolovMiyaokaYauTheory.LocalDropAssembly

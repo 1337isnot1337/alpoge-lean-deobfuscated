@@ -163,7 +163,7 @@ theorem lift_pair_implication : ConeDatumStep := by
       D := D, hDSize := fun E => (hDEstimate E).1, dEval := hD,
       r := r, ch := ch, hChHomogeneous := hCLe, hChExpansion := hch, hChEvalNe := hProdEstimate, hExistsChart := hCharSpec,
       k₁ := k₁, k₂ := k₂, a := ((G^[7] B)! : ℤ), a_ne_zero := Nat.cast_ne_zero.2 (Nat.factorial_ne_zero _),
-      m := m, chart := chart, eqn := eqn, Δ := Δ, genMem := hVPrimeSq, homogeneous2 := hFormAux, dvd2 := hDet,
+      m := m, chart2 := chart, eqn := eqn, Δ := Δ, genMem := hVPrimeSq, homogeneous2 := hFormAux, dvd2 := hDet,
       span := hSpan, hChartNotMem := hcd, hChartRadical := hChartSpec, etale := het,
       N₁ := N₁, hNOnePos2 := hN₁, radicalMem := hN1Spec, Nf := Nf, hNfPos := hNfSpec, fibre := hNfRegular }
   have hd : d.IsBounded4 (G' s) := by

@@ -129,7 +129,7 @@ theorem value_representation_reduction : transferInputReduction := by
     exact hN.tr.1.trans (div_le_one_of_le₀ hQ (by positivity))
   refine
     { mono := ?_, carry := ?_, back := ?_, box := ?_, smul := ?_, hCardBound4 := ?_, zero := ?_,
-      shearMatrix := ?_, hSwitch := ?_ }
+      shearMatrix := ?_, shift_compat := ?_ }
   · intro a y e e' i i' c c' h he hi hc
     refine ⟨hL.mono c c' y h.1 hc, hM.mono h.2
       (mul_le_mul_of_nonneg_right (by exact_mod_cast hc) hμ) fun P _ hq => mono_error_antitone_parameter K.S hq he

@@ -300,7 +300,7 @@ theorem exists_finite_place_with_bounds : ∃ c₀ : ℝ, 1 ≤ c₀ ∧ ∀ (h 
   have hGSqLeGSeventh : G ^ 2 ≤ G ^ 7 := pow_le_pow_right₀ hOneLeG (by norm_num)
   refine ⟨{
       pointPairs := pointPairs, I₀ := I₀, supported3 := hFrameFirst, θ := θ, hThetaPos2 := hTheta, controlled_approx_of_same_point := hFrameThird, norm_le := hnm,
-      s := s, Y := Y, pairSet := pairSet, mem := fun i => ⟨hFirstMemY i, hScaledSecondMemY i, hP1 i, hP2 i⟩,
+      s := s, Y := Y, pairConsistencyIndicator := pairSet, mem := fun i => ⟨hFirstMemY i, hScaledSecondMemY i, hP1 i, hP2 i⟩,
       e := (10 ^ 6 * G ^ 13)⁻¹ ^ 4, ε := (100 * G ^ 3)⁻¹, κ := κ, r := 2 * G ^ 2, r' := r',
       t := ⟨G ^ 6, by positivity⟩, covers3 := hYSqBound, adm := hadm,
       bounded_images_form_sublattice := by rw [hStateCond]; exact hst, kappa_nonneg2 := hKappaPos, power_bound := ?_, t_pos := ?_, scaled_radius_le := ?_,

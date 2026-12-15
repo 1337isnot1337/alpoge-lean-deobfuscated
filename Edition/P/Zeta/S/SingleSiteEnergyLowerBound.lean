@@ -51,7 +51,7 @@ theorem single_depth_pairing_lower_bound (hH : Quantitative2.BandApproximantExis
     rw [h2]
     nlinarith
   let F : E.CopyFrame :=
-    { m := m, r := r, q := q, q₁ := q / E.Υ, M := ⌈x⌉₊, σ := σ, τ := τ, i := i, f := f, X := X, scaledX := scaledX,
+    { m := m, r := r, q := q, q₁ := q / E.Υ, M := ⌈x⌉₊, σ := σ, τ := τ, i := i, f := f, X := X, coords3 := scaledX,
       q₁_eq := rfl, hOneLeM7 := hM1, hOneLeM6 := h1, r_le := hr, m_le_Z := hMoment, m_le_n := hmn,
       hAnti2 := hσ, sigma_le := hSigmaAux, shift_zero6 := hSigma, gap_cases := hst, gap_le := hBoundary4, hIndexLt4 := hi, stage_identity := hf,
       adm := hadm, side := hValid, q_le_integrated_column_dimension := hq, exists_uniform_multiplier_of_lifts := hXs }

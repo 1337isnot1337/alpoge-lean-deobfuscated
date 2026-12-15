@@ -413,7 +413,7 @@ theorem relative_height_model : relativeHeightModel := by
       u' := fun _ => pt
       twistedBlock := fun _ => pt
       monic := ⟨hMonic39, fun _ => Polynomial.monic_one⟩
-      rank_le_s := fun _ => Nat.zero_le _
+      growthRate_le := fun _ => Nat.zero_le _
       base_eq := rfl
       step := fun β h => absurd (Subsingleton.elim β ()) h }
   have hgen : ∀ f, evaluationHom2 c' t 𝓜.dl * f.1 = evalCoeffPoly c' t ϑ (𝓜.el f) := fun f =>
