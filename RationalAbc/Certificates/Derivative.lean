@@ -91,7 +91,7 @@ theorem finite_slotDegree [Finite ι] [DecidableEq ι] (w : ι → ℕ) :
   simp [(Fact.out : p.Prime).ne_zero]
 
 -- Expand first in the combined increment η + ζ, then extract the two coefficients.
-private theorem derivative_derivative_sum (I J : WittMultiIndex dep)
+theorem derivative_derivative_sum (I J : WittMultiIndex dep)
     (Q : WittCoordinatePolynomial K dep)
     {s : Finset (WittMultiIndex dep)} (hs : (expandAtSum p dep K Q).support ⊆ s) :
     wittDerivative p K I (wittDerivative p K J Q) =
