@@ -67,6 +67,9 @@ def restore_names(body, inverse, aliases=None):
         name = match[0]
         if original := lookup(name):
             return original
+        # Lean capitalizes the type name in an anonymous Fintype instance.
+        if name.startswith(b"instFintype") and (typ := lookup(name.removeprefix(b"instFintype"))):
+            return b"instFintype" + typ.capitalize()
         # A parent structure or a reassociated lemma can have a module-local name.
         if name.startswith(b"to") and (parent := lookup(name[2:])):
             return b"to" + parent

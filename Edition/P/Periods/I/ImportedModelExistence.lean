@@ -24,7 +24,7 @@ variable {g k M B B' : ℕ} {C ι : Type} [AddCommGroup C] {Γ : Subgroup (RingA
 private theorem IsProjectiveLatticeEmbedding.exists_homogeneous_separating_coordinates [Fintype ι] (h : IsProjectiveLatticeEmbedding f Λ) (hp : BoxCounting.HasSimultaneousNonvanishing f) :
     ∃ e : Option (Fin g) → ι, ∀ (Q : MvPolynomial (Option (Fin g)) ℂ) n, Q.IsHomogeneous n →
       (∀ z, eval (f z ∘ e) Q = 0) → Q = 0 := by
-  refine BoxCounting.exists_coordinates_algebraically_independent2 (fun z => Matrix.of fun b j => j.elim (f z b) fun i =>
+  refine BoxCounting.exists_algebraically_independent_selection (fun z => Matrix.of fun b j => j.elim (f z b) fun i =>
     fderiv ℂ f z (Pi.single i 1) b) hp
     (fun n Q hQ Q₀ z j => ?_) fun z => exists_submatrix_det_ne_zero_of_injective2 fun v hvMem => ?_
   · obtain _ | i := j
@@ -81,7 +81,7 @@ private theorem GaloisThetaSystem2.IsAdapted6.isSection_eval_linear [Fintype ι]
     simp [mul_comm]
   rw [e]
   exact Finset.sum_induction _ _ (fun _ _ => PeriodicThetaForm.add) PeriodicThetaForm.topPath fun i _ =>
-    (PeriodicThetaForm.const _).mul (s.isTheta i).isSection_eval_linear
+    (PeriodicThetaForm.const _).mul (s.isTheta i).toSection2
 
 theorem GaloisThetaSystem2.ProjectiveEmbedding2.exists_homogeneous_chart_numerator [Fintype ι] (h : X.ProjectiveEmbedding2 ψ f Λ) (s : X.IsAdapted6 ψ) {y : ι →
     ℂ} (y₀ : y ≠ 0)

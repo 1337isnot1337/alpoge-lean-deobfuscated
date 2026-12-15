@@ -144,6 +144,12 @@ class RecoveryTest(unittest.TestCase):
         recovered = b"x.tov000001 w000002_assoc hParent v000001' ParentX"
         self.assertEqual(edition.restore_names(text, inverse), recovered)
 
+    def test_generated_fintype_instance(self):
+        inverse = {b"Frames2": b"v249888", b"instFintypeOther": b"w000001", b"Other": b"v000002"}
+        text = b"X.instFintypeFrames2 instFintypeOther instFintypeFrames2Extra"
+        recovered = b"X.instFintypeV249888 w000001 instFintypeFrames2Extra"
+        self.assertEqual(edition.restore_names(text, inverse), recovered)
+
     def test_generated_identifiers_follow_local_aliases_after_exact_matches(self):
         inverse = {b"Parent": b"v000001", b"toSpecial": b"w000005"}
         aliases = {b"Parent": b"v000002", b"step": b"w000003", b"Special": b"v000004"}

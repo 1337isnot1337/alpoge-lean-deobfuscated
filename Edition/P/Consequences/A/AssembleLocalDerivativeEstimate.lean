@@ -61,7 +61,7 @@ theorem derive_local_derivative_estimate : LocalDerivativeReduction := by
     refine Fin.cases ?_ (fun l => ?_) t
     · simpa [augmentedChartCoords] using hx
     · simpa [augmentedChartCoords] using hLabelMemU b β l
-  haveI : Fintype (Frames2 P U) := LogJacobianHeightBound2.instFintypeV249888 P U
+  haveI : Fintype (Frames2 P U) := LogJacobianHeightBound2.instFintypeFrames2 P U
   set uF : Frames2 P U → Fin P.n → P.K := fun f m => ((f.1 m).1 : K) with huF
   have hEvalAux11 : ∀ y : Fin Φ.n → K, (∀ m, y m ∈ U) → logJacobian3 Φ y ≠ 0 →
       ∃ f : Frames2 P U, ∀ m, ((f.1 m).1 : K) = y m := fun y hy hIndexJ => by
