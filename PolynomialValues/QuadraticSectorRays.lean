@@ -16,7 +16,7 @@ The resulting polynomial has degree at most one in the ray parameter.
 These are only the ray-family ingredients. The collision criterion,
 the lattice count, and the final rationality of the slope are not proved here.
 
-Source: Levent Alpöge, Anonymous and Claude, project-07, P.M60291,
+Source: published archive, project-07, P.M60291,
 lines 10–20, 22–36 and 38–73. The source's three private lemmas keep their
 types. This adaptation separates the inverse coordinate maps, the
 normal form of the squared term, and the sector membership of each ray.
