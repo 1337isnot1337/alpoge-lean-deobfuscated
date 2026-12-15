@@ -1,6 +1,36 @@
 /- Reading edition
-Combines divisor count and radical bounds to show that aⁿ − 1 has a prime factor at least
-n^(2 − δ) for all sufficiently large n.
+P.M28789 · Why does aⁿ − 1 have a prime factor p ≥ n^(2 − δ)?
+
+This is proved for fixed a ≥ 2 and δ > 0 and all large n. The hypotheses are the divisor bound
+of P.M84001 and the lower bound for rad(aⁿ + b) of P.M99474.
+
+The idea is to bound rad(aⁿ − 1) from above when all its prime factors are at most Y (source
+lines 26–93). Let n ≥ 1 and Y ≥ 1, let s be the integer part of √Y and let τ be the number of
+divisors of n. For a prime p dividing aⁿ − 1 let d be the order of a modulo p. Then d divides
+both n and p − 1, and p divides aᵈ − 1 (lines 10–24). Split the primes at d = s.
+
+Primes that divide aᵈ − 1 for some divisor d ≤ s of n (lines 37–51). Their product divides the
+product of these numbers aᵈ − 1. There are at most τ of them, each at most aˢ, so the product
+of the primes is at most a^(sτ).
+
+All other primes (lines 52–88). Their order d is larger than s, and p − 1 is a multiple of d
+with 0 < p − 1 ≤ Y. For each d there are at most Y/d such multiples, rounded down, and this is
+at most s because Y < (s + 1)². So there are at most sτ such primes, each at most Y.
+
+Together rad(aⁿ − 1) ≤ (aY)^(sτ). For 2¹² − 1 = 4095 = 3² · 5 · 7 · 13 and Y = 13 we have s = 3.
+The primes 3 and 7 have orders 2 and 3 and belong to the first group. The primes 5 and 13 have
+orders 4 and 12 and belong to the second.
+
+The comparison (lines 95–169). Let δ ≤ 1 and suppose that every prime factor is smaller than
+n^(2 − δ). Take for Y the integer part of n^(2 − δ) and put h = δ/8. Then
+  s ≤ n^(1 − 4h),  τ ≤ C n^h,  log(aY) ≤ aʰ n^(2h) / h.
+The product of the three bounds is a constant times n^(1 − h). On the other side, P.M99474 with
+b = −1 and δ = 1/2 gives rad(aⁿ − 1) ≥ c a^(n/2). So
+  log c + (n/2) log a ≤ (C aʰ / h) n^(1 − h),
+which is false for large n. The exponent 2 − δ enters through s ≤ √Y ≤ n^(1 − δ/2). The factors
+n^h and n^(2h) from τ and log(aY) use only three quarters of the gain n^(δ/2) = n^(4h).
+
+For δ > 1 the case δ = 1 gives more than is needed (lines 171–179).
 -/
 
 module
@@ -63,13 +93,13 @@ private lemma naturalRadical_pow_sub_one_le {a n Y : ℕ} (ha : 2 ≤ a) (hn : 0
       obtain ⟨hpf, hps⟩ := Finset.mem_filter.1 hp
       have hpp := Nat.prime_of_mem_primeFactors hpf
       have hpd := Nat.dvd_of_mem_primeFactors hpf
-      obtain ⟨d, hdPos, hdn, hdFactorial, hpDvd⟩ := exists_divisor_order_dvd hpp hn (by omega) hpd
+      obtain ⟨d, hdPos, hdn, hdDvdPred, hpDvd⟩ := exists_divisor_order_dvd hpp hn (by omega) hpd
       have hdMem12 : d ∈ n.divisors := Nat.mem_divisors.2 ⟨hdn, hn.ne'⟩
       have hsLt : s < d := lt_of_not_ge fun hds => hps ⟨d, hdMem12, hds, hpDvd⟩
       have := hpp.two_le
       have := h p hpp hpd
       simp only [Finset.mem_biUnion, Finset.mem_filter, Finset.mem_Ioc]
-      exact ⟨d, ⟨hdMem12, hsLt⟩, ⟨by omega, by omega⟩, hdFactorial⟩
+      exact ⟨d, ⟨hdMem12, hsLt⟩, ⟨by omega, by omega⟩, hdDvdPred⟩
     have hinj : Set.InjOn (fun p : ℕ => p - 1) largePrimes := fun p hp q hq hpq => by
       have := (Nat.prime_of_mem_primeFactors (Finset.mem_filter.1 hp).1).two_le
       have := (Nat.prime_of_mem_primeFactors (Finset.mem_filter.1 hq).1).two_le
@@ -82,7 +112,7 @@ private lemma naturalRadical_pow_sub_one_le {a n Y : ℕ} (ha : 2 ≤ a) (hn : 0
       · rw [Nat.Ioc_filter_dvd_card_eq_div]
         have hlt : Y / (s + 1) < s + 1 :=
           (Nat.div_lt_iff_lt_mul (Nat.succ_pos s)).2 (Nat.lt_succ_sqrt Y)
-        have hdMem12 : Y / d ≤ Y / (s + 1) :=
+        have hDivAnti : Y / d ≤ Y / (s + 1) :=
           Nat.div_le_div_left (Finset.mem_filter.1 hd).2 (Nat.succ_pos s)
         omega
       · rw [smul_eq_mul, mul_comm]
@@ -97,14 +127,14 @@ private lemma naturalRadical_pow_sub_one_le {a n Y : ℕ} (ha : 2 ≤ a) (hn : 0
     _ ≤ a ^ (s * τ) * Y ^ (s * τ) := Nat.mul_le_mul hSmallProd hLargeProd
     _ = (a * Y) ^ (s * τ) := (mul_pow _ _ _).symm
 
-private lemma large_prime_factor_of_delta_le_one (hτ : DivisorCountSubpowerBound2) (hAux79 : ShiftedPowerRadicalLowerBound)
+private lemma large_prime_factor_of_delta_le_one (hτ : DivisorCountSubpowerBound2) (hRadicalLowerBound : ShiftedPowerRadicalLowerBound)
     {a : ℕ} (ha : 2 ≤ a) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
     ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → ∃ p : ℕ, p.Prime ∧ p ∣ a ^ n - 1 ∧ (n : ℝ) ^ (2 - δ) ≤ p := by
   set h := δ / 8 with hh
   have hhPos : 0 < h := by positivity
   obtain ⟨C, hC⟩ := hτ h hhPos
   have hCNonneg : 0 ≤ C := zero_le_one.trans (by simpa using hC 1 le_rfl)
-  obtain ⟨c, hc, hcBound⟩ := hAux79 a ha (-1) (by norm_num) (1 / 2) (by norm_num)
+  obtain ⟨c, hc, hcBound⟩ := hRadicalLowerBound a ha (-1) (by norm_num) (1 / 2) (by norm_num)
   have ha0 : (0 : ℝ) < a := by positivity
   have hLogPos : 0 < Real.log a := Real.log_pos (by exact_mod_cast ha)
   set K := C * (a : ℝ) ^ h / h
@@ -174,9 +204,9 @@ private lemma large_prime_factor_of_delta_le_one (hτ : DivisorCountSubpowerBoun
   linarith
 
 theorem large_prime_factor_of_radical_and_divisors : LargePrimeFactorOfRadicalAndDivisors := by
-  intro hτ hAux79 a ha δ hδ
+  intro hτ hRadicalLowerBound a ha δ hδ
   obtain ⟨n₀, hn₀⟩ :=
-    large_prime_factor_of_delta_le_one hτ hAux79 ha (lt_min hδ one_pos) (min_le_right δ 1)
+    large_prime_factor_of_delta_le_one hτ hRadicalLowerBound ha (lt_min hδ one_pos) (min_le_right δ 1)
   refine ⟨max n₀ 1, fun n hn => ?_⟩
   obtain ⟨p, hp, hpd, hle⟩ := hn₀ n (le_of_max_le_left hn)
   refine ⟨p, hp, hpd, le_trans ?_ hle⟩
