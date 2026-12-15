@@ -63,6 +63,9 @@ Use the name in the first column in place of `Doubling`.
 | `UniformBombieriLang` | [Generic tuples](UniformBombieriLang/README.md), [linear pullback](UniformBombieriLang/LinearPullback.md), [conditional projection](UniformBombieriLang/ProjectionDominance.md), and [bounded-cover separators](UniformBombieriLang/CoveredSetSeparator.md) |
 | `ZilberPink` | [How do finitely many optimal subvarieties give a finite cover of atypical ones?](ZilberPink/README.md) |
 | `SzpiroRationals` | [How does rational abc bound the invariants of a minimal Weierstrass equation?](SzpiroRationals/README.md#use-the-published-abc-proof) |
+| `Notes/ProjectiveTriples` | [How can a matrix send three projective points to three prescribed targets?](Notes/ProjectiveTriples/README.md) |
+| `Notes/LagrangeCoefficients` | [How can samples pick out a single coefficient?](Notes/LagrangeCoefficients/README.md) |
+| `Notes/PrimeFactorization` | [Why does a sum over all primes recover a logarithm?](Notes/PrimeFactorization/README.md) |
 | `Notes/SharedSelection` | [How does one prime-selection bound serve abc, Roth and the Subspace Theorem?](Notes/SharedSelection/README.md) |
 | `Notes/RothExceptions` | [Which integer pairs can approximate an algebraic number exceptionally well?](Notes/RothExceptions/README.md) |
 | `Notes/ClassTorsion` | [Which class group bound works for every field of a given degree?](Notes/ClassTorsion/README.md) |
