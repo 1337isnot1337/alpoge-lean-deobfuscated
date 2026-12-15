@@ -395,6 +395,7 @@ def check_records(sources, whole_modules):
     """Check recorded evidence without claiming to run Lean in source-only CI."""
     notes = reviews()
     tables = {suite: groups(suite) for suite in SUITES}
+    stale = defaultdict(list)
     seen = set()
     for actual in rows(RECORDS):
         suite, module = actual["suite"], actual["module"]
@@ -407,10 +408,15 @@ def check_records(sources, whole_modules):
             raise SystemExit(f"{module} requires an integration build before promotion")
         expected = record(suite, module, mapped, sources[source_key(module)], notes[module])
         if actual != expected:
-            raise SystemExit(f"Stale verification for {module}. Review it and replay {suite}.")
+            stale[suite].append(module)
         seen.add(module)
     if seen != notes.keys():
         raise SystemExit("Review notes and data/checked.tsv disagree")
+    if stale:
+        raise SystemExit("\n".join(
+            f"Stale verification for {', '.join(modules)}. Review the inputs and replay {suite}."
+            for suite, modules in stale.items()
+        ))
     return seen
 
 

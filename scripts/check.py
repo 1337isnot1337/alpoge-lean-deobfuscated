@@ -257,6 +257,17 @@ def main():
         check(key not in sources, f"Duplicate source path {key}")
         sources[key] = int(row["lines"])
         hashes[key] = row["sha256"]
+    progress = Path("PROGRESS.md").read_text()
+    modules = re.findall(verification.MODULE_ROW, progress, re.M)
+    check(len({m for m, _ in modules}) == len(modules), "Duplicate source in PROGRESS.md")
+    for module, cell in modules:
+        links = re.findall(r"\]\(([^)]+\.lean)\)", cell)
+        check(verification.source_key(module) in sources, f"PROGRESS.md: unknown source {module}")
+        check(links and all(Path(p).is_file() for p in links), f"PROGRESS.md: missing draft for {module}")
+    checked = verification.check_records(hashes, dict(modules))
+    marked = {m for m, cell in modules if "[Checked](VERIFICATION.md" in cell}
+    check(marked == checked, "PROGRESS.md: checked markers differ from the verification records")
+
     check_evidence(sources)
     upstream = check_imports(sources)
     readme = Path("README.md").read_text()
@@ -300,17 +311,7 @@ def main():
     compiled = edition_builds.check(library, graph, readme)
     print(f"Checked build records for {compiled} renamed modules")
     print(f"Checked replay records for {check_examples.check_records()} teaching examples")
-    progress = Path("PROGRESS.md").read_text()
-    modules = re.findall(verification.MODULE_ROW, progress, re.M)
-    check(len({m for m, _ in modules}) == len(modules), "Duplicate source in PROGRESS.md")
-    for module, cell in modules:
-        links = re.findall(r"\]\(([^)]+\.lean)\)", cell)
-        check(verification.source_key(module) in sources, f"PROGRESS.md: unknown source {module}")
-        check(links and all(Path(p).is_file() for p in links), f"PROGRESS.md: missing draft for {module}")
     total = entries + len(modules)
-    checked = verification.check_records(hashes, dict(modules))
-    marked = {m for m, cell in modules if "[Checked](VERIFICATION.md" in cell}
-    check(marked == checked, "PROGRESS.md: checked markers differ from the verification records")
     targets = verify_entry.catalog()
     entry_checks = verify_entry.check_records(library, edition_builds.read())
     results = Path("EntryPoints/README.md").read_text().partition("## Results\n\n")[2]

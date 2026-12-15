@@ -18,7 +18,7 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**670 whole-file translations** · **625 checked translations** · 45 drafts remaining
+**673 whole-file translations** · **630 checked translations** · 43 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
@@ -642,9 +642,12 @@ The [grid shift and unit argument](RationalAbc/LocalEstimate/GridShifts.md) cove
 
 The [first four modules](SzpiroRationals/README.md#the-four-steps) apply
 [rational abc](SzpiroRationals/CheckFromPublishedAbc.lean) to bound the
-invariants using a weighted radical. The [last two](SzpiroRationals/README.md#the-conductor-comparison)
+invariants using a weighted radical. The [next two](SzpiroRationals/README.md#the-conductor-comparison)
 compare that radical with the conductor, assuming three local results about
-Tate forms. Only complete modules count here.
+Tate forms. A [divisor estimate](SzpiroRationals/DivisorCount.lean) controls a
+Tamagawa product under an extra hypothesis. The final three modules use
+[an integral over the complex plane](SzpiroRationals/README.md#faltingsheightint-in-terms-of-the-conductor)
+to bound the height. Only complete modules count here.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -655,6 +658,9 @@ Tate forms. Only complete modules count here.
 | project-10/P.M15595 | [Deducing local exponents from three facts about Tate forms](SzpiroRationals/ExponentBounds.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
 | project-10/P.M93117 | [Multiplying the local bounds over the primes dividing the discriminant](SzpiroRationals/ConductorComparison.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
 | project-10/P.M47223 | [Bounding the divisor count by splitting at $2^k$](SzpiroRationals/DivisorCount.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
+| project-10/P.M45237 | [Integrating the reciprocal norm of a cubic](SzpiroRationals/CubicIntegrability.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
+| project-10/P.M21472 | [A lower bound from a disk around the shifted origin](SzpiroRationals/CurveAreaLowerBound.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
+| project-10/P.M16585 | [Turning the area bound into a height estimate](SzpiroRationals/FaltingsHeightIntBound.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
 
 ## Reuse across projects
 

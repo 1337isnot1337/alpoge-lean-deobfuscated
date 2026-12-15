@@ -1,7 +1,20 @@
 /- Reading edition
-Defines separating transcendence bases, Cartier operator axioms, Witt polynomial
-coordinates and quotient spaces encoding first Witt coordinate values and their partial
-derivatives.
+P.M93535 · Cartier operators and the first two Witt coordinates
+
+The Cartier axioms put the pth power on the input. They require C(fᵖ • ω) = f • C(ω),
+C(df) = 0 and C(f^(p − 1) • df) = df. In the WittQuotientExactSequence statement
+of P.M69504, over a base field of characteristic p with p prime, the map φ
+to the gradient quotient puts the power on the output, so φ(f • ω) = fᵖ • φ(ω).
+
+In a regular presentation the entries of ξ generate K over k. Reducing the
+coefficients of each G i to Witt coordinate 0 gives a polynomial vanishing
+at ξ. The gradients of these reductions are linearly independent over K
+and span all relations among the differentials dξⱼ.
+
+The linearization uses coordinate 1. It takes the value of that coordinate
+polynomial and its (j, 1) partials at (ξ, 0). The relation quotient divides
+out the span of these pairs for the G i. The gradient projection forgets
+the value.
 -/
 
 module
@@ -34,9 +47,9 @@ def pBasisExpansion {R : Type} [CommRing R] (p : ℕ) {g : ℕ} (x : Fin g → R
 variable (p : ℕ) (K)
 
 structure IsCartierOperator (C : Ω[K⁄k] →+ Ω[K⁄k]) : Prop where
-  pLinear : ∀ (f : K) (ω : Ω[K⁄k]), C (f ^ p • ω) = f • C ω
+  map_pow_smul : ∀ (f : K) (ω : Ω[K⁄k]), C (f ^ p • ω) = f • C ω
   map_exact : ∀ f : K, C (KaehlerDifferential.D k K f) = 0
-  cartierD : ∀ f : K,
+  map_pow_sub_one_smul_D : ∀ f : K,
     C (f ^ (p - 1) • KaehlerDifferential.D k K f) = KaehlerDifferential.D k K f
 
 end Field
@@ -106,7 +119,7 @@ def evalWittReduction (ξ : σ → K) (F : MvPolynomial σ (WittVector p k)) : K
 structure IsRegularPresentation [Fintype σ] (ξ : σ → K) (G : κ → MvPolynomial σ (WittVector p k)) :
     Prop where
   adjoinTop : IntermediateField.adjoin k (Set.range ξ) = ⊤
-  vanishes2 : ∀ i, evalWittReduction p k ξ (G i) = 0
+  eval_reduction_eq_zero : ∀ i, evalWittReduction p k ξ (G i) = 0
   independent : LinearIndependent K fun i => residueGradient2 p k ξ (G i)
   relations : ∀ b : σ → K, ∑ j, b j • KaehlerDifferential.D k K (ξ j) = 0 ↔
     b ∈ Submodule.span K (Set.range fun i => residueGradient2 p k ξ (G i))

@@ -144,6 +144,33 @@ class SzpiroTableTest(unittest.TestCase):
         self.assertIn("P.M47223", check_szpiro.COMPLETE)
         self.assertIn("P.M47223", check_szpiro.LATE_MODULES)
 
+    def test_analytic_excerpts_keep_their_scope(self):
+        cases = {
+            "P.M22568": ({6: "namespace w387988",
+                          8: "open w351061 IsDedekindDomain NumberField Real Module MeasureTheory"},
+                         8, "open w351061 Real"),
+            "P.M74488": ({6: "namespace w387988", 8: "open w351061"}, 6, "namespace w"),
+            "P.M74234": ({35: "namespace w387988"}, 35, "namespace w"),
+        }
+        for module, (scope, line, wrong) in cases.items():
+            with self.subTest(module):
+                excerpt = next(e for e in check_szpiro.EXCERPTS if e["module"] == module)
+                lines = [""] * 200
+                for number, text in scope.items():
+                    lines[number - 1] = text
+                check_szpiro.excerpt_text(excerpt, "\n".join(lines))
+                lines[line - 1] = wrong
+                with self.assertRaises(SystemExit):
+                    check_szpiro.excerpt_text(excerpt, "\n".join(lines))
+
+    def test_only_the_application_of_the_analytic_steps_is_late(self):
+        """P.M74234 uses theorems of the three analytic modules, so it is replayed after them."""
+        late = [e["module"] for e in check_szpiro.EXCERPTS if e.get("late")]
+        self.assertEqual(late, ["P.M74234"])
+        for module in ("P.M45237", "P.M21472", "P.M16585"):
+            self.assertIn(module, check_szpiro.LATE_MODULES)
+            self.assertIn(module, check_szpiro.COMPLETE)
+
     def test_constructors_use_reading_names(self):
         text = check_szpiro.rename_constructors(
             "  | w316087 n => max n 1\n  | .w401001 0 => p\nκ ≠ .w316087 n\nw594332.w514445")

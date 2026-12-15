@@ -1,7 +1,5 @@
 # When does a zero recur at the same residue?
 
-Original mathematics: Levent Alpöge, Anonymous and Claude (project 03).
-
 A zero theorem for an exponential-polynomial argument is stated at the quotient
 index `q`, not at the recurrence index `t`. This chapter checks the bridge
 `t = Lq + r` for the integer recurrence with nonzero last coefficient. It proves
