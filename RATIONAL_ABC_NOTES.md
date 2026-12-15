@@ -8,7 +8,7 @@ These notes expand the [standalone teaching proof](RationalAbc.lean). For the co
 
 **Lean has checked the complete renamed proof.** Start at [the published theorem](Edition/Statements/AbcInequalityRationalsProved.lean), follow [the pair of inequalities](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean), then [the prime selection argument](Edition/P/PrimeSelection/P/PrimeSelectionAndExplicitAbcBounds.lean) and [the cutoff calculation](Edition/P/PrimeSelection/T/TowerBoundAssembly.lean). All 2,511 modules in this import tree compile and recover their original source bytes. Both the renamed theorem and the [reader’s entry](EntryPoints/project-11/AbcInequalityRationals.lean) have the published type and use only `propext`, `Classical.choice` and `Quot.sound`.
 
-**[One selection proof for abc and Roth](Notes/SharedSelection/README.md)** · Lean checked both published statements using the teaching arguments and the renamed library’s prime-selection bound. [See the four equalities connecting them](Notes/SharedSelection/Check.lean#L31-L43).
+**[One selection proof for abc, Roth and the Subspace Theorem](Notes/SharedSelection/README.md)** · Lean checked all three published statements using the teaching arguments and the renamed library’s prime-selection bound. [See the four equalities connecting them](Notes/SharedSelection/Check.lean#L33-L45).
 
 ## Standalone teaching draft
 

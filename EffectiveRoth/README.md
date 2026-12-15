@@ -2,7 +2,7 @@
 
 The [final corollary](../EffectiveRoth.lean#L180-L185) has one remaining hypothesis, uniform prime selection. It uses the [standalone elimination proof](../RationalAbc/Elimination/Assembly.lean#L83) to discharge the other argument of the [two-input reduction](../EffectiveRoth.lean#L168-L177). To see how they enter, start with the [restricted selection theorem](../EffectiveRoth.lean#L152-L163). Follow the [witness construction](../EffectiveRoth.lean#L129-L147) and the [comparison of cutoffs](ExplicitCutoff.lean#L283) separately.
 
-[The combined proof](../Notes/SharedSelection/Check.lean#L47-L71) supplies prime selection from the renamed library and concludes the published statement. [Read how the two formulations match](../Notes/SharedSelection/README.md).
+[The combined proof](../Notes/SharedSelection/Check.lean#L49-L72) supplies prime selection from the renamed library and concludes the published statement. [Read how the two formulations match](../Notes/SharedSelection/README.md).
 
 The [checker](../scripts/check_roth.py) builds the teaching proof, inspects 90 declarations for unexpected axioms and compares the selected original declarations. See [how to reproduce the checks](../CONTRIBUTING.md#report-what-you-checked).
 

@@ -226,6 +226,9 @@ implication from the auxiliary and power-series estimates to the core bound.
 The [assembly](EffectiveSubspace/Assembly.lean#L569-L603) proves that implication
 using elimination and uniform prime selection. The [teaching theorem](EffectiveSubspace.lean#L79-L85)
 supplies elimination, leaving only uniform prime selection as a hypothesis.
+The [combined proof](Notes/SharedSelection/Check.lean#L49-L77) supplies that
+hypothesis from the renamed library. Lean checked all three published
+statements and [audited the axioms](Notes/SharedSelection/Check.lean#L81-L92).
 
 The implementation build and axiom audit cover the new branches. The
 [comparison script](scripts/check_subspace.py) also checks 130 selected types

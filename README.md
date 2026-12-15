@@ -57,7 +57,7 @@ theorem AbcProof.published_result : AbcInequalityRationals.Statement :=
 
 Follow [`rational_abc`](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean#L56) one step further. The proof takes the first half of [a pair of inequalities](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean#L30). The first bounds $c$ in terms of the distinct primes dividing $abc$. The second bounds a logarithmic gap. [See why the same cutoff works for both](RATIONAL_ABC.md#1-one-cutoff-two-estimates).
 
-**The teaching proof** uses [one prime-selection theorem for abc and Roth](Notes/SharedSelection/README.md). Lean checked both conclusions using selection from the renamed library. [Four equalities](Notes/SharedSelection/Check.lean#L31-L43) connect the definitions.
+**The teaching proof** uses [one prime-selection theorem for abc, Roth and the Subspace Theorem](Notes/SharedSelection/README.md). Lean checked all three conclusions using selection from the renamed library. [Four equalities](Notes/SharedSelection/Check.lean#L33-L45) connect the definitions.
 
 **Standalone teaching draft** · 8 of 10 milestones checked in Lean
 
@@ -72,7 +72,7 @@ The [standalone proof](RationalAbc.lean#L420-L424) still assumes uniform prime s
 | Question | Where to start |
 | --- | --- |
 | How can a prime rule out a rational approximation? | [Effective Roth](EffectiveRoth/README.md) |
-| How does the Subspace Theorem use an auxiliary polynomial? | [Effective Subspace](EffectiveSubspace/Reduction.lean#L121) |
+| How does the Subspace Theorem use an auxiliary polynomial? | [Effective Subspace](EffectiveSubspace/Assembly.lean#L569-L603) |
 | Why are there two cutoffs for plane curves? | [Effective Mordell](MordellPlaneCurves/README.md#why-two-cutoffs-matter) |
 | How do bounds for number fields control a single discriminant? | [Class groups and fields](ClassGroupsAndFields.lean) |
 | What does rational abc imply about elliptic curves? | [A Szpiro estimate](SzpiroRationals/README.md#use-the-published-abc-proof) |
