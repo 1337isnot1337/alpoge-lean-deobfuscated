@@ -48,7 +48,7 @@ theorem isCompact_unitBox (imBase : ℝ) : IsCompact (unitBox2 imBase) := by
       constructor <;> cases abs_cases imBase <;> linarith
     linarith
 
-theorem restricts_on_height_band (jacobianTransfer : AnalyticRigidity) (h7 : UniformTaylorDomOnStrip) (N δ : ℕ) (g : Fin N → ℂ → ℂ) (m p : ℕ)
+theorem restricts_on_height_band (jacobianTransfer : LocalRestrictionCount) (h7 : UniformTaylorDomOnStrip) (N δ : ℕ) (g : Fin N → ℂ → ℂ) (m p : ℕ)
     (hg : ∀ j, DifferentiableOn ℂ (g j) (ball 0 1)) :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ (ι : Type) [Fintype ι] (J : ι → Type) [∀ a, Fintype (J a)]
       (c : ∀ a, ℂ → J a → ℂ) (w : ∀ a, J a → Fin (δ + 1) → Fin N → ℂ) (r η : ℝ),

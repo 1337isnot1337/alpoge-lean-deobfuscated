@@ -16,17 +16,17 @@ open Complex Metric
 theorem derivative_bound_of_small_exp {N δ : ℕ} (g : Fin N → ℂ → ℂ) (hg : ∀ j, DifferentiableOn ℂ (g j) (ball 0 1))
     (K : ℕ) (K0 : ℝ) (hK0 : 1 ≤ K0)
     (hS : ∀ c : Fin N → ℂ,
-      ((∀ l ≤ K, complexAdjoint l (fun q => ∑ j, c j * g j q) 0 = 0) →
+      ((∀ l ≤ K, taylorCoeff l (fun q => ∑ j, c j * g j q) 0 = 0) →
           ∀ q ∈ ball (0 : ℂ) 1, ∑ j, c j * g j q = 0) ∧
-      ∀ M : ℝ, 0 ≤ M → (∀ l ≤ K, ‖complexAdjoint l (fun q => ∑ j, c j * g j q) 0‖ ≤ M) →
+      ∀ M : ℝ, 0 ≤ M → (∀ l ≤ K, ‖taylorCoeff l (fun q => ∑ j, c j * g j q) 0‖ ≤ M) →
         ∀ q : ℂ, ‖q‖ ≤ 1 / 4 →
           ‖(∑ j, c j * g j q) -
-              ∑ k ∈ Finset.range (K + 1), complexAdjoint k (fun q => ∑ j, c j * g j q) 0 * q ^ k‖ ≤
+              ∑ k ∈ Finset.range (K + 1), taylorCoeff k (fun q => ∑ j, c j * g j q) 0 * q ^ k‖ ≤
             2 * (K0 * M) * (2 * ‖q‖) ^ (K + 1))
     (μ1 : ℕ) (coeffBound9 : ℝ)
     (hB : ∀ v : Fin ((δ + 1) * (K + 1)) → ℂ, ∀ ζ ∈ ({0} : Set ℂ),
       (v ≠ 0 → IsTaylorDominated μ1 coeffBound9 (1 / 4) (fun u => ∑ j, v j * exponentialMonomial δ K j u) ζ) ∧
-        ∃ l ≤ μ1, ‖v‖ ≤ coeffBound9 * ‖complexAdjoint l (fun u => ∑ j, v j * exponentialMonomial δ K j u) ζ‖)
+        ∃ l ≤ μ1, ‖v‖ ≤ coeffBound9 * ‖taylorCoeff l (fun u => ∑ j, v j * exponentialMonomial δ K j u) ζ‖)
     (w : Fin (δ + 1) → Fin N → ℂ) (hw : ∃ u ∈ upperHalf, polyQCombination g w u ≠ 0)
     (ζ : ℂ) (hζ : 3 / 4 ≤ ζ.im)
     (hExpSmall : Real.exp 2 * ‖hIdem4 ζ‖ ≤ 1 / 4)
@@ -44,7 +44,7 @@ theorem derivative_bound_of_small_exp {N δ : ℕ} (g : Fin N → ℂ → ℂ) (
   have hCOneBound2 : 0 ≤ C1 := mul_nonneg (by positivity) (mul_nonneg (mul_nonneg zero_le_two hKCast2)
     (by positivity))
   set x' : Fin ((δ + 1) * (K + 1)) → ℂ := fun i =>
-    complexAdjoint ((finProdFinEquiv.symm i).2 : ℕ) (coeffCombination g w' (finProdFinEquiv.symm i).1) 0 with hx'
+    taylorCoeff ((finProdFinEquiv.symm i).2 : ℕ) (coeffCombination g w' (finProdFinEquiv.symm i).1) 0 with hx'
   set x : Fin ((δ + 1) * (K + 1)) → ℂ := fun i => x' i * q0 ^ ((finProdFinEquiv.symm i).2 : ℕ)
     with hx
   set H : ℂ → ℂ := fun v => polyQCombination g w (ζ + v) with hH
@@ -61,7 +61,7 @@ theorem derivative_bound_of_small_exp {N δ : ℕ} (g : Fin N → ℂ → ℂ) (
         _ = ‖x i‖ := by simp only [x, norm_mul, norm_pow]
         _ ≤ ‖x‖ := norm_le_pi_norm x i
     rwa [le_div_iff₀ hp] at h
-  have hDerivBound : ∀ j : Fin (δ + 1), ∀ l ≤ K, ‖complexAdjoint l (fun q => ∑ k, w' j k * g k q) 0‖ ≤ M := by
+  have hDerivBound : ∀ j : Fin (δ + 1), ∀ l ≤ K, ‖taylorCoeff l (fun q => ∑ k, w' j k * g k q) 0‖ ≤ M := by
     intro j l hl
     have h := norm_le_pi_norm x' (finProdFinEquiv (j, ⟨l, by omega⟩))
     simp only [x', Equiv.symm_apply_apply] at h
@@ -111,10 +111,10 @@ theorem derivative_bound_of_small_exp {N δ : ℕ} (g : Fin N → ℂ → ℂ) (
       nlinarith [norm_nonneg q0, norm_nonneg (hIdem4 t)]
     have hq4 : ‖q0 * hIdem4 t‖ ≤ 1 / 4 := by linarith
     have hEExpand : E t = ∑ j : Fin (δ + 1), t ^ (j : ℕ) * ∑ k ∈ Finset.range (K + 1),
-        complexAdjoint k (fun q => ∑ k', w' j k' * g k' q) 0 * (q0 * hIdem4 t) ^ k := by
+        taylorCoeff k (fun q => ∑ k', w' j k' * g k' q) 0 * (q0 * hIdem4 t) ^ k := by
       simp only [E, sum_monoExpBasis]
       refine Finset.sum_congr rfl (fun j _ => ?_)
-      rw [← Fin.sum_univ_eq_sum_range (fun k => complexAdjoint k (fun q => ∑ k', w' j k' * g k' q) 0 *
+      rw [← Fin.sum_univ_eq_sum_range (fun k => taylorCoeff k (fun q => ∑ k', w' j k' * g k' q) 0 *
         (q0 * hIdem4 t) ^ k) (K + 1)]
       congr 1
       refine Finset.sum_congr rfl (fun k _ => ?_)
@@ -128,7 +128,7 @@ theorem derivative_bound_of_small_exp {N δ : ℕ} (g : Fin N → ℂ → ℂ) (
     rw [hHExpand, hEExpand, ← Finset.sum_sub_distrib]
     have hj : ∀ j : Fin (δ + 1), ‖t ^ (j : ℕ) * ∑ k', w' j k' * g k' (q0 * hIdem4 t) -
         t ^ (j : ℕ) * ∑ k ∈ Finset.range (K + 1),
-          complexAdjoint k (fun q => ∑ k', w' j k' * g k' q) 0 * (q0 * hIdem4 t) ^ k‖ ≤
+          taylorCoeff k (fun q => ∑ k', w' j k' * g k' q) 0 * (q0 * hIdem4 t) ^ k‖ ≤
         2 * (K0 * M) * (2 * (Q * ‖q0‖)) ^ (K + 1) := by
       intro j
       rw [← mul_sub, norm_mul, norm_pow]
@@ -136,7 +136,7 @@ theorem derivative_bound_of_small_exp {N δ : ℕ} (g : Fin N → ℂ → ℂ) (
       have hr := (hS (w' j)).2 M (norm_nonneg _) (hDerivBound j) (q0 * hIdem4 t) hq4
       have hKM : 0 ≤ 2 * (K0 * M) := mul_nonneg zero_le_two (mul_nonneg hKCast2 (norm_nonneg _))
       calc ‖t‖ ^ (j : ℕ) * ‖∑ k', w' j k' * g k' (q0 * hIdem4 t) - ∑ k ∈ Finset.range (K + 1),
-            complexAdjoint k (fun q => ∑ k', w' j k' * g k' q) 0 * (q0 * hIdem4 t) ^ k‖
+            taylorCoeff k (fun q => ∑ k', w' j k' * g k' q) 0 * (q0 * hIdem4 t) ^ k‖
           ≤ 1 * (2 * (K0 * M) * (2 * ‖q0 * hIdem4 t‖) ^ (K + 1)) :=
             mul_le_mul h1 hr (norm_nonneg _) zero_le_one
         _ ≤ 2 * (K0 * M) * (2 * (Q * ‖q0‖)) ^ (K + 1) := by
@@ -152,46 +152,46 @@ theorem derivative_bound_of_small_exp {N δ : ℕ} (g : Fin N → ℂ → ℂ) (
       _ ≤ C1 * ‖q0‖ * ‖x‖ := mul_le_mul_of_nonneg_left hxLower (mul_nonneg hCOneBound2 (norm_nonneg _))
   have hDiffSub : DifferentiableOn ℂ (fun v => H v - E v) (ball 0 (1 / 2)) :=
     hHDiff.sub hEDiff.differentiableOn
-  have hsplit : ∀ l, complexAdjoint l H 0 = complexAdjoint l E 0 + complexAdjoint l (fun v => H v - E v) 0 := by
+  have hsplit : ∀ l, taylorCoeff l H 0 = taylorCoeff l E 0 + taylorCoeff l (fun v => H v - E v) 0 := by
     intro l
-    calc complexAdjoint l H 0 = complexAdjoint l (fun v => E v + (H v - E v)) 0 := by
+    calc taylorCoeff l H 0 = taylorCoeff l (fun v => E v + (H v - E v)) 0 := by
           congr 1
           funext v
           ring
       _ = _ := taylorCoeff_add2 isOpen_ball (mem_ball_self (by norm_num)) hEDiff.differentiableOn hDiffSub l
   set τ := C1 * ‖q0‖ * ‖x‖ with hτ
-  have hDiffCoeffLe : ∀ l, ‖complexAdjoint l (fun v => H v - E v) 0‖ * (1 / 4) ^ l ≤ τ := by
+  have hDiffCoeffLe : ∀ l, ‖taylorCoeff l (fun v => H v - E v) 0‖ * (1 / 4) ^ l ≤ τ := by
     intro l
     refine ModularUnlikelyIntersections.A.cauchy_coeff_estimate _ 0 (1 / 4) _ (by norm_num) ?_ hT l
     apply DifferentiableOn.diffContOnCl
     rw [closure_ball _ (by norm_num)]
     exact hDiffSub.mono (closedBall_subset_ball (by norm_num))
   obtain ⟨maxIndex, hls, hmax⟩ := Finset.exists_max_image (Finset.range (μ1 + 1))
-    (fun l => ‖complexAdjoint l H 0‖ * (1 / 4 : ℝ) ^ l) ⟨0, by simp⟩
-  set m := ‖complexAdjoint maxIndex H 0‖ * (1 / 4 : ℝ) ^ maxIndex with hm
-  have hECoeffLe : ∀ l ≤ μ1, ‖complexAdjoint l E 0‖ * (1 / 4 : ℝ) ^ l ≤ m + τ := by
+    (fun l => ‖taylorCoeff l H 0‖ * (1 / 4 : ℝ) ^ l) ⟨0, by simp⟩
+  set m := ‖taylorCoeff maxIndex H 0‖ * (1 / 4 : ℝ) ^ maxIndex with hm
+  have hECoeffLe : ∀ l ≤ μ1, ‖taylorCoeff l E 0‖ * (1 / 4 : ℝ) ^ l ≤ m + τ := by
     intro l hl
-    have h1 : complexAdjoint l E 0 = complexAdjoint l H 0 - complexAdjoint l (fun v => H v - E v) 0 := by
+    have h1 : taylorCoeff l E 0 = taylorCoeff l H 0 - taylorCoeff l (fun v => H v - E v) 0 := by
       rw [hsplit l]
       ring
     rw [h1]
     have hp : 0 ≤ (1 / 4 : ℝ) ^ l := by positivity
-    calc ‖complexAdjoint l H 0 - complexAdjoint l (fun v => H v - E v) 0‖ * (1 / 4) ^ l
-        ≤ (‖complexAdjoint l H 0‖ + ‖complexAdjoint l (fun v => H v - E v) 0‖) * (1 / 4) ^ l :=
+    calc ‖taylorCoeff l H 0 - taylorCoeff l (fun v => H v - E v) 0‖ * (1 / 4) ^ l
+        ≤ (‖taylorCoeff l H 0‖ + ‖taylorCoeff l (fun v => H v - E v) 0‖) * (1 / 4) ^ l :=
           mul_le_mul_of_nonneg_right (norm_sub_le _ _) hp
-      _ = ‖complexAdjoint l H 0‖ * (1 / 4) ^ l + ‖complexAdjoint l (fun v => H v - E v) 0‖ * (1 / 4) ^ l := by ring
+      _ = ‖taylorCoeff l H 0‖ * (1 / 4) ^ l + ‖taylorCoeff l (fun v => H v - E v) 0‖ * (1 / 4) ^ l := by ring
       _ ≤ m + τ := add_le_add (hmax l (Finset.mem_range.2 (by omega))) (hDiffCoeffLe l)
   have hmt : 0 ≤ m + τ := le_trans (by positivity) (hECoeffLe 0 (Nat.zero_le _))
   have hx2 : ‖x‖ ≤ coeffBound9 * 4 ^ μ1 * (m + τ) := by
-    have h4 : ‖complexAdjoint orderLow E 0‖ ≤ (m + τ) * 4 ^ μ1 := by
+    have h4 : ‖taylorCoeff orderLow E 0‖ ≤ (m + τ) * 4 ^ μ1 := by
       have ha := hECoeffLe orderLow hOrderLe
       have hPowLe : (4 : ℝ) ^ orderLow ≤ 4 ^ μ1 := pow_le_pow_right₀ (by norm_num) hOrderLe
-      calc ‖complexAdjoint orderLow E 0‖ = ‖complexAdjoint orderLow E 0‖ * (1 / 4 : ℝ) ^ orderLow * 4 ^ orderLow := by
+      calc ‖taylorCoeff orderLow E 0‖ = ‖taylorCoeff orderLow E 0‖ * (1 / 4 : ℝ) ^ orderLow * 4 ^ orderLow := by
             rw [mul_assoc, ← mul_pow]
             norm_num
         _ ≤ (m + τ) * 4 ^ orderLow := mul_le_mul_of_nonneg_right ha (by positivity)
         _ ≤ (m + τ) * 4 ^ μ1 := mul_le_mul_of_nonneg_left hPowLe hmt
-    calc ‖x‖ ≤ coeffBound9 * ‖complexAdjoint orderLow E 0‖ := hxb
+    calc ‖x‖ ≤ coeffBound9 * ‖taylorCoeff orderLow E 0‖ := hxb
       _ ≤ coeffBound9 * ((m + τ) * 4 ^ μ1) := mul_le_mul_of_nonneg_left h4 (by linarith)
       _ = coeffBound9 * 4 ^ μ1 * (m + τ) := by ring
   have hTauLe : τ ≤ m := by
@@ -208,7 +208,7 @@ theorem derivative_bound_of_small_exp {N δ : ℕ} (g : Fin N → ℂ → ℂ) (
     have hx0 : ‖x‖ ≤ 0 := le_trans hx2 (mul_nonpos_of_nonneg_of_nonpos
       (mul_nonneg (by linarith) (by positivity)) (by linarith))
     exact hxNe (norm_le_zero_iff.1 hx0)
-  have hCoeffNe : complexAdjoint maxIndex H 0 ≠ 0 := by
+  have hCoeffNe : taylorCoeff maxIndex H 0 ≠ 0 := by
     intro h0
     rw [hm, h0, norm_zero, zero_mul] at hmPos
     exact lt_irrefl _ hmPos
@@ -217,8 +217,8 @@ theorem derivative_bound_of_small_exp {N δ : ℕ} (g : Fin N → ℂ → ℂ) (
     · rw [show (2 : ℝ) * (1 / 4) = 1 / 2 by norm_num]
       exact hHDiff
     · have hEExpand : ‖E t‖ ≤ coeffBound9 * (m + τ) := by
-        calc ‖E t‖ ≤ coeffBound9 * ‖complexAdjoint l1 E 0‖ * (1 / 4) ^ l1 := hLogDyadicUpper t ht
-          _ = coeffBound9 * (‖complexAdjoint l1 E 0‖ * (1 / 4) ^ l1) := by ring
+        calc ‖E t‖ ≤ coeffBound9 * ‖taylorCoeff l1 E 0‖ * (1 / 4) ^ l1 := hLogDyadicUpper t ht
+          _ = coeffBound9 * (‖taylorCoeff l1 E 0‖ * (1 / 4) ^ l1) := by ring
           _ ≤ coeffBound9 * (m + τ) := mul_le_mul_of_nonneg_left (hECoeffLe l1 hLamBound) (by linarith)
       have hsum : ‖H t‖ ≤ ‖E t‖ + ‖H t - E t‖ := by
         calc ‖H t‖ = ‖E t + (H t - E t)‖ := by congr 1; ring
@@ -226,7 +226,7 @@ theorem derivative_bound_of_small_exp {N δ : ℕ} (g : Fin N → ℂ → ℂ) (
       have h3 : coeffBound9 * (m + τ) ≤ coeffBound9 * (2 * m) := mul_le_mul_of_nonneg_left (by linarith) (by linarith)
       have h4 := hT t ht
       calc ‖H t‖ ≤ (2 * coeffBound9 + 1) * m := by nlinarith
-        _ = (2 * coeffBound9 + 1) * ‖complexAdjoint maxIndex H 0‖ * (1 / 4) ^ maxIndex := by rw [hm]; ring
+        _ = (2 * coeffBound9 + 1) * ‖taylorCoeff maxIndex H 0‖ * (1 / 4) ^ maxIndex := by rw [hm]; ring
   exact taylorDominated_of_translate hHProp
 
 end ModularUnlikelyIntersections.A.StripDominance

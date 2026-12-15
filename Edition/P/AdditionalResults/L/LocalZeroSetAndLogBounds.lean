@@ -28,7 +28,7 @@ theorem exists_finset_zeros_near {ι : Type} [Fintype ι] {J : ι → Type} [∀
     · have hsub : zeroSets x ⊆ {z | z ∈ ball zeta7 (doubleLowerThreshold μ κ * ρ) ∧ (fun z => c x.1 z x.2) z = 0} :=
         fun z hz => ⟨hz.1, hz.2.2⟩
       refine (Set.encard_le_encard hsub).trans ?_
-      exact gradient_stability μ κ ρ _ zeta7 hρ (hAnalytic26 _ _ hP)
+      exact zero_count_bound μ κ ρ _ zeta7 hρ (hAnalytic26 _ _ hP)
     · have : zeroSets x = ∅ := Set.eq_empty_of_forall_notMem fun z hz => hP hz.2.1
       rw [this, Set.encard_empty]
       simp

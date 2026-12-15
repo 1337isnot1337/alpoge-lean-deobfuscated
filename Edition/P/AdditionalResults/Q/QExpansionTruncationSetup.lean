@@ -25,8 +25,8 @@ theorem taylorDominated_mono : TaylorDominatedMono := by
   obtain ⟨h1, hd, l, hl, ha, hb⟩ := h
   refine ⟨h1.trans hκ, hd, l, hl.trans hμ, ha, fun t ht => ?_⟩
   have hρ : 0 ≤ ρ := le_trans dist_nonneg (mem_closedBall.1 ht)
-  calc ‖f t‖ ≤ κ * ‖complexAdjoint l f ζ‖ * ρ ^ l := hb t ht
-    _ ≤ κ' * ‖complexAdjoint l f ζ‖ * ρ ^ l := by gcongr
+  calc ‖f t‖ ≤ κ * ‖taylorCoeff l f ζ‖ * ρ ^ l := hb t ht
+    _ ≤ κ' * ‖taylorCoeff l f ζ‖ * ρ ^ l := by gcongr
 
 theorem one_le_kappa_of_dominated {μ : ℕ} {κ ρ : ℝ} {f : ℂ → ℂ} {ζ : ℂ} (h : IsTaylorDominated μ κ ρ f ζ) : 1 ≤ κ := h.1
 
@@ -36,7 +36,7 @@ def coeffCombination {N δ : ℕ} (g : Fin N → ℂ → ℂ) (w : Fin (δ + 1) 
 
 def taylorCoeffMatrix {N δ : ℕ} (K : ℕ) (g : Fin N → ℂ → ℂ) (w : Fin (δ + 1) → Fin N → ℂ) :
     Fin (K + 1) → Fin (δ + 1) → ℂ :=
-  fun k i => complexAdjoint (k : ℕ) (coeffCombination g w i) 0
+  fun k i => taylorCoeff (k : ℕ) (coeffCombination g w i) 0
 
 def truncatedQExpansion {δ K : ℕ} (e : Fin (K + 1) → Fin (δ + 1) → ℂ) (u : ℂ) : ℂ :=
   ∑ k : Fin (K + 1), ∑ i : Fin (δ + 1), e k i * u ^ (i : ℕ) * hIdem4 ((k : ℂ) * u)
@@ -67,7 +67,7 @@ theorem taylorCoeffMatrix_zero {N δ : ℕ} (K : ℕ) (g : Fin N → ℂ → ℂ
   have h0 : coeffCombination g (0 : Fin (δ + 1) → Fin N → ℂ) i = 0 := by
     funext q
     simp [coeffCombination]
-  simp only [taylorCoeffMatrix, h0, complexAdjoint, Pi.zero_apply]
+  simp only [taylorCoeffMatrix, h0, taylorCoeff, Pi.zero_apply]
   rw [iteratedDeriv_eq_iteratedFDeriv]
   simp
 
@@ -75,7 +75,7 @@ theorem taylorCoeffMatrix_example_ne_zero :
     taylorCoeffMatrix 0 (fun _ : Fin 1 => fun _ : ℂ => (1 : ℂ)) (fun _ _ => (1 : ℂ)) ≠ (0 : Fin 1 → Fin 1 → ℂ) := by
   intro h
   have h0 := congrFun (congrFun h 0) 0
-  simp [taylorCoeffMatrix, coeffCombination, complexAdjoint] at h0
+  simp [taylorCoeffMatrix, coeffCombination, taylorCoeff] at h0
 
 end
 

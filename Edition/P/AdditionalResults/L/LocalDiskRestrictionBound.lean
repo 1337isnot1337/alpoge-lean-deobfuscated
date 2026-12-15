@@ -1,7 +1,32 @@
 /- Reading edition
-Proves that families of Taylor-dominated functions near a center admit a cover of a small
-ball by about C r⁻² log(1/η) pieces where they are approximately proportional to bounded
-holomorphic charts.
+P.M98662 · Covering a small disc by C · r⁻² · log(1/η) pieces
+
+Consider at most p vectors c_a(u), each with at most m components. For a centre z₀ (`zeta7`),
+each component either vanishes for |u − z₀| < 3ρ or is Taylor-dominated with data (μ, κ, ρ) at
+every point with |u − z₀| < θρ, with θ as in P.M26999. Each c_a has a component that is not
+identically zero for |u − z₀| < 3ρ. A piece is a single point, or a set on which every c_a(u),
+after scaling, is within η of h_a(τ(u)). Here |τ| ≤ r, h_a is holomorphic on the unit disc,
+‖h_a‖ ≤ 2 and ‖h_a(0)‖ = 1. For 0 < r, η ≤ 1/4 the disc |u − z₀| < θρ/2 has a cover by at most
+C · r⁻² · log(1/η) pieces, and C depends only on μ, κ, m and p (source lines 22–291).
+
+By P.M26999 the zeros of the components that are not identically zero, together with z₀, form a
+set Z of at most 1 + pmμ points (lines 64–76). For each u let ζ be a nearest point of Z. The
+disc is split into three parts (lines 98–108).
+
+1. The points of Z are pieces themselves (lines 109–114).
+2. `Flat`: |u − ζ| ≤ ηρ/(4κ), and for each a one Taylor term at ζ is at least L = 2(μ + 1)/η
+   times the others. By P.M11891 each c_a is constant up to scaling and an error η. One piece
+   suffices for each ζ and each choice of degrees, at most |Z|(μ + 1)ᵖ in all (lines 115–205).
+3. `Shell`: the rest. Here log|u − ζ| lies between log(ηρ/(4κ)) and log(θρ/2), or within log L
+   of one of the at most p(μ + 1)² centres that P.M88524 gives at ζ. These ranges meet at most
+   a constant times log(1/η) annuli h ≤ |u − ζ| < 2h with h a power of 2 (lines 206–259). In
+   such an annulus the zeros are at distance at least h from u. P.M78620 then bounds the
+   components on discs of radius σh, and P.M67952 covers the annulus by 100σ⁻²r⁻² pieces
+   (lines 260–279).
+
+So log(1/η) counts annuli and r⁻² counts squares of a grid in each of them. Lines 299–325
+remove the assumption κ ≥ 1. For κ < 1 no function is dominated, so either there is no vector
+c_a or the disc is empty.
 -/
 
 import Mathlib
@@ -67,7 +92,7 @@ theorem restricts_on_ball_of_one_le_kappa (μ : ℕ) (κ : ℝ) (m p : ℕ) (hκ
   have hExistsAlpha : ∀ a, ∃ α, P a α := fun a => by
     obtain ⟨α, z, hz, hc⟩ := hnz a
     exact ⟨α, fun h => hc (h z hz)⟩
-  obtain ⟨UniformDedekindZetaZeroFreeRegion, hSetAux5, hSetSpec2, hSetProp, hSetBound⟩ := exists_finset_zeros_near c P μ κ ρ zeta7 hρ
+  obtain ⟨zeroSet, hSetAux5, hSetSpec2, hSetProp, hSetBound⟩ := exists_finset_zeros_near c P μ κ ρ zeta7 hρ
     (fun a α h => hLocalEstimate5 a α h zeta7 (mem_ball_self (mul_pos hθ hρ))) hθ
   have hSig : (Fintype.card (Σ a, J a) : ℝ) ≤ p * m := by
     have : Fintype.card (Σ a, J a) ≤ p * m := by
@@ -76,13 +101,13 @@ theorem restricts_on_ball_of_one_le_kappa (μ : ℕ) (κ : ℝ) (m p : ℕ) (hκ
         _ = Fintype.card ι * m := by simp
         _ ≤ p * m := Nat.mul_le_mul_right _ hp
     exact_mod_cast this
-  have hCardLeBound : (UniformDedekindZetaZeroFreeRegion.card : ℝ) ≤ baseConst := by
+  have hCardLeBound : (zeroSet.card : ℝ) ≤ baseConst := by
     refine hSetProp.trans ?_
     rw [hZc]
     nlinarith
-  have hSetNonempty : UniformDedekindZetaZeroFreeRegion.Nonempty := ⟨zeta7, hSetAux5⟩
-  choose nearestPoint hAtZeros hLocalBound13 using fun u : ℂ => UniformDedekindZetaZeroFreeRegion.exists_min_image (fun z => ‖u - z‖) hSetNonempty
-  have hFarPoints : ∀ u ∈ ball zeta7 (θ * ρ / 2), u ∉ UniformDedekindZetaZeroFreeRegion →
+  have hSetNonempty : zeroSet.Nonempty := ⟨zeta7, hSetAux5⟩
+  choose nearestPoint hAtZeros hLocalBound13 using fun u : ℂ => zeroSet.exists_min_image (fun z => ‖u - z‖) hSetNonempty
+  have hFarPoints : ∀ u ∈ ball zeta7 (θ * ρ / 2), u ∉ zeroSet →
       0 < ‖u - nearestPoint u‖ ∧ ‖u - nearestPoint u‖ < θ * ρ / 2 := by
     intro u hu hDataZ
     refine ⟨norm_pos_iff.2 (sub_ne_zero.2 fun h => hDataZ (h ▸ hAtZeros u)), ?_⟩
@@ -102,18 +127,18 @@ theorem restricts_on_ball_of_one_le_kappa (μ : ℕ) (κ : ℝ) (m p : ℕ) (hκ
   have hNfInj : Function.Injective Nf := fun x y h => Fin.ext (Nat.cast_injective (R := ℤ) h)
   let coeffNorm : ℂ → ∀ a, Fin (μ + 1) → ℝ := fun ζ a l => ‖maskedTaylorCoeff (c a) (P a) l ζ‖
   let isGood : ℂ → Prop := fun u => ∀ a, Good (coeffNorm (nearestPoint u) a) Nf L (Real.log ‖u - nearestPoint u‖)
-  let Flat : Set ℂ := {u | u ∈ ball zeta7 (θ * ρ / 2) ∧ u ∉ UniformDedekindZetaZeroFreeRegion ∧ 4 * κ * ‖u - nearestPoint u‖ ≤ η * ρ ∧ isGood u}
+  let Flat : Set ℂ := {u | u ∈ ball zeta7 (θ * ρ / 2) ∧ u ∉ zeroSet ∧ 4 * κ * ‖u - nearestPoint u‖ ≤ η * ρ ∧ isGood u}
   let Shell : Set ℂ :=
-    {u | u ∈ ball zeta7 (θ * ρ / 2) ∧ u ∉ UniformDedekindZetaZeroFreeRegion ∧ ¬ (4 * κ * ‖u - nearestPoint u‖ ≤ η * ρ ∧ isGood u)}
-  have hcov : ball zeta7 (θ * ρ / 2) ⊆ ((↑UniformDedekindZetaZeroFreeRegion : Set ℂ) ∪ Flat) ∪ Shell := by
+    {u | u ∈ ball zeta7 (θ * ρ / 2) ∧ u ∉ zeroSet ∧ ¬ (4 * κ * ‖u - nearestPoint u‖ ≤ η * ρ ∧ isGood u)}
+  have hcov : ball zeta7 (θ * ρ / 2) ⊆ ((↑zeroSet : Set ℂ) ∪ Flat) ∪ Shell := by
     intro u hu
-    by_cases hDataZ : u ∈ UniformDedekindZetaZeroFreeRegion
+    by_cases hDataZ : u ∈ zeroSet
     · exact Or.inl (Or.inl hDataZ)
     by_cases hF : 4 * κ * ‖u - nearestPoint u‖ ≤ η * ρ ∧ isGood u
     · exact Or.inl (Or.inr ⟨hu, hDataZ, hF.1, hF.2⟩)
     · exact Or.inr ⟨hu, hDataZ, hF⟩
-  have hCover : RestrictsWithDiagonal c r η (↑UniformDedekindZetaZeroFreeRegion : Set ℂ) baseConst := by
-    refine restricts_of_cover c r η (K := UniformDedekindZetaZeroFreeRegion) (fun x => {x.1}) ?_ ?_ fun x => Or.inr Set.subsingleton_singleton
+  have hCover : RestrictsWithDiagonal c r η (↑zeroSet : Set ℂ) baseConst := by
+    refine restricts_of_cover c r η (K := zeroSet) (fun x => {x.1}) ?_ ?_ fun x => Or.inr Set.subsingleton_singleton
     · rw [Fintype.card_coe]
       exact hCardLeBound
     · intro u hu
@@ -159,7 +184,7 @@ theorem restricts_on_ball_of_one_le_kappa (μ : ℕ) (κ : ℝ) (m p : ℕ) (hκ
       rw [this, zero_mul] at h2
       linarith
   have cF : RestrictsWithDiagonal c r η Flat (baseConst * powConst * 1) := by
-    refine restricts_of_fiberwise c r η Flat (fun u => (nearestPoint u, kf u)) (UniformDedekindZetaZeroFreeRegion ×ˢ Finset.univ) _ 1
+    refine restricts_of_fiberwise c r η Flat (fun u => (nearestPoint u, kf u)) (zeroSet ×ˢ Finset.univ) _ 1
       (fun u _ => Finset.mem_product.2 ⟨hAtZeros u, Finset.mem_univ _⟩) ?_ zero_le_one ?_
     · rw [Finset.card_product, Finset.card_univ, Fintype.card_fun, Fintype.card_fin, Nat.cast_mul]
       apply mul_le_mul hCardLeBound _ (by positivity) (by linarith)
@@ -210,12 +235,12 @@ theorem restricts_on_ball_of_one_le_kappa (μ : ℕ) (κ : ℝ) (m p : ℕ) (hκ
       calc _ ≤ η * (‖T a‖ * ‖u - ζ‖ ^ (k a : ℕ)) := hf
         _ = _ := by ring
   have hLogTwoPos : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  choose lieCenter hApprox54 using fun (ζ : ℂ) (a : ι) =>
+  choose badCenter hApprox54 using fun (ζ : ℂ) (a : ι) =>
     exceptionalSetCover (Fin (μ + 1)) (coeffNorm ζ a) Nf L (fun i => norm_nonneg _) hNfInj (by linarith)
   obtain ⟨intervalSet, hI0, hIntervalCover⟩ := exists_floor_finset (Real.log 2) (Real.log (η * ρ / (4 * κ)))
     (Real.log (θ * ρ / 2)) hLogTwoPos
   choose intervals hCardLeB hCandidateMem using fun (ζ : ℂ) (x : ι × Fin (Fintype.card (Fin (μ + 1)) ^ 2)) =>
-    exists_floor_finset (Real.log 2) (lieCenter ζ x.1 x.2 - Real.log L) (lieCenter ζ x.1 x.2 + Real.log L) hLogTwoPos
+    exists_floor_finset (Real.log 2) (badCenter ζ x.1 x.2 - Real.log L) (badCenter ζ x.1 x.2 + Real.log L) hLogTwoPos
   let integerCandidates : ℂ → Finset ℤ := fun ζ => intervalSet ∪ Finset.univ.biUnion (intervals ζ)
   have hCandidatesCard : ∀ ζ, ((integerCandidates ζ).card : ℝ) ≤ reductionConst * X := by
     intro ζ
@@ -235,7 +260,7 @@ theorem restricts_on_ball_of_one_le_kappa (μ : ℕ) (κ : ℝ) (m p : ℕ) (hκ
     nlinarith
   let keyMap : ℂ → ℂ × ℤ := fun u => (nearestPoint u, ⌊Real.log ‖u - nearestPoint u‖ / Real.log 2⌋)
   have cS : RestrictsWithDiagonal c r η Shell (baseConst * (reductionConst * X) * (100 / sig μ ^ 2 * rInvSq)) := by
-    refine restricts_of_fiberwise c r η Shell keyMap (UniformDedekindZetaZeroFreeRegion.biUnion fun ζ => (integerCandidates ζ).image fun n => (ζ, n)) _ _ ?_ ?_
+    refine restricts_of_fiberwise c r η Shell keyMap (zeroSet.biUnion fun ζ => (integerCandidates ζ).image fun n => (ζ, n)) _ _ ?_ ?_
       (by positivity) ?_
     · rintro u ⟨hu, hDataZ, hnot⟩
       obtain ⟨hDistPos2, hBound76⟩ := hFarPoints u hu hDataZ
@@ -255,16 +280,16 @@ theorem restricts_on_ball_of_one_le_kappa (μ : ℕ) (κ : ℝ) (m p : ℕ) (hκ
           rw [div_le_iff₀ (by positivity)]
           linarith
         · exact Real.log_le_log hDistPos2 hBound76.le
-    · have h1 : (UniformDedekindZetaZeroFreeRegion.biUnion fun ζ => (integerCandidates ζ).image fun n => (ζ, n)).card ≤
-          ∑ ζ ∈ UniformDedekindZetaZeroFreeRegion, (integerCandidates ζ).card :=
+    · have h1 : (zeroSet.biUnion fun ζ => (integerCandidates ζ).image fun n => (ζ, n)).card ≤
+          ∑ ζ ∈ zeroSet, (integerCandidates ζ).card :=
         Finset.card_biUnion_le.trans (Finset.sum_le_sum fun ζ _ => Finset.card_image_le)
-      have h2 : ((UniformDedekindZetaZeroFreeRegion.biUnion fun ζ => (integerCandidates ζ).image fun n => (ζ, n)).card : ℝ) ≤
-          ∑ ζ ∈ UniformDedekindZetaZeroFreeRegion, ((integerCandidates ζ).card : ℝ) := by exact_mod_cast h1
+      have h2 : ((zeroSet.biUnion fun ζ => (integerCandidates ζ).image fun n => (ζ, n)).card : ℝ) ≤
+          ∑ ζ ∈ zeroSet, ((integerCandidates ζ).card : ℝ) := by exact_mod_cast h1
       refine h2.trans ((Finset.sum_le_sum fun ζ _ => hCandidatesCard ζ).trans ?_)
       rw [Finset.sum_const, nsmul_eq_mul]
       exact mul_le_mul_of_nonneg_right hCardLeBound (by positivity)
     · rintro ⟨ζ, ν⟩ _
-      refine restricts_on_annulus_piece c P μ κ ρ r η (Real.exp (ν * Real.log 2)) zeta7 ζ UniformDedekindZetaZeroFreeRegion nearestPoint _ hρ hθ hThresholdLeInv hr
+      refine restricts_on_annulus_piece c P μ κ ρ r η (Real.exp (ν * Real.log 2)) zeta7 ζ zeroSet nearestPoint _ hρ hθ hThresholdLeInv hr
         hRLe19 hη (Real.exp_pos _) hLocalEstimate5 hNotP hExistsAlpha hSetBound hLocalBound13 ?_
       rintro u ⟨⟨hu, hDataZ, -⟩, huf⟩
       simp only [keyMap, Prod.mk.injEq] at huf
@@ -302,7 +327,7 @@ namespace ModularUnlikelyIntersections.A
 
 open Metric ModularUnlikelyIntersections.A.DiskCovering
 
-theorem exists_uniform_descent_bound : ModularUnlikelyIntersections.A.AnalyticRigidity := by
+theorem local_restriction_count : ModularUnlikelyIntersections.A.LocalRestrictionCount := by
   intro μ κ m p
   by_cases hκ : 1 ≤ κ
   · exact restricts_on_ball_of_one_le_kappa μ κ m p hκ

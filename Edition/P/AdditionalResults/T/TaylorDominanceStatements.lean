@@ -18,7 +18,7 @@ noncomputable section
 
 def IsTaylorDominated (μ : ℕ) (κ ρ : ℝ) (f : ℂ → ℂ) (ζ : ℂ) : Prop :=
   1 ≤ κ ∧ DifferentiableOn ℂ f (ball ζ (2 * ρ)) ∧
-    ∃ l ≤ μ, complexAdjoint l f ζ ≠ 0 ∧ ∀ t ∈ closedBall ζ ρ, ‖f t‖ ≤ κ * ‖complexAdjoint l f ζ‖ * ρ ^ l
+    ∃ l ≤ μ, taylorCoeff l f ζ ≠ 0 ∧ ∀ t ∈ closedBall ζ ρ, ‖f t‖ ≤ κ * ‖taylorCoeff l f ζ‖ * ρ ^ l
 
 def doubleLowerThreshold (μ : ℕ) (κ : ℝ) : ℝ := 1 / (16 * κ * 8 ^ (μ + 1))
 
@@ -34,22 +34,22 @@ def HasLocalFactorNetwork : Set ℂ := {u | -1 ≤ u.re ∧ u.re ≤ 2 ∧ 3 / 4
 
 def CauchyCoeffEstimate : Prop :=
   ∀ (f : ℂ → ℂ) (ζ : ℂ) (ρ M : ℝ), 0 < ρ → DiffContOnCl ℂ f (ball ζ ρ) →
-    (∀ t ∈ closedBall ζ ρ, ‖f t‖ ≤ M) → ∀ l : ℕ, ‖complexAdjoint l f ζ‖ * ρ ^ l ≤ M
+    (∀ t ∈ closedBall ζ ρ, ‖f t‖ ≤ M) → ∀ l : ℕ, ‖taylorCoeff l f ζ‖ * ρ ^ l ≤ M
 
 def TaylorRemainderEstimate : Prop :=
   ∀ (f : ℂ → ℂ) (ζ : ℂ) (ρ M : ℝ), 0 < ρ → DiffContOnCl ℂ f (ball ζ ρ) →
     (∀ t ∈ closedBall ζ ρ, ‖f t‖ ≤ M) → ∀ (n : ℕ) (t : ℂ), ‖t - ζ‖ ≤ ρ / 2 →
-      ‖f t - ∑ j ∈ Finset.range n, complexAdjoint j f ζ * (t - ζ) ^ j‖ ≤ 2 * M * (‖t - ζ‖ / ρ) ^ n
+      ‖f t - ∑ j ∈ Finset.range n, taylorCoeff j f ζ * (t - ζ) ^ j‖ ≤ 2 * M * (‖t - ζ‖ / ρ) ^ n
 
 def DominatedTaylorRemainder : Prop :=
   ∀ (μ : ℕ) (κ ρ : ℝ) (f : ℂ → ℂ) (ζ : ℂ), 0 < ρ → IsTaylorDominated μ κ ρ f ζ → ∀ t : ℂ, ‖t - ζ‖ ≤ ρ / 2 →
-    ∃ l ≤ μ, ‖f t - ∑ j ∈ Finset.range (μ + 1), complexAdjoint j f ζ * (t - ζ) ^ j‖ ≤
-      2 * κ * (‖t - ζ‖ / ρ) * (‖complexAdjoint l f ζ‖ * ‖t - ζ‖ ^ l)
+    ∃ l ≤ μ, ‖f t - ∑ j ∈ Finset.range (μ + 1), taylorCoeff j f ζ * (t - ζ) ^ j‖ ≤
+      2 * κ * (‖t - ζ‖ / ρ) * (‖taylorCoeff l f ζ‖ * ‖t - ζ‖ ^ l)
 
 def ZerosCountableUpper : Prop :=
   ∀ f : ℂ → ℂ, DifferentiableOn ℂ f upperHalf → (∃ u ∈ upperHalf, f u ≠ 0) → {u | u ∈ upperHalf ∧ f u = 0}.Countable
 
-def RealSpanRationalCriterion : Prop :=
+def UniformTaylorDominance : Prop :=
   ∀ (N : ℕ) (g : Fin N → ℂ → ℂ) (Ω K : Set ℂ) (ρ : ℝ), IsOpen Ω → IsConnected Ω →
     (∀ j, DifferentiableOn ℂ (g j) Ω) → IsCompact K → 0 < ρ → ρ ≤ 1 →
     (∀ ζ ∈ K, ball ζ (2 * ρ) ⊆ Ω) →
@@ -62,7 +62,7 @@ def MultiplicityBound : Prop :=
     (∀ ζ ∈ K, ball ζ (2 * ρ) ⊆ Ω) → LinearIndependent ℂ (fun j => fun u : Ω => g j u) →
     ∃ (μ : ℕ) (κ : ℝ), ∀ v : Fin N → ℂ, ∀ ζ ∈ K,
       (v ≠ 0 → IsTaylorDominated μ κ ρ (fun u => ∑ j, v j * g j u) ζ) ∧
-        ∃ l ≤ μ, ‖v‖ ≤ κ * ‖complexAdjoint l (fun u => ∑ j, v j * g j u) ζ‖
+        ∃ l ≤ μ, ‖v‖ ≤ κ * ‖taylorCoeff l (fun u => ∑ j, v j * g j u) ζ‖
 
 def ExceptionalSetCover : Prop :=
   ∀ (I : Type) [Fintype I] [Nonempty I] (b : I → ℝ) (N : I → ℤ) (L : ℝ),
@@ -76,11 +76,11 @@ def SimultaneousGrowth : Prop :=
     ∑ j, Fintype.card (I j) ^ 2 ≤ P →
     ∃ i : ℕ, i ≤ P ∧ ∀ j, Good (b j) (N j) L (s0 + 3 * (i : ℝ) * Real.log L)
 
-def hHost : Prop :=
+def ZeroCountBound : Prop :=
   ∀ (μ : ℕ) (κ ρ : ℝ) (f : ℂ → ℂ) (ζ : ℂ), 0 < ρ → IsTaylorDominated μ κ ρ f ζ →
     {z | z ∈ ball ζ (doubleLowerThreshold μ κ * ρ) ∧ f z = 0}.encard ≤ μ
 
-def hFamily7 : Prop :=
+def ZeroFreeDoubling : Prop :=
   ∀ (μ : ℕ) (κ ρ : ℝ) (f : ℂ → ℂ) (t : ℂ) (s : ℝ), 0 < ρ → IsTaylorDominated μ κ ρ f t → 0 < s →
     s ≤ doubleLowerThreshold μ κ * ρ → (∀ z ∈ ball t s, f z ≠ 0) →
     ∀ z ∈ ball t (sig μ * s), ‖f z‖ ≤ 2 * ‖f t‖
@@ -93,7 +93,7 @@ def hFamilyBound2 : Prop :=
     (∀ u ∈ U, ∀ u0 ∈ U, ∀ a, ∃ lam : ℂ, ‖lam • c a u - F a u‖ ≤ η * ‖F a u0‖) →
     RestrictsWithDiagonal c r η U ((8 / (r * σ) + 2) ^ 2)
 
-def AnalyticRigidity : Prop :=
+def LocalRestrictionCount : Prop :=
   ∀ (μ : ℕ) (κ : ℝ) (m p : ℕ), ∃ C : ℝ,
     ∀ (ι : Type) [Fintype ι] (J : ι → Type) [∀ a, Fintype (J a)] (c : ∀ a, ℂ → J a → ℂ)
       (zeta7 : ℂ) (ρ r η : ℝ), Fintype.card ι ≤ p → (∀ a, Fintype.card (J a) ≤ m) → 0 < ρ →
@@ -136,14 +136,14 @@ abbrev MainRestrictionBound : Prop := StripRestrictionCount
 
 theorem isTaylorDominated_const_one : IsTaylorDominated 0 1 1 (fun _ => (1 : ℂ)) 0 := by
   refine ⟨le_rfl, differentiableOn_const _, 0, le_rfl, ?_, ?_⟩
-  · simp [complexAdjoint]
+  · simp [taylorCoeff]
   · intro t _
-    simp [complexAdjoint]
+    simp [taylorCoeff]
 
 theorem not_isTaylorDominated_zero (μ : ℕ) (κ ρ : ℝ) (ζ : ℂ) : ¬ IsTaylorDominated μ κ ρ (fun _ => (0 : ℂ)) ζ := by
   rintro ⟨-, -, l, -, hl, -⟩
   apply hl
-  simp [complexAdjoint]
+  simp [taylorCoeff]
 
 theorem isGrowthFunction_unit (b : Unit → ℝ) (N : Unit → ℤ) (L s : ℝ) : Good b N L s :=
   ⟨(), fun l hl => absurd (Subsingleton.elim l ()) hl⟩

@@ -1,7 +1,20 @@
 /- Reading edition
-Introduces masked Taylor coefficients and shows that when one Taylor term dominates the
-others by factor L, the function is approximated by that single monomial term up to
-relative error η.
+P.M11891 · A vector of functions close to a single Taylor term
+
+Let g(u) be a finite vector of functions, with the maximum norm. The predicate P marks the
+components that are Taylor-dominated at ζ with data (μ, κ, ρ). The unmarked ones are assumed to
+vanish at u. Let Tₗ be the vector of l-th Taylor coefficients at ζ, with 0 in the unmarked
+places (`maskedTaylorCoeff`, source lines 15–24), and let d = |u − ζ|.
+
+Suppose the size ‖T_k‖dᵏ is at least L times ‖Tₗ‖dˡ for every other l ≤ μ. Then
+‖g(u) − (u − ζ)ᵏT_k‖ ≤ η‖T_k‖dᵏ (lines 47–126). The error has two parts, each at most half of
+this bound. The other μ terms contribute at most μ/L of the main term, and μ ≤ Lη/2 is a
+hypothesis (lines 60–63 and 105–116). By P.M54433 the remainder of each marked component is at
+most 2κ(d/ρ) times one of the kept terms, and 4κd ≤ ηρ makes this factor at most η/2
+(lines 71–104).
+
+Dividing by (u − ζ)ᵏ and by ‖T_k‖ turns g(u) into a constant vector up to an error η.
+P.M98662 uses this near the points of a finite set of zeros, with L = 2(μ + 1)/η.
 -/
 
 import Mathlib
@@ -19,10 +32,10 @@ noncomputable section
 
 open Classical in
 def maskedTaylorCoeff {K : Type} (g : ℂ → K → ℂ) (P : K → Prop) (l : ℕ) (ζ : ℂ) : K → ℂ :=
-  fun α => if P α then complexAdjoint l (fun z => g z α) ζ else 0
+  fun α => if P α then taylorCoeff l (fun z => g z α) ζ else 0
 
 theorem maskedTaylorCoeff_of_pos {K : Type} (g : ℂ → K → ℂ) (P : K → Prop) (l : ℕ) (ζ : ℂ) (α : K) (h : P α) :
-    maskedTaylorCoeff g P l ζ α = complexAdjoint l (fun z => g z α) ζ := by
+    maskedTaylorCoeff g P l ζ α = taylorCoeff l (fun z => g z α) ζ := by
   simp [maskedTaylorCoeff, h]
 
 theorem maskedTaylorCoeff_of_neg {K : Type} (g : ℂ → K → ℂ) (P : K → Prop) (l : ℕ) (ζ : ℂ) (α : K)
@@ -82,14 +95,14 @@ theorem dominant_term_approx {K : Type} [Fintype K] (g : ℂ → K → ℂ) (P :
     by_cases hP : P α
     · obtain ⟨l, hl, hRemainderBound⟩ := dominated_remainder_estimate μ κ ρ (fun z => g z α) ζ hρ (hAnalytic26 α hP) u hRho5
       have hsum : ∑ j : Fin (μ + 1), (u - ζ) ^ (j : ℕ) * T j α =
-          ∑ j ∈ Finset.range (μ + 1), complexAdjoint j (fun z => g z α) ζ * (u - ζ) ^ j := by
-        rw [← Fin.sum_univ_eq_sum_range (fun j => complexAdjoint j (fun z => g z α) ζ * (u - ζ) ^ j)]
+          ∑ j ∈ Finset.range (μ + 1), taylorCoeff j (fun z => g z α) ζ * (u - ζ) ^ j := by
+        rw [← Fin.sum_univ_eq_sum_range (fun j => taylorCoeff j (fun z => g z α) ζ * (u - ζ) ^ j)]
         refine Finset.sum_congr rfl fun j _ => ?_
         rw [hT]
         simp only
         rw [maskedTaylorCoeff_of_pos g P j ζ α hP, mul_comm]
       rw [hsum]
-      have hCoeffNormLe : ‖complexAdjoint l (fun z => g z α) ζ‖ ≤ ‖T l‖ := by
+      have hCoeffNormLe : ‖taylorCoeff l (fun z => g z α) ζ‖ ≤ ‖T l‖ := by
         rw [hT]
         simp only
         rw [← maskedTaylorCoeff_of_pos g P l ζ α hP]
@@ -97,7 +110,7 @@ theorem dominant_term_approx {K : Type} [Fintype K] (g : ℂ → K → ℂ) (P :
       have hm := hmax ⟨l, Nat.lt_succ_of_le hl⟩
       simp only at hm
       have hFactorNonneg : 0 ≤ 2 * κ * (d / ρ) := by positivity
-      calc _ ≤ 2 * κ * (d / ρ) * (‖complexAdjoint l (fun z => g z α) ζ‖ * d ^ l) := hRemainderBound
+      calc _ ≤ 2 * κ * (d / ρ) * (‖taylorCoeff l (fun z => g z α) ζ‖ * d ^ l) := hRemainderBound
         _ ≤ 2 * κ * (d / ρ) * B := by
             apply mul_le_mul_of_nonneg_left _ hFactorNonneg
             exact (mul_le_mul_of_nonneg_right hCoeffNormLe (by positivity)).trans hm

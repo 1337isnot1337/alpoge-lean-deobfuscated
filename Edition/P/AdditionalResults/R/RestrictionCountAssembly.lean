@@ -17,9 +17,9 @@ set_option maxSynthPendingDepth 3
 
 namespace ModularUnlikelyIntersections.A
 
-theorem disk_restriction_count : DiskRestrictionCount := disk_restriction_of_local uniform_bound_on_compact exists_uniform_descent_bound restricts_mono_prop restricts_iUnion
+theorem disk_restriction_count : DiskRestrictionCount := disk_restriction_of_local uniform_bound_on_compact local_restriction_count restricts_mono_prop restricts_iUnion
 
-theorem strip_restriction_count : StripRestrictionCount := strip_restriction_of_local exists_uniform_descent_bound uniform_dominance_on_strip
+theorem strip_restriction_count : StripRestrictionCount := strip_restriction_of_local local_restriction_count uniform_dominance_on_strip
 
 theorem main_restriction_bound : MainRestrictionBound := strip_restriction_count
 

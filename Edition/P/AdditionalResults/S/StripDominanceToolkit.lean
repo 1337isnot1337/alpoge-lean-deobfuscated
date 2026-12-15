@@ -32,9 +32,9 @@ theorem differentiableOn_polyQCombination {N δ : ℕ} (g : Fin N → ℂ → �
 theorem taylorDominated_of_translate {μ : ℕ} {κ ρ : ℝ} {f : ℂ → ℂ} {ζ : ℂ}
     (h : IsTaylorDominated μ κ ρ (fun v => f (ζ + v)) 0) : IsTaylorDominated μ κ ρ f ζ := by
   obtain ⟨h1, hd, l, hl, ha, hb⟩ := h
-  have hTranslateAtZero : ∀ m, complexAdjoint m (fun v => f (ζ + v)) 0 = complexAdjoint m f ζ := by
+  have hTranslateAtZero : ∀ m, taylorCoeff m (fun v => f (ζ + v)) 0 = taylorCoeff m f ζ := by
     intro m
-    unfold complexAdjoint
+    unfold taylorCoeff
     rw [iteratedDeriv_comp_const_add]
     simp
   refine ⟨h1, ?_, l, hl, by rwa [← hTranslateAtZero], fun t ht => ?_⟩
@@ -47,8 +47,8 @@ theorem taylorDominated_of_translate {μ : ℕ} {κ ρ : ℝ} {f : ℂ → ℂ} 
 
 theorem taylorCoeff_add2 {f g : ℂ → ℂ} {s : Set ℂ} (hs : IsOpen s) {ζ : ℂ} (hζ : ζ ∈ s)
     (hf : DifferentiableOn ℂ f s) (hg : DifferentiableOn ℂ g s) (l : ℕ) :
-    complexAdjoint l (fun v => f v + g v) ζ = complexAdjoint l f ζ + complexAdjoint l g ζ := by
-  unfold complexAdjoint
+    taylorCoeff l (fun v => f v + g v) ζ = taylorCoeff l f ζ + taylorCoeff l g ζ := by
+  unfold taylorCoeff
   rw [iteratedDeriv_fun_add ((hf.contDiffOn hs).contDiffAt (hs.mem_nhds hζ))
     ((hg.contDiffOn hs).contDiffAt (hs.mem_nhds hζ)), smul_add]
 
