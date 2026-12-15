@@ -5,16 +5,16 @@ The definitions are used by P.M88458, P.M97943, P.M18693 and P.M12575. Those mod
 two such forms can be compared after one of them is changed by a unit integer matrix.
 
 For a real square matrix P write P[x] = xᵀ P x (quadForm2). A family of integer matrices A a, a
-map adj on its indices and a natural number t are given. P is admissible (source lines 12–16) if
+map adj on its indices and a natural number t are given. P is admissible (source lines 13–17) if
 it is positive definite and
   P[m] ≥ 1                    for every nonzero integer vector m,
   (A a)ᵀ P = P A (adj a)      for every a, so A (adj a) is the adjoint of A a for P,
   P[A a x] ≤ t² P[x]          for every a and every real x.
 
-HasShortBasis ρ P (line 18) asks for an integer matrix of nonzero determinant whose rows have
+HasShortBasis ρ P (line 19) asks for an integer matrix of nonzero determinant whose rows have
 values P[x i] ≤ ρ. The rows are linearly independent. They need not span all integer vectors.
 
-FormLeMul c P Q (line 10) says P[x] ≤ c Q[x] for every real x. It is an inequality in one
+FormLeMul c P Q (line 11) says P[x] ≤ c Q[x] for every real x. It is an inequality in one
 direction only.
 
 shortVectorValueBound t = (t + 2)^(2t) is the value of the short vectors found in P.M88458, and
