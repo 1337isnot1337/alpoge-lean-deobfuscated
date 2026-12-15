@@ -79,13 +79,13 @@ theorem scaled_sixth_pow_add_le_two_pow_mul {E F a N t : ℕ} (hE : 25 + 6 * F �
     _ ≤ 2 ^ (7 * E) * t ^ 6 := Nat.mul_le_mul_right _ (Nat.pow_le_pow_right two_pos (by omega))
 
 theorem height_count_le_five_exponentials (d g : ℕ) : supportCountConstant (FieldCountReductions.recursiveCountingConstant FieldCountReductions.generatorHeightExponent
-    reductionConstant) d g ≤
-    fiveExponentialsConstant2 d g := by
+    generatorCountThreshold) d g ≤
+    fiveLevelFieldCountConstant d g := by
   have hd := degree_bound_add_self_pow_le_two_pow_sq d
   have h₀ : (d ^ 2 + 1) * (g + 1) - 1 + 1 = (d ^ 2 + 1) * (g + 1) :=
     Nat.sub_add_cancel (Nat.mul_pos (d ^ 2).succ_pos g.succ_pos)
   have h₁ : d ^ d ≤ d ^ d * (d ^ 2 + 1) := Nat.le_mul_of_pos_right _ (by positivity)
-  rw [supportCountConstant, FieldCountReductions.recursiveCountingConstant, reductionConstant, fiveExponentialsConstant2, h₀]
+  rw [supportCountConstant, FieldCountReductions.recursiveCountingConstant, generatorCountThreshold, fiveLevelFieldCountConstant, h₀]
   refine (two_pow_mul_three_pow_le_tower _ _).trans (tower_mono 5 ?_)
   rw [Nat.add_assoc]
   refine scaled_sixth_pow_add_le_two_pow_mul (F := 2 * (d + 4) ^ 2) ?_ g.succ_pos (Nat.mul_le_mul ?_ ?_) (by omega)
@@ -100,9 +100,9 @@ theorem height_count_le_five_exponentials (d g : ℕ) : supportCountConstant (Fi
     have h : A * (g + 1) - 1 ≤ A * (g + 1) := Nat.sub_le _ _
     nlinarith [Nat.zero_le (c * g)]
 
-theorem aggregate_le_five_exponentials (d l g : ℕ) : localPowerCountConstant fiveExponentialsConstant2 d l g ≤
-    fiveExponentialsConstant2 ((d + 1) * l) g := by
-  have mono : ∀ j ∈ Finset.range (l + 1), fiveExponentialsConstant2 (d * j) g ≤ fiveExponentialsConstant2 (d * l) g :=
+theorem aggregate_le_five_exponentials (d l g : ℕ) : powerClassCountConstant fiveLevelFieldCountConstant d l g ≤
+    fiveLevelFieldCountConstant ((d + 1) * l) g := by
+  have mono : ∀ j ∈ Finset.range (l + 1), fiveLevelFieldCountConstant (d * j) g ≤ fiveLevelFieldCountConstant (d * l) g :=
       fun j hj => by
     have hj := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
     exact tower_mono 5 (by gcongr)
@@ -122,11 +122,11 @@ theorem aggregate_le_five_exponentials (d l g : ℕ) : localPowerCountConstant f
     have h₃ : t ≤ u * t := Nat.le_mul_of_pos_left t h₀
     rw [show (u + t) ^ 2 = u ^ 2 + 2 * (u * t) + t ^ 2 by ring, show 2 * 2 = 4 from rfl] at h'
     omega
-  calc localPowerCountConstant fiveExponentialsConstant2 d l g ≤ l ^ l * l * ((l + 1) * fiveExponentialsConstant2 (d * l) g) :=
+  calc powerClassCountConstant fiveLevelFieldCountConstant d l g ≤ l ^ l * l * ((l + 1) * fiveLevelFieldCountConstant (d * l) g) :=
         Nat.mul_le_mul_left _ ((Finset.sum_le_card_nsmul _ _ _ mono).trans (by simp))
-    _ ≤ 2 ^ (l * (l + 2)) * fiveExponentialsConstant2 (d * l) g := by
+    _ ≤ 2 ^ (l * (l + 2)) * fiveLevelFieldCountConstant (d * l) g := by
       rw [← Nat.mul_assoc]; exact Nat.mul_le_mul_right _ h₁
-    _ ≤ fiveExponentialsConstant2 ((d + 1) * l) g := by
+    _ ≤ fiveLevelFieldCountConstant ((d + 1) * l) g := by
         refine (two_pow_mul_tower_le_shift 4 _ _).trans
             (tower_mono 5 ((add_le_two_pow_mul (by positivity) _).trans ?_))
         rw [← Nat.mul_assoc, ← pow_add]

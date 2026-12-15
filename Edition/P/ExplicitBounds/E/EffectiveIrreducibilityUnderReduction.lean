@@ -21,10 +21,10 @@ def combinedHeightConstant2 (a N d : ℕ) : ℕ :=
     d * ((2 * N + 1) * (2 * a * N + 1) + derivativeSyzygyColumnCount a N) *
       (degreeConstant2 a N + (2 * N + 1) * (2 * a * N + 1) + derivativeSyzygyColumnCount a N + 3)
 
-private theorem le_constant {a N d : ℕ} (ha : 1 ≤ a) : N ≤ heightScaleFactor a N d := by
+private theorem le_constant {a N d : ℕ} (ha : 1 ≤ a) : N ≤ curveSelectionDegreeBound a N d := by
   have : N ≤ a ^ 2 * N ^ 4 :=
     (Nat.le_self_pow (by norm_num) N).trans (Nat.le_mul_of_pos_left _ (by positivity))
-  unfold heightScaleFactor relationWeightCutoff
+  unfold curveSelectionDegreeBound relationWeightCutoff
   nlinarith
 
 private theorem log_bound_le_cast (d m n C : ℕ) (Λ : ℝ) (hΛ : 0 ≤ Λ) :
@@ -42,13 +42,13 @@ theorem exists_irreducibility_exception :
     ∀ (a N d : ℕ) (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
     ∀ (poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (cofactor : MvPolynomial (Fin 2) (𝓞 F))
       (Λ : ℝ), 0 ≤ Λ →
-      RingAdmissible a N poly4 → Data2 a N (mapToField poly4) (α₁ : F) (β₁ : F) (cofactor.map (algebraMap
+      WeightedMonicFormOverRing a N poly4 → Data2 a N (mapToField poly4) (α₁ : F) (β₁ : F) (cofactor.map (algebraMap
           (𝓞 F) F)) →
       MvPolynomial.eval ![0, 1] (upper_companion (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 →
       (∀ i m, Real.log (max 1 (house (((poly4.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) →
       ∃ E : ℤ, E ≠ 0 ∧ ArithmeticCore.integerLogHeight E ≤ combinedHeightConstant2 a N d * (1 + Λ) ∧
         ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)), ¬ (p : ℤ) ∣ E →
-            heightScaleFactor a N d < p →
+            curveSelectionDegreeBound a N d < p →
           Irreducible (reduceModP σ poly4) := by
   intro a N d F _ _ hd poly4 α₁ β₁ cofactor Λ hΛ hPoly5 hData5 _ hCoeffHeight6
   have hN1 : 1 ≤ N := by have := hData5.N2; omega
@@ -112,7 +112,7 @@ theorem exists_curve_data_reduction_exception :
     ∀ (a N d : ℕ) (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
     ∀ (poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (cofactor : MvPolynomial (Fin 2) (𝓞 F))
       (Λ : ℝ), 0 ≤ Λ →
-      RingAdmissible a N poly4 → Data2 a N (mapToField poly4) (α₁ : F) (β₁ : F) (cofactor.map (algebraMap
+      WeightedMonicFormOverRing a N poly4 → Data2 a N (mapToField poly4) (α₁ : F) (β₁ : F) (cofactor.map (algebraMap
           (𝓞 F) F)) →
       MvPolynomial.eval ![0, 1] (upper_companion (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 →
       (∀ i m, Real.log (max 1 (house (((poly4.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) →
@@ -122,7 +122,7 @@ theorem exists_curve_data_reduction_exception :
       ∃ E : ℤ, E ≠ 0 ∧ ArithmeticCore.integerLogHeight E ≤ (sumConstants (curveHeightBound heightConstant3) combinedHeightConstant2) a N d * (1 +
           Λ) ∧
         ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)), ¬ (p : ℤ) ∣ E →
-            heightScaleFactor a N d < p →
+            curveSelectionDegreeBound a N d < p →
           ReducedCurveData a N (reduceModP σ poly4) (wittReduction (σ α₁)) (wittReduction (σ β₁)) (cofactor.map
               (wittReduction.comp σ)) := by
   intro a N d F _ _ hd poly4 α₁ β₁ cofactor Λ hΛ hPoly5 hData5 hDataAux hCoeffHeight6 hAlphaAux hBetaStep hLamStep

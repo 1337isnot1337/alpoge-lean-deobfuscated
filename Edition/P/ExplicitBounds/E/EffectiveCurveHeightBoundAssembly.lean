@@ -19,7 +19,7 @@ noncomputable section
 namespace ArithBounds.EffectiveMordell2
 open ArithmeticCore ArithmeticCore.EffectiveMordell2
 open _root_.NumberField Polynomial D E
-open ControlledApproximation (CurvePointHeightBound)
+open ControlledApproximation (WeightedParameterHeightBound)
 
 section
 variable {F : Type} [Field F] [NumberField F]
@@ -85,13 +85,13 @@ def primeSelectionAuxiliaryBound (a N d : ℕ) : ℕ := combinedScale (10 * d) 1
     (WeightedHomogenization.sizeBound (instanceSize a N d))
 
 theorem number_field_prime_selection_bound (a N d : ℕ) (hd : 1 ≤ d) : NumberFieldPrimeSelectionBound d (Fin 5) (Fin 2) 2 1
-    (Curves2.heightScaleFactor a N d)
+    (Curves2.curveSelectionDegreeBound a N d)
     (max (max (primeSelectionGrowthBound a N d) (primeSelectionAuxiliaryBound a N d))
         ((10 ^ 4 * instanceSize a N d ^ 8 * (primeSelectionAuxiliaryBound a N d + 1)) ^ 2))
     ((primeSelectionAuxiliaryBound a N d + 1 + 1) * instanceSize a N d) := by
   have h5 := five_le_selection_size a N d
   have hBoundAux := five_mul_degree_le_selection_size a N d
-  have hCurvesLe : Curves2.heightScaleFactor a N d ≤ instanceSize a N d :=
+  have hCurvesLe : Curves2.curveSelectionDegreeBound a N d ≤ instanceSize a N d :=
       le_trans (Nat.le_self_pow (by norm_num) _)
       (IntegralCoordinateTransfer.code_size_satisfies_reduction.1 _)
   have hLeSelfPow : instanceSize a N d ≤ instanceSize a N d ^ 8 := Nat.le_self_pow (by norm_num) _
@@ -112,12 +112,12 @@ theorem number_field_prime_selection_bound (a N d : ℕ) (hd : 1 ≤ d) : Number
     (by rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]; omega)
     (by rw [Fintype.card_unit]; omega) (by norm_num) (by omega) (by omega) hQ
   exact IntegralCoordinateTransfer.code_size_satisfies_reduction.2 d (Fin 5) (Fin 2) 2 1
-      (Curves2.heightScaleFactor a N d) _ _ (by rw [Fintype.card_fin]; omega)
+      (Curves2.curveSelectionDegreeBound a N d) _ _ (by rw [Fintype.card_fin]; omega)
     (by rw [Fintype.card_fin]; omega) (by omega) (by norm_num) (by omega) (by omega) hC
 
 theorem bound_of_number_field_prime_selection {a N d J₀ Q : ℕ} (hO :
-    NumberFieldPrimeSelectionBound d (Fin 5) (Fin 2) 2 1 (Curves2.heightScaleFactor a N d) J₀ Q) :
-    CurvePointHeightBound a N d (curveHeightMultiplier a N d * (Q + 1) : ℕ) J₀ := by
+    NumberFieldPrimeSelectionBound d (Fin 5) (Fin 2) 2 1 (Curves2.curveSelectionDegreeBound a N d) J₀ Q) :
+    WeightedParameterHeightBound a N d (curveHeightMultiplier a N d * (Q + 1) : ℕ) J₀ := by
   intro F _ _ hd G α β lam hD s t hst
   have hX := zero_le_one.trans (one_le_curve_data_height G α β lam)
   change StatementData.ht t ≤ ((curveHeightMultiplier a N d * (Q + 1) : ℕ) : ℝ) * Curves2.dataHeight G α β lam +
@@ -129,23 +129,23 @@ theorem bound_of_number_field_prime_selection {a N d J₀ Q : ℕ} (hO :
   have hJLeHt : (J₀ : ℝ) ≤ StatementData.ht t := by linarith
   have hc : ((curveHeightMultiplier a N d * (Q + 1) : ℕ) : ℝ) * Curves2.dataHeight G α β lam < StatementData.ht t := by
     linarith [Nat.cast_nonneg (α := ℝ) J₀]
-  obtain ⟨J, hParamIndex, m0, z, tauExt, M, hJLe, hJQ, hTauNonneg, hz, hρ, hnx, hγ, hMBound, hMk, hp⟩ :=
-    packaged_curve_bound_holds a N d J₀ Q F hd G α β lam hD s t hst hc hJLeHt
-  obtain ⟨p, hpp, σ, hpM, hkp, -, hv⟩ := hO F hd J z (Curves2.curveRelations hParamIndex m0) (fun _ => 0)
+  obtain ⟨J, integralModel, m0, z, weightScale, M, hSelectionThresholdLeJ, hDiscriminantTermLeJ, hTauNonneg, hz, hρ, hnx, hγ, hExcludedIntegerNe, hMk, hp⟩ :=
+    large_height_auxiliary_construction a N d J₀ Q F hd G α β lam hD s t hst hc hJLeHt
+  obtain ⟨p, hpp, σ, hPrimeAvoidsExcluded, hkp, -, hUniversalVanishing⟩ := hO F hd J z (Curves2.curveRelations integralModel m0) (fun _ => 0)
       (fun _ => Curves2.witnessWeightBound a N + 1)
-    (fun l => tauExt * Curves2.fiveVariableWeights a l) (fun _ => d * Curves2.witnessWeightBound a N * tauExt) M hJLe
-        hJQ hz hρ
+    (fun l => weightScale * Curves2.fiveVariableWeights a l) (fun _ => d * Curves2.witnessWeightBound a N * weightScale) M hSelectionThresholdLeJ
+        hDiscriminantTermLeJ hz hρ
     (fun j _ => ⟨le_trans (base_size_add_one_le_size a N) (size_le_selection_size a N d), hnx,
       mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) hTauNonneg, hγ⟩)
-    hMBound hMk
+    hExcludedIntegerNe hMk
   have hk : Curves2.relationWeightCutoff a N < p := lt_of_le_of_lt (size_le_selection_size a N d) hkp
-  obtain ⟨gExp, hG3, hPowNeZero⟩ := Curves2.combine_witt_witnesses a N d
-      (Curves2.heightScaleFactor a N d) p σ hParamIndex m0 z tauExt hTauNonneg (two_mul_degree_mul_size_le_selection_size a N d) fun i => by
-    obtain ⟨α', β', alpha, hFBound, hDAux, hDistBound, hxz, hx, hm, hEval⟩ := hp p (σ i) hpM hkp
-    exact Curves2.auxiliary_bound a N p hk (hParamIndex.map (MvPolynomial.map (σ i))) (σ i m0)
-        (fun l => σ i (z l)) α' β' alpha hFBound hDAux hDistBound hxz
-      hx hm hEval
-  exact hPowNeZero (hv gExp hG3)
+  obtain ⟨productWitness, hProductInNull, hProductEvaluationNe⟩ := Curves2.combine_witt_witnesses a N d
+      (Curves2.curveSelectionDegreeBound a N d) p σ integralModel m0 z weightScale hTauNonneg (two_mul_degree_mul_size_le_selection_size a N d) fun i => by
+    obtain ⟨α', β', reducedLambda, hWittRingAdmissible, hReducedCurveData, hDerivativeNormAtInfinityNe, hxz, hx, hm, hLiftedRelationsVanish⟩ := hp p (σ i) hPrimeAvoidsExcluded hkp
+    exact Curves2.auxiliary_bound a N p hk (integralModel.map (MvPolynomial.map (σ i))) (σ i m0)
+        (fun l => σ i (z l)) α' β' reducedLambda hWittRingAdmissible hReducedCurveData hDerivativeNormAtInfinityNe hxz
+      hx hm hLiftedRelationsVanish
+  exact hProductEvaluationNe (hUniversalVanishing productWitness hProductInNull)
 
 theorem imported_below_auxiliary_growth_bounds {X d k : ℕ} (hd : 1 ≤ d) (hX : 30 * d ≤ X) (hk : TowerBelow X 288 (2 * k + 2)) :
     TowerBelow X (3100000000000000 * d) (PrimeBounds.explicitGrowth 2 (amplifiedRuleSystemSize (10 * d) 1 2 k)) ∧
@@ -211,9 +211,9 @@ theorem transfer {X Y B H L S T h : ℝ} {e e' f f' k : ℕ} (hX : 2 ≤ X) (hH 
   linarith
 
 theorem source_superelliptic : sourceSuperelliptic := by
-  rintro N m d ⟨hN, a, ha, hm⟩ F _ _ hd f hf hfBound s t hst
-  obtain ⟨G, α, β, lam, hD, hS, hCoeffBound15⟩ := superelliptic_packaging_holds N m a F hN ha hm f hf hfBound
-  have hT := base_supplement_statement a N d F hd G α β lam hD s t (hCoeffBound15 s t hst)
+  rintro N m d ⟨hN, a, ha, hm⟩ F _ _ hd f hf hPolynomialDegreeEq s t hst
+  obtain ⟨G, α, β, lam, hD, hS, hSolutionTransfer⟩ := superelliptic_packaging_holds N m a F hN ha hm f hf hPolynomialDegreeEq
+  have hT := base_supplement_statement a N d F hd G α β lam hD s t (hSolutionTransfer s t hst)
   have hOneLeD4 : 1 ≤ d := hd ▸ Module.finrank_pos
   have haN : a * N ≤ m + 1 := by rcases hm with h | h <;> omega
   have hbase : (15 * a * N * d : ℝ) ≤ 15 * (m + 1) * d := by
@@ -239,7 +239,7 @@ theorem source_superelliptic : sourceSuperelliptic := by
 
 theorem source_smooth_plane : sourceSmoothPlane := by
   intro N d hN F _ _ hd G hG P hP0 i j hi
-  obtain ⟨G', α, β, lam, hD, hS, hCoeffBound15⟩ := smooth_plane_reduction N F hN G hG
+  obtain ⟨G', α, β, lam, hD, hS, hSolutionTransfer⟩ := smooth_plane_reduction N F hN G hG
   have hT := base_supplement_statement 1 N d F hd G' α β lam hD
   simp only [Nat.cast_one, mul_one] at hT
   have hOneLeD4 : 1 ≤ d := hd ▸ Module.finrank_pos
@@ -262,7 +262,7 @@ theorem source_smooth_plane : sourceSmoothPlane := by
     rw [div_pow] at h2
     push_cast
     linarith
-  rcases hCoeffBound15 P (fun h => hi (by simp [h])) hP0 i j hi with h | ⟨s, t, hst, h⟩
+  rcases hSolutionTransfer P (fun h => hi (by simp [h])) hP0 i j hi with h | ⟨s, t, hst, h⟩
   · exact (h.trans (mul_le_mul (hc.trans (pow_le_pow_right₀ (by linarith) (by omega))) (by linarith)
         (by linarith)
       (by positivity))).trans (le_add_of_nonneg_right (by positivity))

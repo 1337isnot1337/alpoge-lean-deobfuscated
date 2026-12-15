@@ -69,7 +69,7 @@ theorem _root_.ArithmeticCore.canTransfer.eventually_log_budget_le (n : ℕ) {C�
     _ ≤ s.t ^ 3 := by rw [← sq]; exact pow_le_pow_right₀ h1 (by norm_num)
 theorem _root_.ArithmeticCore.canTransfer.eventually_log_prime_power_le (n C₀ : ℕ)
     [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J, Real.log (((p.1 : ℕ) ^ n : ℕ)) ≤ s.J := by
-  filter_upwards [ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda (n * (C₀ + 1)) 1 (ArithmeticCore.canTransfer.n_mul_succ_le_T n C₀) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
+  filter_upwards [ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda (n * (C₀ + 1)) 1 (ArithmeticCore.canTransfer.n_mul_c_add_one_le_t n C₀) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_scale_pos] with s hl ⟨ht, _, hIndexJ⟩ p
   have hTwoLeJ : 2 ≤ s.J := by linarith
   have : Real.log (p.1 : ℕ) ≤ (C₀ + 1) * s.t :=

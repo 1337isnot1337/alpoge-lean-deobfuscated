@@ -38,7 +38,7 @@ theorem tower_sq_le_tower_succ (h x : ℕ) : expTower (h + 2) x ^ 2 ≤ expTower
   rw [← pow_succ]
   exact Nat.pow_le_pow_right two_pos (tower_add_one_le_tower_succ h x)
 
-theorem conductor_parameter_le_tower (g : ℕ) : shiftedCubicConstant (fun g => expTower 6 (7 * (g + 4) ^ 4)) g ≤
+theorem ramification_count_factor_le_tower (g : ℕ) : shiftedCubicConstant (fun g => expTower 6 (7 * (g + 4) ^ 4)) g ≤
     expTower 6 ((g + 2) ^ 27) := by
   show expTower 6 (7 * ((g + 1) ^ 3 + 4) ^ 4) ≤ expTower 6 ((g + 2) ^ 27)
   refine tower_mono5 ?_
@@ -87,7 +87,7 @@ theorem torsion_bound_le_tower (g : ℕ) :
 
 theorem all_counts_of_core_and_bounds {G G' : ℕ → ℕ} (hf : ∀ g, shiftedCubicConstant G g ≤ G' g)
     (ht : ∀ g, scaledQuadraticConstant (shiftedCubicConstant G) g ≤ G' g) (core : DiscriminantSupportCountBound G) :
-        CountingFieldsBounds2.AllCountsWith2 G' := by
+        CountingFieldsBounds2.UniformFieldAndTorsionBounds G' := by
   obtain ⟨h₁, h₂, h₃, h₄, h₅⟩ := CountingFieldsBounds2.UniformCountConsequences.counting_bounds_of_core core
   exact ⟨fun g d hd m hm => CountingFieldsBounds2.UniformCountConsequences.at_most_mono (h₁ g d hd m hm) subset_rfl
     (CountingFieldsBounds2.scaled_rpow_le (hf g) (Nat.cast_nonneg m) _), fun g d hd D hD =>
@@ -105,7 +105,7 @@ end ArithBounds.CountingFieldsBounds2.TowerConstants2.AllTowerCountsReduction
 namespace ArithBounds.CountingFieldsBounds2.TowerConstants2
 
 theorem all_counts_of_core_tower_bound : AllTowerCountsReduction :=
-  AllTowerCountsReduction.all_counts_of_core_and_bounds AllTowerCountsReduction.conductor_parameter_le_tower
+  AllTowerCountsReduction.all_counts_of_core_and_bounds AllTowerCountsReduction.ramification_count_factor_le_tower
       AllTowerCountsReduction.torsion_bound_le_tower
 
 end ArithBounds.CountingFieldsBounds2.TowerConstants2

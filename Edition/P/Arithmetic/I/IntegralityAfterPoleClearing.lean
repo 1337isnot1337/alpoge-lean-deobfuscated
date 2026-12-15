@@ -58,7 +58,7 @@ private lemma valuation_aeval_eq_one_of_const_ne {Ω : Type} [Field Ω] [Algebra
 variable {K : Type} [Field K] [NumberField K] {δ : ℕ} {Λ : ℝ} (M : ImportedModel K δ Λ) (i : K →+* AlgNumbers) {Ω : Type} [Field Ω]
   [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω) (y : Ω)
 
-theorem ImportedModel.iterated_quotient_is_integral (hPAux2 : finitePlaceAndIntegralityBounds) (hPK : poleClearingOperatorBounds) (hN : poleClearingNumeratorBound) (hg : M.ForGenericSequence i C y)
+theorem ImportedModel.iterated_quotient_is_integral (hPAux2 : finitePlaceAndIntegralityBounds) (hPK : poleClearingOperatorBounds) (hN : IteratedDerivativeNumeratorBound) (hg : M.ForGenericSequence i C y)
     {A : (𝓞 K)[X][X]} {L : ℝ} (hA : Sized2 A (2 * δ ^ 3) L) :
     IsIntegral (Algebra.adjoin AlgNumbers {C.t}) (C.map_filter_compl (value2 ((algebraMap AlgNumbers Ω).comp i) C.t y (.C M.R)) δ (2 * δ ^ 4)
       (value2 ((algebraMap AlgNumbers Ω).comp i) C.t y A / value2 ((algebraMap AlgNumbers Ω).comp i) C.t y (.C M.Δ))) := by

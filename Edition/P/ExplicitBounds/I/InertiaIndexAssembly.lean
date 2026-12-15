@@ -12,7 +12,7 @@ section
 
 noncomputable section
 
-namespace ArithBounds.FieldCounting.DiscriminantTools.inertiaImpliesIndex
+namespace ArithBounds.FieldCounting.DiscriminantTools.IndexPowerDivisibilityFromInertia
 open CountingFields2 NumberField Module IsDedekindDomain IntermediateField
 
 theorem cycleType_permCongr {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
@@ -24,10 +24,10 @@ theorem cycleType_permCongr {α β : Type*} [Fintype α] [DecidableEq α] [Finty
     simp
   rw [h, Equiv.Perm.cycleType_extendDomain]
 
-instance numberFieldNormalClosure (K : Subfields2) :
+instance numberFieldNormalClosure (K : EmbeddedNumberField) :
     NumberField (normalClosure ℚ K.1 (AlgebraicClosure ℚ)) := {}
 
-theorem index_eq_embedding_index (K : Subfields2) (τ : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) :
+theorem index_eq_embedding_index (K : EmbeddedNumberField) (τ : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) :
     index K τ = embeddingIndex K.1 (τ.restrictNormal (normalClosure ℚ K.1 (AlgebraicClosure ℚ))) := by
   classical
   set L := normalClosure ℚ K.1 (AlgebraicClosure ℚ)
@@ -64,24 +64,24 @@ theorem exists_height_one_prime_over_prime (L : Type) [Field L] [NumberField L] 
   rintro rfl
   exact hp.ne_zero (by simpa using hmem)
 
-end ArithBounds.FieldCounting.DiscriminantTools.inertiaImpliesIndex
+end ArithBounds.FieldCounting.DiscriminantTools.IndexPowerDivisibilityFromInertia
 
 namespace ArithBounds.FieldCounting.DiscriminantTools
-open CountingFields2 NumberField IntermediateField inertiaImpliesIndex
+open CountingFields2 NumberField IntermediateField IndexPowerDivisibilityFromInertia
 
-theorem inertia_implies_index_holds : inertiaImpliesIndex := by
-  intro degreeBound le K p hp hpd
+theorem index_power_divisibility_of_inertia : IndexPowerDivisibilityFromInertia := by
+  intro hInertiaWitness le K p hp hpd
   classical
   let L := normalClosure ℚ K.1 (AlgebraicClosure ℚ)
   obtain ⟨w, hw⟩ := exists_height_one_prime_over_prime L hp
   have hEmbeddingNonempty : Nonempty (K.1 →ₐ[ℚ] L) :=
     ⟨(normalClosure.algHomEquiv ℚ K.1 (AlgebraicClosure ℚ)).symm K.1.val⟩
-  obtain ⟨σ, hσ, hSigmaAux⟩ := degreeBound K.1 L w p hEmbeddingNonempty hp hw hpd
+  obtain ⟨σ, hσ, hEmbeddingIndexNeZero⟩ := hInertiaWitness K.1 L w p hEmbeddingNonempty hp hw hpd
   obtain ⟨τ, rfl⟩ := AlgEquiv.restrictNormalHom_surjective (F := ℚ) (K₁ := L)
       (E := AlgebraicClosure ℚ) σ
   refine ⟨τ, ?_, ?_⟩
   · rw [index_eq_embedding_index]
-    exact hSigmaAux
+    exact hEmbeddingIndexNeZero
   · rw [index_eq_embedding_index]
     exact le K.1 L w p _ hp hw hσ
 

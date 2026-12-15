@@ -15,7 +15,7 @@ open MvPolynomial
 
 namespace CramerQuotientBound
 
-theorem exists_independent_spanning_family {K V α : Type*} [Field K] [AddCommGroup V] [Module K V]
+theorem exists_linear_independent_subfamily_span_eq2 {K V α : Type*} [Field K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] (u : α → V) :
     ∃ (r : ℕ) (f : Fin r → α), LinearIndependent K (u ∘ f) ∧
       Submodule.span K (Set.range (u ∘ f)) = Submodule.span K (Set.range u) := by
@@ -33,12 +33,12 @@ theorem exists_independent_spanning_family {K V α : Type*} [Field K] [AddCommGr
       rw [hcomp, Set.range_comp, eqv.range_eq_univ, Set.image_univ, Subtype.range_coe]
     rw [hrange, hSpan]
 
-theorem exists_nonzero_maximal_minor {K μ ι : Type*} [Field K] [Fintype ι] (A : μ → ι → K) :
+theorem exists_nonsingular_minor_spanning_rows2 {K μ ι : Type*} [Field K] [Fintype ι] (A : μ → ι → K) :
     ∃ (r : ℕ) (f : Fin r → μ) (e : Fin r → ι), (Matrix.of fun k k' => A (f k) (e k')).det ≠ 0 ∧
       ∀ m, A m ∈ Submodule.span K (Set.range (A ∘ f)) := by
-  obtain ⟨r, f, hli, hSpan⟩ := exists_independent_spanning_family (K := K) A
+  obtain ⟨r, f, hli, hSpan⟩ := exists_linear_independent_subfamily_span_eq2 (K := K) A
   let B : Matrix (Fin r) ι K := Matrix.of (A ∘ f)
-  obtain ⟨r', e, hColEmbedding, hColProperty⟩ := exists_independent_spanning_family (K := K) B.col
+  obtain ⟨r', e, hColEmbedding, hColProperty⟩ := exists_linear_independent_subfamily_span_eq2 (K := K) B.col
   have hr : r' = r := by
     have h1 := finrank_span_eq_card hColEmbedding
     rw [hColProperty, ← Matrix.rank_eq_finrank_span_cols, Matrix.rank_eq_finrank_span_row] at h1
@@ -53,7 +53,7 @@ theorem exists_nonzero_maximal_minor {K μ ι : Type*} [Field K] [Fintype ι] (A
   · rw [hSpan]
     exact Submodule.subset_span ⟨m, rfl⟩
 
-theorem wronskian_mem_degree_one {K n : Type*} [Field K] [CharZero K] [Fintype n] [DecidableEq n] (L : IntermediateField ℚ K)
+theorem det_mem_intermediate_field2 {K n : Type*} [Field K] [CharZero K] [Fintype n] [DecidableEq n] (L : IntermediateField ℚ K)
     (N : Matrix n n K) (h : ∀ i j, N i j ∈ L) : N.det ∈ L := by
   let N' : Matrix n n L := fun i j => ⟨N i j, h i j⟩
   have hN : N = L.val.mapMatrix N' := by

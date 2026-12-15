@@ -1,0 +1,501 @@
+/- Reading edition
+Clears denominators of field generators and bounds determinants of embedded integral bases
+built from short products to control the field discriminant.
+-/
+
+module
+public import P.Roth.C.CubicDegreeConstant
+
+@[expose] public section
+
+noncomputable section
+namespace ArithmeticCore.Roth2.Subspace2
+open NumberField Module
+
+variable {F : Type} [Field F] [NumberField F]
+
+private theorem norm_det_le_factorial_mul_pow2 {ι : Type} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℂ)
+    {x : ℝ} (hx : ∀ i j, ‖A i j‖ ≤ x) :
+    ‖A.det‖ ≤ (Fintype.card ι).factorial * x ^ Fintype.card ι := by
+  have h0 : ∀ σ : Equiv.Perm ι,
+      ‖(Equiv.Perm.sign σ • ∏ i, A (σ i) i : ℂ)‖ ≤ x ^ Fintype.card ι := by
+    intro σ
+    have hs : ‖(Equiv.Perm.sign σ • ∏ i, A (σ i) i : ℂ)‖ = ∏ i, ‖A (σ i) i‖ := by
+      rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;>
+        simp [h, Units.smul_def, norm_prod]
+    rw [hs, ← Finset.card_univ, ← Finset.prod_const]
+    exact Finset.prod_le_prod₀ (fun i _ => norm_nonneg _) (fun i _ => hx _ _)
+  calc ‖A.det‖ = ‖∑ σ : Equiv.Perm ι, Equiv.Perm.sign σ • ∏ i, A (σ i) i‖ := by
+        rw [Matrix.det_apply]
+    _ ≤ ∑ σ : Equiv.Perm ι, ‖(Equiv.Perm.sign σ • ∏ i, A (σ i) i : ℂ)‖ := norm_sum_le _ _
+    _ ≤ ∑ _σ : Equiv.Perm ι, x ^ Fintype.card ι := Finset.sum_le_sum fun σ _ => h0 σ
+    _ = (Fintype.card ι).factorial * x ^ Fintype.card ι := by
+        simp [Fintype.card_perm]
+
+private theorem abs_discr_le_integral_basis_discr2 {ι : Type} [Fintype ι] [DecidableEq ι]
+    (b : Basis ι ℚ F) (hb : ∀ i, IsIntegral ℤ (b i)) :
+    |(discr F : ℚ)| ≤ |Algebra.discr ℚ b| := by
+  let e := (integralBasis F).indexEquiv b
+  let importedConstantZero := (integralBasis F).reindex e
+  let Q : Matrix ι ι ℤ := fun i j =>
+    (RingOfIntegers.basis F).repr (⟨b j, hb j⟩ : 𝓞 F) (e.symm i)
+  have hP : importedConstantZero.toMatrix b = Q.map (algebraMap ℤ ℚ) := by
+    ext i j
+    rw [Basis.toMatrix_apply, Basis.repr_reindex_apply, Matrix.map_apply]
+    exact integralBasis_repr_apply (K := F) ⟨b j, hb j⟩ (e.symm i)
+  have h1 := Algebra.discr_of_matrix_vecMul (A := ℚ) (⇑importedConstantZero) (importedConstantZero.toMatrix b)
+  rw [importedConstantZero.toMatrix_map_vecMul b] at h1
+  have h2 : Algebra.discr ℚ importedConstantZero = (discr F : ℚ) := by
+    rw [coe_discr, Basis.coe_reindex, Algebra.discr_reindex]
+  have hDetAux4 : (importedConstantZero.toMatrix b).det = (Q.det : ℚ) := by
+    rw [hP, ← RingHom.mapMatrix_apply, ← RingHom.map_det]
+    rfl
+  have hQ : Q.det ≠ 0 := by
+    intro h0
+    apply Algebra.discr_not_zero_of_basis ℚ b
+    rw [h1, h2, hDetAux4, h0]
+    simp
+  rw [h1, h2, hDetAux4]
+  have hk : (1 : ℚ) ≤ (Q.det : ℚ) ^ 2 := by
+    have h3 : (1 : ℚ) ≤ |(Q.det : ℚ)| := by exact_mod_cast Int.one_le_abs hQ
+    nlinarith [sq_abs (Q.det : ℚ), abs_nonneg (Q.det : ℚ)]
+  rw [abs_mul, abs_of_nonneg (sq_nonneg (Q.det : ℚ))]
+  exact le_mul_of_one_le_left (abs_nonneg _) hk
+
+private theorem basis_discr_le_sq_embedding_bound {ι : Type} [Fintype ι] [DecidableEq ι] (b : Basis ι ℚ F)
+    {x : ℝ} (hx : ∀ (τ : F →ₐ[ℚ] ℂ) i, ‖τ (b i)‖ ≤ x) :
+    |((Algebra.discr ℚ b : ℚ) : ℝ)| ≤ ((Fintype.card ι).factorial * x ^ Fintype.card ι) ^ 2 := by
+  have hcard : Fintype.card ι = Fintype.card (F →ₐ[ℚ] ℂ) := by
+    rw [AlgHom.card, Module.finrank_eq_card_basis b]
+  let e : ι ≃ (F →ₐ[ℚ] ℂ) := Fintype.equivOfCardEq hcard
+  have h := Algebra.discr_eq_det_embeddingsMatrixReindex_pow_two ℚ ℂ b e
+  have hn : ‖algebraMap ℚ ℂ (Algebra.discr ℚ b)‖ = |((Algebra.discr ℚ b : ℚ) : ℝ)| := by
+    rw [eq_ratCast, Complex.norm_ratCast]
+  rw [← hn, h, norm_pow]
+  gcongr
+  exact norm_det_le_factorial_mul_pow2 _ fun i j => by
+    simpa [Algebra.embeddingsMatrixReindex, Algebra.embeddingsMatrix] using hx (e j) i
+
+private def primeNorm (v : FinitePlace F) : ℕ := Ideal.absNorm v.maximalIdeal.asIdeal
+
+private theorem one_lt_prime_norm2 (v : FinitePlace F) : 1 < primeNorm v :=
+  NumberField.HeightOneSpectrum.one_lt_absNorm (v := v.maximalIdeal)
+
+private theorem one_lt_prime_norm_real (v : FinitePlace F) : 1 < (primeNorm v : ℝ) := by
+  exact_mod_cast one_lt_prime_norm2 v
+
+private theorem finitePlace_eq_absNorm_pow_neg_order (v : FinitePlace F) {x : F} (hx : x ≠ 0) :
+    ∃ k : ℤ, v x = (primeNorm v : ℝ) ^ k := by
+  rw [← FinitePlace.norm_embedding_eq, FinitePlace.norm_embedding',
+    WithZeroMulInt.toNNReal_neg_apply _ ((Valuation.ne_zero_iff _).mpr hx)]
+  have key : ∀ z : ℤ, (((Ideal.absNorm v.maximalIdeal.asIdeal : NNReal) ^ z : NNReal) : ℝ) =
+      (primeNorm v : ℝ) ^ z := fun z => by
+    rw [NNReal.coe_zpow, NNReal.coe_natCast]
+    rfl
+  exact ⟨_, key _⟩
+
+private theorem finitePlace_natCast_le_one (v : FinitePlace F) (m : ℕ) : v (m : F) ≤ 1 := by
+  rw [← FinitePlace.norm_embedding_eq, FinitePlace.norm_embedding]
+  exact NumberField.HeightOneSpectrum.adicAbv_natCast_le_one (K := F) (v := v.maximalIdeal) m
+
+private theorem finite_place_prime_norm_le_inv (v : FinitePlace F) :
+    v (primeNorm v : F) ≤ (primeNorm v : ℝ)⁻¹ := by
+  have hmem : ((primeNorm v : ℕ) : 𝓞 F) ∈ v.maximalIdeal.asIdeal := Ideal.absNorm_mem _
+  have hlt : v (primeNorm v : F) < 1 := by
+    have := (FinitePlace.norm_lt_one_iff_mem (K := F) (v := v.maximalIdeal) _).mpr hmem
+    rw [FinitePlace.norm_embedding_eq, map_natCast] at this
+    exact this
+  have hq := one_lt_prime_norm_real v
+  have hNonzero : (primeNorm v : F) ≠ 0 := Nat.cast_ne_zero.mpr (by have := one_lt_prime_norm2 v; omega)
+  obtain ⟨k, hk⟩ := finitePlace_eq_absNorm_pow_neg_order v hNonzero
+  rw [hk] at hlt ⊢
+  have hk' : k < 0 := by
+    by_contra h
+    have := one_le_zpow₀ hq.le (not_lt.mp h)
+    linarith
+  calc (primeNorm v : ℝ) ^ k ≤ (primeNorm v : ℝ) ^ (-1 : ℤ) := zpow_le_zpow_right₀ hq.le (by omega)
+    _ = _ := zpow_neg_one _
+
+private theorem integral_of_finite_places_le_one {y : F} (hy : ∀ v : FinitePlace F, v y ≤ 1) :
+    IsIntegral ℤ y := by
+  obtain ⟨z, rfl⟩ := IsDedekindDomain.HeightOneSpectrum.mem_integers_of_valuation_le_one
+    (R := 𝓞 F) (K := F) y fun v => by
+      have h := hy (FinitePlace.mk v)
+      rw [FinitePlace.mk_apply, FinitePlace.norm_embedding'] at h
+      exact (WithZeroMulInt.toNNReal_le_one_iff
+        (NumberField.HeightOneSpectrum.one_lt_absNorm_nnreal (v := v))).mp (by exact_mod_cast h)
+  exact RingOfIntegers.isIntegral_coe z
+
+private theorem one_le_finite_norm_cons_one (v : FinitePlace F) {n : ℕ} (α : Fin n → F) :
+    1 ≤ finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → F) := by
+  have := le_ciSup (Set.finite_range fun i => v ((Fin.cons 1 α : Fin (n + 1) → F) i)).bddAbove 0
+  simpa [finiteNorm2] using this
+
+private theorem finite_place_coord_le_norm (v : FinitePlace F) {n : ℕ} (α : Fin n → F) (i : Fin n) :
+    v (α i) ≤ finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → F) := by
+  have := le_ciSup (Set.finite_range fun i => v ((Fin.cons 1 α : Fin (n + 1) → F) i)).bddAbove
+    i.succ
+  simpa [finiteNorm2] using this
+
+private theorem exists_prime_norm_pow_ge (v : FinitePlace F) (y : ℝ) :
+    ∃ e : ℕ, y ≤ (primeNorm v : ℝ) ^ e :=
+  (pow_unbounded_of_one_lt y (one_lt_prime_norm_real v)).imp fun _ h => h.le
+
+private def denominatorExponent {n : ℕ} (α : Fin n → F) (v : FinitePlace F) : ℕ := by
+  classical
+  exact Nat.find (exists_prime_norm_pow_ge v (finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → F)))
+
+private theorem finite_norm_le_denominator_pow (v : FinitePlace F) {n : ℕ} (α : Fin n → F) :
+    finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → F) ≤ (primeNorm v : ℝ) ^ denominatorExponent α v := by
+  unfold denominatorExponent
+  exact Nat.find_spec (exists_prime_norm_pow_ge v _)
+
+private theorem pow_lt_norm_of_lt_denominator_exp (v : FinitePlace F) {n : ℕ} (α : Fin n → F) {k : ℕ}
+    (hk : k < denominatorExponent α v) : (primeNorm v : ℝ) ^ k < finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → F) := by
+  unfold denominatorExponent at hk
+  exact not_le.mp (Nat.find_min _ hk)
+
+private theorem denominator_exp_le_of_norm_le_pow (v : FinitePlace F) {n : ℕ} (α : Fin n → F) {k : ℕ}
+    (hk : finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → F) ≤ (primeNorm v : ℝ) ^ k) : denominatorExponent α v ≤ k := by
+  unfold denominatorExponent
+  exact Nat.find_min' _ hk
+
+private theorem denominator_pow_le_finite_norm (v : FinitePlace F) {n : ℕ} (α : Fin n → F) :
+    (primeNorm v : ℝ) ^ denominatorExponent α v ≤ finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → F) := by
+  have hq := one_lt_prime_norm_real v
+  rcases hk : denominatorExponent α v with _ | k
+  · simpa using one_le_finite_norm_cons_one v α
+  · have hMin2 := pow_lt_norm_of_lt_denominator_exp v α (k := k) (by omega)
+    obtain ⟨j, hj⟩ :=
+      exists_eq_ciSup_of_finite (f := fun i => v ((Fin.cons 1 α : Fin (n + 1) → F) i))
+    have hj' : finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → F) = v ((Fin.cons 1 α : Fin (n + 1) → F) j) :=
+      hj.symm
+    rw [hj'] at hMin2 ⊢
+    have hpos : (Fin.cons 1 α : Fin (n + 1) → F) j ≠ 0 := by
+      intro h0
+      rw [h0, map_zero] at hMin2
+      linarith [pow_pos (by linarith : (0 : ℝ) < primeNorm v) k]
+    obtain ⟨z, hz⟩ := finitePlace_eq_absNorm_pow_neg_order v hpos
+    rw [hz] at hMin2 ⊢
+    rw [← zpow_natCast] at hMin2 ⊢
+    have hkz : (k : ℤ) < z := (zpow_lt_zpow_iff_right₀ hq).mp hMin2
+    exact zpow_le_zpow_right₀ hq.le (by push_cast; omega)
+
+private theorem finite_mul_support_finite_norm {n : ℕ} (α : Fin n → F) :
+    (Function.mulSupport fun v : FinitePlace F =>
+      finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → F)).Finite := by
+  have hfin : (⋃ i : Fin n, {v : FinitePlace F | 1 < v (α i)}).Finite := by
+    refine Set.finite_iUnion fun i => ?_
+    by_cases h : α i = 0
+    · refine Set.Finite.subset Set.finite_empty fun v hWitness => ?_
+      simp only [h, map_zero, Set.mem_ofPred_eq] at hWitness
+      linarith
+    · exact Set.Finite.subset (FinitePlace.hasFiniteMulSupport h) fun v hWitness => ne_of_gt hWitness
+  refine hfin.subset fun v hWitness => ?_
+  have h1 : 1 < finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → F) :=
+    lt_of_le_of_ne (one_le_finite_norm_cons_one v α) (Ne.symm hWitness)
+  obtain ⟨j, hj⟩ :=
+    exists_eq_ciSup_of_finite (f := fun i => v ((Fin.cons 1 α : Fin (n + 1) → F) i))
+  unfold finiteNorm2 at h1
+  rw [← hj] at h1
+  refine Set.mem_iUnion.mpr ?_
+  cases j using Fin.cases with
+  | zero => simp at h1
+  | succ i => exact ⟨i, by simpa using h1⟩
+
+private def exists_clear_denominators {n : ℕ} (α : Fin n → F) : ℕ :=
+  ∏ v ∈ (finite_mul_support_finite_norm α).toFinset, primeNorm v ^ denominatorExponent α v
+
+private theorem common_denominator_pos {n : ℕ} (α : Fin n → F) : 0 < exists_clear_denominators α :=
+  Finset.prod_pos fun v _ => pow_pos (by have := one_lt_prime_norm2 v; omega) _
+
+private theorem denominator_le_finite_norm_product {n : ℕ} (α : Fin n → F) :
+    (exists_clear_denominators α : ℝ) ≤ ∏ᶠ v : FinitePlace F, finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → F) := by
+  rw [finprod_eq_prod_of_mulSupport_subset _ (s := (finite_mul_support_finite_norm α).toFinset)
+    (by simp)]
+  unfold exists_clear_denominators
+  push_cast
+  exact Finset.prod_le_prod₀ (fun v _ => by positivity) (fun v _ => denominator_pow_le_finite_norm v α)
+
+private theorem place_denominator_mul_pow_le_one (v : FinitePlace F) {n : ℕ} (α : Fin n → F) :
+    v (exists_clear_denominators α : F) * (primeNorm v : ℝ) ^ denominatorExponent α v ≤ 1 := by
+  classical
+  by_cases hWitness : v ∈ (finite_mul_support_finite_norm α).toFinset
+  · obtain ⟨c', hc'⟩ : ∃ c' : ℕ, exists_clear_denominators α = primeNorm v ^ denominatorExponent α v * c' :=
+      ⟨_, by unfold exists_clear_denominators; rw [← Finset.mul_prod_erase _ _ hWitness]⟩
+    rw [hc', Nat.cast_mul, Nat.cast_pow, map_mul, map_pow]
+    have h1 := finite_place_prime_norm_le_inv v
+    have h2 := finitePlace_natCast_le_one v c'
+    have hq := one_lt_prime_norm_real v
+    have h0 : 0 ≤ v (primeNorm v : F) := apply_nonneg v _
+    calc v (primeNorm v : F) ^ denominatorExponent α v * v (c' : F) * (primeNorm v : ℝ) ^ denominatorExponent α v
+        ≤ ((primeNorm v : ℝ)⁻¹) ^ denominatorExponent α v * 1 * (primeNorm v : ℝ) ^ denominatorExponent α v := by
+          gcongr
+      _ = 1 := by
+          rw [mul_one, inv_pow, inv_mul_cancel₀ (by positivity)]
+  · have hn : finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → F) = 1 := by
+      simpa [Set.Finite.mem_toFinset, Function.mem_mulSupport] using hWitness
+    have he : denominatorExponent α v = 0 := by
+      have := denominator_exp_le_of_norm_le_pow v α (k := 0) (by simp [hn])
+      omega
+    rw [he, pow_zero, mul_one]
+    exact finitePlace_natCast_le_one v _
+
+private theorem integral_denominator_mul_coord {n : ℕ} (α : Fin n → F) (i : Fin n) :
+    IsIntegral ℤ ((exists_clear_denominators α : F) * α i) := by
+  apply integral_of_finite_places_le_one
+  intro v
+  rw [map_mul]
+  have h1 := place_denominator_mul_pow_le_one v α
+  have h2 : v (α i) ≤ (primeNorm v : ℝ) ^ denominatorExponent α v :=
+    (finite_place_coord_le_norm v α i).trans (finite_norm_le_denominator_pow v α)
+  calc v (exists_clear_denominators α : F) * v (α i) ≤ v (exists_clear_denominators α : F) * (primeNorm v : ℝ) ^ denominatorExponent α v :=
+        mul_le_mul_of_nonneg_left h2 (apply_nonneg v _)
+    _ ≤ 1 := h1
+
+omit [NumberField F] in
+private theorem one_le_infinite_norm_cons_one (w : InfinitePlace F) {n : ℕ} (α : Fin n → F) :
+    1 ≤ infiniteNorm2 w (Fin.cons 1 α : Fin (n + 1) → F) := by
+  have := le_ciSup (Set.finite_range fun i => w ((Fin.cons 1 α : Fin (n + 1) → F) i)).bddAbove 0
+  simpa [infiniteNorm2] using this
+
+omit [NumberField F] in
+private theorem infinite_place_coord_le_norm2 (w : InfinitePlace F) {n : ℕ} (α : Fin n → F) (i : Fin n) :
+    w (α i) ≤ infiniteNorm2 w (Fin.cons 1 α : Fin (n + 1) → F) := by
+  have := le_ciSup (Set.finite_range fun i => w ((Fin.cons 1 α : Fin (n + 1) → F) i)).bddAbove
+    i.succ
+  simpa [infiniteNorm2] using this
+
+private theorem infinite_norm_le_weighted_product (w₀ : InfinitePlace F) {n : ℕ} (α : Fin n → F) :
+    infiniteNorm2 w₀ (Fin.cons 1 α : Fin (n + 1) → F) ≤
+      ∏ w : InfinitePlace F, infiniteNorm2 w (Fin.cons 1 α : Fin (n + 1) → F) ^ w.mult := by
+  classical
+  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ w₀)]
+  have h1 : (1 : ℝ) ≤ ∏ w ∈ Finset.univ.erase w₀,
+      infiniteNorm2 w (Fin.cons 1 α : Fin (n + 1) → F) ^ w.mult := by
+    calc (1 : ℝ) = ∏ _w ∈ Finset.univ.erase w₀, (1 : ℝ) := by simp
+      _ ≤ _ := Finset.prod_le_prod₀ (fun _ _ => zero_le_one)
+          (fun w _ => one_le_pow₀ (one_le_infinite_norm_cons_one w α))
+  have h0 := one_le_infinite_norm_cons_one w₀ α
+  calc infiniteNorm2 w₀ (Fin.cons 1 α : Fin (n + 1) → F)
+      ≤ infiniteNorm2 w₀ (Fin.cons 1 α : Fin (n + 1) → F) ^ w₀.mult :=
+        le_self_pow₀ h0 InfinitePlace.mult_ne_zero
+    _ ≤ _ := le_mul_of_one_le_right (zero_le_one.trans (one_le_pow₀ h0)) h1
+
+private theorem one_le_infiniteNorm_product {n : ℕ} (α : Fin n → F) :
+    1 ≤ ∏ w : InfinitePlace F, infiniteNorm2 w (Fin.cons 1 α : Fin (n + 1) → F) ^ w.mult :=
+  calc (1 : ℝ) = ∏ _w : InfinitePlace F, (1 : ℝ) := by simp
+    _ ≤ _ := Finset.prod_le_prod₀ (fun _ _ => zero_le_one) (fun w _ => one_le_pow₀ (one_le_infinite_norm_cons_one w α))
+
+private theorem denominator_mul_norm_le_height (τ : F →ₐ[ℚ] ℂ) {n : ℕ} (α : Fin n → F) :
+    (exists_clear_denominators α : ℝ) * infiniteNorm2 (InfinitePlace.mk τ.toRingHom) (Fin.cons 1 α : Fin (n + 1) → F) ≤
+      relativeLogHeight2 (Fin.cons 1 α : Fin (n + 1) → F) := by
+  unfold relativeLogHeight2
+  rw [mul_comm]
+  exact mul_le_mul (infinite_norm_le_weighted_product _ α) (denominator_le_finite_norm_product α) (Nat.cast_nonneg _)
+    (zero_le_one.trans (one_le_infiniteNorm_product α))
+
+private theorem one_le_relative_height_cons_one2 {n : ℕ} (α : Fin n → F) :
+    1 ≤ relativeLogHeight2 (Fin.cons 1 α : Fin (n + 1) → F) := by
+  unfold relativeLogHeight2
+  have h1 := one_le_infiniteNorm_product α
+  have h2 : (1 : ℝ) ≤ ∏ᶠ v : FinitePlace F, finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → F) :=
+    le_trans (Nat.one_le_cast.mpr (common_denominator_pos α)) (denominator_le_finite_norm_product α)
+  nlinarith
+
+private def productsUpTo {n : ℕ} (α : Fin n → F) (k : ℕ) : Set F :=
+  {x | ∃ l : List (Fin n), l.length ≤ k ∧ x = (l.map α).prod}
+
+private theorem embedding_prod_norm_le_pow (τ : F →ₐ[ℚ] ℂ) {n : ℕ} (α : Fin n → F) (l : List (Fin n)) :
+    ‖τ (l.map α).prod‖ ≤
+      infiniteNorm2 (InfinitePlace.mk τ.toRingHom) (Fin.cons 1 α : Fin (n + 1) → F) ^ l.length := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    simp only [List.map_cons, List.prod_cons, map_mul, norm_mul, List.length_cons, pow_succ']
+    have ha : ‖τ (α a)‖ ≤ infiniteNorm2 (InfinitePlace.mk τ.toRingHom) (Fin.cons 1 α : Fin (n + 1) → F) :=
+      calc ‖τ (α a)‖ = (InfinitePlace.mk τ.toRingHom) (α a) := by rw [InfinitePlace.apply]; rfl
+        _ ≤ _ := infinite_place_coord_le_norm2 _ α a
+    exact mul_le_mul ha ih (norm_nonneg _) (zero_le_one.trans (one_le_infinite_norm_cons_one _ α))
+
+private theorem integral_denominator_pow_mul_prod {n : ℕ} (α : Fin n → F) (l : List (Fin n)) :
+    IsIntegral ℤ ((exists_clear_denominators α : F) ^ l.length * (l.map α).prod) := by
+  induction l with
+  | nil => simpa using isIntegral_one
+  | cons a l ih =>
+    have h : (exists_clear_denominators α : F) ^ (a :: l).length * ((a :: l).map α).prod =
+        ((exists_clear_denominators α : F) * α a) * ((exists_clear_denominators α : F) ^ l.length * (l.map α).prod) := by
+      simp only [List.length_cons, List.map_cons, List.prod_cons, pow_succ]
+      ring
+    rw [h]
+    exact (integral_denominator_mul_coord α a).mul ih
+
+private theorem span_products_finrank_sub_one {n : ℕ} (α : Fin n → F)
+    (hα : Algebra.adjoin ℚ (Set.range α) = ⊤) :
+    Submodule.span ℚ (productsUpTo α (Module.finrank ℚ F - 1)) = ⊤ := by
+  set W : ℕ → Submodule ℚ F := fun k => Submodule.span ℚ (productsUpTo α k) with hW
+  have hmono : ∀ k, W k ≤ W (k + 1) := fun k =>
+    Submodule.span_mono fun x ⟨l, hl, hx⟩ => ⟨l, by omega, hx⟩
+  have hBase4 : ∀ k, (1 : F) ∈ W k := fun k => Submodule.subset_span ⟨[], by simp, by simp⟩
+  have hmul : ∀ k i, ∀ x ∈ W k, α i * x ∈ W (k + 1) := by
+    intro k i x hx
+    induction hx using Submodule.span_induction with
+    | mem y hy =>
+      obtain ⟨l, hl, rfl⟩ := hy
+      exact Submodule.subset_span ⟨i :: l, by simp; omega, by simp⟩
+    | zero => simp
+    | add y z _ _ hy hz => rw [mul_add]; exact add_mem hy hz
+    | smul r y _ hy => rw [mul_smul_comm]; exact Submodule.smul_mem _ r hy
+  have hStable5 : ∀ k, W (k + 1) = W k → W k = ⊤ := by
+    intro k hk
+    have key : ∀ y ∈ Algebra.adjoin ℚ (Set.range α), ∀ x ∈ W k, y * x ∈ W k := by
+      intro y hy
+      induction hy using Algebra.adjoin_induction with
+      | mem y hy =>
+        obtain ⟨i, rfl⟩ := hy
+        intro x hx
+        rw [← hk]
+        exact hmul k i x hx
+      | algebraMap r =>
+        intro x hx
+        rw [Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul]
+        exact Submodule.smul_mem _ r hx
+      | add y z _ _ hy hz =>
+        intro x hx
+        rw [add_mul]
+        exact add_mem (hy x hx) (hz x hx)
+      | mul y z _ _ hy hz =>
+        intro x hx
+        rw [mul_assoc]
+        exact hy _ (hz x hx)
+    rw [eq_top_iff]
+    intro y _
+    have hy : y ∈ Algebra.adjoin ℚ (Set.range α) := hα ▸ Algebra.mem_top
+    simpa using key y hy 1 (hBase4 k)
+  have hrank : ∀ k, W k = ⊤ ∨ k + 1 ≤ Module.finrank ℚ (W k) := by
+    intro k
+    induction k with
+    | zero =>
+      right
+      have hNonzero : W 0 ≠ ⊥ := (Submodule.ne_bot_iff _).mpr ⟨1, hBase4 0, one_ne_zero⟩
+      have : Module.finrank ℚ (W 0) ≠ 0 := fun h => hNonzero (Submodule.finrank_eq_zero.mp h)
+      omega
+    | succ k ih =>
+      by_cases htop : W k = ⊤
+      · left
+        exact top_le_iff.mp (htop ▸ hmono k)
+      rcases ih with h | h
+      · exact absurd h htop
+      by_cases heq : W (k + 1) = W k
+      · exact absurd (hStable5 k heq) htop
+      right
+      have hlt : W k < W (k + 1) := lt_of_le_of_ne (hmono k) (Ne.symm heq)
+      have := Submodule.finrank_lt_finrank_of_lt hlt
+      omega
+  have hd : 0 < Module.finrank ℚ F := Module.finrank_pos
+  rcases hrank (Module.finrank ℚ F - 1) with h | h
+  · exact h
+  · apply Submodule.eq_top_of_finrank_eq
+    have h1 := Submodule.finrank_le (W (Module.finrank ℚ F - 1))
+    have h2 : Module.finrank ℚ F - 1 + 1 = Module.finrank ℚ F := Nat.sub_add_cancel hd
+    refine le_antisymm h1 ?_
+    calc Module.finrank ℚ F = Module.finrank ℚ F - 1 + 1 := h2.symm
+      _ ≤ _ := h
+
+theorem generator_discr_bound_cube : GeneratorDiscriminantBounds cubicDegreeBound := by
+  intro n d F _ _ hd α hα
+  classical
+  have hdNonneg : 0 < d := hd ▸ Module.finrank_pos
+  obtain ⟨m, rfl⟩ : ∃ m, d = m + 1 := ⟨d - 1, by omega⟩
+  have hadj : Algebra.adjoin ℚ (Set.range α) = ⊤ := by
+    rw [← IntermediateField.adjoin_toSubalgebra_of_isAlgebraic
+      (fun x _ => Algebra.IsAlgebraic.isAlgebraic x), hα, IntermediateField.top_toSubalgebra]
+  have hSpan18 : Submodule.span ℚ (productsUpTo α m) = ⊤ := by
+    have := span_products_finrank_sub_one α hadj
+    rwa [hd, Nat.add_sub_cancel] at this
+  obtain ⟨s, hs, hSpan, hli⟩ := exists_linearIndependent ℚ (productsUpTo α m)
+  have hSpanEq : ⊤ ≤ Submodule.span ℚ (Set.range ((↑) : s → F)) := by
+    rw [Subtype.range_coe, hSpan, hSpan18]
+  let B := Basis.mk hli hSpanEq
+  haveI : Fintype s := @Fintype.ofFinite _ (Module.Finite.finite_basis B)
+  have hcard : Fintype.card s = m + 1 := by rw [← hd, Module.finrank_eq_card_basis B]
+  have hc : ((exists_clear_denominators α : ℚ)) ^ m ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.mpr (common_denominator_pos α).ne')
+  let B' := B.isUnitSMul (w := fun _ => (exists_clear_denominators α : ℚ) ^ m) (fun _ => hc.isUnit)
+  have hB' : ∀ i, B' i = (exists_clear_denominators α : F) ^ m * (i : F) := by
+    intro i
+    simp [B', B, Basis.isUnitSMul_apply, Basis.mk_apply, Algebra.smul_def]
+  have hint : ∀ i, IsIntegral ℤ (B' i) := by
+    intro i
+    rw [hB']
+    obtain ⟨l, hl, hx⟩ := hs i.2
+    rw [hx, show m = (m - l.length) + l.length by omega, pow_add, mul_assoc]
+    exact ((isIntegral_natCast _).pow _).mul (integral_denominator_pow_mul_prod α l)
+  set H := relativeLogHeight2 (Fin.cons 1 α : Fin (n + 1) → F) with hHDef
+  have hH : 1 ≤ H := one_le_relative_height_cons_one2 α
+  have hUpper : ∀ (τ : F →ₐ[ℚ] ℂ) i, ‖τ (B' i)‖ ≤ H ^ m := by
+    intro τ i
+    rw [hB']
+    obtain ⟨l, hl, hx⟩ := hs i.2
+    rw [hx, map_mul, map_pow, map_natCast, norm_mul, norm_pow, Complex.norm_natCast]
+    have hR := one_le_infinite_norm_cons_one (InfinitePlace.mk τ.toRingHom) α
+    calc (exists_clear_denominators α : ℝ) ^ m * ‖τ (l.map α).prod‖
+        ≤ (exists_clear_denominators α : ℝ) ^ m *
+            infiniteNorm2 (InfinitePlace.mk τ.toRingHom) (Fin.cons 1 α : Fin (n + 1) → F) ^ m := by
+          gcongr
+          exact (embedding_prod_norm_le_pow τ α l).trans (pow_le_pow_right₀ hR hl)
+      _ = ((exists_clear_denominators α : ℝ) *
+            infiniteNorm2 (InfinitePlace.mk τ.toRingHom) (Fin.cons 1 α : Fin (n + 1) → F)) ^ m :=
+          (mul_pow _ _ _).symm
+      _ ≤ H ^ m := pow_le_pow_left₀ (mul_nonneg (Nat.cast_nonneg _) (zero_le_one.trans hR))
+          (denominator_mul_norm_le_height τ α) m
+  have h1 := abs_discr_le_integral_basis_discr2 B' hint
+  have h2 := basis_discr_le_sq_embedding_bound B' hUpper
+  rw [hcard] at h2
+  have hD : (0 : ℝ) < |(discr F : ℝ)| := abs_pos.mpr (by exact_mod_cast discr_ne_zero F)
+  have h3 : |(discr F : ℝ)| ≤ (((m + 1).factorial : ℝ) * (H ^ m) ^ (m + 1)) ^ 2 := by
+    have h4 := h1
+    rw [← Rat.cast_le (K := ℝ)] at h4
+    push_cast at h4
+    exact h4.trans h2
+  have hHNonneg : 0 < H := zero_lt_one.trans_le hH
+  have hlog : Real.log |(discr F : ℝ)| ≤
+      2 * (Real.log ((m + 1).factorial : ℝ) + ((m + 1 : ℝ) * m) * Real.log H) := by
+    calc Real.log |(discr F : ℝ)|
+        ≤ Real.log ((((m + 1).factorial : ℝ) * (H ^ m) ^ (m + 1)) ^ 2) := Real.log_le_log hD h3
+      _ = _ := by
+        rw [Real.log_pow, Real.log_mul (by positivity) (pow_pos (pow_pos hHNonneg _) _).ne',
+          Real.log_pow, Real.log_pow]
+        push_cast
+        ring
+  have hL : 0 ≤ Real.log H := Real.log_nonneg hH
+  have hfac : Real.log ((m + 1).factorial : ℝ) ≤ (m + 1 : ℝ) * m := by
+    have h4 : ((m + 1).factorial : ℝ) ≤ ((m + 1 : ℕ) : ℝ) ^ (m + 1) := by
+      exact_mod_cast Nat.factorial_le_pow (m + 1)
+    have h5 : Real.log ((m + 1).factorial : ℝ) ≤ ((m + 1 : ℕ) : ℝ) * Real.log ((m + 1 : ℕ) : ℝ) := by
+      rw [← Real.log_pow]
+      exact Real.log_le_log (by positivity) h4
+    have h6 : Real.log ((m + 1 : ℕ) : ℝ) ≤ (m : ℝ) := by
+      have := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < ((m + 1 : ℕ) : ℝ))
+      push_cast at this ⊢
+      linarith
+    push_cast at h5 h6 ⊢
+    have hm : (0 : ℝ) ≤ m + 1 := by positivity
+    nlinarith [mul_le_mul_of_nonneg_left h6 hm]
+  have hh : formHeight2 α = Real.log H / (m + 1 : ℝ) := by
+    simp only [formHeight2, affineHeight2, hd, hHDef]
+    push_cast
+    rfl
+  rw [hh]
+  unfold cubicDegreeBound
+  push_cast
+  have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+  have hAux : (2 : ℝ) * (m + 1) ^ 3 * (1 + Real.log H / (m + 1)) =
+      2 * (m + 1) ^ 3 + 2 * (m + 1) ^ 2 * Real.log H := by
+    field_simp
+  rw [hAux]
+  have hA : ((m + 1 : ℝ) * m) * Real.log H ≤ (m + 1) ^ 2 * Real.log H :=
+    mul_le_mul_of_nonneg_right (by nlinarith) hL
+  have hB : (m + 1 : ℝ) * m ≤ (m + 1) ^ 3 := by nlinarith
+  linarith
+
+end ArithmeticCore.Roth2.Subspace2

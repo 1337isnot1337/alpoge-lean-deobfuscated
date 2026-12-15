@@ -49,7 +49,7 @@ theorem _root_.ArithmeticCore.canTransfer.level_step_approximable_of_local_bound
     ArithmeticCore.canTransfer.eventually_size_params_of_lower_bound n (C₀ := C₀) (by omega),
     ArithmeticCore.canTransfer.eventually_invPowers_pos_antitone,
     ArithmeticCore.canTransfer.eventually_unitIntervalModel,
-    ArithmeticCore.canTransfer.eventually_log_power_absorption n 0 1 (ArithmeticCore.canTransfer.le_T (n : ℝ)),
+    ArithmeticCore.canTransfer.eventually_log_power_absorption n 0 1 (ArithmeticCore.canTransfer.linear_approach_le_t (n : ℝ)),
     ArithmeticCore.canTransfer.eventually_le_lambda 1 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))]
     with s hProj hDistBound2 hLim3 eventually_sizeParams_of_large_radius ⟨_, invLogPow, pos, anti⟩ hw hn hl 𝒮 j α z ς e ε D L w u hj hα hz hL hParam6 hD controlled_approx_of_same_point hu hSigmaLe he hε
   clear hOffNe hConstPos

@@ -14,10 +14,10 @@ open NumberField Module CountingFields2
 
 namespace DiscriminantFiberSum
 
-def discriminantFiber (d D : ℕ) : Set Subfields2 := {K | finrank ℚ K.1 = d ∧ (discr K.1).natAbs = D}
+def discriminantFiber (d D : ℕ) : Set EmbeddedNumberField := {K | finrank ℚ K.1 = d ∧ (discr K.1).natAbs = D}
 
 theorem bounded_discr_subset_union_fibers (d : ℕ) (X : ℝ) :
-    {K : Subfields2 | finrank ℚ K.1 = d ∧ |(discr K.1 : ℝ)| ≤ X} ⊆
+    {K : EmbeddedNumberField | finrank ℚ K.1 = d ∧ |(discr K.1 : ℝ)| ≤ X} ⊆
       ⋃ D ∈ Finset.Icc 1 ⌊X⌋₊, discriminantFiber d D := by
   rintro K ⟨hd, hX⟩
   have h0 : (discr K.1).natAbs ≠ 0 := Int.natAbs_ne_zero.2 (discr_ne_zero K.1)
@@ -44,7 +44,7 @@ theorem nearly_linear_of_multiplicity : NearlyLinearFromMultiplicity := by
         (Nat.floor_le (by linarith))
     exact (hC d g D (Finset.mem_Icc.1 hD).1).2.trans
       (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (Nat.cast_nonneg _) hDX hε) hCNonneg)
-  calc (({K : Subfields2 | finrank ℚ K.1 = d ∧ |(discr K.1 : ℝ)| ≤ X}).ncard : ℝ)
+  calc (({K : EmbeddedNumberField | finrank ℚ K.1 = d ∧ |(discr K.1 : ℝ)| ≤ X}).ncard : ℝ)
       ≤ ((⋃ D ∈ Finset.Icc 1 ⌊X⌋₊, discriminantFiber d D).ncard : ℝ) :=
         Nat.cast_le.2 (Set.ncard_le_ncard hsub hfin)
     _ ≤ ∑ D ∈ Finset.Icc 1 ⌊X⌋₊, ((discriminantFiber d D).ncard : ℝ) := by

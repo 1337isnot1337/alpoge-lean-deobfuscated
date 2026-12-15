@@ -26,9 +26,9 @@ private theorem curve_parameter_le_quartic {a N : ℕ} (ha : 1 ≤ a) (hN : 2 �
   nlinarith
 
 private theorem scaled_curve_size_le_fourth_power {a N d : ℕ} (ha : 1 ≤ a) (hN : 2 ≤ N) (hd : 1 ≤ d) :
-    100 * (Curves2.heightScaleFactor a N d + 2) ≤ (15 * a * N * d) ^ 4 := by
+    100 * (Curves2.curveSelectionDegreeBound a N d + 2) ≤ (15 * a * N * d) ^ 4 := by
   have hP := curve_parameter_le_quartic ha hN
-  unfold Curves2.heightScaleFactor
+  unfold Curves2.curveSelectionDegreeBound
   have e1 : 2 * (d + 1) * Curves2.relationWeightCutoff a N ≤ 4 * d * (110 * (a ^ 2 * N ^ 4)) :=
       Nat.mul_le_mul (by omega) hP
   have e2 : 1 ≤ d * (a ^ 2 * N ^ 4) := Nat.one_le_iff_ne_zero.mpr (by positivity)
@@ -65,10 +65,10 @@ theorem instanceSize_bound : WeightedHomogenizationSizeEstimates := by
   have hk := scaled_curve_size_le_fourth_power ha hN hd
   have h5 := five_mul_degree_le_selection_size a N d
   unfold instanceSize
-  have hs := transfer_bound_le_ninth_pow (Curves2.heightScaleFactor a N d)
-  have hl := linear_le_transfer_bound (Curves2.heightScaleFactor a N d)
-  generalize IntegralCoordinateTransfer.transferBound (Curves2.heightScaleFactor a N d) = s at hs hl ⊢
-  generalize Curves2.heightScaleFactor a N d = k at hk h5 hs hl
+  have hs := transfer_bound_le_ninth_pow (Curves2.curveSelectionDegreeBound a N d)
+  have hl := linear_le_transfer_bound (Curves2.curveSelectionDegreeBound a N d)
+  generalize IntegralCoordinateTransfer.transferBound (Curves2.curveSelectionDegreeBound a N d) = s at hs hl ⊢
+  generalize Curves2.curveSelectionDegreeBound a N d = k at hk h5 hs hl
   generalize 15 * a * N * d = X at hk ⊢
   have hX : 10 * s ≤ X ^ 36 := by
     have e : (100 * (k + 2)) ^ 9 ≤ (X ^ 4) ^ 9 := Nat.pow_le_pow_left hk 9

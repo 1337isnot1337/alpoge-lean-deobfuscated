@@ -84,8 +84,8 @@ theorem frame_laws_pushforward {ζ : EffectiveMixedShimuraModelForm.PrimePowerCo
     rw [pushforward_frame_apply, ← pushforward_shifted_step c 1 (hE.1.pair2 hDataZ.2.1), (c.gram_norm_pushforward _ _).1, h.independentZeta E Z a hE hDataZ]
   combination_mem E a _ := (c.mem_range_iff_generated _).1 ⟨_, rfl⟩
   prod E Z a b y y' hE hDataZ hy hy' := by
-    obtain ⟨x, hx, rfl⟩ := c.imageIff.1 hy
-    obtain ⟨x', hx', rfl⟩ := c.imageIff.1 hy'
+    obtain ⟨x, hx, rfl⟩ := c.generated_fixed_iff_exists_lift.1 hy
+    obtain ⟨x', hx', rfl⟩ := c.generated_fixed_iff_exists_lift.1 hy'
     rw [pushforward_frame_apply, pushforward_frame_apply, ← c.pushforward_add, ← c.pushforward_add, c.isometry_pushforward.dist_eq, c.isometry_pushforward.dist_eq,
       c.isometry_pushforward.dist_eq, h.prod E Z a b x x' hE hDataZ hx hx']
   mean E a hE := by rw [pushforward_frame_apply, (c.measure_first_moment_pushforward _).2, h.mean E a hE]

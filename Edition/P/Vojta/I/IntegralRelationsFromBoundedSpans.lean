@@ -19,16 +19,16 @@ private lemma succ_le_growth2 {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b + 1 
       _ ≤ (b + 2) ^ (b + 2) := Nat.le_self_pow (by omega) _
   exact h1.trans (hG.2 b)
 
-private lemma polynomial_bound_mono {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g') (hP : Bounded2 g P) :
+private lemma bounded_mono86 {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g') (hP : Bounded2 g P) :
     Bounded2 g' P :=
   ⟨hP.1.trans h, hP.2.trans (Nat.pow_le_pow_right (by norm_num) h)⟩
 
 private lemma alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ} (h : g ≤ g')
     (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x := by
   obtain ⟨H, h0, hb, he⟩ := hx
-  exact ⟨H, h0, polynomial_bound_mono h hb, he⟩
+  exact ⟨H, h0, bounded_mono86 h hb, he⟩
 
-private lemma frame_condition_mono {E : IndependentParameterField} {g g' : ℕ} {ι : Type} [Fintype ι] {w : ι → E.K} (h : g ≤ g')
+private lemma graded_family_mono4 {E : IndependentParameterField} {g g' : ℕ} {ι : Type} [Fintype ι] {w : ι → E.K} (h : g ≤ g')
     (hw : E.StructuralData g w) : E.StructuralData g' w :=
   ⟨hw.1.trans h, hw.2.1.trans h, fun l => alg_of_size_mono2 h (hw.2.2 l)⟩
 
@@ -39,7 +39,7 @@ private lemma exponent_le_sum2 {ι : Type} (s : ι →₀ ℕ) (i : ι) : s i �
   · rw [Finsupp.notMem_support_iff.1 h]
     exact Nat.zero_le _
 
-private lemma bounded_monomial {σ : Type} (s : σ →₀ ℕ) (e : ℤ) (g : ℕ) (hs : (s.sum fun _ k => k) ≤ g)
+private lemma bounded_monomial_of_nat_abs_le_one2 {σ : Type} (s : σ →₀ ℕ) (e : ℤ) (g : ℕ) (hs : (s.sum fun _ k => k) ≤ g)
     (he : e.natAbs ≤ 1) : Bounded2 g (monomial s e) := by
   classical
   refine ⟨(totalDegree_monomial_le s e).trans hs, ?_⟩
@@ -52,8 +52,8 @@ private lemma bounded_monomial {σ : Type} (s : σ →₀ ℕ) (e : ℤ) (g : �
 private lemma alg_of_size_aeval_monomial {G : ℕ → ℕ} (hR : IndependentSectionsOfPeriodBounds G) (E : IndependentParameterField) {g : ℕ} {κ : Type} (w : κ → E.K)
     (hw : ∀ l, AlgOfSize2 g E.y (w l)) (s : κ →₀ ℕ) (e : ℤ) (hs : (s.sum fun _ k => k) ≤ g)
     (he : e.natAbs ≤ 1) : AlgOfSize2 (G g) E.y (aeval w (monomial s e)) := by
-  refine (hR E g κ).1 w _ hw ⟨monomial s e, 1, bounded_monomial s e g hs he, ?_, by simp, by simp⟩
-  simpa using bounded_monomial (0 : κ →₀ ℕ) 1 g (by simp) (by simp)
+  refine (hR E g κ).1 w _ hw ⟨monomial s e, 1, bounded_monomial_of_nat_abs_le_one2 s e g hs he, ?_, by simp, by simp⟩
+  simpa using bounded_monomial_of_nat_abs_le_one2 (0 : κ →₀ ℕ) 1 g (by simp) (by simp)
 
 private lemma total_degree_bind_linear_le {σ τ R : Type} [CommRing R] (F : σ → MvPolynomial τ R)
     (hF : ∀ i, (F i).totalDegree ≤ 1) (P : MvPolynomial σ R) : (bind₁ F P).totalDegree ≤ P.totalDegree := by
@@ -69,7 +69,7 @@ private lemma total_degree_bind_linear_le {σ τ R : Type} [CommRing R] (F : σ 
   exact Finset.sum_le_sum fun i _ =>
     (totalDegree_pow _ _).trans (by simpa using Nat.mul_le_mul_left (s i) (hF i))
 
-private lemma map_totalDegree_le {σ R S : Type} [CommRing R] [CommRing S] (f : R →+* S)
+private lemma total_degree_map_le10 {σ R S : Type} [CommRing R] [CommRing S] (f : R →+* S)
     (P : MvPolynomial σ R) : (map f P).totalDegree ≤ P.totalDegree := by
   classical
   exact Finset.sup_mono (support_map_subset f P)
@@ -122,18 +122,18 @@ private lemma exists_relation_of_pderiv_ne_zero {K : Type} [Field K] [CharZero K
       | inr j => by_cases h : j = i0 <;> simp [F, pderiv_X, h]
   refine ⟨φ P, fun h0 => hd ?_, ?_, by rw [hRealization, he]⟩
   · rw [← hRealization, ← hpd, h0, map_zero, map_zero]
-  · refine (total_degree_bind_linear_le F ?_ _).trans (map_totalDegree_le _ _)
+  · refine (total_degree_bind_linear_le F ?_ _).trans (total_degree_map_le10 _ _)
     rintro (i | i)
     · simp [F]
     · simp [F]
 
-private def to_exp_poly {ι : Type} [Fintype ι] {D : ℕ} (β : ι → Fin (D + 1)) : ι →₀ ℕ :=
+private def multiIndexExponent {ι : Type} [Fintype ι] {D : ℕ} (β : ι → Fin (D + 1)) : ι →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm fun i => (β i : ℕ)
 
-private lemma toFinsupp_injective2 {ι : Type} [Fintype ι] {D : ℕ} : Function.Injective (to_exp_poly (ι := ι) (D := D)) := by
+private lemma multi_index_exponent_injective {ι : Type} [Fintype ι] {D : ℕ} : Function.Injective (multiIndexExponent (ι := ι) (D := D)) := by
   intro β β' h
   funext i
-  exact Fin.ext (by simpa [to_exp_poly] using DFunLike.congr_fun h i)
+  exact Fin.ext (by simpa [multiIndexExponent] using DFunLike.congr_fun h i)
 
 private def mono {K : Type} [CommRing K] {ι : Type} [Fintype ι] (x : K) (z : ι → K) (N D : ℕ) :
     Fin N × (ι → Fin (D + 1)) → K :=
@@ -181,11 +181,11 @@ private lemma neg_pow_mem_span_of_monic_relation {A K : Type} [Field A] [Field K
 section Relation
 variable {A : Type} [Field A] {ι : Type} [Fintype ι] [DecidableEq ι] {N D : ℕ} (a : Fin N × (ι → Fin (D + 1)) → A)
 
-private def polyOfBoundedCoeffs (j : Fin N) : MvPolynomial ι A :=
-  ∑ β, monomial (to_exp_poly β) (a (j, β))
+private def polynomialOfCoefficients3 (j : Fin N) : MvPolynomial ι A :=
+  ∑ β, monomial (multiIndexExponent β) (a (j, β))
 
 private def monicRelation : Polynomial (MvPolynomial ι A) :=
-  Polynomial.X ^ N + ∑ j : Fin N, Polynomial.C (polyOfBoundedCoeffs a j) * Polynomial.X ^ (j : ℕ)
+  Polynomial.X ^ N + ∑ j : Fin N, Polynomial.C (polynomialOfCoefficients3 a j) * Polynomial.X ^ (j : ℕ)
 
 private lemma monic_relation_monic : (monicRelation a).Monic :=
   Polynomial.monic_X_pow_add (Polynomial.degree_sum_fin_lt _)
@@ -196,7 +196,7 @@ private lemma monic_relation_nat_degree : (monicRelation a).natDegree = N := by
   exact Polynomial.degree_sum_fin_lt _
 
 private lemma monic_relation_coeff (k : ℕ) :
-    (monicRelation a).coeff k = if h : k < N then polyOfBoundedCoeffs a ⟨k, h⟩ else if k = N then 1 else 0 := by
+    (monicRelation a).coeff k = if h : k < N then polynomialOfCoefficients3 a ⟨k, h⟩ else if k = N then 1 else 0 := by
   simp only [monicRelation, Polynomial.coeff_add, Polynomial.coeff_X_pow, Polynomial.finsetSum_coeff,
     Polynomial.coeff_C_mul_X_pow]
   by_cases h1 : k < N
@@ -207,32 +207,32 @@ private lemma monic_relation_coeff (k : ℕ) :
     · simp only [ite_eq_right_iff]
       intro h
       exact absurd (Fin.ext h.symm) hj
-  · have hz : ∀ j : Fin N, (if k = (j : ℕ) then polyOfBoundedCoeffs a j else 0) = 0 := fun j => by
+  · have hz : ∀ j : Fin N, (if k = (j : ℕ) then polynomialOfCoefficients3 a j else 0) = 0 := fun j => by
       have := j.isLt
       simp only [ite_eq_right_iff]
       intro h
       omega
     simp only [h1, ↓reduceDIte, hz, Finset.sum_const_zero, add_zero]
 
-private lemma poly_of_bounded_coeffs_degree_le (j : Fin N) : (polyOfBoundedCoeffs a j).totalDegree ≤ Fintype.card ι * D := by
+private lemma poly_of_bounded_coeffs_degree_le (j : Fin N) : (polynomialOfCoefficients3 a j).totalDegree ≤ Fintype.card ι * D := by
   refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun β _ => (totalDegree_monomial_le _ _).trans ?_)
   rw [Finsupp.sum_fintype _ _ (by simp)]
-  calc ∑ i, id (to_exp_poly β i) = ∑ i, (β i : ℕ) := by simp [to_exp_poly]
+  calc ∑ i, id (multiIndexExponent β i) = ∑ i, (β i : ℕ) := by simp [multiIndexExponent]
     _ ≤ ∑ _i : ι, D := Finset.sum_le_sum fun i _ => Nat.lt_succ_iff.mp (β i).isLt
     _ = Fintype.card ι * D := by simp
 
 private lemma poly_coeff_zero_or_entry (j : Fin N) (s : ι →₀ ℕ) :
-    (polyOfBoundedCoeffs a j).coeff s = 0 ∨ ∃ p, (polyOfBoundedCoeffs a j).coeff s = a p := by
+    (polynomialOfCoefficients3 a j).coeff s = 0 ∨ ∃ p, (polynomialOfCoefficients3 a j).coeff s = a p := by
   classical
-  simp only [polyOfBoundedCoeffs, coeff_sum, coeff_monomial]
-  by_cases h : ∃ β : ι → Fin (D + 1), to_exp_poly β = s
+  simp only [polynomialOfCoefficients3, coeff_sum, coeff_monomial]
+  by_cases h : ∃ β : ι → Fin (D + 1), multiIndexExponent β = s
   · obtain ⟨β, rfl⟩ := h
     refine Or.inr ⟨(j, β), ?_⟩
     rw [Fintype.sum_eq_single β fun β' hβ' => ?_]
     · simp
     · simp only [ite_eq_right_iff]
       intro h
-      exact absurd (toFinsupp_injective2 h) hβ'
+      exact absurd (multi_index_exponent_injective h) hβ'
   · refine Or.inl (Finset.sum_eq_zero fun β _ => ?_)
     simp only [ite_eq_right_iff]
     intro h'
@@ -264,10 +264,10 @@ private lemma monic_relation_coeff_degree_le (k : ℕ) :
 private lemma monic_relation_eval_eq_zero {K : Type} [Field K] [Algebra A K] (z : ι → K) (x : K)
     (h : -x ^ N = ∑ p, algebraMap A K (a p) * mono x z N D p) :
     (monicRelation a).eval₂ (aeval z).toRingHom x = 0 := by
-  have hc : ∀ j, aeval z (polyOfBoundedCoeffs a j) = ∑ β, algebraMap A K (a (j, β)) * ∏ i, z i ^ (β i : ℕ) := by
+  have hc : ∀ j, aeval z (polynomialOfCoefficients3 a j) = ∑ β, algebraMap A K (a (j, β)) * ∏ i, z i ^ (β i : ℕ) := by
     intro j
-    simp [polyOfBoundedCoeffs, aeval_monomial, to_exp_poly, Finsupp.prod_fintype]
-  have hs : ∑ j : Fin N, aeval z (polyOfBoundedCoeffs a j) * x ^ (j : ℕ) = -x ^ N := by
+    simp [polynomialOfCoefficients3, aeval_monomial, multiIndexExponent, Finsupp.prod_fintype]
+  have hs : ∑ j : Fin N, aeval z (polynomialOfCoefficients3 a j) * x ^ (j : ℕ) = -x ^ N := by
     rw [h, Fintype.sum_prod_type]
     simp only [hc, Finset.sum_mul, mono]
     exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
@@ -279,7 +279,7 @@ private lemma monic_relation_eval_eq_zero {K : Type} [Field K] [Algebra A K] (z 
 end Relation
 
 private theorem exists_bounded_monic_relation3 {G : ℕ → ℕ} (hG : Good G) (hDEq : MonicRelationDegreeBound) (hR : IndependentSectionsOfPeriodBounds G)
-    (hStandard : RelativeSimpleRelationBound G) (hS : Span G) (hN : ProjectionPreservingNormalization G) (E : IndependentParameterField) (g : ℕ) (γ ι : Type) [Fintype γ]
+    (hStandard : RelativeSimpleRelationBound G) (hS : Span G) (hN : IntegralNormalization2 G) (E : IndependentParameterField) (g : ℕ) (γ ι : Type) [Fintype γ]
     [Fintype ι] (c : γ → E.K) (z : ι → E.K) (x : E.K) (hc : E.StructuralData g c) (hz : E.StructuralData g z)
     (hx : AlgOfSize2 g E.y x) (hxi : IsIntegral (Algebra.adjoin (gen c) (Set.range z)) x) :
     ∃ W : Polynomial (MvPolynomial ι (gen c)), W.Monic ∧ W.natDegree ≤ G (G (G (G (G (G g))))) ∧
@@ -305,7 +305,7 @@ private theorem exists_bounded_monic_relation3 {G : ℕ → ℕ} (hG : Good G) (
       (fun o : Option (Fin r) => o.elim x fun k => ∑ i, (ℓ k i : E.K) * z i) :=
     fun h => (AlgebraicIndependent.option_iff.1 h).2 hxu.isAlgebraic
   obtain ⟨P, hPb, hPe, i0, hNatDegEq⟩ :=
-    hStandard E (G (G g)) γ (Option (Fin r)) c _ (frame_condition_mono (by omega) hc) hw1 hOneLe
+    hStandard E (G (G g)) γ (Option (Fin r)) c _ (graded_family_mono4 (by omega) hc) hw1 hOneLe
   obtain ⟨Q, hQNonneg, hQAux, hQe⟩ := exists_relation_of_pderiv_ne_zero (gen c) c
     (fun i => IntermediateField.subset_adjoin ℚ _ ⟨i, rfl⟩) _ P hPe i0 hNatDegEq
   obtain ⟨W, hWAux, hWAux3, hValid3, hWEq8⟩ :=
@@ -362,7 +362,7 @@ private theorem exists_bounded_monic_relation3 {G : ℕ → ℕ} (hG : Good G) (
       exact Nat.mul_le_mul (by omega) hPowBound8
     omega
   obtain ⟨a, ha, hsum⟩ := hS E (G (G D)) γ (Fin N × (ι → Fin (D + 1))) c (mono x z N D) (-x ^ N)
-    (frame_condition_mono (by omega) hc) hFrameCond hneg hmem
+    (graded_family_mono4 (by omega) hc) hFrameCond hneg hmem
   let a' : Fin N × (ι → Fin (D + 1)) → gen c := fun p => ⟨a p, (ha p).1⟩
   refine ⟨monicRelation a', monic_relation_monic a', ?_, fun k => ⟨?_, fun s => ?_⟩, monic_relation_eval_eq_zero a' z x hsum⟩
   · rw [monic_relation_nat_degree]

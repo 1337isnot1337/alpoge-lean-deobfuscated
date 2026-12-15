@@ -17,76 +17,76 @@ namespace PolynomialBoundProperties
 
 variable {σ τ : Type}
 
-def coeffL1Norm (P : MvPolynomial σ ℤ) : ℕ := ∑ a ∈ P.support, (P.coeff a).natAbs
+def coeffNorm7 (P : MvPolynomial σ ℤ) : ℕ := ∑ a ∈ P.support, (P.coeff a).natAbs
 
-theorem coeff_l1_norm_eq_sum_of_support_subset (P : MvPolynomial σ ℤ) (s : Finset (σ →₀ ℕ)) (h : P.support ⊆ s) :
-    coeffL1Norm P = ∑ a ∈ s, (P.coeff a).natAbs := by
-  unfold coeffL1Norm
+theorem coeff_norm_eq_sum_of_support_subset10 (P : MvPolynomial σ ℤ) (s : Finset (σ →₀ ℕ)) (h : P.support ⊆ s) :
+    coeffNorm7 P = ∑ a ∈ s, (P.coeff a).natAbs := by
+  unfold coeffNorm7
   refine Finset.sum_subset h fun a _ ha => ?_
   simp [notMem_support_iff.mp ha]
 
-theorem coeff_l1_norm_zero : coeffL1Norm (0 : MvPolynomial σ ℤ) = 0 := by
-  simp [coeffL1Norm]
+theorem coeff_norm_zero3 : coeffNorm7 (0 : MvPolynomial σ ℤ) = 0 := by
+  simp [coeffNorm7]
 
-theorem coeff_l1_norm_neg (P : MvPolynomial σ ℤ) : coeffL1Norm (-P) = coeffL1Norm P := by
-  simp [coeffL1Norm, support_neg, Int.natAbs_neg]
+theorem coeff_norm_neg8 (P : MvPolynomial σ ℤ) : coeffNorm7 (-P) = coeffNorm7 P := by
+  simp [coeffNorm7, support_neg, Int.natAbs_neg]
 
-theorem coeff_l1_norm_add_le (P Q : MvPolynomial σ ℤ) : coeffL1Norm (P + Q) ≤ coeffL1Norm P + coeffL1Norm Q := by
+theorem coeff_norm_add_le10 (P Q : MvPolynomial σ ℤ) : coeffNorm7 (P + Q) ≤ coeffNorm7 P + coeffNorm7 Q := by
   classical
-  rw [coeff_l1_norm_eq_sum_of_support_subset (P + Q) (P.support ∪ Q.support) support_add,
-    coeff_l1_norm_eq_sum_of_support_subset P (P.support ∪ Q.support) Finset.subset_union_left,
-    coeff_l1_norm_eq_sum_of_support_subset Q (P.support ∪ Q.support) Finset.subset_union_right, ← Finset.sum_add_distrib]
+  rw [coeff_norm_eq_sum_of_support_subset10 (P + Q) (P.support ∪ Q.support) support_add,
+    coeff_norm_eq_sum_of_support_subset10 P (P.support ∪ Q.support) Finset.subset_union_left,
+    coeff_norm_eq_sum_of_support_subset10 Q (P.support ∪ Q.support) Finset.subset_union_right, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun a _ => ?_
   simpa using Int.natAbs_add_le (P.coeff a) (Q.coeff a)
 
-theorem coeff_l1_norm_sum_le {ι : Type*} (s : Finset ι) (f : ι → MvPolynomial σ ℤ) :
-    coeffL1Norm (∑ i ∈ s, f i) ≤ ∑ i ∈ s, coeffL1Norm (f i) := by
+theorem coeff_norm_sum_le10 {ι : Type*} (s : Finset ι) (f : ι → MvPolynomial σ ℤ) :
+    coeffNorm7 (∑ i ∈ s, f i) ≤ ∑ i ∈ s, coeffNorm7 (f i) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp [coeff_l1_norm_zero]
+  | empty => simp [coeff_norm_zero3]
   | insert i s hi ih =>
     rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (coeff_l1_norm_add_le _ _).trans (Nat.add_le_add_left ih _)
+    exact (coeff_norm_add_le10 _ _).trans (Nat.add_le_add_left ih _)
 
-theorem coeff_l1_norm_monomial (m : σ →₀ ℕ) (c : ℤ) : coeffL1Norm (monomial m c) = c.natAbs := by
+theorem coeff_norm_monomial7 (m : σ →₀ ℕ) (c : ℤ) : coeffNorm7 (monomial m c) = c.natAbs := by
   classical
   by_cases hc : c = 0
-  · simp [hc, coeff_l1_norm_zero]
-  · simp [coeffL1Norm, support_monomial, hc]
+  · simp [hc, coeff_norm_zero3]
+  · simp [coeffNorm7, support_monomial, hc]
 
-theorem coeff_l1_norm_mul_le (P Q : MvPolynomial σ ℤ) : coeffL1Norm (P * Q) ≤ coeffL1Norm P * coeffL1Norm Q := by
+theorem coeff_norm_mul_le6 (P Q : MvPolynomial σ ℤ) : coeffNorm7 (P * Q) ≤ coeffNorm7 P * coeffNorm7 Q := by
   classical
   conv_lhs => rw [P.as_sum, Q.as_sum, Finset.sum_mul_sum]
-  refine (coeff_l1_norm_sum_le _ _).trans ?_
-  unfold coeffL1Norm
+  refine (coeff_norm_sum_le10 _ _).trans ?_
+  unfold coeffNorm7
   rw [Finset.sum_mul_sum]
-  refine Finset.sum_le_sum fun a _ => (coeff_l1_norm_sum_le _ _).trans (Finset.sum_le_sum fun b _ => ?_)
-  rw [monomial_mul_monomial, coeff_l1_norm_monomial, Int.natAbs_mul]
+  refine Finset.sum_le_sum fun a _ => (coeff_norm_sum_le10 _ _).trans (Finset.sum_le_sum fun b _ => ?_)
+  rw [monomial_mul_monomial, coeff_norm_monomial7, Int.natAbs_mul]
 
-theorem coeff_l1_norm_one : coeffL1Norm (1 : MvPolynomial σ ℤ) = 1 := by
-  rw [← C_1, ← monomial_zero', coeff_l1_norm_monomial]
+theorem coeff_norm_one5 : coeffNorm7 (1 : MvPolynomial σ ℤ) = 1 := by
+  rw [← C_1, ← monomial_zero', coeff_norm_monomial7]
   rfl
 
-theorem coeff_l1_norm_prod_le {ι : Type*} (s : Finset ι) (f : ι → MvPolynomial σ ℤ) :
-    coeffL1Norm (∏ i ∈ s, f i) ≤ ∏ i ∈ s, coeffL1Norm (f i) := by
+theorem coeff_norm_prod_le6 {ι : Type*} (s : Finset ι) (f : ι → MvPolynomial σ ℤ) :
+    coeffNorm7 (∏ i ∈ s, f i) ≤ ∏ i ∈ s, coeffNorm7 (f i) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp [coeff_l1_norm_one]
+  | empty => simp [coeff_norm_one5]
   | insert i s hi ih =>
     rw [Finset.prod_insert hi, Finset.prod_insert hi]
-    exact (coeff_l1_norm_mul_le _ _).trans (Nat.mul_le_mul_left _ ih)
+    exact (coeff_norm_mul_le6 _ _).trans (Nat.mul_le_mul_left _ ih)
 
-theorem coeff_l1_norm_pow_le (P : MvPolynomial σ ℤ) (n : ℕ) : coeffL1Norm (P ^ n) ≤ coeffL1Norm P ^ n := by
-  simpa using coeff_l1_norm_prod_le (Finset.range n) fun _ => P
+theorem coeff_norm_pow_le4 (P : MvPolynomial σ ℤ) (n : ℕ) : coeffNorm7 (P ^ n) ≤ coeffNorm7 P ^ n := by
+  simpa using coeff_norm_prod_le6 (Finset.range n) fun _ => P
 
-theorem coeff_sum_rename_le (f : σ → τ) (P : MvPolynomial σ ℤ) : coeffL1Norm (rename f P) ≤ coeffL1Norm P := by
+theorem coeff_norm_rename_le4 (f : σ → τ) (P : MvPolynomial σ ℤ) : coeffNorm7 (rename f P) ≤ coeffNorm7 P := by
   classical
   conv_lhs => rw [P.as_sum]
   rw [map_sum]
-  refine (coeff_l1_norm_sum_le _ _).trans (Finset.sum_le_sum fun a _ => ?_)
-  rw [rename_monomial, coeff_l1_norm_monomial]
+  refine (coeff_norm_sum_le10 _ _).trans (Finset.sum_le_sum fun a _ => ?_)
+  rw [rename_monomial, coeff_norm_monomial7]
 
-theorem support_exponent_le_total_degree (P : MvPolynomial σ ℤ) {a : σ →₀ ℕ} (ha : a ∈ P.support) (i : σ) :
+theorem exponent_le_total_degree_of_mem_support4 (P : MvPolynomial σ ℤ) {a : σ →₀ ℕ} (ha : a ∈ P.support) (i : σ) :
     a i ≤ P.totalDegree := by
   classical
   refine le_trans ?_ (le_totalDegree ha)
@@ -108,23 +108,23 @@ theorem total_degree_pderiv_le (P : MvPolynomial σ ℤ) (i : σ) : (pderiv i P)
         Finset.sum_le_sum fun j _ => by rw [he, Finsupp.tsub_apply]; exact Nat.sub_le _ _
     _ ≤ ∑ j ∈ a.support, a j := Finset.sum_le_sum_of_subset Finsupp.support_tsub
 
-theorem coeff_sum_pderiv_le (P : MvPolynomial σ ℤ) (i : σ) :
-    coeffL1Norm (pderiv i P) ≤ P.totalDegree * coeffL1Norm P := by
+theorem coeff_norm_pderiv_le3 (P : MvPolynomial σ ℤ) (i : σ) :
+    coeffNorm7 (pderiv i P) ≤ P.totalDegree * coeffNorm7 P := by
   classical
   conv_lhs => rw [P.as_sum]
   rw [map_sum]
-  refine (coeff_l1_norm_sum_le _ _).trans ?_
+  refine (coeff_norm_sum_le10 _ _).trans ?_
   change _ ≤ P.totalDegree * ∑ a ∈ P.support, (P.coeff a).natAbs
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun a ha => ?_
-  rw [pderiv_monomial, coeff_l1_norm_monomial, Int.natAbs_mul, Int.natAbs_natCast, mul_comm]
-  exact Nat.mul_le_mul_right _ (support_exponent_le_total_degree P ha i)
+  rw [pderiv_monomial, coeff_norm_monomial7, Int.natAbs_mul, Int.natAbs_natCast, mul_comm]
+  exact Nat.mul_le_mul_right _ (exponent_le_total_degree_of_mem_support4 P ha i)
 
 theorem val_sum_le_log_card {ι : Type*} (s : Finset ι) (f : ι → MvPolynomial σ ℤ) {d L : ℕ}
-    (h : ∀ i ∈ s, (f i).totalDegree ≤ d ∧ coeffL1Norm (f i) ≤ L) :
-    (∑ i ∈ s, f i).totalDegree ≤ d ∧ coeffL1Norm (∑ i ∈ s, f i) ≤ s.card * L := by
+    (h : ∀ i ∈ s, (f i).totalDegree ≤ d ∧ coeffNorm7 (f i) ≤ L) :
+    (∑ i ∈ s, f i).totalDegree ≤ d ∧ coeffNorm7 (∑ i ∈ s, f i) ≤ s.card * L := by
   refine ⟨(totalDegree_finsetSum _ _).trans (Finset.sup_le fun i hi => (h i hi).1), ?_⟩
-  calc coeffL1Norm (∑ i ∈ s, f i) ≤ ∑ i ∈ s, coeffL1Norm (f i) := coeff_l1_norm_sum_le _ _
+  calc coeffNorm7 (∑ i ∈ s, f i) ≤ ∑ i ∈ s, coeffNorm7 (f i) := coeff_norm_sum_le10 _ _
     _ ≤ ∑ _i ∈ s, L := Finset.sum_le_sum fun i hi => (h i hi).2
     _ = s.card * L := by rw [Finset.sum_const, smul_eq_mul]
 
@@ -136,60 +136,60 @@ theorem bounded_zero (g : ℕ) : Bounded2 g (0 : MvPolynomial σ ℤ) :=
 
 theorem bounded_X (i : σ) : Bounded2 1 (X i : MvPolynomial σ ℤ) := by
   refine ⟨(totalDegree_X i).le, ?_⟩
-  change coeffL1Norm (X i : MvPolynomial σ ℤ) ≤ 2 ^ 1
-  rw [X, coeff_l1_norm_monomial]
+  change coeffNorm7 (X i : MvPolynomial σ ℤ) ≤ 2 ^ 1
+  rw [X, coeff_norm_monomial7]
   norm_num
 
-theorem bounded_C {g : ℕ} {m : ℤ} (hm : m.natAbs ≤ 2 ^ g) : Bounded2 g (C m : MvPolynomial σ ℤ) := by
+theorem bounded_c_of_nat_abs_le {g : ℕ} {m : ℤ} (hm : m.natAbs ≤ 2 ^ g) : Bounded2 g (C m : MvPolynomial σ ℤ) := by
   refine ⟨(totalDegree_C m).le.trans (Nat.zero_le _), ?_⟩
-  change coeffL1Norm (C m : MvPolynomial σ ℤ) ≤ 2 ^ g
-  rwa [C_apply, coeff_l1_norm_monomial]
+  change coeffNorm7 (C m : MvPolynomial σ ℤ) ≤ 2 ^ g
+  rwa [C_apply, coeff_norm_monomial7]
 
 theorem bounded_neg2 {g : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) : Bounded2 g (-P) :=
-  ⟨(totalDegree_neg P).le.trans hP.1, (coeff_l1_norm_neg P).le.trans hP.2⟩
+  ⟨(totalDegree_neg P).le.trans hP.1, (coeff_norm_neg8 P).le.trans hP.2⟩
 
 theorem bounded_add2 {g : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 g P) (hQ : Bounded2 g Q) :
     Bounded2 (g + 1) (P + Q) := by
   refine ⟨(totalDegree_add _ _).trans ((max_le hP.1 hQ.1).trans (Nat.le_succ _)), ?_⟩
-  calc coeffL1Norm (P + Q) ≤ coeffL1Norm P + coeffL1Norm Q := coeff_l1_norm_add_le _ _
+  calc coeffNorm7 (P + Q) ≤ coeffNorm7 P + coeffNorm7 Q := coeff_norm_add_le10 _ _
     _ ≤ 2 ^ g + 2 ^ g := Nat.add_le_add hP.2 hQ.2
     _ = 2 ^ (g + 1) := by ring
 
 theorem laurent_degree_bound_mul {g g' : ℕ} {P Q : MvPolynomial σ ℤ} (hP : Bounded2 g P) (hQ : Bounded2 g' Q) :
     Bounded2 (g + g') (P * Q) :=
   ⟨(totalDegree_mul _ _).trans (Nat.add_le_add hP.1 hQ.1),
-    (coeff_l1_norm_mul_le _ _).trans ((Nat.mul_le_mul hP.2 hQ.2).trans_eq (pow_add _ _ _).symm)⟩
+    (coeff_norm_mul_le6 _ _).trans ((Nat.mul_le_mul hP.2 hQ.2).trans_eq (pow_add _ _ _).symm)⟩
 
 theorem bounded_pow {g : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) (k : ℕ) : Bounded2 (k * g) (P ^ k) := by
   refine ⟨(totalDegree_pow _ _).trans (Nat.mul_le_mul_left _ hP.1), ?_⟩
-  calc coeffL1Norm (P ^ k) ≤ coeffL1Norm P ^ k := coeff_l1_norm_pow_le _ _
+  calc coeffNorm7 (P ^ k) ≤ coeffNorm7 P ^ k := coeff_norm_pow_le4 _ _
     _ ≤ (2 ^ g) ^ k := Nat.pow_le_pow_left hP.2 _
     _ = 2 ^ (k * g) := by rw [← pow_mul, mul_comm]
 
 theorem bounded_pderiv {g : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) (i : σ) :
     Bounded2 (2 * g) (pderiv i P) := by
   refine ⟨(total_degree_pderiv_le P i).trans (hP.1.trans (by omega)), ?_⟩
-  calc coeffL1Norm (pderiv i P) ≤ P.totalDegree * coeffL1Norm P := coeff_sum_pderiv_le P i
+  calc coeffNorm7 (pderiv i P) ≤ P.totalDegree * coeffNorm7 P := coeff_norm_pderiv_le3 P i
     _ ≤ 2 ^ g * 2 ^ g := Nat.mul_le_mul (hP.1.trans (Nat.lt_two_pow_self).le) hP.2
     _ = 2 ^ (2 * g) := by ring
 
 theorem polynomial_bound_rename {g : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) (f : σ → τ) :
     Bounded2 g (rename f P) :=
-  ⟨(totalDegree_rename_le f P).trans hP.1, (coeff_sum_rename_le f P).trans hP.2⟩
+  ⟨(totalDegree_rename_le f P).trans hP.1, (coeff_norm_rename_le4 f P).trans hP.2⟩
 
 theorem support_card_le_of_degree_sum_le {g : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) : P.support.card ≤ 2 ^ g := by
   refine le_trans ?_ hP.2
   rw [Finset.card_eq_sum_ones]
   exact Finset.sum_le_sum fun a ha => Int.natAbs_pos.mpr (mem_support_iff.mp ha)
 
-theorem bounded_finset_sum {g : ℕ} (s : Finset τ) (f : τ → MvPolynomial σ ℤ) (h : ∀ i ∈ s, Bounded2 g (f i)) :
+theorem bounded_sum14 {g : ℕ} (s : Finset τ) (f : τ → MvPolynomial σ ℤ) (h : ∀ i ∈ s, Bounded2 g (f i)) :
     Bounded2 (g + s.card) (∑ i ∈ s, f i) := by
   obtain ⟨h1, h2⟩ := val_sum_le_log_card s f h
   refine ⟨h1.trans (Nat.le_add_right _ _), h2.trans ?_⟩
   calc s.card * 2 ^ g ≤ 2 ^ s.card * 2 ^ g := Nat.mul_le_mul_right _ Nat.lt_two_pow_self.le
     _ = 2 ^ (g + s.card) := by ring
 
-theorem bounded_finset_prod {g : ℕ} (s : Finset τ) (f : τ → MvPolynomial σ ℤ) (h : ∀ i ∈ s, Bounded2 g (f i)) :
+theorem bounded_prod17 {g : ℕ} (s : Finset τ) (f : τ → MvPolynomial σ ℤ) (h : ∀ i ∈ s, Bounded2 g (f i)) :
     Bounded2 (s.card * g) (∏ i ∈ s, f i) := by
   classical
   induction s using Finset.induction_on with
@@ -199,10 +199,10 @@ theorem bounded_finset_prod {g : ℕ} (s : Finset τ) (f : τ → MvPolynomial �
     exact laurent_degree_bound_mul (h i (Finset.mem_insert_self i s))
       (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
-theorem substituted_monomial_bounds {a b : ℕ} (P : MvPolynomial σ ℤ) (ha : P.totalDegree ≤ a)
+theorem total_degree_and_coeff_norm_aeval_term_le {a b : ℕ} (P : MvPolynomial σ ℤ) (ha : P.totalDegree ≤ a)
     (Q : σ → MvPolynomial τ ℤ) (hQ : ∀ i, Bounded2 b (Q i)) {d : σ →₀ ℕ} (hd : d ∈ P.support) :
     (C (P.coeff d) * ∏ i ∈ d.support, Q i ^ d i).totalDegree ≤ a * b ∧
-      coeffL1Norm (C (P.coeff d) * ∏ i ∈ d.support, Q i ^ d i) ≤ (P.coeff d).natAbs * 2 ^ (a * b) := by
+      coeffNorm7 (C (P.coeff d) * ∏ i ∈ d.support, Q i ^ d i) ≤ (P.coeff d).natAbs * 2 ^ (a * b) := by
   have hsum : ∑ i ∈ d.support, d i ≤ a := (le_totalDegree hd).trans ha
   constructor
   · calc (C (P.coeff d) * ∏ i ∈ d.support, Q i ^ d i).totalDegree
@@ -215,13 +215,13 @@ theorem substituted_monomial_bounds {a b : ℕ} (P : MvPolynomial σ ℤ) (ha : 
       _ ≤ a * b := by
         rw [zero_add, ← Finset.sum_mul]
         exact Nat.mul_le_mul_right _ hsum
-  · calc coeffL1Norm (C (P.coeff d) * ∏ i ∈ d.support, Q i ^ d i)
-        ≤ coeffL1Norm (C (P.coeff d)) * coeffL1Norm (∏ i ∈ d.support, Q i ^ d i) := coeff_l1_norm_mul_le _ _
+  · calc coeffNorm7 (C (P.coeff d) * ∏ i ∈ d.support, Q i ^ d i)
+        ≤ coeffNorm7 (C (P.coeff d)) * coeffNorm7 (∏ i ∈ d.support, Q i ^ d i) := coeff_norm_mul_le6 _ _
       _ ≤ (P.coeff d).natAbs * ∏ i ∈ d.support, 2 ^ (b * d i) := by
-        rw [C_apply, coeff_l1_norm_monomial]
-        refine Nat.mul_le_mul_left _ ((coeff_l1_norm_prod_le _ _).trans (Finset.prod_le_prod fun i _ => ?_))
+        rw [C_apply, coeff_norm_monomial7]
+        refine Nat.mul_le_mul_left _ ((coeff_norm_prod_le6 _ _).trans (Finset.prod_le_prod fun i _ => ?_))
         rw [pow_mul]
-        exact (coeff_l1_norm_pow_le _ _).trans (Nat.pow_le_pow_left (hQ i).2 _)
+        exact (coeff_norm_pow_le4 _ _).trans (Nat.pow_le_pow_left (hQ i).2 _)
       _ ≤ (P.coeff d).natAbs * 2 ^ (a * b) := by
         rw [Finset.prod_pow_eq_pow_sum, ← Finset.mul_sum, mul_comm a b]
         exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by norm_num) (Nat.mul_le_mul_left _ hsum))
@@ -231,11 +231,11 @@ theorem bounded_aeval {g g' : ℕ} {P : MvPolynomial σ ℤ} (hP : Bounded2 g P)
   rw [aeval_def, eval₂_eq, algebraMap_eq]
   constructor
   · refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun d hd => ?_)
-    exact (substituted_monomial_bounds P hP.1 Q hQ hd).1.trans (Nat.le_add_left _ _)
-  · calc coeffL1Norm (∑ d ∈ P.support, C (P.coeff d) * ∏ i ∈ d.support, Q i ^ d i)
+    exact (total_degree_and_coeff_norm_aeval_term_le P hP.1 Q hQ hd).1.trans (Nat.le_add_left _ _)
+  · calc coeffNorm7 (∑ d ∈ P.support, C (P.coeff d) * ∏ i ∈ d.support, Q i ^ d i)
         ≤ ∑ d ∈ P.support, (P.coeff d).natAbs * 2 ^ (g * g') :=
-          (coeff_l1_norm_sum_le _ _).trans (Finset.sum_le_sum fun d hd => (substituted_monomial_bounds P hP.1 Q hQ hd).2)
-      _ = coeffL1Norm P * 2 ^ (g * g') := by rw [← Finset.sum_mul]; rfl
+          (coeff_norm_sum_le10 _ _).trans (Finset.sum_le_sum fun d hd => (total_degree_and_coeff_norm_aeval_term_le P hP.1 Q hQ hd).2)
+      _ = coeffNorm7 P * 2 ^ (g * g') := by rw [← Finset.sum_mul]; rfl
       _ ≤ 2 ^ g * 2 ^ (g * g') := Nat.mul_le_mul_right _ hP.2
       _ = 2 ^ (g + g * g') := (pow_add _ _ _).symm
 
@@ -248,7 +248,7 @@ theorem bounded_det {g : ℕ} [Fintype τ] [DecidableEq τ] (M : Matrix τ τ (M
     (hM : ∀ i j, Bounded2 g (M i j)) : Bounded2 (Fintype.card τ * (g + Fintype.card τ)) M.det := by
   set n := Fintype.card τ
   have hValLe7 : ∀ p : Equiv.Perm τ, Bounded2 (n * g) (Equiv.Perm.sign p • ∏ i, M (p i) i) := fun p =>
-    bounded_int_unit_smul (bounded_finset_prod Finset.univ _ fun i _ => hM (p i) i) _
+    bounded_int_unit_smul (bounded_prod17 Finset.univ _ fun i _ => hM (p i) i) _
   rw [Matrix.det_apply]
   obtain ⟨h1, h2⟩ := val_sum_le_log_card Finset.univ _ fun p (_ : p ∈ Finset.univ) => hValLe7 p
   refine ⟨h1.trans (Nat.mul_le_mul_left _ (Nat.le_add_right _ _)), h2.trans ?_⟩
@@ -260,7 +260,7 @@ theorem bounded_det {g : ℕ} [Fintype τ] [DecidableEq τ] (M : Matrix τ τ (M
   calc n.factorial * 2 ^ (n * g) ≤ 2 ^ (n * n) * 2 ^ (n * g) := Nat.mul_le_mul_right _ hFactorialLeTwoPowSq
     _ = 2 ^ (n * (g + n)) := by rw [← pow_add]; ring_nf
 
-theorem bounded_of_coeff_embedding {ρ : Type} {g : ℕ} {P : MvPolynomial σ ℤ} {Q : MvPolynomial ρ ℤ}
+theorem bounded_of_injective_coeff_degree_le {ρ : Type} {g : ℕ} {P : MvPolynomial σ ℤ} {Q : MvPolynomial ρ ℤ}
     (φ : (ρ →₀ ℕ) → (σ →₀ ℕ)) (hφ : Function.Injective φ) (hc : ∀ b, Q.coeff b = P.coeff (φ b))
     (hd : ∀ b, b.degree ≤ (φ b).degree) (hP : Bounded2 g P) : Bounded2 g Q := by
   classical
@@ -274,12 +274,12 @@ theorem bounded_of_coeff_embedding {ρ : Type} {g : ℕ} {P : MvPolynomial σ �
     _ ≤ ∑ x ∈ P.support, (P.coeff x).natAbs :=
         Finset.sum_le_sum_of_subset (Finset.image_subset_iff.mpr hmem)
 
-theorem sumAlgEquiv_monomial (m : σ ⊕ τ →₀ ℕ) (c : ℤ) :
+theorem sum_alg_equiv_monomial2 (m : σ ⊕ τ →₀ ℕ) (c : ℤ) :
     sumAlgEquiv ℤ σ τ (monomial m c) = monomial (Finsupp.sumFinsuppAddEquivProdFinsupp m).1
       (monomial (Finsupp.sumFinsuppAddEquivProdFinsupp m).2 c) := by
   simp [sumAlgEquiv, monomial]
 
-theorem sumAlgEquiv_coeff_coeff (R : MvPolynomial (σ ⊕ τ) ℤ) (a : σ →₀ ℕ) (b : τ →₀ ℕ) :
+theorem coeff_coeff_sum_alg_equiv8 (R : MvPolynomial (σ ⊕ τ) ℤ) (a : σ →₀ ℕ) (b : τ →₀ ℕ) :
     ((sumAlgEquiv ℤ σ τ R).coeff a).coeff b = R.coeff (Finsupp.sumElim a b) := by
   induction R using MvPolynomial.induction_on' with
   | monomial m c =>
@@ -287,16 +287,16 @@ theorem sumAlgEquiv_coeff_coeff (R : MvPolynomial (σ ⊕ τ) ℤ) (a : σ →�
     have key : m = Finsupp.sumElim a b ↔ Finsupp.sumFinsuppAddEquivProdFinsupp m = (a, b) := by
       rw [← AddEquiv.eq_symm_apply]
       rfl
-    rw [sumAlgEquiv_monomial, coeff_monomial, coeff_monomial]
+    rw [sum_alg_equiv_monomial2, coeff_monomial, coeff_monomial]
     simp only [key]
     generalize Finsupp.sumFinsuppAddEquivProdFinsupp m = x
     obtain ⟨p, q⟩ := x
     by_cases h1 : p = a <;> by_cases h2 : q = b <;> simp [h1, h2, coeff_monomial]
   | add p q hp hq => simp [hp, hq]
 
-theorem bounded_sum_coeff {g : ℕ} {R : MvPolynomial (σ ⊕ τ) ℤ} (hR : Bounded2 g R) (a : σ →₀ ℕ) :
+theorem bounded_coeff_sum_alg_equiv7 {g : ℕ} {R : MvPolynomial (σ ⊕ τ) ℤ} (hR : Bounded2 g R) (a : σ →₀ ℕ) :
     Bounded2 g ((sumAlgEquiv ℤ σ τ R).coeff a) := by
-  refine bounded_of_coeff_embedding (Finsupp.sumElim a) (fun b b' h => ?_) (sumAlgEquiv_coeff_coeff R a) (fun b => ?_) hR
+  refine bounded_of_injective_coeff_degree_le (Finsupp.sumElim a) (fun b b' h => ?_) (coeff_coeff_sum_alg_equiv8 R a) (fun b => ?_) hR
   · ext i
     simpa using DFunLike.congr_fun h (Sum.inr i)
   · have hb : b = (Finsupp.sumElim a b).comapDomain Sum.inr Sum.inr_injective.injOn := by
@@ -304,17 +304,17 @@ theorem bounded_sum_coeff {g : ℕ} {R : MvPolynomial (σ ⊕ τ) ℤ} (hR : Bou
     conv_lhs => rw [hb]
     exact Finsupp.degree_comapDomain_le_of_canonicallyOrderedAdd _
 
-theorem univariate_bound_of_option_polynomial {g : ℕ} {R : MvPolynomial (Option σ) ℤ} (hR : Bounded2 g R) :
+theorem univariate_bound_option_equiv_left {g : ℕ} {R : MvPolynomial (Option σ) ℤ} (hR : Bounded2 g R) :
     UnivariateCoefficientBound g (optionEquivLeft ℤ σ R) := by
   refine ⟨(natDegree_optionEquivLeft ℤ R).le.trans ((degreeOf_le_totalDegree R none).trans hR.1), fun k => ?_⟩
-  refine bounded_of_coeff_embedding (fun d => d.optionElim k) (fun d d' h => ?_)
+  refine bounded_of_injective_coeff_degree_le (fun d => d.optionElim k) (fun d d' h => ?_)
     (fun d => optionEquivLeft_coeff_coeff ℤ R k d) (fun d => ?_) hR
   · simpa using congrArg Finsupp.some h
   · have hd : d = (d.optionElim k).some := (Finsupp.some_optionElim k d).symm
     conv_lhs => rw [hd]
     exact Finsupp.degree_comapDomain_le_of_canonicallyOrderedAdd _
 
-theorem eq_sum_rename_coeff_mul_X_pow (R : MvPolynomial (Option σ) ℤ) :
+theorem eq_sum_option_equiv_left_coeff_mul_pow (R : MvPolynomial (Option σ) ℤ) :
     R = ∑ k ∈ Finset.range ((optionEquivLeft ℤ σ R).natDegree + 1),
       rename some ((optionEquivLeft ℤ σ R).coeff k) * X none ^ k := by
   conv_lhs => rw [← (optionEquivLeft ℤ σ).symm_apply_apply R]
@@ -322,20 +322,20 @@ theorem eq_sum_rename_coeff_mul_X_pow (R : MvPolynomial (Option σ) ℤ) :
     Polynomial.eval₂_eq_sum_range]
   rfl
 
-theorem bounded_of_univariate {g : ℕ} {R : MvPolynomial (Option σ) ℤ}
+theorem bounded_of_option_equiv_left_coeff_bound {g : ℕ} {R : MvPolynomial (Option σ) ℤ}
     (hR : UnivariateCoefficientBound g (optionEquivLeft ℤ σ R)) : Bounded2 (2 * g + 1) R := by
   set q := optionEquivLeft ℤ σ R
-  rw [eq_sum_rename_coeff_mul_X_pow R]
+  rw [eq_sum_option_equiv_left_coeff_mul_pow R]
   have hValLe7 : ∀ k ∈ Finset.range (q.natDegree + 1),
       (rename some (q.coeff k) * X none ^ k).totalDegree ≤ 2 * g ∧
-        coeffL1Norm (rename some (q.coeff k) * X none ^ k) ≤ 2 ^ g := fun k hk => by
+        coeffNorm7 (rename some (q.coeff k) * X none ^ k) ≤ 2 ^ g := fun k hk => by
     have hk' : k ≤ g := (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)).trans hR.1
     have hq := polynomial_bound_rename (hR.2 k) (some : σ → Option σ)
-    refine ⟨(totalDegree_mul _ _).trans ?_, (coeff_l1_norm_mul_le _ _).trans ?_⟩
+    refine ⟨(totalDegree_mul _ _).trans ?_, (coeff_norm_mul_le6 _ _).trans ?_⟩
     · rw [totalDegree_X_pow]
       have := hq.1
       omega
-    · rw [X_pow_eq_monomial, coeff_l1_norm_monomial, Int.natAbs_one, mul_one]
+    · rw [X_pow_eq_monomial, coeff_norm_monomial7, Int.natAbs_one, mul_one]
       exact hq.2
   obtain ⟨h1, h2⟩ := val_sum_le_log_card _ _ hValLe7
   refine ⟨h1.trans (Nat.le_succ _), h2.trans ?_⟩
@@ -347,12 +347,12 @@ theorem bounded_of_univariate {g : ℕ} {R : MvPolynomial (Option σ) ℤ}
 end PolynomialBoundProperties
 
 open PolynomialBoundProperties in
-theorem polynomial_bound_properties_hold : PolynomialBoundProperties := by
+theorem polynomial_bound_properties2 : PolynomialBoundProperties := by
   intro σ τ g g' P Q
-  refine ⟨polynomial_bound_mono, bounded_zero g, bounded_X, fun m hm => bounded_C hm, bounded_neg2, bounded_add2,
+  refine ⟨polynomial_bound_mono, bounded_zero g, bounded_X, fun m hm => bounded_c_of_nat_abs_le hm, bounded_neg2, bounded_add2,
     laurent_degree_bound_mul, bounded_pow, bounded_pderiv, polynomial_bound_rename, support_card_le_of_degree_sum_le,
-    fun hP f hf => bounded_aeval hP f hf, fun s f hf => ⟨bounded_finset_sum s f hf, bounded_finset_prod s f hf⟩,
-    fun M hM => bounded_det M hM, fun R hR a => bounded_sum_coeff hR a,
-    fun R hR => univariate_bound_of_option_polynomial hR, fun R hR => bounded_of_univariate hR⟩
+    fun hP f hf => bounded_aeval hP f hf, fun s f hf => ⟨bounded_sum14 s f hf, bounded_prod17 s f hf⟩,
+    fun M hM => bounded_det M hM, fun R hR a => bounded_coeff_sum_alg_equiv7 hR a,
+    fun R hR => univariate_bound_option_equiv_left hR, fun R hR => bounded_of_option_equiv_left_coeff_bound hR⟩
 
 end ArithmeticCore.V.Vojta

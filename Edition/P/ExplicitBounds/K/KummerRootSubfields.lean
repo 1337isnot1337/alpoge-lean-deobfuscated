@@ -62,7 +62,7 @@ theorem finite_dimensional_restrict_adjoin_radical (hl : 0 < l) (h : θ ^ l = al
   have := number_field_adjoin_of_pow_eq2 hl h
   (NumberField.of_ringEquiv _ _ (restrictScalarsRingEquiv K⟮θ⟯)).to_finiteDimensional
 
-def radicalSubfield (hl : 0 < l) (z : K) (h : θ ^ l = algebraMap K _ z) : Subfields2 :=
+def radicalSubfield (hl : 0 < l) (z : K) (h : θ ^ l = algebraMap K _ z) : EmbeddedNumberField :=
   ⟨(K⟮θ⟯).restrictScalars ℚ, finite_dimensional_restrict_adjoin_radical hl h⟩
 
 def adjoinRadicalSubfieldEquiv (hl : 0 < l) (h : θ ^ l = algebraMap K _ z) : K⟮θ⟯ ≃ₐ[ℚ] (radicalSubfield hl z h).1 :=
@@ -81,7 +81,7 @@ theorem finrank_root_subfield_le (hl : 0 < l) (h : θ ^ l = algebraMap K _ z) :
   exact Nat.mul_le_mul_left _ (finrank_adjoin_le_of_pow_eq2 hl h)
 
 theorem prime_dvd_discr_radical_subfield_dvd_mul (root : kummerDiscrPrimes) (hl : 0 < l) {m : ℕ} (hz : z ≠ 0)
-    (hout : isLocalPower m l z)
+    (hout : HasPowerValuationsAwayFrom m l z)
     (hD : ∀ p : ℕ, p.Prime → (p : ℤ) ∣ discr K → p ∣ m) (h : θ ^ l = algebraMap K _ z) :
     ∀ p : ℕ, p.Prime → (p : ℤ) ∣ discr (radicalSubfield hl z h).1 → p ∣ l * m := by
   intro p hp hpd
@@ -94,7 +94,7 @@ theorem prime_dvd_discr_radical_subfield_dvd_mul (root : kummerDiscrPrimes) (hl 
   · exact Dvd.dvd.mul_left (hD p hp h1) l
 
 open Classical in
-theorem card_radical_subfield_fiber_le2 (roots : kummerCountBound) {ι : Type} [Fintype ι] (hl : 0 < l) {z : ι → K}
+theorem card_radical_subfield_fiber_le2 (roots : RadicalClassesPerExtensionBound) {ι : Type} [Fintype ι] (hl : 0 < l) {z : ι → K}
     (hz : ∀ i, z i ≠ 0) (hdist : ∀ i j, (∃ y : K, z i = z j * y ^ l) → i = j)
     {θ : ι → AlgebraicClosure ℚ}
     (hθ : ∀ i, θ i ^ l = algebraMap K _ (z i)) (i₀ : ι) :

@@ -21,29 +21,29 @@ open ArithmeticCore ArithmeticCore.D
 
 theorem bound_of_prime_selection {boundFn2 : ℕ → ℕ → ℕ → ℕ} (hF : LargeHeightReductionStatement boundFn2) (hA : SingleWittWitnessStatement)
     (hP : ProductWittWitnessStatement) {a N d J₀ Q : ℕ}
-    (hO : NumberFieldPrimeSelectionBound d (Fin 5) (Fin 2) 2 1 (heightScaleFactor a N d) J₀ Q) :
+    (hO : NumberFieldPrimeSelectionBound d (Fin 5) (Fin 2) 2 1 (curveSelectionDegreeBound a N d) J₀ Q) :
     weightedCurveHeightBound a N d ((boundFn2 a N d * (J₀ + Q + 1) : ℕ) : ℝ) := by
   intro F _ _ hd G α β lam hD s t hst
   by_contra hlt
-  obtain ⟨J, paramIndex, m0, z, tauExt, M, hJLe, hJQ, hTauNonneg, hz, hρ, hnx, hγ, hMBound, hMk, hp⟩ :=
+  obtain ⟨J, integralModel, m0, z, weightScale, M, hJLe, hDiscriminantTermLeJ, hTauNonneg, hz, hρ, hnx, hγ, hExcludedIntegerNe, hMk, hp⟩ :=
     hF a N d J₀ Q F hd G α β lam hD s t hst (lt_of_not_ge hlt)
-  obtain ⟨p, _, σ, hSigmaSpec, hkp, -, hV⟩ := hO F hd J z (curveRelations paramIndex m0) (fun _ => 0)
-    (fun _ => witnessWeightBound a N + 1) (fun l => tauExt * fiveVariableWeights a l)
-    (fun _ => d * witnessWeightBound a N * tauExt) M hJLe hJQ hz hρ
+  obtain ⟨p, _, σ, hPrimeAvoidsExcluded, hkp, -, hUniversalVanishing⟩ := hO F hd J z (curveRelations integralModel m0) (fun _ => 0)
+    (fun _ => witnessWeightBound a N + 1) (fun l => weightScale * fiveVariableWeights a l)
+    (fun _ => d * witnessWeightBound a N * weightScale) M hJLe hDiscriminantTermLeJ hz hρ
     (fun _ _ => ⟨(D.base_size_add_one_le_size a N).trans
-      (D.size_le_selection_size a N d), hnx, by positivity, hγ⟩) hMBound hMk
+      (D.size_le_selection_size a N d), hnx, by positivity, hγ⟩) hExcludedIntegerNe hMk
   have hk : relationWeightCutoff a N < p :=
     (D.size_le_selection_size a N d).trans_lt hkp
-  obtain ⟨paramWitness, hParamWitness, hPowNeZero⟩ := hP a N d (heightScaleFactor a N d) p σ paramIndex m0 z tauExt hTauNonneg
+  obtain ⟨productWitness, hProductInNull, hProductEvaluationNe⟩ := hP a N d (curveSelectionDegreeBound a N d) p σ integralModel m0 z weightScale hTauNonneg
     (D.two_mul_degree_mul_size_le_selection_size a N d) fun i => by
-      obtain ⟨α', β', alpha, hFBound, hDAux, hDistBound, hxz, hx, hm, hEval⟩ := hp p (σ i) hSigmaSpec hkp
-      exact hA a N p hk (paramIndex.map (MvPolynomial.map (σ i))) (σ i m0) (fun l => σ i (z l)) α' β'
-        alpha hFBound hDAux hDistBound hxz hx hm hEval
-  exact hPowNeZero (hV paramWitness hParamWitness)
+      obtain ⟨α', β', reducedLambda, hWittRingAdmissible, hReducedCurveData, hDerivativeNormAtInfinityNe, hxz, hx, hm, hLiftedRelationsVanish⟩ := hp p (σ i) hPrimeAvoidsExcluded hkp
+      exact hA a N p hk (integralModel.map (MvPolynomial.map (σ i))) (σ i m0) (fun l => σ i (z l)) α' β'
+        reducedLambda hWittRingAdmissible hReducedCurveData hDerivativeNormAtInfinityNe hxz hx hm hLiftedRelationsVanish
+  exact hProductEvaluationNe (hUniversalVanishing productWitness hProductInNull)
 
 def curveHeightBoundFromEstimates (B growthBound2 : ℕ → ℕ) (boundFn2 : ℕ → ℕ → ℕ → ℕ) (a N d : ℕ) : ℕ :=
-  boundFn2 a N d * (B (growthBound2 (heightScaleFactor a N d)) +
-    (B (growthBound2 (heightScaleFactor a N d)) + 1) * growthBound2 (heightScaleFactor a N d) + 1)
+  boundFn2 a N d * (B (growthBound2 (curveSelectionDegreeBound a N d)) +
+    (B (growthBound2 (curveSelectionDegreeBound a N d)) + 1) * growthBound2 (curveSelectionDegreeBound a N d) + 1)
 
 theorem coordinate_update_gram_bound_of_vanishing {B growthBound2 : ℕ → ℕ} {boundFn2 : ℕ → ℕ → ℕ → ℕ} (hB : uniformIntegerVanishing B)
     (hO : numberFieldVanishingReduction growthBound2)
@@ -52,7 +52,7 @@ theorem coordinate_update_gram_bound_of_vanishing {B growthBound2 : ℕ → ℕ}
   intro a N d
   have h5 := D.five_le_selection_size a N d
   have hDegreeData := D.five_mul_degree_le_selection_size a N d
-  generalize hk : heightScaleFactor a N d = k at h5 hDegreeData
+  generalize hk : curveSelectionDegreeBound a N d = k at h5 hDegreeData
   have hKLeBound : k ≤ growthBound2 k := le_trans (by nlinarith) (hO.1 k)
   have hc : NumberFieldPrimeSelectionBound d (Fin 5) (Fin 2) 2 1 k (B (growthBound2 k)) ((B (growthBound2 k) + 1) * growthBound2 k) :=
     hO.2 d (Fin 5) (Fin 2) 2 1 k _ _ (by simp; omega) (by simp; omega) (by omega) (by norm_num)

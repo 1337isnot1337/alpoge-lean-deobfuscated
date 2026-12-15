@@ -19,23 +19,23 @@ theorem base_size_add_one_le_size (a N : ℕ) : ArithBounds.Curves2.witnessWeigh
   generalize 100 * a ^ 2 * N ^ 4 = X
   omega
 
-theorem size_le_selection_size (a N d : ℕ) : ArithBounds.Curves2.relationWeightCutoff a N ≤ ArithBounds.Curves2.heightScaleFactor a N d := by
-  unfold ArithBounds.Curves2.heightScaleFactor
+theorem size_le_selection_size (a N d : ℕ) : ArithBounds.Curves2.relationWeightCutoff a N ≤ ArithBounds.Curves2.curveSelectionDegreeBound a N d := by
+  unfold ArithBounds.Curves2.curveSelectionDegreeBound
   nlinarith [Nat.zero_le (ArithBounds.Curves2.relationWeightCutoff a N)]
 
-theorem two_mul_degree_mul_size_le_selection_size (a N d : ℕ) : 2 * d * ArithBounds.Curves2.relationWeightCutoff a N ≤ ArithBounds.Curves2.heightScaleFactor a N d := by
-  unfold ArithBounds.Curves2.heightScaleFactor
+theorem two_mul_degree_mul_size_le_selection_size (a N d : ℕ) : 2 * d * ArithBounds.Curves2.relationWeightCutoff a N ≤ ArithBounds.Curves2.curveSelectionDegreeBound a N d := by
+  unfold ArithBounds.Curves2.curveSelectionDegreeBound
   nlinarith [Nat.zero_le (ArithBounds.Curves2.relationWeightCutoff a N)]
 
-theorem five_mul_degree_le_selection_size (a N d : ℕ) : 5 * d ≤ ArithBounds.Curves2.heightScaleFactor a N d := by
+theorem five_mul_degree_le_selection_size (a N d : ℕ) : 5 * d ≤ ArithBounds.Curves2.curveSelectionDegreeBound a N d := by
   have := five_le_size a N
-  unfold ArithBounds.Curves2.heightScaleFactor
+  unfold ArithBounds.Curves2.curveSelectionDegreeBound
   nlinarith
 
-theorem five_le_selection_size (a N d : ℕ) : 5 ≤ ArithBounds.Curves2.heightScaleFactor a N d := le_trans (five_le_size a N) (size_le_selection_size a N d)
+theorem five_le_selection_size (a N d : ℕ) : 5 ≤ ArithBounds.Curves2.curveSelectionDegreeBound a N d := le_trans (five_le_size a N) (size_le_selection_size a N d)
 
 theorem bound_of_prime_selection {boundFn2 : ℕ → ℕ → ℕ → ℕ} (hF : ArithBounds.Curves2.LargeHeightReductionStatement boundFn2) (hA : ArithBounds.Curves2.SingleWittWitnessStatement) (hP : ArithBounds.Curves2.ProductWittWitnessStatement) {a N d J₀ Q : ℕ}
-    (hO : NumberFieldPrimeSelectionBound d (Fin 5) (Fin 2) 2 1 (ArithBounds.Curves2.heightScaleFactor a N d) J₀ Q) :
+    (hO : NumberFieldPrimeSelectionBound d (Fin 5) (Fin 2) 2 1 (ArithBounds.Curves2.curveSelectionDegreeBound a N d) J₀ Q) :
     weightedCurveHeightBound a N d ((boundFn2 a N d * (J₀ + Q + 1) : ℕ) : ℝ) := by
   intro F _ _ hd G α β lam hD s t hst
   by_contra hlt
@@ -47,7 +47,7 @@ theorem bound_of_prime_selection {boundFn2 : ℕ → ℕ → ℕ → ℕ} (hF : 
     (fun j _ => ⟨le_trans (base_size_add_one_le_size a N) (size_le_selection_size a N d), hnx, by positivity, hγ⟩)
     hMBound hMk
   have hk : ArithBounds.Curves2.relationWeightCutoff a N < p := lt_of_le_of_lt (size_le_selection_size a N d) hkp
-  obtain ⟨poly, hPoly, hPowNeZero⟩ := hP a N d (ArithBounds.Curves2.heightScaleFactor a N d) p σ paramIndex m0 z tauExt hTauNonneg (two_mul_degree_mul_size_le_selection_size a N d) fun i => by
+  obtain ⟨poly, hPoly, hPowNeZero⟩ := hP a N d (ArithBounds.Curves2.curveSelectionDegreeBound a N d) p σ paramIndex m0 z tauExt hTauNonneg (two_mul_degree_mul_size_le_selection_size a N d) fun i => by
     obtain ⟨α', β', alpha, hFBound, hDAux, hDistBound, hxz, hx, hm, hEval⟩ := hp p (σ i) hSigma hkp
     exact hA a N p hk (paramIndex.map (MvPolynomial.map (σ i))) (σ i m0) (fun l => σ i (z l)) α' β' alpha hFBound hDAux hDistBound hxz hx hm hEval
   exact hPowNeZero (hv poly hPoly)
@@ -57,14 +57,14 @@ end ArithmeticCore.D
 namespace ArithmeticCore.D
 
 def coordinateUpdateGramConstant (B growthBound2 : ℕ → ℕ) (boundFn2 : ℕ → ℕ → ℕ → ℕ) (a N d : ℕ) : ℕ :=
-  boundFn2 a N d * (B (growthBound2 (ArithBounds.Curves2.heightScaleFactor a N d)) + (B (growthBound2 (ArithBounds.Curves2.heightScaleFactor a N d)) + 1) * growthBound2 (ArithBounds.Curves2.heightScaleFactor a N d) + 1)
+  boundFn2 a N d * (B (growthBound2 (ArithBounds.Curves2.curveSelectionDegreeBound a N d)) + (B (growthBound2 (ArithBounds.Curves2.curveSelectionDegreeBound a N d)) + 1) * growthBound2 (ArithBounds.Curves2.curveSelectionDegreeBound a N d) + 1)
 
 theorem coordinate_update_gram_bound_of_vanishing {B growthBound2 : ℕ → ℕ} {boundFn2 : ℕ → ℕ → ℕ → ℕ} (hB : uniformIntegerVanishing B) (hO : numberFieldVanishingReduction growthBound2)
     (hF : ArithBounds.Curves2.LargeHeightReductionStatement boundFn2) (hA : ArithBounds.Curves2.SingleWittWitnessStatement) (hP : ArithBounds.Curves2.ProductWittWitnessStatement) : CoordinateUpdateGramBound (coordinateUpdateGramConstant B growthBound2 boundFn2) := by
   intro a N d
   have h5 := five_le_selection_size a N d
   have hKBound := five_mul_degree_le_selection_size a N d
-  generalize hk : ArithBounds.Curves2.heightScaleFactor a N d = k at h5 hKBound
+  generalize hk : ArithBounds.Curves2.curveSelectionDegreeBound a N d = k at h5 hKBound
   have hs := hO.1 k
   have hKLeBlockSize : k ≤ growthBound2 k := le_trans (by nlinarith) hs
   have hc : NumberFieldPrimeSelectionBound d (Fin 5) (Fin 2) 2 1 k (B (growthBound2 k)) ((B (growthBound2 k) + 1) * growthBound2 k) :=

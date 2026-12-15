@@ -65,7 +65,7 @@ private theorem pderiv_degree_and_coeff_norm_le {σ : Type} (P : MvPolynomial σ
     rw [coeff_norm_monomial, Int.natAbs_mul, Int.natAbs_natCast, mul_comm]
     exact Nat.mul_le_mul_right _ ((monomial_le_degreeOf i ha).trans (degreeOf_le_totalDegree P i))
 
-private theorem derivation_aeval_sum {σ K : Type} [Fintype σ] [Field K] [CharZero K]
+private theorem derivation_aeval_eq_sum_pderiv18 {σ K : Type} [Fintype σ] [Field K] [CharZero K]
     (D : Derivation ℚ K K) (v : σ → K) (P : MvPolynomial σ ℤ) :
     D (aeval v P) = ∑ j, aeval v (pderiv j P) * D (v j) := by
   classical
@@ -83,16 +83,16 @@ private theorem derivation_aeval_sum {σ K : Type} [Fintype σ] [Field K] [CharZ
     rw [hSingle, Finset.mul_sum]
     exact congrArg _ (Finset.sum_congr rfl fun j _ ↦ by ring)
 
-private theorem polynomial_bound_mono {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g')
+private theorem bounded_mono78 {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : g ≤ g')
     (hP : Bounded2 g P) : Bounded2 g' P :=
   ⟨hP.1.trans h, hP.2.trans (Nat.pow_le_pow_right two_pos h)⟩
 
 private theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ}
     (h : g ≤ g') (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x :=
   let ⟨H, hH, hb, hz⟩ := hx
-  ⟨H, hH, polynomial_bound_mono h hb, hz⟩
+  ⟨H, hH, bounded_mono78 h hb, hz⟩
 
-private theorem lt_growth {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b < G b :=
+private theorem self_lt_growth3 {G : ℕ → ℕ} (hG : Good G) (b : ℕ) : b < G b :=
   (Nat.lt_add_of_pos_right two_pos).trans_le ((Nat.le_self_pow (by omega) _).trans (hG.2 b))
 
 theorem derivation_bound_of_relation_estimates : DerivationBoundOfSimpleRelation := by
@@ -102,15 +102,15 @@ theorem derivation_bound_of_relation_estimates : DerivationBoundOfSimpleRelation
   have hPowBound19 : coeffNorm P ≤ 2 ^ G g := hPb.2
   set N := G g
   set v : Option E.τ → E.K := fun o ↦ o.elim x E.y
-  have hchain := derivation_aeval_sum D v P
+  have hchain := derivation_aeval_eq_sum_pderiv18 D v P
   rw [hP0, D.map_zero, Fintype.sum_option] at hchain
   have hvSpec : v none = x := rfl
   have hvs : ∀ i, v (some i) = E.y i := fun _ ↦ rfl
   simp only [hvSpec, hvs] at hchain
-  have hgEq2 : g ≤ N := (lt_growth hL.1 g).le
+  have hgEq2 : g ≤ N := (self_lt_growth3 hL.1 g).le
   have hN2 : N ≤ 2 ^ N := (Nat.lt_two_pow_self).le
   have hNCubeLe : 1 ≤ N := by
-    have := lt_growth hL.1 g
+    have := self_lt_growth3 hL.1 g
     omega
   set b : MvPolynomial (Option E.τ ⊕ E.τ) ℤ := rename Sum.inl (pderiv none P) with hb
   set a : MvPolynomial (Option E.τ ⊕ E.τ) ℤ :=
@@ -156,7 +156,7 @@ theorem derivation_bound_of_relation_estimates : DerivationBoundOfSimpleRelation
         Sum.elim_inr]
       linear_combination -hchain
   refine alg_of_size_mono2 ?_ ((hR E (3 * N) _).1 w (D x) hwB hq)
-  have auxiliaryBlockCompatibility : id ≤ G := fun b' ↦ (lt_growth hL.1 b').le
+  have auxiliaryBlockCompatibility : id ≤ G := fun b' ↦ (self_lt_growth3 hL.1 b').le
   have hNG : 3 * N ≤ G N := by
     have h1 := Nat.pow_le_pow_right (n := N + 2) (by omega) (show 2 ≤ N + 2 by omega)
     have h2 := hL.1.2 N

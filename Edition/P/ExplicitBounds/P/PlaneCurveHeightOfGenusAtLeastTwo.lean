@@ -8,7 +8,7 @@ import P.ExplicitBounds.E.EffectiveMordellBoundAssembly
 namespace ArithBounds.EffectiveMordell2
 open NumberField Module ArithmeticCore _root_.StatementData
 
-theorem planeCurveBound (δ : ℕ) (K : Type) [Field K] [NumberField K]
+theorem plane_curve_max_height_bound (δ : ℕ) (K : Type) [Field K] [NumberField K]
     (i : K →+* PlaneModel2.AlgNumbers) (G : MvPolynomial (Fin 2) K) (η : ℝ) (hδ : G.totalDegree ≤ δ)
     (hG : PlaneModel2.IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G)) (hη : ∀ m, ht (G.coeff m) ≤ η) (x y : K)
     (h : MvPolynomial.eval ![x, y] G = 0) :

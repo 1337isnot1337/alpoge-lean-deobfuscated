@@ -57,7 +57,7 @@ theorem exists_shift_weighted_dist_le (u : F) (q : F[X]) (hq : q ≠ 0) :
   exact hjNotMem.1 (Finset.mem_biUnion.2 ⟨w, Finset.mem_univ _, Finset.mem_filter.2 ⟨hjMem, hlt⟩⟩)
 
 theorem ht_root_le {a N d : ℕ} (hd : finrank ℚ F = d)
-    {poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]} (hG : RingAdmissible a N poly4) {L : ℝ} (hL : 0 ≤ L)
+    {poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]} (hG : WeightedMonicFormOverRing a N poly4) {L : ℝ} (hL : 0 ≤ L)
     (hCoeffLogHouseLe : ∀ i e, Real.log (max 1 (house (((poly4.coeff i).coeff e : 𝓞 F) : F))) ≤ L)
     (hDL : ∀ i e, Real.log (max 1 (house ((((derivative poly4).coeff i).coeff e : 𝓞 F) : F))) ≤ L)
     (hPairZeroOne : MvPolynomial.eval ![0, 1] (upper_companion (mapToField poly4) (derivative (mapToField poly4))) ≠ 0)

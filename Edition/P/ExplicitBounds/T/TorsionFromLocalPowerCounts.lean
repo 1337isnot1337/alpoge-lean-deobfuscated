@@ -21,7 +21,7 @@ def PowerClassCountingBound (C : ℕ → ℕ) : Prop :=
     ∀ g l : ℕ, 0 < l → l ≤ g → ∀ (K ι : Type) [Field K] [NumberField K]
   [Fintype ι] (m : ℕ) (z : ι → K), finrank ℚ K ≤ g → 0 < m →
       (∀ p : ℕ, p.Prime → (p : ℤ) ∣ discr K → p ∣ m) →
-    (∀ i, z i ≠ 0 ∧ FieldCounting.DiscriminantTools.isLocalPower m l (z i)) → (∀ i j, (∃ y : K, z i = z
+    (∀ i, z i ≠ 0 ∧ FieldCounting.DiscriminantTools.HasPowerValuationsAwayFrom m l (z i)) → (∀ i j, (∃ y : K, z i = z
         j * y ^ l) → i = j) →
     (Fintype.card ι : ℝ) ≤ C g * (m : ℝ) ^ (1 / (g + 1) : ℝ)
 
@@ -50,7 +50,7 @@ theorem local_power_count_of_unramified {C : ℕ → ℕ} (h : UnramifiedOutside
       IsScalarTower.of_algebraMap_eq' (Subsingleton.elim _ _)
   choose θ hθ using fun i => IsAlgClosed.exists_pow_nat_eq
       (algebraMap K (AlgebraicClosure ℚ) (z i)) hl
-  let Φ : ι → Subfields2 :=
+  let Φ : ι → EmbeddedNumberField :=
       fun i => FieldCounting.DiscriminantTools.KummerRootSubfields.radicalSubfield hl (z i) (hθ i)
   let T := Finset.univ.image Φ
   have hFiberCardBound : ∀ b ∈ T, (Finset.univ.filter fun i => Φ i = b).card ≤ (g + 1) ^ g := fun b hb => by
@@ -62,7 +62,7 @@ theorem local_power_count_of_unramified {C : ℕ → ℕ} (h : UnramifiedOutside
     rw [← Finset.card_univ, Finset.card_eq_sum_card_image Φ Finset.univ]
     exact Finset.sum_le_card_nsmul _ _ _ hFiberCardBound
   have hsub : ∀ e ∈ Finset.range (g ^ 2 + 1),
-      ((T.filter fun F : Subfields2 => finrank ℚ F.1 = e).card : ℝ) ≤
+      ((T.filter fun F : EmbeddedNumberField => finrank ℚ F.1 = e).card : ℝ) ≤
       C (g ^ 2) * ((g + 1) * (m : ℝ) ^ (1 / (g + 1) : ℝ)) := by
     intro e he
     obtain ⟨hfin, hle⟩ := h (g ^ 2) e (Nat.lt_succ_iff.1 (Finset.mem_range.1 he)) (l * m)
@@ -75,7 +75,7 @@ theorem local_power_count_of_unramified {C : ℕ → ℕ} (h : UnramifiedOutside
     obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hFMem
     exact ⟨hFFilter, FieldCounting.DiscriminantTools.KummerRootSubfields.prime_dvd_discr_radical_subfield_dvd_mul
         FieldCounting.DiscriminantTools.kummer_discr_primes_holds hl (hz i).1 (hz i).2 hD (hθ i)⟩
-  have hmaps : (T : Set Subfields2).MapsTo (fun F : Subfields2 => finrank ℚ F.1)
+  have hmaps : (T : Set EmbeddedNumberField).MapsTo (fun F : EmbeddedNumberField => finrank ℚ F.1)
       (Finset.range (g ^ 2 + 1)) := by
     intro F hF
     obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 (Finset.mem_coe.1 hF)
@@ -104,7 +104,7 @@ theorem torsion_bound_of_local_power_count {C : ℕ → ℕ} (h : PowerClassCoun
         (Int.natAbs_pos.mpr (discr_ne_zero K))
     (fun p _ h => by simpa using Int.natAbs_dvd_natAbs.mpr h)
     (fun c => ⟨by simpa using FieldCounting.DiscriminantTools.ClassGroupTorsion.gen_ne_zero l c,
-        FieldCounting.DiscriminantTools.ClassGroupTorsion.gen_isLocalPower _ l c⟩)
+        FieldCounting.DiscriminantTools.ClassGroupTorsion.generator_has_power_valuations _ l c⟩)
     (fun i j h => FieldCounting.DiscriminantTools.ClassGroupTorsion.eq_of_gen_ratio_pow l hl i j h)
   have habs : ((discr K).natAbs : ℝ) = |(discr K : ℝ)| := by
     rw [Nat.cast_natAbs, Int.cast_abs]

@@ -2,14 +2,14 @@
 
 This independent reading edition gives the Alpöge–Anonymous–Claude proofs descriptive names, mathematical explanations and a trail back to the original Lean declarations.
 
-> **Work in progress.** [Complete source trees for 5 of 41 statements](Edition/STATUS.md) are available as reading drafts. **0 of 41** have a full Lean build and mathematical review here. The [rational abc teaching draft](RationalAbc.lean) still has [three hypotheses](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/11). [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) cover the original projects.
+> **Work in progress.** [Complete source trees for 5 of 41 statements](Edition/STATUS.md) are available as reading drafts. **0 of 41** have a full Lean build and mathematical review here. The [rational abc teaching draft](RationalAbc.lean) still has [three hypotheses](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/14). [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) cover the original projects.
 
-**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 105 whole-file drafts in the teaching materials
+**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 107 whole-file drafts in the teaching materials
 
 <!-- edition-coverage -->
-**[Proof library drafts](Edition/)** · 32,384 of 100,481 original paths (32.23%) · 4,491 reading modules · 124,915 proposed names
+**[Proof library drafts](Edition/)** · 32,699 of 100,481 original paths (32.54%) · 4,623 reading modules · 143,212 proposed names
 
-![32.23% of archived paths recoverable from the reading drafts](.github/edition-progress.svg)
+![32.54% of archived paths recoverable from the reading drafts](.github/edition-progress.svg)
 
 Coverage measures byte-for-byte source recovery. It includes the 41 unchanged statement files. Lean checks and mathematical review are tracked separately.
 <!-- /edition-coverage -->
@@ -36,14 +36,14 @@ Each segment represents one row below. The remaining mathematical inputs may acc
 | 4. Bound the explicit cutoff by a double exponential | Draft | [Growth](RationalAbc/Growth.lean) · [Height](RationalAbc/Height.lean) · [Cutoff](RationalAbc/Cutoff.lean) |
 | 5. Establish the harmonic inequality at powers of two | Draft | [Harmonic estimate](RationalAbc/Harmonic.lean) |
 | 6. Combine the inputs using the same cutoff for both conclusions | Draft | [Large case](RationalAbc/LargeCase.lean) · [Prime selection](RationalAbc/PrimeSelection.lean) · [Final step](RationalAbc.lean) |
-| 7. Construct the homogeneous polynomial certificate | Open | The [auxiliary polynomial](RationalAbc/Auxiliary.lean) satisfies all three vanishing conditions. [Certificate construction](RationalAbc/Certificates.lean) now needs only [elimination](RationalAbc/Certificates/Construction.lean#L28-L37). One input is [variable support of divisors](RationalAbc/Elimination/Support.lean). |
-| 8. Derive the radical bound from the certificate and prime selection | Open | Supply `deduce` by evaluating the polynomial at the chosen prime |
+| 7. Construct the homogeneous polynomial certificate | Open | The [auxiliary polynomial](RationalAbc/Auxiliary.lean) satisfies all three vanishing conditions. [Certificate construction](RationalAbc/Certificates.lean) now needs only [elimination](RationalAbc/Certificates/Construction.lean#L28-L37). See [polynomial dependence](RationalAbc/Elimination/PolynomialDependence.lean), [variable support of divisors](RationalAbc/Elimination/Support.lean) and [extremal weights in products](RationalAbc/Elimination/ProductWeights.lean). |
+| 8. Derive the radical bound from the certificate and prime selection | Open | The [contradiction at the selected prime](RationalAbc/WeightedPoint.lean) reduces this step to [second-stage membership](RationalAbc/WeightedPoint/Vanishing.lean#L83-L88) |
 | 9. Prove uniform prime selection with the original vanishing condition | Open | Supply `uniform` at the explicit height bound |
 | 10. Check the complete translated result against the public statement | Open | Compile, compare the statement and audit the axioms |
 
-The [entry theorem](RationalAbc.lean#L33-L42) uses the [homogeneous certificate](RationalAbc/Certificates/Construction.lean#L60-L67) from the original proof. It assumes elimination (`eliminate`), the radical bound from the certificate and prime selection (`deduce`), and uniform prime selection (`uniform`). The vanishing predicate `V` still needs to be instantiated.
+The [entry theorem](RationalAbc.lean) `abc_and_logGap_of_second_stage` uses the original [homogeneous certificate](RationalAbc/Certificates/Construction.lean#L60-L67) and [vanishing test](RationalAbc/WeightedPoint/Vanishing.lean#L57-L65). It assumes elimination (`eliminate`), membership of the lifted terminal polynomial in the second space (`member`), and uniform prime selection (`uniform`).
 
-The [optional integration draft](Integration/) connects the three inputs to original project 11 lemmas. It translates the [prime-exponent factorization](RationalAbc/Factorization.lean), [construction of the weighted point](Integration/PointWeights.lean), [certificate construction](RationalAbc/Certificates/Construction.lean) and [terminal contradiction](Integration/Contradiction.lean), and still depends on 2,471 upstream modules. Its build is pending.
+The [optional integration draft](Integration/) connects these three inputs to original project 11 lemmas. It still depends on 2,471 upstream modules. Its full build is pending.
 
 ## How do we find the auxiliary polynomial?
 
@@ -63,7 +63,13 @@ The standalone theorem [`Auxiliary.auxiliary_polynomial`](RationalAbc/Auxiliary.
 
 [Elimination](RationalAbc/Certificates/Construction.lean#L28-L37) would give a nonzero homogeneous binary form of degree $\delta$ whose [lift](RationalAbc/Certificates/Lift.lean) lies in the derivative ideal of the auxiliary polynomial. The ideal allows arbitrary multipliers. The certificate bounds their weight by $\delta$.
 
-The lift has exact weight $\delta$, so [projecting the ideal expression](RationalAbc/Certificates/Ideal.lean#L160-L200) to this weight preserves the lift. Every derivative has nonnegative weight, leaving at most $\delta$ for its multiplier. The [derivative estimates](RationalAbc/Certificates/Derivative.lean) put the other factor in the [certificate space](RationalAbc/Certificates/Construction.lean#L89-L116). This proves [`certificate_from_balance`](RationalAbc/Certificates.lean#L24-L28) conditional on elimination.
+The lift has exact weight $\delta$, so [projecting the ideal expression](RationalAbc/Certificates/Ideal.lean#L160-L200) to this weight preserves the lift. Each nonzero derivative has nonnegative weight, leaving at most $\delta$ for its multiplier. The [derivative estimates](RationalAbc/Certificates/Derivative.lean) put the other factor in the [certificate space](RationalAbc/Certificates/Construction.lean#L89-L116). This proves [`certificate_from_balance`](RationalAbc/Certificates.lean#L24-L28) conditional on elimination.
+
+## Why must the chosen prime avoid $bc$?
+
+Assume the logarithmic radical bound fails and order the summands so $a\le b$. [Factor each of $a,b,c$](RationalAbc/Factorization.lean) and use the factors to [construct a weighted integer point](RationalAbc/WeightedPoint/PointWeights.lean). The [polynomial bounds](RationalAbc/WeightedPoint/PolynomialBounds.lean) allow [prime selection](RationalAbc/WeightedPoint/Selection.lean) at height $4\log c$ with the integer to avoid set to $bc$.
+
+If the lift of $(Y(X+Y))^{2\kappa+1}$ belongs to the second space, the vanishing test forces its value to be zero. [Evaluation at the point](RationalAbc/WeightedPoint.lean#L40-L66) gives $(bc)^{p^m(2\kappa+1)}$ in characteristic $p$. Since $p$ divides neither $b$ nor $c$, this value is nonzero. [Read the full argument](Integration/PrimeAvoidingBC.md).
 
 Run `python3 scripts/check_abc.py` to build and audit the main results. With [archive parts 10 and 11](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) in one directory, `python3 scripts/check_abc.py ARCHIVE_DIR` also checks the translated statements against project 11.
 
@@ -102,8 +108,8 @@ The two helper lemmas and main reduction preserve the proof text after reversing
 
 ## Source indexes
 
-- [Name evidence](data/name-evidence.tsv) records 3,590 comparisons with the public statements or reading drafts. Try `python3 scripts/inventory.py --name w719260` to see the relevant files and lines.
-- [The weighted-count index](data/weighted-count.tsv) maps all 307 declarations in 25 project 11 modules to their reading names, files and lines. The [contributor’s Lean run](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/11) compared all 307 types and the values of 65 definitions and abbreviations. This extends the [239 comparisons in PR #5](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/5) to include the private definitions `levelRatio` and `meanContribution` and the certificate construction. [Reproduce the comparison in Lean](CONTRIBUTING.md#report-what-you-checked).
+- [Name evidence](data/name-evidence.tsv) records 3,572 comparisons with the public statements or reading drafts. Try `python3 scripts/inventory.py --name w719260` to see the relevant files and lines.
+- [The weighted-count index](data/weighted-count.tsv) maps all 326 declarations in 29 project 11 modules to their reading names, files and lines. The [contributor’s Lean run](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/14) compared all 326 types and the values of 65 definitions and abbreviations. The 19 new comparisons cover the factorization, polynomial bounds, weighted point and terminal contradiction. Earlier comparisons covered [239 declarations in PR #5](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/5) and [307 in PR #11](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/11). [Reproduce the comparison in Lean](CONTRIBUTING.md#report-what-you-checked).
 - [Name correspondences](data/names.tsv) lists 297 equalities written in the original proof files. Use the project and full declaration name for lookup. A local hypothesis and a global definition can share a short name.
 - [Proof entry points](data/targets.tsv) covers 56 files for 41 published statements. Each row counts the modules reachable through imports, including the entry point. Rows overlap.
 - [Rational abc imports](data/rational-abc-imports.tsv) lists 2,511 modules in project 11. A dash means there are no project-local imports. An imported module may contain many declarations unused by this result.

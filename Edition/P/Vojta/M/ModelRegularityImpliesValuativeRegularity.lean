@@ -13,7 +13,7 @@ namespace ArithmeticCore.V.SchemeSetting2
 
 variable {k K : Type} [Field k] [Field K] [Algebra k K]
 
-private theorem isRegularOn_mono {n m : ℕ} {S T : Set K} (h : S ⊆ T) {ω : PluriForm2 k K n m}
+private theorem is_regular_on_mono2 {n m : ℕ} {S T : Set K} (h : S ⊆ T) {ω : PluriForm2 k K n m}
     (hω : IsRegularOn2 k n m S ω) : IsRegularOn2 k n m T ω := by
   obtain ⟨t, c, z, hc, hz, rfl⟩ := hω
   exact ⟨t, c, z, fun a => h (hc a), fun a e i => h (hz a e i), rfl⟩
@@ -67,6 +67,6 @@ theorem general_type_of_model_forms : ModelFormsGeneralType := by
   intro k K _ _ _ n Y ⟨hStepError, m, ω, hind, hreg⟩
   refine ⟨hStepError, m, ω, hind, fun i O hO => ?_⟩
   obtain ⟨b, q, hsub⟩ := exists_localRing_subset_valuation Y O hO.1
-  exact isRegularOn_mono hsub (hreg i b q)
+  exact is_regular_on_mono2 hsub (hreg i b q)
 
 end ArithmeticCore.V.SchemeSetting2

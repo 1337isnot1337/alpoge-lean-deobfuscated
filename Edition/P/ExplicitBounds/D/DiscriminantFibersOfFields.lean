@@ -13,9 +13,9 @@ noncomputable section
 namespace ArithBounds.FieldCounting.DiscriminantTools.DiscriminantFibers
 open CountingFields2 NumberField Module
 
-def fieldsOfDegreeDisc (d D : ℕ) : Set Subfields2 := {K | finrank ℚ K.1 = d ∧ (discr K.1).natAbs = D}
+def fieldsOfDegreeDisc (d D : ℕ) : Set EmbeddedNumberField := {K | finrank ℚ K.1 = d ∧ (discr K.1).natAbs = D}
 
-def unramified_outside_of_core (d m : ℕ) : Set Subfields2 :=
+def unramified_outside_of_core (d m : ℕ) : Set EmbeddedNumberField :=
   {K | finrank ℚ K.1 = d ∧ ∀ p : ℕ, p.Prime → (p : ℤ) ∣ discr K.1 → p ∣ m}
 
 theorem disc_fiber_subset_unramified_outside (d D : ℕ) : fieldsOfDegreeDisc d D ⊆ unramified_outside_of_core d D := by
@@ -23,7 +23,7 @@ theorem disc_fiber_subset_unramified_outside (d D : ℕ) : fieldsOfDegreeDisc d 
   exact ⟨hd, fun p _ hp => hD ▸ Int.natCast_dvd.1 hp⟩
 
 theorem bounded_discr_subfields_subset_iunion (d : ℕ) (X : ℝ) :
-    {K : Subfields2 | finrank ℚ K.1 = d ∧ |(discr K.1 : ℝ)| ≤ X} ⊆ ⋃ D ∈ Finset.Icc 1 ⌊X⌋₊,
+    {K : EmbeddedNumberField | finrank ℚ K.1 = d ∧ |(discr K.1 : ℝ)| ≤ X} ⊆ ⋃ D ∈ Finset.Icc 1 ⌊X⌋₊,
         fieldsOfDegreeDisc d D := by
   rintro K ⟨hd, hX⟩
   have h0 : (discr K.1).natAbs ≠ 0 := Int.natAbs_ne_zero.2 (discr_ne_zero K.1)

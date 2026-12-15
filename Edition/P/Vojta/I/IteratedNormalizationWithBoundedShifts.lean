@@ -15,20 +15,20 @@ open MvPolynomial
 
 namespace iteratedNormalizationStatement
 
-theorem polynomial_bound_mono {σ : Type} {g g' : ℕ} (h : g ≤ g') {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) :
+theorem bounded_mono90 {σ : Type} {g g' : ℕ} (h : g ≤ g') {P : MvPolynomial σ ℤ} (hP : Bounded2 g P) :
     Bounded2 g' P :=
   ⟨hP.1.trans h, hP.2.trans (Nat.pow_le_pow_right (by norm_num) h)⟩
 
 theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ} (h : g ≤ g')
     (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x := by
   obtain ⟨H, hH, hb, hWitness⟩ := hx
-  exact ⟨H, hH, polynomial_bound_mono h hb, hWitness⟩
+  exact ⟨H, hH, bounded_mono90 h hb, hWitness⟩
 
-theorem frame_condition_mono (E : IndependentParameterField) {ι : Type} [Fintype ι] {w : ι → E.K} {g g' : ℕ} (h : g ≤ g') (hw : E.StructuralData g w) :
+theorem graded_family_mono6 (E : IndependentParameterField) {ι : Type} [Fintype ι] {w : ι → E.K} {g g' : ℕ} (h : g ≤ g') (hw : E.StructuralData g w) :
     E.StructuralData g' w :=
   ⟨hw.1.trans h, hw.2.1.trans h, fun l => alg_of_size_mono2 h (hw.2.2 l)⟩
 
-theorem isIntegral_of_forall_valuationSubring2 {k K : Type} [Field k] [Field K] [Algebra k K] {S T : Subalgebra k K} {x : K}
+theorem is_integral_trans_of_forall_mem {k K : Type} [Field k] [Field K] [Algebra k K] {S T : Subalgebra k K} {x : K}
     (hT : ∀ y ∈ T, IsIntegral S y) (hx : IsIntegral T x) : IsIntegral S x := by
   let M := integralClosure S K
   have hTLower : ∀ y ∈ T, y ∈ M := fun y hy => (mem_integralClosure_iff S K).2 (hT y hy)
@@ -42,7 +42,7 @@ theorem isIntegral_of_forall_valuationSubring2 {k K : Type} [Field k] [Field K] 
   have : IsScalarTower T M K := IsScalarTower.of_algebraMap_eq fun _ => rfl
   exact isIntegral_trans (A := M) x (hx.tower_top (A := M))
 
-theorem integral_of_mem {k K : Type} [Field k] [Field K] [Algebra k K] {S : Subalgebra k K} {x : K}
+theorem is_integral_of_mem_subalgebra {k K : Type} [Field k] [Field K] [Algebra k K] {S : Subalgebra k K} {x : K}
     (hx : x ∈ S) : IsIntegral S x :=
   isIntegral_algebraMap (R := S) (x := ⟨x, hx⟩)
 
@@ -64,7 +64,7 @@ theorem independent_family_base_case (E : IndependentParameterField) {γ ι : Ty
     exact hi.comp e e.injective
   · intro i
     rw [hEvalEq6]
-    exact integral_of_mem (Algebra.subset_adjoin ⟨e.symm i, by simp⟩)
+    exact is_integral_of_mem_subalgebra (Algebra.subset_adjoin ⟨e.symm i, by simp⟩)
 
 end iteratedNormalizationStatement
 
@@ -96,7 +96,7 @@ theorem iterated_normalization_holds : iteratedNormalizationStatement := by
     have hCardCast : Fintype.card {i // i ≠ j} = m := by
       rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq, hcard]
       simp
-    have hc' : E.StructuralData (F g) c := frame_condition_mono E (hle g) hc
+    have hc' : E.StructuralData (F g) c := graded_family_mono6 E (hle g) hc
     have hz' : E.StructuralData (F g) z' :=
       ⟨hz.1.trans (hle g), (Fintype.card_subtype_le _).trans (hz.2.1.trans (hle g)), fun i => (hn i).2⟩
     obtain ⟨r, scaledForm, hFrameCond, hind, hint⟩ := ih (F g) {i // i ≠ j} z' hCardCast hc' hz'
@@ -125,7 +125,7 @@ theorem iterated_normalization_holds : iteratedNormalizationStatement := by
     · rw [hEvalEq6]
       set A := Algebra.adjoin (gen c) (Set.range fun k => ∑ i, (scaledForm k i : E.K) * z' i)
       have hValMem2 : IsIntegral A (z j) := by
-        refine isIntegral_of_forall_valuationSubring2 (T := Algebra.adjoin (gen c) (Set.range z')) ?_ hj
+        refine is_integral_trans_of_forall_mem (T := Algebra.adjoin (gen c) (Set.range z')) ?_ hj
         intro y hy
         have hle' : Algebra.adjoin (gen c) (Set.range z') ≤ (integralClosure A E.K).restrictScalars (gen c) := by
           refine Algebra.adjoin_le ?_

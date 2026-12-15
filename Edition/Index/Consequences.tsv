@@ -4,19 +4,26 @@ project-01 project-03 project-04 project-05 project-07 project-08	P.M48776	P.Con
 project-04 project-08	P.M83927	P.Consequences.A.AbcFamilyHeightBoundsDuplicate	-	w441119:log_abs_discr_nonneg11
 project-01 project-05	P.M83927	P.Consequences.A.AbcFamilyToHeightBounds	-	w441119:log_abs_discr_nonneg11
 project-01 project-04 project-05 project-06 project-07 project-08 project-10	P.M44073	P.Consequences.A.AbcHallAndSzpiroCorollaryStatements	-	-
+project-01 project-05	P.M60080	P.Consequences.A.AbcImpliesHallBound	-	w268921:rescaled_factor_eq_two_add_inv_three_mul
 project-01 project-05	P.M03646	P.Consequences.A.AbcImpliesSzpiroBound	-	w268921:rescaled_factor_eq_six_add_delta
 project-01 project-05	P.M29978	P.Consequences.A.AbcToConductorExponent	-	-
 project-01 project-05	P.M25206	P.Consequences.A.AbcTripleCurveFaltingsStatements	-	-
 project-04 project-06 project-07 project-08 project-10	P.M37328	P.Consequences.A.AdicAbsoluteValueOnAlgebraicClosure	-	w713602:algebraicClosureToAdicClosure
+project-02 project-05	P.M37804	P.Consequences.A.AlgebraicityOfPivotNormalizedBases	-	w968506:algOfSize_mono
+project-05	P.M18343	P.Consequences.A.ArithmeticProgressionPowerDefinitions	-	-
 project-01 project-05 project-10	P.M71853	P.Consequences.A.AsymptoticDivisorCountPowerBound	-	w891139:succ_le_mul_prime_pow_rpow
 project-04 project-06 project-07 project-08 project-10	P.M58345	P.Consequences.B.BaseChangeEquivariance	-	-
 project-05	P.M33373	P.Consequences.B.BoundedDegreeRootExtension	-	-
 project-02 project-05	P.M62317	P.Consequences.B.BoundedHeightImpliesExceptionality	-	w428092:hMinpolyEq
 project-02 project-05	P.M45517	P.Consequences.B.BoundedIndependentCoordinateSelection	-	-
 project-05	P.M04569	P.Consequences.B.BoundedIntegralBezoutConstant	-	-
+project-02 project-05	P.M50869	P.Consequences.B.BoundedIntegralLinearNormalization	-	w068381:IntegralNormalization2 w398365:le_self_of_isGrowthFunction w775949:natAbs_coeff_le_of_bounded w968506:algOfSize_mono3
 project-02 project-05	P.M89989	P.Consequences.B.BoundedLinearFormAvoidingZeros	-	-
 project-04 project-06 project-07 project-08	P.M07643	P.Consequences.C.CartanImageHeightBoundStatements	-	w349535:etaTwist w556194:IsScaledEisensteinPair
+project-05	P.M37650	P.Consequences.C.CentralFactorialRatioBounds	-	-
 project-04 project-06 project-07 project-08	P.M77491	P.Consequences.C.ComplexAutomorphismsAndFiniteOrbits	-	w039781:exists_ringEquiv_extension_complex
+project-01 project-05 project-10	P.M45237	P.Consequences.C.ComplexCubicReciprocalIntegrability	-	-
+project-01 project-05 project-10	P.M21472	P.Consequences.C.ComplexPeriodLowerBoundFromDisk	-	-
 project-04 project-06 project-07 project-08 project-10	P.M06228	P.Consequences.C.ComplexTorsionBoundUnderEmbeddings	-	-
 project-05 project-12	P.M89681	P.Consequences.C.ComposedComputableHeightConstants	-	w441119:log_abs_discr_nonneg11 w958199:PolynomialHeightBound2
 project-01 project-05	P.M84440	P.Consequences.C.ComputabilityOfDerivedHeightConstants	-	w452222:computable_scaled_bound
@@ -24,11 +31,13 @@ project-01 project-05	P.M10287	P.Consequences.C.ComputableAffinePowerBound	-	-
 project-01 project-05	P.M59046	P.Consequences.C.ComputableSzpiroParameterTransforms	-	-
 project-04 project-06 project-07 project-08 project-10	P.M66858	P.Consequences.C.ConductorBoundFromJAndAdditivePrimes	-	w451559:log_absNorm_nonneg3
 project-01 project-05	P.M15774	P.Consequences.C.ConductorExponentHeightBound	-	-
+project-05	P.M33644	P.Consequences.C.ConsecutiveProductNotPerfectPower	-	-
 project-02 project-05	P.M13932	P.Consequences.C.ControlledPolynomialDifferentiation	-	w585398:total_degree_pderiv_le_of_le_add_one w668066:pderiv_ne_zero_of_mem_vars2
 project-02 project-05	P.M66818	P.Consequences.C.CountingExceptionalFieldElements	-	v708517:box_card_mul_le_iterate v716576:coeffVector v951357:nat_degree_unique_alg_equiv_le_of_bounded
 project-04 project-06 project-07 project-08 project-10	P.M96011	P.Consequences.C.CyclicProductsUnderVariableChange	-	w245526:importedTwoCubic_variableChange
 project-04 project-06 project-07 project-08 project-10	P.M21724	P.Consequences.C.CyclicQuantityGeneratorIndependence	-	-
 project-04 project-06 project-07 project-08 project-10	P.M02837	P.Consequences.D.DenominatorSupportFromLocalOrders	-	w092171:order_nat_cast_nonneg
+project-01 project-04	P.M07006	P.Consequences.D.DerivationVanishingOnGeneratedField	-	-
 project-04 project-06 project-07	P.M61010	P.Consequences.D.DescentOfComplexTorsionBasis	-	-
 project-01 project-05	P.M56776	P.Consequences.D.DiscriminantDivisorCountRescaling	-	-
 project-01 project-05 project-10	P.M53825	P.Consequences.D.DiscriminantPeriodInvariance	-	-
@@ -39,28 +48,37 @@ project-01 project-04 project-05 project-06 project-07 project-08 project-10	P.M
 project-04 project-06 project-07 project-08 project-10	P.M67608	P.Consequences.E.EllipticPointBaseChangeToAlgebraicClosure	-	-
 project-05	P.M61165	P.Consequences.E.EllipticPointBoundsFromSeparableCubics	-	w136764:separable_cubic_of_discr_ne_zero w186458:short_cubic_map_rat w633991:shortCubic
 project-03	P.M77800	P.Consequences.E.EntropySumProductStateDefinitions	-	v121985:valuationOrder2 v447657:archimedeanDyadicSetoid v656763:uniform2
+project-01 project-05 project-10	P.M85204	P.Consequences.E.EvenEisensteinRecurrenceFromWeierstrassP	-	-
+project-04 project-06 project-07 project-08	P.M85204	P.Consequences.E.EvenEisensteinRecurrenceFromWeierstrassPPart2	-	-
+project-02 project-05	P.M96679	P.Consequences.E.ExceptionalRationalsAndDenominators	-	w775949:nat_abs_coeff_le_of_bounded2 w903527:bounded_rename_of_injective4
 project-01 project-05	P.M22359	P.Consequences.E.ExplicitAbcCorollaryDependencies	-	-
 project-05	P.M87049	P.Consequences.E.ExplicitBoundedHeightCounting	-	-
 project-10	P.M22359	P.Consequences.E.ExplicitDivisorAndAbcImplications	-	w713635:ThirdPrimaryImpliesSeventhWithDivisorBound
 project-10	P.M47223	P.Consequences.E.ExplicitDivisorCountBoundProof	-	-
 project-01 project-05	P.M47223	P.Consequences.E.ExplicitDivisorCountRootBound	-	-
+project-01 project-05	P.M11935	P.Consequences.E.ExplicitLogarithmicRadicalConstants	-	w688113:natural_radical_pos2
 project-01 project-05	P.M20432	P.Consequences.E.ExplicitSixPlusEpsilonHeightEstimate	-	-
 project-03	P.M90735	P.Consequences.E.ExplicitSumProductStatements	-	v347419:productSet
 project-04 project-06 project-07 project-08 project-10	P.M95895	P.Consequences.E.ExtensionOfNumberFieldVanishingOrders	n:29:1	-
+project-01 project-05 project-10	P.M83816	P.Consequences.F.FaltingsComparisonViaComplexPeriods	n:96:1	w882714:invariant_size_pos_of_discr_ne_zero2
 project-01 project-05	P.M76998	P.Consequences.F.FaltingsToNaturalInequalityDefinitions	-	-
 project-04 project-06 project-07 project-08 project-10	P.M86688	P.Consequences.F.FiniteGaloisExtensionFromKernel	-	-
+project-04 project-06 project-07 project-08 project-10	P.M47145	P.Consequences.F.FiniteInvariantSetsAreAlgebraic	-	-
 project-05 project-12	P.M38485	P.Consequences.F.FinitePlaceSupportsAndRootHeights	-	-
+project-01 project-04	P.M50798	P.Consequences.F.FractionFieldDerivationExtension	-	-
+project-01 project-04	P.M99042	P.Consequences.F.FunctionFieldCoordinateGeneration	-	-
 project-04 project-06 project-07 project-08 project-10	P.M82253	P.Consequences.G.GaloisDescentOfEllipticCurvePoints	-	-
 project-04 project-06 project-07 project-08 project-10	P.M09967	P.Consequences.G.GaloisRepresentationOnTorsion	-	-
 project-04 project-06 project-07 project-08 project-10	P.M98718	P.Consequences.G.GaloisStableTorsionReduction	-	-
 project-01 project-03 project-04 project-05 project-07 project-08 project-12	P.M42899	P.Consequences.G.GapPrincipleAndRadicalHeightStatements	-	v084879:PolynomialHeightBoundInDegree w808530:homogenizedEval2 w814531:UniformSeparablePolynomialHeightBound w958199:PolynomialHeightBound2
 project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-12 project-zilber-pink	P.M65979	P.Consequences.H.HeightInvarianceAndRootBound	-	-
-project-02 project-05	P.M68039	P.Consequences.H.HeightOfBoundedPolynomialRoots	-	w203211:hLogTwoLeOne w775949:nat_abs_coeff_le_two_pow_of_bounded2
+project-02 project-05	P.M68039	P.Consequences.H.HeightOfBoundedPolynomialRoots	-	w043190:log_height_root_le_of_sum_eq_zero w203211:hLogTwoLeOne w775949:nat_abs_coeff_le_two_pow_of_bounded2
 project-05	P.M54002	P.Consequences.H.HomogenizedPolynomialValuationUnits	-	w398225:valuation_le_one_of_is_integral5
 project-02 project-05	P.M45221	P.Consequences.I.InfiniteZeroLocusFromDifferentials	-	w755552:zeroLocus_ker_aeval_infinite
 project-03 project-07 project-08	P.M95256	P.Consequences.I.IntegerPolynomialDegreeAndNormBounds	-	w027250:apply_le_sum w117407:coeffNorm_sum_le2 w244046:bounded_of_optionEquivLeft w248387:bounded_mul13 w379076:coeffNorm_add_le3 w586498:bounded_mono25 w608056:coeffNorm_monomial_le3 w670129:univariateBound_optionEquivLeft w797177:card_support_le4 w887712:bounded_sumAlgEquiv_coeff w903527:bounded_rename10 w957814:coeffNorm_eq_sum_of_support_subset2
 project-05 project-12	P.M15746	P.Consequences.I.IntegerPolynomialFactorCoefficients	-	-
 project-03	P.M09204	P.Consequences.I.IntegerWindowOverlapCount	-	v133787:card_filter_crossing_le
+project-02 project-05	P.M66690	P.Consequences.I.IteratedGrowthArithmeticBounds	-	w967015:iterate_le_lift_of_le
 project-05	P.M72459	P.Consequences.L.LargestPrimeFactorOfPolynomialValues	-	w143865:hnNeZero
 project-04 project-06 project-07 project-08 project-10	P.M32425	P.Consequences.L.LatticeDiscriminantScaling	-	-
 project-04 project-06 project-07 project-08 project-10	P.M97068	P.Consequences.L.LatticeIndexAnnihilation	-	-
@@ -83,32 +101,39 @@ project-02 project-05	P.M80894	P.Consequences.N.NumberFieldHeightExtensionFormul
 project-02 project-05	P.M83490	P.Consequences.N.NumberFieldPlaceEstimates	-	w439816:finite_place_le_one_of_is_integral5
 project-03	P.M81064	P.Consequences.N.NumberFieldSumProductStatements	-	v347419:productSet
 project-04 project-06 project-07 project-08 project-10	P.M92877	P.Consequences.P.PTorsionTwoDimensionalBasis	-	-
+project-01 project-04	P.M91794	P.Consequences.P.PairHeightToNTermAbcReductions	-	v741303:GenericHeightBoundOfAlgebraicRatios w298540:PrimeIdealOpenLocusStatement w437526:GenericHeightBoundReduction w544777:logDerivativeMinor w705298:coordinateRatioField w749280:OpenLocusOfPairHeightConjecture
 project-01 project-03 project-04 project-05 project-07 project-08 project-12	P.M95130	P.Consequences.P.PolynomialAbcReductionsAndConsequences	-	w808530:homogenizedEval2 w814531:UniformSeparablePolynomialHeightBound w958199:PolynomialHeightBound2
-project-02 project-05	P.M94007	P.Consequences.P.PolynomialDetectingExceptionalTuples	-	w491233:card_exponent_box_le w586498:bounded_mono23 w798100:exponentBox2
+project-02 project-05	P.M94007	P.Consequences.P.PolynomialDetectingExceptionalTuples	-	w491233:card_exponent_box_le w586498:bounded_mono23 w798100:exponentBox2 w951798:polynomial_bound_properties2
 project-05	P.M93476	P.Consequences.P.PolynomialEvaluationNearRealRoot	-	-
 project-05	P.M88501	P.Consequences.P.PolynomialPerfectPowerExponentBound	-	w029106:hfNe w165770:has_power_valuations_outside_of_exp_mul w407325:div_gcd_dvd_of_mul_eq_mul
+project-03	P.M07443	P.Consequences.P.PredictionFromCoupledDisagreement	-	-
 project-03	P.M82955	P.Consequences.P.PrimeContractionAndValuationScaling	-	v121985:valuationOrder2 v586620:contractPrime w353198:HeightAndValuationDescent w713276:hQNeBot
 project-04 project-06 project-07 project-08 project-10	P.M56188	P.Consequences.P.PrimeCyclicOverlattice	-	-
+project-01 project-04	P.M12028	P.Consequences.P.PrimeIdealFunctionFieldConstruction	-	-
 project-04 project-06 project-07 project-08 project-10	P.M94160	P.Consequences.P.PrimePeriodCircleNormRecurrence	-	-
 project-05 project-08	P.M45196	P.Consequences.P.PrimeSupportUnderFieldExtension	-	v586620:restrictPrime w059386:finite_primes_above2 w204204:hFinrankPos w245201:sum_log_abs_norm_above_le
 project-05	P.M81829	P.Consequences.P.PrimitiveCubeSquareRadicalImplication	-	-
 project-03	P.M07784	P.Consequences.P.ProductProbabilitySliceSelection	-	-
 project-04 project-06 project-07 project-08 project-10	P.M31228	P.Consequences.P.ProportionalityOfPeriodicMeromorphicFunctions	-	-
-project-02 project-05	P.M59459	P.Consequences.Q.QuotientSizeArithmeticClosure	-	w191211:bounded_C_of_nat_abs_le w248387:bounded_mul9 w797177:support_card_le_two_pow_of_bounded2 w968304:quot_of_size_aeval_of_bounded
+project-02 project-05	P.M59459	P.Consequences.Q.QuotientSizeArithmeticClosure	-	w191211:bounded_C_of_nat_abs_le w248387:bounded_mul9 w797177:support_card_le_two_pow_of_bounded2 w951798:polynomial_bound_properties2 w968304:quot_of_size_aeval_of_bounded
 project-05	P.M10612	P.Consequences.R.RadicalBoundsAndDiophantineConsequences	-	w010284:SuperellipticHeightBound2 w808530:homogenizedEval2
 project-05	P.M81424	P.Consequences.R.RadicalOfSmoothNumbers	-	-
 project-05	P.M22869	P.Consequences.R.RadicalPowerAtOneFiftieth	-	-
 project-04 project-06 project-07 project-08 project-10	P.M40308	P.Consequences.R.RationalDenominatorAndHeightBounds	-	w879351:height_rat_div_le_log_max_abs
+project-03 project-05 project-07 project-08	P.M77892	P.Consequences.R.RationalDistanceAndPowerValueConjectures	-	w814531:UniformSeparablePolynomialHeightBound
 project-02 project-05	P.M64303	P.Consequences.R.RegularDifferentialLogFormDet	-	-
 project-05 project-12	P.M86493	P.Consequences.S.SeparableRationalLinearFactorization	-	-
 project-01 project-05	P.M68303	P.Consequences.S.SharpAbcToGeneralisedSzpiro	-	w012086:le_six_add_inv_mul_add_error w553434:le_half_add_inv_mul_add_error w869323:log_1729_le_eight
 project-01 project-05	P.M09842	P.Consequences.S.SharpJointEstimatesToHeightBounds	-	-
+project-05	P.M95508	P.Consequences.S.SmallPrimeMaximalPowerProduct	-	-
 project-05	P.M33931	P.Consequences.S.SuccessorCoprimalityAndFactorialProducts	-	-
 project-03	P.M44052	P.Consequences.S.SumProductStateRefinement	-	-
 project-01 project-05 project-10	P.M26041	P.Consequences.S.SzpiroHallHeightConjectureForms	-	-
 project-04 project-06 project-07 project-08	P.M31420	P.Consequences.T.ThetaSeriesAndCyclotomicHeightEstimates	-	w349535:etaTwist w556194:IsScaledEisensteinPair
 project-04 project-06 project-07 project-08 project-10	P.M10421	P.Consequences.T.TorsionDenominatorBoundAssembly	-	-
 project-04 project-06 project-07 project-08 project-10	P.M82324	P.Consequences.T.TorsionDescentAndDenominatorInputs	-	-
+project-04 project-06 project-07 project-08 project-10	P.M95294	P.Consequences.T.TorsionPointsOverAlgebraicClosure	-	w019208:mem_range_of_isAlgebraic
+project-02 project-05	P.M78684	P.Consequences.T.TranscendenceBasisExchange	-	w661099:image_sumIndexSet w855260:algebraicIndependent_of_indepOn_sumIndexSet
 project-03	P.M72997	P.Consequences.T.TransferCostDropComparison	-	-
 project-08	P.M83008	P.Consequences.T.TruncatedEvaluationModuloPowers	-	w445778:truncEvalHom
 project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-12 project-zilber-pink	P.M15260	P.Consequences.U.UniformAbcDiophantineConsequences	-	w376869:hMulLe33 w443143:SuperellipticHeightBounds

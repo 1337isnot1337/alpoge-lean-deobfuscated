@@ -26,7 +26,7 @@ def upper_companion (G H : (hFLe3 F)[X]) : hFLe3 F := Algebra.norm (hFLe3 F) (Ad
 def coordWeight (i : Fin 2) (G : (hFLe3 F)[X]) : (hFLe3 F)[X] :=
   ∑ j ∈ G.support, monomial j (MvPolynomial.pderiv i (G.coeff j))
 
-def hFixSmul (G : (hFLe3 F)[X]) (α β : F) (lam : hFLe3 F) : (hFLe3 F)[X] :=
+def weightedDirectionalDerivative (G : (hFLe3 F)[X]) (α β : F) (lam : hFLe3 F) : (hFLe3 F)[X] :=
   C (MvPolynomial.C α) * coordWeight 0 G + C (MvPolynomial.C β) * coordWeight 1 G + C lam * derivative G
 
 structure Data2 (a N : ℕ) (G : (hFLe3 F)[X]) (α β : F) (lam : hFLe3 F) : Prop where
@@ -35,22 +35,22 @@ structure Data2 (a N : ℕ) (G : (hFLe3 F)[X]) (α β : F) (lam : hFLe3 F) : Pro
   form : CoordDual a N G
   hLamLowerBound : lam.IsHomogeneous (a - 1)
   exists_torsion_mul_eval_ne_zero : Irreducible (G.map (MvPolynomial.map (algebraMap F (AlgebraicClosure F))))
-  R : ∀ h : hFLe3 F, h ∣ upper_companion G (derivative G) → h ∣ upper_companion G (hFixSmul G α β lam) → h.totalDegree + 2 * N < a * N * (N - 1)
+  R : ∀ h : hFLe3 F, h ∣ upper_companion G (derivative G) → h ∣ upper_companion G (weightedDirectionalDerivative G α β lam) → h.totalDegree + 2 * N < a * N * (N - 1)
 
 def ProjectiveSmoothnessCondition (N : ℕ) (G : MvPolynomial (Fin 3) F) : Prop :=
   G.IsHomogeneous N ∧ ∀ P : Fin 3 → AlgebraicClosure F, P ≠ 0 →
     ∃ i, MvPolynomial.eval P (MvPolynomial.pderiv i (MvPolynomial.map (algebraMap F (AlgebraicClosure F)) G)) ≠ 0
 
-def sourceSuperellipticCondition (N m : ℕ) : Prop := 2 ≤ N ∧ ∃ a : ℕ, 3 ≤ a * (N - 1) ∧ (m = a * N ∨ m + 1 = a * N)
+def SuperellipticDegreeCondition (N m : ℕ) : Prop := 2 ≤ N ∧ ∃ a : ℕ, 3 ≤ a * (N - 1) ∧ (m = a * N ∨ m + 1 = a * N)
 
 end Defs
 
-section EffectiveMixedShimuraModelForm
+section CoefficientHeights
 variable {F : Type} [Field F] [NumberField F]
 def sourceHP {σ : Type} (P : MvPolynomial σ F) : ℝ := ∑ m ∈ P.support, StatementData.ht (P.coeff m)
 def nestedCoeffHeightSum (G : (hFLe3 F)[X]) : ℝ := ∑ i ∈ G.support, sourceHP (G.coeff i)
 def sourceHU (f : F[X]) : ℝ := ∑ i ∈ f.support, StatementData.ht (f.coeff i)
-end EffectiveMixedShimuraModelForm
+end CoefficientHeights
 
 def weightedCurveHeightBound (a N d : ℕ) (A : ℝ) : Prop :=
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
@@ -70,9 +70,9 @@ def superellipticHeightBound (N m d : ℕ) (A : ℝ) : Prop :=
     ∀ f : F[X], Squarefree f → f.natDegree = m → ∀ s t : F, s ^ N = f.eval t →
       StatementData.ht t ≤ A * (1 + sourceHU f + Real.log |(discr F : ℝ)|)
 
-def superellipticHeightBoundExists : Prop := ∀ N m d : ℕ, sourceSuperellipticCondition N m → ∃ A : ℝ, superellipticHeightBound N m d A
+def superellipticHeightBoundExists : Prop := ∀ N m d : ℕ, SuperellipticDegreeCondition N m → ∃ A : ℝ, superellipticHeightBound N m d A
 
-def superellipticHeightBoundFamily (boundFn3 : ℕ → ℕ → ℕ → ℕ) : Prop := ∀ N m d, sourceSuperellipticCondition N m → superellipticHeightBound N m d (boundFn3 N m d)
+def superellipticHeightBoundFamily (boundFn3 : ℕ → ℕ → ℕ → ℕ) : Prop := ∀ N m d, SuperellipticDegreeCondition N m → superellipticHeightBound N m d (boundFn3 N m d)
 
 def computableSuperellipticHeightBound : Prop :=
   ∃ A : ℕ → ℕ → ℕ → ℕ, Computable (fun q : ℕ × ℕ × ℕ => A q.1 q.2.1 q.2.2) ∧ superellipticHeightBoundFamily A

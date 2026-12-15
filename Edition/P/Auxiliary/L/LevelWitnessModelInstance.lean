@@ -31,7 +31,7 @@ variable {R : GrowthScale} (S : FinitePlace2 R)
   lowerSemicontinuous_D := S.lowerSemicontinuous_D
   bdd := S.boundedStepPoints
   clip := S.truncate2
-  clip_mem a x := S.scale_mem a x.1 x.2
+  clip_mem a x := S.truncate_mem_boundedStepSet a x.1 x.2
   D_truncate_le2 := S.D_truncate_le2
   norm_truncate_le := S.norm_truncate_le
   tendsto_truncate2 := S.tendsto_truncate2

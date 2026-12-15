@@ -58,11 +58,11 @@ private theorem bounded_X_sub_rename {ι : Type} {g : ℕ} {p : MvPolynomial ι 
     have : 1 ≤ 2 ^ g := Nat.one_le_two_pow
     omega
 
-private theorem polynomial_bound_mono {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : Bounded2 g P) (hg : g ≤ g') :
+private theorem bounded_mono82 {σ : Type} {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : Bounded2 g P) (hg : g ≤ g') :
     Bounded2 g' P :=
   ⟨h.1.trans hg, h.2.trans (Nat.pow_le_pow_right two_pos hg)⟩
 
-private theorem le_growth_iterate2 {G : ℕ → ℕ} (hG : Good G) (g : ℕ) : G (g + 1) ≤ G^[99] g := by
+private theorem growth_succ_le_iterate {G : ℕ → ℕ} (hG : Good G) (g : ℕ) : G (g + 1) ≤ G^[99] g := by
   have auxiliaryBlockCompatibility : ∀ b, b + 1 ≤ G b := fun b =>
     (Nat.le_succ _).trans ((Nat.le_self_pow (by omega) (b + 2)).trans (hG.2 b))
   have hmono : Monotone fun m => G^[m] g :=
@@ -83,25 +83,25 @@ private theorem rat_polynomial_embedding_injective (ι : Type) : Function.Inject
 
 private instance (ι : Type) : CharZero (RatFunctionField ι) := charZero_of_injective_ringHom (rat_polynomial_embedding_injective ι)
 
-private def quotientFractionMap (ι : Type) : MvPolynomial ι ℤ →+* RatFunctionField ι :=
+private def intPolynomialEmbedding (ι : Type) : MvPolynomial ι ℤ →+* RatFunctionField ι :=
   (ratPolynomialEmbedding ι).comp (MvPolynomial.map (Int.castRingHom ℚ))
 
-private theorem quotient_fraction_map_injective (ι : Type) : Function.Injective (quotientFractionMap ι) :=
+private theorem quotient_fraction_map_injective (ι : Type) : Function.Injective (intPolynomialEmbedding ι) :=
   (rat_polynomial_embedding_injective ι).comp (MvPolynomial.map_injective _ (Int.castRingHom ℚ).injective_int)
 
-private theorem aeval_comp_ringHom_int {A B σ : Type} [CommRing A] [CommRing B] (φ : A →+* B) (v : σ → A)
+private theorem aeval_comp_ring_hom7 {A B σ : Type} [CommRing A] [CommRing B] (φ : A →+* B) (v : σ → A)
     (P : MvPolynomial σ ℤ) : aeval (φ ∘ v) P = φ (aeval v P) :=
   (comp_aeval_apply v φ.toIntAlgHom P).symm
 
 private abbrev rationalFunctionFrame (ι : Type) [Fintype ι] : IndependentParameterField where
   K := RatFunctionField ι
   τ := ι
-  y := quotientFractionMap ι ∘ X
+  y := intPolynomialEmbedding ι ∘ X
   indep := by
     have := (algebraicIndependent_X ι ℚ).map' (f := (ratPolynomialEmbedding ι).toRatAlgHom) (rat_polynomial_embedding_injective ι)
     convert this using 1
     funext i
-    simp [quotientFractionMap]
+    simp [intPolynomialEmbedding]
 
 private theorem X_sub_rename_ne_zero {ι : Type} (p : MvPolynomial ι ℤ) :
     (X none - rename some p : MvPolynomial (Option ι) ℤ) ≠ 0 := by
@@ -115,21 +115,21 @@ private theorem X_sub_rename_ne_zero {ι : Type} (p : MvPolynomial ι ℤ) :
 theorem polynomial_bound_of_lift : PolynomialDependenceOfCount := by
   intro G G' hL hC g ι _ f hι hf
   classical
-  have hFrameCond : (rationalFunctionFrame ι).StructuralData (g + 1) (fun o => quotientFractionMap ι (f o)) := by
+  have hFrameCond : (rationalFunctionFrame ι).StructuralData (g + 1) (fun o => intPolynomialEmbedding ι (f o)) := by
     refine ⟨hι.trans (Nat.le_succ g), ?_, fun o => ?_⟩
     · rw [Fintype.card_option]; omega
     · refine ⟨X none - rename some (f o), X_sub_rename_ne_zero _, bounded_X_sub_rename (hf o), ?_⟩
-      change aeval (fun o' : Option ι => o'.elim (quotientFractionMap ι (f o)) (quotientFractionMap ι ∘ X))
+      change aeval (fun o' : Option ι => o'.elim (intPolynomialEmbedding ι (f o)) (intPolynomialEmbedding ι ∘ X))
         (X none - rename some (f o)) = 0
       rw [map_sub, aeval_X, aeval_rename, sub_eq_zero]
-      exact ((aeval_comp_ringHom_int (quotientFractionMap ι) X (f o)).trans
+      exact ((aeval_comp_ring_hom7 (intPolynomialEmbedding ι) X (f o)).trans
         (congrArg _ (aeval_X_left_apply _))).symm
   obtain ⟨H, hHNonneg, hErrorBound, hEstimate11⟩ := hC (rationalFunctionFrame ι) (g + 1) (Option ι) _ hFrameCond (by
     change Fintype.card ι < Fintype.card (Option ι)
     rw [Fintype.card_option]; omega)
-  refine ⟨H, hHNonneg, polynomial_bound_mono hErrorBound ((le_growth_iterate2 hL.1 g).trans (hL.2 g)), ?_⟩
+  refine ⟨H, hHNonneg, bounded_mono82 hErrorBound ((growth_succ_le_iterate hL.1 g).trans (hL.2 g)), ?_⟩
   apply quotient_fraction_map_injective ι
   rw [map_zero]
-  exact (aeval_comp_ringHom_int (quotientFractionMap ι) f H).symm.trans hEstimate11
+  exact (aeval_comp_ring_hom7 (intPolynomialEmbedding ι) f H).symm.trans hEstimate11
 
 end ArithmeticCore.V.Vojta.Size2

@@ -15,7 +15,7 @@ import Mathlib.FieldTheory.Finite.Basic
 section
 
 noncomputable section
-namespace ArithBounds.FieldCounting.DiscriminantTools.inertiaIndexDvdDiscr
+namespace ArithBounds.FieldCounting.DiscriminantTools.InertiaIndexPowerDvdDiscriminant
 open CountingFields2 Equiv Finset
 
 universe u
@@ -295,12 +295,12 @@ theorem prime_pow_ramification_dvd_discr (K : Type) [Field K] [NumberField K] {p
 
 end FieldEmbeddings
 
-end ArithBounds.FieldCounting.DiscriminantTools.inertiaIndexDvdDiscr
+end ArithBounds.FieldCounting.DiscriminantTools.InertiaIndexPowerDvdDiscriminant
 
 namespace ArithBounds.FieldCounting.DiscriminantTools
-open CountingFields2 NumberField IsDedekindDomain Finset FieldCounting.DiscriminantTools.inertiaIndexDvdDiscr
+open CountingFields2 NumberField IsDedekindDomain Finset FieldCounting.DiscriminantTools.InertiaIndexPowerDvdDiscriminant
 
-theorem inertia_index_dvd_discr_holds : inertiaIndexDvdDiscr := by
+theorem inertia_index_power_dvd_discriminant : InertiaIndexPowerDvdDiscriminant := by
   intro K L _ _ _ _ _ w p σ hp hpMemIdeal hσ
   classical
   have hidx : embeddingIndex K σ = ((Equiv.Perm.cycleType (α := K →ₐ[ℚ] L)

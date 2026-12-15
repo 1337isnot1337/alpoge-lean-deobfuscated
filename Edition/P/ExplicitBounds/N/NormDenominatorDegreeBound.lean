@@ -1,6 +1,6 @@
 /- Reading edition
-Uses divisor pushforwards and root multiplicity bounds to obtain a shift whose derivative
-norm requires a denominator of degree greater than twice the extension degree.
+Uses ramification and divisor pushforwards to choose an integer ℓ for which every
+denominator of Norm(ℓ + ∂s) has degree greater than twice the degree of the cover.
 -/
 
 import P.ExplicitBounds.F.FunctionFieldModelReductionStatements
@@ -34,7 +34,7 @@ private theorem sum_root_exponents_le_natDegree (S : Finset AlgNumbers) (k : Alg
   simpa using this
 
 theorem exists_shift_large_norm_denominator : shiftedNormDenominatorBound := by
-  intro Ω _ _ fieldData g s S hg hgen hUpperEstimate hTauAux hS
+  intro Ω _ _ fieldData g s S hg hgen hSimplePolesAtInfinity hAdaptedGenerator hS
   have : hasGraphSizeBound AlgNumbers Ω := ⟨⟨fieldData.t, fieldData.transcendental, fieldData.finite⟩⟩
   have := fieldData.finite
   set t := fieldData.t with htDef
@@ -68,13 +68,13 @@ theorem exists_shift_large_norm_denominator : shiftedNormDenominatorBound := by
     intro Q hQ
     have h1 : 1 < Q.1 t := not_le.1 fun h => (not_le.2 hQ) ((Q.order_nonneg_iff_valuation_le_one2 t).2 h)
     have h2 : Q.ord2 t = -1 := by
-      rw [Place2.ord2, hUpperEstimate Q h1, WithZero.log_exp]
+      rw [Place2.ord2, hSimplePolesAtInfinity Q h1, WithZero.log_exp]
     have hDistanceAux : t ≠ 0 := fun e => by simp [e, Place2.ord2] at h2
     obtain ⟨-, h3⟩ := deriv_order_eq_order_sub_one Q hDistanceAux (by rw [h2]; norm_num)
     rw [hR, Finsupp.add_apply, Finsupp.smul_apply, differential_divisor_apply hsep, differentialOrder, h3,
       show (coordWeight AlgNumbers t)⁻ Q = (coordWeight AlgNumbers t Q)⁻ from rfl, principal_divisor_apply, h2]
     simp
-  have hOrderPosAux : ∀ (Q : Place2 AlgNumbers Ω) (b : AlgNumbers), 0 < Q.ord2 (t - algebraMap AlgNumbers Ω b) →
+  have hRamificationCoeffAtFinitePlace : ∀ (Q : Place2 AlgNumbers Ω) (b : AlgNumbers), 0 < Q.ord2 (t - algebraMap AlgNumbers Ω b) →
       R Q = Q.ord2 (t - algebraMap AlgNumbers Ω b) - 1 := by
     intro Q b hQ
     have hOrderTNonneg : 0 ≤ Q.ord2 t := by
@@ -94,7 +94,7 @@ theorem exists_shift_large_norm_denominator : shiftedNormDenominatorBound := by
     rfl
   have hfin : ∀ Q : Place2 AlgNumbers Ω, 0 ≤ Q.ord2 t → 0 < Q.ord2 (t - algebraMap AlgNumbers Ω (Q.ev t)) := fun Q hQ =>
     (Q.order_pos_iff_valuation_lt_one (htne _)).2 (Q.valuation_sub_ev_lt_one ((Q.order_nonneg_iff_valuation_le_one2 t).1 hQ))
-  have hOrderGeTwoAux : ∀ (Q : Place2 AlgNumbers Ω) (b : AlgNumbers), 2 ≤ Q.ord2 (t - algebraMap AlgNumbers Ω b) →
+  have hDerivativePoleAtRamification : ∀ (Q : Place2 AlgNumbers Ω) (b : AlgNumbers), 2 ≤ Q.ord2 (t - algebraMap AlgNumbers Ω b) →
       b ∈ S ∧ Q.1 (fieldData.d s) = exp (Q.ord2 (t - algebraMap AlgNumbers Ω b) - 1) := by
     intro Q b hQ
     have hOver : fieldData.Over Q b (Q.ord2 (t - algebraMap AlgNumbers Ω b)).toNat := by
@@ -102,8 +102,8 @@ theorem exists_shift_large_norm_denominator : shiftedNormDenominatorBound := by
       rw [Int.toNat_of_nonneg (by omega), Q.v_eq_sum_V (htne b)]
     have h2 : 2 ≤ (Q.ord2 (t - algebraMap AlgNumbers Ω b)).toNat := by omega
     refine ⟨hS Q b _ hOver h2, ?_⟩
-    have hWitness := hTauAux.2.2 Q b _ hOver h2
-    rwa [Int.toNat_of_nonneg (by omega)] at hWitness
+    have hDerivativeValuation := hAdaptedGenerator.2.2 Q b _ hOver h2
+    rwa [Int.toNat_of_nonneg (by omega)] at hDerivativeValuation
   classical
   let T : AlgNumbers → Finset (Place2 AlgNumbers Ω) := fun b => (coordWeight AlgNumbers (t - algebraMap AlgNumbers Ω b))⁺.support
   have hT : ∀ b Q, Q ∈ T b ↔ 0 < Q.ord2 (t - algebraMap AlgNumbers Ω b) := by
@@ -143,7 +143,7 @@ theorem exists_shift_large_norm_denominator : shiftedNormDenominatorBound := by
   obtain ⟨l, hl, rfl⟩ := Finset.mem_image.1 hLMem
   refine ⟨hn2, l, Nat.lt_succ_iff.1 (Finset.mem_range.1 hl), ?_⟩
   set x : Ω := (l : Ω) + fieldData.d s with hx
-  have hValNotLtOne : ∀ b ∈ S, ∀ Q : Place2 AlgNumbers Ω, 0 < Q.ord2 (t - algebraMap AlgNumbers Ω b) → ¬ Q.1 x < 1 := by
+  have hShiftAvoidsFiberZeros : ∀ b ∈ S, ∀ Q : Place2 AlgNumbers Ω, 0 < Q.ord2 (t - algebraMap AlgNumbers Ω b) → ¬ Q.1 x < 1 := by
     intro b hb Q hQ hlt
     apply hLNotMem
     refine Finset.mem_biUnion.2 ⟨b, hb, Finset.mem_image.2 ⟨Q, (hT b Q).2 hQ, ?_⟩⟩
@@ -152,16 +152,16 @@ theorem exists_shift_large_norm_denominator : shiftedNormDenominatorBound := by
       rw [map_neg, map_natCast, hx]
       ring)
     rw [this, neg_neg]
-  have hOrderGeTwoAux2 : ∀ (Q : Place2 AlgNumbers Ω) (b : AlgNumbers), 2 ≤ Q.ord2 (t - algebraMap AlgNumbers Ω b) →
+  have hShiftPreservesRamifiedPole : ∀ (Q : Place2 AlgNumbers Ω) (b : AlgNumbers), 2 ≤ Q.ord2 (t - algebraMap AlgNumbers Ω b) →
       b ∈ S ∧ x ≠ 0 ∧ Q.ord2 x = -(Q.ord2 (t - algebraMap AlgNumbers Ω b) - 1) := by
     intro Q b hQ
-    obtain ⟨hb, hWitness⟩ := hOrderGeTwoAux Q b hQ
+    obtain ⟨hb, hDerivativeValuation⟩ := hDerivativePoleAtRamification Q b hQ
     have hv1 : 1 < Q.1 (fieldData.d s) := by
-      rw [hWitness, ← WithZero.exp_zero, WithZero.exp_lt_exp]
+      rw [hDerivativeValuation, ← WithZero.exp_zero, WithZero.exp_lt_exp]
       omega
     have hlv : Q.1 (l : Ω) ≤ 1 := by simpa using valuation_constant_le_one Q (l : AlgNumbers)
     have hxv : Q.1 x = Q.1 (fieldData.d s) := Q.1.map_add_eq_of_lt_right (hlv.trans_lt hv1)
-    refine ⟨hb, fun h => ?_, by rw [Place2.ord2, hxv, hWitness, WithZero.log_exp]⟩
+    refine ⟨hb, fun h => ?_, by rw [Place2.ord2, hxv, hDerivativeValuation, WithZero.log_exp]⟩
     rw [h, map_zero] at hxv
     exact (zero_lt_one.trans hv1).ne hxv
   intro A B hB hAB
@@ -188,18 +188,18 @@ theorem exists_shift_large_norm_denominator : shiftedNormDenominatorBound := by
     rw [push_eq_sum_over_fiber]
     refine Finset.sum_nonneg fun Q hQ => ?_
     have := (hFiberMemIff b Q).1 hQ
-    rw [hOrderPosAux Q b this]
+    rw [hRamificationCoeffAtFinitePlace Q b this]
     omega
-  have hOrderLeNegPush : ∀ b ∈ S, (P' b).ord2 (m.digitIndex x) ≤ -m.push R (P' b) := by
+  have hNormOrderLeNegRamification : ∀ b ∈ S, (P' b).ord2 (m.digitIndex x) ≤ -m.push R (P' b) := by
     intro b hb
     rw [order_norm_eq_sum_fiber, push_eq_sum_over_fiber, ← Finset.sum_neg_distrib]
     refine Finset.sum_le_sum fun Q hQ => ?_
     have hQ' := (hFiberMemIff b Q).1 hQ
-    rw [hOrderPosAux Q b hQ']
+    rw [hRamificationCoeffAtFinitePlace Q b hQ']
     rcases lt_or_ge 1 (Q.ord2 (t - algebraMap AlgNumbers Ω b)) with h | h
-    · exact ((hOrderGeTwoAux2 Q b h).2.2).le
-    · have hx0 : x ≠ 0 := fun h0 => hValNotLtOne b hb Q hQ' (by rw [h0, map_zero]; exact zero_lt_one)
-      have : ¬ 0 < Q.ord2 x := fun hpos => hValNotLtOne b hb Q hQ' ((Q.order_pos_iff_valuation_lt_one hx0).1 hpos)
+    · exact ((hShiftPreservesRamifiedPole Q b h).2.2).le
+    · have hx0 : x ≠ 0 := fun h0 => hShiftAvoidsFiberZeros b hb Q hQ' (by rw [h0, map_zero]; exact zero_lt_one)
+      have : ¬ 0 < Q.ord2 x := fun hpos => hShiftAvoidsFiberZeros b hb Q hQ' ((Q.order_pos_iff_valuation_lt_one hx0).1 hpos)
       omega
   have hx0 : x ≠ 0 := by
     have hpos : 0 < R.degree := by rw [hDegreeR]; omega
@@ -210,8 +210,8 @@ theorem exists_shift_large_norm_denominator : shiftedNormDenominatorBound := by
       by_contra h
       rw [hRZeroOfOrderNeg Q (not_le.1 h)] at hQ
       exact lt_irrefl _ hQ
-    have := hOrderPosAux Q (Q.ev t) (hfin Q hDistanceAux)
-    exact (hOrderGeTwoAux2 Q (Q.ev t) (by omega)).2.1
+    have := hRamificationCoeffAtFinitePlace Q (Q.ev t) (hfin Q hDistanceAux)
+    exact (hShiftPreservesRamifiedPole Q (Q.ev t) (by omega)).2.1
   have hAB' : m.digitIndex x * aeval y B = aeval y A := by
     apply (algebraMap AlgNumbers⟮t⟯ Ω).injective
     rw [map_mul, ← aeval_algebraMap_apply, ← aeval_algebraMap_apply, hy,
@@ -229,7 +229,7 @@ theorem exists_shift_large_norm_denominator : shiftedNormDenominatorBound := by
     have hAevalANeZero : aeval y A ≠ 0 := hAB' ▸ mul_ne_zero hNormXNeZero hB0
     have hmul := (P' b).order_mul3 hNormXNeZero hB0
     rw [hAB'] at hmul
-    have := hOrderLeNegPush b hb
+    have := hNormOrderLeNegRamification b hb
     rw [(P' b).v_eq_sum_V hB0, WithZero.exp_le_exp, Int.toNat_of_nonneg (hPushNonneg b)]
     omega
   have hinj : Set.InjOn P' S := by
@@ -245,10 +245,10 @@ theorem exists_shift_large_norm_denominator : shiftedNormDenominatorBound := by
       by_contra h
       exact hSummandNeZero (hRZeroOfOrderNeg Q (not_le.1 h))
     have h1 := hfin Q hDistanceAux
-    have h2 := hOrderPosAux Q _ h1
+    have h2 := hRamificationCoeffAtFinitePlace Q _ h1
     have h3 : 2 ≤ Q.ord2 (t - algebraMap AlgNumbers Ω (Q.ev t)) := by omega
     have hres := (Set.Finite.mem_toFinset _).1 hQ
-    refine Finset.mem_image.2 ⟨Q.ev t, (hOrderGeTwoAux2 Q _ h3).1, ?_⟩
+    refine Finset.mem_image.2 ⟨Q.ev t, (hShiftPreservesRamifiedPole Q _ h3).1, ?_⟩
     rw [← hres]
     exact ((generator_sub_const_zero_fiber_order hsep (Q.ev t) Q (P' (Q.ev t)) (by rw [hP' _]; norm_num)).2 h1).symm
   have hsum : (m.push R).degree = ∑ b ∈ S, m.push R (P' b) := by

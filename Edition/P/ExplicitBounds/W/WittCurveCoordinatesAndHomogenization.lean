@@ -82,7 +82,7 @@ def correctedWittSDerivation (p : ℕ) (K : Type) [CommRing K] : Derivation K (C
 
 structure WittCurveData (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (a N : ℕ)
     (wittPoly2 : (MvPolynomial (Fin 2) (WittVector p K))[X]) (C0 : MvPolynomial (Fin 3) K) : Prop where
-  IsAdmissible3 : RingAdmissible a N wittPoly2
+  IsAdmissible3 : WeightedMonicFormOverRing a N wittPoly2
   exists_decomp : ∃ (α β : K) (lam : ArithmeticCore.D.hFLe3 K),
     ReducedCurveData a N (wittPoly2.map (MvPolynomial.map wittReduction)) α β lam
   eval_companion : MvPolynomial.eval ![0, 1] (ArithmeticCore.D.upper_companion (wittPoly2.map

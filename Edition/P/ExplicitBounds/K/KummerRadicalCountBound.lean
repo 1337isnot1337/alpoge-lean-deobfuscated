@@ -10,7 +10,7 @@ section
 
 noncomputable section
 
-namespace ArithBounds.FieldCounting.DiscriminantTools.kummerCountBound
+namespace ArithBounds.FieldCounting.DiscriminantTools.RadicalClassesPerExtensionBound
 open CountingFields2
 
 open Module Polynomial
@@ -79,13 +79,13 @@ theorem le_power_bound (ι : Type) [Fintype ι] (l : ℕ) (θ : ι → M) (hl : 
     _ ≤ l ^ Nat.card (M →ₐ[K] E) := Nat.pow_le_pow_left (card_nthRoots_one_le l) _
     _ ≤ l ^ finrank K M := Nat.pow_le_pow_right hl (card_algHom_le_finrank K M E)
 
-end ArithBounds.FieldCounting.DiscriminantTools.kummerCountBound
+end ArithBounds.FieldCounting.DiscriminantTools.RadicalClassesPerExtensionBound
 
 namespace ArithBounds.FieldCounting.DiscriminantTools
 open CountingFields2
 
-theorem kummer_count_bound_holds : kummerCountBound := by
+theorem kummer_count_bound_holds : RadicalClassesPerExtensionBound := by
   intro K M ι _ _ _ _ _ _ l θ hl hθ hinj
-  exact kummerCountBound.le_power_bound ι l θ hl hθ hinj
+  exact RadicalClassesPerExtensionBound.le_power_bound ι l θ hl hθ hinj
 
 end ArithBounds.FieldCounting.DiscriminantTools

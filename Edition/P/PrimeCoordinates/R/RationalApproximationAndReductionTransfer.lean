@@ -233,7 +233,7 @@ theorem _root_.ArithmeticCore.canTransfer.reduction_genericFiber_close (c : ℕ)
   filter_upwards [ArithmeticCore.canTransfer.eventually_small_for_most_good_primes h₀ (c + 1) c (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_le_lambda 4 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J 4 c (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
-    ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J C (3 * c) (ArithmeticCore.canTransfer.le_T C) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J C (3 * c) (ArithmeticCore.canTransfer.linear_approach_le_t C) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_le_J 1 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_invPowers_pos_antitone]
     with s primeDensityFilter hl hc hC hIndexJ ⟨_, _, pos, _⟩ k E hR hLogBound28 hD

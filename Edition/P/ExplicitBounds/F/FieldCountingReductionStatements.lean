@@ -23,12 +23,12 @@ def NearlyLinearFromMultiplicity : Prop :=
   ∀ C : ℕ → ℕ → ℕ, DiscriminantMultiplicityWith2 C → NearlyLinearWith2 C
 
 def MalleUpperFromUnramifiedOutside : Prop :=
-  ∀ C : ℕ → ℕ → ℕ, FieldCounting.DiscriminantTools.indexDvdDiscr → UnramifiedOutsideWith2 C → MalleUpperWith2
+  ∀ C : ℕ → ℕ → ℕ, FieldCounting.DiscriminantTools.RamifiedPrimeHasIndexPowerDivisor → UnramifiedOutsideWith2 C → MalleUpperWith2
       C
 
 def PowerClassesFromUnramifiedOutside : Prop := ∀ C : ℕ → ℕ → ℕ, FieldCounting.DiscriminantTools.kummerDiscrPrimes →
-    FieldCounting.DiscriminantTools.kummerCountBound →
-  UnramifiedOutsideWith2 C → LocalPowerClassCount (localPowerCountConstant C)
+    FieldCounting.DiscriminantTools.RadicalClassesPerExtensionBound →
+  UnramifiedOutsideWith2 C → LocalPowerClassCount (powerClassCountConstant C)
 
 def ClassGroupTorsionFromPowerClasses : Prop :=
   ∀ C : ℕ → ℕ → ℕ → ℕ, LocalPowerClassCount C → ClassGroupTorsionWith2 C

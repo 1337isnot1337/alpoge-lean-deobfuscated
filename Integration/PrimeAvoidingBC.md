@@ -4,7 +4,7 @@ Reading note for [issue #3](https://github.com/1337isnot1337/alpoge-lean-deobfus
 
 ## 1. The implication and its inputs
 
-The standalone interface [LogBoundFromCertificate](../RationalAbc/LargeCase.lean#L50-L54) corresponds to `w466079` ([P.M41697:104–108](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M41697.lean#L104-L108)). The original theorem packages three further inputs in `w001040` ([P.M41697:115](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M41697.lean#L115)): polynomial bounds `w881079`, point and weights `w177155`, and second-stage membership `w747859`. In [Contradiction.lean](Contradiction.lean#L77-L158) these are called `hPoly`, `hPoint`, and `hMember`. The homogeneous certificate `w838412` and prime-selection assertion `v285448` are separate hypotheses of the implication, not conclusions established by the terminal argument.
+The standalone interface [LogBoundFromCertificate](../RationalAbc/LargeCase.lean#L50-L54) corresponds to `w466079` ([P.M41697:104–108](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M41697.lean#L104-L108)). The original theorem packages three further inputs in `w001040` ([P.M41697:115](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M41697.lean#L115)): polynomial bounds `w881079`, point and weights `w177155`, and second-stage membership `w747859`. In [the standalone proof](../RationalAbc/WeightedPoint.lean#L40-L80) these are called `hPoly`, `hPoint`, and `hMember`. The homogeneous certificate `w838412` and prime-selection assertion `v285448` are separate hypotheses of the implication, not conclusions established by the terminal argument.
 
 Fix natural parameters with $j,r>0$, $m\ge1$, $2D\le N$, the degree balance `w551207`, $k\ge(r+2)^3(N+1)+4\kappa+2$, and $B\ge2$. Given the certificate and prime-selection hypotheses, the goal for positive coprime $a,b$ with $a+b=c$ and $B\le\log c$ is
 
@@ -24,7 +24,7 @@ Use `v285448` with $n=m+1$, two stages, both thresholds equal to $B$, $J=4\log c
 
 $$H(bc)=\log b+\log c\le 2\log c\le kJ.$$
 
-All remaining inputs are the point and stage data above. See [P.M03901:42–69](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M03901.lean#L42-L69) and the original prime-selection predicate [P.M56484:88–101](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M56484.lean#L88-L101). The output is a prime $p>k$ with $p\nmid bc$ and the assertion that every member of the final (stage 2) submodule evaluates to zero at the integer Witt point. In the standalone [PrimeSelection](../RationalAbc/PrimeSelection.lean#L40-L53) interface the vanishing test is abstracted as `V`.
+All remaining inputs are the point and stage data above. See [P.M03901:42–69](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M03901.lean#L42-L69) and the original prime-selection predicate [P.M56484:88–101](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M56484.lean#L88-L101). The output is a prime $p>k$ with $p\nmid bc$ and the assertion that every member of the final (stage 2) submodule evaluates to zero at the integer Witt point. The [standalone selection argument](../RationalAbc/WeightedPoint/Selection.lean) works for any vanishing test `V`. The contradiction uses [the original terminal test](../RationalAbc/WeightedPoint/Vanishing.lean#L57-L65), [compared here](Contradiction.lean#L13-L20) at arbitrary stage counts.
 
 The choice $M=bc$ protects exactly the two factors of the terminal polynomial. No additional exclusion $p\nmid a$ is needed. This is an existence assertion for a prime with both avoidance and vanishing, not an assertion that every prime avoiding $bc$ has the vanishing property.
 
@@ -40,7 +40,7 @@ in the final submodule `w174628 ... 2` ([P.M41697:83–85](https://github.com/De
 
 ## 5. Evaluation and Frobenius
 
-The private evaluation lemma `w636162` ([P.M03901:10–21](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M03901.lean#L10-L21), [readable proof](Contradiction.lean#L61-L75)) identifies two $K$-algebra homomorphisms by their values on the variables:
+The private evaluation lemma `w636162` ([P.M03901:10–21](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M03901.lean#L10-L21), [readable proof](../RationalAbc/WeightedPoint.lean#L24-L38)) identifies two $K$-algebra homomorphisms by their values on the variables:
 
 $$\operatorname{ev}_{W(z)}(\operatorname{lift}_m(f))=f\big((\bar z_l^{p^m})_l\big).$$
 
@@ -54,11 +54,11 @@ But $A+U=C$ and iterated Frobenius in characteristic $p$ gives $A^q+U^q=C^q$. Si
 
 $$ (U^q C^q)^{2\kappa+1}=(UC)^{q(2\kappa+1)}\ne0, $$
 
-contradicting vanishing. The field argument works in any field of characteristic $p$; the upstream construction uses the algebraic closure. In Lean, `add_pow_char_pow` supplies Frobenius and `pow_ne_zero` and `mul_ne_zero` give the contradiction. See [P.M03901:72–83](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M03901.lean#L72-L83) and [the readable conclusion](Contradiction.lean#L131-L146).
+contradicting vanishing. The field argument works in any field of characteristic $p$; the upstream construction uses the algebraic closure. In Lean, `add_pow_char_pow` supplies Frobenius and `pow_ne_zero` and `mul_ne_zero` give the contradiction. See [P.M03901:72–83](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M03901.lean#L72-L83) and [the readable conclusion](../RationalAbc/WeightedPoint.lean#L51-L66).
 
 ## 6. Removing the order restriction
 
-The public theorem `w378110` assumes failure of the strict logarithmic bound and splits on `le_total a b`. The first case is the ordered theorem. In the second it exchanges $a,b$; positivity, coprimality and the sum remain valid, and `mul_comm b a` transports the failed radical inequality because $bac=abc$. Thus both orders yield false ([P.M03901:85–92](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M03901.lean#L85-L92), [reading edition](Contradiction.lean#L148-L158)). This proves the conditional implication, without proving the still-needed certificate construction or uniform prime-selection theorem in the standalone draft.
+The public theorem `w378110` assumes failure of the strict logarithmic bound and splits on `le_total a b`. The first case is the ordered theorem. In the second it exchanges $a,b$; positivity, coprimality and the sum remain valid, and `mul_comm b a` transports the failed radical inequality because $bac=abc$. Thus both orders yield false ([P.M03901:85–92](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M03901.lean#L85-L92), [reading edition](../RationalAbc/WeightedPoint.lean#L68-L80)). The [standalone reduction](../RationalAbc/WeightedPoint.lean#L82-L86) supplies the polynomial bounds and weighted point. Its remaining input is [second-stage membership](../RationalAbc/WeightedPoint/Vanishing.lean#L83-L88). The [full conditional theorem](../RationalAbc.lean) also requires elimination and uniform prime selection.
 
 ## Verification scope
 

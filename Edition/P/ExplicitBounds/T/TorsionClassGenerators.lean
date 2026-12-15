@@ -42,8 +42,8 @@ theorem gen_ne_zero (l : ℕ) (c : {c : ClassGroup (𝓞 K) // c ^ l = 1}) : gen
   rw [rep_pow_eq_span_gen, h, Ideal.span_singleton_eq_bot.mpr rfl] at hmem
   exact nonZeroDivisors.ne_zero hmem rfl
 
-theorem gen_isLocalPower (m l : ℕ) (c : {c : ClassGroup (𝓞 K) // c ^ l = 1}) :
-    isLocalPower m l (algebraMap (𝓞 K) K (gen l c)) := by
+theorem generator_has_power_valuations (m l : ℕ) (c : {c : ClassGroup (𝓞 K) // c ^ l = 1}) :
+    HasPowerValuationsAwayFrom m l (algebraMap (𝓞 K) K (gen l c)) := by
   intro w _
   obtain ⟨π, hπ⟩ := w.valuation_exists_uniformizer K
   set k := (Associates.mk w.asIdeal).count (Associates.mk (rep c.1 : Ideal (𝓞 K))).factors

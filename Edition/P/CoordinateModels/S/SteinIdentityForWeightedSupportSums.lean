@@ -32,12 +32,12 @@ private theorem integral_coord_mul_remainder_eq_zero (j : σ) {F : ℝ → ℝ} 
   have hSupportAtJ := D.gram_weighted_support_eq_zero (hγ j) hE (fun i : {i // i ≠ j} => i.2) fix
   exact D.integral_weighted_rep_mul_eq_zero (hγ j) (hE.one2 j) hIndepExceptJ.1 fix fix hSupportAtJ hSupportAtJ (rep j) (D.rep_sum_except rep j)
     (D.rep_sum_except rep j) (hF.measurable_coe_real.comp measurable_fst)
-    (hF.integrable_mul_comp (D.weighted_support_rep_has_all_moments (hγ j) (hE.one2 j) (rep j)).integrable2 (D.otherCoordinates hγ hE rep j).measurable_coe_real)
+    (hF.integrable_mul_comp (D.weighted_support_rep_has_all_moments (hγ j) (hE.one2 j) (rep j)).integrable2 (D.has_all_moments_sum_except hγ hE rep j).measurable_coe_real)
 
 private theorem integral_sq_mul_remainder (hp : 3 ≤ p) (j : σ) {F : ℝ → ℝ} (hF : BoundedMeasurable F) :
     ∫ ω, X j ω ^ 2 * F (∑ i, X i ω - X j ω) ∂ν =
       norm2 (D.fibre_interp_indicator_eq_box_add (γ j) (E j)) ^ 2 * ∫ ω, F (∑ i, X i ω - X j ω) ∂ν := by
-  have others := (D.otherCoordinates hγ hE rep j).measurable_coe_real
+  have others := (D.has_all_moments_sum_except hγ hE rep j).measurable_coe_real
   exact Filtration2.Flat.integral_sq_mul_of_constant_tail_ratio (rep j) (D.rep_sum_except rep j) (fun a => D.weighted_tail_eq_val_mul_sq_norm (fun i : {i // i ≠ j} => hγ i)
     (hE.reindex3 (Equiv.optionSubtypeNe j).injective) a hp (hγ j)) hF.measurable_coe_real
     (hF.integrable_mul_comp ((D.weighted_support_rep_has_all_moments (hγ j) (hE.one2 j) (rep j)).pow 2).integrable2 others) (hF.integrable2 others)
