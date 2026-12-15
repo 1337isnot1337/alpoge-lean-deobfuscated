@@ -1,7 +1,24 @@
 /- Reading edition
-Defines the ultralimit of valuation subrings along an ultrafilter, characterizes its
-membership, and proves a compactness statement choosing finitely many valuation rings
-covering finite subsets.
+P.M63420 · Finitely many valuation rings suffice
+
+The limit of an ultrafilter U on the valuation subrings of K consists of the x with
+{W : x ∈ W} in U, that is, the x lying in U-almost every W (source lines 8–18). It is a ring
+because two sets of U have their intersection in U. It is a valuation ring because U
+contains {W : x ∈ W} or its complement, and every W without x contains x⁻¹ (lines 15–18).
+
+The finiteness statement (lines 23–46). Let A be a subset of K. Each valuation ring W is
+given a finite set s(W), with s(W) ⊆ W whenever A ⊆ W. The claim is that finitely many
+W ⊇ A can be chosen so that every valuation ring W' ⊇ A contains s(W) for one of them.
+
+Suppose not. For W ⊇ A let F(W) be the set of W' ⊇ A that do not contain s(W). Any finitely
+many of these sets have a common element (lines 31–36), so some ultrafilter U contains all
+of them (lines 37–38). Let L be its limit. Almost every W' contains A, so A ⊆ L (line 39)
+and s(L) ⊆ L. For each x in s(L), almost every W' contains x. Since s(L) is finite, almost
+every W' contains all of s(L) (lines 40–44). But F(L) is also in U, and no member of F(L)
+contains s(L). This contradiction proves the claim (lines 45–46).
+
+P.M71848 pairs this statement with the extension theorem. P.M04015 uses it to replace
+exponents that depend on W by a single one, the largest over the finite set.
 -/
 
 import P.Arithmetic.H.HypothesisBundleChainFirstHalf
