@@ -31,6 +31,16 @@ LOCAL_BOUNDS = (
 )
 
 
+GRID_LIFTS = (
+    ("P.M73290", "ApproximateLifts"),
+    ("P.M75652", "UniformLiftScale"),
+)
+
+
+def grid_lift_pairs(source):
+    return checked_pairs(source, "grid-lifts.tsv", [module for module, _ in GRID_LIFTS])
+
+
 def bound_pairs(source):
     return checked_pairs(source, "local-bounds.tsv", [module for module, _ in LOCAL_BOUNDS])
 
@@ -99,7 +109,64 @@ def trace_dependencies(source):
     ]
 
 
-def comparisons(directory):
+def grid_lift_dependencies(source):
+    """Reconstruct the finite grid and its action on traced cells through P.M17319:341."""
+    return [
+        # Length, meets and the bottom subspace under the trace map.
+        source("P.M87874", (7, 21), (28, 44), (66, 69), (74, 76), (91, 93)),
+        source("P.M31633", (10, 13), (50, 52), (71, 74), (86, 86), (111, 113), (134, 134)),
+        source("P.M24813", (9, 13), (128, 129), (180, 183), (195, 198), (201, 203)),
+        source("P.M21307", (9, 17), (27, 28), (70, 70), close="end w357961.w179441"),
+        source("P.M53795", (11, 18), (59, 60), (66, 71), (92, 92), close="end w322504\nend w357961"),
+        source("P.M07586", (7, 14), (25, 27), (92, 92), (170, 170)),
+        # Recover coefficients of a vector-valued polynomial from its values.
+        source("P.M44118", (8, 16), close="end w357961.w560388.w846893"),
+        source("P.M62496", (7, 10), (25, 32), (69, 69)),
+        source("P.M14023", (7, 41), (92, 137)),
+        source("P.M31764", (8, 12), (65, 66), (85, 90), (92, 92), (97, 131), (147, 147), (165, 167)),
+        source("P.M33397", (8, 14), (20, 26), close="end w357961.w560388.w779380"),
+        # Descend the polynomial action to the grid and recover its exact support.
+        source("P.M79861", (8, 14), (21, 21), (37, 49), (55, 60), (72, 121)),
+        source("P.M17319", (11, 20), (32, 341), (529, 529)),
+        source("P.M31216", (10, 15), (19, 20), (29, 40), (54, 60), (154, 154)),
+        source("P.M57609", (3, 8), (15, 16), (21, 23), (103, 103), (130, 130)),
+    ]
+
+
+def scale_dependencies(source):
+    """Bound the box growth and construct the normalized coefficient space for P.M75652."""
+    return [
+        source("P.M89446", (7, 13), (130, 140), (230, 282)),
+        # The coordinate weights in a translated monomial split between its two indices.
+        source("P.M14500"),
+        source("Q.M32042", (7, 9), (17, 20), (32, 39), (48, 56), (83, 83), (114, 114)),
+        source("Q.M18194", (7, 34), (230, 260), (275, 323), (325, 325)),
+        source("Q.M15210", (7, 11), (23, 28), (36, 54), (67, 75), (81, 86), (109, 121), (247, 247)),
+        source("Q.M31110", (6, 183), close="end w548559"),
+        source("P.M26744"),
+        source("P.M44118", (8, 13), (17, 62), (75, 179), close="end w357961.w560388.w846893"),
+        source("P.M14023", (7, 12), (42, 91), (137, 137)),
+        # Match the additive projections in the nested Finsupp linear maps. Scope
+        # these priorities to the source replay, away from both proofs under test.
+        "section",
+        "attribute [local instance 2000] AddCommGroup.toAddCommMonoid AddCommMonoid.toAddMonoid "
+        "AddMonoid.toAddZeroClass AddZeroClass.toZero",
+        source("P.M13501"),
+        source("P.M96269", (9, 16), (18, 18), (46, 47), (62, 65), close="end w322504\nend w357961"),
+        source("P.M29268", (7, 39), close="end w357961.w179441"),
+        source("P.M24813", (9, 26), close="end w357961"),
+        source("P.M32817", (9, 15), (157, 162), (184, 186)),
+        source("P.M33397", (8, 19), (27, 265)),
+        "end",
+        # Normalize the subspace length and transport projections and translations.
+        source("P.M08625"),
+        source("P.M32697"),
+        source("P.M78226"),
+        source("P.M19940"),
+    ]
+
+
+def comparisons(directory, *, grid_lifts=False):
     def source(module, *ranges, close=""):
         text = original(directory, module, *ranges)
         if module == "P.M79791":
@@ -112,6 +179,7 @@ def comparisons(directory):
 
     parts = [
         "import Mathlib.Data.Matrix.ColumnRowPartitioned\nimport Mathlib.MeasureTheory.Function.Floor\n"
+        "import Mathlib.MeasureTheory.Order.Group.Lattice\n"
         "import RationalAbc\nimport Lean\nnoncomputable section",
         coordinate_definitions(directory),
         original(directory, "P.M13756", (16, 16), (18, 20), (334, 334)),
@@ -123,9 +191,6 @@ def comparisons(directory):
         else:
             parts.append(source(module))
 
-    pairs = checked_pairs(lambda module: original(directory, module),
-                          "coefficient-projections.tsv", PROJECTION_MODULES)
-    bounds = bound_pairs(lambda module: original(directory, module))
     parts.extend([
         source("P.M96269", (9, 42), (51, 51), (66, 68), close="end w322504\nend w357961"),
         source("P.M25147", (11, 27), (29, 35), (41, 46), (131, 134), close="end w420018\nend w357961"),
@@ -161,6 +226,34 @@ def comparisons(directory):
         source("P.M57609", (3, 8), (17, 20), (27, 97), (104, 114), (130, 130)),
         source("P.M59360", (7, 10), (16, 22), (27, 30),
                close="end w357961.w560388.w846893.w458571"),
+    ])
+    if grid_lifts:
+        # The two source files P.M73290 and P.M55470 both declare a private w813108.
+        # Replay the construction separately so both retain their original names.
+        pairs = grid_lift_pairs(lambda module: original(directory, module))
+        parts.extend([
+            *grid_lift_dependencies(source),
+            *scale_dependencies(source),
+            *(source(module) for module, _ in GRID_LIFTS),
+            *(integration_proof(file) + "\nend" for _, file in GRID_LIFTS),
+            CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
+            """
+run_cmd do
+  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  for decl in [``RationalAbcReading.Original.assembleApproximateLifts,
+               ``RationalAbcReading.Original.uniformLiftScale] do
+    let axioms ← Lean.collectAxioms decl
+    unless axioms.all allowed.contains do
+      throwError "{decl} depends on unexpected axioms {axioms}"
+    Lean.logInfo m!"{decl} uses {axioms}"
+""",
+        ])
+        return "\n".join(parts)
+
+    pairs = checked_pairs(lambda module: original(directory, module),
+                          "coefficient-projections.tsv", PROJECTION_MODULES)
+    bounds = bound_pairs(lambda module: original(directory, module))
+    parts.extend([
         *(source(module) for module, _ in LOCAL_BOUNDS),
         *(integration_proof(file) + "\nend" for _, file in LOCAL_BOUNDS),
         CHECK_PAIRS.replace("PAIRS", ",\n    ".join(bounds)),
@@ -217,14 +310,18 @@ run_cmd do
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="directory containing Arithmetic parts 10 and 11")
+    parser.add_argument("--part", choices=("all", "bounds", "grid"), default="all",
+                        help="select the local bounds and projections, or the grid lift construction")
     args = parser.parse_args()
-    code = comparisons(args.directory)
     subprocess.run(["lake", "build", "RationalAbc", "Mathlib.Data.Matrix.ColumnRowPartitioned",
-                    "Mathlib.MeasureTheory.Function.Floor"],
+                    "Mathlib.MeasureTheory.Function.Floor", "Mathlib.MeasureTheory.Order.Group.Lattice"],
                    cwd=ROOT, check=True)
-    subprocess.run(["lake", "env", "lean", "--stdin"], input=code, encoding="utf-8",
-                   cwd=ROOT, check=True)
-    print("Matched the coefficient construction and the original local lift estimates.")
+    for part in ("bounds", "grid"):
+        if args.part in ("all", part):
+            code = comparisons(args.directory, grid_lifts=part == "grid")
+            subprocess.run(["lake", "env", "lean", "--stdin"], input=code, encoding="utf-8",
+                           cwd=ROOT, check=True)
+            print(f"Matched the original local estimate proofs ({part}).", flush=True)
 
 
 if __name__ == "__main__":
