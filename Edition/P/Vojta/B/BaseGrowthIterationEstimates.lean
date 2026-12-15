@@ -1,7 +1,17 @@
 /- Reading edition
-Proves that the base growth function (a+b+2)^((a+10)²) is monotone and gives explicit
-bounds on its iterates. Shows that admissible growth functions dominate powers and
-products after one more iterate, which yields forward steps.
+P.M22002 · Why the exponent changes from (a + 10)² to (a + 11)²
+
+Put B = a + b + 2, so baseGrowth a b = B^((a + 10)²). With E = (a + 11)^(2i),
+the induction in source lines 17–38 gives a + 2 + (baseGrowth a)^[i] b ≤ B^E.
+The next iterate costs a factor (a + 10)² in the exponent. Restoring
+the summand a + 2 costs at most one more power of B, since B + B^k ≤
+B^(k+1) for B ≥ 2 and k ≥ 1. Thus E(a + 10)² + 1 ≤ E(a + 11)² suffices.
+
+For any monotone G dominating baseGrowth a, put t = G^[i] b. If x, y ≤ t,
+then (x + 1)(y + 1) ≤ (t + 2)² and 1000 ≤ (t + 2)^10. Their product
+fits into one more iterate because 12 ≤ (a + 10)² (lines 51–67).
+Nine iterations of G^[9^i] give G^[9^(i+1)], as required for a forward
+step whenever the latter is bounded above by G' (lines 69–74).
 -/
 
 module
@@ -34,34 +44,34 @@ private lemma add_iterate_base_growth_le_pow (a b : ℕ) :
       Nat.one_le_iff_ne_zero.mpr (by positivity)
     have hM2 : 2 ≤ (a + b + 2) ^ ((a + 11) ^ (2 * i) * (a + 10) ^ 2) :=
       hN.trans ((pow_one _).symm.le.trans (Nat.pow_le_pow_right (by omega) hk))
-    have hPowStep : (a + 11) ^ (2 * i) * (a + 10) ^ 2 + 1 ≤ (a + 11) ^ (2 * (i + 1)) := by
+    have hExponentStep : (a + 11) ^ (2 * i) * (a + 10) ^ 2 + 1 ≤ (a + 11) ^ (2 * (i + 1)) := by
       rw [show 2 * (i + 1) = 2 * i + 2 by ring, pow_add]
       nlinarith
     calc a + 2 + (baseGrowth a)^[i + 1] b
         ≤ (a + b + 2) + (a + b + 2) ^ ((a + 11) ^ (2 * i) * (a + 10) ^ 2) := by omega
       _ ≤ (a + b + 2) ^ ((a + 11) ^ (2 * i) * (a + 10) ^ 2) * (a + b + 2) := by nlinarith
       _ = (a + b + 2) ^ ((a + 11) ^ (2 * i) * (a + 10) ^ 2 + 1) := (pow_succ _ _).symm
-      _ ≤ (a + b + 2) ^ (a + 11) ^ (2 * (i + 1)) := Nat.pow_le_pow_right (by omega) hPowStep
+      _ ≤ (a + b + 2) ^ (a + 11) ^ (2 * (i + 1)) := Nat.pow_le_pow_right (by omega) hExponentStep
 
 namespace IsGrowthFunction
 
 variable {a : ℕ} {G : ℕ → ℕ}
 
-private lemma id_le2 (hG : IsGrowthFunction a G) : id ≤ G := fun b =>
+private lemma id_le_of_base_growth (hG : IsGrowthFunction a G) : id ≤ G := fun b =>
   (by omega : b ≤ a + b + 2).trans ((add_add_two_le_base_growth a b).trans (hG.2 b))
 
-private lemma iterate_le_iterate2 (hG : IsGrowthFunction a G) {i j b b' : ℕ} (hij : i ≤ j) (hb : b ≤ b') :
+private lemma iterate_mono_both (hG : IsGrowthFunction a G) {i j b b' : ℕ} (hij : i ≤ j) (hb : b ≤ b') :
     G^[i] b ≤ G^[j] b' :=
-  (hG.1.iterate i hb).trans (Function.monotone_iterate_of_id_le hG.id_le2 hij b')
+  (hG.1.iterate i hb).trans (Function.monotone_iterate_of_id_le hG.id_le_of_base_growth hij b')
 
-private lemma pow_le_iterate_succ6 (hG : IsGrowthFunction a G) {i b x e : ℕ} (hx : x ≤ G^[i] b + a + 2)
+private lemma pow_le_next_iterate (hG : IsGrowthFunction a G) {i b x e : ℕ} (hx : x ≤ G^[i] b + a + 2)
     (he : e ≤ (a + 10) ^ 2) : x ^ e ≤ G^[i + 1] b := by
   rw [Function.iterate_succ_apply']
   calc x ^ e ≤ (a + G^[i] b + 2) ^ e := Nat.pow_le_pow_left (by omega) e
     _ ≤ (a + G^[i] b + 2) ^ (a + 10) ^ 2 := Nat.pow_le_pow_right (by omega) he
     _ ≤ G (G^[i] b) := hG.2 _
 
-private lemma scaled_sum_prod_le_iterate_succ2 (hG : IsGrowthFunction a G) {i b x y : ℕ} (hx : x ≤ G^[i] b) (hy : y ≤ G^[i] b) :
+private lemma scaled_sum_prod_le_next_iterate (hG : IsGrowthFunction a G) {i b x y : ℕ} (hx : x ≤ G^[i] b) (hy : y ≤ G^[i] b) :
     1000 * (x + y + x * y + 1) ≤ G^[i + 1] b := by
   have h1 : x + y + x * y + 1 ≤ (G^[i] b + 2) ^ 2 := by nlinarith
   have h2 : 1000 ≤ (G^[i] b + 2) ^ 10 :=
@@ -69,13 +79,13 @@ private lemma scaled_sum_prod_le_iterate_succ2 (hG : IsGrowthFunction a G) {i b 
   calc 1000 * (x + y + x * y + 1) ≤ (G^[i] b + 2) ^ 10 * (G^[i] b + 2) ^ 2 :=
         Nat.mul_le_mul h2 h1
     _ = (G^[i] b + 2) ^ 12 := by ring
-    _ ≤ G^[i + 1] b := hG.pow_le_iterate_succ6 (by omega)
+    _ ≤ G^[i + 1] b := hG.pow_le_next_iterate (by omega)
         ((by norm_num : 12 ≤ 10 ^ 2).trans (Nat.pow_le_pow_left (by omega) 2))
 
 private lemma forwardStep_of_iterate_le (hG : IsGrowthFunction a G) {i : ℕ} {G' : ℕ → ℕ}
     (h : ∀ b, G^[9 ^ (i + 1)] b ≤ G' b) : ForwardStep a G^[9 ^ i] G' := by
   refine ⟨⟨hG.1.iterate _, fun b => (hG.2 b).trans ?_⟩, fun b => ?_⟩
-  · simpa using Function.monotone_iterate_of_id_le hG.id_le2 (Nat.one_le_pow i 9 (by omega)) b
+  · simpa using Function.monotone_iterate_of_id_le hG.id_le_of_base_growth (Nat.one_le_pow i 9 (by omega)) b
   · rw [← Function.iterate_mul, ← pow_succ]
     exact h b
 
@@ -85,9 +95,9 @@ theorem growth_properties : GrowthIterationProperties := fun a =>
   ⟨⟨monotone_base_growth a, fun _ => le_rfl⟩,
     fun i b => (by omega : (baseGrowth a)^[i] b ≤ a + 2 + (baseGrowth a)^[i] b).trans
       (add_iterate_base_growth_le_pow a b i),
-    fun _ hG => ⟨fun _ _ _ _ hij hb => hG.iterate_le_iterate2 hij hb,
-      fun _ _ _ _ hx he => hG.pow_le_iterate_succ6 hx he,
-      fun _ _ _ _ hx hy => ⟨hG.scaled_sum_prod_le_iterate_succ2 hx hy, by
+    fun _ hG => ⟨fun _ _ _ _ hij hb => hG.iterate_mono_both hij hb,
+      fun _ _ _ _ hx he => hG.pow_le_next_iterate hx he,
+      fun _ _ _ _ hx hy => ⟨hG.scaled_sum_prod_le_next_iterate hx hy, by
         rw [Function.iterate_succ_apply']
         exact hG.1 hx⟩,
       fun _ _ h => hG.forwardStep_of_iterate_le h⟩⟩
