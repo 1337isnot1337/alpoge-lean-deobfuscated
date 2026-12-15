@@ -1,5 +1,6 @@
 """Replay the Check*.lean files in a teaching example under lake env."""
 import argparse
+from hashlib import sha256
 from graphlib import TopologicalSorter
 import os
 from pathlib import Path
@@ -67,11 +68,64 @@ def replay(files):
                            cwd=ROOT, env=env, check=True)
 
 
+def fingerprint(directory):
+    """Record the exact local proofs, comparison files and transitive library imports."""
+    pending, files = plan(directory)
+    inputs = {file for file, _ in files}
+    while pending:
+        name = pending.pop()
+        head = name.split(".")[0]
+        if head in {"Mathlib", "Lean", "Init", "Std"}:
+            continue
+        base = ROOT / "Edition" if head in {"P", "Q", "R", "Statements"} else ROOT
+        source = base / Path(*name.split(".")).with_suffix(".lean")
+        if source not in inputs:
+            inputs.add(source)
+            pending.extend(dep.decode() for _, dep in IMPORT.findall(source.read_bytes()))
+    inputs.update(ROOT / key for key in ("lakefile.toml", "lean-toolchain", "lake-manifest.json"))
+    digest = sha256()
+    for source in sorted(inputs):
+        digest.update(source.relative_to(ROOT).as_posix().encode() + b"\0")
+        digest.update(sha256(source.read_bytes()).digest())
+    return digest.hexdigest()
+
+
+def read_records():
+    lines = (ROOT / "data/example-checks.tsv").read_text().splitlines()
+    if not lines or lines[0] != "example\tinputs_sha256":
+        raise ValueError("Missing example check header")
+    records = dict(line.split("\t") for line in lines[1:])
+    if len(records) != len(lines) - 1:
+        raise ValueError("Duplicate example checks")
+    return records
+
+
+def check_records():
+    records = read_records()
+    folders = examples(ROOT)
+    for name, digest in records.items():
+        if name not in folders or fingerprint(ROOT / name) != digest:
+            raise ValueError(f"Stale example check for {name}. Review the changes and replay with --record.")
+    return len(records)
+
+
+def record(name, before):
+    if not before or fingerprint(ROOT / name) != before:
+        raise ValueError(f"Inputs changed while checking {name}")
+    records = read_records()
+    records[name] = before
+    lines = ["example\tinputs_sha256", *(f"{k}\t{v}" for k, v in sorted(records.items()))]
+    (ROOT / "data/example-checks.tsv").write_text("\n".join(lines) + "\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("example", choices=examples(ROOT))
-    parser.add_argument("--plan", action="store_true", help="list the build inputs without running Lean")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--record", action="store_true", help="record a successful replay for these inputs")
+    mode.add_argument("--plan", action="store_true", help="list the build inputs without running Lean")
     args = parser.parse_args()
+    before = fingerprint(ROOT / args.example) if args.record else None
     targets, files = plan(ROOT / args.example)
     if args.plan:
         print(*targets, *(file.relative_to(ROOT) for file, _ in files), sep="\n")
@@ -81,6 +135,8 @@ def main():
     if targets:
         subprocess.run(["lake", "build", *("+" + name for name in targets)], cwd=ROOT, check=True)
     replay(files)
+    if args.record:
+        record(args.example, before)
 
 
 if __name__ == "__main__":

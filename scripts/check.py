@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 
 import check_abc
+import check_examples
 import check_local_lifts
 import check_local_assembly
 import check_mordell
@@ -298,6 +299,7 @@ def main():
     verify_entry.check_catalog(library)
     compiled = edition_builds.check(library, graph, readme)
     print(f"Checked build records for {compiled} renamed modules")
+    print(f"Checked replay records for {check_examples.check_records()} teaching examples")
     progress = Path("PROGRESS.md").read_text()
     modules = re.findall(verification.MODULE_ROW, progress, re.M)
     check(len({m for m, _ in modules}) == len(modules), "Duplicate source in PROGRESS.md")

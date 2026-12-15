@@ -1,6 +1,9 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
+
+import check_examples
 
 from check_examples import examples, plan
 
@@ -53,6 +56,30 @@ class ExamplePlanTests(unittest.TestCase):
             targets, files = plan(folder)
             self.assertEqual(targets, ["Mathlib.Data.Real.Basic", "P.X.Y"])
             self.assertEqual(files, [(proof, root), (check, root)])
+
+    def test_record_includes_transitive_edition_import_and_rejects_mid_run_edits(self):
+        with TemporaryDirectory() as tmp, patch.object(check_examples, "ROOT", Path(tmp)):
+            root = Path(tmp)
+            folder = root / "Example"
+            folder.mkdir()
+            (folder / "Check.lean").write_text("import all P.A\n")
+            library = root / "Edition/P"
+            library.mkdir(parents=True)
+            (library / "A.lean").write_text("public import P.B\n")
+            source = library / "B.lean"
+            source.write_text("import Mathlib\n")
+            for f in ("lakefile.toml", "lean-toolchain", "lake-manifest.json"):
+                (root / f).touch()
+            (root / "data").mkdir()
+            (root / "data/example-checks.tsv").write_text("example\tinputs_sha256\n")
+            before = check_examples.fingerprint(folder)
+            check_examples.record("Example", before)
+            self.assertEqual(check_examples.check_records(), 1)
+            source.write_text("import Mathlib\ndef bound := 4\n")
+            with self.assertRaisesRegex(ValueError, "Inputs changed"):
+                check_examples.record("Example", before)
+            with self.assertRaisesRegex(ValueError, "Stale example"):
+                check_examples.check_records()
 
     def test_sibling_import_and_missing_source(self):
         with TemporaryDirectory() as tmp:

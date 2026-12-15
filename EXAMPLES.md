@@ -24,6 +24,20 @@ for the local proofs and keeps Lake’s dependency cache. Follow the
 [setup instructions](Edition/README.md#lean-build-records) first. Even a
 short example can import a large part of the library.
 
+## Which examples have passed Lean?
+
+The [replay records](data/example-checks.tsv) list examples whose checks ran
+successfully. Each row covers every `Check*.lean` file in that directory.
+The fingerprint includes the proofs, checks, transitive library sources and
+pinned build configuration. A change to any of those inputs makes the record
+stale. An example without a row has no recorded replay yet.
+
+After reviewing an example, use `lake env python3 scripts/check_examples.py Doubling --record`
+with the appropriate directory name to save a fresh result. The source checks
+recompute the fingerprints. The guide for each example describes what its
+Lean checks establish. Replaying an excerpt gives no extra credit toward a
+complete statement or whole-file translation.
+
 ## Pick a question
 
 Use the name in the first column in place of `Doubling`.
