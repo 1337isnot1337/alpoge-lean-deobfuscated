@@ -68,6 +68,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/CharacterPairingPositivity` | [Why does a positive-type function pair nonnegatively with a character?](Notes/CharacterPairingPositivity/README.md) |
 | `Notes/FrobeniusSeriesConjugation` | [Why does conjugation preserve the Frobenius logarithmic series?](Notes/FrobeniusSeriesConjugation/README.md) |
 | `Notes/DefaultPrimeDefect` | [How does one bound cover both prime-selection cutoffs?](Notes/DefaultPrimeDefect/README.md) |
+| `Notes/UnramifiedQuotientDerivations` | [How do derivations descend through a quotient and then vanish?](Notes/UnramifiedQuotientDerivations/README.md) |
 | `Notes/SkolemCutoffComputability` | [How can the Skolem period and both cutoffs be computed from A and C?](Notes/SkolemCutoffComputability/README.md) |
 | `Notes/ExplicitSkolemTowerCutoff` | [How do both internal Skolem cutoffs fit under the published tower bound?](Notes/ExplicitSkolemTowerCutoff/README.md) |
 | `Notes/SkolemClassIndexCutoff` | [Why can neither kind of late zero survive in a residue class?](Notes/SkolemClassIndexCutoff/README.md) |
