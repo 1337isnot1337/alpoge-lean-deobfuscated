@@ -1,0 +1,14 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M11322	11	w357961.w464219	theorem	RationalAbcReading.Preliminary.GaussianHeight.integrable_weighted_power	RationalAbc/GaussianHeight.lean	23
+project-11	P.M11322	15	w357961.w780699	theorem	RationalAbcReading.Preliminary.GaussianHeight.weighted_power_recurrence	RationalAbc/GaussianHeight.lean	27
+project-11	P.M11322	32	w357961.w977512	theorem	RationalAbcReading.Preliminary.GaussianHeight.integrable_standard_normal_power	RationalAbc/GaussianHeight.lean	45
+project-11	P.M11322	35	w357961.w465469	theorem	RationalAbcReading.Preliminary.GaussianHeight.standard_normal_moment_recurrence	RationalAbc/GaussianHeight.lean	48
+project-11	P.M11322	47	w357961.w462433	theorem	RationalAbcReading.Preliminary.GaussianHeight.standard_normal_even_moment	RationalAbc/GaussianHeight.lean	61
+project-11	P.M11322	57	w357961.w081311	theorem	RationalAbcReading.Preliminary.GaussianHeight.doubleFactorial_le_power	RationalAbc/GaussianHeight.lean	71
+project-11	P.M36161	12	w357961.w222609	theorem	RationalAbcReading.Preliminary.GaussianHeight.binEntropy_le_twice_sqrt	RationalAbc/GaussianHeight.lean	82
+project-11	P.M36161	32	w357961.w157601	def	RationalAbcReading.Preliminary.GaussianHeight.fourthMoment	RationalAbc/GaussianHeight.lean	103
+project-11	P.M36161	34	w357961.w945435	theorem	RationalAbcReading.Preliminary.GaussianHeight.fourth_moment_tail_bound	RationalAbc/GaussianHeight.lean	105
+project-11	P.M36161	46	w357961.w804411	theorem	RationalAbcReading.Preliminary.GaussianHeight.tail_entropy_times_sq	RationalAbc/GaussianHeight.lean	119
+project-11	P.M36161	64	w357961.w696420	theorem	RationalAbcReading.Preliminary.GaussianHeight.shifted_tail_entropy	RationalAbc/GaussianHeight.lean	138
+project-11	P.M36161	83	w357961.w042757	theorem	RationalAbcReading.Preliminary.GaussianHeight.integrable_cauchy_kernel	RationalAbc/GaussianHeight.lean	158
+project-11	P.M36161	86	w357961.w080894	theorem	RationalAbcReading.Preliminary.GaussianHeight.cauchy_kernel_integral	RationalAbc/GaussianHeight.lean	161

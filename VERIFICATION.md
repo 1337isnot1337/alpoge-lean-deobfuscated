@@ -24,7 +24,7 @@ private helper as well as each public result, follow the
 
 ## Rational abc and local estimates
 
-The [weighted-count table](data/weighted-count.tsv) maps all 460 declarations in the replay. [Gaussian slices](RationalAbc/LocalEstimate/FlatBoxes.lean) in P.M59107 remain a draft. Four modules with code in the optional integration still await a build with their own imports. The 42 below build as standalone translations.
+The [weighted-count table](data/weighted-count.tsv) maps all 460 declarations in the replay. Four modules with code in the optional integration still await a build with their own imports. The 43 below build as standalone translations.
 
 ### Witt coordinates and substitutions
 
@@ -87,6 +87,119 @@ The [weighted-count table](data/weighted-count.tsv) maps all 460 declarations in
 | P.M48219 | [Local polynomial division](RationalAbc/LocalEstimate/Division.lean#L78). Translate the chosen point to zero. A polynomial nonzero there has invertible constant term. Truncate the geometric-series inverse so the discarded terms have sufficiently high weight. |
 | P.M84465 | [The explicit height](RationalAbc/LocalEstimate/Height.lean#L95). At most c slots of depth at most n give at most cn coordinates. The same height bound absorbs the box widths and the sum of the tail errors. |
 | P.M89446 | [A box with small growth](RationalAbc/LocalEstimate/BoxGrowth.lean#L339). If every enlargement multiplied the count by more than 1 + η, it would grow exponentially. The coordinate degree bounds give a polynomial upper bound instead. This argument is independent of the simplex volume comparisons. |
+| P.M59107 | [Uniform mass in Gaussian boxes](RationalAbc/LocalEstimate/FlatBoxes.lean#L208). Two measure-preserving changes of variables give identical strip-volume factors. Fix the width ratio before increasing the scale. The reference mass times the simplex volume then has a positive lower bound independent of the scale. |
+
+## Rational abc cutoffs and final reductions
+
+The [32 theorem mappings](data/abc-endpoints.tsv) include the private estimates
+in seven complete source modules. A [second table](data/abc-endpoint-definitions.tsv)
+compares all 38 definitions used to state or prove them, including the radical,
+power tower, size formulas and cutoff hypotheses. The modules supplying those
+definitions are only excerpted. The two final reductions still require
+logarithmic radical bounds for all sufficiently large inputs.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M06157 | [Height bound](RationalAbc/Height.lean#L104). Write $n$ for the depth plus one. The growth hypothesis on $L(n,m)$ applies only for $m\ge2^{n^2}$, so the proof needs a lower bound on the auxiliary height as well as the upper bound on the eventual cutoff. |
+| P.M12122 | [Harmonic balance](RationalAbc/Harmonic.lean#L85). An exact estimate at $63$ gives $H_m\ge\log m+0.5693$ for positive $m$ through the two Euler–Mascheroni sequences. At $m=2^h$ the factor $2^h$ cancels the power $y^{4h}$ because $y=2^{-1/4}$, leaving $y^{10}$ in the exponential tail. |
+| P.M58480 | [Certificate degree](RationalAbc/Size.lean#L66). For depth $m=2^L$, bound $(2m)!$ by $(2m)^{2m}$ and the ambient degree by $2^{3L+16}$. Adding binary exponents bounds the certificate degree by $2^{(4L+19)(2m+1)}$ before the other terms of the instance size are included. |
+| P.M59357 | [Admissible parameters](RationalAbc/Parameters.lean#L37). With $s$ the square of one plus the depth, the degree comparison contains $(77\cdot40+12)s=3092s$. The lower bound on the depth exponent covers this term and the extra unit, while the cubic factor in the instance size covers the rank requirement. |
+| P.M74499 | [Explicit cutoff](RationalAbc/Cutoff.lean#L38). For depth $d$ the growth exponent may be taken as $2^{26}(d+1)$. The cost $3\lfloor j/11\rfloor$ in the bound for $j^2(j+300)$ cancels the same saving in three times the depth exponent, yielding a double exponential with top exponent $12j+65$ for $j\ge2$. |
+| P.M77181 | [Triple logarithm](RationalAbc/LogGap.lean#L68). For the third iterated base-two logarithm $x>A+C+1$, choose $j=\lfloor(x-C-1)/A\rfloor$. If $j<2$ the nonnegative logarithm of the radical suffices, and otherwise $Aj+C+1\le x$ places $\log c$ above the chosen cutoff. |
+| P.M86911 | [Removing the cutoff](RationalAbc/Reduction.lean#L60). Below the threshold $B$, the estimate $c<e^B\le4^B$ lets the tower constant cover $c$. At and above the threshold, $j=n+2$ makes the logarithmic exponent $1-1/j$ reciprocal to $1+1/(n+1)$, so the radical power suffices on its own. |
+
+## Prime selection
+
+The [110 declaration mappings](data/prime-selection.tsv) cover the prime window,
+sampling laws, the exchange of weights and quadratic mass.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M17207 | [Rank error](RationalAbc/SelectionErrors.lean#L87). After taking out a factor of $1/(120m)$, the two contributions are at most $49$ and $28$. This uses $mN\ge1$, $1\le k\le m$, $0\le C\le k^2$ and $0\le\gamma\le k$. |
+| P.M20129 | [Grid recurrence](RationalAbc/PreliminaryBounds.lean#L120). The induction allows the input $M$ to change because the recursive call uses $8(2M+1)^2$. Bounding the new base together with the additive cost by $(8M+8)^3$ gives the exponent $3^\ell$ after $\ell$ steps. |
+| P.M20664 | [Exact grid order](RationalAbc/PreliminaryBounds.lean#L136). For $k\ge1$ the slack is the reciprocal of a positive integer, so the ceiling of $k$ divided by the slack is exact. The exponent uses natural subtraction, giving the same factor at $s=0$ and $s=1$. |
+| P.M23878 | [Dyadic prime count](RationalAbc/PrimeWindow.lean#L115). Set $u=(2n)^{1/20}$. If $361^2\le y$ and $y^{10}\le 2n$, fewer than $y^9$ primes in $(n,2n]$ would force $u\le360$ by the central binomial estimate, contradicting $u\ge361$. |
+| P.M66599 | [Independence of one coordinate](RationalAbc/SampleBox.lean#L46). The chosen coordinate must lie outside the image of the tuple’s index map. The tuple may repeat indices because the proof first establishes independence for two disjoint sets of coordinates. |
+| P.M70215 | [Removing exceptional primes](RationalAbc/PrimeWindow.lean#L193). For $J\ge361^2$, the lower bound $J^9$ on the prime count leaves room to discard a fiftieth of the count plus $J^5$ and retain at least $J^9/2$. The size and logarithm bounds apply to every prime in the original window. |
+| P.M72296 | [Interlaced tails](RationalAbc/ExchangeWeights.lean#L139). The gap between staggered tails gives a nonnegative common row. The gap at equal indices is at most one and supplies the coefficients of the two shifted rows, with the last missing entry accounted for by the zero tail. |
+| P.M74467 | [An aligned interval](RationalAbc/UniformRemainders.lean#L203). For $u\ge1$, adjust the integer box to include a complete block of $u$ residues for each quotient. At most $u$ points are lost and at most $u$ are gained, giving a total variation bound of $2u/e^z$ for the joint law and hence for either marginal. |
+| P.M83340 | [Quadratic mass](RationalAbc/SizeMass.lean#L139). Squaring the geometric ratio doubles its logarithm. Applying the geometric sum estimates with that squared ratio accounts for the factor $1/2$ in $(1-θ^2)L^2/2$ and bounds the error by $3ηL^2$ when $1/2\le θ<1$, $0<η<1/4$ and $L>0$. |
+
+## Rule selection
+
+The [37 theorem mappings](data/selection-rules.tsv) include the private
+helpers in five modules. The replay uses the teaching edition’s input
+structures and translates references to imported operations, fields and
+constructors. It reconstructs the four rule propositions from P.M66795.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M01451 | [Counting leaves](RationalAbc/SelectionLeaves.lean#L121). Each expanded atom costs at most $5\max(d,1)+2$ leaves, where $d$ counts Witt coordinates. The slot and depth bounds give $d\le m^2$. Since $m\ge1$, expansion multiplies the leaf count by at most $7m^2$. |
+| P.M02721 | [Bounding a point test](RationalAbc/SelectionBounds.lean#L88). A nonempty slot set supplies a coordinate of weight one because each slot has positive depth. The count is at most $m^2$, so multiplying by $A\le m$ costs at most $m^3$. The term subtracted is between zero and $m$, giving the required absolute bound $2m^3$. |
+| P.M58663 | [Counting the prescribed sizes](RationalAbc/RuleSizes.lean#L87). The largest index is $Q^{13}+1$. Inserting $t^2$ adds at most one value, so the count is at most $Q^{13}+3$ even with repetitions. For $100\le Q$, $n\le Q$ and $Q^{200}\le t$, multiplying by $100n$ costs at most $400Q^{14}\le t^3$. |
+| P.M62161 | [Reading the rule target](RationalAbc/SelectionOrder.lean#L89). The target is a join. The cutoff lies below it, as does the meet of each factor expression with its origin test at threshold $g+\theta$. The proof uses only lattice order, so it applies before a rank function is chosen. |
+| P.M72925 | [Normalizing a factor height](RationalAbc/SelectionErrors.lean#L109). The factor condition gives $2h\le(\tau-1/k)J$, and well-formedness gives $\tau\le2-1/k$. Thus $h\le J$. The logarithm uses a maximum with one, so $h\ge0$, and $J>0$ permits division. |
+
+## Gaussian estimates for rational abc
+
+The [13 declaration mappings](data/gaussian-height.tsv) cover two complete
+modules. The replay also compares the tail probability from P.M89238 and
+the first two numerical lemmas of P.M61322. Bounding the Gaussian term by
+2000 leaves the arithmetic height laws to be supplied.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M11322 | [Normal moments](RationalAbc/GaussianHeight.lean#L27). Integration by parts lowers the exponent by two. Check integrability before passing from the exponential kernel to the Gaussian measure. At exponent four, the even-moment recurrence gives 3. |
+| P.M36161 | [Tail entropy](RationalAbc/GaussianHeight.lean#L119). When the threshold is negative use the complementary event, which has the same binary entropy. A fourth-moment bound controls the tail. Moving the threshold by at most δ gives an integrable majorant of width σ + δ, with δ positive and σ nonnegative. |
+
+## Effective Roth
+
+The [declaration table](data/effective-roth.tsv) covers 240 declarations across
+24 source modules. Two pairs of source lemmas share implementations. In
+P.M79108 two theorem types require transport through a seven-field record,
+including the witness that refers to it. The other 238 pairs use direct
+type comparisons, with a value comparison for each of the 75 definitions and abbreviations.
+The [final reduction](EffectiveRoth.lean#L168-L177) still assumes elimination
+and uniform prime selection.
+
+### Exponents, computability and coordinates
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M21204 | [Two admissibility tests](EffectiveRoth/Computability.lean#L141). The binomial test sums the probability of at least n successes in 2n − 1 trials when n is positive. For degree 3 and κ = 11/4, the example uses n = 2. The [simpler test](EffectiveRoth/Basic.lean#L45) uses n = 15 in its example. The existence of computable cutoffs here is a specification. |
+| P.M19983 | [Arithmetic on computable inputs](EffectiveRoth/Computability.lean#L51). Compose the primitive recursive operations with the given functions. For exponentiation, first turn the paired primitive recursive function into its two-argument form. |
+| P.M45235 | [Computable cutoffs](EffectiveRoth/Computability.lean#L17). The binary logarithm increases by one precisely when the successor reaches the next power of two. Primitive recursion implements that test. The final composition still requires a computable input function B. |
+| P.M13979 | [Liouville’s bound](EffectiveRoth/Approximation.lean#L42). Irreducibility over the rationals and degree at least two prevent a rational zero. The nonzero homogenized value has absolute value at least one. The upper estimate in terms of the approximation error then gives a lower bound on that error. |
+| P.M40701 | [Homogenization](EffectiveRoth/Homogenize.lean#L84) preserves the coefficient norm, and evaluation introduces a factor of yᵈ. The [alternative implication](EffectiveRoth/AlternativeBounds.lean#L128) uses the extra cutoff to absorb the remaining coefficient factor into yᵝ. It assumes a binary form estimate and gives the approximation exponent √(2d) + 2β. |
+| P.M16800 | [Approximation exponents](EffectiveRoth/Exponents.lean#L169). The bound for nearby coprime fractions uses the chosen admissibility predicate at one exponent. If reducing the fraction makes its denominator too small, use the Liouville bound instead. The final assembly specializes the predicate and assumes a family of binary form bounds. |
+| P.M94612 | [Norm of a nonzero form](EffectiveRoth/Basic.lean#L104). A single nonzero integer coefficient contributes at least one. All other summands in the coefficient norm are nonnegative. |
+| P.M69746 | [Linear substitutions](EffectiveRoth/CoordChange.lean#L213). A homogeneous monomial of degree d contributes d factors. A bound M on the absolute row sums therefore costs at most Mᵈ in the norm. Preserving squarefreeness uses invertibility, a separate step. |
+| P.M38082 | [Choice of shear](EffectiveRoth/ShearChoice.lean#L88). Specializing the second variable to one preserves enough information to recover the homogeneous form. The nonzero polynomial of degree at most d cannot vanish at all d + 1 candidate negative integers. |
+| P.M11173 | [Positive inputs](EffectiveRoth/PositiveReduction.lean#L82). After ordering the absolute coordinates as u ≤ v, evaluate the transformed form at (v, u + jv). Both inputs are positive, their minimum is v, and the new cutoff accounts for coefficient growth. The positive-input estimate is a hypothesis. |
+
+### Reduction and lifting
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M29167 | [Dehomogenization](EffectiveRoth/Dehomogenize.lean#L128). A repeated nonconstant factor after setting the second variable to one would homogenize to a repeated factor of the original form. Any spare degree is assigned to the remaining factor. |
+| P.M30137 | [Nonzero resultant](EffectiveRoth/Resultant.lean#L283). Over the fraction field, a common factor would give a polynomial relation of unexpectedly low degree. Clear denominators and use the absence of a common prime of positive degree to contradict that bound. |
+| P.M85093 | [Exceptional primes](EffectiveRoth/GoodReduction.lean#L316). Exclude primes dividing the leading value F(1,0) or the distinguished coefficient of the resultant with the derivative. This preserves both degree and squarefreeness after reduction. The determinant estimate controls the cost of these exclusions. |
+| P.M95651 | [Witt completeness](EffectiveRoth/WittHensel.lean#L124). Over a perfect field, agreement of the first n coordinates means congruence modulo pⁿ. Compatible truncations therefore supply a limit. A unit leading coefficient allows scaling to monic before lifting a simple root. |
+| P.M42982 | [Linear factors](EffectiveRoth/WittFactorization.lean#L36). A nonzero leading coefficient and squarefree reduction give d distinct roots over the residue field’s algebraic closure. Lift them separately and homogenize. Distinct reductions keep the pairwise determinants nonzero modulo p. |
+| P.M74519 | [Two monomial decompositions](EffectiveRoth/BinaryForms.lean#L96). Choose a support term minimizing one coordinate. Homogeneity makes the opposite exponent strictly smaller in every other term. Induct on that opposite exponent and repeat with the coordinates exchanged. |
+
+### Witnesses and prime selection
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M10391 | [An alternative elimination schedule](EffectiveRoth/AlternativeBounds.lean#L19) uses exponent $2^S$ at depth S. The same level controls both occurrences of the selector bound in the scaled cutoff. Keep this schedule separate from the one used for the public Roth bound. |
+| P.M74725 | [Witness level](EffectiveRoth/WitnessParameters.lean#L32). Compute the elimination bound first, then the auxiliary height and the level. The [existence predicate](EffectiveRoth/ExplicitCutoff.lean#L87) asks for both acceptable parameters and a nonvanishing witness. Defining these quantities alone does not supply such a witness. |
+| P.M75506 | [Two witness assemblies](EffectiveRoth/AlternativeBounds.lean#L69) share the same eight arithmetic and Witt inputs. The binomial route assumes an additional scaling law. The other route uses a real weight λ and a strict power inequality. Both implications leave the component proofs explicit. |
+| P.M33124 | [Parameter choice](EffectiveRoth/WitnessParameters.lean#L159). The margin 1/(t + 1) ≤ d − κ leaves room to round an auxiliary parameter. Taking λ = κ − 2 converts the simple admissibility estimate into the strict growth inequality needed by the witness construction. |
+| P.M02479 | [Encoded point](EffectiveRoth/PointWeights.lean#L63). The third coordinate equals the form value, so the relation vanishes. Evaluating the stage factors gives (y, 1) at stage zero and (x, y) at the next stage. |
+| P.M71398 | [Logarithmic weights](EffectiveRoth/PointWeights.lean#L115). Normalize by J = 4(d + 2) log H, with log H positive. The parameter inequalities leave room for 1/k in both stage bounds. The second bound uses the lower estimate for each coordinate separately. |
+| P.M07083 | [Positive-input contradiction](EffectiveRoth/PrimeContradiction.lean#L85). Apply the assumed two-stage selection away from the product xyD. At the resulting prime, vanishing of every member of the filtration contradicts the assumed nonvanishing witness. |
+| P.M79108 | [Weighted lower bound](EffectiveRoth/ValueBounds.lean#L552). Deal with a zero coordinate by divisibility. Otherwise use the coordinate realizing the weighted maximum and choose its sign to make the factor positive. This argument assumes a witness and one-stage prime selection. |
 
 ## Reproduce the checks
 
@@ -97,12 +210,18 @@ in one directory, run
 ```sh
 python3 scripts/verification.py mordell-arithmetic ARCHIVE_DIR
 python3 scripts/verification.py weighted-count ARCHIVE_DIR
+python3 scripts/verification.py effective-roth ARCHIVE_DIR
+python3 scripts/verification.py abc-endpoints ARCHIVE_DIR
+python3 scripts/verification.py gaussian-height ARCHIVE_DIR
+python3 scripts/verification.py prime-selection ARCHIVE_DIR
+python3 scripts/verification.py selection-rules ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
-declarations from the archives in Lean. It compares every mapped type and
-checks definitional equality of each definition and abbreviation. It also
-collects the transitive axioms of every mapped translation. The only allowed
+declarations from the archives in Lean. It compares the mapped types and
+checks definitional equality of definitions and abbreviations. When two
+record types are distinct, the proof notes identify how they are compared.
+Each replay also collects the transitive axioms of every mapped translation. The only allowed
 axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
 The reading notes above record the separate mathematical review, assisted by

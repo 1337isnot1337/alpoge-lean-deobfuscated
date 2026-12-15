@@ -35,7 +35,7 @@ import EffectiveRoth.WitnessStageTwo
 import EffectiveRoth.WitnessAssembly
 import EffectiveRoth.EliminationBridge
 import EffectiveRoth.ExplicitCutoff
-
+import EffectiveRoth.AlternativeBounds
 /-!
 # Effective Roth's Theorem from Elimination and Uniform Prime Selection
 

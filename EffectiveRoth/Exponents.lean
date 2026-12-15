@@ -165,9 +165,12 @@ theorem rothBoundAt_of_coprime_close {d t : ℕ} (hd : 2 ≤ d) {C : ℝ} (hC : 
       linarith
 
 -- Project 11 · P.M16800 · lines 160–244
-/-- Converts a `BinaryFormFamilyBound` hypothesis into the close coprime approximation bound. -/
-theorem coprime_close_of_binaryFormFamily {C : ℕ → ℕ → ℕ → ℕ} (hC : BinaryFormFamilyBound C)
-    {d t : ℕ} (hK : SimpleAdmissible (paramN d t) d (2 + 5 / (6 * ((t : ℝ) + 1))))
+/-- The argument needs admissibility only at the selected exponent. -/
+theorem coprime_close_of_admissible_family {adm : ℕ → ℕ → ℝ → Prop} {C : ℕ → ℕ → ℕ → ℕ}
+    (hC : ∀ n d t : ℕ, 2 ≤ n → 3 ≤ d → ∀ κ : ℝ, adm n d κ → 1 / ((t : ℝ) + 1) ≤ d - κ →
+      ∀ F : MvPolynomial (Fin 2) ℤ, IsSquarefreeForm d F →
+        BinaryFormBound d κ (1 / ((t : ℝ) + 1)) (C n d t) F)
+    {d t : ℕ} (hK : adm (paramN d t) d (2 + 5 / (6 * ((t : ℝ) + 1))))
     (hd : 3 ≤ d) {f : Polynomial ℤ} (hfd : f.natDegree = d)
     (hirr : Irreducible (f.map (Int.castRingHom ℚ))) {α : ℝ} (hα : Polynomial.aeval α f = 0)
     {x y : ℤ} (hy : 0 < y) (hxy : IsCoprime x y) (h1 : |α - x / y| ≤ 1)
@@ -240,6 +243,17 @@ theorem coprime_close_of_binaryFormFamily {C : ℕ → ℕ → ℕ → ℕ} (hC 
     exact lt_of_lt_of_le hPowY hUpper
   have := lt_of_mul_lt_mul_left hMul (pow_nonneg hyPos.le d)
   linarith
+
+-- The final assembly uses the simpler sufficient condition of P.M21204.
+theorem coprime_close_of_binaryFormFamily {C : ℕ → ℕ → ℕ → ℕ} (hC : BinaryFormFamilyBound C)
+    {d t : ℕ} (hK : SimpleAdmissible (paramN d t) d (2 + 5 / (6 * ((t : ℝ) + 1))))
+    (hd : 3 ≤ d) {f : Polynomial ℤ} (hfd : f.natDegree = d)
+    (hirr : Irreducible (f.map (Int.castRingHom ℚ))) {α : ℝ} (hα : Polynomial.aeval α f = 0)
+    {x y : ℤ} (hy : 0 < y) (hxy : IsCoprime x y) (h1 : |α - x / y| ≤ 1)
+    (hY : (C (paramN d t) d (paramT t) : ℝ) * (1 + Real.log (polyNorm f)) ≤ Real.log y) :
+    (y : ℝ) ^ (-(2 + 11 / (12 * ((t : ℝ) + 1)))) /
+      ((d : ℝ) * polyNorm f * (polyNorm f + 1) ^ d) < |α - x / y| := by
+  exact coprime_close_of_admissible_family (adm := SimpleAdmissible) (C := C) hC hK hd hfd hirr hα hy hxy h1 hY
 
 -- Project 11 · P.M16800 · lines 246–316
 /-- Chernoff-type exponent admissibility at `n = paramN d t` and `κ = 2 + 5 / (6 * (t + 1))`. -/

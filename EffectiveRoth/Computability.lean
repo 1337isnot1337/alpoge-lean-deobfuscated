@@ -107,10 +107,12 @@ end ComputableCalculus
 -- Project 11 · P.M45235 · lines 11–13, 71–84
 /-- If `B : ℕ → ℕ` is computable, then both `witnessCutoff B` and
 `rothCutoff (witnessCutoff B)` are computable functions on tuples of natural numbers. -/
-theorem computable_roth_cutoffs :
+def ComputableRothCutoffs : Prop :=
     ∀ B : ℕ → ℕ, Computable B →
       Computable (fun a : ℕ × ℕ × ℕ => witnessCutoff B a.1 a.2.1 a.2.2) ∧
-        Computable (fun a : ℕ × ℕ => rothCutoff (witnessCutoff B) a.1 a.2) := by
+        Computable (fun a : ℕ × ℕ => rothCutoff (witnessCutoff B) a.1 a.2)
+
+theorem computable_roth_cutoffs : ComputableRothCutoffs := by
   intro B hB
   have h1 : Computable fun a : ℕ × ℕ × ℕ => a.1 := Computable.fst
   have h2 : Computable fun a : ℕ × ℕ × ℕ => a.2.1 := Computable.fst.comp Computable.snd
@@ -132,5 +134,38 @@ theorem computable_roth_cutoffs :
       (computable_mul
         (computable_mul (computable_const 8) (computable_add hd (computable_const 2)))
         (computable_add ht (computable_const 1))))
+
+-- P.M21204 lines 9–12. The probability of at least n successes among
+-- 2n−1 trials at success probability s, with the empty sum at n = 0.
+-- This alternative admissibility criterion is distinct from SimpleAdmissible.
+noncomputable def binomialTail (n : ℕ) (s : ℝ) : ℝ :=
+  ∑ i ∈ Finset.range n, ((2 * n - 1).choose (n + i) : ℝ) * s ^ (n + i) * (1 - s) ^ (n - 1 - i)
+
+def BinomialAdmissible (n d : ℕ) (κ : ℝ) : Prop :=
+  2 ≤ κ ∧ (d : ℝ) * binomialTail n (1 / κ) ≤ 1
+
+-- P.M21204 lines 23–31. The threshold is uniform in the form and in κ.
+def QualitativeBinomialBound : Prop :=
+  ∀ n d : ℕ, 2 ≤ n → 3 ≤ d → ∀ β : ℝ, 0 < β → β ≤ 1 → ∃ C : ℝ,
+    ∀ κ : ℝ, BinomialAdmissible n d κ → β ≤ d - κ → ∀ F : MvPolynomial (Fin 2) ℤ,
+      IsSquarefreeForm d F → BinaryFormBound d κ β C F
+
+def BinomialFamilyBound (C : ℕ → ℕ → ℕ → ℕ) : Prop :=
+  ∀ n d t : ℕ, 2 ≤ n → 3 ≤ d → ∀ κ : ℝ, BinomialAdmissible n d κ → 1 / ((t : ℝ) + 1) ≤ d - κ →
+    ∀ F : MvPolynomial (Fin 2) ℤ, IsSquarefreeForm d F →
+      BinaryFormBound d κ (1 / ((t : ℝ) + 1)) (C n d t) F
+
+def ComputableBinomialFamily : Prop :=
+  ∃ C : ℕ × ℕ × ℕ → ℕ, Computable C ∧ BinomialFamilyBound fun n d t => C (n, d, t)
+
+-- P.M21204 lines 48–53. These are a specification and a numerical test.
+def ComputableRothFamily : Prop :=
+  ∃ C : ℕ × ℕ → ℕ, Computable C ∧ RothBoundFamily fun d t => C (d, t)
+
+theorem binomialAdmissible_2_3 :
+    BinomialAdmissible 2 3 (11 / 4) ∧ 1 / ((4 : ℕ) + 1 : ℝ) ≤ (3 : ℕ) - (11 / 4 : ℝ) := by
+  refine ⟨⟨by norm_num, ?_⟩, by norm_num⟩
+  simp [binomialTail, Finset.sum_range_succ, Nat.choose]
+  norm_num
 
 end EffectiveRothReading

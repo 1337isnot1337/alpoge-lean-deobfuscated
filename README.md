@@ -6,11 +6,11 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 **All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents
 
-**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 253 whole-file translations · [50 checked translations](VERIFICATION.md) · 203 drafts remaining
+**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 261 whole-file translations · [98 checked translations](VERIFICATION.md) · 163 drafts remaining
 
 ![Checked teaching translations](.github/teaching-progress.svg)
 
-The checks cover [Mordell arithmetic](VERIFICATION.md#mordell-arithmetic) and [rational abc](VERIFICATION.md#rational-abc-and-local-estimates). Each checked module has a Lean build, a comparison with the archive, an axiom audit and a review of the explanation. A checked proof can still depend on an explicit hypothesis.
+The checks cover [Mordell arithmetic](VERIFICATION.md#mordell-arithmetic), [rational abc](VERIFICATION.md#rational-abc-and-local-estimates) and [Effective Roth](VERIFICATION.md#effective-roth). Each checked module has a Lean build, a comparison with the archive, an axiom audit and a review of the explanation. A checked proof can still depend on an explicit hypothesis.
 
 <!-- edition-coverage -->
 **[Proof library drafts](Edition/)** · 100,481 of 100,481 original paths (100.00%) · 44,128 reading modules · 282,390 proposed names

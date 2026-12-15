@@ -9,11 +9,13 @@ import subprocess
 
 import check_abc
 import check_mordell
+import check_roth
+import check_reductions
 from check_abc import ROOT
 
 RECORDS = ROOT / "data/checked.tsv"
 FIELDS = ("suite", "module", "declarations", "values", "sha256")
-SUITES = ("mordell-arithmetic", "weighted-count")
+SUITES = ("mordell-arithmetic", "weighted-count", "effective-roth", *check_reductions.SUITES)
 
 # The comparison replays types and values, including private declarations.
 # Separately check every translated name for dependencies such as sorryAx.
@@ -119,14 +121,26 @@ def replay(suite, directory, write):
                           for mapped in table.values() for r in mapped})
         code = "\n".join("import " + target for target in imports + ["Lean"]) + "\n"
         code += check_mordell.arithmetic_comparisons(directory)
+    elif suite == "effective-roth":
+        imports = ["EffectiveRoth"]
+        code = check_roth.whole_modules(directory, table)
     elif suite == "weighted-count":
         imports = ["RationalAbc"]
         code = check_abc.all_weights(directory)
     else:
-        raise ValueError(suite)
+        code = check_reductions.SUITES[suite](directory)
+        if not code.startswith("import "):
+            files = {r["reading_file"] for mapped in table.values() for r in mapped}
+            if suite == "abc-endpoints":
+                for mapped in groups("abc-endpoint-definitions").values():
+                    files.update(r["reading_file"] for r in mapped)
+            modules = [path[:-5].replace("/", ".") for path in sorted(files)]
+            code = "".join("import " + m + "\n" for m in modules + ["Lean"]) + code
+        imports = re.findall(r"^import (RationalAbc[\w.]*)$", code, re.M)
     names = [r["reading_name"] for mapped in table.values() for r in mapped]
     code += AUDIT.replace("NAMES", ",\n    ".join("`" + name for name in names))
-    result = [record(suite, m, mapped, sha256(check_mordell.original(directory, m).encode()).hexdigest(), notes[m])
+    original = check_roth.original if suite == "effective-roth" else check_mordell.original
+    result = [record(suite, m, mapped, sha256(original(directory, m).encode()).hexdigest(), notes[m])
               for m, mapped in table.items() if m in notes]
     subprocess.run(["lake", "build", *imports], cwd=ROOT, check=True)
     subprocess.run(["lake", "env", "lean", "--stdin"], input=code, encoding="utf-8", cwd=ROOT, check=True)

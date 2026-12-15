@@ -21,8 +21,8 @@ open MvPolynomial
 -- Project 11 · P.M56484 · line 13
 def integerLogHeight (x : ℤ) : ℝ := Real.log (max 1 |(x : ℝ)|)
 
--- Project 11 · P.M59609 · line 121
-theorem integerLogHeight_nonneg (x : ℤ) : 0 ≤ integerLogHeight x :=
+-- Project 11 · P.M59609 · line 121 and P.M35500 · line 11
+lemma integerLogHeight_nonneg (x : ℤ) : 0 ≤ integerLogHeight x :=
   Real.log_nonneg (le_max_left _ _)
 
 -- Project 11 · P.M56484 · line 88

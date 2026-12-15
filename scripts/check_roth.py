@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 import inventory
+from check_abc import check_reference, declarations
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -650,7 +651,7 @@ def strip_imports(text):
     return re.sub(r"^(?:import [\w.]+\n)+", "", text, flags=re.M)
 
 
-def comparisons(directory):
+def comparisons(directory, pairs=PAIRS):
     """Replay original project-11 Effective Roth declarations and compare with EffectiveRothReading."""
     # Replay the actual Witt coordinates, lift, log height, filtration and
     # prime-selection predicate in their original namespaces.
@@ -689,7 +690,7 @@ def comparisons(directory):
         "namespace w403962.w926509",
         "open w439130 w439130.v447140",
         "open w357961 w357961.w560388.w846893 MvPolynomial",
-        original(directory, "P.M75506", (11, 57), (63, 117), (122, 126), (134, 146), (158, 168)),
+        original(directory, "P.M75506", (11, 168)),
         "end w403962.w926509",
         "end",
     ])
@@ -729,7 +730,7 @@ def comparisons(directory):
         "end w403962.w926509",
     ])
     stmt = strip_imports(original(directory, "Statements.EffectiveRoth"))
-    pair_literals = ",\n    ".join(f"(`{a}, `{b})" for a, b in PAIRS)
+    pair_literals = ",\n    ".join(f"(`{a}, `{b})" for a, b in pairs)
     return "\n".join([
         witt_sources,
         m97282,
@@ -765,6 +766,73 @@ def comparisons(directory):
             original(directory, "P.M79108", (227, 238)).replace("theorem w517891", "example").rstrip(),
         ),
         CHECK_PAIRS.replace("PAIRS", pair_literals),
+    ])
+
+
+WHOLE_MODULES = {
+    "P.M10391", "P.M40701", "P.M75506",
+    "P.M02479", "P.M07083", "P.M11173", "P.M13979", "P.M16800", "P.M19983", "P.M21204",
+    "P.M29167", "P.M30137", "P.M33124", "P.M38082", "P.M42982", "P.M45235", "P.M69746",
+    "P.M71398", "P.M74519", "P.M74725", "P.M79108", "P.M85093", "P.M94612", "P.M95651",
+}
+
+# Two theorem types contain the independently declared seven-field record.
+# Compare the entire types, using the existing proofs in both directions.
+TRANSPORT = {
+    ("w403962.w965034.Liouville.w517891", "EffectiveRothReading.ValueBounds.weighted_prime_contradiction"):
+        "by\n  simp only [weightedFormEquiv, weightedWitnessEquiv] <;> rfl",
+    ("w403962.w965034.w955009", "EffectiveRothReading.ValueBounds.weighted_form_lower_bound"):
+        "propext weightedBoundEquiv",
+}
+
+
+def whole_modules(directory, table):
+    """Validate every row against both files, then replay the complete table in Lean."""
+    if set(table) != WHOLE_MODULES:
+        raise SystemExit("Unexpected modules in effective-roth.tsv")
+    pairs = []
+    transports = []
+    drafts = {}
+    # P.M11173 and two other modules share these two implementations.
+    shared = {
+        "EffectiveRothReading.formNorm_nonneg": {"P.M11173", "P.M69746"},
+        "EffectiveRothReading.one_le_formNorm": {"P.M11173", "P.M94612"},
+    }
+    seen = {}
+    for module, rows in table.items():
+        source = declarations(module, original(directory, module))
+        if len(rows) != len(source) or {r["source_line"] for r in rows} != source.keys():
+            raise SystemExit(f"Incomplete or duplicate mapping in {module}")
+        for row in rows:
+            if row["project"] != "project-11" or row["source_module"] != module:
+                raise SystemExit(f"Unexpected source in {module}")
+            a, b = row["source_name"], row["reading_name"]
+            check_reference(source, module, row["source_line"], row["kind"], a)
+            path = (ROOT / row["reading_file"]).resolve()
+            if path.suffix != ".lean" or not path.is_relative_to(ROOT / "EffectiveRoth"):
+                raise SystemExit(f"Unexpected reading file for {b}")
+            if path not in drafts:
+                drafts[path] = declarations(path, path.read_text(encoding="utf-8"))
+            check_reference(drafts[path], path, row["reading_line"], row["kind"], b)
+            providers = seen.setdefault(b, set())
+            if providers and (module in providers or providers | {module} != shared.get(b)):
+                raise SystemExit(f"Repeated reading {b}")
+            providers.add(module)
+            if module == "P.M11173" and a == "w403962.w926509.w199718":
+                a += "_m11173"  # Same private name as P.M69746. See comparisons().
+            if (a, b) in TRANSPORT:
+                transports.append(f"example : (type_of% @{a}) = (type_of% @{b}) := {TRANSPORT[a, b]}")
+            else:
+                pairs.append((a, b))
+    if len(transports) != len(TRANSPORT):
+        raise SystemExit("Missing a weighted record comparison")
+    # Keep the original examples, specialization and prerequisite checks.
+    all_pairs = list(dict.fromkeys([*PAIRS, *pairs]))
+    return "\n".join([
+        "import EffectiveRoth", "import Lean", "import Mathlib.Computability.Partrec",
+        comparisons(directory, all_pairs),
+        "section", "set_option smartUnfolding false", "set_option maxHeartbeats 2000000",
+        *transports, "end",
     ])
 
 
