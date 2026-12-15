@@ -2,9 +2,10 @@
 P.M25400 · From small discs to the disc |q| ≤ 1/4, uniformly in the coefficients
 
 Fix holomorphic functions g₁, …, g_N on the unit disc. The components of the vectors c_a are
-linear combinations of the gⱼ. The theorem covers |q| ≤ 1/4 by at most C · r⁻² · log(1/η)
-pieces in the sense of P.M98662. The constant C depends on the gⱼ and on the bounds m and p for
-the sizes, and not on the coefficients of the combinations (source lines 60–131).
+linear combinations of the gⱼ, and no c_a vanishes identically on the disc. For 0 < r, η ≤ 1/4 the
+theorem covers |q| ≤ 1/4 by at most C · r⁻² · log(1/η) pieces in the sense of P.M98662. The
+constant C depends on the gⱼ and on the bounds m and p for the sizes, and not on the
+coefficients of the combinations (source lines 60–131).
 
 This uniformity comes from P.M28201 (`UniformTaylorDominance`), applied with ρ = 1/8 to the
 closed disc |ζ| ≤ 1/2 (lines 62–65). It gives one pair (μ, κ) for all combinations that are not

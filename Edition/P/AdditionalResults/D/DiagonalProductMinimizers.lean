@@ -1,8 +1,8 @@
 /- Reading edition
 P.M76377 · A basis with the smallest diagonal product
 
-For det U = ±1 let P(U) be the product of the diagonal entries of UᵀYU. This module
-minimizes P(U) over all such U.
+Let Y be a positive definite real matrix. For an integer matrix U with det U = ±1 let P(U) be the
+product of the diagonal entries of UᵀYU. This module minimizes P(U) over all such U.
 
 A minimum exists (source lines 15–77). Take l > 0 with l|x|² ≤ xᵀYx and put m = min(l, 1).
 Integer columns have |uⱼ|² ≥ 1, so every diagonal entry is at least m (lines 22–28). If
