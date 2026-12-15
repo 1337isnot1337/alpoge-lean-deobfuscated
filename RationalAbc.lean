@@ -35,6 +35,10 @@ import RationalAbc.LocalEstimate.TraceApproximation
 import RationalAbc.LocalEstimate.TraceCells
 import RationalAbc.LocalEstimate.TraceLimits
 import RationalAbc.LocalEstimate.TraceProducts
+import RationalAbc.LocalEstimate.CharacterValues
+import RationalAbc.LocalEstimate.FrobeniusDescent
+import RationalAbc.LocalEstimate.GradedCoefficients
+import RationalAbc.LocalEstimate.WeightSupports
 import RationalAbc.LocalEstimate.CellFiltrations
 import RationalAbc.LocalEstimate.StripGrid
 import RationalAbc.LocalEstimate.UniformGrid

@@ -1674,6 +1674,25 @@ The [uniform grid ledger](data/abc-uniform-grid.tsv) pairs all four declarations
 | --- | --- |
 | P.M75652 | [Choosing a uniform bound](RationalAbc/LocalEstimate/UniformGrid.lean#L49). First choose a box whose enlargement by c · pʲ increases the monomial count by at most a factor of 1 + η. Take the maximum enlarged side before introducing a grid. Dividing lengths by the smaller count is legitimate because that box contains the zero monomial. The inclusion of the smaller box and the support restriction to the larger box then give the two length bounds. |
 
+## Slot weights and the strict moment increase
+
+The [weight ledger](data/abc-weight-supports.tsv) pairs 40 declarations, including the six definition values, both constructors, and the three elementary weight identities already used in relative duality.
+
+| Source | Reading |
+| --- | --- |
+| P.M67256 | [Cross terms in a product](RationalAbc/LocalEstimate/WeightSupports.lean#L158). With constant terms one, subtracting the individual positive-degree contributions leaves only terms containing at least two nonconstant factors. |
+| P.M59360 | [Strict increase of the level moment](RationalAbc/LocalEstimate/WeightSupports.lean#L281). At fixed singleton weights, every occupied level is at least the original level. For degree at least two some occupied level must be strictly higher. |
+
+## Removing a Frobenius factor
+
+The [descent ledger](data/abc-witt-descent.tsv) compares 49 declarations and five definition values, including a separate type comparison for the anonymous graded monoid instance. The [coordinate adapter](RationalAbc/LocalEstimate/MultiplicativePolynomial.lean#L62) converts both fields of the multiplicativity law and reuses the elimination proofs.
+
+| Source | Reading |
+| --- | --- |
+| P.M39986 | [Character values by polynomial evaluation](RationalAbc/LocalEstimate/CharacterValues.lean#L76). On points obtained by base change, evaluate a polynomial with constant term one. This lets us place the value minus one in a submodule containing the positive powers of the argument. |
+| P.M41683 | [Frobenius descent](RationalAbc/LocalEstimate/FrobeniusDescent.lean#L143). When p vanishes and the linear coefficients vanish, Witt multiplicativity forces all exponents to be divisible by p. Dividing the exponents gives another multiplicative polynomial. |
+| P.M99666 | [Nilpotence up to the slot depth](RationalAbc/LocalEstimate/GradedCoefficients.lean#L164). Successive p-th powers move the linear coefficient one level up at a time. At the last level the next p-th power vanishes. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1813,6 +1832,8 @@ python3 scripts/verification.py abc-uniform-grid ARCHIVE_DIR
 python3 scripts/verification.py abc-grid-realization ARCHIVE_DIR
 python3 scripts/verification.py abc-grid-tensor ARCHIVE_DIR
 python3 scripts/verification.py abc-cell-filtrations ARCHIVE_DIR
+python3 scripts/verification.py abc-weight-supports ARCHIVE_DIR
+python3 scripts/verification.py abc-witt-descent ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
