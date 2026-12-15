@@ -24,13 +24,24 @@ def declaration(text, line):
     for row in lines[line:]:
         if row and not row[0].isspace():
             break
-        result.append(row)
+        if not row.lstrip().startswith("--"):
+            result.append(row)
     return "\n".join(result).strip().removeprefix("private ")
 
 
 def restore(text, inverse):
     """Restore individual identifiers, leaving operator and punctuation tokens intact."""
     return re.sub(r"\b[A-Za-z_][A-Za-z_0-9]*\b", lambda m: inverse.get(m[0], m[0]), text)
+
+
+def comparable(text, adapted):
+    """For explicitly adapted proofs compare the entire statement through the opening by."""
+    if not adapted:
+        return text.split()
+    proof = re.search(r" := by$", text, re.M)
+    if not proof:
+        raise SystemExit("Missing proof boundary in adapted theorem")
+    return text[:proof.end()].split()
 
 
 def check_sources(source):
@@ -52,9 +63,8 @@ def check_sources(source):
         old = row["source_name"].split(".")[-1]
         before = declaration(originals[row["source_module"]], int(row["source_line"]))
         after = declaration(texts[row["reading_file"]], int(row["reading_line"]))
-        if old in ADAPTED:
-            before, after = [s.split(" := by", 1)[0] for s in (before, after)]
-        if before.split() != restore(after, inverse).split():
+        adapted = old in ADAPTED
+        if comparable(before, adapted) != comparable(restore(after, inverse), adapted):
             raise SystemExit(f"Unexpected change to {old} at {row['reading_file']}:{row['reading_line']}")
         if old in ARITHMETIC:
             selected.append(pair)
