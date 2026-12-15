@@ -3,6 +3,7 @@ import ClassGroupsAndFields.Statement
 import ClassGroupsAndFields.FixedDiscriminant
 import ClassGroupsAndFields.NearlyLinear
 import ClassGroupsAndFields.RemoveCutoff
+import ClassGroupsAndFields.MalleUpper
 
 /-!
 # Counting number fields by their ramified primes
@@ -16,9 +17,10 @@ unramified outside `m`. This file collects the reductions translated so far.
 * [A fixed discriminant](ClassGroupsAndFields/FixedDiscriminant.lean) and
   [the sum over discriminants](ClassGroupsAndFields/NearlyLinear.lean).
 * [Removing the discriminant cutoff](ClassGroupsAndFields/RemoveCutoff.lean).
+* [The Malle-type bound](ClassGroupsAndFields/MalleUpper.lean).
 
-Still open here: the Malle-type bound, class-group torsion, the discriminant facts in
-`P.M41859` and the tuple count that supplies `CutoffCount`.
+Still open here: class-group torsion, the discriminant facts in `P.M41859` and the tuple
+count that supplies `CutoffCount`.
 -/
 
 namespace ClassGroupsAndFieldsReading
