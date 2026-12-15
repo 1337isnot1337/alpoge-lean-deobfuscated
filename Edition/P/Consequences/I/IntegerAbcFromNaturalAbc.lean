@@ -1,6 +1,22 @@
 /- Reading edition
-Extends the natural abc inequality to nonzero integer triples summing to zero by handling
-signs, transferring coprimality, and dividing out the common gcd.
+P.M00895 · From a + b = c in positive integers to a + b + c = 0 in integers
+
+The hypothesis is the abc inequality for coprime positive integers, with fixed ε and K. The
+conclusion allows any signs and any common factor, with the same ε and K.
+
+Signs (source lines 12–65). If u + v + w = 0 with u and v positive and coprime, then
+−w = u + v and the hypothesis applies to u, v, u + v (lines 12–27). If u and v are both
+negative, change all three signs (lines 29–37). Among three nonzero integers two always have
+the same sign, so a permutation brings every triple into one of these cases (lines 44–65).
+The permutation needs each pair to be coprime. From xu + yv = 1 and v = −u − w one gets
+(x − y)u − yw = 1, so coprimality passes from u, v to u, w (lines 39–42).
+
+Common factor (lines 67–93). Let g = gcd(a, b). It also divides c = −(a + b). Dividing all
+three by g gives a coprime triple and divides the maximum by g. So g appears once, as a
+factor outside the power, and the radical is taken after the division. For 10 − 16 + 6 = 0 we
+have g = 2, the divided triple comes from 3 + 5 = 8, and the radical is 30.
+
+The conclusion is used in P.M74159, where g has to be bounded.
 -/
 
 module

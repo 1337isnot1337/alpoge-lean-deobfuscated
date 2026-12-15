@@ -1,6 +1,22 @@
 /- Reading edition
-Combines integer abc with radical bounds for full numbers and divisibility of the common
-factor of weighted terms to obtain the weighted full triple inequality.
+P.M74159 · What does abc say about Au + Bv = Cw when u, v, w are p-, q- and r-full?
+
+Let M be the largest of |Au|, |Bv|, |Cw|, let X = |ABC| and S = 1/p + 1/q + 1/r. The result
+is M^(1 − (1 + ε)S) ≤ K X^(2 + ε). It bounds M when (1 + ε)S < 1.
+
+Common factor (source lines 10–22 and 58–63). Let g = gcd(Au, Bv). It divides Cw as well.
+Only the triple u, v, w is assumed coprime, so u and v may share a factor. Choose integers
+with αu + βv + γw = 1 and multiply by ABC. Each term on the left is then a multiple of Au, Bv
+or Cw, so g divides ABC and g ≤ X. In 2 · 3 + 1 · 4 = 2 · 5 we have g = 2 and ABC = 4.
+
+Radical (lines 33–41 and 68–111). The three terms divided by g have a product dividing
+ABC · uvw. A p-full number u satisfies rad(u)^p ≤ |u|, and |u| ≤ |Au| ≤ M since |A| ≥ 1.
+Hence rad(u) ≤ M^(1/p), and likewise for v and w. Nothing is assumed about the primes of ABC,
+and rad(ABC) is bounded by X itself. Together the radical is at most X · M^S.
+
+Conclusion (lines 112–130). The integer abc inequality of P.M00895 gives
+M ≤ K g (X M^S)^(1 + ε) ≤ K X^(2 + ε) M^((1 + ε)S). One factor X comes from g and the power
+X^(1 + ε) from the radical. Dividing by the power of M gives the result.
 -/
 
 module

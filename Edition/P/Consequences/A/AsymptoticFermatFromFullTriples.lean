@@ -1,6 +1,17 @@
 /- Reading edition
-Derives an asymptotic Fermat result from the weighted full triple inequality at ε = 1/6
-using coprimality of powers and exponential growth.
+P.M62418 · Why does Axⁿ + Byⁿ = Czⁿ have only solutions with |xyz| = 1 for large n?
+
+Apply P.M74159 with p = q = r = n and ε = 1/6. For n ≥ 7 the exponent of M is at least
+1 − (7/6)(3/7) = 1/2 (source lines 53–55). Here M is the largest of |Axⁿ|, |Byⁿ|, |Czⁿ|.
+With X = |ABC| this gives √M ≤ K X^(2 + 1/6), so M is at most T = (K X^(2 + 1/6))². The
+number T depends on A, B, C but not on n (lines 29 and 56–58).
+
+If |xyz| ≠ 1, one of |x|, |y|, |z| is at least 2, and then M ≥ 2ⁿ > n (lines 19–25, 38–51 and
+60). Choose N > T. For n ≥ max(7, N) this gives M > n ≥ N > T, a contradiction (line 61).
+
+When all of x, y, z are ±1 the number M does not grow with n. Such solutions can exist for
+every n, for example 1ⁿ + 1ⁿ = 2 · 1ⁿ, so the conclusion |xyz| = 1 cannot be replaced by
+the absence of solutions.
 -/
 
 module

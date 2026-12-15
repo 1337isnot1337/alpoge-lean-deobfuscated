@@ -1,6 +1,20 @@
 /- Reading edition
-Combines the reciprocal exponent gap with the weighted full triple inequality at ε = 1/83
-to bound weighted powers and derive Fermat–Catalan finiteness.
+P.M67388 · Why does one value of ε suffice for Fermat–Catalan?
+
+Fix nonzero A, B, C and consider Axᵖ + By^q = Cz^r with xyz ≠ 0, gcd(x, y, z) = 1 and
+S = 1/p + 1/q + 1/r < 1. The power xᵖ is p-full and the three powers have no common prime
+(source lines 10–24), so P.M74159 applies to u = xᵖ, v = y^q, w = z^r.
+
+With M the largest of the three terms and X = |ABC|, it gives
+M^(1 − (1 + ε)S) ≤ K X^(2 + ε). By P.M96726 we have S ≤ 41/42. At ε = 1/83,
+(1 + ε)S ≤ (84/83)(41/42) = 82/83, so the exponent of M is at least 1/83 for every p, q, r
+(lines 55–59). Since M ≥ 1, this yields M ≤ (K X^(2 + 1/83))⁸³ (lines 60–65). Neither K nor
+this bound depends on the exponents. Any ε < 1/41 would keep the exponent of M positive.
+
+The coefficients are nonzero integers, so |xᵖ|, |y^q| and |z^r| are at most M and lie in a
+fixed finite interval (lines 26–32 and 67–76). The finite set in the theorem consists of the
+values (xᵖ, y^q, z^r). The exponents themselves are not bounded: 1ᵖ + 2³ = 3² holds for all p,
+and it is a solution of the required kind for every p ≥ 7.
 -/
 
 module
