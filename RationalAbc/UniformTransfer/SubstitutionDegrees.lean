@@ -1,4 +1,6 @@
-import RationalAbc.UniformTransfer.WeightSpaces
+import RationalAbc.Auxiliary.Divisibility
+import RationalAbc.Membership.Weights
+import RationalAbc.UniformTransfer.Descent
 
 /-!
 # Degrees after the substitution

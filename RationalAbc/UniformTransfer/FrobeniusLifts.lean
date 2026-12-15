@@ -1,6 +1,7 @@
 import RationalAbc.UniformTransfer.Homogenization
 import RationalAbc.UniformTransfer.SubstitutionDegrees
 import RationalAbc.UniformTransfer.BezoutIdentities
+import RationalAbc.ProductCutoff
 
 /-!
 # Substituted factor powers
@@ -19,6 +20,7 @@ open MvPolynomial
 open RationalAbcReading.Auxiliary RationalAbcReading.Certificates
 open RationalAbcReading.WeightedCount RationalAbcReading.WeightedCount.Support RationalAbcReading.WeightedPoint
 open RationalAbcReading.Membership
+open RationalAbcReading.Preliminary (pow_mem_weightAtMost)
 
 noncomputable section
 

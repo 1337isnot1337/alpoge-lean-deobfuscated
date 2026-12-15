@@ -2,6 +2,7 @@ import RationalAbc.UniformTransfer.RelationProducts
 import RationalAbc.UniformTransfer.FrobeniusLifts
 import RationalAbc.UniformTransfer.CertificateParameters
 import RationalAbc.UniformTransfer.SubmoduleBounds
+import RationalAbc.ProductCutoff
 
 /-!
 # Lifting a stage to the extended filtration
@@ -18,6 +19,7 @@ open MvPolynomial
 open RationalAbcReading.Auxiliary RationalAbcReading.Certificates
 open RationalAbcReading.WeightedCount RationalAbcReading.WeightedCount.Support RationalAbcReading.WeightedPoint
 open RationalAbcReading.Membership
+open RationalAbcReading.Preliminary (pow_mem_weightAtMost)
 
 noncomputable section
 

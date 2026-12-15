@@ -3,6 +3,7 @@ import RationalAbc.UniformTransfer.SubstitutionDegrees
 import RationalAbc.UniformTransfer.WeightFiltrations
 import RationalAbc.UniformTransfer.InverseSpecialization
 import RationalAbc.UniformTransfer.ProductWeights
+import RationalAbc.ProductCutoff
 
 /-!
 # Substituted relations times bounded polynomials
@@ -20,6 +21,7 @@ open MvPolynomial
 open RationalAbcReading.Auxiliary RationalAbcReading.Certificates
 open RationalAbcReading.WeightedCount RationalAbcReading.WeightedCount.Support RationalAbcReading.WeightedPoint
 open RationalAbcReading.Membership
+open RationalAbcReading.Preliminary (pow_mem_weightAtMost)
 
 noncomputable section
 
@@ -268,7 +270,7 @@ private theorem exists_weighted_monomial_factors {b : WittFamily p κ (WittCoord
     obtain ⟨v, rfl⟩ := hx
     have hd := coordWeight_mul_pow (p := p) v
     have h0 := (coordWeight_pos (p := p) v).le
-    simp only [indexWeight_single v, Nat.cast_one, one_mul, Pi.one_apply]
+    simp only [indexWeight_single _ v, Nat.cast_one, one_mul, Pi.one_apply]
     rw [show (monomial (Finsupp.single v 1) 1 : WittCoordinatePolynomial K fun _ : κ ⊕ κ => m + 1) = X v from rfl, evalWitt_X]
     generalize hv : coordWeight p v = d at hd h0
     obtain ⟨⟨i | i, j⟩, hj⟩ := v

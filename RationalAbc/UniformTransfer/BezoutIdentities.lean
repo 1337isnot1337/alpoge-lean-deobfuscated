@@ -1,4 +1,7 @@
-import RationalAbc.UniformTransfer.WeightSpaces
+import RationalAbc.Auxiliary.Divisibility
+import RationalAbc.Membership.Weights
+import RationalAbc.UniformTransfer.Descent
+import RationalAbc.ProductCutoff
 
 /-!
 # A Bézout identity for the lifted factors
@@ -21,6 +24,7 @@ open MvPolynomial
 open RationalAbcReading.Auxiliary RationalAbcReading.Certificates
 open RationalAbcReading.WeightedCount RationalAbcReading.WeightedCount.Support RationalAbcReading.WeightedPoint
 open RationalAbcReading.Membership
+open RationalAbcReading.Preliminary (pow_mem_weightAtMost)
 
 noncomputable section
 
