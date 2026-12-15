@@ -13,27 +13,72 @@ ROOT = Path(__file__).resolve().parents[1]
 TABLE = ROOT / "data" / "szpiro-rationals.tsv"
 PROJECT = "project-10"
 
-# Replay order. P.M07174, P.M71087 and P.M24050 are the imports of P.M44073.
+# Replayed in full, in this order. P.M07174, P.M71087 and P.M24050 are the imports of P.M44073.
 MODULES = ["P.M07174", "P.M71087", "P.M24050", "P.M44073",
            "P.M86726", "P.M72165", "P.M15763", "P.M63382"]
+# Replayed in full after the excerpts below, whose declarations they use.
+LATE_MODULES = ["P.M15595", "P.M93117"]
 # Every declaration of these modules must appear in the table.
-COMPLETE = ["P.M86726", "P.M72165", "P.M15763", "P.M63382"]
-# Partial module: only lines 16–19 of P.M75345 are replayed, after the modules above, in the
-# namespace and with the open command of that module (its lines 12 and 14). Those four lines
-# use only replayed declarations. The rest of P.M75345 needs imports outside this replay.
-PARTIAL = "P.M75345"
-PARTIAL_LINES = (16, 19)
-PARTIAL_SCOPE = {12: "namespace w387988", 14: "open w351061 Real"}
-SOURCES = MODULES + [PARTIAL]
+COMPLETE = ["P.M86726", "P.M72165", "P.M15763", "P.M63382", "P.M15595", "P.M93117"]
 
-# The theorem with no source declaration, checked by the axiom audit only.
-COMPOSITIONS = ["explicitInvariantPowerBound_of_abcInequality"]
+# Excerpts: line ranges replayed after MODULES, in the namespace and with the open commands of
+# their module. `scope` maps a source line number to the expected text and the command emitted
+# in the replay. The excerpts use only replayed declarations; the rest of each module needs
+# imports outside this replay.
+# - P.M75345, lines 16–19: the composition of the four steps.
+# - P.M72228, lines 13–78: the conductor. Lines 80–94 are not used.
+# - P.M47790, P.M38960 and P.M60503: the statements of the conductor comparison. Line 9 of
+#   P.M38960 also opens w387988.w304991, which is not part of this replay and is not used by
+#   lines 64–67.
+EXCERPTS = [
+    dict(module="P.M75345", ranges=[(16, 19)], end="end w387988",
+         scope={12: ("namespace w387988",) * 2, 14: ("open w351061 Real",) * 2}),
+    dict(module="P.M72228", ranges=[(13, 78)], end="end w387988.w007212",
+         scope={9: ("namespace w387988.w007212",) * 2, 11: ("open WeierstrassCurve",) * 2}),
+    dict(module="P.M47790", ranges=[(16, 22), (58, 65)], end="end w387988",
+         scope={7: ("namespace w387988",) * 2,
+                9: ("open w351061 w387988.w007212 Real WeierstrassCurve CongruenceSubgroup",) * 2,
+                10: ("open scoped Classical",) * 2}),
+    dict(module="P.M38960", ranges=[(64, 67)], end="end w387988.w007212",
+         scope={7: ("namespace w387988.w007212",) * 2,
+                9: ("open w351061 w387988.w304991 WeierstrassCurve",
+                    "open w351061 WeierstrassCurve")}),
+    dict(module="P.M60503", ranges=[(55, 64)], end="end w387988",
+         scope={7: ("namespace w387988",) * 2, 9: ("open w387988.w007212 WeierstrassCurve",) * 2}),
+]
+EXCERPT_MODULES = [e["module"] for e in EXCERPTS]
+SOURCES = MODULES + EXCERPT_MODULES + LATE_MODULES
+
+# The Kodaira symbols are an inductive type. A second declaration in the replay would be a
+# different type, so the remaining source text uses the reading type through an abbreviation,
+# with the reading names for the constructors. Before that, the source inductive (P.M72228,
+# lines 13–21) is checked against the reading twice:
+# - as text: equal to the whole reading declaration after renaming the type and its eight
+#   constructors (`shared_inductive`);
+# - in Lean: replayed verbatim in the namespace `OriginalKodaira`, its declared constant is
+#   compared with `KodairaSymbol` (parameters, indices, universes, flags, and the constructors
+#   in order with their types after the renames; see INDUCTIVE_COMPARE).
+INDUCTIVE = ("P.M72228", (13, 21), "w594332", "KodairaSymbol")
+CONSTRUCTORS = {"w316087": "typeI", "w795114": "typeII", "w832021": "typeIII",
+                "w312668": "typeIV", "w401001": "typeIStar", "w164508": "typeIVStar",
+                "w254273": "typeIIIStar", "w977806": "typeIIStar"}
+INDUCTIVE_FILE = "SzpiroRationals/Conductor.lean"
+INDUCTIVE_NAMESPACE = "OriginalKodaira"
+# The lines that must directly precede the reading declaration: its range comment and a
+# one-line docstring. No attribute or modifier may stand between them and the header.
+INDUCTIVE_RANGE_COMMENT = "-- Project 10 · P.M72228 · lines 13–21"
+
+# Theorems with no source declaration, checked by the axiom audit only.
+COMPOSITIONS = ["explicitInvariantPowerBound_of_abcInequality", "conductorComparison_of_tateData"]
 
 # Compiled in this order with `lake env lean`, as for LogGrowth and PrimeIntervals. A library
 # entry in lakefile.toml would change the fingerprint of every recorded edition build.
 FILES = ["SzpiroRationals/Basic.lean", "SzpiroRationals/GcdScaledAbc.lean",
          "SzpiroRationals/PrimitivePairs.lean", "SzpiroRationals/MinimalScale.lean",
-         "SzpiroRationals/InvariantBound.lean", "SzpiroRationals.lean"]
+         "SzpiroRationals/InvariantBound.lean", "SzpiroRationals.lean",
+         # Not imported by the root module; see `comparison`.
+         "SzpiroRationals/Conductor.lean", "SzpiroRationals/ExponentBounds.lean",
+         "SzpiroRationals/ConductorComparison.lean"]
 
 RANGE = re.compile(r"-- Project 10 · (P\.M\d+) · lines (\d+)–(\d+)")
 
@@ -80,23 +125,120 @@ def check_source_side(rows, sources):
         if (module, line) in seen:
             raise SystemExit(f"Repeated source {module}:{line}")
         seen.add((module, line))
-    a, b = PARTIAL_LINES
-    if any(m == PARTIAL and not a <= int(line) <= b for m, line in seen):
-        raise SystemExit(f"{PARTIAL} rows must lie in lines {a}–{b}")
+    for excerpt in EXCERPTS:
+        module, ranges = excerpt["module"], excerpt["ranges"]
+        if any(m == module and not any(a <= int(line) <= b for a, b in ranges)
+               for m, line in seen):
+            raise SystemExit(f"{module} rows must lie in lines {ranges}")
     expected = {(m, line) for m in COMPLETE for line in indexes[m]}
     if missing := expected - seen:
         raise SystemExit(f"Unmapped declarations in complete modules: {sorted(missing)}")
 
 
-def partial_text(source):
-    """Lines 16–19 of P.M75345 inside the namespace and open command of that module."""
+def rename_constructors(text):
+    """Use the reading names of the Kodaira constructors, written with a leading dot."""
+    for code, name in CONSTRUCTORS.items():
+        text = re.sub(rf"(?<![\w.])\.?{code}\b", "." + name, text)
+    return text
+
+
+def reading_inductive(text, name):
+    """The reading declaration of the inductive, checked to stand alone.
+
+    The header must be exactly `inductive NAME where`, directly preceded by a one-line docstring
+    and the range comment. The declaration runs through blank lines up to the next line at
+    column 0, which must start a comment; so a constructor after a blank line, an attribute or
+    modifier above the header, or a `deriving` clause are part of the compared text or rejected.
+    `Conductor.lean` may not contain any `attribute`, `deriving` or `instance` command or any
+    `@[…]`. The rule applies to every line, comments and docstrings included, so none of them may
+    use these words. Instances or attributes for the type declared in other files, or added here
+    by a command without these words, are not checked."""
+    lines = text.splitlines()
+    mentions = [i for i, line in enumerate(lines) if re.search(rf"\binductive {name}\b", line)]
+    starts = [i for i in mentions if lines[i] == f"inductive {name} where"]
+    if len(mentions) != 1 or len(starts) != 1:
+        raise SystemExit(f"{INDUCTIVE_FILE}: expected one line `inductive {name} where`")
+    start = starts[0]
+    above = lines[max(start - 2, 0):start]
+    if (len(above) != 2 or above[0] != INDUCTIVE_RANGE_COMMENT
+            or not (above[1].startswith("/-- ") and above[1].endswith(" -/")
+                    and above[1].count("-/") == 1)):
+        raise SystemExit(f"{INDUCTIVE_FILE}: {name} must follow its range comment and docstring")
+    end = start + 1
+    while end < len(lines) and (not lines[end] or lines[end][0].isspace()):
+        end += 1
+    if end < len(lines) and not lines[end].startswith(("-- ", "/--")):
+        raise SystemExit(f"{INDUCTIVE_FILE}:{end + 1}: unexpected line after {name}")
+    for number, line in enumerate(lines, 1):
+        if re.search(r"\b(?:attribute|deriving|instance)\b|@\[", line):
+            raise SystemExit(f"{INDUCTIVE_FILE}:{number}: no attribute, deriving or instance "
+                             f"is allowed in this file: {line}")
+    return "\n".join(lines[start:end]).rstrip("\n ")
+
+
+def shared_inductive(source):
+    """Check the source inductive against the reading text and return the abbreviation that
+    replaces it in the rest of the replay.
+
+    The whole declaration must be equal after renaming the type and its eight constructors."""
+    _, (a, b), code, name = INDUCTIVE
+    text = "\n".join(source.splitlines()[a - 1:b]).replace(code, name)
+    for old, new in CONSTRUCTORS.items():
+        text = re.sub(rf"\b{old}\b", new, text)
+    reading = reading_inductive((ROOT / INDUCTIVE_FILE).read_text(encoding="utf-8"), name)
+    if text != reading:
+        raise SystemExit(f"The inductive {code} differs from {name} by more than its names")
+    return f"abbrev {code} := SzpiroRationals.{name}"
+
+
+def check_inductive_rows(rows):
+    """The only row of kind `inductive` must be the one INDUCTIVE_COMPARE checks."""
+    module, (line, _), code, name = INDUCTIVE
+    found = [r for r in rows if r["kind"] == "inductive"]
+    expected = [r for r in found
+                if r["source_module"] == module and r["source_line"] == str(line)
+                and r["source_name"].endswith(f".{code}")
+                and r["reading_name"] == f"SzpiroRationals.{name}"]
+    if len(found) != 1 or len(expected) != 1:
+        rows_text = ", ".join(f"{r['source_module']}:{r['source_line']} {r['reading_name']}"
+                              for r in found)
+        raise SystemExit(f"Expected exactly one inductive row, {module}:{line} {code} -> "
+                         f"SzpiroRationals.{name}; found: {rows_text or 'none'}")
+
+
+def original_inductive(source):
+    """The source inductive, verbatim, in a namespace of its own for the Lean comparison."""
+    _, (a, b), _, _ = INDUCTIVE
+    body = "\n".join(source.splitlines()[a - 1:b])
+    return "\n".join([f"namespace {INDUCTIVE_NAMESPACE}", "", body, "", f"end {INDUCTIVE_NAMESPACE}", ""])
+
+
+def inductive_comparison():
+    _, _, code, name = INDUCTIVE
+    pairs = ",\n    ".join(f"(`{INDUCTIVE_NAMESPACE}.{code}.{old}, `SzpiroRationals.{name}.{new})"
+                          for old, new in CONSTRUCTORS.items())
+    return (INDUCTIVE_COMPARE.replace("SOURCE", f"{INDUCTIVE_NAMESPACE}.{code}")
+            .replace("READING", f"SzpiroRationals.{name}").replace("CONSTRUCTORS", pairs))
+
+
+def excerpt_text(excerpt, source):
+    """The excerpt inside the namespace and open commands of its module."""
     lines = source.splitlines()
-    for number, expected in PARTIAL_SCOPE.items():
+    scope = []
+    for number, (expected, emitted) in excerpt["scope"].items():
         if lines[number - 1] != expected:
-            raise SystemExit(f"{PARTIAL}:{number}: expected {expected!r}")
-    a, b = PARTIAL_LINES
-    body = replay_text("\n".join(lines[a - 1:b]))
-    return "\n".join([PARTIAL_SCOPE[12], PARTIAL_SCOPE[14], "", body, "", "end w387988", ""])
+            raise SystemExit(f"{excerpt['module']}:{number}: expected {expected!r}")
+        scope.append(emitted)
+    parts = []
+    for a, b in excerpt["ranges"]:
+        if excerpt["module"] == INDUCTIVE[0]:
+            c, d = INDUCTIVE[1]
+            if a != c:
+                raise SystemExit(f"{INDUCTIVE[0]}: the excerpt must start with the inductive")
+            parts.append(shared_inductive(source))
+            a = d + 1
+        parts.append(rename_constructors(replay_text("\n".join(lines[a - 1:b]))))
+    return "\n".join([*scope, "", *parts, "", excerpt["end"], ""])
 
 
 def replay_text(source):
@@ -143,6 +285,40 @@ run_meta do
 """
 
 
+INDUCTIVE_COMPARE = """
+-- The source inductive, replayed verbatim, against the reading inductive.
+open Lean Meta in
+run_meta do
+  let source := `SOURCE
+  let reading := `READING
+  let constructors : Array (Name × Name) := #[CONSTRUCTORS]
+  let .inductInfo s ← getConstInfo source | throwError "{source} is not an inductive type"
+  let .inductInfo r ← getConstInfo reading | throwError "{reading} is not an inductive type"
+  unless s.numParams == r.numParams && s.numIndices == r.numIndices do
+    throwError "Different numbers of parameters or indices for {source} and {reading}"
+  unless s.levelParams == r.levelParams do
+    throwError "Different universe parameters for {source} and {reading}"
+  unless s.isRec == r.isRec && s.isUnsafe == r.isUnsafe && s.isReflexive == r.isReflexive &&
+      s.isNested == r.isNested && s.all.length == 1 && r.all.length == 1 do
+    throwError "Different inductive flags for {source} and {reading}"
+  unless s.type == r.type do
+    throwError "Different types for {source} and {reading}"
+  unless s.ctors.length == constructors.size && r.ctors.length == constructors.size do
+    throwError "Expected {constructors.size} constructors, found {s.ctors.length} in {source} and {r.ctors.length} in {reading}"
+  let rename (e : Expr) : Expr :=
+    e.replace fun f => if f.isConstOf source then some (mkConst reading f.constLevels!) else none
+  for i in [0:constructors.size] do
+    let (a, b) := constructors[i]!
+    unless s.ctors[i]! == a && r.ctors[i]! == b do
+      throwError "Constructor {i}: expected {a} and {b}, found {s.ctors[i]!} and {r.ctors[i]!}"
+    let ta := rename (← getConstInfo a).type
+    let tb := (← getConstInfo b).type
+    unless ta == tb do
+      throwError "Constructor {i}: the type of {a} is {ta} after the renames, the type of {b} is {tb}"
+  logInfo m!"Matched the inductive {source} with {reading} and its {constructors.size} constructors in order"
+"""
+
+
 def theorem_names(rows):
     names = [r["reading_name"] for r in rows if r["kind"] in ("theorem", "lemma")]
     return names + [f"SzpiroRationals.{name}" for name in COMPOSITIONS]
@@ -160,23 +336,32 @@ def comparison(directory):
     sources = {}
     rows = table_rows()
     check_reading_side(rows)
+    check_inductive_rows(rows)
     names = ", ".join(f"``{name}" for name in theorem_names(rows))
-    code = "import SzpiroRationals\nimport Lean\n" + AUDIT.replace("NAMES", names)
+    # The root module does not import the conductor files, so that the recorded example check
+    # of SzpiroRationals/CheckFromPublishedAbc.lean keeps its fingerprint. Import the last one.
+    code = ("import SzpiroRationals\nimport SzpiroRationals.ConductorComparison\nimport Lean\n"
+            + AUDIT.replace("NAMES", names))
     if directory:
         wanted = [r for r in inventory.indexed_rows()
                   if r["project"] == PROJECT and r["module"] in SOURCES]
         sources = {r["module"]: s.decode("utf-8")
                    for r, s in inventory.verified_sources(directory, wanted)}
         check_source_side(rows, sources)
-        pairs = ",\n    ".join(f"(`{r['source_name']}, `{r['reading_name']})" for r in rows)
+        # The inductive row is established by INDUCTIVE_COMPARE, not by `isDefEq`.
+        pairs = ",\n    ".join(f"(`{r['source_name']}, `{r['reading_name']})" for r in rows
+                               if r["kind"] != "inductive")
         code = "\n".join([
             "import Mathlib",
             code,
             "set_option autoImplicit false",
             "set_option relaxedAutoImplicit false",
             "set_option maxSynthPendingDepth 3",
+            original_inductive(sources[INDUCTIVE[0]]),
+            inductive_comparison(),
             *(replay_text(sources[m]) for m in MODULES),
-            partial_text(sources[PARTIAL]),
+            *(excerpt_text(e, sources[e["module"]]) for e in EXCERPTS),
+            *(rename_constructors(replay_text(sources[m])) for m in LATE_MODULES),
             COMPARE.replace("PAIRS", pairs),
         ])
     return code, sources
@@ -192,8 +377,13 @@ def main():
     subprocess.run(["lake", "env", "lean", "--stdin"], input=code, encoding="utf-8",
                    cwd=ROOT, check=True)
     if args.directory:
-        print(f"Replayed {len(MODULES)} project 10 modules and lines {PARTIAL_LINES[0]}–"
-              f"{PARTIAL_LINES[1]} of {PARTIAL}, and compared {len(table_rows())} declarations.")
+        excerpts = "; ".join(e["module"] + " " + ", ".join(f"{a}–{b}" for a, b in e["ranges"])
+                             for e in EXCERPTS)
+        rows = table_rows()
+        inductives = sum(r["kind"] == "inductive" for r in rows)
+        print(f"Replayed {len(MODULES) + len(LATE_MODULES)} project 10 modules and the excerpts "
+              f"{excerpts}, compared {len(rows) - inductives} declarations with isDefEq and "
+              f"{inductives} inductive declaration constructor by constructor.")
     else:
         print(f"Checked {len(table_rows())} table rows. Pass the directory containing archive 10 to compare.")
 
