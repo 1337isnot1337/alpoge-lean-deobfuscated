@@ -18,7 +18,7 @@ theorem exists_complex_compatible_form {K : AbelianVarietyGalois.ComplexSubfield
   have d := F.dim_eq
   subst d
   have x : Hypotheses.IsNormalizedExponential (X := diagonalEqualizer.stepFiber.model5 A) F.parameter F.exp := ⟨F.uniformization2.1, F.uniformization2.2, F.uniformization2.3, F.uniformization2.4⟩
-  obtain ⟨H, h1, h2⟩ := ThetaArithmetic.T.holomorphic_of_normalized_exponential (B := diagonalEqualizer.stepFiber.model5 A) x (Hypotheses.exponential_kernel_is_lattice K (diagonalEqualizer.stepFiber.model5 A) _ _ _ _ x)
+  obtain ⟨H, h1, h2⟩ := ThetaArithmetic.T.exists_posDef_integral_on_kernel (B := diagonalEqualizer.stepFiber.model5 A) x (Hypotheses.exponential_kernel_is_lattice K (diagonalEqualizer.stepFiber.model5 A) _ _ _ _ x)
   have m : ∀ a, F.exp (F.period *ᵥ Pi.single a 1) = 0 := fun a => (F.kernel _).2 ⟨Pi.single a 1,
     congrArg _ (funext fun i => by simp [Pi.single_apply])⟩
   obtain ⟨E, a, p⟩ := exists_riemann_form h1 F.periodLattice4.1 F.periodLattice4.2.1 fun a b => h2 _ (m a) _ (m b)

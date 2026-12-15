@@ -81,7 +81,7 @@ theorem exists_period_cover [NumberField K] (A : AbelianVariety3 K) (e : AlgNumb
   obtain ⟨⟨χ, hχ⟩, h⟩ := exists_period_data_and_finite_fixers K
   obtain ⟨F⟩ := (h A e).1
   have x : Hypotheses.IsNormalizedExponential (X := model5 A) F.parameter F.exp := ⟨F.uniformization2.1, F.uniformization2.2, F.uniformization2.3, F.uniformization2.4⟩
-  obtain ⟨H, pos, int⟩ := holomorphic_of_normalized_exponential x (Hypotheses.exponential_kernel_is_lattice _ _ _ _ _ _ x)
+  obtain ⟨H, pos, int⟩ := exists_posDef_integral_on_kernel x (Hypotheses.exponential_kernel_is_lattice _ _ _ _ _ _ x)
   have mem (a) : F.exp (F.period.col a) = 0 := (F.kernel _).2 ⟨Pi.single a 1, (mulVec_single_one _ a).symm.trans
     (congrArg _ (funext fun i => by simp [Pi.single_apply]))⟩
   obtain ⟨E, hE⟩ := F.periodLattice4.exists_polarization_of_hermitian pos fun a b => int _ (mem a) _ (mem b)

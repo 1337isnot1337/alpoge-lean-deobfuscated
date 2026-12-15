@@ -1,6 +1,42 @@
 /- Reading edition
-Constructs a local holomorphic denominator for a quotient that divides every other
-holomorphic denominator on each smaller open subset.
+P.M84988 · Why does a quotient p/b in several variables have a smallest local denominator?
+
+Let p and b be holomorphic on an open W in ℂᵍ, and let x be a point of W such that b is not
+identically zero near x. The theorem gives a neighbourhood W₁ of x in W and holomorphic functions
+q, p' on W₁ with p q = p' b. They have the following property on every open W₂ in W₁: if
+p a = a' b on W₂ with a, a' holomorphic, then a = c q with c holomorphic on W₂. So one q generates
+the denominators near every point of W₁. For p = z₁ z₂ and b = z₂² near 0 in ℂ² one may take
+q = z₂ and p' = z₁.
+
+1. A disc through each point (source lines 20–33). Choose a direction v such that b(x + ζ v) is not
+   identically zero near ζ = 0. Then there are r > 0 and a ball around x such that b(z + ζ v) ≠ 0
+   for all z in the ball and |ζ| = r. P.M04690 applies to ζ ↦ p(z + ζ v)/b(z + ζ v) for each z.
+
+2. A common degree (lines 34–71). The contour moments are holomorphic in z, and so are the
+   determinants built from them. If the degrees of the annihilators were unbounded, there would be
+   for each n a determinant of size n that is not identically zero. Its nonvanishing set is open
+   and dense, and by Baire's theorem one z would lie in all these sets. This z would have no
+   nonzero annihilator, against P.M04690. So there is a least d such that every z in the ball has a
+   nonzero annihilator of degree ≤ d. Some point y has none of degree < d.
+
+3. Holomorphic coefficients (lines 72–97). Let Δ(z) be a d × d moment determinant with Δ(y) ≠ 0.
+   It is nonzero on a dense set. There Cramer's rule gives a monic annihilator
+     G(z, ζ) = ζᵈ + Σ cᵢ(z) ζⁱ
+   of minimal degree. The cᵢ are quotients by Δ, but the zeros of G(z, ·) satisfy |ζ| ≤ r. This
+   bounds every |cᵢ| by max(r, 1)ᵈ times a middle binomial coefficient. A bounded quotient of
+   holomorphic functions extends, so the cᵢ are holomorphic on the whole ball.
+
+4. The pair (lines 98–116). Put q(z) = G(z, 0) and
+     p'(z) = (2πi)⁻¹ ∮ ζ⁻¹ G(z, ζ) p(z + ζ v)/b(z + ζ v) dζ  over |ζ| = r.
+   Both are holomorphic on the ball. By P.M04690, p q = p' b where Δ ≠ 0. By continuity this
+   holds on the whole ball.
+
+5. Minimality (lines 117–138). Where Δ(z) ≠ 0, a zero of G(z, ·) is a zero of b(z + ζ v). So q is
+   not identically zero near any point, and it is enough to divide a by q locally. P.M04690 divides
+   a(z + ζ v) by G(z, ζ) on each small disc for z in a dense set. The division lemma
+   `local_division_of_fiberwise_division` joins these quotients, and ζ = 0 gives a = c q.
+
+P.M13208 uses q and p' as the two components of a local theta system.
 -/
 
 import P.AdditionalResults.C.ComputableFunctionAndPredicateRules
