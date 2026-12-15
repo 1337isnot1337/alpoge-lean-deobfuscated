@@ -7,12 +7,13 @@ from pathlib import Path
 import re
 import subprocess
 
+import check_abc
 import check_mordell
 from check_abc import ROOT
 
 RECORDS = ROOT / "data/checked.tsv"
 FIELDS = ("suite", "module", "declarations", "values", "sha256")
-SUITES = ("mordell-arithmetic",)
+SUITES = ("mordell-arithmetic", "weighted-count")
 
 # The comparison replays types and values, including private declarations.
 # Separately check every translated name for dependencies such as sorryAx.
@@ -48,12 +49,26 @@ def groups(suite):
     return by_module
 
 
+def reading_files(mapped):
+    """Include imported local proofs, even when a declaration moved to a helper file."""
+    files = {row["reading_file"] for row in mapped}
+    todo = list(files)
+    while todo:
+        text = (ROOT / todo.pop()).read_text(encoding="utf-8")
+        for module in re.findall(r"^import ([\w.]+)", text, re.M):
+            path = module.replace(".", "/") + ".lean"
+            if path not in files and (ROOT / path).is_file():
+                files.add(path)
+                todo.append(path)
+    return files
+
+
 def fingerprint(source_hash, mapped, note):
     """Changes to the code, mapping, review or pinned dependencies need a fresh replay."""
     digest = sha256()
     for item in [source_hash, note, *("\t".join(row.values()) for row in mapped)]:
         digest.update(item.encode() + b"\0")
-    files = {"lean-toolchain", "lake-manifest.json"} | {row["reading_file"] for row in mapped}
+    files = {"lean-toolchain", "lake-manifest.json"} | reading_files(mapped)
     for path in sorted(files):
         digest.update(path.encode() + b"\0" + sha256((ROOT / path).read_bytes()).digest())
     return digest.hexdigest()
@@ -85,6 +100,8 @@ def check_records(sources, whole_modules):
         if suite not in tables or module not in tables[suite]:
             raise SystemExit(f"No comparison table for {suite} {module}")
         mapped = tables[suite][module]
+        if any(r["reading_file"].startswith("Integration/") for r in mapped):
+            raise SystemExit(f"{module} requires an integration build before promotion")
         expected = record(suite, module, mapped, sources["project-11", module], notes[module])
         if actual != expected:
             raise SystemExit(f"Stale verification for {module}. Review it and replay {suite}.")
@@ -97,12 +114,16 @@ def check_records(sources, whole_modules):
 def replay(suite, directory, write):
     table = groups(suite)
     notes = reviews()
-    if set(table) != set(check_mordell.ARITHMETIC_MODULES):
-        raise SystemExit("The arithmetic source table must cover exactly the replayed modules")
-    imports = sorted({r["reading_file"][:-5].replace("/", ".")
-                      for mapped in table.values() for r in mapped})
-    code = "\n".join("import " + target for target in imports + ["Lean"]) + "\n"
-    code += check_mordell.arithmetic_comparisons(directory)
+    if suite == "mordell-arithmetic":
+        imports = sorted({r["reading_file"][:-5].replace("/", ".")
+                          for mapped in table.values() for r in mapped})
+        code = "\n".join("import " + target for target in imports + ["Lean"]) + "\n"
+        code += check_mordell.arithmetic_comparisons(directory)
+    elif suite == "weighted-count":
+        imports = ["RationalAbc"]
+        code = check_abc.all_weights(directory)
+    else:
+        raise ValueError(suite)
     names = [r["reading_name"] for mapped in table.values() for r in mapped]
     code += AUDIT.replace("NAMES", ",\n    ".join("`" + name for name in names))
     result = [record(suite, m, mapped, sha256(check_mordell.original(directory, m).encode()).hexdigest(), notes[m])

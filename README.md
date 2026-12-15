@@ -6,9 +6,11 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 **All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents
 
-**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 251 whole-file translations · [8 checked translations](VERIFICATION.md) · 243 drafts remaining
+**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 252 whole-file translations · [50 checked translations](VERIFICATION.md) · 202 drafts remaining
 
-The first eight checks cover the [Mordell arithmetic lemmas](VERIFICATION.md#mordell-arithmetic), including private helpers. Each has a Lean build, a comparison with the archive, an axiom audit and a review of the explanation.
+![Checked teaching translations](.github/teaching-progress.svg)
+
+The checks cover [Mordell arithmetic](VERIFICATION.md#mordell-arithmetic) and [rational abc](VERIFICATION.md#rational-abc-and-local-estimates). Each checked module has a Lean build, a comparison with the archive, an axiom audit and a review of the explanation. A checked proof can still depend on an explicit hypothesis.
 
 <!-- edition-coverage -->
 **[Proof library drafts](Edition/)** · 100,481 of 100,481 original paths (100.00%) · 44,128 reading modules · 282,390 proposed names
@@ -22,7 +24,7 @@ Coverage measures byte-for-byte source recovery. It includes the 41 unchanged st
 
 **[Effective Roth](EffectiveRoth.lean#L168-L177)** · The teaching proof derives the published bound from the same two open inputs as rational abc. It [constructs the witnesses](EffectiveRoth.lean#L129-L147) using elimination, applies prime selection at [specific levels](EffectiveRoth.lean#L152-L163) and [bounds the cutoff](EffectiveRoth/ExplicitCutoff.lean#L283). [See the assumptions and source comparisons](EffectiveRoth/README.md) or [replay the checks](CONTRIBUTING.md#report-what-you-checked).
 
-**[Effective Mordell for plane curves](MordellPlaneCurves/README.md)** · The [geometric change of model](MordellPlaneCurves.lean#L108-L120) is proved. The [reduction for both coordinates](MordellPlaneCurves.lean#L125-L127) now has one remaining input, the [arithmetic height bound](MordellPlaneCurves/README.md#why-two-cutoffs-matter). The [arithmetic table](data/mordell-arithmetic.tsv) maps 159 declarations to the original proofs.
+**[Effective Mordell for plane curves](MordellPlaneCurves/README.md)** · The [geometric change of model](MordellPlaneCurves.lean#L111-L123) and [arithmetic reduction](MordellPlaneCurves.lean#L148-L155) now give the [plane-curve theorem](MordellPlaneCurves.lean#L161-L164) assuming one [prime-selection estimate with two cutoffs](MordellPlaneCurves/README.md#why-two-cutoffs-matter). The two additional height corollaries use the same assumption.
 
 ## Rational abc progress
 
@@ -124,7 +126,7 @@ Input 7 uses a [weighted filtration](RationalAbc/Elimination/WeightedFiltration.
 
 The [remaining work](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues/8) includes putting these inputs together to eliminate higher Witt coordinates and extend vanishing from a bounded grid.
 
-Run `python3 scripts/check_abc.py` to build and audit the main results. With [archive parts 10 and 11](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) in one directory, `python3 scripts/check_abc.py ARCHIVE_DIR` also checks the translated statements against project 11. Add [`--all-weights`](CONTRIBUTING.md) to compare the 416 mapped declarations across the weighted-count, certificate, weighted-point, membership and local estimate proofs.
+Run `python3 scripts/check_abc.py` to build and audit the main results. With [archive parts 10 and 11](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) in one directory, `python3 scripts/check_abc.py ARCHIVE_DIR` also checks the translated statements against project 11. Add [`--all-weights`](CONTRIBUTING.md) to compare the 441 mapped declarations across the weighted-count, certificate, weighted-point, membership and local estimate proofs.
 
 ## Where does the exponent come from?
 
@@ -161,8 +163,8 @@ The two helper lemmas and main reduction preserve the proof text after reversing
 
 ## Source indexes
 
-- [Name evidence](data/name-evidence.tsv) records 3,976 comparisons with the public statements or reading drafts. Try `python3 scripts/inventory.py --name w719260` to see the relevant files and lines.
-- [The weighted-count index](data/weighted-count.tsv) maps 416 declarations in 45 project 11 modules to their reading names, files and lines. [Reproduce the comparison in Lean](CONTRIBUTING.md#report-what-you-checked) to check all 416 types and the values of 73 definitions and abbreviations. The [Gaussian regression argument](RationalAbc/LocalEstimate/GaussianRegression.lean) adds the product law for the residual and the joint tail bound. Earlier runs covered [239 declarations in PR #5](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/5), [307 in PR #11](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/11), [326 in PR #14](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/14), [360 in PR #21](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/21), [370 in PR #24](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/24), [397 in PR #28](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/28) and [405 in PR #34](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/34).
+- [Name evidence](data/name-evidence.tsv) records 4,003 comparisons with the public statements or reading drafts. Try `python3 scripts/inventory.py --name w719260` to see the relevant files and lines.
+- [The weighted-count index](data/weighted-count.tsv) maps 441 declarations in 46 project 11 modules to their reading names, files and lines. [Reproduce the comparison in Lean](CONTRIBUTING.md#report-what-you-checked) to check all 441 types and the values of 75 definitions and abbreviations. The [volume and lattice estimates](RationalAbc/LocalEstimate/BoxGrowth.lean) include the small growth bound for Witt degree boxes. The [Gaussian regression argument](RationalAbc/LocalEstimate/GaussianRegression.lean) adds the product law for the residual and the joint tail bound. Earlier runs covered [239 declarations in PR #5](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/5), [307 in PR #11](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/11), [326 in PR #14](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/14), [360 in PR #21](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/21), [370 in PR #24](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/24), [397 in PR #28](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/28) and [405 in PR #34](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/34).
 - [Name correspondences](data/names.tsv) lists 297 equalities written in the original proof files. Use the project and full declaration name for lookup. A local hypothesis and a global definition can share a short name.
 - [Proof entry points](data/targets.tsv) covers 56 files for 41 published statements. Each row counts the modules reachable through imports, including the entry point. Rows overlap.
 - [Rational abc imports](data/rational-abc-imports.tsv) lists 2,511 modules in project 11. A dash means there are no project-local imports. An imported module may contain many declarations unused by this result.

@@ -84,9 +84,9 @@ theorem read_scaled_lengthBounds [Fintype ι] [DecidableEq ι] (p : ℕ) [Fact p
   exact read_lengthBounds p dep N e k y _ h
 
 -- Project 11 · P.M67108 · lines 54–61 · adapted
--- Bundle the data chosen before y in a witness. No choice of witness
--- may depend on y. Keep the archive's parameters and words until the
--- conversion below.
+-- The estimate must hold for every witness and every y. The witness
+-- type depends on p, n, dep and σ. The length function receives the
+-- representatives y separately, after the witness.
 structure WordLengthModel where
   Witness : ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (p : ℕ) [Fact p.Prime] [NeZero p],
     ℕ → (ι → ℕ) → ℝ → Type 1

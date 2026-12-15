@@ -12,6 +12,7 @@ import check_mordell
 import edition
 import routes
 import verification
+import update_progress
 
 
 def check(condition, message):
@@ -229,6 +230,8 @@ def main():
     checked = verification.check_records(hashes, dict(modules))
     marked = {m for m, cell in modules if "[Checked](VERIFICATION.md" in cell}
     check(marked == checked, "PROGRESS.md: checked markers differ from the verification records")
+    check(update_progress.BAR.read_text() == update_progress.bar(len(checked), total),
+          "Refresh the teaching progress bar with python3 scripts/update_progress.py")
     pending = total - len(checked)
     for name, text in [("README.md", readme), ("PROGRESS.md", progress)]:
         check_count(text, "whole-file translations", total, name)

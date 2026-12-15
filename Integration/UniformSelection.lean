@@ -45,7 +45,7 @@ theorem transfer_to_prime_selection : w439130.w564828.w192611 :=
 theorem uniform_selection_of_inputs
     (estimate : AuxiliaryEstimate chosenHeight) (lifts : LiftFamily) :
     UniformBound PrimeSelectionBound (enlargeGrowth growthFunction) :=
-  uniform_selection_of_geometric_rules @estimate
+  uniform_selection_of_geometric_estimates (geometric_length_estimate_of @estimate)
     (geometric_rule_estimate (rule_of_scale_and_sizes choose_scale (realize_sizes_of_lifts @lifts)))
 
 end RationalAbcReading.Original

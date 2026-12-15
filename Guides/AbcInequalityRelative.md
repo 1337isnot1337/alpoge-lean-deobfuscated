@@ -58,7 +58,7 @@ The proof builds polynomial equations through $a$, allowing $s$ of its coordinat
 
 ### How a large height removes one free coordinate
 
-Write $Y_E(k)=D_k+L_k^E\ge1$ (`P.M35784 17`). The internal estimate starts with $s=r$, $L=r+n+2$ and constants $2D_{s,L}$ and $E_{s,L}$ from `P.M83655 242–249`. Suppose this estimate fails. Then `P.M44300 401–414` gives
+Write $Y_E(k)=D_k+L_k^E\ge1$ (`P.M35784 17–18, 52–54`). The internal estimate starts with $s=r$, $L=r+n+2$ and constants $2D_{s,L}$ and $E_{s,L}$ from `P.M83655 242–249`. Suppose this estimate fails. Then `P.M44300 401–414` gives
 
 $$
 h-R-D_F\ge \frac{h}{n+2},\qquad

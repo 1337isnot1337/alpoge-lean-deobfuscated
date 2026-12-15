@@ -5,6 +5,7 @@ import RationalAbc.PrimeSelection
 import RationalAbc.LocalEstimate.Choice
 import RationalAbc.LocalEstimate.Normalization
 import RationalAbc.LocalEstimate.ShiftCost
+import RationalAbc.LocalEstimate.BoxGrowth
 import RationalAbc.LocalEstimate.GaussianRegression
 import RationalAbc.LocalEstimate.ThresholdRegression
 import RationalAbc.LocalEstimate.Division

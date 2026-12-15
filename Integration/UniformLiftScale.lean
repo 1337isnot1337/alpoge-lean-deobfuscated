@@ -1,6 +1,6 @@
 import Integration.LocalEstimateInputs
 import P.M21864
-import P.M89446
+import RationalAbc.LocalEstimate.BoxGrowth
 import P.M19940
 
 /-!
@@ -23,9 +23,9 @@ namespace RationalAbcReading.Original
 open w357961 w357961.w322504 w357961.v747052
 open w357961 renaming w322504 → ValuedSpace
 open w357961.w322504 renaming w553964 → lengthOf
-open w357961.w560388.w779380 renaming w420888 → Grading, w720778 → WeightBox, w088082 → gridDepth,
-  w885466 → exists_box_with_small_growth, w855205 → exists_coefficient_model
-open w357961.w560388.w846893 renaming v174850 → WittMultiIndex, w731930 → multiWeight
+open w357961.w560388.w779380 renaming w420888 → Grading, w720778 → WeightBox,
+  w855205 → exists_coefficient_model
+open w357961.w560388.w846893 renaming w731930 → multiWeight
 -- UniformScaleInput is defined in LocalEstimateInputs (P.M57609, line 15).
 open w357961.w560388.w779380.w420888 renaming w020777 → gridRange_mono, v897839 → Graded,
   v780494 → project
@@ -38,14 +38,14 @@ open w357961.w560388.w779380.w921888.w156643 renaming v451103 → scaledLift_inf
 open w357961.w560388.w779380.w921888.v814805 renaming w454723 → rep_project,
   w575121 → block_le_lift, w380272 → lift_le_range
 
--- Project 11 · P.M75652 · lines 12–20
+-- Project 11 · P.M75652 · lines 12–20 · adapted
 -- Count the box as a set to apply the growth estimate. It always
 -- contains the zero multi-index, even if a side has length zero.
 variable {B : Type} [Fintype B] [DecidableEq B] {p : ℕ} [Fact p.Prime]
 
 private theorem card_weightBox (j s : B → ℕ) : Fintype.card (WeightBox p j s) =
-    {I : WittMultiIndex (gridDepth j) |
-      ∀ β, multiWeight p I β ≤ s β}.ncard :=
+    {I : WeightedCount.Support.WittMultiIndex (LocalEstimate.gridDepth j) |
+      ∀ β, WeightedCount.Support.slotDegree p I β ≤ s β}.ncard :=
   Nat.card_eq_fintype_card.symm.trans (Nat.card_coe_set_eq _)
 
 private theorem card_weightBox_pos (j s : B → ℕ) : 0 < Fintype.card (WeightBox p j s) :=
@@ -66,12 +66,12 @@ private theorem image_project_le_of_graded {K : Type} [Field K] {M : ValuedSpace
   · exact hS i
   · exact (image_zero S).trans_le bot_le
 
--- Project 11 · P.M75652 · lines 34–51
+-- Project 11 · P.M75652 · lines 34–51 · adapted
 -- Take the supremum of the enlarged sides before introducing M and w.
 -- The scaled space represents vectors by their coefficient families.
 theorem uniformLiftScale : UniformScaleInput := by
   intro p _ B _ _ j c η hη
-  obtain ⟨s, growth⟩ := exists_box_with_small_growth p (Fact.out : p.Prime).pos j (fun β => c * p ^ j β) hη
+  obtain ⟨s, growth⟩ := LocalEstimate.exists_box_with_small_growth p (Fact.out : p.Prime).pos j (fun β => c * p ^ j β) hη
   rw [← card_weightBox j s, ← card_weightBox j fun β => s β + c * p ^ j β] at growth
   refine ⟨Finset.univ.sup fun β => s β + c * p ^ j β, fun M w => ?_⟩
   have bound : ∀ β, s β + c * p ^ j β ≤ Finset.univ.sup fun β => s β + c * p ^ j β :=

@@ -7,11 +7,11 @@ import RationalAbc.Weights.Frame
 The first input is the Teichmüller lift of the head variable times
 the e-th power of the vector with head 1. The second input stays fixed.
 
-Use signed weights to read off two exact quantities in each output term.
+In characteristic p, signed weights detect two quantities in each output term.
 The first head exponent becomes the original first slot degree, and
 the second slot keeps its degree. The level weight j pʲ cannot increase.
-At e = 1 a separate factor of two gives the base case for the support
-inequality, which the kernel construction needs only for larger e.
+The support inequality treats e = 1 separately. There the proof
+allows a factor of two in the estimate.
 -/
 
 open MvPolynomial

@@ -65,7 +65,7 @@ private lemma exponent_partition_bounds (v r : ℕ) (hv : 0 < v) (hr : 0 < r) :
 theorem factorization_data : FactorizationData := by
   intro x r hx hr
   classical
-  -- The index lies in Fin r because 1 ≤ k ≤ r.
+  -- On the prime support, 1 ≤ k ≤ r makes the capped index equal to k − 1.
   set S := x.primeFactors with hS
   set v := x.factorization with hv
   set q : ℕ → ℕ := fun p => (v p + r - 1) / r with hq

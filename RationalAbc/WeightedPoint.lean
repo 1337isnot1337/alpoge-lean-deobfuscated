@@ -6,11 +6,11 @@ import RationalAbc.WeightedPoint.Vanishing
 
 Reading edition of Alpöge–Anonymous–Claude, project 11, P.M03901.
 
-A counterexample gives a weighted point and a prime avoiding bc. Prime
-selection forces every polynomial in the second space to vanish at this
-point. The membership hypothesis puts the lift of (Y(X + Y))^(2κ + 1)
-in the space. Its value is a power of bc in characteristic p, so cannot
-vanish. Swapping the summands handles the other ordering.
+Given the certificate and selection hypotheses, a small radical would
+give a weighted point and a prime avoiding bc. Selection forces every
+polynomial in the second space to vanish there. Membership puts the lift
+of (Y(X + Y))^(2κ + 1) in that space. Its value is a nonzero power of bc.
+Swapping the summands handles the other ordering.
 -/
 
 open MvPolynomial
@@ -48,7 +48,7 @@ private theorem contradiction_of_ordered_triple (hPoly : PolynomialBounds) (hPoi
     (hSmallRad : Real.log (naturalRadical (a * b * c)) ≤ (1 - 1 / j) * Real.log c) : False := by
   obtain ⟨z, τ, p, hp, hza, hzb, hτ, hpAvoidsBC, hkp, hVanish⟩ :=
     prime_avoiding_bc hPoly hPoint hj hr hDN hG hk hB hSelect ha hab hCoprime hc hBc hSmallRad
-  -- The terminal polynomial lies in the vanishing submodule at this prime.
+  -- Membership puts the terminal polynomial in the second space. Apply hVanish there.
   have hTerminal := hMember p r m D N κ k τ hC hm hDN hk hkp hτ
   have hZero := hVanish _ hTerminal
   rw [evalWitt_liftForm] at hZero
