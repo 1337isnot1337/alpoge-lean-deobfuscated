@@ -85,6 +85,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/RidoutExamples` | [How does taking no finite places recover the real approximation bound?](Notes/RidoutExamples/README.md) |
 | `Notes/MordellCoordinates` | [How does a height bound give finitely many points?](Notes/MordellCoordinates/README.md) |
 | `Notes/BooleanDiagonals` | [Why does copying one bit give submodularity?](Notes/BooleanDiagonals/README.md) |
+| `Notes/TriangleSlice` | [How does a triangle of edge tests produce a diagonal?](Notes/TriangleSlice/README.md) |
 | `Notes/TorsionOrbit` | [What does full Galois image tell us about a torsion point?](Notes/TorsionOrbit/README.md) |
 | `WorkedExamples` | [Why do the explicit rational abc bounds imply the ordinary inequality for every positive ε?](WorkedExamples/README.md) This one uses the entire rational abc proof. |
 
