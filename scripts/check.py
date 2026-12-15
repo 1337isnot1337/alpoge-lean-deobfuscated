@@ -199,6 +199,8 @@ def main():
     print(f"Checked {len(local_bounds)} local bound pairs")
     grid_lifts = check_local_lifts.grid_lift_pairs(source)
     print(f"Checked {len(grid_lifts)} grid lift pairs")
+    cell_pairs = check_local_lifts.cell_representation_pairs(source)
+    print(f"Checked {len(cell_pairs)} cell representation pairs")
     print(f"Checked {len(projections)} coefficient projection pairs")
     print(f"Checked {len(pairs)} complete-module pairs and {len(elimination)} elimination pairs")
     check_count(readme, f"declarations in {len(check_abc.WEIGHT_MODULES)} project 11 modules",

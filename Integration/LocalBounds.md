@@ -318,3 +318,53 @@ subspace stays graded because each coefficient of a projected vector
 comes from projecting a coefficient onto a set of original labels.
 The common bound on the sides controls both support inclusions and
 the translated blocks.
+
+## Coarsening the grid
+
+[CellRepresentation](CellRepresentation.lean), P.M72799, starts with
+the approximate lift at precision D. Its fine labels are vectors d of
+natural numbers. Group the projections by the coordinatewise quotient
+
+```text
+q(d) = d / pᴰ.
+```
+
+The projection for a coarse label t is the sum over its fiber. A subspace
+stable under each fine projection stays stable under this sum. The key
+identity for shifts is exact, including at the edge of a fiber,
+
+```text
+q(d + pᴰ · s) = q(d) + s.
+```
+
+Thus a homogeneous shift by pᴰ · s on the fine grid becomes a shift by s.
+Rounding loses at most one in a rescaled coordinate, so the neighborhood
+radius increases from two to three. The underlying lift and its length
+bounds are unchanged.
+
+### Two uses of the prime bound
+
+Write m for the number of Witt coordinates. Each nonzero fine block is
+bounded in every rescaled coordinate by R + Δ + 2. The assumption
+m · (R + Δ + 2) < p has two consequences.
+
+1. Fixing a coordinate β gives m ≥ 1. A shift whose β component is at
+   least p^(D + level(β) + 1) can only hit zero blocks. This is the
+   coefficient cutoff for the Witt lift in P.M91836.
+2. The sum of all rescaled coordinates on a nonzero block is less than
+   p. Every shift in the error of the point identity has total rescaled
+   size at least p, so the entire error operator vanishes.
+
+### Leading term and remainder
+
+For each generator, the Witt lift gives a unit shift and a finite sum
+of homogeneous corrections. Testing the dual weight on each singleton
+forces every correction to stay on the original coordinate. Its larger
+level weight forces all the terms to lie strictly higher. The proof
+also checks that the leading terms and corrections commute.
+
+For a translated point, a short shift costs at most two per selected
+coordinate. Together with one unit of rounding and the previous margin
+of three this gives the six in the new threshold. For a singleton the
+same comparison applies to the polynomial with constant coefficient one
+provided by the lift.

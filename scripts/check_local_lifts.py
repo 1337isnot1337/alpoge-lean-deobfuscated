@@ -37,6 +37,21 @@ GRID_LIFTS = (
 )
 
 
+# Polynomial actions and the Witt lifting theorem used by P.M72799, in import order.
+WITT_LIFT_MODULES = (
+    "P.M66337", "P.M67256", "P.M81490", "Q.M94296", "P.M05734", "Q.M32042", "P.M17840",
+    "Q.M18194", "Q.M31110", "Q.M54411", "Q.M97701", "P.M36453", "P.M14500", "P.M62496",
+    "P.M26744", "P.M59446", "P.M59360", "P.M44118", "P.M61187", "P.M28137", "P.M81871",
+    "P.M42112", "P.M19582", "P.M21505", "P.M39986", "P.M30009", "P.M62172", "P.M41683",
+    "P.M99666", "P.M17682", "P.M39887", "P.M02900", "P.M14463", "P.M93783", "P.M89247",
+    "P.M92145", "P.M61223", "P.M23357", "P.M91836",
+)
+
+
+def cell_representation_pairs(source):
+    return checked_pairs(source, "cell-representation.tsv", ["P.M72799"])
+
+
 def grid_lift_pairs(source):
     return checked_pairs(source, "grid-lifts.tsv", [module for module, _ in GRID_LIFTS])
 
@@ -166,7 +181,51 @@ def scale_dependencies(source):
     ]
 
 
-def comparisons(directory, *, grid_lifts=False):
+def witt_lift_sources(source):
+    """Replay the project 11 imports of the lifting theorem before the cell action."""
+    for module in WITT_LIFT_MODULES:
+        if module == "P.M19582":
+            # Only the weight reversal and dimension formula enter the lift.
+            yield source(module, (8, 73), (121, 129), (172, 172))
+        elif module in ("P.M21505", "P.M62172"):
+            # The Finsupp zero for Module.End must come from the ring instance
+            # as it does in the polymorphic definitions of val and w710721.
+            yield "section"
+            yield "attribute [local instance 50] LinearMap.instZero"
+            yield "attribute [local instance 2000] Ring.toSemiring"
+            yield source(module)
+            yield "end"
+        else:
+            yield source(module)
+
+
+def cell_representation(source, directory):
+    pairs = cell_representation_pairs(lambda module: original(directory, module))
+    return [
+        "open scoped NNReal BigOperators\nopen w357961.w560388.w779380 w357961.w560388.w846893",
+        source("P.M31764", (8, 12), (65, 66), (83, 87), (127, 131), (147, 147), (165, 167)),
+        source("P.M59107", (8, 46), close="end w478944\nend w357961.w560388.w779380"),
+        source("P.M18542", (10, 20), close="end v747052\nend w357961"),
+        source("P.M50951", (7, 27), (37, 40), (56, 60), (81, 82), (112, 112)),
+        source("P.M31216", (10, 14), (19, 20), (29, 29), (42, 78), (94, 101), (123, 123), (154, 154)),
+        source("P.M57609", (3, 7), (24, 26), (130, 130)),
+        source("P.M42264"),
+        source("P.M83421"),
+        source("P.M72799"),
+        integration_proof("CellRepresentation") + "\nend",
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
+        """
+run_cmd do
+  let decl := ``RationalAbcReading.Original.constructCellRepresentation
+  let axioms ← Lean.collectAxioms decl
+  unless axioms.all [``propext, ``Classical.choice, ``Quot.sound].contains do
+    throwError "{decl} depends on unexpected axioms {axioms}"
+  Lean.logInfo m!"{decl} uses {axioms}"
+""",
+    ]
+
+
+def comparisons(directory, *, part="bounds"):
     def source(module, *ranges, close=""):
         text = original(directory, module, *ranges)
         if module == "P.M79791":
@@ -181,9 +240,16 @@ def comparisons(directory, *, grid_lifts=False):
         "import Mathlib.Data.Matrix.ColumnRowPartitioned\nimport Mathlib.MeasureTheory.Function.Floor\n"
         "import Mathlib.MeasureTheory.Order.Group.Lattice\n"
         "import RationalAbc\nimport Lean\nnoncomputable section",
-        coordinate_definitions(directory),
-        original(directory, "P.M13756", (16, 16), (18, 20), (334, 334)),
     ]
+    if part == "cells":
+        # This replay supplies P.M36453 in full, including the shared coordinates.
+        parts.insert(0, "import Mathlib.NumberTheory.Padics.RingHoms")
+        parts.extend(witt_lift_sources(source))
+    else:
+        parts.extend([
+            coordinate_definitions(directory),
+            original(directory, "P.M13756", (16, 16), (18, 20), (334, 334)),
+        ])
     for module in LATTICE_MODULES:
         if module == "P.M31575":
             # The two functoriality proofs for subquotients are unrelated to length.
@@ -199,6 +265,11 @@ def comparisons(directory, *, grid_lifts=False):
         source("P.M31764", (8, 40), (59, 59), (63, 82), (85, 85), (89, 90), (93, 95),
                (101, 101), (165, 167)),
         source("P.M29448", (12, 19), (84, 84)),
+    ])
+    if part == "cells":
+        parts.extend(cell_representation(source, directory))
+        return "\n".join(parts)
+    parts.extend([
         source("P.M41727", (11, 35), (104, 104), (172, 172)),
         source("P.M56484", (7, 9), (15, 17), (121, 121)),
         source("P.M62496", (7, 10), (14, 14), (18, 25), (34, 34), (44, 53), (69, 69)),
@@ -227,7 +298,7 @@ def comparisons(directory, *, grid_lifts=False):
         source("P.M59360", (7, 10), (16, 22), (27, 30),
                close="end w357961.w560388.w846893.w458571"),
     ])
-    if grid_lifts:
+    if part == "grid":
         # The two source files P.M73290 and P.M55470 both declare a private w813108.
         # Replay the construction separately so both retain their original names.
         pairs = grid_lift_pairs(lambda module: original(directory, module))
@@ -310,15 +381,18 @@ run_cmd do
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="directory containing Arithmetic parts 10 and 11")
-    parser.add_argument("--part", choices=("all", "bounds", "grid"), default="all",
-                        help="select the local bounds and projections, or the grid lift construction")
+    parts = ("bounds", "grid", "cells")
+    parser.add_argument("--part", choices=("all", *parts), default="all",
+                        help="select bounds and projections, grid lifts or the cell representation")
     args = parser.parse_args()
-    subprocess.run(["lake", "build", "RationalAbc", "Mathlib.Data.Matrix.ColumnRowPartitioned",
-                    "Mathlib.MeasureTheory.Function.Floor", "Mathlib.MeasureTheory.Order.Group.Lattice"],
-                   cwd=ROOT, check=True)
-    for part in ("bounds", "grid"):
+    targets = ["RationalAbc", "Mathlib.Data.Matrix.ColumnRowPartitioned",
+               "Mathlib.MeasureTheory.Function.Floor", "Mathlib.MeasureTheory.Order.Group.Lattice"]
+    if args.part in ("all", "cells"):
+        targets.append("Mathlib.NumberTheory.Padics.RingHoms")
+    subprocess.run(["lake", "build", *targets], cwd=ROOT, check=True)
+    for part in parts:
         if args.part in ("all", part):
-            code = comparisons(args.directory, grid_lifts=part == "grid")
+            code = comparisons(args.directory, part=part)
             subprocess.run(["lake", "env", "lean", "--stdin"], input=code, encoding="utf-8",
                            cwd=ROOT, check=True)
             print(f"Matched the original local estimate proofs ({part}).", flush=True)
