@@ -22,7 +22,7 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] (dep : ι → ℕ)
 
 abbrev coordLevel : WittPolynomials.CoordIndex dep → ℕ := fun β => β.1.2
 variable {dep}
-def four_point_height_bound (dep : ι → ℕ) (T : Finset ι) : Finset (WittPolynomials.CoordIndex dep) :=
+def coordinatesOverSlots (dep : ι → ℕ) (T : Finset ι) : Finset (WittPolynomials.CoordIndex dep) :=
   Finset.univ.filter fun β => β.1.1 ∈ T
 def LayeredIndex (p : ℕ) (dep : ι → ℕ) (N : ℝ) : Type :=
   {a : WittPolynomials.WittMultiIndex dep // WittPolynomials.dualIndexWeight p 1 a < N}
@@ -86,7 +86,7 @@ def partner (t : WittPolynomials.CoordIndex dep → ℕ)
     S.m.N.Sub (LayeredIndex S.p dep S.P.N) :=
   tensorSpan2 (b.map S.h.bas.equivFun.toLinearMap) (S.leadingCoefficientSpace t)
 def translatedThresholdSub (z : ι → ℤ) (T : Finset ι) (θ : ℝ) : S.Ω.Sub Unit :=
-  S.X.M S.P ⊓ S.X.Y (fun β => z β.1.1) (ratIndicator (four_point_height_bound dep T)) 0 ((four_point_height_bound dep T).card * S.P.A - θ) ⊔
+  S.X.M S.P ⊓ S.X.Y (fun β => z β.1.1) (ratIndicator (coordinatesOverSlots dep T)) 0 ((coordinatesOverSlots dep T).card * S.P.A - θ) ⊔
     S.X.CoordPolynomial S.P
 def translatedWeightAnnihilator (z : ι → ℤ) (T : Finset ι) (θ : ℝ) :
     Submodule (PrimeFieldClosure2 S.p) (WittPolynomials.TruncatedDual S.p dep (PrimeFieldClosure2 S.p) S.P.N) :=

@@ -195,7 +195,7 @@ lemma Box.of_auxiliary_sum {S A : Type} [Fintype S] [Fintype A] {e m : ℕ}
     rw [Nat.add_right_comm m]
   have hc' : c + (m + card A + p.cm) * 2 ^ T + Frame2.s ≤ h := by simpa only [BoxBudget.add_eq_mk] using hc
   have h1 := ((H c (by omega)).tensorPow_regroup (BinaryVector T → S' → F)).reindex_endpoints (splitArrayEquiv (BinaryVector T) S S')
-  have h2 := ((hR (c + (m + card A) * 2 ^ T) (by omega)).weighted_sum2
+  have h2 := ((hR (c + (m + card A) * 2 ^ T) (by omega)).weighted_sum_reindex2
     (fun z (a b : BinaryVector T → S → F) (u : BinaryVector T → A → F) => L fun g => Sum.elim (join2 z a b g) (u g))
     (fun z a b u g => r (Sum.elim (join2 z a b g) (u g))) (fun _ _ _ _ => (hn _).2)
     fun _ _ _ => sum_norm_binary_array_le fun _ => (hn _).1).reindex_endpoints (splitArrayEquiv (BinaryVector T) S S')

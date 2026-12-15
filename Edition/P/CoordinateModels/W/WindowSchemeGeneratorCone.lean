@@ -65,7 +65,7 @@ theorem up_symmetric (hγ : isWindowWeight p γ) (hj : j ≤ n) : EquivariantPol
   RowInterpolation.symmetric_up2 hj (S.symmetric2 γ j hγ)
 
 theorem generator_fixed_by_reduced_stabilizer (hγ : isWindowWeight p γ) (hj : j ≤ n) (hE : Uniform2 E) : Invariant2 (reduce2 p j ∘ E) (S.G γ n j E) :=
-  (S.symmetric2 γ j hγ).eqv.fixedByStabilizer_left (RowInterpolation.nondegenerate_reduce hj hE)
+  (S.symmetric2 γ j hγ).eqv.perm_apply_eq_of_fixes_torsion (RowInterpolation.nondegenerate_reduce hj hE)
 
 theorem generator_unit_invariant (hγ : isWindowWeight p γ) (hj : j ≤ n) (β : (ZMod (p ^ n))ˣ) (hE : Uniform2 E) :
     S.G γ n j (fun ω => β * E ω) = S.G γ n j E :=
@@ -74,7 +74,7 @@ theorem generator_unit_invariant (hγ : isWindowWeight p γ) (hj : j ≤ n) (β 
 theorem generator_controlled_by_digit_sum (hγ : isWindowWeight p γ) (hj : j ≤ n) (hE : Uniform2 E) :
     ControlledApprox (prefixPartitionSum W n E) (S.G γ n j E) (weighted_digit_sum_mem D n (fun i => if i < j then γ else 0) E) := by
   have hr := RowInterpolation.nondegenerate_reduce hj hE
-  have h := approx_pull hj hE (S.generator_fixed_by_reduced_stabilizer hγ hj hE) ((weighted_digit_sum_symmetric (D := D) fun _ => hγ.1).eqv.fixedByStabilizer_left hr)
+  have h := approx_pull hj hE (S.generator_fixed_by_reduced_stabilizer hγ hj hE) ((weighted_digit_sum_symmetric (D := D) fun _ => hγ.1).eqv.perm_apply_eq_of_fixes_torsion hr)
     (S.controlled_approx_of_same_point γ j _ hγ hr)
   convert h using 1
   exact (weighted_digit_sum_up hj (fun _ => hγ.1) hE).symm
@@ -192,7 +192,7 @@ private theorem generator_mono_level (hγ : isWindowWeight p γ) (hj : j ≤ j')
 private theorem LowRelation.fixedByStabilizer_left {S : Scheme2 D} (hE : Uniform2 E) {x y : W.M.F} (h : LowRelation S n E x y) : Invariant2 E x := by
   cases h with
   | jets hγ hj => exact (S.generator_fixed_by_reduced_stabilizer hγ hj hE).mono (DigitPartitionGeometry.determined_comp _ _)
-  | combined_hypotheses => exact (complement_digit_sum_symmetric2 n).eqv.fixedByStabilizer_left hE
+  | combined_hypotheses => exact (complement_digit_sum_symmetric2 n).eqv.perm_apply_eq_of_fixes_torsion hE
   | top => exact partitionElement_fixedByStabilizer hE.1
 
 private theorem gram_le_of_lowRelation (hγ : isWindowWeight p γ) (hj : j ≤ n) (hE : Uniform2 E) {x y : W.M.F}
@@ -203,7 +203,7 @@ private theorem gram_le_of_lowRelation (hγ : isWindowWeight p γ) (hj : j ≤ n
   | combined_hypotheses =>
     rw [S.gram_weightedDigitSum_combined_eq_zero hγ hj hE]
     exact gram_nonneg_of_le_self (S.up_symmetric hγ hj) (S.generator_mono_level hγ le_rfl hj) hE
-      (((complement_digit_sum_symmetric2 n).eqv.fixedByStabilizer_left hE).fixed_by_finite_coord_stabilizer hE.1)
+      (((complement_digit_sum_symmetric2 n).eqv.perm_apply_eq_of_fixes_torsion hE).fixed_by_finite_coord_stabilizer hE.1)
   | top => rw [S.gram_weightedDigitSum_partition hγ hj hE, inner_comm, S.gram_partition_generator hγ hj hE]
 
 private theorem gram_le_of_relations (hE : Uniform2 E) {x y x' y' : W.M.F} (hx : LowRelation S n E x y)

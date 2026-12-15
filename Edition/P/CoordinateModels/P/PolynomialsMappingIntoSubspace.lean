@@ -33,9 +33,9 @@ theorem restrict_support_le_of_monomials {K : Type} [Field K] {s : Set (WittPoly
   rw [MvPolynomial.restrictSupport_eq_span]
   exact Submodule.span_le.2 (Set.image_subset_iff.2 h)
 
-theorem rat_indicator_eq_indicator_weight (T : Finset ι) (β : WittPolynomials.CoordIndex dep) : (ratIndicator (four_point_height_bound dep T) β : ℝ) =
+theorem rat_indicator_eq_indicator_weight (T : Finset ι) (β : WittPolynomials.CoordIndex dep) : (ratIndicator (coordinatesOverSlots dep T) β : ℝ) =
     WittPolynomials.indicatorWeight2 T β.1.1 := by
-  by_cases h : β.1.1 ∈ T <;> simp [ratIndicator, four_point_height_bound, WittPolynomials.indicatorWeight2, h]
+  by_cases h : β.1.1 ∈ T <;> simp [ratIndicator, coordinatesOverSlots, WittPolynomials.indicatorWeight2, h]
 
 theorem sum_indicator_mul_eq {B : Type} [Fintype B] [DecidableEq B] (T : Finset B) (f : B → ℝ) :
     ∑ β, (ratIndicator T β : ℝ) * f β = ∑ β ∈ T, f β := by
@@ -140,7 +140,7 @@ theorem graded_map_le_of_low_weight (h : S.GeneralPosition2 t C₀) (z : WittPol
     (S.leadingCoefficientSpace t).mapEnd
         (WittPolynomials.val (dep := WittPolynomials.slotLengths dep) S.m.a.T (WittPolynomials.integerWittPoint S.p (PrimeFieldClosure2
             S.p) z) * J * S.h.ϱ (MvPolynomial.monomial a 1)) ≤
-      S.m.lift (S.X.Y z (ratIndicator (four_point_height_bound dep T)) 0 ((four_point_height_bound dep T).card * S.P.A - θ)) := by
+      S.m.lift (S.X.Y z (ratIndicator (coordinatesOverSlots dep T)) 0 ((coordinatesOverSlots dep T).card * S.P.A - θ)) := by
   rw [Sub.mapEnd_mul, Sub.mapEnd_mul]
   refine (Sub.map_end_mono _ (Sub.map_end_mono _ (S.rho_monomial_map_le_weight_blocks a t))).trans
     ((Sub.map_end_mono _ (S.graded_piece_shift_bound hIndexJ _)).trans (S.m.a.G.endoMap_sub_le_sup fun d hd => S.m.move _ _ d
@@ -148,14 +148,14 @@ theorem graded_map_le_of_low_weight (h : S.GeneralPosition2 t C₀) (z : WittPol
   obtain ⟨d', ⟨s, hs, hd'⟩, w, hw, rfl⟩ := hd
   have hb : ∀ β, (w β : ℝ) / (S.p : ℝ) ^ (S.linearSubstitution + β.1.2) ≤ 2 := fun β => by
     rw [div_le_iff₀ (pow_pos (prime_cast_pos S) _)]; exact_mod_cast hw β
-  have key : ∑ β ∈ four_point_height_bound dep T, (S.P.A - (2 * S.P.Δ + 6) - (s β : ℝ) / (S.p : ℝ) ^ β.1.2) ≤
-      ∑ β ∈ four_point_height_bound dep T, (S.P.A + S.P.Δ - 3 - S.relativeDimensionGain (d' + w) β) :=
+  have key : ∑ β ∈ coordinatesOverSlots dep T, (S.P.A - (2 * S.P.Δ + 6) - (s β : ℝ) / (S.p : ℝ) ^ β.1.2) ≤
+      ∑ β ∈ coordinatesOverSlots dep T, (S.P.A + S.P.Δ - 3 - S.relativeDimensionGain (d' + w) β) :=
     Finset.sum_le_sum fun β _ => by
       have := (relative_gain_bounds_of_mem h hd' β).2; rw [relative_gain_add]; linarith [hb β]
   rw [← hs, weighted_degree_eq_sum] at ha
   simp only [← rat_indicator_eq_indicator_weight, sum_indicator_mul_eq] at ha
   rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib] at key
-  have hc : ((four_point_height_bound dep T).card : ℝ) ≤ Fintype.card (WittPolynomials.CoordIndex dep) := by
+  have hc : ((coordinatesOverSlots dep T).card : ℝ) ≤ Fintype.card (WittPolynomials.CoordIndex dep) := by
     exact_mod_cast Finset.card_le_univ _
   have := S.eight_le_delta
   simp only [Finset.sum_const, nsmul_eq_mul] at key

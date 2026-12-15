@@ -136,7 +136,7 @@ private theorem lift_up_prime_shift_invariant {ϱ : ℝ≥0} {γ} (hx : O.Lift �
 private theorem lift_up_has_gaussian_moments {ϱ : ℝ≥0} {γ} (hx : O.Lift ϱ γ x) (hE : Uniform2 (pair2 E₁ E₂)) :
     HasGaussianMoments (x.up n E₁) ∧ HasGaussianMoments (x.up n E₁ ⊞₂ ϱ • G.up n E₂) := by
   rw [← up_up j.le_succ hj G]
-  exact hx.mix_rows_and_energy_up_gaussian_moments h hG (O.lift_smul_up h hG ϱ) (nondegenerate_pair_reduce hj hj hE)
+  exact hx.has_gaussian_moments_of_nondegenerate h hG (O.lift_smul_up h hG ϱ) (nondegenerate_pair_reduce hj hj hE)
 
 private theorem exists_lift_smul_window_mix_rows_up (hG' : O.Lift 1 (windowWeight η l) G') {α : ℝ≥0} (hα : α ≤ 1) :
     ∃ x, O.Lift 1 (α • windowWeight η l) x ∧ mixRows (G.up n) (G'.up n) α = x.up n := by
@@ -187,8 +187,8 @@ include hq in
 private theorem mix_rows_and_energy_up_gaussian_moments (hE : Uniform2 (pair2 E₁ E₂)) : HasGaussianMoments (mixRows (G.up n) (G'.up n) α E₁) ∧ HasGaussianMoments (q.up n E₁) ∧
     HasGaussianMoments (mixRows (G.up n) (G'.up n) α E₁ ⊞₂ G.up n E₂) ∧ HasGaussianMoments (q.up n E₁ ⊞₂ upperThreshold η l • G.up n E₂) := by
   have hRenamed := nondegenerate_pair_reduce hj hj hE
-  have A := (lift_smul_window_indicator_mix_rows h hG hG' hα).mix_rows_and_energy_up_gaussian_moments h hG (GrowthLiftData.lift_smul_up h hG O 1) hRenamed
-  have B := hq.mix_rows_and_energy_up_gaussian_moments h hG (GrowthLiftData.lift_smul_up h hG O (upperThreshold η l)) hRenamed
+  have A := (lift_smul_window_indicator_mix_rows h hG hG' hα).has_gaussian_moments_of_nondegenerate h hG (GrowthLiftData.lift_smul_up h hG O 1) hRenamed
+  have B := hq.has_gaussian_moments_of_nondegenerate h hG (GrowthLiftData.lift_smul_up h hG O (upperThreshold η l)) hRenamed
   simp only [one_smul] at A
   rw [mix_rows_up_eq_up_succ_mix h hG hj, ← up_up (Nat.le_succ j) hj G]
   exact ⟨A.1, B.1, A.2, B.2⟩

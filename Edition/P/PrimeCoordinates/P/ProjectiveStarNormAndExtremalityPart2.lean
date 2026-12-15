@@ -234,7 +234,7 @@ theorem S_smul_p (X : EquivariantFiltrationPair a) : ((p : ℝ≥0) • X).S = p
 omit [IsAlgClosed K] hM in
 theorem scaled_coordinate_dist_sq (h : Compatible3 X L) : importedHeightGapProof X L ^ 2 =
     ((p + 1) ^ 2 * norm2 (X.f 0) ^ 2 - 4 * (p + 1) * pairing4 X L + 4 * norm2 (L.f 0) ^ 2) / 2 := by
-  rw [importedHeightGapProof, dist_sq_eq_norm_sq_sub_inner, normOf_smul, normOf_smul, inner_smul_smul, mul_pow, mul_pow, coordinate_norm_sq_of_orthogonal, coordinate_norm_sq_of_orthogonal,
+  rw [importedHeightGapProof, dist_sq_eq_norm_sq_sub_inner, normOf_smul, normOf_smul, inner_smul_smul, mul_pow, mul_pow, norm_coordinate_sq_eq_half, norm_coordinate_sq_eq_half,
     h.gram_coordinate_same]
   push_cast
   ring
@@ -375,7 +375,7 @@ theorem IsExtremal.coordinateSubmodule (h : IsCompatibleSum X Y Z) (h0 : pairing
 theorem extremal_of_vectorStarNorm_sq_ge (h : (p ^ 2 + 1) * norm2 (X.f 0) ^ 2 ≤ X.doubleLowerThreshold) : X.IsExtremal := by
   refine extremal_of_le_S_sq hM ?_
   rw [vectorStarNorm_sq_eq hM] at h
-  rw [coordinate_norm_sq_of_orthogonal]
+  rw [norm_coordinate_sq_eq_half]
   nlinarith
 
 theorem IsExtremalWitness.of_affine_compatible {d : EquivariantDimensionMap a b} {P : EquivariantFiltrationPair a} {X' P' : EquivariantFiltrationPair b} (h : IsExtremalWitness X P) (hX :

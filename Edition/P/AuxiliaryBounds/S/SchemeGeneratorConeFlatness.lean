@@ -71,7 +71,7 @@ theorem equivariant_polar_family_level (hγ : SupportedWeight p γ) (hj : j ≤ 
   FiniteBound.equivariant_polar_family_up hj (S.symmetric2 γ j hγ)
 
 theorem level_fixed_by_reduction (hγ : SupportedWeight p γ) (hj : j ≤ n) (hE : Uniform2 E) : Invariant2 (reduce2 p j ∘ E) (S.G γ n j E) :=
-  (S.symmetric2 γ j hγ).eqv.fixed_by_stabilizer_left (FiniteBound.nondegenerate_reduce_of_le hj hE)
+  (S.symmetric2 γ j hγ).eqv.perm_apply_eq_of_fixes_torsion (FiniteBound.nondegenerate_reduce_of_le hj hE)
 
 theorem level_unit_mul (hγ : SupportedWeight p γ) (hj : j ≤ n) (β : (ZMod (p ^ n))ˣ) (hE : Uniform2 E) :
     S.G γ n j (fun ω => β * E ω) = S.G γ n j E :=
@@ -80,7 +80,7 @@ theorem level_unit_mul (hγ : SupportedWeight p γ) (hj : j ≤ n) (β : (ZMod (
 theorem controlled_approx_level_low_digit_sum (hγ : SupportedWeight p γ) (hj : j ≤ n) (hE : Uniform2 E) :
     ControlledApprox (prefixPartitionSum W n E) (S.G γ n j E) (digitWeightedSum D n (fun i => if i < j then γ else 0) E) := by
   have hr := FiniteBound.nondegenerate_reduce_of_le hj hE
-  have h := approx_pull hj hE (S.level_fixed_by_reduction hγ hj hE) ((equivariant_polar_weighted_digit_sum (D := D) fun _ => hγ.1).eqv.fixed_by_stabilizer_left hr)
+  have h := approx_pull hj hE (S.level_fixed_by_reduction hγ hj hE) ((equivariant_polar_weighted_digit_sum (D := D) fun _ => hγ.1).eqv.perm_apply_eq_of_fixes_torsion hr)
     (S.controlled_approx_of_same_point γ j _ hγ hr)
   convert h using 1
   exact (weighted_digit_sum_up_eq_zero_extend hj (fun _ => hγ.1) hE).symm
@@ -198,7 +198,7 @@ private theorem level_mono_index (hγ : SupportedWeight p γ) (hj : j ≤ j') (h
 private theorem GeneratorRelation.fixed_by_stabilizer_left {S : Scheme2 D} (hE : Uniform2 E) {x y : W.M.F} (h : GeneratorRelation S n E x y) : Invariant2 E x := by
   cases h with
   | jets hγ hj => exact (S.level_fixed_by_reduction hγ hj hE).mono (DigitPartitionGeometry.determined_comp _ _)
-  | combined_hypotheses => exact (equivariant_polar_family_complement n).eqv.fixed_by_stabilizer_left hE
+  | combined_hypotheses => exact (equivariant_polar_family_complement n).eqv.perm_apply_eq_of_fixes_torsion hE
   | top => exact partitionElement_fixedByStabilizer hE.1
 
 private theorem gram_low_le_gram_level_of_generator (hγ : SupportedWeight p γ) (hj : j ≤ n) (hE : Uniform2 E) {x y : W.M.F}
@@ -209,7 +209,7 @@ private theorem gram_low_le_gram_level_of_generator (hγ : SupportedWeight p γ)
   | combined_hypotheses =>
     rw [S.gram_low_digit_sum_complement_eq_zero hγ hj hE]
     exact gram_nonneg_of_le_self (S.equivariant_polar_family_level hγ hj) (S.level_mono_index hγ le_rfl hj) hE
-      (((equivariant_polar_family_complement n).eqv.fixed_by_stabilizer_left hE).fixed_by_finite_coord_stabilizer hE.1)
+      (((equivariant_polar_family_complement n).eqv.perm_apply_eq_of_fixes_torsion hE).fixed_by_finite_coord_stabilizer hE.1)
   | top => rw [S.gram_low_digit_sum_partition_element hγ hj hE, inner_comm, S.gram_partition_element_level hγ hj hE]
 
 private theorem gram_le_of_generator_relations (hE : Uniform2 E) {x y x' y' : W.M.F} (hx : GeneratorRelation S n E x y)

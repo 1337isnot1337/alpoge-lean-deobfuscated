@@ -38,14 +38,14 @@ theorem actOn_zero (g : ProjectiveVarieties2) : ∃ C, ∀ᶠ i in (R.U : Filter
 def renameCone (g : ProjectiveVarieties2) : S.ambientCone → S.ambientCone :=
   (MetricUltralimit.exists_hom_of_kernel_preserving (fun i y => g i • y) 1 (S.lipschitz_renaming g) (S.actOn_zero g)).choose
 theorem lipschitz_truncate (a : ℝ≥0) (i : ℕ) :
-    LipschitzWith 1 fun y : S.A.M.F => (y.shift6 (a * S.lam i)).center2 := by
+    LipschitzWith 1 fun y : S.A.M.F => (y.truncate2 (a * S.lam i)).center2 := by
   exact .of_dist_le_mul fun x y =>
     (Filtration2.dist_truncation_le (mass_eq_one S.A) _ _).trans ((Filtration2.lipschitz_truncate (a * S.lam i)).dist_le_mul x y)
 theorem centered_truncate_zero_bounded (a : ℝ≥0) : ∃ C, ∀ᶠ i in (R.U : Filter ℕ),
-    |1 / (S.lam i : ℝ)| * dist (((0 : S.A.M.F).shift6 (a * S.lam i)).center2) 0 ≤ C := by
+    |1 / (S.lam i : ℝ)| * dist (((0 : S.A.M.F).truncate2 (a * S.lam i)).center2) 0 ≤ C := by
   exact ⟨0, .of_forall fun i => by rw [FiltrationApproximation.centered_truncate_zero_bounded, Filtration2.truncation_zero, dist_self, mul_zero]⟩
 def truncateCone (a : ℝ≥0) : S.ambientCone → S.ambientCone :=
-  (MetricUltralimit.exists_hom_of_kernel_preserving (fun i y => (y.shift6 (a * S.lam i)).center2) 1 (S.lipschitz_truncate a) (S.centered_truncate_zero_bounded a)).choose
+  (MetricUltralimit.exists_hom_of_kernel_preserving (fun i y => (y.truncate2 (a * S.lam i)).center2) 1 (S.lipschitz_truncate a) (S.centered_truncate_zero_bounded a)).choose
 
 private abbrev ScaledSequenceSpace := BoundedUltralimitFamily R.U (fun _ => S.A.M.F) (fun _ => 0) fun i => 1 / (S.lam i : ℝ)
 
@@ -56,21 +56,21 @@ private def ScaledSequenceSpace.map {S : FinitePlace2 R} (f : ℕ → S.A.M.F �
   ⟨fun i => f i (p.val i), p.bdd.imp fun _ h => h.mono fun i hi => le_trans
     (mul_le_mul_of_nonneg_left (by simpa [zero] using (distBound2 i).dist_le_mul (p.val i) 0)
       (abs_nonneg _)) hi⟩
-private def ScaledSequenceSpace.smul2 {S : FinitePlace2 R} (g : ProjectiveVarieties2) : S.ScaledSequenceSpace → S.ScaledSequenceSpace :=
+private def ScaledSequenceSpace.modularAction {S : FinitePlace2 R} (g : ProjectiveVarieties2) : S.ScaledSequenceSpace → S.ScaledSequenceSpace :=
   ScaledSequenceSpace.map (fun i y => g i • y) (S.lipschitz_renaming g) fun i => S.A.toEquivariantModel.actOn_zero (g i)
-private def ScaledSequenceSpace.shift6 {S : FinitePlace2 R} (a : ℝ≥0) : S.ScaledSequenceSpace → S.ScaledSequenceSpace :=
-  ScaledSequenceSpace.map (fun i y => (y.shift6 (a * S.lam i)).center2) (S.lipschitz_truncate a) fun i => by
+private def ScaledSequenceSpace.truncate2 {S : FinitePlace2 R} (a : ℝ≥0) : S.ScaledSequenceSpace → S.ScaledSequenceSpace :=
+  ScaledSequenceSpace.map (fun i y => (y.truncate2 (a * S.lam i)).center2) (S.lipschitz_truncate a) fun i => by
     rw [FiltrationApproximation.centered_truncate_zero_bounded, Filtration2.truncation_zero]
 
-private theorem renameCone_mk (g : ProjectiveVarieties2) (p : S.ScaledSequenceSpace) : S.renameCone g (MetricUltralimit.mk p) = MetricUltralimit.mk (p.smul2 g) := by
+private theorem renameCone_mk (g : ProjectiveVarieties2) (p : S.ScaledSequenceSpace) : S.renameCone g (MetricUltralimit.mk p) = MetricUltralimit.mk (p.modularAction g) := by
   exact (MetricUltralimit.exists_hom_of_kernel_preserving _ 1 (S.lipschitz_renaming g) (S.actOn_zero g)).choose_spec.2 p _ fun _ => rfl
-private theorem truncateCone_mk (a : ℝ≥0) (p : S.ScaledSequenceSpace) : S.truncateCone a (MetricUltralimit.mk p) = MetricUltralimit.mk (p.shift6 a) := by
+private theorem truncateCone_mk (a : ℝ≥0) (p : S.ScaledSequenceSpace) : S.truncateCone a (MetricUltralimit.mk p) = MetricUltralimit.mk (p.truncate2 a) := by
   exact (MetricUltralimit.exists_hom_of_kernel_preserving _ 1 (S.lipschitz_truncate a) (S.centered_truncate_zero_bounded a)).choose_spec.2 p _ fun _ => rfl
 variable {S} {x z : S.ambientCone} {y y' : ℕ → S.A.M.F}
-private theorem ScaledSequenceSpace.tendsto_dist_div_lam2 (p q : S.ScaledSequenceSpace) :
+private theorem ScaledSequenceSpace.tendsto_dist_ultraproduct (p q : S.ScaledSequenceSpace) :
     Tendsto (fun i => dist (p.val i) (q.val i) / S.lam i)
     (R.U : Filter ℕ) (𝓝 (dist (MetricUltralimit.mk p) (MetricUltralimit.mk q))) := by
-  exact (MetricUltralimit.tendsto_dist_div_lam2 p q).congr fun i => abs_inv_lambda_mul S i _
+  exact (MetricUltralimit.tendsto_dist_ultraproduct p q).congr fun i => abs_inv_lambda_mul S i _
 private theorem ScaledSequenceSpace.rep (p : S.ScaledSequenceSpace) (h : S.IsAdmissibleExtension y)
     (e : Tendsto (fun i => dist (p.val i) (y i) / S.lam i) (R.U : Filter ℕ) (𝓝 0)) :
     S.DegreeCompatible y (MetricUltralimit.mk p) := by
@@ -101,11 +101,11 @@ private theorem IsAdmissibleExtension.height_isBigO_of_le_mul (h : S.IsAdmissibl
     (fun i => S.d.D (y' i)) =O[(R.U : Filter ℕ)] fun i => (S.lam i : ℝ) ^ 2 * R.J i := by
   exact (IsBigO.of_norm_le fun i => by
     rw [Real.norm_of_nonneg (S.d.D_nonneg (fin i))]; exact le i).trans (h.height.const_mul_left t)
-theorem DegreeCompatible.tendsto_dist_div_lam2 (h : S.DegreeCompatible y x) (h' : S.DegreeCompatible y' z) :
+theorem DegreeCompatible.tendsto_dist_ultraproduct (h : S.DegreeCompatible y x) (h' : S.DegreeCompatible y' z) :
     Tendsto (fun i => dist (y i) (y' i) / S.lam i) (R.U : Filter ℕ) (𝓝 (dist x z)) := by
   obtain ⟨-, hy, rfl⟩ := h
   obtain ⟨-, hy', rfl⟩ := h'
-  exact ScaledSequenceSpace.tendsto_dist_div_lam2 ⟨y, hy⟩ ⟨y', hy'⟩
+  exact ScaledSequenceSpace.tendsto_dist_ultraproduct ⟨y, hy⟩ ⟨y', hy'⟩
 theorem DegreeCompatible.tendsto_scaled_inner (h : S.DegreeCompatible y x) (h' : S.DegreeCompatible y' z) :
     Tendsto (fun i => MetricCone.pairing2 (y i) (y' i) / (S.lam i : ℝ) ^ 2) (R.U : Filter ℕ)
       (𝓝 (MetricCone.pairing2 x z)) := by
@@ -213,25 +213,25 @@ theorem DegreeCompatible.smul (h : S.DegreeCompatible y x) (t : ℝ≥0) : ∃ y
     IsAdmissibleExtension.height_isBigO_of_le_mul ha fin le⟩
   refine ⟨y', ?_, IsAdmissibleExtension.height_le_mul_of_le ha adm le, controlled_approx_of_same_point, component2⟩
   exact ScaledSequenceSpace.rep (MetricUltralimit.smulRepresentative t ⟨y, hy⟩) adm e
-theorem DegreeCompatible.smul2 (h : S.DegreeCompatible y x) (g : ProjectiveVarieties2) :
+theorem DegreeCompatible.modularAction (h : S.DegreeCompatible y x) (g : ProjectiveVarieties2) :
     S.DegreeCompatible (fun i => g i • y i) (S.renameCone g x) ∧ S.ht (fun i => g i • y i) = S.ht y := by
   obtain ⟨ha, hy, rfl⟩ := h
   obtain ⟨ρ, hρ, hRange24⟩ := ha.range
   have hD i : S.d.D (g i • y i) = S.d.D (y i) := S.d.D_modularAction (g i) (ha.fin i)
   have adm : S.IsAdmissibleExtension (fun i => g i • y i) :=
-    ⟨fun i => (ha.fin i).smul2 (g i), ⟨ρ, fun i => isIntegerStep_modularAction (hρ i) (g i), hRange24⟩,
+    ⟨fun i => (ha.fin i).modularAction (g i), ⟨ρ, fun i => isIntegerStep_modularAction (hρ i) (g i), hRange24⟩,
       ha.mean.congr_left fun i => (S.A.toEquivariantModel.degree_actOn (g i) (y i)).symm,
       ha.height.congr_left fun i => (hD i).symm⟩
   exact ⟨⟨adm, _, S.renameCone_mk g ⟨y, hy⟩⟩, by simp only [FinitePlace2.ht, hD]⟩
-theorem DegreeCompatible.shift6 (h : S.DegreeCompatible y x) (a : ℝ≥0) : ∃ y', S.DegreeCompatible y' (S.truncateCone a x) ∧ S.ht y' ≤ S.ht y ∧
-    (∀ i, dist (y' i) (((y i).shift6 (a * S.lam i)).center2) ≤ 3) ∧
+theorem DegreeCompatible.truncate2 (h : S.DegreeCompatible y x) (a : ℝ≥0) : ∃ y', S.DegreeCompatible y' (S.truncateCone a x) ∧ S.ht y' ≤ S.ht y ∧
+    (∀ i, dist (y' i) (((y i).truncate2 (a * S.lam i)).center2) ≤ 3) ∧
     ∀ i, LocalModels.IsIntegerStep (y' i) ⌈((2 * a : ℝ≥0) : ℝ) * S.lam i⌉₊ := by
   obtain ⟨ha, hy, rfl⟩ := h
   obtain ⟨ρ, hρ, -⟩ := ha.range
   choose y' fin le controlled_approx_of_same_point component2 using fun i => exists_truncate_rep_stepsIn S.d (ha.fin i) (hρ i) (a * S.lam i)
   have hCeilBound i : LocalModels.IsIntegerStep (y' i) ⌈((2 * a : ℝ≥0) : ℝ) * S.lam i⌉₊ := by
     convert component2 i using 2; push_cast; ring
-  have e := tendsto_dist_div_lam_zero_of_bounded (y := fun i => ((y i).shift6 (a * S.lam i)).center2) (c := 2)
+  have e := tendsto_dist_div_lam_zero_of_bounded (y := fun i => ((y i).truncate2 (a * S.lam i)).center2) (c := 2)
     (.of_forall fun i => (dist_comm _ _).trans_le (controlled_approx_of_same_point i))
   have hDLe i : S.d.D (y' i) ≤ 1 * S.d.D (y i) := by rw [one_mul]; exact le i
   have adm : S.IsAdmissibleExtension y' := ⟨fin, ⟨_, hCeilBound, ceil_mul_lam_isBigO_root (2 * a)⟩, firstMoment_small_of_dist_small (by
@@ -239,7 +239,7 @@ theorem DegreeCompatible.shift6 (h : S.DegreeCompatible y x) (a : ℝ≥0) : ∃
     IsAdmissibleExtension.height_isBigO_of_le_mul ha fin hDLe⟩
   refine ⟨y', ?_, by simpa using IsAdmissibleExtension.height_le_mul_of_le ha adm hDLe, fun i => (controlled_approx_of_same_point i).trans (by norm_num), hCeilBound⟩
   rw [S.truncateCone_mk]
-  exact ScaledSequenceSpace.rep (ScaledSequenceSpace.shift6 a ⟨y, hy⟩) adm e
+  exact ScaledSequenceSpace.rep (ScaledSequenceSpace.truncate2 a ⟨y, hy⟩) adm e
 theorem boundedStepSet.pairModel_property {a} (h : x ∈ S.boundedStepSet a) : x ∈ S.ShiftChainCondition := by
   exact ⟨h.imp fun _ hy => hy.1, subset_closure (Set.mem_iUnion.2 ⟨a, h⟩)⟩
 theorem boundedStepSet.mono {a a'} (h : x ∈ S.boundedStepSet a) (ha : a ≤ a') : x ∈ S.boundedStepSet a' := by
@@ -251,7 +251,7 @@ theorem boundedStepSet.smul {a} (h : x ∈ S.boundedStepSet a) (t : ℝ≥0) : t
   obtain ⟨y₁, h₁, -, -, hyOneSpec⟩ := DegreeCompatible.smul hy t
   obtain ⟨ρ₁, hRhoSpec2, -⟩ := h₁.1.range
   set n : ℕ → ℕ := fun i => ⌈((t * a : ℝ≥0) : ℝ) * S.lam i⌉₊
-  have e := tendsto_dist_div_lam_zero_of_bounded (y' := fun i => (y₁ i).shift6 (n i)) (c := t + 2) (by
+  have e := tendsto_dist_div_lam_zero_of_bounded (y' := fun i => (y₁ i).truncate2 (n i)) (c := t + 2) (by
     filter_upwards [hl] with i hi
     set c := ⌈(a : ℝ) * S.lam i⌉₊
     have := dist_truncate_le_abs_sub (mass_eq_one S.A) (y₁ i) (⌈(t : ℝ) * c⌉₊ + 1 : ℕ) (n i)
@@ -263,7 +263,7 @@ theorem boundedStepSet.smul {a} (h : x ∈ S.boundedStepSet a) (t : ℝ≥0) : t
     push_cast at this c₃ c₄
     refine this.trans (abs_le.2 ⟨?_, ?_⟩) <;> nlinarith [Nat.le_ceil ((t : ℝ) * c), t.coe_nonneg,
       Nat.ceil_lt_add_one (by positivity : (0 : ℝ) ≤ t * c)])
-  have hFin i : S.A.isFiniteBasic ((y₁ i).shift6 (n i)) := (h₁.1.fin i).shift6 _
+  have hFin i : S.A.isFiniteBasic ((y₁ i).truncate2 (n i)) := (h₁.1.fin i).truncate2 _
   exact ⟨_, DegreeCompatible.of_uniform_approx h₁ ⟨hFin, ⟨n, fun i => integer_step_truncate_nat (hRhoSpec2 i) _, ceil_mul_lam_isBigO_root (t * a)⟩,
     firstMoment_small_of_dist_small h₁.1.mean e, IsAdmissibleExtension.height_isBigO_of_le_mul h₁.1 hFin (t := 1) fun i => by
       rw [one_mul]; exact S.d.D_truncate_le (h₁.1.fin i) _⟩ e, .of_forall fun i => integer_step_truncate_nat (hRhoSpec2 i) _⟩
@@ -278,15 +278,15 @@ private theorem boundedStepSet.box {a a'} (h : x ∈ S.boundedStepSet a) (h' : z
   push_cast at this ⊢
   linarith [Nat.ceil_lt_add_one (by positivity : (0 : ℝ) ≤ a * S.lam i),
     Nat.ceil_lt_add_one (by positivity : (0 : ℝ) ≤ a' * S.lam i)]
-private theorem boundedStepSet.smul2 {a} (h : x ∈ S.boundedStepSet a) (g : ProjectiveVarieties2) : S.renameCone g x ∈ S.boundedStepSet a := by
+private theorem boundedStepSet.modularAction {a} (h : x ∈ S.boundedStepSet a) (g : ProjectiveVarieties2) : S.renameCone g x ∈ S.boundedStepSet a := by
   obtain ⟨y, hy, hl⟩ := h
-  exact ⟨_, (DegreeCompatible.smul2 hy g).1, hl.mono fun i hi => isIntegerStep_modularAction hi (g i)⟩
+  exact ⟨_, (DegreeCompatible.modularAction hy g).1, hl.mono fun i hi => isIntegerStep_modularAction hi (g i)⟩
 private theorem DegreeCompatible.truncate_mem_boundedStepSet (h : S.DegreeCompatible y x) (a : ℝ≥0) : S.truncateCone a x ∈ S.boundedStepSet (2 * a) := by
-  obtain ⟨y', hy', -, -, component2⟩ := DegreeCompatible.shift6 h a
+  obtain ⟨y', hy', -, -, component2⟩ := DegreeCompatible.truncate2 h a
   exact ⟨y', hy', .of_forall component2⟩
 theorem DegreeCompatible.pairModel_property (h : S.DegreeCompatible y x)
     (ht : ∀ ε > 0, ∃ a : ℝ≥0, ∀ᶠ i in (R.U : Filter ℕ),
-      dist (y i) ((y i).shift6 (a * S.lam i)) ≤ ε * S.lam i) :
+      dist (y i) ((y i).truncate2 (a * S.lam i)) ≤ ε * S.lam i) :
     x ∈ S.ShiftChainCondition := by
   have hn := (DegreeCompatible.tendsto_scaled_norm h).2.2
   refine ⟨⟨y, h⟩, Metric.mem_closure_iff.2 fun ε hε => ?_⟩
@@ -294,13 +294,13 @@ theorem DegreeCompatible.pairModel_property (h : S.DegreeCompatible y x)
   refine ⟨S.truncateCone a x, Set.mem_iUnion.2 ⟨2 * a, DegreeCompatible.truncate_mem_boundedStepSet h a⟩, ?_⟩
   obtain ⟨-, hy, rfl⟩ := h
   rw [S.truncateCone_mk]
-  refine (le_of_tendsto_of_tendsto (ScaledSequenceSpace.tendsto_dist_div_lam2 _ _) (hn.add_const (ε / 4)) ?_).trans_lt
+  refine (le_of_tendsto_of_tendsto (ScaledSequenceSpace.tendsto_dist_ultraproduct _ _) (hn.add_const (ε / 4)) ?_).trans_lt
     (by linarith)
   filter_upwards [ha, (FiltrationApproximation.tendsto_lambda_atTop S).eventually_gt_atTop 0] with i hi hl
-  show dist (y i) ((y i).shift6 (a * S.lam i)).center2 / S.lam i ≤ _
+  show dist (y i) ((y i).truncate2 (a * S.lam i)).center2 / S.lam i ≤ _
   rw [div_add' _ _ _ hl.ne', div_le_div_iff_of_pos_right hl]
-  linarith [dist_triangle (y i) (y i).center2 ((y i).shift6 (a * S.lam i)).center2,
-    Filtration2.dist_truncation_le (mass_eq_one S.A) (y i) ((y i).shift6 (a * S.lam i))]
+  linarith [dist_triangle (y i) (y i).center2 ((y i).truncate2 (a * S.lam i)).center2,
+    Filtration2.dist_truncation_le (mass_eq_one S.A) (y i) ((y i).truncate2 (a * S.lam i))]
 private theorem mapsTo_cone_of_continuous {f : S.ambientCone → S.ambientCone} (hf : Continuous f)
     (rep : ∀ y x, S.DegreeCompatible y x → ∃ y', S.DegreeCompatible y' (f x))
     (bdd : ∀ a, ∀ x ∈ S.boundedStepSet a, ∃ a', f x ∈ S.boundedStepSet a') : ∀ x ∈ S.ShiftChainCondition, f x ∈ S.ShiftChainCondition := by
@@ -326,8 +326,8 @@ theorem box_mem_cone : ∀ x ∈ S.ShiftChainCondition, ∀ z ∈ S.ShiftChainCo
   obtain ⟨c', hc'⟩ := Set.mem_iUnion.1 hb
   exact Set.mem_iUnion.2 ⟨_, boundedStepSet.box hc hc'⟩
 theorem rename_mem_cone (g : ProjectiveVarieties2) : ∀ x ∈ S.ShiftChainCondition, S.renameCone g x ∈ S.ShiftChainCondition := by
-  exact mapsTo_cone_of_continuous (S.lipschitz_renameCone g).continuous (fun _ _ h => ⟨_, (DegreeCompatible.smul2 h g).1⟩)
-    fun a _ h => ⟨a, boundedStepSet.smul2 h g⟩
+  exact mapsTo_cone_of_continuous (S.lipschitz_renameCone g).continuous (fun _ _ h => ⟨_, (DegreeCompatible.modularAction h g).1⟩)
+    fun a _ h => ⟨a, boundedStepSet.modularAction h g⟩
 theorem truncate_mem_boundedStepSet (a : ℝ≥0) : ∀ x ∈ S.ShiftChainCondition, S.truncateCone a x ∈ S.boundedStepSet (2 * a) := by
   rintro x ⟨⟨y, hy⟩, -⟩
   exact DegreeCompatible.truncate_mem_boundedStepSet hy a
@@ -343,7 +343,7 @@ theorem renameCone_box (g : ProjectiveVarieties2) (x z : S.ambientCone) : S.rena
   obtain ⟨p, rfl⟩ := MetricUltralimit.mk_surjective2 x
   obtain ⟨q, rfl⟩ := MetricUltralimit.mk_surjective2 z
   obtain ⟨w, hw, e⟩ := MetricUltralimit.exists_box_representative p q
-  obtain ⟨w', hw', e'⟩ := MetricUltralimit.exists_box_representative (ScaledSequenceSpace.smul2 g p) (ScaledSequenceSpace.smul2 g q)
+  obtain ⟨w', hw', e'⟩ := MetricUltralimit.exists_box_representative (ScaledSequenceSpace.modularAction g p) (ScaledSequenceSpace.modularAction g q)
   rw [e, S.renameCone_mk, S.renameCone_mk, S.renameCone_mk, e']
   exact MetricUltralimit.mk_eq_of_eventually_eq (.of_forall fun i => (congrArg _ (hw i)).trans
     ((S.A.toEquivariantModel.actOn_add _ _ _).trans (hw' i).symm))
@@ -355,7 +355,7 @@ theorem gram_renameCone (g : ProjectiveVarieties2) (x z : S.ambientCone) : Metri
   obtain ⟨p, rfl⟩ := MetricUltralimit.mk_surjective2 x
   obtain ⟨q, rfl⟩ := MetricUltralimit.mk_surjective2 z
   rw [S.renameCone_mk, S.renameCone_mk]
-  exact tendsto_nhds_unique (MetricUltralimit.tendsto_scaled_inner (ScaledSequenceSpace.smul2 g p) (ScaledSequenceSpace.smul2 g q)) ((MetricUltralimit.tendsto_scaled_inner p q).congr
+  exact tendsto_nhds_unique (MetricUltralimit.tendsto_scaled_inner (ScaledSequenceSpace.modularAction g p) (ScaledSequenceSpace.modularAction g q)) ((MetricUltralimit.tendsto_scaled_inner p q).congr
     fun i => congrArg _ (EquivariantModel.inner_actOn _ (g i) (p.val i) (q.val i)).symm)
 end FinitePlace2
 

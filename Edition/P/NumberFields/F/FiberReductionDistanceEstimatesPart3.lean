@@ -76,7 +76,7 @@ private theorem adapted_smul_and_generic_fiber_eq {K : Type} [Field K] [Infinite
     exact (mul_eq_zero.1 this).resolve_left hc
   refine ⟨off, ?_⟩
   rw [← D.supportFiltration_eval_of_adapted off, ← D.supportFiltration_eval_of_adapted hp]
-  exact Filtration2.ext (funext fun a => (D.generatedFamily (D.stepIndex a)).adapted_smul_and_generic_fiber_eq p hc)
+  exact Filtration2.ext (funext fun a => (D.generatedFamily (D.stepIndex a)).eval_smul_of_ne_zero p hc)
 
 end FiberReductionEstimates
 open FiberReductionEstimates

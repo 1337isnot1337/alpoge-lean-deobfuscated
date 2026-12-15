@@ -56,15 +56,15 @@ theorem weighted_partner_le_slice {t C₀} (h : S.GeneralPosition2 t C₀) (ω :
   exact S.partner_map_le_slice h (S.weight_constraint_bounds ω γ).1 (WeightedRegionComparison.high_weight_le_maps_into h ω γ)
 theorem shift_dim_gain_le_measure (z : ι → ℤ) (T : Finset ι) (θ : ℝ) :
     size2 (S.translatedThresholdSub z T θ) - size2 (S.X.CoordPolynomial S.P) ≤ (coordinateFamily (coordLevel dep) S.κ).real
-      (S.P.secondCoordSlice (weightedSimplex (fun β => ratIndicator (four_point_height_bound dep T) β)
+      (S.P.secondCoordSlice (weightedSimplex (fun β => ratIndicator (coordinatesOverSlots dep T) β)
         (θ + Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ) S.P.N)) :=
-  WeightedRegionComparison.dim_indicator_level_gap_le S.X S.P (by linarith [S.eight_le_delta]) (fun β => z β.1.1) (four_point_height_bound dep T) θ
+  WeightedRegionComparison.dim_indicator_level_gap_le S.X S.P (by linarith [S.eight_le_delta]) (fun β => z β.1.1) (coordinatesOverSlots dep T) θ
 theorem weight_dim_gain_le_sub_measure (ω : ι → ℝ≥0) (γ : ℝ) : size2 (S.weightedThresholdSub ω γ) - size2 (S.X.CoordPolynomial S.P) ≤
     S.X.relativeMass S.P - (coordinateFamily (coordLevel dep) S.κ).real (S.P.secondCoordSlice (weightedSimplex (fun β => ω β.1.1) (γ - 1) S.P.N)) :=
   WeightedRegionComparison.dim_second_level_gap_le S.X S.P (fun β => ω β.1.1) γ
 end AffineWeightedSystem
 theorem uniform_shift_partner_dist (dep : ι → ℕ) (C₀ : ℝ) : UniformForSmallEpsilon dep fun S C => ∀ t, S.GeneralPosition2 t C₀ → ∀ z T θ,
-    (four_point_height_bound dep T).Nonempty →
+    (coordinatesOverSlots dep T).Nonempty →
     ValuedLattice.dist2 (S.blockRelationSpace t (S.translatedThresholdSub z T θ)) (S.partner t (S.translatedWeightAnnihilator z T θ)) ≤ C * S.P.ε * S.X.relativeMass S.P := by
   obtain ⟨C₁, ε₁, hC₁, hε₁, hc⟩ := uniform_slice_dim_error dep C₀
   obtain ⟨C₂, hC₂, hCTwoBound⟩ := WeightedRegionComparison.exists_enlarged_region_mass_le dep
@@ -83,13 +83,13 @@ theorem uniform_shift_partner_dist (dep : ι → ℕ) (C₀ : ℝ) : UniformForS
   rw [WeightedRegionComparison.dim_tensor_eq_finrank_mul, WeightedRegionComparison.finrank_weighted_dual_eq_count] at e1
   rw [WeightedRegionComparison.dim_tensor_eq_finrank_mul, WeightedRegionComparison.dim_tensor_eq_finrank_mul, WeightedRegionComparison.finrank_weighted_dual_eq_count,
     WeightedRegionComparison.finrank_weighted_dual_eq_count] at e2
-  have m : WeightedRegionComparison.weightedVolume S (fun β => ratIndicator (four_point_height_bound dep T) β)
+  have m : WeightedRegionComparison.weightedVolume S (fun β => ratIndicator (coordinatesOverSlots dep T) β)
       (θ + Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ) S.P.N ≤ _ :=
     (WeightedRegionComparison.region_mass_mono S _ (by linarith) (by linarith)).trans (hCTwoBound S _ θ' wt)
   linarith [ValuedLattice.valDist_triangle (S.blockRelationSpace t (S.translatedThresholdSub z T θ)) (S.partner t (S.translatedWeightAnnihilator z T θ'))
       (S.partner t (S.translatedWeightAnnihilator z T θ)),
     abs_le.1 (hc S hS t ht _ (S.shift_constraint_bounds z T θ).1 (S.shift_constraint_bounds z T θ).2), S.shift_dim_gain_le_measure z T θ,
-    abs_le.1 (WeightedRegionComparison.measure_real_near_const_density S (fun β => ratIndicator (four_point_height_bound dep T) β)
+    abs_le.1 (WeightedRegionComparison.measure_real_near_const_density S (fun β => ratIndicator (coordinatesOverSlots dep T) β)
       (θ + Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ)),
     WeightedRegionComparison.region_mass_le_count_mul_dim ht wt θ', count S t ht _ θ θ' wt (by linarith)]
 theorem uniform_weight_partner_dist (dep : ι → ℕ) (C₀ : ℝ) : UniformForSmallEpsilon dep fun S C => ∀ t, S.GeneralPosition2 t C₀ →

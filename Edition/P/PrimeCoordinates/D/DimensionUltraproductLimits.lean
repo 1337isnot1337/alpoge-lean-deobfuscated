@@ -145,7 +145,7 @@ theorem flat_and_lim_exchangeable_mean {x : ℕ → ∀ i, (N i).F} (hx : IsFlat
     obtain ⟨n, hn⟩ := (hr.eventually (ge_mem_nhds hε)).exists
     exact ⟨_, (U.flat_and_lim_running_mean h hxn n).1, (hEventuallyDistLe n).mono fun i hi => hi.trans hn⟩
   refine ⟨hT, tendsto_nhds_unique (tendsto_iff_dist_tendsto_zero.2
-    (squeeze_zero (fun _ => dist_nonneg) (fun n => ?_) hr)) hOneLeE4.tendsto_pairing⟩
+    (squeeze_zero (fun _ => dist_nonneg) (fun n => ?_) hr)) hOneLeE4.tendsto_average⟩
   rw [← (U.flat_and_lim_running_mean h hxn n).2, dist_comm]
   exact le_of_tendsto (U.tendsto_dist_ultraproduct h hT (U.flat_and_lim_running_mean h hxn n).1) (hEventuallyDistLe n)
 theorem exists_lifted_group_action (Γ : I → Subgroup G) (hΓ : ∀ g, ∀ᶠ i in (𝒰 : Filter I), g ∈ Γ i)
@@ -243,7 +243,7 @@ private theorem to_filtration_lim_eq_lim (U' : DimensionUltraproduct 𝒰 N' Ω'
   obtain ⟨V', hV', hl'⟩ := U'.exists_compatible_ultralimit fun i => (mass_eq_of_dimensionMap (d i)).trans (h i)
   have hy : IsFlatAt 𝒰 fun i => (d i).toFiltration3 (x i) := Filtration2.uniformlyApproximableAlong.of_eventually_measure_eq hx (.of_forall fun i => law_toFiltration _ _)
   rw [← hl x hx, ← hl' _ hy]
-  exact V.to_filtration_lim_eq_lim V' d (fun ι _ S => by rw [hV, hV', hD]) hx
+  exact V.map_ultralimitFiltration V' d (fun ι _ S => by rw [hV, hV', hD]) hx
 theorem exists_induced_dimension_map (U' : DimensionUltraproduct 𝒰 N' Ω') (d : ∀ i, FiniteRankModel.DimensionPreservingMap (N i) (N' i)) :
     ∃ D : FiniteRankModel.DimensionPreservingMap Ω Ω',
       (∀ ι [Fintype ι] S, D.inducedMap ι (U.cls ι S) = U'.cls ι fun i => (d i).inducedMap ι (S i)) ∧

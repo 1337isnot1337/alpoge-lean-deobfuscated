@@ -97,7 +97,7 @@ theorem branch_local_condition_of_residues (β : L ≃ₐ[ℚ] L) {N' : ℕ} [Ne
     (hSqrtLogLe2 : Real.sqrt (2 * Real.log ((Y : ℝ) * w.cosetFiberSize Y N')) ≤ S) :
     GeneralPosition2.canTransfer (w.core P).W' n (E 0) (T.rescale6 P n (E 1)) (w.branchIndexSet Y N') (T.avoidingResidues β P n (w.branchBoxWidth Y S) k)
       (w.branchEntropyError S P n Y N') (w.branchBoundaryError Y S) (1 / (w.branchBoxWidth Y S : ℝ)) S
-      (w.decodeTaggedCoefficients β (H' := w.branchBoxWidth Y S)) (w.errorRate β (H' := w.branchBoxWidth Y S)) (T.shiftedBranchLabel β P (H' := w.branchBoxWidth Y S))
+      (w.decodeTaggedCoefficients β (H' := w.branchBoxWidth Y S)) (w.taggedSample β (H' := w.branchBoxWidth Y S)) (T.shiftedBranchLabel β P (H' := w.branchBoxWidth Y S))
       (T.normalizedBranchResidue P n) (T.integerBranchValue β N') := by
   have h0 : 0 < w.branchBoxWidth Y S := hHPos3
   have hdP : (P : ℕ) ∣ (P : ℕ) ^ (n + 1) := dvd_pow_self _ (by omega)

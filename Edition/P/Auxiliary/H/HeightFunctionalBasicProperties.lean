@@ -96,7 +96,7 @@ theorem tendsto_truncate2 (x : S.X) : Tendsto (fun a => S.truncate2 a x) atTop (
     ((add_lt_add (short.trans_lt controlled_approx_of_same_point) (dist_comm x.1 x' ▸ controlled_approx_of_same_point)).trans_eq (add_halves ε))
 theorem dense_iUnion_bounded : Dense (⋃ a, S.boundedStepPoints a) := fun x =>
   mem_closure_of_tendsto (S.tendsto_truncate2 x)
-    (.of_forall fun a => Set.mem_iUnion.2 ⟨2 * a, S.scale_mem a x.1 x.2⟩)
+    (.of_forall fun a => Set.mem_iUnion.2 ⟨2 * a, S.truncate_mem_boundedStepSet a x.1 x.2⟩)
 end FinitePlace2
 
 end AuxiliaryTheory.EffectiveMixedShimuraModelForm

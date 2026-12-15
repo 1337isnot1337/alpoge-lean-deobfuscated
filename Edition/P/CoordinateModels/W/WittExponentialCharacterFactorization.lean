@@ -154,7 +154,7 @@ theorem is_witt_exponential_branch_selector {c : ℕ → ℕ} (hc : IsWittCharac
     refine witt_series_eq_one_of_terms_zero hc.zero fun k => ?_
     simp [iterateFrobenius_coeff hp, (Fact.out : p.Prime).ne_zero]
   add S _ _ x y := by
-    rw [ev_branch_selector hp, ev_branch_selector hp, ev_branch_selector hp, iterateFrobenius_add]
+    rw [ev_branch_selector hp, ev_branch_selector hp, ev_branch_selector hp, GradedExponentials.iterateFrobenius_add]
     exact hc.add S (natCast_p_eq_zero_of_algebra hp S) (dep l) _ (by rw [← map_pow, hν, map_zero]) _ _
 
 theorem branch_selector_coeff_form (c : ℕ → ℕ) {A : Type} [CommRing A] (hp : (p : A) = 0) (l : ι) (i : ℕ) (ν : A)

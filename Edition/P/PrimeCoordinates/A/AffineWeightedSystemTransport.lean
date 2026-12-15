@@ -57,7 +57,7 @@ theorem Has2.dualValuation {σ : AffineWeightedSystem K p} {Y γ} (h : σ.Has2 Y
 
 private theorem step_fiber_zero_of_pos_smul {l : ℝ≥0} (hl : 0 < l) (Φ : EquivariantFamilyData (l • σ.X) 0) : Φ.HasDefectBound σ.X 0 := by
   intro i hi
-  have k := Φ.step_fiber_zero_of_pos_smul i hi
+  have k := Φ.admissibleMultiplicityFamilies i hi
   simp only [sectionMassDefect, smul_F, smul_H, inner_smul_right2] at k ⊢
   nlinarith [(mod_cast hl : (0 : ℝ) < l)]
 

@@ -31,7 +31,7 @@ private theorem isClosedLUB.unique2 {s : Set (T.Sub ι)} (h : T.isClosedLUB s S)
 
 private theorem volume_sup_add_volume_inf (hS : S ∈ T.L ι) (hS' : S' ∈ T.L ι) :
     T.toMeasuredLattice.volume3 (S ⊔ S') + T.toMeasuredLattice.volume3 (S ⊓ S') = T.toMeasuredLattice.volume3 S + T.toMeasuredLattice.volume3 S' :=
-  T.toMeasuredLattice.volume_sup_add_volume_inf ⟨S, hS⟩ ⟨S', hS'⟩
+  T.toMeasuredLattice.volume_sup_add_inf ⟨S, hS⟩ ⟨S', hS'⟩
 
 private theorem isClosedLUB_image_tensorPow (t : ℝ) {s : Set (T.Sub ι)} (hs : ∀ A ∈ s, A ∈ T.C ι) (h : T.isClosedLUB s S) :
     T.isClosedLUB ((fun A => T.scale2 t A) '' s) (T.scale2 t S) := by
@@ -44,7 +44,7 @@ private theorem isClosedLUB_image_tensorPow (t : ℝ) {s : Set (T.Sub ι)} (hs :
 
 private theorem origin_mem_closed : T.o ∈ T.C Unit := by simpa only [pow_unit] using (base_pow_mem_closed : T.o.pow Unit ∈ T.C Unit)
 private theorem origin_mem : T.o ∈ T.L Unit := by simpa only [pow_unit] using T.base_mem_closed Unit
-private theorem volume_origin : T.toMeasuredLattice.volume3 T.o = 0 := by simpa only [pow_unit] using T.toMeasuredLattice.volume_origin Unit
+private theorem volume_origin : T.toMeasuredLattice.volume3 T.o = 0 := by simpa only [pow_unit] using T.toMeasuredLattice.height_origin Unit
 
 end Closed2
 

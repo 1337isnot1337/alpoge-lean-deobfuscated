@@ -107,7 +107,7 @@ theorem Lift.single_coordinate_condition (hq : O.Lift ϱ γ q) (g : LinearGroup 
     (survives g i))) := by
   exact eventualEquality_single_weight h hG g i hq.symmetric2.eqv hq.le hq.gram_eq3
 private theorem Lift.mem_level_one (hq : O.Lift ϱ γ q) : q (evenLinearForm (basisVector 0)) ∈ growthMatchingClosure G 1 := by
-  simpa only [unit_generator_basis_vector] using (hq.single_coordinate_condition h hG 1 0).mem_level_one
+  simpa only [unit_generator_basis_vector] using (hq.single_coordinate_condition h hG 1 0).mem_hom_iff_intertwines
 theorem Lift.inner_eq_integral_mul (hq : O.Lift ϱ γ q) (hq' : O.Lift secondWeight γ' q') {L} (hL : Uniform2 L) :
     pairing2 (q L) (q' L) = ϱ * secondWeight * (j * dyadicScale η) + ∫ μ, (γ μ * γ' μ : ℝ) ∂logMeasure p := by
   have pl := O.gram_and_box_one_generator h hG (O.transported_isOrtho h hG 1 hq.weight3 single_zero_one_ne_zero) (O.transported_isOrtho h hG 1 hq'.weight3 single_zero_one_ne_zero) ϱ secondWeight
@@ -135,7 +135,7 @@ theorem Lift.scaleParameter (hq : O.Lift ϱ γ q) (β : (ZMod (p ^ (j + 1)))ˣ) 
   obtain ⟨g, hg⟩ := exists_first_basis_image ha
   have hQMem : q (evenLinearForm a) ∈ growthMatchingClosure G 1 := hg ▸ (EventuallyMatchesGrowth.congr h hG (hq.single_coordinate_condition h hG g 0) (by
     rw [scalar_estimate, scalar_estimate, hg, unit_generator_basis_vector, fa, partitionElement_eq_of_refines (fun _ _ e => congrArg (β.1 * ·) e)
-      fun _ _ e => (Units.mul_right_inj β).1 e] : _ = weightedBoxSum W evenEmbedding 1 (Finsupp.single 0 ϱ))).mem_level_one
+      fun _ _ e => (Units.mul_right_inj β).1 e] : _ = weightedBoxSum W evenEmbedding 1 (Finsupp.single 0 ϱ))).mem_hom_iff_intertwines
   obtain ⟨σ, rfl⟩ := Uniform2.conj (nondegenerate_basis (j := j) 0) hL
   rw [← hq.symmetric2.eqv σ _ (nondegenerate_basis 0), show (fun ω => β.1 * rename2 σ (evenLinearForm (basisVector 0 : LevelVector p j)) ω) = rename2 σ
       (evenLinearForm a) by
@@ -214,9 +214,9 @@ theorem exists_lift_of_l2_tendsto {weightSeq : ℕ → ℝ → ℝ≥0} {qs : �
 theorem Lift.mass2 (hq : O.Lift ϱ γ q) {L} (hL : Uniform2 L) :
     pairing2 (partitionValue W L) (q L) = ϱ * (j * dyadicScale η) + ∫ μ, (γ μ : ℝ) ∂logMeasure p := by
   have top := (expansion_is_generator (p := p) (j := j) 1 0).top (W := W)
-  have hHomIntertwines := (partition_matchesGrowth_single h hG 1 0).mem_level_one
-  have hWeightedSumIntertwines := (eventualEquality_weightedSum h hG 1 (Finsupp.single 0 (-1))).mem_level_one
-  have mG := (up_matchesGrowth_single h hG 1 0).mem_level_one
+  have hHomIntertwines := (partition_matchesGrowth_single h hG 1 0).mem_hom_iff_intertwines
+  have hWeightedSumIntertwines := (eventualEquality_weightedSum h hG 1 (Finsupp.single 0 (-1))).mem_hom_iff_intertwines
+  have mG := (up_matchesGrowth_single h hG 1 0).mem_hom_iff_intertwines
   have hZeroZeroEq := O.mass_eq_one h hG hq.weight3 0 0
   rw [weighted_boxSum_single_neg_one] at hWeightedSumIntertwines
   simp only [unit_generator_basis_vector] at top hHomIntertwines mG

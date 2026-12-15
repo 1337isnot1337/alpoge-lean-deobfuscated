@@ -15,7 +15,7 @@ open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ} (S : AffineWeightedSystem dep)
 
-private theorem graded_piece_bound_of_dual_weight {t : WittPolynomials.CoordIndex dep → ℕ} {C₀ : ℝ} (h : S.GoodDegreeBlock t C₀)
+private theorem graded_piece_bound_of_dual_weight {t : WittPolynomials.CoordIndex dep → ℕ} {C₀ : ℝ} (h : S.GeneralPosition2 t C₀)
     {Y : ℝ → S.Ω.Sub Unit} (x : WittPolynomials.CoordIndex dep → ResidueClosureWittVectors S.p) (T : Finset ι)
     (hSumLe43 : ∀ d (c : ℝ), c ≤ ∑ β ∈ coordinatesOverSlots dep T, (S.P.A + S.P.Δ - 3 - AuxiliaryEstimate.relativeDimensionGain S.p (coordLevel dep) S.linearSubstitution d β) →
       (S.m.a.G.sub2 {d}).mapEnd (evaluate2 S.m.a.T x) ≤ S.m.lift (Y c))
@@ -45,7 +45,7 @@ private theorem graded_piece_bound_of_dual_weight {t : WittPolynomials.CoordInde
   rw [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]
   linarith
 
-private theorem mul_dual_weight_le_polys_mapping_into {t : WittPolynomials.CoordIndex dep → ℕ} {C₀ : ℝ} (h : S.GoodDegreeBlock t C₀)
+private theorem mul_dual_weight_le_polys_mapping_into {t : WittPolynomials.CoordIndex dep → ℕ} {C₀ : ℝ} (h : S.GeneralPosition2 t C₀)
     {Y : ℝ → S.Ω.Sub Unit} {x : WittPolynomials.CoordIndex dep → ResidueClosureWittVectors S.p} {e : WittPolynomials.CoordPolynomial (PrimeFieldClosure S.p) dep}
     (T : Finset ι) (θ : ℝ) (hLim3 : HasGradedWittApproximation S.linearSubstitution S.m.a.T S.h.ϱ e x)
     (hSumLe43 : ∀ d (c : ℝ), c ≤ ∑ β ∈ coordinatesOverSlots dep T, (S.P.A + S.P.Δ - 3 - AuxiliaryEstimate.relativeDimensionGain S.p (coordLevel dep) S.linearSubstitution d β) →
@@ -63,7 +63,7 @@ private theorem mul_dual_weight_le_polys_mapping_into {t : WittPolynomials.Coord
   rw [← add_mul, add_sub_cancel, ← map_mul] at total
   exact total
 
-private theorem partner_annihilator_le_block_relation {t : WittPolynomials.CoordIndex dep → ℕ} {C₀ : ℝ} (h : S.GoodDegreeBlock t C₀) {y : ι → ResidueClosureWittVectors S.p}
+private theorem partner_annihilator_le_block_relation {t : WittPolynomials.CoordIndex dep → ℕ} {C₀ : ℝ} (h : S.GeneralPosition2 t C₀) {y : ι → ResidueClosureWittVectors S.p}
     {T : Finset ι} {Y : ℝ → S.Ω.Sub Unit} (hY : TranslatedFiltrationData S y T Y) (θ : ℝ) :
     S.partner t (WittPolynomials.truncatedAnnihilator S.p dep (PrimeFieldClosure S.p) S.P.N (WittPolynomials.translatedWeightAbove dep (PrimeFieldClosure S.p) y (WittPolynomials.indicatorWeight2 T)
         (θ - 3 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ))) ≤

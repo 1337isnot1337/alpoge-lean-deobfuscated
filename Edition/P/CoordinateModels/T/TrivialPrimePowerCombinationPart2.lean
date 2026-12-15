@@ -270,9 +270,9 @@ private theorem comb_eq_sum_window_generators {η : ℝ} {Λ : Finset ℝ} (hΛ 
       coneSum s fun q => w q • S.G (windowIndicator η q.2.1) n (q.2.2 + 1) (E q.1) := by
     intro s
     induction s using Finset.induction_on with
-    | empty => simpa using 𝒥.trivial_smul E 0 0 hE
+    | empty => simpa using 𝒥.weighted_sum_smul E 0 0 hE
     | insert q s hq ih =>
-      rw [Finset.sum_insert hq, 𝒥.trivial_add E _ _ hE, 𝒥.trivial_smul E _ _ hE, one, ih,
+      rw [Finset.sum_insert hq, 𝒥.weightedGeneratorSum_add E _ _ hE, 𝒥.weighted_sum_smul E _ _ hE, one, ih,
         finset_box_sum_insert_of_flat flat hq fun r _ => hG r]
   rw [← part]
   congr 1

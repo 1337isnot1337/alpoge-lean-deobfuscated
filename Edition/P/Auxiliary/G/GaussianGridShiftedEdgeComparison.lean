@@ -179,7 +179,7 @@ theorem extended_ex_le_grid_mul [Nonempty (CoordinateIndex n)] {δ : ℝ} (hδ :
   · exact (grid_assignment_determines_endpoints (n := n) m z d x c 0).2.mono fun _ _ h => (Prod.ext_iff.1 h).2
 
 abbrev projectedLift (n : Fin q → ℕ) (δ : ℝ) (x : Fin q → ℝ) (c : ℝ) : Compatibility (CoordinateIndex n) :=
-  (tupleCompatibility n (integerLogHeight δ) (horizontalPoints x) c).extend_labels2 (fun r => Fin (n r)) (fun r ω => ω r) fun _ => 0
+  (tupleCompatibility n (integerLogHeight δ) (horizontalPoints x) c).attach2 (fun r => Fin (n r)) (fun r ω => ω r) fun _ => 0
 
 abbrev projectedLiftMap (n : Fin q → ℕ) (δ : ℝ) (x : Fin q → ℝ) (c : ℝ) : CoordinateIndex n → ∀ l, (projectedLift n δ x c).X l
     :=

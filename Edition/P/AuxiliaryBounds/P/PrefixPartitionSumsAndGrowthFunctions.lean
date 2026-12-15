@@ -98,7 +98,7 @@ theorem prefix_sum_opposite_and_cancellation {j : ℕ} {B : SignedDigitExpansion
   have hRangeProperty := fun i (hi : i ∈ Finset.range j) ↦ complementary_digit_opposites (W := W) hE hB (range_subset_of_mem_range hi)
     (partition_reduce_eq_low_digits (Finset.mem_range.1 hi).le) (congrArg (· ⊞₂ B.neg2 W) (partition_div_pow_eq_high_digits (Finset.mem_range.1
         hi).le))
-  have pc := fun i hi ↦ hPropertyOfIndex (hRangeProperty i hi).1
+  have pc := fun i hi ↦ orthogonal_set_subcone (hRangeProperty i hi).1
   have pm := fun i hi s (hs : s ⊆ Finset.range j) ↦ partition_digits_mem_subcone hE (pc i hi)
     (fun k hk ↦ (hRangeProperty i hi).2.2.2.1 k hk _ (partitionElement_fixedByStabilizer (hE.1.comp (slotCompression p k)))) hs
   obtain ⟨o, hOrth9, hOutputAux, bp⟩ := box_sum_orthogonal_opposites (Finset.range j) (fun i hi ↦ (hRangeProperty i hi).1)
@@ -242,7 +242,7 @@ theorem ControlledApprox.slotCompression {j : ℕ} {E : SampleDomain → ZMod (p
   obtain ⟨ho, ⟨hOrth9, hOutputPairRight⟩, -, hk, hoff⟩ := prefix_sum_opposite_and_cancellation (D := D) hE hB
   obtain ⟨𝒦, hCone5, hb, -⟩ := exists_flat_subcone_weighted_supports D hE
   refine ⟨ControlledApprox.outputNode ho (hk γ hγ) h ((equivariant_polar_weighted_digit_sum hγ).outputNode E hE)
-    fun q hq ↦ ⟨hoff q ?_, hOrth9.restrict (hOutputPairRight.finitely_supported hE.1) hq⟩, ?_⟩
+    fun q hq ↦ ⟨hoff q ?_, hOrth9.gram_eq_zero_of_finite_support (hOutputPairRight.finitely_supported hE.1) hq⟩, ?_⟩
   · show StepsDisjointGenerated W B.I (B.g⁻¹ • q)
     rw [hq]; exact SupportedOn.agreeOff (fun g _ _ _ ↦ hq g) (Finset.disjoint_empty_right _)
   have hy : HasGaussianMoments (digitWeightedSum D j γ E) :=
@@ -401,7 +401,7 @@ end F
 
 set_option linter.unusedVariables false in
 theorem is_growth_function_zero (h : Orthogonal2 p η l) : Good D η l 0 fun _ => 0 := by
-  refine ⟨⟨fun g E _ ↦ hMapAtG g, fun _ _ ↦ hMapSpec⟩, fun _ _ _ ↦ rfl, fun _ _ _ ↦ rfl,
+  refine ⟨⟨fun g E _ ↦ action_zero g, fun _ _ ↦ zero_inFixedPolar⟩, fun _ _ _ ↦ rfl, fun _ _ _ ↦ rfl,
     fun E _ ↦ ?_, fun E _ ↦ ?_, fun _ _ _ ↦ rfl⟩
   · have e : windowSum D η l 0 E = 0 := by unfold windowSum digitWeightedSum; rw [Finset.range_zero, finsetBoxSum_empty]
     rw [e]; exact controlled_approx_of_eq (t := 0)        rfl
@@ -448,7 +448,7 @@ private theorem partition_element_split_digits_and_indep {n : ℕ} (hn : j ≤ n
     (fun x hx ↦ by simp at hx ⊢; omega) Finset.sdiff_disjoint).mono (fun _ _ e ↦ e)
     (determinedBy_digits_of_eq fun ω ω' h ↦ (reduce_eq_iff_low_digits_eq hn).2 fun l hl ↦ h l (by simpa using hl))
   refine ⟨(partitionElement_eq_of_refines (Z' := pair2 (digitsEquiv p (Finset.range n \ Finset.range j) E) (reduce2 p j ∘ E))
-    (fun ω ω' e ↦ hExtOfCoords fun i hi' ↦ ?_) fun _ _ e ↦ by unfold digitsEquiv; simp [e]).trans (partitionElement_pair_of_indep
+    (fun ω ω' e ↦ eq_of_digits_eq fun i hi' ↦ ?_) fun _ _ e ↦ by unfold digitsEquiv; simp [e]).trans (partitionElement_pair_of_indep
         hi).1, hi⟩
   obtain ⟨h1, h2⟩ := Prod.ext_iff.1 e
   by_cases hij : i < j
@@ -501,7 +501,7 @@ theorem prepend_digit_unit_mul (β : (ZMod (p ^ (j + 1)))ˣ) {L} (hL : Uniform2 
   unfold prependDigit
   rw [show slotCompression p 0 ∘ (fun ω ↦ β.1 * L ω) = fun ω ↦ slotCompression p 0 (β : ZMod (p ^ (j +
       1))) * (slotCompression p 0 ∘ L) ω from
-      funext fun _ ↦ digit_zero_mul _ _, hUnitProperty.ofIsUnit ((isUnit_iff_digit_zero_ne_zero _).1 β.isUnit),
+      funext fun _ ↦ digit_zero_mul _ _, hUnitProperty.partitionElement_unit_mul ((isUnit_iff_digit_zero_ne_zero _).1 β.isUnit),
     show down3 p j ∘ (fun ω ↦ β.1 * L ω) = fun ω ↦ u.1 * down3 p j (L ω) + κ ((slotCompression
         p 0 ∘ L) ω) from
       funext fun ω ↦ hκ (L ω), box_partition_indep_shift hG.symmetric2.eqv (hG.le_partition_element_bound h) (E := fun ω ↦ u.1 * down3 p j (L ω))

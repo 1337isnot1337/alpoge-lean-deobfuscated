@@ -39,7 +39,7 @@ theorem fiber_average_estimate {L : Type} [Field L] [NumberField L] [IsGalois �
     {om : ℕ → ℝ → ℝ≥0} {E : Fin 2 → SampleDomain → ZMod ((P : ℕ) ^ n)} (hE : Uniform2 (pair2 (E 0) (E 1)))
     {G : Subgroup RenamingGroup} [Fintype G] {ε₁ δ' δ η errorTerm9 ζ' : ℝ}
     (F : GeneralPosition2.GeneralPositionData (w.sys P h7) n (E 0) (T.rescale6 P n (E 1)) t ((k : ℝ) * t) e S k i₀ om (w.branchIndexSet Y N') G
-      (T.avoidingResidues β P n (w.branchBoxWidth Y S) k) (w.decodeTaggedCoefficients β (H' := w.branchBoxWidth Y S)) (w.errorRate β (H' := w.branchBoxWidth Y S))
+      (T.avoidingResidues β P n (w.branchBoxWidth Y S) k) (w.decodeTaggedCoefficients β (H' := w.branchBoxWidth Y S)) (w.taggedSample β (H' := w.branchBoxWidth Y S))
       (T.shiftedBranchLabel β P (H' := w.branchBoxWidth Y S)) (T.normalizedBranchResidue P n) (T.integerBranchValue β N') ε₁ δ' δ S η errorTerm9 ζ' (1 / (w.branchBoxWidth Y S : ℝ)))
     (hY : 2 ≤ Y) (hN : 2 ≤ N') (hD : 0 < Fintype.card w.D) (hk : k ≤ w.branchBoxWidth Y S)
     (hθ : 0 < (1 / 2 + e.toNNReal : ℝ≥0)) (hθ₁ : (1 / 2 + e.toNNReal : ℝ≥0) ≤ 1)

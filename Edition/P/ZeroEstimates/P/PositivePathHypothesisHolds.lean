@@ -108,7 +108,7 @@ theorem positivePathHypothesis_holds (L : Type) [Field L] [NumberField L] [IsGal
       ∀ᶠ I in atTop, ∀ [Fintype (Lift.finiteStabilizer (restrictTo (w.branchIndexSet Y N')) I)],
         Nonempty (GeneralPosition2.GeneralPositionData (w.sys P (h7 P hP)) n (E 0) (T.rescale6 P n (E 1)) t ((k : ℝ) * t) e S k i₀ om
           (w.branchIndexSet Y N') (Lift.finiteStabilizer (restrictTo (w.branchIndexSet Y N')) I) (T.avoidingResidues β P n (w.branchBoxWidth Y S) k)
-          (w.decodeTaggedCoefficients β (H' := w.branchBoxWidth Y S)) (w.errorRate β (H' := w.branchBoxWidth Y S)) (T.shiftedBranchLabel β P (H' := w.branchBoxWidth Y S))
+          (w.decodeTaggedCoefficients β (H' := w.branchBoxWidth Y S)) (w.taggedSample β (H' := w.branchBoxWidth Y S)) (T.shiftedBranchLabel β P (H' := w.branchBoxWidth Y S))
           (T.normalizedBranchResidue P n) (T.integerBranchValue β N') (LocalEstimates10.inverseSumScale S k) (1 / k) (S⁻¹ ^ 30) S (w.branchEntropyError S P n Y N')
           ((S⁻¹ ^ 30) ^ 2 / 4) (w.branchBoundaryError Y S) (1 / (w.branchBoxWidth Y S : ℝ))) := by
     intro P hP
@@ -151,7 +151,7 @@ theorem positivePathHypothesis_holds (L : Type) [Field L] [NumberField L] [IsGal
       ∀ [Fintype (Lift.finiteStabilizer (restrictTo (w.branchIndexSet Y N')) I)],
         Nonempty (GeneralPosition2.GeneralPositionData (w.sys P (h7 P hP)) n (E P hP 0) (T.rescale6 P n (E P hP 1)) t ((k : ℝ) * t) e S k i₀
           om (w.branchIndexSet Y N') (Lift.finiteStabilizer (restrictTo (w.branchIndexSet Y N')) I) (T.avoidingResidues β P n (w.branchBoxWidth Y S) k)
-          (w.decodeTaggedCoefficients β (H' := w.branchBoxWidth Y S)) (w.errorRate β (H' := w.branchBoxWidth Y S)) (T.shiftedBranchLabel β P (H' := w.branchBoxWidth Y S))
+          (w.decodeTaggedCoefficients β (H' := w.branchBoxWidth Y S)) (w.taggedSample β (H' := w.branchBoxWidth Y S)) (T.shiftedBranchLabel β P (H' := w.branchBoxWidth Y S))
           (T.normalizedBranchResidue P n) (T.integerBranchValue β N') (LocalEstimates10.inverseSumScale S k) (1 / k) (S⁻¹ ^ 30) S (w.branchEntropyError S P n Y N')
           ((S⁻¹ ^ 30) ^ 2 / 4) (w.branchBoundaryError Y S) (1 / (w.branchBoxWidth Y S : ℝ))) :=
     (eventually_all_finset ω.S).2 fun P hP => (hI P hP).mono fun I hx _ _ => hx

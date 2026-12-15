@@ -316,7 +316,7 @@ theorem expand_add_lo {a : ℕ} [∀ α, NeZero (e.scaledModuli a Q α)] [∀ α
     (hlo : (X' (e.lo π)).val + (D (e.lo π)).val < e.scaledModuli a Q (e.lo π)) :
     e.ex a wi (liftAdd X' D) (e.lo π) =
       e.ex a wi X' (e.lo π) + ((((e.recoveredLowerValue a D π : ℕ) : ℤ) - a * e.digitCarry a X' D π : ℤ) : ZMod (Q (e.lo π))) := by
-  rw [ScaledBoxExpansion.ex_lo2, ScaledBoxExpansion.ex_lo2, ← Int.cast_natCast (e.recoveredLowerValue a (liftAdd X' D) π),
+  rw [ScaledBoxExpansion.ex_lo, ScaledBoxExpansion.ex_lo, ← Int.cast_natCast (e.recoveredLowerValue a (liftAdd X' D) π),
     ScaledBoxExpansion.mergedLow_add_formula e X' D π affine_height_linear_forms_le_add_const hlo]
   unfold digitCarry
   push_cast

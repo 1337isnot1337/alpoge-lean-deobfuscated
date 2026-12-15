@@ -24,7 +24,7 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
 
 def AffineWeightedSystem.Pair (S : AffineWeightedSystem dep) (Z : S.Ω.Sub Unit)
     (b : Submodule (PrimeFieldClosure2 S.p) (WittPolynomials.TruncatedDual S.p dep (PrimeFieldClosure2 S.p) S.P.N)) : Prop :=
-  (∃ z T θ, (four_point_height_bound dep T).Nonempty ∧ Z = S.translatedThresholdSub z T θ ∧ b = S.translatedWeightAnnihilator z T θ) ∨
+  (∃ z T θ, (coordinatesOverSlots dep T).Nonempty ∧ Z = S.translatedThresholdSub z T θ ∧ b = S.translatedWeightAnnihilator z T θ) ∨
   ∃ (ω : ι → ℝ≥0) (γ : ℝ), (∀ l, ω l ≤ 1) ∧ (∃ β : WittPolynomials.CoordIndex dep, 1 / 2 ≤ ω β.1.1) ∧
     Z = S.weightedThresholdSub ω γ ∧ b = S.lowerWeightAnnihilator ω γ
 private theorem eval_map_of_sup_inf {L L' α : Type} [Lattice L] [Lattice L'] {g : L → L'}

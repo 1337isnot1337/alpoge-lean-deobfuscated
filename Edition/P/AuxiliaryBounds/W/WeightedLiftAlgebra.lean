@@ -114,7 +114,7 @@ theorem Lift.eventually_matches_growth_apply (hq : O.Lift ϱ γ q) (g : LinearGr
     (basisImage g i))) := by
   exact eventually_matches_growth_single h hG g i hq.symmetric2.eqv hq.le hq.hGram4
 private theorem Lift.apply_even_basis_zero_mem (hq : O.Lift ϱ γ q) : q (evenForm (basisVector 0)) ∈ eventualGramLiftClosure G 1 := by
-  simpa only [identity_generator_eq_standard_coordinate] using (hq.eventually_matches_growth_apply h hG 1 0).apply_even_basis_zero_mem
+  simpa only [identity_generator_eq_standard_coordinate] using (hq.eventually_matches_growth_apply h hG 1 0).mem_hom_iff_intertwines
 theorem Lift.inner_eq_integral_mul (hq : O.Lift ϱ γ q) (hq' : O.Lift secondWeight γ' q') {L} (hL : Uniform2 L) :
     pairing2 (q L) (q' L) = ϱ * secondWeight * (j * logWindowWidth η) + ∫ μ, (γ μ * γ' μ : ℝ) ∂logMeasure p := by
   have pl := O.gram_and_box_smul_growth_same_coord h hG (O.orthogonal_with_zero_gram_f h hG 1 hq.weight3 single_zero_one_ne_zero) (O.orthogonal_with_zero_gram_f h hG 1 hq'.weight3 single_zero_one_ne_zero) ϱ secondWeight
@@ -142,7 +142,7 @@ theorem Lift.scaleParameter (hq : O.Lift ϱ γ q) (β : (ZMod (p ^ (j + 1)))ˣ) 
   obtain ⟨g, hg⟩ := exists_generator_with_first_vector ha
   have hQMem : q (evenForm a) ∈ eventualGramLiftClosure G 1 := hg ▸ (IsEventualGramLift.congr h hG (hq.eventually_matches_growth_apply h hG g 0) (by
     rw [signed_coordinate_sum_single_zero_nonneg, signed_coordinate_sum_single_zero_nonneg, hg, identity_generator_eq_standard_coordinate, fa, partitionElement_eq_of_refines (fun _ _ e => congrArg (β.1 * ·) e)
-      fun _ _ e => (Units.mul_right_inj β).1 e] : _ = weightedBoxSum W evenEmbedding 1 (Finsupp.single 0 ϱ))).apply_even_basis_zero_mem
+      fun _ _ e => (Units.mul_right_inj β).1 e] : _ = weightedBoxSum W evenEmbedding 1 (Finsupp.single 0 ϱ))).mem_hom_iff_intertwines
   obtain ⟨σ, rfl⟩ := Uniform2.conj (nondegenerate_even_linear_form_basis (j := j) 0) hL
   rw [← hq.symmetric2.eqv σ _ (nondegenerate_even_linear_form_basis 0), show (fun ω => β.1 * rename2 σ (evenForm (basisVector 0 : PrimePowerCoordSpace p j)) ω) = rename2 σ
       (evenForm a) by
@@ -221,9 +221,9 @@ theorem exists_lift_of_tendsto_integral_sq_sub {weightSeq : ℕ → ℝ → ℝ�
 theorem Lift.mass2 (hq : O.Lift ϱ γ q) {L} (hL : Uniform2 L) :
     pairing2 (partitionValue W L) (q L) = ϱ * (j * logWindowWidth η) + ∫ μ, (γ μ : ℝ) ∂logMeasure p := by
   have top := (coordinate_expansion_is_even_linear_form (p := p) (j := j) 1 0).top (W := W)
-  have hHomIntertwines := (eventually_matches_growth_partition_element h hG 1 0).apply_even_basis_zero_mem
-  have hWeightedSumIntertwines := (eventually_matches_signed_coordinate_sum h hG 1 (Finsupp.single 0 (-1))).apply_even_basis_zero_mem
-  have mG := (eventually_matches_growth_up h hG 1 0).apply_even_basis_zero_mem
+  have hHomIntertwines := (eventually_matches_growth_partition_element h hG 1 0).mem_hom_iff_intertwines
+  have hWeightedSumIntertwines := (eventually_matches_signed_coordinate_sum h hG 1 (Finsupp.single 0 (-1))).mem_hom_iff_intertwines
+  have mG := (eventually_matches_growth_up h hG 1 0).mem_hom_iff_intertwines
   have hZeroZeroEq := O.mass_eq_one h hG hq.weight3 0 0
   rw [signed_coordinate_sum_single_neg] at hWeightedSumIntertwines
   simp only [identity_generator_eq_standard_coordinate] at top hHomIntertwines mG
