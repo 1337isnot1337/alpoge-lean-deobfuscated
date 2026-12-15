@@ -194,10 +194,4 @@ theorem extended_input_bounds : ExtendedInputBounds := by
       mul_le_mul_of_nonneg_right hNinth hJ.le,
       mul_le_mul_of_nonneg_right hCount (by linarith : (0 : ℝ) ≤ J / 4)]
 
--- Project 11 · P.M00169 · lines 23–49 · adapted
--- The first estimate is proved. Three remain explicit.
-theorem pointwise_transfer_of_estimates (admissible : ExtendedPointAdmissible)
-    (relations : ExtendedRelationsVanish) (transfer : VanishingTransfer) : PointwiseTransfer :=
-  pointwise_transfer extended_input_bounds admissible relations transfer
-
 end RationalAbcReading.UniformTransfer

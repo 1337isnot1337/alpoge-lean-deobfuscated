@@ -51,7 +51,7 @@ import RationalAbc.Elimination.MultislotCriterion
 import RationalAbc.Elimination.TopCoordinateSupport
 import RationalAbc.Elimination.NegativeDigitFiltration
 import RationalAbc.Elimination.GridExtensionCore
-import RationalAbc.UniformTransfer.InputBounds
+import RationalAbc.UniformTransfer.Assembly
 
 /-!
 # Rational abc and the logarithmic gap
