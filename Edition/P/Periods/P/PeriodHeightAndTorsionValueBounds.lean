@@ -126,7 +126,7 @@ theorem isPolarizedBound_of_level {M : ℕ → ℕ} {C : ℕ → ℕ → ℕ} (h
 
 theorem GeneratedByShort.auxiliary_bound_of_effective_height (s : GeneratedByShort β n S) (k : ℕ) :
     ForBoundedPeriodLattices β n fun Λ => ∀ Ω, IsPeriodLatticeCommensurable Λ Ω k.factorial → HasBoundedThetaHeight (compositeThetaBound β S k) Ω := by
-  obtain ⟨f, q⟩ := And.intro hFirst effective_theta_height_transfer
+  obtain ⟨f, q⟩ := And.intro effective_polarized_period_comparison effective_theta_height_transfer
   unfold compositeThetaBound
   generalize adjustedCurvePointCountBound = F, thetaLocusComplexityBound = Q at f q ⊢
   intro K _ A σ U t u hb hA hK good x Ω ⟨hBase, N, hN, ker, exp⟩

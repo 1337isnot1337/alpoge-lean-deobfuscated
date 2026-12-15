@@ -23,8 +23,8 @@ private theorem TowerConstants2.towerConstants_bound_functions (hx : TowerConsta
     | with_reducible first | apply TowerConstants2.add | apply TowerConstants2.mul | apply TowerConstants2.pow | apply TowerConstants2.factorial2
 
 private theorem TowerConstants2.bound_at_level_add_twenty (hx : TowerConstants2 s i x) (hy : TowerConstants2 s i y) :
-    TowerConstants2 s (i + 20) fun a => towerConstants_binary (x a) (y a) := by
-  unfold PeriodLatticeRealization.towerConstants_binary factorialPowerBound
+    TowerConstants2 s (i + 20) fun a => combinedDimensionLevelBound (x a) (y a) := by
+  unfold PeriodLatticeRealization.combinedDimensionLevelBound factorialPowerBound
   repeat' first
     | exact .const (by decide)
     | exact hx.mono (by omega)
@@ -32,8 +32,8 @@ private theorem TowerConstants2.bound_at_level_add_twenty (hx : TowerConstants2 
     | with_reducible first | apply TowerConstants2.add | apply TowerConstants2.mul | apply TowerConstants2.pow | apply TowerConstants2.factorial2
 
 private theorem TowerConstants2.bound_at_level_add_twenty_five (hx : TowerConstants2 s i x) (hy : TowerConstants2 s i y) :
-    TowerConstants2 s (i + 25) fun a => combinedSeparationBound (x a) (y a) := by
-  unfold PeriodLatticeRealization.combinedSeparationBound combinedSystemBound
+    TowerConstants2 s (i + 25) fun a => thetaSystemBound (x a) (y a) := by
+  unfold PeriodLatticeRealization.thetaSystemBound combinedSystemBound
   repeat' first
     | exact .const (by decide)
     | exact hx.mono (by omega)
@@ -47,7 +47,7 @@ theorem separationFactorialBound_tower : TowerConstants2 (fun p : ℕ × ℕ => 
   have hy : TowerConstants2 (fun p : ℕ × ℕ => p.1 + p.2) 0 fun p => p.2 := .towerConstants_zero2 .snd fun _ => le_add_self
   obtain ⟨-, degree, size⟩ := (hx.bound_at_level_add_twenty_five hy).towerConstants_bound_functions
   unfold separationFactorialBound levelEightDegreeBound
-  generalize combinedSeparationBound = B, algebraic_dependence_degree = u, dependenceHeightBound = v at degree size ⊢
+  generalize thetaSystemBound = B, algebraic_dependence_degree = u, dependenceHeightBound = v at degree size ⊢
   repeat' first
     | exact .const (by decide)
     | exact hx.mono (by omega)
