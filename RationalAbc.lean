@@ -310,6 +310,8 @@ import RationalAbc.LocalEstimate.ReferenceTransfer
 import RationalAbc.LocalEstimate.WeightTransfer
 import RationalAbc.LocalEstimate.WindowShift
 import RationalAbc.LocalEstimate.ChartEnergy
+import RationalAbc.LocalEstimate.AtomTransfer
+import RationalAbc.LocalEstimate.FinitePerturbation
 import RationalAbc.ThreeNodeResponse
 
 /-!

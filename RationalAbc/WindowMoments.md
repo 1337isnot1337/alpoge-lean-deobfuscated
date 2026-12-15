@@ -1194,6 +1194,58 @@ reference directions it assumes all distinct pairs are opposite, the
 three values are fixed and the distributions at zero and one have no
 atoms. The finite estimate and the action on each mesh are now proved.
 
+### Why the no-atoms hypothesis disappears
+
+The extension in P.M57972:16–30 changes the ambient valued space.
+Its comparison map preserves lengths at `Unit`, hence distances between
+filtrations. The construction keeps cancellation on the three pairs
+of reference nodes. The following argument works with the restrictions
+of the families to prime-field directions.
+
+1. [One perturbation](LocalEstimate/HalfFrame.lean) uses a family of
+   disjoint lines meeting each old image in half its length. Taking
+   the old top shows that the lines themselves have length one half.
+   Shift the old filtration by the line indicator centred at one half,
+   scaled by `c > 0`. The joint measure factors because the half-length
+   rule holds for each pair of steps. Thus the new law is the old law
+   convolved with equal masses at `±c/2`, and displacement is `c/2`.
+   This is the calculation in P.M70192:17–46.
+2. [Iteration](LocalEstimate/FinitePerturbation.lean) takes
+   `cₙ = p^(-(i₀+n))`, with the initial exponent chosen large. Since
+   `2 cₙ₊₁ ≤ cₙ`, after `n` steps the displacement is at most
+   `c₀ − cₙ`. Applying the same shifts to bounded approximants
+   controls the tails independently of depth. See P.M70192:95–156.
+3. At finite depth the noise can have atoms. For each `n`, at every
+   later depth its mass on any half-open interval of width `2 cₙ`
+   is at most `2⁻ⁿ`. Convolving with a probability measure keeps that
+   bound. [The interval estimate](LocalEstimate/NoiseLimit.lean)
+   uses the formula for a limiting step to bound the mass of a
+   singleton by `2⁻ⁿ` for every `n`. No claim about convergence of
+   singleton masses is needed.
+4. [The diagonal map](LocalEstimate/DiagonalLimit.lean) puts the old
+   comparison values in the same ultraproduct as the perturbations.
+   [Opposition and cancellation](LocalEstimate/NoiseUltralimit.lean)
+   pass to the limit by the box and inner-product identities.
+   [The extension](LocalEstimate/AtomExtension.lean) assembles these
+   statements as in P.M68785:53–87, using interpolation compatibility
+   to retain the fixed-node equations.
+5. [The descent](LocalEstimate/AtomTransfer.lean) applies the
+   reference-node theorem upstairs and pulls one error estimate back
+   along the diagonal map. The extension can depend on the tolerance.
+   Letting the tolerance tend to zero gives the transfer law of
+   P.M35418:37–51, hence centred interpolation.
+
+**Remaining inputs.** The starting mass is one. For the family of
+interpolators on valued spaces, the argument needs jet limits,
+the four-point probe, integral jet steps and commutation with
+ultralimits at total mass at most one (P.M83911:105–108).
+For each mass-one model, fixed opposite family and exponent `i`,
+one still needs a half-frame whose shift by `p⁻ⁱ` is fixed by
+three-node interpolation. P.M18442 and P.M70192:62–69 concern this
+geometric input. The [comparison script](../scripts/check_atom_transfer.py)
+checks seven archived signatures on the shared types and the typed
+composition from that single step. It does not construct these inputs.
+
 ## The polynomial calculation behind the active range
 
 On the projective line over $\mathbf F_p$, write a quotient as $g/f$
