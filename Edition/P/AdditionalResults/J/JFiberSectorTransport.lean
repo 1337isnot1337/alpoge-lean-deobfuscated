@@ -1,6 +1,8 @@
 /- Reading edition
-Shows points of the upper half plane with equal j-values are related by an SL2(ℤ) Möbius
-map, and states a bound producing finitely many sector pieces matching a germ ratio.
+Assume JFiberIsOrbit so that equal j-values on the upper half-plane yield an SL₂(ℤ) relation.
+For a generic pair of germs at a varying coordinate i, choose a common ramification exponent
+and a height threshold. Above it, when the ratio gives the j-value at i, finitely many sector
+parametrizations account for the other coordinates up to separate SL₂(ℤ) transformations.
 -/
 
 import Mathlib
@@ -61,7 +63,7 @@ theorem normalize_with_positions (hInput32 : JFiberIsOrbit) {n : ℕ} (V : Algeb
       exact ⟨e, m, fun _ => h⟩
     · exact ⟨1, 0, fun h => absurd h hk⟩
   choose hParam3 hP5 hP using h2
-  set leadCoeffs : Fin n → CoordPolynomial := fun k => x_of_ground_relation_and_m (hParam3 k) (F k).leadingCoeff with hLeadingDef
+  set leadCoeffs : Fin n → CoordPolynomial := fun k => powSubst (hParam3 k) (F k).leadingCoeff with hLeadingDef
   have hLeadNe : ∀ k ∈ V.S, leadCoeffs k ≠ 0 := fun k hk =>
     powSubst_ne_zero _ (leadingCoeff_ne_zero.mpr (hF k hk))
   have h3 : ∀ k (y : CoordPolynomial), ∃ f : ℕ+, k ∈ V.S → ∀ m : ℕ+, ∃ (e' : ℕ) (φ : CoordPolynomial),

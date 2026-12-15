@@ -1,7 +1,22 @@
 /- Reading edition
-Proves that a simple root of the evaluated polynomial over ℂ lifts to an analytic germ
-root of a polynomial with germ coefficients, using invertibility of nonzero scalar linear
-maps.
+P.M58626 · When does a root at t = 0 extend to an analytic root?
+
+Let F be a polynomial whose coefficients are germs at 0 of analytic functions, and let y₀ be a root
+of F(0, Y) of multiplicity exactly 1 (`hF`). Then some germ y has y(0) = y₀ and F(y) = 0 (source
+lines 22–96). The proof is the analytic implicit function theorem.
+
+· Choose analytic representatives g_j of the coefficients and put G(t, Y) = Σ g_j(t) Yʲ. This is
+  analytic at (0, y₀) (34–44), and G(0, Y) is the polynomial p = F(0, Y) (49–54).
+· Multiplicity 1 gives p(y₀) = 0 and p′(y₀) ≠ 0 (24–33). The derivative of G in the direction of Y
+  at (0, y₀) is multiplication by p′(y₀) (55–63), so it is invertible (15–20, 64–66). This is the
+  only place where simplicity is used.
+· The implicit function ψ is analytic at 0, has ψ(0) = y₀ and satisfies G(t, ψ(t)) = G(0, y₀) = 0
+  for t near 0 (67–79).
+· An equality that holds for all t near 0 is an equality of germs, so F(y) = 0 in the ring for the
+  germ y of ψ (80–96).
+
+The simple root is needed. For F = Y² − t the root 0 of F(0, Y) = Y² is double, and no analytic y
+satisfies y² = t near 0. P.M80464 treats multiple roots by first substituting t ↦ tᵉ.
 -/
 
 import Mathlib
@@ -105,6 +120,6 @@ end ModularUnlikelyIntersections.P.AnalyticGermRing
 
 namespace ModularUnlikelyIntersections.P
 
-theorem defining_ideal_field_descent : hMulBound6 := AnalyticGermRing.exists_germ_root_of_simple_root
+theorem simple_root_lift_holds : SimpleRootLift := AnalyticGermRing.exists_germ_root_of_simple_root
 
 end ModularUnlikelyIntersections.P

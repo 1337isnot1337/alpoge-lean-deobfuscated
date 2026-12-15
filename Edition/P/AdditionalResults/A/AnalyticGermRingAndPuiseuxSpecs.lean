@@ -1,7 +1,31 @@
 /- Reading edition
-Defines the ring of analytic germs at zero with evaluation and ramified substitution t ↦
-tᵉ, and states the lattice, Puiseux, reparametrization and sector-cover propositions used
-in the proof.
+P.M98368 · Which statements on analytic germs are needed to expand the branches of a curve?
+
+The definitions and statements below are numbered by line in the original file.
+· `hG7` (16) is the ring of germs at 0 of functions ℂ → ℂ. `CoordPolynomial` (18–30) is its subring
+  of germs of analytic functions. `ev f` is the value f(0), and `uniformizer6` is the germ of t.
+· `powSubst e` (43–55) is the ring map f(t) ↦ f(tᵉ) for a positive integer e. It keeps f(0) and
+  sends t to tᵉ (73–83).
+· `toFun2 f` (57) is a chosen function with germ f. It agrees near 0 with an analytic one (61–64).
+· `specializeCoefficients F s` (66–67) evaluates the chosen representatives of the coefficients
+  of F at s. Away from 0, a germ by itself does not specify a value at s.
+
+Statements about germs, with the module that proves each one:
+· `GermRingStructure` (130–134), P.M56658: substitutions compose, a nonzero germ is tᵏ times a
+  unit, a unit is the exponential of a germ, and the ring is a domain.
+· `SimpleRootLift` (136–138), P.M58626: a simple root of F(0, Y) extends to a germ y with F(y) = 0.
+· `PuiseuxRootLift` (140–142), P.M80464: if F(0, Y) ≠ 0, each of its roots extends after some
+  substitution t ↦ tᵉ.
+· `MonicSplitsAfterRamification` and `ApproxRootsByGerms` (144–153), P.M00771: a monic F splits
+  after such a substitution. For F ≠ 0 and small s ≠ 0, every root of F at sᵉ is the value
+  at s of one of finitely many representatives divided by the leading coefficient at sᵉ.
+· `AnalyticReparametrization` (157–159), P.M60410: given h ≠ 0 and h(0) = y(0) = 0, find
+  a positive integer m and a germ ψ with ψ(0) = 0 and h(ψ(s)) = y(sᵐ).
+· `GermRatioAsJ` (161–165), P.M36421: if b ≠ 0, then for some e > 0 and each m > 0,
+  write a(q^(e·m))/b(q^(e·m)) as j(e′u + φ(q)) for q = exp(2πiu) and large enough Im u.
+
+The remaining definitions state facts on j and on lattices (97–128), and say how finitely many
+parametrizations cover an algebraic curve up to finitely many points (169–189).
 -/
 
 import Mathlib
@@ -53,7 +77,7 @@ def germPowSubst (e : ℕ+) : hG7 →+* hG7 where
   map_zero' := rfl
   map_add' f g := Germ.inductionOn₂ f g fun _ _ => rfl
 
-def x_of_ground_relation_and_m (e : ℕ+) : CoordPolynomial →+* CoordPolynomial :=
+def powSubst (e : ℕ+) : CoordPolynomial →+* CoordPolynomial :=
   ((germPowSubst e).comp CoordPolynomial.subtype).codRestrict CoordPolynomial (by
     rintro ⟨_, g, hg, rfl⟩
     refine ⟨g ∘ fun t : ℂ => t ^ (e : ℕ), AnalyticAt.comp_of_eq hg (analyticAt_id.pow _) ?_, ?_⟩
@@ -76,12 +100,12 @@ theorem exists_eventually_eq (c : ℂ) : ev (CoordPolynomial.const c) = c := rfl
 
 theorem ev_germVar : ev uniformizer6 = 0 := rfl
 
-theorem ev_powSubst (e : ℕ+) (f : CoordPolynomial) : ev (x_of_ground_relation_and_m e f) = ev f := by
+theorem ev_powSubst (e : ℕ+) (f : CoordPolynomial) : ev (powSubst e f) = ev f := by
   obtain ⟨_, g, hg, rfl⟩ := f
   show (g ∘ fun t : ℂ => t ^ (e : ℕ)) 0 = g 0
   simp [PNat.ne_zero e]
 
-theorem powSubst_germVar (e : ℕ+) : x_of_ground_relation_and_m e uniformizer6 = uniformizer6 ^ (e : ℕ) := by
+theorem powSubst_germVar (e : ℕ+) : powSubst e uniformizer6 = uniformizer6 ^ (e : ℕ) := by
   apply Subtype.ext
   show ((((fun t : ℂ => t) ∘ fun t : ℂ => t ^ (e : ℕ)) : ℂ → ℂ) : hG7) =
     ((fun t : ℂ => t : ℂ → ℂ) : hG7) ^ (e : ℕ)
@@ -133,24 +157,24 @@ def JFiberIsOrbit : Prop := ∀ τ τ' : ℍ, jScaled τ = jScaled τ' → ∃ �
 
 def hJCube : Prop := InvariantsDetermineLattice ∧ LatticeJProperties ∧ JFiberIsOrbit
 
-def jNumeratorPoly2 : Prop :=
-  (∀ (e e' : ℕ+) (f : CoordPolynomial), x_of_ground_relation_and_m e (x_of_ground_relation_and_m e' f) = x_of_ground_relation_and_m (e * e') f) ∧
+def GermRingStructure : Prop :=
+  (∀ (e e' : ℕ+) (f : CoordPolynomial), powSubst e (powSubst e' f) = powSubst (e * e') f) ∧
     (∀ f : CoordPolynomial, f ≠ 0 → ∃ (k : ℕ) (u : CoordPolynomial), IsUnit u ∧ f = uniformizer6 ^ k * u) ∧
     (∀ u : CoordPolynomial, IsUnit u → ∃ g : CoordPolynomial, (u : hG7) = Germ.map Complex.exp (g : hG7)) ∧
     IsDomain CoordPolynomial
 
-def hMulBound6 : Prop :=
+def SimpleRootLift : Prop :=
   ∀ (F : Polynomial CoordPolynomial) (hyPos : ℂ), (F.map ev).rootMultiplicity hyPos = 1 →
     ∃ y : CoordPolynomial, ev y = hyPos ∧ F.IsRoot y
 
 def PuiseuxRootLift : Prop :=
   ∀ (F : Polynomial CoordPolynomial) (hyPos : ℂ), F.map ev ≠ 0 → (F.map ev).IsRoot hyPos →
-    ∃ (e : ℕ+) (y : CoordPolynomial), ev y = hyPos ∧ (F.map (x_of_ground_relation_and_m e)).IsRoot y
+    ∃ (e : ℕ+) (y : CoordPolynomial), ev y = hyPos ∧ (F.map (powSubst e)).IsRoot y
 
 def MonicSplitsAfterRamification : Prop :=
   ∀ F : Polynomial CoordPolynomial, F.Monic →
     ∃ (e : ℕ+) (m : Multiset CoordPolynomial),
-      F.map (x_of_ground_relation_and_m e) = (m.map fun a => Polynomial.X - Polynomial.C a).prod
+      F.map (powSubst e) = (m.map fun a => Polynomial.X - Polynomial.C a).prod
 
 def ApproxRootsByGerms : Prop :=
   ∀ F : Polynomial CoordPolynomial, F ≠ 0 →
@@ -162,7 +186,7 @@ def BinaryPolynomial2 : Prop := PuiseuxRootLift ∧ MonicSplitsAfterRamification
 
 def AnalyticReparametrization : Prop :=
   ∀ h y : CoordPolynomial, h ≠ 0 → ev h = 0 → ev y = 0 →
-    ∃ (m : ℕ+) (ψ : CoordPolynomial), ev ψ = 0 ∧ (fun s => toFun2 h (toFun2 ψ s)) =ᶠ[𝓝 0] toFun2 (x_of_ground_relation_and_m m y)
+    ∃ (m : ℕ+) (ψ : CoordPolynomial), ev ψ = 0 ∧ (fun s => toFun2 h (toFun2 ψ s)) =ᶠ[𝓝 0] toFun2 (powSubst m y)
 
 def GermRatioAsJ : Prop :=
   ∀ a b : CoordPolynomial, b ≠ 0 → ∃ e : ℕ+, ∀ m : ℕ+, ∃ (e' : ℕ) (φ : CoordPolynomial),
@@ -194,7 +218,7 @@ def hFirstProduct2 : Prop :=
     ∃ 𝓑 : Set (UpperHalfPlaneParametrization n), 𝓑.Finite ∧ (∀ β ∈ 𝓑, Over β V) ∧
       ∃ vector_field_vanishes_of_kernel : Set (Fin n → ℂ), vector_field_vanishes_of_kernel.Finite ∧ V.V ⊆ vector_field_vanishes_of_kernel ∪ ⋃ β ∈ 𝓑, jMap '' (β.β '' R)
 
-def PuiseuxToolkit : Prop := jNumeratorPoly2 ∧ hMulBound6 ∧ BinaryPolynomial2 ∧ hErrorNonneg2 ∧ hProductNonneg2 ∧ hFirstProduct2
+def PuiseuxToolkit : Prop := GermRingStructure ∧ SimpleRootLift ∧ BinaryPolynomial2 ∧ hErrorNonneg2 ∧ hProductNonneg2 ∧ hFirstProduct2
 
 def ToolkitFromJFacts : Prop := JInvariantProperties → hLambdaBounds → hJCube → PuiseuxToolkit
 
