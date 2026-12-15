@@ -88,8 +88,8 @@ A statement can have multiple [proof entry points](data/targets.tsv). The table 
 | [DedekindConjecture](Guides/DedekindConjecture.md) | [zeros · C](EntryPoints/project-zeros/DedekindConjectureC.lean), [zeros · E](EntryPoints/project-zeros/DedekindConjectureE.lean) | Open |
 | EffectiveFaltings | [02](EntryPoints/project-02/EffectiveFaltings.lean) | Open |
 | EffectiveFaltingsCosets | [05](EntryPoints/project-05/EffectiveFaltingsCosets.lean) | Open |
-| EffectiveMordell | [03](EntryPoints/project-03/EffectiveMordell.lean) | Open |
-| EffectiveMordellSharp | [03 · A](EntryPoints/project-03/EffectiveMordellSharpA.lean), [06 · B](EntryPoints/project-06/EffectiveMordellSharpB.lean) | Open |
+| [EffectiveMordell](Guides/EffectiveMordell.md) | [03](EntryPoints/project-03/EffectiveMordell.lean) | Open |
+| [EffectiveMordellSharp](Guides/EffectiveMordellSharp.md) | [03 · A](EntryPoints/project-03/EffectiveMordellSharpA.lean), [06 · B](EntryPoints/project-06/EffectiveMordellSharpB.lean) | Open |
 | EffectiveRidout | [03](EntryPoints/project-03/EffectiveRidout.lean) | Open |
 | [EffectiveRoth](Guides/EffectiveRoth.md) | [11](EntryPoints/project-11/EffectiveRoth.lean) | Open |
 | EffectiveShafarevich | [02](EntryPoints/project-02/EffectiveShafarevich.lean) | Open |
