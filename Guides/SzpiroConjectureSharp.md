@@ -1,0 +1,165 @@
+# Sharp Szpiro bounds for curves, heights and local indices
+
+Why can the same constant bound a discriminant **plus** an archimedean term? The number-field proof keeps track of the finite-place contribution of 1728. It cancels the cost of passing from $j/1728$ back to $j$ at infinity. Over $\mathbb Q$ the proof adds two other arguments, one integrating over a disk in the complex plane and one counting divisors of the discriminant.
+
+`Statements.SzpiroConjectureSharp 237–251` splits into two named parts. The original statement files in the two Alpöge–Anonymous–Claude projects are byte-identical.
+
+| Project and reading edition | Public part | Original theorem |
+| --- | --- | --- |
+| [project-01, part F](../EntryPoints/project-01/SzpiroConjectureSharpF.lean#L60-L73) | `OverField` | `w791800.w765667` |
+| [project-10, part Q](../EntryPoints/project-10/SzpiroConjectureSharpQ.lean#L145-L159) | `OverRationals` | `w345333.w765667` |
+
+This is a source walkthrough with original line references. It records the definitions used here, without a new build, an independent proof check or a comparison of the height and local index conventions with other normalizations. For the shared Szpiro reductions see [the companion guide](SzpiroConjecture.md).
+
+## Part F in project-01
+
+### Three left sides, one right side
+
+Take a number field $F$ of degree $d$ and a Weierstrass equation with $\Delta\ne0$. Write $j=c_4^3/\Delta$, $h(x)=\operatorname{logHeight}_1(x)/d$ and $L=\log|\operatorname{disc}F|/d$. For a finite place $v$, minimize the discriminant order over models integral there, obtaining $m_v$. The tame exponent $f_v$ is 0 when $m_v=0$. Otherwise it is 1 if a minimizing model has unit $c_4$, and 2 if none does. Put $D=\sum_v m_v\log Nv/d$ and $T=\sum_v f_v\log Nv/d$, where $Nv$ is the absolute ideal norm.
+
+`Statements.SzpiroConjectureSharp 23, 47–73, 101–102, 112–128` bounds each of
+
+$$
+D,\qquad h(j),\qquad
+H_{\mathrm{naive}}=D+\frac1d\sum_{\sigma:F\to\mathbb C}\log\max(1,|\sigma(j)|)
+$$
+
+by
+
+$$
+\left(6+\frac1{m+1}\right)(T+L)
++7\cdot 2^{\,2^{((d+3)!)^{160}(36m+42)^2}}+72
+$$
+
+for every natural $m$. The last left side uses the infinite part of the height of $j$. Adding the first two inequalities would charge the right side twice. The proof takes a different route.
+
+### Why the constant contains $36m+42$
+
+`P.M62298 7–12, 19–27` first defines $C_0(d,t)=2^{\,2^{((d+3)!)^{160}(t+2)^2}}$. Its abc theorem comes through `P.M84814 57–61`. In `P.M29007 7–10` a relative abc estimate has an error term
+
+$$
+C_0(r,t)\left(\frac{\log|\operatorname{disc}k|}{[k:\mathbb Q]}
++(1+\log[k:\mathbb Q])^E\right),\qquad r=[F:k].
+$$
+
+`P.M01979 7–15` sets $k=\mathbb Q$. Now $r=d$, the discriminant logarithm vanishes, and the power is 1 for any $E$. This leaves exactly $C_0(d,t)$. The [number-field abc guide](AbcInequalityFields.md) discusses the same specialization in another project.
+
+At $t=36m+40$, $\epsilon=1/(t+1)$ satisfies
+$6(1+\epsilon)/(1-5\epsilon)=6+1/(m+1)$. The $t+2$ inside $C_0$ gives $36m+42$. The equation for the function $C$ in the public statement fixes this formula. It does not allow the proof to choose an unspecified constant.
+
+### The first two estimates
+
+`P.M18111 54–61` supplies two theorems whose types appear at `P.M22359 47–49, 55–58`. Both projections of `w664660` are used. Only the first projection of `w566074` is needed for $H_{\mathrm{naive}}$.
+
+Suppose $c_4c_6\ne0$ and put $x=j/1728$, so $x-1=c_6^2/(1728\Delta)$. Let $a_v,b_v$ be the orders of $c_4,c_6$ adjusted to a minimal model. Define
+
+$$
+g_v=\min(3a_v,2b_v,m_v+\operatorname{ord}_v1728),\qquad
+G=\frac1d\sum_v g_v\log Nv,\qquad H=h(x)+G.
+$$
+
+`P.M44073 172–210` gives the local formulas and the inequalities used in the reduction. Write $R(x)$ for the sum of $\log Nv/d$ over places where $x$ or $x-1$ is a nonunit. If $A,B$ are the normalized sums of $a_v,b_v$, then
+
+$$
+G+R(x)\le A+B+T+4\log6,\qquad 3A\le H,\qquad 2B\le H+\log2.
+$$
+
+Apply abc in the form $h(x)\le(1+\epsilon)(R(x)+L)+C_0(d,t)$ (`P.M24050 10–12` and `P.M71087 21–25`). `P.M14037 516–538` obtains
+
+$$
+\max(D,h(j)-\log1728)\le H,\qquad
+\frac{1-5\epsilon}{6}H\le(1+\epsilon)(T+L+8)+C_0(d,t).
+$$
+
+`P.M14037 495–515` handles $j=0$ or $1728$ separately. `P.M20432 37–75` bounds the maximum with additive term $7C_0(d,t)+56$ and uses $\log1728<8$ to restore the full height within the common allowance $7C_0(d,t)+72$.
+
+### How the proof pays for the archimedean sum
+
+The extra estimate is $H_{\mathrm{naive}}\le H$ (`P.M22568 164–167`). Read `P.M73883 229–262, 263–316` in two pieces.
+
+1. At infinity, group embeddings by their infinite place $w$, with multiplicity $n_w$. The relation $j=1728x$ gives
+   $$
+   \sum_\sigma\log\max(1,|\sigma(j)|)
+   \le\sum_w n_w\log^+|x|_w+d\log1728.
+   $$
+2. At a finite place the source proves
+   $$
+   m_v+\operatorname{ord}_v1728\le
+   \max(0,-\operatorname{ord}_v x)+g_v.
+   $$
+   Multiply by $\log Nv$ and sum. The extra term on the left sums to $d\log1728$. The proof establishes finite support before distributing the sums.
+
+The $d\log1728$ terms cancel. The remaining positive logarithms combine into `logHeight₁ x`, giving the desired comparison after division by $d$.
+
+`P.M05588 19–24, 66–68` and `P.M74488 35–38` supply this comparison to `P.M09662 321–368`. The argument gives
+
+$$
+\frac{1-5\epsilon}{6}H_{\mathrm{naive}}
+\le (1+\epsilon)(T+9+L)+C_0(d,t).
+$$
+
+If $c_4c_6=0$, `P.M09662 369–396` instead uses $D\le5T+12\log6$ and bounds each archimedean summand by $\log1728$. `P.M68303 26–63, 98–115` includes the field discriminant in the abc error and clears denominators to obtain the stated bound. `Statements.SzpiroConjectureSharpProvedF 8–34` identifies the public predicates with the internal ones and transfers the triple.
+
+## Part Q in project-10
+
+For a globally minimal integral equation with $\Delta\ne0$, let $N$ be the product of prime powers using the infimum over Tate-form candidates $f+\operatorname{componentCount}(\kappa)=v_p(\Delta_U)+1$. See `Statements.SzpiroConjectureSharp 39–41, 136–201`. With $n\in\mathbb N$ put
+
+$$
+\epsilon=\frac1{n+6},\qquad K=\operatorname{tower}(3,12(n+5)+90),\qquad
+B=6\left(K(36N)^{1+\epsilon}\right)^{1/(2(1-5\epsilon))}.
+$$
+
+The tower iterates $u\mapsto2^u$ three times. `Statements.SzpiroConjectureSharp 211–212, 242–247` fixes $B$ and requires three conclusions. `P.M04824 9–10, 15–25` supplies integer abc at index $n+5$ and invokes the argument at `P.M75345 63–97` via `P.M56423 9–11`.
+
+The first conclusion is $\max(|c_4|^3,c_6^2,1728|\Delta|)\le B^{12}$. The [companion guide](SzpiroConjecture.md) follows the extraction of $u^4,u^6$ from the invariants and the abc estimate for the resulting cube minus square. The intermediate conductor is $T_W=\prod_{p\mid\Delta}p^{1+\mathbf1_{p\mid c_4}}$. `P.M93117 61–71` supplies $T_W\mid N$ with $N>0$, allowing monotonicity in the conductor.
+
+### Why a disk gives the second conclusion
+
+`Statements.SzpiroConjectureSharp 89–95` defines
+
+$$
+f(x)=4x^3+b_2x^2+2b_4x+b_6,\qquad
+\mathcal A=2\int_{\mathbb C}|f(x)|^{-1}\,dx,\qquad
+h_{\mathrm{int}}=-\tfrac12\log\mathcal A.
+$$
+
+This is `faltingsHeightInt` on the given equation. `P.M45237 96–116` uses three distinct roots. The integrable majorant has translated, truncated inverse distances near the roots and a tail $16(1+|x|)^{-3}$.
+
+Let $S=\max(|c_4|^3,c_6^2)>0$ and $R=S^{1/6}$. `P.M21472 10–48, 50–96` shifts the cubic to
+
+$$
+f(u-b_2/12)=4u^3-(c_4/12)u-c_6/216.
+$$
+
+On $|u|<R$ we have $|c_4|\le R^2$ and $|c_6|\le R^3$, hence $|f|\le5R^3$. The zeros have measure zero. Integrating the lower bound for the reciprocal over this disk gives $\mathcal A\ge2\pi/(5R)\ge S^{-1/6}$. Consequently
+
+$$
+h_{\mathrm{int}}\le \frac1{12}\log S\le\log B.
+$$
+
+`P.M74234 58–60` and `P.M16585 28–77` assemble this estimate first with $T_W$. `P.M75345 51–61, 77–79` rewrites the logarithm and enlarges the conductor to $N$.
+
+### Why a divisor count gives the third conclusion
+
+`Statements.SzpiroConjectureSharp 221–232` uses an explicit set of nonsingular points. An affine point is excluded when $|x|_p\le1$ and both indicated partial derivatives have norm less than one. Let $i_p$ be the index of the additive subgroup generated by the included points. `tamagawaProduct` is the product of these indices.
+
+* `P.M47790 58–65, 71–73, 82–90` records the inputs assembled at `P.M64755 79–110`. An integral change with scaling factor 1 puts the equation in Tate form, preserving the discriminant and the local index. Type $\mathrm I_n$ gives $i_p\le\max(n,1)$. Other symbols give $i_p\le\min(4,\operatorname{componentCount}(\kappa))$, with the component count strictly below the discriminant valuation.
+* `P.M19923 17–40, 52–77` obtains $1\le i_p\le\max(1,v_p(\Delta))$. Outside the primes of $\Delta$ the index is therefore 1. Multiplication gives $\prod_p i_p\le\tau(|\Delta|)$, where $\tau$ counts positive divisors.
+* For **every** integer $k\ge1$, `P.M47223 47–70, 72–104` estimates the divisor factor $e+1$ for $p^e$. If $p\ge2^k$, then $e+1\le2^e\le p^{e/k}$. For smaller primes it uses $2k\,p^{e/k}$. There are at most $2^k$ such primes.
+
+Thus `P.M75345 80–97` concludes
+
+$$
+\prod_p i_p\le (2k)^{2^k}|\Delta|^{1/k}\le (2k)^{2^k}B^{12/k}.
+$$
+
+`Statements.SzpiroConjectureSharpProvedQ 20–39, 41–80, 82–92` checks the height and index definitions, matches the two sets of Tate witnesses constructor by constructor and transfers all of `w066376`. The ordinary rational wrapper keeps only its first projection.
+
+## Reading the originals
+
+Use parts 1, 2 and 10 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) with the [inventory command](../CONTRIBUTING.md#trace-the-mathematics). These excerpts show the cancellation at 1728 and the disk estimate.
+
+```sh
+python3 scripts/inventory.py --read . project-01 P.M73883 | cat -n | sed -n '281,316p'
+python3 scripts/inventory.py --read . project-10 P.M21472 | cat -n | sed -n '65,96p'
+```

@@ -4,6 +4,8 @@ The central question is how a small radical could force a **nonzero element of a
 The argument builds a polynomial, chooses a prime, then evaluates that polynomial in characteristic $p$.
 The hardest inputs concern what the polynomial can do and what the prime must avoid.
 
+[Read the Lean theorem](Edition/Statements/AbcInequalityRationalsProved.lean) or jump to [the proof that assembles all the inputs](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean). Its three central ingredients are [the polynomial certificate](Edition/P/AuxiliaryPolynomials/A/AuxiliaryPolynomialAndCertificateAssembly.lean), [the prime selection bound](Edition/P/PrimeSelection/P/PrimeSelectionAndExplicitAbcBounds.lean) and [the contradiction by evaluation](Edition/P/Abc/R/RadicalContradictionViaWittEvaluation.lean). These linked drafts include the full chain of renamed imports.
+
 This guide follows project 11 of the Alpöge–Anonymous–Claude release.
 [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/project-11/index.html#AbcInequalityRationalsProved)
 apply to the original project. This is a source-level account of the reading edition, with no claim that its integration compiles.

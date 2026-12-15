@@ -27,6 +27,12 @@ Record the source above each translated block, for example `-- Project 11 · P.M
 
 Use [the equality index](data/names.tsv) for correspondences established by the source. Explain inferred names in the relevant module. Leave missing estimates as explicit hypotheses. Introduce no placeholders or new axioms. Add new standalone abc modules to the import graph rooted at [RationalAbc](RationalAbc.lean).
 
+## Improve a proof library draft
+
+Use `python3 scripts/edition.py --find project-11 P.M75145` to locate a [library draft](Edition/). When correcting the summary, keep the opening and closing comment markers. For a local rename, update its `original:reading` pair in the matching [index row](Edition/Index/) and all uses in that file. Make sure the old name has a single local meaning there. For a shared rename, update its [dictionary row](Edition/Names/) and all affected modules together.
+
+After adding a guide or a new library module, refresh the [per-proof table](Edition/STATUS.md) with `python3 scripts/routes.py --update`. Run `python3 scripts/edition.py --verify` to check that every original file can still be recovered. A semantic rewrite belongs in a separate teaching draft with its own explanation.
+
 ## Look up a coded name
 
 Run `python3 scripts/inventory.py --name w719260`. Each [comparison](data/name-evidence.tsv) gives the original project, module, line and the location of the proposed reading. An `alias` comes from an explicit renaming. The labels `namespace`, `declaration` and `body` record comparisons with the corresponding parts of a reading draft. For a `block`, the line numbers locate the starts of matching declaration blocks in the proof library and the published definitions.
@@ -37,7 +43,9 @@ To reproduce the 360 block comparisons, run `python3 scripts/align.py ARITHMETIC
 
 ## Report what you checked
 
-Run `python3 scripts/check.py` from the repository root with Python 3.11 or later. The same check runs on pushes and pull requests. It checks the entry files against the source inventory, traces the rational abc imports, checks source ranges and compares the draft counts with the progress tables. This check does not run Lean.
+Run `python3 scripts/check.py` from the repository root with Python 3.11 or later. The same check runs on pushes and pull requests. It verifies recovery of every draft in the proof library, checks the entry files against the source inventory, traces the rational abc imports, checks source ranges and compares the draft counts with the progress tables. This check does not run Lean.
+
+For changes to the recovery script, run `python3 -m unittest discover -s scripts`.
 
 For Lean changes, use the pinned toolchain and Mathlib revision. Fetching cached dependencies can save a long source build.
 

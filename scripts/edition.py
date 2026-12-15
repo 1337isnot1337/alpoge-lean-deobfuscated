@@ -1,0 +1,227 @@
+"""Look up a reading module or recover and hash its original source, offline."""
+import argparse
+import csv
+from dataclasses import dataclass
+import gzip
+import hashlib
+from pathlib import Path
+import re
+import sys
+
+from inventory import IMPORT
+
+ROOT = Path(__file__).resolve().parents[1]
+EDITION = ROOT / "Edition"
+CODE = re.compile(rb"[vw][0-9]{6}")
+WORD = re.compile(rb"[A-Za-z_][A-Za-z_0-9]*")
+HEADER = b"/- Reading edition\n"
+END = b"\n-/\n\n"
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def tables(folder):
+    for path in sorted((EDITION / folder).glob("*.tsv")):
+        with path.open(encoding="utf-8") as stream:
+            yield from csv.DictReader(stream, delimiter="\t", quoting=csv.QUOTE_NONE)
+
+
+def dictionary():
+    """Read backwards. Two scopes can give one original spelling different names."""
+    inverse = {}
+    for row in tables("Names"):
+        old, name = row["original"].encode(), row["reading"].encode()
+        require(CODE.fullmatch(old), f"Invalid original name {old}")
+        require(re.fullmatch(rb"[a-zA-Z][a-zA-Z0-9_]*", name) and not CODE.search(name),
+                f"Invalid reading {name}")
+        require(name not in inverse, f"Repeated reading {name}")
+        inverse[name] = old
+    return inverse
+
+
+def restore_names(body, inverse, aliases=None):
+    def undo(match):
+        name = match[0]
+        if aliases and name in aliases:
+            return aliases[name]
+        if name in inverse:
+            return inverse[name]
+        # Lean derives these names from parent structures and reassociated lemmas.
+        if name.startswith(b"to") and name[2:] in inverse:
+            return b"to" + inverse[name[2:]]
+        if name.endswith(b"_assoc") and name[:-6] in inverse:
+            return inverse[name[:-6]] + b"_assoc"
+        return name
+    return WORD.sub(undo, body)
+
+
+def adjust_indents(body, changes, reverse=False):
+    """Preserve column alignment where changing an inline name moves a block."""
+    if not changes:
+        return body
+    rows = body.split(b"\n")
+    for n, old, new in changes:
+        if reverse:
+            old, new = new, old
+        require(1 <= n <= len(rows) and 0 <= old <= 10000 and 0 <= new <= 10000,
+                f"Invalid layout edit on line {n}")
+        text = rows[n - 1].lstrip(b" ")
+        require(len(rows[n - 1]) - len(text) == old, f"Unexpected indentation on line {n}")
+        rows[n - 1] = b" " * new + text
+    return b"\n".join(rows)
+
+
+def undo_spacing(body, edits):
+    """Join wrapped lines and put back any spaces at the ends of source lines."""
+    if not edits:
+        return body
+    lines = body.split(b"\n")
+    for kind, number, size in edits:
+        require(1 <= number <= len(lines) and 0 <= size <= 10000,
+                f"Invalid spacing edit on line {number}")
+        if kind == "b":
+            require(number < len(lines) and lines[number].startswith(b" " * size),
+                    f"Missing continuation after line {number}")
+            lines[number - 1] += b" " + lines.pop(number)[size:]
+        else:
+            require(kind in ("t", "T"), f"Unknown spacing operation {kind}")
+            lines[number - 1] += (b" " if kind == "t" else b"\t") * size
+    return b"\n".join(lines)
+
+
+@dataclass(frozen=True)
+class Module:
+    projects: tuple
+    original: str
+    reading: str
+    changes: tuple
+    aliases: tuple = ()
+    spacing: tuple = ()
+
+    @property
+    def path(self):
+        if self.original in ("Main", "Main2"):
+            return EDITION / "Roots" / self.projects[0] / (self.original + ".lean")
+        return EDITION / (self.reading.replace(".", "/") + ".lean")
+
+
+def inventory():
+    with gzip.open(ROOT / "data/source-files.tsv.gz", "rt") as stream:
+        return {(r["project"], r["module"]): r["sha256"]
+                for r in csv.DictReader(stream, delimiter="\t")}
+
+
+class Library:
+    def __init__(self):
+        self.hashes = inventory()
+        self.inverse = dictionary()
+        self.by_source = {}
+        self.by_name = {}
+        for row in tables("Index"):
+            projects = tuple(row["projects"].split())
+            old, new = row["original"], row["reading"]
+            changes, spacing = [], []
+            for edit in row["layout"].split():
+                if edit == "-":
+                    continue
+                first, second, third = edit.split(":")
+                if first in ("b", "t", "T"):
+                    spacing.append((first, int(second), int(third)))
+                else:
+                    changes.append((int(first), int(second), int(third)))
+            aliases = []
+            for pair in row["locals"].split():
+                if pair == "-":
+                    continue
+                code, _, name = pair.encode().partition(b":")
+                require(CODE.fullmatch(code) and WORD.fullmatch(name) and not CODE.search(name),
+                        f"Invalid local name {pair} in {new}")
+                aliases.append((name, code))
+            require(len(dict(aliases)) == len({code for _, code in aliases}) == len(aliases),
+                    f"Repeated local name in {new}")
+            require(projects and re.fullmatch(r"[A-Za-z][\w.]*", new, re.ASCII)
+                    and ".." not in new, f"Invalid module {new}")
+            module = Module(projects, old, new, tuple(changes), tuple(aliases), tuple(spacing))
+            for project in projects:
+                key = project, old
+                require(key in self.hashes and key not in self.by_source, f"Unexpected source {key}")
+                require(self.hashes[key] == self.hashes[projects[0], old], f"Mixed sources in {new}")
+                self.by_source[key] = module
+            require(new not in self.by_name, f"Duplicate reading module {new}")
+            self.by_name[new] = module
+
+    def lookup(self, project, original):
+        key = project, original
+        require(key in self.hashes, f"Unknown source {project} {original}")
+        require(key in self.by_source, f"No reading draft yet for {project} {original}")
+        return self.by_source[key]
+
+    def recover(self, module, graph=None):
+        body = module.path.read_bytes()
+        if body.startswith(HEADER):
+            text, sep, body = body[len(HEADER):].partition(END)
+            require(sep and b"-/" not in text and b"/-" not in text, f"Bad header {module.reading}")
+        require(not CODE.search(body), f"Coded name remains in {module.reading}")
+
+        imports = []
+
+        def undo_import(match):
+            name = match[2].decode()
+            if name == "Mathlib" or name.startswith("Mathlib."):
+                return match[0]
+            require(name in self.by_name, f"{module.reading} imports missing module {name}")
+            ref = self.by_name[name]
+            imports.append(ref.original)
+            for project in module.projects:
+                require(self.by_source.get((project, ref.original)) is ref,
+                        f"{module.reading} uses the wrong version of {name} in {project}")
+            return match[1] + ref.original.encode()
+
+        body = IMPORT.sub(undo_import, body)
+        if graph is not None:
+            for project in module.projects:
+                key = project, module.original
+                require(tuple((project, m) for m in imports) == graph[key],
+                        f"Import inventory mismatch for {key}")
+        body = undo_spacing(body, module.spacing)
+        body = adjust_indents(body, module.changes, reverse=True)
+        body = restore_names(body, self.inverse, dict(module.aliases))
+        expected = self.hashes[module.projects[0], module.original]
+        require(hashlib.sha256(body).hexdigest() == expected, f"Original hash mismatch in {module.reading}")
+        return body
+
+    def verify(self, graph=None):
+        expected = {m.path for m in self.by_name.values()}
+        require(len(expected) == len(self.by_name), "Overlapping reading paths")
+        require(expected == set(EDITION.rglob("*.lean")), "Lean files differ from the index")
+        for module in self.by_name.values():
+            self.recover(module, graph)
+        print(f"Recovered {len(self.by_source):,}/{len(self.hashes):,} original files "
+              f"from {len(self.by_name):,} reading modules")
+        print(f"{len(set(self.inverse.values())):,} original spellings, {len(self.inverse):,} readings")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    options = parser.add_mutually_exclusive_group(required=True)
+    options.add_argument("--verify", action="store_true", help="verify every indexed source digest")
+    options.add_argument("--find", nargs=2, metavar=("PROJECT", "MODULE"), help="locate a reading")
+    options.add_argument("--restore", nargs=2, metavar=("PROJECT", "MODULE"), help="print the original Lean")
+    args = parser.parse_args()
+    try:
+        library = Library()
+        if args.verify:
+            library.verify()
+        elif args.find:
+            print(library.lookup(*args.find).path)
+        else:
+            sys.stdout.buffer.write(library.recover(library.lookup(*args.restore)))
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()

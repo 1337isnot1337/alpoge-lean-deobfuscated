@@ -1,0 +1,31 @@
+/- Reading edition
+Shows that admissible wide scales supply the orthogonality, width, order, and growth
+conditions required for line estimates at every good prime.
+-/
+
+import P.Arithmetic.L.LevelInductionApproximationFramework
+
+noncomputable section
+namespace ArithmeticCore.E.PrimeLifting
+open AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates
+
+theorem parameters_at_each_prime : goodPrimeLineParameters := by
+  intro K n s _ _ w p
+  have ok := w.ok
+  have ht : (10 : ℝ) ^ 6 ≤ ArithmeticCore.Scales.encoding_of_combined_input s := (ArithmeticCore.Scales.le_T_of_le_million le_rfl).trans ok.1
+  have hLe3 : ArithmeticCore.Scales.encoding_of_combined_input s ≤ s.lam := by
+    simpa using ok.pow_le_lam (a := 1) (by have := w.exponent; omega)
+  have hLamJ : s.lam ≤ s.J := by simpa using ok.lam_pow_le_J (a := 1) (by have := K.hBeGe; omega)
+  have hIndexJ : 2 ≤ s.J := by linarith
+  have hJLarge3 : 2 * s.J ≤ s.J ^ 10 := by
+    have : s.J ≤ s.J ^ 9 := le_self_pow₀ (by linarith) (by norm_num)
+    nlinarith
+  have hp : s.J ^ 10 ≤ ((p.1 : ℕ) : ℝ) := p.2.1
+  have h0 : 0 < ArithmeticCore.Scales.encoding_of_combined_input s := by linarith
+  refine ⟨⟨?_, by rw [ArithmeticCore.Scales.etaOfScale]; positivity, ?_, by linarith, by linarith⟩, rfl, ht,
+    (ArithmeticCore.Scales.le_T (n : ℝ)).trans ok.1, ok.pow_le_lam w.exponent⟩
+  · exact_mod_cast (show (7 : ℝ) ≤ ((p.1 : ℕ) : ℝ) by linarith)
+  · rw [ArithmeticCore.Scales.etaOfScale, inv_pow, inv_lt_comm₀ (by positivity) (by norm_num)]
+    nlinarith
+
+end ArithmeticCore.E.PrimeLifting

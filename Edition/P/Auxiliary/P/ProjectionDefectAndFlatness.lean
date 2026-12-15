@@ -1,0 +1,191 @@
+/- Reading edition
+Studies the defect between limit pairing and inner product, proving nonnegativity,
+invariance, Lipschitz bounds, and that on flat sets the projection is isometric and
+midpoint-preserving, with a box distance estimate.
+-/
+
+module
+
+public import P.Auxiliary.H.HeightModelAndLocalPointAxioms
+import P.Auxiliary.L.LocalLawsAndBoxCouplings
+import P.Auxiliary.D.DyadicAveragingDistanceBounds
+
+@[expose] public section
+
+open Filter Topology Asymptotics MeasureTheory
+open scoped NNReal BigOperators
+
+namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
+
+namespace HeightModel
+variable {R : GrowthScale} (W : HeightModel R)
+private theorem depth_nonneg {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) : 0 ≤ 𝔭.depth R := hPrime.2.1.tendsto_scaled_log_increment.2
+theorem defect_nonneg {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) (z x : W.X) : 0 ≤ W.lexKey 𝔭 z x := by
+  rw [lexKey, GramCone.inner_comm]
+  exact sub_nonneg.2 (W.inner_le_pairing_proj 𝔭 z x hPrime)
+theorem defect_smul2 {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) (g : ProjectiveVarieties2) (z x : W.X) : W.lexKey 𝔭 (g • z) (g • x) = W.lexKey 𝔭 z x := by
+  rw [lexKey, lexKey, W.actOn 𝔭 g x hPrime, W.pairing3 𝔭 g z _ hPrime, W.inner_smul_smul2]
+private theorem pairing_zero_left {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) (p) : W.busemannSlope 𝔭 0 p = 0 := by
+  rw [← GramCone.zero_smul' (0 : W.X), W.busemann_smul_shift 𝔭 0 0 p hPrime, NNReal.coe_zero, zero_mul]
+theorem pairing_sub_le_norm_mul_dist {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) (x : W.X) (p q) : W.busemannSlope 𝔭 x p - W.busemannSlope 𝔭 x q ≤ norm2 x * dist p q := by
+  simpa only [W.pairing_zero_left hPrime, sub_zero] using W.pairing_sub_sub_le 𝔭 x 0 p q hPrime
+theorem pairing_sub_le_dist_mul {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) (x y : W.X) (p) :
+    W.busemannSlope 𝔭 x p - W.busemannSlope 𝔭 y p ≤ dist x y * dist p (W.ν 𝔭 0) := by
+  simpa only [W.pairing_base 𝔭 _ hPrime, sub_zero] using W.pairing_sub_sub_le 𝔭 x y p (W.ν 𝔭 0) hPrime
+theorem continuous_rayPairing {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) : Continuous fun q : W.X × W.B 𝔭 => W.busemannSlope 𝔭 q.1 q.2 := by
+  refine continuous_iff_continuousAt.2 fun p => tendsto_iff_dist_tendsto_zero.2 ?_
+  refine squeeze_zero (g := fun q => dist q.1 p.1 * dist q.2 (W.ν 𝔭 0) + norm2 p.1 * dist q.2 p.2)
+    (fun _ => dist_nonneg) (fun q => ?_) ?_
+  · have h₁ := W.pairing_sub_le_dist_mul hPrime q.1 p.1 q.2
+    have h₂ := W.pairing_sub_le_dist_mul hPrime p.1 q.1 q.2
+    have h₃ := W.pairing_sub_le_norm_mul_dist hPrime p.1 q.2 p.2
+    have h₄ := W.pairing_sub_le_norm_mul_dist hPrime p.1 p.2 q.2
+    rw [dist_comm p.1 q.1] at h₂
+    rw [dist_comm p.2 q.2] at h₄
+    rw [Real.dist_eq, abs_le]
+    constructor <;> linarith
+  · exact (by fun_prop : Continuous fun q : W.X × W.B 𝔭 =>
+      dist q.1 p.1 * dist q.2 (W.ν 𝔭 0) + norm2 p.1 * dist q.2 p.2).tendsto' p 0 (by simp)
+private theorem pairing_proj_le_norm_mul_norm {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) (x z : W.X) : W.busemannSlope 𝔭 x (W.ν 𝔭 z) ≤ norm2 x * norm2 z := by
+  simpa only [W.pairing_base 𝔭 x hPrime, sub_zero, W.busemann 𝔭 z hPrime] using W.pairing_sub_le_norm_mul_dist hPrime x (W.ν 𝔭 z) (W.ν 𝔭 0)
+theorem pairing_proj_smul_self {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) (t : ℝ≥0) (x : W.X) : W.busemannSlope 𝔭 x (W.ν 𝔭 (t • x)) = t * norm2 x ^ 2 := by
+  refine le_antisymm ((W.pairing_proj_le_norm_mul_norm hPrime x _).trans_eq ?_) (le_of_eq_of_le ?_ (W.inner_le_pairing_proj 𝔭 x _ hPrime))
+  · rw [GramCone.normOf_smul]
+    ring
+  · rw [GramCone.gram_smul_right, GramCone.norm_sq_eq_weighted_step_sum]
+theorem proj_eq_of_pairing_ge {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) {x z : W.X} (hn : norm2 x = norm2 z)
+    (h : norm2 z ^ 2 ≤ W.busemannSlope 𝔭 x (W.ν 𝔭 z)) : W.ν 𝔭 x = W.ν 𝔭 z := by
+  have hd := W.dist_sq_le 𝔭 x (W.ν 𝔭 z) hPrime
+  rw [W.busemann 𝔭 z hPrime, hn] at hd
+  have zero : dist (W.ν 𝔭 z) (W.ν 𝔭 x) ^ 2 = 0 := le_antisymm (by linarith) (sq_nonneg _)
+  exact (dist_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 zero)).symm
+private theorem defect_quadratic_bound {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) (x z : W.X) (t ς : ℝ≥0) :
+    ς * W.lexKey 𝔭 z (t • x) - ς ^ 2 * (t * norm2 z ^ 2 / 2) ≤ W.busemannSlope 𝔭 x (W.ν 𝔭 (t • x)) +
+      W.busemannSlope 𝔭 (ς • z) (W.ν 𝔭 (t • x)) - W.busemannSlope 𝔭 (x ⊞ ς • z) (W.ν 𝔭 (t • x)) := by
+  have upper := W.pairing_proj_le_norm_mul_norm hPrime (x ⊞ ς • z) (t • x)
+  have box : norm2 (x ⊞ ς • z) ^ 2 = norm2 x ^ 2 + ς ^ 2 * norm2 z ^ 2 + 2 * (ς * pairing2 x z) := by
+    rw [GramCone.norm_sq_eq_weighted_step_sum, GramCone.gramBoxSelf, ← GramCone.norm_sq_eq_weighted_step_sum, ← GramCone.norm_sq_eq_weighted_step_sum, GramCone.normOf_smul, GramCone.gram_smul_right,
+      mul_pow]
+  have mean : norm2 (x ⊞ ς • z) * norm2 x ≤ norm2 x ^ 2 + ς * pairing2 x z + ς ^ 2 * norm2 z ^ 2 / 2 := by
+    nlinarith [sq_nonneg (norm2 (x ⊞ ς • z) - norm2 x)]
+  have mean' := mul_le_mul_of_nonneg_left mean t.coe_nonneg
+  rw [GramCone.normOf_smul] at upper
+  rw [W.pairing_proj_smul_self hPrime, W.busemann_smul_shift 𝔭 ς z _ hPrime, lexKey, GramCone.inner_smul_smul]
+  linarith
+theorem sum_depth_defect_le {ι : Type} [Fintype ι] (𝔭 : ι → Place2) (hPrime : ∀ a, (𝔭 a).withinBounds R)
+    (hd : Pairwise fun a a' => (𝔭 a).IsCoprime2 R (𝔭 a')) (x z : W.X) (d : ℝ)
+    (h : ∀ᶠ ς : ℝ≥0 in 𝓝[>] 0, W.D x + W.D (ς • z) - W.D (x ⊞ ς • z) ≤ ς * d) (t : ι → ℝ≥0) :
+    ∑ a, (𝔭 a).depth R * W.lexKey (𝔭 a) z (t a • x) ≤ d := by
+  set C : ℝ := ∑ a, (𝔭 a).depth R * (t a * norm2 z ^ 2 / 2) with hC
+  have lim : Tendsto (fun ς : ℝ≥0 => d + ς * C) (𝓝[>] 0) (𝓝 d) :=
+    ((by fun_prop : Continuous fun ς : ℝ≥0 => d + ς * C).tendsto' 0 d (by simp)).mono_left nhdsWithin_le_nhds
+  refine ge_of_tendsto lim ?_
+  filter_upwards [h, self_mem_nhdsWithin] with ς hSigmaLe pos
+  have col := W.col 𝔭 (fun a => W.ν (𝔭 a) (t a • x)) x (ς • z) hPrime hd
+  have hSumEstimate4 := Finset.sum_le_sum fun a (_ : a ∈ Finset.univ) =>
+    mul_le_mul_of_nonneg_left (W.defect_quadratic_bound (hPrime a) x z (t a) ς) (depth_nonneg (hPrime a))
+  have left : ∑ a, (𝔭 a).depth R * (ς * W.lexKey (𝔭 a) z (t a • x) - ς ^ 2 * (t a * norm2 z ^ 2 / 2)) =
+      ς * ∑ a, (𝔭 a).depth R * W.lexKey (𝔭 a) z (t a • x) - ς ^ 2 * C := by
+    rw [hC, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun a _ => by ring
+  rw [left] at hSumEstimate4
+  simp only [mul_sub, mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib] at hSumEstimate4
+  exact le_of_mul_le_mul_left (by linarith) (NNReal.coe_pos.2 pos)
+theorem dist_proj_eq_of_flat {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) {S : Set W.X} (h : W.DefectVanishesOn 𝔭 S) {x y : W.X} (hx : x ∈ S) (hy : y ∈ S) :
+    dist (W.ν 𝔭 x) (W.ν 𝔭 y) = dist x y := by
+  have h1 := W.pairing_sub_sub_le 𝔭 x y (W.ν 𝔭 x) (W.ν 𝔭 y) hPrime
+  have hxx := h x hx x hx
+  have hxy := h x hx y hy
+  have hyx := h y hy x hx
+  have hYY := h y hy y hy
+  unfold lexKey at hxx hxy hyx hYY
+  have hd := GramCone.dist_sq_eq_integral_shiftOverlap x y
+  have hc := GramCone.inner_comm x y
+  refine le_antisymm (W.dist_le3 𝔭 x y hPrime) ?_
+  rcases (dist_nonneg : 0 ≤ dist x y).eq_or_lt with h0 | h0
+  · rw [← h0]; exact dist_nonneg
+  · exact le_of_mul_le_mul_left (by nlinarith) h0
+theorem proj_midpoint_of_flat {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) {S : Set W.X} (h : W.DefectVanishesOn 𝔭 S) {x y : W.X} (hx : x ∈ S) (hy : y ∈ S)
+    (hm : (1 / 2 : ℝ≥0) • (x ⊞ y) ∈ S) :
+    W.ν 𝔭 ((1 / 2 : ℝ≥0) • (x ⊞ y)) = CompleteCATZeroSpace.mid (W.ν 𝔭 x) (W.ν 𝔭 y) := by
+  have left := GramCone.dist_sq_le_of_segment x x y
+  have right := GramCone.dist_sq_le_of_segment y x y
+  rw [dist_self] at left
+  rw [dist_self, dist_comm y x, dist_comm y] at right
+  refine CompleteCATZeroSpace.eq_geodesic_of_dist_le (by norm_num) ?_ ?_
+  · rw [W.dist_proj_eq_of_flat hPrime h hx hm, W.dist_proj_eq_of_flat hPrime h hx hy]
+    exact le_of_sq_le_sq (by linarith) (by positivity)
+  · rw [W.dist_proj_eq_of_flat hPrime h hm hy, W.dist_proj_eq_of_flat hPrime h hx hy]
+    exact le_of_sq_le_sq (by linarith) (by positivity)
+theorem isFlat_of_additive_height {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) (hd : 0 < 𝔭.depth R) {S : Set W.X}
+    (h : ∀ x ∈ S, ∀ z ∈ S, ∀ t : ℝ≥0, W.D (x ⊞ t • z) = W.D x + W.D (t • z)) : W.DefectVanishesOn 𝔭 S := by
+  intro x hx z hz
+  have bound := W.sum_depth_defect_le (fun _ : Unit => 𝔭) (fun _ => hPrime) Subsingleton.pairwise x z 0
+    (Eventually.of_forall fun ς => by rw [h x hx z hz ς, sub_self, mul_zero]) fun _ => 1
+  rw [Fintype.sum_unique, one_smul] at bound
+  exact le_antisymm (nonpos_of_mul_nonpos_right bound hd) (W.defect_nonneg hPrime z x)
+private theorem proj_comb_midpoint {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) {S : Set W.X} (h : W.DefectVanishesOn 𝔭 S) {ι : Type} [Fintype ι]
+    {Γ : ι → ι → ℝ} (c : GramCombination W.X ι Γ) (hc : Set.range c.comb ⊆ S) (a b : ι → ℝ≥0) :
+    W.ν 𝔭 (c.comb ((1 / 2 : ℝ≥0) • (a + b))) = CompleteCATZeroSpace.mid (W.ν 𝔭 (c.comb a)) (W.ν 𝔭 (c.comb b)) := by
+  have eq : c.comb ((1 / 2 : ℝ≥0) • (a + b)) = (1 / 2 : ℝ≥0) • (c.comb a ⊞ c.comb b) := by
+    rw [c.weighted_sum_smul, c.weightedGeneratorSum_add]
+  rw [eq]
+  exact W.proj_midpoint_of_flat hPrime h (hc ⟨a, rfl⟩) (hc ⟨b, rfl⟩) (hc ⟨_, eq⟩)
+theorem dist_proj_le_of_flat_approx {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) (x x' : W.X) (e N : ℝ)
+    (h : ∀ m : ℕ, ∃ (y : Fin m → W.X) (S S' : Set W.X), W.DefectVanishesOn 𝔭 S ∧ W.DefectVanishesOn 𝔭 S' ∧
+      (∀ l, norm2 (y l) ≤ N) ∧ Pairwise (fun l l' => pairing2 (y l) (y l') = 0) ∧
+      (∃ (Γ Γ' : Option (Fin m) → Option (Fin m) → ℝ) (c : GramCombination W.X _ Γ) (c' : GramCombination W.X _ Γ'),
+        Set.range c.comb ⊆ S ∧ Set.range c'.comb ⊆ S' ∧ c.comb (Pi.single none 1) = x ∧
+        c'.comb (Pi.single none 1) = x' ∧
+        ∀ l, c.comb (Pi.single (some l) 1) = y l ∧ c'.comb (Pi.single (some l) 1) = y l) ∧
+      ∀ l, dist (W.ν 𝔭 (x ⊞ y l)) (W.ν 𝔭 (x' ⊞ y l)) ≤ e) :
+    dist (W.ν 𝔭 x) (W.ν 𝔭 x') ≤ e := by
+  have small : Tendsto (fun j : ℕ => √((1 / 2) ^ j * N ^ 2)) atTop (𝓝 0) := by
+    simpa only [zero_mul, Real.sqrt_zero] using
+      ((tendsto_pow_atTop_nhds_zero_of_lt_one (r := (1 / 2 : ℝ)) (by norm_num) (by norm_num)).mul_const (N ^ 2)).sqrt
+  have lim := (small.add_const e).add small
+  rw [zero_add, add_zero] at lim
+  refine ge_of_tendsto' lim fun j => ?_
+  obtain ⟨y, S, S', hS, hS', hN, trace_zero_on_real_span, ⟨Γ, Γ', c, c', hc, hc', rfl, rfl, hy⟩, he⟩ := h (2 ^ j)
+  have controlled_approx_of_same_point := DyadicAveraging.dist_comb_dyadic_average_le c j (Pi.single none 1) (fun l => Pi.single (some l) 1) (N := N)
+    (by simpa only [(hy _).1] using hN) (by simpa only [(hy _).1] using trace_zero_on_real_span)
+  have hApproxBound2 := DyadicAveraging.dist_comb_dyadic_average_le c' j (Pi.single none 1) (fun l => Pi.single (some l) 1) (N := N)
+    (by simpa only [(hy _).2] using hN) (by simpa only [(hy _).2] using trace_zero_on_real_span)
+  have hMoment3 := DyadicAveraging.dist_dyadic_average_le (f := fun a => W.ν 𝔭 (c.comb a)) (f' := fun a => W.ν 𝔭 (c'.comb a)) (e := e)
+    (W.proj_comb_midpoint hPrime hS c hc) (W.proj_comb_midpoint hPrime hS' c' hc') j
+    (fun l => Pi.single none 1 + Pi.single (some l) 1) (fun l => Pi.single none 1 + Pi.single (some l) 1)
+    (by simpa only [c.weightedGeneratorSum_add, c'.weightedGeneratorSum_add, (hy _).1, (hy _).2] using he)
+  refine (dist_triangle4 _ _ _ _).trans (add_le_add (add_le_add ((W.dist_le3 𝔭 _ _ hPrime).trans controlled_approx_of_same_point) hMoment3) ?_)
+  rw [dist_comm]
+  exact (W.dist_le3 𝔭 _ _ hPrime).trans hApproxBound2
+theorem dist_proj_box_sq_le {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) (x' x'' ω : W.X) (h : pairing2 x' ω ≤ pairing2 x'' ω) :
+    dist (W.ν 𝔭 (x' ⊞ ω)) (W.ν 𝔭 (x'' ⊞ ω)) ^ 2 ≤ 8 * dist (W.ν 𝔭 x') (W.ν 𝔭 x'') * norm2 ω +
+      4 * dist (W.ν 𝔭 x') (W.ν 𝔭 x'') ^ 2 + 8 * W.lexKey 𝔭 ω x' := by
+  set p := W.ν 𝔭 x' with hp
+  set q' := W.ν 𝔭 (x' ⊞ ω) with hq'
+  set q'' := W.ν 𝔭 (x'' ⊞ ω) with hq''
+  set δ := dist p (W.ν 𝔭 x'') with hδ
+  have δ0 : 0 ≤ δ := dist_nonneg
+  have hApproxBound2 : dist p q' ≤ norm2 ω + δ := by
+    linarith [W.dist_le3 𝔭 x' (x' ⊞ ω) hPrime, GramCone.dist_self_box_le_norm x' ω]
+  have hDistLe4 : dist p q'' ≤ norm2 ω + δ := by
+    linarith [W.dist_le3 𝔭 x'' (x'' ⊞ ω) hPrime, GramCone.dist_self_box_le_norm x'' ω, dist_triangle p (W.ν 𝔭 x'') q'']
+  have low : ∀ x, pairing2 x ω + norm2 ω ^ 2 ≤ W.busemannSlope 𝔭 ω (W.ν 𝔭 (x ⊞ ω)) := fun x => by
+    rw [GramCone.norm_sq_eq_weighted_step_sum, GramCone.inner_comm]
+    exact (GramCone.gramBoxLe ω x ω).trans (W.inner_le_pairing_proj 𝔭 ω _ hPrime)
+  have hMidEnergyLe : pairing2 x' ω + norm2 ω ^ 2 ≤ W.busemannSlope 𝔭 ω (CompleteCATZeroSpace.mid q' q'') := by
+    refine le_trans ?_ (W.busemann_regular 𝔭 ω hPrime q' q'' (1 / 2) (by norm_num))
+    linarith [low x', low x'']
+  have eventually_low_gap_top : norm2 ω ^ 2 - dist p (CompleteCATZeroSpace.mid q' q'') ^ 2 ≤ 2 * W.lexKey 𝔭 ω x' := by
+    have profile_le_add_abs := W.pairing_sub_le_norm_mul_dist hPrime ω (CompleteCATZeroSpace.mid q' q'') p
+    rw [dist_comm _ p] at profile_le_add_abs
+    rw [lexKey, ← hp]
+    nlinarith [sq_nonneg (norm2 ω - dist p (CompleteCATZeroSpace.mid q' q''))]
+  have cn := CompleteCATZeroSpace.dist_mid_sq_le q' q'' p
+  have sq' := pow_le_pow_left₀ dist_nonneg hApproxBound2 2
+  have hDistSqLe := pow_le_pow_left₀ dist_nonneg hDistLe4 2
+  linarith
+
+end HeightModel
+
+end AuxiliaryTheory.EffectiveMixedShimuraModelForm

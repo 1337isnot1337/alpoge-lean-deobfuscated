@@ -1,0 +1,122 @@
+/- Reading edition
+Derives coordinate Gram and distance formulas for compatible filtration pairs and bounds
+the variation of squared norms using projective filtration scores.
+-/
+
+module
+
+public import P.PrimeCoordinates.T.ThreePointCrossPairing
+public import P.PrimeCoordinates.T.ThreePointFiltrationFrames
+
+@[expose] public section
+
+open Filter Topology MeasureTheory
+open scoped NNReal BigOperators
+noncomputable section
+namespace AuxiliaryTheory.PrimeCoordinates.AbcCriteria
+open MetricCone CompleteCATZeroSpace LocalModels EquivariantFiltrationPair
+variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime]
+variable {M : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M}
+
+theorem card_prime_projective_line : Fintype.card (OnePoint (ZMod p)) = p + 1 := by
+  have h : Fintype.card (Option (ZMod p)) = p + 1 := by rw [Fintype.card_option, ZMod.card p]
+  exact h
+
+theorem two_le_prime_real : (2 : ℝ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).two_le
+
+theorem exists_point_ne_both (s t : OnePoint (ZMod p)) : ∃ u, s ≠ u ∧ t ≠ u := by
+  classical
+  have h : ({s, t} : Finset (OnePoint (ZMod p))).card < (Finset.univ : Finset (OnePoint (ZMod p))).card := by
+    have := (Fact.out : p.Prime).two_le
+    have := Finset.card_le_two (a := s) (b := t)
+    rw [Finset.card_univ, card_prime_projective_line]
+    omega
+  obtain ⟨u, -, hu⟩ := Finset.exists_mem_notMem_of_card_lt_card h
+  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hu
+  exact ⟨u, Ne.symm hu.1, Ne.symm hu.2⟩
+
+theorem exists_two_distinct_other_points (s : OnePoint (ZMod p)) : ∃ t u, s ≠ t ∧ s ≠ u ∧ t ≠ u := by
+  obtain ⟨t, ht, -⟩ := exists_point_ne_both s s
+  obtain ⟨u, hu, hu'⟩ := exists_point_ne_both s t
+  exact ⟨t, u, ht, hu, hu'⟩
+
+theorem sum_image_univ_of_injective (x : ℝ) : ∑ _s : OnePoint (ZMod p), x = (p + 1) * x := by
+  rw [Finset.sum_const, Finset.card_univ, card_prime_projective_line, nsmul_eq_mul]
+  push_cast
+  rfl
+
+variable {X Y Z L : EquivariantFiltrationPair a}
+
+theorem pairing_comm2 (X Y : EquivariantFiltrationPair a) : pairing4 X Y = pairing4 Y X := inner_comm _ _
+
+theorem pairing_smul_smul2 (s t : ℝ≥0) (X Y : EquivariantFiltrationPair a) : pairing4 (s • X) (t • Y) = s * t * pairing4 X Y := inner_smul_smul _ _ _ _
+
+theorem pairing_smul_left (s : ℝ≥0) (X Y : EquivariantFiltrationPair a) : pairing4 (s • X) Y = s * pairing4 X Y := inner_smul_left2 _ _ _
+
+theorem pairing_smul_right (t : ℝ≥0) (X Y : EquivariantFiltrationPair a) : pairing4 X (t • Y) = t * pairing4 X Y := inner_smul_right2 _ _ _
+
+theorem pairing_self (X : EquivariantFiltrationPair a) : pairing4 X X = norm2 (X.f 0) ^ 2 := inner_self _
+
+theorem gram_same_coordinate (h : Compatible3 X Y) (s) : pairing2 (X.coordinateSetoid s) (Y.coordinateSetoid s) = pairing4 X Y / 2 := by
+  classical
+  rw [h.gram_projective_midpoints, ite_eq_left rfl]
+
+theorem gram_distinct_coordinates (h : Compatible3 X Y) {s t} (hst : s ≠ t) : pairing2 (X.coordinateSetoid s) (Y.coordinateSetoid t) = -pairing4 X Y / 2 := by
+  classical
+  rw [h.gram_projective_midpoints, ite_eq_right hst]
+
+theorem coordinate_norm_sq_of_orthogonal (X : EquivariantFiltrationPair a) (s) : norm2 (X.coordinateSetoid s) ^ 2 = pairing4 X X / 2 := by
+  rw [← inner_self, gram_same_coordinate X.compatible_refl]
+
+theorem orthogonal_of_distinct_coordinates (h : Compatible3 X Y) {s t} (hst : s ≠ t) : Orthogonal2 (Y.coordinateSetoid s) (Y.coordinateSetoid t) (X.coordinateSetoid s) :=
+  ((Y.opposite_projective_midpoints hst).compatible_iff_inner_add_eq_zero _).1 (h.cancels_projective_midpoints hst).1
+
+theorem dist_coordinate_sq_eq_half (h : Compatible3 X Y) (s) :
+    dist (X.coordinateSetoid s) (Y.coordinateSetoid s) ^ 2 = (pairing4 X X + pairing4 Y Y - 2 * pairing4 X Y) / 2 := by
+  rw [dist_sq_eq_norm_sq_sub_inner, coordinate_norm_sq_of_orthogonal, coordinate_norm_sq_of_orthogonal, gram_same_coordinate h]
+  ring
+
+theorem dist_coordinate_eq (h : Compatible3 X Y) (s t) : dist (X.coordinateSetoid s) (Y.coordinateSetoid s) = dist (X.coordinateSetoid t) (Y.coordinateSetoid t) := by
+  rw [← sq_eq_sq₀ dist_nonneg dist_nonneg, dist_coordinate_sq_eq_half h, dist_coordinate_sq_eq_half h]
+
+variable [Algebra (ZMod p) K]
+
+def component2 (X : EquivariantFiltrationPair a) (v : OnePoint K) : M.F := X.coordinateSetoid (Function.invFun (embed2 p) v)
+
+theorem shifted_step_prime_embedding (X : EquivariantFiltrationPair a) (s) : component2 X (embed2 p s) = X.coordinateSetoid s := by
+  rw [component2, Function.leftInverse_invFun (embed2 p).injective]
+
+variable [Infinite K] [CharP K p] [PerfectRing K p]
+
+def saturated_of_lift_base (X : EquivariantFiltrationPair a) : FrobeniusProjectiveFiltration p M := projectiveLimit p (Finset.univ.map (embed2 p)) (component2 X)
+
+def indexWeight (X : EquivariantFiltrationPair a) (η : FrobeniusProjectiveFiltration p M) : ℝ := ProjectiveFiltration.filtrationScore (Finset.univ.map (embed2 p)) (component2 X) η
+
+theorem compatible_pairing_sum_formula (X : EquivariantFiltrationPair a) (η : FrobeniusProjectiveFiltration p M) : indexWeight X η = ∑ s, ProjectiveFiltration.localPairing (embed2 p s) (X.coordinateSetoid s) η - η.degree4 := by
+  simp only [indexWeight, ProjectiveFiltration.filtrationScore, Finset.sum_map, shifted_step_prime_embedding]
+
+theorem model_generic_fiber_eq_star (X : EquivariantFiltrationPair a) (t) : (saturated_of_lift_base X).eval2 t = X.star 1 t := by
+  simp only [saturated_of_lift_base, generic_fiber_projective_limit, EquivariantFiltrationPair.star, projectiveStar, _root_.one_smul]
+  rfl
+
+theorem interpolated_shift_norm_sq (X : EquivariantFiltrationPair a) : norm2 (saturated_of_lift_base X) = X.S := by
+  rw [S, ← model_generic_fiber_eq_star, ProjectiveFiltration.normFromZero_genericFiber]
+
+theorem model_satisfies_limit_condition (X : EquivariantFiltrationPair a) : ProjectiveFiltration.IsSupportingFiltration (Finset.univ.map (embed2 p)) (component2 X) (saturated_of_lift_base X) := projective_limit_condition p _ _
+
+theorem filtrationScore_le_genericInner (X : EquivariantFiltrationPair a) {η : FrobeniusProjectiveFiltration p M} (h : η.HasFiniteDegree2) : indexWeight X η ≤ pairing2 η (saturated_of_lift_base X) := (model_satisfies_limit_condition X).le η h
+
+theorem index_weight_model_eq_sq (X : EquivariantFiltrationPair a) : indexWeight X (saturated_of_lift_base X) = X.S ^ 2 := by
+  rw [← interpolated_shift_norm_sq]; exact (model_satisfies_limit_condition X).eq
+
+theorem norm_sq_variation_bounds {R : EquivariantFiltrationPair a} (h : Compatible3 X R) : X.S ^ 2 - R.S ^ 2 - 2 * (indexWeight X (saturated_of_lift_base R) - indexWeight R (saturated_of_lift_base R)) ≤
+    2 * ((p + 1) * dist (X.coordinateSetoid OnePoint.infty) (R.coordinateSetoid OnePoint.infty)) ^ 2 := by
+  have h₁ := ((model_satisfies_limit_condition R).norm_sq_variation_bounds (model_satisfies_limit_condition X)).2
+  have h₂ : ∑ v ∈ Finset.univ.map (embed2 p), dist (component2 R v) (component2 X v) =
+      (p + 1) * dist (X.coordinateSetoid OnePoint.infty) (R.coordinateSetoid OnePoint.infty) := by
+    simp only [Finset.sum_map, shifted_step_prime_embedding]
+    rw [← sum_image_univ_of_injective]
+    exact Finset.sum_congr rfl fun s _ => by rw [dist_comm, dist_coordinate_eq h]
+  rwa [h₂, interpolated_shift_norm_sq, interpolated_shift_norm_sq] at h₁
+
+end AuxiliaryTheory.PrimeCoordinates.AbcCriteria

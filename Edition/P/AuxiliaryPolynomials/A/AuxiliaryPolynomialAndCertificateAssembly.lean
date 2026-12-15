@@ -1,0 +1,32 @@
+/- Reading edition
+Combines counting, support and divisibility estimates to establish auxiliary polynomial
+existence and derive bounded certificates assuming polynomial elimination.
+-/
+
+import P.AuxiliaryPolynomials.G.GeometricWeightedMeanLowerBound
+import P.AuxiliaryPolynomials.W.WeightedGeometricTailEstimate
+import P.AuxiliaryPolynomials.E.ExponentialPoleEstimateFromTail
+import P.AuxiliaryPolynomials.W.WeightedCountingFromMeanAndPoleBounds
+import P.AuxiliaryPolynomials.D.DyadicCertificateHarmonicBalance
+import P.AuxiliaryPolynomials.W.WittFrameSubstitutionSupportBounds
+import P.AuxiliaryPolynomials.W.WittTwistChartSupportBounds
+import P.AuxiliaryPolynomials.V.VanishingPolynomialViaCounting
+import P.AuxiliaryPolynomials.C.ChartOrderDivisibilityViaLift
+import P.AuxiliaryPolynomials.W.WittDerivativeParameterDivisibility
+import P.AuxiliaryPolynomials.T.ThreePlaceAuxiliaryPolynomialCriterion
+import P.AuxiliaryPolynomials.C.CertificateCriterionByLevel
+
+namespace ArithmeticCore.AuxiliaryPolynomials
+
+private theorem auxiliary_polynomial_and_certificates :
+    AuxiliaryPolynomialExistence ∧ (PolynomialElimination.Elimination → CertificateFamily 4 certificateDepth certificateDegreeBound2) :=
+  assembleGridAndElimination weightedMeanLowerBound tailEstimate tailToExcessBound weightedDimensionCount explicitHarmonicInequality linearChangeWeights substitutionSupport
+    existsPolynomialWithSupport supportToDivisibility derivativeDivisibilityLoss supportToVanishing eliminationToCertificates
+
+theorem auxiliary_polynomial : AuxiliaryPolynomialExistence :=
+  auxiliary_polynomial_and_certificates.1
+
+theorem certificates_of_elimination : PolynomialElimination.Elimination → CertificateFamily 4 certificateDepth certificateDegreeBound2 :=
+  auxiliary_polynomial_and_certificates.2
+
+end ArithmeticCore.AuxiliaryPolynomials

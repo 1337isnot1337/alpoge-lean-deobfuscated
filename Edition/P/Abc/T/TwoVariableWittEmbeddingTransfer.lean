@@ -1,0 +1,50 @@
+/- Reading edition
+Identifies the two-variable Witt embedding with coordinate renaming and proves that it
+preserves weight bounds and commutes with Frobenius lifting.
+-/
+
+import P.Abc.A.AuxiliaryPolynomialExports
+import P.CoordinateModels.R.ReindexingAndWeightFiltrations
+
+noncomputable section
+namespace ArithBounds.Abc.TwoStageMethod
+open MvPolynomial AuxiliaryTheory.CoordinateModels.WittPolynomials
+open AuxiliaryTheory.CoordinateModels.WittPolynomials.SevenSlotEmbedding (mapCoordIndex ev_genericWitt_eq_rename wittMap_rename_genericWitt rename_mem_weightedSubmodule)
+
+section
+variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (r m : ℕ)
+
+omit [Fact p.Prime] in
+private theorem embed_eq_rename :
+    embedTwoVariables p K r m = rename (mapCoordIndex (Sum.inl : Fin 2 → PointIndex r)
+      (depPrime := constantDepth 2 (m + 1)) (dep := fun _ : PointIndex r => m + 1) fun _ => rfl) :=
+  ev_genericWitt_eq_rename (p := p) _
+
+private theorem wittMap_embed_genericWitt (i : Fin 2) :
+    WittVector.map (embedTwoVariables p K r m).toRingHom (wittVariables p (constantDepth 2 (m + 1)) K i) =
+      wittVariables p (fun _ : PointIndex r => m + 1) K (.inl i) := by
+  rw [embed_eq_rename]
+  exact wittMap_rename_genericWitt _ i
+
+private theorem embed_polyLift (f : MvPolynomial (Fin 2) K) :
+    embedTwoVariables p K r m (transferMap p _ K f) = transferMap p _ K (rename Sum.inl f) := by
+  have key : (embedTwoVariables p K r m).comp (transferMap p (constantDepth 2 (m + 1)) K) =
+      (transferMap p (fun _ : PointIndex r => m + 1) K).comp (rename Sum.inl) := by
+    refine MvPolynomial.algHom_ext fun i => ?_
+    rw [AlgHom.comp_apply, AlgHom.comp_apply, rename_X, transferMap, transferMap, aeval_X, aeval_X, map_pow,
+      ← wittMap_embed_genericWitt p K r m i, WittVector.map_coeff]
+    rfl
+  exact DFunLike.congr_fun key f
+
+omit [Fact p.Prime] in
+private theorem embed_mem_weightedSubmodule (τ : PointIndex r → ℝ) (γ : ℝ) (P : CoordPolynomial K (constantDepth 2 (m + 1)))
+    (hP : P ∈ weightAtMost p _ K (fun i => τ (.inl i)) γ) : embedTwoVariables p K r m P ∈ weightAtMost p _ K τ γ := by
+  rw [embed_eq_rename]
+  exact rename_mem_weightedSubmodule (ω := τ) _ hP
+
+end
+
+theorem weight_transfer : WeightTransferSpec := fun p _ K _ r m =>
+  ⟨embed_mem_weightedSubmodule p K r m, embed_polyLift p K r m⟩
+
+end ArithBounds.Abc.TwoStageMethod

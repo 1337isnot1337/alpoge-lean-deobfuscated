@@ -5,6 +5,9 @@ import gzip
 from pathlib import Path
 import re
 
+import edition
+import routes
+
 
 def check(condition, message):
     if not condition:
@@ -120,6 +123,15 @@ def main():
     upstream = check_imports(sources)
     readme = Path("README.md").read_text()
     check_count(readme, "upstream modules", upstream, "README.md")
+    library = edition.Library()
+    graph, sizes = routes.inputs()
+    library.verify(graph)
+    check(routes.status(library, graph, sizes) == routes.STATUS.read_text(),
+          "Update proof coverage with python3 scripts/routes.py --update")
+    recovered = len(library.by_source)
+    check(f"{recovered:,} of {len(sources):,} original paths" in readme, "Update path coverage in README.md")
+    check_count(readme, "reading modules", len(library.by_name), "README.md")
+    check_count(readme, "proposed names", len(library.inverse), "README.md")
     entries = check_entries(sources)
     progress = Path("PROGRESS.md").read_text()
     modules = re.findall(r"^\| ([PQR]\.M\d+) \| (.+) \|$", progress, re.M)

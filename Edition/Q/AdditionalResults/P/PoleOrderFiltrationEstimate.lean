@@ -1,0 +1,99 @@
+/- Reading edition
+Introduces a reflected integer weight subtracting base contributions from tail weights and
+uses it to place evaluations of an auxiliary polynomial at perturbed chart points in a
+controlled filtration level.
+-/
+
+module
+public import Q.AdditionalResults.T.TruncatedWittChartRepresentation
+public import Q.AdditionalResults.W.WittChartFiltrationBounds
+
+@[expose] public section
+
+noncomputable section
+namespace WittAuxiliary
+open MvPolynomial
+open scoped Polynomial ENNReal
+
+namespace PoleOrderEstimate
+set_option linter.unusedSectionVars false
+variable {p : ℕ} [Fact p.Prime] {n : ℕ} {k : Type*} [Field k] [CharP k p] {β : Type*}
+  {B' : β → Matrix (Fin n) (Fin n) (WittVector p k)} {m μ₁ μ₂ T : ℕ} {P : MvPolynomial (V n) k}
+
+def torusReflectionPair (p : ℕ) {n : ℕ} (e : Fin n → ℕ) (i0 : Fin n) (v : V n) : ℤ :=
+  (copyTailWeight p i0 v : ℤ) - ∑ i, (e i : ℤ) * (w0 i v : ℤ)
+
+theorem weight_torusReflection (e : Fin n → ℕ) (i0 : Fin n) (a : V n →₀ ℕ) :
+    Finsupp.weight (torusReflectionPair p e i0) a =
+      (Finsupp.weight (copyTailWeight p i0) a : ℤ) - ∑ i, (e i : ℤ) * (Finsupp.weight (w0 i) a : ℤ) := by
+  simp only [Finsupp.weight_apply, Finsupp.sum, torusReflectionPair, Nat.cast_sum, Finset.mul_sum]
+  rw [Finset.sum_comm (s := Finset.univ), ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun v _ => ?_
+  rw [nsmul_eq_mul, mul_sub, Finset.mul_sum]
+  congr 1
+  exact Finset.sum_congr rfl fun i _ => by rw [smul_eq_mul, Nat.cast_mul]; ring
+
+theorem torusReflection_base (e : Fin n → ℕ) (i0 i : Fin n) : torusReflectionPair p e i0 (i, 0) = -(e i : ℤ) := by
+  simp [torusReflectionPair, copyTailWeight, w0]
+
+theorem torusReflection_of_ne_zero (e : Fin n → ℕ) (i0 : Fin n) (v : V n) (hWitness : v.2 ≠ 0) :
+    torusReflectionPair p e i0 v = (copyTailWeight p i0 v : ℤ) := by
+  have : ∀ i : Fin n, w0 i v = 0 := fun i => by
+    simp only [w0]; rw [if_neg]; rintro rfl; exact hWitness rfl
+  simp [torusReflectionPair, this]
+
+theorem change_support_weight_bound {K : Type*} [Field K] [CharP K p] [Algebra k K] {Φ : Filtration2 K} {τ : K} (hΦ : Loc Φ τ)
+    (hk : ∀ c : k, algebraMap k K c ∈ Φ.F 0) (hP : AuxVar B' m μ₁ μ₂ T P) (b : β)
+    {e : Fin n → ℕ} {i0 : Fin n} (he : ¬ p ∣ e i0) {E : ℕ} (hE : ∀ i, e i + m + 1 ≤ E)
+    {Z : WittVector p K} {S η : Fin n → WittVector p K}
+    (hDataZ : HasWittDegreeBound Φ 0 m Z) (hZPos : Z.coeff 0 = τ) (hS : ∀ i, HasWittDegreeBound Φ 0 m (S i))
+    (hS0 : ∀ i, Φ.U ((S i).coeff 0)) (hη : ∀ i, HasWittDegreeBound Φ (-(E : ℤ)) m (η i))
+    (hM : μ₂ + 2 * T * ∑ i, e i ≤ μ₁ * ∑ i, e i) :
+    ev k (act2 (B' b) (fun i => Z ^ e i * S i + η i)) P ∈
+      Φ.F (-((μ₁ * ∑ i, e i - (μ₂ + 2 * T * ∑ i, e i) : ℕ) : ℤ)) := by
+  classical
+  obtain ⟨y, hy0, hyAux6, hStepError⟩ := exists_chart_of_filtered_perturbation hΦ he hE hDataZ hZPos hS hS0 hη
+  rw [ev_eq_of_truncate_eq hP.supp (z' := act2 (B' b) (chart2 p e i0 y))
+    (fun i => truncate_arithmeticAction_congr (B' b) (z := fun i => Z ^ e i * S i + η i) hStepError i)]
+  set Q := ev k (act2 (B' b) (chart2 p e i0 (X : V n → MvPolynomial (V n) k))) P with hQDef
+  have h1 : ev k (act2 (B' b) (chart2 p e i0 y)) P = aeval y Q := by
+    rw [hQDef, ev_map_eq]
+    congr 2
+    funext i
+    rw [map_arithmeticAction]
+    congr 2
+    funext i'
+    rw [map_chart]
+    simp
+  rw [h1]
+  have hQs : Q ∈ supported k {v : V n | v.2 ≤ m} :=
+    arithmeticAction_eval_supported (fun i => chart_coeff_supported m e i0 i) (B' b) hP.supp
+  refine Filtration2.aeval_mem_of_weight_le Φ hΦ.mono hk (torusReflectionPair p e i0) y _ Q ?_ ?_
+  · intro v hWitness
+    have hvm : v.2 ≤ m := (mem_supported.1 hQs) hWitness
+    obtain ⟨i, j⟩ := v
+    rcases Nat.eq_zero_or_pos j with rfl | hj
+    · rw [torusReflection_base]; exact hy0 i
+    · rw [torusReflection_of_ne_zero e i0 (i, j) (Nat.pos_iff_ne_zero.1 hj)]
+      exact hyAux6 i j hj hvm
+  · intro a ha
+    rw [weight_torusReflection]
+    have hUpperEstimate := hP.pole b e i0 a ha
+    have hlo : μ₁ * ∑ i, e i ≤ ∑ i, e i * Finsupp.weight (w0 i) a := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_le_sum fun i _ => ?_
+      rw [mul_comm]
+      exact Nat.mul_le_mul_left _ (hP.lo b e i0 i a ha)
+    have hLo : ((μ₁ * ∑ i, e i : ℕ) : ℤ) ≤ ∑ i, (e i : ℤ) * (Finsupp.weight (w0 i) a : ℤ) := by
+      exact_mod_cast hlo
+    have hWeight2 : (Finsupp.weight (copyTailWeight p i0) a : ℤ) ≤ ((μ₂ + 2 * T * ∑ i, e i : ℕ) : ℤ) := by
+      exact_mod_cast hUpperEstimate
+    rw [Nat.cast_sub hM]
+    linarith
+
+end PoleOrderEstimate
+
+variable {p : ℕ} [Fact p.Prime] {n : ℕ} {k : Type*} [Field k] [CharP k p] {β : Type*}
+  {B' : β → Matrix (Fin n) (Fin n) (WittVector p k)} {m μ₁ μ₂ T : ℕ} {P : MvPolynomial (V n) k}
+
+end WittAuxiliary

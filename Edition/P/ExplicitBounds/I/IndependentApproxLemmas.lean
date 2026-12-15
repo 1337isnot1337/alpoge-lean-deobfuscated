@@ -1,0 +1,65 @@
+/- Reading edition
+Derives independent modular approximations from fresh-coordinate data, converts near-fixed
+approximations into near-independent fixed points after renaming, and proves monotonicity
+of the near-fixed predicate.
+-/
+
+import P.ExplicitBounds.S.SymmetrizationLawStatements
+import P.PrimeCoordinates.R.RenamingSupportsAndConjugation
+import P.ExplicitBounds.H.HeightAndPrimeLawsBundle
+import P.ExplicitBounds.C.CouplingLawsBundle
+
+open scoped NNReal BigOperators
+noncomputable section
+namespace ArithBounds.Symmetrization
+open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
+
+theorem exists_indep_mod_approx (hV : CouplingLaws) : ExistsIndepModApprox := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hComponent2, -⟩ := hV
+  intro σ _ _ q _ V I I' E₀ p hVAux hSeparation hEZero
+  obtain ⟨⟨J, hIndexJ⟩, -⟩ := hEZero.1
+  obtain ⟨g, K, hK, hex⟩ := PrimeCoordinates.exists_involutive_swap_disjoint (J \ I') (I ∪ I')
+  obtain ⟨-, hKI, hDisjointKIPrime⟩ : Disjoint K (J \ I') ∧ Disjoint K I ∧ Disjoint K I' := by
+    simpa [Finset.disjoint_union_right] using hK
+  have hfix : renameFamily g V = V := funext fun α =>
+    PrimeCoordinates.Renaming.rename_eq_of_disjoint (PrimeCoordinates.isInvolutiveSwap.renaming hex).1
+      (Finset.disjoint_union_left.2 ⟨Finset.sdiff_disjoint, hDisjointKIPrime⟩) (hVAux α)
+  have hRes := hComponent2 q V E₀ p hEZero (fun α => ⟨I', hVAux α⟩) g
+  rw [hfix] at hRes
+  refine ⟨fun α => rename2 g (E₀ α), hRes, ?_⟩
+  have hJ' : DependsOn (fun ω α => E₀ α ω) ((J ∩ I' ∪ J \ I' : Finset CoordSlot) : Set CoordSlot) := by
+    rwa [Finset.union_comm, Finset.sdiff_union_inter]
+  have hJAux2 : Disjoint (J ∩ I') (J \ I' ∪ K) :=
+    Finset.disjoint_union_right.2
+      ⟨(Finset.disjoint_sdiff_inter J I').symm, (hDisjointKIPrime.mono_right Finset.inter_subset_right).symm⟩
+  refine PrimeCoordinates.indep_of_disjoint_supports (PrimeCoordinates.isInvolutiveSwap.depends_on_rename hex hJAux2 hJ')
+    (PrimeCoordinates.RenamingInvariance.restrict_dependsOn I) ?_
+  exact Finset.disjoint_union_left.2
+    ⟨hSeparation.symm.mono_left Finset.inter_subset_right, hKI⟩
+
+theorem near_indep_of_approx (hW : HeightPrimeLaws) : NearIndepOfApprox := by
+  obtain ⟨-, -, -, -, -, -, -, hMono, hAnd, -⟩ := hW
+  intro A d n S σ _ _ I F g y e p m m' hS hF
+  refine hMono S (m + m') (m + m') _ _ (hAnd S m m' _ _ hS hF) le_rfl ?_
+  rintro P - ⟨hSP, E, hE, hind⟩
+  obtain ⟨w, hw, hd⟩ := hSP E hE
+  refine ⟨σ → ZMod ((P : ℕ) ^ n), fun ω α => rename2 g⁻¹ (E α) ω, g⁻¹ • w, hind, fun h hh => ?_, ?_⟩
+  · have hT : rename2 (g * h * g⁻¹) (fun ω α => E α ω) = fun ω α => E α ω := by
+      calc rename2 (g * h * g⁻¹) (fun ω α => E α ω)
+          = rename2 g (rename2 h (rename2 g⁻¹ (fun ω α => E α ω))) := rfl
+        _ = rename2 (g * g⁻¹) (fun ω α => E α ω) := congrArg (rename2 g) hh
+        _ = fun ω α => E α ω := by rw [mul_inv_cancel]; rfl
+    calc h • g⁻¹ • w = g⁻¹ • ((g * h * g⁻¹) • w) := by rw [mul_smul, mul_smul, inv_smul_smul]
+      _ = g⁻¹ • w := by rw [hw _ fun α => funext fun ω => congrFun (congrFun hT ω) α]
+  · have hr : A.restrictValue P (g⁻¹ • y) = g⁻¹ • A.restrictValue P y := ArithmeticModel.reduce_action P g⁻¹ y
+    rw [hr, _root_.dist_smul]
+    exact hd
+
+theorem near_fixed_mono (hW : HeightPrimeLaws) : NearFixedMono := by
+  obtain ⟨-, -, -, -, -, -, -, hMono, -⟩ := hW
+  intro A d n S σ _ _ F y e p m e' p' m' hS he hp hm
+  refine hMono S m m' _ _ hS hm fun P _ hq E hE => ?_
+  obtain ⟨w, hw, hd⟩ := hq E ⟨hE.1, hE.2.trans hp⟩
+  exact ⟨w, hw, hd.trans he⟩
+
+end ArithBounds.Symmetrization
