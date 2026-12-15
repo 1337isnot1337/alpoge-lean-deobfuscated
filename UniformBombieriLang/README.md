@@ -49,3 +49,9 @@ The teaching file has only Mathlib imports. The Edition build is only
 for the comparison; it is not a build of the published theorem.
 
 The [pinned Lean 4.34.1 replay](https://github.com/aadrianvv/alpoge-lean-deobfuscated/actions/runs/49504812484) passed the exact type, standard-axiom and proof-dependency checks.
+
+## Related passages
+
+- [Linear pullback of a system of equations](LinearPullback.md): track the degree and recover the original cut-out set after applying the linear map.
+- [Conditional projection and dominance](ProjectionDominance.md): use the common kernel to compare the ratio fields before invoking the stated transfer hypothesis.
+- [A separator from a bounded cover](CoveredSetSeparator.md): multiply one equation per proper piece and use the given witness to prove the product does not vanish everywhere.
