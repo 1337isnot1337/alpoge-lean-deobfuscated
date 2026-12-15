@@ -1,6 +1,26 @@
 /- Reading edition
-Combines periodic strip sampling and circle interpolation with explicit exponential
-estimates to extend auxiliary function bounds from the sampling grid to a small bidisc.
+P.M08531 · From a grid of samples to a small bidisc
+
+Notation in terms of ℓ ≥ 46000: ρ = ℓ² (`rho2`), λ = ℓ⁷ (`lambdaVar`), T = 2 · 10⁵ ℓ²⁸
+(`Compat`) and q = ρT = 2 · 10⁵ ℓ³⁰. The auxiliary function G(t, s) has period 1 in t and
+satisfies |G| ≤ exp(q/2) (`hSqLeCube`) for |Im t| ≤ λ and |s| ≤ 1. Let R = exp(−ρ)
+(`taggedConsistencyRows`). Suppose |G| ≤ exp(−3q) (`firstErrorBound`) at the points
+t = j/n₁, s = R · exp(2πik/(2T)) with 0 ≤ j < n₁ and 0 ≤ k < 2T, where n₁ is odd and
+2q/λ ≤ n₁ ≤ 3q/λ. Then |G(t, s)| ≤ exp(−1.4q) for |t| ≤ R and |s| ≤ R (source lines 153–216).
+
+First fix a sample value of s. P.M49429 with Y = λ and n = n₁ bounds G by a number E for all
+t with |Im t| ≤ 1/n₁ (lines 200–210). Then fix t with |t| ≤ R. Lines 17–34 give
+n₁ ≤ exp(ℓ²), so R ≤ 1/n₁ and the first step applies to this t at all 2T sample values of s.
+P.M23739 with n = 2T and r = R now gives |G(t, s)| ≤ 10TE + 4 exp(q/2) R²ᵀ (lines 211–216).
+
+Lines 36–151 compare the exponents. With x = πn₁λ ≥ 2πq we have
+exp(q/2 − x) ≤ exp(−3q) and sinh(x) ≥ exp(x)/4, so E ≤ (72n₁ + 48) exp(−3q) (lines 51–90).
+On the other side R²ᵀ = exp(−2q), so the last term is 4 exp(−1.5q) (lines 91–96). This term
+decides the exponent. Passing from 1.5 to 1.4 leaves a factor exp(−0.1q), which absorbs the
+4. The polynomial factor 10T(72n₁ + 48) is absorbed by exp(−1.6q) (lines 105–133).
+
+Lines 218–219 insert the two sampling theorems. The size, periodicity and differentiability
+of G remain a hypothesis here, and P.M73207 supplies them.
 -/
 
 import Mathlib
@@ -155,7 +175,7 @@ theorem combined_interpolation_error_le (ℓ n1 : ℕ) (hℓ : 46000 ≤ ℓ) (h
     linarith
   linarith
 
-theorem grid_to_bidisc_of_interpolation (h1s : A.PeriodicStripSamplingBound) (hSecondCond4 : A.CircleInterpolationBound) (h3f : A.AuxiliaryFunctionAnalyticBounds) : A.GridToBidiscBound := by
+theorem grid_to_bidisc_of_interpolation (h1s : A.PeriodicStripSamplingBound) (hCircle : A.CircleInterpolationBound) (h3f : A.AuxiliaryFunctionAnalyticBounds) : A.GridToBidiscBound := by
   intro l Λ ℓ K1 _ _ ι l1 r H n1 hodd hlo hhi F hFCondition hFAux hg t s ht hs
   have hℓ := H.hEllLarge
   have hOneLe39 : 1 ≤ ℓ := by omega
@@ -216,7 +236,7 @@ theorem grid_to_bidisc_of_interpolation (h1s : A.PeriodicStripSamplingBound) (hS
   have hImBound : |t.im| ≤ 1 / (n1 : ℝ) := (Complex.abs_im_le_norm t).trans (ht.trans hRadiusLeInvNOne)
   have htY : |t.im| ≤ A.lambdaVar ℓ := hImBound.trans hInvNOneLeLambda
   have hTwiceOrderPos : 0 < 2 * Compat ℓ := by unfold Compat leftKer; positivity
-  have hSectionBound := hSecondCond4 (fun s => A.auxiliaryFunction Λ ℓ F t s) (A.hSqLeCube ℓ) _ (A.taggedConsistencyRows ℓ) (2 * Compat ℓ) hTwiceOrderPos hRadiusPos hrr1 hErrorBound21
+  have hSectionBound := hCircle (fun s => A.auxiliaryFunction Λ ℓ F t s) (A.hSqLeCube ℓ) _ (A.taggedConsistencyRows ℓ) (2 * Compat ℓ) hTwiceOrderPos hRadiusPos hrr1 hErrorBound21
     (hds t htY) (fun s hs => hFunctionBound t s htY hs) (fun j hj => hStripBound j hj t hImBound) s hs
   exact hSectionBound.trans (combined_interpolation_error_le ℓ n1 hℓ hlo hhi)
 

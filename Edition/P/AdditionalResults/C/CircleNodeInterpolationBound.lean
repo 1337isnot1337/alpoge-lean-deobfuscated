@@ -1,6 +1,26 @@
 /- Reading edition
-Constructs interpolation at equally spaced circle nodes and bounds a holomorphic function
-on the inner disk by 5nε + 4Mrⁿ.
+P.M23739 · Bounding a function on a small disc from n points of its boundary
+
+Let φ be holomorphic on the closed unit disc with |φ| ≤ M there, and let |φ| ≤ ε at the n
+points zⱼ = r · exp(2πij/n), where 0 < r ≤ 1/2. Then |φ(s)| ≤ 5nε + 4Mrⁿ for |s| ≤ r
+(source lines 117–216). The proof subtracts an interpolant and divides by wⁿ − rⁿ.
+
+Interpolant. Let P(s) = ∑ⱼ φ(zⱼ) · (1/n) ∑ₘ (s/zⱼ)ᵐ with 0 ≤ m < n (lines 17–21). At a node,
+s/zⱼ is an n-th root of unity, so the inner sum is n for s = zⱼ and 0 at the other nodes
+(lines 36–59). Hence P = φ at every node. If (|s|/r)ᵐ ≤ B for all m < n, then
+|P(s)| ≤ nεB (lines 69–99).
+
+Quotient. The zeros of wⁿ − rⁿ are exactly the nodes, and they are simple because r > 0
+(lines 107–115 and 136–150). By P.M75267 the quotient q = (φ − P)/(wⁿ − rⁿ) is holomorphic
+in the unit disc and continuous on its closure (line 162). On |w| = 1 the denominator is at
+least 1 − rⁿ ≥ 1/2, since rⁿ ≤ r ≤ 1/2, and |P| ≤ nεr⁻⁽ⁿ⁻¹⁾. The maximum principle then gives
+|q| ≤ 2(M + nεr⁻⁽ⁿ⁻¹⁾) on the whole disc (lines 151–187).
+
+Return to |s| ≤ r. Here |P(s)| ≤ nε and |sⁿ − rⁿ| ≤ 2rⁿ (lines 190–197). The factor rⁿ turns
+2M into 4Mrⁿ and reduces the large power r⁻⁽ⁿ⁻¹⁾ to r, which leaves 4nεr ≤ 4nε
+(lines 198–213). With n = 10, r = 1/10, M = 1 and ε = 10⁻¹² the bound is 4.5 · 10⁻¹⁰.
+
+P.M49429 repeats the argument on a strip. P.M08531 applies both, one in each variable.
 -/
 
 import Mathlib
@@ -14,7 +34,7 @@ namespace CyclicIsogenyBounds.PeriodMethod.AnalyticInterpolation
 
 open Complex Set Filter Topology Metric
 
-noncomputable def hermitianDomain2 (n : ℕ) : ℂ := Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (n : ℂ))
+noncomputable def unitRoot (n : ℕ) : ℂ := Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (n : ℂ))
 
 noncomputable def circleNode (r : ℝ) (n j : ℕ) : ℂ :=
   (r : ℂ) * Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (j : ℂ) / (n : ℂ))
@@ -25,13 +45,13 @@ noncomputable def circleInterpolationBasis (r : ℝ) (n j : ℕ) (s : ℂ) : ℂ
 noncomputable def circleInterpolant (φ : ℂ → ℂ) (r : ℝ) (n : ℕ) (s : ℂ) : ℂ :=
   ∑ j ∈ Finset.range n, φ (circleNode r n j) * circleInterpolationBasis r n j s
 
-theorem circle_node_eq_mul_root_pow (r : ℝ) (n j : ℕ) : circleNode r n j = (r : ℂ) * hermitianDomain2 n ^ j := by
-  rw [circleNode, hermitianDomain2, ← Complex.exp_nat_mul]; congr 2; ring
+theorem circle_node_eq_mul_root_pow (r : ℝ) (n j : ℕ) : circleNode r n j = (r : ℂ) * unitRoot n ^ j := by
+  rw [circleNode, unitRoot, ← Complex.exp_nat_mul]; congr 2; ring
 
-theorem root_is_primitive {n : ℕ} (hn : 0 < n) : IsPrimitiveRoot (hermitianDomain2 n) n :=
+theorem root_is_primitive {n : ℕ} (hn : 0 < n) : IsPrimitiveRoot (unitRoot n) n :=
   Complex.isPrimitiveRoot_exp n hn.ne'
 
-theorem norm_root_pow {n : ℕ} (hn : 0 < n) (j : ℕ) : ‖hermitianDomain2 n ^ j‖ = 1 := by
+theorem norm_root_pow {n : ℕ} (hn : 0 < n) (j : ℕ) : ‖unitRoot n ^ j‖ = 1 := by
   rw [norm_pow, (root_is_primitive hn).norm'_eq_one hn.ne', one_pow]
 
 theorem norm_circle_node {r : ℝ} (hr : 0 < r) {n : ℕ} (hn : 0 < n) (j : ℕ) : ‖circleNode r n j‖ = r := by
@@ -42,23 +62,23 @@ theorem circle_basis_at_node {r : ℝ} (hr : 0 < r) {n : ℕ} (hn : 0 < n) {j k 
     circleInterpolationBasis r n j (circleNode r n k) = if j = k then 1 else 0 := by
   have hr' : (r : ℂ) ≠ 0 := by exact_mod_cast hr.ne'
   have hω := root_is_primitive hn
-  have hOmegaNeZero : hermitianDomain2 n ≠ 0 := hω.ne_zero hn.ne'
+  have hOmegaNeZero : unitRoot n ≠ 0 := hω.ne_zero hn.ne'
   have hn' : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
   rw [circleInterpolationBasis, circle_node_eq_mul_root_pow, circle_node_eq_mul_root_pow]
-  have hq : (r : ℂ) * hermitianDomain2 n ^ k / ((r : ℂ) * hermitianDomain2 n ^ j) = hermitianDomain2 n ^ k / hermitianDomain2 n ^ j := by
+  have hq : (r : ℂ) * unitRoot n ^ k / ((r : ℂ) * unitRoot n ^ j) = unitRoot n ^ k / unitRoot n ^ j := by
     field_simp
   rw [hq]
   split_ifs with hjk
   · subst hjk
-    have : hermitianDomain2 n ^ j / hermitianDomain2 n ^ j = 1 := div_self (pow_ne_zero _ hOmegaNeZero)
+    have : unitRoot n ^ j / unitRoot n ^ j = 1 := div_self (pow_ne_zero _ hOmegaNeZero)
     rw [this]; simp only [one_pow, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one]
     field_simp
-  · have hRatioNeOne : hermitianDomain2 n ^ k / hermitianDomain2 n ^ j ≠ 1 := by
+  · have hRatioNeOne : unitRoot n ^ k / unitRoot n ^ j ≠ 1 := by
       intro h
       rw [div_eq_one_iff_eq (pow_ne_zero _ hOmegaNeZero)] at h
       exact hjk (hω.pow_inj hk hj h).symm
     rw [geom_sum_eq hRatioNeOne]
-    have hRatioPowOne : (hermitianDomain2 n ^ k / hermitianDomain2 n ^ j) ^ n = 1 := by
+    have hRatioPowOne : (unitRoot n ^ k / unitRoot n ^ j) ^ n = 1 := by
       rw [div_pow, ← pow_mul, ← pow_mul, mul_comm k, mul_comm j, pow_mul, pow_mul, hω.pow_eq_one,
         one_pow, one_pow, div_one]
     rw [hRatioPowOne]; simp
@@ -127,11 +147,11 @@ theorem disk_bound_of_circle_samples : CyclicIsogenyBounds.PeriodMethod.A.Circle
   have hr1 : r ≤ 1 := by linarith
   have hrn : r ^ n ≤ r := pow_le_of_le_one hr.le hr1 hn.ne'
   set P : ℂ → ℂ := circleInterpolant φ r n with hP
-  set sf : ℂ → ℂ := fun w => w ^ n - (r : ℂ) ^ n with hMulEvalBound
+  set sf : ℂ → ℂ := fun w => w ^ n - (r : ℂ) ^ n with hSfDef
   set g : ℂ → ℂ := fun w => φ w - P w with hg
   have hPDiff : Differentiable ℂ P := by
     rw [hP]; unfold circleInterpolant circleInterpolationBasis; fun_prop
-  have hSfDiff : Differentiable ℂ sf := by rw [hMulEvalBound]; fun_prop
+  have hSfDiff : Differentiable ℂ sf := by rw [hSfDef]; fun_prop
   have hClosureBall : closure (ball (0 : ℂ) 1) = closedBall 0 1 := closure_ball 0 one_ne_zero
   have hfr : frontier (ball (0 : ℂ) 1) = sphere 0 1 := frontier_ball 0 one_ne_zero
   have hgd : DifferentiableOn ℂ g (ball 0 1) :=
@@ -146,11 +166,11 @@ theorem disk_bound_of_circle_samples : CyclicIsogenyBounds.PeriodMethod.A.Circle
     intro z _ hz
     refine ⟨hGZeroOfSf z hz, ?_⟩
     have hSfDeriv : HasDerivAt sf ((n : ℂ) * z ^ (n - 1)) z := by
-      rw [hMulEvalBound]; exact (hasDerivAt_pow n z).sub_const _
+      rw [hSfDef]; exact (hasDerivAt_pow n z).sub_const _
     rw [hSfDeriv.deriv]
     have hZNeZero : z ≠ 0 := by
       rintro rfl
-      have : (r : ℂ) ^ n = 0 := by simpa [hMulEvalBound, zero_pow hn.ne'] using hz
+      have : (r : ℂ) ^ n = 0 := by simpa [hSfDef, zero_pow hn.ne'] using hz
       exact pow_ne_zero n (by exact_mod_cast hr.ne' : (r : ℂ) ≠ 0) this
     exact mul_ne_zero (by exact_mod_cast hn.ne') (pow_ne_zero _ hZNeZero)
   have hSfLowerBound : ∀ z : ℂ, ‖z‖ = 1 → 1 / 2 ≤ ‖sf z‖ := by
@@ -164,15 +184,15 @@ theorem disk_bound_of_circle_samples : CyclicIsogenyBounds.PeriodMethod.A.Circle
     rw [mem_ball, dist_zero_right, not_lt] at hz'
     have := hSfLowerBound z (le_antisymm hz hz')
     intro h0; rw [h0, norm_zero] at this; linarith
-  have hMaxModulus := diff_cont_on_cl_extended_quotient isOpen_ball hgd hSfDiff hGCont hSimpleZeros hout
+  have hQuotAnalytic := diff_cont_on_cl_extended_quotient isOpen_ball hgd hSfDiff hGCont hSimpleZeros hout
   set C : ℝ := 2 * (M + n * ε * (1 / r) ^ (n - 1)) with hC
-  have hPowLe19 : ∀ z : ℂ, ‖z‖ ≤ 1 → ∀ m : ℕ, m < n → (‖z‖ / r) ^ m ≤ (1 / r) ^ (n - 1) := by
+  have hBasisPowLe : ∀ z : ℂ, ‖z‖ ≤ 1 → ∀ m : ℕ, m < n → (‖z‖ / r) ^ m ≤ (1 / r) ^ (n - 1) := by
     intro z hz m hm
     have h1r : 1 ≤ 1 / r := by rw [le_div_iff₀ hr]; linarith
     calc (‖z‖ / r) ^ m ≤ (1 / r) ^ m :=
           pow_le_pow_left₀ (by positivity) (div_le_div_of_nonneg_right hz hr.le) m
       _ ≤ (1 / r) ^ (n - 1) := pow_le_pow_right₀ h1r (by omega)
-  have hQuotBound : ∀ z ∈ frontier (ball (0 : ℂ) 1), ‖denominator_mul_inv_height_pow_le g sf z‖ ≤ C := by
+  have hQuotBound : ∀ z ∈ frontier (ball (0 : ℂ) 1), ‖extendedQuotient g sf z‖ ≤ C := by
     intro z hz
     rw [hfr, mem_sphere, dist_zero_right] at hz
     have hs0 : sf z ≠ 0 := by
@@ -182,15 +202,15 @@ theorem disk_bound_of_circle_samples : CyclicIsogenyBounds.PeriodMethod.A.Circle
       have h1 : ‖g z‖ ≤ ‖φ z‖ + ‖P z‖ := norm_sub_le _ _
       have h2 := hM z hz.le
       have h3 : ‖P z‖ ≤ n * ε * (1 / r) ^ (n - 1) :=
-        norm_circle_interpolant_le φ hr hn (hPowLe19 z hz.le) hNodeBound
+        norm_circle_interpolant_le φ hr hn (hBasisPowLe z hz.le) hNodeBound
       linarith
     have hBoundAt := hSfLowerBound z hz
     rw [div_le_iff₀ (by linarith), hC]
     nlinarith [norm_nonneg (g z)]
   have hSMem : s ∈ closure (ball (0 : ℂ) 1) := by
     rw [hClosureBall, mem_closedBall, dist_zero_right]; linarith
-  have hq := Complex.norm_le_of_forall_mem_frontier_norm_le isBounded_ball hMaxModulus hQuotBound hSMem
-  have hPhiDecomp : φ s = P s + sf s * denominator_mul_inv_height_pow_le g sf s := by
+  have hq := Complex.norm_le_of_forall_mem_frontier_norm_le isBounded_ball hQuotAnalytic hQuotBound hSMem
+  have hPhiDecomp : φ s = P s + sf s * extendedQuotient g sf s := by
     rw [mul_extended_quotient (hGZeroOfSf s)]; simp [hg]
   have hPs : ‖P s‖ ≤ n * ε * 1 := by
     refine norm_circle_interpolant_le φ hr hn (fun m _ => ?_) hNodeBound
@@ -204,7 +224,7 @@ theorem disk_bound_of_circle_samples : CyclicIsogenyBounds.PeriodMethod.A.Circle
     obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
     rw [Nat.add_sub_cancel, pow_succ, mul_comm (r ^ k) r, mul_assoc, ← mul_pow,
       mul_one_div_cancel hr.ne', one_pow, mul_one]
-  have hProdBound : ‖sf s * denominator_mul_inv_height_pow_le g sf s‖ ≤ 2 * r ^ n * C := by
+  have hProdBound : ‖sf s * extendedQuotient g sf s‖ ≤ 2 * r ^ n * C := by
     rw [norm_mul]; exact mul_le_mul hNormSub hq (norm_nonneg _) (by positivity)
   have hBoundExpand : 2 * r ^ n * C = 4 * M * r ^ n + 4 * n * ε * r := by
     have : 2 * r ^ n * C = 4 * M * r ^ n + 4 * n * ε * (r ^ n * (1 / r) ^ (n - 1)) := by
@@ -216,7 +236,7 @@ theorem disk_bound_of_circle_samples : CyclicIsogenyBounds.PeriodMethod.A.Circle
       have h0 : 0 ≤ 4 * (n : ℝ) * ε := by positivity
       nlinarith
     linarith
-  calc ‖P s + sf s * denominator_mul_inv_height_pow_le g sf s‖ ≤ ‖P s‖ + ‖sf s * denominator_mul_inv_height_pow_le g sf s‖ := norm_add_le _ _
+  calc ‖P s + sf s * extendedQuotient g sf s‖ ≤ ‖P s‖ + ‖sf s * extendedQuotient g sf s‖ := norm_add_le _ _
     _ ≤ n * ε * 1 + 2 * r ^ n * C := add_le_add hPs hProdBound
     _ ≤ 5 * n * ε + 4 * M * r ^ n := by rw [hBoundExpand, mul_one]; exact hfin
 
