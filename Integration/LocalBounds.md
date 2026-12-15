@@ -424,7 +424,7 @@ and proves the comparison required in P.M67108, lines 54–61. There
 are two changes of scale. With b Witt coordinates and e = 1/E, first
 set A = na, ε = e/(2b) and N = ε/A. At the chosen σ the corresponding
 box has parameters Aσ, Nσ and Δ = εNσ. Its scale conditions follow
-from the explicit height bound and σ ≥ (k + 1)F².
+from the explicit height bound, k ≥ 1 and σ ≥ (k + 1)F².
 
 To use the same box for both estimates, take a precision D large
 enough for the original approximation and the grid lift. Evaluate
@@ -439,17 +439,19 @@ the cutoffs but preserves the number of leaves.
   required weight space. The two threshold cutoffs add to the
   prescribed cutoff after the loss of e. The relative length is
   at most 5b/σ.
-* **Lower bound.** Divide locally by Q, whose evaluation is nonzero.
+* **Lower bound.** The input a′ ≥ 3e gives (1 − e)a′ − e ≥ e because
+  e(1 − 3e) ≥ 0. This permits the lower estimate at the reduced cutoff.
+  Divide locally by Q, whose evaluation is nonzero.
   Congruence transfer puts QH in the word constraint. The remainder
   lies in the vanishing summand, so their sum meets the polynomial
   condition. For a word with m leaves the relative length is at
   least the mass bound minus (m + 1)5b/σ.
 
 The [normalization lemmas](../RationalAbc/LocalEstimate/Normalization.lean)
-use 5b ≤ F, m ≤ k and σ ≥ (k + 1)F². Multiplying the upper error by
+use 5b ≤ F, k ≥ 1, m ≤ k and σ ≥ (k + 1)F². Multiplying the upper error by
 F gives at most 1/k. The scaled loss on the lower side is at most
-one and the scaled mass is at least two. Thus the lower bound after
-multiplication by F is at least one.
+one. The height assumption supplies `hmass`, which says the scaled mass is
+at least two. Subtracting the loss leaves at least one.
 
 The [assembly checker](../scripts/check_local_assembly.py) compares
 the seven helpers in the spaces and words sections in Lean. The

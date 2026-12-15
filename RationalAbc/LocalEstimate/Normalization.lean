@@ -4,11 +4,11 @@ import RationalAbc.LocalEstimate.Scale
 # Normalizing both relative length estimates
 
 Write e = 1/E, A = na, ε = e/(2b) and N = ε/A. The explicit height
-bound makes F at least 5b and gives 1 ≤ FN. At scale σ ≥ (k + 1) F²
+bound makes F at least 5b and gives 1 ≤ FN. For k ≥ 1 and σ ≥ (k + 1) F²,
 this same F converts an upper error of 5b/σ into at most 1/k.
 On the lower side each leaf and the distinguished atom cost 5b/σ.
-Their combined scaled loss is at most one, leaving at least one unit
-of the scaled mass.
+For at most k leaves the scaled loss is at most one. If the scaled
+mass is at least two, at least one unit remains.
 
 These numerical implications do not use the geometry of the cells.
 They are extracted from project 11, P.M77216, theorem w081014.

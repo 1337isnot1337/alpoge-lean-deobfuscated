@@ -3,14 +3,14 @@ import Integration.LocalEstimateInputs
 import P.M60705
 
 /-!
-# Closing the local comparison
+# Combining the two relative length bounds
 
 The same height F and scale σ control the upper and lower
 relative length errors. To use the two bounds, first transport words
 and polynomials to the representatives modulo pⁿ. The lower comparison
 also needs division by a polynomial nonzero at the selected point.
 
-Reading edition of project 11, P.M77216.
+The final theorem takes nine inputs. See project 11, P.M77216.
 -/
 
 open Filter MeasureTheory
@@ -125,8 +125,8 @@ private theorem word_value_eq_level_eval (d : CoordinateData ζ κ (level dep) X
 end Prime
 
 -- Project 11 · P.M77216 · lines 86–102
--- Fix the height F from n, the cardinality bound and the requested
--- accuracy E. The width is e / (2b), where e = 1/E.
+-- Set F = auxiliaryHeight c n E. The bound relates a and b to F.
+-- The width is e / (2b), where e = 1/E.
 theorem combineLocalBounds : FinalComparisonInput := by
   intro scale extend approximate cells upper lower unit transfer bound ι _ _ dep n c E hne hdepth hc hE
   obtain ⟨ha3, hexp, hmass, hheight⟩ := bound ι dep n c E (logRadius (c * n))
@@ -238,7 +238,7 @@ theorem combineLocalBounds : FinalComparisonInput := by
 
   -- Project 11 · P.M77216 · lines 216–237 · adapted
   -- For the lower bound the mapped word has at most k leaves. Its
-  -- scaled loss is at most one, while the scaled mass is at least two.
+  -- scaled loss is at most one. The input hmass gives scaled mass ≥ 2.
   · intro z T a' K Q hT ha' hK hwK hQ hA
     rw [eval_eq, eval_eq]
     have hx : e ≤ (1 - e) * a' - e := by
