@@ -37,6 +37,22 @@ class SzpiroTableTest(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     check_szpiro.check_reading_side(check_szpiro.table_rows())
 
+    def test_size_root_excerpt_drops_the_unreplayed_namespace(self):
+        excerpt = next(e for e in check_szpiro.EXCERPTS if e["module"] == "P.M66928")
+        lines = [""] * 15
+        lines[8] = "namespace w387988"
+        lines[10] = ("open w351061 w439130.w759970 Real Module NumberField Height UpperHalfPlane "
+                     "CongruenceSubgroup")
+        lines[11] = "open scoped MatrixGroups ModularForm Classical"
+        lines[13] = "noncomputable def w707298 (ε K : ℝ) (N : ℕ) : ℝ :="
+        lines[14] = "  6 * (K * (36 * (N : ℝ)) ^ (1 + ε)) ^ (1 / (2 * (1 - 5 * ε)))"
+        text = check_szpiro.excerpt_text(excerpt, "\n".join(lines))
+        self.assertNotIn("w439130", text)
+        self.assertIn("noncomputable def w707298", text)
+        lines[10] = "open w351061 Real"
+        with self.assertRaises(SystemExit):
+            check_szpiro.excerpt_text(excerpt, "\n".join(lines))
+
     def test_constructors_use_reading_names(self):
         text = check_szpiro.rename_constructors(
             "  | w316087 n => max n 1\n  | .w401001 0 => p\nκ ≠ .w316087 n\nw594332.w514445")

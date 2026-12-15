@@ -25,13 +25,22 @@ COMPLETE = ["P.M86726", "P.M72165", "P.M15763", "P.M63382", "P.M15595", "P.M9311
 # their module. `scope` maps a source line number to the expected text and the command emitted
 # in the replay. The excerpts use only replayed declarations; the rest of each module needs
 # imports outside this replay.
-# - P.M75345, lines 16–19: the composition of the four steps.
+# - P.M66928, lines 14–15: the size root. The rest of the module is not used. Line 11 also opens
+#   w439130.w759970, which is not part of this replay and is not used by lines 14–15.
+# - P.M75345, lines 16–19: the composition of the four steps; lines 21–49: three lemmas on the
+#   size root. Lines 51–97 are not translated.
 # - P.M72228, lines 13–78: the conductor. Lines 80–94 are not used.
 # - P.M47790, P.M38960 and P.M60503: the statements of the conductor comparison. Line 9 of
 #   P.M38960 also opens w387988.w304991, which is not part of this replay and is not used by
 #   lines 64–67.
 EXCERPTS = [
-    dict(module="P.M75345", ranges=[(16, 19)], end="end w387988",
+    dict(module="P.M66928", ranges=[(14, 15)], end="end w387988",
+         scope={9: ("namespace w387988",) * 2,
+                11: ("open w351061 w439130.w759970 Real Module NumberField Height UpperHalfPlane "
+                     "CongruenceSubgroup",
+                     "open w351061 Real Module NumberField Height UpperHalfPlane CongruenceSubgroup"),
+                12: ("open scoped MatrixGroups ModularForm Classical",) * 2}),
+    dict(module="P.M75345", ranges=[(16, 19), (21, 49)], end="end w387988",
          scope={12: ("namespace w387988",) * 2, 14: ("open w351061 Real",) * 2}),
     dict(module="P.M72228", ranges=[(13, 78)], end="end w387988.w007212",
          scope={9: ("namespace w387988.w007212",) * 2, 11: ("open WeierstrassCurve",) * 2}),
@@ -69,7 +78,8 @@ INDUCTIVE_NAMESPACE = "OriginalKodaira"
 INDUCTIVE_RANGE_COMMENT = "-- Project 10 · P.M72228 · lines 13–21"
 
 # Theorems with no source declaration, checked by the axiom audit only.
-COMPOSITIONS = ["explicitInvariantPowerBound_of_abcInequality", "conductorComparison_of_tateData"]
+COMPOSITIONS = ["explicitInvariantPowerBound_of_abcInequality", "conductorComparison_of_tateData",
+                "invariantBound_of_abc_of_conductor"]
 
 # Compiled in this order with `lake env lean`, as for LogGrowth and PrimeIntervals. A library
 # entry in lakefile.toml would change the fingerprint of every recorded edition build.
@@ -78,7 +88,7 @@ FILES = ["SzpiroRationals/Basic.lean", "SzpiroRationals/GcdScaledAbc.lean",
          "SzpiroRationals/InvariantBound.lean", "SzpiroRationals.lean",
          # Not imported by the root module; see `comparison`.
          "SzpiroRationals/Conductor.lean", "SzpiroRationals/ExponentBounds.lean",
-         "SzpiroRationals/ConductorComparison.lean"]
+         "SzpiroRationals/ConductorComparison.lean", "SzpiroRationals/ConductorBound.lean"]
 
 RANGE = re.compile(r"-- Project 10 · (P\.M\d+) · lines (\d+)–(\d+)")
 
@@ -340,7 +350,7 @@ def comparison(directory):
     names = ", ".join(f"``{name}" for name in theorem_names(rows))
     # The root module does not import the conductor files, so that the recorded example check
     # of SzpiroRationals/CheckFromPublishedAbc.lean keeps its fingerprint. Import the last one.
-    code = ("import SzpiroRationals\nimport SzpiroRationals.ConductorComparison\nimport Lean\n"
+    code = ("import SzpiroRationals\nimport SzpiroRationals.ConductorBound\nimport Lean\n"
             + AUDIT.replace("NAMES", names))
     if directory:
         wanted = [r for r in inventory.indexed_rows()
