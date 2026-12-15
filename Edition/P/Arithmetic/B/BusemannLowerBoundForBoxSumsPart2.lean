@@ -14,7 +14,7 @@ open AuxiliaryTheory MetricCone CompleteCATZeroSpace
 private theorem centered_box_centered2 {L : Type*} [CompleteValuedLattice L] (u w : Filtration2 L) : u.center2 ⊞₂ w.center2 =
     (u ⊞₂ w).center2 := by
   rw [Filtration2.center2, Filtration2.center2, Filtration2.center2, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left, MetricCone.box_comm,
-    Filtration2.translate_translate, Filtration2.degree_box, neg_add_rev]
+    Filtration2.translate2_translate2, Filtration2.degree_box, neg_add_rev]
 
 theorem sq_le_twice_defect_of_convex_bound {r c N a b D d : ℝ} (hr : 0 < r) (hc : 0 ≤ c) (hN : 1 ≤ N)
     (hLeading : c ≤ N * r ^ 2)

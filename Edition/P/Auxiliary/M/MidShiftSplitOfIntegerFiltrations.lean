@@ -30,7 +30,7 @@ def centeredMid : Filtration2 L := (mid a k y).translate2 (-shift a k y : ℤ)
 def shiftedOuter : Filtration2 L := (combined_hypotheses a k y).translate2 (shift a k y)
 
 theorem outer_box_centered_eq : shiftedOuter a k y ⊞₂ centeredMid a k y = y := by
-  rw [shiftedOuter, centeredMid, box_translate_left, box_comm, box_translate_left, box_comm, outer_add_mid, translate_translate]
+  rw [shiftedOuter, centeredMid, box_translate_left, box_comm, box_translate_left, box_comm, outer_add_mid, translate2_translate2]
   simp
 
 theorem outer_centered_comparable : StepsComparable (shiftedOuter a k y) (centeredMid a k y) :=
