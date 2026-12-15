@@ -18,7 +18,7 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**575 whole-file translations** · **515 checked translations** · 60 drafts remaining
+**575 whole-file translations** · **518 checked translations** · 57 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
@@ -34,7 +34,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M01257 | [The score gap and nonnegative maximizers](RationalAbc/ScoreBasis.lean) · [Checked](VERIFICATION.md#the-two-interpolation-degrees-and-the-best-score) |
 | P.M01451 | [Counting leaves after expanding the rule tests](RationalAbc/SelectionLeaves.lean) · [Checked](VERIFICATION.md#rule-selection) |
 | P.M01807 | [Signed combinations from nonnegative ones](RationalAbc/LocalEstimate/GaussianCombinations.lean) · [Checked](VERIFICATION.md#extending-gaussianity-beyond-the-positive-cone) |
-| P.M02305 | [Assembling the local estimate](Integration/LocalEstimate.lean) |
+| P.M02305 | [The local estimate at the auxiliary height](RationalAbc/LocalEstimate/LocalEstimateProof.lean) · [Checked](VERIFICATION.md#discharging-the-local-estimate-inputs) |
 | P.M02479 | [Encoded points and factor polynomials](EffectiveRoth/PointWeights.lean) · [Checked](VERIFICATION.md#effective-roth) |
 | P.M02502 | [The distribution of the sum](RationalAbc/LocalEstimate/FiltrationPairing.lean) · [Checked](VERIFICATION.md#joint-laws-and-the-mixed-moment) |
 | P.M02721 | [Admissible weights and tags in expanded tests](RationalAbc/SelectionBounds.lean) · [Checked](VERIFICATION.md#rule-selection) |
@@ -314,7 +314,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M56745 | [Weighted counting and Chernoff tail estimates](EffectiveSubspace/SeriesBounds.lean) · [Checked](VERIFICATION.md#effective-subspace) |
 | P.M56978 | [Representatives of the expanded point](RationalAbc/Fixed/Data.lean) · [Checked](VERIFICATION.md#fixedsystem-inputs) |
 | P.M57201 | [Clearing differential poles from local expansions](MordellPlaneCurves/PoleClearing.lean) · [Checked](VERIFICATION.md#planecurve-geometry) |
-| P.M57609 | [The 24 inputs to the local estimate and their assembly](Integration/LocalEstimateInputs.lean) |
+| P.M57609 | [Assembling the local estimate](RationalAbc/LocalEstimate/EstimateAssembly.lean) · [Checked](VERIFICATION.md#the-local-estimate-as-a-theorem-with-24-inputs) |
 | P.M58460 | [Extend the grid criterion to every dimension](RationalAbc/Elimination/MultislotCriterion.lean) · [Checked](VERIFICATION.md#grid-reductions) |
 | P.M58480 | [Size bound](RationalAbc/Size.lean) · [Checked](VERIFICATION.md#rational-abc-cutoffs-and-final-reductions) |
 | P.M58491 | [Expanded numerators and denominator exponents](RationalAbc/Fixed/Data.lean) · [Checked](VERIFICATION.md#fixedsystem-inputs) |
@@ -416,7 +416,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M76710 | [All three coefficient laws](RationalAbc/LocalEstimate/RelativeCoefficientProjections.lean) · [Checked](VERIFICATION.md#constructing-the-coefficient-projections) |
 | P.M76977 | [Witt vector Verschiebung and coefficient lemmas](EffectiveSubspace/Basic.lean) · [Checked](VERIFICATION.md#effective-subspace) |
 | P.M77181 | [Logarithmic gap](RationalAbc/LogGap.lean) · [Checked](VERIFICATION.md#rational-abc-cutoffs-and-final-reductions) |
-| P.M77216 | [Final comparison of the normalized lengths](Integration/CombineLocalBounds.lean) |
+| P.M77216 | [Final comparison of the normalized lengths](RationalAbc/LocalEstimate/CombineLocalBounds.lean) · [Checked](VERIFICATION.md#comparing-upper-and-lower-lengths) |
 | P.M77540 | [From CN to the four-point bound](RationalAbc/Lifts/GeodesicInequalities.lean) · [Checked](VERIFICATION.md#geodesic-inequalities-limits-and-isometries) |
 | P.M77618 | [Witt coordinate substitution](RationalAbc/Membership/CoordinateSubstitution.lean) · [Checked](VERIFICATION.md#rational-abc-and-local-estimates) |
 | P.M77897 | [A sufficient condition for associativity](RationalAbc/LocalEstimate/FiltrationApproximation.lean) · [Checked](VERIFICATION.md#finite-approximations-and-addition) |

@@ -1878,6 +1878,32 @@ From line 54 the [smaller interface](RationalAbc/LocalEstimate/GaussianData.lean
 | --- | --- |
 | P.M86419 | [Construct the shifted thresholds](RationalAbc/LocalEstimate/ThresholdConstruction.lean#L240) — A three-selector sum yields variance (4j + 2)κ and residual variance 2κ j/(j + 1). Couple it to the observed coordinates and pull the Gaussian bound back to cells. The original model is preserved. |
 
+## The local estimate as a theorem with 24 inputs
+
+An auxiliary comparison covers the vanishing subspaces, the scale bounds, the word length laws and their constructor in P.M35199 and P.M67108. It uses the projected sampling hypothesis and gives neither file whole-module credit.
+
+The [ledger](data/abc-estimate-assembly.tsv) lists each source declaration. The [replay](scripts/check_estimate_assembly.py) uses the projected sampling hypotheses of [LocalComparison](RationalAbc/LocalEstimate/LocalComparison.lean).
+
+| Source | Proof review |
+| --- | --- |
+| P.M57609 | [Assembling the local estimate](RationalAbc/LocalEstimate/EstimateAssembly.lean#L24). The two relative bounds share the weight, threshold and lattice-word estimates. The lower bound uses the additional projection, box-kernel and low-weight results. The final comparison remains a premise of this theorem. |
+
+## Discharging the local estimate inputs
+
+The [ledger](data/abc-local-estimate-proof.tsv) lists each source declaration. The [replay](scripts/check_local_estimate_proof.py) uses the projected sampling hypotheses of [LocalComparison](RationalAbc/LocalEstimate/LocalComparison.lean).
+
+| Source | Proof review |
+| --- | --- |
+| P.M02305 | [The local estimate at the auxiliary height](RationalAbc/LocalEstimate/LocalEstimateProof.lean#L54). This application supplies all 24 inputs to the assembly. It chooses scales before the prime and the sample. The length laws still require sampling, uniformity, a positive budget k and the scale window (k+1)F² ≤ σ, σ³ ≤ p. |
+
+## Comparing upper and lower lengths
+
+The [replay](scripts/check_combine_bounds.py) checks all [nine declaration types](data/abc-combine-bounds.tsv) on the same sampling interface. The source builds the Gaussian data from digit blocks and derives the eventual approximation. Here the sampling hypothesis supplies these consequences for a single model. The calculation still requires a prime greater than two for the approximation.
+
+| Source | Proof review |
+| --- | --- |
+| P.M77216 | [Final length comparison](RationalAbc/LocalEstimate/CombineLocalBounds.lean#L114). Reducing the integers modulo pⁿ preserves the polynomial constraints. The upper comparison costs one error term. For the lower comparison a local inverse transfers the vanishing condition and the leaf budget controls the accumulated error. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2037,6 +2063,9 @@ python3 scripts/verification.py abc-character-duality ARCHIVE_DIR
 python3 scripts/verification.py abc-pointed-action ARCHIVE_DIR
 python3 scripts/verification.py abc-scale-comparison ARCHIVE_DIR
 python3 scripts/verification.py abc-threshold-construction ARCHIVE_DIR
+python3 scripts/verification.py abc-combine-bounds ARCHIVE_DIR
+python3 scripts/verification.py abc-estimate-assembly ARCHIVE_DIR
+python3 scripts/verification.py abc-local-estimate-proof ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
