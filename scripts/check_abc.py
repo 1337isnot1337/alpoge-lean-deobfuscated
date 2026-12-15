@@ -27,6 +27,8 @@ run_cmd do
       ``abc_and_logGap_of_elimination, ``WeightedPoint.polynomial_bounds,
       ``WeightedPoint.point_and_weights, ``WeightedPoint.prime_avoiding_bc,
       ``WeightedPoint.radical_bound, ``abc_and_logGap_of_second_stage,
+      ``UniformTransfer.extended_size_bounds, ``UniformTransfer.uniform_transfer,
+      ``UniformTransfer.uniform_prime_selection,
       ``Membership.factors, ``Membership.first_stage, ``Membership.second_stage,
       ``Membership.radical_bound_from_certificate, ``abc_and_logGap_of_elimination_and_selection] do
     let axioms ← Lean.collectAxioms decl
@@ -197,6 +199,49 @@ end
     ])
 
 
+def uniform_comparisons(directory):
+    """Run after abc_certificate, reusing the integer height and Witt definitions."""
+    # Turn the original pointwise theorem header into a proposition. Preserve
+    # every binder, including the preliminary estimate at two arbitrary thresholds.
+    header = original(directory, "P.M00169", (23, 27)).strip()
+    if not header.startswith("theorem w126023 ") or not header.endswith(" := by") or header.count(") :\n") != 1:
+        raise ValueError("Expected the project 11 pointwise transfer header")
+    pointwise = header.removeprefix("theorem w126023 ").removesuffix(" := by").replace(") :\n", "),\n")
+    return "\n".join([
+        "section",
+        original(directory, "P.M35199", (5, 6), (15, 16), (26, 31), (46, 46)),
+        original(directory, "P.M44363", (10, 10)),
+        "open MvPolynomial",
+        original(directory, "P.M44363", (22, 36), (38, 38)),
+        original(directory, "P.M09223", (18, 19), (21, 22), (32, 32), (35, 43), (60, 60)),
+        original(directory, "P.M44798", (5, 5), (8, 10), (24, 24)),
+        "open w439130 w439130.E",
+        "def originalPointwiseTransfer : Prop := ∀ " + pointwise,
+        "section",
+        original(directory, "P.M14996", (85, 92)).replace("theorem w900454", "example", 1),
+        "  exact RationalAbcReading.UniformTransfer.extended_size_bounds hι hκ hφ hn hnk hs",
+        "end",
+        original(directory, "P.M44798", (89, 89)),
+        """
+open RationalAbcReading RationalAbcReading.UniformTransfer
+open w403962.w089526
+set_option smartUnfolding false
+
+example : @w439130.E.w093809 = @CompatibleRepresentative := rfl
+example : @w439130.E.w157367 = @PreliminarySelection := rfl
+example : w443265 = ExtendedVariables := rfl
+example : w866719 = ExtendedRelations := rfl
+example : w871630 = extendedSize := rfl
+example : w439130.w564828.w935577 = squareEnvelope := rfl
+example : w439130.w564828.w877623 = UniformFiniteBound := rfl
+example : originalPointwiseTransfer = PointwiseTransfer := rfl
+example (h : originalPointwiseTransfer) : w439130.w564828.w192611 := uniform_transfer h
+
+end
+""",
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
@@ -209,7 +254,7 @@ def comparisons(directory):
     return "\n".join([original(directory, "P.M82031").removeprefix("import Mathlib\n"),
                       coordinate_definitions(directory), frame, certificate_definitions(directory), support,
                       abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC,
-                      elimination_comparisons(directory)])
+                      elimination_comparisons(directory), uniform_comparisons(directory)])
 
 
 # The imports and module headers are replaced by the reading edition's
