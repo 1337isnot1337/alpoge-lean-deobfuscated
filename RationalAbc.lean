@@ -18,6 +18,7 @@ import RationalAbc.LocalEstimate.TranslatedSpan
 import RationalAbc.LocalEstimate.Pairing
 import RationalAbc.LocalEstimate.GridShifts
 import RationalAbc.LocalEstimate.LiftLength
+import RationalAbc.LocalEstimate.FiltrationMetric
 import RationalAbc.LocalEstimate.GeometryLifts
 import RationalAbc.LocalEstimate.MeasuredCompletion
 import RationalAbc.LocalEstimate.LowWeightProjection
@@ -126,6 +127,9 @@ import RationalAbc.OffNodes
 import RationalAbc.ExternalLevels
 import RationalAbc.ProfileDirections
 import RationalAbc.ProfileBase
+import RationalAbc.ProfileField
+import RationalAbc.FrobeniusScore
+import RationalAbc.ScoreSeparation
 
 /-!
 # Rational abc and the logarithmic gap

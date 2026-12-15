@@ -473,6 +473,21 @@ run_cmd do
       ``Preliminary.Exchange.BaseDirections.interpolate_mem,
       ``Preliminary.Exchange.BaseDirections.interpolate_shift,
       ``Preliminary.Exchange.HasProfileSplit.of_base,
+      ``Preliminary.Exchange.ResponseBound.valid,
+      ``Preliminary.Exchange.ScalarResponse.common_bound,
+      ``Preliminary.Exchange.ScalarResponse.extra_bound,
+      ``Preliminary.Exchange.ScalarResponse.split_at,
+      ``Preliminary.Exchange.ProfileDirection.point_congr,
+      ``Preliminary.Exchange.ScalarResponse.responseField,
+      ``Preliminary.Exchange.ScalarResponse.split_of_field,
+      ``Preliminary.Exchange.ProjectiveScore.score_frobenius,
+      ``Preliminary.Exchange.ProjectiveScore.projectiveMap_frobenius,
+      ``Preliminary.Exchange.ProjectiveScore.tendsto_roundedWeight,
+      ``Preliminary.Exchange.ProjectiveScore.tendsto_frobenius_score,
+      ``Preliminary.Exchange.ProjectiveScore.score_add_nonpos,
+      ``Preliminary.Exchange.ProjectiveScore.projectiveMap_of_cross_eq,
+      ``Preliminary.Exchange.ProjectiveScore.score_add_nonpos_of_map_ne,
+      ``Preliminary.Exchange.ProjectiveScore.score_lipschitz,
       ``Preliminary.Selection.shearMap_surjective, ``Preliminary.Selection.depthOf_lt,
       ``Preliminary.Selection.shearMap_apply_shift,
       ``Preliminary.chosen_relation_transfer, ``Preliminary.chosen_factor_transfer,
@@ -2825,6 +2840,55 @@ def single_exchange_comparisons(directory):
     shift_base = example("P.M08575", 78, 80, "theorem w708455", "T.interpolate_shift J C z s hz c", [
         ("theorem w708455", "example"), ("ZMod p", "K"), ("M.F", "Z"), ("v812354 p", "J.interpolate"),
     ])
+    # Keep the scalar response explicit. Only the constant-weight gain
+    # and the direction map enter these definitions. Use any finite set
+    # of directions and the number k of interpolation nodes.
+    response = project(original(directory, "P.M82173", (62, 64)), [
+        ("N.card", "k"), ("w964486 N", "R.gain"), ("v054334 N", "R.direction"),
+    ])
+    response_split = example("P.M82173", 105, 107, "theorem w939682", "R.split_at s hμ h", [
+        ("theorem w939682", "example"), ("N.card", "k"), ("v929462 N", "R.common"),
+        ("w938749 N", "R.extra"),
+    ])
+    # Write V in the two chosen directions (P.M47207:93) and keep
+    # the exact fold order of the archived finite sum.
+    field = project(original(directory, "P.M06631", (116, 117)), [
+        ("OnePoint (ZMod p)", "S"), ("M.F", "Z"),
+        ("V B a", "((D s).point a ⊞₂ (D t).point a)"), ("v957874 B (b t) t", "(D t).point (b t)"),
+    ])
+    # P.M68397:159–175 combines the field representation with the
+    # scalar split. Compare this implication, supplying the geometric
+    # representation and orthogonality of the fixed pair of directions.
+    field_split = example("P.M68397", 159, 163, "theorem w224904",
+        "R.split_of_field D s t hγ orth field_eq h", [
+        ("theorem w224904 (N : Finset (OnePoint (ZMod p)))", "example"),
+        ("N.card", "k"), (" {s t} (hst : s ≠ t)", ""),
+        ("v812354 p N (fun v => B.F γ (w990774 p d d' v)) s", "z"),
+        ("B.F (fun μ", "(D s).point (fun μ"), ("B.F ({μ", "(D t).point ({μ"),
+        (" (w990774 p d d' s)", ""), (" (w990774 p d d' t)", ""),
+    ])
+    frobenius = example("P.M90542", 136, 137, "theorem w551972", "score_frobenius a e N", [
+        ("theorem w551972", "example"), ("w203314", "score"),
+        ("(X ^ p ^ e)", "(Polynomial.X ^ p ^ e)"),
+    ])
+    frobenius_map = example("P.M90542", 150, 150, "theorem w901424", "projectiveMap_frobenius e", [
+        ("theorem w901424", "example"), ("w689577", "projectiveMap"),
+        ("(X ^ p ^ e)", "(Polynomial.X ^ p ^ e)"),
+    ])
+    rounded = example("P.M21198", 41, 41, "theorem w206173", "tendsto_roundedWeight ω", [
+        ("theorem w206173", "example"), ("w499190", "roundedWeight"),
+    ])
+    # The determinant argument gives the original disjunction without
+    # evenness or optimality. Retain those hypotheses for this application.
+    separation = example("P.M60514", 39, 40, "theorem w353946",
+        "by\n    by_cases e : projectiveMap f g = projectiveMap f' g'\n    · exact .inl e\n"
+        "    · right\n      have := score_add_nonpos_of_map_ne a N h.1 h' e\n      omega", [
+        ("theorem w353946 (ha", "example (_ha"), ("w203314", "score"),
+        ("w912014", "Maximizes"), ("w689577", "projectiveMap"),
+    ])
+    score_lip = example("P.M01257", 78, 79, "theorem w875228", "score_lipschitz a a' N f g", [
+        ("theorem w875228", "example"), ("w203314", "score"),
+    ])
     # Compare the first two conclusions at the profile model. The moved
     # input, interpolant and geometric split are supplied by the caller.
     profile = project(original(directory, "P.M47456", (97, 99)).strip(), [
@@ -3043,6 +3107,54 @@ include T
         *base_examples,
         shift_base,
         "end",
+        """
+namespace Response
+variable {k : ℕ} {S : Type} (R : ScalarResponse k S) (s t : S)
+""",
+        original(directory, "P.M82173", (13, 13)),
+        response,
+        """
+example : hom = rescaleProfile := rfl
+example : v929462 R = R.common := rfl
+example : w938749 R s t = R.extra s t := rfl
+variable {γ : ℝ → ℝ≥0} {μ : ℝ}
+include R s in
+""",
+        response_split,
+        """
+variable {X : Type} [MetricSpace X] [MetricCone X] [HadamardSpace X]
+""",
+        original(directory, "P.M28661", (28, 28)),
+        """
+variable [Fintype S] {Z : Type} [MetricSpace Z] [MetricCone Z] [HadamardSpace Z]
+  (D : S → ProfileDirection p Z)
+""",
+        field,
+        """
+example : field (p := p) (s := s) (t := t) (D := D) (hom R.common γ) (fun u => hom (R.extra s u) γ) = R.responseField D s t γ := rfl
+variable (z : Z) (hγ : ValidProfile p γ)
+  (orth : ∀ {a b}, ValidProfile p a → ValidProfile p b → coneInner ((D s).point a) ((D t).point b) = 0)
+  (field_eq : z = R.responseField D s t γ)
+include hγ orth field_eq in
+""",
+        field_split,
+        "end Response",
+        """
+namespace Scores
+open Polynomial Filter Topology RationalAbcReading.Preliminary.Exchange.ProjectiveScore
+variable {k : Type} [Field k] {a : OnePoint k → ℕ} {N : Finset (OnePoint k)} {f g f' g' : k[X]}
+""",
+        score_lip,
+        separation,
+        """
+variable [Fact p.Prime]
+""",
+        original(directory, "P.M21198", (14, 14)),
+        "example : w499190 = roundedWeight := rfl",
+        rounded,
+        frobenius,
+        frobenius_map,
+        "end Scores",
         """
 example {η l : ℝ} (h : w478944 p η l) {X : Type} [MetricSpace X] [MetricCone X] {x y : X}
     {k : ℕ} {α : ℝ≥0} (hα : α ≤ 1) (hk : 2 * Real.exp (v489123 η) ≤ k * α)

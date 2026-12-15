@@ -1173,6 +1173,68 @@ The [ledger](data/abc-elimination.tsv) covers both files. The replay supplies ea
 | P.M00775 | [The two branches](RationalAbc/Elimination/Assembly.lean#L43). The determinant and complement translation give the supported power bound. Removing higher coordinates then gives the level-zero reduction used in both branches. The grid proof proceeds by dimension and the certificate proof by descent to the base field. |
 | P.M85002 | [Supplying all 27 inputs](RationalAbc/Elimination/Assembly.lean#L66). The first projection extends vanishing from the factorial grid to all integer points. The second produces a homogeneous certificate over any field of characteristic $p$ under the size and polynomial hypotheses of P.M18430. |
 
+## The polynomial score on the projective line
+
+The [13 mappings](data/abc-projective-score.tsv) compare every definition,
+including its value. This file poses the extremal problem. Existence of
+a maximizing pair and the limit of its normalized score are separate results.\nThe [21 bounds and identities](data/abc-score-bounds.tsv) replay the\noriginal proofs with those same score definitions.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M64412 | [Polynomial pairs and weights](RationalAbc/ProjectiveScore.lean#L27-L81). The quotient is g/f. Test the equation g − vf at a finite target v and f at infinity. At an infinite input the order is the degree deficit. A zero equation earns full weight, and the total subtracts twice the larger degree. The diagonal problem takes each input as its own target. |
+| P.M64846 | [Bounds for constant weights](RationalAbc/ProjectiveScoreBounds.lean#L135-L187). For a constant coprime pair at most one target equation vanishes, so at most one node earns the positive weight. In positive degree D each order is at most D, which bounds each score by min(a, 2D − a) ≤ D. With two nodes the penalty of 2D absorbs their combined score in either case. |
+
+## Real filtrations of a valued lattice
+
+The [filtration ledger](data/abc-lattice-filtrations.tsv) maps 114 declarations in six modules. The [replay](scripts/check_filtrations.py) rebuilds the three required lattice modules in a separate namespace before elaborating the renamed archive blocks. It compares all 114 types, 19 definition values and four constructors. The anonymous lattice instance is identified by its source line and given an explicit name in both versions. The expression for the distance is defined here. The metric axioms occur later in P.M53332.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M50206 | [Variation under joins and meets](RationalAbc/LocalEstimate/LatticeFiltrations.lean#L60) — Joining two inputs and meeting them produce two distances whose sum is bounded by the sum of the original distances. Use the valuation identity for a common second argument, then the triangle inequality. |
+| P.M81685 | [The candidate distance](RationalAbc/LocalEstimate/LatticeFiltrations.lean#L131) — A filtration is a decreasing family indexed by the reals with a left limit condition and integrable weighted tails. Integrate relative length against a shifted filtration, add the two directions, then integrate over positive shifts, multiply by two and take the square root. |
+| P.M29834 | [Tail criteria](RationalAbc/LocalEstimate/LatticeFiltrations.lean#L220) — Estimate the valuation at positive indices and the valuation deficit at negative indices by functions tending to zero with integrable first moments near positive infinity. These bounds also force the supremum and infimum of the family. |
+| P.M39137 | [Closure under transformations](RationalAbc/LocalEstimate/LatticeFiltrations.lean#L434) — For a monotone function of at most linear growth, take the join of steps whose transformed index exceeds or equals the requested level. Establish the left limit and control both tails by rescaled originals. |
+| P.M92571 | [Finite-range filtrations](RationalAbc/LocalEstimate/LatticeFiltrations.lean#L503) — For a finite range, choose a level attaining the top and include the last supporting level of each nonbottom value. Sorting these finitely many indices gives a strictly increasing list whose upper tails recover every step by a join. |
+| P.M59505 | [Constructing and restricting filtrations](RationalAbc/LocalEstimate/LatticeFiltrations.lean#L603) — The pointwise lattice structure follows from the closure lemmas. To restrict to a closed interval with ordered endpoints, meet with the upper endpoint and join with the lower endpoint. This operation cannot increase valuation differences on comparable elements. |
+
+## The joint measure of two filtrations
+
+The [joint measure ledger](data/abc-joint-measure.tsv) records 57 declarations in four modules. The [replay](scripts/check_filtrations.py) compares each type and eight definition values, including the chosen measures, against a separate reconstruction. Four anonymous finiteness instances are proofs and are checked as such. Neither the earlier lattice nor the earlier filtration constructions count twice.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M96915 | [Rational cuts of a family of measures](RationalAbc/LocalEstimate/FiltrationMeasures.lean#L117) — A decreasing family dominated by a finite measure can be represented by upper tails on the product, up to left limits. The masses must have supremum equal to the dominating mass and infimum zero. Realize rational levels by subgraphs of Radon–Nikodym derivatives and push forward using the measurable cut. |
+| P.M74361 | [A measure with prescribed tails](RationalAbc/LocalEstimate/FiltrationMeasures.lean#L247) — Use Stieltjes measures to represent the valuation of a meet as a tail. The measure assigned to a smaller lattice element is dominated by the one for a larger element. Left continuity then identifies the joint mass of every product of two closed upper rays. |
+| P.M49636 | [Choosing the measure and its first marginal](RationalAbc/LocalEstimate/FiltrationMeasures.lean#L282) — The upper quadrant at a and b has mass equal to the value of the meet of the two steps. Choose the corresponding measure, define a distribution using the first marginal in the diagonal case, and integrate the identity function without normalizing by the mass. |
+| P.M81603 | [Uniqueness, marginals and second moments](RationalAbc/LocalEstimate/FiltrationMeasures.lean#L421) — Upper quadrants determine the finite measure. Both marginals are the expected distributions. Apply the layer cake formula separately to the positive and negative parts of the identity and use the two filtration tail conditions for square integrability. |
+
+## Joint laws and the mixed moment
+
+The [pairing ledger](data/abc-filtration-pairing.tsv) adds 94 declarations in seven modules. The [replay](scripts/check_filtrations.py) compares the 94 types, nine definition values and one constructor. The countability instance is a proof. The earlier lattice, filtration and measure constructions supply concrete prerequisites in both copies.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M64343 | [A signed threshold integral](RationalAbc/LocalEstimate/FiltrationPairing.lean#L97) — Subtract the indicator of the ray ending at zero from the indicator of the ray ending at s. Its signed and absolute integrals are s and |s|. Fubini then recovers the integral of a product from weighted threshold integrals. |
+| P.M20270 | [Supermodularity on upper sets](RationalAbc/LocalEstimate/FiltrationPairing.lean#L209) — Insert a least remaining level and assign the change of the set function as its weight. For two monotone functions with strictly monotone sum, weights exact on the levels of the sum give upper bounds for the two separate integrals. |
+| P.M87619 | [Adding a finite-range filtration](RationalAbc/LocalEstimate/FiltrationPairing.lean#L292) — The first filtration has finitely many ordered levels. Reduce its sum with a second filtration to a finite join of meets with shifted second steps. A sublattice containing both ranges contains this result. |
+| P.M02502 | [The distribution of the sum](RationalAbc/LocalEstimate/FiltrationPairing.lean#L460) — Use countably many rational upper quadrants to describe the open region where the coordinate sum exceeds a threshold. Pass to the closed threshold by limits. The resulting law is the pushforward of the joint measure by ordinary addition. |
+| P.M48127 | [Changing levels](RationalAbc/LocalEstimate/FiltrationPairing.lean#L496) — Products of upper sets give the same tail formula as upper quadrants. Composing each filtration with a monotone level change of at most linear growth pushes its joint measure forward by the two level changes. |
+| P.M16947 | [Integrated degrees on a grid](RationalAbc/LocalEstimate/FiltrationPairing.lean#L637) — On a sublattice containing the two finite ranges, assume the degree vanishes at bottom and satisfies the supermodular inequality. Joins of meets indexed by upper sets of the finite grid let the threshold inequality control the integrated degree of the sum. |
+| P.M16301 | [Superadditivity of the mixed moment](RationalAbc/LocalEstimate/FiltrationPairing.lean#L738) — Integrate the product of the two coordinates. With one filtration fixed, its pairing against indicators gives a supermodular degree. Apply the finite-range theorem to the two summands, leaving the fixed filtration unrestricted. |
+
+## The filtration metric
+
+The [metric ledger](data/abc-filtration-metric.tsv) adds 85 declarations from six modules. The [replay](scripts/check_filtrations.py) compares every type with the corresponding type in a separate namespace and checks the values of the clipping function, mixed moment and metric instance. P.M53332 states completeness as a theorem.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M60512 | [The distance as a second moment](RationalAbc/LocalEstimate/FiltrationMetric.lean#L133) — The integral of relative length at shift r equals the integral of the positive part of the coordinate difference minus r. Integrating over positive shifts gives one half of the squared positive part. The reversed direction supplies the other sign. |
+| P.M11502 | [Approximation by finite ranges](RationalAbc/LocalEstimate/FiltrationMetric.lean#L240) — Round levels down on a mesh of width 1/(n+1) and clip to the interval from −n to n. Dominated convergence for the squared rounding error yields a finite approximation within each positive tolerance. Every step is an original step, the top or the bottom. |
+| P.M95757 | [The triangle inequality](RationalAbc/LocalEstimate/FiltrationMetric.lean#L299) — Split the shift in two positive proportions adding to one. After integration the two squared distances have the reciprocal proportions as coefficients. Choose proportions using distances enlarged by half a positive tolerance, then remove the tolerance. |
+| P.M02727 | [The limit of a controlled sequence](RationalAbc/LocalEstimate/FiltrationMetric.lean#L552) — Tail bounds by powers of one half give summable successive distances. Almost every level has a lattice limit, and an antitone left-continuous representative satisfies the two tail conditions by the second moment bound. Integral estimates then give convergence in filtration distance. |
+| P.M80258 | [The mixed moment and addition](RationalAbc/LocalEstimate/FiltrationMetric.lean#L609) — This interface collects the joint measure and sum identities. The mixed moment with one fixed filtration is superadditive when the other two filtrations both have finite range. The public shifted integral formula here asks for a nonnegative shift. |
+| P.M53332 | [Density and completeness](RationalAbc/LocalEstimate/FiltrationMetric.lean#L644) — The distance identities and inequalities now define a metric. Apply the controlled sequence criterion for completeness. Finite-range filtrations are dense, and every convergent sequence admits a subsequence converging at almost every level in the lattice metric. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1259,6 +1321,12 @@ python3 scripts/verification.py abc-box-norm ARCHIVE_DIR
 python3 scripts/verification.py abc-support-power ARCHIVE_DIR
 python3 scripts/verification.py abc-leading-coefficient ARCHIVE_DIR
 python3 scripts/verification.py abc-elimination ARCHIVE_DIR
+python3 scripts/verification.py abc-lattice-filtrations ARCHIVE_DIR
+python3 scripts/verification.py abc-joint-measure ARCHIVE_DIR
+python3 scripts/verification.py abc-filtration-pairing ARCHIVE_DIR
+python3 scripts/verification.py abc-filtration-metric ARCHIVE_DIR
+python3 scripts/verification.py abc-projective-score ARCHIVE_DIR
+python3 scripts/verification.py abc-score-bounds ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

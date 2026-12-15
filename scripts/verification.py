@@ -11,6 +11,7 @@ import check_abc
 import check_local_geometry
 import check_geometry_support
 import check_measured_completion
+import check_filtrations
 import check_standalone_local
 import check_mordell
 import check_classgroups
@@ -25,7 +26,7 @@ from check_abc import ROOT
 
 RECORDS = ROOT / "data/checked.tsv"
 FIELDS = ("suite", "module", "declarations", "values", "sha256")
-ABC_SUITES = check_measured_completion.SUITES | check_geometry_support.SUITES | check_local_geometry.SUITES | check_standalone_local.SUITES | check_reductions.SUITES | check_elimination.SUITES | check_selection.SUITES | check_uniform.SUITES
+ABC_SUITES = check_filtrations.SUITES | check_measured_completion.SUITES | check_geometry_support.SUITES | check_local_geometry.SUITES | check_standalone_local.SUITES | check_reductions.SUITES | check_elimination.SUITES | check_selection.SUITES | check_uniform.SUITES
 SUITES = ("classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those
 # supporting declarations do not earn additional whole-module credit.

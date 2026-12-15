@@ -1,0 +1,14 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M64412	14	w357961.w080701.w555703	def	RationalAbcReading.Preliminary.Exchange.ProjectiveScore.pairDegree	RationalAbc/ProjectiveScore.lean	27
+project-11	P.M64412	15	w357961.w080701.w465446	def	RationalAbcReading.Preliminary.Exchange.ProjectiveScore.targetEquation	RationalAbc/ProjectiveScore.lean	30
+project-11	P.M64412	16	w357961.w080701.w698702	def	RationalAbcReading.Preliminary.Exchange.ProjectiveScore.pointOrder	RationalAbc/ProjectiveScore.lean	34
+project-11	P.M64412	18	w357961.w080701.w161648	def	RationalAbcReading.Preliminary.Exchange.ProjectiveScore.localScore	RationalAbc/ProjectiveScore.lean	41
+project-11	P.M64412	20	w357961.w080701.w057002	def	RationalAbcReading.Preliminary.Exchange.ProjectiveScore.totalScore	RationalAbc/ProjectiveScore.lean	45
+project-11	P.M64412	22	w357961.w080701.w203314	def	RationalAbcReading.Preliminary.Exchange.ProjectiveScore.score	RationalAbc/ProjectiveScore.lean	48
+project-11	P.M64412	24	w357961.w080701.v455516	def	RationalAbcReading.Preliminary.Exchange.ProjectiveScore.ratio	RationalAbc/ProjectiveScore.lean	53
+project-11	P.M64412	25	w357961.w080701.w689577	def	RationalAbcReading.Preliminary.Exchange.ProjectiveScore.projectiveMap	RationalAbc/ProjectiveScore.lean	58
+project-11	P.M64412	27	w357961.w080701.w912014	def	RationalAbcReading.Preliminary.Exchange.ProjectiveScore.Maximizes	RationalAbc/ProjectiveScore.lean	62
+project-11	P.M64412	33	w357961.w080701.w590808	def	RationalAbcReading.Preliminary.Exchange.ProjectiveScore.MeetsOrders	RationalAbc/ProjectiveScore.lean	67
+project-11	P.M64412	35	w357961.w080701.w630136	def	RationalAbcReading.Preliminary.Exchange.ProjectiveScore.finiteModulus	RationalAbc/ProjectiveScore.lean	72
+project-11	P.M64412	38	w357961.w080701.wt	def	RationalAbcReading.Preliminary.Exchange.ProjectiveScore.evenWeight	RationalAbc/ProjectiveScore.lean	77
+project-11	P.M64412	39	w357961.w080701.w070878	def	RationalAbcReading.Preliminary.Exchange.ProjectiveScore.threeNodes	RationalAbc/ProjectiveScore.lean	80

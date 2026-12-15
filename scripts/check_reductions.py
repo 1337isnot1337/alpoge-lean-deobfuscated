@@ -504,6 +504,32 @@ variable {X : Type*} [MetricSpace X] [MetricCone X]
     ])
 
 
+def score_comparisons(directory):
+    """Compare all thirteen projective score definitions, including their bodies."""
+    pairs = checked_pairs(lambda module: original(directory, module), "abc-projective-score.tsv", ("P.M64412",))
+    return "\n".join([
+        "open Polynomial", "open scoped NNReal",
+        original(directory, "P.M64412", (9, 41)),
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
+    ])
+
+
+def score_bound_comparisons(directory):
+    """Replay all 21 theorems against the original score definitions."""
+    def index_source(module):
+        # The first four theorems carry an inline attribute. Strip it
+        # only for indexing, with line numbers and proof text unchanged.
+        return original(directory, module).replace("@[simp] theorem ", "theorem ")
+
+    pairs = checked_pairs(index_source, "abc-score-bounds.tsv", ("P.M64846",))
+    return "\n".join([
+        "open Polynomial", "open scoped NNReal",
+        original(directory, "P.M64412", (9, 41)),
+        original(directory, "P.M64846", (7, 155)),
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
+    ])
+
+
 def metric_comparisons(directory):
     """Bind the existing metric proof replay to the three whole-module ledgers."""
     from check_abc import metric_lifts_comparisons
@@ -581,4 +607,6 @@ SUITES = {
     "metric-lifts": metric_comparisons,
     "abc-orthogonal": orthogonal_comparisons,
     "abc-opposite": opposite_comparisons,
+    "abc-projective-score": score_comparisons,
+    "abc-score-bounds": score_bound_comparisons,
 }

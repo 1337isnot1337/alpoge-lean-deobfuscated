@@ -15,7 +15,7 @@ apply to the original project. This is a source-level account of the reading edi
 | Start here | What to look for |
 | --- | --- |
 | [The original entry point, renamed](EntryPoints/project-11/AbcInequalityRationals.lean#L1-L33) | It imports the final result from P.M51623 and compares the public definitions with the internal ones. |
-| [The standalone theorem](RationalAbc.lean#L210-L214) | Uniform prime selection implies both estimates with the original vanishing test. |
+| [The standalone theorem](RationalAbc.lean#L214-L218) | Uniform prime selection implies both estimates with the original vanishing test. |
 | [The optional integration](Integration/RationalAbc.lean#L40-L78) | It supplies both inputs using project 11 lemmas, takes the first estimate, and transports it to the public statement. |
 
 Read the [original modules](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) alongside this guide.
@@ -81,7 +81,7 @@ This rearrangement only explains the arithmetic of the bound. It does not establ
 
 ## 3. From the certificate and prime selection to the radical bound
 
-The [standalone theorem](RationalAbc.lean#L210-L214) uses the [elimination proof](RationalAbc/Elimination/Assembly.lean#L83) and assumes a uniform prime-selection bound. The [more explicit reduction](RationalAbc.lean#L218-L224) supplies the factorial grid extension and leaves the recursive grid extension and two local estimates open.
+The [standalone theorem](RationalAbc.lean#L214-L218) uses the [elimination proof](RationalAbc/Elimination/Assembly.lean#L83) and assumes a uniform prime-selection bound. The [more explicit reduction](RationalAbc.lean#L222-L228) supplies the factorial grid extension and leaves the recursive grid extension and two local estimates open.
 The [membership proof](RationalAbc/Membership.lean) connects them to the radical estimate.
 
 ### Build a certificate

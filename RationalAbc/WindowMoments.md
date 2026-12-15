@@ -4,8 +4,8 @@ The [single exchange](ProjectiveExchange.md) uses two equalities for
 the interpolation of a pair of consecutive levels. Here we trace them
 back to a geometric decomposition and prove the underlying integrals.
 We also prove how a common base cancels when interpolation is
-transported to an auxiliary cone. The residual decomposition and
-transport remain inputs.
+transported to an auxiliary cone. The transport and the description of the
+residual interpolant by a finite family of profiles remain inputs.
 
 ## The scalar computation
 
@@ -198,3 +198,100 @@ $D_0=\|\theta(u\boxplus v)\|^2$ and the distance formula above.
 No explicit value of $D_0$ is required. The residual interpolant
 still has to equal the two outgoing profiles under the stated
 threshold, as in P.M68397 lines 159–175.
+
+## Reading the residual response one frequency at a time
+
+Fix $k$ nodes, an evaluation direction $s$, and a second independent
+direction $t$. For a frequency $\mu\in[1,p)$, normalize the input to
+$\omega=\gamma(\mu)/\mu$. The polynomial extremal problem assigns a
+nonnegative gain $\delta(\omega)$ and a map $\varphi_\omega$ of
+directions. [ScalarResponse](ProfileResponse.lean#L77-L90) records
+four inputs from P.M34018 lines 58–62, 79–84 and P.M06269 lines 20–27.
+The first three control the gain, its variation, and what happens when
+the selected direction changes. The fourth evaluates the extremal
+problem when $2\le k\omega$ and $\omega\le1$.
+
+The common part and the extra part in direction $u$ are respectively
+
+$$
+a(\mu)=\mu\,\frac{k\omega-\delta(\omega)}2,\qquad
+b_u(\mu)=\mu\,\delta(\omega)\,1_{\varphi_\omega(s)=u}.
+$$
+
+The [Lipschitz estimates](ProfileResponse.lean#L104-L136) control
+these profiles even where the selected direction changes. In that
+case either one gain is zero or the sum of the gains is at most
+$k|\omega-\omega'|$. This controls the jump in any one coordinate.
+[Rescaling](ProfileResponse.lean#L48-L73) preserves measurability
+and boundedness on the support. See P.M82173 lines 13–52 and 61–96.
+
+At an active frequency the fourth input gives
+$\delta(\omega)=k\omega-2$. If this number is positive then
+$\varphi_\omega$ is the identity. If it is zero every extra term
+vanishes, irrespective of the map. Thus
+[the scalar calculation](ProfileResponse.lean#L137-L168) gives
+$a(\mu)=\mu$, $a(\mu)+b_s(\mu)=k\gamma(\mu)-\mu$ and $b_u(\mu)=0$
+for $u\ne s$. All components vanish when $\gamma(\mu)=0$.
+
+The remaining geometric input is the [response field
+representation](ProfileField.lean#L71-L79) from P.M98009 lines
+143–145, with the common term written in the chosen directions
+as in P.M47207 lines 93–100. Write $D_u$ for the point map in
+direction $u$. The representation gives the residual interpolant as
+
+$$
+(D_s(a)\boxplus D_t(a))\boxplus
+\mathop{\boxplus}_u D_u(b_u).
+$$
+
+Here the last sum is the ordered fold of P.M28661 line 28.
+Profiles [agreeing on the support](ProfileField.lean#L27-L42)
+give the same point. Only one extra term can survive, so [the
+fold reduces to it](ProfileField.lean#L46-L65) without any global
+associativity assumption. The orthogonal product law then
+[combines the two contributions](ProfileField.lean#L81-L112) on
+the $s$ axis. This proves the required residual formula of P.M68397
+lines 159–175 under the stated representation and scalar laws.
+
+## The polynomial calculation behind the active range
+
+On the projective line over $\mathbf F_p$, write a quotient as $g/f$
+using a coprime pair of polynomials. Its degree $D$ is the larger of
+their degrees. At a finite node $v$, take the order $r$ of $g-vf$ at
+$v$. At infinity, take $D-\deg f$. The [local score](ProjectiveScore.lean#L27-L49)
+at integer weight $a$ is $\min(a,2r-a)$, with full score $a$ for an
+identically zero equation. Sum the local scores over the $k$ nodes
+and subtract $2D$. See P.M64412 lines 14–28.
+
+Consider two pairs $(f,g)$ and $(f',g')$ with nonzero determinant
+$H=fg'-f'g$. At a finite node use $H=f(g'-vf')-f'(g-vf)$.
+Both local equations cannot vanish to order higher than the order
+of $H$. The same argument at infinity uses the degree deficits.
+One of the two local scores is therefore at most $2r_H-a$, where
+$r_H$ is the order of $H$ in ambient degree $D+D'$, and the other
+is at most $a$. [Summing](ScoreSeparation.lean#L25-L93) and using
+[the degree bound](ProjectiveScoreBounds.lean#L48-L68) gives
+
+$$
+\operatorname{score}(f,g)+\operatorname{score}(f',g')\le0.
+$$
+
+A zero determinant between coprime pairs means they differ by
+a nonzero constant and [give the same map](ScoreSeparation.lean#L95-L123).
+This recovers P.M60514 lines 39–49 by a different argument. The
+archive first constructs a basis satisfying order constraints.
+The direct inequality holds for arbitrary weights and pairs with
+nonzero determinant. For a fixed pair, [changing the weights](ScoreSeparation.lean#L125-L138)
+changes the score by at most the sum of the absolute changes.
+
+Set $q=p^e$ and $a_e=2\lfloor q\omega/2\rfloor$. The pair
+$(1,X^q)$ [induces the identity map](FrobeniusScore.lean#L30-L57).
+Indeed $X^q-v=(X-v)^q$ over $\mathbf F_p$, so each finite order is
+$q$, as is the order at infinity. Its score is
+$k\min(a_e,2q-a_e)-2q$. As $0\le q\omega-a_e<2$, the
+[normalized score converges](FrobeniusScore.lean#L59-L108) to
+$k\min(\omega,2-\omega)-2$. This is the witness calculation in
+P.M90542 lines 136–155 and P.M21198 lines 14–48, 65–75.
+For $\omega\le1$ and $k\omega>2$ the witness eventually earns
+positive score. The separation inequality forces every maximizing
+pair to give the identity map.
