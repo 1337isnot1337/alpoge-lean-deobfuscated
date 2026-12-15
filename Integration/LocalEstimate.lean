@@ -1,4 +1,4 @@
-import P.M28370
+import Integration.CoordinateKernel
 import Integration.LocalParameters
 import Integration.LocalGeometry
 import Integration.LocalArithmetic
@@ -7,7 +7,7 @@ import P.M77216
 import Integration.LiftWeightBounds
 import P.M86419
 import P.M73290
-import P.M43350
+import Integration.BoxKernel
 import Integration.LowWeightProjection
 import P.M68730
 import Integration.LiftThresholdBounds
@@ -45,7 +45,9 @@ Integration.CoefficientProjections constructs the operators used in
 the low-weight projection proof. Integration.LiftWordBounds propagates
 the threshold error through joins and meets, keeping weight atoms exact.
 Integration.LiftWeightBounds and Integration.LiftThresholdBounds
-supply the two atomic bounds. Other inputs come from project 11.
+supply the two atomic bounds. Integration.CoordinateKernel and
+Integration.BoxKernel bound the length lost to one shift and to the
+product of all shifts. Other inputs come from project 11.
 -/
 
 namespace RationalAbcReading.Original
@@ -62,8 +64,6 @@ open w439130.w873140 renaming
   w150068 → traceOfCellSets,               -- P.M55470, line 64
   w825460 → assembleApproximateLifts,      -- P.M73290, line 232
   w662427 → constructCellRepresentation,   -- P.M72799, line 384
-  w250036 → coordinateKernelBound,         -- P.M28370, line 150
-  w824233 → boxKernelLowerBound,           -- P.M43350, line 83
   w468892 → upperRelativeBound,            -- P.M76110, line 104
   w309904 → lowerRelativeBound,            -- P.M68730, line 32
   w081014 → combineLocalBounds             -- P.M77216, line 86
