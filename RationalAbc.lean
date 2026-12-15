@@ -75,6 +75,8 @@ import RationalAbc.Elimination.GridExtensionCore
 import RationalAbc.Lifts.HalfScaleDistance
 import RationalAbc.Lifts.ScaleParameters
 import RationalAbc.Lifts.EquivariantChoice
+import RationalAbc.Lifts.ConeAlgebra
+import RationalAbc.Lifts.ConvexBalls
 import RationalAbc.UniformTransfer.Assembly
 
 /-!
