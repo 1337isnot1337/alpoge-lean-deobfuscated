@@ -110,7 +110,7 @@ def infinitePlaceExponentialSumBound (n e d t A : ℕ) : Prop :=
     hasNondegenerateBases α → (∀ i, (P i).natDegree ≤ e) → ∀ k : ℕ,
       (A : ℝ) * (1 + exponentialPolynomialHeight e α P + Real.log |(discr K : ℝ)|) ≤ k → ∀ (w : InfinitePlace K) (i : Fin n),
       (P i).eval (k : K) ≠ 0 →
-      w (α i) ^ k * Real.exp (-(1 / ((t : ℝ) + 1)) * k * affineHeight2 α) ≤ w (∑ j, (P j).eval (k : K) * α j ^ k)
+      w (α i) ^ k * Real.exp (-(1 / ((t : ℝ) + 1)) * k * absoluteLogProjectiveHeight α) ≤ w (∑ j, (P j).eval (k : K) * α j ^ k)
 
 def InfinitePlaceSumBoundExistence : Prop := ∀ n e d t : ℕ, 2 ≤ n → ∃ A : ℕ, infinitePlaceExponentialSumBound n e d t A
 def InfinitePlaceExponentialSumBounds (A : ℕ → ℕ → ℕ → ℕ → ℕ) : Prop := ∀ n e d t : ℕ, 2 ≤ n → infinitePlaceExponentialSumBound n e d t (A n e d t)
@@ -123,7 +123,7 @@ def finitePlaceExponentialSumBound (n e d t A : ℕ) : Prop :=
       (A : ℝ) * (1 + exponentialPolynomialHeight e α P + Real.log |(discr K : ℝ)| +
         Real.log (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ≤ k → ∀ i : Fin n,
       (P i).eval (k : K) ≠ 0 →
-      v (α i) ^ k * Real.exp (-(1 / ((t : ℝ) + 1)) * k * affineHeight2 α) ≤ v (∑ j, (P j).eval (k : K) * α j ^ k)
+      v (α i) ^ k * Real.exp (-(1 / ((t : ℝ) + 1)) * k * absoluteLogProjectiveHeight α) ≤ v (∑ j, (P j).eval (k : K) * α j ^ k)
 
 def FinitePlaceSumBoundExistence : Prop := ∀ n e d t : ℕ, 2 ≤ n → ∃ A : ℕ, finitePlaceExponentialSumBound n e d t A
 def FinitePlaceExponentialSumBounds (A : ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
@@ -135,8 +135,8 @@ def weightedZeroSumHeightBound (n d t A : ℕ) : Prop :=
   ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ a x : Fin (n + 1) → K, (∀ i, a i ≠ 0) → ∑ i, a i * x i = 0 →
       NoVanishingSubsum (fun i => a i * x i) →
-      affineHeight2 x ≤ ((n.choose 2 : ℝ) + 1 / ((t : ℝ) + 1)) * logRadical2 (fun i => a i * x i) +
-        A * (1 + Real.log |(discr K : ℝ)| + affineHeight2 a)
+      absoluteLogProjectiveHeight x ≤ ((n.choose 2 : ℝ) + 1 / ((t : ℝ) + 1)) * logRadical2 (fun i => a i * x i) +
+        A * (1 + Real.log |(discr K : ℝ)| + absoluteLogProjectiveHeight a)
 
 def WeightedZeroSumBoundExistence : Prop := ∀ n d t : ℕ, 2 ≤ n → ∃ A : ℕ, weightedZeroSumHeightBound n d t A
 def WeightedZeroSumHeightBounds (A : ℕ → ℕ → ℕ → ℕ) : Prop := ∀ n d t : ℕ, 2 ≤ n → weightedZeroSumHeightBound n d t (A n d t)

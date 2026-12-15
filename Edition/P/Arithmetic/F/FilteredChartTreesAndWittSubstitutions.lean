@@ -9,7 +9,7 @@ import P.CoordinateModels.W.WeightedWittCoordinatePolynomials
 section
 
 noncomputable section
-namespace ArithmeticCore.hNPos4.AuxVar
+namespace ArithmeticCore.UniformSelection.AuxVar
 open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials
 variable (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p]
 
@@ -74,4 +74,4 @@ def wittPowerSubstitution (R : Type) [CommRing R] {s : ℕ} (m : ℕ) (e : Fin s
     (if v.1 = i₀ then 1 else mul_vec_eq_of_cm_fixed_torsion p (A := HasUniformTupleHeightBound R s m) 1 fun j => X (v.1, j)) :
         WittVector p (HasUniformTupleHeightBound R s m))).coeff (v.2 + 1)
 
-end ArithmeticCore.hNPos4.AuxVar
+end ArithmeticCore.UniformSelection.AuxVar

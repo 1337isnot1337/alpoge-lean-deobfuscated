@@ -62,7 +62,7 @@ theorem tower_auxiliary_nonvanishing : Curves2.TowerNonvanishingStatement := by
   generalize hMapEq33 : latticeInputIndex.map (MvPolynomial.map (wittReduction (p := p) (K := K))) = mappedPoly3 at *
   generalize hG : Curves2.dehomogenize mappedPoly3 = G at *
   generalize hc : dehomogenizeTernaryForm C0 = c at *
-  generalize hΔ : dehomogenizeBinaryForm (upper_companion mappedPoly3 (derivative mappedPoly3)) = Δ at *
+  generalize hΔ : dehomogenizeBinaryForm (normInAdjoinRoot mappedPoly3 (derivative mappedPoly3)) = Δ at *
   generalize hD : homogenizationWeight p a N = D at *
   generalize hδ : a * N * (N - 1) = δ at *
   generalize hdegDef : a * (N - 1) * (N - 1) = degProd at *
@@ -154,7 +154,7 @@ theorem tower_auxiliary_nonvanishing : Curves2.TowerNonvanishingStatement := by
     · exact Polynomial.coeff_eq_zero_of_natDegree_lt
         (by rw [hLiftProperty.deg]; exact Nat.lt_of_mul_lt_mul_left hi)
   have hCurveProperty := hCF.derivative2
-  have hCompanionHomogeneous : (upper_companion mappedPoly3 (derivative mappedPoly3)).IsHomogeneous δ := by
+  have hCompanionHomogeneous : (normInAdjoinRoot mappedPoly3 (derivative mappedPoly3)).IsHomogeneous δ := by
     have h' := upper_companion_is_homogeneous hLiftProperty hCurveProperty.1 hCurveProperty.2
     rwa [show N * (a * N - a) = δ by rw [← hδ]; zify [hALeAN, hN1]; ring] at h'
   have ev : ∀ ξ : Fin 3 × Fin 2 → K, ξ (0, 0) ≠ 0 →
@@ -168,7 +168,7 @@ theorem tower_auxiliary_nonvanishing : Curves2.TowerNonvanishingStatement := by
             ∧
       MvPolynomial.eval ξ (renameToZerothCoordinates2 K C0) =
         ξ (0, 0) ^ (p * (a * N)) * evalBivariate2 c (ξ (2, 0) / ξ (0, 0)) (ξ (1, 0) / ξ (0, 0) ^ a) ∧
-      MvPolynomial.eval ξ (renameToZerothCoordinates2 K (MvPolynomial.rename ![(0 : Fin 3), 2] (upper_companion mappedPoly3 (derivative
+      MvPolynomial.eval ξ (renameToZerothCoordinates2 K (MvPolynomial.rename ![(0 : Fin 3), 2] (normInAdjoinRoot mappedPoly3 (derivative
           mappedPoly3)))) =
         ξ (0, 0) ^ δ * Δ.eval (ξ (2, 0) / ξ (0, 0)) := by
     intro ξ hx
@@ -184,7 +184,7 @@ theorem tower_auxiliary_nonvanishing : Curves2.TowerNonvanishingStatement := by
   rw [← hLiftIdentity] at hCurveIdentity
   set wittEval := (MvPolynomial.eval₂ (WittVector.map MvPolynomial.C) (twoTermWittVariables p K)
       (threeVariableEmbedding latticeInputIndex)).coeff 1
-  set renamedCompanion := renameToZerothCoordinates2 K (MvPolynomial.rename ![(0 : Fin 3), 2] (upper_companion mappedPoly3 (derivative mappedPoly3)))
+  set renamedCompanion := renameToZerothCoordinates2 K (MvPolynomial.rename ![(0 : Fin 3), 2] (normInAdjoinRoot mappedPoly3 (derivative mappedPoly3)))
   set curvePoly := renameToZerothCoordinates2 K (threeVariableEmbedding mappedPoly3)
   set liftedPartialOne := renameToZerothCoordinates2 K (MvPolynomial.pderiv 1 (threeVariableEmbedding mappedPoly3))
   set partialZ := renameToZerothCoordinates2 K (MvPolynomial.pderiv 2 (threeVariableEmbedding mappedPoly3))

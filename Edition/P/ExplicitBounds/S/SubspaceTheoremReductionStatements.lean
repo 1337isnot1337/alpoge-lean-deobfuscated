@@ -18,7 +18,7 @@ def SuccessiveMinimaExist2 : Prop :=
     (T : Finset (FinitePlace K)) (infiniteRowIndex : InfinitePlace K → Fin n → Fin R)
     (finiteRowIndex : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T infiniteRowIndex finiteRowIndex →
     ∀ (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ),
-      ∃ (x : Fin n → Fin n → K) (lam : Fin n → ℝ), IsSuccessiveMinimaFamily (Scheme2.ofLinearForms L T infiniteRowIndex finiteRowIndex) a b x lam
+      ∃ (x : Fin n → Fin n → K) (lam : Fin n → ℝ), IsSuccessiveMinimaFamily (LocalFormMatrices.ofLinearForms L T infiniteRowIndex finiteRowIndex) a b x lam
 
 def ExistsPermDominatingCoords : Prop :=
   ∀ (n : ℕ) (M : Matrix (Fin n) (Fin n) ℂ) (x : Fin n → Fin n → ℂ), ∃ π : Equiv.Perm (Fin n),
@@ -32,8 +32,8 @@ def SecondMinkowskiBound (C : ℕ → ℕ → ℕ → ℕ) : Prop :=
     ∀ (T : Finset (FinitePlace K)) (infiniteRowIndex : InfinitePlace K → Fin n → Fin R)
       (finiteRowIndex : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T infiniteRowIndex finiteRowIndex →
     ∀ (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ)
-      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), IsSuccessiveMinimaFamily (Scheme2.ofLinearForms L T infiniteRowIndex finiteRowIndex) a b x lam →
-      |(d : ℝ) * Real.log (∏ j, lam j) + logVolume (Scheme2.ofLinearForms L T infiniteRowIndex finiteRowIndex) a b| ≤ C n R d * heightDiscriminantBound K h₁
+      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), IsSuccessiveMinimaFamily (LocalFormMatrices.ofLinearForms L T infiniteRowIndex finiteRowIndex) a b x lam →
+      |(d : ℝ) * Real.log (∏ j, lam j) + logVolume (LocalFormMatrices.ofLinearForms L T infiniteRowIndex finiteRowIndex) a b| ≤ C n R d * heightDiscriminantBound K h₁
 
 def IntegerApproxAtInfinitePlaces (C : ℕ → ℕ) : Prop :=
   ∀ (d : ℕ) (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
@@ -47,12 +47,12 @@ def AlmostOrthogonalBasisExists (C : ℕ → ℕ → ℕ → ℕ) : Prop :=
     ∀ (T : Finset (FinitePlace K)) (infiniteRowIndex : InfinitePlace K → Fin n → Fin R)
       (finiteRowIndex : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T infiniteRowIndex finiteRowIndex →
     ∀ (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ)
-      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), IsSuccessiveMinimaFamily (Scheme2.ofLinearForms L T infiniteRowIndex finiteRowIndex) a b x lam →
+      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), IsSuccessiveMinimaFamily (LocalFormMatrices.ofLinearForms L T infiniteRowIndex finiteRowIndex) a b x lam →
       ∃ (g : Fin n → Fin n → K) (π : InfinitePlace K → Equiv.Perm (Fin n)),
-        (∀ j, g j ∈ localShiftPoint (Scheme2.ofLinearForms L T infiniteRowIndex finiteRowIndex) a) ∧
+        (∀ j, g j ∈ locallyAdmissibleVectors (LocalFormMatrices.ofLinearForms L T infiniteRowIndex finiteRowIndex) a) ∧
         (∀ j, ∃ t : Fin n → K, (∀ i, IsIntegral ℤ (t i)) ∧ (∀ i, j ≤ i → t i = 0) ∧
           g j = x j + ∑ i, t i • x i) ∧
-        ∀ w i j, Real.exp (-b w (π w i)) * w (((Scheme2.ofLinearForms L T infiniteRowIndex finiteRowIndex).inf w *ᵥ g j) (π w i)) ≤
+        ∀ w i j, Real.exp (-b w (π w i)) * w (((LocalFormMatrices.ofLinearForms L T infiniteRowIndex finiteRowIndex).inf w *ᵥ g j) (π w i)) ≤
           Real.exp (C n R d * heightDiscriminantBound K h₁) * min (lam i) (lam j)
 
 def CompoundMatrixFunctorial : Prop :=
@@ -77,7 +77,7 @@ def WedgeOrthogonalComplementBasis : Prop :=
     (u : Fin n → Fin n → K), LinearIndependent K u →
     ∃ (ξ : Fin (n.choose (n - k)) → K) (y : Fin (n.choose (n - k) - 1) → Fin (n.choose (n - k)) →
         K),
-      ξ ≠ 0 ∧ affineHeight2 ξ = affineHeight2 (wedge2 (initialFamily u k hk.le)) ∧ LinearIndependent K y ∧
+      ξ ≠ 0 ∧ absoluteLogProjectiveHeight ξ = absoluteLogProjectiveHeight (wedge2 (initialFamily u k hk.le)) ∧ LinearIndependent K y ∧
       (∀ c, ξ ⬝ᵥ y c = 0) ∧
       ∀ c, ∃ J : Finset (Fin n), ∃ hIndexJ : J.card = n - k, (∃ i ∈ J, i.val < k) ∧
         y c = wedge2 (fun a : Fin (n - k) => u (J.orderEmbOfFin hIndexJ a))
@@ -88,13 +88,13 @@ def GapImpliesWedgeHeightBound (G : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ)
     ∀ (T : Finset (FinitePlace K)) (infiniteRowIndex : InfinitePlace K → Fin n → Fin R)
       (finiteRowIndex : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T infiniteRowIndex finiteRowIndex →
     ∀ (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ)
-      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), IsSuccessiveMinimaFamily (Scheme2.ofLinearForms L T infiniteRowIndex finiteRowIndex) a b x lam →
+      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), IsSuccessiveMinimaFamily (LocalFormMatrices.ofLinearForms L T infiniteRowIndex finiteRowIndex) a b x lam →
     ∀ (h S₀ : ℝ), 0 ≤ S₀ → (∀ w i, b w i ≤ h + S₀) →
-      -logVolume (Scheme2.ofLinearForms L T infiniteRowIndex finiteRowIndex) a b ≤ (d : ℝ) * ((R : ℝ) * h + S₀) →
+      -logVolume (LocalFormMatrices.ofLinearForms L T infiniteRowIndex finiteRowIndex) a b ≤ (d : ℝ) * ((R : ℝ) * h + S₀) →
     ∀ (k : ℕ) (hk : k < n), 1 ≤ k →
       h / ((s : ℝ) + 1) ≤ Real.log (lam ⟨k, hk⟩ / lam ⟨k - 1, by omega⟩) →
       (G n R d s u : ℝ) * (heightDiscriminantBound K h₁ + Real.log (placesNormProduct T) + S₀) ≤ h →
-      affineHeight2 (wedge2 (initialFamily x k hk.le)) ≤ ((n : ℝ) + R + 1) * h / ((u : ℝ) + 1)
+      absoluteLogProjectiveHeight (wedge2 (initialFamily x k hk.le)) ≤ ((n : ℝ) + R + 1) * h / ((u : ℝ) + 1)
 
 def importedKappa37 (growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ degreeBound9 : ℕ → ℕ → ℕ → ℕ) (n R d s u : ℕ) : ℕ :=
   (C₃ n R d + degreeBound9 n R d + 1) * (n + R + 2) ^ 2 * (d + 1) * (n.factorial + 1) * (s + 1) *
@@ -111,9 +111,9 @@ def LargeGapForcesRigidWedge (C : ℕ → ℕ → ℕ → ℕ) : Prop :=
     ∀ (T : Finset (FinitePlace K)) (infiniteRowIndex : InfinitePlace K → Fin n → Fin R)
       (finiteRowIndex : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T infiniteRowIndex finiteRowIndex →
     ∀ (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ)
-      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), IsSuccessiveMinimaFamily (Scheme2.ofLinearForms L T infiniteRowIndex finiteRowIndex) a b x lam →
+      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), IsSuccessiveMinimaFamily (LocalFormMatrices.ofLinearForms L T infiniteRowIndex finiteRowIndex) a b x lam →
     ∀ (k : ℕ) (hk : k < n), 1 ≤ k →
-      (R : ℝ) ^ n * affineHeight2 (wedge2 (initialFamily x k hk.le)) + C n R d * heightDiscriminantBound K h₁ <
+      (R : ℝ) ^ n * absoluteLogProjectiveHeight (wedge2 (initialFamily x k hk.le)) + C n R d * heightDiscriminantBound K h₁ <
         Real.log (lam ⟨k, hk⟩ / lam ⟨k - 1, by omega⟩) →
       wedgeRelationSpace L (wedge2 (initialFamily x k hk.le)) = Submodule.span K {wedge2 (initialFamily x k hk.le)}
 
@@ -124,7 +124,7 @@ def RigidSubspaceHeightBound2 : Prop :=
 
 def OrthogonalVectorSmallHeight : Prop :=
   ∀ (n : ℕ) (K : Type) [Field K] [NumberField K] (T : Submodule K (Fin n → K)), T ≠ ⊤ →
-    ∃ y : Fin n → K, y ≠ 0 ∧ (∀ z ∈ T, y ⬝ᵥ z = 0) ∧ affineHeight2 y ≤ subspaceAffineHeight T
+    ∃ y : Fin n → K, y ≠ 0 ∧ (∀ z ∈ T, y ⬝ᵥ z = 0) ∧ absoluteLogProjectiveHeight y ≤ subspaceAffineHeight T
 
 def IntegralRowScalingExists (C : ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (n R d : ℕ) (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
@@ -135,11 +135,11 @@ def IntegralRowScalingExists (C : ℕ → ℕ → ℕ → ℕ) : Prop :=
 def IntegralRescalingWithNormBounds (C : ℕ → ℕ) : Prop :=
   ∀ (n d : ℕ) (K : Type) [Field K] [NumberField K], Module.finrank ℚ K = d →
     ∀ x : Fin n → K, x ≠ 0 → ∃ μ : K, μ ≠ 0 ∧ (∀ i, IsIntegral ℤ (μ * x i)) ∧
-      (∀ w : InfinitePlace K, infiniteNorm2 w (μ • x) ≤ Real.exp (affineHeight2 x + C d * (1 + Real.log |(discr K :
+      (∀ w : InfinitePlace K, infiniteNorm2 w (μ • x) ≤ Real.exp (absoluteLogProjectiveHeight x + C d * (1 + Real.log |(discr K :
           ℝ)|))) ∧
       Real.exp (-(C d * (1 + Real.log |(discr K : ℝ)|))) ≤ ∏ᶠ v : FinitePlace K, finiteNorm2 v (μ • x)
 
-def importedKappa38 (G : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ C₇ Cₛ : ℕ → ℕ → ℕ → ℕ) (pointScalingFactor : ℕ → ℕ) (n R d t : ℕ) : ℕ :=
+def exceptionalSubspaceThreshold (G : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ C₇ Cₛ : ℕ → ℕ → ℕ → ℕ) (pointScalingFactor : ℕ → ℕ) (n R d t : ℕ) : ℕ :=
   8 * n ^ 2 * (t + 1) *
       ((C₃ n R d + C₇ n R d + pointScalingFactor d + 1) * (Cₛ n R d + 1) * (n + R + 1) * (d + 1) * (R ^ n + 1)) *
       (G n R d (n ^ 2 * (t + 1) - 1) (2 * R ^ n * n ^ 2 * (n + R + 1) * (t + 1) - 1) + 1) +
@@ -149,7 +149,7 @@ def SubspaceTheoremFromIngredients : Prop :=
   ∀ (G : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ C₇ Cₛ : ℕ → ℕ → ℕ → ℕ) (pointScalingFactor : ℕ → ℕ), SuccessiveMinimaExist2 →
     SecondMinkowskiBound C₃ → LargeGapForcesRigidWedge C₇ → RigidSubspaceHeightBound2 → OrthogonalVectorSmallHeight →
         IntegralRowScalingExists Cₛ → IntegralRescalingWithNormBounds pointScalingFactor →
-    GapImpliesWedgeHeightBound G → SubspaceGapWith (importedKappa38 G C₃ C₇ Cₛ pointScalingFactor)
+    GapImpliesWedgeHeightBound G → SubspaceGapWith (exceptionalSubspaceThreshold G C₃ C₇ Cₛ pointScalingFactor)
 
 def GaloisClosureDiscBound (C : ℕ → ℕ) : Prop :=
   ∀ (d : ℕ) (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d → ∀ σ : F →+* ℂ,
@@ -159,17 +159,17 @@ def GaloisClosureDiscBound (C : ℕ → ℕ) : Prop :=
 
 def HeightInvariantUnderEmbedding : Prop :=
   ∀ (F M : Type) [Field F] [NumberField F] [Field M] [NumberField M] (ι : F →+* M) (n : ℕ)
-    (x : Fin n → F), affineHeight2 (fun i => ι (x i)) = affineHeight2 x
+    (x : Fin n → F), absoluteLogProjectiveHeight (fun i => ι (x i)) = absoluteLogProjectiveHeight x
 
 def HeightInvariantUnderAutomorphism : Prop :=
   ∀ (M : Type) [Field M] [NumberField M] (g : M ≃+* M) (n : ℕ) (x : Fin n → M),
-    affineHeight2 (fun i => g (x i)) = affineHeight2 x
+    absoluteLogProjectiveHeight (fun i => g (x i)) = absoluteLogProjectiveHeight x
 
 def IntegerRelationFromFieldRelation : Prop :=
   ∀ (M : Type) [Field M] [NumberField M] (n : ℕ) (x : Fin n → ℤ) (y : Fin n → M), y ≠ 0 →
     y ⬝ᵥ (fun i => (x i : M)) = 0 →
     ∃ z : Fin n → ℤ, z ≠ 0 ∧ z ⬝ᵥ x = 0 ∧
-      Real.log (intSupNorm z) ≤ (Module.finrank ℚ M : ℝ) * affineHeight2 y + Real.log (Module.finrank ℚ M)
+      Real.log (intSupNorm z) ≤ (Module.finrank ℚ M : ℝ) * absoluteLogProjectiveHeight y + Real.log (Module.finrank ℚ M)
 
 def rationalSubspaceConstant (A : ℕ → ℕ → ℕ → ℕ → ℕ) (C : ℕ → ℕ) (n R d t : ℕ) : ℕ :=
   d.factorial * (C d + 1) * (∑ e ∈ Finset.range (d.factorial + 1), A n (R * e) e

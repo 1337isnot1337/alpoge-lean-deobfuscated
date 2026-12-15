@@ -34,7 +34,7 @@ private theorem coeff_derivative_mul_C (u : K[X][X]) (c : K[X]) :
     innerDerivative (u * C c) = innerDerivative u * C c + u * C (derivative c) := by
   ext1 i; simp [coeff_coeffwise_derivative, coeff_mul_C, derivative_mul]
 
-private theorem derivative_dehomogenize_binary (F : ArithmeticCore.D.hFLe3 K) :
+private theorem derivative_dehomogenize_binary (F : ArithmeticCore.D.BinaryPolynomial K) :
     derivative (dehomogenizeBinaryForm F) = dehomogenizeBinaryForm (MvPolynomial.pderiv 1 F) := by
   induction F using MvPolynomial.induction_on with
   | C k => simp [dehomogenizeBinaryForm]
@@ -73,19 +73,19 @@ private theorem coeff_derivative_dehomogenize_ternary (P : MvPolynomial (Fin 3) 
     · simp [MvPolynomial.pderiv_X, coeff_derivative_mul_X, hP]; ring
     · simp [MvPolynomial.pderiv_X, coeff_derivative_mul_C, hP]; ring
 
-theorem coeff_partial_derivative (i : Fin 2) (G : (ArithmeticCore.D.hFLe3 K)[X]) (n : ℕ) : (ArithmeticCore.D.coordWeight i G).coeff n
+theorem coeff_partial_derivative (i : Fin 2) (G : (ArithmeticCore.D.BinaryPolynomial K)[X]) (n : ℕ) : (ArithmeticCore.D.coefficientPartialDerivative i G).coeff n
     = MvPolynomial.pderiv i (G.coeff n) := by
-  simp only [ArithmeticCore.D.coordWeight, finsetSum_coeff, coeff_monomial, Finset.sum_ite_eq']
+  simp only [ArithmeticCore.D.coefficientPartialDerivative, finsetSum_coeff, coeff_monomial, Finset.sum_ite_eq']
   split_ifs with h
   · rfl
   · rw [notMem_support_iff.mp h, map_zero]
 
-private theorem derivative_dehomogenize (G : (ArithmeticCore.D.hFLe3 K)[X]) :
+private theorem derivative_dehomogenize (G : (ArithmeticCore.D.BinaryPolynomial K)[X]) :
     derivative (dehomogenize G) = dehomogenize (derivative G) := by
   simp only [dehomogenize, derivative_map]
 
-private theorem dehomogenize_partial_one (G : (ArithmeticCore.D.hFLe3 K)[X]) :
-    dehomogenize (ArithmeticCore.D.coordWeight 1 G) = innerDerivative (dehomogenize G) := by
+private theorem dehomogenize_partial_one (G : (ArithmeticCore.D.BinaryPolynomial K)[X]) :
+    dehomogenize (ArithmeticCore.D.coefficientPartialDerivative 1 G) = innerDerivative (dehomogenize G) := by
   ext1 n
   rw [coeff_dehomogenize2, coeff_coeffwise_derivative, coeff_dehomogenize2, coeff_partial_derivative,
     derivative_dehomogenize_binary]
@@ -96,23 +96,23 @@ private theorem coeff_X_mul_derivative {R : Type*} [CommSemiring R] (q : R[X]) (
   · simp
   · rw [coeff_X_mul, coeff_derivative]; push_cast; ring
 
-private theorem weighted_euler_identity2 {a N : ℕ} {G : (ArithmeticCore.D.hFLe3 K)[X]} (hG : ArithmeticCore.D.CoordDual a N G) :
-    C (MvPolynomial.X 0) * ArithmeticCore.D.coordWeight 0 G + C (MvPolynomial.X 1) * ArithmeticCore.D.coordWeight 1 G +
-      C (a : ArithmeticCore.D.hFLe3 K) * (X * derivative G) = C ((a * N : ℕ) : ArithmeticCore.D.hFLe3 K) * G := by
+private theorem weighted_euler_identity2 {a N : ℕ} {G : (ArithmeticCore.D.BinaryPolynomial K)[X]} (hG : ArithmeticCore.D.WeightedMonicForm a N G) :
+    C (MvPolynomial.X 0) * ArithmeticCore.D.coefficientPartialDerivative 0 G + C (MvPolynomial.X 1) * ArithmeticCore.D.coefficientPartialDerivative 1 G +
+      C (a : ArithmeticCore.D.BinaryPolynomial K) * (X * derivative G) = C ((a * N : ℕ) : ArithmeticCore.D.BinaryPolynomial K) * G := by
   ext1 n
   simp only [coeff_add, coeff_C_mul, coeff_partial_derivative, coeff_X_mul_derivative]
   by_cases hn : n ≤ N
   · have e := (hG.hom n hn).sum_X_mul_pderiv
     rw [Fin.sum_univ_two, nsmul_eq_mul] at e
-    have h : ((a * (N - n) : ℕ) : ArithmeticCore.D.hFLe3 K) + (a : ArithmeticCore.D.hFLe3 K) * n = ((a * N : ℕ) :
-        ArithmeticCore.D.hFLe3 K) := by
+    have h : ((a * (N - n) : ℕ) : ArithmeticCore.D.BinaryPolynomial K) + (a : ArithmeticCore.D.BinaryPolynomial K) * n = ((a * N : ℕ) :
+        ArithmeticCore.D.BinaryPolynomial K) := by
       rw [← Nat.cast_mul, ← Nat.cast_add, ← mul_add, Nat.sub_add_cancel hn]
     linear_combination e + G.coeff n * h
   · rw [coeff_eq_zero_of_natDegree_lt (by rw [hG.deg]; omega)]; simp
 
-private theorem dehomogenized_weighted_euler {a N : ℕ} {G : (ArithmeticCore.D.hFLe3 K)[X]}
-    (hG : ArithmeticCore.D.CoordDual a N G) :
-    dehomogenize (ArithmeticCore.D.coordWeight 0 G) + C X * innerDerivative (dehomogenize G) +
+private theorem dehomogenized_weighted_euler {a N : ℕ} {G : (ArithmeticCore.D.BinaryPolynomial K)[X]}
+    (hG : ArithmeticCore.D.WeightedMonicForm a N G) :
+    dehomogenize (ArithmeticCore.D.coefficientPartialDerivative 0 G) + C X * innerDerivative (dehomogenize G) +
       C (a : K[X]) * (X * derivative (dehomogenize G)) =
       C ((a * N : ℕ) : K[X]) * dehomogenize G := by
   have e := congrArg (Polynomial.map (MvPolynomial.aeval ![(1 : K[X]), (X : K[X])]).toRingHom)
@@ -129,7 +129,7 @@ private theorem map_curve_invariant {R S : Type} [CommRing R] [CommRing S] (f : 
   congr 1
   refine MvPolynomial.ringHom_ext (fun r => ?_) (fun i => ?_) <;> simp
 
-private theorem dehomogenize_ternary_of_nested (G : (ArithmeticCore.D.hFLe3 K)[X]) :
+private theorem dehomogenize_ternary_of_nested (G : (ArithmeticCore.D.BinaryPolynomial K)[X]) :
     dehomogenizeTernaryForm (threeVariableEmbedding G) = dehomogenize G := by
   change (MvPolynomial.aeval _).toRingHom (eval₂ _ _ G) = _
   rw [dehomogenize, Polynomial.map, Polynomial.hom_eval₂]
@@ -162,8 +162,8 @@ private theorem weighted_bound_pow {a : ℕ} {n : ℤ} {u : K[X][X]} (hu : HasWe
   | zero => simpa using HasWeightedDegreeBound.const_X_pow_mul_X_pow (K := K) (a := a) 0 0
   | succ k ih => rw [pow_succ]; convert ih.mul hu using 1; push_cast; ring
 
-private theorem weighted_bound_dehomogenize {a N : ℕ} {G : (ArithmeticCore.D.hFLe3 K)[X]}
-    (hG : ArithmeticCore.D.CoordDual a N G) : HasWeightedDegreeBound a (a * N) (dehomogenize G) := by
+private theorem weighted_bound_dehomogenize {a N : ℕ} {G : (ArithmeticCore.D.BinaryPolynomial K)[X]}
+    (hG : ArithmeticCore.D.WeightedMonicForm a N G) : HasWeightedDegreeBound a (a * N) (dehomogenize G) := by
   intro i hi
   rw [coeff_dehomogenize2] at hi ⊢
   by_cases hiLeN2 : i ≤ N
@@ -252,11 +252,11 @@ private theorem weighted_bound_norm_multiplier {a N : ℕ} {G : K[X][X]} (hG : G
   linarith
 
 private theorem is_homogeneous_nat_cast_add_one (n : ℕ) :
-    ((n : ArithmeticCore.D.hFLe3 K) + 1).IsHomogeneous 0 := by
+    ((n : ArithmeticCore.D.BinaryPolynomial K) + 1).IsHomogeneous 0 := by
   simpa using MvPolynomial.isHomogeneous_C (Fin 2) ((n : K) + 1)
 
-theorem is_homogeneous_derivative_coeff {a N : ℕ} {G : (ArithmeticCore.D.hFLe3 K)[X]}
-    (hG : ArithmeticCore.D.CoordDual a N G) (i : ℕ) :
+theorem is_homogeneous_derivative_coeff {a N : ℕ} {G : (ArithmeticCore.D.BinaryPolynomial K)[X]}
+    (hG : ArithmeticCore.D.WeightedMonicForm a N G) (i : ℕ) :
     ((derivative G).coeff i).IsHomogeneous (a * (N - 1) - a * i) := by
   rw [coeff_derivative]
   by_cases hi : i + 1 ≤ N
@@ -266,19 +266,19 @@ theorem is_homogeneous_derivative_coeff {a N : ℕ} {G : (ArithmeticCore.D.hFLe3
   · rw [coeff_eq_zero_of_natDegree_lt (by rw [hG.deg]; omega), zero_mul]
     exact MvPolynomial.isHomogeneous_zero _ _ _
 
-theorem derivative_coeff_eq_zero_of_weight_lt2 {a N : ℕ} {G : (ArithmeticCore.D.hFLe3 K)[X]} (hG : ArithmeticCore.D.CoordDual a N G)
+theorem derivative_coeff_eq_zero_of_weight_lt2 {a N : ℕ} {G : (ArithmeticCore.D.BinaryPolynomial K)[X]} (hG : ArithmeticCore.D.WeightedMonicForm a N G)
     {i : ℕ} (hi : a * (N - 1) < a * i) : (derivative G).coeff i = 0 := by
   have := lt_of_mul_lt_mul_left hi (Nat.zero_le a)
   rw [coeff_derivative, coeff_eq_zero_of_natDegree_lt (by rw [hG.deg]; omega), zero_mul]
 
-theorem coeff_directional_derivative2 (G : (ArithmeticCore.D.hFLe3 K)[X]) (α β : K) (lam : ArithmeticCore.D.hFLe3 K) (i : ℕ) :
+theorem coeff_directional_derivative2 (G : (ArithmeticCore.D.BinaryPolynomial K)[X]) (α β : K) (lam : ArithmeticCore.D.BinaryPolynomial K) (i : ℕ) :
     (ArithmeticCore.D.weightedDirectionalDerivative G α β lam).coeff i = MvPolynomial.C α * MvPolynomial.pderiv 0 (G.coeff i) +
       MvPolynomial.C β * MvPolynomial.pderiv 1 (G.coeff i) + lam * (G.coeff (i + 1) *
-        ((i : ArithmeticCore.D.hFLe3 K) + 1)) := by
+        ((i : ArithmeticCore.D.BinaryPolynomial K) + 1)) := by
   simp [ArithmeticCore.D.weightedDirectionalDerivative, coeff_partial_derivative, coeff_derivative]
 
-private theorem directional_coeff_zero_of_degree_le {a N : ℕ} {G : (ArithmeticCore.D.hFLe3 K)[X]}
-    (hG : ArithmeticCore.D.CoordDual a N G) (α β : K) (lam : ArithmeticCore.D.hFLe3 K) {i : ℕ} (hi : N ≤ i) :
+private theorem directional_coeff_zero_of_degree_le {a N : ℕ} {G : (ArithmeticCore.D.BinaryPolynomial K)[X]}
+    (hG : ArithmeticCore.D.WeightedMonicForm a N G) (α β : K) (lam : ArithmeticCore.D.BinaryPolynomial K) {i : ℕ} (hi : N ≤ i) :
     (ArithmeticCore.D.weightedDirectionalDerivative G α β lam).coeff i = 0 := by
   obtain ⟨c, hc⟩ : ∃ c : K, G.coeff i = MvPolynomial.C c := by
     rcases hi.lt_or_eq with h | rfl
@@ -288,9 +288,9 @@ private theorem directional_coeff_zero_of_degree_le {a N : ℕ} {G : (Arithmetic
     (by rw [hG.deg]; omega), hc]
   simp
 
-private theorem directional_coeff_homogeneous {a N : ℕ} {G : (ArithmeticCore.D.hFLe3 K)[X]}
-    (hG : ArithmeticCore.D.CoordDual a N G) (ha : 1 ≤ a) (α β : K) {lam : ArithmeticCore.D.hFLe3 K}
-    (hLamLowerBound : lam.IsHomogeneous (a - 1)) (i : ℕ) :
+private theorem directional_coeff_homogeneous {a N : ℕ} {G : (ArithmeticCore.D.BinaryPolynomial K)[X]}
+    (hG : ArithmeticCore.D.WeightedMonicForm a N G) (ha : 1 ≤ a) (α β : K) {lam : ArithmeticCore.D.BinaryPolynomial K}
+    (lambdaHomogeneous : lam.IsHomogeneous (a - 1)) (i : ℕ) :
     ((ArithmeticCore.D.weightedDirectionalDerivative G α β lam).coeff i).IsHomogeneous (a * N - 1 - a * i) := by
   by_cases hi : i < N
   · have e1 : a * (N - i) = a * N - a * i := mul_tsub a N i
@@ -301,7 +301,7 @@ private theorem directional_coeff_homogeneous {a N : ℕ} {G : (ArithmeticCore.D
       ((hG.hom i hi.le).pderiv (i := 0))
     have t2 := (MvPolynomial.isHomogeneous_C (Fin 2) β).mul
       ((hG.hom i hi.le).pderiv (i := 1))
-    have hProductHom := hLamLowerBound.mul ((hG.hom (i + 1) hi).mul
+    have hProductHom := lambdaHomogeneous.mul ((hG.hom (i + 1) hi).mul
       (is_homogeneous_nat_cast_add_one (K := K) i))
     rw [e1] at t1 t2
     rw [e2] at hProductHom
@@ -314,8 +314,8 @@ private theorem directional_coeff_homogeneous {a N : ℕ} {G : (ArithmeticCore.D
   · rw [directional_coeff_zero_of_degree_le hG α β lam (by omega)]
     exact MvPolynomial.isHomogeneous_zero _ _ _
 
-theorem directional_coeff_zero_of_weight_lt {a N : ℕ} {G : (ArithmeticCore.D.hFLe3 K)[X]}
-    (hG : ArithmeticCore.D.CoordDual a N G) (ha : 1 ≤ a) (α β : K) (lam : ArithmeticCore.D.hFLe3 K)
+theorem directional_coeff_zero_of_weight_lt {a N : ℕ} {G : (ArithmeticCore.D.BinaryPolynomial K)[X]}
+    (hG : ArithmeticCore.D.WeightedMonicForm a N G) (ha : 1 ≤ a) (α β : K) (lam : ArithmeticCore.D.BinaryPolynomial K)
     {i : ℕ} (hi : a * N - 1 < a * i) : (ArithmeticCore.D.weightedDirectionalDerivative G α β lam).coeff i = 0 := by
   refine directional_coeff_zero_of_degree_le hG α β lam (not_lt.mp fun h => ?_)
   have hMulSuccLe : a * (i + 1) ≤ a * N := Nat.mul_le_mul_left a h
@@ -324,9 +324,9 @@ theorem directional_coeff_zero_of_weight_lt {a N : ℕ} {G : (ArithmeticCore.D.h
   generalize a * i = Q at *
   omega
 
-private theorem dehomogenize_directional_derivative (G : (ArithmeticCore.D.hFLe3 K)[X]) (α β : K)
-    (lam : ArithmeticCore.D.hFLe3 K) :
-    dehomogenize (ArithmeticCore.D.weightedDirectionalDerivative G α β lam) = C (C α) * dehomogenize (ArithmeticCore.D.coordWeight 0 G) +
+private theorem dehomogenize_directional_derivative (G : (ArithmeticCore.D.BinaryPolynomial K)[X]) (α β : K)
+    (lam : ArithmeticCore.D.BinaryPolynomial K) :
+    dehomogenize (ArithmeticCore.D.weightedDirectionalDerivative G α β lam) = C (C α) * dehomogenize (ArithmeticCore.D.coefficientPartialDerivative 0 G) +
       C (C β) * innerDerivative (dehomogenize G) +
         C (dehomogenizeBinaryForm lam) * derivative (dehomogenize G) := by
   rw [← dehomogenize_partial_one, derivative_dehomogenize]
@@ -337,7 +337,7 @@ theorem exists_auxiliary_curve_data {p : ℕ} [Fact p.Prime] {K : Type} [Field K
     (hL : WittCurveData p K a N wittPoly2 C0) :
     ∃ b : K[X][X], TowerCurveData p a N (dehomogenize (wittPoly2.map (MvPolynomial.map wittReduction))) b
       (dehomogenizeTernaryForm C0)
-      (dehomogenizeBinaryForm (ArithmeticCore.D.upper_companion (wittPoly2.map (MvPolynomial.map wittReduction))
+      (dehomogenizeBinaryForm (ArithmeticCore.D.normInAdjoinRoot (wittPoly2.map (MvPolynomial.map wittReduction))
         (derivative (wittPoly2.map (MvPolynomial.map wittReduction))))) := by
   obtain ⟨α, β, lam, hd⟩ := hL.exists_decomp
   set G := wittPoly2.map (MvPolynomial.map wittReduction) with hGEq2
@@ -351,11 +351,11 @@ theorem exists_auxiliary_curve_data {p : ℕ} [Fact p.Prime] {K : Type} [Field K
   have hΦ := upper_companion_is_homogeneous hF
     (directional_coeff_homogeneous hF ha α β hd.lamHomogeneous)
     fun i hi => directional_coeff_zero_of_weight_lt hF ha α β lam hi
-  have hnorm : dehomogenizeBinaryForm (ArithmeticCore.D.upper_companion G (derivative G)) =
+  have hnorm : dehomogenizeBinaryForm (ArithmeticCore.D.normInAdjoinRoot G (derivative G)) =
       Algebra.norm K[X] (AdjoinRoot.mk (dehomogenize G) (derivative (dehomogenize G))) := by
     rw [derivative_dehomogenize]
     exact map_norm_adjoin_root (MvPolynomial.aeval ![(1 : K[X]), X]).toRingHom hF.monic _
-  have hCompanionDegreeEq : (dehomogenizeBinaryForm (ArithmeticCore.D.upper_companion G (derivative G))).natDegree =
+  have hCompanionDegreeEq : (dehomogenizeBinaryForm (ArithmeticCore.D.normInAdjoinRoot G (derivative G))).natDegree =
       a * N * (N - 1) := by
     rw [nat_degree_dehomogenize_binary_eq hD hL.eval_companion]; ring
   have hpos : 0 < a * N * (N - 1) := Nat.mul_pos (Nat.mul_pos ha (by omega)) (by omega)
@@ -395,7 +395,7 @@ theorem exists_auxiliary_curve_data {p : ℕ} [Fact p.Prime] {K : Type} [Field K
       simp only [map_mul, map_sub, map_neg, map_natCast] at e ⊢
       push_cast at e ⊢
       linear_combination (-(C (C α) : K[X][X])) * e
-    have hn2 : dehomogenizeBinaryForm (ArithmeticCore.D.upper_companion G (ArithmeticCore.D.weightedDirectionalDerivative G α β lam)) =
+    have hn2 : dehomogenizeBinaryForm (ArithmeticCore.D.normInAdjoinRoot G (ArithmeticCore.D.weightedDirectionalDerivative G α β lam)) =
         Algebra.norm K[X] (AdjoinRoot.mk (dehomogenize G)
           (dehomogenize (ArithmeticCore.D.weightedDirectionalDerivative G α β lam))) :=
       map_norm_adjoin_root (MvPolynomial.aeval ![(1 : K[X]), X]).toRingHom hF.monic _

@@ -38,7 +38,7 @@ structure AdmissibleCoverData (a N : ℕ) (G : (MvPolynomial (Fin 2) F)[X]) (α 
   N2 : 2 ≤ N
   form : IsMonicHomogeneousForm a N G
   lam : lm.IsHomogeneous (a - 1)
-  exists_torsion_mul_eval_ne_zero : Irreducible (G.map (MvPolynomial.map (algebraMap F (AlgebraicClosure F))))
+  geometricallyIrreducible : Irreducible (G.map (MvPolynomial.map (algebraMap F (AlgebraicClosure F))))
   R : ∀ h : MvPolynomial (Fin 2) F, h ∣ normOfAdjoinRoot G (derivative G) →
     h ∣ normOfAdjoinRoot G (twistedDerivation2 G α β lm) → h.totalDegree + 2 * N < a * N * (N - 1)
 
@@ -74,7 +74,7 @@ def computableAtypicalCoverBound : Prop :=
 theorem atypical_bound_of_explicit {a N d : ℕ} {A : ℝ} (h : ArithmeticCore.D.weightedCurveHeightBound a N d A) : UniformPointHeightBound a N d A :=
   fun F _ _ hd G α β lm hD ↦
     h F hd G α β lm
-      ⟨hD.a1, hD.N2, ⟨hD.form.monic, hD.form.deg, hD.form.hom⟩, hD.lam, hD.exists_torsion_mul_eval_ne_zero, hD.R⟩
+      ⟨hD.a1, hD.N2, ⟨hD.form.monic, hD.form.deg, hD.form.hom⟩, hD.lam, hD.geometricallyIrreducible, hD.R⟩
 
 theorem bounds_exist_of_statement (h : ArithmeticCore.D.weightedCurveHeightBoundExists) : existsAtypicalCoverBound :=
   fun a N d ↦ (h a N d).imp fun _ ↦ atypical_bound_of_explicit

@@ -78,7 +78,7 @@ def renameCompatibility : Prop :=
       ∀ A, renameWittVariables p K n e (D p K I A) = D p K I' (renameWittVariables p K n e A)) ∧
     (∀ (S : Type) [CommRing S] [Algebra K S] (x : CoordinateFamily p ι S) A,
       ev K _ x (renameWittVariables p K n e A) = ev K _ (x ∘ e) A) ∧
-    (∀ h, renameWittVariables p K n e (transferMap p _ K h) = transferMap p _ K (rename e h)) ∧
+    (∀ h, renameWittVariables p K n e (wittFrobeniusSubstitution p _ K h) = wittFrobeniusSubstitution p _ K (rename e h)) ∧
     ∀ {κ κ' : Type} (e' : κ → κ') (r : CoordinateFamily p κ (TruncWittPoly K n σ))
       (r' : CoordinateFamily p κ' (TruncWittPoly K n ι)) (k : ℕ), Function.Injective e' →
       (∀ i, coeffsAgreeBelow n (WittVector.map (renameWittVariables p K n e).toRingHom (r i)) (r' (e' i))) →
@@ -113,7 +113,7 @@ structure IsExtensionData {σ φ : Type} (e : σ → α) (u : φ → α) (a t κ
     denominatorPower p K n den ^ E * (X - coordinatePower p K n (u f) ^ a * B) ∈
       ArithmeticCore.relationSpace p K n k' (clearedFractionVector p K n den num) * weightAtMost p _ K 1 k'
   top : ∃ h : MvPolynomial σ K, h ≠ 0 ∧ h.IsHomogeneous κ ∧
-    denominatorPower p K n den ^ E * transferMap p _ K (rename (fun s => Sum.inl (e s)) h) ∈
+    denominatorPower p K n den ^ E * wittFrobeniusSubstitution p _ K (rename (fun s => Sum.inl (e s)) h) ∈
       (𝒳 ⊔ ArithmeticCore.relationSpace p K n k' (clearedFractionVector p K n den num)) * weightAtMost p _ K 1 k'
 
 end

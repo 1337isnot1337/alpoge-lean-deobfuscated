@@ -215,8 +215,8 @@ theorem separated_factors_product_ideal_bound : productVanishingStatement := by
         [linearWittForm, wittVariables, WittVector.add_coeff_zero, WittVector.mul_coeff_zero, WittVector.map_coeff,
       WittVector.coeff_mk]
     simp [constDepth, hNPos]
-  have hFrobX : transferMap p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) = X ⟨((1 : Fin 2), 0), hNPos⟩ ^ p ^ (n - 1) := by
-    simp [transferMap, wittVariables, hNPos]
+  have hFrobX : wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) = X ⟨((1 : Fin 2), 0), hNPos⟩ ^ p ^ (n - 1) := by
+    simp [wittFrobeniusSubstitution, wittVariables, hNPos]
   have hMinorNeZero : ∀ i ∈ (Finset.univ : Finset (Fin d)), ∀ k ∈ (Finset.univ : Finset (Fin d)), i ≠ k →
       (α i).coeff 0 * (β k).coeff 0 - (α k).coeff 0 * (β i).coeff 0 ≠ 0 := by
     intro i _ k _ hik
@@ -239,7 +239,7 @@ theorem separated_factors_product_ideal_bound : productVanishingStatement := by
     exact Finset.prod_congr rfl fun k _ => (hCoeffZero k).symm
   rw [hgen] at hbasis
   obtain ⟨r, hr⟩ := (Submodule.mem_span_range_iff_exists_fun _).mp hbasis
-  have hy : transferMap p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ (d - 1) = ∑ i, r i ^ p ^ (n - 1) * u i ^ p ^
+  have hy : wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ (d - 1) = ∑ i, r i ^ p ^ (n - 1) * u i ^ p ^
       (n - 1) := by
     rw [hFrobX, pow_right_comm, ← hr, sum_pow_char_pow]
     simp only [smul_eq_mul, mul_pow]

@@ -70,7 +70,7 @@ def BaseHomogeneousLiftExtraction : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (r m : ℕ) (G : CoordPolynomial K (constantDepth r (m + 1))) (γ : ℝ), G ≠ 0 →
     G ∈ supported K {v | v.1.2 = 0} → G ∈ exactWeight p _ K 1 γ →
     ∃ (I : WittMultiIndex (constantDepth r (m + 1))) (h : MvPolynomial (Fin r) K) (δ : ℕ), indexWeight p 1 I ≤ r ∧ h ≠ 0 ∧ h.IsHomogeneous δ ∧
-      (δ : ℝ) ≤ γ ∧ transferMap p _ K h = D p K I G
+      (δ : ℝ) ≤ γ ∧ wittFrobeniusSubstitution p _ K h = D p K I G
 
 def BaseUnivariateGridVanishing : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (m B : ℕ) (θ : ℝ) (R : CoordPolynomial K (constantDepth 1 (m + 1))), B < p →

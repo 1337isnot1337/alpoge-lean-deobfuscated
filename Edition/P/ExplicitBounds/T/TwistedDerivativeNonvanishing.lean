@@ -14,7 +14,7 @@ open D Polynomial
 
 variable {F : Type} [Field F]
 
-private theorem eval_binary_smul_of_homogeneous {K : Type} [Field K] {n : ℕ} {P : hFLe3 K}
+private theorem eval_binary_smul_of_homogeneous {K : Type} [Field K] {n : ℕ} {P : BinaryPolynomial K}
     (hP : P.IsHomogeneous n)
     (c x z : K) : MvPolynomial.eval ![c * x, c * z] P = c ^ n * MvPolynomial.eval ![x, z] P := by
   rw [MvPolynomial.eval_eq', MvPolynomial.eval_eq', Finset.mul_sum]
@@ -24,7 +24,7 @@ private theorem eval_binary_smul_of_homogeneous {K : Type} [Field K] {n : ℕ} {
   rw [← h, pow_add]
   ring
 
-private theorem eval_ternary_smul_of_homogeneous {K : Type} [Field K] {n : ℕ} {H : (hFLe3 K)[X]}
+private theorem eval_ternary_smul_of_homogeneous {K : Type} [Field K] {n : ℕ} {H : (BinaryPolynomial K)[X]}
     (hH : ∀ i, (H.coeff i).IsHomogeneous (n - i)) (hz : ∀ i, n < i → H.coeff i = 0) (c x y z : K) :
     evalTernary H (c * x) (c * y) (c * z) = c ^ n * evalTernary H x y z := by
   have hd : H.natDegree < n + 1 := Nat.lt_succ_of_le
@@ -37,24 +37,24 @@ private theorem eval_ternary_smul_of_homogeneous {K : Type} [Field K] {n : ℕ} 
     show c ^ n = c ^ (n - i) * c ^ i by rw [← pow_add, Nat.sub_add_cancel hi]]
   ring
 
-private theorem value_lift_homogeneous_scale {K : Type} [Field K] [Algebra F K] {n : ℕ} {H : (hFLe3 F)[X]}
+private theorem value_lift_homogeneous_scale {K : Type} [Field K] [Algebra F K] {n : ℕ} {H : (BinaryPolynomial F)[X]}
     (hH : ∀ i, (H.coeff i).IsHomogeneous (n - i)) (hz : ∀ i, n < i → H.coeff i = 0) (c x y z : K) :
     evalTernary (lift K H) (c * x) (c * y) (c * z) = c ^ n * evalTernary (lift K H) x y z :=
   eval_ternary_smul_of_homogeneous (fun i => by rw [lift, Polynomial.coeff_map]; exact (hH i).map _)
     (fun i hi => by rw [lift, Polynomial.coeff_map, hz i hi, map_zero]) c x y z
 
-private theorem value_lift_twisted_combination (K : Type) [Field K] [Algebra F K] (G : (hFLe3 F)[X]) (α β : F)
-    (lam : hFLe3 F)
+private theorem value_lift_twisted_combination (K : Type) [Field K] [Algebra F K] (G : (BinaryPolynomial F)[X]) (α β : F)
+    (lam : BinaryPolynomial F)
     (x y z : K) :
-    evalTernary (lift K (weightedDirectionalDerivative G α β lam)) x y z = algebraMap F K α * evalTernary (lift K (coordWeight 0 G)) x y z +
-      algebraMap F K β * evalTernary (lift K (coordWeight 1 G)) x y z +
+    evalTernary (lift K (weightedDirectionalDerivative G α β lam)) x y z = algebraMap F K α * evalTernary (lift K (coefficientPartialDerivative 0 G)) x y z +
+      algebraMap F K β * evalTernary (lift K (coefficientPartialDerivative 1 G)) x y z +
       MvPolynomial.eval ![x, z] (MvPolynomial.map (algebraMap F K) lam) * evalTernary
           (lift K (derivative G)) x y z := by
   simp only [evalTernary, lift, weightedDirectionalDerivative, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C,
       Polynomial.eval₂_add,
     Polynomial.eval₂_mul, Polynomial.eval₂_C, MvPolynomial.map_C, MvPolynomial.eval_C]
 
-private theorem eval_dehomogenize2 {K : Type} [Field K] (P : hFLe3 K) (t : K) :
+private theorem eval_dehomogenize2 {K : Type} [Field K] (P : BinaryPolynomial K) (t : K) :
     (dehomogenize P).eval t = MvPolynomial.eval ![1, t] P := by
   have h : (Polynomial.evalRingHom t).comp dehomogenize = MvPolynomial.eval ![1, t] := by
     apply MvPolynomial.ringHom_ext
@@ -70,22 +70,22 @@ private theorem degree_product_le_two_mul_cube (N : ℕ) : (N * (1 * (N - 1)) + 
   · simp only [one_mul, Nat.add_sub_cancel]
     nlinarith [Nat.zero_le (M * M), Nat.zero_le M]
 
-theorem exists_nonvanishing_direction_at_branch_points [CharZero F] {N : ℕ} {G : (hFLe3 F)[X]} (hF : CoordDual 1 N G)
-    (hΔ : upper_companion G (derivative G) ≠ 0)
+theorem exists_nonvanishing_direction_at_branch_points [CharZero F] {N : ℕ} {G : (BinaryPolynomial F)[X]} (hF : WeightedMonicForm 1 N G)
+    (hΔ : normInAdjoinRoot G (derivative G) ≠ 0)
     (hNonsingular : ∀ x y z : AlgebraicClosure F, x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0 →
-      evalTernary (lift _ (coordWeight 0 G)) x y z ≠ 0 ∨ evalTernary (lift _ (coordWeight 1 G)) x y z ≠ 0 ∨
+      evalTernary (lift _ (coefficientPartialDerivative 0 G)) x y z ≠ 0 ∨ evalTernary (lift _ (coefficientPartialDerivative 1 G)) x y z ≠ 0 ∨
         evalTernary (lift _ (derivative G)) x y z ≠ 0) :
     ∃ j : ℕ, j ≤ 2 * N ^ 3 ∧ ∀ x y z : AlgebraicClosure F, x ≠ 0 ∨ z ≠ 0 →
-      MvPolynomial.eval ![x, z] (MvPolynomial.map (algebraMap F _) (upper_companion G (derivative G))) = 0 →
+      MvPolynomial.eval ![x, z] (MvPolynomial.map (algebraMap F _) (normInAdjoinRoot G (derivative G))) = 0 →
       evalTernary (lift _ G) x y z = 0 → evalTernary (lift _ (weightedDirectionalDerivative G 1 j (MvPolynomial.C ((j : F) ^ 2)))) x y z
           ≠ 0 := by
   classical
   have : CharZero (AlgebraicClosure F) := charZero_of_injective_algebraMap
       (algebraMap F _).injective
   have hMapAux : (MvPolynomial.map (algebraMap F (AlgebraicClosure F))
-      (upper_companion G (derivative G))).IsHomogeneous
+      (normInAdjoinRoot G (derivative G))).IsHomogeneous
       (N * (1 * (N - 1))) := (Curves2.discriminant_isHomogeneous hF).map _
-  have hMappedResultantNeZero : MvPolynomial.map (algebraMap F (AlgebraicClosure F)) (upper_companion G (derivative G)) ≠ 0 := by
+  have hMappedResultantNeZero : MvPolynomial.map (algebraMap F (AlgebraicClosure F)) (normInAdjoinRoot G (derivative G)) ≠ 0 := by
     intro h
     apply hΔ
     apply MvPolynomial.map_injective _ (algebraMap F (AlgebraicClosure F)).injective
@@ -93,7 +93,7 @@ theorem exists_nonvanishing_direction_at_branch_points [CharZero F] {N : ℕ} {G
     exact h
   obtain ⟨p, hp⟩ : ∃ p : (AlgebraicClosure F)[X],
       p = dehomogenize (MvPolynomial.map (algebraMap F (AlgebraicClosure F))
-          (upper_companion G (derivative G))) :=
+          (normInAdjoinRoot G (derivative G))) :=
     ⟨_, rfl⟩
   have hp0 : p ≠ 0 := by
     intro h
@@ -119,7 +119,7 @@ theorem exists_nonvanishing_direction_at_branch_points [CharZero F] {N : ℕ} {G
   obtain ⟨Q, hQ⟩ : ∃ Q : AlgebraicClosure F × AlgebraicClosure F → AlgebraicClosure F →
       (AlgebraicClosure F)[X],
       ∀ b y, Q b y = C (evalTernary (lift _ (derivative G)) b.1 y b.2) * X ^ 2 +
-        C (evalTernary (lift _ (coordWeight 1 G)) b.1 y b.2) * X + C (evalTernary (lift _ (coordWeight 0 G)) b.1 y b.2) :=
+        C (evalTernary (lift _ (coefficientPartialDerivative 1 G)) b.1 y b.2) * X + C (evalTernary (lift _ (coefficientPartialDerivative 0 G)) b.1 y b.2) :=
     ⟨_, fun _ _ => rfl⟩
   obtain ⟨J, hJDef⟩ : ∃ J : Finset (AlgebraicClosure F),
       J = B.biUnion fun b => (pairSet b).biUnion fun y => (Q b y).roots.toFinset := ⟨_, rfl⟩

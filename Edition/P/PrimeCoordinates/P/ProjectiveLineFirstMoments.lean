@@ -56,7 +56,7 @@ theorem firstMoment_gradedJetSpace (b : SaturatedFiltration M) {g : Matrix (Fin 
   simp only [Filtration2.firstMoment_eq_integral, SaturatedFiltration.gradedJetSpace, SaturatedFiltration.eval2, IsFiltration.toFiltration_step, FiniteRankModel.val_eq_dim, SaturatedFamily.dim_gradedJetSpace hg,
     SaturatedFamily.dim_eval_eq_growthRate _ (pointToModel_ne_zero s)]
 
-variable (P : planeCurveHeightBound p M)
+variable (P : ProjectivePlaneFiltrationData p M)
 
 theorem firstMoment_column (j : OnePoint (ZMod p)) : (P.parallelLineFiber j).mean2 = P.c.z.mean2 + ∑ a, (P.z j a).mean2 :=
   (firstMoment_truncatedSupportFiber (fun t => by cases t; exacts [P.c.int, P.int j _]) _).trans (sum_projectiveLine_eq _)
@@ -70,7 +70,7 @@ theorem first_moment_H (j : OnePoint (ZMod p)) : (P.H j).mean2 = P.c.z.mean2 + �
 
 theorem plane_first_moment_eq_sum (hH : ∀ j, IsIntegerStep (P.H j) ((p + 1) * P.c.R)) :
     P.signedCoordinateSum.mean2 = P.c.z.mean2 + ∑ j, ∑ a, (P.z j a).mean2 := by
-  rw [planeCurveHeightBound.signedCoordinateSum, Filtration2.degree_box, firstMoment_truncatedSupportFiber hH, Filtration2.degree_smul]
+  rw [ProjectivePlaneFiltrationData.signedCoordinateSum, Filtration2.degree_box, firstMoment_truncatedSupportFiber hH, Filtration2.degree_smul]
   simp only [first_moment_H, Finset.sum_add_distrib, sum_const_projectiveLine, NNReal.coe_natCast]
   linear_combination p * P.c.of_equiv2.degree_add_eq_zero
 

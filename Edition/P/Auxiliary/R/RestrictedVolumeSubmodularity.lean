@@ -104,7 +104,7 @@ theorem height_le_restrictedHeight_of_factor (h₀ : A.Generated S₀) (hS' : A.
 
 theorem localTau_add_eq_rel_lift_sup [DecidableEq ι] (ℓ : Nat.Primes) (X X' : A.M.Sub ι) :
     A.localMapDefect ℓ (fromCols (1 : Matrix ι ι ℤ) 1) (blockSum2 X X') =
-      (A.pl ℓ).T.rel (A.transferMap ℓ (X ⊔ X')) (A.transferMap ℓ X ⊔ A.transferMap ℓ X') := by
+      (A.pl ℓ).T.rel (A.placeImage ℓ (X ⊔ X')) (A.placeImage ℓ X ⊔ A.placeImage ℓ X') := by
   have cast : intMatrixCast ℚ (fromCols (1 : Matrix ι ι ℤ) (1 : Matrix ι ι ℤ)) = fromCols 1 1 := by
     ext k (i | i) <;> simp [one_apply]
   rw [localMapDefect, cast, A.blockSum3, map_blockSum_fromCols, map_blockSum_fromCols, SubmoduleModel.Sub.map_one2, SubmoduleModel.Sub.map_one2, SubmoduleModel.Sub.map_one2,
@@ -116,16 +116,16 @@ theorem localDefect_submodular [DecidableEq ι] [DecidableEq κ] (ℓ : Nat.Prim
       A.localMapDefect ℓ s (X ⊔ X') + A.localMapDefect ℓ s (X ⊓ X') + A.localMapDefect ℓ (fromCols (1 : Matrix ι ι ℤ) 1) (blockSum2 X X') := by
   set T := (A.pl ℓ).T.toMeasuredSystem
   have val_sup_add_val_inf2 := T.rel_add_rel_eq_rel_sup_add_rel_inf (A.map_frobenius_lift2 ℓ s X) (A.map_frobenius_lift2 ℓ s X')
-  have meet : T.rel (A.transferMap ℓ (commutant_bound_of_pow_sub s X) ⊓ A.transferMap ℓ (commutant_bound_of_pow_sub s X')) ((A.transferMap ℓ X).map s ⊓ (A.transferMap ℓ X').map s) ≤
+  have meet : T.rel (A.placeImage ℓ (commutant_bound_of_pow_sub s X) ⊓ A.placeImage ℓ (commutant_bound_of_pow_sub s X')) ((A.placeImage ℓ X).map s ⊓ (A.placeImage ℓ X').map s) ≤
       A.localMapDefect ℓ s (X ⊓ X') := by
     rw [← lift_inf2, ← h, localMapDefect, lift_inf2 ℓ X X']
     exact T.rel_anti_right _ (map_inf_le2 _ _ _)
-  have join : T.rel (A.transferMap ℓ (commutant_bound_of_pow_sub s X ⊔ commutant_bound_of_pow_sub s X')) (A.transferMap ℓ (commutant_bound_of_pow_sub s X) ⊔ A.transferMap ℓ (commutant_bound_of_pow_sub s X')) +
-      T.rel (A.transferMap ℓ (commutant_bound_of_pow_sub s X) ⊔ A.transferMap ℓ (commutant_bound_of_pow_sub s X')) ((A.transferMap ℓ X).map s ⊔ (A.transferMap ℓ X').map s) ≤
-      A.localMapDefect ℓ s (X ⊔ X') + T.rel (A.transferMap ℓ (X ⊔ X')) (A.transferMap ℓ X ⊔ A.transferMap ℓ X') := by
+  have join : T.rel (A.placeImage ℓ (commutant_bound_of_pow_sub s X ⊔ commutant_bound_of_pow_sub s X')) (A.placeImage ℓ (commutant_bound_of_pow_sub s X) ⊔ A.placeImage ℓ (commutant_bound_of_pow_sub s X')) +
+      T.rel (A.placeImage ℓ (commutant_bound_of_pow_sub s X) ⊔ A.placeImage ℓ (commutant_bound_of_pow_sub s X')) ((A.placeImage ℓ X).map s ⊔ (A.placeImage ℓ X').map s) ≤
+      A.localMapDefect ℓ s (X ⊔ X') + T.rel (A.placeImage ℓ (X ⊔ X')) (A.placeImage ℓ X ⊔ A.placeImage ℓ X') := by
     rw [← T.rel_add (sup_le_sup (A.map_frobenius_lift2 ℓ s X) (A.map_frobenius_lift2 ℓ s X'))
-      (sup_le ((A.transferMap ℓ).mono le_sup_left) ((A.transferMap ℓ).mono le_sup_right)), ← SubmoduleModel.Sub.map_sup2, ← SubmoduleModel.Sub.map_sup2]
-    exact (T.rel_triangle _ ((A.transferMap ℓ (X ⊔ X')).map s) _).trans (add_le_add_right (T.rel_map_le _ _ _) _)
+      (sup_le ((A.placeImage ℓ).mono le_sup_left) ((A.placeImage ℓ).mono le_sup_right)), ← SubmoduleModel.Sub.map_sup2, ← SubmoduleModel.Sub.map_sup2]
+    exact (T.rel_triangle _ ((A.placeImage ℓ (X ⊔ X')).map s) _).trans (add_le_add_right (T.rel_map_le _ _ _) _)
   rw [localTau_add_eq_rel_lift_sup, localTau_add_eq_rel_lift_sup, show A.localMapDefect ℓ s X + A.localMapDefect ℓ s X' = _ from val_sup_add_val_inf2, add_right_comm,
     add_right_comm (A.localMapDefect _ _ _)]
   exact add_le_add ((add_comm _ _).trans_le join) meet

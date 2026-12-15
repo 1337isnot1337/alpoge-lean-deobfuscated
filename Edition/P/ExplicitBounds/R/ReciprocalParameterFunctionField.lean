@@ -80,7 +80,7 @@ private theorem integral_and_finrank_of_irreducible_relation (F : MvPolynomial (
 
 theorem exists_chart_inv_sub_of_irreducible (F : MvPolynomial (Fin 2) AlgNumbers) (x y : Ω) (e : AlgNumbers) (hx : Transcendental AlgNumbers x)
     (hgen : AlgNumbers⟮x, y⟯ = ⊤) (hF : MvPolynomial.aeval ![x, y] F = 0) (hirr : Irreducible F) :
-    ∃ C : DifferentialFunctionFieldChart Ω, C.t = (x - algebraMap AlgNumbers Ω e)⁻¹ ∧ C.degree3 = (toIteratedPolynomial F).natDegree := by
+    ∃ C : DifferentialFunctionFieldChart Ω, C.t = (x - algebraMap AlgNumbers Ω e)⁻¹ ∧ C.coveringDegree = (toIteratedPolynomial F).natDegree := by
   set t := (x - algebraMap AlgNumbers Ω e)⁻¹
   have hxt : x = t⁻¹ + algebraMap AlgNumbers Ω e := by simp [t]
   have heq : AlgNumbers⟮t⟯ = AlgNumbers⟮x⟯ := by
@@ -121,7 +121,7 @@ theorem adjoin_shift_inv_mul_eq_top (x y a : Ω) (e : AlgNumbers) (hgen : AlgNum
   exact ⟨hxL, hyL⟩
 
 theorem separable_of_generator_full_degree (C : DifferentialFunctionFieldChart Ω) (p : AlgNumbers[X][X]) (hp : p.Monic) (y₁ : Ω)
-    (h : p.eval₂ (aeval C.t).toRingHom y₁ = 0) (hNatDegree2 : p.natDegree = C.degree3)
+    (h : p.eval₂ (aeval C.t).toRingHom y₁ = 0) (hNatDegree2 : p.natDegree = C.coveringDegree)
     (hgen : AlgNumbers⟮C.t, y₁⟯ = ⊤) :
     (p.map (aeval C.t).toRingHom).Separable := by
   have : CharZero Ω := charZero_of_injective_algebraMap (algebraMap AlgNumbers Ω).injective
@@ -136,7 +136,7 @@ theorem separable_of_generator_full_degree (C : DifferentialFunctionFieldChart �
   have htop : AlgNumbers⟮C.t⟯⟮y₁⟯ = ⊤ := by
     rw [← restrictScalars_eq_top_iff (K := AlgNumbers), adjoin_simple_adjoin_simple, hgen]
   have hMapNatDegreeEq : (p.map f).natDegree = (minpoly AlgNumbers⟮C.t⟯ y₁).natDegree := by
-    rw [hp.natDegree_map f, hNatDegree2, DifferentialFunctionFieldChart.degree3, ← adjoin.finrank hint, htop, finrank_top']
+    rw [hp.natDegree_map f, hNatDegree2, DifferentialFunctionFieldChart.coveringDegree, ← adjoin.finrank hint, htop, finrank_top']
   have hMapEqMinpoly : p.map f = minpoly AlgNumbers⟮C.t⟯ y₁ :=
     eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hint) hq (minpoly.dvd _ _ hAevalZero13) hMapNatDegreeEq.le
   rw [← hf, ← Polynomial.map_map, hMapEqMinpoly]

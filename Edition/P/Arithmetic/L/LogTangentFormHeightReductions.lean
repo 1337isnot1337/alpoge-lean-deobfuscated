@@ -8,8 +8,8 @@ import P.Arithmetic.L.LogarithmicTangentHeightStatements
 import P.AdditionalResults.A.AbcAndEffectiveNumberFieldVariants
 
 namespace ArithmeticCore.LogTangentHeightBounds
-def finalBound (q n : ℕ) : ℕ := (2 * n + 4) ^ 4 ^ (q + 1)
-def radicalBoundParameter (n : ℕ) : ℕ := finalBound (2 * n + 1) (6 * n + 6) ^ 4
+def doubleExponentialBound (q n : ℕ) : ℕ := (2 * n + 4) ^ 4 ^ (q + 1)
+def logTangentHeightExponent (n : ℕ) : ℕ := doubleExponentialBound (2 * n + 1) (6 * n + 6) ^ 4
 end ArithmeticCore.LogTangentHeightBounds
 
 noncomputable section
@@ -34,7 +34,7 @@ def AbcCriteria : Prop := ∀ d, ∃ A C, UniformCoordinateBounds True {d} A (fu
 def CombinedExplicitBoundsForm : Prop := ∃ A C, Computable A ∧ Computable₂ C ∧ UniformCoordinateBounds False Set.univ A C C
 def NumberFields : Prop := ∃ (A B : ℕ → ℕ) (C : ℕ → ℕ → ℕ), UniformCoordinateBounds True Set.univ A (fun n _ => B n) C
 
-def BoundedShearElimination : Prop := ∀ (q n : ℕ) (ι F : Type) [Fintype ι] [Field F] [NumberField F]
+def LogTangentHeightBound : Prop := ∀ (q n : ℕ) (ι F : Type) [Fintype ι] [Field F] [NumberField F]
   (f P : MvPolynomial (Fin (q + 1)) F) (ρ : ι → MvPolynomial (Fin (q + 1)) F) (H : ℝ),
   Fintype.card ι ≤ (n + 1) ^ (q + 1) → (finSuccEquiv F q f).Monic → f.totalDegree = (finSuccEquiv F q f).natDegree →
     f.totalDegree ≤ n → P.totalDegree ≤ n → (∀ i, (ρ i).totalDegree ≤ n) → (∀ α, StatementData.ht (f.coeff α) ≤ H) →
@@ -51,28 +51,28 @@ def BoundedAlgebraicPointExistence : Prop := ∀ (q n : ℕ) (F : Type) [Field F
   (P : MvPolynomial (Fin q) F) (H : ℝ), 0 ≤ H → P.totalDegree ≤ n →
     (∀ g ∈ ρ, g.totalDegree ≤ n ∧ ∀ α, StatementData.ht (g.coeff α) ≤ H) →
     (∃ x : Fin q → AlgebraicClosure F, (∀ g ∈ ρ, aeval x g = 0) ∧ aeval x P ≠ 0) →
-    ∃ (L : Type) (_ : Field L) (_ : NumberField L) (_ : Algebra F L) (x : Fin q → L), finrank F L ≤ finalBound q n ∧
-      IntermediateField.adjoin F (Set.range x) = ⊤ ∧ (∀ i, StatementData.ht (x i) ≤ finalBound q n * (H + 1)) ∧
+    ∃ (L : Type) (_ : Field L) (_ : NumberField L) (_ : Algebra F L) (x : Fin q → L), finrank F L ≤ doubleExponentialBound q n ∧
+      IntermediateField.adjoin F (Set.range x) = ⊤ ∧ (∀ i, StatementData.ht (x i) ≤ doubleExponentialBound q n * (H + 1)) ∧
       (∀ g ∈ ρ, aeval x g = 0) ∧ aeval x P ≠ 0
-def EliminationImpliesBoundedPoints : Prop := BoundedShearElimination → BoundedAlgebraicPointExistence
+def EliminationImpliesBoundedPoints : Prop := LogTangentHeightBound → BoundedAlgebraicPointExistence
 
 def BoundedSeparatingFunctional : Prop := ∀ (q n : ℕ) (F : Type) [Field F] [NumberField F] (ρ : Set (MvPolynomial (Fin q) F))
   (P : MvPolynomial (Fin q) F) (H : ℝ), 0 ≤ H → P.totalDegree ≤ n →
     (∀ g ∈ ρ, g.totalDegree ≤ n ∧ ∀ α, StatementData.ht (g.coeff α) ≤ H) →
     (∃ x : Fin q → AlgebraicClosure F, (∀ g ∈ ρ, aeval x g = 0) ∧ aeval x P ≠ 0) →
     ∃ φ : MvPolynomial (Fin q) F →ₗ[F] F, φ P ≠ 0 ∧
-      (∀ α : Fin q →₀ ℕ, α.degree ≤ n → StatementData.ht (φ (monomial α 1)) ≤ (q + n + 1) * finalBound q n ^ 3 * (H + 1)) ∧
+      (∀ α : Fin q →₀ ℕ, α.degree ≤ n → StatementData.ht (φ (monomial α 1)) ≤ (q + n + 1) * doubleExponentialBound q n ^ 3 * (H + 1)) ∧
       ∀ Q, (∀ x : Fin q → AlgebraicClosure F, (∀ g ∈ ρ, aeval x g = 0) → aeval x Q = 0) → φ Q = 0
 def BoundedPointsImplySeparation : Prop := BoundedAlgebraicPointExistence → BoundedSeparatingFunctional
 
 def BoundedLogTangentGenerators : Prop := ∀ (n : ℕ) (ι τ F : Type) [Fintype ι] [Fintype τ] [Field F] [NumberField F] (Λ : Set τ)
   (ρ : ι → MvPolynomial τ F) (s : LogTangentForms F Λ), Fintype.card τ ≤ n → (∀ i, (ρ i).totalDegree ≤ n) →
     s.m ≤ n → s.W ≤ n → s.k ≤ n → IsCompatibleLogTangentFamily s ρ → ∃ s' : LogTangentForms F Λ, s'.m = s.m ∧ s'.W = s.W ∧ s'.k = s.k ∧
-      IsCompatibleLogTangentFamily s' ρ ∧ coeffHeight2 s'.σ ≤ radicalBoundParameter n * (coeffHeight2 ρ + finrank ℚ F) ∧
+      IsCompatibleLogTangentFamily s' ρ ∧ coeffHeight2 s'.σ ≤ logTangentHeightExponent n * (coeffHeight2 ρ + finrank ℚ F) ∧
       ∀ a, ∃ c : Fin s'.N → F, ∀ b, s.σ (a, b) = ∑ a', c a' • s'.σ (a', b)
 def SeparationImpliesBoundedGenerators : Prop := BoundedSeparatingFunctional → BoundedLogTangentGenerators
 
 def CoordinateBoundsOfBoundedGenerators : Prop := BoundedLogTangentGenerators → ∀ unitEdge 𝒟 A B C, tangentFormHeightBound unitEdge 𝒟 A B C →
-  UniformCoordinateBounds unitEdge 𝒟 (fun n => A n * (radicalBoundParameter n + 1)) B C
+  UniformCoordinateBounds unitEdge 𝒟 (fun n => A n * (logTangentHeightExponent n + 1)) B C
 
 end ArithmeticCore.LogTangentHeightBounds

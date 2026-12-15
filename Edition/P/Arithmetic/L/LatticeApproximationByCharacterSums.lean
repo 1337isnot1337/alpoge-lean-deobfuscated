@@ -20,9 +20,9 @@ public import Mathlib.Tactic.Positivity
 
 open Complex Finset
 open scoped Real
-open ArithmeticCore.hNPos4.Core
+open ArithmeticCore.UniformSelection.Core
 
-namespace ArithmeticCore.hNPos4.ScaledPeriods
+namespace ArithmeticCore.UniformSelection.ScaledPeriods
 
 variable {ι : Type} [Fintype ι] {Λ : AddSubgroup (ι → ℤ)} {U B : ℕ}
 
@@ -348,9 +348,9 @@ theorem mul_prod_single_two [DecidableEq ι] (B : ℝ) (j : ι) :
   rw [e1, e2]
   ring
 
-end ArithmeticCore.hNPos4.ScaledPeriods
+end ArithmeticCore.UniformSelection.ScaledPeriods
 
-theorem ArithmeticCore.hNPos4.ScaledPeriods.lattice_point_exists : ArithmeticCore.hNPos4.Core.LatticeDualEstimate := by
+theorem ArithmeticCore.UniformSelection.ScaledPeriods.lattice_point_exists : ArithmeticCore.UniformSelection.Core.LatticeDualEstimate := by
   intro ι _ Λ U B hU hB hΛ hDual c
   classical
   have hPos2 : 0 < (boxPoints Λ U).card :=

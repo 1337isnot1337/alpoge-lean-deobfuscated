@@ -65,7 +65,7 @@ private theorem embedCopy_mem_span_sup [Fact p.Prime] (d r m k : ℕ) (i : Fin d
 private theorem map_span_frobenius_le [Fact p.Prime] (d r m k G : ℕ) (i : Fin d) :
     (Submodule.span (PrimeFieldClosure p) {frobeniusVar p _ r m ArithmeticCore.HeightElimination.AuxVar2.energy ^ G} ⊔
         relationSubspace p (PrimeFieldClosure p) r m k).map (embedCopy p _ d r m i).toLinearMap ≤
-      Submodule.span (PrimeFieldClosure p) {transferMap p (uniformDepthProd d r m) _ (X (ArithmeticCore.HeightElimination.AuxVar2.energy, i)) ^ G} ⊔
+      Submodule.span (PrimeFieldClosure p) {wittFrobeniusSubstitution p (uniformDepthProd d r m) _ (X (ArithmeticCore.HeightElimination.AuxVar2.energy, i)) ^ G} ⊔
         relationSubspaceProd p (PrimeFieldClosure p) d r m k := by
   rw [Submodule.map_sup, Submodule.map_span, Set.image_singleton]
   refine sup_le_sup (le_of_eq ?_) (relationSubspace_map_le p d r m k i)
@@ -77,7 +77,7 @@ private theorem prod_mem_null_one [Fact p.Prime] {d r s l m κ k : ℕ} (τ : Ar
     (hg : ∀ i, g i ∈ weightAtMost p (uniformDepthProd d r m) _ 1 (auxDegreeBound r s l m) ∧
       g i ∈ weightAtMost p (uniformDepthProd d r m) _ (fun x => τ x.1) (weightedBudget r s l m τ) ∧
       g i ∈ (Submodule.span _
-          {transferMap p (uniformDepthProd d r m) (PrimeFieldClosure p) (X (ArithmeticCore.HeightElimination.AuxVar2.energy, i)) ^ (ArithmeticCore.HeightElimination.baseMultiplicity
+          {wittFrobeniusSubstitution p (uniformDepthProd d r m) (PrimeFieldClosure p) (X (ArithmeticCore.HeightElimination.AuxVar2.energy, i)) ^ (ArithmeticCore.HeightElimination.baseMultiplicity
               m * (l - (2 * s + 1)))} ⊔
         relationSubspaceProd p _ d r m k) *
           weightAtMost p (uniformDepthProd d r m) _ 1 (auxDegreeBound r s l m)) :
@@ -90,15 +90,15 @@ private theorem prod_mem_null_one [Fact p.Prime] {d r s l m κ k : ℕ} (τ : Ar
   have hScaledLeK : (d : ℝ) * (auxDegreeBound r s l m + G) ≤ k := by exact_mod_cast hk
   have hdNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg _
   have hA : ∀ i : Fin d, Submodule.span (PrimeFieldClosure p)
-      {transferMap p (uniformDepthProd d r m) (PrimeFieldClosure p) (X (ArithmeticCore.HeightElimination.AuxVar2.energy, i)) ^ G} ≤
+      {wittFrobeniusSubstitution p (uniformDepthProd d r m) (PrimeFieldClosure p) (X (ArithmeticCore.HeightElimination.AuxVar2.energy, i)) ^ G} ≤
         weightAtMost p (uniformDepthProd d r m) _ 1 G := fun i => by
-    have hX : transferMap p (uniformDepthProd d r m) (PrimeFieldClosure p) (X (ArithmeticCore.HeightElimination.AuxVar2.energy, i)) ∈
+    have hX : wittFrobeniusSubstitution p (uniformDepthProd d r m) (PrimeFieldClosure p) (X (ArithmeticCore.HeightElimination.AuxVar2.energy, i)) ∈
         weightAtMost p (uniformDepthProd d r m) _ 1 1 := by
       simpa using frobeniusLift_mem_weightAtMost2 (p := p) (fun _ => Nat.le_add_left 1 m)
         (isHomogeneous_X (PrimeFieldClosure p) (ArithmeticCore.HeightElimination.AuxVar2.energy, i))
     exact (Submodule.span_singleton_le_iff_mem _ _).2 (by simpa using pow_mem_weight_le hX G)
   have hy : ∀ i, g i ∈ Submodule.span (PrimeFieldClosure p)
-      {transferMap p (uniformDepthProd d r m) (PrimeFieldClosure p) (X (ArithmeticCore.HeightElimination.AuxVar2.energy, i)) ^ G} *
+      {wittFrobeniusSubstitution p (uniformDepthProd d r m) (PrimeFieldClosure p) (X (ArithmeticCore.HeightElimination.AuxVar2.energy, i)) ^ G} *
         weightAtMost p (uniformDepthProd d r m) _ 1 (auxDegreeBound r s l m) ⊔
       relationSubspaceProd p _ d r m k *
         weightAtMost p (uniformDepthProd d r m) _ 1 (auxDegreeBound r s l m) := fun i => by
@@ -127,20 +127,20 @@ end Helpers
 theorem interpolatedProduct_zero_mem (s l m κ d r k : ℕ) (hd : 1 ≤ d) (hr : 2 ≤ r) (hl : 2 * s + 1 ≤ l)
     (hk : ArithmeticCore.HeightElimination.requiredDegree d r s l m κ ≤ k) (p : ℕ) [Fact p.Prime] (hp : k < p)
     (h : MvPolynomial (Fin 2) (PrimeFieldClosure p)) (δ : ℕ) (h0 : h ≠ 0) (hh : h.IsHomogeneous δ)
-    (hδ : δ ≤ κ) (hFrobeniusLiftMem : transferMap p _ (PrimeFieldClosure p) h ∈ auxiliaryProductSpace p (PrimeFieldClosure p) m (r ^ 2) l (8 * (m + 1) ^ 2 : ℕ) s δ)
+    (hδ : δ ≤ κ) (hFrobeniusLiftMem : wittFrobeniusSubstitution p _ (PrimeFieldClosure p) h ∈ auxiliaryProductSpace p (PrimeFieldClosure p) m (r ^ 2) l (8 * (m + 1) ^ 2 : ℕ) s δ)
     (τ : ArithmeticCore.HeightElimination.AuxVar2 r → ℝ) (hτ : ∀ x, 0 ≤ τ x) :
-    transferMap p (uniformDepthProd d r m) _ (interpolatedProduct (PrimeFieldClosure p) d r h κ δ 0) ∈
+    wittFrobeniusSubstitution p (uniformDepthProd d r m) _ (interpolatedProduct (PrimeFieldClosure p) d r h κ δ 0) ∈
       (ArithmeticCore.HeightElimination.relationNullSubmodule p (PrimeFieldClosure p) d r m k τ (ArithmeticCore.HeightElimination.indicatorWeight d r s l m κ τ) (ArithmeticCore.HeightElimination.vanishingOrders d s l m κ) 1 ⊔
           relationSubspaceProd p (PrimeFieldClosure p) d r m k) *
         weightAtMost p (uniformDepthProd d r m) _ 1 ((ArithmeticCore.HeightElimination.requiredDegree d r s l m κ / 2 : ℕ) : ℝ) := by
   obtain ⟨hScaleSpec, -, hScaleAux⟩ := encode_dominates_parameters s l m κ d r hd hr
   have htd : h.totalDegree ≤ δ := (hh.totalDegree h0).le
-  set y := transferMap p (uniformDepth r m) _
+  set y := wittFrobeniusSubstitution p (uniformDepth r m) _
     (aeval (![X ArithmeticCore.HeightElimination.AuxVar2.a, X ArithmeticCore.HeightElimination.AuxVar2.c - X ArithmeticCore.HeightElimination.AuxVar2.a] : Fin 2 → MvPolynomial
         (ArithmeticCore.HeightElimination.AuxVar2 r) (PrimeFieldClosure p)) h)
   have hTauEstimate := frobenius_substForm_mem_aux_sup p r s l m k hr hl (by omega) (by omega) τ hτ h δ htd
     hFrobeniusLiftMem
-  have hStageZeroEq : transferMap p (uniformDepthProd d r m) _ (interpolatedProduct (PrimeFieldClosure p) d r h κ δ 0) =
+  have hStageZeroEq : wittFrobeniusSubstitution p (uniformDepthProd d r m) _ (interpolatedProduct (PrimeFieldClosure p) d r h κ δ 0) =
       ∏ i, embedCopy p _ d r m i y := by
     simp [interpolatedProduct, y, embedCopy_frobenius, substFormCopy_eq_rename]
   rw [hStageZeroEq]

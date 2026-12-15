@@ -11,7 +11,7 @@ public import P.Auxiliary.G.GeodesicDistanceTangentBounds
 
 open Finset Filter Topology
 
-namespace AuxiliaryTheory.planeCurveHeightBound
+namespace AuxiliaryTheory.FourPointGeometry
 
 private theorem both_near_sixteen_of_sum_bound {u v δ : ℝ} (hδ : 0 ≤ δ) (hq : u ^ 2 + v ^ 2 ≤ 512) (hs : 32 - δ ^ 2 / 32 ≤ u + v) :
     |u - 16| ≤ δ ∧ |v - 16| ≤ δ :=
@@ -153,4 +153,4 @@ theorem exists_triangle_weights_of_norm_le_one (p : EuclideanPlane) (hp : ‖p�
     · simp [Fin.sum_univ_three]; ring
     · simp [Fin.sum_univ_three]
 
-end AuxiliaryTheory.planeCurveHeightBound
+end AuxiliaryTheory.FourPointGeometry

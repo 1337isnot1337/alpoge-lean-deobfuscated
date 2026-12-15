@@ -27,7 +27,7 @@ def BoundedFrobeniusLiftReduction (p : ℕ) [Fact p.Prime] (K : Type) [Field K] 
       denominatorPower p K n den ^ E * (Q - coordinatePower p K n u ^ a * B) ∈
         ArithmeticCore.relationSpace p K n k (clearedFractionVector p K n den num) * weightAtMost p _ K 1 k) ∧
     ∃ h : MvPolynomial σ K, h ≠ 0 ∧ h.IsHomogeneous κ ∧
-      denominatorPower p K n den ^ E * transferMap p _ K (rename (fun s => Sum.inl (e s)) h) ^ a' ∈
+      denominatorPower p K n den ^ E * wittFrobeniusSubstitution p _ K (rename (fun s => Sum.inl (e s)) h) ^ a' ∈
         (𝒳 ⊔ ArithmeticCore.relationSpace p K n k (clearedFractionVector p K n den num)) * weightAtMost p _ K 1 k
 
 def CoordinateDualityTransfer (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n : ℕ) {α β σ : Type}
@@ -39,7 +39,7 @@ def CoordinateDualityTransfer (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (n :
       vanishesOnGraph p K n den num (P i - coordinatePower p K n u * R i)) ∧
     h ≠ 0 ∧ h.IsHomogeneous κ ∧
     vanishesOnGraph p K n den num
-      (denominatorPower p K n den * transferMap p _ K (rename (fun s => Sum.inl (e s)) h) -
+      (denominatorPower p K n den * wittFrobeniusSubstitution p _ K (rename (fun s => Sum.inl (e s)) h) -
         ∑ i, renameWittVariables p K n .inl (A i) * P i)
 
 structure IntegralPresentationBounds {γ α β F : Type} [Field F] [NumberField F] (den : MvPolynomial (γ ⊕ α) ℤ)

@@ -15,7 +15,7 @@ theorem plane_curve_max_height_bound (δ : ℕ) (K : Type) [Field K] [NumberFiel
     max (ht x) (ht y) ≤ (15 * δ * finrank ℚ K : ℝ) ^ (2 * 10 ^ 9 * finrank ℚ K) *
       (1 + η + Real.log |(discr K : ℝ)|) +
         (15 * δ * finrank ℚ K : ℝ) ^ (4 * 10 ^ 16 * finrank ℚ K) :=
-  have both := importedPlaneHeightTheorem _ δ K i G η rfl hδ hG hη ![x, y] h
+  have both := plane_curve_coordinate_height_bound _ δ K i G η rfl hδ hG hη ![x, y] h
   max_le (both 0) (both 1)
 
 end ArithBounds.EffectiveMordell2

@@ -31,7 +31,7 @@ open AuxiliaryTheory.PrimeCoordinates (PrimeFieldClosure)
 
 def LargeHeightAuxiliaryConstruction (c : ℕ → ℕ → ℕ → ℕ) : Prop :=
   ∀ (a N d J₀ Q : ℕ) (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
-  ∀ (G : (hFLe3 F)[X]) (α β : F) (lam : hFLe3 F), Data2 a N G α β lam →
+  ∀ (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F), WeightedCurveData a N G α β lam →
   ∀ s t : F, G.eval₂ (MvPolynomial.eval ![1, t]) s = 0 →
     ((c a N d * (Q + 1) : ℕ) : ℝ) * Curves2.dataHeight G α β lam < StatementData.ht t → (J₀ : ℝ) ≤
         StatementData.ht t →
@@ -49,16 +49,16 @@ def LargeHeightAuxiliaryConstruction (c : ℕ → ℕ → ℕ → ℕ) : Prop :=
       M ≠ 0 ∧ integerLogHeight M ≤ Curves2.curveSelectionDegreeBound a N d * J ∧
       ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)), ¬ (p : ℤ) ∣ M →
           Curves2.curveSelectionDegreeBound a N d < p →
-        ∃ (α' β' : PrimeFieldClosure p) (homogeneousCoeffs : hFLe3 (PrimeFieldClosure p)), Curves2.WeightedMonicFormOverRing a N (poly4.map
+        ∃ (α' β' : PrimeFieldClosure p) (homogeneousCoeffs : BinaryPolynomial (PrimeFieldClosure p)), Curves2.WeightedMonicFormOverRing a N (poly4.map
             (MvPolynomial.map σ)) ∧
           Curves2.ReducedCurveData a N ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map
               Curves2.wittReduction)) α' β' homogeneousCoeffs ∧
-          MvPolynomial.eval ![0, 1] (upper_companion ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map
+          MvPolynomial.eval ![0, 1] (normInAdjoinRoot ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map
               Curves2.wittReduction))
             (derivative ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map
                 Curves2.wittReduction)))) ≠ 0 ∧
           MvPolynomial.eval ![Curves2.wittReduction (σ (z 0)), Curves2.wittReduction (σ (z 2))]
-            (upper_companion ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map Curves2.wittReduction))
+            (normInAdjoinRoot ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map Curves2.wittReduction))
               (derivative ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map
                   Curves2.wittReduction)))) ≠ 0 ∧
           Curves2.wittReduction (σ (z 0)) ≠ 0 ∧ Curves2.wittReduction (σ m0) ≠ 0 ∧

@@ -38,7 +38,7 @@ def OrthogonalHeightBoundWith (boundFn : ℕ → ℕ → ℕ → ℕ → ℕ →
         ∑ v ∈ T, ∑ i : Fin N, (a v i : ℝ) * Real.log (Ideal.absNorm v.maximalIdeal.asIdeal) ≤
       -((d : ℝ) * J / ((t : ℝ) + 1)) →
     (boundFn N q d t u : ℝ) * matrixLogBound T B ≤ J →
-    ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) → affineHeight2 ξ ≤ J / ((u : ℝ) + 1)
+    ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) → absoluteLogProjectiveHeight ξ ≤ J / ((u : ℝ) + 1)
 
 def matrixLogSize {N : ℕ} (B : Matrix (Fin N) (Fin N) (𝓞 F)) : ℝ :=
   1 + Real.log |(discr F : ℝ)| + Real.log (matrixFamilyHouse fun _ : Fin 1 => B)

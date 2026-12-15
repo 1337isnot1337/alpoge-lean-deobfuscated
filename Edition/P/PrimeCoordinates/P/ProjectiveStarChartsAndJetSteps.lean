@@ -65,11 +65,11 @@ theorem inverse_polynomial_action_cancel {g : Matrix (Fin 3) (Fin 3) K} (hg : g.
     act2 M.W (homogeneousSubstitutionMatrix g⁻¹ n) (act2 M.W (homogeneousSubstitutionMatrix g n) y) = y := by
   rw [arithmeticAction_comp_apply, ← homogeneous_substitution_matrix_mul, Matrix.mul_nonsing_inv g hg.isUnit, homogeneous_substitution_matrix_one, arithmeticAction_one_apply]
 
-variable (P : planeCurveHeightBound p M) {n : ℕ}
+variable (P : ProjectivePlaneFiltrationData p M) {n : ℕ}
 
 theorem mem_E_iff {x : WittMultiIndex n → M.W} : x ∈ (P.E n).1 ↔ (∀ m : WittMultiIndex n, (fun _ => x m) ∈ (P.c.z.step (P.c.R - m.1 0)).1) ∧
     ∀ j a, x ∈ (transformedStepSubmodule (lineChartMatrix2 p j a) (P.z j a) P.c.R n).1 := by
-  rw [planeCurveHeightBound.E, mem_inf2, transformedStepSubmodule, homogeneous_substitution_matrix_one, SubmoduleModel.Sub.map_one2, mem_sigmaTensor_iff]
+  rw [ProjectivePlaneFiltrationData.E, mem_inf2, transformedStepSubmodule, homogeneous_substitution_matrix_one, SubmoduleModel.Sub.map_one2, mem_sigmaTensor_iff]
   simp only [PolynomialTruncation.mem_iInf_iff]
 
 def chain_of_normal (n i : ℕ) : M.Sub (WittMultiIndex n) :=

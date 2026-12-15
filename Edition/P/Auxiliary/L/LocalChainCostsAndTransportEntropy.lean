@@ -51,8 +51,8 @@ section Local
 variable {ℓ : ℕ} (hℓ : ℓ.Prime) (D : Z.Local2 ℓ)
 
 def shiftedChainCost (D : Z.Local2 ℓ) (v : Matrix ρ (Fin n) ℤ) (S : ℕ → Z.M.Sub ρ) (ϑ : ℝ) : ℝ≥0∞ :=
-  ∑ i : Fin n, D.R.T.rel (D.placeEmbedding.transferMap (S (i + 1)))
-    (D.R.T.joinShiftedUnit ϑ (D.placeEmbedding.transferMap (S i) ⊔ mapVector (fun j => v j i) D.R.T.o))
+  ∑ i : Fin n, D.R.T.rel (D.placeEmbedding.placeImage (S (i + 1)))
+    (D.R.T.joinShiftedUnit ϑ (D.placeEmbedding.placeImage (S i) ⊔ mapVector (fun j => v j i) D.R.T.o))
 
 def localApproxError (D : Z.Local2 ℓ) (x : ρ → PartitionPath CoordSlot) (b : ρ → ℝ) (φ t : ℝ) : ℝ≥0∞ :=
   ∑ j, D.R.T.rel (D.R.truncatedScaledSub (x j) (b j) t) (D.R.T.joinShiftedUnit φ (D.R.upperRay (x j) (b j)))
@@ -69,8 +69,8 @@ theorem tendsto_localApproxError_zero (φ : ℝ) : Tendsto (localApproxError D x
   rwa [Finset.sum_const_zero] at lim
 
 omit [DecidableEq ρ] in
-theorem tendsto_shiftedChainCost : Tendsto (shiftedChainCost D v S) atTop (𝓝 (∑ i : Fin n, D.R.T.rel (D.placeEmbedding.transferMap (S (i + 1)))
-    (D.placeEmbedding.transferMap (S i) ⊔ mapVector (fun j => v j i) D.R.T.o))) := by
+theorem tendsto_shiftedChainCost : Tendsto (shiftedChainCost D v S) atTop (𝓝 (∑ i : Fin n, D.R.T.rel (D.placeEmbedding.placeImage (S (i + 1)))
+    (D.placeEmbedding.placeImage (S i) ⊔ mapVector (fun j => v j i) D.R.T.o))) := by
   refine tendsto_finsetSum _ fun i _ => ?_
   refine (Closed2.tendsto_rel_joinShiftedUnit (D.placeEmbedding.pure (S (i + 1))).1.1
     ((D.R.T.C ρ).sup_mem (D.placeEmbedding.pure (S i)).1.1 (mapVector_mem _ base_pow_mem_closed))).congr fun φ => ?_
@@ -81,7 +81,7 @@ include hx h in
 theorem rel_inf_unit_low_le_localApproxError (hTheta13 : 0 ≤ ϑ) (t : ℝ) :
     D.R.T.rel ((span_bounded_elements_eq_top (rankStructure x b v (Real.exp t) ϑ).v fun i => D.R.T.scale2 (-(rankStructure x b v (Real.exp t) ϑ).β i)
         (D.R.U ((rankStructure x b v (Real.exp t) ϑ).x i))) ⊓ D.R.T.o.pow ρ)
-      (low (D.placeEmbedding.transferMap (S 0)) (fun i : Fin n => mapVector (fun j => v j i) D.R.T.o) ϑ) ≤ localApproxError D x b (ϑ * (n + 1)) t := by
+      (low (D.placeEmbedding.placeImage (S 0)) (fun i : Fin n => mapVector (fun j => v j i) D.R.T.o) ϑ) ≤ localApproxError D x b (ϑ * (n + 1)) t := by
   set Y : D.R.T.Sub ρ := Finset.univ.sup fun i : Fin n =>
     D.R.T.scale2 (ϑ * ((i : ℕ) + 1)) (mapVector (fun j => v j i) D.R.T.o) with hY
   have hYLePow : Y ≤ D.R.T.o.pow ρ := Finset.sup_le fun i _ =>
@@ -94,7 +94,7 @@ theorem rel_inf_unit_low_le_localApproxError (hTheta13 : 0 ≤ ϑ) (t : ℝ) :
       simp only [hY, tensorPow_mapVector _ _ base_pow_mem_closed, span_bounded_elements_eq_top]
     rw [hTensorEqY, sup_comm, sup_inf_assoc_of_le _ hYLePow, columnSpan_one_inf_pow]
     rfl
-  have hYLeLow : Y ≤ low (D.placeEmbedding.transferMap (S 0)) (fun i : Fin n => mapVector (fun j => v j i) D.R.T.o) ϑ :=
+  have hYLeLow : Y ≤ low (D.placeEmbedding.placeImage (S 0)) (fun i : Fin n => mapVector (fun j => v j i) D.R.T.o) ϑ :=
     le_sup_of_le_left le_sup_right
   rw [e, D.R.T.toMeasuredSystem.rel_sup_eq_right_of_le hYLeLow]
   refine (rel_columnSpan_le_sum _ _ _ _).trans (Finset.sum_le_sum fun j _ => ?_)
@@ -102,7 +102,7 @@ theorem rel_inf_unit_low_le_localApproxError (hTheta13 : 0 ≤ ϑ) (t : ℝ) :
   rw [Closed2.joinShiftedUnit, SubmoduleModel.Sub.map_sup2, pow_unit]
   refine sup_le_sup (le_sup_of_le_left ?_) ?_
   · rw [← D.step_eq_of_adapted _ _ (hx j)]
-    refine (mapVector_frobeniusLift_le D.placeEmbedding _ _).trans (D.placeEmbedding.transferMap.monotone ?_)
+    refine (mapVector_frobeniusLift_le D.placeEmbedding _ _).trans (D.placeEmbedding.placeImage.monotone ?_)
     rw [h.zero]
     refine le_trans (le_of_eq ?_) (mapVector_le_columnSpan (1 : Matrix ρ ρ ℚ) (fun j => (Z.F (x j)).step (b j)) j)
     exact congrArg (mapVector · _) (fromCols_one_cast_left v j)
@@ -116,19 +116,19 @@ theorem shiftedChainCost_le_gap_add_error (t : ℝ) : shiftedChainCost D v S ϑ 
   obtain ⟨B, hB, hrel⟩ := exists_tower_bound_with_rel_eq hℓ D (scaledScheme_isStandard hx (b := b) (v := v) (ϑ := ϑ) t)
   rw [scaledScheme_filtrations_eq hx] at hB
   have hpure := fun k => (D.placeEmbedding.pure (S k)).1
-  have h₁ := sum_rel_le_rel_low (P := fun k => D.placeEmbedding.transferMap (S k))
+  have h₁ := sum_rel_le_rel_low (P := fun k => D.placeEmbedding.placeImage (S k))
     (V := fun i : Fin n => mapVector (fun j => v j i) D.R.T.o) hpure
-    (fun i k hik hk => D.placeEmbedding.transferMap.monotone (h.mono hik hk)) (fun i => mapVector_mem _ base_pow_mem_closed) (fun i => ?_) hTheta13.le
+    (fun i k hik hk => D.placeEmbedding.placeImage.monotone (h.mono hik hk)) (fun i => mapVector_mem _ base_pow_mem_closed) (fun i => ?_) hTheta13.le
     (B := B ⊓ D.R.T.o.pow ρ) fun k hk => le_inf ?_ ?_
   · refine h₁.trans ((D.R.T.toMeasuredSystem.rel_triangle _ _ _).trans (add_le_add ?_ (rel_inf_unit_low_le_localApproxError hx h D hTheta13.le t)))
     exact (D.R.T.toMeasuredSystem.rel_inf_le _ _ _).trans hrel.le
-  · have ho : D.placeEmbedding.transferMap (⊤ : Z.M.Sub Unit) = D.R.T.o := (D.placeEmbedding.lift_top2 Z.rep.mass).trans (pow_unit _)
+  · have ho : D.placeEmbedding.placeImage (⊤ : Z.M.Sub Unit) = D.R.T.o := (D.placeEmbedding.lift_top2 Z.rep.mass).trans (pow_unit _)
     rw [← ho]
-    exact (mapVector_frobeniusLift_le D.placeEmbedding _ _).trans (D.placeEmbedding.transferMap.monotone (h.column_le_succ i))
+    exact (mapVector_frobeniusLift_le D.placeEmbedding _ _).trans (D.placeEmbedding.placeImage.monotone (h.column_le_succ i))
   · have h₂ := hB (-(ϑ * k))
     rw [neg_neg] at h₂
     exact ((Closed2.shift_le_shift_iff _ (hpure k).1 (D.placeEmbedding.pure _).1.1).2
-      (D.placeEmbedding.transferMap.monotone (h.chain_le_shifted_span (expNNReal_ne_zero t) hTheta13 hk le_rfl))).trans h₂
+      (D.placeEmbedding.placeImage.monotone (h.chain_le_shifted_span (expNNReal_ne_zero t) hTheta13 hk le_rfl))).trans h₂
   · exact (D.R.T.pow_le_pow_of_le _ (by positivity) _ (hpure k).1).trans (hpure k).2.1
 end Local
 

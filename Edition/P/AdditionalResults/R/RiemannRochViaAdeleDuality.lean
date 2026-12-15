@@ -25,7 +25,7 @@ def adeleSpace : Submodule F (Place2 k F → F) where
   smul_mem' f α := fun ⟨D, a⟩ => by
     rcases eq_or_ne f 0 with rfl | h
     · exact ⟨0, by simp⟩
-    · exact ⟨D - coordWeight k f, fun P => by
+    · exact ⟨D - principalDivisorOfFunction k f, fun P => by
         simpa [P.v_eq_sum_V h, principal_divisor_apply, sub_eq_neg_add] using mul_le_mul_right (a P) (P.1 f)⟩
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in
@@ -249,7 +249,7 @@ theorem IsDifferentialWithDivisor.is_canonical_divisor {ω : (Place2 k F → F) 
     refine Submodule.mem_map_of_mem ?_
     rcases eq_or_ne f 0 with rfl | hfNeZero3
     · exact zero_mem _
-    have := dualScalarMap_mem_annihilator_sub a ((mem_riemann_roch_iff_effective (D := coordWeight k f) (inv_ne_zero hfNeZero3)).2 (by
+    have := dualScalarMap_mem_annihilator_sub a ((mem_riemann_roch_iff_effective (D := principalDivisorOfFunction k f) (inv_ne_zero hfNeZero3)).2 (by
       rw [← principal_divisor_mul (inv_ne_zero hfNeZero3) hfNeZero3, inv_mul_cancel₀ hfNeZero3, principal_divisor_eq_zero_iff.2 ⟨1, map_one _⟩]))
     rw [show dualScalarAction (dualScalarAction ω' f) f⁻¹ = ω' from LinearMap.ext fun α => by simp [dualScalarMap_apply, hfNeZero3], m] at this
     rw [mem_riemann_roch_iff_effective hfNeZero3, ← add_sub_assoc, sub_nonneg, add_comm]

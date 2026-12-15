@@ -36,7 +36,7 @@ def graphPoint (Φ : MvPolynomial (Fin 2) ℤ) (x y : ℤ) : Fin 3 → ℤ := ![
 def AuxiliaryNonvanishingAtGraphPoint (p : ℕ) [Fact p.Prime] (k K : ℕ) (Φ : MvPolynomial (Fin 2) ℤ) (i : Fin 2) (σ x y : ℤ)
     (τ : Fin 3 → ℝ) (γ : ℝ) : Prop :=
   ∃ F ∈ null p (PrimeCoordinates.PrimeFieldClosure p) 2 k (fun j => aeval (wittVariables p (fun _ : Fin 3 => 2) (PrimeCoordinates.PrimeFieldClosure p)) (graphRelationPoly Φ j)) τ
-      (fun _ => γ) (fun j f => transferMap p _ _ (MvPolynomial.map (Int.castRingHom _) (signedCoordinatePoly i σ j f)) ^ K) 1,
+      (fun _ => γ) (fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (signedCoordinatePoly i σ j f)) ^ K) 1,
     ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin 3 => 2) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) (graphPoint Φ x y)) F ≠ 0
 
 def AuxiliaryConstructionExists (a b δ k K : ℕ) (e μ : ℝ) : Prop :=

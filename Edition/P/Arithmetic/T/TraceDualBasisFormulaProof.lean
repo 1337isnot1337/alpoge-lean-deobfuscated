@@ -10,7 +10,7 @@ public import P.Arithmetic.T.TraceAndReductionStatements
 
 open Polynomial
 
-namespace ArithmeticCore.hNPos4.ExplicitInequalities2
+namespace ArithmeticCore.UniformSelection.ExplicitInequalities2
 
 theorem trace_dual_basis_formula : TraceDualBasisFormula := by
   intro K L _ _ _ _ _ θ hθ y
@@ -38,4 +38,4 @@ theorem trace_dual_basis_formula : TraceDualBasisFormula := by
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [hDecomp2, Algebra.smul_def, PowerBasis.coe_basis, hgen]
 
-end ArithmeticCore.hNPos4.ExplicitInequalities2
+end ArithmeticCore.UniformSelection.ExplicitInequalities2

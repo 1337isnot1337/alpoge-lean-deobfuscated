@@ -19,18 +19,18 @@ open NumberField Height
 variable {K : Type} [Field K] [NumberField K]
 
 private theorem relative_log_height_eq_mul_height3 {n : ℕ} {x : Fin n → K} (hx : x ≠ 0) :
-    relativeLogHeight2 x = mulHeight x := by
+    relativeMultiplicativeHeight x = mulHeight x := by
   rw [NumberField.mulHeight_eq hx]
   rfl
 
 private theorem affine_height_eq_log_height_div_finrank {n : ℕ} {x : Fin n → K} (hx : x ≠ 0) :
-    affineHeight2 x = logHeight x / (Module.finrank ℚ K : ℝ) := by
-  rw [affineHeight2, relative_log_height_eq_mul_height3 hx, logHeight_eq_log_mulHeight]
+    absoluteLogProjectiveHeight x = logHeight x / (Module.finrank ℚ K : ℝ) := by
+  rw [absoluteLogProjectiveHeight, relative_log_height_eq_mul_height3 hx, logHeight_eq_log_mulHeight]
 
 private theorem singleton_form_height_eq_log_height (a : K) :
     formHeight2 ![a] = logHeight₁ a / (Module.finrank ℚ K : ℝ) := by
   have hNonzero : (![1, a] : Fin 2 → K) ≠ 0 := fun h => one_ne_zero (congrFun h 0)
-  change affineHeight2 ![1, a] = _
+  change absoluteLogProjectiveHeight ![1, a] = _
   rw [affine_height_eq_log_height_div_finrank hNonzero, logHeight₁_eq_logHeight, logHeight_swap]
 
 private theorem finite_pos_log_sum_le_log_height (x : K) :
@@ -40,19 +40,19 @@ private theorem finite_pos_log_sum_le_log_height (x : K) :
     Finset.sum_nonneg fun v _ => mul_nonneg (Nat.cast_nonneg _) Real.posLog_nonneg
   linarith
 
-private theorem affine_height_zero {n : ℕ} : affineHeight2 (0 : Fin n → K) = 0 := by
+private theorem affine_height_zero {n : ℕ} : absoluteLogProjectiveHeight (0 : Fin n → K) = 0 := by
   have hI : ∀ w : InfinitePlace K, infiniteNorm2 w (0 : Fin n → K) = 0 := fun w => by
     unfold infiniteNorm2
     simp [Real.iSup_const_zero]
   obtain ⟨w⟩ := (inferInstance : Nonempty (InfinitePlace K))
-  have h0 : relativeLogHeight2 (0 : Fin n → K) = 0 := by
-    unfold relativeLogHeight2
+  have h0 : relativeMultiplicativeHeight (0 : Fin n → K) = 0 := by
+    unfold relativeMultiplicativeHeight
     rw [Finset.prod_eq_zero (Finset.mem_univ w) (by rw [hI w]; exact zero_pow InfinitePlace.mult_ne_zero),
       zero_mul]
-  rw [affineHeight2, h0, Real.log_zero, zero_div]
+  rw [absoluteLogProjectiveHeight, h0, Real.log_zero, zero_div]
 
 private theorem affine_height_le_log_height_div_degree {n : ℕ} (x : Fin n → K) :
-    affineHeight2 x ≤ logHeight x / (Module.finrank ℚ K : ℝ) := by
+    absoluteLogProjectiveHeight x ≤ logHeight x / (Module.finrank ℚ K : ℝ) := by
   by_cases hx : x = 0
   · rw [hx, affine_height_zero]
     exact div_nonneg (logHeight_nonneg _) (Nat.cast_nonneg _)
@@ -132,7 +132,7 @@ private theorem polynomial_eval_height_le_bound {n e : ℕ} (α : Fin n → K) (
 
 private theorem affine_height_lower_bound {c1_2 : ℕ → ℕ} (hL : NonTorsionHeightLowerBound c1_2) {n : ℕ} (hn : 2 ≤ n)
     {α : Fin n → K} (hα : hasNondegenerateBases α) :
-    1 ≤ (c1_2 (Module.finrank ℚ K) : ℝ) * affineHeight2 α := by
+    1 ≤ (c1_2 (Module.finrank ℚ K) : ℝ) * absoluteLogProjectiveHeight α := by
   have hNonzero : (⟨0, by omega⟩ : Fin n) ≠ ⟨1, by omega⟩ := by simp
   have h1 := hL K _ rfl (α ⟨0, by omega⟩ / α ⟨1, by omega⟩) (div_ne_zero (hα.1 _) (hα.1 _))
     (hα.2 _ _ hNonzero)
@@ -141,7 +141,7 @@ private theorem affine_height_lower_bound {c1_2 : ℕ → ℕ} (hL : NonTorsionH
 
 private theorem selected_terms_height_upper_bound {n e : ℕ} (α : Fin n → K) (P : Fin n → Polynomial K)
     (hP : ∀ i, (P i).natDegree ≤ e) (hα0 : α ≠ 0) (k m : ℕ) (ι : Fin m → Fin n) :
-    affineHeight2 (selectedExponentialTerms α P ι k) ≤ k * affineHeight2 α + m * polynomialEvalHeightBound e α P k := by
+    absoluteLogProjectiveHeight (selectedExponentialTerms α P ι k) ≤ k * absoluteLogProjectiveHeight α + m * polynomialEvalHeightBound e α P k := by
   have hD : (0 : ℝ) < Module.finrank ℚ K := by exact_mod_cast Module.finrank_pos
   have hy : selectedExponentialTerms α P ι k = (fun l => (P (ι l)).eval (k : K)) * (α ∘ ι) ^ k := by
     funext l
@@ -189,7 +189,7 @@ private theorem exponent_le_selected_terms_height {c1_2 : ℕ → ℕ} (hL : Non
     {P : Fin n → Polynomial K} (hα : hasNondegenerateBases α) (hP : ∀ i, (P i).natDegree ≤ e)
     {k m : ℕ} {ι : Fin m → Fin n} (hι : Function.Injective ι)
     (hz : ∀ l, (P (ι l)).eval (k : K) ≠ 0) (hm : 2 ≤ m) :
-    (k : ℝ) ≤ c1_2 (Module.finrank ℚ K) * (affineHeight2 (selectedExponentialTerms α P ι k) + 2 * polynomialEvalHeightBound e α P k) := by
+    (k : ℝ) ≤ c1_2 (Module.finrank ℚ K) * (absoluteLogProjectiveHeight (selectedExponentialTerms α P ι k) + 2 * polynomialEvalHeightBound e α P k) := by
   have hH := scalar_height_and_support_bounds K
   obtain ⟨l₀, l₁, hl⟩ : ∃ l₀ l₁ : Fin m, l₀ ≠ l₁ := ⟨⟨0, by omega⟩, ⟨1, by omega⟩, by simp⟩
   have hNonzero : ι l₀ ≠ ι l₁ := fun h => hl (hι h)
@@ -213,7 +213,7 @@ private theorem exponent_le_selected_terms_height {c1_2 : ℕ → ℕ} (hL : Non
     rw [div_eq_mul_inv, ← hinv]
     exact hH.1 _ _
   have hAux : (k : ℝ) * formHeight2 ![α (ι l₀) / α (ι l₁)] ≤
-      affineHeight2 (selectedExponentialTerms α P ι k) + 2 * polynomialEvalHeightBound e α P k := by
+      absoluteLogProjectiveHeight (selectedExponentialTerms α P ι k) + 2 * polynomialEvalHeightBound e α P k := by
     rw [← hPowBound8, heq]
     have h1 := hH.1 (selectedExponentialTerms α P ι k l₀ / selectedExponentialTerms α P ι k l₁)
       ((P (ι l₁)).eval (k : K) / (P (ι l₀)).eval (k : K))

@@ -21,14 +21,14 @@ theorem prod_infinite_places_eq_prod_embeddings3 {K : Type} [Field K] [NumberFie
   rw [Finset.prod_congr rfl (g := fun _ => G w) (fun φ hφ => by rw [(Finset.mem_filter.mp hφ).2]),
     Finset.prod_const, InfinitePlace.card_filter_mk_eq]
 
-theorem relative_log_height_zero {K : Type} [Field K] [NumberField K] (n : ℕ) : relativeLogHeight2 (0 : Fin n → K) = 0 := by
+theorem relative_log_height_zero {K : Type} [Field K] [NumberField K] (n : ℕ) : relativeMultiplicativeHeight (0 : Fin n → K) = 0 := by
   have h : ∀ w : InfinitePlace K, infiniteNorm2 w (0 : Fin n → K) = 0 := fun w => by simp [infiniteNorm2]
   obtain ⟨w⟩ := (inferInstance : Nonempty (InfinitePlace K))
-  rw [relativeLogHeight2, Finset.prod_eq_zero (Finset.mem_univ w) (by rw [h, zero_pow w.mult_ne_zero]),
+  rw [relativeMultiplicativeHeight, Finset.prod_eq_zero (Finset.mem_univ w) (by rw [h, zero_pow w.mult_ne_zero]),
     zero_mul]
 
 theorem relative_log_height_eq_mul_height2 {K : Type} [Field K] [NumberField K] {n : ℕ} {x : Fin n → K}
-    (hx : x ≠ 0) : relativeLogHeight2 x = mulHeight x := by
+    (hx : x ≠ 0) : relativeMultiplicativeHeight x = mulHeight x := by
   rw [NumberField.mulHeight_eq hx]
   rfl
 
@@ -128,7 +128,7 @@ theorem mul_height_algebra_map2 {n : ℕ} (x : Fin n → F) :
   exact prod_infinite_norm_algebra_map (fun i => (y i : F))
 
 theorem relative_log_height_algebra_map {n : ℕ} (x : Fin n → F) :
-    relativeLogHeight2 (fun i => algebraMap F M (x i)) = relativeLogHeight2 x ^ Module.finrank F M := by
+    relativeMultiplicativeHeight (fun i => algebraMap F M (x i)) = relativeMultiplicativeHeight x ^ Module.finrank F M := by
   have _ : FiniteDimensional F M := Module.Finite.of_restrictScalars_finite ℚ F M
   by_cases hx : x = 0
   · subst hx
@@ -139,10 +139,10 @@ theorem relative_log_height_algebra_map {n : ℕ} (x : Fin n → F) :
   rw [relative_log_height_eq_mul_height2 hx, relative_log_height_eq_mul_height2 hx', mul_height_algebra_map2]
 
 theorem affine_height_algebra_map {n : ℕ} (x : Fin n → F) :
-    affineHeight2 (fun i => algebraMap F M (x i)) = affineHeight2 x := by
+    absoluteLogProjectiveHeight (fun i => algebraMap F M (x i)) = absoluteLogProjectiveHeight x := by
   have _ : FiniteDimensional F M := Module.Finite.of_restrictScalars_finite ℚ F M
   have hk : (0 : ℝ) < Module.finrank F M := Nat.cast_pos.mpr Module.finrank_pos
-  rw [affineHeight2, affineHeight2, relative_log_height_algebra_map, Real.log_pow, ← Module.finrank_mul_finrank ℚ F M]
+  rw [absoluteLogProjectiveHeight, absoluteLogProjectiveHeight, relative_log_height_algebra_map, Real.log_pow, ← Module.finrank_mul_finrank ℚ F M]
   push_cast
   rw [mul_comm (Module.finrank ℚ F : ℝ)]
   exact mul_div_mul_left _ _ hk.ne'

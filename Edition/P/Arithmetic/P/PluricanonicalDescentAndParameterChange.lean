@@ -162,8 +162,8 @@ theorem mem_regularFunctions_change_parameter {x z : K} (hx : Transcendental F x
   · rw [h0, zero_mul]
     exact iff_of_true (zero_mem _) (zero_mem _)
   have hOneLe12 : b ^ n ≠ 0 := pow_ne_zero _ hb
-  have e1 : coordWeight k (b ^ n) = (n : ℤ) • coordWeight k b := by rw [← zpow_natCast, principal_divisor_zpow]
-  have e2 : coordWeight k b⁻¹ = -coordWeight k b := by rw [← zpow_neg_one, principal_divisor_zpow, neg_one_smul]
+  have e1 : principalDivisorOfFunction k (b ^ n) = (n : ℤ) • principalDivisorOfFunction k b := by rw [← zpow_natCast, principal_divisor_zpow]
+  have e2 : principalDivisorOfFunction k b⁻¹ = -principalDivisorOfFunction k b := by rw [← zpow_neg_one, principal_divisor_zpow, neg_one_smul]
   unfold pluricanonicalSpace
   rw [mem_riemann_roch_iff_effective h0, mem_riemann_roch_iff_effective (mul_ne_zero h0 hOneLe12), principal_divisor_mul h0 hOneLe12, differential_divisor_change_variable hxs hzs,
     eq_inv_of_mul_eq_one_right hab, e1, e2, smul_add, smul_neg, add_add_add_comm, add_neg_cancel, add_zero]

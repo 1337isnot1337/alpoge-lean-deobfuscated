@@ -38,7 +38,7 @@ theorem finsetBoxSum_box {𝒦 : Set X} (h : FlatSubcone 𝒦) {s : Finset σ} {
       ← ih hu' hv']
     exact box_box_comm2 h (hu a (Finset.mem_insert_self a s)) ((subcone_of_flatSubcone h).coneSum hu')
       (hWitness a (Finset.mem_insert_self a s)) ((subcone_of_flatSubcone h).coneSum hv')
-theorem uniformBarycenter_congr {u v : ℕ → X} {N : ℕ} (h : ∀ i ≤ N, u i = v i) : transferMap u N = transferMap v N := by
+theorem uniformBarycenter_congr {u v : ℕ → X} {N : ℕ} (h : ∀ i ≤ N, u i = v i) : prefixBarycenter u N = prefixBarycenter v N := by
   refine dist_le_zero.1 (((uniform_barycenter_properties u N).2.2.1 v).trans_eq ?_)
   rw [Finset.sum_eq_zero fun i hi => by rw [h i (Finset.mem_range_succ_iff.1 hi), dist_self], zero_div]
 theorem eq_of_norm_le_and_sq_le_gram {x y : X} (h : norm2 x ≤ norm2 y) (h' : norm2 y ^ 2 ≤ pairing2 x y) : x = y := by
@@ -60,23 +60,23 @@ theorem finsetBoxSum_split_pair (u : Fin 2 → M.F) : coneSum Finset.univ u = u 
 theorem gram_smul_self_box_add (x y : M.F) (c : ℝ≥0) : pairing2 x (c • x ⊞₂ y) = c * norm2 x ^ 2 + pairing2 x y := by
   rw [(flat_subcone_two_generators x y).add _ ⟨c, 0, by simp⟩ _ ⟨0, 1, by simp⟩ _ ⟨1, 0, by simp⟩, inner_smul_right2, inner_self]
 
-theorem norm_sq_add_asymptoticDist_sq_le {Ξ : M.F} {x y : ℕ → M.F} {x₀ y₀ : M.F} (hx : Tendsto (transferMap x) atTop (𝓝 x₀))
-    (hy : Tendsto (transferMap y) atTop (𝓝 y₀))
+theorem norm_sq_add_asymptoticDist_sq_le {Ξ : M.F} {x y : ℕ → M.F} {x₀ y₀ : M.F} (hx : Tendsto (prefixBarycenter x) atTop (𝓝 x₀))
+    (hy : Tendsto (prefixBarycenter y) atTop (𝓝 y₀))
     (h : ∀ N, ∃ filtration5 oppositeFiltration, Filtration2.IsOpposite filtration5 oppositeFiltration ∧ (∀ i ≤ N, Filtration2.CancelsOnSteps filtration5 oppositeFiltration (y i) ∧ ControlledApprox filtration5 (x i) (y i)) ∧
       asymptoticDist Ξ x₀ y₀ ≤ asymptoticDist filtration5 x₀ y₀) : norm2 x₀ ^ 2 + asymptoticDist Ξ x₀ y₀ ^ 2 ≤ norm2 y₀ ^ 2 := by
   have hNormContinuous : Continuous (norm2 : M.F → ℝ) := by unfold norm2; fun_prop
-  have step : ∀ N, norm2 (transferMap x N) ^ 2 + (max (asymptoticDist Ξ x₀ y₀ - dist x₀ (transferMap x N) - dist (transferMap y N) y₀) 0) ^ 2 ≤
-      norm2 (transferMap y N) ^ 2 := fun N => by
+  have step : ∀ N, norm2 (prefixBarycenter x N) ^ 2 + (max (asymptoticDist Ξ x₀ y₀ - dist x₀ (prefixBarycenter x N) - dist (prefixBarycenter y N) y₀) 0) ^ 2 ≤
+      norm2 (prefixBarycenter y N) ^ 2 := fun N => by
     obtain ⟨filtration5, oppositeFiltration, hThird, hControlled, le⟩ := h N
     have d3 := norm_sq_add_asymptotic_dist_sq_le hThird (x := fun i => x (min i N)) (y := fun i => y (min i N))
       (fun i => (hControlled _ (min_le_right i N)).1) (fun i => (hControlled _ (min_le_right i N)).2) N
-    have cut : ∀ z : ℕ → M.F, transferMap (fun i => z (min i N)) N = transferMap z N := fun z =>
+    have cut : ∀ z : ℕ → M.F, prefixBarycenter (fun i => z (min i N)) N = prefixBarycenter z N := fun z =>
       uniformBarycenter_congr fun i hi => by rw [min_eq_left hi]
     rw [cut, cut] at d3
-    have t₁ := asymptotic_dist_triangle filtration5 x₀ (transferMap x N) y₀
-    have t₂ := asymptotic_dist_triangle filtration5 (transferMap x N) (transferMap y N) y₀
-    have l₁ := asymptotic_dist_le_dist filtration5 x₀ (transferMap x N)
-    have l₂ := asymptotic_dist_le_dist filtration5 (transferMap y N) y₀
+    have t₁ := asymptotic_dist_triangle filtration5 x₀ (prefixBarycenter x N) y₀
+    have t₂ := asymptotic_dist_triangle filtration5 (prefixBarycenter x N) (prefixBarycenter y N) y₀
+    have l₁ := asymptotic_dist_le_dist filtration5 x₀ (prefixBarycenter x N)
+    have l₂ := asymptotic_dist_le_dist filtration5 (prefixBarycenter y N) y₀
     refine le_trans (add_le_add le_rfl (pow_le_pow_left₀ (le_max_right _ _) (max_le ?_ ?_) 2)) d3
     · linarith
     · exact asymptotic_dist_nonneg _ _ _

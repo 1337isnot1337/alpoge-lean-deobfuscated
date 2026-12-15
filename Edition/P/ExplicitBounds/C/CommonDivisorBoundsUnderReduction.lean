@@ -46,7 +46,7 @@ private theorem log_house_derivative_coeff_le2 {a N : ℕ} {poly4 : (MvPolynomia
 private theorem log_house_directional_coeff_le {a N : ℕ}
     {poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]} (hG : WeightedMonicFormOverRing a N poly4) (ha : 1 ≤ a) {α β : 𝓞
              F}
-    {lam : MvPolynomial (Fin 2) (𝓞 F)} (hLamLowerBound : lam.IsHomogeneous (a - 1)) {Λ : ℝ} (hΛ : 0 ≤ Λ)
+    {lam : MvPolynomial (Fin 2) (𝓞 F)} (lambdaHomogeneous : lam.IsHomogeneous (a - 1)) {Λ : ℝ} (hΛ : 0 ≤ Λ)
     (hCoeffHeight6 : ∀ i m, Real.log (max 1 (house (((poly4.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ)
     (hα : Real.log (max 1 (house ((α : 𝓞 F) : F))) ≤ Λ)
     (hβ : Real.log (max 1 (house ((β : 𝓞 F) : F))) ≤ Λ)
@@ -76,7 +76,7 @@ private theorem log_house_directional_coeff_le {a N : ℕ}
       ((i : MvPolynomial (Fin 2) (𝓞 F)) + 1))).coeff m : 𝓞 F) : F))) ≤
       2 * Λ + ((a : ℝ) * N + N + a) + 2 := by
     have hcard : (lam.support.card : ℝ) ≤ a := by
-      have := card_support_le_degree_add_one (hLamLowerBound.map (algebraMap (𝓞 F) F))
+      have := card_support_le_degree_add_one (lambdaHomogeneous.map (algebraMap (𝓞 F) F))
       rw [MvPolynomial.support_map_of_injective _ (IsFractionRing.injective (𝓞 F) F)] at this
       exact_mod_cast (show lam.support.card ≤ a by omega)
     rw [show ((i : MvPolynomial (Fin 2) (𝓞 F)) + 1) = MvPolynomial.C ((i : 𝓞 F) + 1) by simp,
@@ -117,16 +117,16 @@ private theorem map_integral_norm_eq_norm {F K : Type} [Field F] [NumberField F]
     (f : 𝓞 F →+* K) {G : (MvPolynomial (Fin 2) (𝓞 F))[X]} (hG : G.Monic)
     (H : (MvPolynomial (Fin 2) (𝓞 F))[X]) :
     MvPolynomial.map f (adjoinRootNorm G H) =
-      upper_companion (G.map (MvPolynomial.map f)) (H.map (MvPolynomial.map f)) :=
+      normInAdjoinRoot (G.map (MvPolynomial.map f)) (H.map (MvPolynomial.map f)) :=
   map_adjoin_root_norm _ _ f G H hG
 
 theorem exists_common_divisor_exception :
     ∀ (a N d : ℕ) (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
     ∀ (poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (cofactor : MvPolynomial (Fin 2) (𝓞 F)) (Λ :
       ℝ), 0 ≤ Λ →
-      WeightedMonicFormOverRing a N poly4 → Data2 a N (mapToField poly4) (α₁ : F) (β₁ : F) (cofactor.map (algebraMap
+      WeightedMonicFormOverRing a N poly4 → WeightedCurveData a N (mapToField poly4) (α₁ : F) (β₁ : F) (cofactor.map (algebraMap
           (𝓞 F) F)) →
-      MvPolynomial.eval ![0, 1] (upper_companion (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 →
+      MvPolynomial.eval ![0, 1] (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 →
       (∀ i m, Real.log (max 1 (house (((poly4.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) →
       Real.log (max 1 (house ((α₁ : 𝓞 F) : F))) ≤ Λ → Real.log (max 1 (house ((β₁ : 𝓞 F) : F))) ≤ Λ
         →
@@ -134,8 +134,8 @@ theorem exists_common_divisor_exception :
       ∃ E : ℤ, E ≠ 0 ∧ ArithmeticCore.integerLogHeight E ≤ (curveHeightBound heightConstant3) a N d * (1 + Λ) ∧
         ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)), ¬ (p : ℤ) ∣ E →
             curveSelectionDegreeBound a N d < p →
-          ∀ h : hFLe3 (PrimeFieldClosure p), h ∣ upper_companion (reduceModP σ poly4) (derivative (reduceModP σ poly4)) →
-            h ∣ upper_companion (reduceModP σ poly4) (weightedDirectionalDerivative (reduceModP σ poly4) (wittReduction (σ α₁)) (wittReduction (σ
+          ∀ h : BinaryPolynomial (PrimeFieldClosure p), h ∣ normInAdjoinRoot (reduceModP σ poly4) (derivative (reduceModP σ poly4)) →
+            h ∣ normInAdjoinRoot (reduceModP σ poly4) (weightedDirectionalDerivative (reduceModP σ poly4) (wittReduction (σ α₁)) (wittReduction (σ
                 β₁)) (cofactor.map
               (wittReduction.comp σ))) →
             h.totalDegree + 2 * N < a * N * (N - 1) := by
@@ -148,11 +148,11 @@ theorem exists_common_divisor_exception :
   set Δ := adjoinRootNorm poly4 (derivative poly4)
   set Φ := adjoinRootNorm poly4 (directionalDerivative3 poly4 α₁ β₁ cofactor)
   have hMapDelta : ∀ (K : Type) [Field K] (f : 𝓞 F →+* K), MvPolynomial.map f Δ =
-      upper_companion (poly4.map (MvPolynomial.map f)) (derivative (poly4.map (MvPolynomial.map f))) := by
+      normInAdjoinRoot (poly4.map (MvPolynomial.map f)) (derivative (poly4.map (MvPolynomial.map f))) := by
     intro K _ f
     rw [map_integral_norm_eq_norm f hFBound.monic, Polynomial.derivative_map]
   have hMapPhi : ∀ (K : Type) [Field K] (f : 𝓞 F →+* K), MvPolynomial.map f Φ =
-      upper_companion (poly4.map (MvPolynomial.map f))
+      normInAdjoinRoot (poly4.map (MvPolynomial.map f))
         (weightedDirectionalDerivative (poly4.map (MvPolynomial.map f)) (f α₁) (f β₁) (MvPolynomial.map f cofactor)) := by
     intro K _ f
     rw [map_integral_norm_eq_norm f hFBound.monic, map_directional_derivative]
@@ -160,10 +160,10 @@ theorem exists_common_divisor_exception :
   have hMapDeltaF := hMapDelta F (algebraMap (𝓞 F) F)
   have hMapPhiF := hMapPhi F (algebraMap (𝓞 F) F)
   have hFormDeg := hD ▸ discriminant_isHomogeneous hData.form
-  have hFormBound := he ▸ resultant_isHomogeneous2 hData.form hData.a1 hData.hLamLowerBound (α₁ : F) (β₁ : F)
+  have hFormBound := he ▸ resultant_isHomogeneous2 hData.form hData.a1 hData.lambdaHomogeneous (α₁ : F) (β₁ : F)
   have hDeltaHomog : Δ.IsHomogeneous D := is_homogeneous_of_map_injective hinj (hMapDeltaF ▸ hFormDeg)
   have hPhiHomog : Φ.IsHomogeneous e := is_homogeneous_of_map_injective hinj (hMapPhiF ▸ hFormBound)
-  have hLamLowerBound : cofactor.IsHomogeneous (a - 1) := is_homogeneous_of_map_injective hinj hData.hLamLowerBound
+  have lambdaHomogeneous : cofactor.IsHomogeneous (a - 1) := is_homogeneous_of_map_injective hinj hData.lambdaHomogeneous
   set L : ℝ := 2 * Λ + ((a * N + N + a + 4 : ℕ) : ℝ)
   have hLNonneg : 0 ≤ L := by positivity
   have hBN : (N : ℝ) ≤ ((a * N + N + a + 4 : ℕ) : ℝ) := by
@@ -179,9 +179,9 @@ theorem exists_common_divisor_exception :
     hLNonneg hFBound
     (Polynomial.natDegree_le_iff_coeff_eq_zero.2 fun i hi =>
       directional_derivative_coeff_zero hFBound hi.le)
-    (fun i => (directional_derivative_coeff_hom hFBound hData.a1 hLamLowerBound α₁ β₁ i).totalDegree_le.trans
+    (fun i => (directional_derivative_coeff_hom hFBound hData.a1 lambdaHomogeneous α₁ β₁ i).totalDegree_le.trans
       ((Nat.sub_le _ _).trans (Nat.sub_le _ _)))
-    hCoeffLogLeL (fun i m => log_house_directional_coeff_le hFBound hData.a1 hLamLowerBound hΛ hCoeffHeight6 hAlphaAux hBetaStep hLamStep i m)
+    hCoeffLogLeL (fun i m => log_house_directional_coeff_le hFBound hData.a1 lambdaHomogeneous hΛ hCoeffHeight6 hAlphaAux hBetaStep hLamStep i m)
   set l : ℝ := (cr : ℝ) * (1 + L)
   have hEllNonneg : 0 ≤ l := by positivity
   have hentry : ∀ P : MvPolynomial (Fin 2) (𝓞 F), ∀ n, P.IsHomogeneous n →
@@ -255,10 +255,10 @@ theorem exists_common_divisor_exception :
     set φp : 𝓞 F →+* PrimeFieldClosure p := wittReduction.comp σ
     have hDivisorCastNe : ∀ E : ℤ, E ∣ E₁ * E₂ → (E : PrimeFieldClosure p) ≠ 0 := fun E hE h0 =>
       hEAuxBound (((CharP.intCast_eq_zero_iff (PrimeFieldClosure p) p E).1 h0).trans hE)
-    have hMapDeltaResidue : MvPolynomial.map φp Δ = upper_companion (reduceModP σ poly4) (derivative (reduceModP σ poly4)) := by
+    have hMapDeltaResidue : MvPolynomial.map φp Δ = normInAdjoinRoot (reduceModP σ poly4) (derivative (reduceModP σ poly4)) := by
       rw [reduce_eq_map_comp]
       exact hMapDelta (PrimeFieldClosure p) φp
-    have hMapPhiResidue : MvPolynomial.map φp Φ = upper_companion (reduceModP σ poly4)
+    have hMapPhiResidue : MvPolynomial.map φp Φ = normInAdjoinRoot (reduceModP σ poly4)
         (weightedDirectionalDerivative (reduceModP σ poly4) (wittReduction (σ α₁)) (wittReduction (σ β₁)) (cofactor.map
                  (wittReduction.comp σ))) := by
       rw [reduce_eq_map_comp]
@@ -267,7 +267,7 @@ theorem exists_common_divisor_exception :
     rw [← hMapPhiResidue] at hAux
     have hMapDeltaHomog := hDeltaHomog.map φp
     have hMapPhiHomog := hPhiHomog.map φp
-    have hcF : (ArithBounds.dehomogenize (upper_companion (mapToField poly4) (derivative (mapToField poly4)))).coeff D ≠
+    have hcF : (ArithBounds.dehomogenize (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4)))).coeff D ≠
         0 := by
       rwa [← eval_zero_one_eq_coeff_dehomogenize hFormDeg]
     have hEvalDeltaNe : MvPolynomial.eval ![0, 1] (MvPolynomial.map φp Δ) ≠ 0 := by
@@ -296,11 +296,11 @@ theorem exists_common_divisor_exception :
         (ArithBounds.dehomogenize (MvPolynomial.map φp Φ)) := by
       rw [sylvesterMatrix_map, map_dehomogenize, map_dehomogenize]
     have hAF : A.map (algebraMap (𝓞 F) F) = sylvesterMatrix e D
-        (ArithBounds.dehomogenize (upper_companion (mapToField poly4) (derivative (mapToField poly4))))
-        (ArithBounds.dehomogenize (upper_companion (mapToField poly4) (weightedDirectionalDerivative (mapToField poly4) (α₁ : F) (β₁ : F)
+        (ArithBounds.dehomogenize (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4))))
+        (ArithBounds.dehomogenize (normInAdjoinRoot (mapToField poly4) (weightedDirectionalDerivative (mapToField poly4) (α₁ : F) (β₁ : F)
           (cofactor.map (algebraMap (𝓞 F) F))))) := by
       rw [sylvesterMatrix_map, map_dehomogenize, map_dehomogenize, hMapDeltaF, hMapPhiF]
-    have hCompanionPolyNe : ArithBounds.dehomogenize (upper_companion (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 :=
+    have hCompanionPolyNe : ArithBounds.dehomogenize (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 :=
       fun h0 => hcF (by rw [h0, Polynomial.coeff_zero])
     have hDegreeAux := le_natDegree_gcd_add_sylvester_rank (e := e)
       (Polynomial.natDegree_eq_of_le_of_coeff_ne_zero

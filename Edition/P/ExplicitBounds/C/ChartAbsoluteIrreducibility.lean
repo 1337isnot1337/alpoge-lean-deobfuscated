@@ -201,12 +201,12 @@ private theorem map_shear_hom {L : Type} [Field L] (φ : F →+* L) (u v : F)
     congr 1
     fin_cases i <;> simp [shearHom]
 
-private def chartInverse {K : Type} [Field K] (u v : K) : (hFLe3 K)[X] →+* MvPolynomial (Fin 3) K :=
+private def chartInverse {K : Type} [Field K] (u v : K) : (BinaryPolynomial K)[X] →+* MvPolynomial (Fin 3) K :=
   Polynomial.eval₂RingHom (MvPolynomial.eval₂Hom MvPolynomial.C
     ![MvPolynomial.X 0 - MvPolynomial.C u * MvPolynomial.X 1,
       MvPolynomial.X 2 - MvPolynomial.C v * MvPolynomial.X 1]) (MvPolynomial.X 1)
 
-private def chartEquiv {K : Type} [Field K] (u v : K) : MvPolynomial (Fin 3) K ≃+* (hFLe3 K)[X] :=
+private def chartEquiv {K : Type} [Field K] (u v : K) : MvPolynomial (Fin 3) K ≃+* (BinaryPolynomial K)[X] :=
   RingEquiv.ofRingHom (shearHom u v).toRingHom (chartInverse u v)
     (by
       refine Polynomial.ringHom_ext' (MvPolynomial.ringHom_ext (fun r => ?_) (fun i => ?_)) ?_
@@ -231,7 +231,7 @@ theorem masked_pushforward_abs_irreducible {N : ℕ} {G : MvPolynomial (Fin 3) F
     simp [lift, normalizedShear, chartEquiv, map_shear_hom]
   have hu : IsUnit (Polynomial.C (MvPolynomial.C
       (algebraMap F (AlgebraicClosure F) (MvPolynomial.eval ![u, 1, v] G))⁻¹) :
-          (hFLe3 (AlgebraicClosure F))[X]) :=
+          (BinaryPolynomial (AlgebraicClosure F))[X]) :=
     ((isUnit_iff_ne_zero.mpr (inv_ne_zero hc')).map MvPolynomial.C).map Polynomial.C
   rw [hLiftEq, irreducible_isUnit_mul hu, MulEquiv.irreducible_iff]
   exact irreducible_of_nonsingular (hS.1.map _) hS.2

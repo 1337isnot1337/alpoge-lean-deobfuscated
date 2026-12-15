@@ -35,16 +35,16 @@ private theorem ht_nat_cast_le (n : ℕ) : StatementData.ht (n : F) ≤ n := by
     linarith
   nlinarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
 
-private theorem source_height_const_le {σ : Type} (c : F) : sourceHP (MvPolynomial.C c : MvPolynomial σ F) ≤
+private theorem source_height_const_le {σ : Type} (c : F) : multivariateCoeffHeightSum (MvPolynomial.C c : MvPolynomial σ F) ≤
     StatementData.ht c := by
   classical
-  unfold sourceHP
+  unfold multivariateCoeffHeightSum
   by_cases hc : c = 0
   · subst hc
     simp [ht_nonneg]
   · simp [MvPolynomial.support_C, hc]
 
-private theorem source_height_nonneg {σ : Type} (P : MvPolynomial σ F) : 0 ≤ sourceHP P :=
+private theorem source_height_nonneg {σ : Type} (P : MvPolynomial σ F) : 0 ≤ multivariateCoeffHeightSum P :=
   Finset.sum_nonneg fun _ _ => ht_nonneg _
 
 end EffectiveMixedShimuraModelForm
@@ -59,7 +59,7 @@ theorem smooth_plane_reduction : planeCurvePackaging (fun N => 100 * (N + 1) ^ 6
   obtain ⟨j, hj, hR⟩ := PlaneCurveChart.exists_shift_common_divisor_small hN hS hc
   have hH := PlaneCurveChart.masked_pushforward_height_le (F := F) hS.1 hu hv
   have hA := source_height_nonneg G
-  set A := sourceHP G with hADef
+  set A := multivariateCoeffHeightSum G with hADef
   set Q : ℝ := ((N : ℝ) + 1) ^ 6 with hQDef
   have hOneLeQ : (1 : ℝ) ≤ Q := one_le_pow₀ (by linarith [(Nat.cast_nonneg N : (0 : ℝ) ≤ N)])
   have hN1 : (1 : ℝ) ≤ (N : ℝ) + 1 := by linarith [(Nat.cast_nonneg N : (0 : ℝ) ≤ N)]
@@ -83,7 +83,7 @@ theorem smooth_plane_reduction : planeCurvePackaging (fun N => 100 * (N + 1) ^ 6
       rw [hQDef]
       exact_mod_cast this
     have h3 := ht_nat_cast_le (F := F) j
-    have h4 : sourceHP (MvPolynomial.C ((j : F) ^ 2) : hFLe3 F) ≤ ((j ^ 2 : ℕ) : ℝ) := by
+    have h4 : multivariateCoeffHeightSum (MvPolynomial.C ((j : F) ^ 2) : BinaryPolynomial F) ≤ ((j ^ 2 : ℕ) : ℝ) := by
       refine (source_height_const_le _).trans ?_
       have := ht_nat_cast_le (F := F) (j ^ 2)
       rwa [Nat.cast_pow] at this

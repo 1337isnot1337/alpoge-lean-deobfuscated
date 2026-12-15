@@ -29,7 +29,7 @@ structure DenseScaleApproximation (X : EquivariantFiltrationPair a) where
   base : ∀ l ∈ Λ, Compatible3 X (P l)
   compat : ∀ l ∈ Λ, ∀ l' ∈ Λ, Compatible3 (P l) (P l')
   mono : ∀ l ∈ Λ, ∀ l' ∈ Λ, 0 < l → l < l' → l' < p * l → Le (P l) (P l') ∧ Le (P l') ((p : ℝ≥0) • P l)
-private theorem DenseScaleApproximation.exists_subquotient_orderHom [IsAlgClosed K] (hM : M.mass2 = 1) {X : EquivariantFiltrationPair a} (P : DenseScaleApproximation X) {l₀ : ℝ≥0}
+private theorem DenseScaleApproximation.nonempty_control_data_at_positive_scale [IsAlgClosed K] (hM : M.mass2 = 1) {X : EquivariantFiltrationPair a} (P : DenseScaleApproximation X) {l₀ : ℝ≥0}
     (h₀ : l₀ ∈ P.Λ) (hpos : 0 < l₀) :
     Nonempty (FiltrationIntegration.ControlData X (P.P l₀) l₀ {t | t ≤ l₀ ∨ p * (l₀ : ℝ) ≤ t ∨ t.toNNReal ∈ P.Λ}) := by
   classical
@@ -103,7 +103,7 @@ theorem DenseScaleApproximation.coordinateTransport [IsAlgClosed K] (hM : M.mass
     Nonempty (ProfileRealization X) := by
   have hp : (1 : ℝ≥0) < p := by exact_mod_cast (Fact.out : p.Prime).one_lt
   obtain ⟨l₀, h₀, h₁, h₂⟩ := P.dense.exists_between hp
-  obtain ⟨R⟩ := P.exists_subquotient_orderHom hM h₀ (zero_lt_one.trans h₁)
+  obtain ⟨R⟩ := P.nonempty_control_data_at_positive_scale hM h₀ (zero_lt_one.trans h₁)
   have hD : Dense {t : ℝ | t ≤ l₀ ∨ p * (l₀ : ℝ) ≤ t ∨ t.toNNReal ∈ P.Λ} := fun t => by
     rcases le_total t l₀ with h | h
     · exact subset_closure (.inl h)

@@ -31,10 +31,10 @@ def threeVariableEmbedding {R : Type} [CommRing R] (G : (MvPolynomial (Fin 2) R)
 section
 variable {K : Type} [Field K]
 
-def dehomogenizeBinaryForm (Δ : ArithmeticCore.D.hFLe3 K) : K[X] := MvPolynomial.aeval ![(1 : K[X]),
+def dehomogenizeBinaryForm (Δ : ArithmeticCore.D.BinaryPolynomial K) : K[X] := MvPolynomial.aeval ![(1 : K[X]),
     (Polynomial.X : K[X])] Δ
 
-def dehomogenize (G : (ArithmeticCore.D.hFLe3 K)[X]) : K[X][X] :=
+def dehomogenize (G : (ArithmeticCore.D.BinaryPolynomial K)[X]) : K[X][X] :=
   G.map (MvPolynomial.aeval ![(1 : K[X]), (Polynomial.X : K[X])]).toRingHom
 
 def dehomogenizeTernaryForm (C0 : MvPolynomial (Fin 3) K) : K[X][X] :=
@@ -83,9 +83,9 @@ def correctedWittSDerivation (p : ℕ) (K : Type) [CommRing K] : Derivation K (C
 structure WittCurveData (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (a N : ℕ)
     (wittPoly2 : (MvPolynomial (Fin 2) (WittVector p K))[X]) (C0 : MvPolynomial (Fin 3) K) : Prop where
   IsAdmissible3 : WeightedMonicFormOverRing a N wittPoly2
-  exists_decomp : ∃ (α β : K) (lam : ArithmeticCore.D.hFLe3 K),
+  exists_decomp : ∃ (α β : K) (lam : ArithmeticCore.D.BinaryPolynomial K),
     ReducedCurveData a N (wittPoly2.map (MvPolynomial.map wittReduction)) α β lam
-  eval_companion : MvPolynomial.eval ![0, 1] (ArithmeticCore.D.upper_companion (wittPoly2.map
+  eval_companion : MvPolynomial.eval ![0, 1] (ArithmeticCore.D.normInAdjoinRoot (wittPoly2.map
     (MvPolynomial.map wittReduction))
     (derivative (wittPoly2.map (MvPolynomial.map wittReduction)))) ≠ 0
   isWeightedHomogeneous_of_exactWeight : C0.IsWeightedHomogeneous (curveWeights a) (p * (a * N))
@@ -104,12 +104,12 @@ def TowerNonvanishingStatement : Prop := ∀ (p : ℕ) [Fact p.Prime]
   (a N : ℕ) (wittPoly2 : (MvPolynomial (Fin 2) (WittVector p K))[X]) (C0 : MvPolynomial (Fin 3) K)
   (b : K[X][X]), WittCurveData p K a N wittPoly2 C0 → 12 * a * N ^ 2 < p →
   TowerCurveData p a N (dehomogenize (wittPoly2.map (MvPolynomial.map wittReduction))) b (dehomogenizeTernaryForm C0)
-    (dehomogenizeBinaryForm (ArithmeticCore.D.upper_companion (wittPoly2.map (MvPolynomial.map wittReduction))
+    (dehomogenizeBinaryForm (ArithmeticCore.D.normInAdjoinRoot (wittPoly2.map (MvPolynomial.map wittReduction))
       (derivative (wittPoly2.map (MvPolynomial.map wittReduction))))) →
   ∀ q qs lhsPoly R R' : K[X][X],
     CongruenceRelations p (dehomogenize (wittPoly2.map (MvPolynomial.map wittReduction))) b
       (dehomogenizeTernaryForm C0)
-      (dehomogenizeBinaryForm (ArithmeticCore.D.upper_companion (wittPoly2.map (MvPolynomial.map wittReduction))
+      (dehomogenizeBinaryForm (ArithmeticCore.D.normInAdjoinRoot (wittPoly2.map (MvPolynomial.map wittReduction))
         (derivative (wittPoly2.map (MvPolynomial.map wittReduction))))) q qs lhsPoly R R' →
     HasRemainderWeightBounds p a N (ceilDivFourN p N : ℤ) R R' →
     HasWeightedDegreeBound a (homogenizationWeight p a N : ℕ) q →
@@ -118,7 +118,7 @@ def TowerNonvanishingStatement : Prop := ∀ (p : ℕ) [Fact p.Prime]
     (homogenizedApproximation p a N q qs lhsPoly).IsWeightedHomogeneous (curveWittWeights a p)
       (homogenizationWeight p a N) ∧
     renameToZerothCoordinates2 K (MvPolynomial.rename ![(0 : Fin 3), 2]
-        (ArithmeticCore.D.upper_companion (wittPoly2.map (MvPolynomial.map wittReduction))
+        (ArithmeticCore.D.normInAdjoinRoot (wittPoly2.map (MvPolynomial.map wittReduction))
           (derivative (wittPoly2.map (MvPolynomial.map wittReduction))))) ^ p *
         homogenizedApproximation p a N q qs lhsPoly ∈
       Ideal.span {MvPolynomial.X (0, 0) ^ (homogenizationWeight p a N + ceilDivFourN p N),
@@ -131,7 +131,7 @@ def TowerNonvanishingStatement : Prop := ∀ (p : ℕ) [Fact p.Prime]
       MvPolynomial.eval ξ ((MvPolynomial.eval₂ (WittVector.map MvPolynomial.C)
         (twoTermWittVariables p K) (threeVariableEmbedding wittPoly2)).coeff 1) = 0 →
       ξ (0, 0) ≠ 0 →
-      MvPolynomial.eval ![ξ (0, 0), ξ (2, 0)] (ArithmeticCore.D.upper_companion (wittPoly2.map
+      MvPolynomial.eval ![ξ (0, 0), ξ (2, 0)] (ArithmeticCore.D.normInAdjoinRoot (wittPoly2.map
         (MvPolynomial.map wittReduction))
         (derivative (wittPoly2.map (MvPolynomial.map wittReduction)))) ≠ 0 →
       evalBivariate2 R (ξ (2, 0) / ξ (0, 0)) (ξ (1, 0) / ξ (0, 0) ^ a) +

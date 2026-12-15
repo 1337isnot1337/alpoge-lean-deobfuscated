@@ -74,10 +74,10 @@ variable {p : ℕ} [Fact p.Prime] {σ : Type} [Fintype σ] [DecidableEq σ] {m :
 
 omit [Fintype σ] [DecidableEq σ] in
 theorem frobenius_lift_x_mem_weight_at_most (l : σ) :
-    transferMap p (fun _ : σ => m + 1) K (X l) ∈ weightAtMost p (fun _ : σ => m + 1) K ω (ω l) := by
-  have e : transferMap p (fun _ : σ => m + 1) K (X l) =
+    wittFrobeniusSubstitution p (fun _ : σ => m + 1) K (X l) ∈ weightAtMost p (fun _ : σ => m + 1) K ω (ω l) := by
+  have e : wittFrobeniusSubstitution p (fun _ : σ => m + 1) K (X l) =
       monomial (Finsupp.single (⟨(l, 0), Nat.succ_pos m⟩ : CoordIndex fun _ : σ => m + 1) (p ^ m)) 1 := by
-    rw [transferMap, aeval_X, ← X_pow_eq_monomial]
+    rw [wittFrobeniusSubstitution, aeval_X, ← X_pow_eq_monomial]
     simp only [wittVariables, WittVector.coeff_mk]
     rw [dif_pos (Nat.succ_pos m)]
     rfl
@@ -95,30 +95,30 @@ theorem frobenius_lift_x_mem_weight_at_most (l : σ) :
 
 omit [Fact p.Prime] [Fintype σ] [DecidableEq σ] in
 theorem frobenius_lift_eq_aeval :
-    transferMap p (fun _ : σ => m + 1) K = aeval fun l => transferMap p (fun _ : σ => m + 1) K (X l) :=
+    wittFrobeniusSubstitution p (fun _ : σ => m + 1) K = aeval fun l => wittFrobeniusSubstitution p (fun _ : σ => m + 1) K (X l) :=
   algHom_ext fun l => by rw [aeval_X]
 
 omit [Fact p.Prime] [Fintype σ] [DecidableEq σ] in
-theorem frobenius_lift_constant_eq_algebra_map (c : K) : transferMap p (fun _ : σ => m + 1) K (C c) = algebraMap K _ c := by
-  rw [← (transferMap p (fun _ : σ => m + 1) K).commutes c, MvPolynomial.algebraMap_eq]
+theorem frobenius_lift_constant_eq_algebra_map (c : K) : wittFrobeniusSubstitution p (fun _ : σ => m + 1) K (C c) = algebraMap K _ c := by
+  rw [← (wittFrobeniusSubstitution p (fun _ : σ => m + 1) K).commutes c, MvPolynomial.algebraMap_eq]
 
 omit [Fintype σ] [DecidableEq σ] in
 theorem frobenius_lift_mem_weight_of_uniform_bound {w : ℝ} (hw : 0 ≤ w) (hω : ∀ l, ω l ≤ w) (f : MvPolynomial σ K) :
-    transferMap p (fun _ : σ => m + 1) K f ∈ weightAtMost p (fun _ : σ => m + 1) K ω (w * f.totalDegree) := by
+    wittFrobeniusSubstitution p (fun _ : σ => m + 1) K f ∈ weightAtMost p (fun _ : σ => m + 1) K ω (w * f.totalDegree) := by
   rw [frobenius_lift_eq_aeval]
   exact aeval_mem_weight_mul_total_degree _ hw (fun v => mem_weight_at_most_of_le3 (frobenius_lift_x_mem_weight_at_most v) (hω v)) f
 
 omit [Fintype σ] [DecidableEq σ] in
 theorem frobenius_rename_mem_weight_at_most {τ : Type} {w : ℝ} (hw : 0 ≤ w) (f : τ → σ) (hf : ∀ v, ω (f v) ≤ w)
     (P : MvPolynomial τ K) :
-    transferMap p (fun _ : σ => m + 1) K (rename f P) ∈
+    wittFrobeniusSubstitution p (fun _ : σ => m + 1) K (rename f P) ∈
       weightAtMost p (fun _ : σ => m + 1) K ω (w * P.totalDegree) := by
   rw [frobenius_lift_eq_aeval, aeval_rename]
   exact aeval_mem_weight_mul_total_degree _ hw (fun v => mem_weight_at_most_of_le3 (frobenius_lift_x_mem_weight_at_most (f v)) (hf v)) P
 
 omit [Fintype σ] [DecidableEq σ] in
 theorem frobenius_weight_le_of_degree_le (f : MvPolynomial σ K) {N : ℕ} (hf : f.totalDegree ≤ N) :
-    transferMap p (fun _ : σ => m + 1) K f ∈ weightAtMost p (fun _ : σ => m + 1) K 1 (N : ℝ) := by
+    wittFrobeniusSubstitution p (fun _ : σ => m + 1) K f ∈ weightAtMost p (fun _ : σ => m + 1) K 1 (N : ℝ) := by
   refine mem_weight_at_most_of_le3 (frobenius_lift_mem_weight_of_uniform_bound zero_le_one (fun _ => le_rfl) f) ?_
   rw [one_mul]
   exact_mod_cast hf

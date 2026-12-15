@@ -45,8 +45,8 @@ private theorem subst_prod_lifts_eq_smul_norm_lift (p : ℕ) [Fact p.Prime] {K �
     (hN : ∏ i : Fin d, ∑ a : Fin d, C (w i a) * X a = map (Int.castRingHom _) Nf)
     (l : ι) (ε : ℤ) (hε : ε * ε = 1) :
     ∃ t : K, wittMatrixSubst p K ι d n (fun q a => δ * w q a)
-        (∏ i, transferMap p (fun _ : ι × Fin d => n) K (X (l, i))) =
-      t • transferMap p (fun _ : ι × Fin d => n) K
+        (∏ i, wittFrobeniusSubstitution p (fun _ : ι × Fin d => n) K (X (l, i))) =
+      t • wittFrobeniusSubstitution p (fun _ : ι × Fin d => n) K
         (map (Int.castRingHom K) (C ε * rename (fun a => (l, a)) Nf)) := by
   set φ : WittVector p K →+* K := (iterateFrobenius K p (n - 1)).comp WittVector.constantCoeff
   have hφ : ∀ x : WittVector p K, x.coeff 0 ^ p ^ (n - 1) = φ x := fun _ => rfl
@@ -123,8 +123,8 @@ theorem number_field_null_of_integer_null {F : Type} [Field F] [NumberField F] {
       (relation_space_mono2 p n (le_transfer_bound k) _)
   have hN := prod_linear_forms_eq_norm_polynomial θ Nf p σ hEvalNorm3 hσ
   have hU : ∀ j < s, ∀ _ : Unit, wittMatrixSubst p _ ι d n c
-      ((∏ i, transferMap p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) (X (u j, i))) ^ g j) ∈
-      Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {transferMap p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p)
+      ((∏ i, wittFrobeniusSubstitution p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) (X (u j, i))) ^ g j) ∈
+      Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {wittFrobeniusSubstitution p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p)
         (map (Int.castRingHom _) (signedNormPolynomial co Nf z u j)) ^ g j} := by
     intro j _ _
     obtain ⟨t, ht⟩ := subst_prod_lifts_eq_smul_norm_lift p (n := n) _ (fun q a => σ q (θ ^ (a : ℕ)))

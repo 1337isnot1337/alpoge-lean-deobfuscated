@@ -289,15 +289,15 @@ private theorem one_le_prod_infiniteNorm_cons_one {n : ℕ} (α : Fin n → F) :
 
 private theorem denominator_mul_norm_le_height (τ : F →ₐ[ℚ] ℂ) {n : ℕ} (α : Fin n → F) :
     (denominatorNorm α : ℝ) * infiniteNorm2 (InfinitePlace.mk τ.toRingHom) (Fin.cons 1 α : Fin (n + 1) → F) ≤
-      relativeLogHeight2 (Fin.cons 1 α : Fin (n + 1) → F) := by
-  unfold relativeLogHeight2
+      relativeMultiplicativeHeight (Fin.cons 1 α : Fin (n + 1) → F) := by
+  unfold relativeMultiplicativeHeight
   rw [mul_comm]
   exact mul_le_mul (infinite_norm_le_weighted_product _ α) (denominator_le_finite_norm_product α) (Nat.cast_nonneg _)
     (zero_le_one.trans (one_le_prod_infiniteNorm_cons_one α))
 
 private theorem one_le_relative_height_cons_one2 {n : ℕ} (α : Fin n → F) :
-    1 ≤ relativeLogHeight2 (Fin.cons 1 α : Fin (n + 1) → F) := by
-  unfold relativeLogHeight2
+    1 ≤ relativeMultiplicativeHeight (Fin.cons 1 α : Fin (n + 1) → F) := by
+  unfold relativeMultiplicativeHeight
   have h1 := one_le_prod_infiniteNorm_cons_one α
   have h2 : (1 : ℝ) ≤ ∏ᶠ v : FinitePlace F, finiteNorm2 v (Fin.cons 1 α : Fin (n + 1) → F) :=
     le_trans (Nat.one_le_cast.mpr (common_denominator_pos α)) (denominator_le_finite_norm_product α)
@@ -430,7 +430,7 @@ theorem generator_discr_bound_cube : GeneratorDiscriminantBounds cubicDegreeBoun
     obtain ⟨l, hl, hx⟩ := hs i.2
     rw [hx, show m = (m - l.length) + l.length by omega, pow_add, mul_assoc]
     exact ((isIntegral_natCast _).pow _).mul (integral_denominator_pow_mul_prod α l)
-  set H := relativeLogHeight2 (Fin.cons 1 α : Fin (n + 1) → F) with hHDef
+  set H := relativeMultiplicativeHeight (Fin.cons 1 α : Fin (n + 1) → F) with hHDef
   have hH : 1 ≤ H := one_le_relative_height_cons_one2 α
   have hUpper : ∀ (τ : F →ₐ[ℚ] ℂ) i, ‖τ (B' i)‖ ≤ H ^ m := by
     intro τ i
@@ -482,7 +482,7 @@ theorem generator_discr_bound_cube : GeneratorDiscriminantBounds cubicDegreeBoun
     have hm : (0 : ℝ) ≤ m + 1 := by positivity
     nlinarith [mul_le_mul_of_nonneg_left h6 hm]
   have hh : formHeight2 α = Real.log H / (m + 1 : ℝ) := by
-    simp only [formHeight2, affineHeight2, hd, hHDef]
+    simp only [formHeight2, absoluteLogProjectiveHeight, hd, hHDef]
     push_cast
     rfl
   rw [hh]

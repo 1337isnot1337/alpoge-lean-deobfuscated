@@ -141,7 +141,7 @@ theorem elimination_bounds_holds : EliminationReduction := by
   have hHNeZero : h ≠ 0 := fun h0 =>
     hAuxNeZero ((rename_injective _ hFinSuccInjective).eq_iff.1 (h0.trans (map_zero _).symm))
   have hhom : h.IsHomogeneous δ := hTwistAux.rename_isHomogeneous
-  have hTransformedHMem : transferMap p (fun _ : Option (Fin s) => m + 1) K h ∈
+  have hTransformedHMem : wittFrobeniusSubstitution p (fun _ : Option (Fin s) => m + 1) K h ∈
       derivativeIdeal p (((2 * ((s + 1) * m) + 1 + (s + 1) : ℕ) : ℝ)) Qs := by
     have h1 := map_mem_derivativeIdeal (p := p) (K := K) (n := m + 1) hFinSuccInjective hElimBound
     rw [hReindexCancel, WittRegularity.witt_reindex_frobenius_lift] at h1
@@ -183,7 +183,7 @@ theorem elimination_bounds_holds : EliminationReduction := by
       mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 h2 a ha).trans ?_, by ring⟩
     have : c + κ ≤ κ + 2 * (s + 1) * (m + 1) := by omega
     exact_mod_cast this
-  have hσ : ev K _ (WittPerturbations.wittVariablesWithOne p K s (m + 1)) (transferMap p
+  have hσ : ev K _ (WittPerturbations.wittVariablesWithOne p K s (m + 1)) (wittFrobeniusSubstitution p
       (fun _ : Option (Fin s) => m + 1) K h) ∈
       Submodule.span K genSet := by
     refine (Submodule.span_le

@@ -23,7 +23,7 @@ variable {𝔏 : Type} [CompleteValuedLattice 𝔏] (v : IndexSet 𝔏)
 
 theorem lift_rel_le_dist_smul {y y' : Filtration2 𝔏} (hy : (Set.range y.step).Finite) (hy' : (Set.range y'.step).Finite)
     {q : ℝ≥0} (hq : q ≠ 0) (a : ℝ) {g : ℝ} (hg : 0 ≤ g) :
-    (v.T.rel (v.transferMap (y.step a)) (v.T.joinShiftedUnit (g * q) (v.transferMap (y'.step (a - g))))).toReal ≤
+    (v.T.rel (v.placeImage (y.step a)) (v.T.joinShiftedUnit (g * q) (v.placeImage (y'.step (a - g))))).toReal ≤
       dist (v.lubMap (q • y)) (v.lubMap (q • y')) := by
   have hq' : (q : ℝ) ≠ 0 := NNReal.coe_ne_zero.2 hq
   have key := FiniteFiltrationLift.lift_rel_le_dist_smul v (Filtration2.finite_range_smul hy q) (Filtration2.finite_range_smul hy' q) (a * q)

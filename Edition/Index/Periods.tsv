@@ -1,6 +1,22 @@
 projects	original	reading	layout	locals
 project-01 project-03	P.M40708	P.Periods.A.AdjoinedDegreesAndCoordinateRatios	-	-
+project-02 project-05	P.M03834	P.Periods.B.BoundedPeriodKernelPredicate	-	w758628:PadicEmbeddingAtPlace
+project-02 project-05	P.M88681	P.Periods.C.CharpolyPositivityInverses	-	-
 project-01	P.M83567	P.Periods.C.CompanionAlgebraArithmeticTests	-	-
+project-01	P.M28204	P.Periods.E.ExplicitPresentationSizeBounds	-	-
+project-02 project-05	P.M87860	P.Periods.F.FinitePeriodCertificateTests	-	w718459:boundedRationals3 w742928:relationDegreeBound2 w852012:matrixLinearCombination2 w881019:integerRepresentatives
+project-02 project-05	P.M27928	P.Periods.F.FourfoldBlockDiagonalMatrices	-	-
+project-02 project-05	P.M69560	P.Periods.G.GoodReductionIsomorphismBound	-	w758628:PadicEmbeddingAtPlace
+project-01	P.M15167	P.Periods.I.IntegralMatrixPolynomialSquareIdentity	-	-
+project-01 project-03	P.M28528	P.Periods.I.IntegralityOverCoordinateFunctions	-	-
+project-02 project-05	P.M73604	P.Periods.L.LocalModelsAtSpecialFiberPoints	-	w687479:AlgebraicClosureRat
+project-01 project-03 project-zilber-pink	P.M14374	P.Periods.L.LogarithmicHeightsOfKernelSeparators	-	-
+project-02 project-05	P.M43331	P.Periods.M.MinorRankAndOrthogonalAnnihilators	-	-
+project-02 project-05	P.M23831	P.Periods.M.MinorRankSpanCharacterization	-	-
 project-01	P.M68165	P.Periods.N.NonzeroMinorOfInjectiveMatrix	-	-
 project-01	P.M81736	P.Periods.O.OrbitSeparatorsAndInvariantSums	-	-
 project-01 project-03	P.M41047	P.Periods.P.PolynomialDescentByCoefficientFunctionals	-	-
+project-01	P.M97631	P.Periods.P.PowerBasisCoordinateBounds	-	-
+project-01 project-03	P.M17244	P.Periods.T.ThetaDeterminantIntegralityConditions	-	w593078:thetaFrameDeterminant w935068:ThetaCharacteristic
+project-02 project-05	P.M44316	P.Periods.T.ThetaFibreDerivativeDeterminants	-	w935068:ThetaCharacteristic
+project-01 project-03 project-zilber-pink	P.M58505	P.Periods.T.ThetaNullHeightStatements	-	-

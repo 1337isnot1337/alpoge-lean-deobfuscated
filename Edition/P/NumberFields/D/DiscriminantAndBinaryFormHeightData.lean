@@ -11,7 +11,7 @@ open NumberField IsDedekindDomain Module
 
 def logRootDiscriminant (F : Type) [Field F] [NumberField F] : ℝ := Real.log |(discr F : ℝ)| / finrank ℚ F
 
-def heightRecursion (B : ℕ) (F : Type) [Field F] [NumberField F] : ℝ :=
+def degreeDiscriminantBound2 (B : ℕ) (F : Type) [Field F] [NumberField F] : ℝ :=
   B * ((1 + Real.log (finrank ℚ F)) ^ B + logRootDiscriminant F)
 
 def uniformHeightConductorFamily (A : ℕ → ℕ) : Prop := ∀ n d : ℕ, StatementData.FieldInequalityAt d (1 / (n + 1)) (A n)

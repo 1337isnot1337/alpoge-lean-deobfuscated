@@ -39,7 +39,7 @@ def GridExtension (B : ℕ → ℕ → ℕ → ℕ) : Prop :=
 def WittEliminationOver (p : ℕ) [Fact p.Prime] (K : Type) [Field K] : Prop :=
   ∀ (r m N : ℕ) (Q : CoordPolynomial K (constantDepth r (m + 1))) (γ : ℝ), 1 ≤ N → certificateDegreeBound r m N < p → Q ≠ 0 → Q ∈ exactWeight p _ K 1 γ → γ ≤ N →
     ∃ (h : MvPolynomial (Fin r) K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ δ ≤ certificateDegreeBound r m N ∧
-      transferMap p _ K h ∈ derivativeIdeal p (2 * (r * m) + 1 + r) Q
+      wittFrobeniusSubstitution p _ K h ∈ derivativeIdeal p (2 * (r * m) + 1 + r) Q
 
 def Elimination : Prop := ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p], WittEliminationOver p K
 

@@ -37,7 +37,7 @@ def NondegenerateSubsequenceSpec : Prop :=
 
 def FormHeightComparisonSpec : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (n : ℕ) (x : Fin n → K),
-    formHeight2 x ≤ ∑ j, scalarHeight (x j) ∧ affineHeight2 x ≤ formHeight2 x
+    formHeight2 x ≤ ∑ j, scalarHeight (x j) ∧ absoluteLogProjectiveHeight x ≤ formHeight2 x
 
 def DominantSumInfinitelyNegSpec : Prop :=
   ∀ (n : ℕ) (e z : Fin n → ℂ) (R : ℝ), 0 < R → (∀ m, (modulusLayerSum e z R m).im = 0) →

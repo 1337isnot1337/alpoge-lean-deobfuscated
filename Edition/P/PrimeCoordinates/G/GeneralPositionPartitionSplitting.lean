@@ -169,11 +169,11 @@ theorem ThetaSplitting.trace_zero_on_real_span (h : ThetaSplitting θ M P) (he :
       ((supported_on_closed_subcone _).1.box _ ((he.supported_on_of_depends_on (h.equivariantM.eqv.perm_apply_eq_of_fixes_torsion he.exists_uniform_multiplier_of_lifts)).mono Finset.subset_union_left) _
         ((supported_on_closed_subcone _).1.smul θ _ (supported_on_joint he hw' hd')))
 
-theorem ThetaSplitting.transferMap (h : ThetaSplitting θ M P) (he : GeneralPosition2 I e) {J : ℕ → Finset CoordSlot} {w : ℕ → SampleDomain → Γ}
+theorem ThetaSplitting.prefixBarycenter (h : ThetaSplitting θ M P) (he : GeneralPosition2 I e) {J : ℕ → Finset CoordSlot} {w : ℕ → SampleDomain → Γ}
     (hw : ∀ i, GeneralPosition2 (J i) (w i)) (hd : ∀ i, Disjoint I (J i)) (hIndexJ : ∀ i i', i ≠ i' → Disjoint (J i) (J i'))
     {ξ : W.M.F} (hξ : Invariant2 e ξ) (hip : θ * pairing2 ξ (partitionValue W e) ≤ pairing2 ξ (M e)) (n : ℕ) :
-    norm2 (transferMap (fun i => (ξ ⊞₂ M e) ⊞₂ θ • jointPartition W (I ∪ J i) e (w i)) n) ^ 2 ≤ norm2 ξ ^ 2 + norm2 (P e) ^ 2 / (n + 1) ∧
-      dist (transferMap (fun i => (ξ ⊞₂ M e) ⊞₂ θ • jointPartition W (I ∪ J i) e (w i)) n) ξ ^ 2 ≤ norm2 (P e) ^ 2 / (n + 1) := by
+    norm2 (prefixBarycenter (fun i => (ξ ⊞₂ M e) ⊞₂ θ • jointPartition W (I ∪ J i) e (w i)) n) ^ 2 ≤ norm2 ξ ^ 2 + norm2 (P e) ^ 2 / (n + 1) ∧
+      dist (prefixBarycenter (fun i => (ξ ⊞₂ M e) ⊞₂ θ • jointPartition W (I ∪ J i) e (w i)) n) ξ ^ 2 ≤ norm2 (P e) ^ 2 / (n + 1) := by
   have par : ∀ i {y : W.M.F}, Invariant2 e y → MetricCone.Orthogonal2 (jointPartition W (I ∪ J i) e (w i)) (partitionValue W e) y ∧
       jointPartition W (I ∪ J i) e (w i) ⊞₂ partitionValue W e = 0 := fun i y hy => by
     obtain ⟨B, hB, n⟩ := (exists_expansions_of_joint (W := W) he (hw i) (hd i)).1

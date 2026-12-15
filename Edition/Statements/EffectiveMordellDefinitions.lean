@@ -18,10 +18,10 @@ namespace EffectiveMordell4
 theorem definitions_eq :
     @EffectiveMordell.AbcStatement.absoluteLogHeight = @_root_.StatementData.ht ∧
     @EffectiveMordell.Arithmetic.PlaneModel.AlgebraicNumbers = @_root_.ArithmeticCore.PlaneModel2.AlgNumbers ∧
-    @EffectiveMordell.Arithmetic.PlaneModel.Place = @_root_.ArithmeticCore.PlaneModel2.IndexSet ∧
+    @EffectiveMordell.Arithmetic.PlaneModel.Place = @_root_.ArithmeticCore.PlaneModel2.FunctionFieldPlace ∧
     @EffectiveMordell.Arithmetic.PlaneModel.Genus = @_root_.ArithmeticCore.PlaneModel2.Genus2 ∧
     @EffectiveMordell.Arithmetic.PlaneModel.HasLargeHeight = @_root_.ArithmeticCore.PlaneModel2.IsIrreduciblePlaneModelOfGenusAtLeastTwo ∧
-    @EffectiveMordell.Arithmetic.CurveHeights.Plane = @_root_.ArithmeticCore.EffectiveMordell2.planeCurveHeightBound ∧
+    @EffectiveMordell.Arithmetic.CurveHeights.Plane = @_root_.ArithmeticCore.EffectiveMordell2.GenusTwoOrMoreCoordinateBound ∧
     @EffectiveMordell.Arithmetic.SmoothCurve.formsOn = @_root_.ArithmeticCore.SmoothCurveData.formsOn2 ∧
     @EffectiveMordell.Arithmetic.SmoothCurve.constants = @_root_.ArithmeticCore.SmoothCurveData.constants2 ∧
     @EffectiveMordell.Arithmetic.SmoothCurve.localRing = @_root_.ArithmeticCore.SmoothCurveData.localRing2 :=

@@ -28,7 +28,7 @@ structure Local2 (ℓ : ℕ) where
   act : R.T.GroupAction2 (finiteRenamingGroup CoordSlot)
   act_on_move : ∀ (g : finiteRenamingGroup CoordSlot) x, x.IsAdapted2 → act.app g (R.U x) = R.U (x.move g.1)
   placeEmbedding : PlaceEmbedding Z.M R.T
-  step_eq_of_adapted : ∀ x b, x.IsAdapted2 → placeEmbedding.transferMap ((Z.F x).step b) = R.upperRay x b
+  step_eq_of_adapted : ∀ x b, x.IsAdapted2 → placeEmbedding.placeImage ((Z.F x).step b) = R.upperRay x b
 
 theorem range_labeled_eq_image : Set.range (stepAt PartitionPath.IsAdapted2 Z.F) = stepSet PartitionPath.IsAdapted2 Z.F := by
   ext U
@@ -54,12 +54,12 @@ variable {Z} {ℓ : ℕ} (hℓ : ℓ.Prime) (D : Z.Local2 ℓ)
 include hℓ
 theorem place_tree_compatible : D.R.T.isPadicScaling ℓ := D.R.place_tree_compatible hℓ finite_support_chain_closure Z.model
 theorem act_frobeniusLift_comm (g : finiteRenamingGroup CoordSlot) {ι : Type} [Fintype ι] (S : Z.M.Sub ι) :
-    D.act.app g (D.placeEmbedding.transferMap S) = D.placeEmbedding.transferMap ((Z.toEquivariantModel2.act.hom g).app ι S) := by
+    D.act.app g (D.placeEmbedding.placeImage S) = D.placeEmbedding.placeImage ((Z.toEquivariantModel2.act.hom g).app ι S) := by
   refine D.placeEmbedding.act_frobeniusLift_comm Z.rep.mass Z.toEquivariantModel2.act Z.toEquivariantModel2.hActDim D.act Z.gen ?_ g S
   rintro g _ ⟨x, b, hx, rfl⟩
   have e : (Z.toEquivariantModel2.act.hom g).app Unit ((Z.F x).step b) = (Z.F (x.move g.1)).step b :=
     Z.toEquivariantModel2.act_filtration_step g x b hx
-  refine Eq.trans ?_ (congrArg D.placeEmbedding.transferMap e).symm
+  refine Eq.trans ?_ (congrArg D.placeEmbedding.placeImage e).symm
   rw [D.step_eq_of_adapted x b hx, D.step_eq_of_adapted _ b (hx.move g.2)]
   exact D.R.upper_ray_equivariant finite_support_chain_closure (Z.model.nestedBound_at_prime hℓ).additionLawsExistIff (Z.adapted_delta_condition_of_realization hℓ D.R) D.act D.act_on_move g hx b
 end Local2

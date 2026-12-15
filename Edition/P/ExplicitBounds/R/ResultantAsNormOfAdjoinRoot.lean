@@ -34,13 +34,13 @@ private theorem left_mul_matrix_mk_eq_coeff {R : Type} [CommRing R] {G : R[X]} (
       (p * X ^ (j : ℕ) %ₘ G).coeff i := by
   rw [Algebra.leftMulMatrix_eq_repr_mul, repr_mk_mul_basis_eq_coeff]
 
-private theorem eval_resultant_eq_norm {K : Type} [Field K] {G : (hFLe3 K)[X]} (hG : G.Monic) (H : (hFLe3 K)[X])
+private theorem eval_resultant_eq_norm {K : Type} [Field K] {G : (BinaryPolynomial K)[X]} (hG : G.Monic) (H : (BinaryPolynomial K)[X])
     (x z : K) :
-    MvPolynomial.eval ![x, z] (upper_companion G H) = Algebra.norm K
+    MvPolynomial.eval ![x, z] (normInAdjoinRoot G H) = Algebra.norm K
       (AdjoinRoot.mk (G.map (MvPolynomial.eval ![x, z])) (H.map (MvPolynomial.eval ![x, z]))) := by
   have hg : (G.map (MvPolynomial.eval ![x, z])).Monic := hG.map _
   have hd : (G.map (MvPolynomial.eval ![x, z])).natDegree = G.natDegree := hG.natDegree_map _
-  rw [upper_companion, Algebra.norm_eq_matrix_det (AdjoinRoot.powerBasisAux' hG), RingHom.map_det,
+  rw [normInAdjoinRoot, Algebra.norm_eq_matrix_det (AdjoinRoot.powerBasisAux' hG), RingHom.map_det,
     Algebra.norm_eq_matrix_det ((AdjoinRoot.powerBasisAux' hg).reindex (finCongr hd))]
   congr 1
   ext i j
@@ -78,9 +78,9 @@ private theorem is_unit_mk_iff_no_common_root {K : Type} [Field K] [IsAlgClosed 
     rw [map_add, map_mul, AdjoinRoot.mk_self, mul_zero, zero_add, map_mul, mul_comm] at h1
     exact IsUnit.of_mul_eq_one _ h1
 
-theorem eval_resultant_eq_zero_iff {K : Type} [Field K] [IsAlgClosed K] {G : (hFLe3 K)[X]} (hG : G.Monic)
-    (H : (hFLe3 K)[X])
-    (x z : K) : MvPolynomial.eval ![x, z] (upper_companion G H) = 0 ↔ ∃ y, evalTernary G x y z = 0 ∧
+theorem eval_resultant_eq_zero_iff {K : Type} [Field K] [IsAlgClosed K] {G : (BinaryPolynomial K)[X]} (hG : G.Monic)
+    (H : (BinaryPolynomial K)[X])
+    (x z : K) : MvPolynomial.eval ![x, z] (normInAdjoinRoot G H) = 0 ↔ ∃ y, evalTernary G x y z = 0 ∧
         evalTernary H x y z = 0 := by
   have hg : (G.map (MvPolynomial.eval ![x, z])).Monic := hG.map _
   have := hg.free_adjoinRoot

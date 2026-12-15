@@ -9,7 +9,7 @@ public import Q.AdditionalResults.T.TruncatedWittChartRepresentation
 
 @[expose] public section
 
-namespace ArithmeticCore.hNPos4.Approximation3
+namespace ArithmeticCore.UniformSelection.Approximation3
 
 theorem coeff_eq_iff_truncate_eq {p : ℕ} [Fact p.Prime] {A : Type} [CommRing A] (m : ℕ) (x y : WittVector p A) :
     (∀ j ≤ m, x.coeff j = y.coeff j) ↔ WittVector.truncate (m + 1) x = WittVector.truncate (m + 1) y := by
@@ -57,4 +57,4 @@ theorem truncated_witt_normalization : ∀ (p : ℕ) [Fact p.Prime], TruncatedWi
   · rw [← map_mul, ← map_mul, hu, map_one, map_one]
   · rw [← pow_succ', Nat.sub_add_cancel (pow_pos hp m), ← map_pow, WittAuxiliary.truncate_pow_p_pow_eq_one hTeichMulConstCoeff]
 
-end ArithmeticCore.hNPos4.Approximation3
+end ArithmeticCore.UniformSelection.Approximation3

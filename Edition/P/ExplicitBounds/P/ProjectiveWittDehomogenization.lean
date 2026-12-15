@@ -155,16 +155,16 @@ theorem projective_eval_preserves_weight_bound (hn : 0 < n) {A : TruncWittPoly K
       exact WittAuxiliary.X_mem_weightFiltration (wittCoordWeight3 p) _
 
 theorem projective_eval_frobenius_lift (hn : 0 < n) (f : MvPolynomial (Option (Fin s)) K) :
-    ev K _ (wittVariablesWithOne p K s n) (transferMap p (fun _ : Option (Fin s) => n) K f) =
-      transferMap p (fun _ : Fin s => n) K (dehomogenizeNone K s f) := by
-  have h : (ev K _ (wittVariablesWithOne p K s n)).comp (transferMap p (fun _ : Option (Fin s) => n) K) =
-      (transferMap p (fun _ : Fin s => n) K).comp (dehomogenizeNone K s) := by
+    ev K _ (wittVariablesWithOne p K s n) (wittFrobeniusSubstitution p (fun _ : Option (Fin s) => n) K f) =
+      wittFrobeniusSubstitution p (fun _ : Fin s => n) K (dehomogenizeNone K s f) := by
+  have h : (ev K _ (wittVariablesWithOne p K s n)).comp (wittFrobeniusSubstitution p (fun _ : Option (Fin s) => n) K) =
+      (wittFrobeniusSubstitution p (fun _ : Fin s => n) K).comp (dehomogenizeNone K s) := by
     refine algHom_ext fun o => ?_
     have hWitness : (wittVariables p (fun _ : Option (Fin s) => n) K o).coeff 0 =
         X (PolynomialElimination.map_const_bot (fun _ => hn) o) :=
       PolynomialElimination.witt_variable_coeff_of_lt (p := p) (A := K) (PolynomialElimination.map_const_bot (fun _ => hn) o)
-    rw [AlgHom.comp_apply, AlgHom.comp_apply, transferMap, aeval_X, map_pow, hWitness, ev_X]
-    cases o <;> simp [PolynomialElimination.map_const_bot, wittVariablesWithOne, dehomogenizeNone, transferMap]
+    rw [AlgHom.comp_apply, AlgHom.comp_apply, wittFrobeniusSubstitution, aeval_X, map_pow, hWitness, ev_X]
+    cases o <;> simp [PolynomialElimination.map_const_bot, wittVariablesWithOne, dehomogenizeNone, wittFrobeniusSubstitution]
   exact DFunLike.congr_fun h f
 
 private theorem dehomogenize_eq_aeval_one (f : MvPolynomial (Option (Fin s)) K) :
@@ -366,7 +366,7 @@ theorem exists_bounded_affine_derivative_sum (jump_iterate_property : wittToolki
         Q ∈ weightAtMost p _ K 1 k →
         ∃ (m : ℕ) (J : Fin m → WittMultiIndex fun _ : Fin s => n) (A : Fin m → TruncWittPoly K n (Fin s))
           (h : MvPolynomial (Fin s) K), h ≠ 0 ∧ h.totalDegree ≤ e ∧
-          transferMap p _ K h = ∑ i, A i * D p K (J i) Q ∧
+          wittFrobeniusSubstitution p _ K h = ∑ i, A i * D p K (J i) Q ∧
           ∀ i, indexWeight p 1 (J i) ≤ (2 * (s + 1) * n : ℕ) ∧ A i ∈ weightAtMost p _ K 1 e := by
   obtain ⟨κ, hκ⟩ := exists_bounded_homogeneous_lift ((s + 1) * (n - 1)) (n * k)
   refine ⟨κ + 2 * (s + 1) * n, fun p _ hp K _ _ _ Q hQNeZero hQCondition => ?_⟩
@@ -405,7 +405,7 @@ theorem exists_bounded_affine_derivative_sum (jump_iterate_property : wittToolki
       mem_weightAtMost_iff.2 fun a ha => (mem_weightAtMost_iff.1 h2 a ha).trans ?_, by ring⟩
     have : 2 * ((s + 1) * (n - 1)) + κ ≤ κ + 2 * (s + 1) * n := by omega
     exact_mod_cast this
-  have hσ : transferMap p (fun _ : Fin s => n) K (dehomogenizeNone K s h) ∈ Submodule.span K G := by
+  have hσ : wittFrobeniusSubstitution p (fun _ : Fin s => n) K (dehomogenizeNone K s h) ∈ Submodule.span K G := by
     rw [← projective_eval_frobenius_lift hn]
     refine (Submodule.span_le
       (p := (Submodule.span K G).comap (ev K _ (wittVariablesWithOne p K s n)).toLinearMap)).2 ?_ hHomFamilyBound

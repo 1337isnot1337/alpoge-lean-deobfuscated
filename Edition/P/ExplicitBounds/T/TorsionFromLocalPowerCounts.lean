@@ -17,7 +17,7 @@ namespace ArithBounds.CountingFieldsBounds2.UniformCountConsequences
 open CountingFields2
 open _root_.NumberField Module
 
-def PowerClassCountingBound (C : ℕ → ℕ) : Prop :=
+def UniformValuationRestrictedPowerClassBound (C : ℕ → ℕ) : Prop :=
     ∀ g l : ℕ, 0 < l → l ≤ g → ∀ (K ι : Type) [Field K] [NumberField K]
   [Fintype ι] (m : ℕ) (z : ι → K), finrank ℚ K ≤ g → 0 < m →
       (∀ p : ℕ, p.Prime → (p : ℤ) ∣ discr K → p ∣ m) →
@@ -39,7 +39,7 @@ theorem scaled_rpow_le {g l m : ℕ} (hl : 0 < l) (hlg : l ≤ g) (hm : 0 < m) :
     linarith
   · exact one_div_le_one_div_of_le (by positivity) (by linarith)
 
-theorem local_power_count_of_unramified {C : ℕ → ℕ} (h : UnramifiedOutsideWith2 C) : PowerClassCountingBound
+theorem local_power_count_of_unramified {C : ℕ → ℕ} (h : FieldsUnramifiedOutsideBound C) : UniformValuationRestrictedPowerClassBound
     (scaledQuadraticConstant C) := by
   intro g l hl hlg K ι _ _ _ m z hd hm hD hz hdist
   classical
@@ -96,7 +96,7 @@ theorem local_power_count_of_unramified {C : ℕ → ℕ} (h : UnramifiedOutside
   push_cast
   ring
 
-theorem torsion_bound_of_local_power_count {C : ℕ → ℕ} (h : PowerClassCountingBound C) : ClassGroupTorsionWith2 C := by
+theorem torsion_bound_of_local_power_count {C : ℕ → ℕ} (h : UniformValuationRestrictedPowerClassBound C) : ClassGroupTorsionBound C := by
   intro g l hl hlg K _ _ hd
   classical
   have hbound := h g l hl hlg K {c : ClassGroup (𝓞 K) // c ^ l = 1} (discr K).natAbs

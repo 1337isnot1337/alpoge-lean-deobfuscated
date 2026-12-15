@@ -112,47 +112,47 @@ theorem place_prod_pow_mul_mul_le {k : ℕ} (T : Finset (FinitePlace K))
     (Finset.prod_le_prod₀ (fun v _ => hNonneg v) hQ) (Finset.prod_nonneg fun v _ => hNonneg v)
     (Finset.prod_nonneg fun w _ => pow_nonneg ((hw w).trans (hP w)) _)
 
-theorem log_product_bound_of_height_inequality {k d R₁ R₂ : ℕ} {relativeLogHeight2 auxHeight Θ Δ D scaleA scaleB ρ baseVal M c₂ scaleC betaBase : ℝ}
-    (hHeightPos5 : 0 < relativeLogHeight2) (hBetaPos4 : 0 < betaBase) (hDeltaPos6 : 0 < scaleA) (hLamPos5 : 0 < scaleB) (hRhoNonneg4 : 0 ≤ ρ)
+theorem log_product_bound_of_height_inequality {k d R₁ R₂ : ℕ} {relativeMultiplicativeHeight auxHeight Θ Δ D scaleA scaleB ρ baseVal M c₂ scaleC betaBase : ℝ}
+    (hHeightPos5 : 0 < relativeMultiplicativeHeight) (hBetaPos4 : 0 < betaBase) (hDeltaPos6 : 0 < scaleA) (hLamPos5 : 0 < scaleB) (hRhoNonneg4 : 0 ≤ ρ)
     (hBaseNonneg : 0 ≤ baseVal) (hMPos8 : 0 < M) (hc₂ : 0 < c₂) (hDenPos5 : 0 < scaleC) (hThetaNonneg5 : 0 ≤ Θ) (hD0 : 0 ≤ D)
-    (hrel : relativeLogHeight2 ≤ auxHeight) (hΘ : auxHeight ≤ Θ * (c₂ ^ d * relativeLogHeight2) ^ R₁) (hΔ : 1 ≤ Δ)
+    (hrel : relativeMultiplicativeHeight ≤ auxHeight) (hΘ : auxHeight ≤ Θ * (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁) (hΔ : 1 ≤ Δ)
     (hD : 1 ≤ D * (scaleC ^ d) ^ R₂) (hProdLe7 : D ^ k * Δ * Θ ≤ scaleA ^ d * scaleB ^ d * ρ ^ d * baseVal ^ k)
     (hM : baseVal ≤ M) (hρ : ρ * betaBase ≤ 1) :
-    Real.log relativeLogHeight2 + d * Real.log betaBase ≤ d * Real.log scaleA + d * Real.log scaleB + k * Real.log M +
-      R₁ * (d * Real.log c₂ + Real.log relativeLogHeight2) + k * (R₂ * (d * Real.log scaleC)) := by
-  have hq₁ : 0 < (c₂ ^ d * relativeLogHeight2) ^ R₁ := by positivity
+    Real.log relativeMultiplicativeHeight + d * Real.log betaBase ≤ d * Real.log scaleA + d * Real.log scaleB + k * Real.log M +
+      R₁ * (d * Real.log c₂ + Real.log relativeMultiplicativeHeight) + k * (R₂ * (d * Real.log scaleC)) := by
+  have hq₁ : 0 < (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁ := by positivity
   have hq₂ : 0 < (scaleC ^ d) ^ R₂ := by positivity
-  have h1 : relativeLogHeight2 ≤ (D ^ k * Δ * Θ) * (c₂ ^ d * relativeLogHeight2) ^ R₁ * ((scaleC ^ d) ^ R₂) ^ k := by
+  have h1 : relativeMultiplicativeHeight ≤ (D ^ k * Δ * Θ) * (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁ * ((scaleC ^ d) ^ R₂) ^ k := by
     have hOneLe : (1 : ℝ) ≤ Δ * (D * (scaleC ^ d) ^ R₂) ^ k :=
       one_le_mul_of_one_le_of_one_le hΔ (one_le_pow₀ hD)
-    calc relativeLogHeight2 ≤ Θ * (c₂ ^ d * relativeLogHeight2) ^ R₁ := hrel.trans hΘ
-      _ ≤ Θ * (c₂ ^ d * relativeLogHeight2) ^ R₁ * (Δ * (D * (scaleC ^ d) ^ R₂) ^ k) :=
+    calc relativeMultiplicativeHeight ≤ Θ * (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁ := hrel.trans hΘ
+      _ ≤ Θ * (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁ * (Δ * (D * (scaleC ^ d) ^ R₂) ^ k) :=
         le_mul_of_one_le_right (mul_nonneg hThetaNonneg5 hq₁.le) hOneLe
       _ = _ := by ring
-  have h2 : relativeLogHeight2 ≤ (scaleA ^ d * scaleB ^ d * ρ ^ d * M ^ k) * (c₂ ^ d * relativeLogHeight2) ^ R₁ *
+  have h2 : relativeMultiplicativeHeight ≤ (scaleA ^ d * scaleB ^ d * ρ ^ d * M ^ k) * (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁ *
       ((scaleC ^ d) ^ R₂) ^ k := by
     refine h1.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
       (hProdLe7.trans ?_) hq₁.le) (by positivity))
     exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hBaseNonneg hM k) (by positivity)
-  have h3 : relativeLogHeight2 * betaBase ^ d ≤
-      scaleA ^ d * scaleB ^ d * M ^ k * (c₂ ^ d * relativeLogHeight2) ^ R₁ * ((scaleC ^ d) ^ R₂) ^ k := by
-    calc relativeLogHeight2 * betaBase ^ d ≤ (scaleA ^ d * scaleB ^ d * ρ ^ d * M ^ k) * (c₂ ^ d * relativeLogHeight2) ^ R₁ *
+  have h3 : relativeMultiplicativeHeight * betaBase ^ d ≤
+      scaleA ^ d * scaleB ^ d * M ^ k * (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁ * ((scaleC ^ d) ^ R₂) ^ k := by
+    calc relativeMultiplicativeHeight * betaBase ^ d ≤ (scaleA ^ d * scaleB ^ d * ρ ^ d * M ^ k) * (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁ *
           ((scaleC ^ d) ^ R₂) ^ k * betaBase ^ d := mul_le_mul_of_nonneg_right h2 (by positivity)
-      _ = (scaleA ^ d * scaleB ^ d * M ^ k * (c₂ ^ d * relativeLogHeight2) ^ R₁ * ((scaleC ^ d) ^ R₂) ^ k) *
+      _ = (scaleA ^ d * scaleB ^ d * M ^ k * (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁ * ((scaleC ^ d) ^ R₂) ^ k) *
           (ρ * betaBase) ^ d := by ring
-      _ ≤ (scaleA ^ d * scaleB ^ d * M ^ k * (c₂ ^ d * relativeLogHeight2) ^ R₁ * ((scaleC ^ d) ^ R₂) ^ k) * 1 :=
+      _ ≤ (scaleA ^ d * scaleB ^ d * M ^ k * (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁ * ((scaleC ^ d) ^ R₂) ^ k) * 1 :=
           mul_le_mul_of_nonneg_left (pow_le_one₀ (mul_nonneg hRhoNonneg4 hBetaPos4.le) hρ) (by positivity)
       _ = _ := mul_one _
   have h4 := Real.log_le_log (by positivity) h3
-  rw [Real.log_mul (by positivity : relativeLogHeight2 ≠ 0) (by positivity : betaBase ^ d ≠ 0),
-    Real.log_mul (by positivity : scaleA ^ d * scaleB ^ d * M ^ k * (c₂ ^ d * relativeLogHeight2) ^ R₁ ≠ 0)
+  rw [Real.log_mul (by positivity : relativeMultiplicativeHeight ≠ 0) (by positivity : betaBase ^ d ≠ 0),
+    Real.log_mul (by positivity : scaleA ^ d * scaleB ^ d * M ^ k * (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁ ≠ 0)
       (by positivity : ((scaleC ^ d) ^ R₂) ^ k ≠ 0),
     Real.log_mul (by positivity : scaleA ^ d * scaleB ^ d * M ^ k ≠ 0)
-      (by positivity : (c₂ ^ d * relativeLogHeight2) ^ R₁ ≠ 0),
+      (by positivity : (c₂ ^ d * relativeMultiplicativeHeight) ^ R₁ ≠ 0),
     Real.log_mul (by positivity : scaleA ^ d * scaleB ^ d ≠ 0) (by positivity : M ^ k ≠ 0),
     Real.log_mul (by positivity : scaleA ^ d ≠ 0) (by positivity : scaleB ^ d ≠ 0)] at h4
   simp only [Real.log_pow] at h4
-  rw [Real.log_mul (by positivity : c₂ ^ d ≠ 0) (by positivity : relativeLogHeight2 ≠ 0), Real.log_pow] at h4
+  rw [Real.log_mul (by positivity : c₂ ^ d ≠ 0) (by positivity : relativeMultiplicativeHeight ≠ 0), Real.log_pow] at h4
   linarith
 
 theorem log_combinatorial_factors_le {n k R : ℕ} (hk : k ≤ n) (hR : 1 ≤ R) {h₁ : ℝ} (hh₁ : 0 ≤ h₁) :

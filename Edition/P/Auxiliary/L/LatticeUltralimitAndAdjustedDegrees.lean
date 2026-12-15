@@ -72,7 +72,7 @@ def joinDefect (T T' : S.SubmoduleSequence) : ℝ :=
 
 def weightedShiftedRelation (m : ℕ) (φ : ℝ) (U U' : S.A.M.Sub Unit) : ℝ :=
   ∑ ℓ ∈ supportFunction m, Real.log ℓ *
-    ((S.A.pl ℓ).T.rel (S.A.transferMap ℓ U) ((S.A.pl ℓ).T.joinShiftedUnit (φ * m.factorization ℓ) (S.A.transferMap ℓ U'))).toReal
+    ((S.A.pl ℓ).T.rel (S.A.placeImage ℓ U) ((S.A.pl ℓ).T.joinShiftedUnit (φ * m.factorization ℓ) (S.A.placeImage ℓ U'))).toReal
 
 def residueCount (u : ℕ → ℕ) (g : ℝ) (T T' : S.SubmoduleSequence) : ℝ :=
   exists_ultrafilter_limit R.U fun i => S.weightedShiftedRelation (u i) (g * S.lam i) (T i) (T' i) / (S.lam i * R.J i)

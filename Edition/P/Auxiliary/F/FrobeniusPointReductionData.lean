@@ -30,6 +30,6 @@ structure FrobeniusPointReduction (A : EquivariantModel ℚ) {T : Closed2} (b : 
   red_shift_bounds : ∀ {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ) (S : A.M.Sub ι),
     (red S).map (intMatrixCast _ t) ≤ red (S.map (intMatrixCast ℚ t)) ∧
     res.M.rel (red (S.map (intMatrixCast ℚ t))) ((red S).map (intMatrixCast _ t)) ≤
-      T.rel (b.transferMap (S.map (intMatrixCast ℚ t))) ((b.transferMap S).map t)
+      T.rel (b.placeImage (S.map (intMatrixCast ℚ t))) ((b.placeImage S).map t)
 
 end AuxiliaryTheory

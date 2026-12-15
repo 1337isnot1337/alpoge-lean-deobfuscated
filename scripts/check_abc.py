@@ -33,7 +33,8 @@ run_cmd do
       ``UniformTransfer.extended_size_bounds, ``UniformTransfer.uniform_transfer,
       ``UniformTransfer.uniform_prime_selection,
       ``Membership.factors, ``Membership.first_stage, ``Membership.second_stage,
-      ``Membership.radical_bound_from_certificate, ``abc_and_logGap_of_elimination_and_selection] do
+      ``Membership.radical_bound_from_certificate, ``abc_and_logGap_of_elimination_and_selection,
+      ``abc_and_logGap_of_first_stage] do
     let axioms ← Lean.collectAxioms decl
     let unexpected := axioms.filter fun ax => !allowed.contains ax
     unless unexpected.isEmpty do
@@ -80,6 +81,22 @@ example : w439130.w564828.w898583 := Membership.factors
 example : w439130.w564828.w996287 := Membership.first_stage
 example : w439130.w564828.w747859 := Membership.second_stage
 example : w439130.w564828.w466079 := Membership.radical_bound_from_certificate
+-- Compare each membership predicate and reduction with the original directly.
+example : @w439130.w564828.w392405 = @Membership.embedTwoVariables := rfl
+example : w439130.w564828.w909268 = Membership.WeightTransferSpec := rfl
+example : w439130.w564828.w596553 = Membership.FactorSubstitution := rfl
+example : w439130.w564828.w141026 = Membership.SubstitutionWeightBounds := rfl
+example : w439130.w564828.w898583 = Membership.FactorMembership := rfl
+example : w439130.w564828.w996287 = Membership.FirstStageMembership := rfl
+example : w439130.w564828.w650546 = Membership.FactorMembershipReduction := rfl
+example : w439130.w564828.w167634 = Membership.FirstStageImplication := rfl
+example : w439130.w564828.w257367 = Membership.SecondStageReduction := rfl
+example : w439130.w564828.w909268 := Membership.weight_transfer
+example : w439130.w564828.w596553 := Membership.coordinate_substitution
+example : w439130.w564828.w141026 := Membership.substitution_weights
+example : w439130.w564828.w650546 := Membership.factor_membership
+example : w439130.w564828.w167634 := Membership.first_stage_membership
+example : w439130.w564828.w257367 := Membership.second_stage_membership
 """
 
 COMPARE_ABC = """
@@ -115,6 +132,12 @@ example (eliminate : w439130.w846084.w711835)
     (uniform : UniformFiniteBound w439130.v285448 (heightEnvelope explicitGrowth)) :
     AbcInequalityRationals.Statement ∧ LogGap 12 78 :=
   abc_and_logGap_of_elimination_and_selection eliminate uniform
+
+set_option smartUnfolding false in
+example (eliminate : w439130.w846084.w711835) (first : w439130.w564828.w996287)
+    (uniform : UniformFiniteBound w439130.v285448 (heightEnvelope explicitGrowth)) :
+    AbcInequalityRationals.Statement ∧ LogGap 12 78 :=
+  abc_and_logGap_of_first_stage eliminate first uniform
 """
 
 

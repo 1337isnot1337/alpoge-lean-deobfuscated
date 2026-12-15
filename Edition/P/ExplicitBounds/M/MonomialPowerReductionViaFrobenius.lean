@@ -57,18 +57,18 @@ private theorem embed_mem_weightAtMost {p : ℕ} [Fact p.Prime] {n : ℕ} {γ : 
 
 private theorem frobenius_lift_X2 {ι : Type} {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {dep : ι → ℕ}
     (l : ι)
-    (hl : 0 < dep l) : transferMap p dep K (X l) = X (⟨(l, 0), hl⟩ : CoordIndex dep) ^ p ^ (dep l - 1) := by
-  rw [transferMap, aeval_X]
+    (hl : 0 < dep l) : wittFrobeniusSubstitution p dep K (X l) = X (⟨(l, 0), hl⟩ : CoordIndex dep) ^ p ^ (dep l - 1) := by
+  rw [wittFrobeniusSubstitution, aeval_X]
   exact congrArg (· ^ p ^ (dep l - 1))
       (PolynomialElimination.witt_variable_coeff_of_lt (p := p) (A := K) (⟨(l, 0), hl⟩ : CoordIndex dep))
 
 private theorem embed_frobeniusLift {p : ℕ} [Fact p.Prime] {n : ℕ} (hn : 1 ≤ n)
     (g : MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)) :
-    embedTwoIntoThree p n (transferMap p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) g) =
-      transferMap p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (rename Fin.castSucc g) := by
+    embedTwoIntoThree p n (wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) g) =
+      wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (rename Fin.castSucc g) := by
   have hnPos5 : 0 < n := hn
-  have h : (embedTwoIntoThree p n).comp (transferMap p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)) =
-      (transferMap p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p)).comp (rename Fin.castSucc) := by
+  have h : (embedTwoIntoThree p n).comp (wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)) =
+      (wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p)).comp (rename Fin.castSucc) := by
     refine algHom_ext fun i => ?_
     rw [AlgHom.comp_apply, AlgHom.comp_apply, rename_X, frobenius_lift_X2 i hnPos5, frobenius_lift_X2
         (Fin.castSucc i) hnPos5]
@@ -84,10 +84,10 @@ private theorem index_weight_single {ι : Type} {p : ℕ} {dep : ι → ℕ} (ω
 
 private theorem frobeniusLift_X_mem_exactWeight {p : ℕ} [Fact p.Prime] {n : ℕ} (hn : 1 ≤ n) (ω : Fin 3 → ℝ)
     (l : Fin 3) :
-    transferMap p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X l) ∈ exactWeight p (fun _ : Fin 3 => n)
+    wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X l) ∈ exactWeight p (fun _ : Fin 3 => n)
             (PrimeCoordinates.PrimeFieldClosure p) ω (ω l) := by
   have hnPos5 : 0 < n := hn
-  have hb : transferMap p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X l) =
+  have hb : wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X l) =
       monomial (Finsupp.single (⟨(l, 0), hnPos5⟩ : CoordIndex (fun _ : Fin 3 => n)) (p ^ (n - 1))) 1 := by
     rw [frobenius_lift_X2 l hnPos5]
     exact X_pow_eq_monomial
@@ -106,7 +106,7 @@ private theorem frobeniusLift_X_mem_exactWeight {p : ℕ} [Fact p.Prime] {n : �
 
 private theorem frobeniusLift_mem_weightAtMost4 {p : ℕ} [Fact p.Prime] {n : ℕ}
     (hn : 1 ≤ n) {g : MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)}
-    {m : ℕ} (hg : g.totalDegree ≤ m) : transferMap p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) g ∈ weightAtMost p (constDepth n)
+    {m : ℕ} (hg : g.totalDegree ≤ m) : wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) g ∈ weightAtMost p (constDepth n)
         (PrimeCoordinates.PrimeFieldClosure p) 1 m := by
   rw [← sum_homogeneousComponent g, map_sum]
   refine Submodule.sum_mem _ fun i hi => mem_weight_at_most_of_exact_weight_of_le2
@@ -141,46 +141,46 @@ theorem frobenius_monomial_power_reduction (hB : monomialCombinationStatement) {
     {τ : Fin 3 → ℝ} (hn : 1 ≤ n) (hfNeZero2 : f ≠ 0) (hf : f.IsHomogeneous δ) (hδ : δ + K ≤ H)
         (hk : 5 * H + e ≤ k)
     (hQ : Q ∈ exactWeight p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 e)
-        (hFrobeniusMem2 : transferMap p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) f ∈ derivativeIdeal p c Q)
+        (hFrobeniusMem2 : wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) f ∈ derivativeIdeal p c Q)
     (h0 : ∀ I : WittMultiIndex (constDepth n), indexWeight p 1 I ≤ c →
       ∃ P ∈ null p (PrimeCoordinates.PrimeFieldClosure p) n k (graphWittFamily p n F) τ (rothVanishingThresholds γ₀ (lam * (4 * H * (1 + s))))
-          (fun j f => transferMap p _ _ (MvPolynomial.map (Int.castRingHom _) (rothCoordinateMonomials j f)) ^ rothMonomialExponents K
+          (fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (rothCoordinateMonomials j f)) ^ rothMonomialExponents K
           (3 * H) j f) 1,
         embedTwoIntoThree p n
-            (transferMap p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ K * D p (PrimeCoordinates.PrimeFieldClosure p) I Q) - P ∈
+            (wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ K * D p (PrimeCoordinates.PrimeFieldClosure p) I Q) - P ∈
           relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n (K + e) (graphWittFamily p n F) * weightAtMost p (fun _ : Fin 3 => n)
               (PrimeCoordinates.PrimeFieldClosure p) 1 (K + e))
     (hTauZeroLe2 : τ 0 ≤ (1 + s) * lam) (hτ1 : τ 1 ≤ (1 + s) * lam) :
-    transferMap p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X 0 * X 1) ^ (2 * H) ∈
+    wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X 0 * X 1) ^ (2 * H) ∈
       null p (PrimeCoordinates.PrimeFieldClosure p) n k (graphWittFamily p n F) τ (rothVanishingThresholds γ₀ (lam * (4 * H * (1 + s))))
-          (fun j f => transferMap p _ _ (MvPolynomial.map (Int.castRingHom _) (rothCoordinateMonomials j f)) ^ rothMonomialExponents K
+          (fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (rothCoordinateMonomials j f)) ^ rothMonomialExponents K
           (3 * H) j f) 2 := by
   have hBoundLeK : (5 * H + e : ℝ) ≤ k := by exact_mod_cast hk
   have hH : (0 : ℝ) ≤ H := Nat.cast_nonneg H
   have he : (0 : ℝ) ≤ e := Nat.cast_nonneg e
-  have hFrobPowMem : ∀ ω : Fin 3 → ℝ, transferMap p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X 0 * X 1) ^ (2 * H) ∈
+  have hFrobPowMem : ∀ ω : Fin 3 → ℝ, wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X 0 * X 1) ^ (2 * H) ∈
       exactWeight p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) ω (((2 * H : ℕ) : ℝ) * (ω 0 + ω 1)) := fun ω => by
     rw [map_mul]
     exact weightedHomog_pow_mem (weightedHomog_mul_mem (frobeniusLift_X_mem_exactWeight hn ω 0) (frobeniusLift_X_mem_exactWeight hn ω 1)) _
   have core : ∀ a : MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p), a.totalDegree ≤ 4 * H →
-      embedTwoIntoThree p n (transferMap p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (a * (X 1 ^ (H - δ) * f))) ∈
+      embedTwoIntoThree p n (wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (a * (X 1 ^ (H - δ) * f))) ∈
         (relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k (graphWittFamily p n F) ⊔
           null p (PrimeCoordinates.PrimeFieldClosure p) n k (graphWittFamily p n F) τ (rothVanishingThresholds γ₀ (lam * (4 * H * (1 + s))))
-              (fun j f => transferMap p _ _ (MvPolynomial.map (Int.castRingHom _) (rothCoordinateMonomials j f)) ^ rothMonomialExponents
+              (fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (rothCoordinateMonomials j f)) ^ rothMonomialExponents
               K (3 * H) j f) 1) *
           weightAtMost p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k := by
     intro a ha
-    have hfe : transferMap p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) f ∈ exactWeight p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 δ :=
+    have hfe : wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) f ∈ exactWeight p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) 1 δ :=
       homogeneous_lift_exactWeight (fun _ => hn) hf
     have hMain := mem_span_derivative_products hQ hfe hFrobeniusMem2
-    set c₀ := transferMap p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1 ^ (H - δ) * a) with hc₀
-    have heq : transferMap p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (a * (X 1 ^ (H - δ) * f)) = c₀ * transferMap p (constDepth n)
+    set c₀ := wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1 ^ (H - δ) * a) with hc₀
+    have heq : wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (a * (X 1 ^ (H - δ) * f)) = c₀ * wittFrobeniusSubstitution p (constDepth n)
         (PrimeCoordinates.PrimeFieldClosure p) f := by
       rw [hc₀, ← map_mul]
       congr 1
       ring
     rw [heq]
-    generalize transferMap p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) f = B at hMain ⊢
+    generalize wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) f = B at hMain ⊢
     induction hMain using Submodule.span_induction with
     | zero => rw [mul_zero c₀, map_zero (embedTwoIntoThree p n)]; exact Submodule.zero_mem _
     | add x y _ _ hx hy
@@ -191,7 +191,7 @@ theorem frobenius_monomial_power_reduction (hB : monomialCombinationStatement) {
     | mem x hx =>
       obtain ⟨I, hI, A, hA, rfl⟩ := hx
       obtain ⟨P, hP, hR⟩ := h0 I hI
-      set C := embedTwoIntoThree p n (transferMap p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1 ^ (H - δ - K) * a) * A)
+      set C := embedTwoIntoThree p n (wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1 ^ (H - δ - K) * a) * A)
           with hC
       have hPowSplit : (X 1 : MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)) ^ (H - δ) = X 1 ^ K * X 1 ^
           (H - δ - K) := by
@@ -199,7 +199,7 @@ theorem frobenius_monomial_power_reduction (hB : monomialCombinationStatement) {
         congr 1
         omega
       have hsplit : embedTwoIntoThree p n (c₀ * (D p (PrimeCoordinates.PrimeFieldClosure p) I Q * A)) =
-          embedTwoIntoThree p n (transferMap p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ K * D p (PrimeCoordinates.PrimeFieldClosure p) I Q)
+          embedTwoIntoThree p n (wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ K * D p (PrimeCoordinates.PrimeFieldClosure p) I Q)
               * C := by
         rw [hC, ← map_mul (embedTwoIntoThree p n), hc₀, hPowSplit]
         refine congrArg (embedTwoIntoThree p n) ?_
@@ -213,7 +213,7 @@ theorem frobenius_monomial_power_reduction (hB : monomialCombinationStatement) {
           exact Nat.cast_le.2 (by omega)
       rw [hsplit, ← sub_add_cancel
           (embedTwoIntoThree p n
-          (transferMap p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ K * D p (PrimeCoordinates.PrimeFieldClosure p) I Q)) P,
+          (wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X 1) ^ K * D p (PrimeCoordinates.PrimeFieldClosure p) I Q)) P,
         add_mul _ P C]
       refine Submodule.add_mem _ ?_ ?_
       · have h1 := mul_mem_relation_weight hR hCMem
@@ -233,29 +233,29 @@ theorem frobenius_monomial_power_reduction (hB : monomialCombinationStatement) {
       (by omega)
   have place : ∀ (w : Fin 2) (a b : MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)), a.totalDegree ≤ 4 * H →
       b.totalDegree ≤ 4 * H → (X 0 * X 1) ^ (2 * H) = a * (X 1 ^ (H - δ) * f) + b * X w ^ (3 * H) →
-      transferMap p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X 0 * X 1) ^ (2 * H) ∈
+      wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X 0 * X 1) ^ (2 * H) ∈
         (Submodule.span
             (PrimeCoordinates.PrimeFieldClosure p)
-            {transferMap p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X (Fin.castSucc w)) ^ (3 * H)} ⊔
+            {wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X (Fin.castSucc w)) ^ (3 * H)} ⊔
           relationSpace p (PrimeCoordinates.PrimeFieldClosure p) n k (graphWittFamily p n F) ⊔
           null p (PrimeCoordinates.PrimeFieldClosure p) n k (graphWittFamily p n F) τ (rothVanishingThresholds γ₀ (lam * (4 * H * (1 + s))))
-              (fun j f => transferMap p _ _ (MvPolynomial.map (Int.castRingHom _) (rothCoordinateMonomials j f)) ^ rothMonomialExponents
+              (fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (rothCoordinateMonomials j f)) ^ rothMonomialExponents
               K (3 * H) j f) 1) *
           weightAtMost p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k := by
     intro w a b ha hb hw
-    have hE : transferMap p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X 0 * X 1) ^ (2 * H) =
-        embedTwoIntoThree p n (transferMap p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (a * (X 1 ^ (H - δ) * f))) +
-          transferMap p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X (Fin.castSucc w)) ^ (3 * H) *
-            embedTwoIntoThree p n (transferMap p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) b) := by
-      have e1 : transferMap p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X 0 * X 1) ^ (2 * H) =
-          embedTwoIntoThree p n (transferMap p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) ((X 0 * X 1) ^ (2 * H))) := by
+    have hE : wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X 0 * X 1) ^ (2 * H) =
+        embedTwoIntoThree p n (wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (a * (X 1 ^ (H - δ) * f))) +
+          wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X (Fin.castSucc w)) ^ (3 * H) *
+            embedTwoIntoThree p n (wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) b) := by
+      have e1 : wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X 0 * X 1) ^ (2 * H) =
+          embedTwoIntoThree p n (wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) ((X 0 * X 1) ^ (2 * H))) := by
         rw [embed_frobeniusLift hn]
         simp
-      have e2 : embedTwoIntoThree p n (transferMap p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X w ^ (3 * H))) =
-          transferMap p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X (Fin.castSucc w)) ^ (3 * H) := by
+      have e2 : embedTwoIntoThree p n (wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p) (X w ^ (3 * H))) =
+          wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X (Fin.castSucc w)) ^ (3 * H) := by
         rw [embed_frobeniusLift hn]
         simp
-      rw [e1, hw, map_add, map_add, map_mul (transferMap p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)) b, map_mul
+      rw [e1, hw, map_add, map_add, map_mul (wittFrobeniusSubstitution p (constDepth n) (PrimeCoordinates.PrimeFieldClosure p)) b, map_mul
           (embedTwoIntoThree p n), e2]
       ring
     rw [hE]
@@ -277,22 +277,22 @@ theorem frobenius_monomial_power_reduction (hB : monomialCombinationStatement) {
     nlinarith [mul_le_mul_of_nonneg_left (add_le_add hTauZeroLe2 hτ1) (by positivity : (0 : ℝ) ≤ 2 * H)]
   · refine (Submodule.mem_iInf _).2 (Fin.forall_fin_two.2 ⟨?_, ?_⟩)
     · have h := place 0 a' b' ha' hb' hab'
-      have hU : transferMap p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p)
+      have hU : wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p)
           (MvPolynomial.map (Int.castRingHom _) (rothCoordinateMonomials 1 0)) ^
-          rothMonomialExponents K (3 * H) 1 0 = transferMap p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X (Fin.castSucc 0)) ^
+          rothMonomialExponents K (3 * H) 1 0 = wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X (Fin.castSucc 0)) ^
               (3 * H) := by
-        show transferMap p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p)
+        show wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p)
             (MvPolynomial.map (Int.castRingHom _) (X 0)) ^ (3 * H) = _
         rw [map_X]
         rfl
       rw [← hU] at h
       exact h
     · have h := place 1 a b ha hb hab
-      have hU : transferMap p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p)
+      have hU : wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p)
           (MvPolynomial.map (Int.castRingHom _) (rothCoordinateMonomials 1 1)) ^
-          rothMonomialExponents K (3 * H) 1 1 = transferMap p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X (Fin.castSucc 1)) ^
+          rothMonomialExponents K (3 * H) 1 1 = wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p) (X (Fin.castSucc 1)) ^
               (3 * H) := by
-        show transferMap p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p)
+        show wittFrobeniusSubstitution p (fun _ : Fin 3 => n) (PrimeCoordinates.PrimeFieldClosure p)
             (MvPolynomial.map (Int.castRingHom _) (X 1)) ^ (3 * H) = _
         rw [map_X]
         rfl

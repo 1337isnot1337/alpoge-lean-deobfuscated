@@ -89,7 +89,7 @@ theorem b_eq_integral_localHeight {y : A.M.F} (hy : (range y.step).Finite) {n : 
 
 theorem localTau_add_eq_rel_lift_sup [DecidableEq ι] (S S' : A.M.Sub ι) :
     A.localMapDefect ℓ (Matrix.fromCols (1 : Matrix ι ι ℤ) 1) (blockSum2 S S') =
-      (A.pl ℓ).T.rel (A.transferMap ℓ (S ⊔ S')) (A.transferMap ℓ S ⊔ A.transferMap ℓ S') := by
+      (A.pl ℓ).T.rel (A.placeImage ℓ (S ⊔ S')) (A.placeImage ℓ S ⊔ A.placeImage ℓ S') := by
   have cast : intMatrixCast ℚ (Matrix.fromCols (1 : Matrix ι ι ℤ) (1 : Matrix ι ι ℤ)) = Matrix.fromCols 1 1 := by
     ext i (j | j) <;> simp [Matrix.one_apply]
   simp only [localMapDefect, blockSum2, cast, A.blockSum3, SubmoduleModel.Sub.map_blockSum_fromCols, SubmoduleModel.Sub.map_one2]
@@ -100,11 +100,11 @@ theorem localHeight_sup_inf_lower (d : DegreeTheory A) {S S' : A.M.Sub ι} (hS :
   have fin := extendedLocalDefect_ne_top ℓ (d.summable (Matrix.fromCols (1 : Matrix ι ι ℤ) 1) _ (generated_direct_sum hS hS'))
   rw [localTau_add_eq_rel_lift_sup] at fin
   simp only [localHeight, lift_inf2]
-  exact Closed2.heightAt_submodular (A.pure2 ℓ S).1 (A.pure2 ℓ S').1 (A.pure2 ℓ _).1 ((A.transferMap ℓ).mono.le_map_sup S S') fin n.pt.2
+  exact Closed2.heightAt_submodular (A.pure2 ℓ S).1 (A.pure2 ℓ S').1 (A.pure2 ℓ _).1 ((A.placeImage ℓ).mono.le_map_sup S S') fin n.pt.2
 
 theorem rel_red_sup_le_rel_lift_sup (P : Nat.Primes) {J : Type} (s : Finset J) (S : J → A.M.Sub Unit) :
     (A.res P).M.rel (A.red P (s.sup S)) (s.sup fun j => A.red P (S j)) ≤
-      (A.pl P).T.rel (A.transferMap P (s.sup S)) (s.sup fun j => A.transferMap P (S j)) := by
+      (A.pl P).T.rel (A.placeImage P (s.sup S)) (s.sup fun j => A.placeImage P (S j)) := by
   have h := (A.red_shift_bounds P (fun (_ : Unit) (_ : Unit × s) => (1 : ℤ)) (SubmoduleModel.Sub.stack fun j : s => S j)).2
   have cast : ∀ (R : Type) [CommRing R],
       intMatrixCast R (fun (_ : Unit) (_ : Unit × s) => (1 : ℤ)) = fun _ _ => 1 := fun R _ => by
@@ -112,7 +112,7 @@ theorem rel_red_sup_le_rel_lift_sup (P : Nat.Primes) {J : Type} (s : Finset J) (
     exact Int.cast_one
   rw [red_stack, lift_stack, cast, cast, SubmoduleModel.Sub.map_stack_ones_eq_sup, SubmoduleModel.Sub.map_stack_ones_eq_sup, SubmoduleModel.Sub.map_stack_ones_eq_sup] at h
   simpa only [Finset.univ_eq_attach, Finset.sup_attach s S, Finset.sup_attach s fun j => A.red P (S j),
-    Finset.sup_attach s fun j => A.transferMap P (S j)] using h
+    Finset.sup_attach s fun j => A.placeImage P (S j)] using h
 
 theorem gridBounded_reduceFiltration (P : Nat.Primes) {y : A.M.F} {δ R : ℝ} (hy : GridBounded y δ R) : GridBounded (A.restrictValue P y) δ R :=
   hy.map2 _ _ _
@@ -127,9 +127,9 @@ include d
 theorem rel_reduce_box_step_le (hδ : 0 < δ) (compatibility_of_successive_data : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R)
     (P : Nat.Primes) (i : ℤ) :
     ValuedLattice.rel ((A.restrictValue P (y ⊞₂ z)).step (i * δ)) ((A.restrictValue P y ⊞₂ A.restrictValue P z).step (i * δ)) ≤
-      ((A.pl P).T.rel (A.transferMap P ((y ⊞₂ z).step (i * δ)))
+      ((A.pl P).T.rel (A.placeImage P ((y ⊞₂ z).step (i * δ)))
         ((Finset.Icc (-(⌊R / δ⌋₊ : ℤ)) ⌊R / δ⌋₊).sup fun j =>
-          A.transferMap P (y.step (j * δ) ⊓ z.step ((i - j : ℤ) * δ)))).toReal := by
+          A.placeImage P (y.step (j * δ) ⊓ z.step ((i - j : ℤ) * δ)))).toReal := by
   have fin := d.grid_convolution_rel_ne_top hδ compatibility_of_successive_data hFixedPair hy hz P i
   rw [step_reduce, (gridBounded_reduceFiltration P hy).box_step_eq_iSup_int hδ (gridBounded_reduceFiltration P hz)]
   rw [hy.box_step_eq_iSup_int hδ hz] at fin ⊢

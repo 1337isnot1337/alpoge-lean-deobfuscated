@@ -11,7 +11,7 @@ public import P.Arithmetic.W.WittHenselLifting
 
 open Polynomial
 
-namespace ArithmeticCore.hNPos4.ExplicitInequalities2.Loc
+namespace ArithmeticCore.UniformSelection.ExplicitInequalities2.Loc
 
 section SectionJ
 
@@ -443,4 +443,4 @@ theorem universal_witt_root_coordinates : HenselLiftCoeffFormula := by
     have : CharP S p := charP_of_injective_algebraMap (algebraMap (ZMod p) S).injective p
     exact root_coeff_eq_aeval_extend_base g a u Θ hg hr hu ha hWitness j hj
 
-end ArithmeticCore.hNPos4.ExplicitInequalities2.Loc
+end ArithmeticCore.UniformSelection.ExplicitInequalities2.Loc

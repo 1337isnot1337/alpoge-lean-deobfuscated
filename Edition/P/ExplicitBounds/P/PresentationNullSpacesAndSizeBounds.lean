@@ -21,7 +21,7 @@ def presentationNull (p : ℕ) [Fact p.Prime] (N q d : ℕ) {R : Type} [CommRing
     (fun x => eval₂ ((WittVector.map C).comp (σ x.2))
       (fun l => wittVariables p (fun _ : PresentationVariable N q d × Fin d => m) (PrimeCoordinates.PrimeFieldClosure p) (l, x.2)) (ρ x.1))
     (fun x => τ x.1) γ
-    (fun j _ => (∏ i, transferMap p _ _ (X (distinguishedVariable j, i))) ^ g j)
+    (fun j _ => (∏ i, wittFrobeniusSubstitution p _ _ (X (distinguishedVariable j, i))) ^ g j)
 
 section Field
 variable {F : Type} [Field F] [NumberField F]

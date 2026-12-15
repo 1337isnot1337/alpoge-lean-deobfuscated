@@ -45,7 +45,7 @@ theorem isFrobeniusCorrection.exists_residueSum_ne_zero (hx : isSeparatingParame
   by_contra hcon
   push Not at hcon
   set W := differentialDivisor k x with hW
-  set Z : Divisor3 k F := coordWeight k e + (n : ℤ) • W with hDataZ
+  set Z : Divisor3 k F := principalDivisorOfFunction k e + (n : ℤ) • W with hDataZ
   have hZPos : 0 ≤ Z := (mem_riemann_roch_iff_effective he0).1 he
   have hTotalDegLe : W.degree = 2 * (genus2 k F : ℤ) - 2 := (canonical_degree_and_dimension hx).1
   have hα : e ^ m • ε ∈ adeleSpace k F := (adeleSpace k F).smul_mem _ hε.1

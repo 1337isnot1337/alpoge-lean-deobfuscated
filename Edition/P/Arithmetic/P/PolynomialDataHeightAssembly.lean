@@ -19,7 +19,7 @@ private lemma ht_nonneg {K : Type} [Field K] [NumberField K] (x : K) : 0 ≤ Sta
   unfold StatementData.ht
   exact div_nonneg (Height.zero_le_logHeight₁ x) (Nat.cast_nonneg _)
 
-private lemma height_nat_cast_le {K : Type} [Field K] [NumberField K] (n : ℕ) : StatementData.ht (n : K) ≤ n := by
+private lemma ht_nat_cast_le15 {K : Type} [Field K] [NumberField K] (n : ℕ) : StatementData.ht (n : K) ≤ n := by
   have hd : (0 : ℝ) < finrank ℚ K := Nat.cast_pos.mpr Module.finrank_pos
   have hsum := Height.logHeight₁_sum_le (Finset.range n) (fun _ => (1 : K))
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one, Height.logHeight₁_one,
@@ -30,26 +30,26 @@ private lemma height_nat_cast_le {K : Type} [Field K] [NumberField K] (n : ℕ) 
     _ ≤ finrank ℚ K * n := by gcongr; exact Real.log_le_self (Nat.cast_nonneg n)
     _ = n * finrank ℚ K := mul_comm _ _
 
-private lemma sourceHP_natCast_mul_X_pow_le {K : Type} [Field K] [NumberField K] (l k : ℕ) :
-    sourceHP (MvPolynomial.C (l : K) * MvPolynomial.X (0 : Fin 2) ^ k) ≤ l := by
+private lemma source_hp_nat_cast_mul_X_pow_le {K : Type} [Field K] [NumberField K] (l k : ℕ) :
+    multivariateCoeffHeightSum (MvPolynomial.C (l : K) * MvPolynomial.X (0 : Fin 2) ^ k) ≤ l := by
   classical
-  rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.C_mul_monomial, mul_one, sourceHP,
+  rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.C_mul_monomial, mul_one, multivariateCoeffHeightSum,
     MvPolynomial.support_monomial]
   split_ifs with h
   · simp
-  · simpa [MvPolynomial.coeff_monomial] using height_nat_cast_le (K := K) l
+  · simpa [MvPolynomial.coeff_monomial] using ht_nat_cast_le15 (K := K) l
 
-private lemma degree_growth_le_tenth_power (x : ℝ) (hx : 2 ≤ x) : 14 * x ^ 8 + x + 2 ≤ (x + 2) ^ 10 := by
+private lemma degree_bound_le_pow_ten (x : ℝ) (hx : 2 ≤ x) : 14 * x ^ 8 + x + 2 ≤ (x + 2) ^ 10 := by
   obtain ⟨u, hu, rfl⟩ : ∃ u : ℝ, 0 ≤ u ∧ x = u + 2 := ⟨x - 2, by linarith, by ring⟩
   have : 0 ≤ (u + 2 + 2) ^ 10 - (14 * (u + 2) ^ 8 + (u + 2) + 2) := by ring_nf; positivity
   linarith
 
-private lemma scaled_base_lower_bounds (x degree8 : ℝ) (hx : 2 ≤ x) (hd : 1 ≤ degree8) :
+private lemma mul_add_two_lower_bounds (x degree8 : ℝ) (hx : 2 ≤ x) (hd : 1 ≤ degree8) :
     x + 2 ≤ x * degree8 + 2 ∧ 4 ≤ x * degree8 + 2 := by
   have : 0 ≤ x * (degree8 - 1) := mul_nonneg (by linarith) (by linarith)
   constructor <;> nlinarith
 
-private lemma add_powers_le_power_sum_succ (X : ℝ) (hX : 2 ≤ X) {a b : ℕ} (hab : b ≤ a) (hac : a + 1 ≤ 200) :
+private lemma pow_add_pow_le_pow_two_hundred (X : ℝ) (hX : 2 ≤ X) {a b : ℕ} (hab : b ≤ a) (hac : a + 1 ≤ 200) :
     X ^ a + X ^ b ≤ X ^ 200 := by
   have hX1 : 1 ≤ X := by linarith
   have h1 : X ^ b ≤ X ^ a := pow_le_pow_right₀ hX1 hab
@@ -58,7 +58,7 @@ private lemma add_powers_le_power_sum_succ (X : ℝ) (hX : 2 ≤ X) {a b : ℕ} 
   rw [pow_succ'] at h2
   linarith
 
-private lemma power_fourteen_add_one_le (X h : ℝ) (hX : 2 ≤ X) (hh : 0 ≤ h) :
+private lemma pow_fourteen_mul_add_one_le (X h : ℝ) (hX : 2 ≤ X) (hh : 0 ≤ h) :
     X ^ 14 * (h + 1) + 1 ≤ X ^ 15 * (h + 1) := by
   have h1 : 1 ≤ X ^ 14 * (h + 1) :=
     one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by linarith)) (by linarith)
@@ -66,13 +66,13 @@ private lemma power_fourteen_add_one_le (X h : ℝ) (hX : 2 ≤ X) (hh : 0 ≤ h
   have h3 : X * (X ^ 14 * (h + 1)) = X ^ 15 * (h + 1) := by ring
   linarith
 
-private lemma degree_growth_pow_fourteen_le (x X : ℝ) (hx : 2 ≤ x) (hxMem : x + 2 ≤ X) : (14 * x ^ 8 + x + 2) ^ 14 ≤ X ^ 140 := by
+private lemma degree_bound_pow_fourteen_le (x X : ℝ) (hx : 2 ≤ x) (hxMem : x + 2 ≤ X) : (14 * x ^ 8 + x + 2) ^ 14 ≤ X ^ 140 := by
   have h1 : 14 * x ^ 8 + x + 2 ≤ X ^ 10 :=
-    (degree_growth_le_tenth_power x hx).trans (pow_le_pow_left₀ (by linarith) hxMem 10)
+    (degree_bound_le_pow_ten x hx).trans (pow_le_pow_left₀ (by linarith) hxMem 10)
   calc (14 * x ^ 8 + x + 2) ^ 14 ≤ (X ^ 10) ^ 14 := pow_le_pow_left₀ (by positivity) h1 14
     _ = X ^ 140 := by rw [← pow_mul]
 
-private lemma power_twelve_add_one_le (x X : ℝ) (hx : 2 ≤ x) (hxMem : x + 2 ≤ X) : (x + 2) ^ 12 + 1 ≤ X ^ 13 := by
+private lemma pow_twelve_add_one_le_pow_thirteen (x X : ℝ) (hx : 2 ≤ x) (hxMem : x + 2 ≤ X) : (x + 2) ^ 12 + 1 ≤ X ^ 13 := by
   have h1 : (x + 2) ^ 12 ≤ X ^ 12 := pow_le_pow_left₀ (by linarith) hxMem 12
   have h2 : 2 * X ^ 12 ≤ X * X ^ 12 := by gcongr; linarith
   have h3 : 1 ≤ X ^ 12 := one_le_pow₀ (by linarith)
@@ -83,17 +83,17 @@ private lemma combined_polynomial_height_le (x degree8 h hg hp : ℝ) (hx : 2 �
     (hg' : hg ≤ (14 * x ^ 8 + x + 2) ^ 14 *
       ((x + 2) ^ 12 * ((x * degree8 + 2) ^ 14 * (h + 1) + 1) + (x * degree8 + 2) ^ 14 * (h + 1) + 1))
     (hp' : hp ≤ 2 * x ^ 4) : hg + 0 + 0 + hp ≤ (x * degree8 + 2) ^ 200 * (h + 1) := by
-  obtain ⟨hxMem, hFourLe11⟩ := scaled_base_lower_bounds x degree8 hx hd
+  obtain ⟨hxMem, hFourLe11⟩ := mul_add_two_lower_bounds x degree8 hx hd
   generalize x * degree8 + 2 = X at hxMem hFourLe11 hg' ⊢
   have hLower : 1 ≤ h + 1 := by linarith
   have hL : (x + 2) ^ 12 * (X ^ 14 * (h + 1) + 1) + X ^ 14 * (h + 1) + 1 ≤ X ^ 13 * (X ^ 15 * (h + 1)) := by
     have e : (x + 2) ^ 12 * (X ^ 14 * (h + 1) + 1) + X ^ 14 * (h + 1) + 1
         = ((x + 2) ^ 12 + 1) * (X ^ 14 * (h + 1) + 1) := by ring
     rw [e]
-    exact mul_le_mul (power_twelve_add_one_le x X hx hxMem) (power_fourteen_add_one_le X h (by linarith) hh) (by positivity)
+    exact mul_le_mul (pow_twelve_add_one_le_pow_thirteen x X hx hxMem) (pow_fourteen_mul_add_one_le X h (by linarith) hh) (by positivity)
       (by positivity)
   have hG : hg ≤ X ^ 168 * (h + 1) := by
-    have h1 := mul_le_mul (degree_growth_pow_fourteen_le x X hx hxMem) hL (by positivity) (by positivity)
+    have h1 := mul_le_mul (degree_bound_pow_fourteen_le x X hx hxMem) hL (by positivity) (by positivity)
     have e : X ^ 140 * (X ^ 13 * (X ^ 15 * (h + 1))) = X ^ 168 * (h + 1) := by ring
     linarith
   have hP : hp ≤ X ^ 5 * (h + 1) := by
@@ -102,22 +102,22 @@ private lemma combined_polynomial_height_le (x degree8 h hg hp : ℝ) (hx : 2 �
     have h3 : X ^ 5 ≤ X ^ 5 * (h + 1) := le_mul_of_one_le_right (by positivity) hLower
     have h4 : X * X ^ 4 = X ^ 5 := by ring
     linarith
-  have h1 := add_powers_le_power_sum_succ X (by linarith) (a := 168) (b := 5) (by norm_num) (by norm_num)
+  have h1 := pow_add_pow_le_pow_two_hundred X (by linarith) (a := 168) (b := 5) (by norm_num) (by norm_num)
   have h2 := mul_le_mul_of_nonneg_right h1 (by linarith : (0 : ℝ) ≤ h + 1)
   linarith
 
-private lemma exists_generator_derivative_bounds (x degree8 h : ℝ) (hx : 2 ≤ x) (hd : 1 ≤ degree8) (hh : 0 ≤ h) :
+private lemma coordinate_height_without_parameter_le (x degree8 h : ℝ) (hx : 2 ≤ x) (hd : 1 ≤ degree8) (hh : 0 ≤ h) :
     (x + 2) ^ 6 * (h + 1) ≤ (x * degree8 + 2) ^ 200 * (h + 1) := by
-  obtain ⟨hxMem, hFourLe11⟩ := scaled_base_lower_bounds x degree8 hx hd
+  obtain ⟨hxMem, hFourLe11⟩ := mul_add_two_lower_bounds x degree8 hx hd
   refine mul_le_mul_of_nonneg_right ?_ (by linarith)
   exact (pow_le_pow_left₀ (by linarith) hxMem 6).trans (pow_le_pow_right₀ (by linarith) (by norm_num))
 
-private lemma height_with_parameter_le (x degree8 h t : ℝ) (hx : 2 ≤ x) (hd : 1 ≤ degree8) (hh : 0 ≤ h) (hTNonneg3 : 0 ≤ t)
+private lemma coordinate_height_with_parameter_le (x degree8 h t : ℝ) (hx : 2 ≤ x) (hd : 1 ≤ degree8) (hh : 0 ≤ h) (hTNonneg3 : 0 ≤ t)
     (ht : t ≤ (x * degree8 + 2) ^ 14 * (h + 1) + 1) :
     (x + 2) ^ 6 * (h + 1 + t) ≤ (x * degree8 + 2) ^ 200 * (h + 1) := by
-  obtain ⟨hxMem, hFourLe11⟩ := scaled_base_lower_bounds x degree8 hx hd
+  obtain ⟨hxMem, hFourLe11⟩ := mul_add_two_lower_bounds x degree8 hx hd
   generalize x * degree8 + 2 = X at hxMem hFourLe11 ht ⊢
-  have hΛ := power_fourteen_add_one_le X h (by linarith) hh
+  have hΛ := pow_fourteen_mul_add_one_le X h (by linarith) hh
   have hLower : h + 1 ≤ X ^ 15 * (h + 1) := le_mul_of_one_le_left (by linarith) (one_le_pow₀ (by linarith))
   have hTwoMul : 2 * (X ^ 15 * (h + 1)) ≤ X * (X ^ 15 * (h + 1)) := by gcongr; linarith
   have e : X * (X ^ 15 * (h + 1)) = X ^ 16 * (h + 1) := by ring
@@ -129,12 +129,12 @@ private lemma height_with_parameter_le (x degree8 h t : ℝ) (hx : 2 ≤ x) (hd 
     mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by linarith) (by norm_num)) (by linarith)
   linarith
 
-theorem weighted_model_of_auxiliary_results : polynomialDataFromModelBounds := by
+theorem polynomial_data_from_model_bounds : HomogeneousPlaneModelReduction := by
   intro hExtension hU hGBound hCF hIndep hStandard δ K _ _ i G H hWeight hLargeHeight hH
   classical
   obtain ⟨M, Ω, _, _, C, y, g, hgen, hHomogeneous, hg2, hGenusAux, hPeriod⟩ := hExtension δ K i G H hWeight hLargeHeight hH
   obtain ⟨A, hA, hValueProperty2⟩ := hGBound K δ _ M i Ω C y hgen
-  have hValueProperty : C.isAdaptedGenerator (value2 ((algebraMap AlgNumbers Ω).comp i) C.t y A /
+  have hValueProperty : C.IsGoodGenerator (value2 ((algebraMap AlgNumbers Ω).comp i) C.t y A /
       value2 ((algebraMap AlgNumbers Ω).comp i) C.t y (.C M.Δ) ^ (2 * δ ^ 5 + 1)) := hValueProperty2
   set f : 𝓞 K →+* AlgNumbers := i.comp (algebraMap (𝓞 K) K) with hf
   have hfinj : Function.Injective f := i.injective.comp RingOfIntegers.coe_injective
@@ -152,10 +152,10 @@ theorem weighted_model_of_auxiliary_results : polynomialDataFromModelBounds := b
   have hCardS : S.card ≤ 2 * δ ^ 3 :=
     (Multiset.toFinset_card_le _).trans ((card_roots' mappedDelta).trans ((natDegree_map_le (f := f)).trans hDeltaDeg))
   obtain ⟨combo, l, hl, hnorm⟩ := hIndep Ω C g _ S hg2 hGenusAux hHomogeneous hValueProperty hRamifiedMem
-  have hDegLeDelta : C.degree3 ≤ δ := hgen.2.2 ▸ M.degree
+  have hDegLeDelta : C.coveringDegree ≤ δ := hgen.2.2 ▸ M.degree
   have hδ2 : 2 ≤ δ := combo.trans hDegLeDelta
   have hl' : l ≤ 2 * δ ^ 4 := by
-    calc l ≤ S.card * C.degree3 := hl
+    calc l ≤ S.card * C.coveringDegree := hl
       _ ≤ 2 * δ ^ 3 * δ := Nat.mul_le_mul hCardS hDegLeDelta
       _ = 2 * δ ^ 4 := by ring
   have hnm : 2 * δ ^ 5 + 1 ≤ 14 * δ ^ 8 := by
@@ -171,17 +171,17 @@ theorem weighted_model_of_auxiliary_results : polynomialDataFromModelBounds := b
   have hx2 : (2 : ℝ) ≤ δ := by exact_mod_cast hδ2
   have hFinrankOne : (1 : ℝ) ≤ finrank ℚ K := by exact_mod_cast Module.finrank_pos (R := ℚ) (M := K)
   have hHNonneg : 0 ≤ H := (ht_nonneg _).trans (hH 0)
-  refine ⟨C.degree3, hDegLeDelta, G', 0, -1, _, hStd, ?_, ?_⟩
+  refine ⟨C.coveringDegree, hDegLeDelta, G', 0, -1, _, hStd, ?_, ?_⟩
   · rw [ht_zero, ht_neg_one]
-    have hp := sourceHP_natCast_mul_X_pow_le (K := K) l (28 * δ ^ 9 - 1)
+    have hp := source_hp_nat_cast_mul_X_pow_le (K := K) l (28 * δ ^ 9 - 1)
     have hlBound : (l : ℝ) ≤ 2 * (δ : ℝ) ^ 4 := by exact_mod_cast hl'
     push_cast at hhLeG
     exact combined_polynomial_height_le δ (finrank ℚ K) H _ _ hx2 hFinrankOne hHNonneg hhLeG (hp.trans hlBound)
   · intro P hP j
     rcases hPeriod P hP j with h1 | ⟨t₀, y₀, hg₀, h2⟩
-    · exact Or.inl (h1.trans (exists_generator_derivative_bounds _ _ _ hx2 hFinrankOne hHNonneg))
+    · exact Or.inl (h1.trans (coordinate_height_without_parameter_le _ _ _ hx2 hFinrankOne hHNonneg))
     · rcases hPoint t₀ y₀ hg₀ with h3 | ⟨s₀, hs₀⟩
-      · exact Or.inl (h2.trans (height_with_parameter_le _ _ _ _ hx2 hFinrankOne hHNonneg (ht_nonneg t₀) h3))
+      · exact Or.inl (h2.trans (coordinate_height_with_parameter_le _ _ _ _ hx2 hFinrankOne hHNonneg (ht_nonneg t₀) h3))
       · exact Or.inr ⟨s₀, t₀, hs₀, h2⟩
 
 end ArithmeticCore.PlaneModel2

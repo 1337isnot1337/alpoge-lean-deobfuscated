@@ -34,7 +34,7 @@ theorem explicit_bound_of_ring_aux
     (hdu : UltrametricDetBound) (hw : WedgeOrthogonalComplementBasis) (h7 : LargeGapForcesRigidWedge C₇) (hBounds6 :
         RigidSubspaceHeightStatement) (hn : OrthogonalVectorSmallHeight)
     (hs : IntegralRowScalingExists Cₛ) (hp : IntegralRescalingWithNormBounds exponentFn) : ComputableSplitSubspaceBound :=
-  ⟨fun p => kappaBound3 growthFn C₃ degreeBound9 C₇ Cₛ exponentFn p.1 p.2.1 p.2.2.1 p.2.2.2, rigidExponentConstant,
+  ⟨fun p => assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn p.1 p.2.1 p.2.2.1 p.2.2.2, rigidExponentConstant,
     computable_bound_with_degree_bound hGrowthComp c₃ hC3Comp hC7Comp hCsComp hExpComp Computable.fst (Computable.fst.comp Computable.snd)
       (Computable.fst.comp (Computable.snd.comp Computable.snd))
       (Computable.snd.comp (Computable.snd.comp Computable.snd)),
@@ -53,7 +53,7 @@ theorem explicit_bound_of_auxiliary_estimates
         RigidSubspaceHeightStatement) (hn : OrthogonalVectorSmallHeight)
     (hs : IntegralRowScalingExists Cₛ) (hp : IntegralRescalingWithNormBounds exponentFn) (hF :
         HeightBasicFacts) : ComputableSubspaceBound :=
-  ⟨fun p => max (kappaBound3 growthFn C₃ degreeBound9 C₇ Cₛ exponentFn p.1 p.2.1 p.2.2.1 p.2.2.2) (rigidExponentConstant p.1),
+  ⟨fun p => max (assembledSubspaceThreshold growthFn C₃ degreeBound9 C₇ Cₛ exponentFn p.1 p.2.1 p.2.2.1 p.2.2.2) (rigidExponentConstant p.1),
     Primrec.nat_max.to_comp.comp
       (computable_bound_with_degree_bound hGrowthComp c₃ hC3Comp hC7Comp hCsComp hExpComp Computable.fst (Computable.fst.comp Computable.snd)
         (Computable.fst.comp (Computable.snd.comp Computable.snd))

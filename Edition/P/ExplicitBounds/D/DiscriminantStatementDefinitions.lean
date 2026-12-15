@@ -43,7 +43,7 @@ def InertiaIndexPowerDvdDiscriminant : Prop := ∀ (K L : Type) [Field K] [Numbe
 def RamifiedPrimeHasIndexPowerDivisor : Prop := ∀ (K : EmbeddedNumberField) (p : ℕ), p.Prime → (p : ℤ) ∣ discr K.1 →
   ∃ σ, index K σ ≠ 0 ∧ (p : ℤ) ^ index K σ ∣ discr K.1
 
-def kummerDiscrPrimes : Prop := ∀ (K M : Type) [Field K] [NumberField K] [Field M] [NumberField M]
+def RootExtensionDiscriminantSupport : Prop := ∀ (K M : Type) [Field K] [NumberField K] [Field M] [NumberField M]
     [Algebra K M]
   (m l p : ℕ) (z : K) (θ : M), z ≠ 0 → θ ^ l = algebraMap K M z →
     IntermediateField.adjoin K {θ} = ⊤ → HasPowerValuationsAwayFrom m l z → p.Prime → (p : ℤ) ∣ discr M →

@@ -14,9 +14,9 @@ open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.ArithmeticRigidity _root_.
 
 def fiveLevelFieldCountConstant (d g : ℕ) : ℕ := expTower 5 (2 ^ (7 * (d + 4) ^ 4) * (g + 1) ^ 6)
 
-def FiveLevelFieldAndTorsionBounds : Prop := UnramifiedOutsideWith2 fiveLevelFieldCountConstant ∧
-  DiscriminantMultiplicityWith2 fiveLevelFieldCountConstant ∧ NearlyLinearWith2 fiveLevelFieldCountConstant ∧ MalleUpperWith2 fiveLevelFieldCountConstant ∧
-      ClassGroupTorsionWith2 fun d l g => fiveLevelFieldCountConstant ((d + 1) * l) g
+def FiveLevelFieldAndTorsionBounds : Prop := FieldsUnramifiedOutsideBound fiveLevelFieldCountConstant ∧
+  DiscriminantMultiplicityBound fiveLevelFieldCountConstant ∧ NearlyLinearFieldCountBound fiveLevelFieldCountConstant ∧ MalleFieldCountBound fiveLevelFieldCountConstant ∧
+      ClassGroupTorsionBound fun d l g => fiveLevelFieldCountConstant ((d + 1) * l) g
 
 def generatorCountThreshold (n c g : ℕ) : ℕ := expTower 4 (10 ^ 7 * (2 ^ (n + 4) ^ 4 * (c + g + 1)) ^ 6)
 

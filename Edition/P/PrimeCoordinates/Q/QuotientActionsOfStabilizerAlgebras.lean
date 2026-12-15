@@ -128,6 +128,6 @@ theorem endoRange_lift (f : stabilizerAlgebra O) : endoRange (quotientAction2 O 
 theorem quotientAction_eq_zero_of_range_le {f : stabilizerAlgebra O} (h : endoRange f.1 ≤ O) : quotientAction2 O f = 0 :=
   ext_on_levels fun w => (quotientAction_apply f w).trans (quotientMap_eq_zero_iff.2 (h ⟨fun _ => w, trivial, rfl⟩))
 
-theorem Stab.transferMap {f : stabilizerAlgebra O} {T : M.Sub Unit} (h : Stab f.1 T) : Stab (quotientAction2 O f) (upper_companion ⊤ O le_top Unit T) :=
+theorem Stab.stabilizesTransportedSubmodule {f : stabilizerAlgebra O} {T : M.Sub Unit} (h : Stab f.1 T) : Stab (quotientAction2 O f) (upper_companion ⊤ O le_top Unit T) :=
   (quotient_image_map f T).trans_le ((upper_companion ⊤ O le_top Unit).mono h)
 end AuxiliaryTheory.PrimeCoordinates

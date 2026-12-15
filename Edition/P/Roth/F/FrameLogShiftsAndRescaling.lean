@@ -91,20 +91,20 @@ theorem finite_place_le_residue_size_neg_zpow (v : FinitePlace K) {y : K} (hy : 
 theorem of_selected_forms_inf_mul_vec_apply {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
     (fI2 : InfinitePlace K → Fin n → Fin R) (fF2 : FinitePlace K → Fin n → Fin R)
     (w : InfinitePlace K) (z : Fin n → K) (i : Fin n) :
-    ((Scheme2.ofPlacewiseRows L T fI2 fF2).inf w *ᵥ z) i = L (fI2 w i) ⬝ᵥ z := by
-  simp [Scheme2.ofPlacewiseRows, Matrix.mulVec, dotProduct]
+    ((LocalFormMatrices.ofPlacewiseRows L T fI2 fF2).inf w *ᵥ z) i = L (fI2 w i) ⬝ᵥ z := by
+  simp [LocalFormMatrices.ofPlacewiseRows, Matrix.mulVec, dotProduct]
 
 theorem of_selected_forms_fin_mul_vec_apply {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
     (fI2 : InfinitePlace K → Fin n → Fin R) (fF2 : FinitePlace K → Fin n → Fin R)
     (v : FinitePlace K) (z : Fin n → K) (i : Fin n) :
-    ((Scheme2.ofPlacewiseRows L T fI2 fF2).fin v *ᵥ z) i = L (fF2 v i) ⬝ᵥ z := by
-  simp [Scheme2.ofPlacewiseRows, Matrix.mulVec, dotProduct]
+    ((LocalFormMatrices.ofPlacewiseRows L T fI2 fF2).fin v *ᵥ z) i = L (fF2 v i) ⬝ᵥ z := by
+  simp [LocalFormMatrices.ofPlacewiseRows, Matrix.mulVec, dotProduct]
 
 theorem mem_local_shift_point_of_integral {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
     (fI2 : InfinitePlace K → Fin n → Fin R) (fF2 : FinitePlace K → Fin n → Fin R) {x : Fin n → K}
     (hLIntegral : ∀ r j, IsIntegral ℤ (L r j)) (hxi : ∀ j, IsIntegral ℤ (x j))
     (hT : ∀ v ∈ T, ∀ i, L (fF2 v i) ⬝ᵥ x ≠ 0) :
-    x ∈ localShiftPoint (Scheme2.ofPlacewiseRows L T fI2 fF2) (fun v i => localShiftExponent v (L (fF2 v i) ⬝ᵥ x)) := by
+    x ∈ locallyAdmissibleVectors (LocalFormMatrices.ofPlacewiseRows L T fI2 fF2) (fun v i => localShiftExponent v (L (fF2 v i) ⬝ᵥ x)) := by
   refine ⟨hxi, fun v hWitness i => ?_⟩
   rw [of_selected_forms_fin_mul_vec_apply]
   exact finite_place_le_residue_size_neg_zpow v (hT v hWitness i)
@@ -113,11 +113,11 @@ theorem mem_local_shift_point_of_integral {R : ℕ} (L : Fin R → Fin n → K) 
 theorem weighted_archimedean_sup_log_eq_one {R : ℕ} (L : Fin R → Fin n → K) (T : Finset (FinitePlace K))
     (fI2 : InfinitePlace K → Fin n → Fin R) (fF2 : FinitePlace K → Fin n → Fin R) {x : Fin n → K}
     (hn : 0 < n) (hI : ∀ w i, L (fI2 w i) ⬝ᵥ x ≠ 0) :
-    weightedArchimedeanSup (Scheme2.ofPlacewiseRows L T fI2 fF2)
+    weightedArchimedeanSup (LocalFormMatrices.ofPlacewiseRows L T fI2 fF2)
       (fun (w : InfinitePlace K) i => Real.log (w (L (fI2 w i) ⬝ᵥ x))) x = 1 := by
   haveI : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
   have key : ∀ (w : InfinitePlace K) i, Real.exp (-Real.log (w (L (fI2 w i) ⬝ᵥ x))) *
-      w (((Scheme2.ofPlacewiseRows L T fI2 fF2).inf w *ᵥ x) i) = 1 := by
+      w (((LocalFormMatrices.ofPlacewiseRows L T fI2 fF2).inf w *ᵥ x) i) = 1 := by
     intro w i
     have hp : 0 < w (L (fI2 w i) ⬝ᵥ x) := InfinitePlace.pos_iff.mpr (hI w i)
     rw [of_selected_forms_inf_mul_vec_apply, Real.exp_neg, Real.exp_log hp]
@@ -187,7 +187,7 @@ theorem selected_forms_shift_bound {R : ℕ} (L : Fin R → Fin n → K) (T : Fi
     (hF : PlacewiseLinearIndependent L T fI2 fF2) {x : Fin n → K} (hLIntegral : ∀ r j, IsIntegral ℤ (L r j))
     (hxi : ∀ j, IsIntegral ℤ (x j)) (hT : ∀ v ∈ T, ∀ i, L (fF2 v i) ⬝ᵥ x ≠ 0) {B : ℝ}
     (hB0 : 0 ≤ B) (hB : ∀ r (w : InfinitePlace K), Real.log (w (L r ⬝ᵥ x)) ≤ B) :
-    -placeWeightSum (Scheme2.ofPlacewiseRows L T fI2 fF2) (fun v i => localShiftExponent v (L (fF2 v i) ⬝ᵥ x))
+    -placeWeightSum (LocalFormMatrices.ofPlacewiseRows L T fI2 fF2) (fun v i => localShiftExponent v (L (fF2 v i) ⬝ᵥ x))
       (fun (w : InfinitePlace K) i => Real.log (w (L (fI2 w i) ⬝ᵥ x))) ≤
         R * (Module.finrank ℚ K) * B := by
   classical
@@ -199,7 +199,7 @@ theorem selected_forms_shift_bound {R : ℕ} (L : Fin R → Fin n → K) (T : Fi
       -Real.log (v (L (fF2 v i) ⬝ᵥ x)) := fun v hWitness i =>
     shift_mul_log_residue_size_le_neg_log v (hT v hWitness i)
       (finite_place_le_one_of_is_integral8 v (is_integral_dot_product (hLIntegral _) hxi))
-  have hNegSum : -placeWeightSum (Scheme2.ofPlacewiseRows L T fI2 fF2) (fun v i => localShiftExponent v (L (fF2 v i) ⬝ᵥ x))
+  have hNegSum : -placeWeightSum (LocalFormMatrices.ofPlacewiseRows L T fI2 fF2) (fun v i => localShiftExponent v (L (fF2 v i) ⬝ᵥ x))
       (fun (w : InfinitePlace K) i => Real.log (w (L (fI2 w i) ⬝ᵥ x))) ≤
       (∑ w : InfinitePlace K, ∑ i, (w.mult : ℝ) * -Real.log (w (L (fI2 w i) ⬝ᵥ x))) +
         ∑ v ∈ T, ∑ i, -Real.log (v (L (fF2 v i) ⬝ᵥ x)) := by
@@ -209,7 +209,7 @@ theorem selected_forms_shift_bound {R : ℕ} (L : Fin R → Fin n → K) (T : Fi
     have h2 : ∑ w : InfinitePlace K, (w.mult : ℝ) * ∑ i, Real.log (w (L (fI2 w i) ⬝ᵥ x)) =
         -∑ w : InfinitePlace K, ∑ i, (w.mult : ℝ) * -Real.log (w (L (fI2 w i) ⬝ᵥ x)) := by
       simp only [Finset.mul_sum, mul_neg, Finset.sum_neg_distrib, neg_neg]
-    simp only [placeWeightSum, Scheme2.ofPlacewiseRows]
+    simp only [placeWeightSum, LocalFormMatrices.ofPlacewiseRows]
     linarith
   have hInfSum : ∀ w : InfinitePlace K, ∑ i, (w.mult : ℝ) * -Real.log (w (L (fI2 w i) ⬝ᵥ x)) =
       ∑ r, if ∃ i, fI2 w i = r then (w.mult : ℝ) * -Real.log (w (L r ⬝ᵥ x)) else 0 := fun w =>
@@ -298,7 +298,7 @@ theorem scaled_forms_log_bound {R : ℕ} (L L' : Fin R → Fin n → K) (m : Fin
     (hx : x ≠ 0) (hxi : ∀ j, IsIntegral ℤ (x j)) (hm : ∀ r, 0 < m r) {c : ℝ}
     (hc : ∀ r, Real.log (m r) ≤ c) (hI : ∀ w i, L (fI2 w i) ⬝ᵥ x ≠ 0)
     (hT : ∀ v ∈ T, ∀ i, L (fF2 v i) ⬝ᵥ x ≠ 0) :
-    placeWeightSum (Scheme2.ofPlacewiseRows L' T fI2 fF2) (fun v i => localShiftExponent v (L' (fF2 v i) ⬝ᵥ x))
+    placeWeightSum (LocalFormMatrices.ofPlacewiseRows L' T fI2 fF2) (fun v i => localShiftExponent v (L' (fF2 v i) ⬝ᵥ x))
         (fun (w : InfinitePlace K) i => Real.log (w (L' (fI2 w i) ⬝ᵥ x))) ≤
       Real.log (lhs L T fI2 fF2 x) + n * ∑ w : InfinitePlace K, (w.mult : ℝ) * Real.log (infiniteNorm2 w x) +
         n * Real.log (placesNormProduct T) + n * Module.finrank ℚ K * c := by
@@ -369,7 +369,7 @@ theorem scaled_forms_log_bound {R : ℕ} (L L' : Fin R → Fin n → K) (m : Fin
     rw [← Finset.mul_sum, hPlacesEq,
       Real.log_prod fun v _ => (lt_of_lt_of_le two_pos (two_le_residue_field_size v)).ne']
   have hMain := log_lhs_eq_sum_log_ratios L T fI2 fF2 hx hI hT
-  simp only [placeWeightSum, Scheme2.ofPlacewiseRows]
+  simp only [placeWeightSum, LocalFormMatrices.ofPlacewiseRows]
   rw [e1] at hInfSumLe
   rw [hLogSum] at hFinSumLe
   linarith

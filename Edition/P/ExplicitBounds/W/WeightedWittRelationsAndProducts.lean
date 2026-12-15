@@ -155,7 +155,7 @@ theorem exists_uniform_witt_relation_bounds (n N : ℕ) (hn : 0 < n) : ∃ t : �
   obtain ⟨T, hTAdd, hFirst, hHomogeneous, hTSpec⟩ := hRegular α β den num N 1 hn one_pos hden hnum hFrob
   set k' : ℕ := b + n * N * b + (a + n) * N + a * k + (n * N + N + 1) * 1 with hk'
   set D := denominatorPower p K n (β := β) den
-  set H : TruncWittPoly K n (α ⊕ β) := transferMap p _ K (rename (fun s => Sum.inl (e s)) h)
+  set H : TruncWittPoly K n (α ⊕ β) := wittFrobeniusSubstitution p _ K (rename (fun s => Sum.inl (e s)) h)
   set leftCoord : TruncWittPoly K n (α ⊕ β) := coordinatePower p K n (β := β) u with hxb
   have ht₀ : 0 ≤ t₀ := (hτ (.inl u)).1.trans (hτ (.inl u)).2
   have hUnitBounds : ∀ l : α ⊕ β, 0 ≤ (1 : α ⊕ β → ℝ) l ∧ (1 : α ⊕ β → ℝ) l ≤ 1 :=
@@ -250,7 +250,7 @@ theorem exists_uniform_witt_relation_bounds (n N : ℕ) (hn : 0 < n) : ∃ t : �
     rw [hWeightEq] at hT
     have hDHPowEq : (D * H) ^ a = renameWittVariables p K n Sum.inl
         (((wittEval p K (wittVariables p (fun _ : α => n) K) den).coeff 0 ^ p ^ (n - 1) *
-          transferMap p _ K (rename e h)) ^ a) := by
+          wittFrobeniusSubstitution p _ K (rename e h)) ^ a) := by
       rw [map_pow, map_mul, (hIterRegular Sum.inl Sum.inl_injective).2.2.2.1, rename_rename,
         ← denominator_lift_eq_rename]
       rfl

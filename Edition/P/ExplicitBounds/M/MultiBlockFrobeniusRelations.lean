@@ -39,12 +39,12 @@ variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [CharP K p] {α β σ μ 
   (mon : μ → σ →₀ ℕ)
 
 theorem frobenius_relation_mem_relationSpace (m k : ℕ) (hk : 1 ≤ k) (q : (β ⊕ Bool ⊕ μ × μ) × Fin d) :
-    transferMap p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
+    wittFrobeniusSubstitution p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
             (rename (fun l => (l, q.2))
                 (map (frobeniusConstantCoeff2 K m) (auxiliaryRelations2 (den q.2) (num q.2) e u a E mon q.1))) ∈
       ArithmeticCore.relationSpace p K (m + 1) k (liftedRelationFamily p K (m + 1) den num e u a E mon) := by
   have he : (liftedRelationFamily p K (m + 1) den num e u a E mon q).coeff 0 ^ p ^ m =
-      transferMap p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
+      wittFrobeniusSubstitution p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
         (rename (fun l => (l, q.2))
             (map (frobeniusConstantCoeff2 K m) (auxiliaryRelations2 (den q.2) (num q.2) e u a E mon q.1))) := by
     rw [← frobenius_constant_coeff_apply]
@@ -53,9 +53,9 @@ theorem frobenius_relation_mem_relationSpace (m k : ℕ) (hk : 1 ≤ k) (q : (β
   exact AbcCriteria.coeff_zero_pow_mem_relation_space m _ k q hk
 
 theorem frobenius_ratio_relation_mem (m k : ℕ) (hk : 1 ≤ k) (i : Fin d) :
-    transferMap p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K (X (.inr (.inl 1), i)) -
-            transferMap p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K (X (.inr (.inl 0), i)) *
-              transferMap p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
+    wittFrobeniusSubstitution p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K (X (.inr (.inl 1), i)) -
+            wittFrobeniusSubstitution p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K (X (.inr (.inl 0), i)) *
+              wittFrobeniusSubstitution p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
                 (rename (fun l => blockEmbedding (μ := μ) i (Sum.inl l)) (map (frobeniusConstantCoeff2 K m) (den i))) ∈
       ArithmeticCore.relationSpace p K (m + 1) k (liftedRelationFamily p K (m + 1) den num e u a E mon) := by
   simpa only [auxiliaryRelations2, map_sub, map_mul, map_X, map_rename, rename_rename, rename_X,
@@ -63,20 +63,20 @@ theorem frobenius_ratio_relation_mem (m k : ℕ) (hk : 1 ≤ k) (i : Fin d) :
     frobenius_relation_mem_relationSpace den num e u a E mon m k hk (.inr (.inl false), i)
 
 theorem frobenius_power_relation_mem (m k : ℕ) (hk : 1 ≤ k) (i : Fin d) :
-    transferMap p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K (X (.inr (.inl 2), i)) -
-            transferMap p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K (X (.inl (.inl u), i)) ^ a *
-              transferMap p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K (X (.inr (.inl 1), i)) ^ E ∈
+    wittFrobeniusSubstitution p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K (X (.inr (.inl 2), i)) -
+            wittFrobeniusSubstitution p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K (X (.inl (.inl u), i)) ^ a *
+              wittFrobeniusSubstitution p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K (X (.inr (.inl 1), i)) ^ E ∈
       ArithmeticCore.relationSpace p K (m + 1) k (liftedRelationFamily p K (m + 1) den num e u a E mon) := by
   simpa only [auxiliaryRelations2, map_sub, map_mul, map_pow, map_X, rename_X] using
     frobenius_relation_mem_relationSpace den num e u a E mon m k hk (.inr (.inl true), i)
 
 theorem frobenius_product_relation_mem (m k : ℕ) (hk : 1 ≤ k) (i : Fin d) (b j : μ) :
-    transferMap p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K (X (.inr (.inr (.inr (b, j, true))), i)) -
-            (transferMap p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K (X (.inr (.inr (.inl b)), i)) *
-                transferMap p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
+    wittFrobeniusSubstitution p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K (X (.inr (.inr (.inr (b, j, true))), i)) -
+            (wittFrobeniusSubstitution p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K (X (.inr (.inr (.inl b)), i)) *
+                wittFrobeniusSubstitution p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
                   (rename (fun s => blockEmbedding (μ := μ) i (Sum.inl (e s))) (monomial (mon j) (1 : K))) +
-              transferMap p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K (X (.inr (.inl 3), i)) *
-                transferMap p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
+              wittFrobeniusSubstitution p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K (X (.inr (.inl 3), i)) *
+                wittFrobeniusSubstitution p (fun _ : AuxiliaryGraphVariable α β μ × Fin d => m + 1) K
                         (X (.inr (.inr (.inr (b, j, false))), i))) ∈
       ArithmeticCore.relationSpace p K (m + 1) k (liftedRelationFamily p K (m + 1) den num e u a E mon) := by
   simpa only [auxiliaryRelations2, map_sub, map_mul, map_add, map_X, map_rename, map_monomial, map_one,
@@ -137,8 +137,8 @@ theorem relationSpace_map_block_le (n k : ℕ) (hSpanData : Construction6.rename
 omit [CharP K p] in
 theorem rename_block_frobeniusLift (n : ℕ) (hSpanData : Construction6.renameCompatibility p K n) (i : Fin d) {γ : Type}
     (g : γ → α ⊕ β) (P : MvPolynomial γ K) :
-    Construction6.renameWittVariables p K n (blockEmbedding (μ := μ) i) (transferMap p _ K (rename g P)) =
-      transferMap p _ K (rename (fun x => blockEmbedding (μ := μ) i (g x)) P) := by
+    Construction6.renameWittVariables p K n (blockEmbedding (μ := μ) i) (wittFrobeniusSubstitution p _ K (rename g P)) =
+      wittFrobeniusSubstitution p _ K (rename (fun x => blockEmbedding (μ := μ) i (g x)) P) := by
   have := Fintype.ofFinite α
   have := Fintype.ofFinite β
   have := Fintype.ofFinite μ
@@ -152,13 +152,13 @@ variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [CharP K p]
 
 omit [Fact p.Prime] [CharP K p] in
 theorem ev_frobeniusLift_eq (m : ℕ) {ι : Type} (x : CoordinateFamily p ι K) (P : MvPolynomial ι K) :
-    ev K (fun _ : ι => m + 1) x (transferMap p (fun _ : ι => m + 1) K P) =
+    ev K (fun _ : ι => m + 1) x (wittFrobeniusSubstitution p (fun _ : ι => m + 1) K P) =
       eval (fun l => (x l).coeff 0 ^ p ^ m) P := by
-  have h : (ev K (fun _ : ι => m + 1) x).comp (transferMap p (fun _ : ι => m + 1) K) =
+  have h : (ev K (fun _ : ι => m + 1) x).comp (wittFrobeniusSubstitution p (fun _ : ι => m + 1) K) =
       aeval fun l => (x l).coeff 0 ^ p ^ m := by
     refine MvPolynomial.algHom_ext fun l => ?_
-    have hX : transferMap p (fun _ : ι => m + 1) K (X l) = X ⟨(l, 0), Nat.succ_pos m⟩ ^ p ^ m := by
-      rw [transferMap, aeval_X]
+    have hX : wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (X l) = X ⟨(l, 0), Nat.succ_pos m⟩ ^ p ^ m := by
+      rw [wittFrobeniusSubstitution, aeval_X]
       simp only [wittVariables, WittVector.coeff_mk, Nat.succ_pos m, Nat.add_sub_cancel]
       rfl
     rw [AlgHom.comp_apply, hX, map_pow, aeval_X, ev]

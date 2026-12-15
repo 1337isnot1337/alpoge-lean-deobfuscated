@@ -233,28 +233,28 @@ theorem _root_.ArithmeticCore.Scales.exists_rational_box_approx (c : ℕ)
       mul_le_mul_of_nonneg_left hTLeL (show 0 ≤ s.lam by linarith), pow_nonneg (show 0 ≤ s.lam by linarith) c]
   have height : 3 * D + 3 * s.lam ^ m ≤ 2 * s.J ^ 2 := by nlinarith
   rw [← Lift.entropy_restriction_eq_log_sum B hq hq'] at partitionEntropy ⊢
-  obtain ⟨v, hIndexBound2, hvApprox, hvBound2⟩ := pre (fun i => B.g (sampleDegrees i) • z) R D B.I (upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam) (fun _ => hz.g hA _)
+  obtain ⟨v, hvFirst, hvSecond, hvThird⟩ := pre (fun i => B.g (sampleDegrees i) • z) R D B.I (upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam) (fun _ => hz.g hA _)
     (hR.trans (hLamPowMono (by omega))) hD partitionEntropy (ArithmeticCore.Scales.upperLevel_le_two_mul (by linarith))
   obtain ⟨u, hFamilyBound, huProjection, huComparison⟩ := proj 𝒮 (restrictTo B.I) v _ _ (fun p => hDataZ p.1 (fun i => (sampleDegrees i : ℤ))
-    (fun i => B.g (sampleDegrees i) • localLift p) 6 ⊞₂ upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam • indexElement (𝒮 p).W B.I) (coordinate_restriction_nondegenerate _).1 hIndexBound2 (by linarith)
+    (fun i => B.g (sampleDegrees i) • localLift p) 6 ⊞₂ upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam • indexElement (𝒮 p).W B.I) (coordinate_restriction_nondegenerate _).1 hvFirst (by linarith)
     (by linarith)
   have hLocAtSix : Loc B.pointAtSix := Loc.rename2 ⟨_, coord_dependsOn_singleton q B.firstIndex⟩ _
-  obtain ⟨w, hwSpec, hwApprox, hwBound2⟩ := proj 𝒮 B.pointAtSix u _ _ (fun p => cutBoxAtSix (upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam) B (localLift p)) hLocAtSix hFamilyBound
+  obtain ⟨w, hwFirst, hwSecond, hwThird⟩ := proj 𝒮 B.pointAtSix u _ _ (fun p => cutBoxAtSix (upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam) B (localLift p)) hLocAtSix hFamilyBound
     (by linarith) (by linarith)
-  have hPullbackU := wittAdditionPullback 𝒮 u _ _ (fun p => cutBoxAtSix (upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam) B (localLift p)) hFamilyBound (by linarith) (by linarith)
-  have hPullbackW := wittAdditionPullback 𝒮 w _ _ (fun p => stabilizerProj B.pointAtSix (cutBoxAtSix (upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam) B (localLift p))) hwSpec (by linarith) (by linarith)
-  refine ⟨(B.g 6)⁻¹ • w, (hwSpec.g hA _).mono (by linarith) (by linarith [step m]), ?_, ?_,
-    ((((hvBound2.conj2 huComparison).conj2 hwBound2).conj2 hPullbackU).conj2 hPullbackW).mono (by linarith) ?_⟩
+  have hCutU := wittAdditionPullback 𝒮 u _ _ (fun p => cutBoxAtSix (upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam) B (localLift p)) hFamilyBound (by linarith) (by linarith)
+  have hCutW := wittAdditionPullback 𝒮 w _ _ (fun p => stabilizerProj B.pointAtSix (cutBoxAtSix (upperLevel (ArithmeticCore.Scales.etaOfScale s) s.lam) B (localLift p))) hwFirst (by linarith) (by linarith)
+  refine ⟨(B.g 6)⁻¹ • w, (hwFirst.g hA _).mono (by linarith) (by linarith [step m]), ?_, ?_,
+    ((((hvThird.conj2 huComparison).conj2 hwThird).conj2 hCutU).conj2 hCutW).mono (by linarith) ?_⟩
   ·
     have cc := (stabilizer_fixed_closed_subcone (X := A.M.F) B.pointAtSix).1.closed_convex_nonempty (stabilizer_fixed_closed_subcone B.pointAtSix).2
     rw [← _root_.dist_smul (B.g 6), smul_stabilizer_proj, smul_inv_smul]
-    exact ((CompleteCATZeroSpace.dist_proj_le cc w (CompleteCATZeroSpace.proj_mem cc u)).trans hwApprox).trans (by linarith [pos (c + 3)])
+    exact ((CompleteCATZeroSpace.dist_proj_le cc w (CompleteCATZeroSpace.proj_mem cc u)).trans hwSecond).trans (by linarith [pos (c + 3)])
   · have hNormSmulEq : ∀ (g : RenamingGroup) (y : A.M.F), norm2 (g • y) = norm2 y := fun g y => by
       rw [norm2, norm2, ← _root_.dist_smul g y, action_zero]
     have h₁ := Lift.norm_stabilizerProj_le B.pointAtSix u
     have h₂ := Lift.norm_stabilizerProj_le (restrictTo B.I) v
-    simp only [hNormSmulEq, Fin.sum_univ_three] at hvApprox ⊢
-    unfold norm2 at h₁ h₂ hvApprox ⊢
+    simp only [hNormSmulEq, Fin.sum_univ_three] at hvSecond ⊢
+    unfold norm2 at h₁ h₂ hvSecond ⊢
     linarith [dist_triangle w (stabilizerProj B.pointAtSix u) 0, dist_triangle u (stabilizerProj (restrictTo B.I) v) 0]
   · rintro p ⟨⟨⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩, h₅⟩
     have h₁ := h₁ fun i => (𝒮 p).shiftIncrement (B.g (sampleDegrees i) • localLift p)

@@ -36,7 +36,7 @@ theorem CoeffFiltrationBound.add (hΦ : Monotone Φ.F) (ha : CoeffFiltrationBoun
     CoeffFiltrationBound p Φ α γ m (a + b) :=
   fun j hj => (HasWittDegreeBound.add (ha.hasWittDegreeBound hΦ hj) (hb.hasWittDegreeBound hΦ hj)) j le_rfl
 
-private theorem CoeffFiltrationBound.neg2 (hΦ : Monotone Φ.F) (ha : CoeffFiltrationBound p Φ α γ m a) :
+private theorem CoeffFiltrationBound.neg_of_monotone_filtration (hΦ : Monotone Φ.F) (ha : CoeffFiltrationBound p Φ α γ m a) :
     CoeffFiltrationBound p Φ α γ m (-a) :=
   fun j hj => (HasWittDegreeBound.neg2 (ha.hasWittDegreeBound hΦ hj)) j le_rfl
 
@@ -171,7 +171,7 @@ def slopedWittFiltration [CharP S p] (hΦ : Monotone Φ.F) (α m : ℕ) : Filtra
     { carrier := {a | CoeffFiltrationBound p Φ α γ m a}
       add_mem' := CoeffFiltrationBound.add hΦ
       zero_mem' := CoeffFiltrationBound.topPath
-      neg_mem' := CoeffFiltrationBound.neg2 hΦ }
+      neg_mem' := CoeffFiltrationBound.neg_of_monotone_filtration hΦ }
   one := CoeffFiltrationBound.of_hasWittDegreeBound hΦ HasWittDegreeBound.one2
   mul := CoeffFiltrationBound.mul hΦ
 

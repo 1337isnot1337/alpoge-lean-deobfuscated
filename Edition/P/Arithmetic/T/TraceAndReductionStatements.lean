@@ -11,7 +11,7 @@ public import P.Arithmetic.C.CoefficientHeightFunctions
 
 open Polynomial NumberField IsDedekindDomain
 
-namespace ArithmeticCore.hNPos4.ExplicitInequalities2
+namespace ArithmeticCore.UniformSelection.ExplicitInequalities2
 
 def TraceDualBasisFormula : Prop :=
   ∀ (K L : Type) [Field K] [Field L] [Algebra K L] [FiniteDimensional K L] [Algebra.IsSeparable K L] (θ : L),
@@ -38,4 +38,4 @@ def CrtSmallSolution : Prop :=
   ∀ (P : Finset ℕ) (e r : ℕ → ℕ), (∀ q ∈ P, q.Prime) →
     ∃ x : ℕ, x < ∏ q ∈ P, q ^ e q ∧ ∀ q ∈ P, x ≡ r q [MOD q ^ e q]
 
-end ArithmeticCore.hNPos4.ExplicitInequalities2
+end ArithmeticCore.UniformSelection.ExplicitInequalities2

@@ -21,12 +21,12 @@ structure SaturatedFiltration (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω] whe
 namespace SaturatedFiltration
 variable {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω)
 
-def degree3 : ℕ := finrank AlgNumbers⟮C.t⟯ Ω
-def Over (v : IndexSet Ω) (b : AlgNumbers) (e : ℕ) : Prop := 0 < e ∧ v.1 (C.t - algebraMap AlgNumbers Ω b) = exp (-e : ℤ)
-def unramifiedAtInfinity : Prop := ∀ v : IndexSet Ω, 1 < v.1 C.t → v.1 C.t = exp (1 : ℤ)
-def isAdaptedGenerator (s : Ω) : Prop := IsIntegral (Algebra.adjoin AlgNumbers {C.t}) s ∧ AlgNumbers⟮C.t, s⟯ = ⊤ ∧
+def coveringDegree : ℕ := finrank AlgNumbers⟮C.t⟯ Ω
+def Over (v : FunctionFieldPlace Ω) (b : AlgNumbers) (e : ℕ) : Prop := 0 < e ∧ v.1 (C.t - algebraMap AlgNumbers Ω b) = exp (-e : ℤ)
+def SimplePolesOfT : Prop := ∀ v : FunctionFieldPlace Ω, 1 < v.1 C.t → v.1 C.t = exp (1 : ℤ)
+def IsGoodGenerator (s : Ω) : Prop := IsIntegral (Algebra.adjoin AlgNumbers {C.t}) s ∧ AlgNumbers⟮C.t, s⟯ = ⊤ ∧
   ∀ v b e, C.Over v b e → 2 ≤ e → v.1 (C.d s) = exp (e - 1 : ℤ)
-def map_filter_compl (ρ : Ω) (N M : ℕ) (w : Ω) : Ω :=
+def iteratedTwistedDerivative (ρ : Ω) (N M : ℕ) (w : Ω) : Ω :=
   ((List.range N).flatMap fun e => (List.range M).map fun i => (e + 1, M - i)).foldl
     (fun u (p : ℕ × ℕ) => p.1 * ρ * C.d u + p.2 * C.d ρ * u) w
 end SaturatedFiltration
@@ -57,78 +57,78 @@ structure ImportedModel (δ : ℕ) (Λ : ℝ) where
 
 def ImportedModel.ForGenericSequence {δ : ℕ} {Λ : ℝ} (M : ImportedModel K δ Λ) (i : K →+* AlgNumbers) {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω)
     (y : Ω) : Prop :=
-  value2 ((algebraMap AlgNumbers Ω).comp i) C.t y M.g = 0 ∧ AlgNumbers⟮C.t, y⟯ = ⊤ ∧ C.degree3 = M.g.natDegree
+  value2 ((algebraMap AlgNumbers Ω).comp i) C.t y M.g = 0 ∧ AlgNumbers⟮C.t, y⟯ = ⊤ ∧ C.coveringDegree = M.g.natDegree
 end Model
 
-def finitePlaceAndIntegralityBounds : Prop := ∀ (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω),
-  (∀ v : IndexSet Ω, v.1 C.t ≤ 1 → ∃ b e, C.Over v b e) ∧ (∀ v b e, C.Over v b e → e ≤ C.degree3) ∧
-  (∀ b, {v | ∃ e, C.Over v b e}.encard ≤ C.degree3) ∧
-  ∀ w : Ω, (∀ v : IndexSet Ω, v.1 C.t ≤ 1 → v.1 w ≤ 1) → IsIntegral (Algebra.adjoin AlgNumbers {C.t}) w
+def FinitePlaceBoundsAndIntegrality : Prop := ∀ (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω),
+  (∀ v : FunctionFieldPlace Ω, v.1 C.t ≤ 1 → ∃ b e, C.Over v b e) ∧ (∀ v b e, C.Over v b e → e ≤ C.coveringDegree) ∧
+  (∀ b, {v | ∃ e, C.Over v b e}.encard ≤ C.coveringDegree) ∧
+  ∀ w : Ω, (∀ v : FunctionFieldPlace Ω, v.1 C.t ≤ 1 → v.1 w ≤ 1) → IsIntegral (Algebra.adjoin AlgNumbers {C.t}) w
 
-def localDerivativeEstimate : Prop := ∀ (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω) (v : IndexSet Ω) (b : AlgNumbers) (e : ℕ) (j : ℤ)
+def LocalDerivativeLeadingTermEstimate : Prop := ∀ (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω) (v : FunctionFieldPlace Ω) (b : AlgNumbers) (e : ℕ) (j : ℤ)
   (w : Ω), C.Over v b e → v.1 w = exp (-j) → v.1 (e * (C.t - algebraMap AlgNumbers Ω b) * C.d w - j * w) < v.1 w
 
-def poleClearingOperatorBounds : Prop := ∀ (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω) (v : IndexSet Ω) (b : AlgNumbers) (e N M : ℕ)
+def LocalFilterValuationBounds : Prop := ∀ (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω) (v : FunctionFieldPlace Ω) (b : AlgNumbers) (e N M : ℕ)
   (R : AlgNumbers[X]) (w : Ω), C.Over v b e → e ≤ N → R.eval b = 0 → (derivative R).eval b ≠ 0 →
-    (v.1 w ≤ exp (M : ℤ) → v.1 (C.map_filter_compl (aeval C.t R) N M w) ≤ 1) ∧
-    (v.1 w ≤ 1 → v.1 (C.map_filter_compl (aeval C.t R) N M w) = v.1 w)
-def poleClearingFromLocalDerivative : Prop := localDerivativeEstimate → poleClearingOperatorBounds
+    (v.1 w ≤ exp (M : ℤ) → v.1 (C.iteratedTwistedDerivative (aeval C.t R) N M w) ≤ 1) ∧
+    (v.1 w ≤ 1 → v.1 (C.iteratedTwistedDerivative (aeval C.t R) N M w) = v.1 w)
+def LocalFilterBoundsOfDerivativeEstimate : Prop := LocalDerivativeLeadingTermEstimate → LocalFilterValuationBounds
 
-def ramifiedPlaceUniformizerBound : Prop := ∀ (K : Type) [Field K] [NumberField K] (δ : ℕ) (Λ : ℝ) (M : ImportedModel K δ Λ) (i : K →+* AlgNumbers)
-  (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω) (y : Ω) (v : IndexSet Ω) (b : AlgNumbers) (e : ℕ), M.ForGenericSequence i C y →
+def RamifiedPlaceUniformizerRepresentation : Prop := ∀ (K : Type) [Field K] [NumberField K] (δ : ℕ) (Λ : ℝ) (M : ImportedModel K δ Λ) (i : K →+* AlgNumbers)
+  (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω) (y : Ω) (v : FunctionFieldPlace Ω) (b : AlgNumbers) (e : ℕ), M.ForGenericSequence i C y →
     C.Over v b e → 2 ≤ e → value2 i b 0 (.C M.Δ) = 0 ∧ ∃ c : Fin (2 * δ ^ 3 + 1) × Fin δ → AlgNumbers,
       v.1 ((∑ p, c p • (C.t ^ (p.1 : ℕ) * y ^ (p.2 : ℕ))) / value2 ((algebraMap AlgNumbers Ω).comp i) C.t y (.C M.Δ)) = exp (-1 : ℤ)
 
-def shiftedNormDenominatorBound : Prop := ∀ (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω) (g : ℕ) (s : Ω) (S : Finset AlgNumbers), 2 ≤ g →
-  Genus2 Ω g → C.unramifiedAtInfinity → C.isAdaptedGenerator s → (∀ v b e, C.Over v b e → 2 ≤ e → b ∈ S) →
-    2 ≤ C.degree3 ∧ ∃ l ≤ S.card * C.degree3, ∀ A B : AlgNumbers[X], B ≠ 0 →
-      (Algebra.norm AlgNumbers⟮C.t⟯ ((l : Ω) + C.d s) : Ω) * aeval C.t B = aeval C.t A → 2 * C.degree3 < B.natDegree
+def ShiftedDerivativeNormDenominatorBound : Prop := ∀ (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω) (g : ℕ) (s : Ω) (S : Finset AlgNumbers), 2 ≤ g →
+  Genus2 Ω g → C.SimplePolesOfT → C.IsGoodGenerator s → (∀ v b e, C.Over v b e → 2 ≤ e → b ∈ S) →
+    2 ≤ C.coveringDegree ∧ ∃ l ≤ S.card * C.coveringDegree, ∀ A B : AlgNumbers[X], B ≠ 0 →
+      (Algebra.norm AlgNumbers⟮C.t⟯ ((l : Ω) + C.d s) : Ω) * aeval C.t B = aeval C.t A → 2 * C.coveringDegree < B.natDegree
 
-def dataFromNormDenominatorBound : Prop := ∀ (K : Type) [Field K] [NumberField K] (i : K →+* AlgNumbers) (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω]
-  (C : SaturatedFiltration Ω) (s : Ω) (a l : ℕ) (G : (hFLe3 K)[X]), 1 ≤ a → 2 ≤ C.degree3 → CoordDual a C.degree3 G → AlgNumbers⟮C.t, s⟯ = ⊤ →
+def DehomogenizedEquationBounds : Prop := ∀ (K : Type) [Field K] [NumberField K] (i : K →+* AlgNumbers) (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω]
+  (C : SaturatedFiltration Ω) (s : Ω) (a l : ℕ) (G : (BinaryPolynomial K)[X]), 1 ≤ a → 2 ≤ C.coveringDegree → WeightedMonicForm a C.coveringDegree G → AlgNumbers⟮C.t, s⟯ = ⊤ →
     G.eval₂ (MvPolynomial.eval₂Hom ((algebraMap AlgNumbers Ω).comp i) ![1, C.t]) s = 0 →
     (∀ A B : AlgNumbers[X], B ≠ 0 → (Algebra.norm AlgNumbers⟮C.t⟯ ((l : Ω) + C.d s) : Ω) * aeval C.t B = aeval C.t A →
-      2 * C.degree3 < B.natDegree) →
-    Data2 a C.degree3 G 0 (-1) (MvPolynomial.C (l : K) * MvPolynomial.X 0 ^ (a - 1))
+      2 * C.coveringDegree < B.natDegree) →
+    WeightedCurveData a C.coveringDegree G 0 (-1) (MvPolynomial.C (l : K) * MvPolynomial.X 0 ^ (a - 1))
 
-def HasGaussianFiltrationModel : Prop := ∀ (δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* AlgNumbers) (G : MvPolynomial (Fin 2) K)
+def BoundedPlaneModelExists : Prop := ∀ (δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* AlgNumbers) (G : MvPolynomial (Fin 2) K)
   (H : ℝ), G.totalDegree ≤ δ → IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
     ∃ (M : ImportedModel K δ ((δ * finrank ℚ K + 2) ^ 14 * (H + 1))) (Ω : Type) (_ : Field Ω) (_ : Algebra AlgNumbers Ω) (C : SaturatedFiltration Ω)
-      (y : Ω) (g : ℕ), M.ForGenericSequence i C y ∧ C.unramifiedAtInfinity ∧ 2 ≤ g ∧ Genus2 Ω g ∧
+      (y : Ω) (g : ℕ), M.ForGenericSequence i C y ∧ C.SimplePolesOfT ∧ 2 ≤ g ∧ Genus2 Ω g ∧
       ∀ P : Fin 2 → K, MvPolynomial.eval P G = 0 → ∀ j, StatementData.ht (P j) ≤ (δ + 2) ^ 6 * (H + 1) ∨
         ∃ t₀ y₀ : K, value2 (RingHom.id K) t₀ y₀ M.g = 0 ∧ StatementData.ht (P j) ≤ (δ + 2) ^ 6 * (H + 1 + StatementData.ht t₀)
 
-def IteratedDerivativeNumeratorBound : Prop := ∀ (K : Type) [Field K] [NumberField K] (δ : ℕ) (Λ L : ℝ) (M : ImportedModel K δ Λ) (i : K →+* AlgNumbers)
+def BoundedFilterNumerator : Prop := ∀ (K : Type) [Field K] [NumberField K] (δ : ℕ) (Λ L : ℝ) (M : ImportedModel K δ Λ) (i : K →+* AlgNumbers)
   (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω) (y : Ω) (A : (𝓞 K)[X][X]), M.ForGenericSequence i C y →
     Sized2 A (2 * δ ^ 3) L → ∃ A' : (𝓞 K)[X][X], Sized2 A' (14 * δ ^ 8) (L + (δ + 2) ^ 10 * (Λ + 1)) ∧
       let ev := value2 ((algebraMap AlgNumbers Ω).comp i) C.t y
-      C.map_filter_compl (ev (.C M.R)) δ (2 * δ ^ 4) (ev A / ev (.C M.Δ)) = ev A' / ev (.C M.Δ) ^ (2 * δ ^ 5 + 1)
+      C.iteratedTwistedDerivative (ev (.C M.R)) δ (2 * δ ^ 4) (ev A / ev (.C M.Δ)) = ev A' / ev (.C M.Δ) ^ (2 * δ ^ 5 + 1)
 
 def BoundedAdaptedGeneratorExists : Prop := ∀ (K : Type) [Field K] [NumberField K] (δ : ℕ) (Λ : ℝ) (M : ImportedModel K δ Λ) (i : K →+* AlgNumbers)
   (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω) (y : Ω), M.ForGenericSequence i C y →
     ∃ A : (𝓞 K)[X][X], Sized2 A (14 * δ ^ 8) ((δ + 2) ^ 12 * (Λ + 1)) ∧
       let ev := value2 ((algebraMap AlgNumbers Ω).comp i) C.t y
-      C.isAdaptedGenerator (ev A / ev (.C M.Δ) ^ (2 * δ ^ 5 + 1))
-def adaptedGeneratorReduction : Prop := finitePlaceAndIntegralityBounds → localDerivativeEstimate → poleClearingOperatorBounds → ramifiedPlaceUniformizerBound → IteratedDerivativeNumeratorBound → BoundedAdaptedGeneratorExists
+      C.IsGoodGenerator (ev A / ev (.C M.Δ) ^ (2 * δ ^ 5 + 1))
+def BoundedAdaptedGeneratorReduction : Prop := FinitePlaceBoundsAndIntegrality → LocalDerivativeLeadingTermEstimate → LocalFilterValuationBounds → RamifiedPlaceUniformizerRepresentation → BoundedFilterNumerator → BoundedAdaptedGeneratorExists
 
-def IntegralQuotientEquationBound : Prop := ∀ (K : Type) [Field K] [NumberField K] (δ m n : ℕ) (Λ L : ℝ) (M : ImportedModel K δ Λ)
+def BoundedIntegralGeneratorEquation : Prop := ∀ (K : Type) [Field K] [NumberField K] (δ m n : ℕ) (Λ L : ℝ) (M : ImportedModel K δ Λ)
   (i : K →+* AlgNumbers) (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω] (C : SaturatedFiltration Ω) (y : Ω) (A : (𝓞 K)[X][X]), M.ForGenericSequence i C y →
     Sized2 A m L → n ≤ m →
     let ev := value2 ((algebraMap AlgNumbers Ω).comp i) C.t y
     IsIntegral (Algebra.adjoin AlgNumbers {C.t}) (ev A / ev (.C M.Δ) ^ n) →
-    ∃ G : (hFLe3 K)[X], CoordDual (2 * δ * m) C.degree3 G ∧ nestedCoeffHeightSum G ≤ (m + δ + 2) ^ 14 * (L + Λ + 1) ∧
+    ∃ G : (BinaryPolynomial K)[X], WeightedMonicForm (2 * δ * m) C.coveringDegree G ∧ nestedCoeffHeightSum G ≤ (m + δ + 2) ^ 14 * (L + Λ + 1) ∧
       G.eval₂ (MvPolynomial.eval₂Hom ((algebraMap AlgNumbers Ω).comp i) ![1, C.t]) (ev A / ev (.C M.Δ) ^ n) = 0 ∧
       ∀ t₀ y₀ : K, value2 (RingHom.id K) t₀ y₀ M.g = 0 →
         StatementData.ht t₀ ≤ Λ + 1 ∨ ∃ s₀ : K, G.eval₂ (MvPolynomial.eval ![1, t₀]) s₀ = 0
 
-def BoundedWeightedModelReduction : Prop := ∀ (δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* AlgNumbers) (G : MvPolynomial (Fin 2) K)
+def BoundedHomogeneousPlaneModelExists : Prop := ∀ (δ : ℕ) (K : Type) [Field K] [NumberField K] (i : K →+* AlgNumbers) (G : MvPolynomial (Fin 2) K)
   (H : ℝ), G.totalDegree ≤ δ → IsIrreduciblePlaneModelOfGenusAtLeastTwo (MvPolynomial.map i G) → (∀ m, StatementData.ht (G.coeff m) ≤ H) →
-    ∃ N ≤ δ, ∃ (G' : (hFLe3 K)[X]) (α β : K) (lam : hFLe3 K), Data2 (28 * δ ^ 9) N G' α β lam ∧
-      nestedCoeffHeightSum G' + StatementData.ht α + StatementData.ht β + sourceHP lam ≤ (δ * finrank ℚ K + 2) ^ 200 * (H + 1) ∧
+    ∃ N ≤ δ, ∃ (G' : (BinaryPolynomial K)[X]) (α β : K) (lam : BinaryPolynomial K), WeightedCurveData (28 * δ ^ 9) N G' α β lam ∧
+      nestedCoeffHeightSum G' + StatementData.ht α + StatementData.ht β + multivariateCoeffHeightSum lam ≤ (δ * finrank ℚ K + 2) ^ 200 * (H + 1) ∧
       ∀ P : Fin 2 → K, MvPolynomial.eval P G = 0 → ∀ j, StatementData.ht (P j) ≤ (δ * finrank ℚ K + 2) ^ 200 * (H + 1) ∨
         ∃ s t : K, G'.eval₂ (MvPolynomial.eval ![1, t]) s = 0 ∧ StatementData.ht (P j) ≤ (δ + 2) ^ 6 * (H + 1 + StatementData.ht t)
-def polynomialDataFromModelBounds : Prop :=
-  HasGaussianFiltrationModel → ramifiedPlaceUniformizerBound → BoundedAdaptedGeneratorExists → IntegralQuotientEquationBound → shiftedNormDenominatorBound → dataFromNormDenominatorBound → BoundedWeightedModelReduction
-def explicitBoundsFromPolynomialData : Prop := BoundedWeightedModelReduction → ControlledApproximation.ExplicitCurveHeightBound → UniformPointCoordinateBounds
+def HomogeneousPlaneModelReduction : Prop :=
+  BoundedPlaneModelExists → RamifiedPlaceUniformizerRepresentation → BoundedAdaptedGeneratorExists → BoundedIntegralGeneratorEquation → ShiftedDerivativeNormDenominatorBound → DehomogenizedEquationBounds → BoundedHomogeneousPlaneModelExists
+def explicitBoundsFromPolynomialData : Prop := BoundedHomogeneousPlaneModelExists → ControlledApproximation.ExplicitCurveHeightBound → UniformPointCoordinateBounds
 
 end ArithmeticCore.PlaneModel2

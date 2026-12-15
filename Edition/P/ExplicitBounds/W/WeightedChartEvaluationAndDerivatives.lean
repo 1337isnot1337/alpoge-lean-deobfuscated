@@ -95,7 +95,7 @@ private theorem chart_eval_dehomogenize_ternary (F : MvPolynomial (Fin 3) K) (t0
     rw [hf]
     fin_cases i <;> simp
 
-private theorem eval_dehomogenize4 (c : hFLe3 K) (t0 : K) :
+private theorem eval_dehomogenize4 (c : BinaryPolynomial K) (t0 : K) :
     (dehomogenizeBinaryForm c).eval t0 = MvPolynomial.eval ![1, t0] c := by
   induction c using MvPolynomial.induction_on with
   | C k => simp [dehomogenizeBinaryForm]
@@ -105,7 +105,7 @@ private theorem eval_dehomogenize4 (c : hFLe3 K) (t0 : K) :
     rw [hf]
     fin_cases i <;> simp
 
-private theorem dehomogenize_pderiv (c : hFLe3 K) : dehomogenizeBinaryForm (MvPolynomial.pderiv 1 c) = derivative
+private theorem dehomogenize_pderiv (c : BinaryPolynomial K) : dehomogenizeBinaryForm (MvPolynomial.pderiv 1 c) = derivative
     (dehomogenizeBinaryForm c) := by
   induction c using MvPolynomial.induction_on with
   | C k => simp [dehomogenizeBinaryForm]
@@ -126,25 +126,25 @@ private theorem coeff_coeffDerivative2 (u : K[X][X]) (n : ℕ) : (innerDerivativ
   · rfl
   · rw [notMem_support_iff.mp h, derivative_zero]
 
-private theorem coeff_coordinate_derivative (i : Fin 2) (G : (hFLe3 K)[X]) (n : ℕ) :
-    (coordWeight i G).coeff n = MvPolynomial.pderiv i (G.coeff n) := by
-  rw [ArithmeticCore.D.coordWeight, finsetSum_coeff]
+private theorem coeff_coordinate_derivative (i : Fin 2) (G : (BinaryPolynomial K)[X]) (n : ℕ) :
+    (coefficientPartialDerivative i G).coeff n = MvPolynomial.pderiv i (G.coeff n) := by
+  rw [ArithmeticCore.D.coefficientPartialDerivative, finsetSum_coeff]
   simp only [coeff_monomial, Finset.sum_ite_eq']
   split_ifs with h
   · rfl
   · rw [notMem_support_iff.mp h, map_zero]
 
-theorem dehomogenize_pderiv_one3 (G : (hFLe3 K)[X]) : Curves2.dehomogenize (coordWeight 1 G) = innerDerivative (Curves2.dehomogenize G) := by
+theorem dehomogenize_pderiv_one3 (G : (BinaryPolynomial K)[X]) : Curves2.dehomogenize (coefficientPartialDerivative 1 G) = innerDerivative (Curves2.dehomogenize G) := by
   ext1 n
   rw [coeff_coeffDerivative2, Curves2.dehomogenize, Curves2.dehomogenize, coeff_map, coeff_map,
       coeff_coordinate_derivative]
   exact dehomogenize_pderiv _
 
-theorem dehomogenize_derivative2 (G : (hFLe3 K)[X]) : Curves2.dehomogenize (derivative G) = derivative
+theorem dehomogenize_derivative2 (G : (BinaryPolynomial K)[X]) : Curves2.dehomogenize (derivative G) = derivative
     (Curves2.dehomogenize G) :=
   (derivative_map G _).symm
 
-private theorem rename_isWeightedHomogeneous {a d : ℕ} {c : hFLe3 K} (hc : c.IsHomogeneous d) :
+private theorem rename_isWeightedHomogeneous {a d : ℕ} {c : BinaryPolynomial K} (hc : c.IsHomogeneous d) :
     (MvPolynomial.rename ![(0 : Fin 3), 2] c).IsWeightedHomogeneous (curveWeights a) d := by
   conv_lhs => rw [c.as_sum]
   rw [map_sum]
@@ -157,14 +157,14 @@ private theorem rename_isWeightedHomogeneous {a d : ℕ} {c : hFLe3 K} (hc : c.I
   refine Finsupp.sum_congr fun j _ => ?_
   fin_cases j <;> simp [curveWeights]
 
-def IsWeightedGraded (a w : ℕ) (H : (hFLe3 K)[X]) : Prop :=
+def IsWeightedGraded (a w : ℕ) (H : (BinaryPolynomial K)[X]) : Prop :=
   (∀ i, (H.coeff i).IsHomogeneous (w - a * i)) ∧ ∀ i, w < a * i → H.coeff i = 0
 
-private theorem IsWeightedGraded.mul_le_of_mem_support {a w : ℕ} {H : (hFLe3 K)[X]} (hH : IsWeightedGraded a w H)
+private theorem IsWeightedGraded.mul_le_of_mem_support {a w : ℕ} {H : (BinaryPolynomial K)[X]} (hH : IsWeightedGraded a w H)
     {i : ℕ} (hi : i ∈ H.support) : a * i ≤ w :=
   not_lt.mp fun h => mem_support_iff.mp hi (hH.2 i h)
 
-theorem homogenize_isWeightedHomogeneous {a w : ℕ} {H : (hFLe3 K)[X]} (hH : IsWeightedGraded a w H) :
+theorem homogenize_isWeightedHomogeneous {a w : ℕ} {H : (BinaryPolynomial K)[X]} (hH : IsWeightedGraded a w H) :
     (threeVariableEmbedding H).IsWeightedHomogeneous (curveWeights a) w := by
   rw [threeVariableEmbedding, eval₂_eq_sum, sum_def]
   refine MvPolynomial.IsWeightedHomogeneous.sum _ _ _ fun i hi => ?_
@@ -175,7 +175,7 @@ theorem homogenize_isWeightedHomogeneous {a w : ℕ} {H : (hFLe3 K)[X]} (hH : Is
   have := Nat.mul_comm i a
   omega
 
-theorem eval_lift_weighted_embedding {a w : ℕ} {H : (hFLe3 K)[X]} (hH : IsWeightedGraded a w H)
+theorem eval_lift_weighted_embedding {a w : ℕ} {H : (BinaryPolynomial K)[X]} (hH : IsWeightedGraded a w H)
     (ξ : Fin 3 × Fin 2 → K) (h0 : ξ (0, 0) ≠ 0) :
     MvPolynomial.eval ξ (renameToZerothCoordinates2 K (threeVariableEmbedding H)) =
       ξ (0, 0) ^ w * evalBivariate2 (Curves2.dehomogenize H) (ξ (2, 0) / ξ (0, 0)) (ξ (1, 0) / ξ (0, 0) ^
@@ -205,7 +205,7 @@ theorem eval_lift_weighted_embedding {a w : ℕ} {H : (hFLe3 K)[X]} (hH : IsWeig
   have := pow_ne_zero (a * i) h0
   field_simp
 
-theorem IsWeightedGraded.derivative2 {a w : ℕ} {H : (hFLe3 K)[X]} (hH : IsWeightedGraded a w H) :
+theorem IsWeightedGraded.derivative2 {a w : ℕ} {H : (BinaryPolynomial K)[X]} (hH : IsWeightedGraded a w H) :
     IsWeightedGraded a (w - a) (derivative H) := by
   refine ⟨fun i => ?_, fun i hi => ?_⟩
   · rw [coeff_derivative]
@@ -214,8 +214,8 @@ theorem IsWeightedGraded.derivative2 {a w : ℕ} {H : (hFLe3 K)[X]} (hH : IsWeig
     simpa using h1
   · rw [coeff_derivative, hH.2 (i + 1) (by rw [Nat.mul_succ]; omega), zero_mul]
 
-theorem IsWeightedGraded.coordinate_derivative_one {a w : ℕ} {H : (hFLe3 K)[X]} (hH : IsWeightedGraded a w H) :
-    IsWeightedGraded a (w - 1) (coordWeight 1 H) := by
+theorem IsWeightedGraded.coordinate_derivative_one {a w : ℕ} {H : (BinaryPolynomial K)[X]} (hH : IsWeightedGraded a w H) :
+    IsWeightedGraded a (w - 1) (coefficientPartialDerivative 1 H) := by
   refine ⟨fun i => ?_, fun i hi => ?_⟩
   · rw [coeff_coordinate_derivative, show w - 1 - a * i = w - a * i - 1 by omega]
     exact (hH.1 i).pderiv
@@ -228,11 +228,11 @@ theorem IsWeightedGraded.coordinate_derivative_one {a w : ℕ} {H : (hFLe3 K)[X]
       · rw [MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp (h0.totalDegree hc),
           MvPolynomial.pderiv_C]
 
-private theorem homogenize_add2 (G H : (hFLe3 K)[X]) : threeVariableEmbedding (G + H) = threeVariableEmbedding G +
+private theorem homogenize_add2 (G H : (BinaryPolynomial K)[X]) : threeVariableEmbedding (G + H) = threeVariableEmbedding G +
     threeVariableEmbedding H :=
   eval₂_add _ _
 
-theorem pderiv_one_homogenize (H : (hFLe3 K)[X]) :
+theorem pderiv_one_homogenize (H : (BinaryPolynomial K)[X]) :
     MvPolynomial.pderiv (1 : Fin 3) (threeVariableEmbedding H) = threeVariableEmbedding (derivative H) := by
   induction H using Polynomial.induction_on' with
   | add p q hp hq => rw [derivative_add, homogenize_add2, homogenize_add2, map_add, hp, hq]
@@ -249,19 +249,19 @@ theorem pderiv_one_homogenize (H : (hFLe3 K)[X]) :
       AlgHom.coe_toRingHom, map_mul, map_natCast, smul_eq_mul, nsmul_eq_mul]
     ring
 
-theorem pderiv_two_homogenize (H : (hFLe3 K)[X]) :
-    MvPolynomial.pderiv (2 : Fin 3) (threeVariableEmbedding H) = threeVariableEmbedding (coordWeight 1 H) := by
+theorem pderiv_two_homogenize (H : (BinaryPolynomial K)[X]) :
+    MvPolynomial.pderiv (2 : Fin 3) (threeVariableEmbedding H) = threeVariableEmbedding (coefficientPartialDerivative 1 H) := by
   have hinj : Function.Injective ![(0 : Fin 3), 2] := by
     intro x y h
     fin_cases x <;> fin_cases y <;> simp_all
   induction H using Polynomial.induction_on' with
   | add p q hp hq =>
-    have hCoordAdd : coordWeight 1 (p + q) = coordWeight 1 p + coordWeight 1 q := by
+    have hCoordAdd : coefficientPartialDerivative 1 (p + q) = coefficientPartialDerivative 1 p + coefficientPartialDerivative 1 q := by
       ext1 n
       simp only [coeff_coordinate_derivative, coeff_add, map_add]
     rw [hCoordAdd, homogenize_add2, homogenize_add2, map_add, hp, hq]
   | monomial n c =>
-    have hCoordMonomial : coordWeight 1 (monomial n c) = monomial n (MvPolynomial.pderiv 1 c) := by
+    have hCoordMonomial : coefficientPartialDerivative 1 (monomial n c) = monomial n (MvPolynomial.pderiv 1 c) := by
       ext1 m
       rw [coeff_coordinate_derivative, coeff_monomial, coeff_monomial]
       split_ifs <;> simp
@@ -325,7 +325,7 @@ theorem eval_lift_weighted_homogeneous {a e : ℕ} {F : MvPolynomial (Fin 3) K}
     fin_cases j <;> simp [curveWeights, mul_div_cancel₀ _ h0, mul_div_cancel₀ _ ha]
   rw [chart_eval_dehomogenize_ternary, renameToZerothCoordinates2, MvPolynomial.eval_rename, hCoeffBound15, eval_scale_weightedHomogeneous hF]
 
-theorem eval_lift_renamed_homogeneous {d : ℕ} {r : hFLe3 K} (hr : r.IsHomogeneous d)
+theorem eval_lift_renamed_homogeneous {d : ℕ} {r : BinaryPolynomial K} (hr : r.IsHomogeneous d)
     (ξ : Fin 3 × Fin 2 → K) (h0 : ξ (0, 0) ≠ 0) :
     MvPolynomial.eval ξ (renameToZerothCoordinates2 K (MvPolynomial.rename ![(0 : Fin 3), 2] r)) =
       ξ (0, 0) ^ d * (dehomogenizeBinaryForm r).eval (ξ (2, 0) / ξ (0, 0)) := by

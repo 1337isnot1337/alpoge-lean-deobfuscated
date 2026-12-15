@@ -11,7 +11,7 @@ public import P.Auxiliary.G.GeodesicValuationDistanceConvexity
 
 open Finset Filter Topology
 
-namespace AuxiliaryTheory.planeCurveHeightBound
+namespace AuxiliaryTheory.FourPointGeometry
 
 theorem convex_tangent_le_endpoints {g : ℝ → ℝ} {m r : ℝ} (hg : ConvexOn ℝ (Set.Icc (0 : ℝ) 1) g) (hr : r ∈ Set.Ioo (0 : ℝ) 1)
     (hm : HasDerivAt g m r) : g r - r * m ≤ g 0 ∧ g r + (1 - r) * m ≤ g 1 := by
@@ -83,4 +83,4 @@ theorem exists_cos_eq_of_abs_lt_one {k : ℝ} (hk : |k| < 1) : ∃ θ ∈ Set.Io
   refine ⟨Real.arccos k, ⟨Real.arccos_pos.2 h2, ?_⟩, Real.cos_arccos h1.le h2.le⟩
   exact (Real.arccos_le_pi k).lt_of_ne fun h => h1.not_ge (Real.arccos_eq_pi.1 h)
 
-end AuxiliaryTheory.planeCurveHeightBound
+end AuxiliaryTheory.FourPointGeometry

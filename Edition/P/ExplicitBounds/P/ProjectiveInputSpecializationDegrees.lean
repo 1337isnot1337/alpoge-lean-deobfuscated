@@ -81,7 +81,7 @@ private theorem input_bound_of_specialization {γ σ ν ζ φ : Type} [Finite σ
       (∀ f i, evalParamsAndVars c' x 𝒜.D * Z f i = evalAtRoot c' x Θ (𝒜.z f i)) →
       (∀ f, evalParamsAndVars c' x 𝒜.D * β f = evalAtRoot c' x Θ (𝒜.β f)) →
       ∃ q : Fin m → S, (∀ i f, q i = leadingProduct (β f) (R i f) (Z f)) ∧
-        ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (transferMap p (fun _ : σ => n) _ h) =
+        ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (wittFrobeniusSubstitution p (fun _ : σ => n) _ h) =
           ∑ i, ev (PrimeFieldClosure p) _ (fun l => x (.inl l)) (A i) * q i)
     (hResidueClosure : Construction6.renameCompatibility p (PrimeFieldClosure p) n)
     {R' : Fin m → φ → Construction6.TruncWittPoly (PrimeFieldClosure p) n (Option ζ)} {A' : Fin m →
@@ -103,7 +103,7 @@ private theorem input_bound_of_specialization {γ σ ν ζ φ : Type} [Finite σ
           i)) = 0) ∧
     ev (PrimeFieldClosure p) _ x (Construction6.denominatorPower p _ n (β := PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ φ)
         (PeriodBounds.QuotientAndDeterminantSizeBounds.specialize c' den) *
-        transferMap p _ _ (rename
+        wittFrobeniusSubstitution p _ _ (rename
                 (fun s => Sum.inl (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.baseVariable2 s))
                     (PeriodBounds.QuotientAndDeterminantSizeBounds.homogenizeToDegree2 e h)) -
       ∑ i, Construction6.renameWittVariables p _ n Sum.inl (PeriodBounds.QuotientAndDeterminantSizeBounds.cofactorSection p _ n c' cof (A' i)) *
@@ -214,7 +214,7 @@ private theorem input_bound_of_specialization {γ σ ν ζ φ : Type} [Finite σ
     have hLeftEval := PeriodBounds.QuotientAndDeterminantSizeBounds.ev_frobenius_lift (K := PrimeFieldClosure p) hn (fun l => t (.inl l)) h
     have hEvalFull : ev (PrimeFieldClosure p)
         (fun _ : PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable (σ ⊕ ν) φ ⊕ PeriodBounds.QuotientAndDeterminantSizeBounds.ChartOutputIndex ζ φ => n) x
-        (transferMap p _ _ (rename
+        (wittFrobeniusSubstitution p _ _ (rename
             (fun s => Sum.inl (PeriodBounds.QuotientAndDeterminantSizeBounds.AuxiliaryVariable.baseVariable2 s))
                 (PeriodBounds.QuotientAndDeterminantSizeBounds.homogenizeToDegree2 e h))) =
         PeriodBounds.QuotientAndDeterminantSizeBounds.frobeniusConstantCoeff3 p n S (x (.inl (.inl none))) ^ e * ∑ i, ev (PrimeFieldClosure p) _

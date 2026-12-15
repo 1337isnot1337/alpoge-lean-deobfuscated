@@ -31,7 +31,7 @@ theorem five_exp_counts_of_parameterized_count (k : CountingPrerequisites) (coun
     FiveLevelFieldAndTorsionBounds := by
   have core := FieldCountReductions.unramified_outside_of_core2 _ FieldCounting.DiscriminantTools.discr_dvd_pow_holds
       (FieldCountReductions.core_count_from_generators FieldCountReductions.generatorHeightExponent _ k.discriminant k.generated count)
-  have h : UnramifiedOutsideWith2 fiveLevelFieldCountConstant := fun d g m hm =>
+  have h : FieldsUnramifiedOutsideBound fiveLevelFieldCountConstant := fun d g m hm =>
     UniformCountConsequences.at_most_mono (core d g m hm) subset_rfl
         (CountingFieldsBounds2.scaled_rpow_le (five_exponential_comparisons.1 d g) (Nat.cast_nonneg m) _)
   exact ⟨h, FieldCountReductions.multiplicity_of_unramified_outside _ h, FieldCountReductions.nearly_linear_of_multiplicity _
@@ -46,13 +46,13 @@ theorem five_exp_counts_of_parameterized_count (k : CountingPrerequisites) (coun
 
 theorem five_exp_counts_of_ingredients (k : CountingPrerequisites) (s : AuxiliaryEstimates3) (hProjectiveInput2 : ProjectiveEstimates.LevelBounds.LevelBoundsAllLevels) :
     FiveLevelFieldAndTorsionBounds :=
-  have frameReduction := s.frameReduction k.additionLawsExistIff k.short
-      (s.frames s.cut (s.step s.stepInput2 (s.auxiliary_structure_of_components k.primeDivisors) k.mono s.height hProjectiveInput2))
-  have linear := s.linear k.additionLawsExistIff (s.speed k.additionLawsExistIff k.roots.dual k.roots.product k.roots.separation
-    k.roots.vector (s.growth3 k.additionLawsExistIff (k.roots.roots k.additionLawsExistIff)))
-  five_exp_counts_of_parameterized_count k (parameterized_minimal_count_reduction k.minimalityData linear
-    (s.rootData2 k.roots.pairModel_property k.roots.coefficientVariation k.roots.split
-    (s.integral k.compatibility2 k.radical k.roots.pairModel_property k.roots.strict))
-        (s.count s.avoid s.cells (s.cluster k.additionLawsExistIff frameReduction s.rigid_cluster_coloring)))
+  have deriveControlledColorPairs := s.deriveControlledColorPairs k.polynomialBoundLaws k.short
+      (s.frames s.cut (s.step s.regularFrameConstruction (s.auxiliary_structure_of_components k.rationalPlaceEquivalence) k.mono s.height hProjectiveInput2))
+  have linear := s.linear k.polynomialBoundLaws (s.speed k.polynomialBoundLaws k.roots.dual k.roots.product k.roots.separation
+    k.roots.vector (s.deriveRootProductBound k.polynomialBoundLaws (k.roots.roots k.polynomialBoundLaws)))
+  five_exp_counts_of_parameterized_count k (parameterized_minimal_count_reduction k.minimalPolynomialCoeffBound linear
+    (s.deriveMinimalPolynomialRigidity k.roots.pairModel_property k.roots.coefficientVariation k.roots.split
+    (s.integral k.finitePlaceDiscriminantBounds k.radical k.roots.pairModel_property k.roots.strict))
+        (s.count s.avoid s.cells (s.cluster k.polynomialBoundLaws deriveControlledColorPairs s.rigid_cluster_coloring)))
 
 end ArithBounds.CountingFieldsBounds2.TowerConstants2

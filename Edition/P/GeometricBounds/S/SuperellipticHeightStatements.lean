@@ -15,10 +15,10 @@ namespace ArithmeticCore.MilnorWood2
 section
 variable {F : Type} [Field F] [NumberField F]
 
-def dual_number_point_separation {d : ℕ} (α : Fin d → F) (w : FinitePlace F) : ℝ := (⨆ p : Fin d × Fin d, w (α p.1 - α p.2)) /
+def placeSeparationRatio {d : ℕ} (α : Fin d → F) (w : FinitePlace F) : ℝ := (⨆ p : Fin d × Fin d, w (α p.1 - α p.2)) /
   ⨅ i, ⨆ p : {j // j ≠ i} × {j // j ≠ i}, w (α p.1.1 - α p.2.1)
 
-def localPairScore {d : ℕ} (α : Fin d → F) : ℝ := ∑ᶠ w : FinitePlace F, Real.log (dual_number_point_separation α w)
+def localPairScore {d : ℕ} (α : Fin d → F) : ℝ := ∑ᶠ w : FinitePlace F, Real.log (placeSeparationRatio α w)
 
 def HasTwistedGoodReduction (m : ℕ) (f : F[X]) (w : FinitePlace F) : Prop := ∃ (a b c e s : F) (g : F[X]), a * e - b * c ≠ 0 ∧
   g = C (s ^ m) * MvPolynomial.aeval ![C a * X + C b, C c * X + C e] (f.homogenize f.natDegree) ∧

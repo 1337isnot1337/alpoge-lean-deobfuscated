@@ -42,17 +42,17 @@ end Renaming
 
 private theorem frobenius_map_int_eq_coeff_pow (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (r m : ℕ)
     (f : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r) ℤ) :
-    transferMap p (uniformDepth r m) K (map (Int.castRingHom K) f) =
+    wittFrobeniusSubstitution p (uniformDepth r m) K (map (Int.castRingHom K) f) =
       (aeval (wittVariables p (uniformDepth r m) K) f).coeff 0 ^ p ^ m := by
   have : CharP (CoordPolynomial K (uniformDepth r m)) p :=
     charP_of_injective_algebraMap (MvPolynomial.C_injective _ K) p
   have : ExpChar (CoordPolynomial K (uniformDepth r m)) p := ExpChar.prime Fact.out
-  have h : (transferMap p (uniformDepth r m) K).toRingHom.comp (map (Int.castRingHom K)) =
+  have h : (wittFrobeniusSubstitution p (uniformDepth r m) K).toRingHom.comp (map (Int.castRingHom K)) =
       (iterateFrobenius (CoordPolynomial K (uniformDepth r m)) p m).comp
         (WittVector.constantCoeff.comp (aeval (wittVariables p (uniformDepth r m) K)).toRingHom) :=
     MvPolynomial.ringHom_ext (fun a => by rw [eq_intCast C a, map_intCast, map_intCast]) fun l => by
       simp only [RingHom.coe_comp, Function.comp_apply, map_X, AlgHom.toRingHom_eq_coe,
-        AlgHom.coe_toRingHom, aeval_X, iterateFrobenius_def, transferMap, Nat.add_sub_cancel]
+        AlgHom.coe_toRingHom, aeval_X, iterateFrobenius_def, wittFrobeniusSubstitution, Nat.add_sub_cancel]
       rfl
   have := RingHom.congr_fun h f
   simp only [RingHom.coe_comp, Function.comp_apply, AlgHom.toRingHom_eq_coe,
@@ -60,7 +60,7 @@ private theorem frobenius_map_int_eq_coeff_pow (p : ℕ) [Fact p.Prime] (K : Typ
   exact this
 
 theorem frobenius_rel_mem_relationSubspace (p : ℕ) [Fact p.Prime] (r m k : ℕ) (j : Fin 7) (hk : 1 ≤ k) :
-    transferMap p (uniformDepth r m) (PrimeFieldClosure p) (map (Int.castRingHom _) (ArithmeticCore.HeightElimination.rel r j)) ∈
+    wittFrobeniusSubstitution p (uniformDepth r m) (PrimeFieldClosure p) (map (Int.castRingHom _) (ArithmeticCore.HeightElimination.rel r j)) ∈
       relationSubspace p (PrimeFieldClosure p) r m k := by
   have : CharP (PrimeFieldClosure p) p :=
     charP_of_injective_algebraMap (algebraMap (ZMod p) (PrimeFieldClosure p)).injective p
@@ -127,12 +127,12 @@ theorem relationSubspace_map_le (p : ℕ) [Fact p.Prime] (d r m k : ℕ) (i : Fi
 
 theorem embedCopy_frobenius (p : ℕ) [Fact p.Prime] (d r m : ℕ) (i : Fin d)
     (f : MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r) (PrimeFieldClosure p)) :
-    embedCopy p _ d r m i (transferMap p (uniformDepth r m) _ f) =
-      transferMap p (uniformDepthProd d r m) _ (rename (fun y => (y, i)) f) := by
-  have key : (embedCopy p (PrimeFieldClosure p) d r m i).comp (transferMap p (uniformDepth r m) _) =
-      (transferMap p (uniformDepthProd d r m) _).comp (rename fun y => (y, i)) := by
+    embedCopy p _ d r m i (wittFrobeniusSubstitution p (uniformDepth r m) _ f) =
+      wittFrobeniusSubstitution p (uniformDepthProd d r m) _ (rename (fun y => (y, i)) f) := by
+  have key : (embedCopy p (PrimeFieldClosure p) d r m i).comp (wittFrobeniusSubstitution p (uniformDepth r m) _) =
+      (wittFrobeniusSubstitution p (uniformDepthProd d r m) _).comp (rename fun y => (y, i)) := by
     refine MvPolynomial.algHom_ext fun y => ?_
-    rw [AlgHom.comp_apply, AlgHom.comp_apply, rename_X, transferMap, transferMap, aeval_X, aeval_X, map_pow,
+    rw [AlgHom.comp_apply, AlgHom.comp_apply, rename_X, wittFrobeniusSubstitution, wittFrobeniusSubstitution, aeval_X, aeval_X, map_pow,
       ← map_embedCopy_wittVariables p _ d r m i y, WittVector.map_coeff]
     rfl
   exact DFunLike.congr_fun key f

@@ -59,7 +59,7 @@ def relationFamily (n : ℕ) (ρ : κ → MvPolynomial ι ℤ) :
 
 def liftPowers (n : ℕ) (u : ℕ → φ → MvPolynomial ι ℤ) (g : ℕ → φ → ℕ) :
     ℕ → φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n :=
-  fun j f => transferMap p _ _ (MvPolynomial.map (Int.castRingHom _) (u j f)) ^ g j f
+  fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (u j f)) ^ g j f
 
 def extendedRelationFamily (n k : ℕ) (τ : ι → ℝ) (ρ : κ → MvPolynomial ι ℤ)
     (u : ℕ → φ → MvPolynomial ι ℤ) :
@@ -69,7 +69,7 @@ def extendedRelationFamily (n k : ℕ) (τ : ι → ℝ) (ρ : κ → MvPolynomi
 
 def auxiliaryLiftPowers (n : ℕ) (g : ℕ → φ → ℕ) :
     ℕ → φ → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : LiftedVar ι φ s => n :=
-  fun j f => transferMap p _ _ (MvPolynomial.map (Int.castRingHom _) (X (factorVar s j f))) ^ g j f
+  fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (X (factorVar s j f))) ^ g j f
 
 end
 

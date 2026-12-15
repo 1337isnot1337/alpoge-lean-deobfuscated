@@ -43,7 +43,7 @@ theorem sum_log_scaled_forms_le_log_lhs_add {R : ℕ} (L L' : Fin R → Fin n �
     (hx : x ≠ 0) (hxi : ∀ j, IsIntegral ℤ (x j)) (hm : ∀ r, 0 < m r) {c : ℝ}
     (hc : ∀ r, Real.log (m r) ≤ c) (hI : ∀ w i, L (matrixIndex2 w i) ⬝ᵥ x ≠ 0)
     (hT : ∀ v ∈ T, ∀ i, L (hSmulFixed5 v i) ⬝ᵥ x ≠ 0) :
-    logVolume (Scheme2.ofLinearForms L' T matrixIndex2 hSmulFixed5) (fun v i => finiteLogShift v (L' (hSmulFixed5 v i) ⬝ᵥ x))
+    logVolume (LocalFormMatrices.ofLinearForms L' T matrixIndex2 hSmulFixed5) (fun v i => finiteLogShift v (L' (hSmulFixed5 v i) ⬝ᵥ x))
         (fun (w : InfinitePlace K) i => Real.log (w (L' (matrixIndex2 w i) ⬝ᵥ x))) ≤
       Real.log (lhs L T matrixIndex2 hSmulFixed5 x) + n * ∑ w : InfinitePlace K, (w.mult : ℝ) * Real.log (infiniteNorm2 w x) +
         n * Module.finrank ℚ K * c := by
@@ -101,7 +101,7 @@ theorem sum_log_scaled_forms_le_log_lhs_add {R : ℕ} (L L' : Fin R → Fin n �
       ← Finset.mul_sum, ← Nat.cast_sum, InfinitePlace.sum_mult_eq]
     ring
   have hMain := log_lhs_eq_sum_log_ratios L T matrixIndex2 hSmulFixed5 hx hI hT
-  simp only [logVolume, Scheme2.ofLinearForms]
+  simp only [logVolume, LocalFormMatrices.ofLinearForms]
   rw [e1] at hInfSumLe
   linarith
 

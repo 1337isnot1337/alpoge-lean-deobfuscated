@@ -25,16 +25,16 @@ theorem form_height_cons_one_le {F : Type} [Field F] [NumberField F] {n : ℕ} (
     · simp [ha]
   have hne1 : a ≠ 0 := fun h ↦ by simpa [ha] using congrFun h 0
   have hne2 : u ≠ 0 := fun h ↦ by simpa [hu] using congrFun h 0
-  have e1 : relativeLogHeight2 a = mulHeight a := by
+  have e1 : relativeMultiplicativeHeight a = mulHeight a := by
     rw [NumberField.mulHeight_eq hne1]
     rfl
-  have e2 : relativeLogHeight2 u = mulHeight u := by
+  have e2 : relativeMultiplicativeHeight u = mulHeight u := by
     rw [NumberField.mulHeight_eq hne2]
     rfl
   have hle : mulHeight a ≤ mulHeight u := by
     rw [hcomp]
     exact mulHeight_comp_le _ u
-  show Real.log (relativeLogHeight2 a) / (Module.finrank ℚ F : ℝ) ≤ Real.log (relativeLogHeight2 u) / (Module.finrank ℚ F : ℝ)
+  show Real.log (relativeMultiplicativeHeight a) / (Module.finrank ℚ F : ℝ) ≤ Real.log (relativeMultiplicativeHeight u) / (Module.finrank ℚ F : ℝ)
   rw [e1, e2]
   exact div_le_div_of_nonneg_right (Real.log_le_log (mulHeight_pos a) hle) (Nat.cast_nonneg _)
 

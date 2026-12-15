@@ -11,13 +11,13 @@ namespace ArithBounds.EffectiveMordell2
 open ArithmeticCore
 open Polynomial D
 
-section CoordDual
+section WeightedMonicForm
 variable {F : Type} [Field F]
 
-def homogenizeSwap (f : F[X]) (n : ℕ) : hFLe3 F :=
+def homogenizeSwap (f : F[X]) (n : ℕ) : BinaryPolynomial F :=
   MvPolynomial.rename (Equiv.swap (0 : Fin 2) 1) (f.homogenize n)
 
-def superellipticEquation (f : F[X]) (n N : ℕ) : (hFLe3 F)[X] := X ^ N - C (homogenizeSwap f n)
+def superellipticEquation (f : F[X]) (n N : ℕ) : (BinaryPolynomial F)[X] := X ^ N - C (homogenizeSwap f n)
 
 theorem homogenize_swap_is_homogeneous (f : F[X]) (n : ℕ) : (homogenizeSwap f n).IsHomogeneous n :=
   (Polynomial.isHomogeneous_homogenize f).rename_isHomogeneous
@@ -45,7 +45,7 @@ theorem superelliptic_equation_monic (f : F[X]) (n : ℕ) {N : ℕ} (hN : 1 ≤ 
 theorem superelliptic_equation_nat_degree (f : F[X]) (n N : ℕ) : (superellipticEquation f n N).natDegree = N :=
   natDegree_X_pow_sub_C
 
-theorem superelliptic_coord_dual (f : F[X]) {a N : ℕ} (hN : 1 ≤ N) : CoordDual a N (superellipticEquation f (a * N) N) where
+theorem superelliptic_coord_dual (f : F[X]) {a N : ℕ} (hN : 1 ≤ N) : WeightedMonicForm a N (superellipticEquation f (a * N) N) where
   monic := superelliptic_equation_monic f _ hN
   deg := superelliptic_equation_nat_degree f _ N
   hom i hi := by
@@ -65,7 +65,7 @@ theorem superelliptic_eval_chart {f : F[X]} {n : ℕ} (hn : f.natDegree ≤ n) (
     (superellipticEquation f n N).eval₂ (MvPolynomial.eval ![1, t]) s = s ^ N - f.eval t := by
   simp [superellipticEquation, eval₂_sub, eval_one_homogenize_swap hn]
 
-end CoordDual
+end WeightedMonicForm
 
 section EffectiveMixedShimuraModelForm
 variable {F : Type} [Field F] [NumberField F]
@@ -76,10 +76,10 @@ private theorem ht_neg2 (x : F) : StatementData.ht (-x) = StatementData.ht x := 
 private theorem ht_nonneg4 (x : F) : 0 ≤ StatementData.ht x :=
   div_nonneg (Height.zero_le_logHeight₁ x) (Nat.cast_nonneg _)
 
-theorem source_height_homogenize_swap {f : F[X]} {n : ℕ} (hn : f.natDegree ≤ n) : sourceHP (homogenizeSwap f n) = sourceHU f := by
+theorem source_height_homogenize_swap {f : F[X]} {n : ℕ} (hn : f.natDegree ≤ n) : multivariateCoeffHeightSum (homogenizeSwap f n) = univariateCoeffHeightSum f := by
   classical
   have hinj : Function.Injective (Equiv.swap (0 : Fin 2) 1) := (Equiv.swap (0 : Fin 2) 1).injective
-  unfold sourceHP sourceHU homogenizeSwap
+  unfold multivariateCoeffHeightSum univariateCoeffHeightSum homogenizeSwap
   rw [MvPolynomial.support_rename_of_injective hinj,
     Finset.sum_image fun x _ y _ h => Finsupp.mapDomain_injective hinj h]
   simp only [MvPolynomial.coeff_rename_mapDomain _ hinj]
@@ -107,9 +107,9 @@ theorem source_height_homogenize_swap {f : F[X]} {n : ℕ} (hn : f.natDegree ≤
     · exact absurd rfl hs'
 
 theorem nested_height_superelliptic_le {f : F[X]} {n N : ℕ} (hn : f.natDegree ≤ n) (hN : 1 ≤ N) :
-    nestedCoeffHeightSum (superellipticEquation f n N) ≤ sourceHU f := by
+    nestedCoeffHeightSum (superellipticEquation f n N) ≤ univariateCoeffHeightSum f := by
   classical
-  have hnn : ∀ P : hFLe3 F, 0 ≤ sourceHP P := fun P => Finset.sum_nonneg fun _ _ => ht_nonneg4 _
+  have hnn : ∀ P : BinaryPolynomial F, 0 ≤ multivariateCoeffHeightSum P := fun P => Finset.sum_nonneg fun _ _ => ht_nonneg4 _
   have hsub : (superellipticEquation f n N).support ⊆ {0, N} := by
     intro i hi
     rw [Polynomial.mem_support_iff, superellipticEquation, coeff_sub, coeff_X_pow, coeff_C] at hi
@@ -125,12 +125,12 @@ theorem nested_height_superelliptic_le {f : F[X]} {n N : ℕ} (hn : f.natDegree 
     simp [superellipticEquation, coeff_X_pow, hZeroNeN]
   have hCoeffOne : (superellipticEquation f n N).coeff N = 1 := by
     simp [superellipticEquation, coeff_X_pow, coeff_C, (Nat.pos_of_ne_zero hZeroNeN.symm).ne']
-  have hneg : sourceHP (-homogenizeSwap f n) = sourceHP (homogenizeSwap f n) := by
-    unfold sourceHP
+  have hneg : multivariateCoeffHeightSum (-homogenizeSwap f n) = multivariateCoeffHeightSum (homogenizeSwap f n) := by
+    unfold multivariateCoeffHeightSum
     rw [MvPolynomial.support_neg]
     simp only [MvPolynomial.coeff_neg, ht_neg2]
-  have hSourceOne : sourceHP (1 : hFLe3 F) = 0 := by
-    unfold sourceHP
+  have hSourceOne : multivariateCoeffHeightSum (1 : BinaryPolynomial F) = 0 := by
+    unfold multivariateCoeffHeightSum
     rw [MvPolynomial.support_one]
     simp [StatementData.ht, Height.logHeight₁_one]
   rw [hc0, hCoeffOne, hneg, hSourceOne, source_height_homogenize_swap hn, add_zero]

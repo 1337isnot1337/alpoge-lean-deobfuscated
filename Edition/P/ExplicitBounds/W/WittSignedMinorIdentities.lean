@@ -122,12 +122,12 @@ private theorem witt_signed_minor_coeff_zero {N : ℕ} (y : Fin (N - 1) → Fin 
 
 omit [Fintype ι] [DecidableEq ι] in
 private theorem frobeniusLift_signed_minor [CharP K p] {N : ℕ} (y : Fin (N - 1) → Fin N → ι) (j : Fin N) :
-    transferMap p (fun _ : ι => m + 1) K (signedMinorPoly K y j) = (signedWittMinor p K m y j).coeff 0 ^ p ^ m := by
+    wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y j) = (signedWittMinor p K m y j).coeff 0 ^ p ^ m := by
   rw [witt_signed_minor_coeff_zero, ← iterateFrobenius_def (p := p)]
   simp only [signedMinorPoly, map_mul, map_pow, map_neg, map_one, AlgHom.map_det, RingHom.map_det]
   congr 2
   ext b i
-  simp [transferMap, iterateFrobenius_def]
+  simp [wittFrobeniusSubstitution, iterateFrobenius_def]
 
 omit [Fintype ι] [DecidableEq ι] in
 private theorem row_dot_minor_coeff_zero_eq_zero {N : ℕ} (y : Fin (N - 1) → Fin N → ι) (j₀ : Fin N)

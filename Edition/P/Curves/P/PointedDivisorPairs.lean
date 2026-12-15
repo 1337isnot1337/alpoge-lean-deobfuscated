@@ -64,12 +64,12 @@ def GenusZeroMonicModels : Prop := ∀ (F : Type) [Field F] [PerfectField F], (�
 
 def PairGoodReductionCriteria : Prop := ∀ (F : Type) [Field F] [NumberField F] (P : Pair F) (w : FinitePlace F)
   (O : ValuationSubring F), (∀ a, a ∈ O ↔ w a ≤ 1) → (∀ j I, 0 < P.C.genus2 → IsExpansion2 P.x j → P.IsIdeal2 j I →
-    (P.HasEtaleReductionAt O ↔ DivisorReduction2 P.C.genus2 I w.1)) ∧ ∀ u f, P.IsPolynomial2 u f → (P.HasEtaleReductionAt O ↔ GoodReduction3 f w)
+    (P.HasEtaleReductionAt O ↔ DivisorReduction2 P.C.genus2 I w.1)) ∧ ∀ u f, P.IsPolynomial2 u f → (P.HasEtaleReductionAt O ↔ HasGoodReductionAt4 f w)
 
 def GoodReductionCriteria : Prop := ∀ (F : Type) [Field F] [NumberField F] (C : SmoothCurveData F) (x : C.RationalPoint2)
   (w : FinitePlace F) (O : ValuationSubring F), (∀ a, a ∈ O ↔ w a ≤ 1) →
     (C.HasGoodReduction2 O ↔ C.HasEtaleReduction2 {x.centre2} O) ∧
-      ∀ j, 0 < C.genus2 → IsExpansion2 x j → (C.HasGoodReduction2 O ↔ GoodReduction2 C.genus2 (regularOff2 j) w.1)
+      ∀ j, 0 < C.genus2 → IsExpansion2 x j → (C.HasGoodReduction2 O ↔ HasSmoothIntegralModel C.genus2 (regularOff2 j) w.1)
 
 def StepBounds : Prop := ∀ (F : Type) [Field F] [NumberField F] (g n : ℕ) (A : Subalgebra F F⸨X⸩) (χ : Fin n → A →ₐ[F] F)
   (I : Ideal A) (w : FinitePlace F), Function.Injective χ → (∀ a, a ∈ I ↔ ∀ i, χ i a = 0) →

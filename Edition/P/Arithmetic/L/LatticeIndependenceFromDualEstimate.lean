@@ -9,9 +9,9 @@ public import Mathlib.LinearAlgebra.Matrix.Gershgorin
 
 @[expose] public section
 
-namespace ArithmeticCore.hNPos4.ScaledPeriods
+namespace ArithmeticCore.UniformSelection.ScaledPeriods
 
-open ArithmeticCore.hNPos4.Core
+open ArithmeticCore.UniformSelection.Core
 
 theorem box_lattice_existence : LatticeIndependenceOfDual := by
   intro hD ι _ _ Λ U B hU hB hScaleBound5 hN
@@ -67,4 +67,4 @@ theorem box_lattice_existence : LatticeIndependenceOfDual := by
       have hUMRNonneg : 0 ≤ (U : ℝ) * M * r := by positivity
       nlinarith
 
-end ArithmeticCore.hNPos4.ScaledPeriods
+end ArithmeticCore.UniformSelection.ScaledPeriods

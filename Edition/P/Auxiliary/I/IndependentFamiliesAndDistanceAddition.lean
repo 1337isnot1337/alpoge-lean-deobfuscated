@@ -51,7 +51,7 @@ variable {M : SubmoduleModel.{u} R} {𝒲 : ∀ (ι : Type) [Fintype ι], Set (M
 include c
 private theorem top (ι : Type) [Fintype ι] : ⊤ ∈ 𝒲 ι := by
   simpa using c.comap (0 : Matrix ι ι R) _ (c.bot ι)
-private theorem stack {ι J : Type} [Fintype ι] [Fintype J] {A : J → M.Sub ι} (h : ∀ j, A j ∈ 𝒲 ι) :
+private theorem stack_mem_of_forall_mem {ι J : Type} [Fintype ι] [Fintype J] {A : J → M.Sub ι} (h : ∀ j, A j ∈ 𝒲 ι) :
     SubmoduleModel.Sub.stack A ∈ 𝒲 (ι × J) := by
   rw [SubmoduleModel.Sub.pi_eq_finset_inf_comap]
   exact Finset.inf_induction (c.top _) c.inf fun j _ => c.comap _ _ (h j)
@@ -130,7 +130,7 @@ theorem matrixImage_inf_const (v : Matrix ι κ R) {V : κ → M.Sub Unit} (hV :
     (hU : U ∈ otherFamily Unit) : SubmoduleModel.Sub.span_bounded_elements_eq_top v (fun i => V i ⊓ U) = SubmoduleModel.Sub.span_bounded_elements_eq_top v V ⊓ U.pow ι := by
   rw [SubmoduleModel.Sub.combine_eq_stack_map, SubmoduleModel.Sub.combine_eq_stack_map, SubmoduleModel.Sub.pi_inf_const]
   generalize (fun j (p : Unit × κ) => v j p.2 : Matrix ι (Unit × κ) R) = t
-  have hS := c.stack hV
+  have hS := c.stack_mem_of_forall_mem hV
   refine eq_of_le_of_dim_le (le_inf (SubmoduleModel.Sub.map_mono2 t inf_le_left)
     ((SubmoduleModel.Sub.map_mono2 t inf_le_right).trans (SubmoduleModel.Sub.map_pow_le t U))) ?_
   have h₁ := dim_eq_map_add_ker (M := M) t (SubmoduleModel.Sub.stack V ⊓ U.pow _)

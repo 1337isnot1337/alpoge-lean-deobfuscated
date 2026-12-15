@@ -43,10 +43,10 @@ theorem superelliptic_packaging_holds : superellipticPackaging (fun _ m => m + 2
     have h4 : a * N * (N - 1) = a * (N - 1) * N := by ring
     omega
   · have hG := nested_height_superelliptic_le (N := N) hle hN1
-    have hU : 0 ≤ sourceHU f := Finset.sum_nonneg fun _ _ =>
+    have hU : 0 ≤ univariateCoeffHeightSum f := Finset.sum_nonneg fun _ _ =>
       div_nonneg (Height.zero_le_logHeight₁ _) (Nat.cast_nonneg _)
     have h1 : StatementData.ht (1 : F) = 0 := by simp [StatementData.ht, Height.logHeight₁_one]
-    have h0 : sourceHP (0 : hFLe3 F) = 0 := by simp [sourceHP]
+    have h0 : multivariateCoeffHeightSum (0 : BinaryPolynomial F) = 0 := by simp [multivariateCoeffHeightSum]
     have hj' : StatementData.ht (j : F) ≤ m := by
       have h := Curves2.height_add_nat_le (0 : F) j
       rw [zero_add, show StatementData.ht (0 : F) = 0 by

@@ -79,8 +79,8 @@ theorem isRigid_of_wedgeVanishing {R s : ℕ} (L : Fin R → Fin n → K) {T : S
     Submodule.span_singleton_smul_eq hDetUnit]
 
 theorem span_initialVectors (x : Fin n → Fin n → K) {k : ℕ} (hk : k ≤ n) :
-    Submodule.span K (Set.range (initialRows x k hk)) = transformedFamily x k := by
-  unfold transformedFamily initialRows
+    Submodule.span K (Set.range (initialRows x k hk)) = spanFirstVectors x k := by
+  unfold spanFirstVectors initialRows
   congr 1
   ext z
   simp only [Set.mem_range, Set.mem_image, Set.mem_setOf_eq]
@@ -91,34 +91,34 @@ theorem span_initialVectors (x : Fin n → Fin n → K) {k : ℕ} (hk : k ≤ n)
     exact ⟨⟨j, hj⟩, congrArg x (Fin.ext rfl)⟩
 
 theorem finrank_transformedFamily {x : Fin n → Fin n → K} (hli : LinearIndependent K x) {k : ℕ}
-    (hk : k ≤ n) : Module.finrank K (transformedFamily x k) = k := by
+    (hk : k ≤ n) : Module.finrank K (spanFirstVectors x k) = k := by
   have h := hli.comp _ (Fin.castLE_injective hk)
   rw [← span_initialVectors x hk, finrank_span_eq_card (b := initialRows x k hk) h, Fintype.card_fin]
 
-theorem transformedFamily_mono (x : Fin n → Fin n → K) {k k' : ℕ} (h : k ≤ k') : transformedFamily x k ≤ transformedFamily x k' :=
+theorem transformedFamily_mono (x : Fin n → Fin n → K) {k k' : ℕ} (h : k ≤ k') : spanFirstVectors x k ≤ spanFirstVectors x k' :=
   Submodule.span_mono (Set.image_mono fun j (hj : j.val < k) => lt_of_lt_of_le hj h)
 
-theorem transformedFamily_zero (x : Fin n → Fin n → K) : transformedFamily x 0 = ⊥ := by
-  simp [transformedFamily]
+theorem transformedFamily_zero (x : Fin n → Fin n → K) : spanFirstVectors x 0 = ⊥ := by
+  simp [spanFirstVectors]
 
-theorem transformedFamily_top {x : Fin n → Fin n → K} (hli : LinearIndependent K x) : transformedFamily x n = ⊤ := by
+theorem transformedFamily_top {x : Fin n → Fin n → K} (hli : LinearIndependent K x) : spanFirstVectors x n = ⊤ := by
   have e : x '' {j : Fin n | j.val < n} = Set.range x := by
     rw [← Set.image_univ]
     congr 1
     ext j
     simp [j.2]
-  rw [transformedFamily, e]
+  rw [spanFirstVectors, e]
   exact hli.span_eq_top_of_card_eq_finrank' (by simp)
 
 theorem initialVectors_mem_transformedFamily (x : Fin n → Fin n → K) {k : ℕ} (hk : k ≤ n) (a : Fin k) :
-    initialRows x k hk a ∈ transformedFamily x k := by
+    initialRows x k hk a ∈ spanFirstVectors x k := by
   rw [← span_initialVectors x hk]
   exact Submodule.subset_span (Set.mem_range_self a)
 
 theorem isRigid_transformedFamily {R : ℕ} (L : Fin R → Fin n → K) {x : Fin n → Fin n → K}
     (hli : LinearIndependent K x) {k : ℕ} (hk : k < n) (hkPos4 : 1 ≤ k)
     (hE : wedgeConstraintSpace L (wedge2 (initialRows x k hk.le)) =
-      Submodule.span K {wedge2 (initialRows x k hk.le)}) : ImportedIsRigid L (transformedFamily x k) := by
+      Submodule.span K {wedge2 (initialRows x k hk.le)}) : ImportedIsRigid L (spanFirstVectors x k) := by
   have hfr := finrank_transformedFamily hli hk.le
   refine isRigid_of_wedgeVanishing L hfr (initialVectors_mem_transformedFamily x hk.le)
     (hli.comp _ (Fin.castLE_injective hk.le)) ?_ ?_ hE

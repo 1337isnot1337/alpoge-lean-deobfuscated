@@ -12,7 +12,7 @@ public import P.PrimeCoordinates.F.FinitaryLinearActionsAndDuality
 open Filter
 namespace AuxiliaryTheory.PrimeCoordinates.FrameGeometry
 
-section planeCurveHeightBound
+section SpanningPairInvariance
 variable {k V X : Type*} [Field k] [AddCommGroup V] [Module k V] {P : Submodule k V} {B : V → V → X}
   (symm : ∀ u v, B u v = B v u) (scale : ∀ (c : k) u v, c ≠ 0 → B (c • u) v = B u v)
   (shearMatrix : ∀ u ∈ P, ∀ v ∈ P, LinearIndependent k ![u, v] → B (u + v) v = B u v)
@@ -55,7 +55,7 @@ theorem pair_eq_of_span_eq {u v u' v' : V} (hu : u ∈ P) (hWitness : v ∈ P) (
     rw [add_comm _ (b • v), add_comm _ (d • v), symm u v,
       pair_eq_of_invertible_change_ne_zero symm scale shearMatrix hWitness hu (LinearIndependent.pair_symm_iff.1 h) hb det.symm]
   · rw [pair_eq_of_invertible_change_ne_zero symm scale shearMatrix hu hWitness h ha det]
-end planeCurveHeightBound
+end SpanningPairInvariance
 
 variable {p : ℕ} [Fact p.Prime] {u v : CoordSpace p} {φ ψ : CoordDual p}
 

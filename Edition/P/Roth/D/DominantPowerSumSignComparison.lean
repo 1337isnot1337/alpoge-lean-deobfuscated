@@ -163,8 +163,8 @@ private theorem dominant_sum_norm_lower_bound (A : ℕ → ℕ → ℕ → ℕ �
     simp only [InfinitePlace.apply, Polynomial.eval_C, map_sum, map_mul, map_pow] at hGBound3
     rw [hV, hi₀, hs₀] at hGBound3
     refine le_trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (pow_nonneg hRBound _)) hGBound3
-    have hgn : affineHeight2 (fun j => α (ι j)) ≤ n * h := hg.trans hFCoeff
-    have h3 : 1 / ((t : ℝ) + 1) * m * affineHeight2 (fun j => α (ι j)) ≤ 1 / ((t : ℝ) + 1) * m * (n * h) :=
+    have hgn : absoluteLogProjectiveHeight (fun j => α (ι j)) ≤ n * h := hg.trans hFCoeff
+    have h3 : 1 / ((t : ℝ) + 1) * m * absoluteLogProjectiveHeight (fun j => α (ι j)) ≤ 1 / ((t : ℝ) + 1) * m * (n * h) :=
       mul_le_mul_of_nonneg_left hgn (by positivity)
     have h4 : 1 / ((t : ℝ) + 1) * m * (n * h) = m * ((n * h : ℝ) / (t + 1)) := by ring
     have h5 : (0 : ℝ) ≤ (Module.finrank ℚ K : ℝ) * h := by positivity

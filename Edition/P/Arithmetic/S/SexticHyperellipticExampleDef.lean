@@ -9,8 +9,8 @@ import P.Arithmetic.N.NumberFieldCurveHeightStatements
 namespace ArithmeticCore.D
 open Polynomial
 
-noncomputable def sexticHyperellipticPoly : (hFLe3 ℚ)[X] := X ^ 2 - C (MvPolynomial.X 0 ^ 6 - MvPolynomial.X 1 ^ 6)
+noncomputable def sexticHyperellipticPoly : (BinaryPolynomial ℚ)[X] := X ^ 2 - C (MvPolynomial.X 0 ^ 6 - MvPolynomial.X 1 ^ 6)
 
-def SexticHyperellipticData : Prop := Data2 3 2 sexticHyperellipticPoly 1 0 0
+def SexticHyperellipticData : Prop := WeightedCurveData 3 2 sexticHyperellipticPoly 1 0 0
 
 end ArithmeticCore.D

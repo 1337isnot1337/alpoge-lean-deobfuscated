@@ -144,9 +144,9 @@ theorem factor_membership : FactorMembershipStep := by
     have hEvalWeightBound : ev K _ (evaluatedWittTriple p K r m) (singleCoordHom m (![0, 1, 0] v) v (monomial I 1)) ∈
         weightAtMost p _ K 1 (((r : ℝ) ^ 2 + 1) * 1) :=
       hRelationWeight 1 _ zero_le_one (mem_weightAtMost_iff.2 fun a ha => (mem_exactWeight_iff.1 hMonomial a ha).le.trans h1.le)
-    have hU : transferMap p (fun _ : PointIndex r => m + 1) K (X (.inr (.inr (v, e)))) ^ G =
+    have hU : wittFrobeniusSubstitution p (fun _ : PointIndex r => m + 1) K (X (.inr (.inr (v, e)))) ^ G =
         X ⟨(.inr (.inr (v, e)), 0), Nat.succ_pos m⟩ ^ (p ^ m * G) := by
-      rw [pow_mul, transferMap, aeval_X]
+      rw [pow_mul, wittFrobeniusSubstitution, aeval_X]
       simp [wittVariables, WittVector.coeff_mk]
     rw [hR, map_mul, map_pow, hPsiX, ← hU, mul_assoc]
     exact Submodule.mul_mem_mul (Submodule.mem_sup_left (Submodule.mem_span_singleton_self _))

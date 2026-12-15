@@ -26,7 +26,7 @@ def NumberFieldWittVanishingBound (d : ℕ) (ι κ : Type) [Fintype ι] [Fintype
       ∀ G ∈ null (ι := ι × Fin d) (κ := κ × Fin d) (φ := Unit) p (PrimeCoordinates.PrimeFieldClosure p) n k
         (fun q => eval₂ ((WittVector.map C).comp (σ q.2))
           (fun l => wittVariables p (fun _ : ι × Fin d => n) (PrimeCoordinates.PrimeFieldClosure p) (l, q.2)) (ρ q.1)) (fun q => τ q.1) γ
-        (fun j _ => (∏ i, transferMap p _ _ (X (u j, i))) ^ g j) s,
+        (fun j _ => (∏ i, wittFrobeniusSubstitution p _ _ (X (u j, i))) ^ g j) s,
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι × Fin d => n) (fun q => σ q.2 (z q.1)) G = 0
 
 def UniformPrimeSelectionBound (B : ℕ → ℕ) : Prop :=

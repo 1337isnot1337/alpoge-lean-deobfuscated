@@ -51,8 +51,8 @@ end applyCoeffFunctional
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K L : Type} [Field K] [Field L] [Algebra K L]
 
 omit [Fact p.Prime] in
-private theorem frobenius_lift_C (R : Type) [Field R] (c : R) : transferMap p dep R (C c) = C c := by
-  rw [transferMap, aeval_C, algebraMap_eq]
+private theorem frobenius_lift_C (R : Type) [Field R] (c : R) : wittFrobeniusSubstitution p dep R (C c) = C c := by
+  rw [wittFrobeniusSubstitution, aeval_C, algebraMap_eq]
 
 omit [Fact p.Prime] in
 private theorem map_witt_variable_coeff_zero (l : ι) :
@@ -64,17 +64,17 @@ private theorem map_witt_variable_coeff_zero (l : ι) :
 
 omit [Fact p.Prime] in
 private theorem map_frobenius_lift (g : MvPolynomial ι K) :
-    map (algebraMap K L) (transferMap p dep K g) = transferMap p dep L (map (algebraMap K L) g) := by
+    map (algebraMap K L) (wittFrobeniusSubstitution p dep K g) = wittFrobeniusSubstitution p dep L (map (algebraMap K L) g) := by
   induction g using MvPolynomial.induction_on with
-  | C c => simp [transferMap, algebraMap_eq]
+  | C c => simp [wittFrobeniusSubstitution, algebraMap_eq]
   | add f g hf hg => rw [map_add, map_add, hf, hg, map_add, map_add]
   | mul_X g l ih =>
     rw [map_mul, map_mul, ih, map_mul, map_X, map_mul]
-    simp only [transferMap, aeval_X, map_pow, map_witt_variable_coeff_zero]
+    simp only [wittFrobeniusSubstitution, aeval_X, map_pow, map_witt_variable_coeff_zero]
 
 omit [Fact p.Prime] in
 private theorem coeff_functional_frobenius_lift (ℓ : L →ₗ[K] K) (h : MvPolynomial ι L) :
-    applyCoeffFunctional ℓ (transferMap p dep L h) = transferMap p dep K (applyCoeffFunctional ℓ h) := by
+    applyCoeffFunctional ℓ (wittFrobeniusSubstitution p dep L h) = wittFrobeniusSubstitution p dep K (applyCoeffFunctional ℓ h) := by
   induction h using MvPolynomial.induction_on' with
   | monomial a c =>
     have e : ∀ (R : Type) [CommRing R] (c : R), (monomial a c : MvPolynomial ι R) = C c * monomial a 1 :=

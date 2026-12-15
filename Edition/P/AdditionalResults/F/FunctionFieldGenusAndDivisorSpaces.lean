@@ -21,7 +21,7 @@ theorem degree_sub_dim_mono {D E : Divisor3 k F} (hD : D ≤ E) : D.degree - div
   omega
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in
-theorem principal_divisor_mem_span (f : F) : coordWeight k f ∈ principalDivisors k F := Submodule.subset_span ⟨f, rfl⟩
+theorem principal_divisor_mem_span (f : F) : principalDivisorOfFunction k f ∈ principalDivisors k F := Submodule.subset_span ⟨f, rfl⟩
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in
 theorem exists_ne_zero_of_dim_pos {D : Divisor3 k F} (hD : 0 < divisorSpaceDimension D) : ∃ f ∈ combinedStageValue D, f ≠ 0 :=
@@ -32,12 +32,12 @@ theorem exists_ne_zero_of_dim_pos {D : Divisor3 k F} (hD : 0 < divisorSpaceDimen
 theorem exists_effective_shift_of_dim_pos {D : Divisor3 k F} (hD : 0 < divisorSpaceDimension D) :
     ∃ A : Divisor3 k F, A.degree = 0 ∧ 0 ≤ D + A ∧ ∀ E, divisorSpaceDimension (E + A) = divisorSpaceDimension E := by
   obtain ⟨f, f1, hfNeZero3⟩ := exists_ne_zero_of_dim_pos hD
-  exact ⟨coordWeight k f, degree_principal_divisor f, add_comm D _ ▸ (mem_riemann_roch_iff_effective hfNeZero3).1 f1, dim_add_principal (principal_divisor_mem_span f)⟩
+  exact ⟨principalDivisorOfFunction k f, degree_principal_divisor f, add_comm D _ ▸ (mem_riemann_roch_iff_effective hfNeZero3).1 f1, dim_add_principal (principal_divisor_mem_span f)⟩
 
 theorem exists_effective_divisor_mem (f : F) : ∃ E : Divisor3 k F, 0 ≤ E ∧ f ∈ combinedStageValue E := by
   rcases eq_or_ne f 0 with rfl | hfNeZero3
   · exact ⟨0, le_rfl, zero_mem _⟩
-  exact ⟨-coordWeight k f ⊔ 0, le_sup_right, divisor_space_mono le_sup_left ((mem_riemann_roch_iff_effective hfNeZero3).2 (by simp))⟩
+  exact ⟨-principalDivisorOfFunction k f ⊔ 0, le_sup_right, divisor_space_mono le_sup_left ((mem_riemann_roch_iff_effective hfNeZero3).2 (by simp))⟩
 
 omit [IsAlgClosed k] [hasGraphSizeBound k F] in
 theorem pow_mem_divisor_space_nsmul {H : Divisor3 k F} {t : F} (hH : t ∈ combinedStageValue H) (i : ℕ) : t ^ i ∈ combinedStageValue (i • H) := by
@@ -54,15 +54,15 @@ theorem linear_independent_powers_of_trans {t : F} (h : Transcendental k t) : Li
   simpa [Function.comp_def, Polynomial.aeval_monomial] using this
 
 theorem degree_sub_dim_pole_multiples_bdd {t : F} (h : Transcendental k t) :
-    ∃ M : ℤ, ∀ n : ℕ, (n • (coordWeight k t)⁻).degree - divisorSpaceDimension (n • (coordWeight k t)⁻) ≤ M := by
+    ∃ M : ℤ, ∀ n : ℕ, (n • (principalDivisorOfFunction k t)⁻).degree - divisorSpaceDimension (n • (principalDivisorOfFunction k t)⁻) ≤ M := by
   have := finite_dimensional_over_parameter h
   have t0 : t ≠ 0 := fun c => h (c ▸ isAlgebraic_zero)
-  have hH : t ∈ combinedStageValue (coordWeight k t)⁻ := (mem_riemann_roch_iff_effective t0).2 (by
-    rw [← eq_add_of_sub_eq (posPart_sub_negPart (coordWeight k t))]
+  have hH : t ∈ combinedStageValue (principalDivisorOfFunction k t)⁻ := (mem_riemann_roch_iff_effective t0).2 (by
+    rw [← eq_add_of_sub_eq (posPart_sub_negPart (principalDivisorOfFunction k t))]
     exact posPart_nonneg _)
   have hd := degree_pole_divisor_eq_finrank h
-  have H0 := negPart_nonneg (coordWeight k t)
-  generalize (coordWeight k t)⁻ = H at hH hd H0
+  have H0 := negPart_nonneg (principalDivisorOfFunction k t)
+  generalize (principalDivisorOfFunction k t)⁻ = H at hH hd H0
   let e := finBasis k⟮t⟯ F
   choose E hENonneg3 hESpec9 using fun j => exists_effective_divisor_mem (k := k) (e j)
   have s0 : 0 ≤ ∑ j, E j := Finset.sum_nonneg fun j _ => hENonneg3 j
@@ -85,7 +85,7 @@ theorem degree_sub_dim_bounded_above : ∃ M : ℤ, ∀ D : Divisor3 k F, D.degr
   obtain ⟨t, h, _⟩ := hasGraphSizeBound.ex (k := k) (F := F)
   obtain ⟨M, hM⟩ := degree_sub_dim_pole_multiples_bdd h
   have hd := degree_pole_divisor_eq_finrank h
-  generalize (coordWeight k t)⁻ = H at hM hd
+  generalize (principalDivisorOfFunction k t)⁻ = H at hM hd
   refine ⟨M, fun D => (degree_sub_dim_mono (le_sup_left (b := 0))).trans ?_⟩
   let n := (M + (D ⊔ 0).degree + 1).toNat
   have h1 := hM n
@@ -189,10 +189,10 @@ theorem exists_covering_functions {A : Divisor3 k F} (L : Submodule k F) (hL : L
   obtain ⟨P₀⟩ := (infinitePlaces (k := k) (F := F)).nonempty
   obtain ⟨s, hs, hi⟩ := hb P₀
   have s0 : s ≠ 0 := fun c => by simpa [c] using hi.symm
-  obtain ⟨b, b₁, b₂⟩ := exists_simultaneous_valuation_eq hL (A + coordWeight k s).support fun P _ c =>
+  obtain ⟨b, b₁, b₂⟩ := exists_simultaneous_valuation_eq hL (A + principalDivisorOfFunction k s).support fun P _ c =>
     (hb P).elim fun j hj => not_mem_sub_point_of_valuation_eq hj.2 (c hj.1)
   refine ⟨s, hs, b, b₁, fun P => ?_⟩
-  by_cases c : P ∈ (A + coordWeight k s).support
+  by_cases c : P ∈ (A + principalDivisorOfFunction k s).support
   · exact .inr (b₂ P c)
   · rw [Finsupp.notMem_support_iff, Finsupp.add_apply, principal_divisor_apply] at c
     exact .inl (by rw [P.v_eq_sum_V s0, show -P.ord2 s = A P by omega])

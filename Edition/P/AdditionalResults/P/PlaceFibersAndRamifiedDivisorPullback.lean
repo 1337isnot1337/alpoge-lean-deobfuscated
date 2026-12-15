@@ -165,14 +165,14 @@ theorem FunctionFieldMorphism.finsum_ramification_eq_degree (m : FunctionFieldMo
   classical
   obtain ⟨t, ht, h⟩ := exists_transcendental_unique_zero P
   have p := (h P).2 rfl
-  have a : (coordWeight k t)⁺ = P.ord2 t • point2 P := Finsupp.ext fun R => by
-    change (coordWeight k t R)⁺ = _
+  have a : (principalDivisorOfFunction k t)⁺ = P.ord2 t • point2 P := Finsupp.ext fun R => by
+    change (principalDivisorOfFunction k t R)⁺ = _
     rw [principal_divisor_apply, Finsupp.smul_apply, Finsupp.single_apply]
     split_ifs with c
     · simp [← c, p.le]
     · simpa using not_lt.1 fun d => c ((h R).1 d).symm
-  have b : (coordWeight k' (m.φ t))⁺ = P.ord2 t • m.pull (point2 P) := Finsupp.ext fun Q => by
-    change (coordWeight k' (m.φ t) Q)⁺ = _
+  have b : (principalDivisorOfFunction k' (m.φ t))⁺ = P.ord2 t • m.pull (point2 P) := Finsupp.ext fun Q => by
+    change (principalDivisorOfFunction k' (m.φ t) Q)⁺ = _
     rw [principal_divisor_apply, m.order_map, Finsupp.smul_apply, pull_place_apply]
     have := m.ramification_index_pos Q
     split_ifs with c

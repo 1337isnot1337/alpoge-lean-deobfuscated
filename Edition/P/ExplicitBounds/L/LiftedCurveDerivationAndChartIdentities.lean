@@ -71,12 +71,12 @@ end Level
 section Point
 variable {K : Type} [Field K]
 
-theorem derivative_coeff_eq_zero_of_weight_lt {a N : ℕ} {G : (ArithmeticCore.D.hFLe3 K)[X]}
-    (hG : ArithmeticCore.D.CoordDual a N G) (i : ℕ)
+theorem derivative_coeff_eq_zero_of_weight_lt {a N : ℕ} {G : (ArithmeticCore.D.BinaryPolynomial K)[X]}
+    (hG : ArithmeticCore.D.WeightedMonicForm a N G) (i : ℕ)
     (hi : a * (N - 1) < a * i) : (derivative G).coeff i = 0 :=
   derivative_coeff_eq_zero_of_weight_lt2 hG hi
 
-private theorem eval_homogeneous_binary_chart {φ : ArithmeticCore.D.hFLe3 K} {n : ℕ} (hφ : φ.IsHomogeneous n)
+private theorem eval_homogeneous_binary_chart {φ : ArithmeticCore.D.BinaryPolynomial K} {n : ℕ} (hφ : φ.IsHomogeneous n)
     {x0 : K} (hx : x0 ≠ 0) (z0 : K) :
     MvPolynomial.eval ![x0, z0] φ = x0 ^ n * MvPolynomial.eval ![1, z0 / x0] φ := by
   rw [MvPolynomial.eval_eq', MvPolynomial.eval_eq', Finset.mul_sum]
@@ -88,7 +88,7 @@ private theorem eval_homogeneous_binary_chart {φ : ArithmeticCore.D.hFLe3 K} {n
   rw [← h, pow_add]
   field_simp
 
-private theorem eval_weighted_curve_chart {H : (ArithmeticCore.D.hFLe3 K)[X]} {a w : ℕ}
+private theorem eval_weighted_curve_chart {H : (ArithmeticCore.D.BinaryPolynomial K)[X]} {a w : ℕ}
     (hH : ∀ i, H.coeff i ≠ 0 → (H.coeff i).IsHomogeneous (w - a * i) ∧ a * i ≤ w) {x0 : K}
     (hx : x0 ≠ 0) (z0 s0 : K) :
     H.eval₂ (MvPolynomial.eval ![x0, z0]) (x0 ^ a * s0) =
@@ -105,16 +105,16 @@ private theorem eval_comp_binary_dehomogenization (t0 : K) :
       MvPolynomial.eval ![1, t0] :=
   MvPolynomial.ringHom_ext (fun c => by simp) fun i => by fin_cases i <;> simp
 
-theorem eval_dehomogenized_binary (Δ : ArithmeticCore.D.hFLe3 K) (t0 : K) : (dehomogenizeBinaryForm Δ).eval t0
+theorem eval_dehomogenized_binary (Δ : ArithmeticCore.D.BinaryPolynomial K) (t0 : K) : (dehomogenizeBinaryForm Δ).eval t0
     = MvPolynomial.eval ![1, t0] Δ :=
   DFunLike.congr_fun (eval_comp_binary_dehomogenization t0) Δ
 
-private theorem chart_eval_dehomogenize (H : (ArithmeticCore.D.hFLe3 K)[X]) (t0 s0 : K) :
+private theorem chart_eval_dehomogenize (H : (ArithmeticCore.D.BinaryPolynomial K)[X]) (t0 s0 : K) :
     evalBivariate2 (dehomogenize H) t0 s0 = H.eval₂ (MvPolynomial.eval ![1, t0]) s0 := by
   rw [evalBivariate2, dehomogenize, eval_map, ← coe_evalRingHom, hom_eval₂, eval_comp_binary_dehomogenization,
     coe_evalRingHom, eval_C]
 
-private theorem eval_lift_curve_embedding (ξ : Fin 3 × Fin 2 → K) (H : (ArithmeticCore.D.hFLe3 K)[X]) :
+private theorem eval_lift_curve_embedding (ξ : Fin 3 × Fin 2 → K) (H : (ArithmeticCore.D.BinaryPolynomial K)[X]) :
     MvPolynomial.eval ξ (renameToZerothCoordinates2 K (threeVariableEmbedding H)) =
       H.eval₂ (MvPolynomial.eval ![ξ (0, 0), ξ (2, 0)]) (ξ (1, 0)) := by
   rw [renameToZerothCoordinates2, MvPolynomial.eval_rename, threeVariableEmbedding, hom_eval₂]
@@ -126,7 +126,7 @@ private theorem eval_lift_curve_embedding (ξ : Fin 3 × Fin 2 → K) (H : (Arit
       from funext fun i => by fin_cases i <;> rfl]
   · simp
 
-private theorem pderiv_one_rename_binary (c : ArithmeticCore.D.hFLe3 K) :
+private theorem pderiv_one_rename_binary (c : ArithmeticCore.D.BinaryPolynomial K) :
     MvPolynomial.pderiv (1 : Fin 3) (MvPolynomial.rename ![(0 : Fin 3), 2] c) = 0 := by
   induction c using MvPolynomial.induction_on with
   | C c => simp
@@ -135,7 +135,7 @@ private theorem pderiv_one_rename_binary (c : ArithmeticCore.D.hFLe3 K) :
     rw [map_mul, Derivation.leibniz, hf]
     fin_cases j <;> simp [MvPolynomial.pderiv_X]
 
-private theorem pderiv_one_curve_embedding (H : (ArithmeticCore.D.hFLe3 K)[X]) :
+private theorem pderiv_one_curve_embedding (H : (ArithmeticCore.D.BinaryPolynomial K)[X]) :
     MvPolynomial.pderiv (1 : Fin 3) (threeVariableEmbedding H) = threeVariableEmbedding (derivative H) := by
   induction H using Polynomial.induction_on' with
   | add f g hf hg =>
@@ -157,9 +157,9 @@ theorem lifted_curve_chart_nonvanishing {p : ℕ} [Fact p.Prime] {K : Type} [Fie
     (hw : (threeVariableEmbedding wittPoly2).IsWeightedHomogeneous (curveWeights a) (a * N))
     (hA : TowerCurveData p a N (dehomogenize (wittPoly2.map (MvPolynomial.map wittReduction))) b
       (dehomogenizeTernaryForm C0)
-      (dehomogenizeBinaryForm (ArithmeticCore.D.upper_companion (wittPoly2.map (MvPolynomial.map wittReduction)) (derivative
+      (dehomogenizeBinaryForm (ArithmeticCore.D.normInAdjoinRoot (wittPoly2.map (MvPolynomial.map wittReduction)) (derivative
         (wittPoly2.map (MvPolynomial.map wittReduction))))))
-    (hΔ : (ArithmeticCore.D.upper_companion (wittPoly2.map (MvPolynomial.map wittReduction)) (derivative (wittPoly2.map
+    (hΔ : (ArithmeticCore.D.normInAdjoinRoot (wittPoly2.map (MvPolynomial.map wittReduction)) (derivative (wittPoly2.map
       (MvPolynomial.map wittReduction)))).IsHomogeneous (a * N * (N - 1)))
     (ξ : Fin 3 × Fin 2 → K) :
     correctedWittSDerivation p K (curveWittCoefficient p K wittPoly2 1) = -(renameToZerothCoordinates2 K (threeVariableEmbedding (wittPoly2.map
@@ -173,12 +173,12 @@ theorem lifted_curve_chart_nonvanishing {p : ℕ} [Fact p.Prime] {K : Type} [Fie
     (curveWittCoefficient p K wittPoly2 1).IsWeightedHomogeneous (curveWittWeights a p) (p * (a * N)) ∧
     (MvPolynomial.eval ξ (renameToZerothCoordinates2 K (threeVariableEmbedding (wittPoly2.map
       (MvPolynomial.map wittReduction)))) = 0 → ξ (0, 0) ≠ 0 →
-      MvPolynomial.eval ![ξ (0, 0), ξ (2, 0)] (ArithmeticCore.D.upper_companion (wittPoly2.map
+      MvPolynomial.eval ![ξ (0, 0), ξ (2, 0)] (ArithmeticCore.D.normInAdjoinRoot (wittPoly2.map
         (MvPolynomial.map wittReduction)) (derivative (wittPoly2.map (MvPolynomial.map wittReduction))))
           ≠ 0 →
       evalBivariate2 (dehomogenize (wittPoly2.map (MvPolynomial.map wittReduction))) (ξ (2, 0) / ξ (0, 0)) (ξ
         (1, 0) / ξ (0, 0) ^ a) = 0 ∧
-      (dehomogenizeBinaryForm (ArithmeticCore.D.upper_companion (wittPoly2.map (MvPolynomial.map wittReduction)) (derivative
+      (dehomogenizeBinaryForm (ArithmeticCore.D.normInAdjoinRoot (wittPoly2.map (MvPolynomial.map wittReduction)) (derivative
         (wittPoly2.map (MvPolynomial.map wittReduction))))).eval (ξ (2, 0) / ξ (0, 0)) ≠ 0 ∧
       MvPolynomial.eval ξ (correctedWittSDerivation p K (renameToZerothCoordinates2 K (threeVariableEmbedding (wittPoly2.map
         (MvPolynomial.map wittReduction))))) ≠ 0) := by
@@ -230,7 +230,7 @@ theorem lifted_curve_chart_nonvanishing {p : ℕ} [Fact p.Prime] {K : Type} [Fie
       rw [eval_lift_curve_embedding, hy, eval_weighted_curve_chart hCoeffHomogeneous hx] at h0
       rw [chart_eval_dehomogenize]
       exact (mul_eq_zero.1 h0).resolve_left (pow_ne_zero _ hx)
-    have hd : (dehomogenizeBinaryForm (ArithmeticCore.D.upper_companion G (derivative G))).eval
+    have hd : (dehomogenizeBinaryForm (ArithmeticCore.D.normInAdjoinRoot G (derivative G))).eval
         (ξ (2, 0) / ξ (0, 0)) ≠ 0 := by
       rw [eval_dehomogenized_binary]
       rw [eval_homogeneous_binary_chart hΔ hx] at hXiAux

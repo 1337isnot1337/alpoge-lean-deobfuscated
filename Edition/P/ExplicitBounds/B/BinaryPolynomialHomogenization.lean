@@ -12,7 +12,7 @@ open NumberField Polynomial IntermediateField Module WithZero ArithmeticCore.D
 
 variable {F : Type} [Field F]
 
-def homogenizeToDegree4 (D : ℕ) (p : F[X]) : hFLe3 F :=
+def homogenizeToDegree4 (D : ℕ) (p : F[X]) : BinaryPolynomial F :=
   ∑ k ∈ p.support, MvPolynomial.monomial (Finsupp.single 0 (D - k) + Finsupp.single 1 k) (p.coeff k)
 
 private def homogenizationExponent (D k : ℕ) : Fin 2 →₀ ℕ := Finsupp.single 0 (D - k) + Finsupp.single 1 k
@@ -73,8 +73,8 @@ theorem eval_homogenize_on_one {S : Type} [CommRing S] (φ : F →+* S) (t : S) 
   simp
 
 theorem sourceHP_homogenize_on [NumberField F] (D : ℕ) (p : F[X]) :
-    sourceHP (homogenizeToDegree4 D p) = ∑ k ∈ p.support, StatementData.ht (p.coeff k) := by
-  rw [sourceHP, support_homogenize_on, Finset.sum_map]
+    multivariateCoeffHeightSum (homogenizeToDegree4 D p) = ∑ k ∈ p.support, StatementData.ht (p.coeff k) := by
+  rw [multivariateCoeffHeightSum, support_homogenize_on, Finset.sum_map]
   simp only [Function.Embedding.coeFn_mk, coeff_homogenize_on_exponent]
 
 end ArithBounds.FunctionFieldReduction

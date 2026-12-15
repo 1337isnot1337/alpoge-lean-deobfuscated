@@ -190,9 +190,9 @@ theorem exists_zero_sum_local_form_selection : zeroSumFrameProximityBound := by
       apply Function.mem_mulSupport.mp hWitness
       have hP : ¬ P v := fun hp => h (Finset.mem_coe.mpr (hPMemU v hp))
       rw [hFiniteNormEqCoord v hP 0, hCoordEqOneOffU v (fun h' => h (Finset.mem_coe.mpr h')) 0]
-    have hLogHeightEq : Real.log (relativeLogHeight2 x) = ∑ w : InfinitePlace K, (w.mult : ℝ) * Real.log (infiniteNorm2 w x) +
+    have hLogHeightEq : Real.log (relativeMultiplicativeHeight x) = ∑ w : InfinitePlace K, (w.mult : ℝ) * Real.log (infiniteNorm2 w x) +
         ∑ v ∈ U, Real.log (finiteNorm2 v x) := by
-      unfold relativeLogHeight2
+      unfold relativeMultiplicativeHeight
       rw [finprod_eq_prod_of_mulSupport_subset _ hNormSupportSubset]
       rw [Real.log_mul (Finset.prod_ne_zero_iff.mpr fun w _ => (pow_pos (hInfiniteNormPos w) _).ne')
         (Finset.prod_ne_zero_iff.mpr fun v _ => (hFiniteNormPos v).ne'),
@@ -264,11 +264,11 @@ theorem exists_zero_sum_local_form_selection : zeroSumFrameProximityBound := by
       simp only [this, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       push_cast
       ring
-    unfold frameProximitySum affineHeight2
+    unfold frameProximitySum absoluteLogProjectiveHeight
     beta_reduce
     rw [← hd, le_div_iff₀ hdPos]
-    have hgoal : (((n : ℝ) + 1) * (Real.log (relativeLogHeight2 x) / d) - n * Real.log n) * d =
-        ((n : ℝ) + 1) * Real.log (relativeLogHeight2 x) - d * (n * Real.log n) := by
+    have hgoal : (((n : ℝ) + 1) * (Real.log (relativeMultiplicativeHeight x) / d) - n * Real.log n) * d =
+        ((n : ℝ) + 1) * Real.log (relativeMultiplicativeHeight x) - d * (n * Real.log n) := by
       first | (field_simp; ring) | field_simp
     rw [hgoal, hLogHeightEq, hSumLogNormU]
     linarith [hInfiniteLogDiff, hFiniteLogDiffLe, hSumCoordLogs]

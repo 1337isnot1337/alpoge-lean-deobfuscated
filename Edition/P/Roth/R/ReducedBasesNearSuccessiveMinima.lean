@@ -18,22 +18,22 @@ namespace ReducedBasis
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
-theorem weighted_place_le_weighted_archimedean_sup (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
+theorem weighted_place_le_weighted_archimedean_sup (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K)
     (w : InfinitePlace K) (i : Fin n) :
     Real.exp (-b w i) * w ((A.inf w *ᵥ z) i) ≤ weightedArchimedeanSup A b z :=
   le_ciSup_of_le (Finite.bddAbove_range _) w
     (le_ciSup (f := fun i => Real.exp (-b w i) * w ((A.inf w *ᵥ z) i)) (Finite.bddAbove_range _) i)
 
-theorem weighted_archimedean_sup_nonneg2 (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K) :
+theorem weighted_archimedean_sup_nonneg2 (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) (z : Fin n → K) :
     0 ≤ weightedArchimedeanSup A b z :=
   Real.iSup_nonneg fun w => Real.iSup_nonneg fun i =>
     mul_nonneg (Real.exp_pos _).le (by rw [← InfinitePlace.norm_embedding_eq]; exact norm_nonneg _)
 
-theorem successive_minima_mono {A : Scheme2 K n} {a : FinitePlace K → Fin n → ℕ}
+theorem successive_minima_mono {A : LocalFormMatrices K n} {a : FinitePlace K → Fin n → ℕ}
     {b : InfinitePlace K → Fin n → ℝ} {x : Fin n → Fin n → K} {lam : Fin n → ℝ}
     (hx : successiveMinima A a b x lam) {l l' : Fin n} (h : l ≤ l') : lam l ≤ lam l' := by
   rcases h.lt_or_eq with h | rfl
-  · have hnot : x l' ∉ transformedFamily x l.val :=
+  · have hnot : x l' ∉ spanFirstVectors x l.val :=
       hx.1.notMem_span_image (s := {i | i.val < l.val}) fun (h' : l'.val < l.val) => by
         have : l.val < l'.val := h
         omega
@@ -41,14 +41,14 @@ theorem successive_minima_mono {A : Scheme2 K n} {a : FinitePlace K → Fin n �
     exact (hx.2 l).2.2 (x l') (hx.2 l').1 hnot
   · exact le_rfl
 
-theorem exists_reduced_family_with_minima_bounds (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
+theorem exists_reduced_family_with_minima_bounds (A : LocalFormMatrices K n) (a : FinitePlace K → Fin n → ℕ)
     (b : InfinitePlace K → Fin n → ℝ) (x : Fin n → Fin n → K) (lam : Fin n → ℝ)
     (hx : successiveMinima A a b x lam) (π : InfinitePlace K → Equiv.Perm (Fin n))
     (hπ : ∀ w, IsReducingPermutation (weightedArchimedeanMatrix A b w) (fun l => embedVector2 w (x l)) (π w))
     (hA : ∀ w, IsUnit (A.inf w)) (E : ℝ) (hE : 0 ≤ E)
     (hcov : ∀ ξ : InfinitePlace K → ℂ, (∀ w, w.IsReal → (ξ w).im = 0) →
       ∃ c : K, IsIntegral ℤ c ∧ ∀ w, ‖ξ w - w.embedding c‖ ≤ E) :
-    ∃ g : Fin n → Fin n → K, ∀ l, g l ∈ localShiftPoint A a ∧ g l - x l ∈ integralInitialSpan x l.val ∧
+    ∃ g : Fin n → Fin n → K, ∀ l, g l ∈ locallyAdmissibleVectors A a ∧ g l - x l ∈ integralInitialSpan x l.val ∧
       ∀ w i, ‖(weightedArchimedeanMatrix A b w *ᵥ embedVector2 w (g l)) (π w i)‖ ≤
         (1 + 2 ^ n * n) * (n * E + 1) ^ n * min (lam i) (lam l) := by
   classical
@@ -60,7 +60,7 @@ theorem exists_reduced_family_with_minima_bounds (A : Scheme2 K n) (a : FinitePl
     have := mul_nonneg (Nat.cast_nonneg (α := ℝ) n) hE
     linarith
   have main : ∀ j, j ≤ n → ∃ G : Fin n → Fin n → K, ∀ l : Fin n, l.val < j →
-      G l ∈ localShiftPoint A a ∧ G l - x l ∈ integralInitialSpan x l.val ∧
+      G l ∈ locallyAdmissibleVectors A a ∧ G l - x l ∈ integralInitialSpan x l.val ∧
       ∀ w i, ‖(weightedArchimedeanMatrix A b w *ᵥ embedVector2 w (G l)) (π w i)‖ ≤
         (1 + 2 ^ n * n) * (n * E + 1) ^ j * min (lam i) (lam l) := by
     intro j
@@ -124,7 +124,7 @@ theorem exists_reduced_family_with_minima_bounds (A : Scheme2 K n) (a : FinitePl
         have h2 := integral_initial_span_mono (show l.val ≤ j by omega) (hG l hl).2.1
         simpa using add_mem_integral_initial_span h1 h2
       set g := x J + ∑ l, s' l • G l with hg
-      have hgMem : g ∈ localShiftPoint A a := by
+      have hgMem : g ∈ locallyAdmissibleVectors A a := by
         refine add_mem_local_shift_point (hx.2 J).1 (sum_mem_local_shift_point _ _ fun l _ => ?_)
         by_cases hl : l.val < j
         · exact integral_smul_mem_local_shift_point (hSPrimeIntegral l) (hG l hl).1
@@ -221,7 +221,7 @@ theorem one_le_abs_discr (K : Type) [Field K] [NumberField K] : (1 : ℝ) ≤ |(
 theorem reduction_factor_le_exp_kappa33_mul (C : ℕ → ℕ) (n R d : ℕ) (K : Type) [Field K] [NumberField K]
     (h₁ : ℝ) (hh₁ : 0 ≤ h₁) :
     (1 + 2 ^ n * n : ℝ) * (n * Real.exp (C d * (1 + Real.log |(discr K : ℝ)|)) + 1) ^ n ≤
-      Real.exp (dimensionDegreeBound C n R d * discriminantHeight K h₁) := by
+      Real.exp (reducedBasisConstant C n R d * discriminantHeight K h₁) := by
   have hD : 0 ≤ Real.log |(discr K : ℝ)| := Real.log_nonneg (one_le_abs_discr K)
   have hs1 : 1 ≤ discriminantHeight K h₁ := by unfold discriminantHeight; linarith
   have hLogDiscrBound : 1 + Real.log |(discr K : ℝ)| ≤ discriminantHeight K h₁ := by unfold discriminantHeight; linarith
@@ -244,7 +244,7 @@ theorem reduction_factor_le_exp_kappa33_mul (C : ℕ → ℕ) (n R d : ℕ) (K :
     _ = Real.exp (2 ^ n * n + n * (n + C d * (1 + D))) := (Real.exp_add _ _).symm
     _ ≤ _ := by
       apply Real.exp_le_exp.mpr
-      simp only [dimensionDegreeBound]
+      simp only [reducedBasisConstant]
       push_cast
       have a1 : ((2 : ℝ) ^ n * n + n ^ 2) ≤ (2 ^ n * n + n ^ 2) * discriminantHeight K h₁ :=
         le_mul_of_one_le_right (by positivity) hs1
@@ -255,13 +255,13 @@ theorem reduction_factor_le_exp_kappa33_mul (C : ℕ → ℕ) (n R d : ℕ) (K :
 end ReducedBasis
 
 theorem triangular_minima_basis_bound {C : ℕ → ℕ} (hP : PermutedCoordinateBound2) (hC : ArchimedeanIntegerApproximation C) :
-    TriangularMinimaBasisBound (dimensionDegreeBound C) := by
+    TriangularMinimaBasisBound (reducedBasisConstant C) := by
   intro n R d K _ _ hd L h₁ _ hh₁ T hTSpec hTAux hF a b x lam hx
-  have hA : ∀ w, IsUnit ((Scheme2.ofPlacewiseRows L T hTSpec hTAux).inf w) := fun w =>
+  have hA : ∀ w, IsUnit ((LocalFormMatrices.ofPlacewiseRows L T hTSpec hTAux).inf w) := fun w =>
     Matrix.linearIndependent_rows_iff_isUnit.mp (hF.1 w)
   choose π hπ using fun w =>
-    hP n (weightedArchimedeanMatrix (Scheme2.ofPlacewiseRows L T hTSpec hTAux) b w) (fun l => embedVector2 w (x l))
-  obtain ⟨g, hg⟩ := exists_reduced_family_with_minima_bounds (Scheme2.ofPlacewiseRows L T hTSpec hTAux) a b x lam hx π hπ hA _
+    hP n (weightedArchimedeanMatrix (LocalFormMatrices.ofPlacewiseRows L T hTSpec hTAux) b w) (fun l => embedVector2 w (x l))
+  obtain ⟨g, hg⟩ := exists_reduced_family_with_minima_bounds (LocalFormMatrices.ofPlacewiseRows L T hTSpec hTAux) a b x lam hx π hπ hA _
     (Real.exp_pos _).le (hC d K hd)
   refine ⟨g, π, fun j => (hg j).1, fun j => ?_, fun w i j => ?_⟩
   · obtain ⟨t, ht, hPos12, htEq⟩ := (hg j).2.1

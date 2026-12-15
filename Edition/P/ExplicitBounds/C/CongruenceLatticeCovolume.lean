@@ -152,7 +152,7 @@ private theorem map_matrix_of_integral_entries (M : Matrix (Fin n) (Fin n) K) (h
   ext i j
   rfl
 
-private def localCongruenceMap (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
+private def localCongruenceMap (A : LocalFormMatrices K n) (a : FinitePlace K → Fin n → ℕ)
     (hA : ∀ v ∈ A.T, ∀ i j, IsIntegral ℤ (A.fin v i j)) :
     (Fin n → 𝓞 K) →+ ((p : A.T × Fin n) → 𝓞 K ⧸ p.1.1.maximalIdeal.asIdeal ^ a p.1.1 p.2) where
   toFun z p := Ideal.Quotient.mk _ ((matrixOfIntegralEntries (A.fin p.1.1) (hA p.1.1 p.1.2) *ᵥ z) p.2)
@@ -173,9 +173,9 @@ private theorem finite_place_le_of_mem_ideal_pow (v : FinitePlace K) (y : 𝓞 K
   unfold placeNorm2
   exact_mod_cast h2
 
-private theorem mem_local_shift_of_mem_ker (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
+private theorem mem_local_shift_of_mem_ker (A : LocalFormMatrices K n) (a : FinitePlace K → Fin n → ℕ)
     (hA : ∀ v ∈ A.T, ∀ i j, IsIntegral ℤ (A.fin v i j)) (z : Fin n → 𝓞 K)
-    (hz : z ∈ (localCongruenceMap A a hA).ker) : (fun k => algebraMap (𝓞 K) K (z k)) ∈ localShiftPoint A a := by
+    (hz : z ∈ (localCongruenceMap A a hA).ker) : (fun k => algebraMap (𝓞 K) K (z k)) ∈ locallyAdmissibleVectors A a := by
   refine ⟨fun j => RingOfIntegers.isIntegral_coe (z j), fun v hvMem i => ?_⟩
   have h := congrFun ((localCongruenceMap A a hA).mem_ker.1 hz) ⟨⟨v, hvMem⟩, i⟩
   simp only [localCongruenceMap, AddMonoidHom.coe_mk, ZeroHom.coe_mk, Pi.zero_apply] at h
@@ -198,7 +198,7 @@ private theorem finite_quotient_maximal_ideal_pow (v : FinitePlace K) (e : ℕ) 
     rw [card_quotient_maximal_ideal_pow]
     exact pow_ne_zero _ (mt Ideal.absNorm_eq_zero_iff.mp v.maximalIdeal.ne_bot))
 
-private theorem local_congruence_ker_index_le (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
+private theorem local_congruence_ker_index_le (A : LocalFormMatrices K n) (a : FinitePlace K → Fin n → ℕ)
     (hA : ∀ v ∈ A.T, ∀ i j, IsIntegral ℤ (A.fin v i j)) :
     (localCongruenceMap A a hA).ker.index ≤ ∏ v ∈ A.T, ∏ i, Ideal.absNorm v.maximalIdeal.asIdeal ^ a v i := by
   have hfin : ∀ p : A.T × Fin n, Finite (𝓞 K ⧸ p.1.1.maximalIdeal.asIdeal ^ a p.1.1 p.2) :=
@@ -214,7 +214,7 @@ private theorem local_congruence_ker_index_le (A : Scheme2 K n) (a : FinitePlace
         rw [Fintype.prod_prod_type]
         exact prod_coe_sort A.T fun v => ∏ i, Ideal.absNorm v.maximalIdeal.asIdeal ^ a v i
 
-private theorem local_congruence_ker_index_ne_zero (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
+private theorem local_congruence_ker_index_ne_zero (A : LocalFormMatrices K n) (a : FinitePlace K → Fin n → ℕ)
     (hA : ∀ v ∈ A.T, ∀ i j, IsIntegral ℤ (A.fin v i j)) :
     (localCongruenceMap A a hA).ker.index ≠ 0 := by
   have hfin : ∀ p : A.T × Fin n, Finite (𝓞 K ⧸ p.1.1.maximalIdeal.asIdeal ^ a p.1.1 p.2) :=
@@ -223,10 +223,10 @@ private theorem local_congruence_ker_index_ne_zero (A : Scheme2 K n) (a : Finite
   have : Finite (localCongruenceMap A a hA).range := Finite.of_injective _ Subtype.val_injective
   exact Nat.card_pos.ne'
 
-theorem exists_local_lattice_covolume_le (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ)
+theorem exists_local_lattice_covolume_le (A : LocalFormMatrices K n) (a : FinitePlace K → Fin n → ℕ)
     (hA : ∀ v ∈ A.T, ∀ i j, IsIntegral ℤ (A.fin v i j)) :
     ∃ L : Submodule ℤ (index K × Fin n → ℝ), ∃ _ : DiscreteTopology L, ∃ _ : IsZLattice ℝ L,
-      (∀ y ∈ L, ∃ z ∈ localShiftPoint A a, y = mixedEmbeddingCoords K n z) ∧
+      (∀ y ∈ L, ∃ z ∈ locallyAdmissibleVectors A a, y = mixedEmbeddingCoords K n z) ∧
       ZLattice.covolume L ≤
         (∏ v ∈ A.T, ∏ i, placeNorm2 v ^ a v i) * Real.sqrt |(discr K : ℝ)| ^ n := by
   set L₂ := Submodule.span ℤ (Set.range (twistedBasis K n)) with hL₂

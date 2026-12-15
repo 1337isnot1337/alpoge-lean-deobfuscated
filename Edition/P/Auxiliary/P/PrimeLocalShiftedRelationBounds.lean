@@ -21,16 +21,16 @@ open ValuedLattice
 variable {A : ArithmeticModel} {ι : Type} [Fintype ι] (ℓ : Nat.Primes) {U U' : A.M.Sub ι} {φ : ℝ}
 
 abbrev localShiftedRel (φ : ℝ) (U U' : A.M.Sub ι) : ℝ :=
-  ((A.pl ℓ).T.rel (A.transferMap ℓ U) ((A.pl ℓ).T.joinShiftedUnit φ (A.transferMap ℓ U'))).toReal
+  ((A.pl ℓ).T.rel (A.placeImage ℓ U) ((A.pl ℓ).T.joinShiftedUnit φ (A.placeImage ℓ U'))).toReal
 
-private theorem isIntegralSaturated_frobeniusLift (U : A.M.Sub ι) : (A.pl ℓ).T.isIntegralSaturated (A.transferMap ℓ U) := (A.pure2 ℓ U).1
+private theorem isIntegralSaturated_frobeniusLift (U : A.M.Sub ι) : (A.pl ℓ).T.isIntegralSaturated (A.placeImage ℓ U) := (A.pure2 ℓ U).1
 
 private theorem local_shifted_rel_ne_top (hφ : 0 ≤ φ) (U U' : A.M.Sub ι) :
-    (A.pl ℓ).T.rel (A.transferMap ℓ U) ((A.pl ℓ).T.joinShiftedUnit φ (A.transferMap ℓ U')) ≠ ∞ :=
+    (A.pl ℓ).T.rel (A.placeImage ℓ U) ((A.pl ℓ).T.joinShiftedUnit φ (A.placeImage ℓ U')) ≠ ∞ :=
   rel_shifted_unit_ne_top (isIntegralSaturated_frobeniusLift ℓ U).2.1 hφ _
 
 private theorem local_join_defect_ne_top (d : DegreeTheory A) (h : A.Generated U) (h' : A.Generated U') :
-    (A.pl ℓ).T.rel (A.transferMap ℓ (U ⊔ U')) (A.transferMap ℓ U ⊔ A.transferMap ℓ U') ≠ ∞ := by
+    (A.pl ℓ).T.rel (A.placeImage ℓ (U ⊔ U')) (A.placeImage ℓ U ⊔ A.placeImage ℓ U') ≠ ∞ := by
   classical
   rw [← ArithmeticModel.localTau_add_eq_rel_lift_sup]
   exact ArithmeticModel.extendedLocalDefect_ne_top ℓ (d.summable _ _ (ArithmeticModel.generated_direct_sum h h'))
@@ -68,7 +68,7 @@ theorem localShiftedRel_inf_right_le (d : DegreeTheory A) (hφ : 0 ≤ φ) (h : 
 
 theorem mul_rel_le_localShiftedRel_add_defect (d : DegreeTheory A) (hφ : 0 ≤ φ) (h : A.Generated U) (h' : A.Generated U') :
     φ * rel U U' ≤ localShiftedRel ℓ φ U U' + A.localJoinDefect ℓ U U' := by
-  have le := ENNReal.toReal_le_add (mul_rank_sub_le_rel_add_rel_sup (isIntegralSaturated_frobeniusLift ℓ U') (isIntegralSaturated_frobeniusLift ℓ (U ⊔ U')) ((A.transferMap ℓ).mono le_sup_right) hφ _)
+  have le := ENNReal.toReal_le_add (mul_rank_sub_le_rel_add_rel_sup (isIntegralSaturated_frobeniusLift ℓ U') (isIntegralSaturated_frobeniusLift ℓ (U ⊔ U')) ((A.placeImage ℓ).mono le_sup_right) hφ _)
     (local_shifted_rel_ne_top ℓ hφ U U') (local_join_defect_ne_top ℓ d h h')
   rwa [(A.pure2 ℓ _).2, (A.pure2 ℓ _).2, ← FiniteRankModel.val_eq_dim, ← FiniteRankModel.val_eq_dim, ← rel_eq_val_sup_sub,
     ENNReal.toReal_ofReal (mul_nonneg hφ (rel_nonneg U U'))] at le

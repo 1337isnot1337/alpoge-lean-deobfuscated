@@ -20,11 +20,11 @@ variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {ι : Type}
 
 theorem frobenius_lift_mem_weight_of_vars_le (m : ℕ) (F : MvPolynomial ι K) (τ : ι → ℝ) (t₀ : ℝ)
     (ht : 0 ≤ t₀) (hτ : ∀ l ∈ F.vars, τ l ≤ t₀) :
-    transferMap p (fun _ : ι => m + 1) K F ∈ weightAtMost p _ K τ (t₀ * F.totalDegree) :=
+    wittFrobeniusSubstitution p (fun _ : ι => m + 1) K F ∈ weightAtMost p _ K τ (t₀ * F.totalDegree) :=
   ArithBounds.AbcCriteria.frobenius_lift_mem_weight_of_vars_le m F τ t₀ ht hτ
 
 theorem frobenius_lift_variable_mem_weight_at_most (m : ℕ) (τ : ι → ℝ) (l : ι) (hl : 0 ≤ τ l) :
-    transferMap p (fun _ : ι => m + 1) K (X l) ∈ weightAtMost p _ K τ (τ l) := by
+    wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (X l) ∈ weightAtMost p _ K τ (τ l) := by
   simpa using frobenius_lift_mem_weight_of_vars_le (p := p) (K := K) m (X l) τ (τ l) hl
     fun l' hl' => by rw [vars_X, Finset.mem_singleton] at hl'; rw [hl']
 
@@ -45,17 +45,17 @@ theorem frobenius_constant_coeff_eval_witt {ι γ : Type} (m : ℕ) (y : γ → 
     (P : MvPolynomial γ (WittVector p K)) :
     frobeniusConstantCoeff2 (CoordPolynomial K fun _ : ι => m + 1) m
         (eval₂ (WittVector.map C) (fun l => wittVariables p (fun _ : ι => m + 1) K (y l)) P) =
-      transferMap p (fun _ : ι => m + 1) K (rename y (map (frobeniusConstantCoeff2 K m) P)) := by
+      wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (rename y (map (frobeniusConstantCoeff2 K m) P)) := by
   have h : (frobeniusConstantCoeff2 (CoordPolynomial K fun _ : ι => m + 1) m).comp
         (eval₂Hom (WittVector.map C) fun l => wittVariables p (fun _ : ι => m + 1) K (y l)) =
-      (transferMap p (fun _ : ι => m + 1) K).toRingHom.comp
+      (wittFrobeniusSubstitution p (fun _ : ι => m + 1) K).toRingHom.comp
         ((rename y).toRingHom.comp (map (frobeniusConstantCoeff2 K m))) := by
     refine MvPolynomial.ringHom_ext (fun w => ?_) (fun l => ?_)
     · simp only [RingHom.coe_comp, Function.comp_apply, eval₂Hom_C, frobenius_constant_coeff_apply,
-        WittVector.map_coeff, map_C, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, rename_C, transferMap,
+        WittVector.map_coeff, map_C, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, rename_C, wittFrobeniusSubstitution,
         aeval_C, MvPolynomial.algebraMap_eq, map_pow]
     · simp only [RingHom.coe_comp, Function.comp_apply, eval₂Hom_X', frobenius_constant_coeff_apply, map_X,
-        AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, rename_X, transferMap, aeval_X, Nat.add_sub_cancel]
+        AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, rename_X, wittFrobeniusSubstitution, aeval_X, Nat.add_sub_cancel]
   exact RingHom.congr_fun h P
 
 end frobenius
@@ -208,14 +208,14 @@ variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [CharP K p]
 
 theorem lifted_denominator_succ {α β : Type} (m : ℕ) (den : MvPolynomial α (WittVector p K)) :
     denominatorPower p K (m + 1) (β := β) den =
-      transferMap p _ K (rename Sum.inl (map (frobeniusConstantCoeff2 K m) den)) := by
+      wittFrobeniusSubstitution p _ K (rename Sum.inl (map (frobeniusConstantCoeff2 K m) den)) := by
   rw [← frobenius_constant_coeff_eval_witt m Sum.inl den, frobenius_constant_coeff_apply, denominatorPower, wittEval,
     MvPolynomial.algebraMap_eq, Nat.add_sub_cancel, coe_eval₂Hom]
 
 omit [Fact p.Prime] [CharP K p] in
 theorem left_variable_eq_frobenius_lift {α β : Type} (n : ℕ) (a : α) :
-    coordinatePower p K n (β := β) a = transferMap p _ K (X (.inl a)) := by
-  rw [coordinatePower, transferMap, aeval_X]
+    coordinatePower p K n (β := β) a = wittFrobeniusSubstitution p _ K (X (.inl a)) := by
+  rw [coordinatePower, wittFrobeniusSubstitution, aeval_X]
 
 end GenericChoice
 

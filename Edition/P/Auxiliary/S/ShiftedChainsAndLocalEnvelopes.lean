@@ -87,7 +87,7 @@ theorem sum_rel_le_rel_low {n : ℕ} {P : ℕ → T.Sub ρ} {V : Fin n → T.Sub
     _ = _ := T.toMeasuredSystem.rel_sup_left_comm B N
 
 theorem mapVector_frobeniusLift_le {M : FiniteRankModel.{0} ℚ} (b : PlaceEmbedding M T) (v : ρ → ℤ) (U : M.Sub Unit) :
-    (b.transferMap U).mapVector v ≤ b.transferMap (U.mapVector fun j => (v j : ℚ)) := b.map (Matrix.of fun j _ => v j) U
+    (b.placeImage U).mapVector v ≤ b.placeImage (U.mapVector fun j => (v j : ℚ)) := b.map (Matrix.of fun j _ => v j) U
 end Closed
 
 variable {Z : Full2} {ℓ : ℕ} (hℓ : ℓ.Prime) (D : Z.Local2 ℓ) {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ]
@@ -97,15 +97,15 @@ theorem J_eq_integratedStepDimension {s : Scheme2 CoordSlot ρ κ} (hs : s.IsSta
 
 include hℓ in
 theorem exists_tower_bound_with_rel_eq {s : Scheme2 CoordSlot ρ κ} (hs : s.IsStandard PartitionPath.IsAdapted2) : ∃ B : D.R.T.Sub ρ,
-    (∀ a, D.R.T.scale2 (-a) (D.placeEmbedding.transferMap (towerSpan s.v (fun i => Z.F (s.x i)) s.β a)) ≤ B) ∧
+    (∀ a, D.R.T.scale2 (-a) (D.placeEmbedding.placeImage (towerSpan s.v (fun i => Z.F (s.x i)) s.β a)) ≤ B) ∧
     D.R.T.rel B (span_bounded_elements_eq_top s.v fun i => D.R.T.scale2 (-s.β i) (D.R.U (s.x i))) = ENNReal.ofReal (Z.J s - Z.Δ ℓ s) := by
   have hVSpec : HasStandardBasisColumns s.v := hs.2
-  have hrk : (fun a => D.R.T.growthRate (D.placeEmbedding.transferMap (towerSpan s.v (fun i => Z.F (s.x i)) s.β a)) -
+  have hrk : (fun a => D.R.T.growthRate (D.placeEmbedding.placeImage (towerSpan s.v (fun i => Z.F (s.x i)) s.β a)) -
       if a < 0 then (Fintype.card ρ : ℝ) else 0) = normalizedStepDimension s.v (fun i => Z.F (s.x i)) s.β :=
     funext fun a => by rw [integrand_eq_dim_sub_rank, (D.placeEmbedding.pure _).2]
   obtain ⟨B, hBSpec, hB, hvol⟩ := Closed2.exists_lub_volume_eq_integral
-    (A := fun a => D.placeEmbedding.transferMap (towerSpan s.v (fun i => Z.F (s.x i)) s.β a)) (fun a => (D.placeEmbedding.pure _).1)
-    (fun _ _ h => D.placeEmbedding.transferMap.monotone (antitone_shifted_span s.v (fun i => Z.F (s.x i)) s.β h))
+    (A := fun a => D.placeEmbedding.placeImage (towerSpan s.v (fun i => Z.F (s.x i)) s.β a)) (fun a => (D.placeEmbedding.pure _).1)
+    (fun _ _ h => D.placeEmbedding.placeImage.monotone (antitone_shifted_span s.v (fun i => Z.F (s.x i)) s.β h))
     (by rw [hrk]; exact integrable_centered_column_dim Z.rep.mass hVSpec _ _)
   have hImageMemB := fun a => hB.2.1 _ ⟨a, rfl⟩
   have hUMemLattice : ∀ i, D.R.U (s.x i) ∈ D.R.T.L Unit := fun i => D.R.U_mem_lattice (hs.1 i)
@@ -120,14 +120,14 @@ theorem exists_tower_bound_with_rel_eq {s : Scheme2 CoordSlot ρ κ} (hs : s.IsS
       refine le_inf (hsup.2.1 _ ⟨a, rfl⟩) (map_le_iff_le_comap2.1 ?_)
       have hb := (D.placeEmbedding.pure ((Z.F (s.x i)).step a)).1.1
       have hS := (D.placeEmbedding.pure (towerSpan s.v (fun i => Z.F (s.x i)) s.β (a + s.β i))).1.1
-      have h₂ : (D.placeEmbedding.transferMap ((Z.F (s.x i)).step a)).mapVector (fun j => s.v j i) ≤
-          D.placeEmbedding.transferMap (towerSpan s.v (fun i => Z.F (s.x i)) s.β (a + s.β i)) := by
-        refine (mapVector_frobeniusLift_le D.placeEmbedding _ _).trans (D.placeEmbedding.transferMap.monotone ?_)
+      have h₂ : (D.placeEmbedding.placeImage ((Z.F (s.x i)).step a)).mapVector (fun j => s.v j i) ≤
+          D.placeEmbedding.placeImage (towerSpan s.v (fun i => Z.F (s.x i)) s.β (a + s.β i)) := by
+        refine (mapVector_frobeniusLift_le D.placeEmbedding _ _).trans (D.placeEmbedding.placeImage.monotone ?_)
         simpa only [add_sub_cancel_right] using column_step_le_shifted_span s.v (fun i => Z.F (s.x i)) s.β (a + s.β i) i
       calc mapVector (fun j => s.v j i) (D.R.T.scale2 (-a) (D.R.upperRay (s.x i) a))
-          = D.R.T.scale2 (-a) ((D.placeEmbedding.transferMap ((Z.F (s.x i)).step a)).mapVector fun j => s.v j i) := by
+          = D.R.T.scale2 (-a) ((D.placeEmbedding.placeImage ((Z.F (s.x i)).step a)).mapVector fun j => s.v j i) := by
             rw [tensorPow_mapVector _ _ hb, D.step_eq_of_adapted _ _ (hs.1 i)]
-        _ ≤ D.R.T.scale2 (-a) (D.placeEmbedding.transferMap (towerSpan s.v (fun i => Z.F (s.x i)) s.β (a + s.β i))) :=
+        _ ≤ D.R.T.scale2 (-a) (D.placeEmbedding.placeImage (towerSpan s.v (fun i => Z.F (s.x i)) s.β (a + s.β i))) :=
             (Closed2.shift_le_shift_iff _ (mapVector_mem _ hb) hS).2 h₂
         _ = D.R.T.scale2 (s.β i) (D.R.T.scale2 (-(a + s.β i)) _) := by
             rw [← Closed2.shift_add5 _ _ hS]

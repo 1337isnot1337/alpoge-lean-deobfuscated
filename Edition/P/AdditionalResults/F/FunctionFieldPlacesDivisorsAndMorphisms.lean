@@ -38,12 +38,12 @@ def Place2.u (P : Place2 k F) : F := (P.2.1 (WithZero.exp (-1))).choose
 
 variable (k) in
 open Classical in
-def coordWeight (f : F) : Divisor3 k F :=
+def principalDivisorOfFunction (f : F) : Divisor3 k F :=
   if h : (Function.support fun P : Place2 k F => P.ord2 f).Finite then
     Finsupp.ofSupportFinite _ h else 0
 
 variable (k F) in
-def principalDivisors : Submodule ℤ (Divisor3 k F) := .span ℤ (Set.range (coordWeight k : F → Divisor3 k F))
+def principalDivisors : Submodule ℤ (Divisor3 k F) := .span ℤ (Set.range (principalDivisorOfFunction k : F → Divisor3 k F))
 
 def boundedAdeleSpace (D : Divisor3 k F) : Submodule k (Place2 k F → F) where
   carrier := {α | ∀ P, P.1 (α P) ≤ WithZero.exp (D P)}

@@ -24,7 +24,7 @@ private theorem embedBase_mem_weightAtMost {γ : ℝ} {Q : CoordPolynomial (Prim
 
 private theorem frobeniusLift_mem_weightAtMost [Finite ι] (hn : 0 < n) {k : ℕ} {P : MvPolynomial ι (PrimeCoordinates.PrimeFieldClosure p)}
     (hP : P.totalDegree ≤ k) :
-    transferMap p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) P ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k := by
+    wittFrobeniusSubstitution p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) P ∈ weightAtMost p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p) 1 k := by
   classical
   cases nonempty_fintype ι
   rw [← sum_homogeneousComponent P, map_sum]

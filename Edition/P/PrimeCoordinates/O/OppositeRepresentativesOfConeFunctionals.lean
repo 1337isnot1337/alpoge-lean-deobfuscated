@@ -36,7 +36,7 @@ theorem relation_finset_box_sum {σ A : Type} [AddCommMonoid A] {r : X → A →
 
 theorem map_barycenter_of_isometry_on {Y : Type} [MetricSpace Y] [MetricCone Y] [CompleteCATZeroSpace Y] {K : Set X} (hK : ClosedConvexSet K) {f : X → Y}
     (hf : ∀ x ∈ K, ∀ y ∈ K, dist (f x) (f y) = dist x y) {u : ℕ → X} (hu : ∀ i, u i ∈ K) (N : ℕ) :
-    f (transferMap u N) = transferMap (fun i => f (u i)) N := by
+    f (prefixBarycenter u N) = prefixBarycenter (fun i => f (u i)) N := by
   have := hK.filtration_box_structure
   have : Nonempty K := hK.ne.to_subtype
   have h0 : ∀ i ∈ Finset.range (N + 1), (0 : ℝ) ≤ 1 / (N + 1 : ℝ) := fun _ _ => by positivity
@@ -47,7 +47,7 @@ theorem map_barycenter_of_isometry_on {Y : Type} [MetricSpace Y] [MetricCone Y] 
   have iso : Isometry fun x : K => f x := Isometry.of_dist_eq fun x y => hf x x.2 y y.2
   have e₁ := isometry_barycenter _ _ (fun i => (⟨u i, hu i⟩ : K)) h0 h1 isometry_subtype_coe
   have e₂ := isometry_barycenter _ _ (fun i => (⟨u i, hu i⟩ : K)) h0 h1 iso
-  rw [transferMap, transferMap, ← e₂, e₁]
+  rw [prefixBarycenter, prefixBarycenter, ← e₂, e₁]
 
 structure RepresentsWithOpposite (P : Set X) (x : X) (φ : X → ℝ) : Prop where
   mem : x ∈ P
@@ -91,7 +91,7 @@ theorem box_assoc2 (h : RepresentsWithOpposite P x φ) (hu : u ∈ P) (hu' : u' 
   MetricCone.Orthogonal2.box_assoc2 o (k u hu) (k u' hu')
 
 theorem barycenter_box_right (h : RepresentsWithOpposite P x φ) {v : ℕ → X} (hWitness : ∀ i, v i ∈ P) (N : ℕ) :
-    transferMap v N ⊞₂ x = transferMap (fun i => v i ⊞₂ x) N :=
+    prefixBarycenter v N ⊞₂ x = prefixBarycenter (fun i => v i ⊞₂ x) N :=
   let ⟨_, o, k⟩ := h.exists_opposite_orthogonal_on
   map_barycenter_of_isometry_on (f := (· ⊞₂ x)) (isClosedCone_compatible o) (fun _ ha _ hb => MetricCone.Orthogonal2.dist_box_eq_of_compatible o ha hb) (fun i => k _ (hWitness i)) N
 

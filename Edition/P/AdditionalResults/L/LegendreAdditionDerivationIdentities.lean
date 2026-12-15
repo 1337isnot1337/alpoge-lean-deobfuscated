@@ -60,17 +60,17 @@ theorem double_deriv_and_legendre_equation (d : Derivation ℤ B B) (x y l t ℓ
     d scaled_C_zero_add_beta_le_C_zero_aux = 2 * 2 * y2 ∧ d y2 = 2 * (3 * scaled_C_zero_add_beta_le_C_zero_aux ^ 2 - 2 * (1 + l) * scaled_C_zero_add_beta_le_C_zero_aux + l) ∧
       y2 ^ 2 = scaled_C_zero_add_beta_le_C_zero_aux ^ 3 - (1 + l) * scaled_C_zero_add_beta_le_C_zero_aux ^ 2 + l * scaled_C_zero_add_beta_le_C_zero_aux := by
   have hs : IsUnit (2 * y) := isUnit_iff_exists_inv.mpr ⟨_, intervalProjection2⟩
-  have hDerivTwoY : d (2 * y) = 2 * (3 * x ^ 2 - 2 * (1 + l) * x + l) := by
+  have hDTwoY : d (2 * y) = 2 * (3 * x ^ 2 - 2 * (1 + l) * x + l) := by
     rw [two_mul, map_add, hdy]; ring
   have hdt : d t = -(t ^ 2) * (2 * (3 * x ^ 2 - 2 * (1 + l) * x + l)) := by
-    rw [deriv_inverse_of_mul_eq_one d (2 * y) t intervalProjection2, hDerivTwoY]
-  have hDf2 : d (3 * x ^ 2 - 2 * (1 + l) * x + l) = (6 * x - 2 * (1 + l)) * (2 * y) := by
+    rw [deriv_inverse_of_mul_eq_one d (2 * y) t intervalProjection2, hDTwoY]
+  have hDCubic : d (3 * x ^ 2 - 2 * (1 + l) * x + l) = (6 * x - 2 * (1 + l)) * (2 * y) := by
     have h3 : (3 : B) * x ^ 2 - 2 * (1 + l) * x + l = x * x + x * x + x * x - (x + x + l * x + l * x) + l := by ring
     rw [h3]
     simp only [map_add, map_sub, Derivation.leibniz, hdx, hdl, smul_eq_mul]; ring
   have hEllBound : d ℓ = (6 * x - 2 * (1 + l)) * (2 * y) * t +
       (3 * x ^ 2 - 2 * (1 + l) * x + l) * (-(t ^ 2) * (2 * (3 * x ^ 2 - 2 * (1 + l) * x + l))) := by
-    rw [hℓ, Derivation.leibniz, hDf2, hdt, smul_eq_mul, smul_eq_mul]; ring
+    rw [hℓ, Derivation.leibniz, hDCubic, hdt, smul_eq_mul, smul_eq_mul]; ring
   have hDerivDoubleX : d scaled_C_zero_add_beta_le_C_zero_aux = 2 * ℓ * d ℓ - 2 * (2 * y) := by
     rw [hx2, map_sub, map_sub, map_add, map_add, pow_two, Derivation.leibniz, Derivation.map_one_eq_zero,
       hdl, hdx]; simp only [smul_eq_mul]; ring

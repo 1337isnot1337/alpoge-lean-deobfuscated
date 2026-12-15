@@ -12,7 +12,7 @@ open NumberField Polynomial IntermediateField Module WithZero D
 private lemma ht_nonneg4 {F : Type} [Field F] [NumberField F] (x : F) : 0 ≤ StatementData.ht x :=
   div_nonneg (Real.log_nonneg (Height.one_le_mulHeight₁ x)) (Nat.cast_nonneg _)
 
-private lemma log_abs_discriminant_nonneg (K : Type) [Field K] [NumberField K] :
+private lemma log_abs_discr_nonneg51 (K : Type) [Field K] [NumberField K] :
     0 ≤ Real.log |(discr K : ℝ)| := by
   apply Real.log_nonneg
   have h : (1 : ℤ) ≤ |discr K| := Int.one_le_abs (discr_ne_zero K)
@@ -66,14 +66,14 @@ private lemma nested_height_bound_le_doubled_powers {X H L S Q c u v Y₁ Y₂ :
     _ = X ^ 6 * (H + 1) + X ^ (e + 207) * A + X ^ (f + 6) := by ring
     _ ≤ X ^ (2 * e) * A + X ^ (2 * f) := by nlinarith
 
-private lemma neg_adjustedD_le_small {X H L S u : ℝ} {e f : ℕ} (hX : 1 ≤ X) (hH : 0 ≤ H) (hL : 0 ≤ L) (he : 200 ≤ e)
+private lemma le_double_power_bound_of_le {X H L S u : ℝ} {e f : ℕ} (hX : 1 ≤ X) (hH : 0 ≤ H) (hL : 0 ≤ L) (he : 200 ≤ e)
     (hS : S ≤ X ^ 200 * (H + 1)) (hu : u ≤ S) : u ≤ X ^ (2 * e) * (H + L + 1) + X ^ (2 * f) := by
   have h1 : X ^ 200 * (H + 1) ≤ X ^ (2 * e) * (H + L + 1) :=
     mul_le_mul (pow_le_pow_right₀ hX (by omega)) (by linarith) (by linarith) (by positivity)
   have h2 : 0 ≤ X ^ (2 * f) := by positivity
   linarith
 
-private lemma quadratic_base_le_power (δ N d : ℕ) (hN : N ≤ δ) :
+private lemma degree_product_le_pow_ten (δ N d : ℕ) (hN : N ≤ δ) :
     15 * (28 * δ ^ 9) * N * d ≤ (15 * δ * d) ^ 10 :=
   calc 15 * (28 * δ ^ 9) * N * d ≤ 15 * (28 * δ ^ 9) * δ * d := by gcongr
     _ = 420 * δ ^ 10 * d := by ring
@@ -90,7 +90,7 @@ theorem height_bound_of_plane_model_reduction : explicitBoundsFromPolynomialData
   have hBasicBound : 1 ≤ d := hd ▸ Module.finrank_pos
   have hδ1 : 1 ≤ δ := one_le_degree_bound_of_large_height i hG hLargeHeight
   have hHNonneg : 0 ≤ H := (ht_nonneg4 _).trans (hH 0)
-  have hLBound := log_abs_discriminant_nonneg K
+  have hLBound := log_abs_discr_nonneg51 K
   have hDelta16 : (1 : ℝ) ≤ δ := by exact_mod_cast hδ1
   have hdR : (1 : ℝ) ≤ d := by exact_mod_cast hBasicBound
   have hCubeLe2 : 1 ≤ d ^ 3 := Nat.one_le_pow _ _ hBasicBound
@@ -109,11 +109,11 @@ theorem height_bound_of_plane_model_reduction : explicitBoundsFromPolynomialData
   have hDeltaLeDeltaMulD : (δ : ℝ) ≤ δ * d := le_mul_of_one_le_right (by positivity) hdR
   have hc : ((δ : ℝ) + 2) ^ 6 ≤ (15 * δ * d : ℝ) ^ 6 := pow_le_pow_left₀ (by positivity) (by linarith) _
   rcases hPeriod P hP j with hUpper | ⟨s, t, hst, hPAux⟩
-  · exact neg_adjustedD_le_small (e := 10 ^ 14 * d ^ 3) hX1 hHNonneg hLBound (by omega) hS hUpper
+  · exact le_double_power_bound_of_le (e := 10 ^ 14 * d ^ 3) hX1 hHNonneg hLBound (by omega) hS hUpper
   · have hT := hCAux5 (28 * δ ^ 9) N d K hd G' α β lam hData6 s t hst
     have hProductNonneg : (0 : ℝ) ≤ 15 * ((28 * δ ^ 9 : ℕ) : ℝ) * N * d := by positivity
     have hProductLe3 : (15 * ((28 * δ ^ 9 : ℕ) : ℝ) * N * d : ℝ) ≤ (15 * δ * d : ℝ) ^ 10 := by
-      exact_mod_cast quadratic_base_le_power δ N d hDegLeDelta
+      exact_mod_cast degree_product_le_pow_ten δ N d hDegLeDelta
     have hYSpec2 : (15 * ((28 * δ ^ 9 : ℕ) : ℝ) * N * d : ℝ) ^ (10 ^ 13 * d ^ 3) ≤
         (15 * δ * d : ℝ) ^ (10 ^ 14 * d ^ 3) := by
       calc _ ≤ ((15 * δ * d : ℝ) ^ 10) ^ (10 ^ 13 * d ^ 3) := pow_le_pow_left₀ hProductNonneg hProductLe3 _

@@ -87,7 +87,7 @@ theorem box_approx_coordinate_shift : profileBoundedCoordinateShift := by
       exact (PrimeCoordinates.Loc.stack h.1).comp fun v : σ → ℤ => v α + f v
     · rw [Function.update_of_ne hβ]
       exact h.1 β
-  have hDistEq : extendedGroupLaw (Function.update Z α fun ω => Z α ω + f fun β => Z β ω) = (extendedGroupLaw Z).map (shiftCoordinate α f) := by
+  have hUpdateMap : extendedGroupLaw (Function.update Z α fun ω => Z α ω + f fun β => Z β ω) = (extendedGroupLaw Z).map (shiftCoordinate α f) := by
     unfold extendedGroupLaw
     rw [Measure.map_map Measurable.of_discrete hl]
     congr 1
@@ -101,7 +101,7 @@ theorem box_approx_coordinate_shift : profileBoundedCoordinateShift := by
     is_probability_measure_map Measurable.of_discrete
   haveI : IsProbabilityMeasure ((Measure.pi fun β => box_estimate_of_components (z β)).map (shiftCoordinate α f)) :=
     is_probability_measure_map Measurable.of_discrete
-  rw [hDistEq]
+  rw [hUpdateMap]
   have h1 : totalVariationDistance ((extendedGroupLaw Z).map (shiftCoordinate α f)) ((Measure.pi fun β => box_estimate_of_components (z β)).map (shiftCoordinate α f)) ≤ π :=
     (total_variation_map_le _ _ _).trans h.2
   have h2 : totalVariationDistance ((Measure.pi fun β => box_estimate_of_components (z β)).map (shiftCoordinate α f)) (Measure.pi fun β => box_estimate_of_components (z β)) ≤

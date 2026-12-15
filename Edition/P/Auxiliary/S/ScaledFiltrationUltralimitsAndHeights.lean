@@ -142,9 +142,9 @@ theorem exists_stage_representative_of_log (hl : AdmissibleScale σ lam) {r : �
   have mem := (T.laurentRepresentative_boundedBelow.U R).1
   have hPure := fun S => ((stageFactor R 𝔘).pure S).1
   have low : ∀ b b', b' < b →
-      R.C.scale2 (-(ξ * b')) ((stageFactor R 𝔘).transferMap ((weightLevelSet 𝔘 lam z).step b)) ≤ R.U T.laurentRepresentative := fun b b' hb => by
+      R.C.scale2 (-(ξ * b')) ((stageFactor R 𝔘).placeImage ((weightLevelSet 𝔘 lam z).step b)) ≤ R.U T.laurentRepresentative := fun b b' hb => by
     have word := fun J => (T.fin J).2 (b' * lam J)
-    refine ((Closed2.shift_le_shift_iff _ (hPure _) (hPure _)).2 ((stageFactor R 𝔘).transferMap.mono (scaled_step_le_class_of_lt 𝔘 hl hs hb))).trans ?_
+    refine ((Closed2.shift_le_shift_iff _ (hPure _) (hPure _)).2 ((stageFactor R 𝔘).placeImage.mono (scaled_step_le_class_of_lt 𝔘 hl hs hb))).trans ?_
     rw [stageFactor_lift_cls R 𝔘 _ word]
     exact (R.shift4 _ _).ge.trans (R.mono (T.shift_sub_le_laurentRepresentative b' word fun _ => le_rfl))
   have le : ((stageFactor R 𝔘).lubMap (ξ • weightLevelSet 𝔘 lam z)).pt.1 ≤ R.U T.laurentRepresentative := by
@@ -191,7 +191,7 @@ theorem tendsto_normalized_height {l : StageRepresentative A σ} (h : l.BoundedB
 section Sum
 variable {v : IndexSet 𝔏} {n : v.T.toMeasuredLattice.X} {φ : ℝ} {χ : ℕ → A.M.Sub Unit → ℝ}
   (lim : ∀ U : ℕ → A.M.Sub Unit, (∀ J, A.Generated (U J)) →
-    Tendsto (fun J => χ J (U J)) σ.𝒰 (𝓝 (v.T.heightAt (v.transferMap (𝔘.cls U)) n.pt.1)))
+    Tendsto (fun J => χ J (U J)) σ.𝒰 (𝓝 (v.T.heightAt (v.placeImage (𝔘.cls U)) n.pt.1)))
 include lim
 
 theorem eventually_step_variation_le (hy : ∀ J, A.isFiniteBasic (y J)) (hb : v.T.Bounded2 n.pt.1 φ) {ε : ℝ} (hε : 0 < ε) :
@@ -269,7 +269,7 @@ theorem tendsto_centered_height_sum (hl : AdmissibleScale σ lam) {l : StageRepr
   have bot : ∀ J, χ J ⊥ = 0 := fun J => by simp [χ, d.restrictedHeight_bot (l.word J), FiniteRankModel.dim_bot]
   have top : ∀ J, χ J ⊤ = 0 := fun J => by simp [χ, d.restrictedHeight_top, show FiniteRankModel.size2 (⊤ : A.M.Sub Unit) = 1 from A.mass]
   have lim : ∀ U : ℕ → A.M.Sub Unit, (∀ J, A.Generated (U J)) →
-      Tendsto (fun J => χ J (U J)) σ.𝒰 (𝓝 (R.C.heightAt ((stageFactor R 𝔘).transferMap (𝔘.cls U)) n.pt.1)) := fun U hU => by
+      Tendsto (fun J => χ J (U J)) σ.𝒰 (𝓝 (R.C.heightAt ((stageFactor R 𝔘).placeImage (𝔘.cls U)) n.pt.1)) := fun U hU => by
     obtain ⟨pure, rk⟩ := saturated_and_tendsto_val R U hU
     rw [stageFactor_lift_cls R 𝔘 U hU, hn, ← neg_neg (R.C.toMeasuredLattice.volume3 _), Closed2.heightAt_shift pure mem, neg_mul, mul_comm]
     exact ((tendsto_normalized_height R h U hU).sub (rk.mul volume3)).congr fun J => by simp only [χ]; ring

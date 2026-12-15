@@ -12,17 +12,17 @@ open NumberField Polynomial IntermediateField Module WithZero D
 
 variable {R : Type} [CommRing R]
 
-private def weightedDegreeAtMost (d : ℕ) (p : R[X][X]) (e : ℤ) : Prop :=
+private def WeightedDegreeLE (d : ℕ) (p : R[X][X]) (e : ℤ) : Prop :=
   ∀ b, p.coeff b ≠ 0 → ((p.coeff b).natDegree : ℤ) + d * b ≤ e
 
-private lemma weightedDegreeAtMost.mono {d : ℕ} {p : R[X][X]} {e e' : ℤ} (h : weightedDegreeAtMost d p e) (he : e ≤ e') :
-    weightedDegreeAtMost d p e' := fun b hb => (h b hb).trans he
+private lemma WeightedDegreeLE.mono {d : ℕ} {p : R[X][X]} {e e' : ℤ} (h : WeightedDegreeLE d p e) (he : e ≤ e') :
+    WeightedDegreeLE d p e' := fun b hb => (h b hb).trans he
 
-private lemma weighted_degree_zero (d : ℕ) (e : ℤ) : weightedDegreeAtMost d (0 : R[X][X]) e := fun b hb => by
+private lemma weighted_degree_le_zero (d : ℕ) (e : ℤ) : WeightedDegreeLE d (0 : R[X][X]) e := fun b hb => by
   simp at hb
 
-private lemma weightedDegreeAtMost.add {d : ℕ} {p q : R[X][X]} {e : ℤ} (hp : weightedDegreeAtMost d p e) (hq : weightedDegreeAtMost d q e) :
-    weightedDegreeAtMost d (p + q) e := by
+private lemma WeightedDegreeLE.add {d : ℕ} {p q : R[X][X]} {e : ℤ} (hp : WeightedDegreeLE d p e) (hq : WeightedDegreeLE d q e) :
+    WeightedDegreeLE d (p + q) e := by
   intro b hb
   rw [coeff_add] at hb ⊢
   by_cases h1 : p.coeff b = 0
@@ -39,26 +39,26 @@ private lemma weightedDegreeAtMost.add {d : ℕ} {p q : R[X][X]} {e : ℤ} (hp :
   · have : ((p.coeff b + q.coeff b).natDegree : ℤ) ≤ (q.coeff b).natDegree := by exact_mod_cast h
     linarith
 
-private lemma weightedDegreeAtMost.neg2 {d : ℕ} {p : R[X][X]} {e : ℤ} (hp : weightedDegreeAtMost d p e) : weightedDegreeAtMost d (-p) e := by
+private lemma WeightedDegreeLE.neg2 {d : ℕ} {p : R[X][X]} {e : ℤ} (hp : WeightedDegreeLE d p e) : WeightedDegreeLE d (-p) e := by
   intro b hb
   rw [coeff_neg, neg_ne_zero] at hb
   rw [coeff_neg, natDegree_neg]
   exact hp b hb
 
-private lemma weightedDegreeAtMost.sub2 {d : ℕ} {p q : R[X][X]} {e : ℤ} (hp : weightedDegreeAtMost d p e) (hq : weightedDegreeAtMost d q e) :
-    weightedDegreeAtMost d (p - q) e := by
+private lemma WeightedDegreeLE.sub2 {d : ℕ} {p q : R[X][X]} {e : ℤ} (hp : WeightedDegreeLE d p e) (hq : WeightedDegreeLE d q e) :
+    WeightedDegreeLE d (p - q) e := by
   rw [sub_eq_add_neg]
   exact hp.add hq.neg2
 
-private lemma nat_degree_sum_le_int {ι : Type*} (s : Finset ι) (f : ι → R[X]) (n : ℤ) (h0 : 0 ≤ n)
+private lemma int_nat_degree_sum_le {ι : Type*} (s : Finset ι) (f : ι → R[X]) (n : ℤ) (h0 : 0 ≤ n)
     (h : ∀ i ∈ s, ((f i).natDegree : ℤ) ≤ n) : ((∑ i ∈ s, f i).natDegree : ℤ) ≤ n := by
   have := natDegree_sum_le_of_forall_le s f (n := n.toNat) fun i hi => by
     have := h i hi
     omega
   omega
 
-private lemma weightedDegreeAtMost.mul {d : ℕ} {p q : R[X][X]} {e f : ℤ} (hp : weightedDegreeAtMost d p e) (hq : weightedDegreeAtMost d q f) :
-    weightedDegreeAtMost d (p * q) (e + f) := by
+private lemma WeightedDegreeLE.mul {d : ℕ} {p q : R[X][X]} {e f : ℤ} (hp : WeightedDegreeLE d p e) (hq : WeightedDegreeLE d q f) :
+    WeightedDegreeLE d (p * q) (e + f) := by
   intro b hb
   rw [coeff_mul] at hb ⊢
   obtain ⟨x, hx, hSummandNeZero⟩ := Finset.exists_ne_zero_of_sum_ne_zero hb
@@ -70,7 +70,7 @@ private lemma weightedDegreeAtMost.mul {d : ℕ} {p q : R[X][X]} {e f : ℤ} (hp
     have := (p.coeff x.1).natDegree.cast_nonneg (α := ℤ)
     have := (q.coeff x.2).natDegree.cast_nonneg (α := ℤ)
     linarith
-  have key := nat_degree_sum_le_int (Finset.HasAntidiagonal.antidiagonal b)
+  have key := int_nat_degree_sum_le (Finset.HasAntidiagonal.antidiagonal b)
     (fun y : ℕ × ℕ => p.coeff y.1 * q.coeff y.2) (e + f - d * b) hpos fun y hy => by
     have hyb := Finset.HasAntidiagonal.mem_antidiagonal.mp hy
     by_cases h : p.coeff y.1 * q.coeff y.2 = 0
@@ -85,8 +85,8 @@ private lemma weightedDegreeAtMost.mul {d : ℕ} {p q : R[X][X]} {e f : ℤ} (hp
       linarith
   linarith
 
-private lemma weighted_degree_C2 (d : ℕ) (c : R[X]) (e : ℤ) (h : c ≠ 0 → (c.natDegree : ℤ) ≤ e) :
-    weightedDegreeAtMost d (C c) e := by
+private lemma weighted_degree_le_C2 (d : ℕ) (c : R[X]) (e : ℤ) (h : c ≠ 0 → (c.natDegree : ℤ) ≤ e) :
+    WeightedDegreeLE d (C c) e := by
   intro b hb
   rw [coeff_C] at hb ⊢
   split_ifs at hb ⊢ with hNonneg6
@@ -94,7 +94,7 @@ private lemma weighted_degree_C2 (d : ℕ) (c : R[X]) (e : ℤ) (h : c ≠ 0 →
     simpa using h hb
   · exact absurd rfl hb
 
-private lemma weighted_degree_X_pow (d n : ℕ) : weightedDegreeAtMost d ((X : R[X][X]) ^ n) (d * n) := by
+private lemma weighted_degree_le_X_pow (d n : ℕ) : WeightedDegreeLE d ((X : R[X][X]) ^ n) (d * n) := by
   intro b hb
   rw [coeff_X_pow] at hb ⊢
   split_ifs at hb ⊢ with hOneLe12
@@ -102,38 +102,38 @@ private lemma weighted_degree_X_pow (d n : ℕ) : weightedDegreeAtMost d ((X : R
     simp
   · exact absurd rfl hb
 
-private lemma weighted_degree_X2 (d : ℕ) : weightedDegreeAtMost d (X : R[X][X]) d := by
-  simpa using weighted_degree_X_pow (R := R) d 1
+private lemma weighted_degree_le_X2 (d : ℕ) : WeightedDegreeLE d (X : R[X][X]) d := by
+  simpa using weighted_degree_le_X_pow (R := R) d 1
 
-private lemma weighted_degree_sum {d : ℕ} {ι : Type*} (s : Finset ι) (f : ι → R[X][X]) (e : ℤ)
-    (h : ∀ i ∈ s, weightedDegreeAtMost d (f i) e) : weightedDegreeAtMost d (∑ i ∈ s, f i) e := by
+private lemma weighted_degree_le_sum {d : ℕ} {ι : Type*} (s : Finset ι) (f : ι → R[X][X]) (e : ℤ)
+    (h : ∀ i ∈ s, WeightedDegreeLE d (f i) e) : WeightedDegreeLE d (∑ i ∈ s, f i) e := by
   classical
   induction s using Finset.induction_on with
-  | empty => simpa using weighted_degree_zero d e
+  | empty => simpa using weighted_degree_le_zero d e
   | insert a s ha ih =>
     rw [Finset.sum_insert ha]
     exact (h a (Finset.mem_insert_self a s)).add
       (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
 
-private lemma weighted_degree_prod2 {d : ℕ} {ι : Type*} (s : Finset ι) (f : ι → R[X][X]) (e : ι → ℤ)
-    (h : ∀ i ∈ s, weightedDegreeAtMost d (f i) (e i)) : weightedDegreeAtMost d (∏ i ∈ s, f i) (∑ i ∈ s, e i) := by
+private lemma weighted_degree_le_prod {d : ℕ} {ι : Type*} (s : Finset ι) (f : ι → R[X][X]) (e : ι → ℤ)
+    (h : ∀ i ∈ s, WeightedDegreeLE d (f i) (e i)) : WeightedDegreeLE d (∏ i ∈ s, f i) (∑ i ∈ s, e i) := by
   classical
   induction s using Finset.induction_on with
   | empty =>
-    simpa using weighted_degree_X_pow (R := R) d 0
+    simpa using weighted_degree_le_X_pow (R := R) d 0
   | insert a s ha ih =>
     rw [Finset.prod_insert ha, Finset.sum_insert ha]
     exact (h a (Finset.mem_insert_self a s)).mul
       (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
 
-private lemma weightedDegreeAtMost.units_smul2 {d : ℕ} {p : R[X][X]} {e : ℤ} (hp : weightedDegreeAtMost d p e) (u : ℤˣ) :
-    weightedDegreeAtMost d (u • p) e := by
+private lemma WeightedDegreeLE.int_units_smul {d : ℕ} {p : R[X][X]} {e : ℤ} (hp : WeightedDegreeLE d p e) (u : ℤˣ) :
+    WeightedDegreeLE d (u • p) e := by
   rcases Int.units_eq_one_or u with rfl | rfl
   · simpa using hp
   · simpa using hp.neg2
 
-private lemma weighted_degree_of_coeff_bounds {g : R[X][X]} {δ : ℕ}
-    (hCoeffDeg3 : ∀ i, (g.coeff i).natDegree ≤ δ * (g.natDegree - i)) : weightedDegreeAtMost δ g (δ * g.natDegree) := by
+private lemma weighted_degree_le_of_coeff_degree_le {g : R[X][X]} {δ : ℕ}
+    (hCoeffDeg3 : ∀ i, (g.coeff i).natDegree ≤ δ * (g.natDegree - i)) : WeightedDegreeLE δ g (δ * g.natDegree) := by
   intro i hi
   have hIndexLeDegree : i ≤ g.natDegree := le_natDegree_of_ne_zero hi
   have h := hCoeffDeg3 i
@@ -143,9 +143,9 @@ private lemma weighted_degree_of_coeff_bounds {g : R[X][X]} {δ : ℕ}
   have h' : ((g.coeff i).natDegree : ℤ) ≤ ((δ * (g.natDegree - i) : ℕ) : ℤ) := by exact_mod_cast h
   linarith
 
-private lemma weightedDegreeAtMost.mod_by_monic_of_degree_le {g q : R[X][X]} (hg : g.Monic) {δ : ℕ} {E : ℤ}
-    (hgBound3 : weightedDegreeAtMost δ g (δ * g.natDegree)) (hq : weightedDegreeAtMost δ q E) (hDegLe13 : q.natDegree ≤ g.natDegree) :
-    weightedDegreeAtMost δ (q %ₘ g) E := by
+private lemma WeightedDegreeLE.mod_by_monic_of_nat_degree_le {g q : R[X][X]} (hg : g.Monic) {δ : ℕ} {E : ℤ}
+    (hgBound3 : WeightedDegreeLE δ g (δ * g.natDegree)) (hq : WeightedDegreeLE δ q E) (hDegLe13 : q.natDegree ≤ g.natDegree) :
+    WeightedDegreeLE δ (q %ₘ g) E := by
   rcases subsingleton_or_nontrivial R with hR | hR
   · intro b hb
     exact absurd (Subsingleton.elim _ _) hb
@@ -170,13 +170,13 @@ private lemma weightedDegreeAtMost.mod_by_monic_of_degree_le {g q : R[X][X]} (hg
     exact hq
   refine hq.sub2 ?_
   have := hq _ hc
-  exact ((weighted_degree_C2 δ c c.natDegree fun _ => le_rfl).mul hgBound3).mono (by linarith)
+  exact ((weighted_degree_le_C2 δ c c.natDegree fun _ => le_rfl).mul hgBound3).mono (by linarith)
 
-private lemma weighted_degree_X_pow_mod_by_monic {g : R[X][X]} (hg : g.Monic) {δ : ℕ}
-    (hgBound3 : weightedDegreeAtMost δ g (δ * g.natDegree)) (b : ℕ) : weightedDegreeAtMost δ ((X : R[X][X]) ^ b %ₘ g) (δ * b) := by
+private lemma weighted_degree_le_X_pow_mod_by_monic {g : R[X][X]} (hg : g.Monic) {δ : ℕ}
+    (hgBound3 : WeightedDegreeLE δ g (δ * g.natDegree)) (b : ℕ) : WeightedDegreeLE δ ((X : R[X][X]) ^ b %ₘ g) (δ * b) := by
   induction b with
   | zero =>
-    exact weightedDegreeAtMost.mod_by_monic_of_degree_le hg hgBound3 (weighted_degree_X_pow δ 0) (by simp)
+    exact WeightedDegreeLE.mod_by_monic_of_nat_degree_le hg hgBound3 (weighted_degree_le_X_pow δ 0) (by simp)
   | succ b ih =>
     have hdvd : (X : R[X][X]) ^ (b + 1) %ₘ g = (X * (X ^ b %ₘ g)) %ₘ g := by
       refine modByMonic_eq_of_dvd_sub hg ⟨X * (X ^ b /ₘ g), ?_⟩
@@ -189,11 +189,11 @@ private lemma weighted_degree_X_pow_mod_by_monic {g : R[X][X]} (hg : g.Monic) {�
       have := natDegree_mul_le (p := (X : R[X][X])) (q := X ^ b %ₘ g)
       have := natDegree_X_le (R := R[X])
       omega
-    exact weightedDegreeAtMost.mod_by_monic_of_degree_le hg hgBound3
-      (((weighted_degree_X2 δ).mul ih).mono (by push_cast; ring_nf; rfl)) hN
+    exact WeightedDegreeLE.mod_by_monic_of_nat_degree_le hg hgBound3
+      (((weighted_degree_le_X2 δ).mul ih).mono (by push_cast; ring_nf; rfl)) hN
 
-private lemma weightedDegreeAtMost.mod_by_monic {g p : R[X][X]} (hg : g.Monic) {δ : ℕ} {E : ℤ}
-    (hgBound3 : weightedDegreeAtMost δ g (δ * g.natDegree)) (hp : weightedDegreeAtMost δ p E) : weightedDegreeAtMost δ (p %ₘ g) E := by
+private lemma WeightedDegreeLE.mod_by_monic {g p : R[X][X]} (hg : g.Monic) {δ : ℕ} {E : ℤ}
+    (hgBound3 : WeightedDegreeLE δ g (δ * g.natDegree)) (hp : WeightedDegreeLE δ p E) : WeightedDegreeLE δ (p %ₘ g) E := by
   have hsum : p %ₘ g = ∑ i ∈ p.support, C (p.coeff i) * ((X : R[X][X]) ^ i %ₘ g) := by
     change modByMonicHom g p = _
     conv_lhs => rw [← p.sum_C_mul_X_pow_eq]
@@ -201,40 +201,40 @@ private lemma weightedDegreeAtMost.mod_by_monic {g p : R[X][X]} (hg : g.Monic) {
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [C_mul', map_smul, modByMonicHom_apply, ← C_mul']
   rw [hsum]
-  refine weighted_degree_sum _ _ _ fun i _ => ?_
+  refine weighted_degree_le_sum _ _ _ fun i _ => ?_
   by_cases hc : p.coeff i = 0
   · rw [hc, C_0, zero_mul]
-    exact weighted_degree_zero δ E
+    exact weighted_degree_le_zero δ E
   have := hp i hc
-  exact ((weighted_degree_C2 δ _ _ fun _ => le_rfl).mul (weighted_degree_X_pow_mod_by_monic hg hgBound3 i)).mono this
+  exact ((weighted_degree_le_C2 δ _ _ fun _ => le_rfl).mul (weighted_degree_le_X_pow_mod_by_monic hg hgBound3 i)).mono this
 
-private lemma weighted_degree_charpoly {n : Type*} [Fintype n] [DecidableEq n] (M : Matrix n n R[X]) (s : ℕ)
+private lemma weighted_degree_le_charpoly {n : Type*} [Fintype n] [DecidableEq n] (M : Matrix n n R[X]) (s : ℕ)
     (w : n → ℤ) (hM : ∀ l k, M l k ≠ 0 → ((M l k).natDegree : ℤ) + w l ≤ s + w k) :
-    weightedDegreeAtMost s M.charpoly (s * Fintype.card n) := by
-  have hentry : ∀ l k, weightedDegreeAtMost s (Matrix.charmatrix M l k) (s + w k - w l) := by
+    WeightedDegreeLE s M.charpoly (s * Fintype.card n) := by
+  have hentry : ∀ l k, WeightedDegreeLE s (Matrix.charmatrix M l k) (s + w k - w l) := by
     intro l k
     by_cases hlk : l = k
     · subst hlk
       rw [Matrix.charmatrix_apply_eq]
-      refine ((weighted_degree_X2 s).mono (by simp)).sub2 (weighted_degree_C2 s _ _ fun h => ?_)
+      refine ((weighted_degree_le_X2 s).mono (by simp)).sub2 (weighted_degree_le_C2 s _ _ fun h => ?_)
       have := hM l l h
       linarith
     · rw [Matrix.charmatrix_apply_ne _ _ _ hlk]
-      refine (weighted_degree_C2 s _ _ fun h => ?_).neg2
+      refine (weighted_degree_le_C2 s _ _ fun h => ?_).neg2
       have := hM l k h
       linarith
   rw [Matrix.charpoly, Matrix.det_apply]
-  refine weighted_degree_sum _ _ _ fun σ _ => ?_
-  refine ((weighted_degree_prod2 _ _ _ fun i _ => hentry (σ i) i).mono (le_of_eq ?_)).units_smul2 _
+  refine weighted_degree_le_sum _ _ _ fun σ _ => ?_
+  refine ((weighted_degree_le_prod _ _ _ fun i _ => hentry (σ i) i).mono (le_of_eq ?_)).int_units_smul _
   rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, Equiv.sum_comp σ w]
   simp [Finset.card_univ, mul_comm]
 
-theorem mul_charpoly_coeff_degree_le (g A : R[X][X]) (hg : g.Monic) (δ m : ℕ)
+theorem nat_degree_mul_charpoly_coeff_le (g A : R[X][X]) (hg : g.Monic) (δ m : ℕ)
     (hCoeffDeg3 : ∀ i, (g.coeff i).natDegree ≤ δ * (g.natDegree - i)) (hA : A.natDegree ≤ m)
     (hA' : ∀ i, (A.coeff i).natDegree ≤ m) (j : ℕ) :
     ((mulCharpoly g A hg).coeff j).natDegree ≤ (m + δ * m) * (g.natDegree - j) := by
-  have hgBound3 := weighted_degree_of_coeff_bounds hCoeffDeg3
-  have hScaledBound : weightedDegreeAtMost δ A (m + δ * m) := by
+  have hgBound3 := weighted_degree_le_of_coeff_degree_le hCoeffDeg3
+  have hScaledBound : WeightedDegreeLE δ A (m + δ * m) := by
     intro i hi
     have h1 : i ≤ m := (le_natDegree_of_ne_zero hi).trans hA
     have h2 := hA' i
@@ -250,15 +250,15 @@ theorem mul_charpoly_coeff_degree_le (g A : R[X][X]) (hg : g.Monic) (δ m : ℕ)
     beta_reduce
     rw [← map_pow, ← map_mul]
     exact (AdjoinRoot.powerBasisAux'_repr_apply_to_fun hg _ l).trans (by rw [AdjoinRoot.modByMonicHom_mk])
-  have hW := weighted_degree_charpoly
+  have hW := weighted_degree_le_charpoly
     (Algebra.leftMulMatrix (AdjoinRoot.powerBasis' hg).basis (AdjoinRoot.mk g A)) (m + δ * m)
     (fun l => (δ : ℤ) * (l : ℕ)) fun l k h => by
       rw [hentry] at h ⊢
-      have := weightedDegreeAtMost.mod_by_monic hg hgBound3 (hScaledBound.mul (weighted_degree_X_pow δ k)) l h
+      have := WeightedDegreeLE.mod_by_monic hg hgBound3 (hScaledBound.mul (weighted_degree_le_X_pow δ k)) l h
       push_cast
       linarith
   rw [Fintype.card_fin] at hW
-  replace hW : weightedDegreeAtMost (m + δ * m) (mulCharpoly g A hg) ((m + δ * m : ℕ) * g.natDegree) := hW
+  replace hW : WeightedDegreeLE (m + δ * m) (mulCharpoly g A hg) ((m + δ * m : ℕ) * g.natDegree) := hW
   by_cases hc : (mulCharpoly g A hg).coeff j = 0
   · simp [hc]
   have key := hW j hc

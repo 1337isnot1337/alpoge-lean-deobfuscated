@@ -11,8 +11,8 @@ noncomputable section
 namespace ArithBounds.SubspaceTheorem2
 open _root_.NumberField
 
-theorem kappa32_le_kappa3 (d : ℕ) : importedKappa32 d ≤ importedKappa3 d := by
-  unfold importedKappa32 importedKappa3
+theorem kappa32_le_kappa3 (d : ℕ) : integralApproximationDegreeFactor d ≤ importedKappa3 d := by
+  unfold integralApproximationDegreeFactor importedKappa3
   nlinarith
 
 theorem exists_integer_close_at_all_places : IntegerRoundingBound := by
@@ -27,11 +27,11 @@ theorem exists_integer_close_at_all_places : IntegerRoundingBound := by
   have hOneAddLogDiscrNonneg : 0 ≤ 1 + Real.log |(discr F : ℝ)| := by
     have := Real.log_nonneg hD
     linarith
-  have hC : (importedKappa32 d : ℝ) ≤ importedKappa3 d := by exact_mod_cast kappa32_le_kappa3 d
+  have hC : (integralApproximationDegreeFactor d : ℝ) ≤ importedKappa3 d := by exact_mod_cast kappa32_le_kappa3 d
   calc w (x - ((⟨a, ha⟩ : 𝓞 F) : F))
       = ‖w.embedding x - w.embedding a‖ := by
         rw [← InfinitePlace.norm_embedding_eq, map_sub]
-    _ ≤ Real.exp (importedKappa32 d * (1 + Real.log |(discr F : ℝ)|)) := haEmbedding w
+    _ ≤ Real.exp (integralApproximationDegreeFactor d * (1 + Real.log |(discr F : ℝ)|)) := haEmbedding w
     _ ≤ Real.exp (discLogBound F d) := by
         rw [Real.exp_le_exp, discLogBound]
         exact mul_le_mul_of_nonneg_right hC hOneAddLogDiscrNonneg

@@ -49,7 +49,7 @@ theorem mul_height_le_of_local_sup_le {K ι ι' : Type} [Field K] [AdmissibleAbs
       (nonarch_sup_has_finite_mul_support hx) fun v ↦ H v.val
 
 theorem affine_height_eq_log_mul_height_div {K : Type} [Field K] [NumberField K] {n : ℕ} {x : Fin n → K}
-    (hx : x ≠ 0) : affineHeight2 x = Real.log (mulHeight x) / (Module.finrank ℚ K : ℝ) := by
+    (hx : x ≠ 0) : absoluteLogProjectiveHeight x = Real.log (mulHeight x) / (Module.finrank ℚ K : ℝ) := by
   rw [NumberField.mulHeight_eq hx]
   rfl
 

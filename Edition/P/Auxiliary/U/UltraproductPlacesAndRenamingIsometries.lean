@@ -66,8 +66,8 @@ theorem exists_generated_representative (S : 𝔏) : ∃ S' : ℕ → A.M.Sub Un
   refine ⟨S', word, (ValuedLattice.eq_of_valDist_eq_zero (tendsto_nhds_unique (𝔘.tendsto_dist S₀ S') ?_)).symm⟩
   exact squeeze_zero (fun _ => ValuedLattice.valDist_nonneg _ _) (fun J => (controlled_approx_of_same_point J).le)
     (tendsto_one_div_add_atTop_nhds_zero_nat.mono_left σ.le)
-theorem exists_val_preserving_lift : ∃ transferMap : 𝔏 →o R.C.Sub Unit, (∀ S, R.C.isIntegralSaturated (transferMap S)) ∧ (∀ S, R.C.growthRate (transferMap S) = val S) ∧
-    ∀ S (h : ∀ J, A.Generated (S J)), transferMap (𝔘.cls S) = R.U (sub2 S h) := by
+theorem exists_val_preserving_lift : ∃ placeImage : 𝔏 →o R.C.Sub Unit, (∀ S, R.C.isIntegralSaturated (placeImage S)) ∧ (∀ S, R.C.growthRate (placeImage S) = val S) ∧
+    ∀ S (h : ∀ J, A.Generated (S J)), placeImage (𝔘.cls S) = R.U (sub2 S h) := by
   choose rep word cls using exists_generated_representative 𝔘
   refine ⟨⟨fun S => R.U (sub2 (rep S) (word S)), fun S S' le => ?_⟩, fun S => (saturated_and_tendsto_val R _ _).1, fun S => ?_,
     fun S h => le_antisymm ?_ ?_⟩
@@ -77,7 +77,7 @@ theorem exists_val_preserving_lift : ∃ transferMap : 𝔏 →o R.C.Sub Unit, (
   · exact image_le_of_rel_tendsto_zero R _ _ (𝔘.class_le_iff_tendsto_rel_zero.1 (cls _).ge)
 def ambientPlace : IndexSet 𝔏 := IndexSet.mkUniv R.C (mass_eq_one3 𝔘) (exists_val_preserving_lift R 𝔘).choose (exists_val_preserving_lift R 𝔘).choose_spec.1
   (exists_val_preserving_lift R 𝔘).choose_spec.2.1
-private theorem exists_shifted_lift_representative (β : ℝ) (S : 𝔏) : ∃ l, R.C.scale2 (-β) ((ambientPlace R 𝔘).transferMap S) = R.U l := by
+private theorem exists_shifted_lift_representative (β : ℝ) (S : 𝔏) : ∃ l, R.C.scale2 (-β) ((ambientPlace R 𝔘).placeImage S) = R.U l := by
   obtain ⟨S, h, rfl⟩ := exists_generated_representative 𝔘 S
   exact ⟨shift2 β (sub2 S h), (congrArg (R.C.scale2 (-β)) ((exists_val_preserving_lift R 𝔘).choose_spec.2.2 S h)).trans (R.shift4 β _).symm⟩
 private theorem finite_step_image_mem_closure {y : Filtration2 𝔏} (hy : (Set.range y.step).Finite) {r : ℝ} (hr : y.SupportedIn r) :
@@ -109,7 +109,7 @@ theorem filtration_image_mem_closure (y : Filtration2 𝔏) : (ambientPlace R �
 def stageFactor : IndexSet 𝔏 :=
   { ambientPlace R 𝔘 with
     B := closure (points2 R), closed_convex_nonempty := closure_points_property R, lifted_point_mem_C := filtration_image_mem_closure R 𝔘 }
-theorem stageFactor_lift_cls (S : ℕ → A.M.Sub Unit) (h : ∀ J, A.Generated (S J)) : (stageFactor R 𝔘).transferMap (𝔘.cls S) = R.U (sub2 S h) :=
+theorem stageFactor_lift_cls (S : ℕ → A.M.Sub Unit) (h : ∀ J, A.Generated (S J)) : (stageFactor R 𝔘).placeImage (𝔘.cls S) = R.U (sub2 S h) :=
   (exists_val_preserving_lift R 𝔘).choose_spec.2.2 S h
 
 private theorem exists_renaming_orderHom (g : ℕ → finiteRenamingGroup CoordSlot) : ∃ γ₀ : 𝔏 →o 𝔏,
@@ -136,7 +136,7 @@ theorem exists_equivariant_renaming_isometry (a : R.C.GroupAction2 (ℕ → fini
         (stageFactor R 𝔘).b (γ y) (a.actOnChains g n) = (stageFactor R 𝔘).b y n := by
   obtain ⟨γ₀, cls, hGamma, ht, hi⟩ := exists_renaming_orderHom 𝔘 g
   have iso : Isometry (Filtration2.map2 γ₀ hGamma ht) := .of_dist_eq (Filtration2.dist_map_of_preserves_inf γ₀ hGamma ht hi)
-  have transferMap : ∀ S, (stageFactor R 𝔘).transferMap (γ₀ S) = a.app g ((stageFactor R 𝔘).transferMap S) := fun S => by
+  have placeImage : ∀ S, (stageFactor R 𝔘).placeImage (γ₀ S) = a.app g ((stageFactor R 𝔘).placeImage S) := fun S => by
     obtain ⟨S, h, rfl⟩ := exists_generated_representative 𝔘 S
     rw [cls, stageFactor_lift_cls R 𝔘 S h, stageFactor_lift_cls R 𝔘 _ fun J => generated_action _ (h J), ha, modularAction_one]
   refine ⟨γ₀, Filtration2.map2 γ₀ hGamma ht, cls, fun _ _ => rfl, iso, (stageFactor R 𝔘).center_equivariant _ (a.isometry_actOnChains g) _
@@ -145,7 +145,7 @@ theorem exists_equivariant_renaming_isometry (a : R.C.GroupAction2 (ℕ → fini
     rfl
   · have lub := (stageFactor R 𝔘).lubMapSpec (Filtration2.map2 γ₀ hGamma ht y)
       ((hy.image γ₀).subset (Set.range_subset_iff.2 fun β => ⟨_, ⟨β, rfl⟩, rfl⟩))
-    simp only [Filtration2.step_map, transferMap] at lub
+    simp only [Filtration2.step_map, placeImage] at lub
     refine ImportedChain.ext (Subtype.ext (a.app_isLUB_eq g (fun β => R.C.tensorPow_mem _ _ ((stageFactor R 𝔘).pure _).1)
       (R.C.closure3 _ ((stageFactor R 𝔘).lubMap y).pt.2) (R.C.closure3 _ ((stageFactor R 𝔘).lubMap _).pt.2) ((stageFactor R 𝔘).lubMapSpec y hy) ?_))
     simp only [a.scale2 g _ _ ((stageFactor R 𝔘).pure _).1]

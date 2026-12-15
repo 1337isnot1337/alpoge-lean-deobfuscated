@@ -43,7 +43,7 @@ theorem finprod_le_one {α : Type} {g : α → ℝ} (h0 : ∀ a, 0 ≤ g a)
   · rw [finprod_of_infinite_mulSupport hs]
 
 theorem relHeight_intCast_le_pow_finrank {n : ℕ} (x : Fin n → ℤ) :
-    relativeLogHeight2 (fun i => (x i : K)) ≤ intSupNorm x ^ Module.finrank ℚ K := by
+    relativeMultiplicativeHeight (fun i => (x i : K)) ≤ intSupNorm x ^ Module.finrank ℚ K := by
   have hS : 0 ≤ intSupNorm x := Real.iSup_nonneg fun i => abs_nonneg _
   have hfin : ∏ᶠ v : FinitePlace K, finiteNorm2 v (fun i => (x i : K)) ≤ 1 :=
     finprod_le_one (fun v => Real.iSup_nonneg fun i => finite_place_nonneg v _)
@@ -52,12 +52,12 @@ theorem relHeight_intCast_le_pow_finrank {n : ℕ} (x : Fin n → ℤ) :
       intSupNorm x ^ Module.finrank ℚ K := by
     simp only [infiniteNorm_intCast_eq_supNorm]
     rw [Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq]
-  unfold relativeLogHeight2
+  unfold relativeMultiplicativeHeight
   rw [hinf]
   exact mul_le_of_le_one_right (pow_nonneg hS _) hfin
 
 theorem relHeight_eq_mulHeight {n : ℕ} {x : Fin n → K} (hx : x ≠ 0) :
-    relativeLogHeight2 x = Height.mulHeight x := by
+    relativeMultiplicativeHeight x = Height.mulHeight x := by
   rw [NumberField.mulHeight_eq hx]
   rfl
 
@@ -90,7 +90,7 @@ theorem exists_aut_conjugating_embeddings (M : Type) [Field M] [NumberField M] [
   exact ⟨g, fun a => by simpa [Φ] using RingHom.congr_fun hg a⟩
 
 theorem exists_orthogonal_vector_height_le {n : ℕ} (hn : 2 ≤ n) {x : Fin n → K} (hx : x ≠ 0) :
-    ∃ y : Fin n → K, y ≠ 0 ∧ y ⬝ᵥ x = 0 ∧ affineHeight2 y ≤ affineHeight2 x := by
+    ∃ y : Fin n → K, y ≠ 0 ∧ y ⬝ᵥ x = 0 ∧ absoluteLogProjectiveHeight y ≤ absoluteLogProjectiveHeight x := by
   obtain ⟨i₀, hi₀⟩ := Function.ne_iff.mp hx
   have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
   obtain ⟨j₀, hJNeI⟩ := exists_ne i₀
@@ -131,7 +131,7 @@ theorem exists_orthogonal_vector_height_le {n : ℕ} (hn : 2 ≤ n) {x : Fin n �
       calc Height.mulHeight (X ∘ φ) ≤ Height.mulHeight X := Height.mulHeight_comp_le φ X
         _ = Height.mulHeight (Sum.elim x (-x)) := Height.mulHeight_sumElim_zero_eq _
         _ = Height.mulHeight x := mulHeight_sum_elim_neg hx
-    unfold affineHeight2
+    unfold absoluteLogProjectiveHeight
     rw [relHeight_eq_mulHeight hu0, relHeight_eq_mulHeight hx]
     exact div_le_div_of_nonneg_right (Real.log_le_log (Height.mulHeight_pos _) hmul)
       (Nat.cast_nonneg _)
@@ -247,24 +247,24 @@ theorem integer_relation_descent_bound : RationalReductionFromIngredients := by
       show -((n : ℝ) + 1 / ((t : ℝ) + 1)) = -(1 / ((t : ℝ) + 1)) + -(n : ℝ) by ring,
       Real.rpow_add hSizePos, Real.rpow_neg hSizePos.le (n : ℝ), Real.rpow_natCast, ← div_eq_mul_inv]
     exact div_le_div_of_nonneg_right hP (pow_nonneg hSizePos.le n)
-  have hrel : relativeLogHeight2 xM ≤ intSupNorm x ^ e := by
+  have hrel : relativeMultiplicativeHeight xM ≤ intSupNorm x ^ e := by
     have h := relHeight_intCast_le_pow_finrank (K := M) x
     rwa [he] at h
   obtain ⟨-, -, hpos, -, -, -, hHeightAux, -⟩ := height_and_frame_norm_properties
-  have hXMHeightPos : 0 < relativeLogHeight2 xM := (hpos M n xM hXMNeZero).1
+  have hXMHeightPos : 0 < relativeMultiplicativeHeight xM := (hpos M n xM hXMNeZero).1
   have hz : -((n : ℝ) + 1 / ((t : ℝ) + 1)) ≤ 0 := by
     have : (0 : ℝ) ≤ 1 / ((t : ℝ) + 1) := by positivity
     have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     linarith
-  have hineq : lhs L' ∅ infiniteIndex finiteIndex xM ≤ relativeLogHeight2 xM ^ (-((n : ℝ) + 1 / ((t : ℝ) + 1))) := by
+  have hineq : lhs L' ∅ infiniteIndex finiteIndex xM ≤ relativeMultiplicativeHeight xM ^ (-((n : ℝ) + 1 / ((t : ℝ) + 1))) := by
     rw [hlhs]
     calc _ ≤ (intSupNorm x ^ (-((n : ℝ) + 1 / ((t : ℝ) + 1)))) ^ e := pow_le_pow_left₀ hNormProductNonneg hNormProductLe e
       _ = (intSupNorm x ^ e) ^ (-((n : ℝ) + 1 / ((t : ℝ) + 1))) := by
         rw [← Real.rpow_mul_natCast hSizePos.le, ← Real.rpow_natCast_mul hSizePos.le, mul_comm]
       _ ≤ _ := Real.rpow_le_rpow_of_nonpos hXMHeightPos hrel hz
   obtain ⟨y, hy0, hyx, hyh⟩ : ∃ y : Fin n → M, y ≠ 0 ∧ y ⬝ᵥ xM = 0 ∧
-      affineHeight2 y ≤ (A n (R * e) e t : ℝ) * subspaceHeightParameter L' ∅ := by
-    by_cases hHeightLt : (A n (R * e) e t : ℝ) * subspaceHeightParameter L' ∅ < affineHeight2 xM
+      absoluteLogProjectiveHeight y ≤ (A n (R * e) e t : ℝ) * subspaceHeightParameter L' ∅ := by
+    by_cases hHeightLt : (A n (R * e) e t : ℝ) * subspaceHeightParameter L' ∅ < absoluteLogProjectiveHeight xM
     · exact hNF n (R * e) e t hn M he L' ∅ infiniteIndex finiteIndex hPlaceIndices xM hXMNeZero hineq hHeightLt
     · push Not at hHeightLt
       obtain ⟨u, hu0, hUSpec, hUBound⟩ := exists_orthogonal_vector_height_le hn hXMNeZero

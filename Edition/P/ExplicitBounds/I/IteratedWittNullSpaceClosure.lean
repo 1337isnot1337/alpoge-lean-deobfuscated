@@ -16,7 +16,7 @@ def productNullSpace (p : ℕ) [Fact p.Prime] (K : Type) [Field K] {ι κ : Type
         ℝ) (g : ℕ → ℕ) :
     ℕ → Submodule K (CoordPolynomial K fun _ : ι × Fin d => m + 1) :=
   null (ι := ι × Fin d) (κ := κ × Fin d) (φ := Unit) p K (m + 1) k r (fun x => τ x.1) γ
-    (fun j _ => (∏ i, transferMap p _ K (X (seqIndex j, i))) ^ g j)
+    (fun j _ => (∏ i, wittFrobeniusSubstitution p _ K (X (seqIndex j, i))) ^ g j)
 
 def levelExponent2 (d κ : ℕ) (G : ℕ → ℕ) : ℕ → ℕ
   | 0 => 0
@@ -33,16 +33,16 @@ def ProductNullSpaceClosure : Prop :=
     (∀ j, 1 ≤ j → j ≤ d → seqIndex j = cc ∧ g j = G (j + 1) ∧
       yWeight + max (τ a) (τ cc) * levelExponent2 d integerShift G (j + 1) ≤ γ j) →
     kY + 4 * (levelExponent2 d integerShift G (d + 1) + G (d + 1) + integerShift + 2) ≤ halfK → 2 * halfK ≤ k →
-    (∀ i, transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (X (s₀, i) * X (a, i) + X (t₀, i) * X (cc, i) - C (M₀ :
+    (∀ i, wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (s₀, i) * X (a, i) + X (t₀, i) * X (cc, i) - C (M₀ :
         PrimeCoordinates.PrimeFieldClosure p)) ∈
       relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (m + 1) k r) →
     (∀ i, h i ≠ 0 ∧ (h i).IsHomogeneous (δ i) ∧ δ i ≤ integerShift) →
     Y ∈ weightAtMost p (fun _ : ι × Fin d => m + 1) (PrimeCoordinates.PrimeFieldClosure p) 1 kY →
     Y ∈ weightAtMost p (fun _ : ι × Fin d => m + 1) (PrimeCoordinates.PrimeFieldClosure p) (fun x => τ x.1) yWeight →
-    Y * transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (∏ i, aeval ![X (a, i), X (cc, i)] (h i)) ∈
+    Y * wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (∏ i, aeval ![X (a, i), X (cc, i)] (h i)) ∈
       (productNullSpace p (PrimeCoordinates.PrimeFieldClosure p) d m k r seqIndex τ γ g 1 ⊔ relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (m + 1) k r) *
         weightAtMost p (fun _ : ι × Fin d => m + 1) (PrimeCoordinates.PrimeFieldClosure p) 1 halfK →
-    ∃ e : Fin d → ℕ, Y * transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (∏ i, X (cc, i) ^ e i) ∈
+    ∃ e : Fin d → ℕ, Y * wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (∏ i, X (cc, i) ^ e i) ∈
       productNullSpace p (PrimeCoordinates.PrimeFieldClosure p) d m k r seqIndex τ γ g (d + 1)
 
 end ArithBounds.SubspaceTheorem2

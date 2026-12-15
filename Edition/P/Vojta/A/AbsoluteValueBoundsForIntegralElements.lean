@@ -70,10 +70,10 @@ theorem nonarchimedean_monic_root_le (w : AbsoluteValue F ℝ) (hw : IsNonarchim
 
 theorem integral_specialization_bound : IntegralSpecializationBound := by
   classical
-  intro K _ _ κ ι y ρ hIntegral28
-  obtain ⟨p, hMon, hp⟩ := hIntegral28
+  intro K _ _ κ ι y ρ hRhoAlg
+  obtain ⟨p, hMonic, hp⟩ := hRhoAlg
   set n := p.natDegree with hn
-  have hPsiPlace : ∀ k, ∃ P : MvPolynomial ι κ,
+  have hCoeffPoly : ∀ k, ∃ P : MvPolynomial ι κ,
       (k < n → MvPolynomial.aeval y P = (p.coeff k : K)) ∧ (n ≤ k → P = 0) := by
     intro k
     by_cases hk : k < n
@@ -82,8 +82,8 @@ theorem integral_specialization_bound : IntegralSpecializationBound := by
         exact (p.coeff k).2
       exact ⟨P, fun _ => hP, fun h => absurd hk (not_lt.mpr h)⟩
     · exact ⟨0, fun h => absurd h hk, fun _ => rfl⟩
-  choose P hP hP0 using hPsiPlace
-  obtain ⟨S, hSSub2, hCoeffMem21⟩ : ∃ S : Finset K, (∀ c ∈ S, c ∈ κ) ∧
+  choose P hP hP0 using hCoeffPoly
+  obtain ⟨S, hSMem, hSSpec⟩ : ∃ S : Finset K, (∀ c ∈ S, c ∈ κ) ∧
       ∀ k, ∀ d ∈ (P k).support, ((P k).coeff d : K) ∈ S := by
     refine ⟨(range n).biUnion fun k => (P k).support.image fun d => ((P k).coeff d : K), ?_, ?_⟩
     · intro c hc
@@ -95,21 +95,21 @@ theorem integral_specialization_bound : IntegralSpecializationBound := by
       · exact mem_biUnion.mpr ⟨k, mem_range.mpr hk, mem_image_of_mem _ hd⟩
       · rw [hP0 k (not_lt.mp hk)] at hd
         simp at hd
-  have hMinPolyEval : ρ ^ n + ∑ k ∈ range n, (p.coeff k : K) * ρ ^ k = 0 := by
+  have hRoot : ρ ^ n + ∑ k ∈ range n, (p.coeff k : K) * ρ ^ k = 0 := by
     have h := hp
-    rw [Polynomial.eval₂_eq_sum_range, sum_range_succ, ← hn, hMon.coeff_natDegree, map_one, one_mul,
+    rw [Polynomial.eval₂_eq_sum_range, sum_range_succ, ← hn, hMonic.coeff_natDegree, map_one, one_mul,
       add_comm] at h
     exact h
-  refine ⟨S, ∑ k ∈ range n, (P k).support.card + 1, hSSub2, ?_⟩
-  intro A hSA hy hLiftMap2 F _ φ w m hm hwAux4 hwy
-  have hMemA : ∀ k d, ((P k).coeff d : K) ∈ A := by
+  refine ⟨S, ∑ k ∈ range n, (P k).support.card + 1, hSMem, ?_⟩
+  intro A hSA hy hLiftMap F _ φ w m hm hwCond hwy
+  have hCoeffMem : ∀ k d, ((P k).coeff d : K) ∈ A := by
     intro k d
     by_cases hd : d ∈ (P k).support
-    · exact hSA _ (hCoeffMem21 k d hd)
+    · exact hSA _ (hSSpec k d hd)
     · rw [MvPolynomial.mem_support_iff, not_not] at hd
       rw [hd, ZeroMemClass.coe_zero]
       exact A.zero_mem
-  have hProdBound : ∀ d : ι →₀ ℕ, w (∏ i ∈ d.support, φ ((⟨y i, hy i⟩ : A) ^ d i)) ≤ 1 := fun d =>
+  have hMonomialLe : ∀ d : ι →₀ ℕ, w (∏ i ∈ d.support, φ ((⟨y i, hy i⟩ : A) ^ d i)) ≤ 1 := fun d =>
     Finset.prod_induction _ (fun z => w z ≤ 1)
       (fun a b ha hb => by
         rw [w.map_mul]
@@ -117,14 +117,14 @@ theorem integral_specialization_bound : IntegralSpecializationBound := by
       (by rw [w.map_one]) (fun i _ => by
         rw [map_pow, w.map_pow]
         exact pow_le_one₀ (w.nonneg _) (hwy i))
-  have hPointwise : ∀ k, ∀ d ∈ (P k).support,
-      w (φ ((⟨_, hMemA k d⟩ : A) * ∏ i ∈ d.support, (⟨y i, hy i⟩ : A) ^ d i)) ≤ m := by
+  have hTermLe : ∀ k, ∀ d ∈ (P k).support,
+      w (φ ((⟨_, hCoeffMem k d⟩ : A) * ∏ i ∈ d.support, (⟨y i, hy i⟩ : A) ^ d i)) ≤ m := by
     intro k d hd
     rw [map_mul, w.map_mul, map_prod]
-    exact (mul_le_mul (hwAux4 _ (hCoeffMem21 k d hd)) (hProdBound d) (w.nonneg _) (by linarith)).trans (mul_one m).le
-  obtain ⟨ack_iterate_mono_index3, hAbsLe, hScaleEq, hInvMem23⟩ : ∃ ack_iterate_mono_index3 : ℕ → A, (∀ k < n, (ack_iterate_mono_index3 k : K) = p.coeff k) ∧
-      (∀ k, w (φ (ack_iterate_mono_index3 k)) ≤ (P k).support.card * m) ∧ (IsNonarchimedean w → ∀ k, w (φ (ack_iterate_mono_index3 k)) ≤ m) := by
-    refine ⟨fun k => ∑ d ∈ (P k).support, (⟨_, hMemA k d⟩ : A) * ∏ i ∈ d.support, (⟨y i, hy i⟩ : A) ^ d i,
+    exact (mul_le_mul (hwCond _ (hSSpec k d hd)) (hMonomialLe d) (w.nonneg _) (by linarith)).trans (mul_one m).le
+  obtain ⟨coeffLift, hCoeffEq, hScale, hInvMem⟩ : ∃ coeffLift : ℕ → A, (∀ k < n, (coeffLift k : K) = p.coeff k) ∧
+      (∀ k, w (φ (coeffLift k)) ≤ (P k).support.card * m) ∧ (IsNonarchimedean w → ∀ k, w (φ (coeffLift k)) ≤ m) := by
+    refine ⟨fun k => ∑ d ∈ (P k).support, (⟨_, hCoeffMem k d⟩ : A) * ∏ i ∈ d.support, (⟨y i, hy i⟩ : A) ^ d i,
       ?_, ?_, ?_⟩
     · intro k hk
       rw [← hP k hk, MvPolynomial.aeval_def, MvPolynomial.eval₂_eq]
@@ -133,26 +133,26 @@ theorem integral_specialization_bound : IntegralSpecializationBound := by
     · intro k
       dsimp only
       rw [map_sum]
-      refine (w.sum_le _ _).trans ((sum_le_sum fun d hd => hPointwise k d hd).trans_eq ?_)
+      refine (w.sum_le _ _).trans ((sum_le_sum fun d hd => hTermLe k d hd).trans_eq ?_)
       rw [sum_const, nsmul_eq_mul]
     · intro hw k
       dsimp only
       rw [map_sum]
-      exact nonarchimedean_sum_le2 hw _ _ (by linarith) (hPointwise k)
-  have hRelationZero : (⟨ρ, hLiftMap2⟩ : A) ^ n + ∑ k ∈ range n, ack_iterate_mono_index3 k * (⟨ρ, hLiftMap2⟩ : A) ^ k = 0 := by
+      exact nonarchimedean_sum_le2 hw _ _ (by linarith) (hTermLe k)
+  have hRootA : (⟨ρ, hLiftMap⟩ : A) ^ n + ∑ k ∈ range n, coeffLift k * (⟨ρ, hLiftMap⟩ : A) ^ k = 0 := by
     apply Subtype.val_injective
     push_cast
-    rw [← hMinPolyEval]
+    rw [← hRoot]
     congr 1
-    exact sum_congr rfl fun k hk => by rw [hAbsLe k (mem_range.mp hk)]
-  have hRootEq : φ ⟨ρ, hLiftMap2⟩ ^ n + ∑ k ∈ range n, φ (ack_iterate_mono_index3 k) * φ ⟨ρ, hLiftMap2⟩ ^ k = 0 := by
-    simpa only [map_add, map_pow, map_sum, map_mul, map_zero] using congrArg φ hRelationZero
-  have hsum : ∑ k ∈ range n, w (φ (ack_iterate_mono_index3 k)) ≤ (∑ k ∈ range n, ((P k).support.card : ℝ)) * m := by
+    exact sum_congr rfl fun k hk => by rw [hCoeffEq k (mem_range.mp hk)]
+  have hRootImage : φ ⟨ρ, hLiftMap⟩ ^ n + ∑ k ∈ range n, φ (coeffLift k) * φ ⟨ρ, hLiftMap⟩ ^ k = 0 := by
+    simpa only [map_add, map_pow, map_sum, map_mul, map_zero] using congrArg φ hRootA
+  have hsum : ∑ k ∈ range n, w (φ (coeffLift k)) ≤ (∑ k ∈ range n, ((P k).support.card : ℝ)) * m := by
     rw [sum_mul]
-    exact sum_le_sum fun k _ => hScaleEq k
+    exact sum_le_sum fun k _ => hScale k
   have hcard : 0 ≤ ∑ k ∈ range n, ((P k).support.card : ℝ) := sum_nonneg fun _ _ => Nat.cast_nonneg _
-  refine ⟨(abs_root_le_max_one_sum_coeff w n (fun k => φ (ack_iterate_mono_index3 k)) _ hRootEq).trans (max_le ?_ ?_),
-    fun hw => nonarchimedean_monic_root_le w hw n (fun k => φ (ack_iterate_mono_index3 k)) _ hm (fun k _ => hInvMem23 hw k) hRootEq⟩
+  refine ⟨(abs_root_le_max_one_sum_coeff w n (fun k => φ (coeffLift k)) _ hRootImage).trans (max_le ?_ ?_),
+    fun hw => nonarchimedean_monic_root_le w hw n (fun k => φ (coeffLift k)) _ hm (fun k _ => hInvMem hw k) hRootImage⟩
   · push_cast
     nlinarith
   · push_cast

@@ -21,7 +21,7 @@ variable (p K dep depPrime) in
 def frobeniusDepthLift : CoordPolynomial K depPrime →ₐ[K] CoordPolynomial K dep := ev K depPrime (CoordinateFamily.iterateFrobenius2 (fun l => dep l - depPrime l) (wittVariables p dep K))
 
 variable (p K dep) in
-def transferMap : MvPolynomial ι K →ₐ[K] CoordPolynomial K dep := aeval fun l => (wittVariables p dep K l).coeff 0 ^ p ^ (dep l - 1)
+def wittFrobeniusSubstitution : MvPolynomial ι K →ₐ[K] CoordPolynomial K dep := aeval fun l => (wittVariables p dep K l).coeff 0 ^ p ^ (dep l - 1)
 
 theorem diff_mem_derivative_ideal {c : ℝ} {Q R : CoordPolynomial K dep} (h : R ∈ derivativeIdeal p c Q) (I : WittMultiIndex dep) : D p K I R ∈ derivativeIdeal p (c + indexWeight p 1 I) Q :=
   PolynomialElimination.D_mem_of_mem_eliminationSpace h I
@@ -39,8 +39,8 @@ private theorem frobenius_depth_lift_X [CharP K p] (h : ∀ l, depPrime l ≤ de
 
 omit [Fact p.Prime] [Fintype ι] [DecidableEq ι] in
 private theorem frobenius_lift_X (h0 : ∀ l, 1 ≤ dep l) (l : ι) :
-    transferMap p dep K (X l) = X (PolynomialElimination.map_const_bot h0 l) ^ p ^ (dep l - 1) := by
-  rw [transferMap, aeval_X, ← PolynomialElimination.witt_variable_coeff_of_lt (p := p) (PolynomialElimination.map_const_bot h0 l)]
+    wittFrobeniusSubstitution p dep K (X l) = X (PolynomialElimination.map_const_bot h0 l) ^ p ^ (dep l - 1) := by
+  rw [wittFrobeniusSubstitution, aeval_X, ← PolynomialElimination.witt_variable_coeff_of_lt (p := p) (PolynomialElimination.map_const_bot h0 l)]
   rfl
 
 theorem depth_lift_mem_derivative_ideal [CharP K p] (h : ∀ l, depPrime l ≤ dep l) {c : ℝ} {Q R : CoordPolynomial K depPrime} (hR : R ∈ derivativeIdeal p c Q) :
@@ -48,8 +48,8 @@ theorem depth_lift_mem_derivative_ideal [CharP K p] (h : ∀ l, depPrime l ≤ d
   PolynomialElimination.map_mem_eliminationSpace (frobenius_depth_lift_X h) hR
 
 theorem depth_lift_frobenius_lift [CharP K p] (h : ∀ l, depPrime l ≤ dep l) (h0 : ∀ l, 1 ≤ depPrime l) (f : MvPolynomial ι K) :
-    frobeniusDepthLift p dep depPrime K (transferMap p depPrime K f) = transferMap p dep K f := by
-  have : (frobeniusDepthLift p dep depPrime K).comp (transferMap p depPrime K) = transferMap p dep K := by
+    frobeniusDepthLift p dep depPrime K (wittFrobeniusSubstitution p depPrime K f) = wittFrobeniusSubstitution p dep K f := by
+  have : (frobeniusDepthLift p dep depPrime K).comp (wittFrobeniusSubstitution p depPrime K) = wittFrobeniusSubstitution p dep K := by
     refine algHom_ext fun l => ?_
     have he : dep l - depPrime l + (depPrime l - 1) = dep l - 1 := by
       have := h l
@@ -60,7 +60,7 @@ theorem depth_lift_frobenius_lift [CharP K p] (h : ∀ l, depPrime l ≤ dep l) 
   exact DFunLike.congr_fun this f
 
 theorem homogeneous_lift_exactWeight (h0 : ∀ l, 1 ≤ dep l) {f : MvPolynomial ι K} {δ : ℕ} (hf : f.IsHomogeneous δ) :
-    transferMap p dep K f ∈ exactWeight p dep K 1 δ := by
+    wittFrobeniusSubstitution p dep K f ∈ exactWeight p dep K 1 δ := by
   refine mem_exactWeight_iff.2 fun b hb => ?_
   obtain ⟨a, ha, rfl⟩ := PolynomialElimination.exists_up_of_mem_map_support (frobenius_lift_X h0) hb
   rw [PolynomialElimination.indexWeight_up_base h0]
@@ -98,7 +98,7 @@ theorem descend_of_top_coord_absent [CharP K p] [Infinite K] {y : CoordIndex dep
 omit [DecidableEq ι] in
 private theorem exists_homogeneous_lift_depth_one (h1 : ∀ l, dep l = 1) {Q : CoordPolynomial K dep} {γ : ℝ} (hQ : Q ≠ 0)
     (hγ : Q ∈ exactWeight p dep K 1 γ) :
-    ∃ (h : MvPolynomial ι K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ (δ : ℝ) = γ ∧ transferMap p dep K h = Q := by
+    ∃ (h : MvPolynomial ι K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ (δ : ℝ) = γ ∧ wittFrobeniusSubstitution p dep K h = Q := by
   have h0 : ∀ l, 1 ≤ dep l := fun l => (h1 l).ge
   obtain ⟨h, hh, hs⟩ := PolynomialElimination.exists_preimage_of_support_in_range (frobenius_lift_X (p := p) h0) (R := Q) fun b _ =>
     PolynomialElimination.exists_up_of_ne_zero (fun l l' hl => congrArg (fun w : CoordIndex dep => w.1.1) hl)
@@ -133,7 +133,7 @@ private theorem descend_one_depth_step [CharP K p] [Infinite K] {l : ι} (hl : 2
 theorem exists_bounded_homogeneous_lift (S N₁ : ℕ) : ∃ κ : ℕ, ∀ (p : ℕ) [Fact p.Prime], κ < p →
     ∀ (K : Type) [Field K] [CharP K p] [Infinite K] (ι : Type) [Fintype ι] [DecidableEq ι] (dep : ι → ℕ)
       (Q : CoordPolynomial K dep) (γ : ℝ), (∀ l, 1 ≤ dep l) → ∑ l, (dep l - 1) ≤ S → Q ≠ 0 → Q ∈ exactWeight p dep K 1 γ → γ ≤ N₁ →
-      ∃ (h : MvPolynomial ι K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ δ ≤ κ ∧ transferMap p dep K h ∈ derivativeIdeal p (2 * S) Q := by
+      ∃ (h : MvPolynomial ι K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ δ ≤ κ ∧ wittFrobeniusSubstitution p dep K h ∈ derivativeIdeal p (2 * S) Q := by
   induction S generalizing N₁ with
   | zero =>
     refine ⟨N₁, fun p _ _ K _ _ _ ι _ _ dep Q γ h0 hS hQ hγ hN => ?_⟩

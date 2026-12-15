@@ -76,4 +76,16 @@ theorem abc_and_logGap_of_elimination_and_selection
   abc_and_logGap_of_elimination WeightedPoint.terminalVanishing eliminate
     Membership.radical_bound_from_certificate uniform
 
+-- Project 11 · P.M51623 · lines 25–30 · adapted
+-- Isolate first-stage membership. Weight transfer (P.M65465) and the
+-- second-stage reduction (P.M34862) supply the rest of the membership input.
+theorem abc_and_logGap_of_first_stage
+    (eliminate : Certificates.Elimination)
+    (first : Membership.FirstStageMembership)
+    (uniform : UniformFiniteBound (PrimeSelection WeightedPoint.terminalVanishing)
+      (heightEnvelope explicitGrowth)) :
+    AbcInequality ∧ LogGap 12 78 :=
+  abc_and_logGap_of_second_stage eliminate
+    (Membership.second_stage_membership Membership.weight_transfer first) uniform
+
 end RationalAbcReading

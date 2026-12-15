@@ -50,7 +50,7 @@ private theorem valuation_eq_neg_of_not_mem_sub_point {D : Divisor3 k F} {P : Pl
   · simpa [Finsupp.single_apply, Ne.symm hQ] using hf Q
 
 private theorem mem_support_of_mem_sub_point {D : Divisor3 k F} {P : Place2 k F} {f : F} (hfNeZero3 : f ≠ 0)
-    (h : f ∈ combinedStageValue (D - point2 P)) : P ∈ (coordWeight k f + D).support := by
+    (h : f ∈ combinedStageValue (D - point2 P)) : P ∈ (principalDivisorOfFunction k f + D).support := by
   rw [Finsupp.mem_support_iff, Finsupp.add_apply, principal_divisor_apply]
   have := (mem_riemann_roch_iff_neg_le_order hfNeZero3).1 h P
   simp at this
@@ -80,7 +80,7 @@ theorem exists_pole_sections_without_common_zero {x : F} (hx : isSeparatingParam
   obtain ⟨P₀⟩ := (inferInstance : Nonempty (Place2 k F))
   have hbot : combinedStageValue D ≠ ⊥ := fun h => hProp P₀ (h ▸ bot_le)
   obtain ⟨s, hs, hs0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hbot
-  let p : Option (coordWeight k s + D).support → Submodule k (combinedStageValue D) := fun i =>
+  let p : Option (principalDivisorOfFunction k s + D).support → Submodule k (combinedStageValue D) := fun i =>
     i.elim ⊥ fun P => (combinedStageValue (D - point2 P.1)).comap (combinedStageValue D).subtype
   have hcov : ⋃ i, (p i : Set (combinedStageValue D)) ≠ Set.univ := fun h => by
     obtain ⟨i, hi⟩ := Subspace.exists_eq_top_of_iUnion_eq_univ h

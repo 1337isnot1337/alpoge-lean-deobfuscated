@@ -11,7 +11,7 @@ public import P.Arithmetic.C.CoefficientHeightFunctions
 
 open Polynomial
 
-namespace ArithmeticCore.hNPos4.ExplicitInequalities2
+namespace ArithmeticCore.UniformSelection.ExplicitInequalities2
 
 def NormalizedFactorHeightBound : Prop :=
   ∀ f g k : ℤ[X], f = g * k → f ≠ 0 → maxCoeffNatAbs g ≤ combinedBound f.natDegree (maxCoeffNatAbs f)
@@ -34,4 +34,4 @@ def MvFactorHeightBound : Prop :=
 def ComputableAuxiliaryBounds : Prop :=
   Computable₂ iteratedSquareBound ∧ Computable₂ combinedBound ∧ Computable fun a : ℕ × ℕ × ℕ => resultantBound2 a.1 a.2.1 a.2.2
 
-end ArithmeticCore.hNPos4.ExplicitInequalities2
+end ArithmeticCore.UniformSelection.ExplicitInequalities2

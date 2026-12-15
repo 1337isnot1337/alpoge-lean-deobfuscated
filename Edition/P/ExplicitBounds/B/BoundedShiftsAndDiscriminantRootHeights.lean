@@ -60,13 +60,13 @@ theorem ht_root_le {a N d : ℕ} (hd : finrank ℚ F = d)
     {poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]} (hG : WeightedMonicFormOverRing a N poly4) {L : ℝ} (hL : 0 ≤ L)
     (hCoeffLogHouseLe : ∀ i e, Real.log (max 1 (house (((poly4.coeff i).coeff e : 𝓞 F) : F))) ≤ L)
     (hDL : ∀ i e, Real.log (max 1 (house ((((derivative poly4).coeff i).coeff e : 𝓞 F) : F))) ≤ L)
-    (hPairZeroOne : MvPolynomial.eval ![0, 1] (upper_companion (mapToField poly4) (derivative (mapToField poly4))) ≠ 0)
-    {t : F} (hz : MvPolynomial.eval ![1, t] (upper_companion (mapToField poly4) (derivative (mapToField poly4))) =
+    (hPairZeroOne : MvPolynomial.eval ![0, 1] (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4))) ≠ 0)
+    {t : F} (hz : MvPolynomial.eval ![1, t] (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4))) =
       0)
     (hw : ∀ w : InfinitePlace F, w t ≤ 2) : StatementData.ht t ≤ heightConstant3 a N d * (1 + L) +
       Real.log 2 := by
   have hMapEq : MvPolynomial.map (algebraMap (𝓞 F) F) (adjoinRootNorm poly4 (derivative poly4)) =
-      upper_companion (mapToField poly4) (derivative (mapToField poly4)) := by
+      normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4)) := by
     rw [derivative_map]
     exact ArithBounds.map_norm_adjoin_root (MvPolynomial.map (algebraMap (𝓞 F) F)) hG.monic (derivative poly4)
   have hHom := discriminant_isHomogeneous (of_integral3 hG)

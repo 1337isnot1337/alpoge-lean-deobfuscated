@@ -15,20 +15,20 @@ open NumberField Polynomial IntermediateField Module WithZero ArithmeticCore.D
 section Constants
 variable {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω]
 
-private lemma valuation_algebraMap_le_one (v : IndexSet Ω) (a : AlgNumbers) : v.1 (algebraMap AlgNumbers Ω a) ≤ 1 := by
+private lemma valuation_algebraMap_le_one (v : FunctionFieldPlace Ω) (a : AlgNumbers) : v.1 (algebraMap AlgNumbers Ω a) ≤ 1 := by
   rcases eq_or_ne a 0 with rfl | h
   · simp
   · exact (v.2.2 a h).le
 
-private lemma place_nat_cast_eq_one (v : IndexSet Ω) {n : ℕ} (hn : n ≠ 0) : v.1 (n : Ω) = 1 := by
+private lemma place_nat_cast_eq_one (v : FunctionFieldPlace Ω) {n : ℕ} (hn : n ≠ 0) : v.1 (n : Ω) = 1 := by
   rw [← map_natCast (algebraMap AlgNumbers Ω)]
   exact v.2.2 _ (Nat.cast_ne_zero.2 hn)
 
-private lemma place_int_cast_eq_one (v : IndexSet Ω) {n : ℤ} (hn : n ≠ 0) : v.1 (n : Ω) = 1 := by
+private lemma place_int_cast_eq_one (v : FunctionFieldPlace Ω) {n : ℤ} (hn : n ≠ 0) : v.1 (n : Ω) = 1 := by
   rw [← map_intCast (algebraMap AlgNumbers Ω)]
   exact v.2.2 _ (Int.cast_ne_zero.2 hn)
 
-private lemma valuation_of_scaled_product {v : IndexSet Ω} {e : ℕ} {j : ℤ} {s g : Ω} (he : e ≠ 0)
+private lemma valuation_of_scaled_product {v : FunctionFieldPlace Ω} {e : ℕ} {j : ℤ} {s g : Ω} (he : e ≠ 0)
     (hs : v.1 s = exp (-e : ℤ)) (h : v.1 (e * s * g) = exp (-j)) : v.1 g = exp (e - j) := by
   rw [map_mul, map_mul, place_nat_cast_eq_one v he, one_mul, hs] at h
   calc v.1 g = exp (e : ℤ) * (exp (-e : ℤ) * v.1 g) := by
@@ -54,7 +54,7 @@ private lemma foldl_smul_of_smul {α β γ : Type} [SMul γ α] (f : α → β �
 namespace DifferentialFunctionFieldChart
 variable {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (C : DifferentialFunctionFieldChart Ω)
 
-def finiteRamifiedPlaces : Set (IndexSet Ω) := {v | ∃ b e, C.Over v b e ∧ 2 ≤ e}
+def finiteRamifiedPlaces : Set (FunctionFieldPlace Ω) := {v | ∃ b e, C.Over v b e ∧ 2 ≤ e}
 
 theorem iterated_operator_add (ρ : Ω) (N M : ℕ) (w w' : Ω) :
     C.iteratedWeightedDerivative ρ N M (w + w') = C.iteratedWeightedDerivative ρ N M w + C.iteratedWeightedDerivative ρ N M w' := by
@@ -69,7 +69,7 @@ theorem iterated_operator_smul (ρ : Ω) (N M : ℕ) (a : AlgNumbers) (w : Ω) :
   simp only [Algebra.smul_def]
   ring
 
-theorem place_le_one_of_integral_over_adjoin {v : IndexSet Ω} (hWitness : v.1 C.t ≤ 1) {f : Ω}
+theorem place_le_one_of_integral_over_adjoin {v : FunctionFieldPlace Ω} (hWitness : v.1 C.t ≤ 1) {f : Ω}
     (hf : IsIntegral (Algebra.adjoin AlgNumbers {C.t}) f) : v.1 f ≤ 1 := by
   have hA : ∀ x ∈ Algebra.adjoin AlgNumbers {C.t}, v.1 x ≤ 1 := by
     intro x hx
@@ -86,7 +86,7 @@ theorem place_le_one_of_integral_over_adjoin {v : IndexSet Ω} (hWitness : v.1 C
       map_add' := fun _ _ => rfl }
   exact (Valuation.integer.integers v.1).mem_of_integral (hf.map_of_comp_eq φ (RingHom.id Ω) rfl)
 
-theorem derivative_valuation_le_of_integral (hChar3 : localDerivativeEstimate) {v : IndexSet Ω} {b : AlgNumbers} {e : ℕ}
+theorem derivative_valuation_le_of_integral (hChar3 : localDerivativeEstimate) {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ}
     (hWitness : C.Over v b e) {f : Ω} (hf : v.1 f ≤ 1) : v.1 (C.d f) ≤ exp (e - 1 : ℤ) := by
   have : coordinateData.V.hasGraphSizeBound AlgNumbers Ω := ⟨⟨C.t, C.transcendental, C.finite⟩⟩
   obtain ⟨a, ha⟩ := coordinateData.V.exists_residue_representative (k := AlgNumbers) (F := Ω) v hf
@@ -111,7 +111,7 @@ theorem derivative_valuation_le_of_integral (hChar3 : localDerivativeEstimate) {
   rw [valuation_of_scaled_product hWitness.1.ne' hWitness.2 h2, exp_le_exp]
   omega
 
-theorem derivative_valuation_of_uniformizer (hChar3 : localDerivativeEstimate) {v : IndexSet Ω} {b : AlgNumbers} {e : ℕ}
+theorem derivative_valuation_of_uniformizer (hChar3 : localDerivativeEstimate) {v : FunctionFieldPlace Ω} {b : AlgNumbers} {e : ℕ}
     (hWitness : C.Over v b e) {f : Ω} (hf : v.1 f = exp (-1 : ℤ)) :
     v.1 (C.d f) = exp (e - 1 : ℤ) := by
   have hValEq15 : v.1 (((1 : ℤ) : Ω) * f) = v.1 f := by rw [Int.cast_one, one_mul]
@@ -123,7 +123,7 @@ theorem derivative_valuation_of_uniformizer (hChar3 : localDerivativeEstimate) {
   exact valuation_of_scaled_product hWitness.1.ne' hWitness.2 h2
 end DifferentialFunctionFieldChart
 
-theorem valuation_drop_scalars_subsingleton {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (v : IndexSet Ω)
+theorem valuation_drop_scalars_subsingleton {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (v : FunctionFieldPlace Ω)
     (x z : Ω) (k : ℤ) (hx : v.1 x = exp k) : {c : AlgNumbers | v.1 (x + c • z) < exp k}.Subsingleton := by
   intro c₁ h₁ c₂ h₂
   have h₁' : v.1 (x + c₁ • z) < exp k := h₁
@@ -157,7 +157,7 @@ theorem BoundedMonicModel.generator_is_integral (hg : M.PresentsFunctionField i 
   rw [eval₂_map, hψ]
   exact hg.1
 
-theorem BoundedMonicModel.model_extension_degree_bounds (hg : M.PresentsFunctionField i C y) : 1 ≤ C.degree3 ∧ C.degree3 ≤ δ := by
+theorem BoundedMonicModel.model_extension_degree_bounds (hg : M.PresentsFunctionField i C y) : 1 ≤ C.coveringDegree ∧ C.coveringDegree ≤ δ := by
   obtain ⟨h0, -, hd⟩ := hg
   refine ⟨?_, hd ▸ M.degree⟩
   rw [hd, Nat.one_le_iff_ne_zero]

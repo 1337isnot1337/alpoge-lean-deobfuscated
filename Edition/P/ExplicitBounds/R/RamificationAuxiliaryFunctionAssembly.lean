@@ -16,7 +16,7 @@ namespace ArithBounds.FunctionFieldReduction
 open ArithmeticCore ArithmeticCore.PlaneModel2
 open NumberField Polynomial IntermediateField Module WithZero ArithmeticCore.D
 private theorem DifferentialFunctionFieldChart.over_ramification_index_unique {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω] (chart : DifferentialFunctionFieldChart Ω)
-    {v : IndexSet Ω}
+    {v : FunctionFieldPlace Ω}
     {b b' : AlgNumbers} {e e' : ℕ} (h : chart.Over v b e) (h' : chart.Over v b' e') : e = e' := by
   have hlt : ∀ k : ℕ, 0 < k → WithZero.exp (-k : ℤ) < 1 := fun k hk => by
     rw [← WithZero.exp_zero, WithZero.exp_lt_exp]; omega
@@ -40,7 +40,7 @@ theorem auxiliary_function_of_local_bounds : adaptedGeneratorReduction := by
   obtain ⟨hdPos, hDeltaBound⟩ := M.model_extension_degree_bounds i chart y hg
   have hδ : 1 ≤ δ := hdPos.trans hDeltaBound
   obtain ⟨hfin, hcard⟩ := M.ramified_places_finite_and_card_le i chart y hPAux hU hg
-  have hExceptionalSubspaces : ∀ v : IndexSet Ω, ∃ e : ℕ, ∃ W : Submodule AlgNumbers (Fin (2 * δ ^ 3 + 1) × Fin δ → AlgNumbers),
+  have hExceptionalSubspaces : ∀ v : FunctionFieldPlace Ω, ∃ e : ℕ, ∃ W : Submodule AlgNumbers (Fin (2 * δ ^ 3 + 1) × Fin δ → AlgNumbers),
       v ∈ chart.finiteRamifiedPlaces → (∃ b, chart.Over v b e) ∧ W ≠ ⊤ ∧
         ∀ c ∉ W, v.1 (chart.d (M.weightedDerivativeOfQuotient i chart y c)) = exp (e - 1 : ℤ) := by
     intro v
@@ -95,7 +95,7 @@ theorem auxiliary_function_of_local_bounds : adaptedGeneratorReduction := by
       {c : AlgNumbers | v.1 (chart.d w + c • chart.d y) < exp (ramificationIndexAt v - 1 : ℤ)}.Subsingleton := fun v hWitness =>
     valuation_drop_scalars_subsingleton v _ _ _
       ((hF v hWitness).2.2 _ (hAvoidsExceptionalSubspaces v (hfin.mem_toFinset.mpr hWitness)))
-  let badSet : IndexSet Ω → Finset AlgNumbers := fun v =>
+  let badSet : FunctionFieldPlace Ω → Finset AlgNumbers := fun v =>
     if h : {c : AlgNumbers | v.1 (chart.d w + c • chart.d y) < exp (ramificationIndexAt v - 1 : ℤ)}.Finite then h.toFinset else ∅
   have hbF : ∀ v ∈ hfin.toFinset, (badSet v).card ≤ 1 := by
     intro v hWitness

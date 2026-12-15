@@ -31,9 +31,9 @@ variable (F) in
 theorem log_abs_discr_nonneg5 : 0 ≤ Real.log |(discr F : ℝ)| :=
   Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero F))
 
-theorem one_le_curve_data_height (G : (hFLe3 F)[X]) (α β : F) (lam : hFLe3 F) : 1 ≤ Curves2.dataHeight G α β lam := by
+theorem one_le_curve_data_height (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F) : 1 ≤ Curves2.dataHeight G α β lam := by
   have h₁ : 0 ≤ nestedCoeffHeightSum G := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => ht_nonneg _
-  have h₂ : 0 ≤ sourceHP lam := Finset.sum_nonneg fun _ _ => ht_nonneg _
+  have h₂ : 0 ≤ multivariateCoeffHeightSum lam := Finset.sum_nonneg fun _ _ => ht_nonneg _
   unfold Curves2.dataHeight
   linarith [ht_nonneg α, ht_nonneg β, log_abs_discr_nonneg5 F]
 end
@@ -142,7 +142,7 @@ theorem bound_of_number_field_prime_selection {a N d J₀ Q : ℕ} (hO :
   obtain ⟨productWitness, hProductInNull, hProductEvaluationNe⟩ := Curves2.combine_witt_witnesses a N d
       (Curves2.curveSelectionDegreeBound a N d) p σ integralModel m0 z weightScale hTauNonneg (two_mul_degree_mul_size_le_selection_size a N d) fun i => by
     obtain ⟨α', β', reducedLambda, hWittRingAdmissible, hReducedCurveData, hDerivativeNormAtInfinityNe, hxz, hx, hm, hLiftedRelationsVanish⟩ := hp p (σ i) hPrimeAvoidsExcluded hkp
-    exact Curves2.auxiliary_bound a N p hk (integralModel.map (MvPolynomial.map (σ i))) (σ i m0)
+    exact Curves2.single_witt_witness a N p hk (integralModel.map (MvPolynomial.map (σ i))) (σ i m0)
         (fun l => σ i (z l)) α' β' reducedLambda hWittRingAdmissible hReducedCurveData hDerivativeNormAtInfinityNe hxz
       hx hm hLiftedRelationsVanish
   exact hProductEvaluationNe (hUniversalVanishing productWitness hProductInNull)
@@ -169,7 +169,7 @@ theorem imported_below_auxiliary_growth_bounds {X d k : ℕ} (hd : 1 ≤ d) (hX 
       (by omega),
     (((hm.pow 12).succ_of_scale_by_q h2).mul hR).mono h2 (by omega)⟩
 
-theorem base_supplement_statement : baseSupplementStatement := by
+theorem weighted_parameter_height_bound : WeightedHeightLinearDegreeExponents := by
   intro a N d F _ _ hd G α β lam hD s t hst
   have hOneLeD4 : 1 ≤ d := hd ▸ Module.finrank_pos
   have ha := hD.a1
@@ -210,10 +210,10 @@ theorem transfer {X Y B H L S T h : ℝ} {e e' f f' k : ℕ} (hX : 2 ≤ X) (hH 
       _ ≤ X ^ f' := pow_le_pow_right₀ (by linarith) hf
   linarith
 
-theorem source_superelliptic : sourceSuperelliptic := by
+theorem superelliptic_parameter_height_bound : sourceSuperelliptic := by
   rintro N m d ⟨hN, a, ha, hm⟩ F _ _ hd f hf hPolynomialDegreeEq s t hst
   obtain ⟨G, α, β, lam, hD, hS, hSolutionTransfer⟩ := superelliptic_packaging_holds N m a F hN ha hm f hf hPolynomialDegreeEq
-  have hT := base_supplement_statement a N d F hd G α β lam hD s t (hSolutionTransfer s t hst)
+  have hT := weighted_parameter_height_bound a N d F hd G α β lam hD s t (hSolutionTransfer s t hst)
   have hOneLeD4 : 1 ≤ d := hd ▸ Module.finrank_pos
   have haN : a * N ≤ m + 1 := by rcases hm with h | h <;> omega
   have hbase : (15 * a * N * d : ℝ) ≤ 15 * (m + 1) * d := by
@@ -221,7 +221,7 @@ theorem source_superelliptic : sourceSuperelliptic := by
     exact_mod_cast this
   have hdR : (1 : ℝ) ≤ d := by exact_mod_cast hOneLeD4
   have hmNonneg : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-  have hH : 0 ≤ sourceHU f := Finset.sum_nonneg fun _ _ => ht_nonneg _
+  have hH : 0 ≤ univariateCoeffHeightSum f := Finset.sum_nonneg fun _ _ => ht_nonneg _
   have hc : ((m + 2 : ℕ) : ℝ) ≤ (15 * (m + 1) * d : ℝ) ^ 1 := by push_cast; nlinarith
   have hX : (2 : ℝ) ≤ 15 * (m + 1) * d := by nlinarith
   have he : 16 * 10 ^ 7 * d + 2 * 1 + 2 ≤ 2 * 10 ^ 8 * d := by omega
@@ -237,13 +237,13 @@ theorem source_superelliptic : sourceSuperelliptic := by
   exact le_trans (by linarith) (le_mul_of_one_le_left (by linarith [ht_nonneg t])
       (one_le_pow₀ (by linarith)))
 
-theorem source_smooth_plane : sourceSmoothPlane := by
+theorem smooth_plane_ratio_height_bound : sourceSmoothPlane := by
   intro N d hN F _ _ hd G hG P hP0 i j hi
   obtain ⟨G', α, β, lam, hD, hS, hSolutionTransfer⟩ := smooth_plane_reduction N F hN G hG
-  have hT := base_supplement_statement 1 N d F hd G' α β lam hD
+  have hT := weighted_parameter_height_bound 1 N d F hd G' α β lam hD
   simp only [Nat.cast_one, mul_one] at hT
   have hOneLeD4 : 1 ≤ d := hd ▸ Module.finrank_pos
-  have hH : 0 ≤ sourceHP G := Finset.sum_nonneg fun _ _ => ht_nonneg _
+  have hH : 0 ≤ multivariateCoeffHeightSum G := Finset.sum_nonneg fun _ _ => ht_nonneg _
   have hL := log_abs_discr_nonneg5 F
   have hN' : (4 : ℝ) ≤ N := by exact_mod_cast hN
   have hFifteenLe : (15 : ℝ) * N ≤ 15 * N * d := le_mul_of_one_le_right (by positivity)

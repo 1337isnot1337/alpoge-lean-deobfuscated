@@ -10,30 +10,30 @@ namespace ArithmeticCore.PlaneModel2
 open IntermediateField Module
 
 open Polynomial in
-private def powerCoeffPolynomial {F ι : Type*} [Field F] [Fintype ι] [DecidableEq ι] (ε : ι → ℕ)
+private def linearFormPolynomial2 {F ι : Type*} [Field F] [Fintype ι] [DecidableEq ι] (ε : ι → ℕ)
     (φ : (ι → F) →ₗ[F] F) : F[X] :=
   ∑ p, C (φ fun j => if p = j then 1 else 0) * X ^ ε p
 
 open Polynomial in
-private theorem eval_linear_form_power_polynomial {F ι : Type*} [Field F] [Fintype ι] [DecidableEq ι] (ε : ι → ℕ)
-    (φ : (ι → F) →ₗ[F] F) (x : F) : (powerCoeffPolynomial ε φ).eval x = φ fun p => x ^ ε p := by
-  rw [powerCoeffPolynomial, eval_finsetSum, LinearMap.pi_apply_eq_sum_univ φ]
+private theorem eval_linear_form_polynomial2 {F ι : Type*} [Field F] [Fintype ι] [DecidableEq ι] (ε : ι → ℕ)
+    (φ : (ι → F) →ₗ[F] F) (x : F) : (linearFormPolynomial2 ε φ).eval x = φ fun p => x ^ ε p := by
+  rw [linearFormPolynomial2, eval_finsetSum, LinearMap.pi_apply_eq_sum_univ φ]
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [eval_mul, eval_C, eval_pow, eval_X, smul_eq_mul, mul_comm]
 
 open Polynomial in
-private theorem linear_form_power_degree_le {F ι : Type*} [Field F] [Fintype ι] [DecidableEq ι]
-    (ε : ι → ℕ) (φ : (ι → F) →ₗ[F] F) : (powerCoeffPolynomial ε φ).natDegree ≤ Finset.univ.sup ε :=
+private theorem nat_degree_linear_form_polynomial_le {F ι : Type*} [Field F] [Fintype ι] [DecidableEq ι]
+    (ε : ι → ℕ) (φ : (ι → F) →ₗ[F] F) : (linearFormPolynomial2 ε φ).natDegree ≤ Finset.univ.sup ε :=
   natDegree_sum_le_of_forall_le _ _ fun p _ =>
     natDegree_C_mul_X_pow_le _ _ |>.trans (Finset.le_sup (Finset.mem_univ p))
 
 open Polynomial in
-private theorem linear_form_power_polynomial_ne_zero {F ι : Type*} [Field F] [Fintype ι] [DecidableEq ι]
+private theorem linear_form_polynomial_ne_zero {F ι : Type*} [Field F] [Fintype ι] [DecidableEq ι]
     {ε : ι → ℕ} (hε : Function.Injective ε) {φ : (ι → F) →ₗ[F] F} (hφ : φ ≠ 0) :
-    powerCoeffPolynomial ε φ ≠ 0 := by
-  have hcoeff : ∀ q, (powerCoeffPolynomial ε φ).coeff (ε q) = φ fun j => if q = j then 1 else 0 := by
+    linearFormPolynomial2 ε φ ≠ 0 := by
+  have hcoeff : ∀ q, (linearFormPolynomial2 ε φ).coeff (ε q) = φ fun j => if q = j then 1 else 0 := by
     intro q
-    simp [powerCoeffPolynomial, hε.eq_iff]
+    simp [linearFormPolynomial2, hε.eq_iff]
   obtain ⟨q, hq⟩ : ∃ q, (φ fun j => if q = j then 1 else 0) ≠ 0 := by
     by_contra! h
     exact hφ (LinearMap.ext fun x => by simp [LinearMap.pi_apply_eq_sum_univ φ x, h])
@@ -41,7 +41,7 @@ private theorem linear_form_power_polynomial_ne_zero {F ι : Type*} [Field F] [F
   exact hq (by rw [← hcoeff q, h0, coeff_zero])
 
 open Polynomial in
-private theorem card_roots_among_injective_le {F : Type*} [Field F] [CharZero F] [DecidableEq F] {P : F[X]}
+private theorem card_filter_nat_cast_roots_le_nat_degree {F : Type*} [Field F] [CharZero F] [DecidableEq F] {P : F[X]}
     (hP : P ≠ 0) (T : Finset ℕ) :
     (T.filter fun j : ℕ => P.eval (j : F) = 0).card ≤ P.natDegree := by
   classical
@@ -49,7 +49,7 @@ private theorem card_roots_among_injective_le {F : Type*} [Field F] [CharZero F]
   refine card_le_degree_of_subset_roots fun a ha => ?_
   obtain ⟨j, hj, rfl⟩ := Finset.mem_image.1 ha
   exact (mem_roots hP).2 (Finset.mem_filter.1 hj).2
-theorem exists_power_vector_avoiding_subspaces {F ι κ : Type*} [Field F] [CharZero F] [Fintype ι] (ε : ι → ℕ)
+theorem exists_bounded_nat_pow_avoiding_submodules {F ι κ : Type*} [Field F] [CharZero F] [Fintype ι] (ε : ι → ℕ)
     (hε : Function.Injective ε) (s : Finset κ) (W : κ → Submodule F (ι → F)) (hW : ∀ l ∈ s, W l ≠ ⊤) :
     ∃ j : ℕ, j ≤ s.card * Finset.univ.sup ε ∧ ∀ l ∈ s, (fun p => (j : F) ^ ε p) ∉ W l := by
   classical
@@ -63,17 +63,17 @@ theorem exists_power_vector_avoiding_subspaces {F ι κ : Type*} [Field F] [Char
   by_contra! h
   set N := s.card * Finset.univ.sup ε
   have hsub : Finset.range (N + 1) ⊆ s.biUnion fun l =>
-      (Finset.range (N + 1)).filter fun j : ℕ => (powerCoeffPolynomial ε (φ l)).eval (j : F) = 0 := by
+      (Finset.range (N + 1)).filter fun j : ℕ => (linearFormPolynomial2 ε (φ l)).eval (j : F) = 0 := by
     intro j hj
     obtain ⟨l, hl, hmem⟩ := h j (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj))
     refine Finset.mem_biUnion.2 ⟨l, hl, Finset.mem_filter.2 ⟨hj, ?_⟩⟩
-    rw [eval_linear_form_power_polynomial]
+    rw [eval_linear_form_polynomial2]
     exact LinearMap.mem_ker.1 ((hφ l hl).2 hmem)
   have hsum : ∑ l ∈ s, ((Finset.range (N + 1)).filter fun j : ℕ =>
-      (powerCoeffPolynomial ε (φ l)).eval (j : F) = 0).card ≤ ∑ _l ∈ s, Finset.univ.sup ε :=
+      (linearFormPolynomial2 ε (φ l)).eval (j : F) = 0).card ≤ ∑ _l ∈ s, Finset.univ.sup ε :=
     Finset.sum_le_sum fun l hl =>
-      (card_roots_among_injective_le (linear_form_power_polynomial_ne_zero hε (hφ l hl).1) _).trans
-        (linear_form_power_degree_le ε _)
+      (card_filter_nat_cast_roots_le_nat_degree (linear_form_polynomial_ne_zero hε (hφ l hl).1) _).trans
+        (nat_degree_linear_form_polynomial_le ε _)
   have hcard := (Finset.card_le_card hsub).trans Finset.card_biUnion_le |>.trans hsum
   rw [Finset.sum_const, smul_eq_mul, Finset.card_range] at hcard
   omega

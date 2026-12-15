@@ -60,7 +60,7 @@ theorem places_term_insert_bound : finitePlaceSumFrameBound := by
         div_self ((FinitePlace.pos_iff (w := v)).mpr (hy l₀)).ne', Real.log_one, sub_zero]
     · rw [if_neg hWitness, if_neg hWitness, sum_form_dot_eq_sum, sub_self]
   have key := sum_log_place_ratios_eq_log_height y hy (insert v T) hT' hm0
-  unfold frameProximitySum affineHeight2
+  unfold frameProximitySum absoluteLogProjectiveHeight
   simp only [hinf, hfin]
   rw [Finset.sum_add_distrib, Finset.sum_ite_eq', if_pos (Finset.mem_insert_self v T), ← add_assoc, key]
   apply le_of_eq

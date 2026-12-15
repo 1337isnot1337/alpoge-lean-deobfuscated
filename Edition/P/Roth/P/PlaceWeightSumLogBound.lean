@@ -44,7 +44,7 @@ theorem scaled_rank_preserved {R : ℕ} (L L' : Fin R → Fin n → K) (m : Fin 
     (hx : x ≠ 0) (hxi : ∀ j, IsIntegral ℤ (x j)) (hm : ∀ r, 0 < m r) {c : ℝ}
     (hc : ∀ r, Real.log (m r) ≤ c) (hI : ∀ w i, L (fI2 w i) ⬝ᵥ x ≠ 0)
     (hT : ∀ v ∈ T, ∀ i, L (fF2 v i) ⬝ᵥ x ≠ 0) :
-    placeWeightSum (Scheme2.ofPlacewiseRows L' T fI2 fF2) (fun v i => localShiftExponent v (L' (fF2 v i) ⬝ᵥ x))
+    placeWeightSum (LocalFormMatrices.ofPlacewiseRows L' T fI2 fF2) (fun v i => localShiftExponent v (L' (fF2 v i) ⬝ᵥ x))
         (fun (w : InfinitePlace K) i => Real.log (w (L' (fI2 w i) ⬝ᵥ x))) ≤
       Real.log (lhs L T fI2 fF2 x) + n * ∑ w : InfinitePlace K, (w.mult : ℝ) * Real.log (infiniteNorm2 w x) +
         n * Module.finrank ℚ K * c := by
@@ -102,7 +102,7 @@ theorem scaled_rank_preserved {R : ℕ} (L L' : Fin R → Fin n → K) (m : Fin 
       ← Finset.mul_sum, ← Nat.cast_sum, InfinitePlace.sum_mult_eq]
     ring
   have hMain := log_lhs_eq_sum_log_ratios L T fI2 fF2 hx hI hT
-  simp only [placeWeightSum, Scheme2.ofPlacewiseRows]
+  simp only [placeWeightSum, LocalFormMatrices.ofPlacewiseRows]
   rw [e1] at hInfSumLe
   linarith
 

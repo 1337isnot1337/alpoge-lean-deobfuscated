@@ -9,8 +9,8 @@ public import P.Arithmetic.W.WittReductionCases
 @[expose] public section
 
 noncomputable section
-namespace ArithmeticCore.hNPos4.Approximation3
-open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.hNPos4.AuxVar
+namespace ArithmeticCore.UniformSelection.Approximation3
+open MvPolynomial WittAuxiliary AuxiliaryTheory.CoordinateModels.WittPolynomials ArithmeticCore.UniformSelection.AuxVar
 
 variable (p : ℕ)
 
@@ -64,14 +64,14 @@ theorem bind_frobenius_weight_bound {R : Type} [CommRing R] {s m W : ℕ} (q : H
       gcongr
       omega
 
-end ArithmeticCore.hNPos4.Approximation3
+end ArithmeticCore.UniformSelection.Approximation3
 
-theorem ArithmeticCore.hNPos4.Approximation3.approximation_field_condition : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p],
-    ArithmeticCore.hNPos4.Approximation3.TrivialReductionFromHomogenization p K := by
+theorem ArithmeticCore.UniformSelection.Approximation3.approximation_field_condition : ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p],
+    ArithmeticCore.UniformSelection.Approximation3.TrivialReductionFromHomogenization p K := by
   intro p _ K _ _ _ R _ _ s m W V q hq hW
-  refine ⟨MvPolynomial.bind₁ (ArithmeticCore.hNPos4.Approximation3.frobeniusSubstitution p) q,
-    ArithmeticCore.hNPos4.Approximation3.bind_frobenius_coeff_mem p V q hq,
-    ArithmeticCore.hNPos4.Approximation3.bind_frobenius_weight_bound p q hW, ?_⟩
+  refine ⟨MvPolynomial.bind₁ (ArithmeticCore.UniformSelection.Approximation3.frobeniusSubstitution p) q,
+    ArithmeticCore.UniformSelection.Approximation3.bind_frobenius_coeff_mem p V q hq,
+    ArithmeticCore.UniformSelection.Approximation3.bind_frobenius_weight_bound p q hW, ?_⟩
   intro A _ _ f x u' u x' t hx' _ ht hxu
   have hcoeff : ∀ i, ∀ j ≤ m, (x i).coeff j = (u' i).coeff j := by
     intro i j hj
@@ -90,7 +90,7 @@ theorem ArithmeticCore.hNPos4.Approximation3.approximation_field_condition : ∀
   congr 1
   congr 1
   funext v
-  simp only [ArithmeticCore.hNPos4.Approximation3.frobeniusSubstitution, MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_mul,
-    MvPolynomial.eval₂_X, MvPolynomial.eval₂_pow, ArithmeticCore.hNPos4.Approximation3.wittVarEval, Sum.elim_inl, Sum.elim_inr,
+  simp only [ArithmeticCore.UniformSelection.Approximation3.frobeniusSubstitution, MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_mul,
+    MvPolynomial.eval₂_X, MvPolynomial.eval₂_pow, ArithmeticCore.UniformSelection.Approximation3.wittVarEval, Sum.elim_inl, Sum.elim_inr,
     Option.elim_some, Fin.val_succ, hinv]
   rw [hcoeff v.1 (v.2 + 1) v.2.isLt]

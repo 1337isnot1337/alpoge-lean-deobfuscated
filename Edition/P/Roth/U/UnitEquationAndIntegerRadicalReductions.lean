@@ -23,14 +23,14 @@ def UnitEquationHeightRadicalReduction : Prop :=
     (∀ I : Finset (Fin n), I.Nonempty → ∑ i ∈ I, a i * x i ≠ 0) →
       NoVanishingSubsum (augmentedUnitEquation a x) ∧
       logRadical2 (augmentedUnitEquation a x) ≤ Real.log (placesNormProduct T) / (Module.finrank ℚ K : ℝ) + 2 * n * formHeight2 a ∧
-      formHeight2 x ≤ affineHeight2 (augmentedUnitEquation a x) + n * formHeight2 a
+      formHeight2 x ≤ absoluteLogProjectiveHeight (augmentedUnitEquation a x) + n * formHeight2 a
 
 def SingleTermUnitEquationHeightBound : Prop :=
   ∀ (K : Type) [Field K] [NumberField K] (a x : Fin 1 → K), a 0 * x 0 = 1 → formHeight2 x ≤ formHeight2 a
 
 def PrimitiveIntegerHeightRadicalBounds : Prop :=
   ∀ (n : ℕ) (a : Fin (n + 1) → ℤ), Finset.univ.gcd a = 1 → (∀ i, a i ≠ 0) →
-    affineHeight2 (fun i => (a i : ℚ)) = Real.log (intSupNorm a) ∧
+    absoluteLogProjectiveHeight (fun i => (a i : ℚ)) = Real.log (intSupNorm a) ∧
     logRadical2 (fun i => (a i : ℚ)) ≤ Real.log (primeRadical (∏ j, (a j).natAbs)) ∧
     (1 : ℝ) ≤ primeRadical (∏ j, (a j).natAbs) ∧ ∀ i, |(a i : ℝ)| ≤ intSupNorm a
 

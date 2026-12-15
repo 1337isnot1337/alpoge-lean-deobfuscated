@@ -54,13 +54,13 @@ private theorem norm_embedding_le_exp_finrank_mul_height (σ : K →+* ℂ) (x :
         _ ≤ _ := Finset.prod_le_prod₀ (fun _ _ => zero_le_one)
           (fun w _ => one_le_pow₀ (le_max_left _ _))
     exact h1.trans (le_mul_of_one_le_right (by positivity) h2)
-  have hR : ‖σ x‖ ≤ relativeLogHeight2 z := by
-    rw [relativeLogHeight2]
+  have hR : ‖σ x‖ ≤ relativeMultiplicativeHeight z := by
+    rw [relativeMultiplicativeHeight]
     exact hinf.trans (le_mul_of_one_le_right ((norm_nonneg _).trans hinf) hfin)
-  have hpos : 0 < relativeLogHeight2 z := (norm_pos_iff.mpr ((map_ne_zero σ).mpr hx)).trans_le hR
+  have hpos : 0 < relativeMultiplicativeHeight z := (norm_pos_iff.mpr ((map_ne_zero σ).mpr hx)).trans_le hR
   have hd : (0 : ℝ) < Module.finrank ℚ K := by exact_mod_cast Module.finrank_pos
-  have hh : (Module.finrank ℚ K : ℝ) * scalarHeight x = Real.log (relativeLogHeight2 z) := by
-    rw [scalarHeight, formHeight2, affineHeight2]
+  have hh : (Module.finrank ℚ K : ℝ) * scalarHeight x = Real.log (relativeMultiplicativeHeight z) := by
+    rw [scalarHeight, formHeight2, absoluteLogProjectiveHeight]
     field_simp
     rfl
   rw [hh, Real.exp_log hpos]

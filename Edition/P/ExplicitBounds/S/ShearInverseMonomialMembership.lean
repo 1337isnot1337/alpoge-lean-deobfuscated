@@ -44,12 +44,12 @@ private def auxiliaryExponent (p r m : ℕ) : WittMultiIndex (uniformDepth r m) 
     Finsupp.single (zeroCoordIdx (ArithmeticCore.HeightElimination.AuxVar2.u v j)) ((ex r j - 1) * p ^ m)
 
 private theorem frobenius_auxiliary_eq_monomial (p : ℕ) [Fact p.Prime] (r m : ℕ) :
-    transferMap p (uniformDepth r m) (PrimeFieldClosure p) (map (Int.castRingHom _) (ArithmeticCore.HeightElimination.auxiliary_structure_of_components r)) =
+    wittFrobeniusSubstitution p (uniformDepth r m) (PrimeFieldClosure p) (map (Int.castRingHom _) (ArithmeticCore.HeightElimination.auxiliary_structure_of_components r)) =
       monomial (auxiliaryExponent p r m) 1 := by
   simp only [auxiliaryExponent, monomial_sum_one, ← X_pow_eq_monomial, ArithmeticCore.HeightElimination.auxiliary_structure_of_components, map_prod, map_pow,
       map_X]
   refine Finset.prod_congr rfl fun v _ => Finset.prod_congr rfl fun j _ => ?_
-  simp only [transferMap, aeval_X, wittVariables, WittVector.coeff_mk, uniformDepth, Nat.add_sub_cancel,
+  simp only [wittFrobeniusSubstitution, aeval_X, wittVariables, WittVector.coeff_mk, uniformDepth, Nat.add_sub_cancel,
     Nat.zero_lt_succ, ↓reduceDIte]
   rw [← pow_mul, mul_comm]
   rfl

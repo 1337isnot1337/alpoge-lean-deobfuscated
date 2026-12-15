@@ -25,22 +25,22 @@ theorem unit_weight_homogeneous_iff {σ : Type} (p : MvPolynomial σ K) (n : ℕ
   · intro h d hd
     rw [hw, h hd]
 
-def WeightedHomogeneousPoly (a : ℕ) (n : ℤ) (u : (hFLe3 K)[X]) : Prop :=
+def WeightedHomogeneousPoly (a : ℕ) (n : ℤ) (u : (BinaryPolynomial K)[X]) : Prop :=
   ∀ i : ℕ, (u.coeff i).IsWeightedHomogeneous (fun _ => (1 : ℤ)) (n - a * i)
 
 namespace WeightedHomogeneousPoly
 variable {a : ℕ}
 
-private theorem mem_weighted_homogeneous_submodule_iff (m : ℤ) (p : hFLe3 K) :
+private theorem mem_weighted_homogeneous_submodule_iff (m : ℤ) (p : BinaryPolynomial K) :
     p ∈ MvPolynomial.weightedHomogeneousSubmodule K (fun _ => (1 : ℤ)) m ↔
       p.IsWeightedHomogeneous (fun _ => (1 : ℤ)) m :=
   MvPolynomial.mem_weightedHomogeneousSubmodule K _ m p
 
-theorem topPath (n : ℤ) : WeightedHomogeneousPoly a n (0 : (hFLe3 K)[X]) := by
+theorem topPath (n : ℤ) : WeightedHomogeneousPoly a n (0 : (BinaryPolynomial K)[X]) := by
   intro i d hd
   simp at hd
 
-theorem mul {n m : ℤ} {u v : (hFLe3 K)[X]} (hu : WeightedHomogeneousPoly a n u) (hWitness : WeightedHomogeneousPoly a m v) :
+theorem mul {n m : ℤ} {u v : (BinaryPolynomial K)[X]} (hu : WeightedHomogeneousPoly a n u) (hWitness : WeightedHomogeneousPoly a m v) :
     WeightedHomogeneousPoly a (n + m) (u * v) := by
   intro k
   rw [coeff_mul, ← mem_weighted_homogeneous_submodule_iff]
@@ -51,19 +51,19 @@ theorem mul {n m : ℤ} {u v : (hFLe3 K)[X]} (hu : WeightedHomogeneousPoly a n u
   rw [mem_weighted_homogeneous_submodule_iff, he]
   exact (hu x.1).mul (hWitness x.2)
 
-theorem sub2 {n : ℤ} {u v : (hFLe3 K)[X]} (hu : WeightedHomogeneousPoly a n u) (hWitness : WeightedHomogeneousPoly a n v) :
+theorem sub2 {n : ℤ} {u v : (BinaryPolynomial K)[X]} (hu : WeightedHomogeneousPoly a n u) (hWitness : WeightedHomogeneousPoly a n v) :
     WeightedHomogeneousPoly a n (u - v) := by
   intro i
   rw [coeff_sub, ← mem_weighted_homogeneous_submodule_iff]
   exact Submodule.sub_mem _ ((mem_weighted_homogeneous_submodule_iff _ _).2 (hu i)) ((mem_weighted_homogeneous_submodule_iff _ _).2 (hWitness i))
 
-theorem add {n : ℤ} {u v : (hFLe3 K)[X]} (hu : WeightedHomogeneousPoly a n u) (hWitness : WeightedHomogeneousPoly a n v) :
+theorem add {n : ℤ} {u v : (BinaryPolynomial K)[X]} (hu : WeightedHomogeneousPoly a n u) (hWitness : WeightedHomogeneousPoly a n v) :
     WeightedHomogeneousPoly a n (u + v) := by
   intro i
   rw [coeff_add, ← mem_weighted_homogeneous_submodule_iff]
   exact Submodule.add_mem _ ((mem_weighted_homogeneous_submodule_iff _ _).2 (hu i)) ((mem_weighted_homogeneous_submodule_iff _ _).2 (hWitness i))
 
-theorem X_pow2 (j : ℕ) : WeightedHomogeneousPoly a (a * (j : ℤ)) (X ^ j : (hFLe3 K)[X]) := by
+theorem X_pow2 (j : ℕ) : WeightedHomogeneousPoly a (a * (j : ℤ)) (X ^ j : (BinaryPolynomial K)[X]) := by
   intro i
   rw [coeff_X_pow]
   split_ifs with h
@@ -73,10 +73,10 @@ theorem X_pow2 (j : ℕ) : WeightedHomogeneousPoly a (a * (j : ℤ)) (X ^ j : (h
   · intro d hd
     simp at hd
 
-theorem exists_weighted_division {N : ℕ} {G : (hFLe3 K)[X]} (hG : G.Monic) (hN : G.natDegree = N)
+theorem exists_weighted_division {N : ℕ} {G : (BinaryPolynomial K)[X]} (hG : G.Monic) (hN : G.natDegree = N)
     (hw : WeightedHomogeneousPoly a (a * (N : ℤ)) G) :
-    ∀ (k : ℕ) (n : ℤ) (u : (hFLe3 K)[X]), u.natDegree = k → WeightedHomogeneousPoly a n u →
-      ∃ f r : (hFLe3 K)[X], WeightedHomogeneousPoly a (n - a * (N : ℤ)) f ∧ WeightedHomogeneousPoly a n r ∧ r.degree < G.degree ∧
+    ∀ (k : ℕ) (n : ℤ) (u : (BinaryPolynomial K)[X]), u.natDegree = k → WeightedHomogeneousPoly a n u →
+      ∃ f r : (BinaryPolynomial K)[X], WeightedHomogeneousPoly a (n - a * (N : ℤ)) f ∧ WeightedHomogeneousPoly a n r ∧ r.degree < G.degree ∧
         r + G * f = u := by
   intro k
   induction k using Nat.strong_induction_on with
@@ -93,8 +93,8 @@ theorem exists_weighted_division {N : ℕ} {G : (hFLe3 K)[X]} (hG : G.Monic) (hN
     exact hGNeZero hb
   have hlc : u.coeff k ≠ 0 := by
     rw [← hk]; exact leadingCoeff_ne_zero.mpr hu0
-  set c : (hFLe3 K)[X] := C (u.coeff k) * X ^ (k - N) with hcEq
-  have hCoeff4 : WeightedHomogeneousPoly a (n - a * (N : ℤ)) c := by
+  set c : (BinaryPolynomial K)[X] := C (u.coeff k) * X ^ (k - N) with hcEq
+  have hCWeighted : WeightedHomogeneousPoly a (n - a * (N : ℤ)) c := by
     intro i
     rw [hcEq, coeff_C_mul_X_pow]
     split_ifs with h
@@ -105,26 +105,26 @@ theorem exists_weighted_division {N : ℕ} {G : (hFLe3 K)[X]} (hG : G.Monic) (hN
       exact hu k
     · intro d hd
       simp at hd
-  have hMonoEq : WeightedHomogeneousPoly a n (c * G) := by
-    have := mul hCoeff4 hw
+  have hCGWeighted : WeightedHomogeneousPoly a n (c * G) := by
+    have := mul hCWeighted hw
     rwa [sub_add_cancel] at this
-  have hSubMem2 : WeightedHomogeneousPoly a n (u - c * G) := sub2 hu hMonoEq
+  have hSubWeighted : WeightedHomogeneousPoly a n (u - c * G) := sub2 hu hCGWeighted
   by_cases hu' : u - c * G = 0
-  · refine ⟨c, 0, hCoeff4, topPath _, ?_, ?_⟩
+  · refine ⟨c, 0, hCWeighted, topPath _, ?_, ?_⟩
     · rw [degree_zero, bot_lt_iff_ne_bot, Ne, degree_eq_bot]; exact hGNeZero
-    · linear_combination (-1 : (hFLe3 K)[X]) * hu'
-  have hdeg : (c * G).degree = u.degree := by
+    · linear_combination (-1 : (BinaryPolynomial K)[X]) * hu'
+  have hDegreeCGEq : (c * G).degree = u.degree := by
     rw [hG.degree_mul, hcEq, degree_C_mul_X_pow _ hlc, degree_eq_natDegree hGNeZero,
       degree_eq_natDegree hu0, hN, hk, ← Nat.cast_add, Nat.sub_add_cancel hNLeK]
   have hlead : u.leadingCoeff = (c * G).leadingCoeff := by
     rw [leadingCoeff_mul_monic hG, hcEq, leadingCoeff_C_mul_X_pow, leadingCoeff, hk]
-  have hlt : (u - c * G).degree < u.degree := degree_sub_lt_left hdeg.symm hu0 hlead
-  have hEstimate20 : (u - c * G).natDegree < k := hk ▸ natDegree_lt_natDegree hu' hlt
-  obtain ⟨f, r, hf, hr, hrd, he⟩ := ih _ hEstimate20 n (u - c * G) rfl hSubMem2
-  refine ⟨f + c, r, add hf hCoeff4, hr, hrd, ?_⟩
+  have hlt : (u - c * G).degree < u.degree := degree_sub_lt_left hDegreeCGEq.symm hu0 hlead
+  have hSubNatDegreeLt : (u - c * G).natDegree < k := hk ▸ natDegree_lt_natDegree hu' hlt
+  obtain ⟨f, r, hf, hr, hrd, he⟩ := ih _ hSubNatDegreeLt n (u - c * G) rfl hSubWeighted
+  refine ⟨f + c, r, add hf hCWeighted, hr, hrd, ?_⟩
   linear_combination he
 
-theorem mod_by_monic {N : ℕ} {n : ℤ} {G u : (hFLe3 K)[X]} (hG : G.Monic) (hN : G.natDegree = N)
+theorem mod_by_monic {N : ℕ} {n : ℤ} {G u : (BinaryPolynomial K)[X]} (hG : G.Monic) (hN : G.natDegree = N)
     (hw : WeightedHomogeneousPoly a (a * (N : ℤ)) G) (hu : WeightedHomogeneousPoly a n u) : WeightedHomogeneousPoly a n (u %ₘ G) := by
   obtain ⟨f, r, -, hr, hrd, he⟩ := exists_weighted_division hG hN hw _ n u rfl hu
   rw [(div_modByMonic_unique f r hG ⟨he, hrd⟩).2]
@@ -132,7 +132,7 @@ theorem mod_by_monic {N : ℕ} {n : ℤ} {G u : (hFLe3 K)[X]} (hG : G.Monic) (hN
 
 end WeightedHomogeneousPoly
 
-theorem CoordDual.weighted_homogeneous {a N : ℕ} {G : (hFLe3 K)[X]} (hG : CoordDual a N G) : WeightedHomogeneousPoly a (a * (N : ℤ)) G := by
+theorem WeightedMonicForm.weighted_homogeneous {a N : ℕ} {G : (BinaryPolynomial K)[X]} (hG : WeightedMonicForm a N G) : WeightedHomogeneousPoly a (a * (N : ℤ)) G := by
   intro i
   by_cases hi : i ≤ N
   · have he : a * (N : ℤ) - a * (i : ℤ) = ((a * (N - i) : ℕ) : ℤ) := by
@@ -143,10 +143,10 @@ theorem CoordDual.weighted_homogeneous {a N : ℕ} {G : (hFLe3 K)[X]} (hG : Coor
     intro d hd
     simp at hd
 
-theorem adjoin_root_norm_is_homogeneous {K : Type} [Field K] {a N w : ℕ} {G H : (hFLe3 K)[X]} (hG : CoordDual a N G)
+theorem adjoin_root_norm_is_homogeneous {K : Type} [Field K] {a N w : ℕ} {G H : (BinaryPolynomial K)[X]} (hG : WeightedMonicForm a N G)
     (hH : ∀ i, (H.coeff i).IsHomogeneous (w - a * i)) (hHReal : ∀ i, w < a * i → H.coeff i = 0) :
-    (upper_companion G H).IsHomogeneous (N * w) := by
-  have hEigen : WeightedHomogeneousPoly a (w : ℤ) H := by
+    (normInAdjoinRoot G H).IsHomogeneous (N * w) := by
+  have hHWeighted : WeightedHomogeneousPoly a (w : ℤ) H := by
     intro i
     by_cases hi : a * i ≤ w
     · have he : (w : ℤ) - a * (i : ℤ) = ((w - a * i : ℕ) : ℤ) := by
@@ -156,7 +156,7 @@ theorem adjoin_root_norm_is_homogeneous {K : Type} [Field K] {a N w : ℕ} {G H 
     · rw [hHReal i (by omega)]
       intro d hd
       simp at hd
-  have hEvalZero2 := hG.weighted_homogeneous
+  have hGSpec := hG.weighted_homogeneous
   set b := (AdjoinRoot.powerBasis' hG.monic).basis with hb
   have hdim : (AdjoinRoot.powerBasis' hG.monic).dim = N := by
     rw [AdjoinRoot.powerBasis'_dim, hG.deg]
@@ -165,13 +165,13 @@ theorem adjoin_root_norm_is_homogeneous {K : Type} [Field K] {a N w : ℕ} {G H 
         ((w : ℤ) + a * (j : ℕ) - a * (i : ℕ)) := by
     intro i j
     rw [hb, left_mul_matrix_mk_eq_coeff_mod_by_monic2]
-    exact (WeightedHomogeneousPoly.mod_by_monic hG.monic hG.deg hEvalZero2 (hEigen.mul (WeightedHomogeneousPoly.X_pow2 (j : ℕ)))) i
-  rw [← unit_weight_homogeneous_iff, upper_companion, Algebra.norm_eq_matrix_det b, Matrix.det_apply',
+    exact (WeightedHomogeneousPoly.mod_by_monic hG.monic hG.deg hGSpec (hHWeighted.mul (WeightedHomogeneousPoly.X_pow2 (j : ℕ)))) i
+  rw [← unit_weight_homogeneous_iff, normInAdjoinRoot, Algebra.norm_eq_matrix_det b, Matrix.det_apply',
     ← WeightedHomogeneousPoly.mem_weighted_homogeneous_submodule_iff]
   refine Submodule.sum_mem _ fun σ _ => ?_
   rw [WeightedHomogeneousPoly.mem_weighted_homogeneous_submodule_iff, ← zero_add ((N * w : ℕ) : ℤ)]
   refine MvPolynomial.IsWeightedHomogeneous.mul ?_ ?_
-  · rw [← map_intCast (MvPolynomial.C : K →+* hFLe3 K)]
+  · rw [← map_intCast (MvPolynomial.C : K →+* BinaryPolynomial K)]
     exact MvPolynomial.isWeightedHomogeneous_C _ _
   · have hsum : ∑ i, ((w : ℤ) + a * ((i : Fin (AdjoinRoot.powerBasis' hG.monic).dim) : ℕ) - a * ((σ i : Fin _) : ℕ))
         = ((N * w : ℕ) : ℤ) := by

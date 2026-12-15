@@ -107,7 +107,7 @@ theorem binary_form_reduction_assembly : BinaryFormReductionAssembly := by
             (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1) (complexityBound N q d t u)
           (wittRelationFamily2 p N q d t σ B rho M M₀ hMZeroBound j₁ j₂ (wittOrder N q t + 1)) * weightAtMost p _ _ 1 (localWeightBudget N q d t)) ∧
       energyWeightedEvaluation p N q d t (wittOrder N q t + 1) i a (D p (PrimeCoordinates.PrimeFieldClosure p) I (P0 i)) ∈
-        (Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.squareInterp, i)) ^ initialExponent N q d t} ⊔
+        (Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.squareInterp, i)) ^ initialExponent N q d t} ⊔
             relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1) (complexityBound N q d t u)
           (wittRelationFamily2 p N q d t σ B rho M M₀ hMZeroBound j₁ j₂ (wittOrder N q t + 1))) * weightAtMost p _ _ 1 (localWeightBudget N q d t) ∧
       energyWeightedEvaluation p N q d t (wittOrder N q t + 1) i a (D p (PrimeCoordinates.PrimeFieldClosure p) I (P0 i)) ∈
@@ -153,13 +153,13 @@ theorem binary_form_reduction_assembly : BinaryFormReductionAssembly := by
           (wittRelationFamily2 p N q d t σ B rho M M₀ hMZeroBound j₁ j₂ (wittOrder N q t + 1)))
     (fun ch : WittMultiIndex (fun _ : Fin N => wittOrder N q t + 1) × (Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p)) =>
       indexWeight p 1 ch.1 ≤ 4 * (wittOrder N q t : ℝ) + 3)
-    (fun i => transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+    (fun i => wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
         (X (PresentationVariable.energy, i)) ^ initialExponent N q d t)
     (fun i ch => ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => wittOrder N q t + 1)
         (wittLinearCombination p N q d (wittOrder N q t + 1) i ch.2)
       (D p (PrimeCoordinates.PrimeFieldClosure p) ch.1 (P0 i)))
     (fun _ => {h | h ≠ 0 ∧ ∃ δ, h.IsHomogeneous δ ∧ δ ≤ stageIncrement N q d t})
-    (fun i h => transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+    (fun i h => wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
         (aeval ![signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₁,
             signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((PresentationVariable.y b j' : PresentationVariable N q d), i)) j₂] h))
     (δ₀ := d * (initialExponent N q d t + (baseWeightBound N q d t : ℝ) + localWeightBudget N q d t))

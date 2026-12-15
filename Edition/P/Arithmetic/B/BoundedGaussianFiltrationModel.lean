@@ -9,7 +9,7 @@ noncomputable section
 namespace ArithmeticCore.PlaneModel2
 open NumberField Polynomial IntermediateField Module D
 
-private def ImportedModel.of_radius_le {K : Type} [Field K] [NumberField K] {δ : ℕ} {Λ Λ' : ℝ} (M : ImportedModel K δ Λ) (h : Λ ≤ Λ') :
+private def ImportedModel.weakenHeightBound {K : Type} [Field K] [NumberField K] {δ : ℕ} {Λ Λ' : ℝ} (M : ImportedModel K δ Λ) (h : Λ ≤ Λ') :
     ImportedModel K δ Λ' where
   __ := M
   sized := by
@@ -17,7 +17,7 @@ private def ImportedModel.of_radius_le {K : Type} [Field K] [NumberField K] {δ 
       fun hP => ⟨hP.1, fun k => ⟨(hP.2 k).1, fun j => ((hP.2 k).2 j).trans h⟩⟩
     exact ⟨w M.sized.1, w M.sized.2.1, w M.sized.2.2.1, w M.sized.2.2.2⟩
 
-private theorem quadratic_base_le_power (δ d : ℕ) (hδ : 1 ≤ δ) (hd : 1 ≤ d) (H : ℝ) (hH : 0 ≤ H) :
+private theorem model_height_bound_le_pow_fourteen (δ d : ℕ) (hδ : 1 ≤ δ) (hd : 1 ≤ d) (H : ℝ) (hH : 0 ≤ H) :
     5 * ((δ : ℝ) + 2) ^ 9 * (2 * d * ((δ : ℝ) + 1) ^ 2 * (H + 1) + 1) ≤ ((δ : ℝ) * d + 2) ^ 14 * (H + 1) := by
   have hδr : (1 : ℝ) ≤ δ := by exact_mod_cast hδ
   have hdr : (1 : ℝ) ≤ d := by exact_mod_cast hd
@@ -42,7 +42,7 @@ private theorem quadratic_base_le_power (δ d : ℕ) (hδ : 1 ≤ δ) (hd : 1 �
     _ ≤ ((δ : ℝ) * d + 2) ^ 3 * ((δ : ℝ) * d + 2) ^ 11 * (H + 1) := by gcongr
     _ = ((δ : ℝ) * d + 2) ^ 14 * (H + 1) := by ring
 
-theorem conclusion_of_existence_witness : HasGaussianFiltrationModel := by
+theorem bounded_plane_model_exists2 : BoundedPlaneModelExists := by
   intro δ K _ _ i G H hδ hG hH
   obtain ⟨m, G₀, hm, hG₀, -, hGZeroAux⟩ := exists_bounded_integral_multiple2 G δ H hδ hH
   have hHNonneg : 0 ≤ H := by
@@ -52,13 +52,13 @@ theorem conclusion_of_existence_witness : HasGaussianFiltrationModel := by
       omega
     have h := hH (Finsupp.single 0 (δ + 1))
     rwa [hz, show StatementData.ht (0 : K) = 0 by simp [StatementData.ht, Height.logHeight₁_zero]] at h
-  have hδ1 : 1 ≤ δ := (nested_natDegree_pos_of_large_height hG).trans_le ((nested_natDegree_le_totalDegree G).trans hδ)
+  have hδ1 : 1 ≤ δ := (nat_degree_as_polynomial_in_y_pos hG).trans_le ((natDegree_asPolynomialInY_le_totalDegree G).trans hδ)
   have hd : 1 ≤ finrank ℚ K := Module.finrank_pos
   have hL : 0 ≤ 2 * (finrank ℚ K : ℝ) * ((δ : ℝ) + 1) ^ 2 * (H + 1) :=
     mul_nonneg (by positivity) (by linarith)
   obtain ⟨M, Ω, _, _, C, y, g, hgen, hGenus, hg2, hGenusAux, hPeriod⟩ :=
-    exists_model_of_integral_multiple δ K i G H hδ hG hH G₀ (m : K) (by exact_mod_cast hm.ne') hG₀ _ hL hGZeroAux
-  exact ⟨M.of_radius_le (quadratic_base_le_power δ (finrank ℚ K) hδ1 hd H hHNonneg), Ω, inferInstance, inferInstance, C, y, g, hgen, hGenus, hg2,
+    exists_model_with_coordinate_height_bound δ K i G H hδ hG hH G₀ (m : K) (by exact_mod_cast hm.ne') hG₀ _ hL hGZeroAux
+  exact ⟨M.weakenHeightBound (model_height_bound_le_pow_fourteen δ (finrank ℚ K) hδ1 hd H hHNonneg), Ω, inferInstance, inferInstance, C, y, g, hgen, hGenus, hg2,
     hGenusAux, hPeriod⟩
 
 end ArithmeticCore.PlaneModel2

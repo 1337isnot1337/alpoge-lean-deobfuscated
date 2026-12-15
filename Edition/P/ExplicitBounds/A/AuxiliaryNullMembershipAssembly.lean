@@ -16,10 +16,10 @@ section degrees
 variable {p : ℕ} [Fact p.Prime] {σ : Type} {m : ℕ} {K : Type} [Field K] {ω : σ → ℝ}
 
 private theorem frobenius_lift_X_mem_weight_at_most_of_le (l : σ) {b : ℝ} (hb : ω l ≤ b) :
-    transferMap p (fun _ : σ => m + 1) K (X l) ∈ weightAtMost p (fun _ : σ => m + 1) K ω b := by
-  have e : transferMap p (fun _ : σ => m + 1) K (X l) =
+    wittFrobeniusSubstitution p (fun _ : σ => m + 1) K (X l) ∈ weightAtMost p (fun _ : σ => m + 1) K ω b := by
+  have e : wittFrobeniusSubstitution p (fun _ : σ => m + 1) K (X l) =
       monomial (Finsupp.single (⟨(l, 0), Nat.succ_pos m⟩ : CoordIndex fun _ : σ => m + 1) (p ^ m)) 1 := by
-    rw [transferMap, aeval_X, ← X_pow_eq_monomial]
+    rw [wittFrobeniusSubstitution, aeval_X, ← X_pow_eq_monomial]
     simp only [wittVariables, WittVector.coeff_mk]
     first
       | (rw [dif_pos (Nat.succ_pos m)]; first | rfl | simp)
@@ -75,11 +75,11 @@ end degrees
 private theorem lift_prod_X_pow_mul_mem_weight_at_most {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {m d : ℕ} {ι : Type}
     (ω : ι × Fin d → ℝ) (u v : ι) (T κ : ℕ) {b : ℝ}
     (hb : ∑ i : Fin d, ((T : ℝ) * ω (u, i) + κ * ω (v, i)) ≤ b) :
-    transferMap p (fun _ : ι × Fin d => m + 1) K (∏ i : Fin d, X (u, i) ^ T * X (v, i) ^ κ) ∈
+    wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K (∏ i : Fin d, X (u, i) ^ T * X (v, i) ^ κ) ∈
       weightAtMost p (fun _ : ι × Fin d => m + 1) K ω b := by
   rw [map_prod]
   have h := prod_mem_weight_at_most4 (p := p) (K := K) (m := m) (ω := ω) Finset.univ
-    (fun i : Fin d => transferMap p (fun _ : ι × Fin d => m + 1) K (X (u, i) ^ T * X (v, i) ^ κ))
+    (fun i : Fin d => wittFrobeniusSubstitution p (fun _ : ι × Fin d => m + 1) K (X (u, i) ^ T * X (v, i) ^ κ))
     (fun i => (T : ℝ) * ω (u, i) + κ * ω (v, i)) fun i _ => by
       rw [map_mul, map_pow, map_pow]
       exact mul_mem_weightAtMost (pow_mem_weight_at_most2 (frobenius_lift_X_mem_weight_at_most_of_le _ le_rfl) T)
@@ -157,7 +157,7 @@ theorem frobenius_lift_mem_relation_space_of_sum (hR : LiftedRelationMembership)
     (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p))) (B : Fin q → Matrix (Fin N) (Fin N) R)
     (matrixIndex : Fin d → Fin q)
     (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (i : Fin d) :
-    transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+    wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
             (X (PresentationVariable.seventhSingleton, i) * X (PresentationVariable.a, i) + X (PresentationVariable.eighthSingleton, i) * X (PresentationVariable.fifthSingleton, i) - C (M₀ : PrimeCoordinates.PrimeFieldClosure p)) ∈
       relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1) (complexityBound N q d t u)
         (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1)) := by

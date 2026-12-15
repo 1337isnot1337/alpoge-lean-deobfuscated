@@ -14,7 +14,7 @@ open AuxiliaryTheory AuxiliaryTheory.CoordinateModels AuxiliaryTheory.Coordinate
 open FiniteRankModel SubmoduleModel
 
 theorem growth_pair_bound_of_region_estimates : growthPairFromRegionEstimates := by
-  intro hAbsBound5 hAuxEstimate9 paddedFlagCount
+  intro hAbsBound5 hAux2 paddedFlagCount
   intro ι _ _ dep C₀ S hε t h z T θ hT
   have hτ := WeightedRegionComparison.admissible_indicator_of_nonempty hT
   have wide : (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) * 1 ≤ Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ :=
@@ -31,7 +31,7 @@ theorem growth_pair_bound_of_region_estimates : growthPairFromRegionEstimates :=
   have flat := (abs_le.1 (WeightedRegionComparison.measure_real_near_const_density S (fun β => ratIndicator (four_point_height_bound dep T) β)
     (θ + Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ))).2
   have cut := (WeightedRegionComparison.region_mass_mono S _ (c := θ + Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ) (N₁ := S.P.N)
-    (by linarith) (by linarith)).trans (hAuxEstimate9 dep S _ θ' hτ)
+    (by linarith) (by linarith)).trans (hAux2 dep S _ θ' hτ)
   have low := WeightedRegionComparison.region_mass_le_count_mul_dim h hτ θ'
   have high := paddedFlagCount dep C₀ S t h _ θ θ' hτ (by linarith)
   have split : expandedGrowthError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P = combinedError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P +
@@ -44,18 +44,18 @@ theorem growth_pair_bound_of_region_estimates : growthPairFromRegionEstimates :=
 
 theorem offset_pair_bound_of_region_estimates : offsetPairFromDimensionEstimates := by
   intro hAbsBound5 hMassBound2 paddedFlagCount
-  intro ι _ _ dep C₀ S hε t h ω γ hω cellsFromWires
+  intro ι _ _ dep C₀ S hε t h ω γ hω hGamma
   have hτ : WeightedRegionComparison.LaurentPoly fun β : WittPolynomials.CoordIndex dep => (ω β.1.1 : ℝ) :=
-    ⟨fun β => ⟨(ω _).2, hω _⟩, cellsFromWires.imp fun β hβ => by exact_mod_cast hβ⟩
+    ⟨fun β => ⟨(ω _).2, hω _⟩, hGamma.imp fun β hβ => by exact_mod_cast hβ⟩
   have wide : (Fintype.card (WittPolynomials.CoordIndex dep) : ℝ) * 1 ≤ Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ :=
     mul_le_mul_of_nonneg_left (by linarith [S.eight_le_delta]) (Nat.cast_nonneg _)
-  have one : (1 : ℝ) ≤ Fintype.card (WittPolynomials.CoordIndex dep) := Nat.one_le_cast.2 (Fintype.card_pos_iff.2 ⟨cellsFromWires.choose⟩)
+  have one : (1 : ℝ) ≤ Fintype.card (WittPolynomials.CoordIndex dep) := Nat.one_le_cast.2 (Fintype.card_pos_iff.2 ⟨hGamma.choose⟩)
   show _ ≤ expandedOffsetError (o097893 dep) C₀ * S.P.ε * S.X.relativeMass S.P
   rw [ValuedLattice.valDist_comm, ValuedLattice.valDist_of_le (S.weighted_partner_le_slice h ω γ), val_eq_dim, val_eq_dim, WeightedRegionComparison.dim_tensor_eq_finrank_mul]
   have len := (abs_le.1 (hAbsBound5 dep C₀ S hε t h _ (S.weight_constraint_bounds ω γ).1 (S.weight_constraint_bounds ω γ).2)).2
   have initialNodeLabel := S.weight_dim_gain_le_sub_measure ω γ
   have flat := (abs_le.1 (WeightedRegionComparison.measure_real_near_const_density S (fun β => ω β.1.1) (γ - 1))).1
-  have proveFueterPolyaFromIntegerStatement := (abs_le.1 (hMassBound2 dep C₀ S hε t h)).1
+  have hLower := (abs_le.1 (hMassBound2 dep C₀ S hε t h)).1
   have dim := mul_le_mul_of_nonneg_right (WeightedRegionComparison.card_le_finrank_add_count S ω γ) (CompleteValuedLattice.val_nonneg (S.leadingCoefficientSpace t))
   have high := paddedFlagCount dep C₀ S t h _ γ (γ - 1) hτ (by linarith)
   rw [val_eq_dim] at dim
@@ -112,7 +112,7 @@ theorem pair_interval_and_distance_bound (hWeightedEstimate : growthPairDistance
 end Estimates21
 
 theorem relative_bound_of_pair_estimates : relativeDimensionFromPairEstimates := by
-  intro hExistsScale2 hWeightedEstimate hPairEstimate3 hAbsBound5 hMassBound2
+  intro hAux hWeightedEstimate hPairEstimate3 hAbsBound5 hMassBound2
   intro ι _ _ dep S hS α Z b x y hx hy
   have hD : errorConstant (o097893 dep) = 6 * max (max (max (expandedGrowthError (o097893 dep) (coe_coeff_ne_zero (o097893 dep))) (expandedOffsetError (o097893 dep) (coe_coeff_ne_zero (o097893 dep))))
       (combinedError (o097893 dep) (coe_coeff_ne_zero (o097893 dep)))) (offsetError (o097893 dep) (coe_coeff_ne_zero (o097893 dep))) := rfl
@@ -120,24 +120,24 @@ theorem relative_bound_of_pair_estimates : relativeDimensionFromPairEstimates :=
   rw [hD]
   set C := max (max (max (expandedGrowthError (o097893 dep) (coe_coeff_ne_zero (o097893 dep))) (expandedOffsetError (o097893 dep) (coe_coeff_ne_zero (o097893 dep))))
       (combinedError (o097893 dep) (coe_coeff_ne_zero (o097893 dep)))) (offsetError (o097893 dep) (coe_coeff_ne_zero (o097893 dep))) with hC
-  obtain ⟨t, ht⟩ := hExistsScale2 dep S hS
-  have indeterminateValues2 : ∀ a, S.Pair (Z a) (b a) → (S.X.CoordPolynomial S.P ≤ Z a ∧ Z a ≤ S.X.M S.P) ∧
+  obtain ⟨t, ht⟩ := hAux dep S hS
+  have hPairBounds : ∀ a, S.Pair (Z a) (b a) → (S.X.CoordPolynomial S.P ≤ Z a ∧ Z a ≤ S.X.M S.P) ∧
       ValuedLattice.dist2 (S.blockRelationSpace t (Z a)) (S.partner t (b a)) ≤ C * S.P.ε * S.X.relativeMass S.P := fun a pa =>
     have hp := pair_interval_and_distance_bound hWeightedEstimate hPairEstimate3 dep _ S hS t ht _ _ pa
     ⟨hp.1, hp.2.trans (relative_mass_error_mono S (le_max_of_le_left (le_max_of_le_left le_rfl)))⟩
-  have stageConst_bounds : ∀ Z', S.X.CoordPolynomial S.P ≤ Z' → Z' ≤ S.X.M S.P →
+  have hRange : ∀ Z', S.X.CoordPolynomial S.P ≤ Z' → Z' ≤ S.X.M S.P →
       |size2 (S.blockRelationSpace t Z') - (size2 Z' - size2 (S.X.CoordPolynomial S.P))| ≤ C * S.P.ε * S.X.relativeMass S.P := fun Z' h₁ h₂ =>
     (hAbsBound5 dep _ S hS t ht Z' h₁ h₂).trans (relative_mass_error_mono S (le_max_of_le_left (le_max_right _ _)))
   have mass := (hMassBound2 dep _ S hS t ht).trans (relative_mass_error_mono S (le_max_right _ _) : _ ≤ C * S.P.ε * S.X.relativeMass S.P)
-  have cmFieldPropertiesProof := abs_rel_eval_sub_le (f := S.blockRelationSpace t) (b := fun a => S.partner t (b a)) (fun Z _ => S.slice_inf t Z) stageConst_bounds
-    (hx.mono fun a => indeterminateValues2 a) (hy.mono fun a => indeterminateValues2 a)
-  have hErr2 := dimension_gain_error_le_total_error S t (x.eval b) (y.eval b) mass
-  have err : 0 ≤ C * S.P.ε * S.X.relativeMass S.P := (abs_nonneg _).trans hErr2
+  have hBound := abs_rel_eval_sub_le (f := S.blockRelationSpace t) (b := fun a => S.partner t (b a)) (fun Z _ => S.slice_inf t Z) hRange
+    (hx.mono fun a => hPairBounds a) (hy.mono fun a => hPairBounds a)
+  have hErrBound := dimension_gain_error_le_total_error S t (x.eval b) (y.eval b) mass
+  have err : 0 ≤ C * S.P.ε * S.X.relativeMass S.P := (abs_nonneg _).trans hErrBound
   have size : (1 : ℝ) ≤ atomCount x + atomCount y := by exact_mod_cast (one_le_atomCount x).trans (Nat.le_add_right ..)
-  rw [S.rel_eval_partner] at cmFieldPropertiesProof
+  rw [S.rel_eval_partner] at hBound
   calc _ ≤ _ := abs_sub_le _ (dimensionGain (x.eval b) (y.eval b) * size2 (S.leadingCoefficientSpace t)) _
     _ ≤ 5 * (atomCount x + atomCount y) * (C * S.P.ε * S.X.relativeMass S.P) + (atomCount x + atomCount y) * (C * S.P.ε * S.X.relativeMass S.P) :=
-      add_le_add cmFieldPropertiesProof (hErr2.trans (le_mul_of_one_le_left err size))
+      add_le_add hBound (hErrBound.trans (le_mul_of_one_le_left err size))
     _ = _ := by ring
 
 end ArithmeticCore.E.UniformDimensionBounds

@@ -13,24 +13,24 @@ open D Polynomial
 
 variable {F : Type} [Field F]
 
-private def HasHomogeneousTotalDegree (n : ℕ) (P : (hFLe3 F)[X]) : Prop :=
+private def HasHomogeneousTotalDegree (n : ℕ) (P : (BinaryPolynomial F)[X]) : Prop :=
   P.natDegree ≤ n ∧ ∀ i ≤ n, (P.coeff i).IsHomogeneous (n - i)
 
-private theorem homogeneous_total_degree_zero (n : ℕ) : HasHomogeneousTotalDegree n (0 : (hFLe3 F)[X]) :=
+private theorem homogeneous_total_degree_zero (n : ℕ) : HasHomogeneousTotalDegree n (0 : (BinaryPolynomial F)[X]) :=
   ⟨by simp, fun i _ => by rw [coeff_zero]; exact MvPolynomial.isHomogeneous_zero _ _ _⟩
 
-private theorem homogeneous_total_degree_add {n : ℕ} {P Q : (hFLe3 F)[X]} (hP : HasHomogeneousTotalDegree n P) (hQ : HasHomogeneousTotalDegree n Q) : HasHomogeneousTotalDegree n (P + Q) :=
+private theorem homogeneous_total_degree_add {n : ℕ} {P Q : (BinaryPolynomial F)[X]} (hP : HasHomogeneousTotalDegree n P) (hQ : HasHomogeneousTotalDegree n Q) : HasHomogeneousTotalDegree n (P + Q) :=
   ⟨natDegree_add_le_of_degree_le hP.1 hQ.1, fun i hi => by
     rw [coeff_add]; exact (hP.2 i hi).add (hQ.2 i hi)⟩
 
-private theorem wt_C_mul {n : ℕ} {P : (hFLe3 F)[X]} (c : hFLe3 F) (hc : c.IsHomogeneous 0) (hP : HasHomogeneousTotalDegree n P) :
+private theorem wt_C_mul {n : ℕ} {P : (BinaryPolynomial F)[X]} (c : BinaryPolynomial F) (hc : c.IsHomogeneous 0) (hP : HasHomogeneousTotalDegree n P) :
     HasHomogeneousTotalDegree n (Polynomial.C c * P) :=
   ⟨(natDegree_C_mul_le _ _).trans hP.1, fun i hi => by
     rw [coeff_C_mul]
     have h := hc.mul (hP.2 i hi)
     rwa [zero_add] at h⟩
 
-private theorem homogeneous_total_degree_mul {m n : ℕ} {P Q : (hFLe3 F)[X]} (hP : HasHomogeneousTotalDegree m P) (hQ : HasHomogeneousTotalDegree n Q) :
+private theorem homogeneous_total_degree_mul {m n : ℕ} {P Q : (BinaryPolynomial F)[X]} (hP : HasHomogeneousTotalDegree m P) (hQ : HasHomogeneousTotalDegree n Q) :
     HasHomogeneousTotalDegree (m + n) (P * Q) := by
   refine ⟨natDegree_mul_le.trans (add_le_add hP.1 hQ.1), fun i _ => ?_⟩
   rw [coeff_mul]
@@ -45,24 +45,24 @@ private theorem homogeneous_total_degree_mul {m n : ℕ} {P Q : (hFLe3 F)[X]} (h
   · rw [coeff_eq_zero_of_natDegree_lt (hP.1.trans_lt (not_le.mp h1)), zero_mul]
     exact MvPolynomial.isHomogeneous_zero _ _ _
 
-private theorem wt_one : HasHomogeneousTotalDegree 0 (1 : (hFLe3 F)[X]) :=
+private theorem wt_one : HasHomogeneousTotalDegree 0 (1 : (BinaryPolynomial F)[X]) :=
   ⟨by simp, fun i hi => by
     obtain rfl : i = 0 := by omega
     rw [coeff_one_zero]
     exact MvPolynomial.isHomogeneous_one _ _⟩
 
-private theorem wt_pow {n : ℕ} {P : (hFLe3 F)[X]} (hP : HasHomogeneousTotalDegree n P) (k : ℕ) : HasHomogeneousTotalDegree (k * n) (P ^ k) := by
+private theorem wt_pow {n : ℕ} {P : (BinaryPolynomial F)[X]} (hP : HasHomogeneousTotalDegree n P) (k : ℕ) : HasHomogeneousTotalDegree (k * n) (P ^ k) := by
   induction k with
   | zero => rw [pow_zero, zero_mul]; exact wt_one
   | succ k ih => rw [pow_succ, Nat.succ_mul]; exact homogeneous_total_degree_mul ih hP
 
-private theorem wt_X : HasHomogeneousTotalDegree 1 (Polynomial.X : (hFLe3 F)[X]) := by
+private theorem wt_X : HasHomogeneousTotalDegree 1 (Polynomial.X : (BinaryPolynomial F)[X]) := by
   refine ⟨natDegree_X_le, fun i hi => ?_⟩
   interval_cases i
   · rw [coeff_X_zero]; exact MvPolynomial.isHomogeneous_zero _ _ _
   · rw [coeff_X_one]; exact MvPolynomial.isHomogeneous_one _ _
 
-private theorem wt_C_add_C_mul_X (A c : hFLe3 F) (hA : A.IsHomogeneous 1) (hc : c.IsHomogeneous 0) :
+private theorem wt_C_add_C_mul_X (A c : BinaryPolynomial F) (hA : A.IsHomogeneous 1) (hc : c.IsHomogeneous 0) :
     HasHomogeneousTotalDegree 1 (Polynomial.C A + Polynomial.C c * Polynomial.X) := by
   refine ⟨by rw [add_comm]; exact natDegree_linear_le, fun i hi => ?_⟩
   interval_cases i
@@ -117,7 +117,7 @@ private theorem chart_monomial_coeff_top (u v : F) (s : Fin 3 →₀ ℕ) (c : F
     map_mul, map_pow]
 
 theorem masked_pushforward_coord_dual {N : ℕ} {G : MvPolynomial (Fin 3) F} (hH : G.IsHomogeneous N) {u v : F}
-    (hc : MvPolynomial.eval ![u, 1, v] G ≠ 0) : CoordDual 1 N (normalizedShear G u v) := by
+    (hc : MvPolynomial.eval ![u, 1, v] G ≠ 0) : WeightedMonicForm 1 N (normalizedShear G u v) := by
   classical
   have hsum : shearHom u v G = ∑ s ∈ G.support, shearHom u v (MvPolynomial.monomial s (G.coeff s)) := by
     conv_lhs => rw [G.as_sum]

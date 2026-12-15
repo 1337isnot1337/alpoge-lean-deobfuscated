@@ -157,7 +157,7 @@ theorem IsDerivationDivisor.is_canonical_divisor [CharZero k] {d : Derivation k 
     rw [Place2.ord2, this, ← Place2.ord2, Q.order_mul3 (pow_ne_zero _ (uniformizer_ne_zero Q)) (deriv_uniformizer_ne_zero_and_val_eq hd Q Q.uniformizer_spec.2.1).1,
       ← zpow_natCast, Q.order_zpow2, Q.uniformizer_spec.2.1, h Q, hn]
     ring
-  obtain ⟨ω, hω⟩ := exists_differential_pull_add_ramification (FunctionFieldMorphism.baseChange3 φ) h₀ (W := W + (coordWeight k (d t) + coordWeight k (φ f))) fun Q => by
+  obtain ⟨ω, hω⟩ := exists_differential_pull_add_ramification (FunctionFieldMorphism.baseChange3 φ) h₀ (W := W + (principalDivisorOfFunction k (d t) + principalDivisorOfFunction k (φ f))) fun Q => by
     have a := congrArg (· ((FunctionFieldMorphism.baseChange3 φ).upper_companion Q)) hf
     have b : Q.ord2 (φ f) = _ := (FunctionFieldMorphism.baseChange3 φ).order_map Q f
     simp only [principal_divisor_apply, Finsupp.add_apply] at a ⊢

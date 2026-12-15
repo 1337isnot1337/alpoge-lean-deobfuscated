@@ -202,8 +202,8 @@ theorem embed_mem_both_weight_bounds {a p : ℕ} [Fact p.Prime] {K : Type} [Fiel
     embed_mem_weight_at_most _ (unit_witt_weight_le_div a p hp ha) hP⟩
 
 theorem frobeniusLift_X3 {p : ℕ} [Fact p.Prime] {K : Type} [Field K] :
-    transferMap p fiveVariableWittDepth K (MvPolynomial.X 0) = embedCurveWittCoordinates K (MvPolynomial.X (0, 0)) ^ p := by
-  rw [transferMap, MvPolynomial.aeval_X, embedCurveWittCoordinates, MvPolynomial.rename_X]
+    wittFrobeniusSubstitution p fiveVariableWittDepth K (MvPolynomial.X 0) = embedCurveWittCoordinates K (MvPolynomial.X (0, 0)) ^ p := by
+  rw [wittFrobeniusSubstitution, MvPolynomial.aeval_X, embedCurveWittCoordinates, MvPolynomial.rename_X]
   simp [wittVariables]
   rfl
 

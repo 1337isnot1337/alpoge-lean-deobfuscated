@@ -59,7 +59,7 @@ variable {A : ArithmeticModel} (ℓ : Nat.Primes) {y z : A.M.F} {δ R : ℝ}
 theorem map_vector_nonneg (y z : A.M.F) : 0 ≤ A.mapVector ℓ y z := integral_nonneg fun _ => ENNReal.toReal_nonneg
 
 private def convolutionDefect (y z : A.M.F) (c : ℝ) : ℝ≥0∞ :=
-  ⨅ s : Finset ℝ, (A.pl ℓ).T.rel (A.transferMap ℓ ((y ⊞₂ z).step c)) (s.sup fun a => A.transferMap ℓ (y.step a ⊓ z.step (c - a)))
+  ⨅ s : Finset ℝ, (A.pl ℓ).T.rel (A.placeImage ℓ ((y ⊞₂ z).step c)) (s.sup fun a => A.placeImage ℓ (y.step a ⊓ z.step (c - a)))
 
 private theorem map_vector_eq_integral (y z : A.M.F) : A.mapVector ℓ y z = ∫ c, (convolutionDefect ℓ y z c).toReal := rfl
 
@@ -67,7 +67,7 @@ private theorem convolution_defect_reindex {y' z' : A.M.F} {φ ψ : ℝ → ℝ}
     (hy : ∀ a, y'.step a = y.step (φ a)) (hz : ∀ b, z'.step b = z.step (ψ b))
     (h : ∀ c a, ψ (c - a) = θ c - φ a) (c : ℝ) : convolutionDefect ℓ y' z' c = convolutionDefect ℓ y z (θ c) := by
   simp only [convolutionDefect, Filtration2.box_step_reparametrize θ hφ hy hz h, hy, hz, h]
-  exact iInf_finset_sup_of_surjective _ (fun a => A.transferMap ℓ (y.step a ⊓ z.step (θ c - a))) hφ
+  exact iInf_finset_sup_of_surjective _ (fun a => A.placeImage ℓ (y.step a ⊓ z.step (θ c - a))) hφ
 
 private theorem convolution_defect_eq_lifted (hδ : 0 < δ) (hy : GridBounded y δ R) (hz : GridBounded z δ R) (c : ℝ) : convolutionDefect ℓ y z c =
     (liftedConvolution ⌊R / δ⌋₊ (fun j => y.step (j * δ)) (fun j => z.step (j * δ)) ⌈c / δ⌉).indicator2 ℓ := by
@@ -76,7 +76,7 @@ private theorem convolution_defect_eq_lifted (hδ : 0 < δ) (hy : GridBounded y 
   refine le_antisymm (iInf_le_of_le ((Finset.Icc (-(⌊R / δ⌋₊ : ℤ)) ⌊R / δ⌋₊).image fun j : ℤ => j * δ) ?_)
     (le_iInf fun s => (A.pl ℓ).T.rel_anti_right _ (Finset.sup_le fun a _ => ?_))
   · simp only [liftedConvolution_snd, Finset.sup_image, Function.comp_def, hz.step_sub_grid_eq_ceil_sub hδ, le_refl]
-  · refine ((A.transferMap ℓ).mono (hy.inf_step_le_rounded_inf hδ c a)).trans ?_
+  · refine ((A.placeImage ℓ).mono (hy.inf_step_le_rounded_inf hδ c a)).trans ?_
     rw [hz.step_sub_grid_eq_ceil_sub hδ, lift_inf2]
     exact (LatticeConvolution.inf_le_conv (canonicalLift_preserves_bounds (hy.sample_bounds_and_top hδ le_rfl).1) (canonicalLift_preserves_bounds (hz.sample_bounds_and_top hδ le_rfl).1).anti _ _).2 ℓ
 
@@ -90,15 +90,15 @@ private theorem map_vector_eq_lifted_sum (hδ : 0 < δ) (hy : GridBounded y δ R
   refine (congrArg _ ((A.pl ℓ).T.rel_eq_zero_of_le ?_)).trans ENNReal.toReal_zero
   rcases not_and_or.1 (mt Finset.mem_Ioc.2 hi) with h | h
   · refine le_trans ?_ ((LatticeConvolution.inf_le_conv (canonicalLift_preserves_bounds hY) (canonicalLift_preserves_bounds hDataZ).anti i (-⌊R / δ⌋₊)).2 ℓ)
-    exact le_inf ((A.transferMap ℓ).mono (le_top.trans hy'.ge))
-      ((A.transferMap ℓ).mono (le_top.trans (hz'.ge.trans (hDataZ.anti (by omega)))))
+    exact le_inf ((A.placeImage ℓ).mono (le_top.trans hy'.ge))
+      ((A.placeImage ℓ).mono (le_top.trans (hz'.ge.trans (hDataZ.anti (by omega)))))
   · rw [liftedConvolution_fst, LatticeConvolution.conv_eq_bot_of_two_mul_lt hDataZ (not_le.1 h), lift_bot]
     exact bot_le
 
 private theorem lifted_indicator_eq_rel (hδ : 0 < δ) (hy : GridBounded y δ R) (hz : GridBounded z δ R) (i : ℤ) :
     (liftedConvolution ⌊R / δ⌋₊ (fun j => y.step (j * δ)) (fun j => z.step (j * δ)) i).indicator2 ℓ =
-      (A.pl ℓ).T.rel (A.transferMap ℓ ((y ⊞₂ z).step (i * δ))) ((Finset.Icc (-(⌊R / δ⌋₊ : ℤ)) ⌊R / δ⌋₊).sup fun j =>
-        A.transferMap ℓ (y.step (j * δ) ⊓ z.step ((i - j : ℤ) * δ))) := by
+      (A.pl ℓ).T.rel (A.placeImage ℓ ((y ⊞₂ z).step (i * δ))) ((Finset.Icc (-(⌊R / δ⌋₊ : ℤ)) ⌊R / δ⌋₊).sup fun j =>
+        A.placeImage ℓ (y.step (j * δ) ⊓ z.step ((i - j : ℤ) * δ))) := by
   rw [LocalLiftPair.indicator2, liftedConvolution_fst, liftedConvolution_snd, hy.box_step_eq_iSup_int hδ hz, LatticeConvolution.conv]
 
 theorem map_vector_translate (y z : A.M.F) (c c' : ℝ) : A.mapVector ℓ (y.translate2 c) (z.translate2 c') = A.mapVector ℓ y z := by
@@ -119,9 +119,9 @@ theorem map_vector_smul (ξ : ℝ≥0) (y z : A.M.F) : A.mapVector ℓ (ξ • y
 
 theorem map_vector_eq_grid_sum (hδ : 0 < δ) (hy : GridBounded y δ R) (hz : GridBounded z δ R) :
     A.mapVector ℓ y z = δ * ∑ i ∈ Finset.Ioc (-(2 * ⌊R / δ⌋₊ : ℤ)) (2 * ⌊R / δ⌋₊),
-      ((A.pl ℓ).T.rel (A.transferMap ℓ ((y ⊞₂ z).step (i * δ)))
+      ((A.pl ℓ).T.rel (A.placeImage ℓ ((y ⊞₂ z).step (i * δ)))
         ((Finset.Icc (-(⌊R / δ⌋₊ : ℤ)) ⌊R / δ⌋₊).sup fun j =>
-          A.transferMap ℓ (y.step (j * δ) ⊓ z.step ((i - j : ℤ) * δ)))).toReal := by
+          A.placeImage ℓ (y.step (j * δ) ⊓ z.step ((i - j : ℤ) * δ)))).toReal := by
   simp only [map_vector_eq_lifted_sum ℓ hδ hy hz, lifted_indicator_eq_rel ℓ hδ hy hz]
 end ArithmeticModel
 
@@ -143,9 +143,9 @@ private theorem hasSum_weighted_map_vector (hδ : 0 < δ) (compatibility_of_succ
   rw [map_vector_eq_lifted_sum ℓ hδ hy hz, mul_left_comm, Finset.mul_sum _ _ (w ℓ)]
 
 theorem grid_convolution_rel_ne_top (hδ : 0 < δ) (compatibility_of_successive_data : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R)
-    (ℓ : Nat.Primes) (i : ℤ) : (A.pl ℓ).T.rel (A.transferMap ℓ ((y ⊞₂ z).step (i * δ)))
+    (ℓ : Nat.Primes) (i : ℤ) : (A.pl ℓ).T.rel (A.placeImage ℓ ((y ⊞₂ z).step (i * δ)))
       ((Finset.Icc (-(⌊R / δ⌋₊ : ℤ)) ⌊R / δ⌋₊).sup fun j =>
-        A.transferMap ℓ (y.step (j * δ) ⊓ z.step ((i - j : ℤ) * δ))) ≠ ∞ :=
+        A.placeImage ℓ (y.step (j * δ) ⊓ z.step ((i - j : ℤ) * δ))) ≠ ∞ :=
   lifted_indicator_eq_rel ℓ hδ hy hz i ▸ (d.lifted_convolution_is_growth compatibility_of_successive_data hFixedPair i).fin.apply_ne_top ℓ
 theorem summable_log_mul_map_vector (hδ : 0 < δ) (compatibility_of_successive_data : A.isFiniteBasic y) (hFixedPair : A.isFiniteBasic z) (hy : GridBounded y δ R) (hz : GridBounded z δ R) :
     Summable fun ℓ : Nat.Primes => Real.log ℓ * A.mapVector ℓ y z :=

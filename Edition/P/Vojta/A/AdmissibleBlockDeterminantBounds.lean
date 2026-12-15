@@ -49,12 +49,12 @@ theorem det_le_archimedean_factor_mul_pow {n : Type} [Fintype n] [DecidableEq n]
       exact Finset.prod_le_prod₀ (fun i _ => w.nonneg _) (fun i _ => hB _ _)
   rwa [Finset.card_univ, Fintype.card_perm] at this
 
-theorem volume_nonneg {ι κ : Type} [Fintype κ] [DecidableEq κ] (A : ι → κ → F) : 0 ≤ volume2 w A :=
+theorem volume_nonneg {ι κ : Type} [Fintype κ] [DecidableEq κ] (A : ι → κ → F) : 0 ≤ determinantValue w A :=
   Real.iSup_nonneg fun _ => w.nonneg _
 
 theorem volume_mul_det_le_entropy_factorial {ι n : Type} [Fintype n] [DecidableEq n] (A : ι → n → F) (U : Matrix n n F)
-    (h : ∀ α a, w ((Matrix.of A * U) α a) ≤ 1) : volume2 w A * w U.det ≤ archimedeanFactor2 w (Fintype.card n).factorial := by
-  unfold volume2
+    (h : ∀ α a, w ((Matrix.of A * U) α a) ≤ 1) : determinantValue w A * w U.det ≤ archimedeanFactor2 w (Fintype.card n).factorial := by
+  unfold determinantValue
   rw [Real.iSup_mul_of_nonneg (w.nonneg _)]
   refine Real.iSup_le (fun f => ?_) (component_entropy_nonneg w (Nat.cast_nonneg _))
   rw [← map_mul, ← Matrix.det_mul]
@@ -66,10 +66,10 @@ end Construction12
 
 theorem linear_block_det_bound_of_coeff_le (pivot : PivotNormalization) (ι κ μ τ : Type) [Fintype ι] [Fintype κ] [Fintype μ]
     [Fintype τ] [DecidableEq κ] [DecidableEq μ] : ∃ N : ℝ, 0 ≤ N ∧ ∀ (F : Type) [Field F] (w : AbsoluteValue F ℝ)
-      (A : ι → κ ⊕ μ → F) (c : μ → τ → F) (l : τ → ι) (C : ℝ), 0 < volume2 w A → 0 ≤ C → (∀ b t, w (c b t) ≤ C) →
+      (A : ι → κ ⊕ μ → F) (c : μ → τ → F) (l : τ → ι) (C : ℝ), 0 < determinantValue w A → 0 ≤ C → (∀ b t, w (c b t) ≤ C) →
       (∀ b a, ∑ t, c b t * A (l t) (.inl a) = 0) →
-      w (Matrix.of fun b a => ∑ t, c b t * A (l t) (.inr a)).det * volume2 w (fun α => A α ∘ .inl) ≤
-        archimedeanFactor2 w N * C ^ Fintype.card μ * volume2 w A := by
+      w (Matrix.of fun b a => ∑ t, c b t * A (l t) (.inr a)).det * determinantValue w (fun α => A α ∘ .inl) ≤
+        archimedeanFactor2 w N * C ^ Fintype.card μ * determinantValue w A := by
   obtain ⟨N₀, hN₀⟩ := pivot ι κ μ
   refine ⟨(Fintype.card κ).factorial * ((Fintype.card μ).factorial * (Fintype.card τ : ℝ) ^ Fintype.card μ),
     by positivity, fun F _ w A c l C hA hC hc hVanish2 => ?_⟩
@@ -100,7 +100,7 @@ theorem linear_block_det_bound_of_coeff_le (pivot : PivotNormalization) (ι κ �
       archimedeanFactor2 w (Fintype.card μ).factorial * (archimedeanFactor2 w (Fintype.card τ) * C) ^ Fintype.card μ := by
     rw [← map_mul, ← Matrix.det_mul]
     exact det_le_archimedean_factor_mul_pow w _ (mul_nonneg (component_entropy_nonneg w (Nat.cast_nonneg _)) hC) hEntryBound
-  have h2 : volume2 w (fun α => A α ∘ .inl) * w P.det ≤ archimedeanFactor2 w (Fintype.card κ).factorial :=
+  have h2 : determinantValue w (fun α => A α ∘ .inl) * w P.det ≤ archimedeanFactor2 w (Fintype.card κ).factorial :=
     volume_mul_det_le_entropy_factorial w _ P fun α a => by
       simpa [Matrix.mul_apply, Fintype.sum_sum_type] using hU α (.inl a)
   have hV := volume_nonneg w A
@@ -114,10 +114,10 @@ theorem linear_block_det_bound_of_coeff_le (pivot : PivotNormalization) (ι κ �
         archimedeanFactor2 w (Fintype.card κ).factorial := by
     rw [← component_entropy_mul, ← component_entropy_mul, ← component_entropy_pow, mul_pow]; ring
   rw [hconst]
-  calc w Θ.det * volume2 w (fun α => A α ∘ .inl)
-      ≤ w Θ.det * volume2 w (fun α => A α ∘ .inl) * (volume2 w A * (w P.det * w R.det)) :=
+  calc w Θ.det * determinantValue w (fun α => A α ∘ .inl)
+      ≤ w Θ.det * determinantValue w (fun α => A α ∘ .inl) * (determinantValue w A * (w P.det * w R.det)) :=
         le_mul_of_one_le_right (mul_nonneg (w.nonneg _) hV1) hPR
-    _ = (w Θ.det * w R.det) * (volume2 w (fun α => A α ∘ .inl) * w P.det) * volume2 w A := by ring
+    _ = (w Θ.det * w R.det) * (determinantValue w (fun α => A α ∘ .inl) * w P.det) * determinantValue w A := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul h1 h2 (mul_nonneg hV1 (w.nonneg _)) hS1) hV
 
 theorem linear_block_bound_of_pivot (pivot : PivotNormalization) : RowCombinationVolumeBound := by
@@ -180,22 +180,22 @@ theorem bilinear_block_bound_of_pivot (pivot : PivotNormalization) : BilinearCom
     rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, map_mul, map_mul] at this
     calc w G.det * w R.det ^ 2 = w R.det * w G.det * w R.det := by ring
       _ ≤ _ := this
-  have h2 : volume2 w (fun α => A α ∘ .inl) * w P.det ≤ archimedeanFactor2 w (Fintype.card κ).factorial :=
+  have h2 : determinantValue w (fun α => A α ∘ .inl) * w P.det ≤ archimedeanFactor2 w (Fintype.card κ).factorial :=
     volume_mul_det_le_entropy_factorial w _ P fun α a => by
       simpa [hUDef2, Matrix.mul_apply, Fintype.sum_sum_type] using hU α (.inl a)
   have hV := volume_nonneg w A
   have hV1 := volume_nonneg w (fun α => A α ∘ .inl)
-  have hS2 : 0 ≤ volume2 w (fun α => A α ∘ .inl) * w P.det := mul_nonneg hV1 (w.nonneg _)
+  have hS2 : 0 ≤ determinantValue w (fun α => A α ∘ .inl) * w P.det := mul_nonneg hV1 (w.nonneg _)
   have hconst : archimedeanFactor2 w ((Fintype.card κ).factorial ^ 2 * ((Fintype.card μ).factorial *
       (Fintype.card τ : ℝ) ^ Fintype.card μ)) =
       archimedeanFactor2 w (Fintype.card μ).factorial * (archimedeanFactor2 w (Fintype.card τ) * 1) ^ Fintype.card μ *
         archimedeanFactor2 w (Fintype.card κ).factorial ^ 2 := by
     rw [mul_one, ← component_entropy_mul, ← component_entropy_mul, ← component_entropy_pow, ← component_entropy_pow]; ring
   rw [hconst]
-  calc w G.det * volume2 w (fun α => A α ∘ .inl) ^ 2
-      ≤ w G.det * volume2 w (fun α => A α ∘ .inl) ^ 2 * (volume2 w A * (w P.det * w R.det)) ^ 2 :=
+  calc w G.det * determinantValue w (fun α => A α ∘ .inl) ^ 2
+      ≤ w G.det * determinantValue w (fun α => A α ∘ .inl) ^ 2 * (determinantValue w A * (w P.det * w R.det)) ^ 2 :=
         le_mul_of_one_le_right (mul_nonneg (w.nonneg _) (sq_nonneg _)) (one_le_pow₀ hPR)
-    _ = (w G.det * w R.det ^ 2) * (volume2 w (fun α => A α ∘ .inl) * w P.det) ^ 2 * volume2 w A ^ 2 := by ring
+    _ = (w G.det * w R.det ^ 2) * (determinantValue w (fun α => A α ∘ .inl) * w P.det) ^ 2 * determinantValue w A ^ 2 := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul h1 (pow_le_pow_left₀ hS2 h2 2) (sq_nonneg _) hS1)
         (sq_nonneg _)
 
@@ -254,16 +254,16 @@ theorem quotient_volume_bound_of_pivot (pivot : PivotNormalization) : ColumnChan
   have hV1 := volume_nonneg w (fun α => A α ∘ .inl)
   have hV1' := volume_nonneg w (fun α => A' α ∘ .inl)
   have hSBound : 0 ≤ archimedeanFactor2 w (Fintype.card (κ ⊕ μ)).factorial := component_entropy_nonneg w (Nat.cast_nonneg _)
-  have hLocal26 : volume2 w A * w R.det ≤ archimedeanFactor2 w (Fintype.card (κ ⊕ μ)).factorial * volume2 w (fun α => A α ∘ .inl) :=
-    calc volume2 w A * w R.det ≤ volume2 w A * w R.det * (volume2 w (fun α => A α ∘ .inl) * w P.det) :=
+  have hLocal26 : determinantValue w A * w R.det ≤ archimedeanFactor2 w (Fintype.card (κ ⊕ μ)).factorial * determinantValue w (fun α => A α ∘ .inl) :=
+    calc determinantValue w A * w R.det ≤ determinantValue w A * w R.det * (determinantValue w (fun α => A α ∘ .inl) * w P.det) :=
           le_mul_of_one_le_right (mul_nonneg hV (w.nonneg _)) hP
-      _ = volume2 w A * (w P.det * w R.det) * volume2 w (fun α => A α ∘ .inl) := by ring
+      _ = determinantValue w A * (w P.det * w R.det) * determinantValue w (fun α => A α ∘ .inl) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_right hAU hV1
-  calc volume2 w A * volume2 w (fun α => A' α ∘ .inl)
-      = volume2 w A * volume2 w (fun α => A' α ∘ .inl) * (w restrictedSet.det * w R.det) := by rw [hDetAux4, mul_one]
-    _ = (volume2 w A * w R.det) * (w restrictedSet.det * volume2 w (fun α => A' α ∘ .inl)) := by ring
-    _ ≤ (archimedeanFactor2 w (Fintype.card (κ ⊕ μ)).factorial * volume2 w (fun α => A α ∘ .inl)) *
-          (archimedeanFactor2 w N₁ * archimedeanFactor2 w (max N₀ 0) ^ Fintype.card μ * volume2 w A') :=
+  calc determinantValue w A * determinantValue w (fun α => A' α ∘ .inl)
+      = determinantValue w A * determinantValue w (fun α => A' α ∘ .inl) * (w restrictedSet.det * w R.det) := by rw [hDetAux4, mul_one]
+    _ = (determinantValue w A * w R.det) * (w restrictedSet.det * determinantValue w (fun α => A' α ∘ .inl)) := by ring
+    _ ≤ (archimedeanFactor2 w (Fintype.card (κ ⊕ μ)).factorial * determinantValue w (fun α => A α ∘ .inl)) *
+          (archimedeanFactor2 w N₁ * archimedeanFactor2 w (max N₀ 0) ^ Fintype.card μ * determinantValue w A') :=
         mul_le_mul hLocal26 hf (mul_nonneg (w.nonneg _) hV1') (mul_nonneg hSBound hV1)
     _ = _ := by rw [← component_entropy_mul, ← component_entropy_mul, ← component_entropy_pow]; ring
 

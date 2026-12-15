@@ -15,8 +15,8 @@ open NumberField
 
 variable {K : Type} [Field K] [NumberField K]
 
-theorem one_le_relative_log_height_of_apply_eq_one {n : ℕ} (x : Fin n → K) (i₀ : Fin n) (h1 : x i₀ = 1) : 1 ≤ relativeLogHeight2 x := by
-  unfold relativeLogHeight2
+theorem one_le_relative_log_height_of_apply_eq_one {n : ℕ} (x : Fin n → K) (i₀ : Fin n) (h1 : x i₀ = 1) : 1 ≤ relativeMultiplicativeHeight x := by
+  unfold relativeMultiplicativeHeight
   have hI : ∀ w : InfinitePlace K, 1 ≤ infiniteNorm2 w x := fun w => by
     unfold infiniteNorm2
     exact le_ciSup_of_le (Finite.bddAbove_range fun i => w (x i)) i₀ (by rw [h1, map_one])
@@ -27,7 +27,7 @@ theorem one_le_relative_log_height_of_apply_eq_one {n : ℕ} (x : Fin n → K) (
     (Finset.one_le_prod₀ fun w _ => one_le_pow₀ (hI w)) (one_le_finprod hF)
 
 theorem form_height_nonneg {n : ℕ} (α : Fin n → K) : 0 ≤ formHeight2 α := by
-  unfold formHeight2 affineHeight2
+  unfold formHeight2 absoluteLogProjectiveHeight
   exact div_nonneg (Real.log_nonneg (one_le_relative_log_height_of_apply_eq_one _ 0 (by simp))) (Nat.cast_nonneg _)
 
 theorem log_abs_discr_nonneg30 : 0 ≤ Real.log |(discr K : ℝ)| := by

@@ -40,7 +40,7 @@ variable {K : Type} [Field K] {W : EquivariantModel K} {Γ : Type} [Fintype Γ] 
 omit [AddCommGroup Γ] in
 theorem NondegenerateSequence.tendsto_barycenter_stabilizerProj {E : ℕ → SampleDomain → Γ} (hE : NondegenerateSequence E) {z : (SampleDomain → Γ) → (SampleDomain → Γ) → W.M.F}
     (hz : ∀ (g : RenamingGroup) L L', Uniform2 (PrimeCoordinates.pair2 L L') → g • z L L' = z (rename2 g L) (rename2 g L')) :
-    Tendsto (transferMap fun i => z (E 0) (E (i + 1))) atTop (𝓝 (stabilizerProj (E 0) (z (E 0) (E 1)))) := by
+    Tendsto (prefixBarycenter fun i => z (E 0) (E (i + 1))) atTop (𝓝 (stabilizerProj (E 0) (z (E 0) (E 1)))) := by
   obtain ⟨g, hg⟩ := hE.exists_independent_copies
   have hPairZeroOne := hE.pair2 (a := 0) (b := 1) (by simp)
   have fix : Invariant2 (PrimeCoordinates.pair2 (E 0) (E (0 + 1))) (z (E 0) (E 1)) := fun g e => by
@@ -55,7 +55,7 @@ theorem shiftedPair_equivariant {y : (SampleDomain → Γ) → W.M.F} (hy : Eqv 
   rw [shiftedPair, smul_box2, smul_comm, hy g _ (nondegenerate_snd_of_pair h), smul_partitionElement g (nondegenerate_snd_of_pair (nondegenerate_pair_add_left h)).1]
   rfl
 theorem NondegenerateSequence.tendsto_barycenter_shiftedPair {E : ℕ → SampleDomain → Γ} (hE : NondegenerateSequence E) {y : (SampleDomain → Γ) → W.M.F} (hy : Eqv y) (c : ℝ≥0) :
-    Tendsto (transferMap fun i => shiftedPair c y (E 0) (E (i + 1))) atTop (𝓝 (meet2 W c y (E 0))) := by
+    Tendsto (prefixBarycenter fun i => shiftedPair c y (E 0) (E (i + 1))) atTop (𝓝 (meet2 W c y (E 0))) := by
   rw [projected_shift_eq_of_pair hy c (hE.pair2 (a := 0) (b := 1) (by simp))]
   exact hE.tendsto_barycenter_stabilizerProj (shiftedPair_equivariant hy c)
 end Auxiliary22

@@ -36,7 +36,7 @@ private theorem finprod_pos_of_forall_pos {f : FinitePlace K → ℝ} (h : ∀ v
   · rw [finprod_of_infinite_mulSupport hf]
     exact one_pos
 
-private theorem relative_log_height_pos {y : Fin n → K} (hy : y ≠ 0) : 0 < relativeLogHeight2 y :=
+private theorem relative_log_height_pos {y : Fin n → K} (hy : y ≠ 0) : 0 < relativeMultiplicativeHeight y :=
   mul_pos (Finset.prod_pos fun w _ => pow_pos (infinite_norm_pos_of_ne_zero w hy) _)
     (finprod_pos_of_forall_pos fun v => finite_norm_pos_of_ne_zero v hy)
 
@@ -123,28 +123,28 @@ theorem zero_sum_tail_height_bounds : zeroSumTailHeightBounds := by
           rw [Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq]
   have hTailFiniteProdPos : 0 < ∏ᶠ v : FinitePlace K, finiteNorm2 v (fun j : Fin n => x j.succ) :=
     finprod_pos_of_forall_pos fun v => finite_norm_pos_of_ne_zero v hy0
-  have hR : relativeLogHeight2 x = (∏ w : InfinitePlace K, infiniteNorm2 w x ^ w.mult) *
+  have hR : relativeMultiplicativeHeight x = (∏ w : InfinitePlace K, infiniteNorm2 w x ^ w.mult) *
       ∏ᶠ v : FinitePlace K, finiteNorm2 v (fun j : Fin n => x j.succ) := by
-    unfold relativeLogHeight2
+    unfold relativeMultiplicativeHeight
     rw [finprod_congr hF]
-  have hTailHeightEq : relativeLogHeight2 (fun j : Fin n => x j.succ) =
+  have hTailHeightEq : relativeMultiplicativeHeight (fun j : Fin n => x j.succ) =
       (∏ w : InfinitePlace K, infiniteNorm2 w (fun j : Fin n => x j.succ) ^ w.mult) *
         ∏ᶠ v : FinitePlace K, finiteNorm2 v (fun j : Fin n => x j.succ) := rfl
   have hTailHeightAux := relative_log_height_pos hy0
-  have hTailHeightLe : relativeLogHeight2 (fun j : Fin n => x j.succ) ≤ relativeLogHeight2 x := by
+  have hTailHeightLe : relativeMultiplicativeHeight (fun j : Fin n => x j.succ) ≤ relativeMultiplicativeHeight x := by
     rw [hR, hTailHeightEq]
     exact mul_le_mul_of_nonneg_right hP1 hTailFiniteProdPos.le
-  have hHeightLeScaledTail : relativeLogHeight2 x ≤ (n : ℝ) ^ Module.finrank ℚ K * relativeLogHeight2 (fun j : Fin n => x j.succ) := by
+  have hHeightLeScaledTail : relativeMultiplicativeHeight x ≤ (n : ℝ) ^ Module.finrank ℚ K * relativeMultiplicativeHeight (fun j : Fin n => x j.succ) := by
     rw [hR, hTailHeightEq, ← mul_assoc]
     exact mul_le_mul_of_nonneg_right hP2 hTailFiniteProdPos.le
   constructor
-  · unfold affineHeight2
+  · unfold absoluteLogProjectiveHeight
     exact div_le_div_of_nonneg_right (Real.log_le_log hTailHeightAux hTailHeightLe) hd.le
-  · unfold affineHeight2
-    have hLogHeightBound : Real.log (relativeLogHeight2 x) ≤
-        (Module.finrank ℚ K : ℝ) * Real.log n + Real.log (relativeLogHeight2 (fun j : Fin n => x j.succ)) := by
-      calc Real.log (relativeLogHeight2 x)
-          ≤ Real.log ((n : ℝ) ^ Module.finrank ℚ K * relativeLogHeight2 (fun j : Fin n => x j.succ)) :=
+  · unfold absoluteLogProjectiveHeight
+    have hLogHeightBound : Real.log (relativeMultiplicativeHeight x) ≤
+        (Module.finrank ℚ K : ℝ) * Real.log n + Real.log (relativeMultiplicativeHeight (fun j : Fin n => x j.succ)) := by
+      calc Real.log (relativeMultiplicativeHeight x)
+          ≤ Real.log ((n : ℝ) ^ Module.finrank ℚ K * relativeMultiplicativeHeight (fun j : Fin n => x j.succ)) :=
             Real.log_le_log (hTailHeightAux.trans_le hTailHeightLe) hHeightLeScaledTail
         _ = _ := by rw [Real.log_mul (pow_pos hn' _).ne' hTailHeightAux.ne', Real.log_pow]
     rw [div_le_iff₀ hd, add_mul, div_mul_cancel₀ _ hd.ne']

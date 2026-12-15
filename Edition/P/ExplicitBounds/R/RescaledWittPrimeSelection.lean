@@ -26,7 +26,7 @@ def WittVanishingPrimeSelection (ι κ φ : Type) [Fintype ι] [Fintype κ] [Fin
     ∃ (p : ℕ) (_ : Fact p.Prime), ¬ (p : ℤ) ∣ M ∧ k < p ∧
       ∀ F ∈ ArithmeticCore.null p (PrimeCoordinates.PrimeFieldClosure p) n k
           (fun i => aeval (wittVariables p (fun _ : ι => n) (PrimeCoordinates.PrimeFieldClosure p)) (ρ i)) τ γ
-          (fun j f => transferMap p _ _ (MvPolynomial.map (Int.castRingHom _) (u j f)) ^ g j f) s,
+          (fun j f => wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (u j f)) ^ g j f) s,
         ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n) (integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) z) F = 0
 
 theorem null_mono_of_rescale2 (p : ℕ) [Fact p.Prime] (K : Type) [Field K] {ι κ φ : Type} (n : ℕ)

@@ -97,7 +97,7 @@ private theorem trace_eq_aeval_of_nonnegative_orders {t : F} (ht : isSeparatingP
   change algebraMap k⟮t⟯ F _ = _
   rw [← hq, ← IsScalarTower.algebraMap_apply, e]
 
-theorem exists_trace_polynomial_degree_le (m : ℕ) (f : F) (hf : f ∈ combinedStageValue ((m : ℤ) • (coordWeight k x)⁻)) :
+theorem exists_trace_polynomial_degree_le (m : ℕ) (f : F) (hf : f ∈ combinedStageValue ((m : ℤ) • (principalDivisorOfFunction k x)⁻)) :
     ∃ q : Polynomial k, q.natDegree ≤ m ∧
       Algebra.trace k⟮x⟯ F f = Polynomial.aeval (IntermediateField.AdjoinSimple.gen k x) q := by
   rcases eq_or_ne f 0 with rfl | hfNeZero3
@@ -105,7 +105,7 @@ theorem exists_trace_polynomial_degree_le (m : ℕ) (f : F) (hf : f ∈ combined
   have x0 : x ≠ 0 := fun h => hx.1 (h ▸ isAlgebraic_zero)
   have hValLower : ∀ P : Place2 k F, -((m : ℤ) * max (-P.ord2 x) 0) ≤ P.ord2 f := fun P => by
     have := (mem_riemann_roch_iff_neg_le_order hfNeZero3).1 hf P
-    rwa [Finsupp.smul_apply, smul_eq_mul, show (coordWeight k x)⁻ P = (coordWeight k x P)⁻ from rfl, negPart_def,
+    rwa [Finsupp.smul_apply, smul_eq_mul, show (principalDivisorOfFunction k x)⁻ P = (principalDivisorOfFunction k x P)⁻ from rfl, negPart_def,
       principal_divisor_apply] at this
   have hxi : ∀ P : Place2 k F, P.ord2 x⁻¹ = -P.ord2 x := fun P => by
     simpa using P.order_zpow2 x (-1)

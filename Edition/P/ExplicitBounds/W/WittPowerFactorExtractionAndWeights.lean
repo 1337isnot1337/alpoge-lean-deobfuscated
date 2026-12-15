@@ -279,9 +279,9 @@ theorem polynomial_split_of_witt_expansion : FactorizationFromPowerIdentity := b
         ← Finset.prod_mul_distrib]
     congr 2
     refine Finset.prod_congr rfl fun k _ => ?_
-    rw [show transferMap p (fun _ : ι => m + 1) K (X (u k)) =
+    rw [show wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (X (u k)) =
         (wittVariables p (fun _ : ι => m + 1) K (u k)).coeff 0 ^ p ^ m from by
-      rw [transferMap, aeval_X, Nat.add_sub_cancel], ← pow_mul, ← pow_add]
+      rw [wittFrobeniusSubstitution, aeval_X, Nat.add_sub_cancel], ← pow_mul, ← pow_add]
     congr 1
     have hle := Nat.mul_le_mul_left (r - m) (support_coordinate_weight_lower_bound p k (hWeightAux k) ha)
     rw [mul_tsub, show p ^ m * ((r - m) * c) = (r - m) * (p ^ m * c) by ring, Nat.add_sub_of_le hle]

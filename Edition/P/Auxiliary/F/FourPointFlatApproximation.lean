@@ -19,7 +19,7 @@ namespace AuxiliaryTheory
 theorem FourPointViolation.importedPlaneHeightTheorem {O : GrowthClass} (h : FourPointViolation O) : RealizableByFlat O := by
   obtain ⟨F, hF, hlt⟩ := h
   obtain ⟨Q, G, i, rfl, hG⟩ := F.exists_geodesic_embedding_of hF
-  refine planeCurveHeightBound.realizable_by_flat_of_not_full_slope (fun hno => hlt.not_ge ?_) hG
+  refine FourPointGeometry.realizable_by_flat_of_not_full_slope (fun hno => hlt.not_ge ?_) hG
   simpa only [TensorValuation.comap_d, G.d_comm (i 2) (i 3)] using hno.four_point_inequality (i 0) (i 1) (i 2) (i 3)
 
 noncomputable def referencePoint (l : Fin 2 × Bool) : EuclideanPlane :=
@@ -53,7 +53,7 @@ private theorem referencePoint_translate_triangle (i : Fin 3) : referencePoint (
 
 private theorem norm_referencePoint_le_eleven (l : Fin 2 × Bool) : ‖referencePoint l‖ ≤ 11 := by
   refine (norm_add_le ..).trans ?_
-  have h := planeCurveHeightBound.plane_dist_le_sum_abs_sub 0 (-3) 0 0
+  have h := FourPointGeometry.plane_dist_le_sum_abs_sub 0 (-3) 0 0
   rw [show (!₂[0, 0] : EuclideanPlane) = 0 by ext i; fin_cases i <;> simp, dist_zero_right] at h
   rw [PiLp.norm_single]
   split_ifs <;> norm_num at h ⊢ <;> linarith
@@ -73,13 +73,13 @@ private theorem exists_flat_of_opposite_dist_bound {Λ Q : Type} (pos : Λ → E
     have h0 := congrArg Prod.fst (hinj (congrArg Prod.snd h))
     exact one_ne_zero (α := Fin 2) (h1.trans h0.symm)
   rw [Fin.sum_univ_two, G.d_comm] at hs
-  obtain ⟨r, hr, θ, hθ, hab, hq, hTriangleDerivative, hTriangleEstimate⟩ := planeCurveHeightBound.exists_approx_right_triangle G _ _ _ _ hδ hδ1 (hDistSqLe true false) (hDistSqLe true true)
+  obtain ⟨r, hr, θ, hθ, hab, hq, hTriangleDerivative, hTriangleEstimate⟩ := FourPointGeometry.exists_approx_right_triangle G _ _ _ _ hδ hδ1 (hDistSqLe true false) (hDistSqLe true true)
     (hDistSqLe false false) (hDistSqLe false true) hs
   obtain ⟨F', hOneLeF, hNormSq, hFlatBound⟩ := G.exists_flat_of_geodesic_deriv _ _ _ r θ hr hθ hab hq hTriangleDerivative _ _ _ !₂[0, 3] rfl rfl rfl (by simp)
   refine ⟨F', hNormSq, hOneLeF, fun x N hN hx => ?_⟩
-  choose l hl hOneLe23 hLogHeight2 using fun v => planeCurveHeightBound.exists_triangle_weights_of_norm_le_one _ (hx v)
+  choose l hl hOneLe23 hLogHeight2 using fun v => FourPointGeometry.exists_triangle_weights_of_norm_le_one _ (hx v)
   have h1 := hFlatBound { x with y := ι ∘ x.y } N ε l hN hε (fun v => ⟨hl v, hOneLe23 v⟩) fun v => by
-    refine (planeCurveHeightBound.weighted_sq_dist_difference_le (R := 12) (hl v) (hOneLe23 v) hTriangleEstimate (fun _ => G.d_nonneg ..) (fun i => ?_) fun i => ?_).trans
+    refine (FourPointGeometry.weighted_sq_dist_difference_le (R := 12) (hl v) (hOneLe23 v) hTriangleEstimate (fun _ => G.d_nonneg ..) (fun i => ?_) fun i => ?_).trans
       (by linarith)
     · rw [hLogHeight2, ← referencePoint_translate_triangle, dist_add_right, ← he]
       refine le_of_eq_of_le ?_ (hd _ _ fun j b h => ?_)
@@ -91,7 +91,7 @@ private theorem exists_flat_of_opposite_dist_bound {Λ Q : Type} (pos : Λ → E
   refine le_trans (F'.val_le_of_close (x := { x with y := _ }) hN (pos ∘ x.y) (by linarith) fun v => ?_)
     (add_le_add h1 le_rfl)
   rw [F'.distEq, ← dist_add_right _ _ !₂[0, 3], sub_add_cancel, Function.comp_apply, ← hLogHeight2]
-  exact planeCurveHeightBound.dist_weighted_sums_le (hl v) (hOneLe23 v) hTriangleEstimate
+  exact FourPointGeometry.dist_weighted_sums_le (hl v) (hOneLe23 v) hTriangleEstimate
 
 theorem exists_gap_for_flat_approximation (κ : ℝ) (hκ : 0 < κ) : ∃ γ > 0, ∀ (Λ : Type) (pos : Λ → EuclideanPlane) (e : Fin 2 × Bool → Λ),
     (∀ l, pos (e l) = referencePoint l) → ∀ (O : GrowthClass) (G : TensorValuation Λ), G.AsympMonotone O →

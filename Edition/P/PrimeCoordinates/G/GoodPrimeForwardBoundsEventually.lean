@@ -39,11 +39,11 @@ theorem _root_.ArithmeticCore.Scales.eventually_primePower_withinBounds (n C₀ 
   have hJPos : 0 < s.J := by linarith
   have hLamPos : 0 < s.lam := by linarith
   have hp0 : (0 : ℝ) < (p.1 : ℕ) := by exact_mod_cast p.1.2.pos
-  have hLogP5 : Real.log (p.1 : ℕ) ≤ (C₀ + 1) * (ArithmeticCore.Scales.encoding_of_combined_input s) :=
+  have hLogPLe : Real.log (p.1 : ℕ) ≤ (C₀ + 1) * (ArithmeticCore.Scales.encoding_of_combined_input s) :=
     calc Real.log (p.1 : ℕ) ≤ Real.log (s.J ^ (C₀ + 1)) :=
           Real.log_le_log hp0 (p.2.2.trans (by rw [pow_succ']; gcongr))
       _ ≤ (C₀ + 1) * (ArithmeticCore.Scales.encoding_of_combined_input s) := by rw [Real.log_pow]; push_cast; exact mul_le_mul_of_nonneg_left hScaleCondition2 (by positivity)
-  have partitionEntropy : Real.log (Fintype.card (ZMod ((p.1 : ℕ) ^ n))) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 := by
+  have hLogCardZModLeSq : Real.log (Fintype.card (ZMod ((p.1 : ℕ) ^ n))) ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 := by
     rw [ZMod.card, Nat.cast_pow, Real.log_pow]
     calc n * Real.log (p.1 : ℕ) ≤ n * ((C₀ + 1) * (ArithmeticCore.Scales.encoding_of_combined_input s)) := by gcongr
       _ ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 := by nlinarith
@@ -51,11 +51,11 @@ theorem _root_.ArithmeticCore.Scales.eventually_primePower_withinBounds (n C₀ 
   have share : 2 * s.J⁻¹ ^ 4 ≤ s.J⁻¹ ^ 3 := by
     rw [pow_succ, mul_left_comm]
     exact mul_le_of_le_one_right (by positivity) (by linarith)
-  refine ⟨hLamPos.le, by unfold ArithmeticCore.Scales.etaOfScale; positivity, ?_, ⟨?_, ?_⟩, Real.sqrt_le_iff.2 ⟨by linarith, partitionEntropy⟩⟩
+  refine ⟨hLamPos.le, by unfold ArithmeticCore.Scales.etaOfScale; positivity, ?_, ⟨?_, ?_⟩, Real.sqrt_le_iff.2 ⟨by linarith, hLogCardZModLeSq⟩⟩
   · exact pow_le_one₀ (inv_nonneg.2 (by linarith))
       (inv_le_one_of_one_le₀ (by linarith))
   · exact share.trans ((pow_le_of_le_one (by positivity) (by linarith) (by norm_num)).trans inv)
-  · have := conditionalEntropy_le_error_bound _ _ (by positivity) share (partitionEntropy.trans (by linarith))
+  · have := conditionalEntropy_le_error_bound _ _ (by positivity) share (hLogCardZModLeSq.trans (by linarith))
     rw [Sc.invLambdaPow, pow_one, pow_one, ← le_div_iff₀' hLamPos] at this
     calc _ ≤ 4 * (s.lam⁻¹ / s.lam) := by gcongr
       _ ≤ (20 * s.lam)⁻¹ := by field_simp; linarith

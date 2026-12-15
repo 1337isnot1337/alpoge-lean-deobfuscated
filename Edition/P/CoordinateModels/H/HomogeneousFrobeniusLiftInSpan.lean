@@ -16,7 +16,7 @@ open MvPolynomial
 
 theorem exists_homogeneous_frobenius_lift_mem : ∃ s₀ : ℕ, ∀ l : ℕ, ∃ m κ : ℕ, ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [Infinite K]
     [CharP K p] (r : ℕ), r < p → κ < p → ∃ (h : MvPolynomial (Fin 2) K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ δ ≤ κ ∧
-      transferMap p _ K h ∈ auxiliaryProductSpace p K m r l (8 * (m + 1) ^ 2 : ℕ) s₀ δ := by
+      wittFrobeniusSubstitution p _ K h ∈ auxiliaryProductSpace p K m r l (8 * (m + 1) ^ 2 : ℕ) s₀ δ := by
   obtain ⟨s₀, hs⟩ := exists_nonzero_auxiliary_poly
   refine ⟨s₀ + 1, fun l => ?_⟩
   obtain ⟨m, hm⟩ := hs l

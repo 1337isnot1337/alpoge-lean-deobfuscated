@@ -23,8 +23,8 @@ section Weights
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] {d r m : ℕ} (ω : ArithmeticCore.HeightElimination.AuxVar2 r × Fin d → ℝ)
 
 private theorem frobenius_X_mem_weightAtMost (x : ArithmeticCore.HeightElimination.AuxVar2 r × Fin d) :
-    transferMap p (uniformDepthProd d r m) K (X x) ∈ weightAtMost p (uniformDepthProd d r m) K ω (ω x) := by
-  rw [transferMap, aeval_X, AdditionPullback.wittVariables_coeff (dep := uniformDepthProd d r m) (l := x)
+    wittFrobeniusSubstitution p (uniformDepthProd d r m) K (X x) ∈ weightAtMost p (uniformDepthProd d r m) K ω (ω x) := by
+  rw [wittFrobeniusSubstitution, aeval_X, AdditionPullback.wittVariables_coeff (dep := uniformDepthProd d r m) (l := x)
     (Nat.succ_pos m), X_pow_eq_monomial, weightAtMost, monomial_mem_restrictSupport]
   left
   have hp : (p : ℝ) ≠ 0 := mod_cast (Fact.out : p.Prime).ne_zero
@@ -38,7 +38,7 @@ private theorem frobenius_X_mem_weightAtMost (x : ArithmeticCore.HeightEliminati
 private theorem frobenius_substForm_mem {M : ℝ} {h : MvPolynomial (Fin 2) K} {δ : ℕ}
     (hh : h.IsHomogeneous δ) (i : Fin d) (ha : ω (ArithmeticCore.HeightElimination.AuxVar2.a, i) ≤ M) (hc : ω
         (ArithmeticCore.HeightElimination.AuxVar2.c, i) ≤ M) :
-    transferMap p (uniformDepthProd d r m) K (substFormCopy K d r h i) ∈
+    wittFrobeniusSubstitution p (uniformDepthProd d r m) K (substFormCopy K d r h i) ∈
       weightAtMost p (uniformDepthProd d r m) K ω (δ * M) := by
   have hX (x) (hx : ω x ≤ M) := mem_weight_at_most_of_le (frobenius_X_mem_weightAtMost (p := p) (K := K) (m := m) ω x) hx
   rw [substFormCopy, ← AlgHom.comp_apply]
@@ -48,7 +48,7 @@ private theorem frobenius_substForm_mem {M : ℝ} {h : MvPolynomial (Fin 2) K} {
   · simpa using Submodule.sub_mem _ (hX _ hc) (hX _ ha)
 
 private theorem frobenius_monomialFactor_mem (κ δ : ℕ) (i : Fin d) :
-    transferMap p (uniformDepthProd d r m) K (monomialFactor K d r κ δ i) ∈
+    wittFrobeniusSubstitution p (uniformDepthProd d r m) K (monomialFactor K d r κ δ i) ∈
       weightAtMost p (uniformDepthProd d r m) K ω (δ * ω (ArithmeticCore.HeightElimination.AuxVar2.c, i) + renamingExponent d κ i *
         (ω (ArithmeticCore.HeightElimination.AuxVar2.m, i) + ∑ i' ∈ Finset.univ.erase i, ω (ArithmeticCore.HeightElimination.AuxVar2.c, i'))) :=
             by
@@ -64,7 +64,7 @@ private theorem frobenius_interpolatedProduct_mem {M E : ℝ} {h : MvPolynomial 
     (hc : ∀ i, ω (ArithmeticCore.HeightElimination.AuxVar2.c, i) ≤ M)
     (hE : ∀ i, ω (ArithmeticCore.HeightElimination.AuxVar2.m, i) + ∑ i' ∈ Finset.univ.erase i, ω (ArithmeticCore.HeightElimination.AuxVar2.c,
         i') ≤ E) :
-    transferMap p (uniformDepthProd d r m) K (interpolatedProduct K d r h κ δ j) ∈
+    wittFrobeniusSubstitution p (uniformDepthProd d r m) K (interpolatedProduct K d r h κ δ j) ∈
       weightAtMost p (uniformDepthProd d r m) K ω
         (d * δ * M + E * ∑ k ∈ Finset.range j, (ArithmeticCore.HeightElimination.degreeStepFactor d κ (k + 1) : ℝ)) := by
   rw [interpolatedProduct, map_mul, map_prod, map_prod]
@@ -103,9 +103,9 @@ private theorem prod_erase_pow_eq {ι M : Type*} [Fintype ι] [DecidableEq ι] [
 theorem interpolatedProduct_weight_bounds (s l m κ d r : ℕ) (hd : 1 ≤ d) (hr : 2 ≤ r) (p : ℕ) [Fact p.Prime]
     (h : MvPolynomial (Fin 2) (PrimeFieldClosure p)) (δ : ℕ) (hh : h.IsHomogeneous δ) (hδ : δ ≤ κ)
     (τ : ArithmeticCore.HeightElimination.AuxVar2 r → ℝ) (hτ : ∀ x, 0 ≤ τ x) (j : ℕ) (hj1 : 1 ≤ j) (hJLe7 : j ≤ d) :
-    transferMap p (uniformDepthProd d r m) _ (interpolatedProduct (PrimeFieldClosure p) d r h κ δ j) ∈
+    wittFrobeniusSubstitution p (uniformDepthProd d r m) _ (interpolatedProduct (PrimeFieldClosure p) d r h κ δ j) ∈
             weightAtMost p (uniformDepthProd d r m) _ 1 (ArithmeticCore.HeightElimination.requiredDegree d r s l m κ : ℝ) ∧
-      transferMap p (uniformDepthProd d r m) _ (interpolatedProduct (PrimeFieldClosure p) d r h κ δ j) ∈
+      wittFrobeniusSubstitution p (uniformDepthProd d r m) _ (interpolatedProduct (PrimeFieldClosure p) d r h κ δ j) ∈
         weightAtMost p (uniformDepthProd d r m) _ (fun x => τ x.1) (ArithmeticCore.HeightElimination.indicatorWeight d r s l m κ τ j) := by
   obtain ⟨j, rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
   have hSumConst (c : ℝ) (i : Fin d) : ∑ _i' ∈ Finset.univ.erase i, c = ((d : ℝ) - 1) * c := by

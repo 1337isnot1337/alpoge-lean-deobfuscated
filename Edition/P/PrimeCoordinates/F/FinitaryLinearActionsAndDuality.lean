@@ -155,7 +155,7 @@ theorem finitaryGL.eventually_fix_coordForm (g : finitaryGL p) : ∀ᶠ n in atT
   · rw [coordForm_apply, hn i (Finset.mem_range.2 hi), coordForm_e, ite_eq_right (by omega)]
   · rw [hN i hi]
 
-private theorem finitaryGL.exists_linear_equiv_swap_dual_families {n : ℕ} (v w : Fin n → CoordSpace p) (φ ψ : Fin n → CoordDual p)
+private theorem finitaryGL.exists_finitary_swap_of_dual_families {n : ℕ} (v w : Fin n → CoordSpace p) (φ ψ : Fin n → CoordDual p)
     (hφ : ∀ i, IsAdmissibleForm p (φ i)) (hψ : ∀ i, IsAdmissibleForm p (ψ i))
     (hPhiDual : ∀ i j, φ i (v j) = if i = j then 1 else 0) (hPsiDual : ∀ i j, ψ i (w j) = if i = j then 1 else 0)
     (hφw : ∀ i j, φ i (w j) = 0) (hPsiV : ∀ i j, ψ i (v j) = 0) :
@@ -173,11 +173,11 @@ theorem finitaryGL.exists_partition_chain_coordinates {n : ℕ} (v : Fin n → C
   have hnN : n ≤ N := (hN N le_rfl).2
   have hKronecker : ∀ i j : Fin n, coordForm2 p (N + i) (e p (N + j)) = if i = j then 1 else 0 := fun i j => by
     simp [Fin.ext_iff]
-  obtain ⟨g₁, hg₁⟩ := finitaryGL.exists_linear_equiv_swap_dual_families (fun i : Fin n => e p i) (fun i => e p (N + i))
+  obtain ⟨g₁, hg₁⟩ := finitaryGL.exists_finitary_swap_of_dual_families (fun i : Fin n => e p i) (fun i => e p (N + i))
     (fun i => coordForm2 p i) (fun i => coordForm2 p (N + i)) (fun i => admissible_coordForm _) (fun i => admissible_coordForm _)
     (fun i j => by simp [Fin.ext_iff]) hKronecker
     (fun i j => by rw [coordForm_e, ite_eq_right (by omega)]) (fun i j => by rw [coordForm_e, ite_eq_right (by omega)])
-  obtain ⟨g₂, hg₂⟩ := finitaryGL.exists_linear_equiv_swap_dual_families (fun i : Fin n => e p (N + i)) v (fun i => coordForm2 p (N + i)) φ
+  obtain ⟨g₂, hg₂⟩ := finitaryGL.exists_finitary_swap_of_dual_families (fun i : Fin n => e p (N + i)) v (fun i => coordForm2 p (N + i)) φ
     (fun i => admissible_coordForm _) hφ hKronecker h (fun i j => (hN _ (Nat.le_add_right N i)).1.2 j)
     (fun i j => (hN _ (Nat.le_add_right N j)).1.1 i)
   refine ⟨g₂ * g₁, fun i => ⟨?_, ?_⟩⟩

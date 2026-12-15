@@ -11,7 +11,7 @@ noncomputable section
 namespace ArithmeticCore.PlaneModel2
 open NumberField Polynomial IntermediateField Module D
 
-private lemma leading_mul_max_root_le_coeff_sum {F : Type*} [Field F] (v : AbsoluteValue F ℝ)
+private lemma leading_coeff_mul_max_root_le_two_mul_sup {F : Type*} [Field F] (v : AbsoluteValue F ℝ)
     {p : F[X]} (hp : p ≠ 0) {y : F} (h : p.eval y = 0) :
     v p.leadingCoeff * max (v y) 1 ≤ 2 * ⨆ k : Fin (p.natDegree + 1), v (p.coeff k) := by
   set n := p.natDegree
@@ -50,7 +50,7 @@ private lemma leading_mul_max_root_le_coeff_sum {F : Type*} [Field F] (v : Absol
     have h3 : v p.leadingCoeff * (r - 1) < M := lt_of_mul_lt_mul_right h2 hrn.le
     nlinarith
 
-private lemma nonarch_leading_mul_root_le_sup {F : Type*} [Field F]
+private lemma leading_coeff_mul_max_root_le_sup_nonarch {F : Type*} [Field F]
     {v : AbsoluteValue F ℝ} (hWitness : IsNonarchimedean v) {p : F[X]} (hp : p ≠ 0) {y : F}
     (h : p.eval y = 0) :
     v p.leadingCoeff * max (v y) 1 ≤ ⨆ k : Fin (p.natDegree + 1), v (p.coeff k) := by
@@ -90,7 +90,7 @@ private lemma nonarch_leading_mul_root_le_sup {F : Type*} [Field F]
     have : v p.leadingCoeff * r * r ^ m ≤ M * r ^ m := by rw [mul_assoc]; exact h1
     exact le_of_mul_le_mul_right this hrm
 
-private lemma sup_abs_smul_pair {F : Type*} [Field F] (v : AbsoluteValue F ℝ) (c y : F) :
+private lemma iSup_abs_smul_pair_eq_mul_max {F : Type*} [Field F] (v : AbsoluteValue F ℝ) (c y : F) :
     ⨆ i, v ((c • ![y, 1]) i) = v c * max (v y) 1 := by
   simp only [Pi.smul_apply, smul_eq_mul, map_mul]
   rw [← Real.mul_iSup_of_nonneg (v.nonneg c)]
@@ -100,7 +100,7 @@ private lemma sup_abs_smul_pair {F : Type*} [Field F] (v : AbsoluteValue F ℝ) 
   · exact max_le (Finite.le_ciSup_of_le 0 (by simp)) (Finite.le_ciSup_of_le 1 (by simp))
 
 open Height AdmissibleAbsValues in
-private lemma mulHeight_root_le_coeff_height {F : Type*} [Field F] [AdmissibleAbsValues F]
+private lemma mul_height_root_le_mul_height_coeff {F : Type*} [Field F] [AdmissibleAbsValues F]
     {p : F[X]} (hp : p ≠ 0) {y : F} (h : p.eval y = 0) :
     mulHeight₁ y ≤ 2 ^ totalWeight F * mulHeight (fun k : Fin (p.natDegree + 1) => p.coeff k) := by
   have hl : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp
@@ -110,7 +110,7 @@ private lemma mulHeight_root_le_coeff_height {F : Type*} [Field F] [AdmissibleAb
     exact hl this
   have hy : p.leadingCoeff • ![y, 1] ≠ 0 := fun H => by simpa [hl] using congrFun H 1
   rw [mulHeight₁_eq_mulHeight, ← mulHeight_smul_eq_mulHeight _ hl, mulHeight_eq hy, mulHeight_eq hx]
-  simp only [sup_abs_smul_pair]
+  simp only [iSup_abs_smul_pair_eq_mul_max]
   rw [← mul_assoc]
   have hArchProdLe : (archAbsVal.map fun v : AbsoluteValue F ℝ => v p.leadingCoeff * max (v y) 1).prod ≤
       2 ^ totalWeight F * (archAbsVal.map fun v : AbsoluteValue F ℝ =>
@@ -119,18 +119,18 @@ private lemma mulHeight_root_le_coeff_height {F : Type*} [Field F] [AdmissibleAb
       rw [Multiset.map_const', Multiset.prod_replicate, totalWeight]
     rw [h2, ← Multiset.prod_map_mul]
     exact Multiset.prod_map_le_prod_map₀ _ _ (fun _ _ => by positivity)
-      fun v _ => leading_mul_max_root_le_coeff_sum v hp h
+      fun v _ => leading_coeff_mul_max_root_le_two_mul_sup v hp h
   have hnon : ∏ᶠ v : nonarchAbsVal (K := F), v.val p.leadingCoeff * max (v.val y) 1 ≤
       ∏ᶠ v : nonarchAbsVal (K := F), ⨆ k : Fin (p.natDegree + 1), v.val (p.coeff k) :=
     finprod_le_finprod₀ (by fun_prop)
       (fun v => mul_nonneg (v.val.nonneg _) (le_max_of_le_right zero_le_one)) (by fun_prop) fun v =>
-      nonarch_leading_mul_root_le_sup (isNonarchimedean _ v.prop) hp h
+      leading_coeff_mul_max_root_le_sup_nonarch (isNonarchimedean _ v.prop) hp h
   have h0 : 0 ≤ (archAbsVal.map fun v : AbsoluteValue F ℝ => v p.leadingCoeff * max (v y) 1).prod :=
     Multiset.prod_map_nonneg fun v _ => mul_nonneg (v.nonneg _) (le_max_of_le_right zero_le_one)
   exact mul_le_mul hArchProdLe hnon (finprod_nonneg fun _ => by positivity) (h0.trans hArchProdLe)
 
 open Height AdmissibleAbsValues Finset in
-private lemma mulHeight_le_prod_mulHeight {F : Type*} [Field F] [AdmissibleAbsValues F]
+private lemma mul_height_le_prod_mul_height_one {F : Type*} [Field F] [AdmissibleAbsValues F]
     {ι : Type*} [Fintype ι] (x : ι → F) : mulHeight x ≤ ∏ i, mulHeight₁ (x i) := by
   by_cases hx : x = 0
   · rw [hx, mulHeight_zero]
@@ -150,11 +150,11 @@ private lemma mulHeight_le_prod_mulHeight {F : Type*} [Field F] [AdmissibleAbsVa
 variable {K : Type} [Field K] [NumberField K]
 
 open Height in
-theorem ht_root_le_sum_coeff_ht {p : K[X]} (hp : p ≠ 0) {y : K} (hy : p.eval y = 0) :
+theorem ht_root_le_sum_ht_coeff_add_log_two {p : K[X]} (hp : p ≠ 0) {y : K} (hy : p.eval y = 0) :
     StatementData.ht y ≤ ∑ i ∈ p.support, StatementData.ht (p.coeff i) + Real.log 2 := by
   have hb : mulHeight₁ y ≤ 2 ^ totalWeight K * ∏ k : Fin (p.natDegree + 1), mulHeight₁ (p.coeff k) :=
-    (mulHeight_root_le_coeff_height hp hy).trans <| mul_le_mul_of_nonneg_left
-      (mulHeight_le_prod_mulHeight fun k : Fin (p.natDegree + 1) => p.coeff k) (by positivity)
+    (mul_height_root_le_mul_height_coeff hp hy).trans <| mul_le_mul_of_nonneg_left
+      (mul_height_le_prod_mul_height_one fun k : Fin (p.natDegree + 1) => p.coeff k) (by positivity)
   have hLogLe22 : logHeight₁ y ≤
       totalWeight K * Real.log 2 + ∑ k : Fin (p.natDegree + 1), logHeight₁ (p.coeff k) := by
     rw [logHeight₁_eq_log_mulHeight₁]
@@ -177,7 +177,7 @@ theorem ht_root_le_sum_coeff_ht {p : K[X]} (hp : p ≠ 0) {y : K} (hy : p.eval y
   linarith
 
 open Height in
-theorem ht_natCast_add_inv_le (e : ℕ) (t : K) : StatementData.ht ((e : K) + t⁻¹) ≤ StatementData.ht t + Real.log (e + 1) + Real.log 2 := by
+theorem ht_nat_cast_add_inv_le (e : ℕ) (t : K) : StatementData.ht ((e : K) + t⁻¹) ≤ StatementData.ht t + Real.log (e + 1) + Real.log 2 := by
   have h1 := logHeight₁_add_le (e : K) t⁻¹
   rw [logHeight₁_inv, totalWeight_eq_finrank K] at h1
   have h2 : logHeight₁ (e : K) ≤ finrank ℚ K * Real.log (e + 1) := by
@@ -196,38 +196,38 @@ theorem ht_natCast_add_inv_le (e : ℕ) (t : K) : StatementData.ht ((e : K) + t�
 section Ring
 variable {R : Type*} [CommRing R]
 
-private lemma nested_polynomial_add (G G' : MvPolynomial (Fin 2) R) : toIteratedPolynomial (G + G') = toIteratedPolynomial G + toIteratedPolynomial G' :=
+private lemma to_bivariate_add (G G' : MvPolynomial (Fin 2) R) : toBivariate4 (G + G') = toBivariate4 G + toBivariate4 G' :=
   MvPolynomial.eval₂_add _ _
 
-private lemma nested_polynomial_monomial (d : Fin 2 →₀ ℕ) (c : R) :
-    toIteratedPolynomial (MvPolynomial.monomial d c) = C (C c * X ^ d 0) * X ^ d 1 := by
-  rw [toIteratedPolynomial, MvPolynomial.eval₂_monomial, Finsupp.prod_fintype _ _ fun i => pow_zero _,
+private lemma to_bivariate_monomial (d : Fin 2 →₀ ℕ) (c : R) :
+    toBivariate4 (MvPolynomial.monomial d c) = C (C c * X ^ d 0) * X ^ d 1 := by
+  rw [toBivariate4, MvPolynomial.eval₂_monomial, Finsupp.prod_fintype _ _ fun i => pow_zero _,
     Fin.prod_univ_two]
   simp only [RingHom.coe_comp, Function.comp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
     map_mul, map_pow]
   ring
 
-private lemma coeff_coeff_nested_polynomial (G : MvPolynomial (Fin 2) R) (j k : ℕ) :
-    ((toIteratedPolynomial G).coeff j).coeff k = G.coeff (Finsupp.single 0 k + Finsupp.single 1 j) := by
+private lemma coeff_coeff_to_bivariate (G : MvPolynomial (Fin 2) R) (j k : ℕ) :
+    ((toBivariate4 G).coeff j).coeff k = G.coeff (Finsupp.single 0 k + Finsupp.single 1 j) := by
   induction G using MvPolynomial.induction_on' with
   | monomial d c =>
     have key : d = Finsupp.single 0 k + Finsupp.single 1 j ↔ k = d 0 ∧ j = d 1 :=
       ⟨fun h => by simp [h], fun ⟨hk, hj⟩ => by ext i; fin_cases i <;> simp [hk, hj]⟩
-    rw [nested_polynomial_monomial, coeff_C_mul_X_pow, MvPolynomial.coeff_monomial]
+    rw [to_bivariate_monomial, coeff_C_mul_X_pow, MvPolynomial.coeff_monomial]
     simp only [key]
     by_cases hj : j = d 1 <;> by_cases hk : k = d 0 <;> simp [hj, hk]
-  | add p q hp hq => simp [nested_polynomial_add, hp, hq]
+  | add p q hp hq => simp [to_bivariate_add, hp, hq]
 
-private lemma eval_specialization_eq_eval (G : MvPolynomial (Fin 2) R) (a b : R) :
-    ((toIteratedPolynomial G).map (evalRingHom a)).eval b = MvPolynomial.eval ![a, b] G := by
+private lemma eval_map_to_bivariate (G : MvPolynomial (Fin 2) R) (a b : R) :
+    ((toBivariate4 G).map (evalRingHom a)).eval b = MvPolynomial.eval ![a, b] G := by
   induction G using MvPolynomial.induction_on' with
   | monomial d c =>
-    rw [nested_polynomial_monomial, MvPolynomial.eval_monomial, Finsupp.prod_fintype _ _ fun i => pow_zero _,
+    rw [to_bivariate_monomial, MvPolynomial.eval_monomial, Finsupp.prod_fintype _ _ fun i => pow_zero _,
       Fin.prod_univ_two]
     simp [mul_assoc]
-  | add p q hp hq => rw [nested_polynomial_add, Polynomial.map_add, eval_add, hp, hq, map_add]
+  | add p q hp hq => rw [to_bivariate_add, Polynomial.map_add, eval_add, hp, hq, map_add]
 
-private lemma coeff_zero_of_totalDegree_lt_sum {G : MvPolynomial (Fin 2) R} {δ : ℕ}
+private lemma coeff_eq_zero_of_total_degree_lt_sum {G : MvPolynomial (Fin 2) R} {δ : ℕ}
     (hδ : G.totalDegree ≤ δ) {a b : ℕ} (hab : δ < a + b) :
     G.coeff (Finsupp.single 0 a + Finsupp.single 1 b) = 0 := by
   by_contra h
@@ -236,23 +236,23 @@ private lemma coeff_zero_of_totalDegree_lt_sum {G : MvPolynomial (Fin 2) R} {δ 
     Finsupp.sum_single_index rfl] at this
   omega
 
-private lemma eval_nested_coeff_eq_sum {G : MvPolynomial (Fin 2) R} {δ : ℕ} (hδ : G.totalDegree ≤ δ)
+private lemma eval_coeff_to_bivariate_eq_sum {G : MvPolynomial (Fin 2) R} {δ : ℕ} (hδ : G.totalDegree ≤ δ)
     (j : ℕ) (a : R) :
-    ((toIteratedPolynomial G).coeff j).eval a =
+    ((toBivariate4 G).coeff j).eval a =
       ∑ k ∈ Finset.range (δ + 1), G.coeff (Finsupp.single 0 k + Finsupp.single 1 j) * a ^ k := by
-  have hCoeffDegreeLt : ((toIteratedPolynomial G).coeff j).natDegree < δ + 1 :=
+  have hCoeffDegreeLt : ((toBivariate4 G).coeff j).natDegree < δ + 1 :=
     Nat.lt_succ_of_le <| natDegree_le_iff_coeff_eq_zero.mpr fun k hk => by
-      rw [coeff_coeff_nested_polynomial]
-      exact coeff_zero_of_totalDegree_lt_sum hδ (by omega)
+      rw [coeff_coeff_to_bivariate]
+      exact coeff_eq_zero_of_total_degree_lt_sum hδ (by omega)
   rw [eval_eq_sum_range' hCoeffDegreeLt]
-  simp_rw [coeff_coeff_nested_polynomial]
+  simp_rw [coeff_coeff_to_bivariate]
 
 end Ring
 
 open Height in
-theorem ht_coordinate_le_of_nonzero_fiber (G : MvPolynomial (Fin 2) K) (δ : ℕ) (H : ℝ) (hδ : G.totalDegree ≤ δ)
+theorem coordinate_height_le (G : MvPolynomial (Fin 2) K) (δ : ℕ) (H : ℝ) (hδ : G.totalDegree ≤ δ)
     (hH : ∀ m, StatementData.ht (G.coeff m) ≤ H) (P : Fin 2 → K) (hP : MvPolynomial.eval P G = 0)
-    (hEvalNeZero19 : (toIteratedPolynomial G).map (evalRingHom (P 0)) ≠ 0) (j : Fin 2) :
+    (hEvalNeZero19 : (toBivariate4 G).map (evalRingHom (P 0)) ≠ 0) (j : Fin 2) :
     StatementData.ht (P j) ≤ (δ + 2) ^ 4 * (H + 1 + StatementData.ht (P 0)) := by
   have hd : (0 : ℝ) < finrank ℚ K := by exact_mod_cast Module.finrank_pos
   have hHeightNonneg2 : ∀ z : K, 0 ≤ StatementData.ht z := fun z => div_nonneg (zero_le_logHeight₁ z) hd.le
@@ -265,15 +265,15 @@ theorem ht_coordinate_le_of_nonzero_fiber (G : MvPolynomial (Fin 2) K) (δ : ℕ
   · change h ≤ _
     nlinarith
   change StatementData.ht (P 1) ≤ _
-  set q := (toIteratedPolynomial G).map (evalRingHom (P 0)) with hq
+  set q := (toBivariate4 G).map (evalRingHom (P 0)) with hq
   have hEvalZero : q.eval (P 1) = 0 := by
-    rw [hq, eval_specialization_eq_eval]
+    rw [hq, eval_map_to_bivariate]
     convert hP
     ext i
     fin_cases i <;> rfl
   have hcoeff : ∀ i, q.coeff i = ∑ k ∈ Finset.range (δ + 1),
       G.coeff (Finsupp.single 0 k + Finsupp.single 1 i) * P 0 ^ k := fun i => by
-    rw [hq, coeff_map, coe_evalRingHom, eval_nested_coeff_eq_sum hδ]
+    rw [hq, coeff_map, coe_evalRingHom, eval_coeff_to_bivariate_eq_sum hδ]
   have hL : ∀ m, logHeight₁ (G.coeff m) ≤ finrank ℚ K * H := fun m => by
     have := hH m
     rwa [StatementData.ht, div_le_iff₀ hd, mul_comm] at this
@@ -305,8 +305,8 @@ theorem ht_coordinate_le_of_nonzero_fiber (G : MvPolynomial (Fin 2) K) (δ : ℕ
     apply mem_support_iff.mp hi
     rw [hcoeff]
     exact Finset.sum_eq_zero fun k _ => by
-      rw [coeff_zero_of_totalDegree_lt_sum hδ (by omega), zero_mul]
-  have hRootHeightBound := ht_root_le_sum_coeff_ht hEvalNeZero19 hEvalZero
+      rw [coeff_eq_zero_of_total_degree_lt_sum hδ (by omega), zero_mul]
+  have hRootHeightBound := ht_root_le_sum_ht_coeff_add_log_two hEvalNeZero19 hEvalZero
   have hsum : ∑ i ∈ q.support, StatementData.ht (q.coeff i) ≤
       (δ + 1) * (Real.log (δ + 1) + (δ + 1) * (H + δ * h)) := by
     calc _ ≤ ∑ i ∈ Finset.range (δ + 1), StatementData.ht (q.coeff i) :=

@@ -243,13 +243,13 @@ section replicate2
 variable {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R : Type} [CommRing R]
 
 theorem frobenius_lift_x_mem_weight_one2 {K : Type} [Field K] {κ : Type} [Fintype κ] [DecidableEq κ] (n : ℕ) (l : κ) :
-    transferMap p (fun _ : κ => n + 1) K (X l) ∈ weightAtMost p (fun _ : κ => n + 1) K 1 1 := by
+    wittFrobeniusSubstitution p (fun _ : κ => n + 1) K (X l) ∈ weightAtMost p (fun _ : κ => n + 1) K 1 1 := by
   simpa using SevenSlotEmbedding.exactWeight_implies_upper_bound (homogeneous_lift_exactWeight (p := p) (K := K) (dep := fun _ : κ => n + 1)
     (fun _ => by omega) (isHomogeneous_X K l))
 
 theorem frobenius_X_pow_mem_weight_at_most {K : Type} [Field K] {κ : Type} [Fintype κ] [DecidableEq κ]
     (n : ℕ) (l : κ)
-    (e : ℕ) : transferMap p (fun _ : κ => n + 1) K (X l) ^ e ∈ weightAtMost p (fun _ : κ => n + 1) K 1 e := by
+    (e : ℕ) : wittFrobeniusSubstitution p (fun _ : κ => n + 1) K (X l) ^ e ∈ weightAtMost p (fun _ : κ => n + 1) K 1 e := by
   simpa using pow_mem_weight_le (frobenius_lift_x_mem_weight_one2 (p := p) (K := K) n l) e
 
 theorem ev_exact_weight_mem_weight_at_most (i : Fin d) (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
@@ -294,7 +294,7 @@ theorem product_relation_weight_bound (hd : 1 ≤ d) (σ : Fin d → (R →+* Wi
     (hxr : ∀ i, x i - r i ∈ relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1) (complexityBound N q d t u)
           (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1)) * weightAtMost p _ _ 1 (localWeightBudget N q d t))
     (hxd : ∀ i, x i ∈ (Submodule.span (PrimeCoordinates.PrimeFieldClosure p)
-        {transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.squareInterp, i)) ^ initialExponent N q d t} ⊔
+        {wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.squareInterp, i)) ^ initialExponent N q d t} ⊔
         relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1) (complexityBound N q d t u)
           (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1))) * weightAtMost p _ _ 1 (localWeightBudget N q d t))
     (hxg : ∀ i, x i ∈ weightAtMost p _ _ 1 (initialExponent N q d t + degreeParam)) :
@@ -308,14 +308,14 @@ theorem product_relation_weight_bound (hd : 1 ≤ d) (σ : Fin d → (R →+* Wi
   have hc0 : (0 : ℝ) ≤ localWeightBudget N q d t := Nat.cast_nonneg _
   have hDNe : (d : ℝ) ≠ 0 := by have : 0 < d := hd; positivity
   have hA : ∀ i : Fin d, Submodule.span (PrimeCoordinates.PrimeFieldClosure p)
-      {transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+      {wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
           (X (PresentationVariable.squareInterp, i)) ^ initialExponent N q d t} ≤
         weightAtMost p _ _ 1 (initialExponent N q d t : ℝ) := by
     intro i
     rw [Submodule.span_le, Set.singleton_subset_iff]
     exact frobenius_X_pow_mem_weight_at_most (wittOrder N q t) _ (initialExponent N q d t)
   have hy : ∀ i, r i ∈ Submodule.span (PrimeCoordinates.PrimeFieldClosure p)
-      {transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+      {wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
           (X (PresentationVariable.squareInterp, i)) ^ initialExponent N q d t} *
         weightAtMost p _ _ 1 (localWeightBudget N q d t : ℝ) ⊔ (relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1) (complexityBound N q d t u)
                 (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1))) * weightAtMost p _ _ 1
@@ -460,10 +460,10 @@ theorem aeval_mem_weight_of_total_degree_le (x : Fin 2 → CoordPolynomial K dep
 
 theorem frobenius_minor_mem_weight_at_most [Fintype ι] [DecidableEq ι] (m N : ℕ) (y : Fin (N - 1) → Fin N → ι)
     (j : Fin N) :
-    transferMap p (fun _ : ι => m + 1) K (signedMinorPoly K y j) ∈ weightAtMost p (fun _ : ι => m + 1) K 1
+    wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y j) ∈ weightAtMost p (fun _ : ι => m + 1) K 1
             ((N - 1 : ℕ) : ℝ) := by
-  have e : transferMap p (fun _ : ι => m + 1) K (signedMinorPoly K y j) = (-1) ^ (j : ℕ) *
-      (Matrix.of fun b i : Fin (N - 1) => transferMap p (fun _ : ι => m + 1) K
+  have e : wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y j) = (-1) ^ (j : ℕ) *
+      (Matrix.of fun b i : Fin (N - 1) => wittFrobeniusSubstitution p (fun _ : ι => m + 1) K
           (X (y b (skipColumn j i)))).det := by
     simp only [signedMinorPoly, map_mul, map_pow, map_neg, map_one, AlgHom.map_det]
     congr 2
@@ -473,7 +473,7 @@ theorem frobenius_minor_mem_weight_at_most [Fintype ι] [DecidableEq ι] (m N : 
         (dep := fun _ : ι => m + 1)
       (K := K))) (j : ℕ)
   have h2 : (Matrix.of fun b i : Fin (N - 1) =>
-      transferMap p (fun _ : ι => m + 1) K (X (y b (skipColumn j i)))).det ∈
+      wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (X (y b (skipColumn j i)))).det ∈
       weightAtMost p _ K 1 ((N - 1 : ℕ) : ℝ) := by
     rw [Matrix.det_apply]
     refine Submodule.sum_mem _ fun s _ => ?_
@@ -481,7 +481,7 @@ theorem frobenius_minor_mem_weight_at_most [Fintype ι] [DecidableEq ι] (m N : 
     refine Submodule.smul_of_tower_mem _ _ ?_
     have := prod_mem_weight_at_most_sum2 (p := p) (ω := 1) Finset.univ
       (fun i : Fin (N - 1) => (Matrix.of fun b i : Fin (N - 1) =>
-        transferMap p (fun _ : ι => m + 1) K (X (y b (skipColumn j i)))) (s i) i) (fun _ => 1)
+        wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (X (y b (skipColumn j i)))) (s i) i) (fun _ => 1)
       (fun i _ => frobenius_lift_x_mem_weight_one2 (p := p) (K := K) m _)
     simpa using this
   simpa using mul_mem_weightAtMost h1 h2

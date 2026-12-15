@@ -20,9 +20,9 @@ namespace Closed2
 
 structure PureLift (T : Closed2) (𝔏 : Type) [CompleteValuedLattice 𝔏] where
   mass_eq_one : mass2 𝔏 = 1
-  transferMap : 𝔏 →o T.toSubmoduleModel.Sub Unit
-  pure : ∀ S, T.isIntegralSaturated (transferMap S)
-  valFrobenius : ∀ S, T.growthRate (transferMap S) = val S
+  placeImage : 𝔏 →o T.toSubmoduleModel.Sub Unit
+  pure : ∀ S, T.isIntegralSaturated (placeImage S)
+  valFrobenius : ∀ S, T.growthRate (placeImage S) = val S
 
 namespace PureLift
 variable {T : Closed2}
@@ -50,30 +50,30 @@ theorem pairing_eq_sup (F G : T.toMeasuredLattice.X) (r : ℝ) :
 
 variable {𝔏 : Type} [CompleteValuedLattice 𝔏] (P : T.PureLift 𝔏) {s s' : ℝ → 𝔏} {n n' : T.Sub Unit}
 
-theorem lift_mem_C (S : 𝔏) : P.transferMap S ∈ T.C Unit := (P.pure S).1
-theorem lift_le_origin (S : 𝔏) : P.transferMap S ≤ T.o := pow_unit T.o ▸ (P.pure S).2.1
-theorem lift_top2 : P.transferMap ⊤ = T.o := by
+theorem lift_mem_C (S : 𝔏) : P.placeImage S ∈ T.C Unit := (P.pure S).1
+theorem lift_le_origin (S : 𝔏) : P.placeImage S ≤ T.o := pow_unit T.o ▸ (P.pure S).2.1
+theorem lift_top2 : P.placeImage ⊤ = T.o := by
   rw [← pow_unit T.o]
   refine (P.pure ⊤).eq_of_le_of_growth_rate_ge saturated_origin_pow_growth_rate.1 (P.pure ⊤).2.1 ?_
   rw [saturated_origin_pow_growth_rate.2, P.valFrobenius, ← mass2, P.mass_eq_one]
   simp
-theorem lift_bot : P.transferMap ⊥ = ⊥ :=
+theorem lift_bot : P.placeImage ⊥ = ⊥ :=
   (saturated_bot_growth_rate.1.eq_of_le_of_growth_rate_ge (P.pure ⊥) bot_le (by rw [saturated_bot_growth_rate.2, P.valFrobenius, CompleteValuedLattice.val_bot])).symm
 
-def IsEnvelope (s : ℝ → 𝔏) (n : T.Sub Unit) : Prop := IsLUB (range fun β : ℝ => T.scale2 (-β) (P.transferMap (s β))) n
+def IsEnvelope (s : ℝ → 𝔏) (n : T.Sub Unit) : Prop := IsLUB (range fun β : ℝ => T.scale2 (-β) (P.placeImage (s β))) n
 
 theorem exists_envelope (hs : IsBoundedStep s) : ∃ n ∈ T.L Unit, P.IsEnvelope s n ∧ T.toMeasuredLattice.volume3 n = ∫ β, level2 s β := by
-  have e : (fun β => T.growthRate (P.transferMap (s β)) - if β < 0 then (Fintype.card Unit : ℝ) else 0) = level2 s := by
+  have e : (fun β => T.growthRate (P.placeImage (s β)) - if β < 0 then (Fintype.card Unit : ℝ) else 0) = level2 s := by
     funext β
     simp [level2, P.valFrobenius, P.mass_eq_one]
-  have anti : Antitone fun β => P.transferMap (s β) := P.transferMap.monotone.comp_antitone hs.anti
+  have anti : Antitone fun β => P.placeImage (s β) := P.placeImage.monotone.comp_antitone hs.anti
   obtain ⟨n, hn, sup, volume3⟩ := exists_lub_volume_eq_integral (fun β => P.pure (s β)) anti (e ▸ hs.integrable_profile)
   obtain ⟨a, ha⟩ := hs.low
   exact ⟨n, hn, isLUB_of_tensor_lub_of_top (fun β => P.pure (s β)) anti ⟨a, by rw [ha, P.lift_top2, pow_unit]⟩ sup hn, e ▸ volume3⟩
 
 variable {P}
-theorem IsEnvelope.le (h : P.IsEnvelope s n) (β : ℝ) : T.scale2 (-β) (P.transferMap (s β)) ≤ n := h.1 (mem_range_self β)
-theorem IsEnvelope.le_of_upper_bound (h : P.IsEnvelope s n) {U : T.Sub Unit} (hU : ∀ β, T.scale2 (-β) (P.transferMap (s β)) ≤ U) : n ≤ U :=
+theorem IsEnvelope.le (h : P.IsEnvelope s n) (β : ℝ) : T.scale2 (-β) (P.placeImage (s β)) ≤ n := h.1 (mem_range_self β)
+theorem IsEnvelope.le_of_upper_bound (h : P.IsEnvelope s n) {U : T.Sub Unit} (hU : ∀ β, T.scale2 (-β) (P.placeImage (s β)) ≤ U) : n ≤ U :=
   h.2 (forall_mem_range.2 hU)
 theorem IsEnvelope.mem_L (h : P.IsEnvelope s n) (hs : IsBoundedStep s) : n ∈ T.L Unit :=
   let ⟨_, hm, h', _⟩ := P.exists_envelope hs
@@ -83,7 +83,7 @@ theorem IsEnvelope.volume3 (h : P.IsEnvelope s n) (hs : IsBoundedStep s) : T.toM
   let ⟨_, _, h', hWitness⟩ := P.exists_envelope hs
   h'.unique h ▸ hWitness
 theorem IsEnvelope.mono (h : P.IsEnvelope s n) (h' : P.IsEnvelope s' n') (le : ∀ β, s β ≤ s' β) : n ≤ n' :=
-  h.le_of_upper_bound fun β => ((shift_le_shift_iff _ (P.lift_mem_C _) (P.lift_mem_C _)).2 (P.transferMap.monotone (le β))).trans (h'.le β)
+  h.le_of_upper_bound fun β => ((shift_le_shift_iff _ (P.lift_mem_C _) (P.lift_mem_C _)).2 (P.placeImage.monotone (le β))).trans (h'.le β)
 
 private theorem IsEnvelope.le_shift_of_shifted_envelope {c : ℝ} (h : P.IsEnvelope (fun β => s (β - c)) n') (h' : P.IsEnvelope s n)
     (hn : n ∈ T.C Unit) : n' ≤ T.scale2 (-c) n :=
@@ -101,11 +101,11 @@ theorem IsEnvelope.scale2 (h : P.IsEnvelope s n) (hs : IsBoundedStep s) (c : ℝ
 
 theorem IsEnvelope.sup2 (h : P.IsEnvelope s n) (h' : P.IsEnvelope s' n') (cmp : ∀ β, s β ≤ s' β ∨ s' β ≤ s β) :
     P.IsEnvelope (fun β => s β ⊔ s' β) (n ⊔ n') := by
-  have e : ∀ β, T.scale2 (-β) (P.transferMap (s β ⊔ s' β)) = T.scale2 (-β) (P.transferMap (s β)) ⊔ T.scale2 (-β) (P.transferMap (s' β)) := fun β => by
+  have e : ∀ β, T.scale2 (-β) (P.placeImage (s β ⊔ s' β)) = T.scale2 (-β) (P.placeImage (s β)) ⊔ T.scale2 (-β) (P.placeImage (s' β)) := fun β => by
     rw [← shift_sup _ (P.lift_mem_C _) (P.lift_mem_C _)]
     rcases cmp β with le | le
-    · rw [sup_eq_right.2 le, sup_eq_right.2 (P.transferMap.monotone le)]
-    · rw [sup_eq_left.2 le, sup_eq_left.2 (P.transferMap.monotone le)]
+    · rw [sup_eq_right.2 le, sup_eq_right.2 (P.placeImage.monotone le)]
+    · rw [sup_eq_left.2 le, sup_eq_left.2 (P.placeImage.monotone le)]
   refine ⟨forall_mem_range.2 fun β => (e β).trans_le (sup_le_sup (h.le β) (h'.le β)), fun U hU => ?_⟩
   have hU' := fun β => (e β).ge.trans (hU (mem_range_self β))
   exact sup_le (h.le_of_upper_bound fun β => le_sup_left.trans (hU' β)) (h'.le_of_upper_bound fun β => le_sup_right.trans (hU' β))

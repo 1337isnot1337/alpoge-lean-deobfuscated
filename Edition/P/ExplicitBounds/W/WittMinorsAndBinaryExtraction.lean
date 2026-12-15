@@ -75,7 +75,7 @@ def SignedWittMinorProperties : Prop :=
         + 1) K l)) ∧
     (∀ j, WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) ((N - 1 : ℕ) : ℤ) m
         (signedWittMinor p K m y j)) ∧
-    (∀ j, transferMap p (fun _ : ι => m + 1) K (signedMinorPoly K y j) = ((signedWittMinor p K m y j).coeff 0) ^ p ^ m) ∧
+    (∀ j, wittFrobeniusSubstitution p (fun _ : ι => m + 1) K (signedMinorPoly K y j) = ((signedWittMinor p K m y j).coeff 0) ^ p ^ m) ∧
     ∀ j₁ j : Fin N, j ≠ j₁ → ∃ c : Fin (N - 1) → WittVector p (CoordPolynomial K fun _ : ι => m + 1),
       (∀ b, WittAuxiliary.HasWittDegreeBound (weightFiltration p (fun _ : ι => m + 1) K (m + 1) Finset.univ) ((N - 1 : ℕ) : ℤ) m (c
           b)) ∧

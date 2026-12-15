@@ -13,7 +13,7 @@ namespace ArithBounds.SubspaceTheorem2
 open _root_.NumberField NumberField.InfinitePlace NumberField.mixedEmbedding Module
 
 theorem approx_constant_le_exp_log {d : ℕ} (hd : 1 ≤ d) {D : ℝ} (hD : 1 ≤ D) :
-    (d : ℝ) * (Real.sqrt D * 2 ^ d + 2) ^ d ≤ Real.exp (importedKappa32 d * (1 + Real.log D)) := by
+    (d : ℝ) * (Real.sqrt D * 2 ^ d + 2) ^ d ≤ Real.exp (integralApproximationDegreeFactor d * (1 + Real.log D)) := by
   have hs : Real.sqrt D ≤ D := Real.sqrt_le_iff.mpr ⟨by linarith, by nlinarith⟩
   have hTwoLeTwoPowD : (2 : ℝ) ≤ 2 ^ d := by
     calc (2 : ℝ) = 2 ^ 1 := by norm_num
@@ -44,10 +44,10 @@ theorem approx_constant_le_exp_log {d : ℕ} (hd : 1 ≤ d) {D : ℝ} (hD : 1 �
       (by linarith) (by positivity)
   calc (d : ℝ) * (Real.sqrt D * 2 ^ d + 2) ^ d ≤ (2 ^ (d + 1) * D) ^ (2 * d) := hScaledPowBound
     _ ≤ ((Real.exp 1 * D) ^ (d + 1)) ^ (2 * d) := pow_le_pow_left₀ (by positivity) hXe _
-    _ = Real.exp (importedKappa32 d * (1 + Real.log D)) := by
+    _ = Real.exp (integralApproximationDegreeFactor d * (1 + Real.log D)) := by
       rw [Real.exp_nat_mul, Real.exp_add, Real.exp_log (by linarith), ← pow_mul]
       congr 1
-      unfold importedKappa32
+      unfold integralApproximationDegreeFactor
       ring
 
 variable {K : Type} [Field K] [NumberField K]
@@ -134,7 +134,7 @@ theorem span_mixedEmbedding_eq_top {ι : Type*} (b : ι → K)
   rw [latticeBasis_apply]
   exact hmem _
 
-theorem integral_approximation_bound : IntegerApproxAtInfinitePlaces importedKappa32 := by
+theorem integral_approximation_bound : IntegerApproxAtInfinitePlaces integralApproximationDegreeFactor := by
   intro d K _ _ hd ξ hξ
   subst hd
   classical
@@ -192,7 +192,7 @@ theorem integral_approximation_bound : IntegerApproxAtInfinitePlaces importedKap
       have hi : (i : ℕ) ≤ finrank ℚ K := by have := i.2; omega
       exact (pow_le_pow_left₀ hw0 (hθ w) _).trans (pow_le_pow_right₀ hOneLeH hi)
     _ = (finrank ℚ K : ℝ) * H ^ finrank ℚ K := by simp [hThetaAux]
-    _ ≤ Real.exp (importedKappa32 (finrank ℚ K) * (1 + Real.log |(discr K : ℝ)|)) :=
+    _ ≤ Real.exp (integralApproximationDegreeFactor (finrank ℚ K) * (1 + Real.log |(discr K : ℝ)|)) :=
       approx_constant_le_exp_log Module.finrank_pos hD
 
 end ArithBounds.SubspaceTheorem2

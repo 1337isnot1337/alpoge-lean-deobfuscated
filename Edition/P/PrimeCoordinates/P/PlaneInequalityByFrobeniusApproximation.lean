@@ -137,8 +137,8 @@ theorem graded_jet_space_add_level {Λ : FrobeniusData K} (ξ : ProjectiveFiltra
     · simpa [CellDecomposition.smul, step] using hz
     · simpa [CellDecomposition.smul, step] using hz'
 
-section planeCurveHeightBound
-variable {f i : ℕ} {c : CellDecomposition M} {P : planeCurveHeightBound p M} (hz : P.c.z = (FrobeniusData.iterateFrobenius2 K p).Q i • c.z)
+section ProjectivePlaneFiltrationData
+variable {f i : ℕ} {c : CellDecomposition M} {P : ProjectivePlaneFiltrationData p M} (hz : P.c.z = (FrobeniusData.iterateFrobenius2 K p).Q i • c.z)
   (hz' : P.c.z' = (FrobeniusData.iterateFrobenius2 K p).Q i • c.z')
 
 omit [Infinite K] [Algebra (ZMod p) K] in
@@ -158,7 +158,7 @@ private theorem line_data_smul (t : ℝ≥0) (z : OnePoint (ZMod p) → ZMod p �
   congrArg (extendProjectiveFamily p) (funext fun u => by cases u <;> rfl)
 
 omit [Infinite K] [Fact p.Prime] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] in
-private theorem row_data_integer_step (P : planeCurveHeightBound p M) (j t : OnePoint (ZMod p)) : IsIntegerStep (t.elim P.c.z (P.z j)) P.c.R := by
+private theorem row_data_integer_step (P : ProjectivePlaneFiltrationData p M) (j t : OnePoint (ZMod p)) : IsIntegerStep (t.elim P.c.z (P.z j)) P.c.R := by
   cases t
   exacts [P.c.int, P.int j _]
 
@@ -171,7 +171,7 @@ theorem lhs_scaled_integer_data : lhs (((FrobeniusData.iterateFrobenius2 K p).Q 
   have off := fun a b => (congrArg (norm2 <| projectiveLimit p (primeFieldProjectivePoints p K) ·) (line_data_smul _ P.z a b)).trans
     (norm_scaled_limit_eq_truncated_norm (R := P.c.R) (fun t => by cases t <;> exact P.int _ _) (f + i))
   rw [inv_frobenius_scale_add f i, ← hz, lhs]
-  simp only [star, off, normOf_smul, mul_pow, ← Finset.mul_sum, planeCurveHeightBound.parallelLineFiber, planeCurveHeightBound.incidentLineFiber]
+  simp only [star, off, normOf_smul, mul_pow, ← Finset.mul_sum, ProjectivePlaneFiltrationData.parallelLineFiber, ProjectivePlaneFiltrationData.incidentLineFiber]
   simp only [parallelLineFamily, incidentLineFamily, NNReal.coe_inv]
   ring
 
@@ -188,7 +188,7 @@ theorem rhs_scaled_integer_data_infty (hH : ∀ j, IsIntegerStep (P.H j) ((p + 1
       (((FrobeniusData.iterateFrobenius2 K p).Q (f + i))⁻¹ : ℝ≥0) ^ 2 * norm2 P.signedCoordinateSum ^ 2 := by
   rw [rhs, funext (row_jet_scaled_integer_data hz hz'), scaled_fiber_eq_truncated_fiber hH, inv_frobenius_scale_add f i, ← hz', smul_comm, ← smul_box, normOf_smul, mul_pow]
   rfl
-end planeCurveHeightBound
+end ProjectivePlaneFiltrationData
 
 omit [Infinite K] [Algebra (ZMod p) K] in
 theorem tendsto_rescaled_normalize_trunc (f A : ℕ) (x : M.F) : Tendsto (fun i => ((FrobeniusData.iterateFrobenius2 K p).Q (f + i))⁻¹ •
@@ -209,16 +209,16 @@ theorem tendsto_rescaled_normalize_trunc (f A : ℕ) (x : M.F) : Tendsto (fun i 
   simp only [FrobeniusData.Q, FrobeniusData.iterateFrobenius2, NNReal.coe_inv, Nat.cast_pow, NNReal.coe_pow, NNReal.coe_natCast] at round ⊢
   exact mul_le_mul_of_nonneg_left (round.trans_eq (one_mul _)) (by positivity)
 
-def approx (f : ℕ) (c : CellDecomposition M) (z : OnePoint (ZMod p) → ZMod p → M.F) (i : ℕ) : planeCurveHeightBound p M where
+def approx (f : ℕ) (c : CellDecomposition M) (z : OnePoint (ZMod p) → ZMod p → M.F) (i : ℕ) : ProjectivePlaneFiltrationData p M where
   c := ⟨(c.smul (p ^ i)).z, (c.smul (p ^ i)).z', p ^ (f + i) * (c.R + i), (c.smul (p ^ i)).of_equiv2,
     (c.smul (p ^ i)).int.mono (Nat.mul_le_mul (Nat.pow_le_pow_right (Fact.out : p.Prime).pos (Nat.le_add_left i f))
       (Nat.le_add_right c.R i))⟩
   z j a := normalizeTrunc (p ^ (f + i) * (c.R + i)) ((FrobeniusData.iterateFrobenius2 K p).Q (f + i) • z j a)
   int _ _ := boundedBy_rounded_truncation _ _
 
-theorem lhs_le_rhs_of_integer_bound (count : ∀ P : planeCurveHeightBound p M, ∑ j, norm2 (P.parallelLineFiber j) ^ 2 + ∑ a, ∑ b, norm2 (P.incidentLineFiber a b) ^ 2 -
+theorem lhs_le_rhs_of_integer_bound (count : ∀ P : ProjectivePlaneFiltrationData p M, ∑ j, norm2 (P.parallelLineFiber j) ^ 2 + ∑ a, ∑ b, norm2 (P.incidentLineFiber a b) ^ 2 -
       p * (norm2 P.c.z ^ 2 + ∑ j, ∑ a, norm2 (P.z j a) ^ 2) ≤ norm2 P.signedCoordinateSum ^ 2)
-    (hH : ∀ (P : planeCurveHeightBound p M) j, IsIntegerStep (P.H j) ((p + 1) * P.c.R))
+    (hH : ∀ (P : ProjectivePlaneFiltrationData p M) j, IsIntegerStep (P.H j) ((p + 1) * P.c.R))
     (f : ℕ) (c : CellDecomposition M) (z : OnePoint (ZMod p) → ZMod p → M.F) (s : OnePoint K) :
     lhs (((FrobeniusData.iterateFrobenius2 K p).Q f)⁻¹ • c.z) z ≤ rhs f c z s := by
   have lim : Tendsto (fun i j a => ((FrobeniusData.iterateFrobenius2 K p).Q (f + i))⁻¹ • (approx f c z i).z j a) atTop (𝓝 z) :=

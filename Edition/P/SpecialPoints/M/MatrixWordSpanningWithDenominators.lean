@@ -56,7 +56,7 @@ theorem generated_app (K : Type) [Field K] [CharZero K] {A : σ → Matrix (Fin 
   have := Fintype.ofFinite ρ
   have cd := li.fintype_card_le_finrank.trans_eq d
   let M : Matrix (Fin n × Fin n) ρ ℤ := .of fun p l => ((w l).1.map A).prod p.1 p.2
-  have hBezout3 : ∀ l i j, ((w l).1.map B).prod i j = M (i, j) l := fun l i j => by
+  have hProdEntry : ∀ l i j, ((w l).1.map B).prod i j = M (i, j) l := fun l i j => by
     have := map_list_prod (Int.castRingHom K).mapMatrix ((w l).1.map A)
     rw [List.map_map] at this
     rw [funext e]; exact (congrFun₂ this i j).symm
@@ -64,7 +64,7 @@ theorem generated_app (K : Type) [Field K] [CharZero K] {A : σ → Matrix (Fin 
   · obtain ⟨v, v0, z⟩ := exists_mulVec_eq_zero_iff.2 z
     have : M *ᵥ v = 0 := dotProduct_self_eq_zero.1 (by rw [dotProduct_mulVec, ← mulVec_transpose, mulVec_mulVec, z, zero_dotProduct])
     refine v0 (funext fun l => Int.cast_eq_zero.1 (Fintype.linearIndependent_iff.1 li (fun l => v l) (Matrix.ext fun i j => ?_) l))
-    simpa [Matrix.sum_apply, hBezout3, mulVec, dotProduct, mul_comm] using congrArg (Int.cast (R := K)) (congrFun this (i, j))
+    simpa [Matrix.sum_apply, hProdEntry, mulVec, dotProduct, mul_comm] using congrArg (Int.cast (R := K)) (congrFun this (i, j))
   · have b : ∀ p l, |M p l| ≤ (n * H + 1) ^ (n * n) := fun p l =>
       (abs_matrix_list_prod_entry_le h _ _ _).trans (pow_le_pow_right₀ (le_add_of_nonneg_left (by positivity)) ((w l).2.trans_eq d))
     have := det_le (abv := .abs) (A := Mᵀ * M) fun k l => (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_card_nsmul _ _ _ fun p _ =>
@@ -83,7 +83,7 @@ theorem generated_app (K : Type) [Field K] [CharZero K] {A : σ → Matrix (Fin 
         have := congrArg (Int.cast (R := K)) (congrFun₂ ((Matrix.mul_assoc _ _ _).trans (adjugate_mul (Mᵀ * M))) l k)
         rw [mul_apply, Int.cast_sum] at this
         simpa [one_apply] using this
-      simp [hBezout3, this]
+      simp [hProdEntry, this]
     | zero => simp
     | add a b _ _ p q => simp only [Matrix.add_apply, mul_add, Finset.sum_add_distrib, add_smul, p, q, smul_add]
     | smul a b _ p =>

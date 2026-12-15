@@ -25,7 +25,7 @@ theorem exp_localWeightBalance_ofSelectedForms {n R : ℕ} (L : Fin R → Fin n 
     (T : Finset (FinitePlace K)) (fI2 : InfinitePlace K → Fin n → Fin R)
     (fF2 : FinitePlace K → Fin n → Fin R) (a : FinitePlace K → Fin n → ℕ)
     (b : InfinitePlace K → Fin n → ℝ) :
-    Real.exp (placeWeightSum (Scheme2.ofPlacewiseRows L T fI2 fF2) a b) =
+    Real.exp (placeWeightSum (LocalFormMatrices.ofPlacewiseRows L T fI2 fF2) a b) =
       (∏ w, (∏ i, Real.exp (b w i)) ^ w.mult) * ∏ v ∈ T, ∏ i, placeNorm2 v ^ (-(a v i : ℤ)) := by
   show Real.exp ((∑ w : InfinitePlace K, (w.mult : ℝ) * ∑ i, b w i) -
     ∑ v ∈ T, ∑ i, (a v i : ℝ) * Real.log (placeNorm2 v)) = _

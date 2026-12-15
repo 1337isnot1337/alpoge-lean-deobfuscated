@@ -63,7 +63,7 @@ theorem sum_log_place_ratios_eq_log_height {m : ℕ} (y : Fin m → K) (hy : ∀
     (T : Finset (FinitePlace K)) (hT : ∀ v : FinitePlace K, (∃ l l', v (y l) ≠ v (y l')) → v ∈ T)
     (hm : 0 < m) :
     (∑ w : InfinitePlace K, ∑ j : Fin m, (w.mult : ℝ) * Real.log (infiniteNorm2 w y / w (y j))) +
-      ∑ v ∈ T, ∑ j : Fin m, Real.log (finiteNorm2 v y / v (y j)) = m * Real.log (relativeLogHeight2 y) := by
+      ∑ v ∈ T, ∑ j : Fin m, Real.log (finiteNorm2 v y / v (y j)) = m * Real.log (relativeMultiplicativeHeight y) := by
   classical
   let U : Finset (FinitePlace K) := T ∪ Finset.univ.biUnion fun l =>
     (show (Function.mulSupport fun v : FinitePlace K => v (y l)).Finite from
@@ -95,7 +95,7 @@ theorem sum_log_place_ratios_eq_log_height {m : ℕ} (y : Fin m → K) (hy : ∀
     fun f => (Finset.sum_sdiff hTU).symm
   have hR := log_relative_height_eq_sum_log_norms y U hI hF hBase4
   have hj : ∀ j, (∑ w : InfinitePlace K, (w.mult : ℝ) * Real.log (infiniteNorm2 w y / w (y j))) +
-      ∑ v ∈ T, Real.log (finiteNorm2 v y / v (y j)) = Real.log (relativeLogHeight2 y) := by
+      ∑ v ∈ T, Real.log (finiteNorm2 v y / v (y j)) = Real.log (relativeMultiplicativeHeight y) := by
     intro j
     have hP := sum_log_places_eq_zero4 (hy j) U (fun v hWitness => hU j v hWitness)
     have hLogSumEq2 : ∑ v ∈ U \ T, Real.log (finiteNorm2 v y) = ∑ v ∈ U \ T, Real.log (v (y j)) :=
@@ -153,7 +153,7 @@ theorem unit_sum_local_height_bound : infinitePlaceSumFrameBound := by
     intro v
     simp only [Fin.succAbove_zero_apply, coordinate_form_succ_dot_eq]
   have key := sum_log_place_ratios_eq_log_height y hy T hT hm0
-  unfold frameProximitySum affineHeight2
+  unfold frameProximitySum absoluteLogProjectiveHeight
   simp only [hinf, hfin]
   rw [Finset.sum_add_distrib, Finset.sum_ite_eq', if_pos (Finset.mem_univ w), add_right_comm, key]
   apply le_of_eq

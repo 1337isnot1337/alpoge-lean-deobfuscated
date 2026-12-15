@@ -74,7 +74,7 @@ theorem discr_root_subfield (hl : 0 < l) (h : θ ^ l = algebraMap K _ z) [Number
     discr (rootSubfield hl z h).1 = discr K⟮θ⟯ :=
   (discr_eq_discr_of_algEquiv _ (rootSubfieldEquiv hl h)).symm
 
-theorem prime_dvd_root_discr_imp_dvd_mul (root : FieldCounting.DiscriminantTools.kummerDiscrPrimes) (hl : 0 < l) {m : ℕ}
+theorem prime_dvd_root_discr_imp_dvd_mul (root : FieldCounting.DiscriminantTools.RootExtensionDiscriminantSupport) (hl : 0 < l) {m : ℕ}
     (hz : z ≠ 0) (hout : FieldCounting.DiscriminantTools.HasPowerValuationsAwayFrom m l z)
     (hD : ∀ p : ℕ, p.Prime → (p : ℤ) ∣ discr K → p ∣ m) (h : θ ^ l = algebraMap K _ z) :
     ∀ p : ℕ, p.Prime → (p : ℤ) ∣ discr (rootSubfield hl z h).1 → p ∣ l * m := by

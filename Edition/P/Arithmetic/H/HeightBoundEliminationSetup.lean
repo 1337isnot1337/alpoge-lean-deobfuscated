@@ -63,18 +63,18 @@ def requiredDegree (d r s l m κ : ℕ) : ℕ := 100 * d * r ^ 4 * (baseMultipli
 def auxiliaryPolynomialExists (s l m κ : ℕ) : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [Infinite K] [CharP K p] (r : ℕ), r < p → κ < p →
     ∃ (h : MvPolynomial (Fin 2) K) (δ : ℕ), h ≠ 0 ∧ h.IsHomogeneous δ ∧ δ ≤ κ ∧
-      transferMap p _ K h ∈ auxiliaryProductSpace p K m r l (8 * (m + 1) ^ 2 : ℕ) s δ
+      wittFrobeniusSubstitution p _ K h ∈ auxiliaryProductSpace p K m r l (8 * (m + 1) ^ 2 : ℕ) s δ
 
 def relationNullSubmodule (p : ℕ) [Fact p.Prime] (K : Type) [Field K] (d r m k : ℕ) (τ : AuxVar2 r → ℝ) (γ : ℕ → ℝ) (g : ℕ → ℕ) :
     ℕ → Submodule K (CoordPolynomial K fun _ : AuxVar2 r × Fin d => m + 1) :=
   null (κ := Fin 7 × Fin d) (φ := Unit) p K (m + 1) k
     (fun x => aeval (fun y => wittVariables p (fun _ : AuxVar2 r × Fin d => m + 1) K (y, x.2)) (rel r x.1)) (fun x => τ x.1) γ
-    fun j _ => (∏ i, transferMap p _ K (X (sum_product_of_injective_placement r j, i))) ^ g j
+    fun j _ => (∏ i, wittFrobeniusSubstitution p _ K (X (sum_product_of_injective_placement r j, i))) ^ g j
 
 def nullMembershipStatement : Prop :=
   ∀ s l m κ d r k : ℕ, auxiliaryPolynomialExists s l m κ → 1 ≤ d → 2 ≤ r → 2 * s + 1 ≤ l → requiredDegree d r s l m κ ≤ k →
     ∀ (p : ℕ) [Fact p.Prime], k < p → ∀ τ : AuxVar2 r → ℝ, (∀ x, 0 ≤ τ x) → ∃ e e' : Fin d → ℕ,
-      transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (∏ i, X (AuxVar2.c, i) ^ e i * X (AuxVar2.m, i) ^ e' i) ∈
+      wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (∏ i, X (AuxVar2.c, i) ^ e i * X (AuxVar2.m, i) ^ e' i) ∈
         relationNullSubmodule p (PrimeCoordinates.PrimeFieldClosure p) d r m k τ (indicatorWeight d r s l m κ τ) (vanishingOrders d s l m κ) (d + 1)
 
 section Field

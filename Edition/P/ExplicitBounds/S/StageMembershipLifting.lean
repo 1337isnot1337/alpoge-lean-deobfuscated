@@ -202,7 +202,7 @@ theorem stage_member_lifts (hn : 0 < n) (hι : Fintype.card ι ≤ k)
   rw [hZSpec, e] at hPMemZ
   obtain ⟨α, β, γ', hα, hβ, hγ, hDecomp⟩ := exists_auxiliary_bezout_identity (k := k) hn τ ρ u p ⟨i, hi⟩ f a (g i f)
   have hFrobPow : auxiliaryLiftPowers (ι := ι) (s := s) p n g i f =
-      transferMap p _ _ (X (auxVar ⟨i, hi⟩ f 0)) ^ g i f := by
+      wittFrobeniusSubstitution p _ _ (X (auxVar ⟨i, hi⟩ f 0)) ^ g i f := by
     simp only [auxiliaryLiftPowers, factorVar, hi, ↓reduceDIte, map_X]
   rw [← hFrobPow] at hDecomp
   have hb := extended_relation_coeff_power_bound hn hk τ ρ u p (Sum.inr ((⟨i, hi⟩, f), 1))

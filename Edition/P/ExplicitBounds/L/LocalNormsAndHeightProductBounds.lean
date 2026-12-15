@@ -83,14 +83,14 @@ theorem partial_norm_prod_le_scalar_height {m : ℕ} {x : Fin m → K} (hx : x �
     (B : Finset (FinitePlace K)) :
     (∏ w ∈ A, infiniteNorm2 w x ^ w.mult) * ∏ v ∈ B, finiteNorm2 v x ≤
       ((∏ w ∈ A, w y ^ w.mult) * ∏ v ∈ B, v y) *
-        ((∏ w ∈ Finset.univ \ A, c ^ w.mult) * relativeLogHeight2 x) := by
+        ((∏ w ∈ Finset.univ \ A, c ^ w.mult) * relativeMultiplicativeHeight x) := by
   classical
   obtain ⟨F, hSubset18, hFProp, hProdEq11⟩ := exists_common_finprod_support hx hy B
   have hP := prod_abs_eq_one hy
   rw [hFProp, ← Finset.prod_sdiff hSubset18, ← Finset.prod_sdiff (Finset.subset_univ A)] at hP
-  have hR : relativeLogHeight2 x = ((∏ w ∈ Finset.univ \ A, infiniteNorm2 w x ^ w.mult) * ∏ w ∈ A, infiniteNorm2 w x ^ w.mult) *
+  have hR : relativeMultiplicativeHeight x = ((∏ w ∈ Finset.univ \ A, infiniteNorm2 w x ^ w.mult) * ∏ w ∈ A, infiniteNorm2 w x ^ w.mult) *
       ((∏ v ∈ F \ B, finiteNorm2 v x) * ∏ v ∈ B, finiteNorm2 v x) := by
-    rw [relativeLogHeight2, hProdEq11, Finset.prod_sdiff hSubset18, Finset.prod_sdiff (Finset.subset_univ A)]
+    rw [relativeMultiplicativeHeight, hProdEq11, Finset.prod_sdiff hSubset18, Finset.prod_sdiff (Finset.subset_univ A)]
   have hComplProdLe : ∏ w ∈ Finset.univ \ A, w y ^ w.mult ≤
       (∏ w ∈ Finset.univ \ A, c ^ w.mult) * ∏ w ∈ Finset.univ \ A, infiniteNorm2 w x ^ w.mult := by
     rw [← Finset.prod_mul_distrib]
@@ -133,8 +133,8 @@ theorem infinite_norm_singleton_one (w : InfinitePlace K) : infiniteNorm2 w (fun
 theorem finite_norm_singleton_one (v : FinitePlace K) : finiteNorm2 v (fun _ : Fin 1 => (1 : K)) = 1 := by
   simp [finiteNorm2]
 
-theorem height_singleton_one : relativeLogHeight2 (fun _ : Fin 1 => (1 : K)) = 1 := by
-  simp [relativeLogHeight2, infinite_norm_singleton_one, finite_norm_singleton_one]
+theorem height_singleton_one : relativeMultiplicativeHeight (fun _ : Fin 1 => (1 : K)) = 1 := by
+  simp [relativeMultiplicativeHeight, infinite_norm_singleton_one, finite_norm_singleton_one]
 
 open Classical in
 theorem one_le_partial_prod_of_integral {z : K} (hz : z ≠ 0) (hzi : IsIntegral ℤ z) {c : ℝ}
@@ -149,10 +149,10 @@ theorem one_le_partial_prod_of_integral {z : K} (hz : z ≠ 0) (hzi : IsIntegral
 
 theorem height_le_partial_prod_of_integral {m : ℕ} {x : Fin m → K} (hx : x ≠ 0)
     (hxi : ∀ i, IsIntegral ℤ (x i)) (B : Finset (FinitePlace K)) :
-    relativeLogHeight2 x ≤ (∏ w, infiniteNorm2 w x ^ w.mult) * ∏ v ∈ B, finiteNorm2 v x := by
+    relativeMultiplicativeHeight x ≤ (∏ w, infiniteNorm2 w x ^ w.mult) * ∏ v ∈ B, finiteNorm2 v x := by
   classical
   obtain ⟨F, hSubset18, -, hProdEq11⟩ := exists_common_finprod_support hx one_ne_zero B
-  rw [relativeLogHeight2, hProdEq11, ← Finset.prod_sdiff hSubset18]
+  rw [relativeMultiplicativeHeight, hProdEq11, ← Finset.prod_sdiff hSubset18]
   refine mul_le_mul_of_nonneg_left ?_ (Finset.prod_nonneg fun w _ => pow_nonneg (infinite_norm_nonneg w x) _)
   calc (∏ v ∈ F \ B, finiteNorm2 v x) * ∏ v ∈ B, finiteNorm2 v x ≤ 1 * ∏ v ∈ B, finiteNorm2 v x :=
         mul_le_mul_of_nonneg_right (Finset.prod_le_one₀ (fun v _ => finite_norm_nonneg v x)

@@ -45,7 +45,7 @@ theorem differential_divisor_apply {x : F} (hx : isSeparatingParameter k x) (P :
   simp only [differentialDivisor, hfin, ↓reduceDIte, Finsupp.ofSupportFinite_coe]
 
 theorem differential_divisor_change_variable {x t : F} (hx : isSeparatingParameter k x) (ht : isSeparatingParameter k t) :
-    differentialDivisor k t = differentialDivisor k x + coordWeight k (dualDerivation k x t) := by
+    differentialDivisor k t = differentialDivisor k x + principalDivisorOfFunction k (dualDerivation k x t) := by
   ext P
   have h1 : dualDerivation k P.u x ≠ 0 := left_ne_zero_of_mul_eq_one (uniformizer_deriv_mul_reciprocal hx P)
   have h2 : dualDerivation k x t ≠ 0 := (separating_iff_deriv_ne_zero hx).1 ht

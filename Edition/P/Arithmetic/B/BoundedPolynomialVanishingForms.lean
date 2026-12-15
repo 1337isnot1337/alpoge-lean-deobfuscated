@@ -19,65 +19,65 @@ def coeffAbsSum3 {σ : Type} (P : MvPolynomial σ ℤ) : ℕ := ∑ a ∈ P.supp
 section Sum
 variable {σ : Type}
 
-theorem coeff_abs_sum_eq_sum_superset {P : MvPolynomial σ ℤ} {s : Finset (σ →₀ ℕ)} (h : P.support ⊆ s) :
+theorem coeffAbsSum_eq_sum_of_support_subset7 {P : MvPolynomial σ ℤ} {s : Finset (σ →₀ ℕ)} (h : P.support ⊆ s) :
     coeffAbsSum3 P = ∑ a ∈ s, (P.coeff a).natAbs :=
   Finset.sum_subset h fun a _ ha => by rw [MvPolynomial.notMem_support_iff.1 ha, Int.natAbs_zero]
 
-theorem coeff_abs_sum_add_le2 (P Q : MvPolynomial σ ℤ) : coeffAbsSum3 (P + Q) ≤ coeffAbsSum3 P + coeffAbsSum3 Q := by
+theorem coeffAbsSum_add_le6 (P Q : MvPolynomial σ ℤ) : coeffAbsSum3 (P + Q) ≤ coeffAbsSum3 P + coeffAbsSum3 Q := by
   classical
-  rw [coeff_abs_sum_eq_sum_superset (support_add (p := P) (q := Q)),
-    coeff_abs_sum_eq_sum_superset (P := P) (Finset.subset_union_left (s₂ := Q.support)),
-    coeff_abs_sum_eq_sum_superset (P := Q) (Finset.subset_union_right (s₁ := P.support)), ← Finset.sum_add_distrib]
+  rw [coeffAbsSum_eq_sum_of_support_subset7 (support_add (p := P) (q := Q)),
+    coeffAbsSum_eq_sum_of_support_subset7 (P := P) (Finset.subset_union_left (s₂ := Q.support)),
+    coeffAbsSum_eq_sum_of_support_subset7 (P := Q) (Finset.subset_union_right (s₁ := P.support)), ← Finset.sum_add_distrib]
   exact Finset.sum_le_sum fun a _ => by simpa using Int.natAbs_add_le _ _
 
-theorem coeff_abs_sum_sum_le {ι : Type} (s : Finset ι) (f : ι → MvPolynomial σ ℤ) :
+theorem coeffAbsSum_sum_le5 {ι : Type} (s : Finset ι) (f : ι → MvPolynomial σ ℤ) :
     coeffAbsSum3 (∑ i ∈ s, f i) ≤ ∑ i ∈ s, coeffAbsSum3 (f i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simp [coeffAbsSum3]
   | insert i s hi ih =>
     rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (coeff_abs_sum_add_le2 _ _).trans (Nat.add_le_add_left ih _)
+    exact (coeffAbsSum_add_le6 _ _).trans (Nat.add_le_add_left ih _)
 
-theorem coeff_abs_sum_monomial (a : σ →₀ ℕ) (c : ℤ) : coeffAbsSum3 (monomial a c : MvPolynomial σ ℤ) = c.natAbs := by
+theorem coeffAbsSum_monomial3 (a : σ →₀ ℕ) (c : ℤ) : coeffAbsSum3 (monomial a c : MvPolynomial σ ℤ) = c.natAbs := by
   classical
-  rw [coeff_abs_sum_eq_sum_superset support_monomial_subset]
+  rw [coeffAbsSum_eq_sum_of_support_subset7 support_monomial_subset]
   simp
 
-theorem coeff_abs_sum_mul_le (P Q : MvPolynomial σ ℤ) : coeffAbsSum3 (P * Q) ≤ coeffAbsSum3 P * coeffAbsSum3 Q := by
+theorem coeffAbsSum_mul_le5 (P Q : MvPolynomial σ ℤ) : coeffAbsSum3 (P * Q) ≤ coeffAbsSum3 P * coeffAbsSum3 Q := by
   have h : P * Q = ∑ a ∈ P.support, ∑ b ∈ Q.support, monomial (a + b) (P.coeff a * Q.coeff b) := by
     conv_lhs => rw [P.as_sum, Q.as_sum]
     rw [Finset.sum_mul_sum]
     simp only [monomial_mul_monomial]
   rw [h, coeffAbsSum3, coeffAbsSum3, coeffAbsSum3, Finset.sum_mul_sum]
-  refine (coeff_abs_sum_sum_le _ _).trans (Finset.sum_le_sum fun a _ => ?_)
-  refine (coeff_abs_sum_sum_le _ _).trans (Finset.sum_le_sum fun b _ => ?_)
-  rw [coeff_abs_sum_monomial, Int.natAbs_mul]
+  refine (coeffAbsSum_sum_le5 _ _).trans (Finset.sum_le_sum fun a _ => ?_)
+  refine (coeffAbsSum_sum_le5 _ _).trans (Finset.sum_le_sum fun b _ => ?_)
+  rw [coeffAbsSum_monomial3, Int.natAbs_mul]
 
-theorem coeff_abs_sum_X_pow (i : σ) (m : ℕ) : coeffAbsSum3 (X i ^ m : MvPolynomial σ ℤ) = 1 := by
-  rw [X_pow_eq_monomial, coeff_abs_sum_monomial, Int.natAbs_one]
+theorem coeffAbsSum_X_pow2 (i : σ) (m : ℕ) : coeffAbsSum3 (X i ^ m : MvPolynomial σ ℤ) = 1 := by
+  rw [X_pow_eq_monomial, coeffAbsSum_monomial3, Int.natAbs_one]
 
-theorem coeff_abs_sum_C (c : ℤ) : coeffAbsSum3 (C c : MvPolynomial σ ℤ) = c.natAbs := coeff_abs_sum_monomial 0 c
+theorem coeff_abs_sum_C (c : ℤ) : coeffAbsSum3 (C c : MvPolynomial σ ℤ) = c.natAbs := coeffAbsSum_monomial3 0 c
 
-theorem coeff_abs_sum_prod_le {ι : Type} (s : Finset ι) (f : ι → MvPolynomial σ ℤ) :
+theorem coeffAbsSum_prod_le3 {ι : Type} (s : Finset ι) (f : ι → MvPolynomial σ ℤ) :
     coeffAbsSum3 (∏ i ∈ s, f i) ≤ ∏ i ∈ s, coeffAbsSum3 (f i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simpa using (coeff_abs_sum_C (σ := σ) 1).le
   | insert i s hi ih =>
     rw [Finset.prod_insert hi, Finset.prod_insert hi]
-    exact (coeff_abs_sum_mul_le _ _).trans (Nat.mul_le_mul_left _ ih)
+    exact (coeffAbsSum_mul_le5 _ _).trans (Nat.mul_le_mul_left _ ih)
 
 theorem Size2.mono {g g' : ℕ} {P : MvPolynomial σ ℤ} (h : Size2 g P) (hg : g ≤ g') : Size2 g' P :=
   ⟨h.1.trans hg, h.2.trans (Nat.pow_le_pow_right two_pos hg)⟩
 
 theorem Size2.mul {g g' : ℕ} {P Q : MvPolynomial σ ℤ} (h : Size2 g P) (h' : Size2 g' Q) : Size2 (g + g') (P * Q) :=
   ⟨(totalDegree_mul _ _).trans (Nat.add_le_add h.1 h'.1),
-    (coeff_abs_sum_mul_le P Q).trans (by rw [pow_add]; exact Nat.mul_le_mul h.2 h'.2)⟩
+    (coeffAbsSum_mul_le5 P Q).trans (by rw [pow_add]; exact Nat.mul_le_mul h.2 h'.2)⟩
 
-theorem bounded_finset_prod_uniform {ι : Type} {g : ℕ} (s : Finset ι) (f : ι → MvPolynomial σ ℤ) (h : ∀ i ∈ s, Size2 g (f i)) :
+theorem size_prod {ι : Type} {g : ℕ} (s : Finset ι) (f : ι → MvPolynomial σ ℤ) (h : ∀ i ∈ s, Size2 g (f i)) :
     Size2 (g * s.card) (∏ i ∈ s, f i) := by
-  refine ⟨(totalDegree_finsetProd _ _).trans ?_, (coeff_abs_sum_prod_le s f).trans ?_⟩
+  refine ⟨(totalDegree_finsetProd _ _).trans ?_, (coeffAbsSum_prod_le3 s f).trans ?_⟩
   · rw [mul_comm]
     exact Finset.sum_le_card_nsmul _ _ _ fun i hi => (h i hi).1
   · rw [pow_mul]
@@ -134,7 +134,7 @@ theorem exists_finset_bounded_polynomials (n E : ℕ) : ∃ S : Finset (MvPolyno
   rw [pow_add]
   linarith
 
-theorem abs_minpoly_coeff_le_house_pow {d : ℕ} {M : ℤ} {p : Polynomial ℤ} (hp : p ∈ boundedIntPolynomials d M) {j : ℕ} (hj : j ≤ d) :
+theorem abs_coeff_le_of_mem_boundedPolys {d : ℕ} {M : ℤ} {p : Polynomial ℤ} (hp : p ∈ boundedIntPolynomials d M) {j : ℕ} (hj : j ≤ d) :
     |p.coeff j| ≤ M := by
   obtain ⟨c, hc, rfl⟩ := Finset.mem_image.1 hp
   have h : (∑ i : Fin (d + 1), Polynomial.monomial (i : ℕ) (c i)).coeff j = c ⟨j, Nat.lt_succ_of_le hj⟩ := by
@@ -162,7 +162,7 @@ theorem exists_annihilator_of_log_height_le {F : Type} [Field F] [NumberField F]
     rw [Polynomial.comp_C_mul_X_coeff, Polynomial.coeff_eq_zero_of_natDegree_lt (by omega), zero_mul]
   · rw [Polynomial.comp_C_mul_X_coeff]
     by_cases hi : i ≤ finrank ℚ F
-    · have h1 := (abs_minpoly_coeff_le_house_pow hp hi).trans (coeff_ceiling_le_pow_two_mul_nine _ B)
+    · have h1 := (abs_coeff_le_of_mem_boundedPolys hp hi).trans (coeff_ceiling_le_pow_two_mul_nine _ B)
       have h2 : 2 ^ finrank ℚ F * 9 ^ (B * finrank ℚ F) * m ^ i ≤ 2 ^ (5 * B * d + d) := by
         calc 2 ^ finrank ℚ F * 9 ^ (B * finrank ℚ F) * m ^ i ≤ 2 ^ d * 9 ^ (B * d) * (3 ^ B) ^ d :=
               Nat.mul_le_mul (Nat.mul_le_mul (Nat.pow_le_pow_right two_pos hd)
@@ -196,19 +196,19 @@ theorem size_to_mv_polynomial {σ : Type} (l : σ) {d c : ℕ} {p : Polynomial �
       C_mul_X_pow_eq_monomial]
   rw [h]
   refine ⟨totalDegree_finsetSum_le fun i hi => (totalDegree_monomial_le _ _).trans ?_,
-    (coeff_abs_sum_sum_le _ _).trans ?_⟩
+    (coeffAbsSum_sum_le5 _ _).trans ?_⟩
   · have := Finset.mem_range.1 hi
     simp only [id, Finsupp.sum_single_index]
     omega
   · refine (Finset.sum_le_card_nsmul _ _ (2 ^ c) fun i hi => ?_).trans ?_
-    · have := abs_minpoly_coeff_le_house_pow hp (Nat.le_of_lt_succ (Finset.mem_range.1 hi))
+    · have := abs_coeff_le_of_mem_boundedPolys hp (Nat.le_of_lt_succ (Finset.mem_range.1 hi))
       rw [Int.abs_eq_natAbs] at this
-      rw [coeff_abs_sum_monomial]
+      rw [coeffAbsSum_monomial3]
       exact_mod_cast this
     · rw [Finset.card_range, smul_eq_mul, pow_add, mul_comm]
       exact Nat.mul_le_mul_left _ Nat.lt_two_pow_self
 
-theorem exists_homogenization_of_chart {M n : ℕ} (b : Fin (M + 1)) (T : Fin n → Fin (M + 1)) (H : MvPolynomial (Fin n) ℤ) :
+theorem exists_homogenization_coeffAbsSum_le {M n : ℕ} (b : Fin (M + 1)) (T : Fin n → Fin (M + 1)) (H : MvPolynomial (Fin n) ℤ) :
     ∃ Q : MvPolynomial (Fin (M + 1)) ℤ, Q.IsHomogeneous H.totalDegree ∧ coeffAbsSum3 Q ≤ coeffAbsSum3 H ∧
       ∀ (L : Type) [Field L] (x : Fin (M + 1) → L), x b ≠ 0 →
         aeval x Q = x b ^ H.totalDegree * aeval (fun l => x (T l) / x b) H := by
@@ -225,9 +225,9 @@ theorem exists_homogenization_of_chart {M n : ℕ} (b : Fin (M + 1)) (T : Fin n 
     convert h1.mul h2 using 1
     rw [Finsupp.degree_eq_sum] at hdeg ⊢
     omega
-  · refine (coeff_abs_sum_sum_le _ _).trans (Finset.sum_le_sum fun a _ => ?_)
-    refine (coeff_abs_sum_mul_le _ _).trans ((Nat.mul_le_mul (coeff_abs_sum_mul_le _ _) (coeff_abs_sum_prod_le _ _)).trans ?_)
-    simp only [coeff_abs_sum_X_pow, coeff_abs_sum_C, Finset.prod_const_one, mul_one, le_refl]
+  · refine (coeffAbsSum_sum_le5 _ _).trans (Finset.sum_le_sum fun a _ => ?_)
+    refine (coeffAbsSum_mul_le5 _ _).trans ((Nat.mul_le_mul (coeffAbsSum_mul_le5 _ _) (coeffAbsSum_prod_le3 _ _)).trans ?_)
+    simp only [coeffAbsSum_X_pow2, coeff_abs_sum_C, Finset.prod_const_one, mul_one, le_refl]
   · intro L _ x hx
     have hH : aeval (fun l => x (T l) / x b) H =
         ∑ a ∈ H.support, aeval (fun l => x (T l) / x b) (monomial a (H.coeff a)) := by
@@ -267,8 +267,8 @@ theorem exists_uniform_vanishing_form (M n E d B : ℕ) (b : Fin (M + 1)) (T : F
   set S₂ := (boundedIntPolynomials d (2 ^ c)).filter (· ≠ 0)
   set H : MvPolynomial (Fin n) ℤ := (∏ P ∈ S₁, P) * ∏ p ∈ S₂, Polynomial.toMvPolynomial ⟨0, hn⟩ p with hH
   have hsize : Size2 (E * S₁.card + (c + d) * S₂.card) H :=
-    (bounded_finset_prod_uniform S₁ (fun P => P) fun P hP => (hS P).1 (Finset.mem_filter.1 hP).1).mul
-      (bounded_finset_prod_uniform S₂ _ fun p hp => size_to_mv_polynomial _ (Finset.mem_filter.1 hp).1)
+    (size_prod S₁ (fun P => P) fun P hP => (hS P).1 (Finset.mem_filter.1 hP).1).mul
+      (size_prod S₂ _ fun p hp => size_to_mv_polynomial _ (Finset.mem_filter.1 hp).1)
   have h₁ : E * S₁.card + 1 ≤ 2 ^ (E + 3) ^ (n + 1) := by
     refine mul_add_one_le_two_pow ((Finset.card_filter_le _ _).trans hcard) ?_
     have h1 : (E + 1) ^ n ≤ (E + 3) ^ n := Nat.pow_le_pow_left (by omega) _
@@ -288,7 +288,7 @@ theorem exists_uniform_vanishing_form (M n E d B : ℕ) (b : Fin (M + 1)) (T : F
       omega
     · rw [hc]
       nlinarith [Nat.zero_le (B * d), Nat.zero_le (B * d * d), Nat.zero_le (d * d)]
-  obtain ⟨Q, hQ, hQs, hRealization⟩ := exists_homogenization_of_chart b T H
+  obtain ⟨Q, hQ, hQs, hRealization⟩ := exists_homogenization_coeffAbsSum_le b T H
   have hhom : (X b * Q).IsHomogeneous (H.totalDegree + 1) := by
     have := (isHomogeneous_X ℤ b).mul hQ
     rwa [Nat.add_comm 1] at this
@@ -298,8 +298,8 @@ theorem exists_uniform_vanishing_form (M n E d B : ℕ) (b : Fin (M + 1)) (T : F
     exact Polynomial.toMvPolynomial_injective _ (h0.trans (map_zero _).symm)
   · have := hsize.1
     omega
-  · refine (coeff_abs_sum_mul_le _ _).trans ?_
-    rw [← pow_one (X b), coeff_abs_sum_X_pow, one_mul]
+  · refine (coeffAbsSum_mul_le5 _ _).trans ?_
+    rw [← pow_one (X b), coeffAbsSum_X_pow2, one_mul]
     exact hQs.trans (hsize.mono (by omega)).2
   · intro hx
     rw [map_mul, aeval_X, hx, zero_mul]

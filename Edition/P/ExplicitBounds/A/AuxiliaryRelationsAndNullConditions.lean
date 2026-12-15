@@ -25,7 +25,7 @@ def auxiliaryNullSpace (p : ℕ) [Fact p.Prime] (N q d : ℕ) {R : Type} [CommRi
     (fun x => eval₂ ((WittVector.map C).comp (σ x.2))
       (fun l => wittVariables p (fun _ : PresentationVariable N q d × Fin d => m) (PrimeCoordinates.PrimeFieldClosure p) (l, x.2)) (ρ x.1))
           (fun x => τ x.1) γ
-    (fun j _ => (∏ i, transferMap p _ _ (X (distinguishedVariable j, i))) ^ g j)
+    (fun j _ => (∏ i, wittFrobeniusSubstitution p _ _ (X (distinguishedVariable j, i))) ^ g j)
 
 def AuxiliaryNullMembership : Prop :=
   ∀ (N q d t u : ℕ), 2 ≤ N → 1 ≤ d →
@@ -35,7 +35,7 @@ def AuxiliaryNullMembership : Prop :=
     shiftCoeff2 ≤ d → j₁ ≠ j₂ → ¬ (p : ℤ) ∣ M → ¬ (p : ℤ) ∣ M₀ → (∀ i f, (σ i (B f).det).coeff 0 ≠ 0) →
   ∀ (c : Fin d → Fin N → ℝ) (h' : ℝ), (∀ ρ i, -(2 * d * N : ℝ) ≤ c ρ i ∧ c ρ i ≤ 1) → 0 ≤ h' →
   ∃ ex : Fin d → ℕ,
-    transferMap p _ (PrimeCoordinates.PrimeFieldClosure p)
+    wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p)
             (∏ i, X (PresentationVariable.energy, i) ^ initialExponent N q d t * X (PresentationVariable.g, i) ^ stageIncrement N q d t * X (PresentationVariable.fifthSingleton, i) ^ ex i) ∈
       auxiliaryNullSpace p N q d σ (wittOrder N q t + 1) (complexityBound N q d t u)
         (auxiliaryRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂) (variableWeight N q d t c h') (nullWeightThreshold N q d t u h')
@@ -88,7 +88,7 @@ def IntegralSolutionExistence (cF : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ)
     (cF N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →
     (substitutionScale N q t : ℝ) * Real.log (placesNormProduct T) ≤ J →
     ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) →
-        J / ((u : ℝ) + 1) < affineHeight2 ξ →
+        J / ((u : ℝ) + 1) < absoluteLogProjectiveHeight ξ →
     ∃ (z : PresentationVariable N q d → 𝓞 F) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N)
       (c' : Fin d → Fin N → ℝ) (h' : ℝ), IntegralSolutionBounds N q d t u B matrixIndex M M₀ shiftCoeff2 j₁ j₂ c' h'
           ((cF N q d t u : ℝ) * matrixDiscriminantHeight B) J z

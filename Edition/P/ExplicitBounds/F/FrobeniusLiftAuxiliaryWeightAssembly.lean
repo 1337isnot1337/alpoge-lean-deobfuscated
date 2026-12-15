@@ -37,7 +37,7 @@ private theorem inverse_det_coeff_zero_ne_zero {p : ℕ} [Fact p.Prime] {N q d :
 
 private theorem frobenius_lift_aeval_binary {p : ℕ} [Fact p.Prime] {ι : Type} (dep : ι → ℕ) {K : Type} [Field K]
     (f : Fin 2 → MvPolynomial ι K) (h : MvPolynomial (Fin 2) K) :
-    transferMap p dep K (aeval f h) = aeval (fun j => transferMap p dep K (f j)) h := by
+    wittFrobeniusSubstitution p dep K (aeval f h) = aeval (fun j => wittFrobeniusSubstitution p dep K (f j)) h := by
   rw [← AlgHom.comp_apply, comp_aeval]
 
 private theorem homogeneous_lift_product_weight_bound {p : ℕ} [Fact p.Prime] {N q d t u : ℕ} {R : Type} [CommRing R] (hN :
@@ -47,8 +47,8 @@ private theorem homogeneous_lift_product_weight_bound {p : ℕ} [Fact p.Prime] {
     (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N) (c : Fin d → Fin N → ℝ) (h' : ℝ) (hNondegeneracy : LiftedRelationsMembership)
     (hKappaLower : 1 ≤ importedKappa22 N q d t u) (h : Fin d → MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)) (δ : Fin d → ℕ)
     (hhom : ∀ i, (h i).IsHomogeneous (δ i)) (hle : ∀ i, δ i ≤ importedKappa16 N q d t) {δ₁ : ℝ}
-    (hFrobeniusProduct : ∏ i, transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
-        (X (MultiIndexPresentationVariable.energy, i)) ^ importedKappa12 N q d t * transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q
+    (hFrobeniusProduct : ∏ i, wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+        (X (MultiIndexPresentationVariable.energy, i)) ^ importedKappa12 N q d t * wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q
             t + 1) (PrimeCoordinates.PrimeFieldClosure p) (aeval ![signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((MultiIndexPresentationVariable.y b j' :
                 MultiIndexPresentationVariable N q d (importedKappa5 N t)), i)) j₁, signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((MultiIndexPresentationVariable.y b j' :
                     MultiIndexPresentationVariable N q d (importedKappa5 N t)), i)) j₂] (h i)) ∈
@@ -69,7 +69,7 @@ private theorem homogeneous_lift_product_weight_bound {p : ℕ} [Fact p.Prime] {
             importedKappa16 N q d t))) := by
   classical
   have hIndexedBound := fun i => frobenius_lift_relation_mem hNondegeneracy σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ i hKappaLower
-  have hX1 : ∀ l, transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure
+  have hX1 : ∀ l, wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure
       p) (X l) ∈ weightAtMost p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure
           p) 1 1 :=
               fun l => WeightFiltration.frobenius_lift_x_mem_weight_one3 (p := p) (K := (PrimeCoordinates.PrimeFieldClosure p)) (importedKappa10 N q t) l
@@ -79,72 +79,72 @@ private theorem homogeneous_lift_product_weight_bound {p : ℕ} [Fact p.Prime] {
     have : (2 : ℝ) ≤ N := by exact_mod_cast hN
     linarith
   have hDeltaUpper : ∀ i, (δ i : ℝ) ≤ importedKappa16 N q d t := fun i => by exact_mod_cast hle i
-  have hEqProdLifts : liftedEnergyGProduct2 p N q d t = ∏ i, transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t +
-      1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.energy, i)) ^ importedKappa12 N q d t * transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) ×
+  have hEqProdLifts : liftedEnergyGProduct2 p N q d t = ∏ i, wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t +
+      1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.energy, i)) ^ importedKappa12 N q d t * wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) ×
           Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.g, i)) ^ importedKappa16 N q d t := by
     simp only [liftedEnergyGProduct2, map_prod, map_mul, map_pow]
   have hEvalEq : liftedBinaryFormProduct p N q d t (fun i => shearSecondVariable (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) (h i)) =
-      ∏ i, aeval (fun j => transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1)
+      ∏ i, aeval (fun j => wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1)
           (PrimeCoordinates.PrimeFieldClosure p) ((![X (MultiIndexPresentationVariable.a, i), X (MultiIndexPresentationVariable.fifthSingleton, i)] : Fin 2 → MvPolynomial _
               (PrimeCoordinates.PrimeFieldClosure p)) j))
         (shearSecondVariable (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) (h i)) := by
     simp only [liftedBinaryFormProduct, map_prod, frobenius_lift_aeval_binary]
-  have eA : ∀ i, (fun j => transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1)
+  have eA : ∀ i, (fun j => wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1)
       (PrimeCoordinates.PrimeFieldClosure p) ((![X (MultiIndexPresentationVariable.a, i), X (MultiIndexPresentationVariable.fifthSingleton, i)] : Fin 2 → MvPolynomial _ (PrimeCoordinates.PrimeFieldClosure
           p)) j)) =
-      ![transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
-          (MultiIndexPresentationVariable.a, i)), transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t +
+      ![wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
+          (MultiIndexPresentationVariable.a, i)), wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t +
               1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.fifthSingleton, i))] := by
     intro i; funext j; fin_cases j <;> rfl
   simp only [eA] at hEvalEq
   rw [hEqProdLifts, hEvalEq, ← Finset.prod_mul_distrib]
-  have eT : ∀ i, transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure
-      p) (X (MultiIndexPresentationVariable.energy, i)) ^ importedKappa12 N q d t * transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q
+  have eT : ∀ i, wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure
+      p) (X (MultiIndexPresentationVariable.energy, i)) ^ importedKappa12 N q d t * wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q
           t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.g, i)) ^ importedKappa16 N q d t *
-      aeval ![transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
-          (MultiIndexPresentationVariable.a, i)), transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t +
+      aeval ![wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
+          (MultiIndexPresentationVariable.a, i)), wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t +
               1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.fifthSingleton, i))] (shearSecondVariable (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) (h i)) =
-      (transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
-          (MultiIndexPresentationVariable.energy, i)) ^ importedKappa12 N q d t * transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t
+      (wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
+          (MultiIndexPresentationVariable.energy, i)) ^ importedKappa12 N q d t * wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t
               + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.g, i)) ^ (importedKappa16 N q d t - δ i)) *
-      (transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.g,
+      (wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.g,
           i)) ^ δ i *
-        aeval ![transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
-            (MultiIndexPresentationVariable.a, i)), transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t +
+        aeval ![wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
+            (MultiIndexPresentationVariable.a, i)), wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t +
                 1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.fifthSingleton, i))] (shearSecondVariable (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) (h
                     i))) := by
     intro i
-    have e : transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
+    have e : wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
         (MultiIndexPresentationVariable.g, i)) ^ importedKappa16 N q d t =
-        transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
-                (MultiIndexPresentationVariable.g, i)) ^ (importedKappa16 N q d t - δ i) * transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d =>
+        wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
+                (MultiIndexPresentationVariable.g, i)) ^ (importedKappa16 N q d t - δ i) * wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d =>
                     importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.g, i)) ^ δ i := by
       rw [← pow_add, Nat.sub_add_cancel (hle i)]
     rw [e]; ring
   rw [Finset.prod_congr rfl fun i _ => eT i, Finset.prod_mul_distrib]
   set α : Fin d → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1 := fun
-      i => transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
+      i => wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
           (MultiIndexPresentationVariable.g, i)) ^ δ i *
-    aeval ![transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
-        (MultiIndexPresentationVariable.a, i)), transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure
+    aeval ![wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
+        (MultiIndexPresentationVariable.a, i)), wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure
             p) (X (MultiIndexPresentationVariable.fifthSingleton, i))] (shearSecondVariable (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) (h i)) with hα
   set β : Fin d → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1 := fun
       i => C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) ^ δ i *
-    transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (aeval ![signedMinorPoly
+    wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (aeval ![signedMinorPoly
             (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((MultiIndexPresentationVariable.y b j' : MultiIndexPresentationVariable N q d (importedKappa5 N t)),
                 i)) j₁, signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((MultiIndexPresentationVariable.y b j' : MultiIndexPresentationVariable N q d (importedKappa5 N t)),
                     i)) j₂] (h i)) with hβ
   set coordPolys : Fin d → CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1 :=
-      fun i => transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
+      fun i => wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
           (MultiIndexPresentationVariable.energy, i)) ^ importedKappa12 N q d t *
-    transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.g,
+    wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.g,
             i)) ^ (importedKappa16 N q d t - δ i) with hP1
   have hAlphaWeight : ∀ i, α i ∈ weightAtMost p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t +
       1) (PrimeCoordinates.PrimeFieldClosure p) 1 (((N : ℝ) + 1) * importedKappa16 N q d t) := by
     intro i
-    have h1 := WeightFiltration.aeval_mem_weight_of_total_degree_le2 (p := p) (ω := 1) ![transferMap p
+    have h1 := WeightFiltration.aeval_mem_weight_of_total_degree_le2 (p := p) (ω := 1) ![wittFrobeniusSubstitution p
         (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d =>
-        importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.a, i)), transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) ×
+        importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.a, i)), wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) ×
                 Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.fifthSingleton, i))]
       zero_le_one (fun j => by fin_cases j <;> exact hX1 _) (shearSecondVariable (shiftCoeff2 : (PrimeCoordinates.PrimeFieldClosure p)) (h
           i))
@@ -155,17 +155,17 @@ private theorem homogeneous_lift_product_weight_bound {p : ℕ} [Fact p.Prime] {
       1) (PrimeCoordinates.PrimeFieldClosure p) 1 (((N : ℝ) + 1) * importedKappa16 N q d t) := by
     intro i
     have h1 := WeightFiltration.aeval_mem_weight_of_total_degree_le2 (p := p) (ω := 1)
-        (fun j => transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) ×
+        (fun j => wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) ×
         Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) ((![signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((MultiIndexPresentationVariable.y b
             j' : MultiIndexPresentationVariable N q d (importedKappa5 N t)), i)) j₁, signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((MultiIndexPresentationVariable.y b j' :
                 MultiIndexPresentationVariable N q d (importedKappa5 N t)), i)) j₂] :
       Fin 2 → MvPolynomial _ (PrimeCoordinates.PrimeFieldClosure p)) j)) (Nat.cast_nonneg (N - 1)) (fun j => by
         fin_cases j
-        · show transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure
+        · show wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure
             p) (signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((MultiIndexPresentationVariable.y b j' : MultiIndexPresentationVariable N q d (importedKappa5 N t)), i))
                 j₁) ∈ _
           exact frobenius_lift_minor_mem_weight (p := p) (K := (PrimeCoordinates.PrimeFieldClosure p)) (importedKappa10 N q t) N _ j₁
-        · show transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure
+        · show wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure
             p) (signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((MultiIndexPresentationVariable.y b j' : MultiIndexPresentationVariable N q d (importedKappa5 N t)), i))
                 j₂) ∈ _
           exact frobenius_lift_minor_mem_weight (p := p) (K := (PrimeCoordinates.PrimeFieldClosure p)) (importedKappa10 N q t) N _ j₂) (h i) (hhom
@@ -198,19 +198,19 @@ private theorem homogeneous_lift_product_weight_bound {p : ℕ} [Fact p.Prime] {
   rw [hSumConstFin] at hProdWeight
   rw [hSumConstFin] at hdiff
   have e2 : (∏ i, coordPolys i) * ∏ i, α i = (∏ i, coordPolys i) * (∏ i, α i - ∏ i, β i) +
-      (∏ i, (C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) ^ δ i * transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10
+      (∏ i, (C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) ^ δ i * wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10
           N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.g, i)) ^ (importedKappa16 N q d t - δ i))) *
-        ∏ i, transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
+        ∏ i, wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
             (MultiIndexPresentationVariable.energy, i)) ^ importedKappa12 N q d t *
-          transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (aeval
+          wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (aeval
                   ![signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((MultiIndexPresentationVariable.y b j' : MultiIndexPresentationVariable N q d (importedKappa5 N t)), i)) j₁,
                       signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((MultiIndexPresentationVariable.y b j' : MultiIndexPresentationVariable N q d (importedKappa5 N t)),
                               i)) j₂] (h i)) := by
-    have : (∏ i, coordPolys i) * ∏ i, β i = (∏ i, (C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) ^ δ i * transferMap p (fun _ : MultiIndexPresentationVariable N
+    have : (∏ i, coordPolys i) * ∏ i, β i = (∏ i, (C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) ^ δ i * wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N
         q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.g, i)) ^ (importedKappa16 N q d t
             - δ i))) *
-        ∏ i, transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
-            (MultiIndexPresentationVariable.energy, i)) ^ importedKappa12 N q d t * transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q
+        ∏ i, wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
+            (MultiIndexPresentationVariable.energy, i)) ^ importedKappa12 N q d t * wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q
                 t + 1) (PrimeCoordinates.PrimeFieldClosure p) (aeval ![signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((MultiIndexPresentationVariable.y b j' :
                     MultiIndexPresentationVariable N q d (importedKappa5 N t)), i)) j₁, signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((MultiIndexPresentationVariable.y b
                         j' : MultiIndexPresentationVariable N q d (importedKappa5 N t)), i)) j₂] (h i)) := by
@@ -221,7 +221,7 @@ private theorem homogeneous_lift_product_weight_bound {p : ℕ} [Fact p.Prime] {
   refine add_mem ?_ ?_
   · exact mem_submodule_mul_of_le2 le_sup_right (weight_at_most_mono5 (le_max_of_le_right (le_of_eq (by ring))))
       (mul_mem_submodule_mul_weight_left2 _ hProdWeight hdiff)
-  · have hQ : ∏ i, (C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) ^ δ i * transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d
+  · have hQ : ∏ i, (C (M₀ : (PrimeCoordinates.PrimeFieldClosure p)) ^ δ i * wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d
       => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.g, i)) ^ (importedKappa16 N q d t - δ i)) ∈
         weightAtMost p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) 1 (∑ _i :
                 Fin d, (importedKappa16 N q d t : ℝ)) :=
@@ -323,7 +323,7 @@ theorem auxiliary_conclusion_of_weight_bounds : BinaryFormCertificateAssembly :=
                 i)) - R' ∈ relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t + 1) (importedKappa22 N q d t u)
           (wittRelationFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (importedKappa10 N q t + 1)) * weightAtMost p _ _ 1 (evaluationWeightBound N q d t)) ∧
       energyScaledEvaluation p N q d t (importedKappa10 N q t + 1) i a (D p (PrimeCoordinates.PrimeFieldClosure p) I (P0 i)) ∈
-        (Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.squareInterp, i)) ^ importedKappa12 N q d
+        (Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (MultiIndexPresentationVariable.squareInterp, i)) ^ importedKappa12 N q d
             t} ⊔ relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (importedKappa10 N q t + 1) (importedKappa22 N q d t u)
           (wittRelationFamily p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (importedKappa10 N q t + 1))) * weightAtMost p _ _ 1 (evaluationWeightBound N q d t) ∧
       energyScaledEvaluation p N q d t (importedKappa10 N q t + 1) i a (D p (PrimeCoordinates.PrimeFieldClosure p) I (P0 i)) ∈
@@ -372,13 +372,13 @@ theorem auxiliary_conclusion_of_weight_bounds : BinaryFormCertificateAssembly :=
     (fun ch : WittMultiIndex (fun _ : Fin N => importedKappa10 N q t + 1) × (Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
         =>
       indexWeight p 1 ch.1 ≤ 4 * (importedKappa10 N q t : ℝ) + 3)
-    (fun i => transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
+    (fun i => wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p) (X
         (MultiIndexPresentationVariable.energy, i)) ^ importedKappa12 N q d t)
     (fun i ch => ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => importedKappa10 N q t + 1) (wittRowCombination p N q d t (importedKappa10 N q
         t + 1) i ch.2)
       (D p (PrimeCoordinates.PrimeFieldClosure p) ch.1 (P0 i)))
     (fun _ => {h | h ≠ 0 ∧ ∃ δ, h.IsHomogeneous δ ∧ δ ≤ importedKappa16 N q d t})
-    (fun i h => transferMap p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+    (fun i h => wittFrobeniusSubstitution p (fun _ : MultiIndexPresentationVariable N q d (importedKappa5 N t) × Fin d => importedKappa10 N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
         (aeval ![signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((MultiIndexPresentationVariable.y b j' : MultiIndexPresentationVariable N q d (importedKappa5 N t)), i)) j₁,
             signedMinorPoly (PrimeCoordinates.PrimeFieldClosure p) (fun b j' => ((MultiIndexPresentationVariable.y b j' : MultiIndexPresentationVariable N q d (importedKappa5 N t)), i)) j₂] h))
     (δ₀ := d * (importedKappa12 N q d t + (importedKappa14 N q d t : ℝ) + evaluationWeightBound N q d t)) (b := finalWeightBound N (importedKappa10 N q t)

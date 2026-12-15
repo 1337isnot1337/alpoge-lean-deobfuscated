@@ -27,7 +27,7 @@ def orthogonalVectorHeightBound (growthFn : ℕ → ℕ → ℕ → ℕ → ℕ 
       -((d : ℝ) * J / ((t : ℝ) + 1)) →
     (growthFn N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →
     (substitutionScale N q t : ℝ) * Real.log (placesNormProduct T) ≤ J →
-    ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) → affineHeight2 ξ ≤
+    ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) → absoluteLogProjectiveHeight ξ ≤
         J / ((u : ℝ) + 1)
 
 def boundedWeightOrthogonalHeightBound (growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
@@ -49,7 +49,7 @@ def boundedWeightOrthogonalHeightBound (growthFn : ℕ → ℕ → ℕ → ℕ �
       -((d : ℝ) * J / ((t : ℝ) + 1)) →
     (growthFn N q d t u : ℝ) * matrixDiscriminantHeight B ≤ J →
     (substitutionScale N q t : ℝ) * Real.log (placesNormProduct T) ≤ J →
-    ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) → affineHeight2 ξ ≤
+    ∀ ξ : Fin N → F, ξ ≠ 0 → (∀ b, ξ ⬝ᵥ (fun i => ((y b i : 𝓞 F) : F)) = 0) → absoluteLogProjectiveHeight ξ ≤
         J / ((u : ℝ) + 1)
 
 def weightLowerBoundReduction : Prop := ∀ growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ, boundedWeightOrthogonalHeightBound growthFn → orthogonalVectorHeightBound (importedKappa30 growthFn)

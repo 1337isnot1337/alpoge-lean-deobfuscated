@@ -180,7 +180,7 @@ theorem root_height_bound_of_coeff_power : RootHeightLogBound := by
       _ = (f.natDegree + 1) * X ^ A := by simp
       _ ≤ (r + 1) * X ^ A := by
           gcongr
-  have hLogXLe : Real.log 2 ≤ Real.log X := Real.log_le_log (by norm_num) hX
+  have hLogLe : Real.log 2 ≤ Real.log X := Real.log_le_log (by norm_num) hX
   have hLogTwo : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hr : 0 ≤ Real.log (r + 1) := Real.log_nonneg (by linarith [(r.cast_nonneg : (0 : ℝ) ≤ r)])
   calc ht α ≤ Real.log S := hHeight
@@ -189,9 +189,9 @@ theorem root_height_bound_of_coeff_power : RootHeightLogBound := by
         rw [Real.log_mul (by positivity) hXRange.ne', Real.log_rpow (by linarith)]
     _ ≤ Real.log (r + 1) / Real.log 2 * Real.log X + |A| * Real.log X := by
         refine add_le_add ?_ (mul_le_mul_of_nonneg_right (le_abs_self A)
-          (hLogTwo.le.trans hLogXLe))
+          (hLogTwo.le.trans hLogLe))
         rw [div_mul_eq_mul_div, le_div_iff₀ hLogTwo]
-        exact mul_le_mul_of_nonneg_left hLogXLe hr
+        exact mul_le_mul_of_nonneg_left hLogLe hr
     _ = (Real.log (r + 1) / Real.log 2 + |A|) * Real.log X := by ring
 
 end ArithmeticResults

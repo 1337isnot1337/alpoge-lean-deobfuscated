@@ -62,12 +62,12 @@ namespace IndexSet
 variable {𝔏 : Type} [CompleteValuedLattice 𝔏] (v : IndexSet 𝔏) {y : Filtration2 𝔏} {R φ δ : ℝ}
 
 theorem lift_point_le (hy : y.SupportedIn R) {n : v.T.Sub Unit} (hn : n ∈ v.T.L Unit)
-    (h : ∀ β, v.T.scale2 (-β) (v.transferMap (y.step β)) ≤ n) : (v.lubMap y).pt.1 ≤ n := by
+    (h : ∀ β, v.T.scale2 (-β) (v.placeImage (y.step β)) ≤ n) : (v.lubMap y).pt.1 ≤ n := by
   refine Closed2.le_of_rel_small (Closed2.rel_ne_top2 (v.lubMap y).pt.2 hn) fun δ hδ => ?_
   have le : (v.lubMap (y.discretize δ 0 hδ)).pt.1 ≤ n := by
     refine (v.lubMapSpec _ (hy.finite_range_discretize hδ)).2 ?_
     rintro _ ⟨β, rfl⟩
-    exact ((Closed2.shift_le_shift_iff _ (v.pure _).1 (v.pure _).1).2 (v.transferMap.mono (Filtration2.discretize_step_le y hδ β))).trans (h β)
+    exact ((Closed2.shift_le_shift_iff _ (v.pure _).1 (v.pure _).1).2 (v.placeImage.mono (Filtration2.discretize_step_le y hδ β))).trans (h β)
   have h₁ : v.T.rel (v.lubMap y).pt.1 n ≤ v.T.rel (v.lubMap y).pt.1 (v.lubMap (y.discretize δ 0 hδ)).pt.1 :=
     (v.T.rel_triangle _ _ n).trans (by rw [v.T.rel_eq_zero_of_le le, add_zero])
   have h₂ := v.lipschitz_map2.dist_le_mul y (y.discretize δ 0 hδ)
@@ -90,32 +90,32 @@ theorem abs_pairing_sub_le_norm (y : Filtration2 𝔏) {n n'} (h0 : v.volume3 n 
   rw [zero, zero, sub_zero, sub_zero] at h
   exact h.trans (mul_le_mul_of_nonneg_right (Filtration2.dist_truncation_le2 v.mass_eq_one y 0) dist_nonneg)
 
-theorem heightAt_lift_bot (n : v.T.toMeasuredLattice.X) : v.T.heightAt (v.transferMap ⊥) n.pt.1 = 0 := by
+theorem heightAt_lift_bot (n : v.T.toMeasuredLattice.X) : v.T.heightAt (v.placeImage ⊥) n.pt.1 = 0 := by
   rw [v.lift_bot, Closed2.heightAt_bot n.pt.2]
 
-theorem heightAt_lift_top {n : v.T.toMeasuredLattice.X} (h0 : v.volume3 n = 0) : v.T.heightAt (v.transferMap ⊤) n.pt.1 = 0 := by
+theorem heightAt_lift_top {n : v.T.toMeasuredLattice.X} (h0 : v.volume3 n = 0) : v.T.heightAt (v.placeImage ⊤) n.pt.1 = 0 := by
   have := Closed2.heightAt_origin_pow (ι := Unit) n.pt.2
   rw [Closed2.pow_unit] at this
   rw [v.lift_top2, this]
   exact mul_eq_zero_of_right _ h0
 
 theorem abs_heightAt_lift_sub {n : v.T.toMeasuredLattice.X} (hb : v.T.Bounded2 n.pt.1 φ) {S S' : 𝔏} (h : S ≤ S') :
-    |v.T.heightAt (v.transferMap S') n.pt.1 - v.T.heightAt (v.transferMap S) n.pt.1| ≤ φ * (val S' - val S) := by
+    |v.T.heightAt (v.placeImage S') n.pt.1 - v.T.heightAt (v.placeImage S) n.pt.1| ≤ φ * (val S' - val S) := by
   rw [← v.valFrobenius, ← v.valFrobenius]
-  exact Closed2.abs_heightAt_sub_le (v.pure S) (v.pure S') (v.transferMap.mono h) n.pt.2 hb
+  exact Closed2.abs_heightAt_sub_le (v.pure S) (v.pure S') (v.placeImage.mono h) n.pt.2 hb
 
 theorem pairing_riemann_sum (hy : y.SupportedIn R) (hδ : 0 < δ) (hφ : 0 ≤ φ) {n : v.T.toMeasuredLattice.X} (h0 : v.volume3 n = 0)
     (hb : v.T.Bounded2 n.pt.1 φ) {C : ℤ → 𝔏} (low : ∀ i : ℤ, y.step ((i + 1 : ℤ) * δ) ≤ C i)
     (high : ∀ i : ℤ, C i ≤ y.step (i * δ)) {K : ℕ} (hK : R + δ ≤ K * δ) :
-    |v.b y n - δ * ∑ i ∈ Finset.Ioc (-(K : ℤ)) K, v.T.heightAt (v.transferMap (C i)) n.pt.1| ≤
+    |v.b y n - δ * ∑ i ∈ Finset.Ioc (-(K : ℤ)) K, v.T.heightAt (v.placeImage (C i)) n.pt.1| ≤
       δ * (2 * dist n ImportedChain.o + φ) := by
   have h₁ := v.abs_pairing_sub_le_dist y (y.discretize δ 0 hδ) h0
   have h₂ := Filtration2.dist_discretize_le (θ := 0) hδ y
   rw [v.mass_eq_one, Real.sqrt_one, mul_one] at h₂
-  rw [v.busemann_eq_integral _ (hy.finite_range_discretize hδ) n h0, hy.integral_discretize_eq_sum hδ (fun S => v.T.heightAt (v.transferMap S) n.pt.1)
+  rw [v.busemann_eq_integral _ (hy.finite_range_discretize hδ) n h0, hy.integral_discretize_eq_sum hδ (fun S => v.T.heightAt (v.placeImage S) n.pt.1)
     (v.heightAt_lift_bot n) (v.heightAt_lift_top h0) hK] at h₁
-  have h₃ : |∑ i ∈ Finset.Ioc (-(K : ℤ)) K, v.T.heightAt (v.transferMap (y.step (i * δ))) n.pt.1 -
-      ∑ i ∈ Finset.Ioc (-(K : ℤ)) K, v.T.heightAt (v.transferMap (C i)) n.pt.1| ≤ φ := by
+  have h₃ : |∑ i ∈ Finset.Ioc (-(K : ℤ)) K, v.T.heightAt (v.placeImage (y.step (i * δ))) n.pt.1 -
+      ∑ i ∈ Finset.Ioc (-(K : ℤ)) K, v.T.heightAt (v.placeImage (C i)) n.pt.1| ≤ φ := by
     have hStepInterval := sum_Ioc_sub_succ (fun i => val (y.step (i * δ))) (-K) (2 * K)
     rw [show -(K : ℤ) + (2 * K : ℕ) = K by push_cast; ring] at hStepInterval
     rw [← Finset.sum_sub_distrib]

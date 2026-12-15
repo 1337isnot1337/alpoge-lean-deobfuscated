@@ -182,7 +182,7 @@ private lemma poly_height_C_mul_sum_le [NumberField F] {ι : Type*} (T : Finset 
       (fun t => StatementData.ht (a t) + 1)
   calc nestedCoeffHeightSum H = ∑ x ∈ H.support.sigma (fun i => (H.coeff i).support),
         StatementData.ht ((H.coeff x.1).coeff x.2) := by
-        simp only [D.nestedCoeffHeightSum, D.sourceHP]
+        simp only [D.nestedCoeffHeightSum, D.multivariateCoeffHeightSum]
         rw [Finset.sum_sigma]
     _ = ∑ p ∈ (H.support.sigma fun i => (H.coeff i).support).image (fun x => (x.1, x.2)),
           StatementData.ht ((H.coeff p.1).coeff p.2) := by
@@ -204,7 +204,7 @@ private lemma poly_height_C_mul_sum_le [NumberField F] {ι : Type*} (T : Finset 
 
 theorem masked_pushforward_height_le [NumberField F] {N : ℕ} {G : MvPolynomial (Fin 3) F} (hH : G.IsHomogeneous N)
     {u v : ℕ}
-    (hu : u ≤ N) (hWitness : v ≤ N) : nestedCoeffHeightSum (normalizedShear G u v) ≤ 6 * (N + 1) ^ 6 * (1 + sourceHP G) := by
+    (hu : u ≤ N) (hWitness : v ≤ N) : nestedCoeffHeightSum (normalizedShear G u v) ≤ 6 * (N + 1) ^ 6 * (1 + multivariateCoeffHeightSum G) := by
   classical
   set c : F := MvPolynomial.eval ![(u : F), 1, (v : F)] G with hc
   obtain ⟨T, hT⟩ : ∃ T : Finset ((Fin 3 →₀ ℕ) × ℕ × ℕ),
@@ -238,14 +238,14 @@ theorem masked_pushforward_height_le [NumberField F] {N : ℕ} {G : MvPolynomial
     (ht_nat_cast_le_log u).trans ((log_nat_le_self u).trans (by exact_mod_cast hu))
   have hv' : StatementData.ht (v : F) ≤ N :=
     (ht_nat_cast_le_log v).trans ((log_nat_le_self v).trans (by exact_mod_cast hWitness))
-  have hP0 : 0 ≤ sourceHP G := Finset.sum_nonneg fun m _ => ht_nonneg4 _
-  have hSourceHPEqSum : sourceHP G = ∑ m ∈ G.support, StatementData.ht (G.coeff m) := rfl
+  have hP0 : 0 ≤ multivariateCoeffHeightSum G := Finset.sum_nonneg fun m _ => ht_nonneg4 _
+  have hSourceHPEqSum : multivariateCoeffHeightSum G = ∑ m ∈ G.support, StatementData.ht (G.coeff m) := rfl
   have hCEqSum : c = ∑ m ∈ G.support, G.coeff m * ((u : F) ^ m 0 * (v : F) ^ m 2) := by
     rw [hc, MvPolynomial.eval_eq']
     refine Finset.sum_congr rfl fun m _ => ?_
     rw [Fin.prod_univ_three]
     simp
-  have hc_le : StatementData.ht c ≤ G.support.card + sourceHP G + G.support.card * ((N : ℝ) * N) := by
+  have hc_le : StatementData.ht c ≤ G.support.card + multivariateCoeffHeightSum G + G.support.card * ((N : ℝ) * N) := by
     rw [hCEqSum]
     refine (ht_sum_le2 _ _).trans ?_
     have h1 := log_nat_le_self G.support.card
@@ -295,14 +295,14 @@ theorem masked_pushforward_height_le [NumberField F] {N : ℕ} {G : MvPolynomial
     nlinarith
   have hsum := Finset.sum_le_sum hat
   rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul] at hsum
-  have hSumTHeightEq : ∑ t ∈ T, StatementData.ht (G.coeff t.1) = ((N : ℝ) + 1) ^ 2 * sourceHP G := by
+  have hSumTHeightEq : ∑ t ∈ T, StatementData.ht (G.coeff t.1) = ((N : ℝ) + 1) ^ 2 * multivariateCoeffHeightSum G := by
     rw [hT, Finset.sum_product, hSourceHPEqSum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun m _ => ?_
     simp only [Finset.sum_const, Finset.card_product, Finset.card_range, nsmul_eq_mul]
     push_cast
     ring
   have A : (P.card : ℝ) * StatementData.ht c ≤ ((N : ℝ) + 1) ^ 2 *
-      (G.support.card + sourceHP G + G.support.card * ((N : ℝ) * N)) :=
+      (G.support.card + multivariateCoeffHeightSum G + G.support.card * ((N : ℝ) * N)) :=
     mul_le_mul hPc hc_le hc0 (by positivity)
   have hx1 : (1 : ℝ) ≤ (N : ℝ) + 1 := by linarith [(Nat.cast_nonneg N : (0 : ℝ) ≤ N)]
   have B : (G.support.card : ℝ) * (((N : ℝ) + 1) ^ 2 * (2 + N + 2 * (N * N))) ≤
@@ -310,7 +310,7 @@ theorem masked_pushforward_height_le [NumberField F] {N : ℕ} {G : MvPolynomial
     refine mul_le_mul hS (mul_le_mul_of_nonneg_left ?_ (by positivity)) (by positivity)
         (by positivity)
     nlinarith [(Nat.cast_nonneg N : (0 : ℝ) ≤ N)]
-  have C : ((N : ℝ) + 1) ^ 2 * sourceHP G ≤ ((N : ℝ) + 1) ^ 6 * sourceHP G :=
+  have C : ((N : ℝ) + 1) ^ 2 * multivariateCoeffHeightSum G ≤ ((N : ℝ) + 1) ^ 6 * multivariateCoeffHeightSum G :=
     mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hx1 (by norm_num)) hP0
   rw [hTCard] at hsum ⊢
   rw [hSumTHeightEq] at hsum

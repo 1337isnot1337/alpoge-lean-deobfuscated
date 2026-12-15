@@ -16,7 +16,7 @@ open _root_.NumberField
 variable {M : Type} [Field M] [NumberField M]
 
 private theorem relHeight_eq_mulHeight2 {n : ℕ} {x : Fin n → M} (hx : x ≠ 0) :
-    relativeLogHeight2 x = Height.mulHeight x := by
+    relativeMultiplicativeHeight x = Height.mulHeight x := by
   rw [NumberField.mulHeight_eq hx]
   rfl
 
@@ -35,7 +35,7 @@ private theorem place_natCast (w : InfinitePlace M) (c : ℕ) : w (c : M) = c :=
 
 private theorem exists_denominator_height_formula {n : ℕ} (y : Fin n → M) (j : Fin n) (hj : y j = 1) :
     ∃ m : ℕ, m ≠ 0 ∧ (∀ i, IsIntegral ℤ ((m : M) * y i)) ∧
-      relativeLogHeight2 y = (m : ℝ) * ∏ w : InfinitePlace M, infiniteNorm2 w y ^ w.mult := by
+      relativeMultiplicativeHeight y = (m : ℝ) * ∏ w : InfinitePlace M, infiniteNorm2 w y ^ w.mult := by
   obtain ⟨c, hc0, hc⟩ := exists_nat_clearing_denominators y
   have hcM : (c : M) ≠ 0 := Nat.cast_ne_zero.mpr hc0
   let a : Fin n → 𝓞 M := fun i => ⟨(c : M) * y i, hc i⟩
@@ -69,7 +69,7 @@ private theorem exists_denominator_height_formula {n : ℕ} (y : Fin n → M) (j
         (c : ℝ) ^ Module.finrank ℚ M := by
       rw [← Nat.cast_mul, ← map_mul Ideal.absNorm, ← hB, Ideal.absNorm_span_natCast,
         RingOfIntegers.rank, Nat.cast_pow]
-    have h1 : relativeLogHeight2 y = relativeLogHeight2 (fun i => algebraMap (𝓞 M) M (a i)) := by
+    have h1 : relativeMultiplicativeHeight y = relativeMultiplicativeHeight (fun i => algebraMap (𝓞 M) M (a i)) := by
       rw [relHeight_eq_mulHeight2 hy0, relHeight_eq_mulHeight2 hMapANe, hya,
         Height.mulHeight_smul_eq_mulHeight _ hcM]
     have h3 : ∏ w : InfinitePlace M, infiniteNorm2 w (fun i => algebraMap (𝓞 M) M (a i)) ^ w.mult =
@@ -81,7 +81,7 @@ private theorem exists_denominator_height_formula {n : ℕ} (y : Fin n → M) (j
         exact (Real.mul_iSup_of_nonneg (Nat.cast_nonneg c) _).symm
       simp only [hw, mul_pow, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum,
         InfinitePlace.sum_mult_eq]
-    have h2 : relativeLogHeight2 (fun i => algebraMap (𝓞 M) M (a i)) =
+    have h2 : relativeMultiplicativeHeight (fun i => algebraMap (𝓞 M) M (a i)) =
         (∏ w : InfinitePlace M, infiniteNorm2 w (fun i => algebraMap (𝓞 M) M (a i)) ^ w.mult) *
           ∏ᶠ v : FinitePlace M, ⨆ i, v (algebraMap (𝓞 M) M (a i)) := rfl
     rw [h1, h2, h3]
@@ -130,7 +130,7 @@ theorem integer_relation_height_bound : IntegerRelationFromFieldRelation := by
         _ = 0 := by rw [hsum, map_zero]
     exact_mod_cast h
   have hYPrimeNe : y' ≠ 0 := fun h => one_ne_zero (hYPrimeJOne ▸ congrFun h j)
-  have hrel : relativeLogHeight2 y' = relativeLogHeight2 y := by
+  have hrel : relativeMultiplicativeHeight y' = relativeMultiplicativeHeight y := by
     rw [relHeight_eq_mulHeight2 hYPrimeNe, relHeight_eq_mulHeight2 hy, hy',
       Height.mulHeight_smul_eq_mulHeight _ (inv_ne_zero hj0)]
   have hOneLeLocalHeight : ∀ w : InfinitePlace M, 1 ≤ infiniteNorm2 w y' := fun w => by
@@ -146,7 +146,7 @@ theorem integer_relation_height_bound : IntegerRelationFromFieldRelation := by
           rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ w)]
           exact le_mul_of_one_le_right (pow_nonneg (zero_le_one.trans (hOneLeLocalHeight w)) _)
             (Finset.one_le_prod₀ fun u _ => one_le_pow₀ (hOneLeLocalHeight u))
-  have hbound : ∀ i, |(z i : ℝ)| ≤ (Module.finrank ℚ M : ℝ) * relativeLogHeight2 y := fun i => by
+  have hbound : ∀ i, |(z i : ℝ)| ≤ (Module.finrank ℚ M : ℝ) * relativeMultiplicativeHeight y := fun i => by
     have hC : ((z i : ℤ) : ℂ) = ∑ σ : M →ₐ[ℚ] ℂ, σ ((m : M) * y' i) := by
       rw [← trace_eq_sum_embeddings (E := ℂ), ← hz i]
       simp
@@ -164,9 +164,9 @@ theorem integer_relation_height_bound : IntegerRelationFromFieldRelation := by
           norm_sum_le _ _
       _ ≤ ∑ _σ : M →ₐ[ℚ] ℂ, (m : ℝ) * ∏ u : InfinitePlace M, infiniteNorm2 u y' ^ u.mult :=
           Finset.sum_le_sum fun σ _ => hσ σ
-      _ = (Module.finrank ℚ M : ℝ) * relativeLogHeight2 y := by
+      _ = (Module.finrank ℚ M : ℝ) * relativeMultiplicativeHeight y := by
           rw [Finset.sum_const, Finset.card_univ, AlgHom.card, nsmul_eq_mul, ← hrel, hH]
-  have hZHeightLe : intSupNorm z ≤ (Module.finrank ℚ M : ℝ) * relativeLogHeight2 y := by
+  have hZHeightLe : intSupNorm z ≤ (Module.finrank ℚ M : ℝ) * relativeMultiplicativeHeight y := by
     have : Nonempty (Fin n) := ⟨j⟩
     unfold intSupNorm
     exact ciSup_le hbound
@@ -174,14 +174,14 @@ theorem integer_relation_height_bound : IntegerRelationFromFieldRelation := by
     unfold intSupNorm
     exact lt_of_lt_of_le (abs_pos.mpr (Int.cast_ne_zero.mpr hZJNe)) (le_ciSup
         (Finite.bddAbove_range fun i => |(z i : ℝ)|) j)
-  have hYHeightPos : 0 < relativeLogHeight2 y := by
+  have hYHeightPos : 0 < relativeMultiplicativeHeight y := by
     rw [relHeight_eq_mulHeight2 hy]
     exact Height.mulHeight_pos _
   have hd : (0 : ℝ) < Module.finrank ℚ M := Nat.cast_pos.mpr hFinrankPos
   refine ⟨z, fun h => hZJNe (congrFun h j), hZDotXZero, ?_⟩
-  calc Real.log (intSupNorm z) ≤ Real.log ((Module.finrank ℚ M : ℝ) * relativeLogHeight2 y) :=
+  calc Real.log (intSupNorm z) ≤ Real.log ((Module.finrank ℚ M : ℝ) * relativeMultiplicativeHeight y) :=
         Real.log_le_log hZHeightPos hZHeightLe
-    _ = (Module.finrank ℚ M : ℝ) * affineHeight2 y + Real.log (Module.finrank ℚ M) := by
-        rw [Real.log_mul hd.ne' hYHeightPos.ne', affineHeight2, mul_div_cancel₀ _ hd.ne', add_comm]
+    _ = (Module.finrank ℚ M : ℝ) * absoluteLogProjectiveHeight y + Real.log (Module.finrank ℚ M) := by
+        rw [Real.log_mul hd.ne' hYHeightPos.ne', absoluteLogProjectiveHeight, mul_div_cancel₀ _ hd.ne', add_comm]
 
 end ArithBounds.SubspaceTheorem2

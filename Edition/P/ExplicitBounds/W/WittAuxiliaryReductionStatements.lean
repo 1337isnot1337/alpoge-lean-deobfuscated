@@ -33,7 +33,7 @@ def wittLinearCombination (m : ℕ) (i : Fin d) (a : Fin (N - 1) → WittVector 
 def energyWeightedEvaluation (m : ℕ) (i : Fin d) (a : Fin (N - 1) → WittVector p (PrimeCoordinates.PrimeFieldClosure p))
     (P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : Fin N => m) : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ :
         PresentationVariable N q d × Fin d => m :=
-  transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.energy, i)) ^ initialExponent N q d t *
+  wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.energy, i)) ^ initialExponent N q d t *
     ev (PrimeCoordinates.PrimeFieldClosure p) (fun _ : Fin N => m) (wittLinearCombination p N q d m i a) P
 
 def inverseWittMatrix (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
@@ -44,12 +44,12 @@ end
 
 def liftedEnergyGProduct (p : ℕ) [Fact p.Prime] (N q d t : ℕ) :
     CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1 :=
-  transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (∏ i : Fin d, X (PresentationVariable.energy, i) ^ initialExponent N q d t * X (PresentationVariable.g, i) ^ stageIncrement N q d t)
+  wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (∏ i : Fin d, X (PresentationVariable.energy, i) ^ initialExponent N q d t * X (PresentationVariable.g, i) ^ stageIncrement N q d t)
 
 def liftedBinaryFormProduct2 (p : ℕ) [Fact p.Prime] (N q d t : ℕ)
     (h : Fin d → MvPolynomial (Fin 2) (PrimeCoordinates.PrimeFieldClosure p)) :
     CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1 :=
-  transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (∏ i : Fin d, aeval ![X (PresentationVariable.a, i), X (PresentationVariable.fifthSingleton, i)] (h i))
+  wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (∏ i : Fin d, aeval ![X (PresentationVariable.a, i), X (PresentationVariable.fifthSingleton, i)] (h i))
 
 def localWeightBudget (N q d t : ℕ) : ℕ :=
   (initialExponent N q d t * (hDEq2 N q d t + 1) + baseWeightBound N q d t + scalarExponent N q t + typeCount N q t + 4) ^ 4
@@ -88,7 +88,7 @@ def EvaluationDivisibilityReduction : Prop :=
         (inverseWittMatrix p N q d σ B i f)) P ∈
       weightAtLeast p _ _ (indicatorWeight2 {j}) (importedKappa9 N q t * initialExponent N q d t + 1)) →
     energyWeightedEvaluation p N q d t (wittOrder N q t + 1) i a P ∈
-      (Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {transferMap p _ (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.squareInterp, i)) ^ initialExponent N q d t} ⊔
+      (Submodule.span (PrimeCoordinates.PrimeFieldClosure p) {wittFrobeniusSubstitution p _ (PrimeCoordinates.PrimeFieldClosure p) (X (PresentationVariable.squareInterp, i)) ^ initialExponent N q d t} ⊔
         relationSpace p (PrimeCoordinates.PrimeFieldClosure p) (wittOrder N q t + 1) (complexityBound N q d t u)
           (wittRelationFamily2 p N q d t σ B matrixIndex M M₀ shiftCoeff2 j₁ j₂ (wittOrder N q t + 1))) * weightAtMost p _ _ 1 (localWeightBudget N q d t)
 
@@ -112,7 +112,7 @@ def LiftedRelationMembership : Prop :=
       (σ : Fin d → (R →+* WittVector p (PrimeCoordinates.PrimeFieldClosure p)))
     (B : Fin q → Matrix (Fin N) (Fin N) R) (matrixIndex : Fin d → Fin q) (M M₀ : ℤ) (shiftCoeff2 : ℕ) (j₁ j₂ : Fin N)
     (x : PresentationEquation N q d) (i : Fin d), 1 ≤ complexityBound N q d t u →
-    transferMap p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
+    wittFrobeniusSubstitution p (fun _ : PresentationVariable N q d × Fin d => wittOrder N q t + 1) (PrimeCoordinates.PrimeFieldClosure p)
             (map ((iterateFrobenius (PrimeCoordinates.PrimeFieldClosure p) p (wittOrder N q t)).comp
                 ((WittVector.constantCoeff).comp (σ i)))
               (rename (fun l => (l, i)) (auxiliaryRelations N q d t R B matrixIndex M M₀ shiftCoeff2 j₁ j₂ x))) ∈

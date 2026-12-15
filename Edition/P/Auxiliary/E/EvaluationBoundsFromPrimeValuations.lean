@@ -109,7 +109,7 @@ private theorem pairwise_common_divisor_bound (hc : IsCoprime p.1 p.2) : Pairwis
   rw [← Nat.cast_two (R := ℝ), ← Real.log_pow]
   exact Real.log_le_log (abs_pos.2 (Int.cast_ne_zero.2 ne)) (by exact_mod_cast le)
 
-private theorem exists_disjoint_prime_factor_split (hc : IsCoprime p.1 p.2) (hp : E.IsAdapted (intPairToRat p)) :
+private theorem exists_disjoint_eval_primes_with_log_bounds (hc : IsCoprime p.1 p.2) (hp : E.IsAdapted (intPairToRat p)) :
     ∃ 𝔓 : Fin k → Finset Nat.Primes, (Pairwise fun v w => Disjoint (𝔓 v) (𝔓 w)) ∧ ∀ v,
       (∀ ℓ ∈ 𝔓 v, ((ℓ : ℕ) : ℤ) ∣ E.u v p) ∧
       Real.log |(E.u v p : ℝ)| - k * (2 * Real.log (2 * E.H)) ≤ primeLogWeight (𝔓 v) (E.u v p) ∧
@@ -202,7 +202,7 @@ theorem eventually_local_evaluation_bounds : ∀ᶠ C in atTop, d.LocalEvaluatio
   obtain ⟨C₂, star, h₂⟩ := (d.eventually_disjoint_prime_bound.and (eventually_ge_atTop 0)).exists
   filter_upwards [eventually_ge_atTop (4 * C₁ + C₂ + 10)] with C hC k E R p ν hR hc hp hν
   have degree2 : E.degree2 = k * R := by simp [LocalModels.Data2.degree2, hR]
-  obtain ⟨𝔓, hd, share⟩ := exists_disjoint_prime_factor_split E hc hp
+  obtain ⟨𝔓, hd, share⟩ := exists_disjoint_eval_primes_with_log_bounds E hc hp
   obtain ⟨fin, inf⟩ := star E p ν 𝔓 hc hp hd fun v =>
     Finset.disjoint_left.2 fun ℓ hℓ hlMem => hν ℓ hlMem v ((share v).1 ℓ hℓ)
   have low := indicatorWeight.adjustedDegree_lower_at_twice_radius E ν

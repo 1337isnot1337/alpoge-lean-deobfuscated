@@ -76,12 +76,12 @@ variable {ι κ φ : Type} {m s : ℕ}
 theorem translate_lift_sub_eval_weight_ge_one {T : Finset (PrimeDefects ι κ φ s)}
     (hT : ∀ l, Sum.inl l ∈ T) (y : PrimeDefects ι κ φ s → ℤ) (F : MvPolynomial ι ℤ) :
     translateWitt (defectDepth ι κ φ (m + 1) s) _ (integerWittPoint p _ y) (embedBase p (m + 1)
-             (transferMap p _ _ (MvPolynomial.map (Int.castRingHom _) F))) -
+             (wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) F))) -
       ((eval (fun l => y (.inl l)) F : ℤ) : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ (m + 1) s)) ∈
         weightAtLeast p _ _ (indicatorWeight2 T) 1 := by
   refine map_sub_eval_mem_weightAtLeast (SevenSlotEmbedding.indicatorWeight_nonneg T)
     ((((translateWitt (defectDepth ι κ φ (m + 1) s) _ (integerWittPoint p _ y)).comp ((embedBase p (m + 1)).comp
-      (transferMap p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p)))).toRingHom).comp
+      (wittFrobeniusSubstitution p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p)))).toRingHom).comp
         (MvPolynomial.map (Int.castRingHom _))) _ (fun l => ?_) F
   have h0 : 0 < defectDepth ι κ φ (m + 1) s (.inl l) := Nat.succ_pos m
   have e2 : embedBase (κ := κ) (φ := φ) (s := s) p (m + 1)
@@ -92,9 +92,9 @@ theorem translate_lift_sub_eval_weight_ge_one {T : Finset (PrimeDefects ι κ φ
       y (.inl l) :=
     map_intCast (iterateFrobenius (CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (defectDepth ι κ φ (m + 1) s)) p m) _
   change translateWitt (defectDepth ι κ φ (m + 1) s) _ (integerWittPoint p _ y) (embedBase p (m + 1)
-    (transferMap p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p)
+    (wittFrobeniusSubstitution p (fun _ : ι => m + 1) (PrimeCoordinates.PrimeFieldClosure p)
       (MvPolynomial.map (Int.castRingHom _) (X l)))) - _ ∈ _
-  rw [map_X, transferMap, aeval_X, map_pow, map_pow, e2, translate_zeroCoord, Nat.add_sub_cancel,
+  rw [map_X, wittFrobeniusSubstitution, aeval_X, map_pow, map_pow, e2, translate_zeroCoord, Nat.add_sub_cancel,
     add_pow_char_pow, hyPowEq, add_sub_cancel_left]
   have := SevenSlotEmbedding.mem_weightAtLeast_of_exact
     (zeroCoord_pow_mem_exactWeight (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ω := indicatorWeight2 T) h0 rfl 1)
@@ -112,7 +112,7 @@ theorem lift_power_constraint : LiftPowerConstraint := by
   have iU := fun y : PrimeDefects ι κ φ s → ℤ => translate_lift_sub_eval_weight_ge_one (p := p) (m := m)
     (T := stageSlots (ι := ι) (φ := φ) κ i) (fun l => by simp [stageSlots]) y (u i f)
   generalize embedBase (κ := κ) (φ := φ) (s := s) p (m + 1)
-    (transferMap p _ _ (MvPolynomial.map (Int.castRingHom _) (u i f))) = U at hBase iU ⊢
+    (wittFrobeniusSubstitution p _ _ (MvPolynomial.map (Int.castRingHom _) (u i f))) = U at hBase iU ⊢
   have h0 : 0 < defectDepth ι κ φ (m + 1) s (.inr (.inr (.inl (i, f)))) := Nat.one_pos
   have hyProp := fun y => translate_zeroCoord (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) y _ h0
   have hOmegaProp := fun ω j => zeroCoord_pow_mem_exactWeight (p := p) (K := PrimeCoordinates.PrimeFieldClosure p) (ω := ω) (m := 0)

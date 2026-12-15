@@ -63,9 +63,9 @@ private theorem log_house_derivative_coeff_le {a N : ℕ}
     refine (logHouse_eq_zero_of_le_one ?_).trans_le (by positivity)
     simp [house_zero2]
 
-private theorem exists_common_denominator_log_le (G : (hFLe3 F)[X]) (α β : F) (lam : hFLe3 F) :
+private theorem exists_common_denominator_log_le (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F) :
     ∃ m : ℕ, 1 ≤ m ∧
-      Real.log m ≤ finrank ℚ F * (nestedCoeffHeightSum G + sourceHP lam + StatementData.ht α + StatementData.ht β) ∧
+      Real.log m ≤ finrank ℚ F * (nestedCoeffHeightSum G + multivariateCoeffHeightSum lam + StatementData.ht α + StatementData.ht β) ∧
       (∀ i e, (m : F) * (G.coeff i).coeff e ∈ (algebraMap (𝓞 F) F).range) ∧
       (∀ e, (m : F) * lam.coeff e ∈ (algebraMap (𝓞 F) F).range) ∧
       (m : F) * α ∈ (algebraMap (𝓞 F) F).range ∧ (m : F) * β ∈ (algebraMap (𝓞 F) F).range := by
@@ -83,10 +83,10 @@ private theorem exists_common_denominator_log_le (G : (hFLe3 F)[X]) (α β : F) 
   · have e₁ : ∑ p ∈ G.support.sigma (fun i => (G.coeff i).support),
         (finrank ℚ F : ℝ) * StatementData.ht ((G.coeff p.1).coeff p.2) = finrank ℚ F * nestedCoeffHeightSum G := by
       rw [Finset.sum_sigma, nestedCoeffHeightSum, Finset.mul_sum]
-      exact Finset.sum_congr rfl fun i _ => by rw [sourceHP, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ => by rw [multivariateCoeffHeightSum, Finset.mul_sum]
     have e₂ : ∑ e ∈ lam.support, (finrank ℚ F : ℝ) * StatementData.ht (lam.coeff e) =
-        finrank ℚ F * sourceHP lam := by
-      rw [sourceHP, Finset.mul_sum]
+        finrank ℚ F * multivariateCoeffHeightSum lam := by
+      rw [multivariateCoeffHeightSum, Finset.mul_sum]
     have e₃ : ∑ i : Fin 2, (finrank ℚ F : ℝ) * StatementData.ht (![α, β] i) =
         finrank ℚ F * (StatementData.ht α + StatementData.ht β) := by
       simp [Fin.sum_univ_two, mul_add]
@@ -112,13 +112,13 @@ end
 
 theorem height_bound_or_exists_bounded_point :
     ∀ (a N d : ℕ) (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
-    ∀ (G : (hFLe3 F)[X]) (α β : F) (lam : hFLe3 F), Data2 a N G α β lam →
+    ∀ (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F), WeightedCurveData a N G α β lam →
     ∀ s t : F, G.eval₂ (MvPolynomial.eval ![1, t]) s = 0 →
       StatementData.ht t ≤ (heightReductionConstant heightConstant3) a N d * dataHeight G α β lam ∨
       ∃ (poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (cofactor : MvPolynomial (Fin 2) (𝓞 F))
         (s' t' : F),
         WeightedMonicFormOverRing a N poly4 ∧
-        Data2 a N (mapToField poly4) (α₁ : F) (β₁ : F) (cofactor.map (algebraMap (𝓞 F) F)) ∧
+        WeightedCurveData a N (mapToField poly4) (α₁ : F) (β₁ : F) (cofactor.map (algebraMap (𝓞 F) F)) ∧
         (∀ i m, Real.log (max 1 (house (((poly4.coeff i).coeff m : 𝓞 F) : F))) ≤
           (heightReductionConstant heightConstant3) a N d * dataHeight G α β lam) ∧
         Real.log (max 1 (house ((α₁ : 𝓞 F) : F))) ≤ (heightReductionConstant heightConstant3) a N d *
@@ -127,8 +127,8 @@ theorem height_bound_or_exists_bounded_point :
           dataHeight G α β lam ∧
         (∀ m, Real.log (max 1 (house ((cofactor.coeff m : 𝓞 F) : F))) ≤
           (heightReductionConstant heightConstant3) a N d * dataHeight G α β lam) ∧
-        MvPolynomial.eval ![0, 1] (upper_companion (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 ∧
-        MvPolynomial.eval ![1, t'] (upper_companion (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 ∧
+        MvPolynomial.eval ![0, 1] (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 ∧
+        MvPolynomial.eval ![1, t'] (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 ∧
         (mapToField poly4).eval₂ (MvPolynomial.eval ![1, t']) s' = 0 ∧
         StatementData.ht t ≤ StatementData.ht t' + (heightReductionConstant heightConstant3) a N d * dataHeight G α β lam ∧
         StatementData.ht t' ≤ StatementData.ht t + (heightReductionConstant heightConstant3) a N d * dataHeight G α β lam ∧
@@ -141,7 +141,7 @@ theorem height_bound_or_exists_bounded_point :
   set cr := (heightConstant3 a N d : ℝ) with shiftCoeff
   have hN := hD.N2
   have ha := hD.a1
-  have hsum : nestedCoeffHeightSum G + sourceHP lam + StatementData.ht α + StatementData.ht β ≤ X := by
+  have hsum : nestedCoeffHeightSum G + multivariateCoeffHeightSum lam + StatementData.ht α + StatementData.ht β ≤ X := by
     simp only [hLiftEq, dataHeight]
     linarith [log_abs_discr_nonneg4 F]
   have hX1 : 1 ≤ X := by
@@ -174,12 +174,12 @@ theorem height_bound_or_exists_bounded_point :
     exact mul_nonneg (by positivity) hXNonneg
   have hFormAux := discriminant_isHomogeneous hD.form
   obtain ⟨j, hJLe, hJZero, hWeightedDistLe⟩ := exists_shift_weighted_dist_le t⁻¹
-    (MvPolynomial.aeval (![Polynomial.X, 1] : Fin 2 → F[X]) (upper_companion G (derivative G)))
+    (MvPolynomial.aeval (![Polynomial.X, 1] : Fin 2 → F[X]) (normInAdjoinRoot G (derivative G)))
     (aeval_X_one_ne_zero hFormAux (discriminant_ne_zero3 hD))
   have hJLeCap : j ≤ J := hJLe.trans (by
     rw [hd, hJDef2, auxiliaryDegreeBound4]
     exact Nat.add_le_add_left (nat_degree_aeval_X_one_le hFormAux) _)
-  have hCompanionEvalNeZero : MvPolynomial.eval ![-(j : F), 1] (upper_companion G (derivative G)) ≠ 0 := by
+  have hCompanionEvalNeZero : MvPolynomial.eval ![-(j : F), 1] (normInAdjoinRoot G (derivative G)) ≠ 0 := by
     rwa [eval_aeval_X_one] at hJZero
   have hJCastLe : (j : ℝ) ≤ J := by exact_mod_cast hJLeCap
   have hJLogTwoLe : (j : ℝ) * Real.log 2 ≤ J * X :=
@@ -225,15 +225,15 @@ theorem height_bound_or_exists_bounded_point :
     · rw [he, ht_zero]
       exact hXNonneg
     have hi : i ∈ G.support := Polynomial.mem_support_iff.2 fun h => he (by rw [h]; rfl)
-    calc StatementData.ht ((G.coeff i).coeff e) ≤ sourceHP (G.coeff i) :=
+    calc StatementData.ht ((G.coeff i).coeff e) ≤ multivariateCoeffHeightSum (G.coeff i) :=
           Finset.single_le_sum (f := fun e => StatementData.ht ((G.coeff i).coeff e))
             (fun _ _ => ht_nonneg _) (MvPolynomial.mem_support_iff.2 he)
-      _ ≤ nestedCoeffHeightSum G := Finset.single_le_sum (f := fun i => sourceHP (G.coeff i)) (fun _ _ => polyHeight_nonneg _) hi
+      _ ≤ nestedCoeffHeightSum G := Finset.single_le_sum (f := fun i => multivariateCoeffHeightSum (G.coeff i)) (fun _ _ => polyHeight_nonneg _) hi
       _ ≤ X := by linarith [polyHeight_nonneg lam, ht_nonneg α, ht_nonneg β]
   have hLamCoeffLogHouseLe (e) : Real.log (max 1 (house (lam.coeff e))) ≤ d * X := by
     refine hLogHouseLe _ ?_
     by_cases he : e ∈ lam.support
-    · calc StatementData.ht (lam.coeff e) ≤ sourceHP lam :=
+    · calc StatementData.ht (lam.coeff e) ≤ multivariateCoeffHeightSum lam :=
             Finset.single_le_sum (f := fun e => StatementData.ht (lam.coeff e)) (fun _ _ => ht_nonneg _) he
         _ ≤ X := by linarith [nested_coeff_height_sum_nonneg G, ht_nonneg α, ht_nonneg β]
     · rw [MvPolynomial.notMem_support_iff.1 he, ht_zero]
@@ -247,7 +247,7 @@ theorem height_bound_or_exists_bounded_point :
   have hGForm : WeightedMonicFormOverRing a N G := ⟨hD.form.monic, hD.form.deg, hD.form.hom⟩
   have hGCoeffNEqOne : G.coeff N = 1 := by
     simpa [hD.form.deg] using hD.form.monic.coeff_natDegree
-  have hMappedCoeffMem (i) : (G.map (linearChangeVar (m : F) (j : F) : hFLe3 F →+* hFLe3 F)).coeff i ∈
+  have hMappedCoeffMem (i) : (G.map (linearChangeVar (m : F) (j : F) : BinaryPolynomial F →+* BinaryPolynomial F)).coeff i ∈
       (MvPolynomial.map (algebraMap (𝓞 F) F)).range := by
     rw [coeff_map, RingHom.coe_coe]
     rcases lt_trichotomy i N with hi | rfl | hi
@@ -267,7 +267,7 @@ theorem height_bound_or_exists_bounded_point :
       exact Subring.zero_mem _
   obtain ⟨poly4, hGLift⟩ :=
     (mem_lifts _).1 ((lifts_iff_coeff_lifts _).2 fun i => RingHom.mem_range.1 (hMappedCoeffMem i))
-  have hGLiftEq : mapToField poly4 = G.map (linearChangeVar (m : F) (j : F) : hFLe3 F →+* hFLe3 F) := hGLift
+  have hGLiftEq : mapToField poly4 = G.map (linearChangeVar (m : F) (j : F) : BinaryPolynomial F →+* BinaryPolynomial F) := hGLift
   obtain ⟨cofactor, hLamLift⟩ := RingHom.mem_range.1 (C_pow_mul_substitution_integral lam m j 2 fun e _ => by
     obtain ⟨y, hy⟩ := RingHom.mem_range.1
       (R.mul_mem (R.pow_mem (hNatCastMem m) (e 0 + e 1 + 1)) (hScaledCoeffMem e))
@@ -280,24 +280,24 @@ theorem height_bound_or_exists_bounded_point :
   obtain ⟨β₁, hβ₁⟩ := RingHom.mem_range.1 hBetaIntegral
   have hα₁' : ((α₁ : 𝓞 F) : F) = (m : F) * (α + j * β) := hα₁
   have hBetaOneCast : ((β₁ : 𝓞 F) : F) = (m : F) * β := hβ₁
-  have hLiftedInputs : Data2 a N (mapToField poly4) (α₁ : F) (β₁ : F) (cofactor.map (algebraMap (𝓞 F) F)) := by
+  have hLiftedInputs : WeightedCurveData a N (mapToField poly4) (α₁ : F) (β₁ : F) (cofactor.map (algebraMap (𝓞 F) F)) := by
     rw [hGLiftEq, hLamLift, hα₁', hBetaOneCast]
     exact data_map_changeVar hD hMCastNeZero (j : F)
   have hIntegralGForm : WeightedMonicFormOverRing a N poly4 := of_map_injective2 RingOfIntegers.coe_injective
     ⟨hLiftedInputs.form.monic, hLiftedInputs.form.deg, hLiftedInputs.form.hom⟩
-  have hDerivativePairEq : upper_companion (mapToField poly4) (derivative (mapToField poly4)) =
-      linearChangeVar (m : F) (j : F) (upper_companion G (derivative G)) := by
+  have hDerivativePairEq : normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4)) =
+      linearChangeVar (m : F) (j : F) (normInAdjoinRoot G (derivative G)) := by
     rw [hGLiftEq]
     exact resultant_map_changeVar hD.form.monic _ _
   have hCompanionAtZeroNeZero :
-      MvPolynomial.eval ![0, 1] (upper_companion (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 := by
+      MvPolynomial.eval ![0, 1] (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4))) ≠ 0 := by
     rw [hDerivativePairEq, eval_changeVar, show (m : F) * (0 - (j : F) * 1) = (m : F) * -(j : F) by ring,
       eval_scaled_of_is_homogeneous hFormAux]
     exact mul_ne_zero (pow_ne_zero _ hMCastNeZero) hCompanionEvalNeZero
   set t' := t / (1 + (j : F) * t) with ht'
-  have hCompanionAtShiftEq : MvPolynomial.eval ![1, t'] (upper_companion (mapToField poly4) (derivative (mapToField poly4))) =
+  have hCompanionAtShiftEq : MvPolynomial.eval ![1, t'] (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4))) =
       ((m : F) / (1 + (j : F) * t)) ^ (N * (a * (N - 1))) *
-        MvPolynomial.eval ![1, t] (upper_companion G (derivative G)) := by
+        MvPolynomial.eval ![1, t] (normInAdjoinRoot G (derivative G)) := by
     rw [hDerivativePairEq, eval_changeVar, ← eval_scaled_of_is_homogeneous hFormAux]
     congr 2
     ext i
@@ -307,7 +307,7 @@ theorem height_bound_or_exists_bounded_point :
     rw [hGLiftEq, eval_map_changeVar hD.form (m : F) (j : F) s t hDenomNeZero, hst, mul_zero]
   have hIntegralGCoeffHouseLe (i e) : Real.log (max 1 (house (((poly4.coeff i).coeff e : 𝓞 F) : F))) ≤ K0 * X := by
     have hc : (((poly4.coeff i).coeff e : 𝓞 F) : F) =
-        ((G.map (linearChangeVar (m : F) (j : F) : hFLe3 F →+* hFLe3 F)).coeff i).coeff e := by
+        ((G.map (linearChangeVar (m : F) (j : F) : BinaryPolynomial F →+* BinaryPolynomial F)).coeff i).coeff e := by
       rw [← hGLiftEq, Polynomial.coeff_map, MvPolynomial.coeff_map]
     rw [hc, coeff_map, RingHom.coe_coe]
     rcases lt_or_ge i N with hi | hi
@@ -330,7 +330,7 @@ theorem height_bound_or_exists_bounded_point :
       rw [← hLamLift, MvPolynomial.coeff_map]
     rw [hce]
     have haN : a ≤ a * N := Nat.le_mul_of_pos_right a (by omega)
-    exact (log_house_coeff_substitution_le hD.hLamLowerBound m j 2 hm1 (by positivity) hLamCoeffLogHouseLe hLogM
+    exact (log_house_coeff_substitution_le hD.lambdaHomogeneous m j 2 hm1 (by positivity) hLamCoeffLogHouseLe hLogM
       e).trans (height_contribution_le (by omega) (by omega) hJLeCap hX1)
   have hScaledHouseBound (x : F) (hx : Real.log (max 1 (house x)) ≤ d * X) :
       house ((m : F) * x) ≤ Real.exp (2 * (d * X)) :=
@@ -362,10 +362,10 @@ theorem height_bound_or_exists_bounded_point :
     rw [hBetaOneCast]
     refine (logHouse_le_of_le_exp (by positivity) (hScaledHouseBound β hBetaLogHouseLe)).trans ?_
     linarith only [hShiftBound, (Nat.cast_nonneg j : (0 : ℝ) ≤ j)]
-  by_cases hz : MvPolynomial.eval ![1, t] (upper_companion G (derivative G)) = 0
+  by_cases hz : MvPolynomial.eval ![1, t] (normInAdjoinRoot G (derivative G)) = 0
   · left
     have hz' :
-        MvPolynomial.eval ![1, t'] (upper_companion (mapToField poly4) (derivative (mapToField poly4))) = 0 := by
+        MvPolynomial.eval ![1, t'] (normInAdjoinRoot (mapToField poly4) (derivative (mapToField poly4))) = 0 := by
       rw [hCompanionAtShiftEq, hz, mul_zero]
     have hKZeroMulXNonneg : (0 : ℝ) ≤ K0 * X := by positivity
     have hHeightBound := ht_root_le hd hIntegralGForm (L := N + K0 * X) (by positivity)

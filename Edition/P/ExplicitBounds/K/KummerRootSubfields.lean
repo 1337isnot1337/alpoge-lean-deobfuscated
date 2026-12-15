@@ -80,7 +80,7 @@ theorem finrank_root_subfield_le (hl : 0 < l) (h : θ ^ l = algebraMap K _ z) :
   rw [← (adjoinRadicalSubfieldEquiv hl h).toLinearEquiv.finrank_eq, ← Module.finrank_mul_finrank ℚ K K⟮θ⟯]
   exact Nat.mul_le_mul_left _ (finrank_adjoin_le_of_pow_eq2 hl h)
 
-theorem prime_dvd_discr_radical_subfield_dvd_mul (root : kummerDiscrPrimes) (hl : 0 < l) {m : ℕ} (hz : z ≠ 0)
+theorem prime_dvd_discr_radical_subfield_dvd_mul (root : RootExtensionDiscriminantSupport) (hl : 0 < l) {m : ℕ} (hz : z ≠ 0)
     (hout : HasPowerValuationsAwayFrom m l z)
     (hD : ∀ p : ℕ, p.Prime → (p : ℤ) ∣ discr K → p ∣ m) (h : θ ^ l = algebraMap K _ z) :
     ∀ p : ℕ, p.Prime → (p : ℤ) ∣ discr (radicalSubfield hl z h).1 → p ∣ l * m := by

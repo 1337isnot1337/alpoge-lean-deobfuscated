@@ -7,9 +7,9 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 **All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 115 whole-file drafts in the teaching materials
 
 <!-- edition-coverage -->
-**[Proof library drafts](Edition/)** · 34,576 of 100,481 original paths (34.41%) · 5,501 reading modules · 173,568 proposed names
+**[Proof library drafts](Edition/)** · 36,562 of 100,481 original paths (36.39%) · 6,616 reading modules · 197,583 proposed names
 
-![34.41% of archived paths recoverable from the reading drafts](.github/edition-progress.svg)
+![36.39% of archived paths recoverable from the reading drafts](.github/edition-progress.svg)
 
 Coverage measures byte-for-byte source recovery. It includes the 41 unchanged statement files. Lean checks and mathematical review are tracked separately.
 <!-- /edition-coverage -->
@@ -68,6 +68,8 @@ The lift has exact weight $\delta$, so [projecting the ideal expression](Rationa
 ## Why does the terminal polynomial belong to the second space?
 
 In [stage one](RationalAbc/Membership/FirstStage.lean), substitute coordinates for each factor and [expand in Taylor terms](RationalAbc/Membership/FactorMembership.lean). Above the degree bound $N$, the derivative vanishes. For weights between $1$ and $N$, the evaluated monomial lies in the relation space. Below weight one, the vanishing condition supplies the required power of the factor. The bounds on the remaining multipliers put the embedded certificate space in the first stage.
+
+To see exactly where stage one enters, read [the intermediate theorem](RationalAbc.lean#L78-L88). It takes first-stage membership as a hypothesis and uses weight transfer to reach stage two. [The combined theorem](RationalAbc.lean#L67-L76) supplies the proof of that hypothesis.
 
 In [stage two](RationalAbc/Membership/SecondStage.lean), let $h$ be the certificate of degree $\delta\le\kappa$. We need [two decompositions](RationalAbc/Membership/BinaryForms.lean) of the same polynomial, one for each $\ell\in\{Y,X+Y\}$.
 

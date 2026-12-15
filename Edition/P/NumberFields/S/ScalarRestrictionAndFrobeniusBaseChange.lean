@@ -343,7 +343,7 @@ theorem base_change_rel {M : FiniteRankModel.{0} K} {N : FiniteRankModel.{0} K'}
 
 variable [Algebra.IsAlgebraic K K']
 
-theorem equivariant_baseChange (A : EquivariantModel K) {N : FiniteRankModel.{0} K'} (B : FiniteRankModel.BaseChange A.M N)
+theorem equivariant_of_base_change (A : EquivariantModel K) {N : FiniteRankModel.{0} K'} (B : FiniteRankModel.BaseChange A.M N)
     {b : FiniteRankModel.GroupAction2 (finiteRenamingGroup CoordSlot) N}
     (hb : ∀ g S, (b.hom g).app Unit (B.app Unit S) = B.app Unit ((A.act.hom g).app Unit S)) :
     A.ModelTransportData N (baseChangeOrderHom B Unit) b where
@@ -383,7 +383,7 @@ theorem exists_frobenius_base_change [Fintype K] {A : EquivariantModel ℚ} {T :
         FiniteRankModel.size2 (M := r'.res.M) ((r'.red S).map t) := by
   obtain ⟨N, ⟨B⟩⟩ := r.res.M.exists_algebraic_base_change (K' := K')
   obtain ⟨a, ha⟩ := B.exists_lifted_group_action ⟨r.res.act, r.res.hActDim⟩
-  refine ⟨{ res := (equivariant_baseChange r.res B fun g => ha g Unit).transportModel
+  refine ⟨{ res := (equivariant_of_base_change r.res B fun g => ha g Unit).transportModel
             red := (baseChangeOrderHom B _).comp r.red
             dim_red := fun S => (B.hDimPreserved _ _).trans (r.dim_red S)
             redStep := fun x c hx => congrArg (B.app Unit) (r.redStep x c hx)

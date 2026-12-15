@@ -50,7 +50,7 @@ def torusPairFamily : CoordinateFamily p (Fin 2) (CoordPolynomial K (uniformDept
     wittVariables p (uniformDepth r m) K ArithmeticCore.HeightElimination.AuxVar2.unitB ^ r * wittVariables p (uniformDepth r m) K
             ArithmeticCore.HeightElimination.AuxVar2.prodB]
 
-def frobeniusVar (y : ArithmeticCore.HeightElimination.AuxVar2 r) : CoordPolynomial K (uniformDepth r m) := transferMap p (uniformDepth r m) K (X y)
+def frobeniusVar (y : ArithmeticCore.HeightElimination.AuxVar2 r) : CoordPolynomial K (uniformDepth r m) := wittFrobeniusSubstitution p (uniformDepth r m) K (X y)
 
 end AuxiliaryResults5
 

@@ -9,7 +9,7 @@ import P.ExplicitBounds.P.PlaneCurveHeightOfGenusAtLeastTwo
 theorem MordellCurvesProof.definitions_eq :
     @MordellPlaneCurves.AbcStatement.absoluteLogHeight = @_root_.StatementData.ht ∧
     @MordellPlaneCurves.Arithmetic.PlaneModel.AlgebraicNumbers = @_root_.ArithmeticCore.PlaneModel2.AlgNumbers ∧
-    @MordellPlaneCurves.Arithmetic.PlaneModel.Place = @_root_.ArithmeticCore.PlaneModel2.IndexSet ∧
+    @MordellPlaneCurves.Arithmetic.PlaneModel.Place = @_root_.ArithmeticCore.PlaneModel2.FunctionFieldPlace ∧
     @MordellPlaneCurves.Arithmetic.PlaneModel.Genus = @_root_.ArithmeticCore.PlaneModel2.Genus2 ∧
     @MordellPlaneCurves.Arithmetic.PlaneModel.HasLargeHeight = @_root_.ArithmeticCore.PlaneModel2.IsIrreduciblePlaneModelOfGenusAtLeastTwo :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩

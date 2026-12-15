@@ -21,11 +21,11 @@ namespace AuxiliaryTheory.PrimeCoordinates
 open MetricCone CompleteCATZeroSpace LocalModels
 variable {K : Type} [Field K] [Infinite K] {M : FiniteRankModel.{0} K} {p : ℕ} [Fact p.Prime] [Algebra (ZMod p) K]
 
-theorem planeCurveHeightBound.plane_first_moment_eq_sum (P : planeCurveHeightBound p M) : P.signedCoordinateSum.mean2 = P.c.z.mean2 + ∑ j, ∑ a, (P.z j a).mean2 :=
+theorem ProjectivePlaneFiltrationData.plane_first_moment_eq_sum (P : ProjectivePlaneFiltrationData p M) : P.signedCoordinateSum.mean2 = P.c.z.mean2 + ∑ j, ∑ a, (P.z j a).mean2 :=
   BinaryProjectiveTriple.plane_first_moment_eq_sum P P.integerStep_H
-theorem planeCurveHeightBound.sum_line_first_moments (P : planeCurveHeightBound p M) : ∑ j, (P.parallelLineFiber j).mean2 + ∑ a, ∑ b, (P.incidentLineFiber a b).mean2 =
+theorem ProjectivePlaneFiltrationData.sum_line_first_moments (P : ProjectivePlaneFiltrationData p M) : ∑ j, (P.parallelLineFiber j).mean2 + ∑ a, ∑ b, (P.incidentLineFiber a b).mean2 =
     (p + 1) * (P.c.z.mean2 + ∑ j, ∑ a, (P.z j a).mean2) := BinaryProjectiveTriple.sum_line_first_moments P
-theorem planeCurveHeightBound.count2 (P : planeCurveHeightBound p M) : ∑ j, norm2 (P.parallelLineFiber j) ^ 2 + ∑ a, ∑ b, norm2 (P.incidentLineFiber a b) ^ 2 -
+theorem ProjectivePlaneFiltrationData.count2 (P : ProjectivePlaneFiltrationData p M) : ∑ j, norm2 (P.parallelLineFiber j) ^ 2 + ∑ a, ∑ b, norm2 (P.incidentLineFiber a b) ^ 2 -
     p * (norm2 P.c.z ^ 2 + ∑ j, ∑ a, norm2 (P.z j a) ^ 2) ≤ norm2 P.signedCoordinateSum ^ 2 := by
   obtain ⟨n, h₁, h₂⟩ := (P.model_integral_pos.and P.model_integral_le_pow).exists
   have h := h₁.trans h₂
@@ -47,5 +47,5 @@ theorem importedPlaneHeightTheorem (f : ℕ) (c : CellDecomposition M) (z : OneP
     ∑ j, norm2 (projectiveLimit p (primeFieldProjectivePoints p K) (parallelLineFamily z₀ z j)) ^ 2 + ∑ a, ∑ b, norm2 (projectiveLimit p (primeFieldProjectivePoints p K) (incidentLineFamily z a b)) ^ 2 -
         p * (norm2 z₀ ^ 2 + ∑ j, ∑ a, norm2 (z j a) ^ 2) ≤
       norm2 (supportFiberLimit p (primeFieldProjectivePoints p K) (extendProjectiveFamily p fun j => (projectiveLimit p (primeFieldProjectivePoints p K) (parallelLineFamily z₀ z j)).gradedJetSpace f OnePoint.infty c) s ⊞₂
-        (p : ℝ≥0) • scaledZ) ^ 2 := BinaryProjectiveTriple.lhs_le_rhs_of_integer_bound planeCurveHeightBound.count2 planeCurveHeightBound.integerStep_H f c z s
+        (p : ℝ≥0) • scaledZ) ^ 2 := BinaryProjectiveTriple.lhs_le_rhs_of_integer_bound ProjectivePlaneFiltrationData.count2 ProjectivePlaneFiltrationData.integerStep_H f c z s
 end AuxiliaryTheory.PrimeCoordinates

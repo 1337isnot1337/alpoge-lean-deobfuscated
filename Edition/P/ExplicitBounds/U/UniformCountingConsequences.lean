@@ -16,9 +16,9 @@ namespace ArithBounds.CountingFieldsBounds2.UniformCountConsequences
 open CountingFields2
 
 theorem counting_bounds_of_core {C : ℕ → ℕ} (core : DiscriminantSupportCountBound C) :
-    UnramifiedOutsideWith2 (shiftedCubicConstant C) ∧ DiscriminantMultiplicityWith2 (shiftedCubicConstant C) ∧
-      NearlyLinearWith2 (shiftedCubicConstant C) ∧ MalleUpperWith2 (shiftedCubicConstant C) ∧
-      ClassGroupTorsionWith2 (scaledQuadraticConstant (shiftedCubicConstant C)) :=
+    FieldsUnramifiedOutsideBound (shiftedCubicConstant C) ∧ DiscriminantMultiplicityBound (shiftedCubicConstant C) ∧
+      NearlyLinearFieldCountBound (shiftedCubicConstant C) ∧ MalleFieldCountBound (shiftedCubicConstant C) ∧
+      ClassGroupTorsionBound (scaledQuadraticConstant (shiftedCubicConstant C)) :=
   have h := unramified_outside_of_core core
   ⟨h, multiplicity_of_unramified_outside2 h, nearly_linear_of_unramified_outside h, malle_upper_of_unramified_outside2
       (FieldCounting.DiscriminantTools.index_power_divisibility_of_inertia FieldCounting.DiscriminantTools.ramified_has_inertia_holds

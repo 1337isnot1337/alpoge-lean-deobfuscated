@@ -22,13 +22,13 @@ def WedgeHeightBound (G : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) : Prop :=
     ∀ (T : Finset (FinitePlace K)) (matrixIndex2 : InfinitePlace K → Fin n → Fin R)
       (hSmulFixed5 : FinitePlace K → Fin n → Fin R), PlacewiseLinearIndependent L T matrixIndex2 hSmulFixed5 →
     ∀ (a : FinitePlace K → Fin n → ℕ) (b : InfinitePlace K → Fin n → ℝ)
-      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), IsSuccessiveMinimaFamily (Scheme2.ofLinearForms L T matrixIndex2 hSmulFixed5) a b x lam →
+      (x : Fin n → Fin n → K) (lam : Fin n → ℝ), IsSuccessiveMinimaFamily (LocalFormMatrices.ofLinearForms L T matrixIndex2 hSmulFixed5) a b x lam →
     ∀ (h S₀ : ℝ), 0 ≤ S₀ → (∀ w i, b w i ≤ h + S₀) →
-      -logVolume (Scheme2.ofLinearForms L T matrixIndex2 hSmulFixed5) a b ≤ (d : ℝ) * ((R : ℝ) * h + S₀) →
+      -logVolume (LocalFormMatrices.ofLinearForms L T matrixIndex2 hSmulFixed5) a b ≤ (d : ℝ) * ((R : ℝ) * h + S₀) →
     ∀ (k : ℕ) (hk : k < n), 1 ≤ k →
       Real.log (placesNormProduct T) / d + h / ((s : ℝ) + 1) ≤ Real.log (lam ⟨k, hk⟩ / lam ⟨k - 1, by omega⟩) →
       (G n R d s u : ℝ) * (heightDiscriminantBound K h₁ + S₀) ≤ h →
-      affineHeight2 (wedge2 (initialFamily x k hk.le)) ≤ ((n : ℝ) + R + 1) * h / ((u : ℝ) + 1)
+      absoluteLogProjectiveHeight (wedge2 (initialFamily x k hk.le)) ≤ ((n : ℝ) + R + 1) * h / ((u : ℝ) + 1)
 
 def WedgeHeightBoundAssembly : Prop :=
   ∀ (growthFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ degreeBound9 : ℕ → ℕ → ℕ → ℕ), IntegralNormalHeightBound growthFn → SecondMinkowskiBound C₃ →
@@ -41,7 +41,7 @@ def SubspaceExponentStatement : Prop :=
   ∀ (G : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ C₇ Cₛ : ℕ → ℕ → ℕ → ℕ) (exponentFn : ℕ → ℕ), SuccessiveMinimaExist2 →
     SecondMinkowskiBound C₃ → LargeGapForcesRigidWedge C₇ → RigidSubspaceHeightStatement → OrthogonalVectorSmallHeight →
         IntegralRowScalingExists Cₛ → IntegralRescalingWithNormBounds exponentFn →
-    WedgeHeightBound G → UniformSplitSubspaceBound (importedKappa38 G C₃ C₇ Cₛ exponentFn) rigidExponentConstant
+    WedgeHeightBound G → UniformSplitSubspaceBound (exceptionalSubspaceThreshold G C₃ C₇ Cₛ exponentFn) rigidExponentConstant
 
 def RigidNoVanishingSubsum : Prop :=
   ∀ (n : ℕ) (K : Type) [Field K] [NumberField K] (T : Submodule K (Fin n → K)),
@@ -52,6 +52,6 @@ def UnitEquationReduction : Prop :=
   ∀ (G : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ) (C₃ C₇ : ℕ → ℕ → ℕ → ℕ) (exponentFn : ℕ → ℕ), SuccessiveMinimaExist2 →
     SecondMinkowskiBound C₃ → LargeGapForcesRigidWedge C₇ → IntegralRescalingWithNormBounds exponentFn → WedgeHeightBound G →
         RigidNoVanishingSubsum →
-    UniformZeroSumProximityBound fun n d t => importedKappa38 G C₃ C₇ (fun _ _ _ => 0) exponentFn n (n + 1) d t
+    UniformZeroSumProximityBound fun n d t => exceptionalSubspaceThreshold G C₃ C₇ (fun _ _ _ => 0) exponentFn n (n + 1) d t
 
 end ArithBounds.SubspaceTheorem2

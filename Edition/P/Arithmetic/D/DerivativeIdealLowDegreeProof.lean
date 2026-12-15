@@ -10,7 +10,7 @@ import all P.CoordinateModels.F.FrobeniusDescentForWittPolynomials
 
 @[expose] public section
 
-namespace ArithmeticCore.hNPos4.ExplicitInequalities2
+namespace ArithmeticCore.UniformSelection.ExplicitInequalities2
 open AuxiliaryTheory.CoordinateModels.WittPolynomials
 
 theorem derivative_ideal_existence : DerivativeIdealLowDegree := by
@@ -42,4 +42,4 @@ theorem derivative_ideal_existence : DerivativeIdealLowDegree := by
     rw [← depth_lift_frobenius_lift hle hDepthBound h, h2]
     exact derivative_ideal_le_of_mem hD (depth_lift_mem_derivative_ideal hle hb)
 
-end ArithmeticCore.hNPos4.ExplicitInequalities2
+end ArithmeticCore.UniformSelection.ExplicitInequalities2

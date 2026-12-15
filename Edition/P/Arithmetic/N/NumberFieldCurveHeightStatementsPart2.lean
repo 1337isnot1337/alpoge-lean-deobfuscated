@@ -11,31 +11,31 @@ noncomputable section
 namespace ArithmeticCore.D
 open NumberField Polynomial
 
-abbrev hFLe3 (F : Type) [Field F] := MvPolynomial (Fin 2) F
+abbrev BinaryPolynomial (F : Type) [Field F] := MvPolynomial (Fin 2) F
 
 section Defs
 variable {F : Type} [Field F]
 
-structure CoordDual (a N : ℕ) (G : (hFLe3 F)[X]) : Prop where
+structure WeightedMonicForm (a N : ℕ) (G : (BinaryPolynomial F)[X]) : Prop where
   monic : G.Monic
   deg : G.natDegree = N
   hom : ∀ i ≤ N, (G.coeff i).IsHomogeneous (a * (N - i))
 
-def upper_companion (G H : (hFLe3 F)[X]) : hFLe3 F := Algebra.norm (hFLe3 F) (AdjoinRoot.mk G H)
+def normInAdjoinRoot (G H : (BinaryPolynomial F)[X]) : BinaryPolynomial F := Algebra.norm (BinaryPolynomial F) (AdjoinRoot.mk G H)
 
-def coordWeight (i : Fin 2) (G : (hFLe3 F)[X]) : (hFLe3 F)[X] :=
+def coefficientPartialDerivative (i : Fin 2) (G : (BinaryPolynomial F)[X]) : (BinaryPolynomial F)[X] :=
   ∑ j ∈ G.support, monomial j (MvPolynomial.pderiv i (G.coeff j))
 
-def weightedDirectionalDerivative (G : (hFLe3 F)[X]) (α β : F) (lam : hFLe3 F) : (hFLe3 F)[X] :=
-  C (MvPolynomial.C α) * coordWeight 0 G + C (MvPolynomial.C β) * coordWeight 1 G + C lam * derivative G
+def weightedDirectionalDerivative (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F) : (BinaryPolynomial F)[X] :=
+  C (MvPolynomial.C α) * coefficientPartialDerivative 0 G + C (MvPolynomial.C β) * coefficientPartialDerivative 1 G + C lam * derivative G
 
-structure Data2 (a N : ℕ) (G : (hFLe3 F)[X]) (α β : F) (lam : hFLe3 F) : Prop where
+structure WeightedCurveData (a N : ℕ) (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F) : Prop where
   a1 : 1 ≤ a
   N2 : 2 ≤ N
-  form : CoordDual a N G
-  hLamLowerBound : lam.IsHomogeneous (a - 1)
-  exists_torsion_mul_eval_ne_zero : Irreducible (G.map (MvPolynomial.map (algebraMap F (AlgebraicClosure F))))
-  R : ∀ h : hFLe3 F, h ∣ upper_companion G (derivative G) → h ∣ upper_companion G (weightedDirectionalDerivative G α β lam) → h.totalDegree + 2 * N < a * N * (N - 1)
+  form : WeightedMonicForm a N G
+  lambdaHomogeneous : lam.IsHomogeneous (a - 1)
+  geometricallyIrreducible : Irreducible (G.map (MvPolynomial.map (algebraMap F (AlgebraicClosure F))))
+  R : ∀ h : BinaryPolynomial F, h ∣ normInAdjoinRoot G (derivative G) → h ∣ normInAdjoinRoot G (weightedDirectionalDerivative G α β lam) → h.totalDegree + 2 * N < a * N * (N - 1)
 
 def ProjectiveSmoothnessCondition (N : ℕ) (G : MvPolynomial (Fin 3) F) : Prop :=
   G.IsHomogeneous N ∧ ∀ P : Fin 3 → AlgebraicClosure F, P ≠ 0 →
@@ -47,28 +47,28 @@ end Defs
 
 section CoefficientHeights
 variable {F : Type} [Field F] [NumberField F]
-def sourceHP {σ : Type} (P : MvPolynomial σ F) : ℝ := ∑ m ∈ P.support, StatementData.ht (P.coeff m)
-def nestedCoeffHeightSum (G : (hFLe3 F)[X]) : ℝ := ∑ i ∈ G.support, sourceHP (G.coeff i)
-def sourceHU (f : F[X]) : ℝ := ∑ i ∈ f.support, StatementData.ht (f.coeff i)
+def multivariateCoeffHeightSum {σ : Type} (P : MvPolynomial σ F) : ℝ := ∑ m ∈ P.support, StatementData.ht (P.coeff m)
+def nestedCoeffHeightSum (G : (BinaryPolynomial F)[X]) : ℝ := ∑ i ∈ G.support, multivariateCoeffHeightSum (G.coeff i)
+def univariateCoeffHeightSum (f : F[X]) : ℝ := ∑ i ∈ f.support, StatementData.ht (f.coeff i)
 end CoefficientHeights
 
 def weightedCurveHeightBound (a N d : ℕ) (A : ℝ) : Prop :=
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
-    ∀ (G : (hFLe3 F)[X]) (α β : F) (lam : hFLe3 F), Data2 a N G α β lam →
+    ∀ (G : (BinaryPolynomial F)[X]) (α β : F) (lam : BinaryPolynomial F), WeightedCurveData a N G α β lam →
       ∀ s t : F, G.eval₂ (MvPolynomial.eval ![1, t]) s = 0 →
-        StatementData.ht t ≤ A * (1 + nestedCoeffHeightSum G + StatementData.ht α + StatementData.ht β + sourceHP lam + Real.log |(discr F : ℝ)|)
+        StatementData.ht t ≤ A * (1 + nestedCoeffHeightSum G + StatementData.ht α + StatementData.ht β + multivariateCoeffHeightSum lam + Real.log |(discr F : ℝ)|)
 
 def weightedCurveHeightBoundExists : Prop := ∀ a N d : ℕ, ∃ A : ℝ, weightedCurveHeightBound a N d A
 
-def CoordinateUpdateGramBound (boundFn3 : ℕ → ℕ → ℕ → ℕ) : Prop := ∀ a N d, weightedCurveHeightBound a N d (boundFn3 a N d)
+def WeightedCurveHeightBoundFamily (boundFn3 : ℕ → ℕ → ℕ → ℕ) : Prop := ∀ a N d, weightedCurveHeightBound a N d (boundFn3 a N d)
 
 def computableWeightedCurveHeightBound : Prop :=
-  ∃ A : ℕ → ℕ → ℕ → ℕ, Computable (fun q : ℕ × ℕ × ℕ => A q.1 q.2.1 q.2.2) ∧ CoordinateUpdateGramBound A
+  ∃ A : ℕ → ℕ → ℕ → ℕ, Computable (fun q : ℕ × ℕ × ℕ => A q.1 q.2.1 q.2.2) ∧ WeightedCurveHeightBoundFamily A
 
 def superellipticHeightBound (N m d : ℕ) (A : ℝ) : Prop :=
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
     ∀ f : F[X], Squarefree f → f.natDegree = m → ∀ s t : F, s ^ N = f.eval t →
-      StatementData.ht t ≤ A * (1 + sourceHU f + Real.log |(discr F : ℝ)|)
+      StatementData.ht t ≤ A * (1 + univariateCoeffHeightSum f + Real.log |(discr F : ℝ)|)
 
 def superellipticHeightBoundExists : Prop := ∀ N m d : ℕ, SuperellipticDegreeCondition N m → ∃ A : ℝ, superellipticHeightBound N m d A
 
@@ -80,7 +80,7 @@ def computableSuperellipticHeightBound : Prop :=
 def planeCurveHeightBound3 (N d : ℕ) (A : ℝ) : Prop :=
   ∀ (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
     ∀ G : MvPolynomial (Fin 3) F, ProjectiveSmoothnessCondition N G → ∀ P : Fin 3 → F, P ≠ 0 → MvPolynomial.eval P G = 0 →
-      ∀ i j, P i ≠ 0 → StatementData.ht (P j / P i) ≤ A * (1 + sourceHP G + Real.log |(discr F : ℝ)|)
+      ∀ i j, P i ≠ 0 → StatementData.ht (P j / P i) ≤ A * (1 + multivariateCoeffHeightSum G + Real.log |(discr F : ℝ)|)
 
 def planeCurveHeightBoundExists : Prop := ∀ N d : ℕ, 4 ≤ N → ∃ A : ℝ, planeCurveHeightBound3 N d A
 

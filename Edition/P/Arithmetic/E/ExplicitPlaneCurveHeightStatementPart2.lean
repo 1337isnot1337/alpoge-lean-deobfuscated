@@ -16,9 +16,9 @@ abbrev AlgNumbers := AlgebraicClosure ℚ
 section
 variable (Ω : Type) [Field Ω] [Algebra AlgNumbers Ω]
 
-def IndexSet := {v : Valuation Ω ℤᵐ⁰ // Function.Surjective v ∧ ∀ a : AlgNumbers, a ≠ 0 → v (algebraMap AlgNumbers Ω a) = 1}
+def FunctionFieldPlace := {v : Valuation Ω ℤᵐ⁰ // Function.Surjective v ∧ ∀ a : AlgNumbers, a ≠ 0 → v (algebraMap AlgNumbers Ω a) = 1}
 
-def Genus2 (g : ℕ) : Prop := ∃ N : ℤ, ∀ D : IndexSet Ω →₀ ℤ, N ≤ D.degree →
+def Genus2 (g : ℕ) : Prop := ∃ N : ℤ, ∀ D : FunctionFieldPlace Ω →₀ ℤ, N ≤ D.degree →
   (finrank AlgNumbers (Submodule.span AlgNumbers {f : Ω | ∀ v, v.1 f ≤ WithZero.exp (D v)}) : ℤ) + g = D.degree + 1
 end
 

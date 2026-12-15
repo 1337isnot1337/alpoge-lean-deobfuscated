@@ -79,7 +79,7 @@ theorem exp_neg_degree_mul_height_le_norm : EmbeddingNormLowerBound := by
           mul_le_mul h1 h2 (Finset.prod_nonneg fun w _ => by positivity) (by positivity)
       _ = max 1 (w₀ β) ^ w₀.mult * (∏ w ∈ Finset.univ.erase w₀, max 1 (w β) ^ w.mult) *
             ‖σ β‖ := by ring
-  have key : 1 ≤ relativeLogHeight2 x * ‖σ β‖ := by
+  have key : 1 ≤ relativeMultiplicativeHeight x * ‖σ β‖ := by
     rw [← prod_abs_eq_one hβ]
     have hB : 0 ≤ ∏ᶠ v : FinitePlace F, v β := finprod_nonneg fun v => by positivity
     have hA' : 0 ≤ (∏ w : InfinitePlace F, infiniteNorm2 w x ^ w.mult) * ‖σ β‖ := by
@@ -87,14 +87,14 @@ theorem exp_neg_degree_mul_height_le_norm : EmbeddingNormLowerBound := by
     calc (∏ w : InfinitePlace F, w β ^ w.mult) * ∏ᶠ v : FinitePlace F, v β
         ≤ ((∏ w : InfinitePlace F, infiniteNorm2 w x ^ w.mult) * ‖σ β‖) * ∏ᶠ v : FinitePlace F, finiteNorm2 v x :=
           mul_le_mul hinf hfin hB hA'
-      _ = relativeLogHeight2 x * ‖σ β‖ := by rw [relativeLogHeight2]; ring
-  have hR : 0 < relativeLogHeight2 x := by
+      _ = relativeMultiplicativeHeight x * ‖σ β‖ := by rw [relativeMultiplicativeHeight]; ring
+  have hR : 0 < relativeMultiplicativeHeight x := by
     by_contra h
     push_neg at h
     nlinarith [norm_nonneg (σ β)]
   have hd : (0 : ℝ) < Module.finrank ℚ F := by exact_mod_cast Module.finrank_pos
-  have hh : (Module.finrank ℚ F : ℝ) * formHeight2 ![β] = Real.log (relativeLogHeight2 x) := by
-    rw [formHeight2, affineHeight2]
+  have hh : (Module.finrank ℚ F : ℝ) * formHeight2 ![β] = Real.log (relativeMultiplicativeHeight x) := by
+    rw [formHeight2, absoluteLogProjectiveHeight]
     field_simp
     rfl
   rw [hh, Real.exp_neg, Real.exp_log hR]

@@ -46,36 +46,36 @@ private theorem sigma_tensor_eq_inf_comap {K : Type} [Field K] {M : FiniteRankMo
     LocalModels.productSub U = Finset.univ.inf fun j => (U j).comap2 (coordinateMatrix K fun _ => j) :=
   (Finset.inf_univ_eq_iInf _).symm
 
-private theorem frobenius_lift_is_integral_saturated (S : A.M.Sub ι) : (A.pl ℓ).T.isIntegralSaturated (A.transferMap ℓ S) := (A.pure2 ℓ S).1
-private theorem frobenius_lift_mem (S : A.M.Sub ι) : A.transferMap ℓ S ∈ (A.pl ℓ).T.C ι := (frobenius_lift_is_integral_saturated ℓ S).1
-private theorem frobenius_lift_le_pow (S : A.M.Sub ι) : A.transferMap ℓ S ≤ (A.pl ℓ).T.o.pow ι := (frobenius_lift_is_integral_saturated ℓ S).2.1
-theorem lift_top2 : A.transferMap ℓ (⊤ : A.M.Sub ι) = (A.pl ℓ).T.o.pow ι :=
+private theorem frobenius_lift_is_integral_saturated (S : A.M.Sub ι) : (A.pl ℓ).T.isIntegralSaturated (A.placeImage ℓ S) := (A.pure2 ℓ S).1
+private theorem frobenius_lift_mem (S : A.M.Sub ι) : A.placeImage ℓ S ∈ (A.pl ℓ).T.C ι := (frobenius_lift_is_integral_saturated ℓ S).1
+private theorem frobenius_lift_le_pow (S : A.M.Sub ι) : A.placeImage ℓ S ≤ (A.pl ℓ).T.o.pow ι := (frobenius_lift_is_integral_saturated ℓ S).2.1
+theorem lift_top2 : A.placeImage ℓ (⊤ : A.M.Sub ι) = (A.pl ℓ).T.o.pow ι :=
   SubmoduleGrowthTheory.eq_of_le_of_growth_rate_eq (frobenius_lift_is_integral_saturated ℓ ⊤) SubmoduleGrowthTheory.saturated_origin_pow_growth_rate (frobenius_lift_le_pow ℓ ⊤) (by
     rw [(A.pure2 ℓ ⊤).2, SubmoduleGrowthTheory.growth_rate_base_pow, FiniteRankModel.dim_top, A.mass, mul_one])
-theorem lift_bot : A.transferMap ℓ (⊥ : A.M.Sub ι) = ⊥ :=
+theorem lift_bot : A.placeImage ℓ (⊥ : A.M.Sub ι) = ⊥ :=
   (SubmoduleGrowthTheory.eq_of_le_of_growth_rate_eq SubmoduleGrowthTheory.saturated_bot_growth_rate (frobenius_lift_is_integral_saturated ℓ ⊥) bot_le (by rw [(A.pure2 ℓ ⊥).2, SubmoduleGrowthTheory.val_bot3, FiniteRankModel.dim_bot])).symm
-theorem lift_inf2 (S S' : A.M.Sub ι) : A.transferMap ℓ (S ⊓ S') = A.transferMap ℓ S ⊓ A.transferMap ℓ S' := by
+theorem lift_inf2 (S S' : A.M.Sub ι) : A.placeImage ℓ (S ⊓ S') = A.placeImage ℓ S ⊓ A.placeImage ℓ S' := by
   classical
   simpa only [int_matrix_cast_one, comap_one] using A.frobeniusLift_comap ℓ 1 S S'
-theorem lift_kernel (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : A.transferMap ℓ (nsmul_eq_zero_of_mem_kernel t S) = A.transferMap ℓ S ⊓ SubmoduleModel.Sub.comap2 t ⊥ := by
+theorem lift_kernel (t : Matrix κ ι ℤ) (S : A.M.Sub ι) : A.placeImage ℓ (nsmul_eq_zero_of_mem_kernel t S) = A.placeImage ℓ S ⊓ SubmoduleModel.Sub.comap2 t ⊥ := by
   rw [A.frobeniusLift_comap, lift_bot]
 private theorem lift_finset_inf_comap {J : Type} (s : Finset J) (t : J → Matrix κ ι ℤ) (S : J → A.M.Sub κ) :
-    A.transferMap ℓ (s.inf fun j => (S j).comap2 (intMatrixCast ℚ (t j))) =
-      (A.pl ℓ).T.o.pow ι ⊓ s.inf fun j => (A.transferMap ℓ (S j)).comap2 (t j) := by
+    A.placeImage ℓ (s.inf fun j => (S j).comap2 (intMatrixCast ℚ (t j))) =
+      (A.pl ℓ).T.o.pow ι ⊓ s.inf fun j => (A.placeImage ℓ (S j)).comap2 (t j) := by
   classical
   induction s using Finset.induction_on with
   | empty => simpa using lift_top2 ℓ
   | insert j s _ ih =>
     rw [Finset.inf_insert, Finset.inf_insert, inf_comm, A.frobeniusLift_comap, ih, inf_assoc, inf_comm (s.inf _)]
 theorem lift_stack {J : Type} [Fintype J] (S : J → A.M.Sub ι) :
-    A.transferMap ℓ (SubmoduleModel.Sub.stack S : A.M.Sub (ι × J)) = SubmoduleModel.Sub.stack fun j => A.transferMap ℓ (S j) := by
+    A.placeImage ℓ (SubmoduleModel.Sub.stack S : A.M.Sub (ι × J)) = SubmoduleModel.Sub.stack fun j => A.placeImage ℓ (S j) := by
   have h := lift_finset_inf_comap ℓ Finset.univ (fun j => coordinateMatrix ℤ fun i : ι => (i, j)) S
   simp only [intMatrixCast_selection, ← stack_eq_inf_comap] at h
   rw [h, inf_eq_right]
   exact fun x hx => mem_step_iff_fixed.2 fun p => mem_step_iff_fixed.1 (frobenius_lift_le_pow ℓ (S p.2) (mem_pi2.1 hx p.2)) p.1
 open Classical in
-theorem lift_sigmaTensor (U : ι → A.M.Sub Unit) : A.transferMap ℓ (LocalModels.productSub U) =
-    Finset.univ.inf fun j => (A.transferMap ℓ (U j)).comap2 fun (_ : Unit) i => if i = j then 1 else 0 := by
+theorem lift_sigmaTensor (U : ι → A.M.Sub Unit) : A.placeImage ℓ (LocalModels.productSub U) =
+    Finset.univ.inf fun j => (A.placeImage ℓ (U j)).comap2 fun (_ : Unit) i => if i = j then 1 else 0 := by
   have h := lift_finset_inf_comap ℓ Finset.univ (fun j : ι => coordinateMatrix ℤ fun _ : Unit => j) U
   simp only [intMatrixCast_selection] at h
   rw [sigma_tensor_eq_inf_comap, h]
@@ -83,7 +83,7 @@ theorem lift_sigmaTensor (U : ι → A.M.Sub Unit) : A.transferMap ℓ (LocalMod
   have := frobenius_lift_le_pow ℓ (U j) (mem_comap_coordinateMatrix.1 (mem_finset_inf.1 hx j (Finset.mem_univ j)))
   rwa [pow_unit] at this
 theorem lift_map_of_left_inverse [DecidableEq ι] {t : Matrix κ ι ℤ} {s : Matrix ι κ ℤ} (h : s * t = 1) (S : A.M.Sub ι) :
-    A.transferMap ℓ (commutant_bound_of_pow_sub t S) = (A.transferMap ℓ S).map t := by
+    A.placeImage ℓ (commutant_bound_of_pow_sub t S) = (A.placeImage ℓ S).map t := by
   classical
   refine le_antisymm ?_ (A.map_frobenius_lift2 ℓ t S)
   have h' : intMatrixCast ℚ s * intMatrixCast ℚ t = 1 := by rw [← int_matrix_cast_mul2, h, int_matrix_cast_one]
@@ -93,7 +93,7 @@ theorem lift_map_of_left_inverse [DecidableEq ι] {t : Matrix κ ι ℤ} {s : Ma
   rw [commutant_bound_of_pow_sub, map_eq_inf_comap_of_leftInverse h', map_eq_inf_comap_of_leftInverse h, A.frobeniusLift_comap, e, ← top_inf_eq (Sub.comap2 _ ⊥), lift_kernel]
   exact inf_le_inf_right _ inf_le_right
 theorem rel_map_lift_shift (t : Matrix κ ι ℤ) (S : A.M.Sub ι) {ϑ : ℝ} (h : 0 ≤ ϑ) :
-    (A.pl ℓ).T.rel ((A.transferMap ℓ S).map t) ((A.pl ℓ).T.scale2 ϑ ((A.transferMap ℓ S).map t)) =
+    (A.pl ℓ).T.rel ((A.placeImage ℓ S).map t) ((A.pl ℓ).T.scale2 ϑ ((A.placeImage ℓ S).map t)) =
       ENNReal.ofReal (ϑ * FiniteRankModel.size2 (commutant_bound_of_pow_sub t S)) := by
   have e := SubmoduleGrowthTheory.rel_map_shift_add_kernel_growth t (frobenius_lift_is_integral_saturated ℓ S) (lift_kernel ℓ t S ▸ frobenius_lift_is_integral_saturated ℓ (nsmul_eq_zero_of_mem_kernel t S)) h
   rw [← lift_kernel, (A.pure2 ℓ S).2, (A.pure2 ℓ _).2, FiniteRankModel.dim_eq_map_add_ker (intMatrixCast ℚ t) S, mul_add,
@@ -108,7 +108,7 @@ theorem extendedLocalDefect_mul_of_surjective [DecidableEq ι] {p : Matrix ι ι
   have hS' : commutant_bound_of_pow_sub (p * t) S = ⊤ := by
     rw [map_matrix_mul2, hS]
     exact Sub.map_top_of_rightInverse (Matrix.mul_nonsing_inv _ hq)
-  have hle : (A.transferMap ℓ S).map t ≤ (A.pl ℓ).T.o.pow ι := (A.map_frobenius_lift2 ℓ t S).trans (frobenius_lift_le_pow ℓ _)
+  have hle : (A.placeImage ℓ S).map t ≤ (A.pl ℓ).T.o.pow ι := (A.map_frobenius_lift2 ℓ t S).trans (frobenius_lift_le_pow ℓ _)
   unfold commutant_bound_of_pow_sub at hS hS'
   rw [localMapDefect, localMapDefect, hS, hS', lift_top2, ← Sub.map_map2,
     SubmoduleGrowthTheory.rel_base_map_eq_add_of_det_ne_zero A ℓ hp ((A.pl ℓ).T.mapMem t _ (frobenius_lift_mem ℓ S)) hle, SubmoduleGrowthTheory.rel_base_map_eq_padicValInt_det A ℓ hp, add_comm]
@@ -117,13 +117,13 @@ theorem extendedLocalDefect_of_left_inverse [DecidableEq ι] {t : Matrix κ ι �
     A.localMapDefect ℓ t S = 0 :=
   (A.pl ℓ).T.rel_eq_zero_of_le (lift_map_of_left_inverse ℓ h S).le
 theorem extendedLocalDefect_mul_add_rel (s : Matrix μ κ ℤ) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) :
-    A.localMapDefect ℓ (s * t) S + (A.pl ℓ).T.rel (A.transferMap ℓ (nsmul_eq_zero_of_mem_kernel s (commutant_bound_of_pow_sub t S))) ((A.transferMap ℓ (nsmul_eq_zero_of_mem_kernel (s * t) S)).map t) =
+    A.localMapDefect ℓ (s * t) S + (A.pl ℓ).T.rel (A.placeImage ℓ (nsmul_eq_zero_of_mem_kernel s (commutant_bound_of_pow_sub t S))) ((A.placeImage ℓ (nsmul_eq_zero_of_mem_kernel (s * t) S)).map t) =
       A.localMapDefect ℓ s (commutant_bound_of_pow_sub t S) + A.localMapDefect ℓ t S := by
-  have hXY : (A.transferMap ℓ S).map t ≤ A.transferMap ℓ (commutant_bound_of_pow_sub t S) := A.map_frobenius_lift2 ℓ t S
-  have hK : A.transferMap ℓ (commutant_bound_of_pow_sub t S) ⊓ Sub.comap2 s ⊥ ⊓ (A.transferMap ℓ S).map t = (A.transferMap ℓ S ⊓ Sub.comap2 (s * t) ⊥).map t := by
+  have hXY : (A.placeImage ℓ S).map t ≤ A.placeImage ℓ (commutant_bound_of_pow_sub t S) := A.map_frobenius_lift2 ℓ t S
+  have hK : A.placeImage ℓ (commutant_bound_of_pow_sub t S) ⊓ Sub.comap2 s ⊥ ⊓ (A.placeImage ℓ S).map t = (A.placeImage ℓ S ⊓ Sub.comap2 (s * t) ⊥).map t := by
     rw [← Sub.comap_comap2, map_inf_comap, inf_right_comm, inf_eq_right.2 hXY]
   have h₁ : A.localMapDefect ℓ (s * t) S = A.localMapDefect ℓ s (commutant_bound_of_pow_sub t S) +
-      (A.pl ℓ).T.rel ((A.transferMap ℓ (commutant_bound_of_pow_sub t S)).map s) (((A.transferMap ℓ S).map t).map s) := by
+      (A.pl ℓ).T.rel ((A.placeImage ℓ (commutant_bound_of_pow_sub t S)).map s) (((A.placeImage ℓ S).map t).map s) := by
     rw [localMapDefect, int_matrix_cast_mul2, ← Sub.map_map2, ← Sub.map_map2]
     exact (A.pl ℓ).T.rel_add (Sub.map_mono2 s hXY) (A.map_frobenius_lift2 ℓ s (commutant_bound_of_pow_sub t S))
   have h₂ := (A.pl ℓ).T.rel_eq_rel_map_add_rel_kernel s hXY
@@ -138,7 +138,7 @@ theorem extendedLocalDefect_smul {q : ℤ} (hq : q ≠ 0) (t : Matrix κ ι ℤ)
   classical
   have e : intMatrixCast ℚ (q • t) = (q : ℚ) • intMatrixCast ℚ t := by ext; simp
   have hC := (A.pl ℓ).T.mapMem t _ (frobenius_lift_mem ℓ S)
-  have e' : (A.transferMap ℓ S).map (q • t) = (A.pl ℓ).T.scale2 (padicValInt ℓ q) ((A.transferMap ℓ S).map t) := by
+  have e' : (A.placeImage ℓ S).map (q • t) = (A.pl ℓ).T.scale2 (padicValInt ℓ q) ((A.placeImage ℓ S).map t) := by
     rw [← A.shiftOverlap ℓ _ hC q hq, Sub.map_map2, Matrix.smul_mul, Matrix.one_mul]
   rw [localMapDefect, e, map_smul_of_isUnit (Int.cast_ne_zero.2 hq).isUnit,
     (A.pl ℓ).T.rel_add (map_smul_matrix_le q t _) (A.map_frobenius_lift2 ℓ t S), e', rel_map_lift_shift ℓ t S (Nat.cast_nonneg _), localMapDefect]

@@ -84,7 +84,7 @@ private theorem witt_variables_coeff_zero (y : ArithmeticCore.HeightElimination.
 omit [Fact p.Prime] in
 private theorem frobeniusVar_eq_X_pow (y : ArithmeticCore.HeightElimination.AuxVar2 r) :
     frobeniusVar p K r m y = X (zeroCoordIdx y) ^ p ^ m := by
-  rw [frobeniusVar, transferMap, aeval_X, witt_variables_coeff_zero]
+  rw [frobeniusVar, wittFrobeniusSubstitution, aeval_X, witt_variables_coeff_zero]
   rfl
 
 private theorem shearForward_X_of_ne {y : ArithmeticCore.HeightElimination.AuxVar2 r} (h0 : y ≠ ArithmeticCore.HeightElimination.AuxVar2.prodA) (h1

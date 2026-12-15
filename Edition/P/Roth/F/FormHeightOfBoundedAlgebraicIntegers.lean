@@ -22,7 +22,7 @@ private theorem form_height_le_log_of_place_bounds {K : Type} [Field K] [NumberF
     (hfin : ∀ (v : FinitePlace K) i, v (x i) ≤ 1) {B : ℝ} (hB : 1 ≤ B)
     (hinf : ∀ (w : InfinitePlace K) i, w (x i) ≤ B) : formHeight2 x ≤ Real.log B := by
   classical
-  unfold formHeight2 affineHeight2
+  unfold formHeight2 absoluteLogProjectiveHeight
   set y : Fin (n + 1) → K := Fin.cons 1 x with hy
   have hStep13 : ∀ v : FinitePlace K, finiteNorm2 v y = 1 := by
     intro v
@@ -48,19 +48,19 @@ private theorem form_height_le_log_of_place_bounds {K : Type} [Field K] [NumberF
       · simpa [y] using hinf w i
   have hfp : (∏ᶠ v : FinitePlace K, finiteNorm2 v y) = 1 := by
     simp only [hStep13, finprod_one]
-  have hrel : relativeLogHeight2 y ≤ B ^ Module.finrank ℚ K := by
-    unfold relativeLogHeight2
+  have hrel : relativeMultiplicativeHeight y ≤ B ^ Module.finrank ℚ K := by
+    unfold relativeMultiplicativeHeight
     rw [hfp, mul_one, ← InfinitePlace.sum_mult_eq, ← Finset.prod_pow_eq_pow_sum]
     have hnn : ∀ w : InfinitePlace K, 0 ≤ infiniteNorm2 w y := fun w => by linarith [(hNormBounds w).1]
     gcongr with w hw <;>
       first | exact (hNormBounds w).2 | exact hnn w | (intro i _; exact pow_nonneg (hnn i) _)
-  have hHeightPos2 : 0 < relativeLogHeight2 y := by
-    unfold relativeLogHeight2
+  have hHeightPos2 : 0 < relativeMultiplicativeHeight y := by
+    unfold relativeMultiplicativeHeight
     rw [hfp, mul_one]
     exact Finset.prod_pos (fun w _ => pow_pos (by linarith [(hNormBounds w).1]) _)
   have hd : (0 : ℝ) < Module.finrank ℚ K := by exact_mod_cast Module.finrank_pos
   rw [div_le_iff₀ hd]
-  calc Real.log (relativeLogHeight2 y) ≤ Real.log (B ^ Module.finrank ℚ K) := Real.log_le_log hHeightPos2 hrel
+  calc Real.log (relativeMultiplicativeHeight y) ≤ Real.log (B ^ Module.finrank ℚ K) := Real.log_le_log hHeightPos2 hrel
     _ = Module.finrank ℚ K * Real.log B := Real.log_pow _ _
     _ = Real.log B * Module.finrank ℚ K := mul_comm _ _
 

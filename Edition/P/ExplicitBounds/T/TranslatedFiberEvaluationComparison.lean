@@ -47,16 +47,16 @@ theorem sections_le_translated_fiber_tensor {A : ArithmeticModel} {k : ℕ} (E :
 theorem shifted_rel_le_evaluation_bound {A : ArithmeticModel} {k : ℕ} (E : IntegralSupportData A k) (ℓ : Nat.Primes) (s u : ℤ)
     (j G : ℕ) (hk : 2 ≤ k) (hs : s ≠ 0) (hu : u ∣ s) (h₀ : E.IsAdapted (0, 1))
       (hs' : E.IsAdapted ((s : ℚ), 1)) :
-    (A.pl ℓ).T.rel (A.transferMap ℓ ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - j)))
+    (A.pl ℓ).T.rel (A.placeImage ℓ ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - j)))
         ((A.pl ℓ).T.joinShiftedUnit ((G : ℝ) * padicValInt ℓ u)
-          (A.transferMap ℓ ((E.eval2 ((s : ℚ), 1)).step ((E.degree2 : ℝ) - j - G * k)))) ≤
+          (A.placeImage ℓ ((E.eval2 ((s : ℚ), 1)).step ((E.degree2 : ℝ) - j - G * k)))) ≤
       A.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1)) := by
   have := Fact.mk ℓ.2
   set T := (A.pl ℓ).T
   set V : Fin (j + 1) → A.M.Sub Unit :=
     fun i => (E.eval2 ((s : ℚ), 1)).step ((E.degree2 : ℝ) - j - (i : ℕ) * k)
   set Z := T.joinShiftedUnit ((G : ℝ) * padicValInt ℓ u)
-    (A.transferMap ℓ ((E.eval2 ((s : ℚ), 1)).step ((E.degree2 : ℝ) - j - G * k)))
+    (A.placeImage ℓ ((E.eval2 ((s : ℚ), 1)).step ((E.degree2 : ℝ) - j - G * k)))
   have e0 : commutant_bound_of_pow_sub (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1)) = (E.eval2 (0, 1)).step ((E.degree2 : ℝ) - j) := by
     have q : intPairToRat ((0 : ℤ), (1 : ℤ)) = ((0 : ℚ), 1) := by simp [intPairToRat]
     have := IntegralEvaluation.eval_image_eq_step E (p := ((0 : ℤ), (1 : ℤ))) (q ▸ h₀) j
@@ -65,16 +65,16 @@ theorem shifted_rel_le_evaluation_bound {A : ArithmeticModel} {k : ℕ} (E : Int
   have hValULeValS : (padicValInt ℓ u : ℝ) ≤ padicValInt ℓ s := by
     have h := (padicValInt_dvd_iff (p := ℓ) (padicValInt ℓ u) s).1 ((padicValInt_dvd u).trans hu)
     exact_mod_cast h.resolve_left hs
-  have term : ∀ i : Fin (j + 1), T.scale2 ((i : ℕ) * padicValInt ℓ s) (A.transferMap ℓ (V i)) ≤ Z := by
+  have term : ∀ i : Fin (j + 1), T.scale2 ((i : ℕ) * padicValInt ℓ s) (A.placeImage ℓ (V i)) ≤ Z := by
     intro i
     have hC := (A.pure2 ℓ (V i)).1
     rcases lt_or_ge (i : ℕ) G with hi | hi
     · refine le_trans ?_ le_sup_left
-      have h1 : T.scale2 ((i : ℕ) * padicValInt ℓ s) (A.transferMap ℓ (V i)) ≤ A.transferMap ℓ (V i) := by
+      have h1 : T.scale2 ((i : ℕ) * padicValInt ℓ s) (A.placeImage ℓ (V i)) ≤ A.placeImage ℓ (V i) := by
         have := shift_antitone (T := T) (mul_nonneg (Nat.cast_nonneg (i : ℕ))
           (Nat.cast_nonneg (padicValInt ℓ s))) hC.1
         rwa [shift_zero hC.1] at this
-      refine h1.trans ((A.transferMap ℓ).mono (Filtration2.anti _ ?_))
+      refine h1.trans ((A.placeImage ℓ).mono (Filtration2.anti _ ?_))
       have : ((i : ℕ) : ℝ) ≤ G := by exact_mod_cast hi.le
       have hKNonneg : (0 : ℝ) ≤ k := Nat.cast_nonneg _
       nlinarith
@@ -84,10 +84,10 @@ theorem shifted_rel_le_evaluation_bound {A : ArithmeticModel} {k : ℕ} (E : Int
       have h0 : (0 : ℝ) ≤ padicValInt ℓ u := Nat.cast_nonneg _
       have h1 : (0 : ℝ) ≤ (i : ℕ) := Nat.cast_nonneg _
       nlinarith
-  have key : (A.transferMap ℓ (E.product_le_sections (j + 1))).map (EvaluationDefects.ev 0 (j + 1)) ≤ Z := by
+  have key : (A.placeImage ℓ (E.product_le_sections (j + 1))).map (EvaluationDefects.ev 0 (j + 1)) ≤ Z := by
     have split := IntegralEvaluation.symPowMatrix_adjugate_mul (g := !![1, -s; 0, 1])
       (by simp [Matrix.det_fin_two]) (j + 1)
-    refine (map_mono2 _ ((A.transferMap ℓ).mono (sections_le_translated_fiber_tensor E s j hk hs'))).trans ?_
+    refine (map_mono2 _ ((A.placeImage ℓ).mono (sections_le_translated_fiber_tensor E s j hk hs'))).trans ?_
     rw [lift_map_of_left_inverse ℓ split, SubmoduleModel.Sub.map_map2, EvaluationDefects.ev, evalRow_mul_symPowMatrix]
     simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.empty_val', Matrix.cons_val_fin_one, mul_zero, mul_one, zero_add]
@@ -96,10 +96,10 @@ theorem shifted_rel_le_evaluation_bound {A : ArithmeticModel} {k : ℕ} (E : Int
     rw [EvaluationDefects.ev_apply, A.shiftOverlap ℓ _ (A.pure2 ℓ _).1.1 _ (pow_ne_zero _ (neg_ne_zero.2 hs)),
       EvaluationDefects.padic_val_int_pow_real ℓ, show padicValInt ℓ (-s) = padicValInt ℓ s by simp [padicValInt]]
     exact term i
-  calc T.rel (A.transferMap ℓ ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - j))) Z
-      ≤ T.rel (A.transferMap ℓ (commutant_bound_of_pow_sub (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1))))
-          ((A.transferMap ℓ (E.product_le_sections (j + 1))).map (EvaluationDefects.ev 0 (j + 1))) +
-        T.rel ((A.transferMap ℓ (E.product_le_sections (j + 1))).map (EvaluationDefects.ev 0 (j + 1))) Z := by
+  calc T.rel (A.placeImage ℓ ((E.eval2 (0, 1)).step ((E.degree2 : ℝ) - j))) Z
+      ≤ T.rel (A.placeImage ℓ (commutant_bound_of_pow_sub (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1))))
+          ((A.placeImage ℓ (E.product_le_sections (j + 1))).map (EvaluationDefects.ev 0 (j + 1))) +
+        T.rel ((A.placeImage ℓ (E.product_le_sections (j + 1))).map (EvaluationDefects.ev 0 (j + 1))) Z := by
         rw [e0]
         exact MeasuredSystem.rel_triangle _ _ _ _
     _ = A.localMapDefect ℓ (EvaluationDefects.ev 0 (j + 1)) (E.product_le_sections (j + 1)) := by

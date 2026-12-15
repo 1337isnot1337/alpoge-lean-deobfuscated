@@ -12,18 +12,18 @@ open NumberField Polynomial IntermediateField Module WithZero ArithmeticCore.D
 
 variable {Ω : Type} [Field Ω] [Algebra AlgNumbers Ω]
 
-private lemma val_algebra_map_le_one (v : IndexSet Ω) (a : AlgNumbers) : v.1 (algebraMap AlgNumbers Ω a) ≤ 1 := by
+private lemma val_algebra_map_le_one (v : FunctionFieldPlace Ω) (a : AlgNumbers) : v.1 (algebraMap AlgNumbers Ω a) ≤ 1 := by
   by_cases ha : a = 0
   · simp [ha]
   · exact (v.2.2 a ha).le
 
-private lemma val_int_cast_le_one (v : IndexSet Ω) (z : ℤ) : v.1 (z : Ω) ≤ 1 := by
+private lemma val_int_cast_le_one (v : FunctionFieldPlace Ω) (z : ℤ) : v.1 (z : Ω) ≤ 1 := by
   simpa using val_algebra_map_le_one v (z : AlgNumbers)
 
-private lemma place_int_cast_eq_one_of_ne_zero (v : IndexSet Ω) {z : ℤ} (hz : z ≠ 0) : v.1 (z : Ω) = 1 := by
+private lemma place_int_cast_eq_one_of_ne_zero (v : FunctionFieldPlace Ω) {z : ℤ} (hz : z ≠ 0) : v.1 (z : Ω) = 1 := by
   simpa using v.2.2 (z : AlgNumbers) (by exact_mod_cast hz)
 
-private lemma val_aeval_le_one (v : IndexSet Ω) {x : Ω} (hx : v.1 x ≤ 1) (P : AlgNumbers[X]) :
+private lemma val_aeval_le_one (v : FunctionFieldPlace Ω) {x : Ω} (hx : v.1 x ≤ 1) (P : AlgNumbers[X]) :
     v.1 (aeval x P) ≤ 1 := by
   induction P using Polynomial.induction_on' with
   | add p q hp hq => rw [map_add]; exact v.1.map_add_le hp hq
@@ -32,7 +32,7 @@ private lemma val_aeval_le_one (v : IndexSet Ω) {x : Ω} (hx : v.1 x ≤ 1) (P 
     calc v.1 (algebraMap AlgNumbers Ω a) * v.1 x ^ n ≤ 1 * 1 ^ n := by gcongr; exact val_algebra_map_le_one v a
       _ = 1 := by simp
 
-private lemma val_eq_exp_neg_order (v : IndexSet Ω) {u : Ω} (hu : u ≠ 0) : v.1 u = exp (-(-log (v.1 u))) := by
+private lemma val_eq_exp_neg_order (v : FunctionFieldPlace Ω) {u : Ω} (hu : u ≠ 0) : v.1 u = exp (-(-log (v.1 u))) := by
   rw [neg_neg, exp_log (by simpa using hu)]
 
 private lemma mul_lt_of_le_exp_neg {a x : ℤᵐ⁰} {e : ℕ} (he : 0 < e) (ha : a ≤ exp (-e : ℤ))
@@ -49,12 +49,12 @@ private lemma le_exp_pred_of_lt_exp {x : ℤᵐ⁰} {n : ℤ} (h : x < exp n) : 
     rw [exp_lt_exp] at h
     rw [exp_le_exp]; omega
 
-private lemma val_nat_cast_mul_of_pos (v : IndexSet Ω) {e : ℕ} (he : 0 < e) (x : Ω) : v.1 ((e : Ω) * x) =
+private lemma val_nat_cast_mul_of_pos (v : FunctionFieldPlace Ω) {e : ℕ} (he : 0 < e) (x : Ω) : v.1 ((e : Ω) * x) =
     v.1 x := by
   have h : v.1 (e : Ω) = 1 := by simpa using place_int_cast_eq_one_of_ne_zero v (z := e) (by exact_mod_cast he.ne')
   rw [map_mul, h, one_mul]
 
-private lemma weighted_derivative_eq_leading_term_add_error (hL : localDerivativeEstimate) (C : DifferentialFunctionFieldChart Ω) (v : IndexSet Ω) {b : AlgNumbers} {e : ℕ}
+private lemma weighted_derivative_eq_leading_term_add_error (hL : localDerivativeEstimate) (C : DifferentialFunctionFieldChart Ω) (v : FunctionFieldPlace Ω) {b : AlgNumbers} {e : ℕ}
     (hWitness : C.Over v b e)
     {ρ r : Ω} (hρ : ρ = (C.t - algebraMap AlgNumbers Ω b) * r) (hr : v.1 r = 1) (hdr : v.1 (C.d r) ≤ 1)
     (E I : ℕ) (j : ℤ) {u : Ω} (hu : v.1 u = exp (-j)) :
@@ -84,7 +84,7 @@ private lemma weighted_derivative_eq_leading_term_add_error (hL : localDerivativ
     push_cast
     ring
 
-private lemma place_weighted_derivative_le (hL : localDerivativeEstimate) (C : DifferentialFunctionFieldChart Ω) (v : IndexSet Ω) {b : AlgNumbers} {e : ℕ}
+private lemma place_weighted_derivative_le (hL : localDerivativeEstimate) (C : DifferentialFunctionFieldChart Ω) (v : FunctionFieldPlace Ω) {b : AlgNumbers} {e : ℕ}
     (hWitness : C.Over v b e)
     {ρ r : Ω} (hρ : ρ = (C.t - algebraMap AlgNumbers Ω b) * r) (hr : v.1 r = 1) (hdr : v.1 (C.d r) ≤ 1)
     (E I : ℕ) (u : Ω) : v.1 (E * ρ * C.d u + I * C.d ρ * u) ≤ v.1 u := by
@@ -98,7 +98,7 @@ private lemma place_weighted_derivative_le (hL : localDerivativeEstimate) (C : D
         gcongr; simpa using val_int_cast_le_one v (E * -log (v.1 u) + e * I)
     _ = v.1 u := one_mul _
 
-private lemma val_step_lt_of_matching_pole (hL : localDerivativeEstimate) (C : DifferentialFunctionFieldChart Ω) (v : IndexSet Ω) {b : AlgNumbers} {e : ℕ}
+private lemma val_step_lt_of_matching_pole (hL : localDerivativeEstimate) (C : DifferentialFunctionFieldChart Ω) (v : FunctionFieldPlace Ω) {b : AlgNumbers} {e : ℕ}
     (hWitness : C.Over v b e)
     {ρ r : Ω} (hρ : ρ = (C.t - algebraMap AlgNumbers Ω b) * r) (hr : v.1 r = 1) (hdr : v.1 (C.d r) ≤ 1)
     (I : ℕ) (u : Ω) (hu : v.1 u = exp (I : ℤ)) : v.1 (e * ρ * C.d u + I * C.d ρ * u) < v.1 u := by
@@ -108,7 +108,7 @@ private lemma val_step_lt_of_matching_pole (hL : localDerivativeEstimate) (C : D
   rw [← val_nat_cast_mul_of_pos v hWitness.1, heq]
   exact hErrBound9
 
-private lemma place_weighted_derivative_eq_of_integral (hL : localDerivativeEstimate) (C : DifferentialFunctionFieldChart Ω) (v : IndexSet Ω) {b : AlgNumbers} {e : ℕ}
+private lemma place_weighted_derivative_eq_of_integral (hL : localDerivativeEstimate) (C : DifferentialFunctionFieldChart Ω) (v : FunctionFieldPlace Ω) {b : AlgNumbers} {e : ℕ}
     (hWitness : C.Over v b e)
     {ρ r : Ω} (hρ : ρ = (C.t - algebraMap AlgNumbers Ω b) * r) (hr : v.1 r = 1) (hdr : v.1 (C.d r) ≤ 1)
     (E I : ℕ) (hI : 0 < I) (u : Ω) (hu1 : v.1 u ≤ 1) : v.1 (E * ρ * C.d u + I * C.d ρ * u) =
@@ -128,7 +128,7 @@ private lemma place_weighted_derivative_eq_of_integral (hL : localDerivativeEsti
     rw [map_mul, map_mul, hr, place_int_cast_eq_one_of_ne_zero v hc, one_mul, one_mul]
   rw [← val_nat_cast_mul_of_pos v hWitness.1, heq, v.1.map_add_eq_of_lt_left (by rw [hValMulEq]; exact hErrBound9), hValMulEq]
 
-private lemma val_foldl_le {α : Type} (v : IndexSet Ω) (f : Ω → α → Ω) (L : List α)
+private lemma val_foldl_le {α : Type} (v : FunctionFieldPlace Ω) (f : Ω → α → Ω) (L : List α)
     (hf : ∀ p ∈ L, ∀ u, v.1 (f u p) ≤ v.1 u) (w : Ω) : v.1 (L.foldl f w) ≤ v.1 w := by
   induction L generalizing w with
   | nil => simp
@@ -136,7 +136,7 @@ private lemma val_foldl_le {α : Type} (v : IndexSet Ω) (f : Ω → α → Ω) 
     rw [List.foldl_cons]
     exact (ih (fun q hq => hf q (List.mem_cons_of_mem _ hq)) _).trans (hf p (by simp) _)
 
-private lemma val_foldl_eq_of_integral {α : Type} (v : IndexSet Ω) (f : Ω → α → Ω) (L : List α)
+private lemma val_foldl_eq_of_integral {α : Type} (v : FunctionFieldPlace Ω) (f : Ω → α → Ω) (L : List α)
     (hf : ∀ p ∈ L, ∀ u, v.1 u ≤ 1 → v.1 (f u p) = v.1 u) (w : Ω) (hw : v.1 w ≤ 1) :
     v.1 (L.foldl f w) = v.1 w := by
   induction L generalizing w with
@@ -145,7 +145,7 @@ private lemma val_foldl_eq_of_integral {α : Type} (v : IndexSet Ω) (f : Ω →
     have h := hf p (by simp) w hw
     rw [List.foldl_cons, ih (fun q hq => hf q (List.mem_cons_of_mem _ hq)) _ (h ▸ hw), h]
 
-private lemma val_descending_foldl_le_one (v : IndexSet Ω) (f : Ω → ℕ × ℕ → Ω) (E : ℕ)
+private lemma val_descending_foldl_le_one (v : FunctionFieldPlace Ω) (f : Ω → ℕ × ℕ → Ω) (E : ℕ)
     (hf : ∀ (I : ℕ) u, 0 < I → v.1 u ≤ exp (I : ℤ) → v.1 (f u (E, I)) ≤ exp ((I : ℤ) - 1))
     (M : ℕ) (u : Ω) (h : v.1 u ≤ exp (M : ℤ)) :
     v.1 (((List.range M).map fun i => (E, M - i)).foldl f u) ≤ 1 := by

@@ -78,7 +78,7 @@ def boundedFrobeniusDecomposition (b D e : ℕ) : Prop :=
     (h : MvPolynomial (Fin s) (PrimeFieldClosure p)), h ≠ 0 ∧ h.totalDegree ≤ e ∧
         (∀ i, A i ∈ weightAtMost p _ _ 1 e ∧ IsSection2 𝓜 𝒞 p n c b D e (P i)) ∧
     ∀ (S : Type) [CommRing S] [Algebra (PrimeFieldClosure p) S] T Θ (v : CoordinateFamily p Φ S), isWittFrameRealization 𝓜 p c T Θ v →
-      ev (PrimeFieldClosure p) _ T (transferMap p (fun _ : Fin s => n) _ h) = ∑ i,
+      ev (PrimeFieldClosure p) _ T (wittFrobeniusSubstitution p (fun _ : Fin s => n) _ h) = ∑ i,
           ev (PrimeFieldClosure p) _ T (A i) * ev (PrimeFieldClosure p) _ v (P i)
 end AtPrime
 

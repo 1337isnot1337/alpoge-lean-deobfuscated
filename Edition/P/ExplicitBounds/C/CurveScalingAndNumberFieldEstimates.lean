@@ -12,15 +12,15 @@ namespace ArithBounds.Curves2
 
 open NumberField Polynomial Module ArithmeticCore.D
 
-theorem discriminant_eval_scaled_ne_zero {K : Type} [Field K] {a N : ℕ} {G : (hFLe3 K)[X]} (hG : CoordDual a N G)
-    {x t : K} (hx : x ≠ 0) (h₁ : MvPolynomial.eval ![1, t] (upper_companion G (derivative G)) ≠ 0) :
-    MvPolynomial.eval ![x, x * t] (upper_companion G (derivative G)) ≠ 0 := by
+theorem discriminant_eval_scaled_ne_zero {K : Type} [Field K] {a N : ℕ} {G : (BinaryPolynomial K)[X]} (hG : WeightedMonicForm a N G)
+    {x t : K} (hx : x ≠ 0) (h₁ : MvPolynomial.eval ![1, t] (normInAdjoinRoot G (derivative G)) ≠ 0) :
+    MvPolynomial.eval ![x, x * t] (normInAdjoinRoot G (derivative G)) ≠ 0 := by
   have h := eval_scaled_of_is_homogeneous (discriminant_isHomogeneous hG) x 1 t
   rw [mul_one] at h
   rw [h]
   exact mul_ne_zero (pow_ne_zero _ hx) h₁
 
-theorem eval_scaled_root {K : Type} [Field K] {a N : ℕ} {G : (hFLe3 K)[X]} (hG : CoordDual a N G)
+theorem eval_scaled_root {K : Type} [Field K] {a N : ℕ} {G : (BinaryPolynomial K)[X]} (hG : WeightedMonicForm a N G)
     {s t : K} (x : K) (h : G.eval₂ (MvPolynomial.eval ![1, t]) s = 0) :
     G.eval₂ (MvPolynomial.eval ![x, x * t]) (s * x ^ a) = 0 := by
   have h' := eval_scale hG x 1 t s

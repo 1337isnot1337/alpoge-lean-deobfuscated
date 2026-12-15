@@ -81,12 +81,12 @@ theorem _root_.ArithmeticCore.Scales.one2 (a' : ℕ)
     ∃ y, ArithmeticCore.Scales.SumProductState d 𝒮 B y (s.lam ^ 2) (s.lam ^ C') ((ArithmeticCore.Scales.invLogPow s) a') ∧ norm2 y ≤ (ArithmeticCore.Scales.encoding_of_combined_input s) * s.lam)) := by
   obtain ⟨a₁, hConstPos, hloc⟩ := ArithmeticCore.Scales.exists_box_witness n h₀ (a' + 1) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨a₁ + a' + 2, by omega, fun c hOffNe => ?_⟩
-  obtain ⟨C₁, hConstantPos, hProduct3⟩ := ArithmeticCore.Scales.exists_rat_partition_sum_approx hA h₀ 2 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
-  obtain ⟨C₂, hCSecond, hQ⟩ := ArithmeticCore.Scales.exists_rat_near_stabilizerProj (n := n) hA h₀ 2 (c + C₁ + 2) le_rfl (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₁, hC1Pos, hApprox⟩ := ArithmeticCore.Scales.exists_rat_partition_sum_approx hA h₀ 2 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  obtain ⟨C₂, hC2Pos, hQ⟩ := ArithmeticCore.Scales.exists_rat_near_stabilizerProj (n := n) hA h₀ 2 (c + C₁ + 2) le_rfl (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
   refine ⟨C₂, by omega, ?_⟩
   filter_upwards [ArithmeticCore.Scales.eventually_scale_bounds,
     hloc,
-    hProduct3,
+    hApprox,
     hQ,
     ArithmeticCore.Scales.eventually_small_budget n h₀,
     ArithmeticCore.Scales.eventually_coord_primePowerApprox n h₀,
@@ -94,17 +94,17 @@ theorem _root_.ArithmeticCore.Scales.one2 (a' : ℕ)
     ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 1 (c + 1) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_one_le_invLogPow_mul_lambda (a₁ + a' + 2) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_invLambda_le_invLogPow 1 (a' + 1) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))]
-    with s hs hloc hProduct3 hQ small hat hGramBound6 hIndexJ one invLambdaPow 𝒮 j hj B G hG
-  clear hCoeffAux3 hOffNe hConstPos hConstantPos hCSecond
+    with s hs hloc hApprox hQ small hat hGramBound6 hIndexJ one invLambdaPow 𝒮 j hj B G hG
+  clear hCoeffAux3 hOffNe hConstPos hC1Pos hC2Pos
   set ε := (ArithmeticCore.Scales.invLogPow s) (a₁ + a' + 2)
   have hl := hs.eventually_lam_pos
   have ht := hs.t
   have hlt : 100 * (s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s)) ≤ s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) ^ 2 := by nlinarith [hs.hundred_mul_t_le_sq]
-  have hLamBound2 : 100 * s.lam ≤ s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) := by nlinarith
+  have hLamLe : 100 * s.lam ≤ s.lam * (ArithmeticCore.Scales.encoding_of_combined_input s) := by nlinarith
   have hq := s.two_le_budget n C₀ (ex n j + 1)
   have hScaledRat := hG.rat.smul hA s.lambdaNNReal
   rw [hs.lambdaNNReal, ← pow_succ'] at hScaledRat
-  obtain ⟨z, hz, hZApprox, hZBound⟩ := hProduct3 B.X _ _ _ (nondegenerate_coord2 hq _) (small _ (ex_add_one_le n j)) hScaledRat
+  obtain ⟨z, hz, hZApprox, hZBound⟩ := hApprox B.X _ _ _ (nondegenerate_coord2 hq _) (small _ (ex_add_one_le n j)) hScaledRat
     (by linarith [hs.hundred_mul_lam_mul_t_sq_le_lam_sq]) (by linarith)
   have hScaleEstimate := hGramBound6 𝒮 j hj.le _ _ _ G (one_le_ex n j) (by linarith [hs.hundred_mul_errorBound_le_one (show 0 < a₁ + a' + 2 by omega)])
     hG.lift
@@ -132,8 +132,8 @@ theorem _root_.ArithmeticCore.Scales.one2 (a' : ℕ)
   have hScaledErrorASucc := mul_le_mul_of_nonneg_right (hs.hundred_mul_errorBound_le_of_lt (show a' + 1 < a₁ + a' + 2 by omega)) hl.le
   have hScaledErrorA := mul_le_mul_of_nonneg_right (hs.hundred_mul_errorBound_succ_le a') hl.le
   have range : IsBoundedBy y (s.lam ^ 2).toNNReal := by rw [Real.coe_toNNReal _ (sq_nonneg _)]; exact hy.range
-  obtain ⟨yo, hFormula, hrange, hRangeApprox⟩ := box_height_transfer_estimate (𝒮 p) hq B range (sh p (by linarith))
+  obtain ⟨yo, hyoMem, hrange, hRangeApprox⟩ := box_height_transfer_estimate (𝒮 p) hq B range (sh p (by linarith))
     (hp₃.trans (show _ ≤ 32 * (ε * s.lam) by linarith))
   rw [Real.coe_toNNReal _ (sq_nonneg _)] at hrange
-  exact ⟨yo, hFormula.mono (by linarith), hrange, by linarith⟩
+  exact ⟨yo, hyoMem.mono (by linarith), hrange, by linarith⟩
 end AuxiliaryTheory.PrimeCoordinates.ImportedChain

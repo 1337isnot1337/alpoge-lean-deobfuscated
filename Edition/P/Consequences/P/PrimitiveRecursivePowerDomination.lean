@@ -48,7 +48,7 @@ private lemma scaled_pow_lt_pow_of_log_gap {a b : ℕ} (ha : 0 < a) (hab : a < b
       exact (pow_lt_pow_iff_left₀ (by positivity) hy0.le (by norm_num)).1 this
     rwa [div_lt_iff₀ hc, mul_comm] at h1
   have hYSevenBound : 1 ≤ y ^ 7 := one_le_pow₀ hy1
-  have hyLePowSeven : y ≤ y ^ 7 := le_self_pow₀ hy1 (by norm_num)
+  have hYLeSeven : y ≤ y ^ 7 := le_self_pow₀ hy1 (by norm_num)
   have hLog1024 : Real.log 1024 ≤ 1023 := by
     have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 1024 by norm_num)
     linarith

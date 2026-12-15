@@ -29,10 +29,10 @@ def intPairToRat (p : ℤ × ℤ) : ℚ × ℚ := (p.1, p.2)
 namespace ArithmeticModel
 variable (A : ArithmeticModel)
 def mapVector (ℓ : Nat.Primes) (y z : A.M.F) : ℝ :=
-  ∫ c, (⨅ s : Finset ℝ, (A.pl ℓ).T.rel (A.transferMap ℓ ((y ⊞₂ z).step c))
-    (s.sup fun a => A.transferMap ℓ (y.step a ⊓ z.step (c - a)))).toReal
+  ∫ c, (⨅ s : Finset ℝ, (A.pl ℓ).T.rel (A.placeImage ℓ ((y ⊞₂ z).step c))
+    (s.sup fun a => A.placeImage ℓ (y.step a ⊓ z.step (c - a)))).toReal
 def localHeight (ℓ : Nat.Primes) {ι : Type} [Fintype ι] (S : A.M.Sub ι) (n : A.X ℓ) : ℝ :=
-  (A.pl ℓ).T.heightAt (A.transferMap ℓ S) n.pt.1
+  (A.pl ℓ).T.heightAt (A.placeImage ℓ S) n.pt.1
 def localHeightDefect (ℓ : Nat.Primes) {ι κ : Type} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ) (S : A.M.Sub ι)
     (n : A.X ℓ) : ℝ :=
   A.localDefect ℓ t S - A.localHeight ℓ S n + A.localHeight ℓ (nsmul_eq_zero_of_mem_kernel t S) n + A.localHeight ℓ (commutant_bound_of_pow_sub t S) n

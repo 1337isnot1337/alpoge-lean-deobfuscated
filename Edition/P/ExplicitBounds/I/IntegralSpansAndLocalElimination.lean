@@ -68,20 +68,20 @@ theorem finite_place_le_one_of_is_integral (v : FinitePlace K) {c : K} (hc : IsI
   rw [← FinitePlace.mk_maximalIdeal v, FinitePlace.mk_apply]
   exact FinitePlace.norm_le_one K v.maximalIdeal r
 
-theorem zero_mem_localShiftPoint (A : Scheme2 K n) (a : FinitePlace K → Fin n → ℕ) :
-    (0 : Fin n → K) ∈ localShiftPoint A a := by
+theorem zero_mem_localShiftPoint (A : LocalFormMatrices K n) (a : FinitePlace K → Fin n → ℕ) :
+    (0 : Fin n → K) ∈ locallyAdmissibleVectors A a := by
   refine ⟨fun _ => isIntegral_zero, fun v _ i => ?_⟩
   simp only [mulVec_zero, Pi.zero_apply, map_zero]
   exact zpow_nonneg (Nat.cast_nonneg _) _
 
-theorem add_mem_localShiftPoint {A : Scheme2 K n} {a : FinitePlace K → Fin n → ℕ} {y z : Fin n → K}
-    (hy : y ∈ localShiftPoint A a) (hz : z ∈ localShiftPoint A a) : y + z ∈ localShiftPoint A a := by
+theorem add_mem_localShiftPoint {A : LocalFormMatrices K n} {a : FinitePlace K → Fin n → ℕ} {y z : Fin n → K}
+    (hy : y ∈ locallyAdmissibleVectors A a) (hz : z ∈ locallyAdmissibleVectors A a) : y + z ∈ locallyAdmissibleVectors A a := by
   refine ⟨fun j => (hy.1 j).add (hz.1 j), fun v hWitness i => ?_⟩
   rw [mulVec_add, Pi.add_apply]
   exact (FinitePlace.add_le v _ _).trans (max_le (hy.2 v hWitness i) (hz.2 v hWitness i))
 
-theorem smul_mem_localShiftPoint {A : Scheme2 K n} {a : FinitePlace K → Fin n → ℕ} {c : K}
-    (hc : IsIntegral ℤ c) {z : Fin n → K} (hz : z ∈ localShiftPoint A a) : c • z ∈ localShiftPoint A a := by
+theorem smul_mem_localShiftPoint {A : LocalFormMatrices K n} {a : FinitePlace K → Fin n → ℕ} {c : K}
+    (hc : IsIntegral ℤ c) {z : Fin n → K} (hz : z ∈ locallyAdmissibleVectors A a) : c • z ∈ locallyAdmissibleVectors A a := by
   refine ⟨fun j => hc.mul (hz.1 j), fun v hWitness i => ?_⟩
   rw [mulVec_smul, Pi.smul_apply, smul_eq_mul, map_mul]
   calc v c * v ((A.fin v *ᵥ z) i) ≤ 1 * v ((A.fin v *ᵥ z) i) :=
@@ -89,9 +89,9 @@ theorem smul_mem_localShiftPoint {A : Scheme2 K n} {a : FinitePlace K → Fin n 
           (finite_place_nonneg v _)
     _ ≤ _ := by rw [one_mul]; exact hz.2 v hWitness i
 
-theorem sum_mem_localShiftPoint {A : Scheme2 K n} {a : FinitePlace K → Fin n → ℕ} {ι : Type} (s : Finset ι)
-    (f : ι → Fin n → K) (h : ∀ i ∈ s, f i ∈ localShiftPoint A a) : ∑ i ∈ s, f i ∈ localShiftPoint A a :=
-  Finset.sum_induction f (· ∈ localShiftPoint A a) (fun _ _ => add_mem_localShiftPoint) (zero_mem_localShiftPoint A a) h
+theorem sum_mem_localShiftPoint {A : LocalFormMatrices K n} {a : FinitePlace K → Fin n → ℕ} {ι : Type} (s : Finset ι)
+    (f : ι → Fin n → K) (h : ∀ i ∈ s, f i ∈ locallyAdmissibleVectors A a) : ∑ i ∈ s, f i ∈ locallyAdmissibleVectors A a :=
+  Finset.sum_induction f (· ∈ locallyAdmissibleVectors A a) (fun _ _ => add_mem_localShiftPoint) (zero_mem_localShiftPoint A a) h
 
 def complexPrefixSpan (X : Fin n → Fin n → ℂ) (k : ℕ) : Submodule ℂ (Fin n → ℂ) :=
   Submodule.span ℂ (X '' {i | i.val < k})
@@ -139,13 +139,13 @@ theorem prefixSpan_le_of_triangular_change (X Y : Fin n → Fin n → ℂ)
   have hi' : i.val < k := hi
   exact complexPrefixSpan_mono Y (by omega) (key _ i rfl)
 
-def weightedEmbeddingMatrix (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ) (w : InfinitePlace K) :
+def weightedEmbeddingMatrix (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ) (w : InfinitePlace K) :
     Matrix (Fin n) (Fin n) ℂ :=
   diagonal (fun i => (Real.exp (-b w i) : ℂ)) * (A.inf w).map w.embedding
 
 def embedVector2 (w : InfinitePlace K) (z : Fin n → K) : Fin n → ℂ := fun k => w.embedding (z k)
 
-theorem norm_weighted_mul_vec_apply (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ)
+theorem norm_weighted_mul_vec_apply (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ)
     (w : InfinitePlace K) (z : Fin n → K) (i : Fin n) :
     ‖(weightedEmbeddingMatrix A b w *ᵥ embedVector2 w z) i‖ = Real.exp (-b w i) * w ((A.inf w *ᵥ z) i) := by
   have hz : embedVector2 w z = w.embedding ∘ z := rfl
@@ -170,13 +170,13 @@ theorem embedding_im_zero_of_isReal {w : InfinitePlace K} (hw : w.IsReal) (c : K
     (w.embedding c).im = 0 := by
   rw [← InfinitePlace.embedding_of_isReal_apply hw]; exact Complex.ofReal_im _
 
-theorem scaled_matrix_im_zero_of_isReal (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ)
+theorem scaled_matrix_im_zero_of_isReal (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ)
     {w : InfinitePlace K} (hw : w.IsReal) (r k : Fin n) : (weightedEmbeddingMatrix A b w r k).im = 0 := by
   rw [weightedEmbeddingMatrix, diagonal_mul, Matrix.map_apply, Complex.mul_im, Complex.ofReal_im,
     embedding_im_zero_of_isReal hw]
   simp
 
-theorem scaled_matrix_isUnit (A : Scheme2 K n) (b : InfinitePlace K → Fin n → ℝ)
+theorem scaled_matrix_isUnit (A : LocalFormMatrices K n) (b : InfinitePlace K → Fin n → ℝ)
     (w : InfinitePlace K) (hA : IsUnit (A.inf w)) : IsUnit (weightedEmbeddingMatrix A b w) := by
   refine IsUnit.mul ?_ (hA.map w.embedding.mapMatrix)
   rw [isUnit_diagonal, Pi.isUnit_iff]

@@ -40,22 +40,22 @@ theorem kerFixedField {P 𝔄 κ : Type} [CommRing P] [IsDomain P] [IsIntegrally
       have : _ = _ := s2.ge (Submodule.mem_top (x := Pi.single i 1))
       simpa [Pi.single_apply, apply_ite (algebraMap ℂ P)] using this)
   refine ⟨b, fun u hu η hη x hx => ?_⟩
-  have hLinearIndep : IsIntegral P u := Algebra.IsIntegral.isIntegral u
-  have hIdentity6 : IsIntegral P η := hη ▸ hLinearIndep.map ι
-  have zilber_pink_of_orthogonal_to_both : Algebra.adjoin K {η} = ⊤ := by
-    rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic hIdentity6.tower_top.isAlgebraic,
+  have hUIntegral : IsIntegral P u := Algebra.IsIntegral.isIntegral u
+  have hEtaIntegral : IsIntegral P η := hη ▸ hUIntegral.map ι
+  have hAdjoinTop : Algebra.adjoin K {η} = ⊤ := by
+    rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic hEtaIntegral.tower_top.isAlgebraic,
       (Field.primitive_element_iff_algHom_eq_of_eval' K Ω (fun _ => IsAlgClosed.splits _) η).2 fun σ σ' e => by_contra fun n =>
         hb (Set.mem_biUnion (Finset.mem_coe.2 (Finset.mem_image_of_mem f (a := (σ, σ')) (by simpa using n))) (by subst hη hu; exact e))]
     rfl
   have hw : x ∈ (Algebra.traceForm K L).dualSubmodule (Algebra.adjoin P {η}).toSubmodule :=
     (LinearMap.BilinForm.mem_dualSubmodule _).2 fun y hy => Submodule.mem_one.2 (IsIntegrallyClosed.isIntegral_iff.1
-      (Algebra.isIntegral_trace (hx.mul (Algebra.adjoin_le (S := integralClosure P L) (Set.singleton_subset_iff.2 hIdentity6) hy))))
-  rw [traceForm_dualSubmodule_adjoin P K zilber_pink_of_orthogonal_to_both hIdentity6, hη, minpoly.isIntegrallyClosed_eq_field_fractions K L hLinearIndep, Polynomial.derivative_map,
+      (Algebra.isIntegral_trace (hx.mul (Algebra.adjoin_le (S := integralClosure P L) (Set.singleton_subset_iff.2 hEtaIntegral) hy))))
+  rw [traceForm_dualSubmodule_adjoin P K hAdjoinTop hEtaIntegral, hη, minpoly.isIntegrallyClosed_eq_field_fractions K L hUIntegral, Polynomial.derivative_map,
     Polynomial.aeval_map_algebraMap, ← hη, Algebra.adjoin_singleton_eq_range_aeval] at hw
   obtain ⟨_, ⟨p, rfl⟩, rfl⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ _).1 hw
   refine ⟨fun i => (p %ₘ minpoly P u).coeff i, ?_⟩
   rw [Fin.sum_univ_eq_sum_range fun i => (p %ₘ minpoly P u).coeff i • η ^ i, ← Polynomial.aeval_eq_sum_range'
-    (Polynomial.natDegree_modByMonic_lt p (minpoly.monic hLinearIndep) (minpoly.ne_one P u)), Polynomial.aeval_modByMonic_eq_self_of_root
+    (Polynomial.natDegree_modByMonic_lt p (minpoly.monic hUIntegral) (minpoly.ne_one P u)), Polynomial.aeval_modByMonic_eq_self_of_root
     (by rw [hη, Polynomial.aeval_algebraMap_apply, minpoly.aeval, map_zero]), div_eq_inv_mul]
   rfl
 
@@ -173,9 +173,9 @@ theorem exists_homog_integral_quot_decomp {N : ℕ} (d : D.IsHomogeneous δ) (d0
     split_ifs with l
     · exact mul_comm _ _
     · rw [scaling_poly_coeff_eq_homog (R a) (δ + j), homogeneousComponent_eq_zero _ _ (by have := (r1 a).1; omega), map_zero, zero_mul, zero_mul]
-  · have one_le_I_two := (r1 a).2.co hz hs d d0 j
+  · have hCo := (r1 a).2.co hz hs d d0 j
     let _ := (survives Φ).toAlgebra
-    obtain ⟨_, _, _, -, e⟩ := h _ (IsIntegral.pow one_le_I_two (δ + 1))
+    obtain ⟨_, _, _, -, e⟩ := h _ (IsIntegral.pow hCo (δ + 1))
     rw [map_mul, low hz hs (ho _ j) d d0 (Finset.mem_range.1 m) e, zero_mul]
 
 end PureShimuraBounds2.K.IsPlaneNorm

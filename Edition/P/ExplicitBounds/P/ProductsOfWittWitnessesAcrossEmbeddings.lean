@@ -192,8 +192,8 @@ private theorem embed_witt_block_weight_bound (i : Fin d) {ω : Fin 5 × Fin d �
     (fun _ => rfl) hQ
 
 private theorem embed_witt_block_frobenius_X (i : Fin d) (l : Fin 5) :
-    embedWittBlock K i (transferMap p fiveVariableWittDepth K (X l)) = transferMap p (productWittDepth d) K (X (l, i)) := by
-  rw [transferMap, transferMap, aeval_X, aeval_X, map_pow]
+    embedWittBlock K i (wittFrobeniusSubstitution p fiveVariableWittDepth K (X l)) = wittFrobeniusSubstitution p (productWittDepth d) K (X (l, i)) := by
+  rw [wittFrobeniusSubstitution, wittFrobeniusSubstitution, aeval_X, aeval_X, map_pow]
   congr 1
   rw [← wittMap_rename_genericWitt (p := p) (K := K) (φ := fun l : Fin 5 => (l, i)) (depPrime := fiveVariableWittDepth)
     (dep := productWittDepth d) (fun _ => rfl) l, WittVector.map_coeff]
@@ -220,16 +220,16 @@ private theorem map_relation_space_le_product (σ : Fin d → (R →+* WittVecto
 private theorem embed_witt_block_mem_sup (σ : Fin d → (R →+* WittVector p K))
     (G : Polynomial (MvPolynomial (Fin 2) R)) (m0 : R) (n k base9 : ℕ) (hk : base9 ≤ k) (i : Fin d)
     {P : CoordPolynomial K fiveVariableWittDepth}
-    (hP : P ∈ (Submodule.span K {transferMap p fiveVariableWittDepth K (X 0) ^ (n + 1)} ⊔
+    (hP : P ∈ (Submodule.span K {wittFrobeniusSubstitution p fiveVariableWittDepth K (X 0) ^ (n + 1)} ⊔
       ArithmeticCore.relationSpace p K 2 base9 (singleWittRelations σ G m0 i)) * weightAtMost p fiveVariableWittDepth K 1 base9) :
     embedWittBlock K i P ∈
-      Submodule.span K {transferMap p (productWittDepth d) K (X (0, i)) ^ (n + 1)} *
+      Submodule.span K {wittFrobeniusSubstitution p (productWittDepth d) K (X (0, i)) ^ (n + 1)} *
           weightAtMost p (productWittDepth d) K 1 base9 ⊔
         ArithmeticCore.relationSpace p K 2 k (productWittRelations σ G m0) * weightAtMost p (productWittDepth d) K 1 base9 := by
   rw [← Submodule.sup_mul]
-  have h1 : Submodule.span K {transferMap p fiveVariableWittDepth K (X 0) ^ (n + 1)} ⊔
+  have h1 : Submodule.span K {wittFrobeniusSubstitution p fiveVariableWittDepth K (X 0) ^ (n + 1)} ⊔
       ArithmeticCore.relationSpace p K 2 base9 (singleWittRelations σ G m0 i) ≤
-      (Submodule.span K {transferMap p (productWittDepth d) K (X (0, i)) ^ (n + 1)} ⊔
+      (Submodule.span K {wittFrobeniusSubstitution p (productWittDepth d) K (X (0, i)) ^ (n + 1)} ⊔
         ArithmeticCore.relationSpace p K 2 k (productWittRelations σ G m0)).comap (embedWittBlock K
             i).toLinearMap := by
     refine sup_le ?_ ?_
@@ -269,11 +269,11 @@ theorem combine_witt_witnesses : ProductWittWitnessStatement := by
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       ring
     have hA : ∀ i : Fin d,
-        Submodule.span (PrimeFieldClosure p) {transferMap p (productWittDepth d) (PrimeFieldClosure p) (X (0, i)) ^ (n + 1)} ≤
+        Submodule.span (PrimeFieldClosure p) {wittFrobeniusSubstitution p (productWittDepth d) (PrimeFieldClosure p) (X (0, i)) ^ (n + 1)} ≤
           weightAtMost p (productWittDepth d) (PrimeFieldClosure p) 1 ((n + 1 : ℕ) : ℝ) := by
       intro i
       rw [Submodule.span_le, Set.singleton_subset_iff]
-      have hx : transferMap p (productWittDepth d) (PrimeFieldClosure p) (X (0, i)) ∈
+      have hx : wittFrobeniusSubstitution p (productWittDepth d) (PrimeFieldClosure p) (X (0, i)) ∈
           weightAtMost p (productWittDepth d) (PrimeFieldClosure p) 1 ((1 : ℕ) : ℝ) :=
         SevenSlotEmbedding.exactWeight_implies_upper_bound (homogeneous_lift_exactWeight (fun _ => by norm_num) (isHomogeneous_X _ _))
       simpa using pow_mem_weight_le hx (n + 1)
@@ -286,7 +286,7 @@ theorem combine_witt_witnesses : ProductWittWitnessStatement := by
       (fun i => embed_witt_block_weight_bound (ω := 1) i (hP1 i)) Finset.univ).2
     rw [Finset.card_univ, Fintype.card_fin, Submodule.prod_span_singleton, Finset.prod_pow] at key
     have hProdMemSpan : ∏ i, embedWittBlock (PrimeFieldClosure p) i (P i) ∈
-        (Submodule.span (PrimeFieldClosure p) {(∏ i : Fin d, transferMap p (productWittDepth d) (PrimeFieldClosure p) (X (0, i))) ^
+        (Submodule.span (PrimeFieldClosure p) {(∏ i : Fin d, wittFrobeniusSubstitution p (productWittDepth d) (PrimeFieldClosure p) (X (0, i))) ^
           (n + 1)} ⊔ ArithmeticCore.relationSpace p (PrimeFieldClosure p) 2 k (productWittRelations σ G m0)) *
           weightAtMost p (productWittDepth d) (PrimeFieldClosure p) 1 k := by
       refine SetLike.le_def.1 (sup_le ?_ ?_) key

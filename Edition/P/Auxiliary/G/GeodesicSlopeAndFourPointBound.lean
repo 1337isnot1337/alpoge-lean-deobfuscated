@@ -12,7 +12,7 @@ public import P.Auxiliary.G.GeodesicDistanceTangentBounds
 
 open Finset Filter Topology
 
-namespace AuxiliaryTheory.planeCurveHeightBound
+namespace AuxiliaryTheory.FourPointGeometry
 
 variable {P : Type} (G : GeodesicValuation P)
 
@@ -90,4 +90,4 @@ theorem realizable_by_flat_of_not_full_slope (h : ¬FullGeodesicSlope G) {O : Gr
   obtain ⟨F, -, hF, -⟩ := G.exists_flat_of_geodesic_deriv a b q r θ hr hθ hab hq hd _ _ _ !₂[0, 1] rfl rfl rfl (by simp)
   exact ⟨F, hF O hG⟩
 
-end AuxiliaryTheory.planeCurveHeightBound
+end AuxiliaryTheory.FourPointGeometry

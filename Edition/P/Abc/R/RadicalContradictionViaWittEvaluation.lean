@@ -15,11 +15,11 @@ open AuxiliaryTheory.CoordinateModels.WittPolynomials
 private theorem evalWitt_frobeniusLift {ι : Type} (p : ℕ) [Fact p.Prime] (K : Type) [Field K]
     (m : ℕ) (z : ι → ℤ)
     (f : MvPolynomial ι K) :
-    ev K (fun _ : ι => m + 1) (integerWittPoint p K z) (transferMap p _ K f) = aeval (fun l => (z l : K) ^ p ^ m) f := by
-  have h : (ev K (fun _ : ι => m + 1) (integerWittPoint p K z)).comp (transferMap p _ K) = aeval
+    ev K (fun _ : ι => m + 1) (integerWittPoint p K z) (wittFrobeniusSubstitution p _ K f) = aeval (fun l => (z l : K) ^ p ^ m) f := by
+  have h : (ev K (fun _ : ι => m + 1) (integerWittPoint p K z)).comp (wittFrobeniusSubstitution p _ K) = aeval
       (fun l => (z l : K) ^ p ^ m) := by
     refine algHom_ext fun l => ?_
-    rw [AlgHom.comp_apply, transferMap, aeval_X, aeval_X, map_pow, Nat.add_sub_cancel]
+    rw [AlgHom.comp_apply, wittFrobeniusSubstitution, aeval_X, aeval_X, map_pow, Nat.add_sub_cancel]
     congr 1
     simp only [wittVariables, WittVector.coeff_mk, Nat.zero_lt_succ, ↓reduceDIte]
     exact (ev_X (integerWittPoint p K z) _).trans (integerWittPoint_coeff_zero z l)

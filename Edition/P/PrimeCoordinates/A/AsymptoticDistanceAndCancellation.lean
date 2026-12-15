@@ -157,23 +157,23 @@ theorem gram_le_and_approx_box_of_approx {x x' y y' : M.F} (hy : Filtration2.Can
   refine ⟨(d.inner_add_inner_nonpos x x').trans_eq e, fun le => ?_⟩
   rw [d.transfer_add_of_inner_eq (le_antisymm (e.trans_le le) (d.inner_add_inner_nonpos x x')), d.transfer_add_of_inner_eq hGramEq, h, h']
 theorem norm_sq_add_asymptotic_dist_sq_le {x y : ℕ → M.F} (hy : ∀ i, Filtration2.CancelsOnSteps Ξ targetFiltration (y i)) (h : ∀ i, ControlledApprox Ξ (x i) (y i)) (N : ℕ) :
-    norm2 (transferMap x N) ^ 2 + asymptoticDist Ξ (transferMap x N) (transferMap y N) ^ 2 ≤ norm2 (transferMap y N) ^ 2 := by
+    norm2 (prefixBarycenter x N) ^ 2 + asymptoticDist Ξ (prefixBarycenter x N) (prefixBarycenter y N) ^ 2 ≤ norm2 (prefixBarycenter y N) ^ 2 := by
   obtain ⟨N', d, V', inducedMap⟩ := FiniteRankModel.exists_asymptotic_compatibility M Ξ
   have e : ∀ i, d.toFiltration3 (x i) = d.toFiltration3 (y i) := fun i => (controlled_approx_iff_map_eq inducedMap).1 (h i)
-  have map : d.toFiltration3 (transferMap y N) = transferMap (fun i => d.toFiltration3 (y i)) N :=
+  have map : d.toFiltration3 (prefixBarycenter y N) = prefixBarycenter (fun i => d.toFiltration3 (y i)) N :=
     map_barycenter_of_isometry_on hFiltrationRelation.compatible_set_closed (fun u hu u' hu' => (asymptotic_dist_eq_map_dist inducedMap u u').symm.trans (asymptotic_dist_eq_of_cancellation hFiltrationRelation hu hu')) hy N
   have pos : (0 : ℝ) < N + 1 := by positivity
   have var := barycenter_variance_le (Finset.range (N + 1)) (fun _ => 1 / (N + 1 : ℝ)) (fun i => d.toFiltration3 (y i))
-    (fun _ _ => by positivity) (by simp; field_simp) (d.toFiltration3 (transferMap x N))
-  have distBound2 : ∑ i ∈ Finset.range (N + 1), dist (d.toFiltration3 (transferMap x N)) (d.toFiltration3 (y i)) ^ 2 ≤
-      ∑ i ∈ Finset.range (N + 1), dist (transferMap x N) (x i) ^ 2 := Finset.sum_le_sum fun i _ => by
+    (fun _ _ => by positivity) (by simp; field_simp) (d.toFiltration3 (prefixBarycenter x N))
+  have distBound2 : ∑ i ∈ Finset.range (N + 1), dist (d.toFiltration3 (prefixBarycenter x N)) (d.toFiltration3 (y i)) ^ 2 ≤
+      ∑ i ∈ Finset.range (N + 1), dist (prefixBarycenter x N) (x i) ^ 2 := Finset.sum_le_sum fun i _ => by
     rw [← e i, ← asymptotic_dist_eq_map_dist inducedMap]
     exact pow_le_pow_left₀ (asymptotic_dist_nonneg _ _ _) (asymptotic_dist_le_dist _ _ _) 2
   have hx := (uniform_barycenter_properties x N).2.1
   have hy' := (uniform_barycenter_properties (fun i => d.toFiltration3 (y i)) N).2.1
   simp only [← e, d.normOf_transfer] at hy'
   simp only [e] at hy'
-  rw [← transferMap, ← Finset.mul_sum, ← Finset.mul_sum, one_div_mul_eq_div, one_div_mul_eq_div, hy', ← map, ← asymptotic_dist_eq_map_dist inducedMap,
+  rw [← prefixBarycenter, ← Finset.mul_sum, ← Finset.mul_sum, one_div_mul_eq_div, one_div_mul_eq_div, hy', ← map, ← asymptotic_dist_eq_map_dist inducedMap,
     d.normOf_transfer] at var
   linarith [div_le_div_of_nonneg_right distBound2 pos.le]
 end IsFiberStable

@@ -39,8 +39,8 @@ theorem form_height_le_of_norm_le {m k : ℕ} (l : Fin m → F) (α : Fin k → 
     (hF : ∀ v : FinitePlace F,
       finiteNorm2 v (Fin.cons 1 l : Fin (m + 1) → F) ≤ finiteNorm2 v (Fin.cons 1 α : Fin (k + 1) → F)) :
     formHeight2 l ≤ formHeight2 α := by
-  have hR : relativeLogHeight2 (Fin.cons 1 l : Fin (m + 1) → F) ≤ relativeLogHeight2 (Fin.cons 1 α : Fin (k + 1) → F) := by
-    unfold relativeLogHeight2
+  have hR : relativeMultiplicativeHeight (Fin.cons 1 l : Fin (m + 1) → F) ≤ relativeMultiplicativeHeight (Fin.cons 1 α : Fin (k + 1) → F) := by
+    unfold relativeMultiplicativeHeight
     refine mul_le_mul ?_ ?_ ?_ ?_
     · exact Finset.prod_le_prod₀ (fun w _ => pow_nonneg (zero_le_one.trans (one_le_infiniteNorm_cons_one w l)) _)
         (fun w _ => pow_le_pow_left₀ (zero_le_one.trans (one_le_infiniteNorm_cons_one w l)) (hI w) _)
@@ -49,7 +49,7 @@ theorem form_height_le_of_norm_le {m k : ℕ} (l : Fin m → F) (α : Fin k → 
         (finite_norm_cons_one_finite_support α) hF
     · exact finprod_nonneg fun v => zero_le_one.trans (one_le_finiteNorm_cons_one v l)
     · exact Finset.prod_nonneg fun w _ => pow_nonneg (zero_le_one.trans (one_le_infiniteNorm_cons_one w α)) _
-  unfold formHeight2 affineHeight2
+  unfold formHeight2 absoluteLogProjectiveHeight
   exact div_le_div_of_nonneg_right
     (Real.log_le_log (zero_lt_one.trans_le (one_le_relativeLogHeight_cons_one l)) hR) (Nat.cast_nonneg _)
 

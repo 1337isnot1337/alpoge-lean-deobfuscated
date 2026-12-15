@@ -175,8 +175,8 @@ private theorem inverseSeries_coeff_zero (hn : 0 < n) (m : ℕ) :
   simp [-WittVector.constantCoeff_apply, hν]
 
 private theorem substitution_comp_lift (k : ℕ) (τ : ι → ℝ) :
-    (weightedHomogenization (s := s) (φ := φ) p K n k τ).comp (transferMap p (fun _ : ι => n) K) =
-      (transferMap p (fun _ : LiftedVar ι φ s => n) K).comp (rename Sum.inl) := by
+    (weightedHomogenization (s := s) (φ := φ) p K n k τ).comp (wittFrobeniusSubstitution p (fun _ : ι => n) K) =
+      (wittFrobeniusSubstitution p (fun _ : LiftedVar ι φ s => n) K).comp (rename Sum.inl) := by
   refine MvPolynomial.algHom_ext fun l => ?_
   have e : weightedHomogenization (s := s) (φ := φ) p K n k τ ((wittVariables p (fun _ : ι => n) K l).coeff 0) =
       (wittVariables p (fun _ : LiftedVar ι φ s => n) K (Sum.inl l)).coeff 0 := by
@@ -191,7 +191,7 @@ private theorem substitution_comp_lift (k : ℕ) (τ : ι → ℝ) :
               truncatedInversePower p K n (scaledWeight n k τ l)).coeff 0 := by
             exact aeval_X _ _
           _ = _ := by rw [WittVector.mul_coeff_zero, inverseSeries_coeff_zero hn, mul_one]
-  rw [AlgHom.comp_apply, AlgHom.comp_apply, rename_X, transferMap, transferMap, aeval_X, aeval_X, map_pow, e]
+  rw [AlgHom.comp_apply, AlgHom.comp_apply, rename_X, wittFrobeniusSubstitution, wittFrobeniusSubstitution, aeval_X, aeval_X, map_pow, e]
 
 end
 
@@ -250,8 +250,8 @@ theorem substitution_degree_bound {P : CoordPolynomial K (fun _ : ι => n)} {d e
       _ ≤ n * d := mul_le_mul_of_nonneg_left (mem_weightAtMost_iff.1 hd a ha) n.cast_nonneg
 
 theorem substitution_lift_map (U : MvPolynomial ι ℤ) :
-    weightedHomogenization (s := s) (φ := φ) p K n k τ (transferMap p _ K (MvPolynomial.map (Int.castRingHom K) U)) =
-      transferMap p _ K (MvPolynomial.map (Int.castRingHom K)
+    weightedHomogenization (s := s) (φ := φ) p K n k τ (wittFrobeniusSubstitution p _ K (MvPolynomial.map (Int.castRingHom K) U)) =
+      wittFrobeniusSubstitution p _ K (MvPolynomial.map (Int.castRingHom K)
         (rename (Sum.inl : ι → LiftedVar ι φ s) U)) := by
   rw [map_rename]
   exact AlgHom.congr_fun (substitution_comp_lift k τ) _

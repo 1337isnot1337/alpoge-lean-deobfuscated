@@ -11,7 +11,7 @@ open NumberField Polynomial IntermediateField Module D
 
 variable {K : Type} [Field K] [NumberField K]
 
-private lemma log_max_house_le_logHeight (c : K) :
+private lemma log_max_one_house_le_log_height_one (c : K) :
     Real.log (max 1 (house c)) ≤ Height.logHeight₁ c := by
   obtain ⟨φ, -, hφ⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty (fun φ : K →+* ℂ ↦ ‖φ c‖₊)
   have hHouseEq : house c = InfinitePlace.mk φ c := by
@@ -27,12 +27,12 @@ private lemma log_max_house_le_logHeight (c : K) :
   have h₃ : 0 ≤ ∑ᶠ v : FinitePlace K, Real.posLog (v c) := finsum_nonneg fun _ ↦ Real.posLog_nonneg
   linarith
 
-private lemma logHeight_eq_degree_mul (c : K) :
+private lemma log_height_one_eq_finrank_mul_ht3 (c : K) :
     Height.logHeight₁ c = finrank ℚ K * StatementData.ht c := by
   have hd : (0 : ℝ) < finrank ℚ K := Nat.cast_pos.mpr finrank_pos
   rw [StatementData.ht, mul_div_cancel₀ _ hd.ne']
 
-private lemma support_card_le_of_degree_sum_le {R : Type*} [CommSemiring R] (G : MvPolynomial (Fin 2) R) {δ : ℕ}
+private lemma support_card_le_sq_of_total_degree_le2 {R : Type*} [CommSemiring R] (G : MvPolynomial (Fin 2) R) {δ : ℕ}
     (hδ : G.totalDegree ≤ δ) : G.support.card ≤ (δ + 1) ^ 2 := by
   have hle : ∀ toExponent2 ∈ G.support, toExponent2 0 ≤ δ ∧ toExponent2 1 ≤ δ := by
     intro toExponent2 hmo
@@ -61,7 +61,7 @@ theorem exists_bounded_integral_multiple2 (G : MvPolynomial (Fin 2) K) (δ : ℕ
   have hd : (0 : ℝ) ≤ finrank ℚ K := Nat.cast_nonneg _
   have hHNonneg : 0 ≤ H := (div_nonneg (Height.zero_le_logHeight₁ _) hd).trans (hH 0)
   have hCoeffHeight : ∀ toExponent2, Height.logHeight₁ (G.coeff toExponent2) ≤ finrank ℚ K * H := fun toExponent2 ↦ by
-    rw [logHeight_eq_degree_mul]; exact mul_le_mul_of_nonneg_left (hH toExponent2) hd
+    rw [log_height_one_eq_finrank_mul_ht3]; exact mul_le_mul_of_nonneg_left (hH toExponent2) hd
   have hLogLeHeight : ∀ c : K, Real.log (n c) ≤ Height.logHeight₁ c := fun c ↦
     Real.log_le_log (Nat.cast_pos.mpr (Nat.pos_of_ne_zero (hDenNeZero4 c))) (hnle c)
   set m := ∏ toExponent2 ∈ G.support, n (G.coeff toExponent2) with hm
@@ -94,7 +94,7 @@ theorem exists_bounded_integral_multiple2 (G : MvPolynomial (Fin 2) K) (δ : ℕ
           Finset.sum_le_sum fun toExponent2 _ ↦ (hLogLeHeight _).trans (hCoeffHeight toExponent2)
       _ = G.support.card * (finrank ℚ K * H) := by rw [Finset.sum_const, nsmul_eq_mul]
       _ ≤ ((δ + 1) ^ 2 : ℕ) * (finrank ℚ K * H) :=
-          mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (support_card_le_of_degree_sum_le G hδ)) (mul_nonneg hd hHNonneg)
+          mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (support_card_le_sq_of_total_degree_le2 G hδ)) (mul_nonneg hd hHNonneg)
       _ = finrank ℚ K * (δ + 1) ^ 2 * H := by push_cast; ring
   refine ⟨m, G₀, hm0, ?_, hLogMLe, fun toExponent2 ↦ ?_⟩
   · ext toExponent2
@@ -109,7 +109,7 @@ theorem exists_bounded_integral_multiple2 (G : MvPolynomial (Fin 2) K) (δ : ℕ
         Real.log m + Real.log (max 1 (house (G.coeff toExponent2))) := by
       rw [← Real.log_mul (by linarith) (by positivity)]
       exact Real.log_le_log (by positivity) hmax
-    have hc := (log_max_house_le_logHeight (G.coeff toExponent2)).trans (hCoeffHeight toExponent2)
+    have hc := (log_max_one_house_le_log_height_one (G.coeff toExponent2)).trans (hCoeffHeight toExponent2)
     have hδ1 : (1 : ℝ) ≤ (δ + 1) ^ 2 := one_le_pow₀ (by linarith [(Nat.cast_nonneg δ : (0 : ℝ) ≤ δ)])
     have hFinrankLe : finrank ℚ K * H ≤ finrank ℚ K * (δ + 1) ^ 2 * H := by
       nlinarith [mul_nonneg hd hHNonneg]

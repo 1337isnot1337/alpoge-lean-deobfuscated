@@ -164,7 +164,7 @@ theorem mapVector_indicator (ℓ : Nat.Primes) (U U' : A.M.Sub Unit) : A.mapVect
   simp only [m.box_step_eq_iSup_int one_pos m', div_one, Nat.floor_natCast, levels, hIcc2]
   norm_num [Filtration2.step_indicator, ArithmeticModel.lift_bot, ArithmeticModel.localJoinDefect]
   rw [(A.pl ℓ).T.rel_eq_zero_of_le le_sup_left, (A.pl ℓ).T.rel_eq_zero_of_le (le_sup_of_le_right le_sup_left),
-    (A.pl ℓ).T.rel_eq_zero_of_le le_rfl, sup_comm U', sup_comm (A.transferMap ℓ U')]
+    (A.pl ℓ).T.rel_eq_zero_of_le le_rfl, sup_comm U', sup_comm (A.placeImage ℓ U')]
   simp only [ENNReal.toReal_zero, zero_add, add_zero]
 
 theorem boxDegreeDefect_scaled_indicator {U U' : A.M.Sub Unit} (h : A.Generated U) (h' : A.Generated U') (t : ℝ≥0) (c c' : ℝ) :

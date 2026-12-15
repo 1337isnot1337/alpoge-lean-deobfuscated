@@ -224,7 +224,7 @@ theorem rho_renaming_of_finite_support (hq : 2 ≤ q) {g : finitaryLinearGroup (
       exact Finsupp.support_single_subset.trans (Finset.singleton_subset_iff.2 hl)
 variable {p : ℕ} [Fact p.Prime] {n : ℕ}
 def reduceCoeffs (a : ℕ →₀ ZMod (p ^ (n + 1))) : ℕ →₀ ZMod p := a.mapRange (slotCompression p 0) (by simp [slotCompression])
-private theorem reduceCoeffs_eq_map_residueHom (a : ℕ →₀ ZMod (p ^ (n + 1))) : reduceCoeffs a = CoordinateLinearActions.transferMap (residueHom p n) a :=
+private theorem reduceCoeffs_eq_map_residueHom (a : ℕ →₀ ZMod (p ^ (n + 1))) : reduceCoeffs a = CoordinateLinearActions.mapFinsuppCoefficients (residueHom p n) a :=
   Finsupp.ext fun l => digit_zero_eq_residueHom (a l)
 private theorem dvd_of_digit_zero_eq_zero {x : ZMod (p ^ (n + 1))} (h : slotCompression p 0 x = 0) : (p : ZMod (p ^ (n + 1))) ∣ x := by
   rw [slotCompression, pow_zero, Nat.div_one, ZMod.natCast_eq_zero_iff] at h
@@ -261,7 +261,7 @@ private theorem exists_basis_map_of_independent_mod_p {σ : Type} [Finite σ] (a
   let v : ℕ → ℕ →₀ ZMod (p ^ (n + 1)) := Function.extend i a fun l => (valuationData p n).lift (g₀ (Finsupp.single l 1))
   have off : ∀ l, (¬∃ k, i k = l) → v l = (valuationData p n).lift (g₀ (Finsupp.single l 1)) :=
     fun l hl => Function.extend_apply' _ _ l hl
-  have hBasisImageEq : ∀ l, CoordinateLinearActions.transferMap (residueHom p n) (v l) = g₀ (Finsupp.single l 1) := fun l => by
+  have hBasisImageEq : ∀ l, CoordinateLinearActions.mapFinsuppCoefficients (residueHom p n) (v l) = g₀ (Finsupp.single l 1) := fun l => by
     by_cases hl : ∃ k, i k = l
     · obtain ⟨k, rfl⟩ := hl
       rw [controlled_approx_of_same_point, reduceCoeffs_eq_map_residueHom, show v (i k) = a k from i.injective.extend_apply _ _ k]

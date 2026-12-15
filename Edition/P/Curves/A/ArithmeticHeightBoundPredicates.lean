@@ -25,7 +25,7 @@ end
 
 def DiscHeightAt2 (g r : ℕ) (ε B : ℝ) : Prop := ∀ (F : Type) [Field F] [NumberField F] (C : SmoothCurveData F) (x : C.RationalPoint2)
   j S, finrank ℚ F ≤ r → C.genus2 = g → IsExpansion2 x j → C.IsGoodOutside2 S →
-    sourceHeightLe g (regularOff2 j) (bound S (1 + ε) (1 + ε) B)
+    ArithmeticHeightBound g (regularOff2 j) (bound S (1 + ε) (1 + ε) B)
 
 def PairHeightAt2 (g n r : ℕ) (ε B : ℝ) : Prop := ∀ (F : Type) [Field F] [NumberField F] (P : Pair F) j I S,
   finrank ℚ F ≤ r → P.C.genus2 = g → P.degree3 = n → IsExpansion2 P.x j → P.IsIdeal2 j I → P.IsGoodOutside2 S →

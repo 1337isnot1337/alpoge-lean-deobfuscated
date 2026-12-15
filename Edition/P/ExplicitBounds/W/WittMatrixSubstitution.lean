@@ -107,8 +107,8 @@ theorem eval_comp_witt_matrix_subst (p : ℕ) [Fact p.Prime] (K : Type) [Field K
 
 theorem witt_matrix_subst_frobenius_X (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [CharP K p] (ι : Type)
     (d n : ℕ) (c : Fin d → Fin d → WittVector p K) (q : ι × Fin d) :
-    wittMatrixSubst p K ι d n c (transferMap p (fun _ : ι × Fin d => n) K (X q)) =
-      transferMap p (fun _ : ι × Fin d => n) K
+    wittMatrixSubst p K ι d n c (wittFrobeniusSubstitution p (fun _ : ι × Fin d => n) K (X q)) =
+      wittFrobeniusSubstitution p (fun _ : ι × Fin d => n) K
         (∑ a : Fin d, C (((c q.2 a).coeff 0) ^ p ^ (n - 1)) * X (q.1, a)) := by
   have hConstCoeffEq : wittMatrixSubst p K ι d n c ((wittVariables p (fun _ : ι × Fin d => n) K q).coeff 0) =
       ∑ a : Fin d, C ((c q.2 a).coeff 0) * (wittVariables p (fun _ : ι × Fin d => n) K (q.1, a)).coeff 0 := by
@@ -118,7 +118,7 @@ theorem witt_matrix_subst_frobenius_X (p : ℕ) [Fact p.Prime] (K : Type) [Field
       dsimp only [AdditionPullback.mkCoord]
       rw [← WittVector.constantCoeff_apply, map_sum]
       simp only [map_mul, WittVector.constantCoeff_apply, WittVector.map_coeff]
-  simp only [transferMap, aeval_X, map_pow, hConstCoeffEq, sum_pow_char_pow, map_sum, map_mul, mul_pow, aeval_C,
+  simp only [wittFrobeniusSubstitution, aeval_X, map_pow, hConstCoeffEq, sum_pow_char_pow, map_sum, map_mul, mul_pow, aeval_C,
     algebraMap_eq]
 
 end ArithBounds.IntegralCoordinateTransfer

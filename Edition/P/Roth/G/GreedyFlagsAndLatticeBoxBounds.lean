@@ -15,7 +15,7 @@ open NumberField Matrix
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
-def transformedFamily (x : Fin n → Fin n → K) (k : ℕ) : Submodule K (Fin n → K) :=
+def spanFirstVectors (x : Fin n → Fin n → K) (k : ℕ) : Submodule K (Fin n → K) :=
   Submodule.span K (x '' {j | j.val < k})
 
 end ArithmeticCore.Roth2.Subspace2
@@ -75,15 +75,15 @@ theorem finrank_chain_ge (g : Submodule K (Fin n → K) → Fin n → K)
 
 omit [NumberField K] in
 theorem initial_span_eq_successive_span (g : Submodule K (Fin n → K) → Fin n → K) :
-    ∀ k ≤ n, transformedFamily (fun i : Fin n => g (successiveSpan g i.val)) k = successiveSpan g k
-  | 0, _ => by simp [transformedFamily, successiveSpan]
+    ∀ k ≤ n, spanFirstVectors (fun i : Fin n => g (successiveSpan g i.val)) k = successiveSpan g k
+  | 0, _ => by simp [spanFirstVectors, successiveSpan]
   | k + 1, hk => by
     have ih := initial_span_eq_successive_span g k (by omega)
     have hs : {j : Fin n | j.val < k + 1} = insert ⟨k, hk⟩ {j : Fin n | j.val < k} := by
       ext j
       simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Fin.ext_iff]
       omega
-    unfold transformedFamily at ih ⊢
+    unfold spanFirstVectors at ih ⊢
     rw [hs, Set.image_insert_eq, Submodule.span_insert, ih, sup_comm]
     rfl
 
