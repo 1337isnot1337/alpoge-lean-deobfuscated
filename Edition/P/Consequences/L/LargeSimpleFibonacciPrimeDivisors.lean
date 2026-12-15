@@ -1,6 +1,18 @@
 /- Reading edition
-Combines exponential Fibonacci growth with a radical estimate to obtain a prime exceeding
-a prescribed threshold that divides a sufficiently late Fibonacci number exactly once.
+P.M41851 · Why does every late Fibonacci number have a large simple prime?
+
+Call a prime simple for m if it divides m exactly once. Suppose no prime above y is simple
+for m, and let P be the gcd of m and the product of all primes up to y. Multiplying m by P
+repairs every simple prime, so each prime dividing m · P divides it at least twice. Hence
+rad(m)² ≤ m · P ≤ m · 4^y (source lines 18–34).
+
+For F = Fₙ and R = rad F the abc input at ε = 1/6 is F² ≤ 4K (30 F R)^(7/6). Its twelfth
+power is F²⁴ ≤ (4K)¹² 30¹⁴ F¹⁴ R¹⁴, and R¹⁴ ≤ F⁷ · 4^(7y). Cancelling F²¹ leaves
+F³ ≤ 2^(106 + 12 log₂ K + 14y), with log₂ rounded down (lines 46–60). For a general ε the
+same substitution leaves the power F^((1 − 3ε)/2), so ε < 1/3 is what this argument needs.
+
+On the other side 2^m ≤ F₂ₘ₊₁ (lines 10–16). For n ≥ 80 + 8 log₂ K + 10y this gives
+F³ ≥ 2^(117 + 12 log₂ K + 15y), a contradiction (lines 41–42 and 61–63).
 -/
 
 module

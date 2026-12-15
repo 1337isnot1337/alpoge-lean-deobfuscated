@@ -1,7 +1,19 @@
 /- Reading edition
-Uses that ℚ-derivations kill a number field to view them as k-linear functionals on Kähler
-differentials, then builds an injective top exterior power map given by the determinant of
-derivation values.
+P.M60355 · The determinant pairing on the top exterior power
+
+Given any K-basis (δⱼ) of ℚ-derivations as in P.M84208, each δⱼ kills the
+number field k by separability. It induces a K-linear functional φⱼ on Ω[K⁄k]
+with φⱼ(dx) = δⱼ(x) (source lines 12–37). These functionals span the dual,
+so ω ↦ (φⱼ(ω))ⱼ is injective (lines 39–64).
+
+When Ω[K⁄k] has rank n over K and the basis has n elements, this coordinate map
+is also surjective. Lift the standard coordinate vectors to forms eᵢ. The matrix
+(φⱼ(eᵢ)) is the identity, so the determinant sends their wedge to 1. This makes
+the pairing injective on the one-dimensional top exterior power (lines 84–110).
+
+On a wedge of exact forms the matrix has entries δⱼ(vᵢ) (lines 66–83).
+For K = k(s,t), taking ∂/∂s and ∂/∂t in that order sends d(s+t) ∧ d(st)
+to the determinant of the rows (1,1) and (t,s), namely s − t.
 -/
 
 module
@@ -42,14 +54,14 @@ private theorem derivationFunctional_D (δ : Derivation ℚ K K) (v : K) :
     derivationFunctional (k := k) δ (KaehlerDifferential.D k K v) = δ v := by
   simp [derivationFunctional, derivationOverBase]
 
-private theorem functional_eq_basis_sum {n : ℕ} (shiftDerivation : Basis (Fin n) K (Derivation ℚ K K))
+private theorem functional_eq_basis_sum {n : ℕ} (qDerivBasis : Basis (Fin n) K (Derivation ℚ K K))
     (φ : Ω[K⁄k] →ₗ[K] K) :
-    φ = ∑ j, shiftDerivation.repr ((φ.compDer (KaehlerDifferential.D k K)).restrictScalars ℚ) j •
-      derivationFunctional (shiftDerivation j) := by
+    φ = ∑ j, qDerivBasis.repr ((φ.compDer (KaehlerDifferential.D k K)).restrictScalars ℚ) j •
+      derivationFunctional (qDerivBasis j) := by
   apply Derivation.liftKaehlerDifferential_unique
   ext v
   have h := congrArg (fun d : Derivation ℚ K K => Derivation.coeFnAddMonoidHom d v)
-    (shiftDerivation.sum_repr ((φ.compDer (KaehlerDifferential.D k K)).restrictScalars ℚ))
+    (qDerivBasis.sum_repr ((φ.compDer (KaehlerDifferential.D k K)).restrictScalars ℚ))
   simp only [map_sum, Finset.sum_apply, Derivation.coeFnAddMonoidHom_apply, Derivation.coe_smul,
     Pi.smul_apply, smul_eq_mul] at h
   simp only [Derivation.coe_comp, LinearMap.coe_comp, LinearMap.coe_restrictScalars,
@@ -59,29 +71,29 @@ private theorem functional_eq_basis_sum {n : ℕ} (shiftDerivation : Basis (Fin 
   rfl
 
 private theorem pi_derivationFunctional_injective {n : ℕ}
-    (shiftDerivation : Basis (Fin n) K (Derivation ℚ K K)) :
-    Function.Injective (LinearMap.pi fun j => derivationFunctional (k := k) (shiftDerivation j)) := by
+    (qDerivBasis : Basis (Fin n) K (Derivation ℚ K K)) :
+    Function.Injective (LinearMap.pi fun j => derivationFunctional (k := k) (qDerivBasis j)) := by
   rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
   intro ω hω
   rw [LinearMap.mem_ker] at hω
   refine (Module.forall_dual_apply_eq_zero_iff K ω).1 fun φ => ?_
-  have hj : ∀ j, derivationFunctional (shiftDerivation j) ω = 0 := fun j => by simpa using congrFun hω j
-  rw [functional_eq_basis_sum shiftDerivation φ]
+  have hj : ∀ j, derivationFunctional (qDerivBasis j) ω = 0 := fun j => by simpa using congrFun hω j
+  rw [functional_eq_basis_sum qDerivBasis φ]
   simp [hj]
 
-private noncomputable def derivationDetMap {n : ℕ} (shiftDerivation : Basis (Fin n) K (Derivation ℚ K K)) :
+private noncomputable def derivationDetMap {n : ℕ} (qDerivBasis : Basis (Fin n) K (Derivation ℚ K K)) :
     Ω[K⁄k] [⋀^Fin n]→ₗ[K] K :=
   (Matrix.detRowAlternating : (Fin n → K) [⋀^Fin n]→ₗ[K] K).compLinearMap
-    (LinearMap.pi fun j => derivationFunctional (shiftDerivation j))
+    (LinearMap.pi fun j => derivationFunctional (qDerivBasis j))
 
-private theorem derivationDetMap_apply {n : ℕ} (shiftDerivation : Basis (Fin n) K (Derivation ℚ K K))
+private theorem derivationDetMap_apply {n : ℕ} (qDerivBasis : Basis (Fin n) K (Derivation ℚ K K))
     (ω : Fin n → Ω[K⁄k]) :
-    derivationDetMap shiftDerivation ω = (Matrix.of fun i j => derivationFunctional (shiftDerivation j) (ω i)).det :=
+    derivationDetMap qDerivBasis ω = (Matrix.of fun i j => derivationFunctional (qDerivBasis j) (ω i)).det :=
   rfl
 
 theorem det_pairing_exists : DetPairingExists := by
-  intro k K _ _ _ _ _ n hn shiftDerivation
-  refine ⟨exteriorPower.alternatingMapLinearEquiv (derivationDetMap shiftDerivation), ?_, ?_⟩
+  intro k K _ _ _ _ _ n hn qDerivBasis
+  refine ⟨exteriorPower.alternatingMapLinearEquiv (derivationDetMap qDerivBasis), ?_, ?_⟩
   · intro v
     rw [exteriorPower.alternatingMapLinearEquiv_apply_ιMulti, derivationDetMap_apply]
     congr 1
@@ -90,14 +102,14 @@ theorem det_pairing_exists : DetPairingExists := by
   · have hfin : FiniteDimensional K Ω[K⁄k] := Module.finite_of_rank_eq_nat hn
     have hrank : finrank K Ω[K⁄k] = n := Module.finrank_eq_of_rank_eq hn
     have hsurj : Function.Surjective
-        (LinearMap.pi fun j => derivationFunctional (k := k) (shiftDerivation j)) :=
+        (LinearMap.pi fun j => derivationFunctional (k := k) (qDerivBasis j)) :=
       (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
-        (by rw [hrank, Module.finrank_fin_fun])).1 (pi_derivationFunctional_injective shiftDerivation)
+        (by rw [hrank, Module.finrank_fin_fun])).1 (pi_derivationFunctional_injective qDerivBasis)
     choose e he using fun i : Fin n => hsurj (Pi.single i 1)
-    set E := exteriorPower.alternatingMapLinearEquiv (derivationDetMap (k := k) shiftDerivation)
+    set E := exteriorPower.alternatingMapLinearEquiv (derivationDetMap (k := k) qDerivBasis)
     have hE : E (exteriorPower.ιMulti K n e) = 1 := by
       rw [exteriorPower.alternatingMapLinearEquiv_apply_ιMulti, derivationDetMap_apply]
-      have hm : (Matrix.of fun i j => derivationFunctional (shiftDerivation j) (e i)) = 1 := by
+      have hm : (Matrix.of fun i j => derivationFunctional (qDerivBasis j) (e i)) = 1 := by
         ext i j
         have := congrFun (he i) j
         simp only [LinearMap.pi_apply] at this
@@ -107,11 +119,11 @@ theorem det_pairing_exists : DetPairingExists := by
       intro h0
       rw [h0, map_zero] at hE
       exact zero_ne_one hE
-    have hFinrankOne : finrank K (⋀[K]^n Ω[K⁄k]) = 1 := by
+    have hTopExteriorRankOne : finrank K (⋀[K]^n Ω[K⁄k]) = 1 := by
       rw [exteriorPower.finrank_eq, hrank, Nat.choose_self]
     rw [injective_iff_map_eq_zero]
     intro x hx
-    obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_nonzero' _ hw).1 hFinrankOne x
+    obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_nonzero' _ hw).1 hTopExteriorRankOne x
     rw [map_smul, hE, smul_eq_mul, mul_one] at hx
     rw [hx, zero_smul]
 

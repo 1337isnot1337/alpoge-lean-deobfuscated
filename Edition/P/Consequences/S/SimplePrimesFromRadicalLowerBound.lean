@@ -1,7 +1,22 @@
 /- Reading edition
-Shows radicals respect divisibility and multiplying by squares of all simple prime
-divisors makes a number full, then deduces a statement about simple primes from a radical
-lower bound.
+P.M66015 · Why do infinitely many primes divide some Fibonacci number exactly once?
+
+Suppose there were only finitely many such primes, and let P be their product. If a prime
+divides F = Fₙ exactly once, it divides P. So every prime dividing F · P² divides it at
+least twice (source lines 16–24), and the hypothesis on 2-full numbers gives
+rad(F)² ≤ F · P² (lines 33–39).
+
+The second hypothesis, with δ = 1/4, is rad(F) ≥ c F^(3/4) for some c > 0. Its fourth power
+gives c⁴ F³ ≤ rad(F)⁴ ≤ F² P⁴, so c⁴ F ≤ P⁴ for every n ≥ 1 (lines 31–52). This is impossible
+because Fₙ is unbounded (lines 53–59).
+
+The exponent 3/4 could be any θ > 1/2. The same step then bounds F^(4θ − 2) by a constant.
+At θ = 1/2 nothing is left, and squares of primes show why: rad(p²) = (p²)^(1/2), but no
+prime divides p² exactly once.
+
+The radical bound is a hypothesis here. P.M79643 and P.M24302 derive it from abc, starting
+with the identity L² − 5F² = 4(−1)ⁿ for L = Fₙ + 2Fₙ₋₁. The gcd of L² and 5F² divides 4.
+It equals 4 when 3 ∣ n because L and F are then both even. Otherwise both are odd and the gcd is 1.
 -/
 
 module

@@ -1,6 +1,6 @@
 /- Reading edition
-Shows that derivatives of sufficiently low weight satisfy the certificate conditions and
-combines this with auxiliary polynomial existence and elimination hypotheses.
+Eliminate the auxiliary polynomial to obtain the certificate. Its low-weight derivatives
+meet the required vanishing bounds because differentiation loses only the index weight.
 -/
 
 import P.Abc.A.AuxiliaryPolynomialExports

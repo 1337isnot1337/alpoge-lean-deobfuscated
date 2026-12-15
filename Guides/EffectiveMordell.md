@@ -50,11 +50,75 @@ The calculation in `P.M07611 14–46` explains why it suffices.
 
 In the forward direction the proof transports the dimension formula along $e$ and identifies the given $g$ with $g_C$. In reverse it takes the function field of $C$ itself and uses the divisor formula at its identified genus (`P.M59770 40–55`). The change from the public span definition to the internal submodule is in `P.M59770 10–14`. The final application of this equivalence is `P.M01366 11`.
 
+### A genus-two example with one pole
+
+To see why the pole **multiplicity** matters, take $y^2=x^5-1$ over
+$k=\overline{\mathbb Q}$ and choose $\varphi=x$. Here $r=2$ since
+$x^5-1$ has simple roots and cannot be a square in $k(x)$.
+We can compute [`polePowerSpace`](../Edition/P/GeometricBounds/F/FunctionFieldDifferentialBounds.lean#L19-L20)
+from its two integrality tests (`P.M37681 13–14`) and read the genus from
+[the dimension formula](../Edition/P/GeometricBounds/F/FunctionFieldDifferentialBounds.lean#L22-L24)
+(`P.M37681 16–18`).
+
+On the second chart put $u=1/x$ and $w=y/x^3$, so $w^2=u-u^6$.
+Both charts are smooth since the polynomials on the right are squarefree.
+Their coordinate rings are therefore integrally closed, and each is finite
+over its parameter ring. The first test says $f=A(x)+B(x)y$ for polynomials
+$A,B$. The second asks that
+
+$$
+f/x^m=u^m A(1/u)+u^{m-3}B(1/u)w
+$$
+
+belong to $k[u]\oplus k[u]w$. For $m\ge3$ this gives exactly
+$\deg A\le m$ and $\deg B\le m-3$. At $m=3$ a basis is
+$1,x,x^2,x^3,y$.
+
+Now read the same bounds from the divisor. Above $u=0$ there is a single
+point $P$, with local parameter $w$. Since $w^2=u(1-u^5)$, the order of
+$u$ is two. Thus $x$ and $y$ have pole orders two and five, respectively,
+and $D_m=2mP$. The monomials $x^i$ and $x^j y$ have orders of pole
+$2i$ and $2j+5$. Their different parities prevent cancellation, so the
+cutoff $2m$ gives exactly the same basis as the two chart tests.
+
+For every $m\ge3$ the dimension is $(m+1)+(m-2)=2m-1$. Comparing with
+$2m+1-g$ gives $g=2$. This is why
+[`genus_eq_of_has_genus`](../Edition/P/Curves/S/ShafarevichReductionToGeometricData.lean#L20-L52) (`P.M07611 14–46`)
+can compare the genera using just the divisors $m(\varphi)_\infty$ once
+both eventual dimension formulas are available. Its hypothesis covers every
+nonconstant parameter, but the comparison needs only one.
+
 ## How the arithmetic bound uses the genus
 
 The [plane curve guide](MordellPlaneCurves.md) develops the related project 11 argument. In project 03, `P.M12426 8–11` assembles the change of model. Its precise output is `P.M24014 118–123`. The key condition on a covering parameter $t$ of degree $N$ and a generator $s$ appears at `P.M24014 18–22` and `P.M24014 76–79`. The poles of $t$ are simple. At a finite ramification point of index $e$, $ds/dt$ has pole order $e-1$.
 
 The divisor $\operatorname{div}(dt)+2(t)_\infty$ has degree $2g-2+2N>2N$ and is supported over finite branch values (`P.M02308 60–87`). Adding a suitable integer to $ds/dt$ prevents zeroes on other sheets from cancelling these poles in the norm (`P.M02308 128–146`). Summing the resulting divisibility bounds forces every denominator of the norm to have degree greater than $2N$ (`P.M02308 248–255`). This is the strict margin that enters the common-divisor condition of `P.M40876 26–32`.
+
+### Why the added integer cannot cancel a ramified pole
+
+Write $x=l+ds/dt$ for the [derivation taking $t$ to $1$](../Edition/P/Arithmetic/P/PlaneModelHeightReductionFramework.lean#L18-L19).
+There are two operations at a place $Q$. Lean uses `Q.ev` to evaluate a function
+at $Q$ and `Q.1` for its multiplicative valuation, written $|·|_Q$ below.
+We need the first to choose $l$ and the second to measure poles.
+
+For every $b\in S$ there are at most $N$ places over $b$.
+[Exclude the values](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L134-L143)
+$-\operatorname{ev}_Q(ds/dt)$ at these places. This removes at most $|S|N$
+choices from $0,\ldots,|S|N$, so some integer $l$ remains. If $|x|_Q<1$
+over $S$, then $\operatorname{ev}_Q(ds/dt)=-l$, which would exclude $l$.
+Thus [$x$ has no zero over $S$](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L145-L154).
+
+Now let $e=\operatorname{ord}_Q(t-b)\ge2$. The hypotheses give
+[$b\in S$ and $|ds/dt|_Q=\exp(e-1)>1$](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L97-L106).
+Every constant $l$ has $|l|_Q\le1$. Since the two sizes differ, the
+ultrametric inequality gives $|x|_Q=|ds/dt|_Q$. In particular
+[$x\ne0$ and $\operatorname{ord}_Q(x)=-(e-1)$](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L155-L166)
+for **every** choice of $l$ at such a place.
+
+[When summing the orders in a fiber](../Edition/P/Arithmetic/S/ShiftedDerivativeNormDenominator.lean#L193-L203),
+each ramified place contributes $-(e-1)$. At an unramified place over
+$S$ the chosen $l$ guarantees an order at most zero. This is all the
+degree bound needs, since no positive term can offset a ramified pole.
 
 The transformed polynomial $F(U,V,Z)$ has degree $2\le N\le\delta$ in $Z$ and weight $a=28\delta^9$. Write $\Sigma$ for the sum of its coefficient heights and the heights of the auxiliary data in `P.M24014 121`. Set $C_0=(\delta d+2)^{200}(H+1)$. Then $\Sigma\le C_0$. For each original coordinate, either $h(P_j)\le C_0$ already or there are $s_0,t_0\in K$ with $F(1,t_0,s_0)=0$ and
 

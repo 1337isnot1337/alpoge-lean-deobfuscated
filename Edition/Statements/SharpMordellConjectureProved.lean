@@ -15,7 +15,7 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxSynthPendingDepth 3
 
-namespace SharpMordellConjecture2
+namespace SharpMordellProof
 
 theorem target_matches : _root_.SharpMordellConjecture.Statement ↔
     (((type_of% @_root_.ArithmeticCore.SmoothCurveData.importedSharpMordellExplicitAckermann) ∧
@@ -63,4 +63,4 @@ theorem published_result : SharpMordellConjecture.Statement :=
     ⟨@_root_.ArithmeticCore.SmoothCurveData.importedPointedHeight, @_root_.ArithmeticCore.SmoothCurveData.importedDivisorForms, @_root_.ArithmeticCore.SmoothCurveData.importedSplittingProperties⟩,
     ⟨@_root_.ArithmeticCore.MilnorWood2.importedPointHeightDiagonal, @_root_.ArithmeticCore.MilnorWood2.importedPairHeightDiagonal⟩⟩
 
-end SharpMordellConjecture2
+end SharpMordellProof

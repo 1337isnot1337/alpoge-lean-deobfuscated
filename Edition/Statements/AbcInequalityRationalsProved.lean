@@ -1,6 +1,6 @@
 /- Reading edition
-The same radical, exponent and tower occur in the internal and public formulations. The
-proof of the inequality is the first projection of a pair of bounds.
+The radical, exponent bound, tower and quantified inequality match the published definitions
+by reduction. The final line uses the rational abc part of the joint proof with the log gap.
 -/
 
 import Statements.AbcInequalityRationals

@@ -1,6 +1,10 @@
 /- Reading edition
-Computes the Fourier transform over ℂ of the radial Gaussian exp(−2πy‖z‖²) against the
-phase 2Re(zb), proving integrability and the explicit Gaussian formula.
+At a complex place, the character uses 2 Re(zb), and the Gaussian is exp(−2πy‖z‖²) with y >
+0. To apply the real inner product formula, write Re(zb) as the inner product of the
+conjugate of b with z. Conjugation preserves the norm.
+
+The real dimension of ℂ is two, so the prefactor is (2y)⁻¹. The integral is (2y)⁻¹
+exp(−2π‖b‖²/y), the complex factor in mixedGaussian's Fourier transform.
 -/
 
 import Mathlib

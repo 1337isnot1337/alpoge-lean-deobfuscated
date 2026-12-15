@@ -156,6 +156,42 @@ lets us use the displayed estimate to get $P(J/2)$, even if the new bound
 is smaller. Once the lemma yields $J\le B$, the same reasoning gives the
 looser bound $H^{[30]}(b)D'$ used for projection (`P.M07251 97–98`).
 
+### How power sums bound a norm
+
+One step inside those lattice estimates bounds the size of a function $u$ at an
+infinite place. It is attained at one sample point, as the largest of the
+absolute values $|z_1|,\ldots,|z_r|$ of $u$ under the embeddings over that point.
+Evaluating the trace polynomial of $u^k$ there gives
+$p_k=z_1^k+\cdots+z_r^k$, so a bound on its coefficients bounds $p_k$
+([`P.M23825 19–43`](../Edition/P/Arithmetic/F/FrameHeightFromTraceCoefficients.lean#L25-L49)).
+
+[`P.M53704 46–93`](../Edition/P/Arithmetic/R/RootBoundsFromPowerSums.lean#L51-L98)
+then bounds the largest value $M=\max|z_a|$ from the hypothesis
+$|p_k|\le\delta M^{k-1}$ for $1\le k\le r$. Let $c_k$ be the coefficient of
+$X^{r-k}$ in $\prod_a(X-z_a)$, with $c_0=1$. Newton's identity
+([`P.M07400 22–43`](../Edition/P/Arithmetic/L/LinearFactorNewtonIdentities.lean#L28-L49)) is
+
+$$
+-k\,c_k=\sum_{i<k}c_i\,p_{k-i}.
+$$
+
+Every $|z_a|$ is at most $M$, so $|c_i|\le2^rM^i$
+([lines 45–64](../Edition/P/Arithmetic/L/LinearFactorNewtonIdentities.lean#L51-L70)).
+This is why $M$ has to belong to the largest value. Each of the $k$ terms is
+at most $2^r\delta M^{k-1}$, whatever $i$ is. Dividing by $k$ gives
+$|c_k|\le2^r\delta M^{k-1}$
+([`P.M53704 13–44`](../Edition/P/Arithmetic/R/RootBoundsFromPowerSums.lean#L18-L49)).
+Substituting the largest $z_a$ into its polynomial yields
+$M^r\le r\,2^r\delta M^{r-1}$. Hence $M\le r\,2^r\delta$, which the statement
+records as $M\le r^2\,2^r\delta$.
+
+The missing power of $M$ in the hypothesis is what the application supplies.
+In [`P.M18073 44–115`](../Edition/P/Arithmetic/F/FrameNormBoundsViaMonomialMatrices.lean#L49-L120)
+a section $s$ of norm $N$ is written in a reduced basis. In $s^{j+1}$ only $j$
+factors are expanded, at a cost of $N$ each, and the last factor stays $s$.
+The trace coefficients are therefore at most a constant times $N^j$ instead
+of $N^{j+1}$. Cancelling powers of $N$ leaves a bound for $N$ by constants.
+
 ## Projecting to the plane and paying for the constants
 
 Take three linear combinations $s_0,s_1,s_2$ of the improved family, using integer coefficients in $[0,c]$. The two generators are $u=s_1/s_0$ and $v=s_2/s_0$. `P.M51870 118–135` constructs two triples with complementary local properties. The final extraction uses the first. Its monic equation in $Y$ has degree $[K:F(u)]=n$, and each nonzero coefficient of $X^iY^j$ satisfies $i+j\le n$ (`P.M09964 17–18`, `P.M09964 27–28`, `P.M09964 61–73`, `P.M09964 89–91` and `P.M51870 85–105`).

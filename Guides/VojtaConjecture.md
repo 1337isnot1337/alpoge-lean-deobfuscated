@@ -21,6 +21,38 @@ $$
 h_K+h_D\le N^{(1)}_{D,S}+\varepsilon h_A+\mathrm{err}.
 $$
 
+### Why the local heights vanish at almost all places
+
+Fix $P$ outside the support of $D$. The [Weil function condition](../Edition/P/Arithmetic/S/SmoothProperVarietiesAndHeights.lean#L120-L124)
+gives a chart at $P$ with equation $f$ and coordinates $x_j=t_j(P)$.
+To bound the error at every place, first find a single positive
+integer $N$ with $\|x_j\|_w\le b_w(N)$ for every $j,w$, where
+[$b_w(N)$](../Edition/P/Arithmetic/S/SmoothProperVarietiesAndHeights.lean#L24-L32)
+is the larger of $\|N\|_w$ and its reciprocal.
+
+For each $x_j$, [choose a positive denominator](../Edition/P/Arithmetic/C/CommonPlaceBoundForFiniteFamilies.lean#L20-L44)
+$d_j$ making $d_jx_j$ integral and a natural number $M_j$ at least
+$\sum_{v\mid\infty}v(x_j)$. Set $K_j=d_j(M_j+1)$.
+[The proof takes the product](../Edition/P/Arithmetic/C/CommonPlaceBoundForFiniteFamilies.lean#L46-L78)
+$N=\prod_j K_j$ because each $K_j$ divides it (`P.M55956 15–73`).
+
+* At an infinite place $w$ with absolute value $v$, $v(x_j)\le M_j\le K_j\le N$. Raising both sides to the place multiplicity gives $\|x_j\|_w\le\|N\|_w$.
+* At finite places, $Nx_j$ is integral, so $\|N\|_w\|x_j\|_w\le1$. This gives the reciprocal bound.
+
+Now the [finite support proof](../Edition/P/Arithmetic/W/WeilFunctionPointwiseControl.lean#L15-L31)
+applies the chart condition to $N$ to obtain one $N'$ for all $w$
+(`P.M86148 10–26`). The resulting inequality is
+
+$$
+|\ell_D(F,P,w)+\log\|f(P)\|_w|\le\log b_w(N').
+$$
+
+Outside the support of $D$, the equation $f$ is a unit at $P$, so $f(P)\ne0$.
+Both $f(P)$ and $N'$ have [norm one outside a finite set](../Edition/P/Arithmetic/L/LogarithmicPlaceProductFormula.lean#L27-L32).
+There the chart inequality reduces to $|\ell_D(F,P,w)|\le0$.
+[The single-divisor estimate](../Edition/P/Vojta/A/AtlasHeightAndDiscriminantEstimates.lean#L44-L46)
+uses this finiteness in `P.M26293 39–41`.
+
 ## What the explicit theorem chooses
 
 A size $g$ and a package $\Delta$ of data exist. The conclusions apply to **every** such package. In `Statements.VojtaConjecture 22–29, 218–238, 294–308` the package uses $q+1$ nonempty affine charts with $s$ coordinates each, $q+s\le g$. The first tuple generates the function field over $\mathbb Q$. A selected subtuple $\tau$ of length $\dim V$ is algebraically independent over $\mathbb Q$. A scalar $\varphi$ expresses a canonical form as $\varphi\bigwedge_i d\tau_i$. There are equations for all three divisors on each chart, and sections $\sigma_0,\ldots,\sigma_{\dim V}$ of $mA$ with $0<m\le g$, $\sigma_0\ne0$ and independent ratios $\sigma_i/\sigma_0$ for $i>0$ over $k$. The coordinates, scalar, equations and sections each satisfy a nonzero integral polynomial relation with $\tau$ of degree at most $g$ and sum of absolute coefficients at most $2^g$.
@@ -50,6 +82,44 @@ Set $L=\log|\operatorname{disc} F|$, $R_F=L/d$ and $W=(8+\varepsilon)\log N+2(\l
 3. **Account for $S$ and the modulus.** `P.M95354 106–139` uses coordinate control to compare each local term to its Weil function. To bound contributions above $S$, `P.M11458 95–103` takes twice the product of the finite prime norms in $S$. Its logarithm explains the second summand of $W$. `P.M11458 165–195` combines the three moduli with an estimate from the section $\sigma_0$, giving the lower bound needed when $\varepsilon>1$.
 4. **Round the coefficient with the correct sign.** In `P.M11458 197–234` the input uses $1/(j+1)$. For $h_A\ge0$, choose $j=J$. For $h_A\le0$, choose $j=0$. In the latter case $h_A\le\varepsilon h_A$ if $\varepsilon\le1$, and otherwise the lower bound gives $h_A\le\varepsilon h_A+\varepsilon\log N$. This explains the extra $\varepsilon\log N$. Avoiding $Z_{\max(G(g),B)}$ eliminates both possible relation exceptions.
 5. **Normalize and forget the data.** `P.M11458 242–285, 301–317` uses monotonicity in $j$ and the size parameter, $d=[F:k][k:\mathbb Q]$, and $1+\log d\le2\log(2d)$. These give the two displayed rows. `P.M11458 287–297` chooses one package and uses the corresponding exceptional sets to prove `VojtaBothDegrees` (`Statements.VojtaConjecture 347–359`). For fixed $r$ the error becomes $R_F+C$. For all degrees it becomes $C\log(2d)^B(1+R_F)$. In each case the proper closed set containing the three supports is chosen before $S$ and the Weil functions. The constant $C$ may depend on them.
+
+### Why the sign of $h_A$ decides the choice of $j$
+
+Write $x$ for the normalized $A$-height $h_A$ above. The rounding step
+finds some $j\le J=\lfloor\varepsilon^{-1}\rfloor_+$ such that
+$x/(j+1)\le\varepsilon x+\varepsilon\log N$, where $\varepsilon\log N\ge0$
+(`P.M11458 205–207`). The coefficient $1/(j+1)$ is what the height bound
+supplies, so this inequality is exactly the replacement of that
+coefficient by $\varepsilon$, at the price of $\varepsilon\log N$.
+
+If $x\ge0$, take $j=J$. Since $\varepsilon^{-1}<J+1$, we have
+$1/(J+1)\le\varepsilon$. Multiplying by $x\ge0$ and then adding the
+nonnegative term $\varepsilon\log N$ gives the required inequality
+(`P.M11458 210–213`).
+
+If $x\le0$, take $j=0$, so the coefficient is $1$ and the required
+inequality is $x\le\varepsilon x+\varepsilon\log N$. When
+$\varepsilon\le1$ this follows because $x\le0$ gives
+$\varepsilon x\ge x$, and $\varepsilon\log N\ge0$. When $\varepsilon>1$
+it needs the modulus clause, which asserts
+$-\log N\le x$ for a point outside the exceptional set at level $G(g)$
+(`P.M92435 32–36`). Outside $Z_{\max(G(g),B)}$ implies outside that
+smaller exceptional set, since these sets grow with the level
+(`P.M11458 151–153` and `P.M11458 208`). Then
+$\varepsilon x+\varepsilon\log N-x=(\varepsilon-1)(x+\log N)+\log N\ge0$,
+which is the case split at `P.M11458 214–218`.
+
+The same $j$ is then fed into the height bound. Its two relation
+alternatives are excluded at level $G(g)$ and at a level depending on
+$g$, $j$ and $d$ that is at most $B$
+respectively, both inside the level $\max(G(g),B)$ already avoided, so
+only the height alternative at coefficient $1/(j+1)$ remains
+(`P.M11458 219–223`). Dividing the resulting inequality by
+$[k:\mathbb Q]$ and using $[F:\mathbb Q]=[F:k][k:\mathbb Q]$ puts the
+error term over $[F:\mathbb Q]$, where it is at most the assumed $X$;
+the auxiliary $R$ from step 3 is then rewritten by its logarithm and
+$W$ and the target inequality are unfolded, leaving a linear consequence
+(`P.M11458 224–234`).
 
 Use parts 7 and 8 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [inventory command](../CONTRIBUTING.md#trace-the-mathematics).
 

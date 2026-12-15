@@ -1,6 +1,6 @@
 /- Reading edition
-Uses exponential and power estimates to convert a bound by a tower of height two into a
-radical threshold involving a tower of height three.
+Split at log c = B. Below the cutoff use c < exp B ≤ 4 ^ B and the tower bound on B.
+Above it, rearrange the strict logarithmic radical bound to get the exponent 1 + 1/(n + 1).
 -/
 
 import P.Abc.P.ParameterChoiceExports

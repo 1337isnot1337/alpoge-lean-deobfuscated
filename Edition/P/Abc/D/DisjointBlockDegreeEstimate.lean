@@ -20,7 +20,7 @@ open MetricCone CompleteCATZeroSpace
 namespace MidpointSplitting
 open AuxiliaryTheory.MidpointSplitting
 private theorem midpoint_error_le {β B a ϱ ε t : ℝ} (hβ : 1 ≤ β) (hB : β ^ 4 = B ^ 3) (ha : 0 < a)
-    (hGammaLe10 : 0 < ϱ) (hε : 0 ≤ ε) {Λ : ℝ} (hΛ : Λ = 2 * β * a / ϱ)
+    (hRhoPositive : 0 < ϱ) (hε : 0 ≤ ε) {Λ : ℝ} (hΛ : Λ = 2 * β * a / ϱ)
              (ht : t ^ 2 ≤ B * (2 * a / Λ + 8 * √(ε / Λ)) ^ 2) :
     Λ / 2 * ϱ ^ 2 + ε + B * a * t ≤ 3 * β * a * ϱ + 9 * β ^ 2 * ε := by
   have hBetaPos : 0 < β := one_pos.trans_le hβ
@@ -79,11 +79,11 @@ private theorem neg_adjusted_degree_le_of_integer_step [NeZero B] {I : Fin B →
         (size_le : ∀ i, size ν c i ≤ a)
     {C β : ℝ} (hC : d.BoxDefectLowerBound C) (C0 : 0 ≤ C) (hβ : 1 ≤ β) (hB : β ^ 4 = B ^ 3)
         (hBLe4 : β ≤ B) (ha : 1 ≤ a)
-    {R : ℕ} (hR : (1 : ℝ) ≤ R) (compatibility_of_successive_data : A.isFiniteBasic y) (hy : LocalModels.IsIntegerStep y R) :
+    {R : ℕ} (hR : (1 : ℝ) ≤ R) (hyFiniteBasic : A.isFiniteBasic y) (hy : LocalModels.IsIntegerStep y R) :
     -d.adjustedD ν y ≤ 3 * β * a * norm2 y.center2 + (18 * C + 33) * β ^ 2 * R * Real.log (2 + R * B * a) := by
   have hBOne : (1 : ℝ) ≤ B := hβ.trans hBLe4
   have hLogBound := log_ceil_sq_le_four_mul_log hR hBOne ha
-  have cellsFromWires : 1 / 2 ≤ Real.log (2 + R * B * a) :=
+  have hHalfLeLog : 1 / 2 ≤ Real.log (2 + R * B * a) :=
     le_trans (by linarith [Real.log_two_gt_d9]) (Real.log_le_log two_pos
                    (le_add_of_nonneg_right (by positivity)))
   have hLeCeil : 2 * B * a ^ 2 ≤ ⌈2 * B * a ^ 2⌉₊ := Nat.le_ceil _
@@ -93,8 +93,8 @@ private theorem neg_adjusted_degree_le_of_integer_step [NeZero B] {I : Fin B →
   have hOneLeN : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have range : ((R * N : ℕ) : ℝ) * (N : ℝ)⁻¹ = R := by push_cast; field_simp
   have hyPos := normOf_nonneg y.center2
-  set ϱ := norm2 y.center2 + a⁻¹ with hGammaLe10
-  have hAMulRho : a * ϱ = a * norm2 y.center2 + 1 := by rw [hGammaLe10]; field_simp
+  set ϱ := norm2 y.center2 + a⁻¹ with rho_eq
+  have hAMulRho : a * ϱ = a * norm2 y.center2 + 1 := by rw [rho_eq]; field_simp
   have hRhoPos : 0 < ϱ := by positivity
   set Λ := 2 * β * a / ϱ with hΛ
   have hLamPos2 : 0 < Λ := by positivity
@@ -112,9 +112,9 @@ private theorem neg_adjusted_degree_le_of_integer_step [NeZero B] {I : Fin B →
       rw [range, div_inv_eq_mul]
       have := mul_le_mul_of_nonneg_left hLogBound (show 0 ≤ C * R by positivity)
       have := mul_le_mul_of_nonneg_left hLamNInvLe (show (0 : ℝ) ≤ R by positivity)
-      have := mul_le_mul_of_nonneg_left cellsFromWires (show (0 : ℝ) ≤ R by positivity)
+      have := mul_le_mul_of_nonneg_left hHalfLeLog (show (0 : ℝ) ≤ R by positivity)
       linarith)
-    ⟨compatibility_of_successive_data, by rw [range]; exact inverse_nat_step_of_integer_step hN hy⟩
+    ⟨hyFiniteBasic, by rw [range]; exact inverse_nat_step_of_integer_step hN hy⟩
   have total := midpoint_error_le hβ hB (by positivity) hRhoPos (by positivity) hΛ ht
   have penalty : Λ / 2 * norm2 y.center2 ^ 2 ≤ Λ / 2 * ϱ ^ 2 := by
     gcongr; exact le_add_of_nonneg_right (by positivity)
@@ -124,9 +124,9 @@ private theorem neg_adjusted_degree_le_of_integer_step [NeZero B] {I : Fin B →
 
 private theorem neg_adjusted_degree_le_of_small [NeZero B] (size_le : ∀ i, size ν c i ≤ a) {R : ℕ}
     (small : a ≤ 1 ∨ R = 0)
-    (compatibility_of_successive_data : A.isFiniteBasic y) (hy : LocalModels.IsIntegerStep y R) : -d.adjustedD ν y ≤ B * R := by
+    (hyFiniteBasic : A.isFiniteBasic y) (hy : LocalModels.IsIntegerStep y R) : -d.adjustedD ν y ≤ B * R := by
   have a0 : 0 ≤ a := (size_nonneg ν c 0).trans (size_le 0)
-  have le := neg_height_restrict_le d ν c size_le .univ compatibility_of_successive_data
+  have le := neg_height_restrict_le d ν c size_le .univ hyFiniteBasic
   have range := norm_truncation_le2 (mass_eq_one A) R.cast_nonneg (grid_bounded_one_iff_integer_step.2 hy)
   rw [restrict_univ2] at le
   refine le.trans ((mul_le_mul_of_nonneg_left range (by positivity)).trans ?_)
@@ -140,7 +140,7 @@ private theorem bound [NeZero B] {I : Fin B → Finset CoordSlot}
     (fixed : ∀ ℓ ∈ ν.supp, ∀ h ∈ diagonal_equalizer_stable (agreeOn (I (c ℓ))), h • ν.n ℓ = ν.n ℓ)
         (size_le : ∀ i, size ν c i ≤ a)
     {C₀ C : ℝ} (hC₀ : d.BoxDefectLowerBound C₀) (C0 : 0 ≤ C₀) (hC : 18 * C₀ + 33 ≤ C) {R :
-        ℕ} (compatibility_of_successive_data : A.isFiniteBasic y)
+        ℕ} (hyFiniteBasic : A.isFiniteBasic y)
     (hy : LocalModels.IsIntegerStep y R) : -d.adjustedD ν y ≤
       5 * (B : ℝ) ^ (3 / 4 : ℝ) * a * norm2 y.center2 + C * (B : ℝ) ^ (3 / 2 : ℝ) * R * Real.log
           (2 + R * B * a) := by
@@ -155,7 +155,7 @@ private theorem bound [NeZero B] {I : Fin B → Finset CoordSlot}
     rw [← Real.rpow_mul_natCast B.cast_nonneg]; norm_num
   have four : ((B : ℝ) ^ (3 / 4 : ℝ)) ^ 4 = B ^ 3 := by
     rw [← Real.rpow_mul_natCast B.cast_nonneg, ← Real.rpow_natCast]; norm_num
-  have cellsFromWires : 1 / 2 ≤ Real.log (2 + R * B * a) :=
+  have hHalfLeLog : 1 / 2 ≤ Real.log (2 + R * B * a) :=
     le_trans (by linarith [Real.log_two_gt_d9]) (Real.log_le_log two_pos
                    (le_add_of_nonneg_right (by positivity)))
   have hyPos := normOf_nonneg y.center2
@@ -163,13 +163,13 @@ private theorem bound [NeZero B] {I : Fin B → Finset CoordSlot}
   rw [two] at hBLeRpow ⊢
   set β := (B : ℝ) ^ (3 / 4 : ℝ)
   by_cases small : a ≤ 1 ∨ R = 0
-  · calc -d.adjustedD ν y ≤ B * R := neg_adjusted_degree_le_of_small d ν c size_le small compatibility_of_successive_data hy
+  · calc -d.adjustedD ν y ≤ B * R := neg_adjusted_degree_le_of_small d ν c size_le small hyFiniteBasic hy
       _ = 2 * B * R * (1 / 2) := by ring
       _ ≤ C * β ^ 2 * R * Real.log (2 + R * B * a) := by gcongr
       _ ≤ _ := le_add_of_nonneg_left (by positivity)
   · push Not at small
     refine (neg_adjusted_degree_le_of_integer_step d ν c hI fixed size_le hC₀ C0 hβ four hBLe4 small.1.le
-      (by exact_mod_cast Nat.one_le_iff_ne_zero.2 small.2) compatibility_of_successive_data hy).trans ?_
+      (by exact_mod_cast Nat.one_le_iff_ne_zero.2 small.2) hyFiniteBasic hy).trans ?_
     gcongr
     norm_num
 end MidpointSplitting
@@ -181,13 +181,13 @@ variable {A : ArithmeticModel} (d : DegreeTheory A)
 theorem _root_.ArithBounds.Abc.ExplicitConstants.disjoint_block_of_box {C₀ C : ℝ} (box : d.BoxDefectLowerBound
     C₀) (C0 : 0 ≤ C₀)
     (hC : 18 * C₀ + 33 ≤ C) : d.DisjointBlockDegreeBound C := by
-  intro B I g ν c a hI fixed size_le y R compatibility_of_successive_data hy
+  intro B I g ν c a hI fixed size_le y R hyFiniteBasic hy
   have : NeZero B := ⟨(c ⟨2, Nat.prime_two⟩).pos.ne'⟩
-  rw [← MidpointSplitting.height_move_modular_action d ν g⁻¹ compatibility_of_successive_data,
+  rw [← MidpointSplitting.height_move_modular_action d ν g⁻¹ hyFiniteBasic,
       ← MidpointSplitting.norm_truncation_modular_action g⁻¹ y]
   refine MidpointSplitting.bound d _ c hI (fun ℓ hℓ h hh => ?_)
       (fun i => (MidpointSplitting.size_move ν c g⁻¹ i).trans_le (size_le i)) box C0 hC
-    (compatibility_of_successive_data.modularAction g⁻¹) (grid_bounded_one_iff_integer_step.1
+    (hyFiniteBasic.modularAction g⁻¹) (grid_bounded_one_iff_integer_step.1
         (MidpointSplitting.bounds_modular_action g⁻¹ (grid_bounded_one_iff_integer_step.2 hy)))
   change h • g⁻¹ • ν.n ℓ = g⁻¹ • ν.n ℓ
   rw [eq_inv_smul_iff, ← mul_smul, ← mul_smul, fixed ℓ hℓ h hh]

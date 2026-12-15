@@ -1,6 +1,6 @@
 /- Reading edition
-Combines polynomial bounds, weighted points, certificate membership and prime selection to
-contradict a small radical assumption for sufficiently large coprime sums.
+A small radical forces a product to vanish after Witt evaluation. But the chosen prime
+divides neither b nor c, so Frobenius and a + b = c make each factor nonzero.
 -/
 
 import P.Abc.A.AuxiliaryPolynomialExports

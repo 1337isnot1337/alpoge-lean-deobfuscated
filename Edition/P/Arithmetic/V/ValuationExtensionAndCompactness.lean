@@ -1,7 +1,23 @@
 /- Reading edition
-Proves extension of subring homomorphisms into algebraically closed fields to valuation
-subrings via the graph subring in the product, and pairs it with quasi-compactness of
-valuation subrings containing a subset.
+P.M71848 · Extending a homomorphism to a valuation ring
+
+Let R be a subring of K and ψ : R → Ω a homomorphism to an algebraically closed field. The
+proof assembles the preceding modules. The graph of ψ is single valued (source lines 12–17)
+and lies in a maximal graph M (line 18, P.M06401). The domain W of M contains x or x⁻¹ for
+every x ≠ 0 (P.M56700), so it is a valuation ring containing R (lines 20–26). The
+homomorphism ψ' of M extends ψ (lines 27–33).
+
+The theorem also says that ψ'(a) = 0 exactly when the valuation of a is below 1. If the
+valuation is 1, then a is a unit of W, and ψ' sends units to nonzero elements (lines 34–38).
+If ψ'(a) ≠ 0, then a⁻¹ ∈ W by the inverse lemma of P.M82452, so a is a unit and its
+valuation is 1 (lines 39–43). Thus the kernel of ψ' is the maximal ideal of W.
+
+For R = ℤ in K = ℚ and reduction modulo 5, W consists of the fractions whose denominator is
+prime to 5. Their reduction is ψ'.
+
+The second half of ValuationExtensionAndCompactness is the finiteness statement of P.M63420
+(line 11). The hypothesis HypLeftRegularity records the place of this result in the staged
+assembly. This proof does not use it.
 -/
 
 import P.Arithmetic.H.HypothesisBundleChainFirstHalf
@@ -43,7 +59,7 @@ theorem valuation_extension_and_compactness (_h : HypLeftRegularity) : Valuation
     rw [h, isUnit_zero_iff] at u
     exact zero_ne_one u
   · by_contra c
-    have m := ValuationExtension.compare_of_coordinate_dependence hE (s := ⟨a.1, a.2⟩) c
+    have m := ValuationExtension.inv_mem_of_map_ne_zero hE (s := ⟨a.1, a.2⟩) c
     have u : IsUnit a := IsUnit.of_mul_eq_one (b := ⟨_, m⟩) (Subtype.ext (mul_inv_cancel₀ (coe_ne_zero_of_map_ne_zero c)))
     rw [W.valuation_eq_one_iff] at u
     exact (ne_of_lt h) u

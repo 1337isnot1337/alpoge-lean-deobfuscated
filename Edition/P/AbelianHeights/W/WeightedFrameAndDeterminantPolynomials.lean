@@ -24,7 +24,7 @@ private theorem weight_unique_of_ne_zero {d e : ℕ} {x : FunctionField3 g} (hd 
     rcases Finset.mem_insert.1 hk with rfl | hk
     · simpa using hd
     · rw [Finset.mem_singleton.1 hk]
-      have h := he.intCast4 (-1)
+      have h := he.int_cast_mul2 (-1)
       simpa [Ne.symm hde] using h
   have hsum : ∑ k ∈ ({d, e} : Finset ℕ), (if k = d then x else -x) = 0 := by
     simp [Finset.sum_pair hde, Ne.symm hde]
@@ -60,7 +60,7 @@ private theorem exists_weighted_presentation_variable {P : NormalThetaPresentati
       exact mul_ne_zero hn' h0
     have hfr : IsHomogeneousFraction d (P.gen y) := by
       rw [hy]
-      exact_mod_cast (homogeneous_fraction_of_algebra_map hF).intCast4 n
+      exact_mod_cast (homogeneous_fraction_of_algebra_map hF).int_cast_mul2 n
     have hwt : P.wt y = d := weight_unique_of_ne_zero (P.weightSpec y) hfr hGenNe
     refine ⟨X (Sum.inr y), ?_, Or.inr rfl, by rw [aeval_X]; exact hy⟩
     have h := isWeightedHomogeneous_X ℤ P.lossWeight (Sum.inr y : P.PresentationVariable2)

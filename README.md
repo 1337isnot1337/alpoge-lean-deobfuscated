@@ -1,26 +1,24 @@
 # Alpöge’s Lean proofs, deobfuscated
 
-**Work in progress.** This independent reading edition gives the [Alpöge–Anonymous–Claude proofs](https://math.mit.edu/~drew/alpoge-anon-claude/) descriptive names and explains the arguments behind them. You can trace each renamed file back to the original Lean source.
+**Work in progress.** We are making all 41 [Alpöge–Anonymous–Claude results](https://math.mit.edu/~drew/alpoge-anon-claude/) readable in Lean. The [proof library](Edition/) keeps the authors’ statements, hypotheses and proof steps. Each renamed file can be converted back to the published source, byte for byte.
 
-[Read rational abc](RATIONAL_ABC.md) · [Explore all 41 statements](Guides/README.md) · [Run a short proof](EXAMPLES.md) · [Contribute](CONTRIBUTING.md)
+**Rational abc has passed Lean.** We are [reviewing the names and explanations](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues/321) across the 2,511 files in its import tree.
+
+[Open the theorem](Edition/Statements/AbcInequalityRationalsProved.lean#L21-L22) · [Follow the argument](RATIONAL_ABC.md) · [Browse all results](Edition/STATUS.md#proofs) · [Contribute](CONTRIBUTING.md)
 
 ## What has Lean checked?
 
-**Entry checks** · **11 of 41 statements** checked in full · [14 of 56 entries](EntryPoints/README.md#results)
+**Entry checks** · **16 of 41 statements** checked in full · [26 of 56 entries](EntryPoints/README.md#results)
 
 ![Published statements with every part checked](.github/statement-progress.svg)
 
 Some statements have several parts. We count a statement only when **every part** builds, matches the published type and passes the axiom check. [See the results by statement](EntryPoints/README.md#results).
 
-**Lean builds** · [9,142 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (20.72%). [See each proof](Edition/STATUS.md#proofs)
+**Lean builds** · [12,755 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (28.90%). [See each proof](Edition/STATUS.md#proofs)
 
 ![Renamed proof library compiled with Lean](.github/edition-progress.svg)
 
-**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 673 whole-file translations · [631 checked translations](VERIFICATION.md) · 42 drafts remaining
-
-![Checked teaching translations](.github/teaching-progress.svg)
-
-The library contains the renamed source. Teaching translations explain selected arguments in smaller steps. A checked translation can still have explicit hypotheses. The [verification log](VERIFICATION.md) lists what each check covers.
+These bars track the published proofs. A successful build checks that Lean accepts the renamed code. The entry check also compares the conclusion with the published statement and reports its axioms. A name can still be unclear or misleading even when both checks pass.
 
 <details>
 <summary>Source coverage and how the counts work</summary>
@@ -57,48 +55,34 @@ theorem AbcProof.published_result : AbcInequalityRationals.Statement :=
 
 Follow [`rational_abc`](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean#L56) one step further. The proof takes the first half of [a pair of inequalities](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean#L30). The first bounds $c$ in terms of the distinct primes dividing $abc$. The second bounds a logarithmic gap. [See why the same cutoff works for both](RATIONAL_ABC.md#1-one-cutoff-two-estimates).
 
-**The teaching proof** uses [one prime-selection theorem for abc, Roth and the Subspace Theorem](Notes/SharedSelection/README.md). Lean checked all three conclusions using selection from the renamed library. [Four equalities](Notes/SharedSelection/Check.lean#L33-L45) connect the definitions.
-
-**Standalone teaching draft** · 8 of 10 milestones checked in Lean
-
-![Eight of ten rational abc milestones checked in Lean](.github/abc-progress.svg)
-
-The [standalone proof](RationalAbc.lean#L429-L433) still assumes uniform prime selection. The remaining work is to prove that estimate inside the teaching version and check the result against the published statement. The milestones differ greatly in size.
-
-[See all ten steps](RATIONAL_ABC_NOTES.md#standalone-teaching-draft) · [Try the example $1+8=9$](RATIONAL_ABC_NOTES.md#where-does-the-exponent-come-from) · [Trace the original modules](RATIONAL_ABC_NOTES.md#follow-the-source)
+The [selection lemma](Edition/P/PrimeSelection/P/PrimeSelectionAndExplicitAbcBounds.lean#L22-L28) needs a local estimate and a family of lifts. The [original assembly](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean#L30-L36) supplies both. You can follow the [local estimate](Edition/P/PrimeSelection/A/AuxiliaryHeightEstimateAssembly.lean#L33) and the [lift construction](Edition/P/Arithmetic/P/PrimeParameterLiftFamily.lean#L70) directly in the renamed proof.
 
 ## Read another argument
 
-| Question | Where to start |
-| --- | --- |
-| How can a prime rule out a rational approximation? | [Effective Roth](EffectiveRoth/README.md) |
-| How does the Subspace Theorem use an auxiliary polynomial? | [Effective Subspace](EffectiveSubspace/Assembly.lean#L569-L603) |
-| Why are there two cutoffs for plane curves? | [Effective Mordell](MordellPlaneCurves/README.md#why-two-cutoffs-matter) |
-| How do bounds for number fields control a single discriminant? | [Class groups and fields](ClassGroupsAndFields.lean) |
-| What does rational abc imply about elliptic curves? | [A Szpiro estimate](SzpiroRationals/README.md#use-the-published-abc-proof) |
+| Published result | Renamed Lean proof | Guide |
+| --- | --- | --- |
+| Effective Roth | [Theorem](Edition/Statements/EffectiveRothProved.lean) | [Rational approximations](Guides/EffectiveRoth.md) |
+| Effective Subspace | [Theorem](Edition/Statements/EffectiveSubspaceProved.lean) | [Exceptional subspaces](Guides/EffectiveSubspace.md) |
+| Mordell for plane curves | [Theorem](Edition/Statements/MordellPlaneCurvesProved.lean) | [Plane curves](Guides/MordellPlaneCurves.md) |
+| Class groups and fields | [Theorem](Edition/Statements/ClassGroupsAndFieldsProved.lean) | [Field discriminants](Guides/ClassGroupsAndFields.md) |
+| Rational Szpiro | [Part B](Edition/Statements/SzpiroConjectureProvedB.lean) | [Elliptic curve invariants](Guides/SzpiroConjecture.md) |
 
 ## Contribute
 
-Pick [an open issue](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues) or a passage from the [proof guides](Guides/README.md). A useful first change is to give one definition a better name and explain how the next lemma uses it. Include the project, module, source lines and checks you ran. [Contributor guide](CONTRIBUTING.md)
+Pick a passage in the [proof library](Edition/STATUS.md#proofs). Improve an unclear identifier, explain a key step where the proof uses it, or compile an unchecked import tree. Keep the proof and all its assumptions intact. See the [contribution guide](CONTRIBUTING.md) and [open claims](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues).
 
-To look up a name from the original proof without building Lean, run this from the repository root.
+To find the line in the original release corresponding to a renamed theorem, run
 
 ```sh
-python3 scripts/inventory.py --name w398142
+python3 scripts/edition.py --find project-11 P.M51623
+python3 scripts/edition.py --restore project-11 P.M51623 | cat -n
 ```
 
 ## Follow the source
 
 [Proof entry points](data/targets.tsv) · [Name correspondences](data/names.tsv) · [Name evidence](data/name-evidence.tsv) · [Archive checksums](data/tarballs.sha256)
 
-<details>
-<summary>Rational abc source indexes</summary>
-
-- [Project 11 import tree](data/rational-abc-imports.tsv) lists every import in the renamed abc proof.
-- [Weighted-count index](data/weighted-count.tsv) maps 460 declarations in 47 project 11 modules to reading names, files and lines. [Reproduce the comparison](CONTRIBUTING.md#report-what-you-checked).
-- The [optional integration draft](Integration/) uses 2,334 upstream modules. Its full build is still pending.
-
-</details>
+The [project 11 import tree](data/rational-abc-imports.tsv) lists the dependencies of rational abc. [Source lookup](Edition/README.md#follow-a-source-citation) explains how to move between the two sets of line numbers.
 
 ## License
 

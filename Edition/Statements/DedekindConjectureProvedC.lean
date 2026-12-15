@@ -8,7 +8,7 @@ import P.Zeta.D.DedekindConjectureResults
 
 set_option autoImplicit false
 
-namespace ArtinHolomorphy2
+namespace DedekindQuotientProof
 
 theorem published_result : DedekindConjecture.Quotient := by
   first
@@ -36,4 +36,4 @@ theorem published_result : DedekindConjecture.Quotient := by
         | simpa [mul_comm, mul_left_comm, mul_assoc] using e.symm)
   | exact ZetaTheory.DedekindResults.quotientIdentity
 
-end ArtinHolomorphy2
+end DedekindQuotientProof

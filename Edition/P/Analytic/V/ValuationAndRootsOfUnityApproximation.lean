@@ -1,6 +1,21 @@
 /- Reading edition
-Develops p-adic valuation facts for principal ideals and shows that any x with xⁿ ≡ 1
-modulo p^k is congruent to some ζ^j modulo p^{k − v_p(n)}.
+P.M42620 · If xⁿ ≡ 1 modulo 𝔭ᵏ, how close is x to a root of unity?
+
+Let z be a primitive n-th root of unity in 𝓞 K. Write v(y) for the exponent of 𝔭 in the
+ideal (y), and m = v(n). Lines 18–58 of the source translate y ∈ 𝔭ᵃ into a ≤ v(y) for y ≠ 0
+and show that v is additive on products. If xⁿ = 1 exactly, x is a power of z (lines 65–68).
+
+Otherwise use xⁿ − 1 = ∏ (x − zⁱ) from P.M43638, and choose j with v(x − zʲ) largest
+(lines 73–76). For i ≠ j both x − zⁱ and x − zʲ are divisible by 𝔭 to the power v(x − zⁱ).
+Hence so is their difference zʲ − zⁱ, and v(x − zⁱ) ≤ v(zʲ − zⁱ) (lines 86–96).
+
+Now multiply over i ≠ j. P.M43638 also gives ∏ (zʲ − zⁱ) = n · (zʲ)^(n−1), and z is a unit. So all
+the other factors together contain 𝔭 at most m times (line 97). This is where the loss
+v(n) comes from. Since k ≤ v(xⁿ − 1) ≤ v(x − zʲ) + m, we have x ≡ zʲ modulo 𝔭^max(k−m,0) (line 98).
+
+If 𝔭 does not divide n, nothing is lost. For x = 7 and n = 2 we have 7² − 1 = 48, divisible
+by 2⁴, and the nearer root −1 gives 7 + 1 = 2³. P.M74590 uses the result to bound the number
+of solutions of xⁿ = 1 modulo 𝔭ᵏ.
 -/
 
 import Mathlib

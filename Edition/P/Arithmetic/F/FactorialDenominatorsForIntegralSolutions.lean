@@ -1,7 +1,22 @@
 /- Reading edition
-Removes large prime factors from integer multiples in solvable integral polynomial
-systems, showing a solution exists with right side a power of a factorial, then derives
-the lifted integral solution bound.
+P.M11602 · Which prime factors of n can be cancelled from A x = n b?
+
+The matrix A has integral polynomial entries of size at most g. The syzygy hypothesis gives
+an integral matrix B with A B = 0 whose columns generate the kernel of A over every field
+in which G(g)! is invertible.
+
+Large primes (source lines 14–48). Let p > G(g) and A x = p b. Modulo p the vector x is in the
+kernel of A, and 𝔽ₚ is one of the allowed fields. Write x ≡ B z modulo p. Lift the polynomial
+vector z to an integral vector w (lines 21–37) and write x = B w + p y. The identity A B = 0
+over the integers gives p · A y = p b, hence A y = b.
+
+General n ≠ 0 (lines 50–72). Remove the prime factors of n one at a time. A factor p > G(g)
+disappears. A factor p ≤ G(g) divides G(g)!, so multiplying the solution by G(g)!/p replaces p
+by a full factor G(g)!. The result is A x = (G(g)!)ᵃ b. The size of A controls the base
+G(g)!. The exponent a comes from n, and the statement gives no bound for it.
+
+Lines 74–80 pass from G to a larger G′. Since G(g)! divides G′(g)!, multiply x by the
+a-th power of the quotient G′(g)! / G(g)! to obtain the new equation.
 -/
 
 module

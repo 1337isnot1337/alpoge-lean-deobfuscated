@@ -1,6 +1,24 @@
 /- Reading edition
-Proves existence of a unimodular basis minimizing the diagonal product, bounds its
-off-diagonal entries, and establishes invariance of the product under column permutations.
+P.M76377 · A basis with the smallest diagonal product
+
+For det U = ±1 let P(U) be the product of the diagonal entries of UᵀYU. This module
+minimizes P(U) over all such U.
+
+A minimum exists (source lines 15–77). Take l > 0 with l|x|² ≤ xᵀYx and put m = min(l, 1).
+Integer columns have |uⱼ|² ≥ 1, so every diagonal entry is at least m (lines 22–28). If
+P(U) ≤ P(1), each entry is therefore at most P(1)/mᵍ (lines 31–48). There are only g − 1
+other factors, and m ≤ 1 allows the exponent g. Hence |uⱼ|² ≤ P(1)/(mᵍl), and the entries of
+U lie in a finite box (lines 49–71). Only finitely many U compete with the identity.
+
+The minimum bounds the off-diagonal entries (lines 79–116). Let B = UᵀYU for a minimizing U
+and fix i ≠ j. Replacing column uⱼ by uⱼ ± uᵢ keeps the determinant of U and changes only
+one factor of P, from Bⱼⱼ to Bⱼⱼ ± 2Bᵢⱼ + Bᵢᵢ (lines 95–101). The other factors are positive
+and cancel. Minimality leaves 0 ≤ Bᵢᵢ ± 2Bᵢⱼ for both signs, which is 2|Bᵢⱼ| ≤ Bᵢᵢ.
+If B has rows (2, 1) and (1, 2), the change uⱼ − uᵢ gives 2 − 2 + 2 = 2 and P stays 4. This
+is the case of equality.
+
+Permuting the columns permutes the diagonal entries and leaves P(U) unchanged (lines
+118–132). P.M37766 uses this to put them in nondecreasing order.
 -/
 
 module
@@ -18,8 +36,8 @@ namespace PolynomialHeightBounds.levelReduction2
 open Matrix
 
 theorem exists_minimal_reduction {g : ℕ} {Y : Matrix (Fin g) (Fin g) ℝ} (hY : Y.PosDef) :
-    ∃ UniformConstantsImplication : Matrix (Fin g) (Fin g) ℤ, IsUnit UniformConstantsImplication.det ∧
-      ∀ U : Matrix (Fin g) (Fin g) ℤ, IsUnit U.det → diagProduct UniformConstantsImplication Y ≤ diagProduct U Y := by
+    ∃ minimizer : Matrix (Fin g) (Fin g) ℤ, IsUnit minimizer.det ∧
+      ∀ U : Matrix (Fin g) (Fin g) ℤ, IsUnit U.det → diagProduct minimizer Y ≤ diagProduct U Y := by
   obtain ⟨l, hl, hLSpec⟩ := exists_pos_quadForm_lower_bound hY
   set m0 := min l 1 with hm0
   have hMinPos : 0 < m0 := lt_min hl one_pos
@@ -75,8 +93,8 @@ theorem exists_minimal_reduction {g : ℕ} {Y : Matrix (Fin g) (Fin g) ℝ} (hY 
     intro k j
     exact bound U hU.1 hU.2 k j
   have hOneMem : (1 : Matrix (Fin g) (Fin g) ℤ) ∈ S := ⟨by simp, le_rfl⟩
-  obtain ⟨UniformConstantsImplication, hUMem, hMin2⟩ := Set.exists_min_image S (fun U => diagProduct U Y) hfin ⟨1, hOneMem⟩
-  refine ⟨UniformConstantsImplication, hUMem.1, fun U hU => ?_⟩
+  obtain ⟨minimizer, hUMem, hMin2⟩ := Set.exists_min_image S (fun U => diagProduct U Y) hfin ⟨1, hOneMem⟩
+  refine ⟨minimizer, hUMem.1, fun U hU => ?_⟩
   by_cases h : diagProduct U Y ≤ diagProduct 1 Y
   · exact hMin2 U ⟨hU, h⟩
   · exact (hMin2 1 hOneMem).trans (le_of_not_ge h)

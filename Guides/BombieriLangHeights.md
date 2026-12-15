@@ -143,6 +143,51 @@ Both versions use integer polynomials with a parameter $\theta$ of weight zero a
 * **Projective.** Use the nonzero solutions of the size-$g$ equations. Assume $M\le g$. Require either `NoEntireCurve` or hyperbolicity modulo an additional form $h$ with $h(y)\ne0$, after embedding the coefficient field in $\mathbb C$. `P.M89375 81–107` normalizes a nonzero coordinate and adds $\theta$ at size $g+1$. This explains the shift $+6$. In `P.M06151 9–33` the putative exceptional model lies in the original cone. Its homogeneous relations specialize to the point, so $h$ cannot vanish identically on it. The corresponding geometric input contradicts failure of general type.
 * **Logarithmic.** Here $\theta$ is an algebraic integer, $M+r\le g$, and both the defining equations and the boundary equations have size at most $g$. The cone requires the given equations to vanish and some boundary equation to be nonzero. Require hyperbolicity modulo $h=0$ and $h(y)\ne0$. `P.M08862 339–366, 384–397` lifts the point and replaces $r$ boundary equations of degree $e$ by $r(M+1)$ of degree $e+1$. Hyperbolicity excludes the exceptional site. `P.M28292 235–260` states the crucial comparison that the lifted count is at most the original boundary count. The original height is at most the lifted height.
 
+### How the logarithmic lift replaces the boundary
+
+Fix a coordinate $b$ with $y_b\ne0$ (`P.M08862 342–343`). The [lifted tuple](../Edition/P/Arithmetic/W/WeightedConeLiftReduction.lean#L145-L152)
+is indexed by pairs $(i,l)$, with $i$ ranging over the $M+1$
+coordinates of $y$ and $0\le l\le g+1$, so there are
+$(M+1)(g+2)$ coordinates in all (`P.M28292 50–58`). The $(i,l)$ coordinate is $\theta^l(y_b^{-1}y_i)$ (`P.M28292 139–146`). At $l=0$ this recovers the rescaled point $y_b^{-1}y$.
+
+Each boundary equation $B_j$, weighted homogeneous of degree $e_j$
+with $\theta$ of weight zero, is replaced by $M+1$ copies, one for
+each index $c$. In a monomial the $y$-exponents move to the
+$(i,0)$ coordinates, while a power $\theta^m$ is encoded by a
+single [marker coordinate](../Edition/P/Arithmetic/W/WeightedConeLiftReduction.lean#L69-L75) $(c,\min(m,g+1))$ taken to the first power
+(`P.M28292 63–69`). Hence every copy is homogeneous of degree
+$e_j+1$ (`P.M28292 95–104`), its total degree rises by at most one
+(`P.M28292 86–93`), and the sum of absolute values of its coefficients does not increase
+(`P.M28292 71–73`). Evaluating a copy at the lifted point gives
+$(y_b^{-1}y_c)\big((y_b^{-1})^{e_j}B_j(\theta,y)\big)$, where
+$B_j(\theta,y)$ is the original weighted evaluation
+(`P.M28292 217–220`). For $c=b$ the prefactor is $1$, so some copy
+is nonzero exactly when some $B_j(\theta,y)$ is
+(`P.M08862 356–362`).
+
+The [lifted boundary count](../Edition/P/Arithmetic/W/WeightedConeLiftReduction.lean#L241-L296), over all $r(M+1)$ copies at degrees
+$e_j+1$, is at most the original count (`P.M28292 235–242`). The
+proof first shows that only finitely many places contribute to the
+original count (`P.M28292 247–260`). It then shows that every place
+counted after lifting was counted before. At such a place, choose $c$ maximizing the multiplicative valuation
+$\nu(y_c)$ and use the copy indexed by $(j,c)$ (`P.M28292 261–266`).
+Every lifted coordinate has valuation at most
+$\nu(y_b^{-1}y_c)$, since $\nu(\theta)\le1$ and
+$\nu(y_i)\le\nu(y_c)$ (`P.M28292 268–275`). The strict inequality forces
+$\nu(y_b^{-1}y_c)$ to be nonzero. Cancel this common factor and
+multiply by $\nu(y_b)^{e_j}$ to obtain the original inequality
+$\nu(B_j(\theta,y)) < \nu(y_c)^{e_j}$
+(`P.M28292 277–290`).
+
+The [assembly](../Edition/P/Arithmetic/H/HyperbolicReductionByCoordinateLifts.lean#L345-L403) chooses the size $(g+2)^{g+3}$ for the
+$r(M+1)$ copied equations (`P.M08862 345–353`). The lifted point
+has zeroth coordinate $1$ because the [indexing](../Edition/P/Arithmetic/W/WeightedConeLiftReduction.lean#L63-L67) sends $(b,0)$ to $0$ (`P.M08862 354–355`), so the assumed
+bound applies to it, and its exceptional alternative is excluded by hyperbolicity (`P.M08862 363–366`). Finally
+$h_F(y)\le h_F(\mathrm{lift})$ by rescaling (`P.M28292 148–155`),
+the lifted bound is transferred by `P.M08862 393–397`, and the count comparison at `P.M08862 384`
+replaces the lifted count by the original one, using nonnegativity of the lifted count and of the logarithm of the absolute discriminant
+(`P.M08862 385–392`).
+
 The auxiliary form $h$ has its own size parameter in both clauses. `Statements.BombieriLangHeightsProvedA 39–58, 94–106` converts `Site` records, translates disk chains by induction in both directions and assembles the seven results.
 
 ## Explicit computation in project-09

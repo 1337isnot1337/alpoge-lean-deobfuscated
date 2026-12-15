@@ -1,6 +1,15 @@
 /- Reading edition
-Derives a lower bound for Fibonacci radicals from the assumed Fibonacci radical
-inequalities by choosing ε = δ/2 and establishing positivity of the constant.
+P.M24302 · Solving the Fibonacci inequality for the radical
+
+Write F = Fₙ and R = rad F. The hypothesis is F² ≤ 4K (30 F R)^(1 + ε), for each ε > 0
+with some K. At n = 1 it reads 1 ≤ 4K · 30^(1 + ε), so K is positive (source lines 10–15).
+
+Put A = 4K · 30^(1 + ε). Dividing by F^(1 + ε) leaves F^(1 − ε) ≤ A R^(1 + ε)
+(lines 34–47), so R is at least a constant times F^((1 − ε)/(1 + ε)). This exponent is
+below 1 and tends to 1 as ε tends to 0.
+
+For a given δ the proof takes ε = δ/2. Then (1 − δ)(1 + ε) ≤ 1 − ε (line 39), and F ≥ 1
+allows the smaller exponent. The result is R ≥ A^(−1/(1 + ε)) F^(1 − δ).
 -/
 
 module

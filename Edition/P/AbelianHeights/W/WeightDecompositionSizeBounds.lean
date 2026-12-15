@@ -55,7 +55,7 @@ private def weightCoefficientSubring (g : ℕ) : Subring (Polynomial (FunctionFi
     exact zero_hasWeight n
   neg_mem' {P} hP n := by
     rw [Polynomial.coeff_neg]
-    have h := (hP n).intCast4 (-1)
+    have h := (hP n).int_cast_mul2 (-1)
     rwa [Int.cast_neg, Int.cast_one, neg_one_mul] at h
 
 private theorem mem_weightCoefficientSubring_iff {P : Polynomial (FunctionField3 g)} :

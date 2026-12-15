@@ -1,7 +1,26 @@
 /- Reading edition
-Proves that among convex combinations of finitely many rational vectors one minimizes the
-squared norm, and such a minimizer has nonpositive inner product deficit against every
-generating vector.
+P.M77473 · Why does a rational convex hull have a shortest vector with rational weights?
+
+Compactness is not available over ℚ. The proof uses orthogonal projection and finiteness
+instead. Write L c = ∑ c s • w s, where the weights c s are at least 0 and add up to 1.
+
+One step (source lines 20–66). Let A be the space of changes a with sum 0 that vanish
+wherever c does. Project L c onto L(A) to get a ∈ A with L c − L a perpendicular to L(A).
+Along c − t • a with 0 ≤ t ≤ 1 the squared length never increases (lines 25–37). If all weights
+of c − a are at least 0, stop there: IsAffineCritical holds, since L(c − a) is perpendicular
+to every allowed change. Otherwise stop at the first t where a weight reaches 0, the least
+c s / a s over the s with a s > 0. One more weight is now 0, and induction on the number of
+nonzero weights applies. So every c can be replaced by a critical c′ that is no longer.
+
+Why a minimum exists (lines 68–82). Let x and y be the vectors of two critical weights with
+the same set of zeros. Each can be tested against the other, so x · x = y · x = y · y. There
+are finitely many sets of zeros, hence finitely many critical lengths, and the least one is a
+minimum over all c.
+
+The stated inequality (lines 88–113). Let β be the shortest vector. Moving from β towards w t
+by a fraction ε changes the squared length by 2ε β · (w t − β) + ε² |w t − β|². If
+β · w t < β · β, this is negative for small ε > 0, which is impossible. Hence β · β ≤ β · w t
+for every t. P.M06368 starts from such a β and clears its denominators.
 -/
 
 import P.Varieties.A.AdelicSlopesAndInvariants

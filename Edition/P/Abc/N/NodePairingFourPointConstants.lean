@@ -29,18 +29,18 @@ open MetricCone CompleteCATZeroSpace
 namespace DegreeTheory
 open AuxiliaryTheory.DegreeTheory
 variable {A : ArithmeticModel} (d : DegreeTheory A)
-theorem _root_.ArithBounds.Abc.ExplicitConstants.node_bound_of_section {C₀ C : ℝ} (h₀ : 0 ≤ C₀) (indicatorWeight :
+theorem _root_.ArithBounds.Abc.ExplicitConstants.node_bound_of_section {C₀ C : ℝ} (h₀ : 0 ≤ C₀) (hSectionDefectBound :
     d.SectionDegreeAndDefectBound C₀)
     (hC : 16 * C₀ + 416 ≤ C) : d.NodeEvaluationBound C := by
   intro k E p hp
   exact ⟨ArithmeticModel.finite_basic_h_fiber_of_ne_zero E.toData2 E.fin (PrimeDefects2.cast_coprime_pair_ne_zero ℚ hp),
-      PrimeDefects2.fiber_degree_and_reduction_error_bound d E h₀ indicatorWeight hC hp⟩
+      PrimeDefects2.fiber_degree_and_reduction_error_bound d E h₀ hSectionDefectBound hC hp⟩
 
 
 theorem _root_.ArithBounds.Abc.ExplicitConstants.node_bound_holds {C : ℝ} (hC : 16 * 90 + 416 ≤
     C) : d.NodeEvaluationBound C :=
   ArithBounds.Abc.ExplicitConstants.node_bound_of_section d (h₀ := by norm_num)
-      (indicatorWeight := ArithBounds.Abc.ExplicitConstants.section_defect_bound_holds d
+      (hSectionDefectBound := ArithBounds.Abc.ExplicitConstants.section_defect_bound_holds d
       (le_refl (90 : ℝ))) hC
 
 
@@ -62,7 +62,7 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.valuation_pairing_holds {C : �
 
 theorem _root_.ArithBounds.Abc.ExplicitConstants.four_point_of_components {C₁ C₂ C₃ C : ℝ} (star :
     d.DisjointPrimeEvaluationBound C₁)
-    (hC₁ : 0 ≤ C₁) (indicatorWeight : d.AdjustedSectionDegreeBound C₂) (hC₂ : 0 ≤ C₂) (hCThreeNonneg : 0 ≤ C₃)
+    (hC₁ : 0 ≤ C₁) (hAdjustedSectionBound : d.AdjustedSectionDegreeBound C₂) (hC₂ : 0 ≤ C₂) (hCThreeNonneg : 0 ≤ C₃)
     (hTower : ∀ (z : A.M.F) (R : ℕ) (x : ℚ), A.isFiniteBasic z → LocalModels.IsIntegerStep z R → 1 ≤ |x| →
       d.rationalVolume (ArithmeticModel.stepTensor z R) (laurentEvaluation x R) ≤ z.mean2 * Real.log |(x : ℝ)| + C₃ * R ^ 2 *
           Real.log (2 * R)) (hC : C₁ + 8 * C₂ + 2 * C₃ + 329 ≤ C) : d.FourPointAbcBound C := by
@@ -77,7 +77,7 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.four_point_of_components {C₁ 
   rw [abs_of_nonneg (by positivity), Rat.cast_div, Rat.cast_natCast, Rat.cast_natCast] at hTowerBound
   have above := h.four_point_height_bound d star
   have below := h.le_ack_five_factorial_add d hTowerBound
-  have sections := indicatorWeight h.residue_zero_iff_exists_nsmul ν (2 * E.degree2) (by rw [h.threeBranch_totalRadius]; omega)
+  have sections := hAdjustedSectionBound h.residue_zero_iff_exists_nsmul ν (2 * E.degree2) (by rw [h.threeBranch_totalRadius]; omega)
   simp only [FourPointHeights.FourPointHypotheses.residue_zero_iff_exists_nsmul, Fin.sum_univ_three, Fin.castSucc_zero, Fin.castSucc_one,
       Fin.reduceCastSucc,
     Nat.cast_one, Nat.cast_mul, Nat.cast_two, mul_one] at sections
@@ -123,7 +123,7 @@ theorem _root_.ArithBounds.Abc.ExplicitConstants.four_point_holds {C : ℝ} (hC 
   ArithBounds.Abc.ExplicitConstants.four_point_of_components d (star :=
       ArithBounds.Abc.ExplicitConstants.disjoint_prime_bound_holds d
       (le_refl (200 :
-          ℝ))) (hC₁ := by norm_num) (indicatorWeight := ArithBounds.Abc.ExplicitConstants.adjusted_section_bound_holds d
+          ℝ))) (hC₁ := by norm_num) (hAdjustedSectionBound := ArithBounds.Abc.ExplicitConstants.adjusted_section_bound_holds d
                                         (le_refl (90 : ℝ)))
       (hC₂ := by norm_num) (hCThreeNonneg := by norm_num)
     (hTower := fun _ _ _ hfin hz hx => DegreeEstimates2.degree_tower_le d hfin hz hx) hC

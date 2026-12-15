@@ -1,6 +1,6 @@
 /- Reading edition
-Uses additivity of weight bounds under multiplication and monotonicity of submodule
-products to establish the second stage reduction.
+Lift the power of X₁(X₀ + X₁) by Frobenius. Decompose it using the eliminant and the
+two pure powers, then add the weights of the factors to obtain the second-stage bound.
 -/
 
 import P.Abc.A.AuxiliaryPolynomialExports

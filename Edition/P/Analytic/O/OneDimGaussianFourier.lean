@@ -1,7 +1,11 @@
 /- Reading edition
-Computes the one-dimensional Fourier transform of the Gaussian exp(−πyx²) and of x times
-it, proving integrability and evaluating both integrals through completing the square and
-differentiation.
+Let y > 0 and write G(x) = exp(−πyx²) exp(−2πixb). The ordinary Gaussian integral gives ∫G =
+y^(−1/2) exp(−πb²/y). The first moment ∫xG is what a marked real place contributes in the
+mixed Fourier transform.
+
+Since G′(x) = (−2πyx − 2πib)G(x) and G tends to zero at both ends of the real line, the
+integral of G′ is zero. Solving for the moment gives ∫xG = (−ib/y) ∫G. The decay and
+integrability lemmas justify this integration step.
 -/
 
 import Mathlib

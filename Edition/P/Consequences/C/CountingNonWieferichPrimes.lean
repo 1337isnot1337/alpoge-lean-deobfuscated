@@ -1,6 +1,23 @@
 /- Reading edition
-Combines an average estimate for reciprocal prime factors with exact multiplicative orders
-and a bound on repeated prime factors to count non-Wieferich primes.
+P.M33265 · The non-Wieferich count with explicit constants
+
+This is the argument of P.M31451 and P.M55954 for a natural number K, with every constant
+written out. Let N = ⌊log X / log a⌋ and c = 84 + 24⌊log₂ K⌋. The result is
+N ≤ 5(number of non-Wieferich primes up to X + c). The constant c does not depend on a.
+
+Where 84 and 24 come from (source lines 130–193). Let n have prime reciprocal sum at most
+5/6, and suppose no prime divides aⁿ − 1 exactly once with a of order n. The powerful part
+bound at ε = 1/24 gives
+  a^(n − 1) ≤ aⁿ − 1 ≤ a^(5n/6) · K² a⁴ · a^(n/12),
+so a^(n/12 − 5) ≤ K² (lines 155–178). On the other side K² < 2^(2⌊log₂ K⌋ + 2). For n ≥ c the
+exponent n/12 − 5 is at least 2⌊log₂ K⌋ + 2, and a ≥ 2 gives a contradiction. Using
+a^(n − 1) ≤ aⁿ − 1 in place of aⁿ ≤ 2(aⁿ − 1) puts the loss into the exponent of a, and
+the a⁴ is absorbed there too. That is why the threshold is free of a.
+
+Where 5 comes from (lines 195–243). At most 4N/5 of the n ≤ N have prime reciprocal sum above
+5/6 (the set badLocus), and at most c are below c. If G exponents remain, then
+N ≤ 4N/5 + c + G, so N ≤ 5(G + c). The G exponents give distinct non-Wieferich primes up to X
+(lines 107–128, with the criterion of P.M81851).
 -/
 
 module
@@ -205,12 +222,12 @@ theorem non_wieferich_count_reduction : NonWieferichCountReduction := by
   · simp
   set c := 84 + 24 * Nat.log 2 K with hc
   set N := Nat.log a X with hNSpec
-  set good2 := {n ∈ Ioc 0 N | 5 / 6 < primeReciprocalSum n}
+  set badLocus := {n ∈ Ioc 0 N | 5 / 6 < primeReciprocalSum n}
   set small := {n ∈ Ioc 0 N | n < c}
   set good := {n ∈ Ioc 0 N | primeReciprocalSum n ≤ 5 / 6 ∧ c ≤ n}
-  have hBadCard : (#good2 : ℝ) * (5 / 6) ≤ 2 / 3 * N :=
-    calc (#good2 : ℝ) * (5 / 6) = #good2 • (5 / 6 : ℝ) := by rw [nsmul_eq_mul]
-      _ ≤ ∑ n ∈ good2, primeReciprocalSum n :=
+  have hBadCard : (#badLocus : ℝ) * (5 / 6) ≤ 2 / 3 * N :=
+    calc (#badLocus : ℝ) * (5 / 6) = #badLocus • (5 / 6 : ℝ) := by rw [nsmul_eq_mul]
+      _ ≤ ∑ n ∈ badLocus, primeReciprocalSum n :=
           card_nsmul_le_sum _ _ _ fun n hn => (mem_filter.1 hn).2.le
       _ ≤ ∑ n ∈ Ioc 0 N, primeReciprocalSum n :=
           sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun n _ _ =>
@@ -218,18 +235,18 @@ theorem non_wieferich_count_reduction : NonWieferichCountReduction := by
       _ ≤ 2 / 3 * N := sum_prime_reciprocals_le N
   have hSmallCard : #small ≤ c :=
     (card_le_card fun n hn => mem_range.2 (mem_filter.1 hn).2).trans (card_range c).le
-  have hcard : N ≤ #good2 + #small + #good := by
-    have hcover : Ioc 0 N ⊆ good2 ∪ small ∪ good := fun n hn => by
-      simp only [good2, small, good, mem_union, mem_filter, hn, true_and]
+  have hcard : N ≤ #badLocus + #small + #good := by
+    have hcover : Ioc 0 N ⊆ badLocus ∪ small ∪ good := fun n hn => by
+      simp only [badLocus, small, good, mem_union, mem_filter, hn, true_and]
       by_cases h1 : 5 / 6 < primeReciprocalSum n
       · exact Or.inl (Or.inl h1)
       by_cases h2 : n < c
       · exact Or.inl (Or.inr h2)
       · exact Or.inr ⟨not_lt.1 h1, not_lt.1 h2⟩
     calc N = #(Ioc 0 N) := by simp
-      _ ≤ #(good2 ∪ small ∪ good) := card_le_card hcover
-      _ ≤ #good2 + #small + #good :=
-          (card_union_le (good2 ∪ small) good).trans (add_le_add_left (card_union_le good2 small) _)
+      _ ≤ #(badLocus ∪ small ∪ good) := card_le_card hcover
+      _ ≤ #badLocus + #small + #good :=
+          (card_union_le (badLocus ∪ small) good).trans (add_le_add_left (card_union_le badLocus small) _)
   have hGoodSub : (good : Set ℕ) ⊆ {n : ℕ | 1 ≤ n ∧ n ≤ N ∧ ∃ p : ℕ, p.Prime ∧ p ∣ a ^ n - 1 ∧
       ¬p ^ 2 ∣ a ^ n - 1 ∧ orderOf (a : ZMod p) = n} := fun n hn => by
     simp only [good, coe_filter, mem_Ioc] at hn
@@ -241,7 +258,7 @@ theorem non_wieferich_count_reduction : NonWieferichCountReduction := by
     exact_prime_dvd_pow_sub_one ha (Nat.pow_log_le_self a hXZero.ne'))
   rw [Set.ncard_coe_finset] at hprimes
   have key : (N : ℝ) ≤ 5 * (#good + c) := by
-    have h1 : (N : ℝ) ≤ #good2 + #small + #good := by exact_mod_cast hcard
+    have h1 : (N : ℝ) ≤ #badLocus + #small + #good := by exact_mod_cast hcard
     have h2 : (#small : ℝ) ≤ c := by exact_mod_cast hSmallCard
     linarith
   have hNLeGood : N ≤ 5 * (#good + c) := by exact_mod_cast key

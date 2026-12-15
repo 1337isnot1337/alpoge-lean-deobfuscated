@@ -1,6 +1,6 @@
 /- Reading edition
-Combines a Gaussian discretization constant bound and a numerical lower bound on C to
-conclude the full degree estimates for any degree theory over a cone input.
+Assemble the degree estimates once C covers both (3 + 4√(Gaussian fourth moment))π
+and 16 · 90 + 416. The discretization and section estimates account for the two bounds.
 -/
 
 import P.Auxiliary.C.ConeDegreeAndLocalHeightEstimates

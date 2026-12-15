@@ -1,6 +1,6 @@
 /- Reading edition
-Combines the certificate estimate, admissible parameters and certificate existence with a
-further reduction to establish the chain of radical bounds.
+For each j ≥ 2 use the admissible parameters to build a certificate. Dyadic balance and
+uniform prime selection let the contradiction argument rule out a small radical above the cutoff.
 -/
 
 import P.Abc.P.ParameterChoiceExports

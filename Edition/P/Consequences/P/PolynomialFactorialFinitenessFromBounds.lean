@@ -1,7 +1,32 @@
 /- Reading edition
-Combines polynomial growth estimates with an auxiliary power inequality to obtain an
-exponential bound and derive the stated finiteness result for polynomial factorial
-equations.
+P.M62777 · Why does P(x) = n! have only finitely many solutions when deg P ≥ 2?
+
+Here P has integer coefficients, x is an integer and n a natural number. Let d ≥ 2 be the
+degree of P, a its leading coefficient and b the next one. In the code d = e + 2. The three
+hypotheses are the identity of P.M13568, the bound of P.M04098 for perfect powers, and the
+inequality of P.M19354 for every ε > 0, with a constant K for each ε. Only
+the case ε = 1/d of the last one is used.
+
+With c = d^d a^(d − 1) and z = dax + b, a solution of P(x) = n! satisfies c · n! = z^d + R(z),
+where deg R ≤ d − 2. For P = x² − 1 this is 4 · n! = (2x)² − 4. The main step bounds n by a
+number that does not depend on x (source lines 72–95). There are three cases.
+- R(z) = 0. Then c · n! = z^d, and P.M04098 gives n < 2|c| (lines 75–77).
+- R(z) ≠ 0 and z = 0. Then |c| n! = |R(0)|, so n ≤ |R(0)| (lines 78–83).
+- Both are nonzero. Write Z = |z|. If S is the sum of the absolute values of the coefficients
+  of R, then |R(z)| ≤ S Z^(d − 2), as Z ≥ 1 (lines 11–20). P.M19354 gives
+    Z^d ≤ K (Z · |R(z)| · |c| · 4^n)^(1 + 1/d).
+
+Why this bounds Z (lines 35–50). Raise the inequality to the power d. The left side is Z^(d²).
+On the right Z · |R(z)| ≤ S Z^(d − 1) is raised to the power d + 1, which gives Z^(d² − 1).
+One factor Z is left over, so
+  Z ≤ K^d (S |c|)^(d + 1) · 4^(n(d + 1)).
+Both the degree bound d − 2 and the choice ε = 1/d enter here. With a remainder of degree
+d − 1 the right side would contain Z^(d(d + 1)), and nothing would follow.
+
+Back to n (lines 51–56, 69–71 and 84–95). From n! ≤ |c| n! ≤ (1 + S) Z^d we get n! ≤ A · Bⁿ with
+B = 4^(d(d + 1)) and A independent of x and n. Factorials grow faster than that, so n is
+bounded. For each of the finitely many n, the nonconstant polynomial P − n! has finitely many
+integer roots (lines 96–107).
 -/
 
 module
@@ -62,15 +87,15 @@ private lemma bound_of_power_inequalities {e n : ℕ} {K S Z r C T F : ℝ} (hDa
     _ = _ := by ring
 
 theorem polynomial_factorial_finite_of_bounds : PolynomialFactorialFiniteOfBounds := by
-  intro hDepth hDepthAux hbound P hP
-  obtain ⟨R, hDegR, hR⟩ := hDepth P hP
+  intro hDepression hPerfectPower hbound P hP
+  obtain ⟨R, hDegR, hR⟩ := hDepression P hP
   obtain ⟨e, he⟩ : ∃ e, P.natDegree = e + 2 := ⟨P.natDegree - 2, by omega⟩
   rw [he] at hDegR hR
   have ha : P.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr (ne_zero_of_natDegree_gt hP)
   have hc : ((e + 2 : ℕ) : ℤ) ^ (e + 2) * P.leadingCoeff ^ (e + 2 - 1) ≠ 0 :=
     mul_ne_zero (pow_ne_zero _ (by omega)) (pow_ne_zero _ ha)
   generalize ((e + 2 : ℕ) : ℤ) ^ (e + 2) * P.leadingCoeff ^ (e + 2 - 1) = c at hR hc
-  obtain ⟨S, hSDeg, hS⟩ := exists_abs_eval_le_mul_pow (m := e) (R := R) (by omega)
+  obtain ⟨S, hSNonneg, hS⟩ := exists_abs_eval_le_mul_pow (m := e) (R := R) (by omega)
   obtain ⟨K, hK⟩ := hbound (1 / ((e + 2 : ℕ) : ℝ)) (by positivity)
   obtain ⟨N, hN⟩ := eventually_atTop.mp <| Nat.eventually_mul_pow_lt_factorial_sub
     ⌈(1 + (S : ℝ)) * (K ^ (e + 2) * (S * |(c : ℝ)|) ^ (e + 3)) ^ (e + 2)⌉₊
@@ -79,7 +104,7 @@ theorem polynomial_factorial_finite_of_bounds : PolynomialFactorialFiniteOfBound
       n ≤ N + 2 * c.natAbs + (R.eval 0).natAbs := by
     intro z n h
     by_cases hr : R.eval z = 0
-    · have := hDepthAux c z (e + 2) n (by omega) hc (by rw [h, hr, add_zero])
+    · have := hPerfectPower c z (e + 2) n (by omega) hc (by rw [h, hr, add_zero])
       omega
     by_cases hz : z = 0
     · subst hz
@@ -92,7 +117,7 @@ theorem polynomial_factorial_finite_of_bounds : PolynomialFactorialFiniteOfBound
       exact abs_add_le _ _
     have hn := bound_of_power_inequalities (Z := |(z : ℝ)|) (r := |((R.eval z : ℤ) : ℝ)|) (T := 4)
       (C := |(c : ℝ)|) (S := (S : ℝ)) (F := (n ! : ℝ)) (by exact_mod_cast Int.one_le_abs hz)
-      (by exact_mod_cast hSDeg) (abs_nonneg _) (by exact_mod_cast hS z hz)
+      (by exact_mod_cast hSNonneg) (abs_nonneg _) (by exact_mod_cast hS z hz)
       (by exact_mod_cast Int.one_le_abs hc) (by norm_num) (by positivity) (by exact_mod_cast hF)
       (by exact_mod_cast hK z (R.eval z) c (e + 2) n (by omega) hz hr hc h.symm)
     by_contra! hlt

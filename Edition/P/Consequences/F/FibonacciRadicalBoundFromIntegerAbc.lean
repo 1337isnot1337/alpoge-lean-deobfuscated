@@ -1,6 +1,25 @@
 /- Reading edition
-Combines the Fibonacci–Lucas square identity with a radical estimate for 5(2LF)² and the
-integer abc hypothesis to derive the stated Fibonacci bound.
+P.M79643 · How does abc bound F² by a power of F · rad F?
+
+For n ≥ 1 put F = Fₙ and L = Fₙ + 2Fₙ₋₁, the Lucas number. Then L² − 5F² = 4(−1)ⁿ, so
+L², −5F² and −4(−1)ⁿ are nonzero integers with sum zero (source lines 31–44). Line 45
+applies the integer abc inequality with the given pair ε, K.
+
+Common factor. Let g = gcd(L², 5F²). It divides the third term, so g ∣ 4 (lines 46–53).
+Only g = 1 and g = 4 occur. Since L + F = 2Fₙ₊₁, the numbers L and F have the same parity.
+If both are odd, g is an odd divisor of 4, so g = 1. If both are even, 4 divides L² and
+5F², so g = 4. The second case happens exactly when 3 ∣ n. For n = 5 the triple is
+121 + 4 = 125 with g = 1. For n = 12 it is 103684 = 103680 + 4 with g = 4, and dividing
+by 4 gives 25921 = 25920 + 1. The proof uses only g ≤ 4. The factor g stands outside the
+power in the abc inequality, so it changes the constant and not the exponent.
+
+Radical. After division by g the product of the three terms divides 5(2LF)² up to sign.
+Its radical is at most 10 · L · rad F, and L ≤ 3F gives 30 · F · rad F (lines 54–70).
+Nothing is known about the primes of L, so rad L is bounded by L itself. This uses up one
+of the two powers of F on the left. The other one has to come from rad F.
+
+Lines 71–88 compare F² with the largest term and collect the constants:
+F² ≤ 4K (30 F rad F)^(1 + ε).
 -/
 
 module

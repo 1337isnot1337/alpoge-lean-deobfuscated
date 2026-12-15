@@ -14,7 +14,7 @@ set_option maxSynthPendingDepth 3
 
 noncomputable section
 
-namespace Filtration10
+namespace SharpUniformMordellCountProof
 
 theorem definitions_eq :
     @UniformMordellCountSharp.Arithmetic.SmoothCurve.formsOn = @_root_.ArithmeticCore.SmoothCurveData.formsOn2 ∧
@@ -42,6 +42,6 @@ theorem target_matches : UniformMordellCountSharp.Count ↔ (type_of% @_root_.Ar
 
 theorem published_result : UniformMordellCountSharp.Count := target_matches.mpr _root_.ArithmeticCore.SmoothCurveData.importedSharpUniformMordellCount
 
-end Filtration10
+end SharpUniformMordellCountProof
 
 end

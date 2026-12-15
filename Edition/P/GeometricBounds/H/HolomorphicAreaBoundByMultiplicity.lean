@@ -1,6 +1,13 @@
 /- Reading edition
-Uses local injectivity and change of variables to bound the integral of the squared
-derivative norm by nπ when fibres have size at most n in the unit disk image.
+Let f be holomorphic on an open neighborhood of a measurable set S in ℂ. Suppose f sends S
+into the closed unit disk and every finite subset of a fiber in S has at most n elements.
+Then the integral of ‖f′‖² over S is at most nπ.
+
+Where f′ vanishes the integrand is zero. Cover the remaining points by countably many
+neighborhoods of injectivity and make the pieces disjoint. The real Jacobian is ‖f′‖², so
+each piece contributes its image area. A point in several images has a distinct preimage in
+each piece. The sum of image indicators is therefore at most n on the disk and zero outside
+it.
 -/
 
 import Mathlib

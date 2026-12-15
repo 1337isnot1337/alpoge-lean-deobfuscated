@@ -9,7 +9,7 @@ import Statements.BombieriLangHeights
 import P.Arithmetic.L.LogarithmicBoundsFromUniformPoints
 import P.Arithmetic.D.DoubleExponentialInputInstances
 
-namespace HeightComparisons
+namespace BombieriLangHeightFromEquationsProof
 
 theorem definitions_eq :
     @BombieriLangHeights.Arithmetic.VojtaInequality.EffectiveForm.Bounded = @_root_.ArithmeticCore.V.Vojta.Bounded2 ∧
@@ -112,4 +112,4 @@ theorem iff : BombieriLangHeights.FromEquations ↔
 theorem published_result : BombieriLangHeights.FromEquations :=
   iff.2 ⟨ArithmeticCore.ProjectiveHeights2.importedProjectiveLevelBound, ArithmeticCore.ProjectiveHeights2.importedLogarithmicGeneralBound, ArithmeticCore.ProjectiveHeights2.importedLogarithmicSpecialBound, ArithmeticCore.ProjectiveHeights2.importedLogarithmicHyperbolicBound, ArithmeticCore.DoubleExpInput.importedLogarithmicGeneralBound, ArithmeticCore.DoubleExpInput.importedLogarithmicSpecialBound, ArithmeticCore.DoubleExpInput.importedLogarithmicHyperbolicBound⟩
 
-end HeightComparisons
+end BombieriLangHeightFromEquationsProof

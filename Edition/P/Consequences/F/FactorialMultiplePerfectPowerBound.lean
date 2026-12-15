@@ -1,6 +1,19 @@
 /- Reading edition
-Shows that c·n! = zᵈ with c nonzero and d ≥ 2 forces n < 2|c| by exploiting a prime
-occurring only once in n!.
+P.M04098 · When can c · n! be a perfect power?
+
+If c is a nonzero integer and c · n! = z^d with d ≥ 2, then n < 2|c|. For example
+6 · 3! = 6², and 3 < 12.
+
+Suppose n ≥ 2|c|. Bertrand's postulate applied to ⌊n/2⌋ gives a prime p with
+⌊n/2⌋ < p ≤ 2⌊n/2⌋ (source lines 23–26). So p ≤ n, n < 2p and p > |c|.
+
+On one side p divides n!, hence z^d and z, so p² divides z^d = c · n!. Since p > |c| ≥ 1, the
+prime p does not divide c, and p² divides n! (lines 27–36). On the other side n < 2p leaves
+p itself as the only multiple of p up to n, so p divides n! exactly once (lines 10–19). For
+n = 10 the prime is p = 7.
+
+The assumption d ≥ 2 is used to get p² from p ∣ z. P.M62777 needs this result when the
+remainder R(z) is 0, because the abc inequality requires three nonzero terms.
 -/
 
 module

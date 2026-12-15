@@ -1,6 +1,26 @@
 /- Reading edition
-Derives a lower bound for gaps between cubes and squares from a weighted power gap
-hypothesis available for every positive ε, by choosing ε small relative to δ.
+P.M13916 · Where does the exponent 1/2 in the gap between x³ and y² come from?
+
+Assume the weighted gap of P.M21766 for every ε > 0, with some constant K for each ε. The
+result is |x³ − y²| ≥ c |x|^(1/2 − δ) whenever x³ ≠ y², with c > 0 depending only on δ. The
+proof takes A = B = 1, m = 3 and n = 2. Let t = |x³ − y²|.
+
+The exponent there is e = 1 − (1 + ε)(1/3 + 1/2) = 1/6 − 5ε/6. If e ≥ 0, then |x|³ ≤ M gives
+|x|^(3e) ≤ M^e ≤ K t^(1 + ε) (source lines 50–57). Here 3e = 1/2 − 5ε/2. For small ε this is
+close to 1/2, which is where the exponent in the result comes from.
+
+Choice of ε (lines 13–16 and 58–59). The bound is compared with the (1 + ε)-th power of the
+claim, so we need (1/2 − δ)(1 + ε) ≤ 1/2 − 5ε/2. This is the same as 3ε ≤ δ + δε, and
+ε ≤ δ/3 is enough. The second condition ε ≤ 1/5 says exactly that e ≥ 0. For δ = 1/10 the
+choice is ε = 1/30, and the two exponents are 31/75 and 5/12.
+
+Choice of c (lines 17–21 and 61–72). Take c = 1/max(K, 1). Then c ≤ 1 gives c^(1 + ε) ≤ c, and
+cK ≤ 1. So (c |x|^(1/2 − δ))^(1 + ε) ≤ c |x|^(3e) ≤ cK t^(1 + ε) ≤ t^(1 + ε), and the root can
+be taken.
+
+The weighted gap requires x and y to be nonzero, so the two other cases are direct. For x = 0
+the left side is at most 1 and t ≥ 1 (lines 27–31). For y = 0 we have t = |x|³ with |x| ≥ 1,
+and 1/2 − δ ≤ 3 (lines 35–42).
 -/
 
 module

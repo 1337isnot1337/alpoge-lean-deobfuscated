@@ -2218,9 +2218,9 @@ The `abc-power-filtrations` replay compares all ten theorem types in archive P.M
 
 ## Minimal Weierstrass equations over the rationals
 
-The [project 10 comparison](data/szpiro-rationals.tsv) covers ten complete
-modules and excerpts from the supporting files. It compares 106 declaration
-types and 48 definition values. The remaining row checks the Kodaira type
+The [project 10 comparison](data/szpiro-rationals.tsv) covers eleven complete
+modules and excerpts from the supporting files. It compares 109 declaration
+types and 50 definition values. The remaining row checks the Kodaira type
 and the order and signatures of all eight constructors.
 
 [The published rational abc proof](SzpiroRationals/README.md#use-the-published-abc-proof)
@@ -2243,6 +2243,7 @@ discriminant. The divisor count estimate itself is unconditional.
 | project-10/P.M45237 | [Integrating the reciprocal norm of a cubic](SzpiroRationals/CubicIntegrability.lean#L128-L174). For $Δ\ne0$ the cubic has three distinct roots. On a bounded disk, partial fractions reduce the singularities to translates of $1/\vert z\vert $, which is locally integrable in two real dimensions. Outside the disk, decay of order $\vert z\vert ^{-3}$ gives an integrable tail. |
 | project-10/P.M21472 | [A lower bound from a disk around the shifted origin](SzpiroRationals/CurveAreaLowerBound.lean#L78-L124). Put $R=\max(\vert c_4\vert ^3,\vert c_6\vert ^2)^{1/6}$. On the disk of radius $R$ about $-b_2/12$, the cubic has norm at most $5R^3$ and vanishes only on a null set. Integrating the reciprocal norm gives a curve area of at least $2\pi/(5R)\ge 1/R$. |
 | project-10/P.M16585 | [Turning the area bound into a height estimate](SzpiroRationals/FaltingsHeightIntBound.lean#L66-L104). For a nonsingular integral model, multiplying the log of the area by $-1/2$ reverses the inequality. The resulting height is at most $\frac{1}{12}\log\max(\vert c_4\vert ^3,c_6^2)$. The explicit bound then uses the invariant estimate for a globally minimal model with $0<\varepsilon<1/5$. |
+| project-10/P.M75345 | [Three simultaneous conductor bounds](SzpiroRationals/ThreeConductorBounds.lean#L46-L81). Given the weighted radical comparison, the Tamagawa divisor bound and integer abc at the chosen parameters, the same conductor controls the invariants, the integral height and the Tamagawa product of each nonsingular globally minimal integral model. The five auxiliary lemmas are checked alongside the final theorem. |
 
 ## Operator rank on the valued space
 
