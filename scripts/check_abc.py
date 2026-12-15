@@ -459,6 +459,53 @@ def local_arithmetic_comparisons(directory):
     ])
 
 
+def saturation_comparisons(directory):
+    """Compare the original P.M19226 headers, without replaying theorem bodies."""
+    module = "P.M19226"
+    prefix = "RationalAbcReading.Elimination."
+    def header(start, end, name, proof):
+        text = original(directory, module, (start, end)).strip()
+        begin = "theorem " + name + " "
+        if not text.startswith(begin) or " := " not in text:
+            raise ValueError("Unexpected P.M19226 header: " + name)
+        return "example " + text[len(begin):].split(" := ", 1)[0] + " := " + prefix + proof
+
+    # A separately declared structure would give a different type. Verify
+    # the field declarations are textually identical after the sole rename.
+    record = original(directory, module, (101, 104)).strip().replace(
+        "structure w279396", "structure PolynomialDerivationPreservesDegree")
+    reading = (ROOT / "RationalAbc/Elimination/SaturatedIterateDeterminant.lean").read_text(encoding="utf-8")
+    if record not in reading:
+        raise ValueError("P.M19226 operator record differs from the reading")
+    return "\n".join([
+        "namespace OriginalSaturatedIterates",
+        "open Polynomial",
+        original(directory, module, (9, 24)),
+        "example : @v609327 = @" + prefix + "saturation := rfl",
+        header(26, 26, "w654590", "le_saturation W"),
+        header(28, 28, "w020735", "mem_saturation_of_smul ha h"),
+        header(32, 33, "w149235", "exists_dependent_iterate v h"),
+        header(53, 55, "w040407", "iterate_mem_saturation T hT hm k"),
+        header(83, 84, "w569194", "card_le_of_mem_saturation hw h"),
+        "end saturation",
+        original(directory, module, (98, 99)),
+        "abbrev w279396 (T : A[X] →+ A[X]) : Prop := " + prefix + "PolynomialDerivationPreservesDegree T",
+        original(directory, module, (106, 106)),
+        header(108, 108, "w279396.smul", "PolynomialDerivationPreservesDegree.smul h a"),
+        header(112, 112, "w279396.v747483", "PolynomialDerivationPreservesDegree.natDegree_X_pow_le h k"),
+        header(126, 126, "w279396.v951357", "PolynomialDerivationPreservesDegree.natDegree_le h f"),
+        header(136, 136, "w279396.w872175", "PolynomialDerivationPreservesDegree.iterate_natDegree_le h f i"),
+        header(141, 143, "w958239", "sum_smul_eq_coeff_matrix w573381 g"),
+        header(150, 151, "w261480", "det_mem_iterate_span w573381"),
+        original(directory, module, (163, 163)),
+        header(165, 166, "w516070", "linearIndependent_derivative_iterates hf hp"),
+        header(189, 190, "w279396.v548843", "PolynomialDerivationPreservesDegree.linearIndependent_iterates h hT hf hp"),
+        header(199, 201, "w279396.v121621", "PolynomialDerivationPreservesDegree.det_ne_zero h hT hf hp"),
+        "end polynomial",
+        "end OriginalSaturatedIterates",
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
@@ -472,7 +519,8 @@ def comparisons(directory):
                       coordinate_definitions(directory), frame, certificate_definitions(directory), support,
                       abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC,
                       elimination_comparisons(directory), uniform_comparisons(directory),
-                      local_estimate_comparisons(directory), local_arithmetic_comparisons(directory)])
+                      local_estimate_comparisons(directory), local_arithmetic_comparisons(directory),
+                      saturation_comparisons(directory)])
 
 
 # The imports and module headers are replaced by the reading edition's
