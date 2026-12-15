@@ -1,6 +1,25 @@
 /- Reading edition
-Double counts arithmetic shifts hitting a finite interval subset to bound its size in
-terms of starting points with more than j hits.
+P.M90788 · Counting a set through its hits along arithmetic progressions
+
+Let S be a finite set of integers in the interval a < s ≤ a + H, and let J, j and l ≥ 1 be
+natural numbers. For each integer m count the hits
+
+  c(m) = number of i with 0 ≤ i < J and m + i l ∈ S.
+
+Let E be the number of m with a − J l < m ≤ a + H and c(m) > j. Then
+
+  J |S| ≤ j (H + J l) + J E.
+
+For each i < J, every s in S is hit from exactly one starting point, m = s − i l, and this m
+lies in the interval a − J l < m ≤ a + H (lines 10–24). Summing over i shows that the c(m) with
+m in this interval add up to at least J |S| (lines 30–36). The interval contains H + J l
+integers (lines 37–40). Starting points with c(m) ≤ j contribute at most j each, and the other
+E starting points contribute at most J each (lines 41–54).
+
+For J ≥ 1, dividing by J shows how the bound is used. The first term becomes (j/J) H + j l,
+which is small compared with H when J is much larger than j and H is large. P.M50122 takes for
+S the integers m with f(m) divisible by the square of a large prime. There P.M82597 shows that
+c(m) > j happens only when some f(m + i l) is zero.
 -/
 
 module

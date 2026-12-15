@@ -1,6 +1,31 @@
 /- Reading edition
-Combines Bézout and prime power root bounds with a reciprocal square sum estimate to bound
-the Euler product truncation error by the degree divided by the cutoff.
+P.M45160 · Cutting off the product for the density of power-free values
+
+For an integer polynomial f and a natural number k, let r(q) be the number of residues
+0 ≤ m < q with q ∣ f(m), and for a cutoff z let
+
+  P_z = product over the primes p ≤ z of (1 − r(p^k) / p^k).
+
+The factors lie between 0 and 1, so P_z does not increase with z. The density c is defined as
+the infimum of all P_z. Let k ≥ 2, let f be separable over ℚ of degree d, and let all
+coefficients be at most H in absolute value. If z ≥ B(d, H) + d, with B(d, H) as in P.M50122,
+then
+
+  0 ≤ P_z − c ≤ d / z.
+
+Write u f + v f' = D with 0 < |D| ≤ B(d, H). A prime p > z does not divide D, so P.M34258 gives
+r(p^k) ≤ d, and r(p^k) / p^k ≤ d / p² because k ≥ 2 (lines 38–47 and 145–153).
+
+For w ≥ z the product P_w is P_z times the factors for z < p ≤ w (lines 129–140). Those factors
+multiply to at least 1 minus the sum of the r(p^k) / p^k (lines 49–61), and the sum of 1/i² over
+z < i ≤ w is at most 1/z by telescoping (lines 83–104). Therefore
+
+  P_w ≥ P_z (1 − d/z) ≥ P_z − d/z,
+
+where the last step uses P_z ≤ 1 (lines 154–178). This holds for every w, and hence for the
+infimum.
+
+P.M15945 applies this with a cutoff z ≥ 18 (d + 1)(b + 1).
 -/
 
 module

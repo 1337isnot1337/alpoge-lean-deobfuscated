@@ -1,6 +1,38 @@
 /- Reading edition
-Combines radical inequalities with size and separability estimates for shifted products to
-bound how often large prime squares divide nonzero shifted polynomial values.
+P.M82597 · Few of the values f(m + i l) are divisible by the square of a large prime
+
+Let f and l = 2H + 3 be as in P.M37807, let d = deg f, and let P ≥ 1. Suppose that none of the
+values f(m), f(m + l), …, f(m + (J − 1) l) is zero. If exactly j of them are divisible by p² for
+some prime p > P, where p may depend on the value, then
+
+  P^j ≤ C (|m| + 1)².
+
+The constant C depends on d, H, J and the function K below, but not on m or P. The exponent 2
+does not depend on J. This is what makes the bound useful for large J.
+
+The hypothesis is a lower bound for radicals:
+
+  |m|^(deg g − 1 − 1/(n + 1)) ≤ K(deg g, T, n) · rad(g(m))
+
+for every integer polynomial g that is separable over ℚ and has all coefficients at most T in
+absolute value, for every natural number n, and for all integers m ≠ 0 with g(m) ≠ 0. It is used
+once (line 184), with n = 0, for the product g of the J translates. The degree of g is D = J d.
+
+Upper bound for the radical. If p² ∣ N and N ≠ 0, then p · rad(N) ∣ N (lines 15–28). Hence
+N / rad(N) is greater than P for j of the factors of g(m) and at least 1 for the others. Since
+the radical of a product is at most the product of the radicals, P^j · rad(g(m)) ≤ |g(m)|
+(lines 51–91).
+
+Size of g(m). If T bounds the sum of the absolute values of the coefficients of g, then
+|g(m)| ≤ T (|m| + 1)^D (lines 93–104 and 164). The explicit T comes from P.M96415.
+
+For m ≠ 0 the two bounds combine (lines 178–216) to
+
+  P^j rad(g(m)) ≤ T 2^D |m|^D = T 2^D |m|² · |m|^(D − 2) ≤ T 2^D |m|² · K(D, T, 0) rad(g(m)).
+
+The exponent D − 2 is D − 1 − 1/(n + 1) with n = 0, so the degree cancels and |m|² remains. For
+m = 0 the radical bound says nothing, but |g(0)| ≤ T already gives P^j ≤ T (lines 167–177). This
+accounts for the summand T in C = T 2^D K(D, T, 0) + T.
 -/
 
 module
@@ -130,21 +162,21 @@ theorem shift_square_bound_of_product_bounds : ShiftedSquareBoundFromProductBoun
   set l := translationStep H with hlEq2
   set g : ℤ[X] := translatedPolynomialProduct f J l with hgDef2
   have hg : (g.map (Int.castRingHom ℚ)).Separable := separable_map_rat f H J hf hH
-  obtain ⟨hCellBound, hsum⟩ := hbounds f H J l hfNe hH
-  set cellCount : ℕ := translatedProductHeight f.natDegree H J l with hParamEq8
+  obtain ⟨hDegreeEq, hsum⟩ := hbounds f H J l hfNe hH
+  set coeffSumBound : ℕ := translatedProductHeight f.natDegree H J l with hParamEq8
   set D := g.natDegree with hDDef2
   set S := ∑ i ∈ range (D + 1), |(g.coeff i : ℝ)| with hSDef
-  have hSLe : S ≤ cellCount := by
-    have e : g.natDegree = J * f.natDegree := hCellBound
-    change ∑ i ∈ range (g.natDegree + 1), |(g.coeff i : ℝ)| ≤ cellCount
+  have hSLe : S ≤ coeffSumBound := by
+    have e : g.natDegree = J * f.natDegree := hDegreeEq
+    change ∑ i ∈ range (g.natDegree + 1), |(g.coeff i : ℝ)| ≤ coeffSumBound
     rw [e]
     exact hsum
-  have hcoeff : ∀ i, |g.coeff i| ≤ (cellCount : ℤ) := abs_coeff_le_of_coeff_sum_le g cellCount hSLe
-  set c : ℕ := K (J * f.natDegree) cellCount 0 with hcDef
+  have hcoeff : ∀ i, |g.coeff i| ≤ (coeffSumBound : ℤ) := abs_coeff_le_of_coeff_sum_le g coeffSumBound hSLe
+  set c : ℕ := K (J * f.natDegree) coeffSumBound 0 with hcDef
   have hconst :
-      (translatedProductRadicalConstant K f.natDegree H J : ℝ) = cellCount * 2 ^ (J * f.natDegree) * c + cellCount := by
+      (translatedProductRadicalConstant K f.natDegree H J : ℝ) = coeffSumBound * 2 ^ (J * f.natDegree) * c + coeffSumBound := by
     simp only [translatedProductRadicalConstant, hcDef, hParamEq8, hlEq2]; push_cast; ring
-  rw [hconst, ← hCellBound]
+  rw [hconst, ← hDegreeEq]
   set N : ℕ → ℕ := fun i => (f.eval (m + ((i * l : ℕ) : ℤ))).natAbs with hNDef5
   have hN : ∀ i < J, N i ≠ 0 := fun i hi => Int.natAbs_ne_zero.2 (hnz i hi)
   have hgm : g.eval m = ∏ i ∈ range J, f.eval (m + ((i * l : ℕ) : ℤ)) := by
@@ -167,17 +199,17 @@ theorem shift_square_bound_of_product_bounds : ShiftedSquareBoundFromProductBoun
   have hR1 : 1 ≤ R := Nat.one_le_cast.2 (naturalRadical_pos _)
   have hPowNonneg : 0 ≤ P ^ j := pow_nonneg (by linarith) _
   have hEvalBound : |((g.eval m : ℤ) : ℝ)| ≤ S * (|(m : ℝ)| + 1) ^ D := abs_eval_le_sum_abs_coeff_mul_pow6 g m
-  have hS0 : (0 : ℝ) ≤ cellCount := Nat.cast_nonneg _
+  have hS0 : (0 : ℝ) ≤ coeffSumBound := Nat.cast_nonneg _
   have hc0 : (0 : ℝ) ≤ c := Nat.cast_nonneg _
   by_cases hm : m = 0
   · subst hm
-    have h0 : P ^ j ≤ cellCount :=
+    have h0 : P ^ j ≤ coeffSumBound :=
       calc P ^ j ≤ P ^ j * R := le_mul_of_one_le_right hPowNonneg hR1
         _ ≤ |((g.eval 0 : ℤ) : ℝ)| := hProdBound
         _ ≤ S * (|((0 : ℤ) : ℝ)| + 1) ^ D := hEvalBound
         _ = S := by simp
-        _ ≤ cellCount := hSLe
-    have h1 : (0 : ℝ) ≤ cellCount * 2 ^ D * c := by positivity
+        _ ≤ coeffSumBound := hSLe
+    have h1 : (0 : ℝ) ≤ coeffSumBound * 2 ^ D * c := by positivity
     simp only [Int.cast_zero, abs_zero, zero_add, one_pow, mul_one]
     linarith
   · set t := |(m : ℝ)| with htDef
@@ -186,10 +218,10 @@ theorem shift_square_bound_of_product_bounds : ShiftedSquareBoundFromProductBoun
     have hgne : g.eval m ≠ 0 := by
       rw [hgm]; exact prod_ne_zero_iff.2 fun i hi => hnz i (mem_range.1 hi)
     have hc' : t ^ ((D : ℝ) - 1 - 1 / ((0 : ℕ) + 1 : ℝ)) ≤ (c : ℝ) * R := by
-      have := hKSpec g hg cellCount 0 hcoeff m hm hgne
-      have e : g.natDegree = J * f.natDegree := hCellBound
+      have := hKSpec g hg coeffSumBound 0 hcoeff m hm hgne
+      have e : g.natDegree = J * f.natDegree := hDegreeEq
       rw [e] at this
-      rw [hCellBound]
+      rw [hDegreeEq]
       exact this
     set u := t ^ ((D : ℝ) - 1 - 1) with huDef
     have hu' : t ^ ((D : ℝ) - 1 - 1 / ((0 : ℕ) + 1 : ℝ)) = u := by
@@ -201,21 +233,21 @@ theorem shift_square_bound_of_product_bounds : ShiftedSquareBoundFromProductBoun
       congr 1; ring
     have h2t : (t + 1) ^ D ≤ 2 ^ D * t ^ D := by
       rw [← mul_pow]; exact pow_le_pow_left₀ (by linarith) (by linarith) D
-    have hA : 0 ≤ (cellCount : ℝ) * 2 ^ D * t ^ 2 := by positivity
-    have main : P ^ j * R ≤ cellCount * 2 ^ D * c * t ^ 2 * R :=
+    have hA : 0 ≤ (coeffSumBound : ℝ) * 2 ^ D * t ^ 2 := by positivity
+    have main : P ^ j * R ≤ coeffSumBound * 2 ^ D * c * t ^ 2 * R :=
       calc P ^ j * R ≤ |((g.eval m : ℤ) : ℝ)| := hProdBound
         _ ≤ S * (t + 1) ^ D := hEvalBound
-        _ ≤ cellCount * (t + 1) ^ D := mul_le_mul_of_nonneg_right hSLe (by positivity)
-        _ ≤ cellCount * (2 ^ D * t ^ D) := mul_le_mul_of_nonneg_left h2t hS0
-        _ = cellCount * 2 ^ D * t ^ 2 * u := by rw [htPowEq]; ring
-        _ ≤ cellCount * 2 ^ D * t ^ 2 * (c * R) := mul_le_mul_of_nonneg_left hc' hA
-        _ = cellCount * 2 ^ D * c * t ^ 2 * R := by ring
-    have hPowLe : P ^ j ≤ cellCount * 2 ^ D * c * t ^ 2 :=
+        _ ≤ coeffSumBound * (t + 1) ^ D := mul_le_mul_of_nonneg_right hSLe (by positivity)
+        _ ≤ coeffSumBound * (2 ^ D * t ^ D) := mul_le_mul_of_nonneg_left h2t hS0
+        _ = coeffSumBound * 2 ^ D * t ^ 2 * u := by rw [htPowEq]; ring
+        _ ≤ coeffSumBound * 2 ^ D * t ^ 2 * (c * R) := mul_le_mul_of_nonneg_left hc' hA
+        _ = coeffSumBound * 2 ^ D * c * t ^ 2 * R := by ring
+    have hPowLe : P ^ j ≤ coeffSumBound * 2 ^ D * c * t ^ 2 :=
       le_of_mul_le_mul_right main (by linarith)
     have htSq : t ^ 2 ≤ (t + 1) ^ 2 := pow_le_pow_left₀ (by linarith) (by linarith) 2
-    have hB : (0 : ℝ) ≤ cellCount * 2 ^ D * c := by positivity
-    calc P ^ j ≤ cellCount * 2 ^ D * c * t ^ 2 := hPowLe
-      _ ≤ cellCount * 2 ^ D * c * (t + 1) ^ 2 := mul_le_mul_of_nonneg_left htSq hB
-      _ ≤ (cellCount * 2 ^ D * c + cellCount) * (t + 1) ^ 2 := by nlinarith
+    have hB : (0 : ℝ) ≤ coeffSumBound * 2 ^ D * c := by positivity
+    calc P ^ j ≤ coeffSumBound * 2 ^ D * c * t ^ 2 := hPowLe
+      _ ≤ coeffSumBound * 2 ^ D * c * (t + 1) ^ 2 := mul_le_mul_of_nonneg_left htSq hB
+      _ ≤ (coeffSumBound * 2 ^ D * c + coeffSumBound) * (t + 1) ^ 2 := by nlinarith
 
 end ArithmeticResults.PolynomialSieveBounds

@@ -1,7 +1,32 @@
 /- Reading edition
-Combines discriminant, depth, and sieve bounds to prove the top-level squarefree counting
-statement. Elementary inequalities show the window length dominates the prime-power
-product sizes once N is large.
+P.M15945 · Counting power-free values of f in a short interval
+
+Let k ≥ 2. An integer is power-free of order k if it is nonzero and no p^k with p prime divides
+it. Let f be an integer polynomial that is separable over ℚ, of degree d, with all coefficients
+at most H in absolute value, and assume the radical bound of P.M82597. Let c be the density
+from P.M45160. Let N₀ be the explicit threshold, which depends on d, H, k, a, b and the
+function K of the radical bound. If N ≥ N₀ and L ≤ N ≤ L^(a + 1), then
+
+  | #{N < m ≤ N + L : f(m) is power-free of order k} − c L | ≤ L / (b + 1).
+
+So the interval may be as short as about N^(1/(a + 1)).
+
+The proof fixes the cutoff z = B(d, H) + 18 (d + 1)(b + 1) of P.M50122 and compares the count
+with the number A of m for which no p^k with p ≤ z divides f(m). There are three errors.
+
+  1. A differs from L P_z by at most 4^(kz) (P.M07883). The last summand of N₀ is
+     (3(b + 1) 4^(kz))^(a + 1), and N ≤ L^(a + 1), so 4^(kz) ≤ L / (3(b + 1))
+     (lines 22–27 and 78–81).
+  2. 0 ≤ (P_z − c) L ≤ d L / z ≤ L / (18(b + 1)) by P.M45160 (lines 84–89).
+  3. A counts every power-free value (lines 43–49). If it counts any other m, then p² ∣ f(m) for
+     some prime p > z. For f(m) ≠ 0 this is because k ≥ 2, and for f(m) = 0 every prime will do
+     (lines 50–75). By P.M50122 there are at most L / (3(b + 1)) such m.
+
+Errors 1 and 3 can lower the count by at most 2L / (3(b + 1)). Errors 1 and 2 can raise it by at
+most L / (3(b + 1)) + L / (18(b + 1)). Both are below L / (b + 1) (lines 90–99).
+
+P.M40526 combines this with the proofs of the hypotheses (lines 50–55). For f = X, k = 2 the
+density is 6/π² (P.M01540), which gives squarefree numbers in short intervals.
 -/
 
 module
@@ -34,12 +59,12 @@ private lemma depth_power_le_length (K : ℕ → ℕ → ℕ → ℕ) {d H k a b
 
 open scoped Classical in
 theorem top_level_count_assembly : PowerFreeCountFromSieveEstimates := by
-  intro hTailContraction hCountBound hSBound K hK f hf H hH k hk a b N L hN hNLe hLocalData
+  intro hEulerTail hCountBound hSBound K hK f hf H hH k hk a b N L hN hNLe hLLeN
   have hDegBound := discBound_add_deg_le_depth f.natDegree H b
   have hE2 := eighteen_bound_le_depth f.natDegree H b
   have hper := depth_power_le_length K hN hNLe
-  obtain ⟨hDiffNonneg4, hDiffLe2⟩ := hTailContraction f hf H hH k hk (univariatePrimeCutoff f.natDegree H b) hDegBound
-  have hSApplied := hSBound K hK f hf H hH a b N L (le_trans (Nat.le_add_right _ _) hN) hNLe hLocalData
+  obtain ⟨hDiffNonneg4, hDiffLe2⟩ := hEulerTail f hf H hH k hk (univariatePrimeCutoff f.natDegree H b) hDegBound
+  have hSApplied := hSBound K hK f hf H hH a b N L (le_trans (Nat.le_add_right _ _) hN) hNLe hLLeN
   have hE := abs_le.1 (hCountBound f k (univariatePrimeCutoff f.natDegree H b) N L)
   set z := univariatePrimeCutoff f.natDegree H b with hz
   set d := f.natDegree with hd

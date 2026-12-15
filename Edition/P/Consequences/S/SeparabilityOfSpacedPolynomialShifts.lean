@@ -1,6 +1,26 @@
 /- Reading edition
-Bounds complex root norms by the coefficient height plus one and proves that sufficiently
-separated translates are pairwise coprime, making their product separable.
+P.M37807 · Translates by multiples of 2H + 3 have a separable product
+
+Let f be an integer polynomial that is separable over ℚ, with all coefficients at most H in
+absolute value, and let l = 2H + 3. For every J the product
+
+  f(X) f(X + l) f(X + 2l) ⋯ f(X + (J − 1) l)
+
+is separable over ℚ. The spacing l depends on H only, not on J or on the degree.
+
+Every complex root w of f has |w| < H + 1 (lines 34–63). This is Cauchy's bound. The leading
+coefficient is a nonzero integer, so dividing by it does not increase the other coefficients.
+
+If two translates f(X + i l) and f(X + i' l) with i ≠ i' had a common complex root t, then
+t + i l and t + i' l would be roots of f. Their distance is at least l = 2H + 3, but two numbers
+of absolute value less than H + 1 have distance less than 2H + 2 (lines 19–32 and 76–93). So the
+translates are pairwise coprime. Each of them is separable (lines 12–17), and hence the product
+is separable (line 83).
+
+A smaller spacing can fail. For f = X² − 1 and l = 2, both f(X) and f(X + 2) vanish at −1. Here
+H = 1, and the proof uses l = 5.
+
+P.M82597 applies a radical bound to this product, and that bound requires separability.
 -/
 
 module

@@ -1,6 +1,21 @@
 /- Reading edition
-Uses a Bézout identity to exclude derivative zeros modulo p and prove that the number of
-roots modulo pᵏ is at most the polynomial degree.
+P.M34258 · At most deg f roots modulo p^k when p does not divide D
+
+Let f, u, v be integer polynomials with u f + v f' = D for an integer D. If the prime p does not
+divide D and k ≥ 1, then at most deg f of the residues 0 ≤ m < p^k satisfy p^k ∣ f(m).
+
+The proof maps these residues into the roots of f modulo p.
+  Lines 10–18: if p ∣ f(m), then p ∤ f'(m), because otherwise p would divide D.
+  Lines 20–29: f(m + h) − f(m) = h (f'(m) + c h) for some integer c. If p ∣ h, the second factor
+    is prime to p, so p^k ∣ f(m + h) − f(m) forces p^k ∣ h.
+  Lines 56–77: two roots modulo p^k that agree modulo p therefore agree modulo p^k.
+  Lines 35–42 and 78–80: f is nonzero modulo p, again because p ∤ D, so it has at most deg f
+    roots there.
+
+The condition p ∤ D is needed. For f = X² − 25 one has 2f − X f' = −50, and modulo 5² the
+polynomial has the five roots 0, 5, 10, 15 and 20.
+
+P.M18087 uses the case k = 2, and P.M45160 uses the bound for every k ≥ 2.
 -/
 
 module

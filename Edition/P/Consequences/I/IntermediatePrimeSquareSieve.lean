@@ -1,6 +1,21 @@
 /- Reading edition
-Combines prime power root counts with interval residue class estimates to bound
-contributions from primes above z satisfying pz ≤ H and avoiding the Bézout constant.
+P.M18087 · Squares of medium primes dividing f(m)
+
+Let u f + v f' = D as in P.M34258, and let z ≥ 1. In the interval a < m ≤ a + H, at most
+3 (deg f) H / z integers m have p² ∣ f(m) for some prime p with
+
+  p > z,   p z ≤ H,   p ∤ D.
+
+For a single modulus q, the m with q ∣ f(m) lie in as many residue classes as f has roots modulo
+q, and each class meets the interval at most H/q + 1 times (lines 12–32 and 40–71). With q = p²
+and p ∤ D there are at most deg f classes by P.M34258, so the prime p contributes at most
+deg f · (H/p² + 1) (lines 109–120).
+
+The two terms are then summed over the primes separately.
+  H/p²: the sum of 1/p² over p > z is at most 2/z (lines 121–131).
+  1: the condition p z ≤ H allows at most H/z primes (lines 73–83 and 132–133).
+Together they give 2H/z + H/z, which is the constant 3 (lines 136–142). The condition p z ≤ H is
+what keeps the second sum small. P.M50122 treats the primes with p z > H in another way.
 -/
 
 module
