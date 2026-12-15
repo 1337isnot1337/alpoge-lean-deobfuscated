@@ -70,6 +70,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/RothExceptions` | [Which integer pairs can approximate an algebraic number exceptionally well?](Notes/RothExceptions/README.md) |
 | `Notes/ClassTorsion` | [Which class group bound works for every field of a given degree?](Notes/ClassTorsion/README.md) |
 | `Notes/CountingFields` | [How does restricting permutation indices improve the field count?](Notes/CountingFields/README.md) |
+| `Notes/SampledColors` | [How many interpolation nodes suffice to copy a color?](Notes/SampledColors/README.md) |
 | `Notes/CurveNorthcott` | [Why does a height bound give finitely many points on a plane curve?](Notes/CurveNorthcott/README.md) |
 | `Notes/SkolemSigns` | [Can a recurrence have only finitely many negative terms?](Notes/SkolemSigns/README.md) |
 | `Notes/HyperplaneCover` | [Why can a finite set of hyperplanes work for every exponent loss?](Notes/HyperplaneCover/README.md) |
