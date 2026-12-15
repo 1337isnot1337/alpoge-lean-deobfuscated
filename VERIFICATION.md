@@ -1290,6 +1290,98 @@ See the [declaration ledger](data/abc-grid-rounding.tsv). The replay retains the
 | Q.M62093 | [Recovering a polynomial in first digits](RationalAbc/RecursiveGrid.lean#L134). A noninitial digit costs at least p, so a weighted degree strictly below p permits only first digits. Their unit weights give the same upper bound on ordinary total degree. |
 | P.M19792 | [A uniform existential cutoff for interpolation](RationalAbc/RecursiveGrid/Rounding.lean#L26). Scaling by pⁿ/p gives the ordinary natural floor for the upper test and its successor for the strict lower test. The cutoff depends only on d, n and M and precedes the choices of prime, field, thresholds and polynomial. |
 
+## Geodesics, rays and cone operations
+
+The [definition ledger](data/abc-cone-definitions.tsv) reuses thirteen declarations from the lift library and adds four [missing declarations](RationalAbc/Lifts/ConeDefinitions.lean). The [replay](scripts/check_cone_definitions.py) elaborates the two archived modules over the geodesic existence proof in a separate namespace. It compares all 17 types, twelve definition bodies and the three constructors. The pre-existing midpoint class and geodesic existence proof are prerequisites here.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M08252 | [Geodesic averages and rays](RationalAbc/Lifts/ConeDefinitions.lean#L40) — The CAT(0) inequality determines the geodesic interpolation used in convexity, concavity and recursive averages. The archive’s squared-distance limit has no speed parameter. On a ray of speed c it equals −c times the distance-normalized Busemann function. |
+| P.M70436 | [Metric cones and ordered sums](RationalAbc/Lifts/ConeDefinitions.lean#L51) — The nonnegative scalar action scales distances and parametrizes each ray. Its polar pairing gives the additional additivity condition in a flat cone. Iterate the doubled midpoint from zero to form the partial sum, without assuming associativity. |
+
+## Geodesic inequalities, limits and isometries
+
+The [ledger](data/abc-geodesic-inequalities.tsv) pairs 50 statements with the [geodesic proofs](RationalAbc/Lifts/GeodesicInequalities.lean) and ten existing public lemmas in the lift library. The [replay](scripts/check_geodesic_inequalities.py) elaborates all three archived modules and their geodesic prerequisites, including the flat triangle argument in P.M16536. It compares the types of 49 theorems and one proposition-valued instance, after aligning namespaces. Existing proofs of the same statement can use different arguments. For instance, the public Reshetnyak bound in [Projection](RationalAbc/Lifts/Projection.lean#L212) uses an iterative estimate.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M77540 | [From CN to the four-point bound](RationalAbc/Lifts/GeodesicInequalities.lean#L183) — The CAT(0) inequality fixes distances on each segment and controls changes in its endpoints. Weight the four-point estimate by a/(a + b), where a and b are the two positive opposite side lengths. Coincident endpoints have separate proofs. |
+| P.M08623 | [Passing to a dense subset’s completion](RationalAbc/Lifts/GeodesicInequalities.lean#L254) — A midpoint for endpoints in D only needs to satisfy the squared-distance inequality against test points in D. Extend that inequality by density, prove the approximating midpoints are Cauchy, and take their limit in the ambient complete space. |
+| P.M03765 | [Isometries, convex subsets and Hilbert spaces](RationalAbc/Lifts/GeodesicInequalities.lean#L316) — Isometries preserve parametrized segments, so two isometries agreeing at the endpoints agree on the segment. Closed convex subsets inherit the Hadamard property. The low-priority instance for complete real inner product spaces uses the Euclidean midpoint identity. |
+
+## Products, projections and barycenters
+
+The [ledger](data/abc-geodesic-means.tsv) covers the complete [six modules](RationalAbc/Lifts/GeodesicMeans.lean). The [replay](scripts/check_geodesic_means.py) gives the three anonymous instances in P.M44549 explicit names. It compares 45 declaration types, five values including the rescaled metric, and the constructor of the family of sets. The two Hadamard instances prove propositions. The source defines projection by a choice with a conditional specification. The additional theorem [metricProjection_eq_proj](RationalAbc/Lifts/GeodesicMeans.lean#L455) identifies that choice with the lift library's projection under the closed, convex and nonempty hypotheses only.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M08834 | [Identifying a geodesic point](RationalAbc/Lifts/GeodesicMeans.lean#L38) — Testing the CAT(0) bound at both endpoints gives the two distance bounds needed to identify the point. |
+| P.M44549 | [Product and rescaled geodesics](RationalAbc/Lifts/GeodesicMeans.lean#L102) — Sum the CAT(0) bounds over the factors of a finite ℓ² product to compute each coordinate of its geodesic. Rescale distances by a positive constant and the same geodesic still works. |
+| P.M17783 | [Minimization with quadratic growth](RationalAbc/Lifts/GeodesicMeans.lean#L181) — For a nonnegative function satisfying the specified strong convexity bound, near minimizers lie close together. Closed sublevel sets and completeness yield a minimizer on a nonempty closed convex set. A limit along a segment then gives quadratic growth. |
+| P.M53316 | [Projection and barycenter choices](RationalAbc/Lifts/GeodesicMeans.lean#L248) — Each choice has an implication as its specification. The additional family condition asks for closed convex sets compatible with intersections and projection into the intersection. |
+| P.M89110 | [Projection onto nested sets](RationalAbc/Lifts/GeodesicMeans.lean#L342) — The projection inequality controls squared distance between successive projections by a difference of squared distances. For decreasing families with nonempty intersection the limiting projection is onto that intersection. For increasing families it is onto the closure of the union. |
+| P.M09709 | [Controlling barycenter displacement](RationalAbc/Lifts/GeodesicMeans.lean#L423) — For nonnegative weights summing to one, compare each barycenter with the other in the variance inequality. Summing the four-point bound gives the weighted sum of pairwise distances as an upper bound on displacement. |
+
+## Invariant centers and averages over finite orbits
+
+The [ledger](data/abc-geodesic-orbits.tsv) pairs all 36 declarations in the [three modules](RationalAbc/Lifts/GeodesicOrbits.lean), including the body of the recursive orbit average. The [replay](scripts/check_geodesic_orbits.py) uses the original strong convexity, projection and variance arguments. The estimates sum over the finite group, so distinct elements taking a point to the same image still count separately.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M96164 | [A fixed point from a bounded orbit](RationalAbc/Lifts/GeodesicOrbits.lean#L40) — Minimize the supremum of squared distances to a bounded nonempty set. Every isometry preserving the set fixes its unique center. Applying this to a group orbit gives a fixed point even for infinite groups. |
+| P.M64211 | [Averaging the finite orbit](RationalAbc/Lifts/GeodesicOrbits.lean#L215) — The uniform barycenter over a finite group is fixed by reindexing. Restricted to the fixed-point set, its objective is just squared distance to the starting point. Thus it equals the projection. |
+| P.M86073 | [Averaging one step at a time](RationalAbc/Lifts/GeodesicOrbits.lean#L312) — For all group words of length n + 1, the average squared error of the recursive geodesic mean is at most the starting squared distance to the fixed-point set divided by n + 1. The proof splits off the final letter, then sums the CAT(0) inequality. |
+
+## Ray limits, Boolean cubes and mean bounds
+
+The [ledger](data/abc-geodesic-estimates.tsv) pairs all 41 declarations in the [four modules](RationalAbc/Lifts/GeodesicEstimates.lean). The [replay](scripts/check_geodesic_estimates.py) checks their types and the four definitions over the preceding geodesic proofs. The quotient is in the archive's squared-distance normalization, so the limiting function is geodesically concave.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M98918 | [Correcting the ray quotient](RationalAbc/Lifts/GeodesicEstimates.lean#L104) — Add the squared distance to the initial point divided by 2t. On positive parameters this gives an antitone function bounded below. The correction tends to zero. Comparing two rays uses the four-point inequality together with the given bound on separation at equal times. |
+| P.M14695 | [Concavity along geodesics](RationalAbc/Lifts/GeodesicEstimates.lean#L196) — For each fixed time, subtracting squared distance reverses the CAT(0) bound. Passing to the pointwise limit along a constant-speed ray preserves the concavity inequality. |
+| P.M58648 | [Comparing cube diagonals and edges](RationalAbc/Lifts/GeodesicEstimates.lean#L262) — Split the Boolean cube into two faces and apply the quadrilateral inequality to corresponding antipodal pairs. Each sum is over all starting vertices, so both orientations count. |
+| P.M29940 | [Deterministic and averaged errors](RationalAbc/Lifts/GeodesicEstimates.lean#L337) — A Pythagorean bound at each step and the radius bound r give squared error at most r²/(n + 1) after n + 1 points. The separate orbit estimate is an average over all finite group words of this length. |
+
+## Cone pairing and doubled midpoints
+
+The [ledger](data/abc-cone-pairing.tsv) covers 96 theorems. The [replay](scripts/check_cone_pairing.py) elaborates the four archived modules and their geometric inputs separately. Of the public statements in P.M10674, 24 reuse [MetricCone](RationalAbc/Lifts/MetricCone.lean) and [ConeAlgebra](RationalAbc/Lifts/ConeAlgebra.lean). The [remaining statements and intermediate proofs](RationalAbc/Lifts/ConePairing.lean) keep the archive's hypotheses, including the Hadamard assumption on its radial ray theorem. Scaling geodesics on a cone and acting on them by isometries are distinct lemmas.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M50574 | [Scaling the polar pairing](RationalAbc/Lifts/ConePairing.lean#L147) — Use homogeneity in each input and test the CAT(0) bound at arbitrarily large multiples of a point. The pairing is concave along geodesics, and the squared norm along a geodesic has an exact quadratic formula. |
+| P.M19347 | [Where associativity holds](RationalAbc/Lifts/ConePairing.lean#L301) — Doubled midpoints give a commutative operation. The flat cone hypothesis makes the pairing additive and permits reassociation for three points in that cone. Without it, translations in a common direction still compose and the partial sum uses a specified order. |
+| P.M07101 | [Testing the projection inequality](RationalAbc/Lifts/ConePairing.lean#L326) — For a nonempty closed convex set stable under scaling, test against zero and twice the projection. The resulting opposite bounds force equality at the projection and an inequality at every other point of the set. |
+| P.M10674 | [The radial ray limit](RationalAbc/Lifts/ConePairing.lean#L465) — Expanding the squared-distance difference along the ray t ↦ t • x gives the pairing with x minus a term tending to zero. The other exported laws include barycenter inequalities, commutation of dilations with geodesics and the relation between the recursive mean and the ordered partial sum. |
+
+## The cone of real-indexed filtrations
+
+The [ledger](data/abc-filtration-cone.tsv) maps all 35 declarations in the [two modules](RationalAbc/LocalEstimate/FiltrationCone.lean). The [replay](scripts/check_filtration_cone.py) re-elaborates the lattice and filtration inputs in isolation and uses the previously checked Hadamard and metric cone interfaces on both sides. It compares all types, the metric cone instance and three predicate definitions, plus the constructor of the family condition. The Hadamard instance is a proof.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M68411 | [Quadratic moments and dense midpoints](RationalAbc/LocalEstimate/FiltrationCone.lean#L119) — Expanding the joint second moment gives squared distance. The mixed moment bound for sums shows that half the filtration sum satisfies the midpoint inequality for finite-step endpoints. Completeness and density give the Hadamard property on all filtrations. |
+| P.M44585 | [Opposite filtrations and cancellation](RationalAbc/LocalEstimate/FiltrationCone.lean#L179) — The cone action scales the filtration levels. Opposite filtrations have doubled midpoint zero. The pair family also requires cancellation against the indicator of every step on each side of every pair. |
+
+## Witt operator lift data
+
+The [ledger](data/abc-witt-lift-data.tsv) covers all twelve declarations, five in [GeometryModel](RationalAbc/LocalEstimate/GeometryModel.lean#L339) and seven in [WittLiftData](RationalAbc/LocalEstimate/WittLiftData.lean). The [replay](scripts/check_witt_lift_data.py) checks the nine definitions and the types and constructors of all three records against the full source. Additional lemmas compare evaluation and degree spans with the elimination API and convert the representation law both ways. Neither the duality record nor the operator lift is constructed in this module.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M62496 | [Four conditions on a Witt operator lift](RationalAbc/LocalEstimate/WittLiftData.lean#L59) — At a coordinate of level j the new depth is j + 1. The leading term condition uses each coordinate exactly once in any chosen order. The remaining terms have the same individual slot weights and a strictly larger level statistic. The two point conditions ask for corrections in specified degree spans. |
+
+## Filtration sums and changes of level
+
+The [ledger](data/abc-filtration-operations.tsv) maps all 69 theorems in [FiltrationOperations](RationalAbc/LocalEstimate/FiltrationOperations.lean). The [replay](scripts/check_filtration_operations.py) rebuilds the archived lattice, filtration and cone constructions under a separate namespace on the checked geodesic interfaces. It compares every declaration type after transporting the earlier constants.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M79233 | [Sums after two changes of level](RationalAbc/LocalEstimate/FiltrationOperations.lean#L175) — For the same underlying filtration, summing two monotone changes of level agrees with changing levels by their pointwise sum. The proof gives the identity even with a third summand nested on the right. It derives an order bound and proves equality by integrating. |
+| P.M72803 | [Closing conditions on the steps](RationalAbc/LocalEstimate/FiltrationOperations.lean#L217) — Almost everywhere convergence of a subsequence passes a closed step condition to a dense set of levels. Left continuity gives the condition at every level. A double subsequence also proves that the order relation is closed. |
+| P.M06609 | [Truncation and discretization](RationalAbc/LocalEstimate/FiltrationOperations.lean#L339) — Truncating levels to [−A,A] costs the integral of the squared excess in squared distance. Domination by the second moment gives convergence. Rounding down on a mesh δ costs at most δ times the square root of the total value in distance. |
+| P.M99878 | [From midpoint geometry to order](RationalAbc/LocalEstimate/FiltrationOperations.lean#L368) — Half the order-theoretic sum satisfies both midpoint bounds. Uniqueness identifies the doubled midpoint with the sum, giving its step and distribution formulas, and superadditivity of the integrated degree on finite-step inputs under the stated degree conditions. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1387,6 +1479,15 @@ python3 scripts/verification.py abc-shift-resultant ARCHIVE_DIR
 python3 scripts/verification.py abc-witt-shift ARCHIVE_DIR
 python3 scripts/verification.py abc-recursive-grid ARCHIVE_DIR
 python3 scripts/verification.py abc-grid-rounding ARCHIVE_DIR
+python3 scripts/verification.py abc-cone-definitions ARCHIVE_DIR
+python3 scripts/verification.py abc-geodesic-inequalities ARCHIVE_DIR
+python3 scripts/verification.py abc-geodesic-means ARCHIVE_DIR
+python3 scripts/verification.py abc-geodesic-orbits ARCHIVE_DIR
+python3 scripts/verification.py abc-geodesic-estimates ARCHIVE_DIR
+python3 scripts/verification.py abc-cone-pairing ARCHIVE_DIR
+python3 scripts/verification.py abc-filtration-cone ARCHIVE_DIR
+python3 scripts/verification.py abc-filtration-operations ARCHIVE_DIR
+python3 scripts/verification.py abc-witt-lift-data ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
