@@ -1,5 +1,5 @@
 import RationalAbc.LocalEstimate.Normalization
-import P.M57609
+import Integration.LocalEstimateInputs
 import P.M60705
 
 /-!
@@ -32,7 +32,7 @@ open w357961.w560388.w846893 renaming v973332 → WittCoordIdx, w664217 → inte
 open w439130 renaming w667447 → Constraint
 open w439130.w873140 renaming w213154 → thresholdJoin, w300223 → shrinkConstraint,
   w451021 → polynomialConstraint, v732368 → admissible, v868193 → ExtendedPoint,
-  w185648 → originalAtom, w337679 → FinalComparisonInput, v394629 → boxParameters,
+  w185648 → originalAtom, v394629 → boxParameters,
   w725681 → LocalData, w991617 → SizeHypotheses,
   w885786 → auxiliaryHeight, w879222 → logRadius
 

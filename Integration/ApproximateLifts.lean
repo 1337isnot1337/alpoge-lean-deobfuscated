@@ -1,4 +1,4 @@
-import P.M57609
+import Integration.LocalEstimateInputs
 import P.M17319
 import P.M79861
 import P.M07586
@@ -35,7 +35,7 @@ open w357961.w560388.w779380 renaming w646443 → ResidueField, v080436 → Pair
   w726233 → scaledCoordinate, v501792 → CellGrid, w165243 → evaluateAction,
   w180387 → extractCellGrid
 open w357961.w560388.w846893 renaming w664217 → integerPoint
-open w439130.w873140 renaming w569137 → FiniteGridLift, w467843 → ApproximateLiftInput
+open w439130.w873140 renaming w569137 → FiniteGridLift
 open w357961.w904066 renaming w924329 → image_top_eq_bot, w316784 → image_mono
 open w357961.w560388.w779380.w478944 renaming w178482 → outerRegion, w682062 → truncatedStrip,
   w880542 → measurable_y, w352401 → measurable_outerRegion, w041753 → measurable_truncatedStrip

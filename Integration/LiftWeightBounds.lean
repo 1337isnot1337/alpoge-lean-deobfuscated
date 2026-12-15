@@ -1,4 +1,4 @@
-import P.M57609
+import Integration.LocalEstimateInputs
 
 /-!
 # Locate lifted weight constraints on the grid
@@ -23,9 +23,9 @@ open w357961.w560388.w779380 renaming v080436 → PairSample, v957874 → weight
   w340883 → pairSum, w478944 → BoxParameters, w207321 → GeometricPoint,
   w261979 → measurable_weightedSum
 open w357961.w560388.w846893 renaming v973332 → WittCoordIdx
-open w439130.w873140 renaming v394629 → boxParameters, w344962 → ScaleInequalities,
+open w439130.w873140 renaming v394629 → boxParameters,
   w404436 → gridWeight, w614340 → gridCoordinateWeight, w185648 → originalAtom,
-  w725681 → LocalData, w682442 → WeightBoundInput
+  w725681 → LocalData
 open w357961.w560388.w779380.w478944 renaming w178482 → outerRegion, w179815 → outerTail,
   w207015 → strip, w682062 → truncatedStrip, w880542 → measurable_y,
   w352401 → measurable_outerRegion, w190127 → measurable_outerTail,

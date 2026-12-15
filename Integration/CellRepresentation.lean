@@ -1,4 +1,4 @@
-import P.M57609
+import Integration.LocalEstimateInputs
 import P.M91836
 import P.M42264
 import P.M83421
@@ -33,7 +33,7 @@ open w357961.w560388.w846893 renaming v973332 → WittCoordIdx, v174850 → Witt
   w664217 → integerPoint, v818239 → levelWeight, w189907 → shiftSpan, w406730 → homogeneousShift,
   w731930 → multiWeight, Lift → WittLift, v118388 → exists_witt_lift
 open w439130.w873140 renaming w614340 → gridCoordinateWeight, v272186 → LiftData,
-  v737608 → ApproximateLift, w714895 → CellRepresentationInput
+  v737608 → ApproximateLift
 open w357961.w560388.w779380.w478944 renaming w880542 → measurable_y,
   w041753 → measurable_truncatedStrip
 open w357961.w560388.w779380.w420888 renaming v121055 → gridRange, w020777 → gridRange_mono,

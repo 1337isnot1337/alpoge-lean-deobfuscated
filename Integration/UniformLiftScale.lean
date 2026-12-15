@@ -1,4 +1,4 @@
-import P.M57609
+import Integration.LocalEstimateInputs
 import P.M21864
 import P.M89446
 import P.M19940
@@ -26,7 +26,7 @@ open w357961.w322504 renaming w553964 → lengthOf
 open w357961.w560388.w779380 renaming w420888 → Grading, w720778 → WeightBox, w088082 → gridDepth,
   w885466 → exists_box_with_small_growth, w855205 → exists_coefficient_model
 open w357961.w560388.w846893 renaming v174850 → WittMultiIndex, w731930 → multiWeight
-open w439130.w873140 renaming w986717 → UniformScaleInput
+-- UniformScaleInput is defined in LocalEstimateInputs (P.M57609, line 15).
 open w357961.w560388.w779380.w420888 renaming w020777 → gridRange_mono, v897839 → Graded,
   v780494 → project
 open w357961.v747052.Sub renaming w702029 → image_preimage, v945542 → imageOf,

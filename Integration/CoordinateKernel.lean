@@ -1,4 +1,4 @@
-import P.M57609
+import Integration.LocalEstimateInputs
 import P.M50951
 import P.M50206
 
@@ -29,7 +29,7 @@ open w357961.w560388.w779380 renaming
   w340883 → pairSum, w957165 → level, w420888 → Grading
 open w357961.w560388.w846893 renaming v973332 → WittCoordIdx
 open w439130.w873140 renaming v394629 → boxParameters, w614340 → gridCoordinateWeight,
-  w026672 → CoordinateKernelInput, w404550 → Grid
+  w404550 → Grid
 open w357961.w919496 renaming w472769 → val_mono, w181751 → inf_growth_le,
   w391512 → val_sup_add_inf
 open w357961.w560388.w779380.w478944 renaming w178482 → outerRegion, w207015 → strip,

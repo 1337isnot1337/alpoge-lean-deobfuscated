@@ -1,5 +1,5 @@
 import RationalAbc.LocalEstimate.ThresholdRegression
-import P.M57609
+import Integration.LocalEstimateInputs
 import P.M16955
 import P.M04207
 import P.M06831
@@ -41,7 +41,7 @@ open w357961.w560388.w779380.w049257 renaming w174216 → levelSelector, w119480
   w483902 → evaluate_zero, w338109 → evaluate_sum, w604890 → evaluate_selector,
   w011158 → polarization_add, w460754 → selector_covariance
 open w357961.w322504 renaming w553964 → lengthOf
-open w439130.w873140 renaming w098100 → ThresholdExtensionInput
+-- ThresholdExtensionInput is defined in LocalEstimateInputs (P.M57609, line 12).
 open RationalAbcReading.LocalEstimate (pairPredictor pair_threshold_tail)
 
 -- Project 11 · P.M86419 · lines 17–30
