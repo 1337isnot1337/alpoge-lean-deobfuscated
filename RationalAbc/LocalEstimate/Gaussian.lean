@@ -9,10 +9,10 @@ import RationalAbc.LocalEstimate.Parameters
 Reading edition of Alpöge–Anonymous–Claude, project 11.
 
 At level j the two coordinates are independent centered Gaussians
-of variance (j + 1) κ. For the box estimates we use κ = σ². The strip
-restricts the sum of each pair, and truncation restricts its second
-coordinate. The quantity y measures the distance from the first
-coordinate to the upper endpoint A + Δ.
+of variance max ((j + 1) κ) 0. For the box estimates κ = σ². The strip
+restricts their sum and truncation restricts the second coordinate.
+The signed offset y is the upper endpoint A + Δ minus the first coordinate.
+This file states the slab and box bounds used in the reduction.
 -/
 
 open MeasureTheory ProbabilityTheory

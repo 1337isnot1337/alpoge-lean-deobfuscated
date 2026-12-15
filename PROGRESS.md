@@ -18,7 +18,7 @@ The separate teaching drafts below reorganize selected proofs around the mathema
 
 ## Drafts covering entire source passages
 
-There are **214 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **158** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
+There are **219 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **163** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -61,6 +61,7 @@ There are **214 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M21827 | [Power substitutions on monomials](RationalAbc/Certificates/Lift.lean) |
 | P.M26744 | [Bidegrees of Witt monomials](RationalAbc/Certificates/Bidegree.lean) |
 | P.M26972 | [Lift a homogeneous form at level zero](RationalAbc/Elimination/HomogeneousLiftLevelZero.lean) |
+| P.M27586 | [Existence of constant-speed geodesics](RationalAbc/Lifts/MetricCone.lean) |
 | P.M28370 | [Loss in one coordinate of a shifted box](Integration/CoordinateKernel.lean) |
 | P.M28573 | [Transferring powers of lifted factors](RationalAbc/Transfers/Factor.lean) |
 | P.M28689 | [Remove a highest coordinate by a determinant](RationalAbc/Elimination/TopCoordinateDeterminant.lean) · [Derivative ideal](RationalAbc/Certificates/Ideal.lean) |
@@ -98,6 +99,7 @@ There are **214 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M43231 | [Finding a stage that witnesses nonvanishing](RationalAbc/TerminalReduction.lean) |
 | P.M43350 | [Length surviving the product of shifts](Integration/BoxKernel.lean) |
 | P.M44334 | [Preserve downward-closed support](RationalAbc/Elimination/ClosedSupportDerivative.lean) |
+| P.M44698 | [Hadamard space and its midpoint inequality](RationalAbc/Lifts/MetricCone.lean) |
 | P.M45235 | [Computability of the binary logarithm and Roth cutoffs](EffectiveRoth/Computability.lean) |
 | P.M45432 | [Length bounds for a lift](RationalAbc/LocalEstimate/LiftLength.lean) and [original input](Integration/LowWeightProjection.lean) |
 | P.M48219 | [Division up to a strict weight cutoff](RationalAbc/LocalEstimate/Division.lean) |
@@ -108,6 +110,7 @@ There are **214 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M53227 | [Weighted point from a small radical](RationalAbc/WeightedPoint/PointWeights.lean) |
 | P.M53441 | [Conjugated first derivatives and their powers](RationalAbc/Elimination/ConjugatedCoordinateOperator.lean) and [preceding coordinate](RationalAbc/Elimination/PrecedingDerivativePower.lean) |
 | P.M53904 | [Frame conditions](RationalAbc/Weights/Coordinates.lean), [vanishing](RationalAbc/Auxiliary/Basic.lean), [family parameters](RationalAbc/Certificates/Family.lean) and [assembly](RationalAbc/Certificates.lean) |
+| P.M55106 | [An irreducible polynomial has a nonzero Witt derivative](RationalAbc/Elimination/LevelZeroStrict.lean) · [Frobenius root](RationalAbc/Elimination/FrobeniusObstruction.lean) |
 | P.M55470 | [Tracing cell projections to the grid](Integration/CellTrace.lean) |
 | P.M55483 | [Certificates at dyadic depths](RationalAbc/Certificates/Family.lean) |
 | P.M55705 | [Reducing powers of a polynomial ideal](RationalAbc/Elimination/IdealPowerReduction.lean) |
@@ -148,6 +151,7 @@ There are **214 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M74503 | [Strict weighted dimension inequality](RationalAbc/Weights/Dimension.lean) |
 | P.M74519 | [Two bounded-degree decompositions of a binary monomial](EffectiveRoth/BinaryForms.lean) |
 | P.M75652 | [One scale for all cell grids](Integration/UniformLiftScale.lean) |
+| P.M75696 | [Half-scale distance in a metric cone](RationalAbc/Lifts/HalfScaleDistance.lean) |
 | P.M76110 | [Upper bound from the translated span](Integration/RelativeUpperBound.lean) |
 | P.M76242 | [Sum over excess constraints](RationalAbc/Weights/Excess.lean) |
 | P.M76710 | [Degree, linearity and length of coefficient projections](Integration/CoefficientProjections.lean) |
@@ -157,6 +161,7 @@ There are **214 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M79108 | [Weighted binary form bounds from one-stage prime selection and a witness](EffectiveRoth/ValueBounds.lean) |
 | P.M81871 | [Integer coefficients of Witt derivatives](RationalAbc/Elimination/WittRepresentationConvolution.lean) and [products of spans](RationalAbc/Elimination/DerivativePowerSlotSpan.lean) |
 | P.M82031 | [Degree, weights and index sets](RationalAbc/Weights/Basic.lean) and [harmonic balance](RationalAbc/Harmonic.lean) |
+| P.M82888 | [Vanishing of ordinary partials throughout a slot](RationalAbc/Elimination/LevelZeroStrict.lean) · [Support](RationalAbc/Elimination/TopCoordinateSupport.lean) · [Exponents](RationalAbc/Elimination/FrobeniusObstruction.lean) |
 | P.M83101 | [Grid bounds for lifted weights](Integration/LiftWeightBounds.lean) |
 | P.M83716 | [Propagating lift errors through lattice words](Integration/LiftWordBounds.lean) |
 | P.M84377 | [Divisibility from a gap in the support](RationalAbc/Auxiliary/Divisibility.lean) |

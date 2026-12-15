@@ -7,11 +7,11 @@ import Mathlib.Probability.Moments.Basic
 
 Reading edition of Alpöge–Anonymous–Claude, project 11, P.M04207.
 
-Suppose every linear combination of a finite family X and one extra
-coordinate Y is centered Gaussian. The prescribed quadratic form has
-diagonal variances v for X, covariances rᵢ vᵢ with Y and variance N for
-Y. Subtracting the linear predictor makes the residual independent
-of X. Its variance can be zero, including when some vᵢ vanish.
+Every linear combination of X and Y is assumed centered Gaussian.
+The Xᵢ are pairwise uncorrelated, with variances vᵢ and covariances
+rᵢ vᵢ with Y. Subtracting ∑ rᵢ Xᵢ from Y gives a residual independent
+of X. Its variance N − ∑ rᵢ² vᵢ vanishes exactly when the bound on
+the predictor variance is tight. The tail estimate covers this case.
 -/
 
 open MeasureTheory ProbabilityTheory
