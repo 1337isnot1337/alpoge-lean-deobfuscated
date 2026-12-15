@@ -1,0 +1,13 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M00775	15	w439130.w846084.w379328	def	RationalAbcReading.Elimination.DerivativesInIdeal	RationalAbc/Elimination/IdealPowerDerivative.lean	28
+project-11	P.M00775	34	w439130.w846084.w247159	def	RationalAbcReading.Elimination.IdealPowerDerivativeBound	RationalAbc/Elimination/IdealPowerDerivative.lean	34
+project-11	P.M00775	58	w439130.w846084.w470843	def	RationalAbcReading.Elimination.LevelZeroReduction	RationalAbc/Elimination/OneSlotCriterion.lean	38
+project-11	P.M00775	90	w439130.w846084.w180373	def	RationalAbcReading.Elimination.OneSlotCriterionReduction	RationalAbc/Elimination/OneSlotCriterion.lean	45
+project-11	P.M00775	70	w439130.w846084.w401401	def	RationalAbcReading.Elimination.OneSlotGridVanishing	RationalAbc/Elimination/OneSlotGrid.lean	25
+project-11	P.M00775	75	w439130.w846084.w520191	def	RationalAbcReading.Elimination.slotEmbed	RationalAbc/Elimination/SlotSlice.lean	23
+project-11	P.M00775	77	w439130.w846084.w289575	def	RationalAbcReading.Elimination.SliceCommutesWithTranslation	RationalAbc/Elimination/SlotSlice.lean	26
+project-11	P.M00775	91	w439130.w846084.w280465	def	RationalAbcReading.Elimination.MultislotCriterionReduction	RationalAbc/Elimination/MultislotCriterion.lean	26
+project-11	P.M00775	92	w439130.w846084.w556550	def	RationalAbcReading.Elimination.GridExtensionReduction	RationalAbc/Elimination/GridExtensionCore.lean	39
+project-11	P.M18430	7	w439130.w846084.w892680	def	RationalAbcReading.Elimination.gridBound	RationalAbc/Elimination/OneSlotCriterion.lean	29
+project-11	P.M18430	20	w439130.w846084.w756646	def	RationalAbcReading.Elimination.GridZeroCriterion	RationalAbc/Elimination/OneSlotCriterion.lean	32
+project-11	P.M18430	25	w439130.w846084.w158538	def	RationalAbcReading.Preliminary.GridExtension	RationalAbc/PreliminaryRules.lean	118

@@ -1,0 +1,14 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M17311	11	w439130.w846084.w630711	theorem	RationalAbcReading.Elimination.derivativesInIdeal_add	RationalAbc/Elimination/IdealPowerDerivative.lean	45
+project-11	P.M17311	16	w439130.w846084.w732395	theorem	RationalAbcReading.Elimination.derivativesInIdeal_mul	RationalAbc/Elimination/IdealPowerDerivative.lean	53
+project-11	P.M17311	28	w439130.w846084.w547751	theorem	RationalAbcReading.Elimination.ideal_power_derivative_bound	RationalAbc/Elimination/IdealPowerDerivative.lean	68
+project-11	P.M93701	10	w439130.w846084.w168226	theorem	RationalAbcReading.Elimination.zero_of_weight_zero_and_vanishing	RationalAbc/Elimination/OneSlotCriterion.lean	50
+project-11	P.M93701	30	w439130.w846084.w256765	theorem	RationalAbcReading.Elimination.pow_mem_weightAtMost	RationalAbc/Elimination/OneSlotCriterion.lean	71
+project-11	P.M93701	38	w439130.w846084.w820979	theorem	RationalAbcReading.Elimination.pow_mem_weightAbove	RationalAbc/Elimination/OneSlotCriterion.lean	80
+project-11	P.M93701	46	w439130.w846084.w518375	theorem	RationalAbcReading.Elimination.one_slot_zero_criterion_of_reduction	RationalAbc/Elimination/OneSlotCriterion.lean	89
+project-11	P.M58460	9	w439130.w846084.w923489	theorem	RationalAbcReading.Elimination.embed_injective	RationalAbc/Elimination/MultislotCriterion.lean	30
+project-11	P.M58460	17	w439130.w846084.w569072	theorem	RationalAbcReading.Elimination.slotDegree_embed	RationalAbc/Elimination/MultislotCriterion.lean	39
+project-11	P.M58460	33	w439130.w846084.w456614	theorem	RationalAbcReading.Elimination.slotDegree_off	RationalAbc/Elimination/MultislotCriterion.lean	56
+project-11	P.M58460	38	w439130.w846084.w792439	theorem	RationalAbcReading.Elimination.unit_weight_sum	RationalAbc/Elimination/MultislotCriterion.lean	62
+project-11	P.M58460	43	w439130.w846084.w614769	theorem	RationalAbcReading.Elimination.multislot_zero_criterion_of_one_slot	RationalAbc/Elimination/MultislotCriterion.lean	68
+project-11	P.M78561	9	w439130.w846084.w932055	theorem	RationalAbcReading.Elimination.grid_extension	RationalAbc/Elimination/GridExtensionCore.lean	76

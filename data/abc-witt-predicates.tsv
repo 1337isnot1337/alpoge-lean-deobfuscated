@@ -1,0 +1,10 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M00775	9	w439130.w846084.v696127	def	RationalAbcReading.Elimination.ClosedCoordinateSupport	RationalAbc/Elimination/ClosedSupportDerivative.lean	89
+project-11	P.M00775	18	w439130.w846084.w794885	def	RationalAbcReading.Elimination.DerivativePreservesClosedSupport	RationalAbc/Elimination/ClosedSupportDerivative.lean	94
+project-11	P.M00775	15	w439130.w846084.w379328	def	RationalAbcReading.Elimination.DerivativesInIdeal	RationalAbc/Elimination/IdealPowerDerivative.lean	28
+project-11	P.M00775	38	w439130.w846084.w144530	def	RationalAbcReading.Elimination.ProductWeightExtremes	RationalAbc/Elimination/ProductWeights.lean	25
+project-11	P.M00775	43	w439130.w846084.w457580	def	RationalAbcReading.Elimination.IrreducibleFactorCriterion	RationalAbc/Elimination/IrreducibleFactor.lean	25
+project-11	P.M00775	86	w439130.w846084.w451583	def	RationalAbcReading.Elimination.IrreducibleFactorFromExtremes	RationalAbc/Elimination/IrreducibleFactor.lean	34
+project-11	P.M00775	70	w439130.w846084.w401401	def	RationalAbcReading.Elimination.OneSlotGridVanishing	RationalAbc/Elimination/OneSlotGrid.lean	25
+project-11	P.M00775	75	w439130.w846084.w520191	def	RationalAbcReading.Elimination.slotEmbed	RationalAbc/Elimination/SlotSlice.lean	23
+project-11	P.M00775	77	w439130.w846084.w289575	def	RationalAbcReading.Elimination.SliceCommutesWithTranslation	RationalAbc/Elimination/SlotSlice.lean	26

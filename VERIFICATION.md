@@ -474,6 +474,142 @@ lie outside this check.
 | P.M27586 | [From midpoints to segments](RationalAbc/Lifts/MetricCone.lean#L130). The distance formula turns convergence of the parameters into a Cauchy sequence of points. Completeness gives closedness, and midpoint closure then rules out any gap between zero and one. |
 | P.M75696 | [Halving one point](RationalAbc/Lifts/HalfScaleDistance.lean#L45). The exact squared distance to the half-scaled point gives an error of at most e²/c in the radial bound. The condition c/2 + e ≤ ‖x‖ supplies the positive margin needed to pass from squares to distances. |
 
+## Polynomial elimination
+
+The [112 mappings](data/abc-polynomial.tsv) include private helpers and one
+operator predicate. The replay shares that predicate only after comparing
+its three fields against the source with the record name changed. It also
+checks [14 definitions](data/abc-polynomial-definitions.tsv) from P.M90124.
+These lemmas supply parts of the elimination argument. The final assembly
+has separate inputs.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M13026 | [Algebraic dependence](RationalAbc/Elimination/PolynomialDependence.lean#L31). Adjoining one polynomial variable gives a polynomial ring indexed by $\operatorname{Option}(\sigma)$. Its transcendence degree is $\#\sigma+1$, so a family of $\#\sigma+2$ elements is dependent. |
+| P.M19226 | [Iterate determinant](RationalAbc/Elimination/SaturatedIterateDeterminant.lean#L226). In characteristic $p$, the first $d+1$ ordinary derivatives starting at order zero are independent for a nonzero polynomial of degree $d<p$. If $T^p$ is differentiation, an early dependence among the $T$-iterates would trap those derivatives in the saturation of a span of rank at most $d$. |
+| P.M20280 | [Dimension reduction](RationalAbc/Elimination/SubspaceReduction.lean#L204). When the subspace is too large, a nonzero kernel vector of the given map allows a hyperplane cut preserving the image. Algebraic dependence controls powers of the old span in terms of the smaller one. |
+| P.M31342 | [Unique remainder](RationalAbc/Elimination/BoxRemainder.lean#L264). Dividing each exponent by the power in the corresponding leading monomial gives a quotient and a remainder. A triangular basis indexed by these pairs separates the ideal from the span of the monomials in the box. |
+| P.M37136 | [Remainder weight](RationalAbc/Elimination/WeightedRemainder.lean#L125). Reduction strictly lowers the weight of the outer monomial. The inner coefficient weight can grow, but their sum stays within the original bound. |
+| P.M39999 | [Eliminating a variable](RationalAbc/Elimination/EliminateVariable.lean#L84). Modulo the irreducible $F$, the image of $G$ is nonzero because $F$ does not divide $G$. The argument produces a nonzero element of $(F,G)$ supported on the original variables with the chosen one removed. |
+| P.M55705 | [Reducing ideal powers](RationalAbc/Elimination/IdealPowerReduction.lean#L86). Given the dependence and subspace lemmas, homogenizing and extracting the top coefficient produces $\#\sigma+1$ elements of $J$. For some fixed $s$ their generated ideal $I$ satisfies $J^{s+j}\subseteq I^j$ for every $j$. |
+| P.M66337 | [Weighted simplex count](RationalAbc/Elimination/WeightedSimplexCount.lean#L147). Splitting off points with a positive exponent in one coordinate lowers the threshold by that coordinate’s weight. The lower bound counts the strict sublevel for $T>0$, while the upper bound counts the closed sublevel for $T\ge0$ and shifts $T$ by the sum of the active weights. |
+| P.M72643 | [Monic relation](RationalAbc/Elimination/WeightedFiltration.lean#L266). A power containment lets strong induction reduce arbitrarily large weights modulo the ideal. Finite generation of the resulting quotient as a module supplies a monic polynomial relation. |
+| P.M85644 | [Divisor support](RationalAbc/Elimination/Support.lean#L27). A missing variable has degree zero in the product. Nonvanishing of the product allows additivity of degree in that variable, forcing its degree in each divisor to vanish too. |
+| P.M90617 | [Descent from an ideal power](RationalAbc/Elimination/IdealPowerDescent.lean#L185). In characteristic $p$, use a power $q$ of $p$ and select one nonzero class of exponents modulo $q$ after applying inverse Frobenius to coefficients. From a nonzero element in $J^\rho$ of weight at most $c\rho$, this produces one in $J$ of weight at most $(\#\sigma+2)c$ supported on the same allowed variables. |
+
+## Witt support and grid slices
+
+The [33 mappings](data/abc-witt-support.tsv) cover six files including
+their private definitions and proofs. Alongside these declarations, the
+replay compares [nine definitions](data/abc-witt-predicates.tsv) from P.M00775.
+The prelude supplies the original Witt polynomial operations and a carry
+lemma. Only selected statements from those source files are needed here.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M30838 | [Irreducible factor](RationalAbc/Elimination/IrreducibleFactor.lean#L57). Reduce the coefficients of the Witt expansion modulo the prime ideal. If each irreducible divisor had a small nonvanishing derivative, the product weight bounds would propagate such a witness to the whole polynomial and contradict its derivative bound. |
+| P.M36259 | [Extracting a slice](RationalAbc/Elimination/SlotSlice.lean#L161). Fix all exponents outside one slot, then read the remaining coefficients as a polynomial on that slot. Translation in the chosen slot fixes each outside monomial, so extraction commutes with this translation. |
+| P.M44334 | [Closed support](RationalAbc/Elimination/ClosedSupportDerivative.lean#L123). If the allowed coordinates include all earlier levels of each allowed slot, expansion at a sum has every inner coefficient supported there. Extracting an outer coefficient gives the desired Witt derivative. |
+| P.M59446 | [Carry terms](RationalAbc/Elimination/ClosedSupportDerivative.lean#L44). Subtract the two original coordinates from their Witt sum. Only earlier coordinates in the same slot can contribute to the residual term. |
+| P.M62557 | [Counting roots](RationalAbc/Elimination/OneSlotGrid.lean#L61). At level zero, weight scales the usual degree by $p^{-m}$. If $B<p$, the integers $0,\ldots,B$ give distinct field elements. Multiplicity at least $\lfloor p^m\theta\rfloor+1$ at each exceeds the degree budget $p^mB\theta$ when summed. |
+| P.M86852 | [Product weights](RationalAbc/Elimination/ProductWeights.lean#L85). Over a domain the product of the components of minimum weight is nonzero. Its coefficients give a lower extreme in the support of the product, and negating the weights gives the upper extreme. |
+
+## Grid reductions
+
+The [13 mappings](data/abc-grid.tsv) include every declaration of four source
+files. Their proof bodies are replayed. Twelve supporting lemmas outside
+the four files are supplied by the reading at the archived headers, including
+evaluation, weight and vanishing after grid substitution. The checker compares
+[12 predicate and parameter definitions](data/abc-grid-predicates.tsv).
+The one-slot reduction retains its geometric level-zero hypothesis.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M17311 | [Powers of a derivative ideal](RationalAbc/Elimination/IdealPowerDerivative.lean#L68). In the product rule, a derivative of weight at most $s+t$ must put weight at most $s$ on one factor or at most $t$ on the other. Iterating this gives the threshold $\rho\delta$ for the $\rho$th ideal power. |
+| P.M93701 | [One slot](RationalAbc/Elimination/OneSlotCriterion.lean#L89). Taking a sufficiently large power makes the integer rounding errors affordable. Given the level-zero reduction, the derivative bound and the level-zero grid criterion turn a hypothetical nonzero polynomial into a contradiction. The proof handles depth zero and weight budget zero separately. |
+| P.M58460 | [Multiple slots](RationalAbc/Elimination/MultislotCriterion.lean#L68). For $d>0$, slice one slot at a time with vanishing threshold $\theta/d$ and size $dM$. Their product is $M\theta$ and the one-slot grid bound at $dM$ equals the $d$-slot bound at $M$. The empty sum handles $d=0$. |
+| P.M78561 | [Grid extension](RationalAbc/Elimination/GridExtensionCore.lean#L76). Apply the zero criterion to substituted derivatives of weight at most $\theta'$ for the indicated slots. Vanishing above $\theta'+\theta$ on the grid leaves the strict $\theta$ margin needed by that criterion and gives vanishing above $\theta'$ at every integer input. |
+
+## Eliminating levels
+
+The [21 declarations](data/abc-level.tsv) cover three full source modules.
+The checker replays their archived proofs and compares both [input
+predicates](data/abc-level-predicates.tsv). One helper in P.M82888 groups
+its field and variable type parameters differently. The comparison checks
+both orders by applying each proof at the other declaration's type.
+Six earlier derivative lemmas are supplied at their archived signatures.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M26972 | [The maximal residue](RationalAbc/Elimination/HomogeneousLiftLevelZero.lean#L178). Reduce the exponent vectors modulo pᵐ and choose a maximal remainder in the coordinatewise order. The corresponding coefficient derivative isolates a nonzero block whose residual exponents are divisible by pᵐ, so it comes from an ordinary homogeneous form. |
+| P.M82888 | [The last nonzero iterate](RationalAbc/Elimination/LevelZeroStrict.lean#L39). Omission of the top variable forces a power of the level-zero derivative to vanish. The last surviving iterate is killed by all first derivatives in the slot, and the weight spent on it is at most one. |
+| P.M55106 | [Recovering a Frobenius root](RationalAbc/Elimination/FrobeniusObstruction.lean#L37). If all level-zero derivatives vanish, the shift law forces the ordinary partials to vanish. Each exponent is then divisible by p, and perfection supplies coefficient roots. The resulting p-th power contradicts irreducibility. |
+
+## Removing a top coordinate by a determinant
+
+The [34 mappings](data/abc-determinant.tsv) include all three modules.
+P.M64897:99 retains a primality assumption that the reading proves unnecessary.
+For that row the checker specializes the translated theorem at the archived
+signature and audits the stronger theorem itself. The operator predicate from
+P.M19226 is shared after a check of its three fields.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M64897 | [One coordinate as a polynomial variable](RationalAbc/Elimination/UnivariateCoordinate.lean#L179). Extracting the coefficient of degree k subtracts k times the variable's weight. In a determinant, the row and column weights then give the same total for every permutation. |
+| P.M53441 | [Moving the derivative to one variable](RationalAbc/Elimination/ConjugatedCoordinateOperator.lean#L90). The coefficient ring omits the top coordinate and is stable under first Witt derivatives. The conjugated derivative sends constants to constants and the variable to a constant. For a positive top level, the preceding derivative raised to p acts as ordinary differentiation. |
+| P.M28689 | [The determinant witness](RationalAbc/Elimination/TopCoordinateDeterminant.lean#L26). For a nonzero polynomial of exact weight γ below p, the chosen top variable has degree below p. A determinant of successive iterates gives a nonzero polynomial omitting that variable. Its weight is at most (γ + 1)γ and the adjugate identity places it in the derivative ideal of budget one. |
+
+## Integer coefficients and one-coordinate Witt families
+
+The [21 mappings](data/abc-character.tsv) include two full source modules.
+The readings group some implicit parameters in a different order. The
+checker restores their order at the original signatures. Of the 21 rows,
+20 use declaration comparison. For P.M42112:29 the checker proves equality
+of the two functions by comparing every Witt coefficient, then transports
+the five statements that mention these functions along that equality.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M81871 | [Integer structure constants](RationalAbc/Elimination/WittRepresentationConvolution.lean#L72). Differentiate a monomial over the integers and then change the coefficient ring. The resulting integer coefficients are symmetric in the two derivative indices, and the slot degree restricts which terms can survive. |
+| P.M42112 | [A single nonzero coordinate](RationalAbc/Elimination/SingleCoordinateWitt.lean#L48). A shifted Teichmüller vector and the vector written down by its coefficients coincide. In characteristic p, multiplying that family by p advances the level and raises the entry to its p-th power. At the depth cutoff the evaluation sees only the constant coefficient. |
+
+## From finite derivative families to a prime shift
+
+The [31 mappings](data/abc-operators.tsv) cover both modules. The checker
+transports the two multiplicativity records in both directions, including
+the operator record from P.M62496. For P.M62172:106 the archive assumes
+an infinite coefficient field. The reading proves the span inclusion
+without that assumption. The replay specializes it to the archived
+signature and the axiom audit checks the stronger result.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M21505 | [Strict weight sublevels](RationalAbc/Elimination/StrictRegularRepresentation.lean#L83). A derivative of weight greater than N annihilates polynomials of weight strictly below N. The remaining indices lie in a finite set, so the restricted derivatives form a finitely supported family whose evaluation represents translation. |
+| P.M62172 | [Prime shift for derivatives](RationalAbc/Elimination/WittRepresentationPrimeShift.lean#L130). Work in a strict sublevel containing the test polynomial. The operator coefficients commute, so they can be lifted to a commutative coefficient algebra where the single-coordinate Frobenius identity applies. Restricting back gives the shift by one level. |
+
+## Substitution on the integer grid
+
+For [P.M04901](data/abc-substitution.tsv) the checker compares the actual
+substitution map and all fourteen theorem signatures. It replays the
+archived proofs at lines 56–79 and 97–128. The six other theorems use
+translated proofs at the archived signatures. The filtration record is
+shared after a field check and the digit bound is compared by value.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M04901 | [Vanishing after substitution](RationalAbc/Elimination/GridVanishingTransport.lean#L32). A slot of depth d in a grid of depth n receives n − d Frobenius iterations. These preserve integer points while correcting the digit weights. For strict vanishing the integer filtration starts one unit beyond the floor of the rescaled threshold. |
+
+## Translation on the complement
+
+The [ten declarations](data/abc-complement.tsv) include a result stated
+using a distinct record in each version. The checker transports all
+three fields in both directions, then proves an equivalence between the
+full existential statements before applying the translated proof.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M36572 | [Restriction to the complementary coordinates](RationalAbc/Elimination/ComplementTranslation.lean#L126). Retain only the outer variables outside a downward-closed set. Variables inside it give constant polynomials in the outer variables. For an outside variable, subtracting its linear term leaves only terms of strictly smaller outer weight. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -506,6 +642,15 @@ python3 scripts/verification.py copy-transfer ARCHIVE_DIR
 python3 scripts/verification.py relation-transfer ARCHIVE_DIR
 python3 scripts/verification.py rank-errors ARCHIVE_DIR
 python3 scripts/verification.py metric-lifts ARCHIVE_DIR
+python3 scripts/verification.py abc-polynomial ARCHIVE_DIR
+python3 scripts/verification.py abc-grid ARCHIVE_DIR
+python3 scripts/verification.py abc-level ARCHIVE_DIR
+python3 scripts/verification.py abc-witt-support ARCHIVE_DIR
+python3 scripts/verification.py abc-operators ARCHIVE_DIR
+python3 scripts/verification.py abc-character ARCHIVE_DIR
+python3 scripts/verification.py abc-complement ARCHIVE_DIR
+python3 scripts/verification.py abc-substitution ARCHIVE_DIR
+python3 scripts/verification.py abc-determinant ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

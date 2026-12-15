@@ -12,13 +12,23 @@ import check_mordell
 import check_roth
 import check_subspace
 import check_reductions
+import check_elimination
 import check_selection
 from check_abc import ROOT
 
 RECORDS = ROOT / "data/checked.tsv"
 FIELDS = ("suite", "module", "declarations", "values", "sha256")
-ABC_SUITES = check_reductions.SUITES | check_selection.SUITES
+ABC_SUITES = check_reductions.SUITES | check_elimination.SUITES | check_selection.SUITES
 SUITES = ("mordell-arithmetic", "weighted-count", "effective-roth", "effective-subspace", *ABC_SUITES)
+# Replaying a lemma may require definitions from other files. Those
+# supporting declarations do not earn additional whole-module credit.
+HELPERS = {
+    "abc-endpoints": "abc-endpoint-definitions",
+    "abc-polynomial": "abc-polynomial-definitions",
+    "abc-witt-support": "abc-witt-predicates",
+    "abc-grid": "abc-grid-predicates",
+    "abc-level": "abc-level-predicates",
+}
 
 # The comparison replays types and values, including private declarations.
 # Separately check every translated name for dependencies such as sorryAx.
@@ -137,8 +147,8 @@ def replay(suite, directory, write):
         code = ABC_SUITES[suite](directory)
         if not code.startswith("import "):
             files = {r["reading_file"] for mapped in table.values() for r in mapped}
-            if suite == "abc-endpoints":
-                for mapped in groups("abc-endpoint-definitions").values():
+            if suite in HELPERS:
+                for mapped in groups(HELPERS[suite]).values():
                     files.update(r["reading_file"] for r in mapped)
             modules = [path[:-5].replace("/", ".") for path in sorted(files)]
             code = "".join("import " + m + "\n" for m in modules + ["Lean"]) + code
