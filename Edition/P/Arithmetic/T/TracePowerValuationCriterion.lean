@@ -1,7 +1,21 @@
 /- Reading edition
-Gives basic valuation-subring lemmas on products and membership, and proves an integral
-element is topologically nilpotent when all traces of its positive powers have valuation
-below one.
+P.M31009 · Why must y be small when all its power traces are small?
+
+Here v is the valuation of V, and small means v < 1. The element y lies in V, and the trace
+of every positive power of y is small. Let eₖ be the k-th elementary symmetric function of
+the conjugates of y, with e₀ = 1. By Newton's identity k eₖ is a sum of the terms
+± eᵢ Tr(yᵏ⁻ⁱ) with i < k (source lines 33–54).
+
+By induction every eᵢ in this sum is in V, so k eₖ is small. The decisive step is division
+by k. The hypothesis ℚ ⊆ V puts 1/k in V, so eₖ itself is small (lines 55–68). This is the
+only use of that hypothesis. If v(p) < 1 for a prime p, then p eₚ can be small while eₚ is not.
+
+With N conjugates, y is a root of Xᴺ − e₁Xᴺ⁻¹ + e₂Xᴺ⁻² − ⋯ (lines 69–89). Each term after
+the first is a small eⱼ times a power of y, which lies in V, so yᴺ is small (lines 90–95).
+If v(y) were 1, then v(yᴺ) would also be 1 (lines 96–99).
+
+Characteristic zero is used twice. The trace is the sum over the embeddings of L, and k is
+invertible in F. P.M76001 applies this to function fields.
 -/
 
 import Mathlib.RingTheory.MvPolynomial.Symmetric.NewtonIdentities
