@@ -1,0 +1,16 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	Q.M56457	12	w548559.w023155.w594090	theorem	EffectiveSubspaceReading.prod_even_sq_le	EffectiveSubspace/LinearFormReduction.lean	1009
+project-11	Q.M56457	28	w548559.w023155.w872700	theorem	EffectiveSubspaceReading.prod_even_le_pow	EffectiveSubspace/LinearFormReduction.lean	1026
+project-11	Q.M56457	35	w548559.w023155.w578187	theorem	EffectiveSubspaceReading.prod_even_range_le	EffectiveSubspace/LinearFormReduction.lean	1034
+project-11	Q.M56457	41	w548559.w023155.w531782	theorem	EffectiveSubspaceReading.prod_add_four_eq	EffectiveSubspace/LinearFormReduction.lean	1040
+project-11	Q.M56457	47	w548559.w023155.w011875	theorem	EffectiveSubspaceReading.prod_le_of_mul_le	EffectiveSubspace/LinearFormReduction.lean	1046
+project-11	Q.M56457	62	w548559.w023155.w557721	theorem	EffectiveSubspaceReading.lt_one_of_pow_eq_inv_two	EffectiveSubspace/LinearFormReduction.lean	1064
+project-11	Q.M56457	68	w548559.w023155.v455516	theorem	EffectiveSubspaceReading.scaled_inv_one_sub_mul_le	EffectiveSubspace/LinearFormReduction.lean	1070
+project-11	Q.M56457	76	w548559.w023155.w406458	theorem	EffectiveSubspaceReading.expWt_add	EffectiveSubspace/LinearFormReduction.lean	971
+project-11	Q.M56457	79	w548559.w023155.w474159	theorem	EffectiveSubspaceReading.seriesWt_tail_shift_le	EffectiveSubspace/LinearFormReduction.lean	1080
+project-11	Q.M56457	101	w548559.w023155.w835592	theorem	EffectiveSubspaceReading.two_pow_mul_inv_two_pow	EffectiveSubspace/LinearFormReduction.lean	1104
+project-11	Q.M56457	106	w548559.w023155.w502937	theorem	EffectiveSubspaceReading.seriesWt_sq_univ	EffectiveSubspace/LinearFormReduction.lean	1109
+project-11	Q.M56457	114	w548559.w373365	theorem	EffectiveSubspaceReading.high_slot_series_bound	EffectiveSubspace/LinearFormReduction.lean	1230
+project-11	Q.M56457	152	w548559.w484346	theorem	EffectiveSubspaceReading.pole_series_bound	EffectiveSubspace/LinearFormReduction.lean	1269
+project-11	P.M89119	10	w403962.w524177.w516703	def	EffectiveSubspaceReading.MultiSlotMarginProp	EffectiveSubspace/LinearFormReduction.lean	1387
+project-11	P.M89119	21	w403962.w524177.w713208	theorem	EffectiveSubspaceReading.multiSlotMargin	EffectiveSubspace/LinearFormReduction.lean	1428

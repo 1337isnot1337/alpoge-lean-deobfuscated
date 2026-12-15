@@ -1,0 +1,10 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	Q.M43683	16	w548559.w867448.w114204	theorem	EffectiveSubspaceReading.coeff_zero_pow	EffectiveSubspace/LinearFormReduction.lean	1998
+project-11	Q.M43683	22	w548559.w867448.w282287	theorem	EffectiveSubspaceReading.truncate_pow_mod	EffectiveSubspace/LinearFormReduction.lean	2004
+project-11	Q.M43683	30	w548559.w867448.w395379	theorem	EffectiveSubspaceReading.unitVector_of_coeff_zero_eq_one	EffectiveSubspace/LinearFormReduction.lean	2012
+project-11	Q.M43683	41	w548559.w345638	theorem	EffectiveSubspaceReading.exists_shiftProdVec_decomposition	EffectiveSubspace/LinearFormReduction.lean	2020
+project-11	Q.M63779	17	w548559.w786859.w585824	def	EffectiveSubspaceReading.shiftedExpWeight	EffectiveSubspace/LinearFormReduction.lean	2169
+project-11	Q.M63779	20	w548559.w786859.w495409	theorem	EffectiveSubspaceReading.weight_shiftedExpWeight	EffectiveSubspace/LinearFormReduction.lean	2172
+project-11	Q.M63779	30	w548559.w786859.w559643	theorem	EffectiveSubspaceReading.shiftedExpWeight_zero	EffectiveSubspace/LinearFormReduction.lean	2184
+project-11	Q.M63779	33	w548559.w786859.w558899	theorem	EffectiveSubspaceReading.shiftedExpWeight_pos	EffectiveSubspace/LinearFormReduction.lean	2188
+project-11	Q.M63779	39	w548559.w786859.v233583	theorem	EffectiveSubspaceReading.evSlots_pole_filtration	EffectiveSubspace/LinearFormReduction.lean	2194

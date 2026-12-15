@@ -546,7 +546,7 @@ def module_audit():
     if not modules:
         raise SystemExit("No subspace modules to audit")
     return """
-/- Audit each constant from the sixteen implementation modules. Source
+/- Audit each constant from the imported implementation modules. Source
    comparisons are separate. Inspecting module data includes private names,
    generated declarations and instances outside the reading namespace. -/
 open Lean in

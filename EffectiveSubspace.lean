@@ -14,6 +14,7 @@ import EffectiveSubspace.SubspaceFiltrationCore
 import EffectiveSubspace.SubspaceSeparation
 import EffectiveSubspace.BranchB1Helpers
 import EffectiveSubspace.BranchB1
+import EffectiveSubspace.DirectEstimates
 
 /-!
 # Standalone Reading Edition of Effective Subspace Theorem (Part 1)

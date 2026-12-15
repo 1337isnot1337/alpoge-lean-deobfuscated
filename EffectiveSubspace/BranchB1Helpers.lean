@@ -17,7 +17,7 @@ Reading edition of project 11 helper modules in topological order:
 - `P.M76405` (lines 11–270): local norms and weighted exterior coordinate bounds
 - `P.M23981` (lines 11–256): filtration product and logarithmic bounds
 - `P.M66031` (lines 11–34): filtration exponential product formula
-- `P.M18636` (lines 11–288): integral spans and local elimination
+- `P.M18636` (lines 10–288): integral spans and local elimination
 -/
 
 open scoped BigOperators Classical
@@ -2492,7 +2492,7 @@ open Matrix
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
--- Project 11 · P.M18636 · lines 13–288
+-- Project 11 · P.M18636 · lines 10–288
 def integralPrefixSpan (x : Fin n → Fin n → K) (k : ℕ) : Set (Fin n → K) :=
   {z | ∃ t : Fin n → K, (∀ i, IsIntegral ℤ (t i)) ∧
     (∀ i : Fin n, k ≤ i.val → t i = 0) ∧ z = ∑ i, t i • x i}

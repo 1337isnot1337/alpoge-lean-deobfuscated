@@ -601,7 +601,7 @@ theorem exceptional_gap_criterion {C₃ : ℕ → ℕ → ℕ → ℕ}
     ExceptionalGapCriterion (augmentedProductConst C₃) := by
   classical
   intro n R d K _ _ hd L h₁ hL hh₁ T fI fF hF a b x lam hMinima k hk hOneLeK hGapLe
-  by_contra hNonzero
+  by_contra hNotSpan
   set ω := pluckerCoords (prefixVectors x k hk.le) with hExpDef
   set X : Matrix (Fin n) (Fin n) K := Matrix.of fun i j => x j i with hLiftEq
   set I₀ := initialSubsetIndex n k hk.le with hI₀
@@ -643,7 +643,7 @@ theorem exceptional_gap_criterion {C₃ : ℕ → ℕ → ℕ → ℕ}
       ∃ ω₁ ∈ orthFrameMinorSubmodule L ω, ω₁ ∉ Submodule.span K {ω} := by
     by_contra h
     push Not at h
-    exact hNonzero (le_antisymm h (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hOmegaMem)))
+    exact hNotSpan (le_antisymm h (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hOmegaMem)))
   obtain ⟨c₀, hc₀⟩ := Function.ne_iff.mp hOmegaNeZero
   let φ : ({g : Fin k → Fin R // frameMinorVector L g ⬝ᵥ ω = 0} ⊕ Unit) →
       Fin (n.choose k) → K :=
@@ -799,14 +799,14 @@ theorem exceptional_gap_criterion {C₃ : ℕ → ℕ → ℕ → ℕ}
     (fun m => Nat.cast_nonneg m) L (fI w) (hInfiniteDetNeZero w) x (fun i => Real.exp (b w i)) lam
     (fun i => Real.exp_pos _) hLamPos (hInfiniteMulVecBound w) (Real.exp_pos h₁).le
     (fun r l => (infinite_place_le_house2 w _).trans (hL r l).2) hk.le hOmegaNeZero y hDotZeroTransfer I
-  choose wIndex hInfPlaceLe hJAux3 using hinf
+  choose wIndex hInfiniteMinorNe hInfiniteWedgeBound using hinf
   have hfin := fun (v : FinitePlace K) (hv : v ∈ T) => weighted_wedge_coordinate_bound
     (sum_bound_one_of_ultrametric v.1 (FinitePlace.add_le v)) (fun _ => zero_le_one) L (fF v)
     (hFiniteDetNeZero v hv) x (fun i => finitePlaceNorm v ^ (-(a v i : ℤ))) (fun _ => 1)
     (fun i => zpow_pos (hPlaceBasePos v) _) (fun _ => one_pos) (hFiniteMulVecBound v hv) zero_le_one
     (fun r l => finite_place_le_one_of_is_integral4 v (hLIntegral r l)) hk.le hOmegaNeZero y
     hDotZeroTransfer I
-  choose! vIndex hFinPlaceLe hPosVal using hfin
+  choose! vIndex hFiniteMinorNe hFiniteWedgeBound using hfin
   have hΛ : 0 < ∏ j, lam j := Finset.prod_pos fun j _ => hLamPos j
   set ρ := (∏ b : Fin k, lam (Fin.castLE hk.le b)) * (∏ b, lam (subsetEmb n k I b))⁻¹ with hρ
   have hRhoNonneg : 0 ≤ ρ := mul_nonneg (Finset.prod_nonneg fun b _ => (hLamPos _).le)
@@ -820,7 +820,7 @@ theorem exceptional_gap_criterion {C₃ : ℕ → ℕ → ℕ → ℕ}
       w (Matrix.of fun i j => L (fI w i) j).det ^ k * w (δ I) *
         w (frameMinorVector L (fun a => fI w (subsetEmb n k (wIndex w) a)) ⬝ᵥ ω) ≤
       factorialFactor * ((∏ i, Real.exp (b w i)) * ∏ j, lam j) ^ k * coeffBound * ρ := fun w =>
-    (hJAux3 w).trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
+    (hInfiniteWedgeBound w).trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
       (Real.iSup_le (fun l => hyw w l) hCoeffBoundNonneg) (mul_nonneg hFactorialFactorPos.le
         (pow_nonneg (mul_nonneg (Finset.prod_nonneg fun i _ => (Real.exp_pos _).le) hΛ.le) _)))
       hRhoNonneg)
@@ -833,7 +833,7 @@ theorem exceptional_gap_criterion {C₃ : ℕ → ℕ → ℕ → ℕ}
       Real.iSup_le (fun l => finite_place_le_one_of_is_integral4 v (hyIntegral l)) zero_le_one
     have hP0 : 0 ≤ (∏ i, finitePlaceNorm v ^ (-(a v i : ℤ))) ^ k :=
       pow_nonneg (Finset.prod_nonneg fun i _ => (zpow_pos (hPlaceBasePos v) _).le) _
-    refine (hPosVal v hv).trans ?_
+    refine (hFiniteWedgeBound v hv).trans ?_
     calc _ = (∏ i, finitePlaceNorm v ^ (-(a v i : ℤ))) ^ k * (⨆ l, v.1 (y l)) := by simp
       _ ≤ (∏ i, finitePlaceNorm v ^ (-(a v i : ℤ))) ^ k * 1 :=
           mul_le_mul_of_nonneg_left hFiniteSupYLeOne hP0
@@ -893,10 +893,10 @@ theorem exceptional_gap_criterion {C₃ : ℕ → ℕ → ℕ → ℕ}
         ∏ v ∈ T.filter (fun v => fF v = γ), v (Matrix.of fun i j => L (fF v i) j).det :=
       mul_nonneg (Finset.prod_nonneg fun w _ => pow_nonneg (apply_nonneg w _) _)
         (Finset.prod_nonneg fun v _ => apply_nonneg v _)
-    by_cases hNonzero : (Finset.univ.filter fun w => fI w = γ).Nonempty ∨
+    by_cases hFormOccurs : (Finset.univ.filter fun w => fI w = γ).Nonempty ∨
         (T.filter fun v => fF v = γ).Nonempty
     · have hz : (Matrix.of fun i j => L (γ i) j).det ≠ 0 := by
-        rcases hNonzero with ⟨w, hw⟩ | ⟨v, hv⟩
+        rcases hFormOccurs with ⟨w, hw⟩ | ⟨v, hv⟩
         · rw [Finset.mem_filter] at hw
           rw [← hw.2]
           exact hInfiniteDetNeZero w
@@ -926,9 +926,9 @@ theorem exceptional_gap_criterion {C₃ : ℕ → ℕ → ℕ → ℕ}
       rw [e1, e2] at h1
       exact h1.trans (mul_le_mul_of_nonneg_left
         ((prod_pow_mult_le_pow_finrank hOneLeDetBound _).trans_eq (by rw [hd])) hFilteredProdNonneg)
-    · rw [not_or] at hNonzero
-      rw [Finset.not_nonempty_iff_eq_empty.mp hNonzero.1,
-        Finset.not_nonempty_iff_eq_empty.mp hNonzero.2]
+    · rw [not_or] at hFormOccurs
+      rw [Finset.not_nonempty_iff_eq_empty.mp hFormOccurs.1,
+        Finset.not_nonempty_iff_eq_empty.mp hFormOccurs.2]
       simp only [Finset.prod_empty, one_mul]
       exact one_le_pow₀ hOneLeDetBound
   have hDetProdGrouping := place_product_le_of_fiber_bounds fI T fF (fun _ => (1 : ℝ))
@@ -961,17 +961,17 @@ theorem exceptional_gap_criterion {C₃ : ℕ → ℕ → ℕ → ℕ}
           v (frameMinorVector L (fun a => fF v (subsetEmb n k (vIndex v) a)) ⬝ᵥ ω)) *
         (c₂ ^ d * relativeLogHeight ω) := by
     intro γ
-    by_cases hNonzero : (Finset.univ.filter fun w =>
+    by_cases hMinorOccurs : (Finset.univ.filter fun w =>
         (fun a => fI w (subsetEmb n k (wIndex w) a)) = γ).Nonempty ∨
         (T.filter fun v => (fun a => fF v (subsetEmb n k (vIndex v) a)) = γ).Nonempty
     · have hFormDotOmegaNeZero : frameMinorVector L γ ⬝ᵥ ω ≠ 0 := by
-        rcases hNonzero with ⟨w, hw⟩ | ⟨v, hv⟩
+        rcases hMinorOccurs with ⟨w, hw⟩ | ⟨v, hv⟩
         · rw [Finset.mem_filter] at hw
           rw [← hw.2]
-          exact hInfPlaceLe w
+          exact hInfiniteMinorNe w
         · rw [Finset.mem_filter] at hv
           rw [← hv.2]
-          exact hFinPlaceLe v hv.1
+          exact hFiniteMinorNe v hv.1
       have hInfiniteDotBound : ∀ w : InfinitePlace K,
           w (frameMinorVector L γ ⬝ᵥ ω) ≤ c₂ * infiniteNorm w ω := by
         intro w
@@ -1018,9 +1018,9 @@ theorem exceptional_gap_criterion {C₃ : ℕ → ℕ → ℕ → ℕ}
         ((prod_pow_mult_le_pow_finrank hOneLeCTwo _).trans_eq (by rw [hd])) hPolyRel.le) ?_)
       exact mul_nonneg (Finset.prod_nonneg fun w _ => pow_nonneg (apply_nonneg w _) _)
         (Finset.prod_nonneg fun v _ => apply_nonneg v _)
-    · rw [not_or] at hNonzero
-      rw [Finset.not_nonempty_iff_eq_empty.mp hNonzero.1,
-        Finset.not_nonempty_iff_eq_empty.mp hNonzero.2]
+    · rw [not_or] at hMinorOccurs
+      rw [Finset.not_nonempty_iff_eq_empty.mp hMinorOccurs.1,
+        Finset.not_nonempty_iff_eq_empty.mp hMinorOccurs.2]
       simp only [Finset.prod_empty, one_mul]
       exact one_le_mul_of_one_le_of_one_le (one_le_pow₀ hOneLeCTwo) hOneLeRelativeHeight
   have hFormProdGrouping := place_product_le_of_fiber_bounds

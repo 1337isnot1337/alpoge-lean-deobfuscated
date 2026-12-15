@@ -203,6 +203,15 @@ and uniform prime selection.
 
 ## Effective Subspace
 
+Across 88 modules, Lean compared 983 declaration types and 398 definition
+values. The twelve additional groups trace [frame estimates](#integral-approximation-norms-and-heights),
+[successive minima](#successive-minima-and-local-lattices) and
+[Witt reductions](#witt-polynomial-reductions) through to
+[specialization](#multivariate-specialization). Two short proofs in the
+teaching text take different routes. [Direct estimates](EffectiveSubspace/DirectEstimates.lean)
+also gives the archived power and substitution arguments. The checks use
+those direct proofs.
+
 The [declaration map](data/effective-subspace.tsv) covers 336 source
 declarations across 36 modules, including 216 definitions and abbreviations.
 The replay uses one specialization of a polymorphic sum and two changes
@@ -827,6 +836,173 @@ The [geometry ledger](data/mordell-geometry.tsv) pairs all 67 declarations, incl
 | P.M09888 | [`data_of_norm_denominator_bound`](MordellPlaneCurves/ModelAssembly.lean#L362) — Identify the specialized monic equation with the minimal polynomial, compute norms by determinants and use the derivative chain rule. The hypothesis requires each nonzero norm denominator to have degree strictly greater than twice the chart degree. |
 | P.M96308 | [`weighted_model_of_auxiliary_results`](MordellPlaneCurves/BranchLocus.lean#L166) — The roots of the auxiliary polynomial Δ bound the finite branch set by 2δ³, giving a shift at most 2δ⁴. The six input estimates yield a model of weight 28δ⁹. |
 
+## Integral approximation, norms and heights
+
+The [ledger](data/subspace-fields.tsv) covers 76 declarations in 6 source modules.
+Witness records used as prerequisites are checked by two-way constructor maps before substituting the reading type. The nonnegativity estimate at P.M26910 line 95 shares its reading with P.M52899.
+
+For powers, [P.M26910 line 85](EffectiveSubspace/DirectEstimates.lean#L22) uses `house_pow`, bounds the maximum with one and takes logarithms.
+[P.M52899 line 221](EffectiveSubspace/SpineA.lean#L1047) instead iterates the multiplication bound. Both proofs have their own ledger entries.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M54084 | [`NormAndPlaceLowerBoundsSpec`](EffectiveSubspace/SpineA.lean#L91) — The height of the algebraic norm is bounded by the degree times the logarithmic house. This file states the required estimates. |
+| P.M71112 | [`normAndPlaceLowerBoundsSpec`](EffectiveSubspace/SpineA.lean#L186) — Pass from the absolute norm to a lower bound at one infinite place by estimating the other factors by the house. |
+| P.M13706 | [`smallIdealElementSpec`](EffectiveSubspace/SpineA.lean#L281) — Find a nonzero element of a nonzero ideal with an infinite-place bound proportional to the absolute ideal norm raised to 1/d. |
+| P.M46933 | [`integerApproxRealPlacesSpec`](EffectiveSubspace/SpineA.lean#L489) — Approximate nonnegative target values at the infinite places. The error bound is exponential in the prescribed discriminant term. |
+| P.M26910 | [`frameLargeWeightBound_ineqs`](EffectiveSubspace/SpineA.lean#L1247) — Check that the large weight parameter dominates the two explicit shift and exponent costs for N ≥ 2 and q,d ≥ 1. |
+| P.M52899 | [`integerLogHeight_prod_le`](EffectiveSubspace/SpineA.lean#L1090) — Bound the logarithmic height of a finite product by the sum of heights, using the maximum with one to include zero. |
+
+## Witness records and the volume reduction
+
+The [ledger](data/subspace-forms.tsv) covers 48 declarations in 6 source modules.
+Eight propositions use records. The checker elaborates each original structure, maps all fields in both directions, then replays dependent statements using the reading record. In P.M28830 it updates five projection names on the witness. This verifies the conditional implication, leaving its premises explicit.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M97191 | [`MultiUnitIntegralWitness`](EffectiveSubspace/SubspaceBranchA.lean#L262) — The eleven fields include the polynomial relations, coefficient and variable bounds, norm targets and nonvanishing constraints. |
+| P.M42423 | [`UnitFormParamBounds`](EffectiveSubspace/SubspaceBranchA.lean#L416) — The single-unit cutoff bounds the number of variables and equations and the length d + 1 of the norm constraints. |
+| P.M78830 | [`minorCutoff`](EffectiveSubspace/SpineA.lean#L679) — The minor cutoff is 2N! + 64(d + 1)³(u + 1)N. Its value is independent of q and t. |
+| P.M04381 | [`UnitFormWitnessAssemblySpec`](EffectiveSubspace/SpineA.lean#L816) — The assembly specification connects the single-unit archimedean, finite-place and minor data to the witness. |
+| P.M73054 | [`UniformNFPrimeSelectionReduction`](EffectiveSubspace/SubspaceBranchA.lean#L209) — The prime-selection interface combines a bound B and a degree shift S using (B(S(k)) + 1)(S(k) + 1). |
+| P.M28830 | [`volumeFilteredNormalized_of_unitForm_specs`](EffectiveSubspace/SubspaceBranchA.lean#L430) — Given the selection, relaxation, parameter, overhead, witness and ideal membership inputs, the proof contradicts vanishing by checking the zeroth Witt coefficients. |
+
+## Adelic frames and transfer specifications
+
+The [ledger](data/subspace-frames.tsv) covers 77 declarations in 7 source modules.
+For the frame parameter, the checker constructs an equivalence of the two three-field records with both inverses by reflexivity. It then uses the reading carrier throughout the dependent statements.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M77914 | [`AdelicFrame`](EffectiveSubspace/SpineB.lean#L46) — A finite set of finite places and two families of matrices determine the local constraints. This file also defines the Plücker line criterion for exceptionality. |
+| P.M30141 | [`ArchimedeanExplicitReduction`](EffectiveSubspace/SpineB.lean#L318) — The descent interface still requires a Galois closure bound, invariance under embeddings and automorphisms, and rational descent. |
+| P.M92319 | [`HeightAndMinimaProperties`](EffectiveSubspace/SpineB.lean#L327) — The conjunction includes invariance under nonzero scaling and the height inequality for a nonzero restriction to selected coordinates. |
+| P.M07678 | [`archimedean_explicit_bound_of_specs`](EffectiveSubspace/SpineB.lean#L394) — Compose the gap, orthogonality, subspace and descent inputs. The bound is conditional on the individual specifications. |
+| P.M70091 | [`archimedean_computable_bound_of_specs`](EffectiveSubspace/SpineB.lean#L628) — Propagate computability of the input functions through the composition. This does not supply the inputs themselves. |
+| P.M16428 | [`subspace_decoupled_computable_bound_of_specs`](EffectiveSubspace/SpineB.lean#L730) — The decoupled version also requires computable parameters for its alternative. |
+| P.M05519 | [`integral_approximation_bound`](EffectiveSubspace/SpineB.lean#L886) — Approximate simultaneously at the infinite places using the real span of the mixed embedding. |
+
+## Compound matrices, gaps and descent
+
+The [ledger](data/subspace-gaps.tsv) covers 119 declarations in 9 source modules.
+For the frame parameter, the checker constructs an equivalence of the two three-field records with both inverses by reflexivity. It then uses the reading carrier throughout the dependent statements.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M80769 | [`compound_matrix_action_laws`](EffectiveSubspace/BranchB1Helpers.lean#L1513) — Cauchy–Binet gives the compound matrix multiplication law and its action on Plücker coordinates. |
+| P.M46662 | [`exists_bounded_nonzero_annihilator`](EffectiveSubspace/BranchB1Helpers.lean#L1836) — Produce a nonzero annihilator when the given rows fail to span the ambient space. |
+| P.M76405 | [`weighted_wedge_coordinate_bound`](EffectiveSubspace/BranchB1Helpers.lean#L2056) — Control a weighted wedge coordinate at an absolute value using a finite sum bound and a nonzero frame determinant. |
+| P.M23981 | [`filtration_log_terms_le`](EffectiveSubspace/BranchB1Helpers.lean#L2340) — Estimate the logarithmic contribution of the binomial coefficients, factorials and form height. |
+| P.M66031 | [`exp_filtration_eq_place_product`](EffectiveSubspace/BranchB1Helpers.lean#L2467) — Identify the exponential of the filtration expression with a product over places. |
+| P.M18636 | [`exists_bounded_triangular_correction`](EffectiveSubspace/BranchB1Helpers.lean#L2696) — Construct a bounded triangular correction using the bounds on prefix spans. |
+| P.M71222 | [`perturbed_basis_bound`](EffectiveSubspace/BranchB1.lean#L551) — Perturb the basis given a triangular permutation and integral approximation bound. |
+| P.M19507 | [`exceptional_gap_criterion`](EffectiveSubspace/BranchB1.lean#L599) — Deduce the gap criterion from the successive minima product estimate with an enlarged constant. |
+| P.M63685 | [`galois_closure_bound`](EffectiveSubspace/BranchB1.lean#L1237) — Use bounded monomials in roots to control the field generated by those roots in the Galois closure argument. |
+
+## Successive minima and local lattices
+
+The [ledger](data/subspace-lattices.tsv) covers 81 declarations in 6 source modules.
+For the frame parameter, the checker constructs an equivalence of the two three-field records with both inverses by reflexivity. It then uses the reading carrier throughout the dependent statements.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M99340 | [`exists_successive_minima_family`](EffectiveSubspace/BranchB1Helpers.lean#L212) — Choose a family of successive minima and identify its successive spans with the prefix spans. |
+| P.M01130 | [`one_le_scaled_frame_det_prod`](EffectiveSubspace/BranchB1Helpers.lean#L485) — The scaled determinant product is at least one under the integral bounded forms and frame hypotheses. |
+| P.M18701 | [`prod_le_det_mul_covolume`](EffectiveSubspace/BranchB1Helpers.lean#L590) — When the transformed open box excludes nonzero lattice points, bound the product of its radii by the absolute determinant times the covolume. |
+| P.M43837 | [`exists_local_lattice_covolume_le`](EffectiveSubspace/BranchB1Helpers.lean#L879) — Control the kernel index of the finite-place congruences to obtain a lattice with bounded covolume. |
+| P.M89326 | [`successive_minima_product_bound_aux`](EffectiveSubspace/BranchB1Helpers.lean#L1306) — Use a triangular permutation and the local lattice bound to estimate the product of successive minima. |
+| P.M52152 | [`successive_minima_product_bound`](EffectiveSubspace/BranchB1.lean#L93) — Absorb the factorial and coefficient estimates into the explicit gap constant. The triangular permutation bound remains an input. |
+
+## Witt polynomial reductions
+
+The [ledger](data/subspace-auxiliary.tsv) covers 29 declarations in 2 source modules.
+
+The ledger checks [the direct substitution proof at P.M51462 line 56](EffectiveSubspace/DirectEstimates.lean#L43).
+It bounds each monomial's digit weight by ⌊γpᵐ⌋ before multiplying by c, then converts the filtration level c⌊γpᵐ⌋ back to normalized weight.
+The [shorter proof used in the power series reduction](EffectiveSubspace/WittAuxiliary.lean#L303) applies [a general substitution lemma](RationalAbc/Membership/Evaluation.lean#L144) with level ⌊cγpᵐ⌋. Both give the bound cγ.
+
+The auxiliary, minors, linear and shifts checks use the same filtration as the reading.
+Lean verifies a two-way conversion with the archived structure in Q.M32042, preserving its family of additive subgroups, the unit at level zero and the multiplication law. This prerequisite earns no extra module credit.
+
+For five private helpers the reading drops an unused primality instance. Two further helpers drop unused finiteness and decidable equality instances. The comparison checks the remaining binders and conclusion.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M44981 | [`auxiliary_of_counting_margin`](EffectiveSubspace/WittAuxiliary.lean#L160) — Convert index weight to digit-weighted degree to apply the counting margin. The implication assumes that margin. |
+| P.M51462 | [`power_series_of_witt_truncation`](EffectiveSubspace/WittAuxiliary.lean#L452) — Reduce the power series assertion to the supplied Witt truncation identity by controlling the degree of the substitution. |
+
+## Loss of weight under differentiation
+
+The [ledger](data/subspace-derivatives.tsv) covers 19 declarations in 2 source modules.
+Prerequisite files replayed for these checks receive no extra credit.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M94782 | [`monomialShiftDerivativeSpec`](EffectiveSubspace/LinearFormReduction.lean#L251) — For a derivative of index weight at most c, the shifted head exponent drops by at most (m + 1)(r₁ + 1)c. |
+| P.M44472 | [`frameDerivativeSpec`](EffectiveSubspace/LinearFormReduction.lean#L437) — For a frame with nonzero zeroth determinant coefficient, the lower bound in each individual coordinate drops from δ to δ − c. |
+
+## Auxiliary polynomial in a frame
+
+The [ledger](data/subspace-linear.tsv) covers 35 declarations in one source module.
+
+The checker proves the six conditions on an auxiliary polynomial equivalent to the fields of `AuxSlotProp`.
+It applies the reading at the archived signatures in P.M89810, converting the output at line 12 and the hypotheses at lines 187 and 291.
+It restores binder order for the grading definition at line 83 and the support lemma at line 340. Lean also compares the grading definition's value.
+The axiom audit uses the translated declarations themselves.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M89810 | [`frameAuxiliaryPolySpec`](EffectiveSubspace/LinearFormReduction.lean#L2588) — Apply the counting margin with q + 1 frames, including the identity. Transfer the integer weight estimates back to normalized Witt coordinate weights. |
+
+## Elimination through two selected coordinates
+
+The [ledger](data/subspace-minors.tsv) covers 96 declarations in 6 source modules.
+The two private injectivity lemmas in P.M92045 and P.M98171 share a source name. The checker renames the second inside the replay and compares both to the same reading. Three private helpers omit unused primality instances.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M41134 | [`TwoSlotWeightBoundSpec`](EffectiveSubspace/EliminationWittLift.lean#L142) — After fixing two distinct slots, taking a coefficient in the other variables subtracts its scaled complementary weight. |
+| P.M53107 | [`minorAdjugateSystemSpec`](EffectiveSubspace/EliminationWittLift.lean#L397) — Use the adjugate system for the array of distinct Witt variables to obtain the signed minor relations. |
+| P.M56317 | [`idealMembershipTransferSpec`](EffectiveSubspace/EliminationWittLift.lean#L613) — Transfer membership at all specializations over an infinite field to the universal evaluation, controlling the weights of the coefficients. |
+| P.M92045 | [`twoSlotWeightBoundSpec`](EffectiveSubspace/EliminationWittLift.lean#L922) — For a nonzero polynomial choose a nonzero two-slot coefficient minimizing the complementary weight. |
+| P.M98171 | [`complementCoeffExtractionSpec`](EffectiveSubspace/EliminationWittLift.lean#L1312) — Extract the complementary coefficient after shifting. The factor in front of the two-slot evaluation has exponent (m + 1) times the complementary weight. |
+| P.M06270 | [`minorEliminationIdeal_of_specs`](EffectiveSubspace/EliminationWittLift.lean#L1460) — The final implication still takes two-variable elimination as input, alongside the four specifications proved in the preceding modules. |
+
+## Weighted series and counting
+
+The [ledger](data/subspace-series.tsv) covers 15 declarations in 2 source modules.
+Prerequisite files replayed for these checks receive no extra credit.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| Q.M56457 | [`pole_series_bound`](EffectiveSubspace/LinearFormReduction.lean#L1269) — The pole estimate uses a parameter z with z^(2T) = 1/2 and a truncation depth satisfying m + 1 ≤ 4^h. |
+| P.M89119 | [`multiSlotMargin`](EffectiveSubspace/LinearFormReduction.lean#L1428) — With the two powers-of-two bounds on the number of constraints, use b + 1 + 2c′ for the margin parameter and 4^⌊(l+b+1)/2⌋ − 1 for the depth. |
+
+## Shifts in a local filtration
+
+The [ledger](data/subspace-shifts.tsv) covers 9 declarations in 2 source modules.
+
+Lean checks the five fields of the local filtration predicate in both directions.
+The checker uses this equivalence at Q.M43683 line 41 and Q.M63779 line 39, along with the auxiliary polynomial equivalence for the latter.
+Three weight identities in Q.M63779 (lines 20, 30 and 33) omit an unused primality instance in the reading. The comparison retains every other binder.
+The axiom audit uses the translated declarations themselves.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| Q.M43683 | [`exists_shiftProdVec_decomposition`](EffectiveSubspace/LinearFormReduction.lean#L2020) — Separate a distinguished coordinate with exponent prime to p, assuming E bounds every eᵢ + m + 1. |
+| Q.M63779 | [`evSlots_pole_filtration`](EffectiveSubspace/LinearFormReduction.lean#L2194) — Move the shifted pole estimate through evaluation, assuming the coefficients from the base field lie in filtration level zero. |
+
+## Multivariate specialization
+
+The [ledger](data/subspace-specialization.tsv) covers 43 declarations in 3 source modules.
+The comparison checks the two strengthened weight lemmas after removing the unused primality instance from their source signatures.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M88377 | [`MultivariateSpecializationSpec`](EffectiveSubspace/MultivariateSpecialization.lean#L45) — The target replaces the binary forms by pure powers in the second variable and raises the index of the null filtration from 1 to d + 1. |
+| P.M33011 | [`nullFiltration_chain`](EffectiveSubspace/MultivariateSpecialization.lean#L219) — Iterate filtration membership under the budget 2kStep ≤ k. The first two weight helpers discard an unused primality assumption in the reading. |
+| P.M20152 | [`multivariateSpecializationSpec`](EffectiveSubspace/MultivariateSpecialization.lean#L736) — Use the step ideal identity to specialize the individual binary forms and the filtration chain to combine the steps. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -884,6 +1060,18 @@ python3 scripts/verification.py abc-shear ARCHIVE_DIR
 python3 scripts/verification.py abc-predicates ARCHIVE_DIR
 python3 scripts/verification.py abc-coordinates ARCHIVE_DIR
 python3 scripts/verification.py mordell-geometry ARCHIVE_DIR
+python3 scripts/verification.py subspace-auxiliary ARCHIVE_DIR
+python3 scripts/verification.py subspace-derivatives ARCHIVE_DIR
+python3 scripts/verification.py subspace-fields ARCHIVE_DIR
+python3 scripts/verification.py subspace-forms ARCHIVE_DIR
+python3 scripts/verification.py subspace-frames ARCHIVE_DIR
+python3 scripts/verification.py subspace-gaps ARCHIVE_DIR
+python3 scripts/verification.py subspace-lattices ARCHIVE_DIR
+python3 scripts/verification.py subspace-linear ARCHIVE_DIR
+python3 scripts/verification.py subspace-minors ARCHIVE_DIR
+python3 scripts/verification.py subspace-series ARCHIVE_DIR
+python3 scripts/verification.py subspace-shifts ARCHIVE_DIR
+python3 scripts/verification.py subspace-specialization ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
