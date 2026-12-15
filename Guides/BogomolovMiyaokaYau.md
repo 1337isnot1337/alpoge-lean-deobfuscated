@@ -105,6 +105,48 @@ module, run `python3 scripts/edition.py --restore project-02 P.M65864`.
 
 **GlobalModel** (`Statements.BogomolovMiyaokaYau 300–301`) asks for **one** stable example over $\mathcal O_{\mathbb Q}$ of genus at least two. Follow `P.M16073 27` to `P.M68606 13–24, 90–112`. Put $H=X^4+X^3+X^2+X+1$. The proof uses the squarefree degree-eight polynomial $H^2+4X^4$. `P.M02207 254–274` constructs the quadratic function field with $y^2=H(x)^2+4x^4$ and uses the reciprocal coordinates $1/x,y/x^4$. The three independent regular forms $x^i\,dx/y$ for $i=0,1,2$ give genus at least three by `P.M14316 28–43`. The last step weakens this to the requested lower bound.
 
+### Why the three forms are also regular where $x$ has a pole
+
+To prove regularity of $x^i\,dx/y$ at every valuation ring $W$,
+the [proof splits on whether $x\in W$](../Edition/P/SurfaceInequalities/O/OcticHyperellipticModelExists.lean#L223-L230)
+(`P.M02207 218–225`). Here $i\le2$ because the index belongs to `Fin 3`.
+When $x\in W$, separability of the squarefree polynomial gives a Bézout
+relation. The [first case](../Edition/P/SurfaceInequalities/O/OcticHyperellipticModelExists.lean#L64-L96)
+uses it to rewrite the form over $W$ (`P.M02207 59–91`).
+Suppose instead that $x\notin W$.
+
+Put $t=x^{-1}\in W$ and $w=y/x^4$ (`P.M02207 109–111`). The reciprocal
+chart relation is $w^2=a^{\mathrm{rev}}(t)$ for the reversed polynomial
+$a^{\mathrm{rev}}$, proved in `P.M02207 27–33` and used at
+`P.M02207 112`; the exponent $4$ is half of $\deg a=8$. Hence
+$w\in W$, because $w^2\in W$ and a valuation ring is closed under
+taking square roots in this sense (`P.M02207 18–25` and
+`P.M02207 114`). Also $t$ has valuation strictly below $1$. A valuation of $1$ would put $x=t^{-1}$ back in $W$ (`P.M02207 115–118`).
+
+The decisive point is that $(w^2)^{-1}\in W$, which membership alone
+does not give. Write $a^{\mathrm{rev}}=\operatorname{lc}(a)+Xq$
+(`P.M02207 119–124`). The constant term lies in $\mathbb Q^\times$,
+so it and its inverse lie in $W$ and its valuation is exactly $1$
+(`P.M02207 93–102` and `P.M02207 125–129`). The remainder $t\,q(t)$
+has valuation below $1$ (`P.M02207 130–133`), so the ultrametric
+equality case gives valuation $1$ for $w^2$ itself, and inverting
+preserves membership (`P.M02207 134–137`).
+
+Differentiating $t=x^{-1}$ gives $dx=-x^2\,dt$
+(`P.M02207 140–143`). Since $w\,(w^2)^{-1}=x^4/y$ and $i\le 2$,
+the [pole calculation](../Edition/P/SurfaceInequalities/O/OcticHyperellipticModelExists.lean#L143-L155)
+gives
+$$
+\frac{x^i}{y}\,dx=-t^{2-i}\,w\,(w^2)^{-1}\,dt .
+$$
+The exponent $2-i$ is nonnegative, so all three factors of the
+coefficient lie in $W$ (`P.M02207 138–150`).
+Thus all three forms are regular everywhere. Their linear independence
+gives dimension at least three for the space of regular forms
+(`P.M14316 28–36`). The proof then [transfers that dimension](../Edition/P/SurfaceInequalities/G/GenusLowerBoundFromForms.lean#L42-L48)
+to the curve's function field and identifies it with the genus
+(`P.M14316 37–43`).
+
 Use parts 2 through 4 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [inventory command](../CONTRIBUTING.md#trace-the-mathematics).
 
 ```sh
