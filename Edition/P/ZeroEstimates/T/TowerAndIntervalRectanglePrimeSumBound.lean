@@ -16,20 +16,20 @@ open AuxiliaryTheory MeasureTheory
 theorem prime_weighted_tower_rect_estimate {σ : Type} [Fintype σ] {g : ExtendedGridPoint} {L : ℕ} (hConstants2 : σ → TowerConstants2 g L) (iA tA : σ → ℕ)
     (hK : g.K ≤ 2 * L) (hL : ∀ α, L ≤ iA α ∧ iA α ≤ tA α ∧ tA α ≤ g.K)
     (h1 : ∀ α i, iA α ≤ i → i < tA α → (hConstants2 α).hConstants2 i = 1) (h0 : ∀ α i, tA α ≤ i → (hConstants2 α).hConstants2 i = 0)
-    {r : σ → ℝ} {F : σ → ℝ → ℝ} {m c M j₀ vr w a integerShift B top ϑ : ℝ}
+    {r : σ → ℝ} {F : σ → ℝ → ℝ} {m c M j₀ vr w a kappa B top ϑ : ℝ}
     (hD : ∀ α, DepthProfileBounds (r α) (hConstants2 α).n (F α) (hConstants2 α).depthProfile m c M j₀ vr a top)
     (hVrPos : vr = Real.exp (L * g.η)) (hGridLowerBound : j₀ = g.β * vr) (hH : ∀ α, r α * a = g.β * Real.exp (tA α * g.η))
-    (hw : 0 < w) (hm : 0 < m) (ha : a = m ^ 2 * w) (hKappaNonneg6 : 0 ≤ integerShift) (hKappaJDivLeOne : integerShift * j₀ / w ≤ 1) (hB : 0 ≤ B)
-    (hF : ∀ μ, 2 * j₀ ≤ μ → (∑ α, r α) * integerShift * quarticKernel (μ / w) - Fintype.card σ * B ≤
+    (hw : 0 < w) (hm : 0 < m) (ha : a = m ^ 2 * w) (hKappaNonneg6 : 0 ≤ kappa) (hKappaJDivLeOne : kappa * j₀ / w ≤ 1) (hB : 0 ≤ B)
+    (hF : ∀ μ, 2 * j₀ ≤ μ → (∑ α, r α) * kappa * quarticKernel (μ / w) - Fintype.card σ * B ≤
       ∑ α, r α * F α (r α * μ))
     (ht : ∀ μ, 2 * j₀ ≤ μ → ∑ α, r α * (hConstants2 α).depthProfile (r α * μ) ≤
-      (∑ α, r α) * integerShift * quarticKernel (μ / w) + Fintype.card σ * B)
-    (hn : ∑ α, r α * ((hConstants2 α).n : ℝ) ≤ 4 * (∑ α, r α) * integerShift + Fintype.card σ * B)
+      (∑ α, r α) * kappa * quarticKernel (μ / w) + Fintype.card σ * B)
+    (hn : ∑ α, r α * ((hConstants2 α).n : ℝ) ≤ 4 * (∑ α, r α) * kappa + Fintype.card σ * B)
     (Ps : Finset Nat.Primes) (hP : ∀ P ∈ Ps, ∀ α, 4 * (r α * a) / (P : ℕ) ≤ g.β * Real.exp (iA α * g.η))
     (hTheta13 : 0 ≤ ϑ) (s : σ → Nat.Primes → ℝ)
     (hs : ∀ α, ∀ P ∈ Ps, s α P = depth (F α) (hConstants2 α).depthProfile j₀ vr (r α * a / (P : ℕ)) ∨
       (s α P = 0 ∧ depth (F α) (hConstants2 α).depthProfile j₀ vr (r α * a / (P : ℕ)) ≤ ϑ)) :
-    (∑ α, r α) * integerShift * a * ∑ P ∈ Ps, Real.log (P : ℕ) *
+    (∑ α, r α) * kappa * a * ∑ P ∈ Ps, Real.log (P : ℕ) *
         (quarticKernelIntegral (m ^ 2 / (P : ℕ)) / m ^ 2 -
           quarticKernelIntegral (vr * m ^ 2 / (P : ℕ)) / (vr * m ^ 2)) -
       ∑ P ∈ Ps, Real.log (P : ℕ) * (∑ α, (4 * (hConstants2 α).n * (g.β * Real.exp (iA α * g.η)) / (P : ℕ) +
@@ -38,7 +38,7 @@ theorem prime_weighted_tower_rect_estimate {σ : Type} [Fintype σ] {g : Extende
     ∑ P ∈ Ps, Real.log (P : ℕ) * ∑ α, ((g.intervalRect (iA α) (tA α)).auxiliary_structure_of_components (r α * a) (s α P) (P : ℕ) +
       ((hConstants2 α).towerRect (iA α)).auxiliary_structure_of_components (g.β * Real.exp (iA α * g.η)) (s α P) (P : ℕ) -
       s α P * Real.log (P : ℕ)) := by
-  have hper : ∀ P ∈ Ps, (∑ α, r α) * integerShift * a *
+  have hper : ∀ P ∈ Ps, (∑ α, r α) * kappa * a *
         (quarticKernelIntegral (m ^ 2 / (P : ℕ)) / m ^ 2 -
           quarticKernelIntegral (vr * m ^ 2 / (P : ℕ)) / (vr * m ^ 2)) -
       ((∑ α, (4 * (hConstants2 α).n * (g.β * Real.exp (iA α * g.η)) / (P : ℕ) +

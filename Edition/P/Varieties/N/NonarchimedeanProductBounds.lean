@@ -23,7 +23,7 @@ theorem product_bound_of_foundations : CoreFoundations → NonarchimedeanProduct
     (mu (hProj (ad i (.const 1)) i) (ad (mu (mu i i) (hProj (ad (ad i i) (.const 2)) i)) (.const 1)))) (ad i (.const 2)), fun σ => ⟨?_, ?_⟩⟩
   · have := σ.factorial_pos
     positivity
-  rintro k T p q h m K _ _ y τ π z Ξ t w v dim o Λ s - ⟨c1, c2⟩ hv hLambda hl
+  rintro k T p q h m K _ _ y τ π z Ξ t w v expansionCoeffs o Λ s - ⟨c1, c2⟩ hv hLambda hl
   have d : k.factorial ∣ σ.factorial * ((σ + 1) ^ σ * (σ * σ * (σ + σ + 2) ^ σ + 1)) :=
     (Nat.factorial_dvd_factorial (by omega)).mul_right _
   have n1 := discriminant_estimates_le_bound (show k + p + h + m ≤ σ by omega)
@@ -48,7 +48,7 @@ theorem product_bound_of_foundations : CoreFoundations → NonarchimedeanProduct
     rw [mul_pow, ← mul_assoc]
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast nm) (pow_nonneg hLamNonneg m)
   · obtain ⟨j, hj⟩ := (e.valuationCriterion _ _ K k h _ _ _ w c1 fun _ => hw0Le).1 hw
-    have b := nonarch_weighted_product_le (x := k.factorial * o.elim 1 τ) (π := π) (t := t j) (v := fun i a => k.factorial * v i a) (dim := fun i a => ∑ l, k.factorial * Ξ j (a, l) * dim i l) hw
+    have b := nonarch_weighted_product_le (x := k.factorial * o.elim 1 τ) (π := π) (t := t j) (v := fun i a => k.factorial * v i a) (expansionCoeffs := fun i a => ∑ l, k.factorial * Ξ j (a, l) * expansionCoeffs i l) hw
       (fun i a => by simp only [hv j, Finset.mul_sum, mul_assoc, mul_left_comm]) hLamNonneg (fun L => by
         rw [mul_assoc, map_mul]
         exact mul_le_of_le_mul_invOrOne zero_le_one ((hj (.inl (o, L)) hw0Le).trans_eq (one_mul _).symm)) fun i a => .inr (ProductExpansionNormBounds.nonarchimedean_sum_le7 hw hLamNonneg fun l => by

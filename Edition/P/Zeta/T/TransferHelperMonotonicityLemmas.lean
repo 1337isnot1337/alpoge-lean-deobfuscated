@@ -70,38 +70,38 @@ theorem harmonic_balance_zero_errors {c : ℕ} {Θ : ℝ} {w : ZeroEstimates.Set
     le_rfl, le_rfl⟩
 
 
-theorem scaled_sum_estimate {s δ e1 secondErr thirdErr errBound2 κ u v scaleFactor9 hRep4 o deltaR exponent5 C1 : ℝ} (hs : 1 ≤ s) (hδ : 0 ≤ δ)
+theorem scaled_sum_estimate {s δ e1 secondErr thirdErr errBound2 κ u v scaleFactor9 hRep4 o deltaR exponent C1 : ℝ} (hs : 1 ≤ s) (hδ : 0 ≤ δ)
     (he1 : 0 ≤ e1) (hE1Le2 : e1 ≤ errBound2) (hSecondNonneg5 : 0 ≤ secondErr) (hDigitSumFive : secondErr ≤ errBound2) (hThirdNonneg : 0 ≤ thirdErr) (hExpBound10 : thirdErr ≤ errBound2)
     (hκ : κ ≤ 2 * errBound2) (hu : u ≤ errBound2) (hNz2 : 0 ≤ v) (hWitness : v ≤ errBound2) (hScaleNonneg12 : 0 ≤ scaleFactor9) (hrx : 0 ≤ hRep4) (ho : 0 ≤ o)
     (hδr : 0 ≤ deltaR) (hC1Nonneg2 : 0 ≤ C1) :
     δ * s + e1 * s + 8 * κ + secondErr + 20 * (thirdErr + C1 * (hRep4 * o + deltaR)) + u
-        + 2 * ((exponent5 * errBound2 + exponent5 * scaleFactor9) * s + exponent5 * errBound2 + exponent5 * v) ≤
-      (δ + (100 + 10 * |exponent5| + 20 * C1) * errBound2 + (100 + 10 * |exponent5| + 20 * C1) * scaleFactor9
-        + (100 + 10 * |exponent5| + 20 * C1) * hRep4 * o + (100 + 10 * |exponent5| + 20 * C1) * deltaR - 2 * e1) * s := by
+        + 2 * ((exponent * errBound2 + exponent * scaleFactor9) * s + exponent * errBound2 + exponent * v) ≤
+      (δ + (100 + 10 * |exponent| + 20 * C1) * errBound2 + (100 + 10 * |exponent| + 20 * C1) * scaleFactor9
+        + (100 + 10 * |exponent| + 20 * C1) * hRep4 * o + (100 + 10 * |exponent| + 20 * C1) * deltaR - 2 * e1) * s := by
   have hs0 : 0 ≤ s := by linarith
   have hSevenNonneg : 0 ≤ errBound2 := he1.trans hE1Le2
-  have hA := abs_nonneg exponent5
-  have hExponentLeAbs := le_abs_self exponent5
+  have hA := abs_nonneg exponent
+  have hExponentLeAbs := le_abs_self exponent
   have up : ∀ x : ℝ, 0 ≤ x → x ≤ x * s := fun x hx => le_mul_of_one_le_right hx hs
-  have f1 : exponent5 * errBound2 * s ≤ |exponent5| * errBound2 * s := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hExponentLeAbs hSevenNonneg) hs0
-  have f2 : exponent5 * scaleFactor9 * s ≤ |exponent5| * scaleFactor9 * s := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hExponentLeAbs hScaleNonneg12) hs0
-  have hExponentSevenLeScaled : exponent5 * errBound2 ≤ |exponent5| * errBound2 * s :=
+  have f1 : exponent * errBound2 * s ≤ |exponent| * errBound2 * s := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hExponentLeAbs hSevenNonneg) hs0
+  have f2 : exponent * scaleFactor9 * s ≤ |exponent| * scaleFactor9 * s := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hExponentLeAbs hScaleNonneg12) hs0
+  have hExponentSevenLeScaled : exponent * errBound2 ≤ |exponent| * errBound2 * s :=
     (mul_le_mul_of_nonneg_right hExponentLeAbs hSevenNonneg).trans (up _ (mul_nonneg hA hSevenNonneg))
-  have hExponentVLeScaled : exponent5 * v ≤ |exponent5| * errBound2 * s :=
+  have hExponentVLeScaled : exponent * v ≤ |exponent| * errBound2 * s :=
     ((mul_le_mul_of_nonneg_right hExponentLeAbs hNz2).trans (mul_le_mul_of_nonneg_left hWitness hA)).trans (up _ (mul_nonneg hA hSevenNonneg))
   have hSevenLeScaled : errBound2 ≤ errBound2 * s := up _ hSevenNonneg
   have hCFiberOLeScaled : C1 * hRep4 * o ≤ C1 * hRep4 * o * s := up _ (mul_nonneg (mul_nonneg hC1Nonneg2 hrx) ho)
   have hCDeltaRLeScaled : C1 * deltaR ≤ C1 * deltaR * s := up _ (mul_nonneg hC1Nonneg2 hδr)
   have hEOneScaledLeSevenScaled : e1 * s ≤ errBound2 * s := mul_le_mul_of_nonneg_right hE1Le2 hs0
   have g1 : 0 ≤ C1 * errBound2 * s := mul_nonneg (mul_nonneg hC1Nonneg2 hSevenNonneg) hs0
-  have g2 : 0 ≤ |exponent5| * errBound2 * s := mul_nonneg (mul_nonneg hA hSevenNonneg) hs0
+  have g2 : 0 ≤ |exponent| * errBound2 * s := mul_nonneg (mul_nonneg hA hSevenNonneg) hs0
   have hScaleMulSNonneg : 0 ≤ scaleFactor9 * s := mul_nonneg hScaleNonneg12 hs0
-  have hAbsExpScaleMulSNonneg : 0 ≤ |exponent5| * scaleFactor9 * s := mul_nonneg (mul_nonneg hA hScaleNonneg12) hs0
+  have hAbsExpScaleMulSNonneg : 0 ≤ |exponent| * scaleFactor9 * s := mul_nonneg (mul_nonneg hA hScaleNonneg12) hs0
   have hCScaleMulSNonneg : 0 ≤ C1 * scaleFactor9 * s := mul_nonneg (mul_nonneg hC1Nonneg2 hScaleNonneg12) hs0
   have hFiberOMulSNonneg : 0 ≤ hRep4 * o * s := mul_nonneg (mul_nonneg hrx ho) hs0
-  have hAbsExpFiberOMulSNonneg : 0 ≤ |exponent5| * hRep4 * o * s := mul_nonneg (mul_nonneg (mul_nonneg hA hrx) ho) hs0
+  have hAbsExpFiberOMulSNonneg : 0 ≤ |exponent| * hRep4 * o * s := mul_nonneg (mul_nonneg (mul_nonneg hA hrx) ho) hs0
   have hDeltaRMulSNonneg : 0 ≤ deltaR * s := mul_nonneg hδr hs0
-  have hAbsExpDeltaRMulSNonneg : 0 ≤ |exponent5| * deltaR * s := mul_nonneg (mul_nonneg hA hδr) hs0
+  have hAbsExpDeltaRMulSNonneg : 0 ≤ |exponent| * deltaR * s := mul_nonneg (mul_nonneg hA hδr) hs0
   have hSevenMulSNonneg : 0 ≤ errBound2 * s := mul_nonneg hSevenNonneg hs0
   nlinarith only [f1, f2, hExponentSevenLeScaled, hExponentVLeScaled, hSevenLeScaled, hCFiberOLeScaled, hCDeltaRLeScaled, hEOneScaledLeSevenScaled, g1, g2, hScaleMulSNonneg, hAbsExpScaleMulSNonneg, hCScaleMulSNonneg, hFiberOMulSNonneg, hAbsExpFiberOMulSNonneg, hDeltaRMulSNonneg, hAbsExpDeltaRMulSNonneg, hSevenMulSNonneg, hDigitSumFive, hExpBound10, hκ, hu, hδ]
 

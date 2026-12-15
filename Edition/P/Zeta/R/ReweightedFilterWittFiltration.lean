@@ -19,14 +19,14 @@ namespace ZetaTheory.BlockIndex3.Supply.MonotoneStep
 
 open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZetaTheory.ProjectiveLineShells ZetaTheory.Filter
 
-theorem reweighted_filterFamily_witt_filtered {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {κ m modulus_eq_step_mul_succ2 C : ℕ} [NeZero modulus_eq_step_mul_succ2] {ϖ : ℝ≥0} {R : ℕ} {Θ : ℝ}
+theorem reweighted_filterFamily_witt_filtered {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {κ m secondaryModulus C : ℕ} [NeZero secondaryModulus] {ϖ : ℝ≥0} {R : ℕ} {Θ : ℝ}
     (hΘ : 100 ≤ Θ) (hκ : (κ : ℝ) ≤ Θ) (hm : (m : ℝ) ≤ Θ) (hC : 8 ≤ C) (hϖ : 0 < (ϖ : ℝ))
-    (hR : (ϖ : ℝ) * Θ ^ C ≤ R) (hLogNPrimeLeTheta : Real.log modulus_eq_step_mul_succ2 ≤ Θ) (hLogTNonneg5 : Real.log sc.T ≤ Θ) :
+    (hR : (ϖ : ℝ) * Θ ^ C ≤ R) (hLogNPrimeLeTheta : Real.log secondaryModulus ≤ Θ) (hLogTNonneg5 : Real.log sc.T ≤ Θ) :
     (∀ v, TransferCertificate.HasUniformBoundedApproximation (StructuralData.smul (nodeWeight v) (TransferCertificate.reweight (gapWeight m 0 v) id
-        (filterFamily (w := w) 0 v (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2)))) ((R : ℝ) / ϖ) (sc.T)⁻¹) ∧
-    (∀ v, TransferCertificate.HasUniformBoundedApproximation (StructuralData.smul (nodeWeight v) (filterFamily (w := w) 0 v (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2)))
+        (filterFamily (w := w) 0 v (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus)))) ((R : ℝ) / ϖ) (sc.T)⁻¹) ∧
+    (∀ v, TransferCertificate.HasUniformBoundedApproximation (StructuralData.smul (nodeWeight v) (filterFamily (w := w) 0 v (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus)))
         ((R : ℝ) / ϖ) (sc.T)⁻¹) ∧
-    ∃ R₀ : ℕ, TransferCertificate.HasUniformBoundedApproximation (StructuralData.scaledPartitionFamily (w := w) (Γ := weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2) 1) ((R₀ : ℝ) / ϖ) (sc.T)⁻¹ := by
+    ∃ R₀ : ℕ, TransferCertificate.HasUniformBoundedApproximation (StructuralData.scaledPartitionFamily (w := w) (Γ := weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus) 1) ((R₀ : ℝ) / ϖ) (sc.T)⁻¹ := by
   have hHundredLeT : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
   have hTPos : (0 : ℝ) < sc.T := by linarith
   have hTNeZero : sc.T ≠ 0 := hTPos.ne'
@@ -35,15 +35,15 @@ theorem reweighted_filterFamily_witt_filtered {w : ZeroEstimates.Setup2} {sc : I
   have hThetaPos2 : (0 : ℝ) < Θ := by linarith
   have hσ : (1 : ℝ) ≤ Θ := by linarith
   have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-  have hH : ∀ X : SampleDomain → weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2, Uniform2 X → AuxiliaryTheory.PrimeCoordinates.H X ≤ Θ ^ 2 := by
+  have hH : ∀ X : SampleDomain → weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus, Uniform2 X → AuxiliaryTheory.PrimeCoordinates.H X ≤ Θ ^ 2 := by
     intro X hX
-    have hcard : Fintype.card (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2) = modulus_eq_step_mul_succ2 ^ κ := by
+    have hcard : Fintype.card (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus) = secondaryModulus ^ κ := by
       simp [weightedSimplex, CoordIndex2, Fintype.card_prod, Fintype.card_fun, ZMod.card]
-    have hN1 : (1 : ℝ) ≤ modulus_eq_step_mul_succ2 := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne modulus_eq_step_mul_succ2)
-    have hLogIteratedBoundNonneg : 0 ≤ Real.log modulus_eq_step_mul_succ2 := Real.log_nonneg hN1
-    calc AuxiliaryTheory.PrimeCoordinates.H X ≤ Real.log (Fintype.card (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2)) :=
+    have hN1 : (1 : ℝ) ≤ secondaryModulus := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne secondaryModulus)
+    have hLogIteratedBoundNonneg : 0 ≤ Real.log secondaryModulus := Real.log_nonneg hN1
+    calc AuxiliaryTheory.PrimeCoordinates.H X ≤ Real.log (Fintype.card (weightedSimplex ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus)) :=
           entropy_le_log_card hX.1
-      _ = κ * Real.log modulus_eq_step_mul_succ2 := by rw [hcard]; push_cast; rw [Real.log_pow]
+      _ = κ * Real.log secondaryModulus := by rw [hcard]; push_cast; rw [Real.log_pow]
       _ ≤ Θ * Θ := mul_le_mul hκ hLogNPrimeLeTheta hLogIteratedBoundNonneg hThetaNonneg
       _ = Θ ^ 2 := by ring
   obtain ⟨δ, hDeltaDef⟩ : ∃ δ : ℝ, δ = (sc.T)⁻¹ / (4 * m + 4) := ⟨_, rfl⟩
@@ -85,9 +85,9 @@ theorem reweighted_filterFamily_witt_filtered {w : ZeroEstimates.Setup2} {sc : I
     calc 560 * Θ ^ 3 ≤ Θ ^ 5 * Θ ^ 3 := mul_le_mul_of_nonneg_right h5 (pow_nonneg hThetaNonneg 3)
       _ = Θ ^ 8 := by ring
   have hr1 : 20 * Θ * (1 + Real.log (Θ / δ)) ≤ (R : ℝ) / ϖ := by nlinarith
-  have hF : ∀ v, TransferCertificate.HasUniformBoundedApproximation (StructuralData.smul (nodeWeight v) (filterFamily (w := w) 0 v (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2)))
+  have hF : ∀ v, TransferCertificate.HasUniformBoundedApproximation (StructuralData.smul (nodeWeight v) (filterFamily (w := w) 0 v (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus)))
       ((nodeWeight v : ℝ) * ((0 : ℕ) * (20 * 1 * (1 + Real.log (1 / 1))))) ((nodeWeight v : ℝ) * ((0 : ℕ) * 1)) := fun v =>
-    ZetaTheory.ImportedBelow.exists_const_filtered_shift (w := w) (m := 0) v (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2) (nodeWeight v) le_rfl one_pos le_rfl
+    ZetaTheory.ImportedBelow.exists_const_filtered_shift (w := w) (m := 0) v (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus) (nodeWeight v) le_rfl one_pos le_rfl
       (fun _ _ i hi => absurd hi (Nat.not_lt_zero i))
   refine ⟨fun v => ?_, fun v => ?_, ⟨R, ?_⟩⟩
   · intro X hX
@@ -102,11 +102,11 @@ theorem reweighted_filterFamily_witt_filtered {w : ZeroEstimates.Setup2} {sc : I
         mul_le_mul hFactorLeFour (mul_le_mul (hρ.trans hm) hThetaLogRatioBound hr0 hThetaNonneg) (mul_nonneg (gapWeight m 0 v).2 hr0) (by norm_num)
       simp only [Nat.cast_zero, zero_mul, mul_zero, zero_add]
       nlinarith
-    · show dist _ ((nodeWeight v) • ((filterFamily (w := w) 0 v (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2)).Y X ⊞₂
+    · show dist _ ((nodeWeight v) • ((filterFamily (w := w) 0 v (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus)).Y X ⊞₂
           (gapWeight m 0 v) • partitionValue w.A.toEquivariantModel fun o => id (X o))) ≤ _
       rw [MetricCone.smul_box]
       refine (MetricCone.dist_box_eq_of_compatible _ _ _ _).trans ?_
-      have e1 : dist u₀ ((nodeWeight v) • (filterFamily (w := w) 0 v (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) modulus_eq_step_mul_succ2)).Y X) ≤ 0 := by
+      have e1 : dist u₀ ((nodeWeight v) • (filterFamily (w := w) 0 v (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus)).Y X) ≤ 0 := by
         have := hd₀
         simp only [Nat.cast_zero, zero_mul, mul_zero] at this
         exact this

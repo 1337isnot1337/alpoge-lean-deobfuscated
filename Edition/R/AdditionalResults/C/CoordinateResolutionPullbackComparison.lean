@@ -90,7 +90,7 @@ theorem coordinate_pullback_same_ambient
   have hOrderLe : ∀ x : ↥(BoundaryPullbackComparison.reducedPullbackProblem S q).scheme,
       orderAt (BoundaryPullbackComparison.reducedPullbackProblem S q).ideal x ≤ ((S.mult : ℕ) : ℕ∞) :=
     CoordinateResolutionPullback.order_bound_smooth_pullback S q hV hO
-  have hAux : (CoordinateCoverResolutionEquations.auxiliaryProblem S
+  have hDimLe : (CoordinateCoverResolutionEquations.auxiliaryProblem S
       (CoordinateResolutionPullback.partialBoundaryResolution hinv T A S S.boundary.length) hLftS
       [CoordinateCoverResolution.finalTransform (CoordinateResolutionPullback.partialBoundaryResolution hinv T A S S.boundary.length) H]
       S.boundary.length).dim ≤ T.dim :=
@@ -98,7 +98,7 @@ theorem coordinate_pullback_same_ambient
   have hPAux : P (CoordinateCoverResolutionEquations.auxiliaryProblem S
       (CoordinateResolutionPullback.partialBoundaryResolution hinv T A S S.boundary.length) hLftS
       [CoordinateCoverResolution.finalTransform (CoordinateResolutionPullback.partialBoundaryResolution hinv T A S S.boundary.length) H]
-      S.boundary.length).dim := hmono _ _ hAux hBase73
+      S.boundary.length).dim := hmono _ _ hDimLe hBase73
   have hProjectionCondition : IsSimpleNormalCrossings
       ((CoordinateResolutionPullback.partialBoundaryResolution hinv T A S S.boundary.length).proj
         (CoordinateResolutionPullback.partialBoundaryResolution hinv T A S S.boundary.length).length ≫ S.structureMap2)
@@ -163,7 +163,7 @@ theorem coordinate_pullback_same_ambient
       (BoundaryPullbackComparison.reducedPullbackProblem S q).boundary.length)
     (Datum2 := hComparison) (hLftS := hLftS) (hLftReduced := hLftReduced) (hinv := hinv) (T := T) (hCoverCenter := hCoverCenter)
     (hspec := hspec 0) (H := H) (hV := hV) (hV' := hV') (hm := hm) (hO := hO) (hOrderLe := hOrderLe)
-    (hAux := hAux) (hPAux := hPAux) (hVU := hVU) (hAuxReduced := hAuxReduced) (hPAuxReduced := hPAuxReduced) (hVU' := hVU')
+    (hDimLe := hDimLe) (hPAux := hPAux) (hVU := hVU) (hAuxReduced := hAuxReduced) (hPAuxReduced := hPAuxReduced) (hVU' := hVU')
     (hsep := hsep) (hReducedProp := hReducedProp)
 
 theorem indexed_coordinate_pullback

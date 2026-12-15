@@ -151,11 +151,11 @@ theorem asympMonotone_with_aux_modulus : ∃ C₁ c₁ : ℕ, ∀ C c : ℕ, C�
   have hTLeTwiceFloorT : sc.T ≤ 2 * (⌊sc.T⌋₊ : ℝ) := by
     have := Nat.lt_floor_add_one sc.T
     linarith
-  obtain ⟨nPrime, hNPrimeEq⟩ : ∃ nPrime : ℕ, nPrime = q' * ⌊sc.T⌋₊ ^ 8 := ⟨_, rfl⟩
-  have hNPrimeNeZero : nPrime ≠ 0 := by rw [hNPrimeEq]; exact mul_ne_zero (NeZero.ne q') (pow_ne_zero _ (by omega))
-  have : NeZero nPrime := ⟨hNPrimeNeZero⟩
-  have hNPrimeCast : (nPrime : ℝ) = q' * (⌊sc.T⌋₊ : ℝ) ^ 8 := by rw [hNPrimeEq]; push_cast; ring
-  have hNPrimeMulTFourthLeN : (nPrime : ℝ) * sc.T ^ 4 ≤ N := by
+  obtain ⟨secondaryModulus, hNPrimeEq⟩ : ∃ secondaryModulus : ℕ, secondaryModulus = q' * ⌊sc.T⌋₊ ^ 8 := ⟨_, rfl⟩
+  have hNPrimeNeZero : secondaryModulus ≠ 0 := by rw [hNPrimeEq]; exact mul_ne_zero (NeZero.ne q') (pow_ne_zero _ (by omega))
+  have : NeZero secondaryModulus := ⟨hNPrimeNeZero⟩
+  have hNPrimeCast : (secondaryModulus : ℝ) = q' * (⌊sc.T⌋₊ : ℝ) ^ 8 := by rw [hNPrimeEq]; push_cast; ring
+  have hNPrimeMulTFourthLeN : (secondaryModulus : ℝ) * sc.T ^ 4 ≤ N := by
     rw [hNPrimeCast]
     have a1 : (⌊sc.T⌋₊ : ℝ) ^ 8 ≤ sc.T ^ 8 := pow_le_pow_left₀ (by positivity) hFloorTLeT 8
     have a2 : sc.T ^ 12 ≤ sc.T ^ c := pow_le_pow_right₀ hOneLeT5 hc
@@ -164,13 +164,13 @@ theorem asympMonotone_with_aux_modulus : ∃ C₁ c₁ : ℕ, ∀ C c : ℕ, C�
       _ = q' * sc.T ^ 12 := by ring
       _ ≤ q' * sc.T ^ c := mul_le_mul_of_nonneg_left a2 hQNonneg2
       _ ≤ N := hq'
-  have hLogNPrimeLeTheta : Real.log nPrime ≤ Θ := by
-    have hOneLeNPrime : (1 : ℝ) ≤ nPrime := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hNPrimeNeZero
-    have : (nPrime : ℝ) ≤ N := by
-      have := mul_le_mul_of_nonneg_left (one_le_pow₀ hOneLeT5 : (1 : ℝ) ≤ sc.T ^ 4) (by linarith : (0 : ℝ) ≤ nPrime)
+  have hLogNPrimeLeTheta : Real.log secondaryModulus ≤ Θ := by
+    have hOneLeNPrime : (1 : ℝ) ≤ secondaryModulus := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hNPrimeNeZero
+    have : (secondaryModulus : ℝ) ≤ N := by
+      have := mul_le_mul_of_nonneg_left (one_le_pow₀ hOneLeT5 : (1 : ℝ) ≤ sc.T ^ 4) (by linarith : (0 : ℝ) ≤ secondaryModulus)
       linarith
     exact (Real.log_le_log (by linarith) this).trans hLogNLe3
-  have hZeroMapInjective : Function.Injective (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) nPrime) := by
+  have hZeroMapInjective : Function.Injective (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus) := by
     intro x y hxy
     have hx0 := Finset.mem_singleton.mp x.1.2
     have hy0 := Finset.mem_singleton.mp y.1.2
@@ -178,14 +178,14 @@ theorem asympMonotone_with_aux_modulus : ∃ C₁ c₁ : ℕ, ∀ C c : ℕ, C�
     have h := congrFun hxy α
     simp only [gridLiftInt, hx0, hy0, Pi.zero_apply, mul_zero, zero_add, Nat.cast_inj] at h
     exact ZMod.val_injective _ h
-  have hB0 : ∀ x α, |(gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) nPrime x α : ℝ)| ≤ nPrime := by
+  have hB0 : ∀ x α, |(gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus x α : ℝ)| ≤ secondaryModulus := by
     intro x α
     have hx0 := Finset.mem_singleton.mp x.1.2
     simp only [gridLiftInt, hx0, Pi.zero_apply, mul_zero, zero_add, Int.cast_natCast]
     rw [abs_of_nonneg (Nat.cast_nonneg _)]
     exact_mod_cast (ZMod.val_lt _).le
-  have hUniformLe : ∀ v, Le (addLowerEncoding 𝓔 N ({0} : Finset (CoordIndex2 κ 0 → ℤ)) nPrime) (filterFamily (w := w) m v (gridLiftInt 𝓔 N))
-      (TransferCertificate.reweight (gapWeight m 0 v) id (filterFamily (w := w) 0 v (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) nPrime))) (PrimePowerApproximation.lowDigitSum sc 7) :=
+  have hUniformLe : ∀ v, Le (addLowerEncoding 𝓔 N ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus) (filterFamily (w := w) m v (gridLiftInt 𝓔 N))
+      (TransferCertificate.reweight (gapWeight m 0 v) id (filterFamily (w := w) 0 v (gridLiftInt ({0} : Finset (CoordIndex2 κ 0 → ℤ)) secondaryModulus))) (PrimePowerApproximation.lowDigitSum sc 7) :=
     fun v => addLowerEncoding_le_filterFamily hScaleOk (by omega) hinj hZeroMapInjective hB0 hNPrimeMulTFourthLeN hLogNLeTPow hKappaMulSuccLeTPow v
   obtain ⟨hVarpiPos2, hBalanceEstimate⟩ := MonotoneStep.radius_pos_inv_le sc g i₀ hTwoThousandFiveHundredLeT hϖ hBalance.1.2
   have hVarpiLower2 : 0 < ϖ := by exact_mod_cast hVarpiPos2
@@ -200,14 +200,14 @@ theorem asympMonotone_with_aux_modulus : ∃ C₁ c₁ : ℕ, ∀ C c : ℕ, C�
     fun h X hX => (h X hX).imp fun _ hu => ⟨hu.1, hu.2.trans hInvTLeLowDigitSum⟩
   have hSmulApproximation : ∀ v, TransferCertificate.HasUniformBoundedApproximation (StructuralData.smul (nodeWeight v) (filterFamily (w := w) m v (gridLiftInt 𝓔 N))) ((R : ℝ) / ϖ) (PrimePowerApproximation.lowDigitSum sc 7) :=
     fun v => hmono (MonotoneStep.filterFamily_witt_filtered hΘ hKappaLe hmLeTheta hm hEightLeC hThetaLowerAux hVarpiPos2 hR1 hinj hCoeffAbsBound hLogNLe3 hLogTLeTheta v)
-  obtain ⟨hLow, hConstantTerm, R₀, hPartition⟩ := MonotoneStep.reweighted_filterFamily_witt_filtered (w := w) (sc := sc) (κ := κ) (m := m) (nPrime := nPrime)
+  obtain ⟨hLow, hConstantTerm, R₀, hPartition⟩ := MonotoneStep.reweighted_filterFamily_witt_filtered (w := w) (sc := sc) (κ := κ) (m := m) (secondaryModulus := secondaryModulus)
     hΘ hKappaLe hmLeTheta hEightLeC hVarpiPos2 hR1 hLogNPrimeLeTheta hLogTLeTheta
-  obtain ⟨hFirstEstimate, hSecondEstimate⟩ := MonotoneStep.zero_rows_base_case (w := w) (sc := sc) (g := g) (κ := κ) (nPrime := nPrime) (N₁ := q')
+  obtain ⟨hFirstEstimate, hSecondEstimate⟩ := MonotoneStep.zero_rows_base_case (w := w) (sc := sc) (g := g) (κ := κ) (secondaryModulus := secondaryModulus) (N₁ := q')
     (R := R) (i₀ := i₀) (kl := kl) (logTwoSteps := logTwoSteps) hVarpiLower2 hBalanceEstimate
-  obtain ⟨τ, hτ⟩ : ∃ τ : ℝ, τ = ((κ * (0 + 1) * q' : ℕ) : ℝ) / nPrime := ⟨_, rfl⟩
-  have hNPrimePos2 : (0 : ℝ) < nPrime := by exact_mod_cast Nat.pos_of_ne_zero hNPrimeNeZero
+  obtain ⟨τ, hτ⟩ : ∃ τ : ℝ, τ = ((κ * (0 + 1) * q' : ℕ) : ℝ) / secondaryModulus := ⟨_, rfl⟩
+  have hNPrimePos2 : (0 : ℝ) < secondaryModulus := by exact_mod_cast Nat.pos_of_ne_zero hNPrimeNeZero
   have hTauNonneg : 0 ≤ τ := by rw [hτ]; positivity
-  have hKappaMulQLeTauNPrime : ((κ * (0 + 1) * q' : ℕ) : ℝ) ≤ τ * nPrime := by rw [hτ]; exact (div_mul_cancel₀ _ hNPrimePos2.ne').ge
+  have hKappaMulQLeTauNPrime : ((κ * (0 + 1) * q' : ℕ) : ℝ) ≤ τ * secondaryModulus := by rw [hτ]; exact (div_mul_cancel₀ _ hNPrimePos2.ne').ge
   have hKappaLeFloorT : (κ : ℝ) ≤ (⌊sc.T⌋₊ : ℝ) := by
     have hKappaLeT : (κ : ℝ) ≤ sc.T := hKappaLe.trans ((le_self_pow₀ hOneLeTheta (by omega)).trans hThetaLeT)
     exact_mod_cast Nat.le_floor hKappaLeT
@@ -223,7 +223,7 @@ theorem asympMonotone_with_aux_modulus : ∃ C₁ c₁ : ℕ, ∀ C c : ℕ, C�
     linarith
   have hτ1 : τ ≤ 1 := hTauLeTwoDivT.trans (by rw [div_le_one hTPos]; linarith)
   have hk := MonotoneStep.offset_le_rpow hT hTauNonneg hTauLeTwoDivT hS
-  have h := approximation_at_zero (w := w) (sc := sc) (g := g) (κ := κ) (m := m) (k := 0) (N := N) (nPrime := nPrime) (N₁ := q')
+  have h := approximation_at_zero (w := w) (sc := sc) (g := g) (κ := κ) (m := m) (k := 0) (N := N) (secondaryModulus := secondaryModulus) (N₁ := q')
     (𝓔 := 𝓔) (targetEquations := ({0} : Finset (CoordIndex2 κ 0 → ℤ))) (ϖ := ϖ) (R := R) (R₀ := R₀) (i₀ := i₀) (kl := kl) (logTwoSteps := logTwoSteps)
     (δ := PrimePowerApproximation.lowDigitSum sc 7) (δ' := PrimePowerApproximation.lowDigitSum sc 7) (o := PrimePowerApproximation.lowDigitSum sc 7) (e := PrimePowerApproximation.lowDigitSum sc 7) (S := Θ ^ C) (τ := τ)
     hScaleOk (by omega) hVarpiLower2 ho hS hinj hZeroMapInjective (Finset.singleton_nonempty 0) hSmulApproximation (fun v => hmono (hLow v))

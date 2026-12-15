@@ -196,7 +196,7 @@ theorem partial_eval_zero_of_block (c : card τ + card δ ≤ g) (h : Condition 
   rw [map_zero, eval_partial_eval2, hWitness P p, ← eval_partial_eval2, e, map_zero]
 
 include right_base_of_compatible_forms
-variable {T : Set (MvPolynomial (ι ⊕ ν) Qbar)} {X X' : Set (ν → K)} {ξ : ν → L} {compositeMap : ν → L'}
+variable {T : Set (MvPolynomial (ι ⊕ ν) Qbar)} {X X' : Set (ν → K)} {ξ : ν → L} {genericPoint : ν → L'}
 
 theorem vanishing_ideal_prime_of_parameter_transfer (hFiberBounds2 : fiberIdealAndSubspaceBounds) [Uncountable K] {s : ℕ} {κ η : ι → K} (c : card ι + card ν ≤ s) (hT : ∀ A ∈ T, productCoeff s A)
     (hg : 9 * (U 9 s * ((U 9 s + 1) ^ s + s) + (U 9 s + 1) ^ s + U 9 s) + 9 ≤ g) (h : Condition (U 9 (U 9 (U 3 g))) κ η)
@@ -257,16 +257,16 @@ theorem translateWitt {M : Finset (ν →₀ ℕ)} {M' : Finset (Option δ →�
     (hT : ∀ A ∈ T, productCoeff g A) (d : ∀ m ∈ M, m.degree < g) (d' : ∀ m ∈ M', m.degree < g)
     (c : 3 * (card τ + card ι + card ν + card δ + card M + card M') + 9 ≤ g) (h : Condition (U 9 (U 9 (U 3 g))) z z')
     (hX : ∀ x, x ∈ X ↔ ∀ A ∈ T, aeval (Sum.elim (z ∘ e) x) A = 0) (hξ : ∀ P, aeval ξ P = 0 ↔ ∀ x ∈ X, eval x P = 0)
-    (hX' : ∀ x, x ∈ X' ↔ ∀ A ∈ T, aeval (Sum.elim (z' ∘ e) x) A = 0) (hVanish79 : ∀ P, aeval compositeMap P = 0 ↔ ∀ x ∈ X', eval x P = 0)
+    (hX' : ∀ x, x ∈ X' ↔ ∀ A ∈ T, aeval (Sum.elim (z' ∘ e) x) A = 0) (hVanish79 : ∀ P, aeval genericPoint P = 0 ↔ ∀ x ∈ X', eval x P = 0)
     (base_specialization : aeval ξ (bracket2 (z ∘ i none)) ≠ 0)
     (ind : AlgebraicIndependent K fun o => aeval ξ (bracket2 (z ∘ i (some (some o)))) / aeval ξ (bracket2 (z ∘ i none)))
     (hR : aeval (fun o => aeval ξ (bracket2 (z ∘ i (some o))) / aeval ξ (bracket2 (z ∘ i none))) (bracket2 (z ∘ i')) = 0) :
-    (AlgebraicIndependent K fun o => aeval compositeMap (bracket2 (z' ∘ i (some (some o)))) / aeval compositeMap (bracket2 (z' ∘ i none))) ∧
-      aeval (fun o => aeval compositeMap (bracket2 (z' ∘ i (some o))) / aeval compositeMap (bracket2 (z' ∘ i none))) (bracket2 (z' ∘ i')) = 0 := by
+    (AlgebraicIndependent K fun o => aeval genericPoint (bracket2 (z' ∘ i (some (some o)))) / aeval genericPoint (bracket2 (z' ∘ i none))) ∧
+      aeval (fun o => aeval genericPoint (bracket2 (z' ∘ i (some o))) / aeval genericPoint (bracket2 (z' ∘ i none))) (bracket2 (z' ∘ i')) = 0 := by
   have g1 := le_U 3 g
   have g2 := le_U 9 (U 3 g)
   have h' := h.lower_left_trace_eq_zero (le_U 9 _)
-  have hEvalNe : aeval compositeMap (bracket2 (z' ∘ i none)) ≠ 0 := fun n => base_specialization ((hξ _).2 fun y hy => by
+  have hEvalNe : aeval genericPoint (bracket2 (z' ∘ i none)) ≠ 0 := fun n => base_specialization ((hξ _).2 fun y hy => by
     obtain ⟨x, hx⟩ := (hEquivExt2 K τ ν _ (by omega) inferInstance).1 K z z' y h'
     exact (eval_monomial_sum_zero_iff right_base_of_compatible_forms hx (by rw [Fintype.card_sum]; omega) d (.inl ∘ i none) .inr).2 ((hVanish79 _).1 n x ((hX' x).2 fun A a =>
       (aeval_sum_elim_eq_zero_iff right_base_of_compatible_forms hx (by rw [Fintype.card_sum]; omega) (.inl ∘ e) .inr (hT A a)).1 ((hX y).1 hy A a))))

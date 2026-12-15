@@ -22,26 +22,26 @@ namespace ZetaTheory.BlockIndex3.Supply
 open ZeroEstimates AuxiliaryTheory AuxiliaryTheory.PrimeCoordinates MetricCone ZetaTheory.ProjectiveLineShells ZetaTheory.Filter
 
 theorem exists_consts_truncated_span_asymp : ∃ C₁ c₁ : ℕ, ∀ C c : ℕ, C₁ ≤ C → c₁ ≤ c →
-    ∀ {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {ε Θ : ℝ} {κ m k N modulus_eq_step_mul_succ2 q' : ℕ} [NeZero N] [NeZero modulus_eq_step_mul_succ2] [NeZero q']
+    ∀ {w : ZeroEstimates.Setup2} {sc : InfiniteDepthScaling} {g : ExtendedGridPoint} {ε Θ : ℝ} {κ m k N secondaryModulus q' : ℕ} [NeZero N] [NeZero secondaryModulus] [NeZero q']
       {𝓔 : Finset (CoordIndex2 κ m → ℤ)} {targetEquations : Finset (CoordIndex2 κ k → ℤ)} {ϖ : ℝ≥0} {R i₀ kl logTwoSteps : ℕ} {δ : ℝ},
     ScaleConditions2 c sc g → PrimePowerApproximation.isAdmissible2 sc → 0 < ε → κ = ⌈ε⁻¹ ^ 2⌉₊ → (m : ℝ) ≤ Θ → (κ : ℝ) ≤ Θ → 100 ≤ Θ →
     (C : ℝ) ≤ Θ → Θ ^ c ≤ sc.T → (ϖ : ℝ) = 2 / 5 * (g.β * Real.exp (i₀ * g.η)) → (ϖ : ℝ) * Θ ^ C ≤ R →
     (R : ℝ) ≤ ϖ * sc.T → Function.Injective (gridLiftInt 𝓔 N) →
     (∀ x α, |(gridLiftInt 𝓔 N x α : ℝ)| ≤ N * (C : ℝ) ^ m * ((κ : ℝ) * m) ^ C) → Real.log N ≤ Θ → sc.T ^ c ≤ N →
-    Θ ^ (1000 * C) ≤ sc.T → 1 ≤ k → k < m → Function.Injective (gridLiftInt targetEquations modulus_eq_step_mul_succ2) → targetEquations.Nonempty →
-    (∀ x α, |(gridLiftInt targetEquations modulus_eq_step_mul_succ2 x α : ℝ)| ≤ modulus_eq_step_mul_succ2 * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C) →
-    (modulus_eq_step_mul_succ2 : ℝ) * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C * sc.T ^ 4 ≤ N → (q' : ℝ) * sc.T ^ c ≤ modulus_eq_step_mul_succ2 →
+    Θ ^ (1000 * C) ≤ sc.T → 1 ≤ k → k < m → Function.Injective (gridLiftInt targetEquations secondaryModulus) → targetEquations.Nonempty →
+    (∀ x α, |(gridLiftInt targetEquations secondaryModulus x α : ℝ)| ≤ secondaryModulus * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C) →
+    (secondaryModulus : ℝ) * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C * sc.T ^ 4 ≤ N → (q' : ℝ) * sc.T ^ c ≤ secondaryModulus →
     TransferCertificate.AsympMonotone (truncatedSimplexFamily (w := w) 𝓔 N ϖ R) (Θ ^ C) (100 * m) (PrimePowerApproximation.lowDigitSum sc 7) →
-    TransferCertificate.ControlledApprox (simplexFamily (w := w) targetEquations modulus_eq_step_mul_succ2 ϖ R) (TransferCertificate.reweight (5 * k : ℝ≥0) id (truncatedSimplexFamily targetEquations modulus_eq_step_mul_succ2 ϖ R)) (PrimePowerApproximation.lowDigitSum sc 6) → 0 ≤ δ →
+    TransferCertificate.ControlledApprox (simplexFamily (w := w) targetEquations secondaryModulus ϖ R) (TransferCertificate.reweight (5 * k : ℝ≥0) id (truncatedSimplexFamily targetEquations secondaryModulus ϖ R)) (PrimePowerApproximation.lowDigitSum sc 6) → 0 ≤ δ →
     ∀ ζ : ∀ β : CoordIndex2 κ k, CellStableFamily w sc q' (windowIndicatorSum g i₀ kl logTwoSteps β), (∀ β, PrimePowerApproximation.CellApproximationBounds (ζ β)) →
-    Le (residualShiftAct (𝓔 := targetEquations) (N₁ := q')) (truncatedSimplexFamily (w := w) targetEquations modulus_eq_step_mul_succ2 ϖ R)
+    Le (residualShiftAct (𝓔 := targetEquations) (N₁ := q')) (truncatedSimplexFamily (w := w) targetEquations secondaryModulus ϖ R)
       (StructuralData.smul (5 * k : ℝ≥0) (StructuralData.stack fun β => (ζ β).toStructuralData)) δ →
     Le (translate5 (k := k) 𝓔 N (N₁ := q')) (truncatedSimplexFamily (w := w) 𝓔 N ϖ R)
       (TransferCertificate.add (StructuralData.scaledPartitionFamily ((m - k : ℕ) : ℝ≥0)) (StructuralData.smul ((4 * m + k : ℕ) : ℝ≥0) (StructuralData.stack fun β => (ζ β).toStructuralData)))
       (C₁ * (δ + (m + 1) * PrimePowerApproximation.lowDigitSum sc 7)) := by
   obtain ⟨Co, hCoSpec⟩ := BlockIndex3.exists_const_digit_lift_approx
   refine ⟨3 * Co + 108, 12, ?_⟩
-  intro C c hC hc w sc g ε Θ κ m k N modulus_eq_step_mul_succ2 q' _ _ _ 𝓔 targetEquations ϖ R i₀ kl logTwoSteps δ hBalance hScaleOk hε hκ hMLeTheta hKappaLe2 hΘ hThetaLowerAux hThetaPow hϖ
+  intro C c hC hc w sc g ε Θ κ m k N secondaryModulus q' _ _ _ 𝓔 targetEquations ϖ R i₀ kl logTwoSteps δ hBalance hScaleOk hε hκ hMLeTheta hKappaLe2 hΘ hThetaLowerAux hThetaPow hϖ
     hVarpiPos3 hRDivVarpiBound hinj hBound35 hLogNLe3 hTPowLeQPow hThetaLeT hOneLe29 hkm2 hTargetDist hNonzero hPartitionAux3 hNLeK hq' hLiftComparison hControlledApprox hδ ζ hζ hle
   have hHundredLeT : (100 : ℝ) ≤ sc.T := sc.hundred_le_T
   have hTPos : (0 : ℝ) < sc.T := by linarith
@@ -58,7 +58,7 @@ theorem exists_consts_truncated_span_asymp : ∃ C₁ c₁ : ℕ, ∀ C c : ℕ,
     have : 0 < κ := by rw [hκ]; exact Nat.ceil_pos.mpr (by positivity)
     exact_mod_cast this
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne N)
-  have hOneLeIteratedBound : (1 : ℝ) ≤ modulus_eq_step_mul_succ2 := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne modulus_eq_step_mul_succ2)
+  have hOneLeIteratedBound : (1 : ℝ) ≤ secondaryModulus := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne secondaryModulus)
   have hOneLeC3 : (1 : ℝ) ≤ C := by exact_mod_cast hOneLeC
   have hThetaThousandLeT : Θ ^ 1000 ≤ sc.T := le_trans (pow_le_pow_right₀ hOneLeTheta (by omega)) hThetaLeT
   have hThetaLeTRoot : Θ ≤ sc.T ^ (1 / 1000 : ℝ) := BoundedHeightApprox.le_rpow_inv_thousand_of_pow_le (by linarith) hThetaThousandLeT
@@ -92,19 +92,19 @@ theorem exists_consts_truncated_span_asymp : ∃ C₁ c₁ : ℕ, ∀ C c : ℕ,
   have hHundredDivVarpiLe : 100 / (ϖ : ℝ) ≤ PrimePowerApproximation.lowDigitSum sc 6 := by
     have h1 : 100 / (ϖ : ℝ) ≤ 250 / sc.T := by rw [div_le_div_iff₀ hVarpiCastPos hTPos]; linarith
     exact h1.trans (BoundedHeightApprox.lowDigitSum_six_ge_of_large sc hTLower4)
-  have hIteratedBoundLeN : (modulus_eq_step_mul_succ2 : ℝ) ≤ N := by
+  have hIteratedBoundLeN : (secondaryModulus : ℝ) ≤ N := by
     have hP1 : 1 ≤ (C : ℝ) ^ k := one_le_pow₀ hOneLeC3
     have hP2 : 1 ≤ ((κ : ℝ) * k) ^ C :=
       one_le_pow₀ (one_le_mul_of_one_le_of_one_le hOneLeKappa (by exact_mod_cast hOneLe29))
     have hOneLeTFour : 1 ≤ sc.T ^ 4 := one_le_pow₀ hOneLeT
-    calc (modulus_eq_step_mul_succ2 : ℝ) ≤ modulus_eq_step_mul_succ2 * (C : ℝ) ^ k := le_mul_of_one_le_right (by positivity) hP1
-      _ ≤ modulus_eq_step_mul_succ2 * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C := le_mul_of_one_le_right (by positivity) hP2
-      _ ≤ modulus_eq_step_mul_succ2 * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C * sc.T ^ 4 := le_mul_of_one_le_right (by positivity) hOneLeTFour
+    calc (secondaryModulus : ℝ) ≤ secondaryModulus * (C : ℝ) ^ k := le_mul_of_one_le_right (by positivity) hP1
+      _ ≤ secondaryModulus * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C := le_mul_of_one_le_right (by positivity) hP2
+      _ ≤ secondaryModulus * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C * sc.T ^ 4 := le_mul_of_one_le_right (by positivity) hOneLeTFour
       _ ≤ N := hNLeK
-  have hLogNPrimeLe : Real.log modulus_eq_step_mul_succ2 ≤ Θ := (Real.log_le_log (by linarith) hIteratedBoundLeN).trans hLogNLe3
+  have hLogNPrimeLe : Real.log secondaryModulus ≤ Θ := (Real.log_le_log (by linarith) hIteratedBoundLeN).trans hLogNLe3
   obtain ⟨hThetaEstimate, hNLogEstimate⟩ := BoundedHeightApprox.coeff_bound_log_le (A := (N : ℝ)) (κ := (κ : ℝ)) (j := m) (C := C) hΘ hN1 hLogNLe3
     hOneLeC hThetaLowerAux hOneLeKappa hKappaLe2 hm1 hMLeTheta
-  obtain ⟨hNPrimeEstimate, hNPrimeLogEstimate⟩ := BoundedHeightApprox.coeff_bound_log_le (A := (modulus_eq_step_mul_succ2 : ℝ)) (κ := (κ : ℝ)) (j := k) (C := C) hΘ hOneLeIteratedBound hLogNPrimeLe
+  obtain ⟨hNPrimeEstimate, hNPrimeLogEstimate⟩ := BoundedHeightApprox.coeff_bound_log_le (A := (secondaryModulus : ℝ)) (κ := (κ : ℝ)) (j := k) (C := C) hΘ hOneLeIteratedBound hLogNPrimeLe
     hOneLeC hThetaLowerAux hOneLeKappa hKappaLe2 hOneLe29 hKLeTheta
   have hHundredThetaLeSq : 100 * Θ ≤ Θ ^ 2 := by rw [sq]; exact mul_le_mul_of_nonneg_right hΘ (by linarith)
   have hThetaMulSucc : Θ * (Θ + 1) = Θ ^ 2 + Θ := by ring
@@ -132,7 +132,7 @@ theorem exists_consts_truncated_span_asymp : ∃ C₁ c₁ : ℕ, ∀ C c : ℕ,
       calc ((nodeWeight v : ℝ≥0) : ℝ) * dist u ((filterFamily (w := w) m v (gridLiftInt 𝓔 N)).Y X) ≤ 4 * (PrimePowerApproximation.lowDigitSum sc 6 / 4) :=
             mul_le_mul (hWeightLeFour v) hd dist_nonneg (by norm_num)
         _ = PrimePowerApproximation.lowDigitSum sc 6 := by ring
-  have hTargetLocalBound : ∀ v, TransferCertificate.HasUniformBoundedApproximation (StructuralData.smul (nodeWeight v) (filterFamily (w := w) k v (gridLiftInt targetEquations modulus_eq_step_mul_succ2))) (R / ϖ) (PrimePowerApproximation.lowDigitSum sc 6) := by
+  have hTargetLocalBound : ∀ v, TransferCertificate.HasUniformBoundedApproximation (StructuralData.smul (nodeWeight v) (filterFamily (w := w) k v (gridLiftInt targetEquations secondaryModulus))) (R / ϖ) (PrimePowerApproximation.lowDigitSum sc 6) := by
     intro v X hX
     obtain ⟨u, hu, hd⟩ := BoundedHeightApprox.exists_bounded_approx_filterFamily (w := w) hTargetDist hNPrimeEstimate hPartitionAux3 hΘ hOneLe29 hKLeTheta hKappaMulKSuccLe hNPrimeLogEstimate
       (δ := PrimePowerApproximation.lowDigitSum sc 6 / 4) (by positivity) (by linarith)
@@ -143,9 +143,9 @@ theorem exists_consts_truncated_span_asymp : ∃ C₁ c₁ : ℕ, ∀ C c : ℕ,
         _ = Θ ^ 11 := by ring
         _ ≤ Θ ^ C := hThetaElevenLe
         _ ≤ R / ϖ := hThetaPowLeDiv
-    · change dist (nodeWeight v • u) (nodeWeight v • (filterFamily (w := w) k v (gridLiftInt targetEquations modulus_eq_step_mul_succ2)).Y X) ≤ PrimePowerApproximation.lowDigitSum sc 6
+    · change dist (nodeWeight v • u) (nodeWeight v • (filterFamily (w := w) k v (gridLiftInt targetEquations secondaryModulus)).Y X) ≤ PrimePowerApproximation.lowDigitSum sc 6
       rw [MetricCone.dist_smul_smul]
-      calc ((nodeWeight v : ℝ≥0) : ℝ) * dist u ((filterFamily (w := w) k v (gridLiftInt targetEquations modulus_eq_step_mul_succ2)).Y X) ≤ 4 * (PrimePowerApproximation.lowDigitSum sc 6 / 4) :=
+      calc ((nodeWeight v : ℝ≥0) : ℝ) * dist u ((filterFamily (w := w) k v (gridLiftInt targetEquations secondaryModulus)).Y X) ≤ 4 * (PrimePowerApproximation.lowDigitSum sc 6 / 4) :=
             mul_le_mul (hWeightLeFour v) hd dist_nonneg (by norm_num)
         _ = PrimePowerApproximation.lowDigitSum sc 6 := by ring
   have hρ : ∀ v : IntegralProjectivePoint, ((gapWeight m k v : ℝ≥0) : ℝ) ≤ Θ := by
@@ -160,7 +160,7 @@ theorem exists_consts_truncated_span_asymp : ∃ C₁ c₁ : ℕ, ∀ C c : ℕ,
     rw [div_le_one (by positivity)]; linarith
   have hLogInvDelta : Real.log (PrimePowerApproximation.lowDigitSum sc 6 / (8 * Θ))⁻¹ ≤ Θ ^ 2 :=
     BoundedHeightApprox.log_inv_div_le_sq hLowDigitSixPos (by linarith) hlo (by linarith) hΘ
-  have hWittShiftedK : ∀ v, TransferCertificate.HasUniformBoundedApproximation (StructuralData.smul (nodeWeight v) (TransferCertificate.reweight (gapWeight m k v) id (filterFamily (w := w) k v (gridLiftInt targetEquations modulus_eq_step_mul_succ2))))
+  have hWittShiftedK : ∀ v, TransferCertificate.HasUniformBoundedApproximation (StructuralData.smul (nodeWeight v) (TransferCertificate.reweight (gapWeight m k v) id (filterFamily (w := w) k v (gridLiftInt targetEquations secondaryModulus))))
       (R / ϖ) (PrimePowerApproximation.lowDigitSum sc 6) := by
     intro v X hX
     obtain ⟨u₁, hu₁, hd₁⟩ := BoundedHeightApprox.exists_bounded_approx_filterFamily (w := w) hTargetDist hNPrimeEstimate hPartitionAux3 hΘ hOneLe29 hKLeTheta hKappaMulKSuccLe hNPrimeLogEstimate hLowDigitRatioPos hDeltaLeOne2 hLogInvDelta v X hX
@@ -182,28 +182,28 @@ theorem exists_consts_truncated_span_asymp : ∃ C₁ c₁ : ℕ, ∀ C c : ℕ,
         _ ≤ R / ϖ := hThetaPowLeDiv
     · have hSecondVolumeDistLe : dist secondVolume (partitionValue w.A.toEquivariantModel fun o => id (X o)) ≤ PrimePowerApproximation.lowDigitSum sc 6 / (8 * Θ) := hd₂
       change dist (nodeWeight v • (u₁ ⊞₂ gapWeight m k v • secondVolume))
-        (nodeWeight v • ((filterFamily (w := w) k v (gridLiftInt targetEquations modulus_eq_step_mul_succ2)).Y X ⊞₂ gapWeight m k v • partitionValue w.A.toEquivariantModel fun o => id (X o)))
+        (nodeWeight v • ((filterFamily (w := w) k v (gridLiftInt targetEquations secondaryModulus)).Y X ⊞₂ gapWeight m k v • partitionValue w.A.toEquivariantModel fun o => id (X o)))
         ≤ PrimePowerApproximation.lowDigitSum sc 6
       rw [MetricCone.dist_smul_smul]
-      have hb := MetricCone.dist_box_eq_of_compatible u₁ (gapWeight m k v • secondVolume) ((filterFamily (w := w) k v (gridLiftInt targetEquations modulus_eq_step_mul_succ2)).Y X)
+      have hb := MetricCone.dist_box_eq_of_compatible u₁ (gapWeight m k v • secondVolume) ((filterFamily (w := w) k v (gridLiftInt targetEquations secondaryModulus)).Y X)
         (gapWeight m k v • partitionValue w.A.toEquivariantModel fun o => id (X o))
       rw [MetricCone.dist_smul_smul] at hb
       have hScaledDistLe : ((gapWeight m k v : ℝ≥0) : ℝ) * dist secondVolume (partitionValue w.A.toEquivariantModel fun o => id (X o)) ≤
           Θ * (PrimePowerApproximation.lowDigitSum sc 6 / (8 * Θ)) := mul_le_mul (hρ v) hSecondVolumeDistLe dist_nonneg (by linarith)
       have hsum : dist (u₁ ⊞₂ gapWeight m k v • secondVolume)
-          ((filterFamily (w := w) k v (gridLiftInt targetEquations modulus_eq_step_mul_succ2)).Y X ⊞₂ gapWeight m k v • partitionValue w.A.toEquivariantModel fun o => id (X o)) ≤
+          ((filterFamily (w := w) k v (gridLiftInt targetEquations secondaryModulus)).Y X ⊞₂ gapWeight m k v • partitionValue w.A.toEquivariantModel fun o => id (X o)) ≤
           PrimePowerApproximation.lowDigitSum sc 6 / (8 * Θ) + Θ * (PrimePowerApproximation.lowDigitSum sc 6 / (8 * Θ)) := by linarith
       have e1 : PrimePowerApproximation.lowDigitSum sc 6 / (8 * Θ) + Θ * (PrimePowerApproximation.lowDigitSum sc 6 / (8 * Θ)) = PrimePowerApproximation.lowDigitSum sc 6 * ((1 + Θ) / (8 * Θ)) := by
         field_simp
       have e2 : (1 + Θ) / (8 * Θ) ≤ 1 / 4 := by
         rw [div_le_iff₀ (by positivity)]; linarith
       calc ((nodeWeight v : ℝ≥0) : ℝ) * dist (u₁ ⊞₂ gapWeight m k v • secondVolume)
-            ((filterFamily (w := w) k v (gridLiftInt targetEquations modulus_eq_step_mul_succ2)).Y X ⊞₂ gapWeight m k v • partitionValue w.A.toEquivariantModel fun o => id (X o))
+            ((filterFamily (w := w) k v (gridLiftInt targetEquations secondaryModulus)).Y X ⊞₂ gapWeight m k v • partitionValue w.A.toEquivariantModel fun o => id (X o))
           ≤ 4 * (PrimePowerApproximation.lowDigitSum sc 6 * (1 / 4)) := by
             rw [e1] at hsum
             exact mul_le_mul (hWeightLeFour v) (hsum.trans (mul_le_mul_of_nonneg_left e2 hLowDigitSixPos.le)) dist_nonneg (by norm_num)
         _ = PrimePowerApproximation.lowDigitSum sc 6 := by ring
-  have hSimplexBound : TransferCertificate.HasUniformBoundedApproximation (StructuralData.scaledPartitionFamily (w := w) (Γ := weightedSimplex targetEquations modulus_eq_step_mul_succ2) 1) ((⌈(ϖ : ℝ) * Θ ^ 8⌉₊ : ℕ) / ϖ) (PrimePowerApproximation.lowDigitSum sc 6) := by
+  have hSimplexBound : TransferCertificate.HasUniformBoundedApproximation (StructuralData.scaledPartitionFamily (w := w) (Γ := weightedSimplex targetEquations secondaryModulus) 1) ((⌈(ϖ : ℝ) * Θ ^ 8⌉₊ : ℕ) / ϖ) (PrimePowerApproximation.lowDigitSum sc 6) := by
     intro X hX
     obtain ⟨u, hu, hd⟩ := BoundedHeightApprox.dist_partition_le_of_disagreement (w := w) hTargetDist hNPrimeEstimate hPartitionAux3 hΘ hKappaMulKSuccLe hNPrimeLogEstimate hLowDigitSixPos hLowDigitSixLeOne hLogInvLowDigitLeSq X hX
     refine ⟨(1 : ℝ≥0) • u, (hu.smul 1).mono ?_, ?_⟩
@@ -218,13 +218,13 @@ theorem exists_consts_truncated_span_asymp : ∃ C₁ c₁ : ℕ, ∀ C c : ℕ,
       have e : Θ ^ 3 = Θ * Θ ^ 2 := by ring
       rw [e]; exact mul_le_mul_of_nonneg_right (by linarith) (by positivity)
     exact hKappaMulMSuccLe.trans (this.trans (hThetaCubeLe.trans hThetaPowCLeTRoot))
-  have hFamilyLe : ∀ v, Le (addLowerEncoding 𝓔 N targetEquations modulus_eq_step_mul_succ2) (filterFamily (w := w) m v (gridLiftInt 𝓔 N))
-      (TransferCertificate.reweight (gapWeight m k v) id (filterFamily (w := w) k v (gridLiftInt targetEquations modulus_eq_step_mul_succ2))) (PrimePowerApproximation.lowDigitSum sc 7) := fun v =>
-    BlockIndex3.addLowerEncoding_le_filterFamily (B := (modulus_eq_step_mul_succ2 : ℝ) * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C) hScaleOk hkm2 hinj hTargetDist hPartitionAux3 hNLeK hLogNLeTPow hKappaMulSuccLeTPow v
-  obtain ⟨τ, hτ⟩ : ∃ τ : ℝ, τ = ((κ * (k + 1) * q' : ℕ) : ℝ) / modulus_eq_step_mul_succ2 := ⟨_, rfl⟩
-  have hIteratedBoundPos : (0 : ℝ) < modulus_eq_step_mul_succ2 := by linarith
+  have hFamilyLe : ∀ v, Le (addLowerEncoding 𝓔 N targetEquations secondaryModulus) (filterFamily (w := w) m v (gridLiftInt 𝓔 N))
+      (TransferCertificate.reweight (gapWeight m k v) id (filterFamily (w := w) k v (gridLiftInt targetEquations secondaryModulus))) (PrimePowerApproximation.lowDigitSum sc 7) := fun v =>
+    BlockIndex3.addLowerEncoding_le_filterFamily (B := (secondaryModulus : ℝ) * (C : ℝ) ^ k * ((κ : ℝ) * k) ^ C) hScaleOk hkm2 hinj hTargetDist hPartitionAux3 hNLeK hLogNLeTPow hKappaMulSuccLeTPow v
+  obtain ⟨τ, hτ⟩ : ∃ τ : ℝ, τ = ((κ * (k + 1) * q' : ℕ) : ℝ) / secondaryModulus := ⟨_, rfl⟩
+  have hIteratedBoundPos : (0 : ℝ) < secondaryModulus := by linarith
   have hTauNonneg : 0 ≤ τ := by rw [hτ]; positivity
-  have hKappaProductLeTauMul : ((κ * (k + 1) * q' : ℕ) : ℝ) ≤ τ * modulus_eq_step_mul_succ2 := by rw [hτ, div_mul_cancel₀ _ hIteratedBoundPos.ne']
+  have hKappaProductLeTauMul : ((κ * (k + 1) * q' : ℕ) : ℝ) ≤ τ * secondaryModulus := by rw [hτ, div_mul_cancel₀ _ hIteratedBoundPos.ne']
   have hTauLeInvPow2 : τ ≤ (sc.T ^ 9)⁻¹ := by
     rw [hτ, div_le_iff₀ hIteratedBoundPos, inv_mul_eq_div, le_div_iff₀ (by positivity)]
     push_cast
@@ -238,10 +238,10 @@ theorem exists_consts_truncated_span_asymp : ∃ C₁ c₁ : ℕ, ∀ C c : ℕ,
       _ ≤ q' * (sc.T ^ 2 * sc.T ^ 9) := mul_le_mul_of_nonneg_left
           (mul_le_mul_of_nonneg_right hKappaSuccBound (by positivity)) hQPrimeNonneg
       _ ≤ q' * sc.T ^ c := mul_le_mul_of_nonneg_left hTSqMulNineLePow hQPrimeNonneg
-      _ ≤ modulus_eq_step_mul_succ2 := hq'
+      _ ≤ secondaryModulus := hq'
   have hτ1 : τ ≤ 1 := hTauLeInvPow2.trans (inv_le_one_of_one_le₀ (one_le_pow₀ hOneLeT))
   have hVarpiPos2 : 0 < ϖ := NNReal.coe_pos.mp hVarpiCastPos
-  have key := hCoSpec (w := w) (sc := sc) (g := g) (κ := κ) (m := m) (k := k) (N := N) (modulus_eq_step_mul_succ2 := modulus_eq_step_mul_succ2) (N₁ := q')
+  have key := hCoSpec (w := w) (sc := sc) (g := g) (κ := κ) (m := m) (k := k) (N := N) (secondaryModulus := secondaryModulus) (N₁ := q')
     (𝓔 := 𝓔) (targetEquations := targetEquations) (ϖ := ϖ) (R := R) (R₀ := ⌈(ϖ : ℝ) * Θ ^ 8⌉₊) (i₀ := i₀) (kl := kl) (logTwoSteps := logTwoSteps)
     (δ := δ) (δ' := PrimePowerApproximation.lowDigitSum sc 7) (o := PrimePowerApproximation.lowDigitSum sc 6) (e := PrimePowerApproximation.lowDigitSum sc 7) (S := Θ ^ C) (τ := τ)
     hScaleOk hkm2 hVarpiPos2 hHundredDivVarpiLe hThetaPowCLeTRoot hinj hTargetDist hNonzero hWittShiftedM hWittShiftedK hTargetLocalBound hLowDigitSevenNonneg hδ hLowDigitSevenNonneg hFamilyLe hLiftComparison hTauNonneg hτ1 hKappaProductLeTauMul hSimplexBound hControlledApprox ζ hζ hle

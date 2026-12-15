@@ -1,0 +1,92 @@
+projects	caller	call_line	provider	binder_line	argument
+project-01	P.M03705	45	P.M55046	6	w553964
+project-01 project-02 project-04 project-05 project-09	R.M31461	159	R.M87116	43	w657588
+project-01 project-02 project-04 project-05 project-09	R.M31461	159	R.M87116	44	w324397
+project-01 project-02 project-04 project-05 project-09	R.M31461	160	R.M87116	70	w494166
+project-01 project-02 project-04 project-05 project-09	R.M31461	161	R.M87116	72	w752591
+project-01 project-02 project-04 project-05 project-09	R.M31461	161	R.M87116	74	w654338
+project-01 project-02 project-04 project-05 project-09	R.M31461	161	R.M87116	78	w488012
+project-01 project-02 project-04 project-05 project-09	R.M31461	161	R.M87116	81	w597860
+project-01 project-02 project-04 project-05 project-09	R.M31461	162	R.M87116	88	w974988
+project-01 project-02 project-04 project-05 project-09	R.M52668	156	R.M51299	218	w324397
+project-01 project-02 project-04 project-05 project-09	R.M52668	158	R.M51299	360	w494166
+project-01 project-02 project-04 project-05 project-09	R.M52668	159	R.M51299	364	w654338
+project-01 project-02 project-04 project-05 project-09	R.M52668	159	R.M51299	366	w597860
+project-01 project-02 project-04 project-05 project-09	R.M52668	160	R.M51299	368	w752591
+project-01 project-02 project-04 project-05 project-09	R.M52668	160	R.M51299	369	w488012
+project-03 project-07 project-08	P.M07837	504	P.M77151	158	w763331
+project-04	P.M29087	195	P.M86320	193	w005195
+project-07	P.M45393	126	P.M83437	141	w952561
+project-zeros	P.M14052	267	P.M16567	164	w342570
+project-zeros	P.M14052	268	P.M16567	165	w065041
+project-zeros	P.M14052	269	P.M16567	171	w058702
+project-zeros	P.M14052	270	P.M16567	172	w052836
+project-zeros	P.M14052	270	P.M16567	172	w727537
+project-zeros	P.M14052	270	P.M16567	173	w463900
+project-zeros	P.M14052	272	P.M16567	183	w846249
+project-zeros	P.M14052	273	P.M16567	187	w069565
+project-zeros	P.M14052	274	P.M16567	189	w663229
+project-zeros	P.M14558	219	P.M54493	184	w809348
+project-zeros	P.M14558	236	P.M87508	11	w269095
+project-zeros	P.M14558	236	P.M87508	11	w482318
+project-zeros	P.M14558	236	P.M87508	11	w975295
+project-zeros	P.M17167	231	P.M72782	13	w568087
+project-zeros	P.M17167	267	P.M56604	220	w568087
+project-zeros	P.M18173	357	P.M06643	15	w461455
+project-zeros	P.M18173	357	P.M06643	15	w698149
+project-zeros	P.M18173	357	P.M06643	15	w854903
+project-zeros	P.M26647	44	P.M59125	117	w625762
+project-zeros	P.M36324	67	P.M36205	119	w189078
+project-zeros	P.M37787	269	P.M63204	101	w840240
+project-zeros	P.M41901	194	P.M66152	9	w482318
+project-zeros	P.M45669	353	P.M95025	67	w042389
+project-zeros	P.M48589	163	P.M78781	60	w151962
+project-zeros	P.M48618	113	P.M42641	191	w189078
+project-zeros	P.M50072	192	P.M57453	44	w189078
+project-zeros	P.M50072	192	P.M57453	44	w396367
+project-zeros	P.M50072	226	P.M56569	10	w189078
+project-zeros	P.M50072	226	P.M56569	10	w396367
+project-zeros	P.M53740	198	P.M60145	17	w990750
+project-zeros	P.M53740	200	P.M01943	161	w990750
+project-zeros	P.M53740	221	P.M02168	23	w990750
+project-zeros	P.M56340	297	P.M72782	13	w568087
+project-zeros	P.M61614	107	P.M03106	37	w847231
+project-zeros	P.M63784	309	P.M67785	158	w643525
+project-zeros	P.M66763	117	P.M71572	60	w139207
+project-zeros	P.M66763	188	P.M12954	10	w056814
+project-zeros	P.M66763	188	P.M12954	10	w139207
+project-zeros	P.M75239	153	P.M98102	25	w858857
+project-zeros	P.M87919	260	P.M37091	12	w461455
+project-zeros	P.M87919	260	P.M37091	12	w698149
+project-zeros	P.M87919	262	P.M37091	14	w854903
+project-zeros	P.M88473	208	P.M99822	13	w850611
+project-zeros project-zilber-pink	P.M31428	45	P.M63457	19	w253276
+project-zilber-pink	P.M14052	271	P.M16567	168	w342570
+project-zilber-pink	P.M14052	272	P.M16567	169	w065041
+project-zilber-pink	P.M14052	273	P.M16567	175	w058702
+project-zilber-pink	P.M14052	274	P.M16567	176	w052836
+project-zilber-pink	P.M14052	274	P.M16567	176	w727537
+project-zilber-pink	P.M14052	274	P.M16567	177	w463900
+project-zilber-pink	P.M14052	276	P.M16567	187	w846249
+project-zilber-pink	P.M14052	277	P.M16567	191	w069565
+project-zilber-pink	P.M14052	278	P.M16567	193	w663229
+project-zilber-pink	P.M14558	223	P.M54493	184	w809348
+project-zilber-pink	P.M14558	240	P.M87508	15	w269095
+project-zilber-pink	P.M14558	240	P.M87508	15	w482318
+project-zilber-pink	P.M14558	240	P.M87508	15	w975295
+project-zilber-pink	P.M17167	235	P.M72782	17	w568087
+project-zilber-pink	P.M17167	271	P.M56604	220	w568087
+project-zilber-pink	P.M34035	26	P.M81382	88	w009972
+project-zilber-pink	P.M37361	205	P.M43507	80	w900349
+project-zilber-pink	P.M41901	198	P.M66152	13	w482318
+project-zilber-pink	P.M50072	196	P.M57453	48	w189078
+project-zilber-pink	P.M50072	196	P.M57453	48	w396367
+project-zilber-pink	P.M50072	230	P.M56569	10	w189078
+project-zilber-pink	P.M50072	230	P.M56569	10	w396367
+project-zilber-pink	P.M56340	301	P.M72782	17	w568087
+project-zilber-pink	P.M61614	111	P.M03106	41	w847231
+project-zilber-pink	P.M66763	121	P.M71572	64	w139207
+project-zilber-pink	P.M66763	192	P.M12954	10	w056814
+project-zilber-pink	P.M66763	192	P.M12954	10	w139207
+project-zilber-pink	P.M68616	123	P.M01250	37	w161820
+project-zilber-pink	P.M75239	157	P.M98102	29	w858857

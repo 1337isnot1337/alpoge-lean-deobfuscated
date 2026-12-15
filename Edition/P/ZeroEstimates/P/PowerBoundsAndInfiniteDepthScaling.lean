@@ -11,21 +11,21 @@ public import P.ZeroEstimates.D.DyadicBandProfilesAndScaleParameters
 noncomputable section
 namespace ZeroEstimates
 
-theorem polynomial_terms_le_T_pow {c c' exponent20 : ℕ} {u T E width10 ℓ : ℝ} (hu0 : 0 ≤ u) (hULeT3 : u ≤ T) (hT : 4 ≤ T)
+theorem polynomial_terms_le_T_pow {c c' powerBound : ℕ} {u T E width10 ℓ : ℝ} (hu0 : 0 ≤ u) (hULeT3 : u ≤ T) (hT : 4 ≤ T)
     (hENonneg : 0 ≤ E) (hELeT : E ≤ T) (hWidthNonneg2 : 0 ≤ width10) (hWidthLeT : width10 ≤ T) (hEllNonneg : 0 ≤ ℓ) (hEllPowLe2 : ℓ ^ c ≤ T) :
-    2 * u ^ c' * (u ^ 2 * (T ^ exponent20 * E * u ^ c)) * width10 + u ^ c' * (u ^ 2 * (T ^ exponent20 * E * u ^ c)) * ℓ ^ c +
-      u ^ c' * u * (u * (T ^ exponent20 * E * u ^ c)) * ℓ ^ c ≤ T ^ (c' + exponent20 + c + 5) := by
+    2 * u ^ c' * (u ^ 2 * (T ^ powerBound * E * u ^ c)) * width10 + u ^ c' * (u ^ 2 * (T ^ powerBound * E * u ^ c)) * ℓ ^ c +
+      u ^ c' * u * (u * (T ^ powerBound * E * u ^ c)) * ℓ ^ c ≤ T ^ (c' + powerBound + c + 5) := by
   have hTPos : 0 < T := by linarith
   have hUPowCPrimeLe : u ^ c' ≤ T ^ c' := pow_le_pow_left₀ hu0 hULeT3 c'
   have hUPowCLe : u ^ c ≤ T ^ c := pow_le_pow_left₀ hu0 hULeT3 c
   have hUSqLeTSq : u ^ 2 ≤ T ^ 2 := pow_le_pow_left₀ hu0 hULeT3 2
   have hEllPowCNonneg : 0 ≤ ℓ ^ c := pow_nonneg hEllNonneg c
-  calc _ ≤ 2 * T ^ c' * (T ^ 2 * (T ^ exponent20 * T * T ^ c)) * T +
-        T ^ c' * (T ^ 2 * (T ^ exponent20 * T * T ^ c)) * T + T ^ c' * T * (T * (T ^ exponent20 * T * T ^ c)) * T := by
+  calc _ ≤ 2 * T ^ c' * (T ^ 2 * (T ^ powerBound * T * T ^ c)) * T +
+        T ^ c' * (T ^ 2 * (T ^ powerBound * T * T ^ c)) * T + T ^ c' * T * (T * (T ^ powerBound * T * T ^ c)) * T := by
         gcongr
-    _ = 4 * T ^ (c' + exponent20 + c + 4) := by ring
-    _ ≤ T * T ^ (c' + exponent20 + c + 4) := mul_le_mul_of_nonneg_right hT (pow_pos hTPos _).le
-    _ = T ^ (c' + exponent20 + c + 5) := by ring
+    _ = 4 * T ^ (c' + powerBound + c + 4) := by ring
+    _ ≤ T * T ^ (c' + powerBound + c + 4) := mul_le_mul_of_nonneg_right hT (pow_pos hTPos _).le
+    _ = T ^ (c' + powerBound + c + 5) := by ring
 
 theorem c_mul_term_le_beta_T {c a : ℕ} {u T β E : ℝ} (hu : 2 * (c : ℝ) ≤ u) (hu0 : 0 < u) (hβ : 0 ≤ β)
     (hENonneg : 0 ≤ E) (hE : E ≤ 2 * u ^ a) (hT : u ^ (a + c + 2) ≤ T) :

@@ -66,6 +66,8 @@ The [name tables](Names/) record the proposed readings for all 15 projects. The 
 
 ## What the checks establish
 
+[Named argument checks](../data/argument-bindings.tsv) tie selected call sites to the declarations that bind their parameters. They use original line numbers, so changing an opening summary or wrapping a line leaves the references intact. A label in `(parameter := value)` must agree with the binder in the declaration even when the value has a different local name.
+
 These drafts preserve the proof text through reversible changes to names, imports and indentation. Opening comments summarize the mathematics. The verifier removes each summary, reverses the edits and compares the recovered bytes with the upstream digest. That catches dropped tactics, changes to constants and imports from the wrong project variant. It cannot tell whether a mathematical explanation is good or whether Lean will resolve a new name in the intended scope.
 
 The names and summaries are machine-assisted proposals. Please [report mistakes or improve a passage](../CONTRIBUTING.md). The translated library has yet to be checked by Lean. [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) concern the original projects. Original proofs are credited to Alpöge, Anonymous and Claude. See the [license notice](../NOTICE).

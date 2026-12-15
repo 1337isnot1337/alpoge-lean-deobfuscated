@@ -187,17 +187,17 @@ theorem exists_dyadic_modulus_seq {T q ℓ d : ℝ} {a N₀ m₀ : ℕ} (hd : 1 
   rw [div_mul_eq_mul_div] at h
   exact h
 
-theorem doubled_pow_scale_bounds {T Y yExponent : ℝ} {W expBound : ℕ} (hT : 2 ≤ T) (hOneLeY4 : 1 ≤ Y) (hY : Y ≤ T ^ yExponent)
-    (hBt : yExponent ≤ expBound) : 0 < 2 * Y * T ^ W ∧ 2 * Y * T ^ W ≤ T ^ (expBound + 1 + W) ∧ 2 * Y ≤ 2 * Y * T ^ W := by
+theorem doubled_pow_scale_bounds {T Y yExponent : ℝ} {W ceilYExponent : ℕ} (hT : 2 ≤ T) (hOneLeY4 : 1 ≤ Y) (hY : Y ≤ T ^ yExponent)
+    (hBt : yExponent ≤ ceilYExponent) : 0 < 2 * Y * T ^ W ∧ 2 * Y * T ^ W ≤ T ^ (ceilYExponent + 1 + W) ∧ 2 * Y ≤ 2 * Y * T ^ W := by
   have hOneLeT5 : 1 ≤ T := by linarith
   have hOneLeTPow2 : 1 ≤ T ^ W := one_le_pow₀ hOneLeT5
-  have hYLeTPow : Y ≤ T ^ expBound := by
+  have hYLeTPow : Y ≤ T ^ ceilYExponent := by
     have h := Real.rpow_le_rpow_of_exponent_le hOneLeT5 hBt
     rw [Real.rpow_natCast] at h
     exact hY.trans h
   refine ⟨mul_pos (by linarith) (by positivity), ?_, le_mul_of_one_le_right (by linarith) hOneLeTPow2⟩
-  calc 2 * Y * T ^ W ≤ T * T ^ expBound * T ^ W := by gcongr
-    _ = T ^ (expBound + 1 + W) := by ring
+  calc 2 * Y * T ^ W ≤ T * T ^ ceilYExponent * T ^ W := by gcongr
+    _ = T ^ (ceilYExponent + 1 + W) := by ring
 
 theorem two_mul_le_of_cube_le {m x T : ℝ} (hm : 2 ≤ m) (hx : x ≤ m) (hT : m ^ 3 ≤ T) : 2 * m * x ≤ T := by
   have h1 := mul_le_mul_of_nonneg_left hx (by linarith : (0 : ℝ) ≤ 2 * m)
