@@ -31,6 +31,18 @@ THEOREMS = [
     "TorsionClasses.gen_hasPowerValuationsAwayFrom",
     "TorsionClasses.eq_of_gen_eq_mul_pow",
     "classGroupTorsion_of_powerClass",
+    "PowerClasses.isIntegral_of_pow_eq",
+    "PowerClasses.finrank_adjoin_le_of_pow_eq",
+    "PowerClasses.finiteDimensional_adjoin_of_pow_eq",
+    "PowerClasses.adjoin_gen_eq_top",
+    "PowerClasses.numberField_adjoin_of_pow_eq",
+    "PowerClasses.finiteDimensional_restrictScalars_adjoin",
+    "PowerClasses.discr_adjoinRootField",
+    "PowerClasses.adjoinRootField_discr_prime_dvd",
+    "PowerClasses.card_adjoinRootField_fiber_le_pow",
+    "PowerClasses.finrank_adjoinRootField",
+    "PowerClasses.rpow_div_le_self",
+    "powerClass_of_unramifiedOutside",
 ]
 
 AUDIT = (
@@ -49,7 +61,7 @@ AUDIT = (
 MODULES = [
     "P.M51584", "P.M78240", "P.M41859", "P.M26212", "P.M23269", "P.M47634",
     "P.M50657", "P.M58567", "P.M09632", "P.M14822", "P.M64306",
-    "P.M99130", "P.M04926",
+    "P.M99130", "P.M04926", "P.M41150",
     "Statements.ClassGroupsAndFields",
 ]
 

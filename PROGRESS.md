@@ -22,11 +22,11 @@ The [weighted-count index](data/weighted-count.tsv) maps 460 declarations in 47 
 
 These historical counts exclude all 56 published entry points. Their [current status](EntryPoints/README.md#results) is tracked independently.
 
-**618 whole-file translations** · **618 checked translations** · 0 drafts remaining
+**619 whole-file translations** · **618 checked translations** · 1 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
-The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **607** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
+The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **608** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -269,6 +269,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M40701 | [Homogenization bounds](EffectiveRoth/Homogenize.lean) and [the square-root exponent](EffectiveRoth/AlternativeBounds.lean) · [Checked](VERIFICATION.md#effective-roth) |
 | P.M41035 | [Weights under substitution](RationalAbc/Membership/SubstitutionWeights.lean) · [Checked](VERIFICATION.md#rational-abc-and-local-estimates) |
 | P.M41134 | [Witt families for minors and two-slot coefficients](EffectiveSubspace/EliminationWittLift.lean) · [Checked](VERIFICATION.md#elimination-through-two-selected-coordinates) |
+| P.M41150 | [Counting power classes through root extensions](ClassGroupsAndFields/PowerClasses.lean) |
 | P.M41196 | [Logarithmic subspace, unit sum and proximity bounds](EffectiveSubspace/Basic.lean), [additional proofs](EffectiveSubspace/SubspaceFiltrationCore.lean) · [Checked](VERIFICATION.md#effective-subspace) |
 | P.M41242 | [Named constants used in the main bounds](EffectiveSubspace/SpineB.lean) · [Checked](VERIFICATION.md#effective-subspace) |
 | P.M41338 | [Build integer columns from an opposite pair](RationalAbc/LocalEstimate/ResolutionFiltrations.lean) · [Checked](VERIFICATION.md#integer-resolutions-from-complementary-cuts) |

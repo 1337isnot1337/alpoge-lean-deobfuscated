@@ -5,6 +5,7 @@ import ClassGroupsAndFields.NearlyLinear
 import ClassGroupsAndFields.RemoveCutoff
 import ClassGroupsAndFields.MalleUpper
 import ClassGroupsAndFields.TorsionClasses
+import ClassGroupsAndFields.PowerClasses
 
 /-!
 # Counting number fields by their ramified primes
@@ -19,10 +20,11 @@ unramified outside `m`. This file collects the reductions translated so far.
   [the sum over discriminants](ClassGroupsAndFields/NearlyLinear.lean).
 * [Removing the discriminant cutoff](ClassGroupsAndFields/RemoveCutoff.lean).
 * [The Malle-type bound](ClassGroupsAndFields/MalleUpper.lean).
-* [Class-group torsion from power classes](ClassGroupsAndFields/TorsionClasses.lean).
+* [Class-group torsion from power classes](ClassGroupsAndFields/TorsionClasses.lean) and
+  [the power-class count](ClassGroupsAndFields/PowerClasses.lean).
 
-Still open here: the power-class count, the discriminant facts in `P.M41859` and the tuple
-count that supplies `CutoffCount`.
+Still open here: the discriminant facts in `P.M41859` and the tuple count that supplies
+`CutoffCount`.
 -/
 
 namespace ClassGroupsAndFieldsReading
