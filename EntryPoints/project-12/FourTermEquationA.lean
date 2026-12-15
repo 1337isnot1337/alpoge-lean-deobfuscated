@@ -2,7 +2,8 @@ import Statements.FourTermEquation
 import P.Arithmetic.P.PlaneOcticMainAssembly
 
 /-!
-Match the height condition on the plane octic before transporting the bound away from the lines.
+For N ≥ 7 with N ≠ 8, identify the height bound for a four-term sum whose terms
+have no cancelling pair. A single coordinate may vanish.
 
 Source · project-12 · Statements.FourTermEquationProvedA · lines 1–18
 -/
