@@ -31,6 +31,8 @@ run_cmd do
       ``Elimination.descend_from_ideal_power, ``Elimination.ideal_power_descent,
       ``Elimination.extract_irreducible_factor,
       ``Elimination.one_slot_grid_vanishing,
+      ``Elimination.dvd_exponent_of_pderiv_zero, ``Elimination.exists_frobenius_root_of_dvd_exponents,
+      ``Elimination.irreducible_has_nonzero_partial,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,

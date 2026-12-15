@@ -30,3 +30,5 @@ project-11	P.M62557	10	w439130.w846084.w482363	theorem	RationalAbcReading.Elimin
 project-11	P.M62557	17	w439130.w846084.w714700	theorem	RationalAbcReading.Elimination.coeff_aeval_zeroCoord	RationalAbc/Elimination/OneSlotGrid.lean	42
 project-11	P.M62557	27	w439130.w846084.w923577	theorem	RationalAbcReading.Elimination.indexWeight_single_zeroCoord	RationalAbc/Elimination/OneSlotGrid.lean	53
 project-11	P.M62557	34	w439130.w846084.w200089	theorem	RationalAbcReading.Elimination.one_slot_grid_vanishing	RationalAbc/Elimination/OneSlotGrid.lean	61
+project-11	P.M82888	39	w357961.w560388.w846893.w846084.w885402	theorem	RationalAbcReading.Elimination.dvd_exponent_of_pderiv_zero	RationalAbc/Elimination/FrobeniusObstruction.lean	25
+project-11	P.M55106	9	w439130.w846084.w521263	theorem	RationalAbcReading.Elimination.exists_frobenius_root_of_dvd_exponents	RationalAbc/Elimination/FrobeniusObstruction.lean	37
