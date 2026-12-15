@@ -30,6 +30,14 @@ import RationalAbc.Elimination.HomogeneousLiftLevelZero
 import RationalAbc.Elimination.SingleCoordinateWitt
 import RationalAbc.Elimination.ClosedSupportDerivative
 import RationalAbc.Elimination.WeightedSimplexCount
+import RationalAbc.Elimination.SlotSlice
+import RationalAbc.Elimination.WittCharacterCoefficients
+import RationalAbc.Elimination.OneSlotCriterion
+import RationalAbc.Elimination.TranslatedDerivative
+import RationalAbc.Elimination.DerivativePowerSlotSpan
+import RationalAbc.Elimination.DerivativeBaseChange
+import RationalAbc.Elimination.FirstDerivativeOriginal
+import RationalAbc.Elimination.GridSubstitution
 import RationalAbc.UniformTransfer
 
 /-!

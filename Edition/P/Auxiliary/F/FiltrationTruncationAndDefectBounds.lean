@@ -119,7 +119,7 @@ theorem exists_truncation_approx {ρ : ℕ} (compatibility_of_successive_data : 
     exact d.D_truncate_le compatibility_of_successive_data n
   · have shift : dist ((y.truncate2 n).translate2 (⌈-m⌉ : ℤ)) (y.truncate2 n).center2 ≤ 1 := by
       have e : (y.truncate2 n).translate2 (⌈-m⌉ : ℤ) = (y.truncate2 n).center2.translate2 (⌈-m⌉ + m) := by
-        rw [Filtration2.center2, Filtration2.translate_translate]; congr 1; ring
+        rw [Filtration2.center2, Filtration2.translate2_translate2]; congr 1; ring
       rw [e, Filtration2.dist_translate_self hm, abs_le]
       constructor <;> linarith [Int.le_ceil (-m), Int.ceil_lt_add_one (-m)]
     have level : dist (y.truncate2 n).center2 (y.truncate2 a).center2 ≤ 1 := by
