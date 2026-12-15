@@ -1,0 +1,59 @@
+# Vojta’s inequality, the exceptional set and the degree of the field
+
+The easiest way to see what changes when you let the point field grow is to look at the **error term**. With a fixed relative degree bound the logarithmic root discriminant enters with coefficient one. Allow all degrees and the exceptional set can be fixed independently of degree, at the cost of a power of a logarithm multiplying the discriminant term.
+
+The [project-06 reading edition](../EntryPoints/project-06/VojtaConjecture.lean#L14-L23) follows `Statements.VojtaConjectureProved 4–5`. The adapter `w873921.iff` in `Statements.VojtaConjectureDefinitions 184–194` uses conversions in both directions. The public result pairs an explicit theorem with a consequence, `Statements.VojtaConjecture 375–386`. This guide traces the Alpöge–Anonymous–Claude source and checks locations and file hashes. It does not report a fresh build or independent verification of the underlying estimates.
+
+## Read the inequality with the same normalizations
+
+Take a number field $k$, an integral smooth proper variety $V/k$ and divisors $K,D,A$ on $V$. Assume $K$ is canonical, $D$ has normal crossings and $A$ is big. The formulation in `Statements.VojtaConjecture 90–108, 118–165` uses local equations differing by units. Canonicity is tested by regularity of multiples of a nonzero rational top form. At closed points, normal crossings allows a flat formally smooth local extension with extended maximal ideal, then a factorization up to a unit into part of a parameter system in the completion. Bigness requires section spaces of dimension at least $c m^{\dim V}$ for some $c>0$ and arbitrarily large $m$.
+
+Let $F/k$ be a number field extension, $d=[F:\mathbb Q]$, $P$ an $F$-point and $S$ a finite set of places of $k$. A point carries a scheme point and a local evaluation on its stalk compatible with constants. For a place $w$ write $n_w=0$ at infinity and $n_w=\log\mathrm N\mathfrak p_w$ otherwise. The infinite norms include the place multiplicity. In `Statements.VojtaConjecture 69–86, 170–186, 322–332` the heights and truncated count are first divided by $[F:k]$ and then by $[k:\mathbb Q]$. Thus write
+
+$$
+h_E=\frac1d\sum_w\ell_E(F,P,w),\qquad
+N^{(1)}_{D,S}=\frac1d\sum_{w\nmid S}\min\{\ell_D(F,P,w),n_w\}.
+$$
+
+Here $w\nmid S$ means $w$ lies over no member of $S$. These are Lean `finsum` expressions. The minimum has no extra lower cutoff at zero. For $\varepsilon>0$ the conclusion is
+
+$$
+h_K+h_D\le N^{(1)}_{D,S}+\varepsilon h_A+\mathrm{err}.
+$$
+
+## What the explicit theorem chooses
+
+A size $g$ and a package $\Delta$ of data exist. The conclusions apply to **every** such package. In `Statements.VojtaConjecture 22–29, 218–238, 294–308` the package uses $q+1$ nonempty affine charts with $s$ coordinates each, $q+s\le g$. The first tuple generates the function field over $\mathbb Q$. A selected subtuple $\tau$ of length $\dim V$ is algebraically independent over $\mathbb Q$. A scalar $\varphi$ expresses a canonical form as $\varphi\bigwedge_i d\tau_i$. There are equations for all three divisors on each chart, and sections $\sigma_0,\ldots,\sigma_{\dim V}$ of $mA$ with $0<m\le g$, $\sigma_0\ne0$ and independent ratios $\sigma_i/\sigma_0$ for $i>0$ over $k$. The coordinates, scalar, equations and sections each satisfy a nonzero integral polynomial relation with $\tau$ of degree at most $g$ and sum of absolute coefficients at most $2^g$.
+
+For every $e$, the proper closed set $Z_e$ is the union specified in `Statements.VojtaConjecture 312–314`. Exclude the three supports, points missing **any** chart, points where $\sigma_0$ fails to be a unit, and points where $H(\tau)$ fails to be a unit for some nonzero integral $H$ with the same degree and coefficient tests at size $e$. Outside $Z_e$ the evaluated tuple cannot satisfy a relation of size at most $e$.
+
+Write $E_0(x)=x$, $E_{i+1}(x)=2^{E_i(x)}$ and $J=\lfloor1/\varepsilon\rfloor$. The literal functions in `Statements.VojtaConjecture 12–14, 252–262` are
+
+$$
+G(g)=E_5(10^{16}(g+1)^5),\qquad
+T(b,j)=E_3\left((j+2)^{2^{2\cdot10^{15}(b+1)^5}}\right).
+$$
+
+For Weil functions the theorem supplies a common positive integer modulus $N$. It gives the bounds for **any** triple of local heights and $N$ satisfying the modulus conditions (`Statements.VojtaConjecture 172–176, 202, 274–278, 316–320`). Write $b_w(u)=\max(\|u\|_w,\|u\|_w^{-1})$. On each chart off the relevant support, if the coordinates have norms at most $b_w(G(g)!)$, then the local height differs from the negative log norm of the chart equation by at most $\log b_w(N)$. If $\varepsilon>1$ one also requires $h_A\ge-\log N$ off $Z_{G(g)}$.
+
+Set $L=\log|\operatorname{disc} F|$, $R_F=L/d$ and $W=(8+\varepsilon)\log N+2(\log 2+\sum_{v\in S}n_v)$. In both rows require $P$ outside $Z_{\max(G(g),B)}$ (`Statements.VojtaConjecture 327–345`).
+
+| Range | $B$ | $\mathrm{err}$ |
+| --- | --- | --- |
+| $[F:k]\le r$ | $T(g+r[k:\mathbb Q],J)$ | $R_F+B+W$ |
+| All $F$ | $T(g,J)$ | $2^B(B+W)\log(2d)^B(1+R_F)$ |
+
+## How the proof reaches those errors
+
+1. **Construct the data and exclude relations.** `P.M11458 77–93` chooses sections, an atlas for the three divisors, and a form coefficient. Finitely many algebraic descriptions have a common upper bound. In `P.M11458 14–31, 127–163` the bounded polynomials are controlled by a finite box of integer coefficients. Their nonunit loci give a closed union. The generic point lies in every nonempty chart and avoids this union by algebraic independence. Evaluating a unit cannot give zero.
+2. **Pass from local equations to local heights.** `P.M44786 26–47` states an alternative between a small polynomial relation and a sum inequality for negative log norms of chart equations with a chart chosen at each place. The two estimates enter through `P.M53072 26` and `P.M07054 18–21`. In `P.M78198 55–66` the proof applies a bound allowing place-dependent divisors to the same $D$ at each selected place, selecting places in the support that lie in the given finite set or have a local term exceeding $n_w$. The two resulting errors before normalization are $L+T(g+d,j)$ and $T(g,j)(d(1+\log d)^{T(g,j)}+L)$, respectively (`P.M23771 7–8` and `P.M45611 7–9`). These arithmetic estimates are substantive inputs.
+3. **Account for $S$ and the modulus.** `P.M95354 106–139` uses coordinate control to compare each local term to its Weil function. To bound contributions above $S$, `P.M11458 95–103` takes twice the product of the finite prime norms in $S$. Its logarithm explains the second summand of $W$. `P.M11458 165–195` combines the three moduli with an estimate from the section $\sigma_0$, giving the lower bound needed when $\varepsilon>1$.
+4. **Round the coefficient with the correct sign.** In `P.M11458 197–234` the input uses $1/(j+1)$. For $h_A\ge0$, choose $j=J$. For $h_A\le0$, choose $j=0$. In the latter case $h_A\le\varepsilon h_A$ if $\varepsilon\le1$, and otherwise the lower bound gives $h_A\le\varepsilon h_A+\varepsilon\log N$. This explains the extra $\varepsilon\log N$. Avoiding $Z_{\max(G(g),B)}$ eliminates both possible relation exceptions.
+5. **Normalize and forget the data.** `P.M11458 242–285, 301–317` uses monotonicity in $j$ and the size parameter, $d=[F:k][k:\mathbb Q]$, and $1+\log d\le2\log(2d)$. These give the two displayed rows. `P.M11458 287–297` chooses one package and uses the corresponding exceptional sets to prove `VojtaBothDegrees` (`Statements.VojtaConjecture 347–359`). For fixed $r$ the error becomes $R_F+C$. For all degrees it becomes $C\log(2d)^B(1+R_F)$. In each case the proper closed set containing the three supports is chosen before $S$ and the Weil functions. The constant $C$ may depend on them.
+
+Use parts 7 and 8 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the [inventory command](../CONTRIBUTING.md#trace-the-mathematics).
+
+```sh
+python3 scripts/inventory.py --read . project-06 P.M44786 | cat -n | sed -n '26,48p'
+python3 scripts/inventory.py --read . project-06 P.M11458 | cat -n | sed -n '197,234p'
+```

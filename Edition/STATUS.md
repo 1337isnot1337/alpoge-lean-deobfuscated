@@ -15,7 +15,7 @@ A statement split across several projects needs every part. Follow a statement l
 | [AbcInequalityRelative · A](../Guides/AbcInequalityRelative.md) | project-13 | 2,068 / 3,163 | In progress |
 | [AbcInequalityRelative · B](../Guides/AbcInequalityRelative.md) | project-02 | 2,096 / 3,475 | In progress |
 | [ArtinHolomorphy](../Guides/ArtinHolomorphy.md) | project-zeros | 6 / 6,392 | In progress |
-| BogomolovMiyaokaYau | project-02 | 2,071 / 8,257 | In progress |
+| [BogomolovMiyaokaYau](../Guides/BogomolovMiyaokaYau.md) | project-02 | 2,071 / 8,257 | In progress |
 | [BombieriLangConjecture · A](../Guides/BombieriLangConjecture.md) | project-05 | 2,069 / 3,503 | In progress |
 | [BombieriLangConjecture · B](../Guides/BombieriLangConjecture.md) | project-01 | 2,063 / 3,418 | In progress |
 | [BombieriLangHeights · A](../Guides/BombieriLangHeights.md) | project-04 | 2,092 / 6,203 | In progress |
@@ -30,7 +30,7 @@ A statement split across several projects needs every part. Follow a statement l
 | [EffectiveMordell](../Guides/EffectiveMordell.md) | project-03 | 2,098 / 3,648 | In progress |
 | [EffectiveMordellSharp · A](../Guides/EffectiveMordellSharp.md) | project-03 | 2,095 / 2,963 | In progress |
 | [EffectiveMordellSharp · B](../Guides/EffectiveMordellSharp.md) | project-06 | 2,098 / 4,263 | In progress |
-| EffectiveRidout | project-03 | 2,095 / 3,003 | In progress |
+| [EffectiveRidout](../Guides/EffectiveRidout.md) | project-03 | 2,095 / 3,003 | In progress |
 | [EffectiveRoth](../Guides/EffectiveRoth.md) | project-11 | 2,510 / 2,564 | In progress |
 | [EffectiveShafarevich](../Guides/EffectiveShafarevich.md) | project-02 | 2,066 / 3,268 | In progress |
 | [EffectiveSubspace](../Guides/EffectiveSubspace.md) | project-11 | 2,510 / 2,716 | In progress |
@@ -41,14 +41,14 @@ A statement split across several projects needs every part. Follow a statement l
 | [FueterPolyaConjecture · B](../Guides/FueterPolyaConjecture.md) | project-05 | 2,070 / 4,149 | In progress |
 | [FueterPolyaExplicit](../Guides/FueterPolyaExplicit.md) | project-03 | 2,097 / 3,008 | In progress |
 | [HeightConjecture](../Guides/HeightConjecture.md) | project-03 | 2,161 / 6,211 | In progress |
-| LangSilvermanConjecture | project-01 | 2,204 / 9,943 | In progress |
+| [LangSilvermanConjecture](../Guides/LangSilvermanConjecture.md) | project-01 | 2,204 / 9,943 | In progress |
 | [MordellPlaneCurves](../Guides/MordellPlaneCurves.md) | project-11 | 2,510 / 2,696 | In progress |
 | [PolynomialValues · A](../Guides/PolynomialValues.md) | project-07 | 2,071 / 3,800 | In progress |
 | [PolynomialValues · B](../Guides/PolynomialValues.md) | project-07 | 2,071 / 3,818 | In progress |
-| SerreUniformityQuestion · WA | project-06 | 2,100 / 4,255 | In progress |
-| SerreUniformityQuestion · WB | project-04 | 2,101 / 3,993 | In progress |
-| SerreUniformityQuestion · WC | project-08 | 2,103 / 3,446 | In progress |
-| SerreUniformityQuestion · WD | project-07 | 2,101 / 3,480 | In progress |
+| [SerreUniformityQuestion · WA](../Guides/SerreUniformityQuestion.md) | project-06 | 2,100 / 4,255 | In progress |
+| [SerreUniformityQuestion · WB](../Guides/SerreUniformityQuestion.md) | project-04 | 2,101 / 3,993 | In progress |
+| [SerreUniformityQuestion · WC](../Guides/SerreUniformityQuestion.md) | project-08 | 2,103 / 3,446 | In progress |
+| [SerreUniformityQuestion · WD](../Guides/SerreUniformityQuestion.md) | project-07 | 2,101 / 3,480 | In progress |
 | [ShafarevichVarieties · A](../Guides/ShafarevichVarieties.md) | project-01 | 2,153 / 5,781 | In progress |
 | [ShafarevichVarieties · B](../Guides/ShafarevichVarieties.md) | project-01 | 2,166 / 7,391 | In progress |
 | [SharpMordellConjecture](../Guides/SharpMordellConjecture.md) | project-02 | 2,103 / 7,575 | In progress |
@@ -58,12 +58,12 @@ A statement split across several projects needs every part. Follow a statement l
 | [SzpiroConjecture · B](../Guides/SzpiroConjecture.md) | project-10 | 2,104 / 4,074 | In progress |
 | [SzpiroConjectureSharp · F](../Guides/SzpiroConjectureSharp.md) | project-01 | 2,096 / 4,466 | In progress |
 | [SzpiroConjectureSharp · Q](../Guides/SzpiroConjectureSharp.md) | project-10 | 2,104 / 4,074 | In progress |
-| TorsionConjecture | project-01 | 2,158 / 6,566 | In progress |
-| UniformBombieriLang | project-04 | 2,095 / 6,043 | In progress |
+| [TorsionConjecture](../Guides/TorsionConjecture.md) | project-01 | 2,158 / 6,566 | In progress |
+| [UniformBombieriLang](../Guides/UniformBombieriLang.md) | project-04 | 2,095 / 6,043 | In progress |
 | [UniformMordellCount](../Guides/UniformMordellCount.md) | project-08 | 2,071 / 3,740 | In progress |
 | [UniformMordellCountSharp · C](../Guides/UniformMordellCountSharp.md) | project-03 | 2,103 / 4,249 | In progress |
 | [UniformMordellCountSharp · M](../Guides/UniformMordellCountSharp.md) | project-08 | 2,071 / 3,739 | In progress |
-| VojtaConjecture | project-06 | 2,100 / 5,087 | In progress |
+| [VojtaConjecture](../Guides/VojtaConjecture.md) | project-06 | 2,100 / 5,087 | In progress |
 | [ZilberPinkConjecture · C](../Guides/ZilberPinkConjecture.md) | project-zilber-pink | 38 / 12,518 | In progress |
 | [ZilberPinkHeights · C](../Guides/ZilberPinkHeights.md) | project-zilber-pink | 38 / 12,525 | In progress |
 
