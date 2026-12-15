@@ -113,14 +113,48 @@ Write $H^{[i]}$ for $i$-fold iteration of a function $H$ and $D'=D(S')$. The inp
 
 This input comes from `P.M49663 37–68`. Its arithmetic hypothesis includes a bound on the negative sum of local logarithms of selected nonzero values. The selection may vary with the place. Under the polynomial and height hypotheses the sum is strictly less than $J/s$ (`P.M43401 11–14` and `P.M56052 13–23`). The passage from those hypotheses to the lattice estimates is a substantive input to the descent.
 
-In `P.M07251 63–98` take the starting index $i=0$ and write $H$ for its growth function. Set $C_0=H^{[20]}(b)$ and choose $m=4C_0$. For $J\ge H^{[24]}(b)D'$ the estimates apply and $4C_0D'\le J$. Converting the lattices back to generators (`P.M07251 19–25`) costs at most
+In `P.M07251 63–98` the three iteration counts are $i+20$, $i+24$ and
+$i+30$. Take $i=0$ here and write $H$ for the growth function. Set
+$C_0=H^{[20]}(b)$, $m=4C_0$ and $B=H^{[24]}(b)D'$. The growth estimates give
+$1\le C_0$ and $4C_0\le H^{[23]}(b)\le H^{[24]}(b)$. Since $D'\ge 1$,
+every $J\ge B$ satisfies $0<4C_0D'\le J$.
+
+At such a $J$ the uniform threshold hypothesis supplies a lattice pair
+at scale $J/(4C_0)$. Converting it back to generators (`P.M07251 19–25`)
+gives a new bound of
 
 $$
 C_0\left(\frac{J}{4C_0}+D'\right)
 =\frac J4+C_0D'\le\frac J2.
 $$
 
-Consequently a family exists at or below the threshold. The elementary argument at `P.M26877 12–34` observes that otherwise all the heights $J_0/2^k$ would still exceed a fixed positive number. The version passed to the projection step allows the larger bound $H^{[30]}(b)D'$.
+The first term uses $C_0>0$ to cancel $C_0$. The second fits into the
+remaining $J/4$ because $4C_0D'\le J$.
+
+### The halving step, in detail
+
+The lemma behind the descent (`P.M26877 12–34`) works for any predicate
+$P:\mathbb R\to\mathrm{Prop}$ and any positive threshold $B$. Start with
+a witness $P(J_0)$. If $P(J)$ and $B\le J$ always imply $P(J/2)$, then
+some $J\le B$ satisfies $P(J)$.
+
+The proof keeps two possibilities open by induction on $k$. Either a
+witness at or below $B$ has already appeared, or $P(J_0/2^k)$ holds, where
+$J_0$ is the first witness. At each successor step, if $J_0/2^k\le B$ the
+first alternative applies. Otherwise the halving hypothesis applies at that
+value and gives $P(J_0/2^{k+1})$.
+
+Termination is explicit. Choose a natural number $k>J_0/B$. Since
+$B>0$ and $k\le 2^k$, we have $J_0<kB\le 2^k B$. Dividing by $2^k>0$
+gives $J_0/2^k\le B$, so either alternative at this $k$ supplies a witness.
+
+In the application, $P(J)$ says that some family $e$ satisfies
+`IsIntegralSpanningBasis J e` (`P.M07251 81–96`). Increasing the bound keeps
+the same family. Only the size estimate changes. The span and local
+unit-sublattice conditions stay fixed (`P.M26877 36–38`). This monotonicity
+lets us use the displayed estimate to get $P(J/2)$, even if the new bound
+is smaller. Once the lemma yields $J\le B$, the same reasoning gives the
+looser bound $H^{[30]}(b)D'$ used for projection (`P.M07251 97–98`).
 
 ## Projecting to the plane and paying for the constants
 
