@@ -170,6 +170,14 @@ def check_reading_bindings(library):
                   f"{project} {caller}:{row['call_line']}: {code!r} label {labels} "
                   f"does not match {provider}:{row['binder_line']} {binders}")
 
+    # A renamed invariant vector depends on a specified finite set. Only the
+    # globally fixed vectors in the two earlier uses have empty support.
+    support = b"w658189"
+    check(name("62551", 121, support) == name("28661", 156, support),
+          "P.M62551:121 must use the invariant vector lemma from P.M28661:156")
+    check(name("62551", 62, support) == name("62551", 65, support) == name("62551", 68, support),
+          "P.M62551: the globally fixed vector uses the private empty-support lemma")
+
     # The extremal point's private witness uses a different theorem on an
     # opposite family. Both source declarations have the same final component.
     for project, provider, call, private, uses in [
