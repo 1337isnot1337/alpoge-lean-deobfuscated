@@ -312,6 +312,16 @@ import RationalAbc.LocalEstimate.WindowShift
 import RationalAbc.LocalEstimate.ChartEnergy
 import RationalAbc.LocalEstimate.AtomTransfer
 import RationalAbc.LocalEstimate.FinitePerturbation
+import RationalAbc.LocalEstimate.SourceBudget
+import RationalAbc.LocalEstimate.SlotSource
+import RationalAbc.LocalEstimate.SourceComparison
+import RationalAbc.LocalEstimate.SlotError
+import RationalAbc.LocalEstimate.SlotTests
+import RationalAbc.LocalEstimate.SlotLift
+import RationalAbc.LocalEstimate.EntropyAtoms
+import RationalAbc.LocalEstimate.ResidueDifference
+import RationalAbc.LocalEstimate.SourceMotion
+import RationalAbc.LocalEstimate.MovedEndpoints
 import RationalAbc.ThreeNodeResponse
 
 /-!

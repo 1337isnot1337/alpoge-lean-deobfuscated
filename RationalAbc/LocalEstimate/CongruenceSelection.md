@@ -270,3 +270,66 @@ Write $\lambda=S.\mathrm{lam}$, $\varepsilon_i=\lambda/Q^i$ and $\pi=J^{-1/2}$. 
 Assume an exact frame change with the distance identity for **scaled weights**, the size and regularity hypotheses on the pulled-back object $y'$, compatible symmetries and both assumptions on $h$. Pullback and the lower reference argument give $D(y')\ge k(\mathrm{reference}-3\varepsilon_9\lambda J)$, where $\varepsilon_9\lambda J=\lambda^2J/Q^9$. Degree invariance transfers this to $y$ as in P.M40186 lines 180–183.
 
 The **upper** bound for the source is a separate input. P.M97351 lines 233–238 include it in `rep_spec`. P.M40186 takes this bound at line 78, uses degree invariance for the source at line 184, then multiplies its upper bound by $k$ at line 226.
+
+### The two bounds on the source degree
+
+P.M14276 lines 62–64 uses the [weighted reference](SourceBudget.lean#L26)
+$$
+R=\sum_i z_i\sum_{j=0}^{n-1} a_{ij}(j+1)\kappa.
+$$
+Here $z_i$ is the size of a label, distinct from the integer shear parameters, and $a_{ij}\ge0$. Under the selection hypotheses, $z_i\in S.\mathrm{sizes}$ gives $0\le z_i\le 2J$. Write $X=\lambda^2J$. If $\sum a_{ij}\le Q^{28}$ then [bounding each row](SourceBudget.lean#L41) gives $0\le R\le 2J n\kappa Q^{28}\le Q^{29}X$, using $n\le Q$ and [the mass bound](../SizeWitness.lean#L152) $\kappa\le2\lambda^2/5$.
+
+For a general lift, assume the degree estimate from P.M87778 lines 14–25, namely $d\le(1+3/\sqrt{t})R+X/t^{13}$. The [numerical argument](SourceBudget.lean#L102) of P.M29632 lines 101–164 converts this estimate into two bounds.
+
+* The [relative error](SourceBudget.lean#L55) costs at most $3X/Q^{71}$ because $\sqrt t\ge Q^{100}$. The last term costs at most $X/Q^{71}$. Thus $d\le R+X/Q^{60}$, the upper comparison used in P.M40186.
+* The same additive bound yields an absolute cap. The [scale inequality](SourceBudget.lean#L82) $\lambda t^{29}\le J^{1/10}$ controls $t^{29}$ times one factor of $\lambda$. It also gives $\lambda\le J^{1/10}$ since $t\ge1$. Thus $d\le 2Q^{29}X\le t^{29}X\le J^{6/5}\le J^{5/4}$. This gives the absolute cap for the point estimate.
+
+P.M40186 lines 68–98 choose a slot of length one and use its weights. The only nonzero entry is $1$ in column zero of the row $i=(\mathrm{digit},\mathrm{false})$. The [reference simplifies](SlotSource.lean#L28) to $\kappa z_i$. Assuming every $z_j\in S.\mathrm{sizes}$, we can get [both bounds](SlotSource.lean#L58) directly for the [single lift](../SizeWitness.lean#L115) at this size and column, and for a source of the same degree. The [witness bound on its degree error](../SizeWitness.lean#L159) gives at most $X/t^{17}$, smaller than the allowed $X/t^{13}$.
+
+This specialization is a degree calculation. The single lift provides one coupled test per prime for one coordinate. The path needs a bound for every qualifying tuple test away from a common exceptional set. An independent argument is required to supply that comparison for the same source.
+
+### Passing a tuple estimate to the moved source
+
+The general route assumes two estimates for the same representative $y$ as in P.M87778 lines 14–25. In addition to the raw degree bound it assumes a simultaneous estimate for every suitable residue test. For total weight $s\le Q^{28}$, the [distance budget calculation](SourceComparison.lean#L27) gives
+$$
+\lambda\left(\frac{4s}{t^3}+\frac{1+s}{t^4}\right)
+\le\lambda\frac{1+5s}{t}\le\frac{\lambda}{Q^{60}}.
+$$
+The raw hypothesis covers [coupled tests](../SizeWitness.lean#L70) with mismatch probability up to $J^{-1/3}$. This is the probability that some coordinate differs from the specified residue. The selection hypotheses imply $100\le t\le J^{1/6}$. Thus [the tolerance calculation](SourceComparison.lean#L46) gives $100J^{-1/2}\le J^{-1/3}$, so [the narrowed comparison](SourceComparison.lean#L64) covers every requested test. At most $J^5$ exceptional primes fit the allowance $J^6$.
+
+Work in the coordinate experiment. Let $Z$ be the starting frame with each $Z_i$ local and $r$ a permutation reindexing in both directions. Assume the moved source has the same degree as $y$ and satisfies the stated distance identity for every uniform test at every prime in $S.\mathrm{primes}$. [Transport to the moved frame](SourceComparison.lean#L79) then gives both degree bounds and the comparison on $Z\circ r$. Indeed, a test $E$ there becomes $E\circ r^{-1}$ on $Z$, with the same mismatch budget. This keeps the same bad primes. When the moved frame has the required box law and compatible node lifts, [the simultaneous node comparison](BoxNodes.lean#L46) uses the resulting comparison as its source hypothesis.
+
+### Getting the tuple comparison from one active row
+
+[The single-slot construction](SlotLift.lean#L75) gives another way to obtain the two degree bounds and the comparison for the **same source**. This is a specialization for P.M40186 lines 68–98. It starts with `SizeWitness.lift_spec` and requires an entropy inequality and a compatible global object for each reindexing. It does not construct the representative package for general weights.
+
+1. The [weight vector](SlotLift.lean#L51) is a single unit at $(i,0)$, where $i=(\mathrm{digit},\mathrm{false})$. A [digit](../Weights/Coordinates.lean#L30) is determined by its slot and a depth strictly less than its length, so this slot has just one digit. Start with the witness lift at size $z_i$, column zero. The [active marginal](SlotLift.lean#L33) of a tuple with zero variation from the product box law and the [canonical draw](../FiniteBoxLaw.lean#L128) both pass the box test. [Align the draws](../BoxRenaming.lean#L74) by a permutation $r$ with mismatch at most $2J^{-5}$. The permutation is chosen before the prime.
+2. Assume that for every bidirectional reindexing $r$ there is a global source of the same degree as the lift. For every selected prime and uniform residue test $E$, the distance from the reduced source to the target for $E\circ r$ must equal that from the reduced lift to the target for $E$. At each selected prime, transport the one accurate lift test to obtain a uniform residue $F$. Its target lies within the lift's residue error of the source's reduction.
+3. For any permitted tuple test $E$, its [active marginal](SlotTests.lean#L30) $E_i$ is uniform. The [restriction law](../FirstFamily.lean#L120) removes every other label from the target. The [mismatch estimate](SlotError.lean#L33) gives
+   $$
+   \Pr[F\ne E_i]\le S.\mathrm{mismatch}+2J^{-5}+100J^{-1/2}\le\tau=t^{-15}\le 1/2.
+   $$
+4. [DifferenceEntropy](SlotTests.lean#L57) assumes an inequality at every selected prime for every pair of uniform maps and every $\tau\le1/2$ at least their mismatch probability. For $F,E_i$ above it bounds the model entropy of $F-E_i$ by the binary entropy of $\tau$ plus $\tau n\,S.\mathrm{logCap}$. The [family distance law](../FirstFamily.lean#L131) and the [numerical estimate](SlotError.lean#L69) use the fixed cap $\tau=t^{-15}$ in the entropy term. This term costs at most $4\lambda/t$, and the original residue error costs at most $5\lambda/t$. Their sum is at most $9\lambda/t\le\lambda/Q^{60}$. The same intermediary $F$ works for every $E$ at the given prime, so [this comparison](SlotTests.lean#L63) discards no primes.
+
+This construction still needs the compatible global motion and the entropy estimate. The node comparison then needs its own family of motions, and the path still requires the jets and the lower reference bound.
+
+### Why a rare mismatch costs little entropy
+
+The model’s entropy operation is abstract. If it agrees on residue differences with the [finite Shannon sum](ResidueDifference.lean#L23) using natural logarithms, [the required entropy inequality follows](ResidueDifference.lean#L58). The maps may be dependent.
+
+Let $p=\Pr[F\ne E]$ and let $m$ be the size of the residue alphabet. In the law of $F-E$, zero has mass $1-p$. Remove that atom and pad its place with a zero entry. For $p>0$ the [tangent inequality](EntropyAtoms.lean#L22) at $c=p/m$ says $-x\log x\le c-x-x\log c$. [Summing it](EntropyAtoms.lean#L34) over the $m$ entries gives at most $-p\log p+p\log m$. For $p=0$ all remaining masses vanish. Adding the zero atom back gives [the bound](EntropyAtoms.lean#L54)
+$$
+H(F-E)\le h(p)+p\log m\le h(\tau)+\tau\log m
+$$
+whenever $p\le\tau\le1/2$, using monotonicity of the binary entropy $h$ on this interval. [Counting the fibres](ResidueDifference.lean#L26) in the coordinate experiment supplies the needed total mass and the zero-atom identity. For a prime $P$ the alphabet has $m=P^n$ elements, so $\log m=n\log P\le n\,S.\mathrm{logCap}$.
+
+This is a direct proof of the estimate used in P.M67268 lines 66–77 and P.M14974 lines 98–112. Establishing that the chosen model reads entropy in this way remains a separate identification.
+
+### One family of motions supplies both comparisons
+
+The [joint construction](SourceMotion.lean#L70) uses one map $m(y,r)$ from global objects and coordinate permutations to global objects. It does not use a composition law for $m$. Its [compatibility hypotheses](SourceMotion.lean#L33) apply to permutations that reindex in both directions. A move preserves the degree of a regular input. At each selected prime, a symmetry acting on filtration steps by a valuation-preserving order isomorphism must undo the move on reductions, for every input. This last condition models P.M14673 lines 97–98. The [distance identity](NodeMotion.lean#L36) then holds for every uniform tuple and weight vector.
+
+1. Align the regular lift with the active label $i=(\mathrm{digit},\mathrm{false})$, using a permutation $r$. Feed the identity the [uniform singleton tuple](SourceMotion.lean#L48) with value $E\circ r$. The inverse permutation [cancels](SourceMotion.lean#L106), giving the distance required by [the one-slot construction](SlotLift.lean#L75). The resulting source $y$ satisfies both degree bounds.
+2. For $j=(\mathrm{digit},\mathrm{true})$ and nodes with $|N_v|\le k$, [move this same source](SourceMotion.lean#L109) to $m(y,r_v)$ at each node. All $r_v$ are chosen before the prime. The input tuple at node $v$ is the shear with parameter $-N_v$. Its allowed mismatch is $100J^{-1/2}-2k\exp(z_j-z_i)$, and the distance bound stays $\lambda/Q^{60}$. A single exceptional set of size at most $J^6$ suffices.
+
+These are the upper degree, absolute cap and node inputs to [the jet path](JetPath.lean#L51) with $x=z_j-z_i$ and reference $R$. To use that path one must separately show $x\le -t^2$ and realize precisely these node reductions by the integral data. The other hypotheses of the path, including its lower reference bound, still apply. The construction assumes the compatible motions, an exact box law on the given tuple and the entropy calibration on differences of uniform residues.
