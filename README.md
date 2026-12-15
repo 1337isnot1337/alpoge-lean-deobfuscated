@@ -18,7 +18,7 @@ The checks cover [Mordell arithmetic](VERIFICATION.md#mordell-arithmetic), [rati
 Coverage measures byte-for-byte source recovery. It includes the 41 unchanged statement files. Lean checks and mathematical review are tracked separately.
 <!-- /edition-coverage -->
 
-**Lean builds** · [1,893 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (4.29%). [See each proof](Edition/STATUS.md#proofs)
+**Lean builds** · [2,061 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (4.67%). [See each proof](Edition/STATUS.md#proofs)
 
 ![Renamed proof library compiled with Lean](.github/edition-progress.svg)
 
