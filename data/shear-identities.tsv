@@ -1,0 +1,11 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line	comparison
+project-11	P.M46990	32	w357961.w075803.w342176	def	RationalAbcReading.Preliminary.Exchange.residue	RationalAbc/ExchangeSum.lean	32	restore the prime modulus instance
+project-11	P.M54853	38	w357961.w075803.w550942.v768555	theorem	RationalAbcReading.Preliminary.Exchange.lift_label	RationalAbc/ExchangeSum.lean	35	restore unused primality assumption and original binder order
+project-11	P.M54853	50	w357961.w075803.w550942.w950199	theorem	RationalAbcReading.Preliminary.Exchange.split_label	RationalAbc/ExchangeSum.lean	47	restore unused primality assumption and original binder order
+project-11	P.M54853	54	w357961.w075803.w550942.w264684	theorem	RationalAbcReading.Preliminary.Exchange.isUnit_val_sub	RationalAbc/SingleExchange.lean	76	restore unused NeZero instance
+project-11	P.M54853	66	w357961.w075803.w550942.w023032	def	RationalAbcReading.Preliminary.Exchange.shifted_value	RationalAbc/ExchangeSum.lean	54	specialize to original outcome type
+project-11	P.M54853	67	w357961.w075803.w550942.v532100	def	RationalAbcReading.Preliminary.Exchange.shear	RationalAbc/ExchangeSum.lean	55	specialize to original outcome type
+project-11	P.M54853	69	w357961.w075803.w550942.v629579	def	RationalAbcReading.Preliminary.Exchange.doubleShear	RationalAbc/SingleExchange.lean	92	specialize to original outcome type
+project-11	P.M54853	79	w357961.w075803.w550942.w991149	theorem	RationalAbcReading.Preliminary.Exchange.doubleShear_eq	RationalAbc/SingleExchange.lean	97	specialize to original outcome type
+project-11	P.M54853	87	w357961.w075803.w550942.w269707	theorem	RationalAbcReading.Preliminary.Exchange.doubleShear_swap	RationalAbc/SingleExchange.lean	107	specialize to original outcome type
+project-11	P.M78494	135	w357961.w075803.w550942.w580541	theorem	RationalAbcReading.Preliminary.Exchange.scaled_test_le	RationalAbc/SingleExchange.lean	236	direct

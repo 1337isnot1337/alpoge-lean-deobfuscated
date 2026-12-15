@@ -89,6 +89,7 @@ import RationalAbc.Lifts.TailDistance
 import RationalAbc.Lifts.PreOperator
 import RationalAbc.UniformTransfer.Assembly
 import RationalAbc.SingleExchange
+import RationalAbc.ExchangeUniformity
 
 /-!
 # Rational abc and the logarithmic gap

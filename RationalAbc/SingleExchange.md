@@ -4,7 +4,11 @@
 
 On a Hadamard fibre, [`single_exchange_of_hadamard`](SingleExchange.lean#L494)
 supplies the four-point inequality using the [proof by subdivision](Lifts/Projection.md).
-The other five inputs to `single_exchange` remain explicit.
+The [sampling laws](ExchangeUniformity.lean#L119-L126) or identification
+with the [coordinate experiment](ExchangeUniformity.lean#L130-L134)
+also supply `LocalComposition` and `PairMarginalUniform`. Either route
+leaves `ConeOperations`, `InterpolationTest` and `FibreInterpolationIdentity`
+as explicit inputs beyond the level system and interpolation data.
 
 ## The estimate
 
@@ -25,7 +29,26 @@ under the hypotheses of that theorem.
 3. **Disjoint sets.** Let $T$ be disjoint from $T'$ and $c\ne0$. [`exchange_disjoint_le`](SingleExchange.lean#L366-L429) applies `InterpolationTest` to the sets $T,T'$, the maps $v\mapsto c\,q_v$, $v\mapsto U_v(R)$ and $q$, and $\xi=|T'|/c$. Then [`scaled_test_le`](SingleExchange.lean#L236-L257) rearranges the result. Put $d=\sqrt{u^2-\ell^2}$ and $e=\sqrt{\mathrm{Gram}(\ell\pi,\ell\pi)}$. Under its hypotheses, `exchange_disjoint_le` bounds $\langle h,U_s(c\ell\pi)\rangle$ below by $|T|\,\mathrm{Gram}(c\ell\pi,c\ell\pi+R)-c\ell(u-\ell)-\bigl(|T|(2\ell(u-\ell)+de)+\|h\|d\bigr)/|T'|$.
 4. **The complement.** For $c=0$ the left side is at most $0$ and the right side is $0$. Otherwise [`single_exchange_le`](SingleExchange.lean#L433-L477) takes $T'$ to be the complement of $T$. Then $|T'|=p-|T|\ge3$ and $p\le2|T'|$. For example, $p=11$ and $|T|=1$ give $|T'|=10$. It also uses $\ell(u-\ell)\le(1+\eta)\ell^2\lambda$, $\ell(u-\ell)\le L^2$, $d\le L$ and $e\le2nL$. For $x=1$ and $\eta=1/10$, the first inequality reads $0.0731\le0.0775$. Together they give $|T|(2\ell(u-\ell)+de)+\|h\|d\le|T|(2+2n)L^2+\|h\|L$. Dividing by $|T'|\ge p/2$ gives the error term of the estimate.
 
-## Remaining hypotheses
+## Why a pair of rows is uniform
+
+For distinct rows $\alpha,\gamma$, the projection $x\mapsto(x_\alpha,x_\gamma)$
+is a [surjective additive map](ExchangeUniformity.lean#L82-L90).
+To hit $(a,b)$, start with the constant tuple $b$ and set row $\alpha$
+to $a$. This leaves row $\gamma$ untouched (P.M54853 lines 30–32).
+All fibres have the same size by translation (P.M74183 lines 34–40).
+For example, over three residues with four rows each pair has nine
+extensions among 81 tuples, giving probability $1/9$.
+
+[Counting on a finite observation space](ExchangeUniformity.lean#L49-L62)
+turns this cardinality ratio into the event probability (P.M17797 lines
+187–189 and P.M74183 lines 21–27). Postcomposition preserves locality
+because it reads the same coordinates. These steps use only the `joint`
+and `post` fields of [Experiment.Laws](ResidueSampling.lean#L45-L60),
+proved for the [coordinate experiment](CoordinateExperiment.lean#L175-L193).
+For arbitrary arithmetic data the probability and locality fields have
+no such laws built in.
+
+## Inputs to the general estimate
 
 | Hypothesis | Statement | Source |
 | --- | --- | --- |
@@ -34,6 +57,6 @@ under the hypotheses of that theorem.
 | [`QuadrupleInequality`](SingleExchange.lean#L167-L168) | $\mathrm{dist}(a,b')^2+\mathrm{dist}(a',b)^2-\mathrm{dist}(a,b)^2-\mathrm{dist}(a',b')^2\le2\,\mathrm{dist}(a,a')\,\mathrm{dist}(b,b')$ on the fibre | P.M03765 lines 21–23. [Reshetnyak’s inequality](Lifts/Projection.lean#L212) proves this on Hadamard spaces. |
 | [`PairMarginalUniform`](SingleExchange.lean#L69-L71) | Two distinct rows of a jointly uniform family are jointly uniform | P.M54853 line 30 (proved there at lines 31–32) |
 | [`ConeOperations`](SingleExchange.lean#L183-L187), with a `HadamardSpace` instance | The fibre is a metric cone and a Hadamard space. The distance, scaling, norm and pairing of the geometry are those of the cone. | P.M70436 lines 20–21 |
-| [`LocalComposition`](SelectionFrame.lean#L59-L63) | A local map stays local after a self-map of its finite value set | Replaces the composition with an equivalence in P.M54853 lines 26–28 |
+| [`LocalComposition`](SelectionFrame.lean#L59-L63) | A local map stays local after a self-map of its finite value set | Replaces the composition with an equivalence in P.M54853 lines 26–28. This also [supplies the shear law](ExchangeUniformity.lean#L136-L144) of `Interpolation` by setting the updated row’s coefficient to one (P.M54853 lines 75–77 and 100–101). |
 
 Apart from the laws in the fields of `Interpolation` and `LevelSystem`, `single_exchange` uses only these hypotheses. The estimate retains the explicit data hypotheses of w280393. The proof uses the residue case of w576916 through `FibreInterpolationIdentity`. The source derives several of the other inputs in its concrete geometry.

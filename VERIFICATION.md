@@ -610,6 +610,87 @@ full existential statements before applying the translated proof.
 | --- | --- |
 | P.M36572 | [Restriction to the complementary coordinates](RationalAbc/Elimination/ComplementTranslation.lean#L126). Retain only the outer variables outside a downward-closed set. Variables inside it give constant polynomials in the outer variables. For an outside variable, subtracting its linear term leaves only terms of strictly smaller outer weight. |
 
+## Partial comparisons for the level and exchange arguments
+
+These checks cover selected declarations. They leave the whole-module counts
+unchanged. Each command builds its teaching import, compares the declarations
+against the archive and audits the axioms of the translated proofs.
+
+```sh
+python3 scripts/check_exchange.py level ARCHIVE_DIR
+python3 scripts/check_exchange.py shear ARCHIVE_DIR
+```
+
+### Levels
+
+The [37 mappings](data/level-identities.tsv) replay the source declarations
+without any name substitution. This includes 14 definition and abbreviation
+values. They use the original endpoints $\ell=x(1-\eta/4)$ and
+$u=x(1+\eta/2)$.
+
+- P.M68397 lines 15–17 and P.M36592 lines 14–45 give the
+  [window estimates](RationalAbc/SizeMass.lean#L173). For $x>0$ and
+  $0<\eta<1/4$, $u-\ell$ is bounded above by
+  $(1+\eta)\ell\log(u/\ell)$.
+- P.M11504 lines 21–22 and P.M06879 lines 14–49 compare the sums of
+  $\ell\log(u/\ell)$ and $\ell^2\log(u/\ell)$ with the exact linear and
+  quadratic masses. The [upper factors](RationalAbc/SizeMass.lean#L220)
+  are respectively $1+\eta$ and $(1+\eta)^2$.
+- P.M27798 lines 14–20 and 36–37 set $\eta=t^{-2}$ and round up $t^b$.
+  P.M78325 lines 9–12 give the [scalar rounding bound](RationalAbc/SizeMass.lean#L243)
+  for $0\le\eta\le1/400$.
+- P.M68977 lines 29–30, 33 and 35–37 define the row kernel, the first
+  moment and interlacing using tail sums. P.M36592 lines 65–114
+  [multiply every weight by the lower endpoint](RationalAbc/ExchangeWeights.lean#L35).
+  The first moment gains one factor of $\ell$ and the Gram form gains two.
+- P.M87647 lines 94–111 [bound the total exchange error](RationalAbc/ExchangeSum.lean#L221).
+  With $m$ levels, the proof assumes only $0\le mL$ when replacing
+  the interpolation norm by its upper bound. This covers the empty set.
+
+### Residues and shears
+
+The [ten mappings](data/shear-identities.tsv) compare four definition values
+and six theorem types. The three row operations and two double-shear lemmas
+use the original sample space from P.M64137 lines 13–15 and 21–27 and
+P.M27058 line 13. The residue and label comparisons restore the source's prime
+modulus or nonzero instances where needed.
+
+- P.M46990 line 32 and P.M54853 lines 35–61
+  [lift residue labels](RationalAbc/ExchangeSum.lean#L35) and show
+  that two distinct labels give a unit difference modulo $p^n$.
+- P.M54853 lines 66–70 and 79–93 give the
+  [two row updates and their swap](RationalAbc/SingleExchange.lean#L92).
+  Their algebra holds for every sample and has no independence assumption.
+- P.M78494 lines 135–156 prove the
+  [scalar rearrangement](RationalAbc/SingleExchange.lean#L236) using the
+  squared norm identity and the upper bound $G\le k'q$. The proof divides
+  by $k'>0$ and only assumes $0\le c\le1$.
+
+### Scope exclusions
+
+- P.M36592 lines 47–63 and 118–146 use the source filtration distance
+  formula and concrete family laws. The reading supplies an abstract
+  distance identity and a separate level system.
+- P.M54853 lines 18–32 and 100–138 use the archived joint uniform law.
+  The [sampling argument](RationalAbc/ExchangeUniformity.lean#L119-L134)
+  supplies the two-row marginal and local composition separately. It
+  [derives the single shear law](RationalAbc/ExchangeUniformity.lean#L140-L145)
+  by postcomposition. These steps are outside the ten comparisons.
+- P.M78494 lines 18–132 and 158–256 require geometric interpolation,
+  including the projective-to-residue step at lines 115–123.
+  P.M89833 lines 71–79 quantify over the projective line. The
+  [affine restriction](RationalAbc/SingleExchange.lean#L142) quantifies
+  over residues. The [Hadamard argument](RationalAbc/SingleExchange.lean#L494)
+  supplies the four-point estimate. The interpolation test, fibre
+  identity and compatibility of cone operations remain inputs.
+- P.M87647 lines 17–90 and P.M22662 use that original geometry. The
+  [sum over pairs](RationalAbc/ExchangeSum.lean#L160) in the teaching
+  edition uses an abstract interpolation and an elementary exchange bound.
+- P.M27798, P.M06879 and P.M78325 retain additional level and size
+  constructions beyond the numerical statements listed here. P.M11504,
+  P.M46990, P.M68397 and P.M68977 also contain substantial unrelated
+  declarations beyond their selected definitions.
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11

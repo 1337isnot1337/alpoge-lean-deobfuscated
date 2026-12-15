@@ -355,7 +355,14 @@ run_cmd do
       ``abc_and_logGap_of_grids_and_rules,
       ``abc_and_logGap_of_first_stage,
       ``Preliminary.Exchange.single_exchange_le, ``Preliminary.Exchange.single_exchange,
-      ``Preliminary.Exchange.single_exchange_of_hadamard] do
+      ``Preliminary.Exchange.single_exchange_of_hadamard,
+      ``Preliminary.ResidueSampling.Experiment.Laws.uniform_event,
+      ``Preliminary.ResidueSampling.Experiment.Laws.uniform_addHom,
+      ``Preliminary.ResidueSampling.Experiment.Laws.uniform_pair,
+      ``Preliminary.Exchange.pairMarginalUniform_of_coordinates,
+      ``Preliminary.Exchange.single_exchange_of_sampling_laws,
+      ``Preliminary.Exchange.single_exchange_of_coordinates,
+      ``Preliminary.Exchange.uniform_shear_of_localComposition] do
     let axioms ← Lean.collectAxioms decl
     let unexpected := axioms.filter fun ax => !allowed.contains ax
     unless unexpected.isEmpty do
@@ -2249,7 +2256,7 @@ end OriginalResidueSampling
 
 
 def coordinate_experiment_comparisons(directory):
-    """Use alongside residue_sampling_comparisons with RationalAbc.TupleCoupling imported."""
+    """Use alongside residue_sampling_comparisons with RationalAbc.ExchangeUniformity imported."""
     def replay(module, *rows):
         examples = []
         for start, end, proof in rows:
@@ -2306,6 +2313,12 @@ example (I : Finset v642603) (B : w934409 I → Prop) :
                (94, 94, "measurable_read I"), (97, 98, "read_singleton I x")),
         replay("P.M60024", (14, 14, "IsLocal.measurable h")),
         replay("P.M74183", (13, 13, "read_uniform I")),
+        # These two statements use the archived probability and locality definitions directly.
+        replay("P.M17797", (187, 187, "Coordinates.laws.uniform_event (E := E) h P")),
+        "section",
+        original(directory, "P.M54853", (13, 13), (16, 16)),
+        replay("P.M54853", (30, 30, "Coordinates.laws.uniform_pair (E := E) hE w713276")),
+        "end",
         "variable [Fintype Γ] [Fintype Δ] in",
         replay("P.M13429", (88, 88, "Uniform.equiv h e")),
         replay("P.M70893", (28, 28, "card_singleton hq l"), (33, 34, "fresh_support I hq")),
