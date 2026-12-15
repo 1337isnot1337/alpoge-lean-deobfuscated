@@ -17,7 +17,7 @@ A statement split across several projects needs every part. Follow a statement l
 | [AbcInequalityRelative · A](../Guides/AbcInequalityRelative.md) | project-13 | 3,163 / 3,163 | 2,107 / 3,163 | [Read Lean](Statements/AbcInequalityRelativeProvedA.lean) |
 | [AbcInequalityRelative · B](../Guides/AbcInequalityRelative.md) | project-02 | 3,475 / 3,475 | 2,583 / 3,475 | [Read Lean](Statements/AbcInequalityRelativeProvedB.lean) |
 | [ArtinHolomorphy](../Guides/ArtinHolomorphy.md) | project-zeros | 6,392 / 6,392 | 448 / 6,392 | [Read Lean](Statements/ArtinHolomorphyProved.lean) |
-| [BogomolovMiyaokaYau](../Guides/BogomolovMiyaokaYau.md) | project-02 | 8,257 / 8,257 | 3,846 / 8,257 | [Read Lean](Statements/BogomolovMiyaokaYauProved.lean) |
+| [BogomolovMiyaokaYau](../Guides/BogomolovMiyaokaYau.md) | project-02 | 8,257 / 8,257 | 3,967 / 8,257 | [Read Lean](Statements/BogomolovMiyaokaYauProved.lean) |
 | [BombieriLangConjecture · A](../Guides/BombieriLangConjecture.md) | project-05 | 3,503 / 3,503 | 2,822 / 3,503 | [Read Lean](Statements/BombieriLangConjectureProvedA.lean) |
 | [BombieriLangConjecture · B](../Guides/BombieriLangConjecture.md) | project-01 | 3,418 / 3,418 | 2,800 / 3,418 | [Read Lean](Statements/BombieriLangConjectureProvedB.lean) |
 | [BombieriLangHeights · A](../Guides/BombieriLangHeights.md) | project-04 | 6,203 / 6,203 | 3,400 / 6,203 | [Read Lean](Statements/BombieriLangHeightsProvedA.lean) |
@@ -29,12 +29,12 @@ A statement split across several projects needs every part. Follow a statement l
 | [DedekindConjecture · E](../Guides/DedekindConjecture.md) | project-zeros | 6,402 / 6,402 | 448 / 6,402 | [Read Lean](Statements/DedekindConjectureProvedE.lean) |
 | [EffectiveFaltingsCosets](../Guides/EffectiveFaltingsCosets.md) | project-05 | 3,876 / 3,876 | 2,702 / 3,876 | [Read Lean](Statements/EffectiveFaltingsCosetsProved.lean) |
 | [EffectiveFaltings](../Guides/EffectiveFaltings.md) | project-02 | 3,873 / 3,873 | 2,702 / 3,873 | [Read Lean](Statements/EffectiveFaltingsProved.lean) |
-| [EffectiveMordell](../Guides/EffectiveMordell.md) | project-03 | 3,648 / 3,648 | 3,524 / 3,648 | [Read Lean](Statements/EffectiveMordellProved.lean) |
+| [EffectiveMordell](../Guides/EffectiveMordell.md) | project-03 | 3,648 / 3,648 | 3,645 / 3,648 | [Read Lean](Statements/EffectiveMordellProved.lean) |
 | [EffectiveMordellSharp · A](../Guides/EffectiveMordellSharp.md) | project-03 | 2,963 / 2,963 | 2,963 / 2,963 | [Read Lean](Statements/EffectiveMordellSharpProvedA.lean) |
 | [EffectiveMordellSharp · B](../Guides/EffectiveMordellSharp.md) | project-06 | 4,263 / 4,263 | 2,989 / 4,263 | [Read Lean](Statements/EffectiveMordellSharpProvedB.lean) |
 | [EffectiveRidout](../Guides/EffectiveRidout.md) | project-03 | 3,003 / 3,003 | 3,003 / 3,003 | [Read Lean](Statements/EffectiveRidoutProved.lean) |
 | [EffectiveRoth](../Guides/EffectiveRoth.md) | project-11 | 2,564 / 2,564 | 2,564 / 2,564 | [Read Lean](Statements/EffectiveRothProved.lean) |
-| [EffectiveShafarevich](../Guides/EffectiveShafarevich.md) | project-02 | 3,268 / 3,268 | 3,145 / 3,268 | [Read Lean](Statements/EffectiveShafarevichProved.lean) |
+| [EffectiveShafarevich](../Guides/EffectiveShafarevich.md) | project-02 | 3,268 / 3,268 | 3,268 / 3,268 | [Read Lean](Statements/EffectiveShafarevichProved.lean) |
 | [EffectiveSubspace](../Guides/EffectiveSubspace.md) | project-11 | 2,716 / 2,716 | 2,716 / 2,716 | [Read Lean](Statements/EffectiveSubspaceProved.lean) |
 | [ErdosSzemeredi](../Guides/ErdosSzemeredi.md) | project-03 | 3,736 / 3,736 | 3,069 / 3,736 | [Read Lean](Statements/ErdosSzemerediProved.lean) |
 | [ExtendedRiemannHypothesis · B](../Guides/ERH.md) | project-zeros | 3,707 / 3,707 | 445 / 3,707 | [Read Lean](Statements/ExtendedRiemannHypothesisProvedB.lean) |
@@ -53,7 +53,7 @@ A statement split across several projects needs every part. Follow a statement l
 | [SerreUniformityQuestion · WD](../Guides/SerreUniformityQuestion.md) | project-07 | 3,480 / 3,480 | 3,109 / 3,480 | [Read Lean](Statements/SerreUniformityQuestionProvedWD.lean) |
 | [ShafarevichVarieties · A](../Guides/ShafarevichVarieties.md) | project-01 | 5,781 / 5,781 | 3,502 / 5,781 | [Read Lean](Statements/ShafarevichVarietiesProvedA.lean) |
 | [ShafarevichVarieties · B](../Guides/ShafarevichVarieties.md) | project-01 | 7,391 / 7,391 | 3,523 / 7,391 | [Read Lean](Statements/ShafarevichVarietiesProvedB.lean) |
-| [SharpMordellConjecture](../Guides/SharpMordellConjecture.md) | project-02 | 7,575 / 7,575 | 4,270 / 7,575 | [Read Lean](Statements/SharpMordellConjectureProved.lean) |
+| [SharpMordellConjecture](../Guides/SharpMordellConjecture.md) | project-02 | 7,575 / 7,575 | 4,391 / 7,575 | [Read Lean](Statements/SharpMordellConjectureProved.lean) |
 | [SkolemPositivity](../Guides/SkolemPositivity.md) | project-03 | 2,869 / 2,869 | 2,869 / 2,869 | [Read Lean](Statements/SkolemPositivityProved.lean) |
 | [SkolemProblem](../Guides/SkolemProblem.md) | project-03 | 3,109 / 3,109 | 3,109 / 3,109 | [Read Lean](Statements/SkolemProblemProved.lean) |
 | [SzpiroConjecture · A](../Guides/SzpiroConjecture.md) | project-05 | 4,558 / 4,558 | 3,200 / 4,558 | [Read Lean](Statements/SzpiroConjectureProvedA.lean) |

@@ -6,17 +6,17 @@
 
 ## What has Lean checked?
 
-**Entry checks** · **9 of 41 statements** checked in full · [11 of 56 entries](EntryPoints/README.md#results)
+**Entry checks** · **10 of 41 statements** checked in full · [12 of 56 entries](EntryPoints/README.md#results)
 
 ![Published statements with every part checked](.github/statement-progress.svg)
 
 Some statements have several parts. We count a statement only when **every part** builds, matches the published type and passes the axiom check. [See the results by statement](EntryPoints/README.md#results).
 
-**Lean builds** · [7,923 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (17.95%). [See each proof](Edition/STATUS.md#proofs)
+**Lean builds** · [8,046 of 44,128 library modules](Edition/README.md#lean-build-records) compiled with their renamed imports (18.23%). [See each proof](Edition/STATUS.md#proofs)
 
 ![Renamed proof library compiled with Lean](.github/edition-progress.svg)
 
-**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 670 whole-file translations · [625 checked translations](VERIFICATION.md) · 45 drafts remaining
+**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 670 whole-file translations · [626 checked translations](VERIFICATION.md) · 44 drafts remaining
 
 ![Checked teaching translations](.github/teaching-progress.svg)
 
