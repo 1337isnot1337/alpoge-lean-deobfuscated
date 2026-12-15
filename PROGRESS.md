@@ -18,7 +18,7 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**669 whole-file translations** · **623 checked translations** · 46 drafts remaining
+**669 whole-file translations** · **624 checked translations** · 45 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 

@@ -67,7 +67,7 @@ The fingerprint includes the two checks, the entry source, the review and the bu
 | [PolynomialValues.Sectors](project-07/PolynomialValuesB.lean) | project-07 | `Statements.PolynomialValuesProvedB` | Draft |
 | [SerreUniformityQuestion.LargeImageAbove (2 ^ 2 ^ 2 ^ 20)](project-06/SerreUniformityQuestionWA.lean) | project-06 | `Statements.SerreUniformityQuestionProvedWA` | Draft |
 | [SerreUniformityQuestion.StrongUniformity](project-04/SerreUniformityQuestionWB.lean) | project-04 | `Statements.SerreUniformityQuestionProvedWB` | Draft |
-| [SerreUniformityQuestion.SerreUniformity](project-08/SerreUniformityQuestionWC.lean) | project-08 | `Statements.SerreUniformityQuestionProvedWC` | Draft |
+| [SerreUniformityQuestion.SerreUniformity](project-08/SerreUniformityQuestionWC.lean) | project-08 | `Statements.SerreUniformityQuestionProvedWC` | **Checked** · The third conjunct uses the non-CM condition on period lattices, an explicit bound depending on field degree and discriminant, and a prime outside the discriminant. The equality identifies the full action of GL₂ on the chosen torsion coordinates. |
 | [SerreUniformityQuestion.SerreUniformityRatAbove (2 ^ 2 ^ 161)](project-07/SerreUniformityQuestionWD.lean) | project-07 | `Statements.SerreUniformityQuestionProvedWD` | Draft |
 | [ShafarevichVarieties.Hypersurfaces](project-01/ShafarevichVarietiesA.lean) | project-01 | `Statements.ShafarevichVarietiesProvedA` | Draft |
 | [ShafarevichVarieties.Varieties](project-01/ShafarevichVarietiesB.lean) | project-01 | `Statements.ShafarevichVarietiesProvedB` | Draft |
