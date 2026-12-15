@@ -4,7 +4,7 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 > **Work in progress.** [Complete source trees for 5 of 41 statements](Edition/STATUS.md) are available as reading drafts. **0 of 41** have a full Lean build and mathematical review here. The [rational abc teaching draft](RationalAbc.lean) still has [three hypotheses](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pull/14). [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) cover the original projects.
 
-**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 110 whole-file drafts in the teaching materials
+**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 111 whole-file drafts in the teaching materials
 
 <!-- edition-coverage -->
 **[Proof library drafts](Edition/)** · 34,576 of 100,481 original paths (34.41%) · 5,501 reading modules · 173,568 proposed names
@@ -73,7 +73,7 @@ If the lift of $(Y(X+Y))^{2\kappa+1}$ belongs to the second space, the vanishing
 
 ## How much of elimination can I read on its own?
 
-The [assembly proof](Integration/Elimination.lean#L57-L108) supplies 27 inputs to a single argument. Six now have standalone proofs. Their numbers below follow the order in the source.
+The [assembly proof](Integration/Elimination.lean#L57-L108) supplies 27 inputs to a single argument. Seven now have standalone proofs. Their numbers below follow the order in the source.
 
 | Input | What it gives |
 | --- | --- |
@@ -81,6 +81,7 @@ The [assembly proof](Integration/Elimination.lean#L57-L108) supplies 27 inputs t
 | [2. Subspace reduction](RationalAbc/Elimination/SubspaceReduction.lean) | A smaller subspace with the same image under a linear map and control of high powers. |
 | [3. Box remainder](RationalAbc/Elimination/BoxRemainder.lean) | A unique representative modulo the ideal, with each exponent below the corresponding leading power. |
 | [5. Divisor support](RationalAbc/Elimination/Support.lean) | A divisor of a nonzero polynomial introduces no new variables. |
+| [6. Eliminate a variable](RationalAbc/Elimination/EliminateVariable.lean) | From an irreducible polynomial and a second polynomial it does not divide, find a nonzero element of their ideal that omits a chosen variable. |
 | [14. Ideal powers](RationalAbc/Elimination/IdealPowerDerivative.lean) | The derivative weight budget grows in proportion to the power of the ideal. |
 | [15. Product weights](RationalAbc/Elimination/ProductWeights.lean) | The smallest and largest weights in the product bound the sum of any two factor weights. |
 
