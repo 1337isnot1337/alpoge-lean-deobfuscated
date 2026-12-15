@@ -89,3 +89,4 @@ project-11	P.M36572	54	w439130.w846084.w734369	theorem	RationalAbcReading.Elimin
 project-11	P.M36572	61	w439130.w846084.w218811	def	RationalAbcReading.Elimination.expandOnComplement	RationalAbc/Elimination/ComplementTranslation.lean	100
 project-11	P.M36572	65	w439130.w846084.w781040	theorem	RationalAbcReading.Elimination.coeff_expandOnComplement	RationalAbc/Elimination/ComplementTranslation.lean	105
 project-11	P.M36572	70	w439130.w846084.w417270	theorem	RationalAbcReading.Elimination.translation_on_complement	RationalAbc/Elimination/ComplementTranslation.lean	129
+project-11	P.M90124	42	w439130.w846084.w473735	structure	RationalAbcReading.Elimination.ComplementShift	RationalAbc/Elimination/ComplementTranslation.lean	27
