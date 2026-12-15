@@ -9,7 +9,7 @@ import Mathlib.MeasureTheory.Order.Group.Lattice
 /-!
 # Assembling an approximate lift from a finite grid
 
-The first grid records the integer part of each rescaled coordinate.
+The first grid uses a difference of floors within one unit of the rescaled coordinate.
 The second grid moves its integer labels by at most s after rescaling
 by the coordinate level. Taking D large enough puts both the rounding
 error and this displacement within one unit each. Compose the trace to
