@@ -60,6 +60,7 @@ import check_joint_cells
 import check_character_factorization
 import check_character_lift
 import check_character_reversal
+import check_dual_dimensions
 import check_standalone_local
 import check_mordell
 import check_classgroups
@@ -134,6 +135,7 @@ ABC_SUITES = (
     | check_character_factorization.SUITES
     | check_character_lift.SUITES
     | check_character_reversal.SUITES
+    | check_dual_dimensions.SUITES
 )
 SUITES = ("classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those
