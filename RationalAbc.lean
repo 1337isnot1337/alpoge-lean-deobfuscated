@@ -221,6 +221,8 @@ import RationalAbc.Lifts.TowerEquivariance
 import RationalAbc.Lifts.AdjacentLevelOrder
 import RationalAbc.Lifts.TransferModelError
 import RationalAbc.Lifts.LiftSelectionContract
+import RationalAbc.Lifts.SinglePreStep
+import RationalAbc.Lifts.ShiftWidthAndPre
 import RationalAbc.UniformTransfer.Assembly
 import RationalAbc.SingleExchange
 import RationalAbc.ExchangeUniformity
