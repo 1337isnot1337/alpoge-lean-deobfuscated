@@ -36,7 +36,17 @@ The command checks the recovered SHA-256, prints the path and starting line, and
 
 ## Check one module in Lean
 
-The optional Lake library uses the source directory `Edition`. The default target stays on the standalone teaching draft. After installing the pinned Lean and Mathlib dependencies, start with a small module that imports only Mathlib.
+The optional Lake libraries share the source directory `Edition`. The default target stays on the standalone teaching draft. Use a Lake module target to pick up the compiler options of the original project. Running `lake env lean` on a file directly skips those library settings.
+
+| Original sources | Lake library | Elaboration settings |
+| --- | --- | --- |
+| P, Statements and the main files of projects 01–13 | ReadingLibrary | Both implicit-variable options off, `maxSynthPendingDepth = 3` |
+| Q | ReadingQ | Both implicit-variable options on |
+| R and the Zilber–Pink main file | ReadingDefaults | Lean defaults |
+
+The depth setting matters for typeclass inference. In [issue #45](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues/45), for example, Lean could choose different zero instances for the same endomorphism type. Small examples from that report elaborate with the original depth setting.
+
+After installing the pinned Lean and Mathlib dependencies, start with a small module that imports only Mathlib.
 
 ```sh
 lake build +P.Auxiliary.A.AntitoneIntegrableTail
