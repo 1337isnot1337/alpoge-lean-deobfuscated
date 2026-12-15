@@ -8,7 +8,7 @@
 
 ## What has Lean checked?
 
-**Entry checks** · **14 of 41 statements** checked in full · [22 of 56 entries](EntryPoints/README.md#results)
+**Entry checks** · **15 of 41 statements** checked in full · [23 of 56 entries](EntryPoints/README.md#results)
 
 ![Published statements with every part checked](.github/statement-progress.svg)
 
