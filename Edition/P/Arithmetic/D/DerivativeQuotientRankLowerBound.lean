@@ -15,7 +15,7 @@ theorem orthonormalColumnBasis_holds : CurveDifferentialRankLowerBound := by
   intro K _ _ p _ _ a N G b c Δ hA _
   classical
   obtain ⟨u, v, hR⟩ := hA.R
-  have hprime : Prime G := UniqueFactorizationMonoid.irreducible_iff_prime.mp hA.exists_torsion_mul_eval_ne_zero
+  have hprime : Prime G := UniqueFactorizationMonoid.irreducible_iff_prime.mp hA.curvePolynomialIrreducible
   have : IsDomain (AdjoinRoot G) := AdjoinRoot.isDomain_of_prime hprime
   let rootBasis := (AdjoinRoot.powerBasis' hA.monic).basis
   have : Module.Free K[X] (AdjoinRoot G) := Module.Free.of_basis rootBasis

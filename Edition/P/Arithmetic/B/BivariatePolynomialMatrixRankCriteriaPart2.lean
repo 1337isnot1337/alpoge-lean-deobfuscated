@@ -138,8 +138,8 @@ private lemma bidegreeAtMost.derivative2 {A T : ℕ} {P : R[X][X]} (hP : bidegre
   rw [coeff_derivative, hc]
   exact (natDegree_mul_C_le _ _).trans (hP.2 _)
 
-private lemma coeff_inner_derivative4 (u : R[X][X]) (j : ℕ) : (inner_derivative u).coeff j = derivative (u.coeff j) := by
-  simp only [inner_derivative, finsetSum_coeff, coeff_monomial]
+private lemma coeff_inner_derivative4 (u : R[X][X]) (j : ℕ) : (innerDerivative2 u).coeff j = derivative (u.coeff j) := by
+  simp only [innerDerivative2, finsetSum_coeff, coeff_monomial]
   rw [Finset.sum_eq_single j]
   · simp
   · intro b _ hb
@@ -148,16 +148,16 @@ private lemma coeff_inner_derivative4 (u : R[X][X]) (j : ℕ) : (inner_derivativ
     simp only [mem_support_iff, not_not] at hj
     simp [hj]
 
-private lemma bidegreeAtMost.inner_derivative {A T : ℕ} {P : R[X][X]} (hP : bidegreeAtMost A T P) : bidegreeAtMost A T (inner_derivative P) := by
+private lemma bidegreeAtMost.innerDerivative2 {A T : ℕ} {P : R[X][X]} (hP : bidegreeAtMost A T P) : bidegreeAtMost A T (innerDerivative2 P) := by
   refine ⟨natDegree_le_iff_coeff_eq_zero.mpr fun j hj => ?_, fun i => ?_⟩
   · rw [coeff_inner_derivative4, coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hP.1 hj), derivative_zero]
   · rw [coeff_inner_derivative4]
     exact (natDegree_derivative_le _).trans ((Nat.sub_le _ _).trans (hP.2 i))
 
-lemma inner_derivative_add (P Q : R[X][X]) : inner_derivative (P + Q) = inner_derivative P + inner_derivative Q := by
+lemma inner_derivative_add (P Q : R[X][X]) : innerDerivative2 (P + Q) = innerDerivative2 P + innerDerivative2 Q := by
   ext1 j; simp [coeff_inner_derivative4]
 
-lemma inner_derivative_const_mul (c : R) (P : R[X][X]) : inner_derivative (C (C c) * P) = C (C c) * inner_derivative P := by
+lemma inner_derivative_const_mul (c : R) (P : R[X][X]) : innerDerivative2 (C (C c) * P) = C (C c) * innerDerivative2 P := by
   ext1 j; simp [coeff_inner_derivative4, coeff_C_mul]
 
 lemma differential_operator_add (G P Q : R[X][X]) : derivationNumerator G (P + Q) = derivationNumerator G P + derivationNumerator G Q := by
@@ -170,7 +170,7 @@ lemma differential_operator_const_mul (G : R[X][X]) (c : R) (P : R[X][X]) :
 lemma differential_operator_linear_sum (G : R[X][X]) {ι : Type} (s : Finset ι) (v : ι → R) (m : ι → R[X][X]) :
     derivationNumerator G (∑ k ∈ s, C (C (v k)) * m k) = ∑ k ∈ s, C (C (v k)) * derivationNumerator G (m k) := by
   classical
-  refine Finset.induction_on s (by simp [derivationNumerator, curveDerivation, inner_derivative]) ?_
+  refine Finset.induction_on s (by simp [derivationNumerator, curveDerivation, innerDerivative2]) ?_
   intro a s ha ih
   rw [Finset.sum_insert ha, Finset.sum_insert ha, differential_operator_add, differential_operator_const_mul, ih]
 
@@ -182,7 +182,7 @@ lemma specialized_coeff_map {K : Type} [CommRing K] (φ : R →+* K) (P : R[X][X
   simp [bivariateCoeff2, coeff_map]
 
 lemma map_inner_derivative {K : Type} [CommRing K] (φ : R →+* K) (u : R[X][X]) :
-    (inner_derivative u).map (mapRingHom φ) = inner_derivative (u.map (mapRingHom φ)) := by
+    (innerDerivative2 u).map (mapRingHom φ) = innerDerivative2 (u.map (mapRingHom φ)) := by
   ext1 j
   simp [coeff_inner_derivative4, coeff_map, derivative_map]
 
@@ -303,10 +303,10 @@ variable {a N : ℕ} {G : K[X][X]}
 lemma bidegree_differential_residual (hG : bidegreeAtMost N (a * N) G) {u w : K[X][X]} (hu : bidegreeAtMost (N - 1) (a * N) u)
     (hw : bidegreeAtMost (2 * N) (2 * a * N) w) : bidegreeAtMost (3 * N) (3 * a * N) (derivationNumerator G u - G * w) := by
   have hg := hG.derivative2
-  have hGSpec := hG.inner_derivative
-  have hgt := hg.inner_derivative
+  have hGSpec := hG.innerDerivative2
+  have hgt := hg.innerDerivative2
   have hdu : bidegreeAtMost (2 * N) (2 * a * N) (curveDerivation G u) :=
-    ((hg.mul hu.inner_derivative).mono (by omega) (le_of_eq (by ring))).sub2
+    ((hg.mul hu.innerDerivative2).mono (by omega) (le_of_eq (by ring))).sub2
       ((hGSpec.mul hu.derivative2).mono (by omega) (le_of_eq (by ring)))
   have hGDerivRel : bidegreeAtMost (2 * N) (2 * a * N) (curveDerivation G (derivative G)) :=
     ((hg.mul hgt).mono (by omega) (le_of_eq (by ring))).sub2

@@ -123,7 +123,7 @@ theorem bounded_nondivisible_pair_of_rank (hS1 : CurveDifferentialRankLowerBound
     rw [natDegree_one] at hM
     exact (Nat.mul_pos hp0 hδ).ne hM
   have : IsDomain (AdjoinRoot G) :=
-    AdjoinRoot.isDomain_of_prime (UniqueFactorizationMonoid.irreducible_iff_prime.mp hA.exists_torsion_mul_eval_ne_zero)
+    AdjoinRoot.isDomain_of_prime (UniqueFactorizationMonoid.irreducible_iff_prime.mp hA.curvePolynomialIrreducible)
   have hDeltaFactor : AdjoinRoot.mk G (C Δ) = AdjoinRoot.mk G b * AdjoinRoot.mk G (derivative G) := by
     rw [← map_mul]
     exact AdjoinRoot.mk_eq_mk.mpr hA.hb

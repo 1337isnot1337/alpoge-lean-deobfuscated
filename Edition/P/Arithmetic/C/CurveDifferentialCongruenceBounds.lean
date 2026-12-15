@@ -17,7 +17,7 @@ structure CurveDifferentialHypotheses (p a N : ℕ) (G b c : K[X][X]) (Δ : K[X]
   monic : G.Monic
   deg : G.natDegree = N
   ternaryWittCoeff : LaurentPoly a (a * N) G
-  exists_torsion_mul_eval_ne_zero : Irreducible G
+  curvePolynomialIrreducible : Irreducible G
   norm : Δ = Algebra.norm K[X] (AdjoinRoot.mk G (derivative G))
   ne : Δ ≠ 0
   hDegEq7 : Δ.natDegree ≤ a * N * (N - 1)

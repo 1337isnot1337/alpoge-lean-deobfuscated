@@ -340,7 +340,7 @@ theorem exists_lift_relation_of_res_hom (h0 : WeightedMulStatement) (hZero10 : c
     rw [nat_degree_dehomogenize_eq2 hD hL.hDiscNe7]; ring
   have hpos : 0 < a * N * (N - 1) := Nat.mul_pos (Nat.mul_pos ha (by omega)) (by omega)
   refine ⟨normCofactor _ hm, ?_⟩
-  refine ⟨ha, hN2, hm, hIndexWeightEq, weightedDegBound_dehomogPoly hF, irreducible_dehomogenize_permuted hF hd.geometricallyIrreducible, hnorm, hNatDegreeEq,
+  refine ⟨ha, hN2, hm, hIndexWeightEq, weightedDegBound_dehomogPoly hF, irreducible_dehomogenize_permuted hF hd.curvePolynomialIrreducible, hnorm, hNatDegreeEq,
     weightedDegBound_derivNormCofactor h0 hZero10 hm hIndexWeightEq (by omega) (weightedDegBound_dehomogPoly hF), ?_, ?_, ?_, ?_, ?_⟩
   · rw [hnorm]; exact dvd_norm_derivative_sub _ hm
   · have := weightedDegBound_dehomog3 hL.hom

@@ -56,7 +56,7 @@ structure Good (a N l p : ℕ) [Fact p.Prime] (G : (WittVector p (PrimeFieldClos
     (ζ : Fin 5 → WittVector p (PrimeFieldClosure p)) : Prop where
   shape : RectangleRepresentation a N G
   data : MonicRelationDegreeConditions a N l (G.map (mapRingHom wittConstCoeff))
-  exists_torsion_mul_eval_ne_zero : Irreducible (G.map (mapRingHom (wittConstCoeff (p := p) (K := PrimeFieldClosure p))))
+  curvePolynomialIrreducible : Irreducible (G.map (mapRingHom (wittConstCoeff (p := p) (K := PrimeFieldClosure p))))
   discEval_ne_zero : (norm2 (G.map (mapRingHom wittConstCoeff)) (derivative (G.map (mapRingHom wittConstCoeff)))).eval
     (wittConstCoeff (ζ 0) / wittConstCoeff (ζ 2) ^ (2 * N)) ≠ 0
   x0 : wittConstCoeff (ζ 0) ≠ 0

@@ -52,7 +52,7 @@ theorem witt_auxiliary_from_component_bounds : wittAuxiliaryFromComponentBounds 
   obtain ⟨hEmbedding, hTriangle, hEval, hHouseZero, hHomogRel, hFrob⟩ := hW p (PrimeFieldClosure p) a N G m0 ζ
   replace hHomogRel := hHomogRel ha (by omega)
   obtain ⟨C0, hC0Nonneg, hc0, hc1⟩ := h7 p (PrimeFieldClosure p) a N G hG.shape
-  obtain ⟨b, hbSpec⟩ := hAuxBound p (PrimeFieldClosure p) a N l _ C0 hG.data hG.exists_torsion_mul_eval_ne_zero hC0Nonneg
+  obtain ⟨b, hbSpec⟩ := hAuxBound p (PrimeFieldClosure p) a N l _ C0 hG.data hG.curvePolynomialIrreducible hC0Nonneg
   have hdl := hG.data.R 1 (one_dvd _) (one_dvd _)
   have hdisc : (norm2 (G.map (mapRingHom wittConstCoeff)) (derivative (G.map (mapRingHom wittConstCoeff)))).eval
     (firstThreeWittCoeffs ζ (0, 0) / firstThreeWittCoeffs ζ (2, 0) ^ (2 * N)) ≠ 0 := hG.discEval_ne_zero

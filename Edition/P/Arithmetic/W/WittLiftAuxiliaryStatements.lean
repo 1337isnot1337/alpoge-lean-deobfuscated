@@ -30,7 +30,7 @@ structure NondegenerateCurveData {K : Type} [Field K] (a N : ℕ) (G : (BinaryPo
   N2 : 2 ≤ N
   form : WeightedMonicForm a N G
   lambdaHomogeneous : lam.IsHomogeneous (a - 1)
-  exists_torsion_mul_eval_ne_zero : Irreducible G
+  curvePolynomialIrreducible : Irreducible G
   R : ∀ h : BinaryPolynomial K, h ∣ normInAdjoinRoot G (derivative G) → h ∣ normInAdjoinRoot G (weightedDirectionalDerivative G α β lam) → h.totalDegree + 2 * N < a * N * (N - 1)
 
 def baseMultiplicity (a N : ℕ) : ℕ := 8 * a * N ^ 2

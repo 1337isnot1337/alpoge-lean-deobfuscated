@@ -150,7 +150,7 @@ theorem aux_witt_criterion_of_res_hom (h0 : WeightedMulStatement)
         exact hForm.hom i h
     · exact Polynomial.coeff_eq_zero_of_natDegree_lt (by rw [hForm.deg]; exact Nat.lt_of_mul_lt_mul_left hi)
   have hCFFirst := hCF.derivative2
-  have hProp5 := hCF.coordWeight
+  have hPartialWeight := hCF.coefficientPartialDerivative
   have hCompanionHomogeneous : (normInAdjoinRoot mappedPoly4 (derivative mappedPoly4)).IsHomogeneous δ := by
     have h' := hres hForm hCFFirst.1 hCFFirst.2
     rwa [show N * (a * N - a) = δ by rw [← hδ]; zify [hALeAN, hN1]; ring] at h'
@@ -173,7 +173,7 @@ theorem aux_witt_criterion_of_res_hom (h0 : WeightedMulStatement)
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · rw [eval_lifted_ternary_form hCF ξ hx, hG]
     · rw [pderiv_one_homogeneous_lift, eval_lifted_ternary_form hCFFirst ξ hx, dehomogenize_derivative2, hG]
-    · rw [pderiv_two_lift, eval_lifted_ternary_form hProp5 ξ hx, dehomogenize_derivative, hG]
+    · rw [pderiv_two_lift, eval_lifted_ternary_form hPartialWeight ξ hx, dehomogenize_derivative, hG]
     · rw [eval_lifted_weighted_form hHom ξ hx, hc]
     · rw [eval_lifted_binary_form hCompanionHomogeneous ξ hx, hΔ]
   have hResultantDiff : renameToZerothCoordinates K (MvPolynomial.rename ![(0 : Fin 3), 2] (normInAdjoinRoot mappedPoly4 (derivative mappedPoly4))) -

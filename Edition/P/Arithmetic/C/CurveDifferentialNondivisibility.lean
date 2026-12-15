@@ -217,8 +217,8 @@ theorem differential_nondivisibility : differentialNondivisibility := by
     have := natDegree_le_of_dvd h hg
     have := natDegree_derivative_lt (p := G) (by rw [hA.deg]; omega)
     omega
-  have hGPrime : Prime G := UniqueFactorizationMonoid.irreducible_iff_prime.1 hA.exists_torsion_mul_eval_ne_zero
-  obtain ⟨hExistsPolyRep, hind, hinv⟩ := frobenius_basis_and_inverse_mod_irreducible p N G hA.monic hA.deg hA.exists_torsion_mul_eval_ne_zero hNPos hg
+  have hGPrime : Prime G := UniqueFactorizationMonoid.irreducible_iff_prime.1 hA.curvePolynomialIrreducible
+  obtain ⟨hExistsPolyRep, hind, hinv⟩ := frobenius_basis_and_inverse_mod_irreducible p N G hA.monic hA.deg hA.curvePolynomialIrreducible hNPos hg
   obtain ⟨S, n, hn, hSn⟩ := hinv R' hR'
   obtain ⟨k, hk⟩ : ∃ k, p = k + 2 := ⟨p - 2, by have := hpp.two_le; omega⟩
   have hPredEq : p - 1 = k + 1 := by omega

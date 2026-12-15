@@ -149,7 +149,7 @@ theorem exists_pointwise_nonvanishing_pair_of_aux (h0 : WeightedMulStatement) (h
   have hHeightLe := (hAddRelation _ _ _ (laurent_poly_wronskian_bracket h0 hA.ternaryWittCoeff hInvMem)
     (hmono _ _ _ (by linarith) (hmul _ _ _ _ (hmul _ _ _ _ hLaurentDerivative hProp) hInvMemR))).2
   have hInvR := laurent_poly_wronskian_bracket h0 hA.ternaryWittCoeff hInvMemR
-  obtain ⟨h, hh, liftPoly8, hHs⟩ := exists_nonzero_const_congr_mul hA.monic hA.exists_torsion_mul_eval_ne_zero hH
+  obtain ⟨h, hh, liftPoly8, hHs⟩ := exists_nonzero_const_congr_mul hA.monic hA.curvePolynomialIrreducible hH
   obtain ⟨A1, hA1_2⟩ : ∃ A1, A1 = (C (Δ ^ p) * liftPoly8 * R') %ₘ G := ⟨_, rfl⟩
   obtain ⟨A2, hA2_2⟩ : ∃ A2, A2 = (-(C (Δ ^ p) * liftPoly8 * cast_finrank_pos G R')) %ₘ G := ⟨_, rfl⟩
   obtain ⟨m1, hM1, hA1, hRhoEstOne⟩ := exists_coeffwise_div_mod2 h A1

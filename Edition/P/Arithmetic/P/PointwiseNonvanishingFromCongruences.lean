@@ -151,7 +151,7 @@ theorem pointwise_pair_of_differential_bounds (h0 : WeightedMulStatement) (h2 : 
   have hHeightLe := (hAddRelation _ _ _ (wt_curveDeriv h0 hA.ternaryWittCoeff hInvMem)
     (hmono _ _ _ (by linarith) (hmul _ _ _ _ (hmul _ _ _ _ hLaurentDerivative hProp) hInvMemR))).2
   have hInvR := wt_curveDeriv h0 hA.ternaryWittCoeff hInvMemR
-  obtain ⟨h, hh, liftPoly8, hHs⟩ := exists_nonzero_constant_mod_mul hA.monic hA.exists_torsion_mul_eval_ne_zero hH
+  obtain ⟨h, hh, liftPoly8, hHs⟩ := exists_nonzero_constant_mod_mul hA.monic hA.curvePolynomialIrreducible hH
   obtain ⟨A1, hA1_2⟩ : ∃ A1, A1 = (C (Δ ^ p) * liftPoly8 * R') %ₘ G := ⟨_, rfl⟩
   obtain ⟨A2, hA2_2⟩ : ∃ A2, A2 = (-(C (Δ ^ p) * liftPoly8 * cast_finrank_pos G R')) %ₘ G := ⟨_, rfl⟩
   obtain ⟨m1, hM1, hA1, hRhoEstOne⟩ := exists_coeff_mod_decomposition h A1

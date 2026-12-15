@@ -50,8 +50,8 @@ private lemma coeff_degree_le_nat_cast (m : ℕ) : CoeffDegreeLE (m : (𝓞 K)[X
   exact coeff_degree_le_C2 (natDegree_natCast m).le
 
 omit [NumberField K] in
-private lemma coeff_coeff_derivative3 (P : (𝓞 K)[X][X]) (i : ℕ) : (coeff_derivative11 P).coeff i = derivative (P.coeff i) := by
-  rw [coeff_derivative11, Polynomial.sum_def, finsetSum_coeff]
+private lemma coeff_coeff_derivative3 (P : (𝓞 K)[X][X]) (i : ℕ) : (coefficientDerivative P).coeff i = derivative (P.coeff i) := by
+  rw [coefficientDerivative, Polynomial.sum_def, finsetSum_coeff]
   simp only [coeff_monomial]
   rw [Finset.sum_ite_eq']
   split_ifs with h
@@ -59,12 +59,12 @@ private lemma coeff_coeff_derivative3 (P : (𝓞 K)[X][X]) (i : ℕ) : (coeff_de
   · rw [notMem_support_iff.mp h, derivative_zero]
 
 omit [NumberField K] in
-private lemma nat_degree_coeff_derivative_le5 (P : (𝓞 K)[X][X]) : (coeff_derivative11 P).natDegree ≤ P.natDegree :=
+private lemma nat_degree_coeff_derivative_le5 (P : (𝓞 K)[X][X]) : (coefficientDerivative P).natDegree ≤ P.natDegree :=
   natDegree_le_iff_coeff_eq_zero.mpr fun i hi => by
     rw [coeff_coeff_derivative3, coeff_eq_zero_of_natDegree_lt (by exact_mod_cast hi), derivative_zero]
 
 omit [NumberField K] in
-private lemma CoeffDegreeLE.coeff_derivative11 {P : (𝓞 K)[X][X]} {d : ℕ} (h : CoeffDegreeLE P d) : CoeffDegreeLE (coeff_derivative11 P) d := fun i => by
+private lemma CoeffDegreeLE.coefficientDerivative {P : (𝓞 K)[X][X]} {d : ℕ} (h : CoeffDegreeLE P d) : CoeffDegreeLE (coefficientDerivative P) d := fun i => by
   rw [coeff_coeff_derivative3]
   exact (natDegree_derivative_le _).trans ((Nat.sub_le _ _).trans (h i))
 
@@ -75,8 +75,8 @@ private lemma CoeffDegreeLE.derivative2 {P : (𝓞 K)[X][X]} {d : ℕ} (h : Coef
   exact (natDegree_C_mul_le _ _).trans (h _)
 
 omit [NumberField K] in
-private lemma coeff_derivative_C4 (p : (𝓞 K)[X]) : coeff_derivative11 (C p) = C (derivative p) := by
-  rw [coeff_derivative11, ← monomial_zero_left, sum_monomial_index _ _ (by simp)]
+private lemma coeff_derivative_C4 (p : (𝓞 K)[X]) : coefficientDerivative (C p) = C (derivative p) := by
+  rw [coefficientDerivative, ← monomial_zero_left, sum_monomial_index _ _ (by simp)]
   simp
 
 theorem model_differential_step_degree_bounds (M : ImportedModel K δ Λ) (e c k n : ℕ) (A : (𝓞 K)[X][X]) (hA : A.natDegree ≤ n)
@@ -92,15 +92,15 @@ theorem model_differential_step_degree_bounds (M : ImportedModel K δ Λ) (e c k
     · exact Nat.le_self_pow (by norm_num) δ
   generalize δ ^ 3 = D at hg hB hΔ hR hDeltaDegreeBound hRDegreeBound hδ ⊢
   refine ⟨?_, fun j => ?_⟩
-  · have t1 : (C M.Δ * coeff_derivative11 A).natDegree ≤ n + 6 * D :=
+  · have t1 : (C M.Δ * coefficientDerivative A).natDegree ≤ n + 6 * D :=
       (natDegree_mul_le_of_le (natDegree_C _).le ((nat_degree_coeff_derivative_le5 A).trans hA)).trans (by omega)
-    have t2 : (coeff_derivative11 M.g * M.B * derivative A).natDegree ≤ n + 6 * D :=
+    have t2 : (coefficientDerivative M.g * M.B * derivative A).natDegree ≤ n + 6 * D :=
       (natDegree_mul_le_of_le (natDegree_mul_le_of_le ((nat_degree_coeff_derivative_le5 M.g).trans M.degree) hB.1)
         ((natDegree_derivative_le A).trans ((Nat.sub_le _ _).trans hA))).trans (by omega)
     have hDeltaDerivTermDegree : (((k + 1 : ℕ) : (𝓞 K)[X][X]) * C (derivative M.Δ) * A).natDegree ≤ n + 6 * D :=
       (natDegree_mul_le_of_le (natDegree_mul_le_of_le (natDegree_natCast _).le (natDegree_C _).le) hA).trans
         (by omega)
-    have hDifferenceDegreeBound : (C M.Δ * coeff_derivative11 A - coeff_derivative11 M.g * M.B * derivative A -
+    have hDifferenceDegreeBound : (C M.Δ * coefficientDerivative A - coefficientDerivative M.g * M.B * derivative A -
         ((k + 1 : ℕ) : (𝓞 K)[X][X]) * C (derivative M.Δ) * A).natDegree ≤ n + 6 * D :=
       (natDegree_sub_le _ _).trans (max_le ((natDegree_sub_le _ _).trans (max_le t1 t2)) hDeltaDerivTermDegree)
     unfold filterNumeratorStep
@@ -110,7 +110,7 @@ theorem model_differential_step_degree_bounds (M : ImportedModel K δ Λ) (e c k
     · exact (natDegree_mul_le_of_le (natDegree_mul_le_of_le (natDegree_mul_le_of_le (natDegree_natCast _).le
         (natDegree_C _).le) (natDegree_C _).le) hA).trans (by omega)
   · have hADegreeBound : CoeffDegreeLE A n := hA'
-    have hgi : CoeffDegreeLE (coeff_derivative11 M.g) (2 * D) := CoeffDegreeLE.coeff_derivative11 fun i => (hg.2 i).1
+    have hgi : CoeffDegreeLE (coefficientDerivative M.g) (2 * D) := CoeffDegreeLE.coefficientDerivative fun i => (hg.2 i).1
     have hBi : CoeffDegreeLE M.B (2 * D) := fun i => (hB.2 i).1
     have hConstRDegreeBound : CoeffDegreeLE (C M.R) (2 * D) := coeff_degree_le_C2 hRDegreeBound
     have hConstDeltaDegreeBound : CoeffDegreeLE (C M.Δ) (2 * D) := coeff_degree_le_C2 hDeltaDegreeBound
@@ -118,9 +118,9 @@ theorem model_differential_step_degree_bounds (M : ImportedModel K δ Λ) (e c k
       coeff_degree_le_C2 ((natDegree_derivative_le _).trans ((Nat.sub_le _ _).trans hRDegreeBound))
     have hConstDerivDeltaDegreeBound : CoeffDegreeLE (C (derivative M.Δ)) (2 * D) :=
       coeff_degree_le_C2 ((natDegree_derivative_le _).trans ((Nat.sub_le _ _).trans hDeltaDegreeBound))
-    have hX : CoeffDegreeLE (C M.Δ * coeff_derivative11 A - coeff_derivative11 M.g * M.B * derivative A -
+    have hX : CoeffDegreeLE (C M.Δ * coefficientDerivative A - coefficientDerivative M.g * M.B * derivative A -
         ((k + 1 : ℕ) : (𝓞 K)[X][X]) * C (derivative M.Δ) * A) (n + 4 * D) :=
-      (((hConstDeltaDegreeBound.mul hADegreeBound.coeff_derivative11).mono (by omega)).sub2 (((hgi.mul hBi).mul hADegreeBound.derivative2).mono (by omega))).sub2
+      (((hConstDeltaDegreeBound.mul hADegreeBound.coefficientDerivative).mono (by omega)).sub2 (((hgi.mul hBi).mul hADegreeBound.derivative2).mono (by omega))).sub2
         ((((coeff_degree_le_nat_cast _).mul hConstDerivDeltaDegreeBound).mul hADegreeBound).mono (by omega))
     have hK : CoeffDegreeLE (filterNumeratorStep M e c k A) (n + 6 * D) :=
       ((((coeff_degree_le_nat_cast e).mul hConstRDegreeBound).mul hX).mono (by omega)).add
@@ -177,12 +177,12 @@ theorem house_sum_model_differential_step_le (M : ImportedModel K δ Λ) (hδ : 
   have hBSizeBound := hSizedLeQ hB
   have hRDerivativeBound := hDerivBound hR
   have hDeltaDerivativeBound := hDerivBound hΔ
-  have hGCoeffDerivBound : houseSum (coeff_derivative11 M.g) ≤ 2 * d ^ 3 * Q := by
+  have hGCoeffDerivBound : houseSum (coefficientDerivative M.g) ≤ 2 * d ^ 3 * Q := by
     have := (house_sum_coeff_derivative_le M.g _ fun i => (hg.2 i).1).trans
       (mul_le_mul_of_nonneg_left (hSizedLeQ hg) (Nat.cast_nonneg _))
     push_cast at this
     rwa [← hd] at this
-  have hACoeffDerivBound : houseSum (coeff_derivative11 A) ≤ n * houseSum A := house_sum_coeff_derivative_le A n hA'
+  have hACoeffDerivBound : houseSum (coefficientDerivative A) ≤ n * houseSum A := house_sum_coeff_derivative_le A n hA'
   have hADerivativeBound : houseSum (derivative A) ≤ n * houseSum A :=
     (house_sum_derivative_le A).trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hA) ha)
   have be : houseSum (e : (𝓞 K)[X][X]) ≤ d := (house_sum_nat_cast_le e).trans (by rw [hd]; exact_mod_cast he)
@@ -192,7 +192,7 @@ theorem house_sum_model_differential_step_le (M : ImportedModel K δ Λ) (hδ : 
   have hNBound : (n : ℝ) ≤ 14 * d ^ 8 := by rw [hd]; exact_mod_cast hn
   have hs := house_sum_nonneg (K := K)
   have step : houseSum (filterNumeratorStep M e c k A) ≤ houseSum (e : (𝓞 K)[X][X]) * houseSum (C M.R) *
-      (houseSum (C M.Δ) * houseSum (coeff_derivative11 A) + houseSum (coeff_derivative11 M.g) * houseSum M.B * houseSum (derivative A) +
+      (houseSum (C M.Δ) * houseSum (coefficientDerivative A) + houseSum (coefficientDerivative M.g) * houseSum M.B * houseSum (derivative A) +
         houseSum ((k + 1 : ℕ) : (𝓞 K)[X][X]) * houseSum (C (derivative M.Δ)) * houseSum A) +
       houseSum (c : (𝓞 K)[X][X]) * houseSum (C (derivative M.R)) * houseSum (C M.Δ) * houseSum A := by
     unfold filterNumeratorStep
