@@ -191,6 +191,123 @@ point over $\mathbb F_3$, where $-1$ is not a square. Over $\mathbb F_9$, with $
 spanned by $(1,-i)$ and $(1,i)$. The matrix with rows $(1,1)$ and $(0,1)$ has order $p$, so the
 theorem does not apply. It fixes only the line spanned by $(1,0)$.
 
+### How inertia gives a nonscalar matrix with a scalar power
+
+The bound for $\log\operatorname{rad}D_K$ above begins with matrices attached to ramified primes.
+This passage follows `frame_matrix_power_condition`
+([`P.M54167 15–49`](../Edition/P/Consequences/F/FrameMatrixPowerCondition.lean#L20-L54)), which
+proves two facts about them. The statement is at
+[`P.M39924 115–125`](../Edition/P/Consequences/S/SerreUniformityReductionStatements.lean#L121-L131).
+
+**The data.** Let $p\ge1000$ be prime, let $F$ be a number field of degree at most $d$, and let
+$W/F$ be a non-CM elliptic curve whose $j$-invariant generates $F$ and whose image satisfies the
+obstruction described above. Suppose that $p>1000\,B(60d^2)$. Here $B(n)$ is, as in the first stage, a
+bound for the order of every point that generates a Galois-stable cyclic subgroup on a non-CM curve
+over a number field of degree at most $n$. A *frame*
+([`P.M39924 92–109`](../Edition/P/Consequences/S/SerreUniformityReductionStatements.lean#L98-L115))
+consists of a finite Galois extension $L/\mathbb Q$ and the following data for every embedding
+$a:F\to L$:
+
+* a point $\tau_a$ of the upper half-plane whose $j$-value is $a(j(W))$, seen in $\mathbb C$;
+* a matrix $J_a$ over $\mathbb F_p$ with trace zero for which $z^2+\det J_a$ has no root in
+  $\mathbb F_p$;
+* for every $s\in\operatorname{Gal}(L/\mathbb Q)$ a matrix $S_s(a)\in\mathrm{GL}_2(\mathbb F_p)$
+  describing how $s$ moves the $p$-torsion values at $a$ to those at $s\circ a$. It satisfies
+  $S_s(a)J_a=\pm J_{s\circ a}S_s(a)$.
+
+Fix two **different** embeddings $a,b$, and suppose that some integral matrix of positive
+determinant sends $\tau_a$ to $\tau_b$ as a Möbius transformation. Since $W$ has no CM, all such
+matrices are integer multiples of one matrix $X_0$
+([`P.M19372 31–45`](../Edition/P/Consequences/P/PrimitiveIsogenyMatrices.lean#L37-L51)). Its
+determinant $N$ satisfies $0<N\le B(60d^2)<p/1000$
+([`P.M86686 15–42`](../Edition/P/Consequences/A/AffineGeneratorDeterminantBound.lean#L20-L47)), so
+its reduction $Y$ modulo $p$ is invertible.
+
+Let $w$ be a finite place of $L$. Call $s$ *inertial* at $w$ if $|sx-x|_w<1$ for every $x\in L$ with
+$|x|_w\le1$. The theorem gives $YJ_a=\pm J_bY$ and an integer $M$ with $1\le M\le p^2$, chosen
+before $w$ and $s$. Suppose that $w$ does not divide $6pM$, that $a(j(W))$ is integral at $w$, and
+that $s$ is inertial at $w$ with $s\circ a=b$. Then
+
+$$
+R=\operatorname{adj}(Y)\,S_s(a)
+$$
+
+is **not scalar**, but $R^{6m}$ is scalar for some $1\le m\le d$.
+
+1. **The matrix $Y$ respects the trace-zero matrices up to sign**
+   ([`P.M03164 220–297`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L225-L302)).
+   Let $H$ be the group of all $s$ fixing both $a$ and $b$. It has index at most $d^2$
+   ([`P.M03164 57–69`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L62-L74)).
+   For $s\in H$ the matrices $S_s(b)Y$ and $YS_s(a)$ are proportional
+   ([`P.M78313 42–134`](../Edition/P/Consequences/G/GaloisTransportOfCompatibleMatrices.lean#L47-L139)).
+   Hence $S_s(a)$ commutes or anticommutes with $J_a$ and also with $J'=Y^{-1}J_bY$. Since
+   $s\mapsto S_s(a)$ is multiplicative up to sign on $H$, commuting with one of them defines a
+   subgroup of index at most 2
+   ([`P.M03164 123–218`](../Edition/P/Consequences/C/CompatibleGeneratorsIntertwineFrameJ.lean#L128-L223)).
+   So $S_s(a)$ commutes with both for all $s$ in a subgroup of index at most $4d^2$ in the Galois
+   group. If all these $S_s(a)$ were scalar, then $p\le B(60d^2)$ would follow
+   ([`P.M91751 45–78`](../Edition/P/Consequences/S/ScalarFrameSubgroupPrimeBound.lean#L50-L83)),
+   against the choice of $p$.
+
+   So some nonscalar $g$ commutes with $J_a$ and with $J'$. A matrix commuting with a nonscalar
+   $2\times2$ matrix is a linear combination of that matrix and $I$. Therefore $g=xI+yJ_a$ and
+   $J'=uI+vg$, which gives $J'=cI+eJ_a$. Both traces are zero and $p$ is odd, so $c=0$. The
+   determinants of $J_a$ and $J'$ are equal, because the Galois group moves $a$ to $b$, and they are
+   nonzero. So $e^2=1$ and $J'=\pm J_a$
+   ([`P.M70547 14–52`](../Edition/P/Consequences/A/AnisotropicCentralizerSignRigidity.lean#L19-L57)).
+
+2. **A power of $R$ is scalar**
+   ([`P.M66429 82–176`](../Edition/P/Consequences/S/ScalarPowerOfInertiaComparison.lean#L87-L181)).
+   There are at most $d$ embeddings of $F$ in $L$, so $s^m\circ a=a$ for some $1\le m\le d$
+   ([`P.M66429 31–46`](../Edition/P/Consequences/S/ScalarPowerOfInertiaComparison.lean#L36-L51)).
+   For $0\le i<m$ put $a_i=s^i\circ a$ and $T_i=S_s(a_i)$, and let $Y_i$ be the matrix playing the
+   role of $Y$ for the pair $a_i,a_{i+1}$, so that $Y_0=Y$. Two products are known.
+   * $Y_{m-1}\cdots Y_0$ is the reduction of an integral matrix that fixes $\tau_a$. Without CM it
+     is scalar.
+   * $T_{m-1}\cdots T_0$ is $\pm S_{s^m}(a)$. Here $s^m$ is inertial and fixes $a$, and the sixth
+     power of such a matrix is scalar
+     ([`P.M18155 146–210`](../Edition/P/Consequences/S/ScalarSixthPowerOfFrameInertia.lean#L151-L215)).
+     This uses that $w$ does not divide $6p$ and that $a(j(W))$ is integral at $w$.
+
+   Consecutive pairs satisfy $T_{i+1}Y_i=k_iY_{i+1}T_i$ for some $k_i\in\mathbb F_p$. Moving the
+   $Y_i$ past the $T_i$ gives, with $A=\operatorname{adj}(T_0)Y_0$ and some $c\in\mathbb F_p$,
+
+   $$
+   c\,Y_{m-1}\cdots Y_0=T_{m-1}\cdots T_0\,A^m
+   $$
+
+   ([`P.M39681 33–66`](../Edition/P/Consequences/S/ScalarPowersOfTwistedMatrixProducts.lean#L39-L72)).
+   The left side is scalar and the matrices on the right are invertible, so $A^m$ is a multiple of
+   the inverse of $T_{m-1}\cdots T_0$. Hence $A^{6m}$ is scalar. Finally $AR=\det(Y)\det(T_0)I$, so
+   $R^{6m}$ is scalar too
+   ([`P.M39681 96–119`](../Edition/P/Consequences/S/ScalarPowersOfTwistedMatrixProducts.lean#L102-L125)).
+
+3. **The matrix $R$ itself is not scalar**
+   ([`P.M82410 118–219`](../Edition/P/Consequences/E/ExceptionalPrimesForScalarInertia.lean#L123-L224)).
+   Suppose it is. Multiplying by $Y$ gives $S_s(a)=kY$ for some $k\in\mathbb F_p$. Since $w$ does
+   not divide $p$, the inertial element $s$ fixes the $p$-th roots of unity, so $\det S_s(a)=1$
+   ([`P.M93279 44–73`](../Edition/P/Consequences/I/InertiaFrameDeterminantOne.lean#L49-L78)) and
+   $k^2N=1$ in $\mathbb F_p$. This equation determines $k$ up to sign, whatever $w$ and $s$ are. If
+   it has no solution, take $M=N$. Otherwise write one solution as $u/v$ modulo $p$ with integers
+   $u\ne0$, $v>0$ and $u^2,v^2\le p$
+   ([`P.M06967 11–48`](../Edition/P/Consequences/S/SmallModularRationalRepresentatives.lean#L16-L53)),
+   and take $M=N|u|v$. This is at most $p^2$.
+
+   Now $vS_s(a)=\pm uY$. The numbers $u$, $v$ and the matrix $X_0$ define two lattices containing
+   the period lattice of $\tau_a$, with indices $u^2N$ and $v^2$. Because $s$ is inertial, their
+   $p$-torsion values agree modulo $w$. Since $w$ does not divide $6pM$, $a(j(W))$ is integral at
+   $w$ and $24(u^2N+v^2)<p^2$, the two lattices are equal
+   ([`P.M02975 142–316`](../Edition/P/Consequences/L/LatticeRigidityFromTorsionCongruences.lean#L148-L322)).
+   So the period lattices of $\tau_a$ and $\tau_b$ differ by a complex factor and $a(j(W))=b(j(W))$.
+   As $j(W)$ generates $F$, this forces $a=b$, a contradiction
+   ([`P.M82410 56–116`](../Edition/P/Consequences/E/ExceptionalPrimesForScalarInertia.lean#L61-L121)).
+
+The exponent 6 comes from step 2, the factor $m\le d$ from the number of embeddings, and $M$ only
+from step 3. When $p>6d$, both facts lead to a list of at most $6d^2+2$ invertible matrices $\psi$,
+chosen before $w$ and $s$, such that under the same conditions on $w$ and $s$ some $\psi$ in the
+list satisfies $\operatorname{tr}(\operatorname{adj}(S_s(a))\psi)=0$
+([`P.M07236 12–77`](../Edition/P/Consequences/F/FiniteTraceWitnessesForInertia.lean#L17-L82)).
+
 ## WC · Project 08 · Keeping a logarithm of the discriminant
 
 The hypothesis $p\nmid D$ is explicit in `Statements.SerreUniformityQuestion 67–77`. Here the main estimate for failure of SL, when $p\ge T(160)$ and $720d<p$, is the alternative
