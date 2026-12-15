@@ -1,6 +1,20 @@
 /- Reading edition
-Bounds the number of trace approximations by the cover size times the count for the
-codifferent with doubled radius and error tolerance.
+P.M16530 · From approximations to b* to approximations to the codifferent
+
+Let T be a finite set such that every element of b* differs from some t in T by an element
+of the codifferent. Fix g. Count the algebraic integers s of house at most R for which s·g is
+within ε of b*. The theorem bounds their number by |T| times the number of s of house at most
+2R for which s·g is within 2ε of the codifferent.
+
+For each s in the first set choose an element l of b* within ε of s·g and a t in T with l − t
+in the codifferent (source lines 31–39). For each t that occurs fix one representative r with
+this t (lines 40–42). If s and r have the same t, then s − r has house at most 2R, and
+(s − r)·g is within 2ε of the difference of their two elements of b*. This difference lies in
+the codifferent, because t cancels (lines 43–61). That is where both factors 2 come from.
+
+The map from s to the pair (t, s − r) is injective, as r depends only on t (lines 62–67). The
+target is finite because only finitely many algebraic integers of F have house at most 2R
+(lines 68–69), and comparing cardinalities gives the bound.
 -/
 
 import P.NumberFields.T.TraceApproximationCountingAssemblyPart2

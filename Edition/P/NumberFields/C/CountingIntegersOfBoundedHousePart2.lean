@@ -1,6 +1,21 @@
 /- Reading edition
-Uses volumes of convex bodies in the mixed embedding space to lower bound the number of
-algebraic integers with house at most R.
+P.M34405 · Many algebraic integers of bounded house
+
+Write c for idealApproximationConstant F, which is 2d²·e^L. The theorem says that for R ≥ 0
+at least (R/(4c))^d algebraic integers of F have house at most R.
+
+The approximation theorem of P.M24622, for the ideal (1) and all weights equal to 1, says
+that every point of the mixed embedding space ℝ^r × ℂ^s is within c of an algebraic
+integer at every infinite place (source lines 72–75). Suppose R ≥ 2c and take a point x of
+size below R − c at every place. An algebraic integer u within c of x has house at most R
+(lines 76–85), and x lies in the box of radius 2c around u (lines 86–90). So the box of
+radius R − c is covered by boxes of radius 2c, one for each algebraic integer of house at
+most R.
+
+A box of radius ρ has volume ρ^d times a positive constant of F (lines 56–58). Comparing
+volumes gives (R − c)^d ≤ (number of integers)·(2c)^d (lines 91–102). Finally
+(R − c)/(2c) ≥ R/(4c), because R ≥ 2c (lines 108–117). For R < 2c the claimed bound is at
+most 1, and the integer 0 is enough (lines 118–126).
 -/
 
 import P.NumberFields.T.TraceApproximationCountingAssemblyPart2

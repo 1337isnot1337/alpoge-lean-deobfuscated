@@ -1,6 +1,23 @@
 /- Reading edition
-Bounds the number of elements of a nonzero ideal satisfying prescribed infinite place
-bounds using real coordinates and the ideal norm.
+P.M10523 · How many elements of an ideal fit in a box?
+
+Let I be a nonzero ideal with norm N, and let ρ_w ≥ 0 be a bound for each infinite place w.
+Put P = ∏ ρ_w^(m_w), where m_w is 1 for a real and 2 for a complex place, so Σ m_w = d. The
+number of s in I with |s|_w ≤ ρ_w for all w is at most (1 + 4(P/N)^(1/d))^d.
+
+If some ρ_w is 0, only s = 0 is possible (source lines 68–83). Otherwise use one real
+coordinate at each real place and two, the real and the imaginary part, at each complex
+place. This makes d coordinates. Put μ = (N/P)^(1/d) and cut the range [−ρ_w, ρ_w] of each
+coordinate into cells of length (μ/2)·ρ_w (lines 89–96).
+
+Suppose two elements of I lie in the same cell for every coordinate. Their difference x has
+coordinates below (μ/2)·ρ_w, and |z| ≤ |Re z| + |Im z| gives |x|_w < μ·ρ_w (lines 116–128).
+Then |N(x)| = ∏ |x|_w^(m_w) < μ^d·P = N. But a nonzero element of I has |N(x)| ≥ N
+(lines 38–49), so x = 0. Hence the cells separate the elements of I (lines 111–139).
+
+There are at most K + 1 cells per coordinate, with K the integer part of 4/μ (line 94), so
+at most (K + 1)^d elements (lines 140–146), and 1/μ = (P/N)^(1/d). For F = ℚ and I = (m) the
+bound is 1 + 4ρ/m, while the exact number is 1 + 2⌊ρ/m⌋.
 -/
 
 import P.NumberFields.T.TraceApproximationCountingAssemblyPart2

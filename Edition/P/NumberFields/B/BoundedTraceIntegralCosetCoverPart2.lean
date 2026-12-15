@@ -1,6 +1,26 @@
 /- Reading edition
-Uses trace duality and a discriminant estimate to bound the number of representatives
-needed to cover a trace lattice modulo the codifferent.
+P.M65762 · How many cosets of the codifferent cover b*?
+
+Let b₁, …, b_d be algebraic integers with house bᵢ ≤ 2G that have a dual basis b'ⱼ for the
+trace form. The theorem gives at most (2dG)^d elements of b* such that every element of b*
+differs from one of them by an element of the codifferent.
+
+Both sets are lattices. The dual basis spans L₂ = b* (source lines 127–132). The basis dual
+to an integral basis spans a lattice L₁ inside the codifferent (lines 111–126 and 133–134).
+Since the bᵢ are integral, L₁ lies in L₂ (lines 135–137), and the index of L₁ in L₂ is
+|det M|, where M writes the second dual basis in terms of the first (line 138).
+
+The same matrix expresses the bᵢ through the integral basis (lines 139–146). Therefore
+disc(b₁, …, b_d) = (det M)²·Δ (lines 147–150), and |Δ| ≥ 1 gives
+(det M)² ≤ |disc(b₁, …, b_d)|. This discriminant is the determinant of the matrix of traces
+Tr(bᵢbⱼ). Each entry is at most d·(2G)², so the determinant is at most d!·(d·(2G)²)^d
+(lines 69–85). With d! ≤ d^d this is at most (2dG)^(2d), and a square root gives the bound
+for the index (lines 158–178). The set T takes one element from each coset (lines 185–208).
+
+The frame hypothesis also bounds the house of the b'ⱼ. This module does not use that part
+(line 90).
+
+For F = ℚ and b₁ = 2 the lattices are ½ℤ and ℤ, with index 2, which is the bound at G = 1.
 -/
 
 import P.NumberFields.T.TraceApproximationCountingAssemblyPart2

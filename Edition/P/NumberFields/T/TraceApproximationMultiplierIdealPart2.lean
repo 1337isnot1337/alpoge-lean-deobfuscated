@@ -1,6 +1,24 @@
 /- Reading edition
-Uses a lower bound on the house of nonzero codifferent elements to place all sufficiently
-accurate bounded multipliers in a common nonzero ideal.
+P.M00156 · Why do all good multipliers of g come from the same approximation?
+
+Fix g in F and R, ε ≥ 0 with 4Rε < e^(−L). Consider the algebraic integers s of house at most R
+for which some η in the codifferent has house(s·g − η) ≤ ε. The theorem gives one y in F such
+that s·y lies in the codifferent and house(s·(g − y)) ≤ ε for all of them.
+
+If such an s₀ ≠ 0 exists, with codifferent element η₀, put y = η₀/s₀ (source lines 68–70).
+For any other such s, with element η, look at the cross difference
+s·η₀ − s₀·η = s₀·(s·g − η) − s·(s₀·g − η₀) (lines 82–83). The left side lies in the
+codifferent, as the codifferent is closed under multiplication by algebraic integers. The
+right side has house at most 2Rε (lines 84–94). By P.M70444 a nonzero element of the
+codifferent has house at least e^(−L), so the cross difference is 0. This says s·y = η
+(lines 97–98), which is the claim.
+
+The elements x with x·y in the codifferent form an ideal I (lines 44–62). It is nonzero
+because it contains s₀ (lines 71–75). If no such s₀ ≠ 0 exists, the only possible s is 0, and
+y = 0 with I the whole ring works (lines 105–114).
+
+So the multipliers counted in P.M28774 all lie in one nonzero ideal. This is what makes
+P.M10523 applicable.
 -/
 
 import P.NumberFields.T.TraceApproximationCountingAssemblyPart2
