@@ -3,13 +3,20 @@ import argparse
 import csv
 import gzip
 import hashlib
+import re
 from pathlib import Path
 import sys
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "data/source-files.tsv.gz"
-FIELDS = ["project", "module", "archive", "lines", "sha256"]
+FIELDS = ["project", "module", "archive", "lines", "sha256", "imports"]
+IMPORT = re.compile(rb"^([ \t]*(?:(?:public|private|meta) +)*import +(?:all +)?)([a-zA-Z0-9_.]+)", re.M)
+
+
+def project_imports(source):
+    return " ".join(name.decode() for _, name in IMPORT.findall(source)
+                    if name != b"Mathlib" and not name.startswith(b"Mathlib."))
 
 
 def rebuild(directory):
@@ -31,11 +38,12 @@ def rebuild(directory):
                 if key in rows:
                     raise SystemExit(f"Duplicate module {key}")
                 source = tar.extractfile(member).read()
-                rows[key] = (name, source.count(b"\n"), hashlib.sha256(source).hexdigest())
+                rows[key] = (name, source.count(b"\n"), hashlib.sha256(source).hexdigest(),
+                             project_imports(source))
     # Sort by digest to keep matching copies adjacent in the compressed index.
     with gzip.GzipFile(INDEX, "wb", mtime=0) as out:
         out.write(("\t".join(FIELDS) + "\n").encode())
-        for key in sorted(rows, key=lambda k: (rows[k][-1], k)):
+        for key in sorted(rows, key=lambda k: (rows[k][2], k)):
             out.write(("\t".join(map(str, (*key, *rows[key]))) + "\n").encode())
 
 

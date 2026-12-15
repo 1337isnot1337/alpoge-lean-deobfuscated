@@ -11,7 +11,7 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 ![27.61% of archived paths recoverable from the reading drafts](.github/edition-progress.svg)
 
-Coverage measures byte-for-byte source recovery. It includes the 41 unchanged statement files. Lean checks and mathematical review are tracked separately.
+[Coverage by proof and project](Edition/STATUS.md) measures byte-for-byte source recovery. It includes the 41 unchanged statement files. Lean checks and mathematical review are tracked separately.
 <!-- /edition-coverage -->
 
 [Walk through rational abc](RATIONAL_ABC.md) · [Read the mathematical guides](Guides/) · [Browse all 56 proof entry points](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)

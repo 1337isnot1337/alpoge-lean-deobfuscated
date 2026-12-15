@@ -8,11 +8,12 @@ from pathlib import Path
 import re
 import sys
 
+from inventory import IMPORT
+
 ROOT = Path(__file__).resolve().parents[1]
 EDITION = ROOT / "Edition"
 CODE = re.compile(rb"[vw][0-9]{6}")
 WORD = re.compile(rb"[A-Za-z_][A-Za-z_0-9]*")
-IMPORT = re.compile(rb"^([ \t]*(?:(?:public|private|meta) +)*import +(?:all +)?)([a-zA-Z0-9_.]+)", re.M)
 HEADER = b"/- Reading edition\n"
 END = b"\n-/\n\n"
 
@@ -158,12 +159,14 @@ class Library:
         require(key in self.by_source, f"No reading draft yet for {project} {original}")
         return self.by_source[key]
 
-    def recover(self, module):
+    def recover(self, module, graph=None):
         body = module.path.read_bytes()
         if body.startswith(HEADER):
             text, sep, body = body[len(HEADER):].partition(END)
             require(sep and b"-/" not in text and b"/-" not in text, f"Bad header {module.reading}")
         require(not CODE.search(body), f"Coded name remains in {module.reading}")
+
+        imports = []
 
         def undo_import(match):
             name = match[2].decode()
@@ -171,12 +174,18 @@ class Library:
                 return match[0]
             require(name in self.by_name, f"{module.reading} imports missing module {name}")
             ref = self.by_name[name]
+            imports.append(ref.original)
             for project in module.projects:
                 require(self.by_source.get((project, ref.original)) is ref,
                         f"{module.reading} uses the wrong version of {name} in {project}")
             return match[1] + ref.original.encode()
 
         body = IMPORT.sub(undo_import, body)
+        if graph is not None:
+            for project in module.projects:
+                key = project, module.original
+                require(tuple((project, m) for m in imports) == graph[key],
+                        f"Import inventory mismatch for {key}")
         body = undo_spacing(body, module.spacing)
         body = adjust_indents(body, module.changes, reverse=True)
         body = restore_names(body, self.inverse, dict(module.aliases))
@@ -184,12 +193,12 @@ class Library:
         require(hashlib.sha256(body).hexdigest() == expected, f"Original hash mismatch in {module.reading}")
         return body
 
-    def verify(self):
+    def verify(self, graph=None):
         expected = {m.path for m in self.by_name.values()}
         require(len(expected) == len(self.by_name), "Overlapping reading paths")
         require(expected == set(EDITION.rglob("*.lean")), "Lean files differ from the index")
         for module in self.by_name.values():
-            self.recover(module)
+            self.recover(module, graph)
         print(f"Recovered {len(self.by_source):,}/{len(self.hashes):,} original files "
               f"from {len(self.by_name):,} reading modules")
         print(f"{len(set(self.inverse.values())):,} original spellings, {len(self.inverse):,} readings")

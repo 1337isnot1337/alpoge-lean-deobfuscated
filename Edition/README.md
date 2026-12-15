@@ -4,6 +4,14 @@ Start with the [ordinary abc predicate](P/Auxiliary/A/AbcConjectureStatement.lea
 
 For a small complete example, read [the integrability of an antitone function on a ray](P/Auxiliary/A/AntitoneIntegrableTail.lean). The first proof splits the ray at zero. The local fact `hIntervalIntegrable` supplies the finite piece. The final proof uses `hIntegrableAtTop` to identify the limit. The original release encoded both names.
 
+[See coverage for each of the 56 entry points](STATUS.md). For a short chain from the final statement to the cutoff calculation, run
+
+```sh
+python3 scripts/routes.py --path project-11 Statements.AbcInequalityRationalsProved P.M12451
+```
+
+The result lists original modules next to their readable counterparts. Follow any other dependency by changing the last argument.
+
 ## Look up an original module
 
 From the repository root, use Python 3.11 or newer.
