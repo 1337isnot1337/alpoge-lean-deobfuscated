@@ -1,5 +1,5 @@
 import RationalAbc.ExchangeSum
-import RationalAbc.Lifts.MetricCone
+import RationalAbc.Lifts.Projection
 import RationalAbc.SelectionFrame
 import Mathlib.Data.ZMod.Units
 import Mathlib.Topology.Compactification.OnePoint.Basic
@@ -23,7 +23,7 @@ with `I.interpolate` as the interpolation. The other hypotheses of
 * `ConeOperations G`, with `A.Fibre P` a metric cone and a Hadamard
   space: the distance, scaling, norm and pairing of `G` are those of the
   cone.
-* `QuadrupleInequality (A.Fibre P)`, stated in P.M03765 lines 21–22.
+* `QuadrupleInequality` is discharged in `single_exchange_of_hadamard` below.
 * `InterpolationTest I`, stated in P.M78494 lines 63–70.
 * `PairMarginalUniform A`, stated in P.M54853 line 30.
 
@@ -162,8 +162,8 @@ def InterpolationTest (I : Interpolation G) : Prop :=
     G.inner (I.interpolate T (fun v => G.add (a v) (r v)) s) (I.interpolate T' q s)
 
 -- Project 11 · P.M03765 · lines 21–22 · adapted
--- The source proves this for Hadamard spaces. Here it is a hypothesis on a
--- metric space. The source proof is not translated.
+-- The estimate works with this hypothesis on any metric space.
+-- For Hadamard spaces, reshetnyak_inequality proves it below.
 def QuadrupleInequality (X : Type*) [MetricSpace X] : Prop :=
   ∀ x x' y y' : X, dist x y' ^ 2 + dist x' y ^ 2 - dist x y ^ 2 - dist x' y' ^ 2 ≤ 2 * dist x x' * dist y y'
 
@@ -486,6 +486,16 @@ theorem single_exchange [MetricSpace (A.Fibre P)] [MetricCone (A.Fibre P)] [Hada
     (pair : PairMarginalUniform A) (fibre : FibreInterpolationIdentity I U) : SingleExchange I U :=
   fun hE hne hη hη_small l j _ hl _ hc _ hR hzero _ hT s =>
     single_exchange_le hlocal I U hE hne cone quad test pair fibre hη hη_small l j hl hc hR hzero hT s
+
+-- Project 11 · P.M03765 · lines 21–22
+include hlocal in
+/-- The four-point estimate is automatic on a Hadamard fibre. This leaves
+the interpolation, uniformity, cone and local composition inputs explicit. -/
+theorem single_exchange_of_hadamard
+    [MetricSpace (A.Fibre P)] [MetricCone (A.Fibre P)] [HadamardSpace (A.Fibre P)]
+    (cone : ConeOperations G) (test : InterpolationTest I)
+    (pair : PairMarginalUniform A) (fibre : FibreInterpolationIdentity I U) : SingleExchange I U :=
+  single_exchange hlocal I U cone HadamardSpace.reshetnyak_inequality test pair fibre
 
 end Exchange
 

@@ -310,11 +310,22 @@ run_cmd do
       ``Lifts.le_logWidth,
       ``Lifts.lt_logWidth,
       ``Lifts.liftScaleBounds_of_sizeConstruction,
+      ``Lifts.HadamardSpace.ClosedConvex.hadamardSpace,
+      ``Lifts.HadamardSpace.quadrilateral_inequality,
+      ``Lifts.HadamardSpace.reshetnyak_inequality,
+      ``Lifts.HadamardSpace.exists_closestPoint,
+      ``Lifts.HadamardSpace.pythagorean_of_minimal,
+      ``Lifts.HadamardSpace.existsUnique_closestPoint,
+      ``Lifts.HadamardSpace.proj_spec,
+      ``Lifts.HadamardSpace.dist_proj_proj_le,
+      ``Lifts.HadamardSpace.lipschitzWith_proj,
+      ``Lifts.HadamardSpace.dist_proj_sq_le,
       ``Membership.factors, ``Membership.first_stage, ``Membership.second_stage,
       ``Membership.radical_bound_from_certificate, ``abc_and_logGap_of_elimination_and_selection,
       ``abc_and_logGap_of_grids_and_rules,
       ``abc_and_logGap_of_first_stage,
-      ``Preliminary.Exchange.single_exchange_le, ``Preliminary.Exchange.single_exchange] do
+      ``Preliminary.Exchange.single_exchange_le, ``Preliminary.Exchange.single_exchange,
+      ``Preliminary.Exchange.single_exchange_of_hadamard] do
     let axioms ← Lean.collectAxioms decl
     let unexpected := axioms.filter fun ax => !allowed.contains ax
     unless unexpected.isEmpty do

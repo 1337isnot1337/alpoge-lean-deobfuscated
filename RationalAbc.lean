@@ -82,6 +82,7 @@ import RationalAbc.Lifts.ConvexBalls
 import RationalAbc.Lifts.SumDefect
 import RationalAbc.Lifts.CompareScales
 import RationalAbc.Lifts.LogScaleBounds
+import RationalAbc.Lifts.Projection
 import RationalAbc.UniformTransfer.Assembly
 import RationalAbc.SingleExchange
 
