@@ -1,0 +1,55 @@
+name: Quadratic sector rays teaching replay
+on:
+  push:
+    branches: [dot-polynomial-sector-rays]
+    paths:
+      - 'PolynomialValues/**'
+      - 'lakefile.toml'
+      - '.github/workflows/dot-polynomial-sector-rays.yml'
+  workflow_dispatch:
+concurrency:
+  group: dot-polynomial-sector-rays
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install the pinned Lean release
+        shell: bash
+        run: |
+          version=$(sed -n 's|^leanprover/lean4:v\([0-9][0-9.]*\)$|\1|p' lean-toolchain)
+          test -n "$version"
+          curl -fsSL --retry 3 "https://github.com/leanprover/lean4/releases/download/v$version/lean-$version-linux.tar.zst" |
+            tar --zstd -xf - -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-$version-linux/bin" >> "$GITHUB_PATH"
+      - name: Restore pinned Mathlib build objects
+        run: |
+          export MATHLIB_CACHE_DIR="$RUNNER_TEMP/sector-mathlib-cache"
+          lean --version
+          lake exe cache get Mathlib
+          rm -rf -- "$MATHLIB_CACHE_DIR"
+          df -h .
+      - name: Replay the ray constructions and check the three exact original types
+        shell: bash
+        run: |
+          # The original import chain ends in the umbrella Mathlib module.
+          # Skip this cache command if it is already populated.
+          lake build '+P.Arithmetic.Q.QuadraticSectorPackingClassification:olean'
+          lake env bash <<'SH'
+          set -eu
+          out=$(mktemp -d)
+          trap 'rm -rf -- "$out"' EXIT
+          mkdir -p "$out/PolynomialValues"
+          export LEAN_PATH="$out${LEAN_PATH:+:$LEAN_PATH}"
+          lean -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true \
+            -o "$out/PolynomialValues/QuadraticSectorRays.olean" \
+            PolynomialValues/QuadraticSectorRays.lean
+          lean -DwarningAsError=true PolynomialValues/CheckQuadraticSectorRays.lean
+          SH
+          python3 scripts/check.py
