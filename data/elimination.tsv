@@ -250,3 +250,5 @@ project-11	P.M28137	268	w357961.w560388.w846893.w039200	def	RationalAbcReading.E
 project-11	P.M28137	297	w357961.w560388.w846893.w101100	theorem	RationalAbcReading.Elimination.translate_difference_coeff	RationalAbc/Elimination/NegativeDigitFiltration.lean	76
 project-11	P.M28137	314	w357961.w560388.w846893.w651624	theorem	RationalAbcReading.Elimination.translated_variable_weight	RationalAbc/Elimination/NegativeDigitFiltration.lean	106
 project-11	P.M28137	280	w357961.w560388.w846893.w793526	theorem	RationalAbcReading.Membership.digitWeight_eq	RationalAbc/Membership/Evaluation.lean	58
+project-11	P.M00775	92	w439130.w846084.w556550	def	RationalAbcReading.Elimination.GridExtensionReduction	RationalAbc/Elimination/GridExtensionCore.lean	39
+project-11	P.M78561	9	w439130.w846084.w932055	theorem	RationalAbcReading.Elimination.grid_extension_of_vanishing_transport	RationalAbc/Elimination/GridExtensionCore.lean	45

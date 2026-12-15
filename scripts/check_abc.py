@@ -144,6 +144,7 @@ run_cmd do
       ``Elimination.exists_last_nonzero_iterate,
       ``Elimination.weight_of_aeval_difference, ``Elimination.translated_variable_weight,
       ``Membership.digitWeight_eq,
+      ``Elimination.grid_extension_of_vanishing_transport,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
@@ -542,6 +543,9 @@ def preliminary_comparisons(directory):
         "set_option smartUnfolding false",
         original(directory, "P.M35199", (5, 5), (9, 13), (46, 46)),
         original(directory, "P.M18430", (15, 15), (17, 18), (25, 32), (47, 47)),
+        "namespace w439130.w846084",
+        original(directory, "P.M00775", (92, 92)),
+        "end w439130.w846084",
         original(directory, "P.M87160", (6, 8), (17, 25)),
         original(directory, "P.M09895", (16, 23), (38, 43), (114, 114)),
         original(directory, "P.M09223", (18, 18), (20, 20), (32, 32)),
@@ -566,6 +570,9 @@ open RationalAbcReading.Preliminary renaming
         "  exact iteration_cost_le_amplification hk a s n",
         """
 example : w846084.w158538 = GridExtension := rfl
+example : w846084.w556550 = RationalAbcReading.Elimination.GridExtensionReduction := rfl
+example (h : RationalAbcReading.Elimination.GridSubstitutionVanishing) : w846084.w556550 :=
+  RationalAbcReading.Elimination.grid_extension_of_vanishing_transport h
 example : w846084.w892680 = factorialGridBound := rfl
 example : w600693 = GridExtension recursiveGridBound := rfl
 example : w004386 = slack := rfl
@@ -1346,6 +1353,32 @@ end
     ])
 
 
+def grid_transport_comparisons(directory):
+    """After preliminary_comparisons, specialize P.M04901:151 to the grid application."""
+    header = original(directory, "P.M04901", (151, 153)).strip()
+    if not header.startswith("theorem w314584 ") or not header.endswith(" := by") or header.count(") :\n") != 1:
+        raise ValueError("Unexpected P.M04901 vanishing header")
+    prop = header.removeprefix("theorem w314584 ").removesuffix(" := by").replace(") :\n", "),\n")
+    # Collect the section variables of P.M04901:10,89,95,112 in application order.
+    # The archive uses a commutative ring. The grid extension only needs fields.
+    return "\n".join([
+        "section\nopen MvPolynomial RationalAbcReading.Elimination",
+        "namespace w357961.w560388.w846893.w600693",
+        """def originalGridVanishing : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime] (d n : ℕ) (K : Type) [CommRing K] [CharP K p]
+    (ι : Type) [Fintype ι] [DecidableEq ι] (dep : ι → ℕ)
+    (Ξ : ι → MvPolynomial (Fin d) ℤ)
+    """ + prop,
+        """
+example (h : originalGridVanishing) : GridSubstitutionVanishing := by
+  intro p _ d n K _ _ ι _ _ dep Ξ
+  exact h p d n K ι dep Ξ
+end w357961.w560388.w846893.w600693
+end
+""",
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
@@ -1368,6 +1401,7 @@ def comparisons(directory):
                       multislot_comparisons(directory),
                       omitted_coordinate_comparisons(directory),
                       preliminary_comparisons(directory), fixed_comparisons(directory),
+                      grid_transport_comparisons(directory),
                       terminal_comparisons(directory), product_weight_comparisons(directory),
                       product_comparisons(directory), full_transfer_comparisons(),
                       local_assembly_comparisons(directory), rule_sizes_comparisons(directory),
