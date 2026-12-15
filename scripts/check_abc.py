@@ -5199,7 +5199,13 @@ def declarations(file, text):
                 scopes.append((command, label))
         elif head := DECLARATION.match(line):
             prefix = [name for command, name in scopes if command == "namespace"]
-            result[str(number)] = (head[1], ".".join([*prefix, head[2]]))
+            # A leading _root_ on a declaration escapes every enclosing namespace.
+            name = head[2]
+            if name.startswith("_root_."):
+                name = name.removeprefix("_root_.")
+            else:
+                name = ".".join([*prefix, name])
+            result[str(number)] = (head[1], name)
     return result
 
 

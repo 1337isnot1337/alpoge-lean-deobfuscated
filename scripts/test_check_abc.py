@@ -34,6 +34,16 @@ class WeightedCountTest(unittest.TestCase):
     def test_namespaces_and_sections(self):
         self.assertEqual(self.pairs(), ["(`A.B.Inner.step, `Reading.Coord.step)"])
 
+    def test_root_qualified_declaration(self):
+        source = ("namespace A.B\nsection Aux\nnamespace C\n"
+                  "theorem _root_.X.y : True := trivial\n"
+                  "def X.z := 1\nend C\nend Aux\nend A.B\n")
+        index = check_abc.declarations("A.lean", source)
+        self.assertEqual(index, {"4": ("theorem", "X.y"), "5": ("def", "A.B.C.X.z")})
+        for stale in ("A.B.C.X.y", "A.B.C._root_.X.y", "_root_.X.y"):
+            with self.subTest(name=stale), self.assertRaisesRegex(SystemExit, "found theorem X.y"):
+                check_abc.check_reference(index, "A.lean", "4", "theorem", stale)
+
     def test_class_in_namespace(self):
         source = "namespace A\nclass Params where\n  size : Nat\nend A\n"
         self.assertEqual(check_abc.declarations("A.lean", source), {"2": ("class", "A.Params")})
