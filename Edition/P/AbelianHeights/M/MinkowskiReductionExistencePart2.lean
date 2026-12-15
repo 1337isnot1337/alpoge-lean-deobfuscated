@@ -1,7 +1,10 @@
 /- Reading edition
-Combines a diagonal comparison and an integral triangular reduction to prove every
-positive definite real matrix is unimodularly equivalent to a Minkowski-reduced form with
-ordered diagonal and comparable quadratic form.
+P.M44076 · The two halves of the reduction theorem
+
+P.M37766 derives an ordered, comparable basis from the triangular reduction. P.M20817
+proves the triangular reduction without further hypotheses. Source lines 15–16 apply the
+first to the second. The statement minkowskiReductionExists is ReducedBasisExists from
+P.M97218 with UᵀYU written out.
 -/
 
 module

@@ -1,7 +1,22 @@
 /- Reading edition
-Proves eigenvalue lower bounds for quadratic forms, expresses congruence entries as
-bilinear pairings of integer columns, and shows unimodular columns are nonzero with
-squared norm at least one, giving positive diagonals.
+P.M15530 · Why do integer columns keep the diagonal away from zero?
+
+Write uᵢ for column i of U. Entry (i, j) of UᵀYU is uᵢᵀYuⱼ (source lines 60–66), so the
+diagonal entries are values of the quadratic form of Y at integer vectors.
+
+A lower bound for the form. If t is at most every eigenvalue λᵢ of A, then A − tI is an
+orthogonal conjugate of the diagonal matrix with entries λᵢ − t. It is positive
+semidefinite, which says t|x|² ≤ xᵀAx (lines 20–42). For positive definite Y, lines 44–56
+take t = 1/(1 + Σ 1/λᵢ), a positive number below every λᵢ. The summand 1 also covers an
+empty index set.
+
+A lower bound for the columns. Since det U = ±1, no column is zero (lines 78–85), and the
+diagonal entries are positive (lines 87–90). Since the entries are integers, a nonzero
+entry n has 1 ≤ |n| ≤ n², so |uᵢ|² ≥ 1 (lines 92–118).
+
+P.M76377 combines the two bounds: every diagonal entry of UᵀYU is at least min(t, 1), which
+does not depend on U. It then minimizes diagProduct U Y, the product of these entries
+(line 75).
 -/
 
 module
