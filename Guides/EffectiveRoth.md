@@ -89,13 +89,20 @@ Witt variables `w317477` at depth `n` over the ring `w080701.w702044 p`. The
 weights are `τ : Fin 3 → ℝ`, one for each of the three coordinates of the graph
 point. The thresholds are selected by `w209927 γ₀ γ₁`: the exceptional threshold
 γ₀ governs index `0`, and γ₁ governs every successor index
-(`P.M10391:44–46`). The monomials are built from the pairs `w793855` by
-`w199037` (the Witt Frobenius substitution), raised to the exponents
-`w540466 K (3 * h)`. At index `0` the pair is `(X 1, 1)` with exponents
-`(K, 0)`, so the monomial factor is the second coordinate raised to `K`. At
-successor indices the pair is `(X 0, X 1)` with exponents `(3h, 3h)`, so the
-factor is `(X 0 * X 1) ^ (3h)`. The final argument `2` is the Witt length. The
-conclusion is a single existential: some polynomial `P` in this null space has
+(`P.M10391:44–46`).
+
+The final `2` in [the witness condition](../Edition/P/Roth/R/RothParameterStatements.lean#L42-L59)
+counts the steps in [the recursion defining `null`](../Edition/P/Arithmetic/A/ArithmeticConstraintAndVanishingData.lean#L91-L96)
+(`P.M56484:82–86`). Starting with the zero subspace, the proof uses
+`j = 0` with threshold γ₀ and then `j = 1` with threshold γ₁.
+Each step adds a subspace defined by weight bounds and an intersection
+`⨅ f` over the two entries of a pair. This tests the entries separately.
+The first pair is `(X 1, 1)` with exponents `(K, 0)`. The second is
+`(X 0, X 1)` with exponents `(3h, 3h)`.
+In each case `w199037` applies the Witt Frobenius substitution to
+each entry before raising it to its specified power.
+
+The conclusion asks for a polynomial `P` in this null space with
 nonzero evaluation at the Witt-coordinate point over the graph point
 `w041377 F x y = (x, y, F(x, y))` (`P.M05058:28`), via `w664217`.
 
@@ -119,13 +126,12 @@ separation is the whole reason the selector `w209927` exists.
 3. **The point.** Any positive coprime `x, y` with `F(x, y) ≠ 0`.
 4. **The prime.** Any prime `p > k` with `p ∤ x * y * D`. The quantifier over
    polynomials in `w307991` comes after the choice of `p`, as step 2 stresses.
-5. **The weights.** Any `lam ≥ 0`, `s ≥ 0`, and `τ` with
-   `τ 0 ≤ (1 + s) * lam`, `τ 1 ≤ (1 + s) * lam`, and
-   `τ 2 ≤ (d * (1 + s) − κ) * lam`. The first two coordinates may each carry
-   weight `(1 + s) * lam`. The third coordinate, which records the value
-   `F(x, y)`, carries the reduced weight `(d * (1 + s) − κ) * lam`. The deficit
-   `κ * lam` in the third coordinate is where a hypothetical small value of
-   `F(x, y)` will be spent.
+5. **The weights.** For `lam ≥ 0` and `s ≥ 0`, the
+   [three weight intervals](../Edition/P/Roth/R/RothParameterStatements.lean#L61-L68)
+   are `0 ≤ τ 0 ≤ (1 + s) * lam`, `0 ≤ τ 1 ≤ (1 + s) * lam` and
+   `0 ≤ τ 2 ≤ (d * (1 + s) − κ) * lam`. The third coordinate records the
+   value `F(x, y)`. A hypothetical small value of the form lets the proof
+   lower this weight ceiling by `κ * lam` from `d * (1 + s) * lam`.
 
 The thresholds fed into `w307991` are
 `γ₀ = lam * ((1 + s) * (K + e) − κ * (t₀ − 1))` at index `0` and
@@ -138,13 +144,15 @@ range where the later proof operates. In particular `3h ≤ k`, `K + e ≤ k`, a
 
 ### The use site (`P.M07083:233–247`)
 
-At the call site the three weight bounds are exactly the hypotheses in item 5
-above, proved at `P.M07083:233–244` from the definitions of the weights in that
-proof. Line 245 then obtains `⟨P, hP, w407867⟩` by applying the package: a
-polynomial `P` in the null space, with `w407867` its nonzero evaluation at the
-graph point. The universal vanishing side was obtained earlier in the same
-proof (`P.M07083:177`, as component `w307406`): every polynomial in the null
-space evaluates to zero at the point. Line 247 closes the contradiction by
+Each weight is the logarithmic height of a coordinate divided by the
+positive scale `J`. This gives [all three lower bounds](../Edition/P/ExplicitBounds/P/PrimeSelectionToBalancedGrowth.lean#L151-L156)
+in item 5 (`P.M07083:144–148`). The [final application](../Edition/P/ExplicitBounds/P/PrimeSelectionToBalancedGrowth.lean#L243-L258)
+proves the upper bounds at `P.M07083:233–244` and passes each one
+alongside its lower bound at lines 245–246. This gives
+`⟨P, hP, w407867⟩`, a polynomial `P` in the null space, with `w407867`
+its nonzero evaluation at the graph point. Earlier, `w307406`
+(`P.M07083:177`) established that every polynomial in the null space
+evaluates to zero at the point. Line 247 closes the contradiction by
 applying the nonzero evaluation to the vanishing statement:
 `exact w407867 (w307406 P hP)`. In the reading edition the facing definitions
 are `RothAuxiliaryNonvanishingAtGraphPoint` and `RothNonvanishingHypothesis`
@@ -156,12 +164,10 @@ This translation verifies every cited line above directly from the recovered
 source, but the following inputs are used as black boxes at the cited call
 sites. Their own proofs were not inspected here:
 
-- The definition of the null space `null`, with its arguments (prime, ring,
-  depth `n`, bound `k`, relations, weights, thresholds, monomials, Witt length
-  `2`). Only its use as a membership predicate in `w307991` is read here.
 - The proof that `w428036` holds for suitable parameters. `w690265`
-  (`P.M10391:68–71`) packages the statement: under the admissibility condition
-  `2 ≤ n`, `3 ≤ d` and `1 / (t + 1) ≤ d − κ`, suitable `K, h, e, t₀` exist.
+  (`P.M10391:68–71`) [takes an admissibility predicate](../Edition/P/Roth/R/RothParameterStatements.lean#L74-L79)
+  `adm`. Given `2 ≤ n`, `3 ≤ d`, `adm n d κ` and `1 / (t + 1) ≤ d − κ`,
+  suitable `K, h, e, t₀` exist.
   Both `w053542` and `w428036` then use the **increased** parameter
   `κ + 1 / (t + 1)` and `k = w581183 n d t`. The existence proof lies upstream.
 - The Witt substitution machinery: `w317477`, `w199037`, `w664217` and the ring
