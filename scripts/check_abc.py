@@ -7,6 +7,8 @@ import re
 import subprocess
 import sys
 
+import inventory
+
 ROOT = Path(__file__).resolve().parents[1]
 
 # Audit the conditional reductions and their independent inputs, including
@@ -150,12 +152,18 @@ example (eliminate : w439130.w846084.w711835) (first : w439130.w564828.w996287)
 
 
 @cache
+def project_sources(directory):
+    """Load project 11 once, with one sequential pass over each of the two archives."""
+    rows = (row for row in inventory.indexed_rows() if row["project"] == "project-11")
+    return {row["module"]: source for row, source in inventory.verified_sources(directory, rows)}
+
+
+@cache
 def read_source(directory, module):
-    """Read a digest-checked module once, even when comparing many declarations."""
-    return subprocess.check_output(
-        [sys.executable, ROOT / "scripts/inventory.py", "--read", directory, "project-11", module],
-        encoding="utf-8",
-    )
+    try:
+        return project_sources(directory)[module].decode("utf-8")
+    except KeyError:
+        raise SystemExit(f"Unknown module project-11 {module}") from None
 
 
 def original(directory, module, *ranges):
