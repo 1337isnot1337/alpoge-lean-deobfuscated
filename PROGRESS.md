@@ -24,7 +24,7 @@ There are **107 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | --- | --- |
 | P.M02305 | [Assembling the local estimate](Integration/LocalEstimate.lean) |
 | P.M03202 | [Support under power substitution](RationalAbc/Weights/Substitution.lean) |
-| P.M03901 | [Terminal contradiction](Integration/Contradiction.lean) |
+| P.M03901 | [Prime selection](RationalAbc/WeightedPoint/Selection.lean) and [terminal contradiction](RationalAbc/WeightedPoint.lean) |
 | P.M06157 | [Height estimates](RationalAbc/Height.lean) |
 | P.M09440 | [Transporting weights through evaluation](RationalAbc/Weights/Frame.lean) |
 | P.M10113 | [First-stage membership](Integration/FirstStage.lean) |
@@ -43,7 +43,7 @@ There are **107 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M41697 | [Definitions of both stages](Integration/Predicates.lean) |
 | P.M42692 | [Vanishing in three frames](RationalAbc/Auxiliary/Vanishing.lean) |
 | P.M48633 | [Weights under a Witt matrix](RationalAbc/Weights/Frame.lean) |
-| P.M53227 | [Weighted point from a small radical](Integration/PointWeights.lean) |
+| P.M53227 | [Weighted point from a small radical](RationalAbc/WeightedPoint/PointWeights.lean) |
 | P.M53904 | [Frame conditions](RationalAbc/Weights/Coordinates.lean), [vanishing](RationalAbc/Auxiliary/Basic.lean), [family parameters](RationalAbc/Certificates/Family.lean) and [assembly](RationalAbc/Certificates.lean) |
 | P.M55483 | [Certificates at dyadic depths](RationalAbc/Certificates/Family.lean) |
 | P.M56484 | [Vanishing and prime selection](Integration/Vanishing.lean) |
@@ -67,7 +67,7 @@ There are **107 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M85644 | [Variable support of divisors](RationalAbc/Elimination/Support.lean) |
 | P.M86852 | [Extremal weights in products](RationalAbc/Elimination/ProductWeights.lean) |
 | P.M86911 | [Cutoff reduction](RationalAbc/Reduction.lean) |
-| P.M94397 | [Polynomial degree and coefficients](Integration/PolynomialBounds.lean) |
+| P.M94397 | [Polynomial degree and coefficients](RationalAbc/WeightedPoint/PolynomialBounds.lean) |
 | P.M96790 | [Mean degree and harmonic sum](RationalAbc/Weights/Mean.lean) |
 | P.M98521 | [Lifts](Integration/Lifts.lean) |
 | Q.M31110 | [Witt coefficient bounds via Laurent polynomials](RationalAbc/Weights/DegreeBound.lean) |

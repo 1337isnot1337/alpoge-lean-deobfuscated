@@ -8,6 +8,9 @@ project-11	P.M03202	72	w439130.w286904.w039960	theorem	RationalAbcReading.Weight
 project-11	P.M03202	85	w439130.w286904.w439656	theorem	RationalAbcReading.WeightedCount.Support.first_degree_at_one	RationalAbc/Weights/Substitution.lean	106
 project-11	P.M03202	101	w439130.w286904.w536302	theorem	RationalAbcReading.WeightedCount.Support.substitution_weight_le	RationalAbc/Weights/Substitution.lean	124
 project-11	P.M03202	122	w439130.w286904.w285464	theorem	RationalAbcReading.WeightedCount.Support.substitution_support	RationalAbc/Weights/Substitution.lean	145
+project-11	P.M03901	10	w403962.w233010.w854193.w636162	theorem	RationalAbcReading.WeightedPoint.evalWitt_liftForm	RationalAbc/WeightedPoint.lean	27
+project-11	P.M03901	23	w403962.w233010.w854193.w986210	theorem	RationalAbcReading.WeightedPoint.contradiction_of_ordered_triple	RationalAbc/WeightedPoint.lean	42
+project-11	P.M03901	85	w403962.w233010.w854193.w378110	theorem	RationalAbcReading.WeightedPoint.radical_bound_of_membership	RationalAbc/WeightedPoint.lean	71
 project-11	P.M09440	7	w439130.w286904.w199531	theorem	RationalAbcReading.WeightedCount.Support.weight_scale	RationalAbc/Weights/Frame.lean	45
 project-11	P.M09440	11	w439130.w286904.w603836	theorem	RationalAbcReading.WeightedCount.Support.sum_slotDegree	RationalAbc/Weights/Frame.lean	50
 project-11	P.M09440	21	w439130.w286904.w275981	theorem	RationalAbcReading.WeightedCount.Support.weight_of_evaluation	RationalAbc/Weights/Frame.lean	61
@@ -76,6 +79,12 @@ project-11	P.M48633	10	w439130.w286904.w633747	theorem	RationalAbcReading.Weight
 project-11	P.M48633	17	w439130.w286904.w381594	theorem	RationalAbcReading.WeightedCount.Support.frame_degree_bound	RationalAbc/Weights/Frame.lean	94
 project-11	P.M48633	26	w439130.w286904.w313155	theorem	RationalAbcReading.WeightedCount.Support.frame_level_bound	RationalAbc/Weights/Frame.lean	105
 project-11	P.M48633	39	w439130.w286904.w776384	theorem	RationalAbcReading.WeightedCount.Support.frame_weights	RationalAbc/Weights/Frame.lean	121
+project-11	P.M53227	9	w403962.w233010.w854193.w758172	lemma	RationalAbcReading.WeightedPoint.radical_mul_of_coprime	RationalAbc/WeightedPoint/PointWeights.lean	24
+project-11	P.M53227	14	w403962.w233010.w854193.w688113	lemma	RationalAbcReading.WeightedPoint.radical_pos	RationalAbc/WeightedPoint/PointWeights.lean	29
+project-11	P.M53227	17	w403962.w233010.w854193.w154764	lemma	RationalAbcReading.WeightedPoint.integerLogHeight_of_pos	RationalAbc/WeightedPoint/PointWeights.lean	32
+project-11	P.M53227	21	w403962.w233010.w854193.w587362	lemma	RationalAbcReading.WeightedPoint.log_bounds	RationalAbc/WeightedPoint/PointWeights.lean	36
+project-11	P.M53227	26	w403962.w233010.w854193.w959417	lemma	RationalAbcReading.WeightedPoint.factor_log_sum_le	RationalAbc/WeightedPoint/PointWeights.lean	43
+project-11	P.M53227	43	w403962.w233010.w854193.w970533	theorem	RationalAbcReading.WeightedPoint.point_and_weights_of_factorization	RationalAbc/WeightedPoint/PointWeights.lean	61
 project-11	P.M53904	9	w439130.w286904.w671148	def	RationalAbcReading.Certificates.familyDepth	RationalAbc/Certificates/Family.lean	62
 project-11	P.M53904	10	w439130.w286904.w649828	def	RationalAbcReading.Certificates.familyWeight	RationalAbc/Certificates/Family.lean	64
 project-11	P.M53904	11	w439130.w286904.w995894	def	RationalAbcReading.Certificates.familyDegreeBound	RationalAbc/Certificates/Family.lean	66
@@ -106,6 +115,8 @@ project-11	P.M60500	7	w439130.w286904.w318325	theorem	RationalAbcReading.Weighte
 project-11	P.M60500	12	w439130.w286904.w865354	theorem	RationalAbcReading.WeightedCount.tsum_fin_cons	RationalAbc/Weights/Geometric.lean	26
 project-11	P.M60500	17	w439130.w286904.w446769	theorem	RationalAbcReading.WeightedCount.tsum_prod_coordinates	RationalAbc/Weights/Geometric.lean	31
 project-11	P.M60500	26	w439130.w286904.w447738	theorem	RationalAbcReading.WeightedCount.tsum_weight_eq_prod	RationalAbc/Weights/Geometric.lean	41
+project-11	P.M63695	8	w403962.w233010.w854193.w791665	lemma	RationalAbcReading.exponent_partition_bounds	RationalAbc/Factorization.lean	23
+project-11	P.M63695	48	w403962.w233010.w854193.w533247	theorem	RationalAbcReading.factorization_data	RationalAbc/Factorization.lean	65
 project-11	P.M66244	14	w439130.w286904.w811957.v724479	def	RationalAbcReading.WeightedCount.Support.PolynomialWithSupport.coord	RationalAbc/Weights/Support.lean	34
 project-11	P.M66244	16	w439130.w286904.w811957.w609123	def	RationalAbcReading.WeightedCount.Support.PolynomialWithSupport.exponents	RationalAbc/Weights/Support.lean	36
 project-11	P.M66244	18	w439130.w286904.w811957.w624915	def	RationalAbcReading.WeightedCount.Support.PolynomialWithSupport.pack	RationalAbc/Weights/Support.lean	39
@@ -232,6 +243,14 @@ project-11	P.M84377	240	w439130.w286904.w895247.w974649	theorem	RationalAbcReadi
 project-11	P.M84377	252	w439130.w286904.w895247.w240777	theorem	RationalAbcReading.Auxiliary.Lift.evaluateVariable_mem	RationalAbc/Auxiliary/Divisibility.lean	349
 project-11	P.M84377	273	w439130.w286904.w895247.w871960	theorem	RationalAbcReading.Auxiliary.Lift.eval_mem_of_support	RationalAbc/Auxiliary/Divisibility.lean	371
 project-11	P.M84377	289	w439130.w286904.w361381	theorem	RationalAbcReading.Auxiliary.support_to_divisibility	RationalAbc/Auxiliary/Divisibility.lean	389
+project-11	P.M94397	8	w403962.w233010.w854193.w396755	lemma	RationalAbcReading.WeightedPoint.logHeight_le_two_of_abs_le_three	RationalAbc/WeightedPoint/PolynomialBounds.lean	17
+project-11	P.M94397	18	w403962.w233010.w854193.w976522	lemma	RationalAbcReading.WeightedPoint.polyBound_of_degree_and_coeff	RationalAbc/WeightedPoint/PolynomialBounds.lean	28
+project-11	P.M94397	24	w403962.w233010.w854193.w157955	lemma	RationalAbcReading.WeightedPoint.abs_coeff_X_le_one	RationalAbc/WeightedPoint/PolynomialBounds.lean	34
+project-11	P.M94397	30	w403962.w233010.w854193.w866383	lemma	RationalAbcReading.WeightedPoint.abs_coeff_tripleForm_le_two	RationalAbc/WeightedPoint/PolynomialBounds.lean	40
+project-11	P.M94397	43	w403962.w233010.w854193.w125765	lemma	RationalAbcReading.WeightedPoint.totalDegree_tripleForm_le_one	RationalAbc/WeightedPoint/PolynomialBounds.lean	53
+project-11	P.M94397	50	w403962.w233010.w854193.w090675	lemma	RationalAbcReading.WeightedPoint.factorProduct_eq_monomial	RationalAbc/WeightedPoint/PolynomialBounds.lean	61
+project-11	P.M94397	64	w403962.w233010.w854193.w358345	lemma	RationalAbcReading.WeightedPoint.totalDegree_factorProduct_le	RationalAbc/WeightedPoint/PolynomialBounds.lean	75
+project-11	P.M94397	78	w403962.w233010.w854193.w814634	theorem	RationalAbcReading.WeightedPoint.polynomial_bounds	RationalAbc/WeightedPoint/PolynomialBounds.lean	90
 project-11	P.M96790	9	w439130.w286904.w665411	theorem	RationalAbcReading.WeightedCount.inv_one_sub_eq_ofReal	RationalAbc/Weights/Mean.lean	23
 project-11	P.M96790	13	w439130.w286904.w597800	theorem	RationalAbcReading.WeightedCount.ofReal_geometric_mean	RationalAbc/Weights/Mean.lean	27
 project-11	P.M96790	18	w439130.w286904.w645166	theorem	RationalAbcReading.WeightedCount.tsum_geometric_first_moment	RationalAbc/Weights/Mean.lean	33
