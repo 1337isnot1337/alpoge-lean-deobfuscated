@@ -186,7 +186,8 @@ run_cmd do
       ``UniformTransfer.uniform_prime_selection, ``UniformTransfer.pointwise_transfer,
       ``UniformTransfer.extended_input_bounds, ``UniformTransfer.extended_point_admissible,
       ``UniformTransfer.extended_relations_vanish, ``UniformTransfer.vanishing_transfer,
-      ``UniformTransfer.substitution_descent, ``UniformTransfer.pointwise_transfer_of_stage_lift,
+      ``UniformTransfer.substitution_descent, ``UniformTransfer.stage_lift,
+      ``UniformTransfer.stage_lift_holds, ``UniformTransfer.pointwise_transfer_holds,
       ``Membership.factors, ``Membership.first_stage, ``Membership.second_stage,
       ``Membership.radical_bound_from_certificate, ``abc_and_logGap_of_elimination_and_selection,
       ``abc_and_logGap_of_first_stage] do
@@ -536,9 +537,8 @@ def uniform_comparisons(directory):
         "section",
         original(directory, "P.M39741", (58, 59)),
         "set_option smartUnfolding false in",
-        original(directory, "P.M39741", (60, 73)).replace(
-            "theorem w310326", "example (lift : RationalAbcReading.UniformTransfer.StageLift)", 1),
-        "  exact lift hn hι hκ hφ hnk hs w513829 hC p hi (P := P) hP",
+        original(directory, "P.M39741", (60, 73)).replace("theorem w310326", "example", 1),
+        "  exact RationalAbcReading.UniformTransfer.stage_lift hn hι hκ hφ hnk hs w513829 hC p hi hP",
         "end",
         "section",
         original(directory, "P.M69435", (9, 9), (158, 168)).replace("theorem w729798", "example", 1),
@@ -568,8 +568,11 @@ example : @w330807 = @heightScale ∧ @w495231 = @factorSlot ∧ @w468229 = @ext
 example (bounds : ExtendedInputBounds) (admissible : ExtendedPointAdmissible)
     (relations : ExtendedRelationsVanish) (transfer : VanishingTransfer) : originalPointwiseTransfer :=
   pointwise_transfer bounds admissible relations transfer
-example (lift : StageLift) : originalPointwiseTransfer :=
-  pointwise_transfer_of_stage_lift lift
+example : originalPointwiseTransfer := pointwise_transfer_holds
+example (preliminary : UniformFiniteBound PreliminarySelection
+    (amplifiedGrowth (scaledGrowth explicitGrowth))) :
+    UniformFiniteBound (PrimeSelection WeightedPoint.terminalVanishing) (heightEnvelope explicitGrowth) :=
+  uniform_prime_selection pointwise_transfer_holds preliminary
 
 example : @w629505 = @coordinateWeights ∧ @w727109 = @homogenizingCoordinate ∧
     @w931646 = @coordinateDegrees ∧ @w223043 = @weightedDegree ∧ @w746791 = @homogenizeToDegree ∧

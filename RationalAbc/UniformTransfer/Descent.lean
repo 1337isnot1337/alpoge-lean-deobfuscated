@@ -14,8 +14,9 @@ It therefore vanishes at every compatible representative of the extended
 point modulo p^n. Such a representative exists because p does not divide
 q. Its vanishing gives vanishing of P at z.
 
-Two steps remain explicit: the image lies in the extended stage, and its
-vanishing gives that of P.
+This file takes two steps as hypotheses: the image lies in the extended
+stage, and its vanishing gives that of P. StageLift.lean and
+SubstitutionDescent.lean prove them.
 -/
 
 open MvPolynomial
@@ -107,6 +108,48 @@ def extendedFactorPowers (n : ℕ) (g : ℕ → φ → ℕ) :
   fun j f => liftForm p _ _ (MvPolynomial.map (Int.castRingHom _) (X (factorSlot s j f))) ^ g j f
 
 end
+
+section
+variable {ι κ φ : Type} {s : ℕ} (p : ℕ) [Fact p.Prime] (K : Type) [Field K]
+
+-- Project 11 · P.M69338 · lines 74–80
+-- Polynomials of weighted degree at most N, or exactly N.
+def weightedDegreeAtMost (n k : ℕ) (τ : ι → ℝ) (N : ℕ) :
+    Submodule K (WittCoordinatePolynomial K (fun _ : ExtendedVariables ι φ s => n)) :=
+  restrictSupport K {a | weightedDegree p n k τ a ≤ N}
+
+def weightedDegreeExact (n k : ℕ) (τ : ι → ℝ) (N : ℕ) :
+    Submodule K (WittCoordinatePolynomial K (fun _ : ExtendedVariables ι φ s => n)) :=
+  restrictSupport K {a | weightedDegree p n k τ a = N}
+
+-- Project 11 · P.M69338 · lines 82–85
+-- Set the first homogenizing coordinate to one.
+open Classical in
+def dehomogenize (n : ℕ) (hn : 0 < n) :
+    WittCoordinatePolynomial K (fun _ : ExtendedVariables ι φ s => n) →ₐ[K]
+      WittCoordinatePolynomial K (fun _ : ExtendedVariables ι φ s => n) :=
+  aeval fun v => if v = homogenizingCoordinate n hn then 1 else X v
+
+-- Project 11 · P.M69338 · lines 87–96
+-- Weight one on the factor coordinates, the power of the homogenizing
+-- coordinate of each stage, and the variables with the homogenizing
+-- coordinate replaced by one plus the tail.
+def factorCoordinateWeight : ExtendedVariables ι φ s → ℝ
+  | Sum.inr (Sum.inr _) => 1
+  | _ => 0
+
+def homogenizingPower (n : ℕ) (hn : 0 < n) : WittCoordinatePolynomial K (fun _ : ExtendedVariables ι φ s => n) :=
+  X (homogenizingCoordinate n hn) ^ p ^ (n - 1)
+
+def specializedVariables (n : ℕ) :
+    WittFamily p (ExtendedVariables ι φ s) (WittCoordinatePolynomial K (fun _ : ExtendedVariables ι φ s => n))
+  | Sum.inr (Sum.inl _) => 1 + homogenizingTail p K n
+  | l => wittVariables p (fun _ : ExtendedVariables ι φ s => n) K l
+
+end
+
+-- Project 11 · P.M69338 · line 100
+def extendedDegreeBound (n k : ℕ) : ℕ := 3 * weightDenominator n k * k ^ 3
 
 -- Project 11 · P.M87160 · lines 32–38
 -- The space added at stage j + 1 of the null filtration.

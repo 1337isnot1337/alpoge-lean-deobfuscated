@@ -2,24 +2,28 @@ import RationalAbc.UniformTransfer.InputBounds
 import RationalAbc.UniformTransfer.PointAdmissible
 import RationalAbc.UniformTransfer.Relations
 import RationalAbc.UniformTransfer.SubstitutionDescent
+import RationalAbc.UniformTransfer.StageLift
 
 /-!
-# The pointwise transfer from its remaining estimates
+# The pointwise transfer
 
-The bounds for the preliminary data, the admissible exponents at the
-extended point and the extended relations are proved. So are the
-induction over the stages that descends vanishing and the descent from
-the substituted element. Placing the substituted element in the next
-extended stage remains explicit.
+All four estimates used by the pointwise transfer are proved: the bounds
+for the preliminary data, the admissible exponents at the extended point,
+the extended relations and the descent of vanishing. The descent combines
+the stage lift with the descent from the substituted element.
 -/
 
 namespace RationalAbcReading.UniformTransfer
 
--- Project 11 · P.M00169 · lines 23–49 · adapted
--- Supply P.M14996 lines 100–206, P.M65297 lines 307–333, P.M21381 lines 272–286
--- P.M20350 lines 27–52 and P.M69435 lines 158–168. P.M39741 lines 60–73 remain.
-theorem pointwise_transfer_of_stage_lift (lift : StageLift) : PointwiseTransfer :=
+-- Project 11 · P.M39741 · lines 60–73
+-- The stage lift in the form used by the descent.
+theorem stage_lift_holds : StageLift := by
+  intro ι κ φ _ _ _ n s k hn hι hκ hφ hnk hs Q₀ J z ρ u g τ γ hJ hC p _ i hi P hP
+  exact stage_lift hn hι hκ hφ hnk hs hJ hC p hi hP
+
+-- Project 11 · P.M00169 · lines 23–49
+theorem pointwise_transfer_holds : PointwiseTransfer :=
   pointwise_transfer extended_input_bounds extended_point_admissible extended_relations_vanish
-    (vanishing_transfer lift substitution_descent)
+    (vanishing_transfer stage_lift_holds substitution_descent)
 
 end RationalAbcReading.UniformTransfer

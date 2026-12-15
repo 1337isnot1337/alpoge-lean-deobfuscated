@@ -18,7 +18,8 @@ Four estimates are used. The first bounds the extended weights, factor
 values and modulus. The second bounds the exponents of q at each extended
 coordinate. The third bounds the extended relations and shows they vanish
 at the rational point. The last transfers vanishing back through the
-filtration. They are explicit hypotheses until their translations land.
+filtration. This file assumes them, and pointwise_transfer_holds in the
+assembly supplies all four.
 -/
 
 open MvPolynomial
