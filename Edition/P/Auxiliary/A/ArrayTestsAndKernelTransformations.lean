@@ -60,13 +60,13 @@ variable {Frame2 : Frame} {h i k c : ℕ} {Z Z' T : Type} [Fintype Z] [Fintype Z
 lemma tensorPow_regroup (H : kernelApprox Frame2 h i k c Φ Φ') (T' : Type) [Fintype T'] :
     kernelApprox Frame2 h i k c (fun z (a b : T × T') => Φ z a.1 b.1 * indicator2 (a.2 = b.2))
       fun z a b => Φ' z a.1 b.1 * indicator2 (a.2 = b.2) := by
-  have H' := (kernelApprox.weighted_sum2 (A := Unit) (m := 0) (T' := T') H (fun _ a b _ => indicator2 (a = b)) (fun z _ _ _ => z)
+  have H' := (kernelApprox.weighted_sum_reindex2 (A := Unit) (m := 0) (T' := T') H (fun _ a b _ => indicator2 (a = b)) (fun z _ _ _ => z)
     (fun _ _ _ _ => (IsSign.indicator2 _).f670928) fun _ _ _ => by simpa using norm_indicator_le_one _).reindex_endpoints (Equiv.prodComm T T')
   exact H'.congr (fun _ _ _ => by simp [mul_comm]) fun _ _ _ => by simp [mul_comm]
 
 lemma reindex_mul_scalar (H : kernelApprox Frame2 h i k c Φ Φ') (r : Z' → Z) {M : Z' → LaurentPoly} (hM : ∀ z, IsSign (M z)) :
     kernelApprox Frame2 h i k c (fun z a b => Φ (r z) a b * M z) fun z a b => Φ' (r z) a b * M z := by
-  have H' := (kernelApprox.weighted_sum2 (A := Unit) (m := 0) (T' := Unit) H (fun z _ _ _ => M z) (fun z _ _ _ => r z)
+  have H' := (kernelApprox.weighted_sum_reindex2 (A := Unit) (m := 0) (T' := Unit) H (fun z _ _ _ => M z) (fun z _ _ _ => r z)
     (fun z _ _ _ => (hM z).f670928) fun z _ _ => by simpa using (hM z).norm_from_zero_le).reindex_endpoints (Equiv.punitProd T).symm
   exact H'.congr (fun _ _ _ => by simp [mul_comm]) fun _ _ _ => by simp [mul_comm]
 end kernelApprox

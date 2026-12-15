@@ -58,7 +58,7 @@ theorem finite_bddAbove (hL : ProductFormulaProperties) (hFiniteAtlas2 : FiniteA
   obtain ⟨φ, hφ⟩ := exists_smul_wedge_of_canonical hKaehlerRank2 hTraceSelect hDetPairing2 K hK 𝒜.τ 𝒜.independent
   choose sz hAtomCount2 using (hTraceSelect k V 𝒜.τ 𝒜.independent).1
   let I : Fin p ⊕ Fin p → V.X.IdealSheafData := Sum.elim Y W
-  choose sizeBound18 hI hI0 hLocalBound16 using fun o ↦ exists_finset_for_field_stabilizer hIdealSupport 𝒜 (I o)
+  choose sizeBound18 hI hI0 hLocalBound16 using fun o ↦ exists_atlas_ideal_generators hIdealSupport 𝒜 (I o)
   obtain ⟨n₀, hn₀⟩ := exists_uniform_upper_bound sizeBound18
   obtain ⟨g₁, hg₁⟩ := exists_uniform_upper_bound fun x : Fin (q + 1) × Fin s ↦ sz (𝒜.t x.1 x.2)
   obtain ⟨g₂, hg₂⟩ := exists_uniform_upper_bound fun x : Bool × Fin (q + 1) ↦ sz (f x.1 x.2)

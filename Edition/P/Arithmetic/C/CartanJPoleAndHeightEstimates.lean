@@ -167,7 +167,7 @@ theorem tensor_neg_one_fixes_theta {p n s k : ℕ} [Fact p.Prime] (hMod : ThetaE
   funext x
   have h := (hMod p n s k κ ρ hTwentyLe5 hT hS hW).1 (-1) τ x
   have hη : ModularForm.eta τ ^ s ≠ 0 := pow_ne_zero _ (ModularForm.eta_ne_zero τ.2)
-  have hl : ((fun τ ↦ twistedForm κ s τ x) ∣[(k : ℤ)] (-1 : SL(2, ℤ))) τ = twistedForm κ s τ x := by
+  have hl : ((fun τ ↦ etaTwist κ s τ x) ∣[(k : ℤ)] (-1 : SL(2, ℤ))) τ = etaTwist κ s τ x := by
     have hd : denom (SpecialLinearGroup.toGL (-1 : SL(2, ℤ))) (τ : ℂ) = -1 := by
       simp [denom, SpecialLinearGroup.toGL]
     have hz : (-1 : ℂ) ^ (-(k : ℤ)) = 1 := by
