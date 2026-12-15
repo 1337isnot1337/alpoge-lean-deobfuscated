@@ -1,7 +1,14 @@
 /- Reading edition
-Bounds the valuation of a determinant by products of row maxima and uses special linear
-reduction to show the volume of a transformed orthogonal frame equals the valuation of the
-determinant.
+For an orthonormal family over a valued field, the determinant norm of the family
+transformed by g is the infimum, over determinant-one row operations h, of the product of
+the row maxima of b((hg)ᵢⱼ). The ultrametric inequality applied to the determinant expansion
+bounds b(det g) by every such product.
+
+For the reverse bound, first suppose g is singular. Normalize a left null vector so its kth
+entry is one, then replace row k of the identity by that vector. The new matrix has
+determinant one and kills row k of the product. If g is invertible and has positive size,
+take h = Dg⁻¹ with D diagonal, one entry det g and the rest one. The product of row maxima
+is then b(det g). In dimension zero take the identity.
 -/
 
 import P.Arithmetic.A.AdelicGeometryStatementsOverScaledPoints

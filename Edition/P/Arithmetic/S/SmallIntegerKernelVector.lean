@@ -1,6 +1,12 @@
 /- Reading edition
-Proves a pigeonhole bound giving a nonzero integer kernel vector with explicitly bounded
-entries for an integer matrix with at least twice as many columns as rows.
+Let A be an m by n integer matrix with n > 0, 2m ≤ n and entries of absolute value at most
+H. There is a nonzero integer vector in its kernel with every coordinate bounded in absolute
+value by n(H + 1).
+
+With no rows, take the vector of ones. Otherwise the integer kernel lemma gives a bound with
+base n max(1, ‖A‖) and exponent m/(n − m). The base is at least one, and 2m ≤ n makes the
+exponent at most one. Using ‖A‖ ≤ H and bounding each coordinate by the sup norm gives the
+stated estimate.
 -/
 
 module

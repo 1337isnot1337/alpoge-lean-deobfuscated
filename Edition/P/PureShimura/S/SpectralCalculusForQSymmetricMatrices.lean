@@ -1,7 +1,12 @@
 /- Reading edition
-Builds a real functional calculus for matrices self adjoint with respect to a positive
-definite form, giving spectral projections, their eigenvector behavior, resolution of
-identity, and positivity of eigenvalues.
+Let Q be a positive definite real matrix and suppose TᵀQ = QT. Take the positive square root
+S of Q. Then STS⁻¹ is symmetric, so an orthogonal U diagonalizes it. Put P = S⁻¹U and B =
+UᵀS. Thus B = P⁻¹, Q = BᵀB and T = P diag(d) B.
+
+The functional calculus sends f to F(f) = P diag(f(d)) B. Multiplying by Q gives QF(f) = Bᵀ
+diag(f(d)) B. This identity explains why QF(f) is symmetric and why it is positive definite
+when f is positive on the spectrum. Applying F to the indicator of each eigenvalue gives
+projections that sum to the identity.
 -/
 
 import Mathlib
