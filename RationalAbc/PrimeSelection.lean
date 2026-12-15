@@ -68,7 +68,7 @@ theorem logRadicalAbove_of_prime_selection (V : PrimeVanishing) {cert : Certific
     (build : CertificateFromBalance cert) (deduce : LogBoundFromCertificate cert (PrimeSelection V))
     (B : ℕ → ℕ → ℕ → ℕ → ℕ) (hB : UniformFiniteBound (PrimeSelection V) B) :
     ∀ j, 2 ≤ j → LogRadicalAbove j (cutoffAt B j) :=
-  logRadicalAbove_of_certificates (primeSelection_mono V) build deduce B hB
+  logRadicalAbove_of_certificates (C := PrimeSelection V) (primeSelection_mono V) build deduce B hB
 
 end
 
