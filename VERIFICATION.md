@@ -1434,6 +1434,168 @@ The [ledger](data/abc-filtration-approximation.tsv) covers 57 declarations in [F
 | P.M95519 | [Recovering pairing equality level by level](RationalAbc/LocalEstimate/FiltrationApproximation.lean#L589) — The signed-step approach also appears in P.M03773. Here the nonnegative superadditivity gap integrates to zero, and left continuity turns almost everywhere equality into equality at every level. |
 | P.M77897 | [A sufficient condition for associativity](RationalAbc/LocalEstimate/FiltrationApproximation.lean#L636) — The distributivity bound for meeting a particular finite join with a third step gives a step comparison. The first moments agree, proving the two parenthesizations equal under this hypothesis. |
 
+## Subspace lengths and morphisms
+
+The [ledger](data/abc-valued-subspaces.tsv) reuses 13 declarations in [GeometryModel](RationalAbc/LocalEstimate/GeometryModel.lean#L24) and adds the other 34 in [ValuedSubspaces](RationalAbc/LocalEstimate/ValuedSubspaces.lean). The [replay](scripts/check_valued_subspaces.py) elaborates the complete P.M96269 over isolated copies of the submodule model and the filtration definitions, so projections resolve against the replayed model. It compares 47 types and eight values, including the complete valued lattice instance used by both local lift proofs.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M96269 | [From subspace length to filtrations](RationalAbc/LocalEstimate/ValuedSubspaces.lean#L44) — The matrix image and the intersection with the kernel split the length of a subspace. Length-preserving morphisms reflect order and commute with arbitrary joins and meets. Mapping filtrations on the unit coordinate only needs length preservation there. |
+
+## Comparing relative lengths through the Gaussian grid
+
+The [comparison ledger](data/abc-relative.tsv) uses the same measured model as the geometric lifts. These two implications take explicit geometric and polynomial hypotheses. The following ledgers check individual inputs. Source excerpts introducing the grid and the input predicates are regenerated under the geometry naming map.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M68730 | [Lower comparison from surviving mass](RationalAbc/LocalEstimate/RelativeLower.lean#L47). The intersection of the box with the preimage of the lifted word has length at most that of the kernel inside the box. Subtracting this upper bound lets us use the surviving mass estimate. |
+| P.M76110 | [Upper comparison from polynomial spans](RationalAbc/LocalEstimate/RelativeUpper.lean#L120). The high-weight remainder lies in the boundary space, and the translated summands land in the joined thresholds. The error does not grow with the number of points in the list. |
+
+## Weights and thresholds after lifting
+
+The [lift ledger](data/abc-relative-lifts.tsv) tracks the two implications from scale, length, shift and slab hypotheses. The coordinate estimates control where the lifted subspaces can sit in the grid.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M83101 | [Locating the boundary by weight](RationalAbc/LocalEstimate/RelativeWeights.lean#L89). The scale inequality absorbs all coordinate errors into eN. The boundary contains every block of weight at least (1 + e)N and is contained in the span of those of weight at least (1 − e)N. |
+| P.M16142 | [The slab cost of a shifted threshold](RationalAbc/LocalEstimate/RelativeThresholds.lean#L103). A margin of 9 per selected coordinate compensates for the grid error. The slab bound charges at most 18b/(5σ), with a further 3/(4σ) for the lifts. The scale premise remains in the statement. |
+
+## Endomorphisms and the kernel of a box shift
+
+The [image ledger](data/abc-relative-images.tsv) establishes the linear algebra used by the [kernel ledger](data/abc-relative-kernel.tsv). The latter keeps its scale, length and box-measure inputs explicit.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M50951 | [Complementary images](RationalAbc/LocalEstimate/RelativeImages.lean#L82). The image of an idempotent is its fixed space. Multiplying commuting idempotents gives the intersection of their images, and the images of e and 1 − e split the full space. |
+| P.M28370 | [One coordinate shift](RationalAbc/LocalEstimate/RelativeCoordinate.lean#L163). The power pᵏ⌈N⌉ at level k increases weight by ⌈N⌉. A Bézout identity recovers vectors killed by a power of the shift, bounding the loss by a discounted wider box, a tail and a lift error. |
+| P.M43350 | [The product of coordinate shifts](RationalAbc/LocalEstimate/RelativeBox.lean#L97). Apply the single-coordinate estimate once per distinct coordinate. The box-measure inequalities bound total loss by v/2 + 3b/(2σ), where v is at least twice the target mass. |
+
+## Monomial shifts and low-weight coefficients
+
+The [duality ledger](data/abc-relative-duality.tsv) compares proofs in the measured model. The second proof uses a supplied coefficient projection. The next construction produces that projection for any graded Witt action.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M76083 | [Shifts and units](RationalAbc/LocalEstimate/RelativeMonomials.lean#L229). A monomial shifts every weighted degree by its dual weight and raises the ordinary coordinate sum by at least its degree. Finite support gives nilpotence for zero constant term, hence invertibility for constant term one. |
+| P.M79791 | [Vanishing of low-weight projections](RationalAbc/LocalEstimate/RelativeProjection.lean#L328). Test each projection by a linear functional and assemble the answers into a polynomial. Duality kills the pairings under the scale and lift-weight estimates. The lowest-weight coefficient argument cancels a factor of constant term one. |
+
+## Constructing the coefficient projections
+
+The [projection ledger](data/abc-relative-projections.tsv) checks the three proofs also presented in Integration, here on the standalone geometry model. The replay uses the same five tactic adjustments for ring instances. The two source roles of v121055 are the grid subspace and subtraction of operator polynomials.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M10111 | [Adding bounds under convolution](RationalAbc/LocalEstimate/RelativeGridBlocks.lean#L189). Insert the sum of grid idempotents between two factors. The weight of the intermediate block cancels, so the separate lower bounds add. |
+| P.M34782 | [Controlling the correction in an ordered product](RationalAbc/LocalEstimate/RelativeProjectionFactors.lean#L410). Compare each factor with its leading part. A product containing one correction gains an extra degree, with the order of the other factors preserved. |
+| P.M76710 | [All three coefficient laws](RationalAbc/LocalEstimate/RelativeCoefficientProjections.lean#L379). Opposite weights give exact degree. A cutoff removes the last slice of a generator calculation. Induction from the smallest remaining degree bounds the length lost to the kernel. |
+
+[Both relative estimates](RationalAbc/LocalEstimate/RelativeBounds.lean#L53) combines these proofs with the scale, slab, box and translated-span results. The two statements quantify over scaled models and still require the respective polynomial hypotheses. This corollary supplies two arguments of P.M57609:127–128. It does not establish the existence of a model or cover that whole source file.
+
+## Two inputs for the L² representation
+
+The [ledger](data/abc-moments-embedding.tsv) maps all 17 declarations. The [replay](scripts/check_moments_embedding.py) compares their types and the constructor of the all-moments predicate. It distinguishes the local cone embedding namespace from the established metric cone interface.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M46146 | [Dominated additive functions and moment bounds](RationalAbc/LocalEstimate/MomentBounds.lean#L243) — A finite dominating measure controls the tails in the countable additivity proof. This is the lemma used for the cell measures. The same source separately derives bounds on absolute moments from excess integrals and a recurrence for even moments of sums from mixed moment assumptions. |
+| P.M28515 | [Isometries on a cone](RationalAbc/LocalEstimate/ConeEmbedding.lean#L26) — For a subset closed under sums and nonnegative scaling, a distance-preserving map on the subset taking zero to zero preserves sums, the real inner product as cone pairing, and nonnegative scaling. The norm and pairing test identifies the image of the sum. |
+
+## Recovering a measure from its upper tails
+
+The [ledger](data/abc-cell-measures.tsv) maps the 23 declarations of [CellMeasures](RationalAbc/LocalEstimate/CellMeasures.lean). The [replay](scripts/check_cell_measures.py) compares all types and both private definitions after rebuilding the lattice and base filtration model. Neither proof needs the cone sum operations.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M82246 | [Checking the filtration conditions](RationalAbc/LocalEstimate/CellMeasures.lean#L96) — An antitone family with values given by upper tails of a finite measure with matching mass and finite second moment has the required continuity, extremes and integrability. The positive-part layer cake identity and its reflection control both tails. |
+| P.M94229 | [Coupling the base space to a real coordinate](RationalAbc/LocalEstimate/CellMeasures.lean#L270) — Represent the dominated measures by subgraphs of their densities using the uniform measure on (0,1). A supremum over rational levels recovers the real coordinate. For each fixed threshold the recovered cut agrees almost everywhere with its subgraph. The last estimate partitions a measurable shift into strips of width δ. |
+
+## Operators on a measured subquotient
+
+The [operator ledger](data/abc-trace-operators.tsv) works over a pair of subspaces b ≤ a. The replay regenerates the ambient trace and the quotient valuation from the source excerpts. It omits unused section variables after the last declaration in P.M35010.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M35010 | [Simultaneous quotient representatives](RationalAbc/LocalEstimate/QuotientRepresentatives.lean#L32). Choose a representative for each entry of a tuple. The preceding membership criterion lets us test the quotient subspace on this array. |
+| P.M10939 | [Descending a stable operator](RationalAbc/LocalEstimate/TraceOperators.lean#L83). An operator preserving both a and b induces one on a/b. Tracing the graph modulo b proves that the new map belongs to the model’s endomorphism algebra. |
+
+## Measurable cells and grid blocks
+
+The [cell ledger](data/abc-trace-cells.tsv) connects two descriptions of a projection, first on the ambient space and then on the quotient by the discarded region.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M54727 | [Splitting along measurable cells](RationalAbc/LocalEstimate/CellProjectors.lean#L86). A cell and its complement give complementary subspaces. Testing on the four regions cut out by two cells gives the product law for intersections and the sum law for disjoint unions. |
+| P.M55470 | [Tracing cells to a grid](RationalAbc/LocalEstimate/TraceCells.lean#L78). Assume each grid space is the trace of the corresponding measurable cell. The integer grid index is nonnegative throughout the truncated strip. The discarded region absorbs the remaining discrepancy, so each grid projector preserves the trace of a subspace that splits along all cells. |
+
+## Polynomial actions on the quotient
+
+The [polynomial ledger](data/abc-trace-polynomials.tsv) checks all of P.M79861. Eleven declarations already appear in [the grid trace model](RationalAbc/LocalEstimate/TraceModel.lean#L69). The new ones extend the action to units, calculate trace length and extract coefficients.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M79861 | [Assembling an operator polynomial](RationalAbc/LocalEstimate/TracePolynomials.lean#L80). Suppose each block is polynomial in the input coordinates with an allowed set of exponents. Sum over the finite support of the grid and use uniqueness of coefficients over the infinite base field to recover the required support restriction for each block. |
+
+## Admissible spans of pure tensors
+
+The [ledger](data/abc-tensor-span.tsv) maps all ten declarations in [TensorSpan](RationalAbc/LocalEstimate/TensorSpan.lean). The [replay](scripts/check_tensor_span.py) uses the isolated valued subspace construction to compare ten types, the span abbreviation and the split presentation constructor. P.M84332 in the imports is an aggregator with no declarations. The proof needs only the measured lattice and linear algebra tools.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M87291 | [The coordinate test for the tensor span](RationalAbc/LocalEstimate/TensorSpan.lean#L96) — A split matrix with image b presents the span of tuples vᵢ • w as an admissible image of copies of U. Its length is dim(b) times the length of U. For membership, require entries in U and test every scalar tuple obtained by applying one common linear functional. |
+
+## Uniform lifts and the traced grid
+
+The [approximation ledger](data/abc-trace-grid.tsv) checks all 18 declarations of P.M73290. The [grid extraction](RationalAbc/LocalEstimate/TraceGrid.lean#L340) uses P.M17319 through line 341. Its remaining argument lies outside this comparison.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M73290 | [From a fixed tolerance to eventual lifts](RationalAbc/LocalEstimate/TraceApproximation.lean#L246). Choose a single tolerance s at defect c + 1 before choosing D. For D ≥ s + c + 1 the rounding and lift errors together cost at most 2 in each rescaled coordinate. The [movement estimate](RationalAbc/LocalEstimate/TraceApproximation.lean#L196) uses margin 3, leaving room for the shift c / p^D ≤ 1 when the index set is nonempty. |
+
+With both modules imported, `assembleApproximateLifts uniform traceOfCellSets` supplies approximate lifts from `uniform : UniformLiftInput`. The [trace theorem](RationalAbc/LocalEstimate/TraceCells.lean#L78) proves the stability premise. The uniform finite lift is still an input here.
+
+## Relative length and products
+
+The [products ledger](data/abc-trace-products.tsv) pairs each of 54 declarations with its reading. It includes earlier formulas distributed across the trace and relative-bound modules and checks both types and values for the four definitions and abbreviations.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M87874 | [Relative length of a block sum](RationalAbc/LocalEstimate/TraceProducts.lean#L39). Cut the first factor down to the intersection with its comparison space, then do the same for the second factor. Projection onto each factor computes the corresponding term. The [matrix inequality](RationalAbc/LocalEstimate/TraceProducts.lean#L66) bounds the sum of the image and kernel distances by the original distance. |
+| P.M31633 | [Applying a matrix column by column](RationalAbc/LocalEstimate/TraceProducts.lean#L102). Tensoring a matrix with the identity maps a stack onto the stack of its images. Inserting a singleton coordinate by reindexing preserves the [sum of relative lengths](RationalAbc/LocalEstimate/TraceProducts.lean#L131), as needed for the subquotient model. |
+
+## Limits of block systems and endomorphisms
+
+The [limits ledger](data/abc-trace-limits.tsv) compares all 37 declarations, including the scaling laws in RescaleValuedSpace, the subquotient lemmas in TraceSpace and the projection facts used earlier.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M29268 | [Completeness of a finite product](RationalAbc/LocalEstimate/TraceLimits.lean#L78). A bound for the sum of relative values bounds every component. Take increasing or decreasing limits componentwise, then use finiteness to pass from convergence to zero of each component to convergence of the sum. |
+| P.M07586 | [Rank limits via graphs](RationalAbc/LocalEstimate/TraceLimits.lean#L217). The [graph distance identity](RationalAbc/LocalEstimate/TraceLimits.lean#L195) converts a Cauchy sequence of endomorphisms into a Cauchy sequence of subspaces. The limiting graph and its first projection both have full one-coordinate length, which gives existence and uniqueness of each output. |
+
+## Translating vector polynomials on a finite grid
+
+The [translation ledger](data/abc-vector-translations.tsv) compares all 31 declarations of P.M14023 and P.M13501, including the six definitions and abbreviations. The scalar lemmas at the start of [VectorTranslations](RationalAbc/LocalEstimate/VectorTranslations.lean#L24) use the earlier Witt calculus in the shared coordinate model.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M14023 | [Two-variable evaluation](RationalAbc/LocalEstimate/VectorTranslations.lean#L82). Translate a Witt polynomial Q, multiply by a monomial in the first variable and scale a vector v. For monomial Q the two output exponents split the total slot degree. [TraceEvaluation](RationalAbc/LocalEstimate/TraceEvaluation.lean#L45) gives the evaluation map and the coefficient recovery argument. |
+| P.M13501 | [A degree cutoff for the translated action](RationalAbc/LocalEstimate/VectorTranslations.lean#L200). In a block beyond the allowed displacement use the defect bound. In the other blocks a nonzero coefficient would violate the degree identity and monotonicity of inverse blocks. These two cases give vanishing above the cutoff. |
+
+## Polynomial translation in a finite box
+
+The [ledger](data/abc-grid-coefficients.tsv) includes two coefficient tests in TraceEvaluation. The [replay](scripts/check_grid_coefficients.py) compares the full source, including the newly named finite instance, private helpers, definitions and record constructor. It uses the same additive instance priorities locally on both sides for the nested finitely supported functions. It uses the degree box finiteness theorem from BoxGrowth at the geometric coordinate type.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M33397 | [Which tuples survive truncation?](RationalAbc/LocalEstimate/GridCoefficients.lean#L259) — The translation matrix retains only terms in the larger box. Exactness holds on the smaller box by the degree estimate, and twists cancel on composing two exact translations. The join of the coefficient images of that smaller box carries the evaluation law and is stable under both coefficients and grid projections. |
+
+## The two directions of grid approximation
+
+The [ledger](data/abc-gaussian-grid-lifts.tsv) tracks all declarations of P.M31764. The [replay](scripts/check_gaussian_grid_lifts.py) elaborates one source copy on the shared valued space, Witt operators and grid projections. It compares the grid model and the separate LocalEstimate declarations. To check the cylinders and the good-box conditions against the latter, it also compares the second box record and its five helper definitions, including the strip called `uncutStrip` in the geometric model. The six repeated comparisons concern the same source declarations.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M31764 | [From a Gaussian approximation to a graded grid](RationalAbc/LocalEstimate/GaussianGridLifts.lean#L39) — For a source cell h the allowed labels lie in a forward interval of width s starting at h times the prime power. Movement uses c instead of s. The separate strip lift has additive error ε²rΔ^(card B), with labels within two of the reflected coordinates. These records specify lifts without asserting their existence. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1545,6 +1707,25 @@ python3 scripts/verification.py abc-filtration-opposition ARCHIVE_DIR
 python3 scripts/verification.py abc-lattice-ultraproduct ARCHIVE_DIR
 python3 scripts/verification.py abc-filtration-identities ARCHIVE_DIR
 python3 scripts/verification.py abc-filtration-approximation ARCHIVE_DIR
+python3 scripts/verification.py abc-relative ARCHIVE_DIR
+python3 scripts/verification.py abc-relative-duality ARCHIVE_DIR
+python3 scripts/verification.py abc-relative-lifts ARCHIVE_DIR
+python3 scripts/verification.py abc-relative-projections ARCHIVE_DIR
+python3 scripts/verification.py abc-relative-images ARCHIVE_DIR
+python3 scripts/verification.py abc-relative-kernel ARCHIVE_DIR
+python3 scripts/verification.py abc-valued-subspaces ARCHIVE_DIR
+python3 scripts/verification.py abc-moments-embedding ARCHIVE_DIR
+python3 scripts/verification.py abc-cell-measures ARCHIVE_DIR
+python3 scripts/verification.py abc-tensor-span ARCHIVE_DIR
+python3 scripts/verification.py abc-trace-operators ARCHIVE_DIR
+python3 scripts/verification.py abc-trace-cells ARCHIVE_DIR
+python3 scripts/verification.py abc-trace-polynomials ARCHIVE_DIR
+python3 scripts/verification.py abc-trace-products ARCHIVE_DIR
+python3 scripts/verification.py abc-trace-limits ARCHIVE_DIR
+python3 scripts/verification.py abc-gaussian-grid-lifts ARCHIVE_DIR
+python3 scripts/verification.py abc-vector-translations ARCHIVE_DIR
+python3 scripts/verification.py abc-grid-coefficients ARCHIVE_DIR
+python3 scripts/verification.py abc-trace-grid ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

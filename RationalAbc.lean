@@ -24,6 +24,17 @@ import RationalAbc.LocalEstimate.WittLiftData
 import RationalAbc.LocalEstimate.GeometryLifts
 import RationalAbc.LocalEstimate.MeasuredCompletion
 import RationalAbc.LocalEstimate.LowWeightProjection
+import RationalAbc.LocalEstimate.CellMeasures
+import RationalAbc.LocalEstimate.ConeEmbedding
+import RationalAbc.LocalEstimate.GaussianGridLifts
+import RationalAbc.LocalEstimate.GridCoefficients
+import RationalAbc.LocalEstimate.MomentBounds
+import RationalAbc.LocalEstimate.RelativeBounds
+import RationalAbc.LocalEstimate.TensorSpan
+import RationalAbc.LocalEstimate.TraceApproximation
+import RationalAbc.LocalEstimate.TraceCells
+import RationalAbc.LocalEstimate.TraceLimits
+import RationalAbc.LocalEstimate.TraceProducts
 import RationalAbc.Certificates
 import RationalAbc.Elimination.Support
 import RationalAbc.Elimination.IdealPowerDerivative

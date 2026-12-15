@@ -26,6 +26,23 @@ import check_filtration_opposition
 import check_lattice_ultraproduct
 import check_filtration_identities
 import check_filtration_approximation
+import check_cell_measures
+import check_gaussian_grid_lifts
+import check_grid_coefficients
+import check_moments_embedding
+import check_relative
+import check_relative_duality
+import check_relative_kernel
+import check_relative_projections
+import check_tensor_span
+import check_trace_cells
+import check_trace_grid
+import check_trace_limits
+import check_trace_operators
+import check_trace_polynomials
+import check_trace_products
+import check_valued_subspaces
+import check_vector_translations
 import check_standalone_local
 import check_mordell
 import check_classgroups
@@ -66,6 +83,23 @@ ABC_SUITES = (
     | check_lattice_ultraproduct.SUITES
     | check_filtration_identities.SUITES
     | check_filtration_approximation.SUITES
+    | check_cell_measures.SUITES
+    | check_gaussian_grid_lifts.SUITES
+    | check_grid_coefficients.SUITES
+    | check_moments_embedding.SUITES
+    | check_relative.SUITES
+    | check_relative_duality.SUITES
+    | check_relative_kernel.SUITES
+    | check_relative_projections.SUITES
+    | check_tensor_span.SUITES
+    | check_trace_cells.SUITES
+    | check_trace_grid.SUITES
+    | check_trace_limits.SUITES
+    | check_trace_operators.SUITES
+    | check_trace_polynomials.SUITES
+    | check_trace_products.SUITES
+    | check_valued_subspaces.SUITES
+    | check_vector_translations.SUITES
 )
 SUITES = ("classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those
