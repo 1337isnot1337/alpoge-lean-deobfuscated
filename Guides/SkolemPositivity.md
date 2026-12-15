@@ -75,6 +75,68 @@ The source proves this by comparison of two sums.
    Multiple dominant terms can cancel. `P.M05402 198–231` uses the lower estimate for exponential sums at an infinite place from `P.M44426 102–112`. A single dominant term is handled separately in `P.M05402 258–280`.
 4. Conjugation makes $T/\sigma(\Delta)$ real. The absolute value of the real part of the scaled remainder is strictly smaller than that of the scaled dominant term. `P.M05302 75–116` now proves the product inequality and supplies a computable cutoff.
 
+### Why the smaller terms cannot change the sign
+
+<!-- passage-translation:start -->
+[The comparison theorem](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L93-L105)
+is `w030389` in project 03, `P.M05402:87–99`. Write $R=\rho$ for the
+largest modulus of a base under the embedding $\sigma$. The index set
+$I=\{i:\lvert\sigma(\alpha_i)\rvert=R\}$ is nonempty. The theorem compares
+the norms of **two sums**. Bounding each term separately will work for
+the smaller terms $T'$, but several terms in $T$ might cancel.
+
+The statement takes two estimates as inputs (`hA` and `hC`) and a map
+$\tau:K\to K$ lifting complex conjugation under $\sigma$. It assumes
+$n\le k$, $[K:\mathbb Q]\le k!$, [nondegenerate bases](../Edition/P/Roth/U/UniformDiophantineBoundStatements.lean#L95-L96)
+and nonzero polynomials $P_i$ of degree at most $k$. In particular, each
+$\alpha_i$ is nonzero and no positive power of a ratio of distinct indices
+is one. The bases and coefficients are algebraic integers of house at most
+$B+1$, meaning that every complex embedding obeys that bound. The conclusion
+holds for every natural $m$ **at least** the threshold `w905259 A C k B`.
+
+#### One upper bound for the remainder
+
+1. **Bound the evaluations.** Each $P_i(m)$ has at most $k+1$ summands.
+   The [evaluation lemma](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L17-L39)
+   (`w896591`, lines 11–33 of the original) bounds its house by the same
+   $X=(k+1)(B+1)(m+1)^k$ for every $i$. Lines 114–123 apply it and use
+   $m\ge B+4$ with the integer-root bound `w708533` to rule out $P_i(m)=0$.
+2. **Measure the gap.** Fix $i_0\in I$. For $i\notin I$, compare $\alpha_i$
+   with $\alpha_{i_0}$ using the conjugation lift and `w900165` (lines 124–148).
+   With $G$ the positive integer `w500623 k B`, the result is
+   $\lvert\sigma(\alpha_i)\rvert\le(1-1/G)R$. The lift need not send
+   one base to the other.
+3. **Sum at most $k$ terms.** Lines 149–173 use $(1-1/G)^m\le e^{-m/G}$
+   and the triangle inequality. This gives
+   $\lVert T'\rVert\le kX e^{-m/G}R^m$.
+
+#### Why the exponent is $k!+1$
+
+The [growth lemma](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L52-L82)
+(`w840557`, lines 46–76) shows that an exponential beats the relevant
+polynomial beyond an explicit threshold. Lines 174–193 use another part
+of the cutoff to obtain
+
+$$
+kX^{k!+1}<e^{m/(2G)}.
+$$
+
+The [last step](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L200-L287)
+splits according to the number of indices in $I$.
+
+- **At least two** (lines 198–257). Restrict to $I$ and apply the
+  exponential-sum lower bound `w773307`. This is where the threshold
+  on $m$ is used again (line 221). The resulting lower bound for
+  $\lVert T\rVert$ is at least $e^{-m/(2G)}R^m$. Since $X\ge1$, the
+  displayed growth inequality puts the upper bound for $T'$ strictly below it.
+- **Exactly one** (lines 258–281). For the sole index $a$, the
+  [norm estimate](../Edition/P/Roth/D/DominantModulusEventualDominance.lean#L41-L50)
+  `w479892` gives $\lvert\sigma(P_a(m))\rvert\ge X^{-[K:\mathbb Q]}\ge X^{-k!}$.
+  Multiply the upper bound for $T'$ by $X^{k!}$. The extra $X$ already in
+  that bound accounts for the $+1$ in the exponent. The product is strictly
+  below $e^{-m/(2G)}R^m\le R^m$, so $\lVert T'\rVert<X^{-k!}R^m\le\lVert T\rVert$.
+<!-- passage-translation:end -->
+
 ## Why counts five, six and seven differ
 
 The **dominant count** is $c=\sum_{i\in I}(\deg Q_i+1)$. A repeated root can contribute more than one.

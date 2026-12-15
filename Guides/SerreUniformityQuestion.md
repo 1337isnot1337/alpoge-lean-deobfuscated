@@ -118,6 +118,64 @@ $$
 
 See `P.M22951 11`, `P.M35681 15–28` and `P.M90705 184–216`. Above that threshold SL suffices for GL when $p\nmid D$ (`P.M90705 218–232`). The numerical simplification at `P.M66409 9–27` and `P.M66409 36–58` bounds the threshold by $A^{256}L(D)^{120}$. The shift by eight comes from $T(u)^{256}=T(u+8)$. `P.M78024 4` and `Statements.SerreUniformityQuestionProvedWC 8–13` pass this to the public result.
 
+### Why WC can afford a larger coefficient
+
+<!-- passage-translation:start -->
+The two alternatives have the same first clause, $h(j)\le (\log p)^{21}$.
+When this fails, the proof bounds the radical. Compare the hypotheses before
+comparing the constants. Both rows assume a nonsingular curve over a number
+field of degree $d$ and a prime $p\ge 2^{2^{160}}$.
+
+| Source and name | Additional hypotheses | Upper bound for $R_F(j/1728)$ |
+| --- | --- | --- |
+| Project 04 [`w339591`](../Edition/P/Consequences/C/CartanImageHeightBoundStatements.lean#L28-L34) · `P.M07643:22–28` | $2d+1<p$ and the matrix condition below | $(23/24+1/p)h(j)+50\log p$ |
+| Project 08 [`w212785`](../Edition/P/Consequences/T/TorsionLineStabilityAndImageThresholds.lean#L27-L30) · `P.M63409:21–24` | $720d<p$ and the image does not contain SL | $(47/48)h(j)+(\log p)^4$ |
+
+In the first row, [`w158996`](../Edition/P/Consequences/C/CartanImageHeightBoundStatements.lean#L17-L22)
+chooses coordinates $e$ and a trace-zero matrix $J$ with
+$a^2+\det J\ne 0$ for every scalar $a$ modulo $p$ (`P.M07643:11–16`).
+For each Galois element $\sigma$ there is **one sign** $s=\pm1$ such
+that whenever $\sigma(e(a))=e(b)$, we have
+$\sigma(e(aJ))=s\,e(bJ)$ for all row vectors $a,b$. Thus the action
+commutes or anticommutes with $J$ in those coordinates.
+
+Since $p>48$, we have $23/24+1/p<47/48$. Also $(\log p)^3\ge 50$.
+Both changes give a looser numerical bound. The gain is that the second
+row applies to **every failure of SL** in its prime range. Its slope still
+leaves room for the abc estimate above, since $4747/4800<1$.
+
+#### Where the extra cases enter
+
+Project 08 [states the implication `w399979`](../Edition/P/Consequences/T/TorsionLineStabilityAndImageThresholds.lean#L32-L37)
+in `P.M63409:26–31`. Its nine named premises are `w293809`, `w912795`,
+`w634010`, `w033629`, `w878901`, `w017667`, `w308041`, `w697638` and
+the first row `w339591`. A tenth premise bounds the denominator radical
+of $j$ by $2h(j)/(p+1)+80$ for a nonsingular curve, a prime $p\ge3$
+and failure of SL.
+
+The eighth premise [`w697638`](../Edition/P/Consequences/T/TorsionLineStabilityAndImageThresholds.lean#L16-L20)
+concerns a finite extension $K/F$. For $p\ge20$ prime and a nonsingular
+curve, if every Galois element fixing $K$ sends each $p$-torsion point into
+its own cyclic subgroup, then $p\le12[K:F]d$. In particular, an extension
+of degree at most 60 with this property is impossible when $720d<p$.
+
+[The application in `P.M24807:127–142`](../Edition/P/Arithmetic/F/FullImageProofAssembly.lean#L133-L148)
+first proves that eighth premise as `w661327`. The ten arguments in the
+next call match the order above.
+
+```lean
+theorem w927069 : w212785 :=
+  w593791 w580289 w526578
+    w712542 w984206 w786795 w153988 w973145
+    w661327 w933886.1 w083987
+```
+
+Here `w933886.1` gives the first row and `w083987` gives the denominator
+estimate. The next theorem, `w903491`, uses `w927069` in the final bound.
+This call shows where the estimates enter. The proof of the case analysis
+itself is upstream of this passage, in `w593791`.
+<!-- passage-translation:end -->
+
 ## WD · Project 07 · A direct rational estimate
 
 `Statements.SerreUniformityQuestion 87–96` defines the rational assertion at an arbitrary threshold. Start with the integer abc bound for positive coprime $a,b$ and $a+b=c$ in `P.M71087 10–13`. Taking parameter five gives
