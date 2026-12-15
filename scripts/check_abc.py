@@ -419,7 +419,7 @@ SCOPE = re.compile(r"(?:(?:noncomputable|@\[expose\] public) )?(namespace|sectio
 
 
 def declarations(file, text):
-    """Index the line-oriented declarations and scopes used by the weighted-count files."""
+    """Index the line-oriented declarations and scopes used in the source maps."""
     # These files have single-line comments and non-nested module doc comments.
     text = re.sub(r"--[^\n]*|/-.*?-/", lambda m: "\n" * m[0].count("\n"), text, flags=re.S)
     scopes, result = [], {}
@@ -454,15 +454,24 @@ def check_reference(index, file, line, kind, name):
 
 def declaration_pairs(source):
     """Check the file and line references before looking up fully qualified Lean names."""
-    sources = {module: declarations(module, source(module)) for module in WEIGHT_MODULES}
+    return checked_pairs(source, "weighted-count.tsv", WEIGHT_MODULES)
+
+
+def checked_pairs(source, table, complete_modules=None):
+    """Check both ends of each mapping. Only some maps cover entire source modules."""
+    sources = {module: declarations(module, source(module)) for module in complete_modules or ()}
     drafts = {}
     pairs = []
     seen, readings = set(), set()
-    with (ROOT / "data/weighted-count.tsv").open(encoding="utf-8") as stream:
+    with (ROOT / "data" / table).open(encoding="utf-8") as stream:
         for row in csv.DictReader(stream, delimiter="\t"):
             module, line = row["source_module"], row["source_line"]
-            if row["project"] != "project-11" or module not in sources:
-                raise SystemExit(f"Unknown source in weighted-count index: {module}")
+            if row["project"] != "project-11" or (complete_modules is not None and module not in sources):
+                raise SystemExit(f"Unknown source in {table}: {module}")
+            if module not in sources:
+                sources[module] = declarations(module, source(module))
+            if (module, line) in seen:
+                raise SystemExit(f"Repeated source in {table}: {module}:{line}")
             a, b = row["source_name"], row["reading_name"]
             check_reference(sources[module], module, line, row["kind"], a)
             file = row["reading_file"]
@@ -473,13 +482,14 @@ def declaration_pairs(source):
                 drafts[file] = declarations(file, path.read_text(encoding="utf-8"))
             check_reference(drafts[file], file, row["reading_line"], row["kind"], b)
             if b in readings:
-                raise SystemExit(f"Repeated reading declaration in weighted-count index: {b}")
+                raise SystemExit(f"Repeated reading declaration in {table}: {b}")
             readings.add(b)
             seen.add((module, line))
             pairs.append(f"(`{a}, `{b})")
-    expected = {(mod, i) for mod, index in sources.items() for i in index}
-    if seen != expected or len(pairs) != len(expected):
-        raise SystemExit("Missing, extra or duplicate source rows in data/weighted-count.tsv")
+    if complete_modules is not None:
+        expected = {(mod, i) for mod, index in sources.items() for i in index}
+        if seen != expected:
+            raise SystemExit(f"Missing or extra source rows in data/{table}")
     return pairs
 
 
