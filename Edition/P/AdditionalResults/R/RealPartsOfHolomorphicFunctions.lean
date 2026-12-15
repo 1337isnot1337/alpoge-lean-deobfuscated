@@ -1,7 +1,37 @@
 /- Reading edition
-Studies real functions on ℂ^g that are locally real parts of holomorphic maps,
-characterizing them by vanishing of the form D²f(v,w)+D²f(iv,iw), with smoothness,
-translation, mollification and Hermitian-form constructions.
+P.M17357 · When is a real function locally the real part of a holomorphic function?
+
+Here f is locally a real part at x if f = Re F near x with F : ℂᵍ → ℂ complex differentiable at
+all points near x. The test is the Levi form, called `level2` (source lines 13–17):
+  L(f)(x; v, w) = D_v D_w f(x) + D_(iv) D_(iw) f(x).
+For g = 1 and v = w = 1 this is the Laplacian of f.
+
+Real parts have Levi form 0 (lines 127–140). The second derivative F'' is complex bilinear, so
+F''(iv, iw) = −F''(v, w).
+
+The converse (lines 169–194). Let f be smooth on a ball around x with Levi form 0 at each of its
+points. Put ω_y(v) = Df(y)(−i v). The vanishing of the Levi form says that the derivative of ω is
+symmetric. On a ball this gives a function u with Du = ω. Then f + i u has a complex linear
+derivative, and f is its real part.
+
+The mean value property (lines 48–95). Let ρ be a mollifier of radius r > 0 as in P.M11324 and
+write M f for `mollify ρ f`. If f is locally a real part at every point of the ball of radius 2r
+around x, then (M f)(x) = f(x). Since ρ(c t) = ρ(t) for |c| = 1, the integral
+  ∫ ρ(t) f(x − c t) dt
+has the same value for all c on the unit circle. Average over c and exchange the integrals. For
+fixed t with ‖t‖ < r the function c ↦ f(x − c t) is harmonic on the closed unit disc, so its
+average is f(x). The factor ∫ ρ = 1 remains. In the proof f is first replaced by a smooth function
+with compact support that agrees with it on the ball of radius r (line 49).
+
+Rules for the Levi form. It is compatible with translation (lines 102–109), additive on smooth
+functions (lines 111–125), and commutes with M on smooth functions of compact support (lines
+148–163).
+
+A quadratic function with given Levi form (lines 196–237). Let B be a symmetric real bilinear form
+with B(iv, iw) = B(v, w). There is a Hermitian matrix H with H(z, z) = B(z, z)/(2π), and
+−(π/2) H(z, z) = −B(z, z)/4 has Levi form −B. Each of the two second derivatives contributes −B/2.
+
+P.M94574 subtracts such a quadratic function from its corrected weights and applies the converse.
 -/
 
 import P.AdditionalResults.T.ThetaDataAndBihomogeneousAddition
@@ -26,7 +56,7 @@ theorem hAnalytic2 {F : (Fin g → ℂ) → ℂ} (h : ∀ᶠ y in 𝓝 x, Differ
   obtain ⟨U, u1, huMem14, hMem118⟩ := _root_.eventually_nhds_iff.1 h
   exact Transcendence.K.analyticOnNhd_of_differentiableOn2 huMem14 (fun y hy => (u1 y hy).differentiableWithinAt) x hMem118
 
-theorem IsLocallyRealPartHolomorphic.toMatrix3 (h : IsLocallyRealPartHolomorphic f x) : ContDiffAt ℝ (⊤ : ℕ∞) f x := by
+theorem IsLocallyRealPartHolomorphic.smooth (h : IsLocallyRealPartHolomorphic f x) : ContDiffAt ℝ (⊤ : ℕ∞) f x := by
   obtain ⟨F, h⟩ := h
   exact (reCLM.contDiff.contDiffAt.comp x
     ((hAnalytic2 (h.mono fun _ k => k.1)).contDiffAt.restrict_scalars ℝ)).congr_of_eventuallyEq
@@ -52,7 +82,7 @@ theorem exists_compactSupport_extension_of_continuousOn {a b : ℝ} (ha : 0 < a)
   exact ⟨f', a.continuous, b⟩
 
 theorem IsMollifier.mollify_eq_self_of_locallyRealPart (h : IsMollifier ρ r) (hr : 0 < r) (k : ∀ y ∈ ball x (2 * r), IsLocallyRealPartHolomorphic f y) : mollify ρ f x = f x := by
-  obtain ⟨u, u1, huMem14, hMem118⟩ := extend_local_condition le_rfl hr (by linarith : r < 2 * r) fun y hy => (k y hy).toMatrix3
+  obtain ⟨u, u1, huMem14, hMem118⟩ := extend_local_condition le_rfl hr (by linarith : r < 2 * r) fun y hy => (k y hy).smooth
   have hCont := u1.continuous
   have mem : ∀ t : Fin g → ℂ, ‖t‖ < r → ∀ c : ℂ, ‖c‖ ≤ 1 → x - c • t ∈ ball x r := fun t ht c hc => by
     rw [mem_ball, dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul]
@@ -72,7 +102,7 @@ theorem IsMollifier.mollify_eq_self_of_locallyRealPart (h : IsMollifier ρ r) (h
   have hSwap := intervalIntegral_integral_swap (μ := volume) (a := 0) (b := 2 * Real.pi)
     (f := fun θ t => ρ t * u (x - circleMap 0 1 θ • t))
     (((h.int (f := fun _ => C) continuous_const).comp_snd _).mono'
-      (by have := h.toMatrix3.continuous
+      (by have := h.smooth.continuous
           exact Continuous.aestronglyMeasurable (by unfold Function.uncurry; fun_prop))
       (.of_forall fun p => by
         rw [Function.uncurry, norm_mul, Real.norm_of_nonneg (h.nn _)]
@@ -114,7 +144,7 @@ theorem leviForm_translate_congr {l : Fin g → ℂ} (h : ∀ᶠ y in 𝓝 x, f 
     rw [← hy, fderiv_comp_add_right]
   rw [level2, level2, this, this]
 
-theorem secondDerivative_add (h : ContDiffAt ℝ (⊤ : ℕ∞) f x) (h' : ContDiffAt ℝ (⊤ : ℕ∞) f' x) (v w) :
+theorem leviForm_add (h : ContDiffAt ℝ (⊤ : ℕ∞) f x) (h' : ContDiffAt ℝ (⊤ : ℕ∞) f' x) (v w) :
     level2 (fun y => f y + f' y) x v w = level2 f x v w + level2 f' x v w := by
   have d : ∀ {f : (Fin g → ℂ) → ℝ}, ContDiffAt ℝ (⊤ : ℕ∞) f x → (∀ᶠ y in 𝓝 x, DifferentiableAt ℝ f y) ∧
       ∀ w, DifferentiableAt ℝ (fun y => fderiv ℝ f y w) x := fun h =>
@@ -156,8 +186,8 @@ theorem IsMollifier.leviForm_mollify_comm (h : IsMollifier ρ r) (hf : ContDiff 
   have d : ∀ {f : (Fin g → ℂ) → ℝ}, ContDiff ℝ 1 f → HasCompactSupport f → ∀ x w,
       fderiv ℝ (mollify ρ f) x w = mollify ρ (fun y => fderiv ℝ f y w) x := fun hf hc x w =>
     (congrArg (· w) (hc.hasFDerivAt_convolution_right (ContinuousLinearMap.mul ℝ ℝ)
-      h.toMatrix3.continuous.locallyIntegrable hf x).fderiv).trans
-      (convolution_precompR_apply _ h.toMatrix3.continuous.locallyIntegrable (hc.fderiv ℝ)
+      h.smooth.continuous.locallyIntegrable hf x).fderiv).trans
+      (convolution_precompR_apply _ h.smooth.continuous.locallyIntegrable (hc.fderiv ℝ)
         (hf.continuous_fderiv one_ne_zero) x w)
   have c : ∀ w, ContDiff ℝ 1 fun y => fderiv ℝ f y w := fun w =>
     (hf.fderiv_right (m := 1) (by norm_cast)).clm_apply contDiff_const

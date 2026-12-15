@@ -1,6 +1,41 @@
 /- Reading edition
-Constructs a periodic correction and a Hermitian quadratic form that express compatible
-local weights as the quadratic term plus local real parts of holomorphic functions.
+P.M94574 · Why can the weights be written as one quadratic form plus real parts?
+
+Let a local theta system on a full lattice Λ in ℂᵍ be given, with compatible weights φ as in
+P.M09232. The theorem `IsLocalThetaSystem.flat` (source lines 163–196) changes the weights so that
+for one Hermitian matrix H, every pair (W, q) and every x in W
+  φ(z) = (π/2) H(z, z) + Re f(z)  near x, with f holomorphic.
+The changed weights are still compatible with the system.
+
+1. Differences of weights (lines 39–77). Let l be in Λ, with z₀ in W and z₀ + l in W'. Then
+   q'(z + l) = c(z) q(z), where c is holomorphic without zeros, and φ'(z + l) − φ(z) = log |c(z)|.
+   Near z₀ this is the real part of log(c(z)/c(z₀)) + log |c(z₀)|.
+
+2. Balls of one size (lines 166–185). Some δ > 0 has the property that every ball of radius δ lies
+   in one of the sets W. This is a Lebesgue number on a compact ball, moved by Λ. Put r = δ/20.
+   For each x the weight on the ball of radius 10 r around x is extended to a continuous function
+   Ψₓ on ℂᵍ.
+
+3. The correction u (lines 90–111). Let M be averaging with a mollifier of radius r, and let
+   G(x) = (M Ψₓ)(x) − Ψₓ(x). By step 1 and the mean value property of P.M17357, the same number
+   comes from any other Ψ_y with x in the ball of radius 8 r around y. The loss of 2 r is the
+   radius needed there. So G is continuous and invariant under Λ, and P.M11324 gives a continuous
+   Λ-invariant u and a constant m with M u = u + m − G. For Pₓ = Ψₓ + u this means
+     M Pₓ = Pₓ + m  on the ball of radius 8 r around x.
+
+4. Smoothness (lines 112–114). M Pₓ is smooth, so Pₓ is smooth on that ball.
+
+5. A constant Levi form (lines 115–146). By step 1 the Levi form of Pₓ at a point does not depend
+   on x, and it is invariant under Λ. Averaging commutes with the Levi form, and the constant m has
+   Levi form 0. So for fixed v and w the Levi form is an invariant continuous function that M
+   leaves unchanged. By P.M11324 it is constant. Call the constant form B.
+
+6. The matrix H (lines 147–158). P.M17357 gives a Hermitian H such that −(π/2) H(z, z) has Levi
+   form −B. Then Pₓ(z) − (π/2) H(z, z) has Levi form 0, so it is locally a real part.
+
+Finally u is added to every weight φ. The compatibility remains because u is invariant (lines
+186–189), and step 1 carries the formula from the chosen balls to every pair (lines 190–196).
+P.M80173 uses the functions f to build a global theta function.
 -/
 
 import P.AdditionalResults.R.RealPartsOfHolomorphicFunctions
@@ -121,7 +156,7 @@ theorem normalize_with_positions {r D : ℝ} (hr : 0 < r) (hD : ∀ x, ∃ l ∈
       level2 (P (y + l)) (y + l) v w = level2 (P x) y v w := fun v w x l hl y hy => by
     have a := rel x (y + l) l hl y (ball_subset_ball (by linarith) hy) (mem_ball_self (by positivity))
     rw [leviForm_translate_congr (f' := fun z => P x z + (Ψ (y + l) (z + l) - Ψ x z)) (.of_forall fun z => by
-      simp only [P, huMem14 l hl]; ring), secondDerivative_add (p2 x y hy) a.toMatrix3, a.level2, add_zero]
+      simp only [P, huMem14 l hl]; ring), leviForm_add (p2 x y hy) a.smooth, a.level2, add_zero]
   have routing_lower_bound : ∀ v w x, level2 (P x) x v w = level2 (P 0) 0 v w := fun v w => by
     choose Q hHomogeneous15 hUnitNe2 hSymm17 using fun x => extend_local_condition le_rfl (by positivity : 0 < 4 * r) (by linarith) (p2 x)
     have hLocalEq : ∀ x, ∀ y ∈ ball x (4 * r), level2 (P y) y v w = level2 (Q x) y v w := fun x y hy => by
@@ -143,7 +178,7 @@ theorem normalize_with_positions {r D : ℝ} (hr : 0 < r) (hD : ∀ x, ∃ l ∈
         rw [dist_eq_norm (z - t) z, sub_sub_cancel_left, norm_neg] at this
         rw [mem_ball] at hz ⊢
         linarith) v w
-    rw [add_zero, h.leviForm_mollify_comm (hHomogeneous15 x) (hUnitNe2 x), secondDerivative_add (p2 x x (mem_ball_self (by positivity))) a.toMatrix3,
+    rw [add_zero, h.leviForm_mollify_comm (hHomogeneous15 x) (hUnitNe2 x), leviForm_add (p2 x x (mem_ball_self (by positivity))) a.smooth,
       a.level2, add_zero] at b
     rw [← b]
     refine h.congr fun t ht => hLocalEq x _ ?_
@@ -159,7 +194,7 @@ theorem normalize_with_positions {r D : ℝ} (hr : 0 < r) (hD : ∀ x, ∃ l ∈
     (fun y hy => (p2 x y hy).add h2.contDiffAt) fun y hy v w => ?_⟩
   have a := l1 v w x 0 Λ.zero_mem y hy
   rw [add_zero, routing_lower_bound] at a
-  rw [secondDerivative_add (p2 x y hy) h2.contDiffAt, ← a, h3, level2, secondDeriv_eq_fderiv_fderiv p0, secondDeriv_eq_fderiv_fderiv p0]
+  rw [leviForm_add (p2 x y hy) h2.contDiffAt, ← a, h3, level2, secondDeriv_eq_fderiv_fderiv p0, secondDeriv_eq_fderiv_fderiv p0]
   simp [B, J]
 
 end HermitianWeightNormalization

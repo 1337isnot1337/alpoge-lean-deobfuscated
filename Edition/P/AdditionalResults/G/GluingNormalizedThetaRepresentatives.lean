@@ -1,6 +1,41 @@
 /- Reading edition
-Uses local uniqueness up to unit scalars and gluing on convex neighborhoods to construct a
-global theta function representing the prescribed local holomorphic data.
+P.M80173 · How do local holomorphic functions become one global theta function?
+
+For a local theta system on a full lattice Λ in ℂᵍ, the last theorem (source lines 163–215) gives a
+Hermitian matrix H and an entire ϑ with
+  ϑ(z + l) = χ exp(π (H(z, l) + H(l, l)/2)) ϑ(z),  |χ| = 1,  for each l in Λ,
+and for every pair (W, q) and every z in W, ϑ(z) is a nonzero multiple of q(z).
+
+Local solutions (lines 88–90). Take φ and H from P.M94574. Call f a solution at x if near x
+  f = c q  with c holomorphic without zeros, and  |f| e^φ = e^((π/2) H(z, z)) |q|
+for some pair (W, q). Since φ = (π/2) H(z, z) + Re h near x, the function e^(−h) q is a solution
+(lines 169–176).
+
+Solutions are rigid (lines 108–146). On an overlap write f = c q, f′ = c′ q′ and q′ = d q.
+The scalar c′d/c is holomorphic near x because c is nonzero there. It takes f to f′ even at
+zeros of f. The two functions have equal norms, so this scalar has absolute value 1 wherever
+f is nonzero, and by continuity throughout a neighbourhood of x. The maximum principle makes
+it constant there. Agreement near one point then propagates across a connected set.
+
+Gluing (lines 14–80). On a proper real normed space, suppose local solutions exist at every
+point. The local condition must depend only on the function near that point (`congr`). One
+solution can be adjusted to agree with another near the point while remaining a solution
+wherever it was one (`hLocalGlue`). Solutions on a connected set that agree near one point
+agree on the set (`ident`).
+· The extension step (lines 20–38) starts with a solution f on a convex set V. Each y in the new
+  set G has a convex neighbourhood U_y with a solution f_y, changed so that it agrees with f on
+  U_y ∩ V. The new function is y ↦ f_y(y). For y' near y the sets U_y, U_y' and V have a common
+  point, so f_y and f_y' agree on the convex set U_y ∩ U_y'.
+· The step is used first for balls around 0 whose radii grow by a fixed ε. This reaches every
+  bounded radius (lines 41–73). It is then used once more with V the unit ball and U_y the ball of
+  radius ‖y‖ + 1 around 0. This gives a solution on the whole space (lines 74–80).
+
+The transformation law (lines 182–207). For l in Λ the function
+  z ↦ exp(−π (H(z, l) + H(l, l)/2)) ϑ(z + l)
+is again a solution at every point. This uses the compatibility of φ and the expansion of
+H(z + l, z + l) in lines 149–158. By rigidity on ℂᵍ it equals χ ϑ(z) with a constant |χ| = 1.
+
+P.M13208 applies the theorem to pairs of functions with a periodic quotient.
 -/
 
 import P.AdditionalResults.H.HermitianNormalizationOfLocalWeights
@@ -22,7 +57,7 @@ variable {E F : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {L : (E → F) 
   (ident : ∀ (U : Set E) f f' x, IsPreconnected U → (∀ y ∈ U, L f y ∧ L f' y) → x ∈ U → f =ᶠ[𝓝 x] f' → ∀ y ∈ U, f =ᶠ[𝓝 y] f')
 include congr hLocalGlue ident
 
-theorem exists_power_series_correction {V G : Set E} {U : E → Set E} (hV : Convex ℝ V) (hU : ∀ y, Convex ℝ (U y))
+theorem extend_solution_from_convex {V G : Set E} {U : E → Set E} (hV : Convex ℝ V) (hU : ∀ y, Convex ℝ (U y))
     {f : E → F} (hf : ∀ x ∈ V, L f x) (h₁ : ∀ y ∈ G, y ∈ U y ∧ ∃ f, ∀ x ∈ U y, L f x)
     (h₂ : ∀ y ∈ G, ∀ᶠ y' in 𝓝 y, y' ∈ G ∧ y' ∈ U y ∧ (U y ∩ U y' ∩ V).Nonempty) :
     ∃ f, ∀ x ∈ G, L f x := by
@@ -62,7 +97,7 @@ theorem exists_glue_of_local [ProperSpace E] (ex : ∀ x, ∃ f, ∀ᶠ y in �
       | succ n ih =>
         push_cast at hn ⊢
         obtain ⟨f, hf⟩ := ih (by linarith)
-        refine exists_power_series_correction congr hLocalGlue ident (convex_ball _ _) (fun y => convex_ball y (ε + ε)) hf
+        refine extend_solution_from_convex congr hLocalGlue ident (convex_ball _ _) (fun y => convex_ball y (ε + ε)) hf
           (fun y hy => ⟨mem_ball_self (by positivity), a y ((mem_ball_zero_iff.1 hy).le.trans hn)⟩)
           fun y hy => ?_
         obtain ⟨w, c, d⟩ := exists_dist_lt_lt (x := y) (z := 0) ε0
@@ -77,7 +112,7 @@ theorem exists_glue_of_local [ProperSpace E] (ex : ∀ x, ∃ f, ∀ᶠ y in �
     obtain ⟨f, hf⟩ := b ⌊ρ / ε⌋₊ (by linarith)
     exact ⟨f, fun x hx => hf x (ball_subset_ball d.le hx)⟩
   obtain ⟨f, hf⟩ := k 1 zero_le_one
-  obtain ⟨f', h'⟩ := exists_power_series_correction congr hLocalGlue ident (G := Set.univ) (convex_ball _ _)
+  obtain ⟨f', h'⟩ := extend_solution_from_convex congr hLocalGlue ident (G := Set.univ) (convex_ball _ _)
     (fun y => convex_ball 0 (‖y‖ + 1)) hf (fun y _ => ⟨by simp, k _ (by positivity)⟩) fun y _ => by
       filter_upwards [isOpen_ball.mem_nhds (show y ∈ ball 0 (‖y‖ + 1) by simp)] with y' e
       exact ⟨trivial, e, 0, ⟨mem_ball_self (by positivity), mem_ball_self (by positivity)⟩,
@@ -110,7 +145,7 @@ theorem Loc.smul (a : Loc R H φ f x) {u : ℂ} (hu : ‖u‖ = 1) : Loc R H φ 
     by rw [Pi.smul_apply, d.2.2.2.1, smul_smul], by
       rw [Pi.smul_apply, norm_smul, hu, one_mul, d.2.2.2.2]⟩⟩
 
-theorem Loc.composeLeft (h : IsLocalThetaSystem Λ R) (m : IsCompatibleThetaWeight Λ R φ) (a : Loc R H φ f x) (a' : Loc R H φ f' x) :
+theorem Loc.exists_unit_smul_eq (h : IsLocalThetaSystem Λ R) (m : IsCompatibleThetaWeight Λ R φ) (a : Loc R H φ f x) (a' : Loc R H φ f' x) :
     ∃ u : ℂ, ‖u‖ = 1 ∧ u • f =ᶠ[𝓝 x] f' := by
   have e := a.ev
   obtain ⟨W, q, c, a, b⟩ := a
@@ -143,7 +178,7 @@ theorem eventually_eq_on_preconnected (h : IsLocalThetaSystem Λ R) (m : IsCompa
     ∀ y ∈ U, f =ᶠ[𝓝 y] f' := by
   refine hU.subset_of_closure_inter_subset (u := {y | f =ᶠ[𝓝 y] f'})
     (isOpen_iff_mem_nhds.2 fun y b => b.eventually_nhds) ⟨x, hx, e⟩ fun y ⟨b, c⟩ => ?_
-  obtain ⟨u, -, d⟩ := (a y c).1.composeLeft h m (a y c).2
+  obtain ⟨u, -, d⟩ := (a y c).1.exists_unit_smul_eq h m (a y c).2
   obtain ⟨z, p₁, p₂, p₃⟩ := ((mem_closure_iff_frequently.1 b).and_eventually
     (d.eventually_nhds.and (a y c).1.ev)).exists
   obtain ⟨w, r₁, r₂, r₃⟩ := ((p₃.frequently_ne_zero2 h).and_eventually (Filter.Eventually.and p₁ p₂)).exists
@@ -170,7 +205,7 @@ theorem IsLocalThetaSystem.doubleLowerThreshold (h : IsLocalThetaSystem Λ R) (k
   obtain ⟨φ, H, m, hH, fl⟩ := h.flat k
   obtain ⟨ϑ, hTheta⟩ := exists_glue_of_local (L := Loc R H φ)
     (fun f f' x ⟨W, q, c, a, b⟩ e => ⟨W, q, c, a, (b.and e).mono fun z d => d.2 ▸ d.1⟩)
-    (fun f f' x a a' => (a'.composeLeft h m a).elim fun u b => ⟨_, fun y d => d.smul b.1, b.2⟩)
+    (fun f f' x a a' => (a'.exists_unit_smul_eq h m a).elim fun u b => ⟨_, fun y d => d.smul b.1, b.2⟩)
     (eventually_eq_on_preconnected h m) fun x => by
       obtain ⟨W, q, a, b⟩ := h.ex x
       obtain ⟨f, hf⟩ := fl W q b x a
@@ -204,7 +239,7 @@ theorem IsLocalThetaSystem.doubleLowerThreshold (h : IsLocalThetaSystem Λ R) (k
       rw [mul_right_cancel₀ e this, mul_assoc, p₅, show Real.pi / 2 * (2 * (hermitianForm H z l + hermitianForm H l l / 2).re) =
         Real.pi * (hermitianForm H z l + hermitianForm H l l / 2).re by ring]
       field_simp
-    obtain ⟨u, b, c⟩ := (hTheta 0).composeLeft h m (a 0)
+    obtain ⟨u, b, c⟩ := (hTheta 0).exists_unit_smul_eq h m (a 0)
     refine ⟨u, b, fun z => ?_⟩
     have := (eventually_eq_on_preconnected h m Set.univ _ _ 0 isPreconnected_univ (fun y _ => ⟨(hTheta y).smul b, a y⟩) trivial c
       z trivial).self_of_nhds
