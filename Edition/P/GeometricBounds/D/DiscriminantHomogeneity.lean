@@ -29,8 +29,8 @@ private theorem lt_at_pivot_index {α μ : Fin 3 →₀ ℕ} {j : Fin 3}
 
 private theorem division_part_homogeneous {n : ℕ} {α : Fin 3 →₀ ℕ} (hα : ∑ i, α i + 1 = n)
     (F : MvPolynomial (Fin 3) R) (j : Fin 3) :
-    (deriv_entry n α F j).IsHomogeneous (n - (α j + 1)) := by
-  unfold deriv_entry
+    (divisionPart n α F j).IsHomogeneous (n - (α j + 1)) := by
+  unfold divisionPart
   refine IsHomogeneous.sum _ _ _ fun μ hμ => ?_
   split_ifs with h
   · rw [Finset.mem_finsuppAntidiag] at hμ
@@ -114,8 +114,8 @@ private theorem CoeffsHomogeneous.pderiv_closed (hp : CoeffsHomogeneous k p) (i 
   exact nsmul_mem ((mem_homogeneousSubmodule _ _).2 (hp s)) _
 
 private theorem CoeffsHomogeneous.coeff_homogeneous_of_transformed_poly (hp : CoeffsHomogeneous k p) (n : ℕ)
-    (α : Fin 3 →₀ ℕ) (j : Fin 3) : CoeffsHomogeneous k (deriv_entry n α p j) := by
-  unfold PlaneCurveDiscriminant.deriv_entry
+    (α : Fin 3 →₀ ℕ) (j : Fin 3) : CoeffsHomogeneous k (divisionPart n α p j) := by
+  unfold PlaneCurveDiscriminant.divisionPart
   refine coeff_homogeneous_sum _ _ fun μ _ => ?_
   split_ifs
   · exact coeff_homogeneous_monomial (hp μ)

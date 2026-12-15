@@ -87,7 +87,7 @@ theorem uniform_statement_of_inputs (w : LogHeightOfCanonicalAndModels) (canonic
     exact ⟨E, _, _, _, χ, μ, ν, h₁, h₂, h₃, h₄, h₅,
       h₆.trans (mul_le_mul_of_nonneg_left (upper_bound2 S (le _) le_rfl) (Nat.cast_nonneg _))⟩
   · exact hLocalNames g n two (s.irreducible two) (points_height_bound_of_plane p (fun _ _ => ⟨by positivity, by positivity⟩)
-      EffectiveMordell2.importedPlaneHeightTheorem)
+      EffectiveMordell2.plane_curve_coordinate_height_bound)
 
 def DivisorForms2 : Prop := ∀ s n : ℕ,
   (2 ≤ n → n ≤ s → DivisorFormsAt2 0 n s (1 / (s + 1)) (MilnorWood2.nestedBound2 24 s + 4 * s)) ∧

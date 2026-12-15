@@ -153,7 +153,7 @@ private lemma HasWeightedPolynomialUpperBound.regular_of_holomorphic {W : Branch
 private lemma regular_mv_polynomial_eval2 (additionLawsExistIff : BoxEstimates) {W : BranchedDomain X n} (hW : W.IsFiniteCover) {m : ℕ}
     (t : Fin m → X → ℂ) (ht : ∀ i, W.IsRegularFunction (t i)) (Q : MvPolynomial (Fin m) ℂ) :
     W.IsRegularFunction fun x => MvPolynomial.eval (fun i => t i x) Q := by
-  have L := additionLawsExistIff.regular_of_holomorphic n X W hW
+  have L := additionLawsExistIff.hData27 n X W hW
   induction Q using MvPolynomial.induction_on with
   | C c => exact L.2.2.1 _ _ (L.1 (MvPolynomial.C c)) fun x _ => by simp
   | add p q hp hq => exact L.2.2.1 _ _ (L.2.1 _ _ hp hq).1 fun x _ => by simp
@@ -164,7 +164,7 @@ theorem regular_comp_of_regular_coords (additionLawsExistIff : BoxEstimates) {Y 
     (hmaps : MapsTo ι V.Ω U.Ω) (hCoordRegular : ∀ i, V.IsRegularFunction fun y => U.p (ι y) i) {f : X → ℂ}
     (hf : U.IsRegularFunction f) : V.IsRegularFunction (f ∘ ι) := by
   have hFiberTsum := additionLawsExistIff.hAddition3 n X U hU
-  have hRegOfBound := additionLawsExistIff.regular_of_holomorphic k Y V hV
+  have hRegOfBound := additionLawsExistIff.hData27 k Y V hV
   have hHoloComp : V.IsRegularAlong (f ∘ ι) := by
     intro O τ hτ ξ hξ
     have hONhds : O ∈ 𝓝 ξ := hτ.1.mem_nhds hξ
