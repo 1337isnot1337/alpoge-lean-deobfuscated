@@ -16,6 +16,10 @@ THEOREMS = [
     "boundedDiscriminant_subset_iUnion",
     "nearlyLinear_of_multiplicity",
     "multiplicity_and_nearlyLinear_of_unramifiedOutside",
+    "discr_natAbs_le_pow_of_primes_dvd",
+    "cutoff_cast_add_one",
+    "cutoff_rpow_pow_eq",
+    "unramifiedOutside_of_cutoff",
 ]
 
 AUDIT = (
@@ -33,7 +37,7 @@ AUDIT = (
 
 MODULES = [
     "P.M51584", "P.M78240", "P.M41859", "P.M26212", "P.M23269", "P.M47634",
-    "P.M50657", "P.M58567", "Statements.ClassGroupsAndFields",
+    "P.M50657", "P.M58567", "P.M09632", "Statements.ClassGroupsAndFields",
 ]
 
 STATEMENT = "ClassGroupsAndFields."

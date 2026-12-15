@@ -40,3 +40,7 @@ project-11	P.M50657	19	w403962.w179356.w915357.w232261	theorem	ClassGroupsAndFie
 project-11	P.M58567	12	w403962.w179356.w915357.w472830.w620179	def	ClassGroupsAndFieldsReading.fieldsWithDiscriminant	ClassGroupsAndFields/NearlyLinear.lean	19
 project-11	P.M58567	14	w403962.w179356.w915357.w472830.w364068	theorem	ClassGroupsAndFieldsReading.boundedDiscriminant_subset_iUnion	ClassGroupsAndFields/NearlyLinear.lean	22
 project-11	P.M58567	27	w403962.w179356.w915357.w643942	theorem	ClassGroupsAndFieldsReading.nearlyLinear_of_multiplicity	ClassGroupsAndFields/NearlyLinear.lean	33
+project-11	P.M09632	11	w403962.w179356.w915357.v761457.w662437	theorem	ClassGroupsAndFieldsReading.discr_natAbs_le_pow_of_primes_dvd	ClassGroupsAndFields/RemoveCutoff.lean	19
+project-11	P.M09632	22	w403962.w179356.w915357.v761457.w096217	theorem	ClassGroupsAndFieldsReading.cutoff_cast_add_one	ClassGroupsAndFields/RemoveCutoff.lean	31
+project-11	P.M09632	29	w403962.w179356.w915357.v761457.w360431	theorem	ClassGroupsAndFieldsReading.cutoff_rpow_pow_eq	ClassGroupsAndFields/RemoveCutoff.lean	39
+project-11	P.M09632	43	w403962.w179356.w915357.w652100	theorem	ClassGroupsAndFieldsReading.unramifiedOutside_of_cutoff	ClassGroupsAndFields/RemoveCutoff.lean	49
