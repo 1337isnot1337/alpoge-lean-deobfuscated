@@ -5,6 +5,8 @@ import gzip
 from pathlib import Path
 import re
 
+import edition
+
 
 def check(condition, message):
     if not condition:
@@ -120,6 +122,12 @@ def main():
     upstream = check_imports(sources)
     readme = Path("README.md").read_text()
     check_count(readme, "upstream modules", upstream, "README.md")
+    library = edition.Library()
+    library.verify()
+    recovered = len(library.by_source)
+    check(f"{recovered:,} of {len(sources):,} original paths" in readme, "Update path coverage in README.md")
+    check_count(readme, "reading modules", len(library.by_name), "README.md")
+    check_count(readme, "proposed names", len(library.inverse), "README.md")
     entries = check_entries(sources)
     progress = Path("PROGRESS.md").read_text()
     modules = re.findall(r"^\| ([PQR]\.M\d+) \| (.+) \|$", progress, re.M)

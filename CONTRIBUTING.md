@@ -43,7 +43,9 @@ To reproduce the 360 block comparisons, run `python3 scripts/align.py ARITHMETIC
 
 ## Report what you checked
 
-Run `python3 scripts/check.py` from the repository root with Python 3.11 or later. The same check runs on pushes and pull requests. It checks the entry files against the source inventory, traces the rational abc imports, checks source ranges and compares the draft counts with the progress tables. This check does not run Lean.
+Run `python3 scripts/check.py` from the repository root with Python 3.11 or later. The same check runs on pushes and pull requests. It verifies recovery of every draft in the proof library, checks the entry files against the source inventory, traces the rational abc imports, checks source ranges and compares the draft counts with the progress tables. This check does not run Lean.
+
+For changes to the recovery script, run `python3 -m unittest discover -s scripts`.
 
 For Lean changes, use the pinned toolchain and Mathlib revision. Fetching cached dependencies can save a long source build.
 
