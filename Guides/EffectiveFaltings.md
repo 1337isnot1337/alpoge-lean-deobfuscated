@@ -131,4 +131,42 @@ of a separate [pair of computability results](../Edition/P/Arithmetic/J/JumpIter
 
 The law construction in `P.M49421 68–123` uses factors from both input charts and combines the formulas into a family indexed by triples of chart indices. `P.M37256 131–162` appends the equations for the ambient variety to the equations cutting out $X$ on it, then transfers completeness and correctness of the difference laws. This proves the second conjunct independently of the height estimate.
 
+### Gluing the difference laws chart by chart
+
+The source constructs the laws without listing their coefficients. A [general construction](../Edition/P/Consequences/C/ChartwiseSubtractionLaw.lean#L18-L113) produces them for any projective model whose chart conditions are open. `P.M47112 14` takes its output, and lines 39–43 install it as the subtraction law of the realized group ([reading](../Edition/P/Consequences/P/ProjectiveModelGroupAssembly.lean#L19-L48)). `P.M37256 142` then passes the law on.
+
+Fix two chart indices $b,b'$ in use (`P.M49421 13–17`). Let $A$ be the quotient of $k[X_0,\dots,X_r,Y_0,\dots,Y_r]$ by $X_b-1$, $Y_{b'}-1$ and the chart equations in each block (`P.M55056 13–16`). Over $A$ there is a [universal pair](../Edition/P/Consequences/U/UniversalPairsOfChartPoints.lean#L18-L60). It consists of a point $P_0$ with chart-$b$ coordinates $X$ and a point $Q_0$ with chart-$b'$ coordinates $Y$ (lines 22–42). Let $P,Q$ be points over a field $L$ with representatives $x,y$ such that $x_by_{b'}\ne0$. Evaluation at $(x/x_b,\,y/y_{b'})$ is then an algebra map $\varphi:A\to L$ (lines 44–55). It sends $P_0-Q_0$ to $P-Q$ (`P.M49421 79–82`).
+
+Passing through $A$ makes the argument uniform. Every normalized pair over every field factors through $A$, so one finite computation over $A$ gives formulas that hold over all fields at once. However, $A$ is only a ring. Over $A$ the difference $P_0-Q_0$ need not lie on any single chart. The cover axiom says only that each point over a *field* lies on some chart. The next three steps deal with this.
+
+1. **A partition of unity.** For each chart $j$, the openness axiom supplies an ideal $J_j\subseteq A$ with the following property (`P.M49421 26`). After any base change, the image of $P_0-Q_0$ lies on chart $j$ exactly when $J_j$ generates the unit ideal. Together these ideals generate $A$. If they did not, they would lie in a maximal ideal $\mathfrak m$. Over the field $A/\mathfrak m$ the image of $P_0-Q_0$ lies on some chart $j$, yet $J_j$ maps to zero (lines 27–38). Hence
+   $$
+   \sum_j g_j=1,\qquad g_j\in J_j
+   $$
+   (lines 39–41).
+2. **Local formulas.** After $g_j$ is inverted, the difference lies on chart $j$. Clearing denominators in its coordinates gives $N_j$ and $z_{j0},\dots,z_{jr}\in A$ (lines 42–61). Whenever $\varphi(g_j)\ne0$, the chart-$j$ coordinates of $\varphi(P_0-Q_0)$ are $\varphi(z_{jl})/\varphi(g_j)^{N_j}$.
+3. **Back to two blocks of variables.** Choose polynomial lifts of each $g_j$ and each $z_{jl}$. Their product $p_{jl}$ lifts $g_jz_{jl}$. Let $p$ be any polynomial. For every sufficiently large $D$, the [clearing lemma](../Edition/P/Consequences/C/ClearingTwoChartDenominators.lean#L17-L21) at `P.M69356 12–16` gives $H$ with
+   $$
+   H(x,y)=(x_by_{b'})^D\,p\!\left(\frac{x}{x_b},\frac{y}{y_{b'}}\right)
+   \qquad\text{whenever } x_by_{b'}\ne0.
+   $$
+   Apply this to each $p_{jl}$. One $D$ serves every pair $(j,l)$, and the law is $\operatorname{law}_{jl}=X_bY_{b'}H_{jl}$ (`P.M49421 63–68`). On representatives (lines 69–85),
+   $$
+   \operatorname{law}_{jl}(x,y)=x_by_{b'}(x_by_{b'})^D\,\varphi(g_j)\,\varphi(z_{jl}).
+   $$
+
+The extra factor $X_bY_{b'}$ replaces a chart hypothesis. A nonzero output forces $x_b\ne0$ and $y_{b'}\ne0$ (lines 96–97), so $\varphi$ exists without any assumption about which charts contain $P$ and $Q$. Then $\varphi(g_j)\ne0$. The output equals the chart-$j$ coordinate vector of $P-Q$ times the nonzero scalar $x_by_{b'}(x_by_{b'})^D\varphi(g_j)^{N_j+1}$ (lines 98–108). By `P.M55056 66–72`, a nonzero multiple of chart coordinates represents the same point. This gives correctness.
+
+For completeness, suppose that $P$ lies on chart $b$ and $Q$ on chart $b'$. Applying $\varphi$ to the partition of unity gives $\sum_j\varphi(g_j)=1$, so some $\varphi(g_j)$ is nonzero. The $j$-th chart coordinate of $P-Q$ equals $1$. Hence $\varphi(z_{jj})=\varphi(g_j)^{N_j}\ne0$, and the entry $\operatorname{law}_{jj}$ is nonzero (lines 87–95).
+
+If chart $b$ or $b'$ is not one of the charts in use, the family is zero (lines 18–21). [Finally](../Edition/P/Consequences/C/ChartwiseSubtractionLaw.lean#L117-L128), `P.M49421 112–123` concatenates the families over all pairs $(b,b')$. The result consists of $(r+1)^3$ laws indexed by triples $(b,b',j)$, each with $r+1$ output coordinates:
+
+$$
+\operatorname{law}_{(b,b',j),\,l}=X_bY_{b'}H^{(b,b')}_{jl},\qquad 0\le b,b',j,l\le r.
+$$
+
+To prove completeness, take $b$ and $b'$ to be the charts representing $P$ and $Q$. For any triple with at least one nonzero output coordinate, the entire output vector represents $P-Q$.
+
+No step tracks a degree or a coefficient height. The elements $g_j$ come from a maximal-ideal argument, and the exponents $N_j$ come from a localization. This is one reason why the existence clause supplies no numerical cap.
+
 For the stronger demand that the exceptional subgroup and its translate themselves admit bounded-degree equations, see [Effective Faltings cosets](EffectiveFaltingsCosets.md).
