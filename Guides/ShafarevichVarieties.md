@@ -30,19 +30,64 @@ Two estimates are spelled out in `P.M99403 141` and `P.M99403 180–188`. Write 
 1. For matrices $g_v$ equal to the identity almost everywhere, find a global $\gamma$ and positive integer $b\le U_{c_g}(\Delta)$ so that $g_v^{-1}\gamma$ and $b\gamma^{-1}g_v$ have integral entries at every $v$. Apply this once in size $n$ and once in size one to the scalars, obtaining a second integer $b'$.
 2. The resulting form has a smooth integral model in these coordinates wherever $M=bb'P_S$ is a unit. The second estimate supplies a further linear change. The transformed form has algebraic integer coefficients, bounded at every complex embedding by $U_{c_m}(M\Delta)$ (`P.M05916 32–33`, `P.M82975 15` and `P.M82975 26–27`).
 
-In `P.M54145 64–89` the proof composes the two matrix changes. The logarithmic estimate in `P.M54145 8–24` absorbs $b,b'$ into the exponent. With $c_g,c_m$ evaluated at $\sigma$, the chosen exponent is $2c_m+2c_g+4$ (`P.M54145 28–30`).
+The scalar approximation gives $\alpha$ and the matrix approximation gives $\gamma$.
+[`P.M54145 64–89`](../Edition/P/Hypersurfaces/H/HeightBoundsFromGoodReduction.lean#L70-L95)
+applies the second estimate to $\alpha F(\gamma X)$ at $M=bb'P_S$.
+At every valuation ring where $M$ is a unit, all three factors are units,
+so the proof transfers good reduction to these coordinates. If the additional
+change is $h$, the final pair is $\alpha,\gamma h$.
+
+### How the height exponent absorbs the two integers
+
+Put $X=P_S\Delta$ and evaluate $c_g,c_m$ at $\sigma=n+d$. Since $P_S\ge1$
+and $\Delta\ge1$, monotonicity gives $b,b'\le U_{c_g}(X)$.
+The product rule $U_k(X)U_{k'}(X)\le U_{k+k'+1}(X)$ is used twice in
+[`P.M54145 8–24`](../Edition/P/Hypersurfaces/H/HeightBoundsFromGoodReduction.lean#L14-L30).
+First $bb'\le U_{2c_g+1}(X)$. Then $X\le U_0(X)$ gives
+
+$$
+M\Delta=bb'X\le U_{2c_g+2}(X).
+$$
+
+Since $r\ge1$ and $b,b'$ are positive integers, the composition estimate
+for $U_{c_m}$ applies at $M\Delta\ge1$. It gives
+$U_{c_m}(M\Delta)\le H$ for $H=U_{2c_m+2c_g+3}(X)$.
+The logarithmic estimate contributes one more to the exponent, so
+
+$$
+r\log H\le (2r)^{2c_m+2c_g+4}(1+\log P_S+\log\Delta).
+$$
+
+Thus [`P.M54145 28–30`](../Edition/P/Hypersurfaces/H/HeightBoundsFromGoodReduction.lean#L34-L36)
+takes $G_{\rm ht}(\sigma)=2c_m+2c_g+4$. Integrality and the bound at every complex
+embedding give height at most $B=(2r)^{G_{\rm ht}(\sigma)}C(S)$ for each coefficient.
 
 ### Counting the resulting forms
 
-For $B\ge1$ a finite set of at most $\exp(16r^2 B)$ elements of $K$ contains every element with $h\le B$ (`P.M99403 190–191` and `P.M53166 7–15`). A polynomial of total degree at most $d$ is determined by the coefficients indexed by $\{0,\ldots,d\}^n$. This overcounts harmlessly. For example, for a ternary cubic the proof uses $4^3=64$ slots even though only ten degree-three monomials occur.
+[`P.M72386 28–42`](../Edition/P/Hypersurfaces/B/BoxCountingForForms.lean#L33-L47)
+checks $B\ge1$ and chooses a finite set $T_0\subseteq K$ before choosing $F$.
+It contains every element of height at most $B$ and has at most $\exp(16r^2 B)$
+elements (`P.M99403 190–191` and `P.M53166 7–15`).
 
-The resulting bound is $\exp(16r^2(d+1)^n B)$. Since $16r^2(d+1)^n\le(2r)^{\sigma^2+4}$, the code takes
+A polynomial of total degree at most $d$ is determined by its coefficients
+indexed by $\{0,\ldots,d\}^n$. For example, for a ternary cubic the proof
+uses $4^3=64$ slots even though only ten degree-three monomials occur.
+[`P.M72386 6–25`](../Edition/P/Hypersurfaces/B/BoxCountingForForms.lean#L11-L30)
+uses this injection to form a single set $T$ of polynomials with coefficients
+in $T_0$. Homogeneity ensures $aF(gX)$ has total degree at most $d$. The
+coefficient bounds therefore place this transform in $T$, with
 
 $$
-G_{\rm ct}(\sigma)=G_{\rm ht}(\sigma)+\sigma^2+4
+\#T\le(\#T_0)^{(d+1)^n}\le\exp\!\left(16r^2(d+1)^n B\right).
 $$
 
-in `P.M72386 6–25` and `P.M72386 28–42`.
+Since $r\ge1$, we have $d+1\le(2r)^d$ and $16r^2\le(2r)^4$.
+Now $nd\le(n+d)^2$ gives $16r^2(d+1)^n\le(2r)^{\sigma^2+4}$.
+Substituting $B$ explains the counting exponent in `form_count_bound`,
+
+$$
+G_{\rm ct}(\sigma)=\sigma^2+4+G_{\rm ht}(\sigma).
+$$
 
 ## B · A homogeneous ideal
 
