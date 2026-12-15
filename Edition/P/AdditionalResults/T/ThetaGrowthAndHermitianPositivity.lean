@@ -1,7 +1,42 @@
 /- Reading edition
-Uses lattice bounds and theta growth estimates to prove positive semidefiniteness,
-integrality of the imaginary pairing on the lattice, and invariance along the Hermitian
-kernel.
+P.M09232 · Which weights and which Hermitian forms belong to local theta data?
+
+The terms come from P.M63081. Λ is a full lattice in ℂᵍ: a discrete subgroup whose real span is
+ℂᵍ. A local theta system is a family of pairs (W, q), where W is open and q : W → ℂᴵ is
+holomorphic and not identically zero near any point of W. The sets W cover ℂᵍ, two pairs satisfy
+q' = c q on W ∩ W' with c holomorphic, and a translate of a pair by a lattice vector is a pair.
+For a Hermitian matrix H write H(z, w) = w* H z. It is linear in z. A normalized theta function
+for H (the structure `AuxIndex2`) is an entire ϑ : ℂᵍ → ℂᴵ with
+  ϑ(z + l) = χ exp(π (H(z, l) + H(l, l)/2)) ϑ(z),  |χ| = 1,  for each l in Λ.
+
+Weights (source lines 10–109). Every local theta system on a full lattice has continuous weights
+φ, one on each W, such that |q(z)| e^(−φ(z)) is the same for all pairs and invariant under Λ.
+· The factor c has no zeros. A factor d leads back from q' to q, and d c = 1 wherever q ≠ 0. If
+  c(z) were 0, then d c ≠ 1 near z, but q ≠ 0 at some point there (lines 31–42).
+· Each z has a lattice translate in one fixed closed ball (lines 10–24). Finitely many small
+  balls, with centres x and radii ρₓ, cover it, and each has a chosen pair qₓ. For i = (x, l) put
+  χᵢ(z) = max(0, ρₓ − |z + l − x|) and write q = cᵢ · qₓ(· + l). The weight is
+    φ = log Σᵢ χᵢ |cᵢ|.
+· The sum is locally finite because a ball contains finitely many lattice points (lines 26–29
+  and 58–69). It is positive because some χᵢ is positive and cᵢ ≠ 0 (lines 74–81).
+· Replacing q by c q multiplies every |cᵢ| by |c|. A lattice translation only permutes the
+  indices i (lines 98–109).
+
+Hermitian forms (lines 111–210). Let ϑ be a normalized theta function for H on a full lattice.
+· The function |ϑ(z)| e^(−(π/2) H(z, z)) is invariant under Λ, because |χ| = 1 and
+  H(z + l, z + l) = H(z, z) + 2 Re H(z, l) + H(l, l). So |ϑ(z)| ≤ C e^((π/2) H(z, z)) with one
+  constant C (lines 124–142).
+· On a complex line, t ↦ e^(−π t H(v, z)) ϑ(z + t v) is bounded by a constant times
+  e^((π/2) |t|² H(v, v)) (lines 144–158). If H(v, v) ≤ 0, this entire function is bounded, so it
+  is constant by Liouville's theorem (lines 160–173).
+Now assume that ϑ is not identically zero, and choose z with ϑ(z) ≠ 0 (lines 175–210).
+· H(v, v) ≥ 0. Otherwise the bound tends to 0 as t grows, while the function keeps the value ϑ(z).
+· Im H(l, l') is an integer for l, l' in Λ. Computing ϑ(z + l + l') in both orders gives
+  exp(π (H(l, l') − H(l', l))) = 1, and the exponent is 2πi Im H(l, l').
+· If H v = 0, then ϑ(z + v) = ϑ(z) for every z. This is the line argument at t = 1.
+
+For g = 1, Λ = ℤ + ℤi and H = (1), the integer Im H(1, i) is −1. P.M94574 uses the weights, and
+P.M13208 uses the last three facts.
 -/
 
 import P.AdditionalResults.T.ThetaDataAndBihomogeneousAddition

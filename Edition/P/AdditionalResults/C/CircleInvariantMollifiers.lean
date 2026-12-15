@@ -1,7 +1,44 @@
 /- Reading edition
-Defines smooth nonnegative compactly supported mollifiers on ℂ^g with unit integral and
-circle invariance, proves they exist, and derives smoothness, linearity, uniform
-continuity and contraction properties of convolution with them.
+P.M11324 · How is the equation M u = u + m − G solved for periodic functions?
+
+A mollifier ρ of radius r > 0 is smooth and nonnegative on ℂᵍ, has ρ(0) > 0 and integral 1,
+vanishes for ‖t‖ ≥ r, and satisfies ρ(c t) = ρ(t) for |c| = 1. The one built in source lines
+19–35 depends only on Σ |tᵢ|², which gives the last property. P.M17357 needs it, the rest of
+this module does not. Write (M f)(x) = ∫ ρ(t) f(x − t) dt, which is `mollify ρ f`.
+
+Let Λ be an additive subgroup of ℂᵍ such that every x lies within a fixed distance D of Λ. The
+theorem `solve` (lines 214–331) says:
+  1. For each continuous Λ-invariant G there are a continuous Λ-invariant function u and a
+     constant m with M u = u + m − G.
+  2. Each continuous Λ-invariant L with M L = L is constant.
+Both follow because repeated averaging brings invariant functions close to constants.
+
+Bounds for M (lines 65–106). In the supremum norm ‖M f‖ ≤ ‖f‖. All functions M f with f
+continuous and |f| ≤ 1 share one modulus of continuity for ‖a‖ ≤ 1, namely
+ω(a) = ∫ |ρ(t + a) − ρ(t)| dt over the ball of radius r + 1.
+
+Small averages force small values (lines 108–136). There is s > 0 such that for every η > 0 some
+ε > 0 works as follows: if w ≥ 0 is continuous with modulus ω and (M w)(x) < ε, then w < η at all
+points within s of x. Indeed, if w(x + a) ≥ η, then w ≥ η/2 on a small ball around x + a. There
+the weight ρ is at least ρ(0)/2, and this bounds (M w)(x) from below.
+
+One contraction step (lines 138–212). Let ‖u‖ ≤ 1 and suppose that for all x and y the value
+(M u)(y) is also taken within distance D of x. Choose k with k s ≥ D and apply the previous step
+k times to 1 + M u and to 1 − M u. This gives some ε > 0. If M^(k+1) u were within ε of −1 at x
+and within ε of 1 at y, then M u < 0 on the ball of radius k s around x, but (M u)(y) > 0. This
+is impossible. So M^(k+1) u keeps distance ε from −1 everywhere or from 1 everywhere, and its
+distance to the constant ε/2 or −ε/2 is at most θ = max(1 − ε/2, 0) < 1. The numbers
+N = k + 1 and θ do not depend on u.
+
+The inverse (lines 214–331). An invariant u has the repetition property, by the choice of D. So
+M^(N n) u is within θⁿ ‖u‖ of a constant, and n is chosen with θⁿ < 1/4. On the space of bounded
+continuous invariant functions put S u = M u − (M u)(0). Then ‖S^(N n + 1)‖ ≤ 1/2, so
+1 − S^(N n + 1) is invertible by the geometric series, and so is its factor 1 − S (lines
+291–308). The equation (1 − S) u = G is statement 1 with m = (M u)(0). For statement 2, the
+function L and the constant L(0) have the same image under 1 − S.
+
+P.M94574 uses statement 1 to correct the weights and statement 2 to show that their second
+derivatives in the Levi form are constant.
 -/
 
 import P.AdditionalResults.C.ComputableFunctionAndPredicateRules
@@ -13,7 +50,7 @@ open MeasureTheory Metric Filter Topology BoundedContinuousFunction
 variable {g : ℕ} {ρ f : (Fin g → ℂ) → ℝ} {r : ℝ} {Λ : AddSubgroup (Fin g → ℂ)}
 
 structure IsMollifier (ρ : (Fin g → ℂ) → ℝ) (r : ℝ) : Prop where
-  toMatrix3 : ContDiff ℝ (⊤ : ℕ∞) ρ
+  smooth : ContDiff ℝ (⊤ : ℕ∞) ρ
   nn : ∀ t, 0 ≤ ρ t
   pos : 0 < ρ 0
   one : ∫ t, ρ t = 1
@@ -24,7 +61,7 @@ noncomputable def mollify (ρ f : (Fin g → ℂ) → ℝ) (x : Fin g → ℂ) :
 
 theorem exists_mollifier (hr : 0 < r) : ∃ ρ : (Fin g → ℂ) → ℝ, IsMollifier ρ r := by
   let β : (Fin g → ℂ) → ℝ := fun t => expNegInvGlue (r ^ 2 - ∑ i, ‖t i‖ ^ 2)
-  have toMatrix3 : ContDiff ℝ (⊤ : ℕ∞) β := expNegInvGlue.contDiff.comp (contDiff_const.sub
+  have smooth : ContDiff ℝ (⊤ : ℕ∞) β := expNegInvGlue.contDiff.comp (contDiff_const.sub
     (ContDiff.sum fun i _ => (contDiff_apply ℝ ℂ i).norm_sq ℝ))
   have out : ∀ t, r ≤ ‖t‖ → β t = 0 := fun t ht => expNegInvGlue.zero_of_nonpos (by
     by_contra! k
@@ -32,10 +69,10 @@ theorem exists_mollifier (hr : 0 < r) : ∃ ρ : (Fin g → ℂ) → ℝ, IsMoll
     exact (Finset.single_le_sum (f := fun i => ‖t i‖ ^ 2) (fun _ _ => by positivity)
       (Finset.mem_univ i)).trans_lt (by linarith))
   have p0 : 0 < β 0 := expNegInvGlue.pos_of_pos (by simpa using pow_pos hr 2)
-  have hIntBetaPos : 0 < ∫ t, β t := toMatrix3.continuous.integral_pos_of_hasCompactSupport_nonneg_nonzero
+  have hIntBetaPos : 0 < ∫ t, β t := smooth.continuous.integral_pos_of_hasCompactSupport_nonneg_nonzero
     (.intro (isCompact_closedBall 0 r) fun t ht => out t (not_le.1 (mt mem_closedBall_zero_iff.2 ht)).le)
     (fun _ => expNegInvGlue.nonneg _) p0.ne'
-  exact ⟨fun t => (∫ t, β t)⁻¹ * β t, contDiff_const.mul toMatrix3,
+  exact ⟨fun t => (∫ t, β t)⁻¹ * β t, contDiff_const.mul smooth,
     fun t => mul_nonneg (inv_pos.2 hIntBetaPos).le (expNegInvGlue.nonneg _), mul_pos (inv_pos.2 hIntBetaPos) p0,
     by rw [integral_const_mul, inv_mul_cancel₀ hIntBetaPos.ne'], fun t ht => by rw [out t ht, mul_zero],
     fun c t hc => by simp [β, hc]⟩
@@ -49,10 +86,10 @@ theorem hasCompactSupport2 : HasCompactSupport ρ :=
   .intro (isCompact_closedBall 0 r) fun t ht => h.out t (not_le.1 (mt mem_closedBall_zero_iff.2 ht)).le
 
 theorem int (hf : Continuous f) : Integrable fun t => ρ t * f t :=
-  (h.toMatrix3.continuous.mul hf).integrable_of_hasCompactSupport h.hasCompactSupport2.mul_right
+  (h.smooth.continuous.mul hf).integrable_of_hasCompactSupport h.hasCompactSupport2.mul_right
 
 theorem contDiff_mollify (hf : Continuous f) : ContDiff ℝ (⊤ : ℕ∞) (mollify ρ f) :=
-  h.hasCompactSupport2.contDiff_convolution_left (ContinuousLinearMap.mul ℝ ℝ) h.toMatrix3 hf.locallyIntegrable
+  h.hasCompactSupport2.contDiff_convolution_left (ContinuousLinearMap.mul ℝ ℝ) h.smooth hf.locallyIntegrable
 
 theorem const (c : ℝ) (x) : mollify ρ (fun _ => c) x = c := by
   rw [mollify, integral_mul_const, h.one, one_mul]
@@ -90,7 +127,7 @@ theorem exists_mollify_contraction : ∃ T : ((Fin g → ℂ) →ᵇ ℝ) →L[�
 
 theorem exists_uniform_modulus_mollify : ∃ ω : (Fin g → ℂ) → ℝ, Continuous ω ∧ ω 0 = 0 ∧ ∀ f, Continuous f →
     (∀ x, |f x| ≤ 1) → ∀ x a, ‖a‖ ≤ 1 → |mollify ρ f (x + a) - mollify ρ f x| ≤ ω a := by
-  have c := h.toMatrix3.continuous
+  have c := h.smooth.continuous
   refine ⟨fun a => ∫ t in closedBall 0 (r + 1), |ρ (t + a) - ρ t|,
     continuous_parametric_integral_of_continuous (by fun_prop) (isCompact_closedBall _ _), by simp,
     fun f hf h1 x a ha => ?_⟩
@@ -111,11 +148,11 @@ theorem exists_uniform_modulus_mollify : ∃ ω : (Fin g → ℂ) → ℝ, Conti
   rw [← sub_mul, norm_mul]
   exact mul_le_of_le_one_right (norm_nonneg _) (h1 _)
 
-theorem exists_power_series_correction {ω : (Fin g → ℂ) → ℝ} (hω : Continuous ω) (h0 : ω 0 = 0) : ∃ s > 0, ∀ η > 0, ∃ ε > 0,
+theorem exists_small_values_near {ω : (Fin g → ℂ) → ℝ} (hω : Continuous ω) (h0 : ω 0 = 0) : ∃ s > 0, ∀ η > 0, ∃ ε > 0,
     ∀ w, Continuous w → (∀ x, 0 ≤ w x) → (∀ x a, ‖a‖ ≤ 1 → |w (x + a) - w x| ≤ ω a) →
       ∀ x a, ‖a‖ ≤ s → mollify ρ w x < ε → w (x + a) < η := by
   obtain ⟨s, s0, hs⟩ := Metric.eventually_nhds_iff.1
-    (h.toMatrix3.continuous.continuousAt.eventually_const_lt (half_lt_self h.pos))
+    (h.smooth.continuous.continuousAt.eventually_const_lt (half_lt_self h.pos))
   refine ⟨s / 2, half_pos s0, fun η hEta17 => ?_⟩
   obtain ⟨d, d0, hd⟩ := Metric.eventually_nhds_iff.1
     (hω.continuousAt.eventually_lt_const (h0.trans_lt (half_pos hEta17)))
@@ -141,12 +178,12 @@ theorem exists_power_series_correction {ω : (Fin g → ℂ) → ℝ} (hω : Con
   exact mul_le_mul (hs (y := t) (by rw [dist_zero_right]; linarith [ht.2])).le (by linarith [e1.1])
     (by positivity) (h.nn _)
 
-theorem pairedSequence {T : ((Fin g → ℂ) →ᵇ ℝ) →L[ℝ] ((Fin g → ℂ) →ᵇ ℝ)} (hT : ∀ u x, T u x = mollify ρ u x)
+theorem exists_pow_near_const {T : ((Fin g → ℂ) →ᵇ ℝ) →L[ℝ] ((Fin g → ℂ) →ᵇ ℝ)} (hT : ∀ u x, T u x = mollify ρ u x)
     (D : ℝ) : ∃ (N : ℕ) (θ : ℝ), θ < 1 ∧ ∀ u : (Fin g → ℂ) →ᵇ ℝ, ‖u‖ ≤ 1 →
       (∀ x y, ∃ a, ‖a‖ ≤ D ∧ T u (x + a) = T u y) →
       ∃ c, ‖(T ^ N) u - BoundedContinuousFunction.const _ c‖ ≤ θ := by
   obtain ⟨ω, hOmegaInl, hOmegaInrInl, hOmegaInrInr⟩ := h.exists_uniform_modulus_mollify
-  obtain ⟨s, s0, hs⟩ := h.exists_power_series_correction hOmegaInl hOmegaInrInl
+  obtain ⟨s, s0, hs⟩ := h.exists_small_values_near hOmegaInl hOmegaInrInl
   let P : ((Fin g → ℂ) →ᵇ ℝ) → Prop := fun w =>
     (∀ x, 0 ≤ w x) ∧ ∀ x a, ‖a‖ ≤ 1 → |w (x + a) - w x| ≤ ω a
   have p1 : ∀ w, P w → P (T w) := fun w hw => ⟨fun x => by
@@ -223,7 +260,7 @@ theorem solve {D : ℝ} (hD : ∀ x, ∃ l ∈ Λ, ‖x - l‖ ≤ D) :
     ∀ L, Continuous L → (∀ l ∈ Λ, ∀ x, L (x + l) = L x) → (∀ x, mollify ρ L x = L x) →
       ∀ x, L x = L 0 := by
   obtain ⟨T, hT, T1⟩ := h.exists_mollify_contraction
-  obtain ⟨N, θ, hThetaLt, hN⟩ := h.pairedSequence hT D
+  obtain ⟨N, θ, hThetaLt, hN⟩ := h.exists_pow_near_const hT D
   let F : Submodule ℝ ((Fin g → ℂ) →ᵇ ℝ) :=
     { carrier := {u | ∀ l ∈ Λ, ∀ x, u (x + l) = u x}
       zero_mem' := fun _ _ _ => rfl
