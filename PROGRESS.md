@@ -18,7 +18,7 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**673 whole-file translations** · **631 checked translations** · 42 drafts remaining
+**674 whole-file translations** · **632 checked translations** · 42 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
@@ -645,9 +645,11 @@ The [first four modules](SzpiroRationals/README.md#the-four-steps) apply
 invariants using a weighted radical. The [next two](SzpiroRationals/README.md#the-conductor-comparison)
 compare that radical with the conductor, assuming three local results about
 Tate forms. A [divisor estimate](SzpiroRationals/DivisorCount.lean) controls a
-Tamagawa product under an extra hypothesis. The final three modules use
+Tamagawa product under an extra hypothesis. Three modules use
 [an integral over the complex plane](SzpiroRationals/README.md#faltingsheightint-in-terms-of-the-conductor)
-to bound the height. Only complete modules count here.
+to bound the height. The [last proof](SzpiroRationals/ThreeConductorBounds.lean)
+combines all three bounds under the comparison, Tamagawa and abc hypotheses.
+Only complete modules count here.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -661,6 +663,7 @@ to bound the height. Only complete modules count here.
 | project-10/P.M45237 | [Integrating the reciprocal norm of a cubic](SzpiroRationals/CubicIntegrability.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
 | project-10/P.M21472 | [A lower bound from a disk around the shifted origin](SzpiroRationals/CurveAreaLowerBound.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
 | project-10/P.M16585 | [Turning the area bound into a height estimate](SzpiroRationals/FaltingsHeightIntBound.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
+| project-10/P.M75345 | [Three simultaneous conductor bounds](SzpiroRationals/ThreeConductorBounds.lean) · [Checked](VERIFICATION.md#minimal-weierstrass-equations-over-the-rationals) |
 
 ## Reuse across projects
 
