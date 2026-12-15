@@ -37,4 +37,24 @@ $$
 
 The [range and count estimates](RuleSizes.lean#L87-L123) give $t^2\le z\le 2J$ for every size and $100n\,\#S\le t^3$. The proof bounds the cardinality by $Q^{13}+3$, allowing repeated entries. The choice of $t$ yields the independent cardinality budget $400Q^{14}\le t^3$.
 
-[Two inputs remain](RuleSizes.lean#L163-L196). For the arithmetic setting chosen in P.M35315 lines 13–15, `Certified n J t S` stands for existence of the witness with the numerical and scale conditions and the prescribed sizes in P.M12451 lines 15–16. One input constructs it for any set in range and within the budget. The other converts that witness for the requested set into raw prime selection, as in P.M14276 lines 160–168 and P.M24522 lines 327–331. The [final composition](LocalAssembly.lean#L20-L26) combines this route or any other raw rule estimate with the length estimate, both grid extensions and the pointwise bridge.
+[Two inputs enter here](RuleSizes.lean#L163-L196). For the arithmetic setting chosen in P.M35315 lines 13–15, `Certified n J t S` stands for existence of the witness with the numerical and scale conditions and the prescribed sizes in P.M12451 lines 15–16. One input constructs it for any set in range and within the budget. The other converts that witness for the requested set into raw prime selection, as in P.M14276 lines 160–168 and P.M24522 lines 327–331. The [final composition](LocalAssembly.lean#L20-L26) combines this route or any other raw rule estimate with the length estimate, both grid extensions and the pointwise bridge.
+
+## How one witness serves every test
+
+Suppose two rules request the same size. Constructing a new lift for each occurrence
+could spend the exceptional-prime budget twice. The [size construction](SizeConstruction.md)
+works with a finite **set** of sizes and first removes one union of bad primes.
+Every surviving prime then works for every size in that set.
+
+1. [Sample the residues](ResidueSampling.md) on one product space. A coupling controls the probability that a prescribed residue and a sampled integer disagree.
+2. [Combine the levels](LevelAssembly.md) for one coordinate. The same error appears in a global height estimate and a local distance bound, so the former controls the number of primes that fail the latter.
+3. [Pass from witnesses to rule values](WitnessSelection.md). The two weighted sums used for exchange have different powers of the left endpoint. Keep them separate when comparing a global expression with its local length.
+4. [Clear denominators and compare ranks](RankSelection.md). A finite list of tests lets us add the exceptional sets before picking the prime.
+5. [Choose the integer frame](IntegerSupply.md) and [normalize the potential](PotentialEncoding.md). The proof keeps the errors linear in the total number of leaves.
+
+The [resulting rule estimate](IntegerSupply.lean#L88-L97) is conditional. It assumes arithmetic data,
+a height bound, nonnegative degrees, an arithmetic supply, a level-lift estimate,
+a realization of the exchange laws and a [grid with the required local data](IntegerSupply.lean#L56-L66).
+The [separate recursive-grid proof](RecursiveGrid.lean#L175-L224) reduces its vanishing test
+to an [elimination witness](RecursiveGrid.lean#L66). The interpolation argument uses the strict inequality
+$B<p$ twice. Higher digits would cost too much weight, and the integers from 0 to $B$ stay distinct modulo $p$.

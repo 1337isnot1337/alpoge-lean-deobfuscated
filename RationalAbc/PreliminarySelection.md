@@ -62,4 +62,4 @@ For each finite choice of discretized weights, targets, exponents and factors, [
 * **Grid extension.** P.M81580 lines 111–124 supply the recursive version of P.M87160 lines 17–25. P.M85002 lines 32–38 supply the factorial version as the first projection of a conjunction. The second projection is the elimination theorem.
 * **Uniform local selection.** P.M56765 lines 104–147 derive this from the auxiliary estimate and the selection rule. The [rational specialization](PreliminarySelection.lean#L239-L246) takes $F$ to be `scaledGrowth explicitGrowth`.
 
-The specialization also takes the separate [pointwise bridge](UniformTransfer.lean#L62-L71) as input. That bridge belongs to the later passage from preliminary selection to ordinary prime selection.
+The specialization also takes the separate [pointwise bridge](UniformTransfer.lean#L62-L71) as input. The [pointwise argument](UniformTransfer/Pointwise.md) supplies it in the passage from preliminary selection to ordinary prime selection.
