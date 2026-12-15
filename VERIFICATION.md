@@ -2218,9 +2218,9 @@ The `abc-power-filtrations` replay compares all ten theorem types in archive P.M
 
 ## Minimal Weierstrass equations over the rationals
 
-The [project 10 comparison](data/szpiro-rationals.tsv) covers seven complete
-modules and excerpts from the supporting files. It compares 81 declaration
-types and 39 definition values. The remaining row checks the Kodaira type
+The [project 10 comparison](data/szpiro-rationals.tsv) covers ten complete
+modules and excerpts from the supporting files. It compares 106 declaration
+types and 48 definition values. The remaining row checks the Kodaira type
 and the order and signatures of all eight constructors.
 
 [The published rational abc proof](SzpiroRationals/README.md#use-the-published-abc-proof)
@@ -2240,6 +2240,9 @@ discriminant. The divisor count estimate itself is unconditional.
 | project-10/P.M15595 | [Local exponents](SzpiroRationals/ExponentBounds.lean#L72). A change with unit 1 fixes both invariants. For type I the exact valuation distinguishes good from multiplicative reduction. For other types the assumed additive bound and Ogg formula put the exponent between 2 and 2 plus the valuation of 1728. The proof assumes the local normal form, the additive bound and the Ogg formula. |
 | project-10/P.M93117 | [The global product](SzpiroRationals/ConductorComparison.lean#L102). The exponent vanishes off the prime divisors of the discriminant, so the conductor is a finite product. Each local weight is at most the exponent, and any excess divides the corresponding prime power in 1728. This gives both divisibilities for a globally minimal model with nonzero discriminant. |
 | project-10/P.M47223 | [Counting divisors](SzpiroRationals/DivisorCount.lean#L66-L135). A prime power $p^e$ contributes $e+1$ divisors. For $p \ge 2^k$, this is at most $p^{e/k}$. Each smaller prime costs at most one extra factor $2k$. There are at most $2^k$ such primes, giving the bound $(2k)^{2^k} n^{1/k}$ for $k \ge 1$. |
+| project-10/P.M45237 | [Integrating the reciprocal norm of a cubic](SzpiroRationals/CubicIntegrability.lean#L128-L174). For $Δ\ne0$ the cubic has three distinct roots. On a bounded disk, partial fractions reduce the singularities to translates of $1/\lvert z\rvert$, which is locally integrable in two real dimensions. Outside the disk, decay of order $\lvert z\rvert^{-3}$ gives an integrable tail. |
+| project-10/P.M21472 | [A lower bound from a disk around the shifted origin](SzpiroRationals/CurveAreaLowerBound.lean#L78-L124). Put $R=\max(\lvert c_4\rvert^3,\lvert c_6\rvert^2)^{1/6}$. On the disk of radius $R$ about $-b_2/12$, the cubic has norm at most $5R^3$ and vanishes only on a null set. Integrating the reciprocal norm gives a curve area of at least $2\pi/(5R)\ge 1/R$. |
+| project-10/P.M16585 | [Turning the area bound into a height estimate](SzpiroRationals/FaltingsHeightIntBound.lean#L66-L104). For a nonsingular integral model, multiplying the log of the area by $-1/2$ reverses the inequality. The resulting height is at most $\frac{1}{12}\log\max(\lvert c_4\rvert^3,c_6^2)$. The explicit bound then uses the invariant estimate for a globally minimal model with $0<\varepsilon<1/5$. |
 
 ## Operator rank on the valued space
 
