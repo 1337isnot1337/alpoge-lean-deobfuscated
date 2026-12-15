@@ -276,7 +276,7 @@ theorem composeLeft {B : SignedDigitExpansion} {x indexedWittVariables : W.M.F} 
 theorem polar_of_mean_zero_of_dimensionProduct (h : DisjointDimensionProduct PartitionPath.IsAdapted2 W.F) {x : W.M.F} (hx : x.mean2 = 0) : InFixedPolar x := fun p hp => by
   have dense : ∀ S : W.M.Sub Unit, S ∈ W.M.approxClosure W.basicSubs Unit := fun S =>
     EquivariantModel.IsDense.dense (W := W) Unit ▸ Set.mem_univ S
-  have e : p = p.center2.translate2 p.mean2 := by rw [Filtration2.center2, Filtration2.translate_translate, neg_add_cancel, Filtration2.translate_zero]
+  have e : p = p.center2.translate2 p.mean2 := by rw [Filtration2.center2, Filtration2.translate2_translate2, neg_add_cancel, Filtration2.translate_zero]
   rw [e, W.truncation_eq_zero_of_invariant h dense p hp, Filtration2.inner_translate_right, hx, inner_zero_right2, mul_zero, add_zero]
 
 end AuxiliaryTheory.PrimeCoordinates

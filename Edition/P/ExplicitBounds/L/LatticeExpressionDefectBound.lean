@@ -49,7 +49,7 @@ private theorem mul_inv_pow_sum_le_sq {q w : ℝ} (hq : 2 ≤ q) (hw : w ≤ q) 
 private theorem centered_add_centered2 {L : Type*} [CompleteValuedLattice L] (u v : Filtration2 L) :
     u.center2 ⊞₂ v.center2 = (u ⊞₂ v).center2 := by
   rw [Filtration2.center2, Filtration2.center2, Filtration2.center2, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left,
-    MetricCone.box_comm, Filtration2.translate_translate, Filtration2.degree_box, neg_add_rev]
+    MetricCone.box_comm, Filtration2.translate2_translate2, Filtration2.degree_box, neg_add_rev]
 
 private theorem normFromZero_centered_add_smul_le {A : ArithmeticModel} (y : A.M.F) (T : A.M.Sub Unit) (k : ℕ) :
     norm2 (y ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T).center2 ≤ norm2 y.center2 + k := by

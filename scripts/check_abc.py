@@ -40,6 +40,23 @@ run_cmd do
       ``Elimination.derivative_preserves_closed_support, ``Elimination.additionCarry_mem,
       ``Elimination.weighted_simplex_lower_bound, ``Elimination.weighted_simplex_upper_bound,
       ``Elimination.finite_weight_sublevel,
+      ``Elimination.slice_commutes_with_translation,
+      ``Elimination.WittMultiplicativePolynomial.coeff_frobenius_shift,
+      ``Elimination.WittMultiplicativePolynomial.coeff_top_frobenius_zero,
+      ``Elimination.one_slot_zero_criterion_of_reduction, ``Elimination.one_slot_zero_criterion,
+      ``Elimination.translate_derivative, ``Membership.indexWeight_mono,
+      ``Certificates.weight_of_derivative_term, ``Elimination.derivative_vanishingAt,
+      ``Elimination.derivative_pow_mem_slot_span,
+      ``Elimination.derivative_map_ringHom,
+      ``Elimination.first_derivative_variable,
+      ``Elimination.first_derivative_partial_sum,
+      ``Elimination.partial_zero_of_first_derivatives_zero,
+      ``Elimination.frobeniusFamily_integer, ``Elimination.frobeniusFamily_sub,
+      ``Elimination.frobeniusFamily_coeff, ``Elimination.frobeniusFamily_weight,
+      ``Elimination.map_integer_aeval, ``Elimination.integer_witt_aeval,
+      ``Elimination.grid_scaled_slot_sum, ``Elimination.grid_digit_weight_sum,
+      ``Elimination.grid_substitution_eval, ``Elimination.grid_substitution_weight,
+      ``Membership.intCast_degreeBound, ``Membership.weight_of_totalDegree,
       ``Elimination.translation_on_complement,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
@@ -202,7 +219,7 @@ def original(directory, module, *ranges):
 def coordinate_definitions(directory):
     """Shared definitions of the variables, derivatives and three test points."""
     return "\n".join([
-        original(directory, "P.M36453", (7, 41), (43, 89), (93, 95), (106, 106)),
+        original(directory, "P.M36453", (7, 41), (43, 95), (106, 106)),
         original(directory, "P.M41727", (11, 11), (106, 106), (172, 172)),
         original(directory, "P.M57832", (12, 12), (20, 21), (138, 138)),
         original(directory, "P.M01690", (8, 31), (277, 277)),
@@ -214,7 +231,7 @@ def certificate_definitions(directory):
     return "\n".join([
         original(directory, "P.M28689", (8, 14), (66, 66)),
         original(directory, "P.M58801", (9, 12), (17, 18), (162, 162)),
-        original(directory, "P.M18430", (3, 5), (13, 18), (34, 39), (47, 47)),
+        original(directory, "P.M18430", (3, 7), (13, 23), (34, 39), (47, 47)),
         original(directory, "P.M95527", (10, 10)),
         "open w357961.w560388.w846893 MvPolynomial",
         original(directory, "P.M95527", (57, 60), (106, 106)),
@@ -236,8 +253,15 @@ def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
         original(directory, "P.M90124", (3, 8), (10, 12), (14, 34), (36, 40), (42, 46), (78, 87), (89, 90), (92, 95), (99, 100), (102, 102)),
-        original(directory, "P.M00775", (6, 10), (15, 20), (22, 26), (34, 41), (43, 46), (64, 68), (70, 73), (86, 86), (108, 108)),
+        original(directory, "P.M00775", (6, 10), (15, 20), (22, 26), (34, 41), (43, 46), (58, 62), (64, 68), (70, 81), (86, 86), (90, 90), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
+        "namespace w357961.w560388.w846893\nopen MvPolynomial",
+        original(directory, "P.M44118", (12, 12)),
+        original(directory, "P.M44118", (233, 234)).replace("theorem w308340", "example").strip().removesuffix("by")
+            + " RationalAbcReading.Elimination.derivative_map_ringHom f I Q",
+        "end w357961.w560388.w846893",
+        "open MvPolynomial",
+        original(directory, "P.M04901", (6, 7), (10, 10), (89, 93), (188, 188)),
         # Compare original theorem headers, not the archived proof bodies.
         "section",
         original(directory, "P.M19582", (13, 13)),
@@ -292,6 +316,54 @@ example : w451583 = IrreducibleFactorFromExtremes := rfl
 example : w451583 := extract_irreducible_factor
 example : w401401 = OneSlotGridVanishing := rfl
 example : w401401 := one_slot_grid_vanishing
+example : @w520191 = @slotEmbed := rfl
+example : w289575 = SliceCommutesWithTranslation := rfl
+example : w289575 := slice_commutes_with_translation
+example : w892680 = gridBound := rfl
+example : w756646 = GridZeroCriterion := rfl
+example : w470843 = LevelZeroReduction := rfl
+example : w180373 = OneSlotCriterionReduction := rfl
+example : w180373 := one_slot_zero_criterion_of_reduction
+example (reduce : w470843) : w756646 1 := one_slot_zero_criterion reduce
+section
+open w357961.w560388.w846893
+variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [CommRing K]
+example (y : w300491 p ι K) (I : v174850 dep) (Q : v129527 K dep) :
+    v159054 dep K y (D p K I Q) = D p K I (v159054 dep K y Q) :=
+  translate_derivative y I Q
+example {ω ω' : ι → ℝ} (h : ∀ l, ω l ≤ ω' l) (a : v174850 dep) :
+    v957260 p ω a ≤ v957260 p ω' a := RationalAbcReading.Membership.indexWeight_mono h a
+variable [Fintype ι] [DecidableEq ι] {Q : v129527 K dep} {ω : ι → ℝ} {γ : ℝ}
+example {I a : v174850 dep} (ha : a ∈ (D p K I Q).support) (ω : ι → ℝ) :
+    ∃ b ∈ Q.support, v957260 p ω a = v957260 p ω b - v957260 p ω I :=
+  RationalAbcReading.Certificates.weight_of_derivative_term ha ω
+example {y : w300491 p ι K} (I : v174850 dep) (h : Q ∈ w084218 dep K y ω γ) :
+    D p K I Q ∈ w084218 dep K y ω (γ - v957260 p ω I) :=
+  derivative_vanishingAt I h
+end
+-- Compare the actual Frobenius-adjusted substitution, not just a name.
+example (p n d : ℕ) [Fact p.Prime] (K : Type) [CommRing K]
+    (ι : Type) (dep : ι → ℕ) (Ξ : ι → MvPolynomial (Fin d) ℤ) :
+    w357961.w560388.w846893.w600693.w596062 p n K dep Ξ =
+      gridSubstitution p n K dep Ξ := rfl
+
+section
+open w357961.w560388.w846893
+open w357961.w560388.w846893.w600693
+variable {p : ℕ} [Fact p.Prime] {d n : ℕ} {K : Type} [CommRing K] [CharP K p]
+    {ι : Type} [Fintype ι] [DecidableEq ι] {dep : ι → ℕ}
+    {Ξ : ι → MvPolynomial (Fin d) ℤ}
+
+example (hn : ∀ l, dep l ≤ n) (z : Fin d → ℤ) (R : v129527 K dep) :
+    ev K _ (w664217 p K z) (ev K dep (w596062 p n K dep Ξ) R) =
+      ev K dep (w664217 p K fun l => eval z (Ξ l)) R :=
+  grid_substitution_eval hn z R
+example (hn : ∀ l, dep l ≤ n) {e₀ : ℕ} (hΞ : ∀ l, (Ξ l).totalDegree ≤ e₀)
+    {N : ℝ} {R : v129527 K dep} (hR : R ∈ w271546 p dep K 1 N) :
+    ev K dep (w596062 p n K dep Ξ) R ∈ w271546 p _ K 1 (e₀ * N) :=
+  grid_substitution_weight hn hΞ hR
+end
+
 example : @v696127 = @ClosedCoordinateSupport := rfl
 example : w794885 = DerivativePreservesClosedSupport := rfl
 example : @w548576 = @NaturalWeightBound := rfl

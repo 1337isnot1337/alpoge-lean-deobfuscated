@@ -155,7 +155,7 @@ theorem dist_truncation_le2 (hm : mass2 L = 1) (x y : Filtration2 L) : dist x.ce
   have h₁ := dist_triangle x.center2 (y.translate2 (-x.mean2)) y.center2
   have h₂ : dist x.center2 (y.translate2 (-x.mean2)) = dist x y := dist_translate_translate x y _
   have h₃ : dist (y.translate2 (-x.mean2)) y.center2 = |y.mean2 - x.mean2| := by
-    rw [← dist_translate_self hm y.center2, center2, translate_translate]
+    rw [← dist_translate_self hm y.center2, center2, translate2_translate2]
     congr 2
     ring
   have h₄ := abs_degree_sub_le_dist hm y x

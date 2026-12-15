@@ -25,7 +25,7 @@ open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm MetricCone
 
 private theorem centered_add_centered {L : Type*} [CompleteValuedLattice L] (u v : Filtration2 L) : u.center2 ⊞₂ v.center2 = (u ⊞₂ v).center2 := by
   rw [Filtration2.center2, Filtration2.center2, Filtration2.center2, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left,
-    MetricCone.box_comm, Filtration2.translate_translate, Filtration2.degree_box, neg_add_rev]
+    MetricCone.box_comm, Filtration2.translate2_translate2, Filtration2.degree_box, neg_add_rev]
 
 private theorem quadratic_norm_linearization_le {a v e s k δ : ℝ} (a0 : 0 ≤ a) (e0 : 0 ≤ e)
     (e1 : e ≤ 1) (hK6 : 0 ≤ k) (δ0 : 0 ≤ δ) (hNormSqEq6 : v ^ 2 = a ^ 2 + k ^ 2 * e ^ 2 + 2 * (k * s))

@@ -379,7 +379,7 @@ namespace IteratedLevelLifting
 private theorem centered_add_centered5 {L : Type*} [CompleteValuedLattice L] (u v : Filtration2 L) :
     u.center2 ⊞₂ v.center2 = (u ⊞₂ v).center2 := by
   rw [Filtration2.center2, Filtration2.center2, Filtration2.center2, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left, MetricCone.box_comm,
-    Filtration2.translate_translate, Filtration2.degree_box, neg_add_rev]
+    Filtration2.translate2_translate2, Filtration2.degree_box, neg_add_rev]
 
 private theorem centered_norm_box_smul_le {A : LocalExpansionData} (g : finiteRenamingGroup) (y : A.M.F) :
     MetricCone.norm2 (y ⊞₂ g • y).center2 ≤ 2 * MetricCone.norm2 y.center2 := by
