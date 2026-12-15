@@ -1,39 +1,6 @@
-# Rational abc proof notes
+# Rational abc notes from earlier work
 
-[Start with the overview](RATIONAL_ABC.md) · [Check project status](README.md#rational-abc-progress) · [Find the source modules](#follow-the-source)
-
-These notes expand the [standalone teaching proof](RationalAbc.lean). For the complete proof using selection from the reading edition, see [the shared selection argument](Notes/SharedSelection/README.md).
-
-## Rational abc progress
-
-**Lean has checked the complete renamed proof.** Start at [the published theorem](Edition/Statements/AbcInequalityRationalsProved.lean), follow [the pair of inequalities](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean), then [the prime selection argument](Edition/P/PrimeSelection/P/PrimeSelectionAndExplicitAbcBounds.lean) and [the cutoff calculation](Edition/P/PrimeSelection/T/TowerBoundAssembly.lean). All 2,511 modules in this import tree compile and recover their original source bytes. Both the renamed theorem and the [reader’s entry](EntryPoints/project-11/AbcInequalityRationals.lean) have the published type and use only `propext`, `Classical.choice` and `Quot.sound`.
-
-**[One selection proof for abc, Roth and the Subspace Theorem](Notes/SharedSelection/README.md)** · Lean checked all three published statements using the teaching arguments and the renamed library’s prime-selection bound. [See the four equalities connecting them](Notes/SharedSelection/Check.lean#L33-L45).
-
-## Standalone teaching draft
-
-**8 of 10 milestones checked in Lean** · 1 mathematical input open · 1 verification milestone open
-
-![Eight of ten rational abc milestones checked in Lean](.github/abc-progress.svg)
-
-Each segment represents one row below. Lean checked the first eight steps together in a [conditional theorem](RationalAbc.lean#L433-L437). Its proof uses only the three standard axioms. The remaining selection bound may account for much of the work. See [verification](VERIFICATION.md) for the separate source comparisons on individual modules.
-
-| Milestone | Status | Read or contribute |
-| --- | --- | --- |
-| 1. Remove the cutoff for small values of c | Lean-checked | [Reduction](RationalAbc/Reduction.lean) |
-| 2. Obtain a second estimate by varying the exponent | Lean-checked | [Logarithmic gap](RationalAbc/LogGap.lean) |
-| 3. Choose admissible dimensions and control the factorial term | Lean-checked | [Parameters](RationalAbc/Parameters.lean) · [Size](RationalAbc/Size.lean) |
-| 4. Bound the explicit cutoff by a double exponential | Lean-checked | [Growth](RationalAbc/Growth.lean) · [Height](RationalAbc/Height.lean) · [Cutoff](RationalAbc/Cutoff.lean) |
-| 5. Establish the harmonic inequality at powers of two | Lean-checked | [Harmonic estimate](RationalAbc/Harmonic.lean) |
-| 6. Combine the inputs using the same cutoff for both conclusions | Lean-checked | [Large case](RationalAbc/LargeCase.lean) · [Prime selection](RationalAbc/PrimeSelection.lean) · [Final step](RationalAbc.lean) |
-| 7. Construct the homogeneous polynomial certificate | Lean-checked | The [auxiliary polynomial](RationalAbc/Auxiliary.lean) satisfies the three vanishing conditions. [Elimination](RationalAbc/Elimination/Assembly.lean#L83) supplies the remaining argument to the [certificate construction](RationalAbc/Certificates.lean#L26-L28). |
-| 8. Derive the radical bound from the certificate and prime selection | Lean-checked | [Both membership stages](RationalAbc/Membership.lean) and the [contradiction at the selected prime](RationalAbc/WeightedPoint.lean) |
-| 9. Prove uniform prime selection with the original vanishing condition | Open | [The outer square](RationalAbc/UniformTransfer.md) follows from a preliminary prime estimate and a pointwise transfer. The [preliminary estimate](RationalAbc/PreliminarySelection.md) uses [both grid extensions](RationalAbc/FullTransfers.md#what-remains). The [length bound](RationalAbc/LocalEstimate/LengthBridge.lean#L116) is proved for supplied samples. The [rule estimate](RationalAbc/RuleRescaling.md#two-estimates-must-use-the-same-lengths) still needs to produce suitable samples. The [integer frame](RationalAbc/IntegerSupply.md) explains how one prime serves all the rules. The [pointwise transfer](RationalAbc/UniformTransfer/Pointwise.md) is proved and used in the [combined reduction](RationalAbc.lean#L451-L455). The local argument now has [height and scale bounds](RationalAbc/LocalEstimate.md), [Gaussian slab and box estimates](RationalAbc/LocalEstimate/Gaussian.md), [local division and congruence transfer](RationalAbc/LocalEstimate/Division.md) and the [translated span](RationalAbc/LocalEstimate/TranslatedSpan.md). The [lift and projection argument](RationalAbc/LocalEstimate/Projection.md) then rules out low-weight coefficients. [Grid shifts and units](RationalAbc/LocalEstimate/GridShifts.md) explains how the finite grid forces nilpotence. The single-pair input [`SingleExchange`](RationalAbc/SingleExchange.md) of the [common level model](RationalAbc/ExchangeLaw.lean#L84-L92) uses three further hypotheses on a Hadamard fibre with the [sampling laws](RationalAbc/ExchangeUniformity.lean#L119-L134). The [projective construction](RationalAbc/ProjectiveExchange.md) gives the disjoint-set test and reduces the affine identity to the pair identity on the projective line. The projective laws, that pair identity and agreement with the cone operations remain inputs. |
-| 10. Check the complete translated result against the public statement | Open | Compile, compare the statement and audit the axioms |
-
-The [entry theorem](RationalAbc.lean#L433-L437) `abc_and_logGap_of_selection` uses the original [homogeneous certificate](RationalAbc/Certificates/Construction.lean#L60-L67) and [vanishing test](RationalAbc/WeightedPoint/Vanishing.lean#L57-L65). Its only hypothesis is uniform prime selection. The [local estimate theorem](RationalAbc.lean#L451-L455) supplies both grid extensions. The [recursive grid argument](RationalAbc/RecursiveGrid.md) shows how the second extension follows from a translated polynomial. The [sampled rule theorem](RationalAbc.lean#L460-L463) uses the [local length proof](RationalAbc/LocalEstimate/LocalEstimateProof.lean#L54). It leaves one hypothesis, `RawRuleEstimate sampledLengthModel explicitGrowth`. This hypothesis must produce samples satisfying all the arithmetic rules together. Both conclusions remain conditional.
-
-The [optional integration draft](Integration/) connects elimination and uniform selection to original project 11 lemmas. It still depends on 2,334 upstream modules. Its full build is pending. [Constructing the coefficient projections](Integration/CoefficientProjections.md) follows the grid argument through [110 declarations](data/coefficient-projections.tsv).
+The [renamed proof](Edition/Statements/AbcInequalityRationalsProved.lean#L21-L22) and [its full chain of inputs](RATIONAL_ABC.md) are complete. [See the entry check](EntryPoints/project-11/AbcInequalityRationals.lean#L21-L33). These archived notes refer to earlier experiments on separate pieces of the proof. They do not track progress on the released files.
 
 ## How do we find the auxiliary polynomial?
 
@@ -130,7 +97,7 @@ Below the cutoff, $c < e^B \le 4^B$. The second estimate bounds $B$ by a double 
 
 Both factors are at least one, so their product works in both cases. The [walkthrough](RATIONAL_ABC.md) traces how the proof obtains **both estimates for the same cutoff**.
 
-**Try $1+8=9$ with $n=0$.** The distinct primes are $2$ and $3$, so $R=6$. We get $j=2$, exponent $2$ and top argument $12n+90=90$. Here $R^2=36$ already exceeds $9$. The [case split in Lean](RationalAbc/Reduction.lean#L74-L82) tests $\log 9$ against the cutoff. The [outer square](RationalAbc/Height.lean#L21-L23) alone gives $B_2\ge10^8$ since $k\ge1$. Thus the proof takes the small case. For a triple where the large-case radical estimate actually fails, see [$1+80=81$](RATIONAL_ABC.md#4-a-small-test-case-for-contributors).
+**Try $1+8=9$ with $n=0$.** The distinct primes are $2$ and $3$, so $R=6$. We get $j=2$, exponent $2$ and top argument $12n+90=90$. Here $R^2=36$ already exceeds $9$. The [case split in Lean](RationalAbc/Reduction.lean#L74-L82) tests $\log 9$ against the cutoff. The [outer square](RationalAbc/Height.lean#L21-L23) alone gives $B_2\ge10^8$ since $k\ge1$. Thus the proof takes the small case. For a triple where the large-case radical estimate actually fails, see [$1+80=81$](#4-a-small-test-case-for-contributors).
 
 Why does the cutoff contain $12j+65$? Set $q=\lfloor j/11\rfloor$ and $h=4j-q-2$. Bounding a cubic polynomial over blocks of eleven costs $3q$ in the exponent. The depth contributes $3h$. These floor terms cancel, leaving $54+15+1+3q+3h=12j+64$, one below the published upper bound. See [the calculation](RationalAbc/Cutoff.lean).
 
@@ -169,3 +136,22 @@ The two helper lemmas and main reduction preserve the proof text after reversing
 **[Class groups and number fields](ClassGroupsAndFields.lean)** · A bound for fields unramified outside m gives a bound for [one absolute discriminant](ClassGroupsAndFields/FixedDiscriminant.lean#L23), then a nearly linear bound [after summing over discriminants](ClassGroupsAndFields/NearlyLinear.lean#L33). With the index divisibility law, summing over possible radicals gives a [Malle-type upper bound](ClassGroupsAndFields/MalleUpper.lean#L65-L115). The [torsion argument](ClassGroupsAndFields/TorsionClasses.lean#L73-L118) counts generators modulo powers. The [twelve checked modules](VERIFICATION.md#counting-number-fields) still use the initial field count, the divisibility law and the power-class bound as inputs.
 
 **[From rational abc to a Szpiro estimate](SzpiroRationals/README.md#use-the-published-abc-proof)** · The [verified abc theorem](Edition/Statements/AbcInequalityRationalsProved.lean) gives a bound on the invariants of a globally minimal integral Weierstrass equation with nonzero discriminant. At the first allowed index, the weighted radical has exponent 42. The [conductor comparison](SzpiroRationals/README.md#the-conductor-comparison) proves both divisibilities assuming three local facts about Tate forms.
+
+
+## 4. A small test case for contributors
+
+Take $1+80=81$. The radical is $2\cdot3\cdot5=30$. At $j=5$ we have $30^5=24,300,000<81^4=43,046,721$.
+Thus the strict large-case radical inequality really can fail for a small triple.
+The actual $r=3000$ and $k>r$ already force $B_5>\log 81$ by the [outer square](RationalAbc/Height.lean#L21-L23).
+
+For a hand calculation of the factorization alone, choose $r=3$.
+A prime of exponent $v$ enters group $e=\lfloor v/q\rfloor$ with power $q=\lceil v/r\rceil$.
+This gives $80=5\cdot4^2$ and $81=9^2$, with all unused bases and residuals equal to one.
+To test only the final field arithmetic, choose $p=7$, $m=1$, $\kappa=1$.
+Then $b\equiv3$ and $c\equiv4$, so the displayed value is $(3\cdot4)^3\equiv6\pmod7$.
+This prime is too small for the actual construction. No certificate or vanishing claim is being made for this example.
+
+For a separate check of the [two decompositions](RationalAbc/Membership/BinaryForms.lean), take $\kappa=1$ and $f=X$.
+Then $P=Y^3(X+Y)^3$ has degree six and the required power is five. Modulo $X$, both $Y^6$ and $(X+Y)^6$ equal $P$.
+Thus for either choice of $\ell$ we can take $q_2=\ell$ and $q_1=(P-\ell^6)/X$.
+The two cofactors have degrees one and five, respectively.

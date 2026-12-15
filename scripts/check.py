@@ -271,7 +271,6 @@ def main():
     check_evidence(sources)
     upstream = check_imports(sources)
     readme = Path("README.md").read_text()
-    check_count(readme, "upstream modules", upstream, "README.md")
     library = edition.Library()
     graph, sizes = routes.inputs()
     library.verify(graph)
@@ -298,8 +297,6 @@ def main():
     check_local_assembly.check_sources(source)
     print(f"Checked {len(projections)} coefficient projection pairs")
     print(f"Checked {len(pairs)} complete-module pairs and {len(elimination)} elimination pairs")
-    check_count(readme, f"declarations in {len(check_abc.WEIGHT_MODULES)} project 11 modules",
-                len(pairs), "README.md")
     check(routes.status(library, graph, sizes, edition_builds.read()) == routes.STATUS.read_text(),
           "Update proof coverage with python3 scripts/routes.py --update")
     recovered = len(library.by_source)
@@ -311,7 +308,7 @@ def main():
     compiled = edition_builds.check(library, graph, readme)
     print(f"Checked build records for {compiled} renamed modules")
     print(f"Checked replay records for {check_examples.check_records()} teaching examples")
-    total = entries + len(modules)
+    total = len(modules)
     targets = verify_entry.catalog()
     entry_checks = verify_entry.check_records(library, edition_builds.read())
     results = Path("EntryPoints/README.md").read_text().partition("## Results\n\n")[2]
@@ -321,16 +318,16 @@ def main():
           "Refresh entry counts with python3 scripts/update_progress.py")
     check(update_progress.STATEMENT_BAR.read_text() == update_progress.statement_bar(targets, entry_checks),
           "Refresh the statement progress bar with python3 scripts/update_progress.py")
-    verified = len(checked) + len(entry_checks)
-    check(update_progress.BAR.read_text() == update_progress.bar(verified, total),
-          "Refresh the teaching progress bar with python3 scripts/update_progress.py")
+    verified = len(checked)
     pending = total - verified
-    for name, text in [("README.md", readme), ("PROGRESS.md", progress)]:
-        check_count(text, "whole-file translations", total, name)
-        check_count(text, "checked translations", verified, name)
-        check_count(text, "drafts remaining", pending, name)
-    print(f"{len(sources):,} sources, {entries} entries, {total} whole-file translations, "
-          f"{verified} checked, {pending} drafts remaining, {upstream:,} upstream modules")
+    check_count(progress, "upstream modules", upstream, "PROGRESS.md")
+    check_count(progress, f"declarations in {len(check_abc.WEIGHT_MODULES)} project 11 modules",
+                len(pairs), "PROGRESS.md")
+    check_count(progress, "whole-file translations", total, "PROGRESS.md")
+    check_count(progress, "checked translations", verified, "PROGRESS.md")
+    check_count(progress, "drafts remaining", pending, "PROGRESS.md")
+    print(f"{len(sources):,} original paths, {len(entry_checks)} of {entries} entries checked")
+    print(f"Earlier translations: {verified} of {total} checked, {upstream:,} upstream modules")
 
 
 if __name__ == "__main__":

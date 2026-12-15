@@ -1,14 +1,13 @@
-"""Refresh statement and teaching progress bars, counts and review links from the verification ledger."""
+"""Refresh published statements and maintain the index of earlier translations."""
 from pathlib import Path
 import re
 
 import verification
 
-BAR = Path(".github/teaching-progress.svg")
 STATEMENT_BAR = Path(".github/statement-progress.svg")
 
 
-def bar(checked, total, description="whole-file teaching translations checked"):
+def bar(checked, total, description):
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="540" height="18" viewBox="0 0 540 18" role="img" aria-labelledby="label">
   <title id="label">{checked} of {total} {description} ({checked / total:.1%})</title>
   <rect width="540" height="16" y="1" rx="4" fill="#94a3b8" opacity=".3"/>
@@ -60,7 +59,7 @@ def main():
     sections = {}
     for title, body in re.findall(r"^## (.+?)\n(.*?)(?=^## |\Z)", notes, re.M | re.S):
         for module, _ in re.findall(verification.MODULE_ROW, body, re.M):
-            sections[module] = re.sub(r"[^a-z0-9 ]", "", title.lower()).replace(" ", "-")
+            sections[module] = re.sub(r"[^a-z0-9 -]", "", title.lower()).replace(" ", "-")
     checked = {row["module"] for row in verification.rows(verification.RECORDS)}
     if checked != sections.keys():
         raise SystemExit("Review notes and data/checked.tsv disagree")
@@ -77,16 +76,15 @@ def main():
     p11 = sum(verification.source_key(m)[0] == "project-11"
               for m, _ in re.findall(verification.MODULE_ROW, progress, re.M))
     progress = re.sub(r"\*\*[\d,]+\*\* project 11 files", f"**{p11:,}** project 11 files", progress)
-    total = count + len(targets)
-    verified = len(checked) + len(checks)
-    for file, text in [(path, progress), (Path("README.md"), Path("README.md").read_text())]:
-        if file.name == "README.md":
-            text = re.sub(r"^\*\*Entry checks\*\* · .+$", entry_summary(targets, checks), text, flags=re.M)
-        for label, value in [("whole-file translations", total), ("checked translations", verified),
-                             ("drafts remaining", total - verified)]:
-            text = re.sub(r"[\d,]+ " + label, f"{value:,} {label}", text)
-        file.write_text(text)
-    BAR.write_text(bar(verified, total))
+    total = count
+    verified = len(checked)
+    for label, value in [("whole-file translations", total), ("checked translations", verified),
+                         ("drafts remaining", total - verified)]:
+        progress = re.sub(r"[\d,]+ " + label, f"{value:,} {label}", progress)
+    path.write_text(progress)
+    readme = Path("README.md")
+    readme.write_text(re.sub(r"^\*\*Entry checks\*\* · .+$", entry_summary(targets, checks),
+                             readme.read_text(), flags=re.M))
     STATEMENT_BAR.write_text(statement_bar(targets, checks))
 
 
