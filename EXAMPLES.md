@@ -105,6 +105,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/PathHeight` | [How much height can a detour add?](Notes/PathHeight/README.md) |
 | `Notes/BooleanDiagonals` | [Why does copying one bit give submodularity?](Notes/BooleanDiagonals/README.md) |
 | `Notes/TriangleSlice` | [How does a triangle of edge tests produce a diagonal?](Notes/TriangleSlice/README.md) |
+| `Notes/TwoFixedPoints` | [Why can these group actions have only 12, 24 or 60 elements?](Notes/TwoFixedPoints/README.md) |
 | `Notes/TorsionOrbit` | [What does full Galois image tell us about a torsion point?](Notes/TorsionOrbit/README.md) |
 | `WorkedExamples` | [Why do the explicit rational abc bounds imply the ordinary inequality for every positive ε?](WorkedExamples/README.md) This one uses the entire rational abc proof. |
 
