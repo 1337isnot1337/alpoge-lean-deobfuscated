@@ -185,7 +185,8 @@ run_cmd do
       ``Preliminary.uniform_preliminary_selection, ``Preliminary.uniform_prime_selection_of_local,
       ``UniformTransfer.uniform_prime_selection, ``UniformTransfer.pointwise_transfer,
       ``UniformTransfer.extended_input_bounds, ``UniformTransfer.extended_point_admissible,
-      ``UniformTransfer.extended_relations_vanish, ``UniformTransfer.pointwise_transfer_of_descent,
+      ``UniformTransfer.extended_relations_vanish, ``UniformTransfer.vanishing_transfer,
+      ``UniformTransfer.pointwise_transfer_of_stages,
       ``Membership.factors, ``Membership.first_stage, ``Membership.second_stage,
       ``Membership.radical_bound_from_certificate, ``abc_and_logGap_of_elimination_and_selection,
       ``abc_and_logGap_of_first_stage] do
@@ -500,8 +501,17 @@ def uniform_comparisons(directory):
         "open MvPolynomial",
         original(directory, "P.M44363", (22, 36), (38, 38)),
         original(directory, "P.M09223", (18, 19), (21, 22), (32, 32), (35, 43), (60, 60)),
-        # The full extended system, lines 8–85, for the proof of the pointwise transfer.
+        # The full extended system, lines 8–85, for the proof of the pointwise transfer,
+        # and the substitution and stage data used to descend vanishing.
         original(directory, "P.M44798", (5, 5), (8, 87)),
+        original(directory, "P.M69338", (6, 6), (8, 100)),
+        # The stage increment in P.M87160 lives in a sibling namespace.
+        "end w403962.w089526",
+        "namespace w403962.v823908",
+        original(directory, "P.M87160", (8, 8), (27, 28), (32, 38), (40, 40)),
+        "end w403962.v823908",
+        "namespace w403962.w089526",
+        original(directory, "P.M69338", (6, 6)),
         "open w439130 w439130.E",
         "def originalPointwiseTransfer : Prop := ∀ " + pointwise,
         "section",
@@ -522,6 +532,18 @@ def uniform_comparisons(directory):
         original(directory, "P.M21381", (178, 178), (272, 280)).replace("theorem w191178", "example", 1),
         "  exact RationalAbcReading.UniformTransfer.extended_relations_vanish hι hκ hφ hn hnk hs w513829 hQ hC hq",
         "    w768266 i",
+        "end",
+        "section",
+        original(directory, "P.M39741", (58, 59)),
+        "set_option smartUnfolding false in",
+        original(directory, "P.M39741", (60, 73)).replace(
+            "theorem w310326", "example (lift : RationalAbcReading.UniformTransfer.StageLift)", 1),
+        "  exact lift hn hι hκ hφ hnk hs w513829 hC p hi (P := P) hP",
+        "end",
+        "section",
+        original(directory, "P.M69435", (9, 9), (158, 168)).replace(
+            "theorem w729798", "example (descent : RationalAbcReading.UniformTransfer.SubstitutionDescent)", 1),
+        "  exact descent k hn J z u τ hpq E hP hz' h0",
         "end",
         original(directory, "P.M44798", (89, 89)),
         """
@@ -547,8 +569,16 @@ example : @w330807 = @heightScale ∧ @w495231 = @factorSlot ∧ @w468229 = @ext
 example (bounds : ExtendedInputBounds) (admissible : ExtendedPointAdmissible)
     (relations : ExtendedRelationsVanish) (transfer : VanishingTransfer) : originalPointwiseTransfer :=
   pointwise_transfer bounds admissible relations transfer
-example (transfer : VanishingTransfer) : originalPointwiseTransfer :=
-  pointwise_transfer_of_descent transfer
+example (lift : StageLift) (descent : SubstitutionDescent) : originalPointwiseTransfer :=
+  pointwise_transfer_of_stages lift descent
+
+example : @w629505 = @coordinateWeights ∧ @w727109 = @homogenizingCoordinate ∧
+    @w931646 = @coordinateDegrees ∧ @w223043 = @weightedDegree ∧ @w746791 = @homogenizeToDegree ∧
+    @w460771 = @homogenizeToStage ∧ @w385398 = @homogenizingTail ∧ @w658790 = @truncatedInversePower ∧
+    @w824519 = @extendedSubstitution ∧ @w076313 = @stageDegreeBound ∧ @w630725 = @relationFamily ∧
+    @w848890 = @liftedFactorPowers ∧ @w362266 = @extendedRelationFamily ∧
+    @w305621 = @extendedFactorPowers ∧ @w403962.v823908.w658734 = @stageIncrement :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 end
 """,
