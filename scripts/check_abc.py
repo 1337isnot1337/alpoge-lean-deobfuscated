@@ -185,7 +185,7 @@ run_cmd do
       ``Preliminary.uniform_preliminary_selection, ``Preliminary.uniform_prime_selection_of_local,
       ``UniformTransfer.uniform_prime_selection, ``UniformTransfer.pointwise_transfer,
       ``UniformTransfer.extended_input_bounds, ``UniformTransfer.extended_point_admissible,
-      ``UniformTransfer.pointwise_transfer_of_estimates,
+      ``UniformTransfer.extended_relations_vanish, ``UniformTransfer.pointwise_transfer_of_descent,
       ``Membership.factors, ``Membership.first_stage, ``Membership.second_stage,
       ``Membership.radical_bound_from_certificate, ``abc_and_logGap_of_elimination_and_selection,
       ``abc_and_logGap_of_first_stage] do
@@ -518,6 +518,11 @@ def uniform_comparisons(directory):
         "  exact RationalAbcReading.UniformTransfer.extended_point_admissible hι hκ hφ hn hnk hs w513829 hQ hC hq",
         "    w768266 l",
         "end",
+        "section",
+        original(directory, "P.M21381", (178, 178), (272, 280)).replace("theorem w191178", "example", 1),
+        "  exact RationalAbcReading.UniformTransfer.extended_relations_vanish hι hκ hφ hn hnk hs w513829 hQ hC hq",
+        "    w768266 i",
+        "end",
         original(directory, "P.M44798", (89, 89)),
         """
 open RationalAbcReading RationalAbcReading.UniformTransfer
@@ -542,9 +547,8 @@ example : @w330807 = @heightScale ∧ @w495231 = @factorSlot ∧ @w468229 = @ext
 example (bounds : ExtendedInputBounds) (admissible : ExtendedPointAdmissible)
     (relations : ExtendedRelationsVanish) (transfer : VanishingTransfer) : originalPointwiseTransfer :=
   pointwise_transfer bounds admissible relations transfer
-example (relations : ExtendedRelationsVanish) (transfer : VanishingTransfer) :
-    originalPointwiseTransfer :=
-  pointwise_transfer_of_estimates relations transfer
+example (transfer : VanishingTransfer) : originalPointwiseTransfer :=
+  pointwise_transfer_of_descent transfer
 
 end
 """,
