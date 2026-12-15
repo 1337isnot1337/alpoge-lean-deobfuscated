@@ -15,7 +15,7 @@ apply to the original project. This is a source-level account of the reading edi
 | Start here | What to look for |
 | --- | --- |
 | [The original entry point, renamed](EntryPoints/project-11/AbcInequalityRationals.lean#L1-L33) | It imports the final result from P.M51623 and compares the public definitions with the internal ones. |
-| [The standalone theorem](RationalAbc.lean#L33-L42) | Elimination, the radical bound and uniform prime selection imply both estimates for a given vanishing predicate. |
+| [The standalone theorem](RationalAbc.lean) | Elimination, the radical bound and uniform prime selection imply both estimates for a given vanishing predicate. |
 | [The optional integration](Integration/RationalAbc.lean#L40-L78) | It supplies the three inputs using project 11 lemmas, takes the first estimate, and transports it to the public statement. |
 
 Read the [original modules](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) alongside this guide.
