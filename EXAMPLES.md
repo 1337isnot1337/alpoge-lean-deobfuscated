@@ -80,6 +80,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/LagrangeCoefficients` | [How can samples pick out a single coefficient?](Notes/LagrangeCoefficients/README.md) |
 | `Notes/PrimeFactorization` | [Why does a sum over all primes recover a logarithm?](Notes/PrimeFactorization/README.md) |
 | `Notes/SharedSelection` | [How does one prime-selection bound serve abc, Roth and the Subspace Theorem?](Notes/SharedSelection/README.md) |
+| `Notes/ScaleThreshold` | [How large must J be to dominate every power of log J up to degree K?](Notes/ScaleThreshold/README.md) |
 | `Notes/RothExceptions` | [Which integer pairs can approximate an algebraic number exceptionally well?](Notes/RothExceptions/README.md) |
 | `Notes/ClassTorsion` | [Which class group bound works for every field of a given degree?](Notes/ClassTorsion/README.md) |
 | `Notes/CountingFields` | [How does restricting permutation indices improve the field count?](Notes/CountingFields/README.md) |
