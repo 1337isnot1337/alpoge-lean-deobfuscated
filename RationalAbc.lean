@@ -30,6 +30,7 @@ import RationalAbc.Elimination.HomogeneousLiftLevelZero
 import RationalAbc.Elimination.SingleCoordinateWitt
 import RationalAbc.Elimination.ClosedSupportDerivative
 import RationalAbc.Elimination.WeightedSimplexCount
+import RationalAbc.Elimination.ComplementTranslation
 import RationalAbc.UniformTransfer
 
 /-!
