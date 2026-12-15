@@ -1,6 +1,19 @@
 /- Reading edition
-Bounds the radical of a nonzero integer whose prime factors are at most y by 4ʸ using the
-product of primes up to y.
+P.M30532 · How large can the radical be when all prime factors are small?
+
+The radical rad(m) is the product of the distinct primes dividing m. If m ≠ 0 and every prime
+divisor of m is at most y, the theorem gives rad(m) ≤ 4ʸ, whatever the size of m.
+
+The primes dividing m form a subset of all primes up to y. Every prime is at least 1, so adding
+the missing primes can only increase the product (source lines 14–19). The product of all primes
+up to y is at most 4ʸ by the Mathlib theorem primorial_le_four_pow (line 20).
+
+For m = 360 = 2³ · 3² · 5 and y = 5 the radical is 30, which is also the product of the primes
+up to 5, and 4⁵ = 1024.
+
+For m = n! one can take y = n. So n! grows faster than any fixed power of 4ⁿ while its radical
+is at most 4ⁿ. P.M33532 and P.M75221 use this for n! + b and n! + 1 = m², and P.M96538 uses
+the general form for sums a + b in which a, b and a + b have only small prime factors.
 -/
 
 module

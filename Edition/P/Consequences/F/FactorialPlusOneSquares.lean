@@ -1,6 +1,19 @@
 /- Reading edition
-Rewrites n! + 1 = m² as m = 2k + 1 with n! = 4k(k+1), then derives the stated finiteness
-consequence under radical hypotheses.
+P.M75221 · How does abc bound m when n! + 1 = m²?
+
+Assume the abc inequality for coprime positive integers, with some ε > 0 and constant K. For
+every solution of n! + 1 = m² in natural numbers the result is m ≤ 2K · 4^(n(1 + ε)).
+
+First, m is odd (source lines 12–18). If m were even, n! + 1 would be divisible by 4. For n ≥ 2
+it is odd, and for n ≤ 1 it equals 2. With m = 2k + 1 the equation becomes n! = 4k(k + 1), and
+k > 0 because n! ≠ 0 (lines 19–21). For 5! + 1 = 11² this reads 120 = 4 · 5 · 6.
+
+Now apply abc to the coprime triple k + 1 = (k + 1) (line 29). The product k(k + 1) divides n!,
+so its radical is at most rad(n!), and this is at most 4ⁿ by P.M30532 (lines 26–28). Hence
+k + 1 ≤ K · 4^(n(1 + ε)), and m = 2k + 1 ≤ 2(k + 1) gives the claim (line 40).
+
+Here the radical is bounded by 4ⁿ alone, without a factor m. So P.M32910 can work with this
+estimate for a single ε of any size.
 -/
 
 module
