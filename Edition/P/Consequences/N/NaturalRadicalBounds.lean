@@ -1,7 +1,22 @@
 /- Reading edition
-Combines prime-factor product estimates to establish submultiplicativity, invariance under
-positive powers, an upper bound by the positive input and monotonicity under divisibility
-for nonzero targets.
+P.M66416 · Four properties of the radical, and what happens at zero
+
+Here rad m is the product of the distinct primes dividing m. The set of prime factors of 0
+is empty in Mathlib, so rad 0 = 1, the empty product. This value explains the hypotheses in
+parts 3 and 4 of NaturalRadicalProperties.
+
+1. rad(mn) ≤ rad m · rad n for all m, n (source lines 13–21). For nonzero m and n the primes
+   of mn are the union of the two sets of primes. Multiplying over the union and then over
+   the intersection gives rad m · rad n (line 19), and the product over the intersection is
+   at least 1 (lines 20–21). For m = 6 and n = 10 this is 30 · 2 = 6 · 10. If m or n is 0,
+   the left side is 1 (lines 14–17).
+2. rad(mᵏ) = rad m for k > 0 (line 31). At k = 0 the power is 1, whose radical is 1.
+3. rad m ≤ m for m > 0, since rad m divides m (lines 23–24). At m = 0 it would say 1 ≤ 0.
+4. rad m ≤ rad n if m divides n and n ≠ 0 (lines 26–28): the primes of m are among those of
+   n. The condition on n is needed, as 6 divides 0 and rad 0 = 1.
+
+The proofs that start from abc take these four facts as one hypothesis. P.M75014 supplies
+this theorem for it.
 -/
 
 module

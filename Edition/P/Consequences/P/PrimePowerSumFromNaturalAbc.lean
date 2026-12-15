@@ -1,6 +1,21 @@
 /- Reading edition
-Bounds the radical of pᵗ·m by p·m using standard radical properties, then derives a prime
-power sum bound from a natural number abc type hypothesis.
+P.M24309 · A prime power in one summand counts only once in abc
+
+Let v and w be positive and coprime, and let pᵗ divide w for a prime p. Assume the natural
+abc inequality for one pair ε > 0, K. The theorem gives
+v + w ≤ K (rad(v(v + w)) · p · w/pᵗ)^(1 + ε).
+
+Write w = pᵗm (source line 22). The abc inequality for v + w has rad(v · w · (v + w)) on the
+right (line 24). Splitting off w costs a factor rad w (lines 25–30), and rad w is at most
+rad(pᵗ) · rad m ≤ p · m (lines 10–18). So the factor pᵗ of w is replaced by p. The cofactor
+m = w/pᵗ is bounded by itself, since nothing is known about its primes. The case t = 0 is
+separate: then rad(pᵗ) = 1 ≤ p (lines 14–16).
+
+For v = 1 and w = 2ᵗ with t ≥ 1 we have m = 1, and the bound reads
+1 + 2ᵗ ≤ K (2 · rad(1 + 2ᵗ))^(1 + ε).
+
+To put the larger base into the right-hand side one needs K ≥ 0. This is not assumed. It
+follows because v + w is positive and at most K times a nonnegative power (lines 35–40).
 -/
 
 module

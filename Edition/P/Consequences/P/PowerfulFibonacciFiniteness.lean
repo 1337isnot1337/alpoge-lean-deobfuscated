@@ -1,6 +1,20 @@
 /- Reading edition
-Uses an elementary inequality bounding F by c⁻⁴ to show that a radical lower bound with
-exponent 3/4 leaves only finitely many powerful terms in the relevant sequence.
+P.M01998 · Why are only finitely many Fibonacci numbers powerful?
+
+A positive integer is powerful if p² divides it for every prime p dividing it. The theorem
+has two hypotheses. KFullRadicalPowerBound, proved in P.M02301, gives rad(F)² ≤ F for
+powerful F. FibonacciRadicalLowerBound, derived from abc through P.M79643 and P.M24302,
+gives for every δ > 0 some c > 0 with c · Fₙ^(1 − δ) ≤ rad Fₙ for all n ≥ 1.
+
+Line 30 of the source takes δ = 1/4. Let Fₙ be powerful, F = Fₙ and x = F^(1/4). The lower
+bound is c · x³ ≤ rad F, and the upper bound is rad(F)² ≤ x⁴ (lines 12–20). Together they
+give c² · x⁶ ≤ x⁴, hence c · x ≤ 1 and F ≤ c⁻⁴ (lines 21–26). The two bounds conflict for
+large F because the exponent 3/4 exceeds 1/2.
+
+It remains to pass from F to n. Since n ≤ Fₙ + 1 (line 38), every such index is at most
+⌈c⁻⁴⌉ + 1, and the set of indices lies in a finite interval (line 31). Powerful numbers are
+positive by definition, so n = 0 is not in the set, and n ≥ 1 as the lower bound requires
+(lines 32–33).
 -/
 
 module
