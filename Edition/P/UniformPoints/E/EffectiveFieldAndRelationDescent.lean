@@ -1,6 +1,6 @@
 /- Reading edition
-Develops bounds for polynomial relations, primitive generators, evaluations and quotients,
-and transfers general type and polynomial vanishing through field extensions.
+Factor row evaluations through linear maps to transfer relations from independent copies.
+Build the finitely generated field model and descend the general-type condition.
 -/
 
 import P.AdditionalResults.G.GeneralTypeDescentAndProducts
@@ -126,7 +126,7 @@ theorem exists_linear_factor_of_ker_le {M N P : Type} [AddCommGroup M] [AddCommG
   obtain ⟨u, e⟩ := ((LinearMap.ker f).liftQ g h ∘ₗ f.quotKerEquivRange.symm.toLinearMap).exists_extend
   exact ⟨u, fun a => (DFunLike.congr_fun e ⟨f a, a, rfl⟩).trans
     (congrArg ((LinearMap.ker f).liftQ g h) (f.quotKerEquivRange_symm_apply_image a ⟨a, rfl⟩))⟩
-theorem toTensor2 [Algebra Ω R] [Algebra Ω E] [Algebra Ω K] [Fintype α] [DecidableEq α] [Fintype ν] (j : α → R →ₐ[Ω] E)
+theorem joint_relations_of_independent_copies [Algebra Ω R] [Algebra Ω E] [Algebra Ω K] [Fintype α] [DecidableEq α] [Fintype ν] (j : α → R →ₐ[Ω] E)
     (li : ∀ (κ : Type) (ψ : κ → R), LinearIndependent Ω ψ → LinearIndependent Ω fun J : α → κ => ∏ i, j i (ψ (J i))) (ρ : ν → R)
     {x : α × ν → K} (h : ∀ i, defectIdeal Ω ρ ≤ defectIdeal Ω fun l => x (i, l)) : defectIdeal Ω (fun p : α × ν => j p.1 (ρ p.2)) ≤ defectIdeal Ω x := by
   choose u hu using fun i => exists_linear_factor_of_ker_le (aeval (R := Ω) ρ).toLinearMap (aeval (R := Ω) fun l => x (i, l)).toLinearMap fun P m => h i m
@@ -156,34 +156,34 @@ theorem fin (pow : GenericCompositumExists) (sub : GeneralTypeStableUnderBaseCha
       defectIdeal k (Sum.elim (algebraMap Ω K ∘ e) ξ) ≤ defectIdeal k (Sum.elim (algebraMap Ω K ∘ e) x)) ∧
       ∃ W ≤ adjoin k (range (Sum.elim (algebraMap Ω K ∘ e) ξ)), W ≠ ⊥ ∧ GeneralType2 k W := by
   have := charZero_of_algebra k Ω
-  obtain ⟨L, _, _, j, scale2⟩ := pow.1 Ω R (fg_of_finite_generating_family top) (Fin n)
-  obtain ⟨fL, -, -, hfLSpec, li, -⟩ := pow.2 Ω R (fg_of_finite_generating_family top) interp L (Fin n) j scale2
+  obtain ⟨L, _, _, j, hGenericCopies⟩ := pow.1 Ω R (fg_of_finite_generating_family top) (Fin n)
+  obtain ⟨fL, -, -, hfLSpec, li, -⟩ := pow.2 Ω R (fg_of_finite_generating_family top) interp L (Fin n) j hGenericCopies
   have := left_independent_input_proof fL
   obtain ⟨φ⟩ := emb L
   obtain ⟨σ, y, hy⟩ := exists_isTranscendenceBasis' D R
   have algebraic_independent_generators : AlgebraicIndependent Ω fun p : Fin n × Fin d => ((φ.comp (j p.1)).comp D.val) (u p.2) :=
     ((hfLSpec _ _ (isTranscendenceBasis_sum_elim tb hy)).1.comp (Prod.map id Sum.inl) (Function.injective_id.prodMap Sum.inl_injective)).map' φ.toRingHom.injective
-  obtain ⟨M, _, _, v, j', hjSpec, hWitness⟩ := exists_free_compositum (fun i => (φ.comp (j i)).comp D.val) tb algebraic_independent_generators
+  obtain ⟨M, _, _, v, j', hjSpec, hEmbeddingRestricts⟩ := exists_free_compositum (fun i => (φ.comp (j i)).comp D.val) tb algebraic_independent_generators
   let _ : Algebra k M := ((algebraMap Ω M).comp (algebraMap k Ω)).toAlgebra
   have : IsScalarTower k Ω M := .of_algebraMap_eq fun _ => rfl
   obtain ⟨W, g, al⟩ := h M j' hjSpec
   refine ⟨φ ∘ fun p => j p.1 (ρ p.2), fun i => (defect_ideal_comp_algHom (φ.comp (j i)) ρ).ge, fun x hx Q m => (ev e x Q).symm.trans
-    (((defect_ideal_comp_algHom φ _).trans_le (toTensor2 j li ρ hx)) ((ev e _ Q).trans m)), adjoin k (range ((v.restrictScalars k).comp W.val)),
+    (((defect_ideal_comp_algHom φ _).trans_le (joint_relations_of_independent_copies j li ρ hx)) ((ev e _ Q).trans m)), adjoin k (range ((v.restrictScalars k).comp W.val)),
     adjoin_le_iff.2 (range_subset_iff.2 fun a => ?_), fun z => ?_, valuation_det_le_pow_finrank sub _ g⟩
-  · generalize hDataZ : adjoin k (range (Sum.elim (algebraMap Ω K ∘ e) (φ ∘ fun p : Fin n × ν => j p.1 (ρ p.2)))) = Z
+  · generalize hGeneratedField : adjoin k (range (Sum.elim (algebraMap Ω K ∘ e) (φ ∘ fun p : Fin n × ν => j p.1 (ρ p.2)))) = Z
     have c : ∀ c, algebraMap Ω K c ∈ Z.toSubfield := fun c => map_mem_of_mem_adjoin4 (algebraMap Ω K) Z.toSubfield
       (fun c => IsScalarTower.algebraMap_apply k Ω K c ▸ Z.algebraMap_mem c)
-      (forall_mem_range.2 fun i => hDataZ.le (subset_adjoin _ _ ⟨.inl i, rfl⟩)) (hAdjoinTop31.ge mem_top)
+      (forall_mem_range.2 fun i => hGeneratedField.le (subset_adjoin _ _ ⟨.inl i, rfl⟩)) (hAdjoinTop31.ge mem_top)
     refine map_mem_of_mem_adjoin4 (v : M →+* K) Z.toSubfield (fun a => (v.commutes a).symm ▸ c a) (fun a m => ?_) ((adjoin_ranges_eq_top_of_full_family hjSpec).ge mem_top)
     obtain ⟨i, r, rfl⟩ := mem_iUnion.1 m
     have := map_mem_of_mem_adjoin4 (φ.comp (j i) : R →+* K) Z.toSubfield (fun a => ((φ.comp (j i)).commutes a).symm ▸ c a)
-      (forall_mem_range.2 fun l => hDataZ.le (subset_adjoin _ _ ⟨.inr (i, l), rfl⟩)) (top.ge (mem_top (x := (r : R))))
-    exact (congrArg (· ∈ Z.toSubfield) (hWitness i r)).mpr this
+      (forall_mem_range.2 fun l => hGeneratedField.le (subset_adjoin _ _ ⟨.inr (i, l), rfl⟩)) (top.ge (mem_top (x := (r : R))))
+    exact (congrArg (· ∈ Z.toSubfield) (hEmbeddingRestricts i r)).mpr this
   · have := isAlgebraic_map_of_isAlgebraic (K' := Ω) (v : M →+* K) (fun c : adjoin Ω (W : Set M) => isAlgebraic_map_of_mem_adjoin (v : M →+* K)
       (fun a => (v.commutes a).symm ▸ isAlgebraic_algebraMap a) (fun a m => by
         obtain ⟨c, e⟩ := mem_bot.1 (z.le (subset_adjoin _ _ ⟨⟨a, m⟩, rfl⟩))
         exact (congrArg _ e).mp ((isAlgebraic_algebraMap c).tower_top Ω)) c.2) (al.isAlgebraic (j' ⟨0, n0⟩ (u ⟨0, d0⟩)))
-    exact algebraic_independent_generators.transcendental (⟨0, n0⟩, ⟨0, d0⟩) ((congrArg _ (hWitness _ _)).mp this)
+    exact algebraic_independent_generators.transcendental (⟨0, n0⟩, ⟨0, d0⟩) ((congrArg _ (hEmbeddingRestricts _ _)).mp this)
 
 variable [Algebra Ω F] [Algebra F L] [Algebra Ω L] [IsScalarTower Ω F L] {ξ : ν → L}
 variable (k Ω F ξ) in
@@ -287,22 +287,22 @@ theorem bounded_generators_of_defect_ideal_equations (hTupleBounds3 : ImportedFr
     exacts [hφ _, rfl]
   rw [← hx, ← s, ← ev]
   exact (gen E _).2 (fun A a => by rw [ev, s, hx]; exact hpProp (Ideal.subset_span (.inl a))) ((ev e ρ Q).trans m)
-variable (right_base_of_compatible_forms : ImportedFramework.polynomialClosureProperties) [Algebra Qbar L] {z : τ → L}
-include right_base_of_compatible_forms
+variable (hPolynomialClosure : ImportedFramework.polynomialClosureProperties) [Algebra Qbar L] {z : τ → L}
+include hPolynomialClosure
 theorem exists_relation_of_size_at_most {a : L} (h : BoundedAlgebraicPresentation z g a) (c : card τ + 1 ≤ g) :
     ∃ P ≠ (0 : MvPolynomial (Option τ) Qbar), productCoeff (g + 2) P ∧ aeval (fun o : Option τ => o.elim a z) P = 0 := by
   obtain ⟨-, H, a, b, e⟩ := h
   exact ⟨_, (map_ne_zero_iff _ (map_injective _ (algebraMap ℤ Qbar).injective_int)).2 a,
-    (right_base_of_compatible_forms L (Option τ) Empty g (by simpa using c)).2.2.1 H b, (aeval_map_algebraMap Qbar _ H).trans e⟩
-theorem size_at_most_of_separating_polynomial (hExtension32 : ImportedFramework.equivalenceExtension) {η : ι → L} {c c' : L} {P : MvPolynomial (Option ι) Qbar} (n : card τ + card ι + 1 ≤ g) (h : ∀ i, BoundedAlgebraicPresentation z g (η i)) (p : productCoeff g P)
+    (hPolynomialClosure L (Option τ) Empty g (by simpa using c)).2.2.1 H b, (aeval_map_algebraMap Qbar _ H).trans e⟩
+theorem size_at_most_of_separating_polynomial (hEquivalenceExtension : ImportedFramework.equivalenceExtension) {η : ι → L} {c c' : L} {P : MvPolynomial (Option ι) Qbar} (n : card τ + card ι + 1 ≤ g) (h : ∀ i, BoundedAlgebraicPresentation z g (η i)) (p : productCoeff g P)
     (e : aeval (fun o : Option ι => o.elim c η) P = 0) (e' : aeval (fun o : Option ι => o.elim c' η) P ≠ 0) : BoundedAlgebraicPresentation z (U 10 (g + 2)) c := by
-  refine ⟨le_trans (by omega) (le_U _ _), U_add 1 9 (g + 2) ▸ (right_base_of_compatible_forms L (Option τ) Empty _ (le_trans (by simp; omega) (le_U _ _))).2.2.2.2.2.1 _
+  refine ⟨le_trans (by omega) (le_U _ _), U_add 1 9 (g + 2) ▸ (hPolynomialClosure L (Option τ) Empty _ (le_trans (by simp; omega) (le_U _ _))).2.2.2.2.2.1 _
     (by_contra fun no => ?_)⟩
   obtain ⟨E, _, _, _, y, algebraic_independent_generators⟩ : ∃ (E : Type) (_ : Field E) (_ : Algebra Qbar E) (_ : IsAlgClosed E) (y : Option τ → E), AlgebraicIndependent Qbar y :=
     ⟨AlgebraicClosure (FractionRing (MvPolynomial (Option τ) Qbar)), inferInstance, inferInstance, inferInstance, _,
       ((MvPolynomial.algebraicIndependent_X (Option τ) Qbar).map' (f := IsScalarTower.toAlgHom Qbar _ (FractionRing (MvPolynomial (Option τ) Qbar)))
         (IsFractionRing.injective _ _)).map' (f := IsScalarTower.toAlgHom Qbar _ _) (RingHom.injective (algebraMap (FractionRing (MvPolynomial (Option τ) Qbar)) _))⟩
-  obtain ⟨w, scaleChain⟩ := (hExtension32 E (Option τ) (Option ι) (g + 2) (by simp; omega) ‹_›).1 L (fun o => o.elim c z) y (fun o => o.elim c' η) fun Q q =>
+  obtain ⟨w, scaleChain⟩ := (hEquivalenceExtension E (Option τ) (Option ι) (g + 2) (by simp; omega) ‹_›).1 L (fun o => o.elim c z) y (fun o => o.elim c' η) fun Q q =>
     ⟨fun a => by rw [show Q = 0 from by_contra fun b => no ⟨Q, b, q, a⟩, map_zero], fun a => by rw [algebraicIndependent_iff.1 algebraic_independent_generators Q a, map_zero]⟩
   have mv : ∀ {σ : Type} (f : Option σ → Option τ ⊕ Option ι) (_ : f.Injective) {Q : MvPolynomial (Option σ) Qbar} (_ : productCoeff (g + 2) Q),
       aeval (fun o : Option σ => o.elim (Sum.elim (fun o => o.elim c z) (fun o => o.elim c' η) (f none))
@@ -315,7 +315,7 @@ theorem size_at_most_of_separating_polynomial (hExtension32 : ImportedFramework.
     ((mv (fun o => o.elim (.inl none) (.inr ∘ some)) (by rintro (_ | _) (_ | _) h <;> simp_all) (p.mono (by omega))).1 e)
     (mt (mv .inr Sum.inr_injective (p.mono (by omega))).2 e')
   have a2 : ∀ i, IsAlgebraic (adjoin Qbar (range (y ∘ some))) (w (some i)) := fun i => by
-    obtain ⟨Q, q0, q, b⟩ := exists_relation_of_size_at_most right_base_of_compatible_forms (h i) (by omega)
+    obtain ⟨Q, q0, q, b⟩ := exists_relation_of_size_at_most hPolynomialClosure (h i) (by omega)
     exact (FiberDifferentialBounds.S.degree4 (x := fun o => o.elim (w (some i)) (y ∘ some)) (algebraic_independent_generators.comp _ (Option.some_injective _)) q0
       ((mv (fun o => o.elim (.inr (some i)) (.inl ∘ some)) (by rintro (_ | _) (_ | _) h <;> simp_all) q).1 b)).1.isAlgebraic
   have a3 : IsAlgebraic (adjoin Qbar (range (y ∘ some))) (y none) := isAlgebraic_map_of_isAlgebraic (RingHom.id E) (fun c : adjoin Qbar (range (w ∘ some)) =>
@@ -328,23 +328,23 @@ theorem hIndexBound5 {w : ι → L} (h : ∀ l, BoundedAlgebraicPresentation z G
     BoundedAlgebraicPresentation z (U 2 G) (∑ l, aeval w (f l)) := by
   have l := le_U 1 G
   rw [← map_sum, ← U_add 1 1]
-  exact (((right_base_of_compatible_forms L ι τ _ (by omega)).2.2.2.2.2.2 z algebraic_independent_generators).2 w fun l => (h l).mono (le_U 1 G)).1 _
-    (ImportedFramework.boundedRational_aeval ((right_base_of_compatible_forms L ι γ G (by omega)).2.1 f p).1 (by omega))
+  exact (((hPolynomialClosure L ι τ _ (by omega)).2.2.2.2.2.2 z algebraic_independent_generators).2 w fun l => (h l).mono (le_U 1 G)).1 _
+    (ImportedFramework.boundedRational_aeval ((hPolynomialClosure L ι γ G (by omega)).2.1 f p).1 (by omega))
 theorem exists_primitive_sum_of_bounded_size {w : ι → L} (h : ∀ l, BoundedAlgebraicPresentation z g (w l)) (c : card τ + 1 ≤ g) (n : (g + 2) ^ card ι + 2 * card ι + g + 1 ≤ G) :
     ∃ n : ι → ℕ, BoundedAlgebraicPresentation z (U 2 G) (∑ l, (n l : L) * w l) ∧ ∀ l, w l ∈ adjoin Qbar (insert (∑ l, (n l : L) * w l) (range z)) := by
   have := charZero_of_algebra Qbar (adjoin Qbar (range z))
   obtain ⟨m, b, e⟩ := exists_scalar_mul_integral_poly (k := adjoin Qbar (range z)) (c := w) (g := g + 2) fun l => by
-    obtain ⟨Q, q0, q, b⟩ := exists_relation_of_size_at_most right_base_of_compatible_forms (h l) c
+    obtain ⟨Q, q0, q, b⟩ := exists_relation_of_size_at_most hPolynomialClosure (h l) c
     exact (FiberDifferentialBounds.S.degree4 (x := fun o => o.elim (w l) z) algebraic_independent_generators q0 b).imp_right fun a => a.trans ((degreeOf_le_totalDegree _ _).trans q.1)
   refine ⟨m, ?_, fun l => map_mem_of_mem_adjoin4 (RingHom.id L) (adjoin Qbar (insert (∑ l, (m l : L) * w l) (range z))).toSubfield
     (fun a => adjoin.mono _ _ _ (subset_insert _ _) a.2) (fun a q => subset_adjoin _ _ (.inl q)) (e l)⟩
-  have := hIndexBound5 right_base_of_compatible_forms algebraic_independent_generators (G := G) (fun l => (h l).mono (by omega)) (fun l => monomial (Finsupp.single l 1) ((m l : ℤ) : Qbar))
+  have := hIndexBound5 hPolynomialClosure algebraic_independent_generators (G := G) (fun l => (h l).mono (by omega)) (fun l => monomial (Finsupp.single l 1) ((m l : ℤ) : Qbar))
     (fun l => ImportedFramework.productCoeff_monomial (by omega) (ImportedFramework.boundedNum_int (by have := b l; omega)) (by simp; omega)) (by omega)
   simpa [aeval_monomial] using this
 theorem size_at_most_aeval [Algebra F L] {ξ : ν → L} (a : MvPolynomial ν F) (h : ∀ l, BoundedAlgebraicPresentation z G (ξ l)) (h' : ∀ m ∈ a.support, BoundedAlgebraicPresentation z G (algebraMap F L (a.coeff m)))
     (n : 2 * a.support.card + card ν + card τ + a.totalDegree + 2 ≤ G) : BoundedAlgebraicPresentation z (U 2 G) (aeval ξ a) := by
   classical
-  have := hIndexBound5 right_base_of_compatible_forms algebraic_independent_generators (w := Sum.elim (fun m : a.support => algebraMap F L (a.coeff m)) ξ) (Sum.forall.2 ⟨fun m => h' _ m.2, h⟩)
+  have := hIndexBound5 hPolynomialClosure algebraic_independent_generators (w := Sum.elim (fun m : a.support => algebraMap F L (a.coeff m)) ξ) (Sum.forall.2 ⟨fun m => h' _ m.2, h⟩)
     (fun m : a.support => X (.inl m) * rename .inr (monomial m.1 1)) (fun m => ⟨(totalDegree_mul _ _).trans ((add_le_add (totalDegree_X _).le
       ((totalDegree_rename_le _ _).trans ((totalDegree_monomial_le _ _).trans (le_totalDegree m.2)))).trans (by omega)), fun _ => by
         rw [rename_monomial, X, monomial_mul_monomial, coeff_monomial, mul_one]
@@ -353,7 +353,7 @@ theorem size_at_most_aeval [Algebra F L] {ξ : ν → L} (a : MvPolynomial ν F)
   simp only [map_mul, aeval_X, aeval_rename, Sum.elim_comp_inr, Sum.elim_inl, aeval_monomial, map_one, one_mul] at this
   rwa [a.as_sum, map_sum, ← Finset.sum_coe_sort, Finset.sum_congr rfl fun _ _ => aeval_monomial _ _ _]
 theorem size_at_most_div {a b : L} (h : BoundedAlgebraicPresentation z G a) (h' : BoundedAlgebraicPresentation z G b) (base_specialization : b ≠ 0) (n : card τ + 2 ≤ G) : BoundedAlgebraicPresentation z (U 1 G) (a / b) :=
-  (((right_base_of_compatible_forms L (Fin 2) τ G (by simp; omega)).2.2.2.2.2.2 z algebraic_independent_generators).2 ![a, b] (Fin.forall_fin_two.2 ⟨h, h'⟩)).1 _
+  (((hPolynomialClosure L (Fin 2) τ G (by simp; omega)).2.2.2.2.2.2 z algebraic_independent_generators).2 ![a, b] (Fin.forall_fin_two.2 ⟨h, h'⟩)).1 _
     ⟨X 0, X 1, ImportedFramework.poly_bound_X (by omega) _, ImportedFramework.poly_bound_X (by omega) _, by simpa using base_specialization, by simpa using mul_div_cancel₀ a base_specialization⟩
 end
 
@@ -365,7 +365,7 @@ theorem aeval_option_map_eq_zero_iff {k K L ι : Type} [Field k] [Field K] [Fiel
     aeval (fun o : Option ι => o.elim (φ a) (φ ∘ x)) P = 0 ↔ aeval (fun o : Option ι => o.elim a x) P = 0 := by
   rw [← _root_.map_eq_zero φ, ← aeval_mem_of_total_degree_le, show φ ∘ (fun o : Option ι => o.elim a x) = fun o => o.elim (φ a) (φ ∘ x) from
     _root_.funext fun o => by cases o <;> rfl]
-theorem pre (right_base_of_compatible_forms : ImportedFramework.polynomialClosureProperties) (hExtension32 : ImportedFramework.equivalenceExtension) (hTupleBounds3 : ImportedFramework.tupleAndIdealClosureBounds) (ids : ImportedFramework.coordinateSizeAndIdealBounds) (down : GeneralTypeDescends) {Ω K L ι : Type} (F : Type) [Field Ω] [Field F] [Field K] [Field L]
+theorem pre (hPolynomialClosure : ImportedFramework.polynomialClosureProperties) (hEquivalenceExtension : ImportedFramework.equivalenceExtension) (hTupleBounds3 : ImportedFramework.tupleAndIdealClosureBounds) (ids : ImportedFramework.coordinateSizeAndIdealBounds) (down : GeneralTypeDescends) {Ω K L ι : Type} (F : Type) [Field Ω] [Field F] [Field K] [Field L]
     [Fintype ι] [Algebra Qbar Ω] [Algebra Ω F] [Algebra F K] [Algebra Ω K] [Algebra Qbar K] [Algebra K L] [IsScalarTower Qbar Ω K] [IsScalarTower Ω F K]
     [IsAlgClosed K] [IsAlgClosed F] [Algebra.IsAlgebraic Ω F] {N s c B g G : ℕ} {e : ι → Ω} (hAdjoinTop31 : adjoin Qbar (range e) = ⊤)
     (scaleChain : BoundedDefectTuple s (algebraMap Ω K ∘ e)) (n : card ι + N ≤ s) {T : Set (MvPolynomial (ι ⊕ Fin N) Qbar)} (hT : ∀ A ∈ T, productCoeff s A) {ξ : Fin N → L}
@@ -444,7 +444,7 @@ theorem pre (right_base_of_compatible_forms : ImportedFramework.polynomialClosur
   have hSizeMapped : ∀ l, BoundedAlgebraicPresentation (j ∘ z) (U 65 (2 * s + 2)) (j (Sum.elim (algebraMap Ω R ∘ e) ρ l)) := fun l => (size_at_most_map_iff (j : R →+* M)).2 (S1 l)
   have hCoeffSize : ∀ o m, BoundedAlgebraicPresentation (j ∘ z) g (algebraMap F M ((b o).coeff m)) := fun o m => by
     obtain ⟨P, p, u, a', u'⟩ := (ha o).2 m
-    have := size_at_most_of_separating_polynomial right_base_of_compatible_forms hExtension32 (z := v ∘ j ∘ z) (g := U 65 (2 * s + 2) + c) (by omega)
+    have := size_at_most_of_separating_polynomial hPolynomialClosure hEquivalenceExtension (z := v ∘ j ∘ z) (g := U 65 (2 * s + 2) + c) (by omega)
       (fun i => (congrArg _ (cm (e i))).mp (((size_at_most_map_iff (v : M →+* L)).2 (hSizeMapped (.inl i))).mono (by omega))) (p.mono (by omega))
       ((aeval_option_map_eq_zero_iff (IsScalarTower.toAlgHom Qbar K L) _ _ P).2 u) (mt (aeval_option_map_eq_zero_iff (IsScalarTower.toAlgHom Qbar K L) _ _ P).1 u')
     rw [coeff_map] at this
@@ -453,22 +453,22 @@ theorem pre (right_base_of_compatible_forms : ImportedFramework.polynomialClosur
   have slotLabels : card (Σ o, (b o).support) ≤ (s + 2) * (c + 1) ^ s := Fintype.card_sigma.trans_le
     ((Finset.sum_le_card_nsmul _ _ _ fun o _ => (Fintype.card_coe _).trans_le (hSupportCard o)).trans (Nat.mul_le_mul_right _ (by simp; omega)))
   have hPowLeMul : (c + 1) ^ s ≤ (s + 2) * (c + 1) ^ s := Nat.le_mul_of_pos_left _ (by omega)
-  have scale2 : ∀ x ≤ B, (g + 2) ^ x + 2 * x + g + 1 ≤ G := fun x h => by
+  have hGenericCopies : ∀ x ≤ B, (g + 2) ^ x + 2 * x + g + 1 ≤ G := fun x h => by
     have := Nat.pow_le_pow_right (show 0 < g + 2 by omega) h
     omega
-  obtain ⟨n₁, hn1Bound, hPrimitiveSum⟩ := exists_primitive_sum_of_bounded_size right_base_of_compatible_forms algebraic_independent_generators (w := fun p : Σ o, (b o).support => algebraMap F M ((b p.1).coeff p.2)) (fun p => hCoeffSize _ _) (by omega)
-    (scale2 _ (by omega))
+  obtain ⟨n₁, hn1Bound, hPrimitiveSum⟩ := exists_primitive_sum_of_bounded_size hPolynomialClosure algebraic_independent_generators (w := fun p : Σ o, (b o).support => algebraMap F M ((b p.1).coeff p.2)) (fun p => hCoeffSize _ _) (by omega)
+    (hGenericCopies _ (by omega))
   obtain ⟨ω, hω⟩ : ∃ ω, algebraMap F M ω = ∑ p : Σ o, (b o).support, (n₁ p : M) * algebraMap F M ((b p.1).coeff p.2) :=
     ⟨∑ p : Σ o, (b o).support, (n₁ p : F) * (b p.1).coeff p.2, by simp only [map_sum, map_mul, map_natCast]⟩
   rw [← hω] at hn1Bound hPrimitiveSum
-  obtain ⟨n₂, p1, p2⟩ := exists_primitive_sum_of_bounded_size right_base_of_compatible_forms tb.1 (fun l => (S1 l).mono (show _ ≤ g by omega)) (by omega) (scale2 _ (by omega))
+  obtain ⟨n₂, p1, p2⟩ := exists_primitive_sum_of_bounded_size hPolynomialClosure tb.1 (fun l => (S1 l).mono (show _ ≤ g by omega)) (by omega) (hGenericCopies _ (by omega))
   generalize ∑ l, (n₂ l : R) * Sum.elim (algebraMap Ω R ∘ e) ρ l = θ at p1 p2
   have hAdjoinTop : adjoin Qbar (insert θ (range z)) = ⊤ := top_unique fun a _ => map_mem_of_mem_adjoin4 (RingHom.id R) (adjoin Qbar (insert θ (range z))).toSubfield
     (fun c => map_mem_of_mem_adjoin4 (algebraMap Ω R) (adjoin Qbar (insert θ (range z))).toSubfield
       (fun c => IsScalarTower.algebraMap_apply Qbar Ω R c ▸ (adjoin Qbar (insert θ (range z))).algebraMap_mem c)
       (forall_mem_range.2 fun i => p2 (.inl i)) (hAdjoinTop31.ge mem_top)) (forall_mem_range.2 fun i => p2 (.inr i)) (top.ge mem_top)
-  obtain ⟨P, P0, hPSize, hPRelation⟩ := exists_relation_of_size_at_most right_base_of_compatible_forms (p1.mono hU2LeU3) (by omega)
-  have hEvalSize : ∀ o, BoundedAlgebraicPresentation (j ∘ z) (U 2 G) (aeval (j ∘ ρ) (b o)) := fun o => size_at_most_aeval right_base_of_compatible_forms algebraic_independent_generators _ (fun l => (hSizeMapped (.inr l)).mono (by omega))
+  obtain ⟨P, P0, hPSize, hPRelation⟩ := exists_relation_of_size_at_most hPolynomialClosure (p1.mono hU2LeU3) (by omega)
+  have hEvalSize : ∀ o, BoundedAlgebraicPresentation (j ∘ z) (U 2 G) (aeval (j ∘ ρ) (b o)) := fun o => size_at_most_aeval hPolynomialClosure algebraic_independent_generators _ (fun l => (hSizeMapped (.inr l)).mono (by omega))
     (fun m _ => (hCoeffSize o m).mono (by omega)) (by have := hSupportCard o; have := hTotalDegreeLe o; rw [Fintype.card_fin]; omega)
   have hEvalMemAdjoin : ∀ o, aeval (j ∘ ρ) (b o) ∈ adjoin Ω (insert (algebraMap F M ω) (range j)) := fun o => by
     rw [aeval_def, eval₂_eq]
@@ -481,7 +481,7 @@ theorem pre (right_base_of_compatible_forms : ImportedFramework.polynomialClosur
   have hRangeElim : range (Sum.elim w fun _ : ι => w 0) = range w :=
     subset_antisymm (range_subset_iff.2 (Sum.forall.2 ⟨fun i => ⟨_, rfl⟩, fun i => ⟨_, rfl⟩⟩)) (range_subset_iff.2 fun i => ⟨.inl i, rfl⟩)
   have eq : ∀ a, BoundedAlgebraicPresentation (j ∘ z) (U 3 G) a → ∃ P ≠ (0 : MvPolynomial (Option (Fin q ⊕ Fin d)) Qbar), P.totalDegree ≤ U 3 G + 2 ∧
-      aeval (fun o : Option _ => o.elim a (j ∘ z)) P = 0 := fun a h => (exists_relation_of_size_at_most right_base_of_compatible_forms h (by omega)).imp fun _ p => ⟨p.1, p.2.1.1, p.2.2⟩
+      aeval (fun o : Option _ => o.elim a (j ∘ z)) P = 0 := fun a h => (exists_relation_of_size_at_most hPolynomialClosure h (by omega)).imp fun _ p => ⟨p.1, p.2.1.1, p.2.2⟩
   refine ⟨R, M, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, inferInstance, ρ, j, q, d, _, _, z, θ, ω, Sum.elim w fun _ => w 0, Sum.elim 0 e, hz, top,
     fun x => (gen K x).trans (forall₂_congr fun A _ => by rw [ev]), fun a al => ?_,
@@ -503,7 +503,7 @@ theorem pre (right_base_of_compatible_forms : ImportedFramework.polynomialClosur
   · rw [hRangeElim]
     rintro _ (rfl | ⟨i, rfl⟩ | ⟨i | i, rfl⟩)
     · exact eq _ (hn1Bound.mono hU2LeU3)
-    · exact eq _ (hw i ▸ U_add 1 2 G ▸ size_at_most_div right_base_of_compatible_forms algebraic_independent_generators (hEvalSize _) (hEvalSize _) ((_root_.map_ne_zero v).1 a0) (by omega))
+    · exact eq _ (hw i ▸ U_add 1 2 G ▸ size_at_most_div hPolynomialClosure algebraic_independent_generators (hEvalSize _) (hEvalSize _) ((_root_.map_ne_zero v).1 a0) (by omega))
     · exact ⟨X none, X_ne_zero _, (totalDegree_X _).trans_le (by omega), by simp⟩
     · exact eq _ ((congrArg _ (j.commutes (e i))).mp ((hSizeMapped (.inl i)).mono (by omega)))
   · rw [hRangeElim]
