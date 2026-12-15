@@ -14,7 +14,7 @@ set_option linter.unusedSectionVars false
 
 namespace ValuationHeights3.EndomorphismEquations
 open MvPolynomial Sum SupplementaryConsequences SupplementaryConsequences.C SupplementaryConsequences.C.Construction16 ArithmeticCore.V.Vojta ArithmeticCore.HeightGrowth
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open BoundContext (algebraicTupleLogHeight affineHeight_smul3 affineHeight_pow affineHeight_const normalized_log_height_nonneg3)
 open Fintype (card)
 attribute [local irreducible] SupplementaryConsequences.slotDegree

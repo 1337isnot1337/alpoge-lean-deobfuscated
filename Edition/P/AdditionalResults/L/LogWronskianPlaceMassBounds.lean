@@ -12,7 +12,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open MvPolynomial IntermediateField Filter E291425 ENNReal
+open MvPolynomial IntermediateField Filter ArithmeticBackground ENNReal
 noncomputable section
 
 abbrev LinearVojtaBound : Prop := ArithmeticCore.V.LogJacobianHeightBound3 Set.univ fun C L => C * (1 + L)

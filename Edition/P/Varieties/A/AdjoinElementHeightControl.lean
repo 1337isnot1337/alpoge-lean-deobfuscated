@@ -13,7 +13,7 @@ set_option autoImplicit false
 namespace ProjectiveVarieties2.B
 open MvPolynomial
 theorem adjoin_height_control : AdjoinHeightControl := by
-  refine ⟨fun K _ _ p τ z h => ?_, fun F _ _ w b h => (mul_le_mul_of_nonneg_right (E291425.le_inv_norm_of_lt_one w h) (Nat.cast_nonneg _)).trans_eq (inv_mul_cancel₀ (zero_lt_one.trans (E291425.one_lt_prime_norm w)).ne')⟩
+  refine ⟨fun K _ _ p τ z h => ?_, fun F _ _ w b h => (mul_le_mul_of_nonneg_right (ArithmeticBackground.le_inv_norm_of_lt_one w h) (Nat.cast_nonneg _)).trans_eq (inv_mul_cancel₀ (zero_lt_one.trans (ArithmeticBackground.one_lt_prime_norm w)).ne')⟩
   obtain ⟨a, b, n, rfl⟩ := Normalization.exists_quotient_repr2 h
   obtain ⟨c, hc⟩ := ProjectiveVarieties2.HeightSpecialization.exists_logHeight_eval_le (map (algebraMap ℤ ℚ) a)
   obtain ⟨c', hc'⟩ := ProjectiveVarieties2.HeightSpecialization.exists_logHeight_eval_le (map (algebraMap ℤ ℚ) b)

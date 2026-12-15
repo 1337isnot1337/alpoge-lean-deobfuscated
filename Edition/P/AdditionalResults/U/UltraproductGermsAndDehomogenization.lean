@@ -11,7 +11,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConditions.IntersectionCountBound
-open MvPolynomial Filter BoundContext E291425 SupplementaryConditions.TraceForms
+open MvPolynomial Filter BoundContext ArithmeticBackground SupplementaryConditions.TraceForms
 noncomputable section
 
 theorem eventually_exists_place_extending {K F : Type} [Field K] [Field F] (f : K →+* F) (G : Finset (Germ hyperfilterNat K)) :

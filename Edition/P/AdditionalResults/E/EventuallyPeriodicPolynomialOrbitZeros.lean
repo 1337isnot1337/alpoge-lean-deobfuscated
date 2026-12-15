@@ -7,7 +7,7 @@ Jacobian hypotheses.
 import P.AdditionalResults.O.OrbitZeroSetProgressionStatements
 import P.AdditionalResults.P.PolynomialOrbitForwardDifferences
 
-namespace E291425
+namespace ArithmeticBackground
 open MvPolynomial
 
 def EventuallyPeriodicSet (S : Set ℕ) : Prop := ∃ a π : ℕ, 0 < π ∧ ∀ n ≥ a, n + π ∈ S ↔ n ∈ S
@@ -74,4 +74,4 @@ theorem eventually_periodic_orbit_zeros {O σ : Type} [CommRing O] [IsDomain O] 
   obtain ⟨j, π, hPiNe11, h⟩ := PolynomialOrbitDifferences.exists_progression_fwd_diff_dvd (q := (p : O) ^ 2) (by rwa [← pow_add]) F x hx hIndexJ H
   exact EventuallyPeriodicSet.of_residue_classes_full_or_finite j π hPiNe11 fun i _ => or_iff_not_imp_right.2 (PolynomialOrbitDifferences.eq_zero_of_infinite_zeros_of_fwd_diff_dvd hp hunit hsep _ (h i))
 
-end E291425
+end ArithmeticBackground

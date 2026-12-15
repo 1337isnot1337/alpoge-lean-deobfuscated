@@ -13,7 +13,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace SupplementaryConditions.T
 open SupplementaryConditions.K
-open E291425 (Qbar CoordDual)
+open ArithmeticBackground (Qbar CoordDual)
 open MvPolynomial hiding funext
 open Matrix hiding map
 open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2 PeriodicPointsDense PrimeDivisorDescent)
@@ -106,7 +106,7 @@ theorem cutOutInWeight_false : IsHomogeneousZeroLocus k₀ g fun _ => False :=
 theorem IsHomogeneousZeroLocus.union3 {p q : CoordSpace L 2 → Prop} : IsHomogeneousZeroLocus k₀ g p → IsHomogeneousZeroLocus k₀ g q → IsHomogeneousZeroLocus k₀ g fun y => p y ∨ q y := fun ⟨G, a, b⟩ ⟨G', c, d⟩ =>
   ⟨G * G', a.mul c, fun y => by rw [map_mul, map_mul, mul_eq_zero, b, d]⟩
 theorem exists_invariant_cutout (den : PeriodicPointsDense) (hRemaining3 : PrimeDivisorDescent) [IsAlgClosed K] [IsAlgClosed L] [CharZero L] [Algebra K L] (c : IsRelAlgClosed2 k₀)
-    (f : E291425.HomogeneousSelfMap K 2) (d2 : 2 ≤ f.d)
+    (f : ArithmeticBackground.HomogeneousSelfMap K 2) (d2 : 2 ≤ f.d)
     (h : ∀ (y : CoordSpace L 2) a b, b < a → f.map_mem2^[a] y = f.map_mem2^[b] y → ∀ i j, (g.1 *ᵥ y) i / (g.1 *ᵥ y) j ∈ k₀)
     (A : ProjPolynomial K 2) (hAPos10 : A ≠ 0) (hA : ∀ E, Prime E → E ∣ A → ∃ q m, TraceForms.IsPeriodic3 f q ∧ E ∣ (f.pow m).pull q) :
     ∃ p, IsHomogeneousZeroLocus k₀ g p ∧ (∀ y, p y → p (f.map_mem2 y)) ∧ ∀ y, aeval y A = 0 → p y := by
@@ -157,7 +157,7 @@ theorem exists_invariant_cutout (den : PeriodicPointsDense) (hRemaining3 : Prime
     obtain ⟨q, m, ⟨hqProp, hmProp, l, hlProp, s, hInnerSpec⟩, s', hOuterSpec⟩ := hA E pE (dvd_mul_right _ _)
     have hPullFactor : ∀ n (x s : ProjPolynomial K 2), (f.pow n).pull q = x * s → ∀ y : CoordSpace L 2,
         aeval (f.map_mem2^[n] y) q = aeval y x * aeval y s := fun n x s e y => by
-      rw [← f.pow_eval_eq_iterate, ← E291425.HomogeneousSelfMap.aeval_pull, e, map_mul]
+      rw [← f.pow_eval_eq_iterate, ← ArithmeticBackground.HomogeneousSelfMap.aeval_pull, e, map_mul]
     have u : (bind₁ (HomogeneousSelfMap.ratio_scalar_descends g⁻¹).F (map (algebraMap K L) q)).IsHomogeneous (1 * q.totalDegree) :=
       (hmProp.2.map (algebraMap K L)).aeval _ (HomogeneousSelfMap.ratio_scalar_descends g⁻¹).hom
     have v := prime_bind_linear_change g⁻¹ (BoundContext.ProjectiveIncidence.irreducible_map_of_isAlgClosed (L := L) hqProp.irreducible).prime

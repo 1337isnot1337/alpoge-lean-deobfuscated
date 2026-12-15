@@ -7,7 +7,7 @@ import P.AdditionalResults.I.ImportedNamespaceScaffolding
 import P.AdditionalResults.B.BoundedPolynomialMonotonicity
 import P.AdditionalResults.E.EqualityTestsAndAlgebraicBoundDescent
 set_option autoImplicit false
-open MvPolynomial E291425 BoundConditions
+open MvPolynomial ArithmeticBackground BoundConditions
 noncomputable section
 
 namespace ImportedFramework.K

@@ -14,7 +14,7 @@ end ValuationHeights3.M.P
 namespace DynamicalHeightDescent.M.P
 open ValuationHeights3 ValuationHeights3.M.P
 variable [HeightEliminationData]
-open MvPolynomial IntermediateField BoundContext E291425 DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta SupplementaryConsequences.B.Z DynamicalHeightDescent.M.K
+open MvPolynomial IntermediateField BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta SupplementaryConsequences.B.Z DynamicalHeightDescent.M.K
 open SupplementaryConsequences.C (left_supplement_of_base)
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 

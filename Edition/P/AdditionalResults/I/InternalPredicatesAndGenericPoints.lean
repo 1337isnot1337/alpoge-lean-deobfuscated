@@ -10,7 +10,7 @@ import P.AdditionalResults.O.OrbitHeightsInUltraproducts
 set_option autoImplicit false
 
 namespace DerivationHeights.SmallAdjointValuesOnOrbit
-open MvPolynomial Filter BoundContext E291425 Matrix
+open MvPolynomial Filter BoundContext ArithmeticBackground Matrix
 noncomputable section
 variable {σ : InfiniteDepthScaling} {T ι : Type}
 

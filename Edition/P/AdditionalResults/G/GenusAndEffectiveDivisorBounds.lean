@@ -9,7 +9,7 @@ import P.AdditionalResults.C.CurveHeightAndSpecializationInputs
 set_option autoImplicit false
 noncomputable section
 namespace PartialHomomorphisms.GenusDivisorEstimates
-open IntermediateField E291425 Module
+open IntermediateField ArithmeticBackground Module
 variable {k E : Type} [Field k] [Field E] [Algebra k E]
 theorem degree_eq_sum_of_support_subset2 (X : IndexSet k E →₀ ℕ) {T : Finset (IndexSet k E)} (h : X.support ⊆ T) : (X.degree : ℤ) = ∑ v ∈ T, (X v : ℤ) := by
   rw [show X.degree = ∑ v ∈ X.support, X v from rfl, Finset.sum_subset h fun v _ m => Finsupp.notMem_support_iff.1 m, Nat.cast_sum]

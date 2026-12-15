@@ -118,7 +118,7 @@ theorem up (toTensor2 : UniformBounds2.BaseChangeProperties2) [IsAlgClosed F] (f
   refine p.radical_le_iff.2 l ((vanishingIdeal_zeroLocus_eq_radical (K := F) _).le fun x m => h x fun Q n => ?_)
   exact (aeval_map_algebraMap F x Q).symm.trans (m _ (Ideal.mem_map_of_mem _ n))
 end fields
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open ImportedFramework
 open BoundConditions (IsExceptionalNumber)
 variable {K σ μ : Type} [Field K] [Algebra Qbar K] {g : ℕ}

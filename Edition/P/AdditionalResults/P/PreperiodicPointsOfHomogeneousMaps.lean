@@ -16,7 +16,7 @@ open MvPolynomial hiding funext
 open Matrix
 open Module (finrank)
 variable {K L : Type} [Field K] [Field L] {N e e' k l m : ℕ} {X Y : Set (CoordSpace K N)}
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 
 def SubmoduleModel (f : HomogeneousSelfMap K N e) : Set (CoordSpace K N) := {x | x ≠ 0 ∧ ∃ (m n : ℕ) (c : K), m < n ∧ f.act2^[n] x = c • f.act2^[m] x}
 section
@@ -94,7 +94,7 @@ theorem preperiodic_bounded_of_height_growth (e2 : 2 ≤ e) {C : ℝ} (h : ∀ z
   refine (strictMono_nat_of_lt_succ (fun k => s k (k.rec n fun k w => w.trans (s k w))) b).ne' ?_
   exact (congrArg ht d).trans (logHouse_smul _ fun w => z j (by rw [d, w, zero_smul]))
 theorem exists_preperiodic_height_bound (e2 : 2 ≤ e) : ∃ U : ℕ, ActiveKeysBounded U (SubmoduleModel f) := by
-  obtain ⟨C, h⟩ := E291425.homogeneous_map_height_estimate f.F e f.hom f.hTrivialZero
+  obtain ⟨C, h⟩ := ArithmeticBackground.homogeneous_map_height_estimate f.F e f.hom f.hTrivialZero
   obtain ⟨U, hU⟩ := exists_nat_ge (C / finrank ℚ K)
   refine ⟨U, preperiodic_bounded_of_height_growth e2 fun z _ => le_trans ?_ (add_le_add_right hU _)⟩
   rw [ht, ht, ← mul_div_assoc, ← add_div]

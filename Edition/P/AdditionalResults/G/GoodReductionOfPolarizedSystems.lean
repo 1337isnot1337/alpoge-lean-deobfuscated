@@ -13,7 +13,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open MvPolynomial E291425 IntermediateField
+open MvPolynomial ArithmeticBackground IntermediateField
 noncomputable section
 
 def ForAlmostAllResiduePrimes (q : ValuationSubring Qbar → Prop) : Prop := ∃ m : ℕ, 0 < m ∧ ∀ p : ℕ, p.Prime → ¬ p ∣ m →

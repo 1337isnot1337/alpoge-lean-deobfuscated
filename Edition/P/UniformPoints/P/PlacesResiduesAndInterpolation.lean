@@ -9,7 +9,7 @@ import P.AdditionalResults.P.PlaceRestrictionAndProductFormula
 set_option autoImplicit false
 noncomputable section
 namespace UniformPoints2.FunctionFieldPlaces
-open E291425
+open ArithmeticBackground
 variable {k E ν : Type} [Field k] [Field E] [Algebra k E]
 
 theorem residue_unique {v : IndexSet k E} {a : E} {x y : k} (h : v.OrderGE (a - algebraMap k E x) 1) (h' : v.OrderGE (a - algebraMap k E y) 1) : x = y := by
@@ -94,7 +94,7 @@ theorem ratIndicator {g : ℕ} (genus_estimates_of_divisor_lower_bound : ∀ D D
     have := (h0 w n).mul hw
     rw [mul_inv_cancel₀ u0, zero_add, w.ordGe_one_iff] at this
     simp at this
-  refine ⟨(1 + ψ)⁻¹, E291425.transcendental_iff_ne_algebra_map.2 fun c e => ?_, ?_, fun w hw => hUnique w (by simpa using hw), f1⟩
+  refine ⟨(1 + ψ)⁻¹, ArithmeticBackground.transcendental_iff_ne_algebra_map.2 fun c e => ?_, ?_, fun w hw => hUnique w (by simpa using hw), f1⟩
   · have c1 : c = 1 := residue_unique (v := otherPlace) (a := (1 + ψ)⁻¹) (by simp [e]) (f1 otherPlace hw0)
     subst c1
     exact mul_ne_zero (neg_ne_zero.2 hPsiVal) (inv_ne_zero u0) (e1.symm.trans (by simp [e]))

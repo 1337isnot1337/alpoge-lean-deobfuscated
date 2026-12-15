@@ -10,7 +10,7 @@ import P.SpecialPoints.F.FieldDefinabilityAndMinimalPrimes
 set_option autoImplicit false
 set_option linter.unusedVariables false
 open MvPolynomial hiding funext
-open BoundContext E291425 BoundConditions
+open BoundContext ArithmeticBackground BoundConditions
 open Fintype (card)
 open scoped Classical
 noncomputable section

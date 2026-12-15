@@ -10,25 +10,25 @@ set_option maxSynthPendingDepth 3
 set_option linter.unusedSectionVars false
 
 namespace SupplementaryConditions.Construction17
-open MvPolynomial E291425
+open MvPolynomial ArithmeticBackground
 open SupplementaryConditions.L (Invariant2 IsPeriodicCurve ratio_scalar_descends right_base_of_compatible_forms noCommonZero)
 section
 variable (κ : Type) [Field κ]
-def primePullbackPrime : Prop := ∀ N (f : E291425.HomogeneousSelfMap κ N) (p : ArithmeticCompatibleForms κ N), Prime p → ∃ q, Prime q ∧ ∀ a, p ∣ f.pull a ↔ q ∣ a
+def primePullbackPrime : Prop := ∀ N (f : ArithmeticBackground.HomogeneousSelfMap κ N) (p : ArithmeticCompatibleForms κ N), Prime p → ∃ q, Prime q ∧ ∀ a, p ∣ f.pull a ↔ q ∣ a
 def LinearGeometryAxioms : Prop := (∀ A B : ArithmeticCompatibleForms κ 1, (∀ y, eval y A = 0 → eval y B = 0 → y = 0) → IsRelPrime A B) ∧
   ∀ n : Fin 3 → κ, n ≠ 0 → Prime (ratio_scalar_descends n) ∧ ∀ A : ArithmeticCompatibleForms κ 2, (eval 0 A = 0 → ∃ y, y ≠ 0 ∧ eval y (ratio_scalar_descends n) = 0 ∧ eval y A = 0) ∧
     ∀ p s, n = crossProduct p s → (∀ a b : κ, eval (a • p + b • s) A = 0) → ratio_scalar_descends n ∣ A
 def saturationByCoprimeForm : Prop := ∀ (A B D u : ArithmeticCompatibleForms κ 2) (n : ℕ), CoordDual A → CoordDual B → CoordDual D → 0 < A.totalDegree → 0 < B.totalDegree →
   0 < D.totalDegree → noCommonZero A B D → D ^ n * u ∈ Ideal.span {A, B} → u ∈ Ideal.span {A, B}
 def SaturationReduction : Prop := LinearGeometryAxioms κ → saturationByCoprimeForm κ
-def SelfMapDivisorAxioms : Prop := ∀ N (f : E291425.HomogeneousSelfMap κ N), 2 ≤ f.d → (∀ q, Prime q → Invariant2 f q → q ^ (f.d - 1) ∣ f.base_scale_input) ∧
+def SelfMapDivisorAxioms : Prop := ∀ N (f : ArithmeticBackground.HomogeneousSelfMap κ N), 2 ≤ f.d → (∀ q, Prime q → Invariant2 f q → q ^ (f.d - 1) ∣ f.base_scale_input) ∧
   (∀ q l n, Invariant2 (f.pow l) q → Invariant2 (f.pow (l * n)) q) ∧
   ∀ s : Finset (ArithmeticCompatibleForms κ N), (∀ q ∈ s, IsPeriodicCurve f q) → (∀ q ∈ s, ∀ q' ∈ s, Associated q q' → q = q') → ∑ q ∈ s, q.totalDegree ≤ N + 1
 def pullbackImpliesFactorBounds : Prop := primePullbackPrime κ → SelfMapDivisorAxioms κ
 def polynomialClosureProperties : Prop := ∀ q : ArithmeticCompatibleForms κ 2, Prime q → q.IsHomogeneous 3 → ∃ v w n : Fin 3 → κ, v ≠ 0 ∧ n ≠ 0 ∧ ratio_scalar_descends n ∣ right_base_of_compatible_forms v q ∧
   noCommonZero (ratio_scalar_descends n) (right_base_of_compatible_forms w q) q
 def cubicTangentReduction : Prop := LinearGeometryAxioms κ → polynomialClosureProperties κ
-def noInvariantCubic : Prop := ∀ (f : E291425.HomogeneousSelfMap κ 2) (q : ArithmeticCompatibleForms κ 2), 2 ≤ f.d → Prime q → q.IsHomogeneous 3 → ¬ Invariant2 f q
+def noInvariantCubic : Prop := ∀ (f : ArithmeticBackground.HomogeneousSelfMap κ 2) (q : ArithmeticCompatibleForms κ 2), 2 ≤ f.d → Prime q → q.IsHomogeneous 3 → ¬ Invariant2 f q
 def cubicExclusionReduction : Prop := primePullbackPrime κ → LinearGeometryAxioms κ → saturationByCoprimeForm κ → SelfMapDivisorAxioms κ → polynomialClosureProperties κ → noInvariantCubic κ
 end
 variable {κ : Type} [Field κ] [IsAlgClosed κ] [CharZero κ]
@@ -235,7 +235,7 @@ theorem finite_normalized_common_zeros (A B D : ArithmeticCompatibleForms κ 2) 
     (hD : D.IsHomogeneous D.totalDegree) (ha : 0 < A.totalDegree) (hb : 0 < B.totalDegree)
     (hd : 0 < D.totalDegree) (h : noCommonZero A B D) :
     {y : Fin 3 → κ | eval y A = 0 ∧ eval y B = 0 ∧ eval y D = 1}.Finite := by
-  let f : E291425.HomogeneousSelfMap κ 2 :=
+  let f : ArithmeticBackground.HomogeneousSelfMap κ 2 :=
     { F := ![A ^ (B.totalDegree * D.totalDegree), B ^ (A.totalDegree * D.totalDegree),
         D ^ (A.totalDegree * B.totalDegree)]
       d := A.totalDegree * B.totalDegree * D.totalDegree
@@ -273,10 +273,10 @@ theorem finite_normalized_common_zeros (A B D : ArithmeticCompatibleForms κ 2) 
     have hc : (eval y).comp f.pull.toRingHom = eval ![0, 0, 1] := by
       apply MvPolynomial.ringHom_ext
       · intro c
-        simp [E291425.HomogeneousSelfMap.pull]
+        simp [ArithmeticBackground.HomogeneousSelfMap.pull]
       · intro j
         fin_cases j <;>
-          simp [E291425.HomogeneousSelfMap.pull, f, hy.1, hy.2.1, hy.2.2, zero_pow (Nat.mul_pos hb hd).ne',
+          simp [ArithmeticBackground.HomogeneousSelfMap.pull, f, hy.1, hy.2.1, hy.2.2, zero_pow (Nat.mul_pos hb hd).ne',
             zero_pow (Nat.mul_pos ha hd).ne']
     have := congrArg (eval y) hp
     rw [Polynomial.hom_eval₂, map_zero, hc] at this
@@ -471,7 +471,7 @@ theorem saturation_reduction : SaturationReduction κ := by
   induction n generalizing u with
   | zero => simpa using hu
   | succ n ih => exact core u (ih (D * u) (by rw [← mul_assoc, ← pow_succ]; exact hu))
-theorem pow_dvd_jacobian_of_fixed (hcop : primePullbackPrime κ) {N : ℕ} (g : E291425.HomogeneousSelfMap κ N) (q : ArithmeticCompatibleForms κ N) (hq : Prime q) (h : Invariant2 g q) :
+theorem pow_dvd_jacobian_of_fixed (hcop : primePullbackPrime κ) {N : ℕ} (g : ArithmeticBackground.HomogeneousSelfMap κ N) (q : ArithmeticCompatibleForms κ N) (hq : Prime q) (h : Invariant2 g q) :
     q ^ (g.d - 1) ∣ g.base_scale_input := by
   obtain ⟨c, hc⟩ := h
   obtain ⟨q', hq', hNotDvd⟩ := hcop N g q hq
@@ -505,7 +505,7 @@ theorem pow_dvd_jacobian_of_fixed (hcop : primePullbackPrime κ) {N : ℕ} (g : 
   rw [hw, hIndexJ] at h7
   exact hq.pow_dvd_of_dvd_mul_right _ h3 h7
 
-theorem fixed_pow_mul_of_fixed {N : ℕ} (f : E291425.HomogeneousSelfMap κ N) (q : ArithmeticCompatibleForms κ N) (l n : ℕ) (h : Invariant2 (f.pow l) q) :
+theorem fixed_pow_mul_of_fixed {N : ℕ} (f : ArithmeticBackground.HomogeneousSelfMap κ N) (q : ArithmeticCompatibleForms κ N) (l n : ℕ) (h : Invariant2 (f.pow l) q) :
     Invariant2 (f.pow (l * n)) q := by
   induction n with
   | zero => exact ⟨1, by rw [Nat.mul_zero, HomogeneousSelfMap.pow_zero_pull, HomogeneousSelfMap.pow_degree, _root_.pow_zero, _root_.pow_one, C_1, one_mul]⟩
@@ -1355,7 +1355,7 @@ theorem dvd_of_mem_span_low_degree {A B u : ArithmeticCompatibleForms κ 2} {e :
   rw [h2]
   exact dvd_zero _
 
-theorem jacobian_eq_const_mul_pow (f : E291425.HomogeneousSelfMap κ 2) (q : ArithmeticCompatibleForms κ 2) (hq : q.IsHomogeneous 3) (hqNeZero7 : q ≠ 0)
+theorem jacobian_eq_const_mul_pow (f : ArithmeticBackground.HomogeneousSelfMap κ 2) (q : ArithmeticCompatibleForms κ 2) (hq : q.IsHomogeneous 3) (hqNeZero7 : q ≠ 0)
     (h : q ^ (f.d - 1) ∣ f.base_scale_input) : ∃ c : κ, c ≠ 0 ∧ f.base_scale_input = C c * q ^ (f.d - 1) := by
   obtain ⟨g, hg⟩ := h
   have hj := f.jacobian_det_ne_zero2

@@ -9,7 +9,7 @@ import P.AdditionalResults.B.BoundedDynamicalOrbitIntersections
 import P.AdditionalResults.A.AlgebraicNumbersRationalFunctionCurve
 import P.AdditionalResults.B.BoundedPolynomialAlgebraicStatements
 set_option autoImplicit false
-open IntermediateField E291425 SupportingFramework SupplementaryContext EffectiveAlgebra.Vojta
+open IntermediateField ArithmeticBackground SupportingFramework SupplementaryContext EffectiveAlgebra.Vojta
 open Fintype (card)
 open scoped Classical
 noncomputable section

@@ -8,7 +8,7 @@ import P.AdditionalResults.P.ProjectiveLineOrbitIndexSets
 set_option autoImplicit false
 
 namespace BoundConditions
-open E291425
+open ArithmeticBackground
 
 def Size2 (σ : ℕ) (a : Qbar) : Prop :=
   ∃ p : Polynomial ℤ, p ≠ 0 ∧ p.natDegree ≤ σ ∧ (∀ i, (p.coeff i).natAbs ≤ σ) ∧ Polynomial.aeval a p = 0

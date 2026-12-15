@@ -6,7 +6,7 @@ compare heights with the canonical degree for linear relations.
 
 import P.AdditionalResults.D.DerivationsAndCanonicalDegree
 
-namespace E291425
+namespace ArithmeticBackground
 variable {k Φ : Type} [Field k] [IsAlgClosed k] [CharZero k] [Field Φ] [Algebra k Φ] [OneVariableFunctionField k Φ]
 
 def wronskian3 {r : ℕ} (D : Derivation k Φ Φ) (m : Fin r → Φ) : Φ :=
@@ -181,4 +181,4 @@ theorem height_le_of_linear_relation {r : ℕ} (m : Fin (r + 1) → Φ) (c : Fin
       fun v hWitness => by simpa using hWitness] at h
   simpa [finsum_ord_eq_zero, ht, ratIndicator] using h
 
-end E291425
+end ArithmeticBackground

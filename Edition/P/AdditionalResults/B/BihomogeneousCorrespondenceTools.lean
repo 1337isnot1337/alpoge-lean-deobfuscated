@@ -11,7 +11,7 @@ set_option maxSynthPendingDepth 3
 namespace SupplementaryConditions.TraceForms
 open MvPolynomial hiding funext
 open Module TwoEmbeddingInterpolation
-open E291425 (Qbar ArithmeticCompatibleForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 noncomputable section
 variable {K L τ : Type} [Field K] [Field L]
 
@@ -98,13 +98,13 @@ theorem exists_degree_threshold (b B c k e e' : ℕ) : ∃ n₀, ∀ n, n₀ ≤
     _ = (b + (B * c ^ k + 1) * (e + e')) * W ^ (k + 1) := by ring
     _ ≤ _ := Nat.mul_le_mul (by omega) (Nat.pow_le_pow_right w (by omega))
 
-variable [Algebra K L] {f : E291425.HomogeneousSelfMap K 2} {l : ℕ} {ψ : E291425.HomogeneousSelfMap K 1} {R : Finset (MvPolynomial PointParamIndex K)}
+variable [Algebra K L] {f : ArithmeticBackground.HomogeneousSelfMap K 2} {l : ℕ} {ψ : ArithmeticBackground.HomogeneousSelfMap K 1} {R : Finset (MvPolynomial PointParamIndex K)}
 theorem systemVanishes_algebraMap_iff {y : Fin 3 → K} {s : Fin 2 → K} :
     SystemVanishes R (fun i => algebraMap K L (y i)) (fun i => algebraMap K L (s i)) ↔ SystemVanishes R y s := forall₂_congr fun P _ => by
   rw [show Sum.elim (fun i => algebraMap K L (y i)) (fun i => algebraMap K L (s i)) =
     algebraMap K L ∘ Sum.elim y s from funext fun i => by cases i <;> rfl, aeval_algebraMap_apply,
     map_eq_zero]
-theorem aeval_bind_pullback (F : E291425.HomogeneousSelfMap K 2) (v : Fin 2 → MvPolynomial PointParamIndex K) (P : MvPolynomial PointParamIndex K) (z : PointParamIndex → L) :
+theorem aeval_bind_pullback (F : ArithmeticBackground.HomogeneousSelfMap K 2) (v : Fin 2 → MvPolynomial PointParamIndex K) (P : MvPolynomial PointParamIndex K) (z : PointParamIndex → L) :
     aeval z (bind₁ (Sum.elim (fun i => rename Sum.inl (F.F i)) v) P) =
       aeval (Sum.elim (F.map_mem2 (z ∘ .inl)) fun i => aeval z (v i)) P :=
   (aeval_bind₁ _ _ _).trans (congrArg (fun x : PointParamIndex → L => aeval x P) (funext fun i => by

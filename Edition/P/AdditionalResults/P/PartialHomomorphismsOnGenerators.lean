@@ -9,7 +9,7 @@ import P.AdditionalResults.C.CurveHeightAndSpecializationInputs
 set_option autoImplicit false
 noncomputable section
 namespace PartialHomomorphisms
-open E291425 Set Height NumberField Module
+open ArithmeticBackground Set Height NumberField Module
 open Real (posLog)
 section
 variable {Λ R E F ι : Type} [CommRing Λ] [Field R] [Field E] [Field F] [Algebra Λ R] [Algebra Λ E] {G G' : Finset R} {p : R → E} {a b : R}

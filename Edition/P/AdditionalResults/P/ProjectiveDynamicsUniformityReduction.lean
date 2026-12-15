@@ -9,7 +9,7 @@ import P.AdditionalResults.Q.QuotientSystemsOrbitDescent
 set_option autoImplicit false
 
 namespace DerivationHeights
-open MvPolynomial IntermediateField Filter BoundContext E291425 ENNReal Matrix
+open MvPolynomial IntermediateField Filter BoundContext ArithmeticBackground ENNReal Matrix
 noncomputable section
 abbrev hFLe3 (M : ℕ) (R : Type) [CommRing R] := MvPolynomial (Fin (M + 1)) R
 def map_mem2 {M : ℕ} {R L : Type} [CommRing R] [CommRing L] [Algebra R L] (F : Fin (M + 1) → hFLe3 M R) (x : Fin (M + 1) → L) :

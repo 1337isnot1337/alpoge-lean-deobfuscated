@@ -8,7 +8,7 @@ import P.AdditionalResults.H.HeightDescentStepStatements
 set_option autoImplicit false
 
 namespace ValuationHeights3.CompatibleReduction
-open MvPolynomial BoundContext E291425 Matrix DerivationHeights SupplementaryConsequences
+open MvPolynomial BoundContext ArithmeticBackground Matrix DerivationHeights SupplementaryConsequences
 open Fintype (card)
 noncomputable section
 attribute [local irreducible] SupplementaryConsequences.slotDegree

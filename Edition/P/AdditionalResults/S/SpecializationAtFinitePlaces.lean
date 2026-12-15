@@ -7,7 +7,7 @@ logarithmic height.
 import P.AdditionalResults.U.UltrafilterSpecializationsToNumberFields
 import P.AdditionalResults.D.DerivationsAndCanonicalDegree
 
-namespace E291425.hAux62
+namespace ArithmeticBackground.hAux62
 open MvPolynomial NumberField Height Filter
 noncomputable section
 variable {U : Ultrafilter ℕ} {Φ : Type} [Field Φ] [Algebra Qbar Φ] (σ : UltrafilterSpecialization2 U Φ) (t : Φ)
@@ -272,4 +272,4 @@ theorem exists_regular_vanishing_with_height_bound : ∃ c : ℝ, ∀ (S : Finse
   linarith
 
 end
-end E291425.hAux62
+end ArithmeticBackground.hAux62

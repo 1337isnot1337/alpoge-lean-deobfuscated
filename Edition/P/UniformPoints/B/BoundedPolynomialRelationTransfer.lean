@@ -12,7 +12,7 @@ noncomputable section
 namespace UniformPoints2.UniformTransfer.Y
 open MvPolynomial Set ImportedFramework
 open BoundContext (defectIdeal)
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open Fintype (card)
 open scoped Classical
 

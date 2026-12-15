@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open MvPolynomial IntermediateField Filter E291425 ENNReal
+open MvPolynomial IntermediateField Filter ArithmeticBackground ENNReal
 noncomputable section
 
 theorem Scheme2.aeval_mem_of_coeffs_mem3 {ι : Type} (K : IntermediateField ℚ Qbar) (P : MvPolynomial ι Qbar)

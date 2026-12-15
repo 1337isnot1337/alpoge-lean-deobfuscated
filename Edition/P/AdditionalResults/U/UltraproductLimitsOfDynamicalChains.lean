@@ -9,7 +9,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConditions.TraceForms
-open MvPolynomial Filter E291425 Matrix PairConsistency
+open MvPolynomial Filter ArithmeticBackground Matrix PairConsistency
 open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2 SpecializationProperty)
 noncomputable section
 variable {κ : Type} [Field κ]

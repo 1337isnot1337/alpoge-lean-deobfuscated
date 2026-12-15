@@ -9,7 +9,7 @@ import P.AdditionalResults.L.LogGeneralTypeAndSpecializationBounds
 
 set_option autoImplicit false
 namespace UniformPoints2
-open MvPolynomial IntermediateField E291425 Set NumberField Module Height
+open MvPolynomial IntermediateField ArithmeticBackground Set NumberField Module Height
 open PartialHomomorphisms (genus2)
 
 def Hyperbolic2 : Prop := ∃ G : ℕ → ℕ, Computable G ∧ ∀ (k : Type) [Field k] [IsAlgClosed k] [CharZero k] (σ N : ℕ) (X : Set (Fin N → k)), N ≤ σ → UniformBounds2.GeneralPosition2.CutOutInWeight2 σ X →

@@ -12,14 +12,14 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace SupplementaryConditions.K
 open MvPolynomial Module
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open BoundContext (defectIdeal Over maxValuation2)
 
 section
 variable {k Ω ι : Type} [Field k] [Field Ω] [Algebra k Ω] {N : ℕ}
 def consOne {R : Type} [One R] (a : Fin N → R) : Fin (N + 1) → R := Fin.cons 1 a
-def den (f : E291425.HomogeneousSelfMap k N) (a : Fin N → Ω) : Ω := f.map_mem2 (consOne a) 0
-def act2 (f : E291425.HomogeneousSelfMap k N) (a : Fin N → Ω) : Fin N → Ω := fun l => f.map_mem2 (consOne a) l.succ / den f a
+def den (f : ArithmeticBackground.HomogeneousSelfMap k N) (a : Fin N → Ω) : Ω := f.map_mem2 (consOne a) 0
+def act2 (f : ArithmeticBackground.HomogeneousSelfMap k N) (a : Fin N → Ω) : Fin N → Ω := fun l => f.map_mem2 (consOne a) l.succ / den f a
 variable (k) in
 def growthRate (z : ι → Ω) : ℕ∞ := (AlgebraicIndependent.matroid k Ω).eRk (Set.range z)
 variable (k) in
@@ -61,9 +61,9 @@ def GenericPointLifting : Prop := ∀ N, ∃ c : ℕ, ∀ (T : ℕ) (S : Set (Bi
   q.totalDegree ≤ T ^ c ∧ q'.totalDegree ≤ T ^ c ∧ ∀ a b : Fin N → Qbar, On2 S (Sum.elim a b) → eval a q ≠ 0 → eval b q' ≠ 0 →
     ∃ (Ω : Type) (_ : Field Ω) (_ : Algebra Qbar Ω) (_ : IsAlgClosed Ω) (ξ η : Fin N → Ω), AlgIndependent ξ ∧ AlgIndependent η ∧
       On2 S (Sum.elim ξ η) ∧ defectIdeal Qbar (Sum.elim ξ η) ≤ defectIdeal Qbar (Sum.elim a b)
-def MapAlgebraicOverSource : Prop := ∀ N (Φ : E291425.HomogeneousSelfMap Qbar N) (Ω : Type) [Field Ω] [Algebra Qbar Ω] [IsAlgClosed Ω] (η : Fin N → Ω),
+def MapAlgebraicOverSource : Prop := ∀ N (Φ : ArithmeticBackground.HomogeneousSelfMap Qbar N) (Ω : Type) [Field Ω] [Algebra Qbar Ω] [IsAlgClosed Ω] (η : Fin N → Ω),
   den Φ η ≠ 0 → ∀ l, IsAlgebraicOverAdjoin3 Qbar (act2 Φ η) (η l)
-def DegreeBoundOfNonAlgebraic : Prop := ∀ N, ∃ c : ℕ, ∀ (T : ℕ) (S : Set (BinaryPolynomial2 N)) (Φ : E291425.HomogeneousSelfMap Qbar N) (Ω : Type) [Field Ω] [Algebra Qbar Ω]
+def DegreeBoundOfNonAlgebraic : Prop := ∀ N, ∃ c : ℕ, ∀ (T : ℕ) (S : Set (BinaryPolynomial2 N)) (Φ : ArithmeticBackground.HomogeneousSelfMap Qbar N) (Ω : Type) [Field Ω] [Algebra Qbar Ω]
   [IsAlgClosed Ω] (ξ η : Fin N → Ω) (E : IntermediateField Qbar Ω), 2 ≤ T → filtrationScore S T → den Φ η ≠ 0 →
   Top S (Sum.elim ξ (act2 Φ η)) → (∀ l, ξ l ∈ E) → (∀ x ∈ E, IsAlgebraicOverAdjoin3 Qbar ξ x) →
   (∀ l, η l ∈ E ⊔ IntermediateField.adjoin Qbar (Set.range (act2 Φ η))) → (∃ l, ¬ IsAlgebraicOverAdjoin3 Qbar ξ (act2 Φ η l)) → Φ.d ≤ T ^ c

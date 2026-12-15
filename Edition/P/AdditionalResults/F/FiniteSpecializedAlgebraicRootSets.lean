@@ -8,7 +8,7 @@ import P.AdditionalResults.E.EffectiveAlgebraicBoundStatements
 import P.AdditionalResults.B.BoundedPolynomialAlgebraicStatements
 import P.AdditionalResults.C.CountingBoundedIntegerPolynomials
 set_option autoImplicit false
-open E291425 SupportingFramework SupplementaryContext EffectiveAlgebra.Vojta
+open ArithmeticBackground SupportingFramework SupplementaryContext EffectiveAlgebra.Vojta
 open Fintype (card)
 open MvPolynomial (aeval optionEquivLeft)
 open scoped Classical

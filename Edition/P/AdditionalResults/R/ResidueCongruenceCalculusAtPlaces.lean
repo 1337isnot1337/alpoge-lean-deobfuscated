@@ -9,7 +9,7 @@ import P.AdditionalResults.P.PlaneCurvePointsAndBezoutBounds
 set_option autoImplicit false
 
 namespace SupplementaryConditions.C
-open E291425 MvPolynomial
+open ArithmeticBackground MvPolynomial
 noncomputable section
 variable {k Φ E L : Type} [Field k] [Field Φ] [Algebra k Φ] {v O : IndexSet k Φ} {a b x y : Φ} {c d : k}
 

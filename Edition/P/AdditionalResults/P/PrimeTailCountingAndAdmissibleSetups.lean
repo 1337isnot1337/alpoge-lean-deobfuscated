@@ -11,7 +11,7 @@ import P.AdditionalResults.T.TranscendenceClosureAndGenericSpecialization
 set_option autoImplicit false
 
 namespace ValuationHeights3.G
-open MvPolynomial BoundContext E291425 DerivationHeights SupplementaryConsequences SupplementaryConsequences.C Function
+open MvPolynomial BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences SupplementaryConsequences.C Function
 open BoundContext.Generation2 (exists_limit_of_approx mem_defect_ideal_iff)
 open SupplementaryConditions.K (growthRate Top On2 AlgIndependent)
 open DerivationHeights.MinpolyAux (upperRay upperRay_eval upperRay_coeff)
@@ -92,7 +92,7 @@ theorem push (two : 2 ≤ δ) (l : M + δ + e ≤ x) (h : tailComplementSum A x 
 theorem unmatched_card_bound_of_mixing (l : M + 2 ≤ x) (l' : x ≤ n + 1) (h : tailComplementSum A x 2 = ∅) : n < T 6 x := by
   let w : Fin (n + 1) → Fin (M + 1) → RatFunc Qbar := fun a => (RatFunc.X : RatFunc Qbar) • (algebraMap Qbar _ ∘ (A.u a).1)
   have ev : ∀ a {P : hFLe3 M Qbar} {d}, P.IsHomogeneous d → (P ∈ defectIdeal Qbar (w a) ↔ eval (A.u a).1 P = 0) := fun a P d u => by
-    rw [mem_defect_ideal_iff, E291425.aeval_smul_of_is_homogeneous u, aeval_algebraMap_apply, mul_eq_zero, or_iff_right (pow_ne_zero _ RatFunc.X_ne_zero), map_eq_zero]
+    rw [mem_defect_ideal_iff, ArithmeticBackground.aeval_smul_of_is_homogeneous u, aeval_algebraMap_apply, mul_eq_zero, or_iff_right (pow_ne_zero _ RatFunc.X_ne_zero), map_eq_zero]
     rfl
   choose i hi using fun a => Function.ne_iff.1 (A.mem _ (A.u a).2).1
   have := (Set.encard_le_encard_of_injOn (s := Set.univ) (t := tailComplementSum A x 1) (f := fun a => defectIdeal Qbar (w a)) (fun a _ => ⟨RingHom.ker_isPrime _,

@@ -74,24 +74,24 @@ theorem exists_bounded_irreducible_cover (hFiberIdealBounds : ImportedFramework.
   obtain ⟨T, d, hX⟩ := c
   obtain ⟨n, hn, g, hGSpec, hg⟩ := UniformPoints2.AlgebraicRelationBounds.exists_finite_defining_subset T d
   choose a ha using fun i => exists_expansion_in_exponent_box (d _ (hGSpec i))
-  have : Algebra.IsAlgebraic ℚ E291425.Qbar := AlgebraicClosure.isAlgebraic ℚ
-  let _ : Algebra E291425.Qbar k := (IsAlgClosed.lift (R := ℚ) (S := E291425.Qbar) (M := k)).toRingHom.toAlgebra
+  have : Algebra.IsAlgebraic ℚ ArithmeticBackground.Qbar := AlgebraicClosure.isAlgebraic ℚ
+  let _ : Algebra ArithmeticBackground.Qbar k := (IsAlgClosed.lift (R := ℚ) (S := ArithmeticBackground.Qbar) (M := k)).toRingHom.toAlgebra
   have p : (σ + 1) ^ N ≤ (σ + 1) ^ σ := Nat.pow_le_pow_right σ.succ_pos l
   have p2 := Nat.mul_le_mul (hn.trans p) p
   have hPowLeSelfMul := Nat.le_mul_self ((σ + 1) ^ σ)
   have hMulSigmaLe := Nat.mul_le_mul_right σ l
-  have hUniversalPolynomialBound : ∀ i : Fin n, ImportedFramework.productCoeff (budget σ) (map (Int.castRingHom E291425.Qbar) (universalPolynomial N σ i)) := fun i =>
+  have hUniversalPolynomialBound : ∀ i : Fin n, ImportedFramework.productCoeff (budget σ) (map (Int.castRingHom ArithmeticBackground.Qbar) (universalPolynomial N σ i)) := fun i =>
     ⟨(Finset.sup_mono (support_map_subset _ _)).trans ((universal_poly_total_degree_le i).trans (by unfold budget; omega)), fun m => by
       rw [coeff_map]
       exact ImportedFramework.boundedNum_int ((universal_poly_coeff_nat_abs_le i m).trans_lt (by unfold budget; omega))⟩
-  have ev : ∀ i x, aeval (Sum.elim (fun q : Fin n × (Fin N → Fin (σ + 1)) => a q.1 q.2) x) (map (Int.castRingHom E291425.Qbar) (universalPolynomial N σ i)) = eval x (g i) := fun i x => by
+  have ev : ∀ i x, aeval (Sum.elim (fun q : Fin n × (Fin N → Fin (σ + 1)) => a q.1 q.2) x) (map (Int.castRingHom ArithmeticBackground.Qbar) (universalPolynomial N σ i)) = eval x (g i) := fun i x => by
     rw [ha, generic_polynomial_eq_sum_monomials]
     simp
   have h := (hFiberIdealBounds k (Fin N) (Fin n × (Fin N → Fin (σ + 1))) (budget σ) (by
     simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_pi, Finset.prod_const, Finset.card_univ]
     unfold budget
-    omega) inferInstance).1 {z | ∀ i, aeval z (map (Int.castRingHom E291425.Qbar) (universalPolynomial N σ i)) = 0} (fun q => a q.1 q.2) u fun z z' s h i => (s _ (hUniversalPolynomialBound i)).1 (h i)
-  have e : {x | Sum.elim (fun q : Fin n × (Fin N → Fin (σ + 1)) => a q.1 q.2) x ∈ {z | ∀ i, aeval z (map (Int.castRingHom E291425.Qbar) (universalPolynomial N σ i)) = 0}} = X :=
+    omega) inferInstance).1 {z | ∀ i, aeval z (map (Int.castRingHom ArithmeticBackground.Qbar) (universalPolynomial N σ i)) = 0} (fun q => a q.1 q.2) u fun z z' s h i => (s _ (hUniversalPolynomialBound i)).1 (h i)
+  have e : {x | Sum.elim (fun q : Fin n × (Fin N → Fin (σ + 1)) => a q.1 q.2) x ∈ {z | ∀ i, aeval z (map (Int.castRingHom ArithmeticBackground.Qbar) (universalPolynomial N σ i)) = 0}} = X :=
     Set.ext fun x => ⟨fun r => hX.ge (hg x fun i => (ev i x).symm.trans (r i)), fun r i => (ev i x).trans (hX.le r _ (hGSpec i))⟩
   rw [e] at h
   exact comp hX h.1 fun q m => (h.2 q (.inr m)).1

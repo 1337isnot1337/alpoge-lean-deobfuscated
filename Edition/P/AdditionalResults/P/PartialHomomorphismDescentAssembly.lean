@@ -9,7 +9,7 @@ import P.AdditionalResults.S.SubfieldDescentAndFinitenessPipeline
 set_option autoImplicit false
 noncomputable section
 namespace PartialHomomorphisms
-open IntermediateField E291425 UniformBounds2 GT Set
+open IntermediateField ArithmeticBackground UniformBounds2 GT Set
 def RationalDegreeBoundFromIndexWeights : Prop := ForAllFieldExtensions fun k Ω _ _ _ => ∀ q (t : Fin q → Ω) C, AlgebraicIndependent k t → ∀ c ∈ adjoin k (range t),
   (∀ i, ∃ (F E : Type) (_ : Field F) (_ : Field E) (_ : Algebra F E) (s : Ω →+* E), Transcendental F (s (t i)) ∧ FiniteDimensional F⟮s (t i)⟯ E ∧
     (∀ a ∈ adjoin k (t '' {i}ᶜ), s a ∈ range (algebraMap F E)) ∧ indexWeight F (s c) ≤ C) →

@@ -7,10 +7,10 @@ import P.AdditionalResults.H.HeightDescentStepStatements
 set_option autoImplicit false
 
 namespace ValuationHeights3.CurveValuation
-open NumberField Height BoundContext E291425 Real
+open NumberField Height BoundContext ArithmeticBackground Real
 open Module (finrank)
 theorem importedHeightGapProof {E : Type} [Field E] [NumberField E] (w : FinitePlace E) {x y : E} (n : x ≠ 0) (h : w x < w y) :
-    log (E291425.norm2 w) + log (w x) ≤ log (w y) := by
+    log (ArithmeticBackground.norm2 w) + log (w x) ≤ log (w y) := by
   have a : 0 < w x := FinitePlace.pos_iff.2 n
   have b := a.trans h
   have c := le_inv_norm_of_lt_one w (show w (x / y) < 1 by rwa [map_div₀, div_lt_one b])
@@ -35,7 +35,7 @@ theorem exists_dominant_place_bound : PlacewiseHeightComparison := by
     le_ciSup (f := fun i => w (x i)) (Finite.bddAbove_range _) i
   have t0 : ∀ w : E → ℝ, w 1 = 1 → ∀ l, 0 ≤ log (⨆ i, w (![1, b l] i)) := fun w o l => log_nonneg (o.ge.trans (le w ![1, b l] 0))
   have key : ∀ w : FinitePlace E, ∃ β, e * log (⨆ i, w (γ i)) ≤ log (⨆ i, w (s i)) + e * (log (w (j β)) -
-      if ∃ i, w (v β i) ≠ 1 then log (E291425.norm2 w) else 0) - (e + 1) * log (w N) + e * ∑ l, log (⨆ i, w (![1, b l] i)) := fun w => by
+      if ∃ i, w (v β i) ≠ 1 then log (ArithmeticBackground.norm2 w) else 0) - (e + 1) * log (w N) + e * ∑ l, log (⨆ i, w (![1, b l] i)) := fun w => by
     have p : ∀ x, x ≠ 0 → 0 < w x := fun x => FinitePlace.pos_iff.2
     have pa := sup_pos_of_ne_zero w p ha
     have pb := sup_pos_of_ne_zero w p hs
@@ -101,7 +101,7 @@ theorem exists_dominant_place_bound : PlacewiseHeightComparison := by
   rw [weightedPlaceSum2, finsum_eq_sum_of_support_subset (s := S) _ fun w h => (hS w).2 (.inl (.inr (.inl fun e => h (by
     simp [e]))))] at hcPair
   replace hcPair : ∑ w : InfinitePlace E, w.mult * log (w (j (α w))) +
-    ∑ w ∈ S, (log (w (j (β w))) - if ∃ i, w (v (β w) i) ≠ 1 then log (E291425.norm2 w) else 0) ≤ finrank ℚ E * C := by convert hcPair
+    ∑ w ∈ S, (log (w (j (β w))) - if ∃ i, w (v (β w) i) ≠ 1 then log (ArithmeticBackground.norm2 w) else 0) ≤ finrank ℚ E * C := by convert hcPair
   have hSumLogLe : ∑ w ∈ S, ∑ l, log (⨆ i, w (![1, b l] i)) ≤ ∑ l, logHeight ![1, b l] := Finset.sum_comm.trans_le (Finset.sum_le_sum fun l _ => by
     rw [(hHeightPairs l).2, finsum_eq_sum_of_support_subset (s := S) _ fun w h => (hS w).2 (.inr (Set.mem_iUnion.2 ⟨l, h⟩))]
     exact le_add_of_nonneg_left (Finset.sum_nonneg fun w _ => mul_nonneg (Nat.cast_nonneg _) (t0 w (map_one w) l)))

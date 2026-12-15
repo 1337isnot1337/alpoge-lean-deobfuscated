@@ -11,7 +11,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open NumberField Height Module E291425 ENNReal
+open NumberField Height Module ArithmeticBackground ENNReal
 noncomputable section
 
 structure HeightElimination where

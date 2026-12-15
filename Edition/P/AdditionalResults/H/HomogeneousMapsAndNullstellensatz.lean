@@ -8,7 +8,7 @@ import P.AdditionalResults.P.ProjectiveDynamicsUniformityReduction
 set_option autoImplicit false
 
 namespace DerivationHeights.Homogeneous3
-open MvPolynomial IntermediateField Filter BoundContext E291425 ENNReal
+open MvPolynomial IntermediateField Filter BoundContext ArithmeticBackground ENNReal
 noncomputable section
 
 theorem exists_mvPolynomial_of_finite_coeff {ι R : Type} [CommSemiring R] (S : Finset (ι →₀ ℕ)) (c : (ι →₀ ℕ) → R) (h : ∀ α ∉ S, c α = 0) :
@@ -25,11 +25,11 @@ theorem ideal_le_smul_of_homogeneous (hI : Hom I) {x : Fin (M + 1) → L} (h : I
   rw [← sum_homogeneousComponent P]
   refine Ideal.sum_mem _ fun m _ => ?_
   show aeval (c • x) _ = 0
-  rw [E291425.aeval_smul_of_is_homogeneous (homogeneousComponent_isHomogeneous m P), show aeval x _ = 0 from h (hI P hP m), mul_zero]
+  rw [ArithmeticBackground.aeval_smul_of_is_homogeneous (homogeneousComponent_isHomogeneous m P), show aeval x _ = 0 from h (hI P hP m), mul_zero]
 theorem defectIdeal_map_eq_push (hF : ∀ P ∈ I, bind₁ F P ∈ I) {x : Fin (M + 1) → L} (h : I ≤ defectIdeal Q x) : I ≤ defectIdeal Q (map_mem2 F x) := fun P hP =>
   (aeval_bind₁ x F P).symm.trans (h (hF P hP))
 theorem eval_smul2 (hF : ∀ j, (F j).IsHomogeneous δ) (c : L) (x : Fin (M + 1) → L) : map_mem2 F (c • x) = c ^ δ • map_mem2 F x :=
-  funext fun j => E291425.aeval_smul_of_is_homogeneous (hF j) c x
+  funext fun j => ArithmeticBackground.aeval_smul_of_is_homogeneous (hF j) c x
 theorem iterate_smul_of_homogeneous (hF : ∀ j, (F j).IsHomogeneous δ) (c : L) (x : Fin (M + 1) → L) (n : ℕ) :
     (map_mem2 F)^[n] (c • x) = c ^ δ ^ n • (map_mem2 F)^[n] x := by
   induction n with

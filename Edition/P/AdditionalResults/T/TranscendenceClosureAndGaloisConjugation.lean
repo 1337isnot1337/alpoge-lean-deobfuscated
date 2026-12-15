@@ -13,7 +13,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConditions.W
-open MvPolynomial IntermediateField E291425 SupplementaryConditions.TraceForms
+open MvPolynomial IntermediateField ArithmeticBackground SupplementaryConditions.TraceForms
 open BoundContext (embed2 translateWitt defectIdeal)
 noncomputable section
 variable {κ Ω : Type} [Field κ] [Field Ω] [Algebra κ Ω]

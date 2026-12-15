@@ -15,7 +15,7 @@ namespace DynamicalHeightDescent.Setting
 open ValuationHeights3 ValuationHeights3.Setting
 variable [HeightEliminationData]
 open MvPolynomial Height Matrix
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 noncomputable section
 
 theorem ratio_scalar_descends : DynamicalHeightDescent.M.GaloisAnnihilatorHeightBound := by

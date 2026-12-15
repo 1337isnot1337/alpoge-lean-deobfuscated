@@ -10,7 +10,7 @@ import P.AdditionalResults.B.BoundedIntegerPolynomialArithmetic
 
 set_option autoImplicit false
 namespace ValuationHeights3.IntegralityBounds
-open MvPolynomial BoundContext E291425 Matrix DerivationHeights SupplementaryConsequences SupplementaryConsequences.C.Construction16 ArithmeticCore.V.Vojta NumberField Sum
+open MvPolynomial BoundContext ArithmeticBackground Matrix DerivationHeights SupplementaryConsequences SupplementaryConsequences.C.Construction16 ArithmeticCore.V.Vojta NumberField Sum
 open Fintype (card)
 noncomputable section
 attribute [local irreducible] SupplementaryConsequences.slotDegree

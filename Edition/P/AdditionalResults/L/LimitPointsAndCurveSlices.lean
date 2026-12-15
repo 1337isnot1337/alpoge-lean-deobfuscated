@@ -13,7 +13,7 @@ set_option linter.unusedSectionVars false
 namespace SupplementaryConditions.TraceForms
 open MvPolynomial Module
 open Filter hiding map map_map map_id map_one map_mul map_add map_zero map_injective map_neg map_inv map_div map_smul
-open E291425 (Qbar ArithmeticCompatibleForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 open BoundContext (algebraicTupleLogHeight)
 open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2)
 noncomputable section
@@ -159,7 +159,7 @@ theorem admissible_of_choice (j : ℤ) {b : ℕ} (h : ∀ᶠ n in hyperfilterNat
   · filter_upwards [hι, hq, S.specialize_bind ι q] with n a c d
     rw [d, _root_.funext a, c, (S.prob n j).on, specializePoly, map_zero, slice_zero2]
 
-theorem squareInterp (j : ℤ) : ∃ (φ φ' : E291425.HomogeneousSelfMap S.LimitAlgebraicClosure 1) (r : S.LimitAlgebraicClosure), (∀ i, Support2 S.boundedLimitSubfield (φ'.F i)) ∧ (φ'.F = fun i => C r * φ.F i) ∧
+theorem squareInterp (j : ℤ) : ∃ (φ φ' : ArithmeticBackground.HomogeneousSelfMap S.LimitAlgebraicClosure 1) (r : S.LimitAlgebraicClosure), (∀ i, Support2 S.boundedLimitSubfield (φ'.F i)) ∧ (φ'.F = fun i => C r * φ.F i) ∧
     ∀ᶠ n in hyperfilterNat, ∀ i, S.specializePoly n (φ.F i) = map (S.d n).σ (((S.d n).C.φ (S.level2 n j)).F i) := by
   have st := (S.index_lt_three_J j).mono fun n => (S.d n).C.step _
   obtain ⟨e, -, he⟩ := eventually_const_of_bounded (st.mono fun n a => a.2.1)
@@ -194,11 +194,11 @@ theorem squareInterp (j : ℤ) : ∃ (φ φ' : E291425.HomogeneousSelfMap S.Limi
     (mul_eq_zero.1 (by simpa only [map_mul, eval_C] using h i)).resolve_left hf1Spec⟩, r,
     fun i α => by change (C r * φ.F i).coeff α ∈ _; rw [← hr, coeff_map]; exact Subtype.mem _, rfl, hφ⟩
 
-variable {S} {f : E291425.HomogeneousSelfMap S.LimitAlgebraicClosure 2} (hf : S.isLimitMap f)
+variable {S} {f : ArithmeticBackground.HomogeneousSelfMap S.LimitAlgebraicClosure 2} (hf : S.isLimitMap f)
 include hf
 theorem isLimitMap.exists_power_series_correction (j : ℕ) {ι ι' : Fin 3 → ArithmeticCompatibleForms S.LimitAlgebraicClosure 1} {m : ℕ} (hm : ∀ i, (ι' i).IsHomogeneous m)
     (h : ∀ᶠ n in hyperfilterNat, ∀ i, S.specializePoly n (ι i) = S.ι n j i) (h' : ∀ᶠ n in hyperfilterNat, ∀ i, S.specializePoly n (ι' i) = S.ι n (j + 1 : ℕ) i) :
-    ∃ φ : E291425.HomogeneousSelfMap S.LimitAlgebraicClosure 1, (∀ i, Support2 S.boundedLimitSubfield (φ.F i)) ∧ ∃ c : S.LimitAlgebraicClosure, ∀ i, φ.pull (ι' i) = C c * bind₁ ι (f.F i) := by
+    ∃ φ : ArithmeticBackground.HomogeneousSelfMap S.LimitAlgebraicClosure 1, (∀ i, Support2 S.boundedLimitSubfield (φ.F i)) ∧ ∃ c : S.LimitAlgebraicClosure, ∀ i, φ.pull (ι' i) = C c * bind₁ ι (f.F i) := by
   obtain ⟨φ, φ', r, a1, a2, a3⟩ := S.squareInterp j
   obtain ⟨c, hc⟩ := exists_eventually_choice ((S.index_lt_three_J j).mono fun n a => ((S.d n).C.step _ a).2.2.2)
   obtain ⟨γ, hγ⟩ := S.exists_limit_point fun n (_ : Unit) => c n
@@ -211,8 +211,8 @@ theorem isLimitMap.exists_power_series_correction (j : ℕ) {ι ι' : Fin 3 → 
     rw [hFiniteSum2, hEqC, hEqD, hPowLeIterate, _root_.funext b1, b2, _root_.funext first_index_card_le_two_pow_T, hEqB2, show germRep (γ () : Q) n = (S.d n).σ (c n) from congrFun hSigmaEq15 (),
       DescentSequence.ι, show S.level2 n (j + 1 : ℕ) = S.level2 n j + 1 by rw [index_natCast, index_natCast, add_assoc]]
     exact this)
-  rw [E291425.HomogeneousSelfMap.pull, a2, map_mul, map_pow, mul_assoc, ← k]
-  exact E291425.aeval_smul_of_is_homogeneous (hm i) (C r) φ.F
+  rw [ArithmeticBackground.HomogeneousSelfMap.pull, a2, map_mul, map_pow, mul_assoc, ← k]
+  exact ArithmeticBackground.aeval_smul_of_is_homogeneous (hm i) (C r) φ.F
 theorem isLimitMap.reductionDefect {l : ℕ} {Z : Finset (ArithmeticCompatibleForms S.LimitAlgebraicClosure 2)} (hLPos17 : 0 < l) (ne : Z.Nonempty) (hDual13 : ∀ G ∈ Z, CoordDual G)
     (inv : ∀ y, (∀ G ∈ Z, eval y G = 0) ↔ ∀ G ∈ Z, eval ((f.pow l).map_mem2 y) G = 0) : ∀ᶠ n in hyperfilterNat, ∀ x,
       (∀ G ∈ Z, eval x (S.specializePoly n G) = 0) → IsExceptional (S.d n).f (S.d n).σ n x := by

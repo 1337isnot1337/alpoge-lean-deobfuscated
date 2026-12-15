@@ -8,7 +8,7 @@ import P.AdditionalResults.B.BoundedPolynomialMonotonicity
 import P.AdditionalResults.A.AbsoluteHeightArithmeticBounds
 import P.AdditionalResults.V.ValuationResiduesAndRootLifting
 set_option autoImplicit false
-open MvPolynomial IntermediateField BoundContext E291425 BoundConditions EffectiveAlgebra.Vojta
+open MvPolynomial IntermediateField BoundContext ArithmeticBackground BoundConditions EffectiveAlgebra.Vojta
 open Module (finrank)
 open SupportingFramework (affineHeight3)
 open SupplementaryConsequences (Le boostedConfig le_tower3 le_T_of_le_T T_comp_le)

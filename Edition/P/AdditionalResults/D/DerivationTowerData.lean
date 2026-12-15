@@ -7,7 +7,7 @@ with monotonicity of the field towers.
 import P.AdditionalResults.O.OrbitDerivationFieldData
 set_option autoImplicit false
 set_option maxSynthPendingDepth 3
-open MvPolynomial IntermediateField Filter BoundContext E291425 ENNReal
+open MvPolynomial IntermediateField Filter BoundContext ArithmeticBackground ENNReal
 noncomputable section
 namespace ImportedFramework
 structure TowerData (S : Scheme2 Qbar) (Ω : Type) [Field Ω] [Algebra Qbar Ω] where

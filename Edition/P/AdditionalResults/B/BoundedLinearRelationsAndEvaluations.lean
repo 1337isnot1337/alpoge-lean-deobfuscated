@@ -7,7 +7,7 @@ original support.
 import P.AdditionalResults.I.ImportedNamespaceScaffolding
 import P.AdditionalResults.B.BoundedPolynomialMonotonicity
 set_option autoImplicit false
-open MvPolynomial BoundContext E291425 BoundConditions
+open MvPolynomial BoundContext ArithmeticBackground BoundConditions
 open Fintype (card)
 open scoped Classical
 noncomputable section

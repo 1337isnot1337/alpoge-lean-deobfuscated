@@ -6,7 +6,7 @@ specialization conditions for algebraic numbers and finitely indexed tuples.
 import P.AdditionalResults.I.ImportedNamespaceScaffolding
 import P.AdditionalResults.A.AlgebraicSizeAndValuationModels
 set_option autoImplicit false
-open IntermediateField E291425 SupportingFramework SupplementaryContext EffectiveAlgebra.Vojta
+open IntermediateField ArithmeticBackground SupportingFramework SupplementaryContext EffectiveAlgebra.Vojta
 open Fintype (card)
 open MvPolynomial (aeval)
 open scoped Classical

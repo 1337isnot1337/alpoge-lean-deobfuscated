@@ -9,7 +9,7 @@ set_option autoImplicit false
 
 namespace ValuationHeights3.P
 open MvPolynomial hiding funext
-open BoundContext E291425 DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta Finset Matrix
+open BoundContext ArithmeticBackground DerivationHeights SupplementaryConsequences ArithmeticCore.V.Vojta Finset Matrix
 noncomputable section
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 variable {M κ δ k j G m g₁ g : ℕ} {U : ℝ} {D : depth4 M κ δ} {R : ArithmeticDescentData D k j G U} (Γ : BoundedRepresentation R m g₁ g)

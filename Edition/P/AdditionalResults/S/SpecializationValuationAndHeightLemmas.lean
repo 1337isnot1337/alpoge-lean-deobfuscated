@@ -12,7 +12,7 @@ set_option linter.unusedSectionVars false
 namespace SupplementaryConditions.TraceForms
 open MvPolynomial Module Matrix
 open Filter hiding map map_map map_id map_one map_mul map_add map_zero map_injective map_neg map_inv map_div map_smul
-open E291425 (Qbar ArithmeticCompatibleForms CoordDual)
+open ArithmeticBackground (Qbar ArithmeticCompatibleForms CoordDual)
 open BoundContext (algebraicTupleLogHeight HeightElimination maxValuation2 Over)
 open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2 ConjugateDefinedOver weightedCopies)
 noncomputable section
@@ -74,7 +74,7 @@ theorem eventually_height_lower_bound {D : ℕ → ℕ} {w : ℕ → ℝ} (p : S
   classical
   rcases eq_or_ne z 0 with rfl | z0
   · exact ⟨0, .of_forall fun n => (congrArg (_ * ·) (BoundContext.affineHeight_const (germRep 0 n))).trans_le (by simpa using BoundContext.normalized_log_height_nonneg3 _)⟩
-  obtain ⟨M, q, hqSpec, hIdentity⟩ := E291425.exists_homogeneous_power_identity G e hG h
+  obtain ⟨M, q, hqSpec, hIdentity⟩ := ArithmeticBackground.exists_homogeneous_power_identity G e hG h
   obtain ⟨ι', _, x, ⟨c, a1⟩, ⟨i₁, a2⟩, a3⟩ := exists_tuple_containing p
     (Finset.univ.biUnion fun j : ι × ι => (q j.1 j.2).support.image fun α => ρ ((q j.1 j.2).coeff α)) fun a s => by
       obtain ⟨_, -, s⟩ := Finset.mem_biUnion.1 s

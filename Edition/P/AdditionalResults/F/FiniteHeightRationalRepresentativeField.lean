@@ -9,7 +9,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace DerivationHeights.hErrorNonneg2
-open SupplementaryConditions MvPolynomial Module IntermediateField Filter BoundContext E291425 ENNReal
+open SupplementaryConditions MvPolynomial Module IntermediateField Filter BoundContext ArithmeticBackground ENNReal
 noncomputable section
 
 def primeFieldContext (σ : InfiniteDepthScaling) : SupportingContext.ContainsSpecialLinear2.NegligibleNumberFieldFamily where

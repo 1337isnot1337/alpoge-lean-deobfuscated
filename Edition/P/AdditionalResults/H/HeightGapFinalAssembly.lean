@@ -8,7 +8,7 @@ import P.AdditionalResults.L.LinearMapHeightComparisons
 set_option autoImplicit false
 
 namespace ValuationHeights3.HeightGapAssembly
-open MvPolynomial IntermediateField BoundContext BoundContext.Generation2 E291425 DerivationHeights DerivationHeights.MinpolyAux SupplementaryConsequences
+open MvPolynomial IntermediateField BoundContext BoundContext.Generation2 ArithmeticBackground DerivationHeights DerivationHeights.MinpolyAux SupplementaryConsequences
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 
 theorem norm2 (aeval_derivative_mul_mem_adjoin : HomogeneousConductorExists) (cut : EquationHeightBound) : GaloisEquivThetaRatios := fun M κ δ D k G ok G' hG => by

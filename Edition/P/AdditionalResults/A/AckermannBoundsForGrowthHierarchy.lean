@@ -6,7 +6,7 @@ functions to establish the required growth bounds.
 import P.AdditionalResults.I.ImportedNamespaceScaffolding
 import P.AdditionalResults.G.GrowthAndAlgebraicSizeMonotonicity
 set_option autoImplicit false
-open IntermediateField E291425 SupportingFramework SupplementaryContext EffectiveAlgebra.Vojta
+open IntermediateField ArithmeticBackground SupportingFramework SupplementaryContext EffectiveAlgebra.Vojta
 open Fintype (card)
 open MvPolynomial (aeval)
 open scoped Classical

@@ -13,7 +13,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace SupplementaryConditions.T
 open SupplementaryConditions.K
-open E291425 (Qbar)
+open ArithmeticBackground (Qbar)
 open MvPolynomial hiding funext
 open Matrix hiding map
 open Module (finrank)

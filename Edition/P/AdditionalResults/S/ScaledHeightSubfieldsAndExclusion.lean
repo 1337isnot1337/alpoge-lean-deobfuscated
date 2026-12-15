@@ -8,7 +8,7 @@ import P.AdditionalResults.H.HomogeneousMapDescentAndIntegrality
 set_option autoImplicit false
 
 namespace DerivationHeights.Compatibility
-open MvPolynomial IntermediateField BoundContext E291425 ENNReal Matrix
+open MvPolynomial IntermediateField BoundContext ArithmeticBackground ENNReal Matrix
 noncomputable section
 variable (σ : InfiniteDepthScaling) {ι κ κ' : Type} [Fintype ι] [Fintype κ] [Fintype κ'] {c : ℝ≥0∞}
 

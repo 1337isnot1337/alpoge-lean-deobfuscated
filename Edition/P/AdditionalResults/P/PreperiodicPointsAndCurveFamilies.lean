@@ -9,7 +9,7 @@ import P.AdditionalResults.P.PreperiodicCurveChainReductions
 set_option autoImplicit false
 
 namespace SupplementaryConditions.C
-open E291425 MvPolynomial TwoEmbeddingInterpolation
+open ArithmeticBackground MvPolynomial TwoEmbeddingInterpolation
 noncomputable section
 
 theorem iterate_smul_of_homogeneous {R V : Type} [Field R] [MulAction R V] {F : V → V} {d : ℕ} (h : ∀ (c : R) x, F (c • x) = c ^ d • F x)
@@ -58,7 +58,7 @@ theorem exists_curve_aeval_ne_zero {ι : Type} (t : Finset ι) (C : ι → Coord
   have h2 := Finset.card_nsmul_le_sum t (fun i => (C i).e) 1 fun i _ => (C i).degree_pos4
   rw [smul_eq_mul] at h2
   omega
-theorem residue_zero_iff_exists_nsmul {g : E291425.HomogeneousSelfMap k 2} (o : Over g P' P) (n' : ¬ NoSimplePole P') (n : ¬ NoSimplePole P) {U : Finset (IndexSet k P.Φ)} (hU : U.card = 3)
+theorem residue_zero_iff_exists_nsmul {g : ArithmeticBackground.HomogeneousSelfMap k 2} (o : Over g P' P) (n' : ¬ NoSimplePole P') (n : ¬ NoSimplePole P) {U : Finset (IndexSet k P.Φ)} (hU : U.card = 3)
     {G : ArithmeticCompatibleForms k 2} {r : ℕ} (hG : G.IsHomogeneous r) (h0 : aeval P'.y G ≠ 0)
     (h : ∀ v, upper_companion o.φ v ∈ U → v.VanishesToOrder P'.y G 1) : growthRate o.φ ≤ r * P'.e := by
   classical
@@ -69,12 +69,12 @@ theorem residue_zero_iff_exists_nsmul {g : E291425.HomogeneousSelfMap k 2} (o : 
   simp only [sum_step_index_eq_sum_range, Finset.sum_const, hU, smul_eq_mul, nsmul_one] at h1
   rw [← P'.evalExpand, ← Nat.cast_mul] at h2
   omega
-theorem no_simple_pole_of_over {g : E291425.HomogeneousSelfMap k 2} (o : Over g P' P) (n : NoSimplePole P) : NoSimplePole P' := fun O a r e => by
+theorem no_simple_pole_of_over {g : ArithmeticBackground.HomogeneousSelfMap k 2} (o : Over g P' P) (n : NoSimplePole P) : NoSimplePole P' := fun O a r e => by
   obtain ⟨z, hz⟩ := exists_minimal_pole_element P (upper_companion o.φ O)
   have := (exists_power_series_correction o.φ ⟨r, by omega, fun _ _ _ => by omega⟩ hz).1
   have := hz.neg
   exact n _ z hz.reg (by omega)
-variable (g : E291425.HomogeneousSelfMap k 2) (b : ℕ)
+variable (g : ArithmeticBackground.HomogeneousSelfMap k 2) (b : ℕ)
 def ExponentVector (x : Fin 3 → k) : Prop := ∃ G : ArithmeticCompatibleForms k 2, CoordDual G ∧ G.totalDegree ≤ b ∧
   ∀ y, y ≠ 0 → (∃ (m n : ℕ) (c : k), g.map_mem2^[m] y = c • g.map_mem2^[n] x) → eval y G = 0
 def ratioSet (P : CoordinateFamily k 2) : Set (IndexSet k P.Φ) := {v | ∃ x, v.orthogonalCore P.y x ∧ ExponentVector g b x}
@@ -86,7 +86,7 @@ theorem exceptional_orbit_smul_iterate_iff {a : k} (a0 : a ≠ 0) (r : ℕ) (x :
       fun ⟨m, n, c, e⟩ => ⟨r + m, n, c ^ g.d ^ r * (a ^ g.d ^ n)⁻¹, ?_⟩⟩))
   rw [Function.iterate_add_apply, e, iterate_smul_of_homogeneous g.eval_smul2, iterate_smul_of_homogeneous g.eval_smul2, mul_smul,
     inv_smul_smul₀ (pow_ne_zero _ a0), ← Function.iterate_add_apply, ← Function.iterate_add_apply, add_comm r]
-theorem mem_exceptional_places_iff_below {g' : E291425.HomogeneousSelfMap k 2} {r : ℕ} (h : ∀ x : Fin 3 → k, g'.map_mem2 x = g.map_mem2^[r] x) (o : Over g' P' P)
+theorem mem_exceptional_places_iff_below {g' : ArithmeticBackground.HomogeneousSelfMap k 2} {r : ℕ} (h : ∀ x : Fin 3 → k, g'.map_mem2 x = g.map_mem2^[r] x) (o : Over g' P' P)
     (v : IndexSet k P'.Φ) : v ∈ ratioSet g b P' ↔ upper_companion o.φ v ∈ ratioSet g b P := by
   refine ⟨fun ⟨x, s, t⟩ => ⟨_, o.orthogonal_core_map s, by rw [h, ← one_smul k (_^[r] x)]; exact (exceptional_orbit_smul_iterate_iff one_ne_zero r x).2 t⟩,
     fun ⟨x', s, t⟩ => ?_⟩

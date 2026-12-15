@@ -6,7 +6,7 @@ counts and extension degrees through auxiliary forms.
 
 import P.AdditionalResults.F.FactorizationJacobianAndLineIntersections
 
-namespace E291425
+namespace ArithmeticBackground
 open MvPolynomial Matrix
 variable {k : Type} [Field k] [IsAlgClosed k] [CharZero k] {N : ℕ}
 
@@ -281,4 +281,4 @@ theorem Over.growth_rate_le_card_of_fiber_cover {g : HomogeneousSelfMap k N} {P'
   | inv x _ hx => rw [map_inv₀, map_inv₀, hx]
   | mul x y _ _ hx hy => rw [map_mul, map_mul, hx, hy]
 
-end E291425
+end ArithmeticBackground

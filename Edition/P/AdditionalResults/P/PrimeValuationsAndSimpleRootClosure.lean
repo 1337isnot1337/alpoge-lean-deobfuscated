@@ -9,7 +9,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open Polynomial E291425
+open Polynomial ArithmeticBackground
 
 noncomputable section
 

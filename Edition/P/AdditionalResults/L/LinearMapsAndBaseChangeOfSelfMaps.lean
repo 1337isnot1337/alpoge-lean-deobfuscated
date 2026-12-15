@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConditions.LocalDivisibility2
-open MvPolynomial IntermediateField E291425 Matrix SupplementaryConditions.TraceForms SupplementaryConditions.W
+open MvPolynomial IntermediateField ArithmeticBackground Matrix SupplementaryConditions.TraceForms SupplementaryConditions.W
 open BoundContext (embed2 translateWitt defectIdeal)
 open SupplementaryConditions.ThetaHeights (Support2 IsRelAlgClosed2 ConjugateDefinedOver Lift SpecializationProperty LiftDescentStatement IterateDescentStatement)
 noncomputable section

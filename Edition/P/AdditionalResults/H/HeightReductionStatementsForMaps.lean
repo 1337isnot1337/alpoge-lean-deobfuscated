@@ -10,7 +10,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace SupplementaryConditions
-open MvPolynomial Module E291425
+open MvPolynomial Module ArithmeticBackground
 noncomputable section
 
 abbrev CoordSpace (K : Type) (N : ℕ) : Type := Fin (N + 1) → K

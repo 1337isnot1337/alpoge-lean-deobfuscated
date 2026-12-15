@@ -10,7 +10,7 @@ import P.AdditionalResults.A.ArithmeticDerivationHeightEstimate
 set_option autoImplicit false
 
 namespace SupportingContext
-open MvPolynomial Module E291425 SupplementaryConditions SupplementaryConditions.L
+open MvPolynomial Module ArithmeticBackground SupplementaryConditions SupplementaryConditions.L
 noncomputable section
 
 def asymptoticallyBoundedPoints {K : Type} [Field K] [NumberField K] {N e : ℕ} (f : SupplementaryConditions.HomogeneousSelfMap K N e) (ε : ℝ) : Set (CoordSpace K N) :=

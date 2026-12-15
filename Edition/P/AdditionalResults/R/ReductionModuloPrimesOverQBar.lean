@@ -11,7 +11,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open MvPolynomial E291425
+open MvPolynomial ArithmeticBackground
 noncomputable section
 
 def reducedIdeal (V : ValuationSubring Qbar) {σ : Type} (I : Ideal (MvPolynomial σ Qbar)) : Ideal (MvPolynomial σ (ResidueField6 V)) :=

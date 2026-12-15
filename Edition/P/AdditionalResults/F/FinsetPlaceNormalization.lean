@@ -8,7 +8,7 @@ set_option autoImplicit false
 set_option maxSynthPendingDepth 3
 
 namespace BoundContext
-open MvPolynomial IntermediateField Filter E291425 Pointwise Classical
+open MvPolynomial IntermediateField Filter ArithmeticBackground Pointwise Classical
 noncomputable section
 variable {κ Φ : Type} [Field κ] [Field Φ] [Algebra κ Φ]
 

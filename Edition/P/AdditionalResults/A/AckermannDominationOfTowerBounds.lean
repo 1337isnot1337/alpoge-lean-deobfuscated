@@ -65,7 +65,7 @@ theorem discriminant_estimates_le_bound {N δ d M : ℕ} (two : 2 ≤ δ) (d1 : 
 
 open IntegralBasis.IntegralChangeOfBasis DerivationHeights.S in
 theorem top : UniformBoundStatement6 := fun red no N δ two K _ _ f => not_lt.1 fun h => by
-  obtain ⟨M, hM, st⟩ := exists_bounded_dim_orbit_configuration (k := E291425.Qbar) N (Module.finrank ℚ K)
+  obtain ⟨M, hM, st⟩ := exists_bounded_dim_orbit_configuration (k := ArithmeticBackground.Qbar) N (Module.finrank ℚ K)
   have b := discriminant_estimates_le_bound two Module.finrank_pos hM
   generalize ack 7 _ = B at b h
   obtain ⟨b', rfl⟩ : ∃ b', B = b' + 1 := ⟨B - 1, by omega⟩

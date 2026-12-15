@@ -8,7 +8,7 @@ import P.AdditionalResults.P.ProjectiveRestrictionDataExistence
 set_option autoImplicit false
 
 namespace DerivationHeights.MinpolyAux
-open MvPolynomial IntermediateField Filter BoundContext E291425 BoundContext.Generation2
+open MvPolynomial IntermediateField Filter BoundContext ArithmeticBackground BoundContext.Generation2
 noncomputable section
 
 section

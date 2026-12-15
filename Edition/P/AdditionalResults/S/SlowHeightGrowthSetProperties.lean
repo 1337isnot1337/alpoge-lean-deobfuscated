@@ -21,7 +21,7 @@ theorem nonpos_of_frequently_pow_mul_le {a C : ℝ} (e2 : 2 ≤ e) (h : ∀ n, �
   obtain ⟨m, l, h⟩ := h n
   exact (((le_div_iff₀ a0).2 h).trans_lt hn).not_ge (by exact_mod_cast l.trans (Nat.lt_pow_self e2).le)
 theorem exists_height_error_bound (f : HomogeneousSelfMap K N e) : ∃ C, ∀ z, |ht (f.act2 z) - e * ht z| ≤ C := by
-  obtain ⟨C, h⟩ := E291425.homogeneous_map_height_estimate f.F e f.hom f.hTrivialZero
+  obtain ⟨C, h⟩ := ArithmeticBackground.homogeneous_map_height_estimate f.F e f.hom f.hTrivialZero
   refine ⟨C / finrank ℚ K, fun z => ?_⟩
   rw [ht, ht, ← mul_div_assoc, ← sub_div, abs_div, Nat.abs_cast]
   exact div_le_div_of_nonneg_right (h z) (finrank_rat_pos K).le
@@ -73,7 +73,7 @@ theorem heightBounded_of_adapted_generalPosition (e2 : 2 ≤ e) {V : ℝ} (hVNon
 
 def ProjectiveEndomorphism.toHomogeneousSelfMap2 (f : ProjectiveEndomorphism K N e) : HomogeneousSelfMap K N e := ⟨f.F, f.hom, f.hTrivialZero⟩
 theorem mem_slowGrowthSet_canonicalHeight (e2 : 2 ≤ e) (f : ProjectiveEndomorphism K N e) {x : CoordSpace K N} (x0 : x ≠ 0) : x ∈ asymptoticallyBoundedPoints f.toHomogeneousSelfMap2 (f.canonicalHeight8 x) := by
-  obtain ⟨C, h⟩ := E291425.homogeneous_map_height_estimate f.F e f.hom f.hTrivialZero
+  obtain ⟨C, h⟩ := ArithmeticBackground.homogeneous_map_height_estimate f.F e f.hom f.hTrivialZero
   have C0 := (abs_nonneg _).trans (h 0)
   have e1 : (2 : ℝ) ≤ e := by exact_mod_cast e2
   have p : ∀ n, (0 : ℝ) < e ^ n := fun n => by positivity

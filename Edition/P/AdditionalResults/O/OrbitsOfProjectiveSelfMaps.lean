@@ -7,7 +7,7 @@ growth bounds, and avoids any fixed projective point eventually.
 import P.AdditionalResults.T.TransferOfPlaceBoundsToNumberFields
 import P.AdditionalResults.P.PullbackSquarefreenessAndJacobianDivisors
 
-namespace E291425
+namespace ArithmeticBackground
 open MvPolynomial NumberField Height Filter
 variable {N : ℕ}
 
@@ -60,4 +60,4 @@ theorem eventually_not_proportional (p : Fin (N + 1) → Qbar) : ∀ᶠ n in atT
   · exact Eventually.of_forall fun n c e => h ⟨n, c, e⟩
 
 end WanderingOrbit
-end E291425
+end ArithmeticBackground

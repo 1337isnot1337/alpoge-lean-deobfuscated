@@ -9,7 +9,7 @@ import P.AdditionalResults.D.DerivationHeightBoundsViaPartialDerivatives
 set_option autoImplicit false
 
 namespace DerivationHeights.CoordPolynomial
-open BoundContext E291425 IntermediateField Filter ENNReal
+open BoundContext ArithmeticBackground IntermediateField Filter ENNReal
 
 noncomputable section
 

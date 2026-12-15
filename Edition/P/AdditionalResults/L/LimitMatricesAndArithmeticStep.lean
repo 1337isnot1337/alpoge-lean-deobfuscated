@@ -12,7 +12,7 @@ set_option maxSynthPendingDepth 3
 noncomputable section
 namespace SupplementaryConditions.TraceForms
 open SupplementaryConditions.K SupplementaryConditions.T
-open E291425 (Qbar CoordDual)
+open ArithmeticBackground (Qbar CoordDual)
 open MvPolynomial hiding funext
 open Matrix hiding map
 open Filter hiding map map_map map_id map_one map_mul map_add map_zero map_injective map_neg map_inv map_div map_smul

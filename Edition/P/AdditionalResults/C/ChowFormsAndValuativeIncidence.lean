@@ -11,7 +11,7 @@ set_option maxSynthPendingDepth 3
 set_option autoImplicit false
 
 namespace BoundContext.ProjectiveIncidence
-open MvPolynomial IntermediateField E291425
+open MvPolynomial IntermediateField ArithmeticBackground
 noncomputable section
 variable {κ Ψ Ω L ι A σ : Type} [Field κ] [Field Ψ] [Field Ω] [Field L] [Fintype ι]
 

@@ -9,7 +9,7 @@ import P.AdditionalResults.E.EffectiveAlgebraBoundsViaAckermann
 set_option autoImplicit false
 
 namespace ValuationHeights3.HeightGapAssembly
-open MvPolynomial IntermediateField BoundContext BoundContext.Generation2 E291425 DerivationHeights DerivationHeights.MinpolyAux SupplementaryConsequences Pointwise
+open MvPolynomial IntermediateField BoundContext BoundContext.Generation2 ArithmeticBackground DerivationHeights DerivationHeights.MinpolyAux SupplementaryConsequences Pointwise
 open Fintype (card)
 attribute [local irreducible] SupplementaryConsequences.slotDegree
 section

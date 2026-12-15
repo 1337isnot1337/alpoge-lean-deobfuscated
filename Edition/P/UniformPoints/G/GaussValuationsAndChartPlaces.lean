@@ -15,7 +15,7 @@ open Filter hiding map
 open UniformBounds2 (ForAllFieldExtensions ForAllAlgClosedCharZero ForAllFinGenExtensions IsValuationAdaptedBasis ht)
 open SmoothHypersurfaces2.Vojta (HasComputableWitness)
 open BoundContext (defectIdeal Over maxValuation2)
-open E291425 (IndexSet OneVariableFunctionField indexWeight)
+open ArithmeticBackground (IndexSet OneVariableFunctionField indexWeight)
 open Fintype (card)
 section cmFieldPropertiesProof
 variable {k K ι ν τ τ' : Type} [Field k] [Field K] [Algebra k K] [Fintype ι]
