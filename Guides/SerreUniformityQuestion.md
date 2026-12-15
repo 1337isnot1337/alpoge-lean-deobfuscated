@@ -108,6 +108,8 @@ $$
 
 Now use $p\le c(d+h(j))^\gamma$ with $c=10^{700}$ and $\gamma=120$ (`P.M22951 18–20` and `P.M10528 34–39`). The larger of $d+100A(1+\log D)$ and $(\log p)^{21}$ determines the next step. When the logarithm dominates, one must solve $p\le c2^\gamma(\log p)^{21\gamma}$. Otherwise the field term already bounds $p$ (`P.M90705 117–141`).
 
+See the line-anchored passage translation below for how the sharpened alternative is assembled from the raw one.
+
 The preliminary threshold, including the smaller primes, is
 
 $$
@@ -117,6 +119,107 @@ c\big(2(d+100A L(D))\big)^{120}.
 $$
 
 See `P.M22951 11`, `P.M35681 15–28` and `P.M90705 184–216`. Above that threshold SL suffices for GL when $p\nmid D$ (`P.M90705 218–232`). The numerical simplification at `P.M66409 9–27` and `P.M66409 36–58` bounds the threshold by $A^{256}L(D)^{120}$. The shift by eight comes from $T(u)^{256}=T(u+8)$. `P.M78024 4` and `Statements.SerreUniformityQuestionProvedWC 8–13` pass this to the public result.
+
+### Line-anchored passage translation: assembling the WC estimate
+
+<!-- passage-translation:start -->
+The WC alternative quoted above is not proved in one place. It is assembled
+from a raw alternative with a worse coefficient, proved in project-04, and a
+chain of eight implications in project-08 that sharpens the coefficient from
+`23/24 + 1/p` to `47/48` and the additive term from `50 log p` to `(log p)^4`.
+This passage reads the three cited anchors in full. Every citation
+`P.Mxxxxx:a–b` refers to lines `a–b` of the original obfuscated module in the
+project named at each anchor, recoverable byte-for-byte (SHA-256 checked
+against the source inventory) with
+`python3 scripts/edition.py --restore <project> P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level. Renamed
+counterparts live in the reading edition and are cited as `Edition/...lean:a–b`.
+
+### Identifier dictionary
+
+| Symbol | Source anchor | Exact Lean signature (excerpt) | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w336002` | project-04 `P.M07643:22` | `def w336002 : ℕ := 2 ^ 2 ^ 160` | the prime threshold `T(160)`: reading name `hugePrimeThreshold` |
+| `w339591` | project-04 `P.M07643:24–28` | `def w339591 : Prop := ∀ (F) [NumberField F] (W) (p), W.Δ ≠ 0 → p.Prime → w336002 ≤ p → 2 * finrank ℚ F + 1 < p → w158996 W p → ht (w420111 W) ≤ log p ^ 21 ∨ w647290 (w420111 W / 1728) ≤ (23 / 24 + 1 / p) * ht (w420111 W) + 50 * log p` | the raw height-or-radical alternative: reading name `heightOrRadicalBound` |
+| `w212785` | project-08 `P.M63409:21–24` | `def w212785 : Prop := ∀ (F) [NumberField F] (W) (p), W.Δ ≠ 0 → p.Prime → w336002 ≤ p → 720 * finrank ℚ F < p → ¬ w763110 W p → ht (w420111 W) ≤ log p ^ 21 ∨ w647290 (w420111 W / 1728) ≤ 47 / 48 * ht (w420111 W) + log p ^ 4` | the sharpened alternative used in WC: reading name `SmallJHeightOrRadicalOfSmallImage` |
+| `w399979` | project-08 `P.M63409:26–31` | `def w399979 : Prop := w293809 → w912795 → w634010 → w033629 → w878901 → w308041 → w697638 → w339591 → (extra hypothesis) → w212785` | the eight-input implication chain: reading name `JHeightOrRadicalOfImageEstimates` |
+| `w927069` | project-08 `P.M24807:136–142` | `theorem w927069 : w212785 := w593791 w580289 w526578 w712542 w984206 w786795 w973145 w661327 w933886.1 w083987` | the assembly proving the sharpened alternative |
+
+### The raw alternative (`P.M07643:24–28`)
+
+The threshold is `w336002 = 2 ^ 2 ^ 160` at `P.M07643:22`, the guide's
+`T(160)`. For a nondegenerate Weierstrass curve `W` over a number field `F`
+and a prime `p ≥ w336002` with `2 * finrank ℚ F + 1 < p`, assuming the
+Cartan-normalizer image condition `w158996 W p` (existence of a basis in which
+every Galois conjugate is scalar composed with one fixed trace-zero matrix
+`J`, lines 14–16), the conclusion is the alternative: either the height is
+already small, `ht (w420111 W) ≤ log p ^ 21`, or the logarithmic radical of
+`j/1728` is at most `(23/24 + 1/p) * ht + 50 * log p`. Here `w420111 W` is the
+`j`-invariant (`jInv2` in the reading edition) and `w647290` is the
+logarithmic radical (`R_F`). The coefficient `23/24 + 1/p` is below `1` but
+only just. No use is made of `p ∤ D` at this stage. The hypothesis is the
+image condition, not its negation.
+
+### The sharpened alternative and its chain (`P.M63409:21–31`)
+
+`w212785` at `P.M63409:21–24` restates the conclusion under the WC hypotheses
+directly: `720 * finrank ℚ F < p` (which absorbs `2d + 1 < p`) and the failure
+of SL, `¬ w763110 W p` (reading name `GaloisImageContainsSL`). The coefficient
+is now the constant `47/48`, and the additive term is `(log p)^4` in place of
+`50 log p`. Since `p ≥ 2^(2^160)`, one has `47/48 ≤ 23/24 + 1/p` with room to
+spare, and after the first alternative is excluded the two bounds differ
+exactly in the coefficient gap that the WC slope product
+`(101/100)(47/48) = 4747/4800 < 1` exploits.
+
+The derivation is the definition `w399979` at `P.M63409:26–31`. It is an
+implication whose hypotheses are eight named inputs in sequence, ending in
+`w339591` itself, followed by one further explicit hypothesis: for primes
+`p ≥ 3` with `¬ w763110 W p`, the denominator radical satisfies
+`w280357 (w420111 W) ≤ 2 / (p + 1) * ht (w420111 W) + 80`. Reading the chain
+from the output backwards: the sharpened alternative needs the raw
+alternative (last named input), the prime bound for stable torsion lines
+`w697638` (defined at `P.M63409:11–15`), and six earlier inputs
+(`w293809`, `w912795`, `w634010`, `w033629`, `w878901`, `w308041`) that supply
+the family, the classification, and the local height bounds feeding the
+coefficient improvement. How the coefficient actually improves from
+`23/24 + 1/p` to `47/48` happens inside the proof of the implication whose
+statement is `w399979`. That proof is outside the cited lines and is a black
+box here.
+
+### The assembly (`P.M24807:136–142`)
+
+The theorem `w927069 : w212785` at `P.M24807:136–142` applies `w593791` to
+nine arguments: five components read off earlier records (`w580289`,
+`w526578`, `w712542`, `w984206`, `w786795`), then `w973145`, the proof
+`w661327` of the stable torsion prime bound `w697638` (given at
+`P.M24807:127–134`, itself an assembly of eight components), the first
+component `w933886.1` of a pair, and `w083987`.
+So the sharpened alternative is not derived from the raw alternative by a
+short calculation in these lines. It is certified by feeding the full
+implication chain with previously assembled inputs. The guide's threshold
+arithmetic after this point (the larger of the two bounds, the equation
+`p ≤ c 2^γ (log p)^(21γ)`, and the bound `A^256 L(D)^120`) is already traced
+above and is not repeated here.
+
+### Un-inspected upstream dependencies (explicit disclosure)
+
+This translation verifies every cited line above directly from the recovered
+source, but the following inputs are used as black boxes at the cited call
+sites. Their own proofs were not inspected here:
+
+- The proof of the raw alternative `w339591` (`P.M07643:24–28`), and of the
+  prior statement `w519085` at `P.M07643:30–33` that derives from it the
+  single-bound form with `50 * |A| * (1 + log |(discr F : ℝ)|)`.
+- The proof of the implication `w399979` (`P.M63409:26–31`), including the six
+  inputs before `w697638` and `w339591`, and the extra denominator-radical
+  hypothesis at `P.M63409:29–30`.
+- The nine arguments of `w593791` in `w927069` (`P.M24807:136–142`) beyond
+  `w661327`, whose own statement and proof are at `P.M24807:127–134`.
+- The definitions `w158996` (image condition, `P.M07643:14–16`), `w903213`
+  (trace-zero matrix condition, `P.M07643:11–12`), `w763110` (SL containment),
+  `w420111` (`j`-invariant), `w647290` (logarithmic radical), and `w280357`
+  (denominator radical). Used at their types only.
+<!-- passage-translation:end -->
 
 ## WD · Project 07 · A direct rational estimate
 
