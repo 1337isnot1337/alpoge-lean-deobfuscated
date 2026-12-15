@@ -48,7 +48,7 @@ theorem uniform_curve_height_of_slope : uniformCurveHeightBound curveHeightParam
 open PlaneModel2 in
 theorem plane_point_height_of_slope : planePointHeightBound planePointHeightParameter :=
   plane_point_height_of_vanishing (nonzero_vanishing_bound_of_slope slope) ramified_place_uniformizer_representation
-    (adapted_generator_reduction finite_place_bounds_and_integrality local_derivative_estimate (pole_clearing_from_local_derivative local_derivative_estimate) ramified_place_uniformizer_representation numerator6) bounded_integral_generator_equation
+    (adapted_generator_reduction finite_place_bounds_and_integrality local_derivative_estimate (pole_clearing_from_local_derivative local_derivative_estimate) ramified_place_uniformizer_representation iterated_derivative_numerator_bound) bounded_integral_generator_equation
     exists_shift_large_norm_denominator planeModelNormBound_holds
 
 theorem ackermann_height_bounds_of_slope : Constants2.ExplicitInequalities2.EffectiveHeightBounds2 fun g => ack 12 (g + 5) :=
