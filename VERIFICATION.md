@@ -1830,6 +1830,14 @@ The [replay](scripts/check_residue_selectors.py) of [all eight declarations](dat
 | --- | --- |
 | P.M43550 | [Gram kernel on individual levels](RationalAbc/LocalEstimate/GaussianData.lean#L80) — A selector at positive level i has a single unit entry at digit i − 1. At level zero it vanishes. The resulting pairing is zero for distinct labels and κ times the smaller level for matching labels. |
 
+## Gaussian projections of a joint cell measure
+
+The [comparison](scripts/check_gaussian_couplings.py) verifies the two supporting definitions from P.M30832:50 and P.M79179:32–33 separately. The [module ledger](data/abc-gaussian-couplings.tsv) contains the statements of all declarations in P.M30217. The finite cone sum uses the existing right fold in ShiftedBoxEstimate.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M30217 | [Coupling with one extra filtration](RationalAbc/LocalEstimate/GaussianCouplings.lean#L144) — A splitting hypothesis on the extra filtration constructs the joint measure. Nonnegative Gaussian combinations of the filtrations identify all signed projections of that measure. In particular the covariance with the extra variable is a cone inner product. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1984,6 +1992,7 @@ python3 scripts/verification.py abc-dual-dimensions ARCHIVE_DIR
 python3 scripts/verification.py abc-quotient-metric ARCHIVE_DIR
 python3 scripts/verification.py abc-filtration-bounds ARCHIVE_DIR
 python3 scripts/verification.py abc-residue-selectors ARCHIVE_DIR
+python3 scripts/verification.py abc-gaussian-couplings ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

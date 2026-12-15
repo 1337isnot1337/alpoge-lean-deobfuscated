@@ -64,6 +64,7 @@ import check_dual_dimensions
 import check_quotient_metric
 import check_filtration_bounds
 import check_residue_selectors
+import check_gaussian_couplings
 import check_standalone_local
 import check_mordell
 import check_classgroups
@@ -142,6 +143,7 @@ ABC_SUITES = (
     | check_quotient_metric.SUITES
     | check_filtration_bounds.SUITES
     | check_residue_selectors.SUITES
+    | check_gaussian_couplings.SUITES
 )
 SUITES = ("classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those
