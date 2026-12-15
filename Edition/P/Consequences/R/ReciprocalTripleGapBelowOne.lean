@@ -1,6 +1,16 @@
 /- Reading edition
-Uses monotonicity of reciprocals and a two-term bound of 5/6 to show that three positive
-integer reciprocals summing to less than one sum to at most 41/42.
+P.M96726 · Why does 1/p + 1/q + 1/r < 1 imply 1/p + 1/q + 1/r ≤ 41/42?
+
+Two reciprocals with sum below 1 have sum at most 5/6. An entry 1 is impossible, two entries
+2 give exactly 1, and otherwise the sum is at most 1/2 + 1/3 (source lines 12–38).
+
+If one of the three exponents is at least 7, its reciprocal is at most 1/7. The other two
+have sum below 1, so the total is at most 5/6 + 1/7 = 41/42 (lines 47–52). The exponents
+2, 3, 7 attain this value. If all three are at most 6, Lean checks the 216 triples
+(line 53). The largest sum below 1 among them is 1/2 + 1/4 + 1/5 = 19/20.
+
+P.M67388 needs a bound below 1 that is the same for all exponents, so that one value of ε
+in the abc inequality serves every triple.
 -/
 
 module
