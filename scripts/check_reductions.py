@@ -578,6 +578,22 @@ end
     ])
 
 
+def score_chart_comparisons(directory):
+    """Replay the coordinate changes and passage to a finite chart over a larger field."""
+    modules = ("P.M51580", "P.M54101", "P.M57807", "P.M58930", "P.M78635")
+    pairs = checked_pairs(lambda module: original(directory, module), "abc-score-charts.tsv", modules)
+    return "\n".join([
+        score_basis_source(directory),
+        original(directory, "P.M51580", (9, 212)),
+        original(directory, "P.M54101", (9, 214)),
+        original(directory, "P.M57807", (9, 35)),
+        original(directory, "P.M58930", (12, 41)),
+        "open Matrix",
+        original(directory, "P.M78635", (10, 89)),
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
+    ])
+
+
 def score_limit_source(directory):
     return "\n".join([
         score_basis_source(directory),
@@ -699,6 +715,7 @@ SUITES = {
     "abc-projective-score": score_comparisons,
     "abc-score-bounds": score_bound_comparisons,
     "abc-score-basis": score_basis_comparisons,
+    "abc-score-charts": score_chart_comparisons,
     "abc-score-limit": score_limit_comparisons,
     "abc-three-node": three_node_comparisons,
 }

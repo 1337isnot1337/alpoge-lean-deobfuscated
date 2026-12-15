@@ -2001,6 +2001,31 @@ The `abc-spectral-cells` replay checks the 17 theorem types of archive P.M14511.
 | --- | --- |
 | P.M14511 | [Pass an image bound to the limit](RationalAbc/LocalEstimate/SpectralCells.lean#L142) — Finite approximations send S into T. Their rank error bounds the extra image left over. Earlier lemmas establish that the unselected fiber cells have vanishing length and that closed rays suffice for Borel induction. |
 
+## Transporting a maximizing pair to an affine chart
+
+The [89 mappings](data/abc-score-charts.tsv) cover 82 theorem types
+and the types and bodies of seven definitions. The replay reuses the
+basis argument over the original coefficient field. The same maximum
+persists over an extension for even weights. For general weights these
+lemmas only transport the score of a specified pair.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M51580 | [Homogeneous factorization](RationalAbc/HomogeneousForms.lean#L170-L189). At a finite point, order at least m gives a power of a linear factor. At infinity the factor becomes 1 after dehomogenization and the remaining degree budget drops by m. |
+| P.M54101 | [Coprimality after substitution](RationalAbc/ProjectiveChanges.lean#L139-L160). Transform a Bézout relation. Any common factor must divide a power of the linear form for the preimage of infinity. At least one transformed polynomial is coprime to it. |
+| P.M57807 | [Field extension](RationalAbc/ScoreExtension.lean#L24-L45). A coefficient embedding preserves degree at infinity, multiplicity at a finite point and the zero target equation. |
+| P.M58930 | [Three coordinate rules](RationalAbc/ScoreCoordinates.lean#L21-L48). Pull back both polynomials on the source side. On the target side act on the ordered pair (g,f), since the map represents g/f. Each rule tracks both map and total score. |
+| P.M78635 | [No better competitor](RationalAbc/ScoreCharts.lean#L44-L61). The mapped gap basis bounds every coprime pair in the extension by twice the original gap. The original maximum is at least zero and reaches that bound even when the gap vanishes. [Move the chart](RationalAbc/ScoreCharts.lean#L70-L102) by sending infinity outside the embedded finite field. Pull competitors back along the inverse matrix. |
+
+## Centering a filtration and summing its grid increments
+
+The [comparison](scripts/check_filtration_centering.py) pairs all nineteen theorems in P.M88122 and P.M09622. The replay also checks the two supporting definitions in P.M47483. The [ledger](data/abc-filtration-centering.tsv) distinguishes the complete modules from that supporting material.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M88122 | [Centering a filtration](RationalAbc/LocalEstimate/FiltrationCentering.lean#L66). On a lattice of total value one, the first moment splits off as a scalar component of squared distance. The midpoint inequality applies the Hadamard bound before removing this component. |
+| P.M09622 | [Indicator pairings on a grid](RationalAbc/LocalEstimate/FiltrationCentering.lean#L122). Discretize to a bounded grid and use the right endpoint of each interval to evaluate its integral. The replay includes the range and grid predicates from P.M47483:13–16. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2174,6 +2199,8 @@ python3 scripts/verification.py abc-prime-costs ARCHIVE_DIR
 python3 scripts/verification.py abc-slot-expansion ARCHIVE_DIR
 python3 scripts/verification.py abc-filtration-cuts ARCHIVE_DIR
 python3 scripts/verification.py abc-spectral-cells ARCHIVE_DIR
+python3 scripts/verification.py abc-score-charts ARCHIVE_DIR
+python3 scripts/verification.py abc-filtration-centering ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
