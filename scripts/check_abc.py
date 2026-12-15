@@ -1008,7 +1008,7 @@ def conjugate_coordinate_comparisons(directory):
         "v174850": "WittMultiIndex", "D": "wittDerivative",
         "w932892": "coordinateComplement", "θ": "isolateCoordinate",
         "ε": "restoreCoordinate", "w279396": "PolynomialDerivationPreservesDegree",
-        "w548977": "exactWeight", "w957260": "indexWeight",
+        "w548977": "exactWeight", "v957260": "indexWeight",
         "w269440": "coordWeight", "w731930": "slotDegree",
     }
     def rename(text):
