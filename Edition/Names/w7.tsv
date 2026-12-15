@@ -1044,6 +1044,7 @@ w716809	hUSLe
 w716871	int_lattice_combo_eq_zero
 w716894	hXiNeGamma
 w716912	exists_quartic_of_addition_law
+w716925	polynomialRothConstantFromSelection
 w717004	hQLe2
 w717005	hP5
 w717015	hBaseScale
@@ -2148,6 +2149,7 @@ w734758	hQEval2
 w734784	hCAux5
 w734828	auxHeight
 w734847	admissible_gridFloor
+w734854	homogeneous_binary_support_degree_sum
 w734877	hProduct4
 w734935	sum_pi_fin_four_eq
 w734936	deflatedFiber_eval_ne_zero
@@ -2719,6 +2721,7 @@ w743837	FourTermAbcSmallExponent
 w743855	prod_le_of_succ_ratio
 w743861	subquotientMap_bot
 w743872	normal_component
+w743876	AllComputableValueStatements
 w743904	polynomial_dvd_of_eval_eq_zero
 w743920	minor_form_radial_zero
 w743941	hDimDiffLe
@@ -3022,6 +3025,7 @@ w748083	FinitelySupported
 w748089	weight_lower_bound_of_nonneg
 w748094	hLogRadiusLe
 w748106	cast_duplication_map_real
+w748107	effectiveWeightedValueBound_of_auxiliaryConstruction
 w748110	upperStack_blockStack_copy
 w748125	hShiftLeX
 w748162	translation_orders_of_star_depth
@@ -4044,6 +4048,7 @@ w764601	upper_triangular
 w764603	ratio_heights_le_two_mul
 w764613	slash_S_norm_inv_imaginary
 w764661	vertex_mem_boolean_iff_none
+w764709	binaryCubic_covariant_syzygy
 w764763	composition_left_bound
 w764768	hModel
 w764786	hValIff
@@ -4545,6 +4550,7 @@ w772659	self_mem_eliminationSpace
 w772661	exists_thresholds_of_chain_cover
 w772677	rational_torsion_bounds
 w772680	halfSupportIntegral2
+w772693	auxiliaryDegreeParameter
 w772724	intersectionPairing
 w772755	PreliminaryHeightHypotheses
 w772767	hTwoLeXPow117
@@ -4603,6 +4609,7 @@ w773527	TrueBranchIndependent
 w773620	hIneq1
 w773631	dist_low_le_of_eventually_le
 w773646	hCoeffPowLe
+w773648	iterated_quadratic_step_add_one_le
 w773658	hVPowFiveNonneg
 w773665	volumeIntegrand_eq_heightIntegrand
 w773695	mul_mem_degreeIdeal
@@ -5544,6 +5551,7 @@ w787912	frequency_weight_scale_column
 w787944	hAvoid2
 w787951	hFinalLower
 w787952	admissible_append_identity
+w787997	thueSiegelChernoff_fifteen_three_example
 w787998	freyCurve_c4
 w788031	InertiaAbove
 w788034	node_pow_dvd_of_jets
@@ -5852,6 +5860,7 @@ w792315	hTwiceK
 w792323	hOneBound
 w792333	drop_unit_comap_insert_unit
 w792351	ValuationFieldModels
+w792351	binaryCubicJacobianCovariant
 w792361	tail_diff_smul
 w792381	hXPrimeValLt
 w792401	hrLe
@@ -5953,6 +5962,7 @@ w793830	limitSmul_mul
 w793836	reducedFactorProduct
 w793837	jointMeasure_sum_right
 w793853	card_mul_rel_bot_map_eq_dim
+w793855	rothCoordinateMonomials
 w793857	exists_cone_input_sup_basic
 w793860	LieEnvelopeDimensionCondition
 w793873	hCastNeZero2
@@ -6346,6 +6356,7 @@ w799733	coeff_ev_eq_sum
 w799737	naturalRadical_le
 w799746	inner_eq_integral
 w799750	hAffine
+w799813	RothParametersExistWith
 w799827	hZeroProfile
 w799847	hEtaLe5
 w799850	WeightedFermatCatalanFiniteness

@@ -543,6 +543,7 @@ w407864	hBranchDef
 w407867	hPNonzero
 w407889	selected_singleton_iff
 w407897	norm_tprod_one_sub_sub_one_le
+w407923	MordellDifferenceBoundWithThresholds
 w407930	approxClosure_eq_univ_of_lifts
 w407932	ultralimit_eq_add_of_eventually
 w407946	hEvLeT
@@ -1147,6 +1148,7 @@ w417235	hOneLeScale3
 w417239	hNormSqX
 w417243	hJsubO
 w417255	hAckNonneg
+w417255	weightedDysonLoss
 w417270	translationOnComplement
 w417284	hGOne
 w417289	QuasiperiodicLift
@@ -1806,6 +1808,7 @@ w427965	quartic_perm_zero
 w427981	hSizeData
 w427984	window_digit_sum_norm_sq
 w427993	hETwo
+w428036	RothNonvanishingHypothesis
 w428043	hHeightDLe
 w428089	hKlBounded
 w428092	hMapEq12
@@ -2024,6 +2027,7 @@ w431093	faltings_height_upper_comparison
 w431108	exists_int_of_ex_two_mul
 w431139	hBetaPrimePowCFLe
 w431144	IsBoundedCubeFunction
+w431151	binaryCubicDiscriminant
 w431198	hDisjointUnion2
 w431203	eq_sum_single_of_mem_range
 w431215	compatible_seq_eq_transitionMap
@@ -2174,6 +2178,7 @@ w433409	integral_sub_le_of_tail
 w433414	admissible_scale_var
 w433465	mid_norm_sq_le
 w433467	hCondLoc
+w433496	ThueSiegelAdmissibleChernoff
 w433523	edgeDiagonal_eq_bigTensor
 w433524	explicitSkolemBoundProof
 w433576	hWithinBounds2
@@ -3160,12 +3165,14 @@ w449017	disc_regular_vecMul
 w449032	reflectedLevelFamily
 w449052	scale_parameter_neg
 w449059	is_weighted_homogeneous_rename
+w449064	ThueSiegelAdmissible
 w449074	rel_inf_right_le2
 w449085	closed_convex_box_gram_superlevel
 w449097	one_le_scale_shift_factor
 w449104	hRankLe2
 w449123	finite_valuation_order_support
 w449128	joint_conjugation_input
+w449142	cubeRootTwo_form_value_example
 w449150	isFormula_satisfies_chart_equations
 w449161	htTLe
 w449166	QuadraticValuationCount
@@ -3358,6 +3365,7 @@ w451943	scaledWeight_single
 w451967	hSupportZero
 w451970	mul_mem_weightAbove
 w451989	hTri
+w451998	HomogeneousBoundImpliesDyson
 w452000	restrictVector_e_of_notMem_range
 w452023	act_mul2
 w452024	exceptional_j_bounds_of_uniform
@@ -3629,6 +3637,7 @@ w456415	exceptional_orders_of_large_orbits
 w456419	hDeltaEps
 w456485	injective_of_chartMatrix_row_smul
 w456489	lowerSemicontinuous_integratedDefect
+w456534	EffectiveDysonApproximation
 w456563	stabilized_cost_tensor_le
 w456582	scheme_ex_le_matrix_ex_mul_exp
 w456592	oppositeFlag
@@ -3834,6 +3843,7 @@ w459489	lookup_key_depends_on_one_coord
 w459499	bounded_aeval
 w459517	hFormula2
 w459537	smul_list_box_sum
+w459539	RestrictedRangeFormValueBound
 w459549	frobenius_filtration_input
 w459553	one_lt_prime_cast2
 w459568	hReduction
@@ -4362,6 +4372,7 @@ w467323	hKeyLe
 w467335	summed_coeff_eq_triangular_weight
 w467366	coprime_combination_bound
 w467374	hCoeffSum
+w467394	effectiveCubicRootApproximation_of_syzygyBound
 w467396	generic_inner_le_fiber_gram
 w467406	factorial_levels_and
 w467416	count_prefix_triples_le
@@ -5049,6 +5060,7 @@ w478534	hEZ
 w478544	hfBound
 w478570	level_variance_le_gram_of_le
 w478571	CompatibleTorsionBasis
+w478572	binaryCubicHessian
 w478572	hFinalCond
 w478591	hE6
 w478601	ProjectionDecomposition
@@ -5384,6 +5396,7 @@ w483557	derive_separable_rational_cover
 w483571	inf_sup_paired_steps
 w483581	height_bound_of_reindexed_generators
 w483594	mem_field_of_fixed_by_aut
+w483595	EffectiveRothTypeApproximation
 w483610	exists_integral_scaling2
 w483618	sum_unselectedFactor_mul
 w483624	isCompl_diagonal_tail
@@ -5888,6 +5901,7 @@ w491067	act_fg_iff
 w491077	farProfile
 w491093	continuous_inner2
 w491094	shared_estimate_consequence
+w491095	computableFormAndDysonBounds_of_constants
 w491099	conicParam
 w491114	logQ2
 w491116	compose_left_ne_none
@@ -6178,6 +6192,7 @@ w495143	exists_binary_eval_near_hull_value
 w495150	augmented_rank_upper_block_eq
 w495191	pointwise_abc_curve_height_bound2
 w495200	hXAtx
+w495215	squarefreeOverRat
 w495215	squarefree_cubic_curve_rhs
 w495216	hPLeMulSq
 w495220	hAffinePoint

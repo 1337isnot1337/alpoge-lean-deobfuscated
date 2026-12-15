@@ -877,6 +877,7 @@ v445622	FiberSelection
 v445626	finset_sup_mem_closed
 v445937	IsBetweenAt
 v447140	Roth2
+v447140	WeightedFormValues
 v447657	mapped_coords_and_arch_sq_norm
 v448120	sub_singleton_eq_map_top
 v449007	derivation_eval_sub_mem
@@ -933,6 +934,7 @@ v472926	neg_apply_neg_le
 v473848	mul_eq_smul_one_of_reverse
 v475459	height_properties_of_number_field_eq
 v475981	UniformCoordinateBounds
+v475981	WeightedValueLowerBound
 v476793	isZeroOne
 v477196	admissible_of_choice
 v477383	TransferCertificate
@@ -1108,6 +1110,7 @@ v556251	Closed2
 v557380	rel_eq_of_mem_graphClosure
 v558136	replaceCoords
 v558824	of_le2
+v558824	of_le_value
 v558892	map_zero5
 v558972	digitIndex
 v559251	levelApproxInvariant
@@ -1616,6 +1619,7 @@ v804236	coordinateSubmodule
 v804606	Subspace2
 v804745	SupportedIn
 v804937	coefficientNorm2
+v804937	univariateCoeffL1Norm
 v805736	ExceptionalOrBoundedHeight
 v806608	sq_eq_neg_det_smul
 v807101	extendByUnit
@@ -2021,6 +2025,7 @@ v994312	mul_le_left2
 v994369	falseTaggedIndex
 v994837	val_eq_measure
 v994885	compare_rescaled_matrices
+v994885	pow_lower
 v995282	drop_unit_sup
 v995607	StageDatum
 v996350	ProductConeConstruction
@@ -2030,6 +2035,7 @@ v998217	mem_step_iff_fixed
 v998482	IntegerSequence
 v999108	map_toAlgHom_self
 v999155	Data2
+v999155	WeightedFormHypotheses
 v999178	mul_sub_mul_mem_degreeIdeal
 v999886	approximable_and_limit_eq
 v999912	HeightSizeComparisons

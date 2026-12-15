@@ -345,6 +345,7 @@ w206016	reflect_smul_zero
 w206033	hCoeffVanish
 w206054	hCardBound
 w206075	dist_map_origin
+w206100	evalBinaryPoly
 w206100	mem_chart_of_ev_ne_zero
 w206111	intRestricts_zero
 w206113	small_component
@@ -575,6 +576,7 @@ w209821	normFromZero_boolIndicator_le_one
 w209835	genericFiber_generatedFiltration
 w209888	GeometricPointStabilizers
 w209904	restrictedHeight_bot
+w209927	rothVanishingThresholds
 w209937	dim_quotient_image_le
 w209960	frobeniusLift_nodeIndex_eq_map
 w209965	finite_int_polynomials_of_bounds
@@ -896,6 +898,7 @@ w214775	hErrorNonneg6
 w214794	coordinates_arithmetic_action
 w214808	restrictScalars_mem_zpowers
 w214810	discriminant_bound_mono
+w214810	weightedValueLowerBound_of_exponent_le
 w214816	differentialExtensionHom
 w214820	hExpandEq
 w214825	exists_translates_missed_card_le
@@ -1517,6 +1520,7 @@ w223421	mul_prime_pow_of_eq_one
 w223431	genericDist_supportFiltration_le
 w223436	hXPowMulXLeIdx
 w223484	dim_coordinateTail_le
+w223495	AuxiliaryNonvanishingAtGraphPoint
 w223511	logHouse_neg
 w223525	index_bound_constant_eq_nat
 w223526	hSupLeR
@@ -1719,6 +1723,7 @@ w226722	hWeightedErrorBound2
 w226729	localKernel
 w226739	widthDenominator
 w226742	hCoeffDeg
+w226747	homogeneousConstantC1FromWeighted
 w226760	hPairingAux
 w226773	hDisjointFamilyAux
 w226789	ApproximationOfAugmentedRadical
@@ -2000,6 +2005,7 @@ w231193	formal_lift_specialises_and_independent
 w231237	finite_setOf_ge_of_summable
 w231238	F_box_eq_of_le
 w231252	log_derivative_mem_constant_span
+w231272	RestrictedRangeImpliesFullBound
 w231323	exists_pencil_reparametrization
 w231324	card_many_collisions_le
 w231329	hHPrimeNonneg
@@ -2098,6 +2104,7 @@ w232627	scaled_discriminant_error_le
 w232651	padic_double_root_of_disc_dvd
 w232667	stabilizerProj_add_left
 w232670	constant_block_loc_copy
+w232680	selectionBound_towerBelow_add_six
 w232690	toFinsupp_flatten
 w232692	DominanceTransferToParameters
 w232714	norm_sq_comb_eq_triple_form
@@ -2972,6 +2979,7 @@ w246369	inv_shift_pole_cases
 w246391	quotientProjection_surjective
 w246394	frobeniusLift_sigmaTensor_map_le
 w246395	hTotalSumApprox
+w246411	rothConstantFromChernoff
 w246432	iSup_read_coordinate_eq_top
 w246440	finalCost
 w246442	eval_fiber_card_le_nat_degree
@@ -3955,6 +3963,7 @@ w261342	c_first_branch
 w261401	finite_support_numerator_summand
 w261417	JacobianCertificateFormulas
 w261423	rat_restricts_of_masked_comap
+w261434	binaryFormDehomogenize_coeff
 w261443	FirstLayer
 w261453	padicNorm_pow
 w261455	cut_out_paired_row_sum
@@ -4121,6 +4130,7 @@ w263575	hSubSymm
 w263582	indicatorWeight_univ
 w263608	hasFiniteMulSupport_max_one
 w263609	hRect
+w263631	WeightedBoundImpliesMordellBound
 w263650	line_point_le_hyp_of_ne
 w263654	hLogYPowLeTheta
 w263656	right_step_eq_graded_family
@@ -4715,6 +4725,7 @@ w272087	hBoxesModPow
 w272106	hFourPowBound
 w272108	Reductions
 w272114	hRhoLeTT
+w272137	existsSelectionBound_holds
 w272161	graded_family_mono
 w272175	hRateMono
 w272189	mapVector_inf_le_pow_inf
@@ -5417,6 +5428,7 @@ w283128	hSSubset
 w283133	valid_inf
 w283137	hDegreeBound3
 w283148	LocalParametrizationReduction
+w283155	logHeightThresholdConstant
 w283160	shiftedVertexProduct
 w283172	hSquareSiteLeTheta
 w283177	gradedJetMap_gen
@@ -5907,6 +5919,7 @@ w290413	gcd_mul_radical_dvd_weighted_product
 w290419	slotGradingFiltration
 w290428	hCappedUpperApprox
 w290461	exists_formal_third_intersection
+w290483	CubicRootApproximationMahlerBound
 w290523	ExceptionalCubicIntegralPointBound
 w290553	orthogonal_neg_top_of_on
 w290572	splice_cocycle
@@ -6134,6 +6147,7 @@ w294002	vanishingOrder_natCast_of_dvd_pow
 w294011	hDvdGamma
 w294019	hChain4
 w294081	all_branches_combined
+w294103	effectiveCubicSyzygyValueBound_of_effectiveMordell
 w294130	hCoreSidesLeOne
 w294147	hSummable
 w294159	hRightAux

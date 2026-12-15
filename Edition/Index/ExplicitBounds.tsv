@@ -51,6 +51,7 @@ project-11	P.M81101	P.ExplicitBounds.E.ExplicitBoundStatementBundles	-	-
 project-11	P.M17207	P.ExplicitBounds.E.ExplicitCombinedErrorEstimate	-	-
 project-11	P.M69332	P.ExplicitBounds.E.ExplicitLargeScaleThreshold	-	w061976:hThreePowLe w462571:hPowLeJ
 project-11	P.M23956	P.ExplicitBounds.E.ExplicitScaleAndFrameErrorData	-	w515110:spanningFamily w757148:geometricGrid
+project-11	P.M68965	P.ExplicitBounds.E.ExplicitSelectionBound	-	w778835:le_cube
 project-11	P.M20664	P.ExplicitBounds.E.ExplicitThresholdDenominatorBounds	-	w437185:hCastProductPos w532320:hCastKNeZero w942730:hOneLeCastK
 project-11	P.M87778	P.ExplicitBounds.E.ExplicitTowerApproximation	-	w000344:hCubeLower w004267:hTwicePowLeProduct w037866:hAbsSumSqLeJ w094685:hScaleSumUpper w117673:hsLeHalf w147913:hSuccNLeT w148603:htPowLeX w188411:hComparison w190203:hScaleSumNonneg w209487:hsPowLeHalf w216166:hProbabilityPowUpper w266498:scaled_error_sum_le w404545:hOneLeFourthPow w438255:hTraceTermUpper w462571:hPowScale w472331:hAuxBound w531709:hPowProductLeJ w579674:htGeTwenty w623600:IsBoundedFiniteIntegerStep w674138:hTowerSupport w729380:htPowLeJ w831488:htPowLeL w907243:hCardMulLeAbsSum w911673:hSixthPowEqInv w914423:hProbabilityPowLower
 project-11	P.M64022	P.ExplicitBounds.E.ExplicitTowerParameterBounds	-	w026888:uA w128421:hCAux w163472:hHeightSZeroLe w173738:nA w235821:hTransformC w264725:hBoundSpec w382967:hSplitC w527512:hApproxB w537118:hRatSa w582664:hRatSb w597550:nC w717726:hLogMLe w718680:hSb w779527:hSplitB w859674:hLogMZeroLe w910061:hQuarterMin w912682:hXSpec w916319:uC w925231:hAAux w986238:hSplitA
@@ -183,6 +184,7 @@ project-11	P.M72277	P.ExplicitBounds.T.TorusDivisibilityAndWeightSplitting	-	w08
 project-11	P.M69435	P.ExplicitBounds.T.TorusRescalingEvaluation	-	w245098:hCongr w629505:liftedWeight w824519:weightedHomogenization
 project-11	P.M64786	P.ExplicitBounds.T.TowerApproximationMetricBounds	-	w156420:hDistBound w515110:spanningFamily w623600:IsBoundedFiniteIntegerStep w728137:hAbsLe w745958:hTowerEq w808304:hMoment w895458:hMomentBound w982678:hP2
 project-11	P.M91861	P.ExplicitBounds.T.TowerApproximationTransformations	-	w515110:spanningFamily
+project-11	P.M26213	P.ExplicitBounds.T.TowerArithmeticBounds	-	-
 project-11	P.M98738	P.ExplicitBounds.T.TowerCombinationGeometry	-	w515110:spanningFamily
 project-11	P.M78515	P.ExplicitBounds.T.TransferStepDecomposition	-	w007298:hReducedCountBound w078492:chainPrefixTransform w435530:hReducedSumEqN w500537:hSuccLeAddSingleIff w713276:hIndexNeCount
 project-11	P.M66005	P.ExplicitBounds.T.TranslatedFiberEvaluationComparison	-	v385319:intPairToRat w253153:hValULeValS w264436:productSub w532320:hKNonneg

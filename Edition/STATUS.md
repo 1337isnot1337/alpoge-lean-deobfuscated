@@ -22,7 +22,7 @@ A statement split across several projects needs every part. Follow a statement l
 | [BombieriLangHeights · C](../Guides/BombieriLangHeights.md) | project-05 | 2,069 / 3,503 | In progress |
 | [BombieriLangHeights · D](../Guides/BombieriLangHeights.md) | project-09 | 2,069 / 4,235 | In progress |
 | [BombieriLangHypersurface](../Guides/BombieriLangHypersurface.md) | project-04 | 2,088 / 5,859 | In progress |
-| [ClassGroupsAndFields](../Guides/ClassGroupsAndFields.md) | project-11 | 2,512 / 3,011 | In progress |
+| [ClassGroupsAndFields](../Guides/ClassGroupsAndFields.md) | project-11 | 2,513 / 3,011 | In progress |
 | [DedekindConjecture · C](../Guides/DedekindConjecture.md) | project-zeros | 6 / 6,402 | In progress |
 | [DedekindConjecture · E](../Guides/DedekindConjecture.md) | project-zeros | 6 / 6,402 | In progress |
 | [EffectiveFaltingsCosets](../Guides/EffectiveFaltingsCosets.md) | project-05 | 2,069 / 3,876 | In progress |
@@ -31,9 +31,9 @@ A statement split across several projects needs every part. Follow a statement l
 | [EffectiveMordellSharp · A](../Guides/EffectiveMordellSharp.md) | project-03 | 2,095 / 2,963 | In progress |
 | [EffectiveMordellSharp · B](../Guides/EffectiveMordellSharp.md) | project-06 | 2,098 / 4,263 | In progress |
 | [EffectiveRidout](../Guides/EffectiveRidout.md) | project-03 | 2,095 / 3,003 | In progress |
-| [EffectiveRoth](../Guides/EffectiveRoth.md) | project-11 | 2,510 / 2,564 | In progress |
+| [EffectiveRoth](../Guides/EffectiveRoth.md) | project-11 | 2,523 / 2,564 | In progress |
 | [EffectiveShafarevich](../Guides/EffectiveShafarevich.md) | project-02 | 2,066 / 3,268 | In progress |
-| [EffectiveSubspace](../Guides/EffectiveSubspace.md) | project-11 | 2,510 / 2,716 | In progress |
+| [EffectiveSubspace](../Guides/EffectiveSubspace.md) | project-11 | 2,519 / 2,716 | In progress |
 | [ErdosSzemeredi](../Guides/ErdosSzemeredi.md) | project-03 | 2,100 / 3,736 | In progress |
 | [ExtendedRiemannHypothesis · B](../Guides/ERH.md) | project-zeros | 6 / 3,707 | In progress |
 | [FourTermEquation · A](../Guides/FourTermEquation.md) | project-12 | 2,069 / 3,282 | In progress |
@@ -42,7 +42,7 @@ A statement split across several projects needs every part. Follow a statement l
 | [FueterPolyaExplicit](../Guides/FueterPolyaExplicit.md) | project-03 | 2,097 / 3,008 | In progress |
 | [HeightConjecture](../Guides/HeightConjecture.md) | project-03 | 2,161 / 6,211 | In progress |
 | [LangSilvermanConjecture](../Guides/LangSilvermanConjecture.md) | project-01 | 2,204 / 9,943 | In progress |
-| [MordellPlaneCurves](../Guides/MordellPlaneCurves.md) | project-11 | 2,510 / 2,696 | In progress |
+| [MordellPlaneCurves](../Guides/MordellPlaneCurves.md) | project-11 | 2,513 / 2,696 | In progress |
 | [PolynomialValues · A](../Guides/PolynomialValues.md) | project-07 | 2,071 / 3,800 | In progress |
 | [PolynomialValues · B](../Guides/PolynomialValues.md) | project-07 | 2,071 / 3,818 | In progress |
 | [SerreUniformityQuestion · WA](../Guides/SerreUniformityQuestion.md) | project-06 | 2,100 / 4,255 | In progress |
@@ -84,11 +84,11 @@ Here each project path counts once, including unchanged statement files.
 | project-08 | 2,110 | 4,667 | 45.21% |
 | project-09 | 2,069 | 4,236 | 48.84% |
 | project-10 | 2,105 | 4,077 | 51.63% |
-| project-11 | 2,517 | 3,435 | 73.28% |
+| project-11 | 2,530 | 3,435 | 73.65% |
 | project-12 | 2,069 | 3,283 | 63.02% |
 | project-13 | 2,072 | 3,176 | 65.24% |
 | project-zeros | 8 | 6,525 | 0.12% |
 | project-zilber-pink | 39 | 12,611 | 0.31% |
-| **All** | **28,016** | **100,481** | **27.88%** |
+| **All** | **28,029** | **100,481** | **27.89%** |
 
 [How the library works](README.md) · [Teaching drafts and contribution opportunities](../PROGRESS.md)

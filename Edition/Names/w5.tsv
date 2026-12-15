@@ -177,6 +177,7 @@ w502370	hLogBound2
 w502376	NormalizedEvaluationBound
 w502385	domain_hermitian_lifts
 w502403	wt_zero
+w502415	rothSecondThreshold_bounds
 w502426	hGramVV
 w502448	hTensorEq
 w502479	hBox2
@@ -383,6 +384,7 @@ w505872	dim_column_sum_times_column_sum
 w505876	hPow190Pos
 w505907	hEBound4
 w505946	hHeightQ
+w505967	restore_shift
 w505974	hLogJAddOneNonneg
 w505976	block_eq_zero_of_first_coord_gap
 w505982	hZEstimate
@@ -1797,6 +1799,7 @@ w527259	projective_incidence_aux
 w527294	hMatrixProduct
 w527296	unitProduct_coeff_zero
 w527326	box_opposite_cancel
+w527328	EffectiveCubicRootApproximation
 w527341	map_range_eq_of_supportedOn
 w527396	complexSign
 w527434	gaussian_interval_measure_le
@@ -1840,6 +1843,7 @@ w527969	hValOne
 w528002	analytic_graph_evaluation_step
 w528004	truncatedSupportFiltration_mono
 w528013	hChartAux
+w528014	AllEffectiveValueStatements
 w528022	exists_splitting_of_ker_le_range
 w528058	boundedBranchCounts
 w528062	hXIndepRest
@@ -1860,6 +1864,7 @@ w528266	tupleDataAdmissibility
 w528268	inFixedPolar_of_adapted
 w528274	normFromZero_genericFiber
 w528287	log_min_eq_add_sub_log_max
+w528308	PerFormWeightedValueBound
 w528312	hn0Pos
 w528323	tendsto_mul_scale_div_scale
 w528331	projectBivariate
@@ -2479,6 +2484,7 @@ w538314	hNotPrimeCondF
 w538317	cellSplit_iff_stab_indicator
 w538320	norm_V_sq
 w538330	tendsto_eval_shift
+w538339	rothConstantFromSelection
 w538345	copy_restriction_eq_iff
 w538346	projectCoefficients
 w538380	hRho7
@@ -2615,6 +2621,7 @@ w540398	hFixed4
 w540411	hCThreePrime
 w540413	hIndepL
 w540422	hGDef
+w540466	rothMonomialExponents
 w540476	scale_pos
 w540491	localPolynomial_sub
 w540511	iterated_jump_step_bounded_by_ack
@@ -2650,6 +2657,7 @@ w540928	optional_family_pair_control
 w540946	triple_degree_eq_of_proportional
 w540952	iterate_verschiebung_coeff_self
 w540988	hAZeroLeOne
+w540990	uniformIntegerVanishing_selectionBound
 w541039	hSqrtMN
 w541041	PermutedMonomialOrderBound
 w541045	log_coeff_succ_sub_of_dvd
@@ -2892,6 +2900,7 @@ w544664	exists_ultraproduct_of_bdd
 w544667	sheared_split_coord_sum_cell
 w544677	hScaleEq6
 w544688	succ_le_selected_endpoint
+w544701	AuxiliaryParametersAchievable
 w544706	linearSlotWeight
 w544733	equation_change_iff
 w544738	tensorPow_copyIndex
@@ -3059,6 +3068,7 @@ w547041	graded_bound_of_base_extension
 w547048	hTZeroPos
 w547063	frobeniusFamilyScore_eq_div
 w547065	hInfBetaInvLe
+w547076	cubicSyzygyValueBound_of_mordellDifferenceBound
 w547085	hNatDegLe
 w547095	hLocXC
 w547102	latticePoint_single_snd
@@ -4152,6 +4162,7 @@ w563467	hRPrimeLe2
 w563488	hZLevel
 w563508	hSqrtKZNonneg
 w563522	hDBound7
+w563534	mordellThresholdFromWeighted
 w563552	defect_sup_add_inf
 w563586	hOrderBound
 w563600	polynomial_bound_X_pow
@@ -4888,6 +4899,7 @@ w575139	hLogBigQBound
 w575181	hRenameOddCoord
 w575189	integrable_step_dist_and_bound
 w575191	hValCSq
+w575222	EffectiveCubicSyzygyValueBound
 w575233	update_pair_linear_form
 w575245	of_eventually_measure_eq
 w575353	hrZeroCond
@@ -4967,6 +4979,7 @@ w576414	hE1Depends
 w576415	integerStep_H
 w576428	jHeight_le_pair_truncated_sum
 w576429	sumMem
+w576437	ThueSiegelRothParametersExist
 w576457	effective_smooth_coprime_sum_at
 w576476	generated_le_of_tau_apply_mem
 w576484	reflect_reflected_level_family
@@ -5255,6 +5268,7 @@ w581068	exists_dense_strict_completion
 w581088	exists_nearby_root_of_small_eval
 w581094	log_norm_le_log_height
 w581154	pairing_sub_le_dist_mul
+w581183	rothIndexBound
 w581186	hTenThousandLeTTwo
 w581189	hExpand3
 w581208	prime_height_le_card
@@ -5380,6 +5394,7 @@ w582841	mul_growthRate_right_le_rel
 w582853	hWAIndepX
 w582879	digit_zero_cast_val2
 w582923	inverse_scale_le_const_mul_sq
+w582945	computable_auxiliaryOrderParameter_pair
 w582947	squarefreePowerHeightBound
 w583038	hCutAux
 w583052	cast_choose_add_prime_pow_mul
@@ -5915,6 +5930,7 @@ w590946	balanced_word_card_le_pow
 w590948	WeightedPairingDeterminantBound
 w590955	projectiveStar
 w590988	mem_real_span_of_map
+w591012	CubicSyzygyImpliesRootApproximation
 w591038	chart_support_weight_le
 w591056	openEmbedding_affine_chart
 w591072	ex_add_le
@@ -5966,6 +5982,7 @@ w591753	Applications2
 w591804	realization_of_eventual_relations
 w591806	NonarchimedeanRowSpans
 w591810	eval_row_mul_mult_matrix
+w591814	chernoffDimensionParameter
 w591823	hLeft2
 w591824	hCoordValid
 w591834	hLinePairNondeg
@@ -6110,6 +6127,7 @@ w593859	hLast7
 w593863	hEZeroLoc2
 w593872	symPowMatrix_one
 w593925	hScaleCastPos
+w593926	FormAndDysonBoundsWithConstants
 w593968	pairedTensorPow
 w593985	good_assignment_family_size
 w593988	GramCone

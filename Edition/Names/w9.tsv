@@ -70,6 +70,7 @@ w900957	hFlat2
 w900969	hRatioNonneg
 w900989	explicit_bound_holds
 w901070	replicated_val_eq_quotient_value
+w901072	EffectiveMordellDifferenceBound
 w901073	orthogonal_projective_pair_right
 w901088	move_coordinate_relations
 w901089	hShiftedXDef
@@ -100,6 +101,7 @@ w901518	specialize_algebraMap
 w901520	log_two_mul_nat_nonneg
 w901580	refinesBlock
 w901582	lattice_pairing_and_dot_integral
+w901609	RothTypeApproximationBound
 w901613	SupplementaryConditions
 w901643	hOtherFixedPolar
 w901683	dist_squareInterp_sq_le
@@ -315,6 +317,7 @@ w904455	aeval_specialise_option
 w904492	LocalModels
 w904503	artinHasseCoeff_succ_integral
 w904530	uniform_fibers_surjective_add_hom
+w904549	cubicBoundsWithThresholds_of_mordellThresholds
 w904557	aux_branch_assembly_lemma
 w904566	sum_translated_degrees
 w904567	matrix_congr_mul_both
@@ -639,6 +642,7 @@ w909576	GeneralType2
 w909590	eventually_coord_eq_zero
 w909596	sum_tagged_factor_vertex_branch
 w909609	PadicDecompBound
+w909624	polynomialCertificateDegreeBound
 w909644	mahler_measure_le_of_coeff_bound
 w909655	hOpenW
 w909659	power_basis_form_weighted_homogeneous
@@ -851,6 +855,7 @@ w912555	hGSize
 w912556	integralMultipleConstant
 w912576	pred_and
 w912599	hMem01
+w912622	weightedPointHeight_nonneg
 w912625	measurableSet_second_slice
 w912677	restrict_embed
 w912682	hxMem
@@ -925,6 +930,7 @@ w913871	eval_alg_equiv_of_coeff_fixed
 w913925	hQLowerBound
 w913945	hStep11
 w913954	map_red_le_of_map_le
+w913962	DysonApproximationBound
 w913989	primitive_radical_route_corollary
 w913994	log_mulHeightBound_le
 w913995	SearchInputEncodingBound
@@ -2014,6 +2020,7 @@ w930791	mem_own_locus
 w930803	iterate_grid_scale_add_le_lift
 w930811	recover_ratio_coset_eq
 w930892	hNormBound13
+w930893	thueSiegelAdmissible_two_three_example
 w930927	subst_estimates_of_subst_identities
 w930933	ScaleEstimates4
 w930953	hDeltaDef
@@ -2062,6 +2069,7 @@ w931667	hScaleBound3
 w931678	period_compatible_proj
 w931696	hNondegTWithAux
 w931733	IntegralScalingHeightBound
+w931733	evalBinaryCubic
 w931742	affine_firstMoments_add_eq_zero
 w931760	hCHLeC
 w931769	card_row_aux_index_le
@@ -3477,6 +3485,7 @@ w953705	independent_of_derivation_det_ne_zero
 w953706	nu_pow_shifts_grade
 w953708	hRhoPrimePos
 w953710	fiber_count_eq_weight
+w953721	WeightedConstantsGiveHomogeneousConstants
 w953724	hFormulasX
 w953733	bounded_box
 w953783	hMeanZero4
@@ -3732,6 +3741,7 @@ w957837	even_pow_bound
 w957859	hMulLe3
 w957864	hTruncEq2
 w957898	disjoint_block_bound_holds
+w957920	rothFirstThreshold_bounds
 w957924	reduceEnd_comp_eq_id
 w957931	hTTen
 w957932	hR6
@@ -4196,6 +4206,7 @@ w964937	hNegPowLeOne
 w964972	frickeRelations
 w964983	EntrywiseAnalyticAt
 w965006	hIdentity
+w965034	WeightedRothBounds
 w965036	hQ5
 w965044	Target2
 w965095	hMPos2
@@ -4278,6 +4289,7 @@ w966182	augmentedMatrix
 w966192	eventuallyBelow_reindex_right
 w966214	pushforward_eq_zero_of_no_preimage
 w966228	hRefinementAux
+w966260	UniformSelection
 w966260	hNPos4
 w966262	char_sum_parseval
 w966269	copy_ne_zero
@@ -4781,6 +4793,7 @@ w974540	hRInvariant
 w974557	not_mem_embedding_prime_iff
 w974569	ramified_degree_le_discr_valuation
 w974592	three_term_sum_bound_succ_mono
+w974600	CubicSyzygyValueBound
 w974605	sum_dim_leadingCoeff_inf_kernel_le
 w974635	relP0Q1
 w974646	hGramBitLower
@@ -5147,9 +5160,11 @@ w979949	is_strict_complete_finite_power
 w979950	hZeroProfileBound
 w979995	opposite_step_neg_eq
 w980010	small_const_le_growth_iterate_two
+w980021	enlarged_growth_le_selectionBound
 w980039	cell_mem_stabilizer
 w980050	valuation_special_model_jInv_sub
 w980052	CutoffBound
+w980052	TowerArith
 w980073	restricts_diagonal_of_sum_prod
 w980089	truncate_mem_inf_sup_zero
 w980101	SingleCoordinate
@@ -5261,6 +5276,7 @@ w981868	hySpec
 w981883	finsum_logPos_inv_le_logHeight
 w981896	generalCase_iff_imported
 w981908	periodHom_apply
+w981920	one_le_binaryPolyCoeffL1Norm_of_ne_zero
 w981935	partition_digits_mem_subcone
 w981995	SchemeValuesConverge
 w982003	hasSubringQExpansion_of_expansion
@@ -6414,6 +6430,7 @@ w999793	hPMem2
 w999802	PreliminaryApproximation
 w999856	exists_dense_regular_rounding_levels
 w999858	pow_coordinate_submodule
+w999864	computable_auxiliaryOrderParameter_quad
 w999879	hNondegSubMul
 w999881	LaurentStageData
 w999899	rename_eq_of_factors_through
