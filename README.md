@@ -63,7 +63,7 @@ Follow [`rational_abc`](Edition/P/Arithmetic/E/ExplicitAbcAndPrimeSelection.lean
 
 ![Eight of ten rational abc milestones checked in Lean](.github/abc-progress.svg)
 
-The [standalone proof](RationalAbc.lean#L428-L432) still assumes uniform prime selection. The remaining work is to prove that estimate inside the teaching version and check the result against the published statement. The milestones differ greatly in size.
+The [standalone proof](RationalAbc.lean#L429-L433) still assumes uniform prime selection. The remaining work is to prove that estimate inside the teaching version and check the result against the published statement. The milestones differ greatly in size.
 
 [See all ten steps](RATIONAL_ABC_NOTES.md#standalone-teaching-draft) · [Try the example $1+8=9$](RATIONAL_ABC_NOTES.md#where-does-the-exponent-come-from) · [Trace the original modules](RATIONAL_ABC_NOTES.md#follow-the-source)
 
