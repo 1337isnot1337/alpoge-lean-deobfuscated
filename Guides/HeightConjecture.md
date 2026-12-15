@@ -70,6 +70,39 @@ $$
 
 as assembled in `P.M11499 79–107`. Taking $a'=\max(a,0)$, $\delta=g/2-a'$ and $\varepsilon=\delta/g$ makes the leading coefficient $a'+\delta/2$. The positive margin beats every fixed intercept for sufficiently large $k$ (`P.M11499 40–69` and `P.M11499 124–143`).
 
+### The split at $\|z\|=2t$ in the three-singularity integral
+
+Write $a=\|z\|$, $b=\|4z+1\|$ and $c=\|z+4t\|$, with $t\ge1$ real. The pointwise lemma
+`three_factor_inv_le_integrable_sum` assumes $0<\delta$, $1\le t$ in the source variable $T$, and $z\ne0$,
+$4z+1\ne0$, $z+4t\ne0$. It bounds $(abc)^{-1}$ by two terms (`P.M61702 169–174`):
+$(2t)^{\delta-1}a^{-(1+\delta)}b^{-1}$, adapted near $0$ and $-1/4$, and $(128t^3)^{-1}\mathbf{1}_{\|w\|>1/2}\|w\|^{-2}\|w+1\|^{-1}$ with $w=z/(4t)$, adapted to large $z$. The rescaling identities are
+$\|w\|=a/(4t)$ and $\|w+1\|=c/(4t)$, since $w+1=(z+4t)/(4t)$ (`P.M61702 181–189`).
+
+If $a\le2t$, the third singularity is far away: $c\ge4t-a\ge2t$ by the reverse triangle inequality
+(`P.M61702 195–198`). Since $\delta>0$ and $a\le2t$, also $(2t)^{-\delta}\le a^{-\delta}$, and
+$(2t)^{-1}=(2t)^{\delta-1}(2t)^{-\delta}$. Hence $c^{-1}\le(2t)^{\delta-1}a^{-\delta}$. Multiplying by
+$(ab)^{-1}$ gives the first term, and the nonnegative second term is dropped (`P.M61702 205–220`). The extra
+power $a^{-\delta}$ is integrable at $0$ in the plane precisely because $1+\delta<2$.
+
+If $a>2t$, then $\|w\|=a/(4t)>1/2$, so the indicator is active (`P.M61702 221–233`). The reverse triangle
+inequality gives $b\ge4a-1$ (`P.M61702 190–194`), and $a>2t\ge2$ gives $b\ge2a$. Thus
+$(abc)^{-1}\le(2a^2c)^{-1}$. This is exactly the rescaled tail term, since
+$(128t^3)^{-1}\|w\|^{-2}\|w+1\|^{-1}=(2a^2c)^{-1}$ after substituting $\|w\|=a/(4t)$ and $\|w+1\|=c/(4t)$
+(`P.M61702 227–236`). In the $w$ variable the third singularity is at $w=-1$, controlled by $\|w+1\|^{-1}$
+near $w=-1$ and by $\|w\|^{-2}$ at infinity; the nonnegative first term is dropped.
+
+It remains to integrate and extract $t^{\varepsilon-1}$. The proof sets $\delta=\min(\varepsilon,1/2)$, so
+$s=1+\delta$ satisfies $1<s<2$ (`P.M61702 237–242`). Call the two integrals $A$ and $B$ (`P.M61702 243–245`). The first integrand $a^{-s}b^{-1}$ is dominated by $\|z\|^{-s}$ near $0$, $\|z+1/4\|^{-1}$ near
+$-1/4$, and $(1+a)^{-(s+1)}$ at infinity (`P.M61702 27–34`). The second is integrable by the same pattern at
+$w=-1$ and infinity (`P.M61702 118–124`). The three excluded points are null, so the pointwise bound holds
+almost everywhere (`P.M61702 269–283`). Changing variables back contributes the Jacobian $(4t)^2$: $\int
+F=(2t)^{\delta-1}A+(128t^3)^{-1}(4t)^2B$ (`P.M61702 261–265`).
+
+Both coefficients are at most $t^{\varepsilon-1}$: $(2t)^{\delta-1}\le t^{\varepsilon-1}$ since
+$\delta\le\varepsilon$, $\delta-1\le0$ and $t\ge1$; and $(128t^3)^{-1}(4t)^2=(8t)^{-1}\le t^{-1}\le
+t^{\varepsilon-1}$ (`P.M61702 284–303`). Since $A,B\ge0$, the integral is at most
+$(A+B+1)t^{\varepsilon-1}$, the stated bound with $C_\varepsilon=A+B+1$ (`P.M61702 243–249`).
+
 ## What the family assertion supplies
 
 The fifth assertion `AllVarietiesOccurInFamilies` guarantees a finite exceptional set for every $A$, and a regular model $m$ such that another top-form model is regular exactly when its form is a $K$-scalar multiple of the form of $m$ (`Statements.HeightConjecture 232–236`). This is a statement about the forms represented by models. The coordinate presentations need not be identical. The proof separates dimension zero from positive dimension at `P.M26088 83–93`. This existence result is also used to start the comparison over $L$ and the sharpness example.
