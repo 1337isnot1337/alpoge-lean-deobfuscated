@@ -62,6 +62,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/ExplicitSkolemTowerCutoff` | [How do both internal Skolem cutoffs fit under the published tower bound?](Notes/ExplicitSkolemTowerCutoff/README.md) |
 | `Notes/SkolemClassIndexCutoff` | [Why can neither kind of late zero survive in a residue class?](Notes/SkolemClassIndexCutoff/README.md) |
 | `Notes/SkolemResidueGrouping` | [How are recurrence terms grouped on a residue class?](Notes/SkolemResidueGrouping/README.md) |
+| `Notes/SkolemResiduePeriodicity` | [How does zero periodicity return from residue indices to integer indices?](Notes/SkolemResiduePeriodicity/README.md) |
 | `SkolemPositivity` | [What decision tests follow from an effective class dichotomy?](SkolemPositivity/README.md) |
 | `PolynomialValues` | [Which rays make a quadratic polynomial linear in the ray parameter?](PolynomialValues/README.md) |
 | `Notes/BoundedVariationShift` | [How does bounded variation control vertical Laplace decay?](Notes/BoundedVariationShift/README.md) |
