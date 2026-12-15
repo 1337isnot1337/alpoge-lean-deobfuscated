@@ -3,10 +3,10 @@ import RationalAbc.LocalEstimate.GeometricTransfer
 /-!
 # Integral jumps after doubling a direction
 
-For a half-integer weight i + 1/2, doubling yields the integer 2i + 1.
-The finite weight bound −m ≤ i < m therefore gives a common radius
-2m. This supplies the doubled-direction input for the passage from
-the affine calculation to the even-weight law on the projective line.
+Rescaling the filtration by 2 moves a jump i + 1/2 to 2i + 1.
+For −m ≤ i < m the common radius 2m suffices. We then use the
+centered directions over an algebraically closed field of prime
+characteristic to obtain the even-weight law on prime-field nodes.
 
 Reading edition of Alpöge–Anonymous–Claude, project 11.
 -/

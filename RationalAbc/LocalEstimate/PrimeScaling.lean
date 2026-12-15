@@ -10,12 +10,12 @@ For nodes and a query in the prime field, inverse Frobenius leaves all
 the matrices unchanged. The integral formula therefore identifies the
 stage at f with interpolation on the integer inputs, divided by p^f.
 Compare this expression for p^j • z at f with the one for z at f+j.
-The radii generally differ. The four-point estimate compares the two
-actual interpolations without requiring their cutoffs to agree.
+The precision R = f * p^f changes between the stages. The four-point
+estimate compares the two interpolations directly.
 
-This is a limit argument for the prime-field case of P.M12300 lines
-91–101. It assumes the integral identification and the jet limits.
-It does not use the general covariance theorem of lines 85–90.
+In this adaptation of P.M12300:91–101, primeScale assumes the integral
+formula, jet limits and four-point probe. It allows any parameter maps σ
+fixing the image of e. The last lemma verifies this for inverse Frobenius.
 
 Reading edition of Alpöge–Anonymous–Claude, project 11.
 -/
@@ -58,7 +58,7 @@ end JetSteps
 variable {J : ProjectiveInterpolation K (LatticeFiltration (M.Sub Unit)) Y}
   {q : ℕ} {σ : ℕ → OnePoint K → OnePoint K}
 
-/-- At fixed nodes the integral and jet hypotheses identify one sequence. -/
+/-- With fixed nodes and query, the integral and jet hypotheses identify one sequence. -/
 theorem HasJetLimits.fixed_tendsto (h : J.HasJetLimits (M := M) ⊥ id q σ)
     (integral : J.IntegralJetSteps) (hq : 1 < q) (N : Finset (OnePoint K))
     (z : OnePoint K → LatticeFiltration (M.Sub Unit)) (s : OnePoint K)

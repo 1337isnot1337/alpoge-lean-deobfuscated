@@ -3,12 +3,12 @@ import RationalAbc.LocalEstimate.JetTrace
 /-!
 # Working with native quotient interpolators
 
-The quotient valuation agrees with the interval valuation measured
-relative to O. Moving between these descriptions preserves distance,
-pairing, scalar multiplication and doubled midpoints. This lets us
-state each quotient's jet limits in its own coordinates. The ambient
-model still needs its own jet limits and four-point probe, as does
-each quotient.
+The quotient valuation agrees with the valuation on the interval
+[O, ⊤]. Changing coordinates preserves distance, pairing, scalar
+multiplication and the operation x ⊞₂ y, twice the midpoint of x
+and y. Each quotient can thus express jet limits in its own space.
+We still require jet limits and a four-point probe on the ambient
+space and on each quotient.
 
 Reading edition of Alpöge–Anonymous–Claude, project 11.
 -/
@@ -25,7 +25,7 @@ namespace JetSteps
 
 variable {K : Type} [Field K] {M : ValuedSpace.{0} K} (O : M.Sub Unit)
 
--- New filtration isometry and compatibility laws from P.M21307 lines 51–69.
+-- New in this reading, built on the interval identification in P.M21307 lines 51–69.
 /-- Move filtrations along the order isomorphism with the subquotient. -/
 def traceIso : LatticeFiltration (Set.Icc O ⊤) ≃ᵢ LatticeFiltration ((M.subquotient O ⊤ le_top).Sub Unit) :=
   let E := intervalTrace (M := M) (b := O) (a := ⊤) le_top
@@ -147,8 +147,8 @@ end JetSteps
 open JetSteps
 
 -- New reduction of the transfer in P.M34042 lines 33–47 to native limits and probes.
-/-- All finite models in this version operate in their own valued space.
-Jet limits, probes and the transfer law for small quotients remain inputs. -/
+/-- The base q exceeds 1. Each quotient interpolator Q O acts in its own
+space. Limits, probes and transfer for small quotients are inputs. -/
 theorem transfer_of_native_limits {K Y : Type} [Field K] [MetricSpace Y] [MetricCone Y]
     {M : ValuedSpace.{0} K} {W : M.Sub Unit → Type} [∀ O, MetricSpace (W O)] [∀ O, MetricCone (W O)]
     (P : ProjectiveInterpolation K (LatticeFiltration (M.Sub Unit)) Y)

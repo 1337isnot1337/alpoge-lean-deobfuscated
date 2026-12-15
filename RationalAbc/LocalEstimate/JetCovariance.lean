@@ -4,15 +4,15 @@ import RationalAbc.LocalEstimate.GapFibre
 /-!
 # Coordinate covariance passes to the limit
 
-An inverse Frobenius iterate is a field endomorphism. Apply it to
-the frame as well as to the points. At each precision the finite jet
-computed after a coordinate change is the same as the original one,
-even if the query is a node. Equality follows at the limit by
-uniqueness, with no need to interchange two limits.
+Over an infinite perfect field of characteristic p, apply each inverse
+Frobenius iterate to the matrix γ as well as the points. At each
+precision the finite jet after the coordinate change equals the
+original one, even if the query is a node. Uniqueness gives equality
+at the limit.
 
-This proves the law in P.M12300 lines 102–107 from the limit formula
-at lines 30–32. The existence and identification of the limits are
-still hypotheses.
+We prove the law in P.M12300 lines 102–107 assuming the limit formula
+at lines 30–32. Here ⊥ adds no background subspace to constraints or
+outputs. The node map is id in jets of inverse Frobenius images.
 
 Reading edition of Alpöge–Anonymous–Claude, project 11.
 -/
@@ -93,7 +93,7 @@ private theorem inverse_as_map (K : Type) [Field K] (p : ℕ) [Fact p.Prime] [Ch
     rw [Function.iterate_succ, h]
     rfl
 
--- Project 11 · P.M12300 · lines 102–107
+-- Project 11 · P.M12300 · lines 102–107, assuming HasJetLimits
 theorem HasJetLimits.projectiveCovariance [Infinite K] {Y : Type} [MetricSpace Y] [MetricCone Y]
     {J : ProjectiveInterpolation K (LatticeFiltration (M.Sub Unit)) Y}
     (limits : J.HasJetLimits (M := M) ⊥ id p (inverseFrobenius K p)) :

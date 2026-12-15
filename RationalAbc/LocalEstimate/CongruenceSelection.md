@@ -58,13 +58,13 @@ This supplies the comparison in the [path data](CongruencePath.lean#L93-L96). Th
 
 ## From global degree to the degree of each step
 
-Put $H=k=Q^{122}$ and $\rho=\lfloor t^{b+16}\rfloor$. P.M93939 lines 38–40 assign the interpolation family the [cost](NormalizedComparison.lean#L113)
+Put $H=k=Q^{122}$ and $\rho=\lfloor t^{b+16}\rfloor$. P.M93939 lines 38–40 assign the interpolation family the [cost](NormalizedComparison.lean#L117)
 $$
 B=kD(y)+c_0(k\rho)^2\log(2Hk\rho)
 $$
 for source $y$. These parameters are positive by the preconditions. In the more general numerical lemma $H$ and $\rho$ may vanish and the formula uses Lean's convention $\log 0=0$.
 
-The [normalized comparison](NormalizedComparison.lean#L126) starts from two estimates. For a test point of height $h$, assume the global degree of the output is at most $B+(k\rho)^2h$ as in P.M94647 lines 41–48. Also assume the local comparison in P.M56624 lines 17–32. Write $u=J^{1/20}$. The proof bounds $k\rho$ by $u^2$, $B$ by $u^{30}$ and the output degree by $u^{40}=J^2$. The added exceptional primes cost at most $u^{100}=J^5$. For the local error, each of the $d$ [tail differences](NormalizedComparison.lean#L37) of the two interlaced rows lies in $[0,1]$. Hence their weighted moments differ by at most $d\kappa$. Combining this with the exchange error bounds the normalized distance by $e+1+\lambda\sqrt{d/k}$.
+The [normalized comparison](NormalizedComparison.lean#L229) starts from two estimates. For a test point of height $h$, assume the global degree of the output is at most $B+(k\rho)^2h$ as in P.M94647 lines 41–48. Also assume the local comparison in P.M56624 lines 17–32. Write $u=J^{1/20}$. The proof bounds $k\rho$ by $u^2$, $B$ by $u^{30}$ and the output degree by $u^{40}=J^2$. The added exceptional primes cost at most $u^{100}=J^5$. For the local error, each of the $d$ [tail differences](NormalizedComparison.lean#L37) of the two interlaced rows lies in $[0,1]$. Hence their weighted moments differ by at most $d\kappa$. Combining this with the exchange error bounds the normalized distance by $e+1+\lambda\sqrt{d/k}$.
 
 The path needs a bound on **each cut**. Assume the global degree is the sum of the negated step degrees at integer levels in $(-R,R]$. All those terms are nonnegative by regularity. Outside the interval assume the endpoint laws and that top and bottom have degree zero. Then [one step costs at most the total](InterpolationDegrees.lean#L28). [Specializing the estimates](InterpolationDegrees.lean#L57) supplies the two bounds in `atPoint` when these hypotheses hold at every required test point.
 
@@ -115,7 +115,7 @@ where $d$ is the common node degree. For the coefficient $S.c_0$ in the size wit
 $$
 B=kd+S.c_0 R^2\log(2HR)
 $$
-for the [node budget](NormalizedComparison.lean#L113). If $S.c_0\ge90$, the [weighted sum](ReductionCost.lean#L46) of $\tau_P\log P$ on $F$ is at most $2RB$. For distinct nodes bounded by $H$ and $s\in\mathbb N$ with $-s$ off the nodes, the [combined result](ReductionCost.lean#L64) also requires $2H<S.\mathrm{minPrime}$ and $\log(\max(s,1))+\log(H+1)\le T$. It assumes the output distance equals the filtration distance at primes where the reduced labels are distinct and the query avoids them. The conclusion is the exceptional-set estimate from the preceding section.
+for the [node budget](NormalizedComparison.lean#L117). If $S.c_0\ge90$, the [weighted sum](ReductionCost.lean#L46) of $\tau_P\log P$ on $F$ is at most $2RB$. For distinct nodes bounded by $H$ and $s\in\mathbb N$ with $-s$ off the nodes, the [combined result](ReductionCost.lean#L64) also requires $2H<S.\mathrm{minPrime}$ and $\log(\max(s,1))+\log(H+1)\le T$. It assumes the output distance equals the filtration distance at primes where the reduced labels are distinct and the query avoids them. The conclusion is the exceptional-set estimate from the preceding section.
 
 ## Where the penalties come from
 
@@ -146,14 +146,127 @@ The [comparison of evaluated steps](SectionCuts.lean#L60) charges the graph pena
 
 ## Computing the section costs from degree laws
 
-Write $D$ for the degree function on rational subspaces, $\lambda_P(t,S)$ for the integral loss at a prime $P$ and $tS$ for the image of a rational subspace $S$ by an integral matrix $t$. The [matrix defect](SectionDegree.lean#L35) in P.M69642 is
+Write $D$ for the degree function on rational subspaces, $\lambda_P(t,S)$ for the supplied local loss at a prime $P$ and $tS$ for the image of a rational subspace $S$ by an integral matrix $t$. The [matrix defect](SectionDegree.lean#L35) in P.M69642 is
 $$
 D(S)-D(S\cap\ker t)-D(tS)+\sum_P\log(P)\,\lambda_P(t,S).
 $$
 The [degree laws](SectionDegree.lean#L42) are assumptions about admissible subspaces. They include normalization, closure, nonpositive degrees, finiteness of the weighted sum in the extended nonnegative reals and upper bounds for the defect. Since $\log P>0$, finiteness of the sum rules out [any infinite individual term](SectionDegree.lean#L65). After conversion to real values, [any finite subsum](SectionDegree.lean#L72) is bounded by the full sum.
 
-For an integral node filtration $z$, the [filtration degree](SectionNodeDegree.lean#L30) is $-\int D(z(a))\,da$. The full and zero spaces have degree zero. Thus only levels in $(-\rho,\rho]$ contribute, and each integer contributes once. With [admissibility and additivity for coordinate products](SectionNodeDegree.lean#L23), the [degree of the product of node conditions](SectionNodeDegree.lean#L69) is minus the sum of the filtration degrees. This is $-kd$ when each node has degree $d$.
+For an integral node filtration $z$, the [filtration degree](SectionNodeDegree.lean#L30) is $-\int D(z(a))\,da$. On one coordinate the full and zero spaces have degree zero by assumption. The integral-level condition gives the full space at and below $-\rho$ and zero above $\rho$. Thus only levels in $(-\rho,\rho]$ contribute, and each integer contributes once. With [admissibility and additivity for coordinate products](SectionNodeDegree.lean#L23), the [degree of the product of node conditions](SectionNodeDegree.lean#L69) is minus the sum of the filtration degrees. This is $-kd$ when each node has degree $d$.
 
-For $|n|\le H$ with $H\ge1$, [Taylor expansion](SectionHeight.lean#L21) gives the inverse matrix at node $n$ by replacing $n$ with $-n$. Its entry in row $i$, column $j$ is $\binom{j}{i}n^{j-i}$ for $i\le j$, and zero otherwise. Thus its absolute value is at most $(2H)^j$ and the [whole graph matrix](SectionHeight.lean#L56) has entries bounded by $(2H)^{e-1}$ at positive order $e$.
+For $|n|\le H$ with $H\ge1$, [Taylor expansion](SectionHeight.lean#L21) inverts the [matrix with columns](SectionRows.lean#L26) $(X-n)^j$ by replacing $n$ with $-n$. Thus the inverse has columns $(X+n)^j$. Its entry in row $i$, column $j$ is $\binom{j}{i}n^{j-i}$ for $i\le j$, and zero otherwise. Thus its absolute value is at most $(2H)^j$ and the [whole graph matrix](SectionHeight.lean#L56) has entries bounded by $(2H)^{e-1}$ at positive order $e$.
 
-Applying the finite bound to projection with the empty set of primes gives the [projection estimate](SectionDegree.lean#L97). The [section costs](SectionCharges.lean#L24) now follow from the height law, the projection estimate and the bound on image length from total value one. To use these costs in the distance estimate the [comparison for integral matrices](SectionCharges.lean#L62) must still be provided. The comparison bounds the field-level loss by $\lambda_P$ and is the additional hypothesis from P.M32461.
+Applying the finite bound to projection with the empty set of primes gives the [projection estimate](SectionDegree.lean#L97). For the graph matrix $[t\mid -I]$, adjoining the full first factor preserves degree. The assumptions make the image admissible with nonpositive degree. Its length is at most $2k\rho$ by normalization. Combining these facts with the finite-prime bound and the height law gives the [section costs](SectionCharges.lean#L24) for any admissible $\Lambda$ of degree $-kd$.
+
+In [the application](SectionComparison.lean#L93), take $\Lambda$ to be the product of the rational node conditions and supply the [comparison for integral matrices](SectionCharges.lean#L62) at each selected prime. This extra assumption from P.M32461 bounds the field-level relative value by $\lambda_P(t,S)$ for every integral matrix and every rational subspace. Admissibility of the graph domain ensures that converting this upper bound to a real number and back preserves it. The estimate uses $90\le S.c_0$ to absorb the coefficient $90$, while $2H<S.\mathrm{minPrime}$ keeps the reduced node labels distinct.
+
+## What zero evaluation pays for
+
+Given a rational jet at $-s$ with distinct integer nodes of size at most $H$, the [degree criterion](SectionArithmetic.lean#L24) controls a specified distance at primes in $S$. It assumes the query avoids the nodes, admissibility and equal node degrees, the degree laws, field realizations and a comparison of field and integral image losses. With $c_0\ge90$, $H\ge1$, $2H<P_{\min}$ for the [witness lower bound](../SizeWitness.lean#L84) and $T\ge\log(\max(s,1))+\log(H+1)$, it gives distinct residue labels and distance at most $\sqrt{4k\rho\eta}$ outside an exceptional set of cost at most $4k\rho B/\eta+2(k+1)T$, with $B$ the [node budget](NormalizedComparison.lean#L117).
+
+Now take $s=0$, $R=k\rho>0$ and $H=k$. To pay for the shift between levels in the selection argument, write $S_e$ for the [sections of length $e$](SectionZero.lean#L36) and $V_e$ for [those in $S_{e+1}$ vanishing at zero](SectionZero.lean#L40). The [division lemma](SectionZero.lean#L43) gives $V_e=X S_e$. Multiplication by $X$ inserts an initial zero. [Projection onto the tail](SectionZero.lean#L51) sends $V_e$ onto $S_e$ with zero kernel, and its matrix has entries bounded by one. Applying the height law to this projection gives the [degree bound](SectionZero.lean#L64) with [word error](CongruenceDegrees.lean#L27)
+$$
+D(V_e)\le D(S_e)+2 E(2e+1),\qquad E(m)=m\log(2m).
+$$
+This recovers the estimate of P.M88585:32–40 for these sections. The archive uses a splitting identity with a division estimate.
+
+The [defect bound](SectionZero.lean#L81) controls evaluation at zero on $S_{e+1}$. Its kernel is $V_e$ by definition. For distinct nodes avoiding zero, [the image calculation](SectionCuts.lean#L36) identifies the image with the query step at $R-e$. Write $d_a$ for the degree of that step at level $a$ and $\lambda_{e,P}$ for the [loss of the evaluation row](SectionWords.lean#L60). Combining these facts gives
+$$
+D(S_{e+1})-D(V_e)-d_{R-e}+\sum_P\log(P)\lambda_{e,P}\le 2E(e+2).
+$$
+[Summability](SectionWords.lean#L45) follows from finiteness of the weighted sum in the extended nonnegative reals. The [assembly of word degrees](SectionWords.lean#L70) supplies the per-length estimates in [WordDegrees](CongruenceDegrees.lean#L60). It needs the distinctness, node, degree and admissibility assumptions above, plus identifications of the initial filtration degree, step degrees and row losses.
+
+After [restricting to finitely many primes](CongruenceDegrees.lean#L94), [summing over $0\le e<2R$](CongruenceDegrees.lean#L107) telescopes the section degrees. The step degrees sum to minus the [degree of the zero-query filtration](SectionWords.lean#L26), since $R-e$ visits every integer in $(-R,R]$ once.
+
+## Moving the query with Hasse derivatives
+
+The calculation in P.M66005:10–40 uses a projective estimate at shift $i(k-2)$ and weakens it to shift $ik$ for $k\ge 2$. A larger shift gives a lower level, hence a larger allowed subspace by antitonicity. The affine argument here proves the bound at $ik$ directly. It leaves the sharper projective estimate open in this route.
+
+Set $R=k\rho$. For $k$ finite nodes $N_v$, let $D^{[i]}f$ denote the coefficient of $Y^i$ in $f(X+Y)$. The [cleared derivative](SectionHasse.lean#L53) is
+$$
+T_i f=\left(\prod_v(X-N_v)^i\right)D^{[i]}f.
+$$
+For $e>0$ and input degree below $e$, we reserve length $e+ik$, meaning output degree below that bound. This allows slack. For a nonzero derivative, differentiation alone lowers the degree by at least $i$, so the degree is even below $e+i(k-1)$. At any node, [clearing the linear factor](SectionHasse.lean#L38) ensures that divisibility by $(X-N_v)^a$ persists for every $a$. Equivalently, the [matrix in local coordinates](SectionColumns.lean#L51) has no entries in rows $r<a$ of column $a$. Row $r$ therefore uses only the first $r+1$ input coefficients. Their allowed subspaces are nested, which is why [the constraints persist](SectionTranslated.lean#L24).
+
+At an off-node query $q$, [evaluation of $T_i f$](SectionColumns.lean#L64) gives the $i$-th Taylor coefficient at $q$ multiplied by $\prod_v(q-N_v)^i\ne0$. For example, over $\mathbb Q$ at nodes $1,2$ and $q=-1$, $f=a+bX$ gives $T_1f=(X-1)(X-2)b$ and $(T_1f)(-1)=6b$. The construction reserves length $2+2=4$ even though the actual degree is at most two. In general, starting at length $j+1$ gives the [coefficient bound](SectionTranslated.lean#L53) at level $R-j-ik$.
+
+For $q=-n$, the translated basis consists of powers of $X+n$. Its integral change of basis has determinant one. The [transport to a local lattice](SectionTransport.lean#L27) uses the reduction laws for coefficient boxes and invertible integral matrices. The [prime realization](SectionLocal.lean#L27) still supplies the local projection, reduction, identification of steps, action of positive integers and agreement of row losses. Assume that all queries use the same admissible box of constraints, that nodes are distinct and avoid every query, and that the degree laws hold. Then Lean derives [the coefficient inputs](SectionLocal.lean#L52), including the translated inclusion and finiteness of the loss at zero.
+
+Finally [selection from jets](SectionSelection.lean#L27) uses the coefficient inclusions for all jets and identifies the loss at zero with the evaluation loss in the global sum. The $k$ distinct integer labels of magnitude at most $k$ avoid every $-n$ for $n\ge0$, so they permute $1,\ldots,k$. At $k=Q^{122}$ and $\rho=\lfloor t^{b+16}\rfloor$, the witness bounds give the selection field of [Path](CongruencePath.lean#L97) for every positive path index $i$, divisor $u$ of $i$, shift parameter $g$ and positive interval length $m$. This step also assumes admissible node steps, a common filtration degree, agreement of the initial filtration and step degrees, antitone steps and endpoint bounds. The low endpoint holds at every query, the high endpoint only at zero. The other fields of the path are separate.
+
+## Bounding a single cut at the moving query
+
+The estimate in P.M94647 lines 41–62 invokes P.M69642 lines 90–91, a bound on the degree of an entire output filtration for general projective inputs. In the application at P.M04019 lines 148–166 it suffices to bound one integer step at a time, provided its degree agrees with that of the corresponding step of a given affine jet. The general law remains a separate question.
+
+Take $q=-s$, $h=\log(\max(s,1))$, $R=k\rho$ and $B=kd+c_0R^2\log(2HR)$, the [node budget](NormalizedComparison.lean#L117) for common node degree $d$. Assume $c_0\ge90$ and $H\ge1$. Let $S_{j+1}$ be the [constrained sections](SectionCharges.lean#L24) of length $j+1$, and write $E(m)=m\log(2m)$ for the [word error](CongruenceDegrees.lean#L27). For distinct nodes away from $q$, [evaluation](SectionCuts.lean#L36) sends $S_{j+1}$ onto the jet step $x(R-j)$. Its row has entries $1,q,\ldots,q^j$ bounded in absolute value by $\exp(jh)$. The image has length at most one. Apply the [matrix height law at the empty prime set](SectionQuery.lean#L39) and use nonpositivity of the kernel degree to get
+$$
+-D(x(R-j)) \le -D(S_{j+1}) + jh + 2E(j+2).
+$$
+The graph estimate with empty correction set bounds the first term by $B$. For $0\le j<2R$, $(R-1)^2\ge0$ gives $j\le2R-1\le R^2$. Also $j+2\le4R$, so $2E(j+2)\le4(j+2)^2\le64R^2$ by $\log u\le u$ for positive $u$.
+
+The [numerical lemma](NormalizedComparison.lean#L130) bounds $B+R^2h+64R^2$ by $J^2$ under the witness and size hypotheses. The [cut estimate](SectionQuery.lean#L68) covers every integer level $c$. It uses the row bound for $-R<c\le R$ and zero degrees of the top and bottom spaces on the two tails. For $R=0$ only the tails occur.
+
+[Combining the degree and distance estimates](SectionPoint.lean#L30) uses $H=k=Q^{122}$ and the same rational jet $E_0$ in both calculations. At primes $P\in S$ where the labels remain distinct and $-s$ avoids them modulo $P$, the realization hypothesis supplies a field jet $E$ and a filtration $w$ with the reduced steps of $E_0.x$. It identifies the distance between the reduction of $y$ and the chosen interpolation of residue inputs with $\operatorname{dist}(w,E.x)$. This identification, the node comparisons, exchange, stability and the general field loss inequality are assumptions. The numerical lemma allows $J^5$ for the additional exceptions in the degree criterion, on top of $J^6$ for node comparisons.
+
+For the [indexed affine operation](../AffineInterpolation.lean#L85), assume the [integral jet formula](PrimeScaling.lean#L35) for the chosen interpolation and agreement of reduction with the input steps. The [residue construction](SectionResidues.lean#L27) embeds the distinct residue labels into the projective line, extends the input by zero and uses the formula to obtain a jet. The proof chooses the interpolated value as its output. The conclusion records only the distance equality and step agreements. In particular, the second witness is the supplied $w$, and its agreement with the reduced steps of the rational output at $q$ is carried through unchanged.
+
+The [stability argument](IndexedStability.lean#L37) bounds the resulting output distance by the sum of the input distances. It assumes the [four-point inequality](../SharpProbe.lean#L25) bounding a mixed difference of the probe by a product of distances, agreement of the fibre operations with the [metric cone](../SingleExchange.lean#L183) and its addition, and preservation of local maps under postcomposition. The exchange estimate for this same interpolation is a separate input.
+
+## One exceptional set for all nodes
+
+The earlier [transport argument](NodeComparisons.lean#L43) accepts prescribed fibre values and a choice of isometries and renamings at each prime. Here the box law produces one permutation per node before any prime is chosen. The resulting fibre values are reductions of global objects assigned to these permutations.
+
+Assume the integer tuple $Z$ has the [exact product box law](../FrameSamples.lean#L30) at logarithmic scales $z$. The shear at node $N_v$ adds $N_v$ times row $\gamma$ to a distinct row $\alpha$. This is written as `undo Z α γ (-N v)` because `undo` subtracts its parameter.
+
+First consider any translation of row $\alpha$ independent of that row, bounded by $B$ in magnitude on the ideal box. Apply the same translation to the tuple law and to the product law. Total variation contracts under this common map, so any initial discrepancy $\pi$ still bounds the discrepancy of the translated laws. Only for the product law do we discard [the null complement of the box](BoxShear.lean#L72). [Conditioning on all other rows](BoxShear.lean#L82) gives a [one-dimensional translation bound](../UniformRemainders.lean#L175) of $2B/\exp(z_\alpha)$. The triangle inequality now bounds the distance from the translated tuple law to the original product law by $\pi+2B/\exp(z_\alpha)$.
+
+For [the shear](BoxShear.lean#L132), take $B=|N_v|\exp(z_\gamma)$. Here $k$ counts the nodes and bounds each $|N_v|$. With $\pi=0$, [matching the two laws](BoxNodeShift.lean#L26) supplies a [permutation of sample outcomes](BoxNodeShift.lean#L55) with probability at most $\delta=2k\exp(z_\gamma-z_\alpha)$ of a mismatch in **any** coordinate. The permutation depends on the node. It can be chosen before the prime and residue test.
+
+Given a coupling to that node shear with error at most $p-\delta$, [pull it back](BoxNodes.lean#L29) using the inverse permutation. The new coupling has error at most $p$ by the union bound. For [simultaneous node comparison](BoxNodes.lean#L46), assume an assignment $r\mapsto y_r$ of global objects to permutations. At every prime in the witness, the distance for $y_r$ against any uniform residue test must equal the distance for $y$ against the test precomposed with $r^{-1}$. This identity is assumed whenever both directions reindex, though the proof uses only the chosen permutations. No group action laws are imposed. One `CloseOn` estimate for $y$ now controls all nodes on the same good primes because it applies to every admissible coupling there. Constructing such an assignment and matching the steps and degrees of $y_r$ to the interpolation inputs remain separate requirements.
+
+## Using one family of jets for the whole path
+
+[Path.of_estimates](PathEstimates.lean#L26) isolates two tasks in P.M04019 lines 137–203. For each $i$ with logarithmic height at most $J^{3/2}$, bound the step degrees and compare the normalized output with the residue samples. For every positive $i$, including indices beyond this height range, select an affordable shift in any requested interval. The earlier [word-based adapter](InterpolatedPath.lean#L33) supplies selection from explicit coefficient and degree data.
+
+[Path.of_jets](JetPath.lean#L51) supplies both estimates from rational jets $E_i$ with query $-i$. Every $-i$ for $i\ge0$ must miss the nodes. Thus all $k$ distinct integer nodes are positive, and the magnitude bound $k$ forces them to enumerate $1,\dots,k$. The labels remain fixed and the input filtrations agree at those labels for all $i$. Thus [the constraint box is fixed](JetPath.lean#L105). The [selection proof](SectionSelection.lean#L27) uses the translated coefficients of these jets, matching the loss at zero with the one in the global sum.
+
+For the [point estimate](JetPath.lean#L114), each prime in $S$ uses one projective interpolation [restricted to residues](../ProjectiveExchange.lean#L28). This restriction is $R$ in the proof and is the operation passed as $I$ to the point estimate. Its four-point inequality gives stability. Its integral step formula, together with the input and output step identifications under field reduction, gives the residue realization. The rational step degrees must agree with those of the global path $F$. This is how the bound on $E_i$ becomes a bound on $F(i)$.
+
+The connector still assumes $90\le S.c_0$, source degree at most $J^{5/4}$, admissible input steps with node degrees equal to the source degree, and the degree identification at zero. It requires the tuple and agreement, scale gap, weight conditions, node distance bound outside at most $J^6$ primes, reference inequalities, regularity and endpoint laws. It also requires the rational and integral realizations, degree laws, field reductions with an image-loss comparison, and projective operations with the stated step, metric, probe and exchange laws. In particular, the [box comparison](BoxNodes.lean#L46) can supply the node bound when the permutation and distance hypotheses hold and its outputs are the chosen node data. Constructing compatible objects for all these assumptions remains open in this route.
+
+## Three inputs to the jet path
+
+**Weights.** Take $s$ to be the indicator of a slot of length one and assume $T.n>0$, as in P.M40186 lines 68–87. The only digit of that slot has depth zero. In the [weight calculation](PathWeights.lean#L17) only its false row has a nonzero entry, a unit at index $0$ in $\mathrm{Fin}(T.n)$. The tails of both rows starting at index $1$ or later vanish. This gives interlacing and total weight $1$, within the $Q^{28}$ budget for every $Q\ge1$.
+
+**Node motion.** To obtain the distance identity for [the simultaneous comparison](BoxNodes.lean#L46), [move both sides back](NodeMotion.lean#L34) by an inverse symmetry. For every permutation reindexing in both directions we assume a global lift and, at each prime of $S$, a compatible symmetry. It must act on steps by a valuation-preserving order isomorphism, reindex by the inverse permutation, and send the reduction of the lift back to the starting reduction. Preservation of meets and valuations makes this [an isometry](FiltrationIndicators.lean#L163). The [family rule](../FirstFamily.lean#L122) turns the transformed target into the test precomposed with the inverse.
+
+**The lower reference inequality.** P.M40186 lines 174–183 pulls the comparison at zero back to the starting frame while preserving degree. The [reference argument](PathReference.lean#L77) uses this frame. Let $J$ be the size parameter in the [selection hypotheses](../WitnessSelection.lean#L27), $N$ a positive integer multiplier, $\lambda\ge1$ the witness scale, $\varepsilon_i=\lambda/Q^i$ and $B=NJ\lambda$. Assume the pulled-back object $y'$ is regular, satisfies the degree and step bounds and admits the stated approximation with error $N\varepsilon_{50}$. When the two symmetry actions and their reindexings agree as in the theorem, [the residue target](PathReference.lean#L30) is fixed by every symmetry fixing the test. Thus the [top estimate](../PotentialTop.lean#L56) bounds the negative of the dual value.
+
+Assume $\mathrm{dual}(y')=D(y')-h$ for a real $h$. P.M12104 lines 21–22 uses a local Busemann contribution here. With $r=\mathrm{norm}(y')\le NQ\lambda$ the [three errors](PathReference.lean#L45) give
+$$
+h-D(y')\le \varepsilon_{10}Jr+Q^{11}\lambda J N\varepsilon_{50}+\varepsilon_{40}J
+\le (\varepsilon_9+\varepsilon_{39}+\varepsilon_{40}) B \le 2\varepsilon_9B.
+$$
+The first term uses the norm bound, the second equals $\varepsilon_{39}B$, and the third uses $J\le B$. Since $Q\ge100$, the last two together cost at most $\varepsilon_9B$. With the assumed local bound $h\ge N(\mathrm{reference}-\varepsilon_9\lambda J)$ this yields
+$$
+D(y')\ge N(\mathrm{reference}-3\varepsilon_9\lambda J).
+$$
+Taking $N=k$ gives the desired lower bound at zero if pullback preserves degree. Constructing the pullback, proving this invariance and its size bounds, the local inequality and the upper estimate on the source are separate tasks.
+
+The [zero-query pullback](ReferencePullback.lean#L29) supplies the approximation used in the lower reference inequality. Assume the moved tuple is exactly $Z\circ r$ for a finite-coordinate reindexing. For every uniform test $E$ at each prime in $S$, the distance for the pulled-back object $y'$ against $E$ must equal the distance for the moved object $y$ against $E\circ r$. [Transporting the coupling](../FiniteRenaming.lean#L89) sends a test on $Z$ to one on $Z\circ r$. Since the zero shear is the identity, the moved object's bound applies.
+
+Write $\varepsilon_i=\lambda/Q^i$ and $\pi=J^{-1/2}$ for the [coupling tolerance](../SelectionApproximation.lean#L59). For $Q\ge100$ the distance budget satisfies $2k\varepsilon_{60}\le k\varepsilon_{50}$ and the exception count satisfies $2J^6\le Q^{10}J^6$. Testing couplings with mismatch probability at most $10\pi$ suffices because the moved bound holds up to $98\pi$. Approximate agreement with the integer shear alone would not supply this exact reindexing.
+
+### Getting the lower bound before constructing the path
+
+[TopControl.reference_of_normalized](NormalizedReference.lean#L31) works with an object $y$ before a path has been constructed. To supply the lower bound in `Path.of_jets`, choose $y=F(0)$ and take the second conclusion of [SectionCosts.at_query](SectionPoint.lean#L30) at $i=0$. The **query** has logarithmic height $\log(\max(0,1))=0$. The theorem's parameter `height` is a separate real $h$ in the dual identity and local bound.
+
+Write $\lambda=S.\mathrm{lam}$, $\varepsilon_i=\lambda/Q^i$ and $\pi=J^{-1/2}$. The point estimate compares $y/k$ with the targets for weights $a$. [Cancelling the scaling](CongruenceErrors.lean#L105) compares $y$ with the targets for $k\cdot a$. Three budgets change.
+
+* The selection hypotheses with $k=Q^{122}$ give [the error bound](CongruenceErrors.lean#L71) $1+\lambda\sqrt{n/k}\le\varepsilon_{60}$, where $n=T.n$. Thus $k(\varepsilon_{60}+1+\lambda\sqrt{n/k})\le 2k\varepsilon_{60}$.
+* The [spacing estimate](CongruenceErrors.lean#L42) uses $x\le -t^2$ to give $k e^x\le\pi$. Hence $98\pi\le100\pi-2ke^x$.
+* The exception count satisfies $J^6+J^5\le2J^6$ since $J\ge1$.
+
+Assume an exact frame change with the distance identity for **scaled weights**, the size and regularity hypotheses on the pulled-back object $y'$, compatible symmetries and both assumptions on $h$. Pullback and the lower reference argument give $D(y')\ge k(\mathrm{reference}-3\varepsilon_9\lambda J)$, where $\varepsilon_9\lambda J=\lambda^2J/Q^9$. Degree invariance transfers this to $y$ as in P.M40186 lines 180–183.
+
+The **upper** bound for the source is a separate input. P.M97351 lines 233–238 include it in `rep_spec`. P.M40186 takes this bound at line 78, uses degree invariance for the source at line 184, then multiplies its upper bound by $k$ at line 226.

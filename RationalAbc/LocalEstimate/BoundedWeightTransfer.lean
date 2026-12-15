@@ -6,9 +6,9 @@ import RationalAbc.LocalEstimate.JetCovariance
 # Transfer for a bounded weight action
 
 Compare each direction to infinity by opposition or by equality.
-Frame invariance and Weyl reversal give zero first moments. Given
-jet limits, the integral formula and the four-point probe, prime-power
-scaling extends the bounded even-weight calculation to real weights.
+The lemma direction_centered gives zero first moments. With jet limits,
+the integral formula and the four-point probe, prime-power scaling
+extends even multipliers to all nonnegative real multipliers.
 
 Here P.M35418 lines 25–27 are treated over an algebraically closed
 perfect field of characteristic p, on its p + 1 prime-field nodes.

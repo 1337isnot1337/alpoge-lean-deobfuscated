@@ -4,9 +4,9 @@ import RationalAbc.LocalEstimate.SectionRows
 /-!
 # The degree of the product of local constraints
 
-Project 11, P.M24916:124–143 and P.M45441:173–188, at the trivial
-correction. The degree of a filtration is minus the integral of its
-step degrees. At mesh one and radius ρ this integral is the sum
+Project 11, P.M24916:124–143 and P.M45441:173–188, with no correction
+primes. Filtration degree is minus the integral of the step degrees.
+With integral jumps and radius ρ this integral is the sum
 over the 2ρ integer levels in (−ρ,ρ]. The product of the constraints
 uses exactly these levels, in reverse order at each node.
 -/

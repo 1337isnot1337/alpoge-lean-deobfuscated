@@ -24,7 +24,7 @@ namespace RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.JetSte
 
 variable {K : Type} [Field K] {M : ValuedSpace.{0} K}
 
-private theorem triangular_product {e : ℕ} (A : Fin e → M.Sub Unit) (mono : Monotone A)
+theorem triangular_product {e : ℕ} (A : Fin e → M.Sub Unit) (mono : Monotone A)
     {H : Matrix (Fin 2) (Fin 2) K} (hH : H 0 1 = 0) :
     (productSpace A).map (changeMatrix H e) ≤ productSpace A := by
   rintro _ ⟨x, hx, rfl⟩

@@ -3,14 +3,14 @@ import RationalAbc.LocalEstimate.JetPullback
 /-!
 # Pulling back the denominator and the evaluated jets
 
-With common radius R the prescribed degree is twice R times the
-number of nodes, including a node at infinity. Each linear factor
+With common radius R, homogenize to twice R times the node count.
+The ordinary degree can be lower when ∞ is a node. Each linear factor
 changes by a nonzero scalar. Their product changes by one scalar
 independent of the query. We can cancel this number in a subspace
 even when the value of the denominator at the query is zero.
 
-This derives the coordinate change for the cleared expression of
-P.M91655 lines 28–35 without restricting to off-node queries.
+For the expression of P.M91655 lines 28–35 we prove one inclusion.
+JetCovariance uses the inverse matrix for the reverse inclusion.
 
 Reading edition of Alpöge–Anonymous–Claude, project 11.
 -/

@@ -6,14 +6,14 @@ import RationalAbc.PotentialTop
 # From the cost of a prime shift to the potential of an integer frame
 
 Use the same unit subspaces, degree and indices for rank reduction and
-the potential. FrameData.point and height_eq require that the height
-at each integer point agrees with the height used by its motion.
-Both potential calculations then use the same function.
+the potential. The motion supplies the value of the height at each
+integer point. This identifies the potential in the cost inequalities
+with the one bounded by the moving-cut argument.
 
 This connects the readings of project 11, P.M22911 and P.M87996, to
-P.M11911 and the construction in P.M98938. Inputs include the motion,
-upper control, height compatibility, congruence and Liouville estimates,
-and a grid with the required transfers.
+P.M11911 and the construction used in P.M98938. It still needs the
+motion, upper control, congruence and Liouville estimates, and a grid
+with the required transfers. Each hypothesis appears below.
 -/
 
 noncomputable section
@@ -28,8 +28,8 @@ namespace PrimeCosts
 local instance (P : Nat.Primes) : Fact (P : ℕ).Prime := ⟨P.property⟩
 
 /-- Supply the remaining structure of the global unit spaces on the same
-lattice used by the prime costs. The degree inequality and summability
-come from d. Nonpositivity and the bound on join loss are separate. -/
+lattice used by the prime costs. In particular the two degree bounds and
+the two summability statements do not enter as separate hypotheses. -/
 structure UnitModel (A : PrimeArithmetic) where
   P : Places
   d : Degree P
@@ -124,7 +124,7 @@ def FrameData.integerPotential (D : U.FrameData normal B Q f supports)
 variable (U normal)
 
 /-- Choose the box before q and m, then choose the atoms before any list
-of directions. FrameData assumes the congruence and Liouville bounds. -/
+of directions. No arbitrary integer potential is assumed. -/
 def MovingGrid : Prop :=
   ∀ {T : RuleSystem} {S : SizeWitness A.arithmetic T.n} {b C Q : ℕ} {J t : ℝ}
     (pre : Preconditions S b C J t Q) (bounds : FrameBounds T Q),

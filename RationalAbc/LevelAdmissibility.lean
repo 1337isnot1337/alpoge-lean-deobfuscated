@@ -63,7 +63,7 @@ theorem Fits.mono {R : Cutoffs G} {T : Target A n J} {k : ℕ} {z ε D ε' D' : 
     card.trans (mul_le_mul_of_nonneg_right he (by positivity)),
     fun P h₁ h₂ hP E hE hm => (red P h₁ h₂ hP E hE hm).trans he⟩
 
--- P.M54950:143–148. LiftRecurrence.all_sizes needs the short lifts, split law and growth bound.
+-- P.M54950:143–148. A separate quantitative argument produces this bound.
 def AllSizes (R : Cutoffs G) (T : Target A n J) (t l : ℝ) : Prop :=
   ∀ k ≤ n, ∀ z : ℝ, 10 * threshold n J ≤ z → z ≤ 2 * J →
     Fits R T t k z ((5 * (2 * Real.log J + 4) ^ k - 4) * errorUnit t)
@@ -100,8 +100,8 @@ theorem FiniteLift.single {W : SizeWindow A n} {F : Systems D W} {i : W.Λ} {j :
     fun P h₁ h₂ hP E hE hm => h.red P h₁ h₂ hP E hE
       ((Experiment.finite_mismatch_iff X hE.1 localL).2 hm)⟩
 
--- P.M28597:80–111. Assume the basis identity from P.M62188:107–110
--- after transport to the residue fibre.
+-- P.M28597:80–111. The hypothesis on the local basis is the identity
+-- supplied by P.M62188:107–110 after transporting to the residue fibre.
 theorem finite_lift_of_sizes (X : fromArithmetic A = Coordinates.experiment) (S : ScaleRange n J t)
     {F : SystemsAt D n J t Λ} (i : Λ) (j : Fin n) (lo : t ^ growthParameter n / 2 ≤ i.1)
     (hi : i.1 ≤ t ^ growthParameter n) {T : Target A n J}

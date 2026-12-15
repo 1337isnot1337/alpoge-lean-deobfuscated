@@ -9,8 +9,8 @@ The chosen vector for a projective point transforms up to a nonzero
 scalar. In node coordinates that vector is sent to the second axis.
 Thus the coordinate change in these local frames is lower triangular.
 JetDenominator will use the entry H 0 0 to scale the node factor.
-Applying a field endomorphism preserves Moves, hence also gives a
-local matrix. We use inverse Frobenius on a perfect field.
+For a GL₂ action we prove Moves after mapping both points and matrix
+entries by a field endomorphism. JetCovariance uses inverse Frobenius.
 
 Reading edition of Alpöge–Anonymous–Claude, project 11.
 -/

@@ -1,12 +1,12 @@
 import RationalAbc.LocalEstimate.LocalShears
 
 /-!
-# Specializing a polynomial in a shear parameter
+# Finite sums of operators weighted by powers of a regular function
 
-At a finite point c use the ring map specializeAt from LocalShears.
-Suppose a shear acts by a polynomial in a regular parameter. If each
-coefficient preserves S then its sum preserves regular vectors in S.
-The value at c is computed term by term.
+If each coefficient preserves S, the operator sum preserves regular
+vectors in S at every projective point, including infinity.
+At a finite point c, specializeAt from LocalShears computes the value
+term by term.
 
 Reading edition of Alpöge–Anonymous–Claude, project 11.
 -/

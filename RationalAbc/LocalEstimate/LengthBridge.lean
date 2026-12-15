@@ -12,10 +12,13 @@ representatives changes the evaluation of a word, never the sample.
 The two developments use different constructors for constraints.
 The translation respects rescaling, joint tests, the number of leaves,
 the bounds on each leaf and the polynomial subspace cut out by a word.
-The theorem proves the length estimate for any supplied witness. Whether
-any such witness exists is a separate question. The arithmetic rule
-estimate requires witnesses satisfying all the inequalities together.
+This proves the length estimate for every witness. Producing witnesses
+with the arithmetic rule inequalities is a separate task.
+This implication applies to any supplied witness. Constructing witnesses
+satisfying the rule inequality is separate. In particular the length
+estimate alone does not imply that SampledResidues is inhabited.
 -/
+
 
 noncomputable section
 namespace RationalAbcReading.LocalGeometry

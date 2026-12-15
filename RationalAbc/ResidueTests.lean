@@ -4,9 +4,9 @@ import RationalAbc.LiftScales
 # From the integer box test to local residue samples
 
 Reading edition of Alpöge–Anonymous–Claude, project 11.
-P.M84161:204–220 asks for a choice at J¹⁰ ≤ p ≤ 2J¹⁰, with mismatch at
+P.M84161:204–220 asks for a choice at every prime, with mismatch at
 most 2 J⁻⁵. The approximation to the box law consumes one J⁻⁵. The
-incomplete residue block consumes the other. For J ≥ 2
+incomplete residue block consumes the other. At the scales used here
 this is enough to pass the J⁻⁴ test in P.M40786:60–64.
 -/
 
@@ -18,7 +18,7 @@ open ResidueSampling Levels
 variable {n : ℕ} {J t l z : ℝ}
 
 -- P.M50171:119–143, P.M84161:208–212. The exponential box is large
--- compared with the full prime power, for every p ≤ 2 J¹⁰.
+-- compared with the full prime power, uniformly over the prime interval.
 theorem Levels.Admissible.boundary_error (s : Admissible n J t l)
     (hz : threshold n J ≤ z) {p : ℕ} (hp : (p : ℝ) ≤ 2 * J ^ 10) :
     2 * ((p ^ n : ℕ) : ℝ) / Real.exp z ≤ J⁻¹ ^ 5 := by

@@ -4,7 +4,7 @@ import RationalAbc.LevelAdmissibility
 # From the prime systems to the simultaneous level supply
 
 Reading edition of Alpöge–Anonymous–Claude, project 11, P.M28597.
-For fixed n, t and Λ, choose a system per prime before any sample, level
+A local system is chosen once per prime, before any sample, level
 or coordinate is tested. The individual lifts may have different sets
 of bad primes. Later arguments must therefore still take a union.
 -/

@@ -5,11 +5,11 @@ import RationalAbc.LocalEstimate.SectionHeight
 # The section budget from the general degree laws
 
 Project 11, P.M66684:81–115 and P.M40518:66–94. Start with an admissible
-product Λ of node conditions, of degree −kd. The graph matrix has 2kρ
-rows. Its image length is at most 2kρ because the ambient space has
-total value one. The finite-prime defect estimate and the sharp loss
-for projection now give the section budget. The integral loss is also
-the one used to compare images under field reduction.
+subspace Λ of degree −kd. The graph matrix has 2kρ rows, so its image
+length is at most 2kρ by normalization. The finite-prime defect estimate
+and the projection bound give the section budget under the degree laws.
+Comparing the field-level relative value with the local loss requires
+an additional hypothesis on images of integral matrices.
 -/
 
 noncomputable section
@@ -57,8 +57,8 @@ def section_costs (law : D.Laws) (hH : 1 ≤ H) (bound : ∀ i, |N i| ≤ H)
       (show (B.map (g.map (Int.castRingHom ℚ)) : G.Sub (Fin k × Fin (2 * ρ))) ≤ ⊤ from le_top)).trans_eq ?_
     rw [length_top, law.mass, mul_one, card]
 
-/-- P.M32461:60–68. The general comparison applies to this graph
-because its product domain is admissible and the local loss is finite. -/
+/-- P.M32461:60–68. Specialize the assumed comparison to the graph.
+Admissibility gives finiteness, so the loss survives conversion to ℝ. -/
 theorem section_price (law : D.Laws) (hH : 1 ≤ H) (bound : ∀ i, |N i| ≤ H)
     (adm : D.admissible Λ) (input : D.degree Λ = -(k * d))
     {K : Type} [Field K] {M : ValuedSpace.{0} K} (R : FieldReduction G M)

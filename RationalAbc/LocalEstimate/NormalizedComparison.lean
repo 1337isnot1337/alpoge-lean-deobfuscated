@@ -9,8 +9,8 @@ The radius kρ is at most u², the interpolation cost `nodeBudget` at most u³�
 the degree at most u⁴⁰, and the added exceptions at most u¹⁰⁰ = J⁵.
 The exchange loss uses the interlacing of just two rows of the weights.
 
-Inputs include the degree bound of P.M94647:41–48 and the comparison
-of P.M56624:17–32. Passing to step degrees uses P.M96521:23–41 separately.
+Both results take the comparison of P.M56624:17–32. The final theorem
+also uses the degree bound of P.M94647:41–48 for the full output.
 -/
 
 noncomputable section
@@ -68,14 +68,18 @@ private lemma budget_le {k D c P L u : ℝ} (hu : 20 ≤ u) (kpos : 0 ≤ k) (hk
   linarith
 
 private lemma degree_le {T P h u : ℝ} (hu : 20 ≤ u) (hT : T ≤ u ^ 30) (hP0 : 0 ≤ P)
-    (hP : P ≤ u ^ 2) (hh : h ≤ u ^ 30) : T + P ^ 2 * h ≤ u ^ 40 := by
+    (hP : P ≤ u ^ 2) (hh : h ≤ u ^ 30) : T + P ^ 2 * h + 64 * P ^ 2 ≤ u ^ 40 := by
   have h1 : P ^ 2 * h ≤ u ^ 34 := calc
     P ^ 2 * h ≤ P ^ 2 * u ^ 30 := by gcongr
     _ ≤ (u ^ 2) ^ 2 * u ^ 30 := by gcongr
     _ = u ^ 34 := by ring
-  have h2 : 2 * u ^ 39 ≤ u ^ 40 := by rw [pow_succ' u 39]; gcongr; linarith
-  have h3 : u ^ 30 ≤ u ^ 39 := pow_le_pow_right₀ (by linarith) (by norm_num)
-  have h4 : u ^ 34 ≤ u ^ 39 := pow_le_pow_right₀ (by linarith) (by norm_num)
+  have h2 : 66 * u ^ 38 ≤ u ^ 40 := by rw [show u ^ 40 = u ^ 2 * u ^ 38 by ring]; gcongr; nlinarith
+  have h3 : u ^ 30 ≤ u ^ 38 := pow_le_pow_right₀ (by linarith) (by norm_num)
+  have h4 : u ^ 34 ≤ u ^ 38 := pow_le_pow_right₀ (by linarith) (by norm_num)
+  have h5 : P ^ 2 ≤ u ^ 38 := by
+    refine (pow_le_pow_left₀ hP0 hP 2).trans ?_
+    rw [← pow_mul]
+    exact pow_le_pow_right₀ (by linarith) (by decide)
   linarith
 
 private lemma exceptional_le {k P T η u : ℝ} (hu : 20 ≤ u) (hk : k ≤ u) (hP0 : 0 ≤ P)
@@ -120,10 +124,10 @@ private theorem weaken {σ : Type} [Fintype σ] [DecidableEq σ]
   obtain ⟨bad, count, good⟩ := close
   exact ⟨bad, count.trans hm, fun P hP outside E hE => (good P hP outside E hE).trans he⟩
 
-/-- P.M02979:90–168. The tuple Z already includes the prescribed label update,
-and p already accounts for its loss of coupling probability. The source
-degree is d. The point has height h and the global output is y. -/
-theorem normalized_comparison (hN : WitnessBounds S b J t) (hB : ScaleBounds n b C S.c₀ J t)
+/-- P.M02979:90–168. Bound the numerical expression independently of
+the global degree law. The extra 64(kρ)² allows a direct estimate for
+one evaluation row when only an individual step is needed. -/
+theorem normalized_budget (hN : WitnessBounds S b J t) (hB : ScaleBounds n b C S.c₀ J t)
     (L : Levels.Geometry A) {σ : Type} [Fintype σ] [DecidableEq σ]
     {Z : σ → A.Ω → ℤ} {a : σ × Fin n → ℝ≥0} {α γ : σ} {y : A.Global} {d h e p m : ℝ}
     (ha : ∑ x, (a x : ℝ) ≤ t ^ 3)
@@ -131,7 +135,6 @@ theorem normalized_comparison (hN : WitnessBounds S b J t) (hB : ScaleBounds n b
     (hk : 0 < k ∧ (k : ℝ) ≤ t ^ 9) (hH : (H : ℝ) ≤ t ^ 10)
     (hρ : (ρ : ℝ) ≤ t ^ (b + 16)) (hD : d ≤ J ^ (5 / 4 : ℝ))
     (height_bound : h ≤ J ^ (3 / 2 : ℝ))
-    (degree : A.degree y ≤ nodeBudget S k ρ H d + ((k : ℝ) * ρ) ^ 2 * h)
     (raw : ∀ T : ℝ, 2 * k + 8 ≤ S.minPrime ∧ 2 * H < S.minPrime →
       h + Real.log (H + 1) ≤ T →
       CloseOn S Z a (L.scale (k : ℝ≥0)⁻¹ y)
@@ -139,7 +142,8 @@ theorem normalized_comparison (hN : WitnessBounds S b J t) (hB : ScaleBounds n b
           √(2 * (weightedMoment n S.κ (fun j => a (α, j)) -
             weightedMoment n S.κ (fun j => a (γ, j)) + S.exchangeError k (∑ q, (a q : ℝ))) / k))
         p (m + 4 * ((k : ℝ) * ρ) * nodeBudget S k ρ H d / S.η + 2 * ((k : ℝ) + 1) * T)) :
-    nodeBudget S k ρ H d ≤ J ^ (3 / 2 : ℝ) ∧ A.degree y ≤ J ^ 2 ∧
+    nodeBudget S k ρ H d ≤ J ^ (3 / 2 : ℝ) ∧
+      nodeBudget S k ρ H d + ((k : ℝ) * ρ) ^ 2 * h + 64 * ((k : ℝ) * ρ) ^ 2 ≤ J ^ 2 ∧
       ((k * ρ : ℕ) : ℝ) ≤ J ^ (1 / 10 : ℝ) ∧
       CloseOn S Z a (L.scale (k : ℝ≥0)⁻¹ y)
         (e + 1 + S.lam * √((n : ℝ) / k)) p (m + J ^ 5) := by
@@ -181,7 +185,7 @@ theorem normalized_comparison (hN : WitnessBounds S b J t) (hB : ScaleBounds n b
   refine ⟨h32 ▸ budget_bound, ?_, ?_, ?_⟩
   ·
     rw [show J ^ 2 = u ^ 40 by rw [J_eq]; ring]
-    exact degree.trans (degree_le ularge budget_bound (by positivity) radius_le hts')
+    exact degree_le ularge budget_bound (by positivity) radius_le hts'
   · rw [show J ^ (1 / 10 : ℝ) = u ^ 2 by rw [← root]; norm_num]
     exact_mod_cast radius_le
   have min_prime : u ^ 200 ≤ S.minPrime :=
@@ -218,6 +222,33 @@ theorem normalized_comparison (hN : WitnessBounds S b J t) (hB : ScaleBounds n b
   ·
     rw [show J ^ 5 = u ^ 100 by rw [J_eq]; ring]
     linarith [exceptional_le ularge hku (by positivity) radius_le budget_bound hη]
+
+/-- P.M02979:90–168. The tuple Z already includes the prescribed label update,
+and p already accounts for its loss of coupling probability. The source
+degree is d. The point has height h and the global output is y. -/
+theorem normalized_comparison (hN : WitnessBounds S b J t) (hB : ScaleBounds n b C S.c₀ J t)
+    (L : Levels.Geometry A) {σ : Type} [Fintype σ] [DecidableEq σ]
+    {Z : σ → A.Ω → ℤ} {a : σ × Fin n → ℝ≥0} {α γ : σ} {y : A.Global} {d h e p m : ℝ}
+    (ha : ∑ x, (a x : ℝ) ≤ t ^ 3)
+    (hI : interlaced (fun j => a (α, j)) (fun j => a (γ, j)))
+    (hk : 0 < k ∧ (k : ℝ) ≤ t ^ 9) (hH : (H : ℝ) ≤ t ^ 10)
+    (hρ : (ρ : ℝ) ≤ t ^ (b + 16)) (hD : d ≤ J ^ (5 / 4 : ℝ))
+    (height_bound : h ≤ J ^ (3 / 2 : ℝ))
+    (degree : A.degree y ≤ nodeBudget S k ρ H d + ((k : ℝ) * ρ) ^ 2 * h)
+    (raw : ∀ T : ℝ, 2 * k + 8 ≤ S.minPrime ∧ 2 * H < S.minPrime →
+      h + Real.log (H + 1) ≤ T →
+      CloseOn S Z a (L.scale (k : ℝ≥0)⁻¹ y)
+        ((k * e + √(4 * ((k : ℝ) * ρ) * S.η)) / k +
+          √(2 * (weightedMoment n S.κ (fun j => a (α, j)) -
+            weightedMoment n S.κ (fun j => a (γ, j)) + S.exchangeError k (∑ q, (a q : ℝ))) / k))
+        p (m + 4 * ((k : ℝ) * ρ) * nodeBudget S k ρ H d / S.η + 2 * ((k : ℝ) + 1) * T)) :
+    nodeBudget S k ρ H d ≤ J ^ (3 / 2 : ℝ) ∧ A.degree y ≤ J ^ 2 ∧
+      ((k * ρ : ℕ) : ℝ) ≤ J ^ (1 / 10 : ℝ) ∧
+      CloseOn S Z a (L.scale (k : ℝ≥0)⁻¹ y)
+        (e + 1 + S.lam * √((n : ℝ) / k)) p (m + J ^ 5) := by
+  obtain ⟨budget, cap, radius, near⟩ :=
+    normalized_budget hN hB L ha hI hk hH hρ hD height_bound raw
+  exact ⟨budget, degree.trans ((le_add_of_nonneg_right (by positivity)).trans cap), radius, near⟩
 
 end Congruence
 end PrimeCosts

@@ -5,8 +5,8 @@ import RationalAbc.MovingCuts
 
 Move the base cut and the reference point together. The potential
 is unchanged. Moving only the cut costs the square root of rank
-distance times a radius. For small integer points, MovingCuts.small
-supplies a second motion with controlled displacement. Both costs enter.
+distance times a radius. A small integer point admits another motion
+with small displacement, so this case pays both costs.
 
 Reading edition of Alpöge–Anonymous–Claude, project 11.
 -/

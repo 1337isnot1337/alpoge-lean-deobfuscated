@@ -10,10 +10,10 @@ The distribution law uses the squared norm of the filtration. The
 Gram formula identifies this variance with the numerical variance
 in the rank model. Only positive variance is used in the cut estimates.
 
-Here the two laws are parameters. GaussianFromSampling later proves
-them from the sampling clause. Given compatibility with reduction,
-the peak density controls step variation and a shift controls the cut
-comparison. The identity of lengths comes from PrimeArithmetic.length_eq.
+Assume the Gaussian laws and compatibility of reduction with steps.
+The peak of the Gaussian density bounds the variation of a step.
+Shifting the threshold then bounds the cost of comparing two cuts.
+The identity of lengths comes from PrimeArithmetic.length_eq.
 -/
 
 noncomputable section

@@ -32,8 +32,8 @@ variable {A : ArithmeticData} {G : ResidueGeometry A} {D : RankReduction G}
 
 -- Project 11 · P.M97351 · lines 144–149
 -- Project 11 · P.M14276 · lines 55–56, 151–156
--- The step bound uses Q^10 times the integer part of J^(1/10).
--- The power J^(1/4) in the size witness serves a different estimate.
+-- Here the radius is the integer part of J^(1/10). The larger
+-- J^(1/4) radius in the size witness serves a different estimate.
 structure TopControl (M : MovingCuts B H Q f) where
   units : UnitFiltrations D
   pull : M.Motion → A.Global → A.Global

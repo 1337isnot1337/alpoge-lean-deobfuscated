@@ -1,4 +1,4 @@
-import RationalAbc.LocalEstimate.CongruenceErrors
+import RationalAbc.LocalEstimate.PathEstimates
 import RationalAbc.LocalEstimate.CongruenceReduction
 
 /-!
@@ -52,24 +52,9 @@ def Path.of_interpolation (pre : Preconditions S b C J t Q) (model : Levels.Loca
     (coeff : ∀ p, Coefficients U k R F p)
     (degrees : WordDegrees
       (Evaluation.localLoss (fun p => (coeff p).evaluation) anti low high) source) :
-    Path U B Q z l s where
-  k := k
-  positive := by rw [hk]; exact pow_pos (by have := pre.large; omega) _
-  digit := digit
-  slot := slot
-  tuple := tuple
-  agrees := agrees
-  source := source
-  path := F
-  reference := reference
-  upper := upper
-  lower := lower
-  regular n _ := regular n
-  degree n hn c := ((atPoint n (height_at_index (by linarith [pre.scale.J_large]) n hn)).1 c).trans
-    (by linarith [sq_nonneg J])
-  close n hn := close_of_normalized pre model hk gap
-    (atPoint n (height_at_index (by linarith [pre.scale.J_large]) n hn)).2
-  select := degrees.select pre hk radius
+    Path U B Q z l s :=
+  Path.of_estimates pre model hk digit slot tuple agrees source F reference upper lower
+    regular x gap atPoint (degrees.select pre hk radius)
 
 end Congruence
 end PrimeCosts

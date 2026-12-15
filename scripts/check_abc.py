@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 import inventory
+from check_window_transfer import window_comparisons
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -352,6 +353,58 @@ run_cmd do
       ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.DegreeData.node_sum,
       ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.DegreeData.degree_box,
       ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.DegreeData.common_degree,
+      ``LocalGeometry.PrimeCosts.Congruence.Path.of_estimates,
+      ``LocalGeometry.PrimeCosts.Congruence.Path.of_jets,
+      ``LocalGeometry.PrimeCosts.Congruence.normalized_budget,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.DegreeData.row_degree,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.AffineJet.query_degree,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.at_query,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.residue_realization,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.good_of_degree,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.drop_initial_zero,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.AffineJet.space,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.AffineJet.vanish,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.AffineJet.vanish_eq,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.AffineJet.tail_exact,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.AffineJet.shift_degree,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.AffineJet.zero_defect,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.DegreeData.degree_steps,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.DegreeData.summable_loss,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.AffineJet.atZeroLoss,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.AffineJet.atZeroLoss_finite,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.AffineJet.wordDegrees,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.hasse_X_mul,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.hasse_linear_mul,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.clear_linear_factor,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.clearHasse,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.clearHasse_apply,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.clearHasse_degree,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.clearHasse_zero,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.clearedRows,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.triangular_entry,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.evaluate_cleared,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.cleared_constraints,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.AffineJet.coefficient_step,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.AffineJet.translated_step,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.translate_origin,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.translated_integral,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.IntegralPath.loss_eq,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.IntegralPath.coefficients,
+      ``LocalGeometry.PrimeCosts.Congruence.SectionCosts.select_of_jets,
+      ``LocalGeometry.PrimeCosts.Congruence.slot_weights,
+      ``Preliminary.Selection.IntegerFrame.UnitFiltrations.nearFixed_of_close,
+      ``Preliminary.Selection.IntegerFrame.TopControl.reference_lower,
+      ``Preliminary.Selection.IntegerFrame.CloseOn.at_original_frame,
+      ``Preliminary.Selection.BoxTuple.node_comparison_of_motion,
+      ``Preliminary.ResidueSampling.Coordinates.IntegerSample,
+      ``Preliminary.ResidueSampling.Coordinates.tupleLaw,
+      ``Preliminary.ResidueSampling.Coordinates.NearBox,
+      ``Preliminary.ResidueSampling.Coordinates.updateRow,
+      ``Preliminary.ResidueSampling.Coordinates.NearBox.align,
+      ``Preliminary.Selection.BoxTuple.align_shear,
+      ``Preliminary.Selection.coupled_after_alignment,
+      ``Preliminary.Selection.BoxTuple.node_comparison,
+      ``Preliminary.Selection.IntegerFrame.TopControl.reference_of_normalized,
       ``LocalGeometry.PrimeCosts.Congruence.outer_rel,
       ``LocalGeometry.PrimeCosts.Congruence.sandwich,
       ``LocalGeometry.PrimeCosts.Congruence.ScaledCuts,
@@ -832,6 +885,60 @@ run_cmd do
       ``Preliminary.Exchange.ProjectiveInterpolation.interpolate_eq_of_quotients,
       ``Preliminary.Exchange.ProjectiveInterpolation.transfer_of_quotients,
       ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.nodeMatrix,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.triangular_product,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SampledTriple,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SampledTriple.boundary,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SampledTriple.boundary_length,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SampledTriple.small_errorSpace,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SampledTriple.FiniteWindowBound,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SampledTriple.rel_le_errorSpace,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SampledTriple.binomial_shift,
+      ``Preliminary.Exchange.ProjectiveInterpolation.choose_window,
+      ``Preliminary.Exchange.ProjectiveInterpolation.diagonal_values,
+      ``Preliminary.Exchange.ProjectiveInterpolation.rel_le_defect,
+      ``Preliminary.Exchange.ProjectiveInterpolation.step_clipRound_int,
+      ``Preliminary.Exchange.ProjectiveInterpolation.clipRound_le,
+      ``Preliminary.Exchange.ProjectiveInterpolation.le_clipRound,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SampledTriple.rounded_compl,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SampledTriple.rounded,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SampledTriple.finite_bound,
+      ``Preliminary.Exchange.ProjectiveInterpolation.small_entry,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.A,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.A',
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.P,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.mono_A,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.mono_A',
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.entry_eq_bot,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.columnLoss,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.columnLoss_nonneg,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.lossSum,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.small_column,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.charts,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.charts_det,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.charts_separate,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.integral_inputs,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.jets,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.reverse_chart,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.pascal_chart,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.jets_le_columns,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.lengthLoss,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.lengthLoss_nonneg,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.diagonal_loss_le,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.lossSum_le,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralLevels.inner_sum,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralLevels.indicator_sum,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralLevels.sq_sum,
+      ``Preliminary.Exchange.ProjectiveInterpolation.triangle_sum,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralLevels.triangle,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.firstMoment_cancel,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.lossSum_le_energy,
+      ``Preliminary.Exchange.ProjectiveInterpolation.chart_avoiding_zero,
+      ``Preliminary.Exchange.ProjectiveInterpolation.chart_length_le,
+      ``Preliminary.Exchange.ProjectiveInterpolation.multiply_at_zero_le,
+      ``Preliminary.Exchange.ProjectiveInterpolation.dimension_at_zero_le,
+      ``Preliminary.Exchange.ProjectiveInterpolation.integral_chart,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralTriple.constraints_le_jets,
       ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.representative,
       ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.linearForm,
       ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.changeMatrix,
@@ -993,6 +1100,124 @@ run_cmd do
       ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.cancel_indicator,
       ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.direction_orthogonal,
       ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.bounded_weight_transfer,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.InducedOperators.trace_top_iSup,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.InducedOperators.trace_top_length,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.InducedOperators.quotient_image,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.InducedOperators.quotient_range,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.InducedOperators.quotient_zero,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.InducedOperators.quotient_stable,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.quotient,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.quotient_projection,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.quotient_atLeast,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.quotient_below,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.quotient_diagonal,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.quotient_supported,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SignedShear,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.downShear,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.upShear,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SignedShear.indices,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SignedShear.diagonal_block,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SignedShear.at_zero,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SignedShear.unit,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SignedShear.unit_add,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SignedShear.unit_zero,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SignedShear.unit_neg,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SignedShear.diagonal_commute,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SignedShear.stabilizes,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SignedShear.coefficient_zero,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SignedShear.product_block,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SignedShear.divided_power,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SignedShear.generated,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SignedShear.generated_stable,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.tailSpace,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.tailSpace_down,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.join_at_one,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.tailSpace_up,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.tailSpace_admissible,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.upper_tail_le,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.lower_tail_le,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.tail_lengths,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.tailSpace_length,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.tailSpace_small,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.small_stable_tails,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.preserving,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.quotientRepresentation,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.quotientRepresentation_val,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.quotient,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.quotient_admissible,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.quotient_direction,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.weight_transfer,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SignedShear.stable_from_flag,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.admissible_from_flags,
+      ``Preliminary.Exchange.ProjectiveInterpolation.referenceNodes,
+      ``Preliminary.Exchange.ProjectiveInterpolation.referenceNodes_card,
+      ``Preliminary.Exchange.ProjectiveInterpolation.RealizesThirdFlag,
+      ``Preliminary.Exchange.ProjectiveInterpolation.sampled_flags,
+      ``Preliminary.Exchange.ProjectiveInterpolation.WeightAction.zero_admissible,
+      ``Preliminary.Exchange.ProjectiveInterpolation.transfer_of_third_flags,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.WeightFlag,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.WeightFlag.smul_apply,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.WeightFlag.fixed,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.highFlag,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.lowFlag,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.weightUnit,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.weightUnit_val,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.weightUnit_mul,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.weightUnit_add,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.diagonal_stabilizes_below,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.fixes_highFlag,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.fixes_lowFlag,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.swaps_projection,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.swaps_weightUnit,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.map_atLeast_iff,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.stabilizes_below_of_blocks,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.RaisesUnipotently,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.raises_iff,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.RaisesUnipotently.stable,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.RaisesUnipotently.mul,
+      ``LocalGeometry.LinearSystems.Coordinates.GaussianGrid.IntegerResolution.RaisesUnipotently.eq_one,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.lowerUnit,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.upperUnit,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.lower_add,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.upper_add,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.scale_lower,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.scale_upper,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.raises,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.lower_fixes_low,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.upper_fixes_high,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.joins,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.joins_inv,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.lower_combine,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.upper_combine,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.lower_trivial,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.upper_trivial,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.weyl_action,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.weyl_high,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.weyl_low,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.weyl_direction,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.weyl_ratio,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.raises_conjugate,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.weyl_lower,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.weyl_upper,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.representation,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.action,
+      ``Preliminary.Exchange.ProjectiveInterpolation.ShearPair.Admissible,
+      ``Preliminary.Exchange.ProjectiveInterpolation.exists_shear_pair,
+      ``Preliminary.Exchange.ProjectiveInterpolation.realizes_of_shift,
+      ``Preliminary.Exchange.ProjectiveInterpolation.sampled_third_flag,
+      ``Preliminary.Exchange.ProjectiveInterpolation.dist_translate_one,
+      ``Preliminary.Exchange.ProjectiveInterpolation.eventually_clipRound_left,
+      ``Preliminary.Exchange.ProjectiveInterpolation.energy_le,
+      ``Preliminary.Exchange.ProjectiveInterpolation.roundedInput,
+      ``Preliminary.Exchange.ProjectiveInterpolation.windowEnergy,
+      ``Preliminary.Exchange.ProjectiveInterpolation.linear_windowEnergy,
+      ``Preliminary.Exchange.ProjectiveInterpolation.linear_windowEnergy_middle,
+      ``Preliminary.Exchange.ProjectiveInterpolation.referenceTriple,
+      ``Preliminary.Exchange.ProjectiveInterpolation.transfer_of_window_bound,
+      ``Preliminary.Exchange.ProjectiveInterpolation.SampledTriple.finite_window_bound,
+      ``Preliminary.Exchange.ProjectiveInterpolation.transfer_of_reference_nodes,
+      ``Preliminary.Exchange.ProjectiveInterpolation.shifts_both,
       ``Preliminary.Exchange.ProjectiveInterpolation.GapFrame.product_test,
       ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.onPair,
       ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.eval_monomial,
@@ -4244,6 +4469,147 @@ def single_exchange_comparisons(directory):
         ("w280853.w648293 p S.w132972", "J.TransferLaw (primeNodes K p) (WeightAction.weightDirection P ρ)"),
         admissible_name,
     ])
+    # P.M41085 is a calculation for either sign. Use an arbitrary signed
+    # shear, so the comparisons do not assume a bounded weight action.
+    shear_blocks = []
+    for first, last, name, proof, rules in (
+        (50, 50, "cases", "H.indices i j", []),
+        (57, 57, "v930599", "H.diagonal_block α i", []),
+        (60, 60, "w886436", "H.at_zero", []),
+        (82, 83, "w470482", "H.diagonal_commute hτ α", [("G.v688623", "G.diagonal")]),
+        (92, 92, "w006465", "H.stabilizes hπ hU α", [("Stab", "Stabilizes")]),
+        (100, 101, "w687994", "H.product_block α β i n", []),
+        (122, 122, "mul", "H.divided_power l m", []),
+        (136, 137, "w443793", "H.generated s", [("G.v382616 s", "operatorImage (G.projectOnto s)"),
+            (".v945542", ".mapEnd"), ("v825352", "operatorImage")]),
+        (150, 151, "w336366", "H.generated_stable s", [("Stab", "Stabilizes"), ("v825352", "operatorImage")]),
+    ):
+        head = "theorem " + name
+        shear_blocks.append(example("P.M41085", first, last, head, proof, [(head, "example"), *rules]))
+    # The archive's tail lemmas use a shear record with an explicit
+    # equality of the two images. Here B carries a representation instead.
+    # join_at_one derives this equality over an infinite field.
+    tails = []
+    length = ("w322504.w553964", "ValuedSpace.subspaceLength")
+    upper_tail = ("S.tow067741.v494659", "P.atLeast")
+    lower_tail = ("S.tow067741.v269580", "P.below")
+    tail = ("S.v440542", "WeightAction.tailSpace P ρ")
+    for line, name, proof, rules in (
+        (35, "w745442 [Infinite K]", "B.tailSpace_admissible N", [admissible_name, tail]),
+        (44, "w110941", "B.upper_tail_le N", [upper_tail, tail]),
+        (48, "w356843", "B.lower_tail_le N", [lower_tail, tail]),
+        (52, "w417531", "B.tail_lengths i", [length, upper_tail, lower_tail]),
+        (56, "w223484", "B.tailSpace_length N", [length, tail, upper_tail]),
+        (73, "w124604", "B.tailSpace_small hε", [length, tail]),
+    ):
+        head = "theorem " + name
+        tails.append(example("P.M38698", line, line, head, proof, [(head, "example"), *rules]))
+    small_tails = example("P.M83922", 23, 24, "theorem w968921.w199600", "B.small_stable_tails hε", [
+        ("theorem w968921.w199600 (S : w968921 M)", "example"), admissible_name, length, upper_tail, lower_tail])
+    resolution_quotient = []
+    for line, name, proof, rules in (
+        (26, "w168225", "G.quotient_atLeast h i", [(".v494659", ".atLeast"),
+            ("v163401 ⊤ O le_top", "ValuedSpace.traceTo (le_top : O ≤ ⊤)")]),
+        (29, "w874989", "G.quotient_below h i", [(".v269580", ".below"),
+            ("v163401 ⊤ O le_top", "ValuedSpace.traceTo (le_top : O ≤ ⊤)")]),
+        (37, "w245596", "G.quotient_supported h h₁ h₂", [(".v494659", ".atLeast"),
+            (".v269580", ".below"), (".w083006", ".SupportedIn")]),
+    ):
+        head = "theorem " + name
+        resolution_quotient.append(example("P.M01694", line, line, head, proof, [
+            (head, "example"), ("G.v687809", "G.quotient"), *rules]))
+    quotient_background = example("P.M01694", 82, 82, "theorem v240138.v687809",
+        "B.quotient_admissible h hT", [
+        ("theorem v240138.v687809", "example {T : M.Sub Unit}"), admissible_name,
+        ("(S.v687809 h).v240138", "(B.quotient h).Admissible"),
+        ("v163401 ⊤ O le_top", "ValuedSpace.traceTo (le_top : O ≤ ⊤)")])
+    quotient_direction = example("P.M01694", 100, 100, "theorem w274278",
+        "B.quotient_direction h s", [
+        ("theorem w274278", "example (h : B.Admissible O)"),
+        ("(S.v687809 h hρ).w132972", "WeightAction.weightDirection (P.quotient h.1) (B.quotientRepresentation h)"),
+        ("w346158 ⊤ O le_top", "ValuedSpace.traceFiltration (le_top : O ≤ ⊤)"), direction_name])
+    weight_transfer = example("P.M35418", 25, 25, "private theorem w663057",
+        "B.weight_transfer Q limits downstairs four probes exact_quotient", [
+        ("private theorem w663057 (S : w366606 M)", "example"),
+        ("w280853.w648293 p S.w132972", "J.TransferLaw (primeNodes K p) (WeightAction.weightDirection P ρ)"),
+        admissible_name,
+    ])
+    reference_card = example("P.M93192", 26, 26, "theorem w612760",
+        "referenceNodes_card", [("theorem w612760", "example"), ("v259673", "referenceNodes")])
+    zero_admissible = example("P.M93192", 87, 87, "theorem w560713",
+        "B.zero_admissible a", [("theorem w560713 (S : w968921 M)", "example"),
+        ("w559729 M", "M.UnitFiltration"), admissible_name])
+    # Compare the conclusion on the extension of D by invFun. The
+    # assumptions on the interpolation and the third flag remain explicit.
+    reference_transfer = example("P.M35418", 29, 30, "private theorem w135942",
+        "transfer_of_third_flags Q limits downstairs four probes integral D opp fixed zero one build", [
+        ("private theorem w135942 {L : OnePoint K → w559729 M} (hL : w182691 p L) (ha : w471880 p L)", "example"),
+        ("w280853.w648293 p L", "J.TransferLaw (primeNodes K p) (fun v => D (Function.invFun (primeNodes K p) v))"),
+        ("{y | w105516 L y}", "(tripleBackground D)"),
+    ])
+    # P.M40034 works with both shears over the same fixed resolution.
+    # In the reading G is an index of S instead of a projection from S.
+    weyl_steps = []
+    for line, name, proof in (
+        (66, "w816665", "IntegerResolution.swaps_projection h₀ h₁ b"),
+        (77, "w600334", "IntegerResolution.swaps_weightUnit h₀ h₁ c t"),
+        (94, "w512964", "S.scale_lower α t"), (98, "w162664", "S.scale_upper β t"),
+        (112, "w163938", "S.joins hs"), (119, "w056926", "S.joins_inv hs"),
+        (133, "w779050", "S.weyl_high ht"), (136, "w979381", "S.weyl_low ht"),
+        (140, "w239474", "S.weyl_direction ht a"), (155, "w826973", "S.weyl_ratio t"),
+        (171, "w276131", "S.raises_conjugate h₀ h₁ a"),
+        (189, "w962127", "S.weyl_lower ht a"), (200, "w507004", "S.weyl_upper ht b"),
+        (209, "v153612", "S.representation"),
+    ):
+        last = line + (line in (66, 77, 140, 155, 171, 189, 200, 209))
+        head = "theorem " + name
+        body = original(directory, "P.M40034", (line, last))
+        terms = [("S.tow067741", "G"), ("w456592", "lowFlag"), ("w₀", "highFlag"),
+                 (".tor ", ".weightUnit "), ("w916375", "lowerUnit"), ("w340883", "upperUnit"),
+                 ("w345583", "GapFrame.Presentation.weyl"), ("w055914", "RaisesUnipotently"),
+                 ("w059592", "GapFrame.lower"), ("w427728", "GapFrame.upper"), ("w812066", "GapFrame.torus"),
+                 ("M.tov747052.w775052", "M.toSubmoduleModel.endomorphismAlgebra")]
+        weyl_steps.append(example("P.M40034", line, last, head, proof,
+            [(head, "example")] + [r for r in terms if r[0] in body]))
+    both_shifts = example("P.M81604", 31, 34, "theorem w583481", "shifts_both G P anti h", [
+        ("theorem w583481", "example"), ("w067741", "IntegerResolution"),
+        ("v945542", "mapEnd"), ("v688623", "diagonal"), ("w615494", "chooseWeight")])
+    # Specialize the packed conclusion at G, so the equality of resolutions
+    # in the archive becomes definitional.
+    pair_of_shifts = example("P.M74278", 17, 23, "theorem w737912",
+        "exists_shear_pair G P anti c₁ c₂ k₁ k₂", [
+        ("theorem w737912", "example"), ("w067741", "IntegerResolution"),
+        ("∃ S : w968921 M, S.toIntegerResolution = G ∧", "∃ S : ShearPair G,"),
+        ("v149832 (P i) (G.v269580 i) T", "T = T ⊓ P i ⊔ T ⊓ G.below i"),
+        ("v149832 (P i) (G.v494659 (-i)) T", "T = T ⊓ P i ⊔ T ⊓ G.atLeast (-i)"),
+        ("G.v269580", "G.below"), ("G.v494659", "G.atLeast"), ("Stab", "Stabilizes"),
+        ("v945542", "mapEnd"), ("v688623", "diagonal"), ("w615494", "chooseWeight"),
+        ("S.v240138", "S.Admissible")])
+    # At P.M56535:97 and 122, expose the finite estimate and the linear
+    # bound separately. The extension below uses both for the chosen D.
+    window_steps = []
+    for first, last, name, term, rules in (
+        (16, 16, "w916549", "dist_translate_one x", [("v933416", "translate")]),
+        (23, 23, "w499979", "eventually_clipRound_left z", [("w381057", "clipRound")]),
+        (28, 29, "w203308", "energy_le hx hy", [("w225675", "coneNorm")]),
+        (41, 42, "w154854", "S.boundary_length hθ H", [("v494659", "atLeast")]),
+        (51, 52, "w304471", "S.small_errorSpace hh ha hε", [("v008408", "distribution")]),
+        (97, 100, "w762159", "S.rel_le_errorSpace p energy bound linear hh n a β N", [
+            (" {v : K × K} (w573381 : v ≠ 0) (hfix : ∀ e, S.v414455 v ((p : ℝ≥0) ^ e))", "")]),
+        (122, 124, "w161648", "S.binomial_shift p energy bound linear hh ha n β", [
+            ("v008408", "distribution"), (" {v : K × K} (w573381 : v ≠ 0)", ""),
+            ("(hfix : ∀ e, S.v414455 v ((p : ℝ≥0) ^ e)) ", "")]),
+    ):
+        head = "theorem " + name
+        raw = original(directory, "P.M56535", (first, last))
+        common = [("M.F", "M.UnitFiltration"), ("M.v296260", "(totalValue (M.Sub Unit))"),
+                  ("w553964", "subspaceLength"), ("w839332", "WeightWindow.errorSpace"),
+                  ("w856118", "boundary"), ("w919496", "ValuedLattice"), ("v945542", "mapEnd"),
+                  ("v688623", "diagonal"), ("w615494", "chooseWeight")]
+        window_steps.append(example("P.M56535", first, last, head, term,
+            [(head, "example"), *rules, *[r for r in common if r[0] in raw]]))
+    window_transfer = reference_transfer.replace("transfer_of_third_flags", "transfer_of_window_bound").replace(
+        "one build", "one integralBase finite")
     # The covariance theorem uses actual limits in the ambient lattice.
     # Inverse Frobenius is applied to all points and to every matrix entry.
     projective_covariance = example("P.M12300", 102, 103, "theorem w678198",
@@ -4444,6 +4810,7 @@ variable {K : Type} [Field K] (p : ℕ) [Fact p.Prime]
         original(directory, "P.M67832", (45, 48)),
         "example : v343061 (K := AlgebraicClosure (ZMod p)) p = projectiveEmbedding p := rfl",
         "end",
+        window_comparisons(directory, original),
         "section",
         original(directory, "P.M46990", (30, 31)),
         original(directory, "P.M78494", (17, 33)),
@@ -4911,6 +5278,95 @@ variable {N : Finset (OnePoint K)} {z z' : OnePoint K → LatticeFiltration (M.S
 include shift hx hy in
 """,
         step_inclusion,
+        "end",
+        """section
+open RationalAbcReading.LocalGeometry.LinearSystems
+open SubmoduleModel Coordinates.GaussianGrid Matrix ProjectiveInterpolation
+variable {K : Type} [Field K] {M : ValuedSpace.{0} K} (G : IntegerResolution M)
+section
+variable {ε : ℤ} (U : ℕ → M.toSubmoduleModel.endomorphismAlgebra)
+  (u : K → M.toSubmoduleModel.endomorphismAlgebra) (H : SignedShear G ε U u)
+include H""",
+        *shear_blocks,
+        """end
+variable {O : M.Sub Unit}
+section
+variable (h : ∀ i, Stabilizes (G.π i) O)
+include h""",
+        *resolution_quotient,
+        """end
+variable (P : IntegerResolution M) (ρ : SpecialLinearGroup (Fin 2) K →* M.toSubmoduleModel.endomorphismAlgebraˣ)
+  (B : WeightAction P ρ)
+section
+variable [Infinite K] (N : ℕ)
+include B""",
+        *tails, small_tails,
+        "end",
+        quotient_background, quotient_direction,
+        """variable [IsAlgClosed K] [DecidableEq K] [DecidableEq (OnePoint K)] {p : ℕ}
+  [Fact p.Prime] [CharP K p] [Algebra (ZMod p) K] [PerfectRing K p]
+  {Y : Type} [MetricSpace Y] [MetricCone Y]
+  {W : M.Sub Unit → Type} [∀ O, MetricSpace (W O)] [∀ O, MetricCone (W O)]
+  {J : ProjectiveInterpolation K (LatticeFiltration (M.Sub Unit)) Y}
+  (Q : ∀ O : M.Sub Unit, ProjectiveInterpolation K
+    (LatticeFiltration ((M.subquotient O ⊤ le_top).Sub Unit)) (W O))
+  (limits : J.HasJetLimits (M := M) ⊥ id p (inverseFrobenius K p))
+  (downstairs : ∀ O, (Q O).HasJetLimits (M := M.subquotient O ⊤ le_top) ⊥ id p (inverseFrobenius K p))
+  (four : J.FourPointProbe) (probes : ∀ O, (Q O).FourPointProbe)
+  (exact_quotient : ∀ O, B.Admissible O → (Q O).IntegralJetSteps)
+include B limits downstairs four probes exact_quotient in""",
+        weight_transfer,
+        reference_card,
+        "include B in",
+        zero_admissible,
+        """variable
+  (integral : ∀ O, (Q O).IntegralJetSteps)
+  (D : OnePoint (ZMod p) → M.UnitFiltration)
+  (opp : ∀ v w, v ≠ w → D v ⊞₂ D w = 0)
+  (fixed : J.ThreeNodeFixed (primeNodes K p) D)
+  (zero : ∀ a, (D (0 : ZMod p)).distribution {a} = 0)
+  (one : ∀ a, (D (1 : ZMod p)).distribution {a} = 0)
+  (build : ∀ (j : ℕ) (P : IntegerResolution M),
+    (∀ i : ℤ, P.atLeast i = (D (0 : ZMod p)).step (i / (p : ℝ) ^ j)) →
+    (∀ i : ℤ, P.below i = (D OnePoint.infty).step (-(i / (p : ℝ) ^ j))) →
+    RealizesThirdFlag P (fun i => (D (1 : ZMod p)).step (i / (p : ℝ) ^ j)))
+include limits downstairs four probes integral opp fixed zero one build in""",
+        reference_transfer,
+        """variable (integralBase : J.IntegralJetSteps)
+  (finite : ∀ (j : ℕ) (G : IntegerResolution M)
+    (cuts : ∀ i : ℤ, G.atLeast i = (D (0 : ZMod p)).step (i / (p : ℝ) ^ j) ∧
+      G.below i = (D OnePoint.infty).step (-(i / (p : ℝ) ^ j))),
+    (referenceTriple D opp zero j G cuts).FiniteWindowBound p (windowEnergy J (primeNodes K p) D))
+include limits downstairs four probes integral opp fixed zero one integralBase finite in""",
+        window_transfer,
+        "include limits downstairs four probes integral opp fixed zero one integralBase in",
+        reference_transfer.replace("transfer_of_third_flags", "transfer_of_reference_nodes").replace(
+            "one build", "one integralBase"),
+        "end",
+        """section
+open RationalAbcReading.LocalGeometry.LinearSystems
+open SubmoduleModel Coordinates.GaussianGrid Matrix ProjectiveInterpolation
+variable {K : Type} [Field K] {M : ValuedSpace.{0} K}""",
+        both_shifts, pair_of_shifts,
+        """variable (G : IntegerResolution M) (S : ShearPair G)
+section
+variable {n : M.toSubmoduleModel.endomorphismAlgebraˣ}""",
+        *weyl_steps[:2],
+        "end", *weyl_steps[2:],
+        "end",
+        """section
+open RationalAbcReading.Lifts RationalAbcReading.Lifts.MetricCone
+open Filter Topology RationalAbcReading.LocalGeometry.LinearSystems
+open scoped NNReal
+open SubmoduleModel Coordinates.GaussianGrid ValuedSpace LatticeFiltration ProjectiveInterpolation
+variable {K : Type} [Field K] {M : ValuedSpace.{0} K} (S : SampledTriple M)""",
+        *window_steps[:5],
+        """variable (p : ℕ) [Fact p.Prime] (energy : ∀ Λ : ℝ≥0, Λ ≠ 0 → ℕ → ℝ)
+  (bound : S.FiniteWindowBound p energy)
+  (linear : ∃ E : ℝ, ∀ (e : ℕ) (h : (p : ℝ≥0) ^ e ≠ 0),
+    ∀ᶠ R in atTop, energy _ h R ≤ E * (↑((p : ℝ≥0) ^ e) : ℝ))
+include bound linear""",
+        *window_steps[5:],
         "end",
         """
 section

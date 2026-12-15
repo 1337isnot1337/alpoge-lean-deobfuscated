@@ -5,7 +5,7 @@ import RationalAbc.LocalEstimate.SectionSpecialization
 # From an integral matrix defect to a finite set of primes
 
 Project 11, P.M33392:26–29,45–50, P.M69642:58–59, P.M50779:171–184
-and the trivial correction in P.M45441:148–155. The local losses take
+and P.M45441:148–155 with no correction primes. The local losses take
 values in the extended nonnegative reals. Finiteness of the weighted
 sum makes every term finite because log P is positive at a prime.
 
@@ -22,8 +22,8 @@ open LinearSystems LinearSystems.ValuedSpace LinearSystems.SubmoduleModel.Sub Ma
 variable {G : ValuedSpace.{0} ℚ} {I J : Type} [Fintype I] [Fintype J]
 
 /-- Rational subspaces carry a degree and an admissibility predicate.
-At a prime, the integral image may lose length compared with the
-integral model of the rational image. -/
+The local loss function is supplied separately. Its comparison
+with the field-level relative value is assumed in section_price. -/
 structure DegreeData (G : ValuedSpace.{0} ℚ) where
   admissible : ∀ {I : Type} [Fintype I], G.Sub I → Prop
   degree : ∀ {I : Type} [Fintype I], G.Sub I → ℝ
