@@ -8,6 +8,7 @@ import RationalAbc.LocalEstimate.Division
 import RationalAbc.LocalEstimate.Transfer
 import RationalAbc.LocalEstimate.TranslatedSpan
 import RationalAbc.LocalEstimate.Pairing
+import RationalAbc.LocalEstimate.GridShifts
 import RationalAbc.LocalEstimate.LiftLength
 import RationalAbc.LocalEstimate.LowWeightProjection
 import RationalAbc.Certificates

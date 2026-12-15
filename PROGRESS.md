@@ -99,6 +99,8 @@ There are **130 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 
 The [low-weight projection proof](RationalAbc/LocalEstimate/Projection.md) covers P.M79791 through the final statement. The standalone coefficient lemmas use a more general operator algebra, so this passage is outside the whole-file count.
 
+The [grid shift and unit argument](RationalAbc/LocalEstimate/GridShifts.md) covers P.M76083. It uses a smaller set of operator laws than the original grid record and stays outside the whole-file count.
+
 ## Reuse across projects
 
 The last column counts paths whose contents are byte-identical to a file in the 2,511-module rational abc import tree. It measures possible reuse. Imports and notation must still be checked in each project.
