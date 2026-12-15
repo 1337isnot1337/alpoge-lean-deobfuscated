@@ -36,6 +36,7 @@ import RationalAbc.LocalEstimate.TraceApproximation
 import RationalAbc.LocalEstimate.TraceCells
 import RationalAbc.LocalEstimate.TraceLimits
 import RationalAbc.LocalEstimate.TraceProducts
+import RationalAbc.LocalEstimate.BlockMotion
 import RationalAbc.LocalEstimate.GridSampling
 import RationalAbc.LocalEstimate.TraceInterval
 import RationalAbc.LocalEstimate.GaussianCuts

@@ -1944,6 +1944,16 @@ The `abc-grid-assembly` replay checks all 17 declarations of P.M83425 on [GridIn
 | --- | --- |
 | P.M83425 | [Assemble the grid action](RationalAbc/LocalEstimate/GridAssembly.lean#L150) — Order the one-slot factors, add the degree vectors, and change one integer twist at a time. The eventual numerator is card σ times the natural ceiling of a common upper bound. |
 
+## From uniform motion to the one-slot approximation
+
+The `abc-slot-motion` replay compares two conditional statements from [P.M64368](Edition/P/CoordinateModels/T/TransportOfWittActionApproximations.lean#L20). Its original block is indexed by a real κ. See [the positivity and pairing laws](Edition/P/CoordinateModels/Z/ZetaEmbeddingsOfLevelLattices.lean#L68) and [the block definition](Edition/P/CoordinateModels/Z/ZetaEmbeddingsOfLevelLattices.lean#L87). Here `BlockMotion` retains the line and assumes [the common negative half](Edition/P/CoordinateModels/A/AffineLineGradingsAndWittExpansions.lean#L36), [the defect estimate](Edition/P/CoordinateModels/W/WittTorusProductApproximateAction.lean#L168) and [the integer-point estimate](Edition/P/CoordinateModels/W/WittTorusProductApproximateAction.lean#L198). Those are theorems in the archive. Their conclusions use no explicit κ.
+
+The two further hypotheses are [compatibility of spectral evaluation](Edition/P/CoordinateModels/F/FunctionalCalculusForGradings.lean#L294) and [the ambient expansion](Edition/P/CoordinateModels/W/WittVectorTorusProducts.lean#L139). Under compatibility, [action transport](RationalAbc/LocalEstimate/SlotTransport.lean#L130) proves naturality of the actual digit product. [Two-sided step transport](RationalAbc/LocalEstimate/SlotTransport.lean#L54) absorbs the unit-action rewrite using P.M94311:198–200. The replay takes the larger constant to obtain a single bound. It does not prove the archived theorem from a block alone.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M64368 | [Transport the block action](RationalAbc/LocalEstimate/SlotMotion.lean#L67) — Take the larger of the defect and integer-point constants. Transport both estimates into the ambient space and combine them with the polynomial expansion. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2111,6 +2121,7 @@ python3 scripts/verification.py abc-slot-products ARCHIVE_DIR
 python3 scripts/verification.py abc-gaussian-cuts ARCHIVE_DIR
 python3 scripts/verification.py abc-trace-interval ARCHIVE_DIR
 python3 scripts/verification.py abc-grid-assembly ARCHIVE_DIR
+python3 scripts/verification.py abc-slot-motion ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

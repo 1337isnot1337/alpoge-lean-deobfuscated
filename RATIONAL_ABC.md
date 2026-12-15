@@ -15,7 +15,7 @@ apply to the original project. The standalone teaching proof now [reduces both c
 | Start here | What to look for |
 | --- | --- |
 | [The original entry point, renamed](EntryPoints/project-11/AbcInequalityRationals.lean#L1-L33) | It imports the final result from P.M51623 and compares the public definitions with the internal ones. |
-| [The standalone theorem](RationalAbc.lean#L282-L286) | Uniform prime selection implies both estimates with the original vanishing test. |
+| [The standalone theorem](RationalAbc.lean#L283-L287) | Uniform prime selection implies both estimates with the original vanishing test. |
 | [The optional integration](Integration/RationalAbc.lean#L40-L78) | It supplies both inputs using project 11 lemmas, takes the first estimate, and transports it to the public statement. |
 
 Read the [original modules](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) alongside this guide.
@@ -81,7 +81,7 @@ This rearrangement only explains the arithmetic of the bound. It does not establ
 
 ## 3. From the certificate and prime selection to the radical bound
 
-The [standalone theorem](RationalAbc.lean#L282-L286) uses the [elimination proof](RationalAbc/Elimination/Assembly.lean#L83) and assumes a uniform prime-selection bound. The [more explicit reduction](RationalAbc.lean#L300-L304) uses both the [factorial](RationalAbc/Elimination/Assembly.lean#L80) and [recursive](RationalAbc/RecursiveGrid/Assembly.lean#L104) grid extensions. Two local estimates for the same model remain open.
+The [standalone theorem](RationalAbc.lean#L283-L287) uses the [elimination proof](RationalAbc/Elimination/Assembly.lean#L83) and assumes a uniform prime-selection bound. The [more explicit reduction](RationalAbc.lean#L301-L305) uses both the [factorial](RationalAbc/Elimination/Assembly.lean#L80) and [recursive](RationalAbc/RecursiveGrid/Assembly.lean#L104) grid extensions. Two local estimates for the same model remain open.
 The [membership proof](RationalAbc/Membership.lean) connects them to the radical estimate.
 
 ### Build a certificate
