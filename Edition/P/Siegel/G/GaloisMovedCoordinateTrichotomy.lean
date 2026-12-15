@@ -82,8 +82,8 @@ theorem mul_div_le2 {n P Q h : ℝ} (h0 : 0 ≤ h) (P0 : 0 < P) (hQPos20 : 0 < Q
 theorem height_gap_alternative_of_bounds : MainStepReduction2 := by
   intro hC h1 h2 hAux hB hH hT h5 _ g M lv
   classical
-  obtain ⟨c1, hCFirst⟩ := hCFirst hC hH h1 hAux hT lv
-  obtain ⟨c2, hCSecond⟩ := hCSecond hC hH h2 lv
+  obtain ⟨c1, hCFirst⟩ := exists_approx_closure hC hH h1 hAux hT lv
+  obtain ⟨c2, hCSecond⟩ := height_sum_bound hC hH h2 lv
   obtain ⟨q, hq⟩ : ∃ q, Fintype.card (LayeredIndex g M) = q := ⟨_, rfl⟩
   have hEncLow : encodedChartWitness (hAInvariant q) := (((encodedChartWitness.const 3).mul encodedChartWitness.id2).mul (encodedChartWitness.const _)).add (encodedChartWitness.const 1)
   have hEncMid : encodedChartWitness (primaryBound q) := ((encodedChartWitness.const q).mul ((encodedChartWitness.const _).mul (encodedChartWitness.id2.mul (encodedChartWitness.const q)))).add

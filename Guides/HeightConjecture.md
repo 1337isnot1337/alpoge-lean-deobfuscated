@@ -113,6 +113,53 @@ $$
 Here $t\ge1$ and $0<\delta\le\min(1,\varepsilon)$. The extra $1$ makes
 the constant strictly positive (`P.M61702 246–251, 261–307`).
 
+### How one integer controls $X$ and fixes $k$
+
+The family hypothesis gives good reduction at every prime not containing
+$t(16t-1)$ (`P.M00430 48–50`). The proof instead covers the bad primes
+by those containing $n=2(16t-1)$. For $t=2^k$ and $k\ge1$,
+
+$$
+t(16t-1)=2^k(16t-1)\mid 2^k(16t-1)^k=\bigl(2(16t-1)\bigr)^k .
+$$
+
+A prime containing $t(16t-1)$ therefore contains $n^k$, and hence $n$.
+This is the [radical step](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L18-L27)
+(`P.M11499 13–22`), applied at `P.M11499 73–75`. The integers
+$t(16t-1)$ and $n$ have the same prime divisors, but $n\le32t$, while
+$t(16t-1)$ is of size $t^2$.
+
+The covering estimate is a separate hypothesis on $K$ and $n\ne0$
+(`P.M00430 32–34`). Its [proof](../Edition/P/AbelianHeights/P/PrincipalIntegerIdealsInNumberFields.lean#L16-L52)
+takes $S$ to be the set of prime factors of $n\mathcal O_K$. Distinct
+maximal ideals are coprime, so $\prod_{\mathfrak p\in S}\mathfrak p$
+divides $n\mathcal O_K$, whose norm is $n^d$. Taking logarithms gives
+
+$$
+\sum_{\mathfrak p\in S}\log N\mathfrak p\le d\log n
+$$
+
+(`P.M34878 11–47`). Each prime of $S$ appears once, as in $X$.
+With $T=k\log2=\log t$ and $D=\log|\operatorname{disc}K|$, the bound
+$n\le32t$ gives $X\le\log32+T+D/d$ (`P.M11499 113–123, 133–137`).
+
+The [final comparison](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L129-L148)
+has two sides. The lower bound is
+$-\tfrac12\log V=a'T+\tfrac\delta2T-\tfrac g2\log(2C_\varepsilon)$
+(`P.M11499 124–131`). For the upper bound, $X\ge0$ and $a'=\max(a,0)$, so
+
+$$
+aX+C\le a'\Bigl(\log32+T+\frac Dd\Bigr)+C
+=a'T+B-\tfrac g2\log(2C_\varepsilon),
+$$
+
+where $B=a'(\log32+D/d)+C+\tfrac g2\log(2C_\varepsilon)$
+(`P.M11499 58–60, 132–142`). The quantity $B$ does not depend on $k$.
+Subtracting the upper estimate from the lower bound gives $\tfrac\delta2T-B$. To make this positive, the proof chooses a
+[natural number](../Edition/P/AbelianHeights/L/LogarithmicWedgesAndSlopeSharpness.lean#L67-L74)
+$k>\max\bigl(B/(\tfrac\delta2\log2),1\bigr)$. Then $B<\tfrac\delta2T$
+and $k\ne0$, as the radical step requires (`P.M11499 62–69`).
+
 ## What the family assertion supplies
 
 The fifth assertion `AllVarietiesOccurInFamilies` guarantees a finite exceptional set for every $A$, and a regular model $m$ such that another top-form model is regular exactly when its form is a $K$-scalar multiple of the form of $m$ (`Statements.HeightConjecture 232–236`). This is a statement about the forms represented by models. The coordinate presentations need not be identical. The proof separates dimension zero from positive dimension at `P.M26088 83–93`. This existence result is also used to start the comparison over $L$ and the sharpness example.

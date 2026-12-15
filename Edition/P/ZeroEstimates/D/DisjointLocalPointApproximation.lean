@@ -31,20 +31,20 @@ theorem local_sum_bound_of_rat_approx (hI : AdaptedPathDistanceIdentity w.toLoca
       γ p ≤ (w.stageFactor p).b (evalMap8 X) ((w.stageFactor p).nu2 (t p (pair2 X Rx) ⊞₂ r p G)))
     (hGammaLe10 : ∀ p ∈ Ps, ∀ (X : SampleDomain → Γ) (Rx : SampleDomain → Index8) (G : SampleDomain → Θ p), Uniform2 (pair2 (pair2 X Rx) G) →
       norm2 (t p (pair2 X Rx) ⊞₂ r p G) ≤ ϱ p ∧ norm2 (r p G) ≤ ϱ p)
-    {N : ℕ} (hN : 1 ≤ N) (variables : Fin N → SampleDomain → Γ) (auxVar2 : Fin N → SampleDomain → Index8)
-    (hU : Uniform2 fun ω i => (variables i ω, auxVar2 i ω))
-    (I : Fin N → Finset CoordSlot) (hIn : ∀ i, DependsOn (pair2 (variables i) (auxVar2 i)) (I i : Set CoordSlot))
+    {N : ℕ} (hN : 1 ≤ N) (inputVars : Fin N → SampleDomain → Γ) (auxVar2 : Fin N → SampleDomain → Index8)
+    (hU : Uniform2 fun ω i => (inputVars i ω, auxVar2 i ω))
+    (I : Fin N → Finset CoordSlot) (hIn : ∀ i, DependsOn (pair2 (inputVars i) (auxVar2 i)) (I i : Set CoordSlot))
     (hId : Pairwise fun i j => Disjoint (I i) (I j)) (ν : w.LocalPointData) (hν : ν.supp = Ps)
-    (hNuEq8 : ∀ p ∈ Ps, ν.n p = (w.stageFactor p).nu2 (coneSum Finset.univ fun i => t p (pair2 (variables i) (auxVar2 i)))) :
+    (hNuEq8 : ∀ p ∈ Ps, ν.n p = (w.stageFactor p).nu2 (coneSum Finset.univ fun i => t p (pair2 (inputVars i) (auxVar2 i)))) :
     let S : ℝ := N * (R + 2)
     let exponent_le_vanishing_bound : ℝ := N * w.supportedSet * S * Real.log (2 * S / δ)
     ∃ y : w.W.M.F, w.IsRat y (2 * S) (N * D + exponent_le_vanishing_bound) ∧
-      dist y (coneSum Finset.univ fun i => evalMap8 (variables i)) ≤ √N * ε' + 5 * N * δ ∧
+      dist y (coneSum Finset.univ fun i => evalMap8 (inputVars i)) ≤ √N * ε' + 5 * N * δ ∧
       w.adjustedD ν y ≤ N * D - ∑ p ∈ Ps, w.logPrimeWeight p *
         (N * (γ p - ε' * ϱ p) - (√N * (ζ + ε') + 32 * N ^ 2 * δ) * ϱ p) + exponent_le_vanishing_bound := by
   intro S exponent_le_vanishing_bound
   obtain ⟨y, x, hRhoNonneg, hy, -, hyb, hb, hx0, hxb, hxn, hxApprox⟩ := exists_fixed_polar_busemann_witnesses w hI Θ Ps evalMap8 hEquivariant4 hMeanZero9 hy₀ hζ t ht
-    htp r hr hr0 γ ϱ hγ hGammaLe10 hN variables auxVar2 hU I hIn hId ν hNuEq8
+    htp r hr hr0 γ ϱ hγ hGammaLe10 hN inputVars auxVar2 hU I hIn hId ν hNuEq8
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
   have hSqrtNonneg : 0 ≤ √(N : ℝ) := Real.sqrt_nonneg _
   have hSqrtMulSelf : √(N : ℝ) * √(N : ℝ) = N := Real.mul_self_sqrt (by positivity)
@@ -53,7 +53,7 @@ theorem local_sum_bound_of_rat_approx (hI : AdaptedPathDistanceIdentity w.toLoca
     nlinarith
   set ε₁ : ℝ := ε' + √(N : ℝ) * δ with hε₁
   have hEpsLe : ε' ≤ ε₁ := by rw [hε₁]; have := mul_nonneg hSqrtNonneg hδ.le; linarith
-  have hDistLe : dist (coneSum Finset.univ y) (coneSum Finset.univ fun i => evalMap8 (variables i)) ≤ √(N : ℝ) * ε₁ := by
+  have hDistLe : dist (coneSum Finset.univ y) (coneSum Finset.univ fun i => evalMap8 (inputVars i)) ≤ √(N : ℝ) * ε₁ := by
     rw [hε₁, mul_add, ← mul_assoc, hSqrtMulSelf]; exact hyb
   have hLowerBound : ∀ p ∈ Ps, ∀ i, γ p - ε₁ * ϱ p ≤ (w.stageFactor p).b (y i) ((w.stageFactor p).nu2 (x p)) := by
     intro p hp i

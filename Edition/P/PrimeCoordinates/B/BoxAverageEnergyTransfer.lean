@@ -127,8 +127,8 @@ theorem le_ack_five_factorial_add [Fintype Γ] (L : EvaluationTransfer W.M W.mas
     ne_top_of_le_ne_top h.1 (dg l ξ), ENNReal.toReal_mono h.1 (dg l ξ)⟩) hN hε₀ hε
   simp only [ev, dist_comm (L.evalAt _ _)] at fib
   refine ⟨_, fin, ?_⟩
-  have hValLe : hValLe L ν z (boxAverage (fun l => Ψ l ξ) N) ≤
-      hValLe L ν (fun i => indexedWittVariables i ⊞₂ z i) ξ + (τ + κ + ε) := by
+  have hValLe : importedHeightGapProof L ν z (boxAverage (fun l => Ψ l ξ) N) ≤
+      importedHeightGapProof L ν (fun i => indexedWittVariables i ⊞₂ z i) ξ + (τ + κ + ε) := by
     refine (root_mean_square_le_with_error (by positivity) (fun _ => dist_nonneg) fun i => ?_).trans
       (add_le_add le_rfl (add_le_add le_rfl fib))
     obtain ⟨n, f, d⟩ := hx i

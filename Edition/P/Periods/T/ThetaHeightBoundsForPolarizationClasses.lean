@@ -1,6 +1,47 @@
 /- Reading edition
-Uses bounded field degrees and theta coordinate heights to force proportional theta
-vectors and bound equivalence classes of compatible principal polarizations.
+P.M42683 · Why do bounded theta heights leave few classes of principal polarizations?
+
+P is a period matrix with g rows and j its matrix for multiplication by i (IsComplexStructure in
+P.M40100). A principal polarization for j is an integer matrix F with Fᵀ = −F, jᵀ F positive
+definite and det F = ±1, where j² = −1. FinitelyManyPolarizations j n says: among any n + 1 of
+them, F_0, …, F_n, there are two with indices a ≠ b and Xᵀ F_a X = F_b for some X in End(j), the
+ring of integer matrices that commute with j.
+
+The main theorem (source lines 92–112) has a level M ≠ 0 that is divisible by 8 and by
+twiceFactorialPeriodBound g. L(W) is the lattice of all W m + m' with m, m' integral. Let W be
+any symmetric matrix with positive definite imaginary part such that an invertible complex matrix
+maps L(W) onto the lattice of P. The hypothesis is that each such W has an AlgebraicThetaPoint of
+level M with bounds H: up to one common nonzero factor, its theta constants of level M are
+numbers in a number field L, L contains exp(πi/M²), and the degree of L and the multiplicative
+height of the vector of these numbers are at most H. The conclusion is FinitelyManyPolarizations
+j n for every n ≥ thetaHeightPigeonholeBound g M H.
+
+1. From F_i to W_i (lines 51–67). P.M40100, with J as there, gives P = N_i (W_i 1) C_i and F_i =
+   −C_iᵀ J C_i. Since det F_i = ±1, C_i has an integral inverse D_i. So N_i maps L(W_i) onto the
+   lattice of P, and the hypothesis applies to W_i.
+2. Pigeonhole (lines 69–90). A quotient of two of the numbers above has degree and height at most
+   H. So it is a root of a nonzero integer polynomial from a finite list that depends only on H.
+   Let s be the sum of the lengths of all coefficient lists, including those encoding the zero
+   polynomial. Count roots only for nonzero polynomials. Together they have at most s distinct
+   roots. Lean takes x / 0 = 0. There are M^(2g) theta constants, hence M^(4g) quotient entries,
+   and at most s^(M^(4g)) tables. This is thetaHeightPigeonholeBound g M H. So two indices a ≠ b
+   have the same table. For even M not all theta constants of W_b vanish, so the two vectors of
+   theta constants are proportional.
+3. Back to lattices (lines 98–99). By P.M25111 there are a complex matrix T and an integer matrix
+   U with T (W_b 1) = (W_a 1) U and Uᵀ J U = J. This is where the second divisor of M is needed.
+4. The endomorphism (lines 103–112). Put X = D_a U C_b, so that C_a X = U C_b. Then
+   P X = (N_a T N_b⁻¹) P. As x ↦ P x is injective on real vectors, X commutes with j (lines
+   18–29). Also Xᵀ F_a X = −C_bᵀ Uᵀ J U C_b = F_b.
+
+The last theorem (lines 114–142) is a uniform version. It assumes FourfoldPeriodFieldBound,
+computable functions M and C with UniformThetaHeightBound M C (P.M11919), and that
+twiceFactorialPeriodBound g divides M g for every g. For the period lattice of an abelian variety
+of dimension g with data bounded by n as in P.M85304, the first hypothesis gives Ω of size 8g,
+and number fields of bounded degree and discriminant for the matrices W that belong to four
+copies of (Ω 1). The second turns these bounds into bounds for heights. The result is
+UniformPolarizationFiniteness, for four copies of j (lines 32–49).
+
+P.M11919 uses the main theorem, and P.M39229 the last one.
 -/
 
 import P.Periods.F.FourfoldPeriodFieldBound
@@ -74,7 +115,7 @@ theorem IsPrincipalPolarization.exists_period_normal_form (h : IsComplexStructur
 def thetaHeightPigeonholeBound (g M H : ℕ) : ℕ := ((boundedIntLists ((H * H) ^ H * 2 ^ H * H ^ H) (H + 1)).map List.length).sum ^
   (M ^ g * M ^ g * (M ^ g * M ^ g))
 
-theorem exists_proportional_theta_vectors (M₀ : M ≠ 0) (hNormOne10 : 8 ∣ M) {n : ℕ} (hn : thetaHeightPigeonholeBound g M H ≤ n) (L : Fin (n + 1) → Type)
+theorem exists_proportional_theta_vectors (M₀ : M ≠ 0) (hEight : 8 ∣ M) {n : ℕ} (hn : thetaHeightPigeonholeBound g M H ≤ n) (L : Fin (n + 1) → Type)
     [∀ i, Field (L i)] [∀ i, NumberField (L i)] (z : ∀ i, AlgebraicThetaPoint g M (L i)) (hd : ∀ i, finrank ℚ (L i) ≤ H)
     (hy : ∀ i, mulHeight (z i).y ≤ H) : ∃ a b, a ≠ b ∧ ∃ c : ℂ, thetaNullValue M (z b).Ω = c • thetaNullValue M (z a).Ω := by
   classical
@@ -88,18 +129,18 @@ theorem exists_proportional_theta_vectors (M₀ : M ≠ 0) (hNormOne10 : 8 ∣ M
       obtain ⟨l, a, o, r⟩ := exists_bounded_annihilating_list (z i).i (hd i) ((mul_height_ratio_le (z i).y b.1 b.2).trans (hy i))
       refine m _ l a o ?_
       simpa only [e, map_div₀, Pi.smul_apply, smul_eq_mul, mul_div_mul_left _ _ hKappa, Function.comp_apply] using r
-  obtain ⟨r, hr⟩ := Function.ne_iff.1 (trivialAbelianVariety_ne_zero (z b).siegelProof (even_iff_two_dvd.2 (.trans (by decide) hNormOne10)) M₀ 0)
+  obtain ⟨r, hr⟩ := Function.ne_iff.1 (trivialAbelianVariety_ne_zero (z b).siegelProof (even_iff_two_dvd.2 (.trans (by decide) hEight)) M₀ 0)
   replace hr : thetaNullValue M (z b).Ω r ≠ 0 := fun q => hr (by
     rw [theta_const_eq_translate (z b).siegelProof, translateWitt, zero_add, show thetaChar _ _ = 0 from q, mul_zero, Pi.zero_apply])
   refine ⟨a, b, ne, thetaNullValue M (z b).Ω r / thetaNullValue M (z a).Ω r, funext fun s => ?_⟩
   rw [Pi.smul_apply, smul_eq_mul, div_mul_comm, show _ / _ = _ / _ from congrFun q (s, r), div_mul_cancel₀ _ hr]
 
-theorem IsComplexStructure.polarization_bound_of_theta_heights (h : IsComplexStructure P j) (M₀ : M ≠ 0) (hNormOne10 : 8 ∣ M) (level : twiceFactorialPeriodBound g ∣ M) {n : ℕ}
+theorem IsComplexStructure.polarization_bound_of_theta_heights (h : IsComplexStructure P j) (M₀ : M ≠ 0) (hEight : 8 ∣ M) (level : twiceFactorialPeriodBound g ∣ M) {n : ℕ}
     (hn : thetaHeightPigeonholeBound g M H ≤ n) (k : ∀ W, IsPeriodNormalization P W → ∃ (L : AbelianVarietyGalois.ComplexSubfield) (_ : NumberField L) (z : AlgebraicThetaPoint g M L),
       z.Ω = W ∧ finrank ℚ L ≤ H ∧ mulHeight z.y ≤ H) : FinitelyManyPolarizations j n := fun F p => by
-  choose W N C D form det remaining_condition right_base_of_compatible_forms inv using fun i => (p i).exists_period_normal_form h
+  choose W N C D form det hPeriod hForm inv using fun i => (p i).exists_period_normal_form h
   choose L _ z e hd hy using fun i => k _ (form i)
-  obtain ⟨a, b, ne, c, q⟩ := exists_proportional_theta_vectors M₀ hNormOne10 hn (fun i => L i) z hd hy
+  obtain ⟨a, b, ne, c, q⟩ := exists_proportional_theta_vectors M₀ hEight hn (fun i => L i) z hd hy
   obtain ⟨T, U, t, u⟩ := exists_symplectic_period_change (z b) M₀ level (z a).siegelProof q
   rw [e, e] at t
   have m {α β γ : Type} [Fintype β] (X : Matrix α β ℤ) (Y : Matrix β γ ℤ) :
@@ -108,10 +149,10 @@ theorem IsComplexStructure.polarization_bound_of_theta_heights (h : IsComplexStr
   obtain ⟨X, cancel⟩ : ∃ X : Matrix κ κ ℤ, C a * X = U * C b :=
     ⟨D a * (U * C b), by rw [← Matrix.mul_assoc, inv, Matrix.one_mul]⟩
   refine ⟨a, b, ne, X, h.mem_endomorphismRing_of_intertwines (A := N a * T * (N b)⁻¹) ?_, ?_⟩
-  · conv_lhs => rw [← remaining_condition a, Matrix.mul_assoc, Matrix.mul_assoc, ← m, cancel, m, ← Matrix.mul_assoc _ (U.map _), ← t]
-    conv_rhs => rw [← remaining_condition b, Matrix.mul_assoc, nonsing_inv_mul_cancel_left _ _ (det b).isUnit]
+  · conv_lhs => rw [← hPeriod a, Matrix.mul_assoc, Matrix.mul_assoc, ← m, cancel, m, ← Matrix.mul_assoc _ (U.map _), ← t]
+    conv_rhs => rw [← hPeriod b, Matrix.mul_assoc, nonsing_inv_mul_cancel_left _ _ (det b).isUnit]
     simp only [Matrix.mul_assoc]
-  · rw [← right_base_of_compatible_forms a, ← right_base_of_compatible_forms b, Matrix.mul_assoc, Matrix.mul_assoc, cancel, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
+  · rw [← hForm a, ← hForm b, Matrix.mul_assoc, Matrix.mul_assoc, cancel, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
       ← Matrix.mul_assoc, ← transpose_mul, cancel, transpose_mul]
     conv_rhs => rw [← u]
     simp only [Matrix.mul_assoc, Matrix.mul_neg, Matrix.neg_mul]
@@ -133,9 +174,9 @@ theorem effective_bound_of_theta_height_data {M : ℕ → ℕ} {C : ℕ → ℕ 
       (M x.2 ^ x.2 * M x.2 ^ x.2 * (M x.2 ^ x.2 * M x.2 ^ x.2))), fun _ => by rw [w, thetaHeightPigeonholeBound]⟩
   refine ⟨fun n => ((List.range (8 * n * 4 + 1)).map fun g => R (n, g)).sum, by fun_prop,
     fun n K _ A σ U t u hK hA good x => ?_⟩
-  obtain ⟨M₀, hNormOne10, θ⟩ := h (8 * AbelianVarietyGalois.dim A * 4)
-  obtain ⟨Ω, f, k⟩ := p n _ M₀ hNormOne10 K A σ U t u hK hA good x
-  refine ⟨Ω, f, fun j q => q.power2.polarization_bound_of_theta_heights M₀ hNormOne10 (level _) ((r (n, _)).ge.trans
+  obtain ⟨M₀, hEight, θ⟩ := h (8 * AbelianVarietyGalois.dim A * 4)
+  obtain ⟨Ω, f, k⟩ := p n _ M₀ hEight K A σ U t u hK hA good x
+  refine ⟨Ω, f, fun j q => q.power2.polarization_bound_of_theta_heights M₀ hEight (level _) ((r (n, _)).ge.trans
     (le_sum_map_range (fun g => R (n, g)) (by gcongr))) fun V s => ?_⟩
   obtain ⟨L, _, z, rfl, deg, hz⟩ := k V s
   rw [← e] at deg hz
