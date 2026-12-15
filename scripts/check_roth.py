@@ -49,8 +49,25 @@ THEOREMS = [
     "normalize_coprime_point",
     "log_cutoff_transfer",
     "binary_form_of_positive_inputs",
+    "ValueBounds.weighted_prime_contradiction",
+    "ValueBounds.weighted_form_lower_bound",
+    "PointWeights.polynomialBound_valueRelation",
+    "PointWeights.polynomialBound_stageFactor",
+    "PointWeights.stage_zero_weight_bounds",
+    "PointWeights.stage_one_weight_bounds",
+    "PrimeContradiction.positive_input_bound",
+    "good_reduction_via_resultants",
+    "witt_isAdicComplete",
+    "exists_witt_root_of_simple_root",
+    "squarefree_dehomogenizeBinary",
+    "witt_linear_factorization",
+    "binary_form_decompositions",
+    "admissible_binary_parameters",
+    "primrec_natLog2",
+    "computable_roth_cutoffs",
     "effective_roth_of_binary_form_family",
     "effective_roth_of_positive_input_family",
+    "effective_roth_of_selection_and_witness",
 ]
 
 AUDIT = (
@@ -84,10 +101,28 @@ example : @w439130.v447140.w901609 = @RothBoundAt := rfl
 example : @w439130.v447140.w483595 = @QualitativeRoth := rfl
 example : @w439130.v447140.w006371 = @RothBoundFamily := rfl
 example : @w439130.v447140.w459539 = @PositiveInputBound := rfl
+example : @w439130.v447140.w283155 = @scaledCutoff := rfl
 example : @w439130.v447140.w836684 = @shearCutoff := rfl
 example : @w439130.v447140.w591814 = @paramN := rfl
 example : @w439130.v447140.w149115 = @paramT := rfl
 example : @w439130.v447140.w246411 = @rothCutoff := rfl
+example : @w439130.v447140.w886195 = @paramE := rfl
+example : @w403962.w926509.w909624 = @elimBound := rfl
+example : @w439130.v447140.w356611 = @paramK := rfl
+example : @w403962.w926509.w885794 = @paramH := rfl
+example : @w403962.w926509.w002529 = @witnessLevel := rfl
+example : @w403962.w926509.w716925 = @witnessCutoff := rfl
+example : @w439130.v447140.w053542 = @GoodWitnessParams := rfl
+example : @w439130.v447140.w053542 = @PointWeights.GoodParams := rfl
+example : @w403962.w926509.w055882 = @WitnessConstraints := rfl
+example : @w439130.v447140.wt = @ValueBounds.weightVec := rfl
+example : @w439130.v447140.w136728 = @ValueBounds.weightedMaxCoord := rfl
+example : @w439130.v447140.w417255 = @ValueBounds.weightedSlack := rfl
+example : @w439130.v447140.w192940 = @ValueBounds.valueRelation := rfl
+example : @w439130.v447140.w041377 = @ValueBounds.encodedPoint := rfl
+example : @w439130.v447140.w793855 = @PointWeights.stageFactor := rfl
+example : @w439130.v447140.w540466 = @PrimeContradiction.stageExponent := rfl
+example : @w439130.v447140.w209927 = @PrimeContradiction.stageWeight := rfl
 example : @w439130.v447140.w231272 = @ShearExtension := rfl
 example : @w439130.v447140.w829334 = @BinaryToRothReduction := rfl
 example : @w403962.w926509.w943374 = @publicRothCutoff := rfl
@@ -107,6 +142,21 @@ example (C : ℕ → ℕ → ℕ → ℕ) (hC : BinaryFormFamilyBound C)
 -- Specializing w546622 to SimpleAdmissible matches coprime_close_of_binaryFormFamily
 example : @w403962.w926509.w546622 w439130.v447140.w433496 =
     @w403962.w926509.w546622 w439130.v447140.w433496 := rfl
+
+-- New theorem type comparisons against original project 11 specifications
+example : @w439130.v447140.w307991 = @PrimeContradiction.nonvanishingAtPrime := rfl
+example : @w439130.v447140.w428036 = @PrimeContradiction.NonvanishingWitness := rfl
+example : w439130.v447140.w155979 = PrimeContradiction.PositiveInputFromPrimeSelection := rfl
+example : w439130.v447140.w155979 := PrimeContradiction.positive_input_bound
+example : w439130.v447140.w829290 := by
+  intro a b δ n k K J₀ Q e μ ha hab hδ hG hN hC Φ ⟨h1, h2, h3, h4, h5, h6, h7⟩
+  exact ValueBounds.weighted_form_lower_bound a b δ n k K J₀ Q e μ ha hab hδ hG
+    (fun Ψ ⟨g1, g2, g3, g4, g5, g6, g7⟩ => hN Ψ ⟨g1, g2, g3, g4, g5, g6, g7⟩)
+    hC Φ ⟨h1, h2, h3, h4, h5, h6, h7⟩
+example : w403962.w926509.w370235 := good_reduction_via_resultants
+example : w403962.w926509.w633102 := binary_form_decompositions
+example : w403962.w926509.w956053 := admissible_binary_parameters
+example : w403962.w926509.w548495 := computable_roth_cutoffs
 
 end
 """
@@ -170,6 +220,28 @@ PAIRS = [
     ("w403962.w926509.w819138", "EffectiveRothReading.normalize_coprime_point"),
     ("w403962.w926509.w278640", "EffectiveRothReading.log_cutoff_transfer"),
     ("w403962.w926509.w952621", "EffectiveRothReading.binary_form_of_positive_inputs"),
+    # New definitions (P.M10391, P.M74725, P.M75506, P.M05058)
+    ("w439130.v447140.w283155", "EffectiveRothReading.scaledCutoff"),
+    ("w439130.v447140.w886195", "EffectiveRothReading.paramE"),
+    ("w403962.w926509.w909624", "EffectiveRothReading.elimBound"),
+    ("w439130.v447140.w356611", "EffectiveRothReading.paramK"),
+    ("w403962.w926509.w885794", "EffectiveRothReading.paramH"),
+    ("w403962.w926509.w002529", "EffectiveRothReading.witnessLevel"),
+    ("w403962.w926509.w716925", "EffectiveRothReading.witnessCutoff"),
+    ("w439130.v447140.w053542", "EffectiveRothReading.GoodWitnessParams"),
+    ("w403962.w926509.w055882", "EffectiveRothReading.WitnessConstraints"),
+    ("w439130.v447140.wt", "EffectiveRothReading.ValueBounds.weightVec"),
+    ("w439130.v447140.w136728", "EffectiveRothReading.ValueBounds.weightedMaxCoord"),
+    ("w439130.v447140.w417255", "EffectiveRothReading.ValueBounds.weightedSlack"),
+    ("w439130.v447140.w192940", "EffectiveRothReading.ValueBounds.valueRelation"),
+    ("w439130.v447140.w041377", "EffectiveRothReading.ValueBounds.encodedPoint"),
+    ("w439130.v447140.w793855", "EffectiveRothReading.PointWeights.stageFactor"),
+    ("w439130.v447140.w540466", "EffectiveRothReading.PrimeContradiction.stageExponent"),
+    ("w439130.v447140.w209927", "EffectiveRothReading.PrimeContradiction.stageWeight"),
+    # P.M45235 & P.M42982 theorems
+    ("w403962.w926509.w553206", "EffectiveRothReading.primrec_natLog2"),
+    ("w403962.w926509.w741881", "EffectiveRothReading.computable_roth_cutoffs"),
+    ("w403962.w926509.w491325", "EffectiveRothReading.witt_linear_factorization"),
 ]
 
 CHECK_PAIRS = """
@@ -228,18 +300,63 @@ def strip_imports(text):
 
 def comparisons(directory):
     """Replay original project-11 Effective Roth declarations and compare with EffectiveRothReading."""
+    # Shared RationalAbc Witt/prime-selection aliases already verified by scripts/check_abc.py.
+    witt_aliases = """
+noncomputable section
+namespace v896959
+end v896959
+namespace w439130
+abbrev v023688 := RationalAbcReading.integerLogHeight
+namespace v447140
+abbrev v285448 := RationalAbcReading.PrimeSelection RationalAbcReading.WeightedPoint.terminalVanishing
+end v447140
+end w439130
+namespace w357961.w560388.w846893
+namespace w080701
+abbrev w702044 (p : ℕ) [Fact p.Prime] := RationalAbcReading.Certificates.PrimeFieldClosure p
+end w080701
+abbrev null (p : ℕ) (K : Type) [Field K] {ι κ φ : Type} :=
+  @RationalAbcReading.WeightedPoint.nullFiltration p K _ ι κ φ
+abbrev ev {p : ℕ} {ι : Type} (K : Type) [CommRing K] (dep : ι → ℕ)
+    {S : Type} [CommRing S] [Algebra K S] :=
+  @RationalAbcReading.WeightedCount.Support.evalWitt p ι K _ dep S _ _
+abbrev w317477 (p : ℕ) {ι : Type} (dep : ι → ℕ) (K : Type) [CommRing K] :=
+  RationalAbcReading.WeightedCount.Support.wittVariables p dep K
+abbrev w199037 (p : ℕ) {ι : Type} (dep : ι → ℕ) (K : Type) [Field K] :=
+  RationalAbcReading.Certificates.liftForm p dep K
+abbrev w664217 (p : ℕ) [Fact p.Prime] (K : Type) [CommRing K] {ι : Type} :=
+  @RationalAbcReading.WeightedPoint.integerWittPoint p _ K _ ι
+end w357961.w560388.w846893
+end
+"""
     m97282 = strip_imports(original(directory, "P.M97282")) + "\nend\nend\n"
     m21204 = strip_imports(original(directory, "P.M21204")) + "\nend\nend\n"
     m94612 = strip_imports(original(directory, "P.M94612")) + "\nend\n"
     m05058_bridge = "\n".join([
+        "noncomputable section",
         "namespace w439130.v447140",
-        original(directory, "P.M05058", (57, 57)),
+        "open w357961 w357961.w560388.w846893 MvPolynomial",
+        original(directory, "P.M05058", (23, 45), (51, 57)),
         "end w439130.v447140",
+        "end",
     ])
     m10391_params = "\n".join([
+        "noncomputable section",
         "namespace w439130.v447140",
-        original(directory, "P.M10391", (20, 20), (24, 28), (75, 82), (89, 94)),
+        "open w357961 w357961.w560388.w846893 MvPolynomial",
+        original(directory, "P.M10391", (8, 28), (36, 94)),
         "end w439130.v447140",
+        "end",
+    ])
+    m74725 = strip_imports(original(directory, "P.M74725")) + "\nend\n"
+    m75506_specs = "\n".join([
+        "noncomputable section",
+        "namespace w403962.w926509",
+        "open w439130 w439130.v447140",
+        "open w357961 w357961.w560388.w846893 MvPolynomial",
+        original(directory, "P.M75506", (38, 42), (92, 97), (122, 125), (134, 138)),
+        "end w403962.w926509",
+        "end",
     ])
     m40701 = strip_imports(original(directory, "P.M40701")) + "\nend\nend\n"
     m13979 = strip_imports(original(directory, "P.M13979")) + "\nend\nend\n"
@@ -252,6 +369,11 @@ def comparisons(directory):
         "w199718_m11173",
         strip_imports(original(directory, "P.M11173")),
     ) + "\nend\nend\n"
+    m19983 = strip_imports(original(directory, "P.M19983")) + "\nend\n"
+    m45235 = strip_imports(original(directory, "P.M45235")) + "\nend\nend\n"
+    m95651 = strip_imports(original(directory, "P.M95651")) + "\nend\nend\n"
+    m29167 = strip_imports(original(directory, "P.M29167")) + "\nend\nend\n"
+    m42982 = strip_imports(original(directory, "P.M42982")) + "\nend\nend\n"
     m45653_cutoff = "\n".join([
         original(directory, "P.M45653", (3, 8)),
         "end w403962.w926509",
@@ -259,17 +381,25 @@ def comparisons(directory):
     stmt = strip_imports(original(directory, "Statements.EffectiveRoth"))
     pair_literals = ",\n    ".join(f"(`{a}, `{b})" for a, b in PAIRS)
     return "\n".join([
+        witt_aliases,
         m97282,
         m21204,
         m94612,
         m05058_bridge,
         m10391_params,
+        m74725,
+        m75506_specs,
         m40701,
         m13979,
         m16800,
         m69746,
         m38082,
         m11173,
+        m19983,
+        m45235,
+        m95651,
+        m29167,
+        m42982,
         m45653_cutoff,
         stmt,
         DEFINITION_RFL_CHECKS,
@@ -293,7 +423,8 @@ def main():
                    cwd=ROOT, check=True)
     if args.directory:
         print("Replayed the selected project 11 excerpts and compared the listed Effective Roth "
-              "declarations. Both reductions still require binary-form and cutoff bounds.")
+              "declarations. The top-level reduction still requires two-stage prime selection, "
+              "the nonvanishing witness family, and the cutoff comparison.")
     else:
         print("Source comparisons skipped. Pass the directory containing archives 10 and 11.")
 

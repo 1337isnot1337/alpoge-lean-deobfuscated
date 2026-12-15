@@ -69,7 +69,8 @@ def PositiveInputBound (d : ℕ) (κ C : ℝ) (F : MvPolynomial (Fin 2) ℤ) : P
     evalForm F x y ≠ 0 → C * (1 + Real.log (formNorm F)) ≤ Real.log (min x y : ℝ) →
     ((d : ℝ) - κ) * Real.log (min x y : ℝ) < Real.log |(evalForm F x y : ℝ)|
 
--- Project 11 · P.M10391 · lines 20–28
+-- Project 11 · P.M10391 · lines 18, 20–28
+def scaledCutoff (J₀ Q k : ℕ) : ℕ := (J₀ + Q + 1) * (k + 1) ^ 2
 def shearCutoff (C d : ℕ) : ℕ := (C + 1) * (d + 2) ^ 2
 def paramN (d t : ℕ) : ℕ := 12 * (Nat.log 2 d + 1) * (t + 1) ^ 2 + 2
 def paramT (t : ℕ) : ℕ := 12 * t + 11
