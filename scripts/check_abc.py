@@ -581,6 +581,10 @@ example : @w629505 = @coordinateWeights ∧ @w727109 = @homogenizingCoordinate �
     @w848890 = @liftedFactorPowers ∧ @w362266 = @extendedRelationFamily ∧
     @w305621 = @extendedFactorPowers ∧ @w403962.v823908.w658734 = @stageIncrement :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+example : @w603586 = @weightedDegreeAtMost ∧ @w128963 = @weightedDegreeExact ∧
+    @w295700 = @dehomogenize ∧ @w404526 = @factorCoordinateWeight ∧ @w860427 = @homogenizingPower ∧
+    @w832543 = @specializedVariables ∧ @w108639 = @extendedDegreeBound :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 end
 """,
