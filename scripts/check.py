@@ -160,6 +160,18 @@ def check_reading_bindings(library):
         local = dict(source.aliases)
         return {word for word in names if local.get(word, library.inverse.get(word)) == code}
 
+    # P.M41081 uses the same suffix for a lemma on lifts and a
+    # permutation of the first coordinate of a uniform pair.
+    for project, provider_line, uses in [
+        ("project-11", 27, (94, 95)),
+        ("project-zeros", 41, (107,)),
+        ("project-zilber-pink", 41, (107,)),
+    ]:
+        pair = argument_names(project, "P.M26091", provider_line, b"w381272")
+        for line in uses:
+            check(pair and pair == argument_names(project, "P.M41081", line, b"w381272"),
+                  f"{project} P.M41081:{line} should use the uniform-pair lemma")
+
     for row in rows("argument-bindings.tsv"):
         caller, provider = row["caller"], row["provider"]
         code = row["argument"].encode()
