@@ -93,6 +93,8 @@ import RationalAbc.ExchangeUniformity
 import RationalAbc.RankShear
 import RationalAbc.SelectionPredicates
 import RationalAbc.ChosenTransfers
+import RationalAbc.Weights.SevenSlots
+import RationalAbc.ProjectiveExchange
 
 /-!
 # Rational abc and the logarithmic gap

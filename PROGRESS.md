@@ -18,7 +18,7 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**358 whole-file translations** · **218 checked translations** · 140 drafts remaining
+**358 whole-file translations** · **219 checked translations** · 139 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
@@ -133,7 +133,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M35664 | [Harmonic balance for the certificate family](RationalAbc/Weights/CertificateScale.lean) · [Checked](VERIFICATION.md#rational-abc-and-local-estimates) |
 | P.M36161 | [Entropy of Gaussian tails](RationalAbc/GaussianHeight.lean) · [Checked](VERIFICATION.md#gaussian-estimates-for-rational-abc) |
 | P.M36259 | [Commute a slot slice with translation](RationalAbc/Elimination/SlotSlice.lean) · [Checked](VERIFICATION.md#witt-support-and-grid-slices) |
-| P.M36453 | [Witt coordinate polynomials](Integration/WittCoordinates.lean) |
+| P.M36453 | [Witt coordinate polynomials](Integration/WittCoordinates.lean), [seven slots](RationalAbc/Weights/SevenSlots.lean) and [standalone comparisons](data/abc-coordinates.tsv) · [Checked](VERIFICATION.md#witt-coordinates) |
 | P.M36572 | [Translate on the complementary coordinates](RationalAbc/Elimination/ComplementTranslation.lean) · [Checked](VERIFICATION.md#translation-on-the-complement) |
 | P.M36846 | [Bounded-degree coefficients in homogeneous ideal membership](MordellPlaneCurves/Arith/WeightedHomogeneous.lean) · [Checked](VERIFICATION.md#mordell-arithmetic) |
 | P.M37136 | [Bounding the weight of a box remainder](RationalAbc/Elimination/WeightedRemainder.lean) · [Checked](VERIFICATION.md#polynomial-elimination) |

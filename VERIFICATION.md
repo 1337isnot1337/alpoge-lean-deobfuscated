@@ -676,13 +676,15 @@ modulus or nonzero instances where needed.
   supplies the two-row marginal and local composition separately. It
   [derives the single shear law](RationalAbc/ExchangeUniformity.lean#L140-L145)
   by postcomposition. These steps are outside the ten comparisons.
-- P.M78494 lines 18–132 and 158–256 require geometric interpolation,
-  including the projective-to-residue step at lines 115–123.
-  P.M89833 lines 71–79 quantify over the projective line. The
-  [affine restriction](RationalAbc/SingleExchange.lean#L142) quantifies
-  over residues. The [Hadamard argument](RationalAbc/SingleExchange.lean#L494)
-  supplies the four-point estimate. The interpolation test, fibre
-  identity and compatibility of cone operations remain inputs.
+- P.M78494 lines 18–132 and 158–256 use geometric interpolation.
+  The [projective construction](RationalAbc/ProjectiveExchange.md)
+  proves the test and the restriction to finite nodes at lines 115–125,
+  assuming the projective laws, the pair identity from P.M89833 lines
+  71–79 and compatibility with the cone operations. The separate
+  `single_exchange_comparisons` check in [the abc verifier](scripts/check_abc.py)
+  tests the restriction with both sets of quantifiers. The
+  [Hadamard argument](RationalAbc/SingleExchange.lean#L494) supplies
+  the four-point estimate.
 - P.M87647 lines 17–90 and P.M22662 use that original geometry. The
   [sum over pairs](RationalAbc/ExchangeSum.lean#L160) in the teaching
   edition uses an abstract interpolation and an elementary exchange bound.
@@ -806,6 +808,14 @@ The [ten source mappings](data/abc-predicates.tsv) describe vanishing and prime 
 | P.M35199 | [Terminal vanishing](RationalAbc/SelectionPredicates.lean#L23) asks for zero evaluation on the final null space. The module also defines a recursive grid bound, size and relation conditions on the input, and a lattice interpretation in which a join imposes both tests. |
 | P.M44363 | [Preliminary selection](RationalAbc/UniformTransfer.lean#L36) chooses q before the numerators and relations, then p before the compatible representatives. The comparison also checks the one-variable squared threshold and transports the five admissibility fields both ways. |
 
+## Witt coordinates
+
+The [coordinate ledger](data/abc-coordinates.tsv) pairs all 29 named declarations of P.M36453 with their standalone translations across the weights, auxiliary, local estimate, weighted point and elimination files. The replay also compares the two anonymous instances for decidable equality and finite enumeration by reflexivity. Seven assignments put the teaching definitions back in the original parameter order for the value checks. No property of the prime, field or depths is added.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M36453 | [Coordinate weights](RationalAbc/Weights/Coordinates.lean#L53), [Witt addition](RationalAbc/Auxiliary/Calculus.lean#L35) and [seven slots](RationalAbc/Weights/SevenSlots.lean#L15) — A depth d retains indices j < d with weight p^(j+1) / p^d. Extracting a coefficient in the second summand defines the derivative. Depths n,n,n,n,n,n,1 give 6n + 1 coordinates, including one when n = 0. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -861,6 +871,7 @@ python3 scripts/verification.py abc-calculus ARCHIVE_DIR
 python3 scripts/verification.py abc-restriction ARCHIVE_DIR
 python3 scripts/verification.py abc-shear ARCHIVE_DIR
 python3 scripts/verification.py abc-predicates ARCHIVE_DIR
+python3 scripts/verification.py abc-coordinates ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

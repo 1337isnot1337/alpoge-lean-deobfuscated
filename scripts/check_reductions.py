@@ -296,7 +296,51 @@ def metric_comparisons(directory):
     return replay
 
 
+def coordinate_comparisons(directory):
+    """Replay every named P.M36453 declaration and compare both anonymous instances."""
+    module = "P.M36453"
+    source = original(directory, module)
+    pairs = checked_pairs(lambda _: source, "abc-coordinates.tsv", (module,))
+    namespace = "w357961.w560388.w846893"
+    if not source.startswith("module\npublic import Mathlib\npublic import Q.M97701\n\n@[expose] public section\n\n"):
+        raise ValueError("Unexpected P.M36453 prelude")
+    # Seven definitions move Fact p.Prime or the slot type ι
+    # in the binder list. Reapply the reading definitions in the archived
+    # context and compare both type and value with the original constants.
+    arguments = {
+        65: ("Auxiliary.mapFamily", "f z"),
+        73: ("Auxiliary.expandAtSum", "p dep K"),
+        77: ("Auxiliary.wittDerivative", "p K I"),
+        81: ("LocalEstimate.translateWitt", "dep K y"),
+        85: ("LocalEstimate.translatedWeightAbove", "dep K y ω θ"),
+        89: ("WeightedPoint.integerWittPoint", "p K y"),
+        91: ("Elimination.frobeniusFamily", "i z"),
+    }
+    lines = source.splitlines()
+    for line, (reading, args) in arguments.items():
+        header = lines[line - 1].partition(" :=")[0]
+        name = header.split()[1]
+        row = f"(`{namespace}.{name}, `RationalAbcReading.{reading})"
+        pairs[pairs.index(row)] = f"(`{namespace}.{name}, `{namespace}.replay{line})"
+        adapter = header.replace(f" {name} ", f" replay{line} ", 1)
+        if lines[line - 2].startswith("variable "):
+            adapter = lines[line - 2] + "\n" + adapter
+        end = line if lines[line - 1].endswith(" :=") else line - 1
+        lines[end] += "\n" + adapter + f" := RationalAbcReading.{reading} {args}"
+
+    instances = """
+open w357961.w560388.w846893 RationalAbcReading.WeightedCount.Support in
+example {ι : Type} [DecidableEq ι] (dep : ι → ℕ) :
+    (inferInstance : DecidableEq (v973332 dep)) = (inferInstance : DecidableEq (WittCoordIdx dep)) := rfl
+open w357961.w560388.w846893 RationalAbcReading.WeightedCount.Support in
+example {ι : Type} [Finite ι] (dep : ι → ℕ) :
+    (inferInstance : Fintype (v973332 dep)) = (inferInstance : Fintype (WittCoordIdx dep)) := rfl
+"""
+    return "\n".join(lines[6:] + ["end", instances, CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs))])
+
+
 SUITES = {
+    "abc-coordinates": coordinate_comparisons,
     "prime-selection": prime_replay,
     "abc-endpoints": endpoint_comparisons,
     "gaussian-height": gaussian_comparisons,

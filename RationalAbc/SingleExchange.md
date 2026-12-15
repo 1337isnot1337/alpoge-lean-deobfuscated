@@ -9,6 +9,9 @@ with the [coordinate experiment](ExchangeUniformity.lean#L130-L134)
 also supply `LocalComposition` and `PairMarginalUniform`. Either route
 leaves `ConeOperations`, `InterpolationTest` and `FibreInterpolationIdentity`
 as explicit inputs beyond the level system and interpolation data.
+The [projective construction](ProjectiveExchange.md) proves the test
+and derives the affine pair identity from its projective counterpart
+for the interpolation it constructs.
 
 ## The estimate
 

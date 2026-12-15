@@ -363,6 +363,18 @@ run_cmd do
       ``Preliminary.Exchange.single_exchange_of_sampling_laws,
       ``Preliminary.Exchange.single_exchange_of_coordinates,
       ``Preliminary.Exchange.uniform_shear_of_localComposition,
+      ``Preliminary.Exchange.affineNode_injective, ``Preliminary.Exchange.extendAffine_node,
+      ``Preliminary.Exchange.sum_affineNodes,
+      ``Preliminary.Exchange.ProjectiveInterpolation.interpolate_congr,
+      ``Preliminary.Exchange.ProjectiveInterpolation.inner_le,
+      ``Preliminary.Exchange.ProjectiveInterpolation.norm_le,
+      ``Preliminary.Exchange.ProjectiveInterpolation.disjoint_test,
+      ``Preliminary.Exchange.ProjectiveInterpolation.indexedAffine_eq,
+      ``Preliminary.Exchange.ProjectiveInterpolation.affine_of_projective,
+      ``Preliminary.Exchange.ProjectiveInterpolation.restrictToResidues,
+      ``Preliminary.Exchange.ProjectiveInterpolation.interpolation_test,
+      ``Preliminary.Exchange.ProjectiveInterpolation.fibre_identity,
+      ``Preliminary.Exchange.ProjectiveInterpolation.single_exchange,
       ``Preliminary.Selection.shearMap_surjective, ``Preliminary.Selection.depthOf_lt,
       ``Preliminary.Selection.shearMap_apply_shift,
       ``Preliminary.chosen_relation_transfer, ``Preliminary.chosen_factor_transfer,
@@ -2593,10 +2605,8 @@ def single_exchange_comparisons(directory):
         ("OnePoint (ZMod p)", "OnePoint (ZMod (Q : ℕ))"), ("W.M.F", "A.Fibre Q"),
         ("(s : ZMod p) =>", "(s : ZMod (Q : ℕ)) =>"),
     ])
-    # Rewritten by substitution, not replayed: sets of residues and residue
-    # points (the point at infinity is excluded), with I.interpolate in place of
-    # the interpolation over the projective line. The source derives this
-    # instance from w576916 at P.M78494 lines 115–123; that step is not checked.
+    # The first comparison specializes to residues. Below we also retain the full
+    # projective quantifiers and apply the restriction proof from P.M78494:115–125.
     identity = project(original(directory, "P.M89833", (71, 79)), [
         ("def w090445.w576916 {n η Λ} (𝒥 : w090445 W n η Λ) : Prop :=",
          "def w576916 (I : Interpolation G) (𝒥 : LevelSystem G n η Λ) : Prop :="),
@@ -2609,6 +2619,29 @@ def single_exchange_comparisons(directory):
         ("dist h (((N.card : ℝ≥0) * (lo η l).toNNReal) • 𝒥.w389865 l j E₁ E₂ s)",
          "A.distance Q h (G.scale ((N.card : ℝ≥0) * (lo η l).toNNReal) (w389865 𝒥 l j E₁ E₂ s))"),
         ("v489123", "logRatio"), ("v579514", "levelHi"), ("lo η", "levelLo η"),
+    ])
+    projective_identity = project(original(directory, "P.M89833", (71, 79)), [
+        ("def w090445.w576916 {n η Λ} (𝒥 : w090445 W n η Λ) : Prop :=",
+         "def projectivePair (𝒥 : LevelSystem G n η Λ) : Prop :="),
+        ("w131897 → ZMod (p ^ n)", "A.Ω → ZMod ((Q : ℕ) ^ n)"),
+        ("ZMod p", "ZMod (Q : ℕ)"), ("w369767", "A.uniform"),
+        ("w926984 p", "J.interpolate"), ("v343061 p", "projectiveEmbedding Q"),
+        ("(lo η l).toNNReal • 𝒥.w389865 l j E₁ E₂ (Function.invFun (projectiveEmbedding Q) v)",
+         "G.scale (lo η l).toNNReal (w389865 𝒥 l j E₁ E₂ (Function.invFun (projectiveEmbedding Q) v))"),
+        ("w225675 h", "G.norm h"),
+        ("dist h (((N.card : ℝ≥0) * (lo η l).toNNReal) • 𝒥.w389865 l j E₁ E₂ s)",
+         "A.distance Q h (G.scale ((N.card : ℝ≥0) * (lo η l).toNNReal) (w389865 𝒥 l j E₁ E₂ s))"),
+        ("v489123", "logRatio"), ("v579514", "levelHi"), ("lo η", "levelLo η"),
+    ])
+    # The variational laws replace the concrete geometric setting including its
+    # mass normalization. The mean-zero condition is unused by disjoint_test.
+    projective_test = example("P.M49599", 20, 26, "theorem w229568", "J.disjoint_test hd h3 a r q ξ hξ s", [
+        ("theorem w229568 (hM : M.v296260 = 1)", "example"),
+        ("OnePoint K", "OnePoint (AlgebraicClosure (ZMod (Q : ℕ)))"),
+        ("w559729 M", "A.Fibre Q"), ("(h0 :", "(_h0 :"),
+        ("(a v).v463997", "G.mean (a v)"), ("(r v).v463997", "G.mean (r v)"),
+        ("(q v).v463997", "G.mean (q v)"), ("w926984 p", "J.interpolate"),
+        ("w903466.w225675", "coneNorm"), ("w903466.w530770", "coneInner"),
     ])
     test = example("P.M78494", 64, 70, "theorem w624827", "test hd h3 a r q h0 ξ hξ s", [
         ("theorem w624827", "example (test : InterpolationTest I)"), ("ZMod p", "ZMod (Q : ℕ)"),
@@ -2642,6 +2675,25 @@ open Function RationalAbcReading.Lifts RationalAbcReading.Preliminary RationalAb
 open RationalAbcReading.Preliminary.Selection (LocalComposition)
 
 section
+variable {K : Type} [Field K] (p : ℕ) [Fact p.Prime]
+""",
+        original(directory, "P.M67832", (45, 48)),
+        "example : v343061 (K := AlgebraicClosure (ZMod p)) p = projectiveEmbedding p := rfl",
+        "end",
+        "section",
+        original(directory, "P.M46990", (30, 31)),
+        original(directory, "P.M78494", (17, 33)),
+        """
+example : w910115 (p := p) = affineNode := rfl
+example : v259673 (p := p) = affineNodes := rfl
+example {X : Type*} : w823154 (p := p) (X := X) = extendAffine := rfl
+example : Injective (w910115 (p := p)) := affineNode_injective
+example {X : Type*} (T : Finset (ZMod p)) (z : ZMod p → X) (f : _ → X → ℝ) :
+    ∑ v ∈ v259673 T, f v (w823154 z v) = ∑ t ∈ T, f (w910115 t) (z t) :=
+  sum_affineNodes T z f
+end
+
+section
 variable {σ : Type} [Fintype σ] [DecidableEq σ] {Ω : Type} {p n : ℕ}
 """,
         double,
@@ -2659,6 +2711,24 @@ variable {A : ArithmeticData} {Q : Nat.Primes} {n : ℕ} {η : ℝ} {Λ : Finset
         "    w576916 I U ↔ FibreInterpolationIdentity I U := Iff.rfl",
         "variable (I : Interpolation G) in",
         test,
+        """
+section
+open RationalAbcReading.Lifts.MetricCone
+variable [Fact (Q : ℕ).Prime] [MetricSpace (A.Fibre Q)] [MetricCone (A.Fibre Q)]
+  [HadamardSpace (A.Fibre Q)] {Y : Type} [MetricSpace Y] [MetricCone Y]
+  (J : ProjectiveInterpolation (AlgebraicClosure (ZMod (Q : ℕ))) (A.Fibre Q) Y)
+""",
+        projective_identity,
+        """
+example (U : LevelSystem G n η Λ) : projectivePair J U ↔ J.ProjectivePairIdentity U := Iff.rfl
+example (U : LevelSystem G n η Λ) (cone : ConeOperations G)
+    (box : ∀ x y, G.add x y = x ⊞₂ y) (post : LocalComposition A) (h : projectivePair J U) :
+    w576916 (J.restrictToResidues cone box post) U :=
+  J.fibre_identity cone box post U h
+include J in
+""",
+        projective_test,
+        "end",
         "end",
         quadruple,
         """
