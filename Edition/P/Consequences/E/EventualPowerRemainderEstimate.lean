@@ -1,6 +1,19 @@
 /- Reading edition
-Transfers an eventual bound with the same threshold by applying the quotient and remainder
-identity for 3ᵏ divided by 2ᵏ.
+P.M68909 · What does the gap (3/4)ᵏ say about the division of 3ᵏ by 2ᵏ?
+
+Write 3ᵏ = 2ᵏ q + r with 0 ≤ r < 2ᵏ. The conclusion is r + q < 2ᵏ for all k ≥ k₀, where k₀ is
+chosen so that |(3/2)ᵏ − m| > (3/4)ᵏ for every k ≥ k₀ and every integer m.
+P.M23335 supplies this hypothesis from the abc bound.
+
+Here q is the integer part of (3/2)ᵏ, and the proof looks at the next integer q + 1. Its
+distance to (3/2)ᵏ is exactly (2ᵏ − r) / 2ᵏ. Suppose r + q ≥ 2ᵏ. Then 2ᵏ − r ≤ q ≤ (3/2)ᵏ, and
+the distance is at most
+  (3/2)ᵏ / 2ᵏ = (3/4)ᵏ
+(source lines 11–25). This contradicts the hypothesis at m = q + 1 (lines 26–29). So 3/4 is
+the quotient of 3/2 by 2. The proof uses the hypothesis only for this one integer.
+
+For k = 4 we have 81 = 16 · 5 + 1 and r + q = 6 < 16. For k = 1 we have 3 = 2 · 1 + 1 and
+r + q = 2, so the strict inequality fails there.
 -/
 
 module

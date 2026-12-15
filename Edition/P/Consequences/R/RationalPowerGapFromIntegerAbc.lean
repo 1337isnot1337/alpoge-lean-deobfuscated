@@ -1,6 +1,32 @@
 /- Reading edition
-Combines integer abc with radical estimates after removing a common divisor to bound the
-distance between a reduced rational power and an integer.
+P.M84047 · How close can a power of a/b come to an integer?
+
+Let a > b ≥ 2 be coprime integers, let k ≥ 1 and let q be any integer. Assume the integer abc
+inequality for some ε > 0 with a constant K ≥ 1, and the usual properties of rad, the product
+of the distinct prime divisors. Write T = |(a/b)ᵏ − q|. The result is
+  a^(−kε) / (K (2ab)^(1 + ε)) ≤ T^(1 + ε).
+
+Put r = aᵏ − q bᵏ, so T = |r| / bᵏ. If r were 0, then bᵏ would divide aᵏ. This is impossible
+for coprime a and b with b ≥ 2 (source lines 11–19). So abc may be applied to
+  q bᵏ + r − aᵏ = 0
+once q ≠ 0 is known.
+
+The case T ≥ 1 needs no abc (lines 86–90). The left side is at most 1, because K ≥ 1, 2ab ≥ 1
+and a ≥ 1. This is where K ≥ 1 is used. If T < 1, then |r| < bᵏ < aᵏ, and q bᵏ = aᵏ − r gives
+q > 0 and q bᵏ ≤ 2aᵏ (lines 91–97). Both use b < a.
+
+The radical (lines 21–52 and 103–115). Let g be the gcd of q bᵏ and r, and let ρ be the radical
+of the product of the three quotients by g. The bound rad(r/g) ≤ |r/g| lets us combine
+this factor with g to get |r|. Powers do not change a radical, so
+  g ρ ≤ rad(q bᵏ) · |r| · rad(aᵏ) ≤ q b |r| a.
+For (3/2)³ and q = 3 we have r = 27 − 24 = 3, g = 3 and the quotients 8, 1, −9. So ρ = 6, and
+g ρ = 18 is below q b |r| a = 54.
+
+Combining the bounds (lines 54–64 and 116–144). Since |r| = T bᵏ, the last product equals
+(q bᵏ) T ab, which is at most 2ab aᵏ T. As g ≤ g^(1 + ε), abc gives
+  aᵏ ≤ K (2ab · aᵏ T)^(1 + ε).
+Dividing by aᵏ leaves 1 ≤ K (2ab)^(1 + ε) a^(kε) T^(1 + ε), which is the claim. On the left of
+the original bound, only a^(−kε) depends on k. P.M23335 takes a/b = 3/2 and ε = 1/4.
 -/
 
 module
@@ -70,7 +96,7 @@ private theorem mul_rpow_le_of_mul_le {g R P : ℕ} {K ε : ℝ} (hε : 0 ≤ ε
 
 theorem rational_power_gap_of_integer_abc : RationalPowerGapOfIntegerAbc := by
   intro hR ε K hε hK hE a b k q hb hba hab hk
-  obtain ⟨hmul, hRProperty, hle, -⟩ := id hR
+  obtain ⟨hmul, hRadicalPow, hle, -⟩ := id hR
   have ha : (0 : ℝ) < a := by exact_mod_cast (show 0 < a by omega)
   have hbCastPos : (0 : ℝ) < b := by exact_mod_cast (show 0 < b by omega)
   have hPowPos : (0 : ℝ) < (b : ℝ) ^ k := by positivity
@@ -104,22 +130,22 @@ theorem rational_power_gap_of_integer_abc : RationalPowerGapOfIntegerAbc := by
     have hbz : (b : ℤ) ^ k ≠ 0 := pow_ne_zero _ (by exact_mod_cast hbCastPos.ne')
     have hAPowNeZero : (a : ℤ) ^ k ≠ 0 := pow_ne_zero _ (by exact_mod_cast ha.ne')
     have hsum : q * (b : ℤ) ^ k + r + -(a : ℤ) ^ k = 0 := by rw [hr]; ring
-    have hEApplied := hE _ _ _ hsum (mul_ne_zero hQNeZero hbz) hr0 (neg_ne_zero.mpr hAPowNeZero)
-    have hAbcApplied := gcd_mul_reduced_radical_le hR hsum (mul_ne_zero hQNeZero hbz) hr0
+    have hAbcApplied := hE _ _ _ hsum (mul_ne_zero hQNeZero hbz) hr0 (neg_ne_zero.mpr hAPowNeZero)
+    have hGcdMulRadicalLe := gcd_mul_reduced_radical_le hR hsum (mul_ne_zero hQNeZero hbz) hr0
       (neg_ne_zero.mpr hAPowNeZero)
     have hx : integerRadical (q * (b : ℤ) ^ k) ≤ q.natAbs * b := by
       unfold integerRadical
       rw [Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_natCast]
       calc abcRadical (q.natAbs * b ^ k) ≤ abcRadical q.natAbs * abcRadical (b ^ k) := hmul _ _
-        _ = abcRadical q.natAbs * abcRadical b := by rw [hRProperty _ _ hk]
+        _ = abcRadical q.natAbs * abcRadical b := by rw [hRadicalPow _ _ hk]
         _ ≤ q.natAbs * b := Nat.mul_le_mul (hle _ (Int.natAbs_pos.mpr hQNeZero)) (hle _ (by omega))
     have hz : integerRadical (-(a : ℤ) ^ k) ≤ a := by
       unfold integerRadical
-      rw [Int.natAbs_neg, Int.natAbs_pow, Int.natAbs_natCast, hRProperty _ _ hk]
+      rw [Int.natAbs_neg, Int.natAbs_pow, Int.natAbs_natCast, hRadicalPow _ _ hk]
       exact hle _ (by omega)
-    have hRadicalLe := hAbcApplied.trans (Nat.mul_le_mul (Nat.mul_le_mul_right r.natAbs hx) hz)
+    have hRadicalLe := hGcdMulRadicalLe.trans (Nat.mul_le_mul (Nat.mul_le_mul_right r.natAbs hx) hz)
     have h1 : (a : ℝ) ^ k ≤ K * ((q.natAbs * b * r.natAbs * a : ℕ) : ℝ) ^ (1 + ε) := by
-      refine le_trans (le_trans ?_ hEApplied) (mul_rpow_le_of_mul_le hε.le (by linarith)
+      refine le_trans (le_trans ?_ hAbcApplied) (mul_rpow_le_of_mul_le hε.le (by linarith)
         (Int.gcd_pos_of_ne_zero_left _ (mul_ne_zero hQNeZero hbz)) hRadicalLe)
       push_cast
       exact le_max_of_le_right (le_max_of_le_right (le_abs.mpr (Or.inr (neg_neg _).ge)))
