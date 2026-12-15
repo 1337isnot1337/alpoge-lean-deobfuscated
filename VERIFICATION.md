@@ -2086,6 +2086,43 @@ are excerpts from earlier modules.
 | P.M19157 lines 54–107 | [The determinant is the square of the common denominator](RationalAbc/LocalEstimate/RationalFrame.lean#L75-L132). At a node the second component in target coordinates vanishes to order at least 2n before division. This pays for division by the denominator and then by the local factor. At infinity the two degree bounds give opposite shifts. |
 | P.M19157 lines 109–132 | [The primitive representative](RationalAbc/LocalEstimate/RationalFrame.lean#L136-L156) uses the stronger `primitive_pair` lemma even though this signature excludes the zero pair. Bézout supplies a polynomial second column and the upper triangular factorization yields a specialization at every finite query. This does not prove the action of the frame on vector-valued sections. |
 
+## Rational sections and local pole bounds
+
+The [27 pairs](data/abc-rational-sections.tsv) cover P.M41642 with
+23 theorem types, three definitions and one proposition-valued
+record. The comparison takes the node, off-node and infinity tests
+in both directions. It aligns the predicate name before comparing
+types and bodies, and proves equality of the two spans directly
+from the equivalence of section predicates.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M41642 | The local conditions at a node, away from the nodes, and at infinity describe the same section predicate in both versions. Transporting these three conditions in both directions gives equality of the spans. |
+| P.M41642 lines 12–42 | [Test regular vectors](RationalAbc/LocalEstimate/RationalSections.lean#L87-L119) on generators over the base field. Extending a linear functional to the rational function field leaves a regular scalar coefficient. |
+| P.M41642 lines 44–80 | [Read a value at the query](RationalAbc/LocalEstimate/RationalSections.lean#L123-L159) by reducing modulo the local parameter. This commutes with linear endomorphisms and with multiplying by polynomials evaluated at the query. |
+| P.M41642 lines 82–117 | [Clear the poles](RationalAbc/LocalEstimate/RationalSections.lean#L164-L201) at a node by its upper level bound. A functional killing level $a$ needs only exponent $a-1$, since the integer levels above it contribute zero. |
+| P.M41642 lines 119–138 | [The section test and its span](RationalAbc/LocalEstimate/RationalSections.lean#L206-L225) use different scalars. A rational multiple of a section can have a pole. Membership in the span alone does not supply a value at the query. |
+
+## Transfer through the rational frame
+
+The [18 declaration pairs](data/abc-rational-action.tsv) cover
+P.M87624 with ten theorem types, six definitions or abbreviations,
+the frame predicate and the rational action record. The replay
+constructs the two action records in both directions and checks the
+round trips, including the underlying shear actions. It checks the
+stability and frame predicates in both directions and uses the
+section equivalence of P.M41642. The type and body comparisons
+align these records, their relevant projections, the section span,
+the weight projection and the shifted span. The latter two bodies
+are compared separately within this suite.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M87624 | The rational action transports the section conditions. The check maps each record in both directions, proves the two round trips and uses the section predicate equivalence from P.M41642. |
+| P.M87624 lines 12–37 | [Regularity and the three frame conditions](RationalAbc/LocalEstimate/FrameRegularity.lean#L131-L144) describe the input matrix. The [action record](RationalAbc/LocalEstimate/RationalAction.lean#L25-L55) assumes a rational representation and its behavior on regular vectors and specialization. |
+| P.M87624 lines 39–95 | [On pure weight $i$](RationalAbc/LocalEstimate/RationalAction.lean#L59-L120), the diagonal contributes exponent $-2i-1$. It produces the level change $n_v(2i+1)$ at node $v$ and $G(2i+1)$ at infinity. |
+| P.M87624 lines 97–137 | [The shifted span](RationalAbc/LocalEstimate/RationalAction.lean#L122-L166) absorbs the upper triangular correction. Raising a weight by $l$ lowers its required level by $2Gl$. The frame then transports each generator to the same target level, so the conclusion extends to their span. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2267,6 +2304,8 @@ python3 scripts/verification.py abc-filtration-symmetry ARCHIVE_DIR
 python3 scripts/verification.py abc-spectral-evaluation ARCHIVE_DIR
 python3 scripts/verification.py abc-gaussian-projectors ARCHIVE_DIR
 python3 scripts/verification.py abc-rational-frame ARCHIVE_DIR
+python3 scripts/verification.py abc-rational-sections ARCHIVE_DIR
+python3 scripts/verification.py abc-rational-action ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

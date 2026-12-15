@@ -41,6 +41,7 @@ import RationalAbc.LocalEstimate.TraceApproximation
 import RationalAbc.LocalEstimate.TraceCells
 import RationalAbc.LocalEstimate.TraceLimits
 import RationalAbc.LocalEstimate.TraceProducts
+import RationalAbc.LocalEstimate.RationalAction
 import RationalAbc.LocalEstimate.RationalFrame
 import RationalAbc.LocalEstimate.FiltrationSymmetry
 import RationalAbc.LocalEstimate.SingleTwist

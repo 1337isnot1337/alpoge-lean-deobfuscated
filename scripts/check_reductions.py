@@ -639,6 +639,125 @@ end
     ])
 
 
+def section_source(directory):
+    return "\n".join([
+        "noncomputable section",
+        "namespace w357961.w080701",
+        "variable {K : Type} [Field K] {W : Type} [AddCommGroup W] [Module K W]",
+        "open TensorProduct",
+        original(directory, "P.M28492", (24, 28)),
+        "end w357961.w080701",
+        original(directory, "P.M27062", (7, 99), (136, 136)),
+        original(directory, "P.M41642", (7, 140)),
+        """
+section
+open w357961.w080701.w755553
+open RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.GapFrame
+variable {K W : Type} [Field K] [AddCommGroup W] [Module K W]
+  {k : ℕ} (b : Fin k → K) (z : Fin k → ℤ → Submodule K W) (c : ℤ)
+theorem compareSection (w : RatFunc K ⊗[K] W) : w380327 b z c w ↔ SectionAt b z c w := by
+  constructor
+  · intro h
+    exact ⟨h.node, h.off, h.infty⟩
+  · intro h
+    exact ⟨h.node, h.off, h.infty⟩
+example : gen b z c = sectionSpan b z c := by
+  unfold gen sectionSpan
+  congr 1
+  exact Set.ext fun w => compareSection b z c w
+end
+""",
+    ])
+
+
+def compare_section_records(pairs, extra=()):
+    # Align the imported carriers only after proving the record conversions.
+    # Compare definition bodies directly so the span over the transported
+    # proposition is also checked. The preceding example proves its equality.
+    names = [("w755553.w380327", "SectionAt"), *extra]
+    cases = "\n".join(
+        f"    | `w357961.w080701.{a} => `RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.GapFrame.{b}"
+        for a, b in names
+    )
+    align = """  let rename : Name → Name
+NAMES
+    | n => n
+  let align (e : Expr) : MetaM Expr := Core.transform e (post := fun
+    | .const n us => return .done (.const (rename n) us)
+    | .proj n i x => return .done (.proj (rename n) i x)
+    | t => return .done t)
+  let names : Array""".replace("NAMES", cases)
+    check = CHECK_PAIRS.replace("  let names : Array", align).replace(
+        "same source.type ty", "same (← align source.type) ty"
+    ).replace("      unless ← same (mkConst a params) (mkConst b params) do", """
+      let some av := source.value? | throwError "No source body for {a}"
+      let some bv := reading.value? | throwError "No reading body for {b}"
+      unless ← same (← align av) (bv.instantiateLevelParams reading.levelParams params) do""")
+    if check.count("← align ") != 2 or "let rename :" not in check:
+        raise ValueError("Missing section record alignment")
+    return check.replace("PAIRS", ",\n    ".join(pairs))
+
+
+def rational_section_comparisons(directory):
+    """Replay the local lattices, section predicate and span over the function field."""
+    pairs = checked_pairs(lambda module: original(directory, module), "abc-rational-sections.tsv", ("P.M41642",))
+    return section_source(directory) + "\n" + compare_section_records(pairs)
+
+
+def rational_action_comparisons(directory):
+    """Replay all rational frame action declarations with explicit record conversions."""
+    pairs = checked_pairs(lambda module: original(directory, module), "abc-rational-action.tsv", ("P.M87624",))
+    bridge = """
+section
+open w357961.w080701 w357961.w080701.w755553
+open RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.GapFrame
+variable {K W : Type} [Field K] [AddCommGroup W] [Module K W] {m : ℕ}
+example {k : ℕ} (b : Fin k → K) (κ : Fin k → SpecialLinearGroup (Fin 2) K)
+    (n : Fin k → ℕ) (G : ℕ) (g : SpecialLinearGroup (Fin 2) (RatFunc K)) :
+    w891620 b κ n G g ↔ PrescribedFrame b κ n G g :=
+  ⟨fun h => ⟨h.node, h.off, h.infty⟩, fun h => ⟨h.node, h.off, h.infty⟩⟩
+def readShears (A : w769929 K W m) : ShearAction K W m :=
+  ⟨A.π, A.U, A.V, A.ρ, A.w800359, A.w565457, A.w177433⟩
+def writeShears (A : ShearAction K W m) : w769929 K W m :=
+  ⟨A.π, A.U, A.V, A.ρ, A.lower_sum, A.upper_sum, A.torus_sum⟩
+example (A : w769929 K W m) : writeShears (readShears A) = A := rfl
+example (A : ShearAction K W m) : readShears (writeShears A) = A := rfl
+example (A : w769929 K W m) (S : Submodule K W) : A.v240138 S ↔ (readShears A).Stable S := Iff.rfl
+def readAction (R : v208099 K W m) : RationalAction K W m :=
+  ⟨readShears R.tow769929, R.idem, R.w775305, R.out, R.w405853, R.ϱ,
+    R.w415742, R.w695117, R.w684371, R.w448738, R.w401306⟩
+def writeAction (R : RationalAction K W m) : v208099 K W m :=
+  ⟨writeShears R.toShearAction, R.idem, R.orthogonal, R.out, R.raise_weight, R.ϱ,
+    R.constant_action, R.upper_action, R.torus_action, R.preserve, R.specialize_value⟩
+example (R : v208099 K W m) : writeAction (readAction R) = R := rfl
+example (R : RationalAction K W m) : readAction (writeAction R) = R := rfl
+end
+"""
+    # Align the two data records, their projections and the frame predicate.
+    # weightProject and shiftedSpan also have their own body comparisons.
+    # section_source proves the equality used for gen.
+    align = [
+        ("w755553.w891620", "PrescribedFrame"),
+        ("w755553.gen", "sectionSpan"),
+        ("w769929", "ShearAction"),
+        ("w769929.v240138", "ShearAction.Stable"),
+        ("w755553.v208099", "RationalAction"),
+        ("w755553.v208099.tow769929", "RationalAction.toShearAction"),
+        ("w755553.v208099.ϱ", "RationalAction.ϱ"),
+        ("w755553.v208099.w455392", "RationalAction.weightProject"),
+        ("w755553.v208099.w525295", "RationalAction.shiftedSpan"),
+        *((f"w769929.{field}", f"ShearAction.{field}") for field in ("π", "U", "V", "ρ")),
+    ]
+    return "\n".join([
+        section_source(directory),
+        original(directory, "P.M01480", (10, 16), (91, 91)),
+        original(directory, "P.M28492", (14, 23), (53, 54)),
+        "end w357961.w080701",
+        original(directory, "P.M87624", (7, 140)),
+        bridge, compare_section_records(pairs, align),
+    ])
+
+
 def score_limit_source(directory):
     return "\n".join([
         score_basis_source(directory),
@@ -762,6 +881,8 @@ SUITES = {
     "abc-score-basis": score_basis_comparisons,
     "abc-score-charts": score_chart_comparisons,
     "abc-rational-frame": rational_frame_comparisons,
+    "abc-rational-sections": rational_section_comparisons,
+    "abc-rational-action": rational_action_comparisons,
     "abc-score-limit": score_limit_comparisons,
     "abc-three-node": three_node_comparisons,
 }
