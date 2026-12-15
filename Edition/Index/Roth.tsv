@@ -21,10 +21,12 @@ project-03	P.M22588	P.Roth.C.ComputabilityOfDerivedBounds	-	-
 project-03	P.M96593	P.Roth.C.ComputablePeriodicRecurrenceZeros	-	-
 project-03	P.M00016	P.Roth.C.ComputableRecurrencePositivityStatements	-	-
 project-03	P.M26198	P.Roth.C.CoordinateFormReplacementBounds	-	-
+project-03	P.M33259	P.Roth.C.CoordinateFormsLocalHeightIdentity	-	-
 project-03 project-05	P.M02406	P.Roth.C.CoordinateSumFormHeightFormula	-	-
 project-03	P.M83133	P.Roth.C.CubicDegreeConstant	-	-
 project-03 project-05	P.M64819	P.Roth.C.CubicMahlerApproximationBounds	-	w931733:binaryCubic
 project-11	P.M64819	P.Roth.C.CubicMahlerMeasureApproximation	-	w214124:H0
+project-03	P.M36681	P.Roth.D.DiscriminantBoundFromFieldGenerators	-	-
 project-03	P.M53196	P.Roth.D.DominantModulusLayerNonvanishing	-	-
 project-03	P.M14204	P.Roth.E.EarlyZeroOfPeriodicSequence	-	-
 project-03	P.M45926	P.Roth.E.EmbeddingNormHeightBound	-	-
@@ -32,8 +34,10 @@ project-03	P.M55831	P.Roth.E.EmbeddingNormHeightLowerBound	-	-
 project-03 project-05	P.M73235	P.Roth.E.ExceptionalMassConditionCriterion	-	w080598:hDef9 w110434:hFourPowEq w238992:hScaledSumLeMass w254762:hSqPowEqHalf w261015:hFNeTop w333658:hzPos w341115:hThreeMulLtFourMul w373365:two_pow_mul_mass_bound w404670:hTPos w517647:hFEq5 w624511:hMassSumBound w823203:hMassTermBound w922698:hzLtOne
 project-01 project-03 project-05	P.M78252	P.Roth.E.ExplicitConstantDefinitions	-	-
 project-03 project-05	P.M14853	P.Roth.E.ExplicitGeneralPositionFrameBound	-	w017441:hFinNormPos w032394:hBound w035044:hnLeF w036682:hLogHeightLe w055743:hLogNonneg w090468:hInfChoice w094685:hOneLeQ w098827:hSumMultEqFinrank w125084:hSubLeQ w146387:hOneLePow w221939:hDetSumBound w223204:hFinrankMul w239942:hLogMulLe w247414:hInfiniteMem w262360:hLNe w266371:hSumNonneg2 w307765:hPowNonneg w328808:hxNe w333658:hzNe w341306:finSum w348626:hqhNonneg w369937:hFactLeF w374437:hMulFactLeF w383449:hUnionEq w392273:hTSumLe w437485:hLogFactNonneg w447559:hInfBound w447969:hFiniteSpec w448554:hSumEq w468990:hDetLogLe w484146:hnSuccLeF w502788:hHeightLe w517172:hHeightEq w541101:hLogSumZero w563258:hDetVal w579870:hFinrankPos w581189:hLogHeightEq w598843:hSubNonneg w612121:infSum w637550:hInfiniteSpec w649034:hFinSumLe w659182:hOneLeFact w660186:hLogAddLe w667311:hLogFactLe w673609:hValOne w686347:hInfNormPos w759601:hFinChoice w765080:hnSuccLeFQ w772004:hFinLogEq w776938:hInfSumLe w790517:hInfLogEq w819175:hCastNonneg2 w827879:hNonvanish w828013:hPowTermLe w844436:hEntryVal w870223:hFiniteMem w944431:hLogTermLe w978870:hDotVal w985840:hqLeSq w993352:hnLeQ2
+project-03	P.M09757	P.Roth.E.ExplicitHeightGapForNontorsionElements	-	w795580:hIndexWeightEq
 project-03 project-05	P.M72944	P.Roth.E.ExplicitKappa40Constant	-	w055743:hChooseNonneg w137697:hTHeightLe w146221:hDiscBound w152520:hDeltaEq w171262:hOneLeDisc w254510:fI w275933:hCancel w280896:tPrime w368621:hDegreeBounds2 w372449:hFinrankPos w414207:hTPrime w421126:hNLogNNonneg w424931:hAffineLe w461042:fF w543004:hMain w555781:hLogN w595136:hLogDivNonneg w604590:hHeightNonneg w619423:hHeightLarge w825919:hLogNNonneg w830572:hTPrimeGeOne w934672:hADiscNonneg w998374:hNLogLe
 project-11	P.M55144	P.Roth.E.ExplicitSplitSubspaceConstant	-	-
+project-03	P.M15990	P.Roth.E.ExponentialPolynomialClassUniqueness	-	-
 project-03	P.M29836	P.Roth.E.ExponentialPolynomialInterpolationBounds	-	-
 project-03	P.M10217	P.Roth.E.ExponentialPolynomialProgressionBounds	-	-
 project-03	P.M35475	P.Roth.E.ExponentialZeroHeightBoundParameters	-	-
@@ -55,6 +59,7 @@ project-03	P.M99087	P.Roth.H.HeightIntegerPowerScaling	-	-
 project-03	P.M38684	P.Roth.H.HeightOfPowerVectors	-	-
 project-01 project-02 project-03 project-05 project-06 project-10 project-zilber-pink	P.M50812	P.Roth.H.HeightUnderExtensionsAndAutomorphisms	-	w167360:hMapYNe w477261:hSpanMap w551916:hMInv w598112:hYNe w887421:hFInv w967500:hMapYEqSmul
 project-03 project-05	P.M50041	P.Roth.H.HeightsAfterPrependingOne	-	-
+project-03	P.M97467	P.Roth.I.IntegerEvaluationHeightBound	-	-
 project-03	P.M79316	P.Roth.I.IntegerLinearCombinationHeight	-	-
 project-03	P.M43655	P.Roth.I.IntegerRecurrencePositivityDecision	-	-
 project-03	P.M00990	P.Roth.I.IntegerRecurrenceZeroComputability	-	-
@@ -91,6 +96,7 @@ project-03	P.M80540	P.Roth.O.OneVariableInverseHeight	-	-
 project-11	P.M51821	P.Roth.O.OrthogonalVectorHeightSpecifications	-	w254510:infiniteMatrixIndex w461042:finiteMatrixIndex w939421:growthFn w955000:boundFactor
 project-01 project-02 project-03 project-05 project-06 project-10 project-zilber-pink	P.M51821	P.Roth.O.OrthogonalVectorHeightStatements	-	w955000:boundFactor
 project-03	P.M35311	P.Roth.P.ParametrizedAdmissibilityBounds	-	-
+project-03	P.M97748	P.Roth.P.PlaceNormProductInsertion	-	-
 project-03 project-05	P.M28148	P.Roth.P.PlaceWeightSumLogBound	-	w033666:hMain w068826:hIntegral36 w165243:hFinLogLe w169351:hInfSumLe w303175:hScaleDot w337887:hFiniteNormLeOne w484146:hPlacePos w595136:hNormPos w743629:hSumLe w857491:hInfLogLe w895501:hMCastNeZero
 project-03	P.M50044	P.Roth.P.PolynomialApproximationEstimates	-	-
 project-03	P.M68786	P.Roth.P.PolynomialEvaluationAsPowerSum	-	-
@@ -108,6 +114,8 @@ project-03	P.M49425	P.Roth.R.RecurrenceLastCoefficientZero	-	-
 project-03	P.M65044	P.Roth.R.RecurrenceRootIntegralityBound	-	-
 project-03	P.M13538	P.Roth.R.RecurrenceSequenceIterationFacts	-	-
 project-03	P.M55575	P.Roth.R.RecurrenceZeroBoundInduction	-	-
+project-03	P.M24575	P.Roth.R.RecurrenceZeroFromRootFacts	-	-
+project-03	P.M28172	P.Roth.R.RecurrenceZeroIndexAssembly	-	-
 project-03	P.M40951	P.Roth.R.RecurrenceZeroPeriodicityConstants	-	-
 project-03 project-05	P.M34399	P.Roth.R.ReducedBasesNearSuccessiveMinima	-	w032394:hErrorTermNormLe w039798:hXiImZero w050337:hExistsTau w094685:hOneLeNMulEAddOne w115762:hTauSumEq w134855:hDEq w136205:htEq w218222:hXiZero w254510:hTSpec w308795:hlEq w332491:hBEq w337904:hEmbeddingErrorLe w344415:hLogDiscrBound w400209:hOneLeE w461042:hTAux w462811:hGMemSpan w551961:hTauSupport w631905:hDiffMemSpan w695833:hSPrimeIntegral w700477:huBound w782775:hSPrimeZero w788585:hgSubMemSpan w795422:hMulVecEstimate w800715:huJacobian w906147:hgMulVecNormLe w908846:hMulVecNormLeLam
 project-03 project-05	P.M79348	P.Roth.R.ReducedBasisPrefixSpanEstimates	-	w429416:hIndexEq11 w800715:hEntryZero
@@ -115,6 +123,7 @@ project-03 project-05	P.M52709	P.Roth.R.RigidSubspaceHeightViaDeterminants	-	w00
 project-11	P.M10391	P.Roth.R.RothParameterStatements	-	-
 project-11	P.M71398	P.Roth.R.RothThresholdArithmetic	-	w001029:hlamEq w021406:hKe4 w122819:hsQuarter w246520:hlxLower w281186:hJpos w331628:hlyLower w430520:hKe w499992:hdk4 w513829:hJ w605702:hlam w721173:hsScaled w722886:hy3 w740422:hlamNonneg w800715:hkappaLower w844682:logLower w974735:hkappaUpper
 project-03	P.M23802	P.Roth.R.RoundedApproximationVectorSize	-	-
+project-03	P.M66946	P.Roth.R.RoundedCoordinateErrorLowerBound	-	-
 project-03	P.M55181	P.Roth.S.ScalarHeightAsAbsoluteLogSum	-	-
 project-03	P.M12819	P.Roth.S.ScalarHeightProductAndSumReduction	-	-
 project-03	P.M08399	P.Roth.S.ScalarHeightsAndFinitePlaceSupport	-	-
@@ -143,12 +152,14 @@ project-03 project-05	P.M33021	P.Roth.S.SuccessiveMinimaKappaBound	-	w033666:hMu
 project-03	P.M11277	P.Roth.T.ThresholdAndFiniteBoundComputability	-	-
 project-03	P.M67458	P.Roth.T.TorusApproximationAndHeightConditions	-	-
 project-03	P.M65905	P.Roth.T.TorusMinimizerCriticalEquation	-	-
+project-03	P.M00965	P.Roth.T.TorusMultiplicativeParametrization	-	-
 project-01 project-03 project-05	P.M13294	P.Roth.T.TransformedBoxCovolumeBound	-	w046396:hMulVecAbsLtRho w350140:hDetPos w501449:hFundamentalVolumeMul w549770:hVolNeTop w557112:hDetEq w599514:hFundamentalVolumeEq
 project-03 project-05	P.M14150	P.Roth.T.TruncatedCountingBoundAssembly	-	w254510:hTSpec w318764:hAMulDeltaLe w328808:hDotNeZero w350689:hOneLeBound w364312:hLLeBoundMulDelta w368621:hDExists2 w436837:hScaledCLeHeight w461042:hTBound w480449:hSmallHeightDotNeZero w516914:hQLeNReal w529567:hAMulDeltaLtHeight w592256:hHeightEstimate w665134:hStepError3 w846707:hTNonneg w862800:hCMulDeltaLe w943180:hScaledCLeBound
 project-03 project-05	P.M93886	P.Roth.T.TruncatedCountingFrameInequality	-	v249888:PlacewiseLinearIndependent
 project-03	P.M65598	P.Roth.T.TruncatedRadicalAndSUnitBounds	-	v804937:polynomialCoeffNorm w206100:evalBinary w696871:pairHeight w859874:binaryCoeffNorm
 project-03 project-05	P.M44426	P.Roth.U.UniformDiophantineBoundStatements	-	-
 project-03 project-05	P.M43861	P.Roth.U.UnitEquationAndIntegerRadicalReductions	-	-
+project-03	P.M32918	P.Roth.U.UnitEquationHeightBounds	-	-
 project-03 project-05	P.M87411	P.Roth.W.WedgeHeightEstimateAssembly	-	w008736:hLogLamLower w029422:hScaleLeX w033666:hChooseLogFactLe w040816:hAuxSumLe w068060:hDetInfNeZero w087246:hFactTermLeX w092675:hDiscrLogLe w098827:hSumMultEqD w099001:auxConst w100784:hJAux w105579:hkTermLe w109008:hcExpNonneg w110546:hOneLeD w139424:hSumBLe w143865:hnPos w151554:hCastAddOneEq w152098:hFactAuxLeG w159613:hAntitone7 w163131:hgEq w173942:hJNeZero w190651:hOneLeSumC w190960:hh1LeX w207706:hFactC3Le w215941:hChooseTermLe w221876:hRNonneg w224179:hC3ScaleNonneg w236842:extBound w254510:fI w265480:gBound w285666:hcIndMulLe w295950:hLogFNonpos w317757:hInfSumLe w321595:hLIntegral w330112:hFactLe2 w337210:hdFactSumLe w340483:hLogFactNonneg w343635:hConstLeG w354342:hExpCEq w358612:hExpScaleLeX w374857:hLowerPos w383438:hSumLogFLe w393951:hXLeH w403742:hSumLogBound w404059:hLogExtBoundLe w404670:hLogPlacesNonneg w417284:hOneLeG w427851:hDivLe w437781:hCoeffSumLe w445991:hGapNonneg w450802:hOneLeScale w461042:fF w480489:hDiffEq w502788:hFactBound w512847:hConstIneq w512983:hC3Nonneg w524954:hLogFactLeFact w532320:hkNonneg w542088:hPredChooseLe w560602:hOneLeOneAddAux w562577:hJProp w569951:hkMulLeN w574061:hChooseSubLe w575374:hRatPos w578805:hTailCard w578897:hOneLeK8 w581550:hnLeFact w595136:hChooseNonneg w607328:hLogLamGeFirst w622047:hnXLeFactX w648101:tailSet w659182:hOneLeFact w676292:hWLe w694113:hSumEq16 w696391:hDAux w702144:hSumLogLamSubLe w705702:hcIndEqAux w712295:hExtBoundPos w727708:hMulLe34 w731638:hDivTwoEq w740422:hLamZeroLower w745764:hExpPowNeZero w748487:hStepK w752375:hInfSumMulEq w766677:hFactorLeG w767044:hhPos w794159:hRatLeOne w795151:hLogExtBoundEq w795655:hgExpand w816711:hScaleSumLe w821403:hDetFinNeZero w837082:hLogExtLe w845307:hgTriang w846707:htZero w848679:hConstLeG2 w862949:hC3ScaleLeX w921218:hkPredLt w936455:hTwoSPos w938749:logGap w939421:cInd w969539:hmMulLe w991087:hMinProd w999132:hkLeN
 project-03 project-05	P.M94919	P.Roth.W.WedgeScalingAndInitialSpans	-	w114470:c7 w154388:hC7LeM w181890:hOneLeR w190203:hqNonneg w194220:cs3 w201026:hRLePow w220781:hOneLeProd w262441:hMEq w376869:hOneLeEight w399631:hMulBound w401818:hSumRangeTwice w463900:hLogLamLe w505693:exponent11 w506945:omega2 w514551:hNSuccLe w532452:hMulRight w557112:hDetUnit w578897:hkPos4 w646646:hC3LeM w669733:hSizeLeM w674330:hLinearLe w694113:hProdLeM w731638:hMulLe w771264:hChainLe w931902:hMNonneg
 project-03 project-05	P.M43552	P.Roth.W.WeightedAndUltrametricDeterminantBounds	-	w220495:hSignedProdLe

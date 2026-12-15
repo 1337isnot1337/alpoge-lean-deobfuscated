@@ -61,7 +61,7 @@ theorem exists_rep_integer_step {a : ℝ≥0} {x : S.X} (hx : x ∈ S.boundedSte
   have := int i
   rwa [NNReal.coe_natCast, ← Nat.cast_mul, Nat.ceil_natCast] at this
 
-theorem truncate_mem (a : ℝ≥0) (x : S.X) : S.truncate2 a x ∈ S.boundedStepPoints (2 * a) := S.scale_mem a x.1 x.2
+theorem truncate_mem (a : ℝ≥0) (x : S.X) : S.truncate2 a x ∈ S.boundedStepPoints (2 * a) := S.truncate_mem_boundedStepSet a x.1 x.2
 
 namespace CATZeroModel.BoxEstimates
 variable {v : S.CATZeroModel} (h : v.BoxEstimates)

@@ -20,8 +20,8 @@ theorem counting_bounds_of_core {C : ℕ → ℕ} (core : DiscriminantSupportCou
       ClassGroupTorsionWith2 (scaledQuadraticConstant (shiftedCubicConstant C)) :=
   have h := unramified_outside_of_core core
   ⟨h, multiplicity_of_unramified_outside2 h, nearly_linear_of_unramified_outside h, malle_upper_of_unramified_outside2
-      (FieldCounting.DiscriminantTools.inertia_implies_index_holds FieldCounting.DiscriminantTools.ramified_has_inertia_holds
-          FieldCounting.DiscriminantTools.inertia_index_dvd_discr_holds) h,
+      (FieldCounting.DiscriminantTools.index_power_divisibility_of_inertia FieldCounting.DiscriminantTools.ramified_has_inertia_holds
+          FieldCounting.DiscriminantTools.inertia_index_power_dvd_discriminant) h,
     torsion_bound_of_local_power_count (local_power_count_of_unramified h)⟩
 
 end ArithBounds.CountingFieldsBounds2.UniformCountConsequences

@@ -40,10 +40,10 @@ def mid (j : Fin n) : Fin (n + 2) := j.succ.castSucc
 
 theorem mid_ne_last (j : Fin n) : mid j ≠ Fin.last (n + 1) := (Fin.castSucc_lt_last _).ne
 
-def of_le_const_level (p : MvPolynomial (Fin n) K) : MvPolynomial (Fin (n + 2)) K :=
+def homogenizeMiddle (p : MvPolynomial (Fin n) K) : MvPolynomial (Fin (n + 2)) K :=
   ∑ m ∈ p.support, C (p.coeff m) * X 0 ^ (p.totalDegree - m.degree) * rename mid (monomial m 1)
 
-theorem homogenization_isHomogeneous (p : MvPolynomial (Fin n) K) : (of_le_const_level p).IsHomogeneous p.totalDegree := by
+theorem is_homogeneous_homogenize_middle (p : MvPolynomial (Fin n) K) : (homogenizeMiddle p).IsHomogeneous p.totalDegree := by
   refine IsHomogeneous.sum _ _ _ fun m hm => ?_
   have hle : m.degree ≤ p.totalDegree := le_totalDegree hm
   have h := ((isHomogeneous_C (Fin (n + 2)) (p.coeff m)).mul
@@ -53,19 +53,19 @@ theorem homogenization_isHomogeneous (p : MvPolynomial (Fin n) K) : (of_le_const
   omega
 
 theorem eval2_homogenization {S : Type*} [CommSemiring S] (f : K →+* S) (a : Fin (n + 2) → S) (ha : a 0 = 1)
-    (p : MvPolynomial (Fin n) K) : eval₂ f a (of_le_const_level p) = eval₂ f (a ∘ mid) p := by
+    (p : MvPolynomial (Fin n) K) : eval₂ f a (homogenizeMiddle p) = eval₂ f (a ∘ mid) p := by
   conv_rhs => rw [p.as_sum]
-  simp only [of_le_const_level, eval₂_sum, eval₂_mul, eval₂_C, eval₂_pow, eval₂_X, ha, one_pow, mul_one, eval₂_rename,
+  simp only [homogenizeMiddle, eval₂_sum, eval₂_mul, eval₂_C, eval₂_pow, eval₂_X, ha, one_pow, mul_one, eval₂_rename,
     eval₂_monomial, map_one, one_mul]
 
 def dehomogenizingCoords : Fin (n + 2) → MvPolynomial (Fin n) K := Fin.cons 1 (Fin.snoc X 0)
 
-theorem aeval_clear_denominators (p : MvPolynomial (Fin n) K) : aeval (dehomogenizingCoords (K := K)) (of_le_const_level p) = p := by
+theorem aeval_dehomogenizing_coords_homogenize (p : MvPolynomial (Fin n) K) : aeval (dehomogenizingCoords (K := K)) (homogenizeMiddle p) = p := by
   have hm : dehomogenizingCoords (K := K) (n := n) ∘ mid = (X : Fin n → MvPolynomial (Fin n) K) := funext fun j => by
     simp [dehomogenizingCoords, mid]
   rw [aeval_def, eval2_homogenization _ _ rfl, hm, algebraMap_eq, eval₂_eta]
 
-theorem last_not_mem_homogenization_vars (p : MvPolynomial (Fin n) K) : Fin.last (n + 1) ∉ (of_le_const_level p).vars := by
+theorem last_not_mem_homogenization_vars (p : MvPolynomial (Fin n) K) : Fin.last (n + 1) ∉ (homogenizeMiddle p).vars := by
   intro h
   obtain ⟨m, -, hm⟩ := Finset.mem_biUnion.1 (vars_sum_subset _ _ h)
   rcases Finset.mem_union.1 (vars_mul _ _ hm) with h3 | h3
@@ -142,29 +142,29 @@ section FunctionField
 
 variable (F : MvPolynomial (Fin (n + 2)) K)
 
-abbrev ParameterPolynomial := MvPolynomial (Fin (n + 2)) K ⧸ Ideal.span {F}
+abbrev HypersurfaceRing := MvPolynomial (Fin (n + 2)) K ⧸ Ideal.span {F}
 
 variable [(Ideal.span {F}).IsPrime]
 
-abbrev HypersurfaceFractionField := FractionRing (ParameterPolynomial F)
+abbrev HypersurfaceFractionField := FractionRing (HypersurfaceRing F)
 
-def nestedConst : K →+* HypersurfaceFractionField F :=
-  (algebraMap (ParameterPolynomial F) (HypersurfaceFractionField F)).comp ((Ideal.Quotient.mk _).comp C)
+def scalarToFractionField : K →+* HypersurfaceFractionField F :=
+  (algebraMap (HypersurfaceRing F) (HypersurfaceFractionField F)).comp ((Ideal.Quotient.mk _).comp C)
 
 instance [CharZero K] : CharZero (HypersurfaceFractionField F) :=
-  ⟨fun a b h => Nat.cast_injective (R := K) ((nestedConst F).injective (by simpa using h))⟩
+  ⟨fun a b h => Nat.cast_injective (R := K) ((scalarToFractionField F).injective (by simpa using h))⟩
 
-def weightLevelSet (i : Fin (n + 2)) : HypersurfaceFractionField F := algebraMap (ParameterPolynomial F) (HypersurfaceFractionField F) (Ideal.Quotient.mk _ (X i))
+def weightLevelSet (i : Fin (n + 2)) : HypersurfaceFractionField F := algebraMap (HypersurfaceRing F) (HypersurfaceFractionField F) (Ideal.Quotient.mk _ (X i))
 
 theorem eval2_eq_quotient_image (p : MvPolynomial (Fin (n + 2)) K) :
-    eval₂ (nestedConst F) (weightLevelSet F) p = algebraMap (ParameterPolynomial F) (HypersurfaceFractionField F) (Ideal.Quotient.mk _ p) := by
-  have h : (eval₂Hom (nestedConst F) (weightLevelSet F) : MvPolynomial (Fin (n + 2)) K →+* HypersurfaceFractionField F) =
-      (algebraMap (ParameterPolynomial F) (HypersurfaceFractionField F)).comp (Ideal.Quotient.mk _) :=
-    ringHom_ext (fun c => by simp [nestedConst]) (fun i => by simp [weightLevelSet])
+    eval₂ (scalarToFractionField F) (weightLevelSet F) p = algebraMap (HypersurfaceRing F) (HypersurfaceFractionField F) (Ideal.Quotient.mk _ p) := by
+  have h : (eval₂Hom (scalarToFractionField F) (weightLevelSet F) : MvPolynomial (Fin (n + 2)) K →+* HypersurfaceFractionField F) =
+      (algebraMap (HypersurfaceRing F) (HypersurfaceFractionField F)).comp (Ideal.Quotient.mk _) :=
+    ringHom_ext (fun c => by simp [scalarToFractionField]) (fun i => by simp [weightLevelSet])
   exact RingHom.congr_fun h p
 
 theorem quotient_image_eq_zero_iff_dvd (p : MvPolynomial (Fin (n + 2)) K) :
-    algebraMap (ParameterPolynomial F) (HypersurfaceFractionField F) (Ideal.Quotient.mk _ p) = 0 ↔ F ∣ p := by
+    algebraMap (HypersurfaceRing F) (HypersurfaceFractionField F) (Ideal.Quotient.mk _ p) = 0 ↔ F ∣ p := by
   rw [map_eq_zero_iff _ (IsFractionRing.injective _ _), Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton]
 
 theorem quotient_coord_ne_zero {N : ℕ} (hN : 2 ≤ N) (hF : F.IsHomogeneous N) (hF0 : F ≠ 0) (i : Fin (n + 2)) :
@@ -178,11 +178,11 @@ theorem quotient_coord_ne_zero {N : ℕ} (hN : 2 ≤ N) (hF : F.IsHomogeneous N)
   rw [totalDegree_X, totalDegree_mul_of_isDomain hF0 hHNonneg, hF.totalDegree hF0] at h1
   omega
 
-def hSegment (i : Fin (n + 2)) : HypersurfaceFractionField F := weightLevelSet F i / weightLevelSet F 0
+def coordinateRatio3 (i : Fin (n + 2)) : HypersurfaceFractionField F := weightLevelSet F i / weightLevelSet F 0
 
 theorem eval_ratios_eq_zero_iff_dvd (hc0 : weightLevelSet F 0 ≠ 0) {d : ℕ} {p : MvPolynomial (Fin (n + 2)) K}
-    (hp : p.IsHomogeneous d) : eval₂ (nestedConst F) (hSegment F) p = 0 ↔ F ∣ p := by
-  have h : hSegment F = fun i => weightLevelSet F i * (weightLevelSet F 0)⁻¹ := funext fun i => div_eq_mul_inv _ _
+    (hp : p.IsHomogeneous d) : eval₂ (scalarToFractionField F) (coordinateRatio3 F) p = 0 ↔ F ∣ p := by
+  have h : coordinateRatio3 F = fun i => weightLevelSet F i * (weightLevelSet F 0)⁻¹ := funext fun i => div_eq_mul_inv _ _
   rw [h, eval2_homogeneous_scale_right _ _ _ hp, eval2_eq_quotient_image, mul_eq_zero,
     or_iff_right (pow_ne_zero _ (inv_ne_zero hc0)), quotient_image_eq_zero_iff_dvd]
 

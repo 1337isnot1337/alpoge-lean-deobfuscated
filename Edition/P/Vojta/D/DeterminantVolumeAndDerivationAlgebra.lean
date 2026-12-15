@@ -17,12 +17,12 @@ def volume2 {F ι κ : Type} [Field F] [Fintype κ] [DecidableEq κ] (w : Absolu
   ⨆ f : κ → ι, w (Matrix.of fun b a => A (f b) a).det
 
 open Classical in
-def componentEntropy {F : Type} [Field F] (w : AbsoluteValue F ℝ) (N : ℝ) : ℝ := if IsNonarchimedean w then 1 else N
+def archimedeanFactor2 {F : Type} [Field F] (w : AbsoluteValue F ℝ) (N : ℝ) : ℝ := if IsNonarchimedean w then 1 else N
 
 def PivotNormalization : Prop := ∀ (ι κ μ : Type) [Fintype ι] [Fintype κ] [Fintype μ] [DecidableEq κ] [DecidableEq μ],
   ∃ N : ℝ, ∀ (F : Type) [Field F] (w : AbsoluteValue F ℝ) (A : ι → κ ⊕ μ → F), 0 < volume2 w A →
     ∃ (P : Matrix κ κ F) (Q : Matrix κ μ F) (R : Matrix μ μ F) (c : Matrix μ ι F),
-      (∀ α a, w ((Matrix.of A * Matrix.fromBlocks P Q 0 R) α a) ≤ 1) ∧ (∀ b α, w (c b α) ≤ componentEntropy w N) ∧
+      (∀ α a, w ((Matrix.of A * Matrix.fromBlocks P Q 0 R) α a) ≤ 1) ∧ (∀ b α, w (c b α) ≤ archimedeanFactor2 w N) ∧
       c * (Matrix.of A * Matrix.fromBlocks P Q 0 R) = Matrix.fromCols 0 1 ∧
       1 ≤ volume2 w (fun α => A α ∘ .inl) * w P.det ∧ 1 ≤ volume2 w A * (w P.det * w R.det)
 
@@ -30,20 +30,20 @@ def RowCombinationVolumeBound : Prop := ∀ (ι κ μ τ : Type) [Fintype ι] [F
   [DecidableEq μ], ∃ N : ℝ, ∀ (F : Type) [Field F] (w : AbsoluteValue F ℝ) (A : ι → κ ⊕ μ → F) (c : μ → τ → F)
     (l : τ → ι), 0 < volume2 w A → (∀ b t, w (c b t) ≤ 1) → (∀ b a, ∑ t, c b t * A (l t) (.inl a) = 0) →
     w (Matrix.of fun b a => ∑ t, c b t * A (l t) (.inr a)).det * volume2 w (fun α => A α ∘ .inl) ≤
-      componentEntropy w N * volume2 w A
+      archimedeanFactor2 w N * volume2 w A
 
 def BilinearCombinationVolumeBound : Prop := ∀ (ι κ μ τ : Type) [Fintype ι] [Fintype κ] [Fintype μ] [Fintype τ] [DecidableEq κ]
   [DecidableEq μ], ∃ N : ℝ, ∀ (F : Type) [Field F] (w : AbsoluteValue F ℝ) (A : ι → κ ⊕ μ → F) (c : τ → F)
     (l r : τ → ι), 0 < volume2 w A → (∀ t, w (c t) ≤ 1) →
     (∀ a x, ∑ t, c t * A (l t) (.inl a) * A (r t) x = 0 ∧ ∑ t, c t * A (l t) x * A (r t) (.inl a) = 0) →
     w (Matrix.of fun a b => ∑ t, c t * A (l t) (.inr a) * A (r t) (.inr b)).det * volume2 w (fun α => A α ∘ .inl) ^ 2 ≤
-      componentEntropy w N * volume2 w A ^ 2
+      archimedeanFactor2 w N * volume2 w A ^ 2
 
 def ColumnChangeVolumeComparison : Prop := ∀ (ι ι' κ κ' μ : Type) [Fintype ι] [Fintype ι'] [Fintype κ] [Fintype κ'] [Fintype μ]
   [DecidableEq κ] [DecidableEq κ'] [DecidableEq μ], ∃ N : ℝ, ∀ (F : Type) [Field F] (w : AbsoluteValue F ℝ)
     (A : ι → κ ⊕ μ → F) (A' : ι' → κ' ⊕ μ → F) (j : ι → ι') (m : κ → κ' → F), 0 < volume2 w A → 0 < volume2 w A' →
     (∀ α a', A' (j α) (.inl a') = ∑ a, A α (.inl a) * m a a') → (∀ α b, A' (j α) (.inr b) = A α (.inr b)) →
-    volume2 w A * volume2 w (fun α => A' α ∘ .inl) ≤ componentEntropy w N * (volume2 w A' * volume2 w fun α => A α ∘ .inl)
+    volume2 w A * volume2 w (fun α => A' α ∘ .inl) ≤ archimedeanFactor2 w N * (volume2 w A' * volume2 w fun α => A α ∘ .inl)
 
 def seminormTransference : Prop := ∀ (r : ℕ) (N : Seminorm ℝ (Fin r → ℝ)) (ε : ℝ), 0 < ε → (∀ x, N x = 0 → x = 0) →
   (∀ θ : Fin r → ℤ, θ ≠ 0 → ∃ x, N x ≤ 1 ∧ ε ≤ |∑ a, θ a * x a|) →

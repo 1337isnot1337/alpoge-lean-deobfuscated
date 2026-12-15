@@ -17,7 +17,7 @@ section Integer
 
 variable {σ : Type*}
 
-theorem absoluteValue_intCast_le_abs2 {F : Type*} [Field F] (v : AbsoluteValue F ℝ) (n : ℤ) :
+theorem absolute_value_int_cast_le_abs4 {F : Type*} [Field F] (v : AbsoluteValue F ℝ) (n : ℤ) :
     v (n : F) ≤ |(n : ℝ)| := by
   have hNatCastAbsLe : ∀ m : ℕ, v (m : F) ≤ m := by
     intro m
@@ -57,7 +57,7 @@ variable {ι : Type*}
 noncomputable def homogenizeToDegree5 (D : ℕ) (b : MvPolynomial ι ℤ) : MvPolynomial (Option ι) ℤ :=
   ∑ s ∈ b.support, monomial (Finsupp.single none (D - s.degree)) (b.coeff s) * rename some (monomial s 1)
 
-theorem homogenize_is_homogeneous3 {D : ℕ} {b : MvPolynomial ι ℤ}
+theorem is_homogeneous_homogenize_to_degree2 {D : ℕ} {b : MvPolynomial ι ℤ}
     (hb : ∀ s ∈ b.support, s.degree ≤ D) : (homogenizeToDegree5 D b).IsHomogeneous D := by
   refine IsHomogeneous.sum _ _ _ fun s hs => ?_
   have hs' : s.degree ≤ D := hb s hs
@@ -79,16 +79,16 @@ section PrimeUnder
 
 variable {F : Type*} [Field F]
 
-theorem mapped_coeff_abs_sum_le {σ : Type*} (v : AbsoluteValue F ℝ) (q : MvPolynomial σ ℤ) :
+theorem sum_abs_coeff_map_le_sum_abs_coeff {σ : Type*} (v : AbsoluteValue F ℝ) (q : MvPolynomial σ ℤ) :
     ((map (Int.castRingHom F) q).coeff.sum fun _ c => v c) ≤ ∑ s ∈ q.support, |(q.coeff s : ℝ)| := by
   calc ((map (Int.castRingHom F) q).coeff.sum fun _ c => v c)
       = ∑ s ∈ (map (Int.castRingHom F) q).support, v ((map (Int.castRingHom F) q).coeff s) := rfl
     _ ≤ ∑ s ∈ q.support, v ((map (Int.castRingHom F) q).coeff s) :=
       Finset.sum_le_sum_of_subset_of_nonneg (support_map_subset _ _) fun _ _ _ => v.nonneg _
     _ ≤ ∑ s ∈ q.support, |(q.coeff s : ℝ)| := Finset.sum_le_sum fun s _ => by
-      simpa [coeff_map] using absoluteValue_intCast_le_abs2 v (q.coeff s)
+      simpa [coeff_map] using absolute_value_int_cast_le_abs4 v (q.coeff s)
 
-theorem finprod_le_one {α : Type*} {f : α → ℝ} (h0 : ∀ x, 0 ≤ f x) (h1 : ∀ x, f x ≤ 1) :
+theorem finprod_le_one_of_nonneg_of_le_one2 {α : Type*} {f : α → ℝ} (h0 : ∀ x, 0 ≤ f x) (h1 : ∀ x, f x ≤ 1) :
     ∏ᶠ x, f x ≤ 1 := by
   by_cases hf : (Function.mulSupport f).Finite
   · rw [finprod_eq_prod f hf]
@@ -97,7 +97,7 @@ theorem finprod_le_one {α : Type*} {f : α → ℝ} (h0 : ∀ x, 0 ≤ f x) (h1
 
 variable [NumberField F]
 
-theorem mul_height_bound_le_coeff_sum_pow {κ σ : Type*} (h : κ → MvPolynomial σ ℤ) {A : ℝ} (hA : 1 ≤ A)
+theorem max_mul_height_bound_le_pow_finrank {κ σ : Type*} (h : κ → MvPolynomial σ ℤ) {A : ℝ} (hA : 1 ≤ A)
     (hsum : ∀ j, ∑ s ∈ (h j).support, |((h j).coeff s : ℝ)| ≤ A) :
     max (mulHeightBound fun j => map (Int.castRingHom F) (h j)) 1 ≤ A ^ finrank ℚ F := by
   refine max_le ?_ (one_le_pow₀ hA)
@@ -110,8 +110,8 @@ theorem mul_height_bound_le_coeff_sum_pow {κ σ : Type*} (h : κ → MvPolynomi
   · rw [← InfinitePlace.sum_mult_eq, ← Finset.prod_pow_eq_pow_sum]
     refine Finset.prod_le_prod₀ (fun v _ => pow_nonneg (Real.iSup_nonneg fun j => hCoeffAbsSumNonneg _ j) _)
       fun v _ => pow_le_pow_left₀ (Real.iSup_nonneg fun j => hCoeffAbsSumNonneg _ j) ?_ _
-    exact Real.iSup_le (fun j => (mapped_coeff_abs_sum_le _ _).trans (hsum j)) (by linarith)
-  · refine finprod_le_one (fun v => Real.iSup_nonneg fun j => le_max_of_le_right zero_le_one)
+    exact Real.iSup_le (fun j => (sum_abs_coeff_map_le_sum_abs_coeff _ _).trans (hsum j)) (by linarith)
+  · refine finprod_le_one_of_nonneg_of_le_one2 (fun v => Real.iSup_nonneg fun j => le_max_of_le_right zero_le_one)
       fun v => Real.iSup_le (fun j => max_le (Real.iSup_le (fun s => ?_) zero_le_one) le_rfl) zero_le_one
     rw [coeff_map, eq_intCast]
     exact IsNonarchimedean.apply_intCast_le_one (by simp) (by simp) (fun a => by simp)
@@ -149,7 +149,7 @@ theorem polynomial_map_height_bound2 : PolynomialMapHeightBound := by
       (fun j _ => Finset.sum_nonneg fun _ _ => abs_nonneg _) (Finset.mem_univ j))
   refine ⟨Real.log A, fun F _ _ r => ?_⟩
   have hp : ∀ j, (map (Int.castRingHom F) (h j)).IsHomogeneous D :=
-    fun j => (homogenize_is_homogeneous3 (hdeg j)).map _
+    fun j => (is_homogeneous_homogenize_to_degree2 (hdeg j)).map _
   have key := logHeight_eval_le hp (fun o : Option ι => o.elim 1 r)
   have hMFBound : (M : F) ≠ 0 := Nat.cast_ne_zero.mpr hM
   have hVal2 : (fun j => eval (fun o : Option ι => o.elim 1 r) (map (Int.castRingHom F) (h j))) =
@@ -162,7 +162,7 @@ theorem polynomial_map_height_bound2 : PolynomialMapHeightBound := by
     rw [eval_map, eval_homogenize_at_one, ← h1, hb' j, map_mul, aeval_C]
     simp
   rw [hVal2, logHeight_smul_eq_logHeight _ hMFBound] at key
-  have hB := mul_height_bound_le_coeff_sum_pow (F := F) h hA hsum
+  have hB := max_mul_height_bound_le_pow_finrank (F := F) h hA hsum
   have hLogBound : Real.log (max (mulHeightBound fun j => map (Int.castRingHom F) (h j)) 1) ≤
       Real.log A * finrank ℚ F := by
     calc _ ≤ Real.log (A ^ finrank ℚ F) := Real.log_le_log (by positivity) hB

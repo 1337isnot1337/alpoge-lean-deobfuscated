@@ -21,7 +21,7 @@ theorem class_group_torsion_of_power_classes : ClassGroupTorsionFromPowerClasses
     (fun c => algebraMap (𝓞 K) K (FieldCounting.DiscriminantTools.ClassGroupTorsion.gen l c)) hd hm
     (fun p _ h => by simpa using Int.natAbs_dvd_natAbs.mpr h)
     (fun c => ⟨by simpa using FieldCounting.DiscriminantTools.ClassGroupTorsion.gen_ne_zero l c,
-        FieldCounting.DiscriminantTools.ClassGroupTorsion.gen_isLocalPower _ l c⟩)
+        FieldCounting.DiscriminantTools.ClassGroupTorsion.generator_has_power_valuations _ l c⟩)
     (fun i j h => FieldCounting.DiscriminantTools.ClassGroupTorsion.eq_of_gen_ratio_pow l hl i j h)
   have habs : ((discr K).natAbs : ℝ) = |(discr K : ℝ)| := by
     rw [Nat.cast_natAbs, Int.cast_abs]

@@ -119,11 +119,11 @@ private theorem pderiv_changeVar (m j : K) (p : hFLe3 K) :
       constructor <;> ring
 
 private theorem map_changeVar_scaled (G : (hFLe3 K)[X]) (α β m j : K) (lam : hFLe3 K) :
-    hFixSmul (G.map (linearChangeVar m j : hFLe3 K →+* hFLe3 K)) (m * (α + j * β)) (m * β)
+    weightedDirectionalDerivative (G.map (linearChangeVar m j : hFLe3 K →+* hFLe3 K)) (m * (α + j * β)) (m * β)
              (MvPolynomial.C (m ^ 2) * linearChangeVar m j lam) =
-      C (MvPolynomial.C (m ^ 2)) * (hFixSmul G α β lam).map (linearChangeVar m j : hFLe3 K →+* hFLe3 K) := by
+      C (MvPolynomial.C (m ^ 2)) * (weightedDirectionalDerivative G α β lam).map (linearChangeVar m j : hFLe3 K →+* hFLe3 K) := by
   ext1 n
-  simp only [hFixSmul, coeff_add, coeff_C_mul, coeff_pderivCoeffs, coeff_map, coeff_derivative, RingHom.coe_coe,
+  simp only [weightedDirectionalDerivative, coeff_add, coeff_C_mul, coeff_pderivCoeffs, coeff_map, coeff_derivative, RingHom.coe_coe,
     (pderiv_changeVar m j _).1, (pderiv_changeVar m j _).2]
   simp only [map_mul, map_add, map_pow, changeVar_C, map_natCast, map_one]
   ring
@@ -174,7 +174,7 @@ theorem data_map_changeVar {a N : ℕ} {G : (hFLe3 K)[X]} {α β : K} {lam : hFL
     have hDvdDeriv : e.symm h ∣ upper_companion G (derivative G) := by
       have := map_dvd e.symm h1
       rwa [← changeVarEquiv_apply hm j, AlgEquiv.symm_apply_apply] at this
-    have hDvdAux : e.symm h ∣ upper_companion G (hFixSmul G α β lam) := by
+    have hDvdAux : e.symm h ∣ upper_companion G (weightedDirectionalDerivative G α β lam) := by
       have := map_dvd e.symm h2
       rwa [RingHom.coe_coe, ← changeVarEquiv_apply hm j, AlgEquiv.symm_apply_apply] at this
     have hDegLe : h.totalDegree ≤ (e.symm h).totalDegree := by

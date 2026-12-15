@@ -14,7 +14,7 @@ noncomputable section
 namespace ArithmeticCore.V.Vojta.Size2
 open MvPolynomial
 
-private def coeffAbsSum {σ : Type} (P : MvPolynomial σ ℤ) : ℕ :=
+private def coeffL1Norm6 {σ : Type} (P : MvPolynomial σ ℤ) : ℕ :=
   ∑ a ∈ P.support, (P.coeff a).natAbs
 
 private theorem coeff_pderiv2 {σ R : Type} [CommRing R] (i : σ) (P : MvPolynomial σ R)
@@ -40,7 +40,7 @@ private theorem coeff_pderiv2 {σ R : Type} [CommRing R] (i : σ) (P : MvPolynom
   | add p q hp hq =>
     simp [hp, hq, add_mul]
 
-private theorem sum_add_single {σ : Type} (t : σ →₀ ℕ) (i : σ) :
+private theorem sum_exponents_add_single_one3 {σ : Type} (t : σ →₀ ℕ) (i : σ) :
     ((t + Finsupp.single i 1).sum fun _ e => e) = (t.sum fun _ e => e) + 1 := by
   rw [Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl), Finsupp.sum_single_index rfl]
 
@@ -49,9 +49,9 @@ private theorem degree_succ_le_of_mem_pderiv_support {σ R : Type} [CommRing R] 
     (t.sum fun _ e => e) + 1 ≤ P.totalDegree := by
   rw [mem_support_iff, coeff_pderiv2] at ht
   have h := le_totalDegree (mem_support_iff.mpr (left_ne_zero_of_mul ht))
-  rwa [sum_add_single] at h
+  rwa [sum_exponents_add_single_one3] at h
 
-private theorem pderiv_total_degree_lt {σ R : Type} [CommRing R] {i : σ} {P : MvPolynomial σ R}
+private theorem total_degree_pderiv_lt_of_ne_zero2 {σ R : Type} [CommRing R] {i : σ} {P : MvPolynomial σ R}
     (h : pderiv i P ≠ 0) : (pderiv i P).totalDegree < P.totalDegree := by
   obtain ⟨t, ht⟩ := Finset.nonempty_iff_ne_empty.mpr (mt support_eq_empty.mp h)
   have h0 := degree_succ_le_of_mem_pderiv_support ht
@@ -59,10 +59,10 @@ private theorem pderiv_total_degree_lt {σ R : Type} [CommRing R] {i : σ} {P : 
     Finset.sup_le fun s hs => by have := degree_succ_le_of_mem_pderiv_support hs; omega
   omega
 
-private theorem coeff_abs_sum_pderiv_le {σ : Type} (i : σ) (P : MvPolynomial σ ℤ) :
-    coeffAbsSum (pderiv i P) ≤ P.totalDegree * coeffAbsSum P := by
+private theorem coeff_l1_norm_pderiv_le2 {σ : Type} (i : σ) (P : MvPolynomial σ ℤ) :
+    coeffL1Norm6 (pderiv i P) ≤ P.totalDegree * coeffL1Norm6 P := by
   classical
-  unfold coeffAbsSum
+  unfold coeffL1Norm6
   calc ∑ t ∈ (pderiv i P).support, ((pderiv i P).coeff t).natAbs
       ≤ ∑ t ∈ (pderiv i P).support, P.totalDegree * (P.coeff (t + Finsupp.single i 1)).natAbs := by
         refine Finset.sum_le_sum fun t ht => ?_
@@ -84,10 +84,10 @@ private theorem coeff_abs_sum_pderiv_le {σ : Type} (i : σ) (P : MvPolynomial �
         rw [mem_support_iff, coeff_pderiv2] at ht
         exact mem_support_iff.mpr (left_ne_zero_of_mul ht)
 
-private theorem coeff_abs_sum_rename {σ τ : Type} {f : σ → τ} (hf : Function.Injective f)
-    (P : MvPolynomial σ ℤ) : coeffAbsSum (rename f P) = coeffAbsSum P := by
+private theorem coeff_l1_norm_rename_of_injective2 {σ τ : Type} {f : σ → τ} (hf : Function.Injective f)
+    (P : MvPolynomial σ ℤ) : coeffL1Norm6 (rename f P) = coeffL1Norm6 P := by
   classical
-  unfold coeffAbsSum
+  unfold coeffL1Norm6
   rw [support_rename_of_injective hf,
     Finset.sum_image fun _ _ _ _ h => Finsupp.mapDomain_injective hf h]
   simp_rw [coeff_rename_mapDomain f hf]
@@ -123,7 +123,7 @@ private theorem specialize_left_pderiv {γ ι K : Type} [Field K] (c : γ → K)
         simp
       · simp [pderiv_X_of_ne h, pderiv_X_of_ne (Sum.inr_injective.ne h)]
 
-private theorem exists_pderiv_ne_zero_of_degree_ne_zero {ι K : Type} [Field K] [CharZero K] {Q : MvPolynomial ι K}
+private theorem exists_pderiv_ne_zero_of_aeval_eq_zero {ι K : Type} [Field K] [CharZero K] {Q : MvPolynomial ι K}
     (z : ι → K) (hQ : Q ≠ 0) (hz : aeval z Q = 0) : ∃ i, pderiv i Q ≠ 0 := by
   classical
   obtain ⟨s, hs, i, hi⟩ : ∃ s ∈ Q.support, ∃ i, s i ≠ 0 := by
@@ -149,18 +149,18 @@ private theorem exists_pderiv_ne_zero_of_degree_ne_zero {ι K : Type} [Field K] 
 
 private theorem bounded_relation_by_pderiv_descent {γ ι K : Type} [Field K] [CharZero K] (c : γ → K)
     (z : ι → K) (D m : ℕ) : ∀ (k : ℕ) (P : MvPolynomial (γ ⊕ ι) ℤ), P.totalDegree ≤ m → m + k ≤ D →
-      coeffAbsSum P ≤ D ^ k * 2 ^ D → specializeLeft c P ≠ 0 → aeval (Sum.elim c z) P = 0 →
-      ∃ Q : MvPolynomial (γ ⊕ ι) ℤ, Q.totalDegree ≤ D ∧ coeffAbsSum Q ≤ D ^ D * 2 ^ D ∧
+      coeffL1Norm6 P ≤ D ^ k * 2 ^ D → specializeLeft c P ≠ 0 → aeval (Sum.elim c z) P = 0 →
+      ∃ Q : MvPolynomial (γ ⊕ ι) ℤ, Q.totalDegree ≤ D ∧ coeffL1Norm6 Q ≤ D ^ D * 2 ^ D ∧
         aeval (Sum.elim c z) Q = 0 ∧ ∃ i, aeval (Sum.elim c z) (pderiv (.inr i) Q) ≠ 0 := by
   induction m using Nat.strong_induction_on with
   | _ m ih =>
   intro k P hdeg hAuxBound6 hnorm hP0 hPz
-  obtain ⟨i, hi⟩ := exists_pderiv_ne_zero_of_degree_ne_zero z hP0 (by rwa [aeval_specialize_left])
+  obtain ⟨i, hi⟩ := exists_pderiv_ne_zero_of_aeval_eq_zero z hP0 (by rwa [aeval_specialize_left])
   rw [← specialize_left_pderiv] at hi
   by_cases hPi : aeval (Sum.elim c z) (pderiv (.inr i) P) = 0
-  · have hlt := pderiv_total_degree_lt fun h => hi (by rw [h, specializeLeft, map_zero])
+  · have hlt := total_degree_pderiv_lt_of_ne_zero2 fun h => hi (by rw [h, specializeLeft, map_zero])
     refine ih _ (hlt.trans_le hdeg) (k + 1) _ le_rfl (by omega) ?_ hi hPi
-    calc coeffAbsSum (pderiv (.inr i) P) ≤ P.totalDegree * coeffAbsSum P := coeff_abs_sum_pderiv_le _ _
+    calc coeffL1Norm6 (pderiv (.inr i) P) ≤ P.totalDegree * coeffL1Norm6 P := coeff_l1_norm_pderiv_le2 _ _
       _ ≤ D * (D ^ k * 2 ^ D) := Nat.mul_le_mul (by omega) hnorm
       _ = D ^ (k + 1) * 2 ^ D := by ring
   · have hk : D ^ k ≤ D ^ D := by
@@ -218,7 +218,7 @@ private theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x :
   obtain ⟨H, hH, ⟨hd, hn⟩, hHx⟩ := hx
   exact ⟨H, hH, ⟨hd.trans h, hn.trans (Nat.pow_le_pow_right two_pos h)⟩, hHx⟩
 
-private theorem absorb_presentation_height_terms {G G' : ℕ → ℕ} (hG : Lift G G') (g : ℕ) :
+private theorem growth_double_sq_add_growth_double_le_lift {G G' : ℕ → ℕ} (hG : Lift G G') (g : ℕ) :
     G (g + g) * G (g + g) + G (g + g) ≤ G' g := by
   obtain ⟨⟨hmono, hPowBound8⟩, hIterate⟩ := hG
   have hsq : ∀ b, b * b + b ≤ G b := fun b => le_trans (by
@@ -259,9 +259,9 @@ theorem relative_dependence_bound_of_lift : RelativeRelationOfDependence := by
   obtain ⟨Q, hDegBound2, hQNorm, hQ, i, hi⟩ := bounded_relation_by_pderiv_descent c z (G (g + g)) (G (g + g)) 0
     (rename (Sum.map Subtype.val id) H) ((totalDegree_rename_le _ _).trans hHDegree)
     (Nat.add_zero _).le
-    (by rw [coeff_abs_sum_rename hinj, pow_zero, one_mul]; exact hNormLe14) hsub
+    (by rw [coeff_l1_norm_rename_of_injective2 hinj, pow_zero, one_mul]; exact hNormLe14) hsub
     (by rw [aeval_rename, Sum.elim_comp_map]; exact hEigen)
-  have hb := absorb_presentation_height_terms hG g
+  have hb := growth_double_sq_add_growth_double_le_lift hG g
   refine ⟨Q, ⟨by omega, hQNorm.trans ?_⟩, hQ, i, hi⟩
   calc G (g + g) ^ G (g + g) * 2 ^ G (g + g) ≤ (2 ^ G (g + g)) ^ G (g + g) * 2 ^ G (g + g) :=
         Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (Nat.lt_two_pow_self).le _)

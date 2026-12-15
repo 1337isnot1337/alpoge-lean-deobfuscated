@@ -15,7 +15,7 @@ open ArithmeticCore
 open D E
 
 def curveHeightMultiplier : ℕ → ℕ → ℕ → ℕ := Curves2.integralReductionThreshold Curves2.cubicConstant
-def instanceSize (a N d : ℕ) : ℕ := IntegralCoordinateTransfer.transferBound (Curves2.heightScaleFactor
+def instanceSize (a N d : ℕ) : ℕ := IntegralCoordinateTransfer.transferBound (Curves2.curveSelectionDegreeBound
     a N d)
 
 end ArithBounds.EffectiveMordell2
@@ -39,17 +39,17 @@ def LargeHeightAuxiliaryConstruction (c : ℕ → ℕ → ℕ → ℕ) : Prop :=
       (J₀ : ℝ) ≤ J ∧ Q * (1 + Real.log |(discr F : ℝ)|) ≤ J ∧ 0 ≤ heightParam ∧
       (∀ l, Real.log (max 1 (house (z l : F))) ≤ heightParam * Curves2.fiveVariableWeights a l * J ∧ heightParam *
           Curves2.fiveVariableWeights a l ≤ 1 / 5) ∧
-      (∀ i, (Curves2.curveRelations poly4 m0 i).totalDegree ≤ Curves2.heightScaleFactor a N d ∧
+      (∀ i, (Curves2.curveRelations poly4 m0 i).totalDegree ≤ Curves2.curveSelectionDegreeBound a N d ∧
         (∀ m, Q * Real.log (max 1 (house (((Curves2.curveRelations poly4 m0 i).coeff m : 𝓞 F) : F))) ≤
             J) ∧
         MvPolynomial.eval z (Curves2.curveRelations poly4 m0 i) = 0) ∧
       integerLogHeight (Algebra.norm ℤ (z 0)) ≤ J / 5 ∧
-      (d * Curves2.witnessWeightBound a N * heightParam : ℝ) + 1 / Curves2.heightScaleFactor a N d ≤
+      (d * Curves2.witnessWeightBound a N * heightParam : ℝ) + 1 / Curves2.curveSelectionDegreeBound a N d ≤
           (Curves2.witnessWeightBound a N + 1 : ℕ) * (integerLogHeight (Algebra.norm ℤ (z 0)) / J) ∧
-      M ≠ 0 ∧ integerLogHeight M ≤ Curves2.heightScaleFactor a N d * J ∧
+      M ≠ 0 ∧ integerLogHeight M ≤ Curves2.curveSelectionDegreeBound a N d * J ∧
       ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)), ¬ (p : ℤ) ∣ M →
-          Curves2.heightScaleFactor a N d < p →
-        ∃ (α' β' : PrimeFieldClosure p) (homogeneousCoeffs : hFLe3 (PrimeFieldClosure p)), Curves2.RingAdmissible a N (poly4.map
+          Curves2.curveSelectionDegreeBound a N d < p →
+        ∃ (α' β' : PrimeFieldClosure p) (homogeneousCoeffs : hFLe3 (PrimeFieldClosure p)), Curves2.WeightedMonicFormOverRing a N (poly4.map
             (MvPolynomial.map σ)) ∧
           Curves2.ReducedCurveData a N ((poly4.map (MvPolynomial.map σ)).map (MvPolynomial.map
               Curves2.wittReduction)) α' β' homogeneousCoeffs ∧

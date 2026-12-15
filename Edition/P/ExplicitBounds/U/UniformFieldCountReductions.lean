@@ -17,14 +17,14 @@ namespace ArithBounds.CountingFieldsBounds2.UniformCountConsequences
 open CountingFields2
 open _root_.NumberField Module
 
-theorem at_most_mono {S T : Set Subfields2} {x y : ℝ} (hT : AtMost2 T x) (hsub : S ⊆ T)
-    (hxy : x ≤ y) : AtMost2 S y :=
+theorem at_most_mono {S T : Set EmbeddedNumberField} {x y : ℝ} (hT : FiniteWithCardAtMost T x) (hsub : S ⊆ T)
+    (hxy : x ≤ y) : FiniteWithCardAtMost S y :=
   ⟨hT.1.subset hsub, ((Nat.cast_le.2 (Set.ncard_le_ncard hsub hT.1)).trans hT.2).trans hxy⟩
 
-theorem at_most_of_bounded_union {S : Set Subfields2} {T : ℕ → Set Subfields2} {C ε X Y : ℝ}
+theorem at_most_of_bounded_union {S : Set EmbeddedNumberField} {T : ℕ → Set EmbeddedNumberField} {C ε X Y : ℝ}
     (hC : 0 ≤ C) (hε : 0 ≤ ε)
-    (hT : ∀ m : ℕ, 0 < m → AtMost2 (T m) (C * (m : ℝ) ^ ε)) (hY : 0 ≤ Y) (hYX : Y ≤ X)
-    (hsub : S ⊆ ⋃ m ∈ Finset.Icc 1 ⌊Y⌋₊, T m) : AtMost2 S (Y * (C * X ^ ε)) := by
+    (hT : ∀ m : ℕ, 0 < m → FiniteWithCardAtMost (T m) (C * (m : ℝ) ^ ε)) (hY : 0 ≤ Y) (hYX : Y ≤ X)
+    (hsub : S ⊆ ⋃ m ∈ Finset.Icc 1 ⌊Y⌋₊, T m) : FiniteWithCardAtMost S (Y * (C * X ^ ε)) := by
   have hX : 0 ≤ X := hY.trans hYX
   have hfin : (⋃ m ∈ Finset.Icc 1 ⌊Y⌋₊, T m).Finite :=
     (Finset.Icc 1 ⌊Y⌋₊).finite_toSet.biUnion fun m hm => (hT m (Finset.mem_Icc.1 hm).1).1
@@ -77,7 +77,7 @@ theorem nearly_linear_of_unramified_outside {C : ℕ → ℕ} (h : UnramifiedOut
   rw [Real.rpow_add hXPos2, Real.rpow_one]
   ring
 
-theorem malle_upper_of_unramified_outside2 {C : ℕ → ℕ} (index : FieldCounting.DiscriminantTools.indexDvdDiscr) (h :
+theorem malle_upper_of_unramified_outside2 {C : ℕ → ℕ} (index : FieldCounting.DiscriminantTools.RamifiedPrimeHasIndexPowerDivisor) (h :
     UnramifiedOutsideWith2 C) :
     MalleUpperWith2 C := by
   intro g d a hd ha X hX

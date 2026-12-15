@@ -18,7 +18,7 @@ private theorem alg_of_size_mono2 {g g' : ℕ} {x : E.K} (h : g ≤ g') (hx : Al
   obtain ⟨H, hH, hb, hx⟩ := hx
   exact ⟨H, hH, ⟨hb.1.trans h, hb.2.trans (Nat.pow_le_pow_right two_pos h)⟩, hx⟩
 
-private theorem alg_of_size_intCast {g : ℕ} {m : ℤ} (hm : m.natAbs ≤ 2 ^ g) :
+private theorem alg_of_size_int_cast_of_nat_abs_le_pow {g : ℕ} {m : ℤ} (hm : m.natAbs ≤ 2 ^ g) :
     AlgOfSize2 (g + 1) E.y (m : E.K) := by
   classical
   set H : MvPolynomial (Option E.τ) ℤ := X none - C m
@@ -76,7 +76,7 @@ private theorem alg_of_size_prod_iterate {ι : Type} (s : Finset ι) (f : ι →
     exact (alg_of_size_add_mul_iterate hG hA h (Nat.le_add_right _ _) le_rfl (hf a (by simp))
       (ih fun i hi => hf i (by simp [hi]))).2
 
-private theorem alg_of_size_aeval_five_iterates {ι : Type} {g : ℕ} (w : ι → E.K) {P : MvPolynomial ι ℤ}
+private theorem alg_of_size_aeval_of_alg_of_size {ι : Type} {g : ℕ} (w : ι → E.K) {P : MvPolynomial ι ℤ}
     (hP : Bounded2 g P) (hw : ∀ l, AlgOfSize2 h E.y (w l))
     (hc : ∀ m : ℤ, m.natAbs ≤ 2 ^ g → AlgOfSize2 h E.y (m : E.K)) :
     AlgOfSize2 (G^[2 * g + 1 + 2 ^ g] h) E.y (aeval w P) := by
@@ -106,7 +106,7 @@ private theorem alg_of_size_aeval_five_iterates {ι : Type} {g : ℕ} (w : ι �
 
 end Preliminaries
 
-private theorem iterate_le_step_bound {G' : ℕ → ℕ} (hIndexJ : IteratedLift 1 G G') {g n : ℕ}
+private theorem iterate_le_of_iterated_lift_one {G' : ℕ → ℕ} (hIndexJ : IteratedLift 1 G G') {g n : ℕ}
     (hn : n ≤ (g + 2) ^ (g + 2) + 1) : G^[n] g ≤ G' g := by
   have hlt : ∀ b, b + 2 ≤ G b := fun b => (Nat.le_self_pow (by omega) (b + 2)).trans (hIndexJ.1.2 b)
   have hG : id ≤ G := fun b => by have := hlt b; simp only [id]; omega
@@ -130,16 +130,16 @@ theorem extended_size_bounds_of_iterated_lift : QuotientDetBoundsOfArithmetic :=
   have hlt : ∀ b, b + 2 ≤ G b := fun b => (Nat.le_self_pow (by omega) (b + 2)).trans (hIndexJ.1.2 b)
   have hG : ∀ b, b ≤ G b := fun b => by have := hlt b; omega
   have hc : ∀ m : ℤ, m.natAbs ≤ 2 ^ g → AlgOfSize2 (G g) E.y (m : E.K) := fun m hm =>
-    alg_of_size_mono2 (by have := hlt g; omega) (alg_of_size_intCast hm)
+    alg_of_size_mono2 (by have := hlt g; omega) (alg_of_size_int_cast_of_nat_abs_le_pow hm)
   have hlift : ∀ x : E.K, AlgOfSize2 g E.y x → AlgOfSize2 (G^[0] (G g)) E.y x :=
     fun x hx => alg_of_size_mono2 (hG g) hx
   have hfin : ∀ (n : ℕ) (x : E.K), n + 1 ≤ (g + 2) ^ (g + 2) + 1 →
       AlgOfSize2 (G^[n] (G g)) E.y x → AlgOfSize2 (G' g) E.y x := fun n x hn hx =>
-    alg_of_size_mono2 (by rw [← Function.iterate_succ_apply]; exact iterate_le_step_bound hIndexJ hn) hx
+    alg_of_size_mono2 (by rw [← Function.iterate_succ_apply]; exact iterate_le_of_iterated_lift_one hIndexJ hn) hx
   have hp : 1 ≤ 2 ^ g := Nat.one_le_two_pow
   refine ⟨fun w x hw ⟨a, b, ha, hb, hNonneg6, hx⟩ => ?_, fun M hcard hM => ?_⟩
-  · have hva := alg_of_size_aeval_five_iterates hG hA (G g) w ha (fun l => hlift _ (hw l)) hc
-    have hvb := alg_of_size_aeval_five_iterates hG hA (G g) w hb (fun l => hlift _ (hw l)) hc
+  · have hva := alg_of_size_aeval_of_alg_of_size hG hA (G g) w ha (fun l => hlift _ (hw l)) hc
+    have hvb := alg_of_size_aeval_of_alg_of_size hG hA (G g) w hb (fun l => hlift _ (hw l)) hc
     have hinv : AlgOfSize2 (G^[2 * g + 1 + 2 ^ g + 1] (G g)) E.y (aeval w b)⁻¹ := by
       rw [Function.iterate_succ_apply']
       exact (hA E _ _ _ hvb hvb).2.2.2.1

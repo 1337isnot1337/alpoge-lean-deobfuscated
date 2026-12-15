@@ -346,9 +346,9 @@ theorem data_of_norm_denominator_bound : dataFromNormDenominatorBound := by
     rw [upper_companion, map_norm_adjoin_root_mk baseHom hF.monic, hMapEqMinpoly, hnorm, hAevalMapEq]
   have hd := derivation_eval_chain_rule2 C i s G
   rw [← hPsiDef3, hs, map_zero] at hd
-  have hf : (hFixSmul G 0 (-1) (MvPolynomial.C (l : K) * MvPolynomial.X 0 ^ (a - 1))).eval₂ ψ s =
+  have hf : (weightedDirectionalDerivative G 0 (-1) (MvPolynomial.C (l : K) * MvPolynomial.X 0 ^ (a - 1))).eval₂ ψ s =
       (derivative G).eval₂ ψ s * ((l : Ω) + C.d s) := by
-    simp only [hFixSmul, eval₂_add, eval₂_mul, eval₂_C, map_mul, map_pow, map_zero, map_neg, map_one,
+    simp only [weightedDirectionalDerivative, eval₂_add, eval₂_mul, eval₂_C, map_mul, map_pow, map_zero, map_neg, map_one,
         zero_mul,
       zero_add]
     have h1 : ψ (MvPolynomial.X 0) = 1 := by simp [hPsiDef3]
@@ -362,7 +362,7 @@ theorem data_of_norm_denominator_bound : dataFromNormDenominatorBound := by
   have hΔ : baseHom (upper_companion G (derivative G)) ≠ 0 := by
     rw [hres]
     exact Algebra.norm_ne_zero_iff.2 hG'
-  have hΦ : baseHom (upper_companion G (hFixSmul G 0 (-1) (MvPolynomial.C (l : K) * MvPolynomial.X 0 ^ (a - 1)))) =
+  have hΦ : baseHom (upper_companion G (weightedDirectionalDerivative G 0 (-1) (MvPolynomial.C (l : K) * MvPolynomial.X 0 ^ (a - 1)))) =
       baseHom (upper_companion G (derivative G)) * ν := by
     rw [hres, hres, hf, map_mul]
   let ρ : hFLe3 K →+* AlgNumbers[X] := MvPolynomial.eval₂Hom (Polynomial.C.comp i) ![1, X]
@@ -409,9 +409,9 @@ theorem data_of_norm_denominator_bound : dataFromNormDenominatorBound := by
       rcases hirr.isUnit_or_isUnit hMapEq12 with h | h
       · exact Or.inl (key P (isUnit_iff_exists_inv.2 ⟨_, hlc⟩) h)
       · exact Or.inr (key Q (isUnit_iff_exists_inv.2 ⟨_, (mul_comm _ _).trans hlc⟩) h)
-  · intro h hDvdDelta hFactorSpec
-    obtain ⟨k, hk⟩ := hDvdDelta
-    obtain ⟨m, hm⟩ := hFactorSpec
+  · intro h hDividesDerivativeNorm hDividesDirectionalNorm
+    obtain ⟨k, hk⟩ := hDividesDerivativeNorm
+    obtain ⟨m, hm⟩ := hDividesDirectionalNorm
     have hDeltaProductNeZero := hΔ
     rw [hk, map_mul] at hDeltaProductNeZero
     have hMapHNeZero : baseHom h ≠ 0 := left_ne_zero_of_mul hDeltaProductNeZero
@@ -426,15 +426,15 @@ theorem data_of_norm_denominator_bound : dataFromNormDenominatorBound := by
       have := hρ k
       rw [h0, map_zero] at this
       exact_mod_cast this
-    have hRelationAtMK := hR (ρ m) (ρ k) hB (by rw [← hρ, ← hρ, hMapMEqMul]; push_cast; ring)
+    have hDenominatorDegreeGtTwiceCover := hR (ρ m) (ρ k) hB (by rw [← hρ, ← hρ, hMapMEqMul]; push_cast; ring)
     have hNatDegree3 : (ρ k).natDegree ≤ k.totalDegree := dehomogenize_nat_degree_le i k
     have hom : ∀ j ≤ G.natDegree, (G.coeff j).IsHomogeneous (a * (G.natDegree - j)) := by
       intro j hj
       rw [hF.deg] at hj ⊢
       exact hF.hom j hj
-    have hTotalDegreeEstimate := derivative_norm_total_degree_le hF.monic hom
+    have hDerivativeNormDegreeLe := derivative_norm_total_degree_le hF.monic hom
     rw [hk, MvPolynomial.totalDegree_mul_of_isDomain (fun h0 => hMapHNeZero (by rw [h0, map_zero]))
-      (fun h0 => hMapKNeZero (by rw [h0, map_zero])), hF.deg] at hTotalDegreeEstimate
+      (fun h0 => hMapKNeZero (by rw [h0, map_zero])), hF.deg] at hDerivativeNormDegreeLe
     have e : C.degree3 * (a * (C.degree3 - 1)) = a * C.degree3 * (C.degree3 - 1) := by ring
     omega
 

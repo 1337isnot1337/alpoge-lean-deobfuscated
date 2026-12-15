@@ -46,7 +46,7 @@ theorem _root_.ArithmeticCore.canTransfer.eventually_tower_norm_le_one (n : ℕ)
     [ArithmeticCore.canTransfer.Control (n : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p}
     (T : TowerConstants2 W n s.lam s.etaOfScale), ∀ j ≤ n, ∀ E, Uniform2 E → norm2 (T.G j E) ≤ 1 := by
   filter_upwards [ArithmeticCore.canTransfer.eventually_scale_bounds,
-    ArithmeticCore.canTransfer.eventually_log_power_absorption n 0 0 (ArithmeticCore.canTransfer.le_T (n : ℝ))] with s hs hn p _ _ W T j hj E hE
+    ArithmeticCore.canTransfer.eventually_log_power_absorption n 0 0 (ArithmeticCore.canTransfer.linear_approach_le_t (n : ℝ))] with s hs hn p _ _ W T j hj E hE
   rw [← sq_le_one_iff₀ (normOf_nonneg _), (T.G_norm_sq_and_gaussian_moments j hj E hE).1]
   have hj' : (j : ℝ) ≤ n := by exact_mod_cast hj
   calc (j : ℝ) * dyadicScale s.etaOfScale ≤ j * s.invLogPow 2 := mul_le_mul_of_nonneg_left hs.variance_le_two (Nat.cast_nonneg _)

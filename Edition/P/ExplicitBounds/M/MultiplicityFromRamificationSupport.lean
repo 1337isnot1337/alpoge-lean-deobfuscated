@@ -14,7 +14,7 @@ open NumberField Module CountingFields2
 namespace DiscriminantSupport
 
 theorem discr_fiber_subset_unramified_outside (d D : ℕ) :
-    {K : Subfields2 | finrank ℚ K.1 = d ∧ (discr K.1).natAbs = D} ⊆
+    {K : EmbeddedNumberField | finrank ℚ K.1 = d ∧ (discr K.1).natAbs = D} ⊆
       {K | finrank ℚ K.1 = d ∧ ∀ p : ℕ, p.Prime → (p : ℤ) ∣ discr K.1 → p ∣ D} := by
   rintro K ⟨hd, hD⟩
   exact ⟨hd, fun p _ hp => hD ▸ Int.natCast_dvd.1 hp⟩

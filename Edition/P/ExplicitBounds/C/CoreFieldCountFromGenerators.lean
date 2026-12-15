@@ -76,7 +76,7 @@ theorem core_count_from_generators : CoreCountFromGenerators := by
   classical
   cases d with
   | zero =>
-    have hS : {K : Subfields2 | finrank ℚ K.1 = 0 ∧ (discr K.1).natAbs ≤ M ∧
+    have hS : {K : EmbeddedNumberField | finrank ℚ K.1 = 0 ∧ (discr K.1).natAbs ≤ M ∧
         ∀ p : ℕ, p.Prime → (p : ℤ) ∣ discr K.1 → p ∣ m} = ∅ := by
       ext K
       simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
@@ -104,9 +104,9 @@ theorem core_count_from_generators : CoreCountFromGenerators := by
       have h2 : Real.exp (Real.log M) = M := Real.exp_log hMPos
       have h3 : Real.exp (Real.log M) ≤ Real.exp J := Real.exp_le_exp.mpr (by linarith)
       linarith
-    set P : Subfields2 → Prop := fun K => finrank ℚ K.1 = n + 1 ∧ (discr K.1).natAbs ≤ M ∧
+    set P : EmbeddedNumberField → Prop := fun K => finrank ℚ K.1 = n + 1 ∧ (discr K.1).natAbs ≤ M ∧
       ∀ p : ℕ, p.Prime → (p : ℤ) ∣ discr K.1 → p ∣ m
-    have hgen : ∀ K : Subfields2, P K → ∃ α : (Fin (n + 1) → Fin (n + 1)) → K.1,
+    have hgen : ∀ K : EmbeddedNumberField, P K → ∃ α : (Fin (n + 1) → Fin (n + 1)) → K.1,
         IntermediateField.adjoin ℚ (Set.range α) = ⊤ ∧ ∀ π, α π = 0 ∨
           ∃ z, FieldCounting.MinimalConjugateVector m π z ∧ ‖z‖ ≤ Real.exp ((c n : ℕ) * J) ∧ z 0 =
               FieldCounting.FieldEmbeddings.restrict2 K (α π) := by
@@ -115,17 +115,17 @@ theorem core_count_from_generators : CoreCountFromGenerators := by
       obtain ⟨α, hα, hGeneratorBound⟩ := generated n K.1 (FieldCounting.FieldEmbeddings.restrict2 K) m hd
           (fun x => discriminant K.1 (FieldCounting.FieldEmbeddings.restrict2 K) m x hp)
       refine ⟨α, hα, fun π => ?_⟩
-      rcases hGeneratorBound π with h0 | ⟨z, hz, hzNe2, hZNonneg3⟩
+      rcases hGeneratorBound π with h0 | ⟨z, hz, hConjugateNormBound, hFirstEntryEqImage⟩
       · exact Or.inl h0
-      · refine Or.inr ⟨z, hz, le_trans hzNe2 (Real.exp_le_exp.mpr ?_), hZNonneg3⟩
+      · refine Or.inr ⟨z, hz, le_trans hConjugateNormBound (Real.exp_le_exp.mpr ?_), hFirstEntryEqImage⟩
         have hD1 := FieldCounting.FieldEmbeddings.one_le_abs_discr K.1
         have hAbsDiscrLeM : |(discr K.1 : ℝ)| ≤ M := by
           rw [← Int.cast_abs, Int.abs_eq_natAbs]
           exact_mod_cast hD
         have hLogDiscrLeLogM : Real.log |(discr K.1 : ℝ)| ≤ Real.log M := Real.log_le_log (by linarith) hAbsDiscrLeM
         exact mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
-    choose α hAdjoinTop3 hRoots7 using hgen
-    let tuple : Subfields2 → (Fin (n + 1) → Fin (n + 1)) → ℂ := fun K π =>
+    choose α hAdjoinTop3 hGeneratorAlternatives using hgen
+    let tuple : EmbeddedNumberField → (Fin (n + 1) → Fin (n + 1)) → ℂ := fun K π =>
       if h : P K then FieldCounting.FieldEmbeddings.restrict2 K (α K h π) else 0
     have hinj : Set.InjOn tuple {K | P K} := by
       intro K₁ h₁ K₂ h₂ hg
@@ -142,7 +142,7 @@ theorem core_count_from_generators : CoreCountFromGenerators := by
       apply Subtype.ext
       rw [FieldCounting.FieldEmbeddings.eq_adjoin_coe_range K₁ _ (hAdjoinTop3 K₁ h₁'), FieldCounting.FieldEmbeddings.eq_adjoin_coe_range K₂
           _ (hAdjoinTop3 K₂ h₂'), hAlphaFunctionsEq]
-    have hbound : ∀ t : Finset Subfields2, ↑t ⊆ {K | P K} →
+    have hbound : ∀ t : Finset EmbeddedNumberField, ↑t ⊆ {K | P K} →
         (t.card : ℝ) ≤ (Real.exp (J / (e + 1)) + 1) ^ N := by
       intro t ht
       let T : (Fin (n + 1) → Fin (n + 1)) → Finset ℂ :=
@@ -154,10 +154,10 @@ theorem core_count_from_generators : CoreCountFromGenerators := by
         obtain ⟨hy0, K, hK, rfl⟩ := hy
         have hPK : P K := ht hK
         simp only [tuple, dite_eq_left hPK] at hy0 ⊢
-        rcases hRoots7 K hPK π with h0 | ⟨z, hz, hzNe2, hZNonneg3⟩
+        rcases hGeneratorAlternatives K hPK π with h0 | ⟨z, hz, hConjugateNormBound, hFirstEntryEqImage⟩
         · exact absurd (by rw [h0, map_zero] :
                              FieldCounting.FieldEmbeddings.restrict2 K (α K hPK π) = 0) hy0
-        · exact ⟨z, hz, hzNe2, hZNonneg3⟩
+        · exact ⟨z, hz, hConjugateNormBound, hFirstEntryEqImage⟩
       have hsub : t.image tuple ⊆ Fintype.piFinset fun π => insert 0 (T π) := by
         intro y hy
         obtain ⟨K, hK, rfl⟩ := Finset.mem_image.mp hy
@@ -173,7 +173,7 @@ theorem core_count_from_generators : CoreCountFromGenerators := by
         rw [Fintype.card_piFinset] at this
         exact_mod_cast this
       have h2 : ∏ π, ((insert 0 (T π)).card : ℝ) ≤
-          ∏ perm4 : Fin (n + 1) → Fin (n + 1), (Real.exp (J / (e + 1)) + 1) := by
+          ∏ indexMap : Fin (n + 1) → Fin (n + 1), (Real.exp (J / (e + 1)) + 1) := by
         refine Finset.prod_le_prod₀ (fun π _ => Nat.cast_nonneg _) fun π _ => ?_
         have := Finset.card_insert_le (0 : ℂ) (T π)
         have h3 : ((insert 0 (T π)).card : ℝ) ≤ (T π).card + 1 := by exact_mod_cast this

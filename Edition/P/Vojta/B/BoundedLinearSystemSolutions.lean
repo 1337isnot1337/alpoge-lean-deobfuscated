@@ -11,18 +11,18 @@ public import P.Vojta.A.AlgebraicSizeEstimateAssembly
 namespace ArithmeticCore.V.Vojta
 open Matrix Submodule Module
 
-private theorem alg_of_size_mono2 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ}
+private theorem algOfSize_mono16 {τ K : Type} [CommRing K] {y : τ → K} {x : K} {g g' : ℕ}
     (h : g ≤ g') (hx : AlgOfSize2 g y x) : AlgOfSize2 g' y x := by
   obtain ⟨H, hH, hb, hz⟩ := hx
   exact ⟨H, hH, ⟨hb.1.trans h, hb.2.trans (Nat.pow_le_pow_right two_pos h)⟩, hz⟩
 
-private theorem alg_of_size_zero {τ K : Type} [CommRing K] (y : τ → K) {g : ℕ} (hg : 1 ≤ g) :
+private theorem algOfSize_zero10 {τ K : Type} [CommRing K] (y : τ → K) {g : ℕ} (hg : 1 ≤ g) :
     AlgOfSize2 g y 0 := by
   refine ⟨MvPolynomial.X none, MvPolynomial.X_ne_zero _, ⟨?_, ?_⟩, by simp⟩
   · simpa using hg
   · simpa [MvPolynomial.support_X] using Nat.one_le_two_pow
 
-private theorem wronskian_mem_degree_one {K n : Type} [Field K] [CharZero K] [Fintype n] [DecidableEq n]
+private theorem det_mem_intermediateField {K n : Type} [Field K] [CharZero K] [Fintype n] [DecidableEq n]
     (L : IntermediateField ℚ K) (M : Matrix n n K) (hM : ∀ i j, M i j ∈ L) : M.det ∈ L := by
   rw [det_apply]
   refine sum_mem fun σ _ => ?_
@@ -112,12 +112,12 @@ theorem Size2.bounded_linear_solution_of_lift : Size2.CramerBoundOfArithmeticAnd
     have hDLe4 := (hR E g (Fin r)).2 M hr fun i l => (hM i l).2
     have hdU := (hR E g (Fin r)).2 _ hr fun i l => (hU i l).2
     have hinv := (hMAux8 E (G g) _ _ hDLe4 hDLe4).2.2.2.1
-    refine ⟨mul_mem (inv_mem (wronskian_mem_degree_one L M fun i l => (hM i l).1))
-      (wronskian_mem_degree_one L _ fun i l => (hU i l).1), alg_of_size_mono2 hle ?_⟩
+    refine ⟨mul_mem (inv_mem (det_mem_intermediateField L M fun i l => (hM i l).1))
+      (det_mem_intermediateField L _ fun i l => (hU i l).1), algOfSize_mono16 hle ?_⟩
     simpa [Function.iterate_succ_apply'] using
-      (hMAux8 E (G (G g)) _ _ hinv (alg_of_size_mono2 (hlt _).le hdU)).2.1
+      (hMAux8 E (G (G g)) _ _ hinv (algOfSize_mono16 (hlt _).le hdU)).2.1
   · rw [Function.extend_apply' _ _ _ fun ⟨k, hk⟩ => hj ⟨k, hk⟩, Pi.zero_apply]
-    exact ⟨zero_mem L, alg_of_size_zero _
+    exact ⟨zero_mem L, algOfSize_zero10 _
       (((Nat.zero_le _).trans_lt (hlt (G (G g)))).trans_le hle)⟩
 
 end ArithmeticCore.V.Vojta

@@ -12,7 +12,7 @@ noncomputable section
 namespace ArithmeticCore.V.Vojta.Size2
 open MvPolynomial
 
-private lemma polynomial_bound_mono {σ : Type} {a b : ℕ} {P : MvPolynomial σ ℤ} (h : Bounded2 a P) (hab : a ≤ b) :
+private lemma bounded_mono84 {σ : Type} {a b : ℕ} {P : MvPolynomial σ ℤ} (h : Bounded2 a P) (hab : a ≤ b) :
     Bounded2 b P :=
   ⟨h.1.trans hab, h.2.trans (Nat.pow_le_pow_right (by norm_num) hab)⟩
 
@@ -22,7 +22,7 @@ private lemma bounded_one {σ : Type} (g : ℕ) : Bounded2 g (1 : MvPolynomial �
   rw [support_one]
   simpa using Nat.one_le_two_pow
 
-private lemma bounded_sum_alg_equiv_coeff {σ : Type} {g : ℕ} {R : MvPolynomial (Option σ) ℤ} (h : Bounded2 g R) (k : ℕ) :
+private lemma bounded_coeff_option_equiv_left {σ : Type} {g : ℕ} {R : MvPolynomial (Option σ) ℤ} (h : Bounded2 g R) (k : ℕ) :
     Bounded2 g ((optionEquivLeft ℤ σ R).coeff k) := by
   classical
   refine ⟨(totalDegree_coeff_optionEquivLeft_le ℤ σ R k).trans h.1, le_trans ?_ h.2⟩
@@ -50,7 +50,7 @@ private lemma aeval_eq_eval_option_equiv_left {σ K : Type} [CommRing K] (x : K)
     | none => simp [hp, optionEquivLeft_X_none]
     | some i => simp [hp, optionEquivLeft_X_some]
 
-private lemma growth_le_of_lift {G G' : ℕ → ℕ} (hL : Lift G G') (b : ℕ) : G b ≤ G' b := by
+private lemma growth_le_lift3 {G G' : ℕ → ℕ} (hL : Lift G G') (b : ℕ) : G b ≤ G' b := by
   have auxiliaryBlockCompatibility : id ≤ G := fun c => by
     have h1 := hL.1.2 c
     have h2 : c + 2 < (c + 2) ^ (c + 2) := Nat.lt_pow_self (by omega)
@@ -75,7 +75,7 @@ theorem specialisation_bound_of_relation : SpecialisationOfQuotientBound := by
     rw [hq, Polynomial.coeff_X_pow_mul']
     simp
   refine ⟨p.coeff k, hpk,
-    polynomial_bound_mono (bounded_sum_alg_equiv_coeff hRb _) (growth_le_of_lift hL g), ?_⟩
+    bounded_mono84 (bounded_coeff_option_equiv_left hRb _) (growth_le_lift3 hL g), ?_⟩
   intro F _ w' hs hw'
   have hqPos2 : q.eval₂ (aeval E.y).toRingHom (aeval w h) = 0 := by
     have h1 := hBezout2

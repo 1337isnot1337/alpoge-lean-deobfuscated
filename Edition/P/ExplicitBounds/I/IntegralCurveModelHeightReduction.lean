@@ -43,7 +43,7 @@ private theorem height_contribution_le {a N d n c j : ℕ} (hn : n ≤ a * N) (h
     _ ≤ heightContributionBound a N d * X := mul_le_mul_of_nonneg_right hSumLeBound (by linarith)
 
 private theorem log_house_derivative_coeff_le {a N : ℕ}
-    {poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]} (hG : RingAdmissible a N poly4) {L : ℝ} (hL : 0 ≤ L)
+    {poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]} (hG : WeightedMonicFormOverRing a N poly4) {L : ℝ} (hL : 0 ≤ L)
     (hCoeffLogHouseLe : ∀ i e, Real.log (max 1 (house (((poly4.coeff i).coeff e : 𝓞 F) : F))) ≤ L) (i e) :
     Real.log (max 1 (house ((((derivative poly4).coeff i).coeff e : 𝓞 F) : F))) ≤ N + L := by
   rw [coeff_derivative2, MvPolynomial.coeff_C_mul]
@@ -117,7 +117,7 @@ theorem height_bound_or_exists_bounded_point :
       StatementData.ht t ≤ (heightReductionConstant heightConstant3) a N d * dataHeight G α β lam ∨
       ∃ (poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (α₁ β₁ : 𝓞 F) (cofactor : MvPolynomial (Fin 2) (𝓞 F))
         (s' t' : F),
-        RingAdmissible a N poly4 ∧
+        WeightedMonicFormOverRing a N poly4 ∧
         Data2 a N (mapToField poly4) (α₁ : F) (β₁ : F) (cofactor.map (algebraMap (𝓞 F) F)) ∧
         (∀ i m, Real.log (max 1 (house (((poly4.coeff i).coeff m : 𝓞 F) : F))) ≤
           (heightReductionConstant heightConstant3) a N d * dataHeight G α β lam) ∧
@@ -244,7 +244,7 @@ theorem height_bound_or_exists_bounded_point :
     hLogHouseLe β (by linarith [nested_coeff_height_sum_nonneg G, polyHeight_nonneg lam, ht_nonneg α])
   have hMCastNeZero : (m : F) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
   have hMLeExp : (m : ℝ) ≤ Real.exp (d * X) := (Real.log_le_iff_le_exp (by positivity)).1 hLogM
-  have hGForm : RingAdmissible a N G := ⟨hD.form.monic, hD.form.deg, hD.form.hom⟩
+  have hGForm : WeightedMonicFormOverRing a N G := ⟨hD.form.monic, hD.form.deg, hD.form.hom⟩
   have hGCoeffNEqOne : G.coeff N = 1 := by
     simpa [hD.form.deg] using hD.form.monic.coeff_natDegree
   have hMappedCoeffMem (i) : (G.map (linearChangeVar (m : F) (j : F) : hFLe3 F →+* hFLe3 F)).coeff i ∈
@@ -283,7 +283,7 @@ theorem height_bound_or_exists_bounded_point :
   have hLiftedInputs : Data2 a N (mapToField poly4) (α₁ : F) (β₁ : F) (cofactor.map (algebraMap (𝓞 F) F)) := by
     rw [hGLiftEq, hLamLift, hα₁', hBetaOneCast]
     exact data_map_changeVar hD hMCastNeZero (j : F)
-  have hIntegralGForm : RingAdmissible a N poly4 := of_map_injective2 RingOfIntegers.coe_injective
+  have hIntegralGForm : WeightedMonicFormOverRing a N poly4 := of_map_injective2 RingOfIntegers.coe_injective
     ⟨hLiftedInputs.form.monic, hLiftedInputs.form.deg, hLiftedInputs.form.hom⟩
   have hDerivativePairEq : upper_companion (mapToField poly4) (derivative (mapToField poly4)) =
       linearChangeVar (m : F) (j : F) (upper_companion G (derivative G)) := by

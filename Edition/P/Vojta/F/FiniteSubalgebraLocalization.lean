@@ -19,7 +19,7 @@ theorem aeval_mem_localization (P : Pair) (g p : MvPolynomial (Fin (P.M + 1)) �
     exact ⟨p, rfl⟩
   exact Algebra.adjoin_mono (Set.subset_insert _ _) hp
 
-theorem exists_fraction_repr (P : Pair) (a : P.K) :
+theorem exists_eq_aeval_div_aeval (P : Pair) (a : P.K) :
     ∃ p q : MvPolynomial (Fin (P.M + 1)) ℚ, aeval P.x q ≠ 0 ∧ a = aeval P.x p / aeval P.x q := by
   have ha : a ∈ IntermediateField.adjoin ℚ (Set.range P.x) := by
     rw [P.adjoin_eq_top]
@@ -36,7 +36,7 @@ theorem fg_subalgebra_le_localization : FgSubalgebraInPrincipalOpen := by
   classical
   intro P A hA
   obtain ⟨t, rfl⟩ := hA
-  choose p q hq hpq using exists_fraction_repr P
+  choose p q hq hpq using exists_eq_aeval_div_aeval P
   refine ⟨∏ a ∈ t, q a, ?_, ?_⟩
   · rw [map_prod]
     exact Finset.prod_ne_zero_iff.2 fun a _ => hq a

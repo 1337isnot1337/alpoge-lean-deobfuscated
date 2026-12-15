@@ -25,7 +25,7 @@ private lemma val_append {R : Type} [CommRing R] (x : ℕ → R) (p q : SearchPr
     val x (p ++ q) = val x p + val x q := by
   simp [val]
 
-private lemma val_neg2 {R : Type} [CommRing R] (x : ℕ → R) (q : SearchProcedure2) :
+private lemma val_flip_signs {R : Type} [CommRing R] (x : ℕ → R) (q : SearchProcedure2) :
     val x (q.map fun m => (!m.1, m.2)) = -val x q := by
   induction q with
   | nil => simp [val]
@@ -33,9 +33,9 @@ private lemma val_neg2 {R : Type} [CommRing R] (x : ℕ → R) (q : SearchProced
     rw [List.map_cons, val_cons, val_cons, ih]
     cases m.1 <;> simp <;> ring
 
-private lemma mem_and_val_sub {R : Type} [CommRing R] (x : ℕ → R) (p q : SearchProcedure2) :
+private lemma val_sub9 {R : Type} [CommRing R] (x : ℕ → R) (p q : SearchProcedure2) :
     val x (p.sub2 q) = val x p - val x q := by
-  rw [sub2, val_append, val_neg2, sub_eq_add_neg]
+  rw [sub2, val_append, val_flip_signs, sub_eq_add_neg]
 
 private lemma val_map_mul_monomial {R : Type} [CommRing R] (x : ℕ → R) (m : Bool × List ℕ)
     (q : SearchProcedure2) :
@@ -47,7 +47,7 @@ private lemma val_map_mul_monomial {R : Type} [CommRing R] (x : ℕ → R) (m : 
     rw [List.map_cons, val_cons, val_cons, ih, List.map_append, List.prod_append]
     cases m.1 <;> cases m'.1 <;> simp <;> ring
 
-private lemma mem_and_val_mul {R : Type} [CommRing R] (x : ℕ → R) (p q : SearchProcedure2) :
+private lemma val_mul20 {R : Type} [CommRing R] (x : ℕ → R) (p q : SearchProcedure2) :
     val x (p.mul q) = val x p * val x q := by
   induction p with
   | nil => simp [mul, val]
@@ -91,18 +91,18 @@ private lemma pderiv_prod_X_eq_count_mul_erase (l : ℕ) (t : List ℕ) :
 
 
 private lemma val_pderiv (l : ℕ) (p : SearchProcedure2) :
-    val (X : ℕ → MvPolynomial ℕ ℤ) (p.exists_right_derivative l) = pderiv l (val X p) := by
+    val (X : ℕ → MvPolynomial ℕ ℤ) (p.partialDerivative l) = pderiv l (val X p) := by
   induction p with
-  | nil => simp [exists_right_derivative, val]
+  | nil => simp [partialDerivative, val]
   | cons m p ih =>
-    have h : exists_right_derivative l (m :: p) = List.replicate (m.2.count l) (m.1, m.2.erase l) ++ exists_right_derivative l p := by
-      simp [exists_right_derivative]
+    have h : partialDerivative l (m :: p) = List.replicate (m.2.count l) (m.1, m.2.erase l) ++ partialDerivative l p := by
+      simp [partialDerivative]
     rw [h, val_append, ih, val_cons, map_add]
     congr 1
     simp only [val, List.map_replicate, List.sum_replicate, nsmul_eq_mul]
     cases m.1 <;> simp [pderiv_prod_X_eq_count_mul_erase]
 
-private lemma prod_X_eq_monomial_stageExponent (l : List ℕ) :
+private lemma prod_map_variables_eq_monomial (l : List ℕ) :
     (l.map (X : ℕ → MvPolynomial ℕ ℤ)).prod =
       monomial (Multiset.toFinsupp (l : Multiset ℕ)) 1 := by
   induction l with
@@ -118,7 +118,7 @@ private lemma coeff_val_eq_count_sub_count (s : ℕ →₀ ℕ) (p : SearchProce
   induction p with
   | nil => simp [val]
   | cons m p ih =>
-    rw [val_cons, prod_X_eq_monomial_stageExponent, List.countP_cons, List.countP_cons]
+    rw [val_cons, prod_map_variables_eq_monomial, List.countP_cons, List.countP_cons]
     by_cases hs : Multiset.toFinsupp (m.2 : Multiset ℕ) = s
     · cases m.1 <;> simp [hs, ih] <;> ring
     · cases m.1 <;> simp [hs, ih]
@@ -160,7 +160,7 @@ private lemma val_flat_map {α : Type} (g : α → SearchProcedure2) (l : List �
   | nil => simp [val]
   | cons a l ih => rw [List.flatMap_cons, val_append, ih, List.map_cons, List.sum_cons]
 
-private lemma exists_encode_finset_prod (f : MvPolynomial ℕ ℤ) :
+private lemma exists_representation_with_length_support (f : MvPolynomial ℕ ℤ) :
     ∃ r : SearchProcedure2, val X r = f ∧ r.length = ∑ m ∈ f.support, (f.coeff m).natAbs ∧
       ∀ m ∈ r, (m.2 : Multiset ℕ).toFinsupp ∈ f.support := by
   refine ⟨f.support.toList.flatMap fun s =>
@@ -169,7 +169,7 @@ private lemma exists_encode_finset_prod (f : MvPolynomial ℕ ℤ) :
   · rw [val_flat_map, Finset.sum_map_toList]
     conv_rhs => rw [← support_sum_monomial_coeff f]
     refine Finset.sum_congr rfl fun s _ => ?_
-    simp only [val, List.map_replicate, List.sum_replicate, nsmul_eq_mul, prod_X_eq_monomial_stageExponent,
+    simp only [val, List.map_replicate, List.sum_replicate, nsmul_eq_mul, prod_map_variables_eq_monomial,
       Multiset.coe_toList]
     have hc : ((f.coeff s).natAbs : ℤ) * (if f.coeff s < 0 then -1 else 1) = f.coeff s := by
       split_ifs <;> omega
@@ -185,8 +185,8 @@ end SearchProcedure2
 
 theorem signed_polynomial_correctness : SignedPolynomialCorrectness := by
   intro p q
-  exact ⟨SearchProcedure2.val_append X p q, SearchProcedure2.mem_and_val_sub X p q, SearchProcedure2.mem_and_val_mul X p q,
+  exact ⟨SearchProcedure2.val_append X p q, SearchProcedure2.val_sub9 X p q, SearchProcedure2.val_mul20 X p q,
     fun l => SearchProcedure2.val_pderiv l p, SearchProcedure2.is_zero_iff_val_X_eq_zero p, fun R _ x => SearchProcedure2.val_eq_aeval_val_X x p,
-    SearchProcedure2.exists_encode_finset_prod⟩
+    SearchProcedure2.exists_representation_with_length_support⟩
 
 end ArithmeticCore.V.SchemeSetting2

@@ -69,8 +69,8 @@ theorem projective_level_mono : ProjectiveEstimates.LevelBounds.restrictionInher
   exact ⟨c, hc, fun l => hl (f l)⟩
 
 open Interpolation in
-theorem bounds_of_polynomial_bound_properties (additionLawsExistIff : PolynomialBoundProperties) : CountingPrerequisites :=
-  ⟨additionLawsExistIff, RationalHeights.ArithmeticFoundations.rational_finite_place_equivalence, RationalHeights.Elimination3.finite_place_discriminant_bounds,
+theorem bounds_of_polynomial_bound_properties (hPolynomialBoundLaws : PolynomialBoundProperties) : CountingPrerequisites :=
+  ⟨hPolynomialBoundLaws, RationalHeights.ArithmeticFoundations.rational_finite_place_equivalence, RationalHeights.Elimination3.finite_place_discriminant_bounds,
     FieldCounting.integrality_transfer_holds, FieldCounting.radical_integral_of_discr_holds,
     CountingFieldsBounds2.exists_discriminant_bound_generators, CountingFieldsBounds2.minpoly_integral_coeff_bound,
     CountingFieldsBounds2.colored_pair_of_local_minor_bound RationalHeights.ArithmeticFoundations.rational_finite_place_equivalence RationalHeights.RationalPlaces.rational_places_facts_holds
@@ -86,12 +86,12 @@ theorem auxiliary_parameter_estimates : AuxiliaryEstimates3 :=
     derivative_control_reduction, linear_form_control_reduction, pair_estimate_of_components, minpoly_rigidity_reduction, minimal_element_count_reduction,
     core_tower_bound_of_components, all_counts_of_core_tower_bound⟩
 
-theorem frame_dichotomy_of_level_bound (hProjectiveInput2 : ProjectiveEstimates.LevelBounds.LevelBoundsAllLevels) : RelationOrIndependentFrame :=
+theorem frame_dichotomy_of_level_bound (hProjectiveLevelBounds : ProjectiveEstimates.LevelBounds.LevelBoundsAllLevels) : RelationOrIndependentFrame :=
   iterated_elimination_bound relation_or_regular_elimination (auxiliary_system_bound_of_components regular_system_torus_embedding
-    (projective_level_reduction RationalHeights.ArithmeticFoundations.rational_finite_place_equivalence) projective_level_mono logHeight_aeval_uniform_bound hProjectiveInput2)
+    (projective_level_reduction RationalHeights.ArithmeticFoundations.rational_finite_place_equivalence) projective_level_mono logHeight_aeval_uniform_bound hProjectiveLevelBounds)
 
-theorem all_counts_with_towerConst (additionLawsExistIff : PolynomialBoundProperties) (hProjectiveInput2 : ProjectiveEstimates.LevelBounds.LevelBoundsAllLevels) :
-    CountingFieldsBounds2.AllCountsWith2 sixfoldTowerBound :=
-  all_tower_counts_of_ingredients (bounds_of_polynomial_bound_properties additionLawsExistIff) auxiliary_parameter_estimates hProjectiveInput2
+theorem all_counts_with_towerConst (hPolynomialBoundLaws : PolynomialBoundProperties) (hProjectiveLevelBounds : ProjectiveEstimates.LevelBounds.LevelBoundsAllLevels) :
+    CountingFieldsBounds2.UniformFieldAndTorsionBounds sixfoldTowerBound :=
+  all_tower_counts_of_ingredients (bounds_of_polynomial_bound_properties hPolynomialBoundLaws) auxiliary_parameter_estimates hProjectiveLevelBounds
 
 end ArithBounds.CountingFieldsBounds2.TowerConstants2

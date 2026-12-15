@@ -27,17 +27,17 @@ section
 namespace ArithBounds.CountingFieldsBounds2.TowerConstants2
 open ArithmeticCore ArithmeticCore.V ArithmeticCore.V.ArithmeticRigidity ArithmeticCore.Variants2.ExplicitConstants2.Torsion2 CountingFieldsBounds2.FieldCountReductions
 
-theorem five_exp_counts_of_parameterized_count (k : CountingPrerequisites) (count : FieldCountReductions.BoundedGeneratorCount reductionConstant) :
-    CountsFiveExponentials2 := by
+theorem five_exp_counts_of_parameterized_count (k : CountingPrerequisites) (count : FieldCountReductions.BoundedGeneratorCount generatorCountThreshold) :
+    FiveLevelFieldAndTorsionBounds := by
   have core := FieldCountReductions.unramified_outside_of_core2 _ FieldCounting.DiscriminantTools.discr_dvd_pow_holds
       (FieldCountReductions.core_count_from_generators FieldCountReductions.generatorHeightExponent _ k.discriminant k.generated count)
-  have h : UnramifiedOutsideWith2 fiveExponentialsConstant2 := fun d g m hm =>
+  have h : UnramifiedOutsideWith2 fiveLevelFieldCountConstant := fun d g m hm =>
     UniformCountConsequences.at_most_mono (core d g m hm) subset_rfl
         (CountingFieldsBounds2.scaled_rpow_le (five_exponential_comparisons.1 d g) (Nat.cast_nonneg m) _)
   exact ⟨h, FieldCountReductions.multiplicity_of_unramified_outside _ h, FieldCountReductions.nearly_linear_of_multiplicity _
       (FieldCountReductions.multiplicity_of_unramified_outside _ h),
-    FieldCountReductions.malle_upper_of_unramified_outside _ (FieldCounting.DiscriminantTools.inertia_implies_index_holds
-        FieldCounting.DiscriminantTools.ramified_has_inertia_holds FieldCounting.DiscriminantTools.inertia_index_dvd_discr_holds) h,
+    FieldCountReductions.malle_upper_of_unramified_outside _ (FieldCounting.DiscriminantTools.index_power_divisibility_of_inertia
+        FieldCounting.DiscriminantTools.ramified_has_inertia_holds FieldCounting.DiscriminantTools.inertia_index_power_dvd_discriminant) h,
             fun d l g hl K _ _ hK =>
       (FieldCountReductions.class_group_torsion_of_power_classes _ (FieldCountReductions.power_classes_of_unramified_outside _
           FieldCounting.DiscriminantTools.kummer_discr_primes_holds FieldCounting.DiscriminantTools.kummer_count_bound_holds h) d
@@ -45,7 +45,7 @@ theorem five_exp_counts_of_parameterized_count (k : CountingPrerequisites) (coun
         (CountingFieldsBounds2.scaled_rpow_le (five_exponential_comparisons.2 d l g) (abs_nonneg _) _)⟩
 
 theorem five_exp_counts_of_ingredients (k : CountingPrerequisites) (s : AuxiliaryEstimates3) (hProjectiveInput2 : ProjectiveEstimates.LevelBounds.LevelBoundsAllLevels) :
-    CountsFiveExponentials2 :=
+    FiveLevelFieldAndTorsionBounds :=
   have frameReduction := s.frameReduction k.additionLawsExistIff k.short
       (s.frames s.cut (s.step s.stepInput2 (s.auxiliary_structure_of_components k.primeDivisors) k.mono s.height hProjectiveInput2))
   have linear := s.linear k.additionLawsExistIff (s.speed k.additionLawsExistIff k.roots.dual k.roots.product k.roots.separation

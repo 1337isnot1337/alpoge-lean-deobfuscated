@@ -319,9 +319,9 @@ theorem data_of_norm_denominator_bound : dataFromNormDenominatorBound := by
     rw [upper_companion, map_norm_adjoin_root_mk baseHom hF.monic, hMapEqMinpoly, hnorm, hAevalMapEq]
   have hd := derivation_eval_chain_rule2 C i s G
   rw [← hPsiDef3, hs, map_zero] at hd
-  have hf : (hFixSmul G 0 (-1) (MvPolynomial.C (l : K) * MvPolynomial.X 0 ^ (a - 1))).eval₂ ψ s =
+  have hf : (weightedDirectionalDerivative G 0 (-1) (MvPolynomial.C (l : K) * MvPolynomial.X 0 ^ (a - 1))).eval₂ ψ s =
       (derivative G).eval₂ ψ s * ((l : Ω) + C.d s) := by
-    simp only [hFixSmul, eval₂_add, eval₂_mul, eval₂_C, map_mul, map_pow, map_zero, map_neg, map_one, zero_mul,
+    simp only [weightedDirectionalDerivative, eval₂_add, eval₂_mul, eval₂_C, map_mul, map_pow, map_zero, map_neg, map_one, zero_mul,
       zero_add]
     have h1 : ψ (MvPolynomial.X 0) = 1 := by simp [hPsiDef3]
     have hl : ψ (MvPolynomial.C (l : K)) = l := by simp [hPsiDef3]
@@ -334,7 +334,7 @@ theorem data_of_norm_denominator_bound : dataFromNormDenominatorBound := by
   have hΔ : baseHom (upper_companion G (derivative G)) ≠ 0 := by
     rw [hres]
     exact Algebra.norm_ne_zero_iff.2 hG'
-  have hΦ : baseHom (upper_companion G (hFixSmul G 0 (-1) (MvPolynomial.C (l : K) * MvPolynomial.X 0 ^ (a - 1)))) =
+  have hΦ : baseHom (upper_companion G (weightedDirectionalDerivative G 0 (-1) (MvPolynomial.C (l : K) * MvPolynomial.X 0 ^ (a - 1)))) =
       baseHom (upper_companion G (derivative G)) * ν := by
     rw [hres, hres, hf, map_mul]
   let ρ : hFLe3 K →+* AlgNumbers[X] := MvPolynomial.eval₂Hom (Polynomial.C.comp i) ![1, X]

@@ -21,13 +21,13 @@ theorem independence : Size2.IndependentSectionsOfPeriodBounds G := h.2.1
 
 theorem dependent : Size2.HasTranscendenceBound G := h.2.2.1
 
-theorem exists_right_derivative : Size2.DerivationSizeBound G := h.2.2.2.2.2.2.2.1
+theorem derivation_size_bound : Size2.DerivationSizeBound G := h.2.2.2.2.2.2.2.1
 
 theorem norm : Size2.SpecialisationVanishingBound G := h.2.2.2.2.2.2.2.2.1
 
-theorem etale_localization_jacobian : Size2.Unramified2 G := h.2.2.2.2.2.2.2.2.2.1
+theorem simple_root_condition : Size2.Unramified2 G := h.2.2.2.2.2.2.2.2.2.1
 
-theorem curve_coordinates_integral_over_x : Size2.Integral G := h.2.2.2.2.2.2.2.2.2.2.1
+theorem integral2 : Size2.Integral G := h.2.2.2.2.2.2.2.2.2.2.1
 
 end BoxEstimates
 

@@ -84,7 +84,7 @@ private theorem house_coeff_rename_mul_X_pow_le {F : Type} [Field F] [NumberFiel
   · simp [house, hB]
 
 theorem house_curve_polynomial_coeff_le {F : Type} [Field F] [NumberField F] {a N : ℕ}
-    {G : (MvPolynomial (Fin 2) (𝓞 F))[X]} (hG : RingAdmissible a N G) {B : ℝ} (hB : 0 ≤ B)
+    {G : (MvPolynomial (Fin 2) (𝓞 F))[X]} (hG : WeightedMonicFormOverRing a N G) {B : ℝ} (hB : 0 ≤ B)
     (hc : ∀ i m, house (((G.coeff i).coeff m : 𝓞 F) : F) ≤ B) (μ : Fin 5 →₀ ℕ) :
     house (((fiveVariableEmbedding G).coeff μ : 𝓞 F) : F) ≤ (N + 1) * B := by
   have hsum : fiveVariableEmbedding G = ∑ i ∈ Finset.range (N + 1),
@@ -215,7 +215,7 @@ private theorem algebra_map_comp_eval_pair {F : Type} [Field F] [NumberField F] 
   MvPolynomial.ringHom_ext (fun r => by simp) fun i => by fin_cases i <;> simp
 
 theorem exists_integral_scaled_root_house_le {F : Type} [Field F] [NumberField F] {a N : ℕ}
-    {poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]} (hG : RingAdmissible a N poly4) (hN : 1 ≤ N) {Λ : ℝ}
+    {poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]} (hG : WeightedMonicFormOverRing a N poly4) (hN : 1 ≤ N) {Λ : ℝ}
     (hc : ∀ i m, Real.log (max 1 (house (((poly4.coeff i).coeff m : 𝓞 F) : F))) ≤ Λ) {s t : F}
     (hCoeffBound15 : (mapToField poly4).eval₂ (MvPolynomial.eval ![1, t]) s = 0) (x z : 𝓞 F)
     (hzx : (z : F) = t * x) {M : ℝ} (hM : 1 ≤ M) (hHouseXLe : house (x : F) ≤ M)

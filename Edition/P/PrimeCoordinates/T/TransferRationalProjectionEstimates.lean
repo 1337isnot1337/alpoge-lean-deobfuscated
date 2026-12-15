@@ -37,7 +37,7 @@ end GoodApprox
 private theorem _root_.ArithmeticCore.canTransfer.eventually_log_card_zmod_prime_pow_le (n C₀ : ℕ)
     [ArithmeticCore.canTransfer.Control (n : ℝ)] [ArithmeticCore.canTransfer.Control (C₀ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J,
     Real.log (Fintype.card (ZMod ((p.1 : ℕ) ^ n))) ≤ s.J := by
-  filter_upwards [ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda (n * (C₀ + 1)) 1 (ArithmeticCore.canTransfer.n_mul_succ_le_T n C₀) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
+  filter_upwards [ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda (n * (C₀ + 1)) 1 (ArithmeticCore.canTransfer.n_mul_c_add_one_le_t n C₀) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_scale_pos,
     ArithmeticCore.canTransfer.eventually_le_J 2 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))] with s hl ⟨ht, _, hIndexJ⟩ h2 p
   have hp : ((p.1 : ℕ) : ℝ) ≤ s.J ^ (C₀ + 1) := by

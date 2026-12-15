@@ -58,8 +58,8 @@ theorem growth_geodesic_moments_and_bounds (h : Orthogonal2 p η l) {α : ℝ} (
   have le : α.toNNReal ≤ 1 := Real.toNNReal_le_one.2 hα.2
   have w₀ : 0 ≤ dyadicScale η := by linarith [h.variance_le_two.1, h.hEtaNonneg3]
   obtain ⟨E', hRenamed⟩ := exists_jointly_surjective_system hE
-  have self := T.scale_comparison j hj _ le _ le E hE
-  have top := T.scale_comparison j hj _ le 1 le_rfl E hE
+  have self := T.gram_mix_rows j hj _ le _ le E hE
+  have top := T.gram_mix_rows j hj _ le 1 le_rfl E hE
   rw [inner_self, Real.coe_toNNReal _ hα.1] at self
   rw [mixRows_one, Real.coe_toNNReal _ hα.1, NNReal.coe_one] at top
   rw [geodesicPoint_eq_mixRows _ _ hα.1, dist_sq_eq_norm_sq_sub_inner, self, top, (T.gram_partition_generator (j + 1) hj E hE).2]
@@ -85,7 +85,7 @@ theorem three_sample_row_interpolation (hp : 7 ≤ p) {r : LevelFunction W n} (h
   have label : ∀ v, component2 (LevelFunction.mul l.toNNReal r) (LevelFunction.mul l.toNNReal (T.G j)) E₁ E₂ (branchSpace p (sampleDegrees v)) = x v := fun v =>
     (shift.smul l.toNNReal).shiftedStep_at_integer_node hE _
   have hSixEq : branchSpace p 6 = (6 : ZMod p) := by simp [branchSpace]
-  obtain ⟨split, outputNode, cut⟩ := T.exists_split_cut j hj r hr E₁ E₂ hE
+  obtain ⟨split, outputNode, cut⟩ := T.endpoint_row_pair_estimate j hj r hr E₁ E₂ hE
   have hu := integer_interp_eq_fibre_interp label 6
   refine ⟨?_, ?_, fun Z y hDataZ hy => ?_⟩
   · rwa [← sample_nodes_eq_zero_two_three, ← hSixEq, ← hu] at outputNode
@@ -122,10 +122,10 @@ theorem row_interpolation_of_alpha_lower (h : Orthogonal2 p η l) {α : ℝ} (h�
   obtain ⟨hTBound, -, -⟩ := T.equivariant_polar_family_of_weights j hj α le
   have low := T.up_symmetric j hj.le
   have label : ∀ t, component2 (mixRows (T.G j) (T.G (j + 1)) α) (T.G j) E₁ E₂ (branchSpace p t) =
-      mixRows (T.G j) (T.G (j + 1)) α (linearCombo E₁ E₂ t) ⊞₂ T.G j E₂ := PrimeShiftInvariant.shiftedStep_at_integer_node (T.prime_shift_invariant2 j hj α le) hE
+      mixRows (T.G j) (T.G (j + 1)) α (linearCombo E₁ E₂ t) ⊞₂ T.G j E₂ := PrimeShiftInvariant.shiftedStep_at_integer_node (T.mix_rows_shift_add j hj α le) hE
   have hx : ∀ v, x v = lowerScaleNN η l • (mixRows (T.G j) (T.G (j + 1)) α (linearCombo E₁ E₂ (c v)) ⊞₂ T.G j E₂) := fun v => by
     simp only [x, geodesicPoint_eq_mixRows _ _ α.coe_nonneg, Real.toNNReal_coe]
-  obtain ⟨norm, -, controlled_approx_of_same_point⟩ := T.exists_branch_approximation j hj α le (threeBranchMatrices p c) E₁ E₂ (branchSpace p s) hE
+  obtain ⟨norm, -, controlled_approx_of_same_point⟩ := T.mix_rows_large_set_estimate j hj α le (threeBranchMatrices p c) E₁ E₂ (branchSpace p s) hE
     (by rw [card_prime_projective_line hc, mul_comm (k : ℝ)]; exact (div_le_iff₀ k₀).1 hα)
   rw [← integer_interp_eq_fibre_interp (z := x) fun v => by rw [hx, label]; rfl, card_prime_projective_line hc] at norm controlled_approx_of_same_point
   refine ⟨fun v => ?_, ?_⟩
@@ -137,7 +137,7 @@ theorem row_interpolation_of_alpha_lower (h : Orthogonal2 p η l) {α : ℝ} (h�
     nlinarith [mul_le_mul_of_nonneg_left hα₁ hProdNonneg, pow_le_pow_left₀ hLoNonneg2 hLoLe 2]
   · obtain ⟨hBelow, -, -⟩ := T.equivariant_polar_family_of_weights j hj (α - (k : ℝ≥0)⁻¹) (tsub_le_self.trans le)
     obtain ⟨hAbove, -, above⟩ := T.equivariant_polar_family_of_weights j hj (k : ℝ≥0)⁻¹ (inv'.trans le)
-    have shift := PrimeShiftInvariant.trans (T.prime_shift_invariant2 j hj _ (tsub_le_self.trans le)) hBelow.eqv low hAbove.eqv above
+    have shift := PrimeShiftInvariant.trans (T.mix_rows_shift_add j hj _ (tsub_le_self.trans le)) hBelow.eqv low hAbove.eqv above
     rw [shift.shiftedStep_at_integer_node hE] at controlled_approx_of_same_point
     rwa [coe_inv, ← NNReal.coe_sub inv', geodesicPoint_eq_mixRows _ _ (NNReal.coe_nonneg _), geodesicPoint_eq_mixRows _ _ (NNReal.coe_nonneg _),
       Real.toNNReal_coe, Real.toNNReal_coe]
@@ -146,7 +146,7 @@ omit [W.IsDense] in
 theorem q_row_interpolation_dist_le (s : ℤ) : dist (hDataZ p c (fun v => T.q j (linearCombo E₁ E₂ (c v)) ⊞₂ upperScaleNN η l • T.G j E₂) s)
     ((k : ℝ≥0) • (T.q j (linearCombo E₁ E₂ s) ⊞₂ upperScaleNN η l • T.G j E₂)) ≤ 7 * l * √(dyadicScale η) := by
   have label := PrimeShiftInvariant.shiftedStep_at_integer_node (y := LevelFunction.mul (upperThreshold η l) (T.G j)) (T.prime_shift_invariant j hj) hE
-  have controlled_approx_of_same_point := T.branch_approximation j hj (threeBranchMatrices p c) E₁ E₂ (branchSpace p s) hE ((card_prime_projective_line hc).symm ▸ hk)
+  have controlled_approx_of_same_point := T.three_point_set_estimate j hj (threeBranchMatrices p c) E₁ E₂ (branchSpace p s) hE ((card_prime_projective_line hc).symm ▸ hk)
   dsimp only at controlled_approx_of_same_point
   rwa [← integer_interp_eq_fibre_interp fun v => label (c v), card_prime_projective_line hc, label] at controlled_approx_of_same_point
 

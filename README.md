@@ -7,9 +7,9 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 **All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 106 whole-file drafts in the teaching materials
 
 <!-- edition-coverage -->
-**[Proof library drafts](Edition/)** · 32,384 of 100,481 original paths (32.23%) · 4,491 reading modules · 124,915 proposed names
+**[Proof library drafts](Edition/)** · 32,699 of 100,481 original paths (32.54%) · 4,623 reading modules · 143,212 proposed names
 
-![32.23% of archived paths recoverable from the reading drafts](.github/edition-progress.svg)
+![32.54% of archived paths recoverable from the reading drafts](.github/edition-progress.svg)
 
 Coverage measures byte-for-byte source recovery. It includes the 41 unchanged statement files. Lean checks and mathematical review are tracked separately.
 <!-- /edition-coverage -->

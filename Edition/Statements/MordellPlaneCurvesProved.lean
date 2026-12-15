@@ -15,8 +15,8 @@ theorem MordellCurvesProof.definitions_eq :
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 theorem MordellCurvesProof.target_matches :
-    MordellPlaneCurves.Statement = (type_of% @ArithBounds.EffectiveMordell2.planeCurveBound) :=
+    MordellPlaneCurves.Statement = (type_of% @ArithBounds.EffectiveMordell2.plane_curve_max_height_bound) :=
   rfl
 
 theorem MordellCurvesProof.published_result : MordellPlaneCurves.Statement :=
-  @ArithBounds.EffectiveMordell2.planeCurveBound
+  @ArithBounds.EffectiveMordell2.plane_curve_max_height_bound

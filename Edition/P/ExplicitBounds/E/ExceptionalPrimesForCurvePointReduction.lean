@@ -48,8 +48,8 @@ private theorem reduce_ne_zero_of_not_dvd_norm {p : ℕ} [Fact p.Prime]
   exact hp ((CharP.intCast_eq_zero_iff (PrimeFieldClosure p) p _).1 h1)
 
 private theorem map_preserves_curve_conditions {R S : Type} [CommRing R] [CommRing S] [Nontrivial S] {a N : ℕ}
-    {G : (MvPolynomial (Fin 2) R)[X]} (hG : RingAdmissible a N G) (φ : R →+* S) :
-    RingAdmissible a N (G.map (MvPolynomial.map φ)) where
+    {G : (MvPolynomial (Fin 2) R)[X]} (hG : WeightedMonicFormOverRing a N G) (φ : R →+* S) :
+    WeightedMonicFormOverRing a N (G.map (MvPolynomial.map φ)) where
   monic := hG.monic.map _
   natDegree_eq := by rw [hG.monic.natDegree_map, hG.natDegree_eq]
   coeffHomogeneous i hi := by
@@ -113,7 +113,7 @@ theorem exists_point_reduction_exception :
     ∀ (a N d : ℕ) (F : Type) [Field F] [NumberField F], Module.finrank ℚ F = d →
     ∀ (poly4 : (MvPolynomial (Fin 2) (𝓞 F))[X]) (m0 : 𝓞 F) (z : Fin 5 → 𝓞 F) (E₃ : ℤ) (Λ L : ℝ), 0 ≤ Λ
       → 0 ≤ L → E₃ ≠ 0 →
-      RingAdmissible a N poly4 → (∀ i m, Real.log (max 1 (house (((poly4.coeff i).coeff m : 𝓞 F) :
+      WeightedMonicFormOverRing a N poly4 → (∀ i m, Real.log (max 1 (house (((poly4.coeff i).coeff m : 𝓞 F) :
           F))) ≤ Λ) →
       Real.log (max 1 (house ((m0 : 𝓞 F) : F))) ≤ Λ →
       Real.log (max 1 (house ((z 0 : 𝓞 F) : F))) ≤ L → Real.log (max 1 (house ((z 2 : 𝓞 F) : F))) ≤
@@ -127,7 +127,7 @@ theorem exists_point_reduction_exception :
           + Λ) + 2 *
         d * (a * N ^ 2 + 1) * L ∧
         ∀ (p : ℕ) [Fact p.Prime] (σ : 𝓞 F →+* WittVector p (PrimeFieldClosure p)), ¬ (p : ℤ) ∣ E →
-          RingAdmissible a N (poly4.map (MvPolynomial.map σ)) ∧
+          WeightedMonicFormOverRing a N (poly4.map (MvPolynomial.map σ)) ∧
           MvPolynomial.eval ![0, 1] (upper_companion (reduceModP σ poly4) (derivative (reduceModP σ poly4))) ≠ 0 ∧
           MvPolynomial.eval ![wittReduction (σ (z 0)), wittReduction (σ (z 2))] (upper_companion (reduceModP σ poly4)
               (derivative

@@ -1,6 +1,6 @@
 /- Reading edition
-Combines model construction, auxiliary functions, homogeneous polynomial relations, and
-norm estimates to derive the final conditional height statement with a uniform exponent of
+Derives a conditional change of model. Either the point already satisfies a small-height
+bound or one must solve a weighted equation, with coefficient cost raised to the power
 200.
 -/
 
@@ -136,12 +136,12 @@ private lemma height_with_parameter_le (x degree8 h t : ℝ) (hx : 2 ≤ x) (hd 
     mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by linarith) (by norm_num)) (by linarith)
   linarith
 
-theorem height_bound_of_auxiliary_results : polynomialDataFromModelBounds := by
-  intro hExtension hU hGBound hCF hIndep hStandard δ K _ _ i G H hWeight hLargeHeight hH
+theorem weighted_model_of_auxiliary_results : polynomialDataFromModelBounds := by
+  intro hInitialModelExists hU hAdaptedGeneratorExists hCF hShiftedNormDenominators hDataOfNormDenominators δ K _ _ i G H hTotalDegreeLe hIrreducibleGenusAtLeastTwo hH
   classical
-  obtain ⟨M, Ω, _, _, C, y, g, hgen, hHomogeneous, hg2, hGenusAux, hPeriod⟩ := hExtension δ K i G H hWeight hLargeHeight hH
-  obtain ⟨A, hA, hValueProperty2⟩ := hGBound K δ _ M i Ω C y hgen
-  have hValueProperty : C.isAdaptedGenerator (evalBivariate ((algebraMap AlgNumbers Ω).comp i) C.t y A /
+  obtain ⟨M, Ω, _, _, C, y, g, hgen, hSimplePolesAtInfinity, hg2, hGenusAux, hInitialPointAlternatives⟩ := hInitialModelExists δ K i G H hTotalDegreeLe hIrreducibleGenusAtLeastTwo hH
+  obtain ⟨A, hA, hValueProperty2⟩ := hAdaptedGeneratorExists K δ _ M i Ω C y hgen
+  have hAdaptedQuotient : C.isAdaptedGenerator (evalBivariate ((algebraMap AlgNumbers Ω).comp i) C.t y A /
       evalBivariate ((algebraMap AlgNumbers Ω).comp i) C.t y (.C M.Δ) ^ (2 * δ ^ 5 + 1)) := hValueProperty2
   set f : 𝓞 K →+* AlgNumbers := i.comp (algebraMap (𝓞 K) K) with hf
   have hfinj : Function.Injective f := i.injective.comp RingOfIntegers.coe_injective
@@ -159,9 +159,9 @@ theorem height_bound_of_auxiliary_results : polynomialDataFromModelBounds := by
   have hCardS : S.card ≤ 2 * δ ^ 3 :=
     (Multiset.toFinset_card_le _).trans ((card_roots' mappedDelta).trans
         ((natDegree_map_le (f := f)).trans hDeltaDeg))
-  obtain ⟨combo, l, hl, hnorm⟩ := hIndep Ω C g _ S hg2 hGenusAux hHomogeneous hValueProperty hRamifiedMem
+  obtain ⟨hTwoLeCoveringDegree, l, hl, hnorm⟩ := hShiftedNormDenominators Ω C g _ S hg2 hGenusAux hSimplePolesAtInfinity hAdaptedQuotient hRamifiedMem
   have hDegLeDelta : C.degree3 ≤ δ := hgen.2.2 ▸ M.degree
-  have hδ2 : 2 ≤ δ := combo.trans hDegLeDelta
+  have hδ2 : 2 ≤ δ := hTwoLeCoveringDegree.trans hDegLeDelta
   have hl' : l ≤ 2 * δ ^ 4 := by
     calc l ≤ S.card * C.degree3 := hl
       _ ≤ 2 * δ ^ 3 * δ := Nat.mul_le_mul hCardS hDegLeDelta
@@ -170,25 +170,25 @@ theorem height_bound_of_auxiliary_results : polynomialDataFromModelBounds := by
     have h1 : δ ^ 5 ≤ δ ^ 8 := Nat.pow_le_pow_right (by omega) (by norm_num)
     have h2 : 1 ≤ δ ^ 8 := Nat.one_le_pow _ _ (by omega)
     omega
-  obtain ⟨G', hEvalEq, hhLeG, hRoot, hPoint⟩ :=
-    hCF K δ (14 * δ ^ 8) (2 * δ ^ 5 + 1) _ _ M i Ω C y A hgen hA hnm hValueProperty.1
+  obtain ⟨G', hWeightedMonicForm, hCoeffHeightSumLe, hQuotientSatisfiesEquation, hSpecializationAlternatives⟩ :=
+    hCF K δ (14 * δ ^ 8) (2 * δ ^ 5 + 1) _ _ M i Ω C y A hgen hA hnm hAdaptedQuotient.1
   have ha : 2 * δ * (14 * δ ^ 8) = 28 * δ ^ 9 := by ring
-  rw [ha] at hEvalEq
+  rw [ha] at hWeightedMonicForm
   have hOneLeBound : 1 ≤ 28 * δ ^ 9 := by have := Nat.one_le_pow 9 δ (by omega); omega
-  have hStd := hStandard K i Ω C _ (28 * δ ^ 9) l G' hOneLeBound combo hEvalEq hValueProperty.2.1 hRoot hnorm
+  have hWeightedCurveData := hDataOfNormDenominators K i Ω C _ (28 * δ ^ 9) l G' hOneLeBound hTwoLeCoveringDegree hWeightedMonicForm hAdaptedQuotient.2.1 hQuotientSatisfiesEquation hnorm
   have hx2 : (2 : ℝ) ≤ δ := by exact_mod_cast hδ2
   have hFinrankOne : (1 : ℝ) ≤ finrank ℚ K := by exact_mod_cast Module.finrank_pos (R := ℚ) (M := K)
   have hHNonneg : 0 ≤ H := (ht_nonneg _).trans (hH 0)
-  refine ⟨C.degree3, hDegLeDelta, G', 0, -1, _, hStd, ?_, ?_⟩
+  refine ⟨C.degree3, hDegLeDelta, G', 0, -1, _, hWeightedCurveData, ?_, ?_⟩
   · rw [ht_zero, ht_neg_one]
     have hp := sourceHP_natCast_mul_X_pow_le (K := K) l (28 * δ ^ 9 - 1)
     have hlBound : (l : ℝ) ≤ 2 * (δ : ℝ) ^ 4 := by exact_mod_cast hl'
-    push_cast at hhLeG
-    exact combined_polynomial_height_le δ (finrank ℚ K) H _ _ hx2 hFinrankOne hHNonneg hhLeG (hp.trans hlBound)
+    push_cast at hCoeffHeightSumLe
+    exact combined_polynomial_height_le δ (finrank ℚ K) H _ _ hx2 hFinrankOne hHNonneg hCoeffHeightSumLe (hp.trans hlBound)
   · intro P hP j
-    rcases hPeriod P hP j with h1 | ⟨t₀, y₀, hg₀, h2⟩
+    rcases hInitialPointAlternatives P hP j with h1 | ⟨t₀, y₀, hg₀, h2⟩
     · exact Or.inl (h1.trans (sixth_power_height_le_two_hundredth_power _ _ _ hx2 hFinrankOne hHNonneg))
-    · rcases hPoint t₀ y₀ hg₀ with h3 | ⟨s₀, hs₀⟩
+    · rcases hSpecializationAlternatives t₀ y₀ hg₀ with h3 | ⟨s₀, hs₀⟩
       · exact Or.inl (h2.trans (height_with_parameter_le _ _ _ _ hx2 hFinrankOne hHNonneg (ht_nonneg t₀) h3))
       · exact Or.inr ⟨s₀, t₀, hs₀, h2⟩
 

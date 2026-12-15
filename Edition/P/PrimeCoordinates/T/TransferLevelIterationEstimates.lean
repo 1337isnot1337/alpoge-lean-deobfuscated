@@ -18,7 +18,7 @@ variable [ArithmeticCore.canTransfer.logT]
 open MetricCone
 theorem _root_.ArithmeticCore.canTransfer.eventually_mul_J_le_geometric_growth (C₁ : ℝ)
     [ArithmeticCore.canTransfer.Control (C₁ : ℝ)] : ∀ᶠ s : Sc in ArithmeticCore.canTransfer.scaleFilter, C₁ * s.J ≤ (5 / 3) ^ ⌊5 * s.t⌋₊ := by
-  filter_upwards [ArithmeticCore.canTransfer.eventually_le_J C₁ (ArithmeticCore.canTransfer.le_T C₁),
+  filter_upwards [ArithmeticCore.canTransfer.eventually_le_J C₁ (ArithmeticCore.canTransfer.linear_approach_le_t C₁),
     ArithmeticCore.canTransfer.eventually_le_J 1 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)),
     ArithmeticCore.canTransfer.eventually_le_log 1 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num))] with s hC hIndexJ ht
   have hN : 4 * s.t ≤ ⌊5 * s.t⌋₊ := by linarith [Nat.lt_floor_add_one (5 * s.t)]
@@ -115,7 +115,7 @@ theorem _root_.ArithmeticCore.canTransfer.exists_iteration_degree_exponent (n : 
   refine ⟨c + c' + 1 + 2 + 1, by omega, ?_⟩
   filter_upwards [ArithmeticCore.canTransfer.eventually_scaled_variance_bounds,
     ArithmeticCore.canTransfer.eventually_size_and_log_bounds n (C₀ := C₀) (by omega),
-    ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda (n * ((n + 4) * C₀ + 22)) 1 (ArithmeticCore.canTransfer.n_mul_bound_le_T n C₀) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
+    ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda (n * ((n + 4) * C₀ + 22)) 1 (ArithmeticCore.canTransfer.n_mul_shifted_bound_le_t n C₀) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_mul_log_pow_le_lambda 6 1 (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J (4 * n * C₁) 1 (ArithmeticCore.canTransfer.four_mul_n_mul_le_T n C₁) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.canTransfer.eventually_mul_lambda_pow_le_J 1 (c + c' + 1 + 2 + 1 + 1) (ArithmeticCore.canTransfer.le_T_of_le_million (by norm_num)) (ArithmeticCore.canTransfer.affineLineGrading (by intro _ _; omega)),
