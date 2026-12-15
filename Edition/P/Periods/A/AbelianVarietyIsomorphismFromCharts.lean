@@ -86,7 +86,7 @@ private theorem exists_morphism_matching_evaluations (c : importedCharts A.X I) 
   choose φ hφ using fun P => h _ P (hx P)
   have key {P : GeometricPoint2 A} {y} (k : d.FieldInequalityAt P.exists_morphism_of_point_map y) : d'.FieldInequalityAt (φ P).exists_morphism_of_point_map y :=
     (Torsion5.ProjectiveCoordCover.FieldInequalityAt.smul d' (hφ P)).2 ((Torsion5.ProjectiveCoordCover.FieldInequalityAt.smul d (hx P)).1 k)
-  obtain ⟨f, hf⟩ := Torsion5.exists_morphism_of_chart_points (S := Set.univ) d' (Set.image_univ ▸ Torsion5.alg_closed_points_very_dense (algebraMap K AlgNumbers) A.X)
+  obtain ⟨f, hf⟩ := Torsion5.exists_hom_of_points (S := Set.univ) d' (Set.image_univ ▸ Torsion5.alg_closed_points_very_dense (algebraMap K AlgNumbers) A.X)
     (fun P => (φ P.1).hom) fun P => (hx P.1).elim fun j k => ⟨_, c.ratio j, k.1, fun Q m => key (P := Q.1) (by
       have one : ev Q.1.left _ (c.ratio j j) = (1 : AlgNumbers) := by
         rw [c.ratio_self2]

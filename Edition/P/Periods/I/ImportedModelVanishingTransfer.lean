@@ -21,7 +21,7 @@ variable {g k M B B' : ℕ} {C ι : Type} [AddCommGroup C] {Γ : Subgroup (RingA
 private theorem IsProjectiveLatticeEmbedding.exists_homogeneous_separating_coordinates [Fintype ι] (h : IsProjectiveLatticeEmbedding f Λ) (hp : PolyIntegerPoints.HasSimultaneousNonvanishing f) :
     ∃ e : Option (Fin g) → ι, ∀ (Q : MvPolynomial (Option (Fin g)) ℂ) n, Q.IsHomogeneous n →
       (∀ z, eval (f z ∘ e) Q = 0) → Q = 0 := by
-  refine PolyIntegerPoints.exists_coordinates_algebraically_independent2 (fun z => Matrix.of fun b j => j.elim (f z b) fun i => fderiv ℂ f z (Pi.single i 1) b) hp
+  refine PolyIntegerPoints.exists_algebraically_independent_selection (fun z => Matrix.of fun b j => j.elim (f z b) fun i => fderiv ℂ f z (Pi.single i 1) b) hp
     (fun n Q hQ Q₀ z j => ?_) fun z => exists_submatrix_det_ne_zero_of_injective2 fun v hvMem => ?_
   · obtain _ | i := j
     · have e := hasDerivAt_eval_comp (x := fun s : ℝ => (1 + s : ℂ) • f z) (x' := f z) (t := 0)
@@ -72,7 +72,7 @@ private theorem ThetaCoverData.IsAdapted5.isSection_eval_linear [Fintype ι] (s 
     simp [mul_comm]
   rw [e]
   exact Finset.sum_induction _ _ (fun _ _ => IsWeightedAutomorphic.add) IsWeightedAutomorphic.topPath fun i _ =>
-    (IsWeightedAutomorphic.const _).mul (s.isTheta i).isSection_eval_linear
+    (IsWeightedAutomorphic.const _).mul (s.isTheta i).isSection2
 
 theorem ThetaCoverData.ProjectiveEmbedding.exists_homogeneous_chart_numerator [Fintype ι] (h : X.ProjectiveEmbedding ψ f Λ) (s : X.IsAdapted5 ψ) {y : ι → ℂ} (y₀ : y ≠ 0)
     (off : ∀ z (c : ℂ), y ≠ c • f z) : ∃ Q : MvPolynomial ι ℂ, Q.IsHomogeneous (relationDegree2 g (16 * k)) ∧

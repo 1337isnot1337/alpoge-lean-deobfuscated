@@ -248,7 +248,7 @@ private theorem HasLaurentCoeffExpansion.mul_modular_j {a : ℕ → ℤ} (ha : H
     HasLaurentCoeffExpansion (fun X => laurentSeriesFromNegOne a * w X) (fun X τ => modularJ τ * F X τ) := by
   have hp : (1 : ℤ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).pos
   obtain ⟨A, c, hc, hw⟩ := hw
-  refine ⟨_, _, hc.mul_modular_j ha, fun n X => ?_⟩
+  refine ⟨_, _, hc.j_mul ha, fun n X => ?_⟩
   have hinj : Function.Injective fun k : ℕ => (k : ℤ) - 1 := fun k l h => by
     simpa using h
   have h1 := (hinj.hasSum_iff fun i hi => by
@@ -321,7 +321,7 @@ private theorem exists_nonsingular_j_power_matrix (hW : frickeInvariance) (hE : 
     | zero => exact ⟨F, hF, by simpa using hw⟩
     | succ k ih =>
       obtain ⟨G, hGOne, hGSq⟩ := ih
-      exact ⟨_, hGOne.mul_modular_j hSurjective6 ha, by simpa only [pow_succ', mul_assoc] using hGSq.mul_modular_j ha⟩
+      exact ⟨_, hGOne.j_mul hSurjective6 ha, by simpa only [pow_succ', mul_assoc] using hGSq.mul_modular_j ha⟩
   have hSpanTop : Submodule.span ℂ S = ⊤ := by
     refine (Submodule.eq_top_iff_forall_basis_mem (Pi.basisFun ℂ _)).2 fun Y => ?_
     let r : Matrix (Fin 2) (Fin 2) (ZMod p) → ℚ := fun X => if X = Y then 1 else 0

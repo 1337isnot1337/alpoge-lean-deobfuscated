@@ -109,7 +109,7 @@ theorem DenseThetaOrbit.exists_bounded_index_height_gt (o : DenseThetaOrbit g N 
   refine mul_ne_zero (X_ne_zero _) (Finset.prod_ne_zero_iff.2 fun t _ e => ?_) (free _ _ hom fun a => ?_)
   · simpa [u] using congrArg (eval (Pi.single u 1)) e
   rw [← eval_rename]
-  refine o.eval_eq_zero_of_eq_zero_on_multiples hN N₀ hom.rename_isHomogeneous
+  refine o.hEvalZero7 hN N₀ hom.rename_isHomogeneous
     (Nat.add_le_add_left ((Finset.card_eq_sum_ones Z).ge.trans card) 1) (fun j hj => ?_) a
   obtain ⟨κ, -, e⟩ := o.hMatchesClass j
   obtain ⟨l, hl, l₀, root⟩ := exists_bounded_annihilating_list (H := B) o.i

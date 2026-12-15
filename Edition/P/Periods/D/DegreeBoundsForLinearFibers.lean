@@ -167,7 +167,7 @@ variable {g r : ℕ} {ι : Type} [Fintype ι] {f : (Fin g → ℂ) → ι → �
 private theorem IsProjectiveLatticeEmbedding.exists_homogeneous_separating_coordinates (h : IsProjectiveLatticeEmbedding f Λ) (hp : PolyIntegerPoints.HasSimultaneousNonvanishing f) :
     ∃ e : Option (Fin g) → ι, ∀ (Q : MvPolynomial (Option (Fin g)) ℂ) n, Q.IsHomogeneous n →
       (∀ z, eval (f z ∘ e) Q = 0) → Q = 0 := by
-  refine PolyIntegerPoints.exists_coordinates_algebraically_independent (fun z => Matrix.of fun b j => j.elim (f z b) fun i => fderiv ℂ f z (Pi.single i 1) b) hp
+  refine PolyIntegerPoints.exists_algebraically_independent_selection (fun z => Matrix.of fun b j => j.elim (f z b) fun i => fderiv ℂ f z (Pi.single i 1) b) hp
     (fun n Q hQ Q₀ z j => ?_) fun z => exists_submatrix_det_ne_zero_of_injective2 fun v hWitness => ?_
   · obtain _ | i := j
     · have e := hasDerivAt_eval_comp (x := fun s : ℝ => (1 + s : ℂ) • f z) (x' := f z) (t := 0)

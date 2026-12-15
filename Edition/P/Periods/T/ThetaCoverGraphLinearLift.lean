@@ -54,7 +54,7 @@ private theorem ThetaEmbeddedCover.IsGoodCorrespondence.exists_proportional_imag
 
 private theorem ThetaEmbeddedCover.exists_doubling_relation (Y : ThetaEmbeddedCover g q m C Γ) : ∃ D : Fin m → MvPolynomial (Fin m) ℂ,
     (∀ i, (D i).IsHomogeneous 4) ∧ ∀ a i, eval (Y.coord10 a) (D i) = Y.coord10 (2 • a) i := by
-  obtain ⟨D, hD⟩ := Y.coverSpec.exists_doubling_relation
+  obtain ⟨D, hD⟩ := Y.coverSpec.exists_doubling_polynomials
   exact ⟨D, fun i => (hD i).1, fun a i => ((hD i).2 _).symm.trans (congrArg _ (smul_comm _ _ _))⟩
 
 private theorem ThetaEmbeddedCover.IsGoodCorrespondence.exists_doubling_relation (h : Y.IsGoodCorrespondence Y' d S) (hG : Y.ValuesConjugate Y' d S G) {a a' : V (Fin g)}

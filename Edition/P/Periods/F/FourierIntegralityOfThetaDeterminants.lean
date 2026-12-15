@@ -76,7 +76,7 @@ private theorem ThetaTransformation2.scaled_entry_mem_fourier (s : ThetaTransfor
     (hw : ∀ x : Fin g → ℂ, (∀ i, M * x i ∈ O) → c * thetaJetWeight r.isRight x t ∈ O) :
     (fun ξ => (if r.isRight then fourierMonomial (thetaCoordinateShiftExponent g M) ξ else 1) * (c * s.importedIteratedJumpAckermannBound (thetaPointOfCoords M ξ) r t)) ∈
       fourierFunctionsOver O {ξ | CellAssignment (thetaPointOfCoords M ξ).1} := by
-  have h (b : LayeredIndex (Fin g) M) : s.phase r * thetaCharacteristicPhase b ∈ O := mul_mem (hO _ (s.theta_phase_pow_eq_one r))
+  have h (b : LayeredIndex (Fin g) M) : s.phase r * thetaCharacteristicPhase b ∈ O := mul_mem (hO _ (s.hPhasePow r))
     (hO _ (by rw [show 4 * M ^ 2 = 2 * M ^ 2 * 2 by ring, pow_mul, theta_phase_pow_eq_one2, one_pow]))
   cases r with
   | inl b =>

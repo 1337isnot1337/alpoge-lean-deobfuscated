@@ -93,7 +93,7 @@ public theorem gauss_product_properties_hold : GaussSymmetryStep := by
   have := IsScalarTower.of_algebraMap_eq (R := AlgebraicNumbers3) (S := E) (A := Ω) fun c => (b.commutes c).symm
   have := h.frame.basis.2
   refine hD AlgebraicNumbers3 F E Ω a g T inferInstance (algebraicIndependent_iff.2 fun P hP => ?_)
-  have := orthonormal_map_of_scalar_extension f h.orthonormal_map_of_scalar_extension P
+  have := orthonormal_map_of_scalar_extension f h.auxiliaryValue2 P
   rw [hP, map_zero, eq_comm, ← bot_eq_zero, Finset.sup_eq_bot_iff] at this
   exact MvPolynomial.ext _ _ fun d => by_contra fun ne => ne (by simpa using this d (MvPolynomial.mem_support_iff.2 ne))
 
