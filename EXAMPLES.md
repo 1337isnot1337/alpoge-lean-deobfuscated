@@ -63,6 +63,7 @@ Use the name in the first column in place of `Doubling`.
 | `UniformBombieriLang` | [Generic tuples](UniformBombieriLang/README.md), [linear pullback](UniformBombieriLang/LinearPullback.md), [conditional projection](UniformBombieriLang/ProjectionDominance.md), and [bounded-cover separators](UniformBombieriLang/CoveredSetSeparator.md) |
 | `ZilberPink` | [How do finitely many optimal subvarieties give a finite cover of atypical ones?](ZilberPink/README.md) |
 | `SzpiroRationals` | [How does rational abc bound the invariants of a minimal Weierstrass equation?](SzpiroRationals/README.md#use-the-published-abc-proof) |
+| `Notes/BoundedVariationShift` | [How does bounded variation control vertical Laplace decay?](Notes/BoundedVariationShift/README.md) |
 | `Notes/ProjectiveTriples` | [How can a matrix send three projective points to three prescribed targets?](Notes/ProjectiveTriples/README.md) |
 | `Notes/LagrangeCoefficients` | [How can samples pick out a single coefficient?](Notes/LagrangeCoefficients/README.md) |
 | `Notes/PrimeFactorization` | [Why does a sum over all primes recover a logarithm?](Notes/PrimeFactorization/README.md) |
