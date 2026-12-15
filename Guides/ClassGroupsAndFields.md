@@ -60,13 +60,43 @@ $$
 
 So the radical is an eligible $m$ between $1$ and $\lfloor X^{1/a}\rfloor$. A union bound over that interval costs at most $X^{1/a}$, and each count costs at most $C(d,g)X^\varepsilon$ (`P.M64306 15–33` and `P.M64306 40–60`). The hypothesis uses an index cutoff and does not prescribe a particular Galois group.
 
-**Class-group torsion.** For $c^\ell=1$ choose an integral ideal $I_c$ representing $c$ and a nonzero $z_c$ with $I_c^\ell=(z_c)$. Its finite valuations are $\ell$th powers. If $z_c/z_{c'}$ is an $\ell$th power in $K$, then $c=c'$ (`P.M99130 26–44` and `P.M99130 55–60`).
+### Counting power classes by adjoining roots
 
-Choose $\theta_c^\ell=z_c$ in an algebraic closure and count the fields $K(\theta_c)$.
+For a class $c$ with $c^\ell=1$, choose an integral ideal $I_c$ representing
+$c$ and a nonzero $z_c$ with $I_c^\ell=(z_c)$.
+[The generator calculation](../Edition/P/ExplicitBounds/T/TorsionClassGenerators.lean#L24-L66)
+shows that the multiplicative valuations of $z_c$ are $\ell$th powers.
+If $z_c/z_{c'}$ is an $\ell$th power in $K$, then $c=c'$.
 
-1. Their degrees over $\mathbb Q$ are $dj$ with $j\le\ell$. Their discriminant primes divide $\ell\Delta_K$ by the root-extension criterion in `P.M41859 40–44` and its use in `P.M41150 150–167`.
-2. A fixed extension can occur multiple times. `P.M41150 86–110` bounds its fiber by $\ell^{[K(\theta_c):K]}\le\ell^\ell$ using distinct classes modulo powers.
-3. `P.M41150 138–149` and `P.M41150 168–189` multiply by that fiber bound and sum over possible degrees. `P.M04926 11–24` specializes to the class generators and $m=\Delta_K$. The last comparison in `P.M76920 36–40` absorbs those costs into $C((d+1)\ell,g)$.
+For a positive integer $\ell$, the [general power-class argument](../Edition/P/ExplicitBounds/P/PowerClassCountingByRootExtensions.lean#L135-L154)
+starts with nonzero $z_i$ in distinct classes modulo $(K^\times)^\ell$.
+It chooses $\theta_i^\ell=z_i$ in a fixed algebraic closure and sends $i$ to
+the embedded field $L_i=K(\theta_i)$. This map need not be injective.
+
+**How many indices give the same field?** Fix one field $L$. For two indices in
+its fiber, $\theta_i/\theta_j\in K$ would imply $z_i/z_j=(\theta_i/\theta_j)^\ell$
+and hence $i=j$. This is exactly the separation hypothesis in the
+[bound on radical classes in one extension](../Edition/P/ExplicitBounds/D/DiscriminantStatementDefinitions.lean#L52-L55).
+It gives [at most $\ell^{[L:K]}$ indices](../Edition/P/ExplicitBounds/P/PowerClassCountingByRootExtensions.lean#L91-L115).
+Since $\theta_i$ satisfies $X^\ell-z_i=0$, [the degree is at most $\ell$](../Edition/P/ExplicitBounds/P/PowerClassCountingByRootExtensions.lean#L18-L27).
+Thus every fiber has size at most $\ell^\ell$.
+
+**How many fields occur?** Let $d=[K:\mathbb Q]$. The possible absolute
+degrees are $dj$ with $1\le j\le\ell$. The [discriminant criterion](../Edition/P/ExplicitBounds/D/DiscriminantStatementDefinitions.lean#L46-L50)
+puts the discriminant primes among the divisors of $\ell m$ when $m>0$,
+the discriminant primes of $K$ divide $m$ and the valuation condition holds
+away from $m$. [Group the fields by degree](../Edition/P/ExplicitBounds/P/PowerClassCountingByRootExtensions.lean#L155-L182).
+Apply the [unramified field bound](../Edition/P/Arithmetic/D/DiscriminantAndTorsionCountingBounds.lean#L21-L24) to each group. With $\varepsilon=1/(g+1)$ the count of indices is at most
+
+$$
+\ell^\ell \sum_{j=0}^{\ell} C(dj,g)(\ell m)^\varepsilon
+\le \ell^{\ell+1}\left(\sum_{j=0}^{\ell} C(dj,g)\right)m^\varepsilon.
+$$
+
+The $j=0$ fiber is empty. [The last inequality](../Edition/P/ExplicitBounds/P/PowerClassCountingByRootExtensions.lean#L183-L194)
+uses $\ell^\varepsilon\le\ell$ and produces `powerClassCountConstant`.
+[Apply the bound to the ideal generators](../Edition/P/ExplicitBounds/C/ClassGroupTorsionFromPowerClasses.lean#L15-L30)
+with $m=|\operatorname{disc} K|$. The final comparison in `P.M76920 36–40` absorbs these costs into $C((d+1)\ell,g)$.
 
 ## One deeper dependency
 
