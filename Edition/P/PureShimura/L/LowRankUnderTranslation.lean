@@ -55,8 +55,8 @@ theorem translate_base_noetherian_etale (etale_coordinate_ring_properties : Etal
   have q := etale_coordinate_ring_properties _ _ _ (A.intervalProjection2 j').1
   have := q.1
   have := (q.2.2.2.2 inferInstance).1
-  ⟨Set.image_mono r.le, isNoetherianRing_of_ringEquiv _ (e721402 (W.S j') _), .of_equiv (e721402 (W.S j') _),
-    etale_inclusion_of_map_le (φ := (e721402 S' _).toRingHom.comp (inclusion r.le)) (fun _ => rfl) _ (etale_comp4 r.intervalProjection2 (.of_bijective (e721402 S' _).bijective))⟩
+  ⟨Set.image_mono r.le, isNoetherianRing_of_ringEquiv _ (subringEquivMap (W.S j') _), .of_equiv (subringEquivMap (W.S j') _),
+    etale_inclusion_of_map_le (φ := (subringEquivMap S' _).toRingHom.comp (inclusion r.le)) (fun _ => rfl) _ (etale_comp4 r.intervalProjection2 (.of_bijective (subringEquivMap S' _).bijective))⟩
 variable (P : W.GoodPrimeData N v)
 include P
 theorem lowRank_map_automorphism (r : W.AdmissibleSubring v.V M j S) (h : IsProductDecomp v.V σ) (k : C.GaloisCompatibleData σ y y' u) (t : W.GroupAction2 σ u Ψ) : W.AdmissibleSubring v.V M j (S.map Ψ.toRingHom) := by
@@ -70,8 +70,8 @@ theorem lowRank_map_automorphism (r : W.AdmissibleSubring v.V M j S) (h : IsProd
     σ.symm_apply_eq.2 (f (mapAlgebraic σ c) ⟨_, m, t.cs c _ rfl⟩)
   have hMapLe : S.map Ψ.toRingHom ≤ W.logT M := by rintro _ ⟨a, m, rfl⟩; exact (lv a).2 (SL m)
   refine ⟨le, ?_, fun b m => ?_, ⟨L, hMapLe, Ψ g, (lv g).2 hbMem12, (map_ne_zero Ψ).2 hbNeZero4, ?_, ?_⟩, fun τ => ⟨fun f => ?_, fun f => ?_⟩⟩
-  · rw [show inclusion le = (e721402 S Ψ.toRingHom).toRingHom.comp (inclusion r.le) from RingHom.ext fun a => Subtype.ext (fx a a.2).symm]
-    exact etale_comp4 r.intervalProjection2 (.of_bijective (e721402 S _).bijective)
+  · rw [show inclusion le = (subringEquivMap S Ψ.toRingHom).toRingHom.comp (inclusion r.le) from RingHom.ext fun a => Subtype.ext (fx a a.2).symm]
+    exact etale_comp4 r.intervalProjection2 (.of_bijective (subringEquivMap S _).bijective)
   · rw [cs, ← Subring.map_sup]
     exact ⟨Ψ.symm b, r.full ⟨(lv _).1 ((Ψ.apply_symm_apply b).symm ▸ m.1), restrictedStabilizer Ψ.symm.toRingHom (fun a n => (automorphism_preserves_constants t h a n).2)
       (fun i l => Ψ.symm_apply_eq.2 (t.fx i l).symm) m.2⟩, Ψ.apply_symm_apply b⟩

@@ -357,14 +357,14 @@ theorem represents_transformed_minor (i j : Fin 4) : Represents2 D w w' δ a ζ 
   obtain ⟨i', j', hj⟩ := exists_minor_with_same_valuations (D := D) hζ hb i j
   exact ⟨derivativeBracket D a i' j', mem_bounded_products_one (minor_mem_generators i' j'), hj w, hj w'⟩
 
-theorem represents_coord_sup : Represents2 D w w' δ a ζ 1 fun v => n746359 v b :=
+theorem represents_coord_sup : Represents2 D w w' δ a ζ 1 fun v => maxCoordValuation v b :=
   represents_univ_sup H (fun i v => v (b i)) (fun i => represents_transformed_coord H hζ hb i) (by norm_num)
 
-theorem represents_normalized_first_pair : Represents2 D w w' δ a ζ 2 fun v => e721402 v b :=
+theorem represents_normalized_first_pair : Represents2 D w w' δ a ζ 2 fun v => firstPairMaxRatio v b :=
   represents_mono2 (represents_div (represents_max H (represents_transformed_coord H hζ hb 0) (represents_transformed_coord H hζ hb 1) (by norm_num))
     (represents_coord_sup H hζ hb) (by norm_num)) (by norm_num)
 
-theorem represents_normalized_octic_diff : Represents2 D w w' δ a ζ 9 fun v => o097893 v b :=
+theorem represents_normalized_octic_diff : Represents2 D w w' δ a ζ 9 fun v => normalizedOcticDifference v b :=
   represents_mono2 (represents_div (represents_generator (transformed_aux_mem_generators hb _ (by simp)))
     (represents_pow_succ (represents_coord_sup H hζ hb) le_rfl 7) le_rfl) (by norm_num)
 
@@ -395,7 +395,7 @@ theorem represents_normalized_pair_min : Represents2 D w w' δ a ζ 2 fun v => p
     (represents_max H (represents_transformed_coord H hζ hb 2) (represents_transformed_coord H hζ hb 3) (by norm_num)) (by norm_num))
     (represents_coord_sup H hζ hb) (by norm_num)) (by norm_num)
 
-theorem represents_octic_max_quotient : Represents2 D w w' δ a ζ 56 fun v => p531163 D v b :=
+theorem represents_octic_max_quotient : Represents2 D w w' δ a ζ 56 fun v => octicPairingBoundTerm D v b :=
   represents_mono2 (represents_div
     (represents_mul2 (represents_pow_succ (represents_normalized_minor_sup H hζ hb) (by norm_num) 3) (represents_pow_succ (represents_normalized_octic_diff H hζ hb) (by norm_num) 1)
       (by norm_num))
@@ -407,17 +407,17 @@ theorem represents_symbol_branch_max : Represents2 D w w' δ a ζ 56 fun v => pr
   represents_mono2 (represents_max H
     (represents_max H (represents_pow_succ (represents_mul2 (represents_normalized_pair_minors H hζ hb) (represents_normalized_minor_sup H hζ hb) (by norm_num)) (by norm_num) 1)
       (represents_octic_max_quotient H hζ hb) (by norm_num))
-    (represents_ite_of_iff (fun v => o097893 v b < e721402 v b ^ 8)
+    (represents_ite_of_iff (fun v => normalizedOcticDifference v b < firstPairMaxRatio v b ^ 8)
       (represented_lt_iff H (represents_normalized_octic_diff H hζ hb) (represents_pow_succ (represents_normalized_first_pair H hζ hb) (by norm_num) 7) (by norm_num))
       (represents_pow_succ (represents_generator (transformed_aux_mem_generators hb _ (by simp))) le_rfl 1) (represents_zero2 le_rfl))
     (by norm_num)) (by norm_num)
 
 theorem represents_selected_aux_value : Represents2 D w w' δ a ζ 2 fun v => chartBound5 D v δ b :=
   represents_mono2 (represents_mul2 (represents_coord_sup H hζ hb)
-    (represents_ite_of_iff (fun v => v (b 0) = n746359 v b)
+    (represents_ite_of_iff (fun v => v (b 0) = maxCoordValuation v b)
       (represented_eq_iff H (represents_transformed_coord H hζ hb 0) (represents_coord_sup H hζ hb) (by norm_num))
       (represents_generator (transformed_aux_mem_generators hb _ (by simp)))
-      (represents_ite_of_iff (fun v => v (b 2) = n746359 v b)
+      (represents_ite_of_iff (fun v => v (b 2) = maxCoordValuation v b)
         (represented_eq_iff H (represents_transformed_coord H hζ hb 2) (represents_coord_sup H hζ hb) (by norm_num))
         (represents_generator (transformed_aux_mem_generators hb _ (by simp))) (represents_generator (transformed_aux_mem_generators hb _ (by simp)))))
     le_rfl) (by norm_num)
@@ -427,7 +427,7 @@ theorem represents_reindexed_aux_sup : Represents2 D w w' δ a ζ 2 fun v => cha
     (by norm_num)
 
 theorem represents_threshold_branch_value : Represents2 D w w' δ a ζ 6 fun v => secondaryBound D v δ b :=
-  represents_mono2 (represents_ite_of_iff (fun v => primaryBoundSquared D v δ b ≤ (v 2 * (e721402 v b * f670928 D v b) ^ 2) ^ 2)
+  represents_mono2 (represents_ite_of_iff (fun v => primaryBoundSquared D v δ b ≤ (v 2 * (firstPairMaxRatio v b * f670928 D v b) ^ 2) ^ 2)
     (represented_le_iff H (represents_symbol_branch_max H hζ hb) (represents_pow_succ (represents_mul2 represents_two (represents_pow_succ (represents_mul2 (represents_normalized_first_pair H hζ hb)
       (represents_normalized_minor_sup H hζ hb) (by norm_num)) (by norm_num) 1) le_rfl) (by norm_num) 1) (by norm_num))
     (represents_mul2 (represents_normalized_pair_minors H hζ hb) (represents_normalized_minor_sup H hζ hb) (by norm_num)) (represents_reindexed_aux_sup H hζ hb)) (by norm_num)
@@ -436,15 +436,15 @@ theorem branch_condition_iff : IsAdmissibleBlock D w δ b ↔ IsAdmissibleBlock 
   have e1 := represented_lt_iff H (represents_normalized_first_pair H hζ hb) (represents_one 1) (by norm_num)
   have hac : IsCoordinateTransform a ζ (swapPairs3 b) := transformed_tuple_reindex hb 2
   unfold IsAdmissibleBlock
-  by_cases h : e721402 w b < 1
-  · have h' : e721402 w' b < 1 := e1.1 h
+  by_cases h : firstPairMaxRatio w b < 1
+  · have h' : firstPairMaxRatio w' b < 1 := e1.1 h
     rw [if_pos h, if_pos h']
     exact and_congr
       (represented_lt_iff H (represents_normalized_first_minor H hζ hb) (represents_mul2 (represents_normalized_first_pair H hζ hb) (represents_normalized_minor_sup H hζ hb) (by norm_num))
         (by norm_num))
       (represented_lt_iff H (represents_normalized_aux_minor H hζ hb 2) (represents_mul2 (represents_normalized_first_pair H hζ hb) (represents_normalized_minor_sup H hζ hb) (by norm_num))
         (by norm_num))
-  · have h' : ¬ e721402 w' b < 1 := fun h' => h (e1.2 h')
+  · have h' : ¬ firstPairMaxRatio w' b < 1 := fun h' => h (e1.2 h')
     rw [if_neg h, if_neg h']
     exact and_congr (represented_eq_iff H (represents_normalized_first_pair H hζ hac) (represents_one 1) (by norm_num))
       (and_congr (represented_lt_iff H (represents_normalized_octic_diff H hζ hb) (represents_one 1) (by norm_num))
@@ -467,7 +467,7 @@ theorem equivalent_valuations_agree : EquivalentValuationsAgree := by
   intro K F _ _ _ _ D w w' δ a ζ hζ _ H
   have hch : ∀ q, IsCoordinateTransform a ζ (selectedColumn a ζ q) := transformed_tuple_select
   have hR : ∀ q, IsAdmissibleBlock D w δ (selectedColumn a ζ q) ↔ IsAdmissibleBlock D w' δ (selectedColumn a ζ q) := fun q => branch_condition_iff H hζ (hch q)
-  have hE : ∀ q, e721402 w (selectedColumn a ζ q) < 1 ↔ e721402 w' (selectedColumn a ζ q) < 1 := fun q =>
+  have hE : ∀ q, firstPairMaxRatio w (selectedColumn a ζ q) < 1 ↔ firstPairMaxRatio w' (selectedColumn a ζ q) < 1 := fun q =>
     represented_lt_iff H (represents_normalized_first_pair H hζ (hch q)) (represents_one 1) (by norm_num)
   have hxi : Represents2 D w w' δ a ζ 200 fun v => selectedPrimaryBoundSquared D v δ a ζ := by
     by_cases h1 : ∃ q, IsAdmissibleBlock D w δ (selectedColumn a ζ q)
@@ -480,8 +480,8 @@ theorem equivalent_valuations_agree : EquivalentValuationsAgree := by
       · show selectedPrimaryBoundSquared D w' δ a ζ = w' g
         rw [selectedPrimaryBoundSquared, dif_pos hPrimeBoundCase, ← hc]; exact e2
     · have hPrimeBoundCase : ¬ ∃ q, IsAdmissibleBlock D w' δ (selectedColumn a ζ q) := fun ⟨q, hq⟩ => h1 ⟨q, (hR q).2 hq⟩
-      by_cases h2 : ∃ q, e721402 w (selectedColumn a ζ q) < 1
-      · have h2' : ∃ q, e721402 w' (selectedColumn a ζ q) < 1 := let ⟨q, hq⟩ := h2; ⟨q, (hE q).1 hq⟩
+      by_cases h2 : ∃ q, firstPairMaxRatio w (selectedColumn a ζ q) < 1
+      · have h2' : ∃ q, firstPairMaxRatio w' (selectedColumn a ζ q) < 1 := let ⟨q, hq⟩ := h2; ⟨q, (hE q).1 hq⟩
         have hc : h2.choose = h2'.choose := choose_eq_of_pointwise_iff hE h2 h2'
         obtain ⟨g, hg, e1, e2⟩ := represents_pow_succ (represents_max H
           (represents_mul2 (represents_normalized_first_minor H hζ (hch h2.choose)) (represents_normalized_minor_sup H hζ transformed_tuple_self) (by norm_num))
@@ -492,7 +492,7 @@ theorem equivalent_valuations_agree : EquivalentValuationsAgree := by
           rw [selectedPrimaryBoundSquared, dif_neg h1, dif_pos h2]; exact e1
         · show selectedPrimaryBoundSquared D w' δ a ζ = w' g
           rw [selectedPrimaryBoundSquared, dif_neg hPrimeBoundCase, dif_pos h2', ← hc]; exact e2
-      · have h2' : ¬ ∃ q, e721402 w' (selectedColumn a ζ q) < 1 := fun ⟨q, hq⟩ => h2 ⟨q, (hE q).2 hq⟩
+      · have h2' : ¬ ∃ q, firstPairMaxRatio w' (selectedColumn a ζ q) < 1 := fun ⟨q, hq⟩ => h2 ⟨q, (hE q).2 hq⟩
         obtain ⟨g, hg, e1, e2⟩ := represents_pow_succ (represents_max H (represents_normalized_minor_sup H hζ transformed_tuple_self)
           (represents_normalized_aux_minor_sup H hζ transformed_tuple_self) (by norm_num)) (by norm_num) 3
         refine ⟨g, bounded_products_mono (by norm_num) hg, ?_, ?_⟩
@@ -511,8 +511,8 @@ theorem equivalent_valuations_agree : EquivalentValuationsAgree := by
       · show selectedSecondaryBound D w' δ a ζ = w' g
         rw [selectedSecondaryBound, dif_pos hPrimeBoundCase, ← hc]; exact e2
     · have hPrimeBoundCase : ¬ ∃ q, IsAdmissibleBlock D w' δ (selectedColumn a ζ q) := fun ⟨q, hq⟩ => h1 ⟨q, (hR q).2 hq⟩
-      by_cases h2 : ∃ q, e721402 w (selectedColumn a ζ q) < 1
-      · have h2' : ∃ q, e721402 w' (selectedColumn a ζ q) < 1 := let ⟨q, hq⟩ := h2; ⟨q, (hE q).1 hq⟩
+      by_cases h2 : ∃ q, firstPairMaxRatio w (selectedColumn a ζ q) < 1
+      · have h2' : ∃ q, firstPairMaxRatio w' (selectedColumn a ζ q) < 1 := let ⟨q, hq⟩ := h2; ⟨q, (hE q).1 hq⟩
         have hc : h2.choose = h2'.choose := choose_eq_of_pointwise_iff hE h2 h2'
         obtain ⟨g, hg, e1, e2⟩ := represents_reindexed_aux_sup H hζ (hch h2.choose)
         refine ⟨g, bounded_products_mono (by norm_num) hg, ?_, ?_⟩
@@ -520,7 +520,7 @@ theorem equivalent_valuations_agree : EquivalentValuationsAgree := by
           rw [selectedSecondaryBound, dif_neg h1, dif_pos h2]; exact e1
         · show selectedSecondaryBound D w' δ a ζ = w' g
           rw [selectedSecondaryBound, dif_neg hPrimeBoundCase, dif_pos h2', ← hc]; exact e2
-      · have h2' : ¬ ∃ q, e721402 w' (selectedColumn a ζ q) < 1 := fun ⟨q, hq⟩ => h2 ⟨q, (hE q).2 hq⟩
+      · have h2' : ¬ ∃ q, firstPairMaxRatio w' (selectedColumn a ζ q) < 1 := fun ⟨q, hq⟩ => h2 ⟨q, (hE q).2 hq⟩
         obtain ⟨g, hg, e1, e2⟩ := represents_reindexed_aux_sup H hζ transformed_tuple_self
         refine ⟨g, bounded_products_mono (by norm_num) hg, ?_, ?_⟩
         · show selectedSecondaryBound D w δ a ζ = w g

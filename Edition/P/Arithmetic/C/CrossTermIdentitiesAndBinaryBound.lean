@@ -51,12 +51,12 @@ theorem logDiff_eq (a : Fin 4 → F) {i j : Fin 4} (hi : a i ≠ 0) (hj : a j �
   | field_simp
   | (rw [div_sub_div _ _ hj hi]; congr 1 <;> ring)
 
-theorem maxValuation_of_equal (w : Valuation F Γ) (c : Fin 4 → F) (N : Γ) (h : ∀ i, w (c i) = N) : n746359 w c = N := by
+theorem maxValuation_of_equal (w : Valuation F Γ) (c : Fin 4 → F) (N : Γ) (h : ∀ i, w (c i) = N) : maxCoordValuation w c = N := by
   apply le_antisymm
   · show (Finset.univ.sup fun i => w (c i)) ≤ N
     exact Finset.sup_le fun i _ => (h i).le
   · calc N = w (c 0) := (h 0).symm
-      _ ≤ n746359 w c := coord_valuation_le_max w c 0
+      _ ≤ maxCoordValuation w c := coord_valuation_le_max w c 0
 end
 
 section
@@ -64,18 +64,18 @@ variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
 
 theorem binary_polynomial_bound [CharZero F] (w : Valuation F Γ) (δ : F → F) {a : Fin 4 → F} {ζ : F} {X : Γ}
     (h2 : w 2 < 1) (hz : ζ ^ 8 = -1) (s : OcticBounds.NondegenerateSolution D a) (hO : OcticBounds.IsSelectionBound D w δ a ζ X)
-    (hu' : ∀ i, w (a i) = n746359 w a) :
+    (hu' : ∀ i, w (a i) = maxCoordValuation w a) :
     OcticBounds.normalizedCubicMinorSup D w δ a ≤ f670928 D w a ∧ f670928 D w a ^ 2 = X ∧ w ((la D a 0 1 + la D a 2 3) ^ 2) ≤ w 2 * X := by
   obtain ⟨hc, -⟩ := exponential_decay_bound w δ h2 hz s hO
   obtain ⟨hnR, hxi, hNotSmall⟩ := hO
-  have hnc : ¬ ∃ q, OcticBounds.e721402 w (OcticBounds.selectedColumn a ζ q) < 1 := fun ⟨q, h⟩ => hc q h
+  have hnc : ¬ ∃ q, OcticBounds.firstPairMaxRatio w (OcticBounds.selectedColumn a ζ q) < 1 := fun ⟨q, h⟩ => hc q h
   unfold OcticBounds.selectedPrimaryBoundSquared at hxi
   rw [dif_neg hnR, dif_neg hnc] at hxi
   unfold OcticBounds.selectedSecondaryBound at hNotSmall
   rw [dif_neg hnR, dif_neg hnc] at hNotSmall
   have hX2 : max (f670928 D w a) (OcticBounds.normalizedCubicMinorSup D w δ a) ^ 2 = X :=
     eq_of_pow_eq_pow two_ne_zero (by rw [← pow_mul]; exact hxi)
-  obtain ⟨N, hNe⟩ : ∃ N, n746359 w a = N := ⟨_, rfl⟩
+  obtain ⟨N, hNe⟩ : ∃ N, maxCoordValuation w a = N := ⟨_, rfl⟩
   have hu : ∀ i, w (a i) = N := fun i => (hu' i).trans hNe
   have hN : N ≠ 0 := by rw [← hu 0]; exact (Valuation.ne_zero_iff w).2 (s.ne 0)
   have h0 := s.ne 0

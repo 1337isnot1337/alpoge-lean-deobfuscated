@@ -44,7 +44,7 @@ theorem radius_eq_pair_product_of_two_small (hD : CrossPairBounds) : LowPairAtta
   have lt : ∀ {a b : F}, b ≠ 0 → w a < w b → w (a / b) < 1 := fun h c => by rwa [map_div₀, div_lt_one₀ (pos h)]
   have hRatioThreeTwoOne : w (u 3 / u 2) = 1 := by rw [map_div₀, hMonodromyZero.trans hMemBase.symm, div_self (pos v2).ne']
   have hLtMax := lt v2 (hMemBase ▸ hMassLt)
-  have hAddEqMax : ∀ {a b : F}, w a < n746359 w u → w b = n746359 w u → w (a + b) = n746359 w u := fun ha hb =>
+  have hAddEqMax : ∀ {a b : F}, w a < maxCoordValuation w u → w b = maxCoordValuation w u → w (a + b) = maxCoordValuation w u := fun ha hb =>
     (w.map_add_eq_of_lt_right (hb ▸ ha)).trans hb
   have small : ∀ {G f k : F}, (∏ i, u i) ^ 2 * G ^ 7 / u 0 = f * k → w f < 1 → w k ^ 7 ≤ pairingGrowth D w δ u → nu2 w u G < pairingGrowth D w δ u :=
     fun e hf hk => by

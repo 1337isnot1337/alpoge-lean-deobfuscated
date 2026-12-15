@@ -38,7 +38,7 @@ theorem isFormula_exists_bounded_int_vector (hn : bigN Γ n) {Φ : ∀ a, (ι a 
     IsFormula Γ fun a => ∃ c : ι a → ℤ, (∀ i, (c i).natAbs ≤ n a) ∧ Φ a c := by
   have d := isIndex_fiber_snd K (Γ := Γ) (ι := fun _ => ℕ)
   have z := isIntVector_encodeIndex K (Γ := Γ.finiteIndex fun _ => ℕ) (ι := fun z => ι z.1) d
-  have f := h (Γ.finiteIndex fun _ => ℕ) Sigma.fst (m768693 K) _ z
+  have f := h (Γ.finiteIndex fun _ => ℕ) Sigma.fst (is_morphism_finiteIndex_fst K) _ z
   exact (K.bdd Γ ι t n hn).2 Φ f
 theorem isPolyFamily_wordPoly (hn : bigN Γ n) {c : ∀ a, (Fin (n a) → Option (ι a)) → ℂ} (h : Vec2 Γ c) : IsDefinablePolynomialFamily Γ fun a => polyOfCoeffs9 (c a) := ((K.right_base_of_compatible_forms Γ ι t).1 n hn).2.1 c h
 theorem isIntPolyFamily_wordPoly (hn : bigN Γ n) {c : ∀ a, (Fin (n a) → Option (ι a)) → ℤ} (h : isIntVector Γ c) : isIntPolyFamily Γ fun a => wordPolynomial (c a) :=
@@ -60,7 +60,7 @@ theorem isIntPolyFamily_pderiv {P : ∀ a, MvPolynomial (ι a) ℤ} (h : isIntPo
   isPolyFamily_congr (isPolyFamily_pderiv K t (A := fun a => complexify (P a)) h hi) fun a => pderiv_mapToComplex (i a) (P a)
 theorem isFormula_exists_coeff_eq {A : ∀ a, MvPolynomial (ι a) ℂ} (h : IsDefinablePolynomialFamily Γ A) (h' : AdmissibleSubspaceSequence Γ F) : IsFormula Γ fun a => ∃ m, (A a).coeff m = F a := by
   have s := ((K.right_base_of_compatible_forms Γ ι t).2 A h).2.1
-  have v : Vec2 Γ fun a (_ : Unit) => F a := (is_scalar_comp K (m768693 K (Γ := Γ) (ι := fun _ => Unit)) h' :)
+  have v : Vec2 Γ fun a (_ : Unit) => F a := (is_scalar_comp K (is_morphism_finiteIndex_fst K (Γ := Γ) (ι := fun _ => Unit)) h' :)
   exact (hMeetEq K (is_index_unit K) s v :)
 theorem isVector_option_elim2 (h : AdmissibleSubspaceSequence Γ F) (hx : Vec2 Γ x) : Vec2 Γ fun a (o : Option (ι a)) => o.elim (F a) (x a) := by
   classical

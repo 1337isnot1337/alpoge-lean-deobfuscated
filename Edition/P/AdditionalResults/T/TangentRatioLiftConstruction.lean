@@ -25,7 +25,7 @@ structure InvariantPairWitness (f : HomogeneousSelfMap κ 2) (Y : Set (PointPara
   pB : hasBasicBound f B
   deg : A.totalDegree = B.totalDegree
   mem : z ∈ Y
-  n746359 : eval (z ∘ .inl) A ≠ 0
+  evalA_ne_zero : eval (z ∘ .inl) A ≠ 0
   hEvalNeZero35 : eval (z ∘ .inl) B ≠ 0
 namespace InvariantPairWitness
 variable {f : HomogeneousSelfMap κ 2} {Y : Set (PointParamIndex → κ)}
@@ -35,7 +35,7 @@ def v (f : HomogeneousSelfMap κ 2) (Y : Set (PointParamIndex → κ)) (x : Fin 
 theorem a_ne_zero3 (t : InvariantPairWitness f Y) : t.a ≠ 0 := mul_ne_zero t.hBasicA.1.1 (C_ne_zero.2 t.hEvalNeZero35)
 theorem selectedCoordinates (t : InvariantPairWitness f Y) : t.a.IsHomogeneous t.A.totalDegree ∧ t.b.IsHomogeneous t.A.totalDegree ∧ t.b ≠ 0 :=
   ⟨t.hBasicA.1.2.mul (isHomogeneous_C _ _), by rw [t.deg]; exact t.pB.1.2.mul (isHomogeneous_C _ _),
-    mul_ne_zero t.pB.1.1 (C_ne_zero.2 t.n746359)⟩
+    mul_ne_zero t.pB.1.1 (C_ne_zero.2 t.evalA_ne_zero)⟩
 theorem ex (hDense10 : AvoidsForms Y) {A B : ArithmeticCompatibleForms κ 2} (p : hasBasicBound f A) (q : hasBasicBound f B) (e : A.totalDegree = B.totalDegree) :
     ∃ t : InvariantPairWitness f Y, t.A = A ∧ t.B = B := by
   obtain ⟨z, hRoot26, topGram⟩ := hDense10 _ (p.1.mul q.1)
@@ -45,9 +45,9 @@ theorem eval_pairing_cancels [IsAlgClosed κ] (wittAdditionPullback : PullbackPr
   obtain ⟨s, eA, eB⟩ := ex hDense10 (hasBasicBound_pull wittAdditionPullback t.hBasicA) (hasBasicBound_pull wittAdditionPullback t.pB) (by
     rw [(f.pull_form_and_total_degree t.hBasicA.1).2, (f.pull_form_and_total_degree t.pB.1).2, t.deg])
   refine ⟨s, eval (t.z ∘ .inl) t.B / eval (t.z ∘ .inl) t.A * (eval (s.z ∘ .inl) s.A / eval (s.z ∘ .inl) s.B), ?_⟩
-  have s1 := (map_ne_zero (algebraMap κ Ω)).2 s.n746359
+  have s1 := (map_ne_zero (algebraMap κ Ω)).2 s.evalA_ne_zero
   have s2 := (map_ne_zero (algebraMap κ Ω)).2 s.hEvalNeZero35
-  have hAlgMapTNe := (map_ne_zero (algebraMap κ Ω)).2 t.n746359
+  have hAlgMapTNe := (map_ne_zero (algebraMap κ Ω)).2 t.evalA_ne_zero
   have hAevalBNe : aeval x s.B ≠ 0 := (map_ne_zero_iff _ l.ind).2 s.pB.1.1
   have hPhiA : φ (aeval x t.A) = aeval x s.A := (l.ev _).trans (congrArg (aeval x) eA.symm)
   have hPhiB : φ (aeval x t.B) = aeval x s.B := (l.ev _).trans (congrArg (aeval x) eB.symm)
@@ -72,7 +72,7 @@ theorem indicator2 (hx : AlgebraicIndependent κ x) (many : ManyInvariantPrimes 
       have : E (i.1 + 1) ∣ (s j).A := ((s j).hEvalNeZero35.isUnit.map C).dvd_mul_right.1 z
       rw [hA] at this
       exact Fin.ext (Nat.succ_injective (e2 _ _ ((e1 _).1.dvd_of_dvd_pow this))), fun z => by
-      have : E (i.1 + 1) ∣ (s j).B := ((s j).n746359.isUnit.map C).dvd_mul_right.1 z
+      have : E (i.1 + 1) ∣ (s j).B := ((s j).evalA_ne_zero.isUnit.map C).dvd_mul_right.1 z
       rw [hB] at this
       exact Nat.succ_ne_zero _ (e2 _ _ ((e1 _).1.dvd_of_dvd_pow this))⟩
   refine ⟨s, fun n c e => funext fun i => le_antisymm (le n c e i) (neg_nonpos.1 (le (-n) c⁻¹ ?_ i))⟩

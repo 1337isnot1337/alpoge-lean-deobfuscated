@@ -241,14 +241,14 @@ def LocalUpCountIdentity : Prop := holdsForValuedModels fun L Ω F _ _ _ _ _ b S
   (∀ y, V.Compatibility2 b f β y → y.OrderAtLeast3 0 X.x → y.val X.x ∈ B → y.val X.x = a) →
     (∀ β', V.Auxiliary3 Ω f β β' → S.branchCanonicalOrder β' = V.normalizedReductionOrder Ω β' (X.x - algebraMap Ω F a) - 1) ∧
     V.up b X f β - V.descentMultiplicity Ω f β =
-      V.o097893 Ω f β - {y | V.Compatibility2 b f β y ∧ y.order3 (X.x - algebraMap Ω F a) ≠ 0}.ncard
+      V.identifiedPlaceCount Ω f β - {y | V.Compatibility2 b f β y ∧ y.order3 (X.x - algebraMap Ω F a) ≠ 0}.ncard
 
 def LocalUpCountStep : Prop := FunctionFieldInputs → ClosureToolkitHolds → RegularityOfEnumeration → LocalOrderComparison → FrameDifferentOrder → LocalUpCountIdentity
 
 def LocalOrderDifferenceBoundAndEquality : Prop := holdsForValuedModels fun L Ω F _ _ _ _ _ b S V =>
   ∀ (X : Frame Ω F) B f β, V.AdaptedReductionData b X B f → V.IsRegular3 f β →
-  V.up b X f β - V.descentMultiplicity Ω f β ≤ 2 * ((V.o097893 Ω f β : ℤ) - 1) ∧
-    (2 * ((V.o097893 Ω f β : ℤ) - 1) ≤ V.up b X f β - V.descentMultiplicity Ω f β → V.ShiftChainCondition b X f β)
+  V.up b X f β - V.descentMultiplicity Ω f β ≤ 2 * ((V.identifiedPlaceCount Ω f β : ℤ) - 1) ∧
+    (2 * ((V.identifiedPlaceCount Ω f β : ℤ) - 1) ≤ V.up b X f β - V.descentMultiplicity Ω f β → V.ShiftChainCondition b X f β)
 
 def LocalOrderDifferenceBoundReduction : Prop := FunctionFieldInputs → ClosureToolkitHolds → RegularityOfEnumeration → LocalOrderComparison → BranchCentreExists → FrameDifferentOrder → LocalUpCountIdentity → LocalOrderDifferenceBoundAndEquality
 
@@ -261,14 +261,14 @@ def BranchPartitionStep : Prop := FunctionFieldInputs → RegularityOfEnumeratio
 
 def DisjointBranchGenusBound : Prop := holdsForValuedModels fun L Ω F _ _ _ _ _ b S V =>
   ∀ f (R : Finset S.ComponentPlace), EnumeratesGaussValuations b V.v f → V.DisjointSupport Ω f R →
-  ∑ i, (genus2 L (S.K i) : ℤ) + ∑ β ∈ R, ((V.o097893 Ω f β : ℤ) - 1) + 1 ≤ genus2 Ω F + S.n
+  ∑ i, (genus2 L (S.K i) : ℤ) + ∑ β ∈ R, ((V.identifiedPlaceCount Ω f β : ℤ) - 1) + 1 ≤ genus2 Ω F + S.n
 
 def DisjointBranchGenusStep : Prop := RegularityOfEnumeration → GenusBoundAndCompatibleLifting → DisjointBranchGenusBound
 
 def ShiftChainAndGenusBound : Prop := holdsForValuedModels fun L Ω F _ _ _ _ _ b S V =>
   ∀ (X : Frame Ω F) B f, V.AdaptedReductionData b X B f → (∀ β, V.IsRegular3 f β → V.ShiftChainCondition b X f β) ∧
   ∃ R : Finset S.ComponentPlace, V.DisjointSupport Ω f R ∧
-    (genus2 Ω F + S.n : ℤ) ≤ ∑ i, (genus2 L (S.K i) : ℤ) + ∑ β ∈ R, ((V.o097893 Ω f β : ℤ) - 1) + 1
+    (genus2 Ω F + S.n : ℤ) ≤ ∑ i, (genus2 L (S.K i) : ℤ) + ∑ β ∈ R, ((V.identifiedPlaceCount Ω f β : ℤ) - 1) + 1
 
 def ShiftChainGenusStep : Prop := RegularityOfEnumeration → LocalOrderDifferenceBoundAndEquality → ExistsRepresentativesWithGenusBounds → DisjointBranchGenusBound → ShiftChainAndGenusBound
 

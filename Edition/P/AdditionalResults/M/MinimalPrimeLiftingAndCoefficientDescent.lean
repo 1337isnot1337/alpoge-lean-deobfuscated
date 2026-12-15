@@ -20,15 +20,15 @@ theorem eval_two_optionEquivLeft {B : Type} [CommRing B] [Algebra k B] (a : B) (
     rw [map_mul, map_mul, Polynomial.eval₂_mul, hp]
     cases o <;> simp [optionEquivLeft_X_none, optionEquivLeft_X_some]
 
-def e721402 (l : σ) : Option κ → κ ⊕ σ := fun o => o.elim (.inr l) .inl
-theorem option_to_sum_injective (l : σ) : (e721402 (κ := κ) l).Injective := by
-  rintro (_ | _) (_ | _) h <;> simp_all [e721402]
+def optionElimSum (l : σ) : Option κ → κ ⊕ σ := fun o => o.elim (.inr l) .inl
+theorem option_to_sum_injective (l : σ) : (optionElimSum (κ := κ) l).Injective := by
+  rintro (_ | _) (_ | _) h <;> simp_all [optionElimSum]
 theorem aeval_rename_option_to_sum {B : Type} [CommRing B] [Algebra k B] (z : κ ⊕ σ → B) (l : σ) (H : MvPolynomial (Option κ) k) :
-    aeval z (rename (e721402 l) H) = aeval (fun o : Option κ => o.elim (z (.inr l)) (z ∘ .inl)) H := by
-  rw [aeval_rename, show z ∘ e721402 l = fun o : Option κ => o.elim (z (.inr l)) (z ∘ .inl) from funext (by rintro (_ | _) <;> rfl)]
+    aeval z (rename (optionElimSum l) H) = aeval (fun o : Option κ => o.elim (z (.inr l)) (z ∘ .inl)) H := by
+  rw [aeval_rename, show z ∘ optionElimSum l = fun o : Option κ => o.elim (z (.inr l)) (z ∘ .inl) from funext (by rintro (_ | _) <;> rfl)]
 
 theorem min {z : κ ⊕ σ → K} (i : AlgebraicIndependent k (z ∘ .inl)) {H : σ → MvPolynomial (Option κ) k} (H0 : ∀ l, H l ≠ 0)
-    (p : Ideal (MvPolynomial (κ ⊕ σ) k)) [p.IsPrime] (hH : ∀ l, rename (e721402 l) (H l) ∈ p) (le : ∀ f ∈ p, aeval z f = 0) :
+    (p : Ideal (MvPolynomial (κ ⊕ σ) k)) [p.IsPrime] (hH : ∀ l, rename (optionElimSum l) (H l) ∈ p) (le : ∀ f ∈ p, aeval z f = 0) :
     ∀ f, aeval z f = 0 → f ∈ p := fun f e => by_contra fun n => by
   let π := Ideal.Quotient.mkₐ k p
   have ev : ∀ f, aeval (fun i => π (X i)) f = π f := fun f => by rw [← evalAux π f]

@@ -13,16 +13,16 @@ variable {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
 theorem DirectionalValuationSystem.base_indicator_le_of_direction_le {p : ℕ} (S : DirectionalValuationSystem p K F D) (d : S.Dir) {g h : F} (H : S.w d g ≤ S.w d h) : S.projectedUnitValuation g ≤ S.projectedUnitValuation h :=
   not_lt.1 fun c => absurd H (not_le.2 (DirectionalValuationSystem.direction_lt_of_base_lt9 S d c))
 
-theorem valuation_eq_max_iff {w : Valuation F Γ} {u : Fin 4 → F} {i : Fin 4} : w (u i) = n746359 w u ↔ ∀ j, w (u j) ≤ w (u i) :=
+theorem valuation_eq_max_iff {w : Valuation F Γ} {u : Fin 4 → F} {i : Fin 4} : w (u i) = maxCoordValuation w u ↔ ∀ j, w (u j) ≤ w (u i) :=
   ⟨fun h j => h ▸ Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ j), fun h =>
     le_antisymm (Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ i)) (Finset.sup_le fun j _ => h j)⟩
 
-theorem exists_coordinate_eq_sup2 (w : Valuation F Γ) (u : Fin 4 → F) : ∃ i, w (u i) = n746359 w u :=
+theorem exists_coordinate_eq_sup2 (w : Valuation F Γ) (u : Fin 4 → F) : ∃ i, w (u i) = maxCoordValuation w u :=
   have ⟨j, _, hj⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty fun i => w (u i)
   ⟨j, hj.symm⟩
 
 theorem direction_max_of_base_max_no_symmetry {u : Fin 4 → F} (hu : ∀ i, u i ≠ 0) (S : DirectionalValuationSystem 2 K F D) (hm : ¬ HasNonconstantReduction u S) {i : Fin 4}
-    (hi : S.projectedUnitValuation (u i) = n746359 S.projectedUnitValuation u) (d : S.Dir) : S.w d (u i) = n746359 (S.w d) u := by
+    (hi : S.projectedUnitValuation (u i) = maxCoordValuation S.projectedUnitValuation u) (d : S.Dir) : S.w d (u i) = maxCoordValuation (S.w d) u := by
   refine valuation_eq_max_iff.2 fun j => ?_
   obtain ⟨c, hc⟩ : ∃ c : K, S.projectedUnitValuation (u j / u i - algebraMap K F c) < 1 := by
     by_contra h; exact hm ⟨i, j, hi, fun c hc => h ⟨c, hc⟩⟩
@@ -46,7 +46,7 @@ theorem SquareStepGraph.exists_nondegenerate_index {u : Fin 4 → F} {B : Set F}
   push_neg at h
   obtain ⟨i, hi⟩ := exists_coordinate_eq_sup2 (C.S C.root).projectedUnitValuation u
   have pos : ∀ w : Valuation F Γ, 0 < w (u i) := fun w => zero_lt_iff.2 (by simp [s.ne i])
-  have all := C.forall_of_edge_closed (fun x => (C.S x).projectedUnitValuation (u i) = n746359 (C.S x).projectedUnitValuation u) (fun e e' he hx => valuation_eq_max_iff.2 fun j => by
+  have all := C.forall_of_edge_closed (fun x => (C.S x).projectedUnitValuation (u i) = maxCoordValuation (C.S x).projectedUnitValuation u) (fun e e' he hx => valuation_eq_max_iff.2 fun j => by
     obtain ⟨-, -, l, -, t⟩ := C.edge e e' he
     have := (t _ (div_mem_bounded_products (by norm_num) (List.mem_append_left _ (coord_mem_comparison_list D _ u j))
       (List.mem_append_left _ (coord_mem_comparison_list D _ u i)) (s.ne i))).2.2

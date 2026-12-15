@@ -197,10 +197,10 @@ theorem integrality_bound_of_normalization {F : ℕ → ℕ} (g : GroundRelation
   have iteratedDerivation4 : IsDirectSumDecomposition (coefficientRing2 ⊤ (boundedAlgField b)) m.z := of_ideal_generators framework fun P u d => ⟨trivial, mem_boundedField (PureShimuraBounds2.K.P.height_bound_map (algebraMap AlgNumbers ℂ) (u.1.2 d))⟩
   refine ⟨logDetDefect m iteratedDerivation4 inferInstance, fun p hp t V v => ?_⟩
   have t' : F b < p := (g.hMax2 1).trans_lt t
-  have := g.m768693 b
+  have := g.le_apply_self b
   suffices G : m.Good V (boundedAlgField b) π s p from ⟨G, d2 _ V p G⟩
   obtain ⟨scaleChain, gen, hScaleSpec⟩ := ValuationRingEtaleCharts.curve_point_gives_solution g noether_normalization2 flt ms p hp (show F (F (F R)) < p by omega) V v (boundedAlgField b) (boundedField_mono (show F (F R) ≤ b by omega))
-  have ok := ValuationRingEtaleCharts.bounded_descent_of_flatness flt (b := F (F (F (F R)))) (hMonoBound (by omega)) (g.m768693 _) p hp (by omega) V v
+  have ok := ValuationRingEtaleCharts.bounded_descent_of_flatness flt (b := F (F (F (F R)))) (hMonoBound (by omega)) (g.le_apply_self _) p hp (by omega) V v
   obtain ⟨ν, _, γ, c, u, e⟩ := ValuationRingEtaleCharts.exists_finite_bounded_generators (b := F R) fun P : MvPolynomial m.κ AlgNumbers => aeval m.z P = 0
   rw [← framework] at e
   replace c : 1 + card ν ≤ F (F R) := (Setup6.ad (hMonoBound ch.2.1) (Setup6.constantLift (hMonoBound ch.2.1) (by omega)) (c.trans (Setup6.scale2 (hMonoBound ch.2.1)

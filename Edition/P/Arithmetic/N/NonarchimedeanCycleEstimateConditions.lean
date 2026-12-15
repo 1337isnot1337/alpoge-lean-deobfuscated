@@ -38,20 +38,20 @@ def PolynomialDiskEstimates : Prop := ForAllNontriviallyValuedCycles fun L _ _ _
 
 def OrbitExpansionBounds : Prop := ForAllNontriviallyValuedCycles fun _ _ _ _ _ Z v => (∀ i, 1 ≤ Z.diskExpansionFactor v (Z.x i) (v (Z.x i - Z.x (i + 1)))) ∧
   (∀ i, Z.diskExpansionFactor v (Z.x i) (v (Z.x i - Z.x (i + 1))) = 1 → ∀ a, v (Z.x a - Z.x i) ≤ v (Z.x i - Z.x (i + 1))) ∧
-  1 ≤ ∏ t, Z.diskExpansionFactor v (Z.x t) (Z.o153732 v t) ∧
+  1 ≤ ∏ t, Z.diskExpansionFactor v (Z.x t) (Z.minRootDistance v t) ∧
   ∀ a, v (Z.x a - Z.x 0) ≤ v (Z.x 0 - Z.x 1) * ∏ i, Z.diskExpansionFactor v (Z.x i) (v (Z.x i - Z.x (i + 1)))
 
 def BackwardDiskRadiusDichotomy : Prop := ForAllNontriviallyValuedCycles fun _ _ _ n _ Z v => (1 < v Z.convolveMatrix ∨ ∃ values8, Z.ImportedChain v values8) ∧
   ∀ (b : ℕ → ZMod n) (s : ℕ → ℝ), (∀ k, 0 < s k ∧ Z.imported_height_final_tail v (Z.x (b (k + 1))) (s (k + 1)) = s k ∧
-    v (Z.x (b (k + 1) + 1) - Z.x (b k)) ≤ s k) → (1 < v Z.convolveMatrix → ∃ k, s k < Z.o153732 v (b k)) ∧
+    v (Z.x (b (k + 1) + 1) - Z.x (b k)) ≤ s k) → (1 < v Z.convolveMatrix → ∃ k, s k < Z.minRootDistance v (b k)) ∧
     ∀ values8, Z.ImportedChain v values8 → values8 (b 0) ≤ s 0 → ∀ ε > 0, ∃ k, |s k - values8 (b k)| < ε
 
 def CycleRadiusClassBounds : Prop := ForAllNontriviallyValuedCycles fun _ _ _ n _ Z v => ∀ values8, Z.ImportedChain v values8 →
   (∀ a b, v (Z.x a - Z.x b) ≤ values8 a → values8 b = values8 a ∧ v (Z.x (a - 1) - Z.x (b - 1)) ≤ values8 (a - 1)) ∧
   ∀ a₀ b₀, a₀ ≠ b₀ → v (Z.x a₀ - Z.x b₀) < values8 a₀ → (∀ a j, values8 a ≤ v (Z.x a - Z.c j)) ∧ ∃ m : ℕ, m ∣ n ∧ m < n ∧
     (∀ a b, v (Z.x a - Z.x b) < values8 a ↔ ∃ k : ℕ, b = a + (k * m : ℕ)) ∧
-    (∀ a b, a ≠ b → v (Z.x a - Z.x b) < values8 a → v (Z.x a - Z.x b) = Z.o153732 v a) ∧
-    ∀ a, v (Z.convolveMatrix - 1) ≤ (Z.o153732 v a / values8 a) ^ (n / m)
+    (∀ a b, a ≠ b → v (Z.x a - Z.x b) < values8 a → v (Z.x a - Z.x b) = Z.minRootDistance v a) ∧
+    ∀ a, v (Z.convolveMatrix - 1) ≤ (Z.minRootDistance v a / values8 a) ^ (n / m)
 
 def Dual : Prop := ∀ (L ι : Type) [Field L] [IsAlgClosed L] [Fintype ι] [Nonempty ι] (v : AbsoluteValue L ℝ)
   (B r : ι → L) (κ : ℝ), NonarchimedeanTrivialOnNaturals v → Injective B → ∑ p, r p = 0 → 0 ≤ κ →
@@ -61,7 +61,7 @@ def ResidueNormAttainment : Prop := ForAllNontriviallyValuedCycles fun L _ _ n _
   ∃ M, 0 < M ∧ HasWeightedPartialFractionBound v Z.x r M ∧ ∃ a s, Z.Top v r M a s
 
 def TopRadiusProperties : Prop := ForAllNontriviallyValuedCycles fun L _ _ n _ Z v => ∀ (r : ZMod n → L) (M : ℝ) (a : ZMod n), 0 < M → HasWeightedPartialFractionBound v Z.x r M →
-  (∀ s < Z.o153732 v a, ¬ Z.Top v r M a s) ∧
+  (∀ s < Z.minRootDistance v a, ¬ Z.Top v r M a s) ∧
   (∀ t : L, t ≠ 0 → ¬ Z.Top v r M a (v t) → ∀ᶠ s in 𝓝 (v t), ¬ Z.Top v r M a s) ∧
   ∀ s (T : Finset L), Z.Top v r M a s → ∃ z, v (z - Z.x a) = s ∧ distanceToPoles v Z.x z = s ∧
     v (partialFractionSum Z.x r z) * s ^ 2 = M ∧ ∀ y ∈ T, s ≤ v (z - y)

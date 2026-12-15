@@ -18,7 +18,7 @@ open MixedShimura2 (toSubmodule2 scaledBoxBudget LieBlockAlgebraStatement MixedC
 section
 variable {g r : ℕ} {R R' : Type} [Field R] [Field R'] (f : R →+* R')
 theorem map_symplectic_matrix : (J (Fin g) R).map f = J (Fin g) R' := by ext (i | i) (j | j) <;> simp [J, one_apply, apply_ite f]
-theorem e721402 (c : R) (a : MatrixFamily g R) (v : IsPowerProductForm g r R) (S : ReducedFourVertexData r R) : (toSubmodule2 c a v S).map f = toSubmodule2 (f c) (a.map f) (v.map f) (S.map f) := by
+theorem toSubmodule2_map (c : R) (a : MatrixFamily g R) (v : IsPowerProductForm g r R) (S : ReducedFourVertexData r R) : (toSubmodule2 c a v S).map f = toSubmodule2 (f c) (a.map f) (v.map f) (S.map f) := by
   have := fun i j => show f (J (Fin g) R i j) = _ from congrFun (congrFun (map_symplectic_matrix f) i) j
   ext i j
   obtain ⟨i | i | i, rfl⟩ := (e3 g r).surjective i <;> obtain ⟨j | j | j, rfl⟩ := (e3 g r).surjective j <;>
@@ -100,8 +100,8 @@ include M
 theorem graph_re_im_decomposition : (MixedShimura2.inducedMap T).map re = toSubmodule2 0 (hcLe2 (tau2 T)) (-(hcLe2 (tau2 T) * lowerUnit T))
     (-((2 : ℝ) • (hSignSq T).map im) - (2 : ℝ)⁻¹ • scaledBoxBudget (lowerUnit T) (hcLe2 (tau2 T) * lowerUnit T)) ∧ (MixedShimura2.inducedMap T).map im = toSubmodule2 1 0 (lowerUnit T) ((2 : ℝ) • (hSignSq T).map re) := by
   suffices e : MixedShimura2.inducedMap T = local_rules _ + I • local_rules _ by rw [e]; constructor <;> ext <;> simp [local_rules] <;> rfl
-  rw [(hwLe g r T h).2.2.1, show ∀ c a v S, local_rules (toSubmodule2 c a v S : MatrixFamily (g + r) ℝ) = _ from e721402 ofRealHom,
-    show ∀ c a v S, local_rules (toSubmodule2 c a v S : MatrixFamily (g + r) ℝ) = _ from e721402 ofRealHom, ((M g r).1 ℂ _ _ _ _ _ _ _ _ _).1]
+  rw [(hwLe g r T h).2.2.1, show ∀ c a v S, local_rules (toSubmodule2 c a v S : MatrixFamily (g + r) ℝ) = _ from toSubmodule2_map ofRealHom,
+    show ∀ c a v S, local_rules (toSubmodule2 c a v S : MatrixFamily (g + r) ℝ) = _ from toSubmodule2_map ofRealHom, ((M g r).1 ℂ _ _ _ _ _ _ _ _ _).1]
   generalize hcLe2 (tau2 T) * lowerUnit T = w
   generalize scaledBoxBudget (lowerUnit T) w = b
   congr 1

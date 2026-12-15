@@ -41,30 +41,30 @@ theorem exists_rank_polynomials (ι κ : Type) [Fintype ι] [Fintype κ] (μ : �
     ((Set.range x).finrank ℂ = μ → ∀ y : ι → κ → ℂ,
       (∀ l, ∑ e, eval (fun e => x e.1 e.2) (pderiv e (P l)) * y e.1 e.2 = 0) →
         ∀ a : ι → ℂ, ∑ i, a i • x i = 0 → ∑ i, a i • y i ∈ Submodule.span ℂ (Set.range x)) := by
-  refine ⟨(Fin (μ + 1) → ι → ℂ) × ((κ → ℂ) →ₗ[ℂ] Fin (μ + 1) → ℂ), fun p => (o153732 p.1 p.2).det, fun p => IsPolynomialOfDegreeLE.indexWeight ?_,
+  refine ⟨(Fin (μ + 1) → ι → ℂ) × ((κ → ℂ) →ₗ[ℂ] Fin (μ + 1) → ℂ), fun p => (linearFormMatrix p.1 p.2).det, fun p => IsPolynomialOfDegreeLE.indexWeight ?_,
     fun x => ⟨⟨fun h => by_contra fun c => ?_, fun h p => det_eval_eq_zero p.1 p.2 x h⟩, fun e y h a ha => by_contra fun c => ?_⟩⟩
   · simp only [det_apply', map_sum, map_mul, map_prod, map_intCast]
-    exact IsPolynomialOfDegreeLE.sum2 fun s => ((IsPolynomialOfDegreeLE.const (a := 0) _).mul (IsPolynomialOfDegreeLE.prod_mul2 (a := 1) fun i => ⟨o153732 p.1 p.2 (s i) i,
+    exact IsPolynomialOfDegreeLE.sum2 fun s => ((IsPolynomialOfDegreeLE.const (a := 0) _).mul (IsPolynomialOfDegreeLE.prod_mul2 (a := 1) fun i => ⟨linearFormMatrix p.1 p.2 (s i) i,
       totalDegree_finsetSum_le fun e _ => (isHomogeneous_C_mul_X _ _).totalDegree_le, fun _ => rfl⟩)).mono (by omega)
   · obtain ⟨A, hA⟩ := exists_indep_combinations_of_rank_ge x (not_le.1 c)
     obtain ⟨L, hL⟩ := exists_dual_of_linearIndependent2 hA
-    have : eval (fun e => x e.1 e.2) (o153732 A L).det = 0 := h (A, L)
-    rw [RingHom.map_det, show (eval fun e => x e.1 e.2).mapMatrix (o153732 A L) = 1 from Matrix.ext fun k l =>
+    have : eval (fun e => x e.1 e.2) (linearFormMatrix A L).det = 0 := h (A, L)
+    rw [RingHom.map_det, show (eval fun e => x e.1 e.2).mapMatrix (linearFormMatrix A L) = 1 from Matrix.ext fun k l =>
       (eval_linearFormMatrix A L x k l).trans (by rw [hL, one_apply, Pi.single_apply]; simp only [eq_comm]), det_one] at this
     exact one_ne_zero this
   · obtain ⟨A, hA⟩ := exists_indep_combinations_of_rank_ge x e.ge
     obtain ⟨L, hL⟩ := exists_dual_of_linearIndependent2 (hA.finCons fun m => c (Submodule.span_le.2 (by
       rintro _ ⟨k, rfl⟩
       exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)) m))
-    have e1 : ∀ l, eval (fun e => x e.1 e.2) (o153732 (Fin.cons a A) L 0 l) = 0 := fun l => by
+    have e1 : ∀ l, eval (fun e => x e.1 e.2) (linearFormMatrix (Fin.cons a A) L 0 l) = 0 := fun l => by
       rw [eval_linearFormMatrix, Fin.cons_zero, ha, map_zero]; rfl
-    have e2 : ∀ l, directionalDerivative4 (fun e => x e.1 e.2) (fun e => y e.1 e.2) (o153732 (Fin.cons a A) L 0 l) = if l = 0 then 1 else 0 :=
+    have e2 : ∀ l, directionalDerivative4 (fun e => x e.1 e.2) (fun e => y e.1 e.2) (linearFormMatrix (Fin.cons a A) L 0 l) = if l = 0 then 1 else 0 :=
       fun l => (coordWeight_linear_eq_eval _ _ _).trans ((eval_linearFormMatrix (Fin.cons a A) L y 0 l).trans
         ((congrFun (hL 0) l).trans (Pi.single_apply _ _ _)))
-    have hEvalSubmatrixEqOne : (eval fun e => x e.1 e.2).mapMatrix ((o153732 (Fin.cons a A) L).submatrix Fin.succ Fin.succ) = 1 :=
+    have hEvalSubmatrixEqOne : (eval fun e => x e.1 e.2).mapMatrix ((linearFormMatrix (Fin.cons a A) L).submatrix Fin.succ Fin.succ) = 1 :=
       Matrix.ext fun k l => (eval_linearFormMatrix (Fin.cons a A) L x k.succ l.succ).trans ((congrFun (hL k.succ) l.succ).trans (by
         rw [one_apply, Pi.single_apply]; simp only [Fin.succ_inj, eq_comm]))
-    have : directionalDerivative4 (fun e => x e.1 e.2) (fun e => y e.1 e.2) (o153732 (Fin.cons a A) L).det = 0 := h (Fin.cons a A, L)
+    have : directionalDerivative4 (fun e => x e.1 e.2) (fun e => y e.1 e.2) (linearFormMatrix (Fin.cons a A) L).det = 0 := h (Fin.cons a A, L)
     simp only [det_succ_row_zero, map_sum, directionalDerivative_mul, map_mul, e1, e2, mul_zero, zero_mul,
       add_zero, zero_add, mul_ite, ite_mul, Finset.sum_ite_eq', Finset.mem_univ, if_true, Fin.succAbove_zero,
       RingHom.map_det, hEvalSubmatrixEqOne] at this

@@ -62,7 +62,7 @@ lemma geodesic_midpoint_sq_ineq {γ : ℝ → Z} {l : ℝ} (relativeMass : 0 < l
   obtain ⟨N, n, n0, n1⟩ := M.IsGeodesicProfile.flat I (L := fun s => l⁻¹ * D (γ s) z)
     ⟨Z, _, z, γ, I.scale h _ (inv_pos.2 relativeMass), fun s a t b => by simp only [g s a t b]; field_simp,
       fun _ => rfl⟩
-  have sq {a r} (hr : N a ≤ r) := pow_le_pow_left₀ (by simpa using I.o153732 n.1 a 0) hr 2
+  have sq {a r} (hr : N a ≤ r) := pow_le_pow_left₀ (by simpa using I.dist_nonneg n.1 a 0) hr 2
   have p := (parallelogram_law n (0, -1) (1, 0)).ge.trans (add_le_add
     (sq (by simpa using n1 1 (by norm_num))) (sq (by simpa using n1 (-1) (by norm_num))))
   rw [n0, n.2.2] at p; field_simp at p; linarith
@@ -70,13 +70,13 @@ lemma four_point_sq_ineq (x y v u) :
     D x v ^ 2 + D y u ^ 2 ≤ D x y ^ 2 + D v y ^ 2 + D v u ^ 2 + D x u ^ 2 := by
   have I := metricClass_spec K
   obtain ⟨W, E, i, m, hW, hi, m1, hMapProperty, -⟩ := I.sat h
-  have nn := I.o153732 hW
+  have nn := I.dist_nonneg hW
   have hm : ∀ r ∈ Set.Icc (0:ℝ) 1, ∀ r' ∈ Set.Icc (0:ℝ) 1,
       E (m x v r) (m x v r') = |r - r'| * D x v := fun r hr r' hr' => by
     refine (hMapProperty x v r hr r' hr').antisymm ?_
     have a := (m1 x v r hr).1; have a' := (m1 x v r' hr').1
     rw [hi] at a a'
-    rw [← abs_of_nonneg (I.o153732 h x v), ← abs_mul, abs_le]
+    rw [← abs_of_nonneg (I.dist_nonneg h x v), ← abs_mul, abs_le]
     constructor <;> linarith [I.degree_blockSum_ge hW (i x) (m x v r) (m x v r'),
       I.degree_blockSum_ge hW (i x) (m x v r') (m x v r), I.comm hW (m x v r) (m x v r')]
   have k (z) : 2 * E (m x v (1 / 2)) (i z) ^ 2 + D x v ^ 2 / 2 ≤ D x z ^ 2 + D v z ^ 2 := by
@@ -85,7 +85,7 @@ lemma four_point_sq_ineq (x y v u) :
         (m1 x v 0 (by simp)).1, hi x z]) 2
     have e1 := pow_le_pow_left₀ (nn ..) (show E (m x v 1) (i z) ≤ D v z by
       linarith [I.degree_blockSum_ge hW (m x v 1) (i v) (i z), (m1 x v 1 (by simp)).2, hi v z]) 2
-    rcases (I.o153732 h x v).eq_or_lt with relativeMass | relativeMass
+    rcases (I.dist_nonneg h x v).eq_or_lt with relativeMass | relativeMass
     · have b r (hr : r ∈ Set.Icc (0:ℝ) 1) := pow_le_pow_left₀ (nn ..)
         ((I.degree_blockSum_ge hW (m x v (1 / 2)) (m x v r) (i z)).trans_eq
           (by rw [hm _ (by norm_num) r hr, ← relativeMass, mul_zero, zero_add])) 2

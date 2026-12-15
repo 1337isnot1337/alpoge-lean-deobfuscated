@@ -62,9 +62,9 @@ theorem dotProduct_mulVec_symm4 (u v : IntVector r) : u ⬝ᵥ A *ᵥ v = v ⬝�
 theorem quadForm_sub_expand (a c : ℤ) (u v : IntVector r) : (a • u - c • v) ⬝ᵥ A *ᵥ (a • u - c • v) =
     a * a * u ⬝ᵥ A *ᵥ u - 2 * a * c * u ⬝ᵥ A *ᵥ v + c * c * v ⬝ᵥ A *ᵥ v := by
   simp only [mulVec_sub, mulVec_smul, sub_dotProduct, dotProduct_sub, smul_dotProduct, dotProduct_smul, smul_eq_mul, h.dotProduct_mulVec_symm4 v u]; ring
-theorem o153732 (v : IntVector r) : 0 ≤ v ⬝ᵥ A *ᵥ v := (eq_or_ne v 0).elim (fun z => by simp [z]) fun z => (h.pos v z).le
-theorem m768693 {t : ℤ} (p : 0 < t) (a : A *ᵥ v = t • μ) (l : v ⬝ᵥ μ < 2 * t) : MultiIndex2 A μ := fun u c => by
-  have := h.o153732 ((t * u ⬝ᵥ μ) • u - (2 : ℤ) • v)
+theorem quadForm_nonneg (v : IntVector r) : 0 ≤ v ⬝ᵥ A *ᵥ v := (eq_or_ne v 0).elim (fun z => by simp [z]) fun z => (h.pos v z).le
+theorem minuscule_of_mulVec_eq_smul {t : ℤ} (p : 0 < t) (a : A *ᵥ v = t • μ) (l : v ⬝ᵥ μ < 2 * t) : MultiIndex2 A μ := fun u c => by
+  have := h.quadForm_nonneg ((t * u ⬝ᵥ μ) • u - (2 : ℤ) • v)
   rw [h.quadForm_sub_expand, c.1, a, dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul] at this
   have : u ⬝ᵥ μ * u ⬝ᵥ μ < 4 := by
     by_contra

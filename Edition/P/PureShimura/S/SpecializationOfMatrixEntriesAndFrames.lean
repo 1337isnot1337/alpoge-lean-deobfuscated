@@ -54,7 +54,7 @@ theorem eq_of_eventually_same_value {a a' : μ.M} (h : ∀ᶠ x in 𝓝[D.X] y, 
   exact add_neg_eq_zero.1 (((μ.hom y hy).2.2.2 _ (e.self_of_nhdsWithin hy).1).2.2.2.2.1 (e.mono fun x p => p.2))
 theorem eventually_mem_local_ring [Finite ι] {a : ι → μ.M} (h : ∀ i, a i ∈ μ.O y) : ∀ᶠ x in 𝓝[D.X] y, ∀ i, a i ∈ μ.O x :=
   eventually_all.2 fun i => ((μ.hom y hy).2.2.2 _ (h i)).2.2.1
-theorem e721402 : ∃ S : SquareMatrix D.n μ.M, ∀ x ∈ D.X, entrywiseSpecializes μ x S (EntrywiseAnalyticAt.P.E D x) := by
+theorem exists_specializing_frame : ∃ S : SquareMatrix D.n μ.M, ∀ x ∈ D.X, entrywiseSpecializes μ x S (EntrywiseAnalyticAt.P.E D x) := by
   refine ⟨1 + ad D.L μ.M (K.B.map complexScalarMap *ᵥ μ.v) + complexScalarMap 2⁻¹ • (ad D.L μ.M (K.B.map complexScalarMap *ᵥ μ.v) * ad D.L μ.M (K.B.map complexScalarMap *ᵥ μ.v)),
     fun x m i j => ?_⟩
   have Z : entrywiseSpecializes μ x (ad D.L μ.M (K.B.map complexScalarMap *ᵥ μ.v)) (ad D.L ℂ (K.B *ᵥ K.cd x)) :=

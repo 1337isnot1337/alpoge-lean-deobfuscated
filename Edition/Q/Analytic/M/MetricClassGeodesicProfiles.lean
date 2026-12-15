@@ -37,7 +37,7 @@ structure MetricClass (S : ∀ Y : Type, (Y → Y → ℝ) → Prop) : Prop wher
 variable {S : ∀ Y : Type, (Y → Y → ℝ) → Prop} (I : MetricClass S) {Y : Type} {d : Y → Y → ℝ}
 include I
 
-lemma MetricClass.o153732 (h : S Y d) (x y) : 0 ≤ d x y := by
+lemma MetricClass.dist_nonneg (h : S Y d) (x y) : 0 ≤ d x y := by
   have := I.degree_blockSum_ge h x y x
   rw [I.self h, I.comm h y x] at this
   linarith
@@ -55,7 +55,7 @@ lemma MetricClass.two_mul_dist_le_of_geodesics (h : S Y d) {a c b b' e e'} (h1 :
   have zilber_pink_of_orthogonal_to_both := I.degree_blockSum_ge h b' e e'
   rw [I.comm h e' e, ← h3] at t2
   rw [← h3] at zilber_pink_of_orthogonal_to_both
-  rcases (I.o153732 h b b').eq_or_lt with h0 | hδ
+  rcases (I.dist_nonneg h b b').eq_or_lt with h0 | hδ
   · rw [← h0] at t1 t2
     linarith
   obtain ⟨θ, hθ⟩ : ∃ θ, θ * (2 * d b b') = d b e' - d b' e := ⟨_, div_mul_cancel₀ _ (by positivity)⟩
@@ -81,7 +81,7 @@ lemma MetricClass.two_mul_dist_le_of_geodesics (h : S Y d) {a c b b' e e'} (h1 :
 lemma MetricClass.dist_eq_zero_of_is_between_at (h : S Y d) {x y r c c'} (h1 : IsBetweenAt d x y r c)
     (h2 : IsBetweenAt d x y r c') : d c c' = 0 := by
   obtain ⟨Z, D, i, m, hDataZ, hi, hm, hl, -⟩ := I.sat h
-  have hD := I.o153732 hDataZ
+  have hD := I.dist_nonneg hDataZ
   obtain ⟨ρ, hρ⟩ : ∃ ρ, ρ = (1 - r) * d x y := ⟨_, rfl⟩
   have bound : ∀ M : ℕ, 0 < M → d c c' ^ 2 * M ≤ 2 * ρ ^ 2 := by
     intro M hM
@@ -162,11 +162,11 @@ lemma MetricClass.dist_eq_zero_of_is_between_at (h : S Y d) {x y r c c'} (h1 : I
     have t' := I.degree_blockSum_ge hDataZ (m y c (M / M)) (m y c' (M / M)) (i c')
     rw [hi, I.comm hDataZ (i c), hKeyEndpoint, zero_add] at t
     rw [hEndpointPrime, add_zero] at t'
-    have := pow_le_pow_left₀ (I.o153732 h c c') (t.trans t') 2
+    have := pow_le_pow_left₀ (I.dist_nonneg h c c') (t.trans t') 2
     rw [← hMq]
     nlinarith [mul_le_mul_of_nonneg_right (this.trans e) hM'.le]
   by_contra hNonzero
-  have hpos : 0 < d c c' ^ 2 := pow_pos (lt_of_le_of_ne (I.o153732 h c c') (Ne.symm hNonzero)) 2
+  have hpos : 0 < d c c' ^ 2 := pow_pos (lt_of_le_of_ne (I.dist_nonneg h c c') (Ne.symm hNonzero)) 2
   obtain ⟨M, hM⟩ := exists_nat_gt (2 * ρ ^ 2 / d c c' ^ 2)
   have hMNatPos : 0 < M := Nat.cast_pos.1 (lt_of_le_of_lt (by positivity) hM)
   rw [div_lt_iff₀ hpos] at hM
@@ -314,7 +314,7 @@ lemma MetricClass.cone2 (h : S Y d) (o : Y) : ∃ w : {z // Control d o z} → {
       have h3 : 0 < e := h3
       have := I.degree_blockSum_ge h (z e) o (z' e)
       rw [I.comm h (z e) o] at this
-      rw [abs_of_nonneg (mul_nonneg (inv_nonneg.2 h3.le) (I.o153732 h _ _)), inv_mul_le_iff₀ h3]
+      rw [abs_of_nonneg (mul_nonneg (inv_nonneg.2 h3.le) (I.dist_nonneg h _ _)), inv_mul_le_iff₀ h3]
       linarith)
   refine ⟨fun z z' => g (z, z'), ?_, fun z z' g' c hg' H => ?_, fun z z' g' c hg' H => ?_,
     fun z z' y y' H => ⟨?_, fun r H' => ?_⟩⟩
@@ -354,7 +354,7 @@ lemma IsGeodesicProfile.distance_bounds {L} (hL : IsGeodesicProfile S L) : ∃ w
   obtain ⟨Z, D, i, P, hDataZ, hi, hP0, hPs, hk⟩ := I.exists_iterated_extension hY 3
   haveI : Nonempty Z := ⟨i A⟩
   choose! m hmP hDist18 using hk
-  have hD := I.o153732 hDataZ
+  have hD := I.dist_nonneg hDataZ
   have hDA : ∀ s, D (i (γ s)) (i A) = L s := fun s => by rw [hi, hProfile]
   have hGammaDist : ∀ s t, s ∈ Icc (-1 : ℝ) 2 → t ∈ Icc (-1 : ℝ) 2 → D (i (γ s)) (i (γ t)) = |s - t| :=
     fun s t hs ht => by rw [hi, hγ s hs t ht]
@@ -512,7 +512,7 @@ lemma IsGeodesicProfile.distance_bounds {L} (hL : IsGeodesicProfile S L) : ∃ w
     have z0 : w ⟨u, hULinearApproach⟩ (Φ (v1, v2)) = 0 := by
       have hc := I.conv hw ⟨by norm_num, by norm_num⟩ hUMidDist hPhiMidDist
       rw [I.self hw] at hc
-      linarith [I.o153732 hw ⟨u, hULinearApproach⟩ (Φ (v1, v2))]
+      linarith [I.dist_nonneg hw ⟨u, hULinearApproach⟩ (Φ (v1, v2))]
     have a1 := (hmono (Φ (x1, xSecond)) ⟨u, hULinearApproach⟩ (Φ (x1, xSecond)) (Φ (yFirst, y2)) (by
       filter_upwards [hEventuallyMidpoint] with e h
       rw [hΦ x1 xSecond hx1 hx2, hΦ yFirst y2 hy1 hy2]

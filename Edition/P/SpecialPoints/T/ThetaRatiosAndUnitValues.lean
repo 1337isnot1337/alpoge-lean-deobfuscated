@@ -120,18 +120,18 @@ theorem scheme_bound_of_theta_model_estimates {F : ℕ → ℕ} (g : GroundRelat
     EntrywiseAnalyticAt.FinitelyGeneratedOfDegree2.homogeneous_congr fl (scaleFactor5.K.homogeneousCoefficients_eval hWEstimate a) b⟩⟩ A₃ l₃
   obtain ⟨w, rfl⟩ := Nat.exists_eq_add_one.2 hWCond
   obtain ⟨a, hKEqSucc⟩ := Nat.exists_eq_add_one.2 T.kpos
-  have a1 := (hKEqSucc.ge.trans ms.1.2.2.2.2.1).trans (g.m768693 R)
+  have a1 := (hKEqSucc.ge.trans ms.1.2.2.2.2.1).trans (g.le_apply_self R)
   rw [hKEqSucc] at this
   obtain ⟨b₀, s, q, -⟩ := this
   have ne := fun x => Function.ne_iff.1 ((C.base 3 three_pos dvd_rfl).1.model.ne _ (pointToModel_mem2 (o := o) h x))
   have v₀ : ∀ x, IsPowerProductForm (fun I => T.ev x (b₀ I)) (C.θ 3 (point2 o 1 x)) := fun x => ⟨s x, ((q fun _ => (ne x).choose).2.2 x).1, fun I => ((q I).2.2 x).2⟩
   have fx := fun I γ k => (q I).2.1 γ ((l₃ γ).2 (((is.level2 γ).1 k).imp fun _ => And.imp_left fun s => LinearGroup.roundedWeight_le_scaled t0 s))
   obtain ⟨ξ, hXiSpec⟩ := (noether_normalization2 T m R ms.1).2.1
-  obtain ⟨r1, a', a2, f', v'⟩ := PureShimuraBounds2.M.ThetaRatiosAndUnitValues.exists_theta_product_form is (ms.1.2.1.trans (g.m768693 R))
-  have B' : ContainsSpecialLinear2 (F R) := B.1.trans (g.m768693 R)
-  obtain ⟨c, c0, scaleChain⟩ := hLt2 T m _ (ms.1.up (standardProductBasis (standardProductBasis (g.m768693 R)))) _ b₀ ξ _ (standardProductBasis (standardProductBasis hWidthBound)) (standardProductBasis (by simpa using scale2 (j := 0) B' hImageEq a1)) hXiSpec (fun I => ⟨fx I, (q I).1,
+  obtain ⟨r1, a', a2, f', v'⟩ := PureShimuraBounds2.M.ThetaRatiosAndUnitValues.exists_theta_product_form is (ms.1.2.1.trans (g.le_apply_self R))
+  have B' : ContainsSpecialLinear2 (F R) := B.1.trans (g.le_apply_self R)
+  obtain ⟨c, c0, scaleChain⟩ := hLt2 T m _ (ms.1.up (standardProductBasis (standardProductBasis (g.le_apply_self R)))) _ b₀ ξ _ (standardProductBasis (standardProductBasis hWidthBound)) (standardProductBasis (by simpa using scale2 (j := 0) B' hImageEq a1)) hXiSpec (fun I => ⟨fx I, (q I).1,
     PureShimuraBounds2.M.ThetaRatiosAndUnitValues.bounded_ratio_of_theta_products B' (f := id) (π := o.pr) proj_mem2 (fun y k => ⟨o.sec y, fun u => ((o.im.2 _ _).2 ⟨u, rfl⟩).symm.trans (o.sc y k).1⟩) fx
-      (fun x => by simp only [add_zero]; exact v₀ x) v' inducedMap ⟨hImageEq, r1, a1, a2, ms.1.2.1.trans (g.m768693 R)⟩ ξ I⟩)
+      (fun x => by simp only [add_zero]; exact v₀ x) v' inducedMap ⟨hImageEq, r1, a1, a2, ms.1.2.1.trans (g.le_apply_self R)⟩ ξ I⟩)
     fun x => let ⟨l, n⟩ := ne x; ⟨_, ((v₀ x).discriminant_ne_zero_of_adjoint l).2 n⟩
   obtain ⟨b, dg, vr, scaleChain⟩ : ∃ b : (Fin (a + 1) → Fin (C.r 3)) → T.R, (∀ I, T.extendedDegree (w + 1) (b I) ∧ True) ∧ (∀ x, IsPowerProductForm (fun I => T.ev x (b I)) (C.θ 3 (point2 o 1 x))) ∧
       ∀ I, PureShimuraBounds2.M.SubFamily m (F (F (F R))) (b I) := ⟨fun I => c • b₀ I, fun I => ⟨by simpa [Algebra.smul_def] using degree_mul4 (homogeneous_algebraMap c) (q I).1, trivial⟩,
@@ -141,9 +141,9 @@ theorem scheme_bound_of_theta_model_estimates {F : ℕ → ℕ} (g : GroundRelat
   refine ⟨fun y k s => (cm y k s).imp fun _ => And.imp_right (·.up (g.hMax2 1)), fun p hp z V lt _ => ?_⟩
   have hSpecialization := sp T m R ms p hp ((g.hMax2 1).trans_lt z) V lt
   have hSpecializationThree := sp T' m₃ _ s₃ p hp ((g.hMax2 2).trans_lt z) V lt
-  have un := PureShimuraBounds2.M.ThetaRatiosAndUnitValues.exists_unit_eval_of_no_common_zero (ms.1.up ((g.m768693 _).trans ((g.m768693 _).trans (g.m768693 _)))) scaleChain (fun x => let ⟨l, n⟩ := ne x; ⟨_, ((vr x).discriminant_ne_zero_of_adjoint l).2 n⟩) p hp
+  have un := PureShimuraBounds2.M.ThetaRatiosAndUnitValues.exists_unit_eval_of_no_common_zero (ms.1.up ((g.le_apply_self _).trans ((g.le_apply_self _).trans (g.le_apply_self _)))) scaleChain (fun x => let ⟨l, n⟩ := ne x; ⟨_, ((vr x).discriminant_ne_zero_of_adjoint l).2 n⟩) p hp
     ((((ack_iterate_mono_index (by omega)).trans (g.le _)).trans (g.hMax2 4)).trans_lt z) V lt
-  have iso := ((sr T' m₃ _ (s₃.1.up (g.m768693 _))).1 m' 1 (s'.1.up (g.m768693 _)) hInductionAtOne).2.2.2 p hp ((g.hMax2 3).trans_lt z) V lt
+  have iso := ((sr T' m₃ _ (s₃.1.up (g.le_apply_self _))).1 m' 1 (s'.1.up (g.le_apply_self _)) hInductionAtOne).2.2.2 p hp ((g.hMax2 3).trans_lt z) V lt
   have nd := al p hp (PureShimuraBounds2.M.large_primes_valid_act g R D.n p0 B.2.1.1 hSizeCond B.1 p hp ((g.hMax2 1).trans_lt z) V lt)
   replace c₃ := c₃ p ⟨V, lt⟩ hSpecializationThree
   have c : fiberTranslationCentralizer o 1 C m ⟨V, lt⟩ w b := ⟨⟨d, h⟩, thetaChar_of_generated_invariants h p0 t0 is exceptionRateNNReal, hSpecialization, fun I => ⟨(dg I).1, un.1 I⟩, vr, un.2, fun x => by

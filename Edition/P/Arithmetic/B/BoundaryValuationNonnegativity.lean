@@ -180,13 +180,13 @@ theorem valuation_order_zero_of_U {g : F} (hg : U R g) : secondaryOrder (w g) = 
   rw [map_inv₀, valuation_order_inv2] at h2
   omega
 
-theorem coordinate_sup_order_zero {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : secondaryOrder (n746359 w b) = 0 :=
+theorem coordinate_sup_order_zero {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : secondaryOrder (maxCoordValuation w b) = 0 :=
   valuation_order_sup_eq_zero3 _ _ fun i => valuation_order_zero_of_U w hw (hb i)
 
-theorem first_pair_ratio_order_zero {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : secondaryOrder (e721402 w b) = 0 :=
+theorem first_pair_ratio_order_zero {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : secondaryOrder (firstPairMaxRatio w b) = 0 :=
   valuation_order_div_eq_zero5 (valuation_order_max_eq_zero4 (valuation_order_zero_of_U w hw (hb 0)) (valuation_order_zero_of_U w hw (hb 1))) (coordinate_sup_order_zero w hw hb)
 
-theorem octic_ratio_order_zero {b : Fin 4 → F} (hb : ∀ i, U R (b i)) (hbe : U R (octicDifference b)) : secondaryOrder (o097893 w b) = 0 :=
+theorem octic_ratio_order_zero {b : Fin 4 → F} (hb : ∀ i, U R (b i)) (hbe : U R (octicDifference b)) : secondaryOrder (normalizedOcticDifference w b) = 0 :=
   valuation_order_div_eq_zero5 (valuation_order_zero_of_U w hw hbe) (valuation_order_pow_eq_zero5 (coordinate_sup_order_zero w hw hb) 8)
 
 include hD
@@ -211,7 +211,7 @@ theorem generator_sup_order_nonneg {b : Fin 4 → F} (hb : ∀ i, U R (b i)) : 0
 
 theorem primary_bound_sq_order_nonneg {b : Fin 4 → F} (hb : ∀ i, U R (b i)) (hbe : U R (octicDifference b)) :
     0 ≤ secondaryOrder (primaryBoundSquared D w δ b) := by
-  unfold primaryBoundSquared p531163
+  unfold primaryBoundSquared octicPairingBoundTerm
   have hn := paired_wronskian_order_nonneg D w hD hw hb
   have he := wronskian_sup_order_nonneg D w hD hw hb
   have hm := first_pair_ratio_order_zero w hw hb

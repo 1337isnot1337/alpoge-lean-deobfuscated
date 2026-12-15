@@ -158,7 +158,7 @@ theorem frobenius_fixes_bounded_algebraic {ℱ : ℕ → ℕ} (isGrowth : PureSh
 theorem galois_fixes_bounded_field {ℱ : ℕ → ℕ} (isGrowth : PureShimuraBounds2.GroundRelation ℱ) {R} (B : PureShimuraBounds2.ContainsSpecialLinear2 R) : PureShimuraBounds2.M.ExpansionTermIndex (ℱ R) fun _ v => ∀ σ : ℂ ≃+* ℂ,
     (∀ x, IsAlgebraic ℚ x → (σ x ∈ v.V ↔ x ∈ v.V)) → ∀ a ∈ PureShimuraBounds2.M.boundedAlgField R, σ a = a :=
   PureShimuraBounds2.M.splitData_mono_imp (PureShimuraBounds2.M.splitData_and (PureShimuraBounds2.M.splitData_hypothesis R) (PureShimuraBounds2.M.valData_to_split (PureShimuraBounds2.M.valData_forall fun a : {a : ℂ // PureShimuraBounds2.flagWeightsSatisfy R a} => frobenius_fixes_bounded_algebraic isGrowth B a.2))) (fun _ _ _ ⟨s, h⟩ σ k =>
-    PureShimuraBounds2.M.fixes_boundedField_of_generators fun a t => (h ⟨a, t⟩).2 σ k (s _ (PureShimuraBounds2.M.mem_boundedField t) (h ⟨a, t⟩).1)) (max_le (isGrowth.m768693 R) le_rfl)
+    PureShimuraBounds2.M.fixes_boundedField_of_generators fun a t => (h ⟨a, t⟩).2 σ k (s _ (PureShimuraBounds2.M.mem_boundedField t) (h ⟨a, t⟩).1)) (max_le (isGrowth.le_apply_self R) le_rfl)
 theorem bounded_projector_realization_quant {ℱ : ℕ → ℕ} {S : Scheme2} (isGrowth : PureShimuraBounds2.GroundRelation ℱ) (fn : GaloisTransportOfHomomorphisms) (hStabilizer2 : StabilizerFixesCentralizerModLevel) (progression2 : BoundedWeightEigenbasis) (cn : PureShimuraBounds2.M.HeckeCosetCountBound ℱ) (toPoint2 : PureShimuraBounds2.M.SpecialPointGaloisTriviality ℱ S) : PureShimuraBounds2.M.BoundedProjectorRealization (PureShimuraBounds2.hxPolar ℱ) S := by
   intro D C c 𝔱 R e₀ hSetup18
   have := isGrowth.selectCoordinateBlock hSetup18.1.1

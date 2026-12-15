@@ -38,7 +38,7 @@ theorem bounded_integral_preservation_quantitative {ℱ : ℕ → ℕ} (hRelatio
   choose μ hμ using fun k => (he k).1 _ hc
   refine PureShimuraBounds2.M.large_primes_mono_imp (PureShimuraBounds2.M.large_primes_and_max (PureShimuraBounds2.M.large_primes_forall_index fun q : _ × _ => PureShimuraBounds2.M.large_primes_mem_valuation (hProg q.1 q.2))
     (PureShimuraBounds2.M.large_primes_forall_index fun q : _ × _ => PureShimuraBounds2.M.large_primes_mem_valuation (c := (E⁻¹ q.1 q.2).1) (hRelation32.bounded_inverse_entries (E := of e) hProg F
-      ((Fintype.card_fin _).trans_le (z₀.1.2.1.1.trans (hRelation32.m768693 R))) (by omega) q.1 q.2))) fun p V _ lt ⟨v1, v2⟩ _ δ ⟨⟨i, hk⟩, fx, _, ty⟩ => ?_
+      ((Fintype.card_fin _).trans_le (z₀.1.2.1.1.trans (hRelation32.le_apply_self R))) (by omega) q.1 q.2))) fun p V _ lt ⟨v1, v2⟩ _ δ ⟨⟨i, hk⟩, fx, _, ty⟩ => ?_
   choose l hl using fun k => (he k).2 (paired_bounds_of_height_and_growth δ) (preservesLie_complexify hk.2.1.1) ((Submodule.span_le (p := LinearMap.eqLocus (paired_bounds_of_height_and_growth δ).mulVecLin .id)).2 (by
     rintro _ ⟨x, u, rfl⟩; exact (cast_mulVec δ x).symm.trans (by rw [fx x u]; rfl)))
   have u : ∀ k, μ k = 0 → V.valuation (l k) = 1 := fun k z => by

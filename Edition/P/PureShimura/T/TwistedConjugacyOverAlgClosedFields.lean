@@ -95,7 +95,7 @@ theorem exists_semilinear_solution {O M : Type} [CommRing O] [IsLocalRing O] [Is
   simp only [s]
   simp only [add_smul, mul_smul, Finset.sum_add_distrib, ← Finset.smul_sum, hc, ← h1, h2]
   simp [b, Function.iterate_succ_apply', mul_comm t, -Function.iterate_succ]
-theorem Std.o153732 (σ : Std H) {a} (h : 0 < H.wt a ⬝ᵥ 1) : 0 ≤ H.wt a :=
+theorem Std.wt_nonneg_of_pos_sum (σ : Std H) {a} (h : 0 < H.wt a ⬝ᵥ 1) : 0 ≤ H.wt a :=
   (σ.base.2 a).resolve_right fun c => h.not_ge (Finset.sum_nonpos fun k _ => by simpa using c k)
 variable (γ : IsGoodRing H k) (δ : AdmissibleRing H k) (μ : ControlAssignment H k)
 include γ δ μ
@@ -121,13 +121,13 @@ theorem IsGoodRing.mem_G_of_lead_ne_zero (hm : harm H.L g) (e : g * g' = 1) (hs 
   obtain ⟨w, h⟩ := γ.degree_le_of_bounded_shear μ m1.2 hRightInv (mem_stabilizer_iff_entries_zero.2 fun a b p q => hFactorization a b (by simpa [show H.wt b = 0 from q] using r a p))
     (γ.traceOrthogonal (S' := {0}ᶜ) (harm.inv2 m1.2 hRightInv) hLeftInv (by simp) (mem_stabilizer_iff_entries_zero.2 fun a b p q => hFactorization a b (Ne.symm (by simpa [show H.wt a = 0 from not_not.1 p] using r b q))))
   have q : ∀ j b, 0 ≤ H.wt b j → 0 ≤ w (H.wt b) j := fun j b f => by_contra fun t => h2 j (by
-    rw [lead_mul (Or.inr (mem_stabilizers_of_nonneg_graded (γ.U_le_heightSubmodule (fun a _ c => show 0 ≤ H.wt a ⬝ᵥ Pi.single j 1 by simpa using γ.standard_statement.o153732 c.2 j) v1).2).2),
+    rw [lead_mul (Or.inr (mem_stabilizers_of_nonneg_graded (γ.U_le_heightSubmodule (fun a _ c => show 0 ≤ H.wt a ⬝ᵥ Pi.single j 1 by simpa using γ.standard_statement.wt_nonneg_of_pos_sum c.2 j) v1).2).2),
       lead_mul (Or.inl (mem_stabilizers_of_nonneg_graded (γ.U_le_heightSubmodule (fun a z c => show 0 ≤ H.wt a ⬝ᵥ -Pi.single j 1 by
         simpa using (γ.standard_statement.base.2 a).resolve_left (fun s => (SecondAuxIndex.dotProduct_one_pos s z).not_gt (by simpa using c.2)) j) u1).2).1),
       show lead H _ m = 0 from det_eq_zero_of_column_eq_zero ⟨b, by simpa using f⟩ fun a => h a b fun s => t (by simpa [s] using a.2),
       mul_zero, zero_mul])
   have d := (γ.standard_statement.ad_bracket_eq_coroot_diagonal (exists_weight_preimage h hRightInv) (exists_weight_preimage (h.inv2 hRightInv) hLeftInv) (by
-    rintro _ ⟨⟨b, rfl⟩, -, f⟩; exact Finset.sum_nonneg fun j _ => by simpa using q j b (γ.standard_statement.o153732 f j))).2.2
+    rintro _ ⟨⟨b, rfl⟩, -, f⟩; exact Finset.sum_nonneg fun j _ => by simpa using q j b (γ.standard_statement.wt_nonneg_of_pos_sum f j))).2.2
   have hWidthBound : ∀ j, w (Pi.single j 1) = Pi.single j 1 := fun j => by
     obtain ⟨b, hb⟩ := γ.standard_statement.base.1 j
     obtain ⟨a, ha⟩ := γ.standard_statement.neg_mem_weights ⟨b, hb⟩

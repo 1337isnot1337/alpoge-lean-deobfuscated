@@ -38,16 +38,16 @@ structure NondegenerateSolution : Prop where
   off : ∀ i j, i ≠ j → u i + u j ≠ 0
   exists_nondegenerate_index : ∃ i j, D (u i / u j) ≠ 0
 
-def pp (i j : Fin 4) : Γ := w (u i * u j * logDeriv2 D (u i / u j) ^ 7) / n746359 w u ^ 2
+def pp (i j : Fin 4) : Γ := w (u i * u j * logDeriv2 D (u i / u j) ^ 7) / maxCoordValuation w u ^ 2
 def f670928 : Γ := Finset.univ.sup fun c : Fin 4 × Fin 4 => pp D w u c.1 c.2
 def o153732 : Γ := max (pp D w u 0 1) (pp D w u 2 3)
-def normalizedRankWeight : Γ := w ((∏ i, u i) * halfSymbol D δ (u 1 / u 3) (u 2 / u 3) ^ 7) / n746359 w u ^ 4
+def normalizedRankWeight : Γ := w ((∏ i, u i) * halfSymbol D δ (u 1 / u 3) (u 2 / u 3) ^ 7) / maxCoordValuation w u ^ 4
 def scaledPairSumHalfSymbol : F := (u 0 + u 1) * halfSymbol D δ (u 1 / u 3) ((u 0 + u 1) / u 3) / (u 1 * u 3)
 def LocalConfiguration : Prop := o153732 D w u < f670928 D w u ∧ w (u 0 + u 1) < w (u 1) ∧ w (u 0 + u 1) < w (u 3)
-def symbolOrMinorSize : Γ := if LocalConfiguration D w u then w ((∏ i, u i) * scaledPairSumHalfSymbol D δ u ^ 7) * n746359 w u ^ 3
-  else if w (u 0) = n746359 w u then normalizedRankWeight D w δ u else normalizedRankWeight D w δ (swapPairs3 u)
+def symbolOrMinorSize : Γ := if LocalConfiguration D w u then w ((∏ i, u i) * scaledPairSumHalfSymbol D δ u ^ 7) * maxCoordValuation w u ^ 3
+  else if w (u 0) = maxCoordValuation w u then normalizedRankWeight D w δ u else normalizedRankWeight D w δ (swapPairs3 u)
 def localValuationBound : Γ := max (max ((f670928 D w u * o153732 D w u) ^ 7)
-    (((w (u 0 + u 1) / n746359 w u) ^ 7 * f670928 D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7))
+    (((w (u 0 + u 1) / maxCoordValuation w u) ^ 7 * f670928 D w u ^ 2 / pairMaxRatio w u ^ 5) ^ 7))
   (max ((pairMaxRatio w u * f670928 D w u) ^ 6 * symbolOrMinorSize D w δ u ^ 8) (symbolOrMinorSize D w δ u ^ 14))
 def HasSubmaximalPairing : Prop := ∃ i, o153732 D w (permutePairing i u) < f670928 D w u
 def pairingGrowth : Γ := if h : HasSubmaximalPairing D w u then localValuationBound D w δ (permutePairing h.choose u)
@@ -55,13 +55,13 @@ def pairingGrowth : Γ := if h : HasSubmaximalPairing D w u then localValuationB
 
 def IsAdmissibleAuxiliaryValue (E : F) : Prop := (LocalConfiguration D w u ∧ E = hAConditions D δ q u / u 0) ∨
     ((∀ i, ¬ LocalConfiguration D w (permutePairing i u)) ∧
-  ((w (u 0) = n746359 w u ∧ E = auxiliaryExpression D δ q u / u 0) ∨ (w (u 0) < n746359 w u ∧ w (u 2) = n746359 w u ∧
-      w (u 3) = n746359 w u ∧
+  ((w (u 0) = maxCoordValuation w u ∧ E = auxiliaryExpression D δ q u / u 0) ∨ (w (u 0) < maxCoordValuation w u ∧ w (u 2) = maxCoordValuation w u ∧
+      w (u 3) = maxCoordValuation w u ∧
     E = u 0 * auxiliaryExpression D δ q (u ∘ Equiv.swap 0 2) / u 2 ^ 2 + logDeriv2 D (u 1 / u 3) * sumLogDerivRatios D u / u 2)))
 def nu2 (E : F) : Γ := w ((∏ i, u i) ^ 2 * E ^ 7 / u 0) ^ 7
 def ActiveKeysBounded : Prop := ∀ (σ : Equiv.Perm (Fin 4)) E, IsAdmissibleAuxiliaryValue D w δ q (u ∘ σ) E →
     nu2 w (u ∘ σ) E < pairingGrowth D w δ u
-def AllPairSumsBelowMax : Prop := ∀ i j, w (u i + u j) < n746359 w u
+def AllPairSumsBelowMax : Prop := ∀ i j, w (u i + u j) < maxCoordValuation w u
 
 def base_proof : Set F := {g | (∃ i, g = u i) ∨ ∃ i j, g = u i + u j}
 def comparisonList : List F := 2 :: List.ofFn u ++
@@ -78,6 +78,6 @@ def auxiliaryComparisonValues : List F := [hAConditions D δ q u, auxiliaryExpre
   u 0 * logDeriv2 D (u 0 / u 3) ^ 7 - u 1 * logDeriv2 D (u 1 / u 3) ^ 7]
 def extendedComparisonSet : Set F := boundedLaurentProducts 400 (comparisonList D δ u ++
   (Finset.univ : Finset (Equiv.Perm (Fin 4))).toList.flatMap fun σ => auxiliaryComparisonValues D δ q (u ∘ σ))
-def normalizedCoordOrder (i : Fin 4) : ℤ := secondaryOrder (w (u i)) - secondaryOrder (n746359 w u)
+def normalizedCoordOrder (i : Fin 4) : ℤ := secondaryOrder (w (u i)) - secondaryOrder (maxCoordValuation w u)
 
 end ArithmeticCore.DiophantineExamples

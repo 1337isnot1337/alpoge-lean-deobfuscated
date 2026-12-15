@@ -283,7 +283,7 @@ variable {N : ℝ × ℝ → ℝ} (n : M.IsPlaneNorm (Spec K) N)
 include n
 theorem parallelogram_law (u v) : N (u + v) ^ 2 + N (u - v) ^ 2 = 2 * N u ^ 2 + 2 * N v ^ 2 := by
   have I := metricClass_spec K
-  have n0 : ∀ u, 0 ≤ N u := fun u => by simpa using I.o153732 n.1 u 0
+  have n0 : ∀ u, 0 ≤ N u := fun u => by simpa using I.dist_nonneg n.1 u 0
   have hNormDouble : ∀ u, N (u + u) = 2 * N u := fun u => by rw [← two_smul ℝ, n.2.1 _ two_pos.le]
   have hExistsShift : ∀ s δ (k : ℕ), 0 < k → ∃ z, k * (N (z + δ) + N (z - δ) + 2 * N s) ≤ k * (2 * N
       (z + s)) + 6 * N δ :=

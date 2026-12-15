@@ -18,7 +18,7 @@ theorem finite_quadrilateral_test_set2 : (fourthPowerBaseSet D u).Finite := (fin
     (Set.toFinite {secondDerivativeTerm D u ^ 4, (∏ i, u i) ^ 3})).subset (by
       rintro g (⟨i, j, rfl⟩ | h)
       exacts [Or.inl ⟨(i, j), rfl⟩, Or.inr h]))
-theorem max_coordinate_of_equiv_valuation (e : v.IsEquiv w) {i : Fin 4} (h : v (u i) = n746359 v u) : w (u i) = n746359 w u :=
+theorem max_coordinate_of_equiv_valuation (e : v.IsEquiv w) {i : Fin 4} (h : v (u i) = maxCoordValuation v u) : w (u i) = maxCoordValuation w u :=
   valuation_eq_max_iff.2 fun j => (e _ _).1 (valuation_eq_max_iff.1 h j)
 theorem normalized_order_eq_of_equiv_places (hu : ∀ i, u i ≠ 0) (hWitness : IsGeometricValuation K v) (hw : IsGeometricValuation K w) (e : v.IsEquiv w) {s t : F} (hs : secondaryOrder (v s) = 1)
     (ht : secondaryOrder (w t) = 1) (i : Fin 4) : normalizedCoordOrder v u i = normalizedCoordOrder w u i := by
@@ -76,7 +76,7 @@ theorem quadrilateral_bound_of_two_inputs (hDirectional2 : DirectionalBoundsFrom
   obtain ⟨x0, d0, v', e', hv'⟩ := hC2 v hWitness (by_contra fun c => hj.not_ge ((valuation_le_iff_order_ge3 hWitness (s.ne j) (s.ne 0)).2 (by
     rw [not_not.1 fun z => c ⟨_, ub 0, z⟩, not_not.1 fun z => c ⟨_, ub j, z⟩])))
   have e : v.IsEquiv v' := Valuation.isEquiv_iff_val_le_one.2 (e' _)
-  have v0 : v' (u 0) < n746359 v' u := (valuation_le_coordinate_sup _ _ _).lt_of_ne fun z => hj.not_ge (valuation_eq_max_iff.1 (max_coordinate_of_equiv_valuation e.symm z) j)
+  have v0 : v' (u 0) < maxCoordValuation v' u := (valuation_le_coordinate_sup _ _ _).lt_of_ne fun z => hj.not_ge (valuation_eq_max_iff.1 (max_coordinate_of_equiv_valuation e.symm z) j)
   have hk' : ∀ i l, v' (u i) = v' (u l) → v' (logDeriv2 D (u i / u l) - algebraMap K F (k i l)) < 1 := fun i l a =>
     e.lt_one_iff_lt_one.1 (hk i l (le_antisymm ((e _ _).2 a.le) ((e _ _).2 a.ge)))
   have key : ∀ x d w, agreesWithPlaceOn (C.S x) (C.q x d) (T ((C.S x).δ d) (C.q x d)) d w → ∀ i, normalizedCoordOrder w u i = 0 ∨ normalizedCoordOrder w u i = 8 := by

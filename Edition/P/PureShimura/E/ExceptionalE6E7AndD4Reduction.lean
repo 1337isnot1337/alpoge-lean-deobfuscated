@@ -33,7 +33,7 @@ theorem e6_minuscule_reduction {𝓜 : Set (IntVector 6)} (h : ExpansionTermInde
   have e : univ.image ![5, 4, 3, 2, 0] = univ.erase (1 : Fin 6) := by decide +kernel
   exact h.hInterp (j := 1) (ϖ := Pi.single 5 1) (θ := ![1, 2, 2, 3, 2, 1]) (s := minusculeWeightsE6) (col := {0, 3, 5}) (g := ![5, 4, 3, 2, 0]) (k := 0)
     (β := finsetOfLists 6 [[1,1,1,1,0,0],[0,1,1,1,1,0],[0,1,1,2,1,1],[1,1,1,2,2,1]]) (by unfold StdWeightData Std; decide +kernel)
-    (by unfold OddRootBlock firstRadius; decide +kernel) (h.m768693 three_pos a (by decide +kernel)) l (h.exists_nonzero_witness m z c)
+    (by unfold OddRootBlock firstRadius; decide +kernel) (h.minuscule_of_mulVec_eq_smul three_pos a (by decide +kernel)) l (h.exists_nonzero_witness m z c)
     (by rw [← e]; exact h.triv (chain_of_normal (by decide +kernel) (by decide)) (exists_nonzero_coord_in (j := 2) l (h.exists_nonzero_witness m z c) (by decide +kernel)))
 theorem e7_minuscule_reduction {𝓜 : Set (IntVector 7)} (h : ExpansionTermIndex E₇) (m : ∀ μ ∈ 𝓜, MultiIndex2 E₇ μ) (z : ∃ x ∈ 𝓜, x ≠ 0) : HasRealizationUpToPerm E₇ 𝓜 := by
   have a : E₇ *ᵥ ![0, 1, 0, 2, 3, 2, 1] = (2 : ℤ) • ![0, 0, -1, 0, 1, 0, 0] := by decide +kernel
@@ -43,7 +43,7 @@ theorem e7_minuscule_reduction {𝓜 : Set (IntVector 7)} (h : ExpansionTermInde
   have e : univ.image ![6, 5, 4, 3, 1] = (univ.erase (0 : Fin 7)).erase 2 := by decide +kernel
   exact h.hInterp (j := 0) (ϖ := Pi.single 6 1) (θ := ![2, 2, 3, 4, 3, 2, 1]) (s := minusculeWeightsE7) (col := {0, 3, 5}) (g := ![6, 5, 4, 3, 1]) (k := 0)
     (β := finsetOfLists 7 [[1,0,0,0,0,0,0],[1,1,2,2,2,1,0],[1,1,2,3,2,1,1],[1,2,2,3,2,2,1]]) (by unfold StdWeightData Std; decide +kernel)
-    (by unfold OddRootBlock firstRadius; decide +kernel) (h.m768693 two_pos a (by decide +kernel)) l (h.exists_nonzero_witness m z c)
+    (by unfold OddRootBlock firstRadius; decide +kernel) (h.minuscule_of_mulVec_eq_smul two_pos a (by decide +kernel)) l (h.exists_nonzero_witness m z c)
     (by rw [e]; exact h.stable_of_hypotheses (θ := 0) (β := finsetOfLists 7 [[0,0,1,1,1,0,0],[0,1,1,1,1,1,0],[0,1,1,2,1,1,1]]) (by unfold OddRootBlock firstRadius; decide +kernel) l (h.exists_nonzero_witness m z c))
 theorem d4_rootLattice_congr_iff {x y : IntVector 4} : RootLatticeCongruent (D 4) x y ↔ (x 0 + x 2) % 2 = (y 0 + y 2) % 2 ∧ (x 0 + x 3) % 2 = (y 0 + y 3) % 2 := by
   have : D 4 = !![2, -1, 0, 0; -1, 2, -1, -1; 0, -1, 2, 0; 0, -1, 0, 2] := by decide
@@ -60,7 +60,7 @@ theorem d4_minuscule_reduction_even {𝓜 : Set (IntVector 4)} (h : ExpansionTer
   have e : univ.image ![0, 1, 2] = univ.erase (3 : Fin 4) := by decide +kernel
   exact h.hInterp (j := 3) (ϖ := Pi.single 0 1) (θ := 0) (s := finsetOfLists 4 [[0,0,0,0],[1,0,0,0],[1,1,0,0],[1,1,1,0],[1,1,0,1],[1,1,1,1],[1,2,1,1],[2,2,1,1]])
     (col := {1}) (g := ![0, 1, 2]) (k := 0) (β := finsetOfLists 4 [[0,0,0,1],[1,2,1,1]]) (by unfold StdWeightData Std; decide +kernel)
-    (by unfold OddRootBlock firstRadius; decide +kernel) (h.m768693 (v := ![1, 0, 1, 0]) two_pos (by decide +kernel) (by decide +kernel)) l (h.exists_nonzero_witness m z c)
+    (by unfold OddRootBlock firstRadius; decide +kernel) (h.minuscule_of_mulVec_eq_smul (v := ![1, 0, 1, 0]) two_pos (by decide +kernel) (by decide +kernel)) l (h.exists_nonzero_witness m z c)
     (by rw [← e]; exact h.triv (chain_of_normal (by decide +kernel) (by decide)) (exists_nonzero_coord_in (j := 0) l (h.exists_nonzero_witness m z c) (by decide +kernel)))
 
 end PureShimura2.LieFrameReduction.T

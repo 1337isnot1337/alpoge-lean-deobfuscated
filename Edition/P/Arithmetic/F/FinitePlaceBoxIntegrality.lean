@@ -458,8 +458,8 @@ theorem valuation_of_unit_scaled_perm {F : Type} [Field F] (v : Valuation F Γ) 
   rw [he, map_mul, map_pow, hz, one_pow, one_mul]
 
 theorem coord_sup_eq_of_valuation_perm {F : Type} [Field F] (v : Valuation F Γ) {a b : Fin 4 → F}
-    (σ : Equiv.Perm (Fin 4)) (hWitness : ∀ j, v (b j) = v (a (σ j))) : n746359 v b = n746359 v a := by
-  unfold n746359
+    (σ : Equiv.Perm (Fin 4)) (hWitness : ∀ j, v (b j) = v (a (σ j))) : maxCoordValuation v b = maxCoordValuation v a := by
+  unfold maxCoordValuation
   apply le_antisymm
   · refine Finset.sup_le fun j _ => ?_
     rw [hWitness]
@@ -485,9 +485,9 @@ theorem valuation_div_le_one_iff2 {F : Type} [Field F] (v : Valuation F Γ) {x y
 theorem finite_place_transformed_tuple_facts {K F : Type} [Field K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w u : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (z : K)
     (h : BoxIntegralityHypotheses D w u δ a z) (b : Fin 4 → F) (hb : AdmissibleTransformation a (algebraMap K F z) b) :
-    (∀ j, b j ≠ 0) ∧ b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8 ∧ n746359 w b = n746359 w a ∧
-    n746359 u b = n746359 u a ∧ n746359 u a ≠ 0 ∧ (∀ j j', w (b j) ≤ w (b j') → u (b j) ≤ u (b j')) ∧
-    (∀ j j', j ≠ j' → max (u (b j)) (u (b j')) = n746359 u a) ∧ u 2 = 1 ∧ secondaryOrder (w 4) = 0 ∧ w 4 ≠ 0 := by
+    (∀ j, b j ≠ 0) ∧ b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8 ∧ maxCoordValuation w b = maxCoordValuation w a ∧
+    maxCoordValuation u b = maxCoordValuation u a ∧ maxCoordValuation u a ≠ 0 ∧ (∀ j j', w (b j) ≤ w (b j') → u (b j) ≤ u (b j')) ∧
+    (∀ j j', j ≠ j' → max (u (b j)) (u (b j')) = maxCoordValuation u a) ∧ u 2 = 1 ∧ secondaryOrder (w 4) = 0 ∧ w 4 ≠ 0 := by
   set ζ := algebraMap K F z with hZetaDef2
   have hZetaPow8 : ζ ^ 8 = -1 := by rw [hZetaDef2, ← map_pow, h.pow_eight_eq_neg_one, map_neg, map_one]
   obtain ⟨-, -, -, hLift, hFermatEq⟩ := transformed_tuple_properties a ζ
@@ -516,7 +516,7 @@ theorem finite_place_transformed_tuple_facts {K F : Type} [Field K] [CharZero K]
   · exact coord_sup_eq_of_valuation_perm w σ hw
   · exact coord_sup_eq_of_valuation_perm u σ hu
   · intro h0
-    have hle : u (a 0) ≤ n746359 u a := Finset.le_sup (f := fun i => u (a i)) (Finset.mem_univ 0)
+    have hle : u (a 0) ≤ maxCoordValuation u a := Finset.le_sup (f := fun i => u (a i)) (Finset.mem_univ 0)
     rw [h0, le_zero_iff, Valuation.zero_iff] at hle
     exact h.matched4.ne 0 hle
   · intro j j' hValLe46
@@ -639,11 +639,11 @@ theorem order_transfer_for_aux_expressions {K F : Type} [Field K] [CharZero K] [
 theorem exists_common_max_coord {K F : Type} [Field K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w u : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (z : K)
     (h : BoxIntegralityHypotheses D w u δ a z) (b : Fin 4 → F) (hb : AdmissibleTransformation a (algebraMap K F z) b) :
-    ∃ maxIndex8, w (b maxIndex8) = n746359 w b ∧ u (b maxIndex8) = n746359 u a ∧ ∀ j, u (b j) ≤ n746359 u a := by
+    ∃ maxIndex8, w (b maxIndex8) = maxCoordValuation w b ∧ u (b maxIndex8) = maxCoordValuation u a ∧ ∀ j, u (b j) ≤ maxCoordValuation u a := by
   obtain ⟨_, _, _, hu, _, hPlaceFact, _⟩ := finite_place_transformed_tuple_facts D w u δ a z h b hb
   obtain ⟨maxIndex8, -, hSupEq⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
     (fun i => w (b i))
-  have hle : ∀ j, u (b j) ≤ n746359 u a := fun j => by
+  have hle : ∀ j, u (b j) ≤ maxCoordValuation u a := fun j => by
     rw [← hu]
     exact Finset.le_sup (f := fun i => u (b i)) (Finset.mem_univ j)
   refine ⟨maxIndex8, hSupEq.symm, le_antisymm (hle maxIndex8) ?_, hle⟩
@@ -653,8 +653,8 @@ theorem exists_common_max_coord {K F : Type} [Field K] [CharZero K] [Field F] [A
   exact le_of_le_of_eq (Finset.le_sup (f := fun i => w (b i)) (Finset.mem_univ j)) hSupEq
 
 theorem normalized_order_nonneg_of_bound {F : Type} [Field F] (w u : Valuation F Γ) (b : Fin 4 → F) (μ : Γ)
-    (maxIndex8 : Fin 4) (n : ℕ) (g : F) (hw : w (b maxIndex8) = n746359 w b) (hu : u (b maxIndex8) = μ) (hμ : μ ≠ 0)
-    (hg : u g ≤ μ ^ n) (hs : OrderCompatibleAt w u (g / b maxIndex8 ^ n)) : 0 ≤ secondaryOrder (w g / n746359 w b ^ n) := by
+    (maxIndex8 : Fin 4) (n : ℕ) (g : F) (hw : w (b maxIndex8) = maxCoordValuation w b) (hu : u (b maxIndex8) = μ) (hμ : μ ≠ 0)
+    (hg : u g ≤ μ ^ n) (hs : OrderCompatibleAt w u (g / b maxIndex8 ^ n)) : 0 ≤ secondaryOrder (w g / maxCoordValuation w b ^ n) := by
   rw [← hw, ← Valuation.map_pow, ← Valuation.map_div]
   refine hs.2 ?_
   rw [Valuation.map_div, Valuation.map_pow, hu]
@@ -663,15 +663,15 @@ theorem normalized_order_nonneg_of_bound {F : Type} [Field F] (w u : Valuation F
 theorem normalized_basic_orders {K F : Type} [Field K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w u : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (z : K)
     (h : BoxIntegralityHypotheses D w u δ a z) (b : Fin 4 → F) (hb : AdmissibleTransformation a (algebraMap K F z) b) :
-    0 ≤ secondaryOrder (f670928 D w b) ∧ secondaryOrder (e721402 w b) = 0 ∧ e721402 w b ≠ 0 ∧ 0 ≤ secondaryOrder (o153732 D w b) ∧
-    0 ≤ secondaryOrder (o097893 w b) ∧ 0 ≤ secondaryOrder (normalizedFirstMinor D w b) := by
+    0 ≤ secondaryOrder (f670928 D w b) ∧ secondaryOrder (firstPairMaxRatio w b) = 0 ∧ firstPairMaxRatio w b ≠ 0 ∧ 0 ≤ secondaryOrder (o153732 D w b) ∧
+    0 ≤ secondaryOrder (normalizedOcticDifference w b) ∧ 0 ≤ secondaryOrder (normalizedFirstMinor D w b) := by
   obtain ⟨hNonzero, _, _, _, hμ, hPlaceFact, hmax, _⟩ := finite_place_transformed_tuple_facts D w u δ a z h b hb
   obtain ⟨hOrderFirst, hComboEq4, hbe, _⟩ := order_transfer_for_aux_expressions D w u δ a z h b hb
   obtain ⟨maxIndex8, hw, hu, hle⟩ := exists_common_max_coord D w u δ a z h b hb
-  obtain ⟨hMinor, -, hOctic⟩ := minor_det_and_octic_bounds D u δ b (n746359 u a) h.reg h.del hle
-  have hP : ∀ p q, 0 ≤ secondaryOrder (w (derivativeBracket D b p q) / n746359 w b ^ 2) := fun p q =>
+  obtain ⟨hMinor, -, hOctic⟩ := minor_det_and_octic_bounds D u δ b (maxCoordValuation u a) h.reg h.del hle
+  have hP : ∀ p q, 0 ≤ secondaryOrder (w (derivativeBracket D b p q) / maxCoordValuation w b ^ 2) := fun p q =>
     normalized_order_nonneg_of_bound w u b _ maxIndex8 2 _ hw hu hμ (hMinor p q) (hComboEq4 p q maxIndex8)
-  have hem : ∃ j, w (b j) = max (w (b 0)) (w (b 1)) ∧ u (b j) = n746359 u a := by
+  have hem : ∃ j, w (b j) = max (w (b 0)) (w (b 1)) ∧ u (b j) = maxCoordValuation u a := by
     rcases le_total (w (b 0)) (w (b 1)) with hZeroOneEq4 | hValEq61
     · refine ⟨1, (max_eq_right hZeroOneEq4).symm, ?_⟩
       have := hmax 0 1 (by decide)
@@ -680,32 +680,32 @@ theorem normalized_basic_orders {K F : Type} [Field K] [CharZero K] [Field F] [A
       have := hmax 0 1 (by decide)
       rwa [max_eq_left (hPlaceFact 1 0 hValEq61)] at this
   obtain ⟨j, hj, hjEq⟩ := hem
-  have hMaxRatio : e721402 w b = w (b j / b maxIndex8) := by
-    show max (w (b 0)) (w (b 1)) / n746359 w b = _
+  have hMaxRatio : firstPairMaxRatio w b = w (b j / b maxIndex8) := by
+    show max (w (b 0)) (w (b 1)) / maxCoordValuation w b = _
     rw [Valuation.map_div, hw, hj]
   refine ⟨?_, ?_, ?_, ?_, normalized_order_nonneg_of_bound w u b _ maxIndex8 8 _ hw hu hμ hOctic (hbe maxIndex8), hP 0 1⟩
   · obtain ⟨q, -, hq⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2))
-    show 0 ≤ secondaryOrder ((Finset.univ.sup fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2)) / n746359 w b ^ 2)
+    show 0 ≤ secondaryOrder ((Finset.univ.sup fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2)) / maxCoordValuation w b ^ 2)
     rw [hq]
     exact hP q.1 q.2
   · rw [hMaxRatio, (hOrderFirst j maxIndex8).1, Valuation.map_div, hjEq, hu, div_self hμ, one_eq_mk_zero_zero3, valuation_order_mk, neg_zero]
   · rw [hMaxRatio]
     exact (Valuation.ne_zero_iff w).mpr (div_ne_zero (hNonzero j) (hNonzero maxIndex8))
-  · show 0 ≤ secondaryOrder (max (w (derivativeBracket D b 0 1)) (w (derivativeBracket D b 2 3)) / n746359 w b ^ 2)
+  · show 0 ≤ secondaryOrder (max (w (derivativeBracket D b 0 1)) (w (derivativeBracket D b 2 3)) / maxCoordValuation w b ^ 2)
     rcases max_choice (w (derivativeBracket D b 0 1)) (w (derivativeBracket D b 2 3)) with hm | hm <;> rw [hm]
     · exact hP 0 1
     · exact hP 2 3
 
 theorem exists_coord_eq_sup {F : Type} [Field F] (w : Valuation F Γ) (b : Fin 4 → F) :
-    ∃ j, w (b j) = n746359 w b := by
+    ∃ j, w (b j) = maxCoordValuation w b := by
   obtain ⟨j, -, hj⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
     (fun i => w (b i))
   exact ⟨j, hj.symm⟩
 
 theorem coord_max_of_mono {F : Type} [Field F] (w u : Valuation F Γ) (b : Fin 4 → F)
     (hmono : ∀ j j', w (b j) ≤ w (b j') → u (b j) ≤ u (b j')) (maxIdx3 : Fin 4)
-    (hj0 : w (b maxIdx3) = n746359 w b) : u (b maxIdx3) = n746359 u b := by
+    (hj0 : w (b maxIdx3) = maxCoordValuation w b) : u (b maxIdx3) = maxCoordValuation u b := by
   apply le_antisymm
   · exact Finset.le_sup (f := fun i => u (b i)) (Finset.mem_univ maxIdx3)
   · refine Finset.sup_le fun j _ => hmono j maxIdx3 ?_
@@ -713,23 +713,23 @@ theorem coord_max_of_mono {F : Type} [Field F] (w u : Valuation F Γ) (b : Fin 4
     exact Finset.le_sup (f := fun i => w (b i)) (Finset.mem_univ j)
 
 theorem coord_one_max_of_zero_two_not_max {F : Type} [Field F] (w : Valuation F Γ) (b : Fin 4 → F)
-    (hFermatEq : b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8) (h0 : w (b 0) ≠ n746359 w b)
-    (h2 : w (b 2) ≠ n746359 w b) : w (b 1) = n746359 w b := by
-  have hle : ∀ j, w (b j) ≤ n746359 w b := fun j =>
+    (hFermatEq : b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8) (h0 : w (b 0) ≠ maxCoordValuation w b)
+    (h2 : w (b 2) ≠ maxCoordValuation w b) : w (b 1) = maxCoordValuation w b := by
+  have hle : ∀ j, w (b j) ≤ maxCoordValuation w b := fun j =>
     Finset.le_sup (f := fun i => w (b i)) (Finset.mem_univ j)
   by_contra h1
   obtain ⟨maxIdx3, hj0⟩ := exists_coord_eq_sup w b
-  have h3 : w (b 3) = n746359 w b := by
+  have h3 : w (b 3) = maxCoordValuation w b := by
     fin_cases maxIdx3
     exacts [absurd hj0 h0, absurd hj0 h1, absurd hj0 h2, hj0]
-  have hB0Lt : w (b 0) < n746359 w b := lt_of_le_of_ne (hle 0) h0
-  have l1 : w (b 1) < n746359 w b := lt_of_le_of_ne (hle 1) h1
-  have hB2Lt : w (b 2) < n746359 w b := lt_of_le_of_ne (hle 2) h2
-  have e1 : w (b 0 ^ 8 + b 3 ^ 8) = n746359 w b ^ 8 := by
+  have hB0Lt : w (b 0) < maxCoordValuation w b := lt_of_le_of_ne (hle 0) h0
+  have l1 : w (b 1) < maxCoordValuation w b := lt_of_le_of_ne (hle 1) h1
+  have hB2Lt : w (b 2) < maxCoordValuation w b := lt_of_le_of_ne (hle 2) h2
+  have e1 : w (b 0 ^ 8 + b 3 ^ 8) = maxCoordValuation w b ^ 8 := by
     rw [Valuation.map_add_eq_of_lt_right, map_pow, h3]
     rw [map_pow, map_pow, h3]
     exact pow_lt_pow_left₀ hB0Lt zero_le (by norm_num)
-  have e2 : w (b 1 ^ 8 + b 2 ^ 8) < n746359 w b ^ 8 := by
+  have e2 : w (b 1 ^ 8 + b 2 ^ 8) < maxCoordValuation w b ^ 8 := by
     apply Valuation.map_add_lt
     · rw [map_pow]; exact pow_lt_pow_left₀ l1 zero_le (by norm_num)
     · rw [map_pow]; exact pow_lt_pow_left₀ hB2Lt zero_le (by norm_num)
@@ -742,14 +742,14 @@ theorem aux_minor_and_selected_orders_nonneg {K F : Type} [Field K] [CharZero K]
     (∀ k, 0 ≤ secondaryOrder (normalizedCubicMinor D w δ b k)) ∧ 0 ≤ secondaryOrder (chartBound5 D w δ b) := by
   obtain ⟨hNonzero, hFermatEq, -, hPartFour, hPartFive, hmono, -, hu2, -, -⟩ := finite_place_transformed_tuple_facts D w u δ a z h b hb
   obtain ⟨-, -, -, hOrderA, hTransfer5, hTransfer6, hOrderB, -⟩ := order_transfer_for_aux_expressions D w u δ a z h b hb
-  have hbu : ∀ j, u (b j) ≤ n746359 u b := fun j =>
+  have hbu : ∀ j, u (b j) ≤ maxCoordValuation u b := fun j =>
     Finset.le_sup (f := fun i => u (b i)) (Finset.mem_univ j)
-  have hE := aux_bounds_at_max_coords D u δ b (n746359 u b) h.reg h.del hu2 hbu hNonzero
+  have hE := aux_bounds_at_max_coords D u δ b (maxCoordValuation u b) h.reg h.del hu2 hbu hNonzero
   constructor
   · intro k
     obtain ⟨maxIdx3, hj0⟩ := exists_coord_eq_sup w b
     have hTransfer40 := coord_max_of_mono w u b hmono maxIdx3 hj0
-    have hD := (minor_det_and_octic_bounds D u δ b (n746359 u b) h.reg h.del hbu).2.1 k
+    have hD := (minor_det_and_octic_bounds D u δ b (maxCoordValuation u b) h.reg h.del hbu).2.1 k
     have hFourOne : u 4 = 1 := by
       have h4 : (4 : F) = 2 * 2 := by norm_num
       rw [h4, map_mul, hu2, one_mul]
@@ -768,21 +768,21 @@ theorem aux_minor_and_selected_orders_nonneg {K F : Type} [Field K] [CharZero K]
       rw [map_mul, hB, mul_comm] at hk
       exact hk
     · have hw1 := coord_one_max_of_zero_two_not_max w b hFermatEq hA hB
-      have hb' : ∀ j, u (![b 0, b 2, b 1, b 3] j) ≤ n746359 u b := by
+      have hb' : ∀ j, u (![b 0, b 2, b 1, b 3] j) ≤ maxCoordValuation u b := by
         intro j
         fin_cases j <;> simp [hbu]
       have hne' : ∀ j, ![b 0, b 2, b 1, b 3] j ≠ 0 := by
         intro j
         fin_cases j <;> simp [hNonzero]
-      have hSwapped := aux_bounds_at_max_coords D u δ ![b 0, b 2, b 1, b 3] (n746359 u b) h.reg h.del hu2 hb' hne'
-      have hu1 : u (b 1) = n746359 u b := coord_max_of_mono w u b hmono 1 hw1
+      have hSwapped := aux_bounds_at_max_coords D u δ ![b 0, b 2, b 1, b 3] (maxCoordValuation u b) h.reg h.del hu2 hb' hne'
+      have hu1 : u (b 1) = maxCoordValuation u b := coord_max_of_mono w u b hmono 1 hw1
       have hle : u (secondChartExpression D δ ![b 0, b 2, b 1, b 3] * b 1) ≤ 1 := hSwapped.2.1 hu1
       have hk := (hOrderB 1).2 hle
       rw [map_mul, hw1, mul_comm] at hk
       exact hk
 
 theorem coord_sup_eq_pair_max {F : Type} [Field F] (v : Valuation F Γ) (c : Fin 4 → F) :
-    n746359 v c = max (max (v (c 0)) (v (c 1))) (max (v (c 2)) (v (c 3))) := by
+    maxCoordValuation v c = max (max (v (c 0)) (v (c 1))) (max (v (c 2)) (v (c 3))) := by
   apply le_antisymm
   · apply Finset.sup_le
     intro i _
@@ -806,24 +806,24 @@ theorem valuation_eq_of_octic_diff_lt {F : Type} [Field F] (v : Valuation F Γ) 
 theorem symbol_order_nonneg_of_octic_gap {K F : Type} [Field K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w u : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (z : K)
     (h : BoxIntegralityHypotheses D w u δ a z) (b : Fin 4 → F) (hb : AdmissibleTransformation a (algebraMap K F z) b) :
-    IsAdmissibleBlock D w δ b → o097893 w b < e721402 w b ^ 8 → 0 ≤ secondaryOrder (w (weightedSymbol D δ b)) := by
+    IsAdmissibleBlock D w δ b → normalizedOcticDifference w b < firstPairMaxRatio w b ^ 8 → 0 ≤ secondaryOrder (w (weightedSymbol D δ b)) := by
   intro hR hnb
   obtain ⟨hNonzero, hFermatEq, -, -, -, hmono, hmax, hu2, -, -⟩ := finite_place_transformed_tuple_facts D w u δ a z h b hb
   have hw0 : w (b 0) ≠ 0 := (Valuation.ne_zero_iff w).mpr (hNonzero 0)
-  have hN : n746359 w b ≠ 0 := by
-    have hle : w (b 0) ≤ n746359 w b := by
+  have hN : maxCoordValuation w b ≠ 0 := by
+    have hle : w (b 0) ≤ maxCoordValuation w b := by
       rw [coord_sup_eq_pair_max]; exact le_max_of_le_left (le_max_left _ _)
     exact ne_of_gt (lt_of_lt_of_le (zero_lt_iff.mpr hw0) hle)
-  have hMaxPow8Pos : 0 < n746359 w b ^ 8 := pow_pos (zero_lt_iff.mpr hN) 8
+  have hMaxPow8Pos : 0 < maxCoordValuation w b ^ 8 := pow_pos (zero_lt_iff.mpr hN) 8
   have hbe : w (octicDifference b) < max (w (b 0)) (w (b 1)) ^ 8 := by
-    unfold o097893 e721402 at hnb
+    unfold normalizedOcticDifference firstPairMaxRatio at hnb
     rw [div_pow] at hnb
     exact (div_lt_div_iff_of_pos_right hMaxPow8Pos).mp hnb
   have hZeroOneEq4 : w (b 0) = w (b 1) := valuation_eq_of_octic_diff_lt w _ _ hbe
-  have hMax23 : max (w (b 2)) (w (b 3)) = n746359 w b := by
+  have hMax23 : max (w (b 2)) (w (b 3)) = maxCoordValuation w b := by
     unfold IsAdmissibleBlock at hR
     split_ifs at hR with hem
-    · unfold e721402 at hem
+    · unfold firstPairMaxRatio at hem
       rw [div_lt_one₀ (zero_lt_iff.mpr hN), coord_sup_eq_pair_max] at hem
       rw [coord_sup_eq_pair_max]
       have hP : max (w (b 0)) (w (b 1)) < max (w (b 2)) (w (b 3)) := by
@@ -831,20 +831,20 @@ theorem symbol_order_nonneg_of_octic_gap {K F : Type} [Field K] [CharZero K] [Fi
         · exact absurd h' (lt_irrefl _)
         · exact h'
       exact (max_eq_right hP.le).symm
-    · have hMaxPerm : n746359 w (swapPairs3 b) = n746359 w b := by
+    · have hMaxPerm : maxCoordValuation w (swapPairs3 b) = maxCoordValuation w b := by
         rw [coord_sup_eq_pair_max, coord_sup_eq_pair_max]
         simp only [swapPairs3, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
           Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
         exact max_comm _ _
       have hA := hR.1
-      unfold e721402 at hA
+      unfold firstPairMaxRatio at hA
       rw [hMaxPerm, div_eq_one_iff_eq hN] at hA
       simpa only [swapPairs3, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] using hA
   have h23 : w (b 2) = w (b 3) := by
     apply valuation_eq_of_octic_diff_lt w
     have hFormEq : octicDifference b = b 2 ^ 8 - b 3 ^ 8 := by unfold octicDifference; linear_combination hFermatEq
     rw [← hFormEq, hMax23]
-    have hM : max (w (b 0)) (w (b 1)) ≤ n746359 w b := by rw [coord_sup_eq_pair_max]; exact le_max_left _ _
+    have hM : max (w (b 0)) (w (b 1)) ≤ maxCoordValuation w b := by rw [coord_sup_eq_pair_max]; exact le_max_left _ _
     exact lt_of_lt_of_le hbe (pow_le_pow_left₀ zero_le hM 8)
   have hB0EqB1 : u (b 0) = u (b 1) := le_antisymm (hmono 0 1 hZeroOneEq4.le) (hmono 1 0 hZeroOneEq4.ge)
   have hB2EqB3 : u (b 2) = u (b 3) := le_antisymm (hmono 2 3 h23.le) (hmono 3 2 h23.ge)
@@ -852,11 +852,11 @@ theorem symbol_order_nonneg_of_octic_gap {K F : Type} [Field K] [CharZero K] [Fi
   have hMax23_2 := hmax 2 3 (by decide)
   rw [← hB0EqB1, max_self] at hMax01
   rw [← hB2EqB3, max_self] at hMax23_2
-  have hAllNorm2 : ∀ j, u (b j) = n746359 u a := by
+  have hAllNorm2 : ∀ j, u (b j) = maxCoordValuation u a := by
     intro j
     fin_cases j
     exacts [hMax01, hB0EqB1 ▸ hMax01, hMax23_2, hB2EqB3 ▸ hMax23_2]
-  have hE := (aux_bounds_at_max_coords D u δ b (n746359 u a) h.reg h.del hu2 (fun j => (hAllNorm2 j).le) hNonzero).2.2 hAllNorm2
+  have hE := (aux_bounds_at_max_coords D u δ b (maxCoordValuation u a) h.reg h.del hu2 (fun j => (hAllNorm2 j).le) hNonzero).2.2 hAllNorm2
   exact (order_transfer_for_aux_expressions D w u δ a z h b hb).2.2.2.2.2.2.2.2 hE
 
 theorem valuation_order_zero8 : secondaryOrder (0 : Γ) = 0 := by simp [secondaryOrder]
@@ -942,9 +942,9 @@ theorem order_octic_max_quotient_nonneg {e n m f : Γ} (he : 0 ≤ secondaryOrde
 
 theorem global_orders_nonneg_of_tuple_bounds {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (ζ : F) (h4 : secondaryOrder (w 4) = 0) (hFourNe5 : w 4 ≠ 0)
-    (hc : ∀ b, AdmissibleTransformation a ζ b → 0 ≤ secondaryOrder (f670928 D w b) ∧ secondaryOrder (e721402 w b) = 0 ∧ e721402 w b ≠ 0 ∧
-      0 ≤ secondaryOrder (o153732 D w b) ∧ 0 ≤ secondaryOrder (o097893 w b) ∧ 0 ≤ secondaryOrder (normalizedFirstMinor D w b) ∧ (∀ k, 0 ≤ secondaryOrder (normalizedCubicMinor D w δ b k)) ∧
-      0 ≤ secondaryOrder (chartBound5 D w δ b) ∧ (IsAdmissibleBlock D w δ b → o097893 w b < e721402 w b ^ 8 → 0 ≤ secondaryOrder (w (weightedSymbol D δ b)))) :
+    (hc : ∀ b, AdmissibleTransformation a ζ b → 0 ≤ secondaryOrder (f670928 D w b) ∧ secondaryOrder (firstPairMaxRatio w b) = 0 ∧ firstPairMaxRatio w b ≠ 0 ∧
+      0 ≤ secondaryOrder (o153732 D w b) ∧ 0 ≤ secondaryOrder (normalizedOcticDifference w b) ∧ 0 ≤ secondaryOrder (normalizedFirstMinor D w b) ∧ (∀ k, 0 ≤ secondaryOrder (normalizedCubicMinor D w δ b k)) ∧
+      0 ≤ secondaryOrder (chartBound5 D w δ b) ∧ (IsAdmissibleBlock D w δ b → normalizedOcticDifference w b < firstPairMaxRatio w b ^ 8 → 0 ≤ secondaryOrder (w (weightedSymbol D δ b)))) :
     0 ≤ secondaryOrder (selectedPrimaryBoundSquared D w δ a ζ) ∧ 0 ≤ secondaryOrder (selectedSecondaryBound D w δ a ζ) := by
   have hB := transformed_tuple_properties a ζ
   have hz2 : ∀ b, AdmissibleTransformation a ζ b → IsAdmissibleBlock D w δ b → 0 ≤ secondaryOrder (primaryBoundSquared D w δ b) := by
@@ -952,7 +952,7 @@ theorem global_orders_nonneg_of_tuple_bounds {K F : Type} [Field K] [Field F] [A
     obtain ⟨hep, hem, hEn, hnn, hnb, -, -, -, hSymbolBound⟩ := hc b hb
     unfold primaryBoundSquared
     refine order_max_nonneg (order_max_nonneg (order_pow_nonneg (order_mul_nonneg hnn hep) 2) ?_) ?_
-    · unfold p531163
+    · unfold octicPairingBoundTerm
       exact order_octic_max_quotient_nonneg hep hnb hem hEn h4 hFourNe5
     · split_ifs with hlt
       · exact order_pow_nonneg (hSymbolBound hR hlt) 2

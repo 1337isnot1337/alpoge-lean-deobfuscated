@@ -51,7 +51,7 @@ theorem first_stage_iterated_of_inputs {ℱ : ℕ → ℕ} {S : Scheme2} (hGroun
     fun p hp n v => have q := not_le.1 (mt (fun h => (hp.dvd_factorial.2 h).trans hRLe) n)
       ⟨⟨((PureShimuraBounds2.M.large_primes_valid_act hGround5 R D.n three_pos :) p hp q v.V v.lt).2 3 Nat.prime_three dvd_rfl, q, q⟩, q, q⟩
   have hTripleSquareLevel : ∀ d, 0 < d → FrobeniusData (3 * d ^ 2) := fun d h => ⟨by positivity, dvd_mul_right _ _⟩
-  refine ⟨s, l, H, -ν, N₀, _, W, sh, ⟨PureShimuraBounds2.M.small_mono3 hQSpec.sz.1 (hGround5.m768693 _), hRefineBound, k₀, sz⟩, (Nat.factorial_dvd_factorial (by omega)).trans hRLe, le.1.1, A, fun p hp n v d hd => ?_, hIgnore, fun p hp n v r m₀ δ hDelta => ?_⟩ <;>
+  refine ⟨s, l, H, -ν, N₀, _, W, sh, ⟨PureShimuraBounds2.M.small_mono3 hQSpec.sz.1 (hGround5.le_apply_self _), hRefineBound, k₀, sz⟩, (Nat.factorial_dvd_factorial (by omega)).trans hRLe, le.1.1, A, fun p hp n v d hd => ?_, hIgnore, fun p hp n v r m₀ δ hDelta => ?_⟩ <;>
     obtain ⟨⟨p0, p1, p2⟩, hPSpec, hPBound⟩ := nd p hp n v
   · obtain ⟨B, L, q, u⟩ := b.2.2.2.2 _ (hTripleSquareLevel d hd.1).1 (hTripleSquareLevel d hd.1).2
     exact ⟨a3 _ _ B (hTripleSquareLevel d hd.1) (valuation_natCast_eq_one_of_not_dvd5 hp v.lt n) L (pairModel_property T m _ p (hRelation3 p hp p1 _ v.lt) B q (u p hp ⟨(hTripleSquareLevel d hd.1).1, fun r a c =>

@@ -537,7 +537,7 @@ theorem min_ratio_dim_zero_congr {F : Type} [Field F] (v v' : Valuation F Γ)
     size2 (pairMaxRatio v b) = size2 (pairMaxRatio v' b) ∧ (pairMaxRatio v b = 0 ↔ pairMaxRatio v' b = 0) := by
   have hg : ∀ g, size2 (v g) = size2 (v' g) ∧ (v g = 0 ↔ v' g = 0) :=
     fun g => ⟨hWitness g, by rw [v.zero_iff, v'.zero_iff]⟩
-  unfold pairMaxRatio n746359
+  unfold pairMaxRatio maxCoordValuation
   exact div_dim_zero_congr (min_dim_zero_congr (max_dim_zero_congr (hg _) (hg _))
     (max_dim_zero_congr (hg _) (hg _))) (sup_dim_zero_congr _ _ _ fun i => hg (b i))
 
@@ -546,13 +546,13 @@ theorem derivative_factor_dim_zero_congr {K F : Type} [Field K] [Field F] [Algeb
     size2 (f670928 D v b) = size2 (f670928 D v' b) ∧ (f670928 D v b = 0 ↔ f670928 D v' b = 0) := by
   have hg : ∀ g, size2 (v g) = size2 (v' g) ∧ (v g = 0 ↔ v' g = 0) :=
     fun g => ⟨hWitness g, by rw [v.zero_iff, v'.zero_iff]⟩
-  unfold f670928 n746359
+  unfold f670928 maxCoordValuation
   exact div_dim_zero_congr (sup_dim_zero_congr _ _ _ fun q => hg _)
     (pow_dim_zero_congr (sup_dim_zero_congr _ _ _ fun i => hg (b i)) 2)
 
 theorem coordinate_max_ne_zero {F : Type} [Field F] (v : Valuation F Γ) (b : Fin 4 → F)
-    (hb : ∀ i, b i ≠ 0) : n746359 v b ≠ 0 := by
-  unfold n746359
+    (hb : ∀ i, b i ≠ 0) : maxCoordValuation v b ≠ 0 := by
+  unfold maxCoordValuation
   exact (lt_of_lt_of_le (zero_lt_iff.mpr (v.ne_zero_iff.mpr (hb 0)))
     (Finset.le_sup (f := fun i => v (b i)) (Finset.mem_univ 0))).ne'
 
@@ -584,8 +584,8 @@ theorem derivative_factor_unit_perm {K F : Type} [Field K] [Field F] [Algebra K 
       simp only [smul_eq_mul, mul_zero, add_zero]
       ring
     rw [h, map_mul, map_mul, hc, hc, one_mul, one_mul]
-  have hn : n746359 v b = n746359 v a := by
-    unfold n746359
+  have hn : maxCoordValuation v b = maxCoordValuation v a := by
+    unfold maxCoordValuation
     apply le_antisymm
     · apply Finset.sup_le
       intro i _
@@ -806,7 +806,7 @@ theorem weighted_block_scaled_perm {F : Type} [Field F] (ζ : F) (a : Fin 4 → 
 theorem max_and_derivative_factor_unit_perm {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (a b : Fin 4 → F) (σ : Fin 4 ≃ Fin 4) (c : Fin 4 → F)
     (hb : ∀ j, b j = c j * a (σ j)) (hc : ∀ j, w (c j) = 1 ∧ D (c j) = 0) :
-    n746359 w b = n746359 w a ∧ f670928 D w b = f670928 D w a := by
+    maxCoordValuation w b = maxCoordValuation w a ∧ f670928 D w b = f670928 D w a := by
   have hw : ∀ j, w (b j) = w (a (σ j)) := fun j => by rw [hb, map_mul, (hc j).1, one_mul]
   have hComboValPerm : ∀ p q, w (derivativeBracket D b p q) = w (derivativeBracket D a (σ p) (σ q)) := by
     intro p q
@@ -814,8 +814,8 @@ theorem max_and_derivative_factor_unit_perm {K F : Type} [Field K] [Field F] [Al
       simp only [derivativeBracket, hb, Derivation.leibniz, (hc p).2, (hc q).2, smul_eq_mul]
       ring
     rw [this, map_mul, map_mul, (hc p).1, (hc q).1, one_mul, one_mul]
-  have hn : n746359 w b = n746359 w a := by
-    unfold n746359
+  have hn : maxCoordValuation w b = maxCoordValuation w a := by
+    unfold maxCoordValuation
     apply le_antisymm
     · exact Finset.sup_le fun j _ => (hw j).symm ▸
         Finset.le_sup (f := fun i => w (a i)) (Finset.mem_univ (σ j))
@@ -836,16 +836,16 @@ theorem max_and_derivative_factor_unit_perm {K F : Type} [Field K] [Field F] [Al
     simpa [hComboValPerm] using this
 
 theorem min_ratio_eq_min_swapped {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
-    (w : Valuation F Γ) (b : Fin 4 → F) : pairMaxRatio w b = min (e721402 w b) (e721402 w (swapPairs3 b)) := by
-  have hn : n746359 w (swapPairs3 b) = n746359 w b :=
+    (w : Valuation F Γ) (b : Fin 4 → F) : pairMaxRatio w b = min (firstPairMaxRatio w b) (firstPairMaxRatio w (swapPairs3 b)) := by
+  have hn : maxCoordValuation w (swapPairs3 b) = maxCoordValuation w b :=
     (max_and_derivative_factor_unit_perm D w b (swapPairs3 b) ((Equiv.swap 0 2).trans (Equiv.swap 1 3)) (fun _ => 1)
       (fun j => by fin_cases j <;> simp [swapPairs3, Equiv.swap_apply_of_ne_of_ne])
       (fun _ => ⟨map_one w, D.map_one_eq_zero⟩)).1
-  have hmono : Monotone fun x : Γ => x / n746359 w b := fun x y hxy => by
+  have hmono : Monotone fun x : Γ => x / maxCoordValuation w b := fun x y hxy => by
     simp only [div_eq_mul_inv]
     rw [mul_comm x, mul_comm y]
     exact mul_le_mul_right hxy _
-  unfold pairMaxRatio e721402
+  unfold pairMaxRatio firstPairMaxRatio
   rw [hn]
   simpa [swapPairs3] using hmono.map_min
 
@@ -872,10 +872,10 @@ theorem block_orders_nonneg_of_boundary_or_step (hF : BoundaryValuationNonneg) (
       have hBlockEntryOrderZero : ∀ j, secondaryOrder (S.w d (reorderCoordinates (algebraMap K F z) i a j)) = 0 := fun j => by
         rw [hPermSpec j, map_mul, (hc' j).1, one_mul]
         exact haj _
-      have hnA : secondaryOrder (n746359 (S.w d) a) = 0 := order_univ_sup_eq_zero _ haj
-      have hMaxSqOrderZero : secondaryOrder (n746359 (S.w d) a ^ 2) = 0 := by
+      have hnA : secondaryOrder (maxCoordValuation (S.w d) a) = 0 := order_univ_sup_eq_zero _ haj
+      have hMaxSqOrderZero : secondaryOrder (maxCoordValuation (S.w d) a ^ 2) = 0 := by
         rw [pow_two]
-        rcases order_mul_zero_or_add (n746359 (S.w d) a) (n746359 (S.w d) a) with h1 | h1 <;> omega
+        rcases order_mul_zero_or_add (maxCoordValuation (S.w d) a) (maxCoordValuation (S.w d) a) with h1 | h1 <;> omega
       constructor
       · unfold pairMaxRatio
         rw [hPermutedBlockSpec.1]
@@ -889,21 +889,21 @@ theorem block_orders_nonneg_of_boundary_or_step (hF : BoundaryValuationNonneg) (
               (S.w d (reorderCoordinates (algebraMap K F z) i a 1)) with h2 | h2 <;> rw [h2] <;> exact hBlockEntryOrderZero _
           · rcases order_max_eq_left_or_right (S.w d (reorderCoordinates (algebraMap K F z) i a 2))
               (S.w d (reorderCoordinates (algebraMap K F z) i a 3)) with h2 | h2 <;> rw [h2] <;> exact hBlockEntryOrderZero _
-        rcases order_div_zero_or_sub _ (n746359 (S.w d) a) with h1 | h1 <;> omega
+        rcases order_div_zero_or_sub _ (maxCoordValuation (S.w d) a) with h1 | h1 <;> omega
       · unfold f670928
         have hs : secondaryOrder (Finset.univ.sup fun q : Fin 4 × Fin 4 => S.w d (derivativeBracket D a q.1 q.2)) = 0 :=
           order_univ_sup_eq_zero _ fun q => h _ ⟨q.1, q.2, Or.inr (Or.inr (Or.inr rfl))⟩
         rcases order_div_zero_or_sub
           (Finset.univ.sup fun q : Fin 4 × Fin 4 => S.w d (derivativeBracket D a q.1 q.2))
-          (n746359 (S.w d) a ^ 2) with h1 | h1 <;> omega
+          (maxCoordValuation (S.w d) a ^ 2) with h1 | h1 <;> omega
     · have h := hN K F D S a z 1 hz ha hm d n hn hPositiveOrderCase
       have h0 := (h.2.2.2 (i, false)).1
       have h1 := (h.2.2.2 (i, true)).1
       simp only [selectedColumn, homogeneous_vanish_of_generic] at h0 h1
       refine ⟨?_, h.2.2.1⟩
       rw [min_ratio_eq_min_swapped D]
-      rcases order_min_eq_left_or_right (e721402 (S.w d) (reorderCoordinates (algebraMap K F z) i a))
-        (e721402 (S.w d) (swapPairs3 (reorderCoordinates (algebraMap K F z) i a))) with h2 | h2 <;> rw [h2]
+      rcases order_min_eq_left_or_right (firstPairMaxRatio (S.w d) (reorderCoordinates (algebraMap K F z) i a))
+        (firstPairMaxRatio (S.w d) (swapPairs3 (reorderCoordinates (algebraMap K F z) i a))) with h2 | h2 <;> rw [h2]
       · exact h0
       · exact h1
   obtain ⟨hs, he⟩ := key

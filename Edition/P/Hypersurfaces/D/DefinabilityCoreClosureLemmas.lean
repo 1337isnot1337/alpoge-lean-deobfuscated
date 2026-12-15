@@ -22,7 +22,7 @@ theorem le {M : Γ.α → ℕ} (h : bigN Γ N) (h' : bigN Γ M) : IsFormula Γ f
 theorem is_index_unit : IsPrimrecBoundedIndex Γ fun _ => Unit := (K.sort_closure_properties Γ (fun _ => Unit) (fun _ => Unit) fun _ => 0).1
 theorem is_index_fin_succ (h : bigN Γ N) : IsPrimrecBoundedIndex Γ fun a => Fin (N a + 1) := (K.sort_closure_properties Γ (fun _ => Unit) (fun _ => Unit) _).2.1 (isNat_succ h)
 theorem scaleChain (h : IsPrimrecBoundedIndex Γ ι) (h' : IsPrimrecBoundedIndex Γ κ) : IsPrimrecBoundedIndex Γ fun a => ι a ⊕ κ a := (((K.sort_closure_properties Γ ι κ fun _ => 0).2.2.1 h).2.2 h').2
-theorem m768693 : HomogeneousSelfMap Γ (Γ.finiteIndex ι) Sigma.fst := (K.mor Γ ι).2.1
+theorem is_morphism_finiteIndex_fst : HomogeneousSelfMap Γ (Γ.finiteIndex ι) Sigma.fst := (K.mor Γ ι).2.1
 theorem is_morphism_fst : HomogeneousSelfMap Γ (Γ.flattenMatrix ι) Sigma.fst := (K.mor Γ ι).2.2.1
 theorem is_vector_snd : Vec2 (Γ.flattenMatrix ι) fun z => z.2 := (K.mor Γ ι).2.2.2.2.1
 theorem computable_comp3 (m : HomogeneousSelfMap Γ Δ σ) (m' : HomogeneousSelfMap Δ Θ τ) : HomogeneousSelfMap Γ Θ fun c => σ (τ c) := ((K.mor Γ fun _ => Unit).2.2.2.2.2 Δ σ m).1 Θ τ m'
@@ -36,12 +36,12 @@ theorem finiteIndex (m : HomogeneousSelfMap Γ Δ σ) {v : ∀ b, ι (σ b)} (h 
 variable {S T : ∀ a, Set (ι a → ℂ)} {x y : ∀ a, ι a → ℂ}
 theorem is_set_comp (m : HomogeneousSelfMap Γ Δ σ) (h : DefinableSetFamily Γ S) : DefinableSetFamily Δ fun b => S (σ b) := is_formula_comp K ((K.mor Γ ι).2.2.2.2.2 Δ σ m).2.2.1 h
 theorem flattenMatrix (m : HomogeneousSelfMap Γ Δ σ) (h : Vec2 Γ x) : Vec2 Δ fun b => x (σ b) :=
-  is_scalar_comp K (finiteIndex K (computable_comp3 K m (m768693 K (ι := fun b => ι (σ b)))) (K.mor Δ fun b => ι (σ b)).2.2.2.1) h
+  is_scalar_comp K (finiteIndex K (computable_comp3 K m (is_morphism_finiteIndex_fst K (ι := fun b => ι (σ b)))) (K.mor Δ fun b => ι (σ b)).2.2.2.1) h
 theorem evalCoeffs {p : ∀ a, ι a ⊕ κ a → ℂ} (h : Vec2 Γ p) : Vec2 Γ fun a => p a ∘ .inl :=
-  is_scalar_comp K (finiteIndex K (ι := fun a => ι a ⊕ κ a) (m768693 K (ι := ι))
+  is_scalar_comp K (finiteIndex K (ι := fun a => ι a ⊕ κ a) (is_morphism_finiteIndex_fst K (ι := ι))
     ((K.sort_closure_properties (Γ.finiteIndex ι) (fun z => ι z.1) (fun z => κ z.1) fun _ => 0).2.2.2.2.2.2.1 _ (K.mor Γ ι).2.2.2.1).2.1) h
 theorem is_vector_comp_inr {p : ∀ a, ι a ⊕ κ a → ℂ} (h : Vec2 Γ p) : Vec2 Γ fun a => p a ∘ .inr :=
-  is_scalar_comp K (finiteIndex K (ι := fun a => ι a ⊕ κ a) (m768693 K (ι := κ))
+  is_scalar_comp K (finiteIndex K (ι := fun a => ι a ⊕ κ a) (is_morphism_finiteIndex_fst K (ι := κ))
     ((K.sort_closure_properties (Γ.finiteIndex κ) (fun z => κ z.1) (fun z => ι z.1) fun _ => 0).2.2.2.2.2.2.1 _ (K.mor Γ κ).2.2.2.1).2.2.1) h
 theorem is_formula_eq_zero {F : Γ.α → ℂ} (h : AdmissibleSubspaceSequence Γ F) : IsFormula Γ fun a => F a = 0 :=
   isFormula_congr (K.termClosure_of_core.1 Γ _ _ h (K.termClosure_of_core.1 Γ F F h h).2.2.2.1).1 fun _ => by rw [sub_self]
@@ -96,7 +96,7 @@ theorem isScalar_mul (h : AdmissibleSubspaceSequence Γ F) (h' : AdmissibleSubsp
 theorem isScalar_pow (h : AdmissibleSubspaceSequence Γ F) (h' : bigN Γ n) : AdmissibleSubspaceSequence Γ fun a => F a ^ n a := (K.termClosure_of_core.1 Γ F F h h).2.2.2.2.1 n h'
 theorem isFormula_or (h : IsFormula Γ P) (h' : IsFormula Γ Q) : IsFormula Γ fun a => P a ∨ Q a := isFormula_congr (isFormula_imp K (o153732 K h) h') fun _ => or_iff_not_imp_left.symm
 theorem isFormula_iff (h : IsFormula Γ P) (h' : IsFormula Γ Q) : IsFormula Γ fun a => P a ↔ Q a := isFormula_congr (isFormula_and2 K (isFormula_imp K h h') (isFormula_imp K h' h)) fun _ => iff_def.symm
-theorem isVector_of_coords2 (h : ∀ Δ σ, HomogeneousSelfMap Γ Δ σ → ∀ i : ∀ b, ι (σ b), Datum2 Δ i → AdmissibleSubspaceSequence Δ fun b => x (σ b) (i b)) : Vec2 Γ x := h _ _ (m768693 K) _ (isIndex_fiber_snd K)
+theorem isVector_of_coords2 (h : ∀ Δ σ, HomogeneousSelfMap Γ Δ σ → ∀ i : ∀ b, ι (σ b), Datum2 Δ i → AdmissibleSubspaceSequence Δ fun b => x (σ b) (i b)) : Vec2 Γ x := h _ _ (is_morphism_finiteIndex_fst K) _ (isIndex_fiber_snd K)
 theorem isSet_of_mem {S : ∀ a, Set (ι a → ℂ)} (h : ∀ Δ σ, HomogeneousSelfMap Γ Δ σ → ∀ x : ∀ b, ι (σ b) → ℂ, Vec2 Δ x → IsFormula Δ fun b => x b ∈ S (σ b)) : DefinableSetFamily Γ S :=
   h _ _ (is_morphism_fst K) _ (is_vector_snd K)
 theorem isMatrix_comp {x : ∀ a, κ a → ι a → ℂ} (m : HomogeneousSelfMap Γ Δ σ) (h : weights5 Γ x) : weights5 Δ fun b => x (σ b) := by
@@ -106,7 +106,7 @@ theorem isMatrix_row {x : ∀ a, κ a → ι a → ℂ} (h : weights5 Γ x) {j :
   unfold weights5 at h
   exact isVector_of_coords2 K (x := fun a => x a (j a)) fun _ _ m _ hi => (isScalar_apply_comp K m h (isIndex_pair K (isIndex_comp K m hj) hi) :)
 theorem is_formula_exists_nat_le (hn : bigN Γ n) {Φ : Γ.α → ℕ → Prop} (h : ∀ Δ σ, HomogeneousSelfMap Γ Δ σ → ∀ m, bigN Δ m → IsFormula Δ fun b => Φ (σ b) (m b)) : IsFormula Γ fun a => ∃ m ≤ n a, Φ a m :=
-  (K.bdd Γ _ (is_index_unit K) n hn).1 Φ (h _ _ (m768693 K) _ (isIndex_fiber_snd K))
+  (K.bdd Γ _ (is_index_unit K) n hn).1 Φ (h _ _ (is_morphism_finiteIndex_fst K) _ (isIndex_fiber_snd K))
 theorem isFormula_exists_scalar {Φ : Γ.α → ℂ → Prop} (h : ∀ Δ σ, HomogeneousSelfMap Γ Δ σ → ∀ c, AdmissibleSubspaceSequence Δ c → IsFormula Δ fun b => Φ (σ b) (c b)) : IsFormula Γ fun a => ∃ c, Φ a c :=
   isFormula_congr (ex K (is_index_unit K) (R := fun a x => Φ a (x ())) (h _ _ (is_morphism_fst K) _ (isScalar_apply_comp K (morphism_id K) (is_vector_snd K (Γ := Γ) (ι := fun _ => Unit)) (i := fun _ => ())
     ⟨fun _ => 0, Primrec.const 0, fun _ => rfl⟩ :)))
@@ -117,7 +117,7 @@ section
 variable [∀ a, Fintype (ι a)] (t : IsPrimrecBoundedIndex Γ ι)
 include t
 theorem isFormula_forall_index {Φ : ∀ a, ι a → Prop} (h : ∀ Δ σ, HomogeneousSelfMap Γ Δ σ → ∀ i : ∀ b, ι (σ b), Datum2 Δ i → IsFormula Δ fun b => Φ (σ b) (i b)) : IsFormula Γ fun a => ∀ i, Φ a i :=
-  (K.formula_closure_rules.2.2 Γ ι t).1 Φ (h _ _ (m768693 K) _ (isIndex_fiber_snd K))
+  (K.formula_closure_rules.2.2 Γ ι t).1 Φ (h _ _ (is_morphism_finiteIndex_fst K) _ (isIndex_fiber_snd K))
 theorem isFormula_exists_index {Φ : ∀ a, ι a → Prop} (h : ∀ Δ σ, HomogeneousSelfMap Γ Δ σ → ∀ i : ∀ b, ι (σ b), Datum2 Δ i → IsFormula Δ fun b => Φ (σ b) (i b)) : IsFormula Γ fun a => ∃ i, Φ a i :=
   isFormula_congr (o153732 K (isFormula_forall_index K t (Φ := fun a i => ¬ Φ a i) fun Δ σ m i hi => o153732 K (h Δ σ m i hi))) fun _ => not_forall_not
 theorem isFormula_exists_vector {Φ : ∀ a, (ι a → ℂ) → Prop} (h : ∀ Δ σ, HomogeneousSelfMap Γ Δ σ → ∀ x : ∀ b, ι (σ b) → ℂ, Vec2 Δ x → IsFormula Δ fun b => Φ (σ b) (x b)) : IsFormula Γ fun a => ∃ x, Φ a x :=

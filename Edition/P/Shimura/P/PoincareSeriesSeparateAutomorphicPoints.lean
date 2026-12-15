@@ -160,7 +160,7 @@ theorem FrameSeparationInputs.val (h : IsFrameDecomposition B₀ B a s g) (q : c
   rw [q.index s p2 _ ⟨μ, m⟩] at this
   rw [modularAction_rightMul_comm, actOn_mul, ← aut_commutes_unipotent u p2, ← actOn_mul, actOn_mul (local_rules a), ← complexify_mul, ← norm_pow, ← norm_mul, ← norm_mul, mul_right_comm, ← this,
     mul_assoc, ← mul_pow, mul_inv_cancel₀ hStep16, one_pow, mul_one]
-theorem FrameSeparationInputs.f670928 (m : B ∈ frameDomain D μ₀) (u : IsAut2 D μ₀ a) : 0 < ‖E (modularAction (local_rules a) B)‖ := norm_pos_iff.2 (K.ne _ (modularAction_mem_frameDomain u m))
+theorem FrameSeparationInputs.norm_eval_translate_pos (m : B ∈ frameDomain D μ₀) (u : IsAut2 D μ₀ a) : 0 < ‖E (modularAction (local_rules a) B)‖ := norm_pos_iff.2 (K.ne _ (modularAction_mem_frameDomain u m))
 theorem FrameSeparationInputs.translateWitt (m : B ∈ frameDomain D μ₀) : ∃ a, IsAut2 D μ₀ a ∧ ∀ k χ, ∃ κ : ℝ, 0 < κ ∧ ∀ f, coefficientSpace D μ₀ k χ f → ∀ b, IsAut2 D μ₀ b →
     ‖f (modularAction (local_rules b) B)‖ = κ * ‖f (modularAction (local_rules (a * b)) B₀)‖ :=
   let ⟨a, _, _, h⟩ := K.scaled_adjoint_product_nonneg m
@@ -171,7 +171,7 @@ theorem FrameSeparationInputs.mono (h : Control E B₀ p f) (u : p' ≤ p) : Con
   obtain ⟨m, rfl⟩ := Int.le.dest u
   refine ⟨C' * max 1 C ^ m, by positivity, fun a v => (h a v).trans ?_⟩
   obtain ⟨s, -, q, -⟩ := d a v
-  have e := K.f670928 K.fr v
+  have e := K.norm_eval_translate_pos K.fr v
   have : ‖E (modularAction (local_rules a) B₀)‖ ≤ max 1 C := (le_total _ 1).elim le_max_of_le_left fun w => le_max_of_le_right
     (((le_self_pow₀ w N.succ_ne_zero).trans (le_mul_of_one_le_left (by positivity) (one_le_entryNorm _))).trans q)
   rw [zpow_add₀ e.ne', zpow_natCast, mul_comm (_ ^ p'), mul_assoc]
@@ -182,7 +182,7 @@ theorem FrameSeparationInputs.rowSchedule (h : IsPolynomialGrowthCoefficient B�
   refine (eventually_ge_atTop ((N + 1) * N')).mono fun m u => K.mono (p := -((N + 1) * N' : ℕ)) ⟨|C'| * |C| ^ N', by positivity,
     fun a v => ?_⟩ (by omega)
   obtain ⟨s, w, r, -⟩ := d a v
-  have e := K.f670928 K.fr v
+  have e := K.norm_eval_translate_pos K.fr v
   have := h _ (K.grp _ _ v (K.isAut_unipotent_real w)).1
   rw [complexify_mul, ← actOn_mul, complexify_unipotent, q.index _ (ofReal_mem_weightSpace w) _ (modularAction_mem_frameDomain v K.fr), norm_mul, norm_expTwoPiI,
     show (splitting_map ℂ χ ⬝ᵥ permutationTags s).im = 0 by simp [dotProduct, splitting_map, permutationTags]] at this
@@ -259,7 +259,7 @@ theorem FrameSeparationInputs.poincare_series_modular_and_summable (A : IsArithm
       generalize a₁ * b = a at v
       have v' := fun γ : Γ => (K.grp _ _ v (A.1 _ γ.2)).1
       have hBddAbove : BddAbove (range fun γ : Γ => ‖E (modularAction (local_rules (a * hgZero2 ℝ γ.1)) B₀)‖) := ⟨Z, forall_mem_range.2 fun γ => by simpa using z _ (v' γ)⟩
-      obtain ⟨δ, hδ⟩ := exists_lt_of_lt_ciSup (half_lt_self ((K.f670928 K.fr (v' 1)).trans_le (le_ciSup hBddAbove 1)))
+      obtain ⟨δ, hδ⟩ := exists_lt_of_lt_ciSup (half_lt_self ((K.norm_eval_translate_pos K.fr (v' 1)).trans_le (le_ciSup hBddAbove 1)))
       rw [← hInvariant δ _ (modularAction_mem_frameDomain v K.fr)]
       refine tsum_of_norm_bounded ((hu.mul_left _).mul_left _).hasSum fun t => ?_
       have := le_ciSup hBddAbove (δ * t.out)
@@ -270,7 +270,7 @@ theorem FrameSeparationInputs.poincare_series_modular_and_summable (A : IsArithm
       rw [_root_.zpow_mul, zpow_natCast, ← mul_pow, zpow_two, ← mul_assoc]
       exact pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)) c
     · obtain ⟨a, s, g, P⟩ := K.scaled_adjoint_product_nonneg m
-      exact (hSummable _ _).of_norm_bounded (hNormBound P le_rfl (K.f670928 K.fr P.1) le_rfl)
+      exact (hSummable _ _).of_norm_bounded (hNormBound P le_rfl (K.norm_eval_translate_pos K.fr P.1) le_rfl)
   obtain ⟨Ω, fb, w, d, op, hLocProp, mp, l, l'⟩ := K.loc
   have hAnalytic : ∀ x ∈ Ω, AnalyticAt ℂ (fun y => ∑' t : Γ ⧸ Λ, f (cosetFrameAction t (fb y))) x := fun x m => by
     obtain ⟨R, r⟩ := l' x m
@@ -312,7 +312,7 @@ theorem FrameSeparationInputs.mul_mem4 (h : f ∈ invariantCoefficientSpan E B�
   rintro _ ⟨f, ⟨ψ, q, a, i, C, C0, b⟩, f', ⟨ψ', q', a', i', C', C1, b'⟩, rfl⟩
   refine ⟨_, q.mul q', fun x v => by rw [add_dotProduct, add_dotProduct, a x v, a' x v],
     fun γ v B m => congrArg₂ (· * ·) (i γ v B m) (i' γ v B m), C * C', by positivity, fun t v => ?_⟩
-  rw [zpow_add₀ (K.f670928 K.fr v).ne', mul_mul_mul_comm]
+  rw [zpow_add₀ (K.norm_eval_translate_pos K.fr v).ne', mul_mul_mul_comm]
   exact (norm_mul _ _).trans_le (mul_le_mul (b t v) (b' t v) (norm_nonneg _) (by positivity))
 theorem FrameSeparationInputs.mem_of_order_le (h : f ∈ invariantCoefficientSpan E B₀ Λ p k χ) (u : p' ≤ p) : f ∈ invariantCoefficientSpan E B₀ Λ p' k χ :=
   Submodule.span_mono (by rintro _ ⟨ψ, q, a, i, b⟩; exact ⟨ψ, q, a, i, K.mono b u⟩) h
@@ -431,13 +431,13 @@ theorem FrameSeparationInputs.exists_finite_characters_separating_orbits : ∃ �
 theorem FrameSeparationInputs.top (m : B ∈ frameDomain D μ₀) (S : HasSummableOrbitProductBound E B Λ c) : (∀ r : ℝ, 0 < r → {q : Γ ⧸ Λ | r ≤ ‖E (cosetFrameAction q B)‖}.Finite) ∧
     ∃ q₀ : Γ ⧸ Λ, ∀ q : Γ ⧸ Λ, ‖E (cosetFrameAction q B)‖ ≤ ‖E (cosetFrameAction q₀ B)‖ := by
   obtain ⟨u, hu, S⟩ := S
-  have e := K.f670928 m K.one2
+  have e := K.norm_eval_translate_pos m K.one2
   have f : ∀ r : ℝ, 0 < r → {q : Γ ⧸ Λ | r ≤ ‖E (cosetFrameAction q B)‖}.Finite := fun r hrPos8 =>
     (finite_setOf_ge_of_summable hu (r := (‖E (modularAction (local_rules 1) B)‖ * r) ^ c) (by positivity)).subset fun q v => by
       have := S 1 K.one2 q.out
       rw [one_mul, QuotientGroup.out_eq'] at this
       exact le_trans (pow_le_pow_left₀ (by positivity) (mul_le_mul_of_nonneg_left v e.le) c) this
-  obtain ⟨q, hqMem, hqMax⟩ := exists_max_image _ (fun q : Γ ⧸ Λ => ‖E (cosetFrameAction q B)‖) (f ‖E (cosetFrameAction ((1 : Γ) : Γ ⧸ Λ) B)‖ (K.f670928 m (A.1 _ (Subtype.prop _))))
+  obtain ⟨q, hqMem, hqMax⟩ := exists_max_image _ (fun q : Γ ⧸ Λ => ‖E (cosetFrameAction q B)‖) (f ‖E (cosetFrameAction ((1 : Γ) : Γ ⧸ Λ) B)‖ (K.norm_eval_translate_pos m (A.1 _ (Subtype.prop _))))
     ⟨(1 : Γ), le_refl ‖E (cosetFrameAction _ B)‖⟩
   exact ⟨f, q, fun t => (le_total _ _).elim (hqMax t) fun v => v.trans hqMem⟩
 omit K in

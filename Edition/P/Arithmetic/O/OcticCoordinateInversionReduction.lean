@@ -147,7 +147,7 @@ theorem finite_place_swap_neg (hs : BaseHypotheses D a la) : BaseHypotheses D (n
     have hm : ∀ k, u (normalizedSwapHalves a k) = u (a (swapHalves k)) * (u (a 1))⁻¹ := fun k => by
       rw [show normalizedSwapHalves a k = a (swapHalves k) / a 1 from rfl, map_div₀, div_eq_mul_inv]
     have H := hs.balanced u hu (swapHalves i) (swapHalves j) (swap_halves_ne_of_ne i j hij)
-    unfold ValuationComplexes.n746359 at H ⊢
+    unfold ValuationComplexes.maxCoordValuation at H ⊢
     simp only [hm]
     refine le_antisymm (max_le (Finset.le_sup (f := fun k => u (a (swapHalves k)) * (u (a 1))⁻¹) (Finset.mem_univ i))
       (Finset.le_sup (f := fun k => u (a (swapHalves k)) * (u (a 1))⁻¹) (Finset.mem_univ j))) (Finset.sup_le fun k _ => ?_)
