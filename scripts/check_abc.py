@@ -188,6 +188,9 @@ run_cmd do
       ``Preliminary.localBounds_of_exponent, ``Preliminary.minimum_grid_extension,
       ``Preliminary.uniform_preliminary_selection, ``Preliminary.uniform_prime_selection_of_local,
       ``UniformTransfer.uniform_prime_selection,
+      ``Lifts.HadamardSpace.exists_geodesic, ``Lifts.HadamardSpace.cn_inequality,
+      ``Lifts.MetricCone.coneInner_le_mul_coneNorm, ``Lifts.MetricCone.coneInner_smul_left,
+      ``Lifts.four_mul_dist_half_sq, ``Lifts.dist_half_smul_le, ``Lifts.half_scale_distance,
       ``Membership.factors, ``Membership.first_stage, ``Membership.second_stage,
       ``Membership.radical_bound_from_certificate, ``abc_and_logGap_of_elimination_and_selection,
       ``abc_and_logGap_of_first_stage] do
@@ -1396,6 +1399,112 @@ end
     ])
 
 
+def metric_lifts_comparisons(directory):
+    """Check both metric structures, then the geodesic, radial and half-scale declarations.
+
+    P.M54950:47–48 restricts X to V.M.F. The last pair checks the stronger
+    statement for any Hadamard cone, using the archived inequality verbatim.
+    The original V and its filtration instances are outside this standalone test.
+    """
+    def source(module, *ranges):
+        return original(directory, "P.M" + module, *ranges)
+
+    # Compare nominally distinct structures in both directions. The equivalence
+    # preserves the zero, scalar action and all three laws, in constructor order.
+    structures = """
+theorem sameHadamard (X : Type*) [MetricSpace X] : v767560 X ↔ HadamardSpace X := by
+  exact ⟨fun h => @HadamardSpace.mk _ _ h.toCompleteSpace h.w323410,
+    fun h => @v767560.mk _ _ h.toCompleteSpace h.exists_midpoint⟩
+
+def sameCone (X : Type*) [MetricSpace X] : w903466 X ≃ MetricCone X where
+  toFun h := @MetricCone.mk _ _ h.toZero h.toMulAction h.zero_smul' h.w889043 h.w373261
+  invFun h := @w903466.mk _ _ h.toZero h.toMulAction h.zero_smul' h.dist_smul h.dist_smul_ray
+  left_inv _ := rfl
+  right_inv _ := rfl
+"""
+    # P.M03765 re-exports three lemmas from a separate development. Use only
+    # the source signatures here, retaining the source's own geodesic definition.
+    def wrapper(start, end, term):
+        header = source("03765", (start, end)).strip()
+        if not header.endswith(" :="):
+            raise ValueError(f"Unexpected P.M03765:{start} wrapper")
+        return header + "\n  HadamardSpace." + term
+
+    spec = source("54950", (47, 48))
+    model = "∀ {p : ℕ} [Fact p.Prime] [NeZero p] {V : w630197 p} (x y : V.M.F)"
+    if spec.count(model) != 1:
+        raise ValueError("Unexpected P.M54950:47 model quantifier")
+    spec = spec.replace(model, "∀ {X : Type*} [MetricSpace X] [w903466 X] [v767560 X] (x y : X)")
+    body = "\n".join([
+        "section",
+        source("27586", (10, 92)),
+        "end",
+        "section",
+        source("08252", (15, 24)).replace("w372068.w685202", "w685202"),
+        wrapper(27, 27, "dist_geodesic_left x y ht"),
+        wrapper(29, 30, "dist_geodesic_right x y ht"),
+        wrapper(32, 33, "eq_geodesic_of_dist_le ht h₁ h₂"),
+        "end",
+        "section",
+        source("70436", (19, 23)).replace("v767560.mid", "mid"),
+        "end",
+        "section",
+        source("50574", (14, 35), (51, 56), (64, 100)),
+        "end",
+        "section",
+        source("40305", (11, 24)),
+        "end",
+        spec,
+        source("75696", (8, 41)),
+    ])
+    # Only replace the two nominal classes and their projections, not any
+    # definitions of distance, geodesics, polar pairing or the half-scale bound.
+    for old, new in (("[w903466 X]", "[MetricCone X]"), ("[v767560 X]", "[HadamardSpace X]"),
+                     ("v767560.w323410", "HadamardSpace.exists_midpoint"),
+                     ("w889043", "MetricCone.dist_smul"), ("w373261", "MetricCone.dist_smul_ray"),
+                     ("zero_smul'", "MetricCone.zero_smul'")):
+        body = body.replace(old, new)
+
+    pairs = {
+        "HadamardSpace.": {
+            "w092012": "Icc_subset_of_isClosed_midpoint", "w037192": "IsGeodesicPoint",
+            "w037192.v528829": "IsGeodesicPoint.dist_left_le",
+            "w037192.v400569": "IsGeodesicPoint.dist_right_le",
+            "w037192.left": "IsGeodesicPoint.dist_left", "w037192.right": "IsGeodesicPoint.dist_right",
+            "w037192.v930172": "IsGeodesicPoint.dist_eq", "w037192.mid": "IsGeodesicPoint.midpoint",
+            "w357084": "isClosed_geodesicParams", "w685202": "exists_geodesic",
+            "w838677": "exists_geodesic", "w281695": "geodesic", "mid": "mid",
+            "w773463": "cn_inequality", "w525881": "dist_geodesic_left",
+            "w038080": "dist_geodesic_right", "w626702": "eq_geodesic_of_dist_le",
+        },
+        "MetricCone.": {
+            "w225675": "coneNorm", "w530770": "coneInner", "box": "box", "v171606": "smul_zero",
+            "w603083": "coneNorm_nonneg", "w986523": "coneNorm_zero", "w889675": "coneNorm_smul",
+            "w044525": "coneInner_comm", "w206583": "coneInner_self",
+            "w087532": "coneInner_zero_right", "w468558": "coneInner_zero_left",
+            "v758105": "dist_sq_eq", "w691653": "coneInner_smul_both",
+            "w572884": "coneNorm_le_add_dist", "w415601": "coneInner_le_mul_coneNorm",
+            "w470549": "geodesic_ray", "w976422": "geodesic_zero_left",
+            "w882528": "mul_coneInner_le_smul", "w770873": "coneInner_smul_left_of_le_one",
+            "w126598": "coneInner_smul_left", "w659468": "coneInner_smul_right",
+        },
+        "": {
+            "w753329.w372533": "four_mul_dist_half_sq", "w753329.w768133": "dist_half_smul_le",
+            "w753329": "HalfScaleDistance", "w775235": "half_scale_distance",
+        },
+    }
+    base = "RationalAbcReading.Lifts."
+    table = ",\n    ".join(f"(`{base}MetricArchive.{a}, `{base}{prefix}{b})"
+                            for prefix, group in pairs.items() for a, b in group.items())
+    return "\n".join([
+        "noncomputable section\nnamespace RationalAbcReading.Lifts.MetricArchive",
+        "open Set Filter Topology\nopen scoped NNReal",
+        source("44698", (13, 15)), source("70436", (13, 16)), structures,
+        body, "end RationalAbcReading.Lifts.MetricArchive\nend",
+        CHECK_PAIRS.replace("PAIRS", table),
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
@@ -1407,6 +1516,7 @@ def comparisons(directory):
     )
     return "\n".join([original(directory, "P.M82031").removeprefix("import Mathlib\n"),
                       saturation_comparisons(directory),
+                      metric_lifts_comparisons(directory),
                       coordinate_definitions(directory), frame, certificate_definitions(directory), support,
                       abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC,
                       coordinate_isolation_comparisons(directory),
