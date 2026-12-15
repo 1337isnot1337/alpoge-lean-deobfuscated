@@ -7,10 +7,12 @@ Compare the exact public type, require the Newton and completion milestones,
 and reject delegation to the old module or a finished Mathlib lifting theorem.
 -/
 
+universe u
+
 set_option smartUnfolding false in
 example :
-    (type_of% @AdicRootLifting.existsRootOfUnitDerivativeMod) =
-      (type_of% @ArithmeticCore.SearchHeights2.RealizationExistenceStep.exists_root_of_derivative_unit_mod) :=
+    (type_of% @AdicRootLifting.existsRootOfUnitDerivativeMod.{u}) =
+      (type_of% @ArithmeticCore.SearchHeights2.RealizationExistenceStep.exists_root_of_derivative_unit_mod.{u}) :=
   rfl
 
 open Lean in
