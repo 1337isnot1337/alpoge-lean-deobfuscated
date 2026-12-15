@@ -29,7 +29,7 @@ private theorem top_order_sum_le {σ B : Type} [Fintype σ] [Fintype B]
 section Units
 variable {A : LocalExpansionData} {n : ℕ} {L : LiftParameters A n}
 
-private theorem hundred_le_scale (hN : L.ParameterConditions) : (100 : ℝ) ≤ L.U := by exact_mod_cast hN.hundred_le_scale.1
+private theorem hundred_le_scale (hN : L.ParameterConditions) : (100 : ℝ) ≤ L.U := by exact_mod_cast hN.sizes2.1
 
 private theorem one_le_lam (hN : L.ParameterConditions) : (1 : ℝ) ≤ L.S.lam :=
   (one_le_pow₀ (by linarith [hundred_le_scale hN])).trans hN.lam.1
@@ -276,7 +276,7 @@ theorem lift_combine_step : liftCombineStep := by
   intro hBaseInput hBaseIntermediate bounded_exponent_order_properties A n L hN 𝒜 σ _ _ _ _ B _ Z w o top bot y g c m hle hsum hLabelBound hy
     hMost
   have hM := hBaseInput L.S
-  have hU₀ : 0 < L.U := by have := hN.hundred_le_scale.1; omega
+  have hU₀ : 0 < L.U := by have := hN.sizes2.1; omega
   obtain ⟨-, -, -, -, hLabelProperties⟩ := bounded_exponent_order_properties L.S o hle
   obtain ⟨hint, hLabelCondition⟩ := hLabelProperties top bot hLabelBound
   have hAbsNegSuccLe : ∀ v : Fin (L.U ^ 13), |(-(((v : ℕ) : ℤ) + 1))| ≤ ((L.U ^ 13 : ℕ) : ℤ) :=
