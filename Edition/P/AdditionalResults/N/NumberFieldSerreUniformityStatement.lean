@@ -1,0 +1,22 @@
+/- Reading edition
+Defines full Galois action on p-torsion of non-CM elliptic curves over number fields for
+primes avoiding the discriminant and exceeding an explicit degree-dependent and
+discriminant-dependent bound.
+-/
+
+import Mathlib
+
+open NumberField Module WeierstrassCurve
+open scoped Classical
+
+def numberFieldSerreUniformity : Prop :=
+  ∀ (F : Type) [Field F] [NumberField F] (W : WeierstrassCurve F) (p : ℕ), W.Δ ≠ 0 →
+    (∀ (σ : F →+* ℂ) (L : PeriodPair), L.g₂ = (W.map σ).c₄ / 12 ∧ L.g₃ = (W.map σ).c₆ / 216 →
+      ∀ α : ℂ, (∀ ω ∈ L.lattice, α * ω ∈ L.lattice) → ∃ n : ℤ, α = n) →
+    p.Prime → 2 ^ 2 ^ (252500 * 2 ^ finrank ℚ F + 8) * (2 + Nat.log 2 (discr F).natAbs) ^ 120 < p →
+    ¬ (p : ℤ) ∣ discr F →
+      ∃ e : (Fin 2 → ZMod p) →+ (W.baseChange (AlgebraicClosure F)).toAffine.Point,
+        (Function.Injective e ∧ ∀ T, p • T = 0 → T ∈ e.range) ∧
+        ∀ g : GL (Fin 2) (ZMod p), ∃ σ : AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F, ∀ v,
+          Affine.Point.map (W' := W) (σ : AlgebraicClosure F →ₐ[F] AlgebraicClosure F) (e v) =
+            e ((g : Matrix (Fin 2) (Fin 2) (ZMod p)).mulVec v)

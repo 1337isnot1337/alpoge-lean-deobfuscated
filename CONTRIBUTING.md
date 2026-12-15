@@ -27,6 +27,12 @@ Record the source above each translated block, for example `-- Project 11 · P.M
 
 Use [the equality index](data/names.tsv) for correspondences established by the source. Explain inferred names in the relevant module. Leave missing estimates as explicit hypotheses. Introduce no placeholders or new axioms. Add new standalone abc modules to the import graph rooted at [RationalAbc](RationalAbc.lean).
 
+## Improve a proof library draft
+
+Use `python3 scripts/edition.py --find project-11 P.M75145` to locate a [library draft](Edition/). When correcting the summary, keep the opening and closing comment markers. For a local rename, update its `original:reading` pair in the matching [index row](Edition/Index/) and all uses in that file. Make sure the old name has a single local meaning there. For a shared rename, update its [dictionary row](Edition/Names/) and all affected modules together.
+
+Run `python3 scripts/edition.py --verify` to check that every original file can still be recovered. A semantic rewrite belongs in a separate teaching draft with its own explanation.
+
 ## Look up a coded name
 
 Run `python3 scripts/inventory.py --name w719260`. Each [comparison](data/name-evidence.tsv) gives the original project, module, line and the location of the proposed reading. An `alias` comes from an explicit renaming. The labels `namespace`, `declaration` and `body` record comparisons with the corresponding parts of a reading draft. For a `block`, the line numbers locate the starts of matching declaration blocks in the proof library and the published definitions.

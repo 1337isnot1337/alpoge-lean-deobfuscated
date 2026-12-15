@@ -10,6 +10,12 @@ The goal is a readable counterpart for **every Lean file** in the [14 source arc
 
 There are **39,600 distinct file contents** by SHA-256. The [compressed inventory](data/source-files.tsv.gz) lists each project, module, archive, newline count and file digest. To locate a file and all its identical copies, run `python3 scripts/inventory.py --copies project-11 P.M06157` from the repository root. Use Python 3.11 or later. Recreate the index from local archives with `python3 scripts/inventory.py --rebuild ARCHIVE_DIR`. The script verifies the hashes before reading each archive.
 
+## Two ways to read a proof
+
+The [proof library](Edition/) retains the Lean proof text with reversible renamings, import edits, indentation adjustments and opening explanations. It shares a file across projects only when its imports agree all the way down. The [coverage bar](README.md) counts original paths that can be recovered from these drafts, including the unchanged statements.
+
+The separate teaching drafts below reorganize selected proofs around the mathematics. Their counts can overlap with the library. Never add the two totals.
+
 ## Drafts covering entire source passages
 
 There are **81 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **25** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
