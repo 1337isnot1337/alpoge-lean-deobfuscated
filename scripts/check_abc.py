@@ -503,16 +503,9 @@ def uniform_comparisons(directory):
         original(directory, "P.M44363", (22, 36), (38, 38)),
         original(directory, "P.M09223", (18, 19), (21, 22), (32, 32), (35, 43), (60, 60)),
         # The full extended system, lines 8–85, for the proof of the pointwise transfer,
-        # and the substitution and stage data used to descend vanishing.
+        # and the substitution data used to descend vanishing.
         original(directory, "P.M44798", (5, 5), (8, 87)),
         original(directory, "P.M69338", (6, 6), (8, 100)),
-        # The stage increment in P.M87160 lives in a sibling namespace.
-        "end w403962.w089526",
-        "namespace w403962.v823908",
-        original(directory, "P.M87160", (8, 8), (27, 28), (32, 38), (40, 40)),
-        "end w403962.v823908",
-        "namespace w403962.w089526",
-        original(directory, "P.M69338", (6, 6)),
         "open w439130 w439130.E",
         "def originalPointwiseTransfer : Prop := ∀ " + pointwise,
         "section",
@@ -533,12 +526,6 @@ def uniform_comparisons(directory):
         original(directory, "P.M21381", (178, 178), (272, 280)).replace("theorem w191178", "example", 1),
         "  exact RationalAbcReading.UniformTransfer.extended_relations_vanish hι hκ hφ hn hnk hs w513829 hQ hC hq",
         "    w768266 i",
-        "end",
-        "section",
-        original(directory, "P.M39741", (58, 59)),
-        "set_option smartUnfolding false in",
-        original(directory, "P.M39741", (60, 73)).replace("theorem w310326", "example", 1),
-        "  exact RationalAbcReading.UniformTransfer.stage_lift hn hι hκ hφ hnk hs w513829 hC p hi hP",
         "end",
         "section",
         original(directory, "P.M69435", (9, 9), (158, 168)).replace("theorem w729798", "example", 1),
@@ -579,8 +566,8 @@ example : @w629505 = @coordinateWeights ∧ @w727109 = @homogenizingCoordinate �
     @w460771 = @homogenizeToStage ∧ @w385398 = @homogenizingTail ∧ @w658790 = @truncatedInversePower ∧
     @w824519 = @extendedSubstitution ∧ @w076313 = @stageDegreeBound ∧ @w630725 = @relationFamily ∧
     @w848890 = @liftedFactorPowers ∧ @w362266 = @extendedRelationFamily ∧
-    @w305621 = @extendedFactorPowers ∧ @w403962.v823908.w658734 = @stageIncrement :=
-  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+    @w305621 = @extendedFactorPowers :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 example : @w603586 = @weightedDegreeAtMost ∧ @w128963 = @weightedDegreeExact ∧
     @w295700 = @dehomogenize ∧ @w404526 = @factorCoordinateWeight ∧ @w860427 = @homogenizingPower ∧
     @w832543 = @specializedVariables ∧ @w108639 = @extendedDegreeBound :=
@@ -588,6 +575,21 @@ example : @w603586 = @weightedDegreeAtMost ∧ @w128963 = @weightedDegreeExact �
 
 end
 """,
+    ])
+
+
+def stage_lift_comparisons(directory):
+    """After terminal_comparisons, which replays the stage increment of
+    P.M87160 lines 32–40 as Preliminary.newStage, check the statement of w310326."""
+    return "\n".join([
+        "section",
+        "namespace w403962.w089526",
+        original(directory, "P.M39741", (9, 9), (58, 59)),
+        "set_option smartUnfolding false in",
+        original(directory, "P.M39741", (60, 73)).replace("theorem w310326", "example", 1),
+        "  exact RationalAbcReading.UniformTransfer.stage_lift hn hι hκ hφ hnk hs w513829 hC p hi hP",
+        "end w403962.w089526",
+        "end",
     ])
 
 
@@ -1470,7 +1472,8 @@ def comparisons(directory):
                       terminal_comparisons(directory), product_weight_comparisons(directory),
                       product_comparisons(directory), full_transfer_comparisons(),
                       local_assembly_comparisons(directory), rule_sizes_comparisons(directory),
-                      local_estimate_comparisons(directory), local_arithmetic_comparisons(directory)])
+                      local_estimate_comparisons(directory), local_arithmetic_comparisons(directory),
+                      stage_lift_comparisons(directory)])
 
 
 # The imports and module headers are replaced by the reading edition's

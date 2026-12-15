@@ -8,7 +8,7 @@ import RationalAbc.UniformTransfer.SubmoduleBounds
 
 Assume 0 < J, the selection input at height J, the cardinalities at most
 k, 0 < n ≤ k and s ≤ k, as in `stage_lift`. Let P lie in the
-stage-(i + 1) increment (stageIncrement … i) of the original null
+stage-(i + 1) increment (Preliminary.newStage … i) of the original null
 filtration, with i < s. The substitution of P has weight at most the stage
 degree bound for the coordinate weights. Its homogenization to that bound
 lies in stage i + 1 of the extended null filtration.
@@ -84,7 +84,7 @@ theorem stage_lift (hn : 0 < n) (hι : Fintype.card ι ≤ k)
     (hC : SelectionInput s k Q₀ J z ρ u g τ γ) (p : ℕ) [Fact p.Prime] {i : ℕ} (hi : i <
         s)
     {P : WittCoordinatePolynomial (PrimeFieldClosure p) fun _ : ι => n}
-    (hP : P ∈ stageIncrement p n k (relationFamily p n ρ) τ γ (liftedFactorPowers p n u g) i) :
+    (hP : P ∈ Preliminary.newStage p n k (relationFamily p n ρ) τ γ (liftedFactorPowers p n u g) i) :
     extendedSubstitution (s := s) (φ := φ) p (PrimeFieldClosure p) n k τ P ∈
         weightAtMost p _ (PrimeFieldClosure p) (coordinateWeights (s := s) n k τ) (stageDegreeBound n k γ i) ∧
       homogenizeToStage (s := s) p (PrimeFieldClosure p) n k hn τ (stageDegreeBound n k γ i)

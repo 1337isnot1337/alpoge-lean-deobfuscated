@@ -1,4 +1,5 @@
 import RationalAbc.UniformTransfer.Pointwise
+import RationalAbc.TerminalReduction
 
 /-!
 # Descending vanishing from the extended system
@@ -6,9 +7,9 @@ import RationalAbc.UniformTransfer.Pointwise
 `vanishing_transfer` proves `VanishingTransfer` from the two hypotheses
 `StageLift` and `SubstitutionDescent`. The original test asks that every
 polynomial in the last space of the null filtration vanish at the Witt
-point of z. Stage j + 1 is stage j plus stageIncrement … j, so by
+point of z. Stage j + 1 is stage j plus Preliminary.newStage … j, so by
 induction it suffices to treat an element P of the stage-(j + 1)
-increment, stageIncrement … j, for j < s.
+increment, Preliminary.newStage … j, for j < s.
 
 Substitute each old variable by itself times a truncated inverse power
 series in the homogenizing coordinates, and homogenize to the degree
@@ -154,21 +155,10 @@ end
 -- Project 11 · P.M69338 · line 100
 def extendedDegreeBound (n k : ℕ) : ℕ := 3 * weightDenominator n k * k ^ 3
 
--- Project 11 · P.M87160 · lines 32–38
--- The space added at stage j + 1 of the null filtration.
-def stageIncrement {ι κ φ : Type} (p : ℕ) [Fact p.Prime] (n k : ℕ)
-    (r : WittFamily p κ (WittCoordinatePolynomial (PrimeFieldClosure p) fun _ : ι => n))
-    (τ : ι → ℝ) (γ : ℕ → ℝ)
-    (U : ℕ → φ → WittCoordinatePolynomial (PrimeFieldClosure p) fun _ : ι => n) (j : ℕ) :
-    Submodule (PrimeFieldClosure p) (WittCoordinatePolynomial (PrimeFieldClosure p) fun _ : ι => n) :=
-  weightAtMost p _ _ 1 k ⊓ weightAtMost p _ _ τ (γ j) ⊓
-    ⨅ f, (Submodule.span _ {U j f} ⊔ relationSpace p _ n k r ⊔ nullFiltration p _ n k r τ γ U j) *
-      weightAtMost p _ _ 1 k
-
 -- Project 11 · P.M39741 · lines 60–73
 -- Assume 0 < J, the selection input at height J, the cardinalities at most
 -- k, 0 < n ≤ k and s ≤ k.
--- For P in the stage-(i + 1) increment (stageIncrement … i) with i < s, its
+-- For P in the stage-(i + 1) increment (Preliminary.newStage … i) with i < s, its
 -- substitution has weight at most E_i for the coordinate weights, and its
 -- homogenization at E_i lies in stage i + 1 of the extended filtration.
 def StageLift : Prop :=
@@ -178,7 +168,7 @@ def StageLift : Prop :=
       {g : ℕ → φ → ℕ} {τ : ι → ℝ} {γ : ℕ → ℝ}, 0 < J →
     SelectionInput s k Q₀ J z ρ u g τ γ → ∀ (p : ℕ) [Fact p.Prime] {i : ℕ}, i < s →
     ∀ {P : WittCoordinatePolynomial (PrimeFieldClosure p) fun _ : ι => n},
-    P ∈ stageIncrement p n k (relationFamily p n ρ) τ γ (liftedFactorPowers p n u g) i →
+    P ∈ Preliminary.newStage p n k (relationFamily p n ρ) τ γ (liftedFactorPowers p n u g) i →
     extendedSubstitution (s := s) (φ := φ) p (PrimeFieldClosure p) n k τ P ∈
         weightAtMost p _ (PrimeFieldClosure p) (coordinateWeights (s := s) n k τ) (stageDegreeBound n k γ i) ∧
       homogenizeToStage (s := s) p (PrimeFieldClosure p) n k hn τ (stageDegreeBound n k γ i)

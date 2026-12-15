@@ -38,7 +38,7 @@ variable {ι κ φ : Type} {p : ℕ} [Fact p.Prime] {n k : ℕ}
 -- Project 11 · P.M42359 · lines 67–70
 theorem null_succ_eq_sup_stage (j : ℕ) :
     nullFiltration p _ n k r τ γ U (j + 1) = nullFiltration p _ n k r τ γ U j ⊔
-    stageIncrement p n k r τ γ U j :=
+    Preliminary.newStage p n k r τ γ U j :=
   rfl
 
 end Unfolding
