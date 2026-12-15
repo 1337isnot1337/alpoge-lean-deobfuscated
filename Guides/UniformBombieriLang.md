@@ -29,6 +29,42 @@ The definitions in `Statements.UniformBombieriLang 19–23, 42–48` explain the
 3. **Cut repeatedly.** In `P.M24442 43–101, 120–131` the induction requires $N<\operatorname{ht}(I_Z)+n$ on each irreducible piece. Split into components. Keep a component with no dominance witness. Otherwise intersect it with the new equation, preserving all relevant points. This is a proper cut because the equation is nonzero somewhere on the component. Every resulting irreducible piece has a strictly larger prime vanishing ideal, so the height increases by at least one and the recursion can use $n-1$. The call starts at $s+1$ for ambient dimension at most $s$.
 4. **Recover the finite extension.** In `P.M93769 111–120` a linear map from $k^{N\sigma}$ to $k^N$ lets each $K$-coordinate tuple lift to an $\Omega$-coordinate tuple. Cover the inverse image and take the Zariski closures of the linear images. The proof transports any hypothetical dominance witness on such a closure back to the corresponding piece. The separate bound on the equations of these closures appears in `P.M16746 64–66`. Finally `P.M87477 7–20` obtains a cover with at most $a$ pieces of degree bound $b$ and $ab+a+b\le B$.
 
+### How the recursive cut controls both the number and the degree
+
+The recurrence in project 04, [P.M24442 lines 35–38](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M24442.lean#L35-L38) (`w732326`, reading name `DegreeBound2`) uses two functions \(c_1,c_2\). The first bounds the number and defining degrees of irreducible components, the second bounds the degree of a separating polynomial. Write \(D(n,\delta)=\mathrm{DegreeBound2}(c_1,c_2,n,\delta)\). Then
+
+\[
+D(0,\delta)=c_1(\delta),\qquad
+B_1=\max(\delta,c_1(\delta)),\quad
+B_2=\max(B_1,c_2(B_1)),\quad
+B_3=D(n,B_2),
+\]
+\[
+D(n+1,\delta)=B_1(B_3+1)+B_1+B_3.
+\]
+
+In the [induction](../Edition/P/UniformPoints/R/RecursiveNondominatingPointCovers.lean)
+(original `w545244`, P.M24442 43–101), the invariant is
+\(N<\operatorname{ht}(I_Z)+n\) for every irreducible piece \(Z\) of the current set.
+At \(n=0\), the component decomposition and the bound \(\operatorname{ht}(I_Z)\le N\) contradict this invariant for any component, so the base case is vacuous on each member of the cover.
+
+For the successor case, first decompose \(X\) into at most \(c_1(\delta)\le B_1\) components, with defining degrees at most \(B_1\). For a component \(Z\) admitting a dominance witness, choose the separator \(P\) of degree at most \(B_2\). Its zero set inside \(Z\) contains all the relevant \(\Omega\)-points of \(Z\), but not a point at which \(P\ne 0\). In particular, for each irreducible component \(Y\) of this cut,
+
+\[
+I_Z\subsetneq I_Y.
+\]
+
+Indeed, inclusion follows from \(Y\subseteq Z\); strictness is witnessed by \(P\in I_Y\setminus I_Z\). The height inequality for comparable prime ideals gives \(\operatorname{ht}(I_Z)+1\le\operatorname{ht}(I_Y)\), so the successor invariant implies \(N<\operatorname{ht}(I_Y)+n\). The original proof therefore invokes the induction hypothesis with input degree \(B_2\), and it obtains at most \(B_3\) pieces of degree at most \(B_3\). Each resulting piece is irreducible relative to \(X\): the proof combines its equations with containment in the original component, retaining its nonemptiness and product criterion.
+
+If the component has no dominance witness, retain it unchanged as a singleton family. Thus either branch gives at most \(B_3+1\) pieces, all with defining degrees at most \(B_1+B_3\). The union has at most \(B_1(B_3+1)\) pieces. Adding the two bounds yields exactly the successor recurrence above; the argument does not require the pieces to be disjoint.
+
+The next theorem (original `w841360`, reading name `recursive_cover_bound_le`) assumes
+\(c_1(s)\le \operatorname{ackIterate}(7,100^3,s)\) and
+\(c_2(s)\le \operatorname{ackIterate}(20,100,s)\).
+It bounds \(D(n,\delta)\) by
+\(\operatorname{ackIterate}(20,1000200(n+1),\delta)\).
+The final theorem in the module uses \(n=s+1\) and \(\delta=s\): the initial invariant follows from \(N\le s\) and nonnegativity of ideal height. This is why the iteration starts at \(s+1\), rather than at a fixed number of cuts.
+
 ### How the lift and the closure work
 
 Choose an $\Omega$-basis $b_1,\ldots,b_d$ of $K$. The rank hypothesis
