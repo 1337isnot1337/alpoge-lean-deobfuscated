@@ -1,6 +1,22 @@
 /- Reading edition
-Defines a clamped predecessor sequence, two averaged half-step thresholds reduced by an
-error, their mean as one iteration step, and the N-fold iterate started at zero.
+P.M56185 · Which averaging step does the threshold iteration repeat?
+
+A profile is a function f : ℕ → ℝ. One step averages neighbouring values and subtracts a loss e,
+but never goes below 0. A gain γ enters at the left end. The definitions allow any real γ and e.
+
+· `shiftedProfile2 γ f` (source line 10) is the left neighbour: f(i − 1) for i ≥ 1, and
+  f(0) + max(γ, 0) at i = 0.
+· `upperThreshold2 γ e f` (12) averages f(i) with its left neighbour, subtracts e and takes the
+  positive part. `lowerThreshold2 e f` (14) does the same with the right neighbour f(i + 1).
+· `doubleLowerThreshold γ e f` (16) is the mean of these two. This is the step, called T below.
+  Where neither positive part cuts anything off and i ≥ 1,
+  T f(i) = (f(i − 1) + 2 f(i) + f(i + 1))/4 − e.
+· `iterate_bound_of_nonneg_gain γ e N` (18) is the profile reached from 0 after N steps. Despite
+  the reading name it is the iterate itself, not a bound for it.
+
+With γ = 2 and e = 1/4 the first two iterates are (3/8, 0, 0, …) and (9/16, 0, 0, …). P.M92761 and
+P.M39936 prove the order and scaling rules of T and of its iterates. P.M08064 finds a fixed point,
+which for these numbers is (5/4, 1/4, 0, 0, …).
 -/
 
 module

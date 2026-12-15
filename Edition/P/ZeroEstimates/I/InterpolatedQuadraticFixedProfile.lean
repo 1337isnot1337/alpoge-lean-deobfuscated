@@ -1,6 +1,35 @@
 /- Reading edition
-Interpolates adjacent truncated quadratics to construct a fixed point of the threshold
-operator, bounds it between squared positive parts, and proves a cutoff for all iterates.
+P.M08064 · What is the fixed profile of the threshold step, and where does it end?
+
+Let γ ≥ 0 and e > 0, and let T be the step of P.M56185. At i ≥ 1, where no positive part cuts,
+T f = f says (f(i − 1) − 2 f(i) + f(i + 1))/4 = e. A quadratic with leading coefficient 2e
+has second difference 4e, so it solves this equation. It remains to fit the gain at the left end and
+the zeros at the right end.
+
+Definitions (source lines 11–18). Write γ/(4e) + 1/2 = b + θ with b the integer part
+(`profileCutoff`) and 0 ≤ θ < 1 (`cutoffFraction`). Let q_b(i) = 2e max(b − i − 1, 0)² and
+F = (1 − θ) q_b + θ q_(b+1). This F is `fixedProfile γ e`.
+
+T F = F (122–136):
+· Let i < b and s = b − i − 1. Then F(i) = 2e((1 − θ)s² + θ(s + 1)²) (45–53), and the left neighbour
+  has the same form with s + 1 in place of s (55–69). At i = 0 that neighbour is F(0) + γ. The
+  formula still holds there, since γ = 4e(b + θ) − 2e (29–34). This is why the integer and the
+  fractional part of γ/(4e) + 1/2 are used.
+· The two positive parts are then 2e((1 − θ)s(s + 1) + θ(s + 1)(s + 2)) (91–100) and
+  2e((1 − θ)(s − 1)s + θ s(s + 1)) (102–120). Their mean is F(i).
+· Let i ≥ b. Then F(i) = 0 and the left neighbour is at most 2eθ (71–89). The averages are at most
+  eθ < e, so both positive parts are 0.
+
+Comparison with a parabola, for every i (144–180):
+  max(γ − 4e(i + 1/2), 0)² ≤ 8e F(i) ≤ max(γ − 4ei, 0)².
+For i < b the left side is 16e²(s + θ)² and the middle is 16e²((s + θ)² + θ(1 − θ)).
+
+Iterates. The start 0 is at most F (138–142), T is monotone and F is fixed, so every iterate is at
+most F (182–189). Hence every iterate vanishes at each i ≥ b (191–193). For e > 0 and any real γ, it
+vanishes at each i ≥ γ/(4e) + 1/2 (195–199). P.M34558 proves a rate of convergence to F.
+
+Example: γ = 2 and e = 1/4 give b = 2, θ = 1/2 and F = (5/4, 1/4, 0, …). At i = 0 the left neighbour
+is 13/4, the two positive parts are 2 and 1/2, and their mean is 5/4.
 -/
 
 module
