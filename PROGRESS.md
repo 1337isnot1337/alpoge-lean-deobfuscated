@@ -71,7 +71,7 @@ A statement can have multiple [proof entry points](data/targets.tsv). The table 
 | Public statement | Entry drafts by project and part | Standalone proof |
 | --- | --- | --- |
 | AbcInequalityFields | [13](EntryPoints/project-13/AbcInequalityFields.lean) | Open |
-| AbcInequalityRationals | [11](EntryPoints/project-11/AbcInequalityRationals.lean) | [Conditional draft](RationalAbc.lean) |
+| [AbcInequalityRationals](RATIONAL_ABC.md) | [11](EntryPoints/project-11/AbcInequalityRationals.lean) | [Conditional draft](RationalAbc.lean) |
 | AbcInequalityRelative | [02 · B](EntryPoints/project-02/AbcInequalityRelativeB.lean), [13 · A](EntryPoints/project-13/AbcInequalityRelativeA.lean) | Open |
 | ArtinHolomorphy | [zeros](EntryPoints/project-zeros/ArtinHolomorphy.lean) | Open |
 | BogomolovMiyaokaYau | [02](EntryPoints/project-02/BogomolovMiyaokaYau.lean) | Open |
@@ -89,7 +89,7 @@ A statement can have multiple [proof entry points](data/targets.tsv). The table 
 | EffectiveShafarevich | [02](EntryPoints/project-02/EffectiveShafarevich.lean) | Open |
 | EffectiveSubspace | [11](EntryPoints/project-11/EffectiveSubspace.lean) | Open |
 | ErdosSzemeredi | [03](EntryPoints/project-03/ErdosSzemeredi.lean) | Open |
-| ExtendedRiemannHypothesis | [zeros · B](EntryPoints/project-zeros/ExtendedRiemannHypothesisB.lean) | Open |
+| [ExtendedRiemannHypothesis](Guides/ERH.md) | [zeros · B](EntryPoints/project-zeros/ExtendedRiemannHypothesisB.lean) | Open |
 | FourTermEquation | [12 · A](EntryPoints/project-12/FourTermEquationA.lean) | Open |
 | FueterPolyaConjecture | [05 · B](EntryPoints/project-05/FueterPolyaConjectureB.lean), [07 · A](EntryPoints/project-07/FueterPolyaConjectureA.lean) | Open |
 | FueterPolyaExplicit | [03](EntryPoints/project-03/FueterPolyaExplicit.lean) | Open |
