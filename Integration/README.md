@@ -15,7 +15,7 @@ The [scale estimates](../RationalAbc/Lifts/ScaleParameters.md) explain the three
 
 The [half-scale distance bound](../RationalAbc/Lifts/HalfScaleDistance.md) is proved for any Hadamard metric cone. [Its application to filtrations](Lifts.lean#L157-L162) uses the original metric instances. The standalone checker compares the two metric structures and replays the general inequality. The specialization still needs an integration build.
 
-The integration still imports 2,427 project 11 modules transitively. The original final proof P.M51623 and its proof wrapper are absent from this dependency graph. Importing the untranslated lemmas lets us test the surrounding argument while we continue to explain them.
+The integration still imports 2,426 project 11 modules transitively. The original final proof P.M51623 and its proof wrapper are absent from this dependency graph. Importing the untranslated lemmas lets us test the surrounding argument while we continue to explain them.
 
 ## Checking the integration
 
@@ -41,6 +41,8 @@ A second Lean process checks [22 declarations](../data/grid-lifts.tsv), includin
 
 The third replay checks the [cell representation](CellRepresentation.lean), P.M72799. It includes the Witt lifting theorem from P.M91836 and the required polynomial and p-adic inputs. Lean compares [28 declaration types](../data/cell-representation.tsv) and three definition bodies, then audits the public theorem. Use `--part cells` to run this comparison separately. The [guide](LocalBounds.md#coarsening-the-grid) traces the support restrictions on the action.
 
+[ThresholdExtension](ThresholdExtension.lean), P.M86419, adds an extra threshold to each pair. Its [probability calculation](../RationalAbc/LocalEstimate/ThresholdRegression.lean) builds independently. Run `python3 scripts/check_local_assembly.py ARCHIVE_DIR` to compare the two definitions and two arithmetic lemmas in Lean. The [source map](../data/local-assembly.tsv) covers all 23 declarations. The proof that realizes the joint law on the lattice still needs the original imports. See the [threshold guide](LocalBounds.md#thresholds-on-a-pair).
+
 Build the original project 11 with the pinned dependencies in a separate environment. Keep its source unchanged. Set `PROJECT11_LEAN_PATH` to the absolute search path from that build, including the original project libraries. From the root of this repository, run
 
 ```sh
@@ -55,7 +57,7 @@ for unit in AuxiliaryPolynomial Elimination WittCoordinates Vanishing Predicates
             GridBlocks ProjectionFactors CoefficientProjections LiftWeightBounds LiftThresholdBounds \
             LiftWordBounds CoordinateKernel BoxKernel \
             RelativeUpperBound RelativeLowerBound CellTrace UniformLiftScale ApproximateLifts \
-            CellRepresentation \
+            CellRepresentation ThresholdExtension \
             LocalEstimate Lifts UniformSelection WeightTransfer SubstitutionWeights RationalAbc; do
   lean -o "$out/Integration/$unit.olean" "Integration/$unit.lean"
 done

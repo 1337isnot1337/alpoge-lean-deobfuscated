@@ -368,3 +368,50 @@ coordinate. Together with one unit of rounding and the previous margin
 of three this gives the six in the new threshold. For a singleton the
 same comparison applies to the polynomial with constant coefficient one
 provided by the lift.
+
+## Thresholds on a pair
+
+[ThresholdExtension](ThresholdExtension.lean), P.M86419, leaves the
+geometric point unchanged and supplies a threshold filtration for each
+pair. Tag the first coordinate by false and the second by true. In the
+flattened space write x and y for the selected pair at level j.
+
+A selector picks one coordinate at a single level, with level zero
+giving the zero vector. For i, k ≤ n, selectors of the same tagged coordinate
+(β, tag) have covariance min(i, k) · κ. Selectors for distinct tagged
+coordinates have zero covariance. The additional threshold uses the
+sum of the first selector at j, the second at 1 and the first at j + 1.
+Its variance is (4j + 2) · κ. The covariances with x and y are
+(2j + 1) · κ and κ, respectively.
+
+Both coordinates have variance (j + 1) · κ. The
+[linear predictor](../RationalAbc/LocalEstimate/ThresholdRegression.lean)
+and the residual variance are therefore
+
+```text
+m(x, y) = x + (j x + y) / (j + 1),
+Var(residual) = 2κ · j / (j + 1) ≤ 2κ.
+```
+
+For κ > 0, if m(x, y) + s ≤ c throughout a measurable cell A and s ≥ 0, the
+[Gaussian product law](../RationalAbc/LocalEstimate/GaussianRegression.lean)
+bounds the probability of A together with the threshold event by
+
+```text
+exp(−s² / (4κ)) · Prob(A).
+```
+
+At j = 0 the residual vanishes. For s > 0 the event then has probability zero.
+Pulling the event
+back across the flattening map turns its probability into the length of
+the intersection of A's cell subspace with the filtration at c. The
+other two fields of the extension express splitting over measurable
+cells and an inclusion at the sum of two cutoffs.
+
+The [assembly checker](../scripts/check_local_assembly.py) matches
+the declaration text after reversing the names and ignoring whitespace.
+It compares only the statement for the adapted threshold tail proof.
+Lean separately compares the threshold weights, the predictor and the
+two predictor lemmas. The tail bound assumes the stated joint Gaussian
+law and the covariance identities.
+The construction of the joint law in the lattice still uses project 11.
