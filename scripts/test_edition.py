@@ -116,6 +116,32 @@ class RecoveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Coded name"):
             self.lib.recover(self.module)
 
+    def test_other_archive_initials_can_have_distinct_local_readings(self):
+        raw = b"example := (o097893, o097893, f670928)\n"
+        self.module.path.write_bytes(b"example := (slotCount, pointCount, budget)\n")
+        row = dict(projects="a", original="P.M00012", reading="P.Step", layout="-",
+                   locals="o097893:slotCount o097893:pointCount f670928:budget")
+        hashes = {("a", row["original"]): sha256(raw).hexdigest()}
+        with patch.object(edition, "tables", return_value=[row]), \
+                patch.object(edition, "inventory", return_value=hashes), \
+                patch.object(edition, "dictionary", return_value={}):
+            lib = edition.Library()
+            self.assertEqual(lib.recover(lib.lookup("a", "P.M00012")), raw)
+            row["locals"] = "o097893:f670928"
+            with self.assertRaisesRegex(ValueError, "Invalid local name"):
+                edition.Library()
+
+    def test_numeric_names_scan_dependencies_once_and_skip_header_and_substrings(self):
+        root, dep = ("a", self.module.original), ("a", "P.M00011")
+        self.lib.by_source[root] = self.module
+        self.module.path.write_bytes(self.draft.replace(b"A local step.", b"Compare o097893.")
+                                     .replace(b"hLocal", b"m768693"))
+        path = self.lib.by_source[dep].path
+        path.write_bytes(b"def f670928 := 1\n#check Foo.o097893\n#check fn123456\n")
+        self.lib.hashes[dep] = sha256(path.read_bytes()).hexdigest()
+        self.assertEqual(list(routes.numeric_names(self.lib, {root: [dep, dep], dep: []}, root)),
+                         [(self.module.path, 7, "m768693"), (path, 1, "f670928"), (path, 2, "o097893")])
+
     def test_only_registered_qualification_is_undone(self):
         body = b"F.translate_zero translate_zero G.F.translate_zero F.translate_zero_extra"
         self.assertEqual(

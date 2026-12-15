@@ -4,7 +4,7 @@ from collections import Counter, deque
 import csv
 import gzip
 
-from edition import Library, ROOT, require
+from edition import END, HEADER, Library, NUMERIC_NAME, ROOT, require
 
 STATUS = ROOT / "Edition" / "STATUS.md"
 
@@ -32,6 +32,21 @@ def walk(graph, start):
                 parents[child] = key
                 queue.append(child)
     return parents
+
+
+def numeric_names(library, graph, start):
+    """Yield literal candidate names in the reading, with current file line numbers."""
+    for key in walk(graph, start):
+        module = library.lookup(*key)
+        data = module.path.read_bytes()
+        first = 1
+        if data.startswith(HEADER):
+            header, sep, data = data.partition(END)
+            require(sep, f"Bad header {module.reading}")
+            first += (header + sep).count(b"\n")
+        for match in NUMERIC_NAME.finditer(data):
+            line = first + data.count(b"\n", 0, match.start())
+            yield module.path, line, match.group().decode()
 
 
 def route(graph, project, source, destination):
@@ -120,6 +135,8 @@ def main():
     flags = parser.add_mutually_exclusive_group(required=True)
     flags.add_argument("--path", nargs=3, metavar=("PROJECT", "FROM", "TO"),
                        help="find a shortest import path between original modules")
+    flags.add_argument("--numeric-names", nargs=2, metavar=("PROJECT", "MODULE"),
+                       help="locate remaining letter-and-six-digit names in an import tree")
     flags.add_argument("--update", action="store_true", help="update the proof coverage table")
     args = parser.parse_args()
     library = Library()
@@ -129,6 +146,10 @@ def main():
             for key in route(graph, *args.path):
                 module = library.by_source.get(key)
                 print(key[1], module.path.relative_to(ROOT) if module else "(pending)", sep="\t")
+        elif args.numeric_names:
+            hits = Counter(numeric_names(library, graph, tuple(args.numeric_names)))
+            for (path, line, name), count in sorted(hits.items()):
+                print(f"{path.relative_to(ROOT)}:{line}", name, count, sep="\t")
         else:
             import edition_builds
             STATUS.write_text(status(library, graph, sizes, edition_builds.read()))

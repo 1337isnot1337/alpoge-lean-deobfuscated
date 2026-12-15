@@ -39,6 +39,16 @@ After adding a guide or a new library module, refresh the [per-proof table](Edit
 
 ## Look up a coded name
 
+To find remaining numeric identifiers in the rational abc proof and its imports, run
+
+```sh
+python3 scripts/routes.py --numeric-names project-11 Statements.AbcInequalityRationalsProved
+```
+
+Each row gives the reading file and line, the spelling, and its count on that line. The scan looks for one letter followed by six digits. It skips the opening explanation. A result is a lead for a reader, and an empty report says nothing about the quality of names already assigned.
+
+For example, `o097893` in project 11’s `P.M38138` counts coordinate indices whose slot lies in a given finite set. Other uses have different meanings. Record such replacements in the module’s `locals` column in the [index](Edition/Index/) and check each caller. The source digest still has to match after undoing the renames.
+
 Run `python3 scripts/inventory.py --name w719260`. Each [comparison](data/name-evidence.tsv) gives the original project, module, line and the location of the proposed reading. An `alias` comes from an explicit renaming. The labels `namespace`, `declaration` and `body` record comparisons with the corresponding parts of a reading draft. For a `block`, the line numbers locate the starts of matching declaration blocks in the proof library and the published definitions.
 
 For example, project 11 uses `w351061.w719260` for the tower function. P.M12451 line 31 also uses `w719260` as a local hypothesis about a bound. Check the full name and local context before reusing a reading.

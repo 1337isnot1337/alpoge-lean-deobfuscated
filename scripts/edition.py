@@ -13,6 +13,9 @@ from inventory import IMPORT
 ROOT = Path(__file__).resolve().parents[1]
 EDITION = ROOT / "Edition"
 CODE = re.compile(rb"[vw][0-9]{6}")
+# Some archive identifiers such as o097893 use a different initial. Their
+# meanings vary by scope, so only the per-module index may assign them names.
+NUMERIC_NAME = re.compile(rb"(?<![\w'])[A-Za-z][0-9]{6}(?![\w'])")
 WORD = re.compile(rb"[A-Za-z_][A-Za-z_0-9]*")
 # "open private ... from" can span lines and list several modules.
 MODULE = re.compile(rb"[PQR]\.[a-zA-Z0-9_.]+")
@@ -159,7 +162,8 @@ class Library:
                 if pair == "-":
                     continue
                 code, _, name = pair.encode().partition(b":")
-                require(CODE.fullmatch(code) and not CODE.search(name)
+                require(NUMERIC_NAME.fullmatch(code) and not CODE.search(name)
+                        and not NUMERIC_NAME.search(name)
                         and all(WORD.fullmatch(part) for part in name.split(b".")),
                         f"Invalid local name {pair} in {new}")
                 aliases.append((name, code))
