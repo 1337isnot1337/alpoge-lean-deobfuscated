@@ -3,7 +3,7 @@ import RationalAbc.UniformTransfer.WeightSpaces
 /-!
 # A Bézout identity for the lifted factors
 
-Let H be homogenizingPower, V the lift of the value coordinate of a
+Let p be prime, H be homogenizingPower, V the lift of the value coordinate of a
 factor, and R the p^(n-1)-th power of coefficient 0 of the lifted
 division relation. For 0 < n, every factor index and all a and G,
 `exists_auxiliary_bezout_identity` gives

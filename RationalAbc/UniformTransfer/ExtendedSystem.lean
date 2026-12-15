@@ -4,10 +4,14 @@ import RationalAbc.UniformTransfer
 # The extended system behind the pointwise transfer
 
 `PreliminarySelection` states the preliminary problem. It takes factor
-values, not factor polynomials. It first gives an auxiliary prime q
-avoiding M. Then take an integer point y and exponents e. The point must
-satisfy the height bounds and carry the factor values, and the relations
-must vanish at y / q^e. For these it gives a prime p > k avoiding q M.
+values w, not factor polynomials. For J ≥ J₀, weights τ_l in [0, 1/4],
+values meeting the stage conditions for j < s (g ≤ k, w > 0, w ∣ M,
+h(w) ≤ J/4, pairwise coprime, 0 ≤ γ_j, γ_j + 1/k ≤ Σ g h(w)/J), M ≠ 0 and
+h(M) ≤ kJ, it first gives an auxiliary prime q ≤ 2J^10 not dividing M.
+Then take an integer point y, exponents e and relations ρ. The point must
+satisfy e_l log q ≤ τ_l J and Q (h(y_l) − e_l log q) ≤ J and carry the
+factor values; the relations must satisfy PolynomialBound k Q J and
+vanish at y / q^e. For these it gives a prime p > k not dividing q M.
 The vanishing test then holds at every z with q^(e_l) z_l ≡ y_l modulo
 p^n.
 
@@ -15,7 +19,9 @@ To reach the original problem, each factor polynomial u j f gets four new
 coordinates and two new relations. The first coordinate stores its value
 v at z. For prime q and positive v, the second stores q^d with
 d = ⌊log_q v⌋, the largest power of q at most v. The remaining two store
-the remainder r and quotient t of q^(E + d + 1) divided by v. The
+the remainder r and quotient t of q^(E + d + 1) divided by v, where
+E = exponentScale n k q J = ⌈J / (4 (n + 1) k² log q)⌉₊ is the common
+exponent. The
 homogenizing coordinate is 1. The exponents are d for v, E·W for q^d, with
 W = maxWeight (roundedWeight …) (u j f) the largest weighted degree of a
 monomial of the factor under the rounded weights, d + 1 for r, E + 1 for
@@ -41,8 +47,9 @@ noncomputable section
 namespace RationalAbcReading.UniformTransfer
 
 -- Project 11 · P.M35199 · lines 18–24
--- The hypotheses of prime selection at height J, degree bound k and
--- coefficient bound Q.
+-- The hypotheses of prime selection on the point z, the relations ρ and the
+-- factors u, at height J, degree bound k and coefficient bound Q. The
+-- conditions J₀ ≤ J, M ≠ 0 and h(M) ≤ kJ are separate.
 def SelectionInput {ι κ φ : Type} [Fintype φ] (s k Q : ℕ) (J : ℝ)
     (z : ι → ℤ) (ρ : κ → MvPolynomial ι ℤ) (u : ℕ → φ → MvPolynomial ι ℤ)
     (g : ℕ → φ → ℕ) (τ : ι → ℝ) (γ : ℕ → ℝ) : Prop :=

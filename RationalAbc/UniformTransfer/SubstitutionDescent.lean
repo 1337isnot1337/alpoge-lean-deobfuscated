@@ -8,8 +8,9 @@ import RationalAbc.UniformTransfer.Descent
 the coordinate weights, and a compatible representative z' of the
 extended point at which the homogenization to E vanishes.
 
-The homogenizing coordinate c of z' satisfies q^E c ≡ 1 modulo p^n with
-n ≥ 1, so c is nonzero modulo p. Multiply coordinate v of the Witt point
+The homogenizing coordinate c of z' satisfies q^I c ≡ 1 modulo p^n with
+n ≥ 1, where I = exponentScale n k q J is the exponent of the homogenizing
+coordinate, so c is nonzero modulo p. Multiply coordinate v of the Witt point
 of z' by the Teichmüller representative of c^(-d_v), where d_v is its
 coordinate degree. The homogenizing coordinate then has head one. For a
 polynomial of weighted degree at most N, the value of its homogenization
@@ -21,9 +22,11 @@ vanishes at z'. So the homogenization also vanishes at the rescaled
 point. Since the head is one, the homogenization can be dropped there
 (`evalWitt_homogenized`).
 
-At the rescaled point, the truncations to length n of the substituted
-variables equal those of the Witt vectors of z
-(`substituted_variable_truncate`). The truncated series inverts
+At the rescaled point x', the truncation to length n of each substituted
+variable is that of x'_l times an inverse of the truncation of
+(x'_h)^(w_l), with w_l the rounded weight (`substituted_variable_truncate`).
+Since z'_l ≡ z_l (z'_h)^(w_l) modulo p^n, it equals the truncation of the
+Witt vector of z_l (`substitution_descent`). The truncated series inverts
 (1 + tail)^m after truncation, because the tail is a Verschiebung and its
 n-th power truncates to zero (`homogenizingTail_truncate`,
 `one_add_pow_mul_inverse_sum`). Hence P vanishes at z.

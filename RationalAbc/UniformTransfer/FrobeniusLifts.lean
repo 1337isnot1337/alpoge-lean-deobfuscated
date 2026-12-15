@@ -135,7 +135,7 @@ private theorem homogenizeWitt_pow {B : WittCoordinatePolynomial K (fun _ : Exte
 
 variable (p)
 
--- Project 11 · P.M67371 · lines 113–125
+-- Project 11 · P.M67371 · lines 113–123
 private theorem homogenizeWitt_lift_rename (U : MvPolynomial ι ℤ) :
     homogenizeToDegree p (PrimeFieldClosure p) n k hn τ (p ^ (n - 1) * maxWeight (roundedWeight n k τ) U)
         (liftForm p _ (PrimeFieldClosure p)
@@ -149,7 +149,7 @@ private theorem homogenizeWitt_lift_rename (U : MvPolynomial ι ℤ) :
   rfl
 
 include hn in
--- Project 11 · P.M67371 · lines 126–135
+-- Project 11 · P.M67371 · lines 125–133
 private theorem lift_rename_mem_weighted (U : MvPolynomial ι ℤ) :
     liftForm p _ (PrimeFieldClosure p) (map (Int.castRingHom _) (rename (Sum.inl : ι → ExtendedVariables ι φ s) U)) ∈
       weightedDegreeAtMost p (PrimeFieldClosure p) n k τ (p ^ (n - 1) * maxWeight (roundedWeight n k τ) U) := by
@@ -160,7 +160,7 @@ private theorem lift_rename_mem_weighted (U : MvPolynomial ι ℤ) :
   exact Nat.mul_le_mul_left _ (Finset.le_sup (f := fun a => Finsupp.weight _ a) ha)
 
 include hn in
--- Project 11 · P.M67371 · lines 136–149
+-- Project 11 · P.M67371 · lines 135–149
 private theorem lift_mem_weightAtMost {d : ℕ} (V : MvPolynomial (ExtendedVariables ι φ s) ℤ)
     (hV : V.totalDegree ≤ d) :
     liftForm p _ (PrimeFieldClosure p) (map (Int.castRingHom _) V) ∈
