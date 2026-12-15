@@ -170,6 +170,22 @@ def check_reading_bindings(library):
                   f"{project} {caller}:{row['call_line']}: {code!r} label {labels} "
                   f"does not match {provider}:{row['binder_line']} {binders}")
 
+    # The extremal point's private witness uses a different theorem on an
+    # opposite family. Both source declarations have the same final component.
+    for project, provider, call, private, uses in [
+        ("project-11", 97, 185, 183, (192, 244, 245)),
+        ("project-zeros", 117, 254, 251, (270, 352, 353)),
+    ]:
+        def witness(module, line):
+            return argument_names(project, module, line, b"w686374")
+
+        imported = witness("P.M79506", provider)
+        local = witness("P.M99512", private)
+        check(imported and imported == witness("P.M99512", call),
+              f"{project} P.M99512:{call} must call the opposite family witness in P.M79506:{provider}")
+        check(local and all(witness("P.M99512", line) == local for line in uses),
+              f"{project} P.M99512 must use its own extremal point witness")
+
     # Line 163 defines the public lemma and uses the private lemma in its proof.
     def limit(line, index=0):
         return name("65106", line, b"v840176", index)
