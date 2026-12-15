@@ -1,6 +1,29 @@
 /- Reading edition
-Counts levels exceeding a threshold, proves the resulting positive level bound decreases
-weakly with μ, and compares its product with μ to depth within 6μ.
+P.M37907 · How does a count of indices recover the depth up to 6μ?
+
+Let m = 4(B₁ + 1), let W(i) be the weighted sum of iterates at position i (P.M38359) and E(v, μ) the
+support envelope (P.M39226). For a level c, K = `aboveThresholdCount B₁ c μ` (source line 13) is the
+number of i with 0 ≤ i < m and c < W(i). The level bound L = max(1, K) is
+`importedProjectiveLevelBound B₁ c μ` (15).
+
+Since W is nonincreasing in i, the counted indices are exactly 0, …, K − 1 (17–45). If c ≥ 0 and
+μ > 0, then W(j) ≤ c for every j ≥ K (47–60). For j ≥ m this holds because W(j) = 0.
+
+Main comparison, for B₁ ≥ 2, c ≥ 0 and μ > 0:
+  `depth m c μ` ≤ μL ≤ `depth m c μ` + 6μ.
+· Left side (88–100). If μL were smaller than the depth, then c < E(Lμ, μ) by P.M14348. But
+  E(Lμ, μ) ≤ W(L) by P.M41275, and W(L) ≤ c.
+· Right side (66–86, 102–114). If K ≥ 7, then i = K − 1 is at least 6 and
+  c < W(K − 1) ≤ E((K − 6)μ, μ) by P.M41275. By P.M14348, (K − 6)μ is at most the depth. If K ≤ 6,
+  then μL ≤ 6μ already. So the 6 is the shift 5 in the comparison of W with E, plus 1 because the
+  last counted index is K − 1.
+
+Further facts.
+· L is nonincreasing in μ, for every c (116–123).
+· If c ≥ 0 and μ ≥ m/3, then W = 0 and L = 1 (125–133).
+· If c ≥ 0 and μ > 0, then L ≤ m/8 + 3, because W(i) = 0 for i ≥ m/8 + 2 (135–165).
+
+P.M61043 sums L over a grid of levels c.
 -/
 
 module

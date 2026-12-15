@@ -1,6 +1,29 @@
 /- Reading edition
-Evaluates the depth integral through the support envelope, establishes exponential decay
-and a tail bound, and decomposes sampled envelopes into integrals over successive bands.
+P.M22506 · Why is the integral of the depth an explicit quartic in μ?
+
+Let m > 0 and μ > 0. E(v, μ) is the support envelope of P.M39226 and `depth m c μ` the length of the
+set where it exceeds the level c (P.M14348).
+
+Integral over all levels (source lines 44–204).
+1. Layers (44–82). The integral of the depth over c > 0 equals the integral of E(v, μ) over v > 0. E
+   is finite there by its logarithmic bound.
+2. Exchange of order (174–196). The density is nonnegative and measurable, so one may integrate over
+   v first. For fixed u > 0 and t = max(1 − 2u, 0), the integral of max(t − 4v/(mu), 0)²/u over
+   v > 0 is m t³/12 (89–144).
+3. For 0 ≤ s ≤ 1/2, the integral of m(1 − 2u)³/12 from 0 to s is (m/96)(1 − (1 − 2s)⁴) (146–172).
+   Here s = min(μ, 1)/2, because the inner integral is 0 for u ≥ 1/2.
+The result is (m/96)(1 − max(1 − μ, 0)⁴) (198–204). For m = 96 and μ = 1/2 it is 15/16.
+
+Decay (13–42, 206–230). If c ≥ 0 and c < E(v, μ), then c < log(m min(μ, 1)/(8v)), so
+v < (m/8) min(μ, 1) e^(−c). Hence the depth at a level c ≥ 0 is at most (m/8) min(μ, 1) e^(−c), and
+it is integrable over c > 0. If m ≥ 1 and Ω ≥ log m, the part over c > Ω is at most min(μ, 1), since
+m e^(−Ω) ≤ 1 (210–230).
+
+Bands (232–312). Now let m = 4(B₁ + 1) for a natural number B₁ and v = jμ with an integer j ≥ 1. For
+0 < u ≤ 4μ/m the density is 0, because 4jμ/(mu) ≥ 1 (232–243). The rest of the range up to
+μ/2 = (2B₁ + 2)μ/m is cut into the bands 2Bμ/m < u < (2B + 2)μ/m for 2 ≤ B ≤ B₁, and E(jμ, μ) is the
+sum of the integrals over them (267–302). The integral of 1/u over the band of any B ≥ 1 is
+log(1 + 1/B) (304–312). P.M41275 compares each band with one threshold iterate.
 -/
 
 module
@@ -17,7 +40,7 @@ open scoped ENNReal
 
 private theorem depth_le_exp_neg_all_levels {m c μ : ℝ} (hm : 0 < m) (hμ : 0 < μ) :
     depth m c μ ≤ m / 8 * min μ 1 * Real.exp (-c) := by
-  have hsub : {v : ℝ | 0 < v ∧ ENNReal.ofReal c < jacobianIntegral m v μ} ⊆
+  have hsub : {v : ℝ | 0 < v ∧ ENNReal.ofReal c < supportEnvelope m v μ} ⊆
       Ioo 0 (m / 8 * min μ 1 * Real.exp (-c)) := by
     rintro v ⟨hWitness, hlt⟩
     refine ⟨hWitness, ?_⟩
@@ -31,7 +54,7 @@ private theorem depth_le_exp_neg_all_levels {m c μ : ℝ} (hm : 0 < m) (hμ : 0
     nlinarith
   unfold depth
   have hfin : volume (Ioo 0 (m / 8 * min μ 1 * Real.exp (-c))) ≠ ⊤ := by simp [Real.volume_Ioo]
-  calc (volume {v : ℝ | 0 < v ∧ ENNReal.ofReal c < jacobianIntegral m v μ}).toReal
+  calc (volume {v : ℝ | 0 < v ∧ ENNReal.ofReal c < supportEnvelope m v μ}).toReal
       ≤ (volume (Ioo 0 (m / 8 * min μ 1 * Real.exp (-c)))).toReal :=
         ENNReal.toReal_mono hfin (measure_mono hsub)
     _ = m / 8 * min μ 1 * Real.exp (-c) := by
@@ -47,27 +70,27 @@ theorem integrableOn_depth {m μ : ℝ} (hm : 0 < m) (hμ : 0 < μ) :
   exact depth_le_exp_neg_all_levels hm hμ
 
 private theorem integral_depth_eq_lintegral_envelope {m μ : ℝ} (hm : 0 < m) (hμ : 0 < μ) :
-    ∫ c in Ioi 0, depth m c μ = (∫⁻ v in Ioi 0, jacobianIntegral m v μ).toReal := by
-  have hfin : ∀ v : ℝ, 0 < v → jacobianIntegral m v μ ≠ ⊤ := fun v hWitness =>
+    ∫ c in Ioi 0, depth m c μ = (∫⁻ v in Ioi 0, supportEnvelope m v μ).toReal := by
+  have hfin : ∀ v : ℝ, 0 < v → supportEnvelope m v μ ≠ ⊤ := fun v hWitness =>
     ne_top_of_le_ne_top ENNReal.ofReal_ne_top (supportEnvelope_le_log hm hWitness hμ)
-  have hmeas : Measurable fun v : ℝ => jacobianIntegral m v μ :=
+  have hmeas : Measurable fun v : ℝ => supportEnvelope m v μ :=
     Antitone.measurable fun v v' h => supportEnvelope_antitone_v hm h μ
   rw [integral_eq_lintegral_of_nonneg_ae (f := fun c => depth m c μ)
     (ae_of_all _ fun c => ENNReal.toReal_nonneg)
     (measurable_depth_level hm μ).aestronglyMeasurable]
   congr 1
-  have hEnvelopeIntegralEq : ∫⁻ v in Ioi 0, ENNReal.ofReal (jacobianIntegral m v μ).toReal =
-      ∫⁻ t in Ioi 0, volume.restrict (Ioi (0 : ℝ)) {v | t < (jacobianIntegral m v μ).toReal} :=
+  have hEnvelopeIntegralEq : ∫⁻ v in Ioi 0, ENNReal.ofReal (supportEnvelope m v μ).toReal =
+      ∫⁻ t in Ioi 0, volume.restrict (Ioi (0 : ℝ)) {v | t < (supportEnvelope m v μ).toReal} :=
     lintegral_eq_lintegral_meas_lt _ (ae_of_all _ fun v => ENNReal.toReal_nonneg)
       hmeas.ennreal_toReal.aemeasurable
-  have h1 : ∫⁻ v in Ioi 0, jacobianIntegral m v μ = ∫⁻ v in Ioi 0, ENNReal.ofReal (jacobianIntegral m v μ).toReal :=
+  have h1 : ∫⁻ v in Ioi 0, supportEnvelope m v μ = ∫⁻ v in Ioi 0, ENNReal.ofReal (supportEnvelope m v μ).toReal :=
     setLIntegral_congr_fun measurableSet_Ioi (fun v hWitness => (ENNReal.ofReal_toReal (hfin v hWitness)).symm)
   rw [h1, hEnvelopeIntegralEq]
   refine setLIntegral_congr_fun measurableSet_Ioi (fun c hc => ?_)
   have hc : (0 : ℝ) < c := hc
   rw [Measure.restrict_apply' measurableSet_Ioi]
-  have hEnvelopeSuperlevelEq : {v : ℝ | 0 < v ∧ ENNReal.ofReal c < jacobianIntegral m v μ} =
-      {v : ℝ | c < (jacobianIntegral m v μ).toReal} ∩ Ioi 0 := by
+  have hEnvelopeSuperlevelEq : {v : ℝ | 0 < v ∧ ENNReal.ofReal c < supportEnvelope m v μ} =
+      {v : ℝ | c < (supportEnvelope m v μ).toReal} ∩ Ioi 0 := by
     ext v
     simp only [mem_ofPred_eq, mem_inter_iff, mem_Ioi]
     constructor
@@ -75,28 +98,28 @@ private theorem integral_depth_eq_lintegral_envelope {m μ : ℝ} (hm : 0 < m) (
       exact ⟨(ENNReal.ofReal_lt_iff_lt_toReal hc.le (hfin v hWitness)).1 h, hWitness⟩
     · rintro ⟨h, hWitness⟩
       exact ⟨hWitness, (ENNReal.ofReal_lt_iff_lt_toReal hc.le (hfin v hWitness)).2 h⟩
-  have hsub : {v : ℝ | 0 < v ∧ ENNReal.ofReal c < jacobianIntegral m v μ} ⊆ Ioo 0 (m * min μ 1 / 8) := by
+  have hsub : {v : ℝ | 0 < v ∧ ENNReal.ofReal c < supportEnvelope m v μ} ⊆ Ioo 0 (m * min μ 1 / 8) := by
     rintro v ⟨hWitness, h⟩
     refine ⟨hWitness, ?_⟩
     by_contra hle
     push Not at hle
     rw [supportEnvelope_zero_of_cutoff_le hm hμ (by linarith : m * min μ 1 ≤ 8 * v)] at h
     simp at h
-  have hSuperlevelVolumeNeTop : volume {v : ℝ | 0 < v ∧ ENNReal.ofReal c < jacobianIntegral m v μ} ≠ ⊤ :=
+  have hSuperlevelVolumeNeTop : volume {v : ℝ | 0 < v ∧ ENNReal.ofReal c < supportEnvelope m v μ} ≠ ⊤ :=
     ne_top_of_le_ne_top measure_Ioo_lt_top.ne (measure_mono hsub)
   rw [depth, ENNReal.ofReal_toReal hSuperlevelVolumeNeTop, hEnvelopeSuperlevelEq]
 
 private theorem measurable_normSqIntegrand_uncurry (m : ℝ) :
-    Measurable fun p : ℝ × ℝ => jacobianDensity m p.1 p.2 := by
-  unfold jacobianDensity
+    Measurable fun p : ℝ × ℝ => normSqIntegrand m p.1 p.2 := by
+  unfold normSqIntegrand
   fun_prop
 
 private theorem lintegral_normSqIntegrand_v {m u : ℝ} (hm : 0 < m) (hu : 0 < u) :
-    ∫⁻ v in Ioi 0, jacobianDensity m v u = ENNReal.ofReal (m * (max (1 - 2 * u) 0) ^ 3 / 12) := by
+    ∫⁻ v in Ioi 0, normSqIntegrand m v u = ENNReal.ofReal (m * (max (1 - 2 * u) 0) ^ 3 / 12) := by
   set k := 4 / (m * u) with hkDef
   have hk : 0 < k := by positivity
   have hScaleEq : ∀ v : ℝ, 4 * v / (m * u) = k * v := fun v => by rw [hkDef]; ring
-  unfold jacobianDensity
+  unfold normSqIntegrand
   simp_rw [hScaleEq]
   set a := 1 - 2 * u with hAEq6
   rcases le_or_gt a 0 with ha | ha
@@ -177,8 +200,8 @@ private theorem lintegral_truncated_cubic {m s : ℝ} (hm : 0 < m) (hs : 0 ≤ s
   ring
 
 private theorem lintegral_supportEnvelope_eq {m μ : ℝ} (hm : 0 < m) (hμ : 0 < μ) :
-    ∫⁻ v in Ioi 0, jacobianIntegral m v μ = ENNReal.ofReal (m / 96 * (1 - (max (1 - μ) 0) ^ 4)) := by
-  unfold jacobianIntegral
+    ∫⁻ v in Ioi 0, supportEnvelope m v μ = ENNReal.ofReal (m / 96 * (1 - (max (1 - μ) 0) ^ 4)) := by
+  unfold supportEnvelope
   rw [lintegral_lintegral_swap (measurable_normSqIntegrand_uncurry m).aemeasurable]
   rw [setLIntegral_congr_fun measurableSet_Ioo
     (fun u hu => lintegral_normSqIntegrand_v hm hu.1)]
@@ -235,7 +258,7 @@ theorem integral_depth_tail_le {m μ Ω : ℝ} (hm : 1 ≤ m) (hμ : 0 < μ) (hP
     _ ≤ min μ 1 := by linarith
 
 private theorem normSqIntegrand_zero_on_initial_band {m μ u : ℝ} (hm : 0 < m) (hμ : 0 < μ) {j : ℕ}
-    (hj : 1 ≤ j) (hu : 0 < u) (hu' : u ≤ 4 * μ / m) : jacobianDensity m (j * μ) u = 0 := by
+    (hj : 1 ≤ j) (hu : 0 < u) (hu' : u ≤ 4 * μ / m) : normSqIntegrand m (j * μ) u = 0 := by
   have hj' : (1 : ℝ) ≤ j := by exact_mod_cast hj
   have hMulULeFourMu : m * u ≤ 4 * μ := by
     have := (le_div_iff₀ hm).1 hu'
@@ -244,7 +267,7 @@ private theorem normSqIntegrand_zero_on_initial_band {m μ u : ℝ} (hm : 0 < m)
     rw [le_div_iff₀ (by positivity)]
     nlinarith
   have h2 : max (1 - 2 * u - 4 * (j * μ) / (m * u)) 0 = 0 := max_eq_right (by linarith)
-  rw [jacobianDensity, h2]
+  rw [normSqIntegrand, h2]
   simp
 
 private theorem lintegral_Ioc_eq_sum_bands (f : ℝ → ℝ≥0∞) {m μ : ℝ} (hm : 0 < m) (hμ : 0 < μ)
@@ -271,20 +294,20 @@ private theorem lintegral_Ioc_eq_sum_bands (f : ℝ → ℝ≥0∞) {m μ : ℝ}
 
 theorem supportEnvelope_eq_sum_bands {B₁ : ℕ} {m μ : ℝ} (hm : m = 4 * ((B₁ : ℝ) + 1)) (hμ : 0 < μ) {j : ℕ}
     (hj : 1 ≤ j) :
-    jacobianIntegral m (j * μ) μ = ∑ B ∈ Finset.Icc 2 B₁,
-      ∫⁻ u in Ioo (2 * B * μ / m) ((2 * B + 2) * μ / m), jacobianDensity m (j * μ) u := by
+    supportEnvelope m (j * μ) μ = ∑ B ∈ Finset.Icc 2 B₁,
+      ∫⁻ u in Ioo (2 * B * μ / m) ((2 * B + 2) * μ / m), normSqIntegrand m (j * μ) u := by
   have hm0 : 0 < m := by rw [hm]; positivity
   have hScaledMuEqHalf : (2 * (B₁ : ℝ) + 2) * μ / m = μ / 2 := by
     rw [hm]
     field_simp
     ring
   have hcell : ∀ B ∈ Finset.Icc 2 B₁,
-      ∫⁻ u in Ioo (2 * B * μ / m) ((2 * B + 2) * μ / m), jacobianDensity m (j * μ) u =
-        ∫⁻ u in Ioc (2 * B * μ / m) ((2 * B + 2) * μ / m), jacobianDensity m (j * μ) u :=
+      ∫⁻ u in Ioo (2 * B * μ / m) ((2 * B + 2) * μ / m), normSqIntegrand m (j * μ) u =
+        ∫⁻ u in Ioc (2 * B * μ / m) ((2 * B + 2) * μ / m), normSqIntegrand m (j * μ) u :=
     fun B _ => setLIntegral_congr Ioo_ae_eq_Ioc
-  rw [Finset.sum_congr rfl hcell, jacobianIntegral, setLIntegral_congr Ioo_ae_eq_Ioc]
+  rw [Finset.sum_congr rfl hcell, supportEnvelope, setLIntegral_congr Ioo_ae_eq_Ioc]
   have hz : ∀ a, a ≤ 4 * μ / m →
-      ∫⁻ u in Ioc 0 a, jacobianDensity m (j * μ) u = 0 := by
+      ∫⁻ u in Ioc 0 a, normSqIntegrand m (j * μ) u = 0 := by
     intro a ha
     rw [setLIntegral_congr_fun measurableSet_Ioc
       (fun u hu => normSqIntegrand_zero_on_initial_band hm0 hμ hj hu.1 (hu.2.trans ha))]

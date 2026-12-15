@@ -1,6 +1,24 @@
 /- Reading edition
-Defines equally spaced height levels and bounds the errors when approximating the scaled
-quartic kernel by sums of normalized depths or integer levels.
+P.M61043 · Why does a sum of integer levels approximate the quartic kernel?
+
+Let m = 4(B₁ + 1) with B₁ ≥ 2, and μ > 0. The quartic kernel is Q(μ) = (1 − max(1 − μ, 0)⁴)/μ. The
+levels are c_a = aΩ/A for a = 1, …, A (source line 15), where Ω = 6 log m is `profileHeightBound
+B₁`.
+
+Sum of depths (17–87). For A > 0,
+  |(Ω/A) Σ_a depth(c_a)/μ − (m/96) Q(μ)| ≤ (1 + mΩ/A) min(1, 1/μ).
+· By P.M22506 the integral of the depth over all c > 0 is (m/96) μ Q(μ).
+· The depth is nonincreasing in c. So the sum over the right ends of the grid steps is at most the
+  integral from 0 to Ω, and falls short of it by at most one step times the depth at 0. That is at
+  most (Ω/A) · m min(μ, 1)/8.
+· The part of the integral beyond Ω is at most min(μ, 1), because Ω ≥ log m.
+· The total error is at most (1 + mΩ/A) min(μ, 1). Dividing by μ gives the claim.
+
+Sum of integers (89–130). Let A ≥ m and let L_a be the integer `importedProjectiveLevelBound` at
+c_a. By P.M37907, depth(c_a)/μ ≤ L_a ≤ depth(c_a)/μ + 6. Replacing the A quotients by the L_a
+changes the weighted sum by at most 6Ω, and mΩ/A ≤ Ω. Therefore
+  |(Ω/A) Σ_a L_a − (m/96) Q(μ)| ≤ 7Ω + 1.
+The main term is at most m/24, since Q(μ) ≤ 4 (P.M32979). The error bound grows only like log m.
 -/
 
 module
