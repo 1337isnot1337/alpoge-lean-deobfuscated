@@ -108,6 +108,8 @@ import RationalAbc.Lifts.TestFamily
 import RationalAbc.Lifts.ReferenceFamilyGood
 import RationalAbc.Lifts.PrimeParameterBounds
 import RationalAbc.Lifts.NumericalErrorFull
+import RationalAbc.Lifts.SampleSelection
+import RationalAbc.Lifts.CoordinateShear
 import RationalAbc.UniformTransfer.Assembly
 import RationalAbc.SingleExchange
 import RationalAbc.ExchangeUniformity
