@@ -65,9 +65,41 @@ THEOREMS = [
     "admissible_binary_parameters",
     "primrec_natLog2",
     "computable_roth_cutoffs",
+    "isWeightedHomogeneous_wittMul",
+    "wittMul_coeff_leading",
+    "wittVanishingIdeal_eq_wittWeightIdeal",
+    "separated_witt_factor_ideal",
+    "exists_injective_coordinate_change",
+    "exists_common_auxiliary_polynomial",
+    "auxiliary_witt_polynomial_at_of_count",
+    "auxiliary_witt_polynomial_exists",
+    "weighted_witt_coeff_bound",
+    "coordinate_transfer_of_coeff_bound",
+    "coordinate_transfer",
+    "derivative_shift_approximationIdeal",
+    "eval_integerWittPoint_coeff_zero",
+    "product_lift_nonvanishing",
+    "witt_form_linear_factorization",
+    "witness_stage_one",
+    "witness_stage_two",
+    "log_formNorm_nonneg",
+    "nonvanishing_witness_of_inputs",
+    "eliminationBound",
+    "witnessLevel_bounds",
+    "binary_form_bound_shift",
+    "binary_form_bound_mono",
+    "binary_form_family_of_selection_and_witness",
+    "qualitativeRoth_of_family",
+    "uniformCutoff_le_two_pow",
+    "witnessLevel_le_two_pow",
+    "rothCutoff_le_publicRothCutoff",
+    "rothBoundFamily_public",
     "effective_roth_of_binary_form_family",
     "effective_roth_of_positive_input_family",
     "effective_roth_of_selection_and_witness",
+    "witness_family_of_elimination",
+    "effective_roth_of_elimination_and_selection",
+    "effective_roth_of_elimination_and_uniform_selection",
 ]
 
 AUDIT = (
@@ -87,6 +119,17 @@ AUDIT = (
 DEFINITION_RFL_CHECKS = """
 section
 open EffectiveRothReading
+
+-- P.M36453:89 places the implicit index type earlier in the binder list.
+example (p : ℕ) [Fact p.Prime] (K : Type) [CommRing K] {ι : Type} (z : ι → ℤ) :
+    w357961.w560388.w846893.w664217 p K z =
+      RationalAbcReading.WeightedPoint.integerWittPoint p K z := rfl
+
+-- Compare the recursive filtration before unfolding either recursion.
+set_option smartUnfolding false
+example : @w439130.null = @RationalAbcReading.WeightedPoint.nullFiltration := rfl
+example : @w439130.v285448 =
+    @RationalAbcReading.PrimeSelection RationalAbcReading.WeightedPoint.terminalVanishing := rfl
 
 -- P.M97282, P.M21204, P.M10391, P.M45653, Statements.EffectiveRoth definitions
 example : @w439130.v447140.w206100 = @evalForm := rfl
@@ -133,35 +176,156 @@ example : EffectiveRoth.Statement = EffectiveRothStatement := rfl
 example : @w403962.w965034.w946152 = @homogenize := rfl
 example : @w403962.w965034.w766725 = @binaryPolyEquiv := rfl
 
+-- P.M69746 and P.M38082 public definitions. The three private substitution
+-- functions in CoordChange are compared by internal name in the meta check.
+example : @w403962.w926509.w505077 = @coordChange := rfl
+example : @w403962.w926509.w612610 = @dehomogenize := rfl
+
 -- Top-level reduction produces exact public Statements.EffectiveRoth.Statement
 example (C : ℕ → ℕ → ℕ → ℕ) (hC : BinaryFormFamilyBound C)
     (hBound : ∀ d n : ℕ, 2 ≤ d → rothCutoff C d n ≤ publicRothCutoff d n) :
     EffectiveRoth.Statement :=
   effective_roth_of_binary_form_family C hC hBound
 
--- Specializing w546622 to SimpleAdmissible matches coprime_close_of_binaryFormFamily
-example : @w403962.w926509.w546622 w439130.v447140.w433496 =
-    @w403962.w926509.w546622 w439130.v447140.w433496 := rfl
+-- Weighted forms and binary dehomogenization
+example : @w439130.v447140.v475981 = @ValueBounds.WeightedFormLowerBound := rfl
+example : @w439130.v447140.w656764 = @ValueBounds.signedCoordFactor := rfl
+example : @w439130.v447140.w223495 = @ValueBounds.WeightedNonvanishingAtPrime := rfl
+example : @w439130.v447140.w859015 = @ValueBounds.WeightedGoodParams := rfl
+example : @w403962.w926509.w738292 = @dehomogenizeBinary := rfl
 
 -- New theorem type comparisons against original project 11 specifications
 example : @w439130.v447140.w307991 = @PrimeContradiction.nonvanishingAtPrime := rfl
 example : @w439130.v447140.w428036 = @PrimeContradiction.NonvanishingWitness := rfl
 example : w439130.v447140.w155979 = PrimeContradiction.PositiveInputFromPrimeSelection := rfl
 example : w439130.v447140.w155979 := PrimeContradiction.positive_input_bound
-example : w439130.v447140.w829290 := by
-  intro a b δ n k K J₀ Q e μ ha hab hδ hG hN hC Φ ⟨h1, h2, h3, h4, h5, h6, h7⟩
-  exact ValueBounds.weighted_form_lower_bound a b δ n k K J₀ Q e μ ha hab hδ hG
-    (fun Ψ ⟨g1, g2, g3, g4, g5, g6, g7⟩ => hN Ψ ⟨g1, g2, g3, g4, g5, g6, g7⟩)
-    hC Φ ⟨h1, h2, h3, h4, h5, h6, h7⟩
+-- The two seven-field structures are distinct inductive types. Transport
+-- weighted hypotheses by reconstructing the fields in their original order.
+open w439130 w439130.v447140 in
+private theorem weightedFormEquiv (a b δ : ℕ) (Φ : MvPolynomial (Fin 2) ℤ) :
+    v999155 a b δ Φ ↔ ValueBounds.IsWeightedSquarefreeForm a b δ Φ := by
+  constructor <;> rintro ⟨h1, h2, h3, h4, h5, h6, h7⟩ <;> exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
+
+open w439130.v447140 in
+private theorem weightedWitnessEquiv (a b δ k K : ℕ) (e μ : ℝ) :
+    w054939 a b δ k K e μ ↔ ValueBounds.WeightedNonvanishingWitness a b δ k K e μ :=
+  ⟨fun h Φ hΦ => h Φ ((weightedFormEquiv _ _ _ _).mpr hΦ),
+   fun h Φ hΦ => h Φ ((weightedFormEquiv _ _ _ _).mp hΦ)⟩
+
+-- P.M79108, lines 227–238. Check the readable contradiction at the
+-- archived type, including the witness and the one-stage selection rule.
+open w439130 w439130.v447140 MvPolynomial in
+WEIGHTED_HEADER
+  exact ValueBounds.weighted_prime_contradiction ha hab w619423 w424746 w284538 hμ hβ w959597
+    w328243 ((weightedWitnessEquiv _ _ _ _ _ _ _).mp hN) hC ((weightedFormEquiv _ _ _ _).mp hΦ)
+    hx hy hm w831488 w632629 hQ w898405 i hai hib w573381 w290392
+
+private theorem weightedBoundEquiv :
+    w439130.v447140.w829290 ↔ ValueBounds.WeightedFormBoundFromWitness := by
+  constructor
+  · intro h a b δ n k K J₀ Q e μ ha hab hδ hG hN hC Φ hΦ
+    exact h a b δ n k K J₀ Q e μ ha hab hδ hG
+      ((weightedWitnessEquiv _ _ _ _ _ _ _).mpr hN) hC Φ ((weightedFormEquiv _ _ _ _).mpr hΦ)
+  · intro h a b δ n k K J₀ Q e μ ha hab hδ hG hN hC Φ hΦ
+    exact h a b δ n k K J₀ Q e μ ha hab hδ hG
+      ((weightedWitnessEquiv _ _ _ _ _ _ _).mp hN) hC Φ ((weightedFormEquiv _ _ _ _).mp hΦ)
+
+example : w439130.v447140.w829290 := weightedBoundEquiv.mpr ValueBounds.weighted_form_lower_bound
+
+-- Compare the additional derivative in P.M75506:83 at arbitrary inputs.
+-- P.M36453 and the reading declare the implicit index type in different orders.
+example {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [CommRing K]
+    (I : w357961.w560388.w846893.v174850 dep) (Q : w357961.w560388.w846893.v129527 K dep) :
+    w357961.w560388.w846893.D p K I Q = RationalAbcReading.Auxiliary.wittDerivative p K I Q := rfl
+
+-- Both witness modules implement the predicate in P.M10391, lines 55–62.
+example : @w439130.v447140.w428036 = @NonvanishingWitness := rfl
+example : @w403962.w926509.w545600 = @linearWittForm := rfl
+example : @w403962.w926509.w419294 = @wittEvalForm := rfl
+example : @w403962.w926509.w295227 = @approximationIdeal := rfl
+example : @w403962.w926509.w124469 = @embedTwoToThree := rfl
+example : @w403962.w926509.w597723 = @valueRelationWitt := rfl
+example : w403962.w926509.w370235 = GoodReductionProp := rfl
+example : w403962.w926509.w376483 = WittFactorizationProp := rfl
+example : @w403962.w926509.w154830 = @AuxiliaryWittPolynomialAt := rfl
+example : w403962.w926509.w964252 = AuxiliaryWittPolynomialExists := rfl
+example : w403962.w926509.w466948 = SeparatedFactorsProp := rfl
+example : w403962.w926509.w159281 = DerivativeShiftProp := rfl
+example : w403962.w926509.w029926 = EliminationBoundProp := rfl
+example : w403962.w926509.w633102 = BinaryFormDecompProp := rfl
+example : w403962.w926509.w799280 = CoordinateTransferProp := rfl
+example : w403962.w926509.w523552 = ProductNonvanishingProp := rfl
+example : w403962.w926509.w193466 = NonvanishingWitnessOfInputs := rfl
+example : @w403962.w926509.w799813 = @WitnessParamsExist := rfl
 example : w403962.w926509.w370235 := good_reduction_via_resultants
+example : w403962.w926509.w376483 := witt_form_linear_factorization
+example : w403962.w926509.w964252 := auxiliary_witt_polynomial_exists
+example : w403962.w926509.w466948 := separated_witt_factor_ideal
+example : w403962.w926509.w159281 := derivative_shift_approximationIdeal
+example (hElim : RationalAbcReading.Certificates.Elimination) : w403962.w926509.w029926 :=
+  eliminationBound hElim
 example : w403962.w926509.w633102 := binary_form_decompositions
+example : w403962.w926509.w799280 := coordinate_transfer
+example : w403962.w926509.w523552 := product_lift_nonvanishing
 example : w403962.w926509.w956053 := admissible_binary_parameters
+example : w403962.w926509.w193466 := nonvanishing_witness_of_inputs
 example : w403962.w926509.w548495 := computable_roth_cutoffs
+example (hElim : RationalAbcReading.Certificates.Elimination) :
+    w403962.w926509.w799813 w403962.w926509.w002529 w439130.v447140.w433496 :=
+  witness_family_of_elimination hElim
+example (hElim : RationalAbcReading.Certificates.Elimination)
+    (hSel : ∀ n d t : ℕ, 2 ≤ n → 3 ≤ d →
+      RationalAbcReading.PrimeSelection RationalAbcReading.WeightedPoint.terminalVanishing
+        (Fin 3) Unit (Fin 2) n 2 (witnessLevel n d t)
+        (RationalAbcReading.heightEnvelope RationalAbcReading.explicitGrowth 3 2 n (witnessLevel n d t))
+        (RationalAbcReading.heightEnvelope RationalAbcReading.explicitGrowth 3 2 n (witnessLevel n d t))) :
+    EffectiveRoth.Statement :=
+  effective_roth_of_elimination_and_selection hElim hSel
+
+example (hElim : RationalAbcReading.Certificates.Elimination)
+    (uniform : RationalAbcReading.UniformFiniteBound
+      (RationalAbcReading.PrimeSelection RationalAbcReading.WeightedPoint.terminalVanishing)
+      (RationalAbcReading.heightEnvelope RationalAbcReading.explicitGrowth)) :
+    EffectiveRoth.Statement :=
+  effective_roth_of_elimination_and_uniform_selection hElim uniform
+
+-- The intermediate reduction accepts a general selector, a witness family
+-- (P.M74725, lines 17–20), and a scaled and sheared cutoff bound.
+open w439130 w439130.v447140 w403962.w926509 in
+example (k : ℕ → ℕ → ℕ → ℕ) (J₀ Q : ℕ → ℕ → ℕ)
+    (hSel : ∀ n d t : ℕ, 2 ≤ n → 3 ≤ d →
+      v285448 (Fin 3) Unit (Fin 2) n 2 (k n d t) (J₀ n (k n d t)) (Q n (k n d t)))
+    (hWit : w799813 k w433496)
+    (hBound : ∀ d n : ℕ, 2 ≤ d →
+      w246411 (fun m e t => w836684 (w283155 (J₀ m (k m e t)) (Q m (k m e t)) (k m e t)) e)
+        d n ≤ w943374 d n) :
+    EffectiveRoth.Statement :=
+  effective_roth_of_selection_and_witness k J₀ Q hSel hWit hBound
 
 end
 """
 
 PAIRS = [
+    # Original shared coordinates and filtration used by the witness statements
+    ("w357961.w560388.w846893.v973332", "RationalAbcReading.WeightedCount.Support.WittCoordIdx"),
+    ("w357961.w560388.w846893.w048810", "RationalAbcReading.WeightedCount.Support.finite_wittCoordIdx"),
+    ("w357961.w560388.w846893.v129527", "RationalAbcReading.WeightedCount.Support.WittCoordinatePolynomial"),
+    ("w357961.w560388.w846893.v174850", "RationalAbcReading.WeightedCount.Support.WittMultiIndex"),
+    ("w357961.w560388.w846893.w300491", "RationalAbcReading.WeightedCount.Support.WittFamily"),
+    ("w357961.w560388.w846893.w269440", "RationalAbcReading.WeightedCount.Support.coordWeight"),
+    ("w357961.w560388.w846893.v957260", "RationalAbcReading.WeightedCount.Support.indexWeight"),
+    ("w357961.w560388.w846893.w271546", "RationalAbcReading.Auxiliary.weightAtMost"),
+    ("w357961.w560388.w846893.w360719", "RationalAbcReading.WeightedCount.Support.weightAtLeast"),
+    ("w357961.w560388.w846893.ev", "RationalAbcReading.WeightedCount.Support.evalWitt"),
+    ("w357961.w560388.w846893.w317477", "RationalAbcReading.WeightedCount.Support.wittVariables"),
+    ("w357961.w560388.w846893.w199037", "RationalAbcReading.Certificates.liftForm"),
+    ("w357961.w080701.w702044", "RationalAbcReading.Certificates.PrimeFieldClosure"),
+    ("w439130.v023688", "RationalAbcReading.integerLogHeight"),
+    ("w439130.w783971", "RationalAbcReading.WeightedPoint.relationSpace"),
+    ("w439130.null", "RationalAbcReading.WeightedPoint.nullFiltration"),
+    ("w439130.v665907", "RationalAbcReading.PolynomialBound"),
+    ("w357961.w560388.w846893.w548977", "RationalAbcReading.WeightedCount.Support.exactWeight"),
+    ("w357961.w560388.w846893.w652669", "RationalAbcReading.Certificates.derivativeIdeal"),
     # Definitions
     ("w439130.v447140.w206100", "EffectiveRothReading.evalForm"),
     ("w439130.v447140.w859874", "EffectiveRothReading.formNorm"),
@@ -216,6 +380,42 @@ PAIRS = [
     ("w403962.w926509.w958552", "EffectiveRothReading.rothBoundAt_of_coprime_close"),
     ("w403962.w926509.w015259", "EffectiveRothReading.simpleAdmissible_paramN"),
     ("w403962.w926509.w730895", "EffectiveRothReading.roth_family_of_binary_form_family"),
+    # P.M69746 definitions and theorems
+    ("w403962.w926509.w505077", "EffectiveRothReading.coordChange"),
+    ("w403962.w926509.w569179", "EffectiveRothReading.substImages"),
+    ("w403962.w926509.w201382", "EffectiveRothReading.substImagesRat"),
+    ("w403962.w926509.w379542", "EffectiveRothReading.adjugateImagesRat"),
+    ("w403962.w926509.w195305", "EffectiveRothReading.coordChange_eq_aeval"),
+    ("w403962.w926509.w741659", "EffectiveRothReading.eval_aeval_eq"),
+    ("w403962.w926509.w316350", "EffectiveRothReading.evalForm_coordChange"),
+    ("w403962.w926509.w979820", "EffectiveRothReading.squarefree_of_inverse_ringHom"),
+    ("w403962.w926509.w611548", "EffectiveRothReading.map_rat_coordChange"),
+    ("w403962.w926509.w419824", "EffectiveRothReading.isSquarefreeForm_coordChange"),
+    ("w403962.w926509.w199718", "EffectiveRothReading.formNorm_nonneg"),
+    ("w403962.w926509.w095030", "EffectiveRothReading.formNorm_eq_sum_of_subset"),
+    ("w403962.w926509.w472870", "EffectiveRothReading.formNorm_add_le"),
+    ("w403962.w926509.w154911", "EffectiveRothReading.formNorm_sum_le"),
+    ("w403962.w926509.w673925", "EffectiveRothReading.formNorm_monomial_le"),
+    ("w403962.w926509.w578213", "EffectiveRothReading.formNorm_mul_le"),
+    ("w403962.w926509.w232079", "EffectiveRothReading.formNorm_one_le"),
+    ("w403962.w926509.w862348", "EffectiveRothReading.formNorm_pow_le"),
+    ("w403962.w926509.w598757", "EffectiveRothReading.formNorm_prod_le"),
+    ("w403962.w926509.w418231", "EffectiveRothReading.formNorm_C_mul_le"),
+    ("w403962.w926509.w102030", "EffectiveRothReading.formNorm_linear_le"),
+    ("w403962.w926509.w292945", "EffectiveRothReading.formNorm_coordChange_le"),
+    # P.M38082 definition and theorems
+    ("w403962.w926509.w612610", "EffectiveRothReading.dehomogenize"),
+    ("w403962.w926509.w665223", "EffectiveRothReading.dehomogenize_eval"),
+    ("w403962.w926509.w734854", "EffectiveRothReading.homogeneous_support_sum"),
+    ("w403962.w926509.w172585", "EffectiveRothReading.dehomogenize_natDegree_le"),
+    ("w403962.w926509.w261434", "EffectiveRothReading.dehomogenize_coeff"),
+    ("w403962.w926509.w335041", "EffectiveRothReading.dehomogenize_ne_zero"),
+    ("w403962.w926509.w043097", "EffectiveRothReading.exists_shear_nonvanishing"),
+    # P.M11173 helpers (the second w199718 is renamed during replay)
+    ("w403962.w926509.w737927", "EffectiveRothReading.ne_zero_of_isSquarefreeForm"),
+    ("w403962.w926509.w199718_m11173", "EffectiveRothReading.formNorm_nonneg"),
+    ("w403962.w926509.w503708", "EffectiveRothReading.one_le_formNorm"),
+    ("w403962.w926509.w929465", "EffectiveRothReading.exists_sign_mul_abs"),
     # P.M11173 theorems
     ("w403962.w926509.w819138", "EffectiveRothReading.normalize_coprime_point"),
     ("w403962.w926509.w278640", "EffectiveRothReading.log_cutoff_transfer"),
@@ -238,19 +438,171 @@ PAIRS = [
     ("w439130.v447140.w793855", "EffectiveRothReading.PointWeights.stageFactor"),
     ("w439130.v447140.w540466", "EffectiveRothReading.PrimeContradiction.stageExponent"),
     ("w439130.v447140.w209927", "EffectiveRothReading.PrimeContradiction.stageWeight"),
+    # Weighted form and prime-selection definitions
+    ("w439130.v447140.v475981", "EffectiveRothReading.ValueBounds.WeightedFormLowerBound"),
+    ("w439130.v447140.w656764", "EffectiveRothReading.ValueBounds.signedCoordFactor"),
+    ("w439130.v447140.w223495", "EffectiveRothReading.ValueBounds.WeightedNonvanishingAtPrime"),
+    ("w439130.v447140.w859015", "EffectiveRothReading.ValueBounds.WeightedGoodParams"),
+    ("w439130.v447140.w053542", "EffectiveRothReading.PointWeights.GoodParams"),
+    ("w439130.v447140.w307991", "EffectiveRothReading.PrimeContradiction.nonvanishingAtPrime"),
+    ("w439130.v447140.w428036", "EffectiveRothReading.PrimeContradiction.NonvanishingWitness"),
+    ("w439130.v447140.w155979", "EffectiveRothReading.PrimeContradiction.PositiveInputFromPrimeSelection"),
+    # P.M71398 stage-weight inequalities
+    ("w403962.w926509.w957920", "EffectiveRothReading.PointWeights.stage_zero_weight_bounds"),
+    ("w403962.w926509.w502415", "EffectiveRothReading.PointWeights.stage_one_weight_bounds"),
+    # P.M19983 and P.M45235 computability helpers
+    ("w439130.w947723", "EffectiveRothReading.computable_add"),
+    ("w439130.w040872", "EffectiveRothReading.computable_mul"),
+    ("w439130.v100079", "EffectiveRothReading.computable_pow"),
+    ("w439130.w004186", "EffectiveRothReading.computable_const"),
+    ("w403962.w926509.w216461", "EffectiveRothReading.natLog2_succ"),
+    ("w403962.w926509.w149688", "EffectiveRothReading.computable_sub"),
+    ("w403962.w926509.w519757", "EffectiveRothReading.computable_witnessLevel"),
+    ("w403962.w926509.w693146", "EffectiveRothReading.computable_witnessCutoff"),
+    # P.M95651 Witt-vector completeness and Hensel lifting
+    ("w403962.w926509.w665081.w843543", "EffectiveRothReading.mul_p_pow_coeffs"),
+    ("w403962.w926509.w665081.w383297", "EffectiveRothReading.p_pow_dvd_iff_coeff_zero"),
+    ("w403962.w926509.w665081.w835477", "EffectiveRothReading.mem_p_pow_smul_top_iff_coeff_zero"),
+    ("w403962.w926509.w665081.w763967", "EffectiveRothReading.truncate_eq_iff_coeff_eq"),
+    ("w403962.w926509.w665081.w506843", "EffectiveRothReading.sub_coeff_zero_iff_coeff_eq"),
+    ("w403962.w926509.w665081.w271837", "EffectiveRothReading.smodEq_p_pow_iff_coeff_eq"),
+    ("w403962.w926509.w665081.v628151", "EffectiveRothReading.witt_isAdicComplete"),
+    ("w403962.w926509.w665081.w673075", "EffectiveRothReading.exists_witt_root_of_simple_root"),
+    # P.M29167 binary dehomogenization
+    ("w403962.w926509.w738292", "EffectiveRothReading.dehomogenizeBinary"),
+    ("w403962.w926509.w251517", "EffectiveRothReading.homogenize_dehomogenizeBinary"),
+    ("w403962.w926509.w354489", "EffectiveRothReading.support_exponents_sum_eq_degree"),
+    ("w403962.w926509.w057426", "EffectiveRothReading.dehomogenizeBinary_coeff_sum"),
+    ("w403962.w926509.w662543", "EffectiveRothReading.dehomogenizeBinary_coeff"),
+    ("w403962.w926509.w051364", "EffectiveRothReading.dehomogenizeBinary_natDegree_le"),
+    ("w403962.w926509.w263773", "EffectiveRothReading.eq_of_dehomogenizeBinary_eq"),
+    ("w403962.w926509.w428813", "EffectiveRothReading.eval_one_zero_eq_coeff"),
+    ("w403962.w926509.w028091", "EffectiveRothReading.dehomogenizeBinary_map"),
+    ("w403962.w926509.w175216", "EffectiveRothReading.squarefree_dehomogenizeBinary"),
     # P.M45235 & P.M42982 theorems
     ("w403962.w926509.w553206", "EffectiveRothReading.primrec_natLog2"),
     ("w403962.w926509.w741881", "EffectiveRothReading.computable_roth_cutoffs"),
     ("w403962.w926509.w491325", "EffectiveRothReading.witt_linear_factorization"),
+    # P.M79108 · ValueBounds
+    # The last two statements require the separate weighted-form equivalence below.
+    ("w403962.w965034.Liouville.w469918", "EffectiveRothReading.ValueBounds.integerLogHeight_mul_le"),
+    ("w403962.w965034.Liouville.w269138", "EffectiveRothReading.ValueBounds.integerLogHeight_eq_log_abs"),
+    ("w403962.w965034.Liouville.w805544", "EffectiveRothReading.ValueBounds.integerLogHeight_eq_zero_of_abs_le_one"),
+    ("w403962.w965034.Liouville.w406082", "EffectiveRothReading.ValueBounds.integerLogHeight_le_log"),
+    ("w403962.w965034.Liouville.w322328", "EffectiveRothReading.ValueBounds.integerLogHeight_le_mul_log"),
+    ("w403962.w965034.Liouville.w450468", "EffectiveRothReading.ValueBounds.formNorm_nonneg"),
+    ("w403962.w965034.Liouville.w180868", "EffectiveRothReading.ValueBounds.abs_coeff_le_formNorm"),
+    ("w403962.w965034.Liouville.w695118", "EffectiveRothReading.ValueBounds.abs_coeff_rename_le_formNorm"),
+    ("w403962.w965034.Liouville.w861022", "EffectiveRothReading.ValueBounds.coeff_rename_single_two_eq_zero"),
+    ("w403962.w965034.Liouville.w131919", "EffectiveRothReading.ValueBounds.abs_coeff_valueRelation_le_formNorm"),
+    ("w403962.w965034.Liouville.w611992", "EffectiveRothReading.ValueBounds.weightedDegree_eq_of_coeff_ne_zero"),
+    ("w403962.w965034.Liouville.w787516", "EffectiveRothReading.ValueBounds.totalDegree_le_of_isWeightedHomogeneous"),
+    ("w403962.w965034.Liouville.w065011", "EffectiveRothReading.ValueBounds.totalDegree_valueRelation_le"),
+    ("w403962.w965034.Liouville.w664334", "EffectiveRothReading.ValueBounds.pow_dvd_evalForm_zero_left"),
+    ("w403962.w965034.Liouville.w550688", "EffectiveRothReading.ValueBounds.pow_dvd_evalForm_zero_right"),
+    ("w403962.w965034.Liouville.w165400", "EffectiveRothReading.ValueBounds.weightedMaxCoord_nonneg"),
+    ("w403962.w965034.Liouville.w231487", "EffectiveRothReading.ValueBounds.abs_fst_le_weightedMaxCoord_pow"),
+    ("w403962.w965034.Liouville.w350084", "EffectiveRothReading.ValueBounds.abs_snd_le_weightedMaxCoord_pow"),
+    ("w403962.w965034.Liouville.w584942", "EffectiveRothReading.ValueBounds.weightedMaxCoord_pow_le_abs_evalForm_zero_left"),
+    ("w403962.w965034.Liouville.w687377", "EffectiveRothReading.ValueBounds.weightedMaxCoord_pow_le_abs_evalForm_zero_right"),
+    # P.M02479 · PointWeights
+    ("w403962.w926509.w634796", "EffectiveRothReading.PointWeights.polynomialBound_valueRelation"),
+    ("w403962.w926509.w828195", "EffectiveRothReading.PointWeights.eval_encodedPoint_valueRelation"),
+    ("w403962.w926509.w369099", "EffectiveRothReading.PointWeights.polynomialBound_stageFactor"),
+    ("w403962.w926509.w330974", "EffectiveRothReading.PointWeights.eval_encodedPoint_stageFactor_zero"),
+    ("w403962.w926509.w325914", "EffectiveRothReading.PointWeights.eval_encodedPoint_stageFactor_succ"),
+    # P.M07083 · PrimeContradiction
+    ("w403962.w926509.w294477", "EffectiveRothReading.PrimeContradiction.positive_input_bound"),
+    # P.M30137 · Resultant
+    ("w403962.w926509.w000119.w714259", "EffectiveRothReading.cons_apply_one"),
+    ("w403962.w926509.w000119.w866188", "EffectiveRothReading.weight_one_fin_two"),
+    ("w403962.w926509.w000119.w101148", "EffectiveRothReading.weight_one_cons"),
+    ("w403962.w926509.w000119.w720023", "EffectiveRothReading.int_weight_one_fin_one"),
+    ("w403962.w926509.w000119.w538390", "EffectiveRothReading.finSuccEquiv_coeff_weightedHomogeneous"),
+    ("w403962.w926509.w000119.w566172", "EffectiveRothReading.finSuccEquiv_coeff_eq_zero_of_lt"),
+    ("w403962.w926509.w000119.w089804", "EffectiveRothReading.finSuccEquiv_top_coeff"),
+    ("w403962.w926509.w000119.w174107", "EffectiveRothReading.evalForm_one_zero_eq_top_coeff"),
+    ("w403962.w926509.w000119.w495099", "EffectiveRothReading.exists_unique_coeff_eval_one"),
+    ("w403962.w926509.w000119.w024851", "EffectiveRothReading.derivative_coeff_weightedHomogeneous"),
+    ("w403962.w926509.w000119.w671108", "EffectiveRothReading.sylvester_entry_weightedHomogeneous"),
+    ("w403962.w926509.w000119.w998783", "EffectiveRothReading.det_weightedHomogeneous_of_entries"),
+    ("w403962.w926509.w000119.w338210", "EffectiveRothReading.natDegree_derivative_eq_sub_one"),
+    ("w403962.w926509.w000119.w129140", "EffectiveRothReading.natDegree_le_of_mul_eq_no_common_prime"),
+    ("w403962.w926509.w000119.w211741", "EffectiveRothReading.not_prime_dvd_derivative_of_squarefree"),
+    ("w403962.w926509.w000119.w741894", "EffectiveRothReading.resultant_ne_zero_of_no_common_prime"),
+    # P.M85093 · GoodReduction
+    ("w403962.w926509.w000119.w224677", "EffectiveRothReading.finSuccEquiv_map"),
+    ("w403962.w926509.w000119.w068419", "EffectiveRothReading.squarefree_ringEquiv"),
+    ("w403962.w926509.w000119.v472125", "EffectiveRothReading.resultant_derivative_ne_zero_of_squarefree"),
+    ("w403962.w926509.w000119.w829185", "EffectiveRothReading.intCast_ne_zero_of_not_dvd"),
+    ("w403962.w926509.w000119.w599089", "EffectiveRothReading.squarefree_map_of_resultant_ne_zero"),
+    ("w403962.w926509.w000119.w685292", "EffectiveRothReading.resultant_eq_det_sylvester"),
+    ("w403962.w926509.w000119.w885956", "EffectiveRothReading.resultant_eval_one_eq_single_coeff"),
+    ("w403962.w926509.w000119.w180868", "EffectiveRothReading.abs_coeff_le_formNorm"),
+    ("w403962.w926509.w000119.w810856", "EffectiveRothReading.abs_sylvester_entry_le"),
+    ("w403962.w926509.w000119.w844373", "EffectiveRothReading.abs_resultant_le"),
+    ("w403962.w926509.w000119.w155355", "EffectiveRothReading.log_mul_le_of_factorial_bound"),
+    ("w403962.w926509.w000119.w058253", "EffectiveRothReading.integerLogHeight_discriminant_le"),
+    ("w403962.w926509.w000119.w537036", "EffectiveRothReading.squarefree_mod_p_of_not_dvd"),
+    ("w403962.w926509.w614909", "EffectiveRothReading.good_reduction_via_resultants"),
+    # P.M74519 · BinaryForms
+    ("w403962.w926509.w416331", "EffectiveRothReading.monomial_eq_C_mul_X_pow"),
+    ("w403962.w926509.w697161", "EffectiveRothReading.support_exponents_sum"),
+    ("w403962.w926509.w666430", "EffectiveRothReading.finsupp_fin2_ext"),
+    ("w403962.w926509.w122797", "EffectiveRothReading.totalDegree_X_pow_mul_X_pow_le"),
+    ("w403962.w926509.w098619", "EffectiveRothReading.exists_min_support_coord"),
+    ("w403962.w926509.w210852", "EffectiveRothReading.BinaryElimRepr"),
+    ("w403962.w926509.w210852.v665726", "EffectiveRothReading.BinaryElimRepr.zero"),
+    ("w403962.w926509.w210852.add", "EffectiveRothReading.BinaryElimRepr.add"),
+    ("w403962.w926509.w210852.v338785", "EffectiveRothReading.BinaryElimRepr.C_mul"),
+    ("w403962.w926509.w433093", "EffectiveRothReading.monomial_pow_binaryElimRepr"),
+    ("w403962.w926509.w813999", "EffectiveRothReading.binary_form_decompositions"),
+    # P.M33124 · WitnessParameters
+    ("w403962.w926509.w318135", "EffectiveRothReading.admissible_kappa_sq_bound"),
+    ("w403962.w926509.w718748", "EffectiveRothReading.binary_parameter_strict_ineq"),
+    ("w403962.w926509.w337580", "EffectiveRothReading.admissible_binary_parameters"),
+    # P.M75506 & P.M74725 witness specifications
+    ("w403962.w926509.w545600", "EffectiveRothReading.linearWittForm"),
+    ("w403962.w926509.w419294", "EffectiveRothReading.wittEvalForm"),
+    ("w403962.w926509.w295227", "EffectiveRothReading.approximationIdeal"),
+    ("w403962.w926509.w124469", "EffectiveRothReading.embedTwoToThree"),
+    ("w403962.w926509.w597723", "EffectiveRothReading.valueRelationWitt"),
+    ("w403962.w926509.w370235", "EffectiveRothReading.GoodReductionProp"),
+    ("w403962.w926509.w376483", "EffectiveRothReading.WittFactorizationProp"),
+    ("w403962.w926509.w154830", "EffectiveRothReading.AuxiliaryWittPolynomialAt"),
+    ("w403962.w926509.w964252", "EffectiveRothReading.AuxiliaryWittPolynomialExists"),
+    ("w403962.w926509.w466948", "EffectiveRothReading.SeparatedFactorsProp"),
+    ("w403962.w926509.w159281", "EffectiveRothReading.DerivativeShiftProp"),
+    ("w403962.w926509.w029926", "EffectiveRothReading.EliminationBoundProp"),
+    ("w403962.w926509.w633102", "EffectiveRothReading.BinaryFormDecompProp"),
+    ("w403962.w926509.w799280", "EffectiveRothReading.CoordinateTransferProp"),
+    ("w403962.w926509.w523552", "EffectiveRothReading.ProductNonvanishingProp"),
+    ("w403962.w926509.w193466", "EffectiveRothReading.NonvanishingWitnessOfInputs"),
+    ("w403962.w926509.w799813", "EffectiveRothReading.WitnessParamsExist"),
+    ("w439130.v447140.w428036", "EffectiveRothReading.NonvanishingWitness"),
 ]
 
 CHECK_PAIRS = """
 open Lean Meta in
+set_option smartUnfolding false in
 set_option maxHeartbeats 8000000 in
 run_meta do
   let names : Array (Name × Name) := #[PAIRS]
+  let env ← getEnv
+  -- The archived files are replayed in the current module. Imported private
+  -- helpers belong to their own modules. Reject missing or ambiguous names.
+  let resolveDecl (n : Name) (modules : List Name) : MetaM Name := do
+    let candidates := n :: modules.map (fun m => mkPrivateNameCore m n)
+    match candidates.filter (fun c => env.contains c) with
+    | [c] => return c
+    | [] => throwError "Missing declaration {n}"
+    | _ => throwError "Ambiguous declaration {n}"
   let mut definitions : Nat := 0
   for (a, b) in names do
+    let a ← resolveDecl a [env.mainModule]
+    let b ← resolveDecl b [`EffectiveRoth.CoordChange, `EffectiveRoth.PositiveReduction,
+      `EffectiveRoth.Computability, `EffectiveRoth.BinaryForms, `EffectiveRoth.WitnessParameters,
+      `EffectiveRoth.Resultant, `EffectiveRoth.GoodReduction]
     let source ← getConstInfo a
     let reading ← getConstInfo b
     let params := source.levelParams.map Level.param
@@ -300,35 +652,18 @@ def strip_imports(text):
 
 def comparisons(directory):
     """Replay original project-11 Effective Roth declarations and compare with EffectiveRothReading."""
-    # Shared RationalAbc Witt/prime-selection aliases already verified by scripts/check_abc.py.
-    witt_aliases = """
-noncomputable section
-namespace v896959
-end v896959
-namespace w439130
-abbrev v023688 := RationalAbcReading.integerLogHeight
-namespace v447140
-abbrev v285448 := RationalAbcReading.PrimeSelection RationalAbcReading.WeightedPoint.terminalVanishing
-end v447140
-end w439130
-namespace w357961.w560388.w846893
-namespace w080701
-abbrev w702044 (p : ℕ) [Fact p.Prime] := RationalAbcReading.Certificates.PrimeFieldClosure p
-end w080701
-abbrev null (p : ℕ) (K : Type) [Field K] {ι κ φ : Type} :=
-  @RationalAbcReading.WeightedPoint.nullFiltration p K _ ι κ φ
-abbrev ev {p : ℕ} {ι : Type} (K : Type) [CommRing K] (dep : ι → ℕ)
-    {S : Type} [CommRing S] [Algebra K S] :=
-  @RationalAbcReading.WeightedCount.Support.evalWitt p ι K _ dep S _ _
-abbrev w317477 (p : ℕ) {ι : Type} (dep : ι → ℕ) (K : Type) [CommRing K] :=
-  RationalAbcReading.WeightedCount.Support.wittVariables p dep K
-abbrev w199037 (p : ℕ) {ι : Type} (dep : ι → ℕ) (K : Type) [Field K] :=
-  RationalAbcReading.Certificates.liftForm p dep K
-abbrev w664217 (p : ℕ) [Fact p.Prime] (K : Type) [CommRing K] {ι : Type} :=
-  @RationalAbcReading.WeightedPoint.integerWittPoint p _ K _ ι
-end w357961.w560388.w846893
-end
-"""
+    # Replay the actual Witt coordinates, lift, log height, filtration and
+    # prime-selection predicate in their original namespaces.
+    witt_sources = "\n".join([
+        "noncomputable section",
+        original(directory, "P.M36453", (8, 36), (40, 43), (45, 45), (47, 47), (55, 78),
+                 (88, 89), (93, 93), (106, 106)),
+        original(directory, "P.M28689", (8, 14), (66, 66)),
+        original(directory, "P.M13756", (16, 16), (18, 20), (334, 334)),
+        original(directory, "P.M58801", (9, 12), (17, 18), (162, 162)),
+        original(directory, "P.M56484", (9, 10), (13, 13), (78, 101), (121, 121)),
+        "end",
+    ])
     m97282 = strip_imports(original(directory, "P.M97282")) + "\nend\nend\n"
     m21204 = strip_imports(original(directory, "P.M21204")) + "\nend\nend\n"
     m94612 = strip_imports(original(directory, "P.M94612")) + "\nend\n"
@@ -354,7 +689,7 @@ end
         "namespace w403962.w926509",
         "open w439130 w439130.v447140",
         "open w357961 w357961.w560388.w846893 MvPolynomial",
-        original(directory, "P.M75506", (38, 42), (92, 97), (122, 125), (134, 138)),
+        original(directory, "P.M75506", (11, 57), (63, 117), (122, 126), (134, 146), (158, 168)),
         "end w403962.w926509",
         "end",
     ])
@@ -369,9 +704,24 @@ end
         "w199718_m11173",
         strip_imports(original(directory, "P.M11173")),
     ) + "\nend\nend\n"
-    m19983 = strip_imports(original(directory, "P.M19983")) + "\nend\n"
+    m71398 = strip_imports(original(directory, "P.M71398")) + "\nend\nend\n"
+    m79108 = strip_imports(original(directory, "P.M79108")) + "\nend\nend\n"
+    m02479 = strip_imports(original(directory, "P.M02479")) + "\nend\nend\n"
+    # Skip unused opens of Mathlib's Liouville namespace and P.M23309's
+    # v896959. P.M07083 refers to its source helpers as w965034.Liouville.*.
+    m07083 = "\n".join([
+        original(directory, "P.M07083", (5, 8)),
+        "open w439130 w439130.v447140 w357961 w357961.w560388.w846893 MvPolynomial",
+        original(directory, "P.M07083", (11, 249)),
+        "end\nend",
+    ])
+    m19983 = original(directory, "P.M19983", (3, 6), (9, 21)) + "\nend\nend\n"
+    m30137 = strip_imports(original(directory, "P.M30137")) + "\nend\nend\n"
+    m85093 = strip_imports(original(directory, "P.M85093"))
+    m74519 = strip_imports(original(directory, "P.M74519")) + "\nend\n"
+    m33124 = strip_imports(original(directory, "P.M33124")) + "\nend\nend\n"
     m45235 = strip_imports(original(directory, "P.M45235")) + "\nend\nend\n"
-    m95651 = strip_imports(original(directory, "P.M95651")) + "\nend\nend\n"
+    m95651 = strip_imports(original(directory, "P.M95651")) + "\nend\n"
     m29167 = strip_imports(original(directory, "P.M29167")) + "\nend\nend\n"
     m42982 = strip_imports(original(directory, "P.M42982")) + "\nend\nend\n"
     m45653_cutoff = "\n".join([
@@ -381,7 +731,7 @@ end
     stmt = strip_imports(original(directory, "Statements.EffectiveRoth"))
     pair_literals = ",\n    ".join(f"(`{a}, `{b})" for a, b in PAIRS)
     return "\n".join([
-        witt_aliases,
+        witt_sources,
         m97282,
         m21204,
         m94612,
@@ -395,6 +745,14 @@ end
         m69746,
         m38082,
         m11173,
+        m71398,
+        m79108,
+        m02479,
+        m07083,
+        m30137,
+        m85093,
+        m74519,
+        m33124,
         m19983,
         m45235,
         m95651,
@@ -402,7 +760,10 @@ end
         m42982,
         m45653_cutoff,
         stmt,
-        DEFINITION_RFL_CHECKS,
+        DEFINITION_RFL_CHECKS.replace(
+            "WEIGHTED_HEADER",
+            original(directory, "P.M79108", (227, 238)).replace("theorem w517891", "example").rstrip(),
+        ),
         CHECK_PAIRS.replace("PAIRS", pair_literals),
     ])
 
@@ -423,8 +784,8 @@ def main():
                    cwd=ROOT, check=True)
     if args.directory:
         print("Replayed the selected project 11 excerpts and compared the listed Effective Roth "
-              "declarations. The top-level reduction still requires two-stage prime selection, "
-              "the nonvanishing witness family, and the cutoff comparison.")
+              "declarations. The uniform corollary assumes elimination and the uniform "
+              "two-stage prime-selection bound used for rational abc.")
     else:
         print("Source comparisons skipped. Pass the directory containing archives 10 and 11.")
 

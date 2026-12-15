@@ -4,7 +4,7 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 > **Work in progress.** [Complete source trees for 41 of 41 statements](Edition/STATUS.md) are available as reading drafts. **0 of 41** have a full Lean build and mathematical review here. The [rational abc teaching draft](RationalAbc.lean) still assumes elimination and uniform prime selection. [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) cover the original projects.
 
-**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 174 whole-file drafts in the teaching materials
+**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 187 whole-file drafts in the teaching materials
 
 <!-- edition-coverage -->
 **[Proof library drafts](Edition/)** · 100,481 of 100,481 original paths (100.00%) · 44,128 reading modules · 282,390 proposed names
@@ -16,7 +16,7 @@ Coverage measures byte-for-byte source recovery. It includes the 41 unchanged st
 
 [Walk through rational abc](RATIONAL_ABC.md) · [Read the guides to all 41 statements](Guides/) · [Browse all 56 proof entry points](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
 
-**[Effective Roth](EffectiveRoth.lean#L84-L101)** · The standalone argument now derives the [positive-input bound](EffectiveRoth/PrimeContradiction.lean#L85) by contradiction. It needs two-stage prime selection, [parameters](EffectiveRoth/PointWeights.lean#L38) with a [nonvanishing witness](EffectiveRoth/PrimeContradiction.lean#L62-L72), and a comparison of the resulting cutoff with the published cutoff. [Follow the change of coordinates](EffectiveRoth/PositiveReduction.lean) or [replay the checks](CONTRIBUTING.md#report-what-you-checked).
+**[Effective Roth](EffectiveRoth.lean#L168-L177)** · The teaching proof derives the published bound from the same two open inputs as rational abc. It [constructs the witnesses](EffectiveRoth.lean#L129-L147) using elimination, applies prime selection at [specific levels](EffectiveRoth.lean#L152-L163) and [bounds the cutoff](EffectiveRoth/ExplicitCutoff.lean#L283). [See the assumptions and source comparisons](EffectiveRoth/README.md) or [replay the checks](CONTRIBUTING.md#report-what-you-checked).
 
 ## Rational abc progress
 

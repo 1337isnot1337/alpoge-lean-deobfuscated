@@ -18,14 +18,16 @@ The separate teaching drafts below reorganize selected proofs around the mathema
 
 ## Drafts covering entire source passages
 
-There are **174 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **118** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
+There are **187 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **131** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
 
 | Original module | Reading edition |
 | --- | --- |
 | P.M02305 | [Assembling the local estimate](Integration/LocalEstimate.lean) |
+| P.M02479 | [Encoded points and factor polynomials](EffectiveRoth/PointWeights.lean) |
 | P.M03202 | [Support under power substitution](RationalAbc/Weights/Substitution.lean) |
 | P.M03901 | [Prime selection](RationalAbc/WeightedPoint/Selection.lean) and [terminal contradiction](RationalAbc/WeightedPoint.lean) |
 | P.M06157 | [Height estimates](RationalAbc/Height.lean) |
+| P.M07083 | [Positive-input bounds from two-stage prime selection and a witness](EffectiveRoth/PrimeContradiction.lean) |
 | P.M07410 | [Discretizing the weights and keeping the factor margin](RationalAbc/Fixed/Choices.lean) |
 | P.M09440 | [Transporting weights through evaluation](RationalAbc/Weights/Frame.lean) |
 | P.M09895 | [Scales and slots](RationalAbc/PreliminaryBounds.lean) · [Stage tests](RationalAbc/PreliminarySelection.lean) · [Full grid](RationalAbc/Product/GridTransfers.lean) · [Expanded point](RationalAbc/Fixed/Data.lean) · [Embedding](RationalAbc/TerminalReduction.lean) |
@@ -44,6 +46,7 @@ There are **174 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M16142 | [Length bounds for translated thresholds](Integration/LiftThresholdBounds.lean) |
 | P.M17311 | [Derivatives of powers of an ideal](RationalAbc/Elimination/IdealPowerDerivative.lean) |
 | P.M19226 | [Saturation and independence of polynomial iterates](RationalAbc/Elimination/SaturatedIterateDeterminant.lean) |
+| P.M19983 | [Computability of arithmetic operations on natural numbers](EffectiveRoth/Computability.lean) |
 | P.M20129 | [Monotonicity of the recursive grid bound](RationalAbc/PreliminaryBounds.lean) |
 | P.M20280 | [Reducing a finite-dimensional subspace](RationalAbc/Elimination/SubspaceReduction.lean) |
 | P.M20664 | [Slack, grid order and counting bounds](RationalAbc/PreliminaryBounds.lean) |
@@ -52,12 +55,15 @@ There are **174 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M26972 | [Lift a homogeneous form at level zero](RationalAbc/Elimination/HomogeneousLiftLevelZero.lean) |
 | P.M28370 | [Loss in one coordinate of a shifted box](Integration/CoordinateKernel.lean) |
 | P.M28573 | [Transferring powers of lifted factors](RationalAbc/Transfers/Factor.lean) |
+| P.M29167 | [Dehomogenization of squarefree binary forms](EffectiveRoth/Dehomogenize.lean) |
 | P.M29515 | [The derivative ideal and its weight components](RationalAbc/Certificates/Ideal.lean) |
 | P.M29792 | [Auxiliary polynomial](RationalAbc/Auxiliary.lean) and [certificate family](RationalAbc/Certificates.lean) |
+| P.M30137 | [Homogeneous Sylvester determinants and nonzero resultants](EffectiveRoth/Resultant.lean) |
 | P.M30284 | [From common vanishing to a translated span](RationalAbc/LocalEstimate/TranslatedSpan.lean) |
 | P.M30838 | [Extract an irreducible factor](RationalAbc/Elimination/IrreducibleFactor.lean) |
 | P.M31342 | [Unique remainders for weighted monic generators](RationalAbc/Elimination/BoxRemainder.lean) |
 | P.M32309 | [Product density and truncation of Gaussian pairs](RationalAbc/LocalEstimate/Density.lean) |
+| P.M33124 | [Admissible parameters for the binary witness](EffectiveRoth/WitnessParameters.lean) |
 | P.M33131 | [Budget estimates](RationalAbc/Product/Budget.lean) · [Loss rate](RationalAbc/Terminal/Upper.lean) · [Slot depth](RationalAbc/Transfers/Centered.lean) |
 | P.M34782 | [Ordered product of the projection factors](Integration/ProjectionFactors.lean) |
 | P.M34862 | [Second-stage membership](RationalAbc/Membership/SecondStage.lean) |
@@ -77,9 +83,11 @@ There are **174 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M42316 | [Two decompositions of a binary form](RationalAbc/Membership/BinaryForms.lean) |
 | P.M42359 | [Powers of weight spaces and the null filtration](RationalAbc/Product/Powers.lean) |
 | P.M42692 | [Vanishing in three frames](RationalAbc/Auxiliary/Vanishing.lean) |
+| P.M42982 | [Factorization into distinct linear forms over Witt vectors](EffectiveRoth/WittFactorization.lean) |
 | P.M43231 | [Finding a stage that witnesses nonvanishing](RationalAbc/TerminalReduction.lean) |
 | P.M43350 | [Length surviving the product of shifts](Integration/BoxKernel.lean) |
 | P.M44334 | [Preserve downward-closed support](RationalAbc/Elimination/ClosedSupportDerivative.lean) |
+| P.M45235 | [Computability of the binary logarithm and Roth cutoffs](EffectiveRoth/Computability.lean) |
 | P.M45432 | [Length bounds for a lift](RationalAbc/LocalEstimate/LiftLength.lean) and [original input](Integration/LowWeightProjection.lean) |
 | P.M48219 | [Division up to a strict weight cutoff](RationalAbc/LocalEstimate/Division.lean) |
 | P.M48633 | [Weights under a Witt matrix](RationalAbc/Weights/Frame.lean) |
@@ -113,14 +121,17 @@ There are **174 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M69746 | [Coordinate changes and the coefficient norm](EffectiveRoth/CoordChange.lean) |
 | P.M70114 | [Exponential tail for the degree](RationalAbc/Weights/Tail.lean) |
 | P.M71072 | [Parameters](RationalAbc/PreliminaryBounds.lean) · [Choices and stage system](RationalAbc/PreliminarySelection.lean) · [Rule test](RationalAbc/Fixed/WellFormed.lean) |
+| P.M71398 | [Logarithmic weight bounds at both stages](EffectiveRoth/PointWeights.lean) |
 | P.M72643 | [Weighted filtration and a monic relation](RationalAbc/Elimination/WeightedFiltration.lean) |
 | P.M73078 | [Splitting and transfer](RationalAbc/Transfers/Relation.lean) · [Shared join lemma](RationalAbc/Transfers/Copy.lean) |
 | P.M74499 | [Growth](RationalAbc/Growth.lean) and [explicit cutoff](RationalAbc/Cutoff.lean) |
 | P.M74503 | [Strict weighted dimension inequality](RationalAbc/Weights/Dimension.lean) |
+| P.M74519 | [Two bounded-degree decompositions of a binary monomial](EffectiveRoth/BinaryForms.lean) |
 | P.M76242 | [Sum over excess constraints](RationalAbc/Weights/Excess.lean) |
 | P.M76710 | [Degree, linearity and length of coefficient projections](Integration/CoefficientProjections.lean) |
 | P.M77181 | [Logarithmic gap](RationalAbc/LogGap.lean) |
 | P.M77618 | [Witt coordinate substitution](RationalAbc/Membership/CoordinateSubstitution.lean) |
+| P.M79108 | [Weighted binary form bounds from one-stage prime selection and a witness](EffectiveRoth/ValueBounds.lean) |
 | P.M81871 | [Integer coefficients of Witt derivatives](RationalAbc/Elimination/WittRepresentationConvolution.lean) and [products of spans](RationalAbc/Elimination/DerivativePowerSlotSpan.lean) |
 | P.M82031 | [Degree, weights and index sets](RationalAbc/Weights/Basic.lean) and [harmonic balance](RationalAbc/Harmonic.lean) |
 | P.M83101 | [Grid bounds for lifted weights](Integration/LiftWeightBounds.lean) |
@@ -128,6 +139,7 @@ There are **174 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M84377 | [Divisibility from a gap in the support](RationalAbc/Auxiliary/Divisibility.lean) |
 | P.M84465 | [Explicit height for the local estimate](RationalAbc/LocalEstimate/Height.lean) |
 | P.M85002 | [Grid extension and elimination](Integration/Elimination.lean) |
+| P.M85093 | [Good reduction outside the primes dividing a bounded resultant product](EffectiveRoth/GoodReduction.lean) |
 | P.M85644 | [Variable support of divisors](RationalAbc/Elimination/Support.lean) |
 | P.M86852 | [Extremal weights in products](RationalAbc/Elimination/ProductWeights.lean) |
 | P.M86911 | [Cutoff reduction](RationalAbc/Reduction.lean) |
@@ -135,6 +147,7 @@ There are **174 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M93701 | [Reduce the one-slot zero criterion to level zero](RationalAbc/Elimination/OneSlotCriterion.lean) |
 | P.M94397 | [Polynomial degree and coefficients](RationalAbc/WeightedPoint/PolynomialBounds.lean) |
 | P.M94612 | [Lower bound on the norm of a nonzero form](EffectiveRoth/Basic.lean) |
+| P.M95651 | [Witt-adic completeness and lifting simple roots](EffectiveRoth/WittHensel.lean) |
 | P.M96790 | [Mean degree and harmonic sum](RationalAbc/Weights/Mean.lean) |
 | P.M98521 | [Lifts](Integration/Lifts.lean) |
 | Q.M31110 | [Witt coefficient bounds via Laurent polynomials](RationalAbc/Weights/DegreeBound.lean) |
@@ -188,7 +201,7 @@ A statement can have multiple [proof entry points](data/targets.tsv). The table 
 | [EffectiveMordell](Guides/EffectiveMordell.md) | [03](EntryPoints/project-03/EffectiveMordell.lean) | [3,648 modules](Edition/Statements/EffectiveMordellProved.lean) |
 | [EffectiveMordellSharp](Guides/EffectiveMordellSharp.md) | [03 · A](EntryPoints/project-03/EffectiveMordellSharpA.lean), [06 · B](EntryPoints/project-06/EffectiveMordellSharpB.lean) | [Part A, 2,963 modules](Edition/Statements/EffectiveMordellSharpProvedA.lean) · [Part B, 4,263 modules](Edition/Statements/EffectiveMordellSharpProvedB.lean) |
 | [EffectiveRidout](Guides/EffectiveRidout.md) | [03](EntryPoints/project-03/EffectiveRidout.lean) | [3,003 modules](Edition/Statements/EffectiveRidoutProved.lean) |
-| [EffectiveRoth](Guides/EffectiveRoth.md) | [11](EntryPoints/project-11/EffectiveRoth.lean) | [2,564 modules](Edition/Statements/EffectiveRothProved.lean) · [Conditional reduction](EffectiveRoth.lean) |
+| [EffectiveRoth](Guides/EffectiveRoth.md) | [11](EntryPoints/project-11/EffectiveRoth.lean) | [2,564 modules](Edition/Statements/EffectiveRothProved.lean) · [Conditional reduction](EffectiveRoth.lean#L168-L177) · [Comparison coverage](EffectiveRoth/README.md) |
 | [EffectiveShafarevich](Guides/EffectiveShafarevich.md) | [02](EntryPoints/project-02/EffectiveShafarevich.lean) | [3,268 modules](Edition/Statements/EffectiveShafarevichProved.lean) |
 | [EffectiveSubspace](Guides/EffectiveSubspace.md) | [11](EntryPoints/project-11/EffectiveSubspace.lean) | [2,716 modules](Edition/Statements/EffectiveSubspaceProved.lean) |
 | [ErdosSzemeredi](Guides/ErdosSzemeredi.md) | [03](EntryPoints/project-03/ErdosSzemeredi.lean) | [3,736 modules](Edition/Statements/ErdosSzemerediProved.lean) |

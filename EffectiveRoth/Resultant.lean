@@ -13,11 +13,11 @@ Viewed through `MvPolynomial.finSuccEquiv`, a homogeneous binary form of degree
 `d` becomes a univariate polynomial whose `k`-th coefficient has degree `d - k`
 in the remaining variable. The same holds with shift `d - 1` for its formal
 derivative, making every entry of the Sylvester matrix weighted homogeneous of
-matching row/column weight and forcing the resultant to be supported on a
-single monomial.
+matching row/column weight and forcing the resultant to be supported on at
+most one monomial.
 
-The second half establishes that over a UFD `B`, two polynomials with no common
-prime factor of positive degree have nonzero resultant, and that a squarefree
+The second half establishes that over a UFD `B`, if `f ≠ 0` and `f, g` have no common
+prime factor of positive degree then their resultant is nonzero. A squarefree
 polynomial over a characteristic-zero domain shares no such prime factor with
 its derivative.
 -/
