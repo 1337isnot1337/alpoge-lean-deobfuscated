@@ -358,7 +358,7 @@ theorem auxiliary_problem_standard (hCoverCenter : CoverCenterHypotheses.{u}) (S
   case smooth =>
     rw [CoordinateCoverResolutionEquations.auxiliary_problem_structure_map]
     exact smooth_proj_comp hCoverCenter S hV s s.length (le_refl s.length)
-  case hValid =>
+  case hChart8 =>
     rw [CoordinateCoverResolutionEquations.auxiliary_problem_structure_map, CoordinateCoverResolutionEquations.auxiliary_problem_boundary]
     exact hNormalCrossings2
   case ideal_ne_zero =>
