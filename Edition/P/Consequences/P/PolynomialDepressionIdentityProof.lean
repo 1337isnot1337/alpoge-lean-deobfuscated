@@ -1,6 +1,22 @@
 /- Reading edition
-Proves the depression identity for integer polynomials of degree n ≥ 2 by building an
-explicit remainder of degree at most n−2 after the shift x ↦ n·a·x + b.
+P.M13568 · Completing the d-th power of an integer polynomial
+
+Let P have degree d ≥ 2, leading coefficient a and next coefficient b. There is an integer
+polynomial R of degree at most d − 2 with
+  d^d a^(d − 1) P(x) = (dax + b)^d + R(dax + b) for every integer x.
+For P = 3x² + x + 5 this is 12 P(x) = (6x + 1)² + 59. For d = 2 the polynomial R is constant.
+
+The factor d^d a^(d − 1) clears the denominators (source lines 42–51). Put z = dax. For i < d
+the term a_i x^i becomes a_i d^(d − i) a^(d − 1 − i) z^i, with nonnegative exponents, and the
+leading term becomes z^d.
+
+Now put w = z + b, so z = w − b. The remainder is defined in lines 10–13 as
+  R(w) = (w − b)^d − w^d + Σ a_i d^(d − i) a^(d − 1 − i) (w − b)^i, summed over i < d.
+It has degree at most d − 2 (lines 15–33). The coefficient of w^d cancels. The coefficient of
+w^(d − 1) is −db from (w − b)^d, and +db from the term i = d − 1, whose factor is b · d. The
+shift by b is chosen to make these two cancel.
+
+P.M62777 uses this with P(x) = n!, where the degree d − 2 of R is decisive.
 -/
 
 module
