@@ -128,6 +128,344 @@ The source first checks evaluation of a finite sum of scaled derivations by indu
 3. **Cut repeatedly.** In `P.M24442 43–101, 120–131` the induction requires $N<\operatorname{ht}(I_Z)+n$ on each irreducible piece. Split into components. Keep a component with no dominance witness. Otherwise intersect it with the new equation, preserving all relevant points. This is a proper cut because the equation is nonzero somewhere on the component. Every resulting irreducible piece has a strictly larger prime vanishing ideal, so the height increases by at least one and the recursion can use $n-1$. The call starts at $s+1$ for ambient dimension at most $s$.
 4. **Recover the finite extension.** In `P.M93769 111–120` a linear map from $k^{N\sigma}$ to $k^N$ lets each $K$-coordinate tuple lift to an $\Omega$-coordinate tuple. Cover the inverse image and take the Zariski closures of the linear images. The proof transports any hypothetical dominance witness on such a closure back to the corresponding piece. The separate bound on the equations of these closures appears in `P.M16746 64–66`. Finally `P.M87477 7–20` obtains a cover with at most $a$ pieces of degree bound $b$ and $ab+a+b\le B$.
 
+### The arithmetic input: exceptional numbers and their generated field
+
+The exceptional-field estimate invoked in the rational-model argument
+is proved in P.M09050, using the integer-polynomial and number-field
+estimates of P.M99008. Here write $T_j(g)$ for the original arithmetic
+growth function `T j g`, not for the function $U(j,g)$ used for
+the later uniform bounds.
+
+**Integer polynomials in one variable.**
+In [P.M99008 8–22](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99008.lean#L8-L22), define
+$
+L(p)=\sum_{i\in\operatorname{supp}p}|p_i|
+$
+for $p\in\mathbb Z[X]$.
+The algebra equivalence between univariate polynomials and
+multivariate polynomials on the singleton variable set identifies
+the coefficient at exponent $i$ with the coefficient at the
+finitely supported exponent whose only value is $i$.
+The support correspondence is a bijection; hence the coefficient
+absolute-value sum is unchanged (`w418779`).
+For the same reason the bound on total degree of the multivariate
+polynomial is exactly the bound on the univariate natural degree
+(`w917819`).
+The proof includes the zero polynomial: both degree bounds are
+verified using the absence of nonzero coefficients beyond the bound.
+Evaluation at the singleton tuple with value $a$ equals ordinary
+univariate evaluation at $a$ (`w954094`).
+
+Consequently [P.M09050 14–18](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09050.lean#L14-L18)
+gives the following characterization of the source's predicate
+`w536022` (reading `IsExceptionalNumber`):
+$
+a\in S_g\quad\Longleftrightarrow\quad
+\exists p\in\mathbb Z[X]\setminus\{0\},\
+\deg p\le g,\ L(p)\le2^g,\ p(a)=0.
+$
+The equivalence preserves nonzeroness, the degree condition, the
+coefficient sum and the evaluation identity in both directions.
+In particular this is not a condition requiring the minimal
+polynomial of $a$ to be monic over the integers.
+For the source's separate size predicate `v074912`,
+the certificate instead bounds each coefficient in absolute
+value by $g$, as well as the degree by $g$.
+The support contains at most $g+1$ exponents.
+The inequality $(g+1)g\le2^{g+2}$ is proved by induction
+in [P.M99008 23–29](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99008.lean#L23-L29).
+Thus such a certificate gives $L(p)\le2^{g+2}$,
+and hence membership in $S_{g+2}$ (`w324344`).
+This explains the two-unit budget enlargement rather than
+identifying the two size predicates.
+
+**Bounding all the exceptional numbers at once.**
+In [P.M09050 20–36](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09050.lean#L20-L36),
+the earlier bounded-polynomial count `w074208` gives
+a finite family of all bounded integer polynomials in the
+singleton variable, including the zero polynomial if it
+satisfies the size predicate.
+After identifying them with univariate polynomials, take
+the union of their finite sets of algebraic roots and
+filter this union by membership in $S_g$.
+The root multiset of the zero polynomial in Lean is empty;
+this use of root multisets does not identify its actual
+zero locus with a finite set.
+Every element of $S_g$ occurs in the union because its
+certificate is nonzero.
+Conversely the final filter ensures that every element
+retained belongs to $S_g$.
+For each polynomial the cardinality of the root finset is
+at most the cardinality of its root multiset, hence at most
+its natural degree, which is at most $g$.
+The bound on the number of polynomials is compared with
+$T_9(g)$ in line 25 using the earlier growth identities.
+Multiplication by $g$ is absorbed into $T_{10}(g)$ by
+the indexed growth rule in line 29.
+Thus `w361913` gives a finset $s$ with
+$
+S_g=s,\qquad |s|\le T_{10}(g).
+$
+It does not enumerate only irreducible certificates;
+repeated roots and roots common to different polynomials
+cannot increase the upper bound.
+
+**Bounds on a leading-coefficient multiple of a root.**
+Write $d=\deg p$ and $c=p_d$ for a nonzero integer polynomial.
+The leading coefficient belongs to the support, so
+$|c|\le L(p)$ by a single term of the coefficient sum
+([P.M99008 30–32](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99008.lean#L30-L32)).
+If $z$ is a complex root of $p$, the estimate
+`v485831` in [33–47](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99008.lean#L33-L47) is
+$
+|cz|\le L(p).
+$
+When $|z|\le1$, use the leading-coefficient bound directly.
+Otherwise $|z|>1$ and the root equation gives
+$
+cz^d=-\sum_{i\in\operatorname{supp}p,\ i\ne d}p_i z^i.
+$
+Each exponent on the right satisfies $i+1\le d$.
+Multiply the triangle inequality by $|z|$ and compare
+each resulting power $|z|^{i+1}$ with $|z|^d$.
+After cancelling the positive common power $|z|^d$,
+the result is bounded by the sum of the absolute values
+of the nonleading coefficients, hence by $L(p)$.
+The two cases avoid any division by $z$ when $z=0$.
+
+For a root $x$ in a number field $F$, the element $cx$ is
+integral over $\mathbb Z$ by the leading-coefficient
+integrality theorem used at [P.M99008 60](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99008.lean#L60-L60).
+Every complex embedding $\phi$ sends the root equation to
+the same integer polynomial evaluated at $\phi(x)$.
+Applying the preceding estimate gives
+$|\phi(cx)|\le L(p)$ (line 61).
+Both the integrality and the conjugate bound concern $cx$;
+the root $x$ itself is not assumed integral.
+
+**Height of a root of an integer polynomial.**
+In [P.M99008 64–87](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99008.lean#L64-L87), assume
+$L(p)\le2^g$ and put $D=[F:\mathbb Q]$.
+The source writes $x$ as the ratio of the integral pair
+$(cx,c)$, using $c\ne0$.
+The projective multiplicative height formula for this pair
+has one local maximum at each place.
+At each finite place both entries have absolute value
+at most one by integrality.
+At each infinite place both entries have absolute value
+at most $2^g$: for $cx$ use the conjugate estimate,
+and for $c$ use the leading-coefficient estimate.
+The sum of the infinite-place multiplicities is $D$.
+The finite-place product is at most one, so
+$
+\operatorname{mulHeight}_1(x)\le(2^g)^D.
+$
+Taking logarithms, the source uses $\log 2<0.9$ and
+nonnegativity of the natural budgets to obtain
+$
+\operatorname{logHeight}_1(x)\le(g+1)D.
+$
+This is the field-dependent height appearing in the
+number-field calculation. The normalized height in the
+exceptional-number predicate is obtained by dividing
+by the positive degree $D$.
+
+**Bounding the degree of a field generated by a finite root set.**
+In [P.M99008 48–58](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99008.lean#L48-L58),
+`v301926` takes a finite set $s$ of elements of an
+extension of $\mathbb Q$. Each has a nonzero annihilating
+polynomial over $\mathbb Q$ of degree at most $g$.
+The proof inducts on the finset.
+For the empty set the generated field is $\mathbb Q$,
+of dimension $1=g^0$.
+For an insertion $z$ not already in $s$, the generated field
+is the supremum of $\mathbb Q(z)$ and $\mathbb Q(s)$.
+The degree of $\mathbb Q(z)$ is the degree of the minimal
+polynomial of $z$, at most the degree of the given
+nonzero annihilating polynomial.
+The degree of the supremum is bounded by the product of
+the two degrees.
+Together with the induction hypothesis this gives
+$
+[\mathbb Q(s):\mathbb Q]\le g^{|s|}.
+$
+The argument does not assert equality or disjointness of
+the fields generated by the individual elements.
+
+Now in [P.M09050 76–93](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09050.lean#L76-L93),
+choose an integer certificate $p_a$ for each $a\in S_g$.
+Mapping coefficients into $\mathbb Q$ preserves nonzeroness
+by injectivity and gives a rational annihilating polynomial
+of degree at most $g$.
+The exceptional field $F_g=\mathbb Q(S_g)$ is finite
+dimensional, by adjoining the finitely many algebraic elements.
+The previous degree bound and $|S_g|\le T_{10}(g)$ give
+$[F_g:\mathbb Q]\le T_{12}(g)$ through the growth comparison
+at line 87.
+The source installs the number-field structure of $F_g$
+at this point, before using its heights and discriminant.
+The certificate for $a$ also vanishes on the corresponding
+element of $F_g$: evaluation commutes with inclusion into
+$\overline{\mathbb Q}$, and that inclusion is injective.
+Using the height estimate just proved and the normalized
+height identity in line 89 yields $h(a)\le g+1$ for $a\in S_g$.
+
+**Converting a normalized height bound back to a certificate.**
+For [P.M09050 37–42](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09050.lean#L37-L42),
+`v602423` bounds $|\phi(x)|$ for any complex embedding
+by $\operatorname{mulHeight}_1(x)$.
+In the product formula for the affine height, the factor
+at the infinite place associated to $\phi$ dominates
+$|\phi(x)|$ (its multiplicity is positive).
+Every other factor is at least one, so the whole product
+dominates that one factor.
+In [43–70](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09050.lean#L43-L70), let
+$D=[F:\mathbb Q]\le T_{12}(g)$ and suppose
+$\operatorname{logHeight}_1(x)\le gD$.
+Exponentiate and use $\exp(1)<3$ to get
+$
+\operatorname{mulHeight}_1(x)\le H=3^{gD}.
+$
+The source bounds $H$ in its indexed growth system
+at level three relative to $T_{12}(g)$.
+The denominator-clearing theorem for affine height gives
+a positive natural integer $n\le H$ with $nx$ integral.
+For each complex embedding,
+$
+|\phi(nx)|=n|\phi(x)|\le H^2.
+$
+Apply the integral minimal-polynomial estimate
+`v182749` of [P.M20502 126–133](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M20502.lean#L126-L133):
+for an integral element all of whose conjugate norms
+are bounded by $B\ge1$, its integer minimal polynomial
+has degree at most $D$ and each coefficient is bounded
+by $B^D D^D$.
+Here use $B=H^2$ and write $q=\minpoly_{\mathbb Z}(nx)$.
+The source chooses
+$
+p(X)=q(nX).
+$
+It is nonzero: its coefficient in the degree of the monic
+polynomial $q$ is $n^{\deg q}\ne0$.
+It vanishes at $x$ by composition of evaluation.
+For indices above $\deg q$ its coefficients are zero.
+For other indices the coefficient identity gives
+$|p_j|=|q_j|n^j$.
+The estimates used at lines 66–70 therefore give
+$
+|p_j|\le (H^2)^D D^D H^D.
+$
+The indexed product and power comparisons absorb this
+expression into $T_{19}(g)$, also bounding the degree
+by $T_{19}(g)$. This produces a certificate with
+the separate coefficientwise size predicate.
+
+In the assembly [P.M09050 98–99](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09050.lean#L98-L99),
+take $x\in F_g$ with normalized height at most $g$.
+Multiplication by the positive degree of $F_g$ gives
+the required field-dependent logarithmic-height hypothesis.
+The preceding lemma produces the size-$T_{19}(g)$ certificate;
+the coefficient-sum conversion enlarges the size by two,
+and the growth comparison in line 99 gives
+membership in $S_{T_{20}(g)}$.
+This implication is restricted to elements of $F_g$.
+It is not a uniform degree bound on arbitrary algebraic
+numbers of small normalized height.
+
+**The discriminant bound for the generated field.**
+The remaining input is `w739387` of
+[P.M99008 88–109](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99008.lean#L88-L109).
+Take a number field $F$ of degree $D$, a finite family
+$w_0,\ldots,w_{N-1}$ of integral elements, and assume
+agreement on all $w_j$ forces two complex embeddings
+to coincide. Suppose all conjugates of the $w_j$ have
+norm at most $h$, and $N,h,D\le t$, $14\le t$.
+
+The primitive-element input
+[P.M20502 67–89](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M20502.lean#L67-L89)
+supplies an integral generator $\zeta$ for $F/\mathbb Q$
+with
+$
+|\phi(\zeta)|\le N(D^2N+1)^N h
+$
+for every embedding.
+To see the bound, for each ordered pair of distinct
+embeddings $\phi,\psi$ the polynomial
+$\sum_j(\phi(w_j)-\psi(w_j))Y^j$ is nonzero by separation.
+The product over distinct pairs is nonzero and has
+degree at most $D^2N$.
+Choose an integer $a$ in $0,\ldots,D^2N$ outside its roots.
+Then $\zeta=\sum_j a^j w_j$ is integral and its values
+under different embeddings are distinct.
+The primitive-element criterion gives $\mathbb Q(\zeta)=F$,
+and the triangle inequality gives the stated bound.
+The proof only needs separation of embeddings, not that
+the $w_j$ form a basis.
+
+Using $N,h,D\le t$, the elementary power-of-two estimates
+at lines 91–96 bound the conjugates of $\zeta$ by
+$
+2^{\,t+(3t+1)t+t}.
+$
+Take the power basis $1,\zeta,\ldots,\zeta^{D-1}$.
+Each entry is integral, and its conjugates are bounded by
+$B=2^{(t+(3t+1)t+t)t}$.
+The determinant input
+[P.M20502 98–124](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M20502.lean#L98-L124)
+bounds the absolute value of the discriminant of this
+integral basis by $D!(DB^2)^D$.
+Indeed the trace of each product of two basis elements
+is bounded by $DB^2$ using the sum over embeddings.
+The trace matrix is nonsingular because the elements
+form a rational basis; the determinant expansion gives
+the factorial bound. Relative to an integral basis of
+the ring of integers, its determinant differs from
+the field discriminant by the square of an integer
+change-of-basis determinant. Thus the field discriminant
+divides this nonzero integral-basis discriminant.
+With $D\le t$ and $t\ge14$, the elementary inequalities
+at [P.M99008 104–109](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M99008.lean#L104-L109)
+absorb the determinant estimate into $2^{t^5}$.
+The result is $|\operatorname{disc}F|\le2^{t^5}$.
+
+In [P.M09050 106–113](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09050.lean#L106-L113),
+apply this to $F=F_g$ with the finite list of integral elements
+$w_a=\operatorname{lc}(p_a)a$ indexed by $a\in S_g$.
+They are integral by the leading-coefficient lemma and
+their conjugates are bounded by $L(p_a)\le2^g$.
+If two embeddings agree on all $w_a$, they agree on every
+$a\in S_g$: cancel the nonzero integer $\operatorname{lc}(p_a)$,
+which both embeddings fix. Since $S_g$ generates the field,
+the embeddings coincide.
+The previous estimates verify the input with
+$t=T_{12}(g)$, including $14\le t$.
+The final growth comparison at line 110 bounds the
+discriminant by $T_{20}(g)$.
+The degree estimate is enlarged to $T_{15}(g)$ for
+the stated exceptional-field predicate.
+
+The remaining clauses in the assembly [P.M09050 94–105](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09050.lean#L94-L105)
+use the earlier coefficientwise-size implication, the linear
+certificate $X-q$ for an integer $q$ with $|q|\le g$,
+and the fixed-field theorem.
+For the linear certificate the budget is $g+1$;
+the case $g=0$ is handled separately since then $q=0$.
+An automorphism fixing every element of $S_g$ fixes
+its generated field, and conversely.
+The fixed-field identity for the fixing subgroup of $F_g$
+therefore shows that an element fixed by all such automorphisms
+belongs to $F_g$.
+These conclusions, together with the count, height,
+certificate, degree and discriminant estimates, are exactly
+the conjunction `w181703` in
+[P.M01073 13–16](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M01073.lean#L13-L16).
+They supply the exceptional-field and exceptional-number
+bounds used in the rational model, with no assumption
+that the exceptional-number set itself is a field.
+
+See the [reading integer-polynomial bounds](../Edition/P/AdditionalResults/I/IntegerPolynomialRootAndFieldBounds.lean#L13-L114)
+and [exceptional-number assembly](../Edition/P/AdditionalResults/B/BoundedAlgebraicNumberEstimates.lean#L19-L118).
+
 ### How the height input reaches the three conclusions
 
 The intermediate assembly in [P.M93940 20–34](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M93940.lean#L20-L34) is a chain of applications of earlier theorems. Its single explicit height input in the final declaration is `w085426 : v805736`, the alternative of [P.M16746 26–28](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M16746.lean#L26-L28) (reading name `ExceptionalOrBoundedHeight`). The table traces how this height alternative enters the final point count. It lists direct calls within P.M93940 only.
