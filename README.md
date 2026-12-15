@@ -6,7 +6,7 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 **All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 81 whole-file drafts · 0 checked
 
-[Browse all 56 proof entry points](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
+[Walk through rational abc](RATIONAL_ABC.md) · [Browse all 56 proof entry points](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
 
 ## Rational abc progress
 
@@ -46,7 +46,9 @@ Take $j=n+2$. The reciprocal of $1-1/j$ is exactly $1+1/(n+1)$. Exponentiating g
 
 Below the cutoff, $c < e^B \le 4^B$. The second estimate bounds $B$ by a double exponential with top argument $12j+65$. The lemma `four_pow_le_tower` shows how to absorb $4^B$ into a triple exponential with top argument $12j+66$. Substituting $j=n+2$ gives the $12n+90$ in the published statement.
 
-Both factors are at least one, so their product works in both cases. The next step is to trace how the original proof obtains **both estimates for the same cutoff**.
+Both factors are at least one, so their product works in both cases. The [walkthrough](RATIONAL_ABC.md) traces how the proof obtains **both estimates for the same cutoff**.
+
+**Try $1+8=9$ with $n=0$.** The distinct primes are $2$ and $3$, so $R=6$. We get $j=2$, exponent $2$ and top argument $12n+90=90$. Here $R^2=36$ already exceeds $9$. The [case split in Lean](RationalAbc/Reduction.lean#L74-L82) tests $\log 9$ against the cutoff. The [outer square](RationalAbc/Height.lean#L17-L19) alone gives $B_2\ge10^8$ since $k\ge1$. Thus the proof takes the small case. For a triple where the large-case radical estimate actually fails, see [$1+80=81$](RATIONAL_ABC.md#4-a-small-test-case-for-contributors).
 
 Why does the cutoff contain $12j+65$? Set $q=\lfloor j/11\rfloor$ and $h=4j-q-2$. Bounding a cubic polynomial over blocks of eleven costs $3q$ in the exponent. The depth contributes $3h$. These floor terms cancel, leaving $54+15+1+3q+3h=12j+64$, one below the published upper bound. See [the calculation](RationalAbc/Cutoff.lean).
 

@@ -1,0 +1,170 @@
+# How the rational abc argument fits together
+
+The central question is how a small radical could force a **nonzero element of a field to vanish**.
+The argument builds a polynomial, chooses a prime, then evaluates that polynomial in characteristic $p$.
+The hardest inputs concern what the polynomial can do and what the prime must avoid.
+
+This guide follows project 11 of the Alpöge–Anonymous–Claude release.
+[MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/project-11/index.html#AbcInequalityRationalsProved)
+apply to the original project. This is a source-level account of the reading edition, with no claim that its integration compiles.
+
+## Three ways to enter the proof
+
+| Start here | What to look for |
+| --- | --- |
+| [The original entry point, renamed](EntryPoints/project-11/AbcInequalityRationals.lean#L1-L33) | It imports the final result from P.M51623 and compares the public definitions with the internal ones. |
+| [The standalone theorem](RationalAbc.lean#L19-L28) | It takes three explicit hypotheses and returns a pair of estimates. These are the dependencies to understand. |
+| [The optional integration](Integration/RationalAbc.lean#L40-L78) | It supplies the three inputs using project 11 lemmas, takes the first estimate, and transports it to the public statement. |
+
+Read the [original modules](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) alongside this guide.
+The [inventory instructions](CONTRIBUTING.md#trace-the-mathematics) explain how to display numbered lines from the archives.
+For the original assembly, start with P.M51623 lines 25–37 and P.M95433 lines 21–27.
+
+## 1. One cutoff, two estimates
+
+Let $a,b$ be coprime positive integers, $c=a+b$, and $R=\prod_{p\mid abc} p$ over distinct primes.
+Write $T_0(x)=x$ and $T_{h+1}(x)=2^{T_h(x)}$. Unsubscripted logarithms are natural.
+For each integer $j\ge 2$ the proof uses a single cutoff $B_j$ satisfying
+
+$$
+B_j\le T_2(12j+65),\qquad
+\log c\ge B_j\quad\Longrightarrow\quad
+(1-1/j)\log c < \log R.
+$$
+
+The [size estimate](RationalAbc/Cutoff.lean#L36-L80) and [large-case implication](RationalAbc/LargeCase.lean#L58-L82)
+must refer to the same cutoff. An existence result for an unspecified threshold would lose the explicit constant.
+
+**Fix the desired exponent.** Put $j=n+2$ for $n\ge0$. The reciprocal of $1-1/j$ is $1+1/(n+1)$.
+Above the cutoff this gives $c\le R^{1+1/(n+1)}$. Below it, $c<e^{B_j}\le4^{B_j}\le T_3(12j+66)$.
+The last step uses $T_2(x+1)=T_2(x)^2$ and $T_2(x)\ge2$.
+Both factors are at least one, so [the two cases give](RationalAbc/Reduction.lean#L60-L111)
+
+$$
+c\le T_3(12n+90)\,R^{1+1/(n+1)}.
+$$
+
+**Fix the triple instead.** For $c\ge4$ and $x=\log_2\log_2\log_2 c>78$, take $j=\lfloor(x-66)/12\rfloor$.
+If $j\ge2$, the [change of base estimate](RationalAbc/LogGap.lean#L28-L64) gives $T_2(12j+65)\le\log c$.
+The floor also gives $x-78<12j$. The result is $\log c-\log R\le12\log c/(x-78)$.
+[The proof handles $j<2$ separately](RationalAbc/LogGap.lean#L67-L120), since then $x-78\le12$ and $\log R\ge0$.
+This is the second estimate in the pair. Only the first is needed for the stated rational abc theorem.
+
+## 2. Which data determine the cutoff?
+
+[Size](RationalAbc/Size.lean#L15-L33) and [Parameters](RationalAbc/Parameters.lean#L15-L38) choose the following values.
+
+| Quantity | Value |
+| --- | --- |
+| Depth exponent and depth | $h=4j-\lfloor j/11\rfloor-2$, $m=2^h$ |
+| Number of power factors per entry | $r=600j$ |
+| Scale and degrees | $t=40(m+1)^2$, $D=10t(2h+5)$, $N=2D+77t$ |
+| Certificate degree bound | $\kappa=(2(m+1)+2)N(2m)!(N+1)^{2m}$ |
+| Size parameter | $k=(r+2)^3(N+1)+4\kappa+2$ |
+
+Let $H$ denote `heightEnvelope explicitGrowth`. The formula is $B_j=H(3r+5,2,m+1,k)+2$.
+There are $3r+5$ variables, three relations and $3r+2$ factor indices. Their common cardinality bound is $3r+5$.
+The second argument counts two stages. The third counts Witt coordinates from level zero through $m$.
+
+To see the linear dependence on $j$, [the height estimate](RationalAbc/Height.lean#L35-L38) and the
+[explicit growth calculation](RationalAbc/Cutoff.lean#L36-L75) give
+
+$$
+\log_2 B_j \le 2^{54}j^2(j+300)(m+1)^3
+\le 2^{54+15+3\lfloor j/11\rfloor+1+3h}\le 2^{12j+65}.
+$$
+
+Here $j^2(j+300)\le2^{15+3\lfloor j/11\rfloor}$ and $(m+1)^3\le2^{1+3h}$. The floor terms cancel. The displayed exponent actually simplifies to $12j+64$, so the final bound has one unit of slack.
+This rearrangement only explains the arithmetic of the bound. It does not establish prime selection.
+
+## 3. The three mathematical inputs
+
+### Build a certificate
+
+The [harmonic estimate](RationalAbc/Harmonic.lean#L18-L26) uses $q=3$, $i=5t$ and $T=20t/\log 2$.
+It controls a weighted count of constraints in the [auxiliary polynomial construction](Integration/AuxiliaryPolynomial.lean#L44-L71).
+For each eligible prime $p>\max(r,\kappa)$, work over the algebraic closure of the field with $p$ elements.
+P.M53904 lines 56–59 give a nonzero Witt-coordinate polynomial of exact weight $N$, with separate
+coordinate bounds $N-D-i$ and simultaneous vanishing conditions.
+
+[Elimination](Integration/Elimination.lean#L88-L108) produces a nonzero homogeneous binary form $f$ of degree $\delta\le\kappa$.
+[Construction](Integration/Construction.lean#L58-L103) checks the stronger claim about its lift required by the
+[certificate predicate](Integration/Predicates.lean#L89-L129). Its lift must lie in a product of submodules.
+For a derivative of weight at most $4m+3$, the allowed vanishing loss at exponent $e$ is $(e+m+1)(4m+3)$.
+The restriction $1\le e\le r<p$ ensures $p$ does not divide $e$.
+
+### Select a suitable prime uniformly
+
+[PrimeSelection](RationalAbc/PrimeSelection.lean#L39-L50) asks for a prime $p>k$ avoiding a nonzero integer $M$,
+with an additional vanishing property. The [uniformity requirement](RationalAbc/LargeCase.lean#L39-L43) fixes
+two thresholds to the same value $H(3r+5,2,m+1,k)$ before seeing the individual integer point.
+Increasing both by two only restricts permitted inputs, as [monotonicity](RationalAbc/PrimeSelection.lean#L52-L62) shows.
+
+The [integration](Integration/UniformSelection.lean#L12-L51) combines a [local estimate](Integration/LocalEstimate.lean#L80-L90)
+with a [family of lifts](Integration/Lifts.lean#L155-L197). P.M67108 lines 54–61 and P.M54950 lines 17–19 state these inputs.
+Here $H$ bounds thresholds for input height and polynomial coefficients. It gives no upper bound on the selected prime.
+A coefficient $u$ must satisfy $Q\log\max(1,|u|)\le J$. Raising $Q$ makes this condition stronger.
+The concrete [terminal test](Integration/RationalAbc.lean#L40-L49) requires **every** element of a particular
+submodule to vanish at the Witt point determined by the integer data.
+
+### Deduce the large-case inequality
+
+Assume $\log c\ge B_j$ and $\log R\le(1-1/j)\log c$. Exchange $a,b$ if necessary so $a\le b$.
+The cutoff ensures $\log c\ge2$, hence $c\ge4$. Take $J=4\log c$ and $M=bc$.
+
+1. [Factor each entry](RationalAbc/Factorization.lean#L16-L55) as $x=W\prod_{e=1}^r U_e^e$, with pairwise coprime bases.
+   The weighted sum $\sum_e(e-1)\log U_e$ is at least $(1-2/r)\log x-\log\operatorname{rad}(x)$.
+   Lean indexes the group with exponent $e$ by $e-1$.
+2. [Construct an integer point](Integration/PointWeights.lean#L76-L135) from $a,b$, the three residuals and all the bases.
+   The first two weights are $\log a/J$ and $\log b/J$. All other weights equal $1/4$.
+   The small-radical assumption enters the first weighted inequality. The [second](Integration/PointWeights.lean#L296-L318)
+   uses $c\le 2b\le b^2$. Both must clear their respective thresholds by at least $1/k$.
+   For example, $(3\kappa+2)(\log b+\log c)/J\ge 3(3\kappa+2)/8$ exceeds
+   $(2\kappa+1)/2$ by at least $(\kappa+2)/8\ge 1/k$, since $k\ge4$.
+3. [Apply prime selection](Integration/Contradiction.lean#L99-L131). The prime avoids $bc$ and exceeds $k$,
+   so it exceeds both $r$ and $\kappa$. The certificate is therefore available at this very prime.
+4. [The first stage](Integration/FirstStage.lean#L63-L105) embeds the auxiliary space using the
+   [factor membership argument](Integration/FactorMembership.lean#L122-L224).
+   [The second stage](Integration/SecondStage.lean#L79-L163) puts the lift of $P=(Y(X+Y))^{2\kappa+1}$ in the terminal space.
+   For each $\ell\in\{Y,X+Y\}$ it uses an identity $P=fq_1+\ell^{3\kappa+2}q_2$.
+   These are separate decompositions, one per required factor.
+5. [Evaluate in characteristic $p$](Integration/Contradiction.lean#L128-L158). The vanishing test forces
+
+$$
+0=\left(b^{p^m}\big(a^{p^m}+b^{p^m}\big)\right)^{2\kappa+1}
+ = (bc)^{p^m(2\kappa+1)}.
+$$
+
+The last equality is Frobenius applied to $a+b=c$. The right side is nonzero because $p\nmid bc$.
+This contradiction rules out the assumed small radical above the cutoff.
+
+## 4. A small test case for contributors
+
+Take $1+80=81$. The radical is $2\cdot3\cdot5=30$. At $j=5$ we have $30^5=24,300,000<81^4=43,046,721$.
+Thus the strict large-case radical inequality really can fail for a small triple.
+The actual $r=3000$ and $k>r$ already force $B_5>\log 81$ by the [outer square](RationalAbc/Height.lean#L17-L19).
+
+For a hand calculation of the factorization alone, choose $r=3$.
+A prime of exponent $v$ enters group $e=\lfloor v/q\rfloor$ with power $q=\lceil v/r\rceil$.
+This gives $80=5\cdot4^2$ and $81=9^2$, with all unused bases and residuals equal to one.
+To test only the final field arithmetic, choose $p=7$, $m=1$, $\kappa=1$.
+Then $b\equiv3$ and $c\equiv4$, so the displayed value is $(3\cdot4)^3\equiv6\pmod7$.
+This prime is too small for the actual construction. No certificate or vanishing claim is being made for this example.
+
+## 5. Read further
+
+[555tery](https://github.com/555tery) has contributed detailed notes on
+[the two inputs to the homogeneous certificate](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues/2#issuecomment-7718235876)
+and [the contradiction in characteristic $p$](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues/3#issuecomment-7718176488).
+The corresponding source passages are P.M58921 lines 41–50 and P.M03901 lines 62–83.
+P.M03901 lines 85–92 handle either ordering of the two summands.
+
+## 6. Checks worth isolating in a contribution
+
+- **Boundary cases.** Test the factorization at $x=1$, and the first-stage exponent at $e=1$.
+  [Natural subtraction](Integration/Predicates.lean#L74-L83) truncates at zero, so a factor with exponent zero contributes one.
+- **Transfer of definitions.** Compare [the readable recursion](Integration/Vanishing.lean#L148-L162) with P.M56484 lines 82–87.
+  The integration uses the upstream predicate directly. A checked equivalence would allow independent replacement of this dependency.
+- **Final statement.** Compare [the public target and axiom query](Integration/RationalAbc.lean#L70-L78) with the
+  [original entry point](EntryPoints/project-11/AbcInequalityRationals.lean). Record the exact build and axiom output
+  when available. The presence of a query in a source file does not establish its result.
