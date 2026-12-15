@@ -1,9 +1,10 @@
 /- Reading edition
 P.M29564 · How do trace duality and a polarization pass to a summand of a period lattice?
 
-A real matrix j has trace duality with factor d when every additive φ : End(j) → ℤ has some b in
-End(j) with trace(a b) = d φ(a) for all a in End(j). A polarization form for j of exponent d is an
-integer matrix E with Eᵀ = −E, jᵀE positive definite, and E' E = d · 1 for some integer matrix E'.
+Let j be a real matrix and d a natural number. j has trace duality with factor d when every
+additive φ : End(j) → ℤ has some b in End(j) with trace(a b) = d φ(a) for all a in End(j). A
+polarization form for j of exponent d is an integer matrix E with Eᵀ = −E, jᵀE positive definite,
+and E' E = d · 1 for some integer matrix E'. The number d need not be the smallest one.
 The last theorem (source lines 142–167) concerns abelian varieties A over number fields K of
 degree at most β(n), where dim A ≤ β(n), the degree and the absolute value of the discriminant of
 K are at most n, and A has good reduction at the places above primes larger than n. It assumes
