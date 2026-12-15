@@ -4,7 +4,7 @@ The decisive question in this argument is **why a weighted upper bound for prime
 The proof continues a derivative, takes a primitive and exponentiates. A separate functional equation then reflects any offending zero across the critical line.
 
 This guide follows the Alpöge–Anonymous–Claude `project-zeros` source.
-The [reading edition](../EntryPoints/project-zeros/ExtendedRiemannHypothesisB.lean#L12-L19) renames two imports.
+The [reading edition](../EntryPoints/project-zeros/ExtendedRiemannHypothesisB.lean#L12-L19) names two imported declarations.
 The mathematics below is in the original archive. This is a source walkthrough, without a fresh Lean build or independent verification of the estimates.
 
 ## Start with the quantifiers
@@ -24,7 +24,7 @@ The zero condition applies to $Z$ at $1$ as well. It says nothing about zeros wi
 | `Statements.ExtendedRiemannHypothesisProvedB 8–10` | `w118672` identifies the statement with `w920300.w740790` by `rfl`. The body of `w765667` uses `w920300.w591126.w012975` directly. |
 | `P.M62342 13–16` | Definition of that internal statement. |
 | `P.M80051 11–12` | Applies `w551064` to two theorems, `v648205.v879065.w797686` and `w883580.w578280`. The later Artin results in the file are separate. |
-| `P.M05175 72–73` | Forwards both arguments to `w920300.w930170.w012975` in `P.M33739 66–69`. This second `w012975` is conditional on both inputs. |
+| `P.M05175 72–73` | Forwards both arguments to `w920300.w930170.w012975` in `P.M33739 66–69`. In the namespace at `P.M33739:11`, this second `w012975` is conditional on both inputs. |
 
 To inspect the numbered originals, get `Arithmetic_part12of14.tar.gz` from [MIT’s source page](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html).
 With that archive at the repository root, substitute any module and line range below in this [inventory command](../CONTRIBUTING.md#trace-the-mathematics).
@@ -41,7 +41,7 @@ python3 scripts/inventory.py --read . project-zeros P.M33739 | cat -n | sed -n '
 2. **Nonvanishing** (`w697485`, `P.M87040 11–17`). On $U=\{\Re s>1/2\}$ there is a holomorphic, nowhere zero $W$ agreeing with $(s-1)\zeta_K(s)$ for $\Re s>1$.
    No extension of $W$ outside $U$ is required.
 
-Here is how `P.M33739` uses them.
+Here is how `P.M33739 66–128` uses them.
 
 * **Remove the archimedean factors.** `P.M33739 19–60` · Define $A(s)=D^{-s/2}\Gamma_{\mathbb R}(s)^{-r_1}\Gamma_{\mathbb C}(s)^{-r_2}$ using powers of reciprocal gamma functions.
   `w989352` proves it entire. At least one place exists since $r_1+2r_2=[K:\mathbb Q]>0$, so `w180505` gives $A(0)=0$. By `w271190`, $A(s)\ne0$ throughout $\Re s>0$.
@@ -74,7 +74,9 @@ The algebra of positive real bases raised to complex powers is `w009331` in `P.M
 
 ## The input about primes
 
-The second argument of `P.M80051` leads to `P.M26845 13–18`.
+[Arithmetic parameters and the finite bound](#passage-1-how-large-must-the-arithmetic-witness-be) · [Weighted integrability](#passage-2-why-a-one-sided-bound-gives-weighted-absolute-integrability) · [Source dictionary](#source-dictionary)
+
+The second argument of `P.M80051 11–12` leads to `P.M26845 13–18`.
 There `w257672` assembles five fields of `w568843`, and `w578280` applies `w442776` to that record.
 To see what the record buys, read `P.M13249 24–37` from the inside out.
 
@@ -101,7 +103,7 @@ For any positive $A$, some $B$ makes the sum of $1/q$ in that range bounded belo
 
 ### How the cutoff disappears
 
-`w528948` first gives `w536640` (`P.M29208 34–39`), a bound for all primes through some $Z_0\ge X^2$ with $X=qx$.
+`w528948` (`P.M13249 24–32`) first gives `w536640` (`P.M29208 34–39`), a bound for all primes through some $Z_0\ge X^2$ with $X=qx$.
 The second endpoint may be $x'\in[X(1-\varepsilon),X]$ where $\varepsilon=x^{-\delta}$.
 `w979540` in `P.M98999 12–129` splits an arbitrary $S$ at $Z_0$.
 
@@ -109,42 +111,270 @@ The second endpoint may be $x'\in[X(1-\varepsilon),X]$ where $\varepsilon=x^{-\d
 * The second interval costs at most $12\log(4)(X-x')/x'\le24\log(4)\varepsilon$ once $\varepsilon\le1/2$.
 * The tail costs at most $12\log(4)X/Z_0\le12\log(4)\varepsilon$. This accounts for the replacement $C\mapsto C+36\log(4)$.
 
-The earlier estimate is visible in `P.M62381 21–47` and `P.M62381 85–127`.
-With $m=\lceil\sqrt{x}\rceil$, the proof uses $Z_0=(qm^2)^2$.
-`w621260` (`P.M56340 18–26`) bounds the sum at scale $m^2$ with error $C\ell^{2c+8}/m$ for an admissible choice of parameters.
-`w564197` (`P.M14558 102–106`) supplies those parameters with $\ell\le D'\log m$ in the relevant range.
-Powers of $\log x$ can be absorbed by $x^{1/2-\delta}$, which explains the strict restriction $\delta<1/2$ (`P.M62381 128–178`).
+### Passage 1. How large must the arithmetic witness be?
+
+There are **two sets of five inputs**. The record in `P.M66326:14-19` gives a choice of arithmetic data for $L$ with an arbitrarily large threshold. The five hypotheses in `P.M56340:18-19` give a bound **for every** admissible choice of data and parameters. The order of application in `P.M62381:21-28` is essential. First extract the four exponents in the bound, then build parameters for those particular exponents.
+
+#### The first five inputs
+
+Write $d=[L:\mathbb Q]=|\Gamma|$, also the cardinality of the index set of the integral basis (`P.M73159:18-29`, `P.M62381:14-19`). The fields of `w568843` have the following roles.
+
+1. Choose **one** rational arithmetic structure $A$ with local maps preserving joins on the specified family, and with the dimension (the real value of the relative size against $\bot$) of the image of a reduction under a matrix unchanged on raising its entries to the $p$th power. The latter quantifies over every prime and finite row and column types (`P.M32461:26-45`, `P.M04735:28-29`, `P.M22030:52-55`, `P.M96269:19`).
+2. Every rational arithmetic structure $A$ admits a degree structure, even without the two additional conditions in field 1. Its real degree is nonpositive on the specified subspaces, additive on direct sums and invariant under reindexing and the action, with further bounds for steps, integer matrices and cuts (`P.M33392:45-58`).
+3. For **every** $A$ and degree on it, the nine estimates assembled in `P.M69642:147-157` hold with constant $2000$. This constant belongs to the degree estimates.
+4. The interval is $(1,p)$ and the admissibility predicate is equivalent to $7\le p$, $0<\eta<1/4$, $1\le l(1-\eta/4)$ and $l(1+\eta/2)\le p$ (`P.M04735:19-22`, `P.M68397:21-23`, `P.M68397:37-42`).
+5. Base change for every Galois number field, $A$ and integral basis supplies the compatible rational basis, extension and restriction data, density, the norm valuation identity and reduction compatibilities away from the discriminant (`P.M03944:34-51`).
+
+`P.M66326:24-30` uses fields 1, 2, 3 and 5 to obtain the extension $H$ (`P.M05540:15-38`). For any real $c_0$, `P.M94723:23-64` takes twelve bounds $b_i$ and an integer $m_0$ and sets
+
+$$
+\lambda=100+d+m_0+|c_0|+\sum_{i=1}^{12}|b_i|.
+$$
+
+Thus $\lambda\ge c_0$, $1\le m_0\le\lambda$, and all twelve conditions in `P.M90161:128-145` hold together. Field 4 goes into the witness unchanged. For every prime choose an element of $\overline{\mathbb F}_p$ outside $\{0,1\}$, then a core and digits, and for $p\ge7$ a system (`P.M32461:18`, `P.M07851:25-26`, `P.M19709:297`, `P.M21443:32`). The initial set of primes with chosen compatible reductions modulo $p^j$ is **empty**, so all five obligations indexed by its members are vacuous (`P.M33057:14-28`, `P.M66326:31-53`). This proves exactly $\forall c_0\in\mathbb R,\ \exists w,\ c_0\le\lambda(w)$.
+
+#### Where the threshold enters
+
+Fix natural numbers $c,c',b,h$ with $1\le c$. Here $b$ is `w879939` and $h$ is `cH`. Given the preceding existence statement, `w564197` in `P.M14558:102-106` gives $A\in\mathbb N$, $A\ge1$, such that for every $B\in\mathbb N$ there is $D\in\mathbb R$ and, for all sufficiently large natural $m$, **every** prime $q\in\mathcal Q$ with
+$m^{2A-1}\le q\le m^{2B}$ admits $w$ and a record `w022612` with $\ell\le D\log m$. There is no assertion that this interval contains a suitable prime.
+
+1. `P.M14558:107-127` sets
+   $u=c'+b+1$, $v=4(u+1)+uh+c'b+c'+b$, $W=(v+u)(c'+b+h)$,
+   $g=W+v+c+c'+5$, $j=u(h+1)$ and $a_*=20(g+u)+j(4d+1)+1$.
+   Apply `P.M60906:14-23` at exponent $a_*>0$ to get $B_*,C_*$ with $C_*>0$. **Now** choose $w$ with $\lambda(w)\ge C_*$. Return $A=c+c'+3$. Neither $B$ nor $q$ was needed.
+2. Given $B$, take $r=(4B+5)d+2B+c+c'+8$, $T=m^r$ and
+   $D=r(v+1)+r(\lceil B_*\rceil_++1+W)+r+4B+2b+20$, where the ceiling takes values in $\mathbb N$. Take $\ell=D\log m$. The eventual conditions include $m\ge200$, $8m_0,\lambda^{10},e^\lambda,C_*\le m$ and $\ell^c\le m$. In particular $\lambda\le\log m\le\ell$ (`P.M14558:128-148`, `P.M14558:158-183`, `P.M14558:191-209`, `P.M14558:302-305`).
+3. At $T$ the allowed interval $[T^{-a_*/(3d)},1]$ contains $\zeta=T^{-j}$. The choice gives a **new** $w'$ preserving $H,\lambda,m_0$, an integer $Y_0\in[T^{a_*},T^{B_*}]$ and primes $Y_0<p\le Y_0(1+\zeta)$ with weights $\log p/\Lambda$, where $\Lambda=\sum\log p\ge\zeta^{d+1}Y_0/C_*\ge T^{20(g+u)}$ (`P.M14558:210-234`, `P.M60906:34-49`, `P.M60906:70-106`).
+   This supplies actual reductions on the support. The ideal has absolute norm $Y_0$ and there are $H_0\in\mathcal O_L$ and a positive integer $m_*\le\lambda$ with $H_0\mid m_*x$ for every ideal element $x$ and
+   $Y_0^{1/d}/\lambda\le|\phi(H_0)|\le\lambda Y_0^{1/d}$ for every complex embedding. At each support prime $H_0$ is nonzero modulo $p$ and some $u_p$ of house at most $\zeta Y_0^{1/d}$ makes $H_0+m_*u_p$ vanish modulo $p$ but survive modulo $p^2$ (`P.M44901:15-22`, `P.M33057:36-38`, `P.M33057:53`). The integer $m_*$ here is existential inside the predicate.
+4. Use scales of lengths $2m$ and $1$ with the same weights, $T$, $e=T^{-u}$, $\tau=T^{-v}$, $G=T^g$, lower endpoint $Y_0$ and $Y=2Y_0$. Set $\beta=T^v$, $T'=T^u$ (`P.M87508:10-23`, `P.M14558:235-246`). The grid construction takes
+   $\eta=(50m^{c'+1})^{-1}$, $l=\lfloor\log(q(1-4/m))/\eta\rfloor$ and $K=l+\lceil\log(4m^{c+2})/\eta\rceil$.
+   Hence $V=e^{l\eta}$ satisfies $q(1-6/m)\le V\le q(1-4/m)$, $V\le q(1-1/T)$ and $\log q\le l\eta+7/m$ (`P.M96058:9-16`, `P.M96058:27-29`, `P.M96058:48-61`, `P.M96058:83-95`).
+5. Put $Z=(qm^2)^2$, $X=(2Y_0T^W)^{2m+2}$. Since $\log X\le Z$, choose auxiliary primes away from the discriminant in $(Z,4Z]$ with product $X\le N_0\le4ZX$ (`P.M03419:36-39`, `P.M14558:247-265`). For $i\le2m$ use
+   $N_i^*=m_0N_0\,2^{e_i}\lceil T^b\rceil$ with nondecreasing $e_i$ and $2^{e_i}\ge T^b q^{(i+1)/d}$. Dyadic rounding gives $N_i^*\mid N_{2m}^*$ while
+   $\log N_i^*\le\log N_0+(i+1)\log q/d+(2b+3)\ell$
+   (`P.M54493:158-182`, `P.M74274:117-122`). `P.M14558:266-301` checks in particular $\log N_{2m}^*\le m\ell^2$, $(4Z)^d\le T$ and $32cm\le Z$. `P.M14558:308-359` fills the record, including the bounds at both $T$ and $T'$.
+
+#### What the five hypotheses of the prime estimate buy
+
+The five predicates of `w621260` appear in `P.M56340:18-19`. Each row describes its use. The full quantified conditions are part of the hypothesis, including the scale and size restrictions at the indicated lines.
+
+| Input | What is supplied |
+| --- | --- |
+| `w416668` (`P.M09036:22-27`) | For each precision exponent a uniform exponent giving equivariant maps for bounded, measurable, decreasing layers constant on grid cells and zero off them, at the allowed moduli (`P.M04735:33-35`, `P.M52190:13-15`, `P.M33057:64-71`). |
+| `w796216` (`P.M09036:29-62`) | Two exponents, a finite family of profiles approximating the quartic kernel and **two** simultaneous approximation bounds for any admissible maps. |
+| `w354439` (`P.M71675:18-48`) | A rational approximant with a distance bound and an upper bound on the modified height subtracting a sum of local contributions. |
+| `w327258` (`P.M71675:50-79`) | When one layer changes on the specified interval, the two permitted lifts have scaled local images at distance at most $\beta/T$. |
+| `w782170` (`P.M71675:81-103`) | One auxiliary variable and approximant for all selected Frobenius pairs with the local bound involving $s(\log p+\log\lvert\Theta\rvert+3\eta)$ and $200\,n_{\rm sc}\log(\beta T)\beta e^{i_\alpha\eta}/p$, with an additional $\beta/T$ after summation. |
+
+With exactly these hypotheses, there exist $c,c',b,h\in\mathbb N$ with $c\ge1$ and $C\in\mathbb R$ such that for **every** $w,m,q$, record `P : w022612 w c c' w879939 cH m q₀` (`P.M56340:20-21`) and $\sigma\in\Gamma$,
+
+$$
+\sum_{p\le\lfloor Z\rfloor,\ p\ {\rm prime}} a_\sigma(p)\log p\,
+  \underbrace{\left(\frac{F(m^2/p)}{m^2}-\frac{F(Vm^2/p)}{Vm^2}\right)}_{f_p}
+\le \frac4d\log q+C\frac{\ell^{2c+8}}m .
+$$
+
+Here $l$ is the record's `Lp` and $\ell$ is a real number. The proof takes **$C=10^7(c+b+1)^2$** (`P.M56340:22-34`). The admissibility conditions are all the fields in `P.M14558:22-99`, including `P.M24752:12-22`, `P.M24752:46-70` and `P.M44901:37-40` through the scale predicates. The construction above is one way to satisfy them.
+
+<details>
+<summary>Which inequalities must an arbitrary parameter record satisfy?</summary>
+
+Use the notation above for the two scales, grid, auxiliary set, product and moduli. Here $T,T',\ell,\beta,\eta$ are the supplied reals, $K,l$ are naturals and $N^*=N^*_{2m}$. The two scales agree except in length. The auxiliary set consists of primes in $(Z,4Z]$ not dividing the discriminant. The product formula for $N_i^*$ and positivity hold for **all** $i$. For $i\le2m$ require the dyadic lower bound above, $e_i\le e_{2m}$ and
+$\log(m_0 2^{e_i}\lceil T^b\rceil)\le(i+1)\log q/d+(2b+3)\ell$.
+Full monotonicity of the exponents is a feature of the construction (`P.M14558:22-52`).
+
+* `P.M14558:53-67` requires $c'\le m$, $2\le\ell\le m$, $\lambda,\log Y\le\ell$, $\ell^c\le m$, $Y\le4\,\mathrm{lo}$ and the scale predicate at $c'$. Also $\eta\le m^{-c'}$, $m^{c'}\le V,T$, $4a\le\beta e^{K\eta}$ with $a=m^{c+2}\beta V$, $Y^{2m}(\beta T)^{c'}\le N^*$, $\log N^*\le m\ell^2$ and $N_i^*\ge\max(Y(\beta T)^{c'},e^{\ell^c})$ for $i\le2m$.
+* `P.M14558:68-80` imposes the scale predicate at $b$, $1/T\le\eta$, $q\in\mathcal Q$, $q\le T$, $K\le2l$, both stated bounds comparing $V$ with $q$, $(4Z)^d\le T$, $Y^{2m}(\beta T)^{b(2m+2)}\le N_0$, $dm\ell^2\le T$ and $m^{c'b}\le\beta$.
+* `P.M14558:81-99` requires $2m^{c'}a(\log N^*+\ell^c)\le G$, $ca/m,2a\le\beta T$, $T\le T'$, $1/T'\le e$, the predicate `w819806` at $(h,T')$, $(\beta T')^h\le G$, $1/\beta\le\tau\le(T')^{-h}$, $Y^{2m}(\beta T')^h\le N^*$ and $Y(\beta T')^h\le N_i^*$ for $i\le2m$. Finally $\log q\le l\eta+7/m$, $\eta\le1/m$, $\log T,\log(\beta T)\le\ell$, $V\ge2$ and $32cm\le Z$.
+
+In `P.M44901:37-40` the scale predicate `w451918` at $j$ adds $e\le T^{-j}$ and $\beta^{-1}\le\tau$ to `w819806` at $(j,T)$. At $(j,S)$ the latter requires $K,e^{K\eta}\le S$, $S^j\le\beta$, $(\beta S)^j\le\mathrm{lo},\Lambda$, integral $\mathrm{lo}$, $Y\le2\,\mathrm{lo}$, $\lambda^{10}\le S$ and the support and ideal conditions above with $Y_0=\mathrm{lo}$ and $\zeta=S^{-j}$ (`P.M24752:66-70`, `P.M04735:58-73`). Each scale of length $n_{\rm sc}\ge1$ has support in $[\mathrm{lo},Y]$, $n_{\rm sc}\log Y\le T$, $100\le T\le G$, $0<e\le1/T$, $0<\tau\le(e/T)^4$, $(G/e)^{20}\le\Lambda$. The grid has $\beta>0$ and $0<\eta\le1/50$.
+
+</details>
+
+#### Why the coefficient is four
+
+**1. Choose the profiles.** Write $x_i=\beta e^{i\eta}$, $j_0=\beta V$, $w_0=j_0m^c$, $M=mw_0$, $a=mM$ and $u_0=\ell^c$.
+`P.M56340:31-64` uses `P.M09036:40-54` to obtain $0<k\le m^{c'}$, $m/u_0\le\kappa\le m$, $1/2\le r_\alpha\le2$ and indices $l\le i_\alpha\le j_\alpha\le K$ with $H_\alpha=x_{i_\alpha}\in[M/c,cM]$ and $x_{j_\alpha}=r_\alpha a$.
+Each integer sequence $t_{\alpha,i}$ decreases weakly from $n_\alpha\le2m$, is constant for $i<l$, is $1$ on $[i_\alpha,j_\alpha)$ and vanishes from $j_\alpha$ on. Its real step function $t_\alpha$ uses $n_\alpha$ up to $\beta$ and $t_{\alpha,i}$ on $(x_i,x_{i+1}]$ for $i<K$, then zero (`P.M24752:72-89`).
+
+For $\mu\ge j_0$ the measurable $F_\alpha$ lies between zero and $\min(m,cM/\mu)$. As $\mu$ increases it can rise by at most $10$, $\mu F_\alpha(\mu)$ is nondecreasing, and $F_\alpha\le t_\alpha$ up to $r_\alpha a$. Write $R=\sum r_\alpha$ and $\varphi(y)=(1-\max(1-y,0)^4)/y$. For $\mu\ge2j_0$,
+
+$$
+R\kappa\varphi(\mu/w_0)-ku_0\le\sum_\alpha r_\alpha F_\alpha(r_\alpha\mu),\qquad
+\sum_\alpha r_\alpha t_\alpha(r_\alpha\mu)\le R\kappa\varphi(\mu/w_0)+ku_0.
+$$
+
+Crucially $\sum r_\alpha n_\alpha\le4R\kappa+ku_0$. This is where the leading $4$ enters the final budget.
+
+**2. Price the two families separately.** `P.M24888:227-233` upgrades the first hypothesis to maps at scale $T'$. On cells $i<K$ use
+$A_{\alpha,i}=\mathbf{1}_{[i_\alpha,j_\alpha)}(i)$ and
+$B_{\alpha,i}=\mathbf{1}_{i<i_\alpha}(t_{\alpha,i}-t_{\alpha,i+l})$
+(`P.M60849:11-21`). Use the identity at modulus $N^*_{n_\alpha}$ and $\sigma$ at $N^*_{2m}$ respectively. The code subtracts one from each positive $N_i^*$ because the first modulus argument is written as a successor (`P.M56340:65-103`).
+
+For jointly uniform finite-coordinate inputs (`P.M27058:13-18`, `P.M27058:25-29`), both families admit approximations within $m^{-2}\sqrt{k}$, with range parameter $m^{c'}$ and respective height bounds
+
+$$
+D_A=\sum_\alpha r_\alpha a\log N^*_{n_\alpha}+kau_0,\qquad D_B=kmMu_0.
+$$
+
+The approximant has finitely many admissible steps, mean zero, top step at minus the range parameter and bottom above the range. Its height is the negative integral of the step degrees normalised by $d$. The modified height subtracts the local pairings weighted by $\log p/d$ (`P.M30483:55-57`, `P.M73159:71-75`, `P.M47483:13-14`, `P.M51880:20-28`, `P.M51880:35-41`).
+
+**3. Compare both bounds on the same prime interval.** For $32cm\le p\le Z$, evaluate
+$\Delta_\alpha(\mu)=\mu\max(F_\alpha(\max(\mu,j_0))-t_\alpha(V\mu),0)$
+at $\mu=r_\alpha a/p$. Call the result $s_\alpha$ if it is at least $\beta/T$, and put $s_\alpha=0$ otherwise. Then $0\le s_\alpha\le\min(2ma/p,cM)$ (`P.M06867:10`, `P.M56340:104-177`).
+Here $16r_\alpha a\le pH_\alpha$, $p>\lambda$ and $p^d\le T$. The auxiliary primes are disjoint from this interval. `P.M56340:178-247` also checks both height bounds against $G$.
+
+For a cell sequence $U$ put
+$J(U,H,s,p)=\sum_{i<K,\ x_i\ge3H/p}\eta\min(U_i x_i,s)$ (`P.M52190:17-19`, both cell weights are $1$). The common quantity is
+
+$$
+B_p=\sum_\alpha\big[J(A_\alpha,r_\alpha a,s_\alpha,p)
+ +J(B_\alpha,H_\alpha,s_\alpha,p)-s_\alpha\log p\big].
+$$
+
+Integrating $\Delta_\alpha(\mu)/\mu$ up to $r_\alpha a/p$ gives a lower bound on the integral sum from the profile inequalities and an upper bound from the two cell sums (`P.M06867:196-205`, `P.M35480:199-209`). Applying `P.M72782:35-62` to the singleton $\{p\}$ and multiplying by the nonnegative Frobenius weight gives the lower comparison with loss
+
+$$
+E_p=\sum_\alpha\left(\frac{4n_\alpha H_\alpha}p+
+ \frac\beta T\log\frac{r_\alpha a}\beta+4\eta s_\alpha K\eta\right)
+ +k(2u_0+100)a/p.
+$$
+
+Write $\langle f\rangle=\sum_{32cm\le p\le Z}a_\sigma(p)\log p\, f_p$ over primes. Put $z=dm\ell^2$, $J_0=10^4\lambda^2m^{-2}\sqrt z$. The arithmetic comparison (`P.M77734:50-92`) sums over residue maps satisfying $\iota(\sigma x)=\iota(x)^p$. Grouping those pairs by $p$ converts $\log p/d$ into $a_\sigma(p)\log p$ (`P.M45037:66-76`, `P.M19006:78-84`). Together `P.M56340:248-283` and `P.M56340:284-339` give
+
+$$
+\begin{aligned}
+R\kappa a\langle f\rangle-\langle E\rangle
+ &\le\langle B\rangle\\
+ &\le D_A+D_B-(1-\eta)\log N_0\sum_\alpha(r_\alpha a-H_\alpha)\\
+ &\quad+\langle H'\rangle+k(2aJ_0\log N_0+2a+10\beta),\\
+H'_p&=\sum_\alpha\left(3\beta/T+2maJ_0/p+3\eta s_\alpha+2bm\ell H_\alpha/p\right).
+\end{aligned}
+$$
+
+**4. Cancel the large modulus.** Insert the bound for $\log N_i^*$. The subtraction leaves only
+$[\eta Ra+(1-\eta)\sum H_\alpha]\log N_0$
+from the $\log N_0$ part of $D_A$. The term $a(\log q/d)\sum r_\alpha n_\alpha$ gives the main term after division by $R\kappa a$. Use $\langle1\rangle\le2T$, $\langle1/p\rangle\le2\ell+2$ (`P.M24572:107-110`, `P.M56340:340-359`). `P.M08527:67-77` and `P.M08527:317-351` bound the remaining error on this interval by $2u_0 P/m$ with $P\le2\cdot10^5(c+b+1)^2u_0\ell^6$. Restoring the smaller primes costs at most $64c(4+2\log m)/m\le200c\ell/m$ (`P.M19006:17-24`, `P.M74274:23-25`). This gives the stated $C$ in `P.M56340:360-372`.
+
+With $m=\lceil\sqrt x\rceil$ and $B$ replaced by $\lceil B\rceil_+$, `P.M62381:85-111` places $Vm^2$ in $[qx(1-x^{-\delta}),qx]$. Moving the first endpoint back to $x$ and absorbing the logarithms gives the error constant $|C||D|^{2c+8}+24(8\lceil B\rceil_++10)$ before removing the cutoff (`P.M62381:112-178`). This step needs $\delta<1/2$.
+
+## Passage 2. Why a one-sided bound gives weighted absolute integrability
+
+`w409637` in `P.M42408:39-44` works for **any nonempty finite type** $\Gamma$, now of cardinality $n$. It uses no group law. Assume the following.
+
+* $a_c:\mathbb N\to\mathbb R$ are nonnegative and $\sum_c a_c(p)\le1$ for **all naturals** $p$. The primes where this sum differs from $1$ form a finite set $E$ (`P.M29208:18-20`).
+* $\mathcal Q\subseteq\mathbb N$ has the reciprocal sum property above. For each real $A>0$ some real $B$ and $\rho>0$ give $\sum_{q\in\mathcal Q,\ x^A\le q\le x^B}1/q\ge\rho$ eventually. No primality of $q$ is required here (`P.M29208:23-25`).
+* $0<\delta\le1/2$ and the finite-set estimate `w238839` holds with its stated quantifiers (`P.M29208:27-32`).
+
+For $a:\mathbb N\to\mathbb R$ and $\alpha\in\mathbb R$ write
+
+$$
+\begin{aligned}
+D_{a,\alpha}(t)&=\int_0^t\left(e^{-v}\sum_{p\le e^v,\ p\ {\rm prime}}
+       a(p)\log p\,\log(e^v/p)-\alpha\right)dv,\\
+T_{a,\alpha}(t)&=\int_0^\infty(12e^{-u}-24e^{-2u}+12e^{-3u})D_{a,\alpha}(t+u)\,du .
+\end{aligned}
+$$
+
+The shift is forward (`P.M29208:64-71`, `P.M30865:11-12`). Set $S_c=T_{a_c,1/n}$ and $U_0=T_{1,1}$ (`P.M12242:11-19`, `P.M40988:30-31`). For each $c$ there is **one real** $\ell_c$ such that for every real $\sigma<\delta$,
+
+$$
+\int_0^\infty |S_c(t)-\ell_c|e^{\sigma t}\,dt<\infty .
+$$
+
+All integrability statements use Lebesgue measure on $(0,\infty)$. The norm here is real absolute value.
+
+### The missing weight occurs twice
+
+Put $b(p)=1-\sum_c a_c(p)$ on primes and zero elsewhere, and $M_E=\sum_{p\in E}\log p$.
+
+**In the prime sum.** `P.M63332:13-26` extracts a $q$ from the positive reciprocal sum for the $A$ supplied by the estimate. For $x\ge2$ sufficiently large, $q\ge x^A\ge x$. Choose $x'=qx$ **before** choosing the finite prime set. For $p\in E$ eventually $p\le x$. The kernel difference $B_p(x,x')=F(x/p)/x-F(x'/p)/x'$ is nonnegative (`P.M16688:115-117`) and for such $p$ is at most
+$(25/12+\log x)/x\le(49/12)x^{-\delta}$
+(`P.M63332:28-62`). Indeed $F(y)=4y-3y^2+4y^3/3-y^4/4$ on $[0,1]$ and $F(y)=25/12+\log y$ for $y\ge1$ (`P.M10533:36-37`, `P.M10533:58-59`). Lean gives the integrand value zero at $0$ by division by zero, which does not affect the integral.
+
+Summing the $n$ estimates and adding back $b$ proves `w598519` (`P.M40988:18-22`, `P.M63332:64-138`). For some constant $C_*=nC+49M_E/12$, eventually in $x$ there exists $x'\ge2x$ such that for **every** finite set $S$ of primes,
+
+$$
+\sum_{p\in S}\log p\,B_p(x,x')\le4\log(x'/x)+C_*x^{-\delta}.
+$$
+
+**In the smoothed functions.** `P.M42408:52-77` sets $E_0=T_{b,0}$. Linearity over the index type with one extra element for $b$ gives $\sum_c S_c(t)=U_0(t)-E_0(t)$ for $t\ge0$, since the centering constants sum to $1$ (`P.M45845:46-67`). For $0\le a,\alpha\le1$ pointwise and $1\le x\le x'$, `P.M23175:137-193` proves exactly
+
+$$
+T_{a,\alpha}(\log x')-T_{a,\alpha}(\log x)
+ =\sum_p a(p)\log p\,B_p(x,x')-4\alpha\log(x'/x).
+$$
+
+The difference of the two kernels $4\max(1-e^{T-v},0)^3$ vanishes for $v\le\log x$ when $T=\log x,\log x'$ (`P.M03828:11-12`). The error constant in the weaker version `P.M20616:28-36` is actually chosen to be zero. Taking $x=1$, $x'=e^t$ gives
+
+$$
+m_E=E_0(0)+\sum_{p\in E}b(p)\log p\,F(1/p),\qquad
+E_0(t)-m_E=-e^{-t}\sum_{p\in E}b(p)\log p\,F(e^t/p).
+$$
+
+Thus $|E_0(t)-m_E|\le5M_Ete^{-t}$ for $t\ge1$ since $|F(e^t/p)|\le4+t$ (`P.M20616:51-101`). The initial value $E_0(0)$ matters because smoothing looks ahead.
+
+### Why one endpoint suffices for the unweighted estimate
+
+**1. Find the limit independently.** In `P.M97673:15-39` the extra hypotheses are functions $h,R:\mathbb C\to\mathbb C$ with $h$ analytic on $\Re w>1/2$, $R$ analytic at $1$, and
+
+$$
+-\zeta'(w)/\zeta(w)=1/(w-1)+R(w)
+\quad\text{in a punctured neighbourhood of }1,\qquad
+\sum_p(\log p)p^{-w}=-\zeta'(w)/\zeta(w)-h(w)
+\quad(\Re w>1).
+$$
+
+`P.M69285:11-14` and `P.M69285:106-118` use the L-series of the von Mangoldt function minus its prime part for $h$. `P.M69285:127-144` takes $R=-Z'/Z$ for $Z(w)=(w-1)\zeta(w)$ updated to $Z(1)=1$.
+
+Set $Q(w)=-\zeta'(w)/\zeta(w)-1/(w-1)-h(w)$ off $1$, $Q(1)=R(1)-h(1)$ and
+$A(s)=(Q(1+s)-s-2)/(1+s)^2$ (`P.M76666:14-18`).
+With $\widehat D(s)=\int_0^\infty D_{1,1}(t)e^{-st}\,dt$, `P.M19752:15-20` gives $\widehat D(s)=A(s)/s$ on $\Re s>0$.
+`P.M58427:17-75` proves $A(0)$ real and uses the continuous extension of the transform of $D_{1,1}-c_0$ to $\Re s\ge0$, where $c_0=\Re A(0)$. The Lipschitz limit lemma (`P.M99335:11-16`) gives $D_{1,1}\to c_0$. The smoothing kernel has mass $12-24/2+12/3=4$, hence $U_0\to4c_0$ (`P.M30865:50-64`).
+
+**2. Force an eventual sign.** Take $x=e^t$. For the chosen $x'$ set $t'=\log x'\ge t+\log2$. The integral identity in `P.M77103:58-62` and the estimate through prime cutoff $N$ leave an error $12\log(4)x'/N$. Holding $x'$ fixed and sending $N\to\infty$ cancels $4(t'-t)$ and gives $U_0(t')-U_0(t)\le C_*e^{-\delta t}$ (`P.M47327:11-17`, `P.M47327:100-135`). No upper bound on the jump is needed. The $k$th iterate is at least $t+k\log2$, so telescoping to the known limit gives
+$4c_0-U_0(t)\le C'e^{-\delta t}$ eventually, with $C'=\max(C_*,0)/(1-2^{-\delta})$ (`P.M01728:11-75`).
+Consequently $f(t)=U_0(t)-4c_0+C'e^{-\delta t}$ is eventually nonnegative.
+
+**3. Continue along the real axis.** Put $(a_1,a_2,a_3)=(12,-24,12)$, $M(s)=\sum_{j=1}^3 a_j/(j-s)$ and $P(s)=\sum_{j=1}^3 a_j\widehat D(j)/(j-s)$. For $0<\Re s<1$, `P.M30865:66-71` and `P.M97673:40-93` give
+
+$$
+\widehat f(s)=M(s)\,\operatorname{dslope}(A,0)(s)
+ +c_0\,\frac{4(s^2-6s+11)}{(1-s)(2-s)(3-s)}-P(s)+\frac{C'}{s+\delta}.
+$$
+
+The divided difference is $(A(s)-A(0))/s$ with value $A'(0)$ at zero. The rational factor multiplying $c_0$ is $(M(s)-4)/s$ after cancellation. `P.M97673:94-116` needs analyticity at **real points** $-\delta<\sigma<1$. Here $\sigma>-1/2$ and $\zeta(1+\sigma)\ne0$ by `P.M99974:18-24` and `P.M47825:174-175`, with the pole separately removed in $Q$. This step assumes no zero-free complex strip.
+
+**4. Convert the sign to integrability.** `w401512` in `P.M97673:117-125` applies `P.M24095:39-94` with endpoints $-\delta,0,1$. If convergence failed at some $\sigma>-\delta$, the infimum $s_*$ of real convergence parameters would lie in $[\sigma,0]$. In an analytic ball of radius $\rho$ about $s_*$, expand at $a=s_*+\rho/4$ and evaluate at $a-r$ with $r=3\rho/8$. The Taylor terms are the integrals of $(rt)^nf(t)e^{-at}/n!$. Eventual nonnegativity allows summation on the tail, giving integrability at $a-r<s_*$, a contradiction (`P.M24095:95-176`, `P.M86562:11-16`).
+This proves precisely $\exists c_0,C'\in\mathbb R,\ \forall\sigma>-\delta,\ f(t)e^{-\sigma t}\in L^1(0,\infty)$ under the extra hypotheses and `w598519`. `w583970` in `P.M97673:127-147` supplies $h,R$, substitutes $-\sigma$, subtracts $C'e^{(\sigma-\delta)t}$ and takes absolute values. Thus $|U_0-4c_0|e^{\sigma t}$ is integrable for every $\sigma<\delta$.
+
+### Return to one component
+
+1. `P.M42408:17-26` gives Lipschitz bounds via `P.M30865:33-48`. For $U_0$ use the weighted integral $I$ at $\delta/2$. If $y=|U_0(t)-4c_0|$ and $L$ is a Lipschitz constant, then the error stays at least $y/2$ for the next $y/(2(L+1))$ units. Thus $y\le C_0e^{-\delta t/4}$ with $C_0=\sqrt{4(L+1)I}$ (`P.M54108:12-28`). The total differs from $4c_0-m_E$ by at most $C_2e^{-\delta t/4}$ for $t\ge1$, with $C_2=|C_0|+5M_E/(1-\delta/4)$ (`P.M42408:78-94`).
+2. `P.M58880:13-28` and `P.M58880:48-80` give an upper bound $Ce^{-\delta t}$ for each increment over $\log q$ in the allowed range. Subtract the other increments from the total increment. The two endpoint errors of the total give a two-sided bound $(n|C|+2|C_2|)e^{-\delta t/4}$ (`P.M42408:95-145`).
+3. The full reciprocal sum hypothesis now matters. For $\gamma=\delta/4$ and any $0<\epsilon\le1$, choose two admissible shifts with $e^{-\gamma t/2}\le d'=\log(q'/q)\le\epsilon$ (`P.M82583:27-31`). The common endpoint $s+d'+\log q=s+\log q'$ controls increments of length $d'$. Iterating to $t+\lceil t/d'\rceil d'$ reaches $[2t,2t+1]$, and Lipschitz continuity controls the gaps. Iterating these longer steps gives the Cauchy criterion and limits $\ell_c$ (`P.M56117:13-64`, `P.M56117:115-148`, `P.M56117:150-268`, `P.M42408:146-150`).
+4. Apply the one-endpoint argument again, now at the original rate, to get $\ell_c-S_c(t)\le D_c e^{-\delta t}$ eventually. Uniqueness of the limit gives $\sum_c\ell_c=4c_0-m_E$ (`P.M42408:151-183`). For $e_i=S_i-\ell_i$, write $e_i=\sum_j e_j+\sum_{j\ne i}(-e_j)$. Together with the lower bound this gives, eventually,
+
+$$
+|e_i(t)|\le |U_0(t)-4c_0|+5M_Ete^{-t}+\left(\sum_j|D_j|\right)e^{-\delta t}.
+$$
+
+`P.M42408:184-243` uses the **integral** estimate for the first term. After multiplication by $e^{\sigma t}$ the other two tails are integrable because $1-\sigma,\delta-\sigma>0$. Continuity handles the initial compact interval (`P.M42408:28-37`). The temporary exponent $\delta/4$ therefore costs nothing in the conclusion.
 
 ## Why a prime estimate can rule out zeros
 
-**1. Continue each weighted series.** `w510574` in `P.M64602 13–30` obtains a holomorphic continuation to $\Re s>1-\delta$ of
+**1. Continue each weighted series.** Write $R_i(z)$ for the Laplace transform of $S_i-\ell_i$. The norm of the integrand is $|S_i(t)-\ell_i|e^{-\Re(z)t}$, so `P.M85263:28-58` gives holomorphy on $\Re z>-\delta$. For $D=D_{a_i,1/n}$ and $P$ formed as above with this $D$, put $B(z)=(1-z)(2-z)(3-z)$. Since $B(z)M(z)=24$, solving for $z\widehat D(z)$ gives
 
 $$
-\sum_p a_c(p)(\log p)p^{-s}-\frac{1/n}{s-1}.
+V(z)=\frac{B(z)(\ell_i+zR_i(z))+zB(z)P(z)}{24}.
 $$
 
-One important intermediate theorem is `w409637` in `P.M42408 39–44`.
-For a smoothed function $T_c$ it finds $\ell$ with $\int_0^\infty |T_c(t)-\ell|e^{\sigma t}\,dt<\infty$ for every $\sigma<\delta$.
-Here `P.M29208 64–71` integrates the centered sum $e^{-t}\sum_{p\le e^t}a_c(p)\log p\log(e^t/p)-1/n$ from $0$ to $t$.
-`P.M30865 11–12` smooths the result by integrating its values at $t+u$ against $12e^{-u}-24e^{-2u}+12e^{-3u}$ for $u>0$.
-
-How can a **one-sided** upper bound yield absolute integrability?
-`P.M58880 13–18` controls $T_c(t+\log q)-T_c(t)$ from above by $C e^{-\delta t}$ for suitable $q$.
-`P.M42408 52–150` also controls the total over $c$, allowing the proof to bound the opposite increment at a weaker rate and obtain limits $\ell_c$.
-Now `P.M42408 151–170` returns to the original rate for one side, $\ell_c-T_c(t)\le D_c e^{-\delta t}$ eventually.
-Write $e_c=T_c-\ell_c$. The trick in `P.M42408 183–243` is the elementary inequality
+Expand $BP$ as a polynomial. Continuity fills in $1,2,3$ (`P.M85263:91-148`). Then `P.M85263:149-179` and `P.M64602:13-30` give the holomorphic function $s^2V(s-1)+(s+1)/n$ on $\Re s>1-\delta$, equal for $\Re s>1$ to
 
 $$
-e_c=\sum_b e_b+\sum_{b\ne c}(-e_b)
-\le \left|\sum_b e_b\right|+\sum_{b\ne c}|D_b|e^{-\delta t}.
+\sum_p a_i(p)(\log p)p^{-s}-\frac{1/n}{s-1}.
 $$
-
-The total error has two parts. The finitely many exceptional primes contribute an error bounded by a constant times $te^{-t}$.
-The other term uses `w372340` (`P.M63332 64–72`) to pass to an unweighted estimate with some endpoint $x'\ge 2x$ (`P.M40988 18–22`), then `w583970` (`P.M97673 127–134`) to obtain weighted integrability for the corresponding smoothed function.
-Multiplying the remaining exponential tail by $e^{\sigma t}$ still leaves exponential decay when $\sigma<\delta$.
-
-`P.M85263 28–58` uses the integrability to continue the Laplace transform of $T_c-\ell$ to $\Re z>-\delta$.
-The shift $z=s-1$ and recovery of the original series appear in `P.M85263 133–179`.
 
 **2. Recover an intermediate field.** For $K\subseteq L$ put $H=\operatorname{Gal}(L/K)$, $m=|H|$.
 Away from discriminant primes, `w272371` in `P.M48539 37–40` counts prime ideals of $K$ of norm $p$ by
@@ -163,7 +393,146 @@ Consequently $W=\exp(V-b)$ works, even at $s=1$. The logarithm itself was needed
 **4. Remove the embedding.** `P.M58923 12–20` uses `P.M15433 28–49` to realize an arbitrary number field as an isomorphic intermediate field in a normal closure and transport the zeta function.
 This completes the second input to the reflection argument.
 
-## Two passages worth translating next
+## Scope of the translation
 
-* **The arithmetic estimate.** Start with `P.M66326 14–30`, which turns the five fields of `w568843` into witnesses with an arbitrarily large real parameter. Trace exactly how `P.M14558 123–127` uses the threshold, then unpack the hypotheses of `P.M56340 18–26`. The estimate above remains a substantial imported result in this account.
-* **From one-sided bounds to integrability.** Follow `P.M42408 52–73`. It sums the smoothed functions over all $c$ and isolates the error from primes of deficient total weight. Unpack how `w401512` enters the unweighted argument in `P.M97673 131–134` and why the chosen endpoint suffices.
+`P.M26845:13-18` assembles the first record from `P.M20829:13-19`, `P.M44547:28-34` and `P.M43707:14-24`. `P.M13249:24-37` supplies the five further predicates, applies the finite estimate through the rounding argument and removes the cutoff. The constructions behind those predicates, the twelve extension estimates, the prime supply and the proof of the Lipschitz limit lemma remain upstream inputs here. The line references check the source of the statements and their use in these passages. They do not certify those upstream proofs independently.
+
+## Source dictionary
+
+Numbers refer to the original `project-zeros` modules. The table quotes declaration headers in their source context. The section variables for the parameter record, the weights and the analytic lemma are in `P.M14558:20`, `P.M44901:13`, `P.M29208:16`, `P.M29208:45` and `P.M97673:13`. The longer theorem types follow the table.
+
+| Symbol | File and line | Lean signature | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w568843` | `P.M66326:14` | `structure w568843 : Prop` | Input proposition with five fields |
+| `w135404` | `P.M66326:21` | `def w135404 (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] : Prop` | Arbitrarily large thresholds |
+| `w991270` | `P.M66326:24` | `theorem w991270 (h : w568843) (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] : w135404 L` | Construction of witnesses from the five fields |
+| `w178017` | `P.M33057:14` | `structure w178017 (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] extends v166225 L` | Field data, threshold and compatible reductions |
+| `w809109` | `P.M33057:15` | `w809109 : ℝ` | $\lambda$, the threshold |
+| `w467740` | `P.M33057:22` | `w467740 : Set Nat.Primes` | Primes with chosen reductions |
+| `w482337` | `P.M60906:14-19` | [Full signature](#w482337) | Threshold for selecting the weighted primes |
+| `w022612` | `P.M14558:22` | `structure w022612 (w : w178017 L) (c c' w879939 cH m : ℕ) (q₀ : Nat.Primes)` | Admissibility at $m,q$ for exponents $c,c',b,h$ |
+| `w819806` | `P.M44901:37` | `def w819806 (c : ℕ) (sc : w816080) (g : w566519) (T' : ℝ) : Prop` | Scale and ideal conditions at a second scale |
+| `w451918` | `P.M44901:40` | `def w451918 (c : ℕ) (sc : w816080) (g : w566519) : Prop` | Scale and precision conditions at the original scale |
+| `w255117` | `P.M14558:33` | `w255117 : ℕ → ℕ` | $i\mapsto N_i^*$ |
+| `w875734` | `P.M14558:34` | `w875734 : ℕ` | $N_{2m}^*$ |
+| `w564197` | `P.M14558:102-106` | [Full signature](#w564197) | Uniform logarithmic size bound |
+| `w416668` | `P.M09036:22` | `def w416668 (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] : Prop` | Existence of maps on layers |
+| `w796216` | `P.M09036:29` | `def w796216 (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] : Prop` | Profiles and simultaneous approximations |
+| `w354439` | `P.M71675:18` | `def w354439 (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] : Prop` | Modified height bound |
+| `w327258` | `P.M71675:50` | `def w327258 (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] : Prop` | Stability at a residue map |
+| `w782170` | `P.M71675:81` | `def w782170 (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] : Prop` | Local estimate at Frobenius pairs |
+| `w621260` | `P.M56340:18-26` | [Full signature](#w621260) | One-sided estimate through $(qm^2)^2$ |
+| `w761053` | `P.M29208:50` | `noncomputable def w761053 (c : L ≃ₐ[ℚ] L) (p : ℕ) : ℝ` | Frobenius fraction $a_c(p)$ |
+| `w844987` | `P.M29208:57` | `def w844987 : Set ℕ` | Set $\mathcal Q$ of primes with full identity weight |
+| `w155627` | `P.M40988:12` | `noncomputable def w155627 (y : ℝ) : ℝ` | $\varphi$, the quartic kernel divided by its argument |
+| `w873176` | `P.M40988:15` | `noncomputable def w873176 (y : ℝ) : ℝ` | $F$, the integral of $\varphi$ |
+| `w909312` | `P.M29208:18` | `def w909312 (sh : Γ → ℕ → ℝ) : Prop` | Conditions on the total weight and exceptional primes |
+| `w812585` | `P.M29208:23` | `def w812585 (𝒬 : Set ℕ) : Prop` | Reciprocal mass in power intervals |
+| `w238839` | `P.M29208:27` | `def w238839 (sh : Γ → ℕ → ℝ) (𝒬 : Set ℕ) (δ : ℝ) : Prop` | Uniform bound for every finite prime set |
+| `w598519` | `P.M40988:18` | `def w598519 (δ : ℝ) : Prop` | Unweighted bound with a single larger endpoint |
+| `w006301` | `P.M29208:64` | `noncomputable def w006301 (a : ℕ → ℝ) (X : ℝ) : ℝ` | Logarithmically weighted prime sum |
+| `w788793` | `P.M29208:67` | `noncomputable def w788793 (a : ℕ → ℝ) (α : ℝ) (t : ℝ) : ℝ` | Centred primitive $D_{a,\alpha}$ |
+| `w197371` | `P.M30865:11` | `noncomputable def w197371 {n : ℕ} (a r : Fin n → ℝ) (D : ℝ → ℝ) (t : ℝ) : ℝ` | Forward exponential smoothing |
+| `w356871` | `P.M29208:70` | `noncomputable def w356871 (a : ℕ → ℝ) (α : ℝ) : ℝ → ℝ` | $T_{a,\alpha}$ |
+| `w254366` | `P.M12242:18` | `noncomputable def w254366 (t : ℝ) : ℝ` | $D_{1,1}$ |
+| `w630800` | `P.M40988:30` | `noncomputable def w630800 : ℝ → ℝ` | $U_0$ |
+| `w222583` | `P.M76666:14` | `noncomputable def w222583 (h R : ℂ → ℂ) (w : ℂ) : ℂ` | Regularised logarithmic derivative $Q$ |
+| `w181287` | `P.M76666:17` | `noncomputable def w181287 (h R : ℂ → ℂ) (s : ℂ) : ℂ` | $A$ with $\widehat D(s)=A(s)/s$ |
+| `w401512` | `P.M97673:15-23` | [Full signature](#w401512) | Integrability after adding the exponential correction |
+| `w583970` | `P.M97673:127-130` | [Full signature](#w583970) | Absolute integrability for the unweighted error |
+| `w409637` | `P.M42408:39-44` | [Full signature](#w409637) | Absolute integrability for a single component |
+| `w458222` | `P.M85263:28-33` | [Full signature](#w458222) | Recovery of the pole-subtracted series |
+
+#### w482337
+
+`P.M60906:14-19`
+
+```lean
+theorem w482337 (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] {A : ℝ} (hA : 0 < A) :
+    ∃ B C : ℝ, 0 < C ∧ ∀ w : w178017 L, C ≤ w.w809109 → ∀ᶠ x : ℝ in atTop, ∀ ζ : ℝ,
+      x ^ (-(A / (3 * Module.finrank ℚ L))) ≤ ζ → ζ ≤ 1 →
+        ∃ (w' : w178017 L) (ω : v052466) (Y : ℕ), w'.tov166225 = w.tov166225 ∧ w'.w809109 = w.w809109 ∧ w'.m0 = w.m0 ∧
+          x ^ A ≤ Y ∧ (Y : ℝ) ≤ x ^ B ∧ w'.w183439 ω Y ζ ∧ ω.v804745 Y (2 * Y) ∧
+          ζ ^ (Module.finrank ℚ L + 1) * Y / C ≤ ω.Λ
+```
+
+#### w564197
+
+`P.M14558:102-106`
+
+```lean
+theorem w564197 (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] (hW : w135404 L)
+    (c c' w879939 cH : ℕ) (hc : 1 ≤ c) :
+    ∃ A : ℕ, 1 ≤ A ∧ ∀ B : ℕ, ∃ D : ℝ, ∀ᶠ m : ℕ in Filter.atTop, ∀ q₀ : Nat.Primes,
+      (q₀ : ℕ) ∈ w844987 L → (m : ℝ) ^ (2 * A - 1) ≤ q₀ → (q₀ : ℝ) ≤ (m : ℝ) ^ (2 * B) →
+      ∃ (w : w178017 L) (P : w022612 w c c' w879939 cH m q₀), P.ℓ ≤ D * Real.log m
+```
+
+#### w621260
+
+`P.M56340:18-26`
+
+```lean
+theorem w621260 (L : Type) [Field L] [NumberField L] [IsGalois ℚ L] (hH : w416668 L)
+    (w144644 : w796216 L) (hC : w354439 L) (hR : w327258 L) (w307653 : w782170 L) :
+    ∃ c c' w879939 cH : ℕ, 1 ≤ c ∧ ∃ C : ℝ, ∀ (w : w178017 L) (m : ℕ) (q₀ : Nat.Primes)
+      (P : w022612 w c c' w879939 cH m q₀) (σ : L ≃ₐ[ℚ] L),
+      ∑ p ∈ Finset.Iic ⌊((q₀ : ℝ) * (m : ℝ) ^ 2) ^ 2⌋₊ with p.Prime, w761053 L σ p * Real.log p *
+          (w873176 ((m : ℝ) ^ 2 / p) / (m : ℝ) ^ 2 -
+            w873176 (Real.exp (P.Lp * P.g.η) * (m : ℝ) ^ 2 / p) /
+              (Real.exp (P.Lp * P.g.η) * (m : ℝ) ^ 2)) ≤
+        4 / (Fintype.card w.D : ℝ) * Real.log q₀ + C * P.ℓ ^ (2 * c + 8) / m
+```
+
+#### w401512
+
+`P.M97673:15-23`
+
+```lean
+theorem w401512
+    (hh : AnalyticOnNhd ℂ h {w : ℂ | 1 / 2 < w.re})
+    (hR : AnalyticAt ℂ R 1)
+    (hR' : ∀ᶠ w in 𝓝[≠] (1 : ℂ), -deriv riemannZeta w / riemannZeta w = 1 / (w - 1) + R w)
+    (hsum : ∀ w : ℂ, 1 < w.re → ∑' p : Nat.Primes, (Real.log p : ℂ) * (p : ℂ) ^ (-w) =
+      -deriv riemannZeta w / riemannZeta w - h w)
+    {δ : ℝ} (hδ : 0 < δ) (w472162 : δ ≤ 1 / 2) (w777486 : w598519 δ) :
+    ∃ c C' : ℝ, ∀ σ : ℝ, -δ < σ → IntegrableOn
+      (fun t : ℝ => (w630800 t - 4 * c + C' * rexp (-δ * t)) * rexp (-σ * t)) (Ioi 0)
+```
+
+#### w583970
+
+`P.M97673:127-130`
+
+```lean
+theorem w583970 {δ : ℝ} (hδ : 0 < δ) (w472162 : δ ≤ 1 / 2)
+    (h : w598519 δ) :
+    ∃ ℓ : ℝ, ∀ σ < δ,
+      IntegrableOn (fun t => |w630800 t - ℓ| * rexp (σ * t)) (Set.Ioi 0)
+```
+
+#### w409637
+
+`P.M42408:39-44`
+
+```lean
+theorem w409637 {Γ : Type*} [Fintype Γ] [Nonempty Γ] {sh : Γ → ℕ → ℝ}
+    (w800729 : w909312 sh) {𝒬 : Set ℕ} (w384668 : w812585 𝒬) {δ : ℝ} (hδ : 0 < δ) (w472162 : δ ≤ 1 / 2)
+    (h : w238839 sh 𝒬 δ) (c : Γ) :
+    ∃ ℓ : ℝ, ∀ σ < δ, IntegrableOn
+      (fun t => |w356871 (sh c) (1 / Fintype.card Γ) t - ℓ| * rexp (σ * t))
+        (Set.Ioi 0)
+```
+
+#### w458222
+
+`P.M85263:28-33`
+
+```lean
+theorem w458222 {a : ℕ → ℝ} {α δ ℓ : ℝ} (ha : ∀ p, 0 ≤ a p)
+    (ha' : ∀ p, a p ≤ 1) (hα : 0 ≤ α) (hα' : α ≤ 1) (hδ : 0 < δ)
+    (hint : ∀ σ < δ, IntegrableOn
+      (fun t => |w356871 a α t - ℓ| * rexp (σ * t)) (Ioi 0)) :
+    ∃ u : ℂ → ℂ, DifferentiableOn ℂ u {w : ℂ | 1 - δ < w.re} ∧ ∀ w : ℂ, 1 < w.re →
+      u w = ∑' p : Nat.Primes, (a p * Real.log p : ℂ) * (p : ℂ) ^ (-w) - α / (w - 1)
+```
