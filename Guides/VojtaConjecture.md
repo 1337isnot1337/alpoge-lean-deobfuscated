@@ -47,9 +47,57 @@ Set $L=\log|\operatorname{disc} F|$, $R_F=L/d$ and $W=(8+\varepsilon)\log N+2(\l
 
 1. **Construct the data and exclude relations.** `P.M11458 77–93` chooses sections, an atlas for the three divisors, and a form coefficient. Finitely many algebraic descriptions have a common upper bound. In `P.M11458 14–31, 127–163` the bounded polynomials are controlled by a finite box of integer coefficients. Their nonunit loci give a closed union. The generic point lies in every nonempty chart and avoids this union by algebraic independence. Evaluating a unit cannot give zero.
 2. **Pass from local equations to local heights.** `P.M44786 26–47` states an alternative between a small polynomial relation and a sum inequality for negative log norms of chart equations with a chart chosen at each place. The two estimates enter through `P.M53072 26` and `P.M07054 18–21`. In `P.M78198 55–66` the proof applies a bound allowing place-dependent divisors to the same $D$ at each selected place, selecting places in the support that lie in the given finite set or have a local term exceeding $n_w$. The two resulting errors before normalization are $L+T(g+d,j)$ and $T(g,j)(d(1+\log d)^{T(g,j)}+L)$, respectively (`P.M23771 7–8` and `P.M45611 7–9`). These arithmetic estimates are substantive inputs.
-3. **Account for $S$ and the modulus.** `P.M95354 106–139` uses coordinate control to compare each local term to its Weil function. To bound contributions above $S$, `P.M11458 95–103` takes twice the product of the finite prime norms in $S$. Its logarithm explains the second summand of $W$. `P.M11458 165–195` combines the three moduli with an estimate from the section $\sigma_0$, giving the lower bound needed when $\varepsilon>1$.
+3. **Account for $S$ and the modulus.** `P.M95354 106–139` uses coordinate control to compare each local term to its Weil function. To bound contributions above $S$, `P.M11458 95–122` takes twice the product of the finite prime norms in $S$. Its logarithm explains the second summand of $W$. `P.M11458 165–195` combines the three moduli with an estimate from the section $\sigma_0$, giving the lower bound needed when $\varepsilon>1$.
 4. **Round the coefficient with the correct sign.** In `P.M11458 197–234` the input uses $1/(j+1)$. For $h_A\ge0$, choose $j=J$. For $h_A\le0$, choose $j=0$. In the latter case $h_A\le\varepsilon h_A$ if $\varepsilon\le1$, and otherwise the lower bound gives $h_A\le\varepsilon h_A+\varepsilon\log N$. This explains the extra $\varepsilon\log N$. Avoiding $Z_{\max(G(g),B)}$ eliminates both possible relation exceptions.
 5. **Normalize and forget the data.** `P.M11458 242–285, 301–317` uses monotonicity in $j$ and the size parameter, $d=[F:k][k:\mathbb Q]$, and $1+\log d\le2\log(2d)$. These give the two displayed rows. `P.M11458 287–297` chooses one package and uses the corresponding exceptional sets to prove `VojtaBothDegrees` (`Statements.VojtaConjecture 347–359`). For fixed $r$ the error becomes $R_F+C$. For all degrees it becomes $C\log(2d)^B(1+R_F)$. In each case the proper closed set containing the three supports is chosen before $S$ and the Weil functions. The constant $C$ may depend on them.
+
+### Where the terms $8\log N$ and $2\log R$ come from
+
+**Four comparisons.** Outside the two relation exceptions,
+`global_height_bound_of_local_bounds` chooses a maximizing chart $c(w)$
+by `exists_isMaximizingPair2`. On this chart `hWeightRelation2` supplies
+the coordinate bound needed by `HasModulus2`. For each of $K,D,A$, the
+point lies off the support. The local lemma `close` shows that the negative
+log norms of the chart equations have finite support and differ from their
+local heights by at most $\log b_w(N)$
+([`P.M95354 106–139`](../Edition/P/Arithmetic/W/WeilFunctionHeightBoundTransfer.lean#L111-L144)).
+
+[`finite_support_and_finsum_error`](../Edition/P/Arithmetic/S/SummedPlaceErrorBounds.lean#L37-L40)
+bounds the change in each sum by $2d\log N$. The proof replaces the
+$K$ and $D$ sums on the left, the $A$ sum with coefficient $1/(j+1)\le1$
+on the right, and the truncated $D$ sum. The fourth comparison works
+because taking the minimum with $n_w$ cannot increase the error. After
+division by $d$, the four errors cost at most $8\log N$
+([`P.M95354 51–79`](../Edition/P/Arithmetic/W/WeilFunctionHeightBoundTransfer.lean#L56-L84)).
+
+**Places above $S$.** The truncated sum keeps $\min\{\ell_D(F,P,w),n_w\}$
+at $w\nmid S$. For the other places `transfer_truncated_sum_bound` takes
+$T$ to be the part of the finite support of the $D$ equation's negative
+log norm lying over $S$. To bound $\sum_{w\in T}n_w$, `exists_modulus_for_places`
+takes $p(v)=1$ at infinity and the absolute norm of the maximal ideal
+at a finite place. Then $R=2\prod_{v\in S}p(v)$ satisfies $\|R\|_v\ne1$
+for every $v\in S$ ([`P.M11458 95–122`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L101-L128)).
+`bound_ne_one_of_liesOver` and `sum_log_bound_le` now give
+$\sum_{w\in T}n_w\le2d\log R$. The two normalizations divide by $[F:k]$
+and $[k:\mathbb Q]$, leaving $2\log R=2(\log 2+\sum_{v\in S}n_v)$.
+
+**Why the common modulus also gives a lower bound.**
+[`exists_calibration`](../Edition/P/Arithmetic/E/EffectiveHeightInequalityAssembly.lean#L171-L201)
+(`P.M11458 165–195`) obtains `domainK`, `domainD`, `domainA` from
+`bounded_fundamental_domain_modulus2` for $K,D,A$ at `factorialPNat (G g)`,
+and $M$ from `local_equation_sum_lower_bound` for $A,a,m,\sigma_0$.
+Each modulus divides the common product
+`domainK * (domainD * (domainA * (domainA * (M * M))))`.
+Reordering these factors gives `HasModulus2` for all three divisors at $N$.
+
+Off the exceptional set, $\sigma_0$ is a unit and $P$ lies off the support
+of $A$. Let $x$ be the sum of the negative log norms of $a(c(w))$.
+The local equation estimate gives $mx\ge-2d\log M$. If $x\le0$ then
+$mx\le x$ since $m\ge1$, so in either sign $x\ge-2d\log M$.
+Comparing the sum with the $A$ local heights at `domainA` gives
+$h_A\ge-2\log M-2\log(\text{domainA})\ge-\log N$. This explains the two
+squared factors in the common product and the bound used below when
+$\varepsilon>1$.
 
 ### Why the sign of $h_A$ decides the choice of $j$
 
