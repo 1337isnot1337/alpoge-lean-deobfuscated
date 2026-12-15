@@ -1,7 +1,33 @@
 /- Reading edition
-Bounds coefficients in independent short lattice families, compares positive definite
-forms sharing such a family and constructs a unimodular basis with bounded quadratic
-values.
+P.M97943 · What do common short vectors say about two quadratic forms?
+
+P and Q are positive definite in dimension at most t, and P[x] means xᵀ P x. Three results follow.
+The constant is c = (t (ρ + 1) · 2 (2t (ρ + 1) + 1)^t)², called formComparisonBound t ρ.
+
+1. Comparison (source lines 38–72 and 93–106). Let the rows of an integer matrix x with nonzero
+determinant have P-value and Q-value at most ρ, and let Q[m] ≥ 1 for every nonzero integer vector
+m. Then P[v] ≤ c Q[v] for every real v. Write v as a combination of the rows with coefficients
+a i. The triangle inequality for √P gives √P[v] ≤ t √ρ max |a i|, which needs no lower bound for
+P. In the other direction, small Q[v] must force small a i. This is the approximation argument
+of P.M42181: a combination with a large coefficient and a small Q-value would produce a nonzero
+integer vector with Q-value below 1. It gives |a i| ≤ 2 (2t (ρ + 1) + 1)^t √Q[v]. The bounds in
+P.M42181 use natural numbers, so √ρ is replaced by ρ + 1 there (lines 28–32).
+
+2. A unimodular matrix (lines 108–138). If such an x exists for P, some integer matrix g with
+integer inverse has columns of P-value at most t²ρ. Let D = det x, and let M be the integer
+vectors y for which y x is divisible by D. M contains D times each unit vector. By the first part
+of P.M55537 it is spanned by vectors b i with entries at most |D| in absolute value. The columns
+of g are b i x / D. They are combinations of the rows of x with coefficients in [−1, 1], hence the
+bound t²ρ. They span all integer vectors: for an integer vector z, the vector z adj(x) lies in M,
+since z adj(x) x = D z. Writing z adj(x) through the b i and dividing by D gives z.
+For x with rows (1, 1) and (1, −1) we have D = −2, and M is spanned by (1, 1) and (0, 2). The
+columns of g are (−1, 0) and (−1, 1).
+
+3. Coordinates (lines 140–154). If P[m] ≥ 1 for nonzero integer m, and the columns of g and the
+vector g z all have P-value at most ρ, with det g ≠ 0 and z integral, then |z i| ≤ c. This is the
+coefficient bound applied to the columns of g.
+
+P.M18693 uses the comparison, and P.M12575 uses all three.
 -/
 
 import P.AdditionalResults.B.BoundedIntegralMatrixActions
@@ -98,7 +124,7 @@ private theorem exists_bounded_basis_of_scaled_units {D : ℕ} (hD : D ≠ 0) (M
 
 theorem form_le_of_common_short_rows (ht : Fintype.card κ ≤ t) (hP : P.PosDef) (hQ : Q.PosDef)
     (sep : ∀ m : κ → ℤ, m ≠ 0 → 1 ≤ quadForm2 Q ((↑) ∘ m)) {x : Matrix κ κ ℤ} (hx : x.det ≠ 0)
-    (h : ∀ i, quadForm2 P ((↑) ∘ x i) ≤ ρ) (k : ∀ i, quadForm2 Q ((↑) ∘ x i) ≤ ρ) : ImportedBelow (formComparisonBound t ρ) P Q := by
+    (h : ∀ i, quadForm2 P ((↑) ∘ x i) ≤ ρ) (k : ∀ i, quadForm2 Q ((↑) ∘ x i) ≤ ρ) : FormLeMul (formComparisonBound t ρ) P Q := by
   intro v
   obtain ⟨a, rfl⟩ := vecMul_surjective_iff_isUnit.2 (is_unit_real_cast_of_det_ne_zero hx) v
   have h0 : 0 ≤ quadForm2 Q (a ᵥ* x.map (↑)) := by
