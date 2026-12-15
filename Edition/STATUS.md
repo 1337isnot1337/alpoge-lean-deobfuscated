@@ -50,7 +50,7 @@ A statement split across several projects needs every part. Follow a statement l
 | [SerreUniformityQuestion · WA](../Guides/SerreUniformityQuestion.md) | project-06 | 4,255 / 4,255 | 2,865 / 4,255 | [Read Lean](Statements/SerreUniformityQuestionProvedWA.lean) |
 | [SerreUniformityQuestion · WB](../Guides/SerreUniformityQuestion.md) | project-04 | 3,993 / 3,993 | 3,212 / 3,993 | [Read Lean](Statements/SerreUniformityQuestionProvedWB.lean) |
 | [SerreUniformityQuestion · WC](../Guides/SerreUniformityQuestion.md) | project-08 | 3,446 / 3,446 | 3,446 / 3,446 | [Read Lean](Statements/SerreUniformityQuestionProvedWC.lean) |
-| [SerreUniformityQuestion · WD](../Guides/SerreUniformityQuestion.md) | project-07 | 3,480 / 3,480 | 3,385 / 3,480 | [Read Lean](Statements/SerreUniformityQuestionProvedWD.lean) |
+| [SerreUniformityQuestion · WD](../Guides/SerreUniformityQuestion.md) | project-07 | 3,480 / 3,480 | 3,480 / 3,480 | [Read Lean](Statements/SerreUniformityQuestionProvedWD.lean) |
 | [ShafarevichVarieties · A](../Guides/ShafarevichVarieties.md) | project-01 | 5,781 / 5,781 | 3,618 / 5,781 | [Read Lean](Statements/ShafarevichVarietiesProvedA.lean) |
 | [ShafarevichVarieties · B](../Guides/ShafarevichVarieties.md) | project-01 | 7,391 / 7,391 | 3,639 / 7,391 | [Read Lean](Statements/ShafarevichVarietiesProvedB.lean) |
 | [SharpMordellConjecture](../Guides/SharpMordellConjecture.md) | project-02 | 7,575 / 7,575 | 4,683 / 7,575 | [Read Lean](Statements/SharpMordellConjectureProved.lean) |
