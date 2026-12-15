@@ -1,6 +1,31 @@
 /- Reading edition
-Constructs a monotone primitive recursive bound for n when n! is a product of factorials
-with arguments between 2 and n−2, under the stated estimates.
+P.M66548 · From a radical bound to finitely many n! = a₁! a₂! ⋯ with 2 ≤ aᵢ ≤ n − 2
+
+Examples are 9! = 7! · 3! · 3! · 2!, 10! = 7! · 6! and 16! = 14! · 5! · 2!. The last theorem
+(source lines 67–69) says that there are only finitely many such n. Its hypothesis is a lower
+bound for radicals: for every integer polynomial f that is separable over ℚ and every ε > 0
+there is c > 0 with c |x|^(deg f − 1 − ε) ≤ rad(f(x)) for all integers x ≠ 0 with f(x) ≠ 0.
+
+P.M25951 first replaces 1/c by constants K(e, H, j) that depend only on the degree e, a bound H
+for the absolute values of the coefficients and j, where ε = 1/(j + 1). Two values are used,
+K(2, 2, 1) and K(100, 100!, 1), so ε = 1/2 in both.
+
+The bound for n (lines 26–44) comes from cancelling the largest factorial. P.M77260 turns the
+equation into
+  ∏ a! = n(n − 1)⋯(n − m + 1),   m ≥ 2 and 2m < n,
+where b is the largest remaining argument. All primes dividing the right side are at most b, and
+b! divides it (lines 33–39). Three cases cover every m.
+
+  2 ≤ m < 100             P.M27215   uses K(2, 2, 1)
+  100 ≤ m ≤ 10 log₂ n     P.M67060   uses K(100, 100!, 1)
+  m ≥ 100, m > 10 log₂ n  P.M29662   uses no radical bound
+
+Each case is impossible when n is at least its threshold. The bound in lines 15–16 is the
+maximum of the three thresholds and 2, and every solution n is smaller than it.
+
+This bound is an explicit function of the two values of K. It is monotone in both (lines 18–20)
+and primitive recursive (lines 22–24). If K depends computably on a parameter, then so does the
+bound (lines 53–65).
 -/
 
 module
@@ -29,12 +54,12 @@ theorem factorial_product_bound_primrec : Primrec₂ factorialProductBound :=
     (Primrec.nat_max.comp (descending_factorial_threshold_primrec.comp Primrec.snd) (Primrec.const _))
 
 theorem lt_factorial_product_bound {K : ℕ → ℕ → ℕ → ℕ} (hK : IntegerEvaluationRadicalBound K) {n : ℕ} {l : List ℕ}
-    (hl : ∀ a ∈ l, 2 ≤ a ∧ a + 2 ≤ n) (hProductSqBound : (l.map Nat.factorial).prod = n.factorial) :
+    (hl : ∀ a ∈ l, 2 ≤ a ∧ a + 2 ≤ n) (hFactorialProduct : (l.map Nat.factorial).prod = n.factorial) :
     n < factorialProductBound (K 2 2 1) (K 100 (Nat.factorial 100) 1) := by
   refine lt_of_not_ge fun hle => ?_
   simp only [factorialProductBound, max_le_iff] at hle
   obtain ⟨h1, h2, h3, h4⟩ := hle
-  obtain ⟨m, b, l', hm, hmn, -, hmFactor, hbl, hl', hlSpec⟩ := desc_factorial_of_factorial_prod h4 hl hProductSqBound
+  obtain ⟨m, b, l', hm, hmn, -, hmFactor, hbl, hl', hlSpec⟩ := desc_factorial_of_factorial_prod h4 hl hFactorialProduct
   have hp : ∀ p : ℕ, p.Prime → p ∣ n.descFactorial m → p ≤ b := by
     intro p pp hd
     rw [← hlSpec] at hd
@@ -52,8 +77,8 @@ theorem finite_factorial_products_of_estimate {K : ℕ → ℕ → ℕ → ℕ} 
     FiniteFactorialDecompositions := by
   refine Set.Finite.subset
     (Finset.range (factorialProductBound (K 2 2 1) (K 100 (Nat.factorial 100) 1))).finite_toSet ?_
-  rintro n ⟨l, hl, hProductSqBound⟩
-  simpa using lt_factorial_product_bound hK hl hProductSqBound
+  rintro n ⟨l, hl, hFactorialProduct⟩
+  simpa using lt_factorial_product_bound hK hl hFactorialProduct
 
 theorem factorial_product_bound_computable {α : Type} [Primcodable α] {mBase2 nBase : α → ℕ} (h2 : Computable mBase2)
     (hnBaseLeBig : Computable nBase) : Computable fun x => factorialProductBound (mBase2 x) (nBase x) :=

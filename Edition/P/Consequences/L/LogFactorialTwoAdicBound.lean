@@ -1,6 +1,24 @@
 /- Reading edition
-Uses a Stirling-type estimate and an elementary growth inequality to bound log a! by the
-2-adic valuation of a! times (log b − 9/10) for huge b ≥ a.
+P.M78044 · Comparing a! with its power of 2
+
+Let v₂(a!) be the exponent of 2 in a!. If b ≥ 2¹¹⁰⁰⁰ and a ≤ b, the theorem gives
+  log a! ≤ v₂(a!) (log b − 9/10).
+
+The factor on the right depends only on b, so these inequalities can be added for several
+factorials whose arguments are at most b. P.M29662 does this for a whole product.
+
+For a ≥ 1024 the reason is that both sides are close to a log a when b = a. Stirling's formula
+gives log a! ≤ a log a − a + (log a)/2 + 1 (source lines 11–34), and P.M30681 gives
+v₂(a!) ≥ a − m − 1 with m = ⌊log₂ a⌋. So it is enough that
+  a log a − a + (log a)/2 + 1 ≤ (a − m − 1)(log a − 9/10).
+Stirling provides a saving of a and the claim needs only 9a/10. The remaining a/10 must cover
+terms of size about m log a. Using log a ≤ (7/10)(m + 1), this becomes
+7(2m + 3)(m + 1) + 20 ≤ 2a. It follows from 2ᵐ ≤ a and m ≥ 10 (lines 36–42). At m = 10 the
+two sides of line 37 are 1791 and 2048. This part (lines 44–85) holds for every b ≥ a.
+
+For a < 1024 the size of b is needed (lines 92–120). If a ≤ 1, both sides are 0. If
+2 ≤ a < 1024, then v₂(a!) ≥ 1, so it is enough that log a! ≤ log b − 9/10. This holds by the
+same Stirling bound, because a log a ≤ 1024 · 7 = 7168 and log b ≥ 11000 log 2 > 7201.
 -/
 
 module

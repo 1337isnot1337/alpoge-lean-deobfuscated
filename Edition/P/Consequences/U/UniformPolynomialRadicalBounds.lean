@@ -1,6 +1,27 @@
 /- Reading edition
-Uses finiteness of integer polynomials of bounded degree and coefficient size to choose
-uniform natural constants for homogeneous and integer evaluation radical estimates.
+P.M25951 · One constant for all polynomials of bounded degree and bounded coefficients
+
+The hypotheses are lower bounds for radicals in which the constant c > 0 depends on the
+polynomial. In the third theorem the hypothesis says: for every integer polynomial f that is
+separable over ℚ and every ε > 0 there is c > 0 with
+  c |m|^(deg f − 1 − ε) ≤ rad(f(m))   for all integers m with m ≠ 0 and f(m) ≠ 0.
+
+The conclusion replaces 1/c by a natural number K(e, H, n) that works for every such f of degree
+e with all coefficients of absolute value at most H, and for ε = 1/(n + 1).
+
+Two steps give this (source lines 73–87).
+  For one f and one n, divide by c and round 1/c up to a natural number k(f, n) (lines 30–34 and
+  78–82). For f that is not separable the proof puts k(f, n) = 0, and nothing is claimed for it.
+  An integer polynomial of degree at most e with coefficients in [−H, H] is determined by e + 1
+  integers from a finite set. So there are finitely many of them (lines 12–23), and the largest
+  k(f, n) among them serves as K(e, H, n) (lines 25–28 and 85–87).
+
+The other two theorems do the same for the homogenized polynomial F(a, b) at coprime integers a
+and b. Line 40 treats rad(b F(a, b)) with exponent deg f − 1 − ε, where b F(a, b) ≠ 0. Line 56
+treats rad(F(a, b)) with exponent deg f − 2 − ε, where F(a, b) ≠ 0.
+
+P.M66548 uses the third theorem for n! as a product of factorials. The polynomials needed there
+are X(X − 1) and X(X − 1)⋯(X − 99).
 -/
 
 module

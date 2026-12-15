@@ -1,6 +1,28 @@
 /- Reading edition
-Uses a polynomial evaluation radical bound to rule out short descending factorials
-divisible by b! whose prime factors are all at most b.
+P.M67060 · The case 100 ≤ m ≤ 10 log₂ n: the radical is too small
+
+Write P = n(n − 1)⋯(n − m + 1) with 2m < n. Suppose every prime dividing P is at most b and b!
+divides P. The theorem (source lines 43–114) excludes this for 100 ≤ m ≤ 10 log₂ n when n is at
+least 100 and at least 257k + 1. Here k = K(100, 100!, 1), and K is the constant from the
+uniform radical bound for polynomial values (P.M25951).
+
+The proof compares two bounds for a power of n.
+
+Lower bound for the radical. The product n(n − 1)⋯(n − 99) divides P, so its primes are at most
+b and its radical is at most 4ᵇ by P.M81424. The radical bound for the polynomial
+X(X − 1)⋯(X − 99), in the form of P.M04881, then gives n^(100 − 3/2) ≤ k 4ᵇ (lines 56–71).
+
+Upper bound for b. Let v₂ denote the exponent of 2 in an integer. Since b! divides P, P.M30681
+gives
+  b − log₂ b − 1 ≤ v₂(b!) ≤ v₂(P) ≤ m + log₂ n,
+with both logarithms rounded down. As 2⌊log₂ b⌋ ≤ b + 2 (lines 15–32), this yields
+b ≤ 2m + 2 log₂ n + 4 ≤ 22 log₂ n + 4 (lines 72–85). This is where m ≤ 10 log₂ n is used.
+It follows that 4ᵇ ≤ 256 n⁴⁴ (lines 90–101).
+
+Together n^(98.5) ≤ 256 k n⁴⁴, so n ≤ n^(54.5) ≤ 256k (lines 102–113). This contradicts
+n ≥ 257k + 1. With 100 factors of P the difference 98.5 − 44 = 54.5 is at least 1, as needed.
+
+Lines 34–41 show that the threshold max(100, 257k + 1) is monotone and primitive recursive in k.
 -/
 
 module
