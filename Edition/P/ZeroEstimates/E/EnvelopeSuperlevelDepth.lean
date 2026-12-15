@@ -1,6 +1,27 @@
 /- Reading edition
-Defines depth as the volume of a positive superlevel set of the support envelope and
-proves finiteness, monotonicity, and comparisons between depth and superlevel membership.
+P.M14348 · How long does the support envelope stay above a level?
+
+E(v, μ) = `supportEnvelope m v μ` is the integral from P.M39226. For real c, `depth m c μ` (source
+line 12) is the length of the set of all v > 0 with max(c, 0) < E(v, μ). The set itself is
+`depthSet` (14). The maximum comes from comparing in [0, ∞], where a negative c is read as 0.
+
+Let m > 0 throughout.
+
+Size. For μ > 0 the set lies in 0 < v < m min(μ, 1)/8, because the envelope is 0 from there on
+(24–32). So `depth m c μ` ≤ m min(μ, 1)/8 (45–51). For μ ≤ 0 the set is empty (16–22). In both cases
+the length is finite (40–43). The proofs below need this, since `depth` is a real number and an
+infinite length would be turned into 0.
+
+Order. For c ≥ 0 the depth is nondecreasing in μ (53–61), and for every real μ it is nonincreasing
+in c (63–68). Both follow from inclusions between the sets.
+
+Reading the envelope from the depth. For v > 0, with E nonincreasing in v:
+· if v < `depth m c μ`, then max(c, 0) < E(v, μ) (70–84). Otherwise the set would lie in (0, v) and
+  its length would be at most v.
+· if max(c, 0) < E(v, μ), then v ≤ `depth m c μ` (86–95), because the set contains (0, v].
+
+P.M22506 integrates the depth over c. P.M37907 uses the two implications with v a multiple of μ, to
+compare the depth with a number of integer levels.
 -/
 
 module
@@ -14,13 +35,13 @@ namespace ZeroEstimates.RectangleRepresentation
 open MeasureTheory Set
 open scoped ENNReal
 
-def depth (m c μ : ℝ) : ℝ := (volume {v : ℝ | 0 < v ∧ ENNReal.ofReal c < jacobianIntegral m v μ}).toReal
+def depth (m c μ : ℝ) : ℝ := (volume {v : ℝ | 0 < v ∧ ENNReal.ofReal c < supportEnvelope m v μ}).toReal
 
-def depthSet (m c μ : ℝ) : Set ℝ := {v : ℝ | 0 < v ∧ ENNReal.ofReal c < jacobianIntegral m v μ}
+def depthSet (m c μ : ℝ) : Set ℝ := {v : ℝ | 0 < v ∧ ENNReal.ofReal c < supportEnvelope m v μ}
 
-theorem supportEnvelope_zero_of_mu_nonpos (m v : ℝ) {μ : ℝ} (hμ : μ ≤ 0) : jacobianIntegral m v μ = 0 := by
+theorem supportEnvelope_zero_of_mu_nonpos (m v : ℝ) {μ : ℝ} (hμ : μ ≤ 0) : supportEnvelope m v μ = 0 := by
   have h : μ / 2 ≤ 0 := by linarith
-  simp [jacobianIntegral, Set.Ioo_eq_empty_of_le h]
+  simp [supportEnvelope, Set.Ioo_eq_empty_of_le h]
 
 theorem depthSet_empty_of_mu_nonpos {m μ : ℝ} (c : ℝ) (hμ : μ ≤ 0) : depthSet m c μ = ∅ := by
   ext v
@@ -73,7 +94,7 @@ theorem depth_antitone_level {m : ℝ} (hm : 0 < m) (μ : ℝ) : Antitone fun c 
   exact ⟨hWitness, lt_of_le_of_lt (ENNReal.ofReal_le_ofReal h) hlt⟩
 
 theorem lt_supportEnvelope_of_lt_depth {m c μ v : ℝ} (hm : 0 < m) (hWitness : 0 < v) (h : v < depth m c μ) :
-    ENNReal.ofReal c < jacobianIntegral m v μ := by
+    ENNReal.ofReal c < supportEnvelope m v μ := by
   by_contra hle
   push_neg at hle
   have hsub : depthSet m c μ ⊆ Ioo 0 v := by
@@ -89,7 +110,7 @@ theorem lt_supportEnvelope_of_lt_depth {m c μ v : ℝ} (hm : 0 < m) (hWitness :
   linarith
 
 theorem le_depth_of_lt_supportEnvelope {m c μ v : ℝ} (hm : 0 < m) (hWitness : 0 < v)
-    (h : ENNReal.ofReal c < jacobianIntegral m v μ) : v ≤ depth m c μ := by
+    (h : ENNReal.ofReal c < supportEnvelope m v μ) : v ≤ depth m c μ := by
   have hsub : Ioc 0 v ⊆ depthSet m c μ := by
     rintro w ⟨hw, hwv⟩
     exact ⟨hw, lt_of_lt_of_le h (supportEnvelope_antitone_v hm hwv μ)⟩

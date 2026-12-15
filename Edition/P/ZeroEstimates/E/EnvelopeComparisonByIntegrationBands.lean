@@ -1,6 +1,31 @@
 /- Reading edition
-Combines pointwise estimates and logarithmic integrals on successive bands to sandwich the
-weighted iterate profile between support envelopes evaluated five index steps apart.
+P.M41275 · Why does the weighted sum of iterates follow the support envelope?
+
+Let μ > 0 and m = 4(B₁ + 1) with a natural number B₁. W(i) is the weighted sum of threshold iterates
+from P.M38359 and E(v, μ) the support envelope with this m. Both are sums over the integers B from 2
+to B₁, so they can be compared term by term. For integers j ≥ 1 the result is
+  E(jμ, μ) ≤ W(i) for i ≤ j + 1 (source lines 159–180),
+  W(j + 5) ≤ E(jμ, μ) (182–214).
+For B₁ ≥ 2, lines 216–225 restate this as E(iμ, μ) ≤ W(i) for i ≥ 1 and W(i) ≤ E((i − 5)μ, μ) for
+i ≥ 6.
+
+Envelope side. E(jμ, μ) is the sum over B of the integrals of max(L(u), 0)²/u over the bands
+2Bμ/m < u < (2B + 2)μ/m, where L(u) = 1 − 2u − 4jμ/(mu) (P.M22506). Write e = 1/(2B + 2).
+· On the band of B, L(u) ≤ 1 − 4Bμ/m − 4je (13–28), from the lower end for 2u and the upper end for
+  1/u.
+· If B ≥ 2 and 1 + 8e − 4Bμ/m − 4e(j + 5) is positive, then it is at most L(u) (30–56).
+· The integral of 1/u over the band is log(1 + 1/B). So an upper bound c for L gives at most
+  log(1 + 1/B) max(c, 0)² (72–96), and a lower bound a ≥ 0 for max(L, 0) gives at least log(1 + 1/B)
+  a² (98–122).
+
+Iterate side. The term of W(i) for B is log(1 + 1/B) · 8e ω(i), where ω is the iterate with loss e
+and gain γ = max(1 + 8e − 4Bμ/m, 0). Note (B + 5)/(B + 1) = 1 + 8e (61–64). By P.M34558 (124–146),
+  max(γ − 4e(i + 1/2) − e, 0)² ≤ 8e ω(i) ≤ max(γ − 4ei, 0)².
+
+Comparison. For i ≤ j + 1 the left bracket is at least 1 − 4Bμ/m − 4je, since the 8e in the gain
+covers the shift by one index and the 3e lost in the bracket. For i = j + 5 the right bracket is the
+lower bound for L above. P.M37907 uses both inequalities to compare a count of indices with the
+depth.
 -/
 
 module
@@ -77,18 +102,18 @@ private theorem scaleBound_pos2 (B₁ : ℕ) : (0 : ℝ) < rectangleScale B₁ :
 theorem band_lintegral_le_log_mul_sq {m μ c : ℝ} (hm : 0 < m) (hμ : 0 < μ) {B : ℕ} (hB : 1 ≤ B) (j : ℕ)
     (hc : ∀ u ∈ Ioo (2 * B * μ / m) ((2 * B + 2) * μ / m),
       1 - 2 * u - 4 * ((j : ℝ) * μ) / (m * u) ≤ c) :
-    ∫⁻ u in Ioo (2 * B * μ / m) ((2 * B + 2) * μ / m), jacobianDensity m (j * μ) u ≤
+    ∫⁻ u in Ioo (2 * B * μ / m) ((2 * B + 2) * μ / m), normSqIntegrand m (j * μ) u ≤
       ENNReal.ofReal (Real.log (1 + 1 / B) * (max c 0) ^ 2) := by
   have hB1 : (1 : ℝ) ≤ B := by exact_mod_cast hB
   have hpos : 0 < 2 * B * μ / m := by positivity
   have hint : IntegrableOn (fun u : ℝ => u⁻¹) (Ioo (2 * B * μ / m) ((2 * B + 2) * μ / m)) := by
     refine (ContinuousOn.integrableOn_Icc ?_).mono_set Ioo_subset_Icc_self
     exact continuousOn_inv₀.mono fun x hx => (lt_of_lt_of_le hpos hx.1).ne'
-  calc ∫⁻ u in Ioo (2 * B * μ / m) ((2 * B + 2) * μ / m), jacobianDensity m (j * μ) u
+  calc ∫⁻ u in Ioo (2 * B * μ / m) ((2 * B + 2) * μ / m), normSqIntegrand m (j * μ) u
       ≤ ∫⁻ u in Ioo (2 * B * μ / m) ((2 * B + 2) * μ / m), ENNReal.ofReal ((max c 0) ^ 2 * u⁻¹) := by
         refine setLIntegral_mono' measurableSet_Ioo fun u hu => ?_
         have hu0 : 0 < u := lt_trans hpos hu.1
-        unfold jacobianDensity
+        unfold normSqIntegrand
         rw [← div_eq_mul_inv]
         gcongr
         exact hc u hu
@@ -104,7 +129,7 @@ theorem log_mul_sq_le_band_lintegral {m μ a : ℝ} (hm : 0 < m) (hμ : 0 < μ) 
     (ha0 : 0 ≤ a) (ha : ∀ u ∈ Ioo (2 * B * μ / m) ((2 * B + 2) * μ / m),
       a ≤ max (1 - 2 * u - 4 * ((j : ℝ) * μ) / (m * u)) 0) :
     ENNReal.ofReal (Real.log (1 + 1 / B) * a ^ 2) ≤
-      ∫⁻ u in Ioo (2 * B * μ / m) ((2 * B + 2) * μ / m), jacobianDensity m (j * μ) u := by
+      ∫⁻ u in Ioo (2 * B * μ / m) ((2 * B + 2) * μ / m), normSqIntegrand m (j * μ) u := by
   have hB1 : (1 : ℝ) ≤ B := by exact_mod_cast hB
   have hpos : 0 < 2 * B * μ / m := by positivity
   have hint : IntegrableOn (fun u : ℝ => u⁻¹) (Ioo (2 * B * μ / m) ((2 * B + 2) * μ / m)) := by
@@ -118,10 +143,10 @@ theorem log_mul_sq_le_band_lintegral {m μ a : ℝ} (hm : 0 < m) (hμ : 0 < μ) 
         filter_upwards [ae_restrict_mem measurableSet_Ioo] with u hu
         have := lt_trans hpos hu.1
         positivity
-    _ ≤ ∫⁻ u in Ioo (2 * B * μ / m) ((2 * B + 2) * μ / m), jacobianDensity m (j * μ) u := by
+    _ ≤ ∫⁻ u in Ioo (2 * B * μ / m) ((2 * B + 2) * μ / m), normSqIntegrand m (j * μ) u := by
         refine setLIntegral_mono' measurableSet_Ioo fun u hu => ?_
         have hu0 : 0 < u := lt_trans hpos hu.1
-        unfold jacobianDensity
+        unfold normSqIntegrand
         rw [← div_eq_mul_inv]
         gcongr
         exact ha u hu
@@ -163,7 +188,7 @@ theorem weighted_band_iterate_nonneg (B₁ B : ℕ) (μ : ℝ) (i : ℕ) :
 
 theorem envelope_le_profile_of_le_succ {B₁ : ℕ} {μ : ℝ} (hμ : 0 < μ) {i j : ℕ} (hj : 1 ≤ j)
     (hij : i ≤ j + 1) :
-    jacobianIntegral (rectangleScale B₁) (j * μ) μ ≤ ENNReal.ofReal (weightedIterateProfile B₁ μ i) := by
+    supportEnvelope (rectangleScale B₁) (j * μ) μ ≤ ENNReal.ofReal (weightedIterateProfile B₁ μ i) := by
   have hm := scaleBound_pos2 B₁
   rw [supportEnvelope_eq_sum_bands (scaleBound_eq B₁) hμ hj, weightedIterateProfile,
     ENNReal.ofReal_sum_of_nonneg fun B _ => weighted_band_iterate_nonneg B₁ B μ i]
@@ -186,7 +211,7 @@ theorem envelope_le_profile_of_le_succ {B₁ : ℕ} {μ : ℝ} (hμ : 0 < μ) {i
 
 theorem profile_le_envelope_of_eq_add_five {B₁ : ℕ} {μ : ℝ} (hμ : 0 < μ) {i j : ℕ} (hj : 1 ≤ j)
     (hij : i = j + 5) :
-    ENNReal.ofReal (weightedIterateProfile B₁ μ i) ≤ jacobianIntegral (rectangleScale B₁) (j * μ) μ := by
+    ENNReal.ofReal (weightedIterateProfile B₁ μ i) ≤ supportEnvelope (rectangleScale B₁) (j * μ) μ := by
   have hm := scaleBound_pos2 B₁
   rw [supportEnvelope_eq_sum_bands (scaleBound_eq B₁) hμ hj, weightedIterateProfile,
     ENNReal.ofReal_sum_of_nonneg fun B _ => weighted_band_iterate_nonneg B₁ B μ i]
@@ -219,11 +244,11 @@ theorem profile_le_envelope_of_eq_add_five {B₁ : ℕ} {μ : ℝ} (hμ : 0 < μ
       linarith
 
 theorem envelope_le_profile_same_index {B₁ : ℕ} (hB₁ : 2 ≤ B₁) {μ : ℝ} (hμ : 0 < μ) {i : ℕ} (hi : 1 ≤ i) :
-    jacobianIntegral (rectangleScale B₁) (i * μ) μ ≤ ENNReal.ofReal (weightedIterateProfile B₁ μ i) :=
+    supportEnvelope (rectangleScale B₁) (i * μ) μ ≤ ENNReal.ofReal (weightedIterateProfile B₁ μ i) :=
   envelope_le_profile_of_le_succ hμ hi (by omega)
 
 theorem profile_le_envelope_sub_five {B₁ : ℕ} (hB₁ : 2 ≤ B₁) {μ : ℝ} (hμ : 0 < μ) {i : ℕ} (hi : 6 ≤ i) :
-    ENNReal.ofReal (weightedIterateProfile B₁ μ i) ≤ jacobianIntegral (rectangleScale B₁) (((i : ℝ) - 5) * μ) μ := by
+    ENNReal.ofReal (weightedIterateProfile B₁ μ i) ≤ supportEnvelope (rectangleScale B₁) (((i : ℝ) - 5) * μ) μ := by
   have := profile_le_envelope_of_eq_add_five (B₁ := B₁) hμ (i := i) (j := i - 5) (by omega) (by omega)
   rw [Nat.cast_sub (by omega : 5 ≤ i)] at this
   push_cast at this
