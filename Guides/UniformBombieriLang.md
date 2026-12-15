@@ -467,6 +467,659 @@ that the exceptional-number set itself is a field.
 See the [reading integer-polynomial bounds](../Edition/P/AdditionalResults/I/IntegerPolynomialRootAndFieldBounds.lean#L13-L114)
 and [exceptional-number assembly](../Edition/P/AdditionalResults/B/BoundedAlgebraicNumberEstimates.lean#L19-L118).
 
+### Integer elimination and closure of bounded algebraic presentations
+
+The rational-evaluation bound used in the following polynomial closure theorem is obtained by elimination, not by a bound on the heights of the evaluated elements.
+The source distinguishes two statements both named w655437 in different namespaces.
+The earlier one in [P.M19391 37–40](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19391.lean#L37-L40) concerns integer rational expressions over an independent tuple and a tuple of bounded algebraic elements.
+The later statement in P.M01073 is a six-part closure theorem over the algebraic numbers.
+Its proof is w930540.v784864 in P.M69567.
+The earlier proof is w456828.B.v784864 in P.M70710.
+Keep these names separate when following their applications.
+
+Write $F=\overline{\mathbb Q}$.
+An integer polynomial is bounded at $g$ when its total degree is at most $g$ and the sum of the absolute values of its coefficients is at most $2^g$.
+Write $A_g(y,a)$ for w854558: there is a nonzero bounded integer polynomial $H(Z,Y)$ with $H(a,y)=0$.
+The predicate w117227 additionally includes the parameter-tuple cardinality bound.
+Write $Q_g(w,a)$ for w913216: two bounded integer polynomials $p,q$ satisfy $q(w)\ne0$ and $q(w)a=p(w)$.
+No irreducibility or monicity is required of these certificates.
+For the earlier statement the structural data w889322 require independence of $y$ over $\mathbb Q$, the combined cardinality bound $|\tau|+|\kappa|\le g$, and $A_g(y,w_l)$ for each $l$.
+The final six-part statement instead assumes independence over $F$, separate cardinality bounds, and the bounded presentations w117227.
+The distinction accounts for the larger intermediate parameter $2g$.
+
+#### Algebraicity and independence over the integers
+
+The following arguments use a field $L$ of characteristic zero.
+In [P.M47174 9–18](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L9-L18), w123946 of a set $S\subseteq L$ and an element $a$ means algebraicity of $a$ over the subalgebra $\mathbb Z[S]$.
+The subalgebra need not itself be a field.
+Every member of $S$ is algebraic over it by its inclusion.
+The lemma w547770 proves that evaluation of an integer polynomial on a tuple of elements algebraic over $\mathbb Z[S]$ remains algebraic over it.
+In the constant case use algebraicity of integer scalars.
+For a sum use closure of algebraic elements under addition.
+For multiplication by a variable use closure under multiplication and the hypothesis for the variable value.
+The lemma w436465 identifies this predicate with membership in the closure of the algebraic-independence matroid.
+Its closure transitivity gives w251559: if every member of $S$ is algebraic over $\mathbb Z[T]$, then any element algebraic over $\mathbb Z[S]$ is algebraic over $\mathbb Z[T]$.
+
+For the option-variable equivalence of [P.M47174 19–32](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L19-L32), view $H$ as a polynomial in $Z$ with coefficients in $\mathbb Z[Y]$.
+The evaluation identity w788286 is
+$$
+H(a,y)=\sum_j H_j(y)a^j.
+$$
+The proof uses polynomial induction, with the variable case split between the distinguished variable and the remaining variables.
+Define an evaluation map from $\mathbb Z[Y]$ into $\mathbb Z[\operatorname{range}y]$ by taking the variables to the corresponding elements of that subalgebra.
+Composing it with inclusion into $L$ recovers evaluation at $y$, by equality of the maps on the variables and integer constants.
+Suppose $H(a,y)=0$ and some coefficient $H_j(y)\ne0$.
+The polynomial in $Z$ obtained by the evaluation map into $\mathbb Z[\operatorname{range}y]$ is nonzero.
+Indeed its $j$th coefficient maps to $H_j(y)$.
+It has root $a$ by the preceding composition identity.
+It therefore proves algebraicity over that subalgebra; this is w084747.
+The nonzero evaluated coefficient need not be the leading coefficient of $H$.
+
+A related coefficient extraction lemma v010477 is in [P.M47174 33–42](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L33-L42).
+Suppose $y$ is independent over $\mathbb Z[\operatorname{range}u]$ and $\mu(y,u)=0$ for an integer polynomial on the two coordinate blocks.
+Regard $\mu$ as a polynomial in the $y$ variables with coefficients in $\mathbb Z[U]$.
+Evaluate the coefficient polynomials at $u$ in the subalgebra $\mathbb Z[\operatorname{range}u]$.
+The resulting polynomial in the $y$ variables evaluates to zero by polynomial induction and compatibility of the coefficient evaluation.
+Independence says that this entire polynomial is zero.
+Taking any coefficient and then including into $L$ proves
+$$
+\mu_\alpha(u)=0.
+$$
+This extracts an integer relation on $u$ once a nonzero coefficient polynomial $\mu_\alpha$ has been selected before evaluation.
+It does not assert that $\mu$ itself depends only on $u$.
+
+The lemma w029846 in [P.M47174 49–64](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L49-L64) clears denominators of a rational multivariate polynomial $P$:
+there are $d\in\mathbb Z\setminus\{0\}$ and $Q\in\mathbb Z[X]$ with $\iota_*Q=dP$.
+For a rational constant take its denominator and numerator.
+For a sum, multiply the two denominators and take the sum of the integer polynomials multiplied by the opposite denominators.
+For multiplication by a variable keep the denominator and multiply the integer polynomial by that variable.
+Thus the construction works for arbitrary variable type, not only a fixed finite box of monomials.
+The implication from independence over $\mathbb Q$ to independence over $\mathbb Z$ is restriction of scalars.
+For the reverse implication, a rational relation $P(u)=0$ would yield $Q(u)=0$ after clearing denominators.
+Independence over $\mathbb Z$ forces $Q=0$.
+Since $d\ne0$ in $\mathbb Q$, the equality $dP=\iota_*Q$ forces $P=0$.
+This proves w390991.
+The evaluation identity w468006 also shows that applying a ring homomorphism to a tuple transports any integer relation, keeping the identical integer polynomial and its size bound.
+
+Two finite-rank consequences are needed in [P.M47174 43–48, 66–81](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L43-L81).
+The matroid basis theorem v072991 selects a subfamily of a tuple that is independent over the given coefficient ring and over which every coordinate is algebraic.
+It first chooses a basis of the range as a set, then an injectively indexed subfamily realizing that basis.
+For w361913, if $y$ is independent over the integers and each $y_l$ lies in the algebraic closure of the range of $u$, its cardinality is at most the rank of that closure.
+Closure preserves matroid rank, and the rank of the range of $u$ is at most its cardinality, itself at most $|\sigma|$.
+Since independence makes $y$ injective, this proves $|\tau|\le|\sigma|$.
+The conclusion concerns the lengths of the indexed tuples, even when $u$ has repeated entries.
+
+For w604298 assume that $y$ is algebraically independent over $\mathbb Z$ and $u$ is algebraically dependent over $\mathbb Z$. We no longer assume that $y$ is algebraic over $\mathbb Z[u]$.
+Choose a basis subfamily $u|_S$ over the integers and a basis subfamily $y|_T$ over $\mathbb Z[\operatorname{range}u]$.
+Every $u_i$ is algebraic over the ring generated by $u|_S$.
+Every $y_l$ is algebraic over the ring generated by all of $u$ and $y|_T$.
+By transitivity and the identity for adjoining a union of two sets, every $y_l$ is algebraic over the ring generated by $u|_S$ and $y|_T$.
+The preceding rank estimate gives $|\tau|\le |S|+|T|$.
+The subfamily $S$ must be proper: otherwise independence of $u|_S$ would imply independence of $u$.
+Thus $|S|<|\sigma|$, so that
+$$
+|\tau|<|T|+|\sigma|,\qquad
+y|_T\text{ is independent over }\mathbb Z[\operatorname{range}u].
+$$
+Both properties will be used: the first for elimination of an augmented tuple and the second for extracting one of its coefficient polynomials.
+See [reading algebraicity and independence](../Edition/P/AdditionalResults/I/IntegralAlgebraicityAndIndependence.lean#L16-L88).
+
+#### Extracting a single relation from the uniform certificate theorem
+
+The input v301926 called by rel is the uniform Nullstellensatz certificate, exported in the reading edition as
+[degree_bound_of_annihilating_polynomials](../Edition/P/AdditionalResults/S/SupplementaryPolynomialBoundExports.lean#L18-L19).
+It is obtained from effective Nullstellensatz, Noether normalization and algebraic dependence degree bounds.
+The certificate parameter w429958 is
+$$
+D(M,k)=(k+M+3)^{4(M+2)^3}.
+$$
+Consider a finite family of integer equations $Y_i(C,Z)$ of size $k$ with at most $M$ auxiliary variables $Z$. The parameter index type can be arbitrary. At a parameter tuple $c_0$ in an algebraically closed characteristic-zero field the theorem supplies an integer polynomial $\mu$ and a finite family $\mathcal R$ of integer polynomials on the parameter variables.
+The bound on $\mu$ is $D(M,k)-1$, and on each $r\in\mathcal R$ it is $D(M,k)$.
+It gives $\mu(c_0)\ne0$ and $r(c_0)=0$ for every $r\in\mathcal R$.
+For any parameter tuple $c'$ in another algebraically closed characteristic-zero field satisfying the same nonzero and zero tests, the system $Y_i(c',Z)=0$ has a solution if and only if the system at $c_0$ does.
+See [the exact uniform certificate statement](../Edition/P/AdditionalResults/E/EffectiveNullstellensatzStatements.lean#L36-L41).
+This input controls a constructible solvability test, rather than assuming that a projection of an algebraic set is closed.
+
+In [P.M47174 175–185](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L175-L185), w884758 embeds a characteristic-zero domain into the algebraic closure of its fraction field.
+Apply it to the integer polynomial ring on the parameter indices $\gamma$.
+The images of the variables form an algebraically independent tuple $c_0$ over the integers because evaluation on the polynomial variables is the identity and the embedding is injective.
+This is gen.
+It is also independent over $\mathbb Q$ by w390991.
+The lemma w576049 proves preservation of algebraic independence over $\mathbb Q$ by field embeddings using the integer evaluation identity and injectivity.
+
+Now rel in [P.M70710 33–44](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M70710.lean#L33-L44) assumes that in every characteristic-zero field, solvability of the auxiliary system at a tuple $c$ implies dependence of $c$ over $\mathbb Q$.
+At the generic tuple $c_0$ this system cannot have a solution.
+Apply the uniform certificate theorem there.
+All members of $\mathcal R$ must be zero polynomials by independence of $c_0$ over the integers.
+The nonzero evaluation $\mu(c_0)$ implies $\mu\ne0$.
+Enlarge the size bound $D(M,k)-1$ to $D(M,k)$.
+For any characteristic-zero field and any tuple $c$ admitting a solution, assume $\mu(c)\ne0$.
+Embed that field into an algebraically closed extension using w884758.
+The equations and the nonzero test survive under this embedding by the integer evaluation identity.
+The tests from $\mathcal R$ all vanish because their polynomials are zero.
+The uniform certificate therefore transfers solvability to $c_0$, contradicting independence.
+Hence $\mu(c)=0$ for every such tuple, in every characteristic-zero field.
+This is the full conclusion w243048; the output is a single nonzero integer polynomial uniform in the field.
+See [reading rel](../Edition/P/AdditionalResults/B/BoundedPolynomialExceptionalSets.lean#L39-L50).
+
+#### Encoding algebraic relations and rational expressions by equations
+
+In [P.M47174 188–214](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L188-L214), choose integer polynomials $H_l(Z,Y)$ for the intermediate algebraic coordinates and numerator-denominator pairs $p_i(Y,W),q_i(Y,W)$ for the output tuple $u$.
+Let $L_l(Y)$ be the leading coefficient of $H_l$ in the distinguished variable.
+The system v956908 has parameter variables $U$ and auxiliary variables $Y,W,V,D$, where $V$ and $D$ supply inverses.
+It consists of the equations
+$$
+H_l(W_l,Y)=0,\qquad L_l(Y)V_l-1=0,
+$$
+$$
+q_i(Y,W)U_i-p_i(Y,W)=0,\qquad q_i(Y,W)D_i-1=0.
+$$
+The inverse equations enforce the two nonvanishing conditions.
+They are needed both to make the intermediate coordinates algebraic and to express the output as a rational expression.
+The exact auxiliary-variable count is $|\tau|+|\kappa|+|\kappa|+|\sigma|$.
+The proof of w917026 takes any solution and reads off its $Y,W$ blocks.
+An equation $ab=1$ in a field implies $a\ne0$.
+Conversely, given $y,w$ satisfying the original equations and nonvanishing conditions, set $V_l=L_l(y)^{-1}$ and $D_i=q_i(y,w)^{-1}$.
+The resulting auxiliary tuple solves every equation.
+These two directions justify the encoding without a denominator-clearing step that could introduce extraneous zeros.
+
+The rank lemma w376738 assumes that the encoded system has a solution at a tuple $u$ algebraically independent over $\mathbb Q$.
+Each coordinate of $y$ is algebraic over the ring generated by $y$.
+Each $w_l$ is algebraic over that ring by w084747, since $L_l(y)\ne0$.
+Consequently $p_i(y,w)$ and $q_i(y,w)$ are algebraic over the ring by w547770.
+The relation $q_i(y,w)u_i=p_i(y,w)$ with $q_i(y,w)\ne0$ implies algebraicity of $u_i$ over the same ring, by the algebraicity lemma for a product with a nonzero factor.
+The rank estimate w361913 with the roles of the tuples exchanged gives $|\sigma|\le|\tau|$.
+Finally lead proves that $L_l(y)\ne0$ for the actual given independent parameters $y$: $H_l\ne0$ makes its leading coefficient nonzero as a polynomial, and independence prevents that polynomial from vanishing.
+See [reading the encoded system and rank bound](../Edition/P/AdditionalResults/I/IntegralAlgebraicityAndIndependence.lean#L194-L221).
+
+The integer-size calculus used for this system is collected in [P.M70710 12–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M70710.lean#L12-L30).
+Renaming variables preserves size, and taking a coefficient in the option-variable presentation preserves size.
+A variable has size one, and the constants zero and one have size zero.
+The product of polynomials at sizes $g,g'$ has size $g+g'$.
+Subtracting two polynomials of size $g$ has size at most $g+1$.
+These are instances of the previously proved integer polynomial calculus w283160.
+For a bounded exceptional relation on a subtuple, injective renaming keeps the polynomial nonzero and gives a relation on the entire tuple.
+This is w336717.
+For a rational expression on a subtuple, renaming both numerator and denominator transports the evaluation identity and nonzero denominator to the full tuple.
+This is w179871; it does not require injectivity because nonvanishing is tested after evaluation.
+A coordinate is itself a rational expression of size one, using its variable as numerator and one as denominator.
+
+In w889322.v896483, [P.M70710 47–58](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M70710.lean#L47-L58), assume structural data at $g$ and rational expressions for all $u_i$ in $(y,w)$ at $k\ge g$.
+Assume $|\tau|<|\sigma|$ and the auxiliary-variable count is at most $M$.
+Choose the $H_l$ from the structural data and the $p_i,q_i$ from the rational-expression hypotheses.
+Each $H_l$ has size at most $k$.
+The inverse equation for its leading coefficient has size at most $k+2$: taking a coefficient and renaming preserve size, multiplying by a new variable costs one, and subtracting one costs another.
+The equation $q_iU_i-p_i$ has size at most $k+2$ by the same calculus.
+So does the inverse equation for $q_i$.
+Every system solution over a characteristic-zero field must have dependent parameter tuple $u$, because otherwise w376738 contradicts $|\tau|<|\sigma|$.
+Apply rel with size $k+2$.
+The actual tuple $u$ admits a solution by w917026 and lead, so the output polynomial vanishes at $u$.
+Its nonvanishing and size certificate give
+$$
+\operatorname{Exceptional}_{D(M,k+2)}(u).
+$$
+
+The dependent-subtuple variant w889322.v616128 in [P.M70710 59–70](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M70710.lean#L59-L70) assumes $Q_k(w,u_i)$ for all $i$, $g<k$, $|\sigma|\le g$, and dependence of $u$ over the integers.
+Choose the subfamily $T$ given by w604298.
+Apply the preceding lemma to the augmented output tuple $(y|_T,u)$.
+Every $y|_T$ coordinate is a rational expression of size one in $(y,w)$.
+The $u_i$ expressions are renamed from the $w$ variables.
+The output length $|T|+|\sigma|$ exceeds $|\tau|$.
+The number of auxiliary variables is
+$$
+|\tau|+2|\kappa|+|T|+|\sigma|\le3g,
+$$
+using $|T|\le|\tau|$, $|\tau|+|\kappa|\le g$, and $|\sigma|\le g$.
+The lemma yields a nonzero integer polynomial $\mu$ of size $D(3g,k+2)$ vanishing on $(y|_T,u)$.
+Use the two-block polynomial equivalence, with $y|_T$ as variables and coefficients in $\mathbb Z[U]$.
+Some coefficient polynomial $C$ is nonzero because the equivalence is injective and $\mu\ne0$.
+The coefficient extraction lemma v010477 gives $C(u)=0$ by independence of $y|_T$ over $\mathbb Z[\operatorname{range}u]$.
+The integer polynomial calculus preserves the bound when taking this coefficient.
+Thus the same bound holds for an exceptional relation on $u$ alone.
+See [reading the two elimination lemmas](../Edition/P/AdditionalResults/B/BoundedPolynomialExceptionalSets.lean#L53-L77).
+
+For the earlier closure theorem w456828.B.v784864, [P.M70710 72–81](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M70710.lean#L72-L81), take the output tuple $(a,y)$ indexed by $\operatorname{Option}(\tau)$.
+Its distinguished entry $a$ has a size-$g$ rational expression in $w$ by hypothesis.
+The remaining entries are coordinates of $y$, represented by their variables.
+Apply w889322.v896483 at $k=g+1$ and $M=2g+1$.
+Indeed the auxiliary-variable count is $2|\tau|+2|\kappa|+1\le2g+1$, and the output length is $|\tau|+1$.
+The resulting relation on $(a,y)$ has size $D(2g+1,g+3)$.
+The explicit tower comparison in lines 78–81 bounds this by $T(8,g)$: it expands $D$ into its base and its exponent and applies the indexed addition, multiplication and power rules.
+This proves $A_{T(8,g)}(y,a)$ from the structural data and $Q_g(w,a)$.
+See [reading the earlier closure theorem](../Edition/P/AdditionalResults/B/BoundedPolynomialExceptionalSets.lean#L78-L87).
+
+#### Elimination of an element satisfying a specialized polynomial
+
+The final input requires not only rational expressions, but roots of bounded polynomials with coefficients evaluated at $w$.
+The auxiliary system w419095 in [P.M69567 23–42](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69567.lean#L23-L42) has parameter tuple $(a,y)$ and auxiliary variables $W_l$, inverse variables $V_l$ and one additional inverse variable $D$.
+For a chosen coefficient index $j$ of the integer relation $R(Z,W)$, it consists of
+$$
+H_l(W_l,Y)=0,\quad L_l(Y)V_l-1=0,
+$$
+$$
+R(a,W)=0,\quad R_j(W)D-1=0.
+$$
+The count of auxiliary variables is $|\kappa|+(|\kappa|+1)$.
+The equivalence w606811 shows that solvability is exactly the existence of $w$ satisfying its coordinate equations and nonzero leading coefficients, the relation $R(a,w)=0$, and $R_j(w)\ne0$.
+The inverse variables are chosen as in the earlier rational-expression system, now using $R_j(w)^{-1}$ in the last position.
+The distinguished index $j$ need not be the index of the leading coefficient of $R$.
+
+In v485831 of [P.M69567 43–59](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69567.lean#L43-L59), assume the given parameters $y$ are algebraically independent over $\mathbb Q$, each $w_l$ has $A_k(y,w_l)$, and $R$ has size $k$, vanishes at $(a,w)$, and has one nonzero evaluated coefficient.
+For any solution of the encoded system, the $w_l$ are algebraic over the ring generated by $y$, and $a$ is algebraic over the ring generated by $w$ by w084747 applied to $R$.
+Transitivity makes $a$ algebraic over the ring generated by $y$.
+The entire parameter tuple $(a,y)$ is therefore algebraic over the ring generated by $y$.
+If the parameter tuple were independent over $\mathbb Q$, the rank estimate would imply $|\tau|+1\le|\tau|$, a contradiction.
+Hence rel applies at size $k+2$ and at any $M\ge2|\kappa|+1$.
+The bound on the encoded equations follows from the same coefficient, renaming, product and subtraction rules.
+The actual given tuple has a solution by w606811, with nonzero leading coefficients of all $H_l$ furnished by lead.
+The conclusion is the nonzero integer presentation
+$$
+A_{D(M,k+2)}(y,a).
+$$
+See [reading auxiliary equations and root elimination](../Edition/P/AdditionalResults/B/BoundedAlgebraicRelationElimination.lean#L28-L64).
+
+#### Assembly of the six closure clauses
+
+In w930540.v784864, [P.M69567 62–83](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69567.lean#L62-L83), let the ambient field contain $F$, let $y$ be independent over $F$, let $|\tau|,|\kappa|\le g$, and let every $w_l$ have a bounded algebraic presentation at $g$.
+Characteristic zero follows from the embedding of $F$.
+Algebraic independence over $F$ implies algebraic independence over $\mathbb Q$ by restriction to the integers and w390991.
+The structural data w889322 now hold at $2g$ by the combined cardinality bound and monotonicity of the witnesses.
+The proof records an indexed estimate for $2g+1+2$ at level three over $T(0,g)$.
+The certificate bound lemma v602622 in lines 10–12 bounds $D(M,k)$ at indexed level $j+4+2$ if both $M$ and $k$ are controlled at level $j$.
+It follows by expanding the base $k+M+3$ and exponent $4(M+2)^3$ and applying the indexed rules.
+The auxiliary implication w022064 in lines 69–72 uses $M=2g+1$ and size $2g+1$ for $R$.
+The root-elimination lemma and the recorded indexed estimate enlarge its output bound to $T(20,g)$.
+The original cardinality bound for $y$ is also enlarged, so the result is the full predicate w117227.
+
+For the first clause, a bounded univariate polynomial $P$ over the integer polynomial ring in $w$ is assumed nonzero after coefficient specialization and vanishes at $a$.
+Some evaluated coefficient is nonzero, since otherwise extensionality of the specialized polynomial would make it zero.
+Use the inverse of the option-variable algebra equivalence to express $P$ as a multivariate integer polynomial $R$.
+The integer polynomial calculus controls its size, and w788286 identifies the two evaluations.
+Apply w022064 with that chosen coefficient index.
+For the second clause, a size-$g$ rational expression in $w$ is also one at $2g$ by monotonicity.
+The earlier w456828.B.v784864 gives a presentation at $T(8,2g)$, with the exact indexed comparison in the source enlarged to $T(20,g)$.
+For the third clause, if $w$ is itself independent over $F$ and $a$ has a bounded presentation over $w$, take the polynomial $H$ of that presentation as $R$.
+Its leading coefficient in the distinguished variable does not vanish at $w$ by algebraic independence over $\mathbb Q$ and lead.
+Use the degree of $H$ in the distinguished variable as the coefficient index in w022064.
+This produces the bounded presentation over $y$ at $T(20,g)$.
+
+For the fourth clause suppose $w$ is dependent over $F$.
+The source uses algebraicity of $F$ over the integers to extend independence from the integers to $F$; hence $w$ must already be dependent over the integers.
+Use w889322.v616128 with structural size $2g$, rational-expression size $2g+1$, and output tuple $w$.
+Its coordinate expressions are the variables themselves.
+The required strict inequality $2g<2g+1$ holds even at $g=0$.
+The parameter $3(2g)$ in the certificate is controlled by the indexed product rules used in line 77.
+The output exceptional relation enlarges to $T(20,g)$ by v602622 and the tower comparison.
+This is a relation on $w$ alone, not on the combined tuple.
+
+For the fifth clause, when $1\le g$, the element $y_t$ has the relation $X_{\mathrm{none}}-X_{\mathrm{some}(t)}$.
+The two variable indices are distinct, so injectivity of the variable map makes their difference nonzero.
+The total degree is at most one and the coefficient sum at most two: this is the size-one estimate w884470.
+Evaluation is zero by the definition of the tuple.
+Enlarge the size to $g$, keeping the original bound on $|\tau|$.
+For the sixth clause, an exceptional constant $c$ over $F$ has a one-variable nonzero integer relation of size $g$.
+Transport that relation under the coefficient-field embedding by w461332 and rename its variable to the distinguished option index, which is an injective renaming.
+It is still nonzero, vanishes at the image of $c$, and preserves the size bound.
+Together with $|\tau|\le g$ this proves its presentation over $y$ without any increase of the parameter.
+These last two clauses are sharper than the common $T(20,g)$ estimate.
+This is the six-part closure theorem used in the following arithmetic coefficient-encoding argument.
+See [reading curve_valuation_ratio_cases](../Edition/P/AdditionalResults/B/BoundedAlgebraicRelationElimination.lean#L67-L88) and the [six-part statement](../Edition/P/AdditionalResults/E/EffectiveAlgebraicBoundStatements.lean#L26-L31).
+
+### Why bounded polynomial operations have a common quantitative bound
+
+The framework input w316072 is defined in [P.M89610 24–32](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M89610.lean#L24-L32) and proved as w827828 in [P.M27210 174–196](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L174-L196).
+The assembly P.M69090 35 uses this theorem, not an unproved closure assumption.
+Throughout this discussion put $F=\overline{\mathbb Q}$, let $K$ be a field extension of $F$, and let $\sigma,\kappa$ be finite index sets with $|\sigma|+|\kappa|\le g$.
+Write $\mathcal B_g(P)$ for the predicate v071449 on polynomials over $F$.
+It requires both
+$$
+\deg P\le g,\qquad P_\alpha\in E_g\quad\text{for every exponent }\alpha,
+$$
+where $E_g$ is the finite set of exceptional algebraic numbers of parameter $g$ described above.
+In particular the coefficient condition includes zero coefficients outside the support.
+For an integer polynomial $H$ the separate predicate v992012, denoted $\mathcal Z_g(H)$ here, requires
+$$
+\deg H\le g,\qquad \sum_{\alpha\in\operatorname{supp}H}|H_\alpha|\le 2^g.
+$$
+These are different predicates: the first concerns each coefficient's algebraic relation, the second concerns a sum of absolute values of integers.
+Write $T(j,g)$ for the tower w456828.T, with $T(0,g)=g+65536$.
+The tower composition estimate used in v594492 is
+$$
+T(j,T(k,g))\le T(n,g)\qquad(j+k+1\le n).
+$$
+Each bound $a\le T(j,g)$ with $j\le99$ implies $a\le U(1,g)$ by w753228.
+The proof uses these intermediate bounds to obtain one common parameter $U(1,g)$ in the statement.
+
+#### Integer encodings and finite supports
+
+The basic integer operations in [P.M27210 21–34](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L21-L34) are projections of the earlier integer-polynomial calculus w283160.
+For $\mathcal Z_g(H)$ and a substitution $f$ with $\mathcal Z_{g'}(f_i)$ for all $i$, w156576 gives
+$$
+\mathcal Z_{g+gg'}(H(f)).
+$$
+The coefficient sum of a product is at most the product of the sums of the factors.
+The total degree under the substitution is bounded by $gg'$.
+These estimates explain why the parameter controls both the new degree and the coefficient sum.
+For a finite tuple of integer polynomials $f_i$ satisfying $\mathcal Z_g$, w386072 gives
+$$
+\mathcal Z_{g+|\kappa|}\left(\sum_i f_i\right),
+\qquad
+\mathcal Z_{|\kappa|g}\left(\prod_i f_i\right).
+$$
+The empty sum and empty product are included.
+The sum uses the size of the index set in the exponent bound, not the number of distinct monomials.
+The product adds the degree and logarithmic coefficient-sum budgets.
+When the variables split into $\sigma\sqcup\kappa$, the algebra equivalence regards an integer polynomial $R$ as a polynomial in the first block with coefficients in $\mathbb Z[X_\kappa]$.
+The coefficient polynomial at an exponent $\alpha$ in the first block satisfies $\mathcal Z_g$ whenever $R$ does, by w220025.
+The degree of that coefficient polynomial and its coefficient sum are bounded by those of $R$.
+Finally w375114 gives $\mathcal Z_g(-H)$ and $\mathcal Z_{2g}(\partial_iH)$.
+The sign does not change any absolute coefficient value.
+The derivative introduces a nonnegative exponent factor bounded by $g$.
+
+The finite-support estimate used by the encoding is proved in [P.M52341 12–25](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M52341.lean#L12-L25).
+In v928440, if $\deg Q\le g$, every exponent in the support is at most $g$ in each coordinate.
+The map from finitely supported exponent functions to their underlying functions is injective.
+Thus the support injects into the product of $|\sigma|$ copies of $\{0,\ldots,g\}$, giving
+$$
+|\operatorname{supp}Q|\le(g+1)^{|\sigma|}.
+$$
+The box can contain exponents whose total degree exceeds $g$. The argument uses only that the support lies in this box.
+In w221899 the monomial with exponent $\alpha$ and coefficient one is renamed and multiplied by one more variable.
+If $\sum_i\alpha_i\le g$, this polynomial has integer size at most $g+1$.
+The finite sum lemma w228578 combines a family of such polynomials of size $e$ over a finite set $S$ to give size $e+|S|$.
+Its induction adds a new summand after enlarging its size bound to the induction parameter for the sum already constructed.
+See [reading support and sum lemmas](../Edition/P/AdditionalResults/M/MultivariatePolynomialSizeEstimates.lean#L17-L30).
+
+The encoding in [P.M27210 39–60](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L39-L60) first notes that membership in $E_g$ implies $1\le g$.
+Indeed the nonzero integer polynomial with the given algebraic root has positive degree, and its degree is at most $g$.
+Taking the coefficient at the zero exponent shows that $\mathcal B_g(Q)$ implies $1\le g$ even for the zero polynomial.
+The source chooses one finite set $E_g$ from the exceptional-number enumeration theorem, with
+$$
+|E_g|\le T(10,g).
+$$
+The bound for the augmented variable set is
+$$
+|\sigma\sqcup E_g|=|\sigma|+|E_g|\le T(11,g).
+$$
+The additional variables are indexed by the elements of this fixed finite set, not by a new independent choice of coefficient field for each polynomial.
+For $Q=\sum_\alpha Q_\alpha X^\alpha$ define an integer polynomial
+$$
+\widetilde Q(X,Y)=\sum_{\alpha\in\operatorname{supp}Q}X^\alpha Y_{Q_\alpha}.
+$$
+Here the variable $Y_{Q_\alpha}$ exists by the coefficient predicate.
+It is a variable, not an integer encoding of the numerical value of the algebraic coefficient.
+Each summand has size at most $g+1$ by w221899.
+Consequently the integer size of $\widetilde Q$ is at most $g+1+(g+1)^{|\sigma|}$ by the finite sum and support bounds.
+The tower calculation in w505685 enlarges this to $T(4,g)$ using $|\sigma|\le g$.
+For every commutative $F$-algebra $B$ and tuple $\xi\in B^\sigma$ the evaluation identity is
+$$
+\widetilde Q(\xi,(\iota_B(c))_{c\in E_g})=Q(\xi).
+$$
+It follows by expanding the finite sum and evaluating each monomial and coefficient variable.
+The quantifier over $B$ matters: one can take $B=F[X_\kappa]$ to make this identity into a polynomial substitution identity.
+There is no restriction that $\xi$ consist of algebraic numbers in this identity.
+See [reading integer encoding](../Edition/P/AdditionalResults/Q/QuantitativePolynomialClosure.lean#L45-L66).
+
+#### Substitution over the algebraic numbers
+
+The auxiliary evaluation theorem w466898 in [P.M27210 61–64](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L61-L64) takes an integer polynomial $H$ of size $g$ and at most $g$ algebraic arguments $c_i\in E_g$.
+It obtains
+$$
+H(c)\in E_{T(20,g)}.
+$$
+The proof invokes the earlier arithmetic bound v784864 with the empty independent tuple, whose independence is automatic.
+It uses $H/1$ as a rational expression, with denominator evaluation one.
+Thus it proves bounded algebraic size, not merely algebraicity of the evaluation.
+
+For w729032 in [P.M27210 65–73](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L65-L73), take an integer polynomial $H$ of size $g$ and a polynomial family $f_i\in F[X_\kappa]$ satisfying $\mathcal B_g(f_i)$.
+The degree estimate for $H(f)$ follows from $\deg H\le g$ and $\deg f_i\le g$.
+It is the coefficients that need additional arithmetic control.
+For every $i$ choose the integer encoding $F_i(X,Y)$ of $f_i$ from w505685, of size at most $T(4,g)$.
+Use the same variables $Y_c$ for all the encoded polynomials.
+First form the integer polynomial $R(X,Y)=H(F_i(X,Y):i)$.
+The integer substitution estimate gives size at most
+$$
+g+gT(4,g)\le T(6,g).
+$$
+The proof enlarges this to $T(10,g)$ so that the number of coefficient variables and their exceptional-number parameter are controlled by the same argument.
+Regard $R$ as a polynomial in $X$ with integer polynomial coefficients in $Y$.
+For each exponent $\alpha$, its coefficient $R_\alpha(Y)$ still has integer size at most $T(10,g)$.
+The coefficient identity used in line 71 gives
+$$
+[ X^\alpha ]H(f)=R_\alpha((c)_{c\in E_g}).
+$$
+There are at most $T(10,g)$ entries of $E_g$, and each belongs to $E_{T(10,g)}$ by monotonicity.
+The preceding evaluation theorem bounds the coefficient by the exceptional-number parameter
+$$
+T(20,T(10,g))\le T(31,g).
+$$
+Together with the degree estimate this gives $\mathcal B_{T(31,g)}(H(f))$.
+The size of the original integer-polynomial variable set need not be bounded in this lemma; the target polynomial variable set and the finite set of coefficient variables are what the proof controls.
+
+For two polynomials over $F$ the source uses one more encoding step, in v774573 at [P.M27210 74–82](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L74-L82).
+Assume $|\sigma|,|\kappa|\le g$, $\mathcal B_g(P)$ and $\mathcal B_g(f_i)$.
+Encode $P$ as an integer polynomial $\widetilde P$ of size $T(4,g)$.
+In its first block substitute the given $f_i$.
+In its second block substitute the constant polynomials $C(c)$ for $c\in E_g$.
+Every such constant polynomial satisfies the algebraic coefficient predicate at the enlarged parameter, since $g\ge1$ and zero has that size bound.
+Applying w729032 at $T(4,g)$ gives
+$$
+\mathcal B_{T(31,T(4,g))}(P(f)).
+$$
+The tower composition inequality then yields
+$$
+\mathcal B_{T(36,g)}(P(f)).
+$$
+This uses the algebraic evaluation identity of the encoding rather than assuming an integer coefficient bound for $P$.
+
+In w880105 the endomorphism $f$ has the same variable set as $P$.
+Write $A_0(x)=T(99,x)$ for w930540.A at level zero (P.M48547 12–14).
+Here $U(1,g)$ is w930540.A at level three applied to $g$.
+The local definition w756626.A shifts levels by five (P.M90883 7–8).
+The lemma bounds every iterate of its substitution endomorphism by
+$$
+\mathcal B_{A_0^{[b]}(g)}((\operatorname{bind}_1 f)^{[b]}P).
+$$
+The zero-iterate case is the hypothesis.
+For the successor step the preceding parameter is at least $g$, so both $f$ and the variable count satisfy the input bounds for v774573 at that parameter.
+Its tower bound $T(36,-)$ is at most one application of $A_0$.
+This proves the induction for all $b$.
+Only at the final assembly does the extra restriction $b\le g$ give the common bound $U(1,g)$.
+See [reading substitution and iteration](../Edition/P/AdditionalResults/Q/QuantitativePolynomialClosure.lean#L67-L96).
+
+#### Partial derivatives, integer coefficients and finiteness
+
+For w983510 in [P.M27210 91–98](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L91-L98), the coefficient of a partial derivative is either zero or a product $n P_{\alpha'}$ with $n\le\deg P\le g$.
+The zero branch uses the positive tower parameter to bound the algebraic number zero.
+In the other branch represent multiplication by $n$ as the integer polynomial $nX$ in one variable.
+Its integer size is at most $T(0,g)$: the degree is one and $n\le g$ gives the coefficient bound.
+The single argument $P_{\alpha'}$ is exceptional at size $g$, hence also at $T(0,g)$.
+Apply w466898 at this enlarged size.
+The result has parameter
+$$
+T(20,T(0,g))\le T(21,g).
+$$
+The total degree of the derivative is bounded separately by that of the input.
+This proves the polynomial derivative bound without asserting that multiplication of arbitrary exceptional algebraic numbers preserves the original parameter.
+
+In w846476, [P.M27210 99–101](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L99-L101), start with an integer polynomial $H$ of integer size $g$.
+Each coefficient $h_\alpha$ has $|h_\alpha|\le2^g$.
+Its image in $F$ is a root of the nonzero integer polynomial $X-h_\alpha$.
+That polynomial has degree one and coefficient sum at most $1+2^g\le 2^{g+2}$.
+Thus every coefficient is exceptional at size $g+2$.
+Mapping coefficients does not increase the degree, and the conclusion is $\mathcal B_{g+2}(\iota_*H)$.
+In this clause the small bound $g+2$ is retained instead of enlarging it to $U(1,g)$.
+
+For the count w066285 in [P.M27210 102–107](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L102-L107), the encoding gives a surjection onto the bounded polynomials from a suitable subset of the integer polynomials of size $T(4,g)$ on $\sigma\sqcup E_g$.
+More precisely the whole bounded-polynomial set is contained in the image of that finite integer-polynomial set under evaluation of the coefficient variables.
+One uses the extended-cardinality bound for an image; the encoding need not be unique.
+The integer-polynomial count w074208 is applied at the augmented variable count.
+The parameter sum is bounded by $T(12,g)$, since both $T(4,g)$ and the variable count at most $T(11,g)$ are bounded at level eleven before addition.
+Its tower estimate therefore gives
+$$
+\operatorname{encard}\{P:\mathcal B_g(P)\}\le T(21,g),
+$$
+using the composition of $T(8,-)$ with $T(12,g)$.
+Every ideal generated by its size-$g$ elements is determined by a subset of this finite polynomial set.
+The counting lemma used at the final assembly bounds the number of such ideals by the number of subsets, not by the number of individual polynomials.
+The bound $2^{T(21,g)}$ is at most $T(23,g)$ in that assembly.
+Both finite counts fit within $U(1,g)$.
+See [reading derivative, integer map and count](../Edition/P/AdditionalResults/Q/QuantitativePolynomialClosure.lean#L97-L113).
+
+#### Bounded algebraic presentations over independent coordinates
+
+For a finite algebraically independent tuple $y$ over $F$, the predicate w117227 on an element $a$ means that the length of $y$ is at most $g$ and there is a nonzero integer relation of size $g$ on $(a,y)$.
+The tuple $y$ itself has no nonzero integer polynomial relation, by independence and injectivity of $\mathbb Z\to F$.
+This is w092495 in [P.M27210 121–123](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L121-L123).
+The theorem w884572 supplies the presentations of the coordinates $y_i$ when $1\le g$ and of the images of exceptional constants of size $g$.
+The absence of an integer relation on $y$ is also needed to count the possible elements of bounded size.
+
+In the direct prerequisite [P.M17483 14–42](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M17483.lean#L14-L42), separate the first variable of an integer relation $H(Z,Y)$.
+Specializing the coefficients at $y$ gives
+$$
+h_y(Z)=\sum_j H_j(y)Z^j.
+$$
+The coefficient and degree estimate w517334 bounds the degree by $g$ and gives size-$g$ integer polynomial coefficients $H_j$ before specialization.
+The evaluation identity ev gives $h_y(a)=H(a,y)$.
+If $H\ne0$ and $h_y=0$, the leading coefficient of $H$ in the distinguished variable would be a nonzero size-$g$ relation on $y$.
+This contradicts the hypothesis of nz.
+Consequently each nonzero admissible $H$ produces at most $g$ distinct roots.
+The proof takes the union of the root sets over the finite set of integer polynomials of size $g$, including the zero polynomial as an index whose Lean root finset is empty.
+A witness $H\ne0$ ensures that membership in its root finset is equivalent to vanishing.
+The union count in w361913 is
+$$
+T(8,g+|\operatorname{Option}(\kappa)|)\,g.
+$$
+For $|\kappa|\le g$, w481141 of P.M27210 bounds the input $g+|\kappa|+1$ by $T(2,g)$.
+The tower composition and multiplication then bound the count by $T(12,g)$.
+This yields the finite size set in the framework, with no requirement that $K$ be algebraically closed.
+Compare [reading specialized root sets](../Edition/P/AdditionalResults/F/FiniteSpecializedAlgebraicRootSets.lean#L19-L47) and [reading count](../Edition/P/AdditionalResults/Q/QuantitativePolynomialClosure.lean#L142-L149).
+
+For rational evaluation in w352420, take a tuple $w$ of at most $g$ elements with bounded presentations over $y$ and suppose
+$$
+q(w)\ne0,\qquad q(w)a=p(w),\qquad\mathcal B_g(p),\ \mathcal B_g(q).
+$$
+Encode both $p$ and $q$ as integer polynomials on $\sigma\sqcup E_g$.
+The evaluation identities preserve the nonzero denominator and the equality.
+The enlarged tuple consists of $w$ together with the images of the constants $E_g$.
+Its cardinality is at most $T(11,g)$; the coordinates and the independent tuple have size bounds at this parameter by the earlier lemmas and monotonicity.
+The integer encodings, of size at most $T(4,g)$, also fit into it.
+The earlier rational-evaluation bound v784864 therefore applies at $T(11,g)$.
+Its conclusion gives the presentation of $a$ at $T(20,T(11,g))$.
+The source enlarges this to
+$$
+T(32,g).
+$$
+The argument is for a fraction with nonzero denominator, not a rational expression assigned a value at a pole.
+See [reading subfield_param_main](../Edition/P/AdditionalResults/Q/QuantitativePolynomialClosure.lean#L132-L141).
+
+#### Deriving the bounded derivative relation
+
+Let $\delta:K\to K$ be an $F$-derivation, and suppose $a$ and every $\delta(y_i)$ have bounded presentations of size $g$ over the independent tuple $y$.
+The relation for $a$ cannot simply be differentiated and divided by its derivative in the distinguished variable: that derivative might vanish.
+The source first uses the auxiliary theorem w051283 in [P.M19762 8–43](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19762.lean#L8-L43).
+For a nonzero integer relation $H$ of size $g$, use the same specialization map $\phi:H\mapsto h_y(Z)$ as above.
+It commutes with the distinguished partial derivative and the ordinary derivative in $Z$.
+It also preserves evaluation at $a$.
+The polynomial $h_y$ is nonzero by nonexceptionality of $y$.
+The $j$-fold distinguished partial derivative of $H$ has integer size at most $2^jg$ by induction using the factor-two derivative bound.
+If all derivatives through order $g$ vanished at $a$, the root multiplicity of $h_y$ at $a$ would be greater than $g$.
+This contradicts its degree bound $g$, since the corresponding power of $Z-a$ divides $h_y$.
+Characteristic zero is used in the root-multiplicity derivative criterion.
+Choose the first nonvanishing derivative, of order $j+1\le g$; it has positive order because $H(a,y)=0$.
+Then $\rho=(\partial_Z)^jH$ satisfies
+$$
+\rho(a,y)=0,\qquad \partial_Z\rho(a,y)\ne0,\qquad
+\mathcal Z_{2^g g}(\rho).
+$$
+The last bound follows by $j\le g$ and monotonicity of the integer size predicate.
+This is the precise relation supplied to w436514, rather than a minimal polynomial introduced with no integer size bound.
+See [reading nonvanishing derivative theorem](../Edition/P/AdditionalResults/N/NonvanishingPartialDerivativeRelation.lean#L13-L48).
+
+Now apply the derivation chain rule to $\rho(a,y)=0$.
+Since the coefficients are integers, $\delta$ annihilates them.
+The chain rule gives
+$$
+\partial_Z\rho(a,y)\delta(a)+
+\sum_i\partial_{Y_i}\rho(a,y)\delta(y_i)=0.
+$$
+By the nonzero denominator just established,
+$$
+\delta(a)=\frac{-\sum_i \partial_{Y_i}\rho(a,y)\delta(y_i)}
+{\partial_Z\rho(a,y)}.
+$$
+The integer numerator is formed in the variables of $(a,y)$ and an extra block for $(\delta(y_i))$.
+The denominator is the renamed distinguished partial derivative in the same variable set.
+The cardinality of this enlarged set is $1+2|\kappa|$.
+The integer derivative sizes start at $2(2^g g)$.
+Multiplying each derivative by one extra variable, summing over $\kappa$ and taking the negative yields the numerator.
+The tower arithmetic in [P.M27210 144–162](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L144-L162) bounds both integer polynomials by $T(6,g)$.
+The enlarged variable count and the size of every coordinate also fit into $T(6,g)$, using the input bound on $a,\delta(y_i)$ and the earlier presentation of $y_i$.
+The rational-evaluation input v784864 with this parameter yields
+$$
+T(20,T(6,g))\le T(27,g)
+$$
+as a presentation parameter for $\delta(a)$ over $y$.
+The derivative clause of the framework follows by applying this argument separately to each member of $w$.
+It does not require the derivatives of $w$ to be given in advance.
+See [reading size_bound_derivation](../Edition/P/AdditionalResults/Q/QuantitativePolynomialClosure.lean#L150-L168).
+
+#### Converting algebraic-coefficient vanishing to an integer relation
+
+The implication in w926371, [P.M27210 163–173](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L163-L173), starts with a nonzero polynomial $P$ over $F$ satisfying $\mathcal B_g(P)$ and $P(z)=0$.
+Its conclusion is an integer relation on $z$ of size $T(33,g)$.
+One cannot replace algebraic coefficients by integers while retaining the same equation.
+Instead, the source embeds $F[X_\sigma]$ injectively into a field $L$ in which the images of the variables form an independent tuple $y$.
+Write $\beta=P$ in the polynomial ring.
+Its image $\phi(\beta)$ is nonzero.
+By the earlier rational evaluation bound applied to $P/1$ at $T(0,g)$, the element $\phi(\beta)$ has a bounded integer relation with $y$.
+To transfer that relation use the lemma pull in [P.M27210 108–117](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L108-L117).
+In its general formulation, $A$ is an integral domain, $\phi:A\to L$ is injective, $\psi:A\to K$ is a ring homomorphism, and $\beta\ne0$ in $A$ satisfies $\psi(\beta)=0$.
+The polynomial relation on $(\phi(\beta),\phi(t_i))$ pulls back to an identity $H(\beta,t)=0$ in $A$ by injectivity.
+Separate the distinguished variable and take the first nonzero coefficient in its polynomial expansion:
+$$
+H(Z,T)=\sum_{j\ge j_0}H_j(T)Z^j,\qquad H_{j_0}\ne0.
+$$
+Since $\beta\ne0$ and $A$ is a domain, cancellation of $\beta^{j_0}$ in $H(\beta,t)=0$ gives
+$$
+H_{j_0}(t)\in\beta A.
+$$
+The source obtains this divisibility through w269268 and retains the size bound for the nonzero coefficient polynomial using w122795.
+Applying $\psi$ yields $H_{j_0}(\psi(t))=0$.
+Thus the specialization has a nonzero integer relation without the distinguished coordinate.
+In the application $\psi$ is polynomial evaluation at $z$, and $t$ is the variable tuple $X$.
+The rational-evaluation bound followed by the tower composition gives
+$$
+T(32,T(0,g))\le T(33,g).
+$$
+This is the claimed integer exceptional-tuple bound, without any assumption on the original tuple $z$ being independent.
+See [reading pull](../Edition/P/AdditionalResults/Q/QuantitativePolynomialClosure.lean#L114-L123) and [reading exceptional_of_bounded_poly_zero](../Edition/P/AdditionalResults/Q/QuantitativePolynomialClosure.lean#L169-L179).
+
+#### Assembly of the polynomial closure properties
+
+At [P.M27210 174–196](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M27210.lean#L174-L196) the source gathers the preceding results into w316072.
+For a homogeneous component, every coefficient is either the original coefficient or zero.
+Its total degree is at most the original degree, so the original parameter $g$ suffices.
+The derivative and substitution bounds use $T(21,g)$ and $T(36,g)$, respectively, both within $U(1,g)$.
+The iterate bound uses $b\le g$ at this final stage, as explained above.
+For arbitrary variable renaming, express renaming as substitution by coordinate polynomials.
+At $T(0,g)$ these polynomials meet the algebraic coefficient bound; this also covers the possibility $g=1$.
+The result is bounded by $T(36,T(0,g))\le T(37,g)$.
+This proof allows repeated target variables in the renaming.
+For evaluation at exceptional algebraic constants, substitute constant polynomials and read the coefficient at the zero exponent of the resulting constant.
+For a sum of a bounded polynomial family, use the integer sum of coordinate variables as the outer polynomial in w729032.
+Its size is bounded at $T(0,g)$, yielding $T(31,T(0,g))\le T(32,g)$.
+For the product, the product of the coordinate variables already has integer size at most $g$, so w729032 can be applied at $g$.
+The degree and arithmetic bounds are supplied by the same substitution theorem.
+The integer-to-algebraic coefficient clause retains $g+2$ as above.
+The polynomial and ideal counts use $T(21,g)$ and $T(23,g)$.
+The integer relation for a vanishing tuple uses $T(33,g)$.
+Finally the bounded presentation count, rational evaluation and derivation use $T(12,g)$, $T(32,g)$ and $T(27,g)$.
+All of these tower indices are at most $99$, which permits the same common bound $U(1,g)$.
+This proves the framework statement with all of its conjunctions, under the common cardinality hypothesis $|\sigma|+|\kappa|\le g$.
+See [reading polynomial_closure_properties2](../Edition/P/AdditionalResults/Q/QuantitativePolynomialClosure.lean#L180-L202) and [reading framework specification](../Edition/P/AdditionalResults/B/BoundedPolynomialAndFieldStatements.lean#L30-L38).
+The later ideal and fibre arguments can consequently use closure under these operations without introducing new arithmetic hypotheses.
+
 ### Extending bounded polynomial tests and choosing bounded points in fibres
 
 The arithmetic framework uses agreement on bounded polynomial equations rather than equality of full evaluation kernels.
@@ -1520,6 +2173,349 @@ The valuation-extension input now supplies an adapted valuation ring containing 
 In P.M87110 445–510 (original `w277558`), extend this valuation to $L$ by the Gauss formula on the independent coordinates of $w$. The common polynomial step gives the equivalence for the combined generators. A local residue map into a field $S$ now yields a $k$-embedding $L'\to S$ matching specialized generators with residues. The adapted-basis inputs identify the remaining base coordinates and the independent fibre coordinates in the residue field. Compatibility of the residue embeddings for $F$ and $L$ makes the images of the specialized parameters algebraic over the field generated by the remaining base residues; the independent fibre residues lie in the image of $L'$. The base-change/descent lemma proves the required general type statement for this residue extension. Finally the supplied `GeneralTypeBasisSpecialization` input lifts that statement back to $L/F$.
 
 The two branches use the same distinguished-variable degree hypothesis. Only the strict branch needs a nontrivial adapted valuation and the final lifting input. The proof supplies both from earlier theorems. Compare the [reading assembly](../Edition/P/UniformPoints/G/GeneralTypeSpecializationAssembly.lean#L11-L20) and the [reading specialization lemmas](../Edition/P/UniformPoints/G/GeneralTypeUnderParameterSpecialization.lean#L427-L553).
+
+### The arithmetic degree and height companion for specialization
+
+The arithmetic assembly has a separate input w318483, proved by w617402 in
+[P.M73804 86–118](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73804.lean#L86-L118).
+It has two clauses: a scalar degree-and-height criterion for exceptional numbers, and a uniform field and height bound for the values of bounded algebraic presentations in the model.
+The field in the second clause must contain the evaluated values of *all* elements with such presentations, not just one chosen value.
+The proof combines the integer-polynomial root bounds with a local-to-global height argument.
+Write $F_0=\overline{\mathbb Q}$, $h(x)=\texttt{v154339}(x)$, and retain the source's tower functions $T$ and $U$.
+For an integer multivariate polynomial, the size bound at $g$ is the conjunction
+$$
+\deg P\le g,\qquad
+\sum_{\alpha\in\operatorname{supp}P}|P_\alpha|\le 2^g.
+$$
+It is this bound, rather than a bound on individual algebraic coefficients, that enters the evaluation argument.
+See [the reading companion statement](../Edition/P/AdditionalResults/B/BoundedPolynomialAndFieldStatements.lean#L72-L74).
+
+#### Local polynomial estimates
+
+The starting lemmas are in [P.M04486 8–34](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04486.lean#L8-L34).
+For a field $K$, an absolute value $v:K\to\mathbb R$, and a finite tuple $w=(w_l)$, define
+$$
+W_v(w)=\prod_l\max\{v(w_l),1\}.
+$$
+This is w382937, and w560330 gives $W_v(w)\ge1$, including for an empty tuple.
+It is a product of coordinate maxima, not the maximum of all coordinates.
+For $\alpha\in\operatorname{supp}P$, each exponent $\alpha_l$ is at most $\deg P$:
+the degree in the corresponding variable bounds the exponent, and the total degree bounds that degree.
+Consequently
+$$
+v(w^\alpha)=\prod_l v(w_l)^{\alpha_l}
+\le\prod_l\max\{v(w_l),1\}^{\deg P}
+=W_v(w)^{\deg P}.
+$$
+This is v454453.
+The estimate is deliberately uniform in the monomial; it does not replace the total-degree bound with an assumption of equal exponents.
+
+For a finite sum of terms of absolute value at most $C$, w223394 bounds its absolute value by the number of terms times $C$.
+The nonarchimedean variant w584844 gives the bound $C$ itself, by induction on the finite sum, assuming $C\ge0$.
+For an integer $m$, w213143 rewrites the absolute value of its image in $K$ as the absolute value of a sum of $|m|$ copies of $1$, using invariance under negation.
+The ordinary sum estimate gives $v(m)\le |m|$.
+For nonarchimedean $v$ it gives $v(m)\le1$, whether or not $m$ vanishes in $K$.
+There is no assumption of characteristic zero in this local step.
+
+Expand evaluation of an integer polynomial over its finite support.
+The ordinary estimate w501216 applies the triangle inequality to the expansion and the monomial bound to each summand:
+$$
+v(P(w))\le
+\left(\sum_{\alpha\in\operatorname{supp}P}|P_\alpha|\right)
+W_v(w)^{\deg P}.
+$$
+The nonarchimedean estimate w206100 applies the uniform bound on integer coefficients and the nonarchimedean sum estimate:
+$$
+v(P(w))\le W_v(w)^{\deg P}.
+$$
+In [P.M46121 13–17](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M46121.lean#L13-L17), the two bounds are specialized to a size-$g$ polynomial, using monotonicity of powers of $W_v(w)\ge1$:
+$$
+\begin{aligned}
+v(P(w))&\le 2^g W_v(w)^g,\\
+v(P(w))&\le W_v(w)^g\qquad(v\text{ nonarchimedean}).
+\end{aligned}
+$$
+The absence of the factor $2^g$ in the second line is needed when taking products over all nonarchimedean places.
+See [reading local polynomial estimates](../Edition/P/AdditionalResults/L/LocalToGlobalPolynomialHeightBounds.lean#L13-L39) and [reading bounded evaluation](../Edition/P/AdditionalResults/A/AbsoluteHeightArithmeticBounds.lean#L18-L22).
+
+#### A root estimate retaining the leading coefficient
+
+In [P.M04486 35–52](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04486.lean#L35-L52), v485831 is stated for a univariate polynomial $p$ over $K$, a root $a$, a bound $B$ for all coefficient absolute values, and $N\ge1$.
+Write $n=\operatorname{natDegree}(p)$, with $n=0$ for the zero polynomial. The lemma also assumes that every sum indexed by $0\le i<n$ whose terms have absolute value at most $C\ge0$ has absolute value at most $NC$.
+The conclusion is
+$$
+v(\operatorname{lc}p)\max\{v(a),1\}\le NB.
+$$
+The source does not assume the polynomial monic.
+If $v(a)\le1$, the left side equals $v(\operatorname{lc}p)$, and the coefficient bound suffices because $B\ge0$ and $N\ge1$.
+Now suppose $v(a)>1$.
+The identity $p(a)=0$ gives
+$$
+p_n a^n=-\sum_{i<n}p_i a^i.
+$$
+The argument multiplies the lower-term sum by $a$.
+For every $i<n$, the factor $v(a)^{i+1}$ is at most $v(a)^n$ because $v(a)\ge1$.
+Each summand $p_i a^{i+1}$ therefore has absolute value at most $Bv(a)^n$.
+By the assumed sum estimate,
+$$
+v(p_n)v(a)^{n+1}\le NBv(a)^n.
+$$
+Cancel the positive factor $v(a)^n$ to obtain the desired estimate.
+This handles the large-root branch without dividing by the leading coefficient itself.
+For ordinary absolute values w223394 allows any $N\ge\max(1,n)$.
+For a nonarchimedean absolute value one takes $N=1$ using w584844.
+The same polynomial and its same leading coefficient will be used at every place below.
+See [reading root bound](../Edition/P/AdditionalResults/L/LocalToGlobalPolynomialHeightBounds.lean#L40-L57).
+
+#### The local-to-global product
+
+The field now has admissible absolute values, as in
+[P.M04486 54–95](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04486.lean#L54-L95).
+The submonoid v869863 consists of real-valued families indexed by absolute values whose multiplicative support on the nonarchimedean subfamily is finite.
+The multiplicative support consists of indices where the value is not one.
+It is stable under multiplication, since the multiplicative support of a product is contained in the union of those of the factors.
+The map v780494 takes the product of the archimedean values, using the source's multiset of archimedean places, and the finite-support product of the nonarchimedean values.
+It is a monoid homomorphism:
+multiplicativity follows from the finite product formula for the archimedean multiset and the product rule for finite multiplicative supports.
+The multiplicity in the archimedean multiset is retained in $\operatorname{totalWeight}(K)$.
+
+The comparison w387185 takes two such families $f,g$ with $f(v)\ge0$.
+If
+$$
+f(v)\le Cg(v)\quad\text{for every }v,
+\qquad
+f(v)\le g(v)\quad\text{for nonarchimedean }v,
+$$
+then
+$$
+\operatorname{prod}(f)\le
+C^{\operatorname{totalWeight}(K)}\operatorname{prod}(g).
+$$
+The finite archimedean product contributes one factor of $C$ for each entry of the multiset.
+The nonarchimedean product contributes no such factor.
+The proof applies the product inequalities to the two families separately before multiplying them.
+This is why the sharper local nonarchimedean bound is essential.
+
+For $c\ne0$, the family $v\mapsto v(c)$ belongs to the submonoid by the finite-support property of admissible absolute values.
+The family $v\mapsto\max\{v(x),1\}$ also belongs to it: for $x=0$ it is constantly one, and otherwise its nonarchimedean multiplicative support is contained in that of $v(x)$.
+The product of the second family is the multiplicative affine height $\operatorname{mulHeight}_1(x)$.
+The product of the first family is one by the product formula.
+
+In v233583 let $a$ and $c\ne0$ be elements of the field and suppose for integers $e,k\ge0$ that
+$$
+\begin{aligned}
+v(c)\max\{v(a),1\}&\le 2^k W_v(w)^e&&\text{for all }v,\\
+v(c)\max\{v(a),1\}&\le W_v(w)^e&&\text{for nonarchimedean }v.
+\end{aligned}
+$$
+Use $f(v)=v(c)\max\{v(a),1\}$ and $g(v)=W_v(w)^e$ in w387185.
+The product of $f$ is $\operatorname{mulHeight}_1(a)$ by cancellation of the product of $v(c)$.
+The product of $g$ is $\left(\prod_l\operatorname{mulHeight}_1(w_l)\right)^e$ by multiplicativity.
+Hence
+$$
+\operatorname{mulHeight}_1(a)
+\le 2^{k\operatorname{totalWeight}(K)}
+\left(\prod_l\operatorname{mulHeight}_1(w_l)\right)^e.
+$$
+All multiplicative affine heights are strictly positive, so taking real logarithms is legitimate.
+The source uses $\log 2\le1$ to obtain
+$$
+\operatorname{logHeight}_1(a)
+\le k\operatorname{totalWeight}(K)
++e\sum_l\operatorname{logHeight}_1(w_l).
+$$
+The auxiliary $c$ disappears from the global inequality, but its nonvanishing is indispensable for the product formula.
+See [reading the product of local bounds](../Edition/P/AdditionalResults/L/LocalToGlobalPolynomialHeightBounds.lean#L59-L100).
+
+#### Normalization and the two evaluation estimates
+
+For a number field $K$ represented as a finite-dimensional subfield of the algebraic numbers, the normalization lemma w894305 in
+[P.M14619 9–11](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M14619.lean#L9-L11) is
+$$
+h(x)=\frac{\operatorname{logHeight}_1(x)}{[K:\mathbb Q]}.
+$$
+In w269440 of [P.M46121 20–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M46121.lean#L20-L30) the field degree is positive, and the total weight equals the degree.
+Divide the preceding local-to-global inequality by that degree.
+This gives $h(a)\le k+e\sum_l h(w_l)$.
+The height bound for addition similarly divides the unnormalized height estimate by the degree and uses $\log 2\le1$.
+The multiplication inequality w221347 and the integer-power identity w245741 use the normalization after adjoining the relevant algebraic numbers in a common number field.
+They give
+$$
+h(a+b)\le h(a)+h(b)+1,\qquad
+h(ab)\le h(a)+h(b),\qquad
+h(a^m)=|m|h(a)\quad(m\in\mathbb Z).
+$$
+The nonnegativity clause comes from the earlier scalar height theorem.
+See [reading normalization and arithmetic](../Edition/P/AdditionalResults/A/AbsoluteLogHeightBasics.lean#L14-L25).
+
+The lift in [P.M46121 32–40](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M46121.lean#L32-L40) constructs one number field containing an element $a$ and every coordinate of $w$ by adjoining the tuple indexed by $\operatorname{Option}(\kappa)$.
+The extra index records $a$.
+Evaluation of an integer polynomial in the algebraic numbers agrees with evaluation in this field followed by its inclusion, since the two ring homomorphisms agree on integer constants and all variables.
+This is v159054.
+The identity permits the local estimates to be applied in a number field without changing the evaluated element.
+
+The assembly w514559 in [P.M46121 41–73](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M46121.lean#L41-L73) proves the three-part height input w527224.
+For ordinary bounded polynomial evaluation, lift the parameters to their common number field, using $a=0$ in the auxiliary lift.
+Apply the local bounds to $b=P(w)$.
+The comparison with one also satisfies the same local inequalities, since $W_v(w)\ge1$ and $2^g\ge1$.
+Thus the local-to-global lemma applies with the nonzero multiplier $c=1$ and with $e=k=g$.
+Normalization and the evaluation identity give
+$$
+h(P(w))\le g\left(\sum_l h(w_l)+1\right).
+$$
+
+The root clause instead starts with a polynomial $P(Z)$ over the multivariate integer polynomial ring whose degree in $Z$ is at most $g$ and whose coefficients have the integer size bound at $g$.
+After evaluation of its coefficients at $w$, the resulting univariate polynomial is assumed nonzero and has root $a$.
+Lift $a,w$ into a common number field $K$.
+The specialized polynomial $p$ in $K[Z]$ is still nonzero:
+if it vanished, mapping it into the algebraic numbers would contradict the nonzero specialization hypothesis.
+Evaluation at the lift of $a$ is zero by injectivity of the field inclusion and the composition identity for polynomial evaluation.
+The degree satisfies $\deg p\le g\le 2^g$.
+The nonzero leading coefficient $c$ of $p$ is used in the local root estimate.
+For every absolute value the coefficients of $p$ are bounded by $2^g W_v(w)^g$.
+For the lower-term sum take $N=2^g$, which is at least the number of lower terms.
+The ordinary local root estimate gives
+$$
+v(c)\max\{v(a),1\}\le2^{2g}W_v(w)^g.
+$$
+At nonarchimedean places both the coefficient estimate and lower-term sum bound have no factor of $2^g$, so
+$$
+v(c)\max\{v(a),1\}\le W_v(w)^g.
+$$
+Apply the local-to-global lemma with $e=g$ and $k=2g$.
+After normalization the stronger estimate is $h(a)\le2g+g\sum_l h(w_l)$.
+The nonnegativity of every coordinate height allows the source to enlarge this to the stated bound
+$$
+h(a)\le(2g+2)\left(\sum_l h(w_l)+1\right).
+$$
+The root estimate does not require the specialized polynomial to be irreducible, and its degree may drop during specialization.
+Only nonvanishing of that specialization is needed.
+See [reading assembly](../Edition/P/AdditionalResults/A/AbsoluteHeightArithmeticBounds.lean#L25-L78) and [reading height statement](../Edition/P/AdditionalResults/E/EffectiveAlgebraicBoundStatements.lean#L22-L25).
+
+#### Specialized integer relations and a common field of roots
+
+Return to [P.M73804 17–33](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73804.lean#L17-L33).
+The lemma w446492 works over a tower of fields $k\subseteq F\subseteq L$ with $F/k$ finite-dimensional.
+If $c\in L$ satisfies a nonzero polynomial $q\in F[Z]$, then
+$$
+\deg\min_k(c)\le [F:k]\deg q.
+$$
+Indeed $c$ is algebraic and hence integral over $F$.
+The simple extension $F(c)$ is finite-dimensional over $F$.
+The degree of the minimal polynomial of its generator over $k$ is at most $[F(c):k]$.
+Injectivity of the inclusion of $F(c)$ into $L$ identifies this minimal polynomial with $\min_k(c)$.
+The degree formula for the tower and the equality $[F(c):F]=\deg\min_F(c)$ give the bound, since $\min_F(c)$ divides the nonzero relation $q$.
+The lemma w242273 instantiates the same result for an intermediate field of $L/k$.
+
+For the specialized relation lemmas in [P.M73804 34–61](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73804.lean#L34-L61), let $w$ be a tuple of algebraic numbers and assume that it is not exceptional at $g$ in the tuple sense w536890.
+In other words, there is no nonzero integer polynomial of size $g$ vanishing at $w$.
+For a nonzero integer relation $H(Z,Y)$ of size $g$, regard it as a univariate polynomial in the distinguished option variable $Z$ with coefficients in the integer polynomial ring in $Y$.
+The option-variable equivalence is an algebra equivalence.
+Its univariate degree is the degree of $H$ in the distinguished variable, at most its total degree.
+The coefficient-size lemma w122795 bounds each resulting polynomial coefficient by the same size $g$.
+Thus v057790 supplies exactly the bounded univariate-polynomial predicate needed in w514559.
+The leading coefficient before evaluating the parameter variables is nonzero because $H\ne0$.
+If the specialization of the univariate polynomial at $w$ were zero, evaluation of this leading coefficient would vanish.
+It would give a nonzero size-$g$ integer polynomial vanishing at $w$, contradicting the nonexceptionality assumption.
+This is nz.
+The statement asserts nonvanishing. In this proof the leading coefficient survives because the tuple is nonexceptional. Specialization at an arbitrary tuple can lower the degree.
+
+Assume $|\tau|\le g$ for the parameter index set.
+The set of all size-$g$ integer polynomials on $\operatorname{Option}(\tau)$ is finite by the previously proved integer-polynomial count.
+Its cardinality is at most $T(8,g+|\tau|+1)$.
+The growth comparisons of w361913 give
+$$
+g+|\tau|+1\le T(2,g),\qquad
+T(8,g+|\tau|+1)\le T(11,g).
+$$
+For each of the finitely many polynomials, take the finite set of roots of its specialized univariate polynomial.
+Each root set has cardinality at most $g$ by the univariate degree bound.
+Here the source uses the polynomial-root multiset, and the zero polynomial has empty root multiset by convention; a nonzero relation witnessing membership is separately handled by nz.
+Take the union of these root sets and filter it by the actual bounded-presentation predicate w854558.
+A root of a nonzero size-$g$ relation belongs to this union by evaluation compatibility and nz.
+Conversely the filter requires exactly the desired bounded-presentation predicate.
+The resulting finite set $s$ satisfies
+$$
+a\in s\ \Longleftrightarrow\ \texttt{w854558}(g,w,a),
+\qquad
+|s|\le T(12,g).
+$$
+The count follows by multiplying the number of polynomials by the root bound $g$ and applying the indexed growth inequality.
+The construction supplies a single finite set containing every admissible value, not a bound on the number of roots of just one chosen relation.
+
+In v957260, [P.M73804 62–73](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73804.lean#L62-L73), suppose all $w_l$ are in a finite-dimensional intermediate field $F/\mathbb Q$.
+Lift the evaluated parameters to $F$.
+The specialized univariate relation over $F$ maps to the specialized polynomial over $F_0$ by composition of coefficient maps, verified on the integers and variables.
+It is nonzero because its image is nonzero by nz.
+Evaluation at the root is zero by the option-variable evaluation identity.
+Its degree is at most $g$.
+Applying w242273 yields $\deg\min_{\mathbb Q}(a)\le [F:\mathbb Q]g$ for every $a$ satisfying the bounded-presentation predicate.
+See [reading degree and specialized root estimates](../Edition/P/AdditionalResults/A/AlgebraicDegreeAndHeightEstimates.lean#L22-L78).
+
+#### The scalar criterion and the model companion
+
+The lemma w405061 in [P.M73804 74–84](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M73804.lean#L74-L84) assumes $F/\mathbb Q$ finite with $[F:\mathbb Q]\le T(12,g)$, $a\in F$, and $h(a)\le g$.
+Normalize the height in $F$ using w894305.
+Since the field degree is positive, the hypothesis is equivalent to an upper bound $g[F:\mathbb Q]$ for the unnormalized affine log height.
+The integer-polynomial certificate theorem w495262.v037707 in [P.M09050 43–44](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M09050.lean#L43-L44) supplies a nonzero integer polynomial vanishing at the lift of $a$ in $F$. Its degree and the absolute value of each coefficient are at most $T(19,g)$.
+Evaluation commutes with inclusion in $F_0$, so that certificate is also a certificate for $a$.
+By w495262.w324344 in P.M09050 line 19, this makes $a$ exceptional at $T(19,g)+2$. The final tower comparison raises the bound to $T(20,g)$.
+For the first clause of w617402, take $F=\mathbb Q(a)$.
+The minimal polynomial degree is its field degree, at most $g$, hence at most $T(12,g)$.
+Apply w405061 and the comparison $T(20,g)\le U(1,g)$.
+This proves
+$$
+\deg\min_{\mathbb Q}(a)\le g,\quad h(a)\le g
+\quad\Longrightarrow\quad
+\texttt{w536022}(U(1,g),a).
+$$
+
+For the second clause of w617402, fix the source model $M$ at size $G$ with $U(1,g)\le G$, and assume that each specialized parameter $w_t=M.\mathrm{val}(M.y_t)$ belongs to the exceptional field $F_g$.
+As in [P.M48547 22–37](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M48547.lean#L22-L37) and [P.M89610 66–68](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M89610.lean#L66-L68), the ambient field $\Omega$ is algebraically closed over $\overline{\mathbb Q}$, the index type $\tau$ is finite and $M.y$ is algebraically independent over $\overline{\mathbb Q}$.
+The model chooses a specialization $M.\mathrm{val}$ compatible with its valuation and sets $M.\mathrm{ht}(u)=h(M.\mathrm{val}(u))$.
+The earlier exceptional-field theorem supplies a number-field structure on $F_g$ and the degree bound $[F_g:\mathbb Q]\le T(15,g)$.
+If the number of parameter indices exceeds $g$, there are no bounded presentations at size $g$ by their cardinality requirement.
+In this branch the source simply takes $F_g$ as the output field, enlarges its degree bound to $U(2,g)$, and the universal assertion about presentations is vacuous.
+In the remaining branch $|\tau|\le g$.
+The model's genericity axiom excludes an exceptional integer relation at the model size $G$ on the specialized parameter tuple.
+An exceptional relation at size $g$ would also be exceptional at $G$ by monotonicity and $g\le U(1,g)\le G$.
+Hence the specialized tuple is not exceptional at $g$.
+Apply w361913 to it and obtain the finite set $s$ just constructed.
+
+For an element $a$ with a bounded algebraic presentation over $M.y$ at $g$, choose its original nonzero size-$g$ integer polynomial relation.
+By the valuation theorem in [P.M91081 105–130](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M91081.lean#L105-L130), stated as w026662 in [P.M01073 27–30](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M01073.lean#L27-L30), the presentation and $g\le G$ put $a$ in the admissible domain.
+The model supplies admissibility of each parameter coordinate. The second clause of w026662 now gives compatibility with integer polynomial evaluation on $(a,M.y)$.
+The relation vanishes before applying $M.\mathrm{val}$, and the value of zero is zero.
+Therefore the very same nonzero integer polynomial gives a bounded relation on $(M.\mathrm{val}(a),w)$.
+This is the key implication in P.M73804 99–106.
+The proof does not treat the model evaluation as an unrestricted field homomorphism on every element of its ambient field.
+In particular $M.\mathrm{val}(a)\in s$.
+For every $z\in s$, v957260 over $F_g$ bounds its minimal polynomial degree by $T(15,g)g$.
+Its minimal polynomial over $\mathbb Q$ is nonzero because $z$ is algebraic.
+The compositum-degree lemma for the finite family $s$ gives
+$$
+[\mathbb Q(s):\mathbb Q]\le
+(T(15,g)g)^{|s|}\le T(18,g).
+$$
+The last inequality uses the count $|s|\le T(12,g)$ and the indexed growth estimate in P.M73804 lines 109–110.
+Take the output height-elimination field $E$ to have underlying field $\mathbb Q(s)$ with the finite-dimensional structure supplied by algebraicity.
+The hierarchy comparison enlarges $T(18,g)$ to $U(2,g)$.
+It contains every admissible evaluated value by the membership assertion for $s$.
+
+For the height clause, return to the particular integer relation witnessing the specialized presentation.
+The option-variable lemma v057790 supplies its bounded univariate form and nz proves nonvanishing after evaluation at the specialized parameters.
+Its evaluation at $M.\mathrm{val}(a)$ is zero by the same relation.
+The root-height clause of w514559 therefore bounds the model height by
+$$
+M.\mathrm{ht}(a)\le(2g+2)
+\left(\sum_t M.\mathrm{ht}(M.y_t)+1\right).
+$$
+The source proves $2g+2\le T(2,g)\le U(1,g)$.
+All the heights in the sum are nonnegative, so increasing the factor preserves the inequality.
+This proves the companion height bound at $U(1,g)$ in the same common field of degree at most $U(2,g)$.
+Both conclusions retain the initial hypotheses on the model size and exceptional-field membership of its specialized parameters.
+See [reading the scalar and model companion](../Edition/P/AdditionalResults/A/AlgebraicDegreeAndHeightEstimates.lean#L79-L123).
+The assembly in P.M69090 45 invokes w617402 directly; the exceptional-field and height bounds used in the preceding argument have thus been proved quantitatively rather than assumed as a new principle.
 
 ### Specialization of the coefficient field and the Gauss valuation
 
@@ -3208,6 +4204,624 @@ Two field properties complete the argument. The relative algebraic closedness of
 
 The general-type condition descends from $K(v(w))$ to $F(w)$ by P.M19827 196–230. The generic-point test and the Nullstellensatz allow applying any $F$-linear functional $K\to F$ to the coefficients of a polynomial-evaluation relation. After clearing denominators, an $F$-linearly independent family in $F(\xi)$ therefore stays linearly independent over $K$. All the resulting coefficients vanish under every such functional, so are zero. Applying this to monomials in a transcendence basis gives algebraic independence over $K$, and consequently the equality of transcendence degrees required by the earlier general-type descent theorem. The ratio field over $F$ is nontrivial because otherwise each $v(w_i)$ would belong to the image of $F$ in $K$, contradicting the original nontriviality over $K$. This supplies the precise field and polynomial data for the call to P.M05357. See the [reading proof](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L368-L519) and its [auxiliary model and size lemmas](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L190-L357).
 
+#### The coordinate-size and ideal-generation inputs
+
+The arithmetic framework distinguishes a bounded algebraic presentation of a coordinate from an equation of bounded degree with unrestricted algebraic coefficients.
+The three implications in w511577 of [P.M89610 56–57](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M89610.lean#L56-L57) are proved together by w842544 in P.M53525.
+Put $F=\overline{\mathbb Q}$, write $I_F(z)$ for the kernel of polynomial evaluation at a tuple $z$, and retain the hierarchy $U$ of the arithmetic framework.
+A size-$g$ polynomial over $F$ has degree at most $g$ and all coefficients exceptional at parameter $g$.
+A size-$g$ tuple has at most $g$ coordinates and its full evaluation kernel is generated by its size-$g$ polynomials.
+A degree-generated ideal, by contrast, is generated by polynomials of bounded total degree without an arithmetic coefficient bound.
+For $y$ algebraically independent over $F$, a bounded presentation of $a$ over $y$ means a nonzero integer relation on $(a,y)$ with the integer polynomial size bound and the bound on the length of $y$.
+The degree-only presentation permits coefficients in $F$ and imposes the degree bound alone.
+The theorem applies in any field extension of $F$ with the joint cardinality bound $|\sigma|+|\kappa|\le g$, where $\sigma$ indexes $a$ and $\kappa$ indexes $y$.
+Its three outputs have different sizes:
+$$
+\begin{gathered}
+\text{bounded presentations of all }a_l
+\ \Longrightarrow\ \text{size-}U(60,g)\text{ tuple }a,\\
+\text{degree-only presentations of all }a_l
+\ \Longrightarrow\ I_F(a)\text{ degree-generated at }U(40,g).
+\end{gathered}
+$$
+In the reverse direction, if $a$ is a size-$g$ tuple, the range of $y$ is contained in that of $a$, and $a_l$ is algebraic over $F(y)$, then $a_l$ has a bounded presentation over $y$ at $U(40,g)$.
+The algebraicity condition is needed only for this last conclusion.
+See the [reading statement](../Edition/P/AdditionalResults/B/BoundedPolynomialAndFieldStatements.lean#L62-L64).
+
+**A common field for exact prime-ideal realizations.**
+The field-extension input w710439 is proved in [P.M82457 8–61](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M82457.lean#L8-L61).
+For a field tower $k\subseteq\Omega$, take
+$$
+E=\overline{\operatorname{Frac}(\Omega[X_r:r\in\mathbb R])}.
+$$
+The variable tuple $y_r$ in $E$ is algebraically independent over $\Omega$ by independence of the polynomial variables. The polynomial ring embeds into its fraction field, which in turn embeds into its algebraic closure.
+This proves w463343.
+Its injectivity as a tuple gives uncountability of $E$.
+The composite algebra map supplies the required scalar tower $k\to\Omega\to E$.
+Restrict the real-indexed tuple to the natural-number indices to obtain an infinite independent sequence over $\Omega$, and hence also over $k$.
+The construction does not require either original field to be countable.
+
+In w411789, let $L$ be a field, let $A$ be a finite-type domain over $L$, and let an algebraically closed extension $E/L$ contain an infinite independent sequence.
+Noether normalization supplies an injective $L$-algebra map
+$$
+h:L[X_1,\ldots,X_s]\longrightarrow A
+$$
+with $A$ finite as a module over the polynomial ring.
+Evaluation at the first $s$ independent coordinates gives another injective map from that ring into $E$.
+The source installs both as algebra structures and uses injectivity to obtain faithful scalar actions.
+The algebraically closed lifting theorem then supplies a homomorphism
+$$
+\phi:A\longrightarrow E
+$$
+over the polynomial ring.
+Its restriction to the normalization ring is the specified evaluation map.
+The proof checks separately that $\phi$ respects the original $L$-algebra structure.
+For injectivity it considers $\ker\phi$.
+Its contraction under $h$ is zero because evaluation of the independent coordinates is injective.
+The finite integral domain extension over the normalization ring has the property that an ideal with zero contraction is zero, which the source invokes in the kernel argument.
+Thus $\phi$ is injective, not merely a map into an algebraic closure.
+
+In w649646 take $A=L[X_i:i\in\sigma]/p$ for an arbitrary prime ideal $p$ and finite index set $\sigma$.
+It is a finite-type domain because $p$ is prime.
+Apply w411789 to get an injective $\phi$ on the quotient.
+Define the tuple by
+$$
+z_i=\phi(X_i\bmod p).
+$$
+Evaluation at $z$ equals the composition of the quotient algebra map and $\phi$: the two maps agree on all polynomial variables.
+Hence
+$$
+P(z)=0\ \Longleftrightarrow\ P\bmod p=0
+\ \Longleftrightarrow\ P\in p.
+$$
+In w154650 this argument is used over each of $k$ and $\Omega$ inside the same field $E$ constructed above.
+The result realizes arbitrary prime ideals over both fields as exact evaluation kernels in $E$.
+It does not merely realize the zero sets of their bounded generators.
+This exactness is used when applying the self-instance of the framework condition to a realized prime.
+See [reading common field and prime realizations](../Edition/P/AdditionalResults/C/CommonFieldForPrimeIdealRealizations.lean#L13-L66).
+
+**Minimality forced by coordinate relations.**
+The direct prerequisite in [P.M53140 9–49](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53140.lean#L9-L49) works over an arbitrary field $k$.
+Let $z$ be a tuple indexed by $\kappa\sqcup\sigma$, independent on its $\kappa$ block.
+For each $l\in\sigma$, let $H_l\ne0$ be a polynomial over $k$ in variables indexed by $\operatorname{Option}(\kappa)$.
+The extra variable is the coordinate at $l$.
+The renaming $e_l$ of e721402 sends that variable to the $l$th variable of the second block and the other variables to the first block.
+It is injective (w671434).
+The evaluation identity w455453 gives
+$$
+(\operatorname{rename}(e_l)H_l)(z)
+=H_l(z_l,z|_\kappa).
+$$
+The separate identity w788286 evaluates the same expression by viewing $H_l$ as a polynomial in the distinguished variable with polynomial coefficients in $\kappa$.
+
+Suppose $p$ is a prime ideal containing every $\operatorname{rename}(e_l)H_l$ and contained in $I_k(z)$.
+The lemma min proves the reverse inclusion.
+Let $A=k[X_{\kappa\sqcup\sigma}]/p$ and write $\pi$ for the quotient map.
+Give $A$ its algebra structure over $R=k[X_\kappa]$ by the first block.
+Every element of $A$ is algebraic over $R$:
+constants and first-block variables lie in the image of $R$;
+a second-block variable is a root of the nonzero polynomial $H_l$, regarded as a polynomial over $R$ in one variable.
+The polynomial remains nonzero in $R[Z]$ because the option-variable equivalence is injective.
+Its evaluation is zero in $A$ by membership of the renamed relation in $p$.
+Induction on polynomial expressions and the closure of algebraic elements under addition and multiplication prove the claim for every $\pi(f)$.
+
+Now suppose $f(z)=0$ but $f\notin p$.
+Then $\pi(f)$ is nonzero in the domain $A$.
+The algebraic-element divisibility lemma applied to $\pi(f)$ gives a nonzero $r\in R$ and an element $c\in A$ such that
+$$
+r=\pi(f)c
+$$
+after applying the algebra map to the left-hand side.
+This does not use an integral equation or require the coordinate relation to be monic.
+Lift $c$ to a polynomial $C$ in the original variables by surjectivity of the quotient.
+Then $\operatorname{rename}(\mathrm{inl})r-fC$ belongs to $p$.
+Since $p\subseteq I_k(z)$, evaluation gives
+$$
+r(z|_\kappa)=f(z)C(z)=0.
+$$
+Independence of the first block contradicts $r\ne0$.
+Therefore $I_k(z)=p$.
+In particular the evaluation kernel is minimal among primes containing the individual coordinate relations.
+The lemma is used with both integer-coefficient relations mapped into $F$ and relations originally over $F$.
+See [reading min](../Edition/P/AdditionalResults/M/MinimalPrimeLiftingAndCoefficientDescent.lean#L14-L54).
+
+**Coefficient descent for the full generated ideal.**
+In [P.M53140 51–97](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53140.lean#L51-L97), let $k\subseteq E$ be a field extension.
+For any $k$-linear functional $\mu:E\to k$, apply it to the coefficients of a polynomial $f$ over $E$:
+$$
+L_\mu(f)=\sum_{\alpha\in\operatorname{supp}f}
+\mu(f_\alpha)X^\alpha.
+$$
+The coefficient identity w548012 holds for every exponent, including those outside the support since $\mu(0)=0$.
+In particular $\operatorname{supp}L_\mu(f)\subseteq\operatorname{supp}f$, and w092504 gives
+$$
+\deg L_\mu(f)\le\deg f.
+$$
+The map is additive and commutes with multiplication by a variable, by w637150 and w187366.
+For multiplication by a scalar $a\in E$ one instead has
+$$
+L_\mu(af)=L_{\mu\circ m_a}(f),
+\qquad m_a(b)=ab.
+$$
+Here $m_a$ is $k$-linear.
+The source does not assert that $L_\mu$ is a ring homomorphism.
+For a tuple $c$ over $k$, polynomial induction using these identities proves w300726:
+$$
+L_\mu(f)(c)=\mu(f(\iota(c))).
+$$
+In the variable multiplication step the evaluated coordinate is a scalar from $k$, so it can be pulled out through $\mu$.
+
+Let $N\subseteq k[X]$ be an ideal, and let $S\subseteq E[X]$ be a set such that $L_\mu(f)\in N$ for all $f\in S$ and all $\mu$.
+The lemma v105279 extends this condition to every element of the ideal generated by $S$.
+For a generator it is the hypothesis.
+For sums it follows from additivity.
+For a polynomial multiple, induct on the multiplying polynomial.
+Scalar multiplication changes the functional to $\mu\circ m_a$, which is allowed because the hypothesis quantifies over every functional.
+Multiplication by a variable preserves membership because $N$ is an ideal.
+This is why a single fixed functional would not suffice for the induction.
+Finally choose a linear left inverse $\lambda:E\to k$ to the coefficient-field inclusion.
+Such a left inverse exists since the inclusion is an injective linear map.
+For $P\in k[X]$ one then has
+$$
+L_\lambda(\iota_*P)=P.
+$$
+Consequently $\iota_*P\in (S)$ implies $P\in N$.
+This statement concerns membership in the whole ideal, not only vanishing at its zero set.
+See [reading coefficient functionals and descent](../Edition/P/AdditionalResults/M/MinimalPrimeLiftingAndCoefficientDescent.lean#L56-L102).
+
+**Lifting the appropriate minimal prime.**
+Now suppose $k$ is algebraically closed, the variables $\tau$ are finite, and $p$ is a prime ideal minimal among primes containing the finite family $(H_l)$ under consideration.
+The lemma lift in [P.M53140 99–124](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53140.lean#L99-L124) constructs a minimal prime $q$ of the vanishing ideal over $E$ of the common zeros of $(H_l)$, with two properties:
+$$
+\iota_*(p)\subseteq q,\qquad
+f\in q\ \Longrightarrow\ L_\mu(f)\in p\ \text{for every }\mu.
+$$
+For this purpose take $q_0$ to be the vanishing ideal in $E[X_\tau]$ of the image of the $k$-valued zero locus of $p$.
+By the Nullstellensatz for the prime $p$, a polynomial over $k$ is in $p$ exactly when it vanishes on that zero locus.
+Use the evaluation identity for the coefficient functionals to obtain
+$$
+f\in q_0\quad\Longleftrightarrow\quad
+L_\mu(f)\in p\quad\text{for all }\mu.
+$$
+The forward implication evaluates the functionals on zero.
+The reverse implication uses that the linear dual of $E$ over $k$ separates points: an element on which every functional vanishes is zero.
+The preceding ideal-descent lemma also implies
+$$
+\iota_*P\in q_0\ \Longrightarrow\ P\in p.
+$$
+It follows that $q_0$ is proper, since otherwise this implication applied to $1$ contradicts properness of $p$.
+
+To prove primality, suppose $fg\in q_0$ but $f\notin q_0$.
+Choose a functional $\mu$ with $L_\mu(f)\notin p$.
+For any other functional $\nu$, the product $L_\mu(f)L_\nu(g)$ vanishes on the $k$-valued zero locus of $p$.
+Indeed at every such point the evaluated product $fg$ is zero in the field $E$, so at least one factor evaluates to zero.
+The corresponding functional of that factor is also zero.
+The Nullstellensatz puts $L_\mu(f)L_\nu(g)$ in $p$.
+By primality of $p$, $L_\nu(g)\in p$.
+Since this holds for every $\nu$, the functional characterization gives $g\in q_0$.
+
+All $k$-valued zeros of $p$ are common zeros of the $H_l$, so the vanishing ideal of the common $E$-valued zeros is contained in $q_0$.
+Choose a minimal prime $q$ of that ideal below $q_0$.
+Its contraction to $k[X_\tau]$ is prime and contains each $H_l$.
+The contraction lies in $p$ by the descent implication for $q_0$.
+Minimality of $p$ gives equality of this contraction with $p$, proving the first required property of $q$.
+The second property follows from $q\subseteq q_0$ and the functional characterization.
+The source does not require $q_0$ itself to be a minimal prime.
+See [reading lift](../Edition/P/AdditionalResults/M/MinimalPrimeLiftingAndCoefficientDescent.lean#L104-L129).
+
+**A degree bound for a minimal prime of equations with arbitrary coefficients.**
+The theorem w319400 in [P.M53525 22–45](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53525.lean#L22-L45) takes $k=F$, a family $(H_l)_{l\in\sigma}$ of polynomials on $\tau$ with $|\sigma|,|\tau|\le g$ and $\deg H_l\le g$, and a prime $p$ minimal over that family.
+No size-$g$ bound on the coefficients of the $H_l$ is assumed.
+Use w710439 to obtain an uncountable algebraically closed field $E$ extending $F$, and lift to $q$ by the preceding lemma.
+
+Each support has at most $(g+1)^g$ elements by w919638.
+Introduce a variable $Y_{l,\alpha}$ for each member of the disjoint union
+$$
+J=\coprod_{l\in\sigma}\operatorname{supp}H_l.
+$$
+Thus $|J|\le g(g+1)^g$.
+The generic polynomials of gen in P.M53140 are
+$$
+G_l(Y,X)=\sum_{\alpha\in\operatorname{supp}H_l}Y_{l,\alpha}X^\alpha.
+$$
+They specialize to $H_l$ on putting $Y_{l,\alpha}=(H_l)_\alpha$, by w105499.
+The coefficients of $G_l$ are controlled independently of the actual coefficients of $H_l$.
+In the size calculation, each renamed monomial of coefficient one is first controlled at $g+2$ and then multiplied by a new variable.
+The auxiliary lemma w679965 raises the polynomial size by one for this multiplication: its degree increases by at most one, and each coefficient is an old coefficient or zero.
+The cardinality inequality v952775 is
+$$
+(g+1)(g+1)^g+2g+9\le U(1,g).
+$$
+After expanding the first product, this covers the variable block $J$, the variables $\tau$ and the index set of summands for each $G_l$.
+The sum clause of the polynomial closure input w316072 applies at $U(1,g)$ and gives
+$$
+\text{size}(G_l)\le U(1,U(1,g)).
+$$
+The common zero set of all $G_l$ is therefore invariant under agreement on polynomials at this parameter.
+Fix the coefficient variables at the actual coefficients of the $H_l$.
+The fibre-ideal input w955294 applies with this fixed parameter tuple and with the uncountable field $E$.
+Its conclusion on the minimal prime $q$ gives generators of total degree at most
+$$
+U(9,U(1,U(1,g))).
+$$
+Every coefficient-functional image of such a generator belongs to $p$ by lift.
+Its degree does not increase under the functional.
+The hierarchy inequalities in the source enlarge the displayed parameter to $U(11,g)$.
+Let $N$ be the ideal generated by the elements of $p$ of degree at most $U(11,g)$.
+The coefficient-functional descent lemma, applied to the generators of $q$, shows that $P\in p$ implies $P\in N$ because $\iota_*P\in q$.
+The reverse inclusion is immediate from the choice of generators.
+Thus $p=N$, proving the degree-generated bound.
+This argument introduces coefficient variables only for the actual supports, not for the full space of polynomials of a given degree.
+See [reading generic coefficient equations](../Edition/P/AdditionalResults/M/MinimalPrimeLiftingAndCoefficientDescent.lean#L131-L144) and [reading degreeGenerated_of_minimal_prime](../Edition/P/AdditionalResults/C/CoordinateSizeAndIdealGeneration.lean#L18-L50).
+
+**The three coordinate implications.**
+In [P.M53525 47–85](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M53525.lean#L47-L85) write $z=(y,a)$.
+Its evaluation kernel is prime because evaluation takes values in a field.
+For the first clause, choose for each $a_l$ a nonzero integer relation $H_l$ of size $g$ on $(a_l,y)$.
+The source maps it into $F[X]$ and renames the distinguished variable into the position $l$.
+The map on integer coefficients is injective, so the relation remains nonzero before evaluation.
+Use the polynomial closure input at $g+1$ (with the option-indexed variables and an empty auxiliary block), obtaining the algebraic coefficient size bound from its integer-map clause.
+The size is enlarged to $U(1,g)$, and the injective renaming preserves that bound.
+Let $E$ now be the common field supplied by w710439 for the original field $K$ and $F$.
+The image of $z$ in $E$ satisfies every renamed equation because field embedding commutes with evaluation.
+
+The common zero set of these equations is invariant under agreement at $U(1,g)$.
+Apply the bounded prime-witness input w720146 to this set and the image of $z$.
+It returns a prime $p$ generated in size $U(20,U(1,g))$ with
+$$
+p\subseteq I_F(z),
+$$
+and the following property (P.M33179 29). Take any tuple $z'$ in $E$
+with $p\subseteq I_F(z')$. If every polynomial of size at most $U(1,g)$
+that vanishes at $z'$ belongs to $p$, then $z'$ lies in the common zero set.
+Here the kernel of the image of $z$ agrees with $I_F(z)$ by injectivity of $K\to E$.
+Use w710439 to realize $p$ as the exact evaluation kernel of a tuple $z'$ in $E$.
+The framework condition holds at $z'$ by its self-instance, so all renamed equations belong to $p$.
+Apply the minimality lemma min, with the algebraically independent block $y$ of the original tuple.
+It gives $p=I_F(z)$.
+Thus the combined tuple $(y,a)$ has bounded evaluation kernel at $U(20,U(1,g))$.
+The tuple-and-ideal closure input w314714 now applies to its projection onto $a$.
+The coordinate functions are bounded rational expressions with denominator one.
+This gives the tuple bound $U(35,U(20,U(1,g)))$, which the source enlarges to $U(60,g)$.
+This first branch uses arithmetic coefficient size throughout.
+
+For the second clause start instead with nonzero degree-$g$ relations $H_l$ over $F$ on $(a_l,y)$.
+Their injective renamings still have total degree at most $g$.
+They belong to $I_F(z)$.
+The minimality lemma min shows that $I_F(z)$ is a minimal prime among primes containing these equations.
+Apply w319400 directly to these renamed equations and obtain a degree-generated bound $U(11,g)$ on $I_F(z)$.
+Use the degree-only coordinate-projection clause of w314714 on the second block.
+This yields $U(20,U(11,g))$, which is enlarged to $U(40,g)$.
+The proof does not first convert these arbitrary coefficients to bounded algebraic numbers.
+
+The third clause starts with a size-$g$ tuple $a$, independent $y$ with range contained in the range of $a$, and a selected coordinate $a_l$ algebraic over $F(y)$.
+Form the tuple $(a_l,y)$ by projection from $a$.
+Each projected entry has a coordinate-polynomial expression, with denominator one; for entries of $y$ the range inclusion supplies the corresponding index of $a$.
+At parameter $U(1,g)$ apply the tuple-closure clause of w314714 to get a bounded evaluation kernel for $(a_l,y)$ at
+$$
+h=U(35,U(1,g)).
+$$
+This kernel must contain a nonzero polynomial of size $h$.
+Otherwise the generating set of size-$h$ elements of the kernel would consist only of zero, so the entire kernel would be zero.
+The tuple $(a_l,y)$ would then be algebraically independent over $F$.
+By the option-coordinate independence criterion, $a_l$ would be transcendental over $F(y)$, contrary to its assumed algebraicity.
+The vanishing-tuple clause of w316072 at $h$ converts the resulting nonzero size-$h$ polynomial over $F$ into a nonzero integer relation at $U(1,h)$.
+The cardinality requirement for this application is supplied by the size-$h$ tuple bound.
+Finally enlarge $U(1,U(35,U(1,g)))$ to $U(40,g)$ and enlarge the bound on the number of independent coordinates to the same parameter.
+This is the bounded presentation of $a_l$ over $y$ required by the third clause.
+
+All three branches are combined in w842544, using the polynomial closure, prime-witness, fibre-ideal, tuple-closure and common-field inputs.
+These are separate previously proved framework statements; the theorem does not assume the desired coordinate-size implications themselves.
+In P.M69090 42 the source supplies the five preceding inputs and obtains w511577.
+See [reading coordinate_size_and_ideal_bounds2](../Edition/P/AdditionalResults/C/CoordinateSizeAndIdealGeneration.lean#L52-L90).
+
+#### Specializing valuation domination to algebraic tuples
+
+The coordinate-size theorem also enters the proof of the valuation-specialization input w563564 in [P.M89610 62–65](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M89610.lean#L62-L65).
+Its proof is [P.M51661 13–53](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M51661.lean#L13-L53), original w347055.
+Put $F=\overline{\mathbb Q}$.
+Take tuples $a:\sigma\to K$ and $b:\kappa\to K$ in an $F$-field with bounded defect of $(a,b)$ at $g$.
+The dimension assumption is $|\sigma|+|\kappa|\le g$.
+The valuation hypothesis is domination of the maximum valuation of the coordinates of $a$ by that of $b$, for every valuation subring containing $F$.
+In this statement the maximum is over the coordinates alone, without adjoining the value one.
+The theorem transfers this hypothesis to algebraic tuples $(\alpha,\beta)$ satisfying inclusion of the full evaluation kernels over $F$.
+It produces one positive integer $N\le U(90,g)$ for all such specializations.
+The archimedean conclusion has the multiplier $N$, the finite valuation conclusion has the factor $v(N)$ on the left, and the bound on the normalized projective logarithmic height of the tuple has additive error $U(91,g)$ when $\alpha\ne0$.
+The proof obtains a polynomial relation with nonzero constant coefficient for every tuple of ratios $b_l/a_i$ with $a_i\ne0$.
+A general nonzero relation would not suffice for the local estimates below.
+
+**Why the nonzero constant term exists.**
+
+For a field of characteristic zero, write $\mathcal V(u)$ for w518530 in [P.M47174 89–99](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L89-L99).
+This asserts that for every valuation subring containing the image of $\mathbb Q$, some coordinate of $u$ has valuation at least one.
+The trivial valuation ring is included, so this assertion excludes the empty tuple.
+Let $f:\mathbb Q[X_\sigma]\to L$ be evaluation at $u$.
+Consider the image in the range ring of $f$ of the ideal of polynomials with zero constant term.
+If that ideal image is the whole range ring, its element one has a preimage $P$ with constant term zero.
+Then $1-P$ vanishes at $u$ and has constant term one.
+Clear rational denominators with the nonzero integer multiplier supplied by the source.
+The resulting integer polynomial still vanishes and has nonzero constant term.
+If the ideal image were proper, the valuation-subring existence theorem would put its image in the nonunits of a valuation subring of $L$ containing the range ring.
+That ring contains the images of every rational number, since they are evaluations of constant polynomials.
+All coordinate images belong to the image ideal, as they are evaluations of variables with zero constant term.
+Their valuations would all be strictly less than one.
+This contradicts $\mathcal V(u)$.
+Thus the source obtains an integer relation with nonzero constant term without a quantitative bound at this step.
+
+The projection lemma [P.M47174 100–125](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L100-L125) preserves $\mathcal V$ while eliminating one coordinate.
+Fix $j$ and a polynomial $\mu$ vanishing at the tuple $(u_k/u_j)_{k\ne j}$.
+Take an integer tuple $v$ on the remaining indices with $\mu(v)\ne0$.
+Then the shorter tuple $(u_k-v_k u_j)_{k\ne j}$ satisfies $\mathcal V$.
+For the proof, fix a valuation ring containing the rationals and suppose all the shorter coordinates have valuation strictly below one.
+If $v_O(u_j)<1$, every original coordinate also has valuation below one.
+For $k\ne j$, use $u_k=(u_k-v_k u_j)+v_k u_j$ and the fact that every integer belongs to the valuation ring.
+The ultrametric inequality contradicts the original domination property.
+In the other case $v_O(u_j)\ge1$, so $u_j\ne0$.
+Division gives $v_O(u_k/u_j-v_k)<1$ for each remaining index.
+Polynomial induction proves that evaluation of every integer polynomial at the ratio tuple differs from its integer evaluation at $v$ by an element of valuation below one.
+Constants give difference zero.
+For addition apply the strict ultrametric bound.
+For multiplication by a variable, expand the difference as a sum involving the preceding polynomial difference and the coordinate difference.
+The integer evaluations and the coordinates of $v$ have valuation at most one.
+This gives the strict bound for each term and hence their sum.
+Apply the conclusion to $\mu$.
+Its ratio evaluation is zero, so the nonzero integer $\mu(v)$ would have valuation strictly below one.
+Its inverse is rational and belongs to the valuation ring.
+Multiplying the strict inequality by the valuation of that inverse would give $v_O(1)<1$, a contradiction.
+This proves the shorter tuple assertion without assuming in advance that $u_j$ is a unit in every valuation ring.
+
+The bounded integer tuple used in this step comes from [P.M47174 126–130](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L126-L130).
+A nonzero integer polynomial $\mu$ cannot vanish at every point of the product of the grids $\{0,\ldots,\deg\mu\}$.
+Each grid contains strictly more points than the degree in its individual variable.
+The polynomial grid uniqueness theorem therefore gives a point of nonvanishing.
+Every entry at that point has absolute value at most $\deg\mu$.
+This is the exact size control used for the integer coefficients of the shorter tuple.
+
+**Extracting a suitable prime factor.**
+
+In [P.M47174 131–151](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L131-L151), a nonzero integer polynomial $P$ vanishing at a field tuple has a prime factor $W$ vanishing there.
+The proof uses unique factorization: a unit cannot evaluate to zero, and a product evaluates to zero only if one factor does.
+Suppose now the tuple is written $(x,y)$ and $y$ is algebraically independent over the integers.
+For a prime polynomial $W$ vanishing at $(x,y)$, the source proves that $W$ divides every integer polynomial $R$ vanishing there.
+Separate the distinguished variable $x$ using the option-variable polynomial equivalence.
+The prime polynomial gives a domain quotient of the univariate polynomial ring over $\mathbb Z[Y]$ by its principal ideal.
+If the residue class of $R$ in this quotient were nonzero, it would be a non-zero-divisor.
+It is algebraic over the parameter polynomial ring, since the quotient is generated by the root of the nonzero polynomial defining it.
+The algebraic-element divisibility lemma supplies a nonzero parameter polynomial divisible by that residue class.
+Map the quotient to the field by sending its root to $x$ and its parameters to $y$.
+The residue class of $R$ maps to zero, and therefore the parameter polynomial maps to zero.
+Independence of $y$ makes that impossible.
+Thus $R$ belongs to the principal ideal and the required divisibility follows.
+
+Apply this argument in [P.M47174 215–225](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L215-L225) to a tuple $u:\operatorname{Option}(\sigma)\to L$ satisfying $\mathcal V(u)$ whose some-coordinate subtuple is independent.
+The relation with nonzero constant term obtained above proves that the full tuple is dependent.
+For any nonzero vanishing polynomial $P$, choose its vanishing prime factor $W$.
+This factor divides the relation with nonzero constant term.
+Consequently its own constant coefficient cannot be zero.
+Furthermore, if every polynomial $p_i$ has zero constant coefficient, then
+$$
+\operatorname{constantCoeff}(W(p_i))=\operatorname{constantCoeff}(W)\ne0.
+$$
+Indeed the constant-coefficient homomorphism commutes with substitution, and each substituted constant coefficient is zero.
+The factor need not be the whole original polynomial $P$; extracting it is essential to preserve the nonzero constant term.
+
+The estimate [P.M47174 251–305](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L251-L305) controls the coefficient sum of a factor.
+If $P\ne0$, $W\mid P$, and $\deg P\le e$, put $D=(e+1)^{|\sigma|}$.
+The bound proved is
+$$
+\|W\|_1\le 2^{3D}\|P\|_1,
+\qquad \|Q\|_1=\sum_m|Q_m|.
+$$
+Choose an enumeration of the variable type and substitute $X^{(e+1)^i}$ for the variable indexed by $i$.
+On the supports of degree-at-most-$e$ polynomials the resulting exponents are distinct, by uniqueness of base-$(e+1)$ digit representations.
+They all belong to the range of length $D$.
+The coefficient formula for the substituted polynomial is the sum over original exponents mapping to the given exponent.
+On the bounded support this sum consists of the original coefficient alone.
+The support of the substituted polynomial has size at most $D$.
+The same digit injection bounds the original support by $D$.
+Since total degree of a divisor of a nonzero polynomial cannot exceed the original degree, these facts apply to $W$ as well as $P$.
+The substituted $P$ is nonzero because its nonzero coefficients survive.
+Write $P=WQ$.
+The substituted $Q$ is nonzero by multiplicativity and the nonvanishing of the substituted $P$.
+The Mahler measure of a nonzero integer polynomial is at least one.
+By multiplicativity, the Mahler measure of the substituted $W$ is at most that of the substituted $P$.
+The latter is at most $D\|P\|_1$, using its support count and the triangle bound on each coefficient.
+The coefficient bound in terms of Mahler measure and a binomial coefficient bounds each substituted coefficient of $W$ by $2^D D\|P\|_1$.
+Transfer this bound to each original coefficient by the digit identity.
+Summing at most $D$ of these bounds and using $D\le2^D$ gives the stated $2^{3D}$ factor.
+This is why the degree bound on the factor alone is not the only quantitative information used in the next lemma.
+
+**The quantitative induction for a constant-term certificate.**
+
+The structural data w889322 in [P.M19391 37–38](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19391.lean#L37-L38) are given in a field of characteristic zero.
+The parameter tuple $y$ is algebraically independent over $\mathbb Q$, $|\tau|+|\kappa|\le g$, and each entry of $w$ has an integer algebraic presentation of size at most $g$ over $y$.
+The dependence theorem [P.M70710 59–70](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M70710.lean#L59-L70) supplies a nonzero integer relation for a tuple $u$ of bounded rational expressions in $w$ with $|\sigma|\le g$ that is algebraically dependent over $\mathbb Z$.
+If the structural budget is $g$ and the rational-expression budget is $k>g$, its size is bounded by the certificate bound w429958 at $(3g,k+2)$.
+The proof of that input uses the dimension bound for a tuple of rational expressions in the algebraic extension of the independent parameter field.
+It first adjoins an independent subfamily of parameters to the dependent tuple until the larger tuple exceeds the parameter transcendence degree.
+The bounded elimination result then gives a relation in the combined variables.
+The selected parameters are algebraically independent over $\mathbb Z[u]$ by [P.M47174 71–72](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M47174.lean#L71-L72).
+Consequently, when we separate their variables, each coefficient vanishes at $u$. A nonzero coefficient polynomial gives the required relation.
+In the following induction this dependence theorem is used with its original size bound, not an unrestricted dependence assertion.
+
+In [P.M43937 10–34](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43937.lean#L10-L34), put
+$$
+H=8(3g+2)^3+1.
+$$
+The numerical estimate w609506 shows that the certificate bound w429958 at $(3g,k+2)$, plus $k+1$, is at most $k^H$ when $3g+5\le k$.
+The base in the definition of the certificate bound is $(k+2)+3g+3=k+3g+5$. Since $3g+5\le k$, it is at most $2k\le k^2$.
+The remaining sum is absorbed by multiplying the larger power by $k$.
+Let $p_i$ be integer polynomials in the $w$ variables of size at most $k$ and zero constant coefficient.
+Assume the evaluations $u_i=p_i(w)$ satisfy $\mathcal V(u)$.
+In the case of an option-indexed tuple with independent some-coordinate evaluations, the previous prime-factor theorem gives full dependence.
+Apply the quantitative dependence theorem to the evaluations, viewed as rational expressions with denominator one.
+This supplies a nonzero vanishing polynomial $P$ of the stated certificate size.
+The preceding factor theorem produces $W\mid P$ vanishing on $u$ such that substitution of the $p_i$ into $W$ has nonzero constant term.
+The factor coefficient estimate and $\deg W\le\deg P$ bound the size of $W$ at
+$$
+3(K+1)^{|\operatorname{Option}(\sigma)|}+K,\qquad K=k^H.
+$$
+For size $s$, the total degree is at most $s$ and the sum of the absolute values of the coefficients is at most $2^s$.
+The integer-polynomial substitution estimate applies to $W$ and the $p_i$.
+The source's tower inequalities place the resulting size within $T(8,K)$.
+The composite polynomial vanishes at $w$ by composition of evaluation.
+Its constant coefficient is nonzero by the prime-factor conclusion.
+This is the independent-subtuple branch of the induction.
+
+The complete induction in [P.M43937 35–61](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43937.lean#L35-L61) uses the number $n$ of polynomials $p_i$.
+Its conclusion is a relation in the $w$ variables at budget $T(8,k^{H^n})$, vanishing at $w$ and with nonzero constant coefficient.
+The initial conditions include $n\le g$, $3g+5\le k$, and the zero constant coefficient of every $p_i$.
+At $n=0$, applying $\mathcal V$ to the top valuation subring would produce an index in the empty type.
+For $n+1$, use the same valuation ring to choose an index $j$.
+The complement of this index has cardinality $n$, by the option/complement equivalence.
+Test whether the ratios $p_i(w)/p_j(w)$ for $i\ne j$ are algebraically independent over $\mathbb Z$.
+If they are, the transcendence-degree argument in P.M47174 226–231 gives an index $j'$ such that the evaluations with that coordinate omitted are independent.
+Reindex the tuple by the option/complement equivalence for $j'$.
+Apply the independent-subtuple result at the current budget.
+Monotonicity increases its bound $T(8,k^H)$ to $T(8,k^{H^{n+1}})$.
+
+If the ratio tuple is dependent, use the quantitative dependence result to obtain a nonzero integer polynomial $\mu$ vanishing on it.
+For nonzero denominator, the rational-expression certificates are provided by the numerator $p_i$ and denominator $p_j$.
+The source also treats a zero denominator explicitly, using the zero numerator and denominator one for the value zero under the field division convention.
+The bounded grid lemma chooses integers $v_i$ with $|v_i|\le\deg\mu$ and $\mu(v)\ne0$.
+Replace the polynomial family by
+$$
+p'_i=p_i-C(v_i)p_j,\qquad i\ne j.
+$$
+Every new polynomial has zero constant coefficient, since both original polynomials did.
+The product and subtraction bounds, followed by w609506, give size at most $k^H$.
+The valuation projection lemma proves $\mathcal V$ for the evaluations of this shorter family.
+Invoke the induction hypothesis at the new budget $k^H$.
+The identity $(k^H)^{H^n}=k^{H^{n+1}}$ gives exactly the asserted bound for this step.
+Thus no extra iteration is inserted in the dependent branch.
+
+In [P.M43937 63–69](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M43937.lean#L63-L69), specialize to the family of coordinate variables $p_i=X_i$, with $k=3g+5$.
+The structural-data hypothesis gives $|\kappa|\le g$.
+Each variable has zero constant coefficient and the initial integer size bound.
+The original valuation property is precisely that for their evaluations.
+Apply the induction and use the tower and power comparison in lines 67–69 to obtain a polynomial at size $T(20,g)$.
+This proves w095070, the bounded valuation-integral-relation input used in P.M51661.
+It retains the nonzero constant coefficient in addition to the vanishing identity.
+
+**Transporting integer ratio relations through the full evaluation kernel.**
+
+For [P.M84046 8–31](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84046.lean#L8-L31), take a distinguished index $i$ and an index map $e$ selecting the numerator coordinates.
+For any integer polynomial $R$, induction constructs an exponent $n$ and a polynomial $P$ over the base field such that, on every tuple $z$ with $z_i\ne0$,
+$$
+P(z)=z_i^n R((z_{e(l)}/z_i)_l).
+$$
+For a constant use exponent zero.
+For addition of two relations with exponents $n,m$, use exponent $n+m$ and multiply their numerators by the missing powers of $X_i$.
+For multiplication by a variable increase the exponent by one and multiply the cleared polynomial by the selected numerator variable.
+The identity follows by cancellation of the nonzero denominator.
+The specialization lemma spec assumes inclusion of the evaluation kernels of $z$ and $z'$.
+If $z'_i\ne0$ then $z_i\ne0$, since otherwise $X_i$ would vanish at both.
+Given a ratio relation at $z$, its cleared polynomial vanishes at $z$.
+Kernel inclusion transfers that vanishing to $z'$.
+Cancel the nonzero factor $(z'_i)^n$ to recover the same integer relation on the specialized ratio tuple.
+The constant coefficient of $R$ is unchanged.
+The proof uses inclusion of the full evaluation kernels, not merely agreement of bounded tests.
+
+**From a nonzero constant coefficient to local inequalities.**
+
+In [P.M84046 33–57](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84046.lean#L33-L57), fix a valuation ring $O$ of a field and a positive integer $N$ whose image is nonzero.
+Suppose the constant coefficient of $P$ divides $N$ and $P(t)=0$.
+Assume for contradiction that all coordinate valuations are strictly below $v_O(N)$.
+Every integer has valuation at most one, and $v_O(N)\le1$.
+Polynomial induction proves simultaneously that $v_O(Q(t))\le1$ and
+$$
+v_O(Q(t)-Q(0))<v_O(N)
+$$
+for every integer polynomial $Q$.
+For constants the difference is zero, strictly below the positive value of $N$.
+For addition use the weak and strict ultrametric inequalities respectively.
+For multiplication by a variable the evaluated product is strictly below $v_O(N)$, using the weak bound for the preceding factor and the hypothesis on the coordinate.
+Its constant coefficient is zero.
+Apply the strict bound to $P$.
+Since $P(t)=0$, the result is $v_O(P(0))<v_O(N)$.
+Divisibility expresses $N=P(0)m$ with integer $m$.
+The valuation of $m$ is at most one, contradicting the strict inequality.
+Hence some coordinate satisfies $v_O(t_l)\ge v_O(N)$.
+
+For an archimedean absolute value $|\cdot|$ agreeing with ordinary absolute value on the integers, [P.M84046 59–85](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84046.lean#L59-L85) gives a different estimate.
+Suppose $\|P\|_1\le N$, $P(0)\ne0$, and $P(t)=0$.
+If $N|t_l|<1$ for every coordinate, then $|t_l|\le1$ since $N\ge1$.
+Every nonconstant monomial has a variable with positive exponent.
+The product of the other factors has absolute value at most one, and the selected power is at most the selected coordinate's absolute value.
+Thus $N$ times the absolute value of each nonconstant monomial is at most one.
+Separate the constant term from the vanishing evaluation and apply the triangle inequality.
+This gives $N|P(0)|\le\sum_{m\ne0}|P_m|$.
+But the right side is at most $N-|P(0)|$, while $|P(0)|\ge1$.
+This is impossible.
+Some coordinate therefore satisfies $1\le N|t_l|$.
+
+The combined lemma both in [P.M84046 87–111](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M84046.lean#L87-L111) applies these estimates to a tuple of ratios for each nonzero $\alpha_i$.
+Assume the integer relations have coefficient sums at most $G$ and nonzero constant coefficients.
+Use the common integer $N=G!$.
+The absolute constant coefficient of each relation is positive and at most $G$, so it divides $G!$.
+Also $G\le G!$, which permits the same integer in the archimedean estimate.
+The integer is nonzero in characteristic zero.
+At an infinite place the absolute value on integer scalars is the ordinary absolute value, by the embedding formula for that place.
+For each nonzero $\alpha_i$, the archimedean estimate gives an index $l$ with $|\alpha_i|\le N|\beta_l|$ after multiplying by the denominator.
+For a zero $\alpha_i$ the inequality with the maximum is immediate.
+Taking the supremum over $i$ gives the archimedean conclusion.
+For an arbitrary valuation subring the divisibility estimate instead yields $v_O(N)v_O(\alpha_i)\le v_O(\beta_l)$.
+The finite supremum over $i$ gives the valuation conclusion, using a separate zero-coordinate case and the fact that multiplication preserves order.
+The argument does not assume that the valuations of the integers are all one for these specialized finite places.
+
+**Assembly with the exact uniform budgets.**
+
+The final proof in [P.M51661 13–53](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M51661.lean#L13-L53) starts by choosing a transcendence basis $y$ from the coordinates of $(a,b)$.
+The auxiliary matroid-basis construction in P.M84046 133–142 ensures the index cardinality is at most $|\sigma|+|\kappa|$.
+It gives independence over $F$, containment of the range in the full coordinate range and algebraicity of each coordinate over $F(y)$.
+The third coordinate-size implication applies at $U(1,g)$, which admits both the combined tuple and the basis index type.
+It yields bounded algebraic presentations of all the coordinates at $U(40,U(1,g))=U(41,g)$.
+Characteristic zero follows from the embedding of $F$ into $K$.
+For a fixed $i$ with $a_i\ne0$, the ratios $b_l/a_i$ are bounded rational expressions in the original tuple: use the corresponding two coordinate-variable polynomials as numerator and denominator.
+The integer relation-elimination input P.M69567 62–83 converts these into bounded algebraic presentations over the same independent parameters at $T(20,U(41,g))$.
+
+The valuation assumption in the framework ranges over valuation subrings containing $F$.
+To use the certificate theorem, fix any valuation subring containing $\mathbb Q$.
+By P.M84046 121–128, the image of $F$ lies in that subring: each element is integral over the rational field, hence over the subring, which is integrally closed.
+The original domination assumption applies.
+Since $a_i\ne0$, its valuation is positive.
+The finite maximum of the valuations of $b$ is at least that positive value.
+A coordinate realizes the required inequality, as in P.M84046 113–119.
+Dividing by $v_O(a_i)$ gives $1\le v_O(b_l/a_i)$.
+Thus the ratio tuple satisfies $\mathcal V$.
+Independence of the parameter tuple over $\mathbb Q$ follows by restricting scalars from $F$ (P.M84046 130–131).
+Apply w095070 with the structural budget $T(20,U(41,g))$.
+For each nonzero $a_i$ the resulting relation has size
+$$
+T(20,T(20,U(41,g)))\le U(43,g).
+$$
+It vanishes on the ratio tuple and has nonzero constant coefficient.
+The inequality is obtained by two applications of the tower-to-uniform-bound comparison, at indices 41 and 42.
+
+Put $G=2^{U(43,g)}$ and $N=G!$.
+The integer-polynomial size predicate bounds the coefficient sum by $G$.
+The factorial estimate at line 34 gives $2N\le U(44,g)$.
+Monotonicity then gives $N\le U(90,g)$, and factorial positivity gives $N>0$.
+For any algebraic specialization with the required kernel inclusion and $\alpha_i\ne0$, the specialization lemma ensures $a_i\ne0$ and transfers its integer relation to the specialized ratios.
+The coefficient sum bound and nonzero constant term survive unchanged.
+Apply both to all the specialized ratios.
+This proves the two local conclusions with the single chosen $N$, independently of the specialization.
+
+For the final bound on normalized projective logarithmic height, defined in [P.M80446 21–22](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M80446.lean#L21-L22), assume $\alpha\ne0$.
+The source applies the local-to-global theorem w200416 in [P.M04073 134–141](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M04073.lean#L134-L141) with the unit family and the auxiliary exponents both zero.
+The archimedean and finite-place hypotheses reduce exactly to the two inequalities just proved.
+The extra terms multiplied by the zero exponents vanish, leaving the inequality between the images of the heights in the extended nonnegative reals with additive error $2\log N$.
+The height on the right is nonnegative, as is $\log N$.
+This permits conversion back to the real inequality.
+Using $\log N\le N$ and $2N\le U(44,g)\le U(91,g)$ gives the stated additive error.
+The source does not claim that the original function-field valuations themselves equal the arithmetic valuations of the specialization.
+It transfers their domination through integer polynomial certificates.
+This is the input assembled at P.M69090 44, with the coordinate-size theorem as its only explicit argument.
+
+See the [reading denominator clearing and local estimates](../Edition/P/AdditionalResults/L/LocalBoundsFromPolynomialRelations.lean#L14-L152),
+[quantitative relation induction](../Edition/P/AdditionalResults/B/BoundedValuationRelations.lean#L16-L75),
+and [specialization assembly](../Edition/P/AdditionalResults/V/ValuationBoundsUnderSpecialization.lean#L19-L59).
+
 ### Choosing bounded primitive elements in the two field models
 
 The primitive-sum step above uses [P.M19827 72–118](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M19827.lean#L72-L118), original `v418731`. For a finite family $(c_l)_{l\in I}$ integral over a characteristic-zero field $k$, suppose each minimal polynomial has degree at most $g$. The proof constructs nonnegative integer coefficients $n_l\le g^{|I|}$ such that every $c_l$ lies in the field generated over $k$ by $\sum_l n_lc_l$.
@@ -4808,6 +6422,707 @@ of $\operatorname{cl}_f Z$ (`P.M16746 64–65`). At the final assembly
 the piece count and this degree bound are named $a$ and $b$, with
 $ab+a+b\le B$ (`P.M87477 7–20`). The product below has degree at most
 $ab$, each piece degree at most $b$, and there are at most $a$ pieces.
+
+### Finite vanishing patterns and the bounds on their ideals
+
+The fibre-ideal input used by the component construction is assembled
+in P.M00476 45–84 from the geometric ideal bounds of P.M42371 104–139.
+The following traces the underlying degree-only theorem
+[P.M60531 124–140](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60531.lean#L124-L140), original `v784864`.
+Assume that $k$ is algebraically closed of characteristic zero and
+that $\sigma$ is finite. The theorem takes two linear-system bounds
+as hypotheses. The normal-position estimates used below are proved
+in the auxiliary lemmas. The uniform growth comparison in P.M42371
+is a subsequent step.
+
+**Degree truncation and coefficient boxes.**
+In [P.M97699 10–12](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M97699.lean#L10-L12), put
+$$
+J_{\le d}=(\{P\in J:\deg P\le d\}).
+$$
+The containment $J_{\le d}\subseteq J$ always holds.
+If $J\subseteq J'$ and $d\le d'$, then $J_{\le d}\subseteq J'_{\le d'}$.
+The theorem seeks equality with this ideal, not the assertion
+that every member of $J$ has bounded degree.
+
+In [P.M60531 11–29](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60531.lean#L11-L29), let
+$D=\sigma\to\operatorname{Fin}(d+1)$ and define
+$$
+\Phi_d(c)=\sum_{\mu\in D} c_\mu X^{\operatorname{ex}(\mu)}.
+$$
+Here the finitely supported exponent $\operatorname{ex}(\mu)$
+has value $\mu(i)$ at every $i\in\sigma$.
+The exponent map is injective by extensionality.
+Consequently the coefficient of $\Phi_d(c)$ at
+$\operatorname{ex}(\mu)$ is $c_\mu$, and the coefficient
+at an exponent outside the image of this map is zero.
+If $\deg f\le d$, then each exponent in its support
+has every coordinate at most $d$.
+Thus taking $c_\mu=f_{\operatorname{ex}(\mu)}$ reconstructs $f$.
+For a general array $c$, the weaker bound
+$\deg\Phi_d(c)\le|\sigma|d$ follows by summing exponents.
+The source uses this weaker bound on arbitrary arrays
+rather than assuming they are supported only in total degree $d$.
+
+Let $W=\Phi_d^{-1}(J)$ be the subspace obtained by taking
+the comap of the ideal viewed as a $k$-linear subspace.
+If $W$ is contained in the linear span of a set $V$ of arrays,
+then every degree-at-most-$d$ member of $J$ is in the ideal
+generated by $\Phi_d(V)$.
+Indeed its coefficient array belongs to $W$, and applying
+the linear map to a linear combination in $W$ yields a
+combination of the polynomials with coefficients in $k$.
+If $J=J_{\le d}$, this proves the same inclusion for all of $J$.
+This is `w710826`.
+
+**Representing intersections by one homogeneous linear system.**
+The linear-algebra lemma `w002935` at
+[P.M60531 30–35](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60531.lean#L30-L35) applies to
+any subspace $W\subseteq k^\kappa$.
+A linear left inverse of its inclusion sends each coordinate
+unit vector to an element $g_j\in W$.
+Every $c\in W$ is the sum $\sum_j c_j g_j$ because the
+left inverse acts as the identity on $W$.
+There are $|\kappa|$ such vectors; they need not be independent.
+
+Write $\operatorname{Syz}(k,R,h)$ for the exact predicate
+`v268372` of [P.M97699 143–145](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M97699.lean#L143-L145).
+For a polynomial matrix with at most $R$ variables,
+at most $R$ columns and entries of degree at most $R$,
+every vector in its kernel belongs to the polynomial-module
+span of kernel vectors whose entries have degree at most $h$.
+The row index set is not required to have cardinality at most $R$.
+The application in P.M42371 109 obtains this predicate
+with $h=\operatorname{ack}(6,R)$ from the earlier theorem
+[P.M05099 7–16](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05099.lean#L7-L16), original `w735293`,
+under the hypothesis $R\ge65536$.
+
+Suppose an ideal $I$ is characterized by simultaneous
+membership in ideals generated by families $g_{ij}$:
+$$
+f\in I\quad\Longleftrightarrow\quad
+\forall i\ \exists(c_{ij})_j,\quad \sum_j c_{ij}g_{ij}=f.
+$$
+The hypotheses of `w338032`
+([P.M60531 36–53](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60531.lean#L36-L53)) bound the
+number of variables, each degree $\deg g_{ij}$, and the
+number of columns $|\iota||\kappa|+1$ by $R$.
+The matrix used in the proof has rows $i$ and columns
+$\operatorname{Option}(\iota\times\kappa)$.
+In row $i$ its distinguished entry is $-1$,
+its entry in column $(i,j)$ is $g_{ij}$,
+and its entries in columns $(i',j)$ with $i'\ne i$ are zero.
+The system reads
+$$
+(My)_i=\sum_j g_{ij}y_{(i,j)}-y_{\mathrm{none}}.
+$$
+A polynomial $f\in I$ supplies a solution with
+$y_{\mathrm{none}}=f$ by choosing the simultaneous coefficients.
+Every bounded kernel generator has its distinguished entry
+in $I$ by the same membership equivalence.
+Since that entry has degree at most $h$, it belongs to
+$I_{\le h}$.
+Induction on the module span of the bounded kernel generators
+shows that the distinguished entry of every solution lies
+in $I_{\le h}$: projection to the distinguished entry
+respects addition and multiplication by polynomial scalars.
+In particular $f\in I_{\le h}$.
+The opposite inclusion holds by the definition of truncation,
+so $I=I_{\le h}$.
+
+For the intersection theorem `int`
+([P.M60531 54–63](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60531.lean#L54-L63)), take a finite
+family $\mathcal Q$ with $q=q_{\le d}$ for every $q\in\mathcal Q$.
+Apply the subspace spanning lemma to the coefficient-array
+preimage of each $q$, obtaining a family of $|D|$ vectors
+in each preimage.
+Their polynomial images lie in $q$ and generate $q$ by
+`w710826`. Their degrees are at most $|\sigma|d$.
+Membership in $\bigcap\mathcal Q$ is membership in every
+$q$, hence has the simultaneous representation above.
+Use the matrix bound with
+$$
+|\sigma|\le R,\quad |\sigma|d\le R,\quad
+|\mathcal Q|(d+1)^{|\sigma|}+1\le R.
+$$
+This gives degree generation of the intersection at $h$.
+The additional column in the last inequality accounts
+for the common polynomial $f$, not another generator of
+an individual ideal.
+
+**Uniquely normalized spanning vectors.**
+In [P.M60531 64–81](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60531.lean#L64-L81), the predicate
+`w901829` for a subspace $W\subseteq k^\kappa$ is
+$c\in W$, $c_i=1$, and $c_j=0$ for all $j\in Z$.
+The theorem `v779946` shows that vectors which uniquely
+satisfy some such predicate span $W$.
+For a nonzero $x\in W$, choose a nonzero vector $y\in W$
+whose support is contained in that of $x$ and whose support
+has minimal cardinality among such vectors.
+Choose $i$ with $y_i\ne0$.
+For any $v$ supported on a set containing the support of $y$,
+the subtraction
+$$
+v-v_i y_i^{-1}y
+$$
+does not introduce support outside that set and cancels its
+$i$-th coordinate.
+In particular, taking $v=x$ gives a vector in $W$
+of strictly smaller support than $x$.
+It is in the desired span by strong induction on support
+cardinality.
+
+The remaining vector $c=y_i^{-1}y$ is normalized at $i$
+and vanishes on the complement of $\operatorname{supp}y$.
+If another $c'\in W$ satisfies these conditions,
+$c'-c$ belongs to $W$, has support contained in
+$\operatorname{supp}y$, and vanishes at $i$.
+If $c'\ne c$, it is nonzero with strictly smaller support,
+contradicting the minimal choice of $y$.
+Therefore $c$ is uniquely normalized for the pair
+$(i,(\operatorname{supp}y)^c)$.
+The decomposition $x=(x-x_i c)+x_i c$ proves the induction
+step, while the zero vector supplies the base case.
+This produces spanning vectors characterized by uniqueness,
+which is important for the bounded-coefficient argument.
+It does not assert a canonical choice of a basis.
+
+**The minimal primes of a finite vanishing pattern.**
+In [P.M60531 84–101](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60531.lean#L84-L101), let $k$ be
+algebraically closed, and let $S\subseteq k^\sigma$ be
+invariant under agreement on the zero/nonzero tests of a
+finite family $\mathcal F$ of polynomials.
+Write $I=I_k(S)$ for the full vanishing ideal.
+The lemma `v500975` shows that every minimal prime of $I$
+is a minimal prime of an ideal generated by a subset of
+$\mathcal F$ (written with an additional bottom ideal
+in the source).
+
+For every $T\subseteq\mathcal F$, take the minimal primes of
+$(T)$. Keep a prime $\mathfrak q$ precisely when $I\subseteq\mathfrak q$.
+Write $\mathcal C$ for the finite set of primes retained this way.
+Finiteness follows from Noetherianity and the finite powerset.
+For $x\in S$, let $T_x=\{f\in\mathcal F:f(x)=0\}$.
+The prime evaluation kernel at $x$ contains $(T_x)$.
+Choose a minimal prime $q$ over $(T_x)$ contained in
+that evaluation kernel.
+To show $I\subseteq q$, take $g\in I$ and put
+$$
+b_x=\prod_{f\in\mathcal F,\ f(x)\ne0}f.
+$$
+At every point of the zero locus of $(T_x)$, the product
+$g b_x$ vanishes: if $b_x$ is nonzero there, the point has
+exactly the same vanishing pattern as $x$.
+By the invariance hypothesis it belongs to $S$, so $g$
+vanishes there.
+The Nullstellensatz places $g b_x$ in the radical of
+$(T_x)$, which is contained in $q$.
+But $b_x(x)\ne0$, so $b_x\notin q$ since $q\subseteq I_k(x)$.
+Primality implies $g\in q$.
+Thus $q\in\mathcal C$.
+
+If a polynomial belongs to all primes in $\mathcal C$,
+the preceding choice for each $x\in S$ places it in
+the evaluation kernel at $x$. Hence
+$\bigcap\mathcal C\subseteq I$.
+Now let $p$ be a minimal prime of $I$.
+Since $p$ contains the finite intersection, primality
+implies that it contains some $q\in\mathcal C$.
+We have $I\subseteq q\subseteq p$ with $q$ prime.
+Minimality of $p$ gives $q=p$, proving the assertion.
+The full vanishing ideal is used here; no assumption
+that $S$ itself is closed is made.
+
+**Normal position and degree bounds for the primes.**
+The predicate `w328453` at
+[P.M97699 13–23](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M97699.lean#L13-L23)
+records a prime $P$, $r$ linear parameter polynomials $y_i$,
+and a family $b_j$ of cardinality at most $e$ and degree
+at most $e$.
+The parameter-polynomial evaluation is injective modulo $P$.
+Every polynomial $g$ has a representation
+$$
+g-\sum_j c_j(y)b_j\in P_{\le e},\qquad
+\deg c_j\le\deg g.
+$$
+For the bottom prime the coordinate variables supply $y$,
+and the singleton family $b=1$ gives this predicate at $e=1$.
+It can be enlarged to any larger $e$ without changing the data.
+
+In [P.M97699 52–70](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M97699.lean#L52-L70),
+set $A=k[Y_1,\ldots,Y_r]$, $B=k[X_\sigma]/P$.
+The images of the $y_i$ give an injective map $A\to B$.
+The representations modulo $P_{\le e}$ imply that the images
+of the $b_j$ span $B$ as an $A$-module, since
+$P_{\le e}\subseteq P$.
+For multiplication by the image of $g$, represent every
+$g b_i$ by this family. The coefficient matrix has entries
+of degree at most $\deg g+e$.
+The determinant argument in
+[P.M75453 40–44, 94–103](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M75453.lean#L40-L103)
+gives an annihilating characteristic polynomial of this
+matrix, and bounds each coefficient of the minimal polynomial
+of the image of $g$ over $A$ by $|\iota|(\deg g+e)$.
+This does not require the spanning family to be an $A$-basis.
+
+In the one-polynomial step
+[P.M97699 72–112](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M97699.lean#L72-L112),
+let $f\notin P$, $\deg f\le e$ and $e\ge3$.
+The constant coefficient $\nu$ of its minimal polynomial
+over $A$ is nonzero, and has degree at most $e(2e)$.
+The contraction of each minimal prime over the image of $f$
+in $B$ is generated by a prime factor $\pi$ of $\nu$
+([P.M75453 71–92](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M75453.lean#L71-L92)).
+Indeed the contraction contains $\nu$ and hence a prime
+factor. A strict containment above that principal prime
+would give, by going down over the integrally closed domain $A$, a chain
+of length at least two below the prime of $B$,
+contrary to the principal-ideal height bound.
+The number of prime factors, counted with multiplicities,
+is at most the total degree of $\nu$
+(P.M97699 24–36).
+For a fixed contracted prime, the finite-module spanning
+family bounds the number of primes above it by $|\iota|$,
+using the independent residue coefficient vectors of
+[P.M75453 46–70](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M75453.lean#L46-L70).
+Hence there are at most $e^4$ minimal primes of $(f)+P$.
+
+For each such prime, the hypersurface normalization
+[P.M75453 160–185](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M75453.lean#L160-L185)
+supplies $r-1$ linear parameters modulo $\pi$ and remainders
+using powers of the first parameter up to exponent
+$\deg\pi-1$. Its division estimate keeps the degrees of
+the new coefficients at most the degree of the old
+coefficient polynomial.
+Compose these new linear parameters with $y$, and replace
+the spanning family by $y_0^l b_j$ for $l<\deg\pi$.
+Its size and degrees are bounded using $\deg\pi\le2e^2$
+and $e(2e^2)+e\le e^4$.
+The original representation error and the error divisible
+by $\pi(y)$ both belong to the new prime's truncation
+at $e^4$. This gives a normal-position presentation with
+one fewer parameter. If $r=0$ there can be no nonconstant
+prime factor in the zero-variable polynomial ring.
+The theorem therefore supplies the required reduction
+$r=r'+1$ whenever a new minimal prime exists.
+
+For a family $T$ of degree-at-most-$e$ polynomials,
+`v113546` in [P.M97699 113–141](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M97699.lean#L113-L141)
+uses strong induction on $r$.
+If $(T)\subseteq P$, the only minimal prime of $(T)+P$ is $P$.
+Otherwise choose $f\in T\setminus P$.
+Every minimal prime over $(T)+P$ is minimal over $(T)+Q$
+for some minimal prime $Q$ of $(f)+P$ lying inside it.
+Apply the induction hypothesis to these $Q$ with budget $e^4$.
+Writing the positive initial parameter count as $r+1$, the step
+from $r$ to $r+1$ uses the cardinality comparison
+$$
+e^4(e^4)^{8^r}\le e^{8^{r+1}}.
+$$
+Thus the minimal-prime count is at most $e^{8^r}$
+for an initial presentation with $r$ parameters,
+and every resulting prime has a normal-position presentation
+with at most $r$ parameters and budget $e^{8^r}$.
+
+**Recovering an ideal from its bounded normal-position data.**
+For [P.M97699 147–174](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M97699.lean#L147-L174),
+assume $\operatorname{Syz}(k,R,h)$, $r\le R$ and
+$e(3e)\le R$, and take a normal-position presentation
+of $P$ at $e$.
+The trace form of the finite fraction-field extension
+from P.M97699 37–50 is nondegenerate on $B$.
+The proof uses characteristic zero: a nonzero element of
+$B$ has a multiple in the image of $A$ which is nonzero,
+whose trace is the extension degree times that element.
+Its trace on each element of $B$ is the image of a
+natural multiple of the negative next coefficient of
+its minimal polynomial over the integrally closed ring $A$.
+
+Apply this to $b_i b_j$ in the quotient and form the matrix
+$M$ of these trace values over $A$.
+The coefficient-degree estimate above and $\deg(b_i b_j)\le2e$
+bound all entries by $3e^2\le R$.
+For every vector $c$ over $A$, the source proves
+$$
+Mc=0\quad\Longleftrightarrow\quad
+\sum_i c_i(y)b_i\in P.
+$$
+One direction uses the fact that the $b_j$ span $B$ and
+nondegeneracy of the trace; the reverse uses injectivity
+of $A$ into its fraction field.
+For $g\in P$, take its normal-position representation.
+The error is in $P_{\le e}$, so its coefficient vector
+belongs to the matrix kernel.
+The syzygy bound writes it as a polynomial combination of
+kernel vectors with coefficient degree at most $h$.
+Each such vector gives an element of $P$ of degree
+at most $h+e$, since substitution of the linear parameters
+does not increase degree.
+The submodule-span induction then places the entire
+represented sum in $P_{\le h+e}$.
+The error belongs to this ideal too. Hence $P=P_{\le h+e}$.
+The trace pairing is used to recover the entire prime,
+not just a polynomial vanishing on its zero locus.
+
+**Assembling the finite-pattern theorem.**
+Return to [P.M60531 124–140](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M60531.lean#L124-L140).
+Let all tests in $\mathcal F$ have degree at most $d$, with
+$3\le d$. Choose $e\ge d^{8^{|\sigma|}}$ and
+$N\ge2^{|\mathcal F|}e$.
+The finite-pattern lemma and the normal-position induction
+starting from the bottom ideal give at most $N$ minimal
+primes of $I=I_k(S)$.
+With the first syzygy bound and $|\sigma|\le R$,
+$3e^2\le R$, each such prime is generated in degree $h+e$.
+
+The vanishing ideal is radical: if a power vanishes at
+every point of $S$, the polynomial itself vanishes there
+because the values lie in a field.
+Consequently $I$ is the intersection of its minimal primes
+(P.M60531 103–104).
+The intersection theorem applied with the second syzygy
+bound $\operatorname{Syz}(k,R',h')$ gives $I=I_{\le h'}$,
+using the three bounds
+$$
+|\sigma|\le R',\quad |\sigma|(h+e)\le R',\quad
+N(h+e+1)^{|\sigma|}+1\le R'.
+$$
+The theorem also assumes $h+e\le h'$ and $N(h+e)\le h'$.
+The first inequality lets us take $h'$ as a degree bound for
+generators of each minimal prime. The second bounds the product below.
+
+For the additional colon witnesses, P.M60531 106–109 gives
+$$
+gf\in I\quad\Longleftrightarrow\quad
+f\in\bigcap_{\substack{q\in\operatorname{Min}(I)\\g\notin q}}q.
+$$
+This follows directly from the intersection identity
+and primality of the minimal primes.
+Fix one minimal prime $p$.
+For each other minimal prime $q$, select a generator of
+degree at most $h+e$ lying in $q$ but not in $p$.
+Such a generator exists because otherwise all generators
+of $q$ would belong to $p$, contradicting distinctness
+and minimality of both primes.
+At $q=p$ use the polynomial $1$.
+The product $g$ of these selected polynomials lies outside
+$p$ by primality and belongs to every other minimal prime.
+Its degree is at most $N(h+e)\le h'$.
+Therefore the displayed intersection reduces to $p$,
+and the colon condition $gf\in I$ is exactly $f\in p$.
+For the ideal $I$ itself use $g=1$.
+This proves all parts of the degree-only theorem,
+including the separator needed in the subsequent
+coefficient-bounded generator argument.
+Neither the syzygy theorem nor the normal-position
+argument is replaced by a bound on the number of tests alone.
+
+See the [reading box and intersection proofs](../Edition/P/SpecialPoints/D/DegreeBoundsForMinimalPrimesOfVarieties.lean#L17-L69),
+[normalized vectors and vanishing patterns](../Edition/P/SpecialPoints/D/DegreeBoundsForMinimalPrimesOfVarieties.lean#L70-L108),
+[colon witnesses and the assembly](../Edition/P/SpecialPoints/D/DegreeBoundsForMinimalPrimesOfVarieties.lean#L109-L146),
+and [normal-position and trace estimates](../Edition/P/SpecialPoints/D/DegreeTruncatedIdealsAndNormalPositions.lean#L16-L180).
+
+### From degree bounds to bounded coefficients in fibre ideals
+
+The degree-only theorem above does not bound the algebraic complexity of the coefficients of its generators.
+The continuation in [P.M42371 13–139](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M42371.lean#L13-L139) and [P.M00476 15–84](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M00476.lean#L15-L84) proves a stronger statement for invariant sets and supplies the framework's fibre-ideal and subspace bounds.
+In this intermediate argument $A(j,R)$ denotes the $j$-fold iterate of $\operatorname{ack}(6,-)$ (see [P.M31363 8–9](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M31363.lean#L8-L9)).
+The initial budget must satisfy $65536\le R$.
+The coefficient predicate in the general field argument means having a nonzero integer polynomial certificate of bounded degree and absolute coefficients.
+The final statement instead requires exceptional numbers over $\overline{\mathbb Q}$, and uses $U(j,g)$.
+These are separate quantitative predicates; the conversion between them is part of the proof.
+
+#### Invariance of polynomial equations and quantified conditions
+
+In [P.M42371 13–26](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M42371.lean#L13-L26), the integer polynomial certifying a field element at budget $R$ also certifies it at every larger budget.
+For $n\le R$ and $1\le R$, the polynomial $T-n$ over the integers certifies the natural number $n$ in the field.
+The degree is one and all coefficient absolute values are at most $R$.
+For a finite family of monomials of degree at most $R$, each with coefficient one, the total degree of the sum is at most $R$.
+The coefficient at an exponent counts the members having that exponent.
+If the family has at most $R$ members, every such coefficient has the bounded natural-number certificate.
+This includes repeated exponents, for which a coefficient need not be one.
+The empty family, a single constant monomial and a single variable give the bounded polynomials $0$, $1$ and $X_i$ respectively.
+
+Write $\mathcal D_R(S)$ for the invariant-predicate abbreviation w671894 in P.M42371 11.
+The comparison in [P.M31363 44–47](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M31363.lean#L44-L47) tests equality of the evaluations of two polynomials satisfying the degree-and-coefficient predicate at $R$.
+A predicate is invariant when agreement on these tests transfers membership from one tuple to the other.
+The comparison is symmetric.
+In [P.M42371 27–35](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M42371.lean#L27-L35), agreement on the larger set of bounded tests implies agreement at the original smaller budget, giving monotonicity of invariance.
+Conjunctions and disjunctions transfer their component predicates.
+The rule for an indexed universal family transfers each of its predicates at the same budget.
+For an implication $P\Rightarrow Q$, transfer the antecedent from the target tuple back to the original tuple.
+Apply the implication there, then transfer the consequent forward.
+The reverse transfer of the antecedent uses symmetry of the comparison.
+Equality of two evaluated functions is invariant if both functions are given by bounded polynomials.
+The two evaluation identities in the hypothesis identify the functions with their corresponding polynomial tests.
+
+In [P.M42371 36–43](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M42371.lean#L36-L43), the coordinate pullback lemma requires an injective map of index types identifying the selected coordinates.
+Renaming along this map cannot increase the total degree.
+Every nonzero coefficient of the renamed polynomial is an original coefficient, by the coefficient formula for injective renaming.
+Every zero coefficient has the bounded zero certificate.
+Thus the renamed polynomial satisfies the same size predicate.
+The evaluation of that polynomial on the larger tuple is its original evaluation on the selected tuple.
+Agreement of the larger tuples therefore transfers agreement of the selected coordinates.
+The injectivity condition matters: the proof does not claim that noninjective renaming preserves individual coefficients.
+All subsequent coordinate selections and permutations must satisfy this condition.
+
+Quantification uses the stronger equivalence-extension theorem, rather than just the Boolean rules.
+In [P.M42371 44–48](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M42371.lean#L44-L48), each of the parameter tuple and the quantified tuple must have at most $R$ coordinates.
+For an existential assertion, extend the bounded agreement of the two parameter tuples to agreement of the full tuples, including a chosen witness.
+The extension theorem supplies the new witness and agreement at $R$ when the parameters agree at $A(1,R)$.
+The original invariant predicate then transfers to the new witness.
+For universal quantification, choose an arbitrary value of the quantified tuple at the target.
+Use the same extension theorem backwards to construct a tuple at the source.
+Apply the source universal assertion and transfer its predicate to the target using symmetry.
+Thus each tuple quantifier costs an application of $A(1,-)$.
+The coordinate dimensions of products add, and the dimension of $F^\sigma$ is $|\sigma|$ (lines 49–50).
+The unit type contributes no coordinates.
+
+The coordinate equality tests in lines 52–56 follow from bounded evaluation equality using one variable for the chosen coordinate.
+In particular the equality of corresponding coordinates in two coefficient tuples is invariant whenever $1\le R$.
+For the next construction put $D=\sigma\to\operatorname{Fin}(d+1)$ and write $P_c$ for the box polynomial associated to a tuple $c:D\to F$.
+The polynomial $P_c$ itself need not have bounded coefficients as $c$ varies.
+The zero-test lemma [P.M42371 57–68](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M42371.lean#L57-L68) instead uses a universal polynomial in the coefficient and point variables:
+$$
+Q(C,X)=\sum_{\mu\in D} C_\mu X^{\operatorname{ex}(\mu)}.
+$$
+Each term has degree at most $1+|\sigma|d$.
+There are $|D|$ terms.
+The monomial-sum bound applies when these two quantities are at most $R$.
+The evaluation calculation splits the exponent into the coefficient coordinate of exponent one and the point coordinates, and expands the finite sum.
+It gives $Q(c,x)=P_c(x)$.
+Therefore $P_c(x)=0$ is an invariant test on the combined tuple $(c,x)$.
+This is how arbitrary coefficient tuples can occur in the quantified argument.
+
+#### Normalized generators of colon spaces
+
+The lemma small in [P.M42371 69–102](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M42371.lean#L69-L102) works over an algebraically closed field $F$.
+Assume the equivalence-extension and bounded-fibre-witness inputs for equality comparison.
+Let $S(a,x)$ be invariant at budget $R$ and fix the parameter $a$.
+Let $I_a$ be the vanishing ideal of its fibre.
+Given a coefficient tuple $g:D\to F$, the relevant coefficient space is
+$$
+W_g=\{v:P_gP_v\in I_a\}.
+$$
+The source assumes that the given set of coefficient tuples $U$ equals this space, expressed by the equivalence e.
+It also assumes a uniquely normalized vector $v$ with membership in $U$, coordinate $v_i=1$, and $v_j=0$ for every $j\in Z$.
+The normalization coordinates $i,Z$ are fixed throughout the lemma.
+Besides $65536\le R$, the size assumptions are $|\sigma|\le R$, $|\iota_\alpha|+2|D|\le R$ and $1+|\sigma|d\le R$.
+Here $\iota_\alpha$ indexes the coordinates in the chosen equivalence $\alpha \simeq (\iota_\alpha \to F)$ from [P.M31363 20–23](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M31363.lean#L20-L23).
+
+The proof first encodes normalized membership in $W_g$ using the equivalence
+$$
+P_gP_v\in I_a
+\quad\Longleftrightarrow\quad
+\forall x,\ S(a,x)\Rightarrow
+(P_g(x)=0\ \lor\ P_v(x)=0).
+$$
+Evaluation of a product is the product of evaluations; the zero-product equivalence uses the field structure.
+Pull back the fibre predicate and each of the two universal polynomial tests to the full tuple $(a,g,v,x)$.
+The three coordinate inclusions select the appropriate blocks and are injective.
+The implication and disjunction rules preserve invariance at $R$.
+Universal quantification in $x$ increases the budget to $A(1,R)$.
+The dimension conditions needed for this use of equivalence extension follow from the hypotheses of small.
+The equations $v_i=1$ and $v_j=0$ are then imposed at the increased budget.
+The indexed universal-family rule imposes all the zero-coordinate conditions without another tuple quantifier.
+This produces the predicate h1 in P.M42371 80–87.
+
+Next express the uniqueness of a normalized vector with fixed $(a,g)$.
+Conjoin h1 with the assertion that every coefficient tuple satisfying h1 equals $v$.
+Equality of these tuples is expressed by equality of each coordinate, using the earlier coordinate tests.
+The pullback selects the alternative coefficient tuple while leaving $(a,g)$ fixed.
+Universal quantification over that alternative tuple costs one more increase in budget.
+Monotonicity allows the original h1 assertion at the new budget as well.
+The resulting h2 is invariant at $A(1,A(1,R))=A(2,R)$.
+It encodes normalized membership and uniqueness together.
+
+Now existentially quantify the coefficient tuple $g$.
+The coordinate permutation places $(a,v)$ in the parameter block and $g$ in the quantified block.
+Because this permutation is injective, the preceding coordinate pullback rule applies.
+The existential rule raises the budget to $A(3,R)$.
+The resulting predicate h3 asks whether there exists a coefficient tuple for which $v$ is uniquely normalized in the associated colon space.
+The given $g$ provides a witness that h3 holds for $v$.
+In particular the coefficient tuple $g$ is no longer a fixed parameter of h3.
+
+The next step proves that the fibre of h3 at $a$ is countable.
+For every possible $g$, the colon identity of P.M60531 106–109 identifies $W_g$ with the inverse image under the box polynomial map of
+$$
+\bigcap_{\substack{p\in\operatorname{Min}(I_a)\\P_g\notin p}}p.
+$$
+The set of minimal primes is finite by Noetherianity.
+The selected subfamilies therefore lie in the finite family of subsets of the minimal-prime set.
+For each such subset, consider the normalized vectors in the corresponding inverse-image space which are unique with the given normalization.
+That set is subsingleton: any two elements satisfy the same normalization, and either uniqueness assertion gives equality.
+The union of these subsingleton sets over the finite family is countable.
+Every vector satisfying h3 lies in that union by choosing the subfamily selected by its witness.
+Countability allows us to use the second clause of the bounded-fibre-witness theorem in [P.M24435 43–44](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M24435.lean#L43-L44).
+The second clause bounds the actual given vector, whereas the first would only supply some bounded witness.
+Its budget becomes $A(2,A(3,R))=A(5,R)$.
+The conclusion w816339 is the relative-coordinate predicate of [P.M31363 50–52](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M31363.lean#L50-L52).
+For every coordinate of $v$ it supplies a bounded polynomial on the parameter coordinates and one additional coordinate, vanishing at that value but not identically zero after specializing the parameter.
+For each $v$ and each coordinate, the certificate uses only $a$ as parameters. The polynomial may depend on $v$ and on the coordinate.
+
+#### Applying the degree theorem with its two distinct syzygy budgets
+
+The assembly [P.M42371 103–139](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M42371.lean#L103-L139) takes a finite family $\mathcal F$ of at most $R$ polynomials, each of degree at most $R$.
+Membership in $S\subseteq F^\sigma$ is determined by the zero/nonzero tests of this family.
+Assume $F$ algebraically closed of characteristic zero, $|\sigma|\le R$ and $65536\le R$.
+For $I=I(S)$, it gives the count of minimal primes and degree generation of $I$ and each minimal prime at $A(4,R)$.
+With the additional invariance, equivalence-extension and bounded-fibre hypotheses, it also gives generation using degree-$A(8,R)$ polynomials whose coefficients are zero or bounded roots.
+These stronger hypotheses are not needed for the degree-only conclusion.
+
+In line 109 the syzygy input is obtained uniformly at every budget $x\ge R$ using w735293 of [P.M05099 14–15](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M05099.lean#L14-L15), stated in [P.M24435 61–64](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M24435.lean#L61-L64).
+That result gives the homogeneous syzygy-generator degree bound $\operatorname{ack}(6,x)$.
+Its inhomogeneous conclusion is not needed here.
+For the finite-pattern theorem of P.M60531 124–140, the source makes the exact assignments
+$$
+\begin{aligned}
+d&=R, & e&=E(2,R), & N&=E(6,Y),\\
+Y&=\operatorname{ack}(6,E(5,R)),&
+B&=\operatorname{ack}(6,E(8,Y)).
+\end{aligned}
+$$
+Here $E$ is the tower function used in the source.
+The first syzygy budget is $E(5,R)$ with degree bound $Y$.
+The second is $E(8,Y)$ with degree bound $B$.
+Both are admissible because they are at least $R$.
+The proof records $R\le Y$, $R\le B$, $E(2,R)\le Y$ and $Y+E(2,R)\le E(1,Y)$ before applying the finite-pattern theorem.
+The initial degree $R$ is at least three.
+
+The individual inequalities in P.M42371 120–123 supply the remaining hypotheses of that theorem.
+The first power estimate bounds $R^{8^{|\sigma|}}$ by $e$.
+The number of patterns times the component bound, $2^{|\mathcal F|}e$, is at most $N$.
+The first matrix budget admits both $|\sigma|$ and $e(e+e+e)$.
+The second admits $|\sigma|$, $|\sigma|(Y+e)$ and $N(Y+e+1)^{|\sigma|}+1$.
+The tower estimates also bound $Y+e$ and $N(Y+e)$ by $B$.
+Thus the previously proved theorem applies with two different linear-system bounds.
+It yields at most $N$ minimal primes, generation of every relevant $q$ in degree $B$, and a separator $g$ of degree at most $B$ satisfying $gf\in I\iff f\in q$.
+
+The comparison at lines 124–126 establishes $E(4,B)\le A(3,R)$.
+After substituting the definition of $B$, the tower-versus-Ackermann comparison w671346 at index four bounds its tower extension.
+Monotonicity of $\operatorname{ack}(6,-)$ and the addition inequality control the enlarged argument.
+Substitute the definition of $Y$ and apply the analogous comparison at index nine.
+The final comparison w435526 uses the admissible lower bound on $R$.
+These inequalities combine to give the three iterates in $A(3,R)$.
+The source then enlarges to $B\le A(4,R)$.
+The count estimate follows since $N=E(6,Y)\le E(8,Y)\le B$.
+The degree-generation equality at $A(4,R)$ follows by monotonicity of truncation and its containment in the original ideal.
+
+For the conditional coefficient assertion, the ideal-span comparison and the normalized-vector spanning theorem reduce generation of $q$ to its uniquely normalized box coefficient tuples.
+The box uses $d=B$, and a separator polynomial $g$ of degree at most $B$ is reconstructed from its coefficients in this same box.
+The colon identity for $g$ gives precisely the space equality required by small.
+Every chosen normalized generator has the required uniqueness.
+The box dimension is $(B+1)^{|\sigma|}\le E(2,B)$.
+The two box dimensions together, including the zero-dimensional unit parameter, and the degree requirement $1+|\sigma|B$ are at most $E(4,B)$.
+By the previous comparison, $A(3,R)$ admits all these budgets.
+The original invariance assumption is increased to this budget before applying small.
+Its result has budget $A(5,A(3,R))=A(8,R)$.
+The unit parameter supplies no coordinates, so the relative-coordinate witness is exactly the bounded-root predicate w254209 in P.M42371 103.
+The degree of each box polynomial is at most $|\sigma|B$, also admitted by $A(8,R)$.
+Every exponent either comes from the box, with its coefficient equal to an entry of the bounded vector, or has coefficient zero.
+This proves the coefficient-bounded ideal-span inclusion.
+It does not require that the original polynomials in $\mathcal F$ have bounded coefficients.
+
+#### Descending a bounded root to an exceptional number
+
+In [P.M00476 15–24](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M00476.lean#L15-L24), put $F=\overline{\mathbb Q}$ and let $K$ be an $F$-field.
+The lemma lift takes a polynomial $f$ over $K$ of degree at most $g$ with every coefficient the image of an exceptional element of $F$ at $g$.
+Choose one such preimage for every exponent.
+Sum the monomials of the support of $f$ using those coefficients to construct a polynomial $P$ over $F$.
+Mapping coefficients to $K$ recovers the support expansion of $f$.
+Injectivity of the coefficient map preserves support, hence total degree.
+The same injectivity identifies every coefficient of $P$ with its chosen preimage, including coefficients outside the support.
+Thus $P$ has the bounded polynomial predicate at $g$ and maps to $f$.
+This argument uses actual scalar preimages, not a coefficient-linear-functional descent.
+
+For [P.M00476 25–42](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M00476.lean#L25-L42), assume $K$ algebraically closed and that $x$ has a bounded-root witness at $g$.
+The witness polynomial vanishes at $((),x)$ and has some nonzero evaluation at $((),t)$.
+The additional-consequences input converts each general field coefficient certificate to a preimage over $F$ exceptional at $g+2$.
+Both the degree and these coefficient bounds fit within $U(1,g)$.
+Apply lift at this budget.
+The original coordinate type is $\operatorname{Empty}\sqcup\operatorname{Unit}$ and can be renamed injectively to $\operatorname{Unit}$.
+The evaluation identity in lines 30–31 identifies evaluation of the renamed polynomial after scalar extension with the original evaluation.
+The renamed polynomial cannot be zero because the witness had a nonzero evaluation.
+If $x$ were transcendental over $F$, the singleton tuple with entry $x$ would have injective polynomial evaluation.
+That contradicts the nonzero polynomial vanishing at $x$.
+Thus $x$ is algebraic over $F$.
+Since $F$ is algebraically closed, the irreducible minimal polynomial of $x$ has degree one, giving a preimage $c\in F$.
+Injectivity of the algebra map transfers the vanishing relation to this $c$.
+The injective-renaming bound controls the polynomial size at $U(1,g)$.
+The polynomial closure input applied to the singleton tuple gives the exceptional-number bound at $U(1,U(1,g))=U(2,g)$.
+This is the quantitative conclusion of v485831; algebraicity by itself would not give the required size certificate.
+
+#### The fibre bounds and the bounded subspace generators
+
+The framework statement is w955294 in [P.M89610 44–47](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M89610.lean#L44-L47), proved by w012859 in [P.M00476 45–84](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M00476.lean#L45-L84).
+Let $K$ be an algebraically closed $F$-field, and let the parameter and point types satisfy $|\kappa|+|\sigma|\le g$.
+The first assertion assumes $K$ uncountable and an invariant set $S$ of combined tuples.
+Fix $a:\kappa\to K$ and write $S_a=\{x:(a,x)\in S\}$.
+The field embedding from $F$ supplies characteristic zero of $K$.
+The polynomial closure theorem gives a finite set of all bounded $F$-polynomials in the combined coordinates, of cardinality at most $U(1,g)$.
+For each such polynomial define $\phi(P)$ over $K$ by extending coefficients and substituting constants $a_i$ for parameter coordinates and variables for point coordinates.
+Both types of substitutions have degree at most one.
+The total-degree substitution estimate and support inclusion for the coefficient map give $\deg\phi(P)\le\deg P$.
+The composition rule for evaluation gives $\phi(P)(x)=P(a,x)$.
+In the proof this is checked on the two kinds of coordinate variables.
+The image family of polynomials under $\phi$ is finite, with cardinality no larger than the original family.
+Its members have degree at most $g$, even though their coefficients need not satisfy the original exceptional-number predicate.
+Agreement of two points on the image-family zero tests implies agreement of the combined tuples on all bounded original zero tests.
+Therefore membership in $S_a$ transfers by the assumed invariance of $S$.
+
+Apply the geometric theorem at $R=U(2,g)$.
+This admits the point dimension, the degrees and the cardinality of the specialized family, and satisfies $65536\le R$.
+The first conclusions give the count and degree bounds at $A(4,U(2,g))$.
+The framework comparison coreA_le_U and monotonicity bound this quantity by $U(9,g)$.
+This proves the count of minimal primes and the degree generation of the fibre vanishing ideal and each of its minimal primes.
+There is no coefficient bound required after this parameter specialization.
+
+For the stronger coefficient conclusion, the source explicitly assumes that $\kappa$ is empty.
+Only in this case the coordinate injection at lines 79–84 identifies the combined tuple with the point tuple in the unit-parameter formulation.
+Cases involving a left-summand index are discharged by emptiness of $\kappa$.
+The right-summand index map is injective by equality of the corresponding point indices.
+The evaluation identity for this map recovers the combined tuple.
+The additional-consequences input turns the original bounded vanishing-test invariance into the general equality-comparison invariance.
+The coordinate pullback supplies the unit-parameter invariant predicate required by the coefficient theorem.
+Its equivalence-extension and bounded-fibre-witness inputs come from the additional-consequences theorem, using uncountability for the witness theorem.
+
+This gives generators of degree at most $A(8,U(2,g))$ whose coefficients are either zero or bounded roots.
+The growth comparison bounds that budget by $U(10,g)$.
+For each bounded-root coefficient, v485831 gives a preimage in $F$ exceptional at the twice-increased budget.
+Composition monotonicity places the resulting bound within $U(15,g)$.
+For zero coefficients use the exceptional number zero at the same final budget.
+The total-degree bound also lies within $U(15,g)$.
+The polynomial lift lemma supplies a bounded $F$-polynomial whose coefficient extension is the given generator.
+Thus $q$ lies in the span of those members of $q$ which are images of bounded polynomials over $F$.
+The reverse inclusion is immediate from membership of each generator in $q$.
+This proves the conditional equality at $U(15,g)$, without asserting it for nonempty parameter types.
+
+The second assertion of the framework is about a subspace $V\subseteq F^\sigma$ invariant under bounded vanishing tests.
+The proof handles this assertion first, at lines 47–55.
+Use the uniquely normalized vector spanning theorem and take such a vector $c\in V$, with specified coordinate $c_i=1$ and prescribed zero coordinates.
+The bounded-representative clause of the equivalence-extension input at $U(1,g)$ gives $c'$ with exceptional entries at $U(9,U(1,g))$ and agreement of bounded tests.
+The monotonicity of agreement transfers membership to $c'\in V$.
+Testing the coordinate variables proves $c_j=0\iff c'_j=0$ for every $j$.
+In particular $c'_i\ne0$.
+The vector $(c'_i)^{-1}c'$ remains in $V$, has coordinate $i$ equal to one and satisfies every prescribed zero condition.
+Uniqueness of the normalized vector gives $c=(c'_i)^{-1}c'$.
+The growth comparison enlarges the entry bound of $c'$ to $U(15,g)$.
+Hence $c$ belongs to the span of vectors in $V$ whose coordinates are exceptional at $U(15,g)$.
+The proof does not bound the scalar $(c'_i)^{-1}$ or the entries of the normalized vector itself.
+The normalized spanning theorem gives the desired inclusion of all of $V$ in this span.
+The reverse inclusion follows from the subspace property.
+
+In the framework assembly [P.M69090 35–41](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M69090.lean#L35-L41), line 39 uses w012859 with the previously proved additional consequences, equivalence extension and polynomial closure.
+The bound $U(9,g)$ controls the number of minimal primes and the degrees of generators for the fibre ideal and for each of its minimal primes.
+When $\kappa$ is empty, the scalar-extended generators for both the ideal and its minimal primes also admit the coefficient bound $U(15,g)$.
+The same $U(15,g)$ bounds spanning vectors of invariant subspaces.
+The subsequent component-cover argument uses the count and degree generation, rather than the stronger coefficient conclusion.
+
+See the [reading invariance rules](../Edition/P/SpecialPoints/F/FieldDefinabilityAndMinimalPrimes.lean#L17-L74),
+[normalized colon-space witness](../Edition/P/SpecialPoints/F/FieldDefinabilityAndMinimalPrimes.lean#L75-L108),
+[degree and coefficient bounds](../Edition/P/SpecialPoints/F/FieldDefinabilityAndMinimalPrimes.lean#L109-L145),
+[exceptional coefficient lift](../Edition/P/AdditionalResults/F/FiberIdealsAndSubspaceGenerators.lean#L21-L48),
+and [fibre and subspace assembly](../Edition/P/AdditionalResults/F/FiberIdealsAndSubspaceGenerators.lean#L51-L90).
 
 ### Bounding irreducible components via universal equations
 

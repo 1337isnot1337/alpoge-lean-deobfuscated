@@ -1,7 +1,42 @@
 /- Reading edition
-Decomposes integral alternating forms into symplectic products and normalizes compatible
-polarized period matrices using a Siegel matrix and an invertible complex change of
-coordinates.
+P.M40100 · How does a polarized period matrix get the form N (Ω 1) C?
+
+P is a complex matrix with g rows and columns indexed by a finite set κ, such that x ↦ P x is a
+bijection from the real vectors to ℂ^g. The real matrix j satisfies P j = i P. Both together are
+called IsComplexStructure P j. E is an integer matrix with Eᵀ = −E for which jᵀ E is positive
+definite. The last theorem (source lines 209–244) gives
+  P = N (Ω 1) C   and   E = −Cᵀ J C.
+Here Ω is symmetric with positive definite imaginary part, N is an invertible complex matrix of
+size g, C is an integer matrix with 2g rows, and J has the blocks 0, −1 in the first row and 1, 0
+in the second. C need not be invertible over the integers.
+
+1. One term (lines 9–66). Let E ≠ 0 and take an index x whose row in E is not 0. Let d be the gcd
+   of this row, take y integral with Σ E x v · y v = d, and put a = (row x)/d and b = yᵀ E. These
+   are integral vectors with a · y = 1 and b · y = 0. Put E' = E − (a bᵀ − b aᵀ). The real kernel
+   of E' contains the kernel of E, the unit vector at x and the vector y. The unit vector is not
+   in the kernel of E. The vector a vanishes on the first two but not on y. So the dimension of
+   the kernel grows by at least 2.
+2. The sum (lines 68–96). If κ has at most 2g elements, g such steps are enough, and E is a sum
+   of g terms a bᵀ − b aᵀ, some of them possibly 0. The vectors a are the first g rows of C and
+   the vectors b the last g rows.
+   Example: for E with rows (0, 3) and (−3, 0) we get d = 3, a = (0, 1), b = (−3, 0). One step is
+   enough, and C has determinant 3.
+3. The case E = −J (lines 129–166). It uses P j = i P, j² = −1 and that −jᵀ J is positive
+   definite. Write P = (M N), and let j have the blocks A, B and C', D. Since −jᵀ J is symmetric
+   and positive definite, B is so too, and D = −Aᵀ. With j² = −1 it follows that D B⁻¹ is
+   symmetric. The right half of P j = i P is M B + N D = i N, which says M = N Ω with
+   Ω = i B⁻¹ − D B⁻¹. The imaginary part of Ω is B⁻¹.
+4. The general case (lines 212–244). The bijection gives |κ| = 2g, and j² = −1 (lines 120–127).
+   As jᵀ E is invertible, E is, so C is invertible over the real numbers. Step 3 applies to P C⁻¹
+   and C j C⁻¹. Finally N is invertible because P is onto.
+
+Lines 168–207 go the other way. For every symmetric Ω = X + iY with Y positive definite, the
+matrix j with the blocks Y⁻¹X, Y⁻¹ and −(Y + X Y⁻¹ X), −X Y⁻¹ satisfies (Ω 1) j = i (Ω 1) and
+j² = −1, and x ↦ (Ω 1) x is a bijection on the real vectors. Moreover −J is a principal
+polarization for j: −jᵀ J is positive definite and det(−J) = ±1.
+
+P.M42683 uses the last theorem for det E = ±1, where C is invertible over the integers. P.M85304
+and P.M11919 use lines 168–207.
 -/
 
 import P.Periods.E.EndomorphismRingsAndPeriodLattices
