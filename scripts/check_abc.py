@@ -1004,6 +1004,92 @@ def saturation_comparisons(directory):
     ])
 
 
+def strict_representation_comparisons(directory):
+    """Replay original headers with shared standalone types, not archived proofs."""
+    names = {
+        "v174850": "WittMultiIndex", "v129527": "WittCoordinatePolynomial",
+        "v973332": "WittCoordIdx", "v957260": "indexWeight",
+        "w240864": "weightBelow", "w722469": "truncatedSpace",
+        "D": "wittDerivative", "w300491.map": "mapFamily",
+        "w300491": "WittFamily", "ev": "evalWitt",
+        "val": "operatorValue (p := p) (K := K)", "v159054": "translateWitt",
+        "v675756": "strictDerivativeOperators", "w710721": "WittOperatorRepresentation",
+        "w190906": "WittMultiplicativePolynomial", "w322549": "coefficientDegreeSpan",
+        "w731930": "slotDegree", "w189907": "operatorDegreeSpan",
+    }
+    pattern = re.compile(r"(?<![\w.])(?:" + "|".join(re.escape(k) for k in
+                         sorted(names, key=len, reverse=True)) + r")(?![\w.])")
+
+    def rename(source):
+        return pattern.sub(lambda m: names[m.group()], source)
+
+    def header(module, start, end, name, proof):
+        source = original(directory, module, (start, end)).strip()
+        prefix = "theorem " + name + " "
+        if not source.startswith(prefix):
+            raise ValueError("Unexpected original header: " + module + ":" + str(start))
+        statement = source[len(prefix):]
+        if " := by" in statement:
+            statement = statement.split(" := by", 1)[0]
+        elif " := rfl" in statement:
+            statement = statement.split(" := rfl", 1)[0]
+        elif statement.endswith(" where"):
+            statement = statement.removesuffix(" where")
+        else:
+            raise ValueError("Unexpected original theorem terminator: " + name)
+        return "example " + rename(statement) + " := by\n  exact " + proof
+
+    def definition_type(module, start, end, name, proof):
+        source = original(directory, module, (start, end)).strip()
+        prefix = "def " + name + " "
+        if not source.startswith(prefix) or " :=" not in source:
+            raise ValueError("Unexpected original definition: " + name)
+        return "example " + rename(source[len(prefix):].split(" :=", 1)[0]) + " := " + proof
+
+    return "\n".join([
+        "namespace OriginalStrictRepresentationComparison",
+        "open MvPolynomial Finsupp",
+        "open RationalAbcReading.WeightedCount RationalAbcReading.WeightedCount.Support",
+        "open RationalAbcReading.Auxiliary RationalAbcReading.Certificates",
+        "open RationalAbcReading.LocalEstimate RationalAbcReading.Elimination",
+        "noncomputable section",
+        "variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ}",
+        header("P.M28137", 73, 73, "w563870", "finite_normalized_weight_sublevel γ"),
+        "section Regular",
+        "variable {K : Type} [Field K] [Fintype ι] [DecidableEq ι]",
+        header("P.M21505", 93, 94, "w104042", "derivative_weightBelow_one I h"),
+        header("P.M21505", 104, 104, "w879490", "derivative_preserves_truncatedSpace I Q h"),
+        header("P.M21505", 110, 111, "w874570", "derivative_zero_above_truncatedSpace hI h"),
+        definition_type("P.M21505", 119, 119, "v675756", "strictDerivativeOperators p dep K N"),
+        header("P.M21505", 125, 125, "w473058", "strictDerivative_apply I Q"),
+        header("P.M21505", 127, 128, "w625121", "strictDerivative_pow_apply I k Q"),
+        header("P.M21505", 133, 134, "w979039", "strictOperatorValue_apply y Q"),
+        header("P.M21505", 143, 143, "w196016", "strict_operator_representation N"),
+        "omit [Fintype ι] [DecidableEq ι] [Fact p.Prime] in",
+        header("P.M21505", 148, 148, "w198828", "exists_truncatedSpace Q"),
+        "end Regular",
+        "section Multiplicative",
+        "variable [Fintype ι] [DecidableEq ι]",
+        definition_type("P.M62172", 21, 21, "w322549", "coefficientDegreeSpan p K T w"),
+        "section Commutative",
+        "variable {A : Type} [CommRing A] {T : WittCoordinatePolynomial A dep}",
+        header("P.M62172", 27, 27, "w190906.w445809", "h.derivative_eigen I"),
+        header("P.M62172", 30, 31, "w190906.v681293", "h.mul_mem_coefficientDegreeSpan K hx hy"),
+        "end Commutative",
+        "section Representation",
+        "variable {K : Type} [Field K] [Infinite K] {E : Type} [Ring E] [Algebra K E] {t : WittMultiIndex dep →₀ E}",
+        header("P.M62172", 58, 58, "w710721.v796371", "h.coefficients_commute I J"),
+        header("P.M62172", 62, 63, "w710721.v681293", "h.mul_mem_operatorDegreeSpan hS hx hy"),
+        header("P.M62172", 69, 71, "w710721.v343950", "h.exists_multiplicative_polynomial"),
+        header("P.M62172", 91, 92, "w160280", "exists_strict_operator_representation N"),
+        header("P.M62172", 95, 97, "w482457", "witt_derivative_prime_shift l i s hi"),
+        "end Representation",
+        "end Multiplicative",
+        "end",
+        "end OriginalStrictRepresentationComparison",
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
@@ -1015,6 +1101,7 @@ def comparisons(directory):
     )
     return "\n".join([original(directory, "P.M82031").removeprefix("import Mathlib\n"),
                       saturation_comparisons(directory),
+                      strict_representation_comparisons(directory),
                       coordinate_definitions(directory), frame, certificate_definitions(directory), support,
                       abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC,
                       elimination_comparisons(directory), uniform_comparisons(directory),
