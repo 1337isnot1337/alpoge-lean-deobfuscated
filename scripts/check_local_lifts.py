@@ -20,6 +20,16 @@ LATTICE_MODULES = (
 PROJECTION_MODULES = ("P.M10111", "P.M34782", "P.M76710")
 
 
+LOCAL_BOUNDS = (
+    ("P.M83101", "LiftWeightBounds"),
+    ("P.M16142", "LiftThresholdBounds"),
+)
+
+
+def bound_pairs(source):
+    return checked_pairs(source, "local-bounds.tsv", [module for module, _ in LOCAL_BOUNDS])
+
+
 def projection_source(module, text):
     """Adjust five tactic lines for the standalone import context. Preserve every statement."""
     # Lean can choose different paths to the additive group of the operator ring.
@@ -68,9 +78,10 @@ def comparisons(directory):
 
     pairs = checked_pairs(lambda module: original(directory, module),
                           "coefficient-projections.tsv", PROJECTION_MODULES)
+    bounds = bound_pairs(lambda module: original(directory, module))
     parts.extend([
         source("P.M96269", (9, 42), (66, 68), close="end w322504\nend w357961"),
-        source("P.M25147", (11, 27), (131, 131), close="end w420018\nend w357961"),
+        source("P.M25147", (11, 27), (29, 35), (131, 131), close="end w420018\nend w357961"),
         source("P.M32817", (9, 123), close="end w420888\nend w357961.w560388.w779380"),
         "open w357961",
         source("P.M31764", (8, 40), (59, 59), (63, 82), (85, 85), (89, 90), (93, 95),
@@ -87,10 +98,21 @@ def comparisons(directory):
         source("P.M67108", (18, 18), (25, 26), (29, 31), (52, 52), (99, 99)),
         source("P.M31216", (10, 15), (19, 29), (42, 53), (60, 126), (131, 154)),
         source("P.M52671", (11, 17), close="end w357961.w560388.w779380"),
-        source("P.M57609", (3, 8), (27, 41), (51, 62), (71, 75), (91, 97), (107, 107),
+        # Coordinate measurability, fixed cells, and length under an injective map.
+        source("P.M59107", (8, 46), close="end w478944\nend w357961.w560388.w779380"),
+        source("P.M92652", (8, 12), (35, 38), (153, 154),
+               close="end w357961.w560388.w779380.w602720"),
+        source("P.M89801", (7, 44), (65, 67),
+               close="end w079728\nend w357961.w560388.w779380.w602720"),
+        source("P.M87874", (10, 11), (68, 71), (91, 93)),
+        source("P.M07586", (7, 17), (54, 57), (92, 105), (168, 170)),
+        source("P.M57609", (3, 8), (27, 43), (51, 62), (71, 75), (91, 97), (105, 107),
                (110, 110), (130, 130)),
         source("P.M59360", (7, 10), (16, 22), (27, 30),
                close="end w357961.w560388.w846893.w458571"),
+        *(source(module) for module, _ in LOCAL_BOUNDS),
+        *(integration_proof(file) + "\nend" for _, file in LOCAL_BOUNDS),
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(bounds)),
         # Replay the construction before P.M79791, which has its own private w173951.
         "section",
         "attribute [local instance 2000] AddGroup.toSubNegMonoid AddCommGroup.toAddGroup "
@@ -115,6 +137,8 @@ run_cmd do
   for decl in [``RationalAbcReading.Original.constructCoefficientProjections,
       ``RationalAbcReading.Original.monomialShiftAndUnits,
       ``RationalAbcReading.Original.liftLengthBounds,
+      ``RationalAbcReading.Original.liftWeightBounds,
+      ``RationalAbcReading.Original.liftThresholdBounds,
       ``RationalAbcReading.Original.liftWordBounds,
       ``RationalAbcReading.Original.lowWeightProjectionVanishes] do
     let axioms ← Lean.collectAxioms decl
@@ -143,7 +167,7 @@ def main():
                    cwd=ROOT, check=True)
     subprocess.run(["lake", "env", "lean", "--stdin"], input=code, encoding="utf-8",
                    cwd=ROOT, check=True)
-    print("Matched the coefficient construction and four other lift inputs to the original local estimate.")
+    print("Matched the coefficient construction and the original local lift estimates.")
 
 
 if __name__ == "__main__":
