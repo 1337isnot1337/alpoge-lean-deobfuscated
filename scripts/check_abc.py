@@ -57,6 +57,57 @@ run_cmd do
       ``Elimination.grid_scaled_slot_sum, ``Elimination.grid_digit_weight_sum,
       ``Elimination.grid_substitution_eval, ``Elimination.grid_substitution_weight,
       ``Membership.intCast_degreeBound, ``Membership.weight_of_totalDegree,
+      ``Elimination.variable_mem_coordinateComplement,
+      ``Elimination.isolateCoordinate_X_self,
+      ``Elimination.isolateCoordinate_X_other,
+      ``Elimination.isolateCoordinate_complement,
+      ``Elimination.restoreCoordinate_X,
+      ``Elimination.restoreCoordinate_C,
+      ``Elimination.restore_isolateCoordinate,
+      ``Elimination.isolate_restoreCoordinate,
+      ``Elimination.isolateCoordinate_pderiv,
+      ``Elimination.monomial_erase_mem_coordinateComplement,
+      ``Elimination.isolateCoordinate_monomial,
+      ``Elimination.indexWeight_single_weighted,
+      ``Elimination.monomial_mem_exactWeight_of_eq,
+      ``Elimination.prod_mem_exactWeight,
+      ``Elimination.det_mem_exactWeight,
+      ``Elimination.isolateCoordinate_coeff_exactWeight,
+      ``Elimination.le_saturation,
+      ``Elimination.mem_saturation_of_smul,
+      ``Elimination.exists_dependent_iterate,
+      ``Elimination.iterate_mem_saturation,
+      ``Elimination.card_le_of_mem_saturation,
+      ``Elimination.PolynomialDerivationPreservesDegree.smul,
+      ``Elimination.PolynomialDerivationPreservesDegree.natDegree_X_pow_le,
+      ``Elimination.PolynomialDerivationPreservesDegree.natDegree_le,
+      ``Elimination.PolynomialDerivationPreservesDegree.iterate_natDegree_le,
+      ``Elimination.sum_smul_eq_coeff_matrix,
+      ``Elimination.det_mem_iterate_span,
+      ``Elimination.linearIndependent_derivative_iterates,
+      ``Elimination.PolynomialDerivationPreservesDegree.linearIndependent_iterates,
+      ``Elimination.PolynomialDerivationPreservesDegree.det_ne_zero,
+      ``Elimination.translation_on_complement,
+      ``Elimination.witt_derivative_commute,
+      ``Elimination.monomial_derivative_integer_coefficient,
+      ``Elimination.integer_derivative_coefficient_degree,
+      ``Elimination.integer_derivative_coefficient_symmetry,
+      ``Elimination.derivative_coeff_integer_sum,
+      ``Elimination.eval_polynomial_sum,
+      ``Elimination.derivative_eigen_of_witt_multiplicativity,
+      ``Elimination.witt_multiplicativity_of_derivative_eigen,
+      ``Elimination.integer_derivative_sum_mem,
+      ``Elimination.eval_monomial_map_family,
+      ``Elimination.eval_zero_family_constantCoeff,
+      ``Elimination.polynomial_eq_of_witt_evaluations,
+      ``Elimination.coeff_dualCoefficientPolynomial,
+      ``Elimination.support_dualCoefficientPolynomial,
+      ``Elimination.eval_dualCoefficientPolynomial,
+      ``Elimination.mapFamily_algebraMap_self,
+      ``Elimination.exists_coefficient_polynomial,
+      ``Elimination.translate_dualCoefficientPolynomial,
+      ``Elimination.derivative_dualCoefficientPolynomial,
+      ``Elimination.operator_representation_convolution,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
@@ -251,8 +302,8 @@ def abc_certificate(directory):
 def elimination_comparisons(directory):
     """Compare individual inputs to elimination, without assuming elimination itself."""
     return "\n".join([
-        original(directory, "P.M90124", (3, 8), (10, 12), (14, 34), (36, 40), (78, 87), (89, 90), (92, 95), (99, 100), (102, 102)),
-        original(directory, "P.M00775", (6, 10), (15, 20), (34, 41), (43, 46), (58, 62), (64, 68), (70, 81), (86, 86), (90, 90), (108, 108)),
+        original(directory, "P.M90124", (3, 8), (10, 12), (14, 34), (36, 40), (42, 46), (78, 87), (89, 90), (92, 95), (99, 100), (102, 102)),
+        original(directory, "P.M00775", (6, 10), (15, 20), (22, 26), (34, 41), (43, 46), (58, 62), (64, 68), (70, 81), (86, 86), (90, 90), (108, 108)),
         original(directory, "P.M72643").removeprefix("import Mathlib\n"),
         "namespace w357961.w560388.w846893\nopen MvPolynomial",
         original(directory, "P.M44118", (12, 12)),
@@ -366,6 +417,11 @@ end
 example : @v696127 = @ClosedCoordinateSupport := rfl
 example : w794885 = DerivativePreservesClosedSupport := rfl
 example : w794885 := derivative_preserves_closed_support
+example : @w548576 = @NaturalWeightBound := rfl
+example : w479054 := by
+  intro p _ K _ r n S hS
+  obtain ⟨τ, hτ, hc⟩ := translation_on_complement p K r n S hS
+  exact ⟨τ, ⟨hτ.base, hτ.lead, hτ.total⟩, hc⟩
 example : w560482 = HomogeneousLiftFromLevelZero := rfl
 example : w560482 := homogeneous_lift_from_level_zero
 end
@@ -517,6 +573,53 @@ def local_arithmetic_comparisons(directory):
     ])
 
 
+def saturation_comparisons(directory):
+    """Compare the original P.M19226 headers, without replaying theorem bodies."""
+    module = "P.M19226"
+    prefix = "RationalAbcReading.Elimination."
+    def header(start, end, name, proof):
+        text = original(directory, module, (start, end)).strip()
+        begin = "theorem " + name + " "
+        if not text.startswith(begin) or " := " not in text:
+            raise ValueError("Unexpected P.M19226 header: " + name)
+        return "example " + text[len(begin):].split(" := ", 1)[0] + " := " + prefix + proof
+
+    # A separately declared structure would give a different type. Verify
+    # the field declarations are textually identical after the sole rename.
+    record = original(directory, module, (101, 104)).strip().replace(
+        "structure w279396", "structure PolynomialDerivationPreservesDegree")
+    reading = (ROOT / "RationalAbc/Elimination/SaturatedIterateDeterminant.lean").read_text(encoding="utf-8")
+    if record not in reading:
+        raise ValueError("P.M19226 operator record differs from the reading")
+    return "\n".join([
+        "namespace OriginalSaturatedIterates",
+        "open Polynomial",
+        original(directory, module, (9, 24)),
+        "example : @v609327 = @" + prefix + "saturation := rfl",
+        header(26, 26, "w654590", "le_saturation W"),
+        header(28, 28, "w020735", "mem_saturation_of_smul ha h"),
+        header(32, 33, "w149235", "exists_dependent_iterate v h"),
+        header(53, 55, "w040407", "iterate_mem_saturation T hT hm k"),
+        header(83, 84, "w569194", "card_le_of_mem_saturation hw h"),
+        "end saturation",
+        original(directory, module, (98, 99)),
+        "abbrev w279396 (T : A[X] →+ A[X]) : Prop := " + prefix + "PolynomialDerivationPreservesDegree T",
+        original(directory, module, (106, 106)),
+        header(108, 108, "w279396.smul", "PolynomialDerivationPreservesDegree.smul h a"),
+        header(112, 112, "w279396.v747483", "PolynomialDerivationPreservesDegree.natDegree_X_pow_le h k"),
+        header(126, 126, "w279396.v951357", "PolynomialDerivationPreservesDegree.natDegree_le h f"),
+        header(136, 136, "w279396.w872175", "PolynomialDerivationPreservesDegree.iterate_natDegree_le h f i"),
+        header(141, 143, "w958239", "sum_smul_eq_coeff_matrix w573381 g"),
+        header(150, 151, "w261480", "det_mem_iterate_span w573381"),
+        original(directory, module, (163, 163)),
+        header(165, 166, "w516070", "linearIndependent_derivative_iterates hf hp"),
+        header(189, 190, "w279396.v548843", "PolynomialDerivationPreservesDegree.linearIndependent_iterates h hT hf hp"),
+        header(199, 201, "w279396.v121621", "PolynomialDerivationPreservesDegree.det_ne_zero h hT hf hp"),
+        "end polynomial",
+        "end OriginalSaturatedIterates",
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
@@ -527,6 +630,7 @@ def comparisons(directory):
         "open NumberField Height IsDedekindDomain Real Module\n", "", 1
     )
     return "\n".join([original(directory, "P.M82031").removeprefix("import Mathlib\n"),
+                      saturation_comparisons(directory),
                       coordinate_definitions(directory), frame, certificate_definitions(directory), support,
                       abc_certificate(directory), COMPARE_WEIGHTS, target, COMPARE_ABC,
                       elimination_comparisons(directory), uniform_comparisons(directory),
