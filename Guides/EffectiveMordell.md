@@ -50,6 +50,42 @@ The calculation in `P.M07611 14–46` explains why it suffices.
 
 In the forward direction the proof transports the dimension formula along $e$ and identifies the given $g$ with $g_C$. In reverse it takes the function field of $C$ itself and uses the divisor formula at its identified genus (`P.M59770 40–55`). The change from the public span definition to the internal submodule is in `P.M59770 10–14`. The final application of this equivalence is `P.M01366 11`.
 
+### A genus-two example with one pole
+
+To see why the pole **multiplicity** matters, take $y^2=x^5-1$ over
+$k=\overline{\mathbb Q}$ and choose $\varphi=x$. Here $r=2$ since
+$x^5-1$ has simple roots and cannot be a square in $k(x)$.
+This example illustrates the two tests in
+[`polePowerSpace`](../Edition/P/GeometricBounds/F/FunctionFieldDifferentialBounds.lean#L19-L24) (`P.M37681 13–18`).
+
+On the second chart put $u=1/x$ and $w=y/x^3$, so $w^2=u-u^6$.
+Both charts are smooth since the polynomials on the right are squarefree.
+Their coordinate rings are therefore integrally closed, and each is finite
+over its parameter ring. The first test says $f=A(x)+B(x)y$ for polynomials
+$A,B$. The second asks that
+
+$$
+f/x^m=u^m A(1/u)+u^{m-3}B(1/u)w
+$$
+
+belong to $k[u]\oplus k[u]w$. For $m\ge3$ this gives exactly
+$\deg A\le m$ and $\deg B\le m-3$. At $m=3$ a basis is
+$1,x,x^2,x^3,y$.
+
+Now read the same bounds from the divisor. Above $u=0$ there is a single
+point $P$, with local parameter $w$. Since $w^2=u(1-u^5)$, the order of
+$u$ is two. Thus $x$ and $y$ have pole orders two and five, respectively,
+and $D_m=2mP$. The monomials $x^i$ and $x^j y$ have orders of pole
+$2i$ and $2j+5$. Their different parities prevent cancellation, so the
+cutoff $2m$ gives exactly the same basis as the two chart tests.
+
+For every $m\ge3$ the dimension is $(m+1)+(m-2)=2m-1$. Comparing with
+$2m+1-g$ gives $g=2$. This is why
+[`genus_eq_of_has_genus`](../Edition/P/Curves/S/ShafarevichReductionToGeometricData.lean#L20-L52) (`P.M07611 14–46`)
+can compare the genera using just the divisors $m(\varphi)_\infty$ once
+both eventual dimension formulas are available. Its hypothesis covers every
+nonconstant parameter, but the comparison needs only one.
+
 ## How the arithmetic bound uses the genus
 
 The [plane curve guide](MordellPlaneCurves.md) develops the related project 11 argument. In project 03, `P.M12426 8–11` assembles the change of model. Its precise output is `P.M24014 118–123`. The key condition on a covering parameter $t$ of degree $N$ and a generator $s$ appears at `P.M24014 18–22` and `P.M24014 76–79`. The poles of $t$ are simple. At a finite ramification point of index $e$, $ds/dt$ has pole order $e-1$.
