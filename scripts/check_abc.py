@@ -1430,6 +1430,55 @@ run_cmd do
     unless unexpected.isEmpty do
       throwError "{decl} depends on unexpected axioms {unexpected}"
     Lean.logInfo m!"{decl} uses {axioms}"
+
+-- Include private helpers, generated instances and declarations made
+-- outside the main namespace in the frame motion argument.
+open Lean in
+set_option maxHeartbeats 32000000 in
+run_cmd do
+  let env ← getEnv
+  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  let expected : Array Name := #[
+    `RationalAbc.LocalEstimate.AxisCompatibility,
+    `RationalAbc.LocalEstimate.AxisError,
+    `RationalAbc.LocalEstimate.AxisWindows,
+    `RationalAbc.LocalEstimate.DefectProducts,
+    `RationalAbc.LocalEstimate.FibreColumns,
+    `RationalAbc.LocalEstimate.FibreLimit,
+    `RationalAbc.LocalEstimate.FibrePolynomials,
+    `RationalAbc.LocalEstimate.FiniteFibre,
+    `RationalAbc.LocalEstimate.FrameJetAction,
+    `RationalAbc.LocalEstimate.FrameMotion,
+    `RationalAbc.LocalEstimate.LetterDefects,
+    `RationalAbc.LocalEstimate.LevelTransport,
+    `RationalAbc.LocalEstimate.MovingQueries,
+    `RationalAbc.LocalEstimate.NodeShifts,
+    `RationalAbc.LocalEstimate.NormalizedLines,
+    `RationalAbc.LocalEstimate.ParityLift,
+    `RationalAbc.LocalEstimate.SlopeWindows,
+    `RationalAbc.LocalEstimate.ThreeNodeAxis,
+    `RationalAbc.LocalEstimate.WordTotals]
+  let importedNames := env.header.moduleNames
+  let mut modules := 0
+  let mut total := 0
+  for i in [:env.header.moduleData.size] do
+    let modName := importedNames[i]!
+    if expected.contains modName then
+      let names := env.header.moduleData[i]!.constNames
+      if names.isEmpty then
+        throwError "No constants found in {modName}"
+      for decl in names do
+        let _ ← getConstInfo decl
+        let axioms ← collectAxioms decl
+        let unexpected := axioms.filter fun ax => !allowed.contains ax
+        unless unexpected.isEmpty do
+          throwError "{modName} declaration {decl} depends on unexpected axioms {unexpected}"
+      modules := modules + 1
+      total := total + names.size
+      logInfo m!"{modName} passed the axiom audit for {names.size} constants"
+  unless modules == expected.size do
+    throwError "Found only {modules} of {expected.size} implementation modules"
+  logInfo m!"Audited {total} constants from {modules} frame motion modules"
 """
 
 COMPARE_WEIGHTS = """

@@ -9,13 +9,13 @@ The [motion estimates](EmbeddedBlocks.lean#L36) for odd $p$ compare two filtrati
 
 ## Which geometric facts enter?
 
-The following three inputs remain in this reduction. The last two apply separately to the set of pairs of Witt vectors and to a one-point set.
+The symbol calculation takes three inputs. The last two apply separately to the set of pairs of Witt vectors and to a one-point set. [The frame argument below](#how-the-frame-supplies-the-word-estimates) supplies all three under explicit geometric and interpolation hypotheses.
 
 | Input | Archive source in project 11 | Use |
 | --- | --- | --- |
 | [An equivariant length-preserving action](FrameShears.lean#L89) | P.M30832:82,85 | Changes of basis fixing all sufficiently late basis vectors act on the valued space. On finitely generated submodules and on submodules containing a tail, the assigned filtration moves with the submodule. |
 | [Permutation of words](WordMotion.lean#L147) | P.M99968:136 | For each pair of words related by a permutation, their images of $F$ admit an error constant uniform in $D$ and the index. The operators themselves need not commute. |
-| [Products of addition defects](WordMotion.lean#L154) | P.M62968:210–215,229–231 | Evaluate the symbol-ring product $\prod_{j<n}([s_j]+[t_j]-[s_j+t_j])$ at $F$ using `S.eval`. The result must be close to $F$ when each $s_j+t_j$ is nowhere zero. The geometric induction at P.M62968:120–215 remains to be supplied. |
+| [Products of addition defects](WordMotion.lean#L154) | P.M62968:210–215,229–231 | Evaluate the symbol-ring product $\prod_{j<n}([s_j]+[t_j]-[s_j+t_j])$ at $F$ using `S.eval`. The result must be close to $F$ when each $s_j+t_j$ is nowhere zero. The [auxiliary-coordinate induction](DefectProducts.lean) supplies this from the two-level comparison. |
 
 The [shear calculation](FrameShears.lean#L100) uses the first input. The shear $v\mapsto v+v_0(u-u_0e_0)$ fixes the hyperplane $v_0=0$ pointwise. For $u=z e_1$ it moves the base pair to $L_z$. Compatibility of spectral evaluation with length-preserving maps [transports the torus](FrameShears.lean#L116) and supplies the sign identity used in the digit calculation. This accounts for P.M92575:23–40,52–54,242–252 and P.M90351:39–44,78–83.
 
@@ -41,4 +41,13 @@ The [two-letter identity](WordMotion.lean#L222) and the [product over all digits
 
 For the [first estimate](SymbolMotion.lean#L127), take the two universal Witt vectors on the set of pairs, with coefficients given by projection onto the two components. Applying the addition congruence once on this function ring produces uniformity over all pairs. For the [second estimate](SymbolMotion.lean#L155), work at a single point and apply the integer congruence. These are the two uses of P.M90351:128–166. The [final adapter](EmbeddedBlocks.lean#L46) applies the residue argument of P.M90351:168–176.
 
-The conditional bridges above do not give whole-module comparisons for P.M30832, P.M92575, P.M30984, P.M99968, P.M61821, P.M62968 or P.M90351.
+## How the frame supplies the word estimates
+
+[WeightedFrame.motionOfJets](FrameMotion.lean) starts from a [weighted frame](WeightedFrame.lean#L21) for the chosen projective interpolation. The frame supplies the length-preserving action, assignments, equivariance, [frame laws](FrameProperties.lean#L55) and extension data. The analytic inputs are the [jet limits](JetLimits.lean#L55) with inverse Frobenius, the [integral jet formula](PrimeScaling.lean) and the [four-point probe](../SharpProbe.lean). In particular, constructing the frame and proving the analytic inputs are separate problems.
+
+1. [Cancellation and translation](AxisCompatibility.lean) follow by applying the pairing bounds in two opposite directions, then using the four-point estimate. [Transporting finite jets](JetHomomorphisms.lean) gives equivariance for the frame action. [Cycling the nodes](NodeShifts.lean) makes a threshold shift at any of the three nodes contribute the same amount at the output.
+2. [The axis construction](ThreeNodeAxis.lean) subtracts a common plane filtration to recover the fixed value at one. [The window bound](AxisWindows.lean#L96) then controls the binomial diagonal operators. [A weight polynomial](FibrePolynomials.lean) and [exhaustion by finite windows](FibreLimit.lean) identify the integral fibre with the inverse character.
+3. [The rounded comparison](AxisError.lean) costs $3/p^D$. The [reflection](SlopeWindows.lean) sends $t$ to $1-t$, so parameters $σ+τ=1$ give a comparison costing $6/p^D$. The window bound supplies periodicity for every unit slope.
+4. [Level transport](LevelTransport.lean) and [addition defects](LetterDefects.lean) lift the comparison through the powers of $p$. [Basis orbits](BasisOrbits.lean#L85) give the permutation law. For the product law, the [induction](DefectProducts.lean) moves each defect to the next auxiliary coordinate until the last extra generator is killed by $p^{m+1}=0$. Both laws now apply to the two index sets used above.
+
+These are conditional bridges. Their proofs do not establish whole-module coverage of the archive files cited here. See the [module ledger](../../PROGRESS.md) for separate comparisons.

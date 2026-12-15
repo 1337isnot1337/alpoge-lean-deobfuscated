@@ -320,6 +320,10 @@ import RationalAbc.LocalEstimate.SlotTests
 import RationalAbc.LocalEstimate.SlotLift
 import RationalAbc.LocalEstimate.EntropyAtoms
 import RationalAbc.LocalEstimate.ResidueDifference
+import RationalAbc.LocalEstimate.FrameMotion
+import RationalAbc.LocalEstimate.LetterDefects
+import RationalAbc.LocalEstimate.SlopeWindows
+import RationalAbc.LocalEstimate.DefectProducts
 import RationalAbc.LocalEstimate.SourceMotion
 import RationalAbc.LocalEstimate.MovedEndpoints
 import RationalAbc.ThreeNodeResponse
