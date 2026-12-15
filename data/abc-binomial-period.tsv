@@ -1,0 +1,5 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M49038	10	w357961.w080701.w072085.w744038	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.PeriodicBinomial.choose_add_prime_pow	RationalAbc/LocalEstimate/BinomialPeriod.lean	23
+project-11	P.M49038	23	w357961.w080701.w072085.w583052	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.PeriodicBinomial.choose_add_prime_pow_mul	RationalAbc/LocalEstimate/BinomialPeriod.lean	36
+project-11	P.M49038	29	w357961.w080701.w072085.w033157	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.PeriodicBinomial.nat_choose_at_multiple	RationalAbc/LocalEstimate/BinomialPeriod.lean	42
+project-11	P.M49038	40	w357961.w080701.w072085.w403875	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.PeriodicBinomial.int_choose_at_multiple	RationalAbc/LocalEstimate/BinomialPeriod.lean	53

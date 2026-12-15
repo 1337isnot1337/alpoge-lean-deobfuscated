@@ -2322,6 +2322,119 @@ field.
 | P.M85138 lines 104–130 | [Composition reverses order](RationalAbc/LocalEstimate/HomogeneousJets.lean#L128-L157) because the matrices act by substitution. The proof applies the preceding evaluation identity over the polynomial ring, with two linear forms in place of the query coordinates. |
 | P.M51964 | [Convolution](RationalAbc/LocalEstimate/JetConvolution.lean#L25-L51) selects coefficient pairs with a prescribed sum of indices. The multiplication identity requires both intermediate degree bounds. [Changing coordinates or evaluating](RationalAbc/LocalEstimate/JetConvolution.lean#L56-L70) commutes with this product when the prescribed degrees are added. |
 
+## Boxes in a finite change of basis
+
+The `abc-frame-boxes` replay compares P.M91774 in two namespaces on the same block module. It checks the box by type and value. [Frame coordinates](RationalAbc/LocalEstimate/FrameCoordinates.lean) uses selected declarations from P.M07926:19,22–25,56–57,62–68,157–168, P.M60767:21 and P.M30832:28–32. It combines the identical private and public reduction formulas into one lemma. These prerequisites are outside the whole-file count.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M91774 | [Read spans as divisibility conditions](RationalAbc/LocalEstimate/FrameBoxes.lean#L120) — In a fixed frame set the exponent to zero on the chosen indices and to m+1 elsewhere. Join takes coordinatewise minima and meet takes maxima. Complementary sets of indices therefore give complementary submodules. The same box calculation handles finite prefixes and tails. |
+
+## Splitting a block into a prefix and a tail
+
+The `abc-frame-splitting` replay compares all of P.M00706, including private lemmas, on the same frame, levels and relative index. The two new definitions are checked by value too. [Frame conditions](RationalAbc/LocalEstimate/FrameConditions.lean) supplies P.M30832:34–40. [Primitive frames](RationalAbc/LocalEstimate/PrimitiveFrame.lean) includes P.M07926:220 and proves the single-vector case of P.M07926:275–278 by modifying one column at a unit coordinate and swapping indices. This suffices for P.M00706:169–172. The general independent-family extension is outside this comparison. Neither prerequisite file counts as a complete source module.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M00706 | [Compute the index of a framed prefix](RationalAbc/LocalEstimate/FrameSplitting.lean#L324) — A cyclic level i on a frame vector has order p^i for 0 ≤ i ≤ m+1. Complementary prefix and tail give a disjoint splitting at the last coordinate. Modularity of logIndex N ⊥ for finitely generated N makes these logarithms add, giving the sum of the levels. |
+
+## Projecting a word to distinct coordinates
+
+The `abc-word-projections` replay places P.M22993 and its teaching copy on the [same frame system](RationalAbc/LocalEstimate/FrameSystem.lean). This uses the action, equivariance and block laws of P.M30832:62–70,81–85. The teaching record omits unused fields at lines 72–79,86–88. A second check restores the record from P.M30832:44–89 and applies all eight system-dependent theorems plus the definition of the projection pair to its image. The check is uniform in the target and implementation of interpolation (P.M81457:16–18) and the evaluated operator (P.M67832:41–43) at the fixed prime. These operators occur only in the unused compatibility clauses. The check establishes no analytic properties of either operation. For the transport at P.M22993:168–169 both copies use P.M92575:162,242–252. The comparison of line distributions at lines 183–192 uses the distribution of the standard first coordinate twice as in P.M92575:66–74. The support file derives the split cancellation from P.M12741:17–26 using [the two index identities](RationalAbc/LocalEstimate/FrameSplitting.lean). It does not prove the additional geometric data of P.M30832 or the permutation estimate of P.M99968.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M22993 | [Assign fresh basis indices to the letters](RationalAbc/LocalEstimate/WordProjections.lean#L112) — Choose positive, distinct coordinates beyond the joint support of the word. A projection sends each corresponding basis vector to the assigned vector with coordinate zero erased. The finitely generated kernel and image containing a tail give an opposite pair along which both the original line and the torus have the required dyadic limits. |
+
+## Finite changes of basis
+
+The `abc-frame-changes` replay compares P.M05139 on the finite basis-change group from P.M07926:149–168. It checks the coordinate-span abbreviation and the rank-one map by value. The common-coordinate result assumes a field.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M05139 | [Put two subspaces into one frame](RationalAbc/LocalEstimate/FrameChanges.lean#L176) — Extend a basis of the intersection twice. Disjointness after removing the shared part makes the union independent. Its extension to a full basis defines a single frame with both subspaces coordinate spans. |
+
+## One cover of a framed prefix
+
+The `abc-frame-covers` replay compares all of P.M76041 and checks the generator by value on the same frame and prefix submodule. The cover arguments use the nilpotence of p in ℤ/(p^(m+1)).
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M76041 | [Reduce the pivot level by one](RationalAbc/LocalEstimate/FrameCovers.lean#L127) — With all levels at most m + 1, pick a pivot of least level among generators missing from the lower submodule. A change supported below d moves only the other missing generators into it. The remaining missing generator contributes exactly one level. |
+
+## Diagonalizing admissible block submodules
+
+The `abc-frame-diagonalization` replay checks P.M59303 on the common admissibility predicate and finite frames. Its chain argument uses the complete P.M76041 cover step.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M59303 | [Find a frame for any admissible submodule](RationalAbc/LocalEstimate/FrameDiagonalization.lean#L52) — A finitely generated submodule is supported below some d. Diagonalize it by descending through covers. If instead it contains a tail, diagonalize its intersection with the first d coordinates and put the tail back. |
+
+| P.M68437 | [Shearing a product box](RationalAbc/LocalEstimate/BoxShear.lean#L82). Condition on the rows other than α. A shift independent of α then changes just one uniform integer law. The translation bound gives an added variation of at most $2N/\exp(z_α)$ when the shift has magnitude at most $N$ on the ideal box. A shear by χ times row γ takes $N=\lvert χ\rvert\exp(z_γ)$ for γ distinct from α. |
+
+## Binomial operators on the third flag
+
+The [24 declaration pairs](data/abc-binomial-flags.tsv) use the
+reading edition’s integer resolution and subspace operations. The
+replay also compares the binomial weight function from P.M33961
+line 40. In P.M16939 both predicate records are reconstructed from
+the archive and proved equivalent to the reading predicates, field
+by field, before the theorem comparisons on shared predicates.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M16939 | [Vandermonde’s identity](RationalAbc/LocalEstimate/BinomialShears.lean#L43-L97) computes a block of the binomial operator. Pulling back by the inverse triangular change leaves only row $b-n$ in column $b$. The resulting composition law makes the [rescaled blocks additive](RationalAbc/LocalEstimate/BinomialShears.lean#L100-L144) in the sense of a representation. The [last theorem](RationalAbc/LocalEstimate/BinomialShears.lean#L156) assumes the binomial shift and complementary cuts. The two predicate records use explicit implications in both directions. |
+| P.M54098 | [Adding and composing shifts](RationalAbc/LocalEstimate/BinomialShifts.lean#L23-L47) preserves the appropriate degree bounds. [Pascal’s rule and the inverse series](RationalAbc/LocalEstimate/BinomialShifts.lean#L58-L97) give the diagonals with arguments $-i$ and $i+1$ from those with argument $-i-1$. The inverse-series proof uses induction and addition of degrees, so it needs no division in the field. |
+
+## Regularity on every frame
+
+The `abc-frame-regularity` replay compares ten P.M12741 theorems, using [the disjoint sum](RationalAbc/LocalEstimate/BlockMetric.lean#L86). It keeps all P.M30832:62–79 fields in [the frame laws](RationalAbc/LocalEstimate/FrameProperties.lean), uniformly in the target and the two interpolation operators. The proof uses the normality field, and does not require or prove the analytic properties of P.M81457:16–18 and P.M67832:41–43.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M12741 | [Apply normality in a suitable frame](RationalAbc/LocalEstimate/BlockFrameRegularity.lean#L80) — First deduce cancellation for a pair of complementary submodules using the two cases of the index calculation. Each admissible submodule is diagonal in a frame, so its assigned filtration is centered Gaussian. The no-atom conclusion requires a nonzero filtration. |
+
+## The presentation by elementary shears
+
+The [40 indexed declarations](data/abc-shear-presentation.tsv)
+cover P.M01480. The replay also checks the twelve entry formulas
+marked `@[simp]` at lines 32–43. It compares all seven definition
+bodies, including the piecewise map and the subgroup of multipliers.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M01480 | The [pivot argument](RationalAbc/LocalEstimate/LocalShears.lean#L74-L107) generates the group over a local ring. Over a field the [two Bruhat cells](RationalAbc/LocalEstimate/ShearPresentation.lean#L94-L108) give candidate values on every matrix. The [multipliers](RationalAbc/LocalEstimate/ShearPresentation.lean#L279-L322) form a subgroup. It contains all upper shears and the Weyl word at one, hence all lower shears. This proves multiplicativity. The replay checks both implications for the five-field relation predicate before using the shared predicate for the private helpers. |
+
+## Prime-power periods
+
+The `abc-binomial-period` replay compares four theorems of P.M49038 in the same arbitrary field of characteristic p, with p prime.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M49038 | [Discard the lowest base-p digits](RationalAbc/LocalEstimate/BinomialPeriod.lean#L53) — Move a possibly negative upper index into the naturals by a period divisible by p^(j+i). After division by p^j the shift remains a period for the index i. |
+
+## A finite window of weights
+
+The [15 declaration pairs](data/abc-weight-window.tsv) cover P.M39429.
+The replay also compares the underlying submodule and its two
+membership lemmas at P.M39329 lines 14–16. The integer resolution,
+operators and subspace lengths are shared with the reading edition.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M39429 | [The window complement](RationalAbc/LocalEstimate/WeightWindow.lean#L57-L76) lies in the two tails. [Inside the window](RationalAbc/LocalEstimate/WeightWindow.lean#L79-L112), each weight projection of a summand vanishes, lands in the boundary, or has exactly the required scalar. The error bound charges the two tails and the finite sum of the lengths of the boundary slices. |
+
+## Coefficient columns at one
+
+The [23 declaration pairs](data/abc-window-columns.tsv) cover P.M39329,
+including the slot subspace and its two helper lemmas also used in
+the window comparison. The coordinate product space and membership
+test are shared with the reading edition of the jet argument.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M39329 | [Tail sums](RationalAbc/LocalEstimate/WindowCoefficients.lean#L46-L88) shift the Taylor coefficients at one and determine a polynomial together with its total sum. When that sum vanishes, writing a tail as minus the corresponding prefix [preserves both flags](RationalAbc/LocalEstimate/WindowCoefficients.lean#L122-L142). [Additivity of length](RationalAbc/LocalEstimate/WindowCoefficients.lean#L144-L165) then bounds a column by evaluations on successively shorter columns. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2344,6 +2457,19 @@ python3 scripts/verification.py abc-dyadic-limits ARCHIVE_DIR
 python3 scripts/verification.py abc-witt-symbols ARCHIVE_DIR
 python3 scripts/verification.py abc-frame-operators ARCHIVE_DIR
 python3 scripts/verification.py abc-homogeneous-jets ARCHIVE_DIR
+python3 scripts/verification.py abc-frame-boxes ARCHIVE_DIR
+python3 scripts/verification.py abc-frame-splitting ARCHIVE_DIR
+python3 scripts/verification.py abc-word-projections ARCHIVE_DIR
+python3 scripts/verification.py abc-frame-changes ARCHIVE_DIR
+python3 scripts/verification.py abc-frame-covers ARCHIVE_DIR
+python3 scripts/verification.py abc-frame-diagonalization ARCHIVE_DIR
+python3 scripts/verification.py abc-frame-regularity ARCHIVE_DIR
+python3 scripts/verification.py abc-binomial-flags ARCHIVE_DIR
+python3 scripts/verification.py abc-shear-presentation ARCHIVE_DIR
+python3 scripts/verification.py abc-box-shear ARCHIVE_DIR
+python3 scripts/verification.py abc-binomial-period ARCHIVE_DIR
+python3 scripts/verification.py abc-weight-window ARCHIVE_DIR
+python3 scripts/verification.py abc-window-columns ARCHIVE_DIR
 ```sh
 python3 scripts/verification.py mordell-arithmetic ARCHIVE_DIR
 python3 scripts/verification.py weighted-count ARCHIVE_DIR

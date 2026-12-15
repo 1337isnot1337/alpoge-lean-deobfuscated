@@ -16,10 +16,10 @@ This definition accepts any natural p. For p ≥ 2 the shifts tend to
 zero. To combine finitely many families, bound their constants and
 take the largest starting resolution.
 
-An invertible operator acts through the value-preserving order
-automorphisms. Comparing the moved filtration with a target is
-equivalent to checking the two one-sided bounds of `MovesSteps`,
-one for the operator and one for its inverse.
+For an invertible operator, stepError_unitAction_iff yields the two
+MapsSteps inequalities bundled by MovesSteps, one for the operator and
+one for its inverse. In MapsSteps.remove_shift we also need the operator
+to preserve every step of the opposite of the summand being removed.
 -/
 
 noncomputable section

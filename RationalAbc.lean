@@ -40,6 +40,17 @@ import RationalAbc.LocalEstimate.TensorSpan
 import RationalAbc.LocalEstimate.TraceApproximation
 import RationalAbc.LocalEstimate.TraceCells
 import RationalAbc.LocalEstimate.TraceLimits
+import RationalAbc.LocalEstimate.BinomialPeriod
+import RationalAbc.LocalEstimate.BinomialShears
+import RationalAbc.LocalEstimate.BinomialShifts
+import RationalAbc.LocalEstimate.BlockFrameRegularity
+import RationalAbc.LocalEstimate.BoxShear
+import RationalAbc.LocalEstimate.FrameShears
+import RationalAbc.LocalEstimate.ShearPresentation
+import RationalAbc.LocalEstimate.SymbolMotion
+import RationalAbc.LocalEstimate.WindowCoefficients
+import RationalAbc.LocalEstimate.WordMotion
+import RationalAbc.LocalEstimate.WordProjections
 import RationalAbc.LocalEstimate.TraceProducts
 import RationalAbc.LocalEstimate.DyadicLimits
 import RationalAbc.LocalEstimate.WittSymbols

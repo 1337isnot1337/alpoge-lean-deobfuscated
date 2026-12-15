@@ -6,11 +6,11 @@ import Mathlib.Analysis.Normed.Group.Tannery
 /-!
 # Integer resolutions from complementary cuts
 
-Archive P.M41338. A family of mutually annihilating idempotents πᵢ
-resolves the identity when the images join to the whole space. The
-square-weighted sum of their lengths must also converge. See
-`IntegerResolution` for the data and the construction of diagonal
-operators, with no finite-support restriction.
+In project 11, archive module P.M41338 uses mutually annihilating
+idempotents πᵢ whose images join to the whole space. Their lengths
+have a finite second moment. The finite sums converge to the identity
+in operator rank. See `IntegerResolution` for the construction of
+diagonal operators, with no finite-support restriction.
 
 For a cut i, project onto the columns with labels at least i. The
 remaining columns have labels below i. These two images are complementary
@@ -22,11 +22,11 @@ filtration at a uses labels at least ⌈a − 1/2⌉. The lower filtration
 uses labels below −⌈a − 1/2⌉. Away from half-integers the steps at a
 and −a are complementary, which proves opposition by density.
 
-Conversely, choose nested projectors for two chains of complementary
-cuts and subtract neighbors. The differences recover an integer
-resolution. The last theorem applies this to an opposite pair sampled
-along a mesh of width δ > 0. The lower-step identity is asserted only
-at levels where the first filtration has no atom.
+Conversely, the decreasing cuts must join to ⊤ and meet at ⊥, with
+square-weighted length drops summable. Given increasing complements,
+subtract neighboring projectors to get a resolution. For an opposite
+pair sampled at spacing δ > 0 the last theorem identifies lower steps
+only at levels where the first filtration has no atom.
 -/
 
 noncomputable section
@@ -39,7 +39,7 @@ namespace LinearSystems.Coordinates.GaussianGrid
 open MetricCone
 variable {K : Type} [Field K] {M : ValuedSpace.{0} K}
 
-/-- The operator image specialized to the valued space in this resolution. -/
+/-- The operator image on a valued space. No choice of resolution is involved. -/
 def resolutionImage (f : M.toSubmoduleModel.endomorphismAlgebra) : M.Sub Unit := operatorImage f
 def ResolutionStable (f : M.toSubmoduleModel.endomorphismAlgebra) (S : M.Sub Unit) : Prop := Stabilizes f S
 theorem exists_hom_for_unit (u : M.toSubmoduleModel.endomorphismAlgebraˣ) : ∃ φ : M.toSubmoduleModel.Hom M.toSubmoduleModel,
@@ -95,7 +95,7 @@ theorem sum_mul_sum {s t : Finset ℤ} (h : s ⊆ t) : (∑ j ∈ t, G.π j) * �
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun i hi => G.sum_mul_proj (h hi)
 
-/-- Partial sums are projections, and their images increase to the whole space. -/
+/-- The rank of the identity minus the finite sum tends to zero as finite sets grow. -/
 theorem tendsto_rank_remainder : Tendsto (fun s : Finset ℤ => ValuedSpace.operatorRank (1 - ∑ i ∈ s, G.π i)) atTop (𝓝 0) := by
   have idem : ∀ s : Finset ℤ, (∑ j ∈ s, G.π j) * ∑ j ∈ s, G.π j = ∑ j ∈ s, G.π j := fun s =>
     G.sum_mul_sum subset_rfl
@@ -125,7 +125,7 @@ theorem diagonal_map_add (f g : ℤ → K) : G.diagonal (f + g) = G.diagonal f +
 theorem diagonal_map_smul (c : K) (f : ℤ → K) : G.diagonal (c • f) = c • G.diagonal f := G.ext_columns fun i => by
   rw [smul_mul_assoc, diagonal_mul, diagonal_mul, smul_smul, Pi.smul_apply, smul_eq_mul]
 theorem diagonal_one : G.diagonal 1 = 1 := G.ext_columns fun i => by rw [diagonal_mul, Pi.one_apply, one_smul, one_mul]
-
+-- Keep the archive hypothesis on projections, although stable_of_blocks already suffices.
 theorem stable_of_blocks_and_projections {f : M.toSubmoduleModel.endomorphismAlgebra} {S : M.Sub Unit} (h : ∀ i j, Stabilizes (G.π i * f * G.π j) S)
     (_stable : ∀ i, Stabilizes (G.π i) S) : Stabilizes f S := G.stable_of_blocks h
 
@@ -386,13 +386,13 @@ theorem exists_of_cut_pairs {A C : ℤ → M.Sub Unit} (hA : Antitone A) (hC : M
   let G : IntegerResolution M := ⟨fun i => e i - e (i + 1), idemDiff, fun i j hij => (difference_mul_difference mul i j).trans (ite_eq_right hij),
     top_le_iff.1 (top.ge.trans (iSup_le fun i => (le i).trans (iSup₂_le fun l _ => le_iSup_of_le l le_rfl))),
     by simpa only [lengthDiff] using sq⟩
-  have ge : ∀ i, G.atLeast i = A i := fun i => le_antisymm (iSup₂_le fun l hl =>
+  have upperEq : ∀ i, G.atLeast i = A i := fun i => le_antisymm (iSup₂_le fun l hl =>
     ((operatorImage_le_iff_mul (idem i)).2 ((nested_mul_difference mul i l).trans (ite_eq_left hl))).trans (imA i).le) (le i)
-  refine ⟨G, ge, fun i => ValuedSpace.eq_of_le_of_length_ge (iSup₂_le fun l hl => ?_) ?_⟩
+  refine ⟨G, upperEq, fun i => ValuedSpace.eq_of_le_of_length_ge (iSup₂_le fun l hl => ?_) ?_⟩
   · refine ((operatorImage_le_iff_mul (IsIdempotentElem.one_sub (idem i))).2 ?_).trans (imC i).le
     rw [sub_mul, one_mul, sub_eq_self]
     exact (nested_mul_difference mul i l).trans (ite_eq_right hl.not_ge)
-  · linarith [ValuedSpace.length_add_of_isCompl (h i), ValuedSpace.length_add_of_isCompl (ge i ▸ G.isCompl_atLeast_below i)]
+  · linarith [ValuedSpace.length_add_of_isCompl (h i), ValuedSpace.length_add_of_isCompl (upperEq i ▸ G.isCompl_atLeast_below i)]
 end IntegerResolution
 
 theorem exists_resolution_of_opposite {n n' : M.UnitFiltration} (h : LatticeFiltration.IsOpposite n n') {δ : ℝ} (hδ : 0 < δ) : ∃ G : IntegerResolution M,
@@ -400,7 +400,7 @@ theorem exists_resolution_of_opposite {n n' : M.UnitFiltration} (h : LatticeFilt
       ∀ S, LatticeFiltration.CancelsOnIndicator n n' S → ∀ i, Stabilizes (G.π i) S := by
   have mono : Monotone fun i : ℤ => (i : ℝ) * δ := fun i j hij =>
     mul_le_mul_of_nonneg_right (Int.cast_le.2 hij) hδ.le
-  obtain ⟨G, ge, lt⟩ := IntegerResolution.exists_of_cut_pairs (A := fun i => n.step (i * δ))
+  obtain ⟨G, upperEq, lowerEq⟩ := IntegerResolution.exists_of_cut_pairs (A := fun i => n.step (i * δ))
     (C := fun i => ⨆ b ∈ Set.Ioi (-(i * δ)), n'.step b) (n.anti.comp_monotone mono)
     (fun i j hij => biSup_mono fun b hb => (neg_le_neg (mono hij)).trans_lt hb) (fun i => h.isCompl_iSup _)
     (top_le_iff.1 (n.top.ge.trans (iSup_le fun a => le_iSup_of_le ⌊a / δ⌋
@@ -408,10 +408,10 @@ theorem exists_resolution_of_opposite {n n' : M.UnitFiltration} (h : LatticeFilt
     (le_bot_iff.1 ((le_iInf fun a => iInf_le_of_le ⌈a / δ⌉
       (n.anti ((div_le_iff₀ hδ).1 (Int.le_ceil _)))).trans n.bot.le))
     (n.summable_sq_floor_masses hδ)
-  refine ⟨G, ge, fun i hi => ValuedSpace.eq_of_le_of_length_ge ?_ ?_, fun S hS => (G.stabilizes_iff_split S).2 fun i => ?_⟩
-  · exact (lt i).trans_le (iSup₂_le fun b hb => n'.anti (le_of_lt hb))
-  · linarith [ValuedSpace.length_add_of_isCompl (h.isCompl_of_no_atom hi), ValuedSpace.length_add_of_isCompl (ge i ▸ G.isCompl_atLeast_below i)]
-  · rw [ge, lt]
+  refine ⟨G, upperEq, fun i hi => ValuedSpace.eq_of_le_of_length_ge ?_ ?_, fun S hS => (G.stabilizes_iff_split S).2 fun i => ?_⟩
+  · exact (lowerEq i).trans_le (iSup₂_le fun b hb => n'.anti (le_of_lt hb))
+  · linarith [ValuedSpace.length_add_of_isCompl (h.isCompl_of_no_atom hi), ValuedSpace.length_add_of_isCompl (upperEq i ▸ G.isCompl_atLeast_below i)]
+  · rw [upperEq, lowerEq]
     exact h.split_step_strict_complement hS _
 end LinearSystems.Coordinates.GaussianGrid
 end RationalAbcReading.LocalGeometry

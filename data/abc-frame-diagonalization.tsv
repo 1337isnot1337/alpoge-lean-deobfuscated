@@ -1,0 +1,6 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M59303	11	w357961.w560388.w684164	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockSubmodule.finite_cover_chain	RationalAbc/LocalEstimate/FrameDiagonalization.lean	23
+project-11	P.M59303	19	w357961.w560388.w707779	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockSubmodule.standard_initial_prefix	RationalAbc/LocalEstimate/FrameDiagonalization.lean	31
+project-11	P.M59303	28	w357961.w560388.w859952	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockSubmodule.diagonalize_initial	RationalAbc/LocalEstimate/FrameDiagonalization.lean	40
+project-11	P.M59303	40	w357961.w560388.w480725.w528022	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockSubmodule.Admissible.exists_diagonal_frame	RationalAbc/LocalEstimate/FrameDiagonalization.lean	52
+project-11	P.M59303	50	w357961.w560388.w617117	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockSubmodule.induction_on_levels	RationalAbc/LocalEstimate/FrameDiagonalization.lean	63

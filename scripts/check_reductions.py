@@ -10,6 +10,78 @@ from check_abc import (
 GAUSSIAN_MODULES = ("P.M11322", "P.M36161")
 
 
+def binomial_flag_comparisons(directory):
+    """Re-elaborate the two binomial modules on the shared resolution."""
+    modules = ("P.M16939", "P.M54098")
+    pairs = checked_pairs(lambda module: original(directory, module), "abc-binomial-flags.tsv", modules)
+    pairs.append("(`w357961.w080701.w615494, "
+                 "`RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.chooseWeight)")
+
+    # Only the imported vocabulary changes. Keep the original predicate
+    # declarations and check them both ways before sharing their carriers.
+    names = {
+        "w322504": "ValuedSpace", "w067741": "IntegerResolution",
+        "tov747052": "toSubmoduleModel", "w775052": "endomorphismAlgebra",
+        "v945542": "mapEnd", "v688623": "diagonal", "v494659": "atLeast",
+        "v269580": "below", "v747052": "SubmoduleModel", "Stab": "Stabilizes",
+        "w962122": "mapEnd_sum_le", "w135733": "mapEnd_mul", "w316784": "mapEnd_mono",
+        "w830938": "mapEnd_one", "w613999": "operatorImage_mul",
+        "w773080": "image_le_atLeast", "w775305": "orthogonal",
+        "v378646": "assemble", "w061948": "ext_columns", "w768415": "stable_of_blocks",
+        "w486888": "stabilizes_iff_split", "w249843": "diagonal_map_add",
+        "w817256": "diagonal_map_smul", "w181547": "diagonal_one", "w105532": "diagonal_map_mul",
+        "w100972": "IntegerResolution.diagonal_block",
+        "w606318": "IntegerResolution.diagonal_stabilizes_atLeast",
+        "w041940": "IntegerResolution.proj_mul_eq_zero_of_image_le_atLeast",
+        "w355193": "IntegerResolution.mul_eq_zero", "w143452": "IntegerResolution.mul_eq_single",
+        "w887587": "IntegerResolution.ext_blocks", "w026292": "IntegerResolution.mul_eq_sum",
+        "w763920": "IntegerResolution.exists_of_same_below",
+        "w895897": "IntegerResolution.map_atLeast_change", "w100699": "IntegerResolution.change_left_inv",
+        "w838190": "IntegerResolution.change_triangular",
+        "w446514": "IntegerResolution.reverse_change_triangular", "w114258": "IntegerResolution.change_diagonal",
+    }
+
+    def shared(module, first, last):
+        text = original(directory, module, (first, last)).replace("open w904492", "open SubmoduleModel")
+        return re.sub(r"\b\w+\b", lambda m: names.get(m[0], m[0]), text)
+
+    def shear(first, last):
+        text = shared(modules[0], first, last)
+        text = text.replace("w368370 G", "TriangularChange G").replace("w960669 G", "AdaptedShear G")
+        # The original method namespace is now separate from the shared type.
+        text = re.sub(r"h\.(w316628|w163763|w711035|w296386|w130503|w264326)\b", r"w368370.\1 h", text)
+        return text.replace("h.w161648", "h.shift").replace("h.w990237", "h.inv_triangular").replace(
+            "h.up ", "h.triangular ")
+
+    return "\n".join([
+        """open RationalAbcReading.LocalGeometry.LinearSystems
+open SubmoduleModel Coordinates.GaussianGrid ValuedSpace
+open RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation (TriangularChange AdaptedShear)
+noncomputable section
+namespace w357961.w080701""",
+        original(directory, "P.M33961", (40, 40)),
+        "end w357961.w080701",
+        shared(modules[0], 11, 23),
+        original(directory, "P.M90576", (18, 18)),
+        """example (G : IntegerResolution M) (P : ℤ → M.Sub Unit)
+    (u w : M.toSubmoduleModel.endomorphismAlgebra) : w368370 G P u w ↔ TriangularChange G P u w := by
+  constructor
+  · exact fun h => ⟨h.anti, h.w161648, h.flag, h.mul_inv, h.inv_mul, h.up, h.w990237, h.diag⟩
+  · exact fun h => ⟨h.anti, h.shift, h.flag, h.mul_inv, h.inv_mul, h.triangular, h.inv_triangular, h.diag⟩""",
+        shear(25, 124),
+        shared(modules[0], 126, 133),
+        """example (G : IntegerResolution M) (P : ℤ → M.Sub Unit)
+    (U : ℕ → M.toSubmoduleModel.endomorphismAlgebra) (u : K → M.toSubmoduleModel.endomorphismAlgebra) :
+    w960669 G P U u ↔ AdaptedShear G P U u := by
+  constructor
+  · exact fun h => ⟨h.zero, h.deg, h.low, h.up, h.add, h.flag, h.w006465⟩
+  · exact fun h => ⟨h.zero, h.degree, h.block, h.triangular, h.add, h.flag, h.stable⟩""",
+        shear(135, 159), "end",
+        shared(modules[1], 9, 93), "end",
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
+    ])
+
+
 def homogeneous_jet_comparisons(directory):
     """Replay both substitution modules and check the five imported matrices."""
     modules = ("P.M85138", "P.M51964")
@@ -921,6 +993,7 @@ example {ι : Type} [Finite ι] (dep : ι → ℕ) :
 
 SUITES = {
     "abc-coordinates": coordinate_comparisons,
+    "abc-binomial-flags": binomial_flag_comparisons,
     "abc-homogeneous-jets": homogeneous_jet_comparisons,
     "prime-selection": prime_replay,
     "abc-constraints": constraint_comparisons,

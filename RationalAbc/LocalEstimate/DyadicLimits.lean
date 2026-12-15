@@ -10,12 +10,12 @@ blocks on which the floor of 2^k times the coordinate is constant.
 There are two kinds of convergence relative to the fixed opposite pair m.
 
 * DiagonalLimit φ φ₀ requires stability of every upper step under φ
-  and convergence of the diagonal blocks to φ₀ in operator rank.
+  and operatorRank (dyadicDiagonal k φ − φ₀) tending to zero.
 * GradedLimit x x₀ means convergence of the graded subspaces, one
   threshold at a time, in the lattice distance.
 
 For the graded limit, equality of the distributions controls the lengths
-at each threshold. Equality after adding m.up controls containment up to
+at each threshold. Equality after the box sum (⊞₂) with m.up gives containment up to
 a shift of 2^(−k), assuming m cancels on every step of the target.
 For spectral evaluation, first prove a rank estimate for indicators
 of rays with no atom at the target endpoint. These endpoints are dense.
@@ -53,8 +53,8 @@ private theorem dyadicResolution_proj (m : OppositePair M) (k : ℕ) (i : ℤ) :
 private theorem dyadicResolution_atLeast (m : OppositePair M) (k : ℕ) (i : ℤ) : (m.dyadicResolution k).atLeast i = m.up.step (i / 2 ^ k) := by
   simpa [dyadicResolution] using (m.exists_floor_resolution two_ne_zero k).choose_spec.2.2.1 i
 private theorem dyadicResolution_below_le (m : OppositePair M) (k : ℕ) (i : ℤ) : (m.dyadicResolution k).below i ≤ m.down.step (-(i / 2 ^ k)) := by
-  have lt : (m.dyadicResolution k).below i = _ := (m.exists_floor_resolution two_ne_zero k).choose_spec.2.2.2 i
-  exact lt.trans_le (iSup₂_le fun b hb => m.down.anti (by simpa using hb.le))
+  have belowEq : (m.dyadicResolution k).below i = _ := (m.exists_floor_resolution two_ne_zero k).choose_spec.2.2.2 i
+  exact belowEq.trans_le (iSup₂_le fun b hb => m.down.anti (by simpa using hb.le))
 private theorem stable_dyadicStep (h : ∀ a, ResolutionStable φ (m.up.step a)) (k : ℕ) (i : ℤ) : ResolutionStable φ ((m.dyadicResolution k).atLeast i) :=
   dyadicResolution_atLeast m k i ▸ h _
 private theorem stable_dyadicProj (h : m.CancelsAt S) (k : ℕ) (i : ℤ) : ResolutionStable ((m.dyadicResolution k).π i) S := dyadicResolution_proj m k i ▸ spectralEval_stable h _

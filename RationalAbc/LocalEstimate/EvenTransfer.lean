@@ -11,9 +11,9 @@ and replace the background filtrations by integer steps after a common
 cutoff. The interpolation error in the magnified picture is bounded
 independently of j. On dividing back by p^j it goes to zero.
 
-The fibre proof assumes EvenFibre, PrimeScale, the four-point probe,
-a common norm for the directions at the nodes, and admissibility of
-⊤ and ⊥. The full transfer law also needs orthogonality.
+The finite input is the even-weight formula for integral backgrounds.
+The prime-power scaling of interpolation is also an explicit input.
+Only the selected direction at positive limiting gain has to stabilize.
 
 Reading edition of Alpöge–Anonymous–Claude, project 11, P.M04596.
 -/
@@ -101,8 +101,8 @@ def PrimeScale : Prop :=
       J.interpolate (C.map e) (fun v => (p : ℝ≥0) ^ j • z v) (e s)
 
 -- Project 11 · P.M14438 · lines 60–66
-/-- For integral backgrounds with U-admissible steps at the nodes e v,
-use even weights and a maximizing pair. The embedding e is arbitrary. -/
+/-- The finite law only asks for integral background steps and even
+weights on the designated prime-field nodes. -/
 def EvenFibre : Prop :=
   ∀ (C : Finset (OnePoint (ZMod p))) (n : OnePoint (ZMod p) → ℕ)
     (f g : Polynomial (ZMod p)), Maximizes (fun v => 2 * n v) C f g →

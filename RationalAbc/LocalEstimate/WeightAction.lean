@@ -4,11 +4,11 @@ import RationalAbc.LocalEstimate.FrameTransfer
 # Why the first column determines the direction
 
 The elementary shears act by triangular arrays of blocks in the
-weight decomposition. A background subspace stable under the blocks
+weight decomposition. A background subspace stable under the shear coefficients
 and projections is stable under the entire action. For directions
 there is a stronger fact. An upper triangular change of frame preserves
-each upper weight space, so the transported direction depends only on
-the line of the first column.
+each upper cut P.atLeast k, so the transported direction depends only
+on the line of the first column.
 
 Reading edition of Alpöge–Anonymous–Claude, project 11.
 -/
@@ -25,8 +25,8 @@ open ProjectiveScore GapFrame
 variable {K : Type} [Field K] {M : ValuedSpace.{0} K}
 
 -- Project 11 · P.M33961 · lines 16–28, 33–37
-/-- The block identities used below, after substituting the action
-for the two shears. We do not need the join or divided-power laws. -/
+/-- Block identities for both shears and the torus diag(t⁻¹,t).
+The equality of sheared tails and divided-power laws will be derived. -/
 structure WeightAction (P : IntegerResolution M)
     (ρ : SpecialLinearGroup (Fin 2) K →* M.toSubmoduleModel.endomorphismAlgebraˣ) where
   down : ℕ → M.toSubmoduleModel.endomorphismAlgebra
@@ -149,8 +149,8 @@ theorem direction (L : OnePoint K → LatticeFiltration (M.Sub Unit))
   have act : ρ g = ρ q * ρ r := by rw [← map_mul, show q * r = g from mul_inv_cancel_left _ _]
   rw [definition, act, Units.val_mul, Sub.mapEnd_mul, fix]
 
-/-- Put the two representation laws into the finite-chart proof.
-Only the single projected transfer uses rational sections. -/
+/-- For the affine gap law we use the projected transfer of FrameTransfer.
+It describes how the individual weight projections shift integer levels. -/
 theorem affine_gap {Y : Type} [MetricSpace Y] [MetricCone Y]
     {J : ProjectiveInterpolation K (LatticeFiltration (M.Sub Unit)) Y}
     {p m : ℕ} [Fact p.Prime]

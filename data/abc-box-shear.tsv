@@ -1,0 +1,8 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M68437	16	w403962.w858697	def	RationalAbcReading.Preliminary.ResidueSampling.Coordinates.ShiftEstimate	RationalAbc/LocalEstimate/BoxShear.lean	40
+project-11	P.M68437	23	w403962.w856452	def	RationalAbcReading.Preliminary.ResidueSampling.Coordinates.ShearEstimate	RationalAbc/LocalEstimate/BoxShear.lean	48
+project-11	P.M68437	27	w403962.w466855	theorem	RationalAbcReading.Preliminary.ResidueSampling.Coordinates.variation_equiv_le	RationalAbc/LocalEstimate/BoxShear.lean	52
+project-11	P.M68437	34	w403962.w447244	theorem	RationalAbcReading.Preliminary.ResidueSampling.Coordinates.split_box	RationalAbc/LocalEstimate/BoxShear.lean	60
+project-11	P.M68437	45	w403962.w396206	theorem	RationalAbcReading.Preliminary.ResidueSampling.Coordinates.outside_box_null	RationalAbc/LocalEstimate/BoxShear.lean	72
+project-11	P.M68437	55	w403962.w403868	theorem	RationalAbcReading.Preliminary.ResidueSampling.Coordinates.shift_estimate	RationalAbc/LocalEstimate/BoxShear.lean	82
+project-11	P.M68437	103	w403962.w893123	theorem	RationalAbcReading.Preliminary.ResidueSampling.Coordinates.shear_estimate	RationalAbc/LocalEstimate/BoxShear.lean	132

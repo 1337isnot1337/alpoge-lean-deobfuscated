@@ -16,7 +16,7 @@ MODULES = [
     "BlockIncidence", "BlockCells", "BlockMetric", "BlockShift", "BlockModel",
     "BlockTwist", "SignedCellSums", "BlockGaussian",
     "GaussianSample", "SampledBlocks", "SampledGrid", "AlignSamples", "RenamingTransport", "EmbeddedBlocks",
-    "RenamingAction", "StepErrors",
+    "RenamingAction", "StepErrors", "SymbolMotion", "WordMotion", "FrameShears",
 ]
 
 # P.M73559. The original d : w704127 packages the sampling data, block maps,
@@ -354,6 +354,17 @@ variable {p m : ℕ} [Fact p.Prime] {κ : ℝ} {Ω : ValuedSpace.{0} (PrimeField
     yield f"""example (est : X.MotionBounds) (hp : p ≠ 2) (r : ℤ) : {claim(160, 161)} := by
   obtain ⟨c, hc⟩ := est.integer hp r
   exact ⟨c, hc.mono fun D h _ => stepError_unitAction_iff.mpr h⟩"""
+    # The three adapters are conditional. Compose them with the same
+    # action and the two index sets used in P.M90351:128–166.
+    yield """example (A : BlockLaws.FrameAction Z)
+    (perm : (BlockLaws.FrameAction.toBlockShears X A).PermutationLaw
+      (WittVector p (PrimeFieldClosure p) × WittVector p (PrimeFieldClosure p)))
+    (prod : (BlockLaws.FrameAction.toBlockShears X A).ProductLaw
+      (WittVector p (PrimeFieldClosure p) × WittVector p (PrimeFieldClosure p)))
+    (permUnit : (BlockLaws.FrameAction.toBlockShears X A).PermutationLaw Unit)
+    (prodUnit : (BlockLaws.FrameAction.toBlockShears X A).ProductLaw Unit) :
+    SlotTransport.BlockMotion (spectralCharacters Ω) m :=
+  X.motion ((BlockLaws.FrameAction.toBlockShears X A).motionBounds perm prod permUnit prodUnit)"""
     yield "end"
 
 

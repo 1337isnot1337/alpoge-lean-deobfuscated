@@ -3,9 +3,9 @@ import RationalAbc.LocalEstimate.WeightReflection
 /-!
 # Two directions from one frame
 
-We use both columns of a determinant-one matrix. Right multiplication
-by the Weyl matrix makes the second column the first. On the weights
-this reverses the index j to −1 − j, so an upper cut at k becomes
+Right multiplication by the Weyl matrix targetFrame OnePoint.infty
+moves the second column of a determinant-one matrix into first place.
+On weights it reverses j to −1 − j, so an upper cut at k becomes
 a strict lower cut at −k. Thus both directions are given by a single
 change of basis. Here a column (x, y) has slope y/x, with x = 0 giving ∞.
 

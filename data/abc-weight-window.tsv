@@ -1,0 +1,16 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M39429	15	w357961.w080701.w072085.w104456	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightWindow.map_high	RationalAbc/LocalEstimate/WeightWindow.lean	28
+project-11	P.M39429	19	w357961.w080701.w072085.w628177	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightWindow.map_low	RationalAbc/LocalEstimate/WeightWindow.lean	32
+project-11	P.M39429	23	w357961.w080701.w072085.w315305	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightWindow.zero_image	RationalAbc/LocalEstimate/WeightWindow.lean	36
+project-11	P.M39429	27	w357961.w080701.w072085.w486929	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightWindow.image_high	RationalAbc/LocalEstimate/WeightWindow.lean	40
+project-11	P.M39429	28	w357961.w080701.w072085.w693434	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightWindow.image_low	RationalAbc/LocalEstimate/WeightWindow.lean	41
+project-11	P.M39429	30	w357961.w080701.w072085.w796817	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightWindow.proj_high	RationalAbc/LocalEstimate/WeightWindow.lean	43
+project-11	P.M39429	32	w357961.w080701.w072085.w034781	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightWindow.proj_annihilates	RationalAbc/LocalEstimate/WeightWindow.lean	45
+project-11	P.M39429	35	w357961.w080701.w072085.w932291	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightWindow.proj_intermediate	RationalAbc/LocalEstimate/WeightWindow.lean	48
+project-11	P.M39429	43	w357961.w080701.w072085.w511221	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightWindow.partial_columns	RationalAbc/LocalEstimate/WeightWindow.lean	57
+project-11	P.M39429	50	w357961.w080701.w072085.w810600	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightWindow.outside_window	RationalAbc/LocalEstimate/WeightWindow.lean	64
+project-11	P.M39429	64	w357961.w080701.w072085.w839332	def	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightWindow.errorSpace	RationalAbc/LocalEstimate/WeightWindow.lean	79
+project-11	P.M39429	69	w357961.w080701.w072085.w721754	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightWindow.mem_errorSpace	RationalAbc/LocalEstimate/WeightWindow.lean	84
+project-11	P.M39429	75	w357961.w080701.w072085.w322430	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightWindow.diagonal_error	RationalAbc/LocalEstimate/WeightWindow.lean	90
+project-11	P.M39429	90	w357961.w080701.w072085.w218374	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightWindow.length_finsetSup	RationalAbc/LocalEstimate/WeightWindow.lean	106
+project-11	P.M39429	95	w357961.w080701.w072085.w784530	theorem	RationalAbcReading.Preliminary.Exchange.ProjectiveInterpolation.WeightWindow.length_errorSpace	RationalAbc/LocalEstimate/WeightWindow.lean	111

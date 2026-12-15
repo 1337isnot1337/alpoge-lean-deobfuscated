@@ -1,0 +1,11 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M12741	17	w357961.w560388.w199202.w224517	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockLaws.opposite	RationalAbc/LocalEstimate/BlockFrameRegularity.lean	31
+project-11	P.M12741	20	w357961.w560388.w199202.w990904	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockLaws.cancels_on_steps	RationalAbc/LocalEstimate/BlockFrameRegularity.lean	34
+project-11	P.M12741	28	w357961.w560388.w199202.w943628	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockLaws.cancels_of_le	RationalAbc/LocalEstimate/BlockFrameRegularity.lean	42
+project-11	P.M12741	33	w357961.w560388.w199202.w071880	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockLaws.cancels_of_ge	RationalAbc/LocalEstimate/BlockFrameRegularity.lean	47
+project-11	P.M12741	40	w357961.w560388.w199202.w161072	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockLaws.box_disjoint	RationalAbc/LocalEstimate/BlockFrameRegularity.lean	55
+project-11	P.M12741	43	w357961.w560388.w199202.w480590	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockLaws.sum_of_codisjoint	RationalAbc/LocalEstimate/BlockFrameRegularity.lean	58
+project-11	P.M12741	46	w357961.w560388.w199202.w802354	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockLaws.sq_norm	RationalAbc/LocalEstimate/BlockFrameRegularity.lean	61
+project-11	P.M12741	49	w357961.w560388.w199202.w143768	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.BlockLaws.orthogonalPairs	RationalAbc/LocalEstimate/BlockFrameRegularity.lean	64
+project-11	P.M12741	65	w357961.w560388.w760996.w640404	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.FrameLaws.normal_of_admissible	RationalAbc/LocalEstimate/BlockFrameRegularity.lean	80
+project-11	P.M12741	69	w357961.w560388.w760996.v570375	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.FrameLaws.no_atoms	RationalAbc/LocalEstimate/BlockFrameRegularity.lean	84

@@ -104,6 +104,18 @@ import check_resolution_filtrations
 import check_block_diagonal
 import check_dyadic_limits
 import check_witt_symbols
+import check_binomial_period
+import check_box_shear
+import check_frame_boxes
+import check_frame_changes
+import check_frame_covers
+import check_frame_diagonalization
+import check_frame_regularity
+import check_frame_splitting
+import check_shear_presentation
+import check_weight_window
+import check_window_columns
+import check_word_projections
 import check_standalone_local
 import check_mordell
 import check_classgroups
@@ -222,6 +234,18 @@ ABC_SUITES = (
     | check_block_diagonal.SUITES
     | check_dyadic_limits.SUITES
     | check_witt_symbols.SUITES
+    | check_binomial_period.SUITES
+    | check_box_shear.SUITES
+    | check_frame_boxes.SUITES
+    | check_frame_changes.SUITES
+    | check_frame_covers.SUITES
+    | check_frame_diagonalization.SUITES
+    | check_frame_regularity.SUITES
+    | check_frame_splitting.SUITES
+    | check_shear_presentation.SUITES
+    | check_weight_window.SUITES
+    | check_window_columns.SUITES
+    | check_word_projections.SUITES
 )
 SUITES = ("szpiro-rationals", "abc-prime-lifts", "classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those

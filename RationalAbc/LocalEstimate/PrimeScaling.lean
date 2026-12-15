@@ -13,9 +13,9 @@ Compare this expression for p^j • z at f with the one for z at f+j.
 The radii generally differ. The four-point estimate compares the two
 actual interpolations without requiring their cutoffs to agree.
 
-The proof assumes the integral formula, jet limits, the four-point
-probe and a stage map fixing every embedded node. For P.M12300 lines
-91–101, inverseFrobenius_fixed supplies that fixed-point condition.
+This is a limit argument for the prime-field case of P.M12300 lines
+91–101. It assumes the integral identification and the jet limits.
+It does not use the general covariance theorem of lines 85–90.
 
 Reading edition of Alpöge–Anonymous–Claude, project 11.
 -/

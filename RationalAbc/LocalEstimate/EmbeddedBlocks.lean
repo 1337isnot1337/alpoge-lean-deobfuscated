@@ -12,9 +12,9 @@ P.M90351:146–148,160–166, proved there with more block geometry.
 The field `EmbeddedBlocks.motion` supplies bounds to `BlockLaws.motion`.
 
 Both the first coordinate and its motion use the same `twistedPair`,
-so their lines agree by construction. Separately, the two lower
-halves come from the spans of all basis vectors except e₀ or e₁
-respectively. Neither lower half depends on the twist.
+so their lines agree by construction. The lower halves use the
+coordinate hyperplanes omitting e₀ and e₁, respectively. See
+BlockLaws.twistedPair_down and the definition of secondPair.
 -/
 
 noncomputable section
@@ -58,8 +58,8 @@ variable [NeZero p] {W : PrimeModel p} {n : ℕ} {ζ : ResidueGeometry.ResidueFa
   {σ : Type} [Fintype σ] [DecidableEq σ] {j : σ → ℕ}
   {E : σ × Bool → Sample → ZMod (p ^ n)}
 
-/-- Projected local data for one tuple. Both image equalities hold
-at every level i ≤ j β. The first must hold for every shear y. -/
+/-- For every i : Fin n with i ≤ j β, both image equalities use
+levelSpan at depth i + 1. The first must hold for every shear y. -/
 structure EmbeddedBlocks (ζ : ResidueGeometry.ResidueFamily W n) (κ : ℝ)
     (j : σ → ℕ) (E : σ × Bool → Sample → ZMod (p ^ n)) where
   Ω : σ → ValuedSpace.{0} (PrimeFieldClosure p)
@@ -123,7 +123,7 @@ end LinearSystems.Coordinates.GaussianGrid
 namespace PrimeGeometry.Estimates
 open LinearSystems.Coordinates LinearSystems.Coordinates.GaussianGrid
 
-/-- Assume positive κ, linearity, renaming transport, Gaussianity for every uniform tuple and blocks for every eligible family. -/
+/-- Given positive κ, linearity and renaming transport, require CenteredGaussian on uniform tuples and blocks when E is uniform and every j β < n. -/
 theorem sampling_of_embedded_blocks {p : ℕ} [Fact p.Prime] [NeZero p] {W : Sampling.PrimeModel p}
     {n : ℕ} {ζ : ResidueGeometry.ResidueFamily W n} {κ : ℝ}
     (pos : 0 < κ) (linear : ResidueGeometry.LinearLaws ζ κ) (action : RespectsRenamings ζ)

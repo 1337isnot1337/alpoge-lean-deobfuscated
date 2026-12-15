@@ -108,9 +108,9 @@ theorem HasJetLimits.quotientOrder (up : P.HasJetLimits (M := M) ⊥ id q σ)
     (fun x y h => by simpa using interval_projection_val_sub_le T ⊤ x y h)
     N z (fun i => restrictInterval T ⊤ (z i)) s (fun _ _ _ => le_rfl) a
 
-/-- Derive the order comparisons from separate jet limits upstairs and
-in every quotient, sharing q, σ and the matrices. Four-point probes and
-the transfer law on arbitrarily small quotients remain inputs. -/
+/-- Use the common family of finite stages to discharge order on both
+sides and the comparison between them. The bounded transfer law and
+the four-point estimates remain inputs. -/
 theorem transfer_of_jet_limits {p : ℕ} [Fact p.Prime] (e : OnePoint (ZMod p) ↪ OnePoint K)
     (L : OnePoint K → LatticeFiltration (M.Sub Unit)) (B : Set (LatticeFiltration (M.Sub Unit)))
     (hq : 1 < q) (up : P.HasJetLimits (M := M) ⊥ id q σ)
