@@ -45,6 +45,7 @@ import RationalAbc.LocalEstimate.RationalFrame
 import RationalAbc.LocalEstimate.FiltrationSymmetry
 import RationalAbc.LocalEstimate.SingleTwist
 import RationalAbc.LocalEstimate.GridCancellation
+import RationalAbc.LocalEstimate.BlockCells
 import RationalAbc.LocalEstimate.MotionResidues
 import RationalAbc.LocalEstimate.CellCancellation
 import RationalAbc.LocalEstimate.FiltrationLevels

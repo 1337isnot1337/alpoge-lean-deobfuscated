@@ -12,7 +12,8 @@ from check_slot_polynomial import GRID
 MODULES = [
     "GaussianData", "ThresholdBlocks", "GridInputs", "BlockMotion", "SpectralRank",
     "SpectralTransport", "SpectralLaws", "SpectralGrid", "SingleTwist", "GridCancellation",
-    "MotionResidues", "GridSampling",
+    "MotionResidues", "GridSampling", "BlockPairings", "BlockCancellation",
+    "BlockIncidence", "BlockCells",
 ]
 
 # P.M73559. The original d : w704127 packages the sampling data, block maps,
@@ -84,9 +85,74 @@ def grid_examples(directory):
     yield "end"
 
 
+# The line, hyperplane and cross-block calculations use only selected
+# projections of P.M30832. Both disjuncts of P.M73559:97–98 are checked.
+BLOCK = {
+    "w943200": "BlockSubmodule", "v663444": "basisVector",
+    "w530770": "RationalAbcReading.Lifts.MetricCone.coneInner",
+}
+BLOCK_DEFS = {
+    "w415338": "BlockSubmodule.ContainsTail", "w480725": "BlockSubmodule.Admissible",
+    "w339841": "BlockSubmodule.logIndex",
+}
+
+
+def block_examples(directory):
+    yield "section\nvariable {p m : ℕ}"
+    yield rename(original(directory, "P.M30832", (18, 22)), BLOCK, "P.M30832")
+    yield "end\nsection"
+    yield rename(original(directory, "P.M73559", (18, 19)), SHARED, "P.M73559")
+    yield "variable (d : BlockImages ζ κ j E) (H : d.PairingLaws)"
+    names = BLOCK | BLOCK_DEFS
+    for i, (label, field) in enumerate([
+        ("top", "top"), ("mod", "modular"), ("w361286", "finite"),
+        ("w107468", "mixed"), ("w871252", "tails"),
+    ], 66):
+        key, typ = original(directory, "P.M30832", (i, i)).strip().split(" : ", 1)
+        if key != label:
+            raise ValueError(f"Expected {label} at P.M30832:{i}")
+        typ = typ.replace("ζ ", "d.assign β ").replace("p m,", "p (j β),")
+        yield f"include H in\nexample (β : σ) : {rename(typ, names, 'P.M30832')} := H.{field} β"
+    cross = original(directory, "P.M30832", (98, 99)).split("w775305 : ", 1)[1]
+    for i, var in [("β", "N"), ("β'", "N'")]:
+        expr = f"w322504.w842033 (φ {i}) (w553964 {i} Unit) ((X {i}).ζ {var})"
+        cross = cross.replace(expr, f"d.ambient {i} {var}")
+    yield "include H in\nexample : " + rename(cross.strip(), names, "P.M30832") + " := H.cross"
+    for start, end, name, proof in [
+        (66, 67, "w150964", "d.first_span β w"),
+        (70, 70, "w695135", "by simpa using d.first_span β 0"),
+        (72, 72, "w434737", "H.first_down β w"),
+        (73, 73, "w465397", "d.second_line β"),
+        (76, 76, "w525890", "H.second_down β"),
+        (91, 92, "w220507", "H.other ne w hN"),
+        (97, 98, "w220565", "H.incidence β w hN e"),
+    ]:
+        typ = original(directory, "P.M73559", (start, end)).split("private theorem " + name, 1)[1].split(" :=", 1)[0]
+        typ = typ.replace("d.Z", "d.ambient").replace("hyp 1 ", "BlockSubmodule.hyperplane p (j β) ")
+        typ = typ.replace("(d.v663616 β w).w746031", "cancelsAlong (d.first β w)")
+        prefix = "include H in\n" if proof.startswith("H.") else ""
+        yield prefix + "example" + rename(typ, names | SHARED, "P.M73559") + " := " + proof
+    # Keep the original record separate and prove both conversions.
+    raw = original(directory, "P.M73559", (57, 62))
+    raw = raw.replace("(d.v663616 β 0).w911999", "cancelsAt (d.first β 0)")
+    raw = raw.replace("(d.v598741 β).w911999", "cancelsAt (d.second β)")
+    raw = raw.replace("C.w911999", "C.RespectsCells")
+    yield rename(raw, SHARED | {"w420018": "MeasureLattice", "v080436": "PairSample"}, "P.M73559")
+    yield """
+example (C : MeasureLattice (PairSample σ) (W.M.Sub Unit)) : w195637 d C ↔ d.SignedCells C :=
+  ⟨fun s => ⟨s.w562258, s.w131698, s.w361322, s.w740434, s.w990904⟩,
+   fun s => ⟨s.first_up, s.first_down, s.second_up, s.second_down, s.split⟩⟩
+"""
+    typ = original(directory, "P.M73559", (118, 118)).split("w957648 : ", 1)[1].split(" :=", 1)[0]
+    yield "include H in\nexample : " + typ.replace("d.w195637", "w195637 d") + """ := by
+  have s := H.signedCells_joint
+  exact ⟨H.jointCells, s.first_up, s.first_down, s.second_up, s.second_down, s.split⟩"""
+    yield "end"
+
+
 def comparisons(directory):
     modules = ["RationalAbc.LocalEstimate." + mod for mod in MODULES]
-    pairs = DEFS | {"w600712": "BlockImages.twist_single",
+    pairs = DEFS | BLOCK_DEFS | {"w600712": "BlockImages.twist_single",
                     "w837866": "SlotTransport.intCast_coeff_eq_of_residue_eq"}
     names = ",\n    ".join(f"(`{GRID}.GridReplay.{a}, `{GRID}.{b})" for a, b in pairs.items())
     # The coefficient calculation uses no block data.
@@ -94,8 +160,8 @@ def comparisons(directory):
     return "\n\n".join([
         "\n".join("import " + mod for mod in modules), "import Lean", module_audit(modules),
         "noncomputable section\nopen scoped NNReal RationalAbcReading.Lifts.MetricCone",
-        "namespace " + GRID + ".GridReplay\nopen Sampling",
-        *grid_examples(directory),
+        "namespace " + GRID + ".GridReplay\nopen Sampling Filter",
+        *grid_examples(directory), *block_examples(directory),
         "variable {p : ℕ} [Fact p.Prime]", coeff, "end " + GRID + ".GridReplay\nend",
         CHECK_PAIRS.replace("PAIRS", names),
     ])
