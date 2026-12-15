@@ -1,0 +1,5 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M38440	13	w357961.w560912.w880964.w727204	theorem	RationalAbcReading.LocalGeometry.LinearSystems.LatticeFiltration.IsOpposite.closedStepFamily_cancelling	RationalAbc/LocalEstimate/CellCancellation.lean	26
+project-11	P.M38440	20	w357961.w481926.w454229	def	RationalAbcReading.LocalGeometry.LinearSystems.ClosedStepFamily.cellMeasurableSpace	RationalAbc/LocalEstimate/CellCancellation.lean	33
+project-11	P.M38440	31	w357961.w481926.w151324	theorem	RationalAbcReading.LocalGeometry.LinearSystems.ClosedStepFamily.cellMeasurable_of_rays	RationalAbc/LocalEstimate/CellCancellation.lean	44
+project-11	P.M38440	45	w357961.w481926.w480638	theorem	RationalAbcReading.LocalGeometry.LinearSystems.ClosedStepFamily.cell_preimage_mem_of_rays	RationalAbc/LocalEstimate/CellCancellation.lean	58

@@ -41,6 +41,10 @@ import RationalAbc.LocalEstimate.TraceApproximation
 import RationalAbc.LocalEstimate.TraceCells
 import RationalAbc.LocalEstimate.TraceLimits
 import RationalAbc.LocalEstimate.TraceProducts
+import RationalAbc.LocalEstimate.CellCancellation
+import RationalAbc.LocalEstimate.FiltrationLevels
+import RationalAbc.LocalEstimate.FiltrationCentering
+import RationalAbc.ScoreCharts
 import RationalAbc.LocalEstimate.FiltrationCuts
 import RationalAbc.LocalEstimate.SpectralCells
 import RationalAbc.LocalEstimate.SlotExpansion

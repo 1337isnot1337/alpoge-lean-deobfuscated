@@ -1,0 +1,17 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M80717	16	w357961.w560912.w240421	theorem	RationalAbcReading.LocalGeometry.LinearSystems.LatticeFiltration.ae_centered_step	RationalAbc/LocalEstimate/FiltrationLevels.lean	37
+project-11	P.M80717	21	w357961.w560912.w038903	theorem	RationalAbcReading.LocalGeometry.LinearSystems.LatticeFiltration.integrable_centered_step	RationalAbc/LocalEstimate/FiltrationLevels.lean	42
+project-11	P.M80717	25	w357961.w560912.w740753	theorem	RationalAbcReading.LocalGeometry.LinearSystems.LatticeFiltration.firstMoment_eq_integral_centered_step	RationalAbc/LocalEstimate/FiltrationLevels.lean	46
+project-11	P.M80717	29	w357961.w560912.w661957	theorem	RationalAbcReading.LocalGeometry.LinearSystems.LatticeFiltration.firstMoment_mono_of_steps	RationalAbc/LocalEstimate/FiltrationLevels.lean	50
+project-11	P.M80717	33	w357961.w560912.w685910	theorem	RationalAbcReading.LocalGeometry.LinearSystems.LatticeFiltration.integrable_step_rel	RationalAbc/LocalEstimate/FiltrationLevels.lean	54
+project-11	P.M80717	48	w357961.w560912.w756970	theorem	RationalAbcReading.LocalGeometry.LinearSystems.LatticeFiltration.integral_step_rel_le_dist	RationalAbc/LocalEstimate/FiltrationLevels.lean	69
+project-11	P.M80717	60	w357961.w560912.w844834	theorem	RationalAbcReading.LocalGeometry.LinearSystems.LatticeFiltration.continuousAt_val_step_of_no_atom	RationalAbc/LocalEstimate/FiltrationLevels.lean	81
+project-11	P.M80717	80	w357961.w560912.w221226	theorem	RationalAbcReading.LocalGeometry.LinearSystems.LatticeFiltration.tendsto_val_step_nat	RationalAbc/LocalEstimate/FiltrationLevels.lean	101
+project-11	P.M80717	89	w357961.w560912.w022878	theorem	RationalAbcReading.LocalGeometry.LinearSystems.LatticeFiltration.isFiltration_of_finite_operation	RationalAbc/LocalEstimate/FiltrationLevels.lean	110
+project-11	P.M33384	14	w357961.w560912.w880964.w362796	theorem	RationalAbcReading.LocalGeometry.LinearSystems.LatticeFiltration.IsOpposite.coneNorm_eq	RationalAbc/LocalEstimate/FiltrationLevels.lean	162
+project-11	P.M33384	15	w357961.w560912.w880964.v477196	theorem	RationalAbcReading.LocalGeometry.LinearSystems.LatticeFiltration.IsOpposite.orthogonal_of_cancels	RationalAbc/LocalEstimate/FiltrationLevels.lean	163
+project-11	P.M33384	16	w357961.w560912.w880964.w943628	theorem	RationalAbcReading.LocalGeometry.LinearSystems.LatticeFiltration.IsOpposite.cancels_of_inner_sum_nonneg	RationalAbc/LocalEstimate/FiltrationLevels.lean	164
+project-11	P.M33384	17	w357961.w560912.w880964.w860340	theorem	RationalAbcReading.LocalGeometry.LinearSystems.LatticeFiltration.IsOpposite.coneInner_eq_neg	RationalAbc/LocalEstimate/FiltrationLevels.lean	165
+project-11	P.M33384	18	w357961.w560912.w880964.w388871	theorem	RationalAbcReading.LocalGeometry.LinearSystems.LatticeFiltration.IsOpposite.pair_scaled_shift	RationalAbc/LocalEstimate/FiltrationLevels.lean	166
+project-11	P.M33384	21	w357961.w560912.w880964.box	theorem	RationalAbcReading.LocalGeometry.LinearSystems.LatticeFiltration.IsOpposite.opposite_box	RationalAbc/LocalEstimate/FiltrationLevels.lean	169
+project-11	P.M33384	23	w357961.w560912.w880964.w271414	theorem	RationalAbcReading.LocalGeometry.LinearSystems.LatticeFiltration.IsOpposite.cancels_on_box_pair	RationalAbc/LocalEstimate/FiltrationLevels.lean	171
