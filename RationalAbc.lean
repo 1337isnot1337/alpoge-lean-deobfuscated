@@ -47,6 +47,7 @@ import RationalAbc.RuleSizes
 import RationalAbc.Elimination.StrictRegularRepresentation
 import RationalAbc.Elimination.WittRepresentationPrimeShift
 import RationalAbc.Elimination.ConjugatedCoordinateOperator
+import RationalAbc.Elimination.TopCoordinateDeterminant
 import RationalAbc.Elimination.MultislotCriterion
 import RationalAbc.Elimination.TopCoordinateSupport
 import RationalAbc.Elimination.NegativeDigitFiltration

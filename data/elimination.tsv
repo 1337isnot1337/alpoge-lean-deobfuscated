@@ -253,3 +253,6 @@ project-11	P.M28137	280	w357961.w560388.w846893.w793526	theorem	RationalAbcReadi
 project-11	P.M00775	92	w439130.w846084.w556550	def	RationalAbcReading.Elimination.GridExtensionReduction	RationalAbc/Elimination/GridExtensionCore.lean	39
 project-11	P.M78561	9	w439130.w846084.w932055	theorem	RationalAbcReading.Elimination.grid_extension	RationalAbc/Elimination/GridExtensionCore.lean	76
 project-11	P.M04901	151	w357961.w560388.w846893.w600693.w314584	theorem	RationalAbcReading.Elimination.grid_substitution_vanishing	RationalAbc/Elimination/GridVanishingTransport.lean	32
+project-11	P.M53441	111	w357961.w560388.w846893.w425627.v263823	theorem	RationalAbcReading.Elimination.exists_preceding_derivative_power	RationalAbc/Elimination/PrecedingDerivativePower.lean	14
+project-11	P.M28689	16	w357961.w560388.w846893.w542307	theorem	RationalAbcReading.Elimination.eliminate_top_coordinate_by_determinant	RationalAbc/Elimination/TopCoordinateDeterminant.lean	26
+project-11	P.M28689	14	w357961.w560388.w846893.w652669	def	RationalAbcReading.Certificates.derivativeIdeal	RationalAbc/Certificates/Ideal.lean	31
