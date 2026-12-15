@@ -4,6 +4,7 @@ import RationalAbc.Cutoff
 import RationalAbc.LogGap
 import RationalAbc.PrimeSelection
 import RationalAbc.LocalEstimate.Choice
+import RationalAbc.LocalEstimate.LengthBridge
 import RationalAbc.LocalEstimate.ConstraintSpaces
 import RationalAbc.LocalEstimate.Normalization
 import RationalAbc.LocalEstimate.ShiftCost
@@ -168,6 +169,17 @@ import RationalAbc.LevelSegments
 import RationalAbc.OffNodes
 import RationalAbc.ExternalLevels
 import RationalAbc.ProfileDirections
+import RationalAbc.InterpolationTransfer
+import RationalAbc.CenteredLimit
+import RationalAbc.TripleApproximation
+import RationalAbc.LocalEstimate.QuotientInterpolation
+import RationalAbc.LocalEstimate.QuotientTransfer
+import RationalAbc.DualSlice
+import RationalAbc.ThresholdBase
+import RationalAbc.FourPointLimit
+import RationalAbc.PairLimit
+import RationalAbc.PairApproximation
+import RationalAbc.IntegralMoment
 import RationalAbc.ProfileBase
 import RationalAbc.ProfileField
 import RationalAbc.FrobeniusScore
@@ -287,5 +299,13 @@ theorem abc_and_logGap_of_local_estimates
     (rules : Preliminary.RawRuleEstimate D explicitGrowth) :
     AbcInequality ∧ LogGap 12 78 :=
   abc_and_logGap_of_recursive_grid_and_rules D lengths rules Preliminary.recursive_grid_extension_holds
+
+-- P.M02305 supplies the lengths. The missing rule estimate must use the
+-- same family of sampled witnesses, including their sampling hypotheses.
+open LocalGeometry.PrimeGeometry.Estimates in
+theorem abc_and_logGap_of_sampled_rules
+    (rules : Preliminary.RawRuleEstimate sampledLengthModel explicitGrowth) :
+    AbcInequality ∧ LogGap 12 78 :=
+  abc_and_logGap_of_local_estimates sampledLengthModel sampled_length_estimate rules
 
 end RationalAbcReading
