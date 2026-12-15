@@ -11,7 +11,7 @@ import P.M43350
 import P.M45432
 import P.M68730
 import P.M16142
-import P.M30284
+import Integration.TranslatedSpan
 import P.M79791
 import P.M76083
 import P.M55470
@@ -38,6 +38,7 @@ height inequalities then supply the final comparison.
 Integration.LocalParameters and Integration.LocalGeometry supply the
 scale, height, slab and box bounds from the standalone translation.
 Integration.LocalArithmetic supplies local division and congruence transfer.
+Integration.TranslatedSpan turns common vanishing into a span inclusion.
 The other inputs are imported from project 11.
 -/
 
@@ -64,7 +65,6 @@ open w439130.w873140 renaming
   w250036 → coordinateKernelBound,         -- P.M28370, line 150
   w824233 → boxKernelLowerBound,           -- P.M43350, line 83
   w133101 → lowWeightProjectionVanishes,   -- P.M79791, line 311
-  w221840 → pointInTranslatedSpan,         -- P.M30284, line 33
   w468892 → upperRelativeBound,            -- P.M76110, line 104
   w309904 → lowerRelativeBound,            -- P.M68730, line 32
   w081014 → combineLocalBounds             -- P.M77216, line 86
