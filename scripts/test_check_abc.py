@@ -31,12 +31,14 @@ class WeightedCountTest(unittest.TestCase):
         self.table.write_text("\t".join(row) + "\n" + "\t".join(row.values()) + "\n")
         return check_abc.declaration_pairs(lambda _: self.source)
 
-    def test_structure_declaration(self):
-        source = 'namespace A\nstructure P : Prop where\n  ok : True\nend A\n'
-        self.assertEqual(check_abc.declarations('Source.lean', source), {'2': ('structure', 'A.P')})
-
     def test_namespaces_and_sections(self):
         self.assertEqual(self.pairs(), ["(`A.B.Inner.step, `Reading.Coord.step)"])
+
+    def test_structure_and_namespace(self):
+        source = ("namespace A\nstructure Law where\n  unit : Nat\n"
+                  "namespace Law\ntheorem holds : True := trivial\nend Law\nend A\n")
+        self.assertEqual(check_abc.declarations("A.lean", source),
+                         {"2": ("structure", "A.Law"), "5": ("theorem", "A.Law.holds")})
 
     def test_wrong_namespace_with_matching_suffix(self):
         with self.assertRaisesRegex(SystemExit, r"P.M00001:5: .*found def A.B.Inner.step"):
