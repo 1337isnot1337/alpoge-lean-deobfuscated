@@ -64,7 +64,7 @@ def LocalComposition (A : ArithmeticData) : Prop :=
 
 variable {A : ArithmeticData}
 
-private theorem uniform_comp (hlocal : LocalComposition A) {Γ : Type} [Fintype Γ]
+theorem uniform_comp (hlocal : LocalComposition A) {Γ : Type} [Fintype Γ]
     (E : A.Ω → Γ) (hE : A.uniform E) (f : Γ → Γ) (hs : Function.Surjective f) :
     A.uniform (f ∘ E) := by
   have hinj := Finite.injective_iff_surjective.mpr hs

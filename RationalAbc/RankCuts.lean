@@ -108,6 +108,13 @@ theorem zeta_frame (P : Nat.Primes) (hP : P ∈ S.primes)
 -- Project 11 · P.M72146 · lines 171–185, 201–215
 -- The remaining arithmetic input supplies a regular lift near each
 -- translated first-family vector, before comparing any ranks.
+def LiftAt (H : CutGeometry D) (Q : ℕ) (x : IntegerAtom T) (l : ℤ) (X : D.carrier) : Prop :=
+  ∃ y : A.Global, X = H.step y l ∧ D.regular X ∧ -D.degree X ≤ J ^ 2 ∧
+    S.exceptAtMost (J ^ 6) fun P => ∀ E,
+      A.coupled ((P : ℕ) ^ T.n) (shearInteger x.y B.Z) E (90 * tolerance J) →
+      A.distance P (A.reduce P y) (S.ζ P E (weights T.dep x.s x.t)) ≤
+        (S.lam : ℝ) / (Q : ℝ) ^ 52
+
 def LiftedAtoms (H : CutGeometry D) (Q : ℕ) (f : IntegerAtom T → D.carrier) : Prop :=
   ∀ x, B.admissible Q x →
     ∃ (y : A.Global) (l : ℤ), f x = H.step y l ∧ D.regular (f x) ∧ -D.degree (f x) ≤ J ^ 2 ∧
@@ -120,19 +127,20 @@ def LiftedAtoms (H : CutGeometry D) (Q : ℕ) (f : IntegerAtom T → D.carrier) 
 variable {B} {H : CutGeometry D}
 
 -- Project 11 · P.M88351 · lines 67–194, specialized to N = c = 1
-theorem LiftedAtoms.atomic (h : fromArithmetic A = Coordinates.experiment)
+theorem LiftAt.approximates (h : fromArithmetic A = Coordinates.experiment)
     (pre : Preconditions S b C J t Q) (bounds : FrameBounds T Q)
-    {f : IntegerAtom T → D.carrier} (lift : B.LiftedAtoms H Q f) : B.AtomicSteps D Q f := by
-  intro x hx
-  obtain ⟨y, l, he, reg, degree, hlo, hhi, close⟩ := lift x hx
+    {x : IntegerAtom T} (hx : B.admissible Q x) {l : ℤ} {X : D.carrier}
+    (lift : B.LiftAt H Q x l X) (u δ : ℝ) (hl : |(l : ℝ) - u| ≤ δ) :
+    B.Approximates D X (B.atLevel (G := G) x u) (1 / (Q : ℝ) ^ 32 + 2 * δ / S.lam) 3 := by
+  obtain ⟨y, he, reg, degree, close⟩ := lift
   have hQ : (100 : ℝ) ≤ Q := by exact_mod_cast pre.large
   have hp : 0 < (Q : ℝ) := by linarith
   have hlam : 0 < (S.lam : ℝ) := by linarith [pre.ranges.2.1]
   have hJ := pre.scale.J_large
   have avoid : S.exceptAtMost 1 (fun P => P ≠ B.q) :=
     ⟨{B.q}, by simp, fun P _ hP => by simpa using hP⟩
-  refine ⟨l, hlo, hhi, fun u δ hl => ⟨reg, ?_, exception_mono S _ _ _ _
-    (exception_and S _ _ _ _ avoid close) ?_ fun P hP good => ⟨good.1, fun E hE => ?_⟩⟩⟩
+  refine ⟨reg, ?_, exception_mono S _ _ _ _
+    (exception_and S _ _ _ _ avoid close) ?_ fun P hP good => ⟨good.1, fun E hE => ?_⟩⟩
   · norm_num
     nlinarith
   · have : 1 ≤ J ^ 6 := one_le_pow₀ (by linarith)
@@ -170,6 +178,15 @@ theorem LiftedAtoms.atomic (h : fromArithmetic A = Coordinates.experiment)
       nlinarith [mul_le_mul_of_nonneg_right hl hlam.le, mul_le_mul_of_nonneg_left density hδ]
     rw [he]
     exact ((D.localRank P).triangle _ (G.step P w l) _).trans (add_le_add hfixed hshift)
+
+-- Project 11 · P.M72146 · lines 201–215
+theorem LiftedAtoms.atomic (h : fromArithmetic A = Coordinates.experiment)
+    (pre : Preconditions S b C J t Q) (bounds : FrameBounds T Q)
+    {f : IntegerAtom T → D.carrier} (lift : B.LiftedAtoms H Q f) : B.AtomicSteps D Q f := by
+  intro x hx
+  obtain ⟨y, l, he, reg, degree, hlo, hhi, close⟩ := lift x hx
+  have atLevel : B.LiftAt H Q x l (f x) := ⟨y, he, reg, degree, close⟩
+  exact ⟨l, hlo, hhi, atLevel.approximates h pre bounds hx⟩
 
 end IntegerFrame
 

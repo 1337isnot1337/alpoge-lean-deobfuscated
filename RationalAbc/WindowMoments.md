@@ -419,6 +419,80 @@ families by constructing bounded models in P.M34042 lines 18–23
 and 38–47. Their construction remains separate. Here the operator
 on a quotient acts directly on the interval of lattice elements.
 
+## Where the two order comparisons come from
+
+The [finite matrix calculation](LocalEstimate/JetSteps.lean#L28-L86)
+uses the same radius $R=fq^f$ at all nodes. Write $D=|N|R$ for the
+sum of the radii. To read the output at the unscaled level $a$, set
+$e=\max(0,D-\lceil a\rceil+1)$.
+
+* At each node, coefficient $j$ must lie in the input step at $R-j$.
+  Apply the matrix changing homogeneous coordinates at that node and
+  intersect the resulting coefficient spaces over the nodes.
+* Start in dimension $\min(e,2D+1)$ and take the sum of the permitted
+  monomial shifts into dimension $e+2D$. Pull back along multiplication
+  by the product of the node forms, each raised to $2R$.
+* Evaluate the resulting $e$ coefficients at the homogeneous
+  representative of the desired output point.
+
+Why keep every coefficient? P.M91655 lines 28–29 define the constraint
+using all $j$ in the current dimension. For the rounded inputs,
+[the tail is unrestricted](LocalEstimate/JetSteps.lean#L106-L114).
+Indeed $j\ge 2R$ gives $R-j\le -R$, where even equality gives the
+whole space. P.M49581 lines 28–30 use this to prove an alternative
+description via truncation after the inverse coordinate change.
+
+Why can we evaluate at a node? P.M67832 line 38 uses
+`D.v565840.v892529`. P.M07097 line 30 and P.M49581 line 285 express
+its step by the denominator construction in P.M91655 lines 30–35.
+The query vector need only be
+[nonzero](LocalEstimate/JetSteps.lean#L101-L104), as both $(a,1)$ and
+$(1,0)$ are. The simpler `D.v892529` of P.M49581 line 128 returns zero
+at a node. P.M07097 lines 33–34 identify the two away from the nodes.
+
+For a quotient by $O$, work with preimages in
+the original module. Every matrix image must then include the kernel
+in each output coordinate. The [matrix image formula](LocalEstimate/TraceInterval.lean#L36-L41)
+proves this correction. With $O=\bot$ the correction disappears.
+
+The [finite comparison](LocalEstimate/JetSteps.lean#L88-L99) uses
+monotonicity of matrix images, preimages, joins and meets. It applies
+both to ordered inputs in the same space and to an input compared
+with its projection. [Truncation and rounding preserve that order](LocalEstimate/JetLimits.lean#L29-L47).
+The passage in P.M34577 lines 25–42 then uses [closure under limits](LocalEstimate/JetLimits.lean#L69-L109).
+
+The [combined reduction](LocalEstimate/JetLimits.lean#L111-L124) needs
+the actual convergence of these finite stages in the ambient space
+and the quotient spaces. The [limit hypothesis](LocalEstimate/JetLimits.lean#L49-L61)
+keeps the original node indexing and applies the stage map to the
+nodes and query point. The archive reindexes by the image under the
+inverse Frobenius map in P.M67832 lines 35–38. At a requested
+level $a$ of the rescaled filtration the output is read at level
+$aq^f$, matching the input scaling. The comparison needs only a
+common stage map. Identifying the reindexed models and proving
+convergence for that map remain separate tasks.
+
+One can supply the stages in the actual subquotient module. The
+[lift of the finite output](LocalEstimate/JetTrace.lean#L85-L91) agrees
+with the matrix calculation above at every level. The proof uses
+the adjunction between trace and lift for the interval $[O,\top]$.
+The lift of a matrix preimage uses the one-coordinate instance of
+the calculation in P.M24813 lines 54–55. Intersections lift unchanged.
+For joins, add the kernel to the join of the lifted subspaces, a
+formula that also handles the empty join.
+
+The [filtration isometry](LocalEstimate/JetTransport.lean#L28-L41)
+comes from the valuation-preserving interval isomorphism of P.M21307
+lines 51–69. It transports both the finite-stage limit and the fibre
+identity. Hence [the native version](LocalEstimate/JetTransport.lean#L149-L171)
+takes each operator on its own module, with identical finite-stage
+requirements upstairs and downstairs. The [two transport lemmas](LocalEstimate/JetTransport.lean#L110-L144)
+justify that change of inputs. These are additional arguments in this
+reading. Both versions assume jet limits and four-point probes for
+the ambient model and **every** quotient (`down` and `four'`). Only
+the projected transfer law (`small`) is required along a family of
+quotients with arbitrarily small kernel value.
+
 ## Why the critical weight is enough
 
 There is a second route to the active split. It uses the same
@@ -540,6 +614,60 @@ to $d_{2R}$ since $d_0=0$. The Hermite count at that length adds
 the first moments of the inputs plus the same correction, because
 their radii sum to $R$. This proves the moment equality from the
 dimension increments and count of P.M07097 lines 46–55.
+
+## Recovering the weighted formula from even integer weights
+
+The finite hypothesis is [the integral formula](LocalEstimate/EvenTransfer.lean#L103-L114)
+of P.M14438 lines 60–66. Assume it for every maximizing coprime pair.
+Use the same projective nodes to approximate a family of real weights
+$\omega$ by the even integers $2\lfloor p^j\omega/2\rfloor$. Their
+[rounding error](LocalEstimate/EvenTransfer.lean#L51-L58) before
+dividing back is at most two. For each $j$, choose one sufficiently
+large cutoff for all the background filtrations on this finite set of
+nodes. [Clipping and rounding](LocalEstimate/EvenTransfer.lean#L36-L49)
+keeps each background step admissible if both extreme elements are
+admissible.
+
+The [combined error](LocalEstimate/EvenTransfer.lean#L125-L156) at
+this scale is at most
+$$
+ |C|\big(2r+2(1+\sqrt{\operatorname{val}(\top)})\big).
+$$
+Here $r$ is the common norm of the selected directions. The weight
+error costs $2r$ per node. Each background is rounded twice in the
+comparison, once inside each interpolation. The four-point probe
+bounds each output error by the sum over the nodes.
+
+After division by $p^j$ this bound tends to zero. A positive limiting
+gain gives eventual stability of the selected map. For zero gain the
+[scaled direction tends to zero](LocalEstimate/EvenTransfer.lean#L60-L88)
+whether or not that map stabilizes. This proves the
+[fibre equality](LocalEstimate/EvenTransfer.lean#L158-L178) of
+P.M04596 lines 106–121 assuming prime-power scaling. The cancellation
+clause still requires orthogonality.
+
+## Why prime powers commute with interpolation here
+
+When both the input nodes and the query come from the prime field,
+[inverse Frobenius fixes them](LocalEstimate/PrimeScaling.lean#L118-L137).
+Consequently all the [evaluation and coefficient matrices](LocalEstimate/PrimeScaling.lean#L43-L54)
+agree with those for the identity coordinate change. Assume the
+[integral formula](LocalEstimate/PrimeScaling.lean#L33-L39) of
+P.M12300 lines 33–35 and the jet limits. They give a
+[convergent sequence](LocalEstimate/PrimeScaling.lean#L61-L75) for
+the interpolation $J$ on this fixed set of nodes. Write $z_f$ for
+the clipped, rounded version of $p^fz$. Then
+$p^{-f} J(z_f)$ converges to $J(z)$.
+
+Compare the stages for $w=p^j z$ at $f$ and for $z$ at $f+j$.
+The normalized inputs $p^{-f} w_f$ and $p^{-f} z_{f+j}$ both tend
+to $w$. The four-point estimate bounds the distance between the
+two outputs normalized by $p^{-f}$ by the sum of those input
+distances. Hence $J(w)=p^j J(z)$. This
+[proof by comparison](LocalEstimate/PrimeScaling.lean#L79-L112)
+recovers exactly the specialization used in P.M04596 lines 85–87.
+The full coordinate covariance of P.M12300 lines 85–90 lies outside
+this argument.
 
 ## The polynomial calculation behind the active range
 

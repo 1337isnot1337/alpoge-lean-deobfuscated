@@ -227,12 +227,110 @@ run_cmd do
       ``LocalGeometry.PrimeGeometry.Estimates.local_estimate,
       ``LocalGeometry.PrimeGeometry.Estimates.sampled_length_estimate,
       ``abc_and_logGap_of_local_estimates, ``abc_and_logGap_of_sampled_rules,
+      ``abc_and_logGap_of_prime_model,
+      ``abc_and_logGap_of_moving_grid,
+      ``Preliminary.ResidueSampling.Coordinates.Uniform.with_fresh,
+      ``Preliminary.ResidueSampling.Coordinates.Uniform.paired,
+      ``LocalGeometry.PrimeGeometry.Estimates.PrimeArithmetic.gaussian_laws,
+      ``LocalGeometry.PrimeCosts.UnitModel.units,
+      ``LocalGeometry.PrimeCosts.UnitModel.FrameData.integerPotential,
+      ``LocalGeometry.PrimeCosts.UnitModel.grid_supply,
+      ``LocalGeometry.PrimeCosts.UnitModel.sampled_rules_of_moving_grid,
+      ``LocalGeometry.PrimeGeometry.Estimates.read_local_test,
+      ``LocalGeometry.PrimeGeometry.Estimates.read_rank_eval,
+      ``LocalGeometry.PrimeGeometry.Estimates.PrimeArithmetic.experiment_eq,
+      ``LocalGeometry.PrimeGeometry.Estimates.PrimeArithmetic.eval_eq,
+      ``LocalGeometry.PrimeGeometry.Estimates.PrimeArithmetic.length_eq,
+      ``LocalGeometry.PrimeGeometry.Estimates.PrimeArithmetic.sampled_rules,
+      ``LocalGeometry.PrimeGeometry.Estimates.PrimeArithmetic.sampled_rules_of_grid,
+      ``LocalGeometry.PrimeGeometry.Estimates.PrimeArithmetic.local_rank,
+      ``LocalGeometry.PrimeGeometry.Estimates.PrimeArithmetic.sampled_rules_of_sizes,
+      ``LocalGeometry.PrimeGeometry.Estimates.PrimeArithmetic.sampled_rules_of_recurrence,
+      ``LocalGeometry.PrimeGeometry.Estimates.PrimeArithmetic.UnitSpaces.degree_estimates,
+      ``LocalGeometry.PrimeGeometry.Estimates.PrimeArithmetic.UnitSpaces.sum_le,
+      ``LocalGeometry.PrimeGeometry.Estimates.PrimeArithmetic.UnitSpaces.gap_bounds,
+      ``LocalGeometry.PrimeGeometry.Estimates.PrimeArithmetic.UnitSpaces.sampled_rules_of_units,
+      ``Preliminary.Selection.IntegerFrame.CloseOn.change_frame,
+      ``Preliminary.Selection.IntegerFrame.neutral_frame,
+      ``Preliminary.Selection.IntegerFrame.CloseOn.neutral,
+      ``Preliminary.Selection.IntegerFrame.LiftAt.approximates,
+      ``Preliminary.Selection.IntegerFrame.MovingCuts.close,
+      ``Preliminary.Selection.IntegerFrame.MovingCuts.lifted,
+      ``Preliminary.Selection.IntegerFrame.MovingCuts.compares,
+      ``Preliminary.Selection.IntegerFrame.MovingCuts.lower_of_close,
+      ``Preliminary.Selection.IntegerFrame.MovingCuts.atom,
+      ``Preliminary.Selection.IntegerFrame.UnitFiltrations.fixed_eval,
+      ``Preliminary.Selection.IntegerFrame.UnitFiltrations.fixed_unit,
+      ``Preliminary.Selection.IntegerFrame.UnitFiltrations.rank_to_distance,
+      ``Preliminary.Selection.IntegerFrame.TopControl.top,
+      ``Preliminary.Selection.IntegerFrame.potential_allowance,
       ``Preliminary.Selection.IntegerFrame.IntegerPotential.encodes,
       ``Preliminary.Selection.IntegerFrame.potential_budget,
       ``Preliminary.Selection.IntegerFrame.normalize_balance,
       ``Preliminary.Selection.IntegerFrame.Approximates.same_local,
       ``Preliminary.Selection.IntegerFrame.Approximates.same_cut,
       ``Preliminary.Selection.potential_shift_bound,
+      ``Preliminary.Levels.Admissible.basic,
+      ``Preliminary.Levels.Admissible.boundary_error,
+      ``Preliminary.Levels.Admissible.iteration_bounds,
+      ``Preliminary.Levels.Admissible.prime_bounds,
+      ``Preliminary.Levels.Admissible.size_lower,
+      ``Preliminary.Levels.Admissible.threshold_bounds,
+      ``Preliminary.Levels.Cutoffs.of_endpoints,
+      ``Preliminary.Levels.FiniteLift.single,
+      ``Preliminary.Levels.Fits.mono,
+      ``Preliminary.Levels.ReadsLevels.common,
+      ``Preliminary.Levels.ScaleRange.admissible,
+      ``Preliminary.Levels.ScaleRange.bounds,
+      ``Preliminary.Levels.arithmetic_supply,
+      ``Preliminary.Levels.degree_budget,
+      ``Preliminary.Levels.degree_cap,
+      ``Preliminary.Levels.degree_step,
+      ``Preliminary.Levels.depth_covers,
+      ``Preliminary.Levels.error_budget,
+      ``Preliminary.Levels.error_step,
+      ``Preliminary.Levels.finite_lift_of_sizes,
+      ``Preliminary.Levels.grow_interval,
+      ``Preliminary.Levels.growth_at,
+      ``Preliminary.Levels.size_construction_of_quantitative_lifts,
+      ``Preliminary.Levels.slope_bounds,
+      ``Preliminary.Levels.splitPoint_bounds,
+      ``Preliminary.Levels.split_cost,
+      ``Preliminary.Levels.sqrt_le_scale,
+      ``Preliminary.ResidueSampling.Coordinates.box_variation,
+      ``Preliminary.ResidueSampling.Coordinates.choices_of_box,
+      ``Preliminary.ResidueSampling.Experiment.ResidueChoices.support,
+      ``Preliminary.ResidueSampling.Experiment.choices_of_box,
+      ``Preliminary.ResidueSampling.Experiment.finite_mismatch_iff,
+      ``Preliminary.Levels.Origin.fits,
+      ``Preliminary.Levels.all_sizes,
+      ``Preliminary.Levels.quantitative_lifts,
+      ``Preliminary.Levels.size_construction_of_recurrence,
+      ``Preliminary.ResidueSampling.Coordinates.read_replace,
+      ``Preliminary.ResidueSampling.Coordinates.replace_inverse,
+      ``Preliminary.ResidueSampling.Coordinates.renameValues_supported,
+      ``Preliminary.ResidueSampling.Coordinates.align_local,
+      ``Preliminary.ResidueSampling.Experiment.align_box,
+      ``Preliminary.ResidueSampling.Experiment.union_bound,
+      ``Preliminary.ResidueSampling.Reindexes.residue,
+      ``Preliminary.Levels.AtSample.transfer,
+      ``Preliminary.Levels.Triangle.bounded_sample,
+      ``Preliminary.Levels.exp_le_boxLimit,
+      ``Preliminary.Levels.Triangle.short_sizes,
+      ``Preliminary.Levels.all_sizes_of_triangle,
+      ``Preliminary.Levels.entropy_le_twice_sqrt,
+      ``Preliminary.Levels.entropy_decay,
+      ``Preliminary.Levels.Admissible.log_card,
+      ``Preliminary.Levels.Admissible.entropy_cost,
+      ``Preliminary.Levels.EquivariantTargets.transport,
+      ``Preliminary.Levels.all_sizes_of_targets,
+      ``Preliminary.ResidueSampling.Coordinates.Renaming.mono,
+      ``Preliminary.ResidueSampling.Coordinates.Renaming.permutation,
+      ``Preliminary.ResidueSampling.Coordinates.IsLocal.rename,
+      ``Preliminary.ResidueSampling.Coordinates.probability_rename,
+      ``Preliminary.ResidueSampling.Coordinates.Uniform.rename,
+      ``Preliminary.ResidueSampling.Reindexes.coupled,
+      ``Preliminary.ResidueSampling.Reindexes.local_map,
       ``Preliminary.Levels.round_level,
       ``Preliminary.Levels.binary_height,
       ``Preliminary.Levels.add_levels,
@@ -582,6 +680,55 @@ run_cmd do
       ``Preliminary.Exchange.ProjectiveInterpolation.quotient_pairing_limit,
       ``Preliminary.Exchange.ProjectiveInterpolation.interpolate_eq_of_quotients,
       ``Preliminary.Exchange.ProjectiveInterpolation.transfer_of_quotients,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.nodeMatrix,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.representative,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.linearForm,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.changeMatrix,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.evaluation,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.multiply,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.productSpace,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.constraints,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.span,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.denominator,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.coefficients,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.output,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.output_mono,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.representative_ne_zero,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.clipRound_tail,
+      ``Preliminary.Exchange.ProjectiveInterpolation.clipRound_order,
+      ``Preliminary.Exchange.ProjectiveInterpolation.integerInput_order,
+      ``Preliminary.Exchange.ProjectiveInterpolation.HasJetLimits,
+      ``Preliminary.Exchange.ProjectiveInterpolation.HasJetLimits.compare,
+      ``Preliminary.Exchange.ProjectiveInterpolation.HasJetLimits.preservesSteps,
+      ``Preliminary.Exchange.ProjectiveInterpolation.HasJetLimits.quotientOrder,
+      ``Preliminary.Exchange.ProjectiveInterpolation.transfer_of_jet_limits,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.lift_output,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.traceIso,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.onInterval,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.onInterval_four,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.onInterval_limits,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.onInterval_transfer,
+      ``Preliminary.Exchange.ProjectiveInterpolation.transfer_of_native_limits,
+      ``Preliminary.Exchange.ProjectiveInterpolation.dist_box_fixed,
+      ``Preliminary.Exchange.ProjectiveInterpolation.clipRound_mem,
+      ``Preliminary.Exchange.ProjectiveInterpolation.eventually_clipRound,
+      ``Preliminary.Exchange.ProjectiveInterpolation.evenWeight_error,
+      ``Preliminary.Exchange.ProjectiveInterpolation.weighted_direction_limit,
+      ``Preliminary.Exchange.ProjectiveInterpolation.PrimeScale,
+      ``Preliminary.Exchange.ProjectiveInterpolation.EvenFibre,
+      ``Preliminary.Exchange.ProjectiveInterpolation.even_fibre_error,
+      ``Preliminary.Exchange.ProjectiveInterpolation.fibre_of_even,
+      ``Preliminary.Exchange.ProjectiveInterpolation.transfer_of_even,
+      ``Preliminary.Exchange.ProjectiveInterpolation.IntegralJetSteps,
+      ``Preliminary.Exchange.ProjectiveInterpolation.JetSteps.output_of_fixed,
+      ``Preliminary.Exchange.ProjectiveInterpolation.HasJetLimits.fixed_tendsto,
+      ``Preliminary.Exchange.ProjectiveInterpolation.HasJetLimits.primeScale,
+      ``Preliminary.Exchange.ProjectiveInterpolation.primeNodes,
+      ``Preliminary.Exchange.ProjectiveInterpolation.inverseFrobenius,
+      ``Preliminary.Exchange.ProjectiveInterpolation.inverseFrobenius_fixed,
+      ``LocalGeometry.LinearSystems.ValuedSpace.traceFiltration,
+      ``LocalGeometry.LinearSystems.ValuedSpace.traceTo_val_sub_le,
+      ``LocalGeometry.LinearSystems.Subquotients.liftFromQuotient_comap,
       ``Preliminary.Exchange.HasProfileSplit.transport,
       ``Preliminary.Exchange.HasProfileSplit.of_threshold,
       ``Preliminary.Exchange.ProjectiveInterpolation.four_point_of_dense,
@@ -2652,6 +2799,75 @@ end
     ])
 
 
+def moving_comparisons(directory):
+    """Test the tuple, transfer and potential formulas at a fixed system."""
+    def section(module, i, j, names=()):
+        text = original(directory, module, (i, j)).rstrip()
+        for old, new in names:
+            text = text.replace(old, new)
+        return text
+
+    def header(module, i, j, proof, names=()):
+        text = section(module, i, j, names)
+        if not text.endswith(" := by"):
+            raise ValueError(f"Unexpected header {module}:{i}–{j}")
+        return text.removesuffix(" by") + " " + proof
+
+    labels = (
+        ("π", "δ"), ("w131897", "A.Ω"), ("w226370", "A.Ω → ℤ"), ("v780494", "A.probability"),
+        ("w361980 d", "SizeWitness A"),
+        ("A.M.F", "A.Global"), ("w992336", "exceptAtMost"),
+        ("w239044", "A.coupled"), ("A.w420401", "A.reduce"),
+        ("S.w515110", "S.ζ"), ("dist ", "A.distance P "),
+    )
+    variable = (
+        ("K.w919035", "Preconditions S b C J t Q"), ("w554842 K dep τ", "FrameBounds T Q"),
+        ("ι", "T.ι"), ("G.v995607 dep", "RankConstraint T.dep"),
+        ("a.v732368", "InBox B.q B.cap J Q"), ("a.w736792", "(B.admissible Q)"),
+        ("w874569 K a.q a.w734448", "SmallPoint B.q B.cap J Q"),
+        ("K.w717789 2", "(S.lam : ℝ) / (Q : ℝ) ^ 2"), ("K.J", "J"),
+        ("a.w653858 z", "M.Ψ (M.move z)"), ("V.w130487", "f"),
+        ("w689164", "LatticeExpression"), ("v783589", "All"), ("w756867", "leafCount"),
+        ("K.Q", "Q"),
+    )
+    return "\n".join([
+        """
+namespace OriginalMovingCuts
+open scoped NNReal Real
+open RationalAbcReading RationalAbcReading.LocalEstimate RationalAbcReading.Preliminary
+open RationalAbcReading.Preliminary.Selection RationalAbcReading.Preliminary.Selection.IntegerFrame
+open RationalAbcReading.Preliminary.ResidueSampling
+set_option smartUnfolding false
+variable {A : ArithmeticData}
+section
+variable {σ : Type} {n : ℕ}
+""",
+        section("P.M63113", 23, 24, labels),
+        "example (Z Z' : σ → A.Ω → ℤ) (δ : ℝ) : w587580 (A := A) Z Z' δ = Agrees A Z Z' δ := rfl",
+        "variable [Fintype σ] [DecidableEq σ]",
+        section("P.M18426", 16, 17, labels + (("w636742 (A : v746865)", "w636742 (A : ArithmeticData)"),
+                                             ("(A.res P).M.F", "A.Fibre P"))),
+        section("P.M18426", 22, 28, labels),
+        "example (S : SizeWitness A n) (Z : σ → A.Ω → ℤ) (a : σ × Fin n → ℝ≥0) (y : A.Global) (e p m : ℝ) :",
+        "    w660772 S Z a y e p m = CloseOn S Z a y e p m := rfl",
+        """
+end
+variable {T : RuleSystem} {S : SizeWitness A T.n} {b C Q : ℕ} {J t : ℝ}
+  {G : ResidueGeometry A} {D : RankReduction G} {B : IntegerFrame (T := T) S J}
+  {H : CutGeometry D} {f : IntegerAtom T → D.carrier}
+  {L : Levels.Geometry A} (model : Levels.LocalModel L)
+  (M : MovingCuts B H Q f) (hcoord : fromArithmetic A = Coordinates.experiment)
+  (samples : B.HasSamples) (R : TopControl M)
+include hcoord R in
+""",
+        header("P.M11911", 65, 67, "R.top hcoord h hs z x hz hx hw", variable),
+        "include hcoord model samples in",
+        header("P.M11911", 104, 107, "M.atom hcoord model h hs samples z x hz hx w869464", variable),
+        header("P.M86149", 29, 30, "UnitFiltrations.rank_to_distance hq hw"),
+        "end OriginalMovingCuts",
+    ])
+
+
 def potential_comparisons(directory):
     """Replay the unscaled estimates and the normalized model conclusion."""
     def section(module, i, j, names=()):
@@ -2722,6 +2938,286 @@ variable {A : ArithmeticData} {T₀ : RuleSystem} {S : SizeWitness A T₀.n}
     (fun r hr => ⟨w040236 r hr, fun l => (w573381.wt r hr l).imp_right And.left⟩) hadm hz hsmall
   exact ⟨L, fun x => (hL x).trans (value_eq _)⟩""", model),
         "end OriginalPotential",
+    ])
+
+
+def range_comparisons(directory):
+    """After level_comparisons, with IndividualSystems and LiftIteration imported."""
+    def replay(module, *rows):
+        examples = []
+        for start, end, proof in rows:
+            raw = original(directory, module, (start, end)).strip().removeprefix("private ")
+            if not raw.startswith("theorem ") or " :=" not in raw:
+                raise ValueError(f"Missing theorem at {module}:{start}–{end}")
+            head = raw.split(" ", 2)[2].split(" :=", 1)[0]
+            examples.append(f"example {head} := {proof}")
+        return "\n".join(examples)
+
+    def project(raw, rules):
+        for old, new in rules:
+            if old not in raw:
+                raise ValueError(f"Missing operation {old}")
+            raw = raw.replace(old, new)
+        return raw
+
+    candidate = project(original(directory, "P.M89781", (21, 25)), [
+        ("IsRat (d : v622112 A)", "IsRat (K : Cutoffs G)"), ("A.M.F", "A.Global"),
+        ("A.w152852", "A.regular"), ("y.v463997", "G.mean y"),
+        ("w032032 y R", "K.top y (-R) ∧ ∀ a > R, K.bottom y a"), ("d.D", "A.degree"),
+    ])
+    # Keep the source's universal quantifier over the finite test set.
+    finite = project(original(directory, "P.M40786", (54, 64)), [
+        ("∃ (y : A.M.F) (w757149 : Finset ℕ), ", ""),
+        ("A.w152852", "A.regular"), ("y.v463997", "G.mean y"),
+        ("y.step (t + 2) = ⊥", "K.bottom y (t + 2)"), ("y.step (-(t + 2)) = ⊤", "K.top y (-(t + 2))"),
+        ("d.D", "A.degree"), ("lo (", "levelLo ("), ("v489123", "logRatio"),
+        ("C₀", "10"), ("w131897", "A.Ω"), ("v642603", "Coordinates.Index"), ("w369767", "A.uniform"),
+        ("v973332.w662836 (Setoid.ker E) I", "DependsOn (Experiment.view X E) (I : Set Coordinates.Index)"),
+        ("v973332.w662836 (Setoid.ker L) I", "DependsOn (Experiment.view X L) (I : Set Coordinates.Index)"),
+        ("w631387 I (fun ω => E ω ≠ L ω)", "Coordinates.countOn I (fun ω => Experiment.view X E ω ≠ ((Experiment.view X L ω : ℤ) : ZMod _))"),
+        ("dist (A.w420401", "A.distance p (A.reduce"),
+    ])
+    supply = project(original(directory, "P.M54950", (15, 19)), [
+        ("w403962.w847092", "orderCutoff"), ("∀ {A : v746865} (d : v622112 A), d.w339979", "A.heightBound"),
+        ("w181769.w370106 d (fun p _ _ _ 𝒥 => w560388.w071719 (p := p) 𝒥) n 10 2", "LevelSupply A n"),
+    ])
+    numeric = project(original(directory, "P.M92557", (38, 40)).split(") : ", 1)[1].split(" :=", 1)[0], [
+        ("v594492 s", "t"), ("s.lam", "l"), ("s.J", "J"), ("s.w637976 n 10", "threshold n J"),
+        ("v739766 s", "slope t l"),
+    ])
+    return "\n".join([
+        """
+namespace OriginalCoordinateExperiment
+open RationalAbcReading.Preliminary RationalAbcReading.Preliminary.Levels
+open RationalAbcReading.Preliminary.ResidueSampling
+namespace RangeTests
+""",
+        original(directory, "P.M62159", (15, 18), (24, 26), (123, 123)),
+        original(directory, "P.M84161", (18, 18), (24, 25), (228, 228)),
+        original(directory, "P.M54950", (27, 27)),
+        """
+example : w349483 = errorUnit := rfl
+example : w288375 = splitPoint := rfl
+example (s : Sc) (n : ℕ) : s.v929462 n 10 = denominator n s.J := rfl
+example (s : Sc) (n : ℕ) : s.w637976 n 10 = threshold n s.J := rfl
+example {n : ℕ} {s : Sc} {t z : ℝ} {L : w131897 → ℤ} (adm : Admissible n s.J t s.lam)
+    (hz : s.w637976 n 10 ≤ z) (test : w080701.v322820 s.J z L) : w323743 s n 10 L := by
+  have h := Coordinates.choices_of_box adm hz (Coordinates.finiteBoxTest_iff.1 (w080701.finite_test_iff.1 test))
+  exact ⟨h.1, fun p => h.2 p.1 p.2.1 p.2.2⟩
+""",
+        replay("P.M28597", (13, 14, "growth_at w513829 hk h"), (17, 17, "sqrt_le_scale ht"),
+               (21, 21, "error_budget ht h"), (27, 28, "degree_budget ht h hl hl' hb")),
+        replay("P.M34694", (13, 16, "grow_interval hΔ hh base step"),
+               (116, 117, "split_cost w095346 hj hΔ h₁ h₂")),
+        replay("P.M72616", (21, 22, "splitPoint_bounds hz")),
+        replay("P.M92557", (9, 9, "error_step hx hu he hr"), (14, 15, "degree_step hx hL hr"),
+               (20, 21, "depth_covers w513829 hΔ"),
+               (66, 68, "degree_cap hl w513829 hσ hn hi₀ hi hw₀ hw hh")),
+        "example {n : ℕ} {J t l : ℝ} (adm : Admissible n J t l) : " + numeric + " := adm.iteration_bounds",
+        """
+end RangeTests
+end OriginalCoordinateExperiment
+namespace OriginalIndividualSystems
+open scoped NNReal
+open RationalAbcReading.Preliminary RationalAbcReading.Preliminary.Levels
+open RationalAbcReading.Preliminary.ResidueSampling
+variable {A : ArithmeticData} {G : Geometry A} {D : LocalModel G} {K : Cutoffs G}
+  {X : fromArithmetic A = Coordinates.experiment}
+""",
+        candidate,
+        """
+example (y : A.Global) (r B : ℝ) : IsRat K y r B ↔ Candidate K y r B :=
+  ⟨fun h => ⟨h.fin, h.mean, h.range, h.ht⟩, fun h => ⟨h.regular, h.mean, h.range, h.degree⟩⟩
+open Classical in
+example {n C : ℕ} {J t z : ℝ} {Λ : Finset ℝ} (𝒥 : SystemsAt D n J t Λ) (l : Λ)
+    (j : Fin n) (L : A.Ω → ℤ) (y : A.Global) (w757149 : Finset ℕ) :
+    FiniteLift K X 𝒥 C l j z L y w757149 ↔
+""",
+        finite,
+        """
+    := by
+  constructor
+  · intro h
+    exact ⟨h.regular, h.mean, h.upper, h.lower, h.degree, h.exceptional_card,
+      fun p h₁ h₂ hp E I he e f m => h.red p h₁ h₂ hp E he ⟨I, e, f, m⟩⟩
+  · rintro ⟨a, b, c, d, e, f, red⟩
+    exact ⟨a, b, c, d, e, f, fun p h₁ h₂ hp E he ⟨I, i, j, m⟩ => red p h₁ h₂ hp E I he i j m⟩
+""",
+        supply,
+        """
+example : w734085 (A := A) = ArithmeticSupply A := rfl
+example (read : ReadsLevels D K X) (U : PrimeSystems D) (sizes : QuantitativeLifts K U) :
+    w734085 (A := A) := arithmetic_supply read U sizes
+example (read : ReadsLevels D K X) : CommonSupply D := read.common
+end OriginalIndividualSystems
+""",
+    ])
+
+
+def recurrence_comparisons(directory):
+    """Independent projected checks for LiftRecurrence at a fixed compatible model."""
+    def passage(start, end):
+        raw = original(directory, "P.M54950", (start, end)).strip()
+        gate = "(∀ p, w875686 (𝒮 p)) → "
+        if gate not in raw:
+            raise ValueError(f"Missing model compatibility condition at P.M54950:{start}")
+        raw = raw.split(gate)[1]
+        for old, new in [
+            ("w439130.w181769.w978549 d 𝒮 (fun p => (𝒮 p).T.G j)", "Fits K T t j"),
+            ("w439130.w181769.w978549 d 𝒮 (fun p => (𝒮 p).T.G (j + 1))", "Fits K T t (j + 1)"),
+            ("s.w637976 n 10", "threshold n J"), ("s.lam", "l"), ("s.J", "J"),
+            ("w485201 s 5", "t⁻¹ ^ 5"), ("w485201 s 6", "t⁻¹ ^ 6"),
+            ("w349483", "errorUnit"), ("v594492 s", "t"), ("v739766 s", "slope t l"),
+            ("w288375", "splitPoint"),
+        ]:
+            raw = raw.replace(old, new)
+        return "  " + raw
+
+    return "\n".join([
+        """
+namespace OriginalLiftRecurrence
+open RationalAbcReading.Preliminary RationalAbcReading.Preliminary.Levels
+open RationalAbcReading.Preliminary.ResidueSampling
+variable {A : ArithmeticData} {G : Geometry A} {n : ℕ} {J t l : ℝ}
+    (K : Cutoffs G) (T : Target A n J)
+def shortRange (t l : ℝ) : Prop :=
+""",
+        passage(140, 141),
+        "def splitRange (t l : ℝ) : Prop := ∀ {j : ℕ} (z ε₁ ε₂ D₁ D₂ : ℝ),",
+        passage(131, 136),
+        "def fullRange (t l : ℝ) : Prop :=",
+        passage(145, 148),
+        """
+example (X : fromArithmetic A = Coordinates.experiment) (adm : Admissible n J t l) :
+    ShortSizes K T t l ↔ shortRange K T t l :=
+  ⟨fun h j hj z hz hz' => h j hj z hz hz' fun _ test => Experiment.choices_of_box X adm hz test,
+   fun h j hj z hz hz' _ => h j hj z hz hz'⟩
+
+example (X : fromArithmetic A = Coordinates.experiment) (adm : Admissible n J t l) :
+    SplitLaw K T t l ↔ splitRange K T t l := by
+  constructor
+  · intro h j z e f x y hj hz hz' he hf hx hy a b
+    exact h z e f x y hj hz hz' he hf hx hy a b fun _ test =>
+      Experiment.choices_of_box X adm (by linarith [adm.threshold_bounds.1]) test
+  · intro h j z e f x y hj hz hz' he hf hx hy a b _
+    exact h z e f x y hj hz hz' he hf hx hy a b
+
+example (X : fromArithmetic A = Coordinates.experiment) (adm : Admissible n J t l)
+    (o : Origin K T) (small : shortRange K T t l) (split : splitRange K T t l) :
+    fullRange K T t l :=
+  all_sizes X adm o (fun j hj z hz hz' _ => small j hj z hz hz')
+    (fun {_} z e f x y hj hz hz' he hf hx hy a b _ => split z e f x y hj hz hz' he hf hx hy a b)
+end OriginalLiftRecurrence
+""",
+    ])
+
+
+def short_comparisons(directory):
+    """After range_comparisons, with RationalAbc.ResidueEntropy imported."""
+    def raw(module, start, end=None):
+        return original(directory, module, (start, end or start)).strip()
+
+    def statement(module, start, end):
+        theorem = raw(module, start, end)
+        if not theorem.startswith("theorem ") or " :=" not in theorem:
+            raise ValueError(f"Missing theorem at {module}:{start}")
+        return "example " + theorem.split(" ", 2)[2].split(" :=")[0] + " := "
+
+    def project(src, *rules):
+        for old, new in rules:
+            if old not in src:
+                raise ValueError(f"Missing expression {old}")
+            src = src.replace(old, new)
+        return src
+
+    schemes = []
+    for i in (103, 107, 111):
+        line = raw("P.M78262", i, i + (i == 111)).replace("v559251 d T", "B.stage")
+        if i == 111:
+            line = line.replace("w485201 s a", "w485201 s 6")
+        schemes.append(line)
+    fixed = project(raw("P.M90697", 18, 20), ("(w042600 : ∀ p, w875686 (𝒮 p)) ", "")).removesuffix(" := by")
+    diagonal = "∃ y, IsRat d y (v594492 s + 1) (s.lam ^ 256) ∧ w439130.w181769.w076961 𝒮 (w485201 s 6) (w485201 s 6) y (fun p => (𝒮 p).T.G j) V"
+    def extract(text):
+        return project(text, ("w131897", "A.Ω"), ("w323743 s n 10", "(fromArithmetic A).ResidueChoices n J"),
+                       ("s.v115716 n 10 (ex n j)", "boxLimit n J j"),
+                       (diagonal, "AtSample K T t j (t⁻¹ ^ 6) (t⁻¹ ^ 6) (l ^ 256) V"))
+
+    short = project(raw("P.M54950", 140, 141), ("(∀ p, w875686 (𝒮 p)) → ", ""),
+                    ("s.w637976 n 10", "threshold n J"),
+                    ("w439130.w181769.w978549 d 𝒮 (fun p => (𝒮 p).T.G j)", "Fits K T t j"),
+                    ("w485201 s 6", "t⁻¹ ^ 6"), ("s.lam", "l")).replace("\n  ", "\n    ")
+    transfer = project(raw("P.M71891", 24, 25).split(" → ", 1)[1].removesuffix(" := by"),
+                       ("s.w637976 n C₀", "threshold n J"), ("v322820 s.J", "(fromArithmetic A).BoxTest J"),
+                       ("IsRat d y ((w439130.w181769.v594492 s) + 1) D →\n    w439130.w181769.w076961 𝒮 ς e y x L",
+                        "AtSample K T t j ς e D L"),
+                       ("s.w109547 1", "l⁻¹"), ("w439130.w181769.w978549 d 𝒮 x", "Fits K T t j"))
+    return "\n".join([
+        """
+namespace OriginalCoordinateExperiment.RangeTests
+open RationalAbcReading.Preliminary RationalAbcReading.Preliminary.Levels
+open RationalAbcReading.Preliminary.ResidueSampling
+namespace Sc
+""",
+        raw("P.M62159", 22), raw("P.M45816", 16), "end Sc", raw("P.M45816", 24),
+        "example (s : Sc) (n j : ℕ) : s.v115716 n 10 (ex n j) = boxLimit n s.J j := rfl",
+        statement("P.M32900", 152, 152) + "entropy_le_twice_sqrt h₀ h₁",
+        "example (s : Sc) (c : ℕ) (hJ : 1 ≤ s.J) (hl : 1 ≤ s.lam) (power : 3 * s.lam ^ (4 * c) ≤ s.J) :",
+        "    " + raw("P.M84917", 68, 69).split("v620471, ")[1].removesuffix(" := by"),
+        "  := fun _ _ h₀ hτ hN => entropy_decay hJ hl power h₀ hτ hN",
+        "example {n : ℕ} {s : Sc} {t : ℝ} (adm : Admissible n s.J t s.lam) :",
+        "    " + raw("P.M50577", 40, 41).split("v620471, ")[1].removesuffix(" := by").replace("C₀", "10"),
+        "  := fun p => adm.log_card p.1 p.2.2",
+        """
+namespace LocalAction
+variable {Γ : Type}
+abbrev Renaming := Coordinates.Renaming
+abbrev w328301 := {g : Equiv.Perm Coordinates.Outcome // ∃ I, Renaming g I}
+abbrev w205776 (g : w328301) (Z : w131897 → Γ) := Z ∘ g.1.symm
+open OriginalCoordinateExperiment.w080701
+""",
+        statement("P.M72875", 20, 21) + "Experiment.union_bound (X := Coordinates.experiment) rfl hb hc h",
+        statement("P.M12605", 70, 73) + """by
+  obtain ⟨g, hg, _, small⟩ := Coordinates.align_local h h' hl
+  exact ⟨⟨g, I, hg⟩, hg, small⟩
+""",
+        statement("P.M84161", 222, 223) + """by
+  obtain ⟨r, _, hi, small⟩ := Experiment.align_box (X := Coordinates.experiment) rfl
+    (Coordinates.finiteBoxTest_iff.1 (finite_test_iff.1 h))
+    (Coordinates.finiteBoxTest_iff.1 (finite_test_iff.1 h'))
+  obtain ⟨g, I, held, hg⟩ := hi
+  change ⇑r.symm = ⇑g at hg
+  have eq : r.symm = g := Equiv.ext (congrFun hg)
+  subst g
+  exact ⟨⟨r.symm, I, held⟩, small⟩
+end LocalAction
+end OriginalCoordinateExperiment.RangeTests
+
+namespace OriginalShortRange
+open RationalAbcReading.Preliminary RationalAbcReading.Preliminary.Levels
+open RationalAbcReading.Preliminary.ResidueSampling
+variable {A : ArithmeticData} {G : Geometry A} {n : ℕ} {J t l : ℝ}
+  {K : Cutoffs G} {T : Target A n J} {X : fromArithmetic A = Coordinates.experiment}
+""",
+        "example (B : Triangle K T t l) : " + schemes[0] + " := B.zero",
+        "example (B : Triangle K T t l) : " + schemes[1] + " := B.step",
+        "example (B : Triangle K T t l) : " + extract(schemes[2]) + " := B.extract",
+        "example (B : Triangle K T t l) " + extract(fixed) + " := B.bounded_sample hj V hV sz",
+        """example {j : ℕ} {z ς e ε D : ℝ} {L : A.Ω → ℤ}
+    (adm : Admissible n J t l) (laws : TransportLaws X K T t l j) :""",
+        "    " + transfer + """ := by
+  intro hz test sample fraction dist
+  obtain ⟨ht, _, hl, hJ, _⟩ := adm.basic
+  exact sample.transfer laws (by linarith [Nat.cast_nonneg (α := ℝ) n]) test
+    (fun _ a => Experiment.choices_of_box X adm hz a) fraction dist
+""",
+        """example (B : Triangle K T t l) (adm : Admissible n J t l) (inputs : EquivariantTargets X K T t) :""",
+        "    " + short + """ := by
+  intro j hj z hz hz'
+  exact B.short_sizes adm (inputs.transport adm) j hj z hz hz'
+    fun _ a => Experiment.choices_of_box X adm hz a
+end OriginalShortRange
+""",
     ])
 
 
@@ -3116,6 +3612,75 @@ def single_exchange_comparisons(directory):
         ("∀ a, S.v240138 ((y (v343061 p v)).step a)", "y (e v) ∈ B"), ("v343061 p", "e"),
         ("w926984 p", "J.interpolate"), ("S.w132972", "L"), ("w322081", "limitingGain"),
         ("w827764", "limitingMap"),
+    ])
+    # P.M91655 with the common radius R of P.M67832. Index by the
+    # nodes themselves. Here the coordinate transformation is σ.
+    # P.M04596. The geometric structure supplies separate hypotheses for
+    # equal norms, the background predicate and P.M14438:60–66. Compare
+    # the uniform error constant before checking the limiting equality.
+    even_clip = example("P.M04596", 18, 19, "theorem w823451",
+        "clipRound_mem top bot hy hc R a", [
+        ("theorem w823451 {S : w968921 M}", "example"), ("w559729 M", "LatticeFiltration A"),
+        ("S.v240138", "U"), ("w381057", "clipRound"),
+    ])
+    even_approx = example("P.M04596", 26, 26, "theorem w499979", "eventually_clipRound z", [
+        ("theorem w499979", "example"), ("w559729 M", "LatticeFiltration A"),
+        ("w381057", "clipRound"), ("M.v296260", "(totalValue A)"),
+    ])
+    even_round = example("P.M04596", 35, 36, "theorem w364917", "evenWeight_error ω e v", [
+        ("theorem w364917", "example"), ("wt p", "evenWeight p"),
+    ])
+    score_terms = [("w203314", "score"), ("w689577", "projectiveMap")]
+    response_terms = [("w322081", "limitingGain"), ("w827764", "limitingMap")]
+    weight_terms = [("w912014", "Maximizes"), ("wt p", "evenWeight p"), ("(ZMod p)[X]", "Polynomial (ZMod p)")]
+    direction_limit = example("P.M04596", 44, 48, "theorem v743481",
+        "weighted_direction_limit x hx C ω w814347 s", [
+        ("theorem v743481", "example"), ("w903466", "MetricCone"), ("w225675", "coneNorm"),
+        *score_terms, *response_terms, *weight_terms,
+    ])
+    even_terms = [("w926984 p", "J.interpolate"), ("v343061 p", "emb"), ("S.w132972", "L")]
+    even_error = example("P.M04596", 71, 75, "theorem w903768",
+        "J.even_fibre_error emb common top bot four scale finite C hy hw s e w814347", [
+        ("theorem w903768", "example"), *score_terms, *weight_terms, *even_terms,
+        ("w225675 S.tow067741.v204373", "r"), ("M.v296260", "(totalValue A)"),
+    ])
+    even_fibre = example("P.M04596", 106, 107, "theorem w393560",
+        "J.fibre_of_even emb common top bot four scale finite C hy hw s", [
+        ("theorem w393560", "example"), *response_terms, *even_terms,
+    ])
+    # P.M04596:85–87 uses P.M12300:91–93 only at a prime-field query.
+    prime_scale = example("P.M12300", 91, 93, "theorem w878228",
+        "by rw [inverseFrobenius_fixed]; exact (limits.primeScale integral four _ (inverseFrobenius_fixed K p) C e t z).symm", [
+        ("theorem w878228 [Algebra (ZMod p) K]", "example"), ("w926984 p", "J.interpolate"),
+        ("z s :=", "z (primeNodes K p t) :="), ("v343061 p", "primeNodes K p"), ("v485831 p e s", "inverseFrobenius K p e (primeNodes K p t)"),
+    ])
+    jet_matrices = project(original(directory, "P.M75980", (20, 21), (28, 32), (39, 40)), [
+        (".v663963", ".comap2"), ("{J : Type} [Fintype J]", "{J : Type} [Fintype J] [DecidableEq J]"),
+        (" : A[X]", " : K[X]"), ("* X", "* Polynomial.X"), ("(p : A × A)", "(p : K × K)"),
+        ("C (g", "Polynomial.C (g"),
+        ("(Fin 2) A", "(Fin 2) K"), ("(Fin e) A", "(Fin e) K"),
+    ])
+    jet_spaces = project(original(directory, "P.M91655", (28, 33), (35, 35)), [
+        ("⨅ v,", "⨅ v : ↥N,"), ("w264436 fun", "w264436 (M := M) fun"), ("∏ v,", "∏ v ∈ N,"), ("D.g v", "w004295 (σ v)"), ("(X ^", "(Polynomial.X ^"),
+        ("(D.z v).step", "z v"), ("D.R v", "R"), ("D.w492462", "(N.card * R : ℕ)"),
+        ("w889322 M", "∀ e' : ℕ, M.Sub (Fin e')"), ("D.w915440", "w915440 N σ R z"),
+        ("D.w643321", "w643321 N σ R z"), ("D.w524508", "(w524508 N σ R)"), ("v663963", "comap2"),
+    ])
+    jet_clip = example("P.M34577", 18, 20, "theorem w226867",
+        "ProjectiveInterpolation.clipRound_order bot h R a", [
+        ("theorem w226867 {M' : w322504.{0} K} (π : v785806 M M')", "example"),
+        ("M.F", "LatticeFiltration A"), ("M'.F", "LatticeFiltration B"), ("π.app Unit", "g"),
+        ("w381057", "ProjectiveInterpolation.clipRound"),
+    ])
+    jet_order = example("P.M12300", 69, 70, "theorem w246262",
+        "up.preservesSteps hq (fun _ _ => Iff.rfl) N z z' s h a", [
+        ("theorem w246262", "example"), ("w926984 p", "J.interpolate"),
+    ])
+    # Repeat the same archived conclusion for native subquotient models.
+    native_fibre = project(quotient_fibre, [
+        ("LatticeFiltration A", "LatticeFiltration (M.Sub Unit)"),
+        ("J.transfer_of_quotients I mono mono' lax four four' e L B small",
+         "J.transfer_of_native_limits Q e L B hq upstairs down four four' small"),
     ])
     transfer_rescale = example("P.M65763", 72, 74, "theorem w356510",
         "ProjectiveInterpolation.response_mul_prime_pow C ω j", [
@@ -3595,6 +4160,117 @@ include mono mono' lax four four' small in
         quotient_fibre,
         "end",
         """
+namespace JetSource
+open Polynomial RationalAbcReading.LocalGeometry.LinearSystems
+open ProjectiveInterpolation ProjectiveInterpolation.JetSteps
+variable {K : Type} [Field K] {M : ValuedSpace.{0} K}
+""",
+        jet_matrices,
+        example("P.M86677", 43, 43, "theorem w420380", "representative_ne_zero s",
+                [("theorem w420380", "example")]),
+        """
+example (s : OnePoint K) : w004295 s = nodeMatrix s := rfl
+example (s : OnePoint K) : v749107 s = representative s := rfl
+example (g : Matrix (Fin 2) (Fin 2) K) : w881701 g = linearForm g := rfl
+example (g : Matrix (Fin 2) (Fin 2) K) : w741098 g = changeMatrix g := rfl
+example (p : K × K) : w781849 p = evaluation p := rfl
+example (q : K[X]) : w165934 q = multiply q := rfl
+variable (N : Finset (OnePoint K)) (σ : OnePoint K → OnePoint K)
+  (R : ℕ) (z : OnePoint K → ℝ → M.Sub Unit)
+""",
+        jet_spaces,
+        """
+example (e : ℕ) : w915440 N σ R z e = constraints N σ R ⊥ z e := by
+  simp only [constraints, SubmoduleModel.Sub.pow_bot, sup_bot_eq] <;> rfl
+example (e e' : ℕ) : w643321 N σ R z e e' = JetSteps.span N σ R ⊥ z e e' := by
+  simp only [JetSteps.span, constraints, SubmoduleModel.Sub.pow_bot, sup_bot_eq] <;> rfl
+example : w524508 N σ R = denominator N σ R := rfl
+example (e : ℕ) : w977455 N σ R z e e = coefficients N σ R ⊥ z e := by
+  simp only [coefficients, JetSteps.span, constraints, SubmoduleModel.Sub.pow_bot, sup_bot_eq] <;> rfl
+example (a : ℝ) (s : OnePoint K) :
+    (w977455 N σ R z (v498322 N R a) (v498322 N R a)).map (w781849 (v749107 (σ s)) _) =
+      output N σ R ⊥ z s a := by
+  simp only [output, coefficients, JetSteps.span, constraints, SubmoduleModel.Sub.pow_bot, sup_bot_eq] <;> rfl
+end JetSource
+section
+open RationalAbcReading.LocalGeometry.LinearSystems
+variable {A B : Type} [CompleteValuedLattice A] [CompleteValuedLattice B] {g : A → B} (bot : g ⊥ = ⊥)
+include bot in
+""",
+        jet_clip,
+        """
+variable {K Y : Type} [Field K] [MetricSpace Y] [MetricCone Y] {M : ValuedSpace.{0} K}
+  (J : ProjectiveInterpolation K (LatticeFiltration (M.Sub Unit)) Y)
+  (N : Finset (OnePoint K)) (z z' : OnePoint K → LatticeFiltration (M.Sub Unit)) (s : OnePoint K)
+  {q : ℕ} {σ : ℕ → OnePoint K → OnePoint K}
+  (up : J.HasJetLimits (M := M) ⊥ id q σ) (hq : 1 < q)
+include up hq in
+""",
+        jet_order,
+        "end",
+        """
+section
+open RationalAbcReading.LocalGeometry.LinearSystems
+open ValuedSpace RationalAbcReading.Lifts.MetricCone
+open RationalAbcReading.Preliminary.Exchange.ProjectiveScore
+variable {K Y : Type} [Field K] [MetricSpace Y] [MetricCone Y] {M : ValuedSpace.{0} K}
+  {W : M.Sub Unit → Type} [∀ O, MetricSpace (W O)] [∀ O, MetricCone (W O)]
+  (J : ProjectiveInterpolation K (LatticeFiltration (M.Sub Unit)) Y)
+  (Q : ∀ O : M.Sub Unit, ProjectiveInterpolation K (LatticeFiltration ((M.subquotient O ⊤ le_top).Sub Unit)) (W O))
+  {p : ℕ} [Fact p.Prime] (e : OnePoint (ZMod p) ↪ OnePoint K)
+  (L : OnePoint K → LatticeFiltration (M.Sub Unit)) (B : Set (LatticeFiltration (M.Sub Unit)))
+  {q : ℕ} {σ : ℕ → OnePoint K → OnePoint K}
+  (hq : 1 < q) (upstairs : J.HasJetLimits (M := M) ⊥ id q σ)
+  (down : ∀ O, (Q O).HasJetLimits (M := M.subquotient O ⊤ le_top) ⊥ id q σ)
+  (four : J.FourPointProbe) (four' : ∀ O, (Q O).FourPointProbe)
+  (small : ∀ ε > 0, ∃ O : M.Sub Unit, val O ≤ ε ∧
+      (Q O).TransferLaw e (fun v => traceFiltration (b := O) (a := ⊤) le_top (L v))
+        (traceFiltration (b := O) (a := ⊤) le_top '' B))
+include hq upstairs down four four' small in
+""",
+        native_fibre,
+        "end",
+        """
+section
+open Filter Topology RationalAbcReading.LocalGeometry.LinearSystems
+open MetricCone ProjectiveInterpolation ProjectiveScore
+variable {K Y A : Type} [MetricSpace Y] [MetricCone Y] [CompleteValuedLattice A]
+  {p : ℕ} [Fact p.Prime] {U : A → Prop} (top : U ⊤) (bot : U ⊥)
+include top bot in
+""",
+        even_clip,
+        even_approx,
+        even_round,
+        direction_limit,
+        """
+variable (J : ProjectiveInterpolation K (LatticeFiltration A) Y)
+  (emb : OnePoint (ZMod p) ↪ OnePoint K) (L : OnePoint K → LatticeFiltration A)
+  {r : ℝ} (common : ∀ v, coneNorm (L (emb v)) = r)
+  (four : J.FourPointProbe) (scale : J.PrimeScale emb) (finite : J.EvenFibre emb L U)
+  (C : Finset (OnePoint (ZMod p))) {y : OnePoint K → LatticeFiltration A}
+  (hy : ∀ v ∈ C, ∀ a, U ((y (emb v)).step a))
+  {ω : OnePoint (ZMod p) → ℝ≥0} {w : OnePoint K → ℝ≥0}
+  (hw : ∀ v ∈ C, w (emb v) = ω v) (s : OnePoint (ZMod p))
+include top bot common four scale finite hy hw
+""",
+        even_error,
+        even_fibre,
+        "end",
+        """
+section
+open RationalAbcReading.LocalGeometry.LinearSystems
+open ProjectiveInterpolation
+variable {K Y : Type} [Field K] [MetricSpace Y] [MetricCone Y] {M : ValuedSpace.{0} K}
+  {p : ℕ} [Fact p.Prime] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K]
+  (J : ProjectiveInterpolation K (LatticeFiltration (M.Sub Unit)) Y)
+  (limits : J.HasJetLimits (M := M) ⊥ id p (inverseFrobenius K p))
+  (integral : J.IntegralJetSteps) (four : J.FourPointProbe)
+  (t : OnePoint (ZMod p)) (z : OnePoint K → LatticeFiltration (M.Sub Unit))
+include limits integral four in
+""",
+        prime_scale,
+        "end",
+        """
 namespace Scores
 open Polynomial Filter Topology RationalAbcReading.Preliminary.Exchange.ProjectiveScore
 variable {k : Type} [Field k] {a : OnePoint k → ℕ} {N : Finset (OnePoint k)} {f g f' g' : k[X]}
@@ -3689,10 +4365,14 @@ def comparisons(directory):
                       from_witness_comparisons(directory),
                       rank_selection_comparisons(directory),
                       integer_supply_comparisons(directory),
+                      moving_comparisons(directory),
                       potential_comparisons(directory),
                       residue_sampling_comparisons(directory),
                       coordinate_experiment_comparisons(directory),
                       level_comparisons(directory),
+                      range_comparisons(directory),
+                      recurrence_comparisons(directory),
+                      short_comparisons(directory),
                       local_estimate_comparisons(directory), local_arithmetic_comparisons(directory),
                       stage_lift_comparisons(directory),
                       single_exchange_comparisons(directory)])

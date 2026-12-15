@@ -3,8 +3,13 @@ import RationalAbc.WeightedPoint.StagePredicates
 import RationalAbc.Cutoff
 import RationalAbc.LogGap
 import RationalAbc.PrimeSelection
+import RationalAbc.PotentialTop
 import RationalAbc.LocalEstimate.Choice
 import RationalAbc.LocalEstimate.LengthBridge
+import RationalAbc.LocalEstimate.RankDefects
+import RationalAbc.ResidueEntropy
+import RationalAbc.LocalEstimate.MovingGrid
+import RationalAbc.LocalEstimate.GaussianFromSampling
 import RationalAbc.LocalEstimate.ConstraintSpaces
 import RationalAbc.LocalEstimate.Normalization
 import RationalAbc.LocalEstimate.ShiftCost
@@ -183,6 +188,12 @@ import RationalAbc.CenteredLimit
 import RationalAbc.TripleApproximation
 import RationalAbc.LocalEstimate.QuotientInterpolation
 import RationalAbc.LocalEstimate.QuotientTransfer
+import RationalAbc.LocalEstimate.JetSteps
+import RationalAbc.LocalEstimate.JetLimits
+import RationalAbc.LocalEstimate.JetTrace
+import RationalAbc.LocalEstimate.JetTransport
+import RationalAbc.LocalEstimate.EvenTransfer
+import RationalAbc.LocalEstimate.PrimeScaling
 import RationalAbc.DualSlice
 import RationalAbc.ThresholdBase
 import RationalAbc.FourPointLimit
@@ -316,5 +327,28 @@ theorem abc_and_logGap_of_sampled_rules
     (rules : Preliminary.RawRuleEstimate sampledLengthModel explicitGrowth) :
     AbcInequality ∧ LogGap 12 78 :=
   abc_and_logGap_of_local_estimates sampledLengthModel sampled_length_estimate rules
+
+-- Here the Gaussian laws are explicit inputs. The grid uses the same
+-- residue experiment, reductions and Gaussian cuts as the unit spaces.
+open LocalGeometry.PrimeGeometry.Estimates in
+theorem abc_and_logGap_of_prime_model
+    (A : PrimeArithmetic) (U : A.UnitSpaces) (normal : A.GaussianLaws)
+    (sizes : Preliminary.SizeConstruction (Preliminary.CertifiedSizes A.arithmetic))
+    (grid : Preliminary.Selection.GridSupply (A.cuts normal U.steps) A.experiment_eq) :
+    AbcInequality ∧ LogGap 12 78 :=
+  abc_and_logGap_of_sampled_rules (U.sampled_rules_of_units normal sizes grid)
+
+-- The sampling clause gives the Gaussian laws for these exact families.
+-- The same degree and reduction indices control both rank and potential.
+-- UnitModel.FrameData still requires motions, upper control, height
+-- compatibility and the congruence and Liouville bounds.
+open LocalGeometry.PrimeGeometry.Estimates in
+theorem abc_and_logGap_of_moving_grid
+    (A : PrimeArithmetic) (U : LocalGeometry.PrimeCosts.UnitModel A)
+    {L : Preliminary.Levels.Geometry A.arithmetic} (model : Preliminary.Levels.LocalModel L)
+    (sizes : Preliminary.SizeConstruction (Preliminary.CertifiedSizes A.arithmetic))
+    (grid : U.MovingGrid A.gaussian_laws) :
+    AbcInequality ∧ LogGap 12 78 :=
+  abc_and_logGap_of_sampled_rules (U.sampled_rules_of_moving_grid A.gaussian_laws model sizes grid)
 
 end RationalAbcReading
