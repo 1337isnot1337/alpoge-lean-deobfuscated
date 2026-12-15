@@ -2,7 +2,7 @@ import Integration.CoordinateKernel
 import Integration.LocalParameters
 import Integration.LocalGeometry
 import Integration.LocalArithmetic
-import P.M72799
+import Integration.CellRepresentation
 import P.M77216
 import Integration.LiftWeightBounds
 import P.M86419
@@ -52,7 +52,9 @@ Integration.RelativeLowerBound turn the span and kernel estimates
 into bounds on relative length. Integration.CellTrace shows that the trace of a
 subspace split by the measurable cells is graded. Integration.ApproximateLifts
 composes the trace with a finite grid lift. Integration.UniformLiftScale
-chooses a scale independently of the space and the cell grid. Other inputs come from project 11.
+chooses a scale independently of the space and the cell grid. Integration.CellRepresentation
+groups the fine labels and constructs the Witt polynomial action on cells.
+Other inputs come from project 11.
 -/
 
 namespace RationalAbcReading.Original
@@ -65,7 +67,6 @@ open w439130.w873140 renaming
 -- Source references follow the argument order of the constructor.
 open w439130.w873140 renaming
   w514697 → extendWithThresholds,          -- P.M86419, line 196
-  w662427 → constructCellRepresentation,   -- P.M72799, line 384
   w081014 → combineLocalBounds             -- P.M77216, line 86
 
 -- Project 11 · P.M02305 · lines 28–31
