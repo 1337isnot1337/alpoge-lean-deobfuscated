@@ -67,7 +67,7 @@ Write $A,B,G$ for the normalized sums of $a_v,b_v,g_v$ against $\log Nv$ and $H=
 * When both invariants are nonzero, $D\le H$, $3A\le H$ and $2B\le H+\log 2$. Thus $A+B\le 5H/6+(\log 2)/2$.
 * When either invariant vanishes, $D\le 5T+12\log 6$. Here $j$ is 0 or 1728. The proof handles this case before the call to abc at $x$.
 
-`P.M14037 482–538` combines the estimates. In the first case, summing the local inequality gives $G+R(x)\le A+B+T+4\log 6$. Since $G\ge0$, adding $G$ to the abc estimate and inserting the bound on $A+B$ yields
+`P.M14037 377–439, 482–538` combines the estimates. In the first case, summing the local inequality gives $G+R(x)\le A+B+T+4\log 6$. Since $G\ge0$, adding $G$ to the abc estimate and inserting the bound on $A+B$ yields
 
 $$
 \frac{1-5\epsilon}{6}H
@@ -84,9 +84,9 @@ $$
 \frac{6(1+\epsilon)}{1-5\epsilon}=6+\frac1{m+1}.
 $$
 
-`P.M20432 15–35, 47–75` obtains additive cost $7C(d,t)+56$ for the maximum. The common public allowance $7C(d,t)+72$ also covers restoring $\log1728$ in the $j$ estimate. `Statements.SzpiroConjectureProvedA 9–42` transports **only the first projection** of `w336477`, the discriminant bound, along with a separate proof of `Computable₂`.
+`P.M20432 15–35, 37–45, 47–75` obtains additive cost $7C(d,t)+56$ for the maximum. The common public allowance $7C(d,t)+72$ also covers restoring $\log1728$ in the $j$ estimate. `Statements.SzpiroConjectureProvedA 9–42` transports **only the first projection** of `w336477`, the discriminant bound, along with a separate proof of `Computable₂`.
 
-For computability, `P.M15099 24–30, 41–44` expresses the tower by primitive recursion. `P.M59046 14–28` composes a computable binary function with $m\mapsto36m+40$ and $u\mapsto7u+72$. `P.M25538 76–77` extracts precisely this component. It is the numerical constant function whose computability is asserted.
+For computability, `P.M15099 24–30, 41–44` expresses the tower by primitive recursion. `P.M59046 13–28` composes a computable binary function with $m\mapsto36m+40$ and $u\mapsto7u+72$. `P.M25538 76–77` extracts precisely this component. It is the numerical constant function whose computability is asserted.
 
 ## Part B in project-10
 
@@ -98,7 +98,7 @@ $$
 f+\operatorname{componentCount}(\kappa)=v_p(\Delta_U)+1.
 $$
 
-`conductorExponent` takes the infimum of those natural numbers, and `conductor` forms $N=\prod_p p^{f_p}$. For type $\mathrm I_n$ the component count is $\max(n,1)$, giving zero at $n=0$ and one at $n>0$.
+`conductorExponent` takes the infimum of those natural numbers, and `conductor` forms $N=\prod_p p^{f_p}$. For a model of type $\mathrm I_n$, the discriminant valuation is $n$ and the component count is $\max(n,1)$. The candidate exponent $f=n+1-\max(n,1)$ is zero at $n=0$ and one at $n>0$ (`Statements.SzpiroConjecture 105–106, 136–137, 151–153`).
 
 The proof first works with $T_W=Q(c_4,\Delta)$, where
 $Q(x,z)=\prod_{p\mid z}p^{1+\mathbf1_{p\mid x}}$ (`P.M44073 11–19`). `P.M60503 55–64` and `P.M15595 39–71` give exponent zero off $\Delta$, one at primes dividing $\Delta$ but coprime to $c_4$, and between 2 and $2+v_p(1728)$ at primes dividing both $\Delta$ and $c_4$. `P.M93117 31–48, 61–71` reduces the product to primes dividing $\Delta$ and gets $1\le N$ and $T_W\mid N$. This is the direction needed to replace $T_W$ by $N$.
@@ -114,8 +114,8 @@ $$
 `P.M04824 9–10, 15–25` supplies integer abc at index $n+5$ via `P.M15099 12–18` and `P.M51623 25–35`. The input in `P.M71087 10–13` bounds $c$ for positive coprime $a+b=c$ by $K\operatorname{rad}(abc)^{1+\epsilon}$. Follow `P.M56423 9–11` into `P.M75345 16–19, 63–76`.
 
 1. Choose the largest positive $u$ with $c_4=u^4x$ and $c_6=u^6y$ for integers $x,y$. `P.M15763 10–19, 42–61` compares the integral short model with coefficients $-27x,-54y$ to the original. Its discriminant is $(6/u)^{12}\Delta$, so minimality forces $u\le6$. This explains the bounded search in `P.M63382 49–73`. No prime can divide $x$ to order at least 4 and $y$ to order at least 6 simultaneously.
-2. Put $z=x^3-y^2\ne0$, $M=\max(|x|^3,y^2,|z|)$. For $xy\ne0$, divide the signed triple $x^3,-y^2,z$ by $g=\gcd(x^3,-y^2)$ before applying abc (`P.M86726 36–55`). The prime-by-prime divisibility at `P.M72165 64–109` gives $g\operatorname{rad}(|q|)\mid |xy|Q(x,z)$ for $q$ the product of the divided terms. Thus $M\le K(|xy|Q(x,z))^{1+\epsilon}$. Since $|xy|^6\le M^5$, this gives $M^{(1-5\epsilon)/6}\le K Q(x,z)^{1+\epsilon}$. `P.M72165 184–268` handles zero invariants separately and carries out the estimate.
-3. Since $u^{12}z=1728\Delta$, the extra primes 2 and 3 contribute at most $2^2 3^2=36$ to $Q(x,z)$ beyond $T_W$. `P.M63382 75–108` restores the factor $u^{12}$ and `P.M75345 40–49, 63–76` uses monotonicity to obtain
+2. Put $z=x^3-y^2\ne0$, $M=\max(|x|^3,y^2,|z|)$. For $xy\ne0$, divide the signed triple $x^3,-y^2,z$ by $g=\gcd(x^3,-y^2)$ before applying abc (`P.M86726 36–55`). The prime-by-prime divisibility at `P.M72165 64–109` gives $g\operatorname{rad}(|q|)\mid |xy|Q(x,z)$ for $q$ the product of the divided terms. Thus $M\le K(|xy|Q(x,z))^{1+\epsilon}$. Since $|xy|^6\le M^5$, this gives $M^{(1-5\epsilon)/6}\le K Q(x,z)^{1+\epsilon}$. `P.M72165 149–268` handles zero invariants separately and carries out the estimate.
+3. Since $u^{12}z=1728\Delta$, the extra primes 2 and 3 contribute at most $2^2 3^2=36$ to $Q(x,z)$ beyond $T_W$. `P.M63382 75–108` restores the factor $u^{12}$ and `P.M75345 21–30, 40–49, 63–76` uses monotonicity to obtain
    $$
    \max(|c_4|^3,c_6^2,1728|\Delta|)\le B^{12}.
    $$

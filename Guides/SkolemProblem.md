@@ -88,7 +88,7 @@ An empty sum gives zero at every index of this class. Otherwise suppose the sum 
 
 **Every polynomial evaluates to zero.** Choose any surviving $Q_b$. Its leading coefficient is a nonzero algebraic integer, so some embedding gives it absolute value at least one.
 All coefficients have absolute value at most a common $R$ in that embedding.
-The Cauchy root bound gives $m\le R+1$ (`P.M97121 10–48`). This is the branch in `P.M28172 49–54`.
+The Cauchy root bound gives $m\le R+1$ (`P.M97121 10–49`). This is the branch in `P.M28172 49–54`.
 
 **At least one polynomial evaluates to a nonzero value.** Here the proof uses the arithmetic estimate in `P.M44426 86–99`.
 For $n$ bases, polynomial degrees bounded by $e$ and field degree $d$, the estimate bounds the index by
@@ -136,7 +136,7 @@ Starting at $k!+H+490$, iterate $x\mapsto2^x$ seven times to get $T$ (**S** 124�
 * If $u_m\ge0$ for every $m\le T$, then $u_m\ge0$ for every $m$.
 
 The second implication needs a way to detect late failures even without an eventual sign hypothesis.
-In `P.M76481 172–199`, assume a negative term beyond the proposed finite test. Pass to its residue class and use agreement of signs with the dominant sum.
+In `P.M76481 130–199`, assume a negative term beyond the proposed finite test. Pass to its residue class and use agreement of signs with the dominant sum.
 An imported bound on a negative value of the dominant sum gives another negative term in the same class inside the tested prefix, a contradiction.
 `P.M76481 201–209` supplies two results. `P.M76209 159–182` enlarges their cutoffs to the same explicit $T$.
 The list decision in `P.M89629 22–30` uses computable bounds via `P.M01656 45–52`.

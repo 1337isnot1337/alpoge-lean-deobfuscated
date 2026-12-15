@@ -48,7 +48,7 @@ case split in `P.M45988 164–175`. Follow the sparse case first.
    to be negative multiples of a common denominator. The section identity
    would violate the lower bound. See `P.M45988 58–87`.
 4. The two power bounds fit inside the stated bound after changing the constant
-   (`P.M45988 89–100` and `P.M45988 144–159`).
+   (`P.M45988 89–159`).
 
 Other branches include a univariate composition of outer degree at least two
 and an affine transform of $u^2-\Delta v^2$ for nonsquare integral $\Delta$.
