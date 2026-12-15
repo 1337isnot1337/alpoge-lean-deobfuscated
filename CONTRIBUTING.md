@@ -41,6 +41,12 @@ For example, project 11 uses `w351061.w719260` for the tower function. P.M12451 
 
 To reproduce the 360 block comparisons, run `python3 scripts/align.py ARITHMETIC_DIRECTORY data` with the extracted upstream directory containing the project folders. It checks source digests and matches declarations after normalizing whitespace and substituting ASCII identifiers. Each retained block has at least three distinct substitutions. A match suggests a name. Lean must still check any claimed equality.
 
+## Moving a translation from draft to checked
+
+Start with a whole source module in the [teaching table](PROGRESS.md#teaching-translations-by-source-module). Check the explanation against the hypotheses and proof, including the private lemmas. Add a short note to [the verification guide](VERIFICATION.md) describing the main step. Only list modules covered by a complete comparison table.
+
+Run the matching replay, for example `python3 scripts/verification.py mordell-arithmetic ARCHIVE_DIR --record`. This builds the translations, compares their declarations and checks every mapped axiom dependency before writing [the results](data/checked.tsv). Mark each reviewed row in the teaching table and update both progress counts. If a checked file changes, review the affected explanations and rerun its replay. A passing source-only check confirms the recorded inputs still match. Lean runs separately.
+
 ## Report what you checked
 
 Run `python3 scripts/check.py` from the repository root with Python 3.11 or later. The same check runs on pushes and pull requests. It verifies recovery of every draft in the proof library, checks the entry files against the source inventory, traces the rational abc imports, checks source ranges and compares the draft counts with the progress tables. This check does not run Lean.
