@@ -1866,6 +1866,18 @@ The [ledger](data/abc-scale-comparison.tsv) pairs one structure with its 23 supp
 | P.M60705 | [Five compatibility laws](RationalAbc/LocalEstimate/ScaleCompatibility.lean#L31). The two envelope and two atom identities rescale the parameters. The fifth says that reducing an integer modulo pⁿ preserves all translated weight spaces of depth at most n. |
 | P.M04007 | [Proof of compatibility](RationalAbc/LocalEstimate/ScaleComparison.lean#L266). Finite intersections become meets and unions become joins. Substituting the twisted steps identifies the two evaluations. Congruent representatives have identical truncated Witt points, so the polynomial constraint survives reduction. |
 
+## Thresholds on weighted Gaussian coordinates
+
+The [ledger](data/abc-threshold-construction.tsv) follows all 23 declarations of P.M86419. The [replay](scripts/check_threshold_construction.py) compares types and the four definition values after projecting the source interfaces. It reads the theorem statements from the archive and uses the translated proofs. It also checks the projected P.M57609:12–14 target. This is a conditional construction.
+
+The first six declarations (lines 23–52) use [BlockImages](RationalAbc/LocalEstimate/ThresholdBlocks.lean). They retain the cyclic spans, length-preserving maps and two image laws of P.M30832. The [adapter](RationalAbc/LocalEstimate/ThresholdBlocks.lean#L162) shows how the single-twist identity from P.M73559:162 and the sum and splitting identities of P.M16955:107,121 supply the two shift assumptions. Those results and the model remain inputs here.
+
+From line 54 the [smaller interface](RationalAbc/LocalEstimate/GaussianData.lean#L126) suffices. It assumes positive κ, bounded levels, uniform labels, the linear laws, Gaussianity for the chosen tuple, the model and its twisted step formula, and the two shift identities. The proof of line 57 uses the untwisted model on single-coordinate weights and P.M64333:13 in place of the two signed lifts. Lines 88 and 94 identify the sum with a single weight. For lines 155, 162 and 168 the replay also proves the sum statements by rewriting with that equality and the model’s step formula. The regression calculation reuses [the scalar argument](RationalAbc/LocalEstimate/ThresholdRegression.lean).
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M86419 | [Construct the shifted thresholds](RationalAbc/LocalEstimate/ThresholdConstruction.lean#L240) — A three-selector sum yields variance (4j + 2)κ and residual variance 2κ j/(j + 1). Couple it to the observed coordinates and pull the Gaussian bound back to cells. The original model is preserved. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2024,6 +2036,7 @@ python3 scripts/verification.py abc-gaussian-couplings ARCHIVE_DIR
 python3 scripts/verification.py abc-character-duality ARCHIVE_DIR
 python3 scripts/verification.py abc-pointed-action ARCHIVE_DIR
 python3 scripts/verification.py abc-scale-comparison ARCHIVE_DIR
+python3 scripts/verification.py abc-threshold-construction ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

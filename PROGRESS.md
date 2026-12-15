@@ -18,7 +18,7 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**575 whole-file translations** · **514 checked translations** · 61 drafts remaining
+**575 whole-file translations** · **515 checked translations** · 60 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
@@ -465,7 +465,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M85644 | [Variable support of divisors](RationalAbc/Elimination/Support.lean) · [Checked](VERIFICATION.md#polynomial-elimination) |
 | P.M86073 | [Averaging one step at a time](RationalAbc/Lifts/GeodesicOrbits.lean) · [Checked](VERIFICATION.md#invariant-centers-and-averages-over-finite-orbits) |
 | P.M86354 | [Witt pseudo-inverses and minor elimination ideals](EffectiveSubspace/Basic.lean) · [Checked](VERIFICATION.md#effective-subspace) |
-| P.M86419 | [Extend the geometric point by thresholds](Integration/ThresholdExtension.lean) |
+| P.M86419 | [Construct the shifted thresholds](RationalAbc/LocalEstimate/ThresholdConstruction.lean) · [Checked](VERIFICATION.md#thresholds-on-weighted-gaussian-coordinates) |
 | P.M86572 | [A Bézout identity for lifted factors](RationalAbc/UniformTransfer/BezoutIdentities.lean) · [Checked](VERIFICATION.md#substitution-and-lifting-through-the-stages) |
 | P.M86611 | [One joint model for all coordinates](RationalAbc/LocalEstimate/JointCells.lean) · [Checked](VERIFICATION.md#boolean-cells-and-l-coordinates) |
 | P.M86852 | [Extremal weights in products](RationalAbc/Elimination/ProductWeights.lean) · [Checked](VERIFICATION.md#witt-support-and-grid-slices) |
