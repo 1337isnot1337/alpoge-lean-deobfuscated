@@ -21,7 +21,7 @@ absolute term is at most `exp A * rad(|product|)^4`. The output is
 injectivity for **odd** `n > 24 + 2*A`. This passage does not supply the
 radical bound or specialize it to the published tower cutoff.
 
-Source: Alpöge, Anonymous and Claude, project-03, P.M15143, lines 302–360.
+Source: published archive, project-03, P.M15143, lines 302–360.
 All three source theorem types are retained; the shared scaling identity
 and tuple-normalization lemmas are private factorizations of the proof.
 The primitive collision theorem (source lines 205–300) is proved in the preceding teaching module.

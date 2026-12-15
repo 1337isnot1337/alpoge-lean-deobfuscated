@@ -15,7 +15,7 @@ The imported radical estimate puts every coordinate in `{-1, 0, 1}`.
 Odd powers fix these values, so `a - c = 3 * (e - b)`. Since `a - c`
 lies between `-2` and `2`, it must be zero.
 
-Source: Levent Alpöge, Anonymous and Claude, project-03, P.M15143.
+Source: published archive, project-03, P.M15143.
 These are the two theorems at lines 205–209 and 211–300. The adaptation
 factors the common triple certificate and the zero-value obstruction;
 both original theorem types are retained. The reversible reading is

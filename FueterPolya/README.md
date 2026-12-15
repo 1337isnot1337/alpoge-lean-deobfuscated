@@ -1,7 +1,7 @@
 # A radical bound implies injectivity of weighted odd powers
 
-This teaching adaptation covers the ten declarations of the Alpöge,
-Anonymous and Claude [archive][]’s project-03 module `P.M15143`. It keeps
+This teaching adaptation covers the ten declarations of the published
+[archive][]’s project-03 module `P.M15143`. It keeps
 the [reversible reading edition][mirror] unchanged.
 
 The conclusion is that `(x,y) ↦ x^n + 3*y^n` is injective on rational

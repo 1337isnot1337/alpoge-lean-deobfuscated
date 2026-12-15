@@ -3,7 +3,7 @@ import P.Arithmetic.R.RationalPolynomialBijectionReductions
 /-!
 # Small powers and nonvanishing subsums in the Fueter–Pólya reduction
 
-Adapted from the Alpöge–Anonymous–Claude archive, project-03, `P.M15143`, lines 8–65.
+Adapted from the published archive, project-03, `P.M15143`, lines 8–65.
 The import is the reading edition of the original `P.M89084`; its
 `PrimitiveSumRadicalBound` is the input to the next stage, not to these four lemmas.
 
