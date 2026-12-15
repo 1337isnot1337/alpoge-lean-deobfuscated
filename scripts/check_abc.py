@@ -56,6 +56,7 @@ run_cmd do
       ``Elimination.map_integer_aeval, ``Elimination.integer_witt_aeval,
       ``Elimination.grid_scaled_slot_sum, ``Elimination.grid_digit_weight_sum,
       ``Elimination.grid_substitution_eval, ``Elimination.grid_substitution_weight,
+      ``Elimination.grid_extension_of_vanishing_transport,
       ``Membership.intCast_degreeBound, ``Membership.weight_of_totalDegree,
       ``Elimination.variable_mem_coordinateComplement,
       ``Elimination.isolateCoordinate_X_self,
@@ -503,6 +504,9 @@ def preliminary_comparisons(directory):
         "set_option smartUnfolding false",
         original(directory, "P.M35199", (5, 5), (9, 13), (46, 46)),
         original(directory, "P.M18430", (15, 15), (17, 18), (25, 32), (47, 47)),
+        "namespace w439130.w846084",
+        original(directory, "P.M00775", (92, 92)),
+        "end w439130.w846084",
         original(directory, "P.M87160", (6, 8), (17, 25)),
         original(directory, "P.M09895", (16, 23), (38, 43), (114, 114)),
         original(directory, "P.M09223", (18, 18), (20, 20), (32, 32)),
@@ -527,6 +531,9 @@ open RationalAbcReading.Preliminary renaming
         "  exact iteration_cost_le_amplification hk a s n",
         """
 example : w846084.w158538 = GridExtension := rfl
+example : w846084.w556550 = RationalAbcReading.Elimination.GridExtensionReduction := rfl
+example (h : RationalAbcReading.Elimination.GridSubstitutionVanishing) : w846084.w556550 :=
+  RationalAbcReading.Elimination.grid_extension_of_vanishing_transport h
 example : w846084.w892680 = factorialGridBound := rfl
 example : w600693 = GridExtension recursiveGridBound := rfl
 example : w004386 = slack := rfl

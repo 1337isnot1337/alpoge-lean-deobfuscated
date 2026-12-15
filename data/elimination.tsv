@@ -203,3 +203,5 @@ project-11	P.M21505	79	w357961.w560388.w846893.w769929.w026292	theorem	RationalA
 project-11	P.M62496	27	w357961.w560388.w846893.val	def	RationalAbcReading.Elimination.operatorValue	RationalAbc/Elimination/WittRepresentationConvolution.lean	204
 project-11	P.M62496	30	w357961.w560388.w846893.w710721	structure	RationalAbcReading.Elimination.WittOperatorRepresentation	RationalAbc/Elimination/WittRepresentationConvolution.lean	209
 project-11	P.M62496	37	w357961.w560388.w846893.w189907	def	RationalAbcReading.Elimination.operatorDegreeSpan	RationalAbc/Elimination/WittRepresentationConvolution.lean	323
+project-11	P.M00775	92	w439130.w846084.w556550	def	RationalAbcReading.Elimination.GridExtensionReduction	RationalAbc/Elimination/GridExtensionCore.lean	39
+project-11	P.M78561	9	w439130.w846084.w932055	theorem	RationalAbcReading.Elimination.grid_extension_of_vanishing_transport	RationalAbc/Elimination/GridExtensionCore.lean	45
