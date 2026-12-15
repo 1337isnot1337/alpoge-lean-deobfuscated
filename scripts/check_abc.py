@@ -142,6 +142,8 @@ run_cmd do
       ``Elimination.first_derivative_preserves_omitted_top_coordinate,
       ``Elimination.first_derivative_omitted_top_coordinate_zero,
       ``Elimination.exists_last_nonzero_iterate,
+      ``Elimination.weight_of_aeval_difference, ``Elimination.translated_variable_weight,
+      ``Membership.digitWeight_eq,
       ``Elimination.product_weight_extremes, ``Elimination.ideal_power_derivative_bound,
       ``LocalEstimate.explicit_height_bounds, ``LocalEstimate.scale_inequalities,
       ``LocalEstimate.choose_local_parameters, ``LocalEstimate.gaussianPairs_eq_withDensity,
@@ -1294,6 +1296,56 @@ def omitted_coordinate_comparisons(directory):
     ])
 
 
+def negative_filtration_comparisons(directory):
+    """Check P.M04901:36 and the translated filtration after coordinate_definitions."""
+    # As in all_weights, share the filtration type only after checking its fields.
+    record = original(directory, "Q.M32042", (17, 20)).replace("w560912", "Filtration")
+    if record not in (ROOT / "RationalAbc/Weights/Filtration.lean").read_text(encoding="utf-8"):
+        raise ValueError("The filtration structure differs from Q.M32042")
+    # The reading of this private helper introduces K before the index type.
+    header = original(directory, "P.M28137", (297, 298)).strip()
+    if not header.startswith("private theorem w101100 ") or not header.endswith(" := by"):
+        raise ValueError("Unexpected P.M28137 coefficient header")
+    body = header.removeprefix("private theorem w101100 ").removesuffix(" := by")
+    binders, prop = body.split(" :\n")
+    return "\n".join([
+        "section\nopen RationalAbcReading.Elimination RationalAbcReading.Membership",
+        "namespace w548559",
+        "abbrev w560912 (S : Type*) [CommRing S] := RationalAbcReading.WeightedCount.Support.Filtration S",
+        original(directory, "Q.M32042", (35, 36)),
+        "end w548559",
+        original(directory, "Q.M18194", (7, 34), (230, 249), (325, 325)),
+        original(directory, "P.M04901", (7, 13)),
+        original(directory, "P.M04901", (36, 38)).replace("theorem w032307", "example").rstrip()
+            + "\n  exact weight_of_aeval_difference (p := p) hm hγ hc hu P",
+        "end w665400\nend w357961.w560388.w846893.w600693",
+        original(directory, "P.M28137", (8, 11), (87, 88), (152, 152), (244, 245), (267, 272)),
+        """
+example (n : ℕ) (T : Finset ι) (y : w300491 p ι K) :
+    w039200 dep K n T y = translatedNegativeDigitFiltration (dep := dep) (K := K) n T y := rfl
+""",
+        original(directory, "P.M28137", (279, 281)).replace("private theorem w793526", "example").rstrip()
+            + "\n  exact digitWeight_eq (p := p) (dep := dep) n T l hj",
+        original(directory, "P.M28137", (314, 316)).replace("theorem w651624", "example").rstrip()
+            + "\n  exact translated_variable_weight (n := n) (dep := dep) T y l hm",
+        "end ring\nend w357961.w560388.w846893",
+        "namespace w357961.w560388.w846893\nopen MvPolynomial",
+        "def originalDifferenceCoeff : Prop := ∀ {p : ℕ} [Fact p.Prime] {K : Type} [CommRing K] "
+        + f"{{ι : Type}} {{dep : ι → ℕ}} {binders}, {prop}",
+        """
+open Lean Meta in
+run_meta do
+  let n := mkPrivateNameCore `RationalAbc.Elimination.NegativeDigitFiltration
+    `RationalAbcReading.Elimination.translate_difference_coeff
+  let info ← getConstInfo n
+  unless ← isDefEq info.type (mkConst ``originalDifferenceCoeff) do
+    throwError "Different translated coefficient statement for {n}"
+end w357961.w560388.w846893
+end
+""",
+    ])
+
+
 def comparisons(directory):
     # Recreate just the original definitions in their own namespaces. Omit the
     # imports and unused sections, leaving the mathematical statements unchanged.
@@ -1311,6 +1363,7 @@ def comparisons(directory):
                       representation_comparisons(directory),
                       strict_operator_comparisons(directory),
                       conjugated_coordinate_comparisons(directory),
+                      negative_filtration_comparisons(directory),
                       elimination_comparisons(directory), uniform_comparisons(directory),
                       multislot_comparisons(directory),
                       omitted_coordinate_comparisons(directory),
