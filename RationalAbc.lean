@@ -223,6 +223,8 @@ import RationalAbc.Lifts.TransferModelError
 import RationalAbc.Lifts.LiftSelectionContract
 import RationalAbc.Lifts.SinglePreStep
 import RationalAbc.Lifts.ShiftWidthAndPre
+import RationalAbc.Lifts.BoxAverageEstimate
+import RationalAbc.Lifts.ColumnInductionSteps
 import RationalAbc.UniformTransfer.Assembly
 import RationalAbc.SingleExchange
 import RationalAbc.ExchangeUniformity
