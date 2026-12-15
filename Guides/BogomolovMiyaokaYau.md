@@ -61,7 +61,38 @@ Thus $H_2-H_1\ge\kappa$ by the rank formulas below. This direction suffices for 
 
 ## 2–5. The four projections of the same theorem
 
-`P.M16073 7–19` packages `w395860`. Follow `w430965`, `w210751` and `w702413` in `P.M65864 27–47` and `w867969` in `P.M93272 19–20`.
+<!-- passage-translation:start -->
+Why do just three of the four proofs use the same auxiliary construction?
+Read the [four projections in the final proof](../Edition/Statements/BogomolovMiyaokaYauProved.lean)
+alongside the [order of the published statements](../Edition/Statements/BogomolovMiyaokaYau.lean).
+Lean groups the conjunction to the right. The first `.2` therefore keeps
+three results together, and `.2.1` picks out the degree identities.
+
+| Result | Projection of `w395860` | Proof for a shared input `k` | Project 02 source |
+| --- | --- | --- | --- |
+| Section identities | `.1` | `w430965 k` takes the field `(v761359 k).w430965` | `P.M65864 41` |
+| Degree identities | `.2.1` | `w210751 k` applies `w680951` to `v761359 k` | `P.M65864 43` |
+| Node identities | `.2.2.1` | `w867969 k` builds the inputs to `w949403` directly | `P.M93272 19–20` |
+| Rank equality | `.2.2.2` | `w702413 k` applies `w153102` to `v761359 k` | `P.M65864 47` |
+
+The [assembly](../Edition/P/SurfaceInequalities/S/SchemeSettingAndBmyInputs.lean)
+first builds `w784104 : w032377` from the intermediate results `a`, `b`,
+`s`, `u` and `v` (`P.M16073 7–16`). It substitutes this same proof for
+`k` in all four rows (`P.M16073 18–19`).
+
+For the first, second and fourth rows, the [auxiliary construction](../Edition/P/SurfaceInequalities/P/PermutationEdgeExpansionCorollaries.lean)
+retains `k` as its first field and derives the extra data needed by the
+three proofs (`P.M65864 27–39`). The neighboring lemma `w679156` also
+uses that construction, but its conclusion is absent from this tuple
+(`P.M65864 45`). In the [node argument](../Edition/P/SurfaceInequalities/M/MainAssemblyOfCurveResults.lean),
+follow `k.v451400` and `w154988 k` instead. Both enter `w429407`, and
+the resulting proof supplies the third argument of `w949403`.
+
+These source references follow the projections in
+`Statements.BogomolovMiyaokaYauProved 12–15` and the conjuncts in
+`Statements.BogomolovMiyaokaYau 322–325`. To recover the first cited
+module, run `python3 scripts/edition.py --restore project-02 P.M65864`.
+<!-- passage-translation:end -->
 
 2. **SectionIdentities** (`Statements.BogomolovMiyaokaYau 171–172, 189–199`). For a model over $\mathcal O_E$ and $m>0$, a nonempty chart has injective restriction and a unique generator $\vartheta$ for its given derivation $\partial$, satisfying $d(\mathrm{res}\,a)=\mathrm{res}(\partial a)\vartheta$. Global sections are precisely integral multiples of $\vartheta^{\otimes m}$ on every generator chart. Existence of such a description around each point suffices. The module is finite and spans the regular pluriforms over $E$.
 3. **DegreeIdentities** (`Statements.BogomolovMiyaokaYau 80–84, 162–187, 201–209`). Every transcendental $t$ admits a full-rank independent frame $\xi_j=s_j(dt)^{\otimes m}$. The exterior-power index is nonzero and equals the cardinality of the lattice quotient by the frame. The wedge norm takes the infimum over determinant-one complex matrices of products of row integrals raised to $m/2$. For $a>0$ the norms and all integrals of nonzero coefficient vectors are positive and finite. For coefficients from $E$ the integral equals $a$ times the mass of their linear combination. The degree is log index minus the sum of log norms over embeddings. Any other frame at scale one gives $D'_m(1)=D_m(a)+[E:\mathbb Q]\frac{n_m m}{2}\log a$.
