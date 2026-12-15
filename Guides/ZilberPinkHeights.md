@@ -86,7 +86,7 @@ Here are three steps worth reading in `P.M09161`.
 2. **Lines 127–148.** Use maximality inside that intersection to isolate the component. The final witness consists of an algebraic parameter and a set of bounded integral polynomials. Bounds on the ambient intersection alone would leave this step unresolved.
 3. **Lines 149–175.** If $x_j=0$, Lean’s division convention gives $x_i/x_j=0$ and the proof treats it separately.
    Otherwise the orbit of a representative is contained in $W$. Strict inclusion would force a dimension smaller than zero, so $W$ is countable as an orbit of integral matrices.
-   The proof normalizes the $j$th coordinate to $1$ and applies the auxiliary bound `w356777` (`P.M77963 76–78`) to this countable slice. Countability alone would not imply algebraicity.
+   The proof normalizes the $j$th coordinate to $1$ and applies the auxiliary bound `w356777` (`P.M77963 76–78`) to this countable slice. Countability alone would not imply algebraicity. See the line-anchored passage translation below for the definability hypothesis and the coordinate extraction.
 
 ### What changes for a supplied model
 
@@ -124,6 +124,195 @@ Each desired $W$ comes from a union of members of a finite auxiliary family foll
 If that family has $d$ members, there are at most $2^d$ subfamilies.
 The code uses `ncard_powerset` and bounds the image cardinality, then proves closedness by finite induction over unions. A one-to-one correspondence of components is unnecessary.
 
+## Line-anchored passage translation: the normalized slice bound
+
+<!-- passage-translation:start -->
+The passage below is translated directly from the archive source. Every citation
+`P.Mxxxxx:a–b` refers to lines `a–b` of the original obfuscated module in
+project-zilber-pink, recoverable byte-for-byte (SHA-256 checked against the source
+inventory) with `python3 scripts/edition.py --restore project-zilber-pink P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level. Renamed counterparts
+live in the reading edition and are cited as `Edition/...lean:a–b`.
+
+The question is the third step above: once a point `x` of the cone has `x j ≠ 0`,
+why does some nonzero integer polynomial of bounded size vanish at the ratio
+`x i / x j`? Countability of `W` alone does not give this. The proof normalizes
+the `j`th coordinate to `1`, puts the normalized point into a slice that is
+defined by bounded equations, and applies a general theorem: every point of a
+countable set defined at a bounded scale has bounded coordinates. The `(i, ())`
+coordinate of the normalized point is the ratio, so the ratio is algebraic of
+bounded size. It cannot be transcendental.
+
+### Identifier dictionary
+
+| Symbol | Source anchor | Exact Lean signature (excerpt) | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w356777` | `P.M77963:76–78` | `theorem w276988.w356777 {β : Type} [v405338 ℂ β] (c : v811181 ℂ β ≤ R) {S : β → Prop} (h : w671894 R S) {x : β} (m : S x) : (∃ x', S x' ∧ w436018 ℂ (A 5 R) x') ∧ ({x \| S x}.Countable → w436018 ℂ (A 5 R) x ∧ {x \| S x}.ncard ≤ A 5 R)` | a countable set defined at scale `R` over `ℂ` has bounded coordinates, and at most `A 5 R` points |
+| `w139283` | `P.M77963:66–72` | `theorem w139283 {K β : Type} [Field K] [v405338 K β] {T : w385834 K} (w : w460388 T) (v : T.W) (c : v811181 K β ≤ R) {S : β → Prop} (h : w108942 T R fun _ => S) (r : ∀ x : β, w816339 K (A 4 R) () x → w436018 K (A 5 R) x) {x : β} (m : S x) : ...` | the same statement over a general field and equality type, from bounded fiber witnesses and a height transfer step |
+| `w671894` | `P.M31363:54` | `abbrev w671894 {α : Type} [v405338 ℂ α] (R : ℕ) (S : α → Prop) : Prop := w108942 w864701 R fun _ => S` | `S` is definable at scale `R` over `ℂ`: reading name `coeffBound2` |
+| `Eqv` | `P.M31363:45–46` | `∀ P Q, v071449 R P → v071449 R Q → (T.r w (ev a P) (ev a Q) ↔ T.r w' (ev a' P) (ev a' Q))` | `a` and `a'` satisfy the same comparisons between bounded polynomials |
+| `w108942` | `P.M31363:47` | `∀ w a w' a', Eqv T R w a w' a' → S w a → S w' a'` | `S` is constant on bounded polynomial equivalence classes |
+| `v071449` | `P.M31363:18` | `P.totalDegree ≤ R ∧ ∀ m, w123946 R (P.coeff m)` | bounded polynomial: total degree and every coefficient bounded by `R` |
+| `w123946` | `P.M31363:16–17` | `∃ P : Polynomial ℤ, P ≠ 0 ∧ P.natDegree ≤ R ∧ (∀ i, \|P.coeff i\| ≤ R) ∧ Polynomial.aeval z P = 0` | `z` is algebraic of size at most `R`: reading name `flagWeightsSatisfy` |
+| `w436018` | `P.M31363:50` | `def w436018 ... (b : β) : Prop := ∀ j, w123946 R (v405338.e (K := K) b j)` | every coordinate of `b` is algebraic of size at most `R` |
+| `w816339` | `P.M31363:51–52` | `∀ j, ∃ P : MvPolynomial (v405338.ι K (α × K)) K, v071449 R P ∧ ev (a, v405338.e b j) P = 0 ∧ ∃ t : K, ev (a, t) P ≠ 0` | every coordinate of `b` is cut out over `a` by a bounded polynomial that is not identically zero |
+| `v405338`, `v811181` | `P.M31363:20–33` | `class v405338 (K α : Type) where ι; [fin : Fintype ι]; e : α ≃ (ι → K)`, `v811181 K α := Fintype.card (v405338.ι K α)` | a finite coordinate system over `K`, and its number of coordinates |
+| `w864701` | `P.M31363:38` | `def w864701 : w385834 ℂ := ⟨Unit, fun _ x y => x = y⟩` | the equality type over `ℂ`: one witness, relations are equalities |
+| `w915899` | `P.M20114:12` | `def w915899 (W : Set B) : Set (Fin r → ℂ) := {x \| ∃ y ∈ W, ∃ s : ℂ, s ≠ 0 ∧ x = s • φ y}` | the cone over `W`: all nonzero rescalings of the coordinate vectors of points of `W` |
+| `w938321` | `P.M20114:83–85` | `theorem w938321 ... (q : w297251 Λ T j C C' S S' K K') (b : w524132 N) (c : r ≤ N) (d : w671894 N (· ∈ w915899 φ X)) (h : ∀ P ∈ 𝒢, v071449 N P) (i : ...) (w : Maximal ...) : w671894 (A 11 N) (· ∈ w915899 φ W)` | a maximal component `W` of a bounded locus has a definable cone at scale `A 11 N` |
+| `w180622` | `P.M22991:28–32` | `theorem w180622 (b : w524132 N) {x x' : Fin r → ℂ} (e : Eqv w864701 N () x () x') {i : Fin r} (h : x i = 1) : x' i = 1` | the normalization `x i = 1` transfers across a bounded equivalence |
+| `w524132` | `P.M31363:8` | `def w524132 (R : ℕ) : Prop := 65536 ≤ R` | the scale is large enough for the numerical lemmas |
+| `A` | `P.M31363:9` | `def A (k R : ℕ) : ℕ := (ack 6)^[k] R` | `A k R` is `k` iterations of `ack 6` starting at `R` |
+| `w203318` | `P.M69756:11–12` | `theorem w203318 {z : K} (h : w123946 b z) (l : b ≤ c) : w123946 c z` | algebraicity of bounded size is monotone in the bound |
+| `w400815` | `P.M09161:134` | `A_comp_eq_add : A j (A k R) = A (j + k) R` (rewritten into `w371869`) | iteration counts add |
+
+### The auxiliary theorem (`P.M77963:76–78`)
+
+Exact statement, in namespace `w399838.w276988` (`P.M77963:8`), with a scale
+hypothesis `B : w524132 R` included from `P.M77963:57–58`:
+
+```lean
+theorem w356777 {β : Type} [v405338 ℂ β] (c : v811181 ℂ β ≤ R)
+    {S : β → Prop} (h : w671894 R S) {x : β} (m : S x) :
+    (∃ x', S x' ∧ w436018 ℂ (A 5 R) x') ∧
+      ({x | S x}.Countable → w436018 ℂ (A 5 R) x ∧ {x | S x}.ncard ≤ A 5 R) :=
+  w139283 B v783589.w180934 () c h
+    (fun x => v783589.w761550.1 Unit β _ (w693945.w641148 B)
+      (o097893 (w975141 B) _ 4) (w693945.v381367 c) () x (·.elim)) m
+```
+
+There are two conclusions. The first only asserts that some point of `S` has
+bounded coordinates. The second is the one used here: if the set cut out by `S`
+is countable, then the given point `x` itself has bounded coordinates at scale
+`A 5 R`, and the whole set has at most `A 5 R` points. The data are a finite
+coordinate system on `β` with at most `R` coordinates (`c`), a set `S` that is
+definable at scale `R` (`h`, in the sense of the dictionary. Membership is
+preserved by every equivalence `Eqv` over bounded polynomials), and a point
+`x` in `S` (`m`).
+
+The proof delegates to the general field version `w139283` (`P.M77963:66–72`).
+It passes the complex fiber witnesses `v783589.w180934` for the equality type
+`w864701`, sends a countable definable set to the fiber witness package, and
+converts the resulting first-radius data (`w816339` at scale `A 4 R`) into
+bounded coordinates (`w436018` at scale `A 5 R`) through the first component of
+`v783589.w761550`, the coordinate height transfer. The cardinality bound is the
+second component of the same output, upgraded by `Setup6.up` at `j = 4`
+(`P.M77963:72`). In the reading edition this is
+`ValuationMatrixBounds.complex_bounded_witness`
+(`Edition/P/SpecialPoints/G/GrowthFactorMonotonicity.lean:82–84`), and `w671894`
+is `coeffBound2`, with `Eqv`, `w108942`, `w436018` and `w816339` defined at
+`Edition/P/SpecialPoints/A/AckermannGrowthAndDefinableCoordinates.lean:51–60`.
+
+### The call site (`P.M09161:149–175`)
+
+The goal in this branch is the ratio bound. A point `x` of the cone over `W`
+has been written as `x = t • φ y` with `y ∈ W` and `t ≠ 0` (`P.M09161:152`), and
+the case `x j = 0` was closed separately (`P.M09161:150–151`). So
+`o : (t • φ y) j ≠ 0`. The proof applies `w356777` at the scale
+`R = A 14 N`, where `N` is the generalized triple iterate of line 99 and
+`BN : w524132 N` is line 100. The set is the normalized slice
+
+```lean
+S := fun x => x ∈ w915899 φ W ∧ x j = 1
+```
+
+and the point is the normalization of `t • φ y`:
+
+```lean
+x̂ := ((t • φ y) j)⁻¹ • t • φ y
+```
+
+(`P.M09161:169–171`). The three hypotheses are discharged as follows.
+
+1. **Few coordinates** (`P.M09161:169–170`). `w405148` (`P.M20114:51`) computes
+   `v811181 ℂ (Fin r → ℂ) = Fintype.card (Fin r) = r`, and `r ≤ N` from `rR`
+   composed with `w491011` (`P.M09161:98–101`), upgraded to `r ≤ A 14 N` by
+   `v381367`. So `c : v811181 ℂ (Fin r → ℂ) ≤ A 14 N`.
+2. **Bounded definability of the slice** (`P.M09161:170`). The argument is
+   `fun _ x _ x' e h => ⟨w371869 _ _ _ _ e h.1, w180622 (w641148 BN) e h.2⟩`.
+   Here `e : Eqv w864701 (A 14 N) () x () x'`, which for the equality type
+   `w864701` says: for all bounded polynomials `P, Q` at scale `A 14 N`,
+   `ev x P = ev x Q` if and only if `ev x' P = ev x' Q`, with `ev` from
+   `P.M31363:44` (`P.M31363:45–46, 38`). The two components of `S` are transferred separately.
+   Cone membership is `w371869`, proved at `P.M09161:133` by `w938321`
+   (`P.M20114:83–85`) and rewritten by `w400815` at line 134: `w938321` gives
+   definability of the cone over the maximal component `W` at scale
+   `A 11 (A 3 N)`, and the rewrite turns this into `A 14 N`. Its inputs are the
+   closed-locus representability `cl` (`P.M09161:70–80`), the representation of
+   `W` by bounded equations `w684624` (`P.M09161:81–82`), the descent data `q`,
+   the definability of the ambient cone `dX` at scale `A 3 N`
+   (`P.M09161:120–126`), the polynomial bounds for the two families
+   (`P.M09161:133`), and the two locus conditions `w136914` and `w364621`
+   (`P.M09161:127–132`). The normalization is `w180622` at scale `A 14 N`
+   (`P.M22991:28–32`): it tests `e` on the coordinate polynomial `X (j, ())`
+   against the constant polynomial `1`, both of bounded size, so equality of
+   evaluations gives `x j = 1 → x' j = 1`.
+3. **The normalized point lies in the slice** (`P.M09161:169–171`). Membership
+   is the tuple `⟨y, w223984, _, mul_ne_zero (inv_ne_zero o) t0, smul_smul _ _ _⟩`:
+   the scalar is `((t • φ y) j)⁻¹ * t`, nonzero by `o` and `t0`. The second
+   component is `inv_mul_cancel₀ o`: the `j`th coordinate of `x̂` is
+   `((t • φ y) j)⁻¹ * (t • φ y) j = 1`.
+
+It remains to feed the countable branch. The set of the slice is countable by
+`P.M09161:171–173`: it is contained in the image of `W` under
+`y ↦ (φ y j)⁻¹ • φ y`, and `W` is countable by `w130284`
+(`P.M09161:153–168`, the orbit argument in step 3 above). Containment is the
+`.mono` step: if `x = s • φ y` and `x j = 1`, then `s * φ y j = 1`, so
+`s = (φ y j)⁻¹` by `eq_inv_of_mul_eq_one_left`, and `x` is the normalized image
+of `y`. This is also where the inverse convention is harmless: the equality
+`s * φ y j = 1` forces `φ y j ≠ 0`, so no `0⁻¹ = 0` case arises for points of
+the slice. (Points of the image coming from `φ y j = 0` may be wrongly
+normalized, but they are still points of a countable image.)
+
+The countable branch of `w356777` now gives `w436018 ℂ (A 5 (A 14 N)) x̂`.
+Applying it at the coordinate index `(i, ())` gives bounded algebraicity of
+the `(i, ())` coordinate of `x̂`, which is `((t • φ y) j)⁻¹ * (t • φ y) i`.
+The goal, after `rw [div_eq_inv_mul]` at `P.M09161:174`, is bounded algebraicity
+of exactly this product for the original point `x = t • φ y`. Line 175 raises
+the bound: `w203318` (monotonicity, `P.M69756:11–12`) along
+`A 5 (A 14 N) ≤ E`, where the inequality is `w400815.le` (so
+`A 5 (A 14 N) = A 19 N`) composed with `w353047 19`
+(`P.M09161:93–94`, at the generalized `N` of line 99). The reading edition has
+the same invocation at
+`Edition/P/SpecialPoints/C/CoordinateBoundsAcrossCongruenceLevels.lean:174–180`.
+
+So the ratio `x i / x j` satisfies `w123946` at bound `E`: there is a nonzero
+integer polynomial `P` with `P.natDegree ≤ E`, every coefficient bounded by `E`
+in absolute value, and `aeval (x i / x j) P = 0` (`P.M31363:16–17`). A complex
+number with such a polynomial is algebraic over `ℚ`. A transcendental
+coordinate ratio would have no nonzero integer polynomial vanishing at it, at
+any bound. That is the whole content of the invocation: definability puts the
+normalized point in a set to which the bounded-witness theorem applies, and
+countability of `W` puts that set in the countable branch, whose conclusion is
+bounded coordinates for the point itself.
+
+Two parts of the conclusion are not used at this call site: the existential
+first conjunct of `w356777`, and the cardinality bound
+`{x | S x}.ncard ≤ A 5 R` in the countable branch. Only `hasBoundedCoords` of
+the normalized point, at the single coordinate `(i, ())`, is extracted.
+
+### Un-inspected upstream dependencies (explicit disclosure)
+
+This translation verifies every cited line above directly from the recovered
+source, but the following inputs are used as black boxes at the cited call
+sites; their own proofs were not inspected here:
+
+- The complex fiber witnesses `v783589.w180934` and the coordinate height
+  transfer component `v783589.w761550.1`, passed to `w139283` at
+  `P.M77963:78`. These are what turn definability at scale `A 4 R` into bounded
+  coordinates at scale `A 5 R` inside `w356777`.
+- The proof of `w938321` (`P.M20114:86–98`); its statement at
+  `P.M20114:83–85` was read, and the reading-edition statement is at
+  `Edition/P/SpecialPoints/P/ProjectiveConeZeroLoci.lean:89–92`. The inputs
+  `cl` and `w684624` are read at `P.M09161:70–82` but not re-proved here.
+- The countability of `W`, `w130284` (`P.M09161:153–168`), which the guide
+  already summarizes in step 3 above; only its use at `P.M09161:171–173` is
+  traced here.
+- The dimension computation `w405148` (`P.M20114:51`), read at its statement.
+- The internal bound upgrade `Setup6.up` at `j = 4` inside `w139283`
+  (`P.M77963:72`), which produces the scale `A 5 R` in the conclusion.
+<!-- passage-translation:end -->
+
 ## Read the original
 
 `Statements.ZilberPinkHeightsProvedC 1–5` applies the assembly lemma in `Statements.ZilberPinkHeightsDefinitions 248–260`.
@@ -137,4 +326,4 @@ python3 scripts/inventory.py --copies project-zilber-pink P.M09161
 python3 scripts/inventory.py --read . project-zilber-pink P.M09161 | cat -n | sed -n '127,175p'
 ```
 
-A useful next translation would explain the auxiliary theorem invoked at `P.M09161 169–175`. Identify its bounded definability assumptions and show precisely why they rule out a transcendental coordinate on the normalized slice.
+The auxiliary theorem invoked at `P.M09161 169–175` is translated in the passage above: its bounded definability assumptions, and why they rule out a transcendental coordinate on the normalized slice.
