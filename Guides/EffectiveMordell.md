@@ -94,6 +94,36 @@ The [plane curve guide](MordellPlaneCurves.md) develops the related project 11 a
 
 The divisor $\operatorname{div}(dt)+2(t)_\infty$ has degree $2g-2+2N>2N$ and is supported over finite branch values (`P.M02308 60–87`). Adding a suitable integer to $ds/dt$ prevents zeroes on other sheets from cancelling these poles in the norm (`P.M02308 128–146`). Summing the resulting divisibility bounds forces every denominator of the norm to have degree greater than $2N$ (`P.M02308 248–255`). This is the strict margin that enters the common-divisor condition of `P.M40876 26–32`.
 
+### Why the added integer cannot cancel a ramified pole
+
+Write $x=l+ds/dt$, with $ds/dt$ taken for the derivation normalized by
+$dt/dt=1$ (`P.M24014 12–13`). The integer is chosen outside a finite bad
+set: for each $b\in S$, look at the places $Q$ over $b$, at most $N$ of
+them, and collect the values $-Q(ds/dt)$; then pick $l\le |S|N$ outside
+the union (`P.M02308 128–137`). This has a precise consequence. If
+$Q$ lies over some $b\in S$ and $Q(x)<1$, meaning that $x$ vanishes at
+$Q$, then $ds/dt$ would take the value $-l$ at $Q$, so $l$ would lie
+in the bad set. Hence $x$ has **no zero over $S$ at all**
+(`P.M02308 140–148`).
+
+At a ramified place the situation is the opposite. Let $e\ge2$ be the
+order of $t-b$ at $Q$. The packaged form of the $ds/dt$ condition gives
+$b\in S$ and $Q(ds/dt)=\exp(e-1)>1$ in multiplicative valuation
+notation (`P.M02308 91–100`, `P.M02308 153–155`). A constant $l$ always
+has valuation at most $1$ (`P.M02308 156`). The two summands therefore
+have strictly different sizes, and the ultrametric inequality is an
+equality for the larger one: $Q(x)=Q(ds/dt)$ exactly
+(`P.M02308 157`). Taking logarithms, $x$ has a pole of order exactly
+$e-1$ at $Q$, and $x\ne0$ (`P.M02308 158–160`).
+
+So the choice of $l$ and the ramification play different roles. At an
+unramified place over $S$ there is no pole to dominate $l$, and
+cancellation is excluded only by the choice of $l$ outside the bad
+set. At a ramified place cancellation is impossible for every $l$,
+because the pole of $ds/dt$ strictly dominates any constant. The
+poles of $x$ over $S$ are thus exactly the ramified ones, with orders
+$e-1$, and these are the orders summed in the degree bound above.
+
 The transformed polynomial $F(U,V,Z)$ has degree $2\le N\le\delta$ in $Z$ and weight $a=28\delta^9$. Write $\Sigma$ for the sum of its coefficient heights and the heights of the auxiliary data in `P.M24014 121`. Set $C_0=(\delta d+2)^{200}(H+1)$. Then $\Sigma\le C_0$. For each original coordinate, either $h(P_j)\le C_0$ already or there are $s_0,t_0\in K$ with $F(1,t_0,s_0)=0$ and
 
 $$
