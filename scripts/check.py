@@ -11,6 +11,7 @@ import check_local_assembly
 import check_mordell
 import edition
 import routes
+import verification
 
 
 def check(condition, message):
@@ -171,10 +172,13 @@ def check_reading_bindings(library):
 
 def main():
     sources = {}
+    hashes = {}
     for row in rows("source-files.tsv.gz"):
         key = row["project"], row["module"]
         check(key not in sources, f"Duplicate source path {key}")
         sources[key] = int(row["lines"])
+        if key[0] == "project-11":
+            hashes[key] = row["sha256"]
     check_evidence(sources)
     upstream = check_imports(sources)
     readme = Path("README.md").read_text()
@@ -221,10 +225,17 @@ def main():
         links = re.findall(r"\]\(([^)]+\.lean)\)", cell)
         check(("project-11", module) in sources, f"PROGRESS.md: unknown source {module}")
         check(links and all(Path(p).is_file() for p in links), f"PROGRESS.md: missing draft for {module}")
-    drafts = entries + len(modules)
+    total = entries + len(modules)
+    checked = verification.check_records(hashes, dict(modules))
+    marked = {m for m, cell in modules if "[Checked](VERIFICATION.md" in cell}
+    check(marked == checked, "PROGRESS.md: checked markers differ from the verification records")
+    pending = total - len(checked)
     for name, text in [("README.md", readme), ("PROGRESS.md", progress)]:
-        check_count(text, "whole-file drafts", drafts, name)
-    print(f"{len(sources):,} sources, {entries} entries, {drafts} whole-file drafts, {upstream:,} upstream modules")
+        check_count(text, "whole-file translations", total, name)
+        check_count(text, "checked translations", len(checked), name)
+        check_count(text, "drafts remaining", pending, name)
+    print(f"{len(sources):,} sources, {entries} entries, {total} whole-file translations, "
+          f"{len(checked)} checked, {pending} drafts remaining, {upstream:,} upstream modules")
 
 
 if __name__ == "__main__":

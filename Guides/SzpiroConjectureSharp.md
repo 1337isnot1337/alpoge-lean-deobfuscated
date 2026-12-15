@@ -137,7 +137,7 @@ $$
 h_{\mathrm{int}}\le \frac1{12}\log S\le\log B.
 $$
 
-`P.M74234 58–60` and `P.M16585 28–77` assemble this estimate first with $T_W$. `P.M75345 51–61, 77–79` rewrites the logarithm and enlarges the conductor to $N$.
+`P.M74234 58–60` and `P.M16585 28–77` assemble this estimate first with $T_W$. `P.M75345 21–30, 51–61, 63–69, 77–79` rewrites the logarithm and enlarges the conductor to $N$.
 
 ### Why a divisor count gives the third conclusion
 
@@ -145,7 +145,7 @@ $$
 
 * `P.M47790 58–65, 71–73, 82–90` records the inputs assembled at `P.M64755 79–110`. An integral change with scaling factor 1 puts the equation in Tate form, preserving the discriminant and the local index. Type $\mathrm I_n$ gives $i_p\le\max(n,1)$. Other symbols give $i_p\le\min(4,\operatorname{componentCount}(\kappa))$, with the component count strictly below the discriminant valuation.
 * `P.M19923 17–40, 52–77` obtains $1\le i_p\le\max(1,v_p(\Delta))$. Outside the primes of $\Delta$ the index is therefore 1. Multiplication gives $\prod_p i_p\le\tau(|\Delta|)$, where $\tau$ counts positive divisors.
-* For **every** integer $k\ge1$, `P.M47223 47–70, 72–104` estimates the divisor factor $e+1$ for $p^e$. If $p\ge2^k$, then $e+1\le2^e\le p^{e/k}$. For smaller primes it uses $2k\,p^{e/k}$. There are at most $2^k$ such primes.
+* For **every** integer $k\ge1$, `P.M47223 43–70, 72–104` estimates the divisor factor $e+1$ for $p^e$. If $p\ge2^k$, then $e+1\le2^e\le p^{e/k}$. For smaller primes it uses $2k\,p^{e/k}$. There are at most $2^k$ such primes.
 
 Thus `P.M75345 80–97` concludes
 
