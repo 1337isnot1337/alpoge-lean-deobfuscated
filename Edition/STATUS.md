@@ -47,10 +47,10 @@ A statement split across several projects needs every part. Follow a statement l
 | [MordellPlaneCurves](../Guides/MordellPlaneCurves.md) | project-11 | 2,696 / 2,696 | 2,696 / 2,696 | [Read Lean](Statements/MordellPlaneCurvesProved.lean) |
 | [PolynomialValues · A](../Guides/PolynomialValues.md) | project-07 | 3,800 / 3,800 | 2,604 / 3,800 | [Read Lean](Statements/PolynomialValuesProvedA.lean) |
 | [PolynomialValues · B](../Guides/PolynomialValues.md) | project-07 | 3,818 / 3,818 | 2,606 / 3,818 | [Read Lean](Statements/PolynomialValuesProvedB.lean) |
-| [SerreUniformityQuestion · WA](../Guides/SerreUniformityQuestion.md) | project-06 | 4,255 / 4,255 | 2,746 / 4,255 | [Read Lean](Statements/SerreUniformityQuestionProvedWA.lean) |
-| [SerreUniformityQuestion · WB](../Guides/SerreUniformityQuestion.md) | project-04 | 3,993 / 3,993 | 3,025 / 3,993 | [Read Lean](Statements/SerreUniformityQuestionProvedWB.lean) |
-| [SerreUniformityQuestion · WC](../Guides/SerreUniformityQuestion.md) | project-08 | 3,446 / 3,446 | 3,218 / 3,446 | [Read Lean](Statements/SerreUniformityQuestionProvedWC.lean) |
-| [SerreUniformityQuestion · WD](../Guides/SerreUniformityQuestion.md) | project-07 | 3,480 / 3,480 | 2,941 / 3,480 | [Read Lean](Statements/SerreUniformityQuestionProvedWD.lean) |
+| [SerreUniformityQuestion · WA](../Guides/SerreUniformityQuestion.md) | project-06 | 4,255 / 4,255 | 2,747 / 4,255 | [Read Lean](Statements/SerreUniformityQuestionProvedWA.lean) |
+| [SerreUniformityQuestion · WB](../Guides/SerreUniformityQuestion.md) | project-04 | 3,993 / 3,993 | 3,097 / 3,993 | [Read Lean](Statements/SerreUniformityQuestionProvedWB.lean) |
+| [SerreUniformityQuestion · WC](../Guides/SerreUniformityQuestion.md) | project-08 | 3,446 / 3,446 | 3,377 / 3,446 | [Read Lean](Statements/SerreUniformityQuestionProvedWC.lean) |
+| [SerreUniformityQuestion · WD](../Guides/SerreUniformityQuestion.md) | project-07 | 3,480 / 3,480 | 2,948 / 3,480 | [Read Lean](Statements/SerreUniformityQuestionProvedWD.lean) |
 | [ShafarevichVarieties · A](../Guides/ShafarevichVarieties.md) | project-01 | 5,781 / 5,781 | 2,813 / 5,781 | [Read Lean](Statements/ShafarevichVarietiesProvedA.lean) |
 | [ShafarevichVarieties · B](../Guides/ShafarevichVarieties.md) | project-01 | 7,391 / 7,391 | 2,831 / 7,391 | [Read Lean](Statements/ShafarevichVarietiesProvedB.lean) |
 | [SharpMordellConjecture](../Guides/SharpMordellConjecture.md) | project-02 | 7,575 / 7,575 | 3,029 / 7,575 | [Read Lean](Statements/SharpMordellConjectureProved.lean) |
