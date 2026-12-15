@@ -254,13 +254,13 @@ theorem leadingProduct_mul_atom (u : Coordinate dep → ℕ) (l : List (Coordina
         fun γ hγ => (single_commutes_leadingFactor Z h (β := β) (γ := γ)
           (fun e => hl.1 (e ▸ hγ)) _ _).symm
       rw [← mul_assoc, hc.eq, mul_assoc, ih hl.2]
-      by_cases hCommute : ∀ γ ∈ l, u γ ≤ cutoff p h γ
-      · have hNoBlock : ∀ γ ∈ β :: l, u γ ≤ cutoff p h γ := fun γ hγ => by
+      by_cases hTailInside : ∀ γ ∈ l, u γ ≤ cutoff p h γ
+      · have hAllInside : ∀ γ ∈ β :: l, u γ ≤ cutoff p h γ := fun γ hγ => by
           rcases List.mem_cons.1 hγ with rfl | hγ
-          exacts [hβ, hCommute γ hγ]
-        rw [ite_eq_left hCommute, ite_eq_left hNoBlock, ← mul_assoc, AddMonoidAlgebra.single_mul_single]
+          exacts [hβ, hTailInside γ hγ]
+        rw [ite_eq_left hTailInside, ite_eq_left hAllInside, ← mul_assoc, AddMonoidAlgebra.single_mul_single]
         simp [exponentSum, stepProduct]
-      · rw [ite_eq_right hCommute, ite_eq_right fun h' => hCommute fun γ hγ => h' γ (by simp [hγ]),
+      · rw [ite_eq_right hTailInside, ite_eq_right fun h' => hTailInside fun γ hγ => h' γ (by simp [hγ]),
           mul_zero]
     · rw [ite_eq_right hβ, mul_zero, ite_eq_right fun h' => hβ (h' β (by simp))]
 
