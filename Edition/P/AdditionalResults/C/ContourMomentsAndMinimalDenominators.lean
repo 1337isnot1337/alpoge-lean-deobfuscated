@@ -97,7 +97,7 @@ theorem exists_polynomial_unit_factorization {K : Set ℂ} (hK : IsCompact K) (h
         rcases eq_or_ne z a with rfl | k
         · simpa using hEventuallyEq.self_of_nhds
         · rw [Function.update_of_ne k, mul_div_cancel₀ _ (pow_ne_zero _ (sub_ne_zero.2 k))]
-    obtain ⟨Q, u, hHomogeneous15, hUnitNe2, hFactorEq16, hDegreeLe13⟩ := ih (B := Function.update (fun z => B z / (z - a) ^ n) a (g a))
+    obtain ⟨Q, u, hQNonzero, hQRootsMem, hUnitAnalytic, hUnitFactorization⟩ := ih (B := Function.update (fun z => B z / (z - a) ^ n) a (g a))
       (fun z k => by
         rcases eq_or_ne z a with rfl | k'
         · refine g1.congr (hEventuallyEq.mono fun y hy => ?_)
@@ -110,10 +110,10 @@ theorem exists_polynomial_unit_factorization {K : Set ℂ} (hK : IsCompact K) (h
       (right_ne_zero_of_mul (e w ▸ h)) fun z k k' =>
         (Finset.mem_insert.1 (hs z k (by rw [e, k', mul_zero]))).resolve_left
           fun t => g2 (by simpa [t] using k')
-    refine ⟨(X - C a) ^ n * Q, u, mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero a)) hHomogeneous15, fun z k => ?_,
-      hFactorEq16, fun z k => ⟨(hDegreeLe13 z k).1, by simp [e z, (hDegreeLe13 z k).2, mul_assoc]⟩⟩
+    refine ⟨(X - C a) ^ n * Q, u, mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero a)) hQNonzero, fun z k => ?_,
+      hUnitAnalytic, fun z k => ⟨(hUnitFactorization z k).1, by simp [e z, (hUnitFactorization z k).2, mul_assoc]⟩⟩
     simp only [eval_mul, eval_pow, eval_sub, eval_X, eval_C, mul_eq_zero] at k
-    exact k.elim (fun t => sub_eq_zero.1 (pow_eq_zero_iff'.1 t).1 ▸ c.1) (hUnitNe2 z)
+    exact k.elim (fun t => sub_eq_zero.1 (pow_eq_zero_iff'.1 t).1 ▸ c.1) (hQRootsMem z)
 
 theorem quotient_moment_annihilator_props (hr : 0 < r) (hP : AnalyticOnNhd ℂ P (closedBall 0 r))
     (hB : AnalyticOnNhd ℂ B (closedBall 0 r)) (h : ∀ ζ ∈ sphere (0 : ℂ) r, B ζ ≠ 0) :
@@ -126,36 +126,36 @@ theorem quotient_moment_annihilator_props (hr : 0 < r) (hP : AnalyticOnNhd ℂ P
           ∃ c, DifferentiableOn ℂ c (ball 0 s) ∧ ∀ ζ ∈ ball (0 : ℂ) s, a ζ = c ζ * S.eval ζ) := by
   have sp := sphere_subset_closedBall (x := (0 : ℂ)) (ε := r)
   have m : (r : ℂ) ∈ sphere (0 : ℂ) r := by simp [hr.le]
-  obtain ⟨Q, u, hHomogeneous15, hUnitNe2, hFactorEq16, hDegreeLe13⟩ := exists_polynomial_unit_factorization (isCompact_closedBall 0 r)
+  obtain ⟨Q, u, hQNonzero, hQRootsMem, hUnitAnalytic, hUnitFactorization⟩ := exists_polynomial_unit_factorization (isCompact_closedBall 0 r)
     ((convex_closedBall 0 r).isConnected ⟨_, sp m⟩) hB (sp m) (h _ m)
   have c := (hP.continuousOn.mono sp).div (hB.continuousOn.mono sp) h
   have d : ∀ T : ℂ[X], DifferentiableOn ℂ (fun ζ => T.eval ζ * P ζ / u ζ) (closedBall 0 r) :=
-    fun T => (T.differentiableOn.mul hP.differentiableOn).div hFactorEq16.differentiableOn fun z k => (hDegreeLe13 z k).1
+    fun T => (T.differentiableOn.mul hP.differentiableOn).div hUnitAnalytic.differentiableOn fun z k => (hUnitFactorization z k).1
   have e : ∀ T : ℂ[X], ∀ ζ ∈ sphere (0 : ℂ) r, Q.eval ζ * (T.eval ζ * (P / B) ζ) =
       T.eval ζ * P ζ / u ζ := fun T ζ k => by
     have := h ζ k
-    rw [Pi.div_apply, (hDegreeLe13 ζ (sp k)).2] at *
+    rw [Pi.div_apply, (hUnitFactorization ζ (sp k)).2] at *
     field_simp [left_ne_zero_of_mul this, right_ne_zero_of_mul this]
   have hQ : IsMomentAnnihilator (P / B) r Q := fun T => by
     rw [contour_moment_eq_integral hr c, circleIntegral.integral_congr hr.le (g := fun ζ => T.eval ζ * P ζ / u ζ)
       fun ζ k => by simp only [← e T ζ k, eval_mul, mul_assoc]]
     exact (DifferentiableOn.diffContOnCl (by rw [closure_ball _ hr.ne']; exact d T)
       ).circleIntegral_eq_zero hr.le
-  refine ⟨⟨Q, hHomogeneous15, hQ⟩, fun S hS => ?_⟩
+  refine ⟨⟨Q, hQNonzero, hQ⟩, fun S hS => ?_⟩
   let H := fun w => (2 * Real.pi * I)⁻¹ * ∮ ζ in C(0, r), (ζ - w)⁻¹ * (S.eval ζ * (P / B) ζ)
   have k : ∀ w ∈ ball (0 : ℂ) r, S.eval w * P w = H w * B w := fun w hw => by
     have := cauchy_integral_factor_polynomial c hS hw Q
     rw [circleIntegral.integral_congr hr.le (g := fun ζ => (ζ - w)⁻¹ • (S.eval ζ * P ζ / u ζ))
       fun ζ k => by simp only [← e S ζ k, smul_eq_mul], (d S).circleIntegral_sub_inv_smul hw, smul_eq_mul,
-      ← eq_inv_mul_iff_mul_eq₀ two_pi_I_ne_zero, div_eq_iff (hDegreeLe13 w (ball_subset_closedBall hw)).1] at this
-    rw [this, (hDegreeLe13 w (ball_subset_closedBall hw)).2]
+      ← eq_inv_mul_iff_mul_eq₀ two_pi_I_ne_zero, div_eq_iff (hUnitFactorization w (ball_subset_closedBall hw)).1] at this
+    rw [this, (hUnitFactorization w (ball_subset_closedBall hw)).2]
     ring
   refine ⟨by simpa only [mul_comm (P 0), mul_div_assoc, H, Pi.div_apply] using k 0 (mem_ball_self hr), fun S1 min => ?_⟩
   have hSDvd : S ∣ Q := (modByMonic_eq_zero_iff_dvd S1).1 (min _ (degree_modByMonic_lt _ S1) fun T => by
     rw [modByMonic_eq_sub_mul_div, sub_mul, map_sub, hQ, mul_assoc, hS, sub_zero])
   have hRootsVanish : ∀ ζ, S.eval ζ = 0 → Q.eval ζ = 0 := fun ζ t => eval_eq_zero_of_dvd_of_eval_eq_zero hSDvd t
-  refine ⟨fun ζ t => ⟨mem_closedBall_zero_iff.1 (hUnitNe2 _ (hRootsVanish ζ t)),
-    by rw [(hDegreeLe13 _ (hUnitNe2 _ (hRootsVanish ζ t))).2, hRootsVanish ζ t, zero_mul]⟩, fun s sr a a' ha ha' hEqA => ?_⟩
+  refine ⟨fun ζ t => ⟨mem_closedBall_zero_iff.1 (hQRootsMem _ (hRootsVanish ζ t)),
+    by rw [(hUnitFactorization _ (hQRootsMem _ (hRootsVanish ζ t))).2, hRootsVanish ζ t, zero_mul]⟩, fun s sr a a' ha ha' hEqA => ?_⟩
   have fr : ∀ T : ℂ[X], T ≠ 0 → ∀ w, ∀ᶠ z in 𝓝[≠] w, T.eval z ≠ 0 := fun T t w =>
     mem_of_superset (nhdsNE_le_cofinite w (finite_setOfPred_isRoot t).compl_mem_cofinite) fun _ k => k
   refine exists_quotient_of_locally_dvd isOpen_ball (fun w _ => (fr S S1.ne_zero w).frequently.filter_mono
@@ -166,8 +166,8 @@ theorem quotient_moment_annihilator_props (hr : 0 < r) (hP : AnalyticOnNhd ℂ P
   swap
   · refine ⟨fun z => a z / S.eval z, ?_⟩
     filter_upwards [ha.eventually_differentiableAt o, S.continuous.continuousAt.eventually_ne t]
-      with z hzMem14 hMulVec8
-    exact ⟨hzMem14.div S.differentiableAt hMulVec8, (div_mul_cancel₀ _ hMulVec8).symm⟩
+      with z haDiffAt hSNeAt
+    exact ⟨haDiffAt.div S.differentiableAt hSNeAt, (div_mul_cancel₀ _ hSNeAt).symm⟩
   have H0 : H w ≠ 0 := fun z => by
     have e := mul_divByMonic_eq_iff_isRoot.2 t
     refine S1.ne_zero (e.symm.trans (mul_eq_zero_of_right _
@@ -188,15 +188,15 @@ theorem quotient_moment_annihilator_props (hr : 0 < r) (hP : AnalyticOnNhd ℂ P
   have o' := isOpen_ball.mem_nhds hw'
   have h1 := (hHDiff.continuousOn.continuousAt o').eventually_ne H0
   have h2 : ∀ᶠ z in 𝓝[≠] w, a z = a' z / H z * S.eval z := by
-    filter_upwards [fr Q hHomogeneous15 w, nhdsWithin_le_nhds (h1.and o)] with z hzMem14 hMulVec8
-    have hBallSub := ball_subset_ball sr hMulVec8.2
-    have hTensorBound := hDegreeLe13 z (ball_subset_closedBall hBallSub)
-    rw [div_mul_eq_mul_div, eq_div_iff hMulVec8.1]
-    refine mul_right_cancel₀ (hTensorBound.2 ▸ mul_ne_zero hzMem14 hTensorBound.1 : B z ≠ 0) ?_
-    linear_combination S.eval z * hEqA z hMulVec8.2 - a z * k z hBallSub
+    filter_upwards [fr Q hQNonzero w, nhdsWithin_le_nhds (h1.and o)] with z hQNeAt hHNeAndMem
+    have hzMemRadius := ball_subset_ball sr hHNeAndMem.2
+    have hFactorAt := hUnitFactorization z (ball_subset_closedBall hzMemRadius)
+    rw [div_mul_eq_mul_div, eq_div_iff hHNeAndMem.1]
+    refine mul_right_cancel₀ (hFactorAt.2 ▸ mul_ne_zero hQNeAt hFactorAt.1 : B z ≠ 0) ?_
+    linear_combination S.eval z * hEqA z hHNeAndMem.2 - a z * k z hzMemRadius
   have h3 : ∀ᶠ z in 𝓝 w, DifferentiableAt ℂ (fun z => a' z / H z) z := by
     filter_upwards [ha'.eventually_differentiableAt o, hHDiff.eventually_differentiableAt o', h1]
-      with z hzMem14 hMulVec8 hBallSub using hzMem14.div hMulVec8 hBallSub
+      with z haPrimeDiffAt hHDiffAtZ hHNeAtZ using haPrimeDiffAt.div hHDiffAtZ hHNeAtZ
   refine ⟨_, h3.and ?_⟩
   rw [← nhdsNE_sup_pure, eventually_sup]
   exact ⟨h2, eq_of_frequently_eq2 (ha.continuousOn.continuousAt o) (h3.self_of_nhds.continuousAt.mul

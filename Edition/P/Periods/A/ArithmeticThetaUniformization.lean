@@ -50,7 +50,7 @@ private theorem ThetaUniformization3.eval_map_eq_zero_iff (X : ThetaUniformizati
   rw [q, eval_smul_of_isHomogeneous (hQ.map τ), mul_eq_zero_iff_left (pow_ne_zero n hKappa), ← map_eval, map_eq_zero]
 
 open private dense_sequence_meets_nonempty_open from P.Periods.G.GenusOneThetaModelsFromDenseOrbits in
-private theorem ThetaUniformization3.point_condition_of_off_chart [NumberField K] (X : ThetaUniformization3 A (e.comp (algebraMap K AlgNumbers)) g k N m)
+private theorem ThetaUniformization3.dense_multiples_of_avoids_proper_subvarieties [NumberField K] (X : ThetaUniformization3 A (e.comp (algebraMap K AlgNumbers)) g k N m)
     (N₀ : N ≠ 0) (hN : Even N) {P : CoordinateFamily A (RingHom.id K)} (off : AvoidsProperSubvarietyMultiples P) : HasDenseMultiples P := by
   intro O hO
   obtain ⟨a, ha⟩ := X.uniformization_surjective2 (CoordinateFamily.map A _ (RingHom.comp_id _) P)
@@ -103,7 +103,7 @@ theorem rational_point_criteria : DenseMultiplesCriterion := by
   refine ⟨fun off => ?_, fun simple infinite B φ n sub lt n₀ ⟨Q, hQ⟩ => ?_⟩
   · obtain ⟨k, h⟩ := theta_uniformization_exists.2 K A e
     obtain ⟨m, ⟨X⟩⟩ := h 16 (by decide) dvd_rfl
-    exact X.point_condition_of_off_chart (by decide) (by decide) off
+    exact X.dense_multiples_of_avoids_proper_subvarieties (by decide) (by decide) off
   obtain ⟨U, t, u, hu⟩ := exists_normalized_exponential B (e.comp (algebraMap K AlgNumbers))
   have : IsEmpty (Fin (dim B)) := simple B φ sub lt ▸ inferInstance
   obtain rfl : Q = 0 := Hypotheses.map_injective_of_field (diagonalEqualizer.stepFiber.model5 B) e rfl (hu.surj.subsingleton.elim _ _)
@@ -112,13 +112,13 @@ theorem rational_point_criteria : DenseMultiplesCriterion := by
 
 open Witnesses in
 theorem exists_bounded_theta_uniformization {e : ℕ → ℕ} {C : ℕ → ℕ → ℕ} (h : HeightFunctions.EliminationBound e C) {b n : ℕ} [NumberField K]
-    (deg : Module.finrank ℚ K ≤ min b n) (additional_joint_input_proof : (discr K).natAbs ≤ n) (good : HasGoodReductionAbove b n A) (i : AlgNumbers →+* ℂ)
+    (deg : Module.finrank ℚ K ≤ min b n) (hDiscrLe : (discr K).natAbs ≤ n) (good : HasGoodReductionAbove b n A) (i : AlgNumbers →+* ℂ)
     (N₀ : N ≠ 0) (hN : 16 ∣ N) : ∃ m, Nonempty (ThetaUniformization3 A (i.comp (algebraMap K AlgNumbers)) (dim A)
       (dimensionAdjustedFactorialBound b (searchBound b n (uniformLevelHeightBound e C b))).factorial N m) := by
   obtain ⟨⟨χ, hχ⟩, frames⟩ := exists_period_data_and_finite_fixers K
   obtain ⟨F⟩ := (frames A i).1
   obtain ⟨E, hE, inv⟩ := (uniform_bounds_of_weighted_tangent e C h b n _ le_rfl).exists_polarization2 K A i _ F (le_min_iff.1 deg).1 good.1
-    ⟨(le_min_iff.1 deg).2, additional_joint_input_proof⟩ good.2 χ hχ
+    ⟨(le_min_iff.1 deg).2, hDiscrLe⟩ good.2 χ hχ
   exact exists_level_data_of_invariant_form K A i _ F χ E _ N hχ hE (Nat.factorial_ne_zero _) inv N₀ hN
 
 end PeriodLatticeRealization

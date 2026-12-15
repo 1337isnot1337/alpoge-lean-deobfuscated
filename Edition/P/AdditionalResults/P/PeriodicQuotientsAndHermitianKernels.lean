@@ -59,16 +59,16 @@ theorem frequently_point_mem_nonempty_open {O : B.X.left.Opens} (hO : (O : Set B
   have op : IsOpen {z | ∀ᶠ w in 𝓝 z, ¬ ⊤ ≤ (u w).exists_morphism_of_point_map ⁻¹ᵁ O} := isOpen_setOfPred_eventually_nhds
   have cl : IsClosed {z | ∀ᶠ w in 𝓝 z, ¬ ⊤ ≤ (u w).exists_morphism_of_point_map ⁻¹ᵁ O} := by
     refine isClosed_of_closure_subset fun x hx => ?_
-    obtain ⟨W, hW, hMem115, -⟩ := exists_isAffineOpen_mem_and_subset (X := B.X.left) (U := ⊤)
+    obtain ⟨W, hW, huInChart, -⟩ := exists_isAffineOpen_mem_and_subset (X := B.X.left) (U := ⊤)
       (x := (u x).exists_morphism_of_point_map default) trivial
-    obtain ⟨ε, ε0, hε⟩ := Metric.isOpen_iff.1 (hu.holomorphic W 0).1 x (top_le_preimage_iff_default_mem.2 hMem115)
-    obtain ⟨y, hRel25, y2⟩ := mem_closure_iff.1 hx _ Metric.isOpen_ball (Metric.mem_ball_self ε0)
+    obtain ⟨ε, ε0, hε⟩ := Metric.isOpen_iff.1 (hu.holomorphic W 0).1 x (top_le_preimage_iff_default_mem.2 huInChart)
+    obtain ⟨y, hyInChartBall, y2⟩ := mem_closure_iff.1 hx _ Metric.isOpen_ball (Metric.mem_ball_self ε0)
     refine Eventually.mono (Metric.ball_mem_nhds x ε0) fun v hWitness c => ?_
     obtain ⟨s, s1, s2⟩ := hW.exists_basicOpen_le ⟨_, top_le_preimage_iff_default_mem.1 c⟩ (top_le_preimage_iff_default_mem.1 (hε hWitness))
     refine (preimage_basic_open_iff_ev_ne_zero (hε hWitness) s).1 (top_le_preimage_iff_default_mem.2 s2) ((CompactHolomorphicControl.analyticOnNhd_of_differentiableOn Metric.isOpen_ball
       ((hu.holomorphic W s).2.mono hε)).eqOn_zero_of_preconnected_of_eventuallyEq_zero
-        (convex_ball _ _).isPreconnected hRel25 ?_ hWitness)
-    filter_upwards [y2, Metric.isOpen_ball.mem_nhds hRel25] with w a b
+        (convex_ball _ _).isPreconnected hyInChartBall ?_ hWitness)
+    filter_upwards [y2, Metric.isOpen_ball.mem_nhds hyInChartBall] with w a b
     exact by_contra fun e => a fun q hq => s1 ((preimage_basic_open_iff_ev_ne_zero (hε b) s).2 e hq)
   have := (IsClopen.eq_univ ⟨cl, op⟩ ⟨z, not_frequently.1 k⟩).ge
   obtain ⟨_, ⟨P, rfl⟩, p⟩ := alg_closed_points_very_dense i B.X Set.univ O isClosed_univ O.2 (by simpa using hO)
@@ -82,15 +82,15 @@ theorem exists_local_section_fraction (k : Fin g) (x : Fin g → ℂ) : ∃ (V :
     (∀ z ∈ V, ∃ᶠ w in 𝓝 z, b w ≠ 0) ∧
     ∀ z ∈ V, b z ≠ 0 → ⊤ ≤ (u z).exists_morphism_of_point_map ⁻¹ᵁ U ∧ p z = b z * Hypotheses.ev (u z).exists_morphism_of_point_map U (t k) := by
   have : IsIntegral B.X.left := GeometricallyIntegral.isIntegral_of_subsingleton B.X.hom
-  obtain ⟨W, hW, hMem115, -⟩ := exists_isAffineOpen_mem_and_subset (X := B.X.left) (U := ⊤)
+  obtain ⟨W, hW, huInChart, -⟩ := exists_isAffineOpen_mem_and_subset (X := B.X.left) (U := ⊤)
     (x := (u x).exists_morphism_of_point_map default) trivial
-  obtain ⟨q, hHomogeneous15, hUnitNe2⟩ := nonempty_preirreducible_inter W.2 U.2 ⟨_, hMem115⟩ ⟨_, top_le_preimage_iff_default_mem.1 hu.mem⟩
-  obtain ⟨s, s1, s2⟩ := hW.exists_basicOpen_le (V := U) ⟨q, hUnitNe2⟩ hHomogeneous15
+  obtain ⟨q, hqInChart, hqInU⟩ := nonempty_preirreducible_inter W.2 U.2 ⟨_, huInChart⟩ ⟨_, top_le_preimage_iff_default_mem.1 hu.mem⟩
+  obtain ⟨s, s1, s2⟩ := hW.exists_basicOpen_le (V := U) ⟨q, hqInU⟩ hqInChart
   have := hW.isLocalization_basicOpen s
   obtain ⟨n, p, hp⟩ := IsLocalization.Away.surj s (B.X.left.presheaf.map (homOfLE s1).op (t k))
   have o := (hu.holomorphic W 0).1
   refine ⟨_, fun z => Hypotheses.ev (u z).exists_morphism_of_point_map W s ^ (n + 1), fun z => Hypotheses.ev (u z).exists_morphism_of_point_map W p *
-    Hypotheses.ev (u z).exists_morphism_of_point_map W s, o, top_le_preimage_iff_default_mem.2 hMem115, (hu.holomorphic W s).2.pow _,
+    Hypotheses.ev (u z).exists_morphism_of_point_map W s, o, top_le_preimage_iff_default_mem.2 huInChart, (hu.holomorphic W s).2.pow _,
     (hu.holomorphic W _).2.mul (hu.holomorphic W s).2, fun z hz =>
       (frequently_point_mem_nonempty_open hu ⟨q, s2⟩ z).mono fun w hw => pow_ne_zero _
         ((preimage_basic_open_iff_ev_ne_zero (fun a ha => B.X.left.basicOpen_le s (hw ha)) s).1 hw), fun z hz h0 => ?_⟩
@@ -128,29 +128,29 @@ theorem local_theta_system_of_fractions {A : Set (Fin g → ℂ)} {τ : (Fin g �
   refine ⟨fun x => ?_, fun W q h => ⟨h.1, h.2.1, h.2.2.1⟩, fun W q W' q' h h' =>
     h.2.2.2.2 _ Set.inter_subset_left (h.1.inter h'.1) q' (h'.2.1.mono Set.inter_subset_right)
       fun z hz => h'.2.2.2.1 z hz.2, fun l hl W q ⟨h1, h2, h3, h4, h5⟩ => ?_⟩
-  · obtain ⟨V, b, p, v1, v2, hScaled, p1, hTagCap, hRest⟩ := hl x
-    obtain ⟨W, q, p', hMem115, hGeodesic, hTernary, hHomogeneous15, hUnitNe2, hEvalNeg, hTensor⟩ := exists_local_minimal_denominator v1 v2 p1 hScaled (hTagCap x v2)
+  · obtain ⟨V, b, p, v1, v2, hbHolomorphic, p1, hbFrequentlyNonzero, hRest⟩ := hl x
+    obtain ⟨W, q, p', hOpenW, hxInW, hWSubsetV, hqHolomorphic, hpPrimeHolomorphic, hCrossProduct, hMinimalDenominator⟩ := exists_local_minimal_denominator v1 v2 p1 hbHolomorphic (hbFrequentlyNonzero x v2)
     have key : ∀ z ∈ W, b z ≠ 0 → p' z = τ z * q z := fun z hz h =>
-      mul_right_cancel₀ h (by rw [← hEvalNeg z hz, (hRest z (hTernary hz) h).2]; ring)
-    obtain ⟨c₀, -, c2⟩ := hTensor W subset_rfl hMem115 b p (hScaled.mono hTernary) (p1.mono hTernary) fun _ _ => rfl
-    refine ⟨W, fun z => ![q z, p' z], hGeodesic, hMem115, differentiableOn_pi.2 fun i => by
-      fin_cases i; exacts [hHomogeneous15, hUnitNe2], fun z hz => ?_, fun z hz hz' => ?_, fun W₂ s o a a1 a2 => ?_⟩
-    · refine ((hTagCap z (hTernary hz)).and_eventually (hMem115.mem_nhds hz)).mono fun y hy e => hy.1 ?_
+      mul_right_cancel₀ h (by rw [← hCrossProduct z hz, (hRest z (hWSubsetV hz) h).2]; ring)
+    obtain ⟨c₀, -, c2⟩ := hMinimalDenominator W subset_rfl hOpenW b p (hbHolomorphic.mono hWSubsetV) (p1.mono hWSubsetV) fun _ _ => rfl
+    refine ⟨W, fun z => ![q z, p' z], hxInW, hOpenW, differentiableOn_pi.2 fun i => by
+      fin_cases i; exacts [hqHolomorphic, hpPrimeHolomorphic], fun z hz => ?_, fun z hz hz' => ?_, fun W₂ s o a a1 a2 => ?_⟩
+    · refine ((hbFrequentlyNonzero z (hWSubsetV hz)).and_eventually (hOpenW.mem_nhds hz)).mono fun y hy e => hy.1 ?_
       rw [c2 y hy.2, show q y = 0 from congrFun e 0, mul_zero]
-    · exact eq_on_of_eq_where_ne_zero (hMem115.inter hA) (hUnitNe2.mono Set.inter_subset_left) ((hτ.mono Set.inter_subset_right).mul
-        (hHomogeneous15.mono Set.inter_subset_left)) (fun z hz => hTagCap z (hTernary hz.1)) (fun z hz => key z hz.1) z
+    · exact eq_on_of_eq_where_ne_zero (hOpenW.inter hA) (hpPrimeHolomorphic.mono Set.inter_subset_left) ((hτ.mono Set.inter_subset_right).mul
+        (hqHolomorphic.mono Set.inter_subset_left)) (fun z hz => hbFrequentlyNonzero z (hWSubsetV hz.1)) (fun z hz => key z hz.1) z
         ⟨hz, hz'⟩
     · have a0 := differentiableOn_pi.1 a1
-      have s' := s.trans hTernary
-      obtain ⟨c, c1, c2⟩ := hTensor W₂ s o (a · 0) (a · 1) (a0 0) (a0 1)
-        (eq_on_of_eq_where_ne_zero o ((p1.mono s').mul (a0 0)) ((a0 1).mul (hScaled.mono s')) (fun z hz => hTagCap z (s' hz))
+      have s' := s.trans hWSubsetV
+      obtain ⟨c, c1, c2⟩ := hMinimalDenominator W₂ s o (a · 0) (a · 1) (a0 0) (a0 1)
+        (eq_on_of_eq_where_ne_zero o ((p1.mono s').mul (a0 0)) ((a0 1).mul (hbHolomorphic.mono s')) (fun z hz => hbFrequentlyNonzero z (s' hz))
           fun z hz h => by
             rw [a2 z hz (hRest z (s' hz) h).1, (hRest z (s' hz) h).2]
             ring)
       refine ⟨c, c1, fun z hz => funext fun i => ?_⟩
       fin_cases i
       · exact c2 z hz
-      · exact eq_on_of_eq_where_ne_zero o (a0 1) (c1.mul (hUnitNe2.mono s)) (fun z hz => hTagCap z (s' hz)) (fun z hz h => by
+      · exact eq_on_of_eq_where_ne_zero o (a0 1) (c1.mul (hpPrimeHolomorphic.mono s)) (fun z hz => hbFrequentlyNonzero z (s' hz)) (fun z hz h => by
           rw [a2 z hz (hRest z (s' hz) h).1, Pi.mul_apply, key z (s hz) h, c2 z hz]
           ring) z hz
   · have d : ∀ l : Fin g → ℂ, Differentiable ℂ (· + l) := fun l => by fun_prop
@@ -189,10 +189,10 @@ theorem exists_hermitian_kernel_const {A : Set (Fin g → ℂ)} {τ : (Fin g →
   have := tendsto_nhds_unique_of_frequently_eq
     (ContinuousAt.comp (f := (· + v)) (hτ.continuousOn.continuousAt m) c)
     (hτ.continuousOn.continuousAt (hA.mem_nhds h₀))
-    (((f.and_eventually (hA.mem_nhds h₀)).and_eventually (c m)).mono fun y ⟨⟨hRel25, y2⟩, hY3⟩ => by
+    (((f.and_eventually (hA.mem_nhds h₀)).and_eventually (c m)).mono fun y ⟨⟨hThetaNe, y2⟩, hY3⟩ => by
       have a := e _ hY3
       rw [hSpec v h0, e y y2] at a
-      refine (mul_right_cancel₀ (fun z => hRel25 (funext fun i => ?_)) a).symm
+      refine (mul_right_cancel₀ (fun z => hThetaNe (funext fun i => ?_)) a).symm
       fin_cases i
       · exact z
       · exact (e y y2).trans (by rw [z, mul_zero]; rfl))
