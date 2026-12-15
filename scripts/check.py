@@ -130,7 +130,7 @@ def main():
     weight_sources = {module: library.recover(library.lookup("project-11", module)).decode()
                       for module in check_abc.WEIGHT_MODULES}
     pairs = check_abc.declaration_pairs(weight_sources.__getitem__)
-    check_count(readme, "declarations in 14 project 11 modules", len(pairs), "README.md")
+    check_count(readme, f"declarations in {len(weight_sources)} project 11 modules", len(pairs), "README.md")
     check(routes.status(library, graph, sizes) == routes.STATUS.read_text(),
           "Update proof coverage with python3 scripts/routes.py --update")
     recovered = len(library.by_source)

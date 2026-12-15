@@ -54,9 +54,9 @@ lake exe cache get $(grep -rh '^import Mathlib\.' RationalAbc | cut -d' ' -f2 | 
 python3 scripts/check_abc.py
 ```
 
-The script runs `lake build RationalAbc` and checks the axioms of the conditional theorem and selected intermediate results. To also compare the original weighted count, support and public abc statements, run `python3 scripts/check_abc.py ARCHIVE_DIR` with parts 10 and 11 in that directory. It checks each extracted module against the inventory before passing its definitions to Lean.
+The script runs `lake build RationalAbc` and checks the axioms of the conditional theorem and selected intermediate results. To also compare the original weighted count, support, auxiliary polynomial and public abc statements, run `python3 scripts/check_abc.py ARCHIVE_DIR` with parts 10 and 11 in that directory. It checks each extracted module against the inventory before passing its definitions to Lean.
 
-For the [weighted-count index](data/weighted-count.tsv), run `python3 scripts/check_abc.py ARCHIVE_DIR --all-weights`. This also replays the 14 source modules with the standalone imports and selected original dependencies. It checks both sets of line numbers and compares each declaration type and definition by Lean definitional equality. The replay shares the filtration structure after checking that the only textual change is its name. The archived proofs can emit deprecation warnings.
+For the [weighted-count index](data/weighted-count.tsv), run `python3 scripts/check_abc.py ARCHIVE_DIR --all-weights`. This also replays the 18 source modules with the standalone imports and selected original dependencies. It checks both sets of line numbers and compares each declaration type and definition by Lean definitional equality. The replay shares the filtration structure after checking that the only textual change is its name. The archived proofs can emit deprecation warnings.
 
 Give the revision, commands and outcome in your pull request. If a build failed, include the first error. Clearly marked uncompiled drafts and documentation changes are welcome. A successful build of a conditional result still leaves its hypotheses to prove.
 

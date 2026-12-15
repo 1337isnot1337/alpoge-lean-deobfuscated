@@ -18,7 +18,7 @@ The separate teaching drafts below reorganize selected proofs around the mathema
 
 ## Drafts covering entire source passages
 
-There are **95 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **39** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
+There are **99 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **43** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -30,12 +30,14 @@ There are **95 whole-file drafts**. The [56 entry files](EntryPoints/) show how 
 | P.M10113 | [First-stage membership](Integration/FirstStage.lean) |
 | P.M12122 | [Harmonic estimate](RationalAbc/Harmonic.lean) |
 | P.M12917 | [Factor membership by Taylor expansion](Integration/FactorMembership.lean) |
+| P.M14500 | [Coordinate variables](RationalAbc/Weights/Frame.lean) and [Witt expansion and truncation](RationalAbc/Auxiliary/Calculus.lean) |
 | P.M29792 | [Auxiliary polynomial](Integration/AuxiliaryPolynomial.lean) |
 | P.M34862 | [Second-stage membership](Integration/SecondStage.lean) |
 | P.M35664 | [Harmonic balance for the certificate family](RationalAbc/Weights/CertificateScale.lean) |
 | P.M36453 | [Witt coordinate polynomials](Integration/WittCoordinates.lean) |
 | P.M41035 | [Weights under substitution](Integration/SubstitutionWeights.lean) |
 | P.M41697 | [Definitions of both stages](Integration/Predicates.lean) |
+| P.M42692 | [Vanishing in three frames](RationalAbc/Auxiliary/Vanishing.lean) |
 | P.M48633 | [Weights under a Witt matrix](RationalAbc/Weights/Frame.lean) |
 | P.M53227 | [Weighted point from a small radical](Integration/PointWeights.lean) |
 | P.M56484 | [Vanishing and prime selection](Integration/Vanishing.lean) |
@@ -46,6 +48,7 @@ There are **95 whole-file drafts**. The [56 entry files](EntryPoints/) show how 
 | P.M63695 | [Factorization by prime exponents](RationalAbc/Factorization.lean) |
 | P.M65465 | [Transfer of weights](Integration/WeightTransfer.lean) |
 | P.M66244 | [A nonzero polynomial with prescribed support](RationalAbc/Weights/Support.lean) |
+| P.M68349 | [Divisibility after differentiation](RationalAbc/Auxiliary/Derivative.lean) |
 | P.M70114 | [Exponential tail for the degree](RationalAbc/Weights/Tail.lean) |
 | P.M74499 | [Growth](RationalAbc/Growth.lean) and [explicit cutoff](RationalAbc/Cutoff.lean) |
 | P.M74503 | [Strict weighted dimension inequality](RationalAbc/Weights/Dimension.lean) |
@@ -53,6 +56,7 @@ There are **95 whole-file drafts**. The [56 entry files](EntryPoints/) show how 
 | P.M77181 | [Logarithmic gap](RationalAbc/LogGap.lean) |
 | P.M77618 | [Witt coordinate substitution](Integration/CoordinateSubstitution.lean) |
 | P.M82031 | [Degree, weights and index sets](RationalAbc/Weights/Basic.lean) and [harmonic balance](RationalAbc/Harmonic.lean) |
+| P.M84377 | [Divisibility from a gap in the support](RationalAbc/Auxiliary/Divisibility.lean) |
 | P.M85002 | [Grid extension and elimination](Integration/Elimination.lean) |
 | P.M86911 | [Cutoff reduction](RationalAbc/Reduction.lean) |
 | P.M94397 | [Polynomial degree and coefficients](Integration/PolynomialBounds.lean) |

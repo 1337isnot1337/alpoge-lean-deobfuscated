@@ -2,7 +2,7 @@ import RationalAbc.Factorization
 import RationalAbc.Cutoff
 import RationalAbc.LogGap
 import RationalAbc.PrimeSelection
-import RationalAbc.Weights
+import RationalAbc.Auxiliary
 
 /-!
 # Rational abc and the logarithmic gap
