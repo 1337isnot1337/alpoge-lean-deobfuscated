@@ -86,8 +86,8 @@ A statement can have multiple [proof entry points](data/targets.tsv). The table 
 | BombieriLangHypersurface | [04](EntryPoints/project-04/BombieriLangHypersurface.lean) | Open |
 | [ClassGroupsAndFields](Guides/ClassGroupsAndFields.md) | [11](EntryPoints/project-11/ClassGroupsAndFields.lean) | Open |
 | [DedekindConjecture](Guides/DedekindConjecture.md) | [zeros · C](EntryPoints/project-zeros/DedekindConjectureC.lean), [zeros · E](EntryPoints/project-zeros/DedekindConjectureE.lean) | Open |
-| EffectiveFaltings | [02](EntryPoints/project-02/EffectiveFaltings.lean) | Open |
-| EffectiveFaltingsCosets | [05](EntryPoints/project-05/EffectiveFaltingsCosets.lean) | Open |
+| [EffectiveFaltings](Guides/EffectiveFaltings.md) | [02](EntryPoints/project-02/EffectiveFaltings.lean) | Open |
+| [EffectiveFaltingsCosets](Guides/EffectiveFaltingsCosets.md) | [05](EntryPoints/project-05/EffectiveFaltingsCosets.lean) | Open |
 | [EffectiveMordell](Guides/EffectiveMordell.md) | [03](EntryPoints/project-03/EffectiveMordell.lean) | Open |
 | [EffectiveMordellSharp](Guides/EffectiveMordellSharp.md) | [03 · A](EntryPoints/project-03/EffectiveMordellSharpA.lean), [06 · B](EntryPoints/project-06/EffectiveMordellSharpB.lean) | Open |
 | EffectiveRidout | [03](EntryPoints/project-03/EffectiveRidout.lean) | Open |
