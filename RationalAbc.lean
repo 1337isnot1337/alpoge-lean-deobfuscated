@@ -6,6 +6,7 @@ import RationalAbc.LocalEstimate.Choice
 import RationalAbc.Certificates
 import RationalAbc.Elimination.Support
 import RationalAbc.Elimination.IdealPowerDerivative
+import RationalAbc.Elimination.OneSlotGrid
 import RationalAbc.Elimination.PolynomialDependence
 import RationalAbc.Elimination.SubspaceReduction
 import RationalAbc.Elimination.BoxRemainder
@@ -91,4 +92,3 @@ theorem abc_and_logGap_of_first_stage
     (Membership.second_stage_membership Membership.weight_transfer first) uniform
 
 end RationalAbcReading
-import RationalAbc.Elimination.OneSlotGrid
