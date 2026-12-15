@@ -18,7 +18,7 @@ The separate teaching drafts below reorganize selected proofs around the mathema
 
 ## Drafts covering entire source passages
 
-There are **208 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **152** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
+There are **212 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **156** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -63,6 +63,7 @@ There are **208 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M26972 | [Lift a homogeneous form at level zero](RationalAbc/Elimination/HomogeneousLiftLevelZero.lean) |
 | P.M28370 | [Loss in one coordinate of a shifted box](Integration/CoordinateKernel.lean) |
 | P.M28573 | [Transferring powers of lifted factors](RationalAbc/Transfers/Factor.lean) |
+| P.M28689 | [Remove a highest coordinate by a determinant](RationalAbc/Elimination/TopCoordinateDeterminant.lean) · [Derivative ideal](RationalAbc/Certificates/Ideal.lean) |
 | P.M29167 | [Dehomogenization of squarefree binary forms](EffectiveRoth/Dehomogenize.lean) |
 | P.M29515 | [The derivative ideal and its weight components](RationalAbc/Certificates/Ideal.lean) |
 | P.M29764 | [Partial derivatives of weighted homogeneous polynomials](MordellPlaneCurves/Arith/WeightedHomogeneous.lean) |
@@ -105,6 +106,7 @@ There are **208 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M51868 | [Sylvester rank and degree of the gcd](MordellPlaneCurves/Arith/PolynomialHeights.lean) |
 | P.M53202 | [Transferring a polynomial to a coordinate copy](RationalAbc/Transfers/Copy.lean) |
 | P.M53227 | [Weighted point from a small radical](RationalAbc/WeightedPoint/PointWeights.lean) |
+| P.M53441 | [Conjugated first derivatives and their powers](RationalAbc/Elimination/ConjugatedCoordinateOperator.lean) and [preceding coordinate](RationalAbc/Elimination/PrecedingDerivativePower.lean) |
 | P.M53904 | [Frame conditions](RationalAbc/Weights/Coordinates.lean), [vanishing](RationalAbc/Auxiliary/Basic.lean), [family parameters](RationalAbc/Certificates/Family.lean) and [assembly](RationalAbc/Certificates.lean) |
 | P.M55470 | [Tracing cell projections to the grid](Integration/CellTrace.lean) |
 | P.M55483 | [Certificates at dyadic depths](RationalAbc/Certificates/Family.lean) |
@@ -140,9 +142,11 @@ There are **208 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M71398 | [Logarithmic weight bounds at both stages](EffectiveRoth/PointWeights.lean) |
 | P.M72643 | [Weighted filtration and a monic relation](RationalAbc/Elimination/WeightedFiltration.lean) |
 | P.M73078 | [Splitting and transfer](RationalAbc/Transfers/Relation.lean) · [Shared join lemma](RationalAbc/Transfers/Copy.lean) |
+| P.M73290 | [Approximate lifts from a finite grid](Integration/ApproximateLifts.lean) |
 | P.M74499 | [Growth](RationalAbc/Growth.lean) and [explicit cutoff](RationalAbc/Cutoff.lean) |
 | P.M74503 | [Strict weighted dimension inequality](RationalAbc/Weights/Dimension.lean) |
 | P.M74519 | [Two bounded-degree decompositions of a binary monomial](EffectiveRoth/BinaryForms.lean) |
+| P.M75652 | [One scale for all cell grids](Integration/UniformLiftScale.lean) |
 | P.M76110 | [Upper bound from the translated span](Integration/RelativeUpperBound.lean) |
 | P.M76242 | [Sum over excess constraints](RationalAbc/Weights/Excess.lean) |
 | P.M76710 | [Degree, linearity and length of coefficient projections](Integration/CoefficientProjections.lean) |
