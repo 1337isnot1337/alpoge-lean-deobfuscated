@@ -1,7 +1,27 @@
 /- Reading edition
-Proves monotonicity, nonnegativity, positive homogeneity, invariance under truncating
-negative gain, and preservation of bounds on successive differences for the threshold
-operator.
+P.M92761 · Which properties of a profile does one threshold step keep?
+
+T f = `doubleLowerThreshold γ e f` is the step defined in P.M56185. The real numbers γ and e are
+arbitrary here, and the source lines are given in brackets.
+
+· Order (12–27). If γ ≤ γ′ and f ≤ g, then T f with gain γ is at most T g with gain γ′, for the same
+  loss e. Sums, averages and positive parts all preserve ≤.
+· Sign (29–34). T f ≥ 0, since T f is the mean of two positive parts.
+· Gain (36–42). Only max(γ, 0) enters T, so replacing γ by max(γ, 0) changes nothing.
+· Scaling (44–67). For τ > 0, multiplying γ, e and f by τ multiplies T f by τ, because
+  max(τx, 0) = τ max(x, 0).
+· Differences (69–120). Put G = max(γ, 0). If 0 ≤ f(i) − f(i + 1) ≤ G for every i, then T f
+  satisfies the same two inequalities.
+
+For the last point write X for `upperThreshold2 γ e f`. The lower threshold at j is X(j + 1)
+(88–90), so T f(j) = (X(j) + X(j + 1))/2 (91–93), and in T f(i) − T f(i + 1) only
+(X(i) − X(i + 2))/2 is left. Before the average and the cut, the sums behind X(i) and X(i + 2)
+differ by at least 0 and at most 4G, that is four differences of neighbours (94–109). At i = 0 the
+boundary value f(0) + G provides one of them. The average halves this to 2G. The map
+x ↦ max(x − e, 0) is nondecreasing and does not increase distances (72–84), so
+0 ≤ X(i) − X(i + 2) ≤ 2G (111–116), and the second average leaves G.
+
+P.M39936 carries the order, sign, scaling and difference rules from one step to all iterates.
 -/
 
 module

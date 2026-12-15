@@ -1,6 +1,35 @@
 /- Reading edition
-Uses a quadratic barrier to bound the gap between threshold iterates and a fixed profile
-geometrically, then derives explicit two-sided bounds after sufficiently many iterations.
+P.M34558 · How many threshold steps bring the iterate close to the fixed profile?
+
+Let γ ≥ 0 and e > 0. F is the fixed profile of P.M08064, ω_n the n-th iterate from 0, and b the
+cutoff `profileCutoff γ e`, so F(i) = ω_n(i) = 0 for i ≥ b. The gap d_n = F − ω_n is nonnegative.
+
+One step (source lines 27–51). If f ≤ g and d = g − f, then
+T g(i) − T f(i) ≤ (d(i − 1) + 2 d(i) + d(i + 1))/4, where d(−1) is read as d(0). The gain and the
+loss cancel in the difference, and taking positive parts does not increase a nonnegative difference
+(19–22).
+
+Barrier (11–15, 56–106). Let M = b + 2, h(i) = M² − (i + 1/2)² and ρ = 1 − 1/(2M²).
+· The same average of h equals h(i) − 1/2 (75–83). This includes i = 0, because the missing term
+  (−1/2)² equals (1/2)².
+· h ≤ M², so h(i) − 1/2 ≤ ρ h(i) (93–106).
+· h(i) ≥ 1 for i ≤ b (67–73), and h(i) ≥ 0 for i = b + 1 (60–65).
+
+Rate (108–164). For every n and every i ≤ b + 1, d_n(i) ≤ (γ²/(8e)) ρⁿ h(i). For n = 0 and i < b
+this is F(i) ≤ γ²/(8e) together with h(i) ≥ 1. In the induction step the averaged bound for
+d_n gains the factor ρ. At i ≥ b both profiles are 0, and for i < b the indices i − 1, i, i + 1
+stay in the range.
+
+Number of steps (166–239). Now let B ≥ 2 be an integer, e = 1/(2B + 2), 0 ≤ γ ≤ 7/3 and
+γ/(4e) ≤ (B + 5)/2. Then M ≤ B + 4, since B ≥ 2. `sampleCount B` is 2(B + 4)² log(24(B + 4)⁴)
+rounded up. For n ≥ `sampleCount B` this gives ρⁿ ≤ exp(−n/(2M²)) ≤ 1/(24(B + 4)⁴), and so
+γ² ρⁿ h(i) ≤ e² for i ≤ b. The bound 7/3 enters in this last step, as (7/3)²/24 < 1/4.
+
+Result (243–273). Under these conditions, for n ≥ `sampleCount B` and every i,
+  max(γ − 4e(i + 1/2) − e, 0)² ≤ 8e ω_n(i) ≤ max(γ − 4ei, 0)².
+The upper bound is that of P.M08064. For the lower bound let x = γ − 4e(i + 1/2). If x ≤ e, the
+left side is 0. If x > e, then 8e ω_n(i) ≥ x² − e² ≥ (x − e)². P.M41275 uses this for each term of
+the sum defined in P.M38359.
 -/
 
 module

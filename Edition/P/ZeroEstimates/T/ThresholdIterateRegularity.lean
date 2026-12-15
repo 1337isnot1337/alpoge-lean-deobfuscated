@@ -1,6 +1,22 @@
 /- Reading edition
-Establishes the recurrence, nonnegativity, scaling, index decay, and bounded successive
-differences of threshold iterates, together with monotonicity and continuity in the gain.
+P.M39936 · What do the rules for one threshold step say about all iterates?
+
+ω_N = `iterate_bound_of_nonneg_gain γ e N` is the profile reached from 0 after N steps T (P.M56185).
+The rule ω_(N+1) = T ω_N is lines 11–12. Most proofs use induction on N, applying the one-step
+rules in P.M92761 or the definition of T. Here γ and e are arbitrary real numbers unless a
+condition is given.
+
+· ω_N ≥ 0 (16–19).
+· For fixed e, ω_N is nondecreasing in γ (21–26).
+· If γ ≤ 0 and e ≥ 0, then ω_N = 0 for every N (28–36). No gain enters, and max(−e, 0) = 0.
+· For τ > 0, the iterates for τγ and τe are τ times the iterates for γ and e (38–41).
+· 0 ≤ ω_N(i) − ω_N(i + 1) ≤ max(γ, 0) for every i (43–47). The zero profile satisfies this, and T
+  keeps it. In particular ω_N is nonincreasing in i (49–50).
+· For fixed e, N and i, the value ω_N(i) is continuous in γ (52–66), since each step only uses sums,
+  averages and maxima.
+
+P.M08064 compares ω_N with a fixed profile. P.M38359 uses the two monotonicity statements for a
+weighted sum of iterates.
 -/
 
 module

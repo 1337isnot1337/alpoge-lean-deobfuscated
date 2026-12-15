@@ -1,6 +1,30 @@
 /- Reading edition
-Defines a logarithmically weighted sum of threshold iterates and proves monotonicity, a
-logarithmic upper bound, and vanishing beyond explicit parameter and index cutoffs.
+P.M38359 · How large is a weighted sum of threshold iterates, and where does it vanish?
+
+Definitions (source lines 12–24). Fix a natural number B₁ and let m = 4(B₁ + 1)
+(`rectangleScale`). For each B from 2 to B₁ take
+· the loss e_B = 1/(2B + 2) (`bandStep`),
+· the gain γ_B(μ) = max((B + 5)/(B + 1) − 4Bμ/m, 0) (`adjustedBandGain`),
+· the iterate ω_B with this gain and loss after `sampleCount B` steps (P.M34558).
+The profile is W(i) = Σ_B log(1 + 1/B) · 8e_B · ω_B(i) (`weightedIterateProfile`). The factor
+log(1 + 1/B) is the integral of 1/u over the band 2Bμ/m < u < (2B + 2)μ/m that P.M41275 attaches
+to B, for μ > 0.
+
+Monotonicity. W is nonincreasing in i (116–121). For each i it is nonincreasing in μ (123–128),
+because γ_B is nonincreasing in μ and the iterates are nondecreasing in the gain.
+
+Size (86–114, 130–144). If B₁ ≥ 2 and μ ≥ 0, then W(i) ≤ 6 log m for every i.
+· For B ≥ 2 the gain is at most 7/3 (38–42). By P.M08064, 8e_B ω_B(i) ≤ γ_B² ≤ 49/9 < 6.
+· The sum of log(1 + 1/B) for 2 ≤ B ≤ B₁ telescopes and is at most log(B₁ + 1) ≤ log m (59–84).
+
+Zeros.
+· If μ ≥ m/3, then W = 0 (146–166). Here 4Bμ/m ≥ 4B/3 ≥ (B + 5)/(B + 1) for B ≥ 2, so each gain
+  is 0.
+· If μ > 0 and i ≥ m/8 + 2, then W(i) = 0 (168–203). Here γ_B < (B + 5)/(B + 1), and
+  m/8 + 2 = (B₁ + 5)/2. So i is at or beyond the cutoff of every ω_B.
+
+For B₁ = 2 we have m = 12 and only B = 2 occurs, with loss 1/6 and gain max(7/3 − 2μ/3, 0). The gain
+is 0 from μ = 7/2 on, which is before m/3 = 4.
 -/
 
 module
