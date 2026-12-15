@@ -69,12 +69,12 @@ theorem dist_sq_lifts_eq_integral (hx' : O.Lift ϱ β' x') {L} (hL : Uniform2 L)
 
 theorem lift_inf_const_of_supported (hc : c ≠ 0) (le : c ≤ ϱ) (hβ : ∀ μ, β μ ≤ ϱ) (supp : ∀ μ ∉ joinShiftedUnit η l, β μ = 0) :
     O.Lift c ((fun _ => c) ⊓ β) (meet2 W c x) := by
-  have hp : 3 ≤ p := le_trans (by norm_num) h.hLarge
+  have hp : 3 ≤ p := le_trans (by norm_num) h.hScaledBound8
   have hδ : isAdmissibleWeight p ((fun _ => c) ⊓ β) := (isAdmissibleWeight.const c).min hx.weight3.1
   have hL : Uniform2 (evenLinearForm (basisVector 0 : LevelVector p j)) := nondegenerate_of_nonzero_reduction (reduceCoeffs_basis_ne_zero 0)
   have eqv := projected_shift_equivariant hx.symmetric2.eqv c
   set Q := meet2 W c x (evenLinearForm (basisVector 0)) with hQ
-  set scaledBasisSum := c • O.G' (basisVector 0) ⊞₂ O.Z.F ((fun _ => c) ⊓ β) (Finsupp.single 0 1) with hXi
+  set scaledBasisSum := c • O.G' (basisVector 0) ⊞₂ O.Z.F ((fun _ => c) ⊓ β) (Finsupp.single 0 1) with hXiNonzero
   have hGramZero : pairing2 (O.G' (basisVector 0)) (O.Z.F ((fun _ => c) ⊓ β) (Finsupp.single 0 1)) = 0 :=
     ((O.cancelled_growth_of_reduce_ne_zero h hG (reduceCoeffs_basis_ne_zero 0)).weight3 hδ).1 _ (by simp)
   have hNormSq4 : norm2 scaledBasisSum ^ 2 =

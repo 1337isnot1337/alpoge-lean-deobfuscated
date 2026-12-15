@@ -61,7 +61,7 @@ theorem exists_rep_integer_step {a : ℝ≥0} {x : S.X} (hx : x ∈ S.boundedSte
   have := int i
   rwa [NNReal.coe_natCast, ← Nat.cast_mul, Nat.ceil_natCast] at this
 
-theorem truncate_mem (a : ℝ≥0) (x : S.X) : S.truncate2 a x ∈ S.boundedStepPoints (2 * a) := S.truncate_mem_boundedStepSet a x.1 x.2
+theorem truncate_mem (a : ℝ≥0) (x : S.X) : S.truncate2 a x ∈ S.boundedStepPoints (2 * a) := S.scale_mem a x.1 x.2
 
 namespace CATZeroModel.BoxEstimates
 variable {v : S.CATZeroModel} (h : v.BoxEstimates)
@@ -74,17 +74,17 @@ theorem pairing_sub_le (x y : S.X) (p q : v.B) :
     v.busemannSlope x p - v.busemannSlope y q ≤ dist x y * dist p (v.ν 0) + norm2 y * dist p q := by
   have h₁ := h.abs_pairing_sub_le_of_volume_zero x y p (v.ν 0)
   have h₂ := h.abs_pairing_sub_le_of_volume_zero y 0 p q
-  rw [h.pairing_base, h.pairing_base] at h₁
+  rw [h.slopeAtBase, h.slopeAtBase] at h₁
   rw [h.pairing_zero_left, h.pairing_zero_left] at h₂
   rw [norm2]
   linarith
 
 theorem tendsto_pairing2 {α : Type*} {l : Filter α} {x : α → S.X} {p : α → v.B} {x₀ p₀} (hx : Tendsto x l (𝓝 x₀))
     (hp : Tendsto p l (𝓝 p₀)) : Tendsto (fun a => v.busemannSlope (x a) (p a)) l (𝓝 (v.busemannSlope x₀ p₀)) := by
-  have hxBound3 := tendsto_iff_dist_tendsto_zero.1 hx
+  have hDistX := tendsto_iff_dist_tendsto_zero.1 hx
   have dp := tendsto_iff_dist_tendsto_zero.1 hp
-  have up := (hxBound3.mul (hp.dist (tendsto_const_nhds (x := v.ν 0)))).add (dp.const_mul (norm2 x₀))
-  have low := (hxBound3.mul_const (dist p₀ (v.ν 0))).add ((hx.dist (tendsto_const_nhds (x := 0))).mul dp)
+  have up := (hDistX.mul (hp.dist (tendsto_const_nhds (x := v.ν 0)))).add (dp.const_mul (norm2 x₀))
+  have low := (hDistX.mul_const (dist p₀ (v.ν 0))).add ((hx.dist (tendsto_const_nhds (x := 0))).mul dp)
   simp only [zero_mul, mul_zero, add_zero] at up low
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le (by simpa using low.const_sub (v.busemannSlope x₀ p₀))
     (by simpa using up.const_add (v.busemannSlope x₀ p₀)) (fun a => ?_) fun a => ?_

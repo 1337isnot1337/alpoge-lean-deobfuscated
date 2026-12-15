@@ -37,37 +37,37 @@ def centeredCoord (z : ℝ) (l : ℕ) : SampleDomain → ℤ := fun ω => lift2 
 def centeredCoordIndex (z : ℝ) (l : ℕ) : CoordSlot := digitIndex (2 * ⌊Real.exp z⌋₊ + 1) l
 
 structure Box (q q' : ℕ) where
-  hXLoc : ℕ
-  hYAux2 : ℕ
-  ne : digitIndex q hXLoc ≠ digitIndex q' hYAux2
+  firstIndex : ℕ
+  secondIndex : ℕ
+  ne : digitIndex q firstIndex ≠ digitIndex q' secondIndex
   g : ℕ → RenamingGroup
   g_add : ∀ v v', g (v + v') = g v * g v'
-  reindex2 : ∀ v, Renaming (g v).1 {digitIndex q hXLoc, digitIndex q' hYAux2}
-  hFixX : ∀ v : ℕ, rename2 (g v) (coord2 q hXLoc) = shift2 (coord2 q hXLoc) fun ω => v * lift2 (coord2 q' hYAux2) ω
-  fixCoord : ∀ v, rename2 (g v) (coord2 q' hYAux2) = coord2 q' hYAux2
+  reindex2 : ∀ v, Renaming (g v).1 {digitIndex q firstIndex, digitIndex q' secondIndex}
+  hRenameShift : ∀ v : ℕ, rename2 (g v) (coord2 q firstIndex) = shift2 (coord2 q firstIndex) fun ω => v * lift2 (coord2 q' secondIndex) ω
+  rename_invariant : ∀ v, rename2 (g v) (coord2 q' secondIndex) = coord2 q' secondIndex
 namespace Box
 variable {q q' : ℕ} (B : Box q q')
-abbrev X : SampleDomain → ZMod q := coord2 q B.hXLoc
-abbrev Y : SampleDomain → ZMod q' := coord2 q' B.hYAux2
-abbrev I : Finset CoordSlot := {digitIndex q B.hXLoc, digitIndex q' B.hYAux2}
+abbrev X : SampleDomain → ZMod q := coord2 q B.firstIndex
+abbrev Y : SampleDomain → ZMod q' := coord2 q' B.secondIndex
+abbrev I : Finset CoordSlot := {digitIndex q B.firstIndex, digitIndex q' B.secondIndex}
 theorem exists_uniform_multiplier_of_lifts [NeZero q] [NeZero q'] (h : 2 ≤ q) (h' : 2 ≤ q') : Uniform2 (pair2 B.X B.Y) :=
   nondegenerate_pair_iff.2 ⟨FiniteProbability.nondegenerate_coord h _, FiniteProbability.nondegenerate_coord h' _, FiniteProbability.indep_coord_of_digit_index_ne B.ne⟩
 theorem pair_index_mutual_dependence (h : 2 ≤ q) (h' : 2 ≤ q') : determinedBy (pair2 B.X B.Y) (restrictTo B.I) ∧ determinedBy (restrictTo B.I) (pair2 B.X B.Y) := by
   have : NeZero q := ⟨by omega⟩
   have : NeZero q' := ⟨by omega⟩
   refine ⟨fun ω ω' e => Prod.ext ?_ ?_, fun ω ω' e => funext fun ⟨n, hn⟩ => ?_⟩
-  · exact congrArg (FiniteProbability.initialNodeLabel h _) (congrFun e ⟨digitIndex q B.hXLoc, by simp⟩)
-  · exact congrArg (FiniteProbability.initialNodeLabel h' _) (congrFun e ⟨digitIndex q' B.hYAux2, by simp⟩)
+  · exact congrArg (FiniteProbability.initialNodeLabel h _) (congrFun e ⟨digitIndex q B.firstIndex, by simp⟩)
+  · exact congrArg (FiniteProbability.initialNodeLabel h' _) (congrFun e ⟨digitIndex q' B.secondIndex, by simp⟩)
   · rcases Finset.mem_insert.1 hn with rfl | hn
     · exact (FiniteProbability.initialNodeLabel h _).injective (congrArg Prod.fst e)
     · obtain rfl := Finset.mem_singleton.1 hn
       exact (FiniteProbability.initialNodeLabel h' _).injective (congrArg Prod.snd e)
 end Box
 set_option linter.unusedVariables false in
-theorem exists_box_of_distinct_indices {q q' : ℕ} (h : 2 ≤ q) (h' : 2 ≤ q') {hXLoc hYAux2 : ℕ} (ne : digitIndex q hXLoc ≠ digitIndex q' hYAux2) :
-    ∃ B : Box q q', B.hXLoc = hXLoc ∧ B.hYAux2 = hYAux2 :=
+theorem exists_box_of_distinct_indices {q q' : ℕ} (h : 2 ≤ q) (h' : 2 ≤ q') {firstIndex secondIndex : ℕ} (ne : digitIndex q firstIndex ≠ digitIndex q' secondIndex) :
+    ∃ B : Box q q', B.firstIndex = firstIndex ∧ B.secondIndex = secondIndex :=
   have : NeZero q := ⟨by omega⟩
-  ⟨⟨hXLoc, hYAux2, ne, fun v => FiniteProbability.shearRenaming h ne v, fun v v' => by rw [Nat.cast_add, FiniteProbability.shear_renaming_add],
+  ⟨⟨firstIndex, secondIndex, ne, fun v => FiniteProbability.shearRenaming h ne v, fun v v' => by rw [Nat.cast_add, FiniteProbability.shear_renaming_add],
     fun v => FiniteProbability.renaming_shear_perm h ne v, fun v => FiniteProbability.rename_shear_target h ne v,
     fun v => FiniteProbability.rename_shear_source h ne v⟩, rfl, rfl⟩
 theorem exists_coord_index_outside (q : ℕ) (I : Finset CoordSlot) : ∃ l, digitIndex q l ∉ I := by
@@ -122,7 +122,7 @@ private theorem eventually_shifted_lift_approx (n : ℕ) {C₀ : ℕ} (h : 1 ≤
       prob (fun ω => E ω ≠ project2 _ (fun ω => lift2 X ω - c) ω) ≤ s.J⁻¹ ^ 5 := by
   filter_upwards [eventually_prime_power_scale_bound n h, eventually_le_J 2] with s hs hIndexJ q _ X c hq hX p
   have hq' : (s.base_proof n C₀ : ℝ) ≤ q := by exact_mod_cast hq
-  have hPowLe2 : s.J ^ 15 ≤ s.J ^ 20 := pow_le_pow_right₀ (by linarith) (by norm_num)
+  have hPowerBound13 : s.J ^ 15 ≤ s.J ^ 20 := pow_le_pow_right₀ (by linarith) (by norm_num)
   obtain ⟨hm, hτ⟩ := ratio_bound_of_mul_pow_le hIndexJ (Nat.cast_nonneg ((p.1 : ℕ) ^ n)) (q := q)
     (le_trans (by gcongr) ((hs.2 p).trans hq')) (by exact_mod_cast NeZero.pos q)
   obtain ⟨E, hE, -, hEProp⟩ := FiniteProbability.exists_subquotient_orderHom (Nat.cast_le.1 hm) hX (FiniteProbability.indep_const_unit hX.1)
@@ -244,7 +244,7 @@ theorem eventually_split_scale_coords (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀) : 
       prob (fun ω => E ω ≠ project2 _ Y ω) ≤ s.J⁻¹ ^ 5 := by
   filter_upwards [eventually_prime_power_scale_bound n h, eventually_le_J 2, eventually_scale_pos] with s hs hIndexJ hpos z l l' hz ne X Y L
   set D : ℝ := (s.base_proof n C₀ : ℝ)
-  have hPowLe2 : ∀ a : ℝ, a ≤ s.J ^ 5 → a * s.J ^ 15 ≤ D := fun a ha =>
+  have hPowerBound13 : ∀ a : ℝ, a ≤ s.J ^ 5 → a * s.J ^ 15 ≤ D := fun a ha =>
     le_trans (by rw [show 20 = 5 + 15 from rfl, pow_add]; gcongr) hs.1
   have hJLePow : s.J ≤ s.J ^ 5 := le_self_pow₀ (by linarith) (by norm_num)
   have hD : 2 ≤ D := (hIndexJ.trans (le_self_pow₀ (by linarith) (by norm_num))).trans hs.1
@@ -265,14 +265,14 @@ theorem eventually_split_scale_coords (n : ℕ) {C₀ : ℕ} (h : 1 ≤ C₀) : 
     linarith⟩
   have hXY := nondegenerate_pair_iff.2 ⟨FiniteProbability.nondegenerate_coord (l := l) (by omega), FiniteProbability.nondegenerate_coord (l := l') (by omega),
     FiniteProbability.indep_coord_of_digit_index_ne ne⟩
-  have small := (ratio_bound_of_mul_pow_le hIndexJ zero_le_one (hPowLe2 1 (by linarith)) hD0).2
+  have small := (ratio_bound_of_mul_pow_le hIndexJ zero_le_one (hPowerBound13 1 (by linarith)) hD0).2
   have hSixDiv : 6 / D = 6 * (1 / D) := by ring
   have h0 : 0 ≤ 1 / D := by positivity
   refine ⟨boxLaw_iff.2 ⟨FiniteProbability.loc_comp_binary (loc_uniform _ l) (loc_uniform _ l') fun a b => a + halfExpFloor z * b, fun A =>
     (FiniteProbability.centered_sum_prob_sub_average_le rfl hXY hM₁ hM₂ A).trans (by linarith)⟩, fun v hvMem => ?_, fun p => ?_⟩
   · obtain ⟨g, hg⟩ := FiniteProbability.exists_approx_centered_shear_renaming hXY v
     refine ⟨g, hg.trans ?_⟩
-    have hv' := (ratio_bound_of_mul_pow_le hIndexJ (abs_nonneg (v : ℝ)) (hPowLe2 _ (by linarith [hpos.2.2])) hD0).2
+    have hv' := (ratio_bound_of_mul_pow_le hIndexJ (abs_nonneg (v : ℝ)) (hPowerBound13 _ (by linarith [hpos.2.2])) hD0).2
     calc _ ≤ |(v : ℝ)| * (2 / D) := by rw [mul_div_assoc]; gcongr
       _ = 2 * (|(v : ℝ)| / D) := by ring
       _ ≤ _ := by linarith [(by positivity : 0 ≤ |(v : ℝ)| / D)]

@@ -49,7 +49,7 @@ theorem eventually_one_le_lam : ∀ᶠ i in (R.U : Filter ℕ), (1 : ℝ) ≤ S.
 
 theorem eventually_lam_sq_le_J_rpow : ∀ᶠ i in (R.U : Filter ℕ), (S.lam i : ℝ) ^ 2 ≤ R.J i ^ (1 / 10 : ℝ) ∧
     R.J i ^ (1 / 10 : ℝ) ≤ R.J i := by
-  filter_upwards [R.hU S.eventually_lam_le, GrowthScale.tendsto_scale_atTop.eventually_ge_atTop 1] with i hi hIndexJ
+  filter_upwards [R.hU S.eventualGrowthBound, GrowthScale.tendsto_scale_atTop.eventually_ge_atTop 1] with i hi hIndexJ
   constructor
   · refine (pow_le_pow_left₀ (Nat.cast_nonneg _) hi 2).trans_eq ?_
     rw [← Real.rpow_natCast, ← Real.rpow_mul (by linarith)]

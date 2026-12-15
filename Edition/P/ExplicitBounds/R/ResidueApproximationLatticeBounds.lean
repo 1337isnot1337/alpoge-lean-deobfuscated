@@ -40,7 +40,7 @@ private theorem combined_degree_error_le_mu {A : ArithmeticModel} {d : DegreeThe
     rw [div_eq_mul_one_div, mul_comm K.μ]
     exact mul_le_mul_of_nonneg_right h.trace.2 h.mu_nonneg
   have hμ : (K.Q : ℝ) ^ 20 * K.D₀ * (K.Q : ℝ) ^ 60 ≤ K.μ :=
-    (le_div_iff₀ hQ).1 (h.levelBounds3.2.2.trans hη)
+    (le_div_iff₀ hQ).1 (h.budgetBounds.2.2.trans hη)
   have h2 : 2 * (((c : ℝ) + c') * K.D₀) ≤ (K.Q : ℝ) ^ 20 * K.D₀ := by
     nlinarith [h.degree_budget_pos, h.q_pow_pos 9]
   rw [div_div_eq_mul_div, div_one]
@@ -51,66 +51,66 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Finty
   {K : ScaleParameters d n} {dep : ι → ℕ} {τ : ι → ℝ≥0} {a : PrimeFrame K dep τ}
 
 theorem approximatesResidues.mono (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) {T : A.M.Sub Unit}
-    {U : ResidueSubobjectFamily A n (IsPlaneNorm dep)} {ϱ rhoPrime : ℝ} {c c' : ℕ} (hT : a.approximatesResidues T U ϱ c)
-    (hRhoBound : ϱ ≤ rhoPrime) (hc : c ≤ c') : a.approximatesResidues T U rhoPrime c' := by
+    {U : ResidueSubobjectFamily A n (IsPlaneNorm dep)} {ϱ secondWeight : ℝ} {c c' : ℕ} (hT : a.approximatesResidues T U ϱ c)
+    (hGammaLe10 : ϱ ≤ secondWeight) (hc : c ≤ c') : a.approximatesResidues T U secondWeight c' := by
   obtain ⟨-, -, -, -, -, -, -, hmono, -⟩ := height_prime_laws_hold
-  obtain ⟨wLift, hTDep, hMeas4⟩ := hT
+  obtain ⟨hSub9, hSup6, hBoxLe2⟩ := hT
   have hc' : (c : ℝ) ≤ c' := by exact_mod_cast hc
-  exact ⟨wLift, hTDep.trans (mul_le_mul_of_nonneg_right hc' h.degree_budget_pos.le),
-    hmono K.level _ _ _ _ hMeas4 (mul_le_mul_of_nonneg_right hc' h.mu_nonneg)
-      fun P _ hP => ⟨hP.1, fun E hE => (hP.2 E hE).trans hRhoBound⟩⟩
+  exact ⟨hSub9, hSup6.trans (mul_le_mul_of_nonneg_right hc' h.degree_budget_pos.le),
+    hmono K.level _ _ _ _ hBoxLe2 (mul_le_mul_of_nonneg_right hc' h.mu_nonneg)
+      fun P _ hP => ⟨hP.1, fun E hE => (hP.2 E hE).trans hGammaLe10⟩⟩
 
 private theorem approximatesResidues.sup_and_inf (h : K.NumericalBounds3) {T T' : A.M.Sub Unit}
-    {U U' : ResidueSubobjectFamily A n (IsPlaneNorm dep)} {ϱ rhoPrime : ℝ} {c c' : ℕ} (hT : a.approximatesResidues T U ϱ c)
-    (hT' : a.approximatesResidues T' U' rhoPrime c') (hc : c + c' ≤ K.Q ^ 9) :
-    a.approximatesResidues (T ⊔ T') (fun P E => U P E ⊔ U' P E) (ϱ + rhoPrime + 1 / (K.Q : ℝ) ^ 60) (c + c' + 1) ∧
-      a.approximatesResidues (T ⊓ T') (fun P E => U P E ⊓ U' P E) (ϱ + rhoPrime + 1 / (K.Q : ℝ) ^ 60)
+    {U U' : ResidueSubobjectFamily A n (IsPlaneNorm dep)} {ϱ secondWeight : ℝ} {c c' : ℕ} (hT : a.approximatesResidues T U ϱ c)
+    (hT' : a.approximatesResidues T' U' secondWeight c') (hc : c + c' ≤ K.Q ^ 9) :
+    a.approximatesResidues (T ⊔ T') (fun P E => U P E ⊔ U' P E) (ϱ + secondWeight + 1 / (K.Q : ℝ) ^ 60) (c + c' + 1) ∧
+      a.approximatesResidues (T ⊓ T') (fun P E => U P E ⊓ U' P E) (ϱ + secondWeight + 1 / (K.Q : ℝ) ^ 60)
         (c + c' + 1) := by
   obtain ⟨-, -, -, -, -, -, -, hmono, hand, -, -, -, hsum, -⟩ := height_prime_laws_hold
   obtain ⟨-, -, hI, -, -, -, -, hR, -⟩ := LatticeReductionBounds.lattice_reduction_estimates
-  obtain ⟨wLift, hTDep, hMeas4⟩ := hT
+  obtain ⟨hSub9, hSup6, hBoxLe2⟩ := hT
   obtain ⟨hSub, hSup, hBoxLe⟩ := hT'
-  obtain ⟨-, hi, hIndep8, hDetNeZero⟩ := hI A d T T' wLift hSub
+  obtain ⟨-, hi, hIndep8, hDetNeZero⟩ := hI A d T T' hSub9 hSub
   have hD := h.degree_budget_pos
   have hDefectSumLe : ∀ s : Finset Nat.Primes,
       ∑ P ∈ s, A.localJoinDefect P T T' * Real.log (P : ℕ) ≤ ((c : ℝ) + c') * K.D₀ := by
     intro s
     have le : ∑ P ∈ s, Real.log (P : ℕ) * A.localJoinDefect P T T' ≤
         ∑' P : Nat.Primes, Real.log (P : ℕ) * A.localJoinDefect P T T' :=
-      (AuxiliaryTheory.LocalRelations.summable_log_mul_join_defect d wLift hSub).sum_le_tsum s
+      (AuxiliaryTheory.LocalRelations.summable_log_mul_join_defect d hSub9 hSub).sum_le_tsum s
         fun P _ => mul_nonneg (Real.log_natCast_nonneg _) ENNReal.toReal_nonneg
     unfold LatticeReductionBounds.totalJoinDefect at hi
     simp only [mul_comm (A.localJoinDefect _ T T')]
     linarith
   have hDefectEstimate := hsum K.level (fun P => A.localJoinDefect P T T') _ (1 / (K.Q : ℝ) ^ 60)
     (fun _ => ENNReal.toReal_nonneg) (by have := h.q_pow_pos 60; positivity) hDefectSumLe
-  have hCombinedBound := hand K.level _ _ _ _ (hand K.level _ _ _ _ hMeas4 hBoxLe) hDefectEstimate
+  have hCombinedBound := hand K.level _ _ _ _ (hand K.level _ _ _ _ hBoxLe2 hBoxLe) hDefectEstimate
   have hTotalBound : (c : ℝ) * K.μ + c' * K.μ + 2 * (((c : ℝ) + c') * K.D₀) / (1 / (K.Q : ℝ) ^ 60) ≤
       ((c + c' + 1 : ℕ) : ℝ) * K.μ := by
     push_cast; linarith [combined_degree_error_le_mu h hc]
-  refine ⟨⟨ArithmeticModel.generated_sup wLift hSub, ?_, hmono K.level _ _ _ _ hCombinedBound hTotalBound
+  refine ⟨⟨ArithmeticModel.generated_sup hSub9 hSub, ?_, hmono K.level _ _ _ _ hCombinedBound hTotalBound
       fun P _ hP => ⟨hP.1.1.1, fun E hE => ?_⟩⟩,
-    ⟨ArithmeticModel.generated_inf wLift hSub, ?_, hmono K.level _ _ _ _ hCombinedBound hTotalBound
+    ⟨ArithmeticModel.generated_inf hSub9 hSub, ?_, hmono K.level _ _ _ _ hCombinedBound hTotalBound
       fun P _ hP => ⟨hP.1.1.1, fun E hE => ?_⟩⟩⟩
   · push_cast; linarith
-  · linarith [(hR A d P T T' wLift hSub).1, dist_sup_sup_le_add2 (A.red P T) (A.red P T') (U P E) (U' P E),
+  · linarith [(hR A d P T T' hSub9 hSub).1, dist_sup_sup_le_add2 (A.red P T) (A.red P T') (U P E) (U' P E),
       ValuedLattice.valDist_triangle (A.red P (T ⊔ T')) (A.red P T ⊔ A.red P T') (U P E ⊔ U' P E),
       hP.1.1.2 E hE, hP.1.2.2 E hE, hP.2]
   · push_cast; linarith
-  · linarith [(hR A d P T T' wLift hSub).2, dist_inf_inf_le_add2 (A.red P T) (A.red P T') (U P E) (U' P E),
+  · linarith [(hR A d P T T' hSub9 hSub).2, dist_inf_inf_le_add2 (A.red P T) (A.red P T') (U P E) (U' P E),
       ValuedLattice.valDist_triangle (A.red P (T ⊓ T')) (A.red P T ⊓ A.red P T') (U P E ⊓ U' P E),
       hP.1.1.2 E hE, hP.1.2.2 E hE, hP.2]
 
 theorem approximatesResidues.sup2 (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) {T T' : A.M.Sub Unit}
-    {U U' : ResidueSubobjectFamily A n (IsPlaneNorm dep)} {ϱ rhoPrime : ℝ} {c c' : ℕ} (hT : a.approximatesResidues T U ϱ c)
-    (hT' : a.approximatesResidues T' U' rhoPrime c') (hc : c + c' ≤ K.Q ^ 9) :
-    a.approximatesResidues (T ⊔ T') (fun P E => U P E ⊔ U' P E) (ϱ + rhoPrime + 1 / (K.Q : ℝ) ^ 60) (c + c' + 1) :=
+    {U U' : ResidueSubobjectFamily A n (IsPlaneNorm dep)} {ϱ secondWeight : ℝ} {c c' : ℕ} (hT : a.approximatesResidues T U ϱ c)
+    (hT' : a.approximatesResidues T' U' secondWeight c') (hc : c + c' ≤ K.Q ^ 9) :
+    a.approximatesResidues (T ⊔ T') (fun P E => U P E ⊔ U' P E) (ϱ + secondWeight + 1 / (K.Q : ℝ) ^ 60) (c + c' + 1) :=
   (hT.sup_and_inf h hT' hc).1
 
 theorem approximatesResidues.inf2 (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) {T T' : A.M.Sub Unit}
-    {U U' : ResidueSubobjectFamily A n (IsPlaneNorm dep)} {ϱ rhoPrime : ℝ} {c c' : ℕ} (hT : a.approximatesResidues T U ϱ c)
-    (hT' : a.approximatesResidues T' U' rhoPrime c') (hc : c + c' ≤ K.Q ^ 9) :
-    a.approximatesResidues (T ⊓ T') (fun P E => U P E ⊓ U' P E) (ϱ + rhoPrime + 1 / (K.Q : ℝ) ^ 60) (c + c' + 1) :=
+    {U U' : ResidueSubobjectFamily A n (IsPlaneNorm dep)} {ϱ secondWeight : ℝ} {c c' : ℕ} (hT : a.approximatesResidues T U ϱ c)
+    (hT' : a.approximatesResidues T' U' secondWeight c') (hc : c + c' ≤ K.Q ^ 9) :
+    a.approximatesResidues (T ⊓ T') (fun P E => U P E ⊓ U' P E) (ϱ + secondWeight + 1 / (K.Q : ℝ) ^ 60) (c + c' + 1) :=
   (hT.sup_and_inf h hT' hc).2
 
 private theorem approximatesResidues.eval_exact_error (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) {α : Type}
@@ -143,9 +143,9 @@ theorem approximatesResidues.eval (h : K.NumericalBounds3) (hs : DepthWeightBoun
   nlinarith
 
 theorem approximatesResidues.dist_le_of_common_approximation (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ)
-    {T T' : A.M.Sub Unit} {U : ResidueSubobjectFamily A n (IsPlaneNorm dep)} {ϱ rhoPrime : ℝ} {c c' : ℕ}
-    (hT : a.approximatesResidues T U ϱ c) (hT' : a.approximatesResidues T' U rhoPrime c') (hc : c + c' ≤ K.Q ^ 9) :
-    ValuedLattice.dist2 T T' ≤ 2 * (ϱ + rhoPrime + 1 / (K.Q : ℝ) ^ 60) := by
+    {T T' : A.M.Sub Unit} {U : ResidueSubobjectFamily A n (IsPlaneNorm dep)} {ϱ secondWeight : ℝ} {c c' : ℕ}
+    (hT : a.approximatesResidues T U ϱ c) (hT' : a.approximatesResidues T' U secondWeight c') (hc : c + c' ≤ K.Q ^ 9) :
+    ValuedLattice.dist2 T T' ≤ 2 * (ϱ + secondWeight + 1 / (K.Q : ℝ) ^ 60) := by
   obtain ⟨⟨-, -, B₁, hB₁, h₁⟩, ⟨-, -, B₂, hB₂, h₂⟩⟩ := hT.sup_and_inf h hT' hc
   obtain ⟨B₃, hThirdSetBound, h₃⟩ := (ScaleParameters.frame_conditions_of_size_bounds (Z' := a.frame) h 1 a.hCoordFamily (fun α => (a.size α).2)
     (card_indexTypes_le_pow h hs).2.2).2.1
@@ -161,9 +161,9 @@ theorem approximatesResidues.dist_le_of_common_approximation (h : K.NumericalBou
       have := (Finset.card_le_card fun P hP => hNonzero P hP).trans
         ((Finset.card_union_le _ _).trans (Nat.add_le_add_right (Finset.card_union_le _ _) _))
       exact_mod_cast this
-    linarith [h.width_params_exist, mul_le_mul_of_nonneg_right h2 h.mu_nonneg]
+    linarith [h.cardLarge, mul_le_mul_of_nonneg_right h2 h.mu_nonneg]
   obtain ⟨E, hE⟩ := h₃ P hPrimeDivisor fun hB => hOutsideUnion (by simp [hB])
-  have hMonoEstimate := hmono ((P : ℕ) ^ n) a.frame E (10 * K.π) (90 * K.π) hE (by linarith [h.hProb2.1])
+  have hMonoEstimate := hmono ((P : ℕ) ^ n) a.frame E (10 * K.π) (90 * K.π) hE (by linarith [h.pi_lower_bounds.1])
   have hd₁ := (h₁ P hPrimeDivisor fun hB => hOutsideUnion (by simp [hB])).2 E hMonoEstimate
   have hd₂ := (h₂ P hPrimeDivisor fun hB => hOutsideUnion (by simp [hB])).2 E hMonoEstimate
   simp only [sup_idem, inf_idem] at hd₁ hd₂

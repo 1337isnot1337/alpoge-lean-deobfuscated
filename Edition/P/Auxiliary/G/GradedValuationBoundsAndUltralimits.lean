@@ -33,7 +33,7 @@ theorem val_mono_of_ne_zero {S : StructuralData B Z' W' V' X'} {T : StructuralDa
 
 def scalarFamily (B : Type) (c : ℚ) : StructuralData B Unit Unit Empty fun _ => Unit := StructuralData.trivialGrading B fun _ => c
 
-theorem val_scalarFamily (c : ℚ) (y : Empty → P) : ψ.val (scalarFamily B c) y = 0 := ψ.zero_of_forall _ _ fun u => u.elim
+theorem val_scalarFamily (c : ℚ) (y : Empty → P) : ψ.val (scalarFamily B c) y = 0 := ψ.preservesRelation2 _ _ fun u => u.elim
 
 theorem scalar_entry_restricts (T : StructuralData B Z W V X) (y : V → P) (y₀ : Empty → P) (z w x) :
     LocallyRestricts (scalarFamily B (T z w x)) y₀ T y := by
@@ -215,7 +215,7 @@ theorem exists_ultralimit2 {ι : Type} (hG : 0 < G) (𝒰 : Ultrafilter ι) (Ψ 
   · exact le_of_tendsto_of_tendsto' (lim _ y) (lim _ y) fun i => (Ψ i).step y h h0
   · exact tendsto_nhds_unique (lim _ y) (by simp only [GradedValuation.mul _ y hS hT]; exact (lim _ y).add (lim _ y))
   · exact tendsto_nhds_unique (lim _ y) (by simp only [GradedValuation.push _ h y h0]; exact lim _ _)
-  · exact tendsto_nhds_unique (lim _ y) (by simp only [GradedValuation.zero_of_forall _ T y h]; exact tendsto_const_nhds)
+  · exact tendsto_nhds_unique (lim _ y) (by simp only [GradedValuation.preservesRelation2 _ T y h]; exact tendsto_const_nhds)
   · exact le_of_tendsto_of_tendsto' (ex (lim _ y)) ((ex (lim _ y)).add (ex (lim _ y)))
       fun i => (Ψ i).add y hS hT h
 

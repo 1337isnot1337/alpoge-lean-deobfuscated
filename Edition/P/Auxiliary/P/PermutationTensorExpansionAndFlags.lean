@@ -27,7 +27,7 @@ variable {J : Type} [Fintype J] {π : Equiv.Perm J} {R L : Type} [Fintype R] [Fi
 
 structure LocalExpansionData (D i : ℕ) (p : GadgetParams) (γ : ℝ) (A : Bool → (MaskPayloadIndex (Bool ⊕ R) w ⊕ Bool × L → F) → LaurentPoly) : Prop where
   mask : RespectsMask A
-  trimProfile : ∀ b a θ y, A b (Sum.elim (Sum.elim a θ) y) ≠ 0 → hWitness a ≤ 1
+  hSupportLe2 : ∀ b a θ y, A b (Sum.elim (Sum.elim a θ) y) ≠ 0 → hWitness a ≤ 1
   degree_blockSum_ge : ∀ y : Bool × Bool × L → F, IsSplitGadget D i p (∀ b k, y (b, false, k) = y (!b, true, k)) fun t =>
     ∑ a, indicator2 (IsSelectorCode a t) * ∑ θ, ∏ b, A b (Sum.elim (Sum.elim a θ) fun q => y (b, q))
   cut : ∀ a, CutOutInWeight2 (fun q : Bool × Bool × L => q.2.1) (2 * card L + 4 * w - wt a * w + 2 * γ * hWitness a)
@@ -61,7 +61,7 @@ lemma LocalExpansionData.exp (h : LocalExpansionData D i p γ A) : batchedBoxRep
   refine (mul_sum _ _ (indicator2 ((fun b => if a (.inl b) = 1 then 1 else 0) = n))).symm.trans ?_
   refine mul_eq_mul_right_iff.2 (or_iff_not_imp_right.2 fun z => ?_)
   obtain ⟨θ, -, z⟩ := exists_ne_zero_of_sum_ne_zero z
-  obtain ⟨t, ht⟩ := exists_unique_flag_state (h.trimProfile _ _ _ _ (prod_ne_zero_iff.1 z true (mem_univ _)))
+  obtain ⟨t, ht⟩ := exists_unique_flag_state (h.hSupportLe2 _ _ _ _ (prod_ne_zero_iff.1 z true (mem_univ _)))
   simp only [ht, mul_comm _ (indicator2 (_ = t)), sum_indicator_eq_mul_right]
   simp only [(ht t).2 rfl _, indicator_eq_one_iff]
 

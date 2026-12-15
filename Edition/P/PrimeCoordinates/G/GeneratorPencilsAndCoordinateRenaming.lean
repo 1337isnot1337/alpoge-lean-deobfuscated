@@ -53,9 +53,9 @@ theorem pencil_line_ne_zero {d d' : CoordSpace p} (h : LinearIndependent (ZMod p
 
 structure ProjectiveGeneratorChange (g g' : LinearGroup p j) (s : OnePoint (ZMod p)) : Prop where
   line : evenLinearForm (survives g' 0) = projectiveForm (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1)) s
-  lineCombine : evenLinearForm (survives g' 1) = projectiveCompanion (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1)) s
-  dist0Eq : reduceCoeffs (survives g' 0) = pencilLine p (reduceCoeffs (survives g 0)) (reduceCoeffs (survives g 1)) s
-  dist1Eq : reduceCoeffs (survives g' 1) = pencilLine p (reduceCoeffs (survives g 0)) (reduceCoeffs (survives g 1)) (companionPoint s)
+  second_line : evenLinearForm (survives g' 1) = projectiveCompanion (evenLinearForm (survives g 0)) (evenLinearForm (survives g 1)) s
+  first_reduction : reduceCoeffs (survives g' 0) = pencilLine p (reduceCoeffs (survives g 0)) (reduceCoeffs (survives g 1)) s
+  second_reduction : reduceCoeffs (survives g' 1) = pencilLine p (reduceCoeffs (survives g 0)) (reduceCoeffs (survives g 1)) (companionPoint s)
   span : Submodule.span (ZMod (p ^ (j + 1))) (survives g' '' ({0, 1} : Finset ℕ)) =
     Submodule.span (ZMod (p ^ (j + 1))) (survives g '' ({0, 1} : Finset ℕ))
 private theorem exists_generator_of_independent_pair {a b : LevelVector p j} (h : LinearIndependent (ZMod p) ![reduceCoeffs a, reduceCoeffs b]) :
@@ -70,10 +70,10 @@ theorem exists_projective_generator_change (g : LinearGroup p j) (s : OnePoint (
     refine ⟨g', congrArg evenLinearForm e₀, congrArg evenLinearForm e₁, congrArg reduceCoeffs e₀, by simp [e₁, pencilLine, companionPoint], ?_⟩
     simp only [Finset.coe_pair, Set.image_pair, e₀, e₁, Set.pair_comm]
   | coe s =>
-    have transferMap : reduceCoeffs (survives g 0 + (s.val : ZMod (p ^ (j + 1))) • survives g 1) = reduceCoeffs (survives g 0) + s • reduceCoeffs (survives g 1) := by
+    have hReduceAddSmul : reduceCoeffs (survives g 0 + (s.val : ZMod (p ^ (j + 1))) • survives g 1) = reduceCoeffs (survives g 0) + s • reduceCoeffs (survives g 1) := by
       rw [reduce_coeffs_add, reduce_coeffs_smul]
-    obtain ⟨g', e₀, e₁⟩ := exists_generator_of_independent_pair (transferMap ▸ (LinearIndependent.pair_add_smul_left_iff s).2 h)
-    refine ⟨g', ?_, congrArg evenLinearForm e₁, (congrArg reduceCoeffs e₀).trans transferMap, congrArg reduceCoeffs e₁, ?_⟩
+    obtain ⟨g', e₀, e₁⟩ := exists_generator_of_independent_pair (hReduceAddSmul ▸ (LinearIndependent.pair_add_smul_left_iff s).2 h)
+    refine ⟨g', ?_, congrArg evenLinearForm e₁, (congrArg reduceCoeffs e₀).trans hReduceAddSmul, congrArg reduceCoeffs e₁, ?_⟩
     · rw [e₀, evenLinearForm, linear_form_add, linear_form_smul]
       rfl
     · simp only [Finset.coe_pair, Set.image_pair, e₀, e₁]

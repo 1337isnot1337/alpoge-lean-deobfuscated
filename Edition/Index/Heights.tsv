@@ -1,45 +1,56 @@
 projects	original	reading	layout	locals
-project-01	P.M65684	P.Heights.A.AbsoluteProjectiveHeightIdentities	-	-
-project-01	P.M47427	P.Heights.A.AdditionLawDescentByDensity	-	-
-project-01	P.M13492	P.Heights.A.AnalyticPolynomialRelationsAndQuotients	-	-
-project-01	P.M33083	P.Heights.B.BoundedDegreeMonomialSpans	-	-
+project-01	P.M65684	P.Heights.A.AbsoluteProjectiveHeightIdentities	-	v585129:height_nonneg6 v642264:height_matrix_mul_vec_le w387315:exists_common_number_field_lift w391106:height_comp_ring_hom w397363:exists_number_field_lift w482155:height_tensor_eq_add w544947:height_monomials_eq_mul w582664:height_le_of_zero_or_torsion_mul w731930:log_height_torsion_mul w942729:height_smul_of_ne_zero
+project-01	P.M47427	P.Heights.A.AdditionLawDescentByDensity	-	v467982:exists_nonzero_smul_of_map_proportional
+project-01	P.M13492	P.Heights.A.AnalyticPolynomialRelationsAndQuotients	-	v233583:dense_nonvanishing_and_analytic_quotient v485831:exists_bounded_ratio_of_polynomial_relation w236842:norm_root_le_one_add_sum_norm2 w237499:exists_linear_retraction_of_embedding w455305:exists_polynomial_eval_smul
+project-01	P.M33083	P.Heights.B.BoundedDegreeMonomialSpans	-	v489398:sum_mul_prod_mul_prod_mem w098123:quadratic_contraction_mem_monomial_span w720778:boundedMonomialSpan
+project-01	P.M09785	P.Heights.C.ClosedSubgroupLatticeStructure	-	v044035:exists_rational_subspace_of_closed_subgroup w314679:exists_projection_with_ker_eq
 project-01	P.M26916	P.Heights.C.ClosureMultipleTransfer	-	-
+project-01	P.M36119	P.Heights.C.CommonEvaluationBasesForFunctionFamilies	-	v044035:exists_common_evaluation_basis
 project-01	P.M99568	P.Heights.C.ComplexDescentAndTraceBounds	-	-
-project-01	P.M45566	P.Heights.C.CubicHeightLocalBounds	-	-
-project-01	P.M51337	P.Heights.D.DiscreteSubgroupsAndPolynomialSeparation	-	-
-project-01	P.M35017	P.Heights.D.DiscriminantFixedFieldBound	-	-
-project-01	P.M18145	P.Heights.E.ExceptionalPrimesAndDiscriminantBounds	-	-
-project-01	P.M63322	P.Heights.F.FiniteOrderCongruenceRigidity	-	-
-project-01	P.M12583	P.Heights.G.GroupIsomorphismsAndPrimeIdealBounds	-	-
-project-01	P.M48771	P.Heights.H.HeightComparisonByPlaces	-	-
-project-01	P.M99624	P.Heights.H.HermitianFormsForSiegelPeriods	-	-
-project-01	P.M94827	P.Heights.H.HermitianFormsFromImaginaryParts	-	-
-project-01	P.M74524	P.Heights.H.HomogeneousComponentVanishing	-	-
-project-01	P.M59301	P.Heights.H.HomogeneousIdealPowerBound	-	-
-project-01	P.M05556	P.Heights.I.InterpolationDeterminantArgument	-	-
-project-01	P.M73761	P.Heights.I.InvariantAnnihilatorMatrices	-	-
-project-01	P.M11127	P.Heights.L.LatticeIntegralityAndGraphMaps	-	-
-project-01	P.M13457	P.Heights.L.LatticeMinimaAndDeterminantBounds	-	-
-project-01	P.M09937	P.Heights.L.LatticeRationalityAlgebra	-	-
-project-01	P.M08050	P.Heights.L.LatticeSpanSaturationAndTorsionLifts	-	-
+project-01	P.M45566	P.Heights.C.CubicHeightLocalBounds	-	v281426:mul_cube_iSup_le v485831:abs_eq_one_of_isOfFinOrder v812981:abs_sum_fin_le_card_mul v952775:height_le_of_triple_height_bound w059429:cube_bound_of_duplication_and_finite_range
+project-01	P.M09255	P.Heights.D.DenominatorScalingAndPolynomialRoots	-	v029958:log_scaled_denominator_le v709014:nat_degree_pos_and_separable_C_mul
+project-01	P.M51337	P.Heights.D.DiscreteSubgroupsAndPolynomialSeparation	-	v333374:exists_word_prod_eq_prod_pow v489398:exists_separating_homogeneous_form v500975:exists_finite_torsion_cover_mod_lattice v651521:lattice_subset_of_surjective_doubling_mod
+project-01	P.M35017	P.Heights.D.DiscriminantFixedFieldBound	-	v500975:sum_log_le_card_mul_of_fiber_bound v906890:exists_numberField_bot_discr_eq_one v952775:sq_mul_le_two_mul_cube w397363:exists_fixed_subfield_finrank_le
+project-01	P.M18145	P.Heights.E.ExceptionalPrimesAndDiscriminantBounds	-	v952775:error_le_pow_mul_height w075445:ack_five_ack_five_le_ack_eight w869194:exists_prime_support_log_norm_bound
+project-01	P.M61471	P.Heights.F.FactorialBoundsForHeightCoefficients	-	v952775:degree_expression_le_tower_factorial
+project-01	P.M63322	P.Heights.F.FiniteOrderCongruenceRigidity	-	v054060:eq_self_of_doubling_and_separated
+project-01	P.M12583	P.Heights.G.GroupIsomorphismsAndPrimeIdealBounds	-	v236714:factorial_mem_prime_of_log_norm_bound v939934:exists_underlying_iso_isMonHom
+project-01	P.M48771	P.Heights.H.HeightComparisonByPlaces	-	v044035:normalized_logHeight_le_of_local_bounds w397363:exists_numberField_containing_finite_set
+project-01	P.M99624	P.Heights.H.HermitianFormsForSiegelPeriods	-	v357555:exp_pi_div_two_add_imaginary
+project-01	P.M94827	P.Heights.H.HermitianFormsFromImaginaryParts	-	w645499:im_pairing_I_smul_eq_re
+project-01	P.M74524	P.Heights.H.HomogeneousComponentVanishing	-	w145791:eval_smul_of_isHomogeneous4
+project-01	P.M59301	P.Heights.H.HomogeneousIdealPowerBound	-	v952775:ideal_power_bound_le_tower_factorial
+project-01	P.M42555	P.Heights.H.HomogeneousVanishingAndDerivatives	-	v958648:exists_scaling_polynomial_coeff w107538:hasDerivAt_eval_mvPolynomial w676138:exists_injective_tangent_matrices
+project-01	P.M05556	P.Heights.I.InterpolationDeterminantArgument	-	v163401:finrank_span_comp_le v202846:span_products_nonzero_of_prime_vanishing v512875:exists_matrices_for_eval_ratio_pow v715385:pow_four_le_tower_factorial v952775:exists_interpolation_parameters w252397:mul_pow_mem_and_ne_zero w523590:homogeneousMonomialSpan w739387:exists_radius_separating_two_large_sets
+project-01	P.M73761	P.Heights.I.InvariantAnnihilatorMatrices	-	v015178:adjugate_eq_signed_perm_mul_vec
+project-01	P.M11127	P.Heights.L.LatticeIntegralityAndGraphMaps	-	v224228:exists_add_hom_apply_basis_coordinates v834982:lattice_preserving_and_vertical_kernel_eq_zero v987712:exists_fin_append_linear_equiv
+project-01	P.M13457	P.Heights.L.LatticeMinimaAndDeterminantBounds	-	v485831:exists_gram_factor_of_posSemidef w312980:finite_int_vectors_of_mulVec_norm_sq_le w830936:intToRealVec
+project-01	P.M09937	P.Heights.L.LatticeRationalityAlgebra	-	v922057:discrete_and_span_eq_top_of_int_coordinates
+project-01	P.M08050	P.Heights.L.LatticeSpanSaturationAndTorsionLifts	-	v609327:exists_nsmul_mem_closure_of_mem_span v761359:mem_subgroup_of_torsion_lift_in_closure v825352:latticeImagesInSubspace
+project-01	P.M42163	P.Heights.L.LatticeTorsionCountsAndFiniteness	-	v665726:snd_eq_zero_iff_fst_mem_lattice v964276:eq_zero_of_closed_under_halving w118672:snd_eq_iff_sub_mem_lattice
 project-01	P.M87072	P.Heights.L.LiftingAlgebraicComplexCoordinates	-	-
-project-01	P.M26754	P.Heights.M.MinorBoundsForDiagonalIntertwiners	-	-
-project-01	P.M06363	P.Heights.N.NonarchimedeanMinorsAndUniformBounds	-	-
-project-01	P.M70614	P.Heights.N.NonarchimedeanMonomialSpanTools	-	-
-project-01	P.M94162	P.Heights.N.NonarchimedeanRowSpanEstimates	-	-
-project-01	P.M92212	P.Heights.P.PairedCoordinatesAndPolynomialPullback	-	-
+project-01	P.M55267	P.Heights.L.LocalDeterminantDefectsAndGlobalHeights	-	v078602:finset_sum v163401:normalized_nonarchimedean_comp v233583:finite_sum_and_infinite_value_le v665726:zero10 w033771:row_ne_zero_of_det_ne_zero w073250:prime_dvd_of_abs_values_lt_one w179820:IntegralNonarchimedeanBound w357067:LogHeightPlaceSum w473136:sum_normalized_prime_values_le w793389:row_abs_sup_pos_of_det_ne_zero
+project-01	P.M26754	P.Heights.M.MinorBoundsForDiagonalIntertwiners	-	v044035:log_sub_log_le_det_defects v122109:valuation_det_mul_minor_le v754230:valuation_sum_le_card_mul v952775:factorial_mul_pow_le_pow_two_mul w683382:det_mul_minor_eq_det_from_cols_mul_det
+project-01	P.M06363	P.Heights.N.NonarchimedeanMinorsAndUniformBounds	-	v187697:exists_common_denominator_log_le_sum v757872:mem_span_of_dot_product_annihilator v881710:dot_product_fin_one_monomials v952775:combined_height_le_cube_mul_bound w066881:dot_product_fin_one_tensor_monomials w222759:abs_mul_lt_of_le_of_lt_one w397363:exists_bounded_conjugate_representatives w582664:abs_sub_lt_of_lt
+project-01	P.M70614	P.Heights.N.NonarchimedeanMonomialSpanTools	-	v072991:exists_independent_restriction_lifts v163401:exists_unit_ball_point_dist_one v202846:valuation_add_eq_left_of_lt v638756:valuation_sup_pos_of_ne_zero v688623:monomialSpan2 w252397:pow_mem_monomial_span2 w278090:le_valuation_det_of_not_forall_lt w318516:mul_mem_monomial_span
+project-01	P.M94162	P.Heights.N.NonarchimedeanRowSpanEstimates	-	v072991:exists_invertible_row_span_extension v509008:det_mem_of_entries_mem2 v807956:valuation_vec_mul_sub_lt_sup v812981:valuation_sum_le_of_forall_le v952775:add_sq_add_factorial_le_factorial_add_two
+project-01	P.M92212	P.Heights.P.PairedCoordinatesAndPolynomialPullback	-	v081207:eval_two_smul_eq_zero_of_base_field v279909:dense_lattice_divisible_hull v477196:exists_nonzero_smul_of_proportional_chain v532100:differentiable_at_zero_along_line
 project-01	P.M13075	P.Heights.P.PeriodSurjectivityAndProjectiveDescent	-	-
-project-01	P.M87293	P.Heights.P.PolynomialCertificatesAndCoordinateBounds	-	-
-project-01	P.M52038	P.Heights.P.ProjectiveFrameRigidity	-	-
-project-01	P.M07932	P.Heights.P.ProjectiveGroupActionsAndDifferenceLaws	-	-
-project-01	P.M14437	P.Heights.Q.QuarterCoordinatesAndCharacterSums	-	-
-project-01	P.M13383	P.Heights.Q.QuasiperiodicCoordinateProducts	-	-
+project-01	P.M87293	P.Heights.P.PolynomialCertificatesAndCoordinateBounds	-	v537254:exists_polynomials_normalizing_both_blocks v754893:nonempty_algHom_of_integral_algClosed w356495:abs_sum_le_card_succ_mul w596958:sup_abs_le_of_scaled_polynomial_identity
+project-01	P.M61426	P.Heights.P.PolynomialClosureAndProjectiveGraphs	-	v233583:vanishing_on_tensor_of_mem_closure v439092:mem_scaling_closure_of_homogeneous_vanishing v477196:exists_smul_of_minors_eq_zero v481252:comp_of_proportional v489398:exists_coefficients_dot_product_monomials v804236:eval_homogeneous_component_of_eval_smul w087714:symm_comp_smul_comp w373349:mem_of_comp w915899:scaledGraph
+project-01	P.M11113	P.Heights.P.PrimePowerTorsionAndFactorialBounds	-	-
+project-01	P.M52038	P.Heights.P.ProjectiveFrameRigidity	-	v072991:exists_isUnit_rows_of_separating v580090:dotProduct_tensor_eq_dotProduct_mulVec v761929:exists_signed_equations_for_projective_frame v952775:frame_height_le_tower_factorial_mul
+project-01	P.M07932	P.Heights.P.ProjectiveGroupActionsAndDifferenceLaws	-	v663616:biquadraticEval
+project-01	P.M14437	P.Heights.Q.QuarterCoordinatesAndCharacterSums	-	v811181:card_fin_four_pair_le_sixteen_pow w020806:two_mul_nat_cast_div_four w905775:fin_four_add_div_four_sub_eq_int
+project-01	P.M13383	P.Heights.Q.QuasiperiodicCoordinateProducts	-	w296653:hermitianPairingHom
 project-01	P.M07928	P.Heights.R.RealCoordinatesForComplexPeriodMatrices	-	-
 project-01	P.M67456	P.Heights.R.RelativeDiscriminantBound	-	-
-project-01	P.M44142	P.Heights.R.ResultantPointCounting	-	-
-project-01	P.M53942	P.Heights.S.SchemeChartsAndAnalyticPeriodChanges	-	-
-project-01	P.M94056	P.Heights.S.SchemePointSectionEvaluation	-	-
-project-01	P.M79215	P.Heights.S.SpanningSubgroupsAndProjectiveDescent	-	-
-project-01	P.M36398	P.Heights.T.ThetaAdditionLawDescent	-	-
-project-01	P.M22059	P.Heights.T.TorsionCountingAndCoordinateReindexing	-	-
-project-01	P.M59309	P.Heights.Z.ZariskiClosureSubgroup	-	-
+project-01	P.M44142	P.Heights.R.ResultantPointCounting	-	v044035:card_le_of_nonzero_coordinates w667821:card_chart_le
+project-01	P.M80873	P.Heights.R.RootsOfUnityAndAckermannHeightEstimates	-	w075445:ack_five_ack_five_le_ack_eight
+project-01	P.M53942	P.Heights.S.SchemeChartsAndAnalyticPeriodChanges	-	v072991:top_le_preimage_basicOpen_of_eval_ne_zero v477196:eq_of_proportional_chart_values v592540:posDef_of_posSemidef_ker_subset_lattice v674953:top_le_preimage_iff_closedPoint_mem w020667:exists_mulVec_eq_of_det_ne_zero w301269:differentiable_comp_mulVec2 w676138:star_dotProduct_conjTranspose_mul_mul
+project-01	P.M94056	P.Heights.S.SchemePointSectionEvaluation	-	v221347:nonempty_of_top_le_preimage v674953:top_le_preimage_iff_mem w201548:eval_commutes_with_ring_hom
+project-01	P.M79215	P.Heights.S.SpanningSubgroupsAndProjectiveDescent	-	v037707:eq_smul_of_map_eq_smul_and_fixed
+project-01	P.M36398	P.Heights.T.ThetaAdditionLawDescent	-	v333374:exists_word_prod_eq_prod_pow2 v923275:eval_eq_sum_of_bihomogeneous_bidegree_two
+project-01	P.M22059	P.Heights.T.TorsionCountingAndCoordinateReindexing	-	v261831:ThetaCoordinateProperties v952775:mul_pow_le_two_mul_pow_of_factorial_le
+project-01	P.M65822	P.Heights.T.TowerAckermannBounds	-	v224196:add_self_le_two_pow v236714:tower_factorial_le_iterate_two_pow v395425:ack_triple_le_ack_succ w042391:iterate_two_pow_ack_iterate_le_ack_succ w097175:two_pow_monotone w803773:iterate_two_pow_le_ack_five
+project-01	P.M59309	P.Heights.Z.ZariskiClosureSubgroup	-	v453658:exists_addSubgroup_eq_zariski_closure v791119:mapsTo_closure_of_quadratic_coordinates w700363:projective_mem_add_and_sub

@@ -37,7 +37,7 @@ theorem spec_metricClass : M.MetricClass (Spec K) where
     exact ⟨V, _, _, ‹_›, φ, t * s, f, h, by positivity, by simp [mul_assoc]⟩)
   lim F _ e he ht := isClosed_closure.mem_of_tendsto (f := e) (b := F) (tendsto_pi_nhds.2 fun x =>
     tendsto_pi_nhds.2 fun y => ht x y) (.of_forall he)
-  exists_uniform_weighted_dist_bound h a c b b' e e' := ⟨_, fun m v hWitness => (exists_uniform_weighted_dist_bound (K := K) m v hWitness).imp fun l H =>
+  exists_uniform_weighted_dist_bound h a c b b' e e' := ⟨_, fun m v hVCondition => (exists_uniform_weighted_dist_bound (K := K) m v hVCondition).imp fun l H =>
     asymptotic_cost_le (F := fun d => l * d a c + m * d b e)
       (G := fun d => (d a b + d a c + d a e + d a b' + d a e') +
       max (l * (d a b + d b b' + d b' c) + m * d b' e + (v + 1) * d b b')
@@ -53,7 +53,7 @@ theorem spec_metricClass : M.MetricClass (Spec K) where
       t.2 (.inr (x, y, r)) (.inl y) ≤ (1 - r) * t.1.1 x y + t.1.2 ∧ (∀ r', r ≤ r' → r' ≤ 1 →
         t.2 (.inr (x, y, r)) (.inr (x, y, r')) ≤ (r' - r) * t.1.1 x y + t.1.2) ∧ ∀ x' y',
         t.2 (.inr (x, y, r)) (.inr (x', y', r)) ≤ (1 - r) * t.1.1 x x' + r * t.1.1 y y' + t.1.2})
-      (by relativeAlgebraicClosure) (fun z w D => D.1 (z.elim id (·.1)) (z.elim id (·.2.1)) +
+      (by prove_predicate_closed) (fun z w D => D.1 (z.elim id (·.1)) (z.elim id (·.2.1)) +
         D.1 (z.elim id (·.1)) (w.elim id (·.1)) + D.1 (w.elim id (·.1)) (w.elim id (·.2.1)))
       (fun _ _ => by fun_prop) (fun D h => by
         obtain ⟨E, h1, h2, h3, h4⟩ := Base.hom_isSaturated h.1 h.2

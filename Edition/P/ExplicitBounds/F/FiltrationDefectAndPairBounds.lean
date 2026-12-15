@@ -28,7 +28,7 @@ private theorem centered_add_centered {L : Type*} [CompleteValuedLattice L] (u v
     MetricCone.box_comm, Filtration2.translate_translate, Filtration2.degree_box, neg_add_rev]
 
 private theorem quadratic_norm_linearization_le {a v e s k δ : ℝ} (a0 : 0 ≤ a) (e0 : 0 ≤ e)
-    (e1 : e ≤ 1) (hK6 : 0 ≤ k) (δ0 : 0 ≤ δ) (hVSpec3 : v ^ 2 = a ^ 2 + k ^ 2 * e ^ 2 + 2 * (k * s))
+    (e1 : e ≤ 1) (hK6 : 0 ≤ k) (δ0 : 0 ≤ δ) (hNormSqEq6 : v ^ 2 = a ^ 2 + k ^ 2 * e ^ 2 + 2 * (k * s))
     (hcs : s ≤ e * a) :
     -a ^ 2 + δ * a + v * a + δ * v ≤ k * s + k ^ 2 / 2 + δ * (2 * a + k) := by
   have hVLeAAddKE : v ≤ a + k * e := by nlinarith [mul_nonneg hK6 e0, mul_le_mul_of_nonneg_left hcs hK6]
@@ -42,13 +42,13 @@ theorem scaled_defect_le_gram_bound {A : ArithmeticModel} (d : DegreeTheory A) {
     (hk : k ≤ R) (hx : A.isFiniteBasic x) (hxR : LocalModels.IsIntegerStep x R) (hT : A.Generated T)
     (hΛ : (A.pl q).volume3 Λ = 0) (hp : (A.pl q).volume3 p = 0) (hIndexJ : 0 ≤ J) (hδ : 0 ≤ δ)
     (hdist : Real.log (q : ℕ) * dist p Λ ≤ J * (norm2 x.center2 + δ))
-    (hRay : Real.log (q : ℕ) * (A.pl q).b x Λ + J * pairing2 x.center2 x.center2 - δ * J * norm2 x.center2 ≤
+    (hEstimate40 : Real.log (q : ℕ) * (A.pl q).b x Λ + J * pairing2 x.center2 x.center2 - δ * J * norm2 x.center2 ≤
       Real.log (q : ℕ) * (A.pl q).b x p)
     (hX : -LocalDegreeBounds.adjustedFiltrationDegree d q Λ (x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T) ≤ X) (hY :
         LocalDegreeBounds.adjustedFiltrationDegree d q Λ x ≤ Y) :
     k * LocalDegreeBounds.adjustedDegree3 d q p T ≤ X + Y + C * R * Real.log (2 * R) +
       J * (k * pairing2 (Filtration2.indicator2 T).center2 x.center2 + (k : ℝ) ^ 2 / 2 + δ * (2 * norm2 x.center2 + k)) := by
-  rw [inner_self] at hRay
+  rw [inner_self] at hEstimate40
   set V := x ⊞₂ (k : ℝ≥0) • Filtration2.indicator2 T
   have hIR : LocalModels.IsIntegerStep ((k : ℝ≥0) • Filtration2.indicator2 T) R :=
     ((EffectiveMixedShimuraModelForm.BoxAdditivity.isIntegerStep_indicator T).smul k).mono (by simpa using hk)
@@ -61,14 +61,14 @@ theorem scaled_defect_le_gram_bound {A : ArithmeticModel} (d : DegreeTheory A) {
     unfold LocalDegreeBounds.adjustedFiltrationDegree; ring
   have e1 : norm2 (Filtration2.indicator2 T).center2 ≤ 1 := by
     simpa using FourPointHeights.norm_truncation_le (EffectiveMixedShimuraModelForm.BoxAdditivity.isIntegerStep_indicator (M := A.M) T)
-  have hVSpec3 : norm2 V.center2 ^ 2 = norm2 x.center2 ^ 2 + (k : ℝ) ^ 2 * norm2 (Filtration2.indicator2 T).center2 ^ 2 +
+  have hNormSqEq6 : norm2 V.center2 ^ 2 = norm2 x.center2 ^ 2 + (k : ℝ) ^ 2 * norm2 (Filtration2.indicator2 T).center2 ^ 2 +
       2 * ((k : ℝ) * pairing2 (Filtration2.indicator2 T).center2 x.center2) := by
     rw [← centered_add_centered, Filtration2.truncation_smul, normOf_box_sq, normOf_smul, inner_smul_right2, inner_comm x.center2,
       NNReal.coe_natCast, mul_pow]
   have hcs : pairing2 (Filtration2.indicator2 T).center2 x.center2 ≤ norm2 (Filtration2.indicator2 T).center2 * norm2 x.center2 :=
     (le_abs_self _).trans (abs_inner_le_norm_mul_norm _ _)
   have key := mul_le_mul_of_nonneg_left (quadratic_norm_linearization_le (normOf_nonneg _)
-    (normOf_nonneg _) e1 (Nat.cast_nonneg k) hδ hVSpec3 hcs) hIndexJ
+    (normOf_nonneg _) e1 (Nat.cast_nonneg k) hδ hNormSqEq6 hcs) hIndexJ
   have hScaledDistLe := mul_le_mul_of_nonneg_left hdist (normOf_nonneg V.center2)
   linarith
 
@@ -90,23 +90,23 @@ private theorem actSub_actSub_inv {A : ArithmeticModel} (g : finiteRenamingGroup
   simp only [LocalDegreeBounds.renameSubobject]
   rw [← A.act.mul g g⁻¹ Unit S, mul_inv_cancel, A.act.one]
 
-theorem pair_bound_of_filtration_step {A : ArithmeticModel} (d : DegreeTheory A) {J c coordValue eL eg : ℝ} {q : Nat.Primes}
+theorem pair_bound_of_filtration_step {A : ArithmeticModel} (d : DegreeTheory A) {J c errorTerm8 eL eg : ℝ} {q : Nat.Primes}
     {Λ p : A.X q} {g : finiteRenamingGroup} {x x' : A.M.F} {S K : A.M.Sub Unit} (hS : A.Generated S) (hK : A.Generated K)
-    (hp : (A.pl q).volume3 p = 0) (hIndexJ : 0 ≤ J) (hSK : (S ⊔ K) ⊓ x.step c ≤ K) (hSx : S ≤ x'.step 0)
+    (hp : (A.pl q).volume3 p = 0) (hIndexJ : 0 ≤ J) (hSK : (S ⊔ K) ⊓ x.step c ≤ K) (hSLeStepZero : S ≤ x'.step 0)
     (hU : ∀ T, T = S ⊔ K ∨ T = S ⊓ K → LocalDegreeBounds.adjustedDegree3 d q p T ≤ J * pairing2 (Filtration2.indicator2 T).center2 x.center2
-        + coordValue)
+        + errorTerm8)
     (hL : ∀ T, LocalDegreeBounds.adjustedDegree3 d q Λ T + J * pairing2 (Filtration2.indicator2 T).center2 x.center2 - eL ≤
         LocalDegreeBounds.adjustedDegree3 d q p T)
     (hg : Real.log (q : ℕ) * dist (g • p) p ≤ eg) :
     LocalDegreeBounds.joinDefectAway A q S K ≤ J * c * ValuedLattice.rel S K - LocalDegreeBounds.adjustedDegree3 d q (g • Λ) S -
-        LocalDegreeBounds.adjustedDegree3 d q Λ K + 4 + 2 * coordValue +
+        LocalDegreeBounds.adjustedDegree3 d q Λ K + 4 + 2 * errorTerm8 +
       2 * eL + eg + J * (dist (g • x) x + 2 * dist x x') := by
   have hm : AuxiliaryTheory.mass2 (A.M.Sub Unit) = 1 := A.mass
   have hActionAux := actSub_actSub_inv g S
   have hS' : A.Generated (LocalDegreeBounds.renameSubobject A g⁻¹ S) := hS.act2 g⁻¹
   have hsup := (LocalDegreeBounds.local_degree_estimates.hNumeratorNonneg A d q p S K hS hK).2
-  have hDegreeBoundP := (LocalDegreeBounds.local_degree_estimates.degreeBounds A d q g p).2.1 _ hS'
-  have hDegreeBoundLambda := (LocalDegreeBounds.local_degree_estimates.degreeBounds A d q g Λ).2.1 _ hS'
+  have hDegreeBoundP := (LocalDegreeBounds.local_degree_estimates.action_property A d q g p).2.1 _ hS'
+  have hDegreeBoundLambda := (LocalDegreeBounds.local_degree_estimates.action_property A d q g Λ).2.1 _ hS'
   rw [hActionAux] at hDegreeBoundP hDegreeBoundLambda
   have hgp : (A.pl q).volume3 (g • p) = 0 := by rw [(A.height_smul_origin_fixed q g p).1]; exact hp
   have t2 := (abs_le.1 ((LocalDegreeBounds.local_degree_estimates.lipschitz A d q (g • p) p hgp hp).1 S)).2
@@ -118,7 +118,7 @@ theorem pair_bound_of_filtration_step {A : ArithmeticModel} (d : DegreeTheory A)
       A.toEquivariantModel.degree_actOn]
     rfl
   have hSupEstimate := Filtration2.gram_diff_le_of_inf_step_le (le_sup_right : K ≤ S ⊔ K) hSK
-  have hInfEstimate := Filtration2.le_gram_diff_of_le_step (inf_le_left : S ⊓ K ≤ S) hSx
+  have hInfEstimate := Filtration2.le_gram_diff_of_le_step (inf_le_left : S ⊓ K ≤ S) hSLeStepZero
   have n1 := inner_sub_le_norm_mul_dist (Filtration2.indicator2 S) x' x
   have hInfInnerDist := inner_sub_le_norm_mul_dist (Filtration2.indicator2 (S ⊓ K)) x x'
   have hActionInnerDist := inner_sub_le_norm_mul_dist (Filtration2.indicator2 S) x (g • x)

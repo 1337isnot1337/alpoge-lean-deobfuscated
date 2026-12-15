@@ -43,17 +43,17 @@ theorem StructuralData.IsSaturated2.pull (Λ : FrobeniusData K) {a : StructuralD
 
 namespace SaturatedFamily
 instance : PartialOrder (SaturatedFamily M) := PartialOrder.lift SaturatedFamily.b fun _ _ => SaturatedFamily.ext
-theorem le_iff_pointwise {𝔟 other2 : SaturatedFamily M} : 𝔟 ≤ other2 ↔ ∀ e, 𝔟.b e ≤ other2.b e := Iff.rfl
+theorem le_iff_pointwise {𝔟 otherFamily2 : SaturatedFamily M} : 𝔟 ≤ otherFamily2 ↔ ∀ e, 𝔟.b e ≤ otherFamily2.b e := Iff.rfl
 def const (S : M.Sub Unit) : SaturatedFamily M := ⟨_, StructuralData.isSaturated_const S⟩
-def inf2 (𝔟 other2 : SaturatedFamily M) : SaturatedFamily M := ⟨_, 𝔟.sat.inf2 other2.sat⟩
+def inf2 (𝔟 otherFamily2 : SaturatedFamily M) : SaturatedFamily M := ⟨_, 𝔟.sat.inf2 otherFamily2.sat⟩
 def gen (a : StructuralData M) (h : a.IsShiftStable) : SaturatedFamily M := ⟨_, h.saturation_isSaturated⟩
-def join2 (𝔟 other2 : SaturatedFamily M) : SaturatedFamily M := gen _ (𝔟.sat.mul.sup2 other2.sat.mul)
+def join2 (𝔟 otherFamily2 : SaturatedFamily M) : SaturatedFamily M := gen _ (𝔟.sat.mul.sup2 otherFamily2.sat.mul)
 def pull (Λ : FrobeniusData K) (𝔟 : SaturatedFamily M) : SaturatedFamily M := ⟨_, 𝔟.sat.pull Λ⟩
 def hom {N : FiniteRankModel.{0} K} (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel) (𝔟 : SaturatedFamily M) : SaturatedFamily N := ⟨_, 𝔟.sat.hom φ⟩
 def changeCoordinates (γ : GL (Fin 2) K) (𝔟 : SaturatedFamily M) : SaturatedFamily M := ⟨_, 𝔟.sat.changeCoordinates γ⟩
 def pushforward2 {N : FiniteRankModel.{0} K} (d : FiniteRankModel.DimensionPreservingMap M N) (𝔟 : SaturatedFamily M) : SaturatedFamily N := gen _ (𝔟.sat.mul.pushforward2 d)
 
-variable (𝔟 other2 : SaturatedFamily M)
+variable (𝔟 otherFamily2 : SaturatedFamily M)
 def eval2 (p : K × K) : M.Sub Unit := ⨆ e, (𝔟.b e).map (evalRow p e)
 def growthRate : ℝ := ⨆ e, (FiniteRankModel.size2 (𝔟.b (e + 1)) - FiniteRankModel.size2 (𝔟.b e))
 def HasFiniteDegree : Prop := BddAbove (Set.range fun e : ℕ => e * 𝔟.growthRate - FiniteRankModel.size2 (𝔟.b e))

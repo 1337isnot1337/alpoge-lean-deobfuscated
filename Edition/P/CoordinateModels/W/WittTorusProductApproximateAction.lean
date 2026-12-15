@@ -126,7 +126,7 @@ private theorem wittShearWord_action (ξ : WittVector p (ι → PrimeFieldClosur
   refine congrArg (fun f => (List.ofFn f).prod) (funext fun j => ?_)
   exact X.signedShearPair_action (w := (p : ZMod (p ^ (m + 1))) ^ (j : ℕ)) (by rw [inv_two_eq_cast_of_modEq hh]; push_cast; rfl) _ D i
 
-section Consequences2
+section PerfectResidueFunctions
 variable [CharP (ι → PrimeFieldClosure p) p] [PerfectRing (ι → PrimeFieldClosure p) p]
 include hh
 
@@ -144,7 +144,7 @@ private theorem witt_sum_action_approx (hp : p ≠ 2) (ξ ε : WittVector p (ι 
       fun D i => unitAction2 (wittTorusProduct X.importedPlaneHeightTheorem D (evalWittVector ξ i)) • unitAction2 (wittTorusProduct X.importedPlaneHeightTheorem D (evalWittVector ε i)) • (X.importedPlaneHeightTheorem 0).up :=
   ((X.witt_action_up_approx hh (ξ + ε)).trans (X.packed_of_sub_mem_pow (wittLift_add_mem_pow hp hh ξ ε))).trans
     ((((X.witt_action_up_approx hh ε).smul _).trans (X.witt_action_add_coeff_approx hh ξ _)).symm)
-end Consequences2
+end PerfectResidueFunctions
 
 variable (hp : p ≠ 2)
 include hp

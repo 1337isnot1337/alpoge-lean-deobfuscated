@@ -46,13 +46,13 @@ structure WittOperatorExpansion [Fact p.Prime] (L : ZMod (p ^ n) → GradingRep 
   U : WittVector p K → (Compatibility M)ˣ
   U_zero : U 0 = 1
   co : (Fin n →₀ ℕ) → Compatibility M
-  coeffLift : (Fin n →₀ ℕ) → Compatibility M
+  compat10 : (Fin n →₀ ℕ) → Compatibility M
   blockOfSubmodules : weightedCoeffBound (L 0) D (fun ξ => (U ξ).1) co
-  hInvCoeffBound : weightedCoeffBound (L 0) D (fun ξ => (U ξ)⁻¹.1) coeffLift
-  stabilizer_proj_eq_of_cond_indep : ∀ φ, (∀ z, (L z).commutesWithCalc φ) → (∀ ξ, Commute φ (U ξ).1) ∧ ∀ I, Commute φ (co I) ∧ Commute φ (coeffLift I)
+  hInvCoeffBound : weightedCoeffBound (L 0) D (fun ξ => (U ξ)⁻¹.1) compat10
+  stabilizer_proj_eq_of_cond_indep : ∀ φ, (∀ z, (L z).commutesWithCalc φ) → (∀ ξ, Commute φ (U ξ).1) ∧ ∀ I, Commute φ (co I) ∧ Commute φ (compat10 I)
   diagonal_equalizer_stable : ∀ T, (∀ z, (L z).IsCellSplit T) →
-    (∀ ξ, Stab (U ξ).1 T ∧ Stab (U ξ)⁻¹.1 T) ∧ ∀ I, Stab (co I) T ∧ Stab (coeffLift I) T
-  spliceComm : ∀ ξ ε, ControlledApprox (unitAction2 ((U ε)⁻¹ * (U ξ)⁻¹ * U (ξ + ε)) • (L 0).up) (L 0).up (c / (p : ℝ) ^ D)
+    (∀ ξ, Stab (U ξ).1 T ∧ Stab (U ξ)⁻¹.1 T) ∧ ∀ I, Stab (co I) T ∧ Stab (compat10 I) T
+  valBound2 : ∀ ξ ε, ControlledApprox (unitAction2 ((U ε)⁻¹ * (U ξ)⁻¹ * U (ξ + ε)) • (L 0).up) (L 0).up (c / (p : ℝ) ^ D)
   pt : ∀ z : ℤ, ControlledApprox (unitAction2 (U z) • (L 0).up) (L z).up (c / (p : ℝ) ^ D)
 
 end AuxiliaryTheory.CoordinateModels

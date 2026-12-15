@@ -18,7 +18,7 @@ universe u
 open SubmoduleModel SubmoduleModel.Sub FiniteRankModel
 variable {R : Type} [CommRing R] {M : FiniteRankModel.{u} R} {ι κ : Type} [Fintype ι] [Fintype κ]
 
-section Approximation
+section SubInterval
 variable {b a : M.Sub Unit} {h : b ≤ a}
 
 def four_point_height_bound (T : (M.interval b a h).Sub ι) : M.Sub ι := (up ι).symm (StrictMeasuredSystem.lift T)
@@ -72,6 +72,6 @@ theorem intervalOrderIso_intervalProjection [Fact (b ≤ a)] (S : M.Sub Unit) : 
 theorem intervalFiltration_eq_map [Fact (b ≤ a)] (x : M.F) : intervalFiltration h x =
     Filtration2.map2 ⟨intervalOrderIso h, (intervalOrderIso h).monotone⟩ val_intervalOrderIso (intervalOrderIso h).map_top (Filtration2.upper_companion b a x) :=
   Filtration2.ext (funext fun c => (intervalOrderIso_intervalProjection (x.step c)).symm)
-end Approximation
+end SubInterval
 
 end AuxiliaryTheory.DimensionConstructions

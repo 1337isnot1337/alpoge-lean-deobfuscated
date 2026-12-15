@@ -47,8 +47,8 @@ theorem IsBoundedMonomial.abelianProd {ι : Type} (t : Finset ι) {F : ι → Mv
 private theorem IsBoundedMonomial.polynomialBounds_of_le (hf : IsBoundedMonomial f n) (h : n ≤ n') :
     PolynomialBounds3 f n' 1 := by
   classical
-  obtain ⟨⟨s, rfl⟩, hdeg⟩ := hf
-  refine ⟨hdeg.trans h, fun a ↦ ?_⟩
+  obtain ⟨⟨s, rfl⟩, hFBound⟩ := hf
+  refine ⟨hFBound.trans h, fun a ↦ ?_⟩
   change |(monomial s.toAdd 1 : MvPolynomial σ ℤ).coeff a| ≤ 1
   rw [coeff_monomial]
   split_ifs <;> simp
@@ -93,24 +93,24 @@ theorem relation_polynomial_bounds {r : ℕ} (hr : 2 ≤ r) (i : Fin 7) :
     exact Nat.mul_le_mul_right _ (by nlinarith)
   have hU := factor_monomial_bound (by omega : 1 ≤ r)
   have hX := isBoundedMonomial_X (σ := ArithmeticCore.HeightElimination.AuxVar2 r)
-  have hBAux2 x := (hX x).polynomialBounds_of_le (n' := 6 * r ^ 4) (by omega)
+  have hXAux x := (hX x).polynomialBounds_of_le (n' := 6 * r ^ 4) (by omega)
   fin_cases i <;> simp only [ArithmeticCore.HeightElimination.rel, Fin.reduceFinMk, Matrix.cons_val]
   · rw [mul_add, ← sub_sub]
-    exact ((hBAux2 _).sub2 (((hU 0).mul ((hU 2).mul (hX _))).polynomialBounds_of_le (by omega))).sub2
+    exact ((hXAux _).sub2 (((hU 0).mul ((hU 2).mul (hX _))).polynomialBounds_of_le (by omega))).sub2
       (((hU 0).mul ((((hX _).pow r).mul (hU 1)).mul (hX _))).polynomialBounds_of_le (by omega))
   · rw [mul_sub]
-    exact (hBAux2 _).sub2 ((((hU 1).mul ((hU 2).mul (hX _))).polynomialBounds_of_le (by omega)).sub2
+    exact (hXAux _).sub2 ((((hU 1).mul ((hU 2).mul (hX _))).polynomialBounds_of_le (by omega)).sub2
       (((hU 1).mul ((((hX _).pow r).mul (hU 0)).mul (hX _))).polynomialBounds_of_le (by omega)))
-  · exact ((hBAux2 _).sub2 ((((hX _).pow r).mul (hX _)).polynomialBounds_of_le (by omega))).mono le_rfl
+  · exact ((hXAux _).sub2 ((((hX _).pow r).mul (hX _)).polynomialBounds_of_le (by omega))).mono le_rfl
       (by norm_num)
-  · exact ((hBAux2 _).sub2 ((((hX _).pow r).mul (hX _)).polynomialBounds_of_le (by omega))).mono le_rfl
+  · exact ((hXAux _).sub2 ((((hX _).pow r).mul (hX _)).polynomialBounds_of_le (by omega))).mono le_rfl
       (by norm_num)
   · rw [← sub_sub]
-    exact ((hBAux2 _).sub2 (hBAux2 _)).sub2 (hBAux2 _)
+    exact ((hXAux _).sub2 (hXAux _)).sub2 (hXAux _)
   · rw [← sub_sub]
-    exact ((hBAux2 _).sub2 (((hX _).mul (hX _)).polynomialBounds_of_le (by omega))).sub2
+    exact ((hXAux _).sub2 (((hX _).mul (hX _)).polynomialBounds_of_le (by omega))).sub2
       (((hX _).mul (hX _)).polynomialBounds_of_le (by omega))
-  · exact ((hBAux2 _).sub2 ((product_monomial_bound (by omega)).polynomialBounds_of_le
+  · exact ((hXAux _).sub2 ((product_monomial_bound (by omega)).polynomialBounds_of_le
       (by omega))).mono le_rfl (by norm_num)
 
 end ArithBounds

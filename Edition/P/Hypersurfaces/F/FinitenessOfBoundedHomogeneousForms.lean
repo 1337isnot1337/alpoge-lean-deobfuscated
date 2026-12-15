@@ -17,5 +17,5 @@ theorem fin {s : Set K} (h : s.Finite) : {F : MvPolynomial (Fin n) K | F.IsHomog
 theorem hom {F : MvPolynomial (Fin n) K} (h : F.IsHomogeneous d) (a : K) (g : Matrix (Fin n) (Fin n) K) :
     (C a * aeval (fun i => ∑ j, C (g i j) * X j) F : MvPolynomial (Fin n) K).IsHomogeneous d :=
   (one_mul d ▸ h.aeval _ fun _ => IsHomogeneous.sum _ _ _ fun j _ => (isHomogeneous_X K j).C_mul _).C_mul a
-theorem left_combined_of_linear_input [NumberField K] (B : ℝ) : {x : K | Height.logHeight₁ x ≤ B}.Finite := Northcott.finite_le B
+theorem finite_log_height_le [NumberField K] (B : ℝ) : {x : K | Height.logHeight₁ x ≤ B}.Finite := Northcott.finite_le B
 end SmoothHypersurfaces2.BoundedHomogeneousForms

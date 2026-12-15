@@ -1,6 +1,6 @@
 /- Reading edition
 Passes chart interpolation identities to the limit, proving that fibre limits are
-monotone, translation and GL₂ equivariant, respect Gram bounds and first moments, and
+monotone, translation and GL2 equivariant, respect Gram bounds and first moments, and
 reduce to boxes for few points.
 -/
 
@@ -28,9 +28,9 @@ theorem fibreLimit_eq_chartInterp_of_grid {R : ℕ} (h : ∀ v, IsIntegerStep (y
   exact chartInterp_extend_zero _ _ _ _ (.refl _) (fun v => FrobeniusData.down_zero _ _) (fun v => one_smul _ _)
     fun w hw => (hw ⟨w, rfl⟩).elim
 
-theorem fibreLimit_extend_zero {newNodes : Fin k' ↪ OnePoint K} {y' : Fin k' → TriBits M} (e : Fin k ↪ Fin k') (hn : ∀ v, newNodes (e v) = nd v)
-    (hy : ∀ v, y' (e v) = y v) (h0 : ∀ w ∉ Set.range e, y' w = 0) : fibreLimit p newNodes y' s = fibreLimit p nd y s := by
-  have level : approxFibre Λ newNodes y' s = approxFibre Λ nd y s := funext fun f => congrArg _ <|
+theorem fibreLimit_extend_zero {targetNodes : Fin k' ↪ OnePoint K} {y' : Fin k' → TriBits M} (e : Fin k ↪ Fin k') (hn : ∀ v, targetNodes (e v) = nd v)
+    (hy : ∀ v, y' (e v) = y v) (h0 : ∀ w ∉ Set.range e, y' w = 0) : fibreLimit p targetNodes y' s = fibreLimit p nd y s := by
+  have level : approxFibre Λ targetNodes y' s = approxFibre Λ nd y s := funext fun f => congrArg _ <|
     chartInterp_extend_zero _ _ _ _ e (fun v => congrArg ((Λ).exists_root_of_pow_eq f) (hn v)) (fun v => by rw [hy])
       fun w hw => by rw [h0 w hw, MetricCone.smul_zero2]
   rw [fibreLimit, level, fibreLimit]
@@ -121,9 +121,9 @@ theorem frobIter_eq_map_pow (f : ℕ) : (Λ).exists_root_of_pow_eq f = OnePoint.
   rw [FrobeniusData.exists_root_of_pow_eq, RingHom.coe_pow]
   rfl
 
-theorem fibreLimit_gl_smul [DecidableEq K] (γ : GL (Fin 2) K) {newNodes : Fin k ↪ OnePoint K} (h : ∀ v, newNodes v = γ • nd v) :
-    fibreLimit p newNodes y (γ • s) = fibreLimit p nd y s := by
-  have level : approxFibre Λ newNodes y (γ • s) = approxFibre Λ nd y s := funext fun f => by
+theorem fibreLimit_gl_smul [DecidableEq K] (γ : GL (Fin 2) K) {targetNodes : Fin k ↪ OnePoint K} (h : ∀ v, targetNodes v = γ • nd v) :
+    fibreLimit p targetNodes y (γ • s) = fibreLimit p nd y s := by
+  have level : approxFibre Λ targetNodes y (γ • s) = approxFibre Λ nd y s := funext fun f => by
     have root : ∀ t, (Λ).exists_root_of_pow_eq f (γ • t) = γ.map (((Λ).φ.symm : K →+* K) ^ f) • (Λ).exists_root_of_pow_eq f t := fun t => by
       rw [frobIter_eq_map_pow, OnePoint.map_smul]
     rw [approxFibre, approxFibre, binaryEquiv, binaryEquiv, root, chartInterp_gl_smul (nd.trans (frobIterEmbedding Λ f)) _ _ _ _

@@ -75,22 +75,22 @@ theorem exists_ultralimit2 {ι : Type} (hG : 0 < G) (𝒰 : Ultrafilter ι) (Ψ 
 end GradedValuation
 
 section ext
-variable {Q P₀ : Type} (F : TensorValuation Q) (ι : P₀ → Q) (hGNonneg : 0 < G)
+variable {Q P₀ : Type} (F : TensorValuation Q) (ι : P₀ → Q) (hGPos3 : 0 < G)
   (hG : ∀ (V : Type) [Fintype V] [DecidableEq V] (y : V → P₀), F.g (ι ∘ y) ≤ G)
-include hGNonneg hG
+include hGPos3 hG
 
 theorem exists_functional_of_pow_bound [Nonempty V] {T : StructuralData B Z W V X} (h0 : T ≠ 0) (y : V → P₀) (node : A → B) (pos : A → P₀)
     (s : ℝ) (r : B → ℝ) (h : ∀ n : ℕ, HasLabelCostBound F (T.scale2 n) (ι ∘ y) node (ι ∘ pos) (n * s) r) :
     ∃ ψ : GradedValuation P₀ B G, ψ.ExtendsTensorValuation F ι id ∧ ψ.val T y ≤ s ∧
       ∀ b, ψ.I b (fun a : {a // node a = b} => pos a) ≤ r b :=
-  GradedValuationTheory.exists_functional_of_pow_bound (F := F.comap2 ι) hGNonneg hG h0 y node pos s r fun n M _ choices u θ hTheta =>
+  GradedValuationTheory.exists_functional_of_pow_bound (F := F.comap2 ι) hGPos3 hG h0 y node pos s r fun n M _ choices u θ hTheta =>
     (congrArg (fun y => F.val (mkLabeled _ y)) (Sum.comp_elim ..)).trans_le (h n M choices u θ hTheta)
 
 theorem exists_functional_of_marginal_bound {J : Type} [Fintype J] (p₀ : P₀) {T : StructuralData B Z W V X} (h0 : T ≠ 0) (y : V → P₀ ⊕ J) (s : ℝ)
     (h : ∀ (n : ℕ) u θ φ, 0 < n → DependsOnFibers y φ → contractFibers y φ ((T.scale2 n).weightedContraction u θ) ≠ 0 →
       F.val (mkLabeled (contractFibers y φ ((T.scale2 n).weightedContraction u θ)) fun v => ι ((y v).elim id fun _ => p₀)) ≤ n * s) :
     ∃ ψ : GradedValuation (P₀ ⊕ J) B G, ψ.ExtendsTensorValuation F ι Sum.inl ∧ ψ.val T y ≤ s :=
-  GradedValuationTheory.exists_functional_of_marginal_bound (F := F.comap2 ι) hGNonneg hG p₀ h0 y s h
+  GradedValuationTheory.exists_functional_of_marginal_bound (F := F.comap2 ι) hGPos3 hG p₀ h0 y s h
 end ext
 
 end AuxiliaryTheory.PlanarValuation

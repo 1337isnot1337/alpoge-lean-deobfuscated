@@ -111,7 +111,7 @@ theorem exists_measurable_rep : Nonempty (DegreeCompatible M P) := by
     rw [val_sup, coe_mk_of_antitone hP hA, coe_mk_of_antitone hP hB, ← towerImage_sup]
     exact coe_mk_of_antitone hP (hA.sup hB)
   · intro ι κ _ _ t A hA
-    rw [← φ.mapCompat]
+    rw [← φ.mapComm]
     refine congrArg _ (Subtype.ext ?_)
     rw [val_map, coe_mk_of_antitone hP hA, coe_mk_of_antitone hP fun _ _ h => map_mono2 t (hA h), towerImage_map]
   · intro ι _ A B hA hB

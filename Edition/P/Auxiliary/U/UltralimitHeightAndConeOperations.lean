@@ -161,17 +161,17 @@ theorem zero_represents_zero : S.DegreeCompatible (fun _ => 0) 0 :=
 private theorem IsAdmissibleExtension.box (h : S.IsAdmissibleExtension y) (h' : S.IsAdmissibleExtension y') :
     S.IsAdmissibleExtension (fun i => y i ⊞₂ y' i) ∧ S.ht (fun i => y i ⊞₂ y' i) ≤ S.ht y + S.ht y' := by
   obtain ⟨ρ, component2, hρ⟩ := h.range
-  obtain ⟨ρ', extendedStep, hRhoRange⟩ := h'.range
+  obtain ⟨ρ', hCoordinateBounds, hRhoRange⟩ := h'.range
   have range : (fun i => ((ρ i + ρ' i + 1 : ℕ) : ℝ)) =O[(R.U : Filter ℕ)] fun i => R.J i ^ (1 / 10 : ℝ) := by
     simpa only [Nat.cast_add] using (hρ.add hRhoRange).add (const_isBigO_J_tenth R _)
   have hScaledGrowth := (sq_isLittleO_lambda_sq_mul_J S range).const_mul_left (2 * S.c₀)
   have le : ∀ i, S.d.D (y i ⊞₂ y' i) ≤
       S.d.D (y i) + S.d.D (y' i) + 2 * S.c₀ * ((ρ i + ρ' i + 1 : ℕ) : ℝ) ^ 2 := fun i =>
     defect_sum_le_add_quadratic S.d S.hA.nonneg S.hA.box (by omega) (h.fin i) (h'.fin i) ((component2 i).of_le2 (by omega))
-      ((extendedStep i).of_le2 (by omega))
+      ((hCoordinateBounds i).of_le2 (by omega))
   have fin := fun i => (h.fin i).box (h'.fin i)
   have adm : S.IsAdmissibleExtension fun i => y i ⊞₂ y' i := by
-    refine ⟨fin, ⟨fun i => ρ i + ρ' i, fun i => (component2 i).box3 (extendedStep i), ?_⟩, ?_, ?_⟩
+    refine ⟨fin, ⟨fun i => ρ i + ρ' i, fun i => (component2 i).box3 (hCoordinateBounds i), ?_⟩, ?_, ?_⟩
     · simpa only [Nat.cast_add] using hρ.add hRhoRange
     · simpa only [Filtration2.degree_box] using h.mean.add h'.mean
     · refine IsBigO.trans (.of_bound' (.of_forall fun i => ?_)) ((h.height.add h'.height).add hScaledGrowth.isBigO)
@@ -184,10 +184,10 @@ private theorem IsAdmissibleExtension.box (h : S.IsAdmissibleExtension y) (h' : 
 theorem DegreeCompatible.box (h : S.DegreeCompatible y x) (h' : S.DegreeCompatible y' z) :
     S.DegreeCompatible (fun i => y i ⊞₂ y' i) (x ⊞₂ z) ∧ S.ht (fun i => y i ⊞₂ y' i) ≤ S.ht y + S.ht y' := by
   obtain ⟨adm, b, rfl⟩ := h
-  obtain ⟨hPoint, b', rfl⟩ := h'
+  obtain ⟨hAdmissible21, b', rfl⟩ := h'
   obtain ⟨⟨w, hw⟩, e, sum⟩ := MetricUltralimit.exists_box_representative (⟨y, b⟩ : S.ScaledSequenceSpace) ⟨y', b'⟩
   obtain rfl : w = fun i => y i ⊞₂ y' i := funext e
-  exact ⟨⟨(IsAdmissibleExtension.box adm hPoint).1, hw, sum⟩, (IsAdmissibleExtension.box adm hPoint).2⟩
+  exact ⟨⟨(IsAdmissibleExtension.box adm hAdmissible21).1, hw, sum⟩, (IsAdmissibleExtension.box adm hAdmissible21).2⟩
 theorem DegreeCompatible.smul (h : S.DegreeCompatible y x) (t : ℝ≥0) : ∃ y', S.DegreeCompatible y' (t • x) ∧ S.ht y' ≤ t * S.ht y ∧
     (∀ i, dist (y' i) (t • y i) ≤ 2) ∧
     ∀ i ρ, LocalModels.IsIntegerStep (y i) ρ → LocalModels.IsIntegerStep (y' i) (⌈(t : ℝ) * ρ⌉₊ + 1) := by
@@ -196,10 +196,10 @@ theorem DegreeCompatible.smul (h : S.DegreeCompatible y x) (t : ℝ≥0) : ∃ y
   obtain ⟨ρ, hy, hρ⟩ := adm.range
   have e : Tendsto (fun i => dist (t • y i) (y' i) / S.lam i) (R.U : Filter ℕ) (𝓝 0) :=
     tendsto_dist_div_lam_zero_of_bounded (.of_forall fun i => (dist_comm _ _).trans_le (controlled_approx_of_same_point i))
-  have hPoint : S.IsAdmissibleExtension y' :=
+  have hAdmissible21 : S.IsAdmissibleExtension y' :=
     ⟨fin, ⟨_, fun i => component2 i _ (hy i), ceil_add_isBigO_J_tenth (fun i => by positivity) (hρ.const_mul_left t) 1⟩,
       firstMoment_small_of_dist_small (by simpa only [Filtration2.degree_smul] using adm.mean.const_mul_left t) e, IsAdmissibleExtension.height_isBigO_of_le_mul adm fin hD⟩
-  exact ⟨y', ScaledSequenceSpace.rep (MetricUltralimit.smulRepresentative t ⟨y, b⟩) hPoint e, IsAdmissibleExtension.height_le_mul_of_le adm hPoint hD, controlled_approx_of_same_point, component2⟩
+  exact ⟨y', ScaledSequenceSpace.rep (MetricUltralimit.smulRepresentative t ⟨y, b⟩) hAdmissible21 e, IsAdmissibleExtension.height_le_mul_of_le adm hAdmissible21 hD, controlled_approx_of_same_point, component2⟩
 theorem DegreeCompatible.smul2 (h : S.DegreeCompatible y x) (g : ProjectiveVarieties2) :
     S.DegreeCompatible (fun i => g i • y i) (S.renameCone g x) ∧ S.ht (fun i => g i • y i) = S.ht y := by
   obtain ⟨adm, b, rfl⟩ := h
@@ -215,18 +215,18 @@ theorem DegreeCompatible.shift6 (h : S.DegreeCompatible y x) (a : ℝ≥0) : ∃
   obtain ⟨adm, b, rfl⟩ := h
   obtain ⟨ρ, hy, -⟩ := adm.range
   choose y' fin hD controlled_approx_of_same_point component2 using fun i => exists_truncation_approx S.d (adm.fin i) (hy i) (a * S.lam i)
-  have extendedStep : ∀ i, LocalModels.IsIntegerStep (y' i) ⌈((2 * a : ℝ≥0) : ℝ) * S.lam i⌉₊ := fun i => by
+  have hCoordinateBounds : ∀ i, LocalModels.IsIntegerStep (y' i) ⌈((2 * a : ℝ≥0) : ℝ) * S.lam i⌉₊ := fun i => by
     simpa only [NNReal.coe_mul, NNReal.coe_ofNat, NNReal.coe_natCast, mul_assoc] using component2 i
   have hD' : ∀ i, S.d.D (y' i) ≤ 1 * S.d.D (y i) := fun i => (hD i).trans_eq (one_mul _).symm
   have e : Tendsto (fun i => dist ((y i).shift6 (a * S.lam i)).center2 (y' i) / S.lam i) (R.U : Filter ℕ) (𝓝 0) :=
     tendsto_dist_div_lam_zero_of_bounded (.of_forall fun i => (dist_comm _ _).trans_le (controlled_approx_of_same_point i))
-  have hPoint : S.IsAdmissibleExtension y' :=
-    ⟨fin, ⟨_, extendedStep, ceil_add_isBigO_J_tenth (fun i => by positivity) ((lambda_isBigO_J_tenth S).const_mul_left _) 0⟩,
+  have hAdmissible21 : S.IsAdmissibleExtension y' :=
+    ⟨fin, ⟨_, hCoordinateBounds, ceil_add_isBigO_J_tenth (fun i => by positivity) ((lambda_isBigO_J_tenth S).const_mul_left _) 0⟩,
       firstMoment_small_of_dist_small (by simpa only [Filtration2.degree_truncation (mass_eq_one S.A)] using isLittleO_zero _ _) e,
       IsAdmissibleExtension.height_isBigO_of_le_mul adm fin hD'⟩
-  refine ⟨y', ?_, one_mul (S.ht y) ▸ IsAdmissibleExtension.height_le_mul_of_le adm hPoint hD', fun i => (controlled_approx_of_same_point i).trans (by norm_num), extendedStep⟩
+  refine ⟨y', ?_, one_mul (S.ht y) ▸ IsAdmissibleExtension.height_le_mul_of_le adm hAdmissible21 hD', fun i => (controlled_approx_of_same_point i).trans (by norm_num), hCoordinateBounds⟩
   rw [S.truncateCone_mk a ⟨y, b⟩]
-  exact ScaledSequenceSpace.rep _ hPoint e
+  exact ScaledSequenceSpace.rep _ hAdmissible21 e
 
 theorem boundedStepSet.pairModel_property {a} (h : x ∈ S.boundedStepSet a) : x ∈ S.ShiftChainCondition :=
   ⟨h.imp fun _ hy => hy.1, subset_closure (Set.mem_iUnion.2 ⟨a, h⟩)⟩
@@ -234,8 +234,8 @@ theorem boundedStepSet.mono {a a'} (h : x ∈ S.boundedStepSet a) (ha : a ≤ a'
   h.imp fun _ hy => ⟨hy.1, hy.2.mono fun _ hi => hi.of_le2 (Nat.ceil_mono (by gcongr))⟩
 theorem boundedStepSet.smul {a} (h : x ∈ S.boundedStepSet a) (t : ℝ≥0) : t • x ∈ S.boundedStepSet (t * a) := by
   obtain ⟨y, rep, hy⟩ := h
-  obtain ⟨y', hStep18, -, -, component2⟩ := DegreeCompatible.smul rep t
-  obtain ⟨ρ, hy', -⟩ := hStep18.1.range
+  obtain ⟨y', hRep10, -, -, component2⟩ := DegreeCompatible.smul rep t
+  obtain ⟨ρ, hy', -⟩ := hRep10.1.range
   set n : ℕ → ℕ := fun i => ⌈((t * a : ℝ≥0) : ℝ) * S.lam i⌉₊
   have e : Tendsto (fun i => dist (y' i) ((y' i).shift6 (n i)) / S.lam i) (R.U : Filter ℕ) (𝓝 0) := by
     refine tendsto_dist_div_lam_zero_of_bounded (c := t + 2) (hy.mono fun i hi => ?_)
@@ -252,16 +252,16 @@ theorem boundedStepSet.smul {a} (h : x ∈ S.boundedStepSet a) (t : ℝ≥0) : t
     simp only [n]
     push_cast
     constructor <;> linarith [t.coe_nonneg]
-  have fin := fun i => (hStep18.1.fin i).shift6 (n i)
-  have extendedStep := fun i => integer_step_truncate_nat (hy' i) (n i)
-  refine ⟨fun i => (y' i).shift6 (n i), hStep18.of_uniform_approx ⟨fin, ⟨n, extendedStep, ?_⟩, firstMoment_small_of_dist_small hStep18.1.mean e, ?_⟩ e,
-    .of_forall extendedStep⟩
+  have fin := fun i => (hRep10.1.fin i).shift6 (n i)
+  have hCoordinateBounds := fun i => integer_step_truncate_nat (hy' i) (n i)
+  refine ⟨fun i => (y' i).shift6 (n i), hRep10.of_uniform_approx ⟨fin, ⟨n, hCoordinateBounds, ?_⟩, firstMoment_small_of_dist_small hRep10.1.mean e, ?_⟩ e,
+    .of_forall hCoordinateBounds⟩
   · exact ceil_add_isBigO_J_tenth (fun i => by positivity) ((lambda_isBigO_J_tenth S).const_mul_left _) 0
-  · exact IsAdmissibleExtension.height_isBigO_of_le_mul hStep18.1 fin fun i => (S.d.D_truncate_le (hStep18.1.fin i) _).trans_eq (one_mul _).symm
+  · exact IsAdmissibleExtension.height_isBigO_of_le_mul hRep10.1 fin fun i => (S.d.D_truncate_le (hRep10.1.fin i) _).trans_eq (one_mul _).symm
 private theorem boundedStepSet.box {a a'} (h : x ∈ S.boundedStepSet a) (h' : z ∈ S.boundedStepSet a') : x ⊞₂ z ∈ S.boundedStepSet (a + a' + 2) := by
   obtain ⟨y, rep, hy⟩ := h
-  obtain ⟨y', hStep18, hy'⟩ := h'
-  refine ⟨_, (DegreeCompatible.box rep hStep18).1, ?_⟩
+  obtain ⟨y', hRep10, hy'⟩ := h'
+  refine ⟨_, (DegreeCompatible.box rep hRep10).1, ?_⟩
   filter_upwards [hy, hy', eventually_one_le_lam S] with i hi hi' h₁
   refine (hi.box3 hi').of_le2 (Nat.cast_le (α := ℝ).1 (le_trans ?_ (Nat.le_ceil _)))
   have h₂ := Nat.ceil_lt_add_one (show 0 ≤ (a : ℝ) * S.lam i by positivity)

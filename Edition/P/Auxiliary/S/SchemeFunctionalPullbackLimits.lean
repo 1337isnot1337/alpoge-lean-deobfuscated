@@ -103,10 +103,10 @@ theorem additionLawsExistIff (hf : NestedPowerBound PartitionPath.ImportedChain 
     rw [Scheme2.sum2, pull_scheme_glue, pull_scheme_glue]
     exact hf.additionLawsExistIff.degree_blockSum_ge _ u _ (is_standard_pull_scheme hs k) (is_standard_pull_scheme hs' k) valid
   move s g hs hg := lim.move hf s g hs hg
-  context s I I' x' hs on hx' hGenerated hd :=
-    lim.eq ⟨fun i => admissible_chain_closure.add (hs.1 i) hx' (on i) hGenerated hd, hs.2⟩ hs fun k => by
+  context s I I' x' hs on hx' hOnOther hd :=
+    lim.eq ⟨fun i => admissible_chain_closure.add (hs.1 i) hx' (on i) hOnOther hd, hs.2⟩ hs fun k => by
       simpa only [pullScheme, Scheme2.mapPaths, pull_add] using hf.additionLawsExistIff.context _ _ _ _ (is_standard_pull_scheme hs k)
-        (fun i => (pull_chain_and_adapted k (hs.1 i) (on i)).2) (imported_chain_pull hx' k) (pull_chain_and_adapted k hx' hGenerated).2 (disjoint_binary_index_sets k hd k)
+        (fun i => (pull_chain_and_adapted k (hs.1 i) (on i)).2) (imported_chain_pull hx' k) (pull_chain_and_adapted k hx' hOnOther).2 (disjoint_binary_index_sets k hd k)
   raise s c hs := tendsto_nhds_unique
     ((lim.tendsto (s.withShifts fun i => s.β i + c) hs).congr fun k => hf.additionLawsExistIff.raise _ c (is_standard_pull_scheme hs k))
     ((lim.tendsto s hs).add_const _)

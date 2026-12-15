@@ -24,7 +24,7 @@ private theorem mul_le_of_factor_le {Q Q' a J : ℝ} (hQ : 0 ≤ Q) (hQQ' : Q �
 
 theorem tuple_data_admissibility : tupleDataAdmissibility := by
   intro hStep ι κ φ _ _ _ n s k c1 c2 hConstThree slotLabels widthFactor hLocalBound Q J pl w g τ γ M q y e ρ x hIndexJ hτ hw
-      hMBound3 hyEq2 hρ
+      hNe8 hExponentBounds hρ
       hRepCondition hA
   have hk : 1 ≤ k := by omega
   obtain ⟨hConstBound, hSizeBound, hSmallError, hL⟩ := size_and_rounding_margin_bounds hLocalBound hk
@@ -60,7 +60,7 @@ theorem tuple_data_admissibility : tupleDataAdmissibility := by
       PrimeDefectBounds.gridBound (Fintype.card ι) n k s :=
     fun gp m => Nat.lt_succ_iff.mp (gp m).isLt
   have hHeightDiffBound : ∀ l, (Q:ℝ) * (integerLogHeight (y l) - e l * Real.log q) ≤ J := fun l =>
-    mul_le_of_factor_le hQNonneg hQQ' hJNonneg (hyEq2 l).2
+    mul_le_of_factor_le hQNonneg hQQ' hJNonneg (hExponentBounds l).2
   have hZeroLogLe : ∀ l : PrimeDefectBounds.PrimeDefects ι κ φ s, ((0:ℕ):ℝ) * Real.log q ≤
       ((primeDefectWeight (κ := κ) x l : ℝ) - 1 /
       (Size2.sz k : ℝ)) * J :=
@@ -69,7 +69,7 @@ theorem tuple_data_admissibility : tupleDataAdmissibility := by
       by
     rw [Nat.cast_zero, zero_mul, sub_zero]; exact h
   have hELogLeQuarterJ : ∀ (j : Fin s) (f : φ), (e (pl j f) : ℝ) * Real.log q ≤ J / 4 := fun j f => by
-    have h1 := (hyEq2 (pl j f)).1
+    have h1 := (hExponentBounds (pl j f)).1
     have h2 := mul_le_mul_of_nonneg_right (hτ (pl j f)).2 hJNonneg
     linarith
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
@@ -87,7 +87,7 @@ theorem tuple_data_admissibility : tupleDataAdmissibility := by
     · exact ⟨hZeroLogLe _, hs0 _ (PrimeDefectBounds.mul_logHeight_zero_le hJNonneg)⟩
     · exact ⟨hZeroLogLe _, hs0 _ (PrimeDefectBounds.mul_logHeight_zero_le hJNonneg)⟩
     · exact ⟨hZeroLogLe _, hs0 _ (PrimeDefectBounds.mul_logHeight_zero_le hJNonneg)⟩
-    · exact ⟨PrimeDefectBounds.le_sub_inv_mul_of_margin hJNonneg (hyEq2 m).1 (hA2 m).1 he1, hHeightDiffBound m⟩
+    · exact ⟨PrimeDefectBounds.le_sub_inv_mul_of_margin hJNonneg (hExponentBounds m).1 (hA2 m).1 he1, hHeightDiffBound m⟩
     · exact ⟨hZeroLogLe _, hs0 _ (PrimeDefectBounds.mul_logHeight_zero_le hJNonneg)⟩
     · refine ⟨PrimeDefectBounds.le_sub_inv_mul_of_quarter NNReal.coe_one hJNonneg (hELogLeQuarterJ j f) hConstBound, ?_⟩
       have h := hHeightDiffBound (pl j f)
@@ -102,7 +102,7 @@ theorem tuple_data_admissibility : tupleDataAdmissibility := by
             (.inr (.inl i)) (.inr (.inr (.inr (.inl
             (j, m))))) =
             e m := if_pos hji
-        rw [hWitness, homogeneousEvaluation]; exact ⟨PrimeDefectBounds.le_sub_inv_mul_of_margin hJNonneg (hyEq2 m).1 (hA2 m).1 he1, hHeightDiffBound m⟩
+        rw [hWitness, homogeneousEvaluation]; exact ⟨PrimeDefectBounds.le_sub_inv_mul_of_margin hJNonneg (hExponentBounds m).1 (hA2 m).1 he1, hHeightDiffBound m⟩
       · have hWitness : PointLifting.liftedPointValues (s := s) (k := k) n y w ρ pl (.inr (.inl i))
             (.inr (.inr (.inr (.inl (j,
           m))))) = 0 :=
@@ -170,7 +170,7 @@ theorem tuple_data_admissibility : tupleDataAdmissibility := by
       obtain ⟨-, hw0, hQNotDvdW, hWHeightBound⟩ := (hw i i.2).1 f
       change 0 < w i f ∧ ¬ (q : ℤ) ∣ w i f ∧ 2 * integerLogHeight (w i f) ≤ (((1 : ℝ≥0) : ℝ) - 1 /
           (Size2.sz k : ℝ)) * J
-      exact ⟨hw0, fun hq => hMBound3 (hq.trans hQNotDvdW),
+      exact ⟨hw0, fun hq => hNe8 (hq.trans hQNotDvdW),
           PrimeDefectBounds.twice_le_sub_inv_mul_of_quarter NNReal.coe_one hJNonneg hWHeightBound hConstBound⟩
     · refine List.pairwise_map.2 ?_
       exact List.Pairwise.imp (fun hab => (hw i i.2).2 hab) (List.Nodup.filter _

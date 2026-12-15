@@ -29,7 +29,7 @@ variable {O} {g P J w β : K} {m N : ℕ} {t : O.ValueGroup}
 theorem coordWeight {a b : K} (prodB : b ≠ 0) : a / b ∈ O ↔ O.valuation a ≤ O.valuation b := by
   rw [← O.valuation_le_one_iff, map_div₀, div_le_one₀ ((Valuation.pos_iff _).2 prodB)]
 
-theorem shiftedCentralBlock (hJ8 : J ≠ 0) (hBetaPos : β ≠ 0) (h : O.valuation g ≤ 1 * O.valuation (J * w) ^ m) (h' : O.valuation (P * w) ≤ t) (h'' : t ^ N ≤ O.valuation β) :
+theorem scaled_power_mem_of_valuation_le_pow (hJ8 : J ≠ 0) (hBetaPos : β ≠ 0) (h : O.valuation g ≤ 1 * O.valuation (J * w) ^ m) (h' : O.valuation (P * w) ≤ t) (h'' : t ^ N ≤ O.valuation β) :
     (g * (P / J) ^ m) ^ N / β ^ m ∈ O := by
   rw [coordWeight (pow_ne_zero _ hBetaPos), map_pow, map_pow]
   refine (pow_le_pow_left₀ zero_le (b := t ^ m) ?_ N).trans (pow_right_comm t m N ▸ pow_le_pow_left₀ zero_le h'' m)
@@ -38,7 +38,7 @@ theorem shiftedCentralBlock (hJ8 : J ≠ 0) (hBetaPos : β ≠ 0) (h : O.valuati
   rw [one_mul, ← mul_pow, ← map_mul, show J * w * (P / J) = P * w by field_simp]
   exact pow_le_pow_left₀ zero_le h' m
 
-theorem ad_period_on_grade_two (hJ8 : J ≠ 0) (P0 : P ≠ 0) (hBetaPos : β ≠ 0) (hPos13 : N ≠ 0) (h : (g * (P / J) ^ m) ^ N / β ^ m ∈ O) (h' : O.valuation β ≤ t ^ N)
+theorem valuation_le_pow_of_scaled_power_mem (hJ8 : J ≠ 0) (P0 : P ≠ 0) (hBetaPos : β ≠ 0) (hPos13 : N ≠ 0) (h : (g * (P / J) ^ m) ^ N / β ^ m ∈ O) (h' : O.valuation β ≤ t ^ N)
     (h'' : O.valuation J * t ≤ O.valuation (w * P)) : O.valuation g ≤ 1 * O.valuation w ^ m := by
   rw [coordWeight (pow_ne_zero _ hBetaPos), map_pow, map_pow] at h
   have a := (pow_le_pow_iff_left₀ zero_le zero_le hPos13).1 (h.trans ((pow_le_pow_left₀ zero_le h' m).trans_eq (pow_right_comm t N m)))
@@ -48,7 +48,7 @@ theorem ad_period_on_grade_two (hJ8 : J ≠ 0) (P0 : P ≠ 0) (hBetaPos : β ≠
   refine pow_le_pow_left₀ zero_le ?_ m
   rwa [map_div₀, ← mul_div_assoc, div_le_iff₀ ((Valuation.pos_iff _).2 P0), ← map_mul, mul_comm]
 
-theorem scaled_adjoint_product_nonneg {k : Type} [Field k] [Algebra k K] {s : ℕ} (h : ¬ AlgebraicIndependent k ![(1 : K)] → ∃ A ≠ (0 : MvPolynomial (Fin 1) k), A.totalDegree ≤ s ∧
+theorem degree_bound_ne_zero_of_relation_at_one {k : Type} [Field k] [Algebra k K] {s : ℕ} (h : ¬ AlgebraicIndependent k ![(1 : K)] → ∃ A ≠ (0 : MvPolynomial (Fin 1) k), A.totalDegree ≤ s ∧
     MvPolynomial.aeval ![(1 : K)] A = 0) : s ≠ 0 := fun z => by
   obtain ⟨A, hEstimate14, d, e⟩ := h fun a => algebraicIndependent_iff_transcendental.1 a isAlgebraic_one
   rw [MvPolynomial.totalDegree_eq_zero_iff_eq_C.1 (Nat.le_zero.1 (d.trans_eq z))] at hEstimate14 e

@@ -28,16 +28,16 @@ section
 variable {A : Type} [CommRing A] [Algebra F A] [Algebra O A] [IsScalarTower O F A] {c : F} {x : A} (l : 1 ≤ O.valuation c)
 include l
 omit [Algebra O A] [IsScalarTower O F A] in
-theorem mem_hom_iff_intertwines {t : F} (h : O.valuation t ≤ O.valuation c) (n : ℕ) : t * c⁻¹ ^ (n + 1) ∈ O := by
+theorem mul_inv_pow_mem_of_valuation_le {t : F} (h : O.valuation t ≤ O.valuation c) (n : ℕ) : t * c⁻¹ ^ (n + 1) ∈ O := by
   have z := zero_lt_one.trans_le l
   rw [← O.valuation_le_one_iff, map_mul, map_pow, map_inv₀, pow_succ', ← mul_assoc]
   exact mul_le_one' ((mul_inv_le_iff₀ z).2 (by rwa [one_mul])) (pow_le_one' ((inv_le_one₀ z).2 l) n)
-theorem exists_root_of_pow_eq (m : p.Monic) (h : coeffValuationBound O (O.valuation c) p) (z : aeval x p = 0) : IsIntegral O (algebraMap F A c⁻¹ * x) := by
+theorem is_integral_inv_mul_of_coeff_bound (m : p.Monic) (h : coeffValuationBound O (O.valuation c) p) (z : aeval x p = 0) : IsIntegral O (algebraMap F A c⁻¹ * x) := by
   obtain ⟨q, e, -, n⟩ := lifts_and_natDegree_eq_and_monic (f := algebraMap O F) (p := p.scaleRoots c⁻¹) ((lifts_iff_coeff_lifts _).2 fun i => by
     refine (fun (h : (p.scaleRoots c⁻¹).coeff i ∈ O) => ⟨⟨_, h⟩, rfl⟩) ?_
     rw [coeff_scaleRoots]
     rcases lt_trichotomy i p.natDegree with k | k | k
-    · rw [show p.natDegree - i = p.natDegree - i - 1 + 1 by omega]; exact mem_hom_iff_intertwines l (h i) _
+    · rw [show p.natDegree - i = p.natDegree - i - 1 + 1 by omega]; exact mul_inv_pow_mem_of_valuation_le l (h i) _
     · rw [k, m.coeff_natDegree, Nat.sub_self, pow_zero, one_mul]; exact one_mem O
     · rw [coeff_eq_zero_of_natDegree_lt k, zero_mul]; exact zero_mem O) ((monic_scaleRoots_iff _).2 m)
   exact ⟨q, n, by rw [← aeval_def, ← aeval_map_algebraMap F, e]; exact scaleRoots_aeval_eq_zero z⟩
@@ -45,14 +45,14 @@ theorem value2 (h : coeffValuationBound O (O.valuation c) p) (z : IsIntegral O (
   rw [aeval_eq_sum_range, Finset.mul_sum]
   refine IsIntegral.sum _ fun i m => ?_
   obtain ⟨j, e⟩ := Nat.exists_eq_add_of_lt (Finset.mem_range.1 m)
-  have := (isIntegral_algebraMap (R := O) (A := A) (x := ⟨_, mem_hom_iff_intertwines l (h i) j⟩)).mul (z.pow i)
+  have := (isIntegral_algebraMap (R := O) (A := A) (x := ⟨_, mul_inv_pow_mem_of_valuation_le l (h i) j⟩)).mul (z.pow i)
   rw [IsScalarTower.algebraMap_apply O F A] at this
   convert this using 1
   rw [e, ← inv_pow, Algebra.smul_def]
   show _ = algebraMap F A (p.coeff i * c⁻¹ ^ (j + 1)) * _
   simp only [map_mul, map_pow]
   ring
-theorem defect_ideal_mem_minimal_primes (i : IsIntegral F x) (z : IsIntegral O (algebraMap F A c⁻¹ * x)) : coeffValuationBound O (O.valuation c ^ (minpoly F x).natDegree) (minpoly F x) := by
+theorem minpoly_coeff_bound_of_scaled_integral (i : IsIntegral F x) (z : IsIntegral O (algebraMap F A c⁻¹ * x)) : coeffValuationBound O (O.valuation c ^ (minpoly F x).natDegree) (minpoly F x) := by
   have c0 : c ≠ 0 := (Valuation.pos_iff _).1 (zero_lt_one.trans_le l)
   have m := minpoly.monic (z.tower_top (A := F))
   have d := minpoly.dvd F _ (scaleRoots_aeval_eq_zero (r := c) (minpoly.aeval F (algebraMap F A c⁻¹ * x)))
@@ -83,12 +83,12 @@ theorem exists_bounded_critical_value_poly {d : ℕ} {Δ : F[X]} (m : Δ.Monic) 
   refine ⟨_, minpoly.monic i, n, (hg ▸ dvd_mul_left _ _ : derivative Δ ∣ g).trans (AdjoinRoot.mk_eq_zero.1 ?_), fun O o γ l h j => ?_⟩
   · rw [← AdjoinRoot.aeval_eq, aeval_comp, minpoly.aeval]
   obtain ⟨c, rfl⟩ := O.valuation_surjective γ
-  have r := exists_root_of_pow_eq (x := AdjoinRoot.root g) l hgZero2 (fun i => by
+  have r := is_integral_inv_mul_of_coeff_bound (x := AdjoinRoot.root g) l hgZero2 (fun i => by
     rw [hg, coeff_C_mul, coeff_derivative, ← Nat.cast_succ, map_mul, map_mul]
     exact (mul_le_of_le_one_left' ((O.valuation_le_one_iff _).2 (o _))).trans
       ((mul_le_of_le_one_right' ((O.valuation_le_one_iff _).2 (natCast_mem O _))).trans (h _))) (by rw [AdjoinRoot.aeval_eq, AdjoinRoot.mk_self])
   have k : 1 ≤ O.valuation (c ^ (Δ.natDegree + 1)) := by rw [map_pow]; exact one_le_pow_of_one_le' l _
-  refine (defect_ideal_mem_minimal_primes k i (value2 l h r) j).trans ((pow_le_pow_right' k n).trans_eq ?_)
+  refine (minpoly_coeff_bound_of_scaled_integral k i (value2 l h r) j).trans ((pow_le_pow_right' k n).trans_eq ?_)
   rw [map_pow, e, pow_mul]
 
 theorem exists_bounded_critical_fibers (d : ℕ) : ∀ Δ : F[X], Δ.Monic → Δ.natDegree ≤ d → ∃ (f : F[X]) (S : Finset F) (N : ℕ), f.Monic ∧ 0 < f.natDegree ∧ f.natDegree ≤ d.factorial ∧

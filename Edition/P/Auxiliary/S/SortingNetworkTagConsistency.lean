@@ -77,7 +77,7 @@ lemma exists_shifted_layer_test {T σ : ℕ} (ly : List (BinaryVector (T + σ) �
         lexKey (it (x fun i => p (i.castAdd σ)) fun i => p (i.natAdd T))) := by
   induction ly with
   | nil => exact fun _ _ _ => ⟨_, translated_representation_laws.loc representable_one, fun x _ => by simp [SlotIndex2]⟩
-  | cons l gateValues ih =>
+  | cons l gateCoeffs ih =>
     intro ι ad it hi
     obtain ⟨Θ, h1, h2⟩ := ih (ι := ι ⊕ Option (BinaryVector σ × (Fin n ⊕ K))) (fun i => .inl (ad i))
       (fun x q k => x (.inr (some (q, k)))) fun _ _ => DependsOnOneCoord.coord3 _

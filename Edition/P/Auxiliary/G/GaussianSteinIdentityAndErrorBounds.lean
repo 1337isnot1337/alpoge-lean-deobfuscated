@@ -21,7 +21,7 @@ structure BoundedMeasurable (F : ℝ → ℝ) : Prop where
 structure SteinTest (f f' : ℝ → ℝ) (L : ℝ) : Prop where
   shiftDerivation : ∀ x, HasDerivAt f (f' x) x
   bdd : BoundedMeasurable f
-  transferProps : BoundedMeasurable f'
+  derivativeRegularity : BoundedMeasurable f'
   distBound2 : ∀ x y, |f' x - f' y| ≤ L * |x - y|
 
 section Test
@@ -47,7 +47,7 @@ theorem SteinTest.scale_transfer_props (h : SteinTest f f' L) (u : ℝ) :
     SteinTest (fun x => f (u * x)) (fun x => u * f' (u * x)) (u ^ 2 * L) where
   shiftDerivation x := mul_comm (f' (u * x)) u ▸ (h.shiftDerivation (u * x)).comp x (hasDerivAt_const_mul u)
   bdd := by simpa using h.bdd.scale_transfer_props 1 u
-  transferProps := h.transferProps.scale_transfer_props u u
+  derivativeRegularity := h.derivativeRegularity.scale_transfer_props u u
   distBound2 x y := by
     rw [← mul_sub, abs_mul, ← sq_abs u]
     refine (mul_le_mul_of_nonneg_left (h.distBound2 _ _) (abs_nonneg u)).trans_eq ?_
@@ -78,19 +78,19 @@ section Sum
 variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω} [IsFiniteMeasure ν] {f f' : ℝ → ℝ} {L : ℝ}
 
 theorem SteinTest.stein_error_single (h : SteinTest f f' L) {X V : Ω → ℝ} (hX : HasAllMoments ν X) (hV : Measurable V) {c : ℝ} (hc : 0 ≤ c)
-    (translatedValuation : ∫ ω, X ω * f (V ω) ∂ν = 0) (var : ∫ ω, X ω ^ 2 * f' (V ω) ∂ν = c * ∫ ω, f' (V ω) ∂ν) :
+    (hMixedMeanZero : ∫ ω, X ω * f (V ω) ∂ν = 0) (var : ∫ ω, X ω ^ 2 * f' (V ω) ∂ν = c * ∫ ω, f' (V ω) ∂ν) :
     |∫ ω, X ω * f (V ω + X ω) ∂ν - c * ∫ ω, f' (V ω + X ω) ∂ν| ≤ L * (∫ ω, |X ω| ^ 3 ∂ν + c * ∫ ω, |X ω| ∂ν) := by
   have hU : Measurable fun ω => V ω + X ω := hV.add hX.measurable_coe_real
   have i₁ := h.bdd.integrable_mul_comp hX.integrable2 hU
   have i₂ := h.bdd.integrable_mul_comp hX.integrable2 hV
-  have i₃ := h.transferProps.integrable_mul_comp (hX.pow 2).integrable2 hV
-  have i₄ := (h.transferProps.integrable2 (ν := ν) hU).const_mul c
-  have i₅ := (h.transferProps.integrable2 (ν := ν) hV).const_mul c
+  have i₃ := h.derivativeRegularity.integrable_mul_comp (hX.pow 2).integrable2 hV
+  have i₄ := (h.derivativeRegularity.integrable2 (ν := ν) hU).const_mul c
+  have i₅ := (h.derivativeRegularity.integrable2 (ν := ν) hV).const_mul c
   have i₆ := hX.integrable2.abs.const_mul c
   have split : ∫ ω, X ω * f (V ω + X ω) ∂ν - c * ∫ ω, f' (V ω + X ω) ∂ν =
       ∫ ω, (X ω * f (V ω + X ω) - X ω * f (V ω) - X ω ^ 2 * f' (V ω)) + (c * f' (V ω) - c * f' (V ω + X ω)) ∂ν := by
     rw [integral_add (((i₁.sub' i₂)).sub' i₃) (i₅.sub' i₄), integral_sub (i₁.sub' i₂) i₃,
-      integral_sub i₁ i₂, integral_sub i₅ i₄, translatedValuation, var, integral_const_mul, integral_const_mul]
+      integral_sub i₁ i₂, integral_sub i₅ i₄, hMixedMeanZero, var, integral_const_mul, integral_const_mul]
     ring
   rw [split, ← integral_const_mul, ← integral_add (hX.int 3) i₆, ← integral_const_mul, ← Real.norm_eq_abs]
   refine norm_integral_le_of_norm_le (((hX.int 3).add i₆).const_mul L) (ae_of_all _ fun ω => ?_)
@@ -104,7 +104,7 @@ theorem SteinTest.stein_error_single (h : SteinTest f f' L) {X V : Ω → ℝ} (
   ring
 
 theorem SteinTest.val_sum_le_log_card (h : SteinTest f f' L) {J : Type*} [Fintype J] {X : J → Ω → ℝ} (hX : ∀ j, HasAllMoments ν (X j))
-    {c : J → ℝ} (hc : ∀ j, 0 ≤ c j) (translatedValuation : ∀ j, ∫ ω, X j ω * f (∑ i, X i ω - X j ω) ∂ν = 0)
+    {c : J → ℝ} (hc : ∀ j, 0 ≤ c j) (hMixedMeanZero : ∀ j, ∫ ω, X j ω * f (∑ i, X i ω - X j ω) ∂ν = 0)
     (var : ∀ j, ∫ ω, X j ω ^ 2 * f' (∑ i, X i ω - X j ω) ∂ν = c j * ∫ ω, f' (∑ i, X i ω - X j ω) ∂ν) :
     |∫ ω, (∑ i, X i ω) * f (∑ i, X i ω) ∂ν - (∑ j, c j) * ∫ ω, f' (∑ i, X i ω) ∂ν| ≤
       L * ∑ j, (∫ ω, |X j ω| ^ 3 ∂ν + c j * ∫ ω, |X j ω| ∂ν) := by
@@ -114,7 +114,7 @@ theorem SteinTest.val_sum_le_log_card (h : SteinTest f f' L) {J : Type*} [Fintyp
     simp only [Finset.sum_mul]
   rw [split, Finset.sum_mul, ← Finset.sum_sub_distrib, Finset.mul_sum]
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => ?_)
-  simpa only [sub_add_cancel] using h.stein_error_single (hX j) (hU.sub2 (hX j)).measurable_coe_real (hc j) (translatedValuation j) (var j)
+  simpa only [sub_add_cancel] using h.stein_error_single (hX j) (hU.sub2 (hX j)).measurable_coe_real (hc j) (hMixedMeanZero j) (var j)
 end Sum
 
 section Char
@@ -136,15 +136,15 @@ private theorem integral_mul_exp_eq_cos_add_sin {g : ℝ → ℝ} (hg : Integrab
   ring
 
 private theorem has_deriv_at_char_fun_of_stein (int : Integrable id μ)
-    (hStein : ∀ f f' L, SteinTest f f' L → ∫ x, x * f x ∂μ = c * ∫ x, f' x ∂μ) (s : ℝ) :
+    (hSteinIdentity : ∀ f f' L, SteinTest f f' L → ∫ x, x * f x ∂μ = c * ∫ x, f' x ∂μ) (s : ℝ) :
     HasDerivAt (charFun μ) (-(c * s) * charFun μ s) s := by
   have lp : MemLp id (1 : ℕ) μ := by simpa using memLp_one_iff_integrable.2 int
   have shiftDerivation := ((contDiff_charFun lp).differentiable (by simp) s).hasDerivAt
   have val := iteratedDeriv_charFun (t := s) lp
   have char := integral_mul_exp_eq_cos_add_sin (μ := μ) (integrable_const 1) s
   have hIntAtS := integral_mul_exp_eq_cos_add_sin int s
-  have cos := hStein _ _ _ (stein_test_cos.scale_transfer_props s)
-  have sin := hStein _ _ _ (stein_test_sin.scale_transfer_props s)
+  have cos := hSteinIdentity _ _ _ (stein_test_cos.scale_transfer_props s)
+  have sin := hSteinIdentity _ _ _ (stein_test_sin.scale_transfer_props s)
   simp only [iteratedDeriv_one, pow_one] at val
   simp only [ofReal_one, one_mul, ← charFun_apply_real] at char
   simp only [id] at hIntAtS
@@ -157,14 +157,14 @@ private theorem has_deriv_at_char_fun_of_stein (int : Integrable id μ)
   linear_combination -(c * s * (∫ x, Real.cos (s * x) ∂μ : ℝ)) * I_mul_I
 
 theorem eq_gaussian_of_stein_identity (int : Integrable id μ)
-    (hStein : ∀ f f' L, SteinTest f f' L → ∫ x, x * f x ∂μ = c * ∫ x, f' x ∂μ) : μ = gaussianReal 0 c := by
+    (hSteinIdentity : ∀ f f' L, SteinTest f f' L → ∫ x, x * f x ∂μ = c * ∫ x, f' x ∂μ) : μ = gaussianReal 0 c := by
   have factor : ∀ s : ℝ, HasDerivAt (fun s : ℝ => exp (c * s ^ 2 / 2)) (exp (c * s ^ 2 / 2) * (c * s)) s := fun s => by
     have := ((((hasDerivAt_pow 2 (s : ℂ)).const_mul (c : ℂ)).div_const 2).cexp).comp_ofReal
     convert this using 1
     simp
     ring
   have flat : ∀ s : ℝ, HasDerivAt (fun s : ℝ => charFun μ s * exp (c * s ^ 2 / 2)) 0 s := fun s => by
-    convert (has_deriv_at_char_fun_of_stein int hStein s).mul (factor s) using 1
+    convert (has_deriv_at_char_fun_of_stein int hSteinIdentity s).mul (factor s) using 1
     ring
   refine Measure.ext_of_charFun (funext fun s => ?_)
   have const := is_const_of_deriv_eq_zero (fun s => (flat s).differentiableAt) (fun s => (flat s).deriv) s 0

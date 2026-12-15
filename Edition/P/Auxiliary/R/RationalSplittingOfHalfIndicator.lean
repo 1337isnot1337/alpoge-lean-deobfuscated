@@ -33,7 +33,7 @@ theorem split_satisfies_bounds (hQ : 2 ≤ Fintype.card Q) {K : ℕ} {D : (CellS
     (hD : ∀ z, |(D z : ℝ)| ≤ (Fintype.card Q : ℝ) ^ K) :
     Split2 (indeterminateValues2 D Z) (1 / Fintype.card Q) ((Fintype.card Q : ℝ) ^ (K + 7)) := by
   have hc : (2 : ℝ) ≤ Fintype.card Q := by exact_mod_cast hQ
-  generalize hLe : (Fintype.card Q : ℝ) = c at *
+  generalize hBoundEq3 : (Fintype.card Q : ℝ) = c at *
   have hc1 : 1 ≤ c := by linarith
   have hK : 1 ≤ c ^ K := one_le_pow₀ hc1
   have hPowLe : c ^ 4 * (8 * c ^ K) ≤ c ^ (K + 7) := by
@@ -51,16 +51,16 @@ theorem split_satisfies_bounds (hQ : 2 ≤ Fintype.card Q) {K : ℕ} {D : (CellS
       simp only [indeterminateValues2, Matrix.cons_val]
       push_cast
       exact abs_le.2 ⟨by linarith, by linarith⟩
-    · rw [hLe]
+    · rw [hBoundEq3]
       field_simp
       exact hc
   · exact (div_le_one (by linarith)).2 hc1
-  · refine (sum_abs_le_card_pow (t := 8 * c ^ K) fun z => ?_).trans (hLe ▸ hPowLe)
+  · refine (sum_abs_le_card_pow (t := 8 * c ^ K) fun z => ?_).trans (hBoundEq3 ▸ hPowLe)
     have := abs_le.1 (hD z)
     simp only [indeterminateValues2, Matrix.cons_val, Pi.smul_apply, smul_eq_mul]
     push_cast
     exact abs_le.2 ⟨by linarith, by linarith⟩
-  · refine (sum_abs_le_card_pow (t := 8 * c ^ K) fun z => ?_).trans (hLe ▸ hPowLe)
+  · refine (sum_abs_le_card_pow (t := 8 * c ^ K) fun z => ?_).trans (hBoundEq3 ▸ hPowLe)
     have h1 := abs_le.1 (hD z)
     have h2 := abs_le.1 (hW z)
     have h3 := abs_le.1 ((hE z).trans ((div_le_one (by positivity)).2 (one_le_pow₀ hc1)))

@@ -135,11 +135,11 @@ def level2 : Constraint2 p n m l c T → ℕ
   | .inr (.inl x) => x.2.1.wt (linearSlotWeight p)
   | .inr (.inr x) => x.2.2.1.wt (tailSlotWeight p)
 
-def constraintMatrix [Fact p.Prime] {k : Type*} [CommRing k] (wittMat : Matrix (Fin n) (Fin n) (WittVector p k)) :
+def constraintMatrix [Fact p.Prime] {k : Type*} [CommRing k] (wittMatrix : Matrix (Fin n) (Fin n) (WittVector p k)) :
     Constraint2 p n m l c T → WittMultiIndex n m → k
-  | .inl x, a' => AddMonoidAlgebra.coeff (ev k (act2 wittMat (wittVariables p k)) (monomial (copyIndex a') 1)) (copyIndex x.2.1)
-  | .inr (.inl x), a' => AddMonoidAlgebra.coeff (ev k (act2 wittMat (wittVariables p k)) (monomial (copyIndex a') 1)) (copyIndex x.2.1)
-  | .inr (.inr x), a' => AddMonoidAlgebra.coeff (ev k (act2 wittMat (chart2 p x.1 x.2.1 (X : V n → MvPolynomial (V n) k))) (monomial (copyIndex a') 1)) (copyIndex x.2.2.1)
+  | .inl x, a' => AddMonoidAlgebra.coeff (ev k (act2 wittMatrix (wittVariables p k)) (monomial (copyIndex a') 1)) (copyIndex x.2.1)
+  | .inr (.inl x), a' => AddMonoidAlgebra.coeff (ev k (act2 wittMatrix (wittVariables p k)) (monomial (copyIndex a') 1)) (copyIndex x.2.1)
+  | .inr (.inr x), a' => AddMonoidAlgebra.coeff (ev k (act2 wittMatrix (chart2 p x.1 x.2.1 (X : V n → MvPolynomial (V n) k))) (monomial (copyIndex a') 1)) (copyIndex x.2.2.1)
 
 theorem tsum_subtype_eq_mass (x : ℝ≥0∞) (w : V n → ℕ) (P : WittMultiIndex n m → Prop) :
     ∑' a : {a : WittMultiIndex n m // P a}, x ^ a.1.wt w = mass2 x w P := by
@@ -175,22 +175,22 @@ end Constraint2
 section Main
 variable {p : ℕ} [Fact p.Prime] {n m l c T : ℕ} {k : Type*} [Field k] [CharP k p]
 
-theorem constraint_weight_le_of_ne_zero (wittMat : Matrix (Fin n) (Fin n) (WittVector p k)) (cc : Constraint2 p n m l c T)
-    (a' : WittMultiIndex n m) (h : constraintMatrix p n m l c T wittMat cc a' ≠ 0) : level2 p n m l c T cc ≤ a'.wt (linearSlotWeight p) := by
+theorem constraint_weight_le_of_ne_zero (wittMatrix : Matrix (Fin n) (Fin n) (WittVector p k)) (cc : Constraint2 p n m l c T)
+    (a' : WittMultiIndex n m) (h : constraintMatrix p n m l c T wittMatrix cc a' ≠ 0) : level2 p n m l c T cc ≤ a'.wt (linearSlotWeight p) := by
   rcases cc with x | x | x
-  · have := arithmeticAction_weighted_degree_le wittMat (weighted_degree_monomial_copyIndex (k := k) (linearSlotWeight p) a') _ (mem_support_iff.2 h)
+  · have := arithmeticAction_weighted_degree_le wittMatrix (weighted_degree_monomial_copyIndex (k := k) (linearSlotWeight p) a') _ (mem_support_iff.2 h)
     rwa [weight_copyIndex] at this
-  · have := arithmeticAction_weighted_degree_le wittMat (weighted_degree_monomial_copyIndex (k := k) (linearSlotWeight p) a') _ (mem_support_iff.2 h)
+  · have := arithmeticAction_weighted_degree_le wittMatrix (weighted_degree_monomial_copyIndex (k := k) (linearSlotWeight p) a') _ (mem_support_iff.2 h)
     rwa [weight_copyIndex] at this
-  · have := chart_eval_weighted_degree_le wittMat x.1 x.2.1 (weighted_degree_monomial_copyIndex (k := k) (linearSlotWeight p) a') _ (mem_support_iff.2 h)
+  · have := chart_eval_weighted_degree_le wittMatrix x.1 x.2.1 (weighted_degree_monomial_copyIndex (k := k) (linearSlotWeight p) a') _ (mem_support_iff.2 h)
     rwa [weight_copyIndex] at this
 
-variable {wittMat : Matrix (Fin n) (Fin n) (WittVector p k)} {u : WittMultiIndex n m →₀ k}
+variable {wittMatrix : Matrix (Fin n) (Fin n) (WittVector p k)} {u : WittMultiIndex n m →₀ k}
 
-theorem upper_bound_of_constraints (hu : ∀ cc, (u.sum fun a t => t * constraintMatrix p n m l c T wittMat cc a) = 0) (i : Fin n) :
-    WeightedDegeneration (copyWeight p i) ((l + c) * T) (ev k (act2 wittMat (wittVariables p k)) (doubleCoverPoly u)) := by
+theorem upper_bound_of_constraints (hu : ∀ cc, (u.sum fun a t => t * constraintMatrix p n m l c T wittMatrix cc a) = 0) (i : Fin n) :
+    WeightedDegeneration (copyWeight p i) ((l + c) * T) (ev k (act2 wittMatrix (wittVariables p k)) (doubleCoverPoly u)) := by
   intro d hd
-  obtain ⟨a, rfl⟩ := exists_copyIndex_of_supported (arithmeticAction_eval_supported (wittVariables_coeff_supported m) wittMat (doubleCoverPoly_supported u)) hd
+  obtain ⟨a, rfl⟩ := exists_copyIndex_of_supported (arithmeticAction_eval_supported (wittVariables_coeff_supported m) wittMatrix (doubleCoverPoly_supported u)) hd
   rw [weight_copyIndex]
   by_contra h
   push Not at h
@@ -198,10 +198,10 @@ theorem upper_bound_of_constraints (hu : ∀ cc, (u.sum fun a t => t * constrain
   rw [coeff_algHom_doubleCoverPoly]
   exact hu (.inr (.inl ⟨i, a, h⟩))
 
-theorem weighted_order_of_constraints_eq_zero (hu : ∀ cc, (u.sum fun a t => t * constraintMatrix p n m l c T wittMat cc a) = 0) (i : Fin n) :
-    WeightedOrderAtLeast (copyWeight p i) (l * T) (ev k (act2 wittMat (wittVariables p k)) (doubleCoverPoly u)) := by
+theorem weighted_order_of_constraints_eq_zero (hu : ∀ cc, (u.sum fun a t => t * constraintMatrix p n m l c T wittMatrix cc a) = 0) (i : Fin n) :
+    WeightedOrderAtLeast (copyWeight p i) (l * T) (ev k (act2 wittMatrix (wittVariables p k)) (doubleCoverPoly u)) := by
   intro d hd
-  obtain ⟨a, rfl⟩ := exists_copyIndex_of_supported (arithmeticAction_eval_supported (wittVariables_coeff_supported m) wittMat (doubleCoverPoly_supported u)) hd
+  obtain ⟨a, rfl⟩ := exists_copyIndex_of_supported (arithmeticAction_eval_supported (wittVariables_coeff_supported m) wittMatrix (doubleCoverPoly_supported u)) hd
   rw [weight_copyIndex]
   by_contra h
   push Not at h
@@ -209,15 +209,15 @@ theorem weighted_order_of_constraints_eq_zero (hu : ∀ cc, (u.sum fun a t => t 
   rw [coeff_algHom_doubleCoverPoly]
   exact hu (.inl ⟨i, a, h⟩)
 
-theorem pole_bound_of_constraints (hu : ∀ cc, (u.sum fun a t => t * constraintMatrix p n m l c T wittMat cc a) = 0)
+theorem pole_bound_of_constraints (hu : ∀ cc, (u.sum fun a t => t * constraintMatrix p n m l c T wittMatrix cc a) = 0)
     (e : Fin n → ℕ) (i0 : Fin n) :
     WeightedDegeneration (copyTailWeight p i0) ((l + c) * T + 2 * T * ∑ i, e i)
-      (ev k (act2 wittMat (chart2 p e i0 (X : V n → MvPolynomial (V n) k))) (doubleCoverPoly u)) := by
+      (ev k (act2 wittMatrix (chart2 p e i0 (X : V n → MvPolynomial (V n) k))) (doubleCoverPoly u)) := by
   intro d hd
   obtain ⟨a, rfl⟩ :=
-    exists_copyIndex_of_supported (arithmeticAction_eval_supported (chart_coeff_supported m e i0) wittMat (doubleCoverPoly_supported u)) hd
+    exists_copyIndex_of_supported (arithmeticAction_eval_supported (chart_coeff_supported m e i0) wittMatrix (doubleCoverPoly_supported u)) hd
   have hlo : ∀ i, l * T ≤ a (i, 0) := fun i => by
-    have := chart_eval_slot_weight_ge wittMat e i0 i (weighted_order_of_constraints_eq_zero hu i) _ hd
+    have := chart_eval_slot_weight_ge wittMatrix e i0 i (weighted_order_of_constraints_eq_zero hu i) _ hd
     rwa [weight_copyIndex, wt_baseIndicator] at this
   rw [weight_copyIndex]
   by_contra h

@@ -38,8 +38,8 @@ structure TaggedLatticeModel (E : Type) [NormedAddCommGroup E] [InnerProductSpac
   monoLeft : Monotone U
   monoRight : Monotone K
   pair : ∀ ξ ζ c d, rel (U ⟨ξ, c⟩) (K ⟨ζ, d⟩) = .ofReal (Real.exp (c - d + ‖ξ - ζ‖ ^ 2 / 2))
-  U_interpolate_le_sup : ∀ ξ combined c c' θ, θ ∈ Set.Icc (0 : ℝ) 1 → ∀ B, IsFiniteInf K B →
-    U ⟨(1 - θ) • ξ + θ • combined, (1 - θ) * c + θ * c'⟩ ≤ U ⟨ξ, c⟩ ⊔ U ⟨combined, c'⟩ ⊔ B
+  U_interpolate_le_sup : ∀ ξ compositeMap c c' θ, θ ∈ Set.Icc (0 : ℝ) 1 → ∀ B, IsFiniteInf K B →
+    U ⟨(1 - θ) • ξ + θ • compositeMap, (1 - θ) * c + θ * c'⟩ ≤ U ⟨ξ, c⟩ ⊔ U ⟨compositeMap, c'⟩ ⊔ B
   inf_le_K_interpolate : ∀ ζ ζ' d d' θ, θ ∈ Set.Icc (0 : ℝ) 1 → ∀ S, IsFiniteSup U S →
     K ⟨ζ, d⟩ ⊓ K ⟨ζ', d'⟩ ⊓ S ≤ K ⟨(1 - θ) • ζ + θ • ζ', (1 - θ) * d + θ * d'⟩
   scale : ∀ u c B, IsFiniteInf K B → rel (U (u.up c)) B = .ofReal (Real.exp c) * rel (U u) B
@@ -98,88 +98,88 @@ theorem deep (hS : IsFiniteSup F.U S) (hB : IsFiniteInf F.K B) :
   simpa using tendsto_finsetSum univ fun k _ => h k
 
 omit [IsModularLattice L] in
-theorem chains2 (ξ combined ζ : E) (c c' d : ℝ) {θ : ℝ} (h₀ : 0 < θ) (h₁ : θ < 1) : ∃ (v C : ℝ) (zetaZero ζ₁ : E) (d₀ d₁ : ℝ),
-    InterpolationData F.toRelativeMeasure (1 - θ) θ v C (fun a => F.U ⟨ξ, c + a⟩) (fun a => F.U ⟨combined, c' + a⟩)
-      (fun a => F.U ⟨(1 - θ) • ξ + θ • combined, (1 - θ) * c + θ * c' + a⟩)
-      (fun a => F.K ⟨zetaZero, d₀ + a⟩) (fun a => F.K ⟨ζ₁, d₁ + a⟩) (fun a => F.K ⟨ζ, d + a⟩)
-      (univ.inf (F.K ∘ ![⟨zetaZero, d₀⟩, ⟨ζ₁, d₁⟩, ⟨ζ, d⟩])) := by
-  set zetaZero := ζ - θ • (combined - ξ) with hZetaZero
-  set ζ₁ := ζ + (1 - θ) • (combined - ξ) with hζ₁
+theorem chains2 (ξ compositeMap ζ : E) (c c' d : ℝ) {θ : ℝ} (h₀ : 0 < θ) (h₁ : θ < 1) : ∃ (v C : ℝ) (zeta4 ζ₁ : E) (d₀ d₁ : ℝ),
+    InterpolationData F.toRelativeMeasure (1 - θ) θ v C (fun a => F.U ⟨ξ, c + a⟩) (fun a => F.U ⟨compositeMap, c' + a⟩)
+      (fun a => F.U ⟨(1 - θ) • ξ + θ • compositeMap, (1 - θ) * c + θ * c' + a⟩)
+      (fun a => F.K ⟨zeta4, d₀ + a⟩) (fun a => F.K ⟨ζ₁, d₁ + a⟩) (fun a => F.K ⟨ζ, d + a⟩)
+      (univ.inf (F.K ∘ ![⟨zeta4, d₀⟩, ⟨ζ₁, d₁⟩, ⟨ζ, d⟩])) := by
+  set zeta4 := ζ - θ • (compositeMap - ξ) with hZeta12
+  set ζ₁ := ζ + (1 - θ) • (compositeMap - ξ) with hζ₁
   set d₀ := d - θ * (c' - c) with hd₀
   set d₁ := d + (1 - θ) * (c' - c) with hd₁
   have hθ : θ ∈ Set.Icc (0 : ℝ) 1 := ⟨h₀.le, h₁.le⟩
   have val : ∀ ξ ζ c d a a', F.rel (F.U ⟨ξ, c + a⟩) (F.K ⟨ζ, d + a'⟩) =
       .ofReal (Real.exp (c - d + ‖ξ - ζ‖ ^ 2 / 2) * Real.exp (a - a')) := fun ξ ζ c d a a' => by
     rw [F.pair, ← Real.exp_add]; congr 2; ring
-  have bot : ∀ i, univ.inf (F.K ∘ ![⟨zetaZero, d₀⟩, ⟨ζ₁, d₁⟩, ⟨ζ, d⟩]) ≤ F.K (![⟨zetaZero, d₀⟩, ⟨ζ₁, d₁⟩, ⟨ζ, d⟩] i) :=
+  have bot : ∀ i, univ.inf (F.K ∘ ![⟨zeta4, d₀⟩, ⟨ζ₁, d₁⟩, ⟨ζ, d⟩]) ≤ F.K (![⟨zeta4, d₀⟩, ⟨ζ₁, d₁⟩, ⟨ζ, d⟩] i) :=
     fun i => Finset.inf_le (mem_univ i)
-  refine ⟨Real.exp ((1 - θ) * c + θ * c' - d + ‖(1 - θ) • ξ + θ • combined - ζ‖ ^ 2 / 2),
-    Real.exp (c - d₁ + ‖ξ - ζ₁‖ ^ 2 / 2) + Real.exp (c' - d₀ + ‖combined - zetaZero‖ ^ 2 / 2), zetaZero, ζ₁, d₀, d₁,
+  refine ⟨Real.exp ((1 - θ) * c + θ * c' - d + ‖(1 - θ) • ξ + θ • compositeMap - ζ‖ ^ 2 / 2),
+    Real.exp (c - d₁ + ‖ξ - ζ₁‖ ^ 2 / 2) + Real.exp (c' - d₀ + ‖compositeMap - zeta4‖ ^ 2 / 2), zeta4, ζ₁, d₀, d₁,
     by linarith, h₀, by ring, by positivity, by positivity,
     fun _ _ h => F.upper_mono_height _ (by linarith), fun _ _ h => F.upper_mono_height _ (by linarith), fun _ _ h => F.upper_mono_height _ (by linarith),
     fun _ _ h => F.kernel_mono_height _ (by linarith), fun _ _ h => F.kernel_mono_height _ (by linarith), fun _ _ h => F.kernel_mono_height _ (by linarith),
     fun a a' => ?_, fun a a' Λ => ?_, by simpa using bot 0, by simpa using bot 1, by simpa using bot 2,
     fun a a' => ?_, fun a a' => ?_, val _ _ _ _, fun a a' => ?_, fun a a' => ?_⟩
-  · exact (F.upper_mono_height _ (by ring_nf; rfl)).trans (F.U_interpolate_le_sup ξ combined (c + a) (c' + a') θ hθ _ ⟨_, _, _, rfl⟩)
-  · refine (F.inf_le_K_interpolate zetaZero ζ₁ (d₀ + a) (d₁ + a') θ hθ _ ((IsFiniteSup.one2 _ _).sup2 (.one2 _ _))).trans (F.monoRight ⟨?_, ?_⟩)
-    · simp only [hZetaZero, hζ₁]; module
+  · exact (F.upper_mono_height _ (by ring_nf; rfl)).trans (F.U_interpolate_le_sup ξ compositeMap (c + a) (c' + a') θ hθ _ ⟨_, _, _, rfl⟩)
+  · refine (F.inf_le_K_interpolate zeta4 ζ₁ (d₀ + a) (d₁ + a') θ hθ _ ((IsFiniteSup.one2 _ _).sup2 (.one2 _ _))).trans (F.monoRight ⟨?_, ?_⟩)
+    · simp only [hZeta12, hζ₁]; module
     · simp only [hd₀, hd₁]; ring_nf; rfl
-  · rw [val, (by rw [hZetaZero]; module : ξ - zetaZero = (1 - θ) • ξ + θ • combined - ζ), hd₀]; congr 3; ring
-  · rw [val, (by rw [hζ₁]; module : combined - ζ₁ = (1 - θ) • ξ + θ • combined - ζ), hd₁]; congr 3; ring
+  · rw [val, (by rw [hZeta12]; module : ξ - zeta4 = (1 - θ) • ξ + θ • compositeMap - ζ), hd₀]; congr 3; ring
+  · rw [val, (by rw [hζ₁]; module : compositeMap - ζ₁ = (1 - θ) • ξ + θ • compositeMap - ζ), hd₁]; congr 3; ring
   · rw [val]; gcongr; exact le_add_of_nonneg_right (by positivity)
   · rw [val]; gcongr; exact le_add_of_nonneg_left (by positivity)
 
-theorem exists_finite_inf_small_rel (ξ combined ζ : E) (c c' d : ℝ) {θ : ℝ} (h₀ : 0 < θ) (h₁ : θ < 1) {ε : ℝ} (hε : 0 < ε) :
-    ∃ B, IsFiniteInf F.K B ∧ F.rel ((F.U ⟨ξ, c⟩ ⊔ B) ⊓ (F.U ⟨combined, c'⟩ ⊔ B))
-      (F.U ⟨(1 - θ) • ξ + θ • combined, (1 - θ) * c + θ * c'⟩ ⊔ F.K ⟨ζ, d⟩) ≤ .ofReal ε := by
-  obtain ⟨v, C, zetaZero, ζ₁, d₀, d₁, h⟩ := F.chains2 ξ combined ζ c c' (d - 1) h₀ h₁
+theorem exists_finite_inf_small_rel (ξ compositeMap ζ : E) (c c' d : ℝ) {θ : ℝ} (h₀ : 0 < θ) (h₁ : θ < 1) {ε : ℝ} (hε : 0 < ε) :
+    ∃ B, IsFiniteInf F.K B ∧ F.rel ((F.U ⟨ξ, c⟩ ⊔ B) ⊓ (F.U ⟨compositeMap, c'⟩ ⊔ B))
+      (F.U ⟨(1 - θ) • ξ + θ • compositeMap, (1 - θ) * c + θ * c'⟩ ⊔ F.K ⟨ζ, d⟩) ≤ .ofReal ε := by
+  obtain ⟨v, C, zeta4, ζ₁, d₀, d₁, h⟩ := F.chains2 ξ compositeMap ζ c c' (d - 1) h₀ h₁
   obtain ⟨a, ha₀, ha⟩ := h.exists_small_rel hε
   have up : ∀ (ξ : E) (c : ℝ), Tag.up (-a) ⟨ξ, c + a⟩ = ⟨ξ, c⟩ := fun ξ c => by simp [Tag.up]
-  have hs := F.shift ⟨ξ, c + a⟩ ⟨combined, c' + a⟩ ⟨(1 - θ) • ξ + θ • combined, (1 - θ) * c + θ * c' + a⟩ ⟨ζ, d + a⟩
-    ![⟨zetaZero, d₀⟩, ⟨ζ₁, d₁⟩, ⟨ζ, d - 1⟩] 2 ⟨rfl, by simp; linarith⟩ (-a)
+  have hs := F.shift ⟨ξ, c + a⟩ ⟨compositeMap, c' + a⟩ ⟨(1 - θ) • ξ + θ • compositeMap, (1 - θ) * c + θ * c' + a⟩ ⟨ζ, d + a⟩
+    ![⟨zeta4, d₀⟩, ⟨ζ₁, d₁⟩, ⟨ζ, d - 1⟩] 2 ⟨rfl, by simp; linarith⟩ (-a)
   simp only [up] at hs
   refine ⟨_, ⟨_, _, _, rfl⟩, hs.trans_le ?_⟩
   rwa [(by ring : d - 1 + (a + 1) = d + a)] at ha
 
-theorem exists_finite_inf_convex_rel_le (ξ combined : E) (c c' : ℝ) {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) (hB : IsFiniteInf F.K B) {ε : ℝ≥0∞}
-    (hε : 0 < ε) : ∃ B', IsFiniteInf F.K B' ∧ B' ≤ B ∧ F.rel ((F.U ⟨ξ, c⟩ ⊔ B') ⊓ (F.U ⟨combined, c'⟩ ⊔ B'))
-      (F.U ⟨(1 - θ) • ξ + θ • combined, (1 - θ) * c + θ * c'⟩ ⊔ B) ≤ ε := by
+theorem exists_finite_inf_convex_rel_le (ξ compositeMap : E) (c c' : ℝ) {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) (hB : IsFiniteInf F.K B) {ε : ℝ≥0∞}
+    (hε : 0 < ε) : ∃ B', IsFiniteInf F.K B' ∧ B' ≤ B ∧ F.rel ((F.U ⟨ξ, c⟩ ⊔ B') ⊓ (F.U ⟨compositeMap, c'⟩ ⊔ B'))
+      (F.U ⟨(1 - θ) • ξ + θ • compositeMap, (1 - θ) * c + θ * c'⟩ ⊔ B) ≤ ε := by
   rcases hθ.1.eq_or_lt with rfl | h₀
   · exact ⟨B, hB, le_rfl, (F.of_le (by simp)).trans_le zero_le⟩
   rcases hθ.2.eq_or_lt with rfl | h₁
   · exact ⟨B, hB, le_rfl, (F.of_le (by simp)).trans_le zero_le⟩
-  set u : Tag E := ⟨(1 - θ) • ξ + θ • combined, (1 - θ) * c + θ * c'⟩
-  have hS : IsFiniteSup F.U (F.U ⟨ξ, c⟩ ⊔ F.U ⟨combined, c'⟩ ⊔ F.U u) := ((IsFiniteSup.one2 _ _).sup2 (.one2 _ _)).sup2 (.one2 _ _)
+  set u : Tag E := ⟨(1 - θ) • ξ + θ • compositeMap, (1 - θ) * c + θ * c'⟩
+  have hS : IsFiniteSup F.U (F.U ⟨ξ, c⟩ ⊔ F.U ⟨compositeMap, c'⟩ ⊔ F.U u) := ((IsFiniteSup.one2 _ _).sup2 (.one2 _ _)).sup2 (.one2 _ _)
   have hε' : 0 < ε / 2 := ENNReal.half_pos hε.ne'
   obtain ⟨R, hR⟩ := (ENNReal.tendsto_nhds_zero.1 (F.deep hS hB) _ hε').exists
-  obtain ⟨δ, -, hδ, hDeltaPos⟩ := ENNReal.lt_iff_exists_real_btwn.1 hε'
-  obtain ⟨B₀, hB₀, h⟩ := F.exists_finite_inf_small_rel ξ combined 0 c c' (-R) h₀ h₁ (ENNReal.ofReal_pos.1 hδ)
+  obtain ⟨δ, -, hδ, hDelta14⟩ := ENNReal.lt_iff_exists_real_btwn.1 hε'
+  obtain ⟨B₀, hB₀, h⟩ := F.exists_finite_inf_small_rel ξ compositeMap 0 c c' (-R) h₀ h₁ (ENNReal.ofReal_pos.1 hδ)
   refine ⟨B₀ ⊓ F.K ⟨0, -R⟩ ⊓ B, (hB₀.inf2 (.one2 _ _)).inf2 hB, inf_le_right, ?_⟩
   set B' := B₀ ⊓ F.K ⟨0, -R⟩ ⊓ B
   have hB' : B' ≤ B₀ := inf_le_left.trans inf_le_left
-  have hA : (F.U ⟨ξ, c⟩ ⊔ B') ⊓ (F.U ⟨combined, c'⟩ ⊔ B') ≤ F.U ⟨ξ, c⟩ ⊔ F.U ⟨combined, c'⟩ ⊔ F.U u ⊔ B' :=
+  have hA : (F.U ⟨ξ, c⟩ ⊔ B') ⊓ (F.U ⟨compositeMap, c'⟩ ⊔ B') ≤ F.U ⟨ξ, c⟩ ⊔ F.U ⟨compositeMap, c'⟩ ⊔ F.U u ⊔ B' :=
     inf_le_left.trans (sup_le_sup_right (le_sup_of_le_left le_sup_left) _)
   have h' := (F.mono_left2 (inf_le_inf (sup_le_sup_left hB' _) (sup_le_sup_left hB' _)) _).trans h
   rw [F.rel_sup_restrict_to_inf hA le_sup_right (inf_le_left.trans inf_le_right)] at h'
   rw [← ENNReal.add_halves ε]
-  refine (F.triangle3 _ _ _).trans (add_le_add (h'.trans hDeltaPos.le) (le_trans ?_ hR))
+  refine (F.triangle3 _ _ _).trans (add_le_add (h'.trans hDelta14.le) (le_trans ?_ hR))
   have hBLeSup : B' ≤ F.U u ⊔ B := le_sup_of_le_right inf_le_right
   rw [sup_comm, F.sup_left_eq_of_le _ (sup_le le_sup_left hBLeSup), F.sup_left_eq_of_le _ hBLeSup]
   exact F.antitone_right _ le_sup_right
 
-theorem interpolation_rel_tendsto_zero (ξ combined : E) (c c' : ℝ) {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) (hB : IsFiniteInf F.K B) :
-    Tendsto (fun R : ℝ => F.rel ((F.U ⟨ξ, c⟩ ⊔ F.K ⟨0, -R⟩) ⊓ (F.U ⟨combined, c'⟩ ⊔ F.K ⟨0, -R⟩) ⊓
-        (F.U ⟨ξ, c⟩ ⊔ F.U ⟨combined, c'⟩))
-      (F.U ⟨(1 - θ) • ξ + θ • combined, (1 - θ) * c + θ * c'⟩ ⊔ B)) atTop (𝓝 0) := by
+theorem interpolation_rel_tendsto_zero (ξ compositeMap : E) (c c' : ℝ) {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) (hB : IsFiniteInf F.K B) :
+    Tendsto (fun R : ℝ => F.rel ((F.U ⟨ξ, c⟩ ⊔ F.K ⟨0, -R⟩) ⊓ (F.U ⟨compositeMap, c'⟩ ⊔ F.K ⟨0, -R⟩) ⊓
+        (F.U ⟨ξ, c⟩ ⊔ F.U ⟨compositeMap, c'⟩))
+      (F.U ⟨(1 - θ) • ξ + θ • compositeMap, (1 - θ) * c + θ * c'⟩ ⊔ B)) atTop (𝓝 0) := by
   refine ENNReal.tendsto_nhds_zero.2 fun ε hε => ?_
   have hε' : 0 < ε / 2 := ENNReal.half_pos hε.ne'
-  obtain ⟨B', hB', -, h⟩ := F.exists_finite_inf_convex_rel_le ξ combined c c' hθ hB hε'
-  have hS : IsFiniteSup F.U (F.U ⟨ξ, c⟩ ⊔ F.U ⟨combined, c'⟩) := (IsFiniteSup.one2 _ _).sup2 (.one2 _ _)
+  obtain ⟨B', hB', -, h⟩ := F.exists_finite_inf_convex_rel_le ξ compositeMap c c' hθ hB hε'
+  have hS : IsFiniteSup F.U (F.U ⟨ξ, c⟩ ⊔ F.U ⟨compositeMap, c'⟩) := (IsFiniteSup.one2 _ _).sup2 (.one2 _ _)
   filter_upwards [ENNReal.tendsto_nhds_zero.1 (F.deep hS hB') _ (ENNReal.half_pos hε'.ne')] with R hR
   rw [← ENNReal.add_halves ε, ← ENNReal.add_halves (ε / 2)]
   refine (F.triangle3 _ _ _).trans (add_le_add ?_ (h.trans_eq (ENNReal.add_halves _).symm))
-  have trace : ∀ {A}, A ≤ F.U ⟨ξ, c⟩ ⊔ F.U ⟨combined, c'⟩ →
-      F.rel ((A ⊔ F.K ⟨0, -R⟩) ⊓ (F.U ⟨ξ, c⟩ ⊔ F.U ⟨combined, c'⟩)) (A ⊔ B') ≤ ε / 2 / 2 := fun hA => by
+  have trace : ∀ {A}, A ≤ F.U ⟨ξ, c⟩ ⊔ F.U ⟨compositeMap, c'⟩ →
+      F.rel ((A ⊔ F.K ⟨0, -R⟩) ⊓ (F.U ⟨ξ, c⟩ ⊔ F.U ⟨compositeMap, c'⟩)) (A ⊔ B') ≤ ε / 2 / 2 := fun hA => by
     rw [sup_inf_assoc_of_le _ hA, sup_comm, F.sup_left_eq_of_le _ le_sup_left, inf_comm]
     exact (F.antitone_right _ le_sup_right).trans hR
   rw [inf_inf_distrib_right]
@@ -211,7 +211,7 @@ theorem shift_down_le_split (ξ e : E) (c β : ℝ) (hB : IsFiniteInf F.K B) {η
   obtain ⟨k, hk₀, hk₁⟩ :=
     ((ENNReal.tendsto_nhds_zero.1 ((F.rel_upper_shift_down_tendsto_zero (ξ + e) (c - β) hB).comp lim) _ hQuarterEpsPos).and
       (ENNReal.tendsto_nhds_zero.1 ((F.rel_upper_shift_down_tendsto_zero (ξ - e) (c + β) hB).comp lim) _ hQuarterEpsPos)).exists
-  obtain ⟨δ, hδ, hDeltaPos⟩ : ∃ δ : ℝ≥0∞, 0 < δ ∧ (2 * k + 1) • δ ≤ ε / 2 :=
+  obtain ⟨δ, hδ, hDelta14⟩ : ∃ δ : ℝ≥0∞, 0 < δ ∧ (2 * k + 1) • δ ≤ ε / 2 :=
     ⟨ε / 2 / (2 * k + 1 : ℕ), ENNReal.div_pos hε₂.ne' (ENNReal.natCast_ne_top _), by
       rw [nsmul_eq_mul]; exact ENNReal.mul_div_le⟩
   obtain ⟨B', hB', hle, hm⟩ := F.exists_finite_inf_midpoint_rel_le ξ e c (fun i => β + (k - i) * η) hB hδ (2 * k + 1)

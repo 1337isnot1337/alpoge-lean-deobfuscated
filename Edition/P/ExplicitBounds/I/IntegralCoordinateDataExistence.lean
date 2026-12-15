@@ -16,9 +16,9 @@ namespace ArithBounds.IntegralCoordinateTransfer
 
 open NumberField
 
-private theorem lD_nonneg (F : Type) [Field F] [NumberField F] : 0 ≤ ArithmeticCore.HeightElimination.lD2 F := by
+private theorem lD_nonneg (F : Type) [Field F] [NumberField F] : 0 ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
   have h : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
-  unfold ArithmeticCore.HeightElimination.lD2
+  unfold ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
   linarith [Real.log_nonneg h]
 
 private theorem four_mul_cube_le_coordinate_factor (d : ℕ) :
@@ -55,12 +55,12 @@ theorem exists_integral_coordinate_data (F : Type) [Field F] [NumberField F] (d 
       natDegree_eq := hfd
       aeval_eq_zero := hfRoot
       linearIndependent := hind
-      exists_bounded_bezout_identity := hBezout
+      bezout := hBezout
       ne_zero := hΔ
       deltaHeight := hDeltaHeight.trans <|
         mul_le_mul_of_nonneg_right (four_mul_cube_le_coordinate_factor d) hL
       coeffHeight3 := hf
-      logHouse_le := hθ.trans <|
+      hLogHouseLe3 := hθ.trans <|
         mul_le_mul_of_nonneg_right (two_mul_succ_le_coordinate_factor d) hL
       mul_eq_sum_proj_mul := hc
       power_basis_coordinate_height_le := fun x a =>

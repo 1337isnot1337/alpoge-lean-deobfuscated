@@ -94,13 +94,13 @@ def DegeneratesWith [Fintype V] [DecidableEq V] [∀ v, Fintype (Y v)] (A : ∀ 
 structure LabeledTensor (P : Type) : Type 1 where
   V : Type
   X : V → Type
-  [instFintype2 : Fintype V]
-  [instDecEq : DecidableEq V]
-  [hFiniteSupport : ∀ v, Fintype (X v)]
+  [fintypeVertex : Fintype V]
+  [decEqVertex : DecidableEq V]
+  [coordinateInstance : ∀ v, Fintype (X v)]
   T : (∀ v, X v) → ℚ
   y : V → P
 
-attribute [instance] LabeledTensor.instFintype2 LabeledTensor.instDecEq LabeledTensor.hFiniteSupport
+attribute [instance] LabeledTensor.fintypeVertex LabeledTensor.decEqVertex LabeledTensor.coordinateInstance
 
 abbrev mkLabeled {P : Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] (T : (∀ v, X v) → ℚ) (y : V → P) :
     LabeledTensor P :=
@@ -126,7 +126,7 @@ structure TensorValuation (P : Type) where
   add : ∀ {V : Type} {X : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] (S T : (∀ v, X v) → ℚ)
     (y : V → P), S ≠ 0 → T ≠ 0 → S + T ≠ 0 → val (mkLabeled (S + T) y) ≤ max (val (mkLabeled S y)) (val (mkLabeled T y)) +
       val (mkLabeled (diagonalIndicator (A := Bool) (univ : Finset V)) y)
-  zero_of_forall : ∀ {V : Type} {X : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] (T : (∀ v, X v) → ℚ)
+  preservesRelation2 : ∀ {V : Type} {X : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] (T : (∀ v, X v) → ℚ)
     (y : V → P), (∀ u v, y u = y v) → val (mkLabeled T y) = 0
 
 namespace TensorValuation
@@ -150,7 +150,7 @@ end TensorValuation
 
 structure GeodesicValuation (P : Type) extends TensorValuation P where
   interp : P → P → ℝ → P
-  hSegDist : ∀ p q, ∀ r ∈ Set.Icc (0 : ℝ) 1, toTensorValuation.d p (interp p q r) = r * toTensorValuation.d p q ∧
+  interp_distances : ∀ p q, ∀ r ∈ Set.Icc (0 : ℝ) 1, toTensorValuation.d p (interp p q r) = r * toTensorValuation.d p q ∧
     toTensorValuation.d (interp p q r) q = (1 - r) * toTensorValuation.d p q
 
 def FourPointViolation (O : GrowthClass) : Prop :=

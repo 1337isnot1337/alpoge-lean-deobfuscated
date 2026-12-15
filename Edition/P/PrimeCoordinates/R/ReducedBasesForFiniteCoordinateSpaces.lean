@@ -14,7 +14,7 @@ open Filter Topology MeasureTheory
 open scoped NNReal BigOperators
 noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates
-variable {p : ℕ} [Fact p.Prime] {j d : ℕ} {g g' : LinearGroup p j} {s s' : Finset ℕ} {ExpansionTermIndex subspace : Submodule (ZMod p) (CoordSpace p)}
+variable {p : ℕ} [Fact p.Prime] {j d : ℕ} {g g' : LinearGroup p j} {s s' : Finset ℕ} {ExpansionTermIndex auxSpace : Submodule (ZMod p) (CoordSpace p)}
 
 namespace MixedLift
 theorem twice_last_radius_le_twice_total (p j : ℕ) [hp : Fact p.Prime] : 2 ≤ p ^ (j + 1) :=
@@ -68,16 +68,16 @@ theorem finrank_eq_card2 (h : IsAdaptedBasis g s d ExpansionTermIndex) : Module.
   rw [(adapted_basis_iff.1 h).2.2, LinearEquiv.finrank_map_eq, finrank_toFamily]
 theorem mono (h : IsAdaptedBasis g s d ExpansionTermIndex) {d' : ℕ} (hd : d ≤ d') : IsAdaptedBasis g s d' ExpansionTermIndex :=
   ⟨supportedOn_mono2 h.1 hd, h.2.1.trans (Finset.range_mono hd), h.2.2⟩
-theorem sup2 (h : IsAdaptedBasis g s d ExpansionTermIndex) (h' : IsAdaptedBasis g s' d subspace) : IsAdaptedBasis g (s ∪ s') d (ExpansionTermIndex ⊔ subspace) := by
+theorem sup2 (h : IsAdaptedBasis g s d ExpansionTermIndex) (h' : IsAdaptedBasis g s' d auxSpace) : IsAdaptedBasis g (s ∪ s') d (ExpansionTermIndex ⊔ auxSpace) := by
   refine adapted_basis_iff.2 ⟨h.1, Finset.union_subset h.2.1 h'.2.1, ?_⟩
   rw [(adapted_basis_iff.1 h).2.2, (adapted_basis_iff.1 h').2.2, ← Submodule.map_sup, ← Finsupp.supported_union,
     ← Finset.coe_union]
-theorem inf2 (h : IsAdaptedBasis g s d ExpansionTermIndex) (h' : IsAdaptedBasis g s' d subspace) : IsAdaptedBasis g (s ∩ s') d (ExpansionTermIndex ⊓ subspace) := by
+theorem inf2 (h : IsAdaptedBasis g s d ExpansionTermIndex) (h' : IsAdaptedBasis g s' d auxSpace) : IsAdaptedBasis g (s ∩ s') d (ExpansionTermIndex ⊓ auxSpace) := by
   refine adapted_basis_iff.2 ⟨h.1, Finset.inter_subset_left.trans h.2.1, ?_⟩
   rw [(adapted_basis_iff.1 h).2.2, (adapted_basis_iff.1 h').2.2, ← Submodule.map_inf _ (weightLevelSet g).1.injective,
     ← Finsupp.supported_inter, ← Finset.coe_inter]
-theorem move (h : IsAdaptedBasis g s d ExpansionTermIndex) (hg : finitaryLinearGroup.Support2 g' d) (e : ∀ a, reduceCoeffs a ∈ ExpansionTermIndex ↔ reduceCoeffs (g'.1 a) ∈ subspace) :
-    IsAdaptedBasis (g' * g) s d subspace := by
+theorem move (h : IsAdaptedBasis g s d ExpansionTermIndex) (hg : finitaryLinearGroup.Support2 g' d) (e : ∀ a, reduceCoeffs a ∈ ExpansionTermIndex ↔ reduceCoeffs (g'.1 a) ∈ auxSpace) :
+    IsAdaptedBasis (g' * g) s d auxSpace := by
   refine adapted_basis_iff.2 ⟨supportedOn_mul hg h.1, h.2.1, Submodule.ext fun v => ?_⟩
   obtain ⟨a, rfl⟩ := reduce_coeffs_surjective (j := j) v
   obtain ⟨a, rfl⟩ := g'.1.surjective a
@@ -85,9 +85,9 @@ theorem move (h : IsAdaptedBasis g s d ExpansionTermIndex) (hg : finitaryLinearG
   exact exists_congr fun x => and_congr_right fun _ => (weightLevelSet g').1.injective.eq_iff.symm
 end IsAdaptedBasis
 
-theorem exists_common_adapted_basis {ExpansionTermIndex subspace : Submodule (ZMod p) (CoordSpace p)} {d : ℕ} (h : ExpansionTermIndex ≤ firstCoordsSubmodule p d) (h' : subspace ≤ firstCoordsSubmodule p d) :
-    ∃ (g : LinearGroup p j) (s s' : Finset ℕ), IsAdaptedBasis g s d ExpansionTermIndex ∧ IsAdaptedBasis g s' d subspace ∧ IsAdaptedBasis g (s ∪ s') d (ExpansionTermIndex ⊔ subspace) ∧
-      IsAdaptedBasis g (s ∩ s') d (ExpansionTermIndex ⊓ subspace) := by
+theorem exists_common_adapted_basis {ExpansionTermIndex auxSpace : Submodule (ZMod p) (CoordSpace p)} {d : ℕ} (h : ExpansionTermIndex ≤ firstCoordsSubmodule p d) (h' : auxSpace ≤ firstCoordsSubmodule p d) :
+    ∃ (g : LinearGroup p j) (s s' : Finset ℕ), IsAdaptedBasis g s d ExpansionTermIndex ∧ IsAdaptedBasis g s' d auxSpace ∧ IsAdaptedBasis g (s ∪ s') d (ExpansionTermIndex ⊔ auxSpace) ∧
+      IsAdaptedBasis g (s ∩ s') d (ExpansionTermIndex ⊓ auxSpace) := by
   obtain ⟨k, s, s', hk, hs, hs', e, e'⟩ := exists_common_coordinate_change h h'
   obtain ⟨g, rfl, hg⟩ := nonempty_lift_int (j := j) hk
   have a := adapted_basis_iff.2 ⟨hg, hs, e⟩
@@ -99,10 +99,10 @@ theorem exists_adapted_basis {ExpansionTermIndex : Submodule (ZMod p) (CoordSpac
   ⟨g, s, a⟩
 
 namespace MixedLift
-theorem exists_adapted_basis_with_vector (h : ExpansionTermIndex ≤ firstCoordsSubmodule p d) {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) (hDep2 : a.support ⊆ Finset.range d) :
+theorem exists_adapted_basis_with_vector (h : ExpansionTermIndex ≤ firstCoordsSubmodule p d) {a : LevelVector p j} (ha : reduceCoeffs a ≠ 0) (hSupportSubset5 : a.support ⊆ Finset.range d) :
     ∃ (g : LinearGroup p j) (s : Finset ℕ) (i : ℕ), IsAdaptedBasis g s d ExpansionTermIndex ∧ i < d ∧ survives g i = a := by
-  obtain ⟨g, s, s', hs, hs', -⟩ := exists_common_adapted_basis (j := j) (subspace := Submodule.span (ZMod p) {reduceCoeffs a}) h
-    (Submodule.span_le.2 (Set.singleton_subset_iff.2 (reduce_coeffs_mem_supported hDep2)))
+  obtain ⟨g, s, s', hs, hs', -⟩ := exists_common_adapted_basis (j := j) (auxSpace := Submodule.span (ZMod p) {reduceCoeffs a}) h
+    (Submodule.span_le.2 (Set.singleton_subset_iff.2 (reduce_coeffs_mem_supported hSupportSubset5)))
   obtain ⟨i, rfl⟩ := Finset.card_eq_one.1 (hs'.finrank_eq_card2.symm.trans (finrank_span_singleton ha))
   have hi : i < d := by simpa using hs'.2.1
   have line : Submodule.span (ZMod p) {reduceCoeffs a} = Submodule.span (ZMod p) {reduceCoeffs (survives g i)} := by simpa using hs'.2.2
@@ -117,7 +117,7 @@ theorem exists_adapted_basis_with_vector (h : ExpansionTermIndex ≤ firstCoords
     Finsupp.single_eq_of_ne (by omega)
   let k := finitaryDilatransvection _ _ unit (eventually_atTop.2 ⟨d, fin⟩)
   have hk : finitaryLinearGroup.Support2 k d := supportedOn_dilatransvection _ _ fin
-    (sub_mem (mem_of_map_mem_of_supportedOn hs.1 (survives_mem_subFamily.2 hDep2)) (single_mem_toFamily (Finset.mem_range.2 hi)))
+    (sub_mem (mem_of_map_mem_of_supportedOn hs.1 (survives_mem_subFamily.2 hSupportSubset5)) (single_mem_toFamily (Finset.mem_range.2 hi)))
   have self : survives (g * k) i = g.1 v := congrArg g.1 (by simp [k, finitaryDilatransvection_apply])
   have other : ∀ l ≠ i, survives (g * k) l = survives g l := fun l hl => congrArg g.1 (by
     simp [k, finitaryDilatransvection_apply, Finsupp.single_eq_of_ne hl.symm])

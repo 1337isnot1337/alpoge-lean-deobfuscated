@@ -35,12 +35,12 @@ theorem dist_partition_le_one_of_close {n Q : ℕ} [NeZero Q] {l θ R : ℝ≥0}
 end ShiftLevelApproximation
 
 open ShiftLevelApproximation in
-theorem evaluate_independent_input (hIndependent : IndependentExtension) : ShiftLevelApproximation := by
+theorem evaluate_independent_input (hIndepExt : IndependentExtension) : ShiftLevelApproximation := by
   intro p _ _ W _ n j Q _ Δ l θ R t J m d Z x a Y hN _ hS hY hP V hVRange hV E hNondegE hat
-  obtain ⟨g, hRangeStable, hTerm⟩ := hIndependent hVRange hNondegE.1
+  obtain ⟨g, hRangeStable, hTerm⟩ := hIndepExt hVRange hNondegE.1
   have hNondegEPrime : Uniform2 (rename2 g E) := hNondegE.rename2 g
   have hRenameMismatchLe : prob (fun ω => rename2 g E ω ≠ project2 _ V ω) ≤ J⁻¹ ^ 4 := by
-    have loc : Loc fun ω => E ω ≠ project2 (p ^ j) V ω := (hNondegE.1.pair2 hVRange.1).of_determined (by solveDeterminedBy)
+    have loc : Loc fun ω => E ω ≠ project2 (p ^ j) V ω := (hNondegE.1.pair2 hVRange.1).of_determined (by prove_determined_by)
     rw [← hRangeStable]
     exact (prob_rename g loc).trans_le hat
   have red : dist (projectedShift2 Z x a l V) (Y E) = dist (projectedShift2 Z x a l V) (Y (rename2 g E)) := by
@@ -70,8 +70,8 @@ theorem evaluate_independent_input (hIndependent : IndependentExtension) : Shift
       exact ⟨by rw [Int.cast_zero, abs_zero]; linarith [pow_nonneg (Nat.cast_nonneg p : (0 : ℝ) ≤ p) j], dvd_zero _⟩
   have hRenameEPrime : rename2 h E' = E' := rename_eq_of_factors_through hT (TowerApproximation.fst_factors_through_pair _ _)
   have iX : Indep (x ∘ Z) (pair2 E' V) := TowerApproximation.indep_of_determined_left hTerm.symm fun _ _ e => congrArg x e
-  obtain ⟨hLiftShiftNondeg, -⟩ := TowerApproximation.nondegenerate_indep_integer_shift (V := lift2 E') hS.exists_uniform_multiplier_of_lifts iX (by solveDeterminedBy)
-  obtain ⟨hVShiftNondeg, -⟩ := TowerApproximation.nondegenerate_indep_integer_shift (V := V) hS.exists_uniform_multiplier_of_lifts iX (by solveDeterminedBy)
+  obtain ⟨hLiftShiftNondeg, -⟩ := TowerApproximation.nondegenerate_indep_integer_shift (V := lift2 E') hS.exists_uniform_multiplier_of_lifts iX (by prove_determined_by)
+  obtain ⟨hVShiftNondeg, -⟩ := TowerApproximation.nondegenerate_indep_integer_shift (V := V) hS.exists_uniform_multiplier_of_lifts iX (by prove_determined_by)
   have hRenameShift : rename2 h (shift2 (x ∘ Z) (lift2 E')) = shift2 (rename2 h (x ∘ Z)) (lift2 E') := by
     conv_rhs => rw [← hRenameEPrime]
     rfl
@@ -91,11 +91,11 @@ theorem evaluate_independent_input (hIndependent : IndependentExtension) : Shift
     exact (dist_box_eq_of_compatible _ _ _ _).trans (add_le_add ha
       (dist_partition_le_one_of_close hN hS.size.2.2 (hRenameShift ▸ hLiftShiftNondeg.rename2 h) hVShiftNondeg hShiftMismatchLe))
   have f₁ : Invariant2 (pair2 Z E') (a ⊞₂ l • partitionValue W (shift2 (x ∘ Z) (lift2 E'))) :=
-    fixed_box (hS.fix.mono (TowerApproximation.fst_factors_through_pair _ _)) (fixed_smul ((partitionElement_equivariant.perm_apply_eq_of_fixes_torsion hLiftShiftNondeg).mono (by solveDeterminedBy)) l)
+    fixed_box (hS.fix.mono (TowerApproximation.fst_factors_through_pair _ _)) (fixed_smul ((partitionElement_equivariant.perm_apply_eq_of_fixes_torsion hLiftShiftNondeg).mono (by prove_determined_by)) l)
   have f₂ : Invariant2 (pair2 Z V) (a ⊞₂ l • partitionValue W (shift2 (x ∘ Z) V)) :=
-    fixed_box (hS.fix.mono (TowerApproximation.fst_factors_through_pair _ _)) (fixed_smul ((partitionElement_equivariant.perm_apply_eq_of_fixes_torsion hVShiftNondeg).mono (by solveDeterminedBy)) l)
+    fixed_box (hS.fix.mono (TowerApproximation.fst_factors_through_pair _ _)) (fixed_smul ((partitionElement_equivariant.perm_apply_eq_of_fixes_torsion hVShiftNondeg).mono (by prove_determined_by)) l)
   have p₁ := proj_eq_of_indep_factor hTerm.symm (TowerApproximation.fst_factors_through_pair _ _) f₁
-  rw [stabilizer_proj_eq_of_mutual_dep (TowerApproximation.determined_by_integer_lift E') (by solveDeterminedBy)] at p₁
+  rw [stabilizer_proj_eq_of_mutual_dep (TowerApproximation.determined_by_integer_lift E') (by prove_determined_by)] at p₁
   have p₂ := proj_eq_of_indep_factor hTerm.symm (TowerApproximation.snd_factors_through_pair _ _) f₂
   have p₃ := smul_stabilizer_proj h (pair2 E' V) (a ⊞₂ l • partitionValue W (shift2 (x ∘ Z) (lift2 E')))
   rw [hT, fixed_proj _ _ h hT] at p₃

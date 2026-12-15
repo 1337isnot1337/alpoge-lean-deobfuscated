@@ -42,10 +42,10 @@ variable [Infinite K]
 
 theorem firstMoment_truncatedSupportFiber {y : OnePoint (ZMod p) → M.F} {R : ℕ} (hy : ∀ t, IsIntegerStep (y t) R) (s : OnePoint K) :
     (truncatedSupportFiber (primeFieldProjectivePoints p K) (extendProjectiveFamily p y) R s).mean2 = ∑ t, (y t).mean2 := by
-  have component2 : ∀ v, (chartSupportData (primeFieldProjectivePoints p K) (extendProjectiveFamily p y) R).z v = extendProjectiveFamily p y ((primeFieldProjectivePoints p K).equivFin.symm v).1 := fun v =>
+  have hZCoordEq : ∀ v, (chartSupportData (primeFieldProjectivePoints p K) (extendProjectiveFamily p y) R).z v = extendProjectiveFamily p y ((primeFieldProjectivePoints p K).equivFin.symm v).1 := fun v =>
     (hy _).normalizeTrunc
   rw [truncatedSupportFiber, Data2.supportFiltration_degree_eq_sum _ (pointToModel_ne_zero s)]
-  simp only [component2]
+  simp only [hZCoordEq]
   rw [(primeFieldProjectivePoints p K).equivFin.symm.sum_comp fun v => (extendProjectiveFamily p y v.1).mean2,
     Finset.sum_coe_sort _ fun v => (extendProjectiveFamily p y v).mean2, sum_prime_field_projective_embedding]
   simp only [extend_apply_projective_embedding]

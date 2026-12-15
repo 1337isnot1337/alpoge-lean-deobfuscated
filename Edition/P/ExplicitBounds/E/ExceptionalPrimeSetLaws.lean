@@ -39,21 +39,21 @@ def AllButFewNotDvd : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n 
 
 theorem all_but_few_mono : AllButFewMono := by
   rintro A d n S m m' q q' ⟨B, hB, hq⟩ hm hDivides
-  exact ⟨B, hB.trans hm, fun P hP hBControl => hDivides P hP (hq P hP hBControl)⟩
+  exact ⟨B, hB.trans hm, fun P hP hNotMem17 => hDivides P hP (hq P hP hNotMem17)⟩
 
 theorem all_but_few_and : AllButFewAnd := by
   rintro A d n S m m' q q' ⟨B, hB, hq⟩ ⟨B', hB', hq'⟩
-  refine ⟨B ∪ B', ?_, fun P hP hBControl => ?_⟩
+  refine ⟨B ∪ B', ?_, fun P hP hNotMem17 => ?_⟩
   · have : ((B ∪ B').card : ℝ) ≤ B.card + B'.card := mod_cast Finset.card_union_le B B'
     linarith
-  · rw [Finset.mem_union, not_or] at hBControl
-    exact ⟨hq P hP hBControl.1, hq' P hP hBControl.2⟩
+  · rw [Finset.mem_union, not_or] at hNotMem17
+    exact ⟨hq P hP hNotMem17.1, hq' P hP hNotMem17.2⟩
 
 theorem all_but_few_finset_forall : AllButFewFinsetForall := by
   intro A d n S ι s m r h
   choose! B hB hr using h
-  refine ⟨s.biUnion B, ?_, fun P hP hBControl i hi =>
-    hr i hi P hP fun hPi => hBControl (Finset.mem_biUnion.2 ⟨i, hi, hPi⟩)⟩
+  refine ⟨s.biUnion B, ?_, fun P hP hNotMem17 i hi =>
+    hr i hi P hP fun hPi => hNotMem17 (Finset.mem_biUnion.2 ⟨i, hi, hPi⟩)⟩
   calc ((s.biUnion B).card : ℝ) ≤ ∑ i ∈ s, ((B i).card : ℝ) := mod_cast Finset.card_biUnion_le
     _ ≤ ∑ _i ∈ s, m := Finset.sum_le_sum hB
     _ = s.card * m := by rw [Finset.sum_const, nsmul_eq_mul]
@@ -61,8 +61,8 @@ theorem all_but_few_finset_forall : AllButFewFinsetForall := by
 theorem exists_of_all_but_few : ExistsOfAllButFew := by
   rintro A d n S m q ⟨B, hB, hq⟩ hm
   have hlt : B.card < S.primeDivisors.card := mod_cast hB.trans_lt hm
-  obtain ⟨P, hP, hBControl⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
-  exact ⟨P, hP, hq P hP hBControl⟩
+  obtain ⟨P, hP, hNotMem17⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
+  exact ⟨P, hP, hq P hP hNotMem17⟩
 
 theorem all_but_few_zero_of_forall : AllButFewZeroOfForall :=
   fun _S _q h => ⟨∅, by simp, fun P hP _ => h P hP⟩
@@ -89,11 +89,11 @@ theorem all_but_few_of_weighted_sum : AllButFewOfWeightedSum := by
   intro A d n S f T ε hf hε hT
   exact ⟨S.primeDivisors.filter fun P => ε < f P,
     card_filter_gt_le S.primeDivisors f hf hε (hT S.primeDivisors),
-    fun P hP hBControl => not_lt.1 fun h => hBControl (Finset.mem_filter.2 ⟨hP, h⟩)⟩
+    fun P hP hNotMem17 => not_lt.1 fun h => hNotMem17 (Finset.mem_filter.2 ⟨hP, h⟩)⟩
 
 theorem all_but_few_not_dvd : AllButFewNotDvd := by
   intro A d n S u T hu hTProp
-  refine ⟨S.primeDivisors.filter fun P => ((P : ℕ) : ℤ) ∣ u, ?_, fun P hP hBControl => ?_⟩
+  refine ⟨S.primeDivisors.filter fun P => ((P : ℕ) : ℤ) ∣ u, ?_, fun P hP hNotMem17 => ?_⟩
   · have hc : (S.primeDivisors.filter fun P : Nat.Primes => ((P : ℕ) : ℤ) ∣ u).card ≤
         u.natAbs.primeFactors.card := by
       refine Finset.card_le_card_of_injOn (fun P : Nat.Primes => (P : ℕ)) (fun P hP => ?_)
@@ -101,7 +101,7 @@ theorem all_but_few_not_dvd : AllButFewNotDvd := by
       exact Nat.mem_primeFactors.2 ⟨P.2, Int.natCast_dvd.1 (Finset.mem_filter.1 hP).2,
         Int.natAbs_ne_zero.2 hu⟩
     exact (Nat.cast_le.2 hc).trans (AuxiliaryTheory.EffectiveMixedShimuraModelForm.PrimeBlockPartition.card_primeFactors_le hu hTProp)
-  · have hnd : ¬ ((P : ℕ) : ℤ) ∣ u := fun h => hBControl (Finset.mem_filter.2 ⟨hP, h⟩)
+  · have hnd : ¬ ((P : ℕ) : ℤ) ∣ u := fun h => hNotMem17 (Finset.mem_filter.2 ⟨hP, h⟩)
     refine ⟨hnd, ?_⟩
     rw [ZMod.coe_int_isUnit_iff_isCoprime]
     push_cast

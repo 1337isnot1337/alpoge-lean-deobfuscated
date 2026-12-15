@@ -121,7 +121,7 @@ def ScaledBusemannGapBound : Prop :=
 
 structure LocalDegreeEstimates : Prop where
   hLiftEstimate : SupportStepBound
-  degreeBounds : RenamingInvariance2
+  action_property : RenamingInvariance2
   lipschitz : LocalLipschitzBounds
   boxSum : IndicatorAndBoxSumBounds
   hNumeratorNonneg : AdjustedDegreeJoinMeetBound

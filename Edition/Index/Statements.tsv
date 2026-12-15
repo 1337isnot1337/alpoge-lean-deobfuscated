@@ -9,6 +9,7 @@ project-01 project-05	Statements.BombieriLangConjecture	Statements.BombieriLangC
 project-04 project-05 project-09	Statements.BombieriLangHeights	Statements.BombieriLangHeights	-	-
 project-04	Statements.BombieriLangHypersurface	Statements.BombieriLangHypersurface	-	-
 project-11	Statements.ClassGroupsAndFields	Statements.ClassGroupsAndFields	-	-
+project-11	Statements.ClassGroupsAndFieldsProved	Statements.ClassGroupsAndFieldsProved	-	w352827:sixfoldTowerBound w451509:ExplicitConstants2
 project-zeros	Statements.DedekindConjecture	Statements.DedekindConjecture	-	-
 project-02	Statements.EffectiveFaltings	Statements.EffectiveFaltings	-	-
 project-05	Statements.EffectiveFaltingsCosets	Statements.EffectiveFaltingsCosets	-	-
@@ -16,8 +17,10 @@ project-03	Statements.EffectiveMordell	Statements.EffectiveMordell	-	-
 project-03 project-06	Statements.EffectiveMordellSharp	Statements.EffectiveMordellSharp	-	-
 project-03	Statements.EffectiveRidout	Statements.EffectiveRidout	-	-
 project-11	Statements.EffectiveRoth	Statements.EffectiveRoth	-	-
+project-11	Statements.EffectiveRothProved	Statements.EffectiveRothProved	-	-
 project-02	Statements.EffectiveShafarevich	Statements.EffectiveShafarevich	-	-
 project-11	Statements.EffectiveSubspace	Statements.EffectiveSubspace	-	-
+project-11	Statements.EffectiveSubspaceProved	Statements.EffectiveSubspaceProved	-	v249888:PlacewiseLinearIndependent v447140:WeightedFormValues
 project-03	Statements.ErdosSzemeredi	Statements.ErdosSzemeredi	-	-
 project-zeros	Statements.ExtendedRiemannHypothesis	Statements.ExtendedRiemannHypothesis	-	-
 project-12	Statements.FourTermEquation	Statements.FourTermEquation	-	-
@@ -26,6 +29,7 @@ project-03	Statements.FueterPolyaExplicit	Statements.FueterPolyaExplicit	-	-
 project-03	Statements.HeightConjecture	Statements.HeightConjecture	-	-
 project-01	Statements.LangSilvermanConjecture	Statements.LangSilvermanConjecture	-	-
 project-11	Statements.MordellPlaneCurves	Statements.MordellPlaneCurves	-	-
+project-11	Statements.MordellPlaneCurvesProved	Statements.MordellPlaneCurvesProved	-	w650212:IsIrreduciblePlaneModelOfGenusAtLeastTwo
 project-07	Statements.PolynomialValues	Statements.PolynomialValues	-	-
 project-04 project-06 project-07 project-08	Statements.SerreUniformityQuestion	Statements.SerreUniformityQuestion	-	-
 project-01	Statements.ShafarevichVarieties	Statements.ShafarevichVarieties	-	-

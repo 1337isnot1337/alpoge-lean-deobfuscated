@@ -86,7 +86,7 @@ theorem tendsto_degree_ultraproduct (hx : isUltraproductFiltration U x z) : Tend
     rw [← sq_abs a]; nlinarith [sq_nonneg (|a| - 1)]
 
 theorem congr (hx : isUltraproductFiltration U x z) (h : ∀ᶠ i in (𝒰 : Filter I), x i = y i) : isUltraproductFiltration U y z :=
-  ⟨hx.uniformly_approximable_translates.congr h, fun a => (hx.step a).trans <| iInf_congr fun b => iInf_congr fun _ =>
+  ⟨hx.hNonzero14.congr h, fun a => (hx.step a).trans <| iInf_congr fun b => iInf_congr fun _ =>
     U.class_eq_of_eventually_eq (h.mono fun i hi => by rw [hi])⟩
 
 theorem of_step_eq (hx : uniformlyApproximableAlong 𝒰 x) (h : ∀ a, forwardStep U x a = z.step a) : isUltraproductFiltration U x z :=
@@ -94,7 +94,7 @@ theorem of_step_eq (hx : uniformlyApproximableAlong 𝒰 x) (h : ∀ a, forwardS
 
 theorem of_dist_le3 (hx : isUltraproductFiltration U x z) (h : Tendsto (fun i => dist (x i) (y i)) 𝒰 (𝓝 0)) : isUltraproductFiltration U y z := by
   obtain ⟨w, hy⟩ := exists_ultraproduct_filtration U (x := y) <| uniformlyApproximableAlong.of_uniform_approx fun ε hε =>
-    ⟨x, hx.uniformly_approximable_translates, (h.eventually (ge_mem_nhds hε)).mono fun i hi => dist_comm (x i) _ ▸ hi⟩
+    ⟨x, hx.hNonzero14, (h.eventually (ge_mem_nhds hε)).mono fun i hi => dist_comm (x i) _ ▸ hi⟩
   rwa [dist_eq_zero.1 (tendsto_nhds_unique (hx.tendsto_dist_ultraproduct hy) h)]
 
 theorem indicator2 (U : CompleteValuedLattice.UltraLimit 𝒰 L N) (S : ∀ i, L i) : isUltraproductFiltration U (fun i => indicator2 (S i)) (indicator2 (U.cls S)) := by
@@ -113,7 +113,7 @@ theorem const (U : CompleteValuedLattice.UltraLimit 𝒰 L N) (c : ℝ) : isUltr
   exacts [U.class_top, U.class_bot]
 
 theorem box (hx : isUltraproductFiltration U x z) (hy : isUltraproductFiltration U y w) : isUltraproductFiltration U (fun i => x i ⊞₂ y i) (z ⊞₂ w) := by
-  obtain ⟨v, hWitness⟩ := exists_ultraproduct_filtration U (hx.uniformly_approximable_translates.box hy.uniformly_approximable_translates)
+  obtain ⟨v, hWitness⟩ := exists_ultraproduct_filtration U (hx.hNonzero14.box hy.hNonzero14)
   have norm : norm2 v ^ 2 = norm2 (z ⊞₂ w) ^ 2 := by
     refine tendsto_nhds_unique (hWitness.tendsto_scaled_norm.pow 2) ?_
     simp only [normOf_box_sq]
@@ -126,7 +126,7 @@ theorem box (hx : isUltraproductFiltration U x z) (hy : isUltraproductFiltration
 
 theorem comp (hx : isUltraproductFiltration U x z) {φ : ℝ → ℝ} (h : FrobeniusData φ) (hc : Continuous φ) :
     isUltraproductFiltration U (fun i => (x i).comp φ h) (z.comp φ h) := by
-  obtain ⟨v, hWitness⟩ := exists_ultraproduct_filtration U (hx.uniformly_approximable_translates.comp h)
+  obtain ⟨v, hWitness⟩ := exists_ultraproduct_filtration U (hx.hNonzero14.comp h)
   obtain ⟨C, hC⟩ := h.card_weightLevel_sqrt_growth
   have lim := hx.tendsto_integral_jointMeasure hWitness (f := fun p => (φ p.1 - p.2) ^ 2) (by fun_prop) (C := 4 * C ^ 2 + 2) fun p => by
     have h₁ := pow_le_pow_left₀ (abs_nonneg _) (hC p.1) 2
@@ -160,7 +160,7 @@ theorem map2 {L' : I → Type u} [∀ i, CompleteValuedLattice (L' i)] {N' : Typ
     (f : ∀ i, L i →o L' i) (hWitness : ∀ i a, val (f i a) = val a) (ht : ∀ i, f i ⊤ = ⊤) (F : N →o N')
     (hV : ∀ a, val (F a) = val a) (hT : F ⊤ = ⊤) (hF : ∀ a, F (U.cls a) = U'.cls fun i => f i (a i))
     (hx : isUltraproductFiltration U x z) : isUltraproductFiltration U' (fun i => map2 (f i) (hWitness i) (ht i) (x i)) (map2 F hV hT z) := by
-  refine ⟨hx.uniformly_approximable_translates.of_eventually_measure_eq (.of_forall fun i => distribution_map _ _ _ _), fun a => ?_⟩
+  refine ⟨hx.hNonzero14.of_eventually_measure_eq (.of_forall fun i => distribution_map _ _ _ _), fun a => ?_⟩
   have dir : Directed (· ≥ ·) fun b : Iio a => forwardStep U x b :=
     Antitone.directed_ge fun _ _ h => antitone_forwardStep U x h
   rw [step_map, hx.step, leftLimitStep, leftLimitStep, iInf_subtype', iInf_subtype',

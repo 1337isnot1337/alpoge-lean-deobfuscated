@@ -75,10 +75,10 @@ theorem WeaklyConverges.integrable_and_integral_le_of_nonneg (h : WeaklyConverge
     rw [← ofReal_integral_eq_lintegral_ofReal (integrable_of_continuous_bounded (cont n) (bound n))
       (ae_of_all _ fun p => le_min (h0 p) n.cast_nonneg)]
     exact ENNReal.ofReal_le_ofReal (le n)
-  have hIntGamma : Integrable g γ := ⟨hg.aestronglyMeasurable,
+  have hIntegrable19 : Integrable g γ := ⟨hg.aestronglyMeasurable,
     (hasFiniteIntegral_iff_ofReal (ae_of_all _ h0)).2 (key.trans_lt ENNReal.ofReal_lt_top)⟩
-  rw [← ofReal_integral_eq_lintegral_ofReal hIntGamma (ae_of_all _ h0)] at key
-  exact ⟨hIntGamma, (ENNReal.ofReal_le_ofReal_iff hMNonneg).1 key⟩
+  rw [← ofReal_integral_eq_lintegral_ofReal hIntegrable19 (ae_of_all _ h0)] at key
+  exact ⟨hIntegrable19, (ENNReal.ofReal_le_ofReal_iff hMNonneg).1 key⟩
 
 def reductionDefect (A : ℝ) (p : E) : ℝ := max (‖p‖ - A) 0 ^ 2
 
@@ -121,7 +121,7 @@ private theorem integral_clip_error_le {ν : Measure E} [IsFiniteMeasure ν] (in
       2 * K * ∫ p, reductionDefect A p ∂ν := by
   have hK0 : 0 ≤ K := by simpa using (abs_nonneg _).trans (hK 0)
   set T := K * (1 + 2 * A ^ 2) with hT
-  have hT0 : 0 ≤ T := by positivity
+  have hSizeNonneg2 : 0 ≤ T := by positivity
   have hIntNu : Integrable f ν := integrable_of_quadratic_growth int hf (K := K) (K' := K) fun p => by linarith [hK p]
   have hTruncIntegrable : Integrable (fun p => max (-T) (min T (f p))) ν :=
     integrable_of_continuous_bounded (B := T) (by fun_prop) fun p =>
@@ -135,7 +135,7 @@ private theorem integral_clip_error_le {ν : Measure E} [IsFiniteMeasure ν] (in
   split_ifs <;> constructor <;> nlinarith [h₁.1, h₁.2]
 
 theorem WeaklyConverges.tendsto_integral_of_quadratic_growth (h : WeaklyConverges μ l γ) (int : ∀ i, Integrable (fun p => ‖p‖ ^ 2) (μ i))
-    (hIntGamma : Integrable (fun p => ‖p‖ ^ 2) γ) (hU : ∀ ε > 0, ∃ A, ∀ᶠ i in l, ∫ p, reductionDefect A p ∂μ i ≤ ε)
+    (hIntegrable19 : Integrable (fun p => ‖p‖ ^ 2) γ) (hU : ∀ ε > 0, ∃ A, ∀ᶠ i in l, ∫ p, reductionDefect A p ∂μ i ≤ ε)
     {f : E → ℝ} (hf : Continuous f) {K : ℝ} (hK : ∀ p, |f p| ≤ K * (1 + ‖p‖ ^ 2)) :
     Tendsto (fun i => ∫ p, f p ∂μ i) l (𝓝 (∫ p, f p ∂γ)) := by
   have hK0 : 0 ≤ K := by simpa using (abs_nonneg _).trans (hK 0)
@@ -145,12 +145,12 @@ theorem WeaklyConverges.tendsto_integral_of_quadratic_growth (h : WeaklyConverge
   have small : 2 * K * (ε / (8 * (K + 1))) ≤ ε / 4 := by
     rw [← mul_div_assoc, div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith
   set T := K * (1 + 2 * A ^ 2) with hT
-  have hT0 : 0 ≤ T := by positivity
+  have hSizeNonneg2 : 0 ≤ T := by positivity
   have cut := h (fun p => max (-T) (min T (f p))) (by fun_prop) T
     fun p => abs_le.2 ⟨le_max_left _ _, max_le (by linarith) (min_le_left _ _)⟩
   filter_upwards [hA, Metric.tendsto_nhds.1 cut (ε / 4) (by positivity)] with i h₁ h₂
   have e₁ := (integral_clip_error_le (int i) hf hK A).trans (mul_le_mul_of_nonneg_left h₁ (by positivity))
-  have e₂ := (integral_clip_error_le hIntGamma hf hK A).trans (mul_le_mul_of_nonneg_left hγ (by positivity))
+  have e₂ := (integral_clip_error_le hIntegrable19 hf hK A).trans (mul_le_mul_of_nonneg_left hγ (by positivity))
   rw [Real.dist_eq, abs_lt] at h₂ ⊢
   rw [abs_le] at e₁ e₂
   constructor <;> linarith [e₁.1, e₁.2, e₂.1, e₂.2, h₂.1, h₂.2]

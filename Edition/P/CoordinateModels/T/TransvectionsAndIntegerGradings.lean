@@ -228,7 +228,7 @@ private theorem boolIndicator_mem_equivariant {g : LinearGroup p m} {k k' : ℕ 
   · rw [SupportedCoordinates.bool_indicator_zero, SupportedCoordinates.bool_indicator_zero]
     exact zero_mem _
   obtain ⟨⟨fg, cof⟩, up, down2⟩ := X.boolIndicator_grading k hc
-  obtain ⟨-, up', hCastLe⟩ := X.boolIndicator_grading k' hc
+  obtain ⟨-, up', hOffAux⟩ := X.boolIndicator_grading k' hc
   have off : modularAction g (SupportedCoordinates.co p m {l | k l = c}ᶜ) = SupportedCoordinates.co p m {l | k' l = c}ᶜ := by
     rw [SupportedCoordinates.supported_compl_level_eq_iSup, SupportedCoordinates.supported_compl_level_eq_iSup, modularAction, Submodule.map_iSup]
     exact iSup_congr fun c' => h c'
@@ -237,7 +237,7 @@ private theorem boolIndicator_mem_equivariant {g : LinearGroup p m} {k k' : ℕ 
     rw [up, up', X.hEquivariant g _ (.inl fg)]
     exact congrArg X.ζ (h c)
   · change X.act.toFiltration3 g (X.gradingOf (SupportedCoordinates.indicator2 k c)).down2 = (X.gradingOf (SupportedCoordinates.indicator2 k' c)).down2
-    rw [down2, hCastLe, X.hEquivariant g _ (.inr cof), off]
+    rw [down2, hOffAux, X.hEquivariant g _ (.inr cof), off]
 theorem limitSmul_gradingOf {g : LinearGroup p m} {k k' : ℕ →₀ ℤ} (h : mapsLevels g k k') : X.actGrading g (X.gradingOf k) = X.gradingOf k' := by
   have mem : ∑ c ∈ k.frange ∪ k'.frange, c • (SupportedCoordinates.indicator2 k c, SupportedCoordinates.indicator2 k' c) ∈ X.equivariantPairs g :=
     sum_mem fun c _ => zsmul_mem (X.boolIndicator_mem_equivariant h c) c

@@ -106,7 +106,7 @@ theorem le_ack_five_factorial_add {m : ℝ} (hTower : d.rationalVolume (stepTens
     simpa [threeBranchMatrices, branchSpace_one] using h.threeBranch_sections_le_branch (2 * E.degree2) 0
   obtain ⟨q, hq, real⟩ := exists_augmented_height_bound d h.a_pos (h.add ▸ Nat.le_add_right a b) h.twice_last_radius_le_twice_total hΓ (h.fin 0) (h.int 0)
     (h.fin 3) first jet_block_map_eq_top hTower
-  have hWordEstimate := adjustedDegree_inf_comap_ge d _ ν hΓ (generated_sigma_tensor hS) h.jet_block_map_eq_top (primeDivisors a ∪ primeDivisors b ∪ primeDivisors c)
+  have hPrimeUnion := adjustedDegree_inf_comap_ge d _ ν hΓ (generated_sigma_tensor hS) h.jet_block_map_eq_top (primeDivisors a ∪ primeDivisors b ∪ primeDivisors c)
     (by
       simp only [Finset.disjoint_union_left]
       exact ⟨⟨h.primeFactors_disjoint_support ⟨b * c * (a + c), by ring⟩ h.a_ne_zero2, h.primeFactors_disjoint_support ⟨a * c * (a + c), by ring⟩ h.b_ne_zero⟩,
@@ -115,7 +115,7 @@ theorem le_ack_five_factorial_add {m : ℝ} (hTower : d.rationalVolume (stepTens
     rw [d.adjustedD_eq_neg_sum ν (h.fin 3) h.fourth_boundedBy, neg_neg, sum_Ioc_eq_sum_fin R₁ fun i => d.adjustedDegree2 ν ((E.z 3).step i)]
     exact d.adjustedDegree_sigmaTensor ν hS
   have loc := h.branch_terms_le_sum_localDefect d
-  rw [← LocalModels.jetStepSpace, ← h.sections_eq_threeBranch_inf_jet h.twice_last_radius_le_twice_total, star, cast_truncSymPow h.twice_last_radius_le_twice_total, Fintype.card_fin, Fintype.card_fin] at hWordEstimate
+  rw [← LocalModels.jetStepSpace, ← h.sections_eq_threeBranch_inf_jet h.twice_last_radius_le_twice_total, star, cast_truncSymPow h.twice_last_radius_le_twice_total, Fintype.card_fin, Fintype.card_fin] at hPrimeUnion
   have ha : (0 : ℝ) < a := Nat.cast_pos.2 h.a_pos
   have hb : (0 : ℝ) < b := Nat.cast_pos.2 (Nat.pos_of_ne_zero h.b_ne_zero)
   have hc : (0 : ℝ) < c := Nat.cast_pos.2 (Nat.pos_of_ne_zero h.c_ne_zero)

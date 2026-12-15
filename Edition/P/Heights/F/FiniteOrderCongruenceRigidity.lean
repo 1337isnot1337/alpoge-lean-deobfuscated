@@ -9,7 +9,7 @@ set_option autoImplicit false
 namespace CanonicalHeights2.P.FourTorsionGaloisCompatibility
 variable {B : Type} [AddCommGroup B] {O : AddSubgroup B}
 
-theorem ultralimitFiltration (sep : ∀ x : B, (∀ k : ℕ, ∃ y ∈ O, x = 2 ^ k • y) → x = 0) {T : B →+ B} (h : ∀ x ∈ O, ∃ y ∈ O, T x = x + 4 • y)
+theorem eq_self_of_doubling_and_separated (sep : ∀ x : B, (∀ k : ℕ, ∃ y ∈ O, x = 2 ^ k • y) → x = 0) {T : B →+ B} (h : ∀ x ∈ O, ∃ y ∈ O, T x = x + 4 • y)
     (step : ∀ x ∈ O, ∀ y ∈ O, ∀ c : ℕ, T x = x + c • y → ∃ z ∈ O, c • y = (c * 2) • z) : ∀ x ∈ O, T x = x := fun x hx => by
   refine sub_eq_zero.1 (sep _ fun k => ?_)
   induction k with
@@ -29,7 +29,7 @@ theorem finite_order_congruent_four_eq_id (atomEval : ∀ x : B, 2 • x = 0 →
   have st : ∀ x ∈ O, T x ∈ O := fun x hx => by
     obtain ⟨y, hy, e⟩ := h x hx
     exact e ▸ O.add_mem hx (O.nsmul_mem hy 4)
-  refine ultralimitFiltration sep h fun x hx y hy c e => ?_
+  refine eq_self_of_doubling_and_separated sep h fun x hx y hy c e => ?_
   obtain ⟨y', hy', e'⟩ := h y hy
   obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
   · have sq : T (T x) = x := ih m (by omega) (by omega) (T.comp T) (fun x hx => by

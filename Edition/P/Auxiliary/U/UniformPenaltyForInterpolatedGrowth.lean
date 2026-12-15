@@ -42,7 +42,7 @@ include hR in
 theorem position_mem_region (a : D.A) : D.pos a ∈ R := hR (D.node a) ⟨a, rfl, rfl⟩
 
 include hD hc hR in
-theorem segment_endpoint_mem_region (j : D.J) : D.monomialOf j ∈ R := convexHull_min (hR _) hc (hD.segment_endpoint_mem_region j)
+theorem segment_endpoint_mem_region (j : D.J) : D.position2 j ∈ R := convexHull_min (hR _) hc (hD.segment_endpoint_mem_region j)
 
 include hD hc hR in
 theorem interpolated_label_mem_region (t : D.J → Set.Icc (0 : ℝ) 1) : ∀ h, fiberSumTensor D (fun j => t j) h ∈ R

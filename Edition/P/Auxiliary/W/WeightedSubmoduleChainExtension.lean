@@ -18,7 +18,7 @@ namespace AuxiliaryTheory
 namespace SplitMatrixActions
 open ArithmeticModel
 
-section IntegratedDimension
+section OptionEquivalence
 variable {ι ι' : Type} (e : Option ι' ≃ ι)
 
 open Classical in
@@ -54,7 +54,7 @@ theorem rowSupportSize_prepend_some (j : ι') :
 theorem sum_option_equiv [Fintype ι] (f : ι → ℝ) : ∑ k, f k = f (e none) + ∑ j, f (e (some j)) := by
   rw [← e.sum_comp, Fintype.sum_option]
 
-end IntegratedDimension
+end OptionEquivalence
 
 variable {A : ArithmeticModel} {ι κ : Type} [Fintype ι] [Fintype κ]
 
@@ -174,7 +174,7 @@ theorem WeightedChain.ne_top_and_to_real_add_le {U : ι → A.M.Sub Unit} (hU : 
     (h : WeightedChain (LocalModels.productSub U) a c X y v T lam) :
     X ≠ ∞ ∧ X.toReal + y ≤ ∑ j, (a j * FiniteRankModel.size2 (U j) + Real.binEntropy (FiniteRankModel.size2 (U j))) := by
   classical
-  obtain ⟨w, hw, hle⟩ := A.baseData n U v T hU h.first h.next h.last
+  obtain ⟨w, hw, hle⟩ := A.matrixCondition n U v T hU h.first h.next h.last
   have hX : X ≤ ENNReal.ofReal (transportEntropy (Matrix.fromCols (1 : Matrix ι ι ℤ) v) w) := h.ind.le.trans hle
   refine ⟨ne_top_of_le_ne_top ENNReal.ofReal_ne_top hX, ?_⟩
   have h1 := ENNReal.toReal_le_of_le_ofReal (transportEntropy_nonneg hw) hX

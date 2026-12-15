@@ -26,10 +26,10 @@ abbrev BudgetBox (s : Sc) (n C₀ j : ℕ) := Box (s.budget n C₀ (ex n j + 1))
 structure OffCoordinateLift {s : Sc} (𝒮 : StructuralData A n C₀ s) {j : ℕ} (B : BudgetBox s n C₀ j) (G : A.M.F) (ε D : ℝ) : Prop where
   rat : IsRat d G (s.t + 1) D
   lift : GoodApprox 𝒮 ε ε G (fun p => (𝒮 p).T.G j) (lift2 B.Y)
-  off : ∃ I, SupportedOn I G ∧ digitIndex (s.budget n C₀ (ex n j + 1)) B.hXLoc ∉ I
+  off : ∃ I, SupportedOn I G ∧ digitIndex (s.budget n C₀ (ex n j + 1)) B.firstIndex ∉ I
 structure SumProductState {s : Sc} (𝒮 : StructuralData A n C₀ s) {j : ℕ} (B : BudgetBox s n C₀ j) (y : A.M.F) (R D ε : ℝ) : Prop where
   rat : IsRat d y R D
-  hDist2 : dist y (stabilizerProj B.X y) ≤ s.invLambdaPow 2
+  hDistLeInvLamSq : dist y (stabilizerProj B.X y) ≤ s.invLambdaPow 2
   shadow : ForMostGoodPrimes ε fun p => ∃ yo, TaggedSlotIndex (𝒮 p).T j (ε * s.lam) yo ∧ IsBoundedBy (yo B.X) R ∧
     dist (A.restrictValue p.1 y) ((𝒮 p).shiftIncrement (yo B.X)) ≤ ε * s.lam
 def HasLabelSymmetry {s : Sc} {j : ℕ} (B : BudgetBox s n C₀ j) (y G : A.M.F) (ς e : ℝ) : Prop :=

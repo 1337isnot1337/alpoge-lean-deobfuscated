@@ -18,7 +18,7 @@ open Algebra
 variable {M L : Type*} [AddCommMonoid M] [Fintype L] {w : L → ℝ} {B : AddSubmonoid (M × ℝ)}
 
 theorem eq_of_weighted_sum_ge_upper_bound (hw : ∀ ℓ, 0 < w ℓ) {t : L → ℝ} {r : ℝ} (hle : ∀ ℓ, t ℓ ≤ r)
-    (hControl4 : (∑ ℓ, w ℓ) * r ≤ ∑ ℓ, w ℓ * t ℓ) (ℓ : L) : t ℓ = r := by
+    (hNegOne2 : (∑ ℓ, w ℓ) * r ≤ ∑ ℓ, w ℓ * t ℓ) (ℓ : L) : t ℓ = r := by
   by_contra hNonzero
   have := sum_lt_sum (s := univ) (fun ℓ _ => mul_le_mul_of_nonneg_left (hle ℓ) (hw ℓ).le)
     ⟨ℓ, mem_univ _, mul_lt_mul_of_pos_left (lt_of_le_of_ne (hle ℓ) hNonzero) (hw ℓ)⟩
@@ -26,11 +26,11 @@ theorem eq_of_weighted_sum_ge_upper_bound (hw : ∀ ℓ, 0 < w ℓ) {t : L → �
   linarith
 
 theorem exists_weighted_additive_of_shifts (hw : ∀ ℓ, 0 < w ℓ) (q : L → M → ℝ) (hsub : ∀ ℓ a b, q ℓ (a + b) ≤ q ℓ a + q ℓ b)
-    (hGrowthLin : ∀ ℓ a, 2 * q ℓ a ≤ q ℓ (a + a)) (affine_height_le_projection_add_const : ∀ ℓ b, ∃ r, ∀ u, q ℓ u + r ≤ q ℓ (b + u))
+    (hDouble2 : ∀ ℓ a, 2 * q ℓ a ≤ q ℓ (a + a)) (affine_height_le_projection_add_const : ∀ ℓ b, ∃ r, ∀ u, q ℓ u + r ≤ q ℓ (b + u))
     (hB : ∀ x ∈ B, x.2 ≤ ∑ ℓ, w ℓ * q ℓ x.1) :
     ∃ Δ : L → M →+ ℝ, (∀ ℓ a b c, IsTranslationBound (q ℓ) a b c → Δ ℓ a ≤ Δ ℓ b + c) ∧ ∀ x ∈ B, x.2 ≤ ∑ ℓ, w ℓ * Δ ℓ x.1 := by
   classical
-  choose p hp hrel hControl4 using fun ℓ => exists_subadditive_group_majorant (hsub ℓ) (hGrowthLin ℓ) (affine_height_le_projection_add_const ℓ)
+  choose p hp hrel hNegOne2 using fun ℓ => exists_subadditive_group_majorant (hsub ℓ) (hDouble2 ℓ) (affine_height_le_projection_add_const ℓ)
   have hp0 : ∀ ℓ, p ℓ 0 = 0 := fun ℓ =>
     le_antisymm (by simpa using hrel ℓ 0 0 0 (IsTranslationBound.refl2 _ _)) (hp ℓ).zero_nonneg
   obtain ⟨f, hf, hc⟩ := exists_additive_minorant_with_bounds (A := L → GrothendieckAddGroup M) (p := fun ξ => ∑ ℓ, w ℓ * p ℓ (ξ ℓ))
@@ -51,7 +51,7 @@ theorem exists_weighted_additive_of_shifts (hw : ∀ ℓ, 0 < w ℓ) (q : L → 
       rw [h₁]
       refine (hB _ s.sum.2).trans (sum_le_sum fun ℓ _ => ?_)
       rw [h₂]
-      exact mul_le_mul_of_nonneg_left (hControl4 ℓ _) (hw ℓ).le)
+      exact mul_le_mul_of_nonneg_left (hNegOne2 ℓ _) (hw ℓ).le)
   have hSingleLe : ∀ ℓ ξ, f (Pi.single ℓ ξ) ≤ w ℓ * p ℓ ξ := fun ℓ ξ => by
     refine (hf _).trans (le_of_eq ?_)
     rw [sum_eq_single ℓ (fun otherIdx _ h => by rw [Pi.single_eq_of_ne h, hp0, mul_zero]) (by simp), Pi.single_eq_same]
@@ -98,12 +98,12 @@ theorem weighted_bound_inf_shift (hw : ∀ ℓ, 0 < w ℓ) {q : L → M → ℝ}
   linarith
 
 theorem exists_weighted_additive_of_common (hw : ∀ ℓ, 0 < w ℓ) (q : L → M → ℝ) (hsub : ∀ ℓ a b, q ℓ (a + b) ≤ q ℓ a + q ℓ b)
-    (hGrowthLin : ∀ ℓ a, q ℓ (a + a) = 2 * q ℓ a)
+    (hDouble2 : ∀ ℓ a, q ℓ (a + a) = 2 * q ℓ a)
     (affine_height_le_projection_add_const : ∀ a, ∃ d r, (d, (∑ ℓ, w ℓ) * r) ∈ B ∧ (∀ ℓ, q ℓ d ≤ r) ∧ ∀ ℓ, IsTranslationBound (q ℓ) d a 0)
     (hB : ∀ x ∈ B, x.2 ≤ ∑ ℓ, w ℓ * q ℓ x.1) :
     ∃ Δ : L → M →+ ℝ, (∀ ℓ a b c, IsTranslationBound (q ℓ) a b c → Δ ℓ a ≤ Δ ℓ b + c) ∧ ∀ x ∈ B, x.2 ≤ ∑ ℓ, w ℓ * Δ ℓ x.1 := by
   have h0 : ∀ ℓ, q ℓ 0 = 0 := fun ℓ => by
-    have := hGrowthLin ℓ 0
+    have := hDouble2 ℓ 0
     rw [add_zero] at this
     linarith
   let X := commonUpperBoundSubmonoid w B q hsub h0
@@ -116,7 +116,7 @@ theorem exists_weighted_additive_of_common (hw : ∀ ℓ, 0 < w ℓ) (q : L → 
     linarith [h₃ ℓ x.1.1]
   obtain ⟨Δ, hrel, hBound⟩ := exists_weighted_additive_of_shifts (B := B) hw (fun ℓ => diagonal_equalizer_stable X (q ℓ))
     (fun ℓ => inf_shift_subadditive (hb ℓ) (hsub ℓ))
-    (fun ℓ => inf_shift_double_lower_bound (hb ℓ) (hsub ℓ) (fun a => (hGrowthLin ℓ a).ge) fun x hx => hx.2 ℓ)
+    (fun ℓ => inf_shift_double_lower_bound (hb ℓ) (hsub ℓ) (fun a => (hDouble2 ℓ a).ge) fun x hx => hx.2 ℓ)
     (fun ℓ b => by
       obtain ⟨d, r, h₁, h₂, h₃⟩ := affine_height_le_projection_add_const b
       refine ⟨r, fun u => ?_⟩

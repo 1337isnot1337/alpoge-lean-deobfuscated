@@ -16,7 +16,7 @@ open MvPolynomial
 def Bounded2 (g : ℕ) {σ : Type} (P : MvPolynomial σ ℤ) : Prop :=
   P.totalDegree ≤ g ∧ ∑ a ∈ P.support, (P.coeff a).natAbs ≤ 2 ^ g
 
-def UnivariateCoefficientBound (g : ℕ) {σ : Type} (q : Polynomial (MvPolynomial σ ℤ)) : Prop :=
+def BoundedPolynomial (g : ℕ) {σ : Type} (q : Polynomial (MvPolynomial σ ℤ)) : Prop :=
   q.natDegree ≤ g ∧ ∀ k, Bounded2 g (q.coeff k)
 
 def Exceptional2 (e : ℕ) {σ F : Type} [CommRing F] (t : σ → F) : Prop :=
@@ -28,7 +28,7 @@ def AlgOfSize2 (g : ℕ) {τ K : Type} [CommRing K] (y : τ → K) (x : K) : Pro
 def QuotOfSize2 (g : ℕ) {τ K : Type} [CommRing K] (w : τ → K) (x : K) : Prop :=
   ∃ a b : MvPolynomial τ ℤ, Bounded2 g a ∧ Bounded2 g b ∧ aeval w b ≠ 0 ∧ aeval w b * x = aeval w a
 
-def PolynomialBoundProperties : Prop := ∀ (σ τ : Type) (g g' : ℕ) (P Q : MvPolynomial σ ℤ),
+def BoundedPolynomialCalculus : Prop := ∀ (σ τ : Type) (g g' : ℕ) (P Q : MvPolynomial σ ℤ),
   (g ≤ g' → Bounded2 g P → Bounded2 g' P) ∧ Bounded2 g (0 : MvPolynomial σ ℤ) ∧ (∀ i : σ, Bounded2 1 (X i : MvPolynomial σ ℤ)) ∧
   (∀ m : ℤ, m.natAbs ≤ 2 ^ g → Bounded2 g (C m : MvPolynomial σ ℤ)) ∧ (Bounded2 g P → Bounded2 g (-P)) ∧
   (Bounded2 g P → Bounded2 g Q → Bounded2 (g + 1) (P + Q)) ∧ (Bounded2 g P → Bounded2 g' Q → Bounded2 (g + g') (P * Q)) ∧
@@ -40,7 +40,7 @@ def PolynomialBoundProperties : Prop := ∀ (σ τ : Type) (g g' : ℕ) (P Q : M
   (∀ [Fintype τ] [DecidableEq τ] (M : Matrix τ τ (MvPolynomial σ ℤ)), (∀ i j, Bounded2 g (M i j)) →
     Bounded2 (Fintype.card τ * (g + Fintype.card τ)) M.det) ∧
   (∀ R : MvPolynomial (σ ⊕ τ) ℤ, Bounded2 g R → ∀ a, Bounded2 g ((sumAlgEquiv ℤ σ τ R).coeff a)) ∧
-  (∀ R : MvPolynomial (Option σ) ℤ, Bounded2 g R → UnivariateCoefficientBound g (optionEquivLeft ℤ σ R)) ∧
-  ∀ R : MvPolynomial (Option σ) ℤ, UnivariateCoefficientBound g (optionEquivLeft ℤ σ R) → Bounded2 (2 * g + 1) R
+  (∀ R : MvPolynomial (Option σ) ℤ, Bounded2 g R → BoundedPolynomial g (optionEquivLeft ℤ σ R)) ∧
+  ∀ R : MvPolynomial (Option σ) ℤ, BoundedPolynomial g (optionEquivLeft ℤ σ R) → Bounded2 (2 * g + 1) R
 
 end EffectiveAlgebra.Vojta

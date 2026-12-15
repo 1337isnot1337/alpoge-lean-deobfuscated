@@ -30,13 +30,13 @@ theorem weighted_value_le_of_pullback (φ : WeightedValuationBounds V) {X Y : V 
 structure LabeledTensor2 (V : Type) : Type 1 where
   U : Type
   X : Type
-  [instDecidableEq4 : Fintype U]
-  [hFiniteSupport : Fintype X]
+  [instFintypeU : Fintype U]
+  [coordinateInstance : Fintype X]
   c : U → ℚ
   l : U → V → X
   inj : Function.Injective l
 
-attribute [instance] LabeledTensor2.instDecidableEq4 LabeledTensor2.hFiniteSupport
+attribute [instance] LabeledTensor2.instFintypeU LabeledTensor2.coordinateInstance
 
 namespace LabeledTensor2
 variable (N : LabeledTensor2 V)

@@ -31,7 +31,7 @@ variable {R : GrowthScale} (S : FinitePlace2 R)
   lowerSemicontinuous_D := S.lowerSemicontinuous_D
   bdd := S.boundedStepPoints
   clip := S.truncate2
-  clip_mem a x := S.truncate_mem_boundedStepSet a x.1 x.2
+  clip_mem a x := S.scale_mem a x.1 x.2
   D_truncate_le2 := S.D_truncate_le2
   norm_truncate_le := S.norm_truncate_le
   tendsto_truncate2 := S.tendsto_truncate2
@@ -52,11 +52,11 @@ variable {R : GrowthScale} (S : FinitePlace2 R)
   dist_le3 _ x y h := (S.additionLawsExistIff h).dist_le3 x y
   busemann _ x h := (S.additionLawsExistIff h).busemann x
   busemann_regular _ x h := (S.additionLawsExistIff h).busemann_regular x
-  pairing_base _ x h := (S.additionLawsExistIff h).pairing_base x
+  slopeAtBase _ x h := (S.additionLawsExistIff h).slopeAtBase x
   busemann_smul_shift _ t x p h := (S.additionLawsExistIff h).busemann_smul_shift t x p
   pairing3 _ g x p h := (S.additionLawsExistIff h).pairing3 g x p
   abs_pairing_sub_le_of_volume_zero _ x y p q h := (S.additionLawsExistIff h).abs_pairing_sub_le_of_volume_zero x y p q
-  inner_le_pairing_proj _ x z h := (S.additionLawsExistIff h).inner_le_pairing_proj x z
+  gramLe _ x z h := (S.additionLawsExistIff h).gramLe x z
   dist_sq_le _ x p h := (S.additionLawsExistIff h).dist_sq_le x p
   col := S.neg_D_add_sum_pairing_superadd
   dist_prod_place_map_le := S.dist_prod_place_map_le

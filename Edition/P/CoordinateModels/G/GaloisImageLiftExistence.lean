@@ -20,6 +20,6 @@ theorem galois_image_input_of_components (p : ℕ) [Fact p.Prime] {ι : Type} [F
       ∃ ϱ ν, Lift p K D t e ϱ ν := by
   obtain ⟨c, hc⟩ := exists_witt_character_sequence (p := p)
   obtain ⟨π, hπ⟩ := exists_dual_projection (dep := dep) hc K
-  exact ⟨π, _, hπ, fun E _ _ D t ht hEstimate => nonempty_lift_int hc D ht hEstimate⟩
+  exact ⟨π, _, hπ, fun E _ _ D t ht hAux => nonempty_lift_int hc D ht hAux⟩
 
 end AuxiliaryTheory.CoordinateModels.WittPolynomials

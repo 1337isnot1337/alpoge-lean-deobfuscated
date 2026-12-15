@@ -63,10 +63,10 @@ theorem integratedDegree_sub_le_dist {C : ℝ} (hC : 0 ≤ C) (distBound2 : ∀ 
   · rw [integral_const_mul]
     exact mul_le_mul_of_nonneg_left (integrable_step_dist_and_bound x y).2 hC
 
-theorem _root_.AuxiliaryTheory.ValuedLattice.sub_le_dist_of_comparable_bound {C : ℝ} (jetGramDiff : ∀ S T, T ≤ S → |χ S - χ T| ≤ C * (val S - val T))
+theorem _root_.AuxiliaryTheory.ValuedLattice.sub_le_dist_of_comparable_bound {C : ℝ} (hComparableLipschitz : ∀ S T, T ≤ S → |χ S - χ T| ≤ C * (val S - val T))
     (S T : L) : χ S - χ T ≤ C * dist2 S T := by
-  have h₁ := (abs_le.1 (jetGramDiff S (S ⊓ T) inf_le_left)).2
-  have h₂ := (abs_le.1 (jetGramDiff T (S ⊓ T) inf_le_right)).1
+  have h₁ := (abs_le.1 (hComparableLipschitz S (S ⊓ T) inf_le_left)).2
+  have h₂ := (abs_le.1 (hComparableLipschitz T (S ⊓ T) inf_le_right)).1
   rw [dist_eq_val_sub_two_inf]
   linarith
 

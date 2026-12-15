@@ -65,22 +65,22 @@ def weightedNormDefect : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {V : Re
 def twoNodeEstimate : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {V : ResidueClosureModel p} {k : ℕ} (z : Fin (k + 2) → V.M.F) (r : ℝ)
   (σ : ℤ), k + 2 ≤ p → (∀ v : Fin (k + 2), 2 ≤ (v : ℕ) → norm2 (z v) ≤ r) → dist (hDataZ p (branchSpace _) z σ) (z 0 ⊞₂ z 1) ≤ k * r
 
-def lineFamilyEstimates : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {ambient : ResidueClosureModel p} {n j : ℕ} {t η l : ℝ} (S : ImportedHeightTransferSite ambient n l η)
+def lineFamilyEstimates : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {target3 : ResidueClosureModel p} {n j : ℕ} {t η l : ℝ} (S : ImportedHeightTransferSite target3 n l η)
   {E₁ E₂ : SampleDomain → ZMod (p ^ n)}, HarmonicBalance p n t η l → j < n → Uniform2 (pair2 E₁ E₂) →
   lineEstimates S.W t η l (lineNorm η l j) (joinedRays S.T j E₁ E₂) ∧
-    lineEstimates ambient t η l (lineNorm η l j) fun σ => S.shiftIncrement (joinedRays S.T j E₁ E₂ σ)
+    lineEstimates target3 t η l (lineNorm η l j) fun σ => S.shiftIncrement (joinedRays S.T j E₁ E₂ σ)
 
-def successiveLevelComparison : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {ambient : ResidueClosureModel p} {n j : ℕ} {η l : ℝ} (S : ImportedHeightTransferSite ambient n l η),
+def successiveLevelComparison : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {target3 : ResidueClosureModel p} {n j : ℕ} {η l : ℝ} (S : ImportedHeightTransferSite target3 n l η),
   PrimeCoordinates.Orthogonal2 p η l → hasLevelRealization S → j < n → Le (S.T.G j) (S.T.G (j + 1)) ∧
     (EquivariantPolarFamily fun E => S.T.G (j + 1) E ⊞₂ S.T.G j E) ∧
     Le (fun E => S.T.G (j + 1) E ⊞₂ S.T.G j E) fun E => S.T.G (j + 1) E ⊞₂ S.T.G j E
 
-def twoNodeIdentities : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {ambient : ResidueClosureModel p} {n j : ℕ} {η l : ℝ} (S : ImportedHeightTransferSite ambient n l η)
+def twoNodeIdentities : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {target3 : ResidueClosureModel p} {n j : ℕ} {η l : ℝ} (S : ImportedHeightTransferSite target3 n l η)
   {E₁ E₂ : SampleDomain → ZMod (p ^ n)} (σ : ℤ), PrimeCoordinates.Orthogonal2 p η l → hasLevelRealization S → j < n → Uniform2 (pair2 E₁ E₂) →
   pairing2 (joinedRays S.T j E₁ E₂ σ) (joinedRays S.T j E₁ E₂ 0 ⊞₂ joinedRays S.T j E₁ E₂ (-1)) = 2 * lineNorm η l j ^ 2 - lo η l ^ 2 * dyadicScale η ∧
     dist (joinedRays S.T j E₁ E₂ 0 ⊞₂ joinedRays S.T j E₁ E₂ (-1)) ((2 : ℝ≥0) • joinedRays S.T j E₁ E₂ σ) ^ 2 = 2 * lo η l ^ 2 * dyadicScale η
 
-def weightedAverageApprox : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {ambient : ResidueClosureModel p} {n j : ℕ} {t η l : ℝ} (S : ImportedHeightTransferSite ambient n l η)
+def weightedAverageApprox : Prop := ∀ {p : ℕ} [Fact p.Prime] [NeZero p] {target3 : ResidueClosureModel p} {n j : ℕ} {t η l : ℝ} (S : ImportedHeightTransferSite target3 n l η)
   {E₁ E₂ : SampleDomain → ZMod (p ^ n)} (σ : ℤ), HarmonicBalance p n t η l → hasLevelRealization S → j < n → Uniform2 (pair2 E₁ E₂) →
   dist ((total_layout_size_le t)⁻¹ • hDataZ p (branchSpace (ceilSeventhPower t + 2)) (fun v => exists_rounded_average v • joinedRays S.T j E₁ E₂ (branchSpace _ v)) σ)
     (joinedRays S.T j E₁ E₂ σ) ≤ 3 * lo η l * (inductionError t + t⁻¹ ^ 8)
@@ -165,10 +165,10 @@ def densityApproxOfAllLevels : Prop := allLevelsApproximation → LiftFamily
 
 theorem assemble_lifts (num : PreliminaryApproximation.PrimeParameterBounds) (zero : PreliminaryApproximation.InitialColumn) (succ : PreliminaryApproximation.SuccessorColumn)
     (small : PreliminaryApproximation.DiagonalApproximation) (cellsFromWires : halfScaleEstimate) (test : testFamilyEstimate) (two : twoNodeEstimate) (lines : lineFamilyEstimates)
-    (cons : successiveLevelComparison) (hParamsEstimate : LineNormBounds) (width_params_exist : goodPrimeLineParameters) (to_classWord : levelWitnessLift) (red : combinationReductionEstimate)
-    (sectionMassDefect : normDefectOfTestAndHalf) (hCons : twoNodeIdentitiesOfConsistency) (hProjBound : harmonicLevelEstimate) (saturated_of_lift_base : weightedModelOfEstimates) (fibre : fiberApproxOfModelAndAverage)
+    (cons : successiveLevelComparison) (hLift14 : LineNormBounds) (hParams6 : goodPrimeLineParameters) (to_classWord : levelWitnessLift) (red : combinationReductionEstimate)
+    (sectionMassDefect : normDefectOfTestAndHalf) (hConstruction4 : twoNodeIdentitiesOfConsistency) (hPointwiseEstimate4 : harmonicLevelEstimate) (saturated_of_lift_base : weightedModelOfEstimates) (fibre : fiberApproxOfModelAndAverage)
     (exists_pair_stabilizer_proj_dist_le : doublingOfFiberApprox) (least : initialApproxOfPreliminaries) (sizes : allLevelsOfInitialAndDoubling) (top : densityApproxOfAllLevels) : LiftFamily :=
-  top (sizes (least num zero succ small) (exists_pair_stabilizer_proj_dist_le (fibre width_params_exist (saturated_of_lift_base width_params_exist to_classWord red lines (sectionMassDefect test cellsFromWires) hParamsEstimate)
-    (hProjBound test cellsFromWires two lines (hCons cons)))))
+  top (sizes (least num zero succ small) (exists_pair_stabilizer_proj_dist_le (fibre hParams6 (saturated_of_lift_base hParams6 to_classWord red lines (sectionMassDefect test cellsFromWires) hLift14)
+    (hPointwiseEstimate4 test cellsFromWires two lines (hConstruction4 cons)))))
 
 end ArithmeticCore.E.PrimeLifting

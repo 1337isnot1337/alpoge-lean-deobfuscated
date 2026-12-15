@@ -15,7 +15,7 @@ noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.FiltrationProfiles
 open MetricCone CompleteCATZeroSpace FiniteRankModel Submodule
 
-section MetricEstimates
+section Dimension2
 variable {K : Type} [Field K] {N : FiniteRankModel.{0} K} {ι κ : Type} [Fintype ι] [Fintype κ]
 
 theorem matrixSteps_ite_eq_sup (c : ι → Prop) [DecidablePred c] (t : Matrix κ ι K) (x y : ι → N.F) (α : ι → ℝ) :
@@ -40,15 +40,15 @@ theorem matrixSteps_dim_of_preserving_hom (ψ : N.toSubmoduleModel.Hom N.toSubmo
   simp only [apply_ite (mapFiltration ψ (hψ Unit)), FiniteRankModel.isoTransfer_add, hx, hy, matrixSteps_ite_eq_sup]
   exact dim_matrix_steps_of_common_opposites o o' x' y' (fun i => ⟨(k' i).1, hx i ▸ hCancelMap (k i).1⟩) (fun i => ⟨(k' i).2, hy i ▸ hCancelMap (k i).2⟩)
     _ _ α α
-end MetricEstimates
+end Dimension2
 
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ}
 
 theorem supportedOn_mono2 {R : Type} [CommRing R] {g : finitaryLinearGroup R} {d d' : ℕ} (h : finitaryLinearGroup.Support2 g d) (hd : d ≤ d') : finitaryLinearGroup.Support2 g d' := by
   refine ⟨fun i hi => h.1 i (hd.trans hi), fun i hi => ?_⟩
-  rcases lt_or_ge i d with hlt | hControl4
+  rcases lt_or_ge i d with hlt | hNegOne2
   · exact (h.2 i hlt).trans (Finset.range_mono hd)
-  · rw [h.1 i hControl4]
+  · rw [h.1 i hNegOne2]
     exact Finsupp.support_single_subset.trans (by simpa using hi)
 theorem map_firstCoords_le_of_supported {g : finitaryLinearGroup (ZMod p)} {d : ℕ} (h : finitaryLinearGroup.Support2 g d) : (firstCoordsSubmodule p d).map g.1.toLinearMap ≤ firstCoordsSubmodule p d := by
   nth_rw 1 [firstCoordsSubmodule]
@@ -92,15 +92,15 @@ variable {G : LevelFunction W j} (T : EquivariantAsymptoticLimit (evenCoordinate
 include h hG
 
 theorem action_low_and_mapped_lift {d₀ : ℕ} {g : LinearGroup p j} (hg : finitaryLinearGroup.Support2 g d₀) {g' : CoordSpace p ≃ₗ[ZMod p] CoordSpace p}
-    (lift : ∀ a, g' (reduceCoeffs a) = reduceCoeffs (g.1 a)) {ExpansionTermIndex subspace : Submodule (ZMod p) (CoordSpace p)} (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d₀)
-    (hB' : subspace ≤ firstCoordsSubmodule p d₀) (e : subspace = ExpansionTermIndex.map g'.toLinearMap) :
-    T.b.toFiltration3 g (lowLift T ExpansionTermIndex) = lowLift T subspace ∧ T.b.toFiltration3 g (mappedLift T d₀ ExpansionTermIndex) = mappedLift T d₀ subspace := by
-  have move : ∀ d, d₀ ≤ d → (evenCoordinateAction W j).toFiltration3 g (subspaceLiftSum G ExpansionTermIndex d) = subspaceLiftSum G subspace d := fun d hd => by
+    (lift : ∀ a, g' (reduceCoeffs a) = reduceCoeffs (g.1 a)) {ExpansionTermIndex auxSpace : Submodule (ZMod p) (CoordSpace p)} (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d₀)
+    (hB' : auxSpace ≤ firstCoordsSubmodule p d₀) (e : auxSpace = ExpansionTermIndex.map g'.toLinearMap) :
+    T.b.toFiltration3 g (lowLift T ExpansionTermIndex) = lowLift T auxSpace ∧ T.b.toFiltration3 g (mappedLift T d₀ ExpansionTermIndex) = mappedLift T d₀ auxSpace := by
+  have move : ∀ d, d₀ ≤ d → (evenCoordinateAction W j).toFiltration3 g (subspaceLiftSum G ExpansionTermIndex d) = subspaceLiftSum G auxSpace d := fun d hd => by
     rw [even_coordinate_action_apply]
     refine rho_smul_submoduleValue h hG (hB.trans (coordinate_space_mono hd)) (supportedOn_mono2 hg hd) fun a => ?_
     rw [← lift, e, mem_map_equiv, g'.symm_apply_apply]
   refine ⟨?_, by rw [mappedLift, T.transfer_equivariant, move d₀ le_rfl, mappedLift]⟩
-  rw [lowLift, T.mapAction g _ (admissibleExtension_base h hG hB), lowLift,
+  rw [lowLift, T.hLowerMap g _ (admissibleExtension_base h hG hB), lowLift,
     T.low_congr (admissibleExtension_base h hG hB') ((eventually_ge_atTop d₀).mono fun d hd => (move d hd).symm)]
 
 theorem tag_value_of_importedBelow {d₀ : ℕ} : ∀ {τ : Tag p}, τ.ImportedBelow d₀ →

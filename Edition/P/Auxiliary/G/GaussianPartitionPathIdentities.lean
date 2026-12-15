@@ -34,13 +34,13 @@ theorem pair_integral_eq_hinge_integral {K : Type} [Field K] {M : FiniteRankMode
       ϑ + ∫ p, max (p.1 - p.2 - ϑ) 0 ∂Filtration2.jointMeasure y y' := by
   have snd := Filtration2.integrable_snd y y'
   have hSndAddIntegrable : Integrable (fun p : ℝ × ℝ => p.2 + ϑ) (Filtration2.jointMeasure y y') := snd.add (integrable_const ϑ)
-  have symmetricTowerExcess : Integrable (fun p : ℝ × ℝ => max (p.1 - p.2 - ϑ) 0) (Filtration2.jointMeasure y y') :=
+  have hPositivePartIntegrable : Integrable (fun p : ℝ × ℝ => max (p.1 - p.2 - ϑ) 0) (Filtration2.jointMeasure y y') :=
     PositivePartMoments.integrable_pos_part_sub ((Filtration2.integrable_fst y y').sub snd) ϑ
   have split : ∀ p : ℝ × ℝ, max p.1 (p.2 + ϑ) = (p.2 + ϑ) + max (p.1 - p.2 - ϑ) 0 := fun p => by
     rw [← max_add_add_left]
     congr 1 <;> ring
   simp only [two_column_integral_eq_integral_max hm, split]
-  rw [integral_add hSndAddIntegrable symmetricTowerExcess, integral_add snd (integrable_const ϑ), ← Filtration2.degree_eq_integral_snd, h0, integral_const,
+  rw [integral_add hSndAddIntegrable hPositivePartIntegrable, integral_add snd (integrable_const ϑ), ← Filtration2.degree_eq_integral_snd, h0, integral_const,
     Filtration2.jointMeasure_univ, FiniteRankModel.lattice_unitDim_eq, hm, one_smul, zero_add]
 
 variable {N : Type} [SizedIndex N] [DecidableEq N] {K : Type} [Field K] {M : FiniteRankModel.{u} K} {Q : PartitionPath N → Prop}
@@ -113,13 +113,13 @@ theorem map_box_of_quantile_inner_add {w y z : PartitionPath N} (hw : Q w) (hy :
     (add : ∀ u, u.Adapted2 I → PartitionPath.quantileInner I w u = ϱ * PartitionPath.quantileInner I z u + PartitionPath.quantileInner I y u) :
     F w = (ϱ • F z) ⊞₂ F y := by
   have ww := add w copyTailWeight.1
-  have hScale8 := add y copyTailWeight.2.1
-  have hSplit5 := add z wz.2.1
+  have hAddY := add y copyTailWeight.2.1
+  have hAddZ := add z wz.2.1
   rw [PartitionPath.pairing_comm I z w, PartitionPath.pairing_comm I y w] at ww
-  rw [PartitionPath.pairing_comm I y z] at hSplit5
+  rw [PartitionPath.pairing_comm I y z] at hAddZ
   have box : norm2 ((ϱ • F z) ⊞₂ F y) ^ 2 = PartitionPath.quantileInner I w w := by
     rw [normOf_box_sq, normOf_smul, mul_pow, inner_smul_left2, norm_eq2 h hz yz.2.1, norm_eq2 h hy yz.1, inner_eq_integral_mul h hz hy yz.symm,
-      yz.1.norm_sq_eq_pairing, yz.2.1.norm_sq_eq_pairing, ww, hScale8, hSplit5]
+      yz.1.norm_sq_eq_pairing, yz.2.1.norm_sq_eq_pairing, ww, hAddY, hAddZ]
     ring
   refine eq_add_of_norm_le (le_of_eq ((sq_eq_sq₀ (normOf_nonneg _) (normOf_nonneg _)).1 ?_)) (le_of_eq ?_)
   · rw [box, norm_eq2 h hw copyTailWeight.1, copyTailWeight.1.norm_sq_eq_pairing]

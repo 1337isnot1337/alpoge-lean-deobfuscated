@@ -89,28 +89,28 @@ theorem exists_augmented_height_bound {a c : ℕ} (ha : 0 < a) (hac : a ≤ c) (
   have hc : 0 < c := ha.trans_le hac
   have hx : (1 : ℚ) ≤ c / a := (one_le_div (by positivity)).2 (by exact_mod_cast hac)
   have pos : ∀ j : Fin (2 * R₁), 0 < scale_transfer_props c (c / a) R₀ e j := fun j => by rw [scale_transfer_props]; positivity
-  have jet_block_map_eq_top := map_tower_eq_top hy (x := c / a) (by positivity)
+  have hRatioEstimate := map_tower_eq_top hy (x := c / a) (by positivity)
   obtain ⟨q, hq, hn⟩ := exists_edge_slope_lower_bound (laurentEvaluation (c / a) R₀) pos
   refine ⟨q, hq, ?_⟩
-  have mon := rationalVolume_le_sum_row_volumes d hΓ (generated_of_integral_steps compatibility_of_successive_data R₀) jet_block_map_eq_top (U := fun j : Fin (2 * R₁) => z.step (R₁ - j))
+  have mon := rationalVolume_le_sum_row_volumes d hΓ (generated_of_integral_steps compatibility_of_successive_data R₀) hRatioEstimate (U := fun j : Fin (2 * R₁) => z.step (R₁ - j))
     (fun j => hFixedPair.2 _) (q := q) (fun j => (pos j).ne') (fun j => binomial_row_factor_bounded_one hx j)
     (fun j => (map_mono2 _ le).trans (map_binomial_row_factor_le hy _ j))
     (binomial_entry_eq_scaled_product (by positivity) (by positivity) he)
     (by rw [map_blockSum_fromCols, map_smul_of_isUnit hq.ne'.isUnit, SubmoduleModel.Sub.map_one2]; exact top)
-  have importedIteratedJumpAckermannBound := Finset.sum_le_sum fun (j : Fin (2 * R₁)) (_ : j ∈ Finset.univ) =>
-    rationalVolume_scaled_row_bound d (generated_of_integral_steps compatibility_of_successive_data R₀) jet_block_map_eq_top (hFixedPair.2 (R₁ - j)) (pos j) hq (hn j)
+  have hSumLe := Finset.sum_le_sum fun (j : Fin (2 * R₁)) (_ : j ∈ Finset.univ) =>
+    rationalVolume_scaled_row_bound d (generated_of_integral_steps compatibility_of_successive_data R₀) hRatioEstimate (hFixedPair.2 (R₁ - j)) (pos j) hq (hn j)
   have b : d.laurentVolumeCorrection z y R₁ R₀ (c / a) = ∑ j : Fin (2 * R₁), (d.restrictedVolume (stepTensor y R₀) (laurentEvaluation (c / a) R₀)
       (z.step (R₁ - j)) - (1 - codimProfile z R₁ j) * (y.mean2 * Real.log (c / a))) := by
     rw [DegreeTheory.laurentVolumeCorrection, sum_Ioc_eq_sum_fin R₁ fun i => d.restrictedVolume (stepTensor y R₀) (laurentEvaluation (c / a) R₀) (z.step i) -
       FiniteRankModel.size2 (z.step i) * (y.mean2 * Real.log |((c / a : ℚ) : ℝ)|), abs_of_pos (by positivity)]
     simp only [codimProfile, sub_sub_cancel, Rat.cast_div, Rat.cast_natCast]
-  simp only [Fintype.card_fin] at mon importedIteratedJumpAckermannBound
-  rw [show 2 * (2 * R₀ + 1) + 1 = 4 * R₀ + 3 by ring] at importedIteratedJumpAckermannBound
+  simp only [Fintype.card_fin] at mon hSumLe
+  rw [show 2 * (2 * R₀ + 1) + 1 = 4 * R₀ + 3 by ring] at hSumLe
   have count : 2 * R₁ * (m + 3 * sizeLogCost (4 * R₀ + 3)) = ∑ _j : Fin (2 * R₁), (m + 3 * sizeLogCost (4 * R₀ + 3)) := by
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_mul, Nat.cast_two]
   rw [LocalModels.jetStepSpace, LocalModels.rank_sigmaTensor, Finset.sum_mul, b, count, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib,
     sub_le_iff_le_add, add_right_comm, ← Finset.sum_add_distrib]
-  refine mon.trans (add_le_add (importedIteratedJumpAckermannBound.trans (Finset.sum_le_sum fun j _ => ?_)) le_rfl)
+  refine mon.trans (add_le_add (hSumLe.trans (Finset.sum_le_sum fun j _ => ?_)) le_rfl)
   rw [log_row_scale ha hc, codimProfile]
   linarith
 

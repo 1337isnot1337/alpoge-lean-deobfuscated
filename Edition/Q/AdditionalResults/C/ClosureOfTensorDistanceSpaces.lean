@@ -64,48 +64,48 @@ lemma Base.hom_isSaturated {D} (h : D ∈ Base K Y) {ε : ℝ} (ε0 : 0 < ε) : 
     (fun ω => Sum.elim id fun q => if ω < q.2.2 then q.2.1 else q.1) fun _ _ => rfl
   obtain ⟨k, hk⟩ : ∃ k : ℝ → Fin (n + 1), ∀ r, (k r).1 = min ⌊r * n⌋₊ n :=
     ⟨fun r => ⟨_, Nat.lt_succ_of_le (min_le_right ..)⟩, fun _ => rfl⟩
-  have hkLe3 := fun r => Nat.le_of_lt_succ (k r).2
-  have k1_2 : ∀ r, 0 ≤ r → r ≤ 1 → ((k r).1 : ℝ) ≤ r * n ∧ r * n ≤ (k r).1 + 1 := fun r hrZeroCond r1 => by
+  have hKLeN := fun r => Nat.le_of_lt_succ (k r).2
+  have hKBounds : ∀ r, 0 ≤ r → r ≤ 1 → ((k r).1 : ℝ) ≤ r * n ∧ r * n ≤ (k r).1 + 1 := fun r hLowerPos r1 => by
     rw [hk, min_eq_left (Nat.floor_le_of_le (mul_le_of_le_one_left n0.le r1))]
     exact ⟨Nat.floor_le (by positivity), (Nat.lt_floor_add_one _).le⟩
   have two : ∀ r (A B : ℝ), ∑ ω ∈ range n, (if ω < (k r).1 then A else B) =
       (k r).1 * A + (n - (k r).1) * B := fun r A B => by
     rw [sum_congr rfl (g := fun ω => B + (if ω < (k r).1 then 1 else 0) * (A - B)) fun ω _ => by
       split_ifs <;> ring, sum_add_distrib, ← sum_mul, sum_boole,
-      show (range n).filter (· < (k r).1) = range (k r).1 by ext; have := hkLe3 r; simp; omega]
+      show (range n).filter (· < (k r).1) = range (k r).1 by ext; have := hKLeN r; simp; omega]
     simp; ring
   have a1 := fun x y r => (H (.inl x) (.inr (x, y, k r))).trans (le_of_eq
     ((sum_congr rfl fun ω _ => apply_ite (d φ x) ..).trans (two r _ _)))
   have a2 := fun x y r => (H (.inr (x, y, k r)) (.inl y)).trans (le_of_eq
     ((sum_congr rfl fun ω _ => apply_ite (d φ · y) ..).trans (two r _ _)))
-  have hMulLeftLe := fun x y x' y' r => (H (.inr (x, y, k r)) (.inr (x', y', k r))).trans (le_of_eq
+  have hSameKBound := fun x y x' y' r => (H (.inr (x, y, k r)) (.inr (x', y', k r))).trans (le_of_eq
     ((sum_congr rfl fun ω _ => apply_ite₂ (d φ) ..).trans (two r _ _)))
-  simp only [h.d_self] at a1 a2 hMulLeftLe
+  simp only [h.d_self] at a1 a2 hSameKBound
   have fin : ∀ {u v : ℝ}, n * u ≤ n * v + 1 → s * u ≤ s * v + ε := fun q =>
     le_of_mul_le_mul_left (by linarith [mul_le_mul_of_nonneg_left q s0.le]) n0
   refine ⟨_, ⟨_, _, _, ‹_›, φ', s, Sum.map f fun q => (f q.1, f q.2.1, k q.2.2), h', s0, rfl⟩,
-    fun u v => by simp [e], fun x y r => ?_, fun r hrZeroCond r1 x y => ⟨?_, ?_, fun r' l l' => ?_,
+    fun u v => by simp [e], fun x y r => ?_, fun r hLowerPos r1 x y => ⟨?_, ?_, fun r' l l' => ?_,
     fun x' y' => ?_⟩⟩ <;> simp only [Sum.map_inl, Sum.map_inr, mul_left_comm _ s, ← mul_add s] <;>
     have d0 := h.d_nonneg (f x) (f y) <;> have d1 := h.d_le_one (f x) (f y)
   · refine mul_le_mul_of_nonneg_left (le_of_mul_le_mul_left ?_ n0) s0.le
-    linarith [a1 (f x) (f y) r, mul_le_mul_of_nonneg_right ((Nat.cast_le (α := ℝ)).2 (hkLe3 r)) d0]
+    linarith [a1 (f x) (f y) r, mul_le_mul_of_nonneg_right ((Nat.cast_le (α := ℝ)).2 (hKLeN r)) d0]
   · refine mul_le_mul_of_nonneg_left (le_of_mul_le_mul_left ?_ n0) s0.le
-    linarith [a1 (f x) (f y) r, mul_le_mul_of_nonneg_right (k1_2 r hrZeroCond r1).1 d0]
-  · exact fin (by linarith [a2 (f x) (f y) r, mul_le_mul_of_nonneg_right (k1_2 r hrZeroCond r1).2 d0])
+    linarith [a1 (f x) (f y) r, mul_le_mul_of_nonneg_right (hKBounds r hLowerPos r1).1 d0]
+  · exact fin (by linarith [a2 (f x) (f y) r, mul_le_mul_of_nonneg_right (hKBounds r hLowerPos r1).2 d0])
   · have := (H (.inr (f x, f y, k r)) (.inr (f x, f y, k r'))).trans (le_of_eq (h.sum_distance_two_cutoffs (by
-      simp only [hk]; gcongr) (hkLe3 r') ..))
+      simp only [hk]; gcongr) (hKLeN r') ..))
     rw [h.d_self] at this
-    exact fin (by linarith [mul_le_mul_of_nonneg_right (k1_2 r hrZeroCond r1).2 d0,
-      mul_le_mul_of_nonneg_right (k1_2 r' (hrZeroCond.trans l) l').1 d0])
-  · exact fin (by linarith [hMulLeftLe (f x) (f y) (f x') (f y') r, h.d_le_one (f x) (f x'),
-      mul_le_mul_of_nonneg_right (k1_2 r hrZeroCond r1).2 (h.d_nonneg (f x) (f x')),
-      mul_le_mul_of_nonneg_right (k1_2 r hrZeroCond r1).1 (h.d_nonneg (f y) (f y'))])
+    exact fin (by linarith [mul_le_mul_of_nonneg_right (hKBounds r hLowerPos r1).2 d0,
+      mul_le_mul_of_nonneg_right (hKBounds r' (hLowerPos.trans l) l').1 d0])
+  · exact fin (by linarith [hSameKBound (f x) (f y) (f x') (f y') r, h.d_le_one (f x) (f x'),
+      mul_le_mul_of_nonneg_right (hKBounds r hLowerPos r1).2 (h.d_nonneg (f x) (f x')),
+      mul_le_mul_of_nonneg_right (hKBounds r hLowerPos r1).1 (h.d_nonneg (f y) (f y'))])
 
 lemma asymptotic_cost_le {F G : (Y → Y → ℝ) → ℝ} {D} (h : D ∈ closure (Base K Y)) (hF : Continuous F)
     (hG : Continuous G) (H : ∀ D ∈ Base K Y, F D ≤ G D) : F D ≤ G D :=
   closure_minimal H (isClosed_le hF hG) h
 
-macro "relativeAlgebraicClosure" : tactic => `(tactic| (
+macro "prove_predicate_closed" : tactic => `(tactic| (
   simp only [Set.ofPred_and, Set.ofPred_forall]
   repeat' first
     | exact isClosed_closure.preimage continuous_snd

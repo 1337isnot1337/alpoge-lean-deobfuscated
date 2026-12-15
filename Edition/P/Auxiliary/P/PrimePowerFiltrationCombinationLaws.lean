@@ -18,7 +18,7 @@ noncomputable section
 namespace AuxiliaryTheory.EffectiveMixedShimuraModelForm
 open MetricCone
 
-section Bounds6
+section DimensionTheory4
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {k : ℕ}
 open Classical in
 def genericFiberOrZero [Infinite K] (hM : M.mass2 = 1) (N : Fin k → OnePoint K) (z : Fin k → M.F) (s : K × K) : M.F :=
@@ -30,7 +30,7 @@ def perfectFieldFiltration [Infinite K] (p : ℕ) [Fact p.Prime] [CharP K p] [Pe
 def zeroOneInfinity (K : Type) [Field K] : Fin 3 → OnePoint K := ![((0 : K) : OnePoint K), ((1 : K) : OnePoint K), OnePoint.infty]
 def adjustFiltration (ρ : ℕ) (x : M.F) : M.F := (x.discretize 1 0 one_pos).truncate2 ρ
 def component2 (W : EquivariantModel K) (l : ℝ≥0) {Γ : Type} (Z : SampleDomain → Γ) : W.M.F := l • W.F (PartitionPath.F (Setoid.ker Z))
-end Bounds6
+end DimensionTheory4
 
 variable {p : ℕ} [Fact p.Prime] [NeZero p]
 def residueProjectivePoint (s : ZMod p) : OnePoint (AlgebraicClosure (ZMod p)) := (algebraMap (ZMod p) (AlgebraicClosure (ZMod p)) s :)
@@ -53,15 +53,15 @@ structure PrimePowerCombinationLaws {W : PrimeCoordinates.ResidueClosureModel p}
   shearMatrix : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) a (α γ : σ) (β χ : ZMod (p ^ n)),
     α ≠ γ → IsUnit β → Uniform2 (fun ω α => E α ω) → (∀ m, level2 (fun j => a (α, j)) m ≤ level2 (fun j => a (γ, j)) m) →
     ζ (Function.update E α fun ω => β * E α ω + χ * E γ ω) a = ζ E a
-  hApproxShift : ∀ {Δ : Type} (E : SampleDomain → ZMod (p ^ n)) (Z : SampleDomain → Δ) (f : Δ → ZMod (p ^ n)) a, Uniform2 E → Indep E Z →
+  independent_shift : ∀ {Δ : Type} (E : SampleDomain → ZMod (p ^ n)) (Z : SampleDomain → Δ) (f : Δ → ZMod (p ^ n)) a, Uniform2 E → Indep E Z →
     ∑ j, a ((), j) ≤ 1 →
     ζ (fun _ : Unit => fun ω => E ω + f (Z ω)) a ⊞₂ component2 W l Z = ζ (fun _ : Unit => E) a ⊞₂ component2 W l Z
   mod : ∀ (E E' : SampleDomain → ZMod (p ^ n)) a, Uniform2 E → Uniform2 E' →
     dist (ζ (fun _ : Unit => E) a) (ζ (fun _ : Unit => E') a) ≤
       4 * (l * ∑ j, a ((), j)) * √(PrimeCoordinates.H fun ω => E ω - E' ω)
-  indep_fiber : ∀ {Δ : Type} (E : SampleDomain → ZMod (p ^ n)) (Z : SampleDomain → Δ) a, Uniform2 E → Indep E Z →
+  independentZeta : ∀ {Δ : Type} (E : SampleDomain → ZMod (p ^ n)) (Z : SampleDomain → Δ) a, Uniform2 E → Indep E Z →
     MetricCone.pairing2 (ζ (fun _ : Unit => E) a) (component2 W 1 fun ω => (E ω, Z ω)) = mass2 n κ₁ fun j => a ((), j)
-  family_mem : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) a,
+  combination_mem : ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) a,
     Uniform2 (fun ω α => E α ω) → PrimeCoordinates.IsGenerated W (ζ E a)
   prod : ∀ {σ Δ : Type} [Fintype σ] [DecidableEq σ] (E : σ → SampleDomain → ZMod (p ^ n)) (Z : SampleDomain → Δ) a b
     (y y' : W.M.F), Uniform2 (fun ω α => E α ω) → Indep (fun ω α => E α ω) Z → PrimeCoordinates.IsGeneratedFixed W Z y → PrimeCoordinates.IsGeneratedFixed W Z y' →

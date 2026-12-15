@@ -49,7 +49,7 @@ theorem shift_shift_unit (t φ : ℝ) : T.scale2 t (T.scale2 (φ - t) (T.o.pow �
 
 theorem shifted_unit_antitone {φ φ' : ℝ} (h : φ ≤ φ') : T.scale2 φ' (T.o.pow ι) ≤ T.scale2 φ (T.o.pow ι) := by
   rw [← shift_shift_unit (φ' - φ) φ', sub_sub_cancel]
-  exact T.pow_le_pow_of_le _ (sub_nonneg.2 h) _ (T.baseLe ι (shifted_unit_mem φ))
+  exact T.pow_le_pow_of_le _ (sub_nonneg.2 h) _ (T.closure3 ι (shifted_unit_mem φ))
 
 theorem map_shifted_unit_le (φ : ℝ) (g : Matrix κ ι ℤ) : (T.scale2 φ (T.o.pow ι)).map g ≤ T.scale2 φ (T.o.pow κ) := by
   have h := shift_map_sup φ g (T.base_mem_closed ι) (T.base_mem_closed κ)

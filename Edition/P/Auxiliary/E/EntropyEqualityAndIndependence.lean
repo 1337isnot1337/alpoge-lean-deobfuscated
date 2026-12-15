@@ -66,19 +66,19 @@ theorem prob_eq_of_entropy_eq_crossEntropy [Nonempty Ω] (Y : Ω → α) (q : α
 theorem prob_inter_eq_mul_of_entropy_add {Y : Ω → α} {Z : Ω → β} (h : H (fun ω => (Y ω, Z ω)) = H Y + H Z) (a : α) (b : β) :
     prob (fun ω => Y ω = a ∧ Z ω = b) = prob (fun ω => Y ω = a) * prob fun ω => Z ω = b := by
   classical
-  rcases isEmpty_or_nonempty Ω with hOmegaPos | hOmegaPos
+  rcases isEmpty_or_nonempty Ω with hOmega | hOmega
   · simp [prob]
   have hY : ∀ ω, Y ω ∈ insert a (Finset.univ.image Y) := fun ω => by simp
-  have hDataZ : ∀ ω, Z ω ∈ insert b (Finset.univ.image Z) := fun ω => by simp
-  have hProbY : ∀ ω, 0 < prob fun ω' => Y ω' = Y ω := fun ω => prob_pos_of_mem (ω := ω) rfl
-  have hProbZ : ∀ ω, 0 < prob fun ω' => Z ω' = Z ω := fun ω => prob_pos_of_mem (ω := ω) rfl
+  have hZMemInsert : ∀ ω, Z ω ∈ insert b (Finset.univ.image Z) := fun ω => by simp
+  have hYFiberPos : ∀ ω, 0 < prob fun ω' => Y ω' = Y ω := fun ω => prob_pos_of_mem (ω := ω) rfl
+  have hZFiberPos : ∀ ω, 0 < prob fun ω' => Z ω' = Z ω := fun ω => prob_pos_of_mem (ω := ω) rfl
   rw [prob_congr (q := fun ω => (Y ω, Z ω) = (a, b)) fun _ => Prod.mk_inj.symm]
   refine prob_eq_of_entropy_eq_crossEntropy (fun ω => (Y ω, Z ω)) (fun c => prob (fun ω => Y ω = c.1) * prob fun ω => Z ω = c.2)
-    (fun ω => mul_pos (hProbY ω) (hProbZ ω)) _ (fun ω => Finset.mk_mem_product (hY ω) (hDataZ ω))
+    (fun ω => mul_pos (hYFiberPos ω) (hZFiberPos ω)) _ (fun ω => Finset.mk_mem_product (hY ω) (hZMemInsert ω))
     (fun _ _ => mul_nonneg (prob_nonneg _) (prob_nonneg _)) ?_ ?_ (a, b) (by simp)
   · rw [Finset.sum_product' (f := fun a b => prob (fun ω => Y ω = a) * prob fun ω => Z ω = b), ← Finset.sum_mul_sum,
-      sum_prob_eq_one Y hY, sum_prob_eq_one Z hDataZ, one_mul]
-  · simp only [fun ω => Real.log_mul (hProbY ω).ne' (hProbZ ω).ne', neg_add, Finset.sum_add_distrib, add_div]
+      sum_prob_eq_one Y hY, sum_prob_eq_one Z hZMemInsert, one_mul]
+  · simp only [fun ω => Real.log_mul (hYFiberPos ω).ne' (hZFiberPos ω).ne', neg_add, Finset.sum_add_distrib, add_div]
     rw [h, entropy_eq_average_neg_log Y, entropy_eq_average_neg_log Z]
 
 end AuxiliaryTheory.FiniteEntropy

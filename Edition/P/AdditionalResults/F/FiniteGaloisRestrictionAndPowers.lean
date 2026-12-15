@@ -20,7 +20,7 @@ noncomputable def toRatAlgAut : RingAut AlgNumbers →* (AlgNumbers ≃ₐ[ℚ] 
   map_one' := rfl
   map_mul' _ _ := rfl
 
-theorem exists_subquotient_orderHom (S : Finset AlgNumbers) : ∃ (L : ComplexSubfield) (_ : FiniteDimensional ℚ L)
+theorem exists_finite_galois_restriction (S : Finset AlgNumbers) : ∃ (L : ComplexSubfield) (_ : FiniteDimensional ℚ L)
     (r : RingAut AlgNumbers →* (L ≃ₐ[ℚ] L)), (∀ a ∈ S, a ∈ L) ∧ ∀ g (y : L), (r g y : AlgNumbers) = g y := by
   let L := FiniteGaloisIntermediateField.adjoin ℚ (S : Set AlgNumbers)
   have : Normal ℚ L.toIntermediateField := L.isGalois.to_normal
@@ -30,7 +30,7 @@ theorem exists_subquotient_orderHom (S : Finset AlgNumbers) : ∃ (L : ComplexSu
 
 theorem exists_pow_fixes_finset (S : Finset AlgNumbers) (g : RingAut AlgNumbers) :
     ∃ n ≠ 0, ∀ a ∈ S, (g ^ n) a = a := by
-  obtain ⟨L, _, r, hS, hr⟩ := exists_subquotient_orderHom S
+  obtain ⟨L, _, r, hS, hr⟩ := exists_finite_galois_restriction S
   refine ⟨Nat.card (L ≃ₐ[ℚ] L), Nat.card_pos.ne', fun a ha => ?_⟩
   have := hr (g ^ Nat.card (L ≃ₐ[ℚ] L)) ⟨a, hS a ha⟩
   rw [map_pow, pow_card_eq_one'] at this

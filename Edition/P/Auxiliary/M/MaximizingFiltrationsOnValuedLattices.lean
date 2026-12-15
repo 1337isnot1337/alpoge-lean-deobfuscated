@@ -22,7 +22,7 @@ structure DegreeConditions (P : Sublattice L) (d : L → ℝ) : Prop where
   top_mem : ⊤ ∈ P
   bot : d ⊥ = 0
   sup : ∀ a ∈ P, ∀ b ∈ P, d a + d b ≤ d (a ⊔ b) + d (a ⊓ b)
-  closed2 : ∀ T c, (∀ ε > 0, ∃ S ∈ P, dist2 S T < ε ∧ c - ε < d S) → T ∈ P ∧ c ≤ d T
+  upperSemicontinuous2 : ∀ T c, (∀ ε > 0, ∃ S ∈ P, dist2 S T < ε ∧ c - ε < d S) → T ∈ P ∧ c ≤ d T
   bdd : ∃ C, ∀ S ∈ P, d S ≤ C
 
 def IsMaximizer (P : Sublattice L) (d : L → ℝ) (a : ℝ) (S : L) : Prop :=
@@ -55,7 +55,7 @@ include hd
 theorem mem_and_le_degree_of_tendsto {ι : Type*} {l : Filter ι} [l.NeBot] {S : ι → L} {u : ι → ℝ} {T : L} {c : ℝ}
     (hS : ∀ᶠ i in l, S i ∈ P ∧ u i ≤ d (S i)) (lim : Tendsto (fun i => dist2 (S i) T) l (𝓝 0))
     (hu : Tendsto u l (𝓝 c)) : T ∈ P ∧ c ≤ d T := by
-  refine hd.closed2 T c fun ε hε => ?_
+  refine hd.upperSemicontinuous2 T c fun ε hε => ?_
   obtain ⟨i, h₁, h₂, h₃⟩ :=
     (hS.and ((lim.eventually_lt_const hε).and (hu.eventually_const_lt (sub_lt_self c hε)))).exists
   exact ⟨S i, h₁.1, h₂, h₃.trans_le h₁.2⟩

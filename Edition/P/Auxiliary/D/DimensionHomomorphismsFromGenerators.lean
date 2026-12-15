@@ -62,7 +62,7 @@ theorem dim_eq_on_generated_submodules {P : SubmoduleModel.{u} R} (φ : P.Hom M.
     · exact ⟨j, e ▸ hφ j, e ▸ hψ j⟩
     · exact ⟨none, by rw [e, φ.app_top, hU], by rw [e, ψ.app_top, hV]⟩
   choose a ha ha' using tag
-  simp only [Hom.mapCompat, Hom.app_inf, Hom.comapComm, Hom.app_bot, Hom.app_pi, ha, ha', dim_map_inf_ker_eq_dim_sub,
+  simp only [Hom.mapComm, Hom.app_inf, Hom.comapComm, Hom.app_bot, Hom.app_pi, ha, ha', dim_map_inf_ker_eq_dim_sub,
     map_stack_eq_iSup_map_vector]
   exact congrArg₂ (· - ·) (h a (Matrix.of fun r i => Matrix.fromRows p k r ((), i))).symm
     (h a (Matrix.of fun r i => k r ((), i))).symm

@@ -103,7 +103,7 @@ theorem iSup_scaled_eq_map {R : Type} [CommRing R] {M : SubmoduleModel.{u} R} {�
     rw [sum]
     exact Submodule.sum_mem _ fun i _ => Submodule.mem_iSup_of_mem i (mem_vectorImage.2 ⟨_, mem_pi2.1 hx i, rfl⟩)
 
-section FieldData
+section ValuationPreservingHom
 variable {L L' : Type*} [CompleteValuedLattice L] [CompleteValuedLattice L'] (f : BoundedLatticeHom L L') (hWitness : ∀ a, val (f a) = val a)
 include hWitness
 
@@ -122,6 +122,6 @@ theorem map_iInf2 {J : Sort*} (a : J → L) : f (⨅ j, a j) = ⨅ j, f (a j) :=
   rw [iInf_plift_down, ← hWitness (s.inf _), map_finset_inf] at hs
   rw [hWitness]
   exact (ValuedLattice.val_mono (Finset.le_inf fun j _ => iInf_le (fun j => f (a j)) j.down)).trans hs.le
-end FieldData
+end ValuationPreservingHom
 
 end AuxiliaryTheory.MeasuredSystem2

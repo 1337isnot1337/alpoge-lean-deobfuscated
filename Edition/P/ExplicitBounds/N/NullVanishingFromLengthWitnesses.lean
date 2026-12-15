@@ -79,16 +79,16 @@ theorem null_vanishing_of_length_certificate (span : FiltrationTransfer) (hι : 
         LatticeExpression (Constraint (PrimeDefects ι κ φ s) (PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k))) → ℝ}
     (hρ : ∀ c, (ρ c).totalDegree ≤ k ∧ (p : ℤ) ^ n ∣ eval z (ρ c))
     (hu : ∀ j, j < s → ∀ f, (u j f).totalDegree ≤ k)
-    (hp : Size2.sz k < p) (hN : (Size2.sz k : ℝ) ≤ N) (hNCubeLe : N ^ 3 ≤ p)
+    (hp : Size2.sz k < p) (hN : (Size2.sz k : ℝ) ≤ N) (hCubeLePrime : N ^ 3 ≤ p)
     (hy : TupleCongruent p n y' (evaluationTuple (s := s) (k := k) n z ρ u))
     (he : 0 ≤ e) (importedHeightGapProof : (2 * s + 8) * e ≤ baseMargin k s)
     (attachUnit : (8 * (k : ℝ) ^ 4 + 2) ^ s * (32 * k ^ 4 + 1 + 1 / baseMargin k s) ≤ Size2.sz k)
     (additionLawsExistIff : AdmissibleLength p (defectDepth ι κ φ n s) N e (Size2.sz k) y' len) {x : ParameterTuple ι φ s k}
     {dp : PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k) → PrimeDefects ι κ φ s → ℝ} {dq : Fin s → φ → ℝ}
-    (hDeg5 : ∀ (i : Fin s) (f : φ), dp (.inr (.inl i)) (.inr (.inr (.inl (i, f)))) = dq i f)
-    (hGapLe : tupleSumBounds x dq)
+    (hDp : ∀ (i : Fin s) (f : φ), dp (.inr (.inl i)) (.inr (.inr (.inl (i, f)))) = dq i f)
+    (hGap2 : tupleSumBounds x dq)
     (hR : satisfiesRuleBounds (tupleRuleSystem ι κ φ n s k x) (vertexWeight e) len dp (2 * e) (1 / (Size2.sz k : ℕ)))
-    {g : ℕ → φ → ℕ} {τ : ι → ℝ} {γ : ℕ → ℝ} (hMemAll : tupleApproximates x g τ γ) :
+    {g : ℕ → φ → ℕ} {τ : ι → ℝ} {γ : ℕ → ℝ} (hConstantCase2 : tupleApproximates x g τ γ) :
         wittVanishingCondition n s k p z ρ u g τ γ := by
   intro F hF
   by_contra hNonzero
@@ -101,8 +101,8 @@ theorem null_vanishing_of_length_certificate (span : FiltrationTransfer) (hι : 
   let i' : Fin s := ⟨i, hi⟩
   have hCombined := stage_product_satisfaction_reduction translated_weight_congruence renamed_product_weight_bound embedded_weight_bounds
       relation_monomial_constraint
-      lift_power_constraint taylor_remainder_constraint ι κ φ n s k hι hκ hφ hn hnk hL z ρ u g τ γ x p N y' hMemAll
-    (fun c => (hρ c).1) hu hp hN hNCubeLe hy i' (fun _ => G) (fun _ => hG)
+      lift_power_constraint taylor_remainder_constraint ι κ φ n s k hι hκ hφ hn hnk hL z ρ u g τ γ x p N y' hConstantCase2
+    (fun c => (hρ c).1) hu hp hN hCubeLePrime hy i' (fun _ => G) (fun _ => hG)
   have hEvalResidue : ev (PrimeFieldClosure p) (defectDepth ι κ φ n s) (integerWittPoint p (PrimeFieldClosure p) (y' (.inr (.inl i'))))
       (∏ _a : Fin (stageExponent2 k s (i' + 1) N), embedBase (κ := κ) (φ := φ) (s := s) p n G)
           ≠ 0 := by
@@ -121,7 +121,7 @@ theorem null_vanishing_of_length_certificate (span : FiltrationTransfer) (hι : 
           (three.trans (theta_le_stageMargin hL.pos _)) hR).1
       (weightBelow_to_indicator_and_unit p _ (stageSlots (ι := ι) (φ := φ) κ i') hNPos.le
           (three.trans (theta_le_tailThreshold k s _)) hR).2
-  exact low.not_gt (grid_extension_length_estimate span hL hk hn hρ hu hp hNPos hy he importedHeightGapProof attachUnit additionLawsExistIff hDeg5 hGapLe hR i')
+  exact low.not_gt (grid_extension_length_estimate span hL hk hn hρ hu hp hNPos hy he importedHeightGapProof attachUnit additionLawsExistIff hDp hGap2 hR i')
 
 theorem null_vanishing_of_tuple_witnesses (span : FiltrationTransfer) {J₀ J₁ Q : ℕ} (h₀ : J₀ ≤ J₁)
     (h₁ : (Q + 1) * Size2.sz k ≤ J₁) (hι : Fintype.card ι ≤ k)
@@ -155,7 +155,7 @@ theorem null_vanishing_of_tuple_witnesses (span : FiltrationTransfer) {J₀ J₁
       (stage_weights_admissible hOneLeK he importedHeightGapProof x) J hJZeroLe M hM hM'
   refine ⟨q, hq, hMBound, hTwoLe, ?_⟩
   intro y ex ρ hy2 hρ hRhoSpec
-  obtain ⟨p, hp, N, hNotDvdProduct, hkp, hkLe, hNCubeLe, hPrimeSpec⟩ := hBoundSpec _ _
+  obtain ⟨p, hp, N, hNotDvdProduct, hkp, hkLe, hCubeLePrime, hPrimeSpec⟩ := hBoundSpec _ _
     (tuple_data_admissibility polynomial_evaluation_height_bound ι κ φ n s k hι hκ hφ hn hnk hL Q J pl w g τ γ M q y ex
         ρ x hSuccQMulSizeLeJ hτ
       (fun j hj => ⟨(hGamma j hj).1, (hGamma j hj).2.1⟩) hMBound hy2 (fun i => (hρ i).1) hRhoSpec hA)
@@ -166,7 +166,7 @@ theorem null_vanishing_of_tuple_witnesses (span : FiltrationTransfer) {J₀ J₁
     hp.out hpq (fun i => (hρ i).2) hRhoSpec hz
   obtain ⟨len, additionLawsExistIff, rules⟩ := hPrimeSpec _ hrep
   exact null_vanishing_of_length_certificate span hι hκ hφ hn hnk hL (fun c => ⟨(hρ c).1.1, hRepSpec c⟩)
-    (fun j _ f => by rw [totalDegree_X]; exact hOneLeK) hkp hkLe hNCubeLe
+    (fun j _ f => by rw [totalDegree_X]; exact hOneLeK) hkp hkLe hCubeLePrime
         (fun _ _ => Int.ModEq.refl _) he importedHeightGapProof attachUnit additionLawsExistIff
     (dq := fun i f => integerLogHeight (w i f) / J) (fun _ _ => rfl) hG rules hA
 

@@ -132,12 +132,12 @@ theorem matched_finset_inf {Y : Finset ℝ} (hY : Y.Nonempty) (x : ℝ → Tag C
 
 private theorem tendsto_rel_both_zero {ε : ℕ → ℝ≥0∞} (hε : Tendsto ε atTop (𝓝 0)) {Y Z : ℕ → Finset ℝ}
     (hY : ∀ n, ρ.M.rel ((Y n).inf fun y => ρ.U ⟨γ y, c - y * b⟩ ⊔ ρ.K k₀) (ρ.cut2 k₀ γ c b) ≤ ε n)
-    (hZ3 : ∀ n, Y n ⊆ Z n) (hDataZ : ∀ n, ∀ y ∈ Z n, 0 ≤ y) :
+    (hSubset15 : ∀ n, Y n ⊆ Z n) (hDataZ : ∀ n, ∀ y ∈ Z n, 0 ≤ y) :
     Tendsto (fun n => ρ.M.rel ((Z n).inf fun y => ρ.U ⟨γ y, c - y * b⟩ ⊔ ρ.K k₀) (ρ.cut2 k₀ γ c b) +
       ρ.M.rel (ρ.cut2 k₀ γ c b) ((Z n).inf fun y => ρ.U ⟨γ y, c - y * b⟩ ⊔ ρ.K k₀)) atTop (𝓝 0) := by
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hε (fun _ => zero_le) fun n => ?_
   rw [ρ.M.rel_eq_zero_of_le (Finset.le_inf fun y hy => cutOutInWeight_le ρ k₀ γ c b (hDataZ n y hy)), add_zero]
-  exact (ρ.M.rel_mono_left (inf_mono (hZ3 n)) _).trans (hY n)
+  exact (ρ.M.rel_mono_left (inf_mono (hSubset15 n)) _).trans (hY n)
 
 theorem ray_cuts_correspond : CorrespondingSubmodules ρ ρ' (fun _ : Unit => k₀) Unit (ρ.cut2 k₀ γ c b) (ρ'.cut2 k₀ γ c b) := by
   have pos : ∀ n : ℕ, (0 : ℝ≥0∞) < (n : ℝ≥0∞)⁻¹ := fun n => ENNReal.inv_pos.2 (ENNReal.natCast_ne_top n)

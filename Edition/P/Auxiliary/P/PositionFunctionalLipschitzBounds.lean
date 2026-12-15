@@ -19,7 +19,7 @@ variable {B A A' : Type} [Fintype B] [DecidableEq B] [Fintype A] [DecidableEq A]
 theorem g_eq_width_range (F : Flat) (y : A → EuclideanPlane) : F.g y = halfSupportIntegral2 (Set.range y) := by
   rw [← halfSupport_eq_halfPerimeter]
   rcases isEmpty_or_nonempty A with hA | hA
-  · rw [TensorValuation.g, F.zero_of_forall _ _ fun u => hA.elim u, zero_div, Subsingleton.elim y fun _ => 0, halfSupport_const]
+  · rw [TensorValuation.g, F.preservesRelation2 _ _ fun u => hA.elim u, zero_div, Subsingleton.elim y fun _ => 0, halfSupport_const]
   · exact F.g_eq_half_support_integral y
 
 theorem I_mono_range (ψ : GradedValuation R B G) (b : B) {pos : A → R} {pos' : A' → R} (h : Set.range pos ⊆ Set.range pos') :

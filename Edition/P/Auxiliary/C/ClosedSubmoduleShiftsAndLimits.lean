@@ -21,7 +21,7 @@ universe u
 
 namespace Closed2
 variable {T : Closed2} {ι κ : Type} [Fintype ι] [Fintype κ] {S S' U : T.Sub ι}
-theorem base_pow_mem_closed : T.o.pow ι ∈ T.C ι := T.baseLe ι (T.base_mem_closed ι)
+theorem base_pow_mem_closed : T.o.pow ι ∈ T.C ι := T.closure3 ι (T.base_mem_closed ι)
 theorem le_of_le_joinShiftedUnit (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) (h : ∀ φ : ℕ, S ≤ T.joinShiftedUnit φ S') : S ≤ S' :=
   ClosedSubmoduleTheory.le_of_le_joinShiftedUnit hS hS' h
 theorem shift_zero (hS : S ∈ T.C ι) : T.scale2 0 S = S :=
@@ -139,7 +139,7 @@ theorem tendsto_volume_joinShiftedUnit (hS : S ∈ T.L ι) :
   have lim := ((ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp tail).const_add (T.toMeasuredLattice.volume3 S)
   rw [ENNReal.toReal_zero, add_zero] at lim
   refine lim.congr fun φ => ?_
-  have h := MeasuredLattice.volume_sub_volume (N := T.toMeasuredLattice) ⟨_, ClosedSubmoduleTheory.lowSup_mem φ (T.baseLe ι hS)⟩ ⟨S, hS⟩
+  have h := MeasuredLattice.volume_sub_volume (N := T.toMeasuredLattice) ⟨_, ClosedSubmoduleTheory.lowSup_mem φ (T.closure3 ι hS)⟩ ⟨S, hS⟩
   rw [T.rel_eq_zero_of_le (ClosedSubmoduleTheory.height_le_append_identity φ S), ENNReal.toReal_zero, sub_zero] at h
   rw [Function.comp_apply, ← T.toMeasuredSystem.rel_sup_left_comm _ S]
   exact (sub_eq_iff_eq_add'.1 h).symm
@@ -148,28 +148,28 @@ theorem tendsto_rel_joinShiftedUnit (hS : S ∈ T.C ι) (hS' : S' ∈ T.C ι) :
 theorem stepIndex_eq_volume_sub (hS : S ∈ T.L ι) (hS' : S' ∈ T.L ι) :
     T.stepIndex S S' = T.toMeasuredLattice.volume3 S - T.toMeasuredLattice.volume3 S' :=
   (MeasuredLattice.volume_sub_volume (N := T.toMeasuredLattice) ⟨S, hS⟩ ⟨S', hS'⟩).symm
-private theorem stepIndex_eq_rel_sub_of_le {D : T.Sub ι} (h : D ≤ S) (h' : D ≤ S') (fin : T.rel S D ≠ ∞) (hFin : T.rel S' D ≠ ∞) :
+private theorem stepIndex_eq_rel_sub_of_le {D : T.Sub ι} (h : D ≤ S) (h' : D ≤ S') (fin : T.rel S D ≠ ∞) (hRelFinite : T.rel S' D ≠ ∞) :
     T.stepIndex S S' = (T.rel S D).toReal - (T.rel S' D).toReal := by
   have e := T.rel_add (le_inf h h') inf_le_left
   have e' := T.rel_add (le_inf h' h) inf_le_left
   rw [T.rel_refl] at e e'
   rw [e, ENNReal.add_ne_top] at fin
-  rw [e', ENNReal.add_ne_top] at hFin
-  rw [stepIndex, e, e', ENNReal.toReal_add fin.1 fin.2, ENNReal.toReal_add hFin.1 hFin.2, inf_comm S' S]
+  rw [e', ENNReal.add_ne_top] at hRelFinite
+  rw [stepIndex, e, e', ENNReal.toReal_add fin.1 fin.2, ENNReal.toReal_add hRelFinite.1 hRelFinite.2, inf_comm S' S]
   ring
 theorem stepIndex_add (h₁ : T.rel S S' ≠ ∞) (h₂ : T.rel S' S ≠ ∞) (h₃ : T.rel S' U ≠ ∞) (h₄ : T.rel U S' ≠ ∞) :
     T.stepIndex S U = T.stepIndex S S' + T.stepIndex S' U := by
-  have hFin : T.rel S' (S ⊓ S' ⊓ U) ≠ ∞ := by
+  have hRelFinite : T.rel S' (S ⊓ S' ⊓ U) ≠ ∞ := by
     refine ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨h₂, h₃⟩) ((T.rel_triangle _ (S ⊓ S') _).trans (add_le_add ?_ ?_))
     · rw [inf_comm, T.rel_refl]
     · rw [T.rel_refl]
       exact T.toMeasuredSystem.rel_mono_left inf_le_right U
   have fin : ∀ X, T.rel X S' ≠ ∞ → T.rel X (S ⊓ S' ⊓ U) ≠ ∞ := fun X hX =>
-    ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨hX, hFin⟩) (T.rel_triangle _ S' _)
+    ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨hX, hRelFinite⟩) (T.rel_triangle _ S' _)
   have l₁ : S ⊓ S' ⊓ U ≤ S := inf_le_left.trans inf_le_left
   have l₂ : S ⊓ S' ⊓ U ≤ S' := inf_le_left.trans inf_le_right
-  rw [stepIndex_eq_rel_sub_of_le l₁ inf_le_right (fin S h₁) (fin U h₄), stepIndex_eq_rel_sub_of_le l₁ l₂ (fin S h₁) hFin,
-    stepIndex_eq_rel_sub_of_le l₂ inf_le_right hFin (fin U h₄)]
+  rw [stepIndex_eq_rel_sub_of_le l₁ inf_le_right (fin S h₁) (fin U h₄), stepIndex_eq_rel_sub_of_le l₁ l₂ (fin S h₁) hRelFinite,
+    stepIndex_eq_rel_sub_of_le l₂ inf_le_right hRelFinite (fin U h₄)]
   ring
 theorem closedInf_antitone_tendsto {A : ℝ → T.Sub ι} (hA : ∀ t, A t ∈ T.C ι) (anti : Antitone A) :
     T.isClosedGLB (Set.range A) (T.closedInf (Set.range A)) ∧

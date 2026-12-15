@@ -16,9 +16,9 @@ variable {R S : Type} [CommRing R] [CommRing S] {Y : Scheme.{0}} {U : Y.Opens} {
 noncomputable def evalRingHom2 (h : ⊤ ≤ P ⁻¹ᵁ U) : Γ(Y, U) →+* R :=
   (P.appLE U ⊤ h ≫ (Scheme.ΓSpecIso (.of R)).hom).hom
 
-theorem ev_eq_modByMonic (h : ⊤ ≤ P ⁻¹ᵁ U) (s) : ev P U s = evalRingHom2 h s := dif_pos h
+theorem ev_eq_eval_hom (h : ⊤ ≤ P ⁻¹ᵁ U) (s) : ev P U s = evalRingHom2 h s := dif_pos h
 
-theorem alg_hom_eval (h : ⊤ ≤ P ⁻¹ᵁ U) (w : R →+* S) :
+theorem top_le_preimage_and_ev_spec_map (h : ⊤ ≤ P ⁻¹ᵁ U) (w : R →+* S) :
     ⊤ ≤ (specMap2 w ≫ P) ⁻¹ᵁ U ∧ ∀ s, ev (specMap2 w ≫ P) U s = w (ev P U s) := by
   have h' : ⊤ ≤ (specMap2 w ≫ P) ⁻¹ᵁ U := fun x _ => h (Set.mem_univ (specMap2 w x))
   refine ⟨h', fun s => ?_⟩
@@ -36,7 +36,7 @@ theorem rep (hU : IsAffineOpen U) (h : ⊤ ≤ P ⁻¹ᵁ U) : specMap2 (evalRin
 theorem ext (hU : IsAffineOpen U) (h : ⊤ ≤ P ⁻¹ᵁ U) (h' : ⊤ ≤ Q ⁻¹ᵁ U)
     (e : ∀ s, ev P U s = ev Q U s) : P = Q := by
   rw [← rep hU h, ← rep hU h', show evalRingHom2 h = evalRingHom2 h' from RingHom.ext fun s => by
-    rw [← ev_eq_modByMonic, ← ev_eq_modByMonic, e]]
+    rw [← ev_eq_eval_hom, ← ev_eq_eval_hom, e]]
 
 theorem ev_spec_map_from_spec (hU : IsAffineOpen U) (φ : Γ(Y, U) →+* R) :
     ⊤ ≤ (specMap2 φ ≫ hU.fromSpec) ⁻¹ᵁ U ∧ ∀ s, ev (specMap2 φ ≫ hU.fromSpec) U s = φ s := by
@@ -45,7 +45,7 @@ theorem ev_spec_map_from_spec (hU : IsAffineOpen U) (φ : Γ(Y, U) →+* R) :
     exact le_rfl
   refine ⟨h, fun s => ?_⟩
   have := Spec.map_injective ((cancel_mono hU.fromSpec).1 (rep hU h))
-  rw [ev_eq_modByMonic h]
+  rw [ev_eq_eval_hom h]
   exact congrArg (fun f => f.hom s) this
 
 theorem preimage_basic_open_iff_is_unit (h : ⊤ ≤ P ⁻¹ᵁ U) (s : Γ(Y, U)) :
@@ -69,7 +69,7 @@ theorem ProjectiveCoordCover.exists_coords_of_local_ring {R : Type} [CommRing R]
   have : P (IsLocalRing.closedPoint R) ∈ ⨆ j, c.U j := by rw [c.cover]; trivial
   obtain ⟨j, hj⟩ := TopologicalSpace.Opens.mem_iSup.1 this
   have h := (Scheme.preimage_eq_top_of_closedPoint_mem P hj).ge
-  have e : ev P (c.U j) (c.t j j) = 1 := by rw [c.one, ev_eq_modByMonic h, map_one]
+  have e : ev P (c.U j) (c.t j j) = 1 := by rw [c.one, ev_eq_eval_hom h, map_one]
   exact ⟨fun i => ev P (c.U j) (c.t j i), j, h, by simp [e], fun i => by simp [e]⟩
 
 theorem ProjectiveCoordCover.FieldInequalityAt.chart2 {R : Type} [CommRing R] {P : Spec (.of R) ⟶ X.left} {x : ι → R}
@@ -101,7 +101,7 @@ theorem ProjectiveCoordCover.FieldInequalityAt.map {R R' : Type} [CommRing R] [C
     {P : Spec (.of R) ⟶ X.left} {x : ι → R} (h : c.FieldInequalityAt P x) :
     c.FieldInequalityAt (specMap2 ψ ≫ P) fun i => ψ (x i) := by
   obtain ⟨j, h1, h2, h3⟩ := h
-  obtain ⟨k1_2, k2⟩ := alg_hom_eval h1 ψ
+  obtain ⟨k1_2, k2⟩ := top_le_preimage_and_ev_spec_map h1 ψ
   exact ⟨j, k1_2, h2.map ψ, fun i => by rw [k2, ← map_mul, ← h3]⟩
 
 theorem ProjectiveCoordCover.FieldInequalityAt.ext {R : Type} [CommRing R] {e : K →+* R} {P Q : spec e ⟶ X} {x : ι → R}
@@ -120,7 +120,7 @@ theorem ProjectiveCoordCover.FieldInequalityAt.exists_factor_of_surjective {F Ω
   have e1 : ∀ s, ∃ y, ψ y = evalRingHom2 h1 s := fun s => by
     obtain ⟨p, hp⟩ := c.gen j s
     refine ⟨eval₂ e (fun i => x i / x j) p, ?_⟩
-    rw [← ev_eq_modByMonic, hp Ω _ P h1, eval₂_comp_left]
+    rw [← ev_eq_eval_hom, hp Ω _ P h1, eval₂_comp_left]
     refine congrArg (eval₂ _ · p) (funext fun i => ?_)
     rw [Function.comp_apply, map_div₀, div_eq_iff h2.ne_zero, mul_comm]
     exact h3 i
@@ -146,7 +146,7 @@ theorem ProjectiveCoordCover.FieldInequalityAt.exists_factor_of_surjective {F Ω
     exact hg.symm.trans (congrArg Spec.map hEstimate12)
   · exact Ne.isUnit fun m => h2.ne_zero (by simp [m])
   · refine (h3 i).trans ?_
-    rw [map_mul, ev_eq_modByMonic h1, ← hf]
+    rw [map_mul, ev_eq_eval_hom h1, ← hf]
     exact congrArg (fun a => ψ (x j) * ψ a) (k2 _).symm
 
 theorem alg_closed_points_very_dense {Ω : Type} [Field Ω] [IsAlgClosed Ω] (e : K →+* Ω) (T : Over (Spec (.of K)))

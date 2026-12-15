@@ -68,11 +68,11 @@ theorem cancelsOnTriple_of_transfer {M' : FiniteRankModel.{0} K} {L : OnePoint K
 theorem projectiveTripleExtension_perturb (hM : M.mass2 = 1) {L : OnePoint K → TriBits M} (hL : IsProjectiveTripleExtension p L) (i : ℕ) :
     IsProjectiveTripleExtension p (perturbTriple L ((p : ℝ≥0) ^ i)⁻¹) where
   of_equiv2 s s' h := opposite_perturbTriple hM ((embed2 p).injective.ne h) (hL.of_equiv2 s s' h)
-  compat6 s := by
+  hPreservesExtremal s := by
     have ne : ((p : ℝ≥0) ^ i)⁻¹ ≠ 0 := inv_ne_zero (pow_ne_zero _ (Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero))
     refine (support_fiber_add_of_independent p (threeBranchMatrices K) (fun v => mapFiltration (doublingHom M) dim_doublingHom (L v)) (fun v => ((p : ℝ≥0) ^ i)⁻¹ • shiftOverlap M v)
       (embed2 p s) (indep_map_centered_line_steps hM) (fun v _ a => .gen ⟨_, rfl⟩) fun v _ a => .gen ⟨v, _, Filtration2.smul_step_of_ne_zero ne _ a⟩).trans ?_
-    rw [supportFiberLimit_map, hL.compat6 s, (projectiveTripleExtension_inv_pow p (centered_lines_triple_extension p hM) i).compat6 s, perturbTriple]
+    rw [supportFiberLimit_map, hL.hPreservesExtremal s, (projectiveTripleExtension_inv_pow p (centered_lines_triple_extension p hM) i).hPreservesExtremal s, perturbTriple]
 
 omit [IsAlgClosed K] in
 theorem dim_preserving_comp {N P : FiniteRankModel.{0} K} {φ : M.toSubmoduleModel.Hom N.toSubmoduleModel} (hφ : ∀ A, size2 (M := N) (φ.app Unit A) = size2 A)
@@ -87,12 +87,12 @@ structure admissibleDefect (L : OnePoint K → TriBits M) (r : ℝ) (ν : Measur
   N : FiniteRankModel.{0} K
   mass : N.mass2 = 1
   φ : M.toSubmoduleModel.Hom N.toSubmoduleModel
-  hDimRel : ∀ A : M.Sub Unit, size2 (M := N) (φ.app Unit A) = size2 A
+  hDim7 : ∀ A : M.Sub Unit, size2 (M := N) (φ.app Unit A) = size2 A
   T : OnePoint K → TriBits N
   indicator_midpoint_triple_extension : IsProjectiveTripleExtension p T
   eval_pairing_cancels : ∀ s s' y, s ≠ s' → Filtration2.CancelsOnSteps (L (embed2 p s)) (L (embed2 p s')) y →
-    Filtration2.CancelsOnSteps (T (embed2 p s)) (T (embed2 p s')) (mapFiltration φ hDimRel y)
-  dist_le : ∀ s, dist (T s) (mapFiltration φ hDimRel (L s)) ≤ r
+    Filtration2.CancelsOnSteps (T (embed2 p s)) (T (embed2 p s')) (mapFiltration φ hDim7 y)
+  dist_le : ∀ s, dist (T s) (mapFiltration φ hDim7 (L s)) ≤ r
   tail : ∀ s (A : ℝ≥0), ∃ y, Filtration2.SupportedIn y (A + r) ∧ dist (T s) y ≤ dist (L s) ((L s).truncate2 A)
   law : ∀ s, (T s).extendedGroupLaw = (L s).extendedGroupLaw ∗ ν
 
@@ -102,7 +102,7 @@ def admissibleDefect.topPath (hM : M.mass2 = 1) (hL : IsProjectiveTripleExtensio
   N := M
   mass := hM
   φ := Hom.id2 _
-  hDimRel _ := rfl
+  hDim7 _ := rfl
   T := L
   indicator_midpoint_triple_extension := hL
   eval_pairing_cancels _ _ _ _ k := k
@@ -115,16 +115,16 @@ def admissibleDefect.succ_of_scale_by_q [SFinite ν] (S : admissibleDefect p L r
   N := importedPlaneHeightTheorem S.N
   mass := mass_doubled S.mass
   φ := (doublingHom S.N).comp S.φ
-  hDimRel := dim_preserving_comp S.hDimRel dim_doublingHom
+  hDim7 := dim_preserving_comp S.hDim7 dim_doublingHom
   T := perturbTriple S.T ((p : ℝ≥0) ^ i)⁻¹
   indicator_midpoint_triple_extension := projectiveTripleExtension_perturb p S.mass S.indicator_midpoint_triple_extension i
   eval_pairing_cancels s s' y ne k := by
-    rw [mapFiltration_comp S.φ S.hDimRel _ dim_doublingHom]
+    rw [mapFiltration_comp S.φ S.hDim7 _ dim_doublingHom]
     exact cancelsOnSteps_perturbTriple S.mass ((embed2 p).injective.ne ne) (S.indicator_midpoint_triple_extension.of_equiv2 s s' ne) (S.eval_pairing_cancels s s' y ne k)
   dist_le s := by
-    rw [mapFiltration_comp S.φ S.hDimRel _ dim_doublingHom]
+    rw [mapFiltration_comp S.φ S.hDim7 _ dim_doublingHom]
     refine (dist_triangle_left _ _ (mapFiltration (doublingHom S.N) dim_doublingHom (S.T s))).trans ?_
-    have := (isometry_isoTransfer (doublingHom S.N) dim_doublingHom).dist_eq (S.T s) (mapFiltration S.φ S.hDimRel (L s))
+    have := (isometry_isoTransfer (doublingHom S.N) dim_doublingHom).dist_eq (S.T s) (mapFiltration S.φ S.hDim7 (L s))
     exact (add_le_add (dist_map_perturbTriple S.mass s).le (this.trans_le (S.dist_le s))).trans (by linarith)
   tail s A := by
     obtain ⟨y, hy, hyTail⟩ := S.tail s A

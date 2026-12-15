@@ -22,7 +22,7 @@ structure LowerSemiSubmodular (D : L → ℝ≥0∞) : Prop where
   bot : D ⊥ = 0
   top : D ⊤ = 0
   sub : ∀ x y, D (x ⊔ y) + D (x ⊓ y) ≤ D x + D y
-  lowerSemicontinuous : ∀ (x : ℕ → L) (y : L) (c : ℝ≥0∞), Tendsto (fun i => dist2 (x i) y) atTop (𝓝 0) → (∀ i, D (x i) ≤ c) → D y ≤ c
+  hLowerSemicont : ∀ (x : ℕ → L) (y : L) (c : ℝ≥0∞), Tendsto (fun i => dist2 (x i) y) atTop (𝓝 0) → (∀ i, D (x i) ≤ c) → D y ≤ c
 
 structure LipschitzSubmodular (N : ℝ) (f : L → ℝ) : Prop where
   bot : f ⊥ = 0
@@ -162,7 +162,7 @@ theorem iSup_lipschitzEnvelope_eq (hD : LowerSemiSubmodular D) (x : L) : ⨆ N, 
   rcases eq_or_ne c ∞ with rfl | hc'
   · exact le_top
   choose y hy using fun N => iInf_lt_iff.1 ((le_iSup (fun N => lipschitzEnvelope D N x) N).trans_lt hc)
-  refine hD.lowerSemicontinuous y x c ?_ fun N => le_self_add.trans (hy N).le
+  refine hD.hLowerSemicont y x c ?_ fun N => le_self_add.trans (hy N).le
   refine squeeze_zero' (Eventually.of_forall fun N => dist_nonneg2 _ _) ?_
     (tendsto_const_div_atTop_nhds_zero_nat c.toReal)
   filter_upwards [eventually_gt_atTop 0] with N hN

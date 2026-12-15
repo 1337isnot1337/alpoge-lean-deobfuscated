@@ -52,7 +52,7 @@ open Classical in
 theorem exists_fresh_box_noise : ExistsFreshBoxNoise := by
   intro τ _ I w
   have : Nonempty (∀ β, PiMeasureBox.box (w β)) := ⟨fun β => ⟨0, PiMeasureBox.zero_mem_box _⟩⟩
-  obtain ⟨E, J, hd, hE, hBoxAux⟩ := PrimeCoordinates.IteratedContraction.exists_nondegenerate_disjoint_support (∀ β, PiMeasureBox.box (w β)) I
+  obtain ⟨E, J, hd, hE, hBoxAux⟩ := PrimeCoordinates.EventMeasure.exists_nondegenerate_disjoint_support (∀ β, PiMeasureBox.box (w β)) I
   exact ⟨fun β ω => (E ω β : ℤ), J, hd,
     fun β _ _ h => congrArg (fun e => ((e β : PiMeasureBox.box (w β)) : ℤ)) (hBoxAux h),
     nondegenerate_box_law hE⟩

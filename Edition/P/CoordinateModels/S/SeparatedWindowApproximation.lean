@@ -32,10 +32,10 @@ theorem lo_lt_hi2 (hη : 0 < η) (hl : 0 < l) : lo η l < upperWindow η l := by
   nlinarith
 theorem window_bounds_of_subset (hη : 0 < η) (hl : 0 < l) (h : joinShiftedUnit η l ⊆ Set.Ioo 2 (p / 2 : ℝ)) :
     2 ≤ lo η l ∧ upperWindow η l ≤ p / 2 := (Set.Ioo_subset_Ioo_iff (lo_lt_hi2 hη hl)).1 h
-theorem window_parameters_of_bounds (hp : 7 ≤ p) (hη : 0 < η) (hHalf : η < 1 / 4) (hl : 0 < l) (h : 2 ≤ lo η l ∧ upperWindow η l ≤ p / 2) :
+theorem window_parameters_of_bounds (hp : 7 ≤ p) (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) (hl : 0 < l) (h : 2 ≤ lo η l ∧ upperWindow η l ≤ p / 2) :
     Orthogonal2 p η l := by
   rw [lo, upperWindow] at h
-  exact ⟨hp, hη, hHalf, by nlinarith [h.1], by nlinarith [h.2]⟩
+  exact ⟨hp, hη, eta_le_one_div_fifty, by nlinarith [h.1], by nlinarith [h.2]⟩
 
 theorem window_sum_apply_of_mem {Λ : Finset ℝ} (hd : ∀ l ∈ Λ, ∀ l' ∈ Λ, l < l' → upperWindow η l ≤ lo η l') (c : ℝ → ℝ≥0)
     (hl : l ∈ Λ) (hμ : μ ∈ joinShiftedUnit η l) : (∑ l ∈ Λ, c l • windowIndicator η l) μ = c l := by
@@ -63,26 +63,26 @@ theorem window_approx_eq_zero_outside (hμ : μ ∉ U) : exists_power_series_cor
   window_sum_apply_of_not_mem _ fun _ hl h => hμ (window_subset_of_mem_centers hl h)
 
 section GridBounded
-variable (hη : 0 < η) (hHalf : η < 1 / 4)
-include hη hHalf
+variable (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4)
+include hη eta_le_one_div_fifty
 
 theorem interior_center_pos (hl : l ∈ gradedFamily p U η) : 0 < l := by
   obtain ⟨k, rfl⟩ := exists_grid_index_of_mem hl
-  have := one_pos.trans (ratio_bounds hη hHalf).1
+  have := one_pos.trans (ratio_bounds hη eta_le_one_div_fifty).1
   exact div_pos (by positivity) (by linarith)
 theorem interior_windows_separated : ∀ l ∈ gradedFamily p U η, ∀ l' ∈ gradedFamily p U η, l < l' → upperWindow η l ≤ lo η l' := by
   intro l hl l' hl' h
   obtain ⟨k, rfl⟩ := exists_grid_index_of_mem hl
   obtain ⟨k', rfl⟩ := exists_grid_index_of_mem hl'
-  rw [upper_centre, lo_centre hHalf]
-  exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (ratio_bounds hη hHalf).1.le
-    ((centre_strict_mono (by norm_num) hη hHalf two_pos).lt_iff_lt.1 h)) (by norm_num)
+  rw [upper_centre, lo_centre eta_le_one_div_fifty]
+  exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (ratio_bounds hη eta_le_one_div_fifty).1.le
+    ((centre_strict_mono (by norm_num) hη eta_le_one_div_fifty two_pos).lt_iff_lt.1 h)) (by norm_num)
 theorem interior_windows_admissible (hp : 7 ≤ p) (hU : U ⊆ Set.Ioo 2 (p / 2 : ℝ)) : DigitCombination.SeparatedWindows p η (gradedFamily p U η) :=
-  ⟨fun _ hl => window_parameters_of_bounds hp hη hHalf (interior_center_pos hη hHalf hl)
-    (window_bounds_of_subset hη (interior_center_pos hη hHalf hl) ((window_subset_of_mem_centers hl).trans hU)), interior_windows_separated hη hHalf⟩
+  ⟨fun _ hl => window_parameters_of_bounds hp hη eta_le_one_div_fifty (interior_center_pos hη eta_le_one_div_fifty hl)
+    (window_bounds_of_subset hη (interior_center_pos hη eta_le_one_div_fifty hl) ((window_subset_of_mem_centers hl).trans hU)), interior_windows_separated hη eta_le_one_div_fifty⟩
 
 theorem le_ratio_pow_window_count : (p : ℝ) ≤ ratio_const_of_sq_eq η ^ discriminant_estimates_le_bound p η := by
-  have r := (ratio_bounds hη hHalf).1
+  have r := (ratio_bounds hη eta_le_one_div_fifty).1
   have many : p / (ratio_const_of_sq_eq η - 1) ≤ discriminant_estimates_le_bound p η := Nat.le_ceil _
   rw [div_le_iff₀ (by linarith)] at many
   linarith [one_add_mul_sub_le_pow (a := ratio_const_of_sq_eq η) (by linarith) (discriminant_estimates_le_bound p η)]
@@ -90,10 +90,10 @@ theorem le_ratio_pow_window_count : (p : ℝ) ≤ ratio_const_of_sq_eq η ^ disc
 theorem window_approx_eq_nearby_value (hμ : μ ∈ Set.Ioo 2 (p / 2 : ℝ)) (off : ∀ k : ℕ, μ ≠ 2 * ratio_const_of_sq_eq η ^ k)
     (ball : Metric.closedBall μ (η * μ) ⊆ U) : ∃ x, dist x μ ≤ η * μ ∧ exists_power_series_correction p U η g μ = g x := by
   classical
-  obtain ⟨r₁, r₂, -⟩ := ratio_bounds hη hHalf
+  obtain ⟨r₁, r₂, -⟩ := ratio_bounds hη eta_le_one_div_fifty
   obtain ⟨k, low, high⟩ := exists_nat_pow_near (x := μ / 2) (by linarith [hμ.1]) r₁
   have pos : 0 < ratio_const_of_sq_eq η ^ k := by positivity
-  have hLoCentre : lo η (gridPoint2 1 η 2 k) = 2 * ratio_const_of_sq_eq η ^ k := by rw [lo_centre hHalf, one_mul]
+  have hLoCentre : lo η (gridPoint2 1 η 2 k) = 2 * ratio_const_of_sq_eq η ^ k := by rw [lo_centre eta_le_one_div_fifty, one_mul]
   have hNextCentre : upperWindow η (gridPoint2 1 η 2 k) = 2 * ratio_const_of_sq_eq η ^ (k + 1) := by rw [upper_centre, one_mul]
   have mem : μ ∈ joinShiftedUnit η (gridPoint2 1 η 2 k) := by
     rw [joinShiftedUnit, hLoCentre, hNextCentre]
@@ -102,13 +102,13 @@ theorem window_approx_eq_nearby_value (hμ : μ ∈ Set.Ioo 2 (p / 2 : ℝ)) (of
     rw [pow_succ]
     nlinarith [mul_le_mul_of_nonneg_left r₂ pos.le, mul_le_mul_of_nonneg_left low hη.le]
   have lt : k < discriminant_estimates_le_bound p η := by
-    refine (pow_lt_pow_iff_right₀ r₁).1 (lt_of_lt_of_le ?_ (le_ratio_pow_window_count hη hHalf))
+    refine (pow_lt_pow_iff_right₀ r₁).1 (lt_of_lt_of_le ?_ (le_ratio_pow_window_count hη eta_le_one_div_fifty))
     linarith [hμ.1, hμ.2]
   have sub : joinShiftedUnit η (gridPoint2 1 η 2 k) ⊆ U := fun x hx => ball (by
     rw [joinShiftedUnit, hLoCentre, hNextCentre] at hx
     rw [Metric.mem_closedBall, Real.dist_eq, abs_le]
     constructor <;> linarith [hx.1, hx.2])
-  refine ⟨_, ?_, window_sum_apply_of_mem (interior_windows_separated hη hHalf) _
+  refine ⟨_, ?_, window_sum_apply_of_mem (interior_windows_separated hη eta_le_one_div_fifty) _
     (Finset.mem_filter.2 ⟨Finset.mem_image_of_mem _ (Finset.mem_range.2 lt), sub⟩) mem⟩
   rw [hLoCentre, Real.dist_eq, abs_le]
   constructor <;> nlinarith [hμ.1]
@@ -117,8 +117,8 @@ theorem combined_span_mono (hU : U ⊆ Set.Ioo 2 (p / 2 : ℝ)) {C : ℝ≥0} (h
     exists_power_series_correction p U η g μ ≤ C := by
   by_cases hμ : ∃ l ∈ gradedFamily p U η, μ ∈ joinShiftedUnit η l
   · obtain ⟨l, hl, hμ⟩ := hμ
-    obtain ⟨low, high⟩ := window_bounds_of_subset hη (interior_center_pos hη hHalf hl) ((window_subset_of_mem_centers hl).trans hU)
-    refine (window_sum_apply_of_mem (interior_windows_separated hη hHalf) _ hl hμ).trans_le (hC _ ⟨by linarith, ?_⟩)
+    obtain ⟨low, high⟩ := window_bounds_of_subset hη (interior_center_pos hη eta_le_one_div_fifty hl) ((window_subset_of_mem_centers hl).trans hU)
+    refine (window_sum_apply_of_mem (interior_windows_separated hη eta_le_one_div_fifty) _ hl hμ).trans_le (hC _ ⟨by linarith, ?_⟩)
     linarith [hμ.1, hμ.2]
   · exact (window_sum_apply_of_not_mem _ fun l hl h => hμ ⟨l, hl, h⟩).trans_le zero_le
 end GridBounded

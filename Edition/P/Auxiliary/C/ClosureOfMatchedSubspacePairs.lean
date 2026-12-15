@@ -16,9 +16,9 @@ noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.NormRealization
 open SubmoduleModel SubmoduleModel.Sub SubmoduleMetric RankRealization
 variable {C R : Type} [Preorder C] [Preorder R] {r r' : OrderedMatrixRank C R} {ρ : RankRealization r} {ρ' : RankRealization r'}
-  {ι kappa : Type} [Fintype ι] [Fintype kappa] {b₀ : kappa → R}
+  {ι integerShift : Type} [Fintype ι] [Fintype integerShift] {b₀ : integerShift → R}
 
-private def matchedPairs (ρ : RankRealization r) (ρ' : RankRealization r') (b₀ : kappa → R) (ι : Type) [Fintype ι] :
+private def matchedPairs (ρ : RankRealization r) (ρ' : RankRealization r') (b₀ : integerShift → R) (ι : Type) [Fintype ι] :
     Set (ρ.Sub ι × ρ'.Sub ι) := {p | MatchedGenerated ρ ρ' b₀ p.1 p.2}
 
 private theorem closure_pair_map_mem {α α' β β' γ γ' : Type} [TopologicalSpace α] [TopologicalSpace α'] [TopologicalSpace β]

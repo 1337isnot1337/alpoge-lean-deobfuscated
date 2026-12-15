@@ -118,7 +118,7 @@ theorem exists_witt_homs_prod_eq_norm {F : Type} [Field F] [NumberField F] {d : 
     (p : ℕ) [Fact p.Prime] (hp : ¬ (p : ℤ) ∣ Δ) :
     ∃ σ : Fin d → (𝓞 F →+* WittVector p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)),
       ∀ x, ∏ i, σ i x = ((Algebra.norm ℤ x : ℤ) : WittVector p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)) := by
-  obtain ⟨A, B, hAB⟩ := hT.exists_bounded_bezout_identity
+  obtain ⟨A, B, hAB⟩ := hT.bezout
   have hΔ : (Δ : AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) ≠ 0 := fun h ↦
     hp ((CharP.intCast_eq_zero_iff (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p) p Δ).1 h)
   have hsep : ((f.map (algebraMap ℤ (WittVector p (AuxiliaryTheory.PrimeCoordinates.PrimeFieldClosure p)))).map

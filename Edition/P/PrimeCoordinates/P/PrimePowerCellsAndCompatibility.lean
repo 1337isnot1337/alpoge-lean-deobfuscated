@@ -29,8 +29,8 @@ structure GluedAlongPieces (e c : LocalModels.CellDecomposition M) (cs : ℤ →
   eq : ∀ m t, c.z.step t ⊓ gradedPiece e m = (cs m).z.step t ⊓ gradedPiece e m ∧
     c.z'.step t ⊓ gradedPiece e m = (cs m).z'.step t ⊓ gradedPiece e m
 structure CompatibleOppositePairs2 (α α' β β' : M.F) : Prop where
-  opposite : Filtration2.IsOpposite α α'
-  isOpposite : Filtration2.IsOpposite β β'
+  second_opposite : Filtration2.IsOpposite α α'
+  opposite2 : Filtration2.IsOpposite β β'
   eval_pairing_cancels : Filtration2.CancelsOnSteps α α' β ∧ Filtration2.CancelsOnSteps α α' β'
 
 end AuxiliaryTheory.PrimeCoordinates

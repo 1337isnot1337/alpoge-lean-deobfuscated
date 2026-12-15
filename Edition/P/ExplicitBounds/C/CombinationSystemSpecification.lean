@@ -40,7 +40,7 @@ theorem ScaleFrameData.exists_combination_spec {A : ArithmeticModel} (d : Degree
     (hd : d.DegreeEstimates c₀) (hIndexJ : LargeScaleConditions n b C c₀ J (Real.log J))
     (hL : CombinationSpec d (fun p _ _ _ 𝒥 => CoordinateModels.HasFrameApproximation (p := p) 𝒥) n 10 2 b C J) :
     ∃ W : ScaleFrameData d n, W.scale = J ∧ W.exponent3 = b ∧ W.logExponent = C ∧
-      W.scaleParameter2 = c₀ := by
+      W.hScale24 = c₀ := by
   classical
   have ht : (20 : ℝ) ≤ Real.log J :=
     (le_add_of_nonneg_left (by positivity)).trans hIndexJ.htLarge.2.1
@@ -67,7 +67,7 @@ theorem ScaleFrameData.exists_combination_spec {A : ArithmeticModel} (d : Degree
       pow_le_pow_right₀ (by linarith) (by omega)
     have : J ^ 2 ≤ J ^ 10 := pow_le_pow_right₀ (by linarith [hIndexJ.hJLarge]) (by norm_num)
     nlinarith [hIndexJ.hPowB, hIndexJ.hJLarge]
-  choose ζ' extendByTensor using fun (P : Nat.Primes) (h : J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10) =>
+  choose ζ' frameApproximation using fun (P : Nat.Primes) (h : J ^ 10 ≤ (P : ℕ) ∧ (P : ℕ) ≤ 2 * J ^ 10) =>
     exists_frame_approx_of_density (hJGood P h.1 h.2).2 hη.le (scales_nonempty le_rfl hθ hη hLogBound hpos hEtaSmall)
       (scale_windows_subset_interior le_rfl hθ hη hLogBound low (high.trans h.1)) (scales_card_mul_variance_le_two le_rfl hθ hη hLogBound)
       (lam := ceilLogPow b J) fun l hl => (mem l hl).2.trans log_pow_le_ceil
@@ -82,7 +82,7 @@ theorem ScaleFrameData.exists_combination_spec {A : ArithmeticModel} (d : Degree
     · funext σ _
       exact dite_eq_left (c := _ ∧ _) ⟨h, h'⟩
   refine ⟨⟨b, C, c₀, J, hd, hIndexJ, ζ, ξ, hAdmissible, fun P h h' => ?_⟩, rfl, rfl, rfl, rfl⟩
-  exact (extendByTensor P ⟨h, h'⟩).congr (by funext σ _; exact dite_eq_left (c := _ ∧ _) ⟨h, h'⟩)
+  exact (frameApproximation P ⟨h, h'⟩).congr (by funext σ _; exact dite_eq_left (c := _ ∧ _) ⟨h, h'⟩)
     (by funext σ _; exact dite_eq_left (c := _ ∧ _) ⟨h, h'⟩)
 
 end ArithBounds

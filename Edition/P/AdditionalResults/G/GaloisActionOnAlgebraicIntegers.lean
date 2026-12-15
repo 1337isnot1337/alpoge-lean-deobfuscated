@@ -32,7 +32,7 @@ theorem invariant : Algebra.IsInvariant (𝓞 k) (𝓞 AlgNumbers) (AlgNumbers �
       (hq ▸ x.isIntegral_coe : IsIntegral ℤ (algebraMap k AlgNumbers q))
   exact ⟨⟨q, h2⟩, RingOfIntegers.ext hq⟩⟩
 
-theorem exists_renaming_of_fiberCount_eq (P Q : Ideal (𝓞 AlgNumbers)) [P.IsPrime] [Q.IsPrime]
+theorem exists_galois_conj_of_under_eq (P Q : Ideal (𝓞 AlgNumbers)) [P.IsPrime] [Q.IsPrime]
     (h : P.under (𝓞 k) = Q.under (𝓞 k)) :
     ∃ g : AlgNumbers ≃ₐ[k] AlgNumbers, ∀ x : 𝓞 AlgNumbers, x ∈ Q ↔ g • x ∈ P := by
   have := twoVarietyResultProof k

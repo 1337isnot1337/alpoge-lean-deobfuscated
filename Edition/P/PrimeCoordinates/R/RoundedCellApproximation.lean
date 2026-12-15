@@ -84,7 +84,7 @@ theorem dist_le2 (hM : M.mass2 = 1) (hκ : κ ≠ 0) (hθ : |θ| ≤ 1) {ϱ : �
     _ = _ := by field_simp
 end IsRoundedCell
 
-section Tower2
+section Parameters
 variable (e : LocalModels.CellDecomposition M) {x : ℤ → M.F} {R : ℕ}
 
 private theorem exists_glued_step (hx : ∀ m, IsIntegerStep (x m) R) : ∃ y : M.F, IsIntegerStep y R ∧ Filtration2.CancelsOnSteps e.z e.z' y ∧
@@ -110,19 +110,19 @@ private theorem exists_glued_step (hx : ∀ m, IsIntegerStep (x m) R) : ∃ y : 
 
 theorem exists_glued_cell (cs : ℤ → LocalModels.CellDecomposition M) (hR : ∀ m, (cs m).R ≤ R)
     (hk : ∀ m, Filtration2.CancelsOnSteps e.z e.z' (cs m).z ∧ Filtration2.CancelsOnSteps e.z e.z' (cs m).z') : ∃ c, GluedAlongPieces e c cs := by
-  obtain ⟨y, int, equivC, hy⟩ := exists_glued_step e fun m => (cs m).int.mono (hR m)
+  obtain ⟨y, int, hLim, hy⟩ := exists_glued_step e fun m => (cs m).int.mono (hR m)
   obtain ⟨y', -, ky', hy'⟩ := exists_glued_step e fun m => (cs m).boundedBy_dual.mono (hR m)
-  refine ⟨⟨y, y', R, Filtration2.opposite_of_disjoint_steps (fun a b hab => ?_) ?_, int⟩, ⟨equivC, ky'⟩, fun m t => ⟨hy m t, hy' m t⟩⟩
-  · refine eq_of_pieces_eq (e.of_equiv2.isCellSplit_sup_inf (equivC a) (ky' b)).2 (Filtration2.isCellSplit_bot _ _) fun m _ => ?_
+  refine ⟨⟨y, y', R, Filtration2.opposite_of_disjoint_steps (fun a b hab => ?_) ?_, int⟩, ⟨hLim, ky'⟩, fun m t => ⟨hy m t, hy' m t⟩⟩
+  · refine eq_of_pieces_eq (e.of_equiv2.isCellSplit_sup_inf (hLim a) (ky' b)).2 (Filtration2.isCellSplit_bot _ _) fun m _ => ?_
     rw [inf_inf_distrib_right, hy, hy', ← inf_inf_distrib_right, (cs m).of_equiv2.step_inf hab]
   · have mean : ∀ {u : M.F}, Filtration2.CancelsOnSteps e.z e.z' u → u.mean2 = ∑ m ∈ pieceRange e, pairing2 (Filtration2.indicator2 (gradedPiece e m)) u := fun hu => by
       simpa [Filtration2.indicator_top, Filtration2.inner_const_left] using gram_indicator_eq_sum_pieces e.of_equiv2.isCellSplit_top hu
-    rw [mean equivC, mean ky', ← Finset.sum_add_distrib]
+    rw [mean hLim, mean ky', ← Finset.sum_add_distrib]
     refine (Finset.sum_eq_zero fun m _ => ?_).ge
     have swap := (cs m).of_equiv2.compatible_pairs_swap e.of_equiv2 (hk m).1 (hk m).2
     rw [gram_indicator_congr (hy m), gram_indicator_congr (hy' m)]
     exact piece_isCellSplit_of_cancels (cs m).of_equiv2 swap.1 swap.2 m
-end Tower2
+end Parameters
 
 def shiftCell (c : LocalModels.CellDecomposition M) (k : ℤ) : LocalModels.CellDecomposition M :=
   ⟨c.z.translate2 k, c.z'.translate2 (-k), c.R + k.natAbs, c.of_equiv2.translate2 k, c.int.translate2 k⟩

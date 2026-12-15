@@ -22,10 +22,10 @@ theorem encode_lower_bounds {d r : ℕ} (s l m κ : ℕ) (hd : 1 ≤ d) (hr : 2 
     6 * r ^ 4 ≤ ArithmeticCore.HeightElimination.requiredDegree d r s l m κ ∧ 50 * d ≤ ArithmeticCore.HeightElimination.requiredDegree d r s l m κ ∧
       ∀ j < d + 1, ArithmeticCore.HeightElimination.vanishingOrders d s l m κ j ≤ ArithmeticCore.HeightElimination.requiredDegree d r s l m κ := by
   have h0 : 0 < r ^ 4 := by positivity
-  have h1 : 0 < ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s + 1) + ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (d + 1) := by
+  have h1 : 0 < ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s + 1) + ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1) := by
     unfold ArithmeticCore.HeightElimination.baseMultiplicity; positivity
   have h2 : 100 * d * r ^ 4 ≤ ArithmeticCore.HeightElimination.requiredDegree d r s l m κ := Nat.le_mul_of_pos_right _ h1
-  have h3 : ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s + 1) + ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (d + 1) ≤
+  have h3 : ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s + 1) + ArithmeticCore.HeightElimination.degreeStepFactor d κ (d + 1) ≤
       ArithmeticCore.HeightElimination.requiredDegree d r s l m κ := Nat.le_mul_of_pos_left _ (by positivity)
   refine ⟨by nlinarith, by nlinarith, fun j hj => le_trans ?_ h3⟩
   cases j with
@@ -33,23 +33,23 @@ theorem encode_lower_bounds {d r : ℕ} (s l m κ : ℕ) (hd : 1 ≤ d) (hr : 2 
   | succ j => exact le_add_left (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by omega) hj.le))
 
 theorem scaled_sum_le_next_weight {d : ℕ} (hd : 1 ≤ d) (κ j : ℕ) :
-    7 * d * ∑ i ∈ Finset.range j, ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (i + 1) ≤ ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (j + 1) := by
+    7 * d * ∑ i ∈ Finset.range j, ArithmeticCore.HeightElimination.degreeStepFactor d κ (i + 1) ≤ ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1) := by
   induction j with
   | zero => simp
   | succ j ih =>
-    have e : ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (j + 1 + 1) = 8 * d * ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (j + 1) := by
-      unfold ArithmeticCore.HeightElimination.finiteRenamingGroup; ring
-    have := Nat.le_mul_of_pos_left (ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (j + 1)) hd
+    have e : ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1 + 1) = 8 * d * ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1) := by
+      unfold ArithmeticCore.HeightElimination.degreeStepFactor; ring
+    have := Nat.le_mul_of_pos_left (ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1)) hd
     rw [Finset.sum_range_succ, e]
     nlinarith
 
 theorem weight_mono {d : ℕ} (hd : 1 ≤ d) (κ : ℕ) {i j : ℕ} (h : i ≤ j) :
-    ArithmeticCore.HeightElimination.finiteRenamingGroup d κ i ≤ ArithmeticCore.HeightElimination.finiteRenamingGroup d κ j :=
+    ArithmeticCore.HeightElimination.degreeStepFactor d κ i ≤ ArithmeticCore.HeightElimination.degreeStepFactor d κ j :=
   Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by omega) h)
 
 theorem weight_succ_lower_bound {d : ℕ} (hd : 1 ≤ d) (κ j : ℕ) :
-    8 * d * (κ + 1) ≤ ArithmeticCore.HeightElimination.finiteRenamingGroup d κ (j + 1) := by
-  simpa [ArithmeticCore.HeightElimination.finiteRenamingGroup] using weight_mono hd κ (show 1 ≤ j + 1 by omega)
+    8 * d * (κ + 1) ≤ ArithmeticCore.HeightElimination.degreeStepFactor d κ (j + 1) := by
+  simpa [ArithmeticCore.HeightElimination.degreeStepFactor] using weight_mono hd κ (show 1 ≤ j + 1 by omega)
 
 theorem integerLogHeight_nonneg2 (x : ℤ) : 0 ≤ ArithmeticCore.integerLogHeight x :=
   Real.log_nonneg (le_max_left _ _)
@@ -57,11 +57,11 @@ theorem integerLogHeight_nonneg2 (x : ℤ) : 0 ≤ ArithmeticCore.integerLogHeig
 theorem logHouse_nonneg {F : Type} [Field F] [NumberField F] (x : 𝓞 F) : 0 ≤ ArithmeticCore.HeightElimination.logHouse x :=
   Real.log_nonneg (le_max_left _ _)
 
-theorem one_le_lD (F : Type) [Field F] [NumberField F] :
-    1 ≤ ArithmeticCore.HeightElimination.lD2 F := by
+theorem one_le_onePlusLogAbsDiscriminant (F : Type) [Field F] [NumberField F] :
+    1 ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
   have : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
   have := Real.log_nonneg this
-  unfold ArithmeticCore.HeightElimination.lD2
+  unfold ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
   linarith
 
 theorem integerLogHeight_mul_le (x y : ℤ) : ArithmeticCore.integerLogHeight (x * y) ≤ ArithmeticCore.integerLogHeight x + ArithmeticCore.integerLogHeight y := by

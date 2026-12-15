@@ -20,10 +20,10 @@ set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
 
-variable {𝒜 : ExpansionContext} {D D' X X' Seed R Λ : Type} [Fintype D] [Fintype D'] [Fintype X] [Fintype X']
-  [Fintype Seed] [Fintype R] [Fintype Λ] {c c' nR nRPrime K K' N N' : ℕ} {Ψ auxMap : ℝ} {en : D → Bool → Seed → X}
-lemma HasBoundedEqualityExpansion.mono (h : HasBoundedEqualityExpansion 𝒜 c nR N en K Ψ) (hc : c ≤ c') (hR : nR ≤ nRPrime) (hN : N ≤ N') (hK : K ≤ K') (hΨ : Ψ ≤ auxMap) :
-    HasBoundedEqualityExpansion 𝒜 c' nRPrime N' en K' auxMap := by
+variable {𝒜 : ExpansionContext} {D D' X X' LocalIndex R Λ : Type} [Fintype D] [Fintype D'] [Fintype X] [Fintype X']
+  [Fintype LocalIndex] [Fintype R] [Fintype Λ] {c c' nR largerRowBound K K' N N' : ℕ} {Ψ leftMap : ℝ} {en : D → Bool → LocalIndex → X}
+lemma HasBoundedEqualityExpansion.mono (h : HasBoundedEqualityExpansion 𝒜 c nR N en K Ψ) (hc : c ≤ c') (hR : nR ≤ largerRowBound) (hN : N ≤ N') (hK : K ≤ K') (hΨ : Ψ ≤ leftMap) :
+    HasBoundedEqualityExpansion 𝒜 c' largerRowBound N' en K' leftMap := by
   obtain ⟨R, Λ, _, _, cl, n, component2, V, h1, hV, h2, h3, h4, h5⟩ := h
   exact ⟨R, Λ, _, _, cl, n, component2, V, h1.trans hR, hV, h2.mono hc hN, fun k o => (h3 k o).mono hc,
     fun k o ω => (h4 k o ω).trans hK, fun ω hω => (h5 ω hω).trans hΨ⟩
@@ -34,7 +34,7 @@ lemma HasBoundedEqualityExpansion.up (h : HasBoundedEqualityExpansion 𝒜 c nR 
   exact ⟨R, Λ, _, _, cl, n, component2, V, h1, hV, (h2.mono (by omega) le_rfl).up,
     fun k o => (h3 k o).up (fun ω => (h4 k o ω).trans hK.le) hc, h4, h5⟩
 
-lemma HasBoundedEqualityExpansion.withTensor (h : HasBoundedEqualityExpansion 𝒜 c nR N en K Ψ) (e : D' ≃ D) (ψ : D' → Seed ≃ Seed) {en' : D' → Bool → Seed → X}
+lemma HasBoundedEqualityExpansion.withTensor (h : HasBoundedEqualityExpansion 𝒜 c nR N en K Ψ) (e : D' ≃ D) (ψ : D' → LocalIndex ≃ LocalIndex) {en' : D' → Bool → LocalIndex → X}
     (H : ∀ k b o, en' k b o = en (e k) b (ψ k o)) : HasBoundedEqualityExpansion 𝒜 c nR N en' K Ψ := by
   obtain ⟨R, Λ, _, _, cl, n, component2, V, h1, hV, h2, h3, h4, h5⟩ := h
   refine ⟨R, Λ, _, _, fun k => cl (e k), fun k o => n (e k) (ψ k o), component2, V, h1, hV, h2.congr fun ω a =>
@@ -51,7 +51,7 @@ lemma HasBoundedEqualityExpansion.nonneg2 (h : HasBoundedEqualityExpansion 𝒜 
   obtain ⟨R, Λ, _, _, cl, n, component2, V, h1, hV, h2, h3, h4, h5⟩ := h
   exact le_trans (by positivity) (h5 0 (Good.topPath _ component2))
 
-lemma coeffAbsSum2 {n : D → Seed → ℕ} {B : ℕ} (h : ∑ k, ∑ o, (n k o : ℝ) ^ 2 ≤ Ψ) (h' : card Seed * card D * Ψ ≤ B ^ 2) :
+lemma coeffAbsSum2 {n : D → LocalIndex → ℕ} {B : ℕ} (h : ∑ k, ∑ o, (n k o : ℝ) ^ 2 ≤ Ψ) (h' : card LocalIndex * card D * Ψ ≤ B ^ 2) :
     ∑ k, ∑ o, n k o ≤ B := by
   rw [← Fintype.sum_prod_type'] at h ⊢
   rw [← Nat.cast_le (α := ℝ), Nat.cast_sum]
@@ -85,21 +85,21 @@ private lemma prefix_equality_network {𝓦 : LocalFunctionFamily} {z : ℕ} (β
   exacts [by simp, by simpa using card_fin_prefix_le]
 
 theorem norm (Q B : Type) [Fintype Q] [Fintype B] (r : Q → ℕ) (hr : ∀ q, 0 < r q) (c : ℕ) {δ : ℝ} (hδ : 0 < δ) :
-    ∃ c', ∀ (𝒜 : ExpansionContext) (X Seed R Λ : Type) [Fintype X] [Fintype Seed] [Fintype R] [Fintype Λ]
-    (shiftedTeich : Q → Bool → Seed → X) (ν : Q → B → Seed → (R → F) → Control 𝒜.z Λ) (K N GateInput : ℕ) (Ψ : ℝ)
-    (component2 : R → Option (ℕ × Bool)) (V : (R → F) → (𝒜.BoxInputIndex → 𝒜.W) → LaurentPoly), boundedProductExpansion 𝒜.P 𝒜.k 𝒜.f component2 V →
-    (∀ q v, (shiftedTeich q v).Injective) → (∀ q b o, IsCheapDecodable 𝒜.Γ c (ν q b o)) →
+    ∃ c', ∀ (𝒜 : ExpansionContext) (X LocalIndex R Λ : Type) [Fintype X] [Fintype LocalIndex] [Fintype R] [Fintype Λ]
+    (indexMap6 : Q → Bool → LocalIndex → X) (ν : Q → B → LocalIndex → (R → F) → Control 𝒜.z Λ) (K N GateInput : ℕ) (Ψ : ℝ)
+    (component2 : R → Option (ℕ × Bool)) (V : (R → F) → (𝒜.ExtraInput → 𝒜.W) → LaurentPoly), boundedProductExpansion 𝒜.P 𝒜.k 𝒜.f component2 V →
+    (∀ q v, (indexMap6 q v).Injective) → (∀ q b o, IsCheapDecodable 𝒜.Γ c (ν q b o)) →
     HasLocalProductExpansion 𝒜 c N (Good 𝒜.σ₁ component2) V (fun ω (a : X → Λ → 𝒜.W) => indicator2 (∀ q o b (j : Fin 𝒜.z), j < (ν q b o ω).1 →
-      a (shiftedTeich q (ν q b o ω).2.1.1 o) ((ν q b o ω).2.2 false j) =
-        a (shiftedTeich q (ν q b o ω).2.1.2 o) ((ν q b o ω).2.2 true j))) →
+      a (indexMap6 q (ν q b o ω).2.1.1 o) ((ν q b o ω).2.2 false j) =
+        a (indexMap6 q (ν q b o ω).2.1.2 o) ((ν q b o ω).2.2 true j))) →
     (∀ q b o ω, (ν q b o ω).1 ≤ K) → c' * (K + 1) < 𝒜.z →
     (∀ ω, Good 𝒜.σ₁ component2 ω → ∑ q, ∑ o, ∑ b, (ν q b o ω).1 ≤ GateInput) →
     (∀ ω, Good 𝒜.σ₁ component2 ω → ∑ q, ∑ o, (∑ b, ((ν q b o ω).effectiveLength : ℝ)) ^ 2 / r q ≤ Ψ) →
-    HasBoundedEqualityExpansion 𝒜 c' (card R) (N + 6 * GateInput) (fun k : Σ q, Fin (r q) => shiftedTeich k.1) (c' * (K + 1))
-      ((1 + δ) * Ψ + c' * card Seed) := by
+    HasBoundedEqualityExpansion 𝒜 c' (card R) (N + 6 * GateInput) (fun k : Σ q, Fin (r q) => indexMap6 k.1) (c' * (K + 1))
+      ((1 + δ) * Ψ + c' * card LocalIndex) := by
   obtain ⟨t, ht'⟩ := exists_nat_ge (1 + δ⁻¹)
   refine ⟨3 * card B + 1 + (c + card (Q × Bool) + (card B * (c + 2) + c) + card (Fin (∑ q, r q)) + 5) +
-    t * ∑ q, r q, fun 𝒜 X Seed R Λ _ _ _ _ shiftedTeich ν K N GateInput Ψ component2 V hV hVSpec hν h hK hz hW hΨ => ?_⟩
+    t * ∑ q, r q, fun 𝒜 X LocalIndex R Λ _ _ _ _ indexMap6 ν K N GateInput Ψ component2 V hV hVSpec hν h hK hz hW hΨ => ?_⟩
   have hz' := mul_add_one_le_of_lt (K := K) (a := 3 * card B) (Nat.lt_add_right (t * ∑ q, r q) (Nat.lt_add_right (c + card (Q × Bool) +
     (card B * (c + 2) + c) + card (Fin (∑ q, r q)) + 5) (Nat.lt_add_one _)))
   rw [mul_assoc] at hz'
@@ -107,7 +107,7 @@ theorem norm (Q B : Type) [Fintype Q] [Fintype B] (r : Q → ℕ) (hr : ∀ q, 0
   have ht : ∀ q o ω, (∑ b, (ν q b o ω).effectiveLength) / r q + 1 ≤ card B * K + 1 := fun q o ω =>
     Nat.succ_le_succ ((Nat.div_le_self ..).trans (sum_le_card_nsmul _ _ _ fun b _ => by
       have := hK q b o ω; unfold Control.effectiveLength; split_ifs <;> omega))
-  have := HasLocalProductExpansion.rw (shareChannel := fun _ _ => 1) (en := fun _ : Fin (∑ q, r q) => id) (N' := 3 * GateInput) shiftedTeich hVSpec
+  have := HasLocalProductExpansion.rw (shareChannel := fun _ _ => 1) (en := fun _ : Fin (∑ q, r q) => id) (N' := 3 * GateInput) indexMap6 hVSpec
     (fun q o => IsCheapDecodable.pi_family (ν := (ν q · o)) (hν q · o))
     (fun q n x => ∏ b, indicator2 (∀ j : Fin 𝒜.z, j < (n b).1 → x (n b).2.1.1 ((n b).2.2 false j) =
       x (n b).2.1.2 ((n b).2.2 true j))) (fun q n p => if p < r q then (∑ b, (n b).effectiveLength) / r q + 1 else 0)
@@ -131,7 +131,7 @@ theorem norm (Q B : Type) [Fintype Q] [Fintype B] (r : Q → ℕ) (hr : ∀ q, 0
       simp only [Fintype.sum_sigma, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, mul_sum,
         Nat.cast_sum, sum_mul, ← sum_add_distrib]
       refine sum_le_sum fun q _ => ?_
-      rw [mul_comm _ (card Seed : ℝ), ← nsmul_eq_mul, ← card_univ, ← sum_const, ← sum_add_distrib]
+      rw [mul_comm _ (card LocalIndex : ℝ), ← nsmul_eq_mul, ← card_univ, ← sum_const, ← sum_add_distrib]
       refine sum_le_sum fun o _ => ?_
       rw [← Nat.cast_sum]
       exact rounded_load_sq_le hδ ht' (hr q) _
@@ -145,33 +145,33 @@ theorem norm (Q B : Type) [Fintype Q] [Fintype B] (r : Q → ℕ) (hr : ∀ q, 0
     rw [← sum_filter, sum_const, Fin.card_filter_val_lt, min_eq_right (hle q)]
     exact (Nat.lt_mul_div_succ _ (hr q)).le
 
-theorem transfer_expansion_along_lift (D L CycleLabelStep C : Type) [Fintype D] [Fintype C] (hC : 2 * card D < card C)
-    [Fintype L] [AddCommGroup L] [Fintype CycleLabelStep] (component2 : L ≃ CycleLabelStep)
+theorem transfer_expansion_along_lift (D L CopyIndex C : Type) [Fintype D] [Fintype C] (hC : 2 * card D < card C)
+    [Fintype L] [AddCommGroup L] [Fintype CopyIndex] (component2 : L ≃ CopyIndex)
     (c : ℕ) {δ : ℝ} (hδ : 0 < δ) : ∃ c', ∀ (𝒜 : ExpansionContext) (X X' : Type) [Fintype X] [Fintype X'] [Nonempty X']
     (π : D → Equiv.Perm X) (π' : D → Equiv.Perm X')
     (ε : X' × (C → L) ≃ X) v nR N K (B : ℕ) (Ψ : ℝ), Lift π π' ε v →
-    HasBoundedEqualityExpansion 𝒜 c nR N (normalize_permutation_endpoints π) K Ψ → c' * (K + 1) < 𝒜.z → card X * card D * Ψ ≤ B ^ 2 → ∃ auxMap : ℝ,
-    HasBoundedEqualityExpansion 𝒜 c' nR (N + 6 * B) (fun (k : D × CycleLabelStep × CycleLabelStep) b o => (normalize_permutation_endpoints π' k.1 b o, cond b k.2.2 k.2.1)) (c' * (K + 1)) auxMap ∧
-      card X' * card CycleLabelStep ^ 2 * auxMap ≤
+    HasBoundedEqualityExpansion 𝒜 c nR N (normalize_permutation_endpoints π) K Ψ → c' * (K + 1) < 𝒜.z → card X * card D * Ψ ≤ B ^ 2 → ∃ leftMap : ℝ,
+    HasBoundedEqualityExpansion 𝒜 c' nR (N + 6 * B) (fun (k : D × CopyIndex × CopyIndex) b o => (normalize_permutation_endpoints π' k.1 b o, cond b k.2.2 k.2.1)) (c' * (K + 1)) leftMap ∧
+      card X' * card CopyIndex ^ 2 * leftMap ≤
         (1 + δ) * card X * Ψ + c' * card X' ^ 2 := by
-  obtain ⟨c', hn⟩ := norm (D × CycleLabelStep × CycleLabelStep) (C → L) (fun _ => 1) (fun _ => one_pos)
+  obtain ⟨c', hn⟩ := norm (D × CopyIndex × CopyIndex) (C → L) (fun _ => 1) (fun _ => one_pos)
     (c + card (C → L) + 414) hδ
-  refine ⟨c' + c' * card CycleLabelStep ^ 2,
+  refine ⟨c' + c' * card CopyIndex ^ 2,
     fun 𝒜 X X' _ _ _ π π' ε v nR N K B Ψ hL
       ⟨R, Λ, _, _, cl, n, lb, V, h1, hV, h2, h3, h4, h5⟩ hz hB => ?_⟩
   obtain ⟨χ, hχ⟩ := exists_balanced_pair_coloring hC π'
-  have hK := Nat.mul_le_mul_right (K + 1) (c'.le_add_right (c' * card CycleLabelStep ^ 2))
+  have hK := Nat.mul_le_mul_right (K + 1) (c'.le_add_right (c' * card CopyIndex ^ 2))
   have hS := h2.stageFactor (fun _ x => (((ε.symm x).1, component2 ((ε.symm x).2 (χ (ε.symm x).1))), (ε.symm x).2))
     (fun y => ε (y.1.1, y.2)) (fun _ _ => by simp) (c' := 0) fun _ => IsCheapDecodable.const _
-  obtain ⟨act, hact⟩ : ∃ act : D × CycleLabelStep × CycleLabelStep → (C → L) → X' → Prop, ∀ k l f o, act (k, l) f o ↔
+  obtain ⟨act, hact⟩ : ∃ act : D × CopyIndex × CopyIndex → (C → L) → X' → Prop, ∀ k l f o, act (k, l) f o ↔
     (component2 (f (χ o)), component2 ((f + v k o) (χ (π' k o)))) = l :=
     ⟨fun q f o => (component2 (f (χ o)), component2 ((f + v q.1 o) (χ (π' q.1 o)))) = q.2, fun _ _ _ _ => Iff.rfl⟩
-  have hCycleCardPos : (0:ℝ) < card CycleLabelStep := by
+  have hCycleCardPos : (0:ℝ) < card CopyIndex := by
     rw [← Fintype.card_congr component2]; exact_mod_cast Fintype.card_pos
   have := hn 𝒜 _ X' R _ (fun k b o => (normalize_permutation_endpoints π' k.1 b o, cond b k.2.2 k.2.1)) (fun q f o ω =>
     (if act q f o then n q.1 (ε (o, f)) ω else 0, (false, decide (π' q.1 o ≠ o)),
       fun b j => (cond b (f + v q.1 o) f, cl q.1 b j))) K N B
-      (card (C → L) / card CycleLabelStep ^ 2 * Ψ) lb V hV
+      (card (C → L) / card CopyIndex ^ 2 * Ψ) lb V hV
       (fun q b o o' h => conditional_perm_injective _ _ _ (congrArg Prod.fst h))
       (fun q f o => ((h3 q.1 (ε (o, f))).mono (by omega)).map fun s => ((if act q f o then s else 0,
         (false, decide (π' q.1 o ≠ o)), fun b j => (cond b (f + v q.1 o) f, cl q.1 b j)) : Control _ _))

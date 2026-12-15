@@ -106,14 +106,14 @@ private theorem IsAdmissible4.gram_uniform_barycenter_le (h : IsAdmissible4 x p)
       mul_one_div]
     gcongr
     exact h.dist_le2 hr i
-  have hNormLeR : norm2 p ≤ r := by
+  have hNormLe : norm2 p ≤ r := by
     have h₁ := dist_proj_sq_eq_norm_sq_sub hK hs (x i)
     rw [e] at h₁
     exact (le_of_sq_le_sq (by nlinarith [sq_nonneg (dist (x i) p)]) (normOf_nonneg _)).trans (hr i)
-  have r₀ : 0 ≤ r := (normOf_nonneg _).trans hNormLeR
+  have r₀ : 0 ≤ r := (normOf_nonneg _).trans hNormLe
   have h₁ := (inner_proj_cone hK hs (x i)).2 _ mem
   have h₂ := (inner_sub_le_norm_mul_dist (x i) β β').trans (mul_le_mul (hr i) controlled_approx_of_same_point dist_nonneg r₀)
-  have h₃ := (inner_sub_le_norm_mul_dist p β' β).trans (mul_le_mul hNormLeR (dist_comm β β' ▸ controlled_approx_of_same_point) dist_nonneg r₀)
+  have h₃ := (inner_sub_le_norm_mul_dist p β' β).trans (mul_le_mul hNormLe (dist_comm β β' ▸ controlled_approx_of_same_point) dist_nonneg r₀)
   rw [e] at h₁
   have : 2 * r ^ 2 / (N + 1) = r * (r / (N + 1)) + r * (r / (N + 1)) := by ring
   linarith

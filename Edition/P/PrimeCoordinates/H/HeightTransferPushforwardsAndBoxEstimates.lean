@@ -29,7 +29,7 @@ def GoodApprox {s : Sc} (𝒮 : StructuralData A n C₀ s) (ς e : ℝ) (y : A.M
   ForMostGoodPrimes ς fun p => ∀ E, PrimePowerApproximation s E V → dist (A.restrictValue p.1 y) ((𝒮 p).shiftIncrement (x p E)) ≤ e
 
 section Inc
-variable {p : ℕ} [Fact p.Prime] [NeZero p] {ambient : ResidueClosureModel p} {lam η : ℝ} (S : ImportedHeightTransferSite ambient n lam η)
+variable {p : ℕ} [Fact p.Prime] [NeZero p] {target3 : ResidueClosureModel p} {lam η : ℝ} (S : ImportedHeightTransferSite target3 n lam η)
 theorem ImportedHeightTransferSite.dist_pushforward (x y : S.W.M.F) : dist (S.shiftIncrement x) (S.shiftIncrement y) = dist x y :=
   (FiniteRankModel.isometry_isoTransfer S.φ S.size2).dist_eq x y
 theorem ImportedHeightTransferSite.pushforward_add (x y : S.W.M.F) : S.shiftIncrement (x ⊞₂ y) = S.shiftIncrement x ⊞₂ S.shiftIncrement y := FiniteRankModel.isoTransfer_add S.φ S.size2 x y
@@ -41,15 +41,15 @@ theorem ImportedHeightTransferSite.pushforward_truncate (a : ℝ≥0) (x : S.W.M
 theorem ImportedHeightTransferSite.pushforward_firstMoment_and_norm (x : S.W.M.F) : (S.shiftIncrement x).mean2 = x.mean2 ∧ norm2 (S.shiftIncrement x) = norm2 x :=
   ⟨FiniteRankModel.firstMoment_mapFiltration S.φ S.size2 x, (Filtration2.inner_le_map_and_norm_map _ S.size2 (S.φ.app Unit).map_top' x x).2⟩
 theorem ImportedHeightTransferSite.pushforward_zero : S.shiftIncrement 0 = 0 := FiniteRankModel.isoTransfer_zero S.φ S.size2
-theorem ImportedHeightTransferSite.pushforward_partitionElement {Γ : Type} {Z : SampleDomain → Γ} (h : Loc Z) : S.shiftIncrement (partitionValue S.W Z) = partitionValue ambient Z := S.mapFiltrationEq _ (partitionPath_isAdapted h)
-theorem ImportedHeightTransferSite.pushforward_indexElement (I : Finset CoordSlot) : S.shiftIncrement (indexElement S.W I) = indexElement ambient I := S.mapFiltrationEq _ ⟨I, PartitionPath.supported_negative_step le_top⟩
+theorem ImportedHeightTransferSite.pushforward_partitionElement {Γ : Type} {Z : SampleDomain → Γ} (h : Loc Z) : S.shiftIncrement (partitionValue S.W Z) = partitionValue target3 Z := S.pushforward_path _ (partitionPath_isAdapted h)
+theorem ImportedHeightTransferSite.pushforward_indexElement (I : Finset CoordSlot) : S.shiftIncrement (indexElement S.W I) = indexElement target3 I := S.pushforward_path _ ⟨I, PartitionPath.supported_negative_step le_top⟩
 theorem ImportedHeightTransferSite.pushforward_fixed_point_proj (Γ : Subgroup RenamingGroup) [Finite Γ] (x : S.W.M.F) :
     S.shiftIncrement (CompleteCATZeroSpace.proj {y | ∀ g ∈ Γ, g • y = y} x) = CompleteCATZeroSpace.proj {y | ∀ g ∈ Γ, g • y = y} (S.shiftIncrement x) := by
   have := Fintype.ofFinite Γ
   have fixed : ∀ {X : Type} [MulAction RenamingGroup X], {y : X | ∀ g ∈ Γ, g • y = y} = MulAction.fixedPoints Γ X :=
     Set.ext fun _ => ⟨fun h g => h g g.2, fun h g hg => h ⟨g, hg⟩⟩
   have : IsIsometricSMul Γ S.W.M.F := ⟨fun g => isometry_smul _ g.1⟩
-  have : IsIsometricSMul Γ ambient.M.F := ⟨fun g => isometry_smul _ g.1⟩
+  have : IsIsometricSMul Γ target3.M.F := ⟨fun g => isometry_smul _ g.1⟩
   rw [fixed, fixed, ← CompleteCATZeroSpace.orbit_barycenter_eq_proj_fixedPoints, ← CompleteCATZeroSpace.orbit_barycenter_eq_proj_fixedPoints]
   refine (CompleteCATZeroSpace.isometry_barycenter _ _ _ (fun _ _ => by positivity) (by simp) (FiniteRankModel.isometry_isoTransfer S.φ S.size2)).trans ?_
   congr 1
@@ -62,7 +62,7 @@ end Inc
 namespace GoodApprox
 variable {s : Sc} {𝒮 : StructuralData A n C₀ s} {ς e : ℝ} {y : A.M.F}
   {x : ∀ p : PowerOfTwoConstraints C₀ s.J, (SampleDomain → ZMod ((p.1 : ℕ) ^ n)) → (𝒮 p).W.M.F} {V : SampleDomain → ℤ}
-theorem mono (h : GoodApprox 𝒮 ς e y x V) {sigmaPrime e' : ℝ} (hSigmaLe : ς ≤ sigmaPrime) (he : e ≤ e') : GoodApprox 𝒮 sigmaPrime e' y x V :=
+theorem mono (h : GoodApprox 𝒮 ς e y x V) {largerSigma e' : ℝ} (hSigmaLe : ς ≤ largerSigma) (he : e ≤ e') : GoodApprox 𝒮 largerSigma e' y x V :=
   ForMostGoodPrimes.mono h hSigmaLe fun _ H E hE => (H E hE).trans he
 theorem g (h : GoodApprox 𝒮 ς e y x V) (hx : ∀ p, Eqv (x p)) (hV : Loc V) (g : RenamingGroup) :
     GoodApprox 𝒮 ς e (g • y) x (rename2 g V) := ForMostGoodPrimes.mono h le_rfl fun p H E hE => by
@@ -90,13 +90,13 @@ theorem eventually_approx_of_small_change (h₀ : 10 ≤ C₀) (c : ℕ) : ∀�
     (V V' : SampleDomain → ℤ), (∀ p, Eqv (x p) ∧ Le (x p) (partitionValue (𝒮 p).W)) → SizeParams s n C₀ V' →
     prob (fun ω => V ω ≠ V' ω) ≤ 2 * s.J⁻¹ ^ 5 → GoodApprox 𝒮 ς e y x V → GoodApprox 𝒮 ς (e + s.invLambdaPow c) y x V' := by
   filter_upwards [eventually_entropy_error_le (c + 1), eventually_log_card_le n C₀, eventually_le_J 4, eventually_le_lambda 4, eventually_invPowers_pos_antitone]
-    with s conditionalEntropy_le_error_bound card hIndexJ hl ⟨_, _, _, anti⟩ 𝒮 ς e y x V V' hx eventually_sizeParams_of_large_radius hElim h
+    with s conditionalEntropy_le_error_bound card hIndexJ hl ⟨_, _, _, anti⟩ 𝒮 ς e y x V V' hx eventually_sizeParams_of_large_radius hVPrime2 h
   refine ForMostGoodPrimes.mono h le_rfl fun p H E hE => ?_
   obtain ⟨E₀, hBaseEvent, controlled_approx_of_same_point⟩ := eventually_sizeParams_of_large_radius.2 p
   have hInvJNonneg : 0 ≤ s.J⁻¹ := by positivity
   have hInvJLeQuarter : s.J⁻¹ ≤ 1 / 4 := by rw [one_div]; gcongr
   have hat : PrimePowerApproximation s E₀ V := by
-    refine ⟨hBaseEvent, (TowerApproximation.event_measure_le_add_of_imp_or controlled_approx_of_same_point hElim fun ω h₁ h₂ => ?_).trans ?_⟩
+    refine ⟨hBaseEvent, (TowerApproximation.event_measure_le_add_of_imp_or controlled_approx_of_same_point hVPrime2 fun ω h₁ h₂ => ?_).trans ?_⟩
     · rw [not_not] at h₁ h₂ ⊢
       rw [h₁, project2, project2, h₂]
     · nlinarith [mul_le_mul_of_nonneg_left hInvJLeQuarter (pow_nonneg hInvJNonneg 4)]
@@ -157,38 +157,38 @@ theorem eventually_approx_bounded_radius (c : ℕ) : ∀ᶠ s : Sc in scaleFilte
   rw [Lift.reduce_centered]
   exact (controlled_approx_of_same_point p E hE.1 (H E hE)).1.trans (by linarith [anti (Nat.le_succ c)])
 theorem exists_rational_projection_approx (c : ℕ) : ∃ C' : ℕ, ∀ᶠ s : Sc in scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) {Γ : Type} (Z : SampleDomain → Γ) (v : A.M.F)
-    (R B : ℝ) (localVectors : ∀ p, (𝒮 p).W.M.F), Loc Z → IsRat d v R B → R ≤ s.lam ^ c → B ≤ 2 * s.J ^ 2 →
+    (R B : ℝ) (localFamily : ∀ p, (𝒮 p).W.M.F), Loc Z → IsRat d v R B → R ≤ s.lam ^ c → B ≤ 2 * s.J ^ 2 →
     ∃ w, IsRat d w (R + 1) (B + s.lam ^ C') ∧ dist w (stabilizerProj Z v) ≤ s.invLambdaPow c ∧ ForMostGoodPrimes (s.invLambdaPow c) fun p =>
-      dist (A.restrictValue p.1 w) ((𝒮 p).shiftIncrement (stabilizerProj Z (localVectors p))) ≤ dist (A.restrictValue p.1 v) ((𝒮 p).shiftIncrement (localVectors p)) + s.invLambdaPow c := by
+      dist (A.restrictValue p.1 w) ((𝒮 p).shiftIncrement (stabilizerProj Z (localFamily p))) ≤ dist (A.restrictValue p.1 v) ((𝒮 p).shiftIncrement (localFamily p)) + s.invLambdaPow c := by
   obtain ⟨C', hC'⟩ := Lift.exists_rat_subgroupProj_approx hA h₀ (c + 1)
   refine ⟨C', ?_⟩
   filter_upwards [hC', eventually_lambda_power_absorption 3 0 c, eventually_le_lambda 1, eventually_invPowers_pos_antitone]
-    with s mean small hl ⟨_, _, pos, _⟩ 𝒮 Γ Z v R B localVectors hDataZ hWitness hR hB
+    with s mean small hl ⟨_, _, pos, _⟩ 𝒮 Γ Z v R B localFamily hDataZ hWitness hR hB
   rw [pow_zero, mul_one, add_zero] at small
   have hSuccPos := pos (c + 1)
   obtain ⟨I, hI, hIP⟩ := ((Lift.eventually_dist_stabilizerProj_le hDataZ v hSuccPos).and
-    (eventually_all.2 fun p => Lift.eventually_dist_stabilizerProj_le hDataZ (localVectors p) hSuccPos)).exists
+    (eventually_all.2 fun p => Lift.eventually_dist_stabilizerProj_le hDataZ (localFamily p) hSuccPos)).exists
   have := Lift.finite_finiteStabilizer Z I
   obtain ⟨w, hw, controlled_approx_of_same_point, hMeanBound2⟩ := mean (Lift.finiteStabilizer Z I) v R B hWitness (hR.trans (pow_le_pow_right₀ hl c.le_succ)) hB
   refine ⟨w, hw, (dist_triangle _ _ _).trans ((add_le_add controlled_approx_of_same_point hI).trans (by linarith)),
     hMeanBound2.mono (by linarith) fun p h₁ => ?_⟩
-  have h₂ := Lift.dist_subgroupProj_le (Lift.finiteStabilizer Z I) (A.restrictValue p.1 v) ((𝒮 p).shiftIncrement (localVectors p))
+  have h₂ := Lift.dist_subgroupProj_le (Lift.finiteStabilizer Z I) (A.restrictValue p.1 v) ((𝒮 p).shiftIncrement (localFamily p))
   have h₃ := hIP p
   rw [← ImportedHeightTransferSite.dist_pushforward, ImportedHeightTransferSite.pushforward_fixed_point_proj] at h₃
   exact (dist_triangle4 _ _ _ _).trans ((add_le_add_three h₁ h₂ h₃).trans (by linarith))
-theorem wittAdditionPullback (c : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (v : A.M.F) (R B : ℝ) (localVectors : ∀ p, (𝒮 p).W.M.F),
+theorem wittAdditionPullback (c : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) (v : A.M.F) (R B : ℝ) (localFamily : ∀ p, (𝒮 p).W.M.F),
     IsRat d v R B → R ≤ s.lam ^ c → B ≤ 2 * s.J ^ 2 → ForMostGoodPrimes (s.invLambdaPow c) fun p =>
-      norm2 (fixedProj (localVectors p)) ≤ dist (A.restrictValue p.1 v) ((𝒮 p).shiftIncrement (localVectors p)) + s.invLambdaPow c := by
+      norm2 (fixedProj (localFamily p)) ≤ dist (A.restrictValue p.1 v) ((𝒮 p).shiftIncrement (localFamily p)) + s.invLambdaPow c := by
   obtain ⟨C', hC'⟩ := exists_rational_projection_approx (n := n) hA h₀ (c + 1)
   filter_upwards [hC', eventually_lambda_power_absorption 2 0 c, eventually_le_lambda 1, eventually_invPowers_pos_antitone]
-    with s proj small hl ⟨_, _, pos, anti⟩ 𝒮 v R B localVectors hWitness hR hB
+    with s proj small hl ⟨_, _, pos, anti⟩ 𝒮 v R B localFamily hWitness hR hB
   rw [pow_zero, mul_one, add_zero] at small
-  obtain ⟨w, -, controlled_approx_of_same_point, hMeanBound2⟩ := proj 𝒮 (fun _ => ()) v R B localVectors ⟨∅, fun _ _ _ => rfl⟩ hWitness
+  obtain ⟨w, -, controlled_approx_of_same_point, hMeanBound2⟩ := proj 𝒮 (fun _ => ()) v R B localFamily ⟨∅, fun _ _ _ => rfl⟩ hWitness
     (hR.trans (pow_le_pow_right₀ hl c.le_succ)) hB
   rw [stabilizer_proj_const, (fixed_polar_iff_fixed_proj_eq_zero v).1 (polar_of_firstMoment_eq_zero hWitness.mean)] at controlled_approx_of_same_point
   refine hMeanBound2.mono (anti c.le_succ) fun p h => ?_
   rw [stabilizer_proj_const] at h
-  have := dist_triangle_left ((𝒮 p).shiftIncrement (fixedProj (localVectors p))) 0 (A.restrictValue p.1 w)
+  have := dist_triangle_left ((𝒮 p).shiftIncrement (fixedProj (localFamily p))) 0 (A.restrictValue p.1 w)
   rw [← norm2, ← norm2, ((𝒮 p).pushforward_firstMoment_and_norm _).2, (degree_reduce p.1 w).2, norm2.eq_1 w] at this
   linarith
 theorem exists_rational_box_approx (c : ℕ) : ∃ C' : ℕ, ∀ᶠ s : Sc in scaleFilter, ∀ (𝒮 : StructuralData A n C₀ s) {q q' : ℕ} (B : Box q q') (z : A.M.F)
@@ -205,7 +205,7 @@ theorem exists_rational_box_approx (c : ℕ) : ∃ C' : ℕ, ∀ᶠ s : Sc in sc
   refine ⟨m + 1, ?_⟩
   filter_upwards [pre, proj, wittAdditionPullback (n := n) hA h₀ (c + 3), Lift.eventually_goodPrime_ge_seven h₀, eventually_le_lambda 18, eventually_mul_log_pow_le_lambda 1 2, eventually_le_log 1,
     eventually_mul_lambda_pow_le_J 3 m, eventually_le_J 2, eventually_lambda_power_absorption 5 0 c, eventually_invPowers_pos_antitone]
-    with s pre proj wittAdditionPullback hSevenLe hl hTLeL ht hm hIndexJ small ⟨_, _, pos, anti⟩ 𝒮 q q' B z R D localLift hq hq' partitionEntropy hz hR hD fix
+    with s pre proj wittAdditionPullback seven_le_p hl hTLeL ht hm hIndexJ small ⟨_, _, pos, anti⟩ 𝒮 q q' B z R D localLift hq hq' partitionEntropy hz hR hD fix
   have h1 : 1 ≤ s.lam := by linarith
   have hLamPowMono : ∀ {a b : ℕ}, a ≤ b → s.lam ^ a ≤ s.lam ^ b := pow_le_pow_right₀ h1
   have hInvLambdaPowLeOne : s.invLambdaPow (c + 3) ≤ 1 := by simpa [Sc.invLambdaPow] using anti (Nat.zero_le (c + 3))
@@ -228,7 +228,7 @@ theorem exists_rational_box_approx (c : ℕ) : ∃ C' : ℕ, ∀ᶠ s : Sc in sc
   obtain ⟨u, hFamilyBound, huProjection, huComparison⟩ := proj 𝒮 (restrictTo B.I) v _ _ (fun p => hDataZ p.1 (fun i => (sampleDegrees i : ℤ))
     (fun i => B.g (sampleDegrees i) • localLift p) 6 ⊞₂ upperLevel s.etaOfScale s.lam • indexElement (𝒮 p).W B.I) (coordinate_restriction_nondegenerate _).1 hvSpec (by linarith)
     (by linarith)
-  have hLocAtSix : Loc B.pointAtSix := Loc.rename2 ⟨_, coord_dependsOn_singleton q B.hXLoc⟩ _
+  have hLocAtSix : Loc B.pointAtSix := Loc.rename2 ⟨_, coord_dependsOn_singleton q B.firstIndex⟩ _
   obtain ⟨w, hwSpec, hwProjection, hwComparison⟩ := proj 𝒮 B.pointAtSix u _ _ (fun p => cutBoxAtSix (upperLevel s.etaOfScale s.lam) B (localLift p)) hLocAtSix hFamilyBound
     (by linarith) (by linarith)
   have huCutBound := wittAdditionPullback 𝒮 u _ _ (fun p => cutBoxAtSix (upperLevel s.etaOfScale s.lam) B (localLift p)) hFamilyBound (by linarith) (by linarith)
@@ -248,8 +248,8 @@ theorem exists_rational_box_approx (c : ℕ) : ∃ C' : ℕ, ∀ᶠ s : Sc in sc
     linarith [dist_triangle w (stabilizerProj B.pointAtSix u) 0, dist_triangle u (stabilizerProj (restrictTo B.I) v) 0]
   · rintro p ⟨⟨⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩, h₅⟩
     have h₁ := h₁ fun i => (𝒮 p).shiftIncrement (B.g (sampleDegrees i) • localLift p)
-    rw [← Lift.cutBoxAtSix_eq_stabilizerProj B hq hq' (hSevenLe p) _ (fix p), ImportedHeightTransferSite.pushforward_add, ImportedHeightTransferSite.pushforward_smul, ImportedHeightTransferSite.pushforward_indexElement,
-      ImportedHeightTransferSite.pushforward_integer_family_operation _ (injective_cast_zero_two_three (hSevenLe p))] at h₂
+    rw [← Lift.cutBoxAtSix_eq_stabilizerProj B hq hq' (seven_le_p p) _ (fix p), ImportedHeightTransferSite.pushforward_add, ImportedHeightTransferSite.pushforward_smul, ImportedHeightTransferSite.pushforward_indexElement,
+      ImportedHeightTransferSite.pushforward_integer_family_operation _ (injective_cast_zero_two_three (seven_le_p p))] at h₂
     have hDistInvariant : ∀ g : RenamingGroup, dist (A.restrictValue p.1 (g • z)) ((𝒮 p).shiftIncrement (g • localLift p)) = dist (A.restrictValue p.1 z) ((𝒮 p).shiftIncrement (localLift p)) :=
       fun g => by rw [reduce_smul_action, ImportedHeightTransferSite.pushforward_group_smul, _root_.dist_smul]
     simp only [hDistInvariant, Fin.sum_univ_three] at h₁

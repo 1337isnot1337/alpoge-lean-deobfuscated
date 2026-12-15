@@ -94,7 +94,7 @@ private theorem exists_small_powerBasis_remainder (θ : 𝓞 F) (pb : PowerBasis
 
 private theorem log_max_le_degree_mul_lD {x : ℝ}
     (hx : x ≤ Real.sqrt |(discr F : ℝ)| * 2 ^ finrank ℚ F + 2) :
-    Real.log (max 1 x) ≤ (finrank ℚ F + 3) * ArithmeticCore.HeightElimination.lD2 F := by
+    Real.log (max 1 x) ≤ (finrank ℚ F + 3) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
   have hD : (1 : ℝ) ≤ |(discr F : ℝ)| := by exact_mod_cast Int.one_le_abs (discr_ne_zero F)
   have hsq : 1 ≤ Real.sqrt |(discr F : ℝ)| := Real.one_le_sqrt.2 hD
   have h2 : (1 : ℝ) ≤ 2 ^ finrank ℚ F := one_le_pow₀ one_le_two
@@ -107,18 +107,18 @@ private theorem log_max_le_degree_mul_lD {x : ℝ}
     push_cast
     ring
   have h := (Real.log_le_log (by positivity) hle).trans_eq hLogDiscr
-  have hLogTwo : Real.log 2 ≤ 1 := by linarith [Real.log_two_lt_d9]
+  have hLogTwoLeOne3 : Real.log 2 ≤ 1 := by linarith [Real.log_two_lt_d9]
   have hLogDiscrNonneg : 0 ≤ Real.log |(discr F : ℝ)| := Real.log_nonneg hD
   have hd : (0 : ℝ) ≤ finrank ℚ F := Nat.cast_nonneg _
-  unfold ArithmeticCore.HeightElimination.lD2
-  nlinarith [mul_le_mul_of_nonneg_left hLogTwo (by positivity : (0 : ℝ) ≤ finrank ℚ F + 2),
+  unfold ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
+  nlinarith [mul_le_mul_of_nonneg_left hLogTwoLeOne3 (by positivity : (0 : ℝ) ≤ finrank ℚ F + 2),
     mul_nonneg hd hLogDiscrNonneg]
 
 theorem exists_bounded_bezout_identity {F : Type} [Field F] [NumberField F] (a c : 𝓞 F) (hc : c ≠ 0) :
     ∃ (s t : 𝓞 F) (M₀ : ℤ), M₀ ≠ 0 ∧ s * a + t * c = M₀ ∧
       Real.log |(M₀ : ℝ)| ≤ Real.log (Ideal.absNorm (Ideal.span {a, c}) : ℝ) +
-        bezoutConstant (finrank ℚ F) * ArithmeticCore.HeightElimination.lD2 F ∧
-      ArithmeticCore.HeightElimination.logHouse s ≤ finrank ℚ F * ArithmeticCore.HeightElimination.logHouse c + bezoutConstant (finrank ℚ F) * ArithmeticCore.HeightElimination.lD2 F := by
+        bezoutConstant (finrank ℚ F) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ∧
+      ArithmeticCore.HeightElimination.logHouse s ≤ finrank ℚ F * ArithmeticCore.HeightElimination.logHouse c + bezoutConstant (finrank ℚ F) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
   obtain ⟨θ, hθ, hHouseBound⟩ := NumberFieldBounds.exists_integral_generator_house_le F
   obtain ⟨pb, hpb⟩ := NumberFieldBounds.exists_powerBasis_of_adjoin_eq_top (θ : F) hθ
   obtain ⟨n, hn⟩ := NumberFieldBounds.exists_int_discr_of_integral_gen pb (hpb ▸ θ.isIntegral_coe)
@@ -141,14 +141,14 @@ theorem exists_bounded_bezout_identity {F : Type} [Field F] [NumberField F] (a c
   obtain ⟨s, w, hSProp, hs⟩ := exists_small_powerBasis_remainder θ pb hpb n hn s₀
     (Ideal.absNorm (Ideal.span {c}) : ℤ) (by exact_mod_cast Nat.pos_of_ne_zero hNormCNe)
   push_cast at hSProp hs
-  have hLogHLe : Real.log H ≤ (d + 3) * ArithmeticCore.HeightElimination.lD2 F := log_max_le_degree_mul_lD hHouseBound
-  have hOneLeLD : 1 ≤ ArithmeticCore.HeightElimination.lD2 F := by
-    unfold ArithmeticCore.HeightElimination.lD2
+  have hLogHLe : Real.log H ≤ (d + 3) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := log_max_le_degree_mul_lD hHouseBound
+  have hOneLeLD : 1 ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
+    unfold ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
     linarith [Real.log_nonneg (by exact_mod_cast Int.one_le_abs (discr_ne_zero F) :
       (1 : ℝ) ≤ |(discr F : ℝ)|)]
   have hDNonneg : (0 : ℝ) ≤ d := Nat.cast_nonneg _
   have hOneLeD : (1 : ℝ) ≤ d := by exact_mod_cast Module.finrank_pos
-  have hLogTwo : Real.log 2 ≤ 1 := by linarith [Real.log_two_lt_d9]
+  have hLogTwoLeOne3 : Real.log 2 ≤ 1 := by linarith [Real.log_two_lt_d9]
   have hB : (bezoutConstant d : ℝ) = 100 * ((d : ℝ) + 1) ^ 3 := by
     simp [bezoutConstant]
   refine ⟨s, n * t₀ + g * w * a, n * Ideal.absNorm (Ideal.span {a, c}), ?_, ?_, ?_, ?_⟩
@@ -161,13 +161,13 @@ theorem exists_bounded_bezout_identity {F : Type} [Field F] [NumberField F] (a c
       rwa [Real.log_pow, Real.log_mul two_ne_zero (by positivity), Nat.cast_mul, Nat.cast_mul,
         Nat.cast_ofNat] at this
     have hA : (0 : ℝ) ≤ 2 * (d * d) := by positivity
-    have hPolyBound4 : 2 * ((d : ℝ) * d) * (d + 4) ≤ 100 * ((d : ℝ) + 1) ^ 3 := by
+    have hCubicBound : 2 * ((d : ℝ) * d) * (d + 4) ≤ 100 * ((d : ℝ) + 1) ^ 3 := by
       nlinarith [mul_nonneg (mul_nonneg hDNonneg hDNonneg) hDNonneg, mul_nonneg hDNonneg hDNonneg]
     rw [Int.cast_mul, Int.cast_natCast, abs_mul, Real.log_mul hnpos.ne' (by positivity),
       Nat.abs_cast, hB]
-    nlinarith [mul_le_mul_of_nonneg_left (add_le_add hLogTwo hLogHLe) hA,
-      mul_le_mul_of_nonneg_left hOneLeLD hA, mul_le_mul_of_nonneg_right hPolyBound4
-          (by linarith : 0 ≤ ArithmeticCore.HeightElimination.lD2 F)]
+    nlinarith [mul_le_mul_of_nonneg_left (add_le_add hLogTwoLeOne3 hLogHLe) hA,
+      mul_le_mul_of_nonneg_left hOneLeLD hA, mul_le_mul_of_nonneg_right hCubicBound
+          (by linarith : 0 ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F)]
   · have hOneLeNormC : (1 : ℝ) ≤ (Ideal.absNorm (Ideal.span {c}) : ℝ) := by
       exact_mod_cast Nat.one_le_iff_ne_zero.2 hNormCNe
     have hX1 : 1 ≤ (d : ℝ) * ((Ideal.absNorm (Ideal.span {c}) : ℝ) * H ^ d) :=
@@ -176,7 +176,7 @@ theorem exists_bounded_bezout_identity {F : Type} [Field F] [NumberField F] (a c
       rw [ArithmeticCore.HeightElimination.logHouse, ← Real.log_pow]
       exact Real.log_le_log (by linarith) (absNorm_span_le_house_pow c)
     have hLogLe := Real.log_le_sub_one_of_pos (by linarith : (0 : ℝ) < d)
-    have hPolyBound4 : (d : ℝ) * (d + 4) ≤ 100 * ((d : ℝ) + 1) ^ 3 := by
+    have hCubicBound : (d : ℝ) * (d + 4) ≤ 100 * ((d : ℝ) + 1) ^ 3 := by
       nlinarith [mul_nonneg (mul_nonneg hDNonneg hDNonneg) hDNonneg, mul_nonneg hDNonneg hDNonneg]
     rw [ArithmeticCore.HeightElimination.logHouse, hB]
     calc Real.log (max 1 (house (s : F)))
@@ -188,6 +188,6 @@ theorem exists_bounded_bezout_identity {F : Type} [Field F] [NumberField F] (a c
           ring
       _ ≤ _ := by
           nlinarith [mul_le_mul_of_nonneg_left hLogHLe hDNonneg, mul_le_mul_of_nonneg_left hOneLeLD hDNonneg,
-            mul_le_mul_of_nonneg_right hPolyBound4 (by linarith : 0 ≤ ArithmeticCore.HeightElimination.lD2 F)]
+            mul_le_mul_of_nonneg_right hCubicBound (by linarith : 0 ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F)]
 
 end ArithBounds.NumberFieldReduction2

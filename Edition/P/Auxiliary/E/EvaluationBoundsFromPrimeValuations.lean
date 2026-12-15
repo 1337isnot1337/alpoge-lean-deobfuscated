@@ -55,7 +55,7 @@ theorem eventually_disjoint_prime_bound : ∀ᶠ C in atTop, d.DisjointPrimeEval
     simp only [primeLogWeight]
     linarith
 
-section Applications
+section Branching
 variable {k : ℕ} (E : IntegralSupportData A k) {p : ℤ × ℤ}
 
 private theorem abs_entry_le_height (v : Fin k) (i j : Fin 2) : |E.mappedLift v i j| ≤ E.H := by
@@ -162,7 +162,7 @@ private theorem centered_norm_sq_weighted_lower (hp : E.IsAdapted (intPairToRat 
   rw [Filtration2.normOf_truncation_sq (show mass2 (A.M.Sub Unit) = 1 from A.mass)]
   rw [degree2] at hMulInner range ⊢
   linarith
-end Applications
+end Branching
 
 theorem eventually_evaluation_degree_bound : ∀ᶠ C in atTop, d.EvaluationDegreeBound C := by
   obtain ⟨C₁, indicatorWeight, h₁⟩ := (d.eventually_adjusted_section_bound.and (eventually_ge_atTop 0)).exists
@@ -218,22 +218,22 @@ theorem eventually_local_evaluation_bounds : ∀ᶠ C in atTop, d.LocalEvaluatio
       (mul_le_mul_of_nonneg_left (hProdLe v) (by positivity)) _)).trans_eq ?_
     rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     ring
-  have mid : ∀ ln hSumZero : Fin k → ℝ, (∀ v, 0 ≤ hSumZero v) →
-      (∀ v, ht p - hSumZero v ≤ Real.log |(E.u v p : ℝ)| + ln v) →
-      ht p * norm2 (E.eval2 (intPairToRat p)).center2 ^ 2 - 4 * k * R ^ 2 * ∑ v, hSumZero v - 8 * (k ^ 3 * R ^ 2 * Real.log (2 * E.H)) ≤
+  have mid : ∀ ln hLogDiffLe : Fin k → ℝ, (∀ v, 0 ≤ hLogDiffLe v) →
+      (∀ v, ht p - hLogDiffLe v ≤ Real.log |(E.u v p : ℝ)| + ln v) →
+      ht p * norm2 (E.eval2 (intPairToRat p)).center2 ^ 2 - 4 * k * R ^ 2 * ∑ v, hLogDiffLe v - 8 * (k ^ 3 * R ^ 2 * Real.log (2 * E.H)) ≤
         ht p * (norm2 (E.eval2 (intPairToRat p)) ^ 2 - E.degree2 ^ 2) + (E.degree2 + (E.eval2 (intPairToRat p)).mean2) *
           (∑ v, (E.R v - (E.z v).mean2) * primeLogWeight (𝔓 v) (E.u v p) + ∑ v, (E.R v - (E.z v).mean2) * ln v) := by
-    intro ln hSumZero pos h
+    intro ln hLogDiffLe pos h
     have := centered_norm_sq_weighted_lower E hp hR (ht p) (ln := fun v => primeLogWeight (𝔓 v) (E.u v p) + ln v)
-      (δ := fun v => hSumZero v + k * (2 * Real.log (2 * E.H))) (fun v => add_nonneg (pos v) (by positivity))
+      (δ := fun v => hLogDiffLe v + k * (2 * Real.log (2 * E.H))) (fun v => add_nonneg (pos v) (by positivity))
       fun v => by linarith [(share v).2.1, h v]
     simp only [mul_add (E.R _ - _ : ℝ), Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul] at this
     linarith
-  have hSumZero : ∀ v, ht p - max (ht p - Real.log |(E.u v p : ℝ)|) 0 ≤ Real.log |(E.u v p : ℝ)| + 0 := fun v => by
+  have hLogDiffLe : ∀ v, ht p - max (ht p - Real.log |(E.u v p : ℝ)|) 0 ≤ Real.log |(E.u v p : ℝ)| + 0 := fun v => by
     linarith [le_max_left (ht p - Real.log |(E.u v p : ℝ)|) 0]
   refine ⟨?_, fun v => ?_, fun v₀ hWitness h => ?_⟩
-  · have := mid (fun _ => 0) _ (fun v => le_max_right _ 0) hSumZero
+  · have := mid (fun _ => 0) _ (fun v => le_max_right _ 0) hLogDiffLe
     simp only [mul_zero, Finset.sum_const_zero, add_zero] at this
     linarith
   · have auxiliary_structure_of_components := (le_abs_self _).trans (abs_valuationPairing_le (IntegralEvaluation.u_ne_zero_of_adapted E hp v) (E.eval2 (intPairToRat p)) (E.z v))
@@ -254,7 +254,7 @@ theorem eventually_local_evaluation_bounds : ∀ᶠ C in atTop, d.LocalEvaluatio
       (fun v => if v ≠ v₀ then max (ht p - Real.log |(E.u v p : ℝ)|) 0 else 0) (fun v => by positivity) fun v => by
         by_cases e : v = v₀
         · simp [e, node]
-        · simpa only [ne_eq, e, not_false_eq_true, ite_true, ite_false] using hSumZero v
+        · simpa only [ne_eq, e, not_false_eq_true, ite_true, ite_false] using hLogDiffLe v
     have main := inf v₀ hWitness h
     simp only [mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true, ← Finset.sum_filter] at this
     rw [show d.laurentVolumeCorrection (E.eval2 (intPairToRat p)) (E.z v₀) (k * R) R = d.laurentVolumeCorrection _ _ E.degree2 (E.R v₀) by rw [degree2, hR]]

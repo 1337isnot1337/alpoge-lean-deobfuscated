@@ -43,18 +43,18 @@ variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} 
 def exists_lattice_matrix_factorization : ℝ := norm2 (Q.F (e p 0)) ^ 2
 theorem norm_F_eq {d : CoordSpace p} (hd : d ≠ 0) : norm2 (Q.F d) ^ 2 = exists_lattice_matrix_factorization Q := by
   obtain ⟨g, hg, -⟩ := exists_doubling_element (B := ⊥) (d := d) (by simpa using hd)
-  rw [← hg, ← Q.actionEqLeft g _ (e_ne_zero2 0), GroupAction2.toFiltration3, norm_mapFiltration, exists_lattice_matrix_factorization]
+  rw [← hg, ← Q.F_equivariant g _ (e_ne_zero2 0), GroupAction2.toFiltration3, norm_mapFiltration, exists_lattice_matrix_factorization]
 theorem gram_vectors_nonneg {u v : CoordSpace p} (hu : u ≠ 0) (hWitness : v ≠ 0) : 0 ≤ pairing2 (Q.F u) (Q.F v) := by
   by_cases h : u ∈ joinedRays v
   · obtain ⟨r, rfl⟩ := mem_span_singleton.1 h
     rw [Q.F_smul_weight r v (left_ne_zero_of_smul hu), inner_self]
     positivity
   · obtain ⟨g, rfl, rfl⟩ := exists_jointly_surjective_system hWitness h
-    rw [← Q.actionEqLeft g _ (e_ne_zero2 0), ← Q.actionEqLeft g _ (e_ne_zero2 1), GroupAction2.toFiltration3, GroupAction2.toFiltration3, gram_mapFiltration, Q.hLineRel]
+    rw [← Q.F_equivariant g _ (e_ne_zero2 0), ← Q.F_equivariant g _ (e_ne_zero2 1), GroupAction2.toFiltration3, GroupAction2.toFiltration3, gram_mapFiltration, Q.inner_zero_left3]
 theorem flat {u v : CoordSpace p} (hWitness : v ≠ 0) (hu : u ∉ joinedRays v) : Q.F (u + v) ⊞₂ Q.F v = Q.F u ⊞₂ Q.F v := by
   obtain ⟨g, rfl, rfl⟩ := exists_jointly_surjective_system hWitness hu
   have ne : e p 0 + e p 1 ≠ 0 := fun h => by simpa using congrArg (coordForm2 p 0) h
-  rw [← map_add, ← Q.actionEqLeft g _ ne, ← Q.actionEqLeft g _ (e_ne_zero2 0), ← Q.actionEqLeft g _ (e_ne_zero2 1), GroupAction2.toFiltration3, GroupAction2.toFiltration3, GroupAction2.toFiltration3,
+  rw [← map_add, ← Q.F_equivariant g _ ne, ← Q.F_equivariant g _ (e_ne_zero2 0), ← Q.F_equivariant g _ (e_ne_zero2 1), GroupAction2.toFiltration3, GroupAction2.toFiltration3, GroupAction2.toFiltration3,
     ← isoTransfer_add, ← isoTransfer_add, Q.F_add_box_eq]
 
 inductive PrimePowerCombination : SubFamily p → M.F → Prop
@@ -77,7 +77,7 @@ theorem map (h : PrimePowerCombination Q B x) (g : finitaryGL p) : PrimePowerCom
   | step _ hd ih =>
     rw [Submodule.map_sup, map_span, Set.image_singleton, GroupAction2.toFiltration3, isoTransfer_add]
     change PrimePowerCombination Q _ (a.toFiltration3 g _ ⊞₂ a.toFiltration3 g _)
-    rw [Q.actionEqLeft g _ (ne_zero_of_notMem hd)]
+    rw [Q.F_equivariant g _ (ne_zero_of_notMem hd)]
     exact ih.step (by simpa using hd)
 theorem fix_target_keys (h : PrimePowerCombination Q B x) {g : finitaryGL p} (hg : ∀ v ∈ B, g.1 v = v) : a.toFiltration3 g x = x := by
   induction h with
@@ -85,7 +85,7 @@ theorem fix_target_keys (h : PrimePowerCombination Q B x) {g : finitaryGL p} (hg
   | step _ hd ih =>
     rw [GroupAction2.toFiltration3, isoTransfer_add]
     change a.toFiltration3 g _ ⊞₂ a.toFiltration3 g _ = _
-    rw [Q.actionEqLeft g _ (ne_zero_of_notMem hd), hg _ (mem_sup_left (mem_span_singleton_self _)),
+    rw [Q.F_equivariant g _ (ne_zero_of_notMem hd), hg _ (mem_sup_left (mem_span_singleton_self _)),
       ih fun v hWitness => hg v (mem_sup_right hWitness)]
 theorem mul_finrank_le_gram (h : PrimePowerCombination Q B x) {t : ℝ} (ht : ∀ u ∈ B, u ≠ 0 → t ≤ pairing2 ξ (Q.F u)) :
     t * finrank (ZMod p) B ≤ pairing2 ξ x := by
@@ -107,7 +107,7 @@ theorem trace_zero_on_real_span (h : PrimePowerCombination Q B x) (hd : d ∉ B)
   obtain ⟨g, rfl, hPred⟩ := exists_doubling_element hd
   have := hQ _ (hPred.mono fun n hn => (h.map g⁻¹).fix_target_keys hn)
   rwa [← gram_mapFiltration (a.hom g) (a.size2 g Unit), ← GroupAction2.toFiltration3, ← GroupAction2.toFiltration3, ← GroupAction2.act_mul, mul_inv_cancel, GroupAction2.act_one,
-    Q.actionEqLeft g _ (e_ne_zero2 0)] at this
+    Q.F_equivariant g _ (e_ne_zero2 0)] at this
 theorem norm_sq_eq_weighted_step_sum (h : PrimePowerCombination Q B x) : norm2 x ^ 2 = exists_lattice_matrix_factorization Q * finrank (ZMod p) B := by
   induction h with
   | bot => simp
@@ -139,15 +139,15 @@ theorem line_weight_le_gram (h : PrimePowerCombination Q B x) : ∀ d ∈ B, d �
   obtain ⟨_, hw, u, hu, rfl⟩ := mem_sup.1 hd
   obtain ⟨r, rfl⟩ := mem_span_singleton.1 hw
   rw [inner_comm]
-  obtain rfl | hrZeroCond := eq_or_ne r 0
+  obtain rfl | hLowerPos := eq_or_ne r 0
   · rw [zero_smul, zero_add] at d0 ⊢
     linarith [inner_box_left_of_compatible (Q.F u) (Q.F v) x, gram_vectors_nonneg Q d0 v0, lines u hu d0, inner_comm x (Q.F u)]
   obtain rfl | u0 := eq_or_ne u 0
-  · rw [add_zero, Q.F_smul_weight r v hrZeroCond, gram_self_box, norm_F_eq Q v0, h.trace_zero_on_real_span hQ hWitness, add_zero]
+  · rw [add_zero, Q.F_smul_weight r v hLowerPos, gram_self_box, norm_F_eq Q v0, h.trace_zero_on_real_span hQ hWitness, add_zero]
   by_cases hB : B ≤ joinedRays u
   · obtain rfl : B = joinedRays u ⊔ ⊥ := by simpa using hB.antisymm ((span_singleton_le_iff_mem _ _).2 hu)
-    rw [h.eq_of_line_gram_bounds hQ lines (PrimePowerCombination.bot.step (by simpa using u0)), box_zero, ← Q.F_smul_weight r v hrZeroCond,
-      ← flat Q u0 (by simpa [smul_mem_iff _ hrZeroCond] using hWitness), gram_self_box, norm_F_eq Q d0]
+    rw [h.eq_of_line_gram_bounds hQ lines (PrimePowerCombination.bot.step (by simpa using u0)), box_zero, ← Q.F_smul_weight r v hLowerPos,
+      ← flat Q u0 (by simpa [smul_mem_iff _ hLowerPos] using hWitness), gram_self_box, norm_F_eq Q d0]
     exact le_add_of_nonneg_right (gram_vectors_nonneg Q d0 u0)
   · obtain ⟨w, hw, hwu⟩ := SetLike.not_le_iff_exists.1 hB
     obtain ⟨φ, -, hPhiWOne, hPhiProp⟩ := exists_homogeneous_chart_numerator hwu

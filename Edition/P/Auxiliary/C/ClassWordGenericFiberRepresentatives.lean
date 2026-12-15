@@ -33,14 +33,14 @@ theorem eventually_ceil_mul_lambda_le (a : ℝ≥0) :
 
 theorem lambda_isBigO_J : (fun i => (S.lam i : ℝ)) =O[(R.U : Filter ℕ)] R.J := by
   refine .of_bound' ?_
-  filter_upwards [R.hU S.eventually_lam_le, eventually_one_le_J R] with i hi hIndexJ
+  filter_upwards [R.hU S.eventualGrowthBound, eventually_one_le_J R] with i hi hIndexJ
   rw [Real.norm_natCast]
   exact hi.trans ((Real.rpow_le_self_of_one_le hIndexJ (by norm_num)).trans (le_abs_self _))
 
 theorem lambda_cubed_mul_J_isLittleO_J_pow : (fun i => S.lam i * ((S.lam i : ℝ) ^ 2 * R.J i)) =o[(R.U : Filter ℕ)] fun i => R.J i ^ 4 := by
   have sq : (fun i => (S.lam i : ℝ) ^ 2) =O[(R.U : Filter ℕ)] R.J := by
     refine .of_bound' ?_
-    filter_upwards [R.hU S.eventually_lam_le, eventually_one_le_J R] with i hi hIndexJ
+    filter_upwards [R.hU S.eventualGrowthBound, eventually_one_le_J R] with i hi hIndexJ
     rw [Real.norm_of_nonneg (sq_nonneg _)]
     refine (pow_le_pow_left₀ (Nat.cast_nonneg _) hi 2).trans (le_trans ?_ (le_abs_self _))
     rw [← Real.rpow_natCast, ← Real.rpow_mul (by linarith)]

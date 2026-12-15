@@ -107,7 +107,7 @@ end Degree
 variable {w : IntervalDimensionModel M j c} {s : B → ℕ} (C : GradedTranslationSpace w s) {r : ℝ} (Z : ScaledEmbedding C.𝕄 r)
 
 structure IsCompatibleLift (a : GradedWittRepresentation Z.N j) : Prop where
-  intervalGrading : ∀ d y, Z.rep ((a.G.π d).1 y) = endMatrixAction (w.degree4 _ d) (Z.rep y)
+  repEquivariant : ∀ d y, Z.rep ((a.G.π d).1 y) = endMatrixAction (w.degree4 _ d) (Z.rep y)
   val : ∀ (ξ ε : WittPolynomials.CoordinateFamily p B (PrimeFieldClosure2 p)) y,
     evalBounded ξ (Z.rep ((evaluate2 a.T ε).1 y)) = ((w.U ξ)⁻¹ * w.U (ξ + ε)).1.1 (evalBounded (ξ + ε) (Z.rep y))
 

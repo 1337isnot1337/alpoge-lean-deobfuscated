@@ -32,22 +32,22 @@ theorem box_sum_add_smul_box_sum (h : mutuallyIndep Z) (hx : ∀ α, InFixedPola
     (stabilizer_fixed_closed_subcone _).1.box _ ((stabilizer_fixed_closed_subcone _).1.smul a _ (hx α).2) _ ((stabilizer_fixed_closed_subcone _).1.smul b _ (hV α).2)⟩
 
 theorem controlled_approx_box_sum (h : mutuallyIndep Z) (hx : ∀ α, InFixedPolar (x α) ∧ Invariant2 (Z α) (x α)) (hy : ∀ α, InFixedPolar (y α) ∧ Invariant2 (Z α) (y α))
-    (hV : ∀ α, InFixedPolar (V α) ∧ Invariant2 (Z α) (V α)) (hStab2 : ∀ α, InFixedPolar (x α ⊞₂ V α)) (hyPolar : ∀ α, InFixedPolar (y α ⊞₂ V α))
+    (hV : ∀ α, InFixedPolar (V α) ∧ Invariant2 (Z α) (V α)) (hBoxXPolar : ∀ α, InFixedPolar (x α ⊞₂ V α)) (hBoxYPolar : ∀ α, InFixedPolar (y α ⊞₂ V α))
     (controlled_approx_of_same_point : ∀ α, ControlledApprox (V α) (x α) (y α)) : ControlledApprox (coneSum Finset.univ V) (coneSum Finset.univ x) (coneSum Finset.univ y) := by
   refine controlledApprox_iff_tendsto.2 (squeeze_zero (fun _ => dist_nonneg) (fun t => ?_)
     (by simpa using tendsto_finsetSum Finset.univ fun α _ => controlledApprox_iff_tendsto.1 (controlled_approx_of_same_point α)))
-  rw [box_sum_add_smul_box_sum h hx hV hStab2, box_sum_add_smul_box_sum h hy hV hyPolar]
+  rw [box_sum_add_smul_box_sum h hx hV hBoxXPolar, box_sum_add_smul_box_sum h hy hV hBoxYPolar]
   exact dist_finset_box_sum_le_sum_dist _ _ _
 
 theorem controlled_dist_add_independent {Δ Θ : Type} {Y : SampleDomain → Δ} {Y' : SampleDomain → Θ} (h : Indep Y Y') {V Ξ x y : W.M.F} (hN : InFixedPolar V)
-    (hV : Invariant2 Y V) (hXiSpec : Invariant2 Y' Ξ) (hx : Invariant2 Y' x) (hy : Invariant2 Y' y) : asymptoticDist (V ⊞₂ Ξ) x y = asymptoticDist Ξ x y := by
+    (hV : Invariant2 Y V) (hFiltrationRelation : Invariant2 Y' Ξ) (hx : Invariant2 Y' x) (hy : Invariant2 Y' y) : asymptoticDist (V ⊞₂ Ξ) x y = asymptoticDist Ξ x y := by
   refine congrArg iInf (funext fun t => ?_)
   have hN := hN.smul t
   have hV := (stabilizer_fixed_closed_subcone Y).1.smul t _ hV
-  have hXiSpec := (stabilizer_fixed_closed_subcone Y').1.smul t _ hXiSpec
+  have hFiltrationRelation := (stabilizer_fixed_closed_subcone Y').1.smul t _ hFiltrationRelation
   have split : ∀ z : W.M.F, Invariant2 Y' z → z ⊞₂ t • (V ⊞₂ Ξ) = t • V ⊞₂ (z ⊞₂ t • Ξ) := fun z hz => by
-    rw [smul_box, box_comm z, box_comm z, (dist_box_and_assoc_of_indep h hN hV hXiSpec hz).2]
-  rw [split x hx, split y hy, (dist_box_and_assoc_of_indep h hN hV ((stabilizer_fixed_closed_subcone Y').1.box _ hx _ hXiSpec) ((stabilizer_fixed_closed_subcone Y').1.box _ hy _ hXiSpec)).1]
+    rw [smul_box, box_comm z, box_comm z, (dist_box_and_assoc_of_indep h hN hV hFiltrationRelation hz).2]
+  rw [split x hx, split y hy, (dist_box_and_assoc_of_indep h hN hV ((stabilizer_fixed_closed_subcone Y').1.box _ hx _ hFiltrationRelation) ((stabilizer_fixed_closed_subcone Y').1.box _ hy _ hFiltrationRelation)).1]
 end Products
 
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} [W.IsDense] {D : WeightedSupportSystem W} {σ : Type} [Fintype σ] [DecidableEq σ]

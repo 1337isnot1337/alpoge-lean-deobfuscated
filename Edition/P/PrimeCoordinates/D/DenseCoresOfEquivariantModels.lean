@@ -77,11 +77,11 @@ private def pushforwardCombinationFamily [NeZero p] {n η Λ} (𝒥 : Combinatio
   hEquivariant E a g h := by rw [← c.pushforward_action, 𝒥.hEquivariant E a g h]
   family_congr E E' a h h' hd := by rw [𝒥.family_congr E E' a h h' hd]
   shearMatrix E a α γ β χ i hNonzero h hl := by rw [𝒥.shearMatrix E a α γ β χ i hNonzero h hl]
-  hApproxShift E Z κ a ϱ h hDataZ hRhoBound := by
-    rw [← c.pushforward_partitionElement hDataZ.2.1, ← c.pushforward_smul, ← c.pushforward_add, ← c.pushforward_add, 𝒥.hApproxShift E Z κ a ϱ h hDataZ hRhoBound]
+  independent_shift E Z κ a ϱ h hDataZ hGammaLe10 := by
+    rw [← c.pushforward_partitionElement hDataZ.2.1, ← c.pushforward_smul, ← c.pushforward_add, ← c.pushforward_add, 𝒥.independent_shift E Z κ a ϱ h hDataZ hGammaLe10]
   mass E a h := by rw [← c.pushforward_partitionElement h.1, (c.gram_norm_pushforward _ _).1, 𝒥.mass E a h]
-  hIndepTransform E Z a h hDataZ := by rw [← c.pushforward_partitionElement (h.1.pair2 hDataZ.2.1), (c.gram_norm_pushforward _ _).1, 𝒥.hIndepTransform E Z a h hDataZ]
-  family_mem E a _ := (c.mem_range_iff_generated _).1 ⟨_, rfl⟩
+  independent_combination E Z a h hDataZ := by rw [← c.pushforward_partitionElement (h.1.pair2 hDataZ.2.1), (c.gram_norm_pushforward _ _).1, 𝒥.independent_combination E Z a h hDataZ]
+  combination_mem E a _ := (c.mem_range_iff_generated _).1 ⟨_, rfl⟩
   prod E Z a b y y' h hDataZ hy hy' := by
     obtain ⟨x, hx, rfl⟩ := c.generated_fixed_iff_exists_lift.1 hy
     obtain ⟨x', hx', rfl⟩ := c.generated_fixed_iff_exists_lift.1 hy'
@@ -93,15 +93,15 @@ private def pushforwardCombinationFamily [NeZero p] {n η Λ} (𝒥 : Combinatio
   moment E a k h := by
     rw [(c.measure_first_moment_pushforward _).1, (c.gram_norm_pushforward _ 0).2]
     exact 𝒥.moment E a k h
-  nondegeneratePairBound E E' a ϱ h h' hRhoBound := by
+  combination_bound E E' a ϱ h h' hGammaLe10 := by
     rw [c.dist_shift]
-    exact 𝒥.nondegeneratePairBound E E' a ϱ h h' hRhoBound
+    exact 𝒥.combination_bound E E' a ϱ h h' hGammaLe10
   mean E a h := by rw [(c.measure_first_moment_pushforward _).2, 𝒥.mean E a h]
   unit E a β h := by rw [𝒥.unit E a β h]
 private theorem constrained_value_pushforward [NeZero p] {n η Λ} (𝒥 : CombinationSystem c.W' n η Λ) (l j E₁ E₂ s) :
     (c.pushforwardCombinationFamily 𝒥).constrainedValue l j E₁ E₂ s = c.shiftIncrement (𝒥.constrainedValue l j E₁ E₂ s) := rfl
-theorem exists_pushforward_combination_family [NeZero p] {n η Λ} (𝒥 : CombinationSystem c.W' n η Λ) (h : 𝒥.SatisfiesFiberIdentity) : ∃ targetFam : CombinationSystem W n η Λ, targetFam.SatisfiesFiberIdentity ∧
-    ∀ {σ : Type} [Fintype σ] (E : σ → SampleDomain → ZMod (p ^ n)) a, targetFam.comb E a = c.shiftIncrement (𝒥.comb E a) := by
+theorem exists_pushforward_combination_family [NeZero p] {n η Λ} (𝒥 : CombinationSystem c.W' n η Λ) (h : 𝒥.SatisfiesFiberIdentity) : ∃ targetSystem : CombinationSystem W n η Λ, targetSystem.SatisfiesFiberIdentity ∧
+    ∀ {σ : Type} [Fintype σ] (E : σ → SampleDomain → ZMod (p ^ n)) a, targetSystem.comb E a = c.shiftIncrement (𝒥.comb E a) := by
   refine ⟨c.pushforwardCombinationFamily 𝒥, fun l j E₁ E₂ N s hE hN => ?_, fun _ _ => rfl⟩
   have hom := supportFiberLimit_map p (N.map (embed2 p))
     (fun v => (lo η l).toNNReal • 𝒥.constrainedValue l j E₁ E₂ (Function.invFun (embed2 p) v)) (embed2 p s) c.φ (c.size2 Unit)

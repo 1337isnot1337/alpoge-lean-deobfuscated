@@ -40,7 +40,7 @@ variable {R : GrowthScale} {S : FinitePlace2 R} {u : ℕ → ℕ} (P : S.d.ConeL
 abbrev ZeroHeightPoints : Type := {n ∈ P.v.B | P.v.volume3 n = 0}
 
 theorem mv_mem_zeroHeight (g : ProjectiveVarieties2) (n : ZeroHeightPoints P) : P.mv g n.1 ∈ {n ∈ P.v.B | P.v.volume3 n = 0} :=
-  ⟨P.mapsTo2 g _ n.2.1, (P.volumeCompat g _).trans n.2.2⟩
+  ⟨P.map_mem_base g _ n.2.1, (P.volumeCompat g _).trans n.2.2⟩
 
 instance : MulAction ProjectiveVarieties2 (ZeroHeightPoints P) where
   smul g n := ⟨P.mv g n.1, mv_mem_zeroHeight P g n⟩
@@ -105,12 +105,12 @@ theorem zeroHeightModel_superadditive : LaurentAndBoxEstimates u (zeroHeightMode
       split_ifs with hi
       · exact_mod_cast (hr hi).trans (mul_le_mul_of_nonneg_right (Nat.le_ceil c) (Nat.cast_nonneg _))
       · exact Nat.zero_le _
-    obtain ⟨w, hw, component2, sl, e⟩ := hy.refine_uniformlyBounded (ρ := fun i => if G i then ρ i else 0) (c := ⌈c⌉₊)
+    obtain ⟨w, hw, hwBound, sl, e⟩ := hy.refine_uniformlyBounded (ρ := fun i => if G i then ρ i else 0) (c := ⌈c⌉₊)
       (good.mono fun i hi => by rw [ite_eq_left hi.2.2]; exact hi.1) fun i => bound i _ fun hi => hi.1
-    obtain ⟨w', hw', extendedStep, sl', e'⟩ := hy'.refine_uniformlyBounded (ρ := fun i => if G i then ρ' i else 0) (c := ⌈c⌉₊)
+    obtain ⟨w', hw', hwPrimeBound, sl', e'⟩ := hy'.refine_uniformlyBounded (ρ := fun i => if G i then ρ' i else 0) (c := ⌈c⌉₊)
       (good.mono fun i hi => by rw [ite_eq_left hi.2.2]; exact hi.2.1) fun i => bound i _ fun hi => hi.2.1
     have := P.logLimit ⌈c⌉₊ w w' _ _ (fun i => if G i then t i else 1) ξ
-      (fun i => ⟨(sl i).1, (sl' i).1, component2 i, extendedStep i, bound i _ fun hi => hi.1, bound i _ fun hi => hi.2.1, ?_⟩)
+      (fun i => ⟨(sl i).1, (sl' i).1, hwBound i, hwPrimeBound i, bound i _ fun hi => hi.1, bound i _ fun hi => hi.2.1, ?_⟩)
       (lim.congr' (hG.mono fun i hi => by simp only [ite_eq_left hi]))
     · change Tendsto _ _ (𝓝 (P.v.b (ι x) (P.v.nu2 (ι (ξ • z)))))
       rw [h.smul, val x _ w hw sl, val z _ w' hw' sl']

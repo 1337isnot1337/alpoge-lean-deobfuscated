@@ -62,7 +62,7 @@ lemma empty_le (V : Val) : Val.empty2.Le V := fun t => Empty.elim t
 variable [V : Val] {BoundedWittIndex : Fin (𝓛.H + 1) → (BinaryVector 𝓛.T → 𝓛.LayerInputIndex ⊕ Bool × 𝓛.RestIndex → F) → LaurentPoly}
 
 lemma term_family_bound (hc : RoutingDataFamilyBound 𝓛 x sc scale4) (hn : 𝓛.HasRoutingCircuit c) (hb : 𝓛.H + 1 ≤ 2 ^ 𝓛.b) (hB : ∀ c, hasSizeWithAdvice s α (BoundedWittIndex c)) :
-    hasFamilySizeWithAdvice (card (RoutingDataIndex 𝓛) + (sc + (2 ^ (𝓛.l + 1) * (𝓛.firstRadius + 𝓛.auxWidth) + 2 * (c * card 𝓛.Cell2 * (2 ^ 𝓛.l + (𝓛.T + 1) ^ 4)) +
+    hasFamilySizeWithAdvice (card (RoutingDataIndex 𝓛) + (sc + (2 ^ (𝓛.l + 1) * (𝓛.firstRadius + 𝓛.layoutScale) + 2 * (c * card 𝓛.Cell2 * (2 ^ 𝓛.l + (𝓛.T + 1) ^ 4)) +
              (𝓛.H + 1) * s))) (scale4 + (𝓛.H + 1) * α)
       fun (P : WiringFamily 𝓛 x) (y : BinaryVector 𝓛.T → LatticeInputIndex 𝓛 ⊕ ParameterInputIndex 𝓛 ⊕ StateSequenceIndex 𝓛 → F) => term P BoundedWittIndex (fun g k => y g (.inl k))
         (fun g k => y g (.inr (.inl k))) fun g k => y g (.inr (.inr k)) := by
@@ -93,18 +93,18 @@ lemma term_family_bound (hc : RoutingDataFamilyBound 𝓛 x sc scale4) (hn : �
       simp only [zero_mul, mul_zero]
     · rw [bool_indicator_of_false h, zero_mul]
 
-lemma lattice_input_check_bound (𝓛 : LayeredLayout) : hasSizeWithAdvice (1000 * (𝓛.l + 2) * 2 ^ (𝓛.l + 1) * (card 𝓛.Cell2 + 𝓛.auxWidth)) 𝓛.T
+lemma lattice_input_check_bound (𝓛 : LayeredLayout) : hasSizeWithAdvice (1000 * (𝓛.l + 2) * 2 ^ (𝓛.l + 1) * (card 𝓛.Cell2 + 𝓛.layoutScale)) 𝓛.T
     fun y : BinaryVector 𝓛.T → 𝓛.Place2 ⊕ LatticeInputIndex 𝓛 → F =>
       indicator2 ((fun g k => y g (.inr k)) = fun g (k : LatticeInputIndex 𝓛) => 𝓛.wireValue (fun g i => y g (.inl i)) (g, k.1) k.2) := by
-  refine ((hasFamilySizeWithAdvice.lift' (empty_le V) (transpose_check_size_with_advice 𝓛.ε (𝓛.Cell2 ⊕ Fin 𝓛.auxWidth) fun _ => True)).reindex2
+  refine ((hasFamilySizeWithAdvice.lift' (empty_le V) (transpose_check_size_with_advice 𝓛.ε (𝓛.Cell2 ⊕ Fin 𝓛.layoutScale) fun _ => True)).reindex2
     (Sum.map id fun k => (k.1, k.2.1))).mono (by simp) le_rfl fun _ y => bool_indicator_congr ⟨fun h => ?_, fun h g a q j => ?_⟩
   · funext g k
     simpa [LayeredLayout.wireValue] using h (𝓛.ε.symm g).1 (𝓛.ε.symm g).2 k.1 ⟨k.2, trivial⟩
   · simpa [LayeredLayout.wireValue] using congrFun₂ h (𝓛.ε (g, a)) (q, j.1)
 
 lemma triple_form_family_bound (hc : RoutingDataFamilyBound 𝓛 x sc scale4) (hn : 𝓛.HasRoutingCircuit c) (hb : 𝓛.H + 1 ≤ 2 ^ 𝓛.b) (hB : ∀ c, hasSizeWithAdvice s α (BoundedWittIndex c)) :
-    hasFamilySizeWithAdvice (card (LatticeInputIndex 𝓛) + (1000 * (𝓛.l + 2) * 2 ^ (𝓛.l + 1) * (card 𝓛.Cell2 + 𝓛.auxWidth) + (card (ParameterInputIndex 𝓛 ⊕ StateSequenceIndex 𝓛) +
-             (card (RoutingDataIndex 𝓛) + (sc + (2 ^ (𝓛.l + 1) * (𝓛.firstRadius + 𝓛.auxWidth) + 2 * (c * card 𝓛.Cell2 * (2 ^ 𝓛.l + (𝓛.T + 1) ^ 4)) +
+    hasFamilySizeWithAdvice (card (LatticeInputIndex 𝓛) + (1000 * (𝓛.l + 2) * 2 ^ (𝓛.l + 1) * (card 𝓛.Cell2 + 𝓛.layoutScale) + (card (ParameterInputIndex 𝓛 ⊕ StateSequenceIndex 𝓛) +
+             (card (RoutingDataIndex 𝓛) + (sc + (2 ^ (𝓛.l + 1) * (𝓛.firstRadius + 𝓛.layoutScale) + 2 * (c * card 𝓛.Cell2 * (2 ^ 𝓛.l + (𝓛.T + 1) ^ 4)) +
              (𝓛.H + 1) * s)))))) (𝓛.T + (scale4 + (𝓛.H + 1) * α)) fun (P : WiringFamily 𝓛 x) (y : BinaryVector 𝓛.T → 𝓛.Place2 → F) =>
       P.tripleForm (fun a => 𝓛.wireValue y (a.1, .inr a.2)) (fun c z a b => BoundedWittIndex c (join2 z a b)) (𝓛.cellsFromWires 0 y) (𝓛.cellsFromWires 1 y) := by
   have hFamilySize : hasFamilySizeWithAdvice _ _ fun (P : WiringFamily 𝓛 x) (w : BinaryVector 𝓛.T → LatticeInputIndex 𝓛 → F) =>
@@ -136,29 +136,29 @@ lemma routing_overhead_le {k₀ A W b c T x : ℕ} (h5 : 10 ^ 8 ≤ T) (h6 : b �
   omega
 
 omit V in
-lemma lattice_overhead_le (W auxWidth inWidth firstRadius H l c : ℕ) {L : ℕ} (hL : 1 ≤ L) :
-    (W + auxWidth) * (L * 2) + 1000 * (l + 2) * (L * 2) * (W + auxWidth) + (inWidth + (firstRadius + auxWidth)) * (L * 2) + (H + 1 + 1) * (W * L) + firstRadius +
-      L * 2 * (firstRadius + auxWidth) + 2 * (c * W * L) ≤ 10 ^ 4 * L * ((c + l + H + 2) * W + (l + 2) * (inWidth + (firstRadius + auxWidth))) := by
+lemma lattice_overhead_le (W layoutScale baseScale2 firstRadius H l c : ℕ) {L : ℕ} (hL : 1 ≤ L) :
+    (W + layoutScale) * (L * 2) + 1000 * (l + 2) * (L * 2) * (W + layoutScale) + (baseScale2 + (firstRadius + layoutScale)) * (L * 2) + (H + 1 + 1) * (W * L) + firstRadius +
+      L * 2 * (firstRadius + layoutScale) + 2 * (c * W * L) ≤ 10 ^ 4 * L * ((c + l + H + 2) * W + (l + 2) * (baseScale2 + (firstRadius + layoutScale))) := by
   have := Nat.mul_le_mul_left firstRadius hL
-  nlinarith [Nat.zero_le (W * L), Nat.zero_le (auxWidth * L), Nat.zero_le (inWidth * L), Nat.zero_le (firstRadius * L),
-    Nat.zero_le (l * W * L), Nat.zero_le (l * auxWidth * L), Nat.zero_le (l * inWidth * L), Nat.zero_le (l * firstRadius * L),
+  nlinarith [Nat.zero_le (W * L), Nat.zero_le (layoutScale * L), Nat.zero_le (baseScale2 * L), Nat.zero_le (firstRadius * L),
+    Nat.zero_le (l * W * L), Nat.zero_le (l * layoutScale * L), Nat.zero_le (l * baseScale2 * L), Nat.zero_le (l * firstRadius * L),
     Nat.zero_le (H * W * L), Nat.zero_le (c * W * L)]
 
 omit V in
 lemma quadratic_base_le_power (h5 : 10 ^ 8 ≤ 𝓛.T) (h6 : 𝓛.b ≤ 𝓛.T)
     (h7 : (𝓛.k₀ + (𝓛.H + 1) * (card 𝓛.GateVarIndex + 1) + (c + 1) * (card 𝓛.Cell2 + 1)) * 𝓛.T ^ 5 ≤ x) :
-    card (LatticeInputIndex 𝓛) + (1000 * (𝓛.l + 2) * 2 ^ (𝓛.l + 1) * (card 𝓛.Cell2 + 𝓛.auxWidth) + (card (ParameterInputIndex 𝓛 ⊕ StateSequenceIndex 𝓛) +
-        (card (RoutingDataIndex 𝓛) + (10 * x * 𝓛.T ^ 4 + (2 ^ (𝓛.l + 1) * (𝓛.firstRadius + 𝓛.auxWidth) +
+    card (LatticeInputIndex 𝓛) + (1000 * (𝓛.l + 2) * 2 ^ (𝓛.l + 1) * (card 𝓛.Cell2 + 𝓛.layoutScale) + (card (ParameterInputIndex 𝓛 ⊕ StateSequenceIndex 𝓛) +
+        (card (RoutingDataIndex 𝓛) + (10 * x * 𝓛.T ^ 4 + (2 ^ (𝓛.l + 1) * (𝓛.firstRadius + 𝓛.layoutScale) +
         2 * (c * card 𝓛.Cell2 * (2 ^ 𝓛.l + (𝓛.T + 1) ^ 4)) + (𝓛.H + 1) * s))))) ≤
       20 * x * 𝓛.T ^ 4 + (𝓛.H + 1) * s +
         10 ^ 4 * 2 ^ 𝓛.l * ((c + 𝓛.l + 𝓛.H + 2) * card 𝓛.Cell2 + (𝓛.l + 2) * card 𝓛.AuxIndex) := by
   have h1 := routing_overhead_le (A := (𝓛.H + 1) * card 𝓛.GateVarIndex) h5 h6 (Nat.mul_le_mul_left _ (Nat.le_succ _)) h7
-  have h2 := lattice_overhead_le (card 𝓛.Cell2) 𝓛.auxWidth 𝓛.inWidth 𝓛.firstRadius 𝓛.H 𝓛.l c (Nat.one_le_two_pow (n := 𝓛.l))
-  have c1 : card (LatticeInputIndex 𝓛) = (card 𝓛.Cell2 + 𝓛.auxWidth) * (2 ^ 𝓛.l * 2) := by simp [pow_succ]
-  have c2 : card (ParameterInputIndex 𝓛 ⊕ StateSequenceIndex 𝓛) = 𝓛.k₀ + (𝓛.inWidth + (𝓛.firstRadius + 𝓛.auxWidth)) * (2 ^ 𝓛.l * 2) +
+  have h2 := lattice_overhead_le (card 𝓛.Cell2) 𝓛.layoutScale 𝓛.baseScale2 𝓛.firstRadius 𝓛.H 𝓛.l c (Nat.one_le_two_pow (n := 𝓛.l))
+  have c1 : card (LatticeInputIndex 𝓛) = (card 𝓛.Cell2 + 𝓛.layoutScale) * (2 ^ 𝓛.l * 2) := by simp [pow_succ]
+  have c2 : card (ParameterInputIndex 𝓛 ⊕ StateSequenceIndex 𝓛) = 𝓛.k₀ + (𝓛.baseScale2 + (𝓛.firstRadius + 𝓛.layoutScale)) * (2 ^ 𝓛.l * 2) +
       (𝓛.H + 1 + 1) * (card 𝓛.Cell2 * 2 ^ 𝓛.l) := by simp [pow_succ]
   have hLayerCard : card (RoutingDataIndex 𝓛) = (𝓛.H + 1) * card 𝓛.GateVarIndex + (card 𝓛.Cell2 * 𝓛.b + 𝓛.firstRadius) := by simp
-  have hIndexCard : card 𝓛.AuxIndex = 𝓛.inWidth + (𝓛.firstRadius + 𝓛.auxWidth) := by simp
+  have hIndexCard : card 𝓛.AuxIndex = 𝓛.baseScale2 + (𝓛.firstRadius + 𝓛.layoutScale) := by simp
   have e : 20 * x * 𝓛.T ^ 4 = 10 * x * 𝓛.T ^ 4 + 10 * x * 𝓛.T ^ 4 := by ring
   rw [c1, c2, hLayerCard, hIndexCard, e, pow_succ 2 𝓛.l, mul_add (c * card 𝓛.Cell2)]
   omega

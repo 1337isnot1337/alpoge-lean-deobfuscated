@@ -46,15 +46,15 @@ theorem sup_le_shift_sup (F G : ImportedChain L) (s : ℝ) (hs : 0 ≤ s) : F.pt
 def inf2 (F G : ImportedChain L) : ImportedChain L where
   pt := F.pt ⊓ G.pt
   chain := inf_le_shift_inf F G
-  hClosed := integrableOn_rel_shift_of_le _ baseLeShift F.hClosed fun _ => rel_mono_left inf_le_left _
-  hTrunc := integrableOn_rel_shift_of_le _ (inf_le_shift_inf F G) (F.hTrunc.add G.hTrunc) fun _ => by
+  integrableShift := integrableOn_rel_shift_of_le _ baseLeShift F.integrableShift fun _ => rel_mono_left inf_le_left _
+  integrablePt := integrableOn_rel_shift_of_le _ (inf_le_shift_inf F G) (F.integrablePt.add G.integrablePt) fun _ => by
     rw [OrderIso.map_inf]; exact rel_inf_right_le2 ..
 
 def sup2 (F G : ImportedChain L) : ImportedChain L where
   pt := F.pt ⊔ G.pt
   chain := sup_le_shift_sup F G
-  hClosed := integrableOn_rel_shift_of_le _ baseLeShift (F.hClosed.add G.hClosed) fun _ => rel_sup_left_le2 ..
-  hTrunc := integrableOn_rel_shift_of_le _ (sup_le_shift_sup F G) F.hTrunc fun r =>
+  integrableShift := integrableOn_rel_shift_of_le _ baseLeShift (F.integrableShift.add G.integrableShift) fun _ => rel_sup_left_le2 ..
+  integrablePt := integrableOn_rel_shift_of_le _ (sup_le_shift_sup F G) F.integrablePt fun r =>
     rel_anti_right _ ((ShiftValuedLattice.shift r).monotone le_sup_left)
 
 @[simp] theorem inf_pt (F G : ImportedChain L) : (F.inf2 G).pt = F.pt ⊓ G.pt := rfl
@@ -78,7 +78,7 @@ theorem rel_shift_le_abs_sub_mul_rank (F : ImportedChain L) (s t : ℝ) :
     rel (ShiftValuedLattice.shift s F.pt) (ShiftValuedLattice.shift t F.pt) ≤ |s - t| * rank L := by
   rcases le_total s t with h | h
   · rw [rel_eq_zero_of_le (F.monotone_shift_pt h)]; exact mul_nonneg (abs_nonneg _) rank_nonneg2
-  · rw [rel, inf_eq_right.2 (F.monotone_shift_pt h), valShift, valShift, abs_of_nonneg (sub_nonneg.2 h)]
+  · rw [rel, inf_eq_right.2 (F.monotone_shift_pt h), volumeShift, volumeShift, abs_of_nonneg (sub_nonneg.2 h)]
     exact le_of_eq (by ring)
 
 theorem dist_shift_inf_le (F G : ImportedChain L) (s t : ℝ) :

@@ -22,7 +22,7 @@ namespace WiringConstruction
 variable {𝓛 : LayeredLayout} {N q s : ℕ}
 
 def LayoutSizeBound (𝓛 : LayeredLayout) (N : ℕ) : Prop :=
-  card 𝓛.GateIndex * (card 𝓛.BoxOutputIndex + card 𝓛.BoxRow) + 2 ^ 𝓛.T * ((𝓛.H + 1) * 𝓛.π + 𝓛.firstRadius + 𝓛.auxWidth + 1) ≤ N
+  card 𝓛.GateIndex * (card 𝓛.WireIndex + card 𝓛.BoxRow) + 2 ^ 𝓛.T * ((𝓛.H + 1) * 𝓛.π + 𝓛.firstRadius + 𝓛.layoutScale + 1) ≤ N
 
 namespace LayoutSizeBound
 variable (h : LayoutSizeBound 𝓛 N)
@@ -33,22 +33,22 @@ lemma card_gate_row_add_card_le : card (𝓛.GateIndex × 𝓛.BoxRow) + card (R
   simp only [LayoutSizeBound, mul_add] at h
   omega
 lemma card_planeNorm_succ_le_two_mul : card 𝓛.IsPlaneNorm + 1 ≤ 2 * N := by
-  have e : card 𝓛.IsPlaneNorm = 2 ^ 𝓛.T * ((𝓛.H + 1) * 𝓛.π) + 2 * (2 ^ 𝓛.T * 𝓛.firstRadius) + 2 ^ 𝓛.T * 𝓛.auxWidth := by simp; ring
+  have e : card 𝓛.IsPlaneNorm = 2 ^ 𝓛.T * ((𝓛.H + 1) * 𝓛.π) + 2 * (2 ^ 𝓛.T * 𝓛.firstRadius) + 2 ^ 𝓛.T * 𝓛.layoutScale := by simp; ring
   have := Nat.two_pow_pos 𝓛.T
   simp only [LayoutSizeBound, mul_add, mul_one] at h
   omega
-lemma row_parameter_card_le : card 𝓛.GateIndex * card 𝓛.BoxOutputIndex ≤ N := by simp only [LayoutSizeBound, mul_add] at h; omega
+lemma row_parameter_card_le : card 𝓛.GateIndex * card 𝓛.WireIndex ≤ N := by simp only [LayoutSizeBound, mul_add] at h; omega
 lemma replicate2 : 2 ^ 𝓛.T ≤ N := by simp only [LayoutSizeBound, mul_add] at h; omega
 
 variable {AuxiliaryBounds : Type} [Fintype AuxiliaryBounds]
 lemma expanded_row_card_le (h3 : card AuxiliaryBounds + 2 * 𝓛.T + 4 ≤ q) :
-    card 𝓛.GateIndex * card (𝓛.BoxOutputIndex ⊕ 𝓛.BoxRow × ((Bool ⊕ 𝓛.CodeBit) ⊕ Option AuxiliaryBounds ⊕ Unit)) ≤ N * q := by
+    card 𝓛.GateIndex * card (𝓛.WireIndex ⊕ 𝓛.BoxRow × ((Bool ⊕ 𝓛.CodeBit) ⊕ Option AuxiliaryBounds ⊕ Unit)) ≤ N * q := by
   have a : card ((Bool ⊕ 𝓛.CodeBit) ⊕ Option AuxiliaryBounds ⊕ Unit) ≤ q := by simp; omega
-  have b : card 𝓛.GateIndex * (card 𝓛.BoxOutputIndex + card 𝓛.BoxRow) ≤ N := le_of_add_le_left h
+  have b : card 𝓛.GateIndex * (card 𝓛.WireIndex + card 𝓛.BoxRow) ≤ N := le_of_add_le_left h
   rw [Fintype.card_sum, Fintype.card_prod 𝓛.BoxRow]
-  calc _ ≤ card 𝓛.GateIndex * (card 𝓛.BoxOutputIndex * q + card 𝓛.BoxRow * q) := by
+  calc _ ≤ card 𝓛.GateIndex * (card 𝓛.WireIndex * q + card 𝓛.BoxRow * q) := by
         gcongr; exact Nat.le_mul_of_pos_right _ (by omega)
-    _ = card 𝓛.GateIndex * (card 𝓛.BoxOutputIndex + card 𝓛.BoxRow) * q := by ring
+    _ = card 𝓛.GateIndex * (card 𝓛.WireIndex + card 𝓛.BoxRow) * q := by ring
     _ ≤ _ := by gcongr
 lemma row_optional_tag_card_le (h3 : 2 * 𝓛.T + 1 ≤ q) : card ((𝓛.GateIndex × 𝓛.BoxRow) × Option 𝓛.CodeBit) ≤ N * q := by
   rw [Fintype.card_prod]
@@ -60,10 +60,10 @@ lemma slot_optional_label_card_le (h3 : card AuxiliaryBounds + 1 ≤ q) : card (
   rw [Fintype.card_prod, Fintype.card_fin]
   exact Nat.mul_le_mul (le_of_add_le_right h.card_gate_row_add_card_le) (by simpa)
 lemma addressed_optional_row_card_le (h3 : 𝓛.b + 2 * 𝓛.T + 1 ≤ q) :
-    card (BinaryVector 𝓛.T × Option ((Fin (𝓛.H + 1) × 𝓛.BlockIndex) × (𝓛.BoxOutputIndex ⊕ 𝓛.BoxRow × Option 𝓛.CodeBit) ⊕
-      (𝓛.Cell2 ⊕ Fin 𝓛.firstRadius × Bool ⊕ Fin 𝓛.auxWidth) × Option (Fin 𝓛.b))) ≤ 5 * (N * q) := by
-  have e : card (BinaryVector 𝓛.T × Option ((Fin (𝓛.H + 1) × 𝓛.BlockIndex) × (𝓛.BoxOutputIndex ⊕ 𝓛.BoxRow × Option 𝓛.CodeBit) ⊕
-      (𝓛.Cell2 ⊕ Fin 𝓛.firstRadius × Bool ⊕ Fin 𝓛.auxWidth) × Option (Fin 𝓛.b))) = card 𝓛.GateIndex * card 𝓛.BoxOutputIndex +
+    card (BinaryVector 𝓛.T × Option ((Fin (𝓛.H + 1) × 𝓛.BlockIndex) × (𝓛.WireIndex ⊕ 𝓛.BoxRow × Option 𝓛.CodeBit) ⊕
+      (𝓛.Cell2 ⊕ Fin 𝓛.firstRadius × Bool ⊕ Fin 𝓛.layoutScale) × Option (Fin 𝓛.b))) ≤ 5 * (N * q) := by
+  have e : card (BinaryVector 𝓛.T × Option ((Fin (𝓛.H + 1) × 𝓛.BlockIndex) × (𝓛.WireIndex ⊕ 𝓛.BoxRow × Option 𝓛.CodeBit) ⊕
+      (𝓛.Cell2 ⊕ Fin 𝓛.firstRadius × Bool ⊕ Fin 𝓛.layoutScale) × Option (Fin 𝓛.b))) = card 𝓛.GateIndex * card 𝓛.WireIndex +
       card ((𝓛.GateIndex × 𝓛.BoxRow) × Option 𝓛.CodeBit) + card (𝓛.IsPlaneNorm × Option (Fin 𝓛.b)) + 2 ^ 𝓛.T := by simp; ring
   have := h.row_parameter_card_le
   have := h.replicate2
@@ -72,11 +72,11 @@ lemma addressed_optional_row_card_le (h3 : 𝓛.b + 2 * 𝓛.T + 1 ≤ q) :
   have := Nat.le_mul_of_pos_right N (show 0 < q by omega)
   omega
 lemma total_layout_size_le (h3 : card AuxiliaryBounds + 𝓛.b + 2 * 𝓛.T + 100 ≤ q) :
-    card ((((𝓛.GateIndex × (𝓛.BoxOutputIndex ⊕ 𝓛.BoxRow × ((Bool ⊕ 𝓛.CodeBit) ⊕ Option AuxiliaryBounds ⊕ Unit)) ⊕ Unit) ⊕ Fin (card (RadiusVectorIndex 𝓛)) × Option AuxiliaryBounds) ⊕
+    card ((((𝓛.GateIndex × (𝓛.WireIndex ⊕ 𝓛.BoxRow × ((Bool ⊕ 𝓛.CodeBit) ⊕ Option AuxiliaryBounds ⊕ Unit)) ⊕ Unit) ⊕ Fin (card (RadiusVectorIndex 𝓛)) × Option AuxiliaryBounds) ⊕
       (𝓛.GateIndex × 𝓛.BoxRow) × Option 𝓛.CodeBit) ⊕ 𝓛.IsPlaneNorm × Option (Fin 𝓛.b)) +
     (s + 16 * 2 ^ card Empty + 3 * N * q ^ 4 + 3 * N * q ^ 4 + 3 * N * q ^ 4 +
-      card (BinaryVector 𝓛.T × Option ((Fin (𝓛.H + 1) × 𝓛.BlockIndex) × (𝓛.BoxOutputIndex ⊕ 𝓛.BoxRow × Option 𝓛.CodeBit) ⊕
-        (𝓛.Cell2 ⊕ Fin 𝓛.firstRadius × Bool ⊕ Fin 𝓛.auxWidth) × Option (Fin 𝓛.b)))) ≤ s + N * q ^ 100 := by
+      card (BinaryVector 𝓛.T × Option ((Fin (𝓛.H + 1) × 𝓛.BlockIndex) × (𝓛.WireIndex ⊕ 𝓛.BoxRow × Option 𝓛.CodeBit) ⊕
+        (𝓛.Cell2 ⊕ Fin 𝓛.firstRadius × Bool ⊕ Fin 𝓛.layoutScale) × Option (Fin 𝓛.b)))) ≤ s + N * q ^ 100 := by
   have := h.expanded_row_card_le (AuxiliaryBounds := AuxiliaryBounds) (q := q) (by omega)
   have := h.row_optional_tag_card_le (q := q) (by omega)
   have := h.gradedFamily (q := q) (by omega)

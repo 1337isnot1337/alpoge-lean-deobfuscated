@@ -10,11 +10,11 @@ namespace SmoothHypersurfaces2.LocalEquivalenceHeightBounds
 open NumberField IsDedekindDomain
 section
 variable {K : Type} [Field K] (O : ValuationSubring K)
-theorem scaleParameter {x : K} (x0 : x ≠ 0) (a : x ∈ O) (b : x⁻¹ ∈ O) : O.valuation x = 1 :=
+theorem valuation_eq_one_of_mem_of_inv_mem {x : K} (x0 : x ≠ 0) (a : x ∈ O) (b : x⁻¹ ∈ O) : O.valuation x = 1 :=
   (O.valuation_eq_one_iff ⟨x, a⟩).1 (.of_mul_eq_one ⟨_, b⟩ (Subtype.ext (mul_inv_cancel₀ x0)))
 theorem mem_of_unit_valuation_mul_mem {b x : K} (h : O.valuation b = 1) (m : b * x ∈ O) : x ∈ O := by
   rwa [← O.valuation_le_one_iff, map_mul, h, one_mul, O.valuation_le_one_iff] at m
-theorem branchSelector {x y : ℕ} (h : O.valuation ((x * y : ℕ) : K) = 1) : O.valuation (x : K) = 1 ∧ O.valuation (y : K) = 1 := by
+theorem valuation_nat_factors_eq_one {x y : ℕ} (h : O.valuation ((x * y : ℕ) : K) = 1) : O.valuation (x : K) = 1 ∧ O.valuation (y : K) = 1 := by
   have l := fun z : ℕ => (O.valuation_le_one_iff _).2 (natCast_mem O z)
   rw [Nat.cast_mul, map_mul] at h
   exact ⟨eq_one_of_one_le_mul_left (l x) (l y) h.ge, eq_one_of_one_le_mul_right (l x) (l y) h.ge⟩
@@ -22,7 +22,7 @@ theorem lift {n : ℕ} (m : GL (Fin n) K) (h : ∀ i j, m.val i j ∈ O ∧ (m�
   have e : ∀ a b : Matrix (Fin n) (Fin n) O, a.map O.subtype * b.map O.subtype = 1 → a * b = 1 := fun a b q =>
     Matrix.map_injective O.subtype_injective (Matrix.map_mul.trans (q.trans (Matrix.map_one _ (map_zero _) (map_one _)).symm))
   exact ⟨⟨.of fun i j => ⟨_, (h i j).1⟩, .of fun i j => ⟨_, (h i j).2⟩, e _ _ m.mul_inv, e _ _ m.inv_mul⟩, rfl⟩
-theorem scalarFamily (K : Type) [Field K] : ∃ s : Kˣ →* GL (Fin 1) K, ∀ γ : GL (Fin 1) K, ∃ α : Kˣ, ∀ a,
+theorem exists_units_to_gl_one_with_ratio (K : Type) [Field K] : ∃ s : Kˣ →* GL (Fin 1) K, ∀ γ : GL (Fin 1) K, ∃ α : Kˣ, ∀ a,
     ((s a)⁻¹ * γ).val 0 0 = (α * a⁻¹ : Kˣ) ∧ (γ⁻¹ * s a).val 0 0 = ((α * a⁻¹ : Kˣ) : K)⁻¹ := by
   have e : ∀ m : GL (Fin 1) K, m.val 0 0 = (Matrix.GeneralLinearGroup.det m : Kˣ) := fun m => (Matrix.det_fin_one m.val).symm
   refine ⟨Units.map (Matrix.scalar (Fin 1)).toMonoidHom, fun γ => ⟨Matrix.GeneralLinearGroup.det γ, fun a => ?_⟩⟩
@@ -36,7 +36,7 @@ theorem eq_zero_of_integral_pow_div_succ [CharZero K] {N e : ℕ} (h : IsIntegra
   have d : N + 1 ∣ N ^ e := Int.natCast_dvd_natCast.1 (Dvd.intro_left z (by exact_mod_cast q))
   simpa using Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right e (by simp)) d
 variable [NumberField K]
-theorem agreeOff (T : Finset K) : ∃ S : Finset (HeightOneSpectrum (𝓞 K)), ∀ v ∉ S, ∀ x ∈ T, x ∈ (v.valuation K).valuationSubring :=
+theorem exists_finite_exceptional_primes (T : Finset K) : ∃ S : Finset (HeightOneSpectrum (𝓞 K)), ∀ v ∉ S, ∀ x ∈ T, x ∈ (v.valuation K).valuationSubring :=
   ⟨(T.finite_toSet.biUnion fun x _ => HeightOneSpectrum.Support.finite (R := 𝓞 K) x).toFinset, fun _ h _ m =>
     (Valuation.mem_valuationSubring_iff _ _).2 (not_lt.1 fun l => h ((Set.Finite.mem_toFinset _).2 (Set.mem_biUnion m l)))⟩
 theorem norm2 (S : Finset (HeightOneSpectrum (𝓞 K))) : 0 < ∏ w ∈ S, Ideal.absNorm w.asIdeal ∧ 1 ≤ |(discr K : ℝ)| ∧

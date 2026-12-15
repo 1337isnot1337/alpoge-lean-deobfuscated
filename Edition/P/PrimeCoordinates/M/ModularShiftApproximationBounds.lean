@@ -17,50 +17,50 @@ open MetricCone TowerApproximation
 
 structure TranscendenceBasisAlgSize (s : Sc) (m q q' : ℕ) [NeZero m] [NeZero q] [NeZero q'] : Prop where
   two : 2 ≤ q
-  hTwo : 2 ≤ q'
+  two_le_qPrime : 2 ≤ q'
   eventually_sizeParams_of_large_radius : ∀ X : SampleDomain → ZMod q, Uniform2 X → ∃ E : SampleDomain → ZMod m, Uniform2 E ∧ prob (fun ω => E ω ≠ project2 m (lift2 X) ω) ≤ 2 * s.J⁻¹ ^ 5
-  hLiftApprox : ∀ Y : SampleDomain → ZMod q', Uniform2 Y → ∃ E : SampleDomain → ZMod m, Uniform2 E ∧ prob (fun ω => E ω ≠ project2 m (lift2 Y) ω) ≤ 2 * s.J⁻¹ ^ 5
+  approximate_Y : ∀ Y : SampleDomain → ZMod q', Uniform2 Y → ∃ E : SampleDomain → ZMod m, Uniform2 E ∧ prob (fun ω => E ω ≠ project2 m (lift2 Y) ω) ≤ 2 * s.J⁻¹ ^ 5
   wrap : (6 * q' : ℝ) / q ≤ s.J⁻¹ ^ 5
   share : 8 * s.J⁻¹ ^ 5 ≤ s.J⁻¹ ^ 4
 
-theorem integerLift_determined {q : ℕ} (X : SampleDomain → ZMod q) : determinedBy (lift2 X) X := by solveDeterminedBy
+theorem integerLift_determined {q : ℕ} (X : SampleDomain → ZMod q) : determinedBy (lift2 X) X := by prove_determined_by
 
 section Box
 variable {s : Sc} {m q q' : ℕ} [NeZero m] [NeZero q] [NeZero q'] (B : Box q q')
 abbrev shiftedX (v : ℕ) : SampleDomain → ZMod q := rename2 (B.g v) B.X
 omit [NeZero q] [NeZero q'] in
 theorem shiftedX_determined {Δ : Type} {Z : SampleDomain → Δ} (hX : determinedBy B.X Z) (hY : determinedBy B.Y Z) (v : ℕ) : determinedBy (shiftedX B v) Z :=
-  fun ω ω' e => by simp only [shiftedX, B.hFixX, shift2, lift2, hX ω ω' e, hY ω ω' e]
+  fun ω ω' e => by simp only [shiftedX, B.hRenameShift, shift2, lift2, hX ω ω' e, hY ω ω' e]
 omit [NeZero q] [NeZero q'] in
 theorem pair_determined_by_shifted_pair (v : ℕ) : determinedBy (pair2 B.X B.Y) (pair2 B.Y (shiftedX B v)) := fun ω ω' e => by
   obtain ⟨e₁, e₂⟩ := Prod.mk.inj e
-  simp only [shiftedX, B.hFixX, shift2, lift2, e₁, add_left_inj] at e₂
+  simp only [shiftedX, B.hRenameShift, shift2, lift2, e₁, add_left_inj] at e₂
   exact Prod.ext e₂ e₁
 omit [NeZero q] [NeZero q'] in
 theorem fixedByStabilizer_shift_action {X : Type} [MulAction RenamingGroup X] {z : X} (hz : Invariant2 (pair2 B.X B.Y) z) (v : ℕ) :
     Invariant2 (pair2 B.X B.Y) (B.g v • z) := (hz.smul (B.g v)).mono
   (pair_determinedBy_restrict_union (shiftedX_determined B (fst_factors_through_pair _ _) (snd_factors_through_pair _ _) v)
-    (determined_by_trans (fun ω ω' e => (congrFun (B.fixCoord v) ω).trans (e.trans (congrFun (B.fixCoord v) ω').symm)) (snd_factors_through_pair _ _)))
+    (determined_by_trans (fun ω ω' e => (congrFun (B.rename_invariant v) ω).trans (e.trans (congrFun (B.rename_invariant v) ω').symm)) (snd_factors_through_pair _ _)))
 omit [NeZero q] [NeZero q'] in
 theorem rename_shiftedX_add {g : RenamingGroup} {X₀ : SampleDomain → ZMod q} (hX : rename2 g B.X = fun ω => B.X ω + X₀ ω) (hY : rename2 g B.Y = B.Y)
     (v : ℕ) : rename2 g (shiftedX B v) = fun ω => shiftedX B v ω + X₀ ω := funext fun ω => by
   have e₁ : B.X (g.1.symm ω) = B.X ω + X₀ ω := congrFun hX ω
   have e₂ : B.Y (g.1.symm ω) = B.Y ω := congrFun hY ω
-  rw [shiftedX, B.hFixX]
+  rw [shiftedX, B.hRenameShift]
   simp only [rename2, Function.comp_apply, shift2, lift2, e₁, e₂]
   ring
 
 variable (h : TranscendenceBasisAlgSize s m q q')
 include h
 theorem TranscendenceBasisAlgSize.nondegenerate_shifted_pair (v : ℕ) : Uniform2 (pair2 (shiftedX B v) B.Y) := by
-  have := (B.exists_uniform_multiplier_of_lifts h.two h.hTwo).rename2 (B.g v)
-  rwa [show rename2 (B.g v) (pair2 B.X B.Y) = pair2 (shiftedX B v) (rename2 (B.g v) B.Y) from rfl, B.fixCoord] at this
+  have := (B.exists_uniform_multiplier_of_lifts h.two h.two_le_qPrime).rename2 (B.g v)
+  rwa [show rename2 (B.g v) (pair2 B.X B.Y) = pair2 (shiftedX B v) (rename2 (B.g v) B.Y) from rfl, B.rename_invariant] at this
 theorem TranscendenceBasisAlgSize.error_nonneg : 0 ≤ s.J⁻¹ ^ 5 := le_trans (by positivity) h.wrap
 theorem TranscendenceBasisAlgSize.shift_wraparound_prob_le {v : ℕ} (hWitness : v ≤ 6) :
     prob (fun ω => lift2 (shiftedX B v) ω ≠ lift2 B.X ω + v * lift2 B.Y ω) ≤ s.J⁻¹ ^ 5 := by
-  obtain ⟨hNondeg, -, i⟩ := nondegenerate_pair_iff.1 (B.exists_uniform_multiplier_of_lifts h.two h.hTwo)
-  rw [shiftedX, B.hFixX]
-  refine (AuxiliaryTheory.PrimeCoordinates.shift_wraparound_prob_le hNondeg (indep_of_determined_right i (by solveDeterminedBy)) (m := 6 * q') fun ω => ?_).trans h.wrap
+  obtain ⟨hNondeg, -, i⟩ := nondegenerate_pair_iff.1 (B.exists_uniform_multiplier_of_lifts h.two h.two_le_qPrime)
+  rw [shiftedX, B.hRenameShift]
+  refine (AuxiliaryTheory.PrimeCoordinates.shift_wraparound_prob_le hNondeg (indep_of_determined_right i (by prove_determined_by)) (m := 6 * q') fun ω => ?_).trans h.wrap
   rw [Int.cast_mul, abs_mul, Int.cast_natCast, Nat.abs_cast]
   exact mul_le_mul (by exact_mod_cast hWitness) (abs_integerLift_le_modulus _ ω) (abs_nonneg _) (by norm_num)
 theorem TranscendenceBasisAlgSize.linePoint_shift_error_le {E₁ E₂ : SampleDomain → ZMod m} {a b : ℝ} (h₁ : prob (fun ω => E₁ ω ≠ project2 m (lift2 B.X) ω) ≤ a)
@@ -78,11 +78,11 @@ theorem TranscendenceBasisAlgSize.linePoint_neg_six_error_le {E E₂ : SampleDom
 theorem TranscendenceBasisAlgSize.approx_shiftedX_rename_inv {E : SampleDomain → ZMod m} {v : ℕ} (hE : PrimePowerApproximation s E (lift2 (shiftedX B v))) : PrimePowerApproximation s (rename2 (B.g v)⁻¹ E) (lift2 B.X) := by
   have := hE.rename2 ((nondegenerate_pair_iff.1 (h.nondegenerate_shifted_pair B v)).1.1.of_determined (integerLift_determined _)) (B.g v)⁻¹
   rwa [show rename2 (B.g v)⁻¹ (lift2 (shiftedX B v)) = lift2 (rename2 (B.g v)⁻¹ (shiftedX B v)) from rfl, inv_rename_cancel] at this
-theorem TranscendenceBasisAlgSize.loc_integerLift_Y : Loc (lift2 B.Y) := (B.exists_uniform_multiplier_of_lifts h.two h.hTwo).1.of_determined (by solveDeterminedBy)
+theorem TranscendenceBasisAlgSize.loc_integerLift_Y : Loc (lift2 B.Y) := (B.exists_uniform_multiplier_of_lifts h.two h.two_le_qPrime).1.of_determined (by prove_determined_by)
 theorem TranscendenceBasisAlgSize.approx_Y_rename_inv {E : SampleDomain → ZMod m} (hE : PrimePowerApproximation s E (lift2 B.Y)) (v : ℕ) : PrimePowerApproximation s (rename2 (B.g v)⁻¹ E) (lift2 B.Y) := by
   have := hE.rename2 (h.loc_integerLift_Y B) (B.g v)⁻¹
   rwa [show rename2 (B.g v)⁻¹ (lift2 B.Y) = lift2 (rename2 (B.g v)⁻¹ B.Y) from rfl,
-    show rename2 (B.g v)⁻¹ B.Y = B.Y from (congrArg _ (B.fixCoord v).symm).trans (inv_rename_cancel _ _)] at this
+    show rename2 (B.g v)⁻¹ B.Y = B.Y from (congrArg _ (B.rename_invariant v).symm).trans (inv_rename_cancel _ _)] at this
 end Box
 
 theorem sampleDegrees_le_six (v : Fin 3) : sampleDegrees v ≤ 6 := by revert v; decide
@@ -99,7 +99,7 @@ theorem eventually_goodPrime_ge_seven2 {C₀ : ℕ} (h₀ : 10 ≤ C₀) : ∀�
 theorem eventually_primePower_withinBounds (n C₀ : ℕ) : ∀ᶠ s : Sc in scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J,
     withinBounds ((p.1 : ℕ) ^ n) s.lam s.etaOfScale (2 * s.J⁻¹ ^ 4) (20 * s.lam)⁻¹ s.t := by
   filter_upwards [eventually_scale_pos, eventually_entropy_error_le 1, eventually_le_log (n * (C₀ + 1)), eventually_mul_log_pow_le_lambda 1 2, eventually_le_lambda 80, eventually_le_J 2] with
-    s ⟨ht, hLe3, hLamJ⟩ conditionalEntropy_le_error_bound hn hl h80 hIndexJ p
+    s ⟨ht, hLe3, hLamPowLeJ⟩ conditionalEntropy_le_error_bound hn hl h80 hIndexJ p
   have hJPos : 0 < s.J := by linarith
   have hLamPos : 0 < s.lam := by linarith
   have hp0 : (0 : ℝ) < (p.1 : ℕ) := by exact_mod_cast p.1.2.pos

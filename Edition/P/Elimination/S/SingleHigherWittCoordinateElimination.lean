@@ -102,10 +102,10 @@ theorem removeHigherCoordinate : CoordinateRemovalCriterion := by
     have hFWeightSup : F ∈ weightAtMost p _ K 1 (F.support.sup' hSupportNonempty (indexWeight p 1)) :=
       mem_weightAtMost_iff.2 fun b hb => Finset.le_sup' (indexWeight p 1) hb
     have hSingleEstimate := deriv_mem_weightedDegLe (Finsupp.single v 1) hFWeightSup
-    have hHNonneg : H ≠ 0 := by
+    have hHNeZero2 : H ≠ 0 := by
       rintro rfl
       exact hVExtra (by rw [hH, mul_zero])
-    obtain ⟨b, hb⟩ := Finset.nonempty_iff_ne_empty.2 (mt MvPolynomial.support_eq_empty.1 hHNonneg)
+    obtain ⟨b, hb⟩ := Finset.nonempty_iff_ne_empty.2 (mt MvPolynomial.support_eq_empty.1 hHNeZero2)
     obtain ⟨d, hd, hle⟩ := (ext _ K (fun u => (1 : Fin r → ℝ) u.1.1 * coordWeight p u) F H a₁ ha₁ b hb).2
     change indexWeight p 1 a₁ + indexWeight p 1 b ≤ indexWeight p 1 d at hle
     rw [← hH] at hd
@@ -114,10 +114,10 @@ theorem removeHigherCoordinate : CoordinateRemovalCriterion := by
     have := PolynomialElimination.unit_index_weight_nonneg (p := p) b
     have := coord_weight_pos (p := p) v
     linarith
-  obtain ⟨H, hHMemSpan, hHNonneg, hHSpec2⟩ := two _ K S y F G hIrred hFSupported hGSupported hFNotDvdG
+  obtain ⟨H, hHMemSpan, hHNeZero2, hHSpec2⟩ := two _ K S y F G hIrred hFSupported hGSupported hFNotDvdG
   have hHMemQ : H ∈ q := (Ideal.span_le.2 (by
     rw [Set.insert_subset_iff, Set.singleton_subset_iff]
     exact ⟨hFMemQ, hGMemQ⟩)) hHMemSpan
-  exact hHNonneg (hout H hHMemQ hHSpec2)
+  exact hHNeZero2 (hout H hHMemQ hHSpec2)
 
 end ArithmeticCore.PolynomialElimination

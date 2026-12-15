@@ -19,7 +19,7 @@ private theorem ceil_scaled_le {x : ℝ} (hx : x ≤ (k : ℝ) ^ 2 / 4) :
         unfold scaleFactor2; push_cast; gcongr
     _ = ((n + 1) * k ^ 4 : ℕ) := by push_cast; ring
 
-private theorem stageDegree_bounds (hk : 1 ≤ k) (hnk : n ≤ k) {γ : ℕ → ℝ} {i : ℕ} (hGamma : 0 ≤ γ i)
+private theorem stageDegree_bounds (hk : 1 ≤ k) (hnk : n ≤ k) {γ : ℕ → ℝ} {i : ℕ} (hGammaNonneg4 : 0 ≤ γ i)
     (hγ : γ i ≤ (k : ℝ) ^ 2 / 4) :
     (roundedStageDegree n k γ i : ℝ) ≤ scaleFactor2 n k * γ i + (n + 1) * k ∧
       roundedStageDegree n k γ i ≤ 3 * k ^ 5 := by
@@ -38,10 +38,10 @@ private theorem stageDegree_bounds (hk : 1 ≤ k) (hnk : n ≤ k) {γ : ℕ → 
     unfold roundedStageDegree
     omega
 
-theorem parameters_of_certificate (hφ : Fintype.card φ ≤ k) (hn : 0 < n) (hnk : n ≤ k) {heightScale : ℕ} {J : ℝ}
+theorem parameters_of_certificate (hφ : Fintype.card φ ≤ k) (hn : 0 < n) (hnk : n ≤ k) {degreeBound7 : ℕ} {J : ℝ}
     {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ}
     {u : ℕ → φ → MvPolynomial ι ℤ} {g : ℕ → φ → ℕ} {τ : ι → ℝ} {γ : ℕ → ℝ}
-    (hIndexJ : 0 < J) (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k heightScale J z ρ u g τ γ) :
+    (hIndexJ : 0 < J) (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k degreeBound7 J z ρ u g τ γ) :
     (∀ l, 0 ≤ τ l ∧ (scaledWeight n k τ l : ℝ) ≤ scaleFactor2 n k * τ l + 1 ∧
       scaledWeight n k τ l ≤ (n + 1) * k ^ 2) ∧
     (∀ i < s, 0 ≤ γ i ∧ γ i ≤ (k : ℝ) ^ 2 / 4 ∧ (scaleFactor2 n k : ℝ) * γ i + n
@@ -57,18 +57,18 @@ theorem parameters_of_certificate (hφ : Fintype.card φ ≤ k) (hn : 0 < n) (hn
   have hKLePow : k ≤ k ^ 5 := by simpa using Nat.pow_le_pow_right hk (by norm_num : 1 ≤ 5)
   refine ⟨fun l => ?_, fun i hi => ?_, ?_⟩
   · obtain ⟨hC2, hτ⟩ := hC.1 l
-    have hLogHeight2 : 0 ≤ ArithmeticCore.integerLogHeight (z l) := Real.log_nonneg (le_max_left _ _)
+    have hLogHeightNonneg3 : 0 ≤ ArithmeticCore.integerLogHeight (z l) := Real.log_nonneg (le_max_left _ _)
     have hTauNonneg : 0 ≤ τ l := by nlinarith
     refine ⟨hTauNonneg, (Nat.ceil_lt_add_one (by positivity)).le, Nat.ceil_le.2 ?_⟩
     calc (scaleFactor2 n k : ℝ) * τ l ≤ 4 * ((n : ℝ) + 1) * k ^ 2 * (1 / 4) := by
           rw [hr]; gcongr
       _ = ((n + 1) * k ^ 2 : ℕ) := by push_cast; ring
-  · obtain ⟨hf, -, hGamma, hγ⟩ := hC.2.2 i hi
+  · obtain ⟨hf, -, hGammaNonneg4, hγ⟩ := hC.2.2 i hi
     have hsum : ∑ f, (g i f : ℝ) * (ArithmeticCore.integerLogHeight (eval z (u i f)) / J) ≤ ∑ _f : φ, (k : ℝ) * (1 / 4) :=
         by
       refine Finset.sum_le_sum fun f _ => ?_
       obtain ⟨-, hg, -, hl⟩ := hf f
-      have hLogHeight2 : 0 ≤ ArithmeticCore.integerLogHeight (eval z (u i f)) := Real.log_nonneg (le_max_left _ _)
+      have hLogHeightNonneg3 : 0 ≤ ArithmeticCore.integerLogHeight (eval z (u i f)) := Real.log_nonneg (le_max_left _ _)
       refine mul_le_mul (by exact_mod_cast hg) ?_ (by positivity) (by positivity)
       rw [div_le_iff₀ hIndexJ]
       linarith
@@ -78,8 +78,8 @@ theorem parameters_of_certificate (hφ : Fintype.card φ ≤ k) (hn : 0 < n) (hn
         (by positivity : (0 : ℝ) ≤ k * (1 / 4))
       have : 0 ≤ 1 / (k : ℝ) := by positivity
       nlinarith
-    obtain ⟨hD1, hDTwo⟩ := stageDegree_bounds hk hnk hGamma hGammaLe
-    refine ⟨hGamma, hGammaLe, ?_, ?_, ?_⟩
+    obtain ⟨hD1, hDTwo⟩ := stageDegree_bounds hk hnk hGammaNonneg4 hGammaLe
+    refine ⟨hGammaNonneg4, hGammaLe, ?_, ?_, ?_⟩
     · unfold roundedStageDegree
       push_cast
       linarith [Nat.le_ceil ((scaleFactor2 n k : ℝ) * γ i)]

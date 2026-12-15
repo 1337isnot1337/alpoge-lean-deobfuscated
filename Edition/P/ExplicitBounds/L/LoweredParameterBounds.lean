@@ -104,11 +104,11 @@ theorem card_le_sizeBound (hι : Fintype.card ι ≤ k) (hκ : Fintype.card κ �
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, hk⟩ <;> nlinarith
 
 theorem target_exponents_valid (hι : Fintype.card ι ≤ k) (hκ : Fintype.card κ ≤ k)
-    (hφ : Fintype.card φ ≤ k) (hn : 0 < n) (hnk : n ≤ k) (hs : s ≤ k) {heightScale : ℕ} {J : ℝ} {z : ι → ℤ}
+    (hφ : Fintype.card φ ≤ k) (hn : 0 < n) (hnk : n ≤ k) (hs : s ≤ k) {degreeBound7 : ℕ} {J : ℝ} {z : ι → ℤ}
     {ρ : κ → MvPolynomial ι ℤ} {u : ℕ → φ → MvPolynomial ι ℤ} {g : ℕ → φ → ℕ} {τ : ι → ℝ}
-    {γ : ℕ → ℝ} {M : ℤ} (hIndexJ : 0 < J) (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k heightScale J z ρ u g τ γ) (hM : M
+    {γ : ℕ → ℝ} {M : ℤ} (hIndexJ : 0 < J) (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k degreeBound7 J z ρ u g τ γ) (hM : M
         ≠ 0)
-    (hLeJ : ArithmeticCore.integerLogHeight M ≤ k * J) :
+    (hLogHeightLe3 : ArithmeticCore.integerLogHeight M ≤ k * J) :
     (∀ l, 0 ≤ targetExponent (s := s) n k τ u l ∧ targetExponent (s := s) n k τ u l ≤ 1 / 4) ∧
     (∀ j < s, (∀ f, g j f ≤ sizeBound k ∧ 0 < eval z (u j f) ∧
         eval z (u j f) ∣ productValue s z u M ∧ ArithmeticCore.integerLogHeight (eval z (u j f)) ≤ (fourK k * J) / 4) ∧

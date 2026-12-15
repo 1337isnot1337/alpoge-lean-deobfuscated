@@ -104,12 +104,12 @@ theorem comap_presented_submodule [Fintype ι] [DecidableEq ι] {t₀ : T} (h₀
 
 structure RankPresentation (R T ι : Type) : Type 1 where
   {ν μ : Type}
-  [instAddCommGroup : Fintype ν]
-  [instModule2 : Fintype μ]
+  [fintypeNu : Fintype ν]
+  [fintypeMu : Fintype μ]
   a : ν → T
   k : Matrix μ ν R
   p : Matrix ι ν R
-attribute [instance] RankPresentation.instAddCommGroup RankPresentation.instModule2
+attribute [instance] RankPresentation.fintypeNu RankPresentation.fintypeMu
 
 variable (U) in
 def RankPresentation.val (w : RankPresentation R T ι) : Submodule R (ι → W) := presentedSubmodule U w.a w.k w.p
@@ -125,7 +125,7 @@ theorem presentations_form_submodule_system {t₀ : T} (h₀ : U t₀ = ⊤) : I
   map_mem := by
     rintro ι κ _ _ t _ ⟨w, rfl⟩
     exact ⟨⟨_, _, _⟩, (map_presented_submodule w.a w.k w.p t).symm⟩
-  comap_mem := by
+  closedUnderReindexing := by
     classical
     rintro ι κ _ _ t _ ⟨w, rfl⟩
     exact ⟨⟨_, _, _⟩, (comap_presented_submodule h₀ w.a w.k w.p t).symm⟩

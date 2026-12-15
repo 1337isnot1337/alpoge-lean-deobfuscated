@@ -83,7 +83,7 @@ private theorem exists_perturbed_pair_reduction (c : ℕ) : ∀ᶠ s : Sc in sca
         dist (A.restrictValue p.1 (y' ⊞₂ z')) (A.restrictValue p.1 y' ⊞₂ A.restrictValue p.1 z') ≤ s.invLambdaPow (c + 1) ∧
         dist y' z' ≤ dist (A.restrictValue p.1 y') (A.restrictValue p.1 z') + s.invLambdaPow (c + 1) := by
   filter_upwards [mostPrimes_of_log_weighted_sum h₀ (c + 1) (c + 1), exceptionRate_eventually_bounds 2 c, eventually_le_lambda 16, eventually_le_lambda (8 * C), eventually_mul_lambda_pow_le_J 1 (3 * c + 2),
-    eventually_le_J 3] with s primeDensityFilter ⟨δ₀, δ₁, δ₂⟩ hl hC hLamJ hIndexJ y z R R' B B' hy hz hR hR' hB hB'
+    eventually_le_J 3] with s primeDensityFilter ⟨δ₀, δ₁, δ₂⟩ hl hC hLamPowLeJ hIndexJ y z R R' B B' hy hz hR hR' hB hB'
   have one : 1 ≤ s.lam ^ c := one_le_pow₀ (by linarith)
   obtain ⟨y', z', f, ny, nz, fin, range, height, f₀, sum, loc⟩ :=
     exists_approximants_reduction_bounds (S := 2 * s.lam ^ c) hA hy hz δ₀ (by linarith) (by linarith)
@@ -193,7 +193,7 @@ theorem reduction_genericFiber_close (c : ℕ) : ∀ᶠ s : Sc in scaleFilter, �
       ∀ x : ℤ × ℤ, E'.IsAdapted (x.1, x.2) →
       dist (A.restrictValue p.1 (E.eval2 (intPairToRat x))) (E'.eval2 (x.1, x.2)) ≤ s.invLambdaPow c := by
   filter_upwards [mostPrimes_of_log_weighted_sum h₀ (c + 1) c, eventually_le_lambda 4, eventually_mul_lambda_pow_le_J 4 c, eventually_mul_lambda_pow_le_J C (3 * c), eventually_le_J 1, eventually_invPowers_pos_antitone]
-    with s primeDensityFilter hl hc hC hIndexJ ⟨_, _, pos, _⟩ k E hR hlog hD
+    with s primeDensityFilter hl hc hC hIndexJ ⟨_, _, pos, _⟩ k E hR hLogBound28 hD
   obtain ⟨reductionData, hReductionSpec, sum, loc⟩ := hA.goodReduction E
   have C₀' := hA.nonneg
   have exponent_le_vanishing_bound : C * E.degree2 ^ 2 * Real.log (2 * E.H * E.degree2) ≤ s.J ^ 4 :=

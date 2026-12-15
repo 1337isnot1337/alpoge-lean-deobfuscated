@@ -21,8 +21,8 @@ open TruncatedDuality in
 theorem exists_dual_projection {c : ℕ → ℕ} (hc : IsWittCharacterSequence p c) (K : Type) [Field K] [CharP K p] [Infinite K] :
     ∃ π, WittDualityData p dep K π (integerCharacterPolynomial p dep c K) := by
   classical
-  choose π₀ hMapEq12 hStepError using fun (N : ℝ) (hN : N ≤ p) => exists_truncation_map_annihilator (dep := dep) (K := K) hc hN
-  have hControl4 : ∀ N hN τ γ, (dualWeightGE p dep K τ γ).map (π₀ N hN) = truncatedAnnihilator p dep K N (weightBelow p dep K τ γ) := fun N hN τ γ => by
+  choose π₀ hMapEq12 hLim3 using fun (N : ℝ) (hN : N ≤ p) => exists_truncation_map_annihilator (dep := dep) (K := K) hc hN
+  have hMapProjection : ∀ N hN τ γ, (dualWeightGE p dep K τ γ).map (π₀ N hN) = truncatedAnnihilator p dep K N (weightBelow p dep K τ γ) := fun N hN τ γ => by
     simpa only [dualWeightGE, weightBelow, reversedWeight_eq_slotVectorWeight, indexWeight_eq_slotVectorWeight, not_le] using hMapEq12 N hN fun w => γ ≤ slotVectorWeight p dep τ w
   have hle : ∀ N hN τ γ, (dualWeightLE p dep K τ γ).map (π₀ N hN) = truncatedAnnihilator p dep K N (weightAbove p dep K τ γ) := fun N hN τ γ => by
     simpa only [dualWeightLE, weightAbove, reversedWeight_eq_slotVectorWeight, indexWeight_eq_slotVectorWeight, not_le] using hMapEq12 N hN fun w => slotVectorWeight p dep τ w ≤ γ
@@ -33,8 +33,8 @@ theorem exists_dual_projection {c : ℕ → ℕ} (hc : IsWittCharacterSequence p
     fun N hN z T θ => ?_, fun N hN τ _ γ => ?_⟩ <;> simp only [dite_eq_left hN]
   · rw [← LinearMap.range_eq_top, eq_top_iff, ← hlt N hN]
     exact LinearMap.map_le_range
-  · exact ker_eq_of_map_top_map_bot _ (hlt N hN) ((hControl4 N hN 1 N).trans annihilator_weightBelow_eq_bot)
-  · exact hStepError N hN z _ _ (hle N hN _ θ)
-  · exact hControl4 N hN τ γ
+  · exact ker_eq_of_map_top_map_bot _ (hlt N hN) ((hMapProjection N hN 1 N).trans annihilator_weightBelow_eq_bot)
+  · exact hLim3 N hN z _ _ (hle N hN _ θ)
+  · exact hMapProjection N hN τ γ
 
 end AuxiliaryTheory.CoordinateModels.WittPolynomials

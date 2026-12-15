@@ -182,7 +182,7 @@ lemma equal_of_sorted_key_checks (hk : Monotone key) (u) : ∀ it : BinaryVector
       rw [val_cons_zero, val_cons_one]; have := val_one2 p; omega)
     rw [show compareLayer (consBit 1 1, 0) it = it from funext (binary_cons_cases (fun p => by rw [cross_layer_cons_zero, min_eq_left (le ..)])
       fun p => by rw [compare_layer_cons_one_eq_max, max_eq_left (le ..)])] at h2
-    have hStepAux5 := ih _ (fun p q e => h _ _ (by rwa [val_cons_zero, val_cons_zero])) (key_consistent_of_lift _ _ 0 h2)
+    have hTailIh := ih _ (fun p q e => h _ _ (by rwa [val_cons_zero, val_cons_zero])) (key_consistent_of_lift _ _ 0 h2)
     have g1 := ih _ (fun p q e => h _ _ (by rw [val_cons_one, val_cons_one]; omega)) (key_consistent_of_lift _ _ 1 h2)
     have cr : ∀ p q, key (it (consBit 0 p)) = key (it (consBit 1 q)) → it (consBit 0 p) = it (consBit 1 q) :=
       fun p q e => by
@@ -193,29 +193,29 @@ lemma equal_of_sorted_key_checks (hk : Monotone key) (u) : ∀ it : BinaryVector
         have c := hk (h (consBit 1 0) (consBit 1 q) (by rw [val_cons_one, val_cons_one, val_zero2]; omega))
         have d := h1 (consBit 1 0)
         simp only [cons_add_cons, zmod_two_one_add_one] at d
-        exact (hStepAux5 _ _ (by order)).trans ((d (by order)).symm.trans (g1 _ _ (by order)))
-    exact binary_cons_cases (fun p => binary_cons_cases (hStepAux5 p) (cr p)) fun p =>
+        exact (hTailIh _ _ (by order)).trans ((d (by order)).symm.trans (g1 _ _ (by order)))
+    exact binary_cons_cases (fun p => binary_cons_cases (hTailIh p) (cr p)) fun p =>
       binary_cons_cases (fun q e => (cr q p e.symm).symm) (g1 p)
 
 theorem exists_grouping_perm_with_size_bound : FiniteConstructions.KeyConsistencyNetwork := by
   intro u
   have lm : ∀ u, (extend5 u).length = u := fun u => by induction u <;> simp [extend5, lift, *]
-  have ignoreExtra : ∀ u, (keyCheckLayers u).length = u := fun u => by induction u <;> simp [keyCheckLayers, lift, *]
-  have gateValues : ∀ u, (exists_binary_sort_permutation u).length ≤ u ^ 2 := fun u => by
+  have hKeyLayersLength : ∀ u, (keyCheckLayers u).length = u := fun u => by induction u <;> simp [keyCheckLayers, lift, *]
+  have hSortLengthLe : ∀ u, (exists_binary_sort_permutation u).length ≤ u ^ 2 := fun u => by
     induction u <;> simp [exists_binary_sort_permutation, lift, lm]; nlinarith
-  have evalCoeffs : ∀ {u} {L : LayerList u}, (∀ l ∈ L, l.1 l.2 = 1) → ∀ l ∈ lift L, l.1 l.2 = 1 := fun h l hl => by
+  have hLiftPreservesOne : ∀ {u} {L : LayerList u}, (∀ l ∈ L, l.1 l.2 = 1) → ∀ l ∈ lift L, l.1 l.2 = 1 := fun h l hl => by
     obtain ⟨l, h2, rfl⟩ := List.mem_map.1 hl; exact h l h2
-  have vectorToMatrix : ∀ u, ∀ l ∈ extend5 u, l.1 l.2 = 1 := fun u => by
+  have hLayerEvalOne : ∀ u, ∀ l ∈ extend5 u, l.1 l.2 = 1 := fun u => by
     induction u with
     | zero => simp [extend5]
-    | succ u ih => exact List.forall_mem_cons.2 ⟨rfl, evalCoeffs ih⟩
-  have endpointPermutation : ∀ u, ∀ l ∈ exists_binary_sort_permutation u, l.1 l.2 = 1 := fun u => by
+    | succ u ih => exact List.forall_mem_cons.2 ⟨rfl, hLiftPreservesOne ih⟩
+  have hSortEvalOne : ∀ u, ∀ l ∈ exists_binary_sort_permutation u, l.1 l.2 = 1 := fun u => by
     induction u with
     | zero => simp [exists_binary_sort_permutation]
-    | succ u ih => exact List.forall_mem_append.2 ⟨evalCoeffs ih, List.forall_mem_cons.2 ⟨rfl, evalCoeffs (vectorToMatrix u)⟩⟩
-  refine ⟨exists_binary_sort_permutation u ++ keyCheckLayers u, by rw [List.length_append, ignoreExtra]; nlinarith [gateValues u],
+    | succ u ih => exact List.forall_mem_append.2 ⟨hLiftPreservesOne ih, List.forall_mem_cons.2 ⟨rfl, hLiftPreservesOne (hLayerEvalOne u)⟩⟩
+  refine ⟨exists_binary_sort_permutation u ++ keyCheckLayers u, by rw [List.length_append, hKeyLayersLength]; nlinarith [hSortLengthLe u],
     fun α β _ _ key hk it => ⟨fun h p q => ?_, ?_⟩⟩
-  · obtain ⟨p, e⟩ := input_eq_run_output _ (endpointPermutation u) it p; obtain ⟨q, e'⟩ := input_eq_run_output _ (endpointPermutation u) it q
+  · obtain ⟨p, e⟩ := input_eq_run_output _ (hSortEvalOne u) it p; obtain ⟨q, e'⟩ := input_eq_run_output _ (hSortEvalOne u) it q
     rw [e, e']; exact equal_of_sorted_key_checks hk u _ (sorting_network_sorts u it) (key_consistent_append_tail _ _ _ h) p q
   · induction exists_binary_sort_permutation u ++ keyCheckLayers u generalizing it with
     | nil => exact fun _ => trivial

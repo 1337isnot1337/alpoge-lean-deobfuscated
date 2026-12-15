@@ -29,10 +29,10 @@ lemma pushforward_eq_zero_of_no_preimage {J P : Type} [Fintype J] {ν : J → P}
 
 namespace LayeredLayout
 variable (𝓛 : LayeredLayout)
-abbrev SourceSlot := 𝓛.Cell2 ⊕ Fin 𝓛.firstRadius × Bool ⊕ Fin 𝓛.auxWidth
-abbrev RawRecordIndex := (Fin (𝓛.H + 1) × 𝓛.BlockIndex) × (𝓛.BoxOutputIndex ⊕ 𝓛.BoxRow × Option 𝓛.CodeBit) ⊕ 𝓛.SourceSlot × Option (Fin 𝓛.b)
+abbrev SourceSlot := 𝓛.Cell2 ⊕ Fin 𝓛.firstRadius × Bool ⊕ Fin 𝓛.layoutScale
+abbrev RawRecordIndex := (Fin (𝓛.H + 1) × 𝓛.BlockIndex) × (𝓛.WireIndex ⊕ 𝓛.BoxRow × Option 𝓛.CodeBit) ⊕ 𝓛.SourceSlot × Option (Fin 𝓛.b)
 abbrev SourceCodeIndex := Option (Fin 𝓛.b) ⊕ 𝓛.CodeBit
-abbrev CellCodeIndex := (𝓛.Cell2 ⊕ Fin 𝓛.inWidth) × 𝓛.SourceCodeIndex
+abbrev CellCodeIndex := (𝓛.Cell2 ⊕ Fin 𝓛.baseScale2) × 𝓛.SourceCodeIndex
 
 def slotSourceCode (rw : 𝓛.RawRecordIndex → F) (ad : BinaryVector 𝓛.T) (u : 𝓛.SourceSlot) : 𝓛.SourceCodeIndex → F :=
   Sum.elim (fun o => rw (.inr (u, o))) (𝓛.centeredMatrixOfCode (ad, u))
@@ -109,7 +109,7 @@ lemma encoded_stage_lt (o : BinaryVector 𝓛.T × 𝓛.Cell2) : binaryEncode (p
 variable (hψ : 𝓛.IsGoodHash)
 include hψ
 
-lemma routed_code_compatible (c : Fin (𝓛.H + 1)) (g : BinaryVector 𝓛.T) (a : 𝓛.Cell2 ⊕ Fin 𝓛.inWidth) {S : BinaryVector 𝓛.T × 𝓛.Cell2 → Prop}
+lemma routed_code_compatible (c : Fin (𝓛.H + 1)) (g : BinaryVector 𝓛.T) (a : 𝓛.Cell2 ⊕ Fin 𝓛.baseScale2) {S : BinaryVector 𝓛.T × 𝓛.Cell2 → Prop}
     {_ : Decidable (∃ o, S o)} (hS : ∀ o, S o ↔ 𝓛.ψ p.change_support_weight_bound o = (g, a) ∧ p.layerOf (o.1, .inl o.2) = some c) :
     𝓛.EncodesOptionalNode c (fun k => p.pushforwardCellCode g (a, k))
       (if h : ∃ o, S o then some (h.choose.1, .inl h.choose.2) else none) := by

@@ -42,14 +42,14 @@ theorem second_stage_membership : SecondStageReduction := by
     unfold minimumSize at hk
     omega
   obtain ⟨h, δ, h0, hh, hδ, hmem⟩ := hC p (by omega) (by omega)
-  have hOneLe : ∀ l : PointIndex r, 1 ≤ (fun _ : PointIndex r => m + 1) l := fun _ => Nat.le_add_left 1 m
+  have hDepthAtLeastOne : ∀ l : PointIndex r, 1 ≤ (fun _ : PointIndex r => m + 1) l := fun _ => Nat.le_add_left 1 m
   set T : CoordPolynomial (PrimeFieldClosure p) (fun _ : PointIndex r => m + 1) :=
     transferMap p _ (PrimeFieldClosure p) ((X (.inl 1) * (X (.inl 0) + X (.inl 1))) ^ (2 * κ + 1)) with hT
   have hTWeight : T ∈ weightAtMost p _ (PrimeFieldClosure p) 1 ((2 * (2 * κ + 1) : ℕ) : ℝ) := by
     have hl : (X (.inl 1) * (X (.inl 0) + X (.inl 1)) : MvPolynomial (PointIndex r)
         (PrimeFieldClosure p)).IsHomogeneous 2 :=
       (isHomogeneous_X _ _).mul ((isHomogeneous_X _ _).add (isHomogeneous_X _ _))
-    exact WeightBounds.exactWeight_implies_upper_bound (homogeneous_lift_exactWeight (p := p) (K := PrimeFieldClosure p) hOneLe (hl.pow (2 * κ + 1)))
+    exact WeightBounds.exactWeight_implies_upper_bound (homogeneous_lift_exactWeight (p := p) (K := PrimeFieldClosure p) hDepthAtLeastOne (hl.pow (2 * κ + 1)))
   have hTWeightK : T ∈ weightAtMost p _ (PrimeFieldClosure p) 1 k :=
     WeightBounds.relax_weight_bound (fun _ => le_rfl) (by exact_mod_cast
                                                                     (by omega : 2 * (2 * κ + 1) ≤ k)) hTWeight
@@ -85,12 +85,12 @@ theorem second_stage_membership : SecondStageReduction := by
         exact (hU p (PrimeFieldClosure p) r m).1 1 δ P hP
     have hQOneWeight : transferMap p _ (PrimeFieldClosure p) (rename Sum.inl q₁) ∈ weightAtMost p _ (PrimeFieldClosure p) 1
         ((2 * (2 * κ + 1) - δ : ℕ) : ℝ) :=
-      WeightBounds.exactWeight_implies_upper_bound (homogeneous_lift_exactWeight hOneLe (hq₁.rename_isHomogeneous))
+      WeightBounds.exactWeight_implies_upper_bound (homogeneous_lift_exactWeight hDepthAtLeastOne (hq₁.rename_isHomogeneous))
     have hQTwoWeight : transferMap p _ (PrimeFieldClosure p) (rename Sum.inl q₂) ∈ weightAtMost p _ (PrimeFieldClosure p) 1 k :=
       WeightBounds.relax_weight_bound (fun _ => le_rfl) (by exact_mod_cast
                                                                       (by omega : 2 * (2 * κ + 1) -
                                                                             (3 * κ + 2) ≤ k))
-        (WeightBounds.exactWeight_implies_upper_bound (homogeneous_lift_exactWeight hOneLe (hq₂.rename_isHomogeneous)))
+        (WeightBounds.exactWeight_implies_upper_bound (homogeneous_lift_exactWeight hDepthAtLeastOne (hq₂.rename_isHomogeneous)))
     rw [hTEq]
     refine add_mem ?_ ?_
     · refine submodule_product_mono le_sup_right (weightAtMost_mono ?_) (mul_mem_product_weightAtMost hA hQOneWeight)
@@ -103,12 +103,12 @@ theorem second_stage_membership : SecondStageReduction := by
   rcases f with x | i
   · simpa [stageExponent] using Submodule.mul_mem_mul (Submodule.mem_sup_left (Submodule.mem_sup_left
       (Submodule.mem_span_singleton_self (1 : CoordPolynomial (PrimeFieldClosure p) fun _ : PointIndex r => m + 1)))) hTWeightK
-  · have hDeltaLe : δ ≤ 2 * κ + 1 := by omega
-    have hDeltaSum : δ + (3 * κ + 2) ≤ 2  * (2 * κ + 1) := by omega
+  · have hDegreeLeTargetPower : δ ≤ 2 * κ + 1 := by omega
+    have hDegreeSumLeTargetDegree : δ + (3 * κ + 2) ≤ 2  * (2 * κ + 1) := by omega
     fin_cases i
-    · obtain ⟨q₁, q₂, hq₁, hq₂, e⟩ :=   WeightBounds.decompose_with_Y h0 hh hDeltaLe hDeltaSum
+    · obtain ⟨q₁, q₂, hq₁, hq₂, e⟩ :=   WeightBounds.decompose_with_Y h0 hh hDegreeLeTargetPower hDegreeSumLeTargetDegree
       exact key (X 1) q₁ q₂ (isHomogeneous_X _ _) hq₁ hq₂ e _ (by simp [stageFactor, stageExponent, tripleForm])
-    · obtain ⟨q₁, q₂, hq₁, hq₂, e⟩ :=   WeightBounds.decompose_with_X_add_Y h0 hh hDeltaLe hDeltaSum
+    · obtain ⟨q₁, q₂, hq₁, hq₂, e⟩ :=   WeightBounds.decompose_with_X_add_Y h0 hh hDegreeLeTargetPower hDegreeSumLeTargetDegree
       exact key (X 0 + X 1) q₁ q₂ ((isHomogeneous_X _ _).add (isHomogeneous_X _ _)) hq₁ hq₂ e _
         (by simp [stageFactor, stageExponent, tripleForm])
 

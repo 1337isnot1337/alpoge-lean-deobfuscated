@@ -10,7 +10,7 @@ open MvPolynomial
 
 namespace SmoothHypersurfaces2.PolynomialPerturbationBounds
 
-theorem profile_le_add_abs {σ : Type} (P : MvPolynomial σ ℤ) : ∃ (a : ℕ) (K : ℝ), 0 < K ∧ ∀ (x y : σ → ℂ) (R ε : ℝ), 1 ≤ R → 0 ≤ ε →
+theorem exists_eval_growth_and_lipschitz_bounds {σ : Type} (P : MvPolynomial σ ℤ) : ∃ (a : ℕ) (K : ℝ), 0 < K ∧ ∀ (x y : σ → ℂ) (R ε : ℝ), 1 ≤ R → 0 ≤ ε →
     (∀ i, ‖y i‖ ≤ R) → (∀ i, ‖x i‖ ≤ R) → (∀ i, ‖x i - y i‖ ≤ ε) → ‖eval₂Hom (Int.castRingHom ℂ) x P‖ ≤ K * R ^ a ∧
       ‖eval₂Hom (Int.castRingHom ℂ) x P - eval₂Hom (Int.castRingHom ℂ) y P‖ ≤ K * R ^ a * ε := by
   induction P using MvPolynomial.induction_on with
@@ -58,10 +58,10 @@ theorem profile_le_add_abs {σ : Type} (P : MvPolynomial σ ℤ) : ∃ (a : ℕ)
       have a3 : t * ε * 1 ≤ t * ε * R := mul_le_mul_of_nonneg_left hR (mul_nonneg hp.le hε)
       nlinarith
 
-theorem additional_joint_input_proof {σ : Type} (P : MvPolynomial σ ℤ) : ∃ (a : ℕ) (K : ℝ), 0 < K ∧ ∀ (x y : σ → ℂ) (R : ℝ), 1 ≤ R →
+theorem exists_nonvanishing_perturbation_radius {σ : Type} (P : MvPolynomial σ ℤ) : ∃ (a : ℕ) (K : ℝ), 0 < K ∧ ∀ (x y : σ → ℂ) (R : ℝ), 1 ≤ R →
     (∀ i, ‖x i‖ ≤ R) → (∀ i, ‖y i‖ ≤ 1) → ∀ s : ℂ, ‖s‖ < ‖eval₂Hom (Int.castRingHom ℂ) x P‖ / (K * R ^ a) →
       eval₂Hom (Int.castRingHom ℂ) (fun i => x i + s * y i) P ≠ 0 := by
-  obtain ⟨a, K, hK, h⟩ := profile_le_add_abs P
+  obtain ⟨a, K, hK, h⟩ := exists_eval_growth_and_lipschitz_bounds P
   refine ⟨a, K * 2 ^ a, by positivity, fun x y R hR hx hy s hs h0 => ?_⟩
   have hx' : ∀ i, ‖x i‖ ≤ 2 * R := fun i => (hx i).trans (by linarith)
   have hp : 0 < K * (2 * R) ^ a := by positivity
@@ -121,7 +121,7 @@ theorem exists_eval_det_ne_zero_of_indep {p : ℕ} {ι : Type} [Fintype ι] (A :
       rw [LinearMap.mem_ker, LinearMap.pi_apply_eq_sum_univ] at this
       exact (Finset.sum_congr rfl fun i _ => mul_comm _ _).trans this
 
-theorem change_support_weight_bound {p d : ℕ} {σ V : Type} [NormedAddCommGroup V] [NormedSpace ℂ V] (G : (Fin p → V) → ℝ)
+theorem scaled_gram_le_sum_sq_coeff_minors {p d : ℕ} {σ V : Type} [NormedAddCommGroup V] [NormedSpace ℂ V] (G : (Fin p → V) → ℝ)
     (h1 : ∀ (v : Fin p → V) (M : Matrix (Fin p) (Fin p) ℂ), G (fun b => ∑ a, M b a • v a) = ‖M.det‖ ^ 2 * G v)
     (h2 : ∀ (v : Fin p → V) (B : ℝ), (∀ a, ‖v a‖ ≤ B) → G v ≤ p.factorial * B ^ (2 * p))
     (T : MvPolynomial σ ℂ →ₗ[ℂ] V) (S : Finset (σ →₀ ℕ)) (hS : ∀ α, α ∉ S → α.degree ≠ d) (w : ℂ) (B : ℝ) (hB : 0 ≤ B)
@@ -176,7 +176,7 @@ theorem change_support_weight_bound {p d : ℕ} {σ V : Type} [NormedAddCommGrou
       _ ≤ p.factorial * B ^ (2 * p) * ‖M.det‖ ^ 2 := mul_le_mul_of_nonneg_right a2 (by positivity)
       _ ≤ _ := mul_le_mul_of_nonneg_left hs (by positivity)
 
-theorem contDiff_mollify {n N : ℕ} (F : MvPolynomial (Fin n) ℂ) (w : ℂ) (hw : w ≠ 0) (H : Fin n → Fin n → MvPolynomial (Fin n) ℂ)
+theorem eq_zero_of_pderiv_eq_zero_of_pow_mem_span {n N : ℕ} (F : MvPolynomial (Fin n) ℂ) (w : ℂ) (hw : w ≠ 0) (H : Fin n → Fin n → MvPolynomial (Fin n) ℂ)
     (h : ∀ i, C w * X i ^ N = ∑ j, H i j * pderiv j F) (k : Type) [Field k] (φ : ℂ →+* k) (x : Fin n → k)
     (hx : ∀ i, eval₂ φ x (pderiv i F) = 0) : x = 0 := by
   funext i
@@ -185,19 +185,19 @@ theorem contDiff_mollify {n N : ℕ} (F : MvPolynomial (Fin n) ℂ) (w : ℂ) (h
     Finset.sum_const_zero] at this
   exact pow_eq_zero_iff' .. |>.1 ((mul_eq_zero.1 this).resolve_left ((map_ne_zero φ).2 hw)) |>.1
 
-theorem joinedRays {σ : Type} (F η : MvPolynomial σ ℂ) (α : σ →₀ ℕ) (t : ℂ) :
+theorem has_deriv_at_coeff_add_smul {σ : Type} (F η : MvPolynomial σ ℂ) (α : σ →₀ ℕ) (t : ℂ) :
     HasDerivAt (fun s : ℂ => (F + s • η).coeff α) (η.coeff α) t := by
   have := ((hasDerivAt_id t).mul_const (η.coeff α)).const_add (F.coeff α)
   simpa using this
 
-theorem scalar_descends {σ : Type} (F η : MvPolynomial σ ℂ) (s : ℂ) :
+theorem coeff_add_smul_eq {σ : Type} (F η : MvPolynomial σ ℂ) (s : ℂ) :
     (fun α => (F + s • η).coeff α) = fun α => F.coeff α + s * η.coeff α := by
   funext α; simp
 
 theorem hom {σ : Type} {d : ℕ} {F η : MvPolynomial σ ℂ} (hF : F.IsHomogeneous d) (hη : η.IsHomogeneous d) (s : ℂ) :
     (F + s • η).IsHomogeneous d := hF.add ((homogeneousSubmodule σ ℂ d).smul_mem _ hη)
 
-theorem discriminant_estimates_le_bound {c x u t : ℝ} (hc : 0 < c) (hu : 0 < u) (ht : 0 < t)
+theorem mul_le_sqrt_mul_of_sq_bound {c x u t : ℝ} (hc : 0 < c) (hu : 0 < u) (ht : 0 < t)
     (h : c * x ^ 2 ≤ 2 * (u / t) ^ 2 / ((u / t) ^ 2 - ‖(0 : ℂ) - 0‖ ^ 2) ^ 2) : u * x ≤ √(2 / c) * t := by
   have e : 2 * (u / t) ^ 2 / ((u / t) ^ 2 - ‖(0 : ℂ) - 0‖ ^ 2) ^ 2 = 2 * t ^ 2 / u ^ 2 := by
     simp only [sub_self, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, sub_zero]

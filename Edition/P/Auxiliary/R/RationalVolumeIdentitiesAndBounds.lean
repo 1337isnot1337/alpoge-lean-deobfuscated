@@ -64,10 +64,10 @@ theorem rationalVolume_smul (hS : A.Generated S) (t : Matrix κ ι ℚ) {q : ℚ
     rw [intMatrixCast_smul, hu, smul_smul, smul_smul, ← q.mul_den_eq_num]
     push_cast
     ring_nf
-  have hlog : Real.log |(q : ℝ)| = Real.log |(q.num : ℝ)| - Real.log |((q.den : ℤ) : ℝ)| := by
+  have hLogBound28 : Real.log |(q : ℝ)| = Real.log |(q.num : ℝ)| - Real.log |((q.den : ℤ) : ℝ)| := by
     rw [Rat.cast_def, abs_div, Real.log_div (by simpa using hn) (by simp), Int.cast_natCast]
   rw [d.rationalVolume_of_clear_denominator hS (mul_ne_zero ha hd) hu', d.rationalVolume_of_clear_denominator hS ha hu, height_smul_origin_fixed d hS hn,
-    SubmoduleModel.Sub.map_smul_of_isUnit hq.isUnit, int_image_eq_map_of_smul (Int.cast_ne_zero.2 ha) hu, hlog, Int.cast_mul, abs_mul,
+    SubmoduleModel.Sub.map_smul_of_isUnit hq.isUnit, int_image_eq_map_of_smul (Int.cast_ne_zero.2 ha) hu, hLogBound28, Int.cast_mul, abs_mul,
     Real.log_mul (by simpa using ha) (by simp)]
   ring
 theorem rationalVolume_one [DecidableEq ι] (hS : A.Generated S) : d.rationalVolume S (1 : Matrix ι ι ℚ) = 0 := by
@@ -99,7 +99,7 @@ theorem rationalVolume_reindex {ι' κ' : Type} [Fintype ι'] [Fintype κ'] (e :
   rw [d.rationalVolume_of_clear_denominator (generated_map _ hS) hq h, d.rationalVolume_of_clear_denominator hS hq hu, volume_reindex d e f hS, map_reindex_submatrix, dim_perm_matrix]
 theorem rationalVolume_renaming (g : finiteRenamingGroup CoordSlot) (hS : A.Generated S) (t : Matrix κ ι ℚ) :
     d.rationalVolume ((A.act.hom g).app ι S) t = d.rationalVolume S t := by
-  rw [rationalVolume, rationalVolume, volume_renaming_invariant d g hS, ← (A.act.hom g).mapCompat, A.hActDim]
+  rw [rationalVolume, rationalVolume, volume_renaming_invariant d g hS, ← (A.act.hom g).mapComm, A.hActDim]
 theorem rationalVolume_mul_of_surjective [DecidableEq κ] (hS : A.Generated S) {t : Matrix κ ι ℚ} (ht : (S.map t : A.M.Sub κ) = ⊤)
     {p : Matrix κ κ ℚ} (hp : p.det ≠ 0) : d.rationalVolume S (p * t) = d.rationalVolume S t + Real.log |(p.det : ℝ)| := by
   obtain ⟨q, u, v, hq, hu, hWitness⟩ := exists_common_int_matrix_multiple t p
@@ -170,11 +170,11 @@ theorem rationalVolume_le_of_entriesBoundedBy (hS : A.Generated S) {t : Matrix �
     have e : (u p.1 p.2 : ℝ) = q * t p.1 p.2 := by exact_mod_cast congrFun (congrFun hu p.1) p.2
     rw [Nat.cast_natAbs, Int.cast_abs, e, abs_mul]
     exact mul_le_mul_of_nonneg_left (ht _ _) hAbsQPos.le
-  have hlog := Real.log_le_log (Nat.cast_pos.2 (Nat.pos_of_ne_zero h₀)) norm
-  rw [Real.log_mul hAbsQPos.ne' hN.ne'] at hlog
+  have hLogBound28 := Real.log_le_log (Nat.cast_pos.2 (Nat.pos_of_ne_zero h₀)) norm
+  rw [Real.log_mul hAbsQPos.ne' hN.ne'] at hLogBound28
   have hK := volume_le_image_dim_log_add_cost d hS h₀ entry
   rw [int_image_eq_map_of_smul hq' hu] at hK
-  have := mul_le_mul_of_nonneg_left hlog (FiniteRankModel.dim_nonneg (M := A.M) (S.map t))
+  have := mul_le_mul_of_nonneg_left hLogBound28 (FiniteRankModel.dim_nonneg (M := A.M) (S.map t))
   rw [d.rationalVolume_of_clear_denominator hS hq hu]
   linarith
 theorem sup_left (hS : A.Generated S) (hS' : A.Generated S') :

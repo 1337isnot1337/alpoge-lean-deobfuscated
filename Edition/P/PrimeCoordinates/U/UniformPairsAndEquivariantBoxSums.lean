@@ -19,11 +19,11 @@ open MetricCone CompleteCATZeroSpace
 variable {p : ℕ} [Fact p.Prime] {W : ResidueClosureModel p} {j : ℕ}
 
 section Uniform2
-variable {Γ Δ : Type} [Fintype Γ] [Fintype Δ] {E E₀ : SampleDomain → Γ} {E' X0 : SampleDomain → Δ}
+variable {Γ Δ : Type} [Fintype Γ] [Fintype Δ] {E E₀ : SampleDomain → Γ} {E' baseMapRight : SampleDomain → Δ}
 theorem Uniform2.conj (h₀ : Uniform2 E₀) (h : Uniform2 E) : ∃ g : RenamingGroup, PrimeCoordinates.rename2 g E₀ = E :=
   conj' h₀.1 h.1 fun c => (h₀.2 c).trans (h.2 c).symm
-theorem Uniform2.conj_pair (h₀ : Uniform2 (pair2 E₀ X0)) (h : Uniform2 (pair2 E E')) :
-    ∃ g : RenamingGroup, PrimeCoordinates.rename2 g E₀ = E ∧ PrimeCoordinates.rename2 g X0 = E' :=
+theorem Uniform2.conj_pair (h₀ : Uniform2 (pair2 E₀ baseMapRight)) (h : Uniform2 (pair2 E E')) :
+    ∃ g : RenamingGroup, PrimeCoordinates.rename2 g E₀ = E ∧ PrimeCoordinates.rename2 g baseMapRight = E' :=
   let ⟨g, hg⟩ := h₀.conj h
   ⟨g, funext fun ω => congrArg Prod.fst (congrFun hg ω), funext fun ω => congrArg Prod.snd (congrFun hg ω)⟩
 theorem Uniform2.toPaired (h : Uniform2 (pair2 E E')) : Uniform2 E := (nondegenerate_pair_iff.1 h).1
@@ -50,9 +50,9 @@ theorem Eqv.smul (hx : Eqv x) (c : ℝ≥0) : Eqv fun E => c • x E := fun g E 
   rw [smul_comm, hx g E hE]
 theorem Eqv.box (hx : Eqv x) (hy : Eqv y) : Eqv fun E => x E ⊞₂ y E := fun g E hE => by
   rw [smul_box2, hx g E hE, hy g E hE]
-theorem Le.smul_mono3 [AddCommGroup Γ] (hx : Le x x) {ϱ rhoPrime : ℝ≥0} (hRhoBound : ϱ ≤ rhoPrime) :
-    Le (fun E => ϱ • x E) fun E => rhoPrime • x E := fun E E' hE => by
-  obtain ⟨δ, rfl⟩ := exists_add_of_le hRhoBound
+theorem Le.smul_mono3 [AddCommGroup Γ] (hx : Le x x) {ϱ secondWeight : ℝ≥0} (hGammaLe10 : ϱ ≤ secondWeight) :
+    Le (fun E => ϱ • x E) fun E => secondWeight • x E := fun E E' hE => by
+  obtain ⟨δ, rfl⟩ := exists_add_of_le hGammaLe10
   rw [← box_smul_assoc, ← box_smul_assoc, hx.smul ϱ E E' hE]
 end Uniform2
 

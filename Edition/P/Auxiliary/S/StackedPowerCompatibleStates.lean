@@ -42,7 +42,7 @@ variable {A : Type} {n k : ℕ}
 def IsPaddedEmbedding (P : Finset (Fin n)) (h : #P = k) (η : Fin n → Option A) (ξ : Fin k → A) : Prop :=
   (∀ i ∉ P, η i = none) ∧ ∀ j, η (P.orderEmbOfFin h j) = some (ξ j)
 
-variable {P : Finset (Fin n)} {h : #P = k} {η η' : Fin n → Option A} {ξ combined : Fin k → A}
+variable {P : Finset (Fin n)} {h : #P = k} {η η' : Fin n → Option A} {ξ compositeMap : Fin k → A}
 
 theorem exists_orderEmb_eq (h : #P = k) {i : Fin n} (hi : i ∈ P) : ∃ j, P.orderEmbOfFin h j = i :=
   (P.range_orderEmbOfFin h).ge hi
@@ -60,7 +60,7 @@ theorem IsPaddedEmbedding.eq_of_compatible (hc : IsPaddedEmbedding P h η ξ) (h
     rw [hc.2, hc'.2]
   · rw [hc.1 i hi, hc'.1 i hi]
 
-theorem IsPaddedEmbedding.values_unique (hc : IsPaddedEmbedding P h η ξ) (hc' : IsPaddedEmbedding P h η combined) : ξ = combined :=
+theorem IsPaddedEmbedding.values_unique (hc : IsPaddedEmbedding P h η ξ) (hc' : IsPaddedEmbedding P h η compositeMap) : ξ = compositeMap :=
   funext fun j => Option.some_injective _ ((hc.2 j).symm.trans (hc'.2 j))
 
 theorem exists_compatible_extension (h : #P = k) (ξ : Fin k → A) : ∃ η, IsPaddedEmbedding P h η ξ :=

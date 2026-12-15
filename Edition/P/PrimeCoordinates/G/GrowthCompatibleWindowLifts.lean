@@ -22,10 +22,10 @@ theorem GrowthActionCompatibility.lift_scaled_energy (O : GrowthActionCompatibil
     (hq : O.Lift (upperThreshold η l) (energy η l) q) {ρ : ℝ≥0} (hρ : 1 ≤ ρ) :
     O.Lift l.toNNReal ((fun _ => l.toNNReal) ⊓ ρ • energy η l) (meet2 W l.toNNReal fun E => ρ • q E) := by
   have hl : 0 < l := by linarith [h.routing_lower_bound]
-  have le : l ≤ upperWindow η l := by rw [upperWindow]; nlinarith [h.hEtaPos]
+  have le : l ≤ upperWindow η l := by rw [upperWindow]; nlinarith [h.hEtaNonneg3]
   refine WeightedDigitApproximation.lift_inf_const_of_supported h hG (hq.smul h hG ρ) (Real.toNNReal_pos.2 hl).ne'
     ((Real.toNNReal_le_toNNReal le).trans (le_mul_of_one_le_left' hρ)) (fun μ => mul_le_mul_right ?_ ρ) fun μ hμ => ?_
-  · exact (Real.le_toNNReal_iff_coe_le (hl.le.trans le)).2 (by nlinarith [(h.energy_bound_and_pos_iff μ).1, h.hEtaLt])
+  · exact (Real.le_toNNReal_iff_coe_le (hl.le.trans le)).2 (by nlinarith [(h.energy_bound_and_pos_iff μ).1, h.eta_lt_quarter])
   · rw [Pi.smul_apply, nonpos_iff_eq_zero.1 (not_lt.1 fun e => hμ ((h.energy_bound_and_pos_iff μ).2.1 e)), smul_eq_mul, mul_zero]
 theorem GrowthActionCompatibility.exists_window_lift_approx (O : GrowthActionCompatibility D η l G) (h : Orthogonal2 p η l) (hG : Good D η l j G) {q : LevelFunction W (j + 1)}
     (hq : O.Lift (upperThreshold η l) (energy η l) q) : ∃ G', O.Lift 1 (windowIndicator η l) G' ∧ ∀ ρ : ℝ≥0, 1 ≤ ρ → ∀ L, Uniform2 L →

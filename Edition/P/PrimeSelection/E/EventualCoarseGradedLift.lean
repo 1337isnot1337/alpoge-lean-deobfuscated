@@ -46,11 +46,11 @@ private theorem exists_digit_vector (P : Orthogonal2) (D : ℕ) {ω : logT B} (h
     ∃ h : B → ℕ, ∀ β, GeometricPoint2.dependsOn (p := p) P D ω β = h β := by
   have hq : (0 : ℝ) ≤ (p : ℝ) ^ D := by positivity
   refine ⟨fun β => (GeometricPoint2.dependsOn (p := p) P D ω β).toNat, fun β => ?_⟩
-  have hWitness := hω.1 β
+  have hFst := hω.1 β
   have hx := hω.2 β
-  simp only [lowerUnit] at hWitness
+  simp only [lowerUnit] at hFst
   have : ⌊(ω β).1 * (p : ℝ) ^ D⌋ ≤ ⌊(P.A + P.Δ) * (p : ℝ) ^ D⌋ :=
-    Int.floor_mono (mul_le_mul_of_nonneg_right (by linarith [hWitness.2, hx.1]) hq)
+    Int.floor_mono (mul_le_mul_of_nonneg_right (by linarith [hFst.2, hx.1]) hq)
   simp only [GeometricPoint2.dependsOn]
   omega
 
@@ -236,8 +236,8 @@ private theorem point_image_le_lift_translate (u : ApproximateWittAction X D c) 
 end Module
 
 theorem assembleApproximateLifts : approxToCoarseLift := by
-  intro joinShiftedUnit trace p _ B _ _ j Ω κ X P c η hη
-  obtain ⟨s, hs⟩ := joinShiftedUnit p B j (c + 1) η hη
+  intro hExists trace p _ B _ _ j Ω κ X P c η hη
+  obtain ⟨s, hs⟩ := hExists p B j (c + 1) η hη
   filter_upwards [eventually_ge_atTop (s + c + 1)] with D hD u
   have pow : D ≤ p ^ D := (Nat.lt_pow_self (Fact.out : p.Prime).one_lt).le
   have hs1 : s + 1 ≤ p ^ D := by omega

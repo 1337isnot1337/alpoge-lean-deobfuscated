@@ -61,34 +61,34 @@ lemma geodesic_midpoint_sq_ineq {γ : ℝ → Z} {l : ℝ} (relativeMass : 0 < l
   rw [n0, n.2.2] at this; field_simp at this; linarith
 lemma four_point_sq_ineq (x y v u) : D x v ^ 2 + D y u ^ 2 ≤ D x y ^ 2 + D v y ^ 2 + D v u ^ 2 + D x u ^ 2 := by
   have I := spec_metricClass K
-  obtain ⟨Z, E, i, m, hDataZ, hi, m1, rho_inv_mul_rho, -⟩ := I.sat h
+  obtain ⟨Z, E, i, m, hSpace, hi, m1, hSegmentProperty, -⟩ := I.sat h
   have hm : ∀ r ∈ Set.Icc (0:ℝ) 1, ∀ r' ∈ Set.Icc (0:ℝ) 1, E (m x v r) (m x v r') = |r - r'| * D x v :=
     fun r hr r' hr' => by
-      refine le_antisymm (rho_inv_mul_rho x v r hr r' hr') ?_
+      refine le_antisymm (hSegmentProperty x v r hr r' hr') ?_
       have a1 := (m1 x v r hr).1; have a2 := (m1 x v r' hr').1
       rw [hi] at a1 a2
       rw [← abs_of_nonneg (I.o153732 h x v), ← abs_mul, abs_le]
-      constructor <;> linarith [I.degree_blockSum_ge hDataZ (i x) (m x v r) (m x v r'), I.degree_blockSum_ge hDataZ (i x) (m x v r') (m x v r),
-        I.comm hDataZ (m x v r) (m x v r')]
+      constructor <;> linarith [I.degree_blockSum_ge hSpace (i x) (m x v r) (m x v r'), I.degree_blockSum_ge hSpace (i x) (m x v r') (m x v r),
+        I.comm hSpace (m x v r) (m x v r')]
   have k : ∀ z, 2 * E (m x v (1 / 2)) (i z) ^ 2 + D x v ^ 2 / 2 ≤ D x z ^ 2 + D v z ^ 2 := fun z => by
     have a1 : E (m x v 0) (i z) ≤ D x z := by
-      linarith [I.degree_blockSum_ge hDataZ (m x v 0) (i x) (i z), I.comm hDataZ (m x v 0) (i x), (m1 x v 0 (by simp)).1, hi x z]
+      linarith [I.degree_blockSum_ge hSpace (m x v 0) (i x) (i z), I.comm hSpace (m x v 0) (i x), (m1 x v 0 (by simp)).1, hi x z]
     have a2 : E (m x v 1) (i z) ≤ D v z := by
-      linarith [I.degree_blockSum_ge hDataZ (m x v 1) (i v) (i z), (m1 x v 1 (by simp)).2, hi v z]
-    have a1 := pow_le_pow_left₀ (I.o153732 hDataZ ..) a1 2; have a2 := pow_le_pow_left₀ (I.o153732 hDataZ ..) a2 2
+      linarith [I.degree_blockSum_ge hSpace (m x v 1) (i v) (i z), (m1 x v 1 (by simp)).2, hi v z]
+    have a1 := pow_le_pow_left₀ (I.o153732 hSpace ..) a1 2; have a2 := pow_le_pow_left₀ (I.o153732 hSpace ..) a2 2
     rcases (I.o153732 h x v).eq_or_lt with relativeMass | relativeMass
-    · have b := fun r hr => pow_le_pow_left₀ (I.o153732 hDataZ ..) ((I.degree_blockSum_ge hDataZ (m x v (1 / 2)) (m x v r) (i z)).trans_eq
+    · have b := fun r hr => pow_le_pow_left₀ (I.o153732 hSpace ..) ((I.degree_blockSum_ge hSpace (m x v (1 / 2)) (m x v r) (i z)).trans_eq
         (by rw [hm _ (by norm_num) r hr, ← relativeMass, mul_zero, zero_add])) 2
       rw [← relativeMass]; linarith [b 0 (by simp), b 1 (by simp)]
     have b := fun (c σ : ℝ) (e : |σ| = 1 / 4) (H : ∀ s ∈ Set.Icc (-1:ℝ) 2, c + s * σ ∈ Set.Icc (0:ℝ) 1) =>
-      geodesic_midpoint_sq_ineq hDataZ (γ := fun s => m x v (c + s * σ)) (l := D x v / 4) (by positivity) (fun s a t b => by
+      geodesic_midpoint_sq_ineq hSpace (γ := fun s => m x v (c + s * σ)) (l := D x v / 4) (by positivity) (fun s a t b => by
         rw [hm _ (H s a) _ (H t b), add_sub_add_left_eq_sub, ← sub_mul, abs_mul, e]; ring) (i z)
-    have b1 := b (1 / 4) (1 / 4) (by norm_num) fun s a => ⟨by linarith [a.1], by linarith [a.2]⟩
-    have b2 := b (1 / 2) (1 / 4) (by norm_num) fun s a => ⟨by linarith [a.1], by linarith [a.2]⟩
-    have first_index_card_le_two_pow_T := b (3 / 4) (-(1 / 4)) (by norm_num) fun s a => ⟨by linarith [a.2], by linarith [a.1]⟩
-    norm_num at b1 b2 first_index_card_le_two_pow_T ⊢; linarith
-  have := pow_le_pow_left₀ (I.o153732 hDataZ ..) (I.degree_blockSum_ge hDataZ (i y) (m x v (1 / 2)) (i u)) 2
-  rw [hi, I.comm hDataZ (i y)] at this
+    have hFirstQuarter := b (1 / 4) (1 / 4) (by norm_num) fun s a => ⟨by linarith [a.1], by linarith [a.2]⟩
+    have hMidQuarter := b (1 / 2) (1 / 4) (by norm_num) fun s a => ⟨by linarith [a.1], by linarith [a.2]⟩
+    have hReverseQuarter := b (3 / 4) (-(1 / 4)) (by norm_num) fun s a => ⟨by linarith [a.2], by linarith [a.1]⟩
+    norm_num at hFirstQuarter hMidQuarter hReverseQuarter ⊢; linarith
+  have := pow_le_pow_left₀ (I.o153732 hSpace ..) (I.degree_blockSum_ge hSpace (i y) (m x v (1 / 2)) (i u)) 2
+  rw [hi, I.comm hSpace (i y)] at this
   linarith [k y, k u, sq_nonneg (E (m x v (1 / 2)) (i y) - E (m x v (1 / 2)) (i u))]
 omit h
 

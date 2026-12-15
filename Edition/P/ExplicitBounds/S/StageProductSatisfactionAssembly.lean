@@ -16,7 +16,7 @@ open AuxiliaryTheory.CoordinateModels (LatticeExpression dimensionGain)
 
 variable [Size2]
 
-section Approximation2
+section ModularReduction
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ} {p : ℕ} [Fact p.Prime]
 
 private theorem rename_mem_unit_weight_iff {Q : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n} {x : ℝ} :
@@ -67,7 +67,7 @@ private theorem stage_submodule_le_later_prefix {N : ℝ} {y : PrimeDefectBounds
     · rw [PrimeDefectBounds.satisfyingPolynomials_inf]
       exact le_sup_of_le_left ih
     · exact ih
-end Approximation2
+end ModularReduction
 
 
 theorem stage_product_satisfaction_reduction : stageProductSatisfactionReduction := by

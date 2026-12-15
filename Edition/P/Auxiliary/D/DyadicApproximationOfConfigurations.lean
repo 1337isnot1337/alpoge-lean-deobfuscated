@@ -124,15 +124,15 @@ theorem tendsto_uniformProb_quotient {q c : ℕ} (hc : c < q) :
   push_cast
   ring
 
-theorem tendsto_prob_agreeOn (I : Finset CoordSlot) (pt2 : Config CoordSlot) :
-    Tendsto (fun k => finiteProb (CoordSlot.bitIndices k I) fun ω => agreeOn I (CoordSlot.approx k ω) pt2) atTop
+theorem tendsto_prob_agreeOn (I : Finset CoordSlot) (sample : Config CoordSlot) :
+    Tendsto (fun k => finiteProb (CoordSlot.bitIndices k I) fun ω => agreeOn I (CoordSlot.approx k ω) sample) atTop
       (𝓝 (1 / Fintype.card ((n : I) → Fin (SizedIndex.size (n : CoordSlot))))) := by
-  have : ∀ k, (finiteProb (CoordSlot.bitIndices k I) fun ω => agreeOn I (CoordSlot.approx k ω) pt2) =
-      ∏ n ∈ I, prob fun d : Fin (2 ^ k) => SizedIndex.size n * d / 2 ^ k = pt2 n := fun k => by
-    rw [← finiteProb_product_eq subset_rfl fun n d => SizedIndex.size n * d / 2 ^ k = pt2 n]
+  have : ∀ k, (finiteProb (CoordSlot.bitIndices k I) fun ω => agreeOn I (CoordSlot.approx k ω) sample) =
+      ∏ n ∈ I, prob fun d : Fin (2 ^ k) => SizedIndex.size n * d / 2 ^ k = sample n := fun k => by
+    rw [← finiteProb_product_eq subset_rfl fun n d => SizedIndex.size n * d / 2 ^ k = sample n]
     exact prob_congr fun a => PartitionPathRenaming.agree_on_iff.trans (forall₂_congr fun n _ => Fin.ext_iff)
   simp only [this]
-  convert tendsto_finsetProd I fun n _ => tendsto_uniformProb_quotient (pt2 n).2 using 2
+  convert tendsto_finsetProd I fun n _ => tendsto_uniformProb_quotient (sample n).2 using 2
   rw [← Finset.prod_coe_sort I]
   simp
 

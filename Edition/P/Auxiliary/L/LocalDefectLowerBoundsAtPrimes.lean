@@ -32,8 +32,8 @@ theorem heightAt_sub_volume_le {T : Closed2} {S n : T.toSubmoduleModel.Sub Unit}
   have le : S ≤ T.scale2 (-φ) S := (shift_zero hS.1).ge.trans (shift_antitone (neg_nonpos.2 hφ) hS.1)
   have h₁ := T.rel_sup_le T.o (n ⊔ S) (T.scale2 (-φ) S)
   rw [sup_assoc, sup_eq_right.2 le] at h₁
-  have h₂ := ENNReal.toReal_mono (LatticeMetric.rel_ne_top (T.baseLe _ ho)
-    ((mem_lattice_iff_rel_ne_top ((T.C _).sup_mem (T.baseLe _ hn) hS.1)).2
+  have h₂ := ENNReal.toReal_mono (LatticeMetric.rel_ne_top (T.closure3 _ ho)
+    ((mem_lattice_iff_rel_ne_top ((T.C _).sup_mem (T.closure3 _ hn) hS.1)).2
       (ne_top_of_le_ne_top (T.fin _ hn).2 (T.rel_anti_right _ le_sup_left)))) h₁
   have h₃ := stepIndex_eq_volume_sub hOMem hNMem
   have h₄ : 0 ≤ (T.rel (n ⊔ T.scale2 (-φ) S) (T.o ⊔ T.scale2 (-φ) S)).toReal := ENNReal.toReal_nonneg
@@ -53,7 +53,7 @@ theorem heightAt_localShiftPoint (q j : ℕ) (S : A.M.Sub Unit) :
       A.localHeight ℓ S ((A.pl ℓ).nu2 ((q : ℝ≥0) • y)) + q * ((1 - FiniteRankModel.size2 S) * (R₀ - j - y.mean2)) := by
   have hν := ((A.pl ℓ).nu2 ((q : ℝ≥0) • y)).pt.2
   have e : localShiftPoint ℓ q y R₀ j = (A.pl ℓ).T.scale2 (-(-(q * (R₀ - j - y.mean2)))) ((A.pl ℓ).nu2 ((q : ℝ≥0) • y)).pt.1 := by
-    rw [IndexSet.center_pt, ← shift_add5 _ _ ((A.pl ℓ).T.baseLe _ ((A.pl ℓ).lubMap _).pt.2), Filtration2.degree_smul, localShiftPoint]
+    rw [IndexSet.center_pt, ← shift_add5 _ _ ((A.pl ℓ).T.closure3 _ ((A.pl ℓ).lubMap _).pt.2), Filtration2.degree_smul, localShiftPoint]
     congr 1
     push_cast
     ring
@@ -82,7 +82,7 @@ theorem scaled_step_le_localShiftPoint (hy : A.isFiniteBasic y) (hu : u ≠ 0) (
   rw [mul_div_cancel_left₀ _ (by exact_mod_cast hq₀)] at h₃
   rw [mul_comm, mul_smul]
   refine (map_smul_matrix_le _ _ _).trans (le_trans ?_
-    ((shift_le_shift_iff _ ((A.pl ℓ).T.tensorPow_mem _ _ hC) ((A.pl ℓ).T.baseLe _ ((A.pl ℓ).lubMap _).pt.2)).2 h₃))
+    ((shift_le_shift_iff _ ((A.pl ℓ).T.tensorPow_mem _ _ hC) ((A.pl ℓ).T.closure3 _ ((A.pl ℓ).lubMap _).pt.2)).2 h₃))
   rw [← shift_add5 _ _ hC, A.shiftOverlap ℓ _ hC _ (pow_ne_zero _ hu), val]
   exact shift_antitone h₂ hC
 

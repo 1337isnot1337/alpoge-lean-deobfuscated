@@ -88,17 +88,17 @@ private theorem dist_K_pair_le {X Y : IntegerProcess} {x y} (h : R.JointBoxLaw !
   rw [Fin.sum_univ_two, topGram]
   ring
 
-theorem dist_proj_shear_le {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {r z} (hr : 0 < r) (hl : W.ForwardChain 𝔭 𝔖 r z)
+theorem dist_proj_shear_le {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {r z} (hr : 0 < r) (hl : W.ForwardChain 𝔭 𝔖 r z)
     {Z Y : IntegerProcess} (h : R.JointBoxLaw ![Z, Y] ![z 0, z r]) :
     dist (W.ν 𝔭 (W.levelPoint o r Z)) (W.ν 𝔭 (W.levelPoint o r (Z + (𝔭.convolveMatrix ^ r) • Y))) ≤ 2 * (o : ℕ) * √W.topGram := by
-  obtain ⟨h', e⟩ := jointBoxLaw_shear_invariant (staircase_succ_dominated o) hPrime hc hr hl h
-  have d := (W.dist_le3 𝔭 _ _ hPrime).trans (W.dist_K_pair_le (o := o) h r)
-  have d' := (W.dist_le3 𝔭 _ _ hPrime).trans (W.dist_K_pair_le (o := o) h' r)
+  obtain ⟨h', e⟩ := jointBoxLaw_shear_invariant (staircase_succ_dominated o) hWithinBounds3 hc hr hl h
+  have d := (W.dist_le3 𝔭 _ _ hWithinBounds3).trans (W.dist_K_pair_le (o := o) h r)
+  have d' := (W.dist_le3 𝔭 _ _ hWithinBounds3).trans (W.dist_K_pair_le (o := o) h' r)
   rw [← e] at d'
   linarith [dist_triangle_left (W.ν 𝔭 (W.levelPoint o r Z)) (W.ν 𝔭 (W.levelPoint o r (Z + (𝔭.convolveMatrix ^ r) • Y)))
     (W.ν 𝔭 (W.K ![Z, Y] (pairWeights (prefixWeight o) r)))]
 
-theorem dist_proj_shear_indep_le {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {r z} (hl : W.ForwardChain 𝔭 𝔖 r z) {Z Y : IntegerProcess}
+theorem dist_proj_shear_indep_le {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {r z} (hl : W.ForwardChain 𝔭 𝔖 r z) {Z Y : IntegerProcess}
     (hDataZ : R.BoxLaw Z (z 0)) (hY : ∀ i, Loc (Y i))
     (hi : R.IsInverseScaleError fun i => totalVariationDistance (pairConsistencyIndicator.map fun ω => (Z i ω, Y i ω)) ((pairConsistencyIndicator.map (Z i)).prod (pairConsistencyIndicator.map (Y i))))
     (hb : R.ImportedBelow Y fun i => Real.exp (z r i) / R.J i) :
@@ -125,32 +125,32 @@ theorem dist_proj_shear_indep_le {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) 
     jointBoxLaw_pair_of_independent hDataZ hT' (hTAux.comp (hT'.1 ()) l fun _ _ x => x 0)
   have c₂ : R.JointBoxLaw ![Z + (𝔭.convolveMatrix ^ r) • Y, T] ![z 0, z r] :=
     jointBoxLaw_pair_of_independent hZ' hT (hTi.comp (hT.1 ()) l fun _ i x => x 0 + (𝔭.convolveMatrix ^ r) i * x 1)
-  have d₁ := W.dist_proj_shear_le (o := o) hPrime hc hr hl c₁
-  have d₂ := W.dist_proj_shear_le (o := o) hPrime hc hr hl c₂
+  have d₁ := W.dist_proj_shear_le (o := o) hWithinBounds3 hc hr hl c₁
+  have d₂ := W.dist_proj_shear_le (o := o) hWithinBounds3 hc hr hl c₂
   rw [smul_add, ← add_assoc, add_right_comm] at d₁
   linarith [dist_triangle_right (W.ν 𝔭 (W.levelPoint o r Z)) (W.ν 𝔭 (W.levelPoint o r (Z + (𝔭.convolveMatrix ^ r) • Y)))
     (W.ν 𝔭 (W.levelPoint o r (Z + (𝔭.convolveMatrix ^ r) • Y + (𝔭.convolveMatrix ^ r) • T)))]
 
-theorem dist_proj_update_sq_le [DecidableEq σ] {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {Z : σ → IntegerProcess} {z}
+theorem dist_proj_update_sq_le [DecidableEq σ] {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {Z : σ → IntegerProcess} {z}
     (hz : ∀ α, z α ∈ 𝔖) (α : σ) {Z' : IntegerProcess} (h : R.JointBoxLaw Z z) (h' : R.JointBoxLaw (Function.update Z α Z') z)
     (a : σ × Fin R.n → ℝ≥0) {t : ℝ≥0} (ha : ∀ j, a (α, j) = levelWeight o t j) {δ : ℝ}
     (hδ : dist (W.ν 𝔭 (W.levelPoint o t (Z α))) (W.ν 𝔭 (W.levelPoint o t Z')) ≤ δ) :
     dist (W.ν 𝔭 (W.K Z a)) (W.ν 𝔭 (W.K (Function.update Z α Z') a)) ^ 2 ≤ 8 * δ * norm2 (W.K Z a) + 4 * δ ^ 2 := by
   have hF := StructuralData.of_joint_box_law h
   have hF' := StructuralData.of_joint_box_law h'
-  set weightOffAlpha : σ × Fin R.n → ℝ≥0 := fun p => if p.1 = α then 0 else a p with hRest
+  set weightOffAlpha : σ × Fin R.n → ℝ≥0 := fun p => if p.1 = α then 0 else a p with hCommute13
   have hKUpdateEq : W.K (Function.update Z α Z') weightOffAlpha = W.K Z weightOffAlpha := W.combination_congr_on_support hF' hF _ fun β ⟨j, hj⟩ =>
     Function.update_of_ne (fun e => hj (ite_eq_left e)) _ _
   obtain ⟨e, p⟩ := W.combination_split_singleLevel hF a α ha
   obtain ⟨e', p'⟩ := W.combination_split_singleLevel hF' a α ha
-  rw [← hRest] at e p
-  rw [← hRest, hKUpdateEq, Function.update_self] at e' p'
+  rw [← hCommute13] at e p
+  rw [← hCommute13, hKUpdateEq, Function.update_self] at e' p'
   have hcd : W.lexKey 𝔭 (W.K Z weightOffAlpha) (W.levelPoint o t (Z α)) = 0 := hc Z z h hz _ (W.singleLevel_mem_range hF t α) _ ⟨weightOffAlpha, rfl⟩
-  have h4 := AuxiliarySummandComparison.dist_sq_add_common_le W hPrime (p.trans p'.symm).le hδ
+  have h4 := AuxiliarySummandComparison.dist_sq_add_common_le W hWithinBounds3 (p.trans p'.symm).le hδ
   rw [hcd, mul_zero, add_zero, ← e, ← e'] at h4
   have hω : norm2 (W.K Z weightOffAlpha) ≤ norm2 (W.K Z a) := by
     refine abs_le_of_sq_le_sq' ?_ dist_nonneg |>.2
-    rw [GramCone.norm_sq_eq_weighted_step_sum (W.K Z a), e, GramCone.gramBoxSelf, p, ← GramCone.norm_sq_eq_weighted_step_sum, ← GramCone.norm_sq_eq_weighted_step_sum]
+    rw [GramCone.norm_sq_eq_weighted_step_sum (W.K Z a), e, GramCone.gram_box_self, p, ← GramCone.norm_sq_eq_weighted_step_sum, ← GramCone.norm_sq_eq_weighted_step_sum]
     linarith [sq_nonneg (norm2 (W.levelPoint o t (Z α)))]
   have h0 : 0 ≤ δ := dist_nonneg.trans hδ
   refine h4.trans ?_

@@ -167,13 +167,13 @@ theorem gradedJetSpace_pull {R : ℕ} (hx : ∀ k, |x k| ≤ R) (X : SaturatedFa
   obtain ⟨b₀, ρ, hρ, hj⟩ : ∃ b₀ ρ : ℕ, ρ < Λ.q ∧ (j : ℕ) = Λ.q * b₀ + ρ :=
     ⟨j / Λ.q, j % Λ.q, Nat.mod_lt _ Λ.q_pos, (Nat.div_add_mod _ _).symm⟩
   obtain ⟨u, hu⟩ : ∃ u : ℤ, u = r - ρ := ⟨_, rfl⟩
-  have level2 : ∀ b : ℕ, (d.R : ℤ) - (Λ.q * b + ρ : ℕ) = Λ.q * (R - b) + u := fun b => by rw [hR, hu]; push_cast; ring
+  have hSubOffsetEq : ∀ b : ℕ, (d.R : ℤ) - (Λ.q * b + ρ : ℕ) = Λ.q * (R - b) + u := fun b => by rw [hR, hu]; push_cast; ring
   have lex : ∀ (a v : ℤ) k, u ≤ v → v ≤ u + 1 → (Λ.q * a + v ≤ Λ.q * x k + w k ↔ a < x k ∨ a = x k ∧ v ≤ w k) :=
     fun a v k h h' => mul_add_le_iff_lex (by omega) (by omega) (hw k).1 (hw k).2
   have top : {k | Λ.q * x k + w k = d.R - (j : ℕ)} = {k | x k = R - b₀ ∧ w k = u} := Set.ext fun k => by
     have h₁ := lex (R - b₀) u k le_rfl (by omega)
     have h₂ := lex (R - b₀) (u + 1) k (by omega) le_rfl
-    simp only [Set.mem_ofPred_eq, hj, level2]
+    simp only [Set.mem_ofPred_eq, hj, hSubOffsetEq]
     omega
   rw [top]
   by_cases hb : b₀ < 2 * R + 1
@@ -192,7 +192,7 @@ theorem gradedJetSpace_pull {R : ℕ} (hx : ∀ k, |x k| ≤ R) (X : SaturatedFa
     refine toSubmodule_mono (E_mono fun k hk => (lex _ _ k (by split_ifs <;> omega) (by split_ifs <;> omega)).1 ?_) (hs' (finiteIndex b))
     have e : (finiteIndex b : ℕ) < j ↔ (b : ℕ) < b₀ := by
       rw [hj, add_lt_add_iff_right]; exact Nat.mul_lt_mul_left Λ.q_pos
-    simpa only [Set.mem_ofPred_eq, e, finiteIndex, level2, add_assoc] using hk
+    simpa only [Set.mem_ofPred_eq, e, finiteIndex, hSubOffsetEq, add_assoc] using hk
   rw [SaturatedFamily.jets_pull_chart] at hs
   have hIndexJ := jets_mem_of_pull_residue_class X (det _) hρ (m := 2 * R + 1) (by rw [hR]; nlinarith) hs finiteIndex fun _ => rfl
   have h₁ := mem_split_iff (f := w) (n := u)

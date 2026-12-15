@@ -105,7 +105,7 @@ lemma importedProjectiveLevelBound (H : HasThreeStepBoxReduction x c c₂ C) (E 
 
 lemma basic_companion (H : HasThreeStepBoxReduction x c c₂ C) (E : FrameSetup V Frame2 x C T h i₀ i₁ v₀ K n) (hx : 64 * c ≤ x) (hc : 0 < c) (h0 : 0 < c₂)
     (hC : c₂ ≤ 2 ^ C) (hv₀ : x * v₀ ≤ v) (hT : C * v ≤ 2 ^ T) {B R w u : ℕ} (hB : 2 * C + 5 ≤ B) (hR : 2 * B ≤ R)
-    (hRAux5 : (R + 2 * B + 4) ^ 5 ≤ w) (hGramLower : C * (B + 6) ≤ w) (hn : n ∣ w) (hw : 48 * T ≤ w)
+    (hWidthPow : (R + 2 * B + 4) ^ 5 ≤ w) (hWidthMul : C * (B + 6) ≤ w) (hn : n ∣ w) (hw : 48 * T ≤ w)
     (hWitness : 2 ^ (T / 2 + C) * 2 ^ B * u ≤ v) (hM : (C + 5 * 10 ^ 15) * (K * v * size2 u) ≤ M)
     (hM' : 2004 * (2 * C + 7) ^ 2 * v ≤ M) (l : ℕ) :
     ∀ i W N k τ, i₀ ≤ i → i + 3 * l ≤ i₁ → N ≤ 2 ^ k → k ≤ 2 ^ l + 2 * C + 5 → k ≤ B → τ ≤ R → x ^ l * w ≤ u →
@@ -113,9 +113,9 @@ lemma basic_companion (H : HasThreeStepBoxReduction x c c₂ C) (E : FrameSetup 
   have hF := E.1
   induction l with
   | zero =>
-    intro i W N k τ hi hi' hN hk hCancels3 hτ _ hW
+    intro i W N k τ hi hi' hN hk hTau7 hτ _ hW
     rw [pow_zero, one_mul] at hW ⊢
-    have hw' : R + 2 * B + 4 ≤ w := (Nat.le_self_pow (by norm_num) _).trans hRAux5
+    have hw' : R + 2 * B + 4 ≤ w := (Nat.le_self_pow (by norm_num) _).trans hWidthPow
     refine flagged_box_budget_mono (flagged_box_direct_bound (b := 2 * w) hN (by omega)) ⟨le_rfl, Nat.zero_le _, ?_, le_rfl, Nat.zero_le _⟩
       (hF.sub2 hi (by omega) hi')
     calc W * (1002 * (N * (2 * w) * (k + 1) ^ 2)) ≤ W * (1002 * (2 ^ k * (2 * w) * (2 * C + 7) ^ 2)) := by
@@ -124,7 +124,7 @@ lemma basic_companion (H : HasThreeStepBoxReduction x c c₂ C) (E : FrameSetup 
       _ ≤ 2004 * (2 * C + 7) ^ 2 * v := Nat.mul_le_mul_left _ hW
       _ ≤ (0 + 1) * M := by omega
   | succ l ih =>
-    intro i W N k τ hi hi' hN hk hCancels3 hτ hu hW
+    intro i W N k τ hi hi' hN hk hTau7 hτ hu hW
     have x0 : 0 < x := by omega
     have e : x ^ (l + 1) * w = x * (x ^ l * w) := by ring
     rw [e] at hu hW ⊢
@@ -134,8 +134,8 @@ lemma basic_companion (H : HasThreeStepBoxReduction x c c₂ C) (E : FrameSetup 
     have L := importedProjectiveLevelBound (η := (k + 1) / 2) (τ := τ) (M := M)
       (p := ⟨3 * l, (l + 1) * M, (l + 1) * M, 0, 12 * l * v⟩) H E hx hc h0 hC hv₀ hT hi
       (show i + (3 + 3 * l) ≤ i₁ by omega)
-      hN (by omega) (by omega) (((Nat.pow_le_pow_left (by omega) 5).trans hRAux5).trans hWLePowMulW)
-      (((Nat.mul_le_mul_left _ (by omega)).trans hGramLower).trans hWLePowMulW) (hn.mul_left _) (hw.trans hWLePowMulW) hW
+      hN (by omega) (by omega) (((Nat.pow_le_pow_left (by omega) 5).trans hWidthPow).trans hWLePowMulW)
+      (((Nat.mul_le_mul_left _ (by omega)).trans hWidthMul).trans hWLePowMulW) (hn.mul_left _) (hw.trans hWLePowMulW) hW
       (le_trans (by gcongr; omega) hWitness) (le_trans (by gcongr; exact dim_mono hPowMulWLeU) hM)
       fun W' k' a b => ih (i + 3) W' _ k' _ (by omega) (by omega) le_rfl (by omega) (by omega) (by omega) hPowMulWLeU b
     refine flagged_box_budget_mono L ⟨?_, ?_, ?_, le_rfl, ?_⟩ (hF.sub2 hi (by omega) hi')

@@ -43,7 +43,7 @@ theorem auxiliaryHeight_lower {c n E : ℕ} (hc : 0 < c) (hn : 0 < n) (hE : 0 < 
 theorem auxiliaryHeight_upper {c n E j : ℕ} (hj : 2 ≤ j) (hc : c ≤ 2 ^ 17 * j) (hn : 65 ≤ n) (hn' : n < 2 ^ (4 * j - 1))
     (hE : E ≤ 2 ^ (7700 * (j * n))) :
     auxiliaryHeight c n E ≤ 2 ^ (2 ^ 17 * ((160 * j + 31517) * (j * n * (j * n)))) := by
-  have hMulLe11 : j * 65 ≤ j * n := Nat.mul_le_mul_left j hn
+  have hMulSixtyFiveLe : j * 65 ≤ j * n := Nat.mul_le_mul_left j hn
   have hb : c * n ≤ 2 ^ (17 + j + (4 * j - 1)) :=
     mul_le_two_pow_add (hc.trans (mul_le_two_pow_add (le_refl (2 ^ 17)) Nat.lt_two_pow_self.le)) hn'.le
   have hd : logRadius (c * n) ^ 2 ≤ 40 * j + 178 :=
@@ -82,7 +82,7 @@ theorem height_bound : HeightBound := by
     ⟨_, rfl, by omega, by unfold AbcCriteria.rankParameter; omega⟩
   rw [ha]
   rw [mul_assoc] at hk
-  have hMulLe11 : j * 65 ≤ j * n := Nat.mul_le_mul_left j hn
+  have hMulSixtyFiveLe : j * 65 ≤ j * n := Nat.mul_le_mul_left j hn
   have hKPowBound := pow_le_two_pow_mul2 hk 8
   have hX : 2 * (1000 * k ^ 8) + 2 ≤ 2 ^ (385 * (j * n)) :=
     le_two_pow_of_le (add_le_two_pow_succ (mul_le_two_pow_add (show 2 ≤ 2 ^ 1 by norm_num) (mul_le_two_pow_add (show 1000 ≤ 2 ^ 10 by norm_num) hKPowBound))
@@ -104,12 +104,12 @@ theorem height_bound : HeightBound := by
   rw [show (160 * j + 31517) * (j * n * (j * n)) = 160 * (j * (j * n * (j * n))) + 31517 * (j * n * (j * n)) by ring] at hD
   generalize j * n * (j * n) = U at *
   have hm : (R + 1) * D ^ 2 ≤ 2 ^ (41943040 * (j * U + 300 * U)) := le_two_pow_of_le (mul_le_two_pow_add (add_one_le_two_pow_succ hR) (pow_le_two_pow_mul2 hD 2)) (by omega)
-  have hLTransBound := (hL _ (hD'.trans ((Nat.le_self_pow two_ne_zero D).trans (Nat.le_mul_of_pos_left _ R.succ_pos)))).trans
+  have hGrowthAtScaledInput := (hL _ (hD'.trans ((Nat.le_self_pow two_ne_zero D).trans (Nat.le_mul_of_pos_left _ R.succ_pos)))).trans
     (pow_le_two_pow_mul2 hm K)
   have hW : j * U + 300 * U ≤ (j * U + 300 * U) * K := Nat.le_mul_of_pos_right _ hK
-  rw [mul_assoc] at hLTransBound
+  rw [mul_assoc] at hGrowthAtScaledInput
   refine le_two_pow_of_le (add_le_two_pow_succ (pow_le_two_pow_mul2 (mul_le_two_pow_add (mul_le_two_pow_add (show 10 ^ 4 ≤ 2 ^ 14 by norm_num) hKPowBound)
-    (add_one_le_two_pow_succ (mul_le_two_pow_add (add_one_le_two_pow_succ hLTransBound) hR))) 2) (show 2 ≤ 2 ^ 1 by norm_num) (by omega)) ?_
+    (add_one_le_two_pow_succ (mul_le_two_pow_add (add_one_le_two_pow_succ hGrowthAtScaledInput) hR))) 2) (show 2 ≤ 2 ^ 1 by norm_num) (by omega)) ?_
   rw [e₁]
   omega
 

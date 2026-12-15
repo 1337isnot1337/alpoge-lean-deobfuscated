@@ -146,9 +146,9 @@ private theorem degree_eq_neg_sum_steps (compatibility_of_successive_data : A.is
     d.D y = -∑ i ∈ Finset.Ioc (-(ρ : ℤ)) ρ, d.deg (y.step i) := by
   simpa only [d.adjustedD_triv, d.adjustedDegree_triv] using d.adjustedD_eq_neg_sum (ArithmeticModel.LocalPointData.triv A) compatibility_of_successive_data h
 
-theorem height_box_le_add (compatibility_of_successive_data : A.isFiniteBasic y) (hEqvMono : A.isFiniteBasic y') (h : LocalModels.IsIntegerStep y ρ) (h' : LocalModels.IsIntegerStep y' ρ') (hc : StepsComparable y y') :
+theorem height_box_le_add (compatibility_of_successive_data : A.isFiniteBasic y) (hFiniteYPrime : A.isFiniteBasic y') (h : LocalModels.IsIntegerStep y ρ) (h' : LocalModels.IsIntegerStep y' ρ') (hc : StepsComparable y y') :
     d.D (y ⊞₂ y') = d.D y + d.D y' := by
-  rw [degree_eq_neg_sum_steps d (compatibility_of_successive_data.box hEqvMono) (h.box h'), degree_eq_neg_sum_steps d compatibility_of_successive_data h, degree_eq_neg_sum_steps d hEqvMono h', sum_steps_box_eq h h' hc, neg_add]
+  rw [degree_eq_neg_sum_steps d (compatibility_of_successive_data.box hFiniteYPrime) (h.box h'), degree_eq_neg_sum_steps d compatibility_of_successive_data h, degree_eq_neg_sum_steps d hFiniteYPrime h', sum_steps_box_eq h h' hc, neg_add]
 
 theorem laurentVolumeCorrection_box_add (h : LocalModels.IsIntegerStep y ρ) (h' : LocalModels.IsIntegerStep y' ρ') (hc : StepsComparable y y') (z : A.M.F) (r : ℕ) (t : ℚ) :
     d.laurentVolumeCorrection (y ⊞₂ y') z (ρ + ρ') r t = d.laurentVolumeCorrection y z ρ r t + d.laurentVolumeCorrection y' z ρ' r t :=

@@ -9,7 +9,7 @@ public import P.Auxiliary.L.LocalCircuitsWithAdvice
 
 @[expose] public section
 
-namespace AuxiliaryTheory.SignedSumProduct.SubringCounting
+namespace AuxiliaryTheory.SignedSumProduct.AdjointCharts2
 open Finset FiniteConstructions Classical
 open TensorRestrictions (BinaryVector)
 open W (F)
@@ -141,4 +141,4 @@ lemma exists_invariant_difference_power [Nonempty ι] {a : (ι → F) → Fin w 
   rw [sum_capped_binary_div_eq (by omega)]
 
 end
-end AuxiliaryTheory.SignedSumProduct.SubringCounting
+end AuxiliaryTheory.SignedSumProduct.AdjointCharts2

@@ -21,8 +21,8 @@ variable {L : Type*} [CompleteValuedLattice L]
 theorem step_le_of_dense {x y : Filtration2 L} {D : Set ℝ} (hD : Dense D) (h : ∀ a ∈ D, x.step a ≤ y.step a) (a : ℝ) :
     x.step a ≤ y.step a := by
   refine le_pointInsertion y fun b hb => ?_
-  obtain ⟨d, hd, hBounded3, hda⟩ := hD.exists_between hb
-  exact (x.anti hda.le).trans ((h d hd).trans (y.anti hBounded3.le))
+  obtain ⟨d, hd, hBLtD, hda⟩ := hD.exists_between hb
+  exact (x.anti hda.le).trans ((h d hd).trans (y.anti hBLtD.le))
 
 theorem exists_step_eq_top_of_finite_range {x : Filtration2 L} (hx : (range x.step).Finite) : ∃ a, x.step a = ⊤ := by
   obtain ⟨a, -, hmax⟩ := Set.Finite.exists_maximalFor' x.step univ (by rwa [image_univ]) univ_nonempty
@@ -60,16 +60,16 @@ theorem exists_finite_step_representation {x : Filtration2 L} (hx : (range x.ste
     StrictMono β ∧ x.step (β 0) = ⊤ ∧ ∀ a, x.step a = ⨆ i, ⨆ _ : a ≤ β i, x.step (β i) := by
   obtain ⟨B, ⟨b₀, hb₀, top⟩, hB⟩ := exists_lp_isometry_of_opposite_pairs hx
   obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (Finset.card_ne_zero.2 ⟨b₀, hb₀⟩)
-  have jet_block_map_eq_top {b : ℝ} (hb : b ∈ B) : ∃ i, B.orderEmbOfFin hn i = b := by
+  have hOrderEmbSurj {b : ℝ} (hb : b ∈ B) : ∃ i, B.orderEmbOfFin hn i = b := by
     rwa [← Finset.mem_coe, ← B.range_orderEmbOfFin hn] at hb
   refine ⟨n, B.orderEmbOfFin hn, (B.orderEmbOfFin hn).strictMono, ?_, fun a => ?_⟩
-  · obtain ⟨i, rfl⟩ := jet_block_map_eq_top hb₀
+  · obtain ⟨i, rfl⟩ := hOrderEmbSurj hb₀
     exact top_le_iff.1 (top.ge.trans (x.anti ((B.orderEmbOfFin hn).monotone (Fin.zero_le i))))
   · refine le_antisymm ?_ (iSup₂_le fun i hi => x.anti hi)
     by_cases ha : x.step a = ⊥
     · exact ha.trans_le bot_le
     · obtain ⟨b, hb, hab, hle⟩ := hB a ha
-      obtain ⟨i, rfl⟩ := jet_block_map_eq_top hb
+      obtain ⟨i, rfl⟩ := hOrderEmbSurj hb
       exact le_iSup₂_of_le i hab hle
 
 end AuxiliaryTheory.FiltrationCriteria

@@ -176,7 +176,7 @@ theorem val_initial_tensor_le [Fintype W] (hΦ : HasLabelCostBound F.toTensorVal
   have v3 : ∑ b, halfSupportIntegral2 (D.nodePoints b) * Real.log (initialLabelSet Z₀ W₀ t b).card ≤ ∑ b, halfSupportIntegral2 (D.nodePoints b) *
       (Real.log (Fintype.card W₀) + Fintype.card Z₀ * Real.log (Fintype.card t.ExtendedLabel)) := sum_le_sum fun b _ => by
     by_cases hb : D.pt b = true
-    · rw [hD.halfSupportIntegral_eq_zero b hb, zero_mul, zero_mul]
+    · rw [hD.halfSupportIntegral_zero_of_pt b hb, zero_mul, zero_mul]
     · exact mul_le_mul_of_nonneg_left (log_initialLabelSet_card_le t hb) (halfPerimeter_nonneg (nodePoints_bounded b))
   have hBound := val_agreement_product_sum_le F (D.extendedPositions y) (initialWeight t T T₀ s) (fun _ => coordinateLabel) (fun b h => some (initialNodeLabel t h b))
     (node_positions_nonempty hD) hsub hAux

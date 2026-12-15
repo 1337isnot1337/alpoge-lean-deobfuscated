@@ -60,7 +60,7 @@ theorem fiber_arithmetic_bounds : fiberArithmeticBounds := by
   refine ⟨ArithmeticModel.finite_basic_data_fiber F.nodeIntegralSupportData.toData2 F.nodeIntegralSupportData.fin (intPairToRat s), hR ▸ IntegralEvaluation.supportFiltration_eval_boundedBy F.nodeIntegralSupportData hoff,
     ?_, ?_⟩
   · simp [TranslationFamily.fiber2, IntegralEvaluation.supportFiltration_degree_eq_sum F.nodeIntegralSupportData hoff, hz, EquivariantModel.degree_actOn]
-  · have h := S.hA8.evaluationDegree F.nodeIntegralSupportData s hs.1 hoff
+  · have h := S.hScaleBound29.evaluationDegree F.nodeIntegralSupportData s hs.1 hoff
     simp only [hz, d.D_modularAction _ hy, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul, hR, F.H_eq_map_weight] at h
     simp only [TranslationFamily.fiber2, TranslationFamily.degreeBudget3]
@@ -76,10 +76,10 @@ private theorem centered_fiber_norm_sq_eq {A : ArithmeticModel} {σ : Type} [Dec
         (2 * F.nodeIntegralSupportData.degree2 + 1) * ∑ v, (F.nodeIntegralSupportData.z v).mean2 - F.nodeIntegralSupportData.degree2 * (F.nodeIntegralSupportData.degree2 + 1) * A.M.mass2 -
         (∑ v, (F.nodeIntegralSupportData.z v).mean2) ^ 2 := by
   have hlg := LocalModels.Data2.sum_dim_product_eq_norm_sq F.nodeIntegralSupportData.toData2 hs.1
-  have hIntegralZero := LocalModels.Data2.supportFiltration_degree_eq_sum F.nodeIntegralSupportData.toData2 hs.1
-  rw [LocalModels.Data2.supportFiltration_eval_of_adapted F.nodeIntegralSupportData.toData2 hs] at hlg hIntegralZero
+  have hFieldAux := LocalModels.Data2.supportFiltration_degree_eq_sum F.nodeIntegralSupportData.toData2 hs.1
+  rw [LocalModels.Data2.supportFiltration_eval_of_adapted F.nodeIntegralSupportData.toData2 hs] at hlg hFieldAux
   have hm : mass2 (A.M.Sub Unit) = 1 := A.mass
-  rw [Filtration2.normOf_truncation_sq hm, TranslationFamily.fiber2, hIntegralZero]
+  rw [Filtration2.normOf_truncation_sq hm, TranslationFamily.fiber2, hFieldAux]
   linarith
 
 def centeredFiberNormInvariant : Prop :=

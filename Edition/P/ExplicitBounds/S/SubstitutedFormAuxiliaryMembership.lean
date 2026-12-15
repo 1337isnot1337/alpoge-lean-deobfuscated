@@ -171,22 +171,22 @@ private theorem ev_torusPair_mem_span_aux [Fact p.Prime] {s l k : ℕ} (hr : 2 �
   rintro _ ⟨P, hP, A, hA, rfl⟩
   rw [SetLike.mem_coe, Submodule.mem_comap, AlgHom.toLinearMap_apply, map_mul]
   obtain ⟨CoordinateFamily, hE, h₁, h₂, h₃, h₄, h₅⟩ := exists_preimage_of_auxiliarySpace p r s l m P hr hl hp hP
-  have hdeg : (r + 1) * (2 * ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s)) ≤ auxDegreeBound r s l m :=
+  have hProductBound : (r + 1) * (2 * ArithmeticCore.HeightElimination.baseMultiplicity m * (l + s)) ≤ auxDegreeBound r s l m :=
     Nat.mul_le_mul_right _ (by have := Nat.le_self_pow (by norm_num : 4 ≠ 0) r; omega)
-  have hPAux : CoordinateFamily ∈ auxiliaryGenerators p r s l m k τ :=
+  have hWittFamilyMem : CoordinateFamily ∈ auxiliaryGenerators p r s l m k τ :=
     ⟨shearInverse_mem_aux_sup p r s l m k P CoordinateFamily hr hl hp hk hP hE,
       mem_weight_at_most_of_le (weightAtMost_pair_of_singletons p r s l m CoordinateFamily hr hl h₁ h₂ h₃ h₄ h₅).1
-        (by exact_mod_cast hdeg),
+        (by exact_mod_cast hProductBound),
       mem_weightAtMost_of_indicator_bounds τ hτ h₁ h₂ h₃ h₄ h₅⟩
   have hX (y : ArithmeticCore.HeightElimination.AuxVar2 r) : frobeniusVar p (PrimeFieldClosure p) r m y ∈ weightAtMost p (uniformDepth r m) (PrimeFieldClosure p) 1 1 :=
       by
     unfold frobeniusVar
     simpa using frobeniusLift_mem_weightAtMost2 (p := p) (fun _ => Nat.le_add_left 1 m)
       (isHomogeneous_X (PrimeFieldClosure p) y)
-  have hMapEq6 := SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) (has_witt_degree_bound_pair_entry (r := r)) hA
+  have hAppliedBound := SevenSlotEmbedding.ev_mem_degreeSubmodule (fun _ => le_rfl) (has_witt_degree_bound_pair_entry (r := r)) hA
   rw [hE, mul_assoc, mul_left_comm]
-  refine Submodule.mul_mem_mul (Submodule.subset_span hPAux)
-    (mem_weight_at_most_of_le (mul_mem_weightAtMost (pow_mem_weight_le (mul_mem_weightAtMost (hX _) (hX _)) _) hMapEq6) (le_of_eq ?_))
+  refine Submodule.mul_mem_mul (Submodule.subset_span hWittFamilyMem)
+    (mem_weight_at_most_of_le (mul_mem_weightAtMost (pow_mem_weight_le (mul_mem_weightAtMost (hX _) (hX _)) _) hAppliedBound) (le_of_eq ?_))
   push_cast
   ring
 
@@ -204,7 +204,7 @@ theorem frobenius_substForm_mem_weightAtMost (p : ℕ) [Fact p.Prime] (K : Type)
 theorem frobenius_substForm_mem_aux_sup (p : ℕ) [Fact p.Prime] (r s l m k : ℕ) (hr : 2 ≤ r)
     (hl : 2 * s + 1 ≤ l) (hp : r ^ 2 < p) (hk : auxDegreeBound r s l m ≤ k) (τ : ArithmeticCore.HeightElimination.AuxVar2 r → ℝ)
     (hτ : ∀ x, 0 ≤ τ x) (h : MvPolynomial (Fin 2) (PrimeFieldClosure p)) (δ : ℕ) (hh : h.totalDegree ≤ δ)
-    (hSmooth : transferMap p _ (PrimeFieldClosure p) h ∈ auxiliaryProductSpace p (PrimeFieldClosure p) m (r ^ 2) l (8 * (m + 1) ^ 2 : ℕ) s δ) :
+    (hFrobeniusLiftMem : transferMap p _ (PrimeFieldClosure p) h ∈ auxiliaryProductSpace p (PrimeFieldClosure p) m (r ^ 2) l (8 * (m + 1) ^ 2 : ℕ) s δ) :
     transferMap p (uniformDepth r m) _
             (aeval (![X ArithmeticCore.HeightElimination.AuxVar2.a, X ArithmeticCore.HeightElimination.AuxVar2.c - X ArithmeticCore.HeightElimination.AuxVar2.a] : Fin 2 →
                 MvPolynomial (ArithmeticCore.HeightElimination.AuxVar2 r) (PrimeFieldClosure p)) h) ∈
@@ -213,7 +213,7 @@ theorem frobenius_substForm_mem_aux_sup (p : ℕ) [Fact p.Prime] (r s l m k : �
         relationSubspace p _ r m k * weightAtMost p (uniformDepth r m) _ 1 (δ * ((r : ℝ) + 1)) := by
   have hk₁ : 1 ≤ k := le_trans (Nat.mul_pos (by positivity) (Nat.mul_pos
     (by unfold ArithmeticCore.HeightElimination.baseMultiplicity; positivity) (by omega))) hk
-  have hE := ev_torusPair_mem_span_aux hr hl hp hk τ hτ δ hSmooth
+  have hE := ev_torusPair_mem_span_aux hr hl hp hk τ hτ δ hFrobeniusLiftMem
   rw [ev_torusPair_frobenius] at hE
   have hsum := add_mem (Submodule.mem_sup_right (frobenius_subst_sub_mem_relation hk₁ h hh))
     (Submodule.mem_sup_left hE)

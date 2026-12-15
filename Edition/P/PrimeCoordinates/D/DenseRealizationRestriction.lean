@@ -20,9 +20,9 @@ variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} 
 structure ControlData (X P₀ : EquivariantFiltrationPair a) (lo : ℝ) (D : Set ℝ) where
   E : ℝ → EquivariantFiltrationPair a
   Q : ℝ → EquivariantFiltrationPair a
-  root2 : Compatible3 P₀ X
+  baseCompat : Compatible3 P₀ X
   base : ∀ t ∈ D, Compatible3 (E t) X
-  hPointwise4 : ∀ t ∈ D, Compatible3 (E t) P₀
+  compatZero : ∀ t ∈ D, Compatible3 (E t) P₀
   compat : ∀ s ∈ D, ∀ t ∈ D, Compatible3 (E s) (E t)
   mono : ∀ s ∈ D, ∀ t ∈ D, s ≤ t → Le (E s) (E t)
   trace_zero_on_real_span : ∀ s ∈ D, ∀ t ∈ D, s ≤ t → pairing4 (E s) (E t) = pairing4 (E s) (E s)
@@ -62,13 +62,13 @@ include R in
 theorem exists_right_continuous_of_dense (hD : Dense D) : ∃ R' : ControlData X P₀ lo univ,
     ∀ t, ContinuousWithinAt (fun t => pairing4 (R'.E t) (R'.E t)) (Ici t) t := by
   choose u hu hUD hut using fun t => hD.exists_seq_strictAnti_tendsto t
-  choose E hE hComponent using fun t => R.exists_limit_of_antitone2 (hu t).antitone fun k => (hUD t k).2
+  choose E hE hChartClosed using fun t => R.exists_limit_of_antitone2 (hu t).antitone fun k => (hUD t k).2
   have uD : ∀ t k, u t k ∈ D := fun t k => (hUD t k).2
   have hLtU : ∀ t k, t < u t k := fun t k => (hUD t k).1
   have ev : ∀ {t d}, t < d → ∀ᶠ k in atTop, u t k < d := fun {t d} h => (hut t).eventually (gt_mem_nhds h)
-  have hECompatD : ∀ t, ∀ d ∈ D, Compatible3 (E t) (R.E d) := fun t d hd => hComponent t _ fun k => R.compat _ (uD t k) d hd
-  have hECompatible : ∀ s t, Compatible3 (E s) (E t) := fun s t => hComponent s _ fun k => (hECompatD t _ (uD s k)).symm
-  have c₀ : ∀ t, Compatible3 (E t) P₀ := fun t => hComponent t _ fun k => R.hPointwise4 _ (uD t k)
+  have hECompatD : ∀ t, ∀ d ∈ D, Compatible3 (E t) (R.E d) := fun t d hd => hChartClosed t _ fun k => R.compat _ (uD t k) d hd
+  have hECompatible : ∀ s t, Compatible3 (E s) (E t) := fun s t => hChartClosed s _ fun k => (hECompatD t _ (uD s k)).symm
+  have c₀ : ∀ t, Compatible3 (E t) P₀ := fun t => hChartClosed t _ fun k => R.compatZero _ (uD t k)
   have hSeqECompatible : ∀ t m k, Compatible3 (R.E (u t m)) (R.E (u t k)) := fun t m k => R.compat _ (uD t m) _ (uD t k)
   have le₁ : ∀ t, ∀ d ∈ D, t < d → Le (E t) (R.E d) := fun t d hd h =>
     le_of_limits ((ev h).mono fun k hk => R.mono _ (uD t k) d hd hk.le) (hSeqECompatible t)
@@ -84,16 +84,16 @@ theorem exists_right_continuous_of_dense (hD : Dense D) : ∃ R' : ControlData X
   have hs : ∀ t, Compatible3 P₀ (((p : ℝ≥0) - 1) • E t) := fun t => compatible_smul_right (c₀ t).symm _
   have hQ : ∀ t, HasTaggedMatrixLimit (fun k => R.Q (u t k)) (P₀.box _ (hs t)) := fun t =>
     limit_of_sum_certificates (fun k => R.sum _ (uD t k)) (is_sum_box _) (ultraproduct_const _) (ultraproduct_smul tendsto_const_nhds (hE t))
-  have hQCompatX : ∀ t k, Compatible3 (R.Q (u t k)) X := fun t k => R.compatible_sum_of_compatible (uD t k) R.root2 (R.base _ (uD t k))
+  have hQCompatX : ∀ t k, Compatible3 (R.Q (u t k)) X := fun t k => R.compatible_sum_of_compatible (uD t k) R.baseCompat (R.base _ (uD t k))
   have hSeqQCompatible : ∀ t m k, Compatible3 (R.Q (u t m)) (R.Q (u t k)) := fun t m k =>
-    R.compatible_sum_of_compatible (uD t m) (R.compatible_sum_of_compatible (uD t k) (compatible_refl _) (R.hPointwise4 _ (uD t k))).symm
-      (R.compatible_sum_of_compatible (uD t k) (R.hPointwise4 _ (uD t m)).symm (hSeqECompatible t k m)).symm
+    R.compatible_sum_of_compatible (uD t m) (R.compatible_sum_of_compatible (uD t k) (compatible_refl _) (R.compatZero _ (uD t k))).symm
+      (R.compatible_sum_of_compatible (uD t k) (R.compatZero _ (uD t m)).symm (hSeqECompatible t k m)).symm
   let R' : ControlData X P₀ lo univ :=
     { E := E
       Q := fun t => P₀.box _ (hs t)
-      root2 := R.root2
-      base := fun t _ => hComponent t _ fun k => R.base _ (uD t k)
-      hPointwise4 := fun t _ => c₀ t
+      baseCompat := R.baseCompat
+      base := fun t _ => hChartClosed t _ fun k => R.base _ (uD t k)
+      compatZero := fun t _ => c₀ t
       compat := fun s _ t _ => hECompatible s t
       mono := fun s _ t _ h => by
         rcases h.eq_or_lt with rfl | h

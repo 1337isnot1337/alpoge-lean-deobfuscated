@@ -34,7 +34,7 @@ private theorem grid_shift_second_dist_le {p : ℕ} [Fact p.Prime] [NeZero p] {W
     {f : Δ → Γ} {z : W.M.F} {b : ℝ} (hz : Invariant2 Z z) (h : ApproxShiftInvariant b y Z f z) (t : GridBoundary A D Z) :
     dist (y (fun ω => D ω + f (Z ω)) ⊞₂ (x A ⊞₂ z)) (y D ⊞₂ (x A ⊞₂ z)) ≤ b := by
   rw [(add_reassoc_of_grid_boundary hx hy hz (t.right f)).2, (add_reassoc_of_grid_boundary hx hy hz t).2]
-  exact (dist_box_le_left _ _ _).trans (h _ t.nondegD t.indZ)
+  exact (dist_box_le_left _ _ _).trans (h _ t.nondegD t.indepDZ)
 
 theorem transfer_model_error : ApproxShiftTransfer := by
   intro p _ _ W _ Γ Δ _ _ x y Z f z a b hx hy hz h h' E hE hi

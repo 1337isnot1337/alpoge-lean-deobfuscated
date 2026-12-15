@@ -24,7 +24,7 @@ omit [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] in
 theorem cancelsAt_of_defect_nonpos {i : ℕ} {z : M.F} (h : sectionMassDefect (G.f i) (G.h i) z ≤ 0) : G.cancelsAt i z :=
   (isOpposite_f_h G i).cancels_of_le_either (neg_nonpos.1 h)
 theorem action_reindexSucc_H_zero {g : finitaryGL p} {j : CoordSpace p} (hg : g.1 (e p 0) = j) : a.toFiltration3 (reindexHom p succEmbedding g) Φ.H₀ = Φ.H j := by
-  rw [Φ.actionEq _ _ (e_ne_zero2 0), hg]
+  rw [Φ.G_equivariant _ _ (e_ne_zero2 0), hg]
 theorem gram_H_of_reindexSucc_fixed {z : M.F} (hz : ∀ g, a.toFiltration3 (reindexHom p succEmbedding g) z = z) {j : CoordSpace p} (hj : j ≠ 0) :
     pairing2 (Φ.H j) z = pairing2 Φ.H₀ z := by
   obtain ⟨g, hg⟩ := exists_move_weighted_copies hj

@@ -20,7 +20,7 @@ variable {K : Type} [Field K] {ι : Type} [Fintype ι]
 
 structure IsFrame2 (b : Submodule K (ι → K)) {r : ℕ} (t : Matrix ι (Fin r) K) (s : Matrix (Fin r) ι K) : Prop where
   left_inv : s * t = 1
-  col_mem : ∀ j, (fun i => t i j) ∈ b
+  columns_mem : ∀ j, (fun i => t i j) ∈ b
   fix : ∀ v ∈ b, t *ᵥ s *ᵥ v = v
 
 theorem exists_section_pair (b : Submodule K (ι → K)) :
@@ -66,7 +66,7 @@ theorem IsFrame2.map_pow_eq_tensor_span (h : IsFrame2 b t s) (U : M.Sub Unit) : 
   refine le_antisymm ?_ (Submodule.span_le.2 ?_)
   · rintro _ ⟨y, hy, rfl⟩
     rw [matrix_action_eq_sum]
-    exact Submodule.sum_mem _ fun j _ => Submodule.subset_span ⟨_, h.col_mem j, y j, Sub.mem_step_iff_fixed.1 hy j, rfl⟩
+    exact Submodule.sum_mem _ fun j _ => Submodule.subset_span ⟨_, h.columns_mem j, y j, Sub.mem_step_iff_fixed.1 hy j, rfl⟩
   · rintro _ ⟨v, hWitness, w, hw, rfl⟩
     exact ⟨_, smul_const_mem_pow (s *ᵥ v) hw, by rw [matrix_action_smul_const, h.fix v hWitness]⟩
 
@@ -90,7 +90,7 @@ theorem mem_tensor_span_iff {U : M.Sub Unit} {x : ι → M.toSubmoduleModel.W} :
       funext i
       simp [mulVec, dotProduct, mul_comm]
     rw [dual_matrix_action, e]
-    exact b.sum_mem fun j _ => b.smul_mem _ (h.col_mem j)
+    exact b.sum_mem fun j _ => b.smul_mem _ (h.columns_mem j)
   · rintro ⟨hx, hl⟩
     refine ⟨act2 _ s x, Sub.map_pow_le s U ⟨x, hx, rfl⟩, funext fun i => ?_⟩
     refine Module.eval_apply_injective K (LinearMap.ext fun l => ?_)

@@ -75,7 +75,7 @@ theorem norm_sq_eval_reduction (h : E.IsReduction P E') {p : ℚ × ℚ} {p' : a
 theorem eval_rel_le_sectionMassDefect (h : E.IsReduction P E') (p : ℤ × ℤ) (e : ℕ) :
     ValuedLattice.rel ((E'.product_le_sections e).map (evalRow ((p.1 : algClosureZMod P), (p.2 : algClosureZMod P)) e) : (A.res P).M.Sub Unit)
       (A.red P ((E.product_le_sections e).map (evalRow (intPairToRat p) e))) ≤ sectionMassDefect E E' e := by
-  have low := (A.composed_map_le P (evalRow p e) (E.product_le_sections e)).1
+  have low := (A.red_shift_bounds P (evalRow p e) (E.product_le_sections e)).1
   rw [show intMatrixCast ℚ (evalRow p e) = evalRow (intPairToRat p) e from map_evalRow (Int.castRingHom ℚ) p e,
     show intMatrixCast (algClosureZMod P) (evalRow p e) = evalRow ((p.1 : algClosureZMod P), (p.2 : algClosureZMod P)) e from
       map_evalRow (Int.castRingHom (algClosureZMod P)) p e] at low

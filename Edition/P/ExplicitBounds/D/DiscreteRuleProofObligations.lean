@@ -72,13 +72,13 @@ def TaylorRemainderConstraint : Prop := PrimeDefectBounds.TranslatedWeightCongru
     (y' : PrimeDefectBounds.PointBounds2 ι s (PrimeDefectBounds.tupleGridBound ι n s k) → PrimeDefectBounds.PrimeDefects ι κ φ s → ℤ),
     PrimeDefectBounds.TupleCongruent p n y' (PrimeDefectBounds.evaluationTuple (s := s) (k := k) n z ρ u) →
     ∀ (i : Fin s) (C : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) (fun _ : ι => n)) (A : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p)
-        (PrimeDefectBounds.defectDepth ι κ φ n s)) (coeffBound2 weightBound : ℝ),
-      0 < (i : ℕ) → C ∈ weightAtMost p _ _ 1 coeffBound2 → A ∈ weightAtMost p _ _ 1 weightBound → coeffBound2 + weightBound < N →
+        (PrimeDefectBounds.defectDepth ι κ φ n s)) (otherWeight weightBound : ℝ),
+      0 < (i : ℕ) → C ∈ weightAtMost p _ _ 1 otherWeight → A ∈ weightAtMost p _ _ 1 weightBound → otherWeight + weightBound < N →
       ∃ S : Finset (WittMultiIndex (fun _ : ι => n)), (∀ J ∈ S, indexWeight p 1 J ≤ 2 * PrimeDefectBounds.baseMargin k s * N ∧
           PrimeDefectBounds.embedStage (κ := κ) (φ := φ) p i (D p (PrimeCoordinates.PrimeFieldClosure p) J C) *
             ev (PrimeCoordinates.PrimeFieldClosure p)
                 (fun _ : ι => n) (PrimeDefectBounds.stageDifference (κ := κ) (φ := φ) (n := n) p i)
-                (monomial J 1) ∈ weightAtMost p _ _ 1 coeffBound2 ∧
+                (monomial J 1) ∈ weightAtMost p _ _ 1 otherWeight ∧
           ∀ i' : Fin s, i' < i → PrimeDefectBounds.embedStage (κ := κ) (φ := φ) p i (D p (PrimeCoordinates.PrimeFieldClosure p)
               J C) *
             ev (PrimeCoordinates.PrimeFieldClosure p)

@@ -75,9 +75,9 @@ private def quotientMonomialEquiv [DecidableEq φ] (hG : UniqueBoundedRemainder 
       rw [← coeff_bounded_monomial_sum a c i, hP, Pi.zero_apply]
       rfl
     · obtain ⟨F, rfl⟩ := Ideal.Quotient.mk_surjective y
-      obtain ⟨R, ⟨hR, hFBound⟩, -⟩ := hG F
+      obtain ⟨R, ⟨hR, hSubMemSpan⟩, -⟩ := hG F
       exact ⟨fun i => R.coeff (boundedExponent a i), by
-        rw [quotient_linear_combination_eq, sum_bounded_monomials_eq2 a hR]; exact (Ideal.Quotient.eq.mpr hFBound).symm⟩
+        rw [quotient_linear_combination_eq, sum_bounded_monomials_eq2 a hR]; exact (Ideal.Quotient.eq.mpr hSubMemSpan).symm⟩
 
 private lemma quotient_monomial_equiv_apply [DecidableEq φ] (hG : UniqueBoundedRemainder a G) (c : ((v : φ) → Fin (a v)) → B) :
     quotientMonomialEquiv a G hG c = Ideal.Quotient.mk _ (∑ i, monomial (boundedExponent a i) (c i)) :=
@@ -95,12 +95,12 @@ private lemma quotient_monomial_basis_apply [DecidableEq φ] (hG : UniqueBounded
   rw [Finset.sum_eq_single i (fun j _ hj => by rw [Pi.single_eq_of_ne hj, map_zero]) (by simp), Pi.single_eq_same]
 
 private lemma quotient_repr_eq_remainder_coeff [DecidableEq φ] (hG : UniqueBoundedRemainder a G) {F R : MvPolynomial φ B}
-    (hR : ∀ β ∈ R.support, ∀ v, β v < a v) (hFBound : F - R ∈ Ideal.span (Set.range G)) (i : (v : φ) → Fin (a v)) :
+    (hR : ∀ β ∈ R.support, ∀ v, β v < a v) (hSubMemSpan : F - R ∈ Ideal.span (Set.range G)) (i : (v : φ) → Fin (a v)) :
     (quotientMonomialBasis a G hG).repr (Ideal.Quotient.mk (Ideal.span (Set.range G)) F) i = R.coeff (boundedExponent a i) := by
   have : Ideal.Quotient.mk (Ideal.span (Set.range G)) F =
       quotientMonomialEquiv a G hG (fun i : (v : φ) → Fin (a v) => R.coeff (boundedExponent a i)) := by
     rw [quotient_monomial_equiv_apply, sum_bounded_monomials_eq2 a hR]
-    exact Ideal.Quotient.eq.mpr hFBound
+    exact Ideal.Quotient.eq.mpr hSubMemSpan
   rw [quotientMonomialBasis, Module.Basis.ofEquivFun_repr_apply, this, LinearEquiv.symm_apply_apply]
 
 end Box
@@ -195,7 +195,7 @@ theorem determinantIdealPowerBound : RemaindersToWeightedElimination := by
   let G : φ → MvPolynomial φ (Polynomial (MvPolynomial σ K)) := fun v => X v ^ a v + parameterTimesShear τ (h v)
   have hwt : ∀ Q ∈ U, ∀ β i, ∀ m ∈ (((parameterTimesShear τ Q).coeff β).coeff i).support,
       weight w m + weight (w ∘ f) β ≤ γ :=
-    fun Q hQ β i m hm => hF.shift.total Q γ (hF.admissible2 Q hQ) β m (linear_term_coeff_support_subset hm)
+    fun Q hQ β i m hm => hF.shift.total Q γ (hF.weightBound3 Q hQ) β m (linear_term_coeff_support_subset hm)
   have hGBox : HasWeightedPurePowerLeads (w ∘ f) a g G := by
     refine ⟨(Nat.zero_le γ).trans_lt hF.lt, fun v => ⟨hF.box v, fun β hβ => ?_⟩⟩
     have hNonzero : (parameterTimesShear τ (h v)).coeff β ≠ 0 := by
@@ -233,13 +233,13 @@ theorem determinantIdealPowerBound : RemaindersToWeightedElimination := by
         rw [← map_add, tsub_add_cancel_of_le hle]
       omega
     · simp at hm
-  choose R basisEntry hMemR2 hRAux5 using fun i : (v : φ) → Fin (a v) =>
+  choose R basisEntry hRemainderMem2 hRemainderWeight using fun i : (v : φ) → Fin (a v) =>
     hW σ φ K w (w ∘ f) a g _ G (g₀ * monomial (boundedExponent a i) 1) hGBox hGWeight (hMonomialWeight i)
   let N := Algebra.norm (Polynomial (MvPolynomial σ K)) (Ideal.Quotient.mk (Ideal.span (Set.range G)) g₀)
   have hentry : ∀ i' i, Algebra.leftMulMatrix (quotientMonomialBasis a G hG) (Ideal.Quotient.mk _ g₀) i' i =
       (R i).coeff (boundedExponent a i') := by
     intro i' i
-    rw [Algebra.leftMulMatrix_eq_repr_mul, quotient_monomial_basis_apply, ← map_mul, quotient_repr_eq_remainder_coeff a G hG (basisEntry i) (hMemR2 i)]
+    rw [Algebra.leftMulMatrix_eq_repr_mul, quotient_monomial_basis_apply, ← map_mul, quotient_repr_eq_remainder_coeff a G hG (basisEntry i) (hRemainderMem2 i)]
   have hNPermSum : N = ∑ π : Equiv.Perm ((v : φ) → Fin (a v)),
       Equiv.Perm.sign π • ∏ i, (R i).coeff (boundedExponent a (π i)) := by
     simp only [N, Algebra.norm_eq_matrix_det (quotientMonomialBasis a G hG), Matrix.det_apply, hentry]
@@ -286,7 +286,7 @@ theorem determinantIdealPowerBound : RemaindersToWeightedElimination := by
   have hCoeffMemJPrime : ∀ i' i, weight (w ∘ f) (boundedExponent a i') ≤ δ → (R i).coeff (boundedExponent a i') ∈ J' := by
     intro i' i hi'
     have h₁ : g₀ * monomial (boundedExponent a i) 1 ∈ I := I.mul_mem_right _ (hImageMemI f₀ hf₀)
-    have h₂ := I.sub_mem h₁ (hSpanLeI (hMemR2 i))
+    have h₂ := I.sub_mem h₁ (hSpanLeI (hRemainderMem2 i))
     rw [sub_sub_cancel] at h₂
     exact h₂ _ hi'
   let L := Finset.univ.filter fun i : (v : φ) → Fin (a v) => weight (w ∘ f) (boundedExponent a i) ≤ δ
@@ -332,7 +332,7 @@ theorem determinantIdealPowerBound : RemaindersToWeightedElimination := by
     rw [hNPermSum]
     refine CoeffWeightBound.sum2 _ fun π _ => CoeffWeightBound.units_smul2 _ ?_
     have := CoeffWeightBound.prod3 Finset.univ (c := fun i => weight (w ∘ f) (boundedExponent a (π i)))
-      (y := fun i => γ + weight (w ∘ f) (boundedExponent a i)) fun i _ => fun j m hm => hRAux5 i _ j m hm
+      (y := fun i => γ + weight (w ∘ f) (boundedExponent a i)) fun i _ => fun j m hm => hRemainderWeight i _ j m hm
     rwa [Equiv.sum_comp π (fun i => weight (w ∘ f) (boundedExponent a i)), Finset.sum_add_distrib, Finset.sum_const,
       Finset.card_univ, smul_eq_mul] at this
   have hcard : Fintype.card ((v : φ) → Fin (a v)) = ∏ v, a v := by simp [Fintype.card_pi]

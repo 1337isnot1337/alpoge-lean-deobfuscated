@@ -152,7 +152,7 @@ theorem isLUB_of_tensor_lub_of_top {A : ℝ → T.Sub ι} (hA : ∀ b, T.isInteg
   obtain ⟨b, hb⟩ := top
   obtain ⟨N, hN, lub⟩ := exists_lub_directed (Set.forall_mem_range.2 fun b => T.tensorPow_mem (-b) _ (hA b).1)
     (φ := -b) ⟨b, by rw [← hb]⟩ hn h.2.1
-  exact ⟨h.2.1, fun U hU => (h.2.2 N (T.baseLe ι hN) lub.1).trans (lub.2 hU)⟩
+  exact ⟨h.2.1, fun U hU => (h.2.2 N (T.closure3 ι hN) lub.1).trans (lub.2 hU)⟩
 end Closed2
 
 end AuxiliaryTheory

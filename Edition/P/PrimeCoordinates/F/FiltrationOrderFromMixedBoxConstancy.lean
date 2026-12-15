@@ -70,7 +70,7 @@ theorem MixedBoxConstant.tripleForm (hf : MixedBoxConstant Z X) (h : Compatible3
   obtain ⟨g, h₀, h₁, h₂⟩ := exists_gl_vector_two_forms (d := d) (hφ.smul (inv_ne_zero hd)) (hφ'.smul (inv_ne_zero hd'))
     (by simp [hd]) (by simp [hd']) fun e => ne (by rw [e])
   have key := congrArg (a.toFiltration3 g) (hf.importedPlaneHeightTheorem h projective_zero_ne_infty zero_ne_one')
-  rw [transfer_add_of_inner_eq, transfer_add_of_inner_eq, Z.actionEqLeft g _ (projectiveVector_ne_zero _), X.actionEq g _ (admissible_projectiveForm _), X.actionEq g _ (admissible_projectiveForm _),
+  rw [transfer_add_of_inner_eq, transfer_add_of_inner_eq, Z.F_equivariant g _ (projectiveVector_ne_zero _), X.G_equivariant g _ (admissible_projectiveForm _), X.G_equivariant g _ (admissible_projectiveForm _),
     standard_line_zero, projectiveForm_one2, h₀] at key
   exact ne (h₁ ▸ h₂ ▸ key)
 
@@ -92,7 +92,7 @@ theorem MixedBoxConstant.mixedVectorFiltration_basis (i : ℕ) : mixedVectorFilt
   hf.mixedVectorFiltration_eq_box h (admissible_coordForm i) (by simp)
 theorem MixedBoxConstant.mixedVectorFiltration_equivariant (g : finitaryGL p) (d) (hd : d ≠ 0) : a.toFiltration3 g (mixedVectorFiltration Z X d) = mixedVectorFiltration Z X (g.1 d) := by
   obtain ⟨hφ, h₁⟩ := chosenNonvanishingForm_spec hd
-  rw [hf.mixedVectorFiltration_eq_box h (d := g.1 d) (hφ.dualAction g) (by simpa using h₁), mixedVectorFiltration, transfer_add_of_inner_eq, Z.actionEqLeft g d hd, X.actionEq g _ hφ]
+  rw [hf.mixedVectorFiltration_eq_box h (d := g.1 d) (hφ.dualAction g) (by simpa using h₁), mixedVectorFiltration, transfer_add_of_inner_eq, Z.F_equivariant g d hd, X.G_equivariant g _ hφ]
 theorem MixedBoxConstant.mixedVectorFiltration_smul (c : ZMod p) (d) (hc : c ≠ 0) : mixedVectorFiltration Z X (c • d) = mixedVectorFiltration Z X d := by
   rcases eq_or_ne d 0 with rfl | hd
   · rw [_root_.smul_zero]
@@ -125,13 +125,13 @@ theorem gram_h_zero_h_one_eq_zero (h : Compatible3 Z X) : pairing2 (Z.h 0) (X.h 
 
 def MixedBoxConstant.cellsFromWires (hf : MixedBoxConstant Z X) (h : Compatible3 Z X) : VectorFiltrationSystem a where
   F := mixedVectorFiltration Z X
-  actionEqLeft := hf.mixedVectorFiltration_equivariant h
+  F_equivariant := hf.mixedVectorFiltration_equivariant h
   F_smul_weight := hf.mixedVectorFiltration_smul h
   mean := by rw [hf.mixedVectorFiltration_basis h, Filtration2.degree_box, Z.mean, X.firstMoment_H_eq_zero (admissible_coordForm 0), add_zero]
-  hLineRel := by
+  inner_zero_left3 := by
     rw [hf.mixedVectorFiltration_basis h, hf.mixedVectorFiltration_basis h, Orthogonal2.gram_add_add (isOpposite_f_h X 0).symm (isOpposite_f_h X 1).symm (orthogonal_correction_full_lift h 0 0).symm
       (orthogonal_correction_full_lift h 0 1).symm (orthogonal_basis_pair_h X.compatible_refl 0 1).symm (orthogonal_correction_full_lift h 1 0).symm (orthogonal_correction_full_lift h 1 1).symm
-      (orthogonal_basis_pair_h X.compatible_refl 1 0).symm, Z.hLineRel, X.hSecondInner, inner_comm, gram_f_h_eq_zero_of_ne2 h zero_ne_one, gram_f_h_eq_zero_of_ne2 h one_ne_zero]
+      (orthogonal_basis_pair_h X.compatible_refl 1 0).symm, Z.inner_zero_left3, X.inner_zero_right3, inner_comm, gram_f_h_eq_zero_of_ne2 h zero_ne_one, gram_f_h_eq_zero_of_ne2 h one_ne_zero]
     ring
   F_add_box_eq := hf.mixedVectorFiltration_basis_add_box h
 
@@ -153,7 +153,7 @@ theorem MixedBoxConstant.le (hf : MixedBoxConstant Z X) (h : Compatible3 Z X) : 
   · rw [hFEq, hDualFEq]
     exact (box_opposite_pairs_compatible X.of_equiv2.symm Z.of_equiv2 (orthogonal_correction_full_lift h 0 0).symm (orthogonal_basis_pair_h h 0 0).symm).1
   · rw [hFEq, hDualFEq, Orthogonal2.gram_add_add (isOpposite_f_h X 0).symm (isOpposite_f_h X 1) (orthogonal_correction_full_lift h 0 0).symm (orthogonal_basis_pair_h h 0 1).symm
-      (orthogonal_correction_full_lift X.compatible_refl 0 1).symm (orthogonal_correction_full_lift h 1 0) (orthogonal_basis_pair_h h 1 1) (orthogonal_basis_pair_h X.compatible_refl 1 0), Z.hFirstInner,
+      (orthogonal_correction_full_lift X.compatible_refl 0 1).symm (orthogonal_correction_full_lift h 1 0) (orthogonal_basis_pair_h h 1 1) (orthogonal_basis_pair_h X.compatible_refl 1 0), Z.inner_zero_middle,
       gram_h_zero_h_one_eq_zero h.symm, gram_f_zero_f_one_eq_zero h, inner_comm, gram_f_h_eq_zero_of_ne2 X.compatible_refl zero_ne_one]
     ring
 

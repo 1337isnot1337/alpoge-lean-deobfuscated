@@ -40,7 +40,7 @@ theorem SubmoduleModel.Hom.exists_factor_of_surjective {R : Type} [CommRing R] {
   · change χ ι _ = _
     rw [← φ.app_bot, hχ, ψ.app_bot]
   · change χ _ _ = (χ _ _).map t
-    rw [← φ.mapCompat, hχ, hχ, ψ.mapCompat]
+    rw [← φ.mapComm, hχ, hχ, ψ.mapComm]
   · change χ _ _ = (χ _ _).comap2 t
     rw [← φ.comapComm, hχ, hχ, ψ.comapComm]
 

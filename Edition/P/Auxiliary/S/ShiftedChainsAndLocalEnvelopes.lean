@@ -30,7 +30,7 @@ theorem tensorPow_mapVector (t : ℝ) (v : ρ → ℤ) {U : T.Sub Unit} (h : U �
     T.scale2 t (U.mapVector v) = (T.scale2 t U).mapVector v := Closed2.shift_map t _ h
 
 theorem rel_joinShiftedUnit_eq_shifted_rel {P P' V : T.Sub ρ} (hP : T.isIntegralSaturated P) (hP' : T.isIntegralSaturated P') (hV : V ∈ T.C ρ) (hVo : V ≤ T.o.pow ρ)
-    {φ ϑ : ℝ} (hφ : 0 ≤ φ) (hComparisonStep : 0 ≤ ϑ) : T.rel P' (T.joinShiftedUnit ϑ (P ⊔ V)) =
+    {φ ϑ : ℝ} (hφ : 0 ≤ φ) (hTheta13 : 0 ≤ ϑ) : T.rel P' (T.joinShiftedUnit ϑ (P ⊔ V)) =
       T.rel (T.scale2 φ P') (P ⊔ (T.scale2 φ V ⊔ T.scale2 (φ + ϑ) (T.o.pow ρ))) := by
   have ho : T.o.pow ρ ∈ T.C ρ := Closed2.base_pow_mem_closed
   have hCellMem := T.tensorPow_mem ϑ _ ho
@@ -51,11 +51,11 @@ def low {n : ℕ} (P : T.Sub ρ) (V : Fin n → T.Sub ρ) (ϑ : ℝ) : T.Sub ρ 
   (P ⊔ Finset.univ.sup fun i : Fin n => T.scale2 (ϑ * ((i : ℕ) + 1)) (V i)) ⊔ T.scale2 (ϑ * (n + 1)) (T.o.pow ρ)
 
 theorem sum_rel_le_rel_low {n : ℕ} {P : ℕ → T.Sub ρ} {V : Fin n → T.Sub ρ} (hP : ∀ k, T.isIntegralSaturated (P k))
-    (mono : ∀ i k, i ≤ k → k ≤ n → P i ≤ P k) (hV : ∀ i, V i ∈ T.C ρ) (hProdNe : ∀ i : Fin n, V i ≤ P (i + 1))
-    {ϑ : ℝ} (hComparisonStep : 0 ≤ ϑ) {B : T.Sub ρ} (hB : ∀ k ≤ n, T.scale2 (ϑ * k) (P k) ≤ B) :
+    (mono : ∀ i k, i ≤ k → k ≤ n → P i ≤ P k) (hV : ∀ i, V i ∈ T.C ρ) (hVLeNext : ∀ i : Fin n, V i ≤ P (i + 1))
+    {ϑ : ℝ} (hTheta13 : 0 ≤ ϑ) {B : T.Sub ρ} (hB : ∀ k ≤ n, T.scale2 (ϑ * k) (P k) ≤ B) :
     ∑ i : Fin n, T.rel (P (i + 1)) (T.joinShiftedUnit ϑ (P i ⊔ V i)) ≤ T.rel B (low (P 0) V ϑ) := by
   have ho : T.o.pow ρ ∈ T.C ρ := Closed2.base_pow_mem_closed
-  have hVo : ∀ i, V i ≤ T.o.pow ρ := fun i => (hProdNe i).trans (hP _).2.1
+  have hVo : ∀ i, V i ≤ T.o.pow ρ := fun i => (hVLeNext i).trans (hP _).2.1
   set N := low (P 0) V ϑ with hN
   let A : ℕ → T.Sub ρ := fun k => N ⊔ (Finset.range (k + 1)).sup fun i => T.scale2 (ϑ * i) (P i)
   have hA : Monotone A := fun k k' h =>
@@ -69,13 +69,13 @@ theorem sum_rel_le_rel_low {n : ℕ} {P : ℕ → T.Sub ρ} {V : Fin n → T.Sub
     refine sup_le (sup_le (sup_le (le_sup_of_le_left (mono 0 i i.1.zero_le i.2.le)) (Finset.sup_le fun k _ => ?_))
       (le_sup_of_le_right (le_sup_of_le_right (hTensorPowLe n i.2)))) (Finset.sup_le fun k hk => le_sup_of_le_left ?_)
     · rcases lt_trichotomy k i with h | rfl | h
-      · exact le_sup_of_le_left ((T.pow_le_pow_of_le _ (by positivity) _ (hV k)).trans ((hProdNe k).trans (mono _ _ h i.2.le)))
+      · exact le_sup_of_le_left ((T.pow_le_pow_of_le _ (by positivity) _ (hV k)).trans ((hVLeNext k).trans (mono _ _ h i.2.le)))
       · exact le_sup_of_le_right le_sup_left
       · exact le_sup_of_le_right (le_sup_of_le_right (((Closed2.shift_le_shift_iff _ (hV k) ho).2 (hVo k)).trans (hTensorPowLe k h)))
     · exact (T.pow_le_pow_of_le _ (by positivity) _ (hP k).1).trans
         (mono k i (Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)) i.2.le)
   have term : ∀ i : Fin n, T.rel (P (i + 1)) (T.joinShiftedUnit ϑ (P i ⊔ V i)) ≤ T.rel (A (i + 1)) (A i) := fun i => by
-    rw [rel_joinShiftedUnit_eq_shifted_rel (hP i) (hP (i + 1)) (hV i) (hVo i) (φ := ϑ * ((i : ℕ) + 1)) (by positivity) hComparisonStep]
+    rw [rel_joinShiftedUnit_eq_shifted_rel (hP i) (hP (i + 1)) (hV i) (hVo i) (φ := ϑ * ((i : ℕ) + 1)) (by positivity) hTheta13]
     refine (T.toMeasuredSystem.rel_anti_right _ (up i)).trans (T.toMeasuredSystem.rel_mono_left (le_sup_of_le_right ?_) _)
     have h := Finset.le_sup (f := fun k : ℕ => T.scale2 (ϑ * k) (P k)) (Finset.self_mem_range_succ (i + 1))
     simpa only [Nat.cast_add, Nat.cast_one] using h
@@ -111,7 +111,7 @@ theorem exists_tower_bound_with_rel_eq {s : Scheme2 CoordSlot ρ κ} (hs : s.IsS
   have hUMemLattice : ∀ i, D.R.U (s.x i) ∈ D.R.T.L Unit := fun i => D.R.U_mem_lattice (hs.1 i)
   have hn := D.R.T.toMeasuredLattice.combine_mem (rightInvertible_of_basis_columns hVSpec) fun i => Closed2.shift_mem_lattice (-s.β i) (hUMemLattice i)
   have hle : (span_bounded_elements_eq_top s.v fun i => D.R.T.scale2 (-s.β i) (D.R.U (s.x i))) ≤ B := shift_span_le fun i => by
-    have hU := D.R.T.baseLe _ (hUMemLattice i)
+    have hU := D.R.T.closure3 _ (hUMemLattice i)
     have hsup := D.R.isClosedLUB_shifted_upper_rays finite_support_chain_closure (Z.model.nestedBound_at_prime hℓ).additionLawsExistIff (Z.adapted_delta_condition_of_realization hℓ D.R) (hs.1 i)
     have hB' := D.R.T.tensorPow_mem (s.β i) _ hB.1
     have h₁ : D.R.U (s.x i) ≤ D.R.U (s.x i) ⊓ (D.R.T.scale2 (s.β i) B).comap2 (Matrix.of fun j _ => s.v j i) := by
@@ -126,7 +126,7 @@ theorem exists_tower_bound_with_rel_eq {s : Scheme2 CoordSlot ρ κ} (hs : s.IsS
         simpa only [add_sub_cancel_right] using column_step_le_shifted_span s.v (fun i => Z.F (s.x i)) s.β (a + s.β i) i
       calc mapVector (fun j => s.v j i) (D.R.T.scale2 (-a) (D.R.upperRay (s.x i) a))
           = D.R.T.scale2 (-a) ((D.placeEmbedding.transferMap ((Z.F (s.x i)).step a)).mapVector fun j => s.v j i) := by
-            rw [tensorPow_mapVector _ _ hb, D.hFrobStep _ _ (hs.1 i)]
+            rw [tensorPow_mapVector _ _ hb, D.step_eq_of_adapted _ _ (hs.1 i)]
         _ ≤ D.R.T.scale2 (-a) (D.placeEmbedding.transferMap (towerSpan s.v (fun i => Z.F (s.x i)) s.β (a + s.β i))) :=
             (Closed2.shift_le_shift_iff _ (mapVector_mem _ hb) hS).2 h₂
         _ = D.R.T.scale2 (s.β i) (D.R.T.scale2 (-(a + s.β i)) _) := by

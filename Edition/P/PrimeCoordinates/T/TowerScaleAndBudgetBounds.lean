@@ -16,16 +16,16 @@ namespace AuxiliaryTheory.PrimeCoordinates.TowerApproximation
 open MetricCone
 
 structure ParameterSet (s : Sc) (n C₀ p : ℕ) : Prop where
-  ten_le_J : 10 ≤ s.J
-  lowerBound2 : 2 ≤ s.t
+  powerBound3 : 10 ≤ s.J
+  t_lower_bound : 2 ≤ s.t
   scaled_linear_term_le_fourth_pow : (n : ℝ) + 1 ≤ s.t
-  log_le_lam : s.t ≤ s.lam
+  logEventually : s.t ≤ s.lam
   sq_le : s.t ^ 2 ≤ s.J
-  hLamSqBound : 16 * s.lam ^ 2 * ackermannBound2 s ≤ 1
+  hLamAck : 16 * s.lam ^ 2 * ackermannBound2 s ≤ 1
   hLogBound8 : ∀ k ≤ 2 * n + 51, Real.log (s.budget n C₀ k) ≤ s.J
-  logPrimeLe : Real.log (p ^ n : ℕ) ≤ s.t ^ 2
+  hLogLeSq : Real.log (p ^ n : ℕ) ≤ s.t ^ 2
   ratio : ∀ k, 2 * (s.budget n C₀ k : ℝ) * s.J ^ 5 ≤ s.budget n C₀ (k + 1)
-  scale_lower_bound : ∀ k, 2 * (p : ℝ) ^ (n + 1) * s.J ^ 5 ≤ s.budget n C₀ (k + 1)
+  budgetGrowth : ∀ k, 2 * (p : ℝ) ^ (n + 1) * s.J ^ 5 ≤ s.budget n C₀ (k + 1)
   hOneLeP : 1 ≤ p
 
 theorem eventually_scaled_bound_le_exception (c : ℕ) : ∀ᶠ s : Sc in scaleFilter, s.lam ^ c * ackermannBound2 s ≤ s.invLambdaPow c := by
@@ -35,7 +35,7 @@ theorem eventually_scaled_bound_le_exception (c : ℕ) : ∀ᶠ s : Sc in scaleF
 theorem eventually_good_prime_parameters (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C₀) : ∀ᶠ s : Sc in scaleFilter, ∀ p : PowerOfTwoConstraints C₀ s.J, ParameterSet s n C₀ p.1 := by
   filter_upwards [eventually_le_J 10, eventually_scale_pos, eventually_le_log (n + 1), eventually_mul_log_pow_le_lambda 1 2, eventually_scaled_bound_le_exception 3, eventually_le_lambda 16, eventually_size_and_log_bounds n (by omega : 1 ≤ C₀),
     eventually_mul_log_pow_le_lambda ((2 * n + 52) * ((n + 4) * C₀ + 21)) 1, eventually_le_log ((n + 4) * C₀ + 21)]
-    with s hIndexJ ⟨ht, hLe3, hLamJ⟩ hn hsq hκ hSixteenLe ⟨_, hzLarge, hbase⟩ hlog hc p
+    with s hIndexJ ⟨ht, hLe3, hLamPowLeJ⟩ hn hsq hκ hKappa11 ⟨_, hSecond8, hbase⟩ hLogBound28 hc p
   set b : ℝ := (s.base_proof n C₀ : ℝ) with hb
   set A := 2 * s.J ^ C₀ with hA
   have hp : ((p.1 : ℕ) : ℝ) ≤ A := p.2.2
@@ -82,11 +82,11 @@ theorem eventually_good_prime_parameters (n : ℕ) {C₀ : ℕ} (h₀ : 10 ≤ C
 namespace ParameterSet
 variable {s : Sc} {n C₀ p : ℕ} (h : ParameterSet s n C₀ p)
 include h
-theorem two_le_J : 2 ≤ s.J := by linarith [h.ten_le_J]
-theorem eventually_lam_pos : 0 < s.lam := by linarith [h.lowerBound2, h.log_le_lam]
+theorem two_le_J : 2 ≤ s.J := by linarith [h.powerBound3]
+theorem eventually_lam_pos : 0 < s.lam := by linarith [h.t_lower_bound, h.logEventually]
 theorem coe_level_param : (s.lambdaNNReal : ℝ) = s.lam := Real.coe_toNNReal _ h.eventually_lam_pos.le
 theorem eta_of_scale_bounds : 0 ≤ s.etaOfScale ∧ s.etaOfScale ≤ 1 := by
-  have ht : 2 ≤ Real.log s.J := h.lowerBound2
+  have ht : 2 ≤ Real.log s.J := h.t_lower_bound
   exact ⟨by unfold Sc.etaOfScale; positivity, pow_le_one₀ (by positivity) (inv_le_one_of_one_le₀ (by linarith))⟩
 theorem upper_scale_bounds : s.lam ≤ upperScaleNN s.etaOfScale s.lam ∧ (upperScaleNN s.etaOfScale s.lam : ℝ) ≤ 2 * s.lam := by
   obtain ⟨h0, h1⟩ := h.eta_of_scale_bounds
@@ -99,34 +99,34 @@ theorem variance_le_two : dyadicScale s.etaOfScale ≤ 1 := by
   rw [sub_le_iff_le_add, div_le_iff₀ (by linarith)]
   linarith
 theorem rho_one_le_and_coe (r : ℕ) : 1 ≤ s.rho2 r ∧ (s.rho2 r : ℝ) = s.t ^ r := by
-  have : 1 ≤ s.t ^ r := one_le_pow₀ (by linarith [h.lowerBound2])
+  have : 1 ≤ s.t ^ r := one_le_pow₀ (by linarith [h.t_lower_bound])
   exact ⟨Real.one_le_toNNReal.2 this, Real.coe_toNNReal _ (by linarith)⟩
-theorem four_mul_scale_bound_le_one {ϱ : ℝ} (hRhoBound : ϱ ≤ 2 * s.lam) : 4 * ϱ * ackermannBound2 s ≤ 1 := by
+theorem four_mul_scale_bound_le_one {ϱ : ℝ} (hGammaLe10 : ϱ ≤ 2 * s.lam) : 4 * ϱ * ackermannBound2 s ≤ 1 := by
   have := ackermann_bound_nonneg s
-  have h1 : 1 ≤ s.lam := by linarith [h.lowerBound2, h.log_le_lam]
+  have h1 : 1 ≤ s.lam := by linarith [h.t_lower_bound, h.logEventually]
   have : ϱ * ackermannBound2 s ≤ 2 * s.lam ^ 2 * ackermannBound2 s := by gcongr; nlinarith
-  nlinarith [h.hLamSqBound, mul_nonneg (sq_nonneg s.lam) (ackermann_bound_nonneg s)]
+  nlinarith [h.hLamAck, mul_nonneg (sq_nonneg s.lam) (ackermann_bound_nonneg s)]
 theorem log_card_prime_power_le_J [NeZero p] : Real.log (Fintype.card (ZMod (p ^ n))) ≤ s.J := by
   rw [ZMod.card]
-  exact h.logPrimeLe.trans h.sq_le
+  exact h.hLogLeSq.trans h.sq_le
 theorem log_card_budget_le_J {k : ℕ} (hk : k ≤ 2 * n + 51) : Real.log (Fintype.card (ZMod (s.budget n C₀ k))) ≤ s.J := by
   rw [ZMod.card]
   exact h.hLogBound8 k hk
 theorem eventually_div_le_add {m q : ℝ} (hq : 0 < q) (hm : m * s.J ^ 5 ≤ q) : m / q ≤ s.J⁻¹ ^ 5 := by
-  have : 0 < s.J := by linarith [h.ten_le_J]
+  have : 0 < s.J := by linarith [h.powerBound3]
   rwa [inv_pow, ← one_div, div_le_div_iff₀ hq (by positivity), one_mul]
 theorem exists_rounded_average (a : ℕ) : 0 ≤ s.J⁻¹ ^ (a + 1) ∧ 10 * s.J⁻¹ ^ (a + 1) ≤ s.J⁻¹ ^ a := by
-  have hIndexJ : 0 < s.J := by linarith [h.ten_le_J]
+  have hIndexJ : 0 < s.J := by linarith [h.powerBound3]
   refine ⟨by positivity, ?_⟩
   rw [pow_succ, mul_left_comm]
-  exact mul_le_of_le_one_right (by positivity) (by rw [← div_eq_mul_inv, div_le_one hIndexJ]; exact h.ten_le_J)
+  exact mul_le_of_le_one_right (by positivity) (by rw [← div_eq_mul_inv, div_le_one hIndexJ]; exact h.powerBound3)
 theorem prime_pow_le_succ : (p : ℝ) ^ n ≤ (p : ℝ) ^ (n + 1) := pow_le_pow_right₀ (by exact_mod_cast h.hOneLeP) (by omega)
 theorem twice_prime_pow_le_budget_succ (k : ℕ) : 2 * (p : ℝ) ^ (n + 1) ≤ s.budget n C₀ (k + 1) :=
-  (le_mul_of_one_le_right (by positivity) (one_le_pow₀ (by linarith [h.ten_le_J]))).trans (h.scale_lower_bound k)
+  (le_mul_of_one_le_right (by positivity) (one_le_pow₀ (by linarith [h.powerBound3]))).trans (h.budgetGrowth k)
 theorem prime_pow_div_budget_le_inv_fifth (k : ℕ) : (p : ℝ) ^ n / s.budget n C₀ (k + 1) ≤ s.J⁻¹ ^ 5 := by
-  refine h.eventually_div_le_add (by exact_mod_cast NeZero.pos _) (le_trans ?_ (h.scale_lower_bound k))
+  refine h.eventually_div_le_add (by exact_mod_cast NeZero.pos _) (le_trans ?_ (h.budgetGrowth k))
   have := h.prime_pow_le_succ
-  have : 0 < s.J := by linarith [h.ten_le_J]
+  have : 0 < s.J := by linarith [h.powerBound3]
   gcongr
   nlinarith [pow_nonneg (Nat.cast_nonneg (α := ℝ) p) n]
 end ParameterSet

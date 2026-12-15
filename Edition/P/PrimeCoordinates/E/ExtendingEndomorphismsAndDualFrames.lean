@@ -54,17 +54,17 @@ section Frames
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 theorem exists_linear_equiv_swap_dual_families (v w : ι → V) (φ ψ : ι → Module.Dual K V)
-    (hPhiEq2 : ∀ i j, φ i (v j) = if i = j then 1 else 0) (hPowerIdentity : ∀ i j, ψ i (w j) = if i = j then 1 else 0)
-    (hφw : ∀ i j, φ i (w j) = 0) (hSumCoord : ∀ i j, ψ i (v j) = 0) :
+    (hPhiDual : ∀ i j, φ i (v j) = if i = j then 1 else 0) (hPsiDual : ∀ i j, ψ i (w j) = if i = j then 1 else 0)
+    (hφw : ∀ i j, φ i (w j) = 0) (hPsiV : ∀ i j, ψ i (v j) = 0) :
     ∃ g : V ≃ₗ[K] V, (∀ i, g (v i) = w i) ∧ (∀ i x, φ i (g.symm x) = ψ i x) ∧
       ∀ x, (∀ i, φ i x = 0) → (∀ i, ψ i x = 0) → g x = x := by
   let f : V →ₗ[K] V := LinearMap.id - ∑ i, (φ i - ψ i).smulRight (v i - w i)
   have hf : ∀ x, f x = x - ∑ i, (φ i x - ψ i x) • (v i - w i) := fun x => by
     simp [f, LinearMap.sum_apply]
   have hφ : ∀ i x, φ i (f x) = ψ i x := fun i x => by
-    simp [hf, hPhiEq2, hφw]
+    simp [hf, hPhiDual, hφw]
   have hψ : ∀ i x, ψ i (f x) = φ i x := fun i x => by
-    simp [hf, hSumCoord, hPowerIdentity]
+    simp [hf, hPsiV, hPsiDual]
   have hinv : Function.Involutive f := fun x => by
     rw [hf (f x)]
     simp only [hφ, hψ]
@@ -72,7 +72,7 @@ theorem exists_linear_equiv_swap_dual_families (v w : ι → V) (φ ψ : ι → 
     simp [← add_smul]
   refine ⟨LinearEquiv.ofInvolutive f hinv, fun i => ?_, fun i x => hφ i x, fun x h₁ h₂ => ?_⟩
   · change f (v i) = w i
-    simp [hf, hPhiEq2, hSumCoord]
+    simp [hf, hPhiDual, hPsiV]
   · change f x = x
     simp [hf, h₁, h₂]
 

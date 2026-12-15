@@ -47,7 +47,7 @@ theorem unitSublattice_top_spec (h : K.NumericalBounds3) (hs : DepthWeightBounds
   have hgy := hy.smul h g
   have hnorm : norm2 (g • y).center2 = norm2 y.center2 := ScaleParameters.centered_norm_rename g hy.1
   have hY : 0 ≤ norm2 y.center2 := normOf_nonneg _
-  have hQ : 16 ≤ K.Q := le_trans (by norm_num) h.qLarge
+  have hQ : 16 ≤ K.Q := le_trans (by norm_num) h.Q_lower_bound
   have hk₁ := pow_nineteen_le_two_pow_log K.Q
   have hk₂ := two_pow_log_sq_mul_two_le_pow hQ
   have hk₃ : 2 * (19 * (Nat.log 2 K.Q + 1)) ≤ 38 * K.Q := by
@@ -58,23 +58,23 @@ theorem unitSublattice_top_spec (h : K.NumericalBounds3) (hs : DepthWeightBounds
   have hTwoPowMulTwoLeQPow : (2 : ℝ) ^ (2 * k) * 2 ≤ (K.Q : ℝ) ^ 50 := by exact_mod_cast hk₂
   have hTwiceK : ((2 * k : ℕ) : ℝ) ≤ 38 * K.Q := by exact_mod_cast hk₃
   have hSqrtTwoPowEq : √2 ^ (2 * k) = 2 ^ k := by rw [pow_mul, Real.sq_sqrt zero_le_two]
-  have hScaledRhoLeLevel : 2 ^ (2 * k) * (K.Q ^ 10 * K.ρ) ≤ K.level.absSum :=
+  have hScaledRhoLeLevel : 2 ^ (2 * k) * (K.Q ^ 10 * K.ρ) ≤ K.level.quarterRootScale :=
     calc 2 ^ (2 * k) * (K.Q ^ 10 * K.ρ) ≤ K.Q ^ 50 * (K.Q ^ 10 * K.ρ) :=
         Nat.mul_le_mul_right _ ((Nat.le_mul_of_pos_right _ two_pos).trans hk₂)
       _ = K.Q ^ 60 * K.ρ := by ring
-      _ ≤ K.level.absSum := h.low.1
+      _ ≤ K.level.quarterRootScale := h.low.1
   have hD := h.degree_budget_pos
   have hρ : (1 : ℝ) ≤ K.ρ := by exact_mod_cast h.rho_one_le_and_coe
   have hX : (1 : ℝ) ≤ (K.Q : ℝ) ^ 10 * K.ρ :=
     one_le_mul_of_one_le_of_one_le (h.one_le_q_pow_real 10) hρ
-  have hc : 2 * K.level.scaleParameter2 * (K.level.absSum : ℝ) ^ 2 ≤ (K.Q : ℝ) ^ 10 * K.ρ *
+  have hc : 2 * K.level.degreeEstimateConstant * (K.level.quarterRootScale : ℝ) ^ 2 ≤ (K.Q : ℝ) ^ 10 * K.ρ *
       K.D₀ :=
     calc _ ≤ K.J / (K.Q : ℝ) ^ 60 := h.exponent_le_vanishing_bound
       _ ≤ K.J := div_le_self h.j_pos.le (h.one_le_q_pow_real 60)
       _ ≤ K.D₀ := h.low.2.2.1
       _ ≤ (K.Q : ℝ) ^ 10 * K.ρ * K.D₀ := le_mul_of_one_le_left hD.le hX
   have hScaledSumBound : (2 : ℝ) ^ (2 * k) * ((K.Q : ℝ) ^ 10 * K.ρ * K.D₀ +
-      2 * K.level.scaleParameter2 * (K.level.absSum : ℝ) ^ 2) ≤ K.level.cutoffAt :=
+      2 * K.level.degreeEstimateConstant * (K.level.quarterRootScale : ℝ) ^ 2) ≤ K.level.cutoffAt :=
     calc _ ≤ (2 : ℝ) ^ (2 * k) * (2 * ((K.Q : ℝ) ^ 10 * K.ρ * K.D₀)) := by gcongr; linarith
       _ = (2 : ℝ) ^ (2 * k) * 2 * ((K.Q : ℝ) ^ 10 * K.ρ * K.D₀) := by ring
       _ ≤ (K.Q : ℝ) ^ 50 * ((K.Q : ℝ) ^ 10 * K.ρ * K.D₀) := by gcongr
@@ -87,14 +87,14 @@ theorem unitSublattice_top_spec (h : K.NumericalBounds3) (hs : DepthWeightBounds
     have e₂ := h.hundred_mul_q_pow_le_real (i := 10) (j := 60) (by norm_num)
     have e₃ : 2 * ((2 * k : ℕ) : ℝ) * K.level.degreeErrorBudget ≤ 2 * (38 * K.Q) * K.μ := by
       gcongr
-      exacts [h.levelBounds3.1, h.levelBounds3.2.1]
+      exacts [h.budgetBounds.1, h.budgetBounds.2.1]
     rw [pow_one] at e₁
     nlinarith [h.one_le_q_pow_real 10, h.one_le_mu, h.qpow_pos]
   have ha : 0 ≤ (K.Q : ℝ) ^ 8 * K.lambdaScale * K.J := by
     have := h.lambda_pos; have := h.j_pos; positivity
   have ha' : 0 ≤ K.levelLambdaDivPow 60 * K.J := mul_nonneg (h.scaled_lambda_pos 60).le h.j_pos.le
   have main := hLevelProperty K.level R.I _ _ _ _ (hg.residueRatio h hs) ha ha'
-    (div_nonneg h.j_pos.le (h.q_pow_pos 60).le) h.levelBounds3.1 (2 * k) (g • y) _ _ e _
+    (div_nonneg h.j_pos.le (h.q_pow_pos 60).le) h.budgetBounds.1 (2 * k) (g • y) _ _ e _
     hgy.1 hgy.2.1 hgy.2.2 hScaledRhoLeLevel hScaledSumBound hsym he hcard
   rw [hSqrtTwoPowEq, hnorm] at main
   have hvol : (A.pl q).volume3 Λ = 0 := ((A.pl q).center_properties ((m : ℝ≥0) • R.y₀) 0).2.1
@@ -111,7 +111,7 @@ theorem unitSublattice_top_spec (h : K.NumericalBounds3) (hs : DepthWeightBounds
       _ ≤ K.chainSpacing * (2 * (K.Q : ℝ) ^ 2 * K.lambdaScale) * norm2 y.center2 := by
           have := h.lambda_pos
           gcongr
-          linarith [hg.hi, h.nested_growth_le_nine_iterates.1]
+          linarith [hg.hi, h.scaleWidthBound.1]
       _ = 2 * K.levelLambdaDivPow 11 * K.J * norm2 y.center2 := by
           have h₁ := K.chain_spacing_mul_scaled_lambda 0
           rw [zero_add, K.scaled_lambda_zero] at h₁

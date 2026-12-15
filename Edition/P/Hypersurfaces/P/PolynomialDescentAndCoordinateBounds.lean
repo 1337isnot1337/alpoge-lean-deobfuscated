@@ -10,11 +10,11 @@ namespace SmoothHypersurfaces2.PolynomialEvaluationDescent
 open Polynomial
 variable {k K E σ : Type} [Field k] [Field K] [Algebra k K] [Field E] [Algebra k E]
 
-theorem scaleChain (c : k) (t : (MvPolynomial σ k)[X]) : c • t = C (MvPolynomial.C c) * t := Algebra.smul_def c t
-theorem monomial_vector_smul2 (c : k) (t : (MvPolynomial σ k)[X]) : (c • t).map (MvPolynomial.map (algebraMap k K)) = algebraMap k K c • t.map (MvPolynomial.map (algebraMap k K)) := by
-  rw [scaleChain, scaleChain, Polynomial.map_mul, map_C, MvPolynomial.map_C]
+theorem smul_eq_C_C_mul (c : k) (t : (MvPolynomial σ k)[X]) : c • t = C (MvPolynomial.C c) * t := Algebra.smul_def c t
+theorem map_smul_algebra_map (c : k) (t : (MvPolynomial σ k)[X]) : (c • t).map (MvPolynomial.map (algebraMap k K)) = algebraMap k K c • t.map (MvPolynomial.map (algebraMap k K)) := by
+  rw [smul_eq_C_C_mul, smul_eq_C_C_mul, Polynomial.map_mul, map_C, MvPolynomial.map_C]
 
-theorem exists_scaled_trace_projection {B : Type} (b : Module.Basis B k K) (S : (MvPolynomial σ K)[X]) : ∃ T : B →₀ (MvPolynomial σ k)[X], S = T.sum fun a t => b a • t.map (MvPolynomial.map (algebraMap k K)) := by
+theorem exists_finsupp_basis_expansion {B : Type} (b : Module.Basis B k K) (S : (MvPolynomial σ K)[X]) : ∃ T : B →₀ (MvPolynomial σ k)[X], S = T.sum fun a t => b a • t.map (MvPolynomial.map (algebraMap k K)) := by
   have ad : ∀ S S' : (MvPolynomial σ K)[X], (∃ T : B →₀ (MvPolynomial σ k)[X], S = T.sum fun a t => b a • t.map (MvPolynomial.map (algebraMap k K))) →
       (∃ T : B →₀ (MvPolynomial σ k)[X], S' = T.sum fun a t => b a • t.map (MvPolynomial.map (algebraMap k K))) →
       ∃ T : B →₀ (MvPolynomial σ k)[X], S + S' = T.sum fun a t => b a • t.map (MvPolynomial.map (algebraMap k K)) := by
@@ -28,7 +28,7 @@ theorem exists_scaled_trace_projection {B : Type} (b : Module.Basis B k K) (S : 
     | monomial α γ =>
       refine ⟨(b.repr γ).mapRange (· • monomial n (MvPolynomial.monomial α 1)) (zero_smul _ _), ?_⟩
       rw [Finsupp.sum_mapRange_index fun _ => by simp]
-      simp only [monomial_vector_smul2, smul_smul, map_monomial, MvPolynomial.map_monomial, map_one]
+      simp only [map_smul_algebra_map, smul_smul, map_monomial, MvPolynomial.map_monomial, map_one]
       rw [Finsupp.sum, ← Finset.sum_smul, smul_monomial, MvPolynomial.smul_monomial, smul_eq_mul, mul_one]
       congr 2
       conv_lhs => rw [← b.linearCombination_repr γ, Finsupp.linearCombination_apply, Finsupp.sum]
@@ -57,10 +57,10 @@ theorem exists_basis_rank_le_card_sq {r : ℕ} {J : Type} [Finite J] {P : (MvPol
   refine ⟨a ∘ g, Fintype.linearIndependent_iff.2 fun c z i => (map_eq_zero (algebraMap k K)).1 (Fintype.linearIndependent_iff.1 (li.comp g g.injective) (fun i => algebraMap k K (c i)) ?_ i)⟩
   have d := map_dvd (MvPolynomial.map (algebraMap k K)) (ker (∑ i, c i • T (a (g i))) (by
     rw [eval₂_finsetSum, ← z]
-    exact Finset.sum_congr rfl fun i _ => by rw [scaleChain, eval₂_mul, eval₂_C, Algebra.smul_def]; simp))
+    exact Finset.sum_congr rfl fun i _ => by rw [smul_eq_C_C_mul, eval₂_mul, eval₂_C, Algebra.smul_def]; simp))
   have q : π _ = 0 := (modByMonic_eq_zero_iff_dvd normExponent).2 d
   rw [Polynomial.map_sum, map_sum] at q
-  exact (Finset.sum_congr rfl fun i _ => by rw [monomial_vector_smul2, map_smul]; rfl).trans q
+  exact (Finset.sum_congr rfl fun i _ => by rw [map_smul_algebra_map, map_smul]; rfl).trans q
 
 theorem scale2 {ι : Type} [Fintype ι] [Nonempty ι] {a : ι → ℝ} (h : ∀ i, 0 ≤ a i) (j : ℕ) : (∑ i, a i) ^ j ≤ Fintype.card ι ^ j * ∑ i, a i ^ j := by
   obtain ⟨l, hl⟩ := Finite.exists_max a

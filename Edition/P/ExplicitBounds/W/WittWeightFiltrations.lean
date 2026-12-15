@@ -36,7 +36,7 @@ private theorem degreeBound_prod_pow {σ : Type} (t : Finset σ) (f : σ → Wit
 
 end WittVector
 
-section Estimates9
+section SupportingLemmas
 
 variable (p) (K : Type) [CommRing K] (n k : ℕ) (τ : ι → ℝ)
 
@@ -119,7 +119,7 @@ theorem inverseSeries_coeff_mem (K : Type) [Field K] (n k : ℕ)
     (mem_restrictSupport_iff _).2 fun a ha => (h a ha).2⟩
   exact_mod_cast (h a ha).1
 
-end Estimates9
+end SupportingLemmas
 
 section Relation
 

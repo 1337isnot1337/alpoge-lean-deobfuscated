@@ -90,19 +90,19 @@ end Exact
 theorem degree_genericFiber_six_le (hA : DegreeEstimates d C) {z : Fin 3 → A.M.F} {ρ : ℕ} (h : ∀ v, LocalModels.IsIntegerStep (z v) ρ) (fin : ∀ v, A.isFiniteBasic (z v))
     {r : ℝ} (h1 : 1 ≤ r) (hr : (3 * ρ : ℕ) ≤ r) :
     d.D ((threePointIntegralData z ρ h fin).eval2 (intPairToRat (6, 1))) ≤ ∑ v, d.D (z v) + (6 + 6 * C) * r ^ 3 := by
-  have hFirstFamily := hA.evaluationDegree (threePointIntegralData z ρ h fin) (6, 1) isCoprime_one_right (threePointIntegralData_adapted h fin)
+  have hAtSixOne := hA.evaluationDegree (threePointIntegralData z ρ h fin) (6, 1) isCoprime_one_right (threePointIntegralData_adapted h fin)
   have hC := hA.nonneg
-  have htBound3 : ht (6, 1) ≤ 6 * r := by
+  have hHeightSixOne : ht (6, 1) ≤ 6 * r := by
     have : ht (6, 1) ≤ 6 := by simpa [ht] using Real.log_le_self (x := 6) (by norm_num)
     linarith
   have log : Real.log (2 * ((3 : ℕ) : ℝ) * (3 * ρ : ℕ)) ≤ 6 * r := by
     refine (Real.log_le_self (by positivity)).trans ?_
     push_cast at hr ⊢
     linarith
-  rw [threePointIntegralData_totalRadius] at hFirstFamily
-  refine hFirstFamily.trans ?_
+  rw [threePointIntegralData_totalRadius] at hAtSixOne
+  refine hAtSixOne.trans ?_
   have a₁ : ((3 * ρ : ℕ) : ℝ) ^ 2 * ht (6, 1) ≤ r ^ 2 * (6 * r) :=
-    (mul_le_mul_of_nonneg_left htBound3 (sq_nonneg _)).trans (by gcongr)
+    (mul_le_mul_of_nonneg_left hHeightSixOne (sq_nonneg _)).trans (by gcongr)
   have a₂ : C * ((3 * ρ : ℕ) : ℝ) ^ 2 * Real.log (2 * ((3 : ℕ) : ℝ) * (3 * ρ : ℕ)) ≤ C * r ^ 2 * (6 * r) :=
     (mul_le_mul_of_nonneg_left log (by positivity)).trans (by gcongr)
   change ∑ v, d.D (z v) + _ + C * _ * Real.log (2 * ((3 : ℕ) : ℝ) * _) ≤ _
@@ -130,7 +130,7 @@ theorem exists_rat_threePoint_approx (hA : DegreeEstimates d C) (h₀ : 10 ≤ C
           ∑ v, dist (A.restrictValue p.1 (y v)) (yb v) + 13 := by
   refine ⟨3 * (c + 1) + 1, ?_⟩
   filter_upwards [reduction_genericFiber_close hA h₀ (c + 2), eventually_goodPrime_ge_seven h₀, eventually_le_lambda 18, eventually_le_lambda (6 + 6 * C), eventually_le_J 3, eventually_invPowers_pos_antitone]
-    with s fib hSevenLe hl hCastNe hIndexJ ⟨_, _, _, anti⟩ y R D hy hR hD
+    with s fib seven_le_p hl hFibreCondition hIndexJ ⟨_, _, _, anti⟩ y R D hy hR hD
   have hRNonneg : 0 ≤ R := (normOf_nonneg _).trans ((hy 0).range.norm_le_of_boundedBy A.mass).1
   have h1 : 1 ≤ s.lam ^ c := one_le_pow₀ (by linarith)
   set ρ := ⌈R⌉₊ + 2 with hρ
@@ -180,11 +180,11 @@ theorem exists_rat_threePoint_approx (hA : DegreeEstimates d C) (h₀ : 10 ≤ C
       linarith
     have htJ : ∑ v, d.D (E.z v) ≤ s.J ^ 4 := hSumLe.trans (by nlinarith [pow_le_pow_left₀ (by norm_num) hIndexJ 3])
     refine (fib E (by rw [degree2]; linarith) log htJ).mono (anti (by omega)) fun p hp yb => ?_
-    obtain ⟨E', red, hReduced, e⟩ := exists_threePoint_reduction p.1 (hSevenLe p) int fin
+    obtain ⟨E', red, hReduced, e⟩ := exists_threePoint_reduction p.1 (seven_le_p p) int fin
     have h₁ : dist (A.restrictValue p.1 (E.eval2 (intPairToRat (6, 1))).center2) (A.restrictValue p.1 (E.eval2 (intPairToRat (6, 1)))) ≤ 6 :=
       (lipschitz_reduce _ _ _).trans ((dist_centered_eq_abs_first_moment (L := A.M.Sub Unit) A.mass _).trans_le hAbsLe)
     have h₂ := (hp E' red (6, 1) hReduced).trans (anti (Nat.zero_le _))
-    have h₃ := dist_eval_int_le_sum p.1 (injective_cast_zero_two_three (hSevenLe p)) (fun v => A.restrictValue p.1 (z v)) yb 6
+    have h₃ := dist_eval_int_le_sum p.1 (injective_cast_zero_two_three (seven_le_p p)) (fun v => A.restrictValue p.1 (z v)) yb 6
     have h₄ : ∀ v, dist (A.restrictValue p.1 (z v)) (yb v) ≤ 2 + dist (A.restrictValue p.1 (y v)) (yb v) := fun v =>
       (dist_triangle _ (A.restrictValue p.1 (y v)) _).trans (by linarith [lipschitz_reduce p.1 (z v) (y v), controlled_approx_of_same_point v])
     rw [e, Sc.invLambdaPow, pow_zero] at h₂

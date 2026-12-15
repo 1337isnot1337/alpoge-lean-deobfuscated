@@ -51,70 +51,70 @@ theorem top_singleton_mass_eq_zero (hI : I.Nonempty) (a : ℝ) : (m.top I).exten
   m.rep.law_singleton_zero admissible_chain_closure m.isModelIff (PartitionPath.admissible_F le_rfl) (PartitionPath.agreeOn_path_ne_topPath hI) a
 theorem map_lift_topPath (I : Finset CoordSlot) (ϱ : ℝ≥0) : m.F (PartitionPath.topPath.lift ϱ I) = ϱ • m.top I := by
   rw [m.map_lift_eq_box admissible_chain_closure.zero PartitionPath.supported_zero, m.rep.zero, box_zero]
-theorem smul_top_box_lift (h : x.Adapted2 I) {ϱ : ℝ} (hRhoBound : 0 ≤ ϱ) (hc : (x.lift ϱ I).ImportedChain) (τ : ℝ≥0) :
+theorem smul_top_box_lift (h : x.Adapted2 I) {ϱ : ℝ} (hGammaLe10 : 0 ≤ ϱ) (hc : (x.lift ϱ I).ImportedChain) (τ : ℝ≥0) :
     τ • m.top I ⊞₂ m.F (x.lift ϱ I) = m.F (x.lift (ϱ + τ) I) := by
-  rw [← h.lift_lift, m.map_lift_eq_box hc (h.lift hRhoBound)]
+  rw [← h.lift_lift, m.map_lift_eq_box hc (h.lift hGammaLe10)]
 
 section System
 variable {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (y y' : κ → PartitionPath CoordSlot) (β : κ → ℝ)
 
-def liftedPairValue (I I' : Finset CoordSlot) (ϱ rhoPrime : ℝ) : ℝ :=
-  integratedStepDimension v (fun i => m.F ((y i).lift ϱ I) ⊞₂ m.F ((y' i).lift rhoPrime I')) β
+def liftedPairValue (I I' : Finset CoordSlot) (ϱ secondWeight : ℝ) : ℝ :=
+  integratedStepDimension v (fun i => m.F ((y i).lift ϱ I) ⊞₂ m.F ((y' i).lift secondWeight I')) β
 
 omit [DecidableEq ρ] [Fintype κ] in
-theorem liftedPairValue_comm (ϱ rhoPrime : ℝ) : m.liftedPairValue v y y' β I I' ϱ rhoPrime = m.liftedPairValue v y' y β I' I rhoPrime ϱ := by
+theorem liftedPairValue_comm (ϱ secondWeight : ℝ) : m.liftedPairValue v y y' β I I' ϱ secondWeight = m.liftedPairValue v y' y β I' I secondWeight ϱ := by
   simp only [liftedPairValue, box_comm (m.F ((y _).lift ϱ I))]
 
 variable {v y y'} (hWitness : HasStandardBasisColumns v) (hd : Disjoint I I') (hy : ∀ i, (y i).Adapted2 I) (hy' : ∀ i, (y' i).Adapted2 I')
-  {rho5 : ℝ} (h₀ : 0 ≤ rho5) (ch : ∀ ϱ ≥ rho5, ∀ i, ((y i).lift ϱ I).ImportedChain) (ch' : ∀ ϱ ≥ rho5, ∀ i, ((y' i).lift ϱ I').ImportedChain)
+  {rhoMin : ℝ} (h₀ : 0 ≤ rhoMin) (ch : ∀ ϱ ≥ rhoMin, ∀ i, ((y i).lift ϱ I).ImportedChain) (ch' : ∀ ϱ ≥ rhoMin, ∀ i, ((y' i).lift ϱ I').ImportedChain)
 include hd hy hy' h₀ ch ch'
 
 omit [DecidableEq ρ] in
-theorem liftedPairValue_diag_eq_scheme {ϱ : ℝ} (hRhoBound : rho5 ≤ ϱ) : m.liftedPairValue v y y' β I I' ϱ ϱ =
+theorem liftedPairValue_diag_eq_scheme {ϱ : ℝ} (hGammaLe10 : rhoMin ≤ ϱ) : m.liftedPairValue v y y' β I I' ϱ ϱ =
     integratedColumnDimension m.F ((⟨v, fun i => (y i).add (y' i), β⟩ : Scheme2 CoordSlot ρ κ).mapPaths (PartitionPath.lift ϱ (I ∪ I'))) := by
   rw [integrated_column_dimension_eq_integral, liftedPairValue]
   congr 1
   funext i
-  rw [← m.add I I' _ _ (ch ϱ hRhoBound i) (ch' ϱ hRhoBound i) ((hy i).lift (h₀.trans hRhoBound)) ((hy' i).lift (h₀.trans hRhoBound)) hd,
-    ← PartitionPath.lift_add_of_disjoint (hy i) (hy' i) hd (h₀.trans hRhoBound)]
+  rw [← m.add I I' _ _ (ch ϱ hGammaLe10 i) (ch' ϱ hGammaLe10 i) ((hy i).lift (h₀.trans hGammaLe10)) ((hy' i).lift (h₀.trans hGammaLe10)) hd,
+    ← PartitionPath.lift_add_of_disjoint (hy i) (hy' i) hd (h₀.trans hGammaLe10)]
   rfl
 
 include hWitness
-theorem liftedPairValue_antitone_left {ϱ σ rhoPrime : ℝ} (hRhoBound : rho5 ≤ ϱ) (hσ : ϱ ≤ σ) (hRho : rho5 ≤ rhoPrime) :
-    m.liftedPairValue v y y' β I I' σ rhoPrime ≤ m.liftedPairValue v y y' β I I' ϱ rhoPrime := by
+theorem liftedPairValue_antitone_left {ϱ σ secondWeight : ℝ} (hGammaLe10 : rhoMin ≤ ϱ) (hσ : ϱ ≤ σ) (hRhoPrimeNonneg : rhoMin ≤ secondWeight) :
+    m.liftedPairValue v y y' β I I' σ secondWeight ≤ m.liftedPairValue v y y' β I I' ϱ secondWeight := by
   lift σ - ϱ to ℝ≥0 using sub_nonneg.2 hσ with τ hτ
   obtain rfl : σ = ϱ + τ := by rw [hτ]; ring
-  have h := profileIntegral_add_left_le m.mass hWitness (τ • m.top I) (fun i => m.F ((y i).lift ϱ I) ⊞₂ m.F ((y' i).lift rhoPrime I')) β
+  have h := profileIntegral_add_left_le m.mass hWitness (τ • m.top I) (fun i => m.F ((y i).lift ϱ I) ⊞₂ m.F ((y' i).lift secondWeight I')) β
   rw [Filtration2.degree_smul, degree_top_eq_zero, mul_zero, mul_zero, add_zero] at h
   refine le_of_eq_of_le ?_ h
   rw [liftedPairValue]
   congr 1
   funext i
-  rw [← m.smul_top_box_lift (hy i) (h₀.trans hRhoBound) (ch ϱ hRhoBound i)]
+  rw [← m.smul_top_box_lift (hy i) (h₀.trans hGammaLe10) (ch ϱ hGammaLe10 i)]
   exact Indep.box_assoc_of_compatible (m.prod.linear_independent_of_cover hd) (SubmoduleModel.closed_generated _) (SubmoduleModel.closed_generated _)
-    ((m.top_steps_generated I).smul (SubmoduleModel.closed_generated _) τ) (m.steps_generated_of_adapted (ch ϱ hRhoBound i) ((hy i).lift (h₀.trans hRhoBound)))
-    (m.steps_generated_of_adapted (ch' rhoPrime hRho i) ((hy' i).lift (h₀.trans hRho)))
+    ((m.top_steps_generated I).smul (SubmoduleModel.closed_generated _) τ) (m.steps_generated_of_adapted (ch ϱ hGammaLe10 i) ((hy i).lift (h₀.trans hGammaLe10)))
+    (m.steps_generated_of_adapted (ch' secondWeight hRhoPrimeNonneg i) ((hy' i).lift (h₀.trans hRhoPrimeNonneg)))
 
-theorem diag_limit_le_liftedPairValue {L : ℝ} (lim : Tendsto (fun ϱ => m.liftedPairValue v y y' β I I' ϱ ϱ) atTop (𝓝 L)) {ϱ rhoPrime : ℝ}
-    (hRhoBound : rho5 ≤ ϱ) (hRho : rho5 ≤ rhoPrime) : L ≤ m.liftedPairValue v y y' β I I' ϱ rhoPrime := by
+theorem diag_limit_le_liftedPairValue {L : ℝ} (lim : Tendsto (fun ϱ => m.liftedPairValue v y y' β I I' ϱ ϱ) atTop (𝓝 L)) {ϱ secondWeight : ℝ}
+    (hGammaLe10 : rhoMin ≤ ϱ) (hRhoPrimeNonneg : rhoMin ≤ secondWeight) : L ≤ m.liftedPairValue v y y' β I I' ϱ secondWeight := by
   refine le_of_tendsto lim ?_
-  filter_upwards [eventually_ge_atTop ϱ, eventually_ge_atTop rhoPrime] with σ h h'
-  refine (m.liftedPairValue_antitone_left β hWitness hd hy hy' h₀ ch ch' hRhoBound h (hRho.trans h')).trans ?_
+  filter_upwards [eventually_ge_atTop ϱ, eventually_ge_atTop secondWeight] with σ h h'
+  refine (m.liftedPairValue_antitone_left β hWitness hd hy hy' h₀ ch ch' hGammaLe10 h (hRhoPrimeNonneg.trans h')).trans ?_
   rw [liftedPairValue_comm, m.liftedPairValue_comm v y]
-  exact m.liftedPairValue_antitone_left β hWitness hd.symm hy' hy h₀ ch' ch hRho h' hRhoBound
+  exact m.liftedPairValue_antitone_left β hWitness hd.symm hy' hy h₀ ch' ch hRhoPrimeNonneg h' hGammaLe10
 
 theorem approx_pair_value_mem_Icc {L : ℝ} (lim : Tendsto (fun ϱ => m.liftedPairValue v y y' β I I' ϱ ϱ) atTop (𝓝 L)) {ϱ : ℝ≥0}
-    (hRhoBound : rho5 ≤ ϱ) {η : ℝ} (B : IndependentTransfer (m.cmFieldPropertiesProof I) (m.cmFieldPropertiesProof I') (m.top I) (m.top I') ϱ η) :
+    (hGammaLe10 : rhoMin ≤ ϱ) {η : ℝ} (B : IndependentTransfer (m.cmFieldPropertiesProof I) (m.cmFieldPropertiesProof I') (m.top I) (m.top I') ϱ η) :
     integratedStepDimension v (fun i => B.G (m.F ((y i).lift ϱ I)) ⊞₂ B.G' (m.F ((y' i).lift ϱ I'))) β ∈
       Set.Icc (L - 2 * (Fintype.card ρ * η)) (m.liftedPairValue v y y' β I I' ϱ ϱ + 2 * (Fintype.card ρ * η)) := by
-  have s := fun i => m.steps_generated_of_adapted (ch ϱ hRhoBound i) ((hy i).lift ϱ.coe_nonneg)
-  have s' := fun i => m.steps_generated_of_adapted (ch' ϱ hRhoBound i) ((hy' i).lift ϱ.coe_nonneg)
-  have up : ∀ σ : ℝ≥0, rho5 ≤ ϱ + σ := fun σ => hRhoBound.trans (le_add_of_nonneg_right σ.coe_nonneg)
+  have s := fun i => m.steps_generated_of_adapted (ch ϱ hGammaLe10 i) ((hy i).lift ϱ.coe_nonneg)
+  have s' := fun i => m.steps_generated_of_adapted (ch' ϱ hGammaLe10 i) ((hy' i).lift ϱ.coe_nonneg)
+  have up : ∀ σ : ℝ≥0, rhoMin ≤ ϱ + σ := fun σ => hGammaLe10.trans (le_add_of_nonneg_right σ.coe_nonneg)
   refine ⟨B.lower hWitness _ _ β s s' (fun σ i => ?_) L fun τ σ => ?_, B.upper hWitness _ _ β s s'⟩
-  · rw [m.smul_top_box_lift (hy' i) ϱ.coe_nonneg (ch' ϱ hRhoBound i)]
+  · rw [m.smul_top_box_lift (hy' i) ϱ.coe_nonneg (ch' ϱ hGammaLe10 i)]
     exact m.steps_generated_of_adapted (ch' _ (up σ) i) ((hy' i).lift (h₀.trans (up σ)))
-  · simp only [fun i => m.smul_top_box_lift (hy i) ϱ.coe_nonneg (ch ϱ hRhoBound i),
-      fun i => m.smul_top_box_lift (hy' i) ϱ.coe_nonneg (ch' ϱ hRhoBound i)]
+  · simp only [fun i => m.smul_top_box_lift (hy i) ϱ.coe_nonneg (ch ϱ hGammaLe10 i),
+      fun i => m.smul_top_box_lift (hy' i) ϱ.coe_nonneg (ch' ϱ hGammaLe10 i)]
     exact m.diag_limit_le_liftedPairValue β hWitness hd hy hy' h₀ ch ch' lim (up τ) (up σ)
 end System
 
@@ -132,7 +132,7 @@ theorem approx_steps_left (h : x.Adapted2 I) (hc : (x.lift ϱ I).ImportedChain) 
   exacts [.topPath B.closed, B.steps _ (m.steps_generated_of_adapted hc (h.lift ϱ.coe_nonneg))]
 
 theorem approx_steps_right (hd : Disjoint I I') (h : x.Adapted2 I') (hc : (x.lift ϱ I').ImportedChain) :
-    StepsIn B.hMem3 (approx B x) := by
+    StepsIn B.admissible3 (approx B x) := by
   rw [approx]
   split_ifs with h₀ h₁
   exacts [.topPath B.closed', absurd (h₁.eq_topPath_of_disjoint h hd) h₀,
@@ -176,34 +176,34 @@ theorem tendstoFunctional.tendsto_approx_scheme_value {J : Functional CoordSlot}
     simp only [hy₀, hInit]; split_ifs
     exacts [PartitionPath.add_zero2 _, (PartitionPath.add_comm' _ _).trans (PartitionPath.add_zero2 _)]
   have on : Scheme2.On2 ⟨v, x, β⟩ (I ∪ I') := fun i => sum ▸ (hy i).add (hy' i) hd
-  obtain ⟨rho5, hEventually2⟩ := eventually_atTop.1 ((eventually_ge_atTop (0 : ℝ)).and
+  obtain ⟨rhoMin, hRho2⟩ := eventually_atTop.1 ((eventually_ge_atTop (0 : ℝ)).and
     ((eventually_all.2 fun i => (hy i).eventually_admissible_lift).and
       (eventually_all.2 fun i => (hy' i).eventually_admissible_lift)))
-  have h₀ := (hEventually2 rho5 le_rfl).1
-  have ch := fun ϱ h => (hEventually2 ϱ h).2.1
-  have ch' := fun ϱ h => (hEventually2 ϱ h).2.2
+  have h₀ := (hRho2 rhoMin le_rfl).1
+  have ch := fun ϱ h => (hRho2 ϱ h).2.1
+  have ch' := fun ϱ h => (hRho2 ϱ h).2.2
   have lim : Tendsto (fun ϱ => m.liftedPairValue v y y' β I I' ϱ ϱ) atTop (𝓝 (J ⟨v, x, β⟩)) := by
     refine (hIndexJ ⟨v, x, β⟩ (I ∪ I') ⟨fun i => ⟨_, on i⟩, hWitness⟩ on).congr' ?_
-    filter_upwards [eventually_ge_atTop rho5] with ϱ hRhoBound
-    rw [m.liftedPairValue_diag_eq_scheme β hd hy hy' h₀ ch ch' hRhoBound, sum]
+    filter_upwards [eventually_ge_atTop rhoMin] with ϱ hGammaLe10
+    rw [m.liftedPairValue_diag_eq_scheme β hd hy hy' h₀ ch ch' hGammaLe10, sum]
   have err : Tendsto (fun n : ℕ => 2 * (Fintype.card ρ + Fintype.card κ : ℝ) * (1 / (n + 1))) atTop (𝓝 0) := by
     simpa using tendsto_one_div_add_atTop_nhds_zero_nat.const_mul (2 * (Fintype.card ρ + Fintype.card κ : ℝ))
-  have controlled_approx_of_same_point : ∀ n : ℕ, |integratedColumnDimension (approx (B n)) ⟨v, x, β⟩ - integratedStepDimension v (fun i => (B n).G (m.F ((y i).lift (n : ℝ≥0) I)) ⊞₂
+  have hApproxError : ∀ n : ℕ, |integratedColumnDimension (approx (B n)) ⟨v, x, β⟩ - integratedStepDimension v (fun i => (B n).G (m.F ((y i).lift (n : ℝ≥0) I)) ⊞₂
       (B n).G' (m.F ((y' i).lift (n : ℝ≥0) I'))) β| ≤ Fintype.card κ * (2 * (1 / (n + 1))) := fun n => by
     rw [integrated_column_dimension_eq_integral]
     refine (abs_column_integral_sub_le_sum_dist (B n).mass hWitness _ _ β).trans ?_
     simpa using Finset.sum_le_card_nsmul Finset.univ _ _ fun i _ => dist_approx_pair_le (B n) (x i)
-  have exists_cubic_dominant : ∀ᶠ n : ℕ in atTop, rho5 ≤ (n : ℝ≥0) := tendsto_natCast_atTop_atTop.eventually_ge_atTop rho5
+  have hEventuallyGeRho : ∀ᶠ n : ℕ in atTop, rhoMin ≤ (n : ℝ≥0) := tendsto_natCast_atTop_atTop.eventually_ge_atTop rhoMin
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' (by simpa using err.const_sub (J ⟨v, x, β⟩))
     (by simpa using (lim.comp tendsto_natCast_atTop_atTop).add err) ?_ ?_
-  · filter_upwards [exists_cubic_dominant] with n hn
+  · filter_upwards [hEventuallyGeRho] with n hn
     have h₁ := (m.approx_pair_value_mem_Icc β hWitness hd hy hy' h₀ ch ch' lim hn (B n)).1
-    have h₂ := (abs_le.1 (controlled_approx_of_same_point n)).1
+    have h₂ := (abs_le.1 (hApproxError n)).1
     simp only [one_div] at h₁ h₂
     linarith
-  · filter_upwards [exists_cubic_dominant] with n hn
+  · filter_upwards [hEventuallyGeRho] with n hn
     have h₁ := (m.approx_pair_value_mem_Icc β hWitness hd hy hy' h₀ ch ch' lim hn (B n)).2
-    have h₂ := (abs_le.1 (controlled_approx_of_same_point n)).2
+    have h₂ := (abs_le.1 (hApproxError n)).2
     simp only [one_div, NNReal.coe_natCast] at h₁ h₂
     linarith
 

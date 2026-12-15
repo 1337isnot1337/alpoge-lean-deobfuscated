@@ -23,7 +23,7 @@ theorem ext (s : K →+* M) (O : ValuationSubring K) : ∃ O' : ValuationSubring
   have h1 : x⁻¹ * (y : K) = 1 := congrArg Subtype.val hy
   exact hn ((inv_mul_eq_one₀ x0).1 h1 ▸ y.2)
 
-theorem app_le_app_iff (O : ValuationSubring K) (x : K) {y : K} (h : y ≠ 0) : O.valuation x ≤ O.valuation y ↔ x / y ∈ O := by
+theorem valuation_le_iff_div_mem (O : ValuationSubring K) (x : K) {y : K} (h : y ≠ 0) : O.valuation x ≤ O.valuation y ↔ x / y ∈ O := by
   rw [← O.valuation_le_one_iff, map_div₀, div_le_one₀ (zero_lt_iff.2 ((map_ne_zero _).2 h))]
 
 theorem copyIndex (s : K →+* M) {O : ValuationSubring K} {O' : ValuationSubring M} (h : ∀ x, s x ∈ O' ↔ x ∈ O) :
@@ -33,7 +33,7 @@ theorem copyIndex (s : K →+* M) {O : ValuationSubring K} {O' : ValuationSubrin
   have le : ∀ x y, O'.valuation (s x) ≤ O'.valuation (s y) ↔ O.valuation x ≤ O.valuation y := fun x y => by
     by_cases hyPos : y = 0
     · simp [hyPos]
-    · rw [app_le_app_iff O x hyPos, app_le_app_iff O' _ ((map_ne_zero s).2 hyPos), ← map_div₀, h]
+    · rw [valuation_le_iff_div_mem O x hyPos, valuation_le_iff_div_mem O' _ ((map_ne_zero s).2 hyPos), ← map_div₀, h]
   choose r hr using O.valuation_surjective
   have ev : ∀ x, O'.valuation (s (r (O.valuation x))) = O'.valuation (s x) := fun x =>
     le_antisymm ((le _ _).2 (hr _).le) ((le _ _).2 (hr _).ge)
@@ -56,14 +56,14 @@ theorem copyIndex (s : K →+* M) {O : ValuationSubring K} {O' : ValuationSubrin
 
 variable {Γ : Type} [LinearOrderedCommGroupWithZero Γ]
 
-theorem complex_rho_grade_one_blocks {a a' b H : Γ} {n n' m : ℕ} (h : a ≠ 0) (h' : a' ≠ 0) (h'' : b ≠ 0) (e : b * H ^ m = a * H ^ n * (a' * H ^ n')) :
+theorem pow_comparison_of_mul_eq {a a' b H : Γ} {n n' m : ℕ} (h : a ≠ 0) (h' : a' ≠ 0) (h'' : b ≠ 0) (e : b * H ^ m = a * H ^ n * (a' * H ^ n')) :
     b / (a * a') * H ^ m ≤ H ^ (n + n') ∧ a * a' / b * H ^ (n + n') ≤ H ^ m := by
   have e' : b * H ^ m = a * a' * H ^ (n + n') := by rw [e, pow_add, mul_mul_mul_comm]
   constructor
   · rw [div_mul_eq_mul_div, e', mul_div_cancel_left₀ _ (mul_ne_zero h h')]
   · rw [div_mul_eq_mul_div, ← e', mul_div_cancel_left₀ _ h'']
 
-theorem complex_rho_grade_two_blocks {ι : Type} [Fintype ι] {p f g : ι → Γ} {a a' b H : Γ} {n n' : ℕ} (h' : a' ≠ 0) (H0 : H ≠ 0)
+theorem prod_bound_and_factor_bound {ι : Type} [Fintype ι] {p f g : ι → Γ} {a a' b H : Γ} {n n' : ℕ} (h' : a' ≠ 0) (H0 : H ≠ 0)
     (l : ∀ s, p s * f s ≤ g s) (f670928 : ∏ s, p s = b) (hEq6 : ∏ s, f s = a * H ^ n) (eg : ∏ s, g s = a' * H ^ n') :
     b * a / a' * H ^ n ≤ H ^ n' ∧ (n ≤ n' → ∀ s, p s ≠ 0 → b * a / a' / p s * g s ≤ f s * H ^ (n' - n)) := by
   classical

@@ -10,7 +10,7 @@ open MvPolynomial Module
 namespace SmoothHypersurfaces2.JacobianAndLatticeBounds
 variable {n : ℕ}
 
-theorem scaleChain {F : MvPolynomial (Fin n) ℤ} {D : ℤ} (h : ∀ i, ∃ N : ℕ, (D : MvPolynomial (Fin n) ℤ) * X i ^ N ∈ Ideal.span (insert F (Set.range fun j => pderiv j F)))
+theorem eq_zero_of_jacobian_certificate {F : MvPolynomial (Fin n) ℤ} {D : ℤ} (h : ∀ i, ∃ N : ℕ, (D : MvPolynomial (Fin n) ℤ) * X i ^ N ∈ Ideal.span (insert F (Set.range fun j => pderiv j F)))
     {A : Type} [CommRing A] (u : IsUnit (D : A)) (k : Type) [Field k] (φ : A →+* k) (x : Fin n → k) (h0 : eval₂ φ x (map (Int.castRingHom A) F) = 0)
     (h1 : ∀ i, eval₂ φ x (pderiv i (map (Int.castRingHom A) F)) = 0) : x = 0 := by
   funext i
@@ -43,7 +43,7 @@ theorem low {F : MvPolynomial (Fin n) ℤ} {D : ℤ} {d : ℕ} (hF : F.IsHomogen
   rw [map_mul (eval₂Hom _ _), map_mul (eval₂Hom _ _), map_pow, eval₂Hom_X', map_natCast, map_intCast, ← mul_assoc, map_mul O.valuation _ (x i ^ N), map_pow, hi, one_pow, mul_one] at this
   exact lt_irrefl _ this
 
-theorem localShiftPoint (P P' : Matrix (Fin n) (Fin n) ℤ) (s : ℤ) (s0 : s ≠ 0) (h : P' * P = s • 1) (h' : P * P' = s • 1) : ∃ Q : (Fin n → ℤ) →+ EuclideanSpace ℝ (Fin n), (∀ x, x ≠ 0 → 1 ≤ ‖Q x‖) ∧
+theorem exists_lattice_map_of_mul_eq_smul_one (P P' : Matrix (Fin n) (Fin n) ℤ) (s : ℤ) (s0 : s ≠ 0) (h : P' * P = s • 1) (h' : P * P' = s • 1) : ∃ Q : (Fin n → ℤ) →+ EuclideanSpace ℝ (Fin n), (∀ x, x ≠ 0 → 1 ≤ ‖Q x‖) ∧
     ∀ (c : ℝ) (b : Basis (Fin n) ℤ (Fin n → ℤ)), (∀ x j, |(b.repr x j : ℝ)| ≤ c * ‖Q x‖) → ∃ u : GL (Fin n) ℤ, ∀ i j, |((P' * u.val) i j : ℝ)| ≤ c * |(s : ℝ)| := by
   refine ⟨AddMonoidHom.mk' (fun x => WithLp.toLp 2 fun j => ((Matrix.vecMul x P j : ℤ) : ℝ)) fun x y => by ext j; simp [Matrix.add_vecMul], fun x x0 => ?_, fun c b hb => ?_⟩
   · obtain ⟨j, hj⟩ := Function.ne_iff.1 (show Matrix.vecMul x P ≠ 0 from fun e => x0 (by
@@ -65,7 +65,7 @@ theorem localShiftPoint (P P' : Matrix (Fin n) (Fin n) ℤ) (s : ℤ) (s0 : s �
   have := hb (P' i) j
   rwa [← e1, AddMonoidHom.mk'_apply, e2, EuclideanSpace.norm_single] at this
 
-theorem constraintMatrix {g : GL (Fin n) ℚ} {t : ℤ} (t0 : t ≠ 0) (h : ∀ i j, IsIntegral ℤ (t * g.val i j) ∧ IsIntegral ℤ (t * (g⁻¹).val i j)) : ∃ Q : (Fin n → ℤ) →+ EuclideanSpace ℝ (Fin n), (∀ x, x ≠ 0 → 1 ≤ ‖Q x‖) ∧
+theorem exists_lattice_map_of_integral_denominators {g : GL (Fin n) ℚ} {t : ℤ} (t0 : t ≠ 0) (h : ∀ i j, IsIntegral ℤ (t * g.val i j) ∧ IsIntegral ℤ (t * (g⁻¹).val i j)) : ∃ Q : (Fin n → ℤ) →+ EuclideanSpace ℝ (Fin n), (∀ x, x ≠ 0 → 1 ≤ ‖Q x‖) ∧
     ∀ (c : ℝ) (b : Basis (Fin n) ℤ (Fin n → ℤ)), (∀ x j, |(b.repr x j : ℝ)| ≤ c * ‖Q x‖) → ∃ u : GL (Fin n) ℤ, ∀ i j,
       ‖algebraMap ℚ ℂ (((g⁻¹).val * u.val.map (Int.castRingHom ℚ)) i j)‖ ≤ c * |(t : ℝ)| := by
   choose P hP using fun i j => IsIntegrallyClosed.isIntegral_iff.1 (h i j).1
@@ -73,7 +73,7 @@ theorem constraintMatrix {g : GL (Fin n) ℚ} {t : ℤ} (t0 : t ≠ 0) (h : ∀ 
   have e : (Int.castRingHom ℚ).mapMatrix (Matrix.of P) = (t : ℚ) • g.val := Matrix.ext hP
   have e' : (Int.castRingHom ℚ).mapMatrix (Matrix.of P') = (t : ℚ) • (g⁻¹).val := Matrix.ext hP'
   have inj : Function.Injective ((Int.castRingHom ℚ).mapMatrix (m := Fin n)) := Matrix.map_injective (RingHom.injective_int _)
-  obtain ⟨Q, hFirstProduct, hSecondProduct⟩ := localShiftPoint (.of P) (.of P') (t * t) (mul_ne_zero t0 t0)
+  obtain ⟨Q, hFirstProduct, hSecondProduct⟩ := exists_lattice_map_of_mul_eq_smul_one (.of P) (.of P') (t * t) (mul_ne_zero t0 t0)
     (inj (by rw [map_mul, e, e', map_zsmul, map_one, smul_mul_smul_comm, Units.inv_mul, ← Int.cast_mul, Int.cast_smul_eq_zsmul]))
     (inj (by rw [map_mul, e, e', map_zsmul, map_one, smul_mul_smul_comm, Units.mul_inv, ← Int.cast_mul, Int.cast_smul_eq_zsmul]))
   refine ⟨Q, hFirstProduct, fun c b hb => (hSecondProduct c b hb).imp fun u hu i j => ?_⟩
@@ -86,7 +86,7 @@ theorem constraintMatrix {g : GL (Fin n) ℚ} {t : ℤ} (t0 : t ≠ 0) (h : ∀ 
   rw [eq_ratCast, Complex.norm_ratCast]
   exact le_of_mul_le_mul_left this (abs_pos.2 (Int.cast_ne_zero.2 t0))
 
-theorem discriminant_estimates_le_bound {c c₂ c₃ hC5 d : ℕ} {N D B : ℝ} (hPos13 : 0 ≤ N) (importedConstantZero : 0 ≤ B) (hD : D ≤ c₂ * ((c + 1) * N ^ c) ^ c₂) (hB : B ≤ hC5 * (d * N * D)) :
+theorem scaled_product_pow_upper_bound {c c₂ c₃ hC5 d : ℕ} {N D B : ℝ} (hPos13 : 0 ≤ N) (importedConstantZero : 0 ≤ B) (hD : D ≤ c₂ * ((c + 1) * N ^ c) ^ c₂) (hB : B ≤ hC5 * (d * N * D)) :
     c₃ * (c₂ * ((c + 1) * N ^ c) ^ c₂) * B ^ d ≤ (c₃ * (c₂ * (c + 1) ^ c₂) * (hC5 * d * (c₂ * (c + 1) ^ c₂)) ^ d : ℕ) * N ^ (c * c₂ + (1 + c * c₂) * d) := by
   refine (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ importedConstantZero (hB.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hD (by positivity)) (by positivity))) d) (by positivity)).trans_eq ?_
   push_cast

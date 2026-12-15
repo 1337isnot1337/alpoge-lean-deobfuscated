@@ -44,14 +44,14 @@ theorem count_eq_of_identity_count_eq (c : A → L) {a b : Fin n → A} (h : lef
 end count
 
 theorem int_restricts_of_masked_pullback {R : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} (f : ∀ v, X v → Y v) (p : ∀ v, X v → Prop)
-    (hR : ∀ x, (∀ v, p v (x v)) → R x = T fun v => f v (x v)) (hRBound : ∀ x, ¬(∀ v, p v (x v)) → R x = 0) :
+    (hR : ∀ x, (∀ v, p v (x v)) → R x = T fun v => f v (x v)) (hSizePos2 : ∀ x, ¬(∀ v, p v (x v)) → R x = 0) :
     IntRestricts R T := by
   classical
   refine IntRestricts.sub2 (fun v a => if p v a then 1 else 0) f fun x => ?_
   by_cases hp : ∀ v, p v (x v)
   · simp [hp, hR x hp]
   · obtain ⟨v, hFailure⟩ := not_forall.1 hp
-    rw [hRBound x hp, prod_eq_zero (mem_univ v) (by simp [hFailure]), zero_mul]
+    rw [hSizePos2 x hp, prod_eq_zero (mem_univ v) (by simp [hFailure]), zero_mul]
 
 variable (c : ∀ v, X v → Λ v) (T : (∀ v, X v) → ℚ)
 

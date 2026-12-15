@@ -36,28 +36,28 @@ private theorem diagonal_sum_split_and_fixedPolar {g : LinearGroup p m} {d : ℕ
 
 private theorem stabilizerProj_diagonal_increment {g : LinearGroup p m} {d : ℕ} {j : Fin d → ℕ} (hj : ∀ k, j k ≤ m + 1) {l : Fin d} (hl : j l ≤ m) :
     stabilizerProj (restrictedCoords ι (diagonal2 g j)) (S.diagonalGeneratorSum γ ι g (Function.update j l (j l + 1))) = S.diagonalGeneratorSum γ ι g j := by
-  have exists_uniform_multiplier_of_lifts : ∀ k : Fin d, Uniform2 (coordForm ι (PrimeCoordinates.survives g k)) := fun k => nondegenerate_of_primitive (basis_isPrimitive g k)
+  have hSurvivesProperty : ∀ k : Fin d, Uniform2 (coordForm ι (PrimeCoordinates.survives g k)) := fun k => nondegenerate_of_primitive (basis_isPrimitive g k)
   have hl' : j l + 1 ≤ m + 1 := Nat.succ_le_succ hl
   have hj' : ∀ k, Function.update j l (j l + 1) k ≤ m + 1 := Function.forall_update_iff j (fun _ i => i ≤ m + 1) |>.2
     ⟨hl', fun k _ => hj k⟩
   obtain ⟨split, outputNode⟩ := S.diagonal_sum_split_and_fixedPolar (ι := ι) (g := g) hγ hj l
   let Z₁ : SampleDomain → ∀ k : {k : Fin d // k ≠ l}, ZMod (p ^ j k.1) := fun ω k => reduce2 p (j k.1) (coordForm ι (PrimeCoordinates.survives g k.1) ω)
-  obtain ⟨fn, hFactor8⟩ := diagonal_determinedBy_iff (ι := ι) (g := g) hj
+  obtain ⟨fn, hFnSpec⟩ := diagonal_determinedBy_iff (ι := ι) (g := g) hj
   have toPair : determinedBy (restrictedCoords ι (diagonal2 g j)) (pair2 Z₁ (reduce2 p (j l) ∘ coordForm ι (PrimeCoordinates.survives g l))) := fun ω ω' e =>
     fn ω ω' (funext fun k => (eq_or_ne k l).elim (fun h => h ▸ congrArg Prod.snd e)
       fun h => congrFun (congrArg Prod.fst e) ⟨k, h⟩)
   have ofPair : determinedBy (pair2 Z₁ (reduce2 p (j l) ∘ coordForm ι (PrimeCoordinates.survives g l))) (restrictedCoords ι (diagonal2 g j)) := fun ω ω' e =>
-    Prod.ext (funext fun k => congrFun (hFactor8 ω ω' e) k.1) (congrFun (hFactor8 ω ω' e) l)
+    Prod.ext (funext fun k => congrFun (hFnSpec ω ω' e) k.1) (congrFun (hFnSpec ω ω' e) l)
   have ind : Indep Z₁ (coordForm ι (PrimeCoordinates.survives g l)) :=
     (indep_remaining_coord_forms g l).mono (fun _ _ e => funext fun k => congrArg (reduce2 p (j k.1)) (congrFun e k)) fun _ _ e => e
   have fix : Invariant2 Z₁ (coneSum (Finset.univ.erase l) fun k => S.G γ (m + 1) (j k) (coordForm ι (PrimeCoordinates.survives g k))) :=
-    (stabilizer_fixed_closed_subcone Z₁).1.coneSum fun k hk => (S.generator_fixed_by_reduced_stabilizer hγ (hj k) (exists_uniform_multiplier_of_lifts k)).mono
+    (stabilizer_fixed_closed_subcone Z₁).1.coneSum fun k hk => (S.generator_fixed_by_reduced_stabilizer hγ (hj k) (hSurvivesProperty k)).mono
       fun _ _ e => congrFun e ⟨k, Finset.ne_of_mem_erase hk⟩
   rw [(S.diagonal_sum_split_and_fixedPolar hγ hj' l).1, Function.update_self,
     finsetBoxSum_congr fun k hk => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hk)], stabilizer_proj_eq_of_mutual_dep toPair ofPair,
     pair_proj_box_of_indep (Z := reduce2 p (j l) ∘ coordForm ι (PrimeCoordinates.survives g l)) ind (fun _ _ e => congrArg (reduce2 p (j l)) e) outputNode fix
-      ((S.up_symmetric hγ hl').eqv.perm_apply_eq_of_fixes_torsion (exists_uniform_multiplier_of_lifts l)),
-    S.stabilizerProj_generator_succ hγ hl' (exists_uniform_multiplier_of_lifts l), split]
+      ((S.up_symmetric hγ hl').eqv.perm_apply_eq_of_fixes_torsion (hSurvivesProperty l)),
+    S.stabilizerProj_generator_succ hγ hl' (hSurvivesProperty l), split]
 
 private theorem gram_antitone_of_fixed (h : N'.FG) (le : N ≤ N') {u : W.M.F} (hu : Invariant2 (restrictedCoords ι N) u) :
     pairing2 (S.finiteBlockFiltration γ ι N') u ≤ pairing2 (S.finiteBlockFiltration γ ι N) u := by
@@ -77,8 +77,8 @@ private theorem gram_finiteBlock_of_le (h : N'.FG) (le : N ≤ N') :
 
 theorem stabilizerProj_finiteBlock_of_le (h : N'.FG) (le : N ≤ N') : stabilizerProj (restrictedCoords ι N) (S.finiteBlockFiltration γ ι N') = S.finiteBlockFiltration γ ι N := by
   obtain ⟨-, fix, norm⟩ := S.finiteBlockFiltration_properties (ι := ι) hγ (fg_of_le h le)
-  obtain ⟨mem, self, -, -, controlled_approx_of_same_point⟩ := subcone_projection_estimates (stabilizer_fixed_closed_subcone (restrictedCoords ι N)).1 (stabilizer_fixed_closed_subcone _).2 (S.finiteBlockFiltration γ ι N')
-  have close := controlled_approx_of_same_point _ fix
+  obtain ⟨mem, self, -, -, hProjEstimate⟩ := subcone_projection_estimates (stabilizer_fixed_closed_subcone (restrictedCoords ι N)).1 (stabilizer_fixed_closed_subcone _).2 (S.finiteBlockFiltration γ ι N')
+  have close := hProjEstimate _ fix
   have up := S.gram_antitone_of_fixed hγ h le mem
   have dist_eq := dist_sq_eq_norm_sq_sub_inner (S.finiteBlockFiltration γ ι N) (stabilizerProj (restrictedCoords ι N) (S.finiteBlockFiltration γ ι N'))
   rw [inner_comm, S.gram_finiteBlock_of_le hγ h le, ← norm] at close
@@ -105,9 +105,9 @@ private theorem gram_inf_and_box_sup_inf (h : N.FG) (h' : N'.FG) :
   rw [(S.finiteBlockFiltration_properties hγ hs).2.2, (S.finiteBlockFiltration_properties hγ (fg_of_le h inf_le_left)).2.2, inner_comm,
     S.gram_finiteBlock_of_le hγ hs inf_le_sup] at right
   have prod := inner_box_left_of_compatible (S.finiteBlockFiltration γ ι (N ⊔ N') ⊞₂ S.finiteBlockFiltration γ ι (N ⊓ N')) (S.finiteBlockFiltration γ ι N) (S.finiteBlockFiltration γ ι N')
-  have hInner1 := inner_box_left_of_compatible (S.finiteBlockFiltration γ ι N) (S.finiteBlockFiltration γ ι (N ⊔ N')) (S.finiteBlockFiltration γ ι (N ⊓ N'))
+  have hBlockComparison := inner_box_left_of_compatible (S.finiteBlockFiltration γ ι N) (S.finiteBlockFiltration γ ι (N ⊔ N')) (S.finiteBlockFiltration γ ι (N ⊓ N'))
   have hInner2 := inner_box_left_of_compatible (S.finiteBlockFiltration γ ι N') (S.finiteBlockFiltration γ ι (N ⊔ N')) (S.finiteBlockFiltration γ ι (N ⊓ N'))
-  rw [S.gram_finiteBlock_of_le hγ hs le_sup_left, inner_comm, S.gram_finiteBlock_of_le hγ h inf_le_left, inner_comm] at hInner1
+  rw [S.gram_finiteBlock_of_le hγ hs le_sup_left, inner_comm, S.gram_finiteBlock_of_le hγ h inf_le_left, inner_comm] at hBlockComparison
   rw [S.gram_finiteBlock_of_le hγ hs le_sup_right, inner_comm, S.gram_finiteBlock_of_le hγ h' inf_le_right, inner_comm] at hInner2
   have le := S.gram_finiteBlock_le_inf (ι := ι) hγ h h'
   have dist_eq := dist_sq_eq_norm_sq_sub_inner (S.finiteBlockFiltration γ ι (N ⊔ N') ⊞₂ S.finiteBlockFiltration γ ι (N ⊓ N')) (S.finiteBlockFiltration γ ι N ⊞₂ S.finiteBlockFiltration γ ι N')

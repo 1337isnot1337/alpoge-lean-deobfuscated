@@ -165,7 +165,7 @@ theorem extendedLocalDefect_reindex {ι' κ' : Type} [Fintype ι'] [Fintype κ']
     localMapDefect]
 theorem extendedLocalDefect_renaming (g : finiteRenamingGroup CoordSlot) (t : Matrix κ ι ℤ) (S : A.M.Sub ι) :
     A.localMapDefect ℓ t ((A.act.hom g).app ι S) = A.localMapDefect ℓ t S := by
-  rw [localMapDefect, ← (A.act.hom g).mapCompat, ← A.actionCompat, ← A.actionCompat, ← (A.localAction ℓ).map g t _ (frobenius_lift_mem ℓ S),
+  rw [localMapDefect, ← (A.act.hom g).mapComm, ← A.actionCompat, ← A.actionCompat, ← (A.localAction ℓ).map g t _ (frobenius_lift_mem ℓ S),
     (A.localAction ℓ).rel g _ (frobenius_lift_mem ℓ _) _ ((A.pl ℓ).T.mapMem t _ (frobenius_lift_mem ℓ S)), localMapDefect]
 theorem joinDefect_eq_localDefect [DecidableEq ι] (S S' : A.M.Sub ι) :
     A.localJoinDefect ℓ S S' = A.localDefect ℓ (Matrix.fromCols (1 : Matrix ι ι ℤ) 1) (blockSum2 S S') := by
@@ -205,7 +205,7 @@ theorem red_top : A.red P (⊤ : A.M.Sub ι) = ⊤ :=
 theorem red_bot : A.red P (⊥ : A.M.Sub ι) = ⊥ :=
   (FiniteRankModel.eq_of_le_of_dim_le bot_le (by rw [A.dim_red, FiniteRankModel.dim_bot, FiniteRankModel.dim_bot])).symm
 private theorem map_red_le_of_map_le {t : Matrix κ ι ℤ} {S : A.M.Sub ι} {S' : A.M.Sub κ} (h : S.map (intMatrixCast ℚ t) ≤ S') :
-    (A.red P S).map (intMatrixCast _ t) ≤ A.red P S' := (A.composed_map_le P t S).1.trans ((A.red P).monotone h)
+    (A.red P S).map (intMatrixCast _ t) ≤ A.red P S' := (A.red_shift_bounds P t S).1.trans ((A.red P).monotone h)
 theorem red_sigmaTensor (U : ι → A.M.Sub Unit) : A.red P (LocalModels.productSub U) = LocalModels.productSub fun j => A.red P (U j) := by
   classical
   rw [sigma_tensor_eq_inf_comap, sigma_tensor_eq_inf_comap]
@@ -231,7 +231,7 @@ theorem red_image_kernel_dist_le (t : Matrix κ ι ℤ) (S : A.M.Sub ι) (X : (A
     ValuedLattice.dist2 (A.red P (commutant_bound_of_pow_sub t S)) (X.map (intMatrixCast _ t) : (A.res P).M.Sub κ) +
       ValuedLattice.dist2 (A.red P (nsmul_eq_zero_of_mem_kernel t S)) (X ⊓ SubmoduleModel.Sub.comap2 (intMatrixCast _ t) ⊥) ≤
     ValuedLattice.dist2 (A.red P S) X + 2 * A.localDefect P t S := by
-  obtain ⟨hle, hrel⟩ := A.composed_map_le P t S
+  obtain ⟨hle, hrel⟩ := A.red_shift_bounds P t S
   have hRedLeInf : A.red P (nsmul_eq_zero_of_mem_kernel t S) ≤ A.red P S ⊓ Sub.comap2 (intMatrixCast _ t) ⊥ := red_bot (ι := κ) P ▸ red_inf_comap_le P t S ⊥
   have h₁ : ValuedLattice.dist2 (A.red P (commutant_bound_of_pow_sub t S)) ((A.red P S).map (intMatrixCast _ t) : (A.res P).M.Sub κ) ≤ A.localDefect P t S := by
     rw [FiniteRankModel.valDist_of_le hle, ← FiniteRankModel.rel_toReal_eq_dim_sub hle]

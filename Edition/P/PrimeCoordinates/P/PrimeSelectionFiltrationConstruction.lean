@@ -75,17 +75,17 @@ theorem exists_self_pairing_filtration (hL : L.IsExtremal) : ∃ w : FrobeniusPr
   have hfin : w.HasFiniteDegree2 := (model_satisfies_limit_condition L).fin.smul _
   have hSquareEqHalfPairing : norm2 w ^ 2 = pairing4 L L / 2 := by
     rw [hw, normOf_smul, interpolated_shift_norm_sq, hS, NNReal.coe_inv, hm', inv_mul_cancel_left₀ hp', norm_coordinate_sq_eq_half]
-  have hdeg : indexWeight L w = (p - 1) * (pairing4 L L / 2) := by
+  have hIndexWeightEq : indexWeight L w = (p - 1) * (pairing4 L L / 2) := by
     have h₁ : indexWeight L w = (((p : ℝ≥0) - 1)⁻¹ : ℝ≥0) * indexWeight L (saturated_of_lift_base L) := ProjectiveFiltration.filtrationScore_smul _ _ _ _
     rw [h₁, index_weight_model_eq_sq, hS, mul_pow, norm_coordinate_sq_eq_half, NNReal.coe_inv, hm']
     field_simp
-  rw [compatible_pairing_sum_formula] at hdeg
+  rw [compatible_pairing_sum_formula] at hIndexWeightEq
   obtain ⟨h₁, h₂⟩ := eq_of_pair_bounds_and_sum (x := fun s => ProjectiveFiltration.localPairing (embed2 p s) (L.coordinateSetoid s) w) (n := pairing4 L L / 2) (D := w.degree4)
     (fun s => by
       have := two_mul_local_pairing_le_norm_sq_add (embed2 p s) (L.coordinateSetoid s) w
       rw [norm_coordinate_sq_eq_half, hSquareEqHalfPairing] at this
       linarith)
-    (fun s t hst => opposite_local_pairings_le_degree ((embed2 p).injective.ne hst) (L.opposite_projective_midpoints hst) hfin) hdeg.ge
+    (fun s t hst => opposite_local_pairings_le_degree ((embed2 p).injective.ne hst) (L.opposite_projective_midpoints hst) hfin) hIndexWeightEq.ge
   exact ⟨w, ⟨hfin, hSquareEqHalfPairing, h₁, h₁, by linarith⟩, by rw [hw, ← mul_smul, mul_inv_cancel₀ hm, _root_.one_smul]⟩
 
 section
@@ -107,28 +107,28 @@ include hw
 
 theorem gram_constantLift_eq_neg_half (e) : pairing2 w (ProjectiveFiltration.constantLift _ (B.coordinateSetoid e)) = -pairing4 L B / 2 := by
   have hB : Compatible3 L B := h.realizations_compatible h.1 B.compatible_refl
-  obtain ⟨t, u, het, hSpan2, htu⟩ := exists_two_distinct_other_points e
-  rw [(hw.eventual_base_mem het hSpan2 htu).gram_constantLift (orthogonal_of_distinct_coordinates hB.symm het), gram_distinct_coordinates hB hSpan2.symm]
+  obtain ⟨t, u, het, heu, htu⟩ := exists_two_distinct_other_points e
+  rw [(hw.eventual_base_mem het heu htu).gram_constantLift (orthogonal_of_distinct_coordinates hB.symm het), gram_distinct_coordinates hB heu.symm]
 
 theorem norm_sq_box_constantLift (e) : norm2 (w ⊞₂ ProjectiveFiltration.constantLift _ (B.coordinateSetoid e)) ^ 2 = pairing4 G G / 2 := by
   obtain ⟨h₁, h₂, h₃⟩ := pairing_decomposition h
   rw [normOf_box_sq, hw.norm_sq_eq_weighted_step_sum, ← inner_self, ProjectiveFiltration.gram_constantLift, gram_same_coordinate B.compatible_refl, gram_constantLift_eq_neg_half hw h]
   linarith
 
-theorem frame_box_constantLift {s e c} (hse : s ≠ e) (hFourK : s ≠ c) (hec : e ≠ c) :
+theorem frame_box_constantLift {s e c} (hse : s ≠ e) (hScaled8 : s ≠ c) (hScaledUpper : e ≠ c) :
     Frame (w ⊞₂ ProjectiveFiltration.constantLift _ (B.coordinateSetoid e)) (embed2 p s) (embed2 p e) (embed2 p c) (L.coordinateSetoid s) (L.coordinateSetoid e) (G.coordinateSetoid c) := by
   obtain ⟨h₁, h₂, h₃⟩ := pairing_decomposition h
   have hB : Compatible3 L B := h.realizations_compatible h.1 B.compatible_refl
   have hfin : ProjectiveFiltration.HasFiniteDegree2 (w ⊞₂ ProjectiveFiltration.constantLift _ (B.coordinateSetoid e)) := hw.fin.box (constant_lift_has_finite_degree _)
-  have hdeg := three_point_score_add_gram_le ((embed2 p).injective.ne hse) ((embed2 p).injective.ne hFourK) ((embed2 p).injective.ne hec)
+  have hIndexWeightEq := three_point_score_add_gram_le ((embed2 p).injective.ne hse) ((embed2 p).injective.ne hScaled8) ((embed2 p).injective.ne hScaledUpper)
     (L.coordinateSetoid s) (L.coordinateSetoid e) (G.coordinateSetoid c) (B.coordinateSetoid e) hw.fin
-  rw [hw.con, hw.con, hw.dg, gram_distinct_coordinates hB hse, gram_same_coordinate hB, gram_distinct_coordinates h.1 hec.symm, pairing_comm2 G B] at hdeg
+  rw [hw.con, hw.con, hw.dg, gram_distinct_coordinates hB hse, gram_same_coordinate hB, gram_distinct_coordinates h.1 hScaledUpper.symm, pairing_comm2 G B] at hIndexWeightEq
   have hcon := ProjectiveFiltration.local_pairing_add_limit_le w (embed2 p c) (L.coordinateSetoid c) (B.coordinateSetoid e)
-  rw [← coordinate_eq_box_of_ne h hec.symm, hw.con, inner_comm, gram_constantLift_eq_neg_half hw h] at hcon
+  rw [← coordinate_eq_box_of_ne h hScaledUpper.symm, hw.con, inner_comm, gram_constantLift_eq_neg_half hw h] at hcon
   have htwo := opposite_local_pairings_le_degree ((embed2 p).injective.ne hse) (L.opposite_projective_midpoints hse) hfin
   have hle := two_mul_local_pairing_le_norm_sq_add (embed2 p c) (G.coordinateSetoid c) (w ⊞₂ ProjectiveFiltration.constantLift _ (B.coordinateSetoid e))
   rw [norm_coordinate_sq_eq_half, norm_sq_box_constantLift hw h] at hle
-  refine ⟨(embed2 p).injective.ne hse, (embed2 p).injective.ne hFourK, (embed2 p).injective.ne hec, L.opposite_projective_midpoints hse, hfin, ?_, ?_⟩
+  refine ⟨(embed2 p).injective.ne hse, (embed2 p).injective.ne hScaled8, (embed2 p).injective.ne hScaledUpper, L.opposite_projective_midpoints hse, hfin, ?_, ?_⟩
   · linarith
   · rw [norm_coordinate_sq_eq_half, norm_sq_box_constantLift hw h]
     linarith
@@ -144,9 +144,9 @@ theorem box_constantLift_independent (s e) : w ⊞₂ ProjectiveFiltration.const
   · rw [hse]
   obtain ⟨h₁, h₂, h₃⟩ := pairing_decomposition h
   have hB : Compatible3 L B := h.realizations_compatible h.1 B.compatible_refl
-  obtain ⟨c, hFourK, hec⟩ := exists_point_ne_both s e
-  have h₄ := (frame_box_constantLift hw h hse hFourK hec).gram_constantLift (orthogonal_of_distinct_coordinates hB.symm hse)
-  rw [gram_distinct_coordinates h.1 hFourK.symm, pairing_comm2 G B] at h₄
+  obtain ⟨c, hScaled8, hScaledUpper⟩ := exists_point_ne_both s e
+  have h₄ := (frame_box_constantLift hw h hse hScaled8 hScaledUpper).gram_constantLift (orthogonal_of_distinct_coordinates hB.symm hse)
+  rw [gram_distinct_coordinates h.1 hScaled8.symm, pairing_comm2 G B] at h₄
   have h₅ := inner_box_left_of_compatible (w ⊞₂ ProjectiveFiltration.constantLift _ (B.coordinateSetoid e)) w (ProjectiveFiltration.constantLift _ (B.coordinateSetoid s))
   have h₆ := half_pairing_le_gram_box hw h e
   rw [inner_comm] at h₆
@@ -172,8 +172,8 @@ theorem prescribed_pairing_box_constantLift (e) : PrescribedPairingFiltration L 
     rw [show pairing4 L L / 2 + pairing4 L L / 2 - 2 * (pairing4 L L / 2 - 0) = 0 by ring, Real.sqrt_zero] at h₂
     linarith [half_pairing_le_gram_box hw h e]
   refine ⟨hfin, norm_sq_box_constantLift hw h e, hPairingEqHalf, hcon, le_antisymm ?_ ?_⟩
-  · obtain ⟨t, u, het, hSpan2, htu⟩ := exists_two_distinct_other_points e
-    have h₁ := (frame_box_constantLift hw h het.symm htu hSpan2).dg
+  · obtain ⟨t, u, het, heu, htu⟩ := exists_two_distinct_other_points e
+    have h₁ := (frame_box_constantLift hw h het.symm htu heu).dg
     rw [hcon, hcon] at h₁
     linarith
   · obtain ⟨t, het, -⟩ := exists_point_ne_both e e

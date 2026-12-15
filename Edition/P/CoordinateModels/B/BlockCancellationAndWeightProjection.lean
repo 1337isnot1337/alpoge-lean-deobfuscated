@@ -24,7 +24,7 @@ def Over (𝒩 : Set (Condition p m)) (x : Ω.F) : Prop :=
 def CommutesOver (𝒩 : Set (Condition p m)) (φ : Compatibility Ω) : Prop :=
   ∀ (M : FiniteRankModel.{0} (PrimeFieldClosure p)) (Φ : Ω.toSubmoduleModel.Hom M.toSubmoduleModel) (h : FiniteRankModel.PreservesDim Φ) (n : GradingRep M),
     (∀ N ∈ 𝒩, n.CancelsOnSteps (mapFilt h (X.ζ N))) → n.commutesWithCalc (liftEndo Φ φ)
-variable {X} {𝒩 family2 : Set (Condition p m)} {x y : Ω.F} {φ ψ : Compatibility Ω} {c : ℝ}
+variable {X} {𝒩 otherSet : Set (Condition p m)} {x y : Ω.F} {φ ψ : Compatibility Ω} {c : ℝ}
 theorem Over.zeta {N : Condition p m} (h : N ∈ 𝒩) : X.Over 𝒩 (X.ζ N) := fun _ _ _ _ hn => hn N h
 theorem Over.box (h : X.Over 𝒩 x) (h' : X.Over 𝒩 y) : X.Over 𝒩 (x ⊞₂ y) := fun M Φ l n hn => by
   rw [mapFilt, FiniteRankModel.isoTransfer_add]
@@ -82,14 +82,14 @@ private theorem exists_line_cancellation_grading (X : TorusOrbits m Ω κ) (g : 
       (∀ N ∈ {N | compatibleAt g l N}, n.CancelsOnSteps (mapFilt h (X.ζ N))) ∧
       ∀ {N : Condition p m} {x : Ω.F}, N.FG → N ≤ hyp g l → X.Over {N | compatibleAt g l N} x → n.CancelsOnSteps (mapFilt h (x ⊞₂ X.ζ N)) ∧
         mapFilt h (x ⊞₂ X.ζ (N ⊔ linearCombo (PrimeCoordinates.survives g l) j)) = mapFilt h (x ⊞₂ X.ζ N) ⊞₂ n.up := by
-  obtain ⟨M, Φ, h, o, of_equiv2, eval_pairing_cancels⟩ := X.slotIndex g l j hj
+  obtain ⟨M, Φ, h, o, of_equiv2, eval_pairing_cancels⟩ := X.hExistsOpposite g l j hj
   let n : GradingRep M := ⟨mapFilt h (X.ζ (linearCombo (PrimeCoordinates.survives g l) j)), o, of_equiv2⟩
   have off : ∀ N ∈ {N | compatibleAt g l N}, n.CancelsOnSteps (mapFilt h (X.ζ N)) := fun N hN => eval_pairing_cancels N (.inr hN)
   refine ⟨M, Φ, h, n, off, fun {N x} hN hN' hx => ⟨(hx.box (.zeta (.inl ⟨hN, hN'⟩))) M Φ h n off, ?_⟩⟩
   rw [X.zeta_sup_disjoint (.inl hN) (.inl (linePoint_fg _ _)) (CoordinateSplitting.disjoint_linePoint_of_le_hyp hN' j)]
   simp only [mapFilt, FiniteRankModel.isoTransfer_add]
   exact (n.of_equiv2.box_assoc_of_compatible (hx M Φ h n off) (off N (.inl ⟨hN, hN'⟩))).symm
-section inWidth
+section depth5
 variable {g : LinearGroup p m} {l j : ℕ} (hj : j ≤ m + 1) {N : Condition p m} (hN : N.FG) (hN' : N ≤ hyp g l)
   (hx : X.Over {N | compatibleAt g l N} x) (hy : X.Over {N | compatibleAt g l N} y)
 include hj hN hN' hx hy
@@ -105,7 +105,7 @@ theorem is_eigen_cancel_line (hφ : X.CommutesOver {N | compatibleAt g l N} φ)
   rw [← eigen_mapFilt_iff size2, (add hN hN' hx).2, (add hN hN' hy).2] at h
   exact (eigen_mapFilt_iff size2).1
     (h.field_point_ext_of_base_change n.of_equiv2 (add hN hN' hx).1 (add hN hN' hy).1 (GradingRep.commutesWithCalc_iff.1 (hφ M Φ size2 n off)).2)
-end inWidth
+end depth5
 theorem controlled_approx_cancel_finset_lines (g : LinearGroup p m) (s : Finset ℕ) {j : ℕ → ℕ} (hj : ∀ l ∈ s, j l ≤ m + 1)
     (hx : ∀ l ∈ s, X.Over {N | compatibleAt g l N} x) (hy : ∀ l ∈ s, X.Over {N | compatibleAt g l N} y)
     (h : ControlledApprox (x ⊞₂ X.ζ (⨆ l ∈ s, linearCombo (PrimeCoordinates.survives g l) (j l))) (y ⊞₂ X.ζ (⨆ l ∈ s, linearCombo (PrimeCoordinates.survives g l) (j l))) c) :

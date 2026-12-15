@@ -94,7 +94,7 @@ theorem scale2 (h : WeightedDegeneration S ws T wt) (n : ℕ) :
     hw _ _ (prod_ne_zero_iff.1 hz i (mem_univ i)) fun v => prod_ne_zero_iff.1 (hx v) i (mem_univ i)⟩
 
 theorem comap2 (h : WeightedDegeneration S ws T wt) (f : ∀ v, Z v → X v) (p : ∀ v, Z v → Prop) {R : (∀ v, Z v) → ℚ} {wr : (∀ v, Z v) → ℝ}
-    (hR : ∀ x, (∀ v, p v (x v)) → R x = S fun v => f v (x v)) (hRBound : ∀ x, ¬(∀ v, p v (x v)) → R x = 0)
+    (hR : ∀ x, (∀ v, p v (x v)) → R x = S fun v => f v (x v)) (hSizePos2 : ∀ x, ¬(∀ v, p v (x v)) → R x = 0)
     (hr : ∀ x, (∀ v, p v (x v)) → wr x ≤ ws fun v => f v (x v)) : WeightedDegeneration R wr T wt := by
   classical
   obtain ⟨A, e, hA, hw⟩ := h
@@ -103,28 +103,28 @@ theorem comap2 (h : WeightedDegeneration S ws T wt) (f : ∀ v, Z v → X v) (p 
     intro x
     by_cases hp : ∀ v, p v (x v)
     · simpa only [polynomialLocalApply, hp, ite_true, hR x hp] using hA fun v => f v (x v)
-    · refine ⟨0, ?_, by simp [hRBound x hp]⟩
+    · refine ⟨0, ?_, by simp [hSizePos2 x hp]⟩
       obtain ⟨v, hWitness⟩ := not_forall.1 hp
       rw [mul_zero]
       exact sum_eq_zero fun z _ => by rw [prod_eq_zero (mem_univ v) (by simp [hWitness]), zero_mul]
   · have hp : ∀ v, p v (x v) := fun v => by_contra fun hWitness => hx v (ite_eq_right hWitness)
     exact (hr x hp).trans (hw _ z hz fun v => by simpa only [hp, ite_true] using hx v)
 
-theorem rename (h : WeightedDegeneration S ws T wt) (e : ∀ v, Z v ≃ Y v) {U : (∀ v, Z v) → ℚ} {wt2 : (∀ v, Z v) → ℝ}
-    (hU : ∀ z, U z = T fun v => e v (z v)) (hu : ∀ z, (wt fun v => e v (z v)) ≤ wt2 z) : WeightedDegeneration S ws U wt2 := by
+theorem rename (h : WeightedDegeneration S ws T wt) (e : ∀ v, Z v ≃ Y v) {U : (∀ v, Z v) → ℚ} {realWeight : (∀ v, Z v) → ℝ}
+    (hU : ∀ z, U z = T fun v => e v (z v)) (hu : ∀ z, (wt fun v => e v (z v)) ≤ realWeight z) : WeightedDegeneration S ws U realWeight := by
   obtain ⟨A, d, hA, hw⟩ := h
   refine ⟨fun v a b => A v a (e v b), d, hA.of_polynomial_apply_eq fun x => ?_, fun x z hz hx =>
     (hw x _ (hU z ▸ hz) hx).trans (hu z)⟩
   exact Fintype.sum_equiv (Equiv.piCongrRight e) _ _ fun z => by rw [hU]; rfl
 
 theorem cut2 {w : ℝ} (h : WeightedDegeneration S (fun _ => w) T wt) {U : (∀ v, Y v) → ℚ} (hU : ∀ z, w ≤ wt z → U z = T z)
-    (hU3 : ∀ z, wt z < w → U z = 0) : ∃ (A : ∀ v, X v → Y v → Polynomial ℤ) (e : ℕ), IntDegeneratesWith A e S U := by
+    (hZeroBelowWeight : ∀ z, wt z < w → U z = 0) : ∃ (A : ∀ v, X v → Y v → Polynomial ℤ) (e : ℕ), IntDegeneratesWith A e S U := by
   obtain ⟨A, e, hA, hw⟩ := h
   refine ⟨A, e, hA.of_polynomial_apply_eq fun x => sum_congr rfl fun z _ => ?_⟩
   rcases le_or_gt w (wt z) with hz | hz
   · rw [hU z hz]
   · by_cases hT : T z = 0
-    · rw [hU3 z hz, hT]
+    · rw [hZeroBelowWeight z hz, hT]
     · obtain ⟨v, hWitness⟩ := not_forall.1 fun hx => (hw x z hT hx).not_gt hz
       rw [prod_eq_zero (mem_univ v) (by simp [not_not.1 hWitness]), zero_mul, zero_mul]
 

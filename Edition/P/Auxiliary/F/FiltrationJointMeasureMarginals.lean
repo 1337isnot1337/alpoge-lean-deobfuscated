@@ -143,7 +143,7 @@ theorem memLp_two_id2 (x : Filtration2 L) : MemLp (fun a : ℝ => a) 2 x.extende
     refine memLp_two_of_lintegral_sq_lt_top m₁ ?_
     rw [lintegral_rpow_eq_lintegral_meas_le_mul _ (f := fun a => max a 0) (ae_of_all _ fun a => le_max_right a 0)
       m₁.aemeasurable two_pos]
-    refine ENNReal.mul_lt_top ENNReal.ofReal_lt_top (lintegral_weighted_tail_lt_top x.valid3 fun t ht => ?_)
+    refine ENNReal.mul_lt_top ENNReal.ofReal_lt_top (lintegral_weighted_tail_lt_top x.lowerIntegrable fun t ht => ?_)
     rw [← distribution_Ici]
     congr 2
     ext a
@@ -153,7 +153,7 @@ theorem memLp_two_id2 (x : Filtration2 L) : MemLp (fun a : ℝ => a) 2 x.extende
     rw [lintegral_rpow_eq_lintegral_meas_lt_mul _ (f := fun a => max (-a) 0)
       (ae_of_all _ fun a => le_max_right (-a) 0) m₂.aemeasurable two_pos]
     have int : IntegrableOn (fun t => -t * (mass2 L - val (x.step (-t)))) (Ioi 0) := by
-      have h := x.massEq
+      have h := x.upperIntegrable
       rw [← neg_zero] at h
       exact h.comp_neg_Ioi
     refine ENNReal.mul_lt_top ENNReal.ofReal_lt_top (lintegral_weighted_tail_lt_top int.neg fun t ht => ?_)

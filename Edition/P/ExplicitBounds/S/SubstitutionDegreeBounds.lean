@@ -101,11 +101,11 @@ private theorem degreeBound_inverseSeries (u : CoordIndex (fun _ : LiftedVar ι 
     (mul_le_mul_of_nonneg_right hi' hγ)
 
 private theorem degreeBound_scaled_variable
-    (u : CoordIndex (fun _ : LiftedVar ι φ s => n) → ℤ) (weightOffset : ℤ) {γ : ℤ} (hγ : 0 ≤ γ) (l : ι) (m j : ℕ)
-    (hx : WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K u) weightOffset j (wittVariables p (fun _ : LiftedVar ι φ s => n) K (Sum.inl l)))
+    (u : CoordIndex (fun _ : LiftedVar ι φ s => n) → ℤ) (baseWeight4 : ℤ) {γ : ℤ} (hγ : 0 ≤ γ) (l : ι) (m j : ℕ)
+    (hx : WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K u) baseWeight4 j (wittVariables p (fun _ : LiftedVar ι φ s => n) K (Sum.inl l)))
     (hν : WittAuxiliary.HasWittDegreeBound (WittAuxiliary.weightFiltration2 K u) γ j (homogenizingTail (ι := ι) (φ := φ) (s := s) p K n)) :
     (wittVariables p (fun _ : LiftedVar ι φ s => n) K (Sum.inl l) * truncatedInversePower p K n m).coeff j ∈
-      (WittAuxiliary.weightFiltration2 K u).F ((weightOffset + ((n : ℤ) - 1) * γ) * (p : ℤ) ^ j) :=
+      (WittAuxiliary.weightFiltration2 K u).F ((baseWeight4 + ((n : ℤ) - 1) * γ) * (p : ℤ) ^ j) :=
   (hx.mul (degreeBound_inverseSeries u hγ m j hν)) j le_rfl
 
 private theorem substitution_monomial_mem (k : ℕ) (τ : ι → ℝ)
@@ -137,13 +137,13 @@ private theorem substitution_mem_zero_filtration (k : ℕ) (τ : ι → ℝ)
   rwa [show Finsupp.weight (fun _ : CoordIndex (fun _ : ι => n) => (0 : ℤ)) a = 0 by
     simp [Finsupp.weight_apply]] at h
 
-private theorem substitution_monomial_weight (k : ℕ) (τ : ι → ℝ) (netParams : LiftedVar ι φ s → ℕ)
-    (c : ι → ℕ) (g : ℕ) (hc : ∀ l, netParams (Sum.inl l) ≤ c l) (hg : netParams homogVar ≤ g)
+private theorem substitution_monomial_weight (k : ℕ) (τ : ι → ℝ) (weights6 : LiftedVar ι φ s → ℕ)
+    (c : ι → ℕ) (g : ℕ) (hc : ∀ l, weights6 (Sum.inl l) ≤ c l) (hg : weights6 homogVar ≤ g)
     (a : WittMultiIndex (fun _ : ι => n)) (c₀ : K) :
-    weightedHomogenization (s := s) (φ := φ) p K n k τ (monomial a c₀) ∈ weightAtMost p _ K (fun l => (netParams l : ℝ))
+    weightedHomogenization (s := s) (φ := φ) p K n k τ (monomial a c₀) ∈ weightAtMost p _ K (fun l => (weights6 l : ℝ))
       (indexWeight p (fun l => (c l : ℝ)) a + ((n : ℝ) - 1) * indexWeight p (fun _ => (g : ℝ)) a) := by
   have hp : (0 : ℝ) < p := Nat.cast_pos.2 (Fact.out : p.Prime).pos
-  set u : CoordIndex (fun _ : LiftedVar ι φ s => n) → ℤ := fun v => ((netParams v.1.1 * p ^ v.1.2 : ℕ) : ℤ)
+  set u : CoordIndex (fun _ : LiftedVar ι φ s => n) → ℤ := fun v => ((weights6 v.1.1 * p ^ v.1.2 : ℕ) : ℤ)
     with hu
   have hG : ∀ v : CoordIndex (fun _ : ι => n),
       (wittVariables p (fun _ : LiftedVar ι φ s => n) K (Sum.inl v.1.1) *
@@ -157,7 +157,7 @@ private theorem substitution_monomial_weight (k : ℕ) (τ : ι → ℝ) (netPar
         (degreeBound_homogenizer u _ (fun j hj => by
           simp only [hu]; push_cast
           exact mul_le_mul_of_nonneg_right (by exact_mod_cast hg) (by positivity)) _))
-  have h := mem_weightAtMost_of_filtration2 netParams (substitution_monomial_mem k τ u _ hG a c₀)
+  have h := mem_weightAtMost_of_filtration2 weights6 (substitution_monomial_mem k τ u _ hG a c₀)
   rw [weight_add_smul, WittAuxiliary.weight_nat_cast, WittAuxiliary.weight_nat_cast] at h
   refine mem_weightAtMost_iff.2 fun b hb => (mem_weightAtMost_iff.1 h b hb).trans (le_of_eq ?_)
   have hCAux := indexWeight_mul_pow (p := p) c a

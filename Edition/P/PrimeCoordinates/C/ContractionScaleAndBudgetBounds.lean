@@ -12,7 +12,7 @@ public import P.PrimeCoordinates.T.TowerShiftConditionsAndBudgets
 open Filter Topology MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace AuxiliaryTheory.PrimeCoordinates.IteratedContraction
+namespace AuxiliaryTheory.PrimeCoordinates.EventMeasure
 open MetricCone
 
 theorem variance_le_two {η : ℝ} (h₀ : 0 ≤ η) (h₁ : η ≤ 1) : dyadicScale η ≤ η := by
@@ -150,4 +150,4 @@ theorem eventually_sqrt_error_le_scaled_bound (a : ℕ) : ∀ᶠ s : Sc in scale
     _ ≤ √s.lam * √s.lam := by gcongr
     _ = s.lam := Real.mul_self_sqrt (by linarith)
 
-end AuxiliaryTheory.PrimeCoordinates.IteratedContraction
+end AuxiliaryTheory.PrimeCoordinates.EventMeasure

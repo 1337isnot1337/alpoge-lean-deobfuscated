@@ -152,7 +152,7 @@ theorem jointMeasure_eq_map (hx : Φ.Rep f x) (hy : Φ.Rep g y) : jointMeasure x
 
 theorem integral_weighted_rep_mul_eq_zero (hx : Φ.Rep f x) (hy : Φ.Rep g y) (hz : Φ.Rep h z)
     (inf : ∀ a b, 0 ≤ pairing2 (indicator2 (y.step a ⊓ z.step b)) x) (sup : ∀ a b, 0 ≤ pairing2 (indicator2 (y.step a ⊔ z.step b)) x)
-    (hy0 : ∀ a, pairing2 (indicator2 (y.step a)) x = 0) (hZero : ∀ b, pairing2 (indicator2 (z.step b)) x = 0) {F : ℝ × ℝ → ℝ}
+    (hy0 : ∀ a, pairing2 (indicator2 (y.step a)) x = 0) (hZNonneg3 : ∀ b, pairing2 (indicator2 (z.step b)) x = 0) {F : ℝ × ℝ → ℝ}
     (hF : Measurable F) (boundedBy_dual : Integrable (fun ω => f ω * F (g ω, h ω)) ν) : ∫ ω, f ω * F (g ω, h ω) ∂ν = 0 := by
   have int : Integrable f ν := (Φ.memLp hx).integrable one_le_two
   refine integral_mul_eq_zero_of_upper_rect (Φ.measurable_coe_real hx) int ((Φ.measurable_coe_real hy).prodMk (Φ.measurable_coe_real hz)) (fun a b => ?_) hF boundedBy_dual
@@ -161,7 +161,7 @@ theorem integral_weighted_rep_mul_eq_zero (hx : Φ.Rep f x) (hy : Φ.Rep g y) (h
   have h₁ := inf a b
   have h₂ := sup a b
   have h₃ := hy0 a
-  have h₄ := hZero b
+  have h₄ := hZNonneg3 b
   rw [(hRatY.inf2 hRatZ).inner_eq_integral_mul hx] at h₁
   rw [(hRatY.sup2 hRatZ).inner_eq_integral_mul hx] at h₂
   rw [hRatY.inner_eq_integral_mul hx] at h₃

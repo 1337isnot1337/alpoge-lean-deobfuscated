@@ -26,9 +26,9 @@ variable (Z : Full2)
 structure Local2 (ℓ : ℕ) where
   R : Realization PartitionPath.IsAdapted2 (Z.Δ ℓ)
   act : R.T.GroupAction2 (finiteRenamingGroup CoordSlot)
-  hActMove : ∀ (g : finiteRenamingGroup CoordSlot) x, x.IsAdapted2 → act.app g (R.U x) = R.U (x.move g.1)
+  act_on_move : ∀ (g : finiteRenamingGroup CoordSlot) x, x.IsAdapted2 → act.app g (R.U x) = R.U (x.move g.1)
   placeEmbedding : PlaceEmbedding Z.M R.T
-  hFrobStep : ∀ x b, x.IsAdapted2 → placeEmbedding.transferMap ((Z.F x).step b) = R.upperRay x b
+  step_eq_of_adapted : ∀ x b, x.IsAdapted2 → placeEmbedding.transferMap ((Z.F x).step b) = R.upperRay x b
 
 theorem range_labeled_eq_image : Set.range (stepAt PartitionPath.IsAdapted2 Z.F) = stepSet PartitionPath.IsAdapted2 Z.F := by
   ext U
@@ -60,8 +60,8 @@ theorem act_frobeniusLift_comm (g : finiteRenamingGroup CoordSlot) {ι : Type} [
   have e : (Z.toEquivariantModel2.act.hom g).app Unit ((Z.F x).step b) = (Z.F (x.move g.1)).step b :=
     Z.toEquivariantModel2.act_filtration_step g x b hx
   refine Eq.trans ?_ (congrArg D.placeEmbedding.transferMap e).symm
-  rw [D.hFrobStep x b hx, D.hFrobStep _ b (hx.move g.2)]
-  exact D.R.upper_ray_equivariant finite_support_chain_closure (Z.model.nestedBound_at_prime hℓ).additionLawsExistIff (Z.adapted_delta_condition_of_realization hℓ D.R) D.act D.hActMove g hx b
+  rw [D.step_eq_of_adapted x b hx, D.step_eq_of_adapted _ b (hx.move g.2)]
+  exact D.R.upper_ray_equivariant finite_support_chain_closure (Z.model.nestedBound_at_prime hℓ).additionLawsExistIff (Z.adapted_delta_condition_of_realization hℓ D.R) D.act D.act_on_move g hx b
 end Local2
 end Full2
 

@@ -68,23 +68,23 @@ theorem lift_opposite_polar_supported_cancels {g : LinearGroup p j} (hg : finita
   obtain ⟨of_equiv2, outputNode, on, eval_pairing_cancels⟩ := composeLeft hV ⟨cN, copySupport_on_iff2.2 (cF.supported_on_of_depends_on (restrict_dependsOn _))⟩ (base_add_tail_boxSum_eq_partition h hG hg)
   rw [copySupport_neg2] at of_equiv2 outputNode on eval_pairing_cancels
   have read := hG.up_properties h j.le_succ
-  refine ⟨of_equiv2, outputNode, copySupport_on_iff2.1 on, fun ExpansionTermIndex d' hB hd => ?_, fun a ha hDep2 => ?_⟩
+  refine ⟨of_equiv2, outputNode, copySupport_on_iff2.1 on, fun ExpansionTermIndex d' hB hd => ?_, fun a ha hAux => ?_⟩
   · induction d', hd using Nat.le_induction with
     | base =>
       refine (eval_pairing_cancels _ (copySupport_on_iff2.2 (supportedOn_oppositeBase h hG hB))).2 ?_
       rw [copySupport_top, gram_submoduleValue_partition h hG hB]
       exact le_add_of_nonneg_right ((submoduleValue_polar_fixed_gram_nonneg h hG hB).2.2 _ ⟨_, cF⟩)
     | succ d' hd ih =>
-      have eventually_low_gap_top : SupportedOn (pairIndexImage (p ^ (j + 1)) evenEmbedding {d'}) (G.up (j + 1) (evenLinearForm (basisVector d'))) :=
+      have hLiftProperty : SupportedOn (pairIndexImage (p ^ (j + 1)) evenEmbedding {d'}) (G.up (j + 1) (evenLinearForm (basisVector d'))) :=
         (read.1.eqv.perm_apply_eq_of_fixes_torsion (generator_form_nondegenerate 1 d')).supported_on_of_depends_on (tripleForm_dependsOn_image evenEmbedding Finsupp.support_single_subset)
       have off : (SignedDigitExpansion.copySupport (initialCoordSet (p ^ (j + 1)) evenEmbedding d)).IsAdapted W (G.up (j + 1) (evenLinearForm (basisVector d'))) := by
         rw [SignedDigitExpansion.IsAdapted, SignedDigitExpansion.copySupport, inv_one, one_smul]
-        exact eventually_low_gap_top.agreeOff (pairIndexImage_disjoint (by simpa using hd))
+        exact hLiftProperty.agreeOff (pairIndexImage_disjoint (by simpa using hd))
       rw [submoduleValue_succ h hG (hB.trans (coordinate_space_mono hd))]
       exact (of_equiv2.compatible_iff_inner_add_eq_zero _).2 (MetricCone.Orthogonal2.box of_equiv2 ((of_equiv2.compatible_iff_inner_add_eq_zero _).1 ih)
         ((of_equiv2.compatible_iff_inner_add_eq_zero _).1 (cancellation_and_gram_of_adapted of_equiv2 hV ⟨outputNode, on⟩ off).1))
-  · refine (eval_pairing_cancels _ (copySupport_on_iff2.2 ((read.1.eqv.perm_apply_eq_of_fixes_torsion (nondegenerate_of_nonzero_reduction ha)).supported_on_of_depends_on (linear_form_dependsOn_initial evenEmbedding hDep2)))).2 ?_
-    rw [copySupport_top, inner_comm, gram_partition_up h hG ha hDep2, inner_comm, fullLiftSum, gram_submoduleValue_up h hG le_rfl ha hDep2]
+  · refine (eval_pairing_cancels _ (copySupport_on_iff2.2 ((read.1.eqv.perm_apply_eq_of_fixes_torsion (nondegenerate_of_nonzero_reduction ha)).supported_on_of_depends_on (linear_form_dependsOn_initial evenEmbedding hAux)))).2 ?_
+    rw [copySupport_top, inner_comm, gram_partition_up h hG ha hAux, inner_comm, fullLiftSum, gram_submoduleValue_up h hG le_rfl ha hAux]
     exact le_add_of_nonneg_right (gram_nonneg_of_le_self read.1 read.2.1 (nondegenerate_of_nonzero_reduction ha) ⟨_, cF⟩)
 
 theorem MixedLift.exists_fixed_correction {g : LinearGroup p j} (hg : finitaryLinearGroup.Support2 g d) {i : ℕ} (hi : i < d) : ∃ c : W.M.F,
@@ -101,12 +101,12 @@ theorem MixedLift.exists_fixed_correction {g : LinearGroup p j} (hg : finitaryLi
   have prod := (finsetBoxSum_polarFixed_of_indep (Z := fun i => evenLinearForm (survives g i)) (generator_forms_independent g (Finset.range d)) fun i' _ => hStepAux2 i').2.2
   have flat := hasCommonFlatCone_of_indep (Z := fun i => evenLinearForm (survives g i)) (generator_forms_independent g (Finset.range d)) fun i' _ =>
     ⟨(hStepAux2 i').box, (stabilizer_fixed_closed_subcone _).1.box _ (hStepAux2 i').fix _ (hStepAux2 i').fix'⟩
-  have combined_hypotheses : Invariant2 (restrictTo (initialCoordSet (p ^ (j + 1)) evenEmbedding d)) (coneSum ((Finset.range d).erase i) fun i' => partitionValue W (evenLinearForm (survives g i'))) :=
+  have hSumFixed : Invariant2 (restrictTo (initialCoordSet (p ^ (j + 1)) evenEmbedding d)) (coneSum ((Finset.range d).erase i) fun i' => partitionValue W (evenLinearForm (survives g i'))) :=
     (stabilizer_fixed_closed_subcone _).1.coneSum fun i' hi' => fixed i' (Finset.mem_of_mem_erase hi') _ (partitionElement_fixedByStabilizer (u i').1)
   refine ⟨coneSum (Finset.range d) fun i' => if i' = i then 0 else tailComplementSum D η l j (evenLinearForm (survives g i')),
     (stabilizer_fixed_closed_subcone _).1.coneSum fun i' hi' => fixed i' hi' _ (hStepAux2 i').fix', ?_⟩
   rw [neg_coordinateExpansion_eq hg hi, add_assoc_indexElement ((fixed i mem _ (hStepAux2 i).fix).supported_on_of_depends_on (restrict_dependsOn _))
-    (combined_hypotheses.supported_on_of_depends_on (restrict_dependsOn _)), oppositeBase_eq_boxSum h hG hg, prod, flat.erase mem, ite_eq_left rfl, box_zero]
+    (hSumFixed.supported_on_of_depends_on (restrict_dependsOn _)), oppositeBase_eq_boxSum h hG hg, prod, flat.erase mem, ite_eq_left rfl, box_zero]
   refine congrArg (fun y => prependDigit G (evenLinearForm (survives g i)) ⊞₂ y ⊞₂ indexElement W (initialCoordSet (p ^ (j + 1)) evenEmbedding d)) (finsetBoxSum_congr fun i' hi' => ?_)
   rw [ite_eq_right (Finset.ne_of_mem_erase hi'), hG.prepend_box_tail_complement h (u i')]
 
@@ -117,7 +117,7 @@ theorem tail_opposite_eventually_orthogonal (g : LinearGroup p j) (i : ℕ) :
   have u := generator_form_nondegenerate g i
   have hStepAux2 := tail_relation_prependDigit h hG u
   have is := expansion_is_generator g i
-  have of_equiv2 := (composeLeft ⟨hStepAux2.hxPrime, hStepAux2.fix'.on is.ge⟩ ⟨hStepAux2.outputNode, hStepAux2.fix.on is.ge⟩
+  have of_equiv2 := (composeLeft ⟨hStepAux2.polarRight, hStepAux2.fix'.on is.ge⟩ ⟨hStepAux2.outputNode, hStepAux2.fix.on is.ge⟩
     (by rw [box_comm, hG.prepend_box_tail_complement h u, is.top])).1
   refine ⟨of_equiv2, ?_⟩
   filter_upwards [finitaryLinearGroup.eventually_supportedOn g, eventually_gt_atTop i] with d hg hi ExpansionTermIndex hB

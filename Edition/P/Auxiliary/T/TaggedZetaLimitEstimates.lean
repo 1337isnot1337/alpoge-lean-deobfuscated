@@ -34,9 +34,9 @@ theorem controlledApprox_tags_unit {Z : Unit → IntegerProcess} {E E'} (h : R.P
   have bound := ((isBigO_refl (fun p : ℕ × Nat.Primes => (S.lam p.1 : ℝ)) R.indexedPrimeFilter).const_mul_left
     (4 * ∑ j, a ((), j) : ℝ≥0)).mul_isLittleO root
   refine IsBigO.trans_isLittleO (.of_bound' ?_) (by simpa only [mul_one] using bound)
-  filter_upwards [S.scheme_tensor_admissible, h.1, h'.1] with p hζ hE hEPrime
+  filter_upwards [S.scheme_tensor_admissible, h.1, h'.1] with p hζ hE hRenamed
   refine (Real.norm_of_nonneg dist_nonneg).trans_le (le_trans ?_ (le_abs_self _))
-  refine (hζ.mod _ _ a (nondegenerate_unit hE) (nondegenerate_unit hEPrime)).trans_eq ?_
+  refine (hζ.mod _ _ a (nondegenerate_unit hE) (nondegenerate_unit hRenamed)).trans_eq ?_
   push_cast
   ring
 
@@ -52,7 +52,7 @@ theorem tendsto_inner_zeta (hE : ∀ᶠ p in R.indexedPrimeFilter, Uniform2 fun 
   rw [factor]
   refine ((S.tendstoKappa.comp R.tendsto_fst_primesFilter).const_mul _).congr' ?_
   filter_upwards [S.scheme_tensor_admissible, hE] with p hζ hp
-  rw [hζ.gram _ a b hp, factor (S.hCeilLe p.1), mul_div_assoc, Function.comp_apply]
+  rw [hζ.gram _ a b hp, factor (S.numerator p.1), mul_div_assoc, Function.comp_apply]
 
 theorem eventually_lam_pos : ∀ᶠ p in R.indexedPrimeFilter, (0 : ℝ) < S.lam p.1 :=
   (R.tendsto_fst_primesFilter.eventually (FiltrationApproximation.eventually_one_le_lam S)).mono fun _ h => one_pos.trans_le h

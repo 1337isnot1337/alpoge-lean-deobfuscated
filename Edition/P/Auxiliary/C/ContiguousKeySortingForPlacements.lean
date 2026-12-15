@@ -30,24 +30,24 @@ lemma exists_grouping_perm_with_size_bound {C : Type} [Fintype C] [Nonempty C] (
     (hC : card C ≤ T + 1) : ∃ σ : (J → C → F) → J ≃ J, (∀ c : J → C → F, HasContiguousFibers e fun s => c (σ c s)) ∧
       hasSizeBound (10 ^ 5 * (n + 1) * (T + 1) ^ 3) fun x : Bool × J × C → F =>
         indicator2 (∀ s t, x (true, s, t) = x (false, σ (fun a t => x (false, a, t)) s, t)) := by
-  let equivC := (Fintype.equivFin C).symm
-  let f := fun (c : J → C → F) (p : Fin (n + 1)) => binaryEncode fun i => c (e.symm p) (equivC i)
-  obtain ⟨L, r, h1, h2, h3⟩ := exists_sort_reduction (n := n) equivC hn
+  let columnEquiv := (Fintype.equivFin C).symm
+  let f := fun (c : J → C → F) (p : Fin (n + 1)) => binaryEncode fun i => c (e.symm p) (columnEquiv i)
+  obtain ⟨L, r, h1, h2, h3⟩ := exists_sort_reduction (n := n) columnEquiv hn
   refine ⟨fun c => e.trans ((Tuple.sort (f c)).trans e.symm), fun c s s' s'' l l' k => ?_, ?_⟩
   · have m := Tuple.monotone_sort (f c)
     have k' : f c (Tuple.sort (f c) (e s)) = f c (Tuple.sort (f c) (e s'')) :=
-      congrArg (fun r : C → F => binaryEncode fun i => r (equivC i)) k
+      congrArg (fun r : C → F => binaryEncode fun i => r (columnEquiv i)) k
     have := binaryEncode_injective (le_antisymm ((m l').trans k'.ge) (m l))
-    exact funext (equivC.surjective.forall.2 (congrFun this))
+    exact funext (columnEquiv.surjective.forall.2 (congrFun this))
   have h4 := flagged_consistency_cost_bound (J := Bool × Fin (n + 1)) (CodeBit := Fin T) (Kv := C) (N := 2 * (n + 1)) (k := T + 1) (b := 8 * (T + 1))
     (by simp) (by rw [pow_succ]; omega) (by simp; omega)
-  have h5 : hasSizeBound _ (sortedRowsIndicator (n := n + 1) equivC) := congr_fun2 (sum_aux_vars (h2.mul (h4.comp h1))) h3
+  have h5 : hasSizeBound _ (sortedRowsIndicator (n := n + 1) columnEquiv) := congr_fun2 (sum_aux_vars (h2.mul (h4.comp h1))) h3
   refine (reindex_vars h5 fun y => (y.1, e.symm y.2.1, y.2.2)).mono ?_ fun x => bool_indicator_congr ?_
   · have a1 : (T + 1 + 1) ^ 2 ≤ (2 * (T + 1)) ^ 2 := by gcongr; omega
     have a2 : T + 1 ≤ (T + 1) ^ 3 := Nat.le_self_pow (by simp) _
     have a3 : n * (5 * (card C + T) + 3) ≤ (n + 1) * (13 * (T + 1) ^ 3) := by gcongr <;> omega
-    have hMulLeftLe : (n + 1) * T ≤ (n + 1) * (T + 1) ^ 3 := by gcongr; omega
-    have hMulRightLe := Nat.mul_le_mul_left (2 * (n + 1) * (8 * (T + 1))) a1
+    have hMulTLeMulCube : (n + 1) * T ≤ (n + 1) * (T + 1) ^ 3 := by gcongr; omega
+    have hScaledIneq := Nat.mul_le_mul_left (2 * (n + 1) * (8 * (T + 1))) a1
     simp only [Fintype.card_prod, Fintype.card_fin]
     nlinarith [Nat.zero_le ((n + 1) * (T + 1) ^ 3)]
   · simp only [e.symm.surjective.forall, Equiv.trans_apply, Equiv.apply_symm_apply, f]

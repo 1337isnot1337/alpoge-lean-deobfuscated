@@ -215,7 +215,7 @@ theorem abs_dotProduct_le (x y : n → ℝ) {R : ℝ} (h : ∀ i, |y i| ≤ R) :
 omit [DecidableEq n] in
 theorem norm_thetaTerm_le {Y : Matrix n n ℝ} {c R : ℝ} (c0 : 0 < c)
     (hY : ∀ x : n → ℝ, 2 * c * (∑ i, |x i|) ^ 2 ≤ x ⬝ᵥ Y *ᵥ x)
-    (hOmegaPos : ∀ i j, |(Ω i j).im - Y i j| ≤ c) {z : n → ℂ} (hz : ∀ i, |(z i).im| ≤ R) (l : n → ℤ) :
+    (hPos22 : ∀ i j, |(Ω i j).im - Y i j| ≤ c) {z : n → ℂ} (hz : ∀ i, |(z i).im| ≤ R) (l : n → ℤ) :
     ‖ex ((fun i => (l i : ℂ)) ⬝ᵥ (Ω *ᵥ (fun i => (l i : ℂ)) + 2 • z))‖ ≤
       Real.exp (Real.pi * ((2 * R + 1) ^ 2 / (4 * c))) * Real.exp (-∑ i, |(l i : ℝ)|) := by
   set x : n → ℝ := fun i => l i with hx
@@ -234,7 +234,7 @@ theorem norm_thetaTerm_le {Y : Matrix n n ℝ} {c R : ℝ} (c0 : 0 < c)
     refine abs_dotProduct_le _ _ fun i => ?_
     change |(Ω.map im - Y) i ⬝ᵥ x| ≤ _
     rw [dotProduct_comm]
-    exact abs_dotProduct_le _ _ fun j => by simpa using hOmegaPos i j
+    exact abs_dotProduct_le _ _ fun j => by simpa using hPos22 i j
   have h3 : |x ⬝ᵥ fun i => (z i).im| ≤ R * s := abs_dotProduct_le _ _ hz
   have h4 : s - (2 * R + 1) ^ 2 / (4 * c) ≤ c * s ^ 2 - 2 * R * s := by
     have : 0 ≤ (2 * c * s - (2 * R + 1)) ^ 2 / (4 * c) := by positivity

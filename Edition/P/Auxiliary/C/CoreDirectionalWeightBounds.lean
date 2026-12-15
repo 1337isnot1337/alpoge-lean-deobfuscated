@@ -65,7 +65,7 @@ lemma cut_out_inactive_row_sum (h : Bool) {j : J} (a : c j (.inl true) ≠ 1) (z
 lemma cut_out_paired_row_sum (h0 : TrueBranchIndependent A) (h2 : HasPairedWeightBound A) (h : Bool) {j j' : J} (k : c j (.inl true) = 1 ∧ c j (.inl false) = 1 ∧
     c j' (.inl true) = 1 ∧ c j' (.inl false) ≠ 1) (e : m j = m j') :
     CutOutInWeight2 (selectSide c h) (exists_rounded_average h (m j) w + exists_rounded_average h (m j') w) fun y => ∑ θ, rowFactor A c m y j θ * rowFactor A c m y j' θ := by
-  refine ((((h2 h (m j ∘ .inl) (m j ∘ .inr)).reindex2 (hCore4 := selectSide c h) (Sum.elim (fun p => p.2.elim
+  refine ((((h2 h (m j ∘ .inl) (m j ∘ .inr)).reindex2 (targetSide := selectSide c h) (Sum.elim (fun p => p.2.elim
     (fun i => .inl (.inl (cond p.1 j' j, .inr i))) fun q => .inr (cond p.1 j' j, q))
     fun q => .inl (.inr (q.1, j, q.2))) (by rintro (⟨_ | _, _ | _⟩ | _) <;> simp [selectSide, k])).mul
     (cut_out_block_equality (selectSide c h) fun q => .inl (.inr (q.1, j', q.2)))).mono
@@ -81,7 +81,7 @@ lemma cut_out_translated_factor_sum (h3 : HasTranslatedWeightBound paddedTensor 
       (if κ.1 = h then wt (fun j => m j (.inr κ)) * (κ.2.1 * w / 2 + 2 * w) + γ + auxiliary_structure_of_components x w α else 0)
       fun y => ∑ Y, indicator2 (∀ j, Y (j, .inl (.inl true)) = α j) * (translateWitt paddedTensor c m (fun j q => y (.inr (j, q))) κ Y * pairConsistencyIndicator Y) := by
   split_ifs with e
-  · exact (h3 κ.2 _ v α).reindex2 (hCore4 := selectSide c h) (fun p => .inr (p.1, κ.1, ⟨κ.2, p.2⟩)) fun p => by
+  · exact (h3 κ.2 _ v α).reindex2 (targetSide := selectSide c h) (fun p => .inr (p.1, κ.1, ⟨κ.2, p.2⟩)) fun p => by
       simp [selectSide, e, replaceActivityBit]
   · refine CutOutInWeight2.compare_of_coordinate_dependence false fun y y' o => ?_
     have : ∀ q : J × BlockCoordinate κ.2 w, y (.inr (q.1, κ.1, ⟨κ.2, q.2⟩)) = y' (.inr (q.1, κ.1, ⟨κ.2, q.2⟩)) := fun q =>

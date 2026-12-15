@@ -115,7 +115,7 @@ theorem gram_image_translated_image {l : ℝ} {j : ℕ} (hj : j ≤ n) {γ : ℕ
 
 omit hE in
 theorem window_indicator_moments {l : ℝ} (h : Orthogonal2 p η l) : ∫ μ, (windowIndicator η l μ : ℝ) ∂D.m = dyadicScale η := by
-  rw [D.measure_eq_canonical (le_trans (by norm_num) h.hLarge), h.window_indicator_moments.1]
+  rw [D.measure_eq_canonical (le_trans (by norm_num) h.hScaledBound8), h.window_indicator_moments.1]
 
 theorem gram_lowWindow_top {l : ℝ} (h : Orthogonal2 p η l) {j : ℕ} (hj : j ≤ n) :
     pairing2 (weighted_digit_sum_mem D n (prefixWindowWeight η l j) E) (partitionValue W E) = j * dyadicScale η := by

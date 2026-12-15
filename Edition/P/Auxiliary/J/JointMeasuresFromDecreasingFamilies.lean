@@ -76,13 +76,13 @@ theorem prod_measure_inter_rnDerivSubgraph {m : Measure ℝ} (h : m ≤ μ) {A :
     ← Measure.setLIntegral_rnDeriv (Measure.absolutelyContinuous_of_le h) A, ← lintegral_indicator hA]
   refine lintegral_congr_ae ?_
   filter_upwards [Measure.rnDeriv_le_one_of_le h] with a ha
-  by_cases hAbsLe : a ∈ A
-  · rw [indicator_of_mem hAbsLe, ← unitIntervalMeasure_ofReal_lt ha]
+  by_cases haMemAPrime : a ∈ A
+  · rw [indicator_of_mem haMemAPrime, ← unitIntervalMeasure_ofReal_lt ha]
     congr 1
     ext u
-    simp [nestedBound_self, hAbsLe]
-  · rw [indicator_of_notMem hAbsLe]
-    simp [hAbsLe, preimage]
+    simp [nestedBound_self, haMemAPrime]
+  · rw [indicator_of_notMem haMemAPrime]
+    simp [haMemAPrime, preimage]
 
 theorem ae_rnDerivSubgraph_mono {m m' : Measure ℝ} (h : m ≤ m') (h' : m' ≤ μ) :
     ∀ᵐ p ∂μ.prod exists_uniform_multiplier_of_lifts, p ∈ nestedBound_self m μ → p ∈ nestedBound_self m' μ := by
@@ -101,9 +101,9 @@ theorem exists_renaming_transport {m : ℝ → Measure ℝ} (le : ∀ b, m b ≤
       m b A ≤ ν (A ×ˢ Ici b) ∧ ∀ c < b, ν (A ×ˢ Ici b) ≤ m c A := by
   set P := μ.prod exists_uniform_multiplier_of_lifts
   let E : ℚ → Set (ℝ × ℝ) := fun q => nestedBound_self (m q) μ
-  have hEMeasurable : ∀ q, MeasurableSet (E q) := fun q => measurableSet_rnDerivSubgraph _ _
-  have hMeasureEq : ∀ q, P (E q) = m q univ := fun q => by simpa using prod_measure_inter_rnDerivSubgraph (le q) .univ
-  obtain ⟨Y, hDigitSumMem, hY⟩ := exists_model_at_tower_stage hEMeasurable
+  have hMeas : ∀ q, MeasurableSet (E q) := fun q => measurableSet_rnDerivSubgraph _ _
+  have hProb : ∀ q, P (E q) = m q univ := fun q => by simpa using prod_measure_inter_rnDerivSubgraph (le q) .univ
+  obtain ⟨Y, hYMeas, hY⟩ := exists_model_at_tower_stage hMeas
   have dec : ∀ᵐ p ∂P, ∀ q q', q ≤ q' → p ∈ E q' → p ∈ E q := by
     simp only [ae_all_iff]
     exact fun q q' h => ae_rnDerivSubgraph_mono (anti (Rat.cast_le.2 h)) (le q)
@@ -112,20 +112,20 @@ theorem exists_renaming_transport {m : ℝ → Measure ℝ} (le : ∀ b, m b ≤
       have : P univ = μ univ := by simp [P, ← univ_prod_univ, exists_uniform_multiplier_of_lifts]
       refine this.le.trans (low _ fun b => ?_)
       obtain ⟨q, hq⟩ := exists_rat_lt b
-      exact (anti hq.le univ).trans ((hMeasureEq q).ge.trans (measure_mono (subset_iUnion E q)))
-    have := (ae_eq_univ_iff_measure_eq (.iUnion fun q => (hEMeasurable q).nullMeasurableSet)).2
+      exact (anti hq.le univ).trans ((hProb q).ge.trans (measure_mono (subset_iUnion E q)))
+    have := (ae_eq_univ_iff_measure_eq (.iUnion fun q => (hMeas q).nullMeasurableSet)).2
       (le_antisymm (measure_mono (subset_univ _)) full)
     filter_upwards [this] with p hp using mem_iUnion.1 (hp.symm ▸ mem_univ p : p ∈ ⋃ q, E q)
   have none : ∀ᵐ p ∂P, ∃ q, p ∉ E q := by
     have null : P (⋂ q, E q) = 0 := high _ fun b => by
       obtain ⟨q, hq⟩ := exists_rat_gt b
-      exact (measure_mono (iInter_subset E q)).trans ((hMeasureEq q).le.trans (anti hq.le univ))
+      exact (measure_mono (iInter_subset E q)).trans ((hProb q).le.trans (anti hq.le univ))
     filter_upwards [measure_eq_zero_iff_ae_notMem.1 null] with p hp using by simpa using hp
   have good : ∀ᵐ p ∂P, ∀ q : ℚ, (p ∈ E q → q ≤ Y p) ∧ (q < Y p → p ∈ E q) := by
     filter_upwards [dec, some, none] with p h₁ h₂ h₃ using hY p h₁ h₂ h₃
-  have hMeas4 : Measurable fun p : ℝ × ℝ => (p.1, Y p) := measurable_fst.prodMk hDigitSumMem
+  have hPairMeas : Measurable fun p : ℝ × ℝ => (p.1, Y p) := measurable_fst.prodMk hYMeas
   refine ⟨P.map fun p => (p.1, Y p), inferInstance, fun A hA b => ?_⟩
-  rw [Measure.map_apply hMeas4 (hA.prod measurableSet_Ici)]
+  rw [Measure.map_apply hPairMeas (hA.prod measurableSet_Ici)]
   constructor
   ·
     obtain ⟨u, mono, lt, lim⟩ := Real.exists_seq_rat_strictMono_tendsto b
@@ -136,7 +136,7 @@ theorem exists_renaming_transport {m : ℝ → Measure ℝ} (le : ∀ b, m b ≤
       exact ⟨fun h n => ⟨h.1, (lt n).le.trans h.2⟩, fun h => ⟨(h 0).1, le_of_tendsto' lim fun n => (h n).2⟩⟩
     have dec : Antitone S := fun i j h =>
       preimage_mono (prod_mono le_rfl (Ici_subset_Ici.2 (Rat.cast_le.2 (mono.monotone h))))
-    rw [inter, dec.measure_iInter (fun n => (hMeas4 (hA.prod measurableSet_Ici)).nullMeasurableSet)
+    rw [inter, dec.measure_iInter (fun n => (hPairMeas (hA.prod measurableSet_Ici)).nullMeasurableSet)
       ⟨0, measure_ne_top _ _⟩]
     refine le_iInf fun n => (anti (lt n).le A).trans ((prod_measure_inter_rnDerivSubgraph (le _) hA).ge.trans (measure_mono_ae ?_))
     filter_upwards [good] with p hp h using ⟨h.1.1, (hp (u n)).1 h.2⟩

@@ -23,7 +23,7 @@ set_option linter.unusedVariables false
 noncomputable section
 variable {𝒜 : ExpansionContext} {D depth4 X Λ R : Type} [Fintype D] [Fintype depth4] [Fintype X] [Fintype Λ] [Fintype R]
   {π : D → Equiv.Perm X} {cl : squareCoords D depth4 → Bool → Fin 𝒜.z → Λ} {c c₁ N K B : ℕ}
-  {n : squareCoords D depth4 → X → (R → F) → ℕ} {V : (R → F) → (𝒜.BoxInputIndex → 𝒜.W) → LaurentPoly}
+  {n : squareCoords D depth4 → X → (R → F) → ℕ} {V : (R → F) → (𝒜.ExtraInput → 𝒜.W) → LaurentPoly}
 
 section data
 variable {z : ℕ} [Fact (2 ≤ z)] (n) (bit : (TaggedIndex D depth4 × X) × Fin z → Bool ⊕ Unit → R) (o : X) (ω : R → F) (g : TaggedIndex D depth4)

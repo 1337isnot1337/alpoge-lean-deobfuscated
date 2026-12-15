@@ -19,11 +19,11 @@ variable {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} (PrimeFieldClosure p)
 theorem window_indicator_of_mem {μ : ℝ} (hμ : μ ∈ joinShiftedUnit η l) : windowIndicator η l μ = 1 := Set.indicator_of_mem hμ _
 theorem window_indicator_of_not_mem {μ : ℝ} (hμ : μ ∉ joinShiftedUnit η l) : windowIndicator η l μ = 0 := Set.indicator_of_notMem hμ _
 omit [Fact p.Prime] in
-theorem lo_pos (h : Orthogonal2 p η l) : 0 < lo η l := mul_pos (by linarith [h.routing_lower_bound]) (by linarith [h.hEtaLt])
+theorem lo_pos (h : Orthogonal2 p η l) : 0 < lo η l := mul_pos (by linarith [h.routing_lower_bound]) (by linarith [h.eta_lt_quarter])
 omit [Fact p.Prime] in
 theorem upper_scale_eq_lo_mul_exp_variance (h : Orthogonal2 p η l) : upperWindow η l = lo η l * Real.exp (dyadicScale η) := by
-  have : 0 < 1 - η / 4 := by linarith [h.hEtaLt]
-  rw [dyadicScale, Real.exp_log (div_pos (by linarith [h.hEtaPos]) this), upperWindow, lo, mul_assoc, mul_div_cancel₀ _ this.ne']
+  have : 0 < 1 - η / 4 := by linarith [h.eta_lt_quarter]
+  rw [dyadicScale, Real.exp_log (div_pos (by linarith [h.hEtaNonneg3]) this), upperWindow, lo, mul_assoc, mul_div_cancel₀ _ this.ne']
 
 section Dist
 variable (B : TransportedFamily p M) (hm : B.m = logMeasure p) (h : Orthogonal2 p η l) {d : CoordSpace p} (hd : d ≠ 0) {a a' : ℝ → ℝ≥0}

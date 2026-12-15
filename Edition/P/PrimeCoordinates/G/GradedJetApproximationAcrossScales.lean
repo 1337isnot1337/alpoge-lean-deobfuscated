@@ -37,28 +37,28 @@ theorem eventually_jet_dist_le_of_cell_shifts (hM : M.mass2 = 1) (T : Finset (On
   exact (ProjectiveFiltration.dist_gradedJetSpace_le ..).trans hf.le
 theorem exists_scales_jet_pushforward_dist_le (hM : M.mass2 = 1) (T : Finset (OnePoint K)) (z : OnePoint K → M.F) {α α' β β' : M.F}
     (H : CompatibleOppositePairs2 α α' β β') (hβ : Filtration2.IsOpposite β' β) (hz : ∀ v ∈ T, Filtration2.CancelsOnSteps (α ⊞₂ β) (α' ⊞₂ β') (z v)) {ε : ℝ}
-    (hε : 0 < ε) (j₀ rho5 : ℕ) : ∃ ϱ ≥ rho5, ∃ j ≥ j₀, ∃ j' ≥ j₀, ∃ θ' ∈ Set.Ico (0 : ℝ) 1,
-      dist ((projectiveLimit p T z).gradedJetSpace j' (0 : K) (primePowerCell p H.opposite j' 0 ϱ))
-        ((primePowerCell p H.opposite j' 0 ϱ).pushforward2.toFiltration3 ((projectiveLimit p T z).gradedJetSpace j (0 : K) (primePowerCell p hβ j θ' ϱ))) ≤ ε := by
-  obtain ⟨hSwapCancelsLeft, hSwapCancelsRight⟩ := cancelsOnSteps_swap_opposite_pairs H.isOpposite H.opposite H.eval_pairing_cancels.1 H.eval_pairing_cancels.2
-  obtain ⟨hOpposite2, hParams⟩ := box_opposite_pairs_compatible H.isOpposite H.opposite (H.isOpposite.compatible_iff_params_ok.1 hSwapCancelsLeft) (H.isOpposite.compatible_iff_params_ok.1 hSwapCancelsRight)
+    (hε : 0 < ε) (j₀ rhoThreshold : ℕ) : ∃ ϱ ≥ rhoThreshold, ∃ j ≥ j₀, ∃ j' ≥ j₀, ∃ θ' ∈ Set.Ico (0 : ℝ) 1,
+      dist ((projectiveLimit p T z).gradedJetSpace j' (0 : K) (primePowerCell p H.second_opposite j' 0 ϱ))
+        ((primePowerCell p H.second_opposite j' 0 ϱ).pushforward2.toFiltration3 ((projectiveLimit p T z).gradedJetSpace j (0 : K) (primePowerCell p hβ j θ' ϱ))) ≤ ε := by
+  obtain ⟨hSwapCancelsLeft, hSwapCancelsRight⟩ := cancelsOnSteps_swap_opposite_pairs H.opposite2 H.second_opposite H.eval_pairing_cancels.1 H.eval_pairing_cancels.2
+  obtain ⟨hOpposite2, hParams⟩ := box_opposite_pairs_compatible H.opposite2 H.second_opposite (H.opposite2.compatible_iff_params_ok.1 hSwapCancelsLeft) (H.opposite2.compatible_iff_params_ok.1 hSwapCancelsRight)
   have hOpposite2 : Filtration2.IsOpposite (α ⊞₂ β) (α' ⊞₂ β') := hOpposite2
   have hCancels4 {x} (h₁ : Filtration2.CancelsOnSteps α α' x) (h₂ : Filtration2.CancelsOnSteps β β' x) : Filtration2.CancelsOnSteps (α ⊞₂ β) (α' ⊞₂ β') x :=
-    hOpposite2.compatible_iff_params_ok.2 (hParams x (H.isOpposite.compatible_iff_params_ok.1 h₂) (H.opposite.compatible_iff_params_ok.1 h₁))
+    hOpposite2.compatible_iff_params_ok.2 (hParams x (H.opposite2.compatible_iff_params_ok.1 h₂) (H.second_opposite.compatible_iff_params_ok.1 h₁))
   have fib (t) : Filtration2.CancelsOnSteps (α ⊞₂ β) (α' ⊞₂ β') ((projectiveLimit p T z).eval2 t) := generic_fiber_projective_limit p T z t ▸ support_fiber_cancels_on_steps p T z t hOpposite2 hz
   obtain ⟨thresholdLeft, J, hBound, hControlledApprox⟩ := exists_averaged_jet_approximation hM H hβ (projectiveLimit p T z) fib (0 : K) (half_pos hε)
-  obtain ⟨j₁, refine⟩ := eventually_jet_dist_le_of_cell_shifts (p := p) hM T z H.opposite (max rho5 thresholdLeft) (half_pos hε)
-  obtain ⟨e, c, eval_pairing_cancels, -, hCoeffApprox, sum⟩ := hControlledApprox (max rho5 thresholdLeft) (le_max_right _ _) (max j₀ j₁)
+  obtain ⟨j₁, refine⟩ := eventually_jet_dist_le_of_cell_shifts (p := p) hM T z H.second_opposite (max rhoThreshold thresholdLeft) (half_pos hε)
+  obtain ⟨e, c, eval_pairing_cancels, -, hCoeffApprox, sum⟩ := hControlledApprox (max rhoThreshold thresholdLeft) (le_max_right _ _) (max j₀ j₁)
   have : Nonempty (Fin J) := ⟨⟨0, hBound⟩⟩
   obtain ⟨i, -, hi⟩ := Finset.exists_le_of_sum_le (g := fun _ => ε / 2) Finset.univ_nonempty
     (sum.trans_eq (by simp))
   obtain ⟨j₂, hRefined⟩ := refine (max j₀ j₁) (le_max_right _ _) e (c i) _
     (fun _ => ⟨Int.fract_nonneg _, Int.fract_lt_one _⟩) (fun v hWitness t => eval_pairing_cancels _ (hz v hWitness t))
-    (fun t => eval_pairing_cancels _ (hCancels4 H.opposite.compatible_left hSwapCancelsLeft t)) (fun t => eval_pairing_cancels _ (hCancels4 H.opposite.compatible_right hSwapCancelsRight t)) (hCoeffApprox i)
+    (fun t => eval_pairing_cancels _ (hCancels4 H.second_opposite.compatible_left hSwapCancelsLeft t)) (fun t => eval_pairing_cancels _ (hCancels4 H.second_opposite.compatible_right hSwapCancelsRight t)) (hCoeffApprox i)
   have pos : (0 : ℝ) < J := Nat.cast_pos.2 hBound
-  refine ⟨max rho5 thresholdLeft, le_max_left _ _, max j₀ j₁, le_max_left _ _, max j₀ j₂, le_max_left _ _, (i : ℕ) / J,
+  refine ⟨max rhoThreshold thresholdLeft, le_max_left _ _, max j₀ j₁, le_max_left _ _, max j₀ j₂, le_max_left _ _, (i : ℕ) / J,
     ⟨by positivity, (div_lt_one pos).2 (Nat.cast_lt.2 i.2)⟩, ?_⟩
-  have cut := (lipschitz_toFiltration (primePowerCell p H.opposite (max j₀ j₂) 0 (max rho5 thresholdLeft)).pushforward2).dist_le_mul_of_le hi
+  have cut := (lipschitz_toFiltration (primePowerCell p H.second_opposite (max j₀ j₂) 0 (max rhoThreshold thresholdLeft)).pushforward2).dist_le_mul_of_le hi
   rw [NNReal.coe_one, one_mul] at cut
   exact (dist_triangle _ _ _).trans ((add_le_add (hRefined _ (le_max_right _ _)) cut).trans_eq (add_halves ε))
 

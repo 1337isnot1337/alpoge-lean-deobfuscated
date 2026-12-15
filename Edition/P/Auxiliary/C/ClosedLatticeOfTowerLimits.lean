@@ -161,13 +161,13 @@ include h
 theorem exists_lift_of_compatible_sequence (S : ℕ → r.N.toSubmoduleModel.Sub ι) (hS : ∀ n, S n ∈ imageLattice r h ι)
     (step : ∀ n, S n = S (n + 1) ⊔ copyIndex r (N.shiftedBase n ι)) : ∃ T ∈ imC r ι, ∀ n : ℕ, T ⊔ copyIndex r (N.shiftedBase n ι) = S n := by
   choose a ha e using hS
-  have opposite_step_neg_eq : ∀ n, a n = a (n + 1) ⊔ N.shiftedBase n ι := fun n => by
+  have haStep : ∀ n, a n = a (n + 1) ⊔ N.shiftedBase n ι := fun n => by
     have e' : copyIndex r (a n) = copyIndex r (a (n + 1) ⊔ N.shiftedBase n ι) := by rw [copyIndex_sup, e, e, ← step]
     exact le_antisymm
       ((copyIndex_le_iff r (vanishingBaseTail_of_mem h ((N.L ι).supClosed (ha _) (shiftedBase_mem _)))).1 e'.le)
       ((copyIndex_le_iff r (vanishingBaseTail_of_mem h (ha n))).1 e'.ge)
-  have tow : IsTower (base_proof N) a := ⟨antitone_nat_of_succ_le fun q => le_sup_left.trans (opposite_step_neg_eq q).ge,
-    fun q => (baseSequence_pow q).le.trans (le_sup_right.trans (opposite_step_neg_eq q).ge)⟩
+  have tow : IsTower (base_proof N) a := ⟨antitone_nat_of_succ_le fun q => le_sup_left.trans (haStep q).ge,
+    fun q => (baseSequence_pow q).le.trans (le_sup_right.trans (haStep q).ge)⟩
   let A : LatticeTower N ι := .ofTower tow ha
   refine ⟨_, ⟨A, rfl⟩, fun n => ?_⟩
   rw [← coe_shiftedBaseLattice, ← LatticeTower.lim_supConst, ← e]
@@ -175,12 +175,12 @@ theorem exists_lift_of_compatible_sequence (S : ℕ → r.N.toSubmoduleModel.Sub
   change a q ⊔ N.shiftedBase n ι = a n
   induction q, hq using Nat.le_induction with
   | base => exact sup_eq_left.2 ((baseSequence_pow n).ge.trans (tow.ge n))
-  | succ q hq ih => rw [← ih, opposite_step_neg_eq q, sup_assoc, sup_eq_right.2 (shiftedBase_antitone (Nat.cast_le.2 hq))]
+  | succ q hq ih => rw [← ih, haStep q, sup_assoc, sup_eq_right.2 (shiftedBase_antitone (Nat.cast_le.2 hq))]
 
 def closure_subset2 : Closed2 where
   toMeasuredLattice := norm r h
   C ι _ := imC r ι
-  baseLe ι _ := by
+  closure3 ι _ := by
     rintro _ ⟨A, hA, rfl⟩
     exact ⟨.ofAntitone (fun _ => ⟨A, hA⟩) antitone_const, LatticeTower.lim_ofAntitone r _ _⟩
   bot_mem' ι _ := ⟨.map_const_bot, LatticeTower.lim_baseTower r⟩

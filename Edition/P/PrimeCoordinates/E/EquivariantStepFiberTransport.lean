@@ -25,13 +25,13 @@ open EquivariantFiltrationPair
 def sectionMassDefect (x x' z : M.F) : ℝ := -(pairing2 z x + pairing2 z x')
 structure EquivariantFamilyData (X : EquivariantFiltrationPair a) (ε : ℝ) where
   H : CoordSpace p → M.F
-  actionEq : ∀ (g : finitaryGL p) j, j ≠ 0 → a.toFiltration3 (reindexHom p succEmbedding g) (H j) = H (g.1 j)
+  G_equivariant : ∀ (g : finitaryGL p) j, j ≠ 0 → a.toFiltration3 (reindexHom p succEmbedding g) (H j) = H (g.1 j)
   H_smul_weight : ∀ (c : ZMod p) j, c ≠ 0 → H (c • j) = H j
   tail : ∀ A, dist (H (e p 0)) ((H (e p 0)).truncate2 A) ≤ dist X.vectorStarAtInfinity (X.vectorStarAtInfinity.truncate2 A) + ε
   norm : |norm2 (H (e p 0)) - norm2 X.vectorStarAtInfinity| ≤ ε
   mean : |(H (e p 0)).mean2| ≤ ε
   admissibleMultiplicityFamilies : ∀ i ≤ 2, sectionMassDefect (X.f i) (X.h i) (H (e p 0)) ≤ ε
-  leftEstimate : |pairing2 (H (e p 0)) (X.f 0) + pairing2 (H (e p 0)) (X.f 1) - (p + 1) * norm2 (X.f 0) ^ 2| ≤ ε
+  compatibility : |pairing2 (H (e p 0)) (X.f 0) + pairing2 (H (e p 0)) (X.f 1) - (p + 1) * norm2 (X.f 0) ^ 2| ≤ ε
   importedPlaneHeightTheorem : (p ^ 2 + p + 1) * (X.doubleLowerThreshold - p * norm2 (X.f 0) ^ 2) ≤
     projectiveStarNorm (fun s => H (projectiveVector s) ⊞₂ ((p : ℝ≥0) / (p + 1)) • X.h 0) ^ 2 + ε
 namespace EquivariantFamilyData
@@ -54,11 +54,11 @@ def BoundedTensorSublattice (η : ℝ) : Prop :=
     ∑ s, pairing2 (FiniteRankModel.mapFiltration φ (h Unit) (X.F (projectiveVector s))) n - η * norm2 n ≤ pairing2 (FiniteRankModel.mapFiltration φ (h Unit) Φ.H₀) n
 theorem pairwise_H_basis : IsSwapSymmetric fun n => Φ.H (e p n) := fun i j =>
   ⟨a.toFiltration3 (reindexHom p succEmbedding (swapCoords p i j)), ResidualDecomposition.isometry_action a _, ResidualDecomposition.arithmeticAction_smul_apply a _, fun n => by
-    rw [Φ.actionEq _ _ (e_ne_zero2 n), ResidualDecomposition.swapCoords_e]⟩
+    rw [Φ.G_equivariant _ _ (e_ne_zero2 n), ResidualDecomposition.swapCoords_e]⟩
 theorem action_b_eq (g : finitaryGL p) : a.toFiltration3 (reindexHom p succEmbedding g) Φ.b = Φ.b := by
   refine Φ.pairwise_H_basis.limit_fixed_of_eventually_fixed (ResidualDecomposition.isometry_action a _) ?_
   filter_upwards [g.2] with n hn
-  rw [Φ.actionEq _ _ (e_ne_zero2 n), hn]
+  rw [Φ.G_equivariant _ _ (e_ne_zero2 n), hn]
 theorem action_shiftedVertexProduct_eq (g : finitaryGL p) : a.toFiltration3 (reindexHom p succEmbedding g) Φ.shiftedVertexProduct = Φ.shiftedVertexProduct := by
   rw [shiftedVertexProduct, ResidualDecomposition.action_box, ResidualDecomposition.arithmeticAction_smul_apply, Φ.action_b_eq, ResidualDecomposition.action_reindexSucc_h_zero]
 variable [IsAlgClosed K] (hM : M.mass2 = 1)
@@ -69,7 +69,7 @@ include hM in
 theorem exists_hom_of_kernel_preserving (i : EquivariantEmbedding a a₂) : ∃ Φ' : EquivariantFamilyData (X.transfer3 i) ε, ∀ j, Φ'.H j = i.toFiltration3 (Φ.H j) := by
   refine ⟨{
     H j := i.toFiltration3 (Φ.H j)
-    actionEq g j hj := by rw [← i.toFiltration_equivariant, Φ.actionEq g j hj]
+    G_equivariant g j hj := by rw [← i.toFiltration_equivariant, Φ.G_equivariant g j hj]
     H_smul_weight c j hc := by rw [Φ.H_smul_weight c j hc]
     tail A := by
       rw [transfer_vectorStarAtInfinity, dist_toFiltration_truncate, dist_toFiltration_truncate]
@@ -81,7 +81,7 @@ theorem exists_hom_of_kernel_preserving (i : EquivariantEmbedding a a₂) : ∃ 
       rw [firstMoment_toFiltration2]
       exact Φ.mean
     admissibleMultiplicityFamilies n hn := by simpa only [sectionMassDefect, transfer_F, transfer_H, gram_toFiltration2] using Φ.admissibleMultiplicityFamilies n hn
-    leftEstimate := by simpa only [transfer_F, gram_toFiltration2, normFromZero_toFiltration] using Φ.leftEstimate
+    compatibility := by simpa only [transfer_F, gram_toFiltration2, normFromZero_toFiltration] using Φ.compatibility
     importedPlaneHeightTheorem := ?_ }, fun _ => rfl⟩
   simpa only [transfer_doubleLowerThreshold, transfer_F, transfer_H, normFromZero_toFiltration, ← toFiltration_smul2, ← toFiltration_box, fiber_norm_map] using Φ.importedPlaneHeightTheorem
 def map (i : EquivariantEmbedding a a₂) : EquivariantFamilyData (X.transfer3 i) ε := (Φ.exists_hom_of_kernel_preserving hM i).choose

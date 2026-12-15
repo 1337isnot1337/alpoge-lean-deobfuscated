@@ -40,7 +40,7 @@ theorem dimension_eq_rank_difference (A : (rankStructure R T).Sub ι) (w : RankP
 
 theorem dimension_satisfies_rank_nullity : IsAdmissibleZeta (M := rankStructure R T) (residueCount r) where
   mono {_ _ A B} h := RankPresentation.rank_difference_mono r (A.2.choose_spec.le.trans (le_trans h B.2.choose_spec.ge))
-  mapMatrix2 t A := by
+  rank_nullity t A := by
     obtain ⟨w, hw⟩ := A.2
     have hFromRowsMeetEq : RankPresentation.val (universalSubmodule R) ⟨w.a, fromRows w.k (t * w.p), w.p⟩ = (A ⊓ SubmoduleModel.Sub.comap2 t ⊥).1 := by
       rw [SubmoduleModel.Sub.val_inf, SubmoduleModel.Sub.val_comap, SubmoduleModel.Sub.val_bot2, ← hw]

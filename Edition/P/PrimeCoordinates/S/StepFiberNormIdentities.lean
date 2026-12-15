@@ -49,7 +49,7 @@ private theorem cancels_and_gram_split_of_levels {z : M.F} (h₀ : X.cancelsAt 0
   have hh := X.compatible_refl.cancelsAt_h_of_ne X (i := 1) (j := 0) zero_ne_one
   exact ⟨(isOpposite_f_h X 1).cancels_on_steps_box (isOpposite_f_h X 0) hf hh h₁ h₀, (isOpposite_f_h X 1).inner_box_left_of_compatible hf h₁⟩
 private theorem gram_H0_f_sum : pairing2 Φ.H₀ (X.f 0) + pairing2 Φ.H₀ (X.f 1) = (p + 1) * norm2 (X.f 0) ^ 2 :=
-  sub_eq_zero.1 (abs_nonpos_iff.1 Φ.leftEstimate)
+  sub_eq_zero.1 (abs_nonpos_iff.1 Φ.compatibility)
 theorem eventually_cancels_coordinate_steps : Filtration2.CancelsOnSteps X.V X.V' Φ.H₀ ∧ pairing2 Φ.H₀ X.V = (p + 1) * norm2 (X.f 0) ^ 2 :=
   (cancels_and_gram_split_of_levels (Φ.level_H0 zero_le_two) (Φ.level_H0 one_le_two)).imp_right fun h => h.trans Φ.gram_H0_f_sum
 theorem gram_H_zero_f_one : pairing2 Φ.H₀ (X.f 1) = (p + 1) * norm2 (X.f 0) ^ 2 / 2 - Φ.g := by
@@ -71,10 +71,10 @@ theorem gram_sig_shifted : pairing2 Φ.sig Φ.shiftedVertexProduct = norm2 Φ.sh
   have l := isOpposite_f_h X 0
   have V := X.opposite_V
   have hh := X.compatible_refl.cancelsAt_h_of_ne X (i := 1) (j := 0) zero_ne_one
-  obtain ⟨hFirstEq, hCompat0⟩ := cancels_and_gram_split_of_levels Φ.b_level_zero (cancelsAt_succ_base Φ (Φ.level_H0 le_rfl) 0)
+  obtain ⟨hCancels, hCompat0⟩ := cancels_and_gram_split_of_levels Φ.b_level_zero (cancelsAt_succ_base Φ (Φ.level_H0 le_rfl) 0)
   obtain ⟨hCompatLeft, hCompatRight⟩ := cancels_and_gram_split_of_levels l.compatible_right hh
-  have hLoc3 : X.cancelsAt 0 X.V' := l.compatible_box l.compatible_right (X.compatible_refl.cancelsAt_h_of_ne X one_ne_zero)
-  have hSigCompat : X.cancelsAt 0 Φ.sig := l.compatible_box (Φ.level_H0 zero_le_two) (l.compatible_smul hLoc3 _)
+  have hCancelZero : X.cancelsAt 0 X.V' := l.compatible_box l.compatible_right (X.compatible_refl.cancelsAt_h_of_ne X one_ne_zero)
+  have hSigCompat : X.cancelsAt 0 Φ.sig := l.compatible_box (Φ.level_H0 zero_le_two) (l.compatible_smul hCancelZero _)
   have h₁ : pairing2 (X.h 0) (X.f 1) = 0 := by
     rw [inner_comm, X.compatible_refl.gram_F_H_of_ne_zero (admissible_coordForm 0) (e_ne_zero2 1)]
     simp
@@ -82,7 +82,7 @@ theorem gram_sig_shifted : pairing2 Φ.sig Φ.shiftedVertexProduct = norm2 Φ.sh
   have h₃ : pairing2 (X.h 0) Φ.H₀ = pairing2 Φ.b (X.h 0) := by
     rw [inner_comm, l.inner_opposite_eq_neg (Φ.level_H0 zero_le_two), l.inner_opposite_eq_neg Φ.b_level_zero, gram_base_f_zero_eq Φ (Φ.level_H0 zero_le_two)]
   have hGramB : pairing2 Φ.b Φ.sig = norm2 Φ.b ^ 2 + ((p : ℝ) + 1) / 2 * pairing2 Φ.b (X.h 0) := by
-    rw [sig, V.symm.inner_box_smul_of_cancels Φ.eventually_cancels_coordinate_steps.1.symm hFirstEq.symm, V.inner_opposite_eq_neg hFirstEq, hCompat0, (gram_base_f_h_succ_eq_zero Φ (Φ.level_H0 le_rfl) 0).1,
+    rw [sig, V.symm.inner_box_smul_of_cancels Φ.eventually_cancels_coordinate_steps.1.symm hCancels.symm, V.inner_opposite_eq_neg hCancels, hCompat0, (gram_base_f_h_succ_eq_zero Φ (Φ.level_H0 le_rfl) 0).1,
       inner_comm, gram_H_base_eq_norm_sq Φ (e_ne_zero2 0), l.inner_opposite_eq_neg Φ.b_level_zero]
     push_cast
     ring
@@ -98,7 +98,7 @@ variable [IsAlgClosed K] (hM : M.mass2 = 1)
 include hM
 theorem norm_sig_sq : norm2 Φ.sig ^ 2 = X.S ^ 2 := by
   have hV : norm2 X.V' ^ 2 = 2 * norm2 (X.f 0) ^ 2 := by
-    rw [X.opposite_V.norm_eq2, EquivariantFiltrationPair.V, normOf_box_sq, X.hLineRel, X.norm_F_eq (e_ne_zero2 1)]
+    rw [X.opposite_V.norm_eq2, EquivariantFiltrationPair.V, normOf_box_sq, X.inner_zero_left3, X.norm_F_eq (e_ne_zero2 1)]
     ring
   rw [sig, normOf_box_sq, norm_H0_sq_eq_doubleLowerThreshold, vectorStarNorm_sq_eq hM, normOf_smul, mul_pow, hV, inner_smul_right2, X.opposite_V.inner_opposite_eq_neg Φ.eventually_cancels_coordinate_steps.1,
     Φ.eventually_cancels_coordinate_steps.2]
@@ -142,7 +142,7 @@ theorem exists_rounded_family (hb : norm2 Φ.shiftedVertexProduct ^ 2 ≤ X.S ^ 
       dist (Q.F (e p 0)) ((((p : ℝ≥0) + 1) / 2) • c.toFiltration3 (X.f 1)) ^ 2 = X.S ^ 2 / 2 ∧
       ∀ G : EquivariantFiltrationPair a, Φ.HasDefectBound G 0 → ∃ G' : EquivariantFiltrationPair a', c.AffineCompatible (G.upper_companion succEmbedding) G' ∧ Q.HasDefectBound G' := by
   have hbl : norm2 Φ.shiftedVertexProduct ^ 2 = X.S ^ 2 / 2 := le_antisymm hb (Φ.half_S_sq_le_norm_shifted_sq hM)
-  have trace_zero_on_real_span : pairing2 (Place2 Φ c b' (e p 0)) (Place2 Φ c b' (e p 1)) = 0 :=
+  have hGramZero : pairing2 (Place2 Φ c b' (e p 0)) (Place2 Φ c b' (e p 1)) = 0 :=
     le_antisymm (gram_residual_e_zero_e_one_nonpos Φ hc hb') (by linarith [Φ.half_S_sq_le_shifted_add_gram hM hc hb'])
   have star : (p ^ 2 + 1) * norm2 (Place2 Φ c b' (e p 0)) ^ 2 ≤ projectiveStarNorm (fun s => Place2 Φ c b' (projectiveVector s)) ^ 2 := by
     have := Φ.pencil_norm_lower_bound hM hc
@@ -151,11 +151,11 @@ theorem exists_rounded_family (hb : norm2 Φ.shiftedVertexProduct ^ 2 ≤ X.S ^ 
   have flat : Place2 Φ c b' (e p 0 + e p 1) ⊞₂ Place2 Φ c b' (e p 1) = Place2 Φ c b' (e p 0) ⊞₂ Place2 Φ c b' (e p 1) := by
     have := box_eq_of_starNorm_sq_ge (fun s => Place2 Φ c b' (projectiveVector s))
       (fun s => (normFromZero_sq_residual Φ hc (projectiveVector_ne_zero s)).trans (normFromZero_sq_residual Φ hc (e_ne_zero2 0)).symm)
-      (fun _ _ h => (gram_residual_projective_eq Φ hb' h).trans trace_zero_on_real_span) star (a := OnePoint.infty) (b := (1 : ZMod p))
+      (fun _ _ h => (gram_residual_projective_eq Φ hb' h).trans hGramZero) star (a := OnePoint.infty) (b := (1 : ZMod p))
       (s := (0 : ZMod p)) (OnePoint.infty_ne_coe _) (OnePoint.infty_ne_coe _) (by simp)
     simp only [projectiveVector, _root_.one_smul, _root_.zero_smul, add_zero] at this
     rw [box_comm, this, box_comm]
-  refine ⟨⟨Place2 Φ c b', fun g _ => action_residual Φ hb' g, fun r v hr => by rw [Place2, Φ.H_smul_weight r v hr, Place2], firstMoment_residual_e_zero Φ hc, trace_zero_on_real_span,
+  refine ⟨⟨Place2 Φ c b', fun g _ => action_residual Φ hb' g, fun r v hr => by rw [Place2, Φ.H_smul_weight r v hr, Place2], firstMoment_residual_e_zero Φ hc, hGramZero,
     flat⟩, fun _ => rfl, fun _ => gram_residual_eventually_fixed_nonpos Φ hc hb', star, ?_, fun G hG => ?_⟩
   ·
     have eventually_low_gap_top : X.cancelsAt 2 Φ.H₀ := Φ.level_H0 le_rfl
@@ -168,16 +168,16 @@ theorem exists_rounded_family (hb : norm2 Φ.shiftedVertexProduct ^ 2 ≤ X.S ^ 
     ring
   ·
     have eventually_low_gap_top : G.cancelsAt 2 Φ.H₀ := hG.level_H0 Φ le_rfl
-    have hFirstCoord2 := cancelsAt_succ_base Φ eventually_low_gap_top 0
-    have hSecondCoord : G.cancelsAt 1 (Φ.H (e p 1)) := by
+    have hCancelBase := cancelsAt_succ_base Φ eventually_low_gap_top 0
+    have hCancelOne : G.cancelsAt 1 (Φ.H (e p 1)) := by
       simpa using (cancelsOnSteps_and_gram_H_eq_zero Φ eventually_low_gap_top (v := e p 0) (e_ne_zero2 1) (admissible_coordForm 0) (by simp) (by simp)).1
     have hk : c.CancelsOnSteps (G.upper_companion succEmbedding) := by
       rw [EquivariantDimensionMap.CancelsOnSteps, reindex_f, reindex_h]
-      exact (opposite_cancels_map hc (isOpposite_f_h G 1) hFirstCoord2).1
-    have isActiveSlot := affine_compatible_map c hk
-    refine ⟨_, isActiveSlot, ?_⟩
-    rw [VectorFiltrationSystem.HasDefectBound, cancelsAt, cancelsAt, isActiveSlot.1, isActiveSlot.2, reindex_f, reindex_h]
-    exact ⟨(cancelsOnSteps_and_gram_residual Φ hc (isOpposite_f_h G 1) hFirstCoord2 (hG.level_H0 Φ one_le_two)).1, (cancelsOnSteps_and_gram_residual Φ hc (isOpposite_f_h G 1) hFirstCoord2 hSecondCoord).1⟩
+      exact (opposite_cancels_map hc (isOpposite_f_h G 1) hCancelBase).1
+    have hWitness2 := affine_compatible_map c hk
+    refine ⟨_, hWitness2, ?_⟩
+    rw [VectorFiltrationSystem.HasDefectBound, cancelsAt, cancelsAt, hWitness2.1, hWitness2.2, reindex_f, reindex_h]
+    exact ⟨(cancelsOnSteps_and_gram_residual Φ hc (isOpposite_f_h G 1) hCancelBase (hG.level_H0 Φ one_le_two)).1, (cancelsOnSteps_and_gram_residual Φ hc (isOpposite_f_h G 1) hCancelBase hCancelOne).1⟩
 end EquivariantFamilyData
 theorem refines_of_close_f0 [IsAlgClosed K] (hM : M.mass2 = 1) {X P : EquivariantFiltrationPair a} (hc : Compatible3 X P) {x : ℝ}
     (hx : x ≤ X.S ^ 2) (hs : (p ^ 2 + 1) * norm2 (P.f 0) ^ 2 ≤ P.doubleLowerThreshold)

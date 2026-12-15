@@ -20,22 +20,22 @@ noncomputable section
 
 class Val where
   a : ℕ
-  Target3 : Type
-  [fin : Fintype Target3]
-  var : Target3 → ℕ
-  φ : Target3 → (Fin a → F) → SignType × ℤ
+  Index7 : Type
+  [fin : Fintype Index7]
+  var : Index7 → ℕ
+  φ : Index7 → (Fin a → F) → SignType × ℤ
 attribute [instance] Val.fin
 
 @[reducible] def Val.empty2 : Val := ⟨0, Empty, nofun, nofun⟩
-def Val.withinBounds (V : Val) (D lo hi : ℕ) : Prop := ∀ t : V.Target3, lo ≤ V.var t ∧ V.var t < hi ∧ ∀ v, |(V.φ t v).2| ≤ D
+def Val.withinBounds (V : Val) (D lo hi : ℕ) : Prop := ∀ t : V.Index7, lo ≤ V.var t ∧ V.var t < hi ∧ ∀ v, |(V.φ t v).2| ≤ D
 def Val.Has2 (V : Val) (i : ℕ) {κ : Type} (ψ : (κ → F) → SignType × ℤ) : Prop :=
-  ∃ (t : V.Target3) (e : κ ↪ Fin V.a), V.var t = i ∧ ∀ v, V.φ t v = ψ fun k => v (e k)
-def Val.Le (V V' : Val) : Prop := ∀ t : V.Target3, V'.Has2 (V.var t) (V.φ t)
+  ∃ (t : V.Index7) (e : κ ↪ Fin V.a), V.var t = i ∧ ∀ v, V.φ t v = ψ fun k => v (e k)
+def Val.Le (V V' : Val) : Prop := ∀ t : V.Index7, V'.Has2 (V.var t) (V.φ t)
 
 section
 variable [V : Val]
 abbrev RelationInput := Fin 3 ⊕ Fin V.a
-abbrev LocalRelation := ((Fin 3 → F) → SignType) ⊕ V.Target3 × (F → F) × (Fin V.a → F → F)
+abbrev LocalRelation := ((Fin 3 → F) → SignType) ⊕ V.Index7 × (F → F) × (Fin V.a → F → F)
 def LocalRelation.ev (f : LocalRelation) (v : RelationInput → F) : LaurentPoly :=
   f.elim (fun s => (s fun t => v (.inl t) : SignType)) fun c =>
     if c.2.1 (v (.inl 0)) = 1 then mono (V.var c.1) (V.φ c.1 fun k => c.2.2 k (v (.inr k))) else 1

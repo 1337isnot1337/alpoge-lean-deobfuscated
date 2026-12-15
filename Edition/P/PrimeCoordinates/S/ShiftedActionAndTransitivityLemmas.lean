@@ -74,18 +74,18 @@ theorem zero_notMem_range_succEmbedding : 0 ∉ Set.range succEmbedding := by
 
 variable {a : GroupAction2 (finitaryGL p) M} (G : EquivariantFiltrationPair a)
 theorem action_reindexSucc_F (g : finitaryGL p) {v} (hWitness : v ≠ 0) : a.toFiltration3 (reindexHom p succEmbedding g) (G.F (embedVector succEmbedding v)) = G.F (embedVector succEmbedding (g.1 v)) := by
-  rw [G.actionEqLeft _ _ (embedVector_ne_zero succEmbedding hWitness), reindexHom_embedVector]
+  rw [G.F_equivariant _ _ (embedVector_ne_zero succEmbedding hWitness), reindexHom_embedVector]
 theorem action_reindexSucc_H (g : finitaryGL p) {ψ} (hψ : IsAdmissibleForm p ψ) :
     a.toFiltration3 (reindexHom p succEmbedding g) (G.H (embedForm succEmbedding ψ)) = G.H (embedForm succEmbedding (dualAction g ψ)) := by
-  rw [G.actionEq _ _ (hψ.embedForm succEmbedding), ← dualAction_reindexHom_embedForm]
+  rw [G.G_equivariant _ _ (hψ.embedForm succEmbedding), ← dualAction_reindexHom_embedForm]
 theorem action_reindexSucc_f_succ (g : finitaryGL p) (i : ℕ) : a.toFiltration3 (reindexHom p succEmbedding g) (G.f (i + 1)) = G.F (embedVector succEmbedding (g.1 (e p i))) := by
   rw [← action_reindexSucc_F G g (e_ne_zero2 i), embedVector_e, succEmbedding_apply]
 theorem action_reindexSucc_h_succ (g : finitaryGL p) (i : ℕ) : a.toFiltration3 (reindexHom p succEmbedding g) (G.h (i + 1)) = G.H (embedForm succEmbedding (dualAction g (coordForm2 p i))) := by
   rw [← action_reindexSucc_H G g (admissible_coordForm i), embedForm_coordForm, succEmbedding_apply]
 theorem action_reindexSucc_f_zero (g : finitaryGL p) : a.toFiltration3 (reindexHom p succEmbedding g) (G.f 0) = G.f 0 := by
-  rw [G.actionEqLeft _ _ (e_ne_zero2 0), reindexHom_e_of_notMem_range succEmbedding g zero_notMem_range_succEmbedding]
+  rw [G.F_equivariant _ _ (e_ne_zero2 0), reindexHom_e_of_notMem_range succEmbedding g zero_notMem_range_succEmbedding]
 theorem action_reindexSucc_h_zero (g : finitaryGL p) : a.toFiltration3 (reindexHom p succEmbedding g) (G.h 0) = G.h 0 :=
-  (G.actionEq _ _ (admissible_coordForm 0)).trans (congrArg G.H (reindexHom_fix_coordForm_off_range succEmbedding g zero_notMem_range_succEmbedding))
+  (G.G_equivariant _ _ (admissible_coordForm 0)).trans (congrArg G.H (reindexHom_fix_coordForm_off_range succEmbedding g zero_notMem_range_succEmbedding))
 theorem isOpposite_f_h (i : ℕ) : Filtration2.IsOpposite (G.f i) (G.h i) := G.filtration_compatible (admissible_coordForm i) (by simp)
 theorem isOpposite_F_H_succ {v : CoordSpace p} {ψ : CoordDual p} (hψ : IsAdmissibleForm p ψ) (h : ψ v ≠ 0) :
     Filtration2.IsOpposite (G.F (embedVector succEmbedding v)) (G.H (embedForm succEmbedding ψ)) := G.filtration_compatible (hψ.embedForm succEmbedding) (by rwa [embedForm_embedVector])

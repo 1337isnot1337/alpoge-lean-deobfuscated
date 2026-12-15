@@ -28,8 +28,8 @@ theorem eval_pairing_cancels (hA : A.FG) (hA' : isCofinite A') (c : IsCompl A A'
   refine ((h.of_equiv2 (.inl hA) (.inr hA') c).compatible_iff_inner_add_eq_zero _).2 ?_
   obtain ⟨e₁, e₂⟩ := logIndex_isCompl c e
   rcases hN with hN | hN
-  · rw [h.gramInf N A hN hA, h.gram_fg_cofinite N A' hN hA', e₁, add_neg_cancel]
-  · rw [inner_comm, h.gram_fg_cofinite A N hA hN, h.gram_cofinite N A' hN hA', e₂, neg_add_cancel]
+  · rw [h.gram_fg_fg N A hN hA, h.gram_fg_cofinite N A' hN hA', e₁, add_neg_cancel]
+  · rw [inner_comm, h.gram_fg_cofinite A N hA hN, h.gram_cofinite_cofinite N A' hN hA', e₂, neg_add_cancel]
 
 theorem cancels_of_le_either (hA : A.FG) (hA' : isCofinite A') (c : IsCompl A A') (hN : isTame N) (e : N ≤ A ∨ N ≤ A') :
     Filtration2.CancelsOnSteps (ζ A) (ζ A') (ζ N) := by
@@ -50,7 +50,7 @@ theorem zeta_inf_of_codisjoint (hN : isTame N) (hN' : isTame N') (e : Codisjoint
   rw [h.mod N N' hN hN', e.eq_top, h.top, box_comm, box_zero]
 
 theorem normSq_zeta (hN : N.FG) : norm2 (ζ N) ^ 2 = κ * logRelIndex N ⊥ := by
-  rw [← inner_self, h.gramInf N N hN hN, inf_idem]
+  rw [← inner_self, h.gram_fg_fg N N hN hN, inf_idem]
 
 theorem compatible_line_pairs (g : LinearGroup p m) : Filtration2.CompatibleOppositePairs (fun l => ζ (.span _ {PrimeCoordinates.survives g l})) fun l => ζ (hyp g l) where
   of_equiv2 l := h.of_equiv2 (.inl (Submodule.fg_span_singleton _)) (.inr (cofinite_hyp g l)) (isCompl_span_hyp g l)

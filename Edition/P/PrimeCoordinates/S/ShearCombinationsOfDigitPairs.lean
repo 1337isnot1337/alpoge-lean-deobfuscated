@@ -39,7 +39,7 @@ private theorem isInvariant2 (ι : ℕ ↪ ℕ) {u : W.M.F} (hu : GloballyFixed 
     have outputNode := (polar_box_smul_opposites B.of_equiv2 ⟨B.outputNode.1, B.on_top.1.finitely_supported⟩ ⟨B.outputNode.2, B.on_top.2.finitely_supported⟩ (polar_partitionElement ⟨_, dep⟩)
       (SignedDigitExpansion.cancelsOnSteps_of_on on) 1).2
     rw [one_smul] at outputNode
-    rw [D.nonzeroOfVanishAbove ι φ i hi hφ.1, ← neg, inner_comm, outputNode.gram_eq_zero_of_finite_support ((on_closed_subcone B).1.box _ on _ B.on_top.2).finitely_supported hu]
+    rw [D.firstH ι φ i hi hφ.1, ← neg, inner_comm, outputNode.gram_eq_zero_of_finite_support ((on_closed_subcone B).1.box _ on _ B.on_top.2).finitely_supported hu]
 
 omit [W.IsDense] in
 private theorem linearIndependent_basis_pair :
@@ -57,7 +57,7 @@ private theorem exists_renaming_transport (he : Uniform2 (pair2 e e')) : ∃ (g 
   obtain ⟨g, hg⟩ := conj' hc.1 he.1 fun c => (hc.2 c).trans (he.2 c).symm
   obtain rfl : rename2 g (coord2 p 0) = e := funext fun ω => congrArg Prod.fst (congrFun hg ω)
   obtain rfl : rename2 g (coord2 p 1) = e' := funext fun ω => congrArg Prod.snd (congrFun hg ω)
-  refine ⟨g, D.B ι, D.mEq ι, fun u => isInvariant2 D ι, fun γ hγ C s => ?_⟩
+  refine ⟨g, D.B ι, D.sizeEq ι, fun u => isInvariant2 D ι, fun γ hγ C s => ?_⟩
   rw [smul_projective_op]
   refine projective_op_congr (fun v _ => ?_) s
   have line : tripleForm p ι (pencilLine p (Finsupp.single 0 1) (Finsupp.single 1 1) v) = projectiveForm (coord2 p 0) (coord2 p 1) v := by

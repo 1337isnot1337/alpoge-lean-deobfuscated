@@ -107,7 +107,7 @@ theorem local_b_add_sub_defect_le (hδ : 0 < δ) (compatibility_of_successive_da
   have log : 0 < Real.log ℓ := Real.log_pos (by exact_mod_cast ℓ.2.one_lt)
   have h := d.integral_add_le_merge hδ (le_max_right R δ) compatibility_of_successive_data hFixedPair (hy.mono_radius (le_max_left R δ))
     (hz.mono_radius (le_max_left R δ)) (fun S => A.localHeight ℓ S n) (localHeight_bot ℓ n) (localHeight_top_of_volume_zero ℓ hn)
-    (fun scaledForm => if scaledForm = ℓ then -1 else 0) (Real.log ℓ)⁻¹ (fun scaledForm => ?_) 0 le_rfl fun S S' hS hS' => ?_
+    (fun pointPairs => if pointPairs = ℓ then -1 else 0) (Real.log ℓ)⁻¹ (fun pointPairs => ?_) 0 le_rfl fun S S' hS hS' => ?_
   · simp only [ite_mul, zero_mul, tsum_ite_eq] at h
     rw [b_eq_integral_localHeight ℓ compatibility_of_successive_data.1 hn, b_eq_integral_localHeight ℓ hFixedPair.1 hn, b_eq_integral_localHeight ℓ (compatibility_of_successive_data.box hFixedPair).1 hn]
     linarith

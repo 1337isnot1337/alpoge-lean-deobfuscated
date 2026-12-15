@@ -51,7 +51,7 @@ theorem local_pairing_hom (s : OnePoint K) (z : M.F) (x : ApproximableFamily Λ 
   simpa using ApproximationTransport.localPairing_map_of_generators (hom φ hφ).monotone (val_hom φ hφ) zero_le_one
     (fun f 𝔟 h => by rw [hom_gen, extension_gen, ApproximationTransport.hom_frobeniusLocalPairing, one_mul]) x
 end Hom
-section ParameterBounds
+section GeneralLinear
 variable [DecidableEq K] (γ : GL (Fin 2) K)
 theorem approximable_change_coordinates (x : ApproximableFamily Λ M) : UniformlyApproximable Λ fun s => x.1 (γ • s) := fun ε hε =>
   let ⟨f, _, h⟩ := x.2 ε hε
@@ -75,7 +75,7 @@ theorem local_pairing_change_coordinates (s : OnePoint K) (z : M.F) (x : Approxi
   have e : changeCoordinates γ (gen Λ f 𝔟 h) = gen Λ f (𝔟.changeCoordinates (ApproximationTransport.frobeniusRootMatrix Λ f γ)) ((𝔟.change_coordinates_growth_and_degree _).2.1.2 h) :=
     ApproximableFamily.ext fun s => (ApproximationTransport.changeCoordinates_at γ 𝔟 f s).symm
   rw [e, extension_gen, ApproximationTransport.frobeniusPairing_changeCoordinates, one_mul]
-end ParameterBounds
+end GeneralLinear
 theorem approximable_frobenius (x : ApproximableFamily Λ M) : UniformlyApproximable Λ fun s => x.1 (Λ.up 1 s) := fun ε hε =>
   let ⟨f, _, h⟩ := x.2 ε hε
   ⟨f, _, ApproximationTransport.approx_pull h⟩

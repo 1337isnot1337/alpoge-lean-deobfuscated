@@ -62,21 +62,21 @@ private theorem truncated_energy_error_bounds (h : Orthogonal2 p η l) (k : ℕ)
       |(scaledWeightExcess k (truncatedEnergy η l k) μ : ℝ) - k * truncatedEnergy η l k μ| ≤ upperWindow η l * windowIndicator η l μ ∧
       |(supportIdentityWeight (truncatedEnergy η l k) μ : ℝ) - 0| ≤ upperWindow η l * windowIndicator η l μ := by
   have hMuPos : 0 < μ := zero_lt_one.trans_le hμ.1
-  have hiBound3 : 0 ≤ upperWindow η l := mul_nonneg (by linarith [h.routing_lower_bound]) (by linarith [h.hEtaPos])
+  have hInvNonneg4 : 0 ≤ upperWindow η l := mul_nonneg (by linarith [h.routing_lower_bound]) (by linarith [h.hEtaNonneg3])
   obtain ⟨small, supp⟩ := h.energy_bound_and_pos_iff μ
   by_cases hundred_le_lam : 2 * μ ≤ k * (energy η l μ : ℝ)
   · have e : truncatedEnergy η l k μ = energy η l μ := Set.indicator_of_mem (s := {μ | 2 * μ ≤ k * (energy η l μ : ℝ)}) hundred_le_lam _
     have hw : μ ∈ joinShiftedUnit η l := supp.1 (pos_of_ne_zero fun e₀ => by rw [e₀] at hundred_le_lam; simp at hundred_le_lam; linarith)
     obtain ⟨a, b⟩ := split_weights_of_double_le (γ := truncatedEnergy η l k) hMuPos (e ▸ hundred_le_lam)
-    have low : η * l / 2 ≤ lo η l := by rw [lo]; nlinarith [h.routing_lower_bound, h.hEtaPos, h.hEtaLt]
+    have low : η * l / 2 ≤ lo η l := by rw [lo]; nlinarith [h.routing_lower_bound, h.hEtaNonneg3, h.eta_lt_quarter]
     rw [a, b, e, window_indicator_of_mem hw]
-    refine ⟨.inr ⟨hundred_le_lam, small.trans (low.trans hw.1.le)⟩, by simpa using hiBound3, ?_, ?_⟩ <;>
+    refine ⟨.inr ⟨hundred_le_lam, small.trans (low.trans hw.1.le)⟩, by simpa using hInvNonneg4, ?_, ?_⟩ <;>
       simpa [abs_of_pos hMuPos] using hw.2.le
   · have e : truncatedEnergy η l k μ = 0 := Set.indicator_of_notMem (s := {μ | 2 * μ ≤ k * (energy η l μ : ℝ)}) hundred_le_lam _
     obtain ⟨a, b⟩ := split_weights_of_zero (k := k) e
     rw [a, b, e]
-    refine ⟨.inl rfl, ?_, by simpa using mul_nonneg hiBound3 (NNReal.coe_nonneg _),
-      by simpa using mul_nonneg hiBound3 (NNReal.coe_nonneg _)⟩
+    refine ⟨.inl rfl, ?_, by simpa using mul_nonneg hInvNonneg4 (NNReal.coe_nonneg _),
+      by simpa using mul_nonneg hInvNonneg4 (NNReal.coe_nonneg _)⟩
     rw [NNReal.coe_zero, mul_zero, sub_zero, abs_of_nonneg (by positivity)]
     by_cases hw : μ ∈ joinShiftedUnit η l
     · rw [window_indicator_of_mem hw, NNReal.coe_one]
@@ -129,7 +129,7 @@ theorem level_step_projective_estimate {G' : LevelFunction W (j + 1)} (hG' : O.L
       dist_sq_box_independent_weights O.Z ind on off (hq.weight3.smul _) zero_weight_admissible, embed_base_eq_zero O.Z d₁, ← norm2, hOffDiag,
       dist_sq_of_affine_window_diff O.Z law h d₀ on (hq.weight3.smul _) 0 (-1) fun μ _ => by simp [(weight3 μ).2.1, eγ]; ring]
     ring
-  have hTwoLeCardMul : (2 : ℝ) ≤ C.card * α := le_trans (by linarith [Real.add_one_le_exp (dyadicScale η), h.variance_le_two.1, h.hEtaPos]) hk
+  have hTwoLeCardMul : (2 : ℝ) ≤ C.card * α := le_trans (by linarith [Real.add_one_le_exp (dyadicScale η), h.variance_le_two.1, h.hEtaNonneg3]) hk
   have hTwoLeCard : (2 : ℝ) ≤ C.card := hTwoLeCardMul.trans (mul_le_of_le_one_right (Nat.cast_nonneg _) hα)
   have hK6 : (0 : ℝ) < C.card := by linarith
   have inv : (C.card : ℝ≥0)⁻¹ ≤ α := by
@@ -148,19 +148,19 @@ theorem level_step_projective_estimate {G' : LevelFunction W (j + 1)} (hG' : O.L
     ← O.Z.F_smul_weight off _ d₁,
     T.dist_box_eq_of_compatible (T.orthogonal_to_both_box (weighted_form_orthogonal_to_pair O h hG g (on.smul _) d₀) (weighted_form_orthogonal_to_pair O h hG g (off.smul _) d₁))
       (T.orthogonal_to_both_box (weighted_form_orthogonal_to_pair O h hG g l₀.weight3 d₀) (weighted_form_orthogonal_to_pair O h hG g l₁.weight3 d₁))]
-  have hEtaPos : 0 ≤ η / C.card := div_nonneg h.hEtaPos.le hK6.le
-  have b₀ := dist_embed_le_sqrt_sum O.Z law h d₀ (on.smul ((C.card : ℝ≥0) * c)⁻¹) l₀.weight3 hEtaPos fun μ _ => by
+  have hEtaNonneg3 : 0 ≤ η / C.card := div_nonneg h.hEtaNonneg3.le hK6.le
+  have b₀ := dist_embed_le_sqrt_sum O.Z law h d₀ (on.smul ((C.card : ℝ≥0) * c)⁻¹) l₀.weight3 hEtaNonneg3 fun μ _ => by
     refine (abs_scaled_window_error_le h hK6 μ).trans_eq' ((abs_neg _).symm.trans (congrArg _ ?_))
     simp only [Pi.smul_apply, smul_eq_mul, NNReal.coe_mul, NNReal.coe_inv, NNReal.coe_sub inv, NNReal.coe_natCast,
       hc, (weight3 μ).2.1]
     field_simp
     ring
-  have b₁ := dist_embed_le_sqrt_sum O.Z law h d₁ (off.smul ((C.card : ℝ≥0) * c)⁻¹) l₁.weight3 hEtaPos fun μ _ => by
+  have b₁ := dist_embed_le_sqrt_sum O.Z law h d₁ (off.smul ((C.card : ℝ≥0) * c)⁻¹) l₁.weight3 hEtaNonneg3 fun μ _ => by
     refine (abs_scaled_window_error_le h hK6 μ).trans_eq' (congrArg _ ?_)
     simp only [Pi.smul_apply, smul_eq_mul, NNReal.coe_mul, NNReal.coe_inv, NNReal.coe_natCast, hc, (weight3 μ).2.2]
     ring
-  have hScaleNonneg : 0 ≤ dyadicScale η := by linarith [h.variance_le_two.1, h.hEtaPos]
-  refine (sq_le_sq₀ dist_nonneg (div_nonneg (mul_nonneg h.hEtaPos.le (Real.sqrt_nonneg _)) hK6.le)).1 ?_
+  have hScaleNonneg : 0 ≤ dyadicScale η := by linarith [h.variance_le_two.1, h.hEtaNonneg3]
+  refine (sq_le_sq₀ dist_nonneg (div_nonneg (mul_nonneg h.hEtaNonneg3.le (Real.sqrt_nonneg _)) hK6.le)).1 ?_
   rw [dist_sq_box_independent_weights O.Z ind (on.smul _) (off.smul _) l₀.weight3 l₁.weight3]
   refine (add_le_add (pow_le_pow_left₀ dist_nonneg b₀ 2) (pow_le_pow_left₀ dist_nonneg b₁ 2)).trans_eq ?_
   rw [div_pow, mul_pow, mul_pow, Real.sq_sqrt hScaleNonneg, Real.sq_sqrt (by linarith)]
@@ -172,7 +172,7 @@ theorem energy_lift_projective_estimate {q : LevelFunction W (j + 1)} (hq : O.Li
   intro Φ
   have law := O.extendedGroupLaw h hG
   have ψ' := truncated_energy_admissible (p := p) (η := η) (l := l) C.card
-  have hiBound3 : 0 ≤ upperWindow η l := mul_nonneg (by linarith [h.routing_lower_bound]) (by linarith [h.hEtaPos])
+  have hInvNonneg4 : 0 ≤ upperWindow η l := mul_nonneg (by linarith [h.routing_lower_bound]) (by linarith [h.hEtaNonneg3])
   have pass : ∀ v, dist (O.Z.F ((C.card : ℝ≥0) • energy η l) (generatorPencil g v))
       (O.Z.F ((C.card : ℝ≥0) • truncatedEnergy η l C.card) (generatorPencil g v)) ≤ 2 * upperWindow η l * √(dyadicScale η) := fun v => dist_embed_le_sqrt_sum O.Z law h (generator_pencil_ne_zero g v) (hq.weight3.smul _) (ψ'.smul _)
     (by linarith) fun μ hμ => by simpa using (truncated_energy_error_bounds h C.card hμ).2.1
@@ -190,11 +190,11 @@ theorem energy_lift_projective_estimate {q : LevelFunction W (j + 1)} (hq : O.Li
     rw [rat_indicator_eq_pencil_box ψ' g C fun μ hμ => (truncated_energy_error_bounds h C.card hμ).1, ← box_zero (O.Z.F (_ • _) _),
       ← embed_base_eq_zero O.Z (generator_pencil_ne_zero g (companionPoint s))]
     exact (dist_box_eq_of_compatible _ _ _ _).trans (add_le_add
-      (dist_embed_le_sqrt_sum O.Z law h (generator_pencil_ne_zero g s) (scaled_weight_excess_admissible ψ' _) (ψ'.smul _) hiBound3 fun μ hμ => by
+      (dist_embed_le_sqrt_sum O.Z law h (generator_pencil_ne_zero g s) (scaled_weight_excess_admissible ψ' _) (ψ'.smul _) hInvNonneg4 fun μ hμ => by
         simpa using (truncated_energy_error_bounds h C.card hμ).2.2.1)
-      (dist_embed_le_sqrt_sum O.Z law h (generator_pencil_ne_zero g _) (support_identity_weight_admissible ψ') zero_weight_admissible hiBound3 fun μ hμ =>
+      (dist_embed_le_sqrt_sum O.Z law h (generator_pencil_ne_zero g _) (support_identity_weight_admissible ψ') zero_weight_admissible hInvNonneg4 fun μ hμ =>
         (truncated_energy_error_bounds h C.card hμ).2.2.2))
-  have hSixLeSeven : 6 * upperWindow η l ≤ 7 * l := by rw [upperWindow]; nlinarith [h.routing_lower_bound, h.hEtaLt]
+  have hSixLeSeven : 6 * upperWindow η l ≤ 7 * l := by rw [upperWindow]; nlinarith [h.routing_lower_bound, h.eta_lt_quarter]
   rw [interpolated_shift_dist_eq h hG hq]
   refine (dist_triangle4 _ _ _ _).trans ((add_le_add_three hDistLe han ((dist_comm _ _).trans_le (pass s))).trans ?_)
   linarith [mul_le_mul_of_nonneg_right hSixLeSeven (Real.sqrt_nonneg (dyadicScale η))]

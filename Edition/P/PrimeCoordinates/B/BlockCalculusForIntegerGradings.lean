@@ -66,16 +66,16 @@ theorem dim_upperTail_sub_succ (i : ℤ) : FiniteRankModel.size2 (G.upperTail i)
 
 theorem exists_grading_with_upperTails {P : ℤ → M.Sub Unit} (anti : Antitone P) (c : ∀ i, IsCompl (P i) (G.lowerTail i)) :
     ∃ G' : IntegerGrading M, (∀ i, G'.upperTail i = P i) ∧ ∀ i, G'.lowerTail i = G.lowerTail i := by
-  have hDimEq2 : ∀ i, FiniteRankModel.size2 (P i) = FiniteRankModel.size2 (G.upperTail i) := fun i => by
+  have hDimEq : ∀ i, FiniteRankModel.size2 (P i) = FiniteRankModel.size2 (G.upperTail i) := fun i => by
     linarith [FiniteRankModel.dim_add_eq_mass_of_isCompl (c i), FiniteRankModel.dim_add_eq_mass_of_isCompl (G.isCompl_step_of_no_atom i)]
-  refine IntegerGrading.exists_grading_of_compl_tails anti G.lowerTail_monotone c ?_ ?_ (by simpa only [hDimEq2, dim_upperTail_sub_succ] using G.sq)
+  refine IntegerGrading.exists_grading_of_compl_tails anti G.lowerTail_monotone c ?_ ?_ (by simpa only [hDimEq, dim_upperTail_sub_succ] using G.sq)
   · have lim := CompleteValuedLattice.tendsto_val_iSup (a := fun i => G.upperTail (-i)) fun i j h => G.upperTail_antitone (neg_le_neg h)
     rw [neg_surjective.iSup_comp G.upperTail, G.iSup_upperTail_eq_top] at lim
     exact FiniteRankModel.eq_of_le_of_dim_le le_top
-      (le_of_tendsto' lim fun i => (hDimEq2 (-i)).ge.trans (FiniteRankModel.dim_mono (le_iSup P (-i))))
+      (le_of_tendsto' lim fun i => (hDimEq (-i)).ge.trans (FiniteRankModel.dim_mono (le_iSup P (-i))))
   · have lim := CompleteValuedLattice.tendsto_val_iInf G.upperTail_antitone
     rw [G.iInf_upperTail_eq_bot, CompleteValuedLattice.val_bot] at lim
-    exact CompleteValuedLattice.eq_bot_of_val_nonpos (ge_of_tendsto' lim fun i => (FiniteRankModel.dim_mono (iInf_le P i)).trans (hDimEq2 i).le)
+    exact CompleteValuedLattice.eq_bot_of_val_nonpos (ge_of_tendsto' lim fun i => (FiniteRankModel.dim_mono (iInf_le P i)).trans (hDimEq i).le)
 
 section Pair
 variable {G} {G' : IntegerGrading M} (h : ∀ i, G'.lowerTail i = G.lowerTail i)

@@ -42,7 +42,7 @@ def closureInclusion (M : FiniteRankModel.{u} R) (𝒰 : Set (M.Sub Unit)) : (M.
       map_inf' _ _ := rfl
       map_top' := rfl
       map_bot' := rfl }
-  mapCompat _ _ := rfl
+  mapComm _ _ := rfl
   comapComm _ _ := rfl
 section Gen
 variable {M : FiniteRankModel.{u} R} {𝒰 : Set (M.Sub Unit)} {ι κ : Type} [Fintype ι] [Fintype κ]

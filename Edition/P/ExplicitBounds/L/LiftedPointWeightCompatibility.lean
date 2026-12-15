@@ -30,20 +30,20 @@ theorem liftedPoint_weight_compat (h : K.NumericalBounds3) (hs : DepthWeightBoun
     (ω : ι → ℝ≥0) (hω : ∀ l, ω l = τ l ∨ ω l = 0) (hc : R.hasSmallPairing q ω) :
     supportsWeight K q (R.scaledBasePoint q m) R.eventual_base_mem ω (R.weightedPoint q m ω) := by
   intro x hx
-  have hAuxBound := (ScaleParameters.frame_conditions_of_size_bounds h (Z' := R.eventual_base_mem) 1 R.geodesicProfile (fun α => (scaleAt_mem_sizes_and_ge_base h _).2)
+  have hAuxBound := (ScaleParameters.frame_conditions_of_size_bounds h (Z' := R.eventual_base_mem) 1 R.approxUniform (fun α => (scaleAt_mem_sizes_and_ge_base h _).2)
     (card_indexTypes_le_pow h hs).2.2).2.1
   have hWeightLeOne : ∀ β : SignedDigitExpansion dep, (0 : ℝ≥0) ≤ 1 ∧ ω (G.SignedDigitExpansion.slot β) ≤ 1 := fun β =>
     ⟨zero_le_one, by rcases hω (G.SignedDigitExpansion.slot β) with e | e <;> simp [e, hs.tauLeOne]⟩
   have hQPowSumLe : 1 + (K.Q ^ 13 + 1) * K.Q ^ 10 ≤ K.Q ^ 59 := by
     have := h.hundred_mul_q_pow_le_nat (show 23 < 59 by norm_num)
     have := h.one_le_q_pow_nat 10
-    have : K.Q ^ 10 ≤ K.Q ^ 23 := Nat.pow_le_pow_right (by linarith [h.qLarge]) (by norm_num)
+    have : K.Q ^ 10 ≤ K.Q ^ 23 := Nat.pow_le_pow_right (by linarith [h.Q_lower_bound]) (by norm_num)
     have : (K.Q ^ 13 + 1) * K.Q ^ 10 = K.Q ^ 23 + K.Q ^ 10 := by ring
     linarith
   have hDoubleQPowLe : K.Q ^ 10 + K.Q ^ 10 ≤ K.Q ^ 59 := by
     have := h.hundred_mul_q_pow_le_nat (show 10 < 59 by norm_num)
     omega
-  have hWeightEstimate := ((R.nonneg3 ω).distance_gram_and_norm_bounds h hAuxBound (hx.shift_nsmul h (K.Q ^ 13)) (by norm_num) le_rfl hQPowSumLe).1
+  have hWeightEstimate := ((R.extRepresents ω).distance_gram_and_norm_bounds h hAuxBound (hx.shift_nsmul h (K.Q ^ 13)) (by norm_num) le_rfl hQPowSumLe).1
   have hxx := (hx.distance_gram_and_norm_bounds h hAuxBound hx le_rfl le_rfl hDoubleQPowLe).2.2.1
   have hOmegaEstimate := gramDist_targetWeight_scaledWt_le h hs ω hω
   have hwt := (gramNorm_and_sum_scaledWt_le h hs 1 0 _ hWeightLeOne).1
@@ -79,7 +79,7 @@ theorem liftedPoint_weight_compat (h : K.NumericalBounds3) (hs : DepthWeightBoun
   have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hg.pos
   have hu0 : 0 ≤ (m : ℝ) * Real.log (q : ℕ) := by positivity
   have hMLogQLeScale : (m : ℝ) * Real.log (q : ℕ) ≤ K.chainSpacing :=
-    hg.hi.trans (sub_le_self _ h.nested_growth_le_nine_iterates.1)
+    hg.hi.trans (sub_le_self _ h.scaleWidthBound.1)
   have hQPowMulEqJ : (K.Q : ℝ) ^ 13 * K.chainSpacing = K.J := h.q_pow_mul_chain_spacing
   have hErrorMulJLe : K.levelLambdaDivPow 11 * K.J ≤ K.levelLambdaDivPow 10 * K.J :=
     mul_le_mul_of_nonneg_right (by linarith) hParamBound.le
@@ -106,8 +106,8 @@ theorem liftedPoint_weight_compat (h : K.NumericalBounds3) (hs : DepthWeightBoun
     have g1 := LocalDegreeBounds.local_degree_estimates.upperRay A q ((m : ℝ≥0) • R.y₀) ((m : ℝ≥0) • R.Θ ω) v
     rw [Filtration2.truncation_smul, MetricCone.inner_smul_right2, NNReal.coe_natCast] at g1
     have g2 := LocalDegreeBounds.local_degree_estimates.busemannGramGap A d q R.y₀ (R.Θ ω) (1 * K.ρ) (K.Q ^ 24) (m : ℝ≥0)
-        R.hInitial2.1.1
-      (R.nonneg3 ω).1.1 R.hInitial2.1.2.1 (R.nonneg3 ω).1.2.1 (h.one_le_q_pow_nat 24)
+        R.leftRepresents.1.1
+      (R.extRepresents ω).1.1 R.leftRepresents.1.2.1 (R.extRepresents ω).1.2.1 (h.one_le_q_pow_nat 24)
     push_cast at g2
     have hcol : A.mapVector q (((K.Q ^ 24 : ℕ) : ℝ≥0) • R.y₀) (R.Θ ω) ≤ (1 / (K.Q : ℝ) ^ 30) ^ 2 := by
       refine hc.trans (h.trace.2.trans_eq ?_)

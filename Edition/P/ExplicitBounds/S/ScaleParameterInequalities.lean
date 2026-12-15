@@ -34,7 +34,7 @@ namespace ScaleParameters.NumericalBounds3
 variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {K : ScaleParameters d n} (h : K.NumericalBounds3)
 include h
 
-theorem hundred_le_q_real : (100 : ℝ) ≤ K.Q := by exact_mod_cast h.qLarge
+theorem hundred_le_q_real : (100 : ℝ) ≤ K.Q := by exact_mod_cast h.Q_lower_bound
 theorem one_le_q_real : (1 : ℝ) ≤ K.Q := by linarith [h.hundred_le_q_real]
 theorem qpow_pos : (0 : ℝ) < K.Q := by linarith [h.hundred_le_q_real]
 theorem n_le_q_real : (n : ℝ) ≤ K.Q := by exact_mod_cast h.scaled_linear_term_le_fourth_pow
@@ -50,7 +50,7 @@ theorem hundred_mul_q_pow_le_real {i j : ℕ} (hij : i < j) : 100 * (K.Q : ℝ) 
 theorem hundred_mul_q_pow_le_nat {i j : ℕ} (hij : i < j) : 100 * K.Q ^ i ≤ K.Q ^ j := by
   exact_mod_cast h.hundred_mul_q_pow_le_real hij
 theorem one_le_q_pow_nat (i : ℕ) : 1 ≤ K.Q ^ i := by exact_mod_cast h.one_le_q_pow_real i
-theorem eventually_one_le_J : 1 ≤ K.J := (h.one_le_q_pow_real 60).trans h.ten_le_J
+theorem eventually_one_le_J : 1 ≤ K.J := (h.one_le_q_pow_real 60).trans h.powerBound3
 theorem j_pos : 0 < K.J := one_pos.trans_le h.eventually_one_le_J
 theorem one_le_lambda : 1 ≤ K.lambdaScale := (h.one_le_q_pow_real 60).trans h.hQPowLower
 theorem lambda_pos : 0 < K.lambdaScale := one_pos.trans_le h.one_le_lambda
@@ -86,17 +86,17 @@ theorem trace_error_le_one : K.level.stepApproximationError ≤ 1 :=
 theorem eta_le_one : K.level.η ≤ 1 :=
   h.trace.2.trans ((div_le_one (h.q_pow_pos 60)).2 (h.one_le_q_pow_real 60))
 theorem degree_budget_pos : 0 < K.D₀ := h.j_pos.trans_le h.low.2.2.1
-theorem mu_nonneg : 0 ≤ K.μ := h.levelBounds3.1.trans h.levelBounds3.2.1
+theorem mu_nonneg : 0 ≤ K.μ := h.budgetBounds.1.trans h.budgetBounds.2.1
 theorem q_pow_twenty_mul_j_le_mu : (K.Q : ℝ) ^ 20 * K.J ≤ K.μ :=
-  ((mul_le_mul_of_nonneg_left h.low.2.2.1 (h.q_pow_pos 20).le).trans h.levelBounds3.2.2).trans
+  ((mul_le_mul_of_nonneg_left h.low.2.2.1 (h.q_pow_pos 20).le).trans h.budgetBounds.2.2).trans
     (mul_le_of_le_one_left h.mu_nonneg h.eta_le_one)
 theorem one_le_mu : 1 ≤ K.μ :=
   (one_le_mul_of_one_le_of_one_le (h.one_le_q_pow_real 20) h.eventually_one_le_J).trans h.q_pow_twenty_mul_j_le_mu
 theorem lt_prime_card_of_le_budget {x : ℝ} (hx : x ≤ (K.Q : ℝ) ^ 60 * K.μ) : x < K.level.primeDivisors.card :=
-  hx.trans_lt h.width_params_exist
+  hx.trans_lt h.cardLarge
 theorem rho_one_le_and_coe : 1 ≤ K.ρ := by exact_mod_cast h.one_le_lambda.trans h.low.2.2.2
 theorem level_scale_sq : K.levelScale ^ 2 = K.level.κ' :=
-  Real.sq_sqrt (K.level.hKappaNonneg.trans h.hKBound6.2.1)
+  Real.sq_sqrt (K.level.hKNonneg7.trans h.hKBound6.2.1)
 theorem level_scale_bounds :
     57 / 100 * K.lambdaScale ≤ K.levelScale ∧ K.levelScale ≤ 64 / 100 * K.lambdaScale := by
   have := h.lambda_pos
@@ -106,7 +106,7 @@ theorem level_scale_pos : 0 < K.levelScale :=
   lt_of_lt_of_le (by linarith [h.lambda_pos]) h.level_scale_bounds.1
 theorem n_mul_kappa_le : n * K.level.κ ≤ 2 / 5 * K.Q * K.lambdaScale ^ 2 :=
   calc n * K.level.κ ≤ K.Q * (2 / 5 * K.lambdaScale ^ 2) :=
-        mul_le_mul h.n_le_q_real (h.hKBound6.2.1.trans h.hKBound6.2.2) K.level.hKappaNonneg h.qpow_pos.le
+        mul_le_mul h.n_le_q_real (h.hKBound6.2.1.trans h.hKBound6.2.2) K.level.hKNonneg7 h.qpow_pos.le
     _ = _ := by ring
 theorem ceil_scaled_lambda_four_bounds :
     K.levelLambdaDivPow 4 ≤ (⌈K.levelLambdaDivPow 4⌉₊ : ℝ) ∧ (⌈K.levelLambdaDivPow 4⌉₊ : ℝ) ≤ 2 * K.levelLambdaDivPow 4 ∧

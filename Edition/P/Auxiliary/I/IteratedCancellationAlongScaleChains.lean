@@ -101,7 +101,7 @@ private theorem K_endpointWeights {r m : ℕ} {Z : Fin 2 ⊕ Fin m × Fin r → 
     W.K Z (endpointWeights w r m) = W.K (Z ∘ .inl) (pairWeights w r) :=
   W.combination_comp_embedding Z Function.Embedding.inl _ h.1 h.2 (by rintro ⟨α | q, j⟩ hp <;> simp_all [endpointWeights])
 
-theorem jointBoxLaw_shear_invariant (hw : ∀ i, InterlacingTails (w (i + 1)) (w i)) {𝔭 : Place2} (hPrime : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {r z}
+theorem jointBoxLaw_shear_invariant (hw : ∀ i, InterlacingTails (w (i + 1)) (w i)) {𝔭 : Place2} (hWithinBounds3 : 𝔭.withinBounds R) {𝔖} (hc : W.DefectFreeFamilies 𝔭 𝔖) {r z}
     (hr : 0 < r) (hl : W.ForwardChain 𝔭 𝔖 r z) {Z Y : IntegerProcess} (h : R.JointBoxLaw ![Z, Y] ![z 0, z r]) :
     R.JointBoxLaw ![Z + (𝔭.convolveMatrix ^ r) • Y, Y] ![z 0, z r] ∧
     W.ν 𝔭 (W.K ![Z, Y] (pairWeights w r)) = W.ν 𝔭 (W.K ![Z + (𝔭.convolveMatrix ^ r) • Y, Y] (pairWeights w r)) := by
@@ -115,7 +115,7 @@ theorem jointBoxLaw_shear_invariant (hw : ∀ i, InterlacingTails (w (i + 1)) (w
   constructor
   · obtain ⟨V, hV⟩ := hExistsProc 1
     exact hProcProp V ▸ (cancelsOnSteps_chain hw hr hl 0 _ hV).1.comp Function.Embedding.inl
-  refine dist_le_zero.1 (W.dist_map_le_of_orthogonal_shifts hPrime _ _ 0 √(∑ k : Fin r, ∑ j : Fin R.n, ∑ j' : Fin R.n,
+  refine dist_le_zero.1 (W.dist_map_le_of_orthogonal_shifts hWithinBounds3 _ _ 0 √(∑ k : Fin r, ∑ j : Fin R.n, ∑ j' : Fin R.n,
     (w (r - k) j : ℝ) * w (r - k) j' * ((min (j : ℕ) j' + 1) * W.κ)) fun m => ?_)
   obtain ⟨V, hV⟩ := hExistsProc (m + 1)
   have hV' := (cancelsOnSteps_chain hw hr hl 0 _ hV).1

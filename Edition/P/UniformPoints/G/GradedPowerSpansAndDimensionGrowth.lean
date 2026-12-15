@@ -26,12 +26,12 @@ theorem translateWitt {z : σ → K} (h : IsTranscendenceBasis k z)
     ((algebraMap _ M).codRestrict _ m) (RingHom.id M)
       (fun x x' e => Subtype.ext ((algebraMap K M).injective (congrArg Subtype.val e))) rfl)
 
-theorem fg_adjoin_range_of_finite (h : ∀ a, (R a).FG) (c : ℕ) : (hHeight5 R y c).FG :=
+theorem fg_truncated_power_span (h : ∀ a, (R a).FG) (c : ℕ) : (hHeight5 R y c).FG :=
   (fg_iSup (fun a : Fin (c + 1) => (R a).map (LinearMap.mulRight k (y ^ a.1) ∘ₗ (IsScalarTower.toAlgHom k K M).toLinearMap))
     fun a => (h a).map _).of_le (span_le.2 fun _ ⟨a, l, g, m, e⟩ => mem_iSup_of_mem ⟨a, Nat.lt_succ_of_le l⟩ ⟨g, m, e.symm⟩)
 
 omit [IsScalarTower k K M] in
-theorem mem_hom_iff_intertwines {a c : ℕ} (l : a ≤ c) {g : K} (m : g ∈ R a) : algebraMap K M g * y ^ a ∈ hHeight5 R y c := subset_span ⟨a, l, g, m, rfl⟩
+theorem monomial_mem_truncated_power_span {a c : ℕ} (l : a ≤ c) {g : K} (m : g ∈ R a) : algebraMap K M g * y ^ a ∈ hHeight5 R y c := subset_span ⟨a, l, g, m, rfl⟩
 
 theorem scale2 {A : Type} [CommRing A] [Algebra k A] {R : ℕ → Submodule k A} (one : 1 ∈ R 0) (mul : ∀ a b, R a * R b ≤ R (a + b))
     (a n : ℕ) : R a ^ n ≤ R (a * n) := by
@@ -46,9 +46,9 @@ omit [IsScalarTower k K M] in
 theorem hCoordNeZero (c c' : ℕ) : hHeight5 R y c * hHeight5 R y c' ≤ hHeight5 R y (c + c') := by
   rw [hHeight5, hHeight5, span_mul_span, span_le]
   rintro _ ⟨_, ⟨a, l, g, m, rfl⟩, _, ⟨a', l', g', m', rfl⟩, rfl⟩
-  exact mem_of_eq_of_mem (by rw [map_mul, pow_add, mul_mul_mul_comm]) (mem_hom_iff_intertwines (add_le_add l l') (mul a a' (mul_mem_mul m m')))
+  exact mem_of_eq_of_mem (by rw [map_mul, pow_add, mul_mul_mul_comm]) (monomial_mem_truncated_power_span (add_le_add l l') (mul a a' (mul_mem_mul m m')))
 
-theorem volume3 [Fintype σ] (one : 1 ∈ R 0) (f : ∀ a, (R a).FG) (ty : Transcendental K y) (top : IntermediateField.adjoin K {y} = ⊤)
+theorem exists_generating_span_with_finrank_growth [Fintype σ] (one : 1 ∈ R 0) (f : ∀ a, (R a).FG) (ty : Transcendental K y) (top : IntermediateField.adjoin K {y} = ⊤)
     {l N L : ℕ} (relativeMass : 0 < l) {z : σ → K} (hActive : AlgebraicIndependent k z) {g c d : K} (hStepAux5 : g ≠ 0) (c0 : c ≠ 0) (d0 : d ≠ 0)
     (hg : ∀ a ∈ insert 1 (range z), g * a ∈ R l) (hc : c ∈ R (l * N + 1)) {S : Set K} (hS : IntermediateField.adjoin k S = ⊤)
     (hd : ∀ a ∈ insert 1 S, d * a ∈ R (l * L)) : ∃ J > 0, IntermediateField.adjoin k
@@ -62,8 +62,8 @@ theorem volume3 [Fintype σ] (one : 1 ∈ R 0) (f : ∀ a, (R a).FG) (ty : Trans
   · generalize hF : IntermediateField.adjoin k (_ : Set M) = F
     have q : ∀ {a b : ℕ} {u v : K}, a ≤ l * J → b ≤ l * J → u ∈ R a → v ∈ R b →
         algebraMap K M u * y ^ a / (algebraMap K M v * y ^ b) ∈ F := fun p q r s =>
-      hF ▸ IntermediateField.subset_adjoin _ _ ⟨_, mem_hom_iff_intertwines (by linarith [Nat.zero_le (l * J)]) r, _,
-        mem_hom_iff_intertwines (by linarith [Nat.zero_le (l * J)]) s, rfl⟩
+      hF ▸ IntermediateField.subset_adjoin _ _ ⟨_, monomial_mem_truncated_power_span (by linarith [Nat.zero_le (l * J)]) r, _,
+        monomial_mem_truncated_power_span (by linarith [Nat.zero_le (l * J)]) s, rfl⟩
     have hK : ∀ a, algebraMap K M a ∈ F := fun a =>
       (hS.ge.trans (IntermediateField.adjoin_le_iff (T := F.comap (IsScalarTower.toAlgHom k K M)).2 fun a m => by
         have := q (Nat.mul_le_mul_left l hSum8) (Nat.mul_le_mul_left l hSum8) (hd a (.inr m)) (hd 1 (.inl rfl))
@@ -96,20 +96,20 @@ theorem volume3 [Fintype σ] (one : 1 ∈ R 0) (f : ∀ a, (R a).FG) (ty : Trans
       have d := e.2.2
       simp only [e1] at a d
       exact Prod.ext e.2.1 (Subtype.ext (Finsupp.ext (Option.forall.2 ⟨by omega, Option.forall.2 ⟨by omega, e1⟩⟩)))
-  have := Module.Finite.iff_fg.2 ((fg_adjoin_range_of_finite (y := y) f (2 * l * J)).pow i)
-  have u0 : ∀ c, 1 ∈ hHeight5 R y c := fun c => by simpa using mem_hom_iff_intertwines (y := y) c.zero_le one
+  have := Module.Finite.iff_fg.2 ((fg_truncated_power_span (y := y) f (2 * l * J)).pow i)
+  have u0 : ∀ c, 1 ∈ hHeight5 R y c := fun c => by simpa using monomial_mem_truncated_power_span (y := y) c.zero_le one
   let v : Option (Option σ) → M := fun o => o.elim 1 fun o => algebraMap K M (g * o.elim 1 z) * y ^ l
   let F : Fin l × T → M := fun p => algebraMap K M (c ^ p.1.1) * y ^ ((l * N + 1) * p.1) * ∏ o, v o ^ p.2.1 o
   have le := Submodule.finrank_mono (s := span k (range F)) (t := hHeight5 R y (2 * l * J) ^ i) (span_le.2 (range_subset_iff.2 fun p => by
     have hWitness : ∀ o, v o ∈ hHeight5 R y l := Option.forall.2 ⟨u0 l, Option.forall.2
-      ⟨mem_hom_iff_intertwines le_rfl (hg _ (.inl rfl)), fun j => mem_hom_iff_intertwines le_rfl (hg _ (.inr ⟨j, rfl⟩))⟩⟩
+      ⟨monomial_mem_truncated_power_span le_rfl (hg _ (.inl rfl)), fun j => monomial_mem_truncated_power_span le_rfl (hg _ (.inr ⟨j, rfl⟩))⟩⟩
     have pr : ∀ s : Finset (Option (Option σ)), ∏ o ∈ s, v o ^ p.2.1 o ∈ hHeight5 R y l ^ ∑ o ∈ s, p.2.1 o := fun s => by
       induction s using Finset.cons_induction with
       | empty => exact one_le.1 (pow_zero _).ge
       | cons a s n ih =>
         rw [Finset.prod_cons, Finset.sum_cons, pow_add]
         exact mul_mem_mul (pow_mem_pow _ (hWitness a) _) ih
-    have m := Submodule.mul_mem_mul (mem_hom_iff_intertwines (y := y) (c := l * J) (mul_comm l J ▸ Nat.mul_le_mul hFirstCond p.1.2.le)
+    have m := Submodule.mul_mem_mul (monomial_mem_truncated_power_span (y := y) (c := l * J) (mul_comm l J ▸ Nat.mul_le_mul hFirstCond p.1.2.le)
       (scale2 one mul _ p.1 (pow_mem_pow _ hc _))) (pr Finset.univ)
     have w := scale2 (R := hHeight5 R y) (u0 0) (hCoordNeZero mul) l J
     have two : hHeight5 R y (l * J) * hHeight5 R y (l * J) ≤ hHeight5 R y (2 * l * J) := (hCoordNeZero mul _ _).trans_eq (congrArg _ (by ring))

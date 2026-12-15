@@ -16,7 +16,7 @@ noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.ProfileRoundingAnalysis
 open BoundedProfile
 
-section Preliminaries4
+section FiniteMeasures
 variable {q : ℝ} {ν ν' : Measure ℝ} [IsFiniteMeasure ν] [IsFiniteMeasure ν']
 theorem tail_sub_of_quadratic_pos_integrals (hν : Integrable (fun a => a) ν) (hν' : Integrable (fun a => a) ν') {α β γ : ℝ}
     (e : ∀ l ∈ Icc 1 q, ∫ a, max (a - l) 0 ∂ν - ∫ a, max (a - l) 0 ∂ν' = α * l ^ 2 + β * l + γ) {b : ℝ}
@@ -50,7 +50,7 @@ theorem measure_eq_add_volume_of_tail_eq (hq : 1 ≤ q) (h : ν (Ico 1 q)ᶜ = 0
   rcases le_total b q with hb' | hb'
   · rw [e b ⟨hb, hb'⟩, max_eq_left (sub_nonneg.2 hb')]
   · rw [tail_eq_zero_of_ge_upper h hb', tail_eq_zero_of_ge_upper h' hb', max_eq_right (sub_nonpos.2 hb'), mul_zero, add_zero]
-end Preliminaries4
+end FiniteMeasures
 
 def wt (m : Measure ℝ) : Measure ℝ := m.withDensity fun a => ENNReal.ofReal a
 

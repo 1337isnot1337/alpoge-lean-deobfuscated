@@ -55,9 +55,9 @@ theorem prob_eq_sum_fiber_probs [Fintype β] (A : Ω → β) (p : β → Prop) [
   ext ω
   simpa using fun h : A ω = b => h ▸ (mem_filter.1 hb).2
 
-theorem prob_singleton (pt2 : Ω) : prob (fun ω => ω = pt2) = 1 / Fintype.card Ω := by
+theorem prob_singleton (sample : Ω) : prob (fun ω => ω = sample) = 1 / Fintype.card Ω := by
   classical
-  have : (univ.filter fun ω => ω = pt2) = {pt2} := by ext ω; simp
+  have : (univ.filter fun ω => ω = sample) = {sample} := by ext ω; simp
   rw [pairing_indicator_eq, this, card_singleton, Nat.cast_one]
 
 theorem prob_comp_surjective_add_hom {G G' : Type*} [AddGroup G] [AddGroup G'] [Fintype G] [Fintype G'] (f : G →+ G')

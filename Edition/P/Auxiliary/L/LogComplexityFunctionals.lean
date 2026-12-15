@@ -39,7 +39,7 @@ private theorem val_one_eq_zero (y : V → P) : F.val (mkLabeled (RationalPoint2
   linarith
 
 private theorem val_eq_zero_of_isEmpty [IsEmpty V] (T : (∀ v, X v) → ℚ) (y : V → P) : F.val (mkLabeled T y) = 0 :=
-  F.zero_of_forall T y fun u => isEmptyElim u
+  F.preservesRelation2 T y fun u => isEmptyElim u
 
 private theorem val_nonneg_aux (T : (∀ v, X v) → ℚ) (y : V → P) : 0 ≤ F.val (mkLabeled T y) := by
   by_cases hT : T = 0
@@ -230,7 +230,7 @@ protected theorem edgeDiagonal {E : Type} [Fintype E] [DecidableEq E] (en : E �
 
 theorem d_nonneg (p q : P) : 0 ≤ F.d p q := F.g_nonneg2 _
 theorem d_self (p : P) : F.d p p = 0 := by
-  rw [d, g, F.zero_of_forall _ _ fun u v => by fin_cases u <;> fin_cases v <;> rfl, zero_div]
+  rw [d, g, F.preservesRelation2 _ _ fun u v => by fin_cases u <;> fin_cases v <;> rfl, zero_div]
 
 theorem d_comm (p q : P) : F.d p q = F.d q p := F.g_eq_of_range_eq (by ext; simp [or_comm])
 
@@ -268,7 +268,7 @@ theorem d_le_g (y : V → P) (u v : V) : F.d (y u) (y v) ≤ F.g y := F.g_mono_o
 
 theorem g_le_sum_d (y : V → P) (p : P) : F.g y ≤ ∑ v, F.d p (y v) := by
   have h := F.val_le_move_all (diagonalIndicator (A := Bool) (univ : Finset V)) (fun _ => p) y (fun _ => univ) fun _ _ _ => mem_univ _
-  rw [F.zero_of_forall _ (fun _ => p) fun _ _ => rfl, F.val_uniform_bool, zero_add, ← mul_sum] at h
+  rw [F.preservesRelation2 _ (fun _ => p) fun _ _ => rfl, F.val_uniform_bool, zero_add, ← mul_sum] at h
   refine le_of_mul_le_mul_right ?_ (Real.log_pos one_lt_two)
   simpa [mul_comm] using h
 
@@ -417,7 +417,7 @@ theorem val_le_of_close {x : LabeledTensor P} {N r : ℝ} (hN : x.supportLogLe N
 theorem val_le_of_ball {x : LabeledTensor P} {N r : ℝ} (hN : x.supportLogLe N) (p : P) (hr : 0 ≤ r) (h : ∀ v, F.d p (x.y v) ≤ r) :
     F.val x ≤ r * N := by
   have := F.val_le_of_close (x := mkLabeled x.T fun _ => p) hN x.y hr h
-  rwa [F.zero_of_forall x.T (fun _ => p) fun _ _ => rfl, zero_add] at this
+  rwa [F.preservesRelation2 x.T (fun _ => p) fun _ _ => rfl, zero_add] at this
 
 def comap2 (f : Q → P) : TensorValuation Q where
   val x := F.val { x with y := f ∘ x.y }
@@ -426,7 +426,7 @@ def comap2 (f : Q → P) : TensorValuation Q where
   mul S T y := F.mul S T _
   push h T y := F.push h T _
   add S T y := F.add S T _
-  zero_of_forall T y h := F.zero_of_forall T _ fun u v => congrArg f (h u v)
+  preservesRelation2 T y h := F.preservesRelation2 T _ fun u v => congrArg f (h u v)
 
 @[simp] theorem comap_val (f : Q → P) (T : (∀ v, X v) → ℚ) (y : V → Q) :
     (F.comap2 f).val (mkLabeled T y) = F.val (mkLabeled T (f ∘ y)) := rfl
@@ -446,7 +446,7 @@ def scale_transfer_props (c : ℝ) (hc : 0 ≤ c) : TensorValuation P where
   add S T y hS hT h := by
     have := mul_le_mul_of_nonneg_left (F.add S T y hS hT h) hc
     rwa [mul_add, mul_max_of_nonneg _ _ hc] at this
-  zero_of_forall T y h := by rw [F.zero_of_forall T y h, mul_zero]
+  preservesRelation2 T y h := by rw [F.preservesRelation2 T y h, mul_zero]
 
 @[simp] theorem scale_val (c : ℝ) (hc : 0 ≤ c) (x : LabeledTensor P) : (F.scale_transfer_props c hc).val x = c * F.val x := rfl
 @[simp] theorem scale_g (c : ℝ) (hc : 0 ≤ c) (y : V → P) : (F.scale_transfer_props c hc).g y = c * F.g y := mul_div_assoc ..
@@ -464,7 +464,7 @@ theorem exists_limit_of_tendsto {ι : Type*} {l : Filter ι} [l.NeBot] (G : ι �
   · exact tendsto_nhds_unique (h _) (((h _).add (h _)).congr fun i => ((G i).mul S T y hS hT).symm)
   · exact tendsto_nhds_unique (h _) ((h _).congr fun i => ((G i).push e T y hT).symm)
   · exact le_of_tendsto_of_tendsto' (h _) (((h _).max (h _)).add (h _)) fun i => (G i).add S T y hS hT hST
-  · exact tendsto_nhds_unique (h _) (tendsto_const_nhds.congr fun i => ((G i).zero_of_forall T y hy).symm)
+  · exact tendsto_nhds_unique (h _) (tendsto_const_nhds.congr fun i => ((G i).preservesRelation2 T y hy).symm)
   · exact le_of_tendsto_of_tendsto (h _) (h _) (hO.mono fun i hi => hi S T y hS hT hS0 hTAux H)
 
 theorem exists_ultralimit {ι : Type*} (𝒰 : Ultrafilter ι) (G : ι → TensorValuation P)

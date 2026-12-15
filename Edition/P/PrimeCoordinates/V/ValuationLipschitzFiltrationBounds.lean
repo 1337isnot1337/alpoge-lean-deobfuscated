@@ -114,7 +114,7 @@ theorem bound (hg : ValuationLipschitz R g) (hR : 0 ≤ R) (hm : mass2 L = 1) {n
   linarith
 
 theorem bounded_of_step_gram_bounds (hg : ValuationLipschitz R g) {h : Filtration2 L} (htop : g ⊤ ≤ pairing2 (indicator2 ⊤) h)
-    (hStep17 : ∀ a, pairing2 (indicator2 (h.step a)) h ≤ g (h.step a)) : IsBoundedBy h R := by
+    (hStepDistLe : ∀ a, pairing2 (indicator2 (h.step a)) h ≤ g (h.step a)) : IsBoundedBy h R := by
   refine ⟨?_, fun a ha => CompleteValuedLattice.eq_bot_of_val_nonpos2 ?_⟩
   · rw [h.left, eq_top_iff]
     refine le_iInf₂ fun a ha => (CompleteValuedLattice.eq_top_of_mass_le_val ?_).ge
@@ -122,12 +122,12 @@ theorem bounded_of_step_gram_bounds (hg : ValuationLipschitz R g) {h : Filtratio
     have h₂ := (_root_.abs_le.1 (hg.abs_le (le_top : h.step a ≤ ⊤))).1
     have h₃ : 0 ≤ (a + R) * (mass2 L - val (h.step a)) := by
       rw [mass2] at *
-      linarith [hStep17 a]
+      linarith [hStepDistLe a]
     exact sub_nonpos.1 (nonpos_of_mul_nonneg_right h₃ (by linarith [mem_Iio.1 ha]))
   · have h₁ := mul_val_step_le_gram_indicator h a
     have h₂ := (_root_.abs_le.1 (hg.abs_le (bot_le : ⊥ ≤ h.step a))).2
     rw [hg.bot, CompleteValuedLattice.val_bot] at h₂
-    have h₃ : (a - R) * val (h.step a) ≤ 0 := by linarith [hStep17 a]
+    have h₃ : (a - R) * val (h.step a) ≤ 0 := by linarith [hStepDistLe a]
     exact nonpos_of_mul_nonpos_right h₃ (sub_pos.2 ha)
 
 end ValuationLipschitz

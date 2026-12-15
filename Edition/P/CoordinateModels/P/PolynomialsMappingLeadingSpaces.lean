@@ -70,7 +70,7 @@ theorem card_mul_delta_le_hundredth : Fintype.card (WittPolynomials.CoordIndex d
   have := S.ok.epsilon_le_one_div_hundred
   have := S.ok.ε_pos
   have := S.N_pos
-  rw [S.ok.deltaEq]
+  rw [S.ok.delta_eq_eps_mul_N]
   nlinarith
 
 variable {S} {t : WittPolynomials.CoordIndex dep → ℕ} {C₀ : ℝ}
@@ -116,7 +116,7 @@ theorem graded_piece_map_le {f : S.m.N.toSubmoduleModel.endomorphismAlgebra} (hf
   have nonneg : 0 ≤ ∑ β, S.relativeDimensionGain d β := Finset.sum_nonneg fun β _ => relative_gain_nonneg S d β
   show _ ≤ _
   simp only [relative_gain_add, Finset.sum_add_distrib]
-  linarith [card_mul_delta_le_hundredth S, S.cut, S.ok.hRGe, S.eight_le_delta, S.N_pos]
+  linarith [card_mul_delta_le_hundredth S, S.cut, S.ok.five_mul_N_le_R, S.eight_le_delta, S.N_pos]
 
 theorem graded_map_le_of_low_weight (h : S.GeneralPosition2 t C₀) (z : WittPolynomials.CoordIndex dep → ℤ) (T : Finset ι) {θ : ℝ} {a : WittPolynomials.WittMultiIndex dep}
     (ha : WittPolynomials.dualIndexWeight S.p (WittPolynomials.indicatorWeight2 T) a ≤ θ - 3 * Fintype.card (WittPolynomials.CoordIndex dep) * S.P.Δ) {J : S.m.N.toSubmoduleModel.endomorphismAlgebra}
@@ -129,12 +129,12 @@ theorem graded_map_le_of_low_weight (h : S.GeneralPosition2 t C₀) (z : WittPol
   refine S.m.a.G.endoMap_sub_le_sup ?_
   rintro _ ⟨d, ⟨s, hs, hd⟩, w, hw, rfl⟩
   refine S.m.move z _ _ _ ?_
-  have hSumEstimate4 : ∀ β ∈ four_point_height_bound dep T, S.P.A - (2 * S.P.Δ + 6) - s β / (S.p : ℝ) ^ β.1.2 ≤
+  have hUniformLower : ∀ β ∈ four_point_height_bound dep T, S.P.A - (2 * S.P.Δ + 6) - s β / (S.p : ℝ) ^ β.1.2 ≤
       S.P.A + S.P.Δ - 3 - S.relativeDimensionGain (d + w) β := fun β _ => by
     have two : w β / (S.p : ℝ) ^ (S.linearSubstitution + β.1.2) ≤ 2 :=
       (div_le_iff₀ (pow_pos (prime_cast_pos S) _)).2 (by exact_mod_cast hw β)
     linarith [relative_gain_add S d w β, (relative_gain_bounds_of_mem h hd β).2]
-  refine le_trans ?_ (Finset.sum_le_sum hSumEstimate4)
+  refine le_trans ?_ (Finset.sum_le_sum hUniformLower)
   rw [← hs, weighted_degree_eq_sum] at ha
   simp only [← rat_indicator_eq_indicator_weight, sum_indicator_mul_eq] at ha
   have card : ((four_point_height_bound dep T).card : ℝ) * (2 * S.P.Δ + 6) ≤ Fintype.card (WittPolynomials.CoordIndex dep) * (3 * S.P.Δ) :=
@@ -164,19 +164,19 @@ theorem high_weight_le_maps_into (h : S.GeneralPosition2 t C₀) (ω : ι → �
   refine restrict_support_le_of_monomials fun a (ha : γ ≤ _) => ?_
   refine (S.rho_monomial_map_le_weight_blocks a t).trans (S.m.a.G.scheme_sub_le_sum_pair ?_)
   rintro d ⟨s, hs, hd⟩
-  refine (S.m.grade_le_lift_degree_window d).trans (le_trans (S.m.mono ?_) (lift_le_lift_inf_sup _))
-  have measurable_coe_real : MeasurableSet {x : logT (WittPolynomials.CoordIndex dep) | ∀ β, |S.P.y x β - S.relativeDimensionGain d β| ≤ 2} := by
+  refine (S.m.singleton_le_lift_cell d).trans (le_trans (S.m.mono ?_) (lift_le_lift_inf_sup _))
+  have hBoxMeasurable : MeasurableSet {x : logT (WittPolynomials.CoordIndex dep) | ∀ β, |S.P.y x β - S.relativeDimensionGain d β| ≤ 2} := by
     have := S.P.measurable_y (B := WittPolynomials.CoordIndex dep)
     rw [Set.ofPred_forall]
     exact .iInter fun β => measurableSet_le (by fun_prop) measurable_const
   rw [S.X.zero_eq_cell]
-  refine S.X.C.cell_mono_ae (S.P.measurableSet_truncated_strip.inter measurable_coe_real) (measurable_set_ratio_ge _ _ _)
+  refine S.X.C.cell_mono_ae (S.P.measurableSet_truncated_strip.inter hBoxMeasurable) (measurable_set_ratio_ge _ _ _)
     (LE.le.eventuallySubset ?_)
-  rintro x ⟨⟨box, -⟩, controlled_approx_of_same_point⟩
+  rintro x ⟨⟨box, -⟩, hBoxMem⟩
   rw [← hs, weighted_degree_eq_sum] at ha
   refine ha.trans (Finset.sum_le_sum fun β _ => ?_)
   have v : S.P.A ≤ (x β).1 + (x β).2 := (box β).1
-  have y : -2 ≤ S.P.A + S.P.Δ - (x β).1 - S.relativeDimensionGain d β := (abs_le.1 (controlled_approx_of_same_point β)).1
+  have y : -2 ≤ S.P.A + S.P.Δ - (x β).1 - S.relativeDimensionGain d β := (abs_le.1 (hBoxMem β)).1
   rw [Pi.zero_apply, NNReal.coe_zero, zero_mul, zero_add]
   exact mul_le_mul_of_nonneg_left (by linarith [(relative_gain_bounds_of_mem h hd β).1, S.eight_le_delta]) (ω _).2
 

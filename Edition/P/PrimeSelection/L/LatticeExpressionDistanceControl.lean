@@ -13,7 +13,7 @@ open AuxiliaryTheory.CoordinateModels (LatticeExpression)
 open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate (atomCount)
 open AuxiliaryTheory.CoordinateModels.WittPolynomials (CoordIndex)
 
-section AuxiliaryLemmas
+section LatticeProperties
 variable {L : Type} [CompleteValuedLattice L]
 
 private theorem dist_sup_sup_le (a a' b b' : L) :
@@ -31,7 +31,7 @@ private theorem dist_inf_inf_le (a a' b b' : L) :
 private theorem dist_eq_rel_of_le {a b : L} (h : b ≤ a) : ValuedLattice.dist2 a b = ValuedLattice.rel a b := by
   rw [ValuedLattice.valDist_eq_rel_add_rel, ValuedLattice.rel_eq_zero_of_le h, add_zero]
 
-end AuxiliaryLemmas
+end LatticeProperties
 
 theorem liftWordBounds : exprBoundReduction := by
   intro _ len eventuallyLowGapTop hEventualGap p _ ι _ _ dep n a e σ S K hK
@@ -41,7 +41,7 @@ theorem liftWordBounds : exprBoundReduction := by
     have hn : (1 : ℝ) ≤ n := by exact_mod_cast S.sizes.order
     have ha : (3 : ℝ) ≤ a := S.sizes.tail.1
     have he : 0 < e := S.sizes.importedHeightGapProof.1
-    refine lt_of_lt_of_le ?_ S.sizes.exists_cubic_dominant
+    refine lt_of_lt_of_le ?_ S.sizes.hLogLarge
     have : (0 : ℝ) < Fintype.card (CoordIndex dep) := by linarith
     have : (0 : ℝ) < n := by linarith
     have : (0 : ℝ) < a := by linarith
@@ -52,11 +52,11 @@ theorem liftWordBounds : exprBoundReduction := by
   set e₀ : ℝ := (18 / 5 * b + 3 / 4) / σ
   have hη : 0 ≤ η := by positivity
   have he₀ : 0 ≤ e₀ := by positivity
-  have hCoordBounds : ∀ xLeft depth4, S.X.CoordPolynomial P ≤ xLeft → S.X.CoordPolynomial P ≤ depth4 → xLeft ≤ S.X.M P → depth4 ≤ S.X.M P →
-      ValuedLattice.rel (S.Z.L.lift (xLeft ⊔ depth4)) (S.Z.L.lift xLeft ⊔ S.Z.L.lift depth4) ≤ 2 * η :=
-    fun xLeft depth4 hx hy hxM hyAux4 =>
-    ((len p (CoordIndex dep) _ S.Ω S.Z.N _ η _ S.X.toGeometricPoint2 P S.Z.G (scaledCoord2 p) S.Z.L xLeft depth4 hxM).1
-      (hK0.trans hx) (hK0.trans hy) hyAux4).2
+  have hCoordBounds : ∀ leftElement depth4, S.X.CoordPolynomial P ≤ leftElement → S.X.CoordPolynomial P ≤ depth4 → leftElement ≤ S.X.M P → depth4 ≤ S.X.M P →
+      ValuedLattice.rel (S.Z.L.lift (leftElement ⊔ depth4)) (S.Z.L.lift leftElement ⊔ S.Z.L.lift depth4) ≤ 2 * η :=
+    fun leftElement depth4 hx hy hxUpper4 hyUpper2 =>
+    ((len p (CoordIndex dep) _ S.Ω S.Z.N _ η _ S.X.toGeometricPoint2 P S.Z.G (scaledCoord2 p) S.Z.L leftElement depth4 hxUpper4).1
+      (hK0.trans hx) (hK0.trans hy) hyUpper2).2
   have key : ∀ x : LatticeExpression (Constraint ι (ι → ℤ)), x.everyAtom Admissible3 →
       (S.X.CoordPolynomial P ≤ x.eval (initialNodeLabel S.X.toGeometricPoint2 P) ∧ x.eval (initialNodeLabel S.X.toGeometricPoint2 P) ≤ S.X.M P) ∧
       x.eval S.Z.transportModel ≤ S.Z.L.lift (x.eval (initialNodeLabel S.X.toGeometricPoint2 P)) ∧
@@ -82,14 +82,14 @@ theorem liftWordBounds : exprBoundReduction := by
           dist_eq_rel_of_le le_rfl, ValuedLattice.rel_eq_zero_of_le le_rfl]
         linarith
     | sup x y ihx ihy =>
-      obtain ⟨⟨hMemO, hxM⟩, hMaxBound, hxBound3⟩ := ihx hx.1
-      obtain ⟨⟨hOrbit2, hyAux4⟩, hMeanBound, hyBound2⟩ := ihy hx.2
+      obtain ⟨⟨hxLower3, hxUpper4⟩, hxLiftLe, hDegX3⟩ := ihx hx.1
+      obtain ⟨⟨hyLower2, hyUpper2⟩, hyLiftLe, hDegY4⟩ := ihy hx.2
       have hmono : S.Z.L.lift (x.eval (initialNodeLabel S.X.toGeometricPoint2 P)) ⊔
           S.Z.L.lift (y.eval (initialNodeLabel S.X.toGeometricPoint2 P)) ≤
           S.Z.L.lift (x.eval (initialNodeLabel S.X.toGeometricPoint2 P) ⊔ y.eval (initialNodeLabel S.X.toGeometricPoint2 P)) :=
         sup_le (S.Z.L.mono le_sup_left) (S.Z.L.mono le_sup_right)
-      refine ⟨⟨hMemO.trans le_sup_left, sup_le hxM hyAux4⟩, (sup_le_sup hMaxBound hMeanBound).trans hmono, ?_⟩
-      have h₁ := hCoordBounds _ _ hMemO hOrbit2 hxM hyAux4
+      refine ⟨⟨hxLower3.trans le_sup_left, sup_le hxUpper4 hyUpper2⟩, (sup_le_sup hxLiftLe hyLiftLe).trans hmono, ?_⟩
+      have h₁ := hCoordBounds _ _ hxLower3 hyLower2 hxUpper4 hyUpper2
       rw [← dist_eq_rel_of_le hmono] at h₁
       have h₂ := dist_sup_sup_le (S.Z.L.lift (x.eval (initialNodeLabel S.X.toGeometricPoint2 P))) (x.eval S.Z.transportModel)
         (S.Z.L.lift (y.eval (initialNodeLabel S.X.toGeometricPoint2 P))) (y.eval S.Z.transportModel)
@@ -100,14 +100,14 @@ theorem liftWordBounds : exprBoundReduction := by
       simp only [LatticeExpression.eval, atomCount, Nat.cast_add]
       linarith
     | inf x y ihx ihy =>
-      obtain ⟨⟨hMemO, hxM⟩, hMaxBound, hxBound3⟩ := ihx hx.1
-      obtain ⟨⟨hOrbit2, hyAux4⟩, hMeanBound, hyBound2⟩ := ihy hx.2
+      obtain ⟨⟨hxLower3, hxUpper4⟩, hxLiftLe, hDegX3⟩ := ihx hx.1
+      obtain ⟨⟨hyLower2, hyUpper2⟩, hyLiftLe, hDegY4⟩ := ihy hx.2
       have hinf := S.Z.L.lift_inf (x.eval (initialNodeLabel S.X.toGeometricPoint2 P)) (y.eval (initialNodeLabel S.X.toGeometricPoint2 P))
-        (hK0.trans hOrbit2)
-      refine ⟨⟨le_inf hMemO hOrbit2, inf_le_left.trans hxM⟩, ?_, ?_⟩
+        (hK0.trans hyLower2)
+      refine ⟨⟨le_inf hxLower3 hyLower2, inf_le_left.trans hxUpper4⟩, ?_, ?_⟩
       · simp only [LatticeExpression.eval]
         rw [hinf]
-        exact inf_le_inf hMaxBound hMeanBound
+        exact inf_le_inf hxLiftLe hyLiftLe
       · have h₂ := dist_inf_inf_le (S.Z.L.lift (x.eval (initialNodeLabel S.X.toGeometricPoint2 P))) (x.eval S.Z.transportModel)
           (S.Z.L.lift (y.eval (initialNodeLabel S.X.toGeometricPoint2 P))) (y.eval S.Z.transportModel)
         simp only [LatticeExpression.eval, atomCount, Nat.cast_add]

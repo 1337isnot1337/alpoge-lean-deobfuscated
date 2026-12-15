@@ -154,26 +154,26 @@ private theorem bound_le3 {ι : Type} {n k : ℕ} {τ : ι → ℝ} (hτ : ∀ l
 
 section Values
 
-private theorem power_cancel_identity (q a b E : ℕ) (hq : (q : ℚ) ≠ 0) (num2 : ℤ) :
-    (((1 : ℤ) : ℚ) / (q : ℚ) ^ a) ^ E * (num2 : ℚ) -
-      (num2 : ℚ) / (q : ℚ) ^ b * ((((q : ℤ) ^ b : ℤ) : ℚ) / (q : ℚ) ^ (a * E)) = 0 := by
+private theorem power_cancel_identity (q a b E : ℕ) (hq : (q : ℚ) ≠ 0) (numerator2 : ℤ) :
+    (((1 : ℤ) : ℚ) / (q : ℚ) ^ a) ^ E * (numerator2 : ℚ) -
+      (numerator2 : ℚ) / (q : ℚ) ^ b * ((((q : ℤ) ^ b : ℤ) : ℚ) / (q : ℚ) ^ (a * E)) = 0 := by
   have hb : (q : ℚ) ^ b ≠ 0 := pow_ne_zero _ hq
   rw [Int.cast_one, Int.cast_pow, Int.cast_natCast, div_mul_div_comm,
-    mul_comm (num2 : ℚ) ((q : ℚ) ^ b), mul_div_mul_left _ _ hb, div_pow, one_pow, ← pow_mul]
+    mul_comm (numerator2 : ℚ) ((q : ℚ) ^ b), mul_div_mul_left _ _ hb, div_pow, one_pow, ← pow_mul]
   ring
 
-private theorem division_identity (q a b : ℕ) (hq : (q : ℚ) ≠ 0) (num2 : ℤ) (hu : num2 ≠ 0) :
-    ((((q : ℤ) ^ a * (q : ℤ) ^ (b + 1)) % num2 : ℤ) : ℚ) / (q : ℚ) ^ (b + 1) *
+private theorem division_identity (q a b : ℕ) (hq : (q : ℚ) ≠ 0) (numerator2 : ℤ) (hu : numerator2 ≠ 0) :
+    ((((q : ℤ) ^ a * (q : ℤ) ^ (b + 1)) % numerator2 : ℤ) : ℚ) / (q : ℚ) ^ (b + 1) *
         (((1 : ℤ) : ℚ) / (q : ℚ) ^ a) +
-      ((((q : ℤ) ^ a * (q : ℤ) ^ (b + 1) - (q : ℤ) ^ a * (q : ℤ) ^ (b + 1) % num2) / num2 : ℤ) : ℚ) /
-        (q : ℚ) ^ (a + 1) * ((num2 : ℚ) / (q : ℚ) ^ b) - 1 = 0 := by
+      ((((q : ℤ) ^ a * (q : ℤ) ^ (b + 1) - (q : ℤ) ^ a * (q : ℤ) ^ (b + 1) % numerator2) / numerator2 : ℤ) : ℚ) /
+        (q : ℚ) ^ (a + 1) * ((numerator2 : ℚ) / (q : ℚ) ^ b) - 1 = 0 := by
   generalize hA : (q : ℤ) ^ a * (q : ℤ) ^ (b + 1) = A
   have hAEqQPowMul : (A : ℚ) = (q : ℚ) ^ a * (q : ℚ) ^ (b + 1) := by
     rw [← hA]
     push_cast
     ring
   rw [Int.emod_def, sub_sub_cancel, Int.mul_ediv_cancel_left _ hu]
-  generalize A / num2 = B
+  generalize A / numerator2 = B
   push_cast
   rw [hAEqQPowMul]
   field_simp
@@ -184,10 +184,10 @@ end Values
 variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ}
 
 omit [Fintype ι] [Fintype κ] in
-private theorem loweredSystem_bounded {heightScale Q' : ℕ} {J : ℝ} {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ}
+private theorem loweredSystem_bounded {degreeBound7 Q' : ℕ} {J : ℝ} {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ}
     {u : ℕ → φ → MvPolynomial ι ℤ} {g : ℕ → φ → ℕ} {τ : ι → ℝ} {γ : ℕ → ℝ}
-    (hk : 1 ≤ k) (hnk : n ≤ k) (hQJLe : (Q' : ℝ) ≤ J) (hQ : Q' ≤ heightScale)
-    (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k heightScale J z ρ u g τ γ) (i : LiftedEqIdx κ φ s) :
+    (hk : 1 ≤ k) (hnk : n ≤ k) (hQLeJ : (Q' : ℝ) ≤ J) (hQ : Q' ≤ degreeBound7)
+    (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k degreeBound7 J z ρ u g τ γ) (i : LiftedEqIdx κ φ s) :
     ArithmeticCore.PolynomialBound (sizeBound k) Q' (fourK k * J) (loweredSystem n k τ ρ u i) := by
   have hCastQNonneg : (0 : ℝ) ≤ Q' := Nat.cast_nonneg _
   have hLogTwoLeOne : Real.log 2 ≤ 1 := by linarith [Real.log_two_lt_d9]
@@ -209,7 +209,7 @@ private theorem loweredSystem_bounded {heightScale Q' : ℕ} {J : ℝ} {z : ι �
     rw [sizeBound]
     have := Nat.one_le_pow 8 k hk
     omega
-  have hhom : ∀ P : MvPolynomial ι ℤ, ArithmeticCore.PolynomialBound k heightScale J P →
+  have hhom : ∀ P : MvPolynomial ι ℤ, ArithmeticCore.PolynomialBound k degreeBound7 J P →
       ArithmeticCore.PolynomialBound (sizeBound k) Q' J (homogenizeWith (φ := φ) (s := s) (scaledWeight n k τ)
         (weightedDegree (scaledWeight n k τ) P) P) := fun P hP =>
     ⟨(homogenize_totalDegree_le _ _ _ hP.1).trans <| (Nat.add_le_add_left
@@ -218,7 +218,7 @@ private theorem loweredSystem_bounded {heightScale Q' : ℕ} {J : ℝ} {z : ι �
         rcases homogenize_coeff_cases (scaledWeight n k τ) (weightedDegree (scaledWeight n k τ) P) P m
           with h | ⟨a, h⟩
         · rw [h, logHeight_eq_zero_of_abs_le_one (by simp), mul_zero]
-          exact hCastQNonneg.trans hQJLe
+          exact hCastQNonneg.trans hQLeJ
         · rw [h]
           exact (mul_le_mul_of_nonneg_right (by exact_mod_cast hQ) (Real.log_nonneg
             (le_max_left _ _))).trans (hP.2 a)⟩
@@ -247,9 +247,9 @@ private theorem loweredSystem_bounded {heightScale Q' : ℕ} {J : ℝ} {z : ι �
       nlinarith
 
 omit [Fintype ι] [Fintype κ] in
-private theorem loweredSystem_vanishes {heightScale : ℕ} {J : ℝ} {z : ι → ℤ}
+private theorem loweredSystem_vanishes {degreeBound7 : ℕ} {J : ℝ} {z : ι → ℤ}
     {ρ : κ → MvPolynomial ι ℤ} {u : ℕ → φ → MvPolynomial ι ℤ} {g : ℕ → φ → ℕ} {τ : ι → ℝ}
-    {γ : ℕ → ℝ} {q : ℕ} (hq : q ≠ 0) (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k heightScale J z ρ u g τ γ)
+    {γ : ℕ → ℝ} {q : ℕ} (hq : q ≠ 0) (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k degreeBound7 J z ρ u g τ γ)
     (i : LiftedEqIdx κ φ s) :
     aeval (fun l => (numeratorValue n k q J z u l : ℚ) / (q : ℚ) ^ exponentValue n k q J τ z u l)
       (loweredSystem n k τ ρ u i) = 0 := by
@@ -276,11 +276,11 @@ private theorem loweredSystem_vanishes {heightScale : ℕ} {J : ℝ} {z : ι →
       exact division_identity q _ _ hCastQNeZero _ ((hC.2.2 j j.isLt).1 f).2.2.1.ne'
 
 theorem loweredSystem_valid (hι : Fintype.card ι ≤ k) (hκ : Fintype.card κ ≤ k)
-    (hφ : Fintype.card φ ≤ k) (hn : 0 < n) (hnk : n ≤ k) (hs : s ≤ k) {heightScale Q' : ℕ} {J : ℝ}
+    (hφ : Fintype.card φ ≤ k) (hn : 0 < n) (hnk : n ≤ k) (hs : s ≤ k) {degreeBound7 Q' : ℕ} {J : ℝ}
     {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ} {u : ℕ → φ → MvPolynomial ι ℤ} {g : ℕ → φ → ℕ}
     {τ : ι → ℝ} {γ : ℕ → ℝ} {q : ℕ} (hIndexJ : ((10 ^ 4 * k ^ 8 * (Q' + 1)) ^ 2 : ℕ) ≤ J)
-    (hQ : Q' + 1 ≤ heightScale) (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k heightScale J z ρ u g τ γ) (hq : q.Prime)
-    (hQBound4 : (q : ℝ) ≤ 2 * (fourK k * J) ^ 10) (i : LiftedEqIdx κ φ s) :
+    (hQ : Q' + 1 ≤ degreeBound7) (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k degreeBound7 J z ρ u g τ γ) (hq : q.Prime)
+    (hqLe : (q : ℝ) ≤ 2 * (fourK k * J) ^ 10) (i : LiftedEqIdx κ φ s) :
     ArithmeticCore.PolynomialBound (sizeBound k) Q' (fourK k * J) (loweredSystem n k τ ρ u i) ∧
       aeval (fun l => (numeratorValue n k q J z u l : ℚ) / (q : ℚ) ^ exponentValue n k q J τ z u l)
         (loweredSystem n k τ ρ u i) = 0 := by

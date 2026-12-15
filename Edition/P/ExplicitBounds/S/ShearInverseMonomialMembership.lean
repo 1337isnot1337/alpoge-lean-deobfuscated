@@ -129,29 +129,29 @@ private theorem shearInverse_monomial_mem (p : ℕ) [Fact p.Prime] (r s l m k : 
   have hRs : ∀ w ∈ R.support, w.1.1 ∉ ({ArithmeticCore.HeightElimination.AuxVar2.prodA, ArithmeticCore.HeightElimination.AuxVar2.prodB} : Finset
       (ArithmeticCore.HeightElimination.AuxVar2 r)) := fun w hw h =>
     Finsupp.mem_support_iff.1 hw (Finsupp.filter_apply_neg _ _ (not_not.2 h))
-  have hA4 : A + R = a := Finsupp.filter_add_filter_not a _
-  have hBase4 : ∀ y : ArithmeticCore.HeightElimination.AuxVar2 r, (0 : ℝ) ≤ (1 : ArithmeticCore.HeightElimination.AuxVar2 r → ℝ) y := fun _ => zero_le_one
+  have hAddSplit : A + R = a := Finsupp.filter_add_filter_not a _
+  have hOneNonneg : ∀ y : ArithmeticCore.HeightElimination.AuxVar2 r, (0 : ℝ) ≤ (1 : ArithmeticCore.HeightElimination.AuxVar2 r → ℝ) y := fun _ => zero_le_one
   have hAa : indexWeight p (indicatorWeight2 {ArithmeticCore.HeightElimination.AuxVar2.prodA, ArithmeticCore.HeightElimination.AuxVar2.prodB}) a = indexWeight p 1 A := by
-    have hRBound : indexWeight p (indicatorWeight2 {ArithmeticCore.HeightElimination.AuxVar2.prodA, ArithmeticCore.HeightElimination.AuxVar2.prodB}) R = 0 := by
+    have hRestWeightZero : indexWeight p (indicatorWeight2 {ArithmeticCore.HeightElimination.AuxVar2.prodA, ArithmeticCore.HeightElimination.AuxVar2.prodB}) R = 0 := by
       rw [indexWeight_congr (ω' := 0) fun w hw => by simp [indicatorWeight2, hRs w hw]]
       simp [indexWeight, Finsupp.weight_apply, Finsupp.sum]
-    rw [← hA4, multiIndexWeight_add, hRBound, add_zero, indexWeight_congr (ω' := 1) fun w hw => by simp [indicatorWeight2, hAs w hw]]
+    rw [← hAddSplit, multiIndexWeight_add, hRestWeightZero, add_zero, indexWeight_congr (ω' := 1) fun w hw => by simp [indicatorWeight2, hAs w hw]]
   have hAD : indexWeight p 1 A ≤ D := hAa ▸ h₂
-  have hdeg : indexWeight p 1 A + indexWeight p 1 R ≤ ((r : ℝ) + 1 + 6 * r ^ 4) * D := by rwa [← multiIndexWeight_add, hA4]
-  have hNonneg := indexWeight_nonneg (p := p) hBase4 A
+  have hWeightSumBound : indexWeight p 1 A + indexWeight p 1 R ≤ ((r : ℝ) + 1 + 6 * r ^ 4) * D := by rwa [← multiIndexWeight_add, hAddSplit]
+  have hWeightANonneg := indexWeight_nonneg (p := p) hOneNonneg A
   have hD0 : 0 ≤ D := Nat.cast_nonneg _
-  have hrFourth : (r : ℝ) + 2 ≤ 6 * r ^ 4 := by
+  have hAddTwoLeSixPow : (r : ℝ) + 2 ≤ 6 * r ^ 4 := by
     have : (2 : ℝ) ≤ r := by exact_mod_cast hr
     nlinarith [pow_le_pow_left₀ zero_le_two this 3]
-  have hFactorD : (auxDegreeBound r s l m : ℝ) = 18 * r ^ 4 * D := by
+  have hAuxDegreeEq : (auxDegreeBound r s l m : ℝ) = 18 * r ^ 4 * D := by
     rw [hD, auxDegreeBound]; push_cast; ring
-  have hKLe : 18 * (r : ℝ) ^ 4 * D ≤ k := hFactorD ▸ (by exact_mod_cast hk)
-  have hAuxiliary2 : D ≤ 18 * (r : ℝ) ^ 4 * D := by nlinarith
+  have hScaledDLeK : 18 * (r : ℝ) ^ 4 * D ≤ k := hAuxDegreeEq ▸ (by exact_mod_cast hk)
+  have hDLeScaledD : D ≤ 18 * (r : ℝ) ^ 4 * D := by nlinarith
   have hsplit : shearInverse p (PrimeFieldClosure p) r m (monomial a 1) =
       shearInverse p (PrimeFieldClosure p) r m (monomial A 1) * monomial R 1 := by
-    rw [← hA4, ← shearInverse_monomial_of_disjoint p r m R hRs, ← map_mul, monomial_mul_monomial,
+    rw [← hAddSplit, ← shearInverse_monomial_of_disjoint p r m R hRs, ← map_mul, monomial_mul_monomial,
       one_mul]
-  have hADegree : shearInverse p (PrimeFieldClosure p) r m (monomial A 1) ∈
+  have hShearMonomialMem : shearInverse p (PrimeFieldClosure p) r m (monomial A 1) ∈
       weightAtMost p (uniformDepth r m) (PrimeFieldClosure p) 1 (6 * r ^ 4 * indexWeight p 1 A) :=
     shearInverse_mem_weightAtMost p r m hr _ _ (monomial_mem_weightAtMost le_rfl)
   rcases ha with hz | hz
@@ -167,8 +167,8 @@ private theorem shearInverse_monomial_mem (p : ℕ) [Fact p.Prime] (r s l m k : 
         linarith
     rw [hsplit]
     refine Submodule.mul_mem_mul (Submodule.mem_sup_right hI) (monomial_mem_weightAtMost ?_)
-    rw [hFactorD]
-    nlinarith [mul_nonneg (sub_nonneg.2 hrFourth) hD0]
+    rw [hAuxDegreeEq]
+    nlinarith [mul_nonneg (sub_nonneg.2 hAddTwoLeSixPow) hD0]
   ·
     set E := auxiliaryExponent p r m
     set ψ := frobeniusVar p (PrimeFieldClosure p) r m ArithmeticCore.HeightElimination.AuxVar2.energy
@@ -176,27 +176,27 @@ private theorem shearInverse_monomial_mem (p : ℕ) [Fact p.Prime] (r s l m k : 
       (hz v j he).trans_eq (Finsupp.filter_apply_pos _ _ (by simp [zeroCoordIdx])).symm
     set R' := R - G • E
     have hR' : G • E + R' = R := add_tsub_cancel_of_le hle
-    have hENonneg := indexWeight_nonneg (p := p) hBase4 E
-    have hWeightSum : (G : ℝ) * indexWeight p 1 E + indexWeight p 1 R' = indexWeight p 1 R := by
+    have hWeightENonneg := indexWeight_nonneg (p := p) hOneNonneg E
+    have hRestWeightSplit : (G : ℝ) * indexWeight p 1 E + indexWeight p 1 R' = indexWeight p 1 R := by
       rw [← hR', multiIndexWeight_add]
       simp only [indexWeight, map_nsmul, nsmul_eq_mul]
-    have hkBound5 : 1 ≤ k := by
+    have hOneLeK : 1 ≤ k := by
       refine le_trans (Nat.pos_of_ne_zero ?_) hk
       unfold auxDegreeBound ArithmeticCore.HeightElimination.baseMultiplicity
       have : 0 < l + s := by omega
       positivity
     have hrel : ψ - monomial E 1 ∈ relationSubspace p (PrimeFieldClosure p) r m k := by
-      have := frobenius_rel_mem_relationSubspace p r m k 6 hkBound5
+      have := frobenius_rel_mem_relationSubspace p r m k 6 hOneLeK
       rw [show ArithmeticCore.HeightElimination.rel r 6 = X ArithmeticCore.HeightElimination.AuxVar2.energy - ArithmeticCore.HeightElimination.auxiliary_structure_of_components r from rfl, map_sub,
           map_X, map_sub, frobenius_auxiliary_eq_monomial] at this
       exact this
     have hψ : ψ ∈ weightAtMost p (uniformDepth r m) (PrimeFieldClosure p) 1 1 := by
       simpa [ψ, frobeniusVar] using frobeniusLift_mem_weightAtMost2 (p := p) (dep := uniformDepth r m)
         (fun _ => Nat.le_add_left 1 m) (isHomogeneous_X (PrimeFieldClosure p) (ArithmeticCore.HeightElimination.AuxVar2.energy : ArithmeticCore.HeightElimination.AuxVar2 r))
-    have hRoot3 : (monomial R (1 : PrimeFieldClosure p)) = monomial E 1 ^ G * monomial R' 1 := by
+    have hMonomialFactor : (monomial R (1 : PrimeFieldClosure p)) = monomial E 1 ^ G * monomial R' 1 := by
       rw [monomial_pow, one_pow, monomial_mul_monomial, one_mul, hR']
     set S := ∑ i ∈ Finset.range G, ψ ^ i * monomial E 1 ^ (G - 1 - i)
-    have hGeom : S * (ψ - monomial E 1) = ψ ^ G - monomial E 1 ^ G := geom_sum₂_mul _ _ _
+    have hGeomSumMul : S * (ψ - monomial E 1) = ψ ^ G - monomial E 1 ^ G := geom_sum₂_mul _ _ _
     have hS : S ∈ weightAtMost p (uniformDepth r m) (PrimeFieldClosure p) 1 (G + G * indexWeight p 1 E) := by
       refine Submodule.sum_mem _ fun i hi => mem_weight_at_most_of_le
         (mul_mem_weightAtMost (pow_mem_weight_le hψ i) (pow_mem_weight_le (monomial_mem_weightAtMost le_rfl) _)) ?_
@@ -205,20 +205,20 @@ private theorem shearInverse_monomial_mem (p : ℕ) [Fact p.Prime] (r s l m k : 
       nlinarith
     set c := shearInverse p (PrimeFieldClosure p) r m (monomial A 1) * monomial R' 1
     have hc : c ∈ weightAtMost p (uniformDepth r m) (PrimeFieldClosure p) 1 (6 * r ^ 4 * indexWeight p 1 A + indexWeight p 1 R') :=
-      mul_mem_weightAtMost hADegree (monomial_mem_weightAtMost le_rfl)
-    have hGEstimate2 : (G : ℝ) ≤ D := by
+      mul_mem_weightAtMost hShearMonomialMem (monomial_mem_weightAtMost le_rfl)
+    have hGLeD : (G : ℝ) ≤ D := by
       rw [hD]
       exact_mod_cast (Nat.mul_le_mul_left (ArithmeticCore.HeightElimination.baseMultiplicity m)
           (by omega : l - (2 * s + 1) ≤ 2 * (l + s))).trans
         (by ring_nf; rfl)
     have heq : shearInverse p (PrimeFieldClosure p) r m (monomial a 1) =
         ψ ^ G * c - (ψ - monomial E 1) * (S * c) := by
-      rw [hsplit, hRoot3]
-      linear_combination c * hGeom
-    rw [heq, hFactorD]
-    have hPoly := mul_nonneg (sub_nonneg.2 hAD) (by linarith : (0 : ℝ) ≤ 6 * r ^ 4 - 1)
-    have hrSpec := mul_nonneg (sub_nonneg.2 hrFourth) hD0
-    have hGE := mul_nonneg (Nat.cast_nonneg G) hENonneg
+      rw [hsplit, hMonomialFactor]
+      linear_combination c * hGeomSumMul
+    rw [heq, hAuxDegreeEq]
+    have hWeightGapMulNonneg := mul_nonneg (sub_nonneg.2 hAD) (by linarith : (0 : ℝ) ≤ 6 * r ^ 4 - 1)
+    have hGapMulDNonneg := mul_nonneg (sub_nonneg.2 hAddTwoLeSixPow) hD0
+    have hGE := mul_nonneg (Nat.cast_nonneg G) hWeightENonneg
     refine Submodule.sub_mem _ (Submodule.mul_mem_mul (Submodule.mem_sup_left
       (Submodule.mem_span_singleton_self _)) (mem_weight_at_most_of_le hc ?_))
       (Submodule.mul_mem_mul (Submodule.mem_sup_right hrel) (mem_weight_at_most_of_le (mul_mem_weightAtMost hS hc) ?_))
@@ -236,17 +236,17 @@ theorem shearInverse_mem_aux_sup (p : ℕ) [Fact p.Prime] (r s l m k : ℕ)
         (l - (2 * s + 1)))} ⊔
         relationSubspace p (PrimeFieldClosure p) r m k) *
       weightAtMost p (uniformDepth r m) _ 1 (auxDegreeBound r s l m) := by
-  obtain ⟨wittFamily2, hEPrime, h₁, h₂, h₃, h₄, h₅⟩ := exists_preimage_of_auxiliarySpace p r s l m P hr hl hp hP
-  obtain rfl := eq_of_torus_pow_mul_eq p r m _ CoordinateFamily wittFamily2 (hE.symm.trans hEPrime)
-  obtain ⟨hd, hDistBound4⟩ := weightAtMost_pair_of_singletons p r s l m CoordinateFamily hr hl h₁ h₂ h₃ h₄ h₅
-  obtain ⟨hs, hsab⟩ := shearForward_mem_weightAtMost p r m hr _ _ CoordinateFamily (Nat.cast_nonneg _) hd hDistBound4
-  have hDataZ := admissible_support_of_ev_eq p r s l m P CoordinateFamily hr hl hp hP hE
+  obtain ⟨preimage, hPreimage, h₁, h₂, h₃, h₄, h₅⟩ := exists_preimage_of_auxiliarySpace p r s l m P hr hl hp hP
+  obtain rfl := eq_of_torus_pow_mul_eq p r m _ CoordinateFamily preimage (hE.symm.trans hPreimage)
+  obtain ⟨hd, hDegreeAux⟩ := weightAtMost_pair_of_singletons p r s l m CoordinateFamily hr hl h₁ h₂ h₃ h₄ h₅
+  obtain ⟨hs, hsab⟩ := shearForward_mem_weightAtMost p r m hr _ _ CoordinateFamily (Nat.cast_nonneg _) hd hDegreeAux
+  have hPreimageEval := admissible_support_of_ev_eq p r s l m P CoordinateFamily hr hl hp hP hE
   rw [← shearInverse_shearForward p r m CoordinateFamily, (shearForward p (PrimeFieldClosure p) r m CoordinateFamily).as_sum, map_sum]
   refine Submodule.sum_mem _ fun a ha => ?_
   rw [show ∀ c : PrimeFieldClosure p, monomial a c = c • monomial a 1 from fun c => by
     rw [smul_monomial, smul_eq_mul, mul_one], map_smul]
   refine Submodule.smul_mem _ _ (shearInverse_monomial_mem p r s l m k hr hl hk a ?_
-    (mem_weightAtMost_iff.1 hsab a ha) (hDataZ a ha))
+    (mem_weightAtMost_iff.1 hsab a ha) (hPreimageEval a ha))
   have := mem_weightAtMost_iff.1 hs a ha
   push_cast at this ⊢
   linarith

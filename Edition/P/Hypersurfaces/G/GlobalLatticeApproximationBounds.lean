@@ -14,7 +14,7 @@ open scoped nonZeroDivisors
 section
 variable {R K : Type} [CommRing R] [IsDedekindDomain R] [Field K] [Algebra R K] [IsFractionRing R K] {B : ℝ}
 
-theorem exists_principal_open_fractions {T : R} (hT : T ≠ 0) (v : HeightOneSpectrum R) :
+theorem exists_valuation_one_le_elsewhere {T : R} (hT : T ≠ 0) (v : HeightOneSpectrum R) :
     ∃ u : R, v.valuation K (algebraMap R K u) = 1 ∧ ∀ w : HeightOneSpectrum R, w ≠ v → w.valuation K (algebraMap R K u) ≤ w.valuation K (algebraMap R K T) := by
   classical
   have one : ∀ (w : HeightOneSpectrum R) (a : R), a ∉ w.asIdeal → w.valuation K (algebraMap R K a) = 1 := fun w a h =>
@@ -46,7 +46,7 @@ theorem lead [IsDomain R] (hB : ∀ J : Ideal R, J ≠ ⊥ → ∃ x ∈ J, ∃ 
   linear_combination q
 
 omit [IsDedekindDomain R] in
-theorem degree_blockSum_ge [IsDomain R] (hB : ∀ J : Ideal R, J ≠ ⊥ → ∃ x ∈ J, ∃ β : ℕ, 0 < β ∧ (β : ℝ) ≤ B ∧ ∀ z ∈ J, x ∣ β * z) {n : ℕ} (Λ : Submodule R (Fin n → K)) {t : R} (ht : t ≠ 0)
+theorem exists_lattice_vectors_span_bounded_mul [IsDomain R] (hB : ∀ J : Ideal R, J ≠ ⊥ → ∃ x ∈ J, ∃ β : ℕ, 0 < β ∧ (β : ℝ) ≤ B ∧ ∀ z ∈ J, x ∣ β * z) {n : ℕ} (Λ : Submodule R (Fin n → K)) {t : R} (ht : t ≠ 0)
     (h1 : ∀ j, Pi.single j (algebraMap R K t) ∈ Λ) (h2 : ∀ z ∈ Λ, ∀ i, ∃ a : R, algebraMap R K a = t • z i) :
     ∃ (y : Fin n → Fin n → K) (b : ℕ), (∀ k, y k ∈ Λ) ∧ 0 < b ∧ (b : ℝ) ≤ B ^ n ∧ ∀ x ∈ Λ, b • x ∈ Submodule.span R (Set.range y) := by
   have ex : ∀ k : Fin n, ∃ y ∈ Λ, (∀ i < k, y i = 0) ∧ ∃ β : ℕ, 0 < β ∧ (β : ℝ) ≤ B ∧ ∀ z ∈ Λ, (∀ i < k, z i = 0) → ∃ a : R, β • z k = a • y k := fun k => by
@@ -75,7 +75,7 @@ theorem degree_blockSum_ge [IsDomain R] (hB : ∀ J : Ideal R, J ≠ ⊥ → ∃
   obtain ⟨b, c0, c1, hb⟩ := ind n le_rfl
   exact ⟨y, b, one_le_y, c0, c1, fun x hx => hb x hx fun i hi => by omega⟩
 
-theorem exists_pow_eval_lower_bound [CharZero K] (hB : ∀ J : Ideal R, J ≠ ⊥ → ∃ x ∈ J, ∃ β : ℕ, 0 < β ∧ (β : ℝ) ≤ B ∧ ∀ z ∈ J, x ∣ β * z) {n : ℕ} (S : Finset (HeightOneSpectrum R))
+theorem exists_gl_bounded_lattice_approximation [CharZero K] (hB : ∀ J : Ideal R, J ≠ ⊥ → ∃ x ∈ J, ∃ β : ℕ, 0 < β ∧ (β : ℝ) ≤ B ∧ ∀ z ∈ J, x ∣ β * z) {n : ℕ} (S : Finset (HeightOneSpectrum R))
     (g : HeightOneSpectrum R → GL (Fin n) K) (hg : ∀ v ∉ S, g v = 1) : ∃ (γ : GL (Fin n) K) (b : ℕ), 0 < b ∧ (b : ℝ) ≤ B ^ n ∧ ∀ (v : HeightOneSpectrum R) i j,
       v.valuation K (((g v)⁻¹ * γ).val i j) ≤ 1 ∧ v.valuation K ((b : K) * (γ⁻¹ * g v).val i j) ≤ 1 := by
   obtain ⟨t, t0, ht⟩ : ∃ t : R, t ≠ 0 ∧ ∀ (v w : HeightOneSpectrum R) i j, w.valuation K (algebraMap R K t * (g v).val i j) ≤ 1 ∧ w.valuation K (algebraMap R K t * (g v)⁻¹.val i j) ≤ 1 := by
@@ -101,7 +101,7 @@ theorem exists_pow_eval_lower_bound [CharZero K] (hB : ∀ J : Ideal R, J ≠ �
   have h1 : ∀ j, Pi.single j (algebraMap R K t) ∈ Λ := fun j v i => by
     rw [show ((g v)⁻¹.val *ᵥ Pi.single j (algebraMap R K t)) i = algebraMap R K t * (g v)⁻¹.val i j from (dotProduct_single _ _ _).trans (mul_comm _ _)]
     exact (ht v v i j).2
-  obtain ⟨y, b, one_le_y, prodB, b1, hb⟩ := degree_blockSum_ge hB Λ t0 h1 fun z hz i => HeightOneSpectrum.mem_integers_of_valuation_le_one K _ fun v => by
+  obtain ⟨y, b, one_le_y, prodB, b1, hb⟩ := exists_lattice_vectors_span_bounded_mul hB Λ t0 h1 fun z hz i => HeightOneSpectrum.mem_integers_of_valuation_le_one K _ fun v => by
     have e : z = (g v).val *ᵥ ((g v)⁻¹.val *ᵥ z) := by rw [mulVec_mulVec, Units.mul_inv, one_mulVec]
     rw [congrFun e i, Algebra.smul_def, mulVec, dotProduct, Finset.mul_sum]
     refine Valuation.map_sum_le _ fun l _ => ?_
@@ -129,7 +129,7 @@ theorem exists_pow_eval_lower_bound [CharZero K] (hB : ∀ J : Ideal R, J ≠ �
   refine ⟨γ, b, prodB, b1, fun v i j => ⟨?_, ?_⟩⟩
   · rw [Units.val_mul, hγ]
     exact one_le_y j v i
-  obtain ⟨u, u1, hLeMul3⟩ := exists_principal_open_fractions (K := K) (mul_ne_zero t0 t0) v
+  obtain ⟨u, u1, hLeMul3⟩ := exists_valuation_one_le_elsewhere (K := K) (mul_ne_zero t0 t0) v
   obtain ⟨c, hc⟩ := hb' (algebraMap R K u • fun l => (g v).val l j) fun w l => by
     rw [mulVec_smul, Pi.smul_apply, smul_eq_mul, map_mul]
     by_cases e : w = v
@@ -149,12 +149,12 @@ theorem exists_pow_eval_lower_bound [CharZero K] (hB : ∀ J : Ideal R, J ≠ �
   rwa [e', map_mul, u1, one_mul] at l
 end
 
-theorem discriminant_estimates_le_bound {s r : ℕ} {D : ℝ} (hs : s ≤ r) (d1 : 1 ≤ D) : (4 / Real.pi) ^ s * ((r.factorial : ℝ) / (r : ℝ) ^ r * √D) ≤ 2 ^ r * D :=
+theorem factorial_discriminant_bound {s r : ℕ} {D : ℝ} (hs : s ≤ r) (d1 : 1 ≤ D) : (4 / Real.pi) ^ s * ((r.factorial : ℝ) / (r : ℝ) ^ r * √D) ≤ 2 ^ r * D :=
   mul_le_mul ((pow_le_pow_left₀ (by positivity) ((div_le_iff₀ Real.pi_pos).2 (show (4 : ℝ) ≤ 2 * Real.pi by linarith [Real.pi_gt_three])) _).trans (pow_le_pow_right₀ one_le_two hs))
     ((mul_le_of_le_one_left (Real.sqrt_nonneg _) (div_le_one_of_le₀ (by exact_mod_cast Nat.factorial_le_pow _) (by positivity))).trans
       (Real.sqrt_le_iff.2 ⟨by linarith, by nlinarith⟩)) (by positivity) (by positivity)
 
-theorem finite_order_congruent_four_eq_id (K : Type) [Field K] [NumberField K] (J : Ideal (𝓞 K)) (hIndexJ : J ≠ ⊥) :
+theorem exists_ideal_element_dvd_bounded_multiple (K : Type) [Field K] [NumberField K] (J : Ideal (𝓞 K)) (hIndexJ : J ≠ ⊥) :
     ∃ x ∈ J, ∃ β : ℕ, 0 < β ∧ (β : ℝ) ≤ 2 ^ finrank ℚ K * |(discr K : ℝ)| ∧ ∀ z ∈ J, x ∣ β * z := by
   obtain ⟨J', rfl⟩ : ∃ J' : (Ideal (𝓞 K))⁰, J'.1 = J := ⟨⟨J, mem_nonZeroDivisors_of_ne_zero hIndexJ⟩, rfl⟩
   obtain ⟨I, h1, h2⟩ := exists_ideal_in_class_of_norm_le (ClassGroup.mk0 J')⁻¹
@@ -165,7 +165,7 @@ theorem finite_order_congruent_four_eq_id (K : Type) [Field K] [NumberField K] (
   have m1 : x ∈ I.1 * J'.1 := by
     rw [e']
     exact Ideal.mem_span_singleton_self x
-  refine ⟨x, (Ideal.mul_le_inf (I := I.1) (J := J'.1) m1).2, Ideal.absNorm I.1, Ideal.absNorm_pos_of_nonZeroDivisors I, h2.trans (discriminant_estimates_le_bound (by omega) d1), fun z hz => ?_⟩
+  refine ⟨x, (Ideal.mul_le_inf (I := I.1) (J := J'.1) m1).2, Ideal.absNorm I.1, Ideal.absNorm_pos_of_nonZeroDivisors I, h2.trans (factorial_discriminant_bound (by omega) d1), fun z hz => ?_⟩
   rw [← Ideal.mem_span_singleton, ← e']
   exact Ideal.mul_mem_mul (Ideal.absNorm_mem I.1) hz
 

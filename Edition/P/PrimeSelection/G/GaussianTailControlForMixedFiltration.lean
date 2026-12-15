@@ -23,7 +23,7 @@ open AuxiliaryTheory.CoordinateModels.AuxiliaryEstimate.FrameEstimates
 variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} {n : ℕ} {ζ : EffectiveMixedShimuraModelForm.PrimePowerCombination W n} {κ : ℝ}
   {σ : Type} [Fintype σ] [DecidableEq σ] {j : σ → ℕ} {E : σ × Bool → SampleDomain → ZMod (p ^ n)}
 
-section Assembly
+section Auxiliary22
 variable (d : GaussianFiltrationData ζ κ j E)
 
 private theorem mapFilt_linePoint_false (β : σ) {i : ℕ} (hi : i ≤ j β + 1) :
@@ -33,12 +33,12 @@ private theorem mapFilt_linePoint_false (β : σ) {i : ℕ} (hi : i ≤ j β + 1
   · rw [linePoint_zero, (d.b.X β).additionLawsExistIff.bot, levelWeight_zero, zeta_zero h d.exists_uniform_multiplier_of_lifts, mapFilt, FiniteRankModel.isoTransfer_zero]
   · have lt : i < n := (Nat.le_of_succ_le_succ hi).trans_lt (d.lt β)
     simpa [zeta_levelWeight_succ h d.exists_uniform_multiplier_of_lifts _ ⟨i, lt⟩, reduce2] using
-      d.b.digitEq β 0 ⟨i, lt⟩ (Nat.le_of_succ_le_succ hi)
+      d.b.shiftValue β 0 ⟨i, lt⟩ (Nat.le_of_succ_le_succ hi)
 
 private theorem mapFilt_linePoint_true (β : σ) {i : ℕ} (hi : i ≤ j β) :
     mapFilt (d.b.size2 β) ((d.b.X β).ζ (linearCombo (basisVector 1) (i + 1))) = ζ E (levelWeight2 n (β, true) (i + 1)) := by
   obtain ⟨κ₁, l, h⟩ := d.ex.zeta
-  exact (d.b.compat_step β ⟨i, hi.trans_lt (d.lt β)⟩ hi).trans
+  exact (d.b.unitValue β ⟨i, hi.trans_lt (d.lt β)⟩ hi).trans
     (zeta_levelWeight_succ h d.exists_uniform_multiplier_of_lifts (β, true) ⟨i, _⟩).symm
 
 private theorem shearedGrading_up_eq (β : σ) (z : ZMod (p ^ (j β + 1))) :
@@ -67,7 +67,7 @@ private theorem exists_coord_lp_reps : ∃ f : σ × Bool → Lp ℝ 2 (flatLatt
       (flatLatticeMeasure d).cell {x | a ≤ -x q} = (flagGrading d q).down2.step a := by
     rintro ⟨β, _ | _⟩ a
     · exact ⟨d.roundedOppositePair_C.cell_up_fst β a, d.roundedOppositePair_C.cell_down_fst β a⟩
-    · exact ⟨d.roundedOppositePair_C.cell_up_snd β a, d.roundedOppositePair_C.cell_down_snd β a⟩
+    · exact ⟨d.roundedOppositePair_C.cell_up_snd β a, d.roundedOppositePair_C.cellStep β a⟩
   choose f hf level2 _ using Filtration2.exists_lp_coordinate_of_cells (flatLatticeMeasure d) cells
   exact ⟨f, hf, fun q => (level2 q).trans (flagGrading_up_eq_zeta d q)⟩
 
@@ -197,7 +197,7 @@ private theorem cell_inf_step_gaussian_bound (β : σ) (A : Set (logT σ)) (c s 
   rw [mixed_add_sheared_eq_zeta d]
   exact tail
 
-end Assembly
+end Auxiliary22
 
 theorem extendWithThresholds : tailPointExists := fun _ _ _ _ _ _ _ _ _ _ _ _ d =>
   ⟨{ d.interp with

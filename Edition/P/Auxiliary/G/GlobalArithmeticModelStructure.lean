@@ -47,7 +47,7 @@ structure ArithmeticModel extends EquivariantModel ℚ where
     (transferMap ℓ S).map t ≤ transferMap ℓ (S.map (intMatrixCast ℚ t))
   localAction : ∀ ℓ, (pl ℓ).T.GroupAction2 (finiteRenamingGroup CoordSlot)
   actionCompat : ∀ ℓ g ι [Fintype ι] (S : M.Sub ι), (localAction ℓ).app g (transferMap ℓ S) = transferMap ℓ ((act.hom g).app ι S)
-  baseData : ∀ {ρ : Type} [Fintype ρ] [DecidableEq ρ] (n : ℕ) (U : ρ → M.Sub Unit) (v : Matrix ρ (Fin n) ℤ)
+  matrixCondition : ∀ {ρ : Type} [Fintype ρ] [DecidableEq ρ] (n : ℕ) (U : ρ → M.Sub Unit) (v : Matrix ρ (Fin n) ℤ)
     (S : ℕ → M.Sub ρ), (∀ j, U j ∈ toEquivariantModel.basicSubs) → S 0 = LocalModels.productSub U →
     (∀ i : Fin n, S (i + 1) = S i ⊔ SubmoduleModel.Sub.mapVector (fun j => (v j i : ℚ)) ⊤) → S n = ⊤ →
     ∃ w, IsTransport (Matrix.fromCols (1 : Matrix ρ ρ ℤ) v)
@@ -61,9 +61,9 @@ structure ArithmeticModel extends EquivariantModel ℚ where
   redStep : ∀ P (x : PartitionPath CoordSlot) a, x.IsAdapted2 → red P ((F x).step a) = ((res P).F x).step a
   map_renaming_eq_action : ∀ P g ι [Fintype ι] (S : M.Sub ι),
     red P ((act.hom g).app ι S) = ((res P).act.hom g).app ι (red P S)
-  composed_sum : ∀ P {ι κ} [Fintype ι] [Fintype κ] (S : M.Sub ι) (S' : M.Sub κ),
+  red_add : ∀ P {ι κ} [Fintype ι] [Fintype κ] (S : M.Sub ι) (S' : M.Sub κ),
     red P (S.blockSum S' : M.Sub (ι ⊕ κ)) = (red P S).blockSum (red P S')
-  composed_map_le : ∀ P {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ) (S : M.Sub ι),
+  red_shift_bounds : ∀ P {ι κ} [Fintype ι] [Fintype κ] (t : Matrix κ ι ℤ) (S : M.Sub ι),
     (red P S).map (intMatrixCast _ t) ≤ red P (S.map (intMatrixCast ℚ t)) ∧
     (res P).M.rel (red P (S.map (intMatrixCast ℚ t))) ((red P S).map (intMatrixCast _ t)) ≤
       (pl P).T.rel (transferMap P (S.map (intMatrixCast ℚ t))) ((transferMap P S).map t)
@@ -97,7 +97,7 @@ private theorem placeMap_actOn (ℓ) (g : finiteRenamingGroup CoordSlot) {y : A.
     (hy.image ((A.act.hom g).app Unit)).subset (Set.range_subset_iff.2 fun a => ⟨_, ⟨a, rfl⟩, rfl⟩)
   have hC : ∀ S, (A.pl ℓ).transferMap S ∈ (A.pl ℓ).T.C Unit := fun S => ((A.pl ℓ).pure S).1
   refine ImportedChain.ext (Subtype.ext ((A.localAction ℓ).app_isLUB_eq g (fun β => (A.pl ℓ).T.tensorPow_mem _ _ (hC _))
-    ((A.pl ℓ).T.baseLe _ ((A.pl ℓ).lubMap y).pt.2) ((A.pl ℓ).T.baseLe _ ((A.pl ℓ).lubMap _).pt.2) ((A.pl ℓ).lubMapSpec y hy) ?_))
+    ((A.pl ℓ).T.closure3 _ ((A.pl ℓ).lubMap y).pt.2) ((A.pl ℓ).T.closure3 _ ((A.pl ℓ).lubMap _).pt.2) ((A.pl ℓ).lubMapSpec y hy) ?_))
   simp only [(A.localAction ℓ).scale2 g _ _ (hC _)]
   simpa only [← A.embeddingEq, A.actionCompat, EquivariantModel.actOn_step] using (A.pl ℓ).lubMapSpec _ hy'
 theorem placeData_actOn (ℓ) (g : finiteRenamingGroup CoordSlot) (y z : A.M.F) (n : A.X ℓ) :

@@ -1,5 +1,5 @@
 /- Reading edition
-Constructs quotient integer gradings and SL₂ actions on invariant quotients and identifies
+Constructs quotient integer gradings and SL2 actions on invariant quotients and identifies
 their tails, diagonal operators and projective filtrations with the induced quotient data.
 -/
 
@@ -59,27 +59,27 @@ def differenceQuotient (S : GradedSL2Data M) (h : S.BoundedTensorSublattice O) :
   u α := quotientAction2 O ⟨S.u α, h.stab_lower_unipotent α⟩
   v β := quotientAction2 O ⟨S.v β, h.stab_upper_unipotent β⟩
   U_zero := (congrArg _ (Subtype.ext S.U_zero)).trans (map_one _)
-  map_zero6 := (congrArg _ (Subtype.ext S.map_zero6)).trans (map_one _)
-  pi_mul_U i l := by
+  V_zero := (congrArg _ (Subtype.ext S.V_zero)).trans (map_one _)
+  proj_mul_U i l := by
     simp only [IntegerGrading.quotient_projection, ← map_mul]
-    exact congrArg _ (Subtype.ext (S.pi_mul_U i l))
-  commute2 i l := by
+    exact congrArg _ (Subtype.ext (S.proj_mul_U i l))
+  proj_add_mul_V i l := by
     simp only [IntegerGrading.quotient_projection, ← map_mul]
-    exact congrArg _ (Subtype.ext (S.commute2 i l))
-  uBlock α i l := by
+    exact congrArg _ (Subtype.ext (S.proj_add_mul_V i l))
+  proj_u_proj_add α i l := by
     simp only [IntegerGrading.quotient_projection, ← map_mul, ← map_smul]
-    exact congrArg _ (Subtype.ext (S.uBlock α i l))
-  upper_triangular α i j hij := by
+    exact congrArg _ (Subtype.ext (S.proj_u_proj_add α i l))
+  proj_u_proj_zero_of_gt α i j hij := by
     simp only [IntegerGrading.quotient_projection, ← map_mul]
-    exact (congrArg _ (Subtype.ext (S.upper_triangular α i j hij))).trans (map_zero _)
-  vBlock β i l := by
+    exact (congrArg _ (Subtype.ext (S.proj_u_proj_zero_of_gt α i j hij))).trans (map_zero _)
+  proj_add_v_proj β i l := by
     simp only [IntegerGrading.quotient_projection, ← map_mul, ← map_smul]
-    exact congrArg _ (Subtype.ext (S.vBlock β i l))
-  vUpperZero β i j hij := by
+    exact congrArg _ (Subtype.ext (S.proj_add_v_proj β i l))
+  proj_v_proj_zero_of_lt β i j hij := by
     simp only [IntegerGrading.quotient_projection, ← map_mul]
-    exact (congrArg _ (Subtype.ext (S.vUpperZero β i j hij))).trans (map_zero _)
-  uAdd α β := (congrArg _ (Subtype.ext (S.uAdd α β))).trans (map_mul _ _ _)
-  vAdd α β := (congrArg _ (Subtype.ext (S.vAdd α β))).trans (map_mul _ _ _)
+    exact (congrArg _ (Subtype.ext (S.proj_v_proj_zero_of_lt β i j hij))).trans (map_zero _)
+  u_add α β := (congrArg _ (Subtype.ext (S.u_add α β))).trans (map_mul _ _ _)
+  v_add α β := (congrArg _ (Subtype.ext (S.v_add α β))).trans (map_mul _ _ _)
   join i := by
     rw [IntegerGrading.quotient_upper_tail, IntegerGrading.quotient_lower_tail, quotient_image_map, quotient_image_map]
     exact congrArg _ (S.join i)
@@ -97,10 +97,10 @@ def stabilizerRepresentation : SpecialLinearGroup (Fin 2) K →* stabilizerAlgeb
 def differenceQuotient : SL2GradedModel (LocalModels.exists_lattice_matrix_factorization ⊤ O le_top) where
   toGradedSL2Data := S.toGradedSL2Data.differenceQuotient h
   ρ := ((quotientAction2 O).toRingHom.toMonoidHom.comp (S.stabilizerRepresentation hρ)).toHomUnits
-  rhoUpper α := congrArg (quotientAction2 O) (Subtype.ext (S.rhoUpper α))
-  rhoLower β := congrArg (quotientAction2 O) (Subtype.ext (S.rhoLower β))
-  rhoDiag t := (congrArg (quotientAction2 O) (Subtype.ext (S.rhoDiag t))).trans
-    (S.toIntegerGrading.quotient_action_diagonal h.1 _ (S.rhoDiag t ▸ hρ (diagonalTorus t)))
+  rho_lower_unipotent α := congrArg (quotientAction2 O) (Subtype.ext (S.rho_lower_unipotent α))
+  rho_upper_unipotent β := congrArg (quotientAction2 O) (Subtype.ext (S.rho_upper_unipotent β))
+  rho_diagonal_torus t := (congrArg (quotientAction2 O) (Subtype.ext (S.rho_diagonal_torus t))).trans
+    (S.toIntegerGrading.quotient_action_diagonal h.1 _ (S.rho_diagonal_torus t ▸ hρ (diagonalTorus t)))
 
 theorem quotient_projective_filtration (s : OnePoint K) : (S.differenceQuotient h hρ).pointFiltration s = subquotientFiltration ⊤ O le_top (S.pointFiltration s) := by
   refine Filtration2.ext (funext fun a => ?_)

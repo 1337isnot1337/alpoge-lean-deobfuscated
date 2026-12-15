@@ -54,7 +54,7 @@ theorem approx_shift_stabilizerProj_at_six (hτ : 0 ≤ τ) :
 theorem approx_le_orbitExtension_at_six :
     ApproxLe (3 * δ + 2 * √(20 * lam * ℓ * π)) (orbitExtension (linearCombo E₁ E₂ 6) (stabilizerProj (linearCombo E₁ E₂ 6) cutAtSix)) (T.q j) := by
   have hG := T.up_symmetric j hj.le
-  have hq := T.q_symmetric j hj
+  have hq := T.q_equivariant j hj
   obtain ⟨A, hA, hi⟩ := exists_nondegenerate_indep (ZMod (p ^ n) × ZMod (p ^ n)) hE.1
   set A₁ : SampleDomain → ZMod (p ^ n) := fun ω => (A ω).1
   set A₂ : SampleDomain → ZMod (p ^ n) := fun ω => (A ω).2
@@ -84,7 +84,7 @@ theorem approx_le_orbitExtension_at_six :
     exact mid.high _ _ (hNondegComboPair _)
   have part : rename2 σ (pair2 (linearCombo A₁ A₂ 6) (linearCombo E₁ E₂ 6)) = pair2 (linearCombo A₁ A₂ 6) fun ω => linearCombo E₁ E₂ 6 ω + linearCombo A₁ A₂ 6 ω :=
     funext fun ω => Prod.ext (congrFun (hRenameComboA 6) ω) (congrFun (hRenameComboE 6) ω)
-  have proj := (dist_smul_proj_le_of_same_fibers (g := σ) (Z := pair2 (linearCombo A₁ A₂ 6) (linearCombo E₁ E₂ 6)) (part ▸ by solveDeterminedBy) (part ▸ fun ω ω' e =>
+  have proj := (dist_smul_proj_le_of_same_fibers (g := σ) (Z := pair2 (linearCombo A₁ A₂ 6) (linearCombo E₁ E₂ 6)) (part ▸ by prove_determined_by) (part ▸ fun ω ω' e =>
     Prod.ext (Prod.mk.inj e).1 (add_right_cancel ((Prod.mk.inj e).2.trans (by rw [(Prod.mk.inj e).1])))) _).trans main
   rw [proj_pair_box_of_indep (nondegenerate_pair_iff.1 (nondegenerate_line_point_pair hA 6)).2.2 (indep_line_point_pair hi 6) (fL' 6) (hq.outputNode _ (hNondegComboA 6)) (hq.eqv.perm_apply_eq_of_fixes_torsion (hNondegComboA 6))
     ((hG.outputNode _ hNondegASecond).smul _) (fixed_smul (hG.eqv.perm_apply_eq_of_fixes_torsion hNondegASecond) _) hFixedByPairE, smul_box2, hq.eqv σ _ (hNondegComboA 6), hRenameComboA] at proj
@@ -110,11 +110,11 @@ omit hp in
 theorem exists_fixed_box_approximation {E₁ E₂ : SampleDomain → ZMod (p ^ n)} (h₁ : PrimePowerApproximation s E₁ (lift2 B.X)) (h₂ : PrimePowerApproximation s E₂ (lift2 B.Y)) :
     ∃ z : W.M.F, Invariant2 (pair2 B.X B.Y) z ∧ ∀ E₁' E₂', PrimePowerApproximation s E₁' (lift2 B.X) → PrimePowerApproximation s E₂' (lift2 B.Y) →
       dist z (yh E₁' ⊞₂ s.lambdaNNReal • T.G j E₂') ≤ 4 * δ + 4 * (s.lam * κ) := by
-  have hPairBound := (B.exists_uniform_multiplier_of_lifts sz.two sz.hTwo).1
+  have hPairBound := (B.exists_uniform_multiplier_of_lifts sz.two sz.two_le_qPrime).1
   refine ⟨stabilizerProj (pair2 B.X B.Y) (yh E₁ ⊞₂ s.lambdaNNReal • T.G j E₂), fixed_proj _ _, fun E₁' E₂' h₁' h₂' => ?_⟩
   have controlled_approx_of_same_point := dist_proj_le_of_stabilizer_bound (pair2 B.X B.Y) (yh E₁ ⊞₂ s.lambdaNNReal • T.G j E₂) (δ := 2 * δ + 2 * (s.lam * κ)) fun g hg => by
     rw [smul_box2, mid.eqv g _ h₁.1, smul_comm g, (T.up_symmetric j hj.le).eqv g _ h₂.1]
-    exact dist_box_of_common_approximations ok hj mid (approx_rename_of_fixed h₁ hPairBound (by solveDeterminedBy) hg) (approx_rename_of_fixed h₂ hPairBound (by solveDeterminedBy) hg) h₁ h₂
+    exact dist_box_of_common_approximations ok hj mid (approx_rename_of_fixed h₁ hPairBound (by prove_determined_by) hg) (approx_rename_of_fixed h₂ hPairBound (by prove_determined_by) hg) h₁ h₂
   exact (dist_triangle_left _ _ _).trans ((add_le_add controlled_approx_of_same_point (dist_box_of_common_approximations ok hj mid h₁ h₂ h₁' h₂')).trans_eq (by ring))
 
 include hp sz
@@ -126,14 +126,14 @@ theorem exists_fixed_box_with_cut_bound : ∃ z : W.M.F, Invariant2 (pair2 B.X B
       π + 3 * e + (3 * δ + 2 * √(20 * s.lam * ℓ * (π + 3 * e)) + 2 * s.lam * κ) ≤ γ → 2 * s.lam * √(n + 1) ≤ Q →
       ∀ E, PrimePowerApproximation s E (lift2 B.pointAtSix) →
         dist (stabilizerProj B.pointAtSix (cutBoxAtSix (upperLevel s.etaOfScale s.lam) B z)) (T.q j E) ≤ 3 * e + √(γ * (4 * Q + γ)) + 2 * s.lam * κ := by
-  have uXY := B.exists_uniform_multiplier_of_lifts sz.two sz.hTwo
+  have uXY := B.exists_uniform_multiplier_of_lifts sz.two sz.two_le_qPrime
   obtain ⟨hNondegB, hNondegY, hShiftedIndep⟩ := nondegenerate_pair_iff.1 (sz.nondegenerate_shifted_pair B 6)
   have sh := sz.share
   have hSizeSpec := sz.error_nonneg
   obtain ⟨sizeParam, hSizeLower, hSizeUpper⟩ := sz.eventually_sizeParams_of_large_radius _ hNondegB
   obtain ⟨updatedFamily, us, is, hCouplingError⟩ := exists_indep_coupling_le_error (V := project2 _ (lift2 (shiftedX B 6))) hShiftedIndep (fun _ _ e => by rw [project2, project2, lift2, lift2, e]) hSizeLower
-  obtain ⟨E₀, u₀, p₀⟩ := sz.hLiftApprox _ hNondegY
-  obtain ⟨E₂, hESecondLaw, i₂, p₂⟩ := exists_indep_coupling_le_error (V := project2 _ (lift2 B.Y)) is.symm (by solveDeterminedBy) u₀
+  obtain ⟨E₀, u₀, p₀⟩ := sz.approximate_Y _ hNondegY
+  obtain ⟨E₂, hESecondLaw, i₂, p₂⟩ := exists_indep_coupling_le_error (V := project2 _ (lift2 B.Y)) is.symm (by prove_determined_by) u₀
   replace hCouplingError := hCouplingError.trans hSizeUpper
   replace p₂ := p₂.trans p₀
   have hESecondIndepPair : Indep E₂ (pair2 updatedFamily (shiftedX B 6)) := indep_of_determined_left i₂ (fst_factors_through_pair _ _)
@@ -167,10 +167,10 @@ theorem exists_fixed_box_with_cut_bound : ∃ z : W.M.F, Invariant2 (pair2 B.X B
   have high := approx_le_orbitExtension_at_six ok hp hj mid hE hBoundE2 hCombinedBound
   rw [hComboAtSix] at low high
   have hLamKappaNonneg : 0 ≤ 2 * s.lam * κ := by have := ok.lam_nonneg; have := ok.kappa_nonneg; positivity
-  have main := dist_le_of_approx_shift_and_le (T.q_symmetric j hj) (T.q_le_integrated_column_dimension j hj) us (fixed_proj updatedFamily cutAtSix) low
+  have main := dist_le_of_approx_shift_and_le (T.q_equivariant j hj) (T.q_le_integrated_column_dimension j hj) us (fixed_proj updatedFamily cutAtSix) low
     (fun E E' h => (high E E' h).trans (le_add_of_nonneg_right hLamKappaNonneg))
     ((add_le_add_left ((norm_global_proj_le_add_dist _ _).trans (add_le_add hπ' close')) _).trans hγ) ((T.q_norm_le j hj _ us).trans hQ)
-  have last := (ok.conditionalEntropy_le_error_bound.dist_le_of_le (T.q_symmetric j hj).eqv (T.q_le_integrated_column_dimension j hj) us hat.1
+  have last := (ok.conditionalEntropy_le_error_bound.dist_le_of_le (T.q_equivariant j hj).eqv (T.q_le_integrated_column_dimension j hj) us hat.1
     (approx_disagreement_prob_le ⟨us, hCouplingError.trans (by linarith)⟩ hat)).trans (mul_le_mul_of_nonneg_right ok.upper_scale_le ok.kappa_nonneg)
   exact (dist_triangle4 _ _ _ _).trans (add_le_add_three (dist_comm (stabilizerProj updatedFamily cutAtSix) _ ▸ close') main last)
 

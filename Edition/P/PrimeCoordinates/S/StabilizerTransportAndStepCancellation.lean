@@ -27,10 +27,10 @@ theorem gram_nonneg_of_step_gram_nonneg {L : Type*} [CompleteValuedLattice L] {x
 
 theorem exists_transfer_vector_system (Q : VectorFiltrationSystem a) (i : EquivariantEmbedding a b) : ∃ Q' : VectorFiltrationSystem b, ∀ v, Q'.F v = i.toFiltration3 (Q.F v) :=
   ⟨{ F v := i.toFiltration3 (Q.F v)
-     actionEqLeft g d hd := by rw [← i.toFiltration_equivariant, Q.actionEqLeft g d hd]
+     F_equivariant g d hd := by rw [← i.toFiltration_equivariant, Q.F_equivariant g d hd]
      F_smul_weight c d hc := by rw [Q.F_smul_weight c d hc]
      mean := (firstMoment_mapFiltration _ _ _).trans Q.mean
-     hLineRel := (gram_mapFiltration _ _ _ _).trans Q.hLineRel
+     inner_zero_left3 := (gram_mapFiltration _ _ _ _).trans Q.inner_zero_left3
      F_add_box_eq := by simp only [EquivariantEmbedding.toFiltration3, ← isoTransfer_add, Q.F_add_box_eq] }, fun _ => rfl⟩
 
 theorem exists_stabilizer_map_basis_and_form {v : CoordSpace p} {ψ : CoordDual p} (hWitness : coordForm2 p 1 v = 0) (hψ : IsAdmissibleForm p ψ) (h : ψ v = 1) :
@@ -44,11 +44,11 @@ theorem cancels_of_stabilizer_fixed (X : EquivariantFiltrationPair a) {z : M.F} 
     Filtration2.CancelsOnSteps (X.F v) (X.H ψ) z := by
   obtain ⟨g, h₀, h₁, h₂⟩ := exists_stabilizer_map_basis_and_form (v := (ψ v)⁻¹ • v) (by simp [hWitness]) hψ (by simp [h'])
   have := cancelsOnSteps_action a g h
-  rwa [hz g h₂, X.actionEqLeft g _ (e_ne_zero2 0), X.actionEq g _ (admissible_coordForm 0), h₀, X.F_smul_weight _ _ (inv_ne_zero h'),
+  rwa [hz g h₂, X.F_equivariant g _ (e_ne_zero2 0), X.G_equivariant g _ (admissible_coordForm 0), h₀, X.F_smul_weight _ _ (inv_ne_zero h'),
     show coordForm2 p 0 ∘ₗ _ = ψ from h₁] at this
 
 theorem dual_action_fixes_basis_filtration (Q : VectorFiltrationSystem a) (g : finitaryGL p) (hg : dualAction g (coordForm2 p 1) = coordForm2 p 1) :
     (a.comp (tau2 p)).toFiltration3 g (Q.F (e p 1)) = Q.F (e p 1) := by
-  rw [GroupAction2.induced_comp, Q.actionEqLeft _ _ (e_ne_zero2 1), ← formToVector_coordForm, tau_apply_formToVector g (admissible_coordForm 1), hg]
+  rw [GroupAction2.induced_comp, Q.F_equivariant _ _ (e_ne_zero2 1), ← formToVector_coordForm, tau_apply_formToVector g (admissible_coordForm 1), hg]
 
 end AuxiliaryTheory.PrimeCoordinates.WeightedExtensions

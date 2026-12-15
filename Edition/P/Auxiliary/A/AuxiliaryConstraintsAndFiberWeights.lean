@@ -178,13 +178,13 @@ lemma auxiliary_binary_code_relation [Nonempty ι] [Fintype CodeBit] (e : CodeBi
       and_true, eq_indicator_iff_one_iff]
     exact and_congr Iff.rfl (forall_congr' fun j => by tauto)
 
-variable [Fintype P] [Fintype W₀] {polyMap : (P ⊕ W₀ → F) → LaurentPoly} {a : (ι → F) → F} {p : (ι → F) → P → F}
+variable [Fintype P] [Fintype W₀] {expression : (P ⊕ W₀ → F) → LaurentPoly} {a : (ι → F) → F} {p : (ι → F) → P → F}
   {y : (ι → F) → W₀ → F}
-lemma auxiliary_eval_with_fixed_inputs [Nonempty ι] (h : hasPlainSizeBound s polyMap) (ha : DependsOnOneCoord a) (hp : ∀ i, DependsOnOneCoord (p · i)) (hy : ∀ i, DependsOnOneCoord (y · i)) :
-    hasSizeBound (10 * card W₀ + 10 * s) fun x => unselectedFactor polyMap (a x) (p x) (y x) :=
+lemma auxiliary_eval_with_fixed_inputs [Nonempty ι] (h : hasPlainSizeBound s expression) (ha : DependsOnOneCoord a) (hp : ∀ i, DependsOnOneCoord (p · i)) (hy : ∀ i, DependsOnOneCoord (y · i)) :
+    hasSizeBound (10 * card W₀ + 10 * s) fun x => unselectedFactor expression (a x) (p x) (y x) :=
   circuit_ite ha (circuit_indicator_eq hy fun _ => .const 0) ((hasSizeBound.lift h).comp (g := fun x => Sum.elim (p x) (y x)) (Sum.rec hp hy))
-lemma auxiliary_eval_with_parameters [Nonempty ι] (h : hasPlainSizeBound s polyMap) (ha : DependsOnOneCoord a) (hp : ∀ i, DependsOnOneCoord (p · i)) (hy : ∀ i, DependsOnOneCoord (y · i)) :
-    hasSizeBound (10 * s + 10 * (card P + card W₀)) fun x => selectedFactor polyMap (a x) (p x) (y x) :=
+lemma auxiliary_eval_with_parameters [Nonempty ι] (h : hasPlainSizeBound s expression) (ha : DependsOnOneCoord a) (hp : ∀ i, DependsOnOneCoord (p · i)) (hy : ∀ i, DependsOnOneCoord (y · i)) :
+    hasSizeBound (10 * s + 10 * (card P + card W₀)) fun x => selectedFactor expression (a x) (p x) (y x) :=
   circuit_ite ha ((hasSizeBound.lift h).comp (g := fun x => Sum.elim (p x) (y x)) (Sum.rec hp hy))
     (indicator_and (circuit_indicator_eq hp fun _ => .const 0) (circuit_indicator_eq hy fun _ => .const 0))
 

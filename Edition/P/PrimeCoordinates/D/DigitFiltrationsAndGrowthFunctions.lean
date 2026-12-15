@@ -41,7 +41,7 @@ structure Good (j : ℕ) (G : LevelFunction W j) : Prop where
   flat : Le G G
   controlled_approx_of_same_point : ∀ E, Uniform2 E → ControlledApprox (prefixPartitionSum W j E) (G E) (windowDigitSum D η l j E)
   mass : ∀ E, Uniform2 E → pairing2 (partitionValue W E) (G E) = j * dyadicScale η
-  hLeSup : Le (G.up (j + 1)) (prependDigit G)
+  up_le : Le (G.up (j + 1)) (prependDigit G)
 
 variable {D η l} [W.IsDense]
 set_option linter.unusedSectionVars false
@@ -60,22 +60,22 @@ theorem digit_sums_opposite_and_cancel {j : ℕ} {B : SignedDigitExpansion} {E :
       (InFixedPolar (oppositeDigitSum W j B E) ∧ B.On2 (oppositeDigitSum W j B E)) ∧
       (∀ γ : ℕ → ℝ → ℝ≥0, (∀ i, isAdmissibleWeight p (γ i)) → Filtration2.CancelsOnSteps (prefixPartitionSum W j E) (oppositeDigitSum W j B E) (weighted_digit_sum_mem D j γ E)) ∧
       ∀ y, B.IsAdapted W y → Filtration2.CancelsOnSteps (prefixPartitionSum W j E) (oppositeDigitSum W j B E) y := by
-  have inducedMap := fun i (hi : i ∈ Finset.range j) => complementary_digit_opposites (W := W) hE hB (range_subset_of_mem_range hi)
+  have hOnRange := fun i (hi : i ∈ Finset.range j) => complementary_digit_opposites (W := W) hE hB (range_subset_of_mem_range hi)
     (partition_reduce_eq_low_digits (Finset.mem_range.1 hi).le) (congrArg (· ⊞₂ B.neg2 W) (partition_div_pow_eq_high_digits (Finset.mem_range.1 hi).le))
-  obtain ⟨of_equiv2, outputNode, hxPrime, eval_pairing_cancels⟩ := box_sum_orthogonal_opposites (Finset.range j) (fun i hi => (inducedMap i hi).1)
+  obtain ⟨of_equiv2, outputNode, hProp, eval_pairing_cancels⟩ := box_sum_orthogonal_opposites (Finset.range j) (fun i hi => (hOnRange i hi).1)
     (fun i hi k hk => by
-      obtain ⟨of_equiv2, -, -, digit, neg, -⟩ := inducedMap i hi
+      obtain ⟨of_equiv2, -, -, digit, neg, -⟩ := hOnRange i hi
       have mem := fun s => partition_digits_mem_subcone hE (s := s) (orthogonal_set_subcone of_equiv2) fun a ha => digit a ha _ (partitionElement_fixedByStabilizer (hE.1.comp _))
       rw [partition_reduce_eq_low_digits (Finset.mem_range.1 hk).le, partition_div_pow_eq_high_digits (Finset.mem_range.1 hk).le]
       exact ⟨mem _ (range_subset_of_mem_range hk), Orthogonal2.box of_equiv2 (mem _ Finset.sdiff_subset) neg⟩)
-    (fun i hi => (inducedMap i hi).2.1) fun i hi => (inducedMap i hi).2.2.1
-  have opposite_box_map_eq_zero : Filtration2.IsOpposite (prefixPartitionSum W j E) (oppositeDigitSum W j B E) := of_equiv2
-  refine ⟨of_equiv2, ⟨outputNode, prefix_partition_sum_fixed hE⟩, ⟨hxPrime, (on_closed_subcone B).1.coneSum fun i _ => (on_closed_subcone B).1.box _ ?_ _ B.on_top.2⟩,
-    fun γ hγ => (opposite_box_map_eq_zero.compatible_iff_inner_add_eq_zero _).2 (eval_pairing_cancels _ fun i hi => ?_),
-    fun y hy => (opposite_box_map_eq_zero.compatible_iff_inner_add_eq_zero _).2 (eval_pairing_cancels _ fun i hi => (inducedMap i hi).2.2.2.2.2 y hy)⟩
+    (fun i hi => (hOnRange i hi).2.1) fun i hi => (hOnRange i hi).2.2.1
+  have hFiltRel : Filtration2.IsOpposite (prefixPartitionSum W j E) (oppositeDigitSum W j B E) := of_equiv2
+  refine ⟨of_equiv2, ⟨outputNode, prefix_partition_sum_fixed hE⟩, ⟨hProp, (on_closed_subcone B).1.coneSum fun i _ => (on_closed_subcone B).1.box _ ?_ _ B.on_top.2⟩,
+    fun γ hγ => (hFiltRel.compatible_iff_inner_add_eq_zero _).2 (eval_pairing_cancels _ fun i hi => ?_),
+    fun y hy => (hFiltRel.compatible_iff_inner_add_eq_zero _).2 (eval_pairing_cancels _ fun i hi => (hOnRange i hi).2.2.2.2.2 y hy)⟩
   · have fn := determined_comp (fun x : ZMod (p ^ j) => x.val / p ^ i) E
     exact ((partitionElement_fixedByStabilizer (hE.1.of_determined fn)).mono fn).on hB.ge
-  · exact (orthogonal_set_subcone (inducedMap i hi).1).coneSum fun a ha => (inducedMap i hi).2.2.2.1 a (Finset.mem_range.1 ha) _
+  · exact (orthogonal_set_subcone (hOnRange i hi).1).coneSum fun a ha => (hOnRange i hi).2.2.2.1 a (Finset.mem_range.1 ha) _
       (weighted_support_fixed_by_digit hE (Finset.mem_range.1 ha) (hγ a))
 theorem prefix_partition_sum_equivariant (j : ℕ) : Eqv (prefixPartitionSum W j) := fun g E hE => by
   rw [prefixPartitionSum, smul_finset_box_sum]
@@ -179,15 +179,15 @@ theorem approx_pull {j n : ℕ} (h : j ≤ n) {E : SampleDomain → ZMod (p ^ n)
   induction n, h using Nat.le_induction with
   | base => simpa only [Function.comp_def, reduce_self] using hn
   | succ n h ih =>
-    have hEPrime : Uniform2 (reduce2 p n ∘ E) := hE.comp (balanced_reduce n.le_succ)
+    have hCompNondeg : Uniform2 (reduce2 p n ∘ E) := hE.comp (balanced_reduce n.le_succ)
     have e : reduce2 p j ∘ E = reduce2 p j ∘ reduce2 p n ∘ E := funext fun ω => (reduce_reduce h n.le_succ _).symm
     rw [e] at hx hx' hn
-    obtain ⟨B, hB⟩ := exists_representing_block hEPrime
+    obtain ⟨B, hB⟩ := exists_representing_block hCompNondeg
     have eval_pairing_cancels : ∀ {y : W.M.F}, Invariant2 (reduce2 p n ∘ E) y → Filtration2.CancelsOnSteps (B.top W) (B.neg2 W) y := fun hy =>
       SignedDigitExpansion.cancelsOnSteps_of_on (hy.on hB.ge)
     rw [(prefix_partition_sum_succ hE).2, ← hB.top]
-    exact controlled_approx_box_direction (ih hEPrime hx hx' hn) B.of_equiv2 B.of_equiv2 (eval_pairing_cancels (hx.mono (determined_comp _ _))) (eval_pairing_cancels (prefix_partition_sum_fixed hEPrime))
-      (eval_pairing_cancels (hx'.mono (determined_comp _ _))) (eval_pairing_cancels (prefix_partition_sum_fixed hEPrime))
+    exact controlled_approx_box_direction (ih hCompNondeg hx hx' hn) B.of_equiv2 B.of_equiv2 (eval_pairing_cancels (hx.mono (determined_comp _ _))) (eval_pairing_cancels (prefix_partition_sum_fixed hCompNondeg))
+      (eval_pairing_cancels (hx'.mono (determined_comp _ _))) (eval_pairing_cancels (prefix_partition_sum_fixed hCompNondeg))
 theorem ControlledApprox.slotCompression {j : ℕ} {E : SampleDomain → ZMod (p ^ j)} (hE : Uniform2 E) (hp : 3 ≤ p) {γ : ℕ → ℝ → ℝ≥0}
     (hγ : ∀ i, isAdmissibleWeight p (γ i)) {x : W.M.F} (h : ControlledApprox (prefixPartitionSum W j E) x (weighted_digit_sum_mem D j γ E)) :
     (∀ t : ℝ≥0, InFixedPolar (x ⊞₂ t • prefixPartitionSum W j E)) ∧ HasGaussianMoments x := by
@@ -223,27 +223,27 @@ private theorem integrable_admissible_weight (D : WeightedSupportSystem W) {γ :
   simpa using hC ⟨μ, hμ, rfl⟩
 private theorem integrable_mul2 (D : WeightedSupportSystem W) {γ γ' : ℝ → ℝ≥0} (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ') :
     Integrable (fun μ => (γ μ * γ' μ : ℝ)) D.m := integrable_admissible_weight D (hγ.mul hγ')
-private theorem sum_transition_weights_mul (j : ℕ) (ϱ rhoPrime : ℝ≥0) (γ γ' : ℝ → ℝ≥0) (μ : ℝ) :
-    ∑ i ∈ Finset.range (j + 1), (transitionWeights η l j ϱ γ i μ * transitionWeights η l j rhoPrime γ' i μ : ℝ) =
-      ϱ * rhoPrime * (j * windowIndicator η l μ) + γ μ * γ' μ := by
+private theorem sum_transition_weights_mul (j : ℕ) (ϱ secondWeight : ℝ≥0) (γ γ' : ℝ → ℝ≥0) (μ : ℝ) :
+    ∑ i ∈ Finset.range (j + 1), (transitionWeights η l j ϱ γ i μ * transitionWeights η l j secondWeight γ' i μ : ℝ) =
+      ϱ * secondWeight * (j * windowIndicator η l μ) + γ μ * γ' μ := by
   rcases window_indicator_zero_or_one η l μ with h | h
   · rw [Finset.sum_eq_single_of_mem 0 (by simp) fun i _ hi => by simp [transitionWeights, ite_apply, h, hi]]
     simp [transitionWeights, ite_apply, h]
-  · rw [Finset.sum_range_succ, Finset.sum_congr rfl (g := fun _ => (ϱ * rhoPrime : ℝ)) fun i hi => by
+  · rw [Finset.sum_range_succ, Finset.sum_congr rfl (g := fun _ => (ϱ * secondWeight : ℝ)) fun i hi => by
       simp [transitionWeights, ite_apply, h, Finset.mem_range.1 hi, (Finset.mem_range.1 hi).ne]]
     simp [transitionWeights, ite_apply, h, mul_comm]
 omit [Fact p.Prime] in
-private theorem Orthogonal2.three_le_prime (h : Orthogonal2 p η l) : 3 ≤ p := le_trans (by norm_num) h.hLarge
-theorem gram_transition_digit_sums (h : Orthogonal2 p η l) {j : ℕ} {ϱ rhoPrime : ℝ≥0} {γ γ'} (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ')
-    {L : SampleDomain → ZMod (p ^ (j + 1))} (hL : Uniform2 L) : pairing2 (degree4 D η l j ϱ γ L) (degree4 D η l j rhoPrime γ' L) =
-      ϱ * rhoPrime * (j * dyadicScale η) + ∫ μ, (γ μ * γ' μ : ℝ) ∂logMeasure p := by
+private theorem Orthogonal2.three_le_prime (h : Orthogonal2 p η l) : 3 ≤ p := le_trans (by norm_num) h.hScaledBound8
+theorem gram_transition_digit_sums (h : Orthogonal2 p η l) {j : ℕ} {ϱ secondWeight : ℝ≥0} {γ γ'} (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ')
+    {L : SampleDomain → ZMod (p ^ (j + 1))} (hL : Uniform2 L) : pairing2 (degree4 D η l j ϱ γ L) (degree4 D η l j secondWeight γ' L) =
+      ϱ * secondWeight * (j * dyadicScale η) + ∫ μ, (γ μ * γ' μ : ℝ) ∂logMeasure p := by
   rw [degree4, degree4, (weighted_digit_sum_linear_and_gram (transition_weights_admissible hγ) (transition_weights_admissible hγ') 0 hL).2.2, ← integral_finsetSum _ fun i _ =>
     integrable_mul2 D (transition_weights_admissible hγ i) (transition_weights_admissible hγ' i)]
   simp only [sum_transition_weights_mul]
   rw [integral_add (((integrable_admissible_weight D (window_indicator_admissible η l)).const_mul _).const_mul _) (integrable_mul2 D hγ hγ'),
     integral_const_mul, integral_const_mul, D.measure_eq_canonical h.three_le_prime, h.window_indicator_moments.1]
 
-section IndependentSection
+section Residue
 variable {j : ℕ} {E : SampleDomain → ZMod (p ^ j)}
 private theorem window_digit_sum_symmetric : EquivariantPolarFamily (windowDigitSum D η l j) := weighted_digit_sum_symmetric fun _ => window_indicator_admissible η l
 private theorem complement_digit_sum_symmetric : EquivariantPolarFamily (complementDigitSum D η l j) := weighted_digit_sum_symmetric fun _ => admissible_window_complement η l
@@ -265,7 +265,7 @@ private theorem gram_partition_complement (hE : Uniform2 E) : pairing2 (partitio
     (weighted_digit_sum_linear_and_gram compl compl 0 hE).2.2]
   refine Finset.sum_congr rfl fun i _ => integral_congr_ae (.of_forall fun μ => ?_)
   rcases window_indicator_zero_or_one η l μ with h | h <;> simp [h]
-end IndependentSection
+end Residue
 
 section F
 variable {j : ℕ} {A A' : LevelFunction W j}
@@ -325,7 +325,7 @@ theorem zero_is_growth_function (h : Orthogonal2 p η l) : Good D η l 0 fun _ =
   flat _ _ _ := rfl
   controlled_approx_of_same_point _ _ := controlled_approx_of_translate_eq (t := 0) (congrArg (· ⊞₂ _) (finsetBoxSum_empty _).symm)
   mass _ _ := by simp
-  hLeSup _ _ _ := rfl
+  up_le _ _ _ := rfl
 namespace Good
 variable (h : Orthogonal2 p η l) {j : ℕ} {G : LevelFunction W j} (hG : Good D η l j G)
 include h hG
@@ -397,12 +397,12 @@ theorem prepend_digit_le_partition : Le (prependDigit G) (partitionValue W) :=
   le_congr_nondegenerate (prepend_digit_mono hG.symmetric2.eqv (hG.le_partition h) partitionElement_equivariant (hG.le_partition h)) (fun _ _ => rfl) fun _ hL => (partition_first_digit_tail hL).symm
 theorem prepend_box_up_shear_invariant {L L' : SampleDomain → ZMod (p ^ (j + 1))} (hL : Uniform2 (pair2 L L')) :
     prependDigit G (fun ω => L ω + p * L' ω) ⊞₂ G.up (j + 1) L' = prependDigit G L ⊞₂ G.up (j + 1) L' := by
-  obtain ⟨u, -, hIndepMap⟩ := nondegenerate_pair_iff.1 hL
+  obtain ⟨u, -, hIndep⟩ := nondegenerate_pair_iff.1 hL
   obtain ⟨e, L₁, ind⟩ := first_digit_tail_independent u
   have high := nondegenerate_pair_comp_balanced hL (balanced_down j) (balanced_reduce j.le_succ)
   obtain ⟨-, low, hIndep13⟩ := nondegenerate_pair_iff.1 high
   have hIndepPair6 : Indep (slotCompression p 0 ∘ L) (pair2 (down3 p j ∘ L) (reduce2 p j ∘ L')) :=
-    ((hIndepMap.symm.mono (determined_comp (reduce2 p j) L') (determined_comp (fun x => (slotCompression p 0 x, down3 p j x)) L)).box_assoc2 ind).2.mono
+    ((hIndep.symm.mono (determined_comp (reduce2 p j) L') (determined_comp (fun x => (slotCompression p 0 x, down3 p j x)) L)).box_assoc2 ind).2.mono
       (fun _ _ e => e) fun _ _ e => Prod.ext (congrArg Prod.snd e) (congrArg Prod.fst e)
   have cancel := fun {y : W.M.F} hy => (dist_box_and_assoc_of_indep (y := y) hIndepPair6 (polar_partitionElement e.1) (partitionElement_fixedByStabilizer e.1) hy
     ((hG.symmetric2.eqv.perm_apply_eq_of_fixes_torsion low).mono (snd_factors_through_pair _ _))).2
@@ -418,22 +418,22 @@ theorem prepend_up_gram_and_nonpositive {L} (hL : Uniform2 L) : pairing2 (prepen
     ∀ a b : ℝ≥0, InFixedPolar (a • prependDigit G L ⊞₂ b • G.up (j + 1) L) := by
   obtain ⟨symmetric2, flat, le, -, mass, -⟩ := hG.up_properties h j.le_succ
   have fix := (hG.prepend_digit_symmetric h).eqv.perm_apply_eq_of_fixes_torsion hL
-  have hFixC := (symmetric_tail_complement_sum (D := D) (η := η) (l := l)).eqv.perm_apply_eq_of_fixes_torsion hL
-  have h₂ := gram_lower_of_approx_shift symmetric2 (ϱ := 1) (by simpa only [one_smul] using le) hL.1 (f := id) hL fix (approx_shift_invariant_of_le hG.hLeSup hL)
+  have hEqvL := (symmetric_tail_complement_sum (D := D) (η := η) (l := l)).eqv.perm_apply_eq_of_fixes_torsion hL
+  have h₂ := gram_lower_of_approx_shift symmetric2 (ϱ := 1) (by simpa only [one_smul] using le) hL.1 (f := id) hL fix (approx_shift_invariant_of_le hG.up_le hL)
   rw [Function.id_comp, zero_mul, sub_zero, LevelFunction.up, hG.norm_sq_eq_weighted_step_sum h (hL.comp (balanced_reduce j.le_succ))] at h₂
-  have h₀ := gram_nonneg_of_le_self symmetric2 flat hL (hFixC.fixed_by_finite_coord_stabilizer hL.1)
+  have h₀ := gram_nonneg_of_le_self symmetric2 flat hL (hEqvL.fixed_by_finite_coord_stabilizer hL.1)
   have h₁ := inner_box_left_of_compatible (G.up (j + 1) L) (prependDigit G L) (tailComplementSum D η l j L)
   rw [hG.prepend_box_tail_complement h hL, inner_comm _ (partitionValue W L), mass L hL] at h₁
   have e₁ : pairing2 (G.up (j + 1) L) (prependDigit G L) = j * dyadicScale η := by linarith
   have e₂ : pairing2 (G.up (j + 1) L) (tailComplementSum D η l j L) = 0 := by linarith
   refine ⟨(inner_comm _ _).trans e₁, (inner_comm _ _).trans e₂, fun a b => ?_⟩
   obtain ⟨B, hB⟩ := exists_representing_block hL
-  obtain ⟨of_equiv2, outputNode, on, eval_pairing_cancels⟩ := composeLeft ⟨(hG.prepend_digit_symmetric h).outputNode L hL, fix.on hB.ge⟩ ⟨symmetric_tail_complement_sum.outputNode L hL, hFixC.on hB.ge⟩
+  obtain ⟨of_equiv2, outputNode, on, eval_pairing_cancels⟩ := composeLeft ⟨(hG.prepend_digit_symmetric h).outputNode L hL, fix.on hB.ge⟩ ⟨symmetric_tail_complement_sum.outputNode L hL, hEqvL.on hB.ge⟩
     ((hG.prepend_box_tail_complement h hL).trans hB.top.symm)
-  have admissibleMultiplicityFamilies := (eval_pairing_cancels _ ((symmetric2.eqv.perm_apply_eq_of_fixes_torsion hL).on hB.ge)).2 (by rw [hB.top, inner_comm, mass L hL, e₁, e₂, add_zero])
+  have hTopProp := (eval_pairing_cancels _ ((symmetric2.eqv.perm_apply_eq_of_fixes_torsion hL).on hB.ge)).2 (by rw [hB.top, inner_comm, mass L hL, e₁, e₂, add_zero])
   rw [box_comm]
   exact (polar_box_smul_opposites of_equiv2 ⟨(hG.prepend_digit_symmetric h).outputNode L hL, fix.finitely_supported hL.1⟩ ⟨outputNode, on.finitely_supported⟩ ((symmetric2.outputNode L hL).smul b)
-    ((of_equiv2.compatible_iff_inner_add_eq_zero _).2 (Orthogonal2.smul ((of_equiv2.compatible_iff_inner_add_eq_zero _).1 admissibleMultiplicityFamilies) b)) a).1
+    ((of_equiv2.compatible_iff_inner_add_eq_zero _).2 (Orthogonal2.smul ((of_equiv2.compatible_iff_inner_add_eq_zero _).1 hTopProp) b)) a).1
 theorem tail_complement_symmetric : EquivariantPolarFamily (tailComplementSum D η l j) := symmetric_tail_complement_sum
 theorem prepend_and_up_controlled_approx {L} (hL : Uniform2 L) : ControlledApprox (prefixPartitionSum W (j + 1) L) (prependDigit G L) (degree4 D η l j 1 1 L) ∧
     ControlledApprox (prefixPartitionSum W (j + 1) L) (G.up (j + 1) L) (degree4 D η l j 1 0 L) := by
@@ -442,16 +442,16 @@ theorem prepend_and_up_controlled_approx {L} (hL : Uniform2 L) : ControlledAppro
   · have first : transitionWeights η l j 1 1 0 = 1 := by
       refine Eq.trans ?_ (window_add_complement η l)
       rcases j with _ | j <;> simp [transitionWeights, add_comm]
-    have combined_hypotheses : weighted_digit_sum_mem D j (fun i => transitionWeights η l j 1 1 (i + 1)) (down3 p j ∘ L) = windowDigitSum D η l j (down3 p j ∘ L) := by
+    have hDownEq : weighted_digit_sum_mem D j (fun i => transitionWeights η l j 1 1 (i + 1)) (down3 p j ∘ L) = windowDigitSum D η l j (down3 p j ∘ L) := by
       refine finsetBoxSum_congr fun i hi => congrArg (D.fibre_interp_indicator_eq_box_add · _) ?_
       rcases (Nat.succ_le_of_lt (Finset.mem_range.1 hi)).lt_or_eq with hj | hj
       · simp [transitionWeights, hj, hj.ne]
       · simp [transitionWeights, ← hj]
-    rw [degree4, weighted_digit_sum_succ (transition_weights_admissible admissible_one) hL, first, combined_hypotheses, D.one _ e, (prefix_partition_sum_succ hL).1]
+    rw [degree4, weighted_digit_sum_succ (transition_weights_admissible admissible_one) hL, first, hDownEq, D.one _ e, (prefix_partition_sum_succ hL).1]
     exact controlled_approx_box_add_of_indep ind (polar_partitionElement e.1) (partitionElement_fixedByStabilizer e.1) (prefix_partition_sum_fixed L₁) (hG.symmetric2.eqv.perm_apply_eq_of_fixes_torsion L₁) (window_digit_sum_symmetric.eqv.perm_apply_eq_of_fixes_torsion L₁) j
       (hG.controlled_approx_of_same_point _ L₁)
-  · have weight3 : transitionWeights η l j 1 0 = fun i => if i < j then windowIndicator η l else 0 := funext fun i => by simp [transitionWeights]
-    rw [degree4, weight3]
+  · have hWeightsZero : transitionWeights η l j 1 0 = fun i => if i < j then windowIndicator η l else 0 := funext fun i => by simp [transitionWeights]
+    rw [degree4, hWeightsZero]
     exact (hG.up_properties h j.le_succ).2.2.2.2.2 L hL
 set_option linter.unusedVariables false in
 theorem up_le_prepend_of_bounds {G' : LevelFunction W (j + 1)} (hG' : EquivariantPolarFamily G') (hF : Le G' (partitionValue W)) (h₁ : Le (G.up (j + 1)) G')

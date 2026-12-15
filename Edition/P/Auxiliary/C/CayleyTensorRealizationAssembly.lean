@@ -22,18 +22,18 @@ set_option linter.unusedVariables false
 noncomputable section
 
 section
-variable [V : Val] {H G Index4 IsPlaneNorm N X : Type} [Fintype H] [Fintype G] [Fintype Index4] [Fintype IsPlaneNorm] [Fintype N]
+variable [V : Val] {H G StepIndex IsPlaneNorm N X : Type} [Fintype H] [Fintype G] [Fintype StepIndex] [Fintype IsPlaneNorm] [Fintype N]
   {κ σ R l β ld J z lo hi acc D j : ℕ} {T : ControlTemplate H G IsPlaneNorm ((Bool × Fin β) × N) (Fin ld × N)}
 
-lemma use (hV : V.withinBounds D j (j + 1)) (hd : hasSizeBound 1 T.base3) (hWitness : ∀ v, hasSizeBound 1 (T.step2 v))
-    (hF : SizeParams H G Index4 IsPlaneNorm ((Bool × Fin β) × N) (Fin ld × N) κ σ R) (ε : Index4 × N ≃ BinaryVector l) (v₀ : H) (i₀ : G)
-    (e : LayeredLayout κ H Index4 IsPlaneNorm ((Bool × Fin β) × N) (BinaryVector l)) {fl : G → Equiv.Perm H} (hc : IsTransitive fl) (hβ : 0 < β)
+lemma use (hV : V.withinBounds D j (j + 1)) (hd : hasSizeBound 1 T.checkPoly) (hWitness : ∀ v, hasSizeBound 1 (T.stepPoly v))
+    (hF : SizeParams H G StepIndex IsPlaneNorm ((Bool × Fin β) × N) (Fin ld × N) κ σ R) (ε : StepIndex × N ≃ BinaryVector l) (v₀ : H) (i₀ : G)
+    (e : LayeredLayout κ H StepIndex IsPlaneNorm ((Bool × Fin β) × N) (BinaryVector l)) {fl : G → Equiv.Perm H} (hc : IsTransitive fl) (hβ : 0 < β)
     {B : SignedDigitExpansion X J z} {I : X → Prop} (hB : B.Spec lo hi acc I) {toX : (H × (Bool × Fin β) × N → F) → X}
-    (hT : ∀ s (x : Index4 → _), T.combinedTensor fl κ s x = B.evaluate lo hi j κ I (fun b => toX (x b)) s) {π : H → H}
+    (hT : ∀ s (x : StepIndex → _), T.combinedTensor fl κ s x = B.evaluate lo hi j κ I (fun b => toX (x b)) s) {π : H → H}
     (hI : ∀ y, I (toX y) ↔ ∀ v t i, y (v, (true, t), i) = y (π v, (false, t), i)) {p : GadgetParams}
-    (h1 : p.e + 2 * card Index4 ≤ acc * κ) (h2 : lo * card Index4 ≤ p.b) (h3 : p.ζ + lo * card Index4 ≤ hi * κ)
-    (h4 : 804 * scaleParameter (card Index4) R σ ≤ p.m) : ∃ A : DecodeBudget.TranslationFactorFamily (LatticeExpression l) H G β ld, DecodeBudget.IsPermutationFactorization D j p fl π A ∧
-      ∀ s v, hasCubeInputSize ((2 * card G * (2 * β * card H + 1) + 2 * β + 1) * 2 ^ l + 400404 * scaleParameter (card Index4) R σ) (A s v) := by
+    (h1 : p.e + 2 * card StepIndex ≤ acc * κ) (h2 : lo * card StepIndex ≤ p.b) (h3 : p.ζ + lo * card StepIndex ≤ hi * κ)
+    (h4 : 804 * scaleParameter (card StepIndex) R σ ≤ p.m) : ∃ A : DecodeBudget.TranslationFactorFamily (LatticeExpression l) H G β ld, DecodeBudget.IsPermutationFactorization D j p fl π A ∧
+      ∀ s v, hasCubeInputSize ((2 * card G * (2 * β * card H + 1) + 2 * β + 1) * 2 ^ l + 400404 * scaleParameter (card StepIndex) R σ) (A s v) := by
   obtain ⟨A, hA, hS⟩ := exists_cube_assignment ε v₀ i₀ e hd hWitness hF hc hβ
   refine ⟨A, fun x => ?_, hS⟩
   have : Nonempty (H × (Bool × Fin β) × BinaryVector l) := ⟨(v₀, (false, ⟨0, hβ⟩), 0)⟩
@@ -121,17 +121,17 @@ lemma exists_tensor_realizing_digit_expansion {Q H G IsPlaneNorm L Y X : Type} [
     (nm : ExpansionTermIndex J z ↪ (IsPlaneNorm → F)) (h1 : lo ≤ D) (h2 : hi + z ≤ D)
     (ha : card Q * (card H + 1) + (2 * (5 + card IsPlaneNorm) + (card H + 1) * card L + 2 * card G * card Y) ≤ a) :
     ∃ φ : (Fin a → F) → SignType × ℤ, (∀ v, |(φ v).2| ≤ D) ∧ ∀ (V : Val) (j : ℕ), V.Has2 j φ → ∀ q,
-      ∃ T : ControlTemplate H G IsPlaneNorm L Y, hasSizeBound 1 T.base3 ∧ (∀ v, hasSizeBound 1 (T.step2 v)) ∧ ∀ (Index4 : Type) [Fintype Index4] (κ : ℕ) s (x : Index4 → _),
+      ∃ T : ControlTemplate H G IsPlaneNorm L Y, hasSizeBound 1 T.checkPoly ∧ (∀ v, hasSizeBound 1 (T.stepPoly v)) ∧ ∀ (StepIndex : Type) [Fintype StepIndex] (κ : ℕ) s (x : StepIndex → _),
         T.combinedTensor fl κ s x = (B q).evaluate lo hi j κ (I q) (fun b => toX (x b)) s := by
   choose A hA using hW
-  obtain ⟨φ, phiPrime, hPeriodic⟩ := exists_universal_selector (T := Q × Option H) (A := ((TriBits ⊕ IsPlaneNorm) ⊕ H × L) ⊕ (TriBits ⊕ IsPlaneNorm) ⊕ L ⊕ (Bool × G) × Y) (a := a)
+  obtain ⟨φ, hPhi11, hSelect2⟩ := exists_universal_selector (T := Q × Option H) (A := ((TriBits ⊕ IsPlaneNorm) ⊕ H × L) ⊕ (TriBits ⊕ IsPlaneNorm) ⊕ L ⊕ (Bool × G) × Y) (a := a)
     (fun t u => t.2.elim (decoderEntry lo hi (B t.1) (I t.1) toX nm fun i => u (.inl i))
       fun v => vertexEntry (B t.1) nm v₀ (A t.1) v fun i => u (.inr i)) (by simp; linarith)
   refine ⟨φ, fun v => ?_, fun V j hV q => ⟨block2 lo hi (B q) (I q) toX nm v₀ (A q) j,
-    congr_fun2 ((hPeriodic V j hV (q, none)).comp (g := fun u => Sum.elim u 0) ?_) fun u => ?_,
-    fun v => congr_fun2 ((hPeriodic V j hV (q, some v)).comp (g := fun u => Sum.elim 0 u) ?_) fun u => ?_,
-    fun Index4 _ κ s x => combined_tensor_eq_expansion lo hi (B q) (I q) toX nm v₀ (A q) fl (hA q) j s x⟩⟩
-  · obtain ⟨⟨q, _ | w⟩, u, e⟩ := phiPrime v <;> simp only [e, Option.elim]
+    congr_fun2 ((hSelect2 V j hV (q, none)).comp (g := fun u => Sum.elim u 0) ?_) fun u => ?_,
+    fun v => congr_fun2 ((hSelect2 V j hV (q, some v)).comp (g := fun u => Sum.elim 0 u) ?_) fun u => ?_,
+    fun StepIndex _ κ s x => combined_tensor_eq_expansion lo hi (B q) (I q) toX nm v₀ (A q) fl (hA q) j s x⟩⟩
+  · obtain ⟨⟨q, _ | w⟩, u, e⟩ := hPhi11 v <;> simp only [e, Option.elim]
     · exact decoder_entry_abs_le lo hi (B q) (I q) toX nm h1 h2 _
     · refine vertex_entry_abs_le (B q) nm v₀ (A q) (fun j => ?_) w _
       have := (hB q).1 j
@@ -143,9 +143,9 @@ lemma exists_tensor_realizing_digit_expansion {Q H G IsPlaneNorm L Y X : Type} [
 
 lemma exists_realizing_assignment [V : Val] {H G X : Type} [Fintype H] [Fintype G] {l β ld J b K C C' n D j : ℕ}
     (hV : V.withinBounds D j (j + 1)) {T : ControlTemplate H G (Fin (n / 4)) ((Bool × Fin β) × Fin n) (Fin ld × Fin n)}
-    (hd : hasSizeBound 1 T.base3) (hWitness : ∀ v, hasSizeBound 1 (T.step2 v)) (v₀ : H) (i₀ : G) {fl : G → Equiv.Perm H} (hc : IsTransitive fl) (hβ : 0 < β)
+    (hd : hasSizeBound 1 T.checkPoly) (hWitness : ∀ v, hasSizeBound 1 (T.stepPoly v)) (v₀ : H) (i₀ : G) {fl : G → Equiv.Perm H} (hc : IsTransitive fl) (hβ : 0 < β)
     {B : SignedDigitExpansion X J (b * n)} {I : X → Prop} (hB : B.Spec ((C + b) * n) (C' * n) (C * n) I)
-    {toX : (H × (Bool × Fin β) × Fin n → F) → X} (hT : ∀ (Index4 : Type) [Fintype Index4] (κ : ℕ) s (x : Index4 → _),
+    {toX : (H × (Bool × Fin β) × Fin n → F) → X} (hT : ∀ (StepIndex : Type) [Fintype StepIndex] (κ : ℕ) s (x : StepIndex → _),
       T.combinedTensor fl κ s x = B.evaluate ((C + b) * n) (C' * n) j κ I (fun b => toX (x b)) s) {π : H → H}
     (hI : ∀ y, I (toX y) ↔ ∀ v t i, y (v, (true, t), i) = y (π v, (false, t), i))
     (hK : totalWidth (card H) (card G) β ld ≤ K) (hC : 1 ≤ C) (hC' : K * (C + b) ≤ C') (hn : 2 * K ≤ n) (hm : n ∣ 2 ^ l)
@@ -202,7 +202,7 @@ theorem cayley_graph_tensor_realization {k d β ld b K C C' n J : ℕ} {g : Fin 
           SignedSumProduct.DecodeBudget.IsPermutationFactorization D j ⟨C * 2 ^ l / K, (C + b) * 2 ^ l, C' * 2 ^ l / K, K * 2 ^ l * size2 (2 ^ l)⟩
             (fun i => Equiv.addRight (g i)) (· + q) A ∧ ∀ s v, hasCubeInputSize (K * 2 ^ l * size2 (2 ^ l)) (A s v) ∧
           ∀ a, VarsInRange j (j + 1) (A s v a) ∧ norm2 D (A s v a) ≤ 2 ^ (2 * (K * 2 ^ l * size2 (2 ^ l))) := by
-  rw [show (Pi.instFintype : Fintype (BinaryVector k)) = instFintypePi from Subsingleton.elim _ _] at h
+  rw [show (Pi.instFintype : Fintype (BinaryVector k)) = piFintype from Subsingleton.elim _ _] at h
   choose B hG hB using fun q : BinaryVector k => exists_signed_digit_expansion (h (.addRight q)) (le_of_eq (add_mul ..))
   let eβ : (Fin β × Fin n → F) ≃ Fin (2 ^ (β * n)) := Fintype.equivFinOfCardEq (by simp)
   obtain ⟨indexMap, hI⟩ : ∃ indexMap : ((Bool × Fin β) × Fin n → F) → Fin (2 ^ (β * n)) × Fin (2 ^ (β * n)),
@@ -211,7 +211,7 @@ theorem cayley_graph_tensor_realization {k d β ld b K C C' n J : ℕ} {g : Fin 
       simp only [eβ.apply_eq_iff_eq, funext_iff, Prod.forall]⟩
   obtain ⟨nm⟩ : Nonempty (ExpansionTermIndex J (b * n) ↪ (Fin (n / 4) → F)) :=
     Function.Embedding.nonempty_of_card_le (by simpa [add_assoc] using hIndexJ)
-  obtain ⟨φ, phiPrime, hPeriodic⟩ := exists_tensor_realizing_digit_expansion (D := (C + C' + b) * n) (a := K * n) 0 hB
+  obtain ⟨φ, hPhi11, hSelect2⟩ := exists_tensor_realizing_digit_expansion (D := (C + C' + b) * n) (a := K * n) 0 hB
     (fun q j => edge_dimension_bound_of_factorization (Y := Fin ld × Fin n) (fl := fun i => Equiv.addRight (g i)) (hG q j) (by simp) indexMap) nm
     (by gcongr; omega) (by rw [← add_mul]; gcongr; omega) (by
       unfold totalWidth at hK
@@ -222,10 +222,10 @@ theorem cayley_graph_tensor_realization {k d β ld b K C C' n J : ℕ} {g : Fin 
       have h3 := Nat.div_le_self n 4
       simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_bool, Fintype.card_fun, ZMod.card]
       linarith)
-  refine ⟨φ, phiPrime, fun V D j l hV hD hm hl q => ?_⟩
+  refine ⟨φ, hPhi11, fun V D j l hV hD hm hl q => ?_⟩
   have ok : (of_single j φ).withinBounds D j (j + 1) := fun _ =>
-    ⟨le_rfl, j.lt_succ_self, fun v => (phiPrime v).trans (by exact_mod_cast hD)⟩
-  obtain ⟨T, t1, t2, hTSpec⟩ := hPeriodic _ j (single_val_has j φ) q
+    ⟨le_rfl, j.lt_succ_self, fun v => (hPhi11 v).trans (by exact_mod_cast hD)⟩
+  obtain ⟨T, t1, t2, hTSpec⟩ := hSelect2 _ j (single_val_has j φ) q
   obtain ⟨R, r1, r2⟩ := exists_realizing_assignment (V := of_single j φ) ok t1 t2 0 ⟨0, hd⟩ (is_transitive_of_span_top hg) hβ (hB q)
     (toX := fun y v => indexMap fun l => y (v, l)) hTSpec (π := (· + q))
     (fun y => forall_congr' fun v => hI _ _) (by simpa using hK) hC hC' hn hm hl

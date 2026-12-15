@@ -149,7 +149,7 @@ theorem finitaryGL.eventually_fix_coordForm (g : finitaryGL p) : ∀ᶠ n in atT
   obtain ⟨N, hN⟩ := eventually_atTop.1 g.2
   have hsupp : ∀ᶠ n in atTop, ∀ i ∈ Finset.range N, g.1 (e p i) n = 0 :=
     (Finset.eventually_all _).2 fun i _ => eventually_coord_eq_zero _
-  filter_upwards [hsupp, eventually_ge_atTop N] with n hn hNatCast
+  filter_upwards [hsupp, eventually_ge_atTop N] with n hn hSizeCeilingEq
   refine dualAction_eq_of_basis fun i => ?_
   rcases lt_or_ge i N with hi | hi
   · rw [coordForm_apply, hn i (Finset.mem_range.2 hi), coordForm_e, ite_eq_right (by omega)]
@@ -157,10 +157,10 @@ theorem finitaryGL.eventually_fix_coordForm (g : finitaryGL p) : ∀ᶠ n in atT
 
 private theorem finitaryGL.exists_map_orthogonal_dual_frames {n : ℕ} (v w : Fin n → CoordSpace p) (φ ψ : Fin n → CoordDual p)
     (hφ : ∀ i, IsAdmissibleForm p (φ i)) (hψ : ∀ i, IsAdmissibleForm p (ψ i))
-    (hPhiEq2 : ∀ i j, φ i (v j) = if i = j then 1 else 0) (hPowerIdentity : ∀ i j, ψ i (w j) = if i = j then 1 else 0)
-    (hφw : ∀ i j, φ i (w j) = 0) (hSumCoord : ∀ i j, ψ i (v j) = 0) :
+    (hPhiDual : ∀ i j, φ i (v j) = if i = j then 1 else 0) (hPsiDual : ∀ i j, ψ i (w j) = if i = j then 1 else 0)
+    (hφw : ∀ i j, φ i (w j) = 0) (hPsiV : ∀ i j, ψ i (v j) = 0) :
     ∃ g : finitaryGL p, ∀ i, g.1 (v i) = w i ∧ AuxiliaryTheory.PrimeCoordinates.dualAction g (φ i) = ψ i := by
-  obtain ⟨g, h₁, h₂, h₃⟩ := ProjectiveLineAction.exists_map_orthogonal_dual_frames v w φ ψ hPhiEq2 hPowerIdentity hφw hSumCoord
+  obtain ⟨g, h₁, h₂, h₃⟩ := ProjectiveLineAction.exists_map_orthogonal_dual_frames v w φ ψ hPhiDual hPsiDual hφw hPsiV
   refine ⟨⟨g, ?_⟩, fun i => ⟨h₁ i, LinearMap.ext (h₂ i)⟩⟩
   have := (eventually_all.2 fun i => (hφ i).2).and (eventually_all.2 fun i => (hψ i).2)
   exact this.mono fun m hm => h₃ _ hm.1 hm.2
@@ -171,14 +171,14 @@ theorem finitaryGL.exists_partition_chain_coordinates {n : ℕ} (v : Fin n → C
   obtain ⟨N, hN⟩ := eventually_atTop.1 (((eventually_all.2 fun i => (hφ i).2).and
     (eventually_all.2 fun i => eventually_coord_eq_zero (v i))).and (eventually_ge_atTop n))
   have hnN : n ≤ N := (hN N le_rfl).2
-  have hIdentity : ∀ i j : Fin n, coordForm2 p (N + i) (e p (N + j)) = if i = j then 1 else 0 := fun i j => by
+  have hKronecker : ∀ i j : Fin n, coordForm2 p (N + i) (e p (N + j)) = if i = j then 1 else 0 := fun i j => by
     simp [Fin.ext_iff]
   obtain ⟨g₁, hg₁⟩ := finitaryGL.exists_map_orthogonal_dual_frames (fun i : Fin n => e p i) (fun i => e p (N + i))
     (fun i => coordForm2 p i) (fun i => coordForm2 p (N + i)) (fun i => admissible_coordForm _) (fun i => admissible_coordForm _)
-    (fun i j => by simp [Fin.ext_iff]) hIdentity
+    (fun i j => by simp [Fin.ext_iff]) hKronecker
     (fun i j => by rw [coordForm_e, ite_eq_right (by omega)]) (fun i j => by rw [coordForm_e, ite_eq_right (by omega)])
   obtain ⟨g₂, hg₂⟩ := finitaryGL.exists_map_orthogonal_dual_frames (fun i : Fin n => e p (N + i)) v (fun i => coordForm2 p (N + i)) φ
-    (fun i => admissible_coordForm _) hφ hIdentity h (fun i j => (hN _ (Nat.le_add_right N i)).1.2 j)
+    (fun i => admissible_coordForm _) hφ hKronecker h (fun i j => (hN _ (Nat.le_add_right N i)).1.2 j)
     (fun i j => (hN _ (Nat.le_add_right N j)).1.1 i)
   refine ⟨g₂ * g₁, fun i => ⟨?_, ?_⟩⟩
   · exact (congrArg g₂.1 (hg₁ i).1).trans (hg₂ i).1
@@ -199,9 +199,9 @@ theorem exists_admissible_dual_forms {n : ℕ} (v : Fin n → CoordSpace p) (hWi
   obtain ⟨φ, hφ⟩ := ProjectiveLineAction.exists_dual_of_linearIndependent v hWitness
   obtain ⟨N, hN⟩ := eventually_atTop.1 (eventually_all.2 fun i => eventually_coord_eq_zero (v i))
   choose ψ hfin hψ using fun i => exists_finite_support_dual (φ i) N
-  have hDual : ∀ i j, ψ i (v j) = if i = j then 1 else 0 := fun i j =>
+  have hPsiDual2 : ∀ i j, ψ i (v j) = if i = j then 1 else 0 := fun i j =>
     (hψ i (v j) fun m hm => hN m hm j).trans (hφ i j)
-  exact ⟨ψ, fun i => ⟨fun h => by simpa [h] using hDual i i, hfin i⟩, hDual⟩
+  exact ⟨ψ, fun i => ⟨fun h => by simpa [h] using hPsiDual2 i i, hfin i⟩, hPsiDual2⟩
 theorem exists_dual_vectors {n : ℕ} (φ : Fin n → CoordDual p) (hφ : LinearIndependent (ZMod p) φ) :
     ∃ v : Fin n → CoordSpace p, ∀ i j, φ i (v j) = if i = j then 1 else 0 := ProjectiveLineAction.exists_vectors_dual_of_linearIndependent φ hφ
 theorem finitaryGL.exists_lift_projective_triple {s t u s' t' u' : OnePoint (ZMod p)} (h₁ : s ≠ t) (h₂ : s ≠ u) (h₃ : t ≠ u)
@@ -223,14 +223,14 @@ theorem finitaryGL.exists_lift_projective_triple {s t u s' t' u' : OnePoint (ZMo
   · change coordForm2 p n (ρ A v) = _
     rw [hA, map_add, coordForm_inclusion_of_two_le hn, add_zero]
   obtain ⟨r, hr, hγ⟩ := ProjectiveLineAction.exists_mulVec_rep_eq_smul γ c
-  have hDetAux4 : γ.val.det ≠ 0 := γ.det_ne_zero
-  refine ⟨⟨r, hr, ?_⟩, r / γ.val.det, div_ne_zero hr hDetAux4, dualAction_eq_iff.2 fun v => ?_⟩
+  have hDetNeZero : γ.val.det ≠ 0 := γ.det_ne_zero
+  refine ⟨⟨r, hr, ?_⟩, r / γ.val.det, div_ne_zero hr hDetNeZero, dualAction_eq_iff.2 fun v => ?_⟩
   · change ρ A (projectiveVector c) = r • projectiveVector (γ • c)
     rw [hA, projectiveVector_eq_inclusion_rep, projectiveVector_eq_inclusion_rep, planeProjection_inclusion, map_sub, add_sub_cancel, hγ, _root_.map_smul]
   · change (r / γ.val.det) * projectiveForm2 (γ • c) (ρ A v) = _
     have := ProjectiveLineAction.cross_mulVec γ.val (ProjectiveLineAction.rep c) (planeProjection v)
     rw [hγ, ProjectiveLineAction.cross_smul_left] at this
-    rw [projectiveForm_eq_wedge, projectiveForm_eq_wedge, hpr, div_mul_eq_mul_div, this, mul_div_cancel_left₀ _ hDetAux4]
+    rw [projectiveForm_eq_wedge, projectiveForm_eq_wedge, hpr, div_mul_eq_mul_div, this, mul_div_cancel_left₀ _ hDetNeZero]
 
 theorem domLCongr_mem_finitaryGL (σ : Equiv.Perm ℕ) (h : ∀ᶠ n in atTop, σ n = n) :
     Finsupp.domLCongr (M := ZMod p) (R := ZMod p) σ ∈ finitaryGL p := by
@@ -290,15 +290,15 @@ theorem IsAdmissibleForm.embedForm {φ : CoordDual p} (h : IsAdmissibleForm p φ
 theorem exists_reindex_hom (ι : ℕ ↪ ℕ) : ∃ ρ : finitaryGL p →* finitaryGL p, ∀ g,
     (∀ v, (ρ g).1 (embedVector ι v) = embedVector ι (g.1 v)) ∧ ∀ n ∉ Set.range ι, (ρ g).1 (e p n) = e p n := by
   obtain ⟨ρ, hρ⟩ := ProjectiveLineAction.exists_extension_hom (restrictVector_embedVector (p := p) ι)
-  have hInd2 : ∀ g v, ρ g (embedVector ι v) = embedVector ι (g v) := fun g v => by
+  have hEquivariant : ∀ g v, ρ g (embedVector ι v) = embedVector ι (g v) := fun g v => by
     rw [hρ, restrictVector_embedVector, map_sub, add_sub_cancel]
   have hout : ∀ g, ∀ n ∉ Set.range ι, ρ g (e p n) = e p n := fun g n hn => by
     simp [hρ, restrictVector_e_of_notMem_range ι hn]
   have hmem : ∀ g : finitaryGL p, ρ g.1 ∈ finitaryGL p := fun g => by
     refine eventually_of_range_and_complement ι (P := fun n => ρ g.1 (e p n) = e p n) ?_ (hout g.1)
     filter_upwards [g.2] with n hn
-    rw [← embedVector_e, hInd2, hn]
-  exact ⟨(ρ.comp (finitaryGL p).subtype).codRestrict _ hmem, fun g => ⟨hInd2 g.1, hout g.1⟩⟩
+    rw [← embedVector_e, hEquivariant, hn]
+  exact ⟨(ρ.comp (finitaryGL p).subtype).codRestrict _ hmem, fun g => ⟨hEquivariant g.1, hout g.1⟩⟩
 def reindexHom (p : ℕ) [Fact p.Prime] (ι : ℕ ↪ ℕ) : finitaryGL p →* finitaryGL p := (exists_reindex_hom ι).choose
 theorem reindexHom_embedVector (ι : ℕ ↪ ℕ) (g : finitaryGL p) (v) : (reindexHom p ι g).1 (embedVector ι v) = embedVector ι (g.1 v) :=
   ((exists_reindex_hom ι).choose_spec g).1 v
@@ -405,20 +405,20 @@ theorem exists_eventually_reindex_sequence (ι : ℕ ↪ ℕ) : ∃ c : ℕ → 
   · obtain ⟨N, hN⟩ := eventually_atTop.1 g.2
     have hsupp : ∀ᶠ n in atTop, ∀ i ∈ Finset.range N, ∀ m ≥ n, g.1 (e p i) m = 0 :=
       (Finset.eventually_all _).2 fun i _ => eventually_forall_ge_atTop.2 (eventually_coord_eq_zero _)
-    filter_upwards [hsupp, eventually_ge_atTop N] with n hn hNatCast
+    filter_upwards [hsupp, eventually_ge_atTop N] with n hn hSizeCeilingEq
     rw [mul_inv_eq_iff_eq_mul]
     refine finitaryGL.ext_basis2 fun k => ?_
     change (ofFinitaryPerm (σ n) (hfin n)).1 (g.1 (e p k)) = (reindexHom p ι g).1 ((ofFinitaryPerm (σ n) (hfin n)).1 (e p k))
     rw [ofFinitaryPerm_e]
     rcases lt_or_ge k n with hk | hk
     · rw [hσ n k hk, ← embedVector_e, reindexHom_embedVector]
-      rcases lt_or_ge k N with hkLe | hkLe
-      · exact perm_eq_embedVector_of_support_lt (hfin n) (hσ n) (hn k (Finset.mem_range.2 hkLe))
-      · rw [hN k hkLe, ofFinitaryPerm_e, embedVector_e, hσ n k hk]
-    rw [hN k (hNatCast.trans hk), ofFinitaryPerm_e]
+      rcases lt_or_ge k N with hk2 | hk2
+      · exact perm_eq_embedVector_of_support_lt (hfin n) (hσ n) (hn k (Finset.mem_range.2 hk2))
+      · rw [hN k hk2, ofFinitaryPerm_e, embedVector_e, hσ n k hk]
+    rw [hN k (hSizeCeilingEq.trans hk), ofFinitaryPerm_e]
     rcases perm_tail_outside_or_in_image_tail (hσ n) hk with h | ⟨j, hj, h⟩
     · rw [reindexHom_e_of_notMem_range ι g h]
-    · rw [h, ← embedVector_e, reindexHom_embedVector, hN j (hNatCast.trans hj)]
+    · rw [h, ← embedVector_e, reindexHom_embedVector, hN j (hSizeCeilingEq.trans hj)]
   · refine ⟨fun n => (σ n).symm m, tendsto_atTop_mono (fun n => ?_) tendsto_id, fun n => by simp⟩
     exact le_of_not_gt fun h => hm ⟨_, (hσ n _ h).symm.trans ((σ n).apply_symm_apply m)⟩
 
@@ -487,10 +487,10 @@ theorem exists_prime_weights_pairing_lower : ∃ τ : finitaryGL p →* finitary
   choose T hT using exists_linear_dual_action (p := p)
   have hmul : ∀ g h v, T (g * h) v = T g (T h v) := fun g h v =>
     vectorToForm_injective (by rw [hT, hT, hT, dualAction_mul])
-  have hBase4 : ∀ v, T 1 v = v := fun v => vectorToForm_injective (hT 1 v)
+  have hTOne : ∀ v, T 1 v = v := fun v => vectorToForm_injective (hT 1 v)
   let E : finitaryGL p → (CoordSpace p ≃ₗ[ZMod p] CoordSpace p) := fun g => LinearEquiv.ofLinearMap (T g) (T g⁻¹)
-    (LinearMap.ext fun v => (hmul _ _ v).symm.trans (by rw [mul_inv_cancel]; exact hBase4 v))
-    (LinearMap.ext fun v => (hmul _ _ v).symm.trans (by rw [inv_mul_cancel]; exact hBase4 v))
+    (LinearMap.ext fun v => (hmul _ _ v).symm.trans (by rw [mul_inv_cancel]; exact hTOne v))
+    (LinearMap.ext fun v => (hmul _ _ v).symm.trans (by rw [inv_mul_cancel]; exact hTOne v))
   have hmem : ∀ g, E g ∈ finitaryGL p := fun g => by
     filter_upwards [finitaryGL.eventually_fix_coordForm g] with n hn
     exact vectorToForm_injective ((hT g _).trans (by rw [vectorToForm_e, hn]))

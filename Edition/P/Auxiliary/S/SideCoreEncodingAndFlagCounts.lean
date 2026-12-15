@@ -42,19 +42,19 @@ def coreIndicator (n : ℕ) (ch : Option Bool) (e : ComplexSubfield n) : F := in
 
 lemma wt_sideIndicator_le (p : ℕ) (b : Bool) : wt (sideIndicator n p (some b)) ≤ sideLength n p b := by
   refine (card_le_card_of_injOn (t := range (sideLength n p b)) (fun e => e.2.1) (fun e he => ?_)
-    fun e he e' heBound2 k => ?_).trans_eq (card_range _)
+    fun e he e' hOneLeE4 k => ?_).trans_eq (card_range _)
   · obtain ⟨_, ⟨⟩, -, k⟩ := (@indicator_eq_one_iff Val.empty2 _).1 (mem_filter.1 he).2
     exact mem_range.2 k
   · obtain ⟨_, ⟨⟩, k1_2, -⟩ := (@indicator_eq_one_iff Val.empty2 _).1 (mem_filter.1 he).2
-    obtain ⟨_, ⟨⟩, k2, -⟩ := (@indicator_eq_one_iff Val.empty2 _).1 (mem_filter.1 heBound2).2
+    obtain ⟨_, ⟨⟩, k2, -⟩ := (@indicator_eq_one_iff Val.empty2 _).1 (mem_filter.1 hOneLeE4).2
     exact Prod.ext (k1_2.trans k2.symm) (Fin.ext k)
 lemma wt_sideIndicator_none (p : ℕ) : wt (sideIndicator n p none) = 0 := by simp [wt, sideIndicator]
 lemma wt_coreIndicator_some (b : Bool) : wt (coreIndicator n (some b)) = 0 := by simp [wt, coreIndicator]
 lemma wt_coreIndicator_le : wt (coreIndicator n none) ≤ 4 * n := by
   refine (card_le_card_of_injOn (t := (univ : Finset (Fin 4 × Fin n))) (fun e => (e.1.elim (fun _ => 0) id, e.2))
-    (fun e he => mem_univ _) fun e he e' heBound2 k => ?_).trans_eq (by simp)
+    (fun e he => mem_univ _) fun e he e' hOneLeE4 k => ?_).trans_eq (by simp)
   obtain ⟨-, a, k1_2⟩ := (@indicator_eq_one_iff Val.empty2 _).1 (mem_filter.1 he).2
-  obtain ⟨-, b, k2⟩ := (@indicator_eq_one_iff Val.empty2 _).1 (mem_filter.1 heBound2).2
+  obtain ⟨-, b, k2⟩ := (@indicator_eq_one_iff Val.empty2 _).1 (mem_filter.1 hOneLeE4).2
   simp only [k1_2, k2, Sum.elim_inr, id, Prod.mk.injEq] at k
   exact Prod.ext (by rw [k1_2, k2, k.1]) k.2
 
@@ -65,7 +65,7 @@ lemma exists_sign_tensor_decomp {X : Type} {p : ℕ} (hp : p ≤ n) {t : (Fin 4 
   obtain ⟨A, h1, h2⟩ := h
   generalize hl : (![p, p, n - p, n - p] : Fin 4 → ℕ) = ld at A h1 h2
   have hLd : ∀ s, ld s = sideLength n p (channelSide s) := fun s => by subst hl; fin_cases s <;> rfl
-  choose enc dec e1 e2 e3 using fun s => exists_padded_encoding (n := n) (l := ld s) (by
+  choose enc dec e1 e2 hExpEqPow2 using fun s => exists_padded_encoding (n := n) (l := ld s) (by
     rw [hLd]; cases channelSide s <;> simp [sideLength, hp])
   let goodPred : ComplexSubfield n → Prop := fun e => ∀ b, e.1 = .inl b → ¬ e.2 < sideLength n p b
   let H : ((s : Fin 4) → Fin (2 ^ ld s)) → Fin 4 → Fin n → F := fun y s => enc s (y s)
@@ -89,7 +89,7 @@ lemma exists_sign_tensor_decomp {X : Type} {p : ℕ} (hp : p ≤ n) {t : (Fin 4 
     swap
     · exact (hz v _ (by rintro _ ⟨⟩)).symm
     have k : ∀ s, H (fun s => dec s fun r => d (vertexMap s) (.inl (channelSide s), r)) s = fun r => d (vertexMap s) (.inl (channelSide s), r) :=
-      fun s => e3 s _ fun r hr => hz _ _ (by rintro _ ⟨⟩; rwa [← hLd])
+      fun s => hExpEqPow2 s _ fun r hr => hz _ _ (by rintro _ ⟨⟩; rwa [← hLd])
     simp only [Sum.elim_inl, k, channel_side_eq]
     by_cases hr : r < sideLength n p b
     · refine hc (some b) _ (bool_indicator_of_true ⟨b, rfl, rfl, hr⟩) _ _ ?_
@@ -136,7 +136,7 @@ def flagCondition (κ : ℕ) (s : TriState) (k : Fin 3 ⊕ Bool) (m : ℕ) : Pro
     (k.elim ![m ≤ κ, κ < m, m = 0] fun b => cond b True (m = 0))
     (k.elim ![κ < m, m = 0, True] fun b => cond b (m = 0) True)
 
-lemma flagCondition_iff {Index4 : Type} [Fintype Index4] (κ : ℕ) (s : TriState) (st : Index4 → ExpansionTermIndex J z) :
+lemma flagCondition_iff {StepIndex : Type} [Fintype StepIndex] (κ : ℕ) (s : TriState) (st : StepIndex → ExpansionTermIndex J z) :
     (∀ k, flagCondition κ s k (wt fun b => stateFlags (st b) k)) ↔ admissibleTermAssignment κ s st := by
   have h1 : ∀ c, (wt fun b => stateFlags (st b) (.inl c)) = auxNode st c := fun c => by
     simp only [wt, auxNode, stateFlags, Sum.elim_inl, @indicator_eq_one_iff Val.empty2]
@@ -148,7 +148,7 @@ lemma flagCondition_iff {Index4 : Type} [Fintype Index4] (κ : ℕ) (s : TriStat
     simp only [flagCondition, admissibleTermAssignment, Sum.forall, Bool.forall_bool, Fin.forall_fin_succ, h1, Option.elim, cond, Sum.elim_inl,
       Sum.elim_inr, h2, h3] <;> simp <;> tauto
 
-lemma card_right_le {Index4 : Type} [Fintype Index4] {κ : ℕ} {st : Index4 → ExpansionTermIndex J z} (h : admissibleTermAssignment κ none st) :
+lemma card_right_le {StepIndex : Type} [Fintype StepIndex] {κ : ℕ} {st : StepIndex → ExpansionTermIndex J z} (h : admissibleTermAssignment κ none st) :
     #{b | (st b).isRight} ≤ 2 * κ := by
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine (card_le_card (t := univ.filter (fun b => ∃ k, st b = .inr (some (0, k))) ∪

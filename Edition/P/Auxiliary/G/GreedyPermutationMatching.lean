@@ -109,7 +109,7 @@ lemma auxiliary_substitute_outputs {ι κ : Type} [Fintype κ] {s s' : ℕ} {G :
     hasSizeBound (card κ + (card κ * s + s')) fun x => Φ (Sum.elim x (G x)) :=
   hasGraphSizeBound.use (congr_fun2 (indicator_forall h) fun _ => bool_indicator_congr funext_iff) h'
 
-lemma auxiliary_enabled_tag_equality {Label2 : Type} (L : Finset Label2) : ∀ {ι : Type} {o a b : (ι → F) → F} {f f' : (ι → F) → Label2 → F},
+lemma auxiliary_enabled_tag_equality {KeyType : Type} (L : Finset KeyType) : ∀ {ι : Type} {o a b : (ι → F) → F} {f f' : (ι → F) → KeyType → F},
     DependsOnOneCoord o → DependsOnOneCoord a → DependsOnOneCoord b → (∀ t, DependsOnOneCoord (f · t)) → (∀ t, DependsOnOneCoord (f' · t)) →
     hasSizeBound (129 * #L + 1) fun x => indicator2 (o x = indicator2 (a x = 1 ∧ b x = 1 ∧ ∀ t ∈ L, f x t = f' x t)) := by
   induction L using Finset.induction_on with
@@ -126,12 +126,12 @@ lemma auxiliary_enabled_tag_equality {Label2 : Type} (L : Finset Label2) : ∀ {
     simp only [Sum.elim_inl, Sum.elim_inr, indicator_mul, forall_mem_insert]
     exact congrArg (fun p => indicator2 (o x = indicator2 p)) (propext (by tauto))
 
-variable {J Label2 Kv : Type} [Fintype J] [Fintype Label2] [Fintype Kv]
+variable {J KeyType Kv : Type} [Fintype J] [Fintype KeyType] [Fintype Kv]
 
-lemma auxiliary_greedy_match (equalityExponent : List (Equiv.Perm J)) : ∀ {ι : Type} {A B m : (ι → F) → J → F} {f f' : (ι → F) → J → Label2 → F}
+lemma auxiliary_greedy_match (equalityExponent : List (Equiv.Perm J)) : ∀ {ι : Type} {A B m : (ι → F) → J → F} {f f' : (ι → F) → J → KeyType → F}
     {u o : (ι → F) → J → Kv → F}, (∀ a, DependsOnOneCoord (A · a)) → (∀ s, DependsOnOneCoord (B · s)) → (∀ a, DependsOnOneCoord (m · a)) →
     (∀ a t, DependsOnOneCoord (f · a t)) → (∀ s t, DependsOnOneCoord (f' · s t)) → (∀ a v, DependsOnOneCoord (u · a v)) → (∀ s v, DependsOnOneCoord (o · s v)) →
-    hasSizeBound ((400 * equalityExponent.length + 1) * (card J * (card Label2 + card Kv + 1))) fun x =>
+    hasSizeBound ((400 * equalityExponent.length + 1) * (card J * (card KeyType + card Kv + 1))) fun x =>
       indicator2 ((∀ a, m x a = indicator2 (greedyMatch (fun a s => ∀ t, f x a t = f' x s t) equalityExponent (A x) (B x) a ≠ none)) ∧
         ∀ s v, o x s v = maskedPushforward (fun _ => 1) (greedyMatch (fun a s => ∀ t, f x a t = f' x s t) equalityExponent (A x) (B x))
           (u x · v) (some s)) := by
@@ -141,7 +141,7 @@ lemma auxiliary_greedy_match (equalityExponent : List (Equiv.Perm J)) : ∀ {ι 
     refine (indicator_and (indicator_forall fun a => atom_relation (hm a) (hm a) (hm a) fun c _ _ => c = 0)
       (indicator_forall fun p : J × Kv => atom_relation (ho p.1 p.2) (ho p.1 p.2) (ho p.1 p.2) fun c _ _ => c = 0)).mono ?_ fun x => ?_
     · simp only [Fintype.card_prod, List.length_nil]
-      nlinarith [Nat.zero_le (card J * card Label2)]
+      nlinarith [Nat.zero_le (card J * card KeyType)]
     · simp [greedyMatch, maskedPushforward]
   | cons g equalityExponent ih =>
     intro ι A B m f f' u o hA hB hm hf hf' hu ho
@@ -168,7 +168,7 @@ lemma auxiliary_greedy_match (equalityExponent : List (Equiv.Perm J)) : ∀ {ι 
         (fun t => (hf a t).reindex2 .inl) fun t => (hf' (g a) t).reindex2 .inl) fun x => by simp [CanMatch]) update
     refine round.mono ?_ fun x => bool_indicator_congr ?_
     · simp only [Fintype.card_sum, Fintype.card_prod, List.length_cons, card_univ]
-      nlinarith [Nat.zero_le (card J * card Label2), Nat.zero_le (card J * card Kv)]
+      nlinarith [Nat.zero_le (card J * card KeyType), Nat.zero_le (card J * card Kv)]
     have flip : ∀ c h w : F, c + h = w ↔ c = h + w := by decide
     simp only [Sum.elim_inl, Sum.elim_inr, matched_indicator_cons, matched_pushforward_cons, flip]
     rfl
@@ -176,18 +176,18 @@ lemma auxiliary_greedy_match (equalityExponent : List (Equiv.Perm J)) : ∀ {ι 
 end GreedyMatching
 
 open GreedyMatching in
-theorem exists_bounded_tag_matching : ∃ c, ∀ (J Label2 Kv : Type) [Fintype J] [Fintype Label2] [Fintype Kv] (q : ℕ), 0 < q →
-    ∃ μ : (Bool × J × Option Label2 → F) → J → Option J,
+theorem exists_bounded_tag_matching : ∃ c, ∀ (J KeyType Kv : Type) [Fintype J] [Fintype KeyType] [Fintype Kv] (q : ℕ), 0 < q →
+    ∃ μ : (Bool × J × Option KeyType → F) → J → Option J,
       (∀ k a b s, μ k a = some s → μ k b = some s → a = b) ∧
       (∀ k a s, μ k a = some s → k (false, a, none) = 1 ∧ k (true, s, none) = 1 ∧
         ∀ t, k (false, a, some t) = k (true, s, some t)) ∧
-      (∀ k (γ : Label2 → F), q * #{a | k (false, a, none) = 1 ∧ (∀ t, k (false, a, some t) = γ t) ∧ μ k a = none} ≤ card J ∨
+      (∀ k (γ : KeyType → F), q * #{a | k (false, a, none) = 1 ∧ (∀ t, k (false, a, some t) = γ t) ∧ μ k a = none} ≤ card J ∨
         q * #{s | k (true, s, none) = 1 ∧ (∀ t, k (true, s, some t) = γ t) ∧ ∀ a, μ k a ≠ some s} ≤ card J) ∧
-      hasSizeBound (c * q ^ 2 * card J * (card Label2 + card Kv + 1)) fun x : Bool × J × Option Label2 ⊕ J ⊕ Bool × J × Kv → F =>
+      hasSizeBound (c * q ^ 2 * card J * (card KeyType + card Kv + 1)) fun x : Bool × J × Option KeyType ⊕ J ⊕ Bool × J × Kv → F =>
         indicator2 ((∀ a, x (.inr (.inl a)) = indicator2 (μ (fun p => x (.inl p)) a ≠ none)) ∧
           ∀ s v, x (.inr (.inr (true, s, v))) = maskedPushforward (fun _ => 1) (μ fun p => x (.inl p))
             (fun a => x (.inr (.inr (false, a, v)))) (some s)) := by
-  refine ⟨801, fun J Label2 Kv _ _ _ q hq => ?_⟩
+  refine ⟨801, fun J KeyType Kv _ _ _ q hq => ?_⟩
   obtain ⟨g, hg⟩ := exists_hitting_permutations (J := J) q
   refine ⟨fun k => greedyMatch (fun a s => ∀ t, k (false, a, some t) = k (true, s, some t)) (List.ofFn g)
     (fun a => k (false, a, none)) fun s => k (true, s, none), fun k a b s => greedy_match_injective, fun k a s => greedy_match_valid,

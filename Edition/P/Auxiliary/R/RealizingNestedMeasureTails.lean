@@ -158,8 +158,8 @@ theorem measure_add_tail_le_of_rectangles {μ : Measure (Ω × ℝ)} {g : Ω →
   let slice : ℤ → Set Ω := fun k => E ∩ (fun ω => ⌊g ω / δ⌋) ⁻¹' {k}
   have measurable_coe_real : ∀ k, MeasurableSet (slice k) := fun k =>
     hE.inter ((hg.div_const δ).floor (measurableSet_singleton k))
-  have hDisjoint7 : Pairwise (Function.onFun Disjoint slice) := fun k l hCeil =>
-    disjoint_left.2 fun ω hk hl => hCeil (hk.2.symm.trans hl.2)
+  have hSlicesDisjoint : Pairwise (Function.onFun Disjoint slice) := fun k l hKNeL =>
+    disjoint_left.2 fun ω hk hl => hKNeL (hk.2.symm.trans hl.2)
   have cover : ⋃ k, slice k = E :=
     Subset.antisymm (iUnion_subset fun _ => inter_subset_left) fun ω hω => mem_iUnion.2 ⟨_, hω, rfl⟩
   calc μ {p | p.1 ∈ E ∧ b + δ ≤ p.2 + g p.1} ≤ μ (⋃ k : ℤ, slice k ×ˢ Ici (b - k * δ)) := by
@@ -171,6 +171,6 @@ theorem measure_add_tail_le_of_rectangles {μ : Measure (Ω × ℝ)} {g : Ω →
         refine (measure_iUnion_le _).trans (ENNReal.tsum_le_tsum fun k => h _ _ (measurable_coe_real k) fun ω hω => ?_)
         rw [← show ⌊g ω / δ⌋ = k from hω.2]
         exact (le_div_iff₀ hδ).1 (Int.floor_le _)
-    _ = ν E := by rw [← measure_iUnion hDisjoint7 measurable_coe_real, cover]
+    _ = ν E := by rw [← measure_iUnion hSlicesDisjoint measurable_coe_real, cover]
 
 end AuxiliaryTheory.MeasureFiltrations

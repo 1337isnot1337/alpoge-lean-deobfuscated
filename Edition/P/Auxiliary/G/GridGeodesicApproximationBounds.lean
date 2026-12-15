@@ -21,7 +21,7 @@ namespace TensorWordExpansion
 theorem dist_geodesic_sq_le2 {P : Type} (G : GeodesicValuation P) (z c p : P) {t : ℝ} (ht : t ∈ Set.Ioc (0 : ℝ) 1) (hp : G.d z p ≤ t) :
     G.d (G.interp z c t) p ^ 2 ≤ t ^ 2 * (G.d z c - 1) ^ 2 + 2 * t * G.d z c * (t - (G.d z c - G.d p c)) := by
   have ht' : t ∈ Set.Icc (0 : ℝ) 1 := Set.Ioc_subset_Icc_self ht
-  have hComparison5 := G.dist_sq_le_of_segment ht' (G.hSegDist z c t ht').1 (G.hSegDist z c t ht').2 p
+  have hSegProp := G.dist_sq_le_of_segment ht' (G.interp_distances z c t ht').1 (G.interp_distances z c t ht').2 p
   have hD : |G.d z c - G.d p c| ≤ t := by
     have h₁ := G.d_triangle z p c
     have h₂ := G.d_triangle p z c
@@ -30,23 +30,23 @@ theorem dist_geodesic_sq_le2 {P : Type} (G : GeodesicValuation P) (z c p : P) {t
     constructor <;> linarith
   have h₁ : G.d z p ^ 2 ≤ t ^ 2 := pow_le_pow_left₀ (G.d_nonneg z p) hp 2
   have h₂ : (G.d z c - G.d p c) ^ 2 ≤ t ^ 2 := sq_le_sq' (abs_le.1 hD).1 (abs_le.1 hD).2
-  rw [G.d_comm c p] at hComparison5
+  rw [G.d_comm c p] at hSegProp
   linarith [mul_le_mul_of_nonneg_left h₁ (sub_nonneg.2 ht.2), mul_le_mul_of_nonneg_left h₂ ht.1.le]
 
 private theorem dist_geodesic_le_linear {P : Type} (G : GeodesicValuation P) (z c p : P) {t η ρ : ℝ} (ht : t ∈ Set.Ioc (0 : ℝ) 1)
-    (hp : G.d z p ≤ t) (hη : 0 < η) (hρ : |G.d z c - 1| ≤ ρ) (hRhoEstimate : ρ ≤ 2) :
+    (hp : G.d z p ≤ t) (hη : 0 < η) (hρ : |G.d z c - 1| ≤ ρ) (hRhoLeTwo : ρ ≤ 2) :
     G.d (G.interp z c t) p ≤ t * (ρ + η / 2) + 3 / η * (t - (G.d z c - G.d p c)) := by
-  have hStep17 := dist_geodesic_sq_le2 G z c p ht hp
+  have hDistBound := dist_geodesic_sq_le2 G z c p ht hp
   have hδ : 0 ≤ t - (G.d z c - G.d p c) := by linarith [G.d_triangle z p c]
   generalize t - (G.d z c - G.d p c) = δ at *
-  have hPos12 := ht.1
-  have hRhoPos : 0 ≤ ρ := (abs_nonneg _).trans hρ
+  have htLeft := ht.1
+  have hRhoNonneg : 0 ≤ ρ := (abs_nonneg _).trans hρ
   have h₁ : t ^ 2 * (G.d z c - 1) ^ 2 ≤ (t * ρ) ^ 2 := by
     rw [mul_pow]
     exact mul_le_mul_of_nonneg_left (sq_le_sq' (abs_le.1 hρ).1 (abs_le.1 hρ).2) (sq_nonneg t)
   have h₂ : 2 * t * G.d z c * δ ≤ (t * (η / 2) + 3 / η * δ) ^ 2 := by
     have hℓ : G.d z c ≤ 3 := by linarith [(abs_le.1 hρ).2]
-    have hIntegralZero : 4 * (t * (η / 2) * (3 / η * δ)) = 2 * t * 3 * δ := by field_simp; ring
+    have hCancelEta : 4 * (t * (η / 2) * (3 / η * δ)) = 2 * t * 3 * δ := by field_simp; ring
     have : 2 * t * G.d z c * δ ≤ 2 * t * 3 * δ := by gcongr
     linarith [sq_nonneg (t * (η / 2) - 3 / η * δ)]
   have h₃ : 0 ≤ t * ρ * (t * (η / 2) + 3 / η * δ) := by positivity
@@ -89,7 +89,7 @@ theorem eventually_grid_geodesic_error_le {ε : ℝ} (hε : 0 < ε) : ∀ᶠ m :
         ∀ e : Compatibility (2 * m * h), G.d (Φ (edgeMidpoint (boundaryEdge e))) (ι (boundaryTarget (coarsenBoundary e))) ≤ ε := by
   have hlim : ∀ᶠ m : ℕ in atTop, (12 + 288 / ε) / (m : ℝ) ≤ ε / 2 :=
     (tendsto_const_div_atTop_nhds_zero_nat _).eventually_le_const (half_pos hε)
-  filter_upwards [hlim, eventually_ge_atTop 2] with m hUpper hm
+  filter_upwards [hlim, eventually_ge_atTop 2] with m hLimitBound hm
   have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast one_le_two.trans hm
   have hκ : (1 : ℝ) / m ^ 2 ≤ 1 / m := one_div_le_one_div_of_le (by positivity) (le_self_pow₀ hm1 two_ne_zero)
   have hμ : (1 : ℝ) / m ≤ 1 := (div_le_one (by positivity)).2 hm1

@@ -24,22 +24,22 @@ theorem expression_degree_bound : ExpressionDegreeBound := by
   intro A d α f D x hx
   induction x with
   | atom a =>
-    obtain ⟨haMem2, ha⟩ := hx
-    refine ⟨haMem2, ?_⟩
+    obtain ⟨hMem26, ha⟩ := hx
+    refine ⟨hMem26, ?_⟩
     change -d.deg (f a) + 4 ≤ ((1 : ℕ) : ℝ) * (D + 4)
     rw [Nat.cast_one, one_mul]
     linarith
   | sup y z ih ih' =>
-    obtain ⟨copyTailWeight, hyBound2⟩ := ih hx.1
-    obtain ⟨wz, hDist7⟩ := ih' hx.2
+    obtain ⟨copyTailWeight, hDegY4⟩ := ih hx.1
+    obtain ⟨wz, hWitnessSpec9⟩ := ih' hx.2
     obtain ⟨-, -, h, -⟩ := join_defect_degree_bounds A d _ _ copyTailWeight wz
     refine ⟨ArithmeticModel.generated_sup copyTailWeight wz, ?_⟩
     change -d.deg (y.eval f ⊔ z.eval f) + 4 ≤ ((atomCount2 y + atomCount2 z : ℕ) : ℝ) * (D + 4)
     push_cast
     linarith
   | inf y z ih ih' =>
-    obtain ⟨copyTailWeight, hyBound2⟩ := ih hx.1
-    obtain ⟨wz, hDist7⟩ := ih' hx.2
+    obtain ⟨copyTailWeight, hDegY4⟩ := ih hx.1
+    obtain ⟨wz, hWitnessSpec9⟩ := ih' hx.2
     obtain ⟨-, -, -, h⟩ := join_defect_degree_bounds A d _ _ copyTailWeight wz
     refine ⟨ArithmeticModel.generated_inf copyTailWeight wz, ?_⟩
     change -d.deg (y.eval f ⊓ z.eval f) + 4 ≤ ((atomCount2 y + atomCount2 z : ℕ) : ℝ) * (D + 4)
@@ -100,8 +100,8 @@ private theorem combine_defect_exceptional_sets (A : ArithmeticModel) (d : Degre
   have nz : (0 : ℝ) ≤ atomCount2 z := Nat.cast_nonneg _
   obtain ⟨yWitness, hyAux, hy'⟩ := ihy (by linarith)
   obtain ⟨zWitness, hzAux, hz'⟩ := ihz (by linarith)
-  obtain ⟨copyTailWeight, hyBound2⟩ := expression_degree_bound A d α f D y hy
-  obtain ⟨wz, hDist7⟩ := expression_degree_bound A d α f D z hz
+  obtain ⟨copyTailWeight, hDegY4⟩ := expression_degree_bound A d α f D y hy
+  obtain ⟨wz, hWitnessSpec9⟩ := expression_degree_bound A d α f D z hz
   obtain ⟨-, hi, -, -⟩ := join_defect_degree_bounds A d _ _ copyTailWeight wz
   have hMulLe := mul_le_mul_of_nonneg_right hN hD
   obtain ⟨openWitness, hOpenAux, ho⟩ := summable_exceptional_prime_bound (fun P => A.localJoinDefect P (y.eval f) (z.eval f))
@@ -130,8 +130,8 @@ private theorem expression_defect_bound_aux (A : ArithmeticModel) (d : DegreeThe
 
 theorem expression_defect_prime_bound : ExpressionDefectPrimeBound := by
   intro A d α f D η x hx hη
-  obtain ⟨a, haMem2, ha⟩ := exists_of_every_atom hx
-  have hD : 0 ≤ D := by linarith [d.nonpos _ haMem2]
+  obtain ⟨a, hMem26, ha⟩ := exists_of_every_atom hx
+  have hD : 0 ≤ D := by linarith [d.nonpos _ hMem26]
   obtain ⟨B, hB, hP⟩ :=
     expression_defect_bound_aux A d f D η _ hη (by linarith) x hx le_rfl
   have hn : (0 : ℝ) ≤ atomCount2 x := Nat.cast_nonneg _

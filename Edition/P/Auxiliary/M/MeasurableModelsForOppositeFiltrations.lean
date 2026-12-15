@@ -144,7 +144,7 @@ theorem exists_cellDecomposition {J : Type} {x x' : J → Filtration2 L} (h : Fi
     (hCellSpec j).2.2.2.2 fun ε hε => (hS ε hε).imp fun _ hT => ⟨hT.1 j, hT.2⟩
   have mem : ∀ j a, (x j).step a ∈ K := fun j a i => (h.eval_pairing_cancels i j).1 a
   have mem' : ∀ j a, (x' j).step a ∈ K := fun j a i => (h.eval_pairing_cancels i j).2 a
-  obtain ⟨Ω, _, C, cells, cut⟩ := sublattice_complete (K := K) (fun j => (hCellSpec j).1) (fun j => (hCellSpec j).2.1) closed
+  obtain ⟨Ω, _, C, cells, cut⟩ := exists_cell_decomposition (K := K) (fun j => (hCellSpec j).1) (fun j => (hCellSpec j).2.1) closed
   have step := fun j a => cells _ (step_mem_center_of_opposite closed (h.of_equiv2 j) (mem j) (mem' j) (fun _ hS => hS j) a)
   have hCellMem := fun j a =>
     cells _ (step_mem_center_of_opposite closed (h.of_equiv2 j).symm (mem' j) (mem j) (fun _ hS => (hS j).symm) a)

@@ -27,13 +27,13 @@ def projectedShift (E : SampleDomain → ZMod P) : W.M.F :=
 variable {yo} (hy : Eqv yo) {X : SampleDomain → ZMod q} {E : SampleDomain → ZMod P}
 theorem nondegenerate_neg_lift_shift (hu : Uniform2 (pair2 X E)) : Uniform2 (shift2 X fun ω => -lift2 E ω) :=
   let ⟨hX, _, hi⟩ := nondegenerate_pair_iff.1 hu
-  (nondegenerate_indep_integer_shift hX hi (by solveDeterminedBy)).1
+  (nondegenerate_indep_integer_shift hX hi (by prove_determined_by)).1
 include hy
 theorem smul_shift_sum_eq_rename (hu : Uniform2 (pair2 X E)) (g : RenamingGroup) : g • upperUnit l ρ yo X E = upperUnit l ρ yo (rename2 g X) (rename2 g E) := by
   rw [upperUnit, smul_box2, smul_comm, hy g _ (nondegenerate_neg_lift_shift hu), smul_comm, smul_partitionElement g (nondegenerate_pair_iff.1 hu).1.1]
   rfl
 theorem shift_sum_fixed_by_pair (hu : Uniform2 (pair2 X E)) : Invariant2 (pair2 X E) (upperUnit l ρ yo X E) :=
-  fixed_box (fixed_smul_of_determined_by hy (nondegenerate_neg_lift_shift hu) (by solveDeterminedBy) ρ) (fixed_smul_of_determined_by partitionElement_equivariant (nondegenerate_pair_iff.1 hu).1 (fst_factors_through_pair _ _) l)
+  fixed_box (fixed_smul_of_determined_by hy (nondegenerate_neg_lift_shift hu) (by prove_determined_by) ρ) (fixed_smul_of_determined_by partitionElement_equivariant (nondegenerate_pair_iff.1 hu).1 (fst_factors_through_pair _ _) l)
 theorem projected_shift_eq_of_nondegenerate (hu : Uniform2 (pair2 X E)) : projectedShift l ρ yo E = stabilizerProj E (upperUnit l ρ yo X E) := by
   have ex : ∃ X : SampleDomain → ZMod q, Uniform2 (pair2 X E) := ⟨X, hu⟩
   obtain ⟨g, hg⟩ := conj' ex.choose_spec.1 hu.1 (same_law_of_nondegenerate ex.choose_spec hu)
@@ -72,41 +72,41 @@ theorem dist_shift_lift_difference_le {Δ : Type} {X : SampleDomain → ZMod q} 
 
 include hy
 theorem projected_shift_approx_le_partition : ApproxLe (ρ * δ) (projectedShift l ρ yo : (SampleDomain → ZMod (p ^ n)) → W.M.F) fun E => l • partitionValue W E := fun E E₀ hu => by
-  obtain ⟨hENondegenerate2, hNondegEZero, algE⟩ := nondegenerate_pair_iff.1 hu
+  obtain ⟨hRep11, hNondegEZero, hRep12⟩ := nondegenerate_pair_iff.1 hu
   obtain ⟨X, hNondegX, iX⟩ := exists_nondegenerate_indep (ZMod q) hu.1
-  obtain ⟨hNondegShift, hIndepShift⟩ := nondegenerate_indep_integer_shift (V := lift2 E₀) hNondegX iX (by solveDeterminedBy)
-  obtain ⟨hNondegEPrime, hIndepEPrime⟩ := shift hENondegenerate2 algE (factors_through_self E₀)
-  obtain ⟨hValAux, hIndep12⟩ := nondegenerate_indep_integer_shift (V := fun ω => -lift2 E ω) hNondegX iX (by solveDeterminedBy)
-  set E' := fun ω => E ω + E₀ ω with hEPrime
-  have i₀ : Indep E₀ (pair2 X E) := indep_pair_rotate iX algE
-  have hIndepPair5 : Indep (shift2 X (lift2 E₀)) (pair2 E' E₀) := indep_of_determined_right hIndepShift (by rw [hEPrime]; solveDeterminedBy)
+  obtain ⟨hNondegShift, hIndepShift⟩ := nondegenerate_indep_integer_shift (V := lift2 E₀) hNondegX iX (by prove_determined_by)
+  obtain ⟨hEPrimeNondegenerate, hIndepEPrime⟩ := shift hRep11 hRep12 (factors_through_self E₀)
+  obtain ⟨hValAux, hIndep12⟩ := nondegenerate_indep_integer_shift (V := fun ω => -lift2 E ω) hNondegX iX (by prove_determined_by)
+  set E' := fun ω => E ω + E₀ ω with hRenamed
+  have i₀ : Indep E₀ (pair2 X E) := indep_pair_rotate iX hRep12
+  have hIndepPair5 : Indep (shift2 X (lift2 E₀)) (pair2 E' E₀) := indep_of_determined_right hIndepShift (by rw [hRenamed]; prove_determined_by)
   have i₁ : Indep E₀ (pair2 (shift2 X (lift2 E₀)) E') := indep_pair_rotate hIndepPair5 hIndepEPrime
-  have p₀ := nondegenerate_pair_linear_forms hNondegX hENondegenerate2 (indep_of_determined_right iX (fst_factors_through_pair _ _))
-  have p₁ := nondegenerate_pair_linear_forms hNondegShift hNondegEPrime (indep_of_determined_right hIndepPair5 (fst_factors_through_pair _ _))
+  have p₀ := nondegenerate_pair_linear_forms hNondegX hRep11 (indep_of_determined_right iX (fst_factors_through_pair _ _))
+  have p₁ := nondegenerate_pair_linear_forms hNondegShift hEPrimeNondegenerate (indep_of_determined_right hIndepPair5 (fst_factors_through_pair _ _))
   have hSmulPartition := (polar_partitionElement (W := W) hNondegEZero.1).smul l
   have hFixedSmul : Invariant2 E₀ (l • partitionValue W E₀) := fixed_smul (partitionElement_fixedByStabilizer hNondegEZero.1) l
   have part : determinedBy (pair2 E₀ E') (pair2 E₀ E) ∧ determinedBy (pair2 E₀ E) (pair2 E₀ E') := by
-    refine ⟨by rw [hEPrime]; solveDeterminedBy, fun ω ω' e => ?_⟩
-    simp only [pair2, Prod.mk.injEq, hEPrime] at e ⊢
+    refine ⟨by rw [hRenamed]; prove_determined_by, fun ω ω' e => ?_⟩
+    simp only [pair2, Prod.mk.injEq, hRenamed] at e ⊢
     exact ⟨e.1, by simpa [e.1] using e.2⟩
   rw [box_comm _ (l • partitionValue W E₀), box_comm _ (l • partitionValue W E₀), box_projected_shift_eq_pair_proj l ρ hy p₁ i₁ hSmulPartition hFixedSmul, box_projected_shift_eq_pair_proj l ρ hy p₀ i₀ hSmulPartition hFixedSmul,
     stabilizer_proj_eq_of_mutual_dep part.1 part.2]
   refine (dist_proj_le2 _ _ _).trans ?_
   have merge : ∀ {Y : SampleDomain → ZMod q} {L : SampleDomain → ZMod (p ^ n)}, Uniform2 (pair2 Y L) → Indep E₀ (pair2 Y L) →
       l • partitionValue W E₀ ⊞₂ upperUnit l ρ yo Y L = ρ • yo (shift2 Y fun ω => -lift2 L ω) ⊞₂ l • partitionValue W (pair2 E₀ Y) := fun {Y L} hY hi => by
-    rw [upperUnit, box_interchange_of_indep hi hSmulPartition hFixedSmul (fixed_smul_of_determined_by hy (nondegenerate_neg_lift_shift hY) (by solveDeterminedBy) ρ)
+    rw [upperUnit, box_interchange_of_indep hi hSmulPartition hFixedSmul (fixed_smul_of_determined_by hy (nondegenerate_neg_lift_shift hY) (by prove_determined_by) ρ)
       (fixed_smul_of_determined_by partitionElement_equivariant (nondegenerate_pair_iff.1 hY).1 (fst_factors_through_pair _ _) l), (partitionElement_pair_of_indep (indep_of_determined_right hi (fst_factors_through_pair _ _))).1,
       smul_box]
   have hPartitionPairShift : partitionValue W (pair2 E₀ (shift2 X (lift2 E₀))) = partitionValue W (pair2 E₀ X) := by
-    refine partitionElement_eq_of_refines (by solveDeterminedBy) fun ω ω' e => ?_
+    refine partitionElement_eq_of_refines (by prove_determined_by) fun ω ω' e => ?_
     simp only [pair2, Prod.mk.injEq, shift2, lift2] at e ⊢
     exact ⟨e.1, by simpa [e.1] using e.2⟩
   rw [merge p₁ i₁, merge p₀ i₀, hPartitionPairShift]
   refine (dist_box_le_right _ _ _).trans ?_
   rw [MetricCone.dist_smul_smul]
   refine mul_le_mul_of_nonneg_left ?_ ρ.coe_nonneg
-  have carry := dist_shift_lift_difference_le hj hP hm (V := fun ω => lift2 E ω + lift2 E₀ ω) (E := E') hValAux hIndep12 (by solveDeterminedBy) (by rw [hEPrime]; solveDeterminedBy)
-    (fun ω => by simp [integer_lift_cast_eq, hEPrime]) fun ω => by
+  have carry := dist_shift_lift_difference_le hj hP hm (V := fun ω => lift2 E ω + lift2 E₀ ω) (E := E') hValAux hIndep12 (by prove_determined_by) (by rw [hRenamed]; prove_determined_by)
+    (fun ω => by simp [integer_lift_cast_eq, hRenamed]) fun ω => by
       have h₃ : (p : ℝ) ^ n ≤ (p : ℝ) ^ (n + 1) :=
         pow_le_pow_right₀ (by exact_mod_cast (Fact.out : p.Prime).one_le) n.le_succ
       have h₁ : (lift2 E ω : ℝ) ≤ (p : ℝ) ^ n := by exact_mod_cast integer_lift_le_modulus E ω
@@ -122,36 +122,36 @@ theorem projected_shift_approx_le_partition : ApproxLe (ρ * δ) (projectedShift
 theorem projected_shift_line_dist_le {E E' : SampleDomain → ZMod (p ^ n)} (hu : Uniform2 (pair2 E E')) :
     dist (ρ • upperScaleNN η lam • T.G j E' ⊞₂ projectedShift l ρ yo (linearCombo E E' p)) (ρ • upperScaleNN η lam • T.G j E' ⊞₂ projectedShift l ρ yo E) ≤
       2 * (ρ * δ) := by
-  obtain ⟨hENondegenerate2, hNondegEPrime, algE⟩ := nondegenerate_pair_iff.1 hu
+  obtain ⟨hRep11, hEPrimeNondegenerate, hRep12⟩ := nondegenerate_pair_iff.1 hu
   obtain ⟨X, hNondegX, iX⟩ := exists_nondegenerate_indep (ZMod q) hu.1
-  have fL : determinedBy (linearCombo E E' p) (pair2 E E') := by unfold linearCombo; solveDeterminedBy
-  obtain ⟨hNondegCombo, iL⟩ : Uniform2 (linearCombo E E' p) ∧ Indep (linearCombo E E' p) E' := shift hENondegenerate2 algE (by solveDeterminedBy)
-  have i₀ : Indep E' (pair2 X E) := indep_pair_rotate iX algE
+  have fL : determinedBy (linearCombo E E' p) (pair2 E E') := by unfold linearCombo; prove_determined_by
+  obtain ⟨hNondegCombo, iL⟩ : Uniform2 (linearCombo E E' p) ∧ Indep (linearCombo E E' p) E' := shift hRep11 hRep12 (by prove_determined_by)
+  have i₀ : Indep E' (pair2 X E) := indep_pair_rotate iX hRep12
   have i₁ : Indep E' (pair2 X (linearCombo E E' p)) := indep_pair_rotate (indep_of_determined_right iX (pair_determinedBy_restrict_union fL (snd_factors_through_pair _ _))) iL
-  have p₀ := nondegenerate_pair_linear_forms hNondegX hENondegenerate2 (indep_of_determined_right iX (fst_factors_through_pair _ _))
+  have p₀ := nondegenerate_pair_linear_forms hNondegX hRep11 (indep_of_determined_right iX (fst_factors_through_pair _ _))
   have p₁ := nondegenerate_pair_linear_forms hNondegX hNondegCombo (indep_of_determined_right iX fL)
   have hSymmetric := T.up_symmetric j hj.le
-  have hScaledOutputNode := ((hSymmetric.outputNode _ hNondegEPrime).smul (upperScaleNN η lam)).smul ρ
-  have hFixedScaledOutput : Invariant2 E' (ρ • upperScaleNN η lam • T.G j E') := fixed_smul (fixed_smul_of_determined_by hSymmetric.eqv hNondegEPrime (factors_through_self _) _) ρ
+  have hScaledOutputNode := ((hSymmetric.outputNode _ hEPrimeNondegenerate).smul (upperScaleNN η lam)).smul ρ
+  have hFixedScaledOutput : Invariant2 E' (ρ • upperScaleNN η lam • T.G j E') := fixed_smul (fixed_smul_of_determined_by hSymmetric.eqv hEPrimeNondegenerate (factors_through_self _) _) ρ
   have part : determinedBy (pair2 E' E) (pair2 E' (linearCombo E E' p)) := fun ω ω' e => by
     simp only [pair2, Prod.mk.injEq, linearCombo] at e ⊢
     exact ⟨e.1, by simpa [e.1] using e.2⟩
   rw [box_projected_shift_eq_pair_proj l ρ hy p₁ i₁ hScaledOutputNode hFixedScaledOutput, box_projected_shift_eq_pair_proj l ρ hy p₀ i₀ hScaledOutputNode hFixedScaledOutput,
-    stabilizer_proj_eq_of_mutual_dep (Z := pair2 E' (linearCombo E E' p)) (Z' := pair2 E' E) (by unfold linearCombo; solveDeterminedBy) part]
+    stabilizer_proj_eq_of_mutual_dep (Z := pair2 E' (linearCombo E E' p)) (Z' := pair2 E' E) (by unfold linearCombo; prove_determined_by) part]
   refine (dist_proj_le2 _ _ _).trans ?_
   have merge : ∀ {L : SampleDomain → ZMod (p ^ n)}, Uniform2 (pair2 X L) → Indep E' (pair2 X L) →
       ρ • upperScaleNN η lam • T.G j E' ⊞₂ upperUnit l ρ yo X L =
         ρ • (yo (shift2 X fun ω => -lift2 L ω) ⊞₂ upperScaleNN η lam • T.G j E') ⊞₂ l • partitionValue W X := fun {L} hL hi => by
-    rw [upperUnit, (dist_box_and_assoc_of_indep hi hScaledOutputNode hFixedScaledOutput (fixed_smul_of_determined_by hy (nondegenerate_neg_lift_shift hL) (by solveDeterminedBy) ρ)
+    rw [upperUnit, (dist_box_and_assoc_of_indep hi hScaledOutputNode hFixedScaledOutput (fixed_smul_of_determined_by hy (nondegenerate_neg_lift_shift hL) (by prove_determined_by) ρ)
       (fixed_smul_of_determined_by partitionElement_equivariant hNondegX (fst_factors_through_pair _ _) l)).2, smul_box, box_comm (ρ • upperScaleNN η lam • T.G j E')]
   rw [merge p₁ i₁, merge p₀ i₀]
   refine (dist_box_le_right _ _ _).trans ?_
   rw [MetricCone.dist_smul_smul, mul_left_comm]
   refine mul_le_mul_of_nonneg_left ?_ ρ.coe_nonneg
-  obtain ⟨hValAux, hIndep12⟩ := nondegenerate_indep_integer_shift (V := fun ω => -lift2 E ω) hNondegX iX (by solveDeterminedBy)
-  obtain ⟨hNondegNegShift, i₂⟩ := nondegenerate_indep_integer_shift (V := fun ω => -(p * lift2 E' ω)) hValAux hIndep12 (by solveDeterminedBy)
-  have two := hP.two _ E' (nondegenerate_pair_linear_forms hValAux hNondegEPrime (indep_of_determined_right hIndep12 (snd_factors_through_pair _ _)))
-  have carry := dist_shift_lift_difference_le hj hP hm (V := fun ω => lift2 E ω + p * lift2 E' ω) (E := linearCombo E E' p) hNondegNegShift i₂ (by solveDeterminedBy) fL
+  obtain ⟨hValAux, hIndep12⟩ := nondegenerate_indep_integer_shift (V := fun ω => -lift2 E ω) hNondegX iX (by prove_determined_by)
+  obtain ⟨hNondegNegShift, i₂⟩ := nondegenerate_indep_integer_shift (V := fun ω => -(p * lift2 E' ω)) hValAux hIndep12 (by prove_determined_by)
+  have two := hP.two _ E' (nondegenerate_pair_linear_forms hValAux hEPrimeNondegenerate (indep_of_determined_right hIndep12 (snd_factors_through_pair _ _)))
+  have carry := dist_shift_lift_difference_le hj hP hm (V := fun ω => lift2 E ω + p * lift2 E' ω) (E := linearCombo E E' p) hNondegNegShift i₂ (by prove_determined_by) fL
     (fun ω => by simp [integer_lift_cast_eq, linearCombo]) fun ω => by
       have h₀ : (1 : ℝ) ≤ p := by exact_mod_cast (Fact.out : p.Prime).one_le
       have h₃ : (p : ℝ) ^ n ≤ (p : ℝ) ^ (n + 1) := pow_le_pow_right₀ h₀ n.le_succ

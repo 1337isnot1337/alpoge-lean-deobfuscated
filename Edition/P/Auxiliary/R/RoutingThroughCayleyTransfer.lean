@@ -73,30 +73,30 @@ variable {H G₁ : Type} [Fintype H] [Fintype G₁] [AddCommGroup H] {f₁ : G�
 
 abbrev routeSlots (z β : ℕ) (H G₁ : Type) := ((Fin z × H) × Bool × Fin β) ⊕ ((H × G₁) × Fin z ⊕ Fin z)
 
-def routingRealizes {P₀ : Type} [Fintype P₀] (f₁ : G₁ → Equiv.Perm H) (pairMap : P₀ → Bool → H) (β C : ℕ) (al : P₀ → ℕ) (r : ℕ)
+def routingRealizes {P₀ : Type} [Fintype P₀] (f₁ : G₁ → Equiv.Perm H) (endpoints : P₀ → Bool → H) (β C : ℕ) (al : P₀ → ℕ) (r : ℕ)
     (be : H × G₁ → ℕ) : Prop :=
   ∀ (𝓦 : LocalFunctionFamily) (Λ : Type) (z : ℕ) (cl : P₀ → Bool → Fin z → Λ), (∀ p, al p ≤ z) → C * (∑ p, al p + 1) ≤ z →
     ∃ lv, ∃ op : H → Fin z → _, HasLocalAuxiliaryExpansion (𝓦 := 𝓦) (U := routeSlots z β H G₁)
       (card H * (2 * β * card H + 1) * (C * (∑ p, al p + 1)))
       (fun x : H → Λ → 𝓦.W => indicator2 (∀ p (j : Fin z), j < al p →
-        x (pairMap p false) (cl p false j) = x (pairMap p true) (cl p true j)))
+        x (endpoints p false) (cl p false j) = x (endpoints p true) (cl p true j)))
       (fun w => GroundRelation (permutationEdgeEndpoint f₁) be (fun v s => w v (.inr (.inr (.inl s)))) ∧
         shiftConsistent (fun _ u t => Sum.inr (Sum.inl (u, t))) r w) lv op
 
-lemma exists_routing {P₀ : Type} [Fintype P₀] {pairMap : P₀ → Bool → H} {h : ℕ} (hC : HasBoundedTranslationRouting f₁ d β ld lam)
-    (hh : ∀ b u, #{p | pairMap p b = u} ≤ h) : ∃ C : ℕ, ∀ al : P₀ → ℕ, ∃ (r : ℕ) (be : H × G₁ → ℕ),
+lemma exists_routing {P₀ : Type} [Fintype P₀] {endpoints : P₀ → Bool → H} {h : ℕ} (hC : HasBoundedTranslationRouting f₁ d β ld lam)
+    (hh : ∀ b u, #{p | endpoints p b = u} ≤ h) : ∃ C : ℕ, ∀ al : P₀ → ℕ, ∃ (r : ℕ) (be : H × G₁ → ℕ),
     r ≤ C * (∑ p, al p + 1) ∧ (∀ p, be p ≤ C * (∑ p, al p + 1)) ∧
     card G₁ * ∑ u, ∑ i, be (u, i) ^ 2 + d * (card H * (d * (r * card H * ld) ^ 2)) ≤
-      2 * lam * h * ∑ p, al p ^ 2 + C ∧ routingRealizes f₁ pairMap β C al r be := by
+      2 * lam * h * ∑ p, al p ^ 2 + C ∧ routingRealizes f₁ endpoints β C al r be := by
   obtain ⟨C, hC⟩ := hC
   refine ⟨C, fun al => ?_⟩
-  obtain ⟨r, be, h0, h1, h2, h3⟩ := hC (Σ p, Fin (al p)) (pairMap ·.1 false) (pairMap ·.1 true)
+  obtain ⟨r, be, h0, h1, h2, h3⟩ := hC (Σ p, Fin (al p)) (endpoints ·.1 false) (endpoints ·.1 true)
   simp only [Fintype.card_sigma, Fintype.card_fin] at h0 h1 h3
   refine ⟨r, be, h0, h1, h2.trans ?_, fun 𝓦 Λ z cl hz hz' => ?_⟩
-  · have k : ∀ b, ∑ u, o097893 (fun t : Σ p, Fin (al p) => pairMap t.1 b = u) ^ 2 ≤ h * ∑ p, al p ^ 2 := fun b => by
+  · have k : ∀ b, ∑ u, o097893 (fun t : Σ p, Fin (al p) => endpoints t.1 b = u) ^ 2 ≤ h * ∑ p, al p ^ 2 := fun b => by
       rw [← Nat.cast_le (α := ℝ)]
       push_cast
-      refine (sum_le_sum fun u _ => (le_of_eq ?_).trans ((filtered_sum_sq_le (pairMap · b = u) fun p => (al p : ℝ)).trans
+      refine (sum_le_sum fun u _ => (le_of_eq ?_).trans ((filtered_sum_sq_le (endpoints · b = u) fun p => (al p : ℝ)).trans
         (mul_le_mul_of_nonneg_right (Nat.cast_le.2 (hh b u)) (sum_nonneg fun _ _ => by positivity)))).trans
         (le_of_eq ?_)
       · rw [count_eq_sum_indicator, Fintype.sum_sigma]; simp [apply_ite Finset.card]
@@ -107,7 +107,7 @@ lemma exists_routing {P₀ : Type} [Fintype P₀] {pairMap : P₀ → Bool → H
   obtain ⟨lv, op, boundExponent, hKAddTwo, hExtensionBound⟩ := exists_aux_extension hg (fun p => (h1 p).trans hz') hz'
     (((Fin.castLEEmb hr).prodMap (.refl H)).prodMap (.refl (Bool × Fin β)))
     (fun y => ∀ (q : Fin r × H) v t, y v (q, true, t) = y (v + q.2) (q, false, t))
-    (f := fun x => indicator2 (∀ p (j : Fin z), j < al p → x (pairMap p false) (cl p false j) = x (pairMap p true) (cl p true j)))
+    (f := fun x => indicator2 (∀ p (j : Fin z), j < al p → x (endpoints p false) (cl p false j) = x (endpoints p true) (cl p true j)))
     fun x => by
       simp only [prod_boolIndicator] at he
       refine Eq.trans (bool_indicator_congr ⟨fun h t => ?_, fun h p j hj => ?_⟩) (he x)
@@ -124,20 +124,20 @@ lemma decodable_dependent_map [Fact (2 ≤ z)] {Γ : ValueContext (Fin z) z} {R 
     {p : T → Prop} (hp : ∀ ω, p (ν ω)) (g : ∀ s, p s → α) : IsCheapDecodable Γ c fun ω => g (ν ω) (hp ω) :=
   (h.map fun s => if hs : p s then g s hs else g (ν 0) (hp 0)).congr fun ω => by simp [hp ω]
 
-lemma route_lift {P₀ : Type} [Fintype P₀] {pairMap : P₀ → Bool → H} {C : ℕ} {degreeBound3 : (P₀ → ℕ) → ℕ}
-    {be : (P₀ → ℕ) → H × G₁ → ℕ} (hp : ∀ al, routingRealizes f₁ pairMap β C al (degreeBound3 al) (be al)) {𝒜 : ExpansionContext} {X X' R Λ : Type}
+lemma route_lift {P₀ : Type} [Fintype P₀] {endpoints : P₀ → Bool → H} {C : ℕ} {shiftLength : (P₀ → ℕ) → ℕ}
+    {be : (P₀ → ℕ) → H × G₁ → ℕ} (hp : ∀ al, routingRealizes f₁ endpoints β C al (shiftLength al) (be al)) {𝒜 : ExpansionContext} {X X' R Λ : Type}
     [Fintype X] [Fintype X'] [Fintype R] [Fintype Λ] (ε : X' × H ≃ X) {c c₁ N N' : ℕ} {TaggedIndex : (R → F) → Prop}
-    {V : (R → F) → (𝒜.BoxInputIndex → 𝒜.W) → LaurentPoly} {q : (R → F) → (X → Λ → 𝒜.W) → Prop} {al : X' → (R → F) → P₀ → ℕ}
+    {V : (R → F) → (𝒜.ExtraInput → 𝒜.W) → LaurentPoly} {q : (R → F) → (X → Λ → 𝒜.W) → Prop} {al : X' → (R → F) → P₀ → ℕ}
     (ho : ∀ o, IsCheapDecodable 𝒜.Γ c₁ (al o)) {cl : X' → P₀ → Bool → Fin 𝒜.z → Λ} (h1 : ∀ o ω p, al o ω p ≤ 𝒜.z)
     (h2 : ∀ o ω, C * (∑ p, al o ω p + 1) ≤ 𝒜.z) (hN : ∀ ω, TaggedIndex ω → ∑ o, C * (∑ p, al o ω p + 1) ≤ N')
     (h : HasLocalProductExpansion 𝒜 c N TaggedIndex V fun ω a => indicator2 (q ω a ∧ ∀ o p (j : Fin 𝒜.z), j < al o ω p →
-      a (ε (o, pairMap p false)) (cl o p false j) = a (ε (o, pairMap p true)) (cl o p true j))) :
+      a (ε (o, endpoints p false)) (cl o p false j) = a (ε (o, endpoints p true)) (cl o p true j))) :
     ∃ (Λ' : Type) (_ : Fintype Λ') (μ : Λ → Λ') (card_fin_fun_le_pow_self : H → (H × G₁) × Fin 𝒜.z → Λ')
-      (hAdmissible4 : H → Fin 𝒜.z × H → Bool × Fin β → Λ'),
+      (slotLabel : H → Fin 𝒜.z × H → Bool × Fin β → Λ'),
       HasLocalProductExpansion 𝒜 (c + c₁ + (2 * card H + 2 * β + card (H × G₁) + 9)) (N + card H * (2 * β * card H + 1) * N') TaggedIndex V
         fun ω (a : X → Λ' → 𝒜.W) => indicator2 ((q ω (fun x l => a x (μ l)) ∧
           ∀ o, GroundRelation (permutationEdgeEndpoint f₁) (be (al o ω)) fun v s => a (ε (o, v)) (card_fin_fun_le_pow_self v s)) ∧
-          ∀ o, shiftConsistent hAdmissible4 (degreeBound3 (al o ω)) fun v => a (ε (o, v))) := by
+          ∀ o, shiftConsistent slotLabel (shiftLength (al o ω)) fun v => a (ε (o, v))) := by
   choose lv op hg using fun o (s : P₀ → ℕ) (hs : (∀ p, s p ≤ 𝒜.z) ∧ C * (∑ p, s p + 1) ≤ 𝒜.z) =>
     hp s 𝒜.currentFamily Λ 𝒜.z (cl o) hs.1 hs.2
   have hU : Condition 𝒜.z (card H + 2 * β + card (H × G₁) + 6) (routeSlots 𝒜.z β H G₁) :=

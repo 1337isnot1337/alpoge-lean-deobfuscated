@@ -18,7 +18,7 @@ variable {A B C : Type}
 structure IsSupportSelector (pos : A → EuclideanPlane) (T : Set A) (s : ℝ → A) : Prop where
   mem : ∀ θ, s θ ∈ T
   max : ∀ θ, ∀ a ∈ T, directionalProjection θ (pos a) ≤ directionalProjection θ (pos (s θ))
-  measurable_coe_real : ∀ a, MeasurableSet {θ | s θ = a}
+  measurableFiber : ∀ a, MeasurableSet {θ | s θ = a}
 
 theorem exists_support_selector (pos : A → EuclideanPlane) {T : Set A} (hT : T.Finite) (hNonzero : T.Nonempty) :
     ∃ s, IsSupportSelector pos T s := by
@@ -57,29 +57,29 @@ theorem IsSupportSelector.support_eq_projection {pos : A → EuclideanPlane} {T 
   le_antisymm (PlanarSupport.support_le_of_projection_le ⟨_, Set.mem_image_of_mem pos (h.mem θ)⟩ (by rintro _ ⟨a, ha, rfl⟩; exact h.max θ a ha))
     (PlanarSupport.projection_le_support (hT.image pos).isBounded ⟨_, h.mem θ, rfl⟩ θ)
 
-variable (node : A → B) (pos : A → EuclideanPlane) (indexOf : A → Option C) (indexNode : C → B)
+variable (node : A → B) (pos : A → EuclideanPlane) (indexOf : A → Option C) (nodeOf : C → B)
 
-def outsideClass (i : C) : Set A := {a | node a = indexNode i ∧ indexOf a ≠ some i}
+def outsideClass (i : C) : Set A := {a | node a = nodeOf i ∧ indexOf a ≠ some i}
 
-def Pair : Type := {j : C × A × A // indexOf j.2.1 = some j.1 ∧ j.2.2 ∈ outsideClass node indexOf indexNode j.1}
+def Pair : Type := {j : C × A × A // indexOf j.2.1 = some j.1 ∧ j.2.2 ∈ outsideClass node indexOf nodeOf j.1}
 
-variable {node indexOf indexNode}
+variable {node indexOf nodeOf}
 
 namespace Pair
-variable (j : Pair node indexOf indexNode)
+variable (j : Pair node indexOf nodeOf)
 
 def classIndex : C := j.1.1
 def selectedPoint : A := j.1.2.1
 def outsidePoint : A := j.1.2.2
 
 theorem selected_class_eq : indexOf j.selectedPoint = some j.classIndex := j.2.1
-theorem outside_mem : j.outsidePoint ∈ outsideClass node indexOf indexNode j.classIndex := j.2.2
+theorem outside_mem : j.outsidePoint ∈ outsideClass node indexOf nodeOf j.classIndex := j.2.2
 
-theorem ext' {j j' : Pair node indexOf indexNode} (hk : j.selectedPoint = j'.selectedPoint) (hx : j.classIndex = j'.classIndex → j.outsidePoint = j'.outsidePoint) : j = j' := by
+theorem ext' {j j' : Pair node indexOf nodeOf} (hk : j.selectedPoint = j'.selectedPoint) (hx : j.classIndex = j'.classIndex → j.outsidePoint = j'.outsidePoint) : j = j' := by
   have hc : j.classIndex = j'.classIndex := Option.some.inj (j.selected_class_eq.symm.trans (hk ▸ j'.selected_class_eq))
   exact Subtype.ext (Prod.ext hc (Prod.ext hk (hx hc)))
 
-theorem finite_pairs [Finite A] [Finite C] : Finite (Pair node indexOf indexNode) := Subtype.finite
+theorem finite_pairs [Finite A] [Finite C] : Finite (Pair node indexOf nodeOf) := Subtype.finite
 
 variable (k : B → ℝ → A) (x : C → ℝ → A)
 
@@ -93,34 +93,34 @@ end Pair
 
 variable {pos} {k : B → ℝ → A} {x : C → ℝ → A}
 
-structure SupportSelectors (node : A → B) (pos : A → EuclideanPlane) (indexOf : A → Option C) (indexNode : C → B) (k : B → ℝ → A)
+structure SupportSelectors (node : A → B) (pos : A → EuclideanPlane) (indexOf : A → Option C) (nodeOf : C → B) (k : B → ℝ → A)
     (x : C → ℝ → A) : Prop where
-  hNodeOfIndex : ∀ a i, indexOf a = some i → node a = indexNode i
+  hNodeOfIndex : ∀ a i, indexOf a = some i → node a = nodeOf i
   top : ∀ b, IsSupportSelector pos {a | node a = b} (k b)
-  out : ∀ i, IsSupportSelector pos (outsideClass node indexOf indexNode i) (x i)
+  out : ∀ i, IsSupportSelector pos (outsideClass node indexOf nodeOf i) (x i)
 
 namespace SupportSelectors
-variable (h : SupportSelectors node pos indexOf indexNode k x)
+variable (h : SupportSelectors node pos indexOf nodeOf k x)
 include h
 
-theorem selected_node_eq (j : Pair node indexOf indexNode) : node j.selectedPoint = indexNode j.classIndex := h.hNodeOfIndex _ _ j.selected_class_eq
+theorem selected_node_eq (j : Pair node indexOf nodeOf) : node j.selectedPoint = nodeOf j.classIndex := h.hNodeOfIndex _ _ j.selected_class_eq
 
-theorem directional_loss_nonneg (j : Pair node indexOf indexNode) (θ : ℝ) : 0 ≤ j.directionalLoss pos k x θ := by
+theorem directional_loss_nonneg (j : Pair node indexOf nodeOf) (θ : ℝ) : 0 ≤ j.directionalLoss pos k x θ := by
   refine Set.indicator_nonneg (fun θ hθ => sub_nonneg.2 ?_) θ
   have := (h.top (node j.selectedPoint)).max θ j.outsidePoint (j.outside_mem.1.trans (h.selected_node_eq j).symm)
   rwa [hθ.1] at this
 
-theorem directional_loss_integrable (j : Pair node indexOf indexNode) :
+theorem directional_loss_integrable (j : Pair node indexOf nodeOf) :
     IntervalIntegrable (j.directionalLoss pos k x) volume 0 (2 * Real.pi) := by
-  have hm : MeasurableSet (j.selectionAngles k x) := ((h.top _).measurable_coe_real _).inter ((h.out _).measurable_coe_real _)
+  have hm : MeasurableSet (j.selectionAngles k x) := ((h.top _).measurableFiber _).inter ((h.out _).measurableFiber _)
   have hi : IntervalIntegrable (fun θ => directionalProjection θ (pos j.selectedPoint) - directionalProjection θ (pos j.outsidePoint)) volume 0 (2 * Real.pi) :=
     ((PlanarSupport.continuous_projection_angle _).fun_sub (PlanarSupport.continuous_projection_angle _)).intervalIntegrable _ _
   exact ⟨hi.1.indicator hm, hi.2.indicator hm⟩
 
-theorem averaged_pair_nonneg (j : Pair node indexOf indexNode) : 0 ≤ j.lossWeight pos k x :=
+theorem averaged_pair_nonneg (j : Pair node indexOf nodeOf) : 0 ≤ j.lossWeight pos k x :=
   div_nonneg (intervalIntegral.integral_nonneg Real.two_pi_pos.le fun θ _ => h.directional_loss_nonneg j θ) zero_le_two
 
-def activePair {b : B} {θ : ℝ} {i : C} (hi : indexOf (k b θ) = some i) : Pair node indexOf indexNode :=
+def activePair {b : B} {θ : ℝ} {i : C} (hi : indexOf (k b θ) = some i) : Pair node indexOf nodeOf :=
   ⟨(i, k b θ, x i θ), hi, (h.out i).mem θ⟩
 
 theorem active_pair_loss {b : B} {θ : ℝ} {i : C} (hi : indexOf (k b θ) = some i) :
@@ -128,19 +128,19 @@ theorem active_pair_loss {b : B} {θ : ℝ} {i : C} (hi : indexOf (k b θ) = som
   have hb : node (k b θ) = b := (h.top b).mem θ
   exact Set.indicator_of_mem (s := (h.activePair hi).selectionAngles k x) ⟨congrArg (k · θ) hb, rfl⟩ _
 
-theorem loss_eq_zero_of_ne_active {b : B} {θ : ℝ} {j : Pair node indexOf indexNode} (hb : node j.selectedPoint = b)
+theorem loss_eq_zero_of_ne_active {b : B} {θ : ℝ} {j : Pair node indexOf nodeOf} (hb : node j.selectedPoint = b)
     (hj : ∀ hi : indexOf (k b θ) = some j.classIndex, j ≠ h.activePair hi) : j.directionalLoss pos k x θ = 0 := by
   refine Set.indicator_of_notMem (fun hθ => ?_) _
   have hk : k b θ = j.selectedPoint := hb ▸ hθ.1
   exact hj (hk ▸ j.selected_class_eq) (Pair.ext' hk.symm fun _ => hθ.2.symm)
 
-variable [Finite A] [Fintype (Pair node indexOf indexNode)]
+variable [Finite A] [Fintype (Pair node indexOf nodeOf)]
 
 private theorem sum_loss_eq_support_sub [DecidableEq C] (i : C) (θ : ℝ) :
-    ∑ j : Pair node indexOf indexNode with j.classIndex = i, j.directionalLoss pos k x θ =
-      supportFunction (pos '' {a | node a = indexNode i}) θ - supportFunction (pos '' outsideClass node indexOf indexNode i) θ := by
+    ∑ j : Pair node indexOf nodeOf with j.classIndex = i, j.directionalLoss pos k x θ =
+      supportFunction (pos '' {a | node a = nodeOf i}) θ - supportFunction (pos '' outsideClass node indexOf nodeOf i) θ := by
   rw [(h.top _).support_eq_projection (Set.toFinite _), (h.out _).support_eq_projection (Set.toFinite _)]
-  by_cases hi : indexOf (k (indexNode i) θ) = some i
+  by_cases hi : indexOf (k (nodeOf i) θ) = some i
   · have hcap : (h.activePair hi).classIndex = i := rfl
     rw [sum_eq_single_of_mem (h.activePair hi) (mem_filter.2 ⟨mem_univ _, hcap⟩), h.active_pair_loss]
     intro j hj hNonzero
@@ -153,8 +153,8 @@ private theorem sum_loss_eq_support_sub [DecidableEq C] (i : C) (θ : ℝ) :
       exact h.loss_eq_zero_of_ne_active (h.selected_node_eq j) fun hi' => absurd hi' hi
 
 theorem sum_weights_eq_integral_sub [DecidableEq C] (i : C) :
-    ∑ j : Pair node indexOf indexNode with j.classIndex = i, j.lossWeight pos k x =
-    halfSupportIntegral2 (pos '' {a | node a = indexNode i}) - halfSupportIntegral2 (pos '' outsideClass node indexOf indexNode i) := by
+    ∑ j : Pair node indexOf nodeOf with j.classIndex = i, j.lossWeight pos k x =
+    halfSupportIntegral2 (pos '' {a | node a = nodeOf i}) - halfSupportIntegral2 (pos '' outsideClass node indexOf nodeOf i) := by
   have hc : ∀ T : Set A, IntervalIntegrable (supportFunction (pos '' T)) volume 0 (2 * Real.pi) := fun T =>
     (continuous_supportFun ((Set.toFinite T).image pos).isBounded).intervalIntegrable _ _
   simp only [Pair.lossWeight, halfSupportIntegral2]
@@ -162,11 +162,11 @@ theorem sum_weights_eq_integral_sub [DecidableEq C] (i : C) :
     ← intervalIntegral.integral_sub (hc _) (hc _)]
   simp only [h.sum_loss_eq_support_sub]
 
-abbrev interpolatedPoints (pos : A → EuclideanPlane) (t : Pair node indexOf indexNode → ℝ) (b : B) : Set EuclideanPlane :=
+abbrev interpolatedPoints (pos : A → EuclideanPlane) (t : Pair node indexOf nodeOf → ℝ) (b : B) : Set EuclideanPlane :=
   pos '' {a | node a = b ∧ indexOf a = none} ∪
-    (fun j => AffineMap.lineMap (pos j.selectedPoint) (pos j.outsidePoint) (t j)) '' {j : Pair node indexOf indexNode | node j.selectedPoint = b}
+    (fun j => AffineMap.lineMap (pos j.selectedPoint) (pos j.outsidePoint) (t j)) '' {j : Pair node indexOf nodeOf | node j.selectedPoint = b}
 
-private theorem support_sub_loss_le_moved_support [DecidableEq B] (t : Pair node indexOf indexNode → ℝ) (b : B) (θ : ℝ) :
+private theorem support_sub_loss_le_moved_support [DecidableEq B] (t : Pair node indexOf nodeOf → ℝ) (b : B) (θ : ℝ) :
     supportFunction (pos '' {a | node a = b}) θ - ∑ j with node (Pair.selectedPoint j) = b, t j * Pair.directionalLoss pos j k x θ ≤
       supportFunction (interpolatedPoints pos t b) θ := by
   have hNodeSetBounded : IsBounded (interpolatedPoints pos t b) := (Set.toFinite _).isBounded
@@ -188,7 +188,7 @@ private theorem support_sub_loss_le_moved_support [DecidableEq B] (t : Pair node
       obtain rfl : i = j.classIndex := Option.some.inj (hi.symm.trans hi')
       exact hNonzero
 
-theorem ratio_scalar_descends [DecidableEq B] (t : Pair node indexOf indexNode → ℝ) (b : B) :
+theorem ratio_scalar_descends [DecidableEq B] (t : Pair node indexOf nodeOf → ℝ) (b : B) :
     halfSupportIntegral2 (pos '' {a | node a = b}) - ∑ j with node (Pair.selectedPoint j) = b, t j * Pair.lossWeight pos j k x ≤
       halfSupportIntegral2 (interpolatedPoints pos t b) := by
   have hNodeImageIntegrable : IntervalIntegrable (supportFunction (pos '' {a | node a = b})) volume 0 (2 * Real.pi) :=

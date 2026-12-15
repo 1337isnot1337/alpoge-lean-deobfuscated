@@ -56,14 +56,14 @@ private theorem four_hundred_mul_pow_le_cube {Q t : ℝ} (hQ : 100 ≤ Q) (ht : 
     _ ≤ (Q ^ 200) ^ 3 := by rw [← pow_mul]; exact pow_le_pow_right₀ (by linarith) (by norm_num)
     _ ≤ t ^ 3 := by gcongr
 
-theorem sizeGrid_range_and_card_bound {n b C Q : ℕ} {c₀ J t : ℝ} (hPowLe : LargeScaleConditions n b C c₀ J t) (hQ : 100 ≤ Q)
+theorem sizeGrid_range_and_card_bound {n b C Q : ℕ} {c₀ J t : ℝ} (hEventually17 : LargeScaleConditions n b C c₀ J t) (hQ : 100 ≤ Q)
     (hn : n ≤ Q) (ht : (Q : ℝ) ^ 200 ≤ t) :
     (∀ z ∈ scaleSizes J t Q, t ^ 2 ≤ z ∧ z ≤ 2 * J) ∧
       100 * (n : ℝ) * (scaleSizes J t Q).card ≤ t ^ 3 := by
   have hQ' : (100 : ℝ) ≤ Q := by exact_mod_cast hQ
   have hQLeT : (Q : ℝ) ≤ t := (le_self_pow₀ (by linarith) (by norm_num)).trans ht
-  have hIndexJ : 8 * t ^ 2 ≤ J := eight_mul_sq_le_of_pow_le (by linarith) hPowLe.hPowB
-  have hJNonneg : 0 ≤ J := by linarith [hPowLe.hJLarge]
+  have hIndexJ : 8 * t ^ 2 ≤ J := eight_mul_sq_le_of_pow_le (by linarith) hEventually17.hPowB
+  have hJNonneg : 0 ≤ J := by linarith [hEventually17.hJLarge]
   have h12 : 100 ≤ (Q : ℝ) ^ 12 := hQ'.trans (le_self_pow₀ (by linarith) (by norm_num))
   have h13 : 100 ≤ (Q : ℝ) ^ 13 := hQ'.trans (le_self_pow₀ (by linarith) (by norm_num))
   have hDivPowTwelveLe : J / (Q : ℝ) ^ 12 ≤ J / 100 := div_le_div_of_nonneg_left hJNonneg (by norm_num) h12

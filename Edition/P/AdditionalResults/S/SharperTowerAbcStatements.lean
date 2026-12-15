@@ -16,6 +16,6 @@ def AbcLogarithmicGap : Prop := ∀ a b c : ℕ, 0 < a → 0 < b → a.Coprime b
   78 < Real.logb 2 (Real.logb 2 (Real.logb 2 c)) →
   Real.log c - Real.log (abcRadical (a * b * c)) ≤ 12 * Real.log c / (Real.logb 2 (Real.logb 2 (Real.logb 2 c)) - 78)
 
-def UniformDoubleTower : Prop := ∀ d t : ℕ, FieldInequalityAt d (1 / (t + 1)) (expTower 2 (2500 * 2 ^ d * (t + 2)) : ℕ)
+def NumberFieldAbcDoubleTower : Prop := ∀ d t : ℕ, FieldInequalityAt d (1 / (t + 1)) (expTower 2 (2500 * 2 ^ d * (t + 2)) : ℕ)
 
 end StatementData

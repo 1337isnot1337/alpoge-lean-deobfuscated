@@ -22,17 +22,17 @@ end levelWitnessLift
 theorem approximate_weighted_points : levelWitnessLift := by
   intro K A d C n j s _ _ _ 𝒮 ε₁ ε₂ D₁ D₂ U hA hs hj hFirstBound hSecondBound
   have ok := hs.ok
-  obtain ⟨C', rfl, hProduct3⟩ := ArithmeticCore.Scales.exists_rat_approx_add_reduction (C₀ := 10) hA le_rfl 1 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
-  have hProduct3 := ArithmeticCore.Scales.eventually_scale_iff.1 hProduct3 s ok
+  obtain ⟨C', rfl, hMeasurable2⟩ := ArithmeticCore.Scales.exists_rat_approx_add_reduction (C₀ := 10) hA le_rfl 1 (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))
+  have hMeasurable2 := ArithmeticCore.Scales.eventually_scale_iff.1 hMeasurable2 s ok
   have hw := ArithmeticCore.Scales.eventually_scale_iff.1 ArithmeticCore.Scales.eventually_unitIntervalModel s ok
   have hEventually := ArithmeticCore.Scales.eventually_scale_iff.1 (ArithmeticCore.Scales.eventually_mul_log_pow_le_lambda 8 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))
     (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega))) s ok
   obtain ⟨ht, hScalePos, hScaleSpec⟩ := ArithmeticCore.Scales.eventually_scale_iff.1 ArithmeticCore.Scales.eventually_scale_pos s ok
   rw [pow_one] at hEventually
-  have hlo : 0 ≤ lo (ArithmeticCore.Scales.etaOfScale s) s.lam := by linarith [hw.lower_scale_ge_fifteen_sixteenths]
+  have hlo : 0 ≤ lo (ArithmeticCore.Scales.etaOfScale s) s.lam := by linarith [hw.lamLower]
   have e : (lowerScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam : ℝ) = lo (ArithmeticCore.Scales.etaOfScale s) s.lam := Real.coe_toNNReal _ hlo
   have hJGeOne : 1 ≤ s.J := by linarith
-  obtain ⟨w, hw₀, -, hReductionBound⟩ := hProduct3 U.y₁ U.y₂ _ _ _ _ U.hRatOne U.hRatTwo (by linarith) (by linarith)
+  obtain ⟨w, hw₀, -, hReductionBound⟩ := hMeasurable2 U.y₁ U.y₂ _ _ _ _ U.hRatOne U.hRatTwo (by linarith) (by linarith)
     (by nlinarith) (by nlinarith)
   set c := lowerScaleNN (ArithmeticCore.Scales.etaOfScale s) s.lam
   have hz := hw₀.smul hA c
@@ -68,9 +68,9 @@ theorem approximate_weighted_points : levelWitnessLift := by
   · have hti : lo (ArithmeticCore.Scales.etaOfScale s) s.lam * s.invLambdaPow 1 ≤ 1 := by
       rw [Sc.invLambdaPow, pow_one, ← div_eq_mul_inv, div_le_one (by linarith)]
       exact hw.lo_le
-    refine ((U.hTransport2.conj2 U.lift₂).conj2 hReductionBound).mono le_rfl fun p ⟨⟨h₁, h₂⟩, h₃⟩ v => ?_
+    refine ((U.hApproxFirst.conj2 U.lift₂).conj2 hReductionBound).mono le_rfl fun p ⟨⟨h₁, h₂⟩, h₃⟩ v => ?_
     rw [reduce_smul_action]
-    refine LevelStepLifting.shiftedStep_approx_rename (𝒮 p) hj ⟨zero_le_one, le_rfl⟩ U.hLocX U.hLocPair (fun E E' hE hEPrime => ?_) _ (U.hat p v).1
+    refine LevelStepLifting.shiftedStep_approx_rename (𝒮 p) hj ⟨zero_le_one, le_rfl⟩ U.hLocX U.hLoc18 (fun E E' hE hEPrime => ?_) _ (U.hat p v).1
       (U.hat p v).2
     rw [LevelStepLifting.component2, ImportedHeightTransferSite.pushforward_smul, ImportedHeightTransferSite.pushforward_add, ArithmeticModel.reduce_smul, MetricCone.dist_smul_smul, e]
     have h₄ := (dist_triangle _ _ _).trans (add_le_add h₃ (dist_box_eq_of_compatible _ _ ((𝒮 p).shiftIncrement ((𝒮 p).T.interpolated j 1 E))

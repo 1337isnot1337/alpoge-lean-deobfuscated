@@ -40,10 +40,10 @@ structure Setup2 (F : Flat) {S C : Type} (𝒱 : Ultrafilter S) {𝒜 : S → Ty
   radius2 : BoundedSupport (𝒱 : Filter S) u
   input_bound_double_exp : BoundedPairing F (𝒱 : Filter S) u fun (_ : Unit) σ => Compatibility.basis2 (𝒜 σ)
   plain : ∀ᶠ σ in (𝒱 : Filter S), (u c₀ σ).IsBasis2
-  hApprox6 : ConvergesToForm F (A := fun z : ℕ × S => 𝒜 z.2) (ultrafilterProd hyperUltrafilter 𝒱 : Filter (ℕ × S)) 1 (scaledSeq u)
+  convergesToForm : ConvergesToForm F (A := fun z : ℕ × S => 𝒜 z.2) (ultrafilterProd hyperUltrafilter 𝒱 : Filter (ℕ × S)) 1 (scaledSeq u)
     (fun _ z => Compatibility.basis2 (𝒜 z.2)) r
 
-section booleanVertices
+section FiniteTypes
 variable {A B : Type} [Fintype A] [Fintype B]
 
 theorem trivial_radius_eq_zero : (Compatibility.basis2 A).radius2 = 0 := by simp [Compatibility.radius2, Compatibility.basis2]
@@ -58,7 +58,7 @@ theorem pair_trivial_ex_eq_one (F : Flat) [Nonempty A] {e : Compatibility A} (h 
     (pair2 1 (Compatibility.basis2 A) e).ex F 1 = 1 :=
   (le_antisymm ((pair_mono (.refl2 _) h.1).ex_le F one_pos) ((pair_mono (.refl2 _) h.2).ex_le F one_pos)).trans
     (ex_identity_pair_eq_one F zero_le_one 1)
-end booleanVertices
+end FiniteTypes
 
 variable {F : Flat} {S C : Type} {𝒱 : Ultrafilter S} {𝒜 : S → Type} [∀ σ, Fintype (𝒜 σ)]
   {u : C → ∀ σ, Compatibility (𝒜 σ)} {c₀ : C} {r : TaggedMatrixRank C Unit}
@@ -79,13 +79,13 @@ include hF in
 theorem realizes_all_scales {s : ℝ} (hs : 0 < s) : ConvergesToForm F (A := fun z : ℕ × S => 𝒜 z.2) (ultrafilterProd hyperUltrafilter 𝒱 : Filter (ℕ × S)) s
     (scaledSeq u) (fun _ z => Compatibility.basis2 (𝒜 z.2)) r := by
   obtain ⟨r', -, h⟩ := exists_eigen_of_tagged_limits hF W.radius2 W.input_bound_double_exp
-  exact realizes_of_triangle W.hApprox6 (h 1 one_pos) (h s hs)
+  exact realizes_of_triangle W.convergesToForm (h 1 one_pos) (h s hs)
 
 include hF in
 theorem norm_shift_height {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → Tag Unit) (a : ι → C) (m : Matrix κ ι ℚ) (c : ℝ) :
     (r.N b (fun i => ⟨a i, c⟩) m : ℝ) = Real.exp c * r.N b (fun i => ⟨a i, 0⟩) m := by
   obtain ⟨r', stackedShiftMatrix, h⟩ := exists_eigen_of_tagged_limits hF W.radius2 W.input_bound_double_exp
-  rw [norm_eq_of_realizes W.hApprox6 (h 1 one_pos), norm_eq_of_realizes W.hApprox6 (h 1 one_pos), ← stackedShiftMatrix.col]
+  rw [norm_eq_of_realizes W.convergesToForm (h 1 one_pos), norm_eq_of_realizes W.convergesToForm (h 1 one_pos), ← stackedShiftMatrix.col]
   simp only [Function.comp_def, Tag.up, zero_add]
 
 theorem eventually_nonempty : ∀ᶠ z in (ultrafilterProd hyperUltrafilter 𝒱 : Filter (ℕ × S)), Nonempty (𝒜 z.2) :=
@@ -95,7 +95,7 @@ theorem eventually_plain : ∀ᶠ z in (ultrafilterProd hyperUltrafilter 𝒱 : 
   eventually_ultrafilterProd_iff.2 (Eventually.of_forall fun _ => W.plain.mono fun _ h => identity_scale_eqv_identity h (by positivity))
 
 theorem one_eq_exp : r.one2 ⟨(), 0⟩ ⟨c₀, 0⟩ = 1 := by
-  refine tendsto_nhds_unique (W.hApprox6.one2 F c₀ ()) (tendsto_const_nhds.congr' ?_)
+  refine tendsto_nhds_unique (W.convergesToForm.one2 F c₀ ()) (tendsto_const_nhds.congr' ?_)
   filter_upwards [W.eventually_plain, W.eventually_nonempty] with z hz hA
   exact (pair_trivial_ex_eq_one F hz).symm
 
@@ -107,7 +107,7 @@ theorem norm_height_scale_lower {l : ℝ} (h0 : 0 < l) (h1 : l < 1) {ι ρ : Typ
       r.N (fun _ : ρ => ⟨(), 0⟩) (fun i => ⟨(a i).c, l * (a i).h⟩) v := by
   classical
   have frob := identity_column_gain_interpolation F W.eventually_nonempty W.radius2.scaled W.eventually_plain h0 h1 (W.realizes_all_scales hF h0)
-    W.hApprox6 a v
+    W.convergesToForm a v
   have hD : (0 : ℝ) ≤ r.N (fun _ : ρ => ⟨(), 0⟩) (Sum.elim a fun _ : ρ => ⟨c₀, 0⟩) (Matrix.fromCols v 1) -
       r.N (fun _ : ρ => ⟨(), 0⟩) a v := by
     have := r.col (fun _ : ρ => ⟨(), 0⟩) (Sum.elim a fun _ : ρ => ⟨c₀, 0⟩) a (Matrix.fromCols v 1)
@@ -157,7 +157,7 @@ theorem exists_quotient_lift : ∃ r₂ : TaggedMatrixRank (C × C) Unit,
       fun _ => Eventually.of_forall fun _ => ⟨Compatibility.identity_mul_eqv_identity.2, Compatibility.identity_mul_eqv_identity.1⟩
     rw [scaledSeq, scaledSeq, ← TaggedRankDuality.scale_mul]
     exact ⟨.refl2 _, .refl2 _⟩
-  have product := ConvergesToForm.mul F one_pos W.hApprox6 W.hApprox6 pulled
+  have product := ConvergesToForm.mul F one_pos W.convergesToForm W.convergesToForm pulled
     W.radius2.scaled scaled W.radius2.scaled scaled (W.eventually_nonempty.mono fun _ h => ⟨h, h⟩)
     (fun _ => ⟨(), 0⟩) a v (fun _ => ⟨(), 0⟩) a' v'
   exact (congrArg (fun h => r₂.N (fun _ => ⟨(), h⟩) _ _) (add_zero 0).symm).trans product

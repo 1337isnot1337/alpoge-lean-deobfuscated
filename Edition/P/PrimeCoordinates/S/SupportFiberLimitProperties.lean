@@ -1,7 +1,7 @@
 /- Reading edition
 Studies the limit of Frobenius-iterated support fibres, identifying it with filtration
 fibres and proving continuity, norm and moment formulas, monotonicity, translation,
-singleton and pair cases, and Frobenius and GL₂ equivariance.
+singleton and pair cases, and Frobenius and GL2 equivariance.
 -/
 
 module

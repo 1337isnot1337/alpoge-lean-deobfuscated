@@ -169,9 +169,9 @@ theorem exists_firstMoment_extension_nonempty [Nonempty P] (hw : ∀ ω, 0 ≤ w
 
 theorem exists_asymp_extension_empty [IsEmpty P] (hw1 : ∑ ω, w ω = 1) : ∃ G : TensorValuation (P ⊕ Z), (∀ O, F.AsympMonotone O → G.AsympMonotone O) ∧
     G.comap2 Sum.inl = F ∧ ∀ x, G.val x ≤ mean2 F w σ x := by
-  rcases isEmpty_or_nonempty Ω with hOmegaEmpty | ⟨⟨pt2⟩⟩
+  rcases isEmpty_or_nonempty Ω with hOmegaEmpty | ⟨⟨wordValues⟩⟩
   · simp at hw1
-  refine ⟨F.comap2 (Sum.elim id (σ pt2)), fun O h => TensorValuation.AsympMonotone.comap2 h _, TensorValuation.ext rfl, fun x => le_of_eq ?_⟩
+  refine ⟨F.comap2 (Sum.elim id (σ wordValues)), fun O h => TensorValuation.AsympMonotone.comap2 h _, TensorValuation.ext rfl, fun x => le_of_eq ?_⟩
   rw [← one_mul (TensorValuation.val _ x), ← hw1, sum_mul]
   exact sum_congr rfl fun ω _ => congrArg (fun y => w ω * F.val (mkLabeled x.T y)) (Subsingleton.elim ..)
 

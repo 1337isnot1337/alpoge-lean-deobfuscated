@@ -110,8 +110,8 @@ theorem map_ev_le_of_trunc_le {Γ : A.M.Sub (Fin e)} {H : A.M.Sub (Fin n)} (hInd
   exact map_mono2 _ ((A.map_frobenius_lift2 ℓ _ Γ).trans ((A.transferMap ℓ).mono hIndexJ))
 
 variable {U : ℕ → A.M.Sub Unit} (mono : Monotone U) (top : U n = ⊤) {𝔫 : (A.pl ℓ).T.Sub Unit}
-  (hNe2 : ∀ i : ℕ, (A.pl ℓ).T.scale2 (i * padicValInt ℓ u) (A.transferMap ℓ (U i)) ≤ 𝔫)
-include mono top hNe2
+  (hIdealNeZero : ∀ i : ℕ, (A.pl ℓ).T.scale2 (i * padicValInt ℓ u) (A.transferMap ℓ (U i)) ≤ 𝔫)
+include mono top hIdealNeZero
 
 theorem eval_rel_bound_of_shift_stable {H : A.M.Sub (Fin n)} (hN : commutant_bound_of_pow_sub (shift n) H ≤ H) :
     (A.pl ℓ).T.rel ((A.transferMap ℓ H).map (ev u n)) 𝔫 +
@@ -123,7 +123,7 @@ theorem eval_rel_bound_of_shift_stable {H : A.M.Sub (Fin n)} (hN : commutant_bou
     simp only [hF, this, sigmaTensor_top, inf_top_eq]
   have low : (A.pl ℓ).T.scale2 (padicValInt ℓ (u ^ n)) ((A.pl ℓ).T.o.pow Unit) ≤ 𝔫 := by
     rw [padic_val_int_pow_real, ← lift_top2, ← top]
-    exact hNe2 n
+    exact hIdealNeZero n
   have h := rel_chain_le_growth_increment (H := fun i => A.transferMap ℓ (F i)) (Z := 𝔫.comap2 (ev u n)) (q := padicValInt ℓ u)
     (fun i => (A.pure2 ℓ _).1)
     (fun i => (A.transferMap ℓ).mono (inf_le_inf_left H (sigmaTensor_mono fun j => mono (by omega)))) ?_ (Nat.cast_nonneg _)
@@ -134,7 +134,7 @@ theorem eval_rel_bound_of_shift_stable {H : A.M.Sub (Fin n)} (hN : commutant_bou
     rw [lift_sigmaTensor]
     refine map_inf_comap_le_of_column_maps_le _ _ fun j => ?_
     rw [ev_apply, A.shiftOverlap ℓ _ (A.pure2 ℓ _).1.1 _ (pow_ne_zero _ hu), padic_val_int_pow_real]
-    exact hNe2 j
+    exact hIdealNeZero j
   ·
     have pure := (A.pure2 ℓ (F (i + 1))).1
     rw [← A.shiftOverlap ℓ _ pure.1 u hu, ← add_sub_cancel (shift n) (u • 1)]
@@ -153,7 +153,7 @@ theorem lifted_eval_rel_bound_of_trunc_le {Γ : A.M.Sub (Fin e)} (hlg : FiniteRa
       n * A.localMapDefect ℓ (ev 0 e) Γ + ENNReal.ofReal (padicValInt ℓ u * FiniteRankModel.size2 H) := by
   have low : (A.pl ℓ).T.scale2 (n * padicValInt ℓ u) ((A.pl ℓ).T.o.pow Unit) ≤ 𝔫 := by
     rw [← lift_top2, ← top]
-    exact hNe2 n
+    exact hIdealNeZero n
   have pure := (A.pure2 ℓ (commutant_bound_of_pow_sub (ev u e) Γ)).1
   have mid : (A.transferMap ℓ Γ).map (ev u e) ⊔ (A.pl ℓ).T.scale2 (n * padicValInt ℓ u) (A.transferMap ℓ (commutant_bound_of_pow_sub (ev u e) Γ)) ≤
       (A.pl ℓ).T.scale2 (n * padicValInt ℓ u) ((A.pl ℓ).T.o.pow Unit) ⊔ (A.transferMap ℓ H).map (ev u n) :=
@@ -163,6 +163,6 @@ theorem lifted_eval_rel_bound_of_trunc_le {Γ : A.M.Sub (Fin e)} (hlg : FiniteRa
   rw [MeasuredSystem.rel_sup_eq_right_of_le _ low] at h₂
   refine (add_le_add (((A.pl ℓ).T.rel_triangle _ _ 𝔫).trans (add_le_add (eval_rel_le_sectionMassDefect ℓ hu Γ hlg n) h₂)) le_rfl).trans ?_
   rw [add_assoc]
-  exact add_le_add le_rfl (eval_rel_bound_of_shift_stable ℓ hu mono top hNe2 hN)
+  exact add_le_add le_rfl (eval_rel_bound_of_shift_stable ℓ hu mono top hIdealNeZero hN)
 
 end AuxiliaryTheory.EvaluationDefects

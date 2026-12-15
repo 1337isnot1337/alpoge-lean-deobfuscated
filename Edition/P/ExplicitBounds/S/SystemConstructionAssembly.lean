@@ -19,7 +19,7 @@ def ExistsSystemForSizes : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A
   (𝔖 : Finset ℝ), (∀ z ∈ 𝔖, W.logScale ^ 2 ≤ z ∧ z ≤ 2 * W.scale) →
   100 * (n : ℝ) * 𝔖.card ≤ W.logScale ^ 3 →
   ∃ S : PrimeFrameData d n, PrimeFrameScaleBounds S W.exponent3 W.scale W.logScale ∧ S.sizes = 𝔖 ∧
-    S.scaleParameter2 = W.scaleParameter2 ∧ S.spanningFamily = W.spanningFamily ∧ S.frame2 = W.frame2
+    S.degreeEstimateConstant = W.degreeEstimateConstant ∧ S.spanningFamily = W.spanningFamily ∧ S.frame2 = W.frame2
 
 def SystemOfIngredients : Prop := PrimeWindowAvoidsSmallSet → ApproxPointExists → GramBoundScale →
   ScaleCombinationLaws → CutoffSumComparison → ExistsSystemForSizes
@@ -53,8 +53,8 @@ private theorem budget_ineq_error {t L : ℝ} {k : ℕ} (ht : 20 ≤ t) (hk : 15
 
 theorem system_of_ingredients : SystemOfIngredients := by
   intro hAdmissible hWitness hDensity hEstimates scale_bound A d n W 𝔖 h𝔖 hcard
-  have hL : LargeScaleConditions n W.exponent3 W.logExponent W.scaleParameter2 W.scale W.logScale :=
-    W.exists_cubic_dominant
+  have hL : LargeScaleConditions n W.exponent3 W.logExponent W.degreeEstimateConstant W.scale W.logScale :=
+    W.hLogLarge
   have ht : (20 : ℝ) ≤ W.logScale := by linarith [hL.htLarge.2.1, (n.cast_nonneg : (0 : ℝ) ≤ n)]
   have hOneLeT : 1 ≤ W.logScale := by linarith
   have htJ : ∀ i ≤ 500, W.logScale ^ i ≤ W.scale := fun i hi =>
@@ -89,8 +89,8 @@ theorem system_of_ingredients : SystemOfIngredients := by
   have hK := scale_bound W
   have hPowLeCeil : W.logScale ^ W.exponent3 ≤ (ceilLogPow W.exponent3 W.scale : ℝ) := Nat.le_ceil _
   refine ⟨{
-    scaleParameter2 := W.scaleParameter2
-    hA8 := W.hA8
+    degreeEstimateConstant := W.degreeEstimateConstant
+    hScaleBound29 := W.hScaleBound29
     primeDivisors := scalePrimes W.scale \ coverSet
     bound2 := ⌈W.scale ^ 10⌉₊
     width2 := 11 * W.logScale
@@ -99,7 +99,7 @@ theorem system_of_ingredients : SystemOfIngredients := by
     κ := ackermannBound2 W.scale W.sizeSet
     κ₁ := linearBudget W.scale W.sizeSet
     κ' := CoordinateModels.intervalFirstMomentSum (etaOfScale W.scale) W.sizeSet
-    hKappaNonneg := le_trans (by positivity) hK.1
+    hKNonneg7 := le_trans (by positivity) hK.1
     frameApproximationError := W.frameApproximationError
     spanningFamily := W.spanningFamily
     frame2 := W.frame2
@@ -110,7 +110,7 @@ theorem system_of_ingredients : SystemOfIngredients := by
     frameErrorBound := W.frameErrorBound
     auxiliary_arithmetic_input := fun P hP => (hDensity W).1 P (mem P hP)
     sizes := 𝔖
-    sqLe := fun z hz => (sq_nonneg _).trans (h𝔖 z hz).1
+    hSqLe15 := fun z hz => (sq_nonneg _).trans (h𝔖 z hz).1
     logPowerCutoff := W.logPowerCutoff
     inverseSqrtLogError := W.inverseSqrtLogError
     degreeBudget := W.degreeBudget
@@ -121,18 +121,18 @@ theorem system_of_ingredients : SystemOfIngredients := by
       obtain ⟨h1, h2, h3, -, h5⟩ := hy z hz j
       refine ⟨h1, h2, h3, fun P hP => h5 P (mem P hP) fun hMem => (Finset.mem_sdiff.1 hP).2 ?_⟩
       exact Finset.mem_biUnion.2 ⟨z, hz, Finset.mem_biUnion.2 ⟨j, Finset.mem_univ _, hMem⟩⟩
-    absSum := ⌊W.scale ^ (1 / 4 : ℝ)⌋₊
+    quarterRootScale := ⌊W.scale ^ (1 / 4 : ℝ)⌋₊
     cutoffAt := W.scale ^ 3
     η := W.scale⁻¹ ^ 2
     hOneLeFloor := Nat.le_floor <| by
       rw [Nat.cast_one]; exact Real.one_le_rpow (by linarith) (by norm_num)
-    etaPos := by positivity }, ?_, rfl, rfl, rfl, rfl⟩
+    hWeightPos6 := by positivity }, ?_, rfl, rfl, rfl, rfl⟩
   refine
     { cardLower := hWitnessSet
       hFirst6 := fun P hP => ⟨(hWitnessSpec P (mem P hP)).1, (hWitnessSpec P (mem P hP)).2.1⟩
       bound2 := Nat.le_ceil _
       width2 := rfl
-      scaleParameter2 := hL.htLarge.2.2
+      degreeEstimateConstant := hL.htLarge.2.2
       lam := NNReal.coe_natCast _
       hKBound6 := by dsimp only; exact_mod_cast hK
       frameApproximationError := ?_
@@ -143,13 +143,13 @@ theorem system_of_ingredients : SystemOfIngredients := by
       logPowerBudget := ?_
       scale3 := ⟨by positivity, le_rfl⟩
       sizes := h𝔖
-      absSum := rfl
+      quarterRootScale := rfl
       cutoffAt := rfl
       η := rfl }
   · simp only [ScaleFrameData.frameApproximationError, etaOfScale, NNReal.coe_natCast, ScaleFrameData.logScale]
     exact ⟨by positivity, le_of_eq (by ring)⟩
   · simp only [ScaleFrameData.degreeBudget, NNReal.coe_natCast]
-    have h0 := W.hA8.nonneg
+    have h0 := W.hScaleBound29.nonneg
     refine ⟨by positivity, ?_⟩
     have hX : 4 * W.logScale ^ 19 ≤ W.logScale ^ W.exponent3 := by
       calc 4 * W.logScale ^ 19 ≤ W.logScale * W.logScale ^ 19 := by gcongr; linarith

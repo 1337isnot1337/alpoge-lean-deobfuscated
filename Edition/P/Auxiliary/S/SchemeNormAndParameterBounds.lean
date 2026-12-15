@@ -23,7 +23,7 @@ noncomputable section
 namespace FourVertex
 
 @[reducible] def one2 {a : ℕ} (i : ℕ) (φ : (Fin a → F) → SignType × ℤ) : Val :=
-  { a := a, Target3 := Unit, var := fun _ => i, φ := fun _ => φ }
+  { a := a, Index7 := Unit, var := fun _ => i, φ := fun _ => φ }
 
 lemma norm_combine_le {x w D s : ℕ} {A : Fin (x + 1) → Fin 4 → (Fin w ⊕ BlockCoordinate x w ⊕ Bool × BlockCoordinate (x + 1) w → F) → LaurentPoly}
     (G : Bool → (Fin 4 × BlockCoordinate x w → F) → LaurentPoly) (h : ∀ c v y, norm2 D (A c v y) ≤ 2 ^ (2 * s)) (X) :
@@ -42,19 +42,19 @@ lemma norm_combine_le {x w D s : ℕ} {A : Fin (x + 1) → Fin 4 → (Fin w ⊕ 
   simp only [prod_const, card_univ, Fintype.card_fin, ← pow_mul]
   congr 1; ring
 
-theorem box_of_scheme [V : Val] {E squareCoords Y Index4 complementDigitSum : Type} [Fintype E] [Fintype Index4] [Fintype squareCoords] [Fintype complementDigitSum]
-    {S : Scheme2 (complementDigitSum → F) E squareCoords Y} {x w N i D a σ Z s s' : ℕ} {p : GadgetParams} {φ : (Fin a → F) → SignType × ℤ}
+theorem box_of_scheme [V : Val] {E squareCoords Y StepIndex InputVar : Type} [Fintype E] [Fintype StepIndex] [Fintype squareCoords] [Fintype InputVar]
+    {S : Scheme2 (InputVar → F) E squareCoords Y} {x w N i D a σ Z s s' : ℕ} {p : GadgetParams} {φ : (Fin a → F) → SignType × ℤ}
     (hφ : V.Has2 i φ) (hD : ∀ y, |(φ y).2| ≤ D) (hS : ∀ V i, V.Has2 i φ → S.LocallyRealizable V i)
-    (Q : TriState → squareCoords → ℕ → Prop) (e : Index4 × Y → BlockCoordinate x w) (hw : 0 < w) (hq : card Index4 * card complementDigitSum + N ≤ w)
-    (hm : ∀ cd : Index4 → complementDigitSum → F, wt (S.combinedMask cd (some false)) + wt (S.combinedMask cd (some true)) ≤ x * w)
-    (hN : ∀ cd : Index4 → complementDigitSum → F, S.flagWeightsSatisfy (Q none) cd → wt (S.combinedMask cd none) ≤ N)
-    (h1 : card Index4 + 1 ≤ Z) (h2 : w ≤ Z) (h3 : card (Index4 × E) + (x + 1) * w ≤ Z) (h4 : card (Index4 × E) + N ≤ Z)
+    (Q : TriState → squareCoords → ℕ → Prop) (e : StepIndex × Y → BlockCoordinate x w) (hw : 0 < w) (hq : card StepIndex * card InputVar + N ≤ w)
+    (hm : ∀ cd : StepIndex → InputVar → F, wt (S.combinedMask cd (some false)) + wt (S.combinedMask cd (some true)) ≤ x * w)
+    (hN : ∀ cd : StepIndex → InputVar → F, S.flagWeightsSatisfy (Q none) cd → wt (S.combinedMask cd none) ≤ N)
+    (h1 : card StepIndex + 1 ≤ Z) (h2 : w ≤ Z) (h3 : card (StepIndex × E) + (x + 1) * w ≤ Z) (h4 : card (StepIndex × E) + N ≤ Z)
     (hσ : Z ≤ 2 ^ σ) (hs : 10 ^ 6 * (card squareCoords + 1) * Z * (σ + 2) ^ 3 ≤ s) (hs' : s ≤ s')
     (hp : x + w + 4 * ((x + 1) * w) + 8 * s ≤ p.m)
     (degree_blockSum_ge : ∀ X : Fin 4 × BlockCoordinate x w → F, (∀ t, norm2 D (S.evaluate i (Q t) fun b v r => X (v, e (b, r))) ≤ 2 ^ p.m) →
       IsSplitGadget D i p ((∀ j, X (0, j) = X (2, j)) ∧ ∀ j, X (1, j) = X (3, j))
         fun t => S.evaluate i (Q t) fun b v r => X (v, e (b, r))) : HasFourVertexRepresentation D i p x w s' := by
-  obtain ⟨q⟩ : Nonempty (Index4 × complementDigitSum ⊕ Fin N ↪ Fin w) := Function.Embedding.nonempty_of_card_le (by simpa using hq)
+  obtain ⟨q⟩ : Nonempty (StepIndex × InputVar ⊕ Fin N ↪ Fin w) := Function.Embedding.nonempty_of_card_le (by simpa using hq)
   have ok : (one2 i φ).withinBounds D i (i + 1) := fun _ => ⟨le_rfl, Nat.lt_succ_self _, hD⟩
   have le : (one2 i φ).Le V := fun _ => hφ
   have hOneSpec : S.LocallyRealizable (one2 i φ) i := hS _ _ ⟨(), Function.Embedding.refl _, rfl, fun _ => rfl⟩
@@ -68,7 +68,7 @@ theorem box_of_scheme [V : Val] {E squareCoords Y Index4 complementDigitSum : Ty
     have a1 : (card squareCoords + 1) * Z * 1 ≤ (card squareCoords + 1) * Z * (σ + 2) ^ 3 :=
       Nat.mul_le_mul_left _ (Nat.pow_pos (by omega))
     have a2 := Nat.mul_le_mul_left (card squareCoords + 2) h1
-    rw [Fintype.card_prod Index4 complementDigitSum]
+    rw [Fintype.card_prod StepIndex InputVar]
     nlinarith [Nat.zero_le (card squareCoords * Z)]
   have up : (2 : ℝ) ^ (2 * s) ≤ 2 ^ (2 * s') := pow_le_pow_right₀ one_le_two (by omega)
   have n746359 := fun c v y => @hasSizeBound.norm_from_zero_le (one2 i φ) _ _ _ _ _ _ (hRingSize c v) ok y
@@ -101,7 +101,7 @@ lemma width_params_exist {x x' b n m w : ℕ} (hb : 11 ≤ b) (hn : 6 * (x + 1) 
   have hScaledSuccLeN : 66 * (x + 1) ≤ n := le_trans (by nlinarith) hn
   have hTripleProdLeN : 3 * x' * (b + 2) ≤ n := (Nat.mul_le_mul (show _ ≤ 3 * (x + 1) by omega) (show _ ≤ 2 * b by omega)).trans
     (by linarith)
-  have hMul7 := Nat.mul_le_mul_right m (show 64 * x' ≤ n by omega)
+  have hMulBound20 := Nat.mul_le_mul_right m (show 64 * x' ≤ n by omega)
   have hMulRightM := Nat.mul_le_mul_right m hTripleProdLeN
   have k1_2 := Nat.div_mul_le_self w (12 * n)
   have k2 := Nat.lt_div_mul_add (a := w) (show 0 < 12 * n by omega)
@@ -145,7 +145,7 @@ theorem main_box_bound {x C C' β n b J K : ℕ} {B : SignedDigitExpansion (Fin 
   refine ⟨φ, f1, fun V D i w x' hφ hD ⟨m, hm⟩ hw hx => ?_⟩
   obtain ⟨σ, s1, s2⟩ := intermediate_bounds_of_final_bound x w
   obtain ⟨e⟩ : Nonempty (Fin (x' * m) × Fin n ≃ BlockCoordinate x' w) := Fintype.card_eq.1 (by simp [hm]; ring)
-  obtain ⟨schemeData, hMul7, κ, k1_2, k2⟩ := width_params_exist hb hn hm hw hx
+  obtain ⟨schemeData, hMulBound20, κ, k1_2, k2⟩ := width_params_exist hb hn hm hw hx
   have hProdEqW : x' * m * n = x' * w := by rw [hm]; ring
   have hXPrimeMulWLe : x' * w ≤ x * w := Nat.mul_le_mul_right _ hx
   have hProdCard : card (Fin (x' * m) × ComplexSubfield n) = 6 * (x' * w) := by simp [← hProdEqW]; ring
@@ -170,7 +170,7 @@ theorem main_box_bound {x C C' β n b J K : ℕ} {B : SignedDigitExpansion (Fin 
   have hScaledProdLe : (C + β) * n * (x' * m) ≤ (C + β) * x * w := by
     rw [mul_assoc, mul_assoc, mul_comm n, hProdEqW]
     exact Nat.mul_le_mul_left _ hXPrimeMulWLe
-  obtain ⟨c1, c2⟩ := budget_bounds hC hC' hMul7 k2 hScaledProdLe
+  obtain ⟨c1, c2⟩ := budget_bounds hC hC' hMulBound20 k2 hScaledProdLe
   convert conjunction_expansion_of_spec hB (by rwa [Fintype.card_fin, mul_assoc C]) (by rwa [Fintype.card_fin])
     (by rwa [Fintype.card_fin, mul_assoc C']) _ h using 1
   simp only [(binaryEquiv n).injective.eq_iff, funext_iff, e.surjective.forall, Prod.forall, forall_and]

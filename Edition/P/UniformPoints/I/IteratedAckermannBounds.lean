@@ -21,7 +21,7 @@ theorem ack_iterate_le_ack_succ : ackIterate k j x ≤ ack (k + 1) (j + x) := by
   | succ n ih =>
     rw [ack_iterate_succ, Nat.add_right_comm, ack_succ_succ]
     exact ack_mono_right _ ih
-theorem twice_last_radius_le_twice_total : 2 ^ x ≤ ack 3 x := by
+theorem two_pow_le_ack_three2 : 2 ^ x ≤ ack 3 x := by
   have := Nat.one_le_two_pow (n := x)
   rw [ack_three, pow_add]
   omega
@@ -33,10 +33,10 @@ theorem hundred_le_lam (e : 6 ≤ k) : (x + 2) ^ (x + 2) ≤ ack k x ∧ 250 ≤
     simp only [ack_two] at this
     omega
   have t : x + 2 ≤ 2 ^ (x + 2) := Nat.lt_two_pow_self.le
-  have r : (x + 2) * (x + 2) ≤ ack 3 (ack 3 x) := (Nat.mul_le_mul t t).trans ((pow_add 2 _ _).symm.trans_le ((Nat.pow_le_pow_right two_pos (by omega)).trans twice_last_radius_le_twice_total))
-  refine ⟨(Nat.pow_le_pow_left t _).trans ((pow_mul 2 _ _).symm.trans_le ((Nat.pow_le_pow_right two_pos r).trans (twice_last_radius_le_twice_total.trans p))), le_trans ?_ p⟩
-  have s : 16 ≤ ack 3 (ack 3 x) := (Nat.pow_le_pow_right two_pos (show 4 ≤ ack 3 x by omega)).trans twice_last_radius_le_twice_total
-  exact le_trans (by norm_num) ((Nat.pow_le_pow_right two_pos s).trans twice_last_radius_le_twice_total)
+  have r : (x + 2) * (x + 2) ≤ ack 3 (ack 3 x) := (Nat.mul_le_mul t t).trans ((pow_add 2 _ _).symm.trans_le ((Nat.pow_le_pow_right two_pos (by omega)).trans two_pow_le_ack_three2))
+  refine ⟨(Nat.pow_le_pow_left t _).trans ((pow_mul 2 _ _).symm.trans_le ((Nat.pow_le_pow_right two_pos r).trans (two_pow_le_ack_three2.trans p))), le_trans ?_ p⟩
+  have s : 16 ≤ ack 3 (ack 3 x) := (Nat.pow_le_pow_right two_pos (show 4 ≤ ack 3 x by omega)).trans two_pow_le_ack_three2
+  exact le_trans (by norm_num) ((Nat.pow_le_pow_right two_pos s).trans two_pow_le_ack_three2)
 attribute [irreducible] ackIterate
 abbrev E := ackIterate 7
 abbrev Control (k j x a : ℕ) : Prop := a ≤ ackIterate k j x
@@ -47,11 +47,11 @@ theorem map_mem2 (h : C ≤ ackIterate k' j' a) (ha : Control k j x a) (e : k' �
 theorem discriminant_estimates_le_bound (h : a ≤ 250 := by norm_num) (e : 6 ≤ k := by omega) : Control k (j + 1) x a := (h.trans (hundred_le_lam e).2).trans_eq ack_iterate_succ.symm
 theorem pow (ha : Control k j x a) (hb : Control k j x b) (e : 6 ≤ k := by omega) : Control k (j + 1) x (a ^ b) :=
   ((Nat.pow_le_pow_left (Nat.le_add_right_of_le ha) _).trans ((Nat.pow_le_pow_right (by omega) (Nat.le_add_right_of_le hb)).trans (hundred_le_lam e).1)).trans_eq ack_iterate_succ.symm
-theorem exists_lattice_matrix_factorization (h : a ≤ (ackIterate k j x + 2) * (ackIterate k j x + 2)) (e : 6 ≤ k) : Control k (j + 1) x a :=
+theorem isLinearApproach_succ_of_le_sq (h : a ≤ (ackIterate k j x + 2) * (ackIterate k j x + 2)) (e : 6 ≤ k) : Control k (j + 1) x a :=
   (h.trans ((pow_two _).symm.trans_le ((Nat.pow_le_pow_right (by omega) (by omega)).trans (hundred_le_lam e).1))).trans_eq ack_iterate_succ.symm
-theorem mul (ha : Control k j x a) (hb : Control k j x b) (e : 6 ≤ k := by omega) : Control k (j + 1) x (a * b) := exists_lattice_matrix_factorization (Nat.mul_le_mul (Nat.le_add_right_of_le ha) (Nat.le_add_right_of_le hb)) e
-theorem add (ha : Control k j x a) (hb : Control k j x b) (e : 6 ≤ k := by omega) : Control k (j + 1) x (a + b) := exists_lattice_matrix_factorization (by nlinarith) e
-theorem succ_of_scale_by_q (ha : Control k j x a) (h : b ≤ 4 := by omega) (e : 6 ≤ k := by omega) : Control k (j + 1) x (a + b) := exists_lattice_matrix_factorization (by nlinarith) e
+theorem mul (ha : Control k j x a) (hb : Control k j x b) (e : 6 ≤ k := by omega) : Control k (j + 1) x (a * b) := isLinearApproach_succ_of_le_sq (Nat.mul_le_mul (Nat.le_add_right_of_le ha) (Nat.le_add_right_of_le hb)) e
+theorem add (ha : Control k j x a) (hb : Control k j x b) (e : 6 ≤ k := by omega) : Control k (j + 1) x (a + b) := isLinearApproach_succ_of_le_sq (by nlinarith) e
+theorem succ_of_scale_by_q (ha : Control k j x a) (h : b ≤ 4 := by omega) (e : 6 ≤ k := by omega) : Control k (j + 1) x (a + b) := isLinearApproach_succ_of_le_sq (by nlinarith) e
 theorem branchSelector (ha : Control k j x a) (e : 6 ≤ k := by omega) : Control k (j + 1) x a.factorial := (Nat.factorial_le_pow a).trans (pow ha ha e)
 theorem max (ha : Control k j x a) (hb : Control k j x b) : Control k j x (max a b) := max_le ha hb
 theorem ultrafilterProd (h : C ≤ ackIterate k b a) (ha : Control (k + 1) j x a) (hb : Control (k + 1) j x b) (e : 5 ≤ k := by omega) : Control (k + 1) (j + 2) x C :=

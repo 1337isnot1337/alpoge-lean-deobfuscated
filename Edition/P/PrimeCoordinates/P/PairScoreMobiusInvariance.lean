@@ -1,6 +1,6 @@
 /- Reading edition
 Defines homogenized Möbius substitution of polynomials and shows pair scores and
-projective evaluations transform equivariantly under GL₂ acting on points or labels, and
+projective evaluations transform equivariantly under GL2 acting on points or labels, and
 under field homomorphisms.
 -/
 

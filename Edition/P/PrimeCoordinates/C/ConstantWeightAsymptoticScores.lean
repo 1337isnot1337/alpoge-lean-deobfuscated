@@ -69,8 +69,8 @@ theorem asymptoticScore_le_of_pair_bound {b c : ℝ} (h : ∀ (e : ℕ) (f g : (
 
 theorem score_and_eval_of_positive_formula (h : 0 < N.card * min (ω : ℝ) (2 - ω) - 2) :
     (uniformLimitDensity N ω : ℝ) = N.card * min (ω : ℝ) (2 - ω) - 2 ∧ squareInterp N ω = id := by
-  have hVal2 : projectivePairEval (1 : (ZMod p)[X]) X = id := by simpa using projectivePairEval_one_X_prime_pow (p := p) 0
-  rw [← hVal2]
+  have hValEq14 : projectivePairEval (1 : (ZMod p)[X]) X = id := by simpa using projectivePairEval_one_X_prime_pow (p := p) 0
+  rw [← hValEq14]
   refine limitDensity_of_coprime N (fun _ => ω) isCoprime_one_left h ?_
   have hl := tendsto_roundedWeight_div_prime_pow (p := p) ω
   refine (((hl.min (hl.const_sub 2)).const_mul (N.card : ℝ)).sub_const 2).congr fun e => ?_
@@ -168,9 +168,9 @@ theorem asymptoticScore_le_of_no_pow_window (h3 : N.card = 3)
 theorem exists_positive_pair_of_score_pos (h : 0 < uniformLimitDensity N ω) : ∃ (a : ℕ) (f g : (ZMod p)[X]), Even a ∧ IsCoprime f g ∧
     0 < diagonalPairScore (fun _ => a) N f g ∧ projectivePairEval f g = squareInterp N ω := by
   obtain ⟨f, g, hfg⟩ := exists_maximizing_pair_seq N ω
-  obtain ⟨hlim, hVal2⟩ := limitDensity_spec N (fun _ => ω) f g hfg
+  obtain ⟨hlim, hValEq14⟩ := limitDensity_spec N (fun _ => ω) f g hfg
   have hpos := hlim.eventually (lt_mem_nhds (show (0 : ℝ) < uniformLimitDensity N ω from h))
-  obtain ⟨e, he₁, he₂⟩ := (hpos.and (hVal2 h)).exists
+  obtain ⟨e, he₁, he₂⟩ := (hpos.and (hValEq14 h)).exists
   refine ⟨level2 p ω e, f e, g e, even_roundedWeight p ω e, (hfg e).1, ?_, he₂⟩
   exact_mod_cast (div_pos_iff_of_pos_right (prime_pow_real_pos2 e)).1 he₁
 

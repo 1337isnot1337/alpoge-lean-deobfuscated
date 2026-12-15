@@ -119,11 +119,11 @@ theorem growthRate_funCalc_sub (hf : CountablyValued f) (hg : CountablyValued g)
   rw [sub, ← dim_endoRange, endoRange_funCalc simp, ← FiniteRankModel.val_eq_dim, C.valCell {x | (f - g) x ≠ 0} (simp.measurable_set_preimage {0}ᶜ)]
   exact congrArg _ (Set.ext fun x => sub_ne_zero)
 
-section Fibers
+section MeasurableSets
 variable {E E' : Set X}
-private theorem funCalc_indicator_mul (hE : MeasurableSet E) (hEPrime : MeasurableSet E') :
+private theorem funCalc_indicator_mul (hE : MeasurableSet E) (hRenamed : MeasurableSet E') :
     funCalc C (E.indicator (1 : X → K)) * funCalc C (E'.indicator 1) = funCalc C ((E ∩ E').indicator 1) := by
-  rw [← funCalc_mul (.indicator3 hE) (.indicator3 hEPrime), Set.inter_indicator_one]
+  rw [← funCalc_mul (.indicator3 hE) (.indicator3 hRenamed), Set.inter_indicator_one]
 private theorem funCalc_indicator_idem (hE : MeasurableSet E) :
     funCalc C (E.indicator (1 : X → K)) * funCalc C (E.indicator 1) = funCalc C (E.indicator 1) := by
   rw [funCalc_indicator_mul hE hE, Set.inter_self]
@@ -143,7 +143,7 @@ private theorem funCalc_mul_indicator_of_const (hf : CountablyValued f) (hE : Me
 private theorem ext_of_mul_fibers {β : Type} {q : X → β} (hq : CountablyValued q) {u v : Compatibility M}
     (h : ∀ k, u * funCalc C ((q ⁻¹' {k}).indicator 1) = v * funCalc C ((q ⁻¹' {k}).indicator 1)) : u = v :=
   MeasureLatticeStability.ext_mul_of_iSup_endoRange_eq_top ((iSup_congr fun k => endoRange_funCalc_indicator (hq.measurable_coe_real k)).trans (MeasureLatticeStability.iSup_cell_fibers_eq_top C hq.measurable_coe_real hq.left_independent_input_proof)) h
-end Fibers
+end MeasurableSets
 
 private theorem tendsto_fiber_sum (hf : CountablyValued f) : Tendsto (fun s : Finset K =>
     FiniteRankModel.growthRate (funCalc C f - ∑ k ∈ s, k • funCalc C ((f ⁻¹' {k}).indicator 1))) atTop (𝓝 0) := by

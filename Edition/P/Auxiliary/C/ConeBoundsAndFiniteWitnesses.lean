@@ -86,15 +86,15 @@ theorem HasConeLowerBound.of_flat_and_projection {S : A.M.Sub (ι ⊕ κ)} (h' :
     A.HasConeLowerBound S α (s + s' + (A.globalMapDefect (projLeft ι κ) S).toReal) := by
   obtain ⟨n', U', a', X', y', hU', hc', hs'⟩ := h'
   obtain ⟨n, U, a, X, y, hU, hc, hs⟩ := h
-  obtain ⟨X'', hX, hcAux2⟩ := hc'.combine2 hc
+  obtain ⟨X'', hX, hRep13⟩ := hc'.combine2 hc
   have hα : Sum.elim (fun _ : ι => α) (fun _ : κ => α) = fun _ => α := Sum.elim_const_const α
-  rw [← sigmaTensor_sum_elim, hα] at hcAux2
-  refine lower_bound_of_fintype_witness (Sum.forall.2 ⟨hU, hU'⟩) hcAux2 fun hfin => ?_
-  obtain ⟨h₁, hDep⟩ := ENNReal.add_ne_top.1 (ne_top_of_le_ne_top hfin hX)
+  rw [← sigmaTensor_sum_elim, hα] at hRep13
+  refine lower_bound_of_fintype_witness (Sum.forall.2 ⟨hU, hU'⟩) hRep13 fun hfin => ?_
+  obtain ⟨h₁, hNotDvd7⟩ := ENNReal.add_ne_top.1 (ne_top_of_le_ne_top hfin hX)
   obtain ⟨hFinite3, hτ⟩ := ENNReal.add_ne_top.1 h₁
   have hle := ENNReal.toReal_mono hfin hX
-  rw [ENNReal.toReal_add h₁ hDep, ENNReal.toReal_add hFinite3 hτ] at hle
-  have := hs.resolve_left hDep
+  rw [ENNReal.toReal_add h₁ hNotDvd7, ENNReal.toReal_add hFinite3 hτ] at hle
+  have := hs.resolve_left hNotDvd7
   have := hs'.resolve_left hFinite3
   rw [weight_sum_elim]
   linarith
@@ -103,14 +103,14 @@ theorem HasConeLowerBound.binomialRowFactor {g : Matrix κ ι ℤ} (hg : Functio
     A.HasConeLowerBound S α (s + (A.globalMapDefect g S).toReal - logRowSupport g) := by
   obtain ⟨n, U, a, X, y, hU, hc, hs⟩ := h
   obtain ⟨X', y', hX, hy, hc'⟩ := hc.binomialRowFactor (a := fun _ => α) hg hab
-  have hcAux2 := hc'.reindex3 (b := Sum.elim (fun _ => α) (Sum.elim (fun _ => β) a)) _ perm_matrix_sumAssoc_directSum
+  have hRep13 := hc'.reindex3 (b := Sum.elim (fun _ => α) (Sum.elim (fun _ => β) a)) _ perm_matrix_sumAssoc_directSum
     (by rintro ((i | i) | i) <;> rfl)
-  rw [← sigmaTensor_bot, ← sigmaTensor_sum_elim] at hcAux2
-  refine lower_bound_of_fintype_witness (Sum.forall.2 ⟨fun _ => A.bot_mem_basicSubs, hU⟩) hcAux2 fun hfin => ?_
-  obtain ⟨hDep, hτ⟩ := ENNReal.add_ne_top.1 (ne_top_of_le_ne_top hfin hX)
+  rw [← sigmaTensor_bot, ← sigmaTensor_sum_elim] at hRep13
+  refine lower_bound_of_fintype_witness (Sum.forall.2 ⟨fun _ => A.bot_mem_basicSubs, hU⟩) hRep13 fun hfin => ?_
+  obtain ⟨hNotDvd7, hτ⟩ := ENNReal.add_ne_top.1 (ne_top_of_le_ne_top hfin hX)
   have hle := ENNReal.toReal_mono hfin hX
-  rw [ENNReal.toReal_add hDep hτ] at hle
-  have := hs.resolve_left hDep
+  rw [ENNReal.toReal_add hNotDvd7 hτ] at hle
+  have := hs.resolve_left hNotDvd7
   rw [weight_sum_elim, weight_bot]
   linarith
 theorem HasConeLowerBound.remove_basic_tensor {S : A.M.Sub ι} {U : μ → A.M.Sub Unit} (hU : ∀ j, U j ∈ A.basicSubs)

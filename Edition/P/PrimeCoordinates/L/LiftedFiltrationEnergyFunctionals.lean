@@ -26,12 +26,12 @@ variable {K : Type} [Field K] [Infinite K]
 structure EvaluationTransfer (M : FiniteRankModel.{0} K) (hM : M.mass2 = 1) where
   S : Type
   [rk : CompleteValuedLattice S]
-  mass_eq_one2 : mass2 S = 1
+  massOne : mass2 S = 1
   ev : K → S →o M.Sub Unit
   val_apply2 : ∀ s x, val (ev s x) = val x
-  evTop : ∀ s, ev s ⊤ = ⊤
+  evalTop : ∀ s, ev s ⊤ = ⊤
   constantLift : BoundedLatticeHom (M.Sub Unit) S
-  ev_constantLift : ∀ s U, ev s (constantLift U) = U
+  evalConstantLift : ∀ s U, ev s (constantLift U) = U
   dg : S → ℝ≥0∞
   energy_basic_eq_zero : ∀ U, dg (constantLift U) = 0
   energy_le_of_tendsto : ∀ (x : ℕ → S) (y : S) (c : ℝ≥0∞), Tendsto (fun i => ValuedLattice.dist2 (x i) y) atTop (𝓝 0) →
@@ -51,9 +51,9 @@ attribute [instance] EvaluationTransfer.rk
 
 namespace EvaluationTransfer
 variable {M : FiniteRankModel.{0} K} {hM : M.mass2 = 1} (L : EvaluationTransfer M hM)
-def evalAt (s : K) (ξ : Filtration2 L.S) : M.F := Filtration2.map2 (L.ev s) (L.val_apply2 s) (L.evTop s) ξ
+def evalAt (s : K) (ξ : Filtration2 L.S) : M.F := Filtration2.map2 (L.ev s) (L.val_apply2 s) (L.evalTop s) ξ
 def totalDegree2 (ξ : Filtration2 L.S) : ℝ≥0∞ := ∫⁻ a, L.dg (ξ.step a)
-theorem val_map_submodule (U : M.Sub Unit) : val (L.constantLift U) = val U := by rw [← L.val_apply2 0, L.ev_constantLift]
+theorem val_map_submodule (U : M.Sub Unit) : val (L.constantLift U) = val U := by rw [← L.val_apply2 0, L.evalConstantLift]
 def constantFiltration (x : M.F) : Filtration2 L.S :=
   Filtration2.map2 (⟨L.constantLift, OrderHomClass.mono L.constantLift⟩ : M.Sub Unit →o L.S) L.val_map_submodule L.constantLift.map_top' x
 variable {ι : Type} [Fintype ι]

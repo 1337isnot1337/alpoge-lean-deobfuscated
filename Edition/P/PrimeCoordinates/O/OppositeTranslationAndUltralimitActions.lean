@@ -18,7 +18,7 @@ namespace AuxiliaryTheory.PrimeCoordinates.AsymptoticFiltrationGeometry
 open MetricCone CompleteCATZeroSpace
 variable {K : Type} [Field K] {M N : FiniteRankModel.{0} K}
 
-section Reductions
+section DimensionComparison
 variable {d : FiniteRankModel.DimensionPreservingMap M N} {V : M.F} {V' : N.F} (h : FiniteRankModel.AsymptoticCompatibility d V V')
 include h
 
@@ -45,7 +45,7 @@ theorem dist_sq_map_box_opposite_truncate_le (x : M.F) (A : ℝ) :
   rw [Filtration2.dist_truncate_sq, law_map_box_opposite h]
   refine integral_mono (integrable_sq_pos_part_abs_sub (memLp_id_differenceMeasure x V) _) (integrable_sq_pos_part_abs_sub (memLp_id_differenceMeasure x V) _) fun t => ?_
   exact pow_le_pow_left₀ (le_max_right _ _) (max_le_max_right _ (by linarith [Real.le_coe_toNNReal A])) 2
-end Reductions
+end DimensionComparison
 
 theorem exists_ultralimit_group_action {I : Type} {𝒰 : Ultrafilter I} {P : I → FiniteRankModel.{0} K} (U : FiniteRankModel.UltraLimit 𝒰 P N)
     {Γ : Type} [Group Γ] (H : I → Subgroup Γ) (hH : ∀ g, ∀ᶠ i in (𝒰 : Filter I), g ∈ H i)

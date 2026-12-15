@@ -29,9 +29,9 @@ private theorem support_sum_fixed_by_some_stabilizer : Invariant2 (fun ω α => 
   D.fixed_weighted_support_sum hβ (hE.reindex3 (Option.some_injective σ))
 
 omit [W.IsDense] in
-theorem weighted_tail_eq_of_nondegenerate (hγ : isAdmissibleWeight p γ) {E' : Option σ → SampleDomain → ZMod p} (hEPrime : Uniform2 fun ω o => E' o ω) :
+theorem weighted_tail_eq_of_nondegenerate (hγ : isAdmissibleWeight p γ) {E' : Option σ → SampleDomain → ZMod p} (hRenamed : Uniform2 fun ω o => E' o ω) :
     D.weightedTailSecondMoment β E a γ = D.weightedTailSecondMoment β E' a γ := by
-  obtain ⟨g, hg⟩ := hE.exists_renaming_of_fiberCount_eq hEPrime
+  obtain ⟨g, hg⟩ := hE.exists_renaming_of_fiberCount_eq hRenamed
   rw [weightedTailSecondMoment, ← tail_second_moment_smul g, D.eqv γ hγ g _ (hE.one2 none), D.smul_weighted_support_sum g hβ (hE.reindex3 (Option.some_injective σ))]
   simp only [hg, weightedTailSecondMoment]
 
@@ -43,22 +43,22 @@ private theorem exists_joint_flat_rep_tail (hγ : isAdmissibleWeight p γ) (hγ'
   exact ⟨ν, fin, Φ, _, _, _, rep (.inl true), rep (.inl false), rep_finset_box_sum _ fun α => rep (.inr α)⟩
 
 theorem weighted_tail_smul (hγ : isAdmissibleWeight p γ) (c : ℝ≥0) : D.weightedTailSecondMoment β E a (c • γ) = c ^ 2 * D.weightedTailSecondMoment β E a γ := by
-  obtain ⟨ν, _, Φ, f, -, g, degreeBound3, -, hFlatRep⟩ := D.exists_joint_flat_rep_tail hβ hE hγ hγ
-  rw [weightedTailSecondMoment, D.smul hγ (hE.one2 none), Filtration2.Flat.tailSecondMoment_smul_left degreeBound3 hFlatRep, weightedTailSecondMoment]
+  obtain ⟨ν, _, Φ, f, -, g, hFlat9, -, hFlatRep⟩ := D.exists_joint_flat_rep_tail hβ hE hγ hγ
+  rw [weightedTailSecondMoment, D.smul hγ (hE.one2 none), Filtration2.Flat.tailSecondMoment_smul_left hFlat9 hFlatRep, weightedTailSecondMoment]
 
 theorem abs_sqrt_weighted_tail_sub_le_dist (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ') :
     |√(D.weightedTailSecondMoment β E a γ) - √(D.weightedTailSecondMoment β E a γ')| ≤ dist (D.fibre_interp_indicator_eq_box_add γ (E none)) (D.fibre_interp_indicator_eq_box_add γ' (E none)) := by
-  obtain ⟨ν, _, Φ, f, f', g, degreeBound3, hPhiApprox, hFlatRep⟩ := D.exists_joint_flat_rep_tail hβ hE hγ hγ'
-  exact Filtration2.Flat.abs_sqrt_tail_diff_le_dist degreeBound3 hPhiApprox hFlatRep a
+  obtain ⟨ν, _, Φ, f, f', g, hFlat9, hPhiApprox, hFlatRep⟩ := D.exists_joint_flat_rep_tail hβ hE hγ hγ'
+  exact Filtration2.Flat.abs_sqrt_tail_diff_le_dist hFlat9 hPhiApprox hFlatRep a
 
 theorem weighted_tail_add_of_disjoint (hγ : isAdmissibleWeight p γ) (hγ' : isAdmissibleWeight p γ') (h : ∀ μ, γ μ * γ' μ = 0) :
     D.weightedTailSecondMoment β E a (γ + γ') = D.weightedTailSecondMoment β E a γ + D.weightedTailSecondMoment β E a γ' := by
-  obtain ⟨ν, _, Φ, f, f', g, degreeBound3, hPhiApprox, hFlatRep⟩ := D.exists_joint_flat_rep_tail hβ hE hγ hγ'
+  obtain ⟨ν, _, Φ, f, f', g, hFlat9, hPhiApprox, hFlatRep⟩ := D.exists_joint_flat_rep_tail hβ hE hγ hγ'
   have hSupportSumFixed := D.support_sum_fixed_by_some_stabilizer hβ hE
   rw [weightedTailSecondMoment, D.add hγ hγ' (hE.one2 none)]
   refine D.tail_second_moment_weighted_box hγ (hE.one2 none) hE.1 (D.weighted_support_fixed_by_stabilizer hγ' hE none)
     (hSupportSumFixed.mono fun _ _ e => funext fun α => congrFun e (some α)) ?_
-    (D.gram_weighted_support_eq_zero hγ hE (fun α => Option.some_ne_none α) hSupportSumFixed) degreeBound3 hPhiApprox hFlatRep a
+    (D.gram_weighted_support_eq_zero hγ hE (fun α => Option.some_ne_none α) hSupportSumFixed) hFlat9 hPhiApprox hFlatRep a
   simp only [D.inner_eq_integral_mul hγ hγ' (hE.one2 none), ← NNReal.coe_mul, h, NNReal.coe_zero, integral_zero]
 
 theorem weighted_tail_one : D.weightedTailSecondMoment β E a 1 = val ((D.weightedSupportSum β fun α => E (some α)).step a) * Real.log p := by
@@ -72,12 +72,12 @@ private abbrev tailCopyCount (σ : Type) : Option σ → ℕ
 
 theorem weighted_tail_lift_sqrt_two (hγ : isAdmissibleWeight p γ) : D.weightedTailSecondMoment β E a (γ ∘ fractionalScale p √2) = D.weightedTailSecondMoment β E a γ := by
   have hr : isAdmissibleWeight p (γ ∘ fractionalScale p √2) := hγ.fractionalScale (Real.sqrt_pos.2 two_pos)
-  obtain ⟨E', hEPrime⟩ := exists_nondegenerate_family p (Σ o, Fin (tailCopyCount σ o))
-  obtain ⟨M₀, φ, ψ, hφ, hψ, x, x', -, hx⟩ := D.power2 (tailCopyCount σ) (by rintro (_ | _) <;> simp) hE hEPrime
+  obtain ⟨E', hRenamed⟩ := exists_nondegenerate_family p (Σ o, Fin (tailCopyCount σ o))
+  obtain ⟨M₀, φ, ψ, hφ, hψ, x, x', -, hx⟩ := D.power2 (tailCopyCount σ) (by rintro (_ | _) <;> simp) hE hRenamed
   let i : Fin 2 → Option σ → Σ o, Fin (tailCopyCount σ o) := fun l o => o.elim ⟨none, l⟩ fun α => ⟨some α, 0⟩
   have hi : ∀ l, Function.Injective (i l) := fun l =>
     Function.LeftInverse.injective (g := Sigma.fst) (by rintro (_ | _) <;> rfl)
-  have hReindex := fun l => hEPrime.reindex3 (hi l)
+  have hReindex := fun l => hRenamed.reindex3 (hi l)
   set y := D.weightedSupportSum β fun α => E' ⟨some α, 0⟩ with hy
   have hYFixed : Invariant2 (fun ω α => E' ⟨some α, 0⟩ ω) y := D.support_sum_fixed_by_some_stabilizer hβ (hReindex 0)
   have transfer : D.weightedTailSecondMoment β E a γ = Filtration2.tailSecondMoment ((NNReal.sqrt 2)⁻¹ • coneSum Finset.univ fun l : Fin 2 =>
@@ -88,10 +88,10 @@ theorem weighted_tail_lift_sqrt_two (hγ : isAdmissibleWeight p γ) : D.weighted
     have right : FiniteRankModel.mapFiltration ψ hψ (coneSum Finset.univ fun α => x (some α, ⟨β α, hβ α⟩)) = y := by
       rw [map_filtration_box_sum]
       refine congrArg _ (funext fun α => (hx (some α) ⟨β α, hβ α⟩).2.trans ?_)
-      simpa [coneSum] using D.weighted_support_comp_even_power (hβ α) (hEPrime.one2 _) (q := 1) (n := 0) rfl
+      simpa [coneSum] using D.weighted_support_comp_even_power (hβ α) (hRenamed.one2 _) (q := 1) (n := 0) rfl
     rw [weightedTailSecondMoment, ← (hx none ⟨γ, hγ⟩).1, ← left, tail_second_moment_map_filtration, ← tail_second_moment_map_filtration ψ hψ, right, (hx none ⟨γ, hγ⟩).2]
     simp only [Nat.cast_ofNat]
-  obtain ⟨ν, _, Φ, rep⟩ := D.exists_flat_coordinate_representation hEPrime id (fun j => j.1.elim (γ ∘ fractionalScale p √2) β)
+  obtain ⟨ν, _, Φ, rep⟩ := D.exists_flat_coordinate_representation hRenamed id (fun j => j.1.elim (γ ∘ fractionalScale p √2) β)
     (by rintro ⟨_ | α, l⟩; exacts [hr, hβ α])
   have ry : Φ.Rep _ y := rep_finset_box_sum _ fun α => rep ⟨some α, 0⟩
   have hNoneSupportRep : ∀ l : Fin 2, Φ.Rep (fun ω => ω ⟨none, l⟩) (D.fibre_interp_indicator_eq_box_add (γ ∘ fractionalScale p √2) (E' ⟨none, l⟩)) := fun l => rep ⟨none, l⟩
@@ -102,10 +102,10 @@ theorem weighted_tail_lift_sqrt_two (hγ : isAdmissibleWeight p γ) : D.weighted
       D.fibre_interp_indicator_eq_box_add (γ ∘ fractionalScale p √2) (E' ⟨none, 0⟩) ⊞₂ D.fibre_interp_indicator_eq_box_add (γ ∘ fractionalScale p √2) (E' ⟨none, 1⟩) :=
     Filtration2.Flat.unique2 (by simpa only [Fin.sum_univ_two] using hSum9) (Φ.add r₀ r₁)
   have hNoneGramZero : pairing2 (D.fibre_interp_indicator_eq_box_add (γ ∘ fractionalScale p √2) (E' ⟨none, 0⟩)) (D.fibre_interp_indicator_eq_box_add (γ ∘ fractionalScale p √2) (E' ⟨none, 1⟩)) = 0 :=
-    D.gram_weighted_support_eq_zero hr hEPrime (i := fun _ : Unit => ⟨none, 1⟩) (by simp)
-      (((D.eqv _ hr).perm_apply_eq_of_fixes_torsion (hEPrime.one2 _)).mono fun _ _ e => congrFun e ())
-  rw [transfer, two, Filtration2.Flat.tailSecondMoment_smul_left (Φ.add r₀ r₁) ry, D.tail_second_moment_weighted_box hr (hEPrime.one2 _) hEPrime.1 (D.weighted_support_fixed_by_stabilizer hr hEPrime _)
-    (hYFixed.mono fun _ _ e => funext fun α => congrFun e _) hNoneGramZero (D.gram_weighted_support_eq_zero hr hEPrime (by simp) hYFixed) r₀ r₁ ry]
+    D.gram_weighted_support_eq_zero hr hRenamed (i := fun _ : Unit => ⟨none, 1⟩) (by simp)
+      (((D.eqv _ hr).perm_apply_eq_of_fixes_torsion (hRenamed.one2 _)).mono fun _ _ e => congrFun e ())
+  rw [transfer, two, Filtration2.Flat.tailSecondMoment_smul_left (Φ.add r₀ r₁) ry, D.tail_second_moment_weighted_box hr (hRenamed.one2 _) hRenamed.1 (D.weighted_support_fixed_by_stabilizer hr hRenamed _)
+    (hYFixed.mono fun _ _ e => funext fun α => congrFun e _) hNoneGramZero (D.gram_weighted_support_eq_zero hr hRenamed (by simp) hYFixed) r₀ r₁ ry]
   have e₀ := D.weighted_tail_eq_of_nondegenerate hβ hE a hr (hReindex 0)
   have e₁ := D.weighted_tail_eq_of_nondegenerate hβ hE a hr (hReindex 1)
   change _ = _ * (D.weightedTailSecondMoment β (fun o => E' (i 0 o)) a _ + D.weightedTailSecondMoment β (fun o => E' (i 1 o)) a _)

@@ -23,10 +23,10 @@ section Helpers
 
 variable {F : Type} [Field F] [NumberField F]
 
-private theorem lD_nonneg : 0 ≤ ArithmeticCore.HeightElimination.lD2 F := by
+private theorem lD_nonneg : 0 ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := by
   have h : (1 : ℝ) ≤ |(discr F : ℝ)| := by
     exact_mod_cast Int.one_le_abs (discr_ne_zero F)
-  unfold ArithmeticCore.HeightElimination.lD2
+  unfold ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant
   linarith [Real.log_nonneg h]
 
 private theorem sum_ex_le_fourth_pow {r : ℕ} (hr : 2 ≤ r) : ∑ j, ex r j ≤ r ^ 4 := by
@@ -47,9 +47,9 @@ private theorem sum_ex_le_fourth_pow {r : ℕ} (hr : 2 ≤ r) : ∑ j, ex r j �
 
 private theorem exists_small_principal_multiple (U : Ideal (𝓞 F)) (hU : U ≠ ⊥) :
     ∃ (u : 𝓞 F) (m : Ideal (𝓞 F)), u ≠ 0 ∧ Ideal.span {u} = U * m ∧
-      ArithmeticCore.HeightElimination.logHouse u ≤ ArithmeticCore.HeightElimination.lD2 F + Real.log (Ideal.absNorm U : ℝ) / finrank ℚ F ∧
+      ArithmeticCore.HeightElimination.logHouse u ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + Real.log (Ideal.absNorm U : ℝ) / finrank ℚ F ∧
       logNorm2 u = Real.log (Ideal.absNorm U : ℝ) + Real.log (Ideal.absNorm m : ℝ) ∧
-      0 < Ideal.absNorm m ∧ Real.log (Ideal.absNorm m : ℝ) ≤ finrank ℚ F * ArithmeticCore.HeightElimination.lD2 F :=
+      0 < Ideal.absNorm m ∧ Real.log (Ideal.absNorm m : ℝ) ≤ finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F :=
           by
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
   have hN : (0 : ℝ) < Ideal.absNorm U :=
@@ -63,7 +63,7 @@ private theorem exists_small_principal_multiple (U : Ideal (𝓞 F)) (hU : U ≠
   obtain ⟨u, auxIdeals, hu0, hw⟩ := exists_ideal_element_place_bounds U hU (fun _ => t)
     (fun _ => htDef ▸ Real.rpow_pos_of_pos hN _)
     (by rw [Finset.prod_pow_eq_pow_sum, InfinitePlace.sum_mult_eq, htd])
-  have hlh : ArithmeticCore.HeightElimination.logHouse u ≤ ArithmeticCore.HeightElimination.lD2 F + Real.log (Ideal.absNorm U : ℝ) / finrank ℚ F := by
+  have hlh : ArithmeticCore.HeightElimination.logHouse u ≤ ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + Real.log (Ideal.absNorm U : ℝ) / finrank ℚ F := by
     refine logHouse_le_of_infinitePlace_le u
       (add_nonneg lD_nonneg (div_nonneg (Real.log_nonneg (Nat.one_le_cast.2 ?_)) hd.le))
       fun w => (hw w).trans_eq (by rw [ht, Real.exp_add])
@@ -77,14 +77,14 @@ private theorem exists_small_principal_multiple (U : Ideal (𝓞 F)) (hU : U ≠
       Real.log_mul hN.ne' (Nat.cast_pos.2 hm0).ne']
   refine ⟨u, m, hu0, hm, hlh, hsplit, hm0, ?_⟩
   have h1 := (logAbsNorm_bounds u hu0).2
-  have h2 : (finrank ℚ F : ℝ) * ArithmeticCore.HeightElimination.logHouse u ≤ finrank ℚ F * ArithmeticCore.HeightElimination.lD2 F + Real.log
+  have h2 : (finrank ℚ F : ℝ) * ArithmeticCore.HeightElimination.logHouse u ≤ finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + Real.log
       (Ideal.absNorm U : ℝ) := by
     calc (finrank ℚ F : ℝ) * ArithmeticCore.HeightElimination.logHouse u
-        ≤ finrank ℚ F * (ArithmeticCore.HeightElimination.lD2 F + Real.log (Ideal.absNorm U : ℝ) / finrank ℚ F) :=
+        ≤ finrank ℚ F * (ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + Real.log (Ideal.absNorm U : ℝ) / finrank ℚ F) :=
           mul_le_mul_of_nonneg_left hlh hd.le
       _ = _ := by rw [mul_add, mul_div_cancel₀ _ hd.ne']
   have h3 := h1.trans h2
-  rw [hsplit, add_comm (_ * ArithmeticCore.HeightElimination.lD2 F)] at h3
+  rw [hsplit, add_comm (_ * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F)] at h3
   exact (add_le_add_iff_left _).1 h3
 
 end Helpers
@@ -92,10 +92,10 @@ end Helpers
 theorem exists_splitting_of_ker_le_range {F : Type} [Field F] [NumberField F] (r : ℕ) (hr : 2 ≤ r) (y : 𝓞 F)
     (hy : y ≠ 0) :
     ∃ (u : Fin (r ^ 2 + 1) → 𝓞 F) (n : ℤ) (y₂ : 𝓞 F), n ≠ 0 ∧
-      Real.log |(n : ℝ)| ≤ (r : ℝ) ^ 4 * finrank ℚ F * ArithmeticCore.HeightElimination.lD2 F ∧
+      Real.log |(n : ℝ)| ≤ (r : ℝ) ^ 4 * finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F ∧
       (n : 𝓞 F) * y = (∏ j, u j ^ ex r j) * y₂ ∧
       (∀ k : Fin (r ^ 2 + 1) → ℕ, (∀ j, k j ≤ ex r j) →
-        ArithmeticCore.HeightElimination.logHouse (∏ j, u j ^ k j) ≤ ArithmeticCore.HeightElimination.logHouse y + (r : ℝ) ^ 4 * ArithmeticCore.HeightElimination.lD2 F) ∧
+        ArithmeticCore.HeightElimination.logHouse (∏ j, u j ^ k j) ≤ ArithmeticCore.HeightElimination.logHouse y + (r : ℝ) ^ 4 * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) ∧
       (1 - 2 / (r : ℝ)) * logNorm2 y - idealLogRadical (Ideal.span {y}) ≤
         logNorm2 (∏ j, u j ^ (ex r j - 1)) := by
   have hd : (0 : ℝ) < finrank ℚ F := by exact_mod_cast Module.finrank_pos
@@ -109,7 +109,7 @@ theorem exists_splitting_of_ker_le_range {F : Type} [Field F] [NumberField F] (r
       zero_pow (by have := hex j; omega)])]
   have hAbsNormPos : ∀ j, 0 < Ideal.absNorm (U j) := fun j =>
     Nat.pos_of_ne_zero (by rw [ne_eq, Ideal.absNorm_eq_zero_iff]; exact hU j)
-  choose u m hu0 hum hlh hLevelParam hm0 hMulLe using fun j => exists_small_principal_multiple (U j) (hU j)
+  choose u m hu0 hum hlh hLevelParam hm0 hNormBound22 using fun j => exists_small_principal_multiple (U j) (hU j)
   obtain ⟨n, hn⟩ : ∃ n : ℤ, n = ∏ j, (Ideal.absNorm (m j) : ℤ) ^ ex r j := ⟨_, rfl⟩
   have hSpanProdEq : Ideal.span {∏ j, u j ^ ex r j} = (∏ j, U j ^ ex r j) * ∏ j, m j ^ ex r j := by
     rw [← Ideal.prod_span_singleton]
@@ -146,37 +146,37 @@ theorem exists_splitting_of_ker_le_range {F : Type} [Field F] [NumberField F] (r
       simp only [Real.log_pow]
     rw [hLogAbsEq]
     calc ∑ j, (ex r j : ℝ) * Real.log (Ideal.absNorm (m j) : ℝ)
-        ≤ ∑ j, (ex r j : ℝ) * (finrank ℚ F * ArithmeticCore.HeightElimination.lD2 F) :=
-          Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (hMulLe j) (Nat.cast_nonneg _)
-      _ = ((∑ j, ex r j : ℕ) : ℝ) * (finrank ℚ F * ArithmeticCore.HeightElimination.lD2 F) :=
+        ≤ ∑ j, (ex r j : ℝ) * (finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) :=
+          Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (hNormBound22 j) (Nat.cast_nonneg _)
+      _ = ((∑ j, ex r j : ℕ) : ℝ) * (finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) :=
           by rw [Nat.cast_sum, Finset.sum_mul]
-      _ ≤ ((r ^ 4 : ℕ) : ℝ) * (finrank ℚ F * ArithmeticCore.HeightElimination.lD2 F) :=
+      _ ≤ ((r ^ 4 : ℕ) : ℝ) * (finrank ℚ F * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F) :=
           mul_le_mul_of_nonneg_right (by exact_mod_cast sum_ex_le_fourth_pow hr)
             (mul_nonneg hd.le lD_nonneg)
       _ = _ := by rw [Nat.cast_pow]; ring
   · have hyh := (logAbsNorm_bounds y hy).2
     have hj : ∀ j, (k j : ℝ) * ArithmeticCore.HeightElimination.logHouse (u j) ≤
-        (ex r j : ℝ) * (ArithmeticCore.HeightElimination.lD2 F + Real.log (Ideal.absNorm (U j) : ℝ) / finrank ℚ F) :=
+        (ex r j : ℝ) * (ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + Real.log (Ideal.absNorm (U j) : ℝ) / finrank ℚ F) :=
             fun j =>
       mul_le_mul (by exact_mod_cast hk j) (hlh j)
         (by unfold ArithmeticCore.HeightElimination.logHouse; exact Real.log_nonneg (le_max_left _ _)) (Nat.cast_nonneg _)
     calc ArithmeticCore.HeightElimination.logHouse (∏ j, u j ^ k j) ≤ ∑ j, (k j : ℝ) * ArithmeticCore.HeightElimination.logHouse (u j) := logHouse_prod_pow_le _ u k
-      _ ≤ ∑ j, (ex r j : ℝ) * (ArithmeticCore.HeightElimination.lD2 F + Real.log (Ideal.absNorm (U j) : ℝ) / finrank ℚ
+      _ ≤ ∑ j, (ex r j : ℝ) * (ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + Real.log (Ideal.absNorm (U j) : ℝ) / finrank ℚ
           F) :=
           Finset.sum_le_sum fun j _ => hj j
-      _ = ((∑ j, ex r j : ℕ) : ℝ) * ArithmeticCore.HeightElimination.lD2 F +
+      _ = ((∑ j, ex r j : ℕ) : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F +
             (∑ j, (ex r j : ℝ) * Real.log (Ideal.absNorm (U j) : ℝ)) / finrank ℚ F := by
           rw [Nat.cast_sum, Finset.sum_div, Finset.sum_mul, ← Finset.sum_add_distrib]
           exact Finset.sum_congr rfl fun j _ => by ring
-      _ ≤ ((r ^ 4 : ℕ) : ℝ) * ArithmeticCore.HeightElimination.lD2 F + logNorm2 y / finrank ℚ F :=
+      _ ≤ ((r ^ 4 : ℕ) : ℝ) * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + logNorm2 y / finrank ℚ F :=
           add_le_add (mul_le_mul_of_nonneg_right (by exact_mod_cast sum_ex_le_fourth_pow hr) lD_nonneg)
             (div_le_div_of_nonneg_right hLogNormSumLe hd.le)
-      _ ≤ (r : ℝ) ^ 4 * ArithmeticCore.HeightElimination.lD2 F + ArithmeticCore.HeightElimination.logHouse y := by
+      _ ≤ (r : ℝ) ^ 4 * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F + ArithmeticCore.HeightElimination.logHouse y := by
           rw [Nat.cast_pow]
           gcongr
           rw [div_le_iff₀ hd]
           exact hyh.trans_eq (mul_comm _ _)
-      _ = ArithmeticCore.HeightElimination.logHouse y + (r : ℝ) ^ 4 * ArithmeticCore.HeightElimination.lD2 F := add_comm _ _
+      _ = ArithmeticCore.HeightElimination.logHouse y + (r : ℝ) ^ 4 * ArithmeticCore.HeightElimination.onePlusLogAbsDiscriminant F := add_comm _ _
   · rw [logAbsNorm_prod_pow u (fun j => ex r j - 1) hu0, logAbsNorm_eq_log_span_norm y]
     refine hineq.trans (Finset.sum_le_sum fun j _ => ?_)
     rw [Nat.cast_sub (hex j), Nat.cast_one, hLevelParam j]

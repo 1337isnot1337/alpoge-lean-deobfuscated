@@ -72,16 +72,16 @@ theorem norm_sq_sum_of_pairwise_disjoint (h : ∀ a ∈ s, (y a).Adapted2 (B a))
   refine disjoint_sum_induction h hd (p := fun s => (PartitionPath.sum2 s y).norm ^ 2 = ∑ a ∈ s, (y a).norm ^ 2) ?_ ?_
   · rw [PartitionPath.sum_empty2, (PartitionPath.IsAdapted2.norm_eq_zero_iff2 ⟨∅, PartitionPath.supported_zero⟩).2 rfl]
     simp
-  · intro a s I I' ha on hGenerated hd ih
-    rw [PartitionPath.sum_insert2, PartitionPath.norm_sq_add_of_disjoint on hGenerated hd, ih, sum_insert ha]
+  · intro a s I I' ha on hOnOther hd ih
+    rw [PartitionPath.sum_insert2, PartitionPath.norm_sq_add_of_disjoint on hOnOther hd, ih, sum_insert ha]
 
 theorem weighted_copies_sum_of_disjoint (W : SystemTransform) (h : ∀ a ∈ s, (y a).Adapted2 (B a)) (hd : (s : Set A).PairwiseDisjoint B) :
     W.weightedCopies (PartitionPath.sum2 s y) = PartitionPath.sum2 s fun a => W.weightedCopies (y a) := by
   classical
   refine disjoint_sum_induction h hd (p := fun s => W.weightedCopies (PartitionPath.sum2 s y) = PartitionPath.sum2 s fun a => W.weightedCopies (y a)) ?_ ?_
   · rw [PartitionPath.sum_empty2, PartitionPath.sum_empty2, W.weighted_copies_zero]
-  · intro a s I I' _ on hGenerated hd ih
-    rw [PartitionPath.sum_insert2, PartitionPath.sum_insert2, W.weighted_copies_add_of_disjoint on hGenerated hd, ih]
+  · intro a s I I' _ on hOnOther hd ih
+    rw [PartitionPath.sum_insert2, PartitionPath.sum_insert2, W.weighted_copies_add_of_disjoint on hOnOther hd, ih]
 end Sum
 
 variable {m : ℕ}
@@ -128,10 +128,10 @@ theorem exists_renaming_of_perm [DecidableEq A'] (𝓖 : WeightedCopyFamily I A'
     ∃ g, IsLocalRenaming g ∧ ∀ x : Fin m → PartitionPath CoordSlot, (∀ j, (x j).Adapted2 (I j)) →
       (𝓕.weightedCopies t x).move g = 𝓖.weightedCopies (t.image e) x := by
   have mem' : ∀ a ∈ t, e a ∈ 𝓖.s := fun a ha => mem (mem_image_of_mem e ha)
-  obtain ⟨g, reindex2, hg⟩ := exists_renaming_between_copy_families (I := fun a => I (𝓕.j a)) (φ' := fun a => 𝓖.φ (e a))
+  obtain ⟨g, hGMap, hg⟩ := exists_renaming_between_copy_families (I := fun a => I (𝓕.j a)) (φ' := fun a => 𝓖.φ (e a))
     (B' := fun a => 𝓖.B (e a)) (fun a ha => 𝓕.copy a (ht ha)) (fun a ha => hj a ha ▸ 𝓖.copy _ (mem' a ha))
     (𝓕.hDisjoint7.subset ht) fun a ha b hb ne => 𝓖.hDisjoint7 (mem' a ha) (mem' b hb) (inj.ne ne)
-  refine ⟨g, reindex2, fun x hx => ?_⟩
+  refine ⟨g, hGMap, fun x hx => ?_⟩
   rw [weightedCopies, weightedCopies, move_sum, sum_image2]
   exact sum_congr2 fun a ha => by rw [PartitionPath.move_scale, hg a ha _ (hx _), hj a ha, hw a ha]
 end WeightedCopyFamily

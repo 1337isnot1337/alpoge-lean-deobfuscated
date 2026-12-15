@@ -38,19 +38,19 @@ theorem gen (w : σ → ℕ) {s : ℕ} (hs : 0 < s) (P : MvPolynomial σ k) (hP 
   · exact ⟨1, 1, P, 0, one_ne_zero, (one_mul P).symm, dvd_refl _, by simp only [weightedTotalDegree_one]; omega, imported_bound_spec⟩
   push Not at imported_bound_spec
   obtain ⟨F, a, hF, ⟨Q, hQ⟩, ha⟩ := imported_bound_spec
-  have hA7 : a ≠ 0 := by omega
+  have hANeZero : a ≠ 0 := by omega
   have hPowNe : F ^ a ≠ 0 := pow_ne_zero _ hF.ne_zero
-  have hQNonneg : Q ≠ 0 := by
+  have hQNeZero : Q ≠ 0 := by
     rintro rfl; rw [mul_zero] at hQ; exact hP hQ
   have hlt : DvdNotUnit Q P :=
-    ⟨hQNonneg, F ^ a, fun hu => hF.not_isUnit ((isUnit_pow_iff hA7).1 hu), by rw [hQ, mul_comm]⟩
-  obtain ⟨H', U', P₁, r', hHReal, hQe, hU', hdeg, hRest⟩ := ih Q hlt hQNonneg
-  have hNeZero4 : U' ≠ 0 := left_ne_zero_of_mul (hQe ▸ hQNonneg)
-  refine ⟨F * H', F ^ a * U', P₁, a + r', mul_ne_zero hF.ne_zero hHReal, by rw [hQ, hQe, mul_assoc],
-    ?_, ?_, hRest⟩
+    ⟨hQNeZero, F ^ a, fun hu => hF.not_isUnit ((isUnit_pow_iff hANeZero).1 hu), by rw [hQ, mul_comm]⟩
+  obtain ⟨H', U', P₁, r', hHRec, hQe, hU', hIndexWeightEq, hCommute13⟩ := ih Q hlt hQNeZero
+  have hURecNeZero : U' ≠ 0 := left_ne_zero_of_mul (hQe ▸ hQNeZero)
+  refine ⟨F * H', F ^ a * U', P₁, a + r', mul_ne_zero hF.ne_zero hHRec, by rw [hQ, hQe, mul_assoc],
+    ?_, ?_, hCommute13⟩
   · rw [mul_pow]
     exact mul_dvd_mul (pow_dvd_pow _ (by omega)) (hU'.trans (pow_dvd_pow _ (by omega)))
-  · rw [weightedTotalDegree_mul hF.ne_zero hHReal, weightedTotalDegree_mul hPowNe hNeZero4, weightedTotalDegree_pow w hF.ne_zero]
+  · rw [weightedTotalDegree_mul hF.ne_zero hHRec, weightedTotalDegree_mul hPowNe hURecNeZero, weightedTotalDegree_pow w hF.ne_zero]
     have h1 := Nat.mul_le_mul_right (weightedTotalDegree w F) ha
     nlinarith
 
@@ -59,12 +59,12 @@ end MultiplicitySplitting
 theorem split (w : σ → ℕ) {P : MvPolynomial σ k} {N s M : ℕ} (hP : P ≠ 0) (hN : WeightedDegeneration w N P) (hs : 0 < s)
     (hM : N ≤ M * s) : ∃ H U P₁ : MvPolynomial σ k, ∃ r : ℕ, H ≠ 0 ∧ WeightedDegeneration w (2 * M) H ∧ P = U * P₁ ∧
       U ∣ H ^ r ∧ ∀ (F : MvPolynomial σ k) (a : ℕ), Irreducible F → F ^ a ∣ P₁ → 2 * a < s := by
-  obtain ⟨H, U, P₁, r, hH, hPe, hU, hdeg, hRest⟩ := MultiplicitySplitting.gen w hs P hP
-  refine ⟨H, U, P₁, r, hH, ?_, hPe, hU, hRest⟩
-  have hU3 : U ≠ 0 := left_ne_zero_of_mul (hPe ▸ hP)
+  obtain ⟨H, U, P₁, r, hH, hPe, hU, hIndexWeightEq, hCommute13⟩ := MultiplicitySplitting.gen w hs P hP
+  refine ⟨H, U, P₁, r, hH, ?_, hPe, hU, hCommute13⟩
+  have hUNeZero : U ≠ 0 := left_ne_zero_of_mul (hPe ▸ hP)
   have hP1 : P₁ ≠ 0 := right_ne_zero_of_mul (hPe ▸ hP)
   rw [weighted_degree_iff_total] at hN ⊢
-  rw [hPe, weightedTotalDegree_mul hU3 hP1] at hN
+  rw [hPe, weightedTotalDegree_mul hUNeZero hP1] at hN
   have h2 : s * weightedTotalDegree w H ≤ s * (2 * M) := by nlinarith
   exact Nat.le_of_mul_le_mul_left h2 hs
 

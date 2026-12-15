@@ -134,9 +134,9 @@ theorem sum_prod_le_exp_weighted_entropy (w : A → B → ℝ) (hn : 0 < n) (r :
 
 theorem card_type_class_le_exp_entropy (hn : 0 < n) (ν : B → ℕ) (W : Finset (Fin n → B)) (hν : ∀ u ∈ W, left_independent_input_proof (fun x => x) u = ν) :
     (#W : ℝ) ≤ Real.exp (n * ∑ b, Real.negMulLog (ν b / n)) := by
-  rcases W.eq_empty_or_nonempty with rfl | ⟨u₀, hAux4⟩
+  rcases W.eq_empty_or_nonempty with rfl | ⟨u₀, hUPos⟩
   · simpa using (Real.exp_pos _).le
-  have hsum : ∑ b, ν b = n := hν u₀ hAux4 ▸ sum_counts_eq_length u₀
+  have hsum : ∑ b, ν b = n := hν u₀ hUPos ▸ sum_counts_eq_length u₀
   have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
   have h := sum_prod_le_exp_weighted_entropy (fun (_ : Unit) (_ : B) => 1) hn (fun _ => ()) (fun _ => ν) W
     (fun u hu => funext fun a => funext fun b => by rw [← hν u hu, ← sum_joint_count_col fun _ => ()]; simp)

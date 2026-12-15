@@ -29,9 +29,9 @@ private theorem three_mul_div_size_le_epsilon {k : ℕ} (hk : 0 < k) : (3 * k : 
     k := by
   have hR : (36 * (k : ℝ) ^ 3) ≤ Size2.sz k := by exact_mod_cast thirty_six_mul_cube_le_size k
   have hk' : (0 : ℝ) < k := by exact_mod_cast hk
-  have hPos2 := size_cast_pos k
-  have hkBound6 : (0 : ℝ) < 12 * (k : ℝ) ^ 2 := by positivity
-  rw [PrimeDefectBounds.errorScale, div_le_div_iff₀ hPos2 hkBound6]
+  have hSizeCastPos := size_cast_pos k
+  have hTwelveKSqPos : (0 : ℝ) < 12 * (k : ℝ) ^ 2 := by positivity
+  rw [PrimeDefectBounds.errorScale, div_le_div_iff₀ hSizeCastPos hTwelveKSqPos]
   nlinarith
 
 private theorem theta_pos_of_k_pos {k : ℕ} (s : ℕ) (hk : 0 < k) : 0 < PrimeDefectBounds.baseMargin k s := by
@@ -143,10 +143,10 @@ end
 theorem renamed_product_weight_bound : renamedProductWeightBound := by
   intro ι κ φ _ _ _ n s k hι hκ hφ hn hnk hsk g τ γ x p _ N hMemAll hN i m P hm hP R hR
   have hk : 0 < k := lt_of_lt_of_le hn hnk
-  have hCast : (0 : ℝ) < k := by exact_mod_cast hk
-  obtain ⟨-, hfτ, hfGamma⟩ := hMemAll
-  have hSign3 : 0 ≤ tupleGamma x i := by unfold tupleGamma; positivity
-  have hSmallE := three_mul_div_size_le_epsilon hk
+  have hKRealPos : (0 : ℝ) < k := by exact_mod_cast hk
+  obtain ⟨-, hfτ, hMemAux⟩ := hMemAll
+  have hTupleGammaNonneg : 0 ≤ tupleGamma x i := by unfold tupleGamma; positivity
+  have hKAux := three_mul_div_size_le_epsilon hk
   have he : 0 ≤ PrimeDefectBounds.errorScale k := by unfold PrimeDefectBounds.errorScale; positivity
   have hfac : ∀ a, PrimeDefectBounds.embedBase (κ := κ) (φ := φ) (s := s) p n (P a) ∈
       weightAtMost p (PrimeDefectBounds.defectDepth ι κ φ n s) (PrimeCoordinates.PrimeFieldClosure p) (fun l => (stageWeight2 κ x i l : ℝ))
@@ -161,11 +161,11 @@ theorem renamed_product_weight_bound : renamedProductWeightBound := by
     have h3 : (PrimeDefectBounds.errorScale k / k + 3 / Size2.sz k) * indexWeight p 1 b ≤ (PrimeDefectBounds.errorScale k / k +
         3 / Size2.sz k) * k :=
       mul_le_mul_of_nonneg_left h1 hc
-    have hFactBound : PrimeDefectBounds.errorScale k / k * k = PrimeDefectBounds.errorScale k := by field_simp
-    have hFourB : 3 / (Size2.sz k : ℝ) * k = 3 * k / Size2.sz k := by ring
+    have hErrorScaleDivMul : PrimeDefectBounds.errorScale k / k * k = PrimeDefectBounds.errorScale k := by field_simp
+    have hDivSizeMulEq : 3 / (Size2.sz k : ℝ) * k = 3 * k / Size2.sz k := by ring
     have h4 : (PrimeDefectBounds.errorScale k / k + 3 / Size2.sz k) * k = PrimeDefectBounds.errorScale k + 3 * k /
-        Size2.sz k := by rw [add_mul, hFactBound, hFourB]
-    have h5 := hfGamma i
+        Size2.sz k := by rw [add_mul, hErrorScaleDivMul, hDivSizeMulEq]
+    have h5 := hMemAux i
     have key : indexWeight p
         (fun l => τ l + (PrimeDefectBounds.errorScale k / k + 3 / Size2.sz k)) b ≤ tupleGamma x i := by
       rw [index_weight_add_const]
@@ -174,14 +174,14 @@ theorem renamed_product_weight_bound : renamedProductWeightBound := by
     show (stageWeight2 κ x i (.inl l) : ℝ) ≤ _
     rw [stageWeight_inl]
     linarith [(hfτ l).2]
-  have hProdBound := prod_mem_weight_at_most m
+  have hFactorAux := prod_mem_weight_at_most m
       (fun a => PrimeDefectBounds.embedBase (κ := κ) (φ := φ) (s := s) p n (P a)) hfac
   have hR' := WeightBounds.relax_weight_bound (stageWeight_le_indicator (κ := κ) x i) le_rfl hR
-  have hmul := mul_mem_weightAtMost hProdBound hR'
+  have hmul := mul_mem_weightAtMost hFactorAux hR'
   have hθ := theta_pos_of_k_pos s hk
   have hNPos : 0 < N := lt_of_lt_of_le (size_cast_pos k) hN
-  have hProductBound3 := mul_le_mul_of_nonneg_right hm hSign3
-  have hThetaMulLower := mul_pos hθ hNPos
+  have hMulGammaLe := mul_le_mul_of_nonneg_right hm hTupleGammaNonneg
+  have hThetaMulNPos := mul_pos hθ hNPos
   refine mem_weight_lt_iff.2 fun a ha => ?_
   have hd := mem_weightAtMost_iff.1 hmul a ha
   unfold PrimeDefectBounds.stageWeightThreshold

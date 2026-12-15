@@ -289,8 +289,8 @@ theorem isFiltration_upperTail : IsFiltration fun a : ℝ => G.upperTail ⌈a - 
     exact iInf₂_le_of_le b h₂ (G.upperTail_antitone (Int.le_ceil_iff.2 (by linarith)))
   top := top_le_iff.1 (G.iSup_upperTail_eq_top.ge.trans (iSup_le fun i => le_iSup_of_le (i + 1 / 2) (by simp)))
   bot := le_bot_iff.1 ((le_iInf fun i => iInf_le_of_le ((i : ℤ) + 1 / 2 : ℝ) (by simp)).trans G.iInf_upperTail_eq_bot.le)
-  valid3 := G.integrableOn_mul_dim_upperTail
-  massEq := by
+  lowerIntegrable := G.integrableOn_mul_dim_upperTail
+  upperIntegrable := by
     have rev : IntegrableOn (fun a : ℝ => -a * FiniteRankModel.size2 (G.reverse2.upperTail ⌈-a - 1 / 2⌉)) (Set.Iio 0) :=
       IntegrableOn.comp_neg_Iio (f := fun a : ℝ => a * FiniteRankModel.size2 (G.reverse2.upperTail ⌈a - 1 / 2⌉))
         (by rw [neg_zero]; exact G.reverse2.integrableOn_mul_dim_upperTail)
@@ -385,11 +385,11 @@ end Chain
 private theorem exists_projections_of_compl {A C : ℤ → M.Sub Unit} (hA : Antitone A) (hC : Monotone C)
     (h : ∀ i, IsCompl (A i) (C i)) : ∃ e : ℤ → M.toSubmoduleModel.endomorphismAlgebra, (∀ i j, e i * e j = e (max i j)) ∧
       (∀ i, endoRange (e i) = A i) ∧ ∀ i, endoRange (1 - e i) = C i := by
-  choose e idem hSupEq imC using fun i => SubmoduleModel.exists_projector_of_isCompl (h i)
-  refine ⟨e, fun i j => ?_, hSupEq, imC⟩
+  choose e idem hImage9 imC using fun i => SubmoduleModel.exists_projector_of_isCompl (h i)
+  refine ⟨e, fun i j => ?_, hImage9, imC⟩
   rcases le_total i j with hij | hij
   · rw [max_eq_right hij]
-    exact (endoRange_le_iff_mul_eq (idem i)).1 ((hSupEq j).trans_le ((hA hij).trans (hSupEq i).ge))
+    exact (endoRange_le_iff_mul_eq (idem i)).1 ((hImage9 j).trans_le ((hA hij).trans (hImage9 i).ge))
   · have := (endoRange_le_iff_mul_eq (IsIdempotentElem.one_sub (idem i))).1 ((imC j).trans_le ((hC hij).trans (imC i).ge))
     rw [sub_mul, one_mul, sub_eq_self, mul_sub, mul_one, sub_eq_zero] at this
     rw [max_eq_left hij, ← this]
@@ -409,22 +409,22 @@ theorem exists_grading_of_compl_tails {A C : ℤ → M.Sub Unit} (hA : Antitone 
     (top : ⨆ i, A i = ⊤) (bot : ⨅ i, A i = ⊥)
     (sq : Summable fun i : ℤ => (i : ℝ) ^ 2 * (FiniteRankModel.size2 (A i) - FiniteRankModel.size2 (A (i + 1)))) :
     ∃ G : IntegerGrading M, (∀ i, G.upperTail i = A i) ∧ ∀ i, G.lowerTail i = C i := by
-  obtain ⟨e, mul, hSupEq, imC⟩ := exists_projections_of_compl hA hC h
+  obtain ⟨e, mul, hImage9, imC⟩ := exists_projections_of_compl hA hC h
   have idem : ∀ i, e i * e i = e i := fun i => by rw [mul, max_self]
   have hIdem2 := fun i => (successive_diff_mul_diff mul i i).trans (ite_eq_left rfl)
   have hDimSub : ∀ i, FiniteRankModel.size2 (endoRange (e i - e (i + 1))) = FiniteRankModel.size2 (A i) - FiniteRankModel.size2 (A (i + 1)) := fun i => by
     have := FiniteRankModel.rank_add_orthogonal_idempotents (hIdem2 i) (idem (i + 1)) (successive_diff_mul_succ mul i)
       ((proj_mul_successive_diff mul _ _).trans (ite_eq_right (by omega)))
     rw [sub_add_cancel] at this
-    rw [← hSupEq i, ← hSupEq (i + 1)]
+    rw [← hImage9 i, ← hImage9 (i + 1)]
     exact eq_sub_of_add_eq this.symm
-  have le : ∀ i, A i ≤ ⨆ l ≥ i, endoRange (e l - e (l + 1)) := fun i => (hSupEq i).ge.trans <| range_le_iSup_successive_diff
-    (by simpa only [bot, FiniteRankModel.val_eq_dim, FiniteRankModel.dim_bot, hSupEq] using CompleteValuedLattice.tendsto_val_iInf hA) i
+  have le : ∀ i, A i ≤ ⨆ l ≥ i, endoRange (e l - e (l + 1)) := fun i => (hImage9 i).ge.trans <| range_le_iSup_successive_diff
+    (by simpa only [bot, FiniteRankModel.val_eq_dim, FiniteRankModel.dim_bot, hImage9] using CompleteValuedLattice.tendsto_val_iInf hA) i
   let G : IntegerGrading M := ⟨fun i => e i - e (i + 1), hIdem2, fun i j hij => (successive_diff_mul_diff mul i j).trans (ite_eq_right hij),
     top_le_iff.1 (top.ge.trans (iSup_le fun i => (le i).trans (iSup₂_le fun l _ => le_iSup_of_le l le_rfl))),
     by simpa only [hDimSub] using sq⟩
   have ge : ∀ i, G.upperTail i = A i := fun i => le_antisymm (iSup₂_le fun l hl =>
-    ((endoRange_le_iff_mul_eq (idem i)).2 ((proj_mul_successive_diff mul i l).trans (ite_eq_left hl))).trans (hSupEq i).le) (le i)
+    ((endoRange_le_iff_mul_eq (idem i)).2 ((proj_mul_successive_diff mul i l).trans (ite_eq_left hl))).trans (hImage9 i).le) (le i)
   refine ⟨G, ge, fun i => FiniteRankModel.eq_of_le_of_dim_le (iSup₂_le fun l hl => ?_) ?_⟩
   · refine ((endoRange_le_iff_mul_eq (IsIdempotentElem.one_sub (idem i))).2 ?_).trans (imC i).le
     rw [sub_mul, one_mul, sub_eq_self]

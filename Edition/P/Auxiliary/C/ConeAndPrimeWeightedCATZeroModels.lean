@@ -26,7 +26,7 @@ instance : MulAction ProjectiveVarieties2 S.X where
   mul_smul g h x := Subtype.ext (S.renameCone_mul g h x.1)
 def D (x : S.X) : ℝ := S.infimalHeight x.1
 def boundedStepPoints (a : ℝ≥0) : Set S.X := {x | x.1 ∈ S.boundedStepSet a}
-def truncate2 (a : ℝ≥0) (x : S.X) : S.X := ⟨S.truncateCone a x.1, boundedStepSet.pairModel_property (S.truncate_mem_boundedStepSet a x.1 x.2)⟩
+def truncate2 (a : ℝ≥0) (x : S.X) : S.X := ⟨S.truncateCone a x.1, boundedStepSet.pairModel_property (S.scale_mem a x.1 x.2)⟩
 def rep (x : S.X) : ℕ → S.A.M.F := x.2.1.choose
 theorem rep_spec2 (x : S.X) : S.DegreeCompatible (S.rep x) x.1 := x.2.1.choose_spec
 def IntegralChangeOfBasis (x : S.X) (w : ∀ p : ℕ × Nat.Primes, (S.A.res p.2).M.F) : Prop := RepresentsResidueFiltrations S.d R S.lam x.1 w
@@ -42,22 +42,22 @@ structure CATZeroModel : Type 1 where
   B : Type
   [powerFourBound : MetricSpace B]
   [modelInst : CompleteCATZeroSpace B]
-  [hScaledIndicator : MulAction ProjectiveVarieties2 B]
-  [hBIndepPair : IsIsometricSMul ProjectiveVarieties2 B]
+  [instMulAction2 : MulAction ProjectiveVarieties2 B]
+  [instIsometric : IsIsometricSMul ProjectiveVarieties2 B]
   ν : S.X → B
   busemannSlope : S.X → B → ℝ
-attribute [instance] CATZeroModel.powerFourBound CATZeroModel.modelInst CATZeroModel.hScaledIndicator CATZeroModel.hBIndepPair
+attribute [instance] CATZeroModel.powerFourBound CATZeroModel.modelInst CATZeroModel.instMulAction2 CATZeroModel.instIsometric
 variable {S}
 structure CATZeroModel.BoxEstimates (v : S.CATZeroModel) : Prop where
   actOn : ∀ (g : ProjectiveVarieties2) x, v.ν (g • x) = g • v.ν x
   dist_le3 : ∀ x y, dist (v.ν x) (v.ν y) ≤ dist x y
   busemann : ∀ x, dist (v.ν x) (v.ν 0) = norm2 x
   busemann_regular : ∀ x, CompleteCATZeroSpace.isGeodesicConcave (v.busemannSlope x)
-  pairing_base : ∀ x, v.busemannSlope x (v.ν 0) = 0
+  slopeAtBase : ∀ x, v.busemannSlope x (v.ν 0) = 0
   busemann_smul_shift : ∀ (t : ℝ≥0) x p, v.busemannSlope (t • x) p = t * v.busemannSlope x p
   pairing3 : ∀ (g : ProjectiveVarieties2) x p, v.busemannSlope (g • x) (g • p) = v.busemannSlope x p
   abs_pairing_sub_le_of_volume_zero : ∀ x y p q, (v.busemannSlope x p - v.busemannSlope y p) - (v.busemannSlope x q - v.busemannSlope y q) ≤ dist x y * dist p q
-  inner_le_pairing_proj : ∀ x z, pairing2 x z ≤ v.busemannSlope x (v.ν z)
+  gramLe : ∀ x z, pairing2 x z ≤ v.busemannSlope x (v.ν z)
   dist_sq_le : ∀ x p, dist p (v.ν x) ^ 2 ≤ dist p (v.ν 0) ^ 2 + norm2 x ^ 2 - 2 * v.busemannSlope x p
 variable (S)
 def supportFunction (m : ℕ) : Finset Nat.Primes := (m.primeFactors.subtype Nat.Prime :)
@@ -70,13 +70,13 @@ def IsBoundedVolumeZeroFamily (u : ℕ → ℕ) (n : S.LocalSequence) : Prop :=
 variable {S}
 structure PrimeWeightedRealization (u : ℕ → ℕ) (v : S.CATZeroModel) (pt : S.LocalSequence → v.B) : Prop where
   surj : ∀ p, ∃ n, S.IsBoundedVolumeZeroFamily u n ∧ pt n = p
-  dist_pointToModel_eq : ∀ n n', S.IsBoundedVolumeZeroFamily u n → S.IsBoundedVolumeZeroFamily u n' →
+  tendsto_dist_sq : ∀ n n', S.IsBoundedVolumeZeroFamily u n → S.IsBoundedVolumeZeroFamily u n' →
     Tendsto (S.weightedDistSq u n n') (R.U : Filter ℕ) (𝓝 (dist (pt n) (pt n') ^ 2))
-  equivariant : ∀ (g : ProjectiveVarieties2) n, S.IsBoundedVolumeZeroFamily u n → S.IsBoundedVolumeZeroFamily u (fun i ℓ => g i • n i ℓ) ∧ g • pt n = pt fun i ℓ => g i • n i ℓ
-  factorizationSpec : ∀ (x : S.X) y, S.DegreeCompatible y x.1 →
+  smulCompatible : ∀ (g : ProjectiveVarieties2) n, S.IsBoundedVolumeZeroFamily u n → S.IsBoundedVolumeZeroFamily u (fun i ℓ => g i • n i ℓ) ∧ g • pt n = pt fun i ℓ => g i • n i ℓ
+  nu_family_spec : ∀ (x : S.X) y, S.DegreeCompatible y x.1 →
     S.IsBoundedVolumeZeroFamily u (fun i ℓ => (S.A.pl ℓ).nu2 (((u i).factorization ℓ : ℝ≥0) • y i)) ∧
     v.ν x = pt fun i ℓ => (S.A.pl ℓ).nu2 (((u i).factorization ℓ : ℝ≥0) • y i)
-  tendstoSpec : ∀ (x : S.X) y n, S.DegreeCompatible y x.1 → S.IsBoundedVolumeZeroFamily u n → Tendsto (fun i =>
+  weighted_sum_tendsto : ∀ (x : S.X) y n, S.DegreeCompatible y x.1 → S.IsBoundedVolumeZeroFamily u n → Tendsto (fun i =>
     (∑ ℓ ∈ supportFunction (u i), Real.log ℓ * (S.A.pl ℓ).b (y i) (n i ℓ)) / (Real.log (u i) * (S.lam i : ℝ) ^ 2))
     (R.U : Filter ℕ) (𝓝 (v.busemannSlope x (pt n)))
 structure LaurentAndBoxEstimates (u : ℕ → ℕ) (v : S.CATZeroModel) : Prop where

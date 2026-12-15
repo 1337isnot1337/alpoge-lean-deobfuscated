@@ -87,11 +87,11 @@ private theorem volume_join_shifted_unit_eq {ρ κ : Type} [Fintype ρ] [Decidab
   funext i
   cases i <;> simp [Scheme2.joinShiftedUnit, R.U_zero]
 include hQ in
-theorem volume_span_shift_scale {kappa : Type} (x x' : kappa → PartitionPath N) (hx : ∀ a, Q (x a)) (hx' : ∀ a, Q (x' a))
+theorem volume_span_shift_scale {integerShift : Type} (x x' : integerShift → PartitionPath N) (hx : ∀ a, Q (x a)) (hx' : ∀ a, Q (x' a))
     (z : ∃ a, x a = PartitionPath.topPath ∧ x' a = PartitionPath.topPath) (c : ℝ)
-    (e : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → kappa) (β : κ → ℝ),
+    (e : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → integerShift) (β : κ → ℝ),
       HasStandardBasisColumns v → f ⟨v, fun i => x' (a i), fun i => c * β i⟩ = c * f ⟨v, fun i => x (a i), β⟩) (hc : 0 < c)
-    {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (hWitness : IsRightInvertible v) (a : κ → kappa) (β : κ → ℝ) :
+    {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (hWitness : IsRightInvertible v) (a : κ → integerShift) (β : κ → ℝ) :
     R.T.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.T.scale2 (c * β i) (R.U (x' (a i)))) =
       c * R.T.toMeasuredLattice.volume3 (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.T.scale2 (β i) (R.U (x (a i)))) := by
   classical

@@ -9,7 +9,7 @@ set_option autoImplicit false
 
 namespace CanonicalHeights2.P.LatticeRationalityAlgebra
 
-theorem unitSublattice {n E : Type} [Fintype n] [NormedAddCommGroup E] [NormedSpace ℝ E] (P : ((n → ℝ) × (n → ℝ)) ≃L[ℝ] E) (Λ : AddSubgroup E)
+theorem discrete_and_span_eq_top_of_int_coordinates {n E : Type} [Fintype n] [NormedAddCommGroup E] [NormedSpace ℝ E] (P : ((n → ℝ) × (n → ℝ)) ≃L[ℝ] E) (Λ : AddSubgroup E)
     (h : ∀ a, P a ∈ Λ ↔ ∃ l : (n → ℤ) × (n → ℤ), a = (fun i => (l.1 i : ℝ), fun i => (l.2 i : ℝ))) :
     DiscreteTopology Λ ∧ Submodule.span ℝ (Λ : Set E) = ⊤ := by
   classical

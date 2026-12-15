@@ -3,6 +3,7 @@ import RationalAbc.Cutoff
 import RationalAbc.LogGap
 import RationalAbc.PrimeSelection
 import RationalAbc.Certificates
+import RationalAbc.Elimination.Support
 
 /-!
 # Rational abc and the logarithmic gap

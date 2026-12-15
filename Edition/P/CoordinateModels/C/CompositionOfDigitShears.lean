@@ -35,7 +35,7 @@ private theorem triple_box_shear_first {κ : ZMod (p ^ n)} (s : DigitCombination
 omit [W.IsDense] hx hy hz in
 private theorem triple_box_shear_second {κ : ZMod (p ^ n)} (s : DigitCombination.TaggedSlotIndex κ y z) (A' : SampleDomain → ZMod (p ^ n)) :
     tripleSum x y z A' (fun ω => D ω + κ * Z ω) Z = tripleSum x y z A' D Z := by
-  rw [tripleSum, tripleSum, s D Z (nondegenerate_pair_iff.2 ⟨h.nondegD, hDataZ, h.indZ⟩)]
+  rw [tripleSum, tripleSum, s D Z (nondegenerate_pair_iff.2 ⟨h.nondegD, hDataZ, h.indepDZ⟩)]
 
 private theorem triple_box_shear_product {κ κ' : ZMod (p ^ n)} (s : DigitCombination.TaggedSlotIndex κ x y) (s' : DigitCombination.TaggedSlotIndex κ' y z) :
     tripleSum x y z (fun ω => A ω + κ * κ' * Z ω) D Z = tripleSum x y z A D Z := by

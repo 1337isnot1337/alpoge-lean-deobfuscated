@@ -33,8 +33,8 @@ theorem exists_balanced_pair_coloring (J CodeBit Kg : Type) [Fintype J] [Fintype
           2 ^ η * #{j | (c (j, .inl (.inl true)) = 1 ∧ c (j, .inl (.inl false)) = ρ ∧ ∀ t, c (j, .inr t) = γ t) ∧
             ∀ t, col c (j, t) = m t} <
           #{j | c (j, .inl (.inl true)) = 1 ∧ c (j, .inl (.inl false)) = ρ ∧ ∀ t, c (j, .inr t) = γ t} + 2 ^ η :=
-  let ⟨col, combinedTensor, h⟩ := LocalFactors.exists_balanced_key_coloring (CodeBit := CodeBit) (Kg := Kg) hIndexJ η
-  ⟨col, LocalFactors.graph_size_mono combinedTensor (LocalFactors.coloring_size_le_quintic hη), h⟩
+  let ⟨col, combinedTensor, h⟩ := Coloring.exists_balanced_key_coloring (CodeBit := CodeBit) (Kg := Kg) hIndexJ η
+  ⟨col, Coloring.graph_size_mono combinedTensor (Coloring.coloring_size_le_quintic hη), h⟩
 
 theorem paired_representation_small_index (T η : ℕ) (Q J CodeBit Kv : Type) [Fintype Q] [Fintype J] [Fintype CodeBit] [Fintype Kv]
     (hIndexJ : card J ≤ 2 ^ (2 * η)) :

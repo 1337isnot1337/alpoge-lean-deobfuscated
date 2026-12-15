@@ -84,7 +84,7 @@ theorem eq_of_le_of_volume_ge (hS : S ∈ T.L ι) (hS' : S' ∈ T.L ι) (le : S 
   exact (T.toMeasuredLattice.strictMono_volume ι (show (⟨S, hS⟩ : T.L ι) < ⟨S', hS'⟩ from le.lt_of_ne hNonzero)).not_ge h
 
 theorem joinShiftedUnit_mem_lattice (φ : ℝ) (hS : S ∈ T.C ι) : T.joinShiftedUnit φ S ∈ T.L ι := T.supShiftedOriginMem φ S hS
-theorem joinShiftedUnit_mem_closed (φ : ℝ) (hS : S ∈ T.C ι) : T.joinShiftedUnit φ S ∈ T.C ι := T.baseLe ι (joinShiftedUnit_mem_lattice φ hS)
+theorem joinShiftedUnit_mem_closed (φ : ℝ) (hS : S ∈ T.C ι) : T.joinShiftedUnit φ S ∈ T.C ι := T.closure3 ι (joinShiftedUnit_mem_lattice φ hS)
 theorem height_le_append_identity (φ : ℝ) (S : T.Sub ι) : S ≤ T.joinShiftedUnit φ S := le_sup_left
 theorem joinShiftedUnit_antitone {φ φ' : ℝ} (h : φ ≤ φ') (S : T.Sub ι) : T.joinShiftedUnit φ' S ≤ T.joinShiftedUnit φ S :=
   sup_le_sup_left (shift_antitone h base_pow_mem_closed) S

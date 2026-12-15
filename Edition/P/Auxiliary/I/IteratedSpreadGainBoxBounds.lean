@@ -21,30 +21,30 @@ namespace StageRecursion
 
 variable {V : Val} {Frame2 : Frame} {x c c₂ C C' T h i₀ i₁ v₀ K n : ℕ}
 
-lemma ultrafilterProd (H : HasThreeStepBoxReduction x c c₂ C) (E : FrameSetup V Frame2 x C T h i₀ i₁ v₀ K n) (c1 : 1 ≤ c) (hcLe2 : c ≤ x) (hParam : 1 ≤ c₂)
+lemma ultrafilterProd (H : HasThreeStepBoxReduction x c c₂ C) (E : FrameSetup V Frame2 x C T h i₀ i₁ v₀ K n) (c1 : 1 ≤ c) (hCLeX : c ≤ x) (hOneLeC6 : 1 ≤ c₂)
     {k w Λ R : ℕ} {p : BoxBudget} (hn : n ∣ w) (hn' : 48 * n ≤ w) (r : ℕ) : ∀ i U N τ, i₀ ≤ i → i + (3 * r + p.f670928) ≤ i₁ →
     c₂ ^ r * N ≤ 2 ^ k → 2 * k ≤ τ → C * (τ + r * C + 1) ≤ w → 2 ^ (T / 2 + C) ≤ U →
     C * (c ^ r * (c₂ ^ r * U * N)) ≤ 2 ^ T → T ≤ N → v₀ ≤ c₂ ^ r * U * N * w → c₂ ^ r * U * N * (x ^ r * w) ≤ R →
     size2 (x ^ r * w) ≤ Λ → FlaggedBoxBound Frame2 T h (i + 3 * r) p (c ^ r * U) (c₂ ^ r * N) (τ + r * C) w →
     FlaggedBoxBound Frame2 T h i (⟨3 * r, r * (C * K * R * Λ), r * (C * K * R * Λ), 0, r * (x * R)⟩ + p) (c₂ ^ r * U) N τ
       (x ^ r * w) := by
-  have x1 : 1 ≤ x := c1.trans hcLe2
-  have hWidthBound : 1 ≤ w := le_trans (by have := E.2.2.2.1; omega) hn'
+  have x1 : 1 ≤ x := c1.trans hCLeX
+  have hWLowerBound : 1 ≤ w := le_trans (by have := E.2.2.2.1; omega) hn'
   induction r with
   | zero =>
     intro i U N τ hi hi' _ _ _ _ _ _ _ _ _ B
     exact FlaggedBoxBound.mono B (by simp [BoxBudget.Le]) (flat_subinterval E.1 hi (by simpa using hi')) (by simp) (by simp) (by simp) (by simp)
   | succ r ih =>
-    intro i U N τ hi hi' hN hτ hw hU hT hTAux hWitness hR hΛ B
+    intro i U N τ hi hi' hN hτ hw hU hT hTLeN hWitness hR hΛ B
     have hWLePowMulW : w ≤ x ^ r * w := Nat.le_mul_of_pos_left _ (by positivity)
     have hPowMulLe : x ^ r * w ≤ x ^ (r + 1) * w := by gcongr; omega
-    have hNLeConstMulN : N ≤ c₂ * N := Nat.le_mul_of_pos_left _ hParam
+    have hNLeConstMulN : N ≤ c₂ * N := Nat.le_mul_of_pos_left _ hOneLeC6
     have e1 : c₂ ^ r * (c₂ * N) = c₂ ^ (r + 1) * N := by ring
     have e2 : c₂ ^ r * (c * U) * (c₂ * N) = c * (c₂ ^ (r + 1) * U * N) := by ring
     have hLambdaBound := (dim_mono hPowMulLe).trans hΛ
     have B' := ih (i + 3) (c * U) (c₂ * N) (τ + C) (by omega) (by omega) (e1 ▸ hN) (by omega)
       (le_of_eq_of_le (by ring) hw) (hU.trans (Nat.le_mul_of_pos_left _ c1)) (le_of_eq_of_le (by ring) hT)
-      (hTAux.trans hNLeConstMulN) (by rw [e2, mul_assoc c]; exact hWitness.trans (Nat.le_mul_of_pos_left _ c1))
+      (hTLeN.trans hNLeConstMulN) (by rw [e2, mul_assoc c]; exact hWitness.trans (Nat.le_mul_of_pos_left _ c1))
       (by
         calc c₂ ^ r * (c * U) * (c₂ * N) * (x ^ r * w) = c * (c₂ ^ (r + 1) * U * N * (x ^ r * w)) := by ring
           _ ≤ x * (c₂ ^ (r + 1) * U * N * (x ^ r * w)) := by gcongr
@@ -57,7 +57,7 @@ lemma ultrafilterProd (H : HasThreeStepBoxReduction x c c₂ C) (E : FrameSetup 
       (le_trans (Nat.mul_le_mul_left C (by omega)) (hw.trans hWLePowMulW)) (hn.mul_left _) (hn'.trans hWLePowMulW)
       (hU.trans (Nat.le_mul_of_pos_left _ (by positivity)))
       (le_trans (Nat.mul_le_mul_left C (Nat.le_mul_of_pos_left _ (by positivity))) hT)
-      (hTAux.trans (Nat.le_mul_of_pos_right _ (hWidthBound.trans hWLePowMulW))) (hWitness.trans (by gcongr)) (le_of_eq (by ring)) B'
+      (hTLeN.trans (Nat.le_mul_of_pos_right _ (hWLowerBound.trans hWLePowMulW))) (hWitness.trans (by gcongr)) (le_of_eq (by ring)) B'
     have a1 : C * K * (c₂ ^ (r + 1) * U * N * (x ^ r * w)) * size2 (x ^ r * w) ≤ C * K * R * Λ := by gcongr
     have a2 : x * (c₂ ^ (r + 1) * U * N * (x ^ r * w)) ≤ x * R := by gcongr
     refine FlaggedBoxBound.mono S ?_ (flat_subinterval E.1 hi (by simpa using hi')) le_rfl le_rfl le_rfl (le_of_eq (by ring))
@@ -77,15 +77,15 @@ lemma exists_admissible_width {k r : ℕ} (n0 : 0 < n) (hn : n ≤ k) (hr : r * 
   · nlinarith [(C * k).zero_le]
   · rw [widthFactor]; nlinarith [(C * k).zero_le]
 
-lemma iterate_from_plain_boxes (H : HasThreeStepBoxReduction x c c₂ C) (E : FrameSetup V Frame2 x C T h i₀ i₁ v₀ K n) (c1 : 1 ≤ c) (hcLe2 : c ≤ x) (xC : x ≤ C)
-    (hParam : 1 ≤ c₂) {i U N k r w Λ R : ℕ} {p : BoxBudget} (hn : n ∣ w) (hn' : 48 * n ≤ w)
+lemma iterate_from_plain_boxes (H : HasThreeStepBoxReduction x c c₂ C) (E : FrameSetup V Frame2 x C T h i₀ i₁ v₀ K n) (c1 : 1 ≤ c) (hCLeX : c ≤ x) (xC : x ≤ C)
+    (hOneLeC6 : 1 ≤ c₂) {i U N k r w Λ R : ℕ} {p : BoxBudget} (hn : n ∣ w) (hn' : 48 * n ≤ w)
     (hw : C * (4 * k + r * C + 1) ≤ w) (hw' : 4 * k + r * C + w + 2 * (2 * k) + 3 ≤ widthFactor C * k) (hi : i₀ ≤ i)
-    (hi' : i + (3 * r + p.f670928) ≤ i₁) (hN : c₂ ^ r * N ≤ 2 ^ (2 * k)) (hU : 2 ^ (T / 2 + C) ≤ U) (hTAux : T ≤ N)
+    (hi' : i + (3 * r + p.f670928) ≤ i₁) (hN : c₂ ^ r * N ≤ 2 ^ (2 * k)) (hU : 2 ^ (T / 2 + C) ≤ U) (hTLeN : T ≤ N)
     (hWitness : v₀ ≤ c₂ ^ r * U * N * w) (hR : c₂ ^ r * U * N * (x ^ r * w) ≤ R)
     (hR' : c ^ r * U * 2 ^ (2 * k) * (widthFactor C * k) ≤ R) (hT : C * R ≤ 2 ^ T) (hΛ : size2 (x ^ r * w) ≤ Λ)
     (B : DeductionBoxBound Frame2 T h (i + 3 * r) p (c ^ r * U) (2 ^ (2 * k)) (widthFactor C * k)) :
     FlaggedBoxBound Frame2 T h i (p + scaledBoxBudget K (3 * r) ((r * C + 2) * Λ * R)) (c₂ ^ r * U) N (4 * k) (x ^ r * w) := by
-  have hWidthBound : 1 ≤ w := le_trans (by have := E.2.2.2.1; omega) hn'
+  have hWLowerBound : 1 ≤ w := le_trans (by have := E.2.2.2.1; omega) hn'
   have K1 : 1 ≤ K := E.2.2.2.2.2.1
   have hLambda : 1 ≤ Λ := (one_le_dim _).trans hΛ
   have hFlaggedBox := DeductionBoxBound.to_flagged_boxes B le_rfl hw'
@@ -96,8 +96,8 @@ lemma iterate_from_plain_boxes (H : HasThreeStepBoxReduction x c c₂ C) (E : Fr
     calc c ^ r * (c₂ ^ r * U * N) = c₂ ^ r * U * N * (c ^ r * 1) := by ring
       _ ≤ c₂ ^ r * U * N * (x ^ r * w) := by gcongr
       _ ≤ R := hR
-  have hStepEstimate := ultrafilterProd H E c1 hcLe2 hParam hn hn' r i U N (4 * k) hi (by simp only [add_span]; omega) hN (by omega) hw hU
-    ((Nat.mul_le_mul_left C a0).trans hT) hTAux hWitness hR hΛ hEnlargedFlaggedBox
+  have hStepEstimate := ultrafilterProd H E c1 hCLeX hOneLeC6 hn hn' r i U N (4 * k) hi (by simp only [add_span]; omega) hN (by omega) hw hU
+    ((Nat.mul_le_mul_left C a0).trans hT) hTLeN hWitness hR hΛ hEnlargedFlaggedBox
   have a1 : R ≤ Λ * R := Nat.le_mul_of_pos_left _ hLambda
   have a2 : Λ * R ≤ K * (Λ * R) := Nat.le_mul_of_pos_left _ K1
   have a3 : r * (x * R) ≤ r * (C * (Λ * R)) := by gcongr

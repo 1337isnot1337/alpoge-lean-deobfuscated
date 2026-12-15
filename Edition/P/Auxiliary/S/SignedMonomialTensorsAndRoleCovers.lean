@@ -23,20 +23,20 @@ def centeredMatrixOfCode (s : SignType) : Fin 2 → F := ![if s = 0 then 0 else 
 
 lemma signDecode_encode (s : SignType) : signOf (centeredMatrixOfCode s 0) (centeredMatrixOfCode s 1) = s := by cases s <;> simp [signOf, centeredMatrixOfCode]
 
-section Filtration4
-variable {J BoxTagIndex Q N : Type}
+section IndexFamilies
+variable {J AuxIndex3 Q N : Type}
 
-structure IsRoleCover (role : Q × N → J ⊕ BoxTagIndex) : Prop where
+structure IsRoleCover (role : Q × N → J ⊕ AuxIndex3) : Prop where
   joinShiftedUnit : ∀ j, ∃ p, role p = .inl j
   of_has_mono : ∀ q t, ∃ n, role (q, n) = .inr t
 
-lemma exists_roleCover [Fintype J] [Fintype BoxTagIndex] [Fintype Q] [Fintype N] [Nonempty BoxTagIndex] {n : ℕ}
-    (h1 : card J ≤ card Q * n) (h2 : card BoxTagIndex + n ≤ card N) : ∃ role : Q × N → J ⊕ BoxTagIndex, IsRoleCover role := by
+lemma exists_roleCover [Fintype J] [Fintype AuxIndex3] [Fintype Q] [Fintype N] [Nonempty AuxIndex3] {n : ℕ}
+    (h1 : card J ≤ card Q * n) (h2 : card AuxIndex3 + n ≤ card N) : ∃ role : Q × N → J ⊕ AuxIndex3, IsRoleCover role := by
   obtain ⟨e⟩ : Nonempty (J ↪ Q × Fin n) := Function.Embedding.nonempty_of_card_le (by simpa using h1)
-  obtain ⟨f⟩ : Nonempty (BoxTagIndex ⊕ Fin n ↪ N) := Function.Embedding.nonempty_of_card_le (by simpa using h2)
-  obtain ⟨t₀⟩ := ‹Nonempty BoxTagIndex›
-  let extendedIndex : Q × Fin n → J ⊕ BoxTagIndex := Function.extend e .inl fun _ => .inr t₀
-  let item (q : Q) : N → J ⊕ BoxTagIndex := Function.extend f (Sum.elim .inr fun a => extendedIndex (q, a)) fun _ => .inr t₀
+  obtain ⟨f⟩ : Nonempty (AuxIndex3 ⊕ Fin n ↪ N) := Function.Embedding.nonempty_of_card_le (by simpa using h2)
+  obtain ⟨t₀⟩ := ‹Nonempty AuxIndex3›
+  let extendedIndex : Q × Fin n → J ⊕ AuxIndex3 := Function.extend e .inl fun _ => .inr t₀
+  let item (q : Q) : N → J ⊕ AuxIndex3 := Function.extend f (Sum.elim .inr fun a => extendedIndex (q, a)) fun _ => .inr t₀
   refine ⟨fun p => item p.1 p.2, fun j => ⟨((e j).1, f (.inr (e j).2)), ?_⟩, fun q t => ⟨f (.inl t), ?_⟩⟩
   · simp only [item, f.injective.extend_apply, Sum.elim_inr, extendedIndex, Prod.mk.eta, e.injective.extend_apply]
   · simp only [item, f.injective.extend_apply, Sum.elim_inl]
@@ -71,7 +71,7 @@ lemma dependsOnOneCoord_nodeTag {ι : Type} [Nonempty ι] (tb : (CodeBit → F) 
     | inl k => exact h1 j k
     | inr k => exact h2 j k
   | inr t => exact DependsOnOneCoord.const _
-end Filtration4
+end IndexFamilies
 
 section combinedTensor
 variable {J GateInput CodeBit : Type} [Fintype J] {i d : ℕ}
@@ -175,7 +175,7 @@ theorem pre [V : Val] {Frame2 : Frame} {T i c h D₁ m d k W : ℕ} {J GateInput
   choose β hβ using fun x => exists_signed_monomial_representation h0 (hE x).1 (hE x).2 h1
   obtain ⟨e⟩ : Nonempty (GateInput ⊕ ComplexSubfield i d ↪ Fin (k - 2)) := Function.Embedding.nonempty_of_card_le (by simp; omega)
   obtain ⟨r1, r2⟩ := width_params_exist (k := k) (by omega) h4
-  obtain ⟨role, hr⟩ := exists_roleCover (J := J) (BoxTagIndex := Fin (k - 2) → F) (Q := Fin W) (N := Fin (2 ^ (2 * k)))
+  obtain ⟨role, hr⟩ := exists_roleCover (J := J) (AuxIndex3 := Fin (k - 2) → F) (Q := Fin W) (N := Fin (2 ^ (2 * k)))
     (n := 2 ^ (2 * k - 1)) (by simpa using r1) (by simpa using r2)
   have hik : i + 2 ≤ k := by nlinarith [Nat.zero_le (i * d), Nat.zero_le (card GateInput)]
   have hA : card (AuxiliaryBitIndex J i d) ≤ card J * k + 1 := by

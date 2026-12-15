@@ -41,7 +41,7 @@ lemma exists_signed_consistency_reduction {k : ℕ} (hIndexJ : card J ≤ 2 ^ k)
       (.coord3 (.inl (j, .inl (.inl true)))) (.coord3 (.inl (j, .inr t))) fun u a v => u = a * v) (indicator_forall fun t : Bool × _ =>
       atom_relation (.coord3 (.inr (j, .inr t))) (.coord3 (.inl (j, .inl (.inl true)))) (.coord3 (.inl (j, .inl (.inl false)))) fun u a r =>
       (a = 0 → u = 0) ∧ (a = 1 → decide (r = 1) = t.1 → u = e j t.2)))) (by simp; linarith),
-    fun _ => (IsSign.abelianProd fun _ => by unfold signedBitFactor; witt_simp).mul (IsSign.indicator2 _), fun x => ?_⟩
+    fun _ => (IsSign.abelianProd fun _ => by unfold signedBitFactor; solve_witt_identities).mul (IsSign.indicator2 _), fun x => ?_⟩
   simp only [Sum.elim_inl, Sum.elim_inr, Deduction2, mul_assoc, indicator_mul, pairConsistencyIndicator, Sum.forall, Sum.map_inl, Sum.map_inr, id, forall_const, Prod.forall]
   generalize hc : (fun j k => x (j, .inl k)) = c
   simp only [congrFun₂ hc]
@@ -123,15 +123,15 @@ lemma flagged_consistency_cost_bound (hIndexJ : card J ≤ N) (hN : N ≤ 2 ^ k)
   refine congr_fun2 (of_size_le (sum_aux_vars (a2.mul (of_size_le (s' := 1000 * N * b * (k + 1) ^ 2) (reindex_vars (deduction_cost_bound (hIndexJ.trans hN)) ρ)
     (by gcongr; simp; omega)))) (by linarith)) a3
 
-def sortedRowsIndicator {n h : ℕ} (equivC : Fin h → Kv) (z : Bool × Fin n × Kv → F) : LaurentPoly :=
-  indicator2 (∀ p i, z (true, p, i) = z (false, Tuple.sort (fun q => binaryEncode fun b => z (false, q, equivC b)) p, i))
-lemma exists_signed_sort_reduction {n h : ℕ} (equivC : Fin h → Kv) (hn : n + 1 ≤ 2 ^ τ) [Nonempty Kv] : ∃ (L : (_ ⊕ Fin (n + 1) × Fin τ → F) → LaurentPoly)
+def sortedRowsIndicator {n h : ℕ} (keySeq : Fin h → Kv) (z : Bool × Fin n × Kv → F) : LaurentPoly :=
+  indicator2 (∀ p i, z (true, p, i) = z (false, Tuple.sort (fun q => binaryEncode fun b => z (false, q, keySeq b)) p, i))
+lemma exists_signed_sort_reduction {n h : ℕ} (keySeq : Fin h → Kv) (hn : n + 1 ≤ 2 ^ τ) [Nonempty Kv] : ∃ (L : (_ ⊕ Fin (n + 1) × Fin τ → F) → LaurentPoly)
     (r : (_ ⊕ Fin (n + 1) × Fin τ → F) → (Bool × Fin (n + 1)) × ((Bool ⊕ Fin τ) ⊕ Kv) → F), (∀ i, DependsOnOneCoord (r · i)) ∧
     hasSizeBound (n * (5 * (h + τ) + 3)) L ∧ (∀ x, IsSign (L x)) ∧
-    ∀ z, sortedRowsIndicator (n := n + 1) equivC z = ∑ a, L (Sum.elim z a) * pairConsistencyIndicator (r (Sum.elim z a)) := by
+    ∀ z, sortedRowsIndicator (n := n + 1) keySeq z = ∑ a, L (Sum.elim z a) * pairConsistencyIndicator (r (Sum.elim z a)) := by
   refine ⟨_, fun x y => y.2.elim (Sum.elim (fun b => cond (b || y.1.1) 1 0) fun t => cond y.1.1 (x (.inr (y.1.2, t)))
     (binaryDecode τ y.1.2 t)) fun i => x (.inl (y.1.1, y.1.2, i)), ?_, of_size_le (indicator_forall fun p : Fin n => hasSizeBound.concat_binary_lt
-    (fun b => .coord3 (.inl (true, p.castSucc, equivC b))) (fun b => .coord3 (.inl (true, p.succ, equivC b)))
+    (fun b => .coord3 (.inl (true, p.castSucc, keySeq b))) (fun b => .coord3 (.inl (true, p.succ, keySeq b)))
     (fun b => .coord3 (.inr (p.castSucc, b))) fun b => .coord3 (.inr (p.succ, b))) (by simp), fun _ => IsSign.indicator2 _, fun z => ?_⟩
   · rintro ⟨⟨_ | _, p⟩, (_ | _) | _⟩ <;> first | exact .coord3 _ | exact .const _
   have hDecodeInverse : ∀ p : Fin (n + 1), binaryEncode (binaryDecode τ p) = p := fun p => binaryEncode_binaryDecode (p.2.trans_le hn)
@@ -149,7 +149,7 @@ lemma exists_signed_sort_reduction {n h : ℕ} (equivC : Fin h → Kv) (hn : n +
     · simp [o.ne', o.not_gt]; nlinarith
   simp only [sortedRowsIndicator, pairConsistencyIndicator, indicator_mul, Sum.elim_inl, Sum.elim_inr, hasOppositePairs, sameActiveKey, Bool.true_or, Bool.false_or, cond_true, true_and,
     forall_const]
-  refine (SignedSumProduct.Carry2.sum_indicator_eq_mul (fun y => binaryDecode τ (Tuple.sort (fun q => binaryEncode fun b => z (false, q, equivC b)) y.1) y.2) fun a =>
+  refine (SignedSumProduct.Carry2.sum_indicator_eq_mul (fun y => binaryDecode τ (Tuple.sort (fun q => binaryEncode fun b => z (false, q, keySeq b)) y.1) y.2) fun a =>
     ⟨fun ⟨h1, h2, h3⟩ => ?_, fun ⟨h1, h2⟩ => ?_⟩).symm
   · choose σ s1 s2 using fun p => show ∃ q : Fin (n + 1), (∀ t, a (p, t) = binaryDecode τ q t) ∧ ∀ p', (∀ t, a (p, t) = a (p', t)) → p' = p from by
       obtain ⟨⟨_ | _, q⟩, one_le_I_one, three_le_two_pow_I_one, one_le_Co⟩ := h2 (true, p)
@@ -165,10 +165,10 @@ lemma exists_signed_sort_reduction {n h : ℕ} (equivC : Fin h → Kv) (hn : n +
       · exact ⟨(true, σ.symm p), by simp, by simp, by rintro ⟨_ | _, q⟩ <;> simp +contextual [hDecodeEqIff, eq_comm (a := p), σ.eq_symm_apply]⟩
       · exact ⟨(false, σ p), by simp, by simp, by rintro ⟨_ | _, q⟩ <;> simp +contextual [hDecodeEqIff, eq_comm (a := q)]⟩
     · rintro ⟨_ | _, p⟩ ⟨_ | _, q⟩ <;> simp +contextual [hDecodeEqIff, h2]
-lemma exists_sort_reduction {n h : ℕ} (equivC : Fin h → Kv) (hn : n + 1 ≤ 2 ^ τ) [Nonempty Kv] : ∃ (L : (_ ⊕ Fin (n + 1) × Fin τ → F) → LaurentPoly)
+lemma exists_sort_reduction {n h : ℕ} (keySeq : Fin h → Kv) (hn : n + 1 ≤ 2 ^ τ) [Nonempty Kv] : ∃ (L : (_ ⊕ Fin (n + 1) × Fin τ → F) → LaurentPoly)
     (r : (_ ⊕ Fin (n + 1) × Fin τ → F) → (Bool × Fin (n + 1)) × ((Bool ⊕ Fin τ) ⊕ Kv) → F), (∀ i, DependsOnOneCoord (r · i)) ∧
-    hasSizeBound (n * (5 * (h + τ) + 3)) L ∧ ∀ z, sortedRowsIndicator (n := n + 1) equivC z = ∑ a, L (Sum.elim z a) * pairConsistencyIndicator (r (Sum.elim z a)) :=
-  let ⟨L, r, h1, h2, _, h3⟩ := exists_signed_sort_reduction equivC hn
+    hasSizeBound (n * (5 * (h + τ) + 3)) L ∧ ∀ z, sortedRowsIndicator (n := n + 1) keySeq z = ∑ a, L (Sum.elim z a) * pairConsistencyIndicator (r (Sum.elim z a)) :=
+  let ⟨L, r, h1, h2, _, h3⟩ := exists_signed_sort_reduction keySeq hn
   ⟨L, r, h1, h2, h3⟩
 
 end

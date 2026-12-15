@@ -31,8 +31,8 @@ theorem card_mul_boundary_prime_pow_le {N p n : ℕ} (hp : p.Prime) (h : p ^ n �
     exact ⟨hd.1.1, hd.1.2, fun e => hd.1.2 (hd.2 e)⟩
   have dvd : ∀ {d k}, d ∈ mulBoundary N.divisors p → k < n + 1 → p ^ k ∣ d := fun {d k} hd hk => by
     obtain ⟨⟨e, rfl⟩, -, out⟩ := mem hd
-    have wittAdditionPullback : Nat.Coprime p e := hp.coprime_iff_not_dvd.2 fun h => out (mul_dvd_mul_left d h)
-    exact (pow_dvd_pow p (Nat.lt_succ_iff.1 hk)).trans ((wittAdditionPullback.pow_left n).dvd_of_dvd_mul_right h)
+    have hCoprimePE : Nat.Coprime p e := hp.coprime_iff_not_dvd.2 fun h => out (mul_dvd_mul_left d h)
+    exact (pow_dvd_pow p (Nat.lt_succ_iff.1 hk)).trans ((hCoprimePE.pow_left n).dvd_of_dvd_mul_right h)
   have le : ∀ {c k k'}, p ^ k * c ∈ mulBoundary N.divisors p → p ^ k' * c ∈ mulBoundary N.divisors p → k' ≤ k :=
     fun {c k k'} hk hk' => not_lt.1 fun lt => (mem hk).2.2 (Dvd.dvd.trans (by
       rw [mul_right_comm, ← pow_succ]
@@ -73,11 +73,11 @@ theorem eventually_mul_boundary_small {q : ℕ} (hq : q ≠ 0) :
     intro δ hδ
     filter_upwards [eventually_ge_atTop p, tendsto_natCast_atTop_atTop.eventually_ge_atTop δ⁻¹] with i hi hi'
     have bound : (#(mulBoundary (factorialDivisors i) p) : ℝ) * (i + 1) ≤ #(factorialDivisors i) := by exact_mod_cast prime_boundary_factorial_divisors_le hp hi
-    have hundred_le_lam : 1 ≤ δ * (i + 1) := by
+    have hOneLeDeltaSucc : 1 ≤ δ * (i + 1) := by
       rw [← inv_le_iff_one_le_mul₀' hδ]
       linarith
     calc (#(mulBoundary (factorialDivisors i) p) : ℝ) ≤ δ * (i + 1) * #(mulBoundary (factorialDivisors i) p) :=
-          le_mul_of_one_le_left (Nat.cast_nonneg _) hundred_le_lam
+          le_mul_of_one_le_left (Nat.cast_nonneg _) hOneLeDeltaSucc
       _ ≤ δ * #(factorialDivisors i) := by
           rw [mul_assoc, mul_comm (i + 1 : ℝ)]
           exact mul_le_mul_of_nonneg_left bound hδ.le

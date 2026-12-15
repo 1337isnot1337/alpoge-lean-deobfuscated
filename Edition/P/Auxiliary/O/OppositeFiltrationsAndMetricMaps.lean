@@ -88,7 +88,7 @@ end Shift
 theorem IsOpposite.field_point_ext_of_base_change {x x' z z' : Filtration2 L} (h : IsOpposite x x') (hz : CancelsOnSteps x x' z) (hz' : CancelsOnSteps x x' z')
     (e : z ⊞₂ x = z' ⊞₂ x) : z = z' := by rw [← h.box_opposite_cancel hz, e, h.box_opposite_cancel hz']
 
-section Independence2
+section MonotoneMap
 variable {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness : ∀ a, val (f a) = val a) (ht : f ⊤ = ⊤)
 theorem inner_le_map_and_norm_map (x y : Filtration2 L) :
     pairing2 x y ≤ pairing2 (map2 f hWitness ht x) (map2 f hWitness ht y) ∧ norm2 (map2 f hWitness ht x) = norm2 x := FiltrationGeometry.inner_le_map_and_norm_map f hWitness ht x y
@@ -124,7 +124,7 @@ theorem inner_map (x y : Filtration2 L) : pairing2 (map2 f hWitness ht x) (map2 
 theorem map_box (x y : Filtration2 L) : map2 f hWitness ht (x ⊞₂ y) = map2 f hWitness ht x ⊞₂ map2 f hWitness ht y :=
   map_box_of_dist_eq2 f hWitness ht (dist_map_of_preserves_inf f hWitness ht hi x y)
 theorem range_map_eq : Set.range (map2 f hWitness ht) = {y | ∀ a, y.step a ∈ Set.range f} := FiltrationGeometry.range_map_eq f hWitness ht hi
-end Independence2
+end MonotoneMap
 theorem dist_map_bounded_le {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (C : ℝ) (hWitness ht hb) (x y : Filtration2 L) :
     dist (mapBounded f C hWitness ht hb x) (mapBounded f C hWitness ht hb y) ≤ √C * dist x y := FiltrationGeometry.dist_map_bounded_le f C hWitness ht hb x y
 

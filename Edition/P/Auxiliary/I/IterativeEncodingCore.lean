@@ -25,11 +25,11 @@ set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
 
-def hasBoundedEncoding {l} (𝓜 : BaseFamily l) (P : ProductExpansionParams) (k σ₁ a I n : ℕ) {BoxInputIndex : Type} [Fintype BoxInputIndex] (f : (BoxInputIndex → LatticeExpression l) → LaurentPoly) : Prop :=
-  ∃ (R X Λ C BoxTagIndex : Type) (_ : Fintype R) (_ : Fintype X) (_ : Fintype Λ) (_ : Fintype C) (_ : Fintype BoxTagIndex)
-    (st : X → Λ → (R → F) → Option (Option (BoxInputIndex ⊕ BoxTagIndex × Bool))) (op : X → C → (R → F) → (Λ → LatticeExpression l) → LaurentPoly)
-    (component2 : R → Option (ℕ × Bool)) (V : (R → F) → (BoxInputIndex → LatticeExpression l) → LaurentPoly), boundedProductExpansion P k f component2 V ∧
-    card R ≤ 2 ^ (a * I) * n ∧ card BoxTagIndex ≤ 2 ^ (a * I) * n ∧ 2 ^ I * card X ≤ a * n ∧
+def hasBoundedEncoding {l} (𝓜 : BaseFamily l) (P : ProductExpansionParams) (k σ₁ a I n : ℕ) {ExtraInput : Type} [Fintype ExtraInput] (f : (ExtraInput → LatticeExpression l) → LaurentPoly) : Prop :=
+  ∃ (R X Λ C AuxIndex3 : Type) (_ : Fintype R) (_ : Fintype X) (_ : Fintype Λ) (_ : Fintype C) (_ : Fintype AuxIndex3)
+    (st : X → Λ → (R → F) → Option (Option (ExtraInput ⊕ AuxIndex3 × Bool))) (op : X → C → (R → F) → (Λ → LatticeExpression l) → LaurentPoly)
+    (component2 : R → Option (ℕ × Bool)) (V : (R → F) → (ExtraInput → LatticeExpression l) → LaurentPoly), boundedProductExpansion P k f component2 V ∧
+    card R ≤ 2 ^ (a * I) * n ∧ card AuxIndex3 ≤ 2 ^ (a * I) * n ∧ 2 ^ I * card X ≤ a * n ∧
     card Λ ≤ 2 ^ (a * I) ∧ card C ≤ 2 ^ (a * I) ∧
     (∀ v i, IsSmallEncodable (a * I) (2 ^ (a * I)) (st v i)) ∧ (∀ v c, IsSmallEncodable (a * I) (2 ^ (a * I)) (op v c)) ∧
     (∀ v c κ, op v c κ = 1 ∨ 𝓜.FieldInequalityAt Λ (op v c κ)) ∧
@@ -39,20 +39,20 @@ def hasBoundedEncoding {l} (𝓜 : BaseFamily l) (P : ProductExpansionParams) (k
     (∀ κ o, ∃! p : X × Λ, st p.1 p.2 κ = some (some (.inl o))) ∧
     (∀ κ t, (∀ b, ∃! p : X × Λ, st p.1 p.2 κ = some (some (.inr (t, b)))) ∨
       ∀ b v i, st v i κ ≠ some (some (.inr (t, b)))) ∧
-    ∀ κ x, V κ x = ∑ y : BoxTagIndex → LatticeExpression l, indicator2 (∀ t, (∀ b v i, st v i κ ≠ some (some (.inr (t, b)))) → y t = 0) *
+    ∀ κ x, V κ x = ∑ y : AuxIndex3 → LatticeExpression l, indicator2 (∀ t, (∀ b v i, st v i κ ≠ some (some (.inr (t, b)))) → y t = 0) *
       ∏ v, ∑ w : Λ → LatticeExpression l, indicator2 (∀ i, IsSaturated2 (Sum.elim x fun t => y t.1) (st v i κ) (w i)) * ∏ c, op v c κ w
 
 def Core (a e : ℕ) {H G : Type} [Fintype H] [Fintype G] [AddCommGroup H] (fl : G → Equiv.Perm H) (β ld : ℕ) : Prop :=
-  ∀ (relationArity V : Val) (D i₀ l s I : ℕ) (p : GadgetParams), 0 < D → relationArity.Le V → relationArity.withinBounds D 0 i₀ → 2 ^ l ≤ s → 1 ≤ I → relationArity.a + 3 ≤ 2 ^ I →
+  ∀ (val2 V : Val) (D i₀ l s I : ℕ) (p : GadgetParams), 0 < D → val2.Le V → val2.withinBounds D 0 i₀ → 2 ^ l ≤ s → 1 ≤ I → val2.a + 3 ≤ 2 ^ I →
     (∀ j, i₀ ≤ j → j < i₀ + e * I → @hasSquareGadget V D j p l s ∧ @hasShiftGadget V D j p l s _ _ _ _ _ fl β ld) →
-    ∃ 𝓜 : BaseFamily l, card 𝓜.squareCoords ≤ card (@LocalRelation relationArity) + a * I ∧ (∀ k, card (𝓜.RelationInput k) ≤ relationArity.a + a) ∧
+    ∃ 𝓜 : BaseFamily l, card 𝓜.squareCoords ≤ card (@LocalRelation val2) + a * I ∧ (∀ k, card (𝓜.RelationInput k) ≤ val2.a + a) ∧
       (∀ k, @hasCubeInputSize V _ _ s (𝓜.base k)) ∧
       ∀ (T' T y n σ₁ : ℕ) (ε : BinaryVector T' × BinaryVector l ≃+ BinaryVector T) (Pl : Type) [Fintype Pl] (P : ProductExpansionParams), 1 ≤ y →
-        card Pl ≤ y → n = (relationArity.a + 3) ^ 2 * y * 2 ^ T' → (relationArity.a + 3) ^ 2 * y * 2 ^ (a * I) ≤ 2 ^ T' →
+        card Pl ≤ y → n = (val2.a + 3) ^ 2 * y * 2 ^ T' → (val2.a + 3) ^ 2 * y * 2 ^ (a * I) ≤ 2 ^ T' →
         2 ^ (a * I) * σ₁ ≤ n → D ≤ P.Frame2.D → P.i₀ = i₀ → P.Frame2.Flat i₀ (i₀ + e * I) P.h →
         P.c + P.Q * (2 ^ (a * I) * n) * (2 ^ l + 2 * s + p.m + 3) + P.Frame2.s ≤ P.h →
         p.AdmissibleScale P.h (P.Q * (2 ^ (a * I) * n)) P.σ →
-        ∀ f : (BinaryVector T → Pl → F) → LaurentPoly, @hasTranslationInvariantSize relationArity _ _ y f → hasBoundedEncoding 𝓜 P (e * I) σ₁ a I n
+        ∀ f : (BinaryVector T → Pl → F) → LaurentPoly, @hasTranslationInvariantSize val2 _ _ y f → hasBoundedEncoding 𝓜 P (e * I) σ₁ a I n
           fun x : Pl × BinaryVector T' → LatticeExpression l => f fun g q => x (q, (ε.symm g).1) (ε.symm g).2
 
 private lemma productExpansion_extend_of_flat {p : ProductExpansionParams} {k : ℕ} {X R : Type} [Fintype X] [Fintype R] {f : X → LaurentPoly}
@@ -63,15 +63,15 @@ private lemma productExpansion_extend_of_flat {p : ProductExpansionParams} {k : 
   | succ n ih =>
     exact (ih ⟨hF.1, hF.2.1, fun j h1 h2 => hF.2.2 j h1 (by omega)⟩).trivial_extension hF fun κ x => (he κ x).mono le_rfl (by omega)
 
-private lemma encoding_of_state {l D₀ toExponent2 z k k' km σ₁ sigmaTwo nR N K hSymm s B B' a I n : ℕ} [Fact (2 ≤ z)] {𝓜 : BaseFamily l} {relationArity : Val}
-    {h : ContainsRelationProducts 𝓜 relationArity} {BoxInputIndex D : Type} [Fintype BoxInputIndex] [Fintype D] {Γ : ValueContext (Fin z) z} {P : ProductExpansionParams} {p : GadgetParams}
-    {f : (BoxInputIndex → LatticeExpression l) → LaurentPoly}
-    (H : HasPermutationExpansion ⟨boundedGeneratorFamily h D₀ toExponent2, BoxInputIndex, z, Γ, P, p, k, km, σ₁, sigmaTwo, f⟩ 0 D nR N K hSymm s (B / 2 ^ I) ((B' / 2 ^ I) ^ 2))
+private lemma encoding_of_state {l D₀ toExponent2 z k k' km σ₁ sigmaPrime2 nR N K level4 s B B' a I n : ℕ} [Fact (2 ≤ z)] {𝓜 : BaseFamily l} {val2 : Val}
+    {h : ContainsRelationProducts 𝓜 val2} {ExtraInput D : Type} [Fintype ExtraInput] [Fintype D] {Γ : ValueContext (Fin z) z} {P : ProductExpansionParams} {p : GadgetParams}
+    {f : (ExtraInput → LatticeExpression l) → LaurentPoly}
+    (H : HasPermutationExpansion ⟨boundedGeneratorFamily h D₀ toExponent2, ExtraInput, z, Γ, P, p, k, km, σ₁, sigmaPrime2, f⟩ 0 D nR N K level4 s (B / 2 ^ I) ((B' / 2 ^ I) ^ 2))
     (hF : P.Frame2.Flat P.i₀ (P.i₀ + (k + k')) P.h) (h1 : nR ≤ 2 ^ (a * I) * n) (h2 : card D * (B * z) ≤ 2 ^ (a * I) * n)
     (h3 : B ≤ a * n) (h4 : Γ.S + 1 + card D * (2 * z) + z ^ 2 ≤ 2 ^ (a * I)) (h5 : N + 4 * B' ≤ a * I * n)
     (h6 : 2 * B' ≤ a * n) : hasBoundedEncoding 𝓜 P (k + k') σ₁ a I n f := by
   obtain ⟨X, _, _, π, Ψ, a1, -, ⟨R, Λ, _, _, cl, m, component2, V, a2, hR, ⟨C, _, st, op, b1, b2, first_index_card_le_two_pow_T, first_construction_cost_le_size, hFirstSize, hFirstBound, hSecondBound, hBBound⟩,
-    a3, -, hMulLeftLe⟩, hMulRightLe⟩ := H
+    a3, -, hMulLeftLe⟩, hHeightMul⟩ := H
   dsimp only at *
   have c0 : Γ.budget 0 = Γ.S + 1 := by simp [ValueContext.budget]
   have hGamma0Le : Γ.budget 0 ≤ 2 ^ (a * I) := by omega
@@ -80,7 +80,7 @@ private lemma encoding_of_state {l D₀ toExponent2 z k k' km σ₁ sigmaTwo nR 
     rw [le_div_iff₀' (by positivity)] at a1
     exact_mod_cast a1
   have c2 : ∀ κ, Good σ₁ component2 κ → 2 ^ I * ∑ k, ∑ o, m k o κ ≤ B' := fun κ hκ =>
-    scaled_sum_le_of_sum_sq_le (hMulLeftLe κ hκ) (by exact_mod_cast hMulRightLe)
+    scaled_sum_le_of_sum_sq_le (hMulLeftLe κ hκ) (by exact_mod_cast hHeightMul)
   have he : ∀ κ x, VarsInRange 0 (P.i₀ + k) (V κ x) := fun κ x => hBBound κ x ▸ VarsInRange.sum2 fun a _ =>
     (VarsInRange.abelianProd fun v _ => (IsSign.indicator2 _).f670928.mul (VarsInRange.abelianProd fun j _ => (hFirstSize v j κ).2.1 _)).mul (IsSign.indicator2 _).f670928
   refine ⟨R, X, Λ ⊕ D × Bool × Fin z, C ⊕ D × Bool × Fin z, D × X × Fin z, inferInstance, inferInstance,
@@ -93,7 +93,7 @@ private lemma encoding_of_state {l D₀ toExponent2 z k k' km σ₁ sigmaTwo nR 
     exact (Nat.le_mul_of_pos_left _ (by positivity)).trans c1
   · rintro v (i | i)
     exacts [(CoordPolynomial.map (first_index_card_le_two_pow_T v i) (Option.map (·.map Sum.inl))).of_power_of_two_bounds hGamma0Le hGamma0Le,
-      (CoordPolynomial.map (a3 ..) (PermutationEdgeExpansion.edgeSlotState π BoxInputIndex v i)).of_power_of_two_bounds hZPowLe hGamma0Le]
+      (CoordPolynomial.map (a3 ..) (PermutationEdgeExpansion.edgeSlotState π ExtraInput v i)).of_power_of_two_bounds hZPowLe hGamma0Le]
   · rintro v (i | i)
     exacts [(CoordPolynomial.map (first_construction_cost_le_size v i) fun f (w : _ ⊕ _ → _) => f fun i => w (.inl i)).of_power_of_two_bounds hGamma0Le hGamma0Le,
       (CoordPolynomial.map (a3 ..) (PermutationEdgeExpansion.edgeEqualityFactor cl (LatticeExpression l) i)).of_power_of_two_bounds hZPowLe hGamma0Le]
@@ -115,14 +115,14 @@ private lemma encoding_of_state {l D₀ toExponent2 z k k' km σ₁ sigmaTwo nR 
 
 private lemma expansion_of_translation_invariant_size {hyp : GradedFunctionFamily → GadgetParams → ℕ → Prop} {D : Type} [Fintype D] {c f e a : ℕ} (hD : 4 ≤ card D)
     (h : IteratedContraction hyp D c f e) (a1 : (c + 3) * (2 * c + 2 * card D + 20) ≤ a) (a2 : (5 * c + 1) * (card D * 2) ≤ a)
-    (a3 : c + f ≤ a) {l s I : ℕ} {𝓜 : BaseFamily l} {relationArity : Val} (hM : ContainsRelationProducts 𝓜 relationArity) {p : GadgetParams} {P : ProductExpansionParams}
-    (hV : relationArity.withinBounds P.Frame2.D 0 P.i₀) (hs : 2 ^ l ≤ s) (hI : 1 ≤ I) (hα : relationArity.a + 3 ≤ 2 ^ I)
+    (a3 : c + f ≤ a) {l s I : ℕ} {𝓜 : BaseFamily l} {val2 : Val} (hM : ContainsRelationProducts 𝓜 val2) {p : GadgetParams} {P : ProductExpansionParams}
+    (hV : val2.withinBounds P.Frame2.D 0 P.i₀) (hs : 2 ^ l ≤ s) (hI : 1 ≤ I) (hα : val2.a + 3 ≤ 2 ^ I)
     (hg : ∀ j, P.i₀ ≤ j → j < P.i₀ + (e + 1) * I → hyp (boundedGeneratorFamily hM P.Frame2.D (2 * s)) p j) {T' T y n σ₁ : ℕ}
     (ε : BinaryVector T' × BinaryVector l ≃+ BinaryVector T) {Pl : Type} [Fintype Pl] (hy : 1 ≤ y) (hP : card Pl ≤ y)
-    (hn : n = (relationArity.a + 3) ^ 2 * y * 2 ^ T') (hT : (relationArity.a + 3) ^ 2 * y * 2 ^ (a * I) ≤ 2 ^ T') (hσ : 2 ^ (a * I) * σ₁ ≤ n)
+    (hn : n = (val2.a + 3) ^ 2 * y * 2 ^ T') (hT : (val2.a + 3) ^ 2 * y * 2 ^ (a * I) ≤ 2 ^ T') (hσ : 2 ^ (a * I) * σ₁ ≤ n)
     (hF : P.Frame2.Flat P.i₀ (P.i₀ + (e + 1) * I) P.h)
     (hc : P.c + P.Q * (2 ^ (a * I) * n) * (2 ^ l + 2 * s + p.m + 3) + P.Frame2.s ≤ P.h)
-    (hp : p.AdmissibleScale P.h (P.Q * (2 ^ (a * I) * n)) P.σ) {φ : (BinaryVector T → Pl → F) → LaurentPoly} (hφ : @hasTranslationInvariantSize relationArity _ _ y φ) :
+    (hp : p.AdmissibleScale P.h (P.Q * (2 ^ (a * I) * n)) P.σ) {φ : (BinaryVector T → Pl → F) → LaurentPoly} (hφ : @hasTranslationInvariantSize val2 _ _ y φ) :
     hasBoundedEncoding 𝓜 P ((e + 1) * I) σ₁ a I n fun x : Pl × BinaryVector T' → LatticeExpression l => φ fun g q => x (q, (ε.symm g).1) (ε.symm g).2 := by
   obtain ⟨z, S⟩ : ∃ z, TranscendenceBasisAlgSize c (card D) a I z := ⟨_, intermediate_bounds_of_final_bound hI a1⟩
   have : Fact (2 ≤ z) := ⟨S.two⟩
@@ -162,15 +162,15 @@ theorem normalize_with_positions (hR : PermutationContractionExistence) (C : ℕ
   obtain ⟨n, k₀, h⟩ := hR C
   refine ⟨n, k₀, fun k hk G _ fl β ld g1 g2 hFirstCond hSecondCond => ?_⟩
   obtain ⟨D, _, c, f, e, hD, h⟩ := h k hk G fl β ld g1 g2 hFirstCond hSecondCond
-  obtain ⟨a, a1, a2, a3, hMulLeftLe, hMulRightLe⟩ : ∃ a, (c + 3) * (2 * c + 2 * card D + 20) ≤ a ∧ (5 * c + 1) * (card D * 2) ≤ a ∧
+  obtain ⟨a, a1, a2, a3, hMulLeftLe, hHeightMul⟩ : ∃ a, (c + 3) * (2 * c + 2 * card D + 20) ≤ a ∧ (5 * c + 1) * (card D * 2) ≤ a ∧
       c + f + 1 ≤ a ∧ (e + 1) * (16 + 3 * card (BinaryVector k) ^ 2) ≤ a ∧
       16 + (2 * β + 2 * card G * (ld + 1 + 2 * β * card (BinaryVector k))) ≤ a := by
     have key : ∀ t₁ t₂ t₃ t₄ t₅ : ℕ, ∃ a, t₁ ≤ a ∧ t₂ ≤ a ∧ t₃ ≤ a ∧ t₄ ≤ a ∧ t₅ ≤ a := fun t₁ t₂ t₃ t₄ t₅ =>
       ⟨t₁ + t₂ + t₃ + t₄ + t₅, by omega⟩
     exact key ..
-  refine ⟨a, e + 1, by omega, by omega, fun relationArity V D₀ i₀ l s I p hPBound hle hV hs hI hα hg => ?_⟩
+  refine ⟨a, e + 1, by omega, by omega, fun val2 V D₀ i₀ l s I p hPBound hle hV hs hI hα hg => ?_⟩
   obtain ⟨𝓜, hM, m1, hRhoInvMul, hBound2, hMul⟩ := exists_combined_monomial_table fl β ld hPBound hle hs hg
-  refine ⟨𝓜, m1.trans (Nat.add_le_add_left ?_ _), fun k => (hRhoInvMul k).trans (Nat.add_le_add_left hMulRightLe _), hBound2, ?_⟩
+  refine ⟨𝓜, m1.trans (Nat.add_le_add_left ?_ _), fun k => (hRhoInvMul k).trans (Nat.add_le_add_left hHeightMul _), hBound2, ?_⟩
   · rw [mul_right_comm]
     exact Nat.mul_le_mul_right _ hMulLeftLe
   rintro T' T y n σ₁ ε Pl _ P hy hP hn hT hσ hSigma rfl hF hc hp φ hφ

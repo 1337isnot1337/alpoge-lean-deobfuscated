@@ -220,7 +220,7 @@ private theorem exists_weighted_monomial_factors {b : CoordinateFamily p κ (Coo
   | zero => exact ⟨0, 1, 0, by simp, one', by simp [indexWeight], by simp [indexWeight], one _ (by simp [indexWeight]),
       one _ (by simp [indexWeight])⟩
   | add x y _ _ hx hy =>
-    obtain ⟨N, β, a', e1, e2, e3, hEstimate12, hRelBound, hSix2⟩ := hx
+    obtain ⟨N, β, a', e1, e2, hLeftCombined, hLeftConstraint, hLeftSpec, hLeftWeight⟩ := hx
     obtain ⟨N', β', a'', f1, f2, hNAux, hBetaAux, haAux, hWitnessEq⟩ := hy
     have sp : ∀ {σ : Type} (u v : σ →₀ ℕ),
         (monomial (u + v) 1 : MvPolynomial σ K) = monomial u 1 * monomial v 1 :=
@@ -232,13 +232,13 @@ private theorem exists_weighted_monomial_factors {b : CoordinateFamily p κ (Coo
       intro z hz
       obtain ⟨u, hu, v, hv, rfl⟩ := exists_add_of_mem_mul_support hz
       exact (map_add _ u v).trans (congrArg₂ (· + ·) (e2 hu) (f2 hv))
-    · rw [multiIndexWeight_add, multiIndexWeight_add, e3, hNAux]
+    · rw [multiIndexWeight_add, multiIndexWeight_add, hLeftCombined, hNAux]
     · rw [multiIndexWeight_add, Nat.cast_add]
       linarith
     · rw [multiIndexWeight_add, mul_add]
-      exact mul_mem_weightAtMost hRelBound haAux
+      exact mul_mem_weightAtMost hLeftSpec haAux
     · rw [multiIndexWeight_add, mul_add]
-      exact mul_mem_weightAtMost hSix2 hWitnessEq
+      exact mul_mem_weightAtMost hLeftWeight hWitnessEq
   | mem x hx =>
     obtain ⟨v, rfl⟩ := hx
     have hd := coordWeight_mul_pow (p := p) v
@@ -364,11 +364,11 @@ theorem transformed_relation_mul_bound (hn : 0 < n) (hnk : n ≤ k) {τ : ι →
       (by rw [← index_weight_const]; norm_num)
   have haBound := mem_weightedDegGeOne.1 hB.1 a ha
   have hak := mem_weightAtMost_iff.1 hB.2 a ha
-  obtain ⟨N, β, a', e1, e2, e3, hEstimate12, hRelBound, hSix2⟩ := fac b
+  obtain ⟨N, β, a', e1, e2, hLeftCombined, hLeftConstraint, hLeftSpec, hLeftWeight⟩ := fac b
   have m0 : (0 : ℝ) ≤ m := Nat.cast_nonneg _
   have n1 : (N : ℝ) / (p : ℝ) ^ m ≤ (k * ((m + 1 + 1) * k ^ 2) : ℕ) * (2 * (k : ℝ)) := by
     rw [div_le_iff₀ hp]
-    refine hEstimate12.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _))
+    refine hLeftConstraint.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _))
       hp.le)
     linarith
   have n0 : 0 ≤ (N : ℝ) / (p : ℝ) ^ m := by positivity
@@ -387,15 +387,15 @@ theorem transformed_relation_mul_bound (hn : 0 < n) (hnk : n ≤ k) {τ : ι →
     exact_mod_cast hN'.symm
   have hPhiAux := dehomogenize_mem_tupleWeightAtMost e2
   have hBetaPhiWeight : β * Φ A ∈ weightAtMost p _ _ (liftedWeight (m + 1) k τ) (N' / (p : ℝ) ^ m) :=
-    weight_at_most_mono (by linarith) (mul_mem_weightAtMost hRelBound dA)
+    weight_at_most_mono (by linarith) (mul_mem_weightAtMost hLeftSpec dA)
   rw [hZ, e1, mul_assoc]
   refine ⟨weight_at_most_mono (by linarith) (mul_mem_weightAtMost (mem_tupleWeightAtMost_iff.1 hPhiAux) hBetaPhiWeight), ?_⟩
   rw [homogenizeToDegree, Nat.add_sub_cancel, hN', homogenizeWitt_mul hPhiAux (mem_tupleWeightAtMost_iff.2 hBetaPhiWeight),
     homogenize_dehomogenize e2]
   refine Submodule.mul_mem_mul ⟨monomial a' 1, ⟨mem_weightedDegGeOne.2 fun x hx => ?_, mem_weightAtMost_iff.2 fun x hx => ?_⟩,
-    rfl⟩ (weight_at_most_mono ?_ (homogenizeWitt_degree_bound (mul_mem_weightAtMost hSix2 hdA)))
-  · rwa [Finset.mem_singleton.1 (support_monomial_subset hx), e3, lo]
-  · rw [Finset.mem_singleton.1 (support_monomial_subset hx), e3, lo]
+    rfl⟩ (weight_at_most_mono ?_ (homogenizeWitt_degree_bound (mul_mem_weightAtMost hLeftWeight hdA)))
+  · rwa [Finset.mem_singleton.1 (support_monomial_subset hx), hLeftCombined, lo]
+  · rw [Finset.mem_singleton.1 (support_monomial_subset hx), hLeftCombined, lo]
     exact hak.trans (by exact_mod_cast hkLeBound)
   · rw [Nat.add_sub_cancel]
     linarith

@@ -98,7 +98,7 @@ theorem trans_isSplitGadget (z : Fin n → WittVector p k) : IsSplitGadget varia
     simp only [constantLift, WittVector.map_coeff]; exact Subalgebra.algebraMap_mem _ _
   have hu : ∀ l < j, (wittVariables p k i).coeff l ∈ A := fun l hl => by
     simp only [wittVariables, WittVector.coeff_mk]; exact (X_mem_supported).2 (hlt l hl)
-  have hUpdate2 := add_coeff_sub_mem_of_low_mem A j (fun l _ => hc l) hu
+  have hCoeffMem19 := add_coeff_sub_mem_of_low_mem A j (fun l _ => hc l) hu
   have e : trans z (X ((i, j) : V n)) = (constantLift p k _ (z i) + wittVariables p k i).coeff j := by
     simp [trans, ev_X]
   rw [e]
@@ -106,7 +106,7 @@ theorem trans_isSplitGadget (z : Fin n → WittVector p k) : IsSplitGadget varia
   have e2 : (constantLift p k _ (z i) + wittVariables p k i).coeff j - X (i, j) =
       ((constantLift p k _ (z i) + wittVariables p k i).coeff j - (constantLift p k _ (z i)).coeff j - (wittVariables p k i).coeff j) +
         (constantLift p k _ (z i)).coeff j := by rw [hX]; ring
-  rw [e2]; exact A.add_mem hUpdate2 (hc j)
+  rw [e2]; exact A.add_mem hCoeffMem19 (hc j)
 
 namespace WittMapIdentities
 
@@ -137,7 +137,7 @@ theorem supportFunction (i : Fin n) (v : V n) (a : ℕ) :
     simp only [if_true]
     let s : Set (V n) := {u | variableRank u < variableRank ((i', j) : V n)}
     let B := Polynomial.liftsRing ((supported k s).toSubring.subtype)
-    have hPhiMem : ∀ G : (MvPolynomial (V n) k)[X], (∀ a, G.coeff a ∈ supported k s) → G ∈ B := by
+    have hMemBOfCoeffs : ∀ G : (MvPolynomial (V n) k)[X], (∀ a, G.coeff a ∈ supported k s) → G ∈ B := by
       intro G hG
       rw [← Polynomial.lifts_iff_liftsRing, Polynomial.lifts_iff_coeff_lifts]
       intro a; exact ⟨⟨_, hG a⟩, rfl⟩
@@ -149,13 +149,13 @@ theorem supportFunction (i : Fin n) (v : V n) (a : ℕ) :
     have hlt : ∀ l < j, variableRank ((i', l) : V n) < variableRank ((i', j) : V n) := by
       intro l hl; have := i'.isLt; simp only [variableRank]; nlinarith
     have ha : ∀ l < j, (WittVector.map Polynomial.C (wittVariables p k i')).coeff l ∈ B := by
-      intro l hl; apply hPhiMem; intro a
+      intro l hl; apply hMemBOfCoeffs; intro a
       rw [map_C_wittVariables_coeff, Polynomial.coeff_C]
       split_ifs
       exacts [(X_mem_supported).2 (hlt l hl), Subalgebra.zero_mem _]
     have hb : ∀ l < j, (WittVector.teichmuller p (Polynomial.X : (MvPolynomial (V n) k)[X])).coeff l ∈ B :=
-      fun l _ => hPhiMem _ fun a => teichmuller_X_coeff_supported s l a
-    have hUpdate2 := hCoeffMem4 _ (add_coeff_sub_mem_of_low_mem B j ha hb) a
+      fun l _ => hMemBOfCoeffs _ fun a => teichmuller_X_coeff_supported s l a
+    have hCoeffMem19 := hCoeffMem4 _ (add_coeff_sub_mem_of_low_mem B j ha hb) a
     have hmono : supported k s ≤ supported k {u | variableRank u ≤ variableRank ((i', j) : V n)} :=
       supported_mono fun u (hu : variableRank u < _) => show variableRank u ≤ _ from le_of_lt hu
     set x := WittVector.map Polynomial.C (wittVariables p k i')
@@ -163,7 +163,7 @@ theorem supportFunction (i : Fin n) (v : V n) (a : ℕ) :
     have e : (x + y).coeff j = ((x + y).coeff j - x.coeff j - y.coeff j) + x.coeff j + y.coeff j := by
       ring
     rw [e, Polynomial.coeff_add, Polynomial.coeff_add]
-    refine Subalgebra.add_mem _ (Subalgebra.add_mem _ (hmono (by simpa using hUpdate2)) ?_)
+    refine Subalgebra.add_mem _ (Subalgebra.add_mem _ (hmono (by simpa using hCoeffMem19)) ?_)
       (teichmuller_X_coeff_supported _ j a)
     rw [map_C_wittVariables_coeff, Polynomial.coeff_C]
     split_ifs
@@ -195,9 +195,9 @@ def gradedPolyFiltration (σ : Type*) (w : σ → ℕ) : Filtration2 (MvPolynomi
     intro x y G H hG hH a c hc
     classical
     rw [Polynomial.coeff_mul] at hc
-    obtain ⟨⟨b, d⟩, hBounded3, hc'⟩ := Finset.mem_biUnion.mp (support_sum hc)
+    obtain ⟨⟨b, d⟩, hPairMem, hc'⟩ := Finset.mem_biUnion.mp (support_sum hc)
     obtain ⟨c1, h1, c2, h2, rfl⟩ := Finset.mem_add.mp (support_mul _ _ hc')
-    have hbd' : b + d = a := by simpa using hBounded3
+    have hbd' : b + d = a := by simpa using hPairMem
     have e1 := hG b c1 h1
     have e2 := hH d c2 h2
     rw [← e1, ← e2, map_add, ← hbd']; push_cast; ring
@@ -253,7 +253,7 @@ end WittMapIdentities
 
 theorem shift_isEigen [CharP k p] [PerfectRing k p] :
     IsEigen (slotVectorWeight p) (variableRank (n := n)) (fun i => shift p k i) where
-  hPos6 v := pow_pos (Fact.out : p.Prime).pos _
+  weight_pos2 v := pow_pos (Fact.out : p.Prime).pos _
   rank_injective := by
     rintro ⟨i, a⟩ ⟨j, b⟩ h
     change a * n + i = b * n + j at h
@@ -274,9 +274,9 @@ theorem shift_isEigen [CharP k p] [PerfectRing k p] :
     apply not_irreducible_of_pderiv_eq_zero (p := p) _ hF
     rintro ⟨i, j⟩
     refine pderiv_eq_zero_of_derivation_eq_zero i (WittMapIdentities.shiftDerivation (p := p) i) ?_ ?_ ?_ (imported_bound_spec i) j
-    · intro v hWitness
+    · intro v hVMem
       rw [WittMapIdentities.shiftDerivation_apply, WittMapIdentities.shift_X]
-      simp [hWitness]
+      simp [hVMem]
     · rw [WittMapIdentities.shiftDerivation_apply, WittMapIdentities.shift_X]
       simp [WittVector.add_coeff_zero]
     · intro j hj

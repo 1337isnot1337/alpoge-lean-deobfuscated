@@ -19,9 +19,9 @@ namespace LocalModels
 namespace ProjectiveFiltrationLimits
 variable {K : Type} [Field K] [Infinite K] {Λ : FrobeniusData K} {M : FiniteRankModel.{0} K}
 
-theorem localPairing_sub_le2 (s : OnePoint K) (z z' : M.F) (ξ combined : ProjectiveFiltration Λ M) :
-    ProjectiveFiltration.localPairing s z ξ - ProjectiveFiltration.localPairing s z' combined ≤ dist z z' * norm2 ξ + norm2 z' * dist ξ combined := by
-  linarith [ProjectiveFiltration.local_pairing_sub_le_dist_mul_norm ξ s z z', ProjectiveFiltration.local_pairing_sub_le_norm_mul_dist ξ combined s z']
+theorem localPairing_sub_le2 (s : OnePoint K) (z z' : M.F) (ξ compositeMap : ProjectiveFiltration Λ M) :
+    ProjectiveFiltration.localPairing s z ξ - ProjectiveFiltration.localPairing s z' compositeMap ≤ dist z z' * norm2 ξ + norm2 z' * dist ξ compositeMap := by
+  linarith [ProjectiveFiltration.local_pairing_sub_le_dist_mul_norm ξ s z z', ProjectiveFiltration.local_pairing_sub_le_norm_mul_dist ξ compositeMap s z']
 
 theorem tendsto_localPairing {α : Type*} {l : Filter α} (s : OnePoint K) {z : α → M.F} {y : M.F} {ξ : α → ProjectiveFiltration Λ M}
     {η : ProjectiveFiltration Λ M} (hz : Tendsto z l (𝓝 y)) (hξ : Tendsto ξ l (𝓝 η)) :

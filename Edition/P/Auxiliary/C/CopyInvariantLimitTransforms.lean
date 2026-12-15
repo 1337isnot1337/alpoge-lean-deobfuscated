@@ -20,7 +20,7 @@ open MetricCone CompleteCATZeroSpace PartitionCopies
 set_option warn.classDefReducibility false
 universe u
 
-section Applications4
+section PartitionFamilies
 variable (P : LimitConstruction) {f : Functional CoordSlot} (hf : NestedPowerBound PartitionPath.IsAdapted2 P.J f) {ρ κ : Type} [Fintype ρ] [DecidableEq ρ]
   [Fintype κ] {v : Matrix ρ κ ℤ} (hWitness : HasStandardBasisColumns v) (β : κ → ℝ)
 include hf hWitness
@@ -112,7 +112,7 @@ private theorem abs_sub_weightedCopies_pow_le {m : ℕ} {W : SystemTransform} (c
   · exact Finset.image_subset_iff.2 fun a ha => Finset.mem_product.2 ⟨Finset.mem_univ _, (h a.1).mem _ _ (mem ha)⟩
   · rw [← weighted_copies_pow_eq_power W c (hx i), ← weighted_copies_list_sum_eq_basis W c (hx i), W.norm_weighted_copies (c.finite_support_pow_and_list_sum (hx i)).1,
       W.norm_weighted_copies (c.finite_support_pow_and_list_sum (hx i)).2, c.norm_pow_eq_norm_list_sum (hx i)]
-end Applications4
+end PartitionFamilies
 
 private theorem power_invariant_of_tendsto (P : LimitConstruction) {f f' : Functional CoordSlot} (hf : NestedPowerBound PartitionPath.IsAdapted2 P.J f) {l : Filter ℕ} [l.NeBot]
     (hl : l ≤ atTop) (lim : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (s : Scheme2 CoordSlot ρ κ),

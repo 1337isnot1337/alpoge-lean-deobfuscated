@@ -42,7 +42,7 @@ theorem isSubmoduleSystem_pi {I : Type} (M : I → SubmoduleModel.{u} R) : IsSub
     · choose y hy e using hx
       exact ⟨fun k i => y i k, (hS _).2 hy,
         funext fun k => funext fun i => congrFun ((SubmoduleGraphs.coordinate_action_eq_apply t (fun k i => y i k) i).trans (e i)) k⟩
-  comap_mem := by
+  closedUnderReindexing := by
     rintro ι κ _ _ t B ⟨S, hS⟩
     refine ⟨fun i => (S i).comap2 t, fun x => (hS _).trans (forall_congr' fun i => ?_)⟩
     rw [SubmoduleGraphs.coordinate_action_eq_apply, Sub.mem_comap2]
@@ -70,7 +70,7 @@ def quotientLift (A B : M.Sub κ) {ι : Type} (S : Submodule R (ι → A.1 ⧸ B
   add_mem' := add_mem_quotientLiftSet A B S
   zero_mem' := zero_mem_quotientLiftSet A B S
   smul_mem' := smul_mem_quotientLiftSet A B S
-section PolynomialSpan
+section SubmoduleQuotients
 variable (A B : M.Sub κ) {ι ι' : Type}
 omit [Fintype κ] in
 private theorem quotientLift_eq_comap (S : Submodule R (ι → A.1 ⧸ B.1.comap A.1.subtype)) :
@@ -125,7 +125,7 @@ private theorem exists_quotientLift_eq (X : Submodule R (ι × κ → M.W)) :
     ∃ S, quotientLift A B S = X ⊓ quotientLift A B ⊤ ⊔ quotientLift A B ⊥ := by
   simp only [quotientLift_eq_comap]
   exact ⟨_, SubmoduleGraphs.above_map_comap_eq_inf_sup X⟩
-end PolynomialSpan
+end SubmoduleQuotients
 theorem isSubmoduleSystem_quotient (A B : M.Sub κ) (hBA : B ≤ A) : IsSubmoduleSystem R (A.1 ⧸ B.1.comap A.1.subtype)
     fun ι => {S | quotientLift A B S ∈ M.D (ι × κ)} := by
   have top : ∀ ι [Fintype ι], quotientLift A B ⊤ ∈ M.D (ι × κ) := fun ι _ => by
@@ -138,13 +138,13 @@ theorem isSubmoduleSystem_quotient (A B : M.Sub κ) (hBA : B ≤ A) : IsSubmodul
   · exact quotientLift_inf A B _ _ ▸ M.inf_mem hS hT
   · exact quotientLift_sup A B _ _ ▸ M.sup_mem hS hT
   · exact quotientLift_map A B t _ ▸ M.sup_mem (M.map_mem _ hS) (bot _)
-  · exact quotientLift_comap A B t _ ▸ M.inf_mem (M.comap_mem _ hS) (top _)
+  · exact quotientLift_comap A B t _ ▸ M.inf_mem (M.closedUnderReindexing _ hS) (top _)
 def exists_lattice_matrix_factorization (A B : M.Sub κ) (hBA : B ≤ A) : SubmoduleModel.{u} R :=
   of_dist_le2 (A.1 ⧸ B.1.comap A.1.subtype) (fun ι => {S | quotientLift A B S ∈ M.D (ι × κ)}) (isSubmoduleSystem_quotient A B hBA)
 def piSub {I : Type} {M : I → SubmoduleModel.{u} R} {ι : Type} (S : ∀ i, (M i).Sub ι) : (stack M).Sub ι :=
   ⟨(⨅ i, (S i).1.comap ((LinearMap.proj i : (∀ i, (M i).W) →ₗ[R] (M i).W).compLeft ι) :
     Submodule R (ι → ∀ i, (M i).W)), S, fun _ => Submodule.mem_iInf _⟩
-section Grading2
+section SubmoduleFamilies
 variable {I : Type} {N : I → SubmoduleModel.{u} R}
 omit [Fintype ι] in
 theorem mem_piSub {S : ∀ i, (N i).Sub ι} {x} : x ∈ (piSub S).1 ↔ ∀ i, (fun k => x k i) ∈ (S i).1 :=
@@ -197,7 +197,7 @@ def Hom.piLift2 (φ : ∀ i, M.Hom (N i)) : M.Hom (stack N) where
       map_inf' A B := by rw [← piSub_inf]; congr; funext i; exact (φ i).app_inf A B
       map_top' := by rw [← piSub_top]; congr; funext i; exact (φ i).app_top
       map_bot' := by rw [← piSub_bot]; congr; funext i; exact (φ i).app_bot }
-  mapCompat t A := (congrArg piSub (funext fun i => (φ i).mapCompat t A)).trans (piSub_map t _)
+  mapComm t A := (congrArg piSub (funext fun i => (φ i).mapComm t A)).trans (piSub_map t _)
   comapComm t A := (congrArg piSub (funext fun i => (φ i).comapComm t A)).trans (piSub_comap t _)
 theorem Hom.piLift_app (φ : ∀ i, M.Hom (N i)) (A : M.Sub ι) : (Hom.piLift2 φ).app ι A = piSub fun i => (φ i).app ι A := rfl
 theorem exists_projection_hom (i : I) : ∃ φ : (stack N).Hom (N i), ∀ ι [Fintype ι] S, φ.app ι (piSub S) = S i := by
@@ -215,7 +215,7 @@ theorem exists_projection_hom (i : I) : ∃ φ : (stack N).Hom (N i), ∀ ι [Fi
     rw [← piSub_piComponent A, ← piSub_map, piComponent_piSub, piComponent_piSub]
   · change piComponent (A.comap2 t) i = (piComponent A i).comap2 t
     rw [← piSub_piComponent A, ← piSub_comap, piComponent_piSub, piComponent_piSub]
-end Grading2
+end SubmoduleFamilies
 section SubmoduleSequence
 variable {A B : M.Sub κ} {hBA : B ≤ A}
 def quotientEmbed (S : (exists_lattice_matrix_factorization A B hBA).Sub ι) : M.Sub (ι × κ) := ⟨quotientLift A B S.1, S.2⟩
@@ -274,7 +274,7 @@ theorem Hom.exists_quotient_lift {N : SubmoduleModel.{u} R} (φ : M.Hom N) (hBA 
   · simp only [lift, quotientEmbed_top, app_replicate]
   · simp only [lift, quotientEmbed_bot, app_replicate]
   · refine (lift _ _).trans ?_
-    rw [quotientEmbed_map, quotientEmbed_map, app_sup, φ.mapCompat, app_replicate]
+    rw [quotientEmbed_map, quotientEmbed_map, app_sup, φ.mapComm, app_replicate]
     exact congrArg (fun X => Sub.map _ X ⊔ _) (lift _ S).symm
   · refine (lift _ _).trans ?_
     rw [quotientEmbed_comap, quotientEmbed_comap, app_inf, φ.comapComm, app_replicate]

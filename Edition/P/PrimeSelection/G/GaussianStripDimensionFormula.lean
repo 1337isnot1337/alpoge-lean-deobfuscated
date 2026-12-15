@@ -40,7 +40,7 @@ private theorem bounded_strip_subset_admissible (P : Orthogonal2) : (P.boundedSt
   fun _ hω β => ⟨(hω.1 β).1, (hω.2 β).1⟩
 end Sets
 
-section ComparisonEstimates
+section OrthogonalSetup
 variable {B : Type} [Fintype B] [DecidableEq B] {p : ℕ} [Fact p.Prime] {j : B → ℕ}
   {Ω : FiniteRankModel.{0} (PrimeFieldClosure2 p)} {κ : ℝ}
 
@@ -82,7 +82,7 @@ private theorem translated_dim_diff_eq_strip_measure (X : GeometricPoint2 p Ω j
   obtain ⟨g, len, hg, hM, hK⟩ := exists_translation_order_iso X P z
   rw [← hg, ← hM, ← hK, ← g.map_inf, ← g.map_inf, len, len, X.zero_eq_cell]
   exact cell_dim_diff_eq_strip_measure X P (measurable_set_ratio_ge s t c)
-end ComparisonEstimates
+end OrthogonalSetup
 
 private theorem injective_of_isUnit {p : ℕ} [Fact p.Prime] {M : FiniteRankModel.{0} (PrimeFieldClosure2 p)}
     {f : M.toSubmoduleModel.endomorphismAlgebra} (h : IsUnit f) : Function.Injective f.1 := by

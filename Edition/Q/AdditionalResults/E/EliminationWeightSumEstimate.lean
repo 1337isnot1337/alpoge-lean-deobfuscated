@@ -12,7 +12,7 @@ namespace WittAuxiliary
 namespace Elimination
 
 theorem weight_sum_pos_and_degree_bound {δ W s M N : ℕ} (hδ : 0 < δ) (hW : 0 < W) (hs : 0 < s) (hN : N ≤ M * s)
-    (hDeltaW : δ * W ≤ 2 * N) :
+    (hDeltaMulWLe : δ * W ≤ 2 * N) :
     0 < ∑ i ∈ Finset.range δ, (s - i * W) ∧
       δ * N ≤ 8 * (M + 1) ^ 2 * ∑ i ∈ Finset.range δ, (s - i * W) := by
   set S := ∑ i ∈ Finset.range δ, (s - i * W) with hS
@@ -22,10 +22,10 @@ theorem weight_sum_pos_and_degree_bound {δ W s M N : ℕ} (hδ : 0 < δ) (hW : 
     simp only [zero_mul, Nat.sub_zero] at this
     omega
   set κ := min δ (s / (2 * W) + 1) with hKappa4
-  have hKappaDelta : κ ≤ δ := min_le_left _ _
+  have hKappaLeDelta : κ ≤ δ := min_le_left _ _
   have hκ : κ * s ≤ 2 * S := by
     have h1 : ∑ i ∈ Finset.range κ, (s - i * W) ≤ S :=
-      Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hKappaDelta) (fun _ _ _ => Nat.zero_le _)
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hKappaLeDelta) (fun _ _ _ => Nat.zero_le _)
     have h2 : ∑ i ∈ Finset.range κ, s ≤ ∑ i ∈ Finset.range κ, 2 * (s - i * W) := by
       apply Finset.sum_le_sum
       intro i hi
@@ -42,13 +42,13 @@ theorem weight_sum_pos_and_degree_bound {δ W s M N : ℕ} (hδ : 0 < δ) (hW : 
     have : 2 * M ≤ 8 * (M + 1) ^ 2 := by nlinarith
     calc M * (2 * S) = (2 * M) * S := by ring
       _ ≤ _ := Nat.mul_le_mul_right _ this
-  rcases Nat.lt_or_ge (s / (2 * W) + 1) δ with hlt | hControl4
+  rcases Nat.lt_or_ge (s / (2 * W) + 1) δ with hlt | hNegOne2
   · have hKappaEq : κ = s / (2 * W) + 1 := by omega
-    have hSKappa : s < κ * (2 * W) := by
+    have hSLtKappaMul : s < κ * (2 * W) := by
       rw [hKappaEq, Nat.add_mul, one_mul]; exact Nat.lt_div_mul_add (by omega)
     have h5 : δ * W ≤ (4 * M * κ) * W := by
       have : 2 * N ≤ 2 * (M * s) := by omega
-      have h6 : M * s ≤ M * (κ * (2 * W)) := Nat.mul_le_mul_left _ hSKappa.le
+      have hMSLeKappaMul : M * s ≤ M * (κ * (2 * W)) := Nat.mul_le_mul_left _ hSLtKappaMul.le
       nlinarith
     have h7 : δ ≤ 4 * M * κ := Nat.le_of_mul_le_mul_right h5 hW
     calc δ * N ≤ (4 * M * κ) * (M * s) :=     Nat.mul_le_mul h7 hN

@@ -42,9 +42,9 @@ def EvalHeightRestricts (A : P → Type) (A' : P ⊕ Z → Type) (H : ℝ) (T : 
 
 theorem asympRestricts_eval_of_bounded_split {B' : (∀ v, A' v) → ℚ} {T : (∀ v, Y v) → ℚ} {U : (∀ p, D p) → ℚ} (hU : Integral U)
     (h : AsympRestricts O B' T) (a₀ : ∀ v, A' v) (e : ∀ p, A p → A' (.inl p)) {β : Type} [Fintype β] {H : ℝ} (hH : 1 ≤ H)
-    (split : ∀ n, 0 < n → ∃ Target3 : β → (∀ v, Fin n → Y v) → ℚ, scale2 n T = ∑ b, Target3 b ∧ ∀ b,
-      (∀ y, |(Target3 b y : ℝ)| ≤ H ^ n) ∧
-      EvalHeightRestricts (fun p => Fin n → A p) (fun v => Fin n → A' v) (H ^ n) (Target3 b) (scale2 n U)) :
+    (split : ∀ n, 0 < n → ∃ parameter2 : β → (∀ v, Fin n → Y v) → ℚ, scale2 n T = ∑ b, parameter2 b ∧ ∀ b,
+      (∀ y, |(parameter2 b y : ℝ)| ≤ H ^ n) ∧
+      EvalHeightRestricts (fun p => Fin n → A p) (fun v => Fin n → A' v) (H ^ n) (parameter2 b) (scale2 n U)) :
     AsympRestricts O (fun x => B' (ev a₀ e x)) U := by
   refine AsympRestricts.of_double_exp_approx hU fun η hη => ?_
   obtain ⟨f, hf, happ⟩ := h (η / 2) (half_pos hη)
@@ -54,9 +54,9 @@ theorem asympRestricts_eval_of_bounded_split {B' : (∀ v, A' v) → ℚ} {T : (
   refine ⟨g, hg, fun C hC n hn θ => ?_⟩
   obtain ⟨beta, hβ, hBetaAux⟩ := hn₁ n ((hmax C hC).2.trans hn)
   obtain ⟨J, hJBound, M, k, hMk, hApprox⟩ := happ C hC n ((hmax C hC).1.trans hn) θ
-  obtain ⟨Target3, hT, hb⟩ := split n beta
+  obtain ⟨parameter2, hT, hb⟩ := split n beta
   let ε : (∀ p, Fin n → A p) → ∀ v, Fin n → A' v := ev (fun v _ => a₀ v) fun p a i => e p (a i)
-  refine ⟨Fin J × β, inferInstance, fun t x => signedLocalApply (M t.1) (Target3 t.2) (ε x), fun t => 1 / 2 ^ k t.1,
+  refine ⟨Fin J × β, inferInstance, fun t x => signedLocalApply (M t.1) (parameter2 t.2) (ε x), fun t => 1 / 2 ^ k t.1,
     fun x => hMk (ε x), ?_, fun t => ⟨?_, fun x => ?_⟩, fun x => ?_⟩
   · rw [Fintype.card_prod, Fintype.card_fin, Nat.cast_mul, show η * n = η / 2 * n + η / 2 * n by ring, Real.exp_add]
     exact mul_le_mul hJBound hβ (Nat.cast_nonneg _) (Real.exp_pos _).le
@@ -69,7 +69,7 @@ theorem asympRestricts_eval_of_bounded_split {B' : (∀ v, A' v) → ℚ} {T : (
       exact pow_le_pow_left₀ (by positivity) (by nlinarith) n
   · have homogeneousEvaluation : scale2 n (fun x => B' (ev a₀ e x)) x = scale2 n B' (ε x) :=
       prod_congr rfl fun i _ => congrArg B' (funext fun v => by rcases v with p | z <;> rfl)
-    have hsum : ∑ t : Fin J × β, 1 / 2 ^ k t.1 * (signedLocalApply (M t.1) (Target3 t.2) (ε x) : ℝ) =
+    have hsum : ∑ t : Fin J × β, 1 / 2 ^ k t.1 * (signedLocalApply (M t.1) (parameter2 t.2) (ε x) : ℝ) =
         ∑ j, (signedLocalApply (M j) (scale2 n T) (ε x) : ℝ) / 2 ^ k j := by
       rw [Fintype.sum_prod_type]
       refine sum_congr rfl fun j _ => ?_
@@ -103,12 +103,12 @@ theorem integral_profile_block_sum {L : ℕ} {S : ι → (∀ v, Y v) → ℚ} (
 
 set_option synthInstance.maxSize 512 in
 theorem evalHeightRestricts_profile_sum {L n : ℕ} (hn : 0 < n) {S : ι → (∀ v, Y v) → ℚ} {y : ι → ∀ v, Y v} {t : ι → ℤ}
-    (ht : ∀ j, S j (y j) = t j) (hPos12 : ∀ j, t j ≠ 0) {N : (ι → Fin (L + 1)) → ℕ} (s : (ι → Fin (L + 1)) → Z → P)
+    (ht : ∀ j, S j (y j) = t j) (hScalarCondition : ∀ j, t j ≠ 0) {N : (ι → Fin (L + 1)) → ℕ} (s : (ι → Fin (L + 1)) → Z → P)
     (b : ι → Fin (L + 1)) (hN : Fintype.card {u : Fin n × Fin L → ι // multiplicityProfile u = b} ≤ N b ^ n) {H : ℝ}
     (hH : ((∏ m : Σ j, Fin (b j + 1), t m.1).natAbs : ℝ) ≤ H) :
     EvalHeightRestricts A A' (H ^ n) (∑ u : {u : Fin n × Fin L → ι // multiplicityProfile u = b}, term S u.1) (scale2 n (embedInterval S N s)) := by
   intro C a₀ e
-  have hq : 0 < (∏ m : Σ j, Fin (b j + 1), t m.1).natAbs := Int.natAbs_pos.2 (prod_ne_zero_iff.2 fun m _ => hPos12 _)
+  have hq : 0 < (∏ m : Σ j, Fin (b j + 1), t m.1).natAbs := Int.natAbs_pos.2 (prod_ne_zero_iff.2 fun m _ => hScalarCondition _)
   rcases isEmpty_or_nonempty {u : Fin n × Fin L → ι // multiplicityProfile u = b} with hu | hu
   · rw [Fintype.sum_empty, localApply_zero]
     exact (intRestricts_zero _).toHeightRestricts2 (one_le_pow₀ (le_trans (by exact_mod_cast hq) hH))
@@ -130,7 +130,7 @@ theorem asympRestricts_pow_profile_block_sum {X : P → Type} [∀ p, Fintype (X
   obtain ⟨x₀, -⟩ := Function.ne_iff.1 hB
   choose y hy using fun j => Function.ne_iff.1 (hS j).2
   choose t ht using fun j => (hS j).1 (y j)
-  have hPos12 : ∀ j, t j ≠ 0 := fun j h0 => hy j (by rw [ht, h0]; rfl)
+  have hScalarCondition : ∀ j, t j ≠ 0 := fun j h0 => hy j (by rw [ht, h0]; rfl)
   obtain ⟨r, hr⟩ := Finite.exists_le fun p : ι × ∀ v, Y v => |(S p.1 p.2 : ℝ)|
   obtain ⟨r', hr'⟩ := Finite.exists_le fun b : ι → Fin (L + 1) => ((∏ m : Σ j, Fin (b j + 1), t m.1).natAbs : ℝ)
   obtain ⟨H, hOneLeH, hCardAbsPowLeH, hRLe4⟩ : ∃ H : ℝ, 1 ≤ H ∧ (Fintype.card ι * |r|) ^ L ≤ H ∧ r' ≤ H :=
@@ -140,7 +140,7 @@ theorem asympRestricts_pow_profile_block_sum {X : P → Type} [∀ p, Fintype (X
   rw [homogeneousEvaluation]
   refine asympRestricts_eval_of_bounded_split (integral_profile_block_sum (fun j => (hS j).1) N s) (h.scale2 L) _ _ (β := ι → Fin (L + 1)) hOneLeH
     fun n hn => ⟨fun b => ∑ u : {u : Fin n × Fin L → ι // multiplicityProfile u = b}, term S u.1, ?_, fun b => ⟨fun z => ?_,
-      evalHeightRestricts_profile_sum hn ht hPos12 s b (hN n hn b) ((hr' b).trans hRLe4)⟩⟩
+      evalHeightRestricts_profile_sum hn ht hScalarCondition s b (hN n hn b) ((hr' b).trans hRLe4)⟩⟩
   · rw [tensorPow_tensorPow_sum_eq_sum_terms, Fintype.sum_fiberwise]
   · have hcard : Fintype.card {u : Fin n × Fin L → ι // multiplicityProfile u = b} ≤ (Fintype.card ι ^ L) ^ n :=
       (Fintype.card_subtype_le _).trans_eq (by simp [← pow_mul, mul_comm])

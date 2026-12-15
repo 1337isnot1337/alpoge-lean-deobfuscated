@@ -70,18 +70,18 @@ private theorem isProbabilityMeasure_of_mass_one (h : mass2 L = 1) : IsProbabili
   isProbabilityMeasure_iff_real.2 (by rw [← C.valCell _ .univ, C.cellUniv]; exact h)
 
 variable {C} {z : Filtration2 L} {μ : Measure (Ω × ℝ)} [IsFiniteMeasure μ]
-  (hRect : ∀ E a, MeasurableSet E → μ.real (E ×ˢ Set.Ici a) = val (C.cell E ⊓ z.step a))
+  (hUpperRectangle : ∀ E a, MeasurableSet E → μ.real (E ×ˢ Set.Ici a) = val (C.cell E ⊓ z.step a))
   {g : Lp ℝ 2 C.ν} {g' : Ω → ℝ} (hg : Measurable g') (eg : g =ᵐ[C.ν] g')
-include hRect hg eg
+include hUpperRectangle hg eg
 
 private theorem joint_measure_eq_map : Filtration2.jointMeasure (C.level2 g) z = μ.map fun q => (g' q.1, q.2) :=
   Filtration2.jointMeasure_unique _ _ fun a b => by
     rw [map_measureReal_apply (by fun_prop) (measurableSet_Ici.prod measurableSet_Ici), C.filtration_step g hg eg]
-    exact hRect _ _ (hg measurableSet_Ici)
+    exact hUpperRectangle _ _ (hg measurableSet_Ici)
 
 private theorem distribution_smul_add_eq_map (b : ℝ≥0) : (b • z ⊞₂ C.level2 g).extendedGroupLaw = μ.map fun q => g' q.1 + b * q.2 := by
   have scale := Filtration2.jointMeasure_scale 1 b (C.level2 g) z
-  rw [Filtration2.scale_one, ← Filtration2.smul_eq_actOn, joint_measure_eq_map hRect hg eg, Measure.map_map (by fun_prop) (by fun_prop)] at scale
+  rw [Filtration2.scale_one, ← Filtration2.smul_eq_actOn, joint_measure_eq_map hUpperRectangle hg eg, Measure.map_map (by fun_prop) (by fun_prop)] at scale
   rw [box_comm, Filtration2.distribution_box, scale, Measure.map_map (by fun_prop) (by fun_prop)]
   simp only [Function.comp_def, NNReal.coe_one, one_mul]
 
@@ -115,22 +115,22 @@ theorem exists_joint_gaussian {J : Type} [Fintype J] (C : MeasureLattice (J → 
       (∀ E a, MeasurableSet E → μ.real (E ×ˢ Set.Ici a) = val (C.cell E ⊓ z.step a)) ∧
       ∀ (c : J → ℝ) (b : ℝ), μ.map (fun q => ∑ j, c j * q.1 j + b * q.2) = gaussianReal 0
         (∑ j, ∑ k, c j * c k * pairing2 (x j) (x k) + 2 * b * ∑ j, c j * pairing2 (x j) z + b ^ 2 * norm2 z ^ 2).toNNReal := by
-  obtain ⟨μ, _, fst, snd, hRect, -⟩ := C.exists_coupling hz
+  obtain ⟨μ, _, fst, snd, hUpperRectangle, -⟩ := C.exists_coupling hz
   have hMuProbability : IsProbabilityMeasure μ := isProbabilityMeasure_iff_real.2 (by
     rw [← (h 0 0).mass2, ← Filtration2.distribution_univ z, ← snd, map_measureReal_apply measurable_snd .univ, Set.preimage_univ])
-  refine ⟨μ, hMuProbability, fst, hRect, fun c b => ?_⟩
+  refine ⟨μ, hMuProbability, fst, hUpperRectangle, fun c b => ?_⟩
   let X : Option J → (J → ℝ) × ℝ → ℝ := fun i q => i.elim q.2 q.1
   have hXMeasurable : ∀ i, Measurable (X i) := by rintro (_ | j) <;> simp only [X, Option.elim] <;> fun_prop
   have cone : ∀ a : Option J → ℝ≥0, ∃ v : ℝ≥0, μ.map (fun q => ∑ i, (a i : ℝ) * X i q) = gaussianReal 0 v := by
     intro a
     obtain ⟨g, eg, level2⟩ := exists_lp_combination C hf hx fun j => a (some j)
     have normal := h (fun j => a (some j)) (a none)
-    rw [MatchedGenerated, ← level2, distribution_smul_add_eq_map hRect (by fun_prop) eg] at normal
+    rw [MatchedGenerated, ← level2, distribution_smul_add_eq_map hUpperRectangle (by fun_prop) eg] at normal
     exact ⟨_, by simpa only [Fintype.sum_option, X, Option.elim, add_comm] using normal⟩
   have hFirstMomentsGram : ∀ j k, ∫ q, q.1 j * q.1 k ∂μ = pairing2 (x j) (x k) := fun j k => by
     rw [← integral_mul_eq_gram C hf hx, ← fst, integral_map (by fun_prop) (by fun_prop)]
   have xz : ∀ j, ∫ q, q.1 j * q.2 ∂μ = pairing2 (x j) z := fun j => by
-    rw [← hx, Filtration2.inner_eq_integral_mul, joint_measure_eq_map hRect (measurable_pi_apply j) (hf j), integral_map (by fun_prop) (by fun_prop)]
+    rw [← hx, Filtration2.inner_eq_integral_mul, joint_measure_eq_map hUpperRectangle (measurable_pi_apply j) (hf j), integral_map (by fun_prop) (by fun_prop)]
   have hMixedMomentGram : ∀ j, ∫ q, q.2 * q.1 j ∂μ = pairing2 (x j) z := fun j => by simpa only [mul_comm] using xz j
   have hSecondMomentNormSq : ∫ q, q.2 * q.2 ∂μ = norm2 z ^ 2 := by
     rw [Filtration2.norm_sq_eq_integral_sq, ← snd, integral_map (by fun_prop) (by fun_prop)]
@@ -165,13 +165,13 @@ theorem matched_of_cancel {V V' z : Filtration2 L} (o : Filtration2.IsOpposite V
   have comm : Filtration2.CompatibleOppositePairs (fun _ : Unit => V) fun _ => V' := ⟨fun _ => o, fun _ _ => ⟨o.compatible_left, o.compatible_right⟩⟩
   obtain ⟨C, coord, hCoord⟩ := comm.exists_cellDecomposition
   obtain ⟨f, hCoordinate, level2, hCoordinateAux⟩ := Filtration2.exists_lp_coordinate_of_cells C coord ()
-  obtain ⟨μ, _, -, hRect, law⟩ := exists_joint_gaussian C (x := fun _ => V) (f := fun _ => f) (fun _ => hCoordinate) (fun _ => level2)
+  obtain ⟨μ, _, -, hUpperRectangle, law⟩ := exists_joint_gaussian C (x := fun _ => V) (f := fun _ => f) (fun _ => hCoordinate) (fun _ => level2)
     (fun a => hCoord _ fun _ => k a) fun a b => by simpa using h b (a ())
   have eg : ⇑((c : ℝ) • -f) =ᵐ[C.ν] fun q => ∑ j, -(c : ℝ) * q j := by
     filter_upwards [Lp.coeFn_smul (c : ℝ) (-f), Lp.coeFn_neg f, hCoordinate] with q h₁ h₂ h₃
     rw [h₁, Pi.smul_apply, h₂, Pi.neg_apply, h₃]
     simp
-  have box := distribution_smul_add_eq_map hRect (by fun_prop) eg 1
+  have box := distribution_smul_add_eq_map hUpperRectangle (by fun_prop) eg 1
   rw [one_smul, C.filtration_smul, hCoordinateAux] at box
   exact .of_eventually_measure_eq (box.trans (law (fun _ => -c) _))
 

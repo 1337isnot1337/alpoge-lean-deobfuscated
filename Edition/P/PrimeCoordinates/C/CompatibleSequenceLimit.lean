@@ -26,10 +26,10 @@ theorem exists_dimension_preserving_extension (S : ∀ n, CompatibleSystem K p n
     induction n, hn using Nat.le_induction with
     | base => rfl
     | succ n hn ih => rw [(exists_nonzero_common_multiplier n i hn).1, EquivariantDimensionMap.toFiltration3, norm_toFiltration, ih]
-  have eval_pairing_cancels : ∀ i, (l i).CancelsOnSteps ((S i).G i) := fun i =>
+  have hDiagonal : ∀ i, (l i).CancelsOnSteps ((S i).G i) := fun i =>
     cancels_on_steps_of_gram_neg_sq _ _ <| hip i (fun n => ((S n).G i).f 0) (fun n => ((S n).G i).h 0) _ fun n hn =>
       ⟨(exists_nonzero_common_multiplier n i hn).1, (exists_nonzero_common_multiplier n i hn).2, by rw [← norm i n hn]; exact (norm_inner_dist_of_box_eq_zero ((S n).G i).of_equiv2).2.1⟩
-  refine ⟨Ω, l, fun i => ((S i).G i).map (l i) (eval_pairing_cancels i), fun n i hn => ?_⟩
+  refine ⟨Ω, l, fun i => ((S i).G i).map (l i) (hDiagonal i), fun n i hn => ?_⟩
   induction n, hn using Nat.le_induction with
   | base => exact affine_compatible_map _ _
   | succ n hn ih => exact ⟨by rw [ih.1, (exists_nonzero_common_multiplier n i hn).1, comm], by rw [ih.2, (exists_nonzero_common_multiplier n i hn).2, comm]⟩

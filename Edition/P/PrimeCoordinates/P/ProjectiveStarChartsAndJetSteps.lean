@@ -14,7 +14,7 @@ open scoped BigOperators
 noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates
 namespace ProjectiveStarData
-open LocalModels LocalModels.ProjectiveStarData SubmoduleModel.Sub FiniteRankModel TernaryPolynomial
+open LocalModels LocalModels.ProjectiveStarData SubmoduleModel.Sub FiniteRankModel GradedReduction
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {p : ℕ} [Fact p.Prime] [Algebra (ZMod p) K]
 
 theorem card_embedded_projective_line : (primeFieldProjectivePoints p K).card = p + 1 := by

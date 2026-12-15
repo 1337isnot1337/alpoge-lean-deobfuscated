@@ -43,8 +43,8 @@ structure FourPointHypotheses (a b c : ℕ) (E : LocalModels.Data2 A.M 4) (R₀ 
   le : a ≤ b
   add : a + b = c
   wittAdditionPullback : Nat.Coprime a b
-  hOneLeRZero : 1 ≤ R₀
-  hOneLeROne : 1 ≤ R₁
+  one_le_left_radius : 1 ≤ R₀
+  one_le_right_radius : 1 ≤ R₁
   fin : ∀ v, A.isFiniteBasic (E.z v)
   range : E.R = ![R₀, R₀, R₀, R₁]
   importedIteratedJumpAckermannBound : (fun v => E.g v 0) = ![![1, 0], ![-1, 1], ![0, 1], ![(c : ℚ), -(a : ℚ)]]
@@ -66,8 +66,8 @@ theorem fourth_boundedBy : LocalModels.IsIntegerStep (E.z 3) R₁ := by simpa [h
 theorem int (v : Fin 3) : LocalModels.IsIntegerStep (E.z v.castSucc) R₀ := by
   have := E.int v.castSucc
   fin_cases v <;> simpa [h.range] using this
-theorem primeFactors_disjoint_support {u : ℕ} (hu : u ∣ a * b * c * (a + c)) (hAux4 : u ≠ 0) : Disjoint (primeDivisors u) ν.supp :=
-  Finset.disjoint_left.2 fun ℓ h₁ h₂ => h.off ℓ h₂ (((mem_primeDivisors hAux4).1 h₁).trans hu)
+theorem primeFactors_disjoint_support {u : ℕ} (hu : u ∣ a * b * c * (a + c)) (hUPos : u ≠ 0) : Disjoint (primeDivisors u) ν.supp :=
+  Finset.disjoint_left.2 fun ℓ h₁ h₂ => h.off ℓ h₂ (((mem_primeDivisors hUPos).1 h₁).trans hu)
 
 theorem one_neg_one_off_support : E.IsAdapted (1, -1) := by
   refine ⟨by simp, fun v => ?_⟩

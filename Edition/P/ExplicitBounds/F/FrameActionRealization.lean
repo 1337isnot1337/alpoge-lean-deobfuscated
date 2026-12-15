@@ -29,7 +29,7 @@ theorem inv_action_of_transfer_close (h : K.NumericalBounds3) (hs : DepthWeightB
   set u : ℤ := ((q : ℕ) : ℤ) ^ m
   set L : IsPlaneNorm dep → IntRandomVariable :=
       fun β ω => transformFrame (chainPrefixTransform K dep τ u) R.Z (endpointIndex K dep τ β) ω
-  have hπ : 0 < K.π := h.hProb2.1
+  have hπ : 0 < K.π := h.pi_lower_bounds.1
   obtain ⟨B, hB, hOutsideB⟩ := (ScaleParameters.frame_conditions_of_size_bounds h (g := 1) (Z' := R.Z ∘ Sum.inr)
     (box_law_restrict R.Z (extendedFrameSize K dep) 0 R.hCoordFamily Function.Embedding.inr)
     (fun α => (scaleAt_mem_sizes_and_ge_base h (.inr α)).2) (card_indexTypes_le_pow h hs).2.2).1
@@ -42,7 +42,7 @@ theorem inv_action_of_transfer_close (h : K.NumericalBounds3) (hs : DepthWeightB
   obtain ⟨E₀, hEZero⟩ := hOutsideB P hP fun h => hPNotMemInsert (Finset.mem_insert_of_mem h)
   obtain ⟨E, hE, hind⟩ := (Symmetrization.symmetrization_laws_hold coupling_laws_hold height_prime_laws_hold
       TowerApproximation2.general_approximation_statements).2.2.2.2.2.2.1 _
-    (R.Z ∘ Sum.inr) R.I R.I' E₀ K.π (fun α => R.compat3 α) R.hDisjoint7 hEZero
+    (R.Z ∘ Sum.inr) R.I R.I' E₀ K.π (fun α => R.rightDepends α) R.hDisjoint7 hEZero
   let U := (isUnit_prime_zmod_pow hPNeQ n).unit ^ m
   let f : SignedDigitExpansion dep → (ChainPosition K dep → ℤ) → ℤ := fun β => (transfer_embed_false_decomp hs u β).choose
   let Y : PrimeCoordinates.Locality.localConfig R.I → ChainPosition K dep → ℤ :=
@@ -61,7 +61,7 @@ theorem inv_action_of_transfer_close (h : K.NumericalBounds3) (hs : DepthWeightB
       E₁ β ω = ((L β ω : ℤ) : ZMod ((P : ℕ) ^ n)) := by
     rintro ω hω ⟨β, _ | _⟩
     · have hY : Y (PrimeCoordinates.restrictTo R.I ω) = (fun α => R.Z α ω) ∘ Sum.inl :=
-        funext fun x => PrimeCoordinates.Locality.apply_extend_restrict (R.split2 x) ω
+        funext fun x => PrimeCoordinates.Locality.apply_extend_restrict (R.leftDepends x) ω
       change s (PrimeCoordinates.restrictTo R.I ω) (β, false) + (w (β, false) : ZMod ((P : ℕ) ^ n)) *
         E (β, false) ω = _
       simp only [s, w, L, U, transformFrame, Bool.false_eq_true, ↓reduceIte, hY, hω,
@@ -111,7 +111,7 @@ private theorem mul_stepCount_log_prime_bounds (h : K.NumericalBounds3) (hs : De
     h.q_pow_mul_div_q_pow K.J (by norm_num)
   have hb' : 100 * (K.J / (K.Q : ℝ) ^ 47) ≤ K.chainSpacing :=
     h.hundred_mul_div_q_pow_le h.j_pos.le (by norm_num)
-  have hX := h.nested_growth_le_nine_iterates.1
+  have hX := h.scaleWidthBound.1
   have hL := h.chain_spacing_pos
   rw [Nat.cast_mul, mul_comm (m : ℝ), mul_assoc]
   have hx0 : 0 ≤ (m : ℝ) * Real.log (q : ℕ) := by nlinarith [hg.lo]
@@ -123,7 +123,7 @@ private theorem mul_stepCount_log_prime_bounds (h : K.NumericalBounds3) (hs : De
 private theorem shift_coeff_exp_le_target_exp (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ)
     (hg : PrimeStepConditions R q m) {z : ι → ℤ}
     (hz : withinShiftBounds K q (fun l => m * chainLength2 K τ l) z) (β : SignedDigitExpansion dep) :
-    |(z (G.SignedDigitExpansion.slot β) : ℝ)| * Real.exp (extendedFrameSize K dep (.inr (β, true)) + K.xScale) ≤
+    |(z (G.SignedDigitExpansion.slot β) : ℝ)| * Real.exp (extendedFrameSize K dep (.inr (β, true)) + K.scaleSq) ≤
       Real.exp (extendedFrameSize K dep (endpointIndex K dep τ (β, false))) := by
   set r := chainLength2 K τ (G.SignedDigitExpansion.slot β)
   have hW : extendedFrameSize K dep (endpointIndex K dep τ (β, false)) = K.errorTerm + r * K.chainSpacing :=
@@ -132,16 +132,16 @@ private theorem shift_coeff_exp_le_target_exp (h : K.NumericalBounds3) (hs : Dep
   have hq : (0 : ℝ) < (q : ℕ) := Nat.cast_pos.2 q.2.pos
   have hQPowLeExp : ((q : ℕ) : ℝ) ^ (m * r) ≤ Real.exp (r * K.chainSpacing) := by
     rw [← Real.exp_log (pow_pos hq _), Real.log_pow, Real.exp_le_exp, Nat.cast_mul]
-    have := mul_le_mul_of_nonneg_left (hg.hi.trans (sub_le_self _ h.nested_growth_le_nine_iterates.1))
+    have := mul_le_mul_of_nonneg_left (hg.hi.trans (sub_le_self _ h.scaleWidthBound.1))
       (by positivity : (0 : ℝ) ≤ r)
     linarith
-  rw [hW, show extendedFrameSize K dep (.inr (β, true)) = K.xScale from rfl]
-  calc |(z (G.SignedDigitExpansion.slot β) : ℝ)| * Real.exp (K.xScale + K.xScale)
+  rw [hW, show extendedFrameSize K dep (.inr (β, true)) = K.scaleSq from rfl]
+  calc |(z (G.SignedDigitExpansion.slot β) : ℝ)| * Real.exp (K.scaleSq + K.scaleSq)
       ≤ Real.exp (r * K.chainSpacing) * Real.exp (K.J / (K.Q : ℝ) ^ 12) *
-          Real.exp (K.xScale + K.xScale) := by gcongr; exact (hz _).trans (by gcongr)
+          Real.exp (K.scaleSq + K.scaleSq) := by gcongr; exact (hz _).trans (by gcongr)
     _ ≤ Real.exp (K.errorTerm + r * K.chainSpacing) := by
       rw [← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
-      linarith [h.nested_growth_le_nine_iterates.2.2.2.1]
+      linarith [h.scaleWidthBound.2.2.2.1]
 
 theorem chain_length_bounds_and_exists_renaming (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (hg : PrimeStepConditions R q m) :
     (∀ l, τ l * K.J ≤ (m * chainLength2 K τ l : ℕ) * Real.log (q : ℕ) ∧
@@ -160,7 +160,7 @@ theorem chain_length_bounds_and_exists_renaming (h : K.NumericalBounds3) (hs : D
     by_cases hz : withinShiftBounds K q (fun l => m * chainLength2 K τ l) z
     · obtain ⟨g, hg'⟩ := h.exists_renaming_approx_multiShear (fun β => z (G.SignedDigitExpansion.slot β)) hsep hs.cardLe
         R.hCoordFamily (hg.shift_coeff_exp_le_target_exp h hs hz)
-      exact ⟨g, fun _ => hg'.trans (by linarith [h.hProb2.1])⟩
+      exact ⟨g, fun _ => hg'.trans (by linarith [h.pi_lower_bounds.1])⟩
     · exact ⟨1, fun h => absurd h hz⟩
   classical
   refine ⟨fun z => if z = 0 then 1 else (hex z).choose, by simp, fun z hz => ?_⟩
@@ -172,7 +172,7 @@ theorem chain_length_bounds_and_exists_renaming (h : K.NumericalBounds3) (hs : D
         funext x ω
         simp [transformFrame, endpointShear, coordinateShear]
       rw [e, show renameFamily 1 R.Z = R.Z from rfl]
-      simp [FamilyDisagreementBound, PrimeCoordinates.prob, h.hProb2.1.le]
+      simp [FamilyDisagreementBound, PrimeCoordinates.prob, h.pi_lower_bounds.1.le]
     · exact (hex z).choose_spec hz
   refine ⟨key, ?_⟩
   have e : G.survives dep z R.eventual_base_mem =

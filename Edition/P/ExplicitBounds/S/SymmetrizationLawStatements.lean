@@ -63,8 +63,8 @@ def IterateDoublingBound : Prop :=
       μ : ℝ),
     AlmostSuperadditive S I Φ a a' μ → 0 ≤ a → 0 ≤ a' → 0 ≤ μ → 0 ≤ S.degreeErrorBudget → ∀ (j : ℕ) (y : A.M.F) (ρ :
         ℕ)
-      (D e m : ℝ), A.isFiniteBasic y → LocalModels.IsIntegerStep y ρ → d.D y ≤ D → 2 ^ j * ρ ≤ S.absSum →
-      2 ^ j * (D + 2 * S.scaleParameter2 * (S.absSum : ℝ) ^ 2) ≤ S.cutoffAt → NearIndepFixed S I y
+      (D e m : ℝ), A.isFiniteBasic y → LocalModels.IsIntegerStep y ρ → d.D y ≤ D → 2 ^ j * ρ ≤ S.quarterRootScale →
+      2 ^ j * (D + 2 * S.degreeEstimateConstant * (S.quarterRootScale : ℝ) ^ 2) ≤ S.cutoffAt → NearIndepFixed S I y
           e m → 0 ≤ e →
       m + 2 * j * S.degreeErrorBudget < S.primeDivisors.card →
       Φ y ≤ (a / Real.sqrt 2 ^ j + 2 * a') * norm2 y.center2 + 4 * j * (a + 2 * a') * (e +

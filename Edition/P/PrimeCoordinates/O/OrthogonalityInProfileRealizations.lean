@@ -57,9 +57,9 @@ theorem filtration_eq_of_rel {d : EquivariantDimensionMap a b} {X' : Equivariant
   have hh := fun i => h.H (admissible_coordForm i)
   constructor
   · rw [V, V, f, f, f, f, hf, hf]
-    exact toFiltration_box_of_gram_le d.toDimensionPreservingMap (by rw [X.hLineRel]; exact (hf 0 ▸ hf 1 ▸ X'.hLineRel).le)
+    exact toFiltration_box_of_gram_le d.toDimensionPreservingMap (by rw [X.inner_zero_left3]; exact (hf 0 ▸ hf 1 ▸ X'.inner_zero_left3).le)
   · rw [V', V', EquivariantFiltrationPair.h, EquivariantFiltrationPair.h, EquivariantFiltrationPair.h, EquivariantFiltrationPair.h, hh, hh]
-    exact toFiltration_box_of_gram_le d.toDimensionPreservingMap (by rw [X.hSecondInner]; exact (hh 0 ▸ hh 1 ▸ X'.hSecondInner).le)
+    exact toFiltration_box_of_gram_le d.toDimensionPreservingMap (by rw [X.inner_zero_right3]; exact (hh 0 ▸ hh 1 ▸ X'.inner_zero_right3).le)
 end PointedCurveExistence
 
 variable [Infinite K] [CharP K p] [PerfectRing K p] [Algebra (ZMod p) K] {X : EquivariantFiltrationPair a} (B : ProfileRealization X)
@@ -93,7 +93,7 @@ theorem f_box_h_scale_eq_principal (B : ProfileRealization X) (γ : BoundedProfi
   · change _ = _ - _ + (_ - (_ - _))
     rw [tsub_tsub_eq_min, min_comm, tsub_add_min]
 theorem transfer_principal_one_zero (B : ProfileRealization X) (γ γ') : a.toFiltration3 (swapCoords p 0 1) (B.level2 γ γ' 1) = B.level2 γ γ' 0 := by
-  rw [ProfileRealization.level2, action_box, actionEqLeft _ _ _ (e_ne_zero2 1), actionEq _ _ _ (admissible_coordForm 1), swapCoords_e,
+  rw [ProfileRealization.level2, action_box, F_equivariant _ _ _ (e_ne_zero2 1), G_equivariant _ _ _ (admissible_coordForm 1), swapCoords_e,
     show _ ∘ₗ _ = _ from dualAction_swapCoords_coordForm 0 1 1, Equiv.swap_apply_right, ProfileRealization.level2]
 
 end AuxiliaryTheory.PrimeCoordinates.ProfileRealizations

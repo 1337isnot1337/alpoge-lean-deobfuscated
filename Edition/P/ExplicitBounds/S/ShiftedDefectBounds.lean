@@ -22,14 +22,14 @@ private theorem normFromZero_boolIndicator_le_one2 (A : ArithmeticModel) (q : Na
   exact (Filtration2.norm_indicator_sq T).trans_le ((Filtration2.val_le_total T).trans_eq hm)
 
 private theorem defect_sub_sqrt_dist_le_of_eq_deg {A : ArithmeticModel} (d : DegreeTheory A) {q : Nat.Primes} {p : A.X q}
-    (hp : (A.pl q).volume3 p = 0) {T T' : A.M.Sub Unit} (hdeg : d.deg T' = d.deg T) :
+    (hp : (A.pl q).volume3 p = 0) {T T' : A.M.Sub Unit} (hIndexWeightEq : d.deg T' = d.deg T) :
     LocalDegreeBounds.adjustedDegree3 d q p T - Real.log (q : ℕ) * (√(ValuedLattice.dist2 T T') * dist p ImportedChain.o) ≤
         LocalDegreeBounds.adjustedDegree3 d q p T' := by
   have hb := mul_le_mul_of_nonneg_left (abs_le.1 ((LocalDegreeBounds.local_degree_estimates.lipschitz A d q p p hp
       hp).2.2.1 T T')).2
     (Real.log_nonneg (Nat.one_le_cast.mpr q.2.one_lt.le))
   rw [mul_sub] at hb
-  simp only [LocalDegreeBounds.adjustedDegree3, hdeg]
+  simp only [LocalDegreeBounds.adjustedDegree3, hIndexWeightEq]
   linarith
 
 private theorem log_prime_mul_sqrt_delta_le {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {K : ScaleParameters d n}
@@ -71,21 +71,21 @@ variable {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} {ι : Type} [Finty
 theorem shifted_defect_eval_le (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) (z : ι → ℤ)
     (x : LatticeExpression (G.StageDatum dep (ι → ℤ))) (hz : a.IsBounded2 z) (hx : x.everyAtom a.admissibleStage)
     (hw : atomCount x ≤ K.Q) : a.adjustedDegree3 z (x.eval V.stageSubobject) ≤ K.levelLambdaDivPow 2 * K.J := by
-  obtain ⟨hFirst, hdeg, hThird⟩ := V.eval_stage_generated_and_bounds h hs x hx hw
+  obtain ⟨hFirst, hIndexWeightEq, hThird⟩ := V.eval_stage_generated_and_bounds h hs x hx hw
   set T := x.eval V.stageSubobject
   set g := a.move z
   set y : A.M.F := ((1 : ℕ) : ℝ≥0) • Filtration2.indicator2 T
-  have hy : K.testFiltration y := (ScaleParameters.test_indicator_and_box_sum h 1 hFirst hdeg h.rho_one_le_and_coe
+  have hy : K.testFiltration y := (ScaleParameters.test_indicator_and_box_sum h 1 hFirst hIndexWeightEq h.rho_one_le_and_coe
     ((ScaleParameters.bounded_zero2 h).mono h zero_le_one)).1
   have hNear : Symmetrization.NearFixedOfApprox K.level a.frame (g⁻¹ • y) (1 / (K.Q : ℝ) ^ 15) (10 * K.π)
       ((K.Q : ℝ) ^ 10 * K.μ) := by
     refine approx_inv_action_of_shift_close K.level a.hCoordFamily.1 (a.move_agreeOff_digit_image z hz) ?_
     refine Symmetrization.near_fixed_mono height_prime_laws_hold K.level a.frame y _ _ _ _ _ _ (hThird 1)
-      (by norm_num) (by linarith [h.hProb2.1]) ?_
+      (by norm_num) (by linarith [h.pi_lower_bounds.1]) ?_
     exact mul_le_mul_of_nonneg_right (h.q_pow_mono (by norm_num)) h.mu_nonneg
   have htop := a.top _ _ (hy.smul h g⁻¹) (by positivity) hNear
   have hΛ : (A.pl a.q).volume3 (g • a.Λ) = 0 := (A.height_smul_origin_fixed a.q g a.Λ).1.trans a.volume3
-  have hMem := (LocalDegreeBounds.local_degree_estimates.degreeBounds A d a.q g a.Λ).2.2.1 _ (hy.smul h g⁻¹).1
+  have hMem := (LocalDegreeBounds.local_degree_estimates.action_property A d a.q g a.Λ).2.2.1 _ (hy.smul h g⁻¹).1
   rw [show A.toEquivariantModel.modularAction g (g⁻¹ • y) = y from smul_inv_smul g y,
     (LocalDegreeBounds.local_degree_estimates.boxSum A d a.q _ hΛ).1] at hMem
   have hn : norm2 (g⁻¹ • y).center2 ≤ 1 := by
@@ -126,8 +126,8 @@ theorem neg_err_le_shifted_defect_atom (h : K.NumericalBounds3) (hs : DepthWeigh
   simp only [hMoveZero] at hTBound
   have hinv : ∀ g : finiteRenamingGroup, LocalDegreeBounds.adjustedDegree3 d a.q (g • a.Λ) (LocalDegreeBounds.renameSubobject A g T₀) =
       LocalDegreeBounds.adjustedDegree3 d a.q a.Λ T₀ :=
-    fun g => (LocalDegreeBounds.local_degree_estimates.degreeBounds A d a.q g a.Λ).2.1 T₀ hTBound.1.1
-  have hdeg : ∀ g : finiteRenamingGroup, d.deg (LocalDegreeBounds.renameSubobject A g T₀) = d.deg T₀ :=
+    fun g => (LocalDegreeBounds.local_degree_estimates.action_property A d a.q g a.Λ).2.1 T₀ hTBound.1.1
+  have hIndexWeightEq : ∀ g : finiteRenamingGroup, d.deg (LocalDegreeBounds.renameSubobject A g T₀) = d.deg T₀ :=
       fun g => d.act g T₀ hTBound.1.1
   have hIndexJ := h.j_pos
   have hsum : K.levelLambdaDivPow 4 + K.levelLambdaDivPow 7 + K.levelLambdaDivPow 10 ≤ K.levelLambdaDivPow 2 := by
@@ -139,14 +139,14 @@ theorem neg_err_le_shifted_defect_atom (h : K.NumericalBounds3) (hs : DepthWeigh
   have hTenPos := mul_pos (h.scaled_lambda_pos 10) hIndexJ
   change -(K.levelLambdaDivPow 2 * K.J) ≤ LocalDegreeBounds.adjustedDegree3 d a.q (a.move z • a.Λ)
       (LocalDegreeBounds.renameSubobject A (a.move x.y) T₀)
-  rcases hCases with hy | ⟨hy, hst⟩ | ⟨hZero, hOff2⟩
+  rcases hCases with hy | ⟨hy, hst⟩ | ⟨hZNonneg3, hSmall12⟩
   · rw [hy, hinv]
     linarith
   · rw [hy, hMoveZero]
     have hd := dist_le_inv_pow_of_same_target h hs ((hAux (a.move z) z x.s x.t (V.level x.s x.t x.β) hW
       (a.move_agreeOff_digit_image z hz)).2 hst) (hTBound.2 hst)
     have hc := defect_sub_sqrt_dist_le_of_eq_deg d ((A.height_smul_origin_fixed a.q (a.move z) a.Λ).1.trans a.volume3)
-      (hdeg (a.move z)).symm
+      (hIndexWeightEq (a.move z)).symm
     rw [hinv] at hc
     have hdist : dist (a.move z • a.Λ) ImportedChain.o = dist a.Λ ImportedChain.o := by
       calc dist (a.move z • a.Λ) ImportedChain.o
@@ -156,11 +156,11 @@ theorem neg_err_le_shifted_defect_atom (h : K.NumericalBounds3) (hs : DepthWeigh
     have hm := log_prime_mul_sqrt_delta_le h hd (r := dist (a.move z • a.Λ) ImportedChain.o) dist_nonneg
       (by rw [hdist]; exact a.distBound2)
     linarith
-  · rw [hZero, a.move_zero, one_smul]
-    obtain ⟨g, hSmall2, hoff⟩ := a.small x.y hOff2
+  · rw [hZNonneg3, a.move_zero, one_smul]
+    obtain ⟨g, hSmall2, hoff⟩ := a.small x.y hSmall12
     have hd := dist_le_inv_pow_of_same_target h hs (hAux g x.y x.s x.t (V.level x.s x.t x.β) hW hoff).1
       (hAux (a.move x.y) x.y x.s x.t (V.level x.s x.t x.β) hW (a.move_agreeOff_digit_image x.y hxa)).1
-    have hc := defect_sub_sqrt_dist_le_of_eq_deg d a.volume3 ((hdeg (a.move x.y)).trans (hdeg g).symm)
+    have hc := defect_sub_sqrt_dist_le_of_eq_deg d a.volume3 ((hIndexWeightEq (a.move x.y)).trans (hIndexWeightEq g).symm)
     have hm := log_prime_mul_sqrt_delta_le h hd (r := dist a.Λ ImportedChain.o) dist_nonneg a.distBound2
     have hAbsLe := (abs_le.1 ((LocalDegreeBounds.local_degree_estimates.lipschitz A d a.q a.Λ (g • a.Λ) a.volume3
       ((A.height_smul_origin_fixed a.q g a.Λ).1.trans a.volume3)).1 (LocalDegreeBounds.renameSubobject A g T₀))).1

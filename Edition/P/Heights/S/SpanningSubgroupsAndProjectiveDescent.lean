@@ -35,7 +35,7 @@ theorem localShiftPoint {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [F
     push_cast
     rw [← this, Pi.map_apply]
     ring
-theorem eq_of_comp_equiv_symm_eq {k I : Type} [Field k] {e : k →+* ℂ} {σ : ℂ →+* ℂ} (s : σ.comp e = e) {x v : I → ℂ} {y : I → k} {a c : ℂ} (x0 : x ≠ 0) (h : x = a • (e ∘ y))
+theorem eq_smul_of_map_eq_smul_and_fixed {k I : Type} [Field k] {e : k →+* ℂ} {σ : ℂ →+* ℂ} (s : σ.comp e = e) {x v : I → ℂ} {y : I → k} {a c : ℂ} (x0 : x ≠ 0) (h : x = a • (e ∘ y))
     (h' : (fun i => σ (x i)) = c • v) : x = (a / σ a * c) • v := by
   have a0 : σ a ≠ 0 := (map_ne_zero σ).2 fun z => x0 (by rw [h, z, zero_smul])
   funext i

@@ -54,6 +54,6 @@ def componentEntropy (i : D.C) : ℝ := Real.log (Fintype.card t.ExtendedLabel) 
 end Decoration
 
 def PlanarGrowthData.extendedPositions (D : PlanarGrowthData B) (y : V → EuclideanPlane) : V ⊕ D.A ⊕ D.J ⊕ D.J → EuclideanPlane :=
-  Sum.elim y (Sum.elim D.pos (Sum.elim (fun j => D.pos (D.selectedPoint j)) D.monomialOf))
+  Sum.elim y (Sum.elim D.pos (Sum.elim (fun j => D.pos (D.selectedPoint j)) D.position2))
 
 end AuxiliaryTheory.PlanarValuation

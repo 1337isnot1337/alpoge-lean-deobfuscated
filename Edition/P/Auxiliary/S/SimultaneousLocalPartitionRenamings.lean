@@ -20,19 +20,19 @@ private theorem agreeOff_iff {I : Finset CoordSlot} {ω ω' : Config CoordSlot} 
 
 structure AffineCompatible (g : Equiv.Perm (Config CoordSlot)) (I B : Finset CoordSlot) : Prop where
   exists_uniform_gram_eq : (agreeOn I).move g = agreeOn B
-  move_agree : (agreeOff I).move g = agreeOff B
+  hMove4 : (agreeOff I).move g = agreeOff B
 
 namespace AffineCompatible
 variable {g g' : Equiv.Perm (Config CoordSlot)} {I B B' : Finset CoordSlot}
 
 theorem mul (h' : AffineCompatible g' B B') (h : AffineCompatible g I B) : AffineCompatible (g' * g) I B' :=
-  ⟨by rw [CoordIndex.move_mul, h.exists_uniform_gram_eq, h'.exists_uniform_gram_eq], by rw [CoordIndex.move_mul, h.move_agree, h'.move_agree]⟩
+  ⟨by rw [CoordIndex.move_mul, h.exists_uniform_gram_eq, h'.exists_uniform_gram_eq], by rw [CoordIndex.move_mul, h.hMove4, h'.hMove4]⟩
 
 theorem inv2 (h : AffineCompatible g I B) : AffineCompatible g⁻¹ B I :=
   ⟨by rw [← h.exists_uniform_gram_eq, ← CoordIndex.move_mul, inv_mul_cancel, CoordIndex.move_one],
-    by rw [← h.move_agree, ← CoordIndex.move_mul, inv_mul_cancel, CoordIndex.move_one]⟩
+    by rw [← h.hMove4, ← CoordIndex.move_mul, inv_mul_cancel, CoordIndex.move_one]⟩
 
-theorem adapted_path_of_steps (h : AffineCompatible g I B) {x : PartitionPath CoordSlot} (hx : x.Adapted2 I) : (x.move g).Adapted2 B := hx.move h.exists_uniform_gram_eq h.move_agree
+theorem adapted_path_of_steps (h : AffineCompatible g I B) {x : PartitionPath CoordSlot} (hx : x.Adapted2 I) : (x.move g).Adapted2 B := hx.move h.exists_uniform_gram_eq h.hMove4
 
 theorem agreeOn_iff_of_compatible (h : AffineCompatible g I B) {ω ω' : Config CoordSlot} :
     (∀ n ∈ B, g ω n = g ω' n) ↔ ∀ n ∈ I, ω n = ω' n := by
@@ -101,7 +101,7 @@ theorem AffineCompatible.exists_renaming_of_perm (hu : AffineCompatible u B B') 
       exact hu.agreeOn_iff_of_compatible.2 (fun m hm => e m (Finset.mem_union_left _ hm)) n hn
   · funext t
     rcases le_or_gt t 0 with ht | ht
-    · rw [PartitionPath.move, PartitionPath.move, hx.neg t ht, CoordIndex.move_inf, CoordIndex.move_inf, away, hu.move_agree,
+    · rw [PartitionPath.move, PartitionPath.move, hx.neg t ht, CoordIndex.move_inf, CoordIndex.move_inf, away, hu.hMove4,
         on (x.joinAt B t) le_sup_right]
     · exact on _ (hx.pos t ht)
 end Swap
@@ -162,8 +162,8 @@ theorem norm (h : IsLocalCopy φ I B) (hx : x.Adapted2 I) : (φ x).norm = x.norm
 
 theorem comp (h' : IsLocalCopy φ' B B') (h : IsLocalCopy φ I B) : IsLocalCopy (fun x => φ' (φ x)) I B' :=
   let ⟨g, reindex2, carry, e⟩ := h
-  let ⟨g', hgPrime, hPointSpec, e'⟩ := h'
-  ⟨g' * g, hgPrime.mul reindex2, hPointSpec.mul carry, fun x hx => by
+  let ⟨g', hReindex6, hPointSpec, e'⟩ := h'
+  ⟨g' * g, hReindex6.mul reindex2, hPointSpec.mul carry, fun x hx => by
     rw [PartitionPath.move_mul, ← e x hx, ← e' _ (h.adapted_path_of_steps hx)]⟩
 end IsLocalCopy
 
@@ -173,7 +173,7 @@ theorem copy_filtration (c : ℕ) (I : Finset CoordSlot) : IsLocalCopy (Partitio
 
 theorem disjoint_copy_move {m : ℕ} (c : DisjointCopySystem m) (j : Fin m) (k : Fin (c.q j)) :
     IsLocalCopy (PartitionPath.move (c.g j k).1) (c.I j) (c.I' j k) :=
-  ⟨_, (c.g j k).2, ⟨c.exists_uniform_gram_eq j k, c.move_agree j k⟩, fun _ _ => rfl⟩
+  ⟨_, (c.g j k).2, ⟨c.exists_uniform_gram_eq j k, c.hMove4 j k⟩, fun _ _ => rfl⟩
 
 theorem exists_renaming_between_copy_families {I : A → Finset CoordSlot} {φ φ' : A → PartitionPath CoordSlot → PartitionPath CoordSlot}
     (h : ∀ a ∈ s, IsLocalCopy (φ a) (I a) (B a)) (h' : ∀ a ∈ s, IsLocalCopy (φ' a) (I a) (B' a))

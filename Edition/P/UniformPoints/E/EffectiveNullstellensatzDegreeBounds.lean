@@ -12,7 +12,7 @@ open MvPolynomial ChevalleyThm.MvPolynomialC PrimeSpectrum
 namespace UniformPoints2.AlgebraicRelationBounds
 variable {k : Type} [Field k] {N σ : ℕ}
 
-theorem composeLeft : Computable fun σ : ℕ => (σ + 1) * degBound ((σ + 1) ^ σ + 1 + (σ + 1)) (fun _ => σ + 2) (σ + 1) := by
+theorem computable_degree_bound : Computable fun σ : ℕ => (σ + 1) * degBound ((σ + 1) ^ σ + 1 + (σ + 1)) (fun _ => σ + 2) (σ + 1) := by
   have hPowPrimrec : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) := Primrec₂.unpaired'.1 Nat.Primrec.pow
   have t : Primrec fun x : ℕ × ℕ × ℕ × ℕ => x.2.2.1 * x.2.2.2 * (x.1 + 2) :=
     Primrec.nat_mul.comp (Primrec.nat_mul.comp (Primrec.fst.comp (Primrec.snd.comp Primrec.snd))
@@ -35,7 +35,7 @@ theorem mono (K : ℕ) (D : ℕ → ℕ) : Monotone (degBound K D) := monotone_n
   rw [degBound_succ]
   exact Nat.le_mul_of_pos_left _ Nat.pow_self_pos
 
-theorem unmatched_card_bound_of_mixing (T : Set (MvPolynomial (Fin N) k)) (h : ∀ A ∈ T, A.totalDegree ≤ σ) : ∃ n ≤ (σ + 1) ^ N, ∃ g : Fin n → MvPolynomial (Fin N) k,
+theorem exists_finite_defining_subset (T : Set (MvPolynomial (Fin N) k)) (h : ∀ A ∈ T, A.totalDegree ≤ σ) : ∃ n ≤ (σ + 1) ^ N, ∃ g : Fin n → MvPolynomial (Fin N) k,
     (∀ i, g i ∈ T) ∧ ∀ x, (∀ i, eval x (g i) = 0) → ∀ A ∈ T, eval x A = 0 := by
   let b := fun w : Fin N → Fin (σ + 1) => monomial (Finsupp.equivFunOnFinite.symm fun i => (w i : ℕ)) (1 : k)
   have l : Submodule.span k T ≤ Submodule.span k (Set.range b) := Submodule.span_le.2 fun A m => by
@@ -50,7 +50,7 @@ theorem unmatched_card_bound_of_mixing (T : Set (MvPolynomial (Fin N) k)) (h : �
   refine ⟨_, ((Submodule.finrank_mono l).trans (finrank_range_le_card b)).trans_eq (by simp), g, m, fun x z A a => ?_⟩
   exact (Submodule.span_le (p := LinearMap.ker (aeval x : _ →ₐ[k] k).toLinearMap)).2 (Set.range_subset_iff.2 z) (e.ge (Submodule.subset_span a))
 
-theorem exists_integral_scale_of_house_bound (b : MvPolynomial (Fin N) k) (P : MvPolynomial (Fin (N + 1)) k) : ∃ (n : ℕ) (Q : MvPolynomial (Fin N) k),
+theorem exists_clear_denominator (b : MvPolynomial (Fin N) k) (P : MvPolynomial (Fin (N + 1)) k) : ∃ (n : ℕ) (Q : MvPolynomial (Fin N) k),
     ∀ (M : Type) [Field M] [Algebra k M] (x : Fin (N + 1) → M), aeval (x ∘ Fin.succ) b * x 0 = 1 →
       aeval x P * aeval (x ∘ Fin.succ) b ^ n = aeval (x ∘ Fin.succ) Q := by
   induction P using MvPolynomial.induction_on with
@@ -70,7 +70,7 @@ theorem hTendsto4 {P : MvPolynomial (Fin N) k} (h : P.totalDegree ≤ σ) : P.de
   rw [← degreeOf_def, Multiset.count_nsmul, Multiset.count_univ, mul_one]
   exact (degreeOf_le_totalDegree _ _).trans h
 
-theorem zeroShift {P : MvPolynomial (Fin N) k} (h : P.totalDegree ≤ σ) : (rename Fin.succ P * X 0).totalDegree ≤ σ + 1 :=
+theorem totalDegree_rename_succ_mul_le {P : MvPolynomial (Fin N) k} (h : P.totalDegree ≤ σ) : (rename Fin.succ P * X 0).totalDegree ≤ σ + 1 :=
   (totalDegree_mul _ _).trans (add_le_add ((totalDegree_rename_le _ _).trans h) (totalDegree_X _).le)
 
 theorem normalize_with_positions [IsAlgClosed k] (hN : N ≤ σ) (T : Set (MvPolynomial (Fin N) k)) (hT : ∀ A ∈ T, A.totalDegree ≤ σ) {L : Type} [Field L] [Algebra k L]
@@ -79,14 +79,14 @@ theorem normalize_with_positions [IsAlgClosed k] (hN : N ≤ σ) (T : Set (MvPol
     (ha : ∀ i, (a i).totalDegree ≤ σ) (dep : ¬ AlgebraicIndependent k fun i => aeval ξ (a i) / aeval ξ b) :
     ∃ A ≠ (0 : MvPolynomial (Fin s) k), A.totalDegree ≤ (σ + 1) * degBound ((σ + 1) ^ σ + 1 + (σ + 1)) (fun _ => σ + 2) (σ + 1) ∧
       aeval (fun i => aeval ξ (a i) / aeval ξ b) A = 0 := by
-  obtain ⟨n, hn, g, sizeLogCost, dyadicGrading⟩ := unmatched_card_bound_of_mixing T hT
+  obtain ⟨n, hn, g, sizeLogCost, dyadicGrading⟩ := exists_finite_defining_subset T hT
   let f : MvPolynomial (Fin s) k →ₐ[k] MvPolynomial (Fin (N + 1)) k := aeval fun i => rename Fin.succ (a i) * X 0
   let G : Fin (n + 1) → MvPolynomial (Fin (N + 1)) k := Fin.cons (rename Fin.succ b * X 0 - 1) fun i => rename Fin.succ (g i)
   obtain ⟨U, hU, hMem9⟩ := chevalley_mvPolynomial_mvPolynomial f (n + 1) ((σ + 1) • Finset.univ.val) {⟨1, n + 1, G⟩}
     (fun C m => by rw [Finset.mem_singleton.1 m]) (fun C m => by
       rw [Finset.mem_singleton.1 m]
-      exact Fin.cases (hTendsto4 ((totalDegree_sub _ _).trans (max_le (zeroShift hb) (by simp)))) fun i =>
-        hTendsto4 ((totalDegree_rename_le _ _).trans ((hT _ (sizeLogCost i)).trans σ.le_succ))) fun i => hTendsto4 (by rw [aeval_X]; exact zeroShift (ha i))
+      exact Fin.cases (hTendsto4 ((totalDegree_sub _ _).trans (max_le (totalDegree_rename_succ_mul_le hb) (by simp)))) fun i =>
+        hTendsto4 ((totalDegree_rename_le _ _).trans ((hT _ (sizeLogCost i)).trans σ.le_succ))) fun i => hTendsto4 (by rw [aeval_X]; exact totalDegree_rename_succ_mul_le (ha i))
   have hSupportCond : ∀ q : PrimeSpectrum _, q ∈ ConstructibleSetData.toSet {⟨1, n + 1, G⟩} ↔ ∀ i, G i ∈ q.asIdeal := fun q => by
     simp [ConstructibleSetData.toSet, BasicConstructibleSetData.toSet, Set.range_subset_iff]
   let combined : Fin (N + 1) → L := Fin.cons (aeval ξ b)⁻¹ ξ
@@ -108,7 +108,7 @@ theorem normalize_with_positions [IsAlgClosed k] (hN : N ≤ σ) (T : Set (MvPol
     have e2 : aeval (x ∘ Fin.succ) b * x 0 = 1 := by
       have : aeval x (rename Fin.succ b * X 0 - 1) = 0 := chainAction 0
       rwa [map_sub, map_mul, aeval_rename, aeval_X, map_one, sub_eq_zero] at this
-    obtain ⟨m, Q, hQ⟩ := exists_integral_scale_of_house_bound b (f A)
+    obtain ⟨m, Q, hQ⟩ := exists_clear_denominator b (f A)
     have q0 := (h Q).1 ((hQ L combined e1).symm.trans (by rw [hEq6, hA, zero_mul])) (x ∘ Fin.succ)
       (dyadicGrading _ fun i => (aeval_rename Fin.succ x (g i)).symm.trans (chainAction i.succ))
     exact (mul_eq_zero.1 ((hQ k x e2).trans q0)).resolve_right (pow_ne_zero _ (left_ne_zero_of_mul_eq_one e2))

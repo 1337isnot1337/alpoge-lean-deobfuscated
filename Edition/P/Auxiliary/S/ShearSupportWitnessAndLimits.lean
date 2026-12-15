@@ -26,8 +26,8 @@ variable {R : GrowthScale} (S : FinitePlace2 R)
 structure ShearSupportWitness {σ : Type} [Fintype σ] [DecidableEq σ] (Z : σ → IntegerProcess) (α γ : σ) (w : σ × Fin R.n → ℝ≥0) (k : ℕ)
     (N : Fin k → ℤ) (a : ℝ≥0) where
   g : Fin k → ProjectiveVarieties2
-  hTrivial : ∀ v, N v = 0 → g v = 1
-  hShearAct : ∀ v δ, R.ApproxEqualProcesses (g v • Z δ) (Function.update Z α (Z α + (fun _ => N v : IntegerSequence) • Z γ) δ)
+  hOne4 : ∀ v, N v = 0 → g v = 1
+  hApprox24 : ∀ v δ, R.ApproxEqualProcesses (g v • Z δ) (Function.update Z α (Z α + (fun _ => N v : IntegerSequence) • Z γ) δ)
   seq2 : ℕ → S.A.M.F
   rep : S.DegreeCompatible seq2 (S.truncate2 a (S.K Z w)).1
   ht : S.ht seq2 ≤ S.D (S.K Z w)
@@ -65,7 +65,7 @@ private theorem exists_elementary_shear (hDataZ : R.JointBoxLaw Z z) (hNonzero :
 theorem exists_shearSupportWitness (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ)
     (hz : ∀ᶠ i in (R.U : Filter ℕ), z γ i + Real.log (R.J i) ≤ z α i) (w) (hN : Function.Injective N) (a) :
     Nonempty (S.ShearSupportWitness Z α γ w k N a) := by
-  choose g hTrivial hShearAct using fun v => exists_elementary_shear hDataZ hNonzero hz (N v)
+  choose g hOne4 hApprox24 using fun v => exists_elementary_shear hDataZ hNonzero hz (N v)
   obtain ⟨y, rep, least⟩ := S.exists_rep_ht_eq_D (S.K Z w)
   obtain ⟨seq2, truncation, height, -, hTruncateBound⟩ := rep.truncate2 a
   let D : ℕ → LocalModels.Data2 S.A.M k := fun i =>
@@ -83,7 +83,7 @@ theorem exists_shearSupportWitness (hDataZ : R.JointBoxLaw Z z) (hNonzero : α �
       fin := fun v => (truncation.1.fin i).modularAction (g v i)
       H := Finset.univ.sup fun v => matrixHeight (branchSpace (N v))
       bound := fun v => Finset.le_sup (f := fun v => matrixHeight (branchSpace (N v))) (Finset.mem_univ v) }
-  exact ⟨⟨g, hTrivial, hShearAct, seq2, truncation, height.trans_eq least, E, fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl, _,
+  exact ⟨⟨g, hOne4, hApprox24, seq2, truncation, height.trans_eq least, E, fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl, _,
     fun _ => rfl⟩⟩
 
 namespace ShearSupportWitness
@@ -106,7 +106,7 @@ private theorem models_orbit (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ)
     S.IntegralChangeOfBasis (F.g v • S.K Z w) (integerShearFrame S E α γ w (N v)) := by
   rw [S.smul_combination Z _ w fun δ => ⟨_, hDataZ.coordinate2 δ⟩]
   exact S.combination_integralChange (fun δ => ⟨_, (hDataZ.smul (F.g v)).coordinate2 δ⟩)
-    ((rep_update_integer_shear hE hNonzero (N v)).of_small_disagreement fun δ => (F.hShearAct v δ).symm) w
+    ((rep_update_integer_shear hE hNonzero (N v)).of_small_disagreement fun δ => (F.hApprox24 v δ).symm) w
 
 private theorem tendsto_sum_dist_reduce (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ) {E} (hE : R.PrimePowerApproximation Z E) :
     Tendsto (fun p => (∑ v, dist (S.A.restrictValue p.2 ((F.E p.1).z v)) (integerShearFrame S E α γ w (N v) p)) / S.lam p.1) R.indexedPrimeFilter
@@ -132,15 +132,15 @@ theorem coprime_combination_bound (hn : 0 < R.n) (F : S.ShearSupportWitness Z α
     (hDataZ : R.JointBoxLaw Z z) (hNonzero : α ≠ γ) (hk : 0 < k) (hN : Function.Injective N)
     (hw : InterlacingTails (fun j => w (α, j)) fun j => w (γ, j)) (s₁ s₂ : IntegerSequence) (h₁ : R.ExpBounded s₁) (h₂ : R.ExpBounded s₂)
     (hs : ∀ᶠ i in (R.U : Filter ℕ), s₂ i ≠ 0 ∧ IsCoprime (s₁ i) (s₂ i) ∧ ∀ v, s₁ i ≠ N v * s₂ i)
-    (hL : ∃ lowLift, R.BoxLaw (s₂ • Z α + s₁ • Z γ) lowLift) :
+    (hL : ∃ levelProfile, R.BoxLaw (s₂ • Z α + s₁ • Z γ) levelProfile) :
     let z₀ := S.K Z w
-    let hTLeL := dist z₀ (S.truncate2 a z₀)
+    let dist3 := dist z₀ (S.truncate2 a z₀)
     let m := mass2 R.n S.κ (fun j => w (α, j)) - mass2 R.n S.κ fun j => w (γ, j)
     ∃ (x : S.X) (y : ℕ → S.A.M.F), S.DegreeCompatible y x.1 ∧
       (∀ᶠ i in (R.U : Filter ℕ), y i = (F.E i).eval2 (intPairToRat (s₁ i, s₂ i)) ∧ LocalModels.IsIntegerStep (y i) (F.E i).degree2) ∧
-      k * norm2 z₀ ^ 2 - m - k * hTLeL * norm2 z₀ ≤ norm2 x * norm2 z₀ ∧ norm2 x ≤ k * norm2 z₀ ∧
-      dist ((k : ℝ≥0)⁻¹ • x) (S.K (Function.update Z α (s₂ • Z α + s₁ • Z γ)) w) ≤ hTLeL + √(2 * m / k) := by
-  intro z₀ hTLeL m
+      k * norm2 z₀ ^ 2 - m - k * dist3 * norm2 z₀ ≤ norm2 x * norm2 z₀ ∧ norm2 x ≤ k * norm2 z₀ ∧
+      dist ((k : ℝ≥0)⁻¹ • x) (S.K (Function.update Z α (s₂ • Z α + s₁ • Z γ)) w) ≤ dist3 + √(2 * m / k) := by
+  intro z₀ dist3 m
   have unit := hs.mono fun _ hi => hi.1
   have hFibreProperties := HeightModel.StructuralData.of_joint_box_law hDataZ
   obtain ⟨E, hE⟩ := GrowthScale.exists_residue_witness hDataZ.1 hFibreProperties.2

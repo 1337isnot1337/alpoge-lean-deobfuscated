@@ -93,7 +93,7 @@ theorem commute_tor_of_preserves_grading {g : LinearGroup p m} {k : ℕ →₀ �
 theorem exists_power_series_correction {a : ℕ} (ha : a ≠ 0) (t : ι → (PrimeFieldClosure p)ˣ) {s : ℕ → ι → (Compatibility Ω)ˣ} {v : ι → LevelVector p m}
     (fin : (Set.range v).Finite) (v0 : ∀ i, v i 0 = 0) (va : ∀ i, v i a = 0)
     (s0 : ∀ D i, (X.coordGrading 0).commutesWithCalc (s D i).1) (toRatSubalgebra : ∀ D i, (X.coordGrading a).commutesWithCalc (s D i).1)
-    (hComm4 : ∀ D i, Commute (X.a (transvectionElem 0 (basisVector a))) (unitAction2 (s D i))) :
+    (hCommute14 : ∀ D i, Commute (X.a (transvectionElem 0 (basisVector a))) (unitAction2 (s D i))) :
     UniformGeometricApprox p (fun D i => (unitAction2 ((X.coordGrading 0).tor p D (t i))⁻¹ * X.a (transvectionElem 0 (basisVector a)) * unitAction2 ((X.coordGrading 0).tor p D (t i))) •
             unitAction2 (s D i) • X.ζ (toFamily2 (basisVector 0 + v i)))
       fun D i => unitAction2 ((X.coordGrading a).tor p D (t i) * s D i) • X.ζ (toFamily2 (basisVector 0 + (basisVector a + v i))) := by
@@ -108,7 +108,7 @@ theorem exists_power_series_correction {a : ℕ} (ha : a ≠ 0) (t : ι → (Pri
   have hScaleA := (grading_condition_of_coord_one X (a := a) hRangeFinite fun i => by simp [va, ha]).scaleParameter toRatSubalgebra
   have hE : ∀ D i, X.a (transvectionElem 0 (basisVector a)) • unitAction2 (s D i) • X.ζ (toFamily2 (basisVector 0 + v i)) =
       unitAction2 (s D i) • X.ζ (toFamily2 (basisVector 0 + (basisVector a + v i))) := fun D i => by
-    rw [← mul_smul, (hComm4 D i).eq, mul_smul, X.action_smul_zeta _ (admissible_line _), modularAction_span_singleton, transvectionElem_apply]
+    rw [← mul_smul, (hCommute14 D i).eq, mul_smul, X.action_smul_zeta _ (admissible_line _), modularAction_span_singleton, transvectionElem_apply]
     congr 3
     rw [Finsupp.erase_single_ne ha.symm]
     simp [v0, add_assoc, add_comm (v i)]
@@ -131,7 +131,7 @@ open Classical in
 def mul_vec_eq_of_cm_fixed_torsion (m : ℕ) (𝔞 : List (ℕ × (ι → PrimeFieldClosure p))) (i : ι) : LevelVector p m := (𝔞.map fun l => if l.2 i = 0 then 0 else basisVector l.1).sum
 def rhs (𝔞 : List (ℕ × (ι → PrimeFieldClosure p))) (D : ℕ) (i : ι) : Ω.F := unitAction2 (activeTorusProduct X 𝔞 D i) • X.ζ (toFamily2 (basisVector 0 + mul_vec_eq_of_cm_fixed_torsion m 𝔞 i))
 
-variable {𝔞 labelsB : List (ℕ × (ι → PrimeFieldClosure p))} {l : ℕ × (ι → PrimeFieldClosure p)} {i : ι}
+variable {𝔞 otherList : List (ℕ × (ι → PrimeFieldClosure p))} {l : ℕ × (ι → PrimeFieldClosure p)} {i : ι}
 theorem torus_product_cons_zero (h : l.2 i = 0) (D : ℕ) : activeTorusProduct X (l :: 𝔞) D i = activeTorusProduct X 𝔞 D i := by simp [activeTorusProduct, h]
 theorem torus_product_cons_ne_zero (h : l.2 i ≠ 0) (D : ℕ) :
     activeTorusProduct X (l :: 𝔞) D i = (X.coordGrading l.1).tor p D (Units.mk0 _ h) * activeTorusProduct X 𝔞 D i := by simp [activeTorusProduct, h]
@@ -181,9 +181,9 @@ theorem rhs_grading_condition (h0 : ∀ l ∈ 𝔞, l.1 ≠ 0) : PrimeEventualFa
     (((active_sum_finite_range 𝔞).image (basisVector 0 + ·)).subset (by rintro _ ⟨i, rfl⟩; exact ⟨_, ⟨i, rfl⟩, rfl⟩))
     fun i => by simp [active_sum_apply_of_absent h0]).scaleParameter fun D i => grading_commutes_torus_product X 0 D i
 
-theorem rhs_eq_of_perm (h : 𝔞.Perm labelsB) (D : ℕ) (i : ι) : rhs X 𝔞 D i = rhs X labelsB D i := by
-  have hWitness : mul_vec_eq_of_cm_fixed_torsion m 𝔞 i = mul_vec_eq_of_cm_fixed_torsion m labelsB i := (h.map _).sum_eq
-  have ht : activeTorusProduct X 𝔞 D i = activeTorusProduct X labelsB D i := by
+theorem rhs_eq_of_perm (h : 𝔞.Perm otherList) (D : ℕ) (i : ι) : rhs X 𝔞 D i = rhs X otherList D i := by
+  have hWitness : mul_vec_eq_of_cm_fixed_torsion m 𝔞 i = mul_vec_eq_of_cm_fixed_torsion m otherList i := (h.map _).sum_eq
+  have ht : activeTorusProduct X 𝔞 D i = activeTorusProduct X otherList D i := by
     refine (h.map _).prod_eq' (List.pairwise_map.2 (List.pairwise_of_forall fun l l' => ?_))
     split_ifs
     · exact Commute.one_left _

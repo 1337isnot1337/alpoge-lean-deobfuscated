@@ -95,7 +95,7 @@ def IsSplitGadget (rk : σ → ℕ) (τ : MvPolynomial σ k →ₐ[k] MvPolynomi
   ∀ v, τ (X v) - X v ∈ supported k {u | rk u < rk v}
 
 structure IsEigen (w rk : σ → ℕ) (T : α → MvPolynomial σ k →ₐ[k] (MvPolynomial σ k)[X]) : Prop where
-  hPos6 : ∀ v, 0 < w v
+  weight_pos2 : ∀ v, 0 < w v
   rank_injective : Function.Injective rk
   zero : ∀ i P, (T i P).coeff 0 = P
   hom : ∀ i v a, ∀ c ∈ ((T i (X v)).coeff a).support, Finsupp.weight w c + a = w v

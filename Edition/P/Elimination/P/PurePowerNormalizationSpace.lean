@@ -62,7 +62,7 @@ private theorem normalization_space_decomposition {U : Submodule K (MvPolynomial
   rw [hc]
   exact ⟨key.2, u, hu, by rw [LinearMap.restrictScalars_apply, ← key.1]⟩
 
-theorem exists_pure_power_normalization [Infinite K] [Fintype φ] (hOneLe : PolynomialTranscendenceBound)
+theorem exists_pure_power_normalization [Infinite K] [Fintype φ] (hFieldProperty2 : PolynomialTranscendenceBound)
     (hnorm : ProjectionPreservingNormalization) (U : Submodule K (MvPolynomial φ L)) (hU : U.FG) (a : φ → ℕ) (ha : ∀ v, a v ≠ 0) :
     ∃ f₀ ∈ U, ∃ (h : φ → MvPolynomial φ L) (s : ℕ), (∀ v, h v ∈ U) ∧
       Submodule.span L (normalizationSpace U a : Set (Polynomial (MvPolynomial φ L))) ^ (s + 1) ≤
@@ -89,7 +89,7 @@ theorem exists_pure_power_normalization [Infinite K] [Fintype φ] (hOneLe : Poly
       Fintype.card φ := finrank_span_eq_card hli
   have hSubmoduleFG : (normalizationSpace U a).FG := (Submodule.fg_span (Set.finite_range _)).sup (hU.map _)
   obtain ⟨V', s, hVSub, hNormControl, hScaleBound, hRadPowGeOne⟩ := hnorm K L (Polynomial (MvPolynomial φ L)) (MvPolynomial φ L)
-    (Fintype.card φ + 1) (normalizationSpace U a) π (hOneLe L φ) hSubmoduleFG (by rw [hMapEqSpan, hSpanFinrank]; omega)
+    (Fintype.card φ + 1) (normalizationSpace U a) π (hFieldProperty2 L φ) hSubmoduleFG (by rw [hMapEqSpan, hSpanFinrank]; omega)
   have hq : ∀ v, ∃ q ∈ V', π q = X v ^ a v := fun v => by
     have : X v ^ a v ∈ V'.map π := by rw [hScaleBound, hMapEqSpan]; exact Submodule.subset_span ⟨v, rfl⟩
     exact Submodule.mem_map.mp this
@@ -99,7 +99,7 @@ theorem exists_pure_power_normalization [Infinite K] [Fintype φ] (hOneLe : Poly
     refine ⟨u, hu, ?_⟩
     rw [← hLeast v, hπ]
     exact heq
-  choose h hMemU hSumLeHalf using hh
+  choose h hMemU hMulLower2 using hh
   have : FiniteDimensional K (normalizationSpace U a) := Module.Finite.iff_fg.mpr hSubmoduleFG
   have : FiniteDimensional K V' := Submodule.finiteDimensional_of_le hVSub
   have hKerFinrankLeOne : Module.finrank K (LinearMap.ker (π.domRestrict V')) ≤ 1 := by
@@ -133,7 +133,7 @@ theorem exists_pure_power_normalization [Infinite K] [Fintype φ] (hOneLe : Poly
     have hy' : y = d • Polynomial.monomial 1 f₀ +
         ∑ v, c v • (Polynomial.C (X v ^ a v) + Polynomial.monomial 1 (h v)) := by
       rw [← hwf, hd']
-      simp only [← hSumLeHalf]
+      simp only [← hMulLower2]
       abel
     rw [hy']
     exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_insert _ _)))

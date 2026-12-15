@@ -103,7 +103,7 @@ theorem exists_projector_of_isCompl {A B : M.Sub Unit} (h : IsCompl A B) :
     exact ((he (x ()) _).1 rfl).2
 private theorem apply_apply_of_idempotent {e : M.endomorphismAlgebra} (he : e * e = e) (w : M.W) : e.1 (e.1 w) = e.1 w :=
   LinearMap.congr_fun (congrArg Subtype.val he) w
-theorem projector_eq_of_ranges_eq {e e' : M.endomorphismAlgebra} (he : e * e = e) (heBound2 : e' * e' = e')
+theorem projector_eq_of_ranges_eq {e e' : M.endomorphismAlgebra} (he : e * e = e) (hOneLeE4 : e' * e' = e')
     (h₁ : Sub.mapEnd e (⊤ : M.Sub Unit) = Sub.mapEnd e' ⊤)
     (h₂ : Sub.mapEnd (1 - e) (⊤ : M.Sub Unit) = Sub.mapEnd (1 - e') ⊤) : e = e' := by
   refine Subtype.ext (LinearMap.ext fun w => ?_)
@@ -111,8 +111,8 @@ theorem projector_eq_of_ranges_eq {e e' : M.endomorphismAlgebra} (he : e * e = e
   obtain ⟨b, -, hb⟩ := h₂.le (Sub.mem_mapEnd.2 ⟨fun _ => w, trivial, rfl⟩)
   have ha : e'.1 (a ()) = e.1 w := congrFun ha ()
   have hb : b () - e'.1 (b ()) = w - e.1 w := congrFun hb ()
-  have fix : e'.1 (e.1 w) = e.1 w := by rw [← ha, apply_apply_of_idempotent heBound2]
-  have kill : e'.1 (w - e.1 w) = 0 := by rw [← hb, map_sub, apply_apply_of_idempotent heBound2, sub_self]
+  have fix : e'.1 (e.1 w) = e.1 w := by rw [← ha, apply_apply_of_idempotent hOneLeE4]
+  have kill : e'.1 (w - e.1 w) = 0 := by rw [← hb, map_sub, apply_apply_of_idempotent hOneLeE4, sub_self]
   rw [map_sub, fix, sub_eq_zero] at kill
   exact kill.symm
 theorem mapEnd_le_iff_split {e : M.endomorphismAlgebra} (he : e * e = e) (S : M.Sub ι) :

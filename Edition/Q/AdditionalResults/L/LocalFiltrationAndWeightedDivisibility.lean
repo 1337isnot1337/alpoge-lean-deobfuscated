@@ -94,47 +94,47 @@ theorem exists_local_filtration_at {k : Type*} [Field k] (a : k) : ∃ Φ : Filt
     rw [zpow_neg_one, mul_inv_cancel₀ hτ]; simp
   · refine ⟨1, 1, by simp, ?_⟩
     rw [zpow_one, inv_mul_cancel₀ hτ]; simp
-  · rintro c d ⟨hc0, ⟨f, g, hg, h1⟩, ⟨f', g', hg', h2⟩⟩ ⟨f'', g'', hGBound5, h3⟩
+  · rintro c d ⟨hc0, ⟨f, g, hg, h1⟩, ⟨f', g', hg', h2⟩⟩ ⟨f'', g'', hDenomEvalNeZero, h3⟩
     simp only [zpow_zero, mul_one] at h1 h2
     rw [zpow_neg_one] at h3
     have hff : f * f' = g * g' := by
       apply hinj
       rw [map_mul, map_mul, ← h1, ← h2]
       field_simp
-    have hfa2 : f.eval a ≠ 0 := by
+    have hFEvalNeZero : f.eval a ≠ 0 := by
       intro h0
       have := congrArg (Polynomial.eval a) hff
       rw [Polynomial.eval_mul, Polynomial.eval_mul, h0, zero_mul] at this
       exact mul_ne_zero hg hg' this.symm
     set N := f * g'' + (Polynomial.X - Polynomial.C a) * f'' * g with hN
-    have haAux3 : N.eval a ≠ 0 := by
+    have hNEvalNeZero : N.eval a ≠ 0 := by
       simp only [hN, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_sub,
         Polynomial.eval_X, Polynomial.eval_C, sub_self, zero_mul, add_zero]
-      exact mul_ne_zero hfa2 hGBound5
+      exact mul_ne_zero hFEvalNeZero hDenomEvalNeZero
     have hsum : (c + d) * (algebraMap k[X] (RatFunc k)) (g * g'') = (algebraMap k[X] (RatFunc k)) N := by
-      have hTLe : d * (algebraMap k[X] (RatFunc k)) g'' = (algebraMap k[X] (RatFunc k)) (Polynomial.X - Polynomial.C a) * (algebraMap k[X] (RatFunc k)) f'' := by
+      have hDCrossMul : d * (algebraMap k[X] (RatFunc k)) g'' = (algebraMap k[X] (RatFunc k)) (Polynomial.X - Polynomial.C a) * (algebraMap k[X] (RatFunc k)) f'' := by
         rw [← h3]; field_simp
       simp only [hN, map_add, map_mul]
-      linear_combination ((algebraMap k[X] (RatFunc k)) g'') * h1 + ((algebraMap k[X] (RatFunc k)) g) * hTLe
+      linear_combination ((algebraMap k[X] (RatFunc k)) g'') * h1 + ((algebraMap k[X] (RatFunc k)) g) * hDCrossMul
     have hg0 : (algebraMap k[X] (RatFunc k)) (g * g'') ≠ 0 :=
       (map_ne_zero_iff _ hinj).2 (fun h0 => by
         have := congrArg (Polynomial.eval a) h0
         rw [Polynomial.eval_mul, Polynomial.eval_zero] at this
-        exact mul_ne_zero hg hGBound5 this)
-    have hNBound : (algebraMap k[X] (RatFunc k)) N ≠ 0 :=
-      (map_ne_zero_iff _ hinj).2 (fun h0 => haAux3 (by rw [h0, Polynomial.eval_zero]))
+        exact mul_ne_zero hg hDenomEvalNeZero this)
+    have hMapNNeZero : (algebraMap k[X] (RatFunc k)) N ≠ 0 :=
+      (map_ne_zero_iff _ hinj).2 (fun h0 => hNEvalNeZero (by rw [h0, Polynomial.eval_zero]))
     have hcd : c + d ≠ 0 := by
-      intro h0; rw [h0, zero_mul] at hsum; exact hNBound hsum.symm
-    refine ⟨hcd, ⟨N, g * g'', by rw [Polynomial.eval_mul]; exact mul_ne_zero hg hGBound5, ?_⟩,
-      ⟨g * g'', N, haAux3, ?_⟩⟩
+      intro h0; rw [h0, zero_mul] at hsum; exact hMapNNeZero hsum.symm
+    refine ⟨hcd, ⟨N, g * g'', by rw [Polynomial.eval_mul]; exact mul_ne_zero hg hDenomEvalNeZero, ?_⟩,
+      ⟨g * g'', N, hNEvalNeZero, ?_⟩⟩
     · rw [zpow_zero, mul_one, hsum]
     · rw [zpow_zero, mul_one, ← hsum]; field_simp
   · intro f; exact ⟨f, 1, by simp, by simp⟩
   · intro f hf
-    have hfNeZero2 : (algebraMap k[X] (RatFunc k)) f ≠ 0 :=
+    have hMapFNeZero : (algebraMap k[X] (RatFunc k)) f ≠ 0 :=
       (map_ne_zero_iff _ hinj).2 (fun h0 => hf (by rw [h0, Polynomial.eval_zero]))
-    exact ⟨hfNeZero2, ⟨f, 1, by simp, by simp⟩,
-      ⟨1, f, hf, by rw [zpow_zero, mul_one, inv_mul_cancel₀ hfNeZero2, map_one]⟩⟩
+    exact ⟨hMapFNeZero, ⟨f, 1, by simp, by simp⟩,
+      ⟨1, f, hf, by rw [zpow_zero, mul_one, inv_mul_cancel₀ hMapFNeZero, map_one]⟩⟩
   · rintro f M ⟨f1, g1, hg1, h⟩
     have hfg : f * g1 = (Polynomial.X - Polynomial.C a) ^ M * f1 := by
       apply hinj

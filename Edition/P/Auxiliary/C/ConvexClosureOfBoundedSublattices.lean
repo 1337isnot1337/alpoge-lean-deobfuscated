@@ -37,7 +37,7 @@ structure BoundedTensorSublattice (T : Closed2) (P : Set (T.Sub Unit)) : Prop wh
   ne : P.Nonempty
 
 theorem origin_mem_lattice : T.o ∈ T.L Unit := pow_unit T.o ▸ T.base_mem_closed Unit
-theorem origin_mem_C : T.o ∈ T.C Unit := T.baseLe Unit origin_mem_lattice
+theorem origin_mem_C : T.o ∈ T.C Unit := T.closure3 Unit origin_mem_lattice
 
 theorem Bounded2.mono {n : T.Sub Unit} {φ φ' : ℝ} (h : T.Bounded2 n φ) (le : φ ≤ φ') : T.Bounded2 n φ' :=
   ⟨(shift_antitone le origin_mem_C).trans h.1, h.2.trans (shift_antitone (neg_le_neg le) origin_mem_C)⟩

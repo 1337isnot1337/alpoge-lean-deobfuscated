@@ -57,11 +57,11 @@ theorem universal_solution_of_quotient_map {W : Type} [AddCommGroup W] [Module R
     (hφ : ∀ j, φ (y j) = Submodule.mkQ _ (Pi.single j 1))
     (hU : ∀ t, ∀ w ∈ U t, ∃ u ∈ le_ack_five_factorial_add (R := R) a t, Submodule.mkQ _ u = φ w) : UniversalSolution U a k y := by
   refine ⟨hy, hk, fun a' z hz => ?_⟩
-  choose θ hθ hRewrite using fun j => hU _ _ (hz j)
+  choose θ hθ thetaEquiv using fun j => hU _ _ (hz j)
   refine ⟨of θ, fun j' j h => of_not_not fun h' => h (hθ j' j h'), fun {σ} s c h => ?_⟩
   have hRangeMem : ∀ m, (s * of θ) m - c m ∈ LinearMap.range k.vecMulLinear := fun m => by
     have e := congrArg φ (congrFun h m)
-    simp only [arithmeticAction_apply, map_sum, map_smul, ← hRewrite, hφ] at e
+    simp only [arithmeticAction_apply, map_sum, map_smul, ← thetaEquiv, hφ] at e
     simp only [← map_smul, ← map_sum] at e
     have e₁ : (s * of θ) m = ∑ j', s m j' • θ j' := by
       ext j

@@ -59,8 +59,8 @@ theorem oneSlotGridVanishing : BaseUnivariateGridVanishing := by
     have := ((mem_restrictSupport_iff _).1 hAux) hmem
     rw [Set.mem_ofPred_eq, index_weight_single_lowest, div_le_iff₀ hq] at this
     linarith
-  set k : ℕ := ⌊(p : ℝ) ^ m * θ⌋₊ + 1 with hkDef
-  have hk : (p : ℝ) ^ m * θ < k := by rw [hkDef, Nat.cast_add_one]; exact Nat.lt_floor_add_one _
+  set k : ℕ := ⌊(p : ℝ) ^ m * θ⌋₊ + 1 with hk2
+  have hk : (p : ℝ) ^ m * θ < k := by rw [hk2, Nat.cast_add_one]; exact Nat.lt_floor_add_one _
   have hdvd : ∀ i : Fin (B + 1), (Polynomial.X - Polynomial.C ((i : ℕ) : K)) ^ k ∣ f := by
     intro i
     have hi := hind (fun _ => ((i : ℕ) : ℤ)) fun _ => ⟨by positivity, by exact_mod_cast Nat.lt_succ_iff.1 i.2⟩

@@ -74,7 +74,7 @@ theorem PrimeShiftInvariant.trans [W.IsDense] (h : PrimeShiftInvariant x y) (hx 
     have fx := (hx.perm_apply_eq_of_fixes_torsion t.nondegA).mono (fst_factors_through_pair A L')
     rw [box_comm (x A), (dist_box_and_assoc_of_indep t.indep_right_pair (hy.outputNode D t.nondegD) (hy.eqv.perm_apply_eq_of_fixes_torsion t.nondegD) (hPermFix A) fx).2,
       (dist_box_and_assoc_of_indep t'.indep_right_pair (hy.outputNode _ t'.nondegD) (hy.eqv.perm_apply_eq_of_fixes_torsion t'.nondegD) (hPermFix A) fx).2,
-      h' D L' (nondegenerate_pair_iff.2 ⟨t.nondegD, u', t.indZ⟩)]
+      h' D L' (nondegenerate_pair_iff.2 ⟨t.nondegD, u', t.indepDZ⟩)]
   obtain ⟨D, t⟩ := exists_gridBoundary u ind
   have t₁ := t.left fun c => p * c.2
   have sum : (fun ω => L ω + p * L' ω + p * D ω) = fun ω => L ω + p * (D ω + L' ω) := funext fun _ => by ring

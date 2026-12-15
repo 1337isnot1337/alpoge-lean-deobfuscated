@@ -12,7 +12,7 @@ namespace PartialHomomorphisms.ValuationCompactness2
 open Filter Set
 variable {Ω R : Type} [Field Ω] [Field R] [Algebra Ω R]
 
-def ultralimitFiltration {I : Type} (U : Ultrafilter I) (O : I → ValuationSubring R) : ValuationSubring R where
+def ultrafilterLimit2 {I : Type} (U : Ultrafilter I) (O : I → ValuationSubring R) : ValuationSubring R where
   carrier := {x | ∀ᶠ i in (U : Filter I), x ∈ O i}
   mul_mem' := fun {a b} ha hb => (Eventually.and ha hb).mono fun i h => (O i).mul_mem _ _ h.1 h.2
   one_mem' := Eventually.of_forall fun i => (O i).one_mem
@@ -22,15 +22,15 @@ def ultralimitFiltration {I : Type} (U : Ultrafilter I) (O : I → ValuationSubr
   mem_or_inv_mem' := fun a => Ultrafilter.eventually_or.1 (Eventually.of_forall fun i => (O i).mem_or_inv_mem a)
 
 theorem mem_ultralimit_iff {I : Type} (U : Ultrafilter I) (O : I → ValuationSubring R) (x : R) :
-    x ∈ ultralimitFiltration U O ↔ ∀ᶠ i in (U : Filter I), x ∈ O i := Iff.rfl
+    x ∈ ultrafilterLimit2 U O ↔ ∀ᶠ i in (U : Filter I), x ∈ O i := Iff.rfl
 
 theorem eventually_mem_ultralimit_iff {I : Type} (U : Ultrafilter I) (O : I → ValuationSubring R) (x : R) :
-    ∀ᶠ i in (U : Filter I), x ∈ ultralimitFiltration U O ↔ x ∈ O i := by
-  by_cases h : x ∈ ultralimitFiltration U O
+    ∀ᶠ i in (U : Filter I), x ∈ ultrafilterLimit2 U O ↔ x ∈ O i := by
+  by_cases h : x ∈ ultrafilterLimit2 U O
   · exact ((mem_ultralimit_iff U O x).1 h).mono fun i hi => iff_of_true h hi
   · exact (Ultrafilter.eventually_not.2 fun h' => h ((mem_ultralimit_iff U O x).2 h')).mono fun i hi => iff_of_false h hi
 
-theorem isCompact_normalized (A : Type) (q : A → ValuationSubring R → Prop)
+theorem exists_finite_subcover_of_valuation_subrings (A : Type) (q : A → ValuationSubring R → Prop)
     (hY : ∀ a, ∃ Y : Finset R, ∀ O O', (∀ y ∈ Y, y ∈ O ↔ y ∈ O') → q a O → q a O')
     (h : ∀ O : ValuationSubring R, (∀ c, algebraMap Ω R c ∈ O) → ∃ a, q a O) :
     ∃ (U : Finset A) (T : Finset Ω), ∀ O : ValuationSubring R, (∀ c ∈ T, algebraMap Ω R c ∈ O) → ∃ a ∈ U, q a O := by
@@ -44,11 +44,11 @@ theorem isCompact_normalized (A : Type) (q : A → ValuationSubring R → Prop)
     exact hp ⟨O, hO, fun a m hq => ha ⟨a, m, hq⟩⟩
   choose O hO hq using hn'
   obtain ⟨U, hU⟩ := Ultrafilter.exists_le (atTop : Filter (Finset A × Finset Ω))
-  obtain ⟨a, ha⟩ := h (ultralimitFiltration U O) fun c => (mem_ultralimit_iff U O _).2 <|
+  obtain ⟨a, ha⟩ := h (ultrafilterLimit2 U O) fun c => (mem_ultralimit_iff U O _).2 <|
     ((eventually_ge_atTop ((∅, {c}) : Finset A × Finset Ω)).filter_mono hU).mono fun p hp =>
       hO p c (hp.2 (Finset.mem_singleton_self c))
   obtain ⟨Y, hY⟩ := hY a
-  have e1 : ∀ᶠ p in (U : Filter (Finset A × Finset Ω)), ∀ y ∈ Y, y ∈ ultralimitFiltration U O ↔ y ∈ O p :=
+  have e1 : ∀ᶠ p in (U : Filter (Finset A × Finset Ω)), ∀ y ∈ Y, y ∈ ultrafilterLimit2 U O ↔ y ∈ O p :=
     (eventually_all_finset Y).2 fun y _ => eventually_mem_ultralimit_iff U O y
   obtain ⟨p, h1, h2⟩ := (e1.and ((eventually_ge_atTop (({a}, ∅) : Finset A × Finset Ω)).filter_mono hU)).exists
   exact hq p a (h2.1 (Finset.mem_singleton_self a)) (hY _ _ h1 ha)
@@ -66,7 +66,7 @@ theorem valuation_bound_of_mem_adjoin {s : Set R} {x : R} (hx : x ∈ Algebra.ad
   exact (mul_le_mul' (hc _ (Finset.mem_image_of_mem c (Finset.mem_univ i))) ((O.valuation_le_one_iff _).2 hg)).trans
     (mul_one H).le
 
-theorem curve_coordinates_integral_over_x {ι : Type} [Fintype ι] (y : ι → R) (f : R)
+theorem exists_finset_uniform_valuation_bound {ι : Type} [Fintype ι] (y : ι → R) (f : R)
     (h : f ≠ 0 → ∀ O : ValuationSubring R, (∀ c, algebraMap Ω R c ∈ O) → ¬ ∀ i, O.valuation (y i) < O.valuation f) :
     ∃ T : Finset Ω, ∀ (O : ValuationSubring R) (H M : O.ValueGroup), 1 ≤ H → (∀ c ∈ T, O.valuation (algebraMap Ω R c) ≤ H) →
       (∀ i, O.valuation (y i) ≤ M) → O.valuation f ≤ H * M := by

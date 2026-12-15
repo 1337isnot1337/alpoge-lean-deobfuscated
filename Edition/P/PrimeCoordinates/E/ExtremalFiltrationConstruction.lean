@@ -1,7 +1,7 @@
 /- Reading edition
 Shows the middle term of a sum certificate is unique up to equivalence, and builds a
-realization family from a monotone chain of extremal profiles squeezed between P₀ and
-p·P₀.
+realization family from a monotone chain of extremal profiles squeezed between P0 and
+p·P0.
 -/
 
 module
@@ -41,8 +41,8 @@ theorem extremal_difference_pairing_eq {P R R' V V' : EquivariantFiltrationPair 
   linarith
 
 theorem exists_subquotient_orderHom {X P₀ : EquivariantFiltrationPair a} {lo : ℝ} {D : Set ℝ} (Q : ℝ → EquivariantFiltrationPair a) (hP : P₀.IsExtremal)
-    (root2 : Compatible3 P₀ X) (base : ∀ t ∈ D, Compatible3 (Q t) X) (compat : ∀ s ∈ D, ∀ t ∈ D, Compatible3 (Q s) (Q t))
-    (compat6 : ∀ t ∈ D, (Q t).IsExtremal) (ge : ∀ t ∈ D, Le P₀ (Q t)) (le : ∀ t ∈ D, Le (Q t) ((p : ℝ≥0) • P₀))
+    (baseCompat : Compatible3 P₀ X) (base : ∀ t ∈ D, Compatible3 (Q t) X) (compat : ∀ s ∈ D, ∀ t ∈ D, Compatible3 (Q s) (Q t))
+    (hPreservesExtremal : ∀ t ∈ D, (Q t).IsExtremal) (ge : ∀ t ∈ D, Le P₀ (Q t)) (le : ∀ t ∈ D, Le (Q t) ((p : ℝ≥0) • P₀))
     (mono : ∀ s ∈ D, ∀ t ∈ D, s ≤ t → Le (Q s) (Q t)) (bot : ∀ t ∈ D, t < lo → Q t = P₀)
     (top : ∀ t ∈ D, p * lo ≤ t → Q t = (p : ℝ≥0) • P₀)
     (lower : ∀ t ∈ D, Le ((min t (p * lo)).toNNReal • X) (Q t))
@@ -59,16 +59,16 @@ theorem exists_subquotient_orderHom {X P₀ : EquivariantFiltrationPair a} {lo :
   exact ⟨{
     E := fun t => ((p : ℝ≥0) - 1)⁻¹ • V t
     Q := Q
-    root2 := root2
-    base := fun t ht => compatible_smul_left ((hV t ht).compatible_right_of_sum root2 (base t ht)) _
-    hPointwise4 := fun t ht => compatible_smul_left (hV t ht).1.symm _
+    baseCompat := baseCompat
+    base := fun t ht => compatible_smul_left ((hV t ht).compatible_right_of_sum baseCompat (base t ht)) _
+    compatZero := fun t ht => compatible_smul_left (hV t ht).1.symm _
     compat := fun s hs t ht => ((hV t ht).compatible_right_of_sum (hV s hs).1 (hCrossCompat s hs t ht).symm).symm.smul _ _
     mono := fun s hs t ht h => by
       obtain ⟨W, hW⟩ := mono s hs t ht h
       exact Le.smul ⟨W, sum_certificate_difference (hV s hs) (hV t ht) hW⟩ _
     trace_zero_on_real_span := fun s hs t ht h => by
       simp only [pairing_smul_left, pairing_smul_right]
-      rw [extremal_difference_pairing_eq hM hP (compat6 s hs) (hV s hs) (hV t ht) (mono s hs t ht h) (le t ht)]
+      rw [extremal_difference_pairing_eq hM hP (hPreservesExtremal s hs) (hV s hs) (hV t ht) (mono s hs t ht h) (le t ht)]
     bot := fun t ht h => by
       have h₁ := sum_certificate_middle_unique (bot t ht h ▸ hV t ht) (sum_certificate_zero_smul_right (compatible_refl P₀))
       simp [pairing_smul_left, pairing_smul_right, pairing_congr_eqv h₁ h₁]

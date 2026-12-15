@@ -1,5 +1,5 @@
 /- Reading edition
-Links bounded integer gradings and SL₂ actions on submodule systems to graded SL₂
+Links bounded integer gradings and SL2 actions on submodule systems to graded SL2
 representations, computes scaled filtration steps and box-sum memberships for weight
 projections, and shows point filtrations have zero first moment.
 -/
@@ -82,13 +82,13 @@ include hS
 theorem u_eq_sum_pow_smul (α : K) : S.u α = ∑ l ∈ Finset.range (2 * m + 1), α ^ l • S.U l := by
   refine S.toIntegerGrading.ext_mul_proj fun j => S.toIntegerGrading.ext_proj_mul fun i => ?_
   have off (l : ℕ) (h : i + l ≠ j) : S.π i * (α ^ l • S.U l * S.π j) = 0 := by
-    rw [smul_mul_assoc, mul_smul_comm, ← mul_assoc, S.pi_mul_U, mul_assoc, S.trace_zero_on_real_span _ _ h, mul_zero, _root_.smul_zero]
+    rw [smul_mul_assoc, mul_smul_comm, ← mul_assoc, S.proj_mul_U, mul_assoc, S.trace_zero_on_real_span _ _ h, mul_zero, _root_.smul_zero]
   rw [Finset.sum_mul, Finset.mul_sum, ← mul_assoc]
   rcases lt_or_ge j i with h | h
-  · rw [S.upper_triangular α i j h, Finset.sum_eq_zero fun l _ => off l (by omega)]
+  · rw [S.proj_u_proj_zero_of_gt α i j h, Finset.sum_eq_zero fun l _ => off l (by omega)]
   · obtain ⟨l, rfl⟩ := Int.le.dest h
-    rw [S.uBlock, Finset.sum_eq_single l (fun l' _ hl => off l' (by omega)), smul_mul_assoc, mul_smul_comm, ← mul_assoc,
-      S.pi_mul_U, mul_assoc, S.idem]
+    rw [S.proj_u_proj_add, Finset.sum_eq_single l (fun l' _ hl => off l' (by omega)), smul_mul_assoc, mul_smul_comm, ← mul_assoc,
+      S.proj_mul_U, mul_assoc, S.idem]
     intro hl
     rw [Finset.mem_range] at hl
     rcases lt_or_ge i (-m) with hi | hi
@@ -97,12 +97,12 @@ theorem u_eq_sum_pow_smul (α : K) : S.u α = ∑ l ∈ Finset.range (2 * m + 1)
 theorem v_eq_sum_V (β : K) : S.v β = ∑ l ∈ Finset.range (2 * m + 1), β ^ l • S.V l := by
   refine S.toIntegerGrading.ext_mul_proj fun j => S.toIntegerGrading.ext_proj_mul fun i => ?_
   have off (l : ℕ) (h : i ≠ j + l) : S.π i * (β ^ l • S.V l * S.π j) = 0 := by
-    rw [smul_mul_assoc, mul_smul_comm, ← S.commute2, ← mul_assoc, S.trace_zero_on_real_span _ _ h, zero_mul, _root_.smul_zero]
+    rw [smul_mul_assoc, mul_smul_comm, ← S.proj_add_mul_V, ← mul_assoc, S.trace_zero_on_real_span _ _ h, zero_mul, _root_.smul_zero]
   rw [Finset.sum_mul, Finset.mul_sum, ← mul_assoc]
   rcases lt_or_ge i j with h | h
-  · rw [S.vUpperZero β i j h, Finset.sum_eq_zero fun l _ => off l (by omega)]
+  · rw [S.proj_v_proj_zero_of_lt β i j h, Finset.sum_eq_zero fun l _ => off l (by omega)]
   · obtain ⟨l, rfl⟩ := Int.le.dest h
-    rw [S.vBlock, Finset.sum_eq_single l (fun l' _ hl => off l' (by omega)), smul_mul_assoc, mul_smul_comm, ← S.commute2,
+    rw [S.proj_add_v_proj, Finset.sum_eq_single l (fun l' _ hl => off l' (by omega)), smul_mul_assoc, mul_smul_comm, ← S.proj_add_mul_V,
       ← mul_assoc, S.idem]
     intro hl
     rw [Finset.mem_range] at hl
@@ -117,14 +117,14 @@ def toGradedSLTwoRep (hS : S.toIntegerGrading.boundedStepSet m) : GradedSLTwoRep
   U l := (S.U l).1
   V l := (S.V l).1
   ρ := (Units.map M.toSubmoduleModel.endomorphismAlgebra.val.toRingHom.toMonoidHom).comp S.ρ
-  rhoUpper α := (congrArg Subtype.val ((S.rhoUpper α).trans (u_eq_sum_pow_smul hS α))).trans (by simp)
-  rhoLower β := (congrArg Subtype.val ((S.rhoLower β).trans (v_eq_sum_V hS β))).trans (by simp)
-  rhoDiag t := (congrArg Subtype.val ((S.rhoDiag t).trans (diagComb_eq_sum_Ico hS _))).trans (by simp)
+  rho_lower_unipotent α := (congrArg Subtype.val ((S.rho_lower_unipotent α).trans (u_eq_sum_pow_smul hS α))).trans (by simp)
+  rho_upper_unipotent β := (congrArg Subtype.val ((S.rho_upper_unipotent β).trans (v_eq_sum_V hS β))).trans (by simp)
+  rho_diagonal_torus t := (congrArg Subtype.val ((S.rho_diagonal_torus t).trans (diagComb_eq_sum_Ico hS _))).trans (by simp)
 
 theorem exists_measurable_rep [Infinite K] (hS : S.toIntegerGrading.boundedStepSet m) : ∃ R : DegreeCompatible K M.W m, R.toGradedSLTwoRepresentation = toGradedSLTwoRep S hS := by
   obtain ⟨ϱ, h₁, h₂, h₃, h₄, h₅⟩ := (toGradedSLTwoRep S hS).exists_graded_extension_with_bounds
   exact ⟨⟨toGradedSLTwoRep S hS, fun i => congrArg Subtype.val (S.idem i), fun i j h => congrArg Subtype.val (S.trace_zero_on_real_span i j h),
-    fun i hi => congrArg Subtype.val (proj_eq_zero_of_notMem_Ico hS hi), fun i l => congrArg Subtype.val (S.commute2 i l),
+    fun i hi => congrArg Subtype.val (proj_eq_zero_of_notMem_Ico hS hi), fun i l => congrArg Subtype.val (S.proj_add_mul_V i l),
     ϱ, h₁, h₂, h₃, h₄, h₅⟩, rfl⟩
 
 theorem stable_to_submodule (hS : S.toIntegerGrading.boundedStepSet m) {T : M.Sub Unit} (hT : S.BoundedTensorSublattice T) : (toGradedSLTwoRep S hS).BoundedTensorSublattice (toSubmodule2 T) :=

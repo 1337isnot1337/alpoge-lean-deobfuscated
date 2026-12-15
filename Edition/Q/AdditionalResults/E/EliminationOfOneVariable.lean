@@ -46,7 +46,7 @@ theorem polyInVar_coeff_coeff (y : σ) (P : MvPolynomial σ k) (i : ℕ) (b : σ
       refine ⟨⟨u, ?_⟩, rfl⟩
       rintro rfl; exact (Finsupp.mem_support_iff.mp hu) hb
     set d := Finsupp.comapDomain (Subtype.val : {u // u ≠ y} → σ) b
-      Subtype.val_injective.injOn with hdNonneg
+      Subtype.val_injective.injOn with hPowDvdPow
     have hd : Finsupp.mapDomain Subtype.val d = b :=
       Finsupp.mapDomain_comapDomain _ Subtype.val_injective _ hsub
     simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
@@ -59,7 +59,7 @@ theorem polyInVar_coeff_coeff (y : σ) (P : MvPolynomial σ k) (i : ℕ) (b : σ
       rw [Finsupp.mapDomain_equiv_apply]
       cases o with
       | none => simp [hb]
-      | some u => simp [hdNonneg, Ne.symm u.2]
+      | some u => simp [hPowDvdPow, Ne.symm u.2]
     rw [this, coeff_rename_mapDomain _ (Equiv.injective _)]
   · simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
     rw [coeff_rename_eq_zero]
@@ -113,14 +113,14 @@ theorem polyInVar_coeff_supported_lower_rank {rk : σ → ℕ} (hrk : Function.I
   rw [mem_supported] at hP ⊢
   intro u hu
   rw [Finset.mem_coe, mem_vars_iff_mem_support] at hu
-  obtain ⟨b, hb, hUpperBound7⟩ := hu
+  obtain ⟨b, hb, hBRelation⟩ := hu
   obtain ⟨hby, hb2⟩ := mem_support_polyInVar_coeff hb
-  have huy : u ≠ y := by rintro rfl; exact (Finsupp.mem_support_iff.mp hUpperBound7) hby
+  have huy : u ≠ y := by rintro rfl; exact (Finsupp.mem_support_iff.mp hBRelation) hby
   have : u ∈ P.vars := by
     rw [mem_vars_iff_mem_support]
     refine ⟨_, hb2, ?_⟩
-    rw [Finsupp.mem_support_iff] at hUpperBound7 ⊢
-    simp [Ne.symm huy, hUpperBound7]
+    rw [Finsupp.mem_support_iff] at hBRelation ⊢
+    simp [Ne.symm huy, hBRelation]
   have h2 : rk u < l + 1 := hP this
   have h3 : rk u ≠ l := fun h => huy (hrk (h.trans hy.symm))
   show rk u < l

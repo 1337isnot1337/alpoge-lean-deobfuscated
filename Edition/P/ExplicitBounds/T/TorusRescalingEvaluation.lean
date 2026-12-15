@@ -14,7 +14,7 @@ open AuxiliaryTheory ArithmeticCore ArithmeticCore.E AuxiliaryTheory.CoordinateM
 
 variable {ι φ : Type} {s : ℕ}
 
-section importedLogarithmicGeneralBound
+section Standard
 
 variable {p : ℕ} [Fact p.Prime]
 
@@ -35,7 +35,7 @@ private theorem ev_ev_comp {ι ι' K : Type} [CommRing K] {dep : ι → ℕ} {de
   simp only [ev, CoordinateFamily.map, WittVector.map_coeff]
   rfl
 
-end importedLogarithmicGeneralBound
+end Standard
 
 section scale
 
@@ -93,7 +93,7 @@ private theorem ev_homogenized_of_unit {n : ℕ} (hn : 0 < n) (k : ℕ) (τ : ι
 
 end scale
 
-section Estimates7
+section PrimeRing
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [CharP K p]
 
@@ -143,7 +143,7 @@ private theorem exists_truncate_scaled_eval {n : ℕ} (k : ℕ) (τ : ι → ℝ
     exact aeval_X _ _
   · simp only [truncatedInversePower, map_sum, map_mul, map_intCast, map_pow]
 
-end Estimates7
+end PrimeRing
 
 private theorem totalWeight_le_of_indexWeight {p : ℕ} [Fact p.Prime] {n : ℕ} (hn : 0 < n) (k : ℕ)
     (τ : ι → ℝ) (E : ℕ) (a : WittMultiIndex (fun _ : LiftedVar ι φ s => n))

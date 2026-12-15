@@ -68,18 +68,18 @@ theorem reduction_baseChange {x y : ApproximableFamily Λ M} (le : y ≤ x) (hx 
   have hδ : 0 < min (ε / 3) (η / 2) := by positivity
   have δ₁ := min_le_left (ε / 3) (η / 2)
   have δ₂ := min_le_right (ε / 3) (η / 2)
-  refine ⟨_, hδ, (eventually_exists_growth_function hy hδ).mono fun f ⟨𝔟, hFiniteDegree⟩ 𝔠 hSpec => ?_⟩
-  have both := dist_sup_inf_le_add y (ApproximableFamily.gen Λ f 𝔟 hFiniteDegree.fin) x (ApproximableFamily.gen Λ f 𝔠 hSpec.fin)
+  refine ⟨_, hδ, (eventually_exists_growth_function hy hδ).mono fun f ⟨𝔟, hFamily14⟩ 𝔠 hMem32 => ?_⟩
+  have both := dist_sup_inf_le_add y (ApproximableFamily.gen Λ f 𝔟 hFamily14.fin) x (ApproximableFamily.gen Λ f 𝔠 hMem32.fin)
   rw [sup_eq_right.2 le, inf_eq_left.2 le, ← ApproximableFamily.gen_inf, ← ApproximableFamily.gen_sup] at both
-  have hFiniteDegreeApprox := hFiniteDegree.controlled_approx_of_same_point
-  have hSpecApprox := hSpec.controlled_approx_of_same_point
-  refine ⟨𝔟.inf2 𝔠, fun _ => inf_le_right, hFiniteDegree.fin.inf2 hSpec.fin, ?_, ?_⟩
-  · linarith [valDist_nonneg x (ApproximableFamily.gen Λ f (𝔟.join2 𝔠) (hFiniteDegree.fin.join2 hSpec.fin))]
-  · have join := env f _ (hFiniteDegree.fin.join2 hSpec.fin)
-      (by linarith [valDist_nonneg y (ApproximableFamily.gen Λ f (𝔟.inf2 𝔠) (hFiniteDegree.fin.inf2 hSpec.fin))])
-    have sub := div_le_div_of_nonneg_right (SaturatedFamily.drop hFiniteDegree.fin hSpec.fin ∅) (Λ.Q f).coe_nonneg
+  have hFiniteDegreeApprox := hFamily14.controlled_approx_of_same_point
+  have hSpecApprox := hMem32.controlled_approx_of_same_point
+  refine ⟨𝔟.inf2 𝔠, fun _ => inf_le_right, hFamily14.fin.inf2 hMem32.fin, ?_, ?_⟩
+  · linarith [valDist_nonneg x (ApproximableFamily.gen Λ f (𝔟.join2 𝔠) (hFamily14.fin.join2 hMem32.fin))]
+  · have join := env f _ (hFamily14.fin.join2 hMem32.fin)
+      (by linarith [valDist_nonneg y (ApproximableFamily.gen Λ f (𝔟.inf2 𝔠) (hFamily14.fin.inf2 hMem32.fin))])
+    have sub := div_le_div_of_nonneg_right (SaturatedFamily.drop hFamily14.fin hMem32.fin ∅) (Λ.Q f).coe_nonneg
     rw [Finset.sum_empty, add_zero, add_div, add_div] at sub
-    linarith [hFiniteDegree.dg, hSpec.dg]
+    linarith [hFamily14.dg, hMem32.dg]
 
 theorem eventually_monotone_approximation (s : Finset (ApproximableFamily Λ M)) (chain : IsChain (· ≤ ·) (s : Set (ApproximableFamily Λ M))) (hs : ∀ x ∈ s, x.degree4 ≠ ∞)
     {ε : ℝ} (hε : 0 < ε) : ∀ᶠ f in atTop, ∃ F : ApproximableFamily Λ M → SaturatedFamily M, MonotoneOn F s ∧ ∀ x ∈ s, Good x f (F x) ε := by
@@ -101,8 +101,8 @@ theorem eventually_monotone_approximation (s : Finset (ApproximableFamily Λ M))
           ⟨F x, good x hx, fun x' hx' => mono hx hx' (cmp _ (by simp [hx]) _ (by simp [hx']) (min x' hx'))⟩⟩
     obtain ⟨δ, hδ, ext⟩ := reduction_baseChange le hx (hs y (by simp)) hε
     filter_upwards [ext, ih hChain hs' (lt_min hδ hε)] with f ext ⟨F, mono, good⟩
-    obtain ⟨𝔠, hSpec, below⟩ := least f δ F hδ.le mono fun x hx => (good x hx).mono (min_le_left _ _)
-    obtain ⟨𝔟, hExt, hFiniteDegree⟩ := ext 𝔠 hSpec
+    obtain ⟨𝔠, hMem32, below⟩ := least f δ F hδ.le mono fun x hx => (good x hx).mono (min_le_left _ _)
+    obtain ⟨𝔟, hExt, hFamily14⟩ := ext 𝔠 hMem32
     have hUpdateEq : ∀ x ∈ s, Function.update F y 𝔟 x = F x := fun x hx =>
       Function.update_of_ne (ne_of_mem_of_not_mem hx hy) _ _
     refine ⟨Function.update F y 𝔟, fun a ha b hb hab => ?_, fun a ha => ?_⟩

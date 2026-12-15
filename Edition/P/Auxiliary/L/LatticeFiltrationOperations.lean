@@ -139,7 +139,7 @@ theorem le_of_dense {x y : Filtration2 L} {D : Set ℝ} (hD : Dense D) (h : ∀ 
 theorem exists_finite_step_representation {x : Filtration2 L} (hx : (Set.range x.step).Finite) : ∃ (n : ℕ) (β : Fin (n + 1) → ℝ),
     StrictMono β ∧ x.step (β 0) = ⊤ ∧ ∀ a, x.step a = ⨆ i, ⨆ _ : a ≤ β i, x.step (β i) :=
   FiltrationCriteria.exists_finite_step_representation hx
-section Independence2
+section MonotoneMap
 variable {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (hWitness : ∀ a, val (f a) = val a) (ht : f ⊤ = ⊤)
 include hWitness in
 theorem map_bot_of_val_eq : f ⊥ = ⊥ := CompleteValuedLattice.eq_bot_of_val_nonpos (by rw [hWitness, CompleteValuedLattice.val_bot])
@@ -151,7 +151,7 @@ theorem map_scale (t : ℝ≥0) (x : Filtration2 L) : map2 f hWitness ht (scale_
   ext a; simp only [step_map, step_scale, step_const, apply_ite f, ht, map_bot_of_val_eq f hWitness]
 theorem map_truncate (A : ℝ≥0) (x : Filtration2 L) : map2 f hWitness ht (truncate2 A x) = truncate2 A (map2 f hWitness ht x) := by
   ext a; simp only [step_map, step_truncate, apply_ite f, ht, map_bot_of_val_eq f hWitness]
-end Independence2
+end MonotoneMap
 end Filtration2
 
 end AuxiliaryTheory

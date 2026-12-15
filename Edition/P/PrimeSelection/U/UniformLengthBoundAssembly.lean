@@ -124,13 +124,13 @@ def finalGlueReduction : Prop := cornerScaleBounds → tailPointExists → event
 theorem assembleLocalEstimate (interp : tailPointExists) (joinShiftedUnit : approxLiftExists) (trace : translateRespectsGrading) (blockOfSubmodules : approxToCoarseLift)
     (cells : wittLiftExists) (shift : gradingShiftUnit) (res : reductionExists) (len : liftDistortionBound) (scale : cornerScaleBounds)
     (tensorPowBinomTerm : gaussianSliceBound) (box : scaleToStripMass) (eventually_low_gap_top : scaleToSandwich) (controlled_approx_of_same_point : pointBoundReduction) (word : exprBoundReduction)
-    (block : kernelTailReduction) (kernel : boxGapReduction) (witness3 : vanishingReduction) (point : evalVanishingMembership)
+    (block : kernelTailReduction) (kernel : boxGapReduction) (mapColumn : vanishingReduction) (point : evalVanishingMembership)
     (upper : upperLengthReduction) (lower : lowerLengthReduction) (unit : unitDivisionExists) (contractAtom : congruentPullback) (bound : parameterBounds)
     (glue : finalGlueReduction) : AuxiliaryEstimate auxiliaryHeight :=
   have hf := eventually_low_gap_top scale
   have hn := controlled_approx_of_same_point scale shift len tensorPowBinomTerm hf
   have hw := word scale len hf hn
   glue scale interp (blockOfSubmodules joinShiftedUnit trace) cells (upper scale shift len hf hn hw point)
-    (lower scale shift len hf res hn hw (kernel scale (box scale) (block scale len)) (witness3 scale hf)) unit contractAtom bound
+    (lower scale shift len hf res hn hw (kernel scale (box scale) (block scale len)) (mapColumn scale hf)) unit contractAtom bound
 
 end ArithmeticCore.PrimeBounds

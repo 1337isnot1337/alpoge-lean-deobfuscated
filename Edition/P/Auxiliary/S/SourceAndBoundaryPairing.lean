@@ -19,17 +19,17 @@ set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
 
-lemma pairing_iff_selected_values {J N T V : Type} (nm : J → Option N) (ignoreExtra : J → Prop) (cd : N → T) (hcd : cd.Injective)
+lemma pairing_iff_selected_values {J N T V : Type} (nm : J → Option N) (isActive : J → Prop) (cd : N → T) (hcd : cd.Injective)
     {ac : J → Prop} {isAscending : J → F} {tg : J → T} {evalCoeffs : J → V} (val : N → V)
-    (hac : ∀ i, ac i ↔ nm i ≠ none) (hro : ∀ i n, nm i = some n → isAscending i = indicator2 (ignoreExtra i))
-    (hTagSpec : ∀ i n, nm i = some n → tg i = cd n)
-    (huniq : ∀ i k n, nm i = some n → nm k = some n → (ignoreExtra i ↔ ignoreExtra k) → i = k)
-    (hex : ∀ i n, nm i = some n → ∃ k, nm k = some n ∧ (ignoreExtra k ↔ ¬ ignoreExtra i))
-    (hVal2 : ∀ i n, nm i = some n → ¬ ignoreExtra i → evalCoeffs i = val n) :
-    TaggedPairing ac isAscending tg evalCoeffs ↔ ∀ i n, nm i = some n → ignoreExtra i → evalCoeffs i = val n := by
+    (hac : ∀ i, ac i ↔ nm i ≠ none) (hro : ∀ i n, nm i = some n → isAscending i = indicator2 (isActive i))
+    (hTagEq : ∀ i n, nm i = some n → tg i = cd n)
+    (huniq : ∀ i k n, nm i = some n → nm k = some n → (isActive i ↔ isActive k) → i = k)
+    (hex : ∀ i n, nm i = some n → ∃ k, nm k = some n ∧ (isActive k ↔ ¬ isActive i))
+    (hValEq14 : ∀ i n, nm i = some n → ¬ isActive i → evalCoeffs i = val n) :
+    TaggedPairing ac isAscending tg evalCoeffs ↔ ∀ i n, nm i = some n → isActive i → evalCoeffs i = val n := by
   have hNameTransfer : ∀ i k n, nm i = some n → ac k → tg i = tg k → nm k = some n := fun i k n hi hk e => by
     obtain ⟨m, hm⟩ := Option.ne_none_iff_exists'.1 ((hac k).1 hk)
-    rw [hTagSpec i n hi, hTagSpec k m hm] at e
+    rw [hTagEq i n hi, hTagEq k m hm] at e
     rw [hm, hcd e]
   have act : ∀ i n, nm i = some n → ac i := fun i n hi => (hac i).2 (by simp [hi])
   constructor
@@ -37,19 +37,19 @@ lemma pairing_iff_selected_values {J N T V : Type} (nm : J → Option N) (ignore
     obtain ⟨j, hjActive, e, r, v, -⟩ := h i (act i n hi)
     have hj := hNameTransfer i j n hi hjActive e
     rw [hro i n hi, hro j n hj] at r
-    exact v.trans (hVal2 j n hj fun hLabel => r (bool_indicator_congr (iff_of_true li hLabel)))
+    exact v.trans (hValEq14 j n hj fun hActive3 => r (bool_indicator_congr (iff_of_true li hActive3)))
   · intro h i hiActive
     have all : ∀ k n, nm k = some n → evalCoeffs k = val n := fun k n hk => by
-      by_cases hIgnore : ignoreExtra k
-      exacts [h k n hk hIgnore, hVal2 k n hk hIgnore]
+      by_cases hPred : isActive k
+      exacts [h k n hk hPred, hValEq14 k n hk hPred]
     obtain ⟨n, hi⟩ := Option.ne_none_iff_exists'.1 ((hac i).1 hiActive)
-    obtain ⟨j, hj, hLabel⟩ := hex i n hi
-    refine ⟨j, act j n hj, by rw [hTagSpec i n hi, hTagSpec j n hj], ?_, by rw [all i n hi, all j n hj], fun k hkActive e => ?_⟩
+    obtain ⟨j, hj, hActive3⟩ := hex i n hi
+    refine ⟨j, act j n hj, by rw [hTagEq i n hi, hTagEq j n hj], ?_, by rw [all i n hi, all j n hj], fun k hkActive e => ?_⟩
     · rw [hro i n hi, hro j n hj]
-      by_cases li : ignoreExtra i <;> simp [hLabel, li]
+      by_cases li : isActive i <;> simp [hActive3, li]
     · have hk := hNameTransfer i k n hi hkActive e
-      by_cases hIgnore : ignoreExtra k ↔ ignoreExtra i
-      · exact .inl (huniq k i n hk hi hIgnore)
+      by_cases hPred : isActive k ↔ isActive i
+      · exact .inl (huniq k i n hk hi hPred)
       · exact .inr (huniq k j n hk hj (by tauto))
 
 lemma masked_pushforward_at_image {J P : Type} [Fintype J] {ν : J → P} (hν : ν.Injective) (v : J → F) (j : J) :
@@ -102,7 +102,7 @@ lemma cell_slot_occurrence_iff (hψ : p.IsInjectiveLayerRouting) {q : Fin 𝓛.�
     rw [hψ.inj (h.choose_spec.trans ho.symm), e]
   · exact iff_of_false nofun fun ⟨o, ho, _⟩ => h ⟨o, ho⟩
 
-lemma overflow_slot_occurrence_iff (hψ : p.IsInjectiveLayerRouting) {r : Fin 𝓛.inWidth} : p.nodeTag c g (.inr (.inr (.inl r))) = some n ↔
+lemma overflow_slot_occurrence_iff (hψ : p.IsInjectiveLayerRouting) {r : Fin 𝓛.baseScale2} : p.nodeTag c g (.inr (.inr (.inl r))) = some n ↔
     ∃ o, 𝓛.ψ p.change_support_weight_bound o = (g, .inr r) ∧ p.layerOf (o.1, .inl o.2) = some c ∧ (o.1, .inl o.2) = n := by
   simp only [nodeTag, Sum.elim_inr, Sum.elim_inl]
   split_ifs with h
@@ -110,7 +110,7 @@ lemma overflow_slot_occurrence_iff (hψ : p.IsInjectiveLayerRouting) {r : Fin �
     rw [hψ.inj (h.choose_spec.1.trans ho.symm), e]
   · exact iff_of_false nofun fun ⟨o, ho, hc, _⟩ => h ⟨o, ho, hc⟩
 
-lemma local_slot_occurrence_iff {u : Fin 𝓛.firstRadius × Bool ⊕ Fin 𝓛.auxWidth} : p.nodeTag c g (.inr (.inr (.inr u))) = some n ↔
+lemma local_slot_occurrence_iff {u : Fin 𝓛.firstRadius × Bool ⊕ Fin 𝓛.layoutScale} : p.nodeTag c g (.inr (.inr (.inr u))) = some n ↔
     p.layerOf (g, .inr u) = some c ∧ (g, .inr u) = n := by
   simp only [nodeTag, Sum.elim_inr]
   split_ifs with h <;> simp [h]

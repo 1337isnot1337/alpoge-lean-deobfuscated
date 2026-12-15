@@ -54,24 +54,24 @@ theorem triple_add_common_direction {n n' x y z : M.F} (hn : Filtration2.IsOppos
   convert keep using 3 with v
   split_ifs <;> rfl
 
-theorem triple_pair_sums_eq_double {x₁ x₂ x₃ y₁ y₂ y₃ : M.F} (o₁ : Filtration2.IsOpposite x₁ y₁) (o₂ : Filtration2.IsOpposite x₂ y₂) (hThirdOpposite : Filtration2.IsOpposite x₃ y₃)
-    (piece2 : Filtration2.CancelsOnSteps x₂ y₂ x₁) (piece3 : Filtration2.CancelsOnSteps x₃ y₃ x₁) (hCompat4 : Filtration2.CancelsOnSteps x₃ y₃ x₂) :
+theorem triple_pair_sums_eq_double {x₁ x₂ x₃ y₁ y₂ y₃ : M.F} (o₁ : Filtration2.IsOpposite x₁ y₁) (o₂ : Filtration2.IsOpposite x₂ y₂) (hOppThird : Filtration2.IsOpposite x₃ y₃)
+    (hCancelSecondFirst : Filtration2.CancelsOnSteps x₂ y₂ x₁) (hCancelThirdFirst : Filtration2.CancelsOnSteps x₃ y₃ x₁) (hCancelThirdSecond : Filtration2.CancelsOnSteps x₃ y₃ x₂) :
     degree_blockSum_ge p (x₁ ⊞₂ x₃) (x₂ ⊞₂ x₃) (x₁ ⊞₂ x₂) = (2 : ℝ≥0) • x₁ ⊞₂ (2 : ℝ≥0) • x₂ ⊞₂ (2 : ℝ≥0) • x₃ := by
   have zero : ∀ {n n' : M.F}, Filtration2.IsOpposite n n' → Filtration2.CancelsOnSteps n n' 0 := fun h => h.compatible_iff_params_ok.2 (compatible_zero _ _)
   have e₁ := triple_add_common_direction p o₁ (zero o₁) (zero o₁) (zero o₁) 1 0 1
-  have e₂ := triple_add_common_direction p o₂ piece2 (zero o₂) piece2 0 1 1
-  have e₃ := triple_add_common_direction p hThirdOpposite piece3 hCompat4 (hThirdOpposite.compatible_box piece3 hCompat4) 1 1 0
+  have e₂ := triple_add_common_direction p o₂ hCancelSecondFirst (zero o₂) hCancelSecondFirst 0 1 1
+  have e₃ := triple_add_common_direction p hOppThird hCancelThirdFirst hCancelThirdSecond (hOppThird.compatible_box hCancelThirdFirst hCancelThirdSecond) 1 1 0
   simp only [one_smul, MetricCone.zero_smul2, box_zero, zero_box, triple_zero, add_zero, zero_add, one_add_one_eq_two]
     at e₁ e₂ e₃
   rw [e₃, e₂, e₁]
 
-theorem norm_triple_pair_sums_sq {x₁ x₂ x₃ y₁ y₂ y₃ : M.F} (o₁ : Filtration2.IsOpposite x₁ y₁) (o₂ : Filtration2.IsOpposite x₂ y₂) (hThirdOpposite : Filtration2.IsOpposite x₃ y₃)
-    (piece2 : Filtration2.CancelsOnSteps x₂ y₂ x₁) (piece3 : Filtration2.CancelsOnSteps x₃ y₃ x₁) (hCompat4 : Filtration2.CancelsOnSteps x₃ y₃ x₂)
-    (i₁₂ : MetricCone.pairing2 x₁ x₂ = 0) (hOrth31 : MetricCone.pairing2 x₃ x₁ = 0) (hOrth32 : MetricCone.pairing2 x₃ x₂ = 0) :
+theorem norm_triple_pair_sums_sq {x₁ x₂ x₃ y₁ y₂ y₃ : M.F} (o₁ : Filtration2.IsOpposite x₁ y₁) (o₂ : Filtration2.IsOpposite x₂ y₂) (hOppThird : Filtration2.IsOpposite x₃ y₃)
+    (hCancelSecondFirst : Filtration2.CancelsOnSteps x₂ y₂ x₁) (hCancelThirdFirst : Filtration2.CancelsOnSteps x₃ y₃ x₁) (hCancelThirdSecond : Filtration2.CancelsOnSteps x₃ y₃ x₂)
+    (i₁₂ : MetricCone.pairing2 x₁ x₂ = 0) (hGramThirdFirst : MetricCone.pairing2 x₃ x₁ = 0) (hGramThirdSecond : MetricCone.pairing2 x₃ x₂ = 0) :
     MetricCone.norm2 (degree_blockSum_ge p (x₁ ⊞₂ x₃) (x₂ ⊞₂ x₃) (x₁ ⊞₂ x₂)) ^ 2 =
       4 * (MetricCone.norm2 x₁ ^ 2 + MetricCone.norm2 x₂ ^ 2 + MetricCone.norm2 x₃ ^ 2) := by
-  rw [triple_pair_sums_eq_double p o₁ o₂ hThirdOpposite piece2 piece3 hCompat4, ← smul_box, ← smul_box, normOf_smul, mul_pow, normOf_box_sq, normOf_box_sq,
-    MetricCone.inner_comm _ x₃, hThirdOpposite.inner_box_of_compatible piece3 hCompat4, i₁₂, hOrth31, hOrth32]
+  rw [triple_pair_sums_eq_double p o₁ o₂ hOppThird hCancelSecondFirst hCancelThirdFirst hCancelThirdSecond, ← smul_box, ← smul_box, normOf_smul, mul_pow, normOf_box_sq, normOf_box_sq,
+    MetricCone.inner_comm _ x₃, hOppThird.inner_box_of_compatible hCancelThirdFirst hCancelThirdSecond, i₁₂, hGramThirdFirst, hGramThirdSecond]
   push_cast
   ring
 

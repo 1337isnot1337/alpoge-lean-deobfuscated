@@ -16,7 +16,7 @@ noncomputable section
 namespace AuxiliaryTheory.PlanarValuation.NormRealization
 open SubmoduleModel SubmoduleModel.Sub
 variable {C R : Type} [Preorder C] [Preorder R] {r r' : OrderedMatrixRank C R}
-  {ι κ κ' μ ν ν' kappa : Type} [Fintype ι] [Fintype κ] [Fintype κ'] [Fintype μ] [Fintype ν] [Fintype ν'] [Fintype kappa]
+  {ι κ κ' μ ν ν' integerShift : Type} [Fintype ι] [Fintype κ] [Fintype κ'] [Fintype μ] [Fintype ν] [Fintype ν'] [Fintype integerShift]
 
 section one
 variable (ρ : RankRealization r)
@@ -41,12 +41,12 @@ theorem norm_add_rel_eq_fromRows (a : ι → C) (b : κ → R) (b' : κ' → R) 
       r.N (Sum.elim b b') a (fromRows p p' * q) := by
   rw [← ρ.rel_eq, ← ρ.rel_eq, Sum.comp_elim, cutOut_fromRows, rel_inf_eq_add]
 
-theorem low_pow_comap_eq (b₀ : kappa → R) (m : Matrix μ ν ℚ) :
-    ((ρ.low b₀).pow μ).comap2 m = importedIteratedJumpAckermannBound (m.submatrix Prod.fst id) (ρ.K ∘ b₀ ∘ (Prod.snd : μ × kappa → kappa)) :=
+theorem low_pow_comap_eq (b₀ : integerShift → R) (m : Matrix μ ν ℚ) :
+    ((ρ.low b₀).pow μ).comap2 m = importedIteratedJumpAckermannBound (m.submatrix Prod.fst id) (ρ.K ∘ b₀ ∘ (Prod.snd : μ × integerShift → integerShift)) :=
   inf_pow_comap_eq_cutOut m _
 end one
 
-variable (ρ : RankRealization r) (ρ' : RankRealization r') (b₀ : kappa → R)
+variable (ρ : RankRealization r) (ρ' : RankRealization r') (b₀ : integerShift → R)
 
 inductive MatchedBasic : ρ.Sub ν → ρ'.Sub ν → Prop
   | mk {ι κ : Type} [Fintype ι] [Fintype κ] (a : ι → C) (b : κ → R) (q : Matrix ν ι ℚ) (p : Matrix κ ν ℚ) :

@@ -11,7 +11,7 @@ public import P.CoordinateModels.W.WittDualWeightsAndLiftConditions
 @[expose] public section
 
 noncomputable section
-namespace AuxiliaryTheory.CoordinateModels.WittPolynomials.GradedSLTwoRepresentation
+namespace AuxiliaryTheory.CoordinateModels.WittPolynomials.Reduction12
 open MvPolynomial
 
 variable {p : ℕ} [Fact p.Prime] {ι : Type} {dep : ι → ℕ} {K : Type} [Field K]
@@ -159,4 +159,4 @@ theorem exists_truncatedSpace_mem (Q : CoordPolynomial K dep) : ∃ N : ℝ, Q �
 
 end regular
 
-end AuxiliaryTheory.CoordinateModels.WittPolynomials.GradedSLTwoRepresentation
+end AuxiliaryTheory.CoordinateModels.WittPolynomials.Reduction12

@@ -42,14 +42,14 @@ theorem window_limits_eq_and_fiber_dist_le (h : PrimeCoordinates.Orthogonal2 p �
 
 variable {ξ : FrobeniusProjectiveFiltration p W.M} (s : ZMod p)
 
-theorem gram_window_lower_bound_of_test (h : PrimeCoordinates.Orthogonal2 p η l) (hI : joinShiftedUnit η l ⊆ admissibleWindow p) {t : ℝ} (ht : 0 < t) (htLower : t ≤ 1) (hη : η ≤ t ^ 2)
+theorem gram_window_lower_bound_of_test (h : PrimeCoordinates.Orthogonal2 p η l) (hI : joinShiftedUnit η l ⊆ admissibleWindow p) {t : ℝ} (ht : 0 < t) (hOneLeT4 : t ≤ 1) (hη : η ≤ t ^ 2)
     (test : norm2 (projectiveLimit p (threePoints p) (weightedProjectiveTriple S (schemeTensor η l) X Y)) ^ 2 ≤ pairing2 (projectiveLimit p (threePoints p) (weightedProjectiveTriple S (schemeTensor η l) X Y)) ξ) :
     (8 * m + 5 - (12 * norm2 ξ + 8) * t) * logInner p (schemeTensor η l) (schemeTensor η l) ≤
       pairing2 (ξ.eval2 (embed2 p s)) (weightedSlopeSum S (schemeTensor η l) X Y s) := by
   have fib := test.trans (LocalModels.ProjectiveFiltration.gram_le_gram_genericFiber _ _ (embed2 p s))
   rw [norm_projective_limit_eq_fiber p _ _ (embed2 p s), generic_fiber_projective_limit] at fib
   have controlled_approx_of_same_point := (window_limits_eq_and_fiber_dist_le hE S h hI).2 s
-  obtain ⟨e₁, e₂⟩ := window_errors_le_weightPairing h ht htLower hη
+  obtain ⟨e₁, e₂⟩ := window_errors_le_weightPairing h ht hOneLeT4 hη
   have key := gram_lower_bound_of_dist_le fib le_rfl (y := weightedSlopeSum S (schemeTensor η l) X Y s)
   rw [norm_weightedSlopeSum_sq S hE ((isWindowWeight_windowIndicator hI).smul _), LocalModels.ProjectiveFiltration.normFromZero_genericFiber] at key
   have lin := mul_le_mul_of_nonneg_left ((Real.le_sqrt_of_sq_le controlled_approx_of_same_point).trans e₁) (normOf_nonneg ξ)
@@ -63,8 +63,8 @@ theorem gram_open_lower_bound_of_tests {U : Set ℝ} (hU : IsOpen U) (hI : U ⊆
   have one : (1 : ℝ) ≤ 8 * m + 5 := by linarith [m.cast_nonneg (α := ℝ)]
   have hXi := normOf_nonneg ξ
   rw [← norm_weightedSlopeSum_sq S hE pf s]
-  refine norm_sq_le_gram_of_approx (8 * m + 5 + (12 * norm2 ξ + 8)) fun t ht htLower => ?_
-  obtain ⟨η, Λ, hη, hLambda, sub, controlled_approx_of_same_point⟩ := exists_routing_approx S.hLarge hU hI (pow_pos ht 2)
+  refine norm_sq_le_gram_of_approx (8 * m + 5 + (12 * norm2 ξ + 8)) fun t ht hOneLeT4 => ?_
+  obtain ⟨η, Λ, hη, hLambda, sub, controlled_approx_of_same_point⟩ := exists_routing_approx S.hScaledBound8 hU hI (pow_pos ht 2)
   have hAdmissibleFamily : ∀ l ∈ Λ, isWindowWeight p (schemeTensor η l) := fun l hl => (isWindowWeight_windowIndicator ((sub l hl).trans hI)).smul _
   refine ⟨weightedSlopeSum S (∑ l ∈ Λ, schemeTensor η l) X Y s, ?_, ?_⟩
   · refine le_trans (b := (8 * m + 5) * t) (abs_le_of_sq_le_sq' ?_ (by positivity)).2
@@ -72,7 +72,7 @@ theorem gram_open_lower_bound_of_tests {U : Set ℝ} (hU : IsOpen U) (hI : U ⊆
     rw [dist_comm, dist_weightedSlopeSum_sq S hE pf (isWindowWeight.sum2 hAdmissibleFamily), mul_pow]
     exact mul_le_mul (le_self_pow₀ one two_ne_zero) controlled_approx_of_same_point.le
       (MeasureTheory.integral_nonneg fun _ => sq_nonneg _) (sq_nonneg _)
-  · have sum := (Finset.sum_le_sum fun l hl => gram_window_lower_bound_of_test hE S s (hLambda.par l hl) ((sub l hl).trans hI) ht htLower hη.le
+  · have sum := (Finset.sum_le_sum fun l hl => gram_window_lower_bound_of_test hE S s (hLambda.par l hl) ((sub l hl).trans hI) ht hOneLeT4 hη.le
       (test η l (hLambda.par l hl) (sub l hl))).trans (sum_gram_le_gram_weightedSlopeSum S hE hAdmissibleFamily s _)
     rw [← Finset.mul_sum, ← weightPairing_window_sum_self hLambda fun l hl => (sub l hl).trans hI] at sum
     rw [norm_weightedSlopeSum_sq S hE (isWindowWeight.sum2 hAdmissibleFamily), ← mul_assoc]

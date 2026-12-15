@@ -24,14 +24,14 @@ theorem exists_expander_generators (a : ℕ) : ∃ g : Fin (4 ^ a) → Fin (a * 
     ∀ (S : (Fin (a * a) → BinaryField) → Prop) [DecidablePred S],
       4 ^ a * min #{u | S u} #{u | ¬ S u} ≤
         2 * #{p : (Fin (a * a) → BinaryField) × Fin (4 ^ a) | ¬ (S p.1 ↔ S (p.1 + g p.2))} :=
-  OneHotPermutationExpansion.exists_expander_generators a
+  ExpansionBounds.exists_expander_generators a
 
 theorem sum_restricts_bound {V P : Type} [Fintype V] [DecidableEq V] [Fintype P] [DecidableEq P] [Nonempty P]
     {CellSide : V → Type} (en : P → Bool → V)
     (hc : ∀ S : V → Prop, (∀ p, S (en p false) ↔ S (en p true)) → ∀ u v, S u → S v) {l w J : ℕ} (hIndexJ : J ≤ 2 ^ w)
     (t : Fin J → (∀ v, CellSide v) → ℤ) (s : Finset (Fin J)) (ht : ∀ j, IsSignNetwork en (fun _ => l) (t j)) :
     IsSignNetwork en (fun _ => l + w) (∑ j ∈ s, t j) :=
-  OneHotPermutationExpansion.sum_restricts_bound hc hIndexJ t s ht
+  ExpansionBounds.sum_restricts_bound hc hIndexJ t s ht
 
 private theorem exp_neg_le_inv_pow {m : ℕ} (hm : 0 < m) : Real.exp (-(2 * m)) ≤ 1 / 2 ^ (m + 1) := by
   rw [Real.exp_neg, one_div]
@@ -43,7 +43,7 @@ private theorem exp_neg_le_inv_pow {m : ℕ} (hm : 0 < m) : Real.exp (-(2 * m)) 
 section
 variable {V P : Type} [Fintype V] [DecidableEq V] [Fintype P] [DecidableEq P] [Nonempty P] {en : P → Bool → V}
 
-open OneHotPermutationExpansion in
+open ExpansionBounds in
 private theorem signed_approx_implies_bound
     (hc : ∀ S : V → Prop, (∀ p, S (en p false) ↔ S (en p true)) → ∀ u v, S u → S v) (π : Equiv.Perm V)
     {β l C C' n J : ℕ} (hC' : 0 < C') (hn : 0 < n) (hIndexJ : J ≤ 2 ^ n)
@@ -75,7 +75,7 @@ private theorem signed_approx_implies_bound
     simp only [hA, r, tensor_pow_permutation_eq] at this
     simpa [segmentPoint, apply_ite] using this
 
-open OneHotPermutationExpansion in
+open ExpansionBounds in
 private theorem eventually_bound_of_asympRestricts
     (hc : ∀ S : V → Prop, (∀ p, S (en p false) ↔ S (en p true)) → ∀ u v, S u → S v) (π : Equiv.Perm V) {β l : ℕ}
     (h : AsympRestricts cubicGrowth (segmentPoint π (Fin (2 ^ β))) (incidenceDiagonal en (Fin (2 ^ l)))) :
@@ -109,8 +109,8 @@ theorem of_not_fourPointViolation (h : ¬ FourPointViolation cubicGrowth) : Perm
   have : Nonempty (Fin (4 ^ a)) := ⟨⟨0, hD⟩⟩
   let en : (Fin (a * a) → BinaryField) × Fin (4 ^ a) → Bool → Fin (a * a) → BinaryField := fun p c => cond c (p.1 + g p.2) p.1
   have hc : ∀ S : (Fin (a * a) → BinaryField) → Prop, (∀ p, S (en p false) ↔ S (en p true)) → ∀ u v, S u → S v :=
-    fun S hS => OneHotPermutationExpansion.connected_of_cut_expansion hD hGenExpander S fun u p => hS (u, p)
-  choose n₀ hn₀ using fun π => eventually_bound_of_asympRestricts hc π (OneHotPermutationExpansion.permutation_asymp_restricts_of_expansion h en hGenExpander π)
+    fun S hS => ExpansionBounds.connected_of_cut_expansion hD hGenExpander S fun u p => hS (u, p)
+  choose n₀ hn₀ using fun π => eventually_bound_of_asympRestricts hc π (ExpansionBounds.permutation_asymp_restricts_of_expansion h en hGenExpander π)
   refine ⟨a * a, by nlinarith, 4 ^ a, g, 4 ^ a, 5, hD, ?_, le_rfl, hGenSize, le_rfl, univ.sup n₀, _,
     fun C C' n hC hC' hn π => hn₀ π C C' n hC hC' (le_trans ?_ hn)⟩
   · rw [show 4 = 2 ^ 2 from rfl, ← pow_mul, ← pow_mul]

@@ -22,7 +22,7 @@ private theorem window_indicator_mul_self (μ : ℝ) : (windowIndicator η l μ 
 private theorem energy_sq_integral_le (D : WeightedSupportSystem W) (h : Orthogonal2 p η l) :
     ∫ μ, (energy η l μ * energy η l μ : ℝ) ∂logMeasure p ≤ (η * l / 2) ^ 2 * dyadicScale η := by
   have m := D.measure_finite_support_mass
-  rw [D.measure_eq_canonical (by have := h.hLarge; omega)] at m
+  rw [D.measure_eq_canonical (by have := h.hScaledBound8; omega)] at m
   have := m.1
   rw [← h.window_indicator_moments.1, ← integral_const_mul]
   refine integral_mono_of_nonneg (.of_forall fun μ => by positivity)
@@ -52,13 +52,13 @@ theorem norm_lift_le (hq : O.Lift (upperThreshold η l) (energy η l) q) {n : �
     norm2 (q E) ≤ 2 * l * √(n + 1) := by
   have hl : 0 < l := by linarith [h.routing_lower_bound]
   have hn' : (j : ℝ) ≤ n := Nat.cast_le.2 hn
-  have w₀ : 0 ≤ dyadicScale η := by linarith [h.variance_le_two.1, h.hEtaPos]
-  have w₁ : dyadicScale η ≤ 1 := by linarith [h.variance_le_two.2.1, h.hEtaLt]
+  have w₀ : 0 ≤ dyadicScale η := by linarith [h.variance_le_two.1, h.hEtaNonneg3]
+  have w₁ : dyadicScale η ≤ 1 := by linarith [h.variance_le_two.2.1, h.eta_lt_quarter]
   have R : (upperThreshold η l * upperThreshold η l : ℝ) ≤ (2 * l) ^ 2 := by
     rw [sq]
-    exact mul_self_le_mul_self (upperThreshold η l).2 (by rw [DigitPartitions.coe_upperThreshold h]; nlinarith [h.hEtaLt])
+    exact mul_self_le_mul_self (upperThreshold η l).2 (by rw [DigitPartitions.coe_upperThreshold h]; nlinarith [h.eta_lt_quarter])
   have ψ : (η * l / 2) ^ 2 ≤ (2 * l) ^ 2 :=
-    pow_le_pow_left₀ (by have := h.hEtaPos; positivity) (by nlinarith [h.hEtaLt]) 2
+    pow_le_pow_left₀ (by have := h.hEtaNonneg3; positivity) (by nlinarith [h.eta_lt_quarter]) 2
   refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
   rw [← inner_self, hq.inner_eq_integral_mul h hG hq hE, mul_pow, Real.sq_sqrt (by positivity), mul_add, mul_one]
   refine add_le_add (mul_le_mul R ((mul_le_of_le_one_right j.cast_nonneg w₁).trans hn') (by positivity)

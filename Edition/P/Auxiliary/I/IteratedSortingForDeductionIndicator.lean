@@ -21,13 +21,13 @@ noncomputable section
 attribute [local instance] Val.empty2
 
 def SortingAvailable (N v h s a : ℕ) {X : Type} (P : (X → F) → LaurentPoly) : Prop :=
-  ∀ (I Kv : Type) [Fintype I] [LinearOrder I] [Fintype Kv] [Nonempty I] [Nonempty Kv] (equivC : Fin h → Kv),
+  ∀ (I Kv : Type) [Fintype I] [LinearOrder I] [Fintype Kv] [Nonempty I] [Nonempty Kv] (keySeq : Fin h → Kv),
     card I ≤ N → card Kv ≤ v → ∃ σ : (I × Kv → F) → Equiv.Perm I,
-      (∀ x, HasLocalProductExpansion (fun p => binaryEncode fun b => x (p, equivC b)) (σ x)) ∧ GraphReduces s a (permuteRows σ) P
+      (∀ x, HasLocalProductExpansion (fun p => binaryEncode fun b => x (p, keySeq b)) (σ x)) ∧ GraphReduces s a (permuteRows σ) P
 
 lemma sortingAvailable_of_le {N τ : ℕ} (v h : ℕ) (hN : N ≤ 2 ^ τ) :
     SortingAvailable N v h (N * (5 * (h + τ) + 3)) (N * τ) (pairConsistencyIndicator (J := Fin (2 * N)) (CodeBit := Fin τ) (Kv := Fin v)) :=
-  fun _ _ _ _ _ _ _ equivC hI hWitness => exists_sorting_permutation equivC hI hN hWitness
+  fun _ _ _ _ _ _ _ keySeq hI hWitness => exists_sorting_permutation keySeq hI hN hWitness
 
 variable {G B β L h n b s₁ a₁ s₂ a₂ : ℕ} {Kv X₁ X₂ : Type} {P₁ : (X₁ → F) → LaurentPoly} {P₂ : (X₂ → F) → LaurentPoly}
 

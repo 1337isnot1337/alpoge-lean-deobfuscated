@@ -114,7 +114,7 @@ theorem eval {A : Type} {U : A → T.Sub Unit} (hU : ∀ a, T.IsEigen q t (U a))
   | infComap g _ _ ih ih' => exact ho.inf_comap ih g ih'
 theorem of_generated_mem_L {A : Type} {U : A → T.Sub Unit} (gen : T.toMeasuredLattice.GeneralPosition2 U) (hU : ∀ a, T.IsEigen q t (U a))
     (hS : S ∈ T.L ι) : T.IsEigen q t S := by
-  have hC := T.baseLe ι hS
+  have hC := T.closure3 ι hS
   refine ⟨hC, le_antisymm ?_ ?_⟩
   all_goals
     refine T.le_of_rel_small fun ε hε => ?_

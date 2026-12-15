@@ -127,7 +127,7 @@ theorem height_le_of_local_bounds (x : ι → K) {y : κ → K} {z : μ → K} {
 end
 
 open Classical in
-theorem reduction_main {F L ι κ μ : Type} [Field F] [NumberField F] [Field L] [Algebra F L] [Algebra.IsAlgebraic F L] [Finite ι] [Finite κ] [Finite μ]
+theorem normalized_logHeight_le_of_local_bounds {F L ι κ μ : Type} [Field F] [NumberField F] [Field L] [Algebra F L] [Algebra.IsAlgebraic F L] [Finite ι] [Finite κ] [Finite μ]
     (x : ι → F) {y : κ → F} {z : μ → F} {Δ : F} (a b C : ℕ) (hDeltaNeZero3 : Δ ≠ 0) (hy : y ≠ 0) (hz : z ≠ 0) (C0 : 0 < C)
     (h : ∀ v : AbsoluteValue L ℝ, v (algebraMap F L Δ) * (⨆ i, v (algebraMap F L (x i))) ^ a ≤
       (if IsNonarchimedean v then (1 : ℝ) else C) * (⨆ i, v (algebraMap F L (y i))) ^ b * ⨆ i, v (algebraMap F L (z i))) :
@@ -150,7 +150,7 @@ theorem reduction_main {F L ι κ μ : Type} [Field F] [NumberField F] [Field L]
   rw [← mul_div_assoc, ← mul_div_assoc, add_assoc, ← add_div, div_le_iff₀ d0, add_mul, div_mul_cancel₀ _ d0.ne']
   linarith
 
-theorem kerFixedField (S : Set (AlgebraicClosure ℚ)) (hS : S.Finite) : ∃ (F : IntermediateField ℚ (AlgebraicClosure ℚ)) (_ : NumberField F), ∀ t ∈ S, t ∈ F := by
+theorem exists_numberField_containing_finite_set (S : Set (AlgebraicClosure ℚ)) (hS : S.Finite) : ∃ (F : IntermediateField ℚ (AlgebraicClosure ℚ)) (_ : NumberField F), ∀ t ∈ S, t ∈ F := by
   have := hS.to_subtype
   have : FiniteDimensional ℚ (IntermediateField.adjoin ℚ S) := IntermediateField.finiteDimensional_adjoin fun t _ => Algebra.IsIntegral.isIntegral t
   exact ⟨IntermediateField.adjoin ℚ S, NumberField.of_module_finite ℚ _, fun t ht => IntermediateField.subset_adjoin ℚ S ht⟩

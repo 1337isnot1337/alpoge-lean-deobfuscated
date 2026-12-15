@@ -107,20 +107,20 @@ lemma no_bad_locus_iff_valid_choices (b : UniformBounds2 z H → F) : (∀ i, ¬
   exact ⟨fun h => ⟨h.2, fun j hj t => h.1 (x := (j, t)) hj⟩, fun h => ⟨fun i hi => h.2 i.1 hi i.2, h.1⟩⟩
 
 variable [Fact (2 ≤ z)]
-def choiceLocalFactor (fl : G → Equiv.Perm H) (A : H → TranslationFactorFamily 𝓦.W H G β ld) (hAdmissible4 : H → Fin z × H → Bool × Fin β → Λ)
+def choiceLocalFactor (fl : G → Equiv.Perm H) (A : H → TranslationFactorFamily 𝓦.W H G β ld) (slotLabel : H → Fin z × H → Bool × Fin β → Λ)
     (r : ℕ) (b : UniformBounds2 z H → F) (v : H) (c : UniformBounds2 z H ⊕ Option (Fin z × H)) : (Λ ⊕ (H × G) × Fin z → 𝓦.W) → LaurentPoly :=
-  c.elim (fun i => shiftedBlockOp (incidentEdge fl) (fun v w => A i.1.2 (decodeChoice i.2) v fun l => w (l.map (hAdmissible4 v i.1) id))
+  c.elim (fun i => shiftedBlockOp (incidentEdge fl) (fun v w => A i.1.2 (decodeChoice i.2) v fun l => w (l.map (slotLabel v i.1) id))
     (i.1.1 < r ∧ b i = 1) (agreeOff (activeChoiceLoad β ld r b) i) v) fun i _ => indicator2 (¬ badLocus r b i)
 
 lemma encoded_product_linked_expansion [Nonempty H] (fl : G → Equiv.Perm H) (A : H → TranslationFactorFamily 𝓦.W H G β ld) (hA : ∀ q s v, 𝓦.FieldInequalityAt _ (A q s v))
-    (hAdmissible4 : H → Fin z × H → Bool × Fin β → Λ) (b : UniformBounds2 z H → F) (hz : ∑ i, activeChoiceLoad β ld r b i ≤ z) :
+    (slotLabel : H → Fin z × H → Bool × Fin β → Λ) (b : UniformBounds2 z H → F) (hz : ∑ i, activeChoiceLoad β ld r b i ≤ z) :
     HasLinkedLocalExpansion (card H * (card H * card G * (card H * (ld + 1 + 4 * β * card H)) + 4 * card H + 1) * (r + 1)) (permutationEdgeEndpoint fl)
       (fun _ => ∑ i, activeChoiceLoad β ld r b i)
-      (fun x => ∏ j : Fin z × H, centeredMatrixOfCode (j.1 < r) (permutationContraction fl (A j.2) fun v t => x v (hAdmissible4 v j t)) fun t => b (j, t))
+      (fun x => ∏ j : Fin z × H, centeredMatrixOfCode (j.1 < r) (permutationContraction fl (A j.2) fun v t => x v (slotLabel v j t)) fun t => b (j, t))
       (id : (H × G) × Fin z → _) (fun v s => (∃ c, permutationEdgeEndpoint fl s.1 c = v) ∧ s.2 < ∑ i, activeChoiceLoad β ld r b i)
-      (choiceLocalFactor fl A hAdmissible4 r b) := by
+      (choiceLocalFactor fl A slotLabel r b) := by
   obtain ⟨h1, h2, h3⟩ := HasLinkedLocalExpansion.guard (concat_gadget_of_blocks (Λ := Λ) (incidentEdge fl) (exists_endpoint_incident_edge fl) (fun i : UniformBounds2 z H => i.1.1 < r ∧ b i = 1)
-    (fun i => translationEdgeArity (card H) β ld (decodeChoice i.2)) (fun i v w => A i.1.2 (decodeChoice i.2) v fun l => w (l.map (hAdmissible4 v i.1) id))
+    (fun i => translationEdgeArity (card H) β ld (decodeChoice i.2)) (fun i v w => A i.1.2 (decodeChoice i.2) v fun l => w (l.map (slotLabel v i.1) id))
     (fun i v => LocalFunctionFamily.comp (hA ..) _) (wd := activeChoiceLoad β ld r b) (fun i => by rw [activeChoiceLoad]; congr) rfl hz) (badLocus r b)
   refine ⟨h1, h2.trans ?_, fun x => Eq.trans ?_ (h3 x)⟩
   · have hPrefixOnesBound : o097893 (fun i : UniformBounds2 z H => i.1.1 < r ∧ b i = 1) ≤ r * card H * 3 :=
@@ -132,7 +132,7 @@ lemma encoded_product_linked_expansion [Nonempty H] (fl : G → Equiv.Perm H) (A
     generalize card H * (ld + 1 + 4 * β * card H) = L at *
     nlinarith [Nat.zero_le (card H * card G * L)]
   · have e : ∀ (j : Fin z × H) (v : H) (m : ℕ) (θ : (Bool × G) × Fin m → 𝓦.W),
-        (fun l => Sum.elim (x v) θ (Sum.map (hAdmissible4 v j) id l)) = Sum.elim (fun t => x v (hAdmissible4 v j t)) θ :=
+        (fun l => Sum.elim (x v) θ (Sum.map (slotLabel v j) id l)) = Sum.elim (fun t => x v (slotLabel v j t)) θ :=
       fun j v m θ => by ext (l | l) <;> rfl
     simp only [centeredMatrixOfCode, prod_mul_distrib, prod_boolIndicator, no_bad_locus_iff_valid_choices, e, permutationContraction, Fintype.prod_prod_type (α₁ := Fin z × H)]
     congr!

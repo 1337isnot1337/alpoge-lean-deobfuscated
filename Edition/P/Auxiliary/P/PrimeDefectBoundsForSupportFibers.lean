@@ -79,23 +79,23 @@ theorem fiber_degree_and_reduction_error_bound {C₀ C : ℝ} (h₀ : 0 ≤ C₀
       (∀ s : Finset Nat.Primes, ∑ P ∈ s, err P * Real.log P ≤ d.nodeErrorBound C E p) ∧
       ∀ P (E' : Data2 (A.res P).M k), E.IsReduction P E' →
         dist (A.restrictValue P (E.supportFiltration.eval2 (intPairToRat p))) (E'.supportFiltration.eval2 (p.1, p.2)) ^ 2 ≤ 4 * E.degree2 * err P := by
-  choose! ε hProjBound using fun j (hj : j ∈ Finset.range (2 * E.degree2)) => exists_eval_step_reduction_bound d E indicatorWeight hp (Finset.mem_range.1 hj)
+  choose! ε hPointwiseEstimate4 using fun j (hj : j ∈ Finset.range (2 * E.degree2)) => exists_eval_step_reduction_bound d E indicatorWeight hp (Finset.mem_range.1 hj)
   have total : ∀ {f : ℕ → ℝ}, (∀ j ∈ Finset.range (2 * E.degree2), f j ≤ importedProjectiveLevelBound d E C₀ p) →
       2 * ∑ j ∈ Finset.range (2 * E.degree2), f j ≤ d.nodeErrorBound C E p := fun {f} hf => by
     have sum := Finset.sum_le_card_nsmul _ _ _ hf
     rw [Finset.card_range, nsmul_eq_mul, Nat.cast_mul, Nat.cast_two] at sum
     linarith [projective_bound_le_discr_factor d E h₀ hC p]
   refine ⟨?_, fun P => 2 * ∑ j ∈ Finset.range (2 * E.degree2), ε j P,
-    fun P => mul_nonneg zero_le_two (Finset.sum_nonneg fun j hj => (hProjBound j hj).nonneg P), fun s => ?_,
+    fun P => mul_nonneg zero_le_two (Finset.sum_nonneg fun j hj => (hPointwiseEstimate4 j hj).nonneg P), fun s => ?_,
     fun P E' h => (reduction_dist_sq_le_step_error_sum E hp ⟨E', h⟩).trans ?_⟩
-  · have hTotal := total fun j hj => (hProjBound j hj).neg_deg_le
+  · have hTotal := total fun j hj => (hPointwiseEstimate4 j hj).neg_deg_le
     rw [← fiber_D_eq_sum_neg_step_degree d E hp] at hTotal
     linarith [d.D_nonneg (finite_basic_h_fiber_of_ne_zero E.toData2 E.fin (show intPairToRat p ≠ 0 from cast_coprime_pair_ne_zero ℚ hp))]
   · simp only [mul_assoc, ← Finset.mul_sum, Finset.sum_mul]
     rw [Finset.sum_comm]
-    exact total fun j hj => (hProjBound j hj).val_sum_le_log_card s
+    exact total fun j hj => (hPointwiseEstimate4 j hj).val_sum_le_log_card s
   · refine mul_le_mul_of_nonneg_left (le_of_le_of_eq ?_ (Finset.mul_sum ..).symm) (by positivity)
-    exact Finset.sum_le_sum fun j hj => (hProjBound j hj).controlled_approx_of_same_point P ⟨E', h⟩
+    exact Finset.sum_le_sum fun j hj => (hPointwiseEstimate4 j hj).controlled_approx_of_same_point P ⟨E', h⟩
 
 end PrimeDefects2
 end AuxiliaryTheory

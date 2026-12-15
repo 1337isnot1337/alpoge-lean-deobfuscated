@@ -75,7 +75,7 @@ theorem count_succ_div_exp_tendsto_zero {σ : ℝ} (hσ : 0 < σ) (b : ℝ) :
   rw [add_mul, inv_mul_cancel₀ (Real.exp_pos _).ne', inv_mul_eq_div]
   linarith
 
-theorem exponent_sub_log_le_log_count (σ b : ℝ) {Ξ : ℕ} (hXiSpec : 0 < Ξ) : gaussianExponent σ b Ξ - Real.log Ξ ≤ Real.log (discriminant_estimates_le_bound σ b Ξ + 1) := by
+theorem exponent_sub_log_le_log_count (σ b : ℝ) {Ξ : ℕ} (hXiPos2 : 0 < Ξ) : gaussianExponent σ b Ξ - Real.log Ξ ≤ Real.log (discriminant_estimates_le_bound σ b Ξ + 1) := by
   have h := Real.log_le_log (by positivity) (Nat.lt_floor_add_one (Real.exp (gaussianExponent σ b Ξ) / Ξ)).le
   rwa [Real.log_div (Real.exp_pos _).ne' (by positivity), Real.log_exp] at h
 
@@ -95,42 +95,42 @@ theorem scaled_config_radius_tendsto_zero (hε : 0 ≤ ε) (Ξ : ℕ) : Tendsto 
 variable (hF : F.PositivelyHomogeneous) (hx : x.IsAdapted2) (hσ : 0 < quantileNorm I x) (hWitness : GaussianMomentLimits F I x) (hε : 0 < ε)
 include hF hx hσ hWitness hε
 
-theorem eventually_stack_value_lower_bound {ϑ : ℝ} (h0 : 0 < ϑ) (hComparisonStep : ϑ < 1 - gaussianTail (quantileNorm I x) b) :
+theorem eventually_stack_value_lower_bound {ϑ : ℝ} (h0 : 0 < ϑ) (hTheta13 : ϑ < 1 - gaussianTail (quantileNorm I x) b) :
     ∀ᶠ Ξ : ℕ in atTop, ∀ᶠ j in (hyperUltrafilter : Filter ℕ),
       (1 + ε) * (Real.log (discriminant_estimates_le_bound (quantileNorm I x) b Ξ + 1) + discriminant_estimates_le_bound (quantileNorm I x) b Ξ * (Ξ ^ 2 * quantileNorm I x ^ 2 / 2) + Real.log ϑ) ≤
         (stackedSystem (1 + ε) (scaledCanonicalConfig I x ε Ξ j) (discriminant_estimates_le_bound (quantileNorm I x) b Ξ)).eval3 F := by
   have hl : 0 < 1 + ε := by positivity
-  have hDivEq2 := count_succ_div_exp_tendsto_zero hσ b
-  have hlim := (tendsto_gaussian_exp_max_sub_exp (quantileNorm I x) b).sub hDivEq2
+  have hLim := count_succ_div_exp_tendsto_zero hσ b
+  have hlim := (tendsto_gaussian_exp_max_sub_exp (quantileNorm I x) b).sub hLim
   rw [sub_zero] at hlim
-  filter_upwards [hlim.eventually_const_lt hComparisonStep, hDivEq2.eventually_le_const one_pos] with Ξ h1 h2
+  filter_upwards [hlim.eventually_const_lt hTheta13, hLim.eventually_le_const one_pos] with Ξ h1 h2
   have hT := tendsto_bool_shift_ex_gaussian hF hx hWitness hl Ξ.cast_nonneg (-(Ξ * b))
-  obtain ⟨N, hN, hExp⟩ := exists_stack_limit_inequality F hyperUltrafilter (eventually_nonempty_balanced_words I) hl (scaled_config_radius_tendsto_zero hε.le Ξ)
+  obtain ⟨N, hN, hNSpec⟩ := exists_stack_limit_inequality F hyperUltrafilter (eventually_nonempty_balanced_words I) hl (scaled_config_radius_tendsto_zero hε.le Ξ)
     (tendsto_scaled_pair_ex_gaussian hF hx hWitness hl Ξ.cast_nonneg) hT (discriminant_estimates_le_bound (quantileNorm I x) b Ξ)
   have hQ : Real.exp (-(Ξ * b)) * Real.exp (Ξ ^ 2 * quantileNorm I x ^ 2 / 2) = Real.exp (gaussianExponent (quantileNorm I x) b Ξ) := by
     rw [← Real.exp_add, gaussianExponent, neg_add_eq_sub]
-  have hLow4 := stack_limit_lower_bound_of_ineq (ge_of_tendsto' hT fun _ => WeightedTensor.ex_nonneg F _ _) (Real.exp_pos _) (Real.exp_pos _)
-    (by rwa [hQ, ← div_le_one (Real.exp_pos _)]) hExp
-  rw [hQ] at hLow4
-  have hlt := (mul_lt_mul_of_pos_left h1 (by positivity)).trans_le hLow4
+  have hLimBound := stack_limit_lower_bound_of_ineq (ge_of_tendsto' hT fun _ => WeightedTensor.ex_nonneg F _ _) (Real.exp_pos _) (Real.exp_pos _)
+    (by rwa [hQ, ← div_le_one (Real.exp_pos _)]) hNSpec
+  rw [hQ] at hLimBound
+  have hlt := (mul_lt_mul_of_pos_left h1 (by positivity)).trans_le hLimBound
   filter_upwards [hN.eventually_const_lt hlt] with j hj
-  have hNonzero : (stackedSystem (1 + ε) (scaledCanonicalConfig I x ε Ξ j) (discriminant_estimates_le_bound (quantileNorm I x) b Ξ)).T ≠ 0 := fun h => by
+  have hTNe : (stackedSystem (1 + ε) (scaledCanonicalConfig I x ε Ξ j) (discriminant_estimates_le_bound (quantileNorm I x) b Ξ)).T ≠ 0 := fun h => by
     simp only [WeightedTensor.ex, h, ite_true] at hj
     exact hj.not_ge (by positivity)
-  rw [ex_eq_exp_value F hNonzero] at hj
-  have hlog := (Real.log_le_iff_le_exp (by positivity)).2 hj.le
+  rw [ex_eq_exp_value F hTNe] at hj
+  have hLogLe := (Real.log_le_iff_le_exp (by positivity)).2 hj.le
   rwa [Real.log_mul (by positivity) h0.ne', Real.log_mul (by positivity) (by positivity), Real.log_pow,
-    Real.log_exp, le_div_iff₀' hl] at hlog
+    Real.log_exp, le_div_iff₀' hl] at hLogLe
 
-theorem eventually_boosted_pair_value_ge {ϑ m : ℝ} (h0 : 0 < ϑ) (hComparisonStep : ϑ < 1 - gaussianTail (quantileNorm I x) b) (hm : m < (1 + ε) * Real.log ϑ) :
+theorem eventually_boosted_pair_value_ge {ϑ m : ℝ} (h0 : 0 < ϑ) (hTheta13 : ϑ < 1 - gaussianTail (quantileNorm I x) b) (hm : m < (1 + ε) * Real.log ϑ) :
     ∀ᶠ Ξ : ℕ in atTop, ∀ᶠ j in (hyperUltrafilter : Filter ℕ), m ≤ (pair2 1 (boostedConfig F I x b ε Ξ j) (Compatibility.basis2 _)).eval3 F := by
-  filter_upwards [eventually_stack_value_lower_bound hF hx hσ hWitness hε h0 hComparisonStep] with Ξ hXiSpec
+  filter_upwards [eventually_stack_value_lower_bound hF hx hσ hWitness hε h0 hTheta13] with Ξ hXiPos2
   set n := discriminant_estimates_le_bound (quantileNorm I x) b Ξ
   have hP := tendsto_scaled_pair_value_gaussian hF hx hWitness (s := 1 + ε) (by positivity) Ξ.cast_nonneg
   set K := Ξ ^ 2 * quantileNorm I x ^ 2 / 2
   have hlim := (((((scaled_config_radius_tendsto_zero (I := I) (x := x) hε.le Ξ).const_mul 7).const_add (1 + ε)).mul_const
     (Real.log (n + 1))).const_sub ((1 + ε) * (Real.log (n + 1) + n * K + Real.log ϑ))).sub (hP.const_mul (n : ℝ))
-  filter_upwards [hXiSpec, eventually_nonempty_balanced_words I, hlim.eventually_const_lt (u := m) (by linarith)] with j h1 h2 h3
+  filter_upwards [hXiPos2, eventually_nonempty_balanced_words I, hlim.eventually_const_lt (u := m) (by linarith)] with j h1 h2 h3
   have h4 := stack_value_sub_log_le_selection_value F n hε.le (c := scaledCanonicalConfig I x ε Ξ j) (exists_canonical_config_T_ne_zero x)
   rw [boosted_config_eq_selection_up]
   linarith
@@ -138,9 +138,9 @@ theorem eventually_boosted_pair_value_ge {ϑ m : ℝ} (h0 : 0 < ϑ) (hComparison
 theorem exists_boosted_scaled_value_upper_bound : ∃ C : ℝ, ∀ᶠ Ξ : ℕ in atTop, ∀ᶠ j in (hyperUltrafilter : Filter ℕ),
     (pair2 1 (boostedConfig F I x b ε Ξ j) ((canonicalConfig I j x).scale_transfer_props (ε * Ξ))).eval3 F ≤ ε * Ξ * b + ε * Real.log Ξ + C := by
   have hl : 0 < 1 + ε := by positivity
-  obtain ⟨ϑ, h0, hComparisonStep⟩ := exists_between (sub_pos.2 (gaussian_tail_prob_lt_one hσ b))
+  obtain ⟨ϑ, h0, hTheta13⟩ := exists_between (sub_pos.2 (gaussian_tail_prob_lt_one hσ b))
   refine ⟨1 - (1 + ε) * Real.log ϑ, ?_⟩
-  filter_upwards [eventually_stack_value_lower_bound hF hx hσ hWitness hε h0 hComparisonStep, eventually_gt_atTop 0] with Ξ hXiSpec hpos
+  filter_upwards [eventually_stack_value_lower_bound hF hx hσ hWitness hε h0 hTheta13, eventually_gt_atTop 0] with Ξ hXiPos2 hpos
   have hν := mul_le_mul_of_nonneg_left (exponent_sub_log_le_log_count (quantileNorm I x) b hpos) hε.le
   rw [gaussianExponent] at hν
   set n := discriminant_estimates_le_bound (quantileNorm I x) b Ξ
@@ -152,11 +152,11 @@ theorem exists_boosted_scaled_value_upper_bound : ∃ C : ℝ, ∀ᶠ Ξ : ℕ i
     ((((scaled_config_radius_tendsto_zero (I := I) (x := x) hε.le Ξ).const_mul (7 * (1 + ε / (1 + ε)))).const_add 1).mul_const
       (Real.log (n + 1)))
   have hK : (n + ε / (1 + ε)) * ((1 + ε) * K) = (1 + ε) * (n * K) + ε * K := by field_simp
-  filter_upwards [hXiSpec, eventually_nonempty_balanced_words I, hlim.eventually_lt_const
+  filter_upwards [hXiPos2, eventually_nonempty_balanced_words I, hlim.eventually_lt_const
     (u := ε * Ξ * b + ε * Real.log Ξ + (1 - (1 + ε) * Real.log ϑ)) (by rw [hK]; simp; linarith)] with j h1 h2 h3
   have h4 := selection_scaled_value_le_stack_bound F n hε.le (c := scaledCanonicalConfig I x ε Ξ j) (exists_canonical_config_T_ne_zero x)
-  have hRatio2 : ε / (1 + ε) * ((1 + ε) * Ξ) = ε * Ξ := by field_simp
-  rw [scale_scale, scale_scale, hRatio2, zero_mul] at h4
+  have hEpsEq : ε / (1 + ε) * ((1 + ε) * Ξ) = ε * Ξ := by field_simp
+  rw [scale_scale, scale_scale, hEpsEq, zero_mul] at h4
   rw [mul_zero] at h3
   rw [boosted_config_eq_selection_up]
   linarith

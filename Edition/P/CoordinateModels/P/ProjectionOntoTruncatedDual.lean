@@ -50,11 +50,11 @@ theorem map_restrictSupport_eq_annihilator (h : IsWittExponential p T) (hν : �
     exact Submodule.subset_span ⟨I, fun h => h (hI ▸ ha), rfl⟩
   · rw [Submodule.span_le]
     rintro _ ⟨I, hI, rfl⟩
-    obtain ⟨φ, hφ, hIdealAux2⟩ := hT I
+    obtain ⟨φ, hφ, hPhiSpec⟩ := hT I
     refine ⟨φ, restrictSupport_mono K (fun a ha => ?_) hφ, ?_⟩
     · rw [Set.mem_ofPred_eq, show reversedSlotDegree p a = slotDegree p I from ha]
       exact not_not.1 hI
-    · rw [LinearMap.comp_apply, hIdealAux2, hε]
+    · rw [LinearMap.comp_apply, hPhiSpec, hε]
 end image
 
 variable (p K N) in
@@ -71,34 +71,34 @@ theorem exists_truncation_map_annihilator [CharP K p] [Infinite K] {c : ℕ → 
       ∀ (z : ι → ℤ) (B M : Submodule K (CoordPolynomial K dep)), B.map π = truncatedAnnihilator p dep K N M →
         (B.map (LinearMap.mulLeft K (integerCharacterPolynomial p dep c K z))).map π =
           truncatedAnnihilator p dep K N (M.comap (translateWitt dep K (integerWittPoint p K z)).toLinearMap) := by
-  obtain ⟨t, ht, hTPow3, hStepError⟩ := exists_truncated_operator_family (p := p) (dep := dep) (K := K) N
-  obtain ⟨A, _, _, f, T, hf, hT, hTControl, hVal2⟩ := ht.exists_universal_realization
+  obtain ⟨t, ht, hTruncation, hOperatorSpec⟩ := exists_truncated_operator_family (p := p) (dep := dep) (K := K) N
+  obtain ⟨A, _, _, f, T, hf, hT, hRealization, hVal⟩ := ht.exists_universal_realization
   have hp : (p : A) = 0 := by rw [← map_natCast (algebraMap K A), CharP.cast_eq_zero, map_zero]
   have hp1 : 1 ≤ p := (Fact.out : p.Prime).pos
-  have hZeroTerm : ∀ I l i, dep l ≤ i → p ^ i ≤ slotDegree p I l → T.coeff I = 0 := fun I l i hi h => by
+  have hCoeffZero : ∀ I l i, dep l ≤ i → p ^ i ≤ slotDegree p I l → T.coeff I = 0 := fun I l i hi h => by
     apply hf
-    rw [hTControl, map_zero]
+    rw [hRealization, map_zero]
     refine LinearMap.ext fun Q => Subtype.ext ?_
-    rw [hTPow3]
+    rw [hTruncation]
     exact deriv_eq_zero_of_weight_ge (hN.trans (prime_le_indexWeight_of_overflow ((Nat.pow_le_pow_right hp1 hi).trans h))) Q
   have hM : ∀ l, dep l ≤ Finset.univ.sup dep := fun l => Finset.le_sup (Finset.mem_univ l)
-  obtain ⟨ν, hν, -, hProdBound⟩ := hT.exists_restricted_action hc K (Finset.univ.sup dep) fun I l => hZeroTerm I l _ (hM l)
-  have hSignBound : ∀ l i, dep l ≤ i → ν l i = 0 := fun l i hi => by
+  obtain ⟨ν, hν, -, hNuSpec⟩ := hT.exists_restricted_action hc K (Finset.univ.sup dep) fun I l => hCoeffZero I l _ (hM l)
+  have hNuZero : ∀ l i, dep l ≤ i → ν l i = 0 := fun l i hi => by
     refine (Submodule.span_eq_bot.2 ?_).le (hν l i)
     rintro _ ⟨I, hI, rfl⟩
-    exact hZeroTerm I l i hi (by rw [hI, Pi.single_eq_same])
-  have hgr : weightedCoeffBound p K ν T := hProdBound ▸ weightedCoeffBound_prod_branchSelector hp hSignBound _
+    exact hCoeffZero I l i hi (by rw [hI, Pi.single_eq_same])
+  have hgr : weightedCoeffBound p K ν T := hNuSpec ▸ weightedCoeffBound_prod_branchSelector hp hNuZero _
   have hε : ∀ I, ((is_trivial_scaling p K N).comp f.toLinearMap) (T.coeff I) = conjugationEndomorphism p K N I := fun I => by
     refine LinearMap.ext fun Q => ?_
-    rw [LinearMap.comp_apply, AlgHom.toLinearMap_apply, hTControl, coeffFunctional_apply, ← constant_coeff_diff (p := p), ← hTPow3]
+    rw [LinearMap.comp_apply, AlgHom.toLinearMap_apply, hRealization, coeffFunctional_apply, ← constant_coeff_diff (p := p), ← hTruncation]
     rfl
   refine ⟨_, map_restrictSupport_eq_annihilator hT hν hgr _ hε, fun z B M hB => ?_⟩
   have he : f (gen dep K ν (integerCharacterPolynomial p dep c K z)) = val t (integerWittPoint p K z) := by
-    rw [gen_productPoly_eq_ev hc.zero hSignBound hM, ← hProdBound, ← hVal2, CoordinateFamily.map_integer_family]
+    rw [gen_productPoly_eq_ev hc.zero hNuZero hM, ← hNuSpec, ← hVal, CoordinateFamily.map_integer_family]
   have hinv : ∀ y y' : CoordinateFamily p ι K, y + y' = 0 → ∀ Q, val t y (val t y' Q) = Q := fun y y' h Q => by
     apply Subtype.ext
-    rw [hStepError, hStepError, ← translate_witt_add, h, translate_witt_zero, AlgHom.id_apply]
-  rw [← annihilator_map_dualMap_eq_comap (hStepError (integerWittPoint p K z)) (hinv _ _ (add_neg_cancel _)) (hinv _ _ (neg_add_cancel _)), ← hB,
+    rw [hOperatorSpec, hOperatorSpec, ← translate_witt_add, h, translate_witt_zero, AlgHom.id_apply]
+  rw [← annihilator_map_dualMap_eq_comap (hOperatorSpec (integerWittPoint p K z)) (hinv _ _ (add_neg_cancel _)) (hinv _ _ (neg_add_cancel _)), ← hB,
     ← Submodule.map_comp, ← Submodule.map_comp]
   congr 1
   refine LinearMap.ext fun φ => ?_

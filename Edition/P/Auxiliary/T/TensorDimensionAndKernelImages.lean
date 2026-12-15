@@ -98,7 +98,7 @@ theorem ker_from_rows_zero_one [DecidableEq ι'] :
 
 end Elements
 
-section EquivariantBounds
+section DimensionTheory2
 variable {M : FiniteRankModel.{u} R}
 
 theorem dim_tensor_comm (S : M.Sub ι) (T : M.Sub κ) : size2 (M := M) (T.vectorTimesRow S) = size2 (M := M) (S.vectorTimesRow T) := by
@@ -152,6 +152,6 @@ theorem multiplicative_map_inf_kernel {n : M.Sub ι}
   rw [ker_from_rows_zero_one, inf_bot_eq, bot_tensor, dim_bot, add_zero] at lower
   exact lower.trans upper
 
-end EquivariantBounds
+end DimensionTheory2
 
 end AuxiliaryTheory.PlanarValuation.TensorDimension

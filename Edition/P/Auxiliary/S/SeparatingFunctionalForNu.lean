@@ -59,7 +59,7 @@ theorem exists_finite_firstMoment_extension : ∃ G : TensorValuation (P ⊕ Z),
   refine ⟨G.scale_transfer_props _ D.G_pos.le, TensorValuation.AsympMonotone.scale_transfer_props (fun {V} _ _ _ _ _ _ S T y _ _ hS hT h => ?_) _ _,
     TensorValuation.ext (funext fun x => le_antisymm ((upper _).trans_eq (D.firstMoment_inl_eq_val x)) ?_), upper⟩
   · rcases isEmpty_or_nonempty V with hV | hV
-    · rw [G.zero_of_forall S y fun v => isEmptyElim v, G.zero_of_forall T y fun v => isEmptyElim v]
+    · rw [G.preservesRelation2 S y fun v => isEmptyElim v, G.preservesRelation2 T y fun v => isEmptyElim v]
     rw [hG, hG]
     exact Real.log_le_log (hpos (mkLabeled S y) hS) (hPsiAux _ _ (h.push y))
   · by_cases hx : x.T = 0

@@ -261,10 +261,10 @@ theorem MatrixExpBound.add (h : MatrixExpBound σ a g) (h' : MatrixExpBound σ a
   have := mul_le_mul_of_nonneg_left two (Real.exp_nonneg ((a + ε / 2) * σ.u J))
   linarith [abs_add_le (g J k i : ℝ) (g' J k i), h k i, h' k i]
 
-theorem MatrixExpBound.mul [∀ J, Fintype (κ J)] (rank_bound_fin : UniformlyBounded σ fun J => Fintype.card (κ J)) {s : ∀ J, Matrix (μ J) (κ J) ℚ}
+theorem MatrixExpBound.mul [∀ J, Fintype (κ J)] (hCardBound4 : UniformlyBounded σ fun J => Fintype.card (κ J)) {s : ∀ J, Matrix (μ J) (κ J) ℚ}
     (hs : MatrixExpBound σ a s) (h : MatrixExpBound σ b g) : MatrixExpBound σ (a + b) fun J => s J * g J := fun ε hε => by
   have hε' := half_pos (half_pos hε)
-  filter_upwards [hs _ hε', h _ hε', rank_bound_fin.eventually_le_exp (half_pos hε)] with J hs h hm k i
+  filter_upwards [hs _ hε', h _ hε', hCardBound4.eventually_le_exp (half_pos hε)] with J hs h hm k i
   have e := exp_half_error_mul_exp_half_error (a + b) 0 ε (σ.u J)
   rw [add_zero, zero_add] at e
   rw [Matrix.mul_apply, Rat.cast_sum, ← e, mul_comm]

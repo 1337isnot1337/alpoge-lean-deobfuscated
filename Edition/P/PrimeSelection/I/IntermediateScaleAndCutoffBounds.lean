@@ -13,12 +13,12 @@ theorem growthExponent_le_linear {n : ℕ} (hn : 0 < n) : growthParameter n * 53
   omega
 
 theorem choose_scale : IntermediateScaleBound := by
-  intro n Q J hn hQ hIndexJ
-  have hKUpper := growthExponent_le_linear hn
+  intro n Q J hn hQ hGrowthLeJ
+  have hKLeNat := growthExponent_le_linear hn
   have hK0 : 0 < growthParameter n * 530 := by unfold growthParameter; omega
-  generalize growthParameter n * 530 = K at hIndexJ hKUpper hK0 ⊢
+  generalize growthParameter n * 530 = K at hGrowthLeJ hKLeNat hK0 ⊢
   have K1 : (1 : ℝ) ≤ K := by exact_mod_cast hK0
-  have hKLe3 : (K : ℝ) ≤ 2 ^ 21 * n := by exact_mod_cast hKUpper
+  have hKLeScaledN : (K : ℝ) ≤ 2 ^ 21 * n := by exact_mod_cast hKLeNat
   have n1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have three : Real.exp (100 * n ^ 2) ≤ 3 ^ (100 * n ^ 2) := by
     have e : Real.exp (100 * n ^ 2) = Real.exp 1 ^ (100 * n ^ 2) := by
@@ -26,26 +26,26 @@ theorem choose_scale : IntermediateScaleBound := by
     rw [e]
     exact pow_le_pow_left₀ (Real.exp_pos _).le (by linarith [Real.exp_one_lt_d9]) _
   have p1 : (1 : ℝ) ≤ 3 ^ (100 * n ^ 2) := one_le_pow₀ (by norm_num)
-  have importedConstantZero : 0 < Q * 3 ^ (100 * n ^ 2) := by positivity
-  have hJ8 : 0 < J := (pow_pos importedConstantZero _).trans_le hIndexJ
+  have hScaleBasePos : 0 < Q * 3 ^ (100 * n ^ 2) := by positivity
+  have hJPos : 0 < J := (pow_pos hScaleBasePos _).trans_le hGrowthLeJ
   obtain ⟨y, hy⟩ : ∃ y, Real.log J = K * y := ⟨Real.log J / K, by field_simp⟩
   have hB : Q * 3 ^ (100 * n ^ 2) ≤ Real.exp y := by
-    rw [← Real.exp_log importedConstantZero, Real.exp_le_exp]
-    have := Real.log_le_log (pow_pos importedConstantZero _) hIndexJ
+    rw [← Real.exp_log hScaleBasePos, Real.exp_le_exp]
+    have := Real.log_le_log (pow_pos hScaleBasePos _) hGrowthLeJ
     rw [Real.log_pow, hy] at this
     exact le_of_mul_le_mul_left this (by linarith)
-  have hYLower : 100 * (n : ℝ) ^ 2 ≤ y := Real.exp_le_exp.1 (three.trans (le_trans (by nlinarith) hB))
-  refine ⟨Real.exp y, le_trans (by nlinarith) hB, by rw [← Real.exp_nat_mul, ← hy, Real.exp_log hJ8], ?_⟩
+  have hSqLeY : 100 * (n : ℝ) ^ 2 ≤ y := Real.exp_le_exp.1 (three.trans (le_trans (by nlinarith) hB))
+  refine ⟨Real.exp y, le_trans (by nlinarith) hB, by rw [← Real.exp_nat_mul, ← hy, Real.exp_log hJPos], ?_⟩
   obtain ⟨x, hx⟩ : ∃ x, y = 4 * n * x := ⟨y / (4 * n), by field_simp⟩
-  have hXLower : 25 * (n : ℝ) ≤ x := by
+  have hxLower : 25 * (n : ℝ) ≤ x := by
     refine le_of_mul_le_mul_left ?_ (show 0 < 4 * (n : ℝ) by linarith)
     nlinarith
   have x0 : 25 ≤ x := by linarith
   have taylor : x ^ 12 / (12 : ℕ).factorial ≤ Real.exp x := Real.pow_div_factorial_le_exp x (by linarith) 12
   have fact : ((12 : ℕ).factorial : ℝ) = 479001600 := by norm_num [Nat.factorial]
   have nine : (25 : ℝ) ^ 9 ≤ x ^ 9 := pow_le_pow_left₀ (by norm_num) x0 9
-  have ResidueVector : 625 * ((n : ℝ) * n * x) ≤ x ^ 3 := by
-    have : 25 * (n : ℝ) * (25 * n) ≤ x * x := mul_le_mul hXLower hXLower (by linarith) (by linarith)
+  have hCubicBound : 625 * ((n : ℝ) * n * x) ≤ x ^ 3 := by
+    have : 25 * (n : ℝ) * (25 * n) ≤ x * x := mul_le_mul hxLower hxLower (by linarith) (by linarith)
     nlinarith
   have nn : 25 ≤ (n : ℝ) * n * x := by nlinarith
   have small : 7000 * x ^ 3 ≤ Real.exp x := by
@@ -53,14 +53,14 @@ theorem choose_scale : IntermediateScaleBound := by
     rw [fact, le_div_iff₀ (by norm_num), show x ^ 12 = x ^ 9 * x ^ 3 by ring]
     have : 0 ≤ x ^ 3 := by positivity
     nlinarith
-  have is_unit_of_componentwise_is_unit : 5 ≤ Real.exp (x / 2) := le_trans (by linarith) (Real.add_one_le_exp _)
+  have hFiveLeExpHalf : 5 ≤ Real.exp (x / 2) := le_trans (by linarith) (Real.add_one_le_exp _)
   have base : 2 * Real.log J + 4 ≤ Real.exp (x / 2) * Real.exp x := by
     have h₁ : (K : ℝ) * y ≤ 2 ^ 21 * n * (4 * n * x) := by
-      rw [hx]; exact mul_le_mul_of_nonneg_right hKLe3 (by positivity)
-    have h₂ : 5 * Real.exp x ≤ Real.exp (x / 2) * Real.exp x := mul_le_mul_of_nonneg_right is_unit_of_componentwise_is_unit (Real.exp_pos _).le
+      rw [hx]; exact mul_le_mul_of_nonneg_right hKLeScaledN (by positivity)
+    have h₂ : 5 * Real.exp x ≤ Real.exp (x / 2) * Real.exp x := mul_le_mul_of_nonneg_right hFiveLeExpHalf (Real.exp_pos _).le
     rw [hy]
     nlinarith
-  have relativeMass : 0 ≤ 2 * Real.log J + 4 := by
+  have hLogBaseNonneg : 0 ≤ 2 * Real.log J + 4 := by
     have : 0 ≤ (K : ℝ) * y := by rw [hx]; positivity
     rw [hy]; linarith
   have root : √(Real.exp y) = Real.exp (n * (x / 2)) * (Real.exp (x / 2) * Real.exp x) ^ n := by
@@ -68,7 +68,7 @@ theorem choose_scale : IntermediateScaleBound := by
     congr 1
     ring
   rw [root]
-  refine mul_le_mul (is_unit_of_componentwise_is_unit.trans (Real.exp_le_exp.2 (by nlinarith))) (pow_le_pow_left₀ relativeMass base n) (pow_nonneg relativeMass n)
+  refine mul_le_mul (hFiveLeExpHalf.trans (Real.exp_le_exp.2 (by nlinarith))) (pow_le_pow_left₀ hLogBaseNonneg base n) (pow_nonneg hLogBaseNonneg n)
     (Real.exp_pos _).le
 
 theorem polynomial_factor_bound (j : ℕ) : j ^ 2 * (j + 300) ≤ 2 ^ (15 + 3 * (j / 11)) := by
@@ -84,9 +84,9 @@ theorem polynomial_factor_bound (j : ℕ) : j ^ 2 * (j + 300) ≤ 2 ^ (15 + 3 * 
 
 theorem cutoff_of_height : CutoffReduction := by
   intro size height j hj
-  have h6 : 6 ≤ AbcCriteria.depthExponent j := by unfold AbcCriteria.depthExponent; omega
-  have hDepthLower : 64 ≤ AbcCriteria.depth j := (Nat.pow_le_pow_right (by norm_num) h6 : 2 ^ 6 ≤ 2 ^ AbcCriteria.depthExponent j)
-  have ResidueVector : (AbcCriteria.depth j + 1) ^ 3 ≤ 2 * 2 ^ (3 * AbcCriteria.depthExponent j) := by
+  have hSixLeDepthExponent : 6 ≤ AbcCriteria.depthExponent j := by unfold AbcCriteria.depthExponent; omega
+  have hDepthLower : 64 ≤ AbcCriteria.depth j := (Nat.pow_le_pow_right (by norm_num) hSixLeDepthExponent : 2 ^ 6 ≤ 2 ^ AbcCriteria.depthExponent j)
+  have hCubicBound : (AbcCriteria.depth j + 1) ^ 3 ≤ 2 * 2 ^ (3 * AbcCriteria.depthExponent j) := by
     rw [mul_comm 3, pow_mul]
     change _ ≤ 2 * AbcCriteria.depth j ^ 3
     generalize AbcCriteria.depth j = D at hDepthLower
@@ -116,7 +116,7 @@ theorem cutoff_of_height : CutoffReduction := by
   calc 2 ^ 28 * j ^ 2 * (j + 300) * (AbcCriteria.depth j + 1) ^ 2 * (2 ^ 26 * (AbcCriteria.depth j + 1))
       = 2 ^ 54 * (j ^ 2 * (j + 300)) * (AbcCriteria.depth j + 1) ^ 3 := by ring
     _ ≤ 2 ^ 54 * 2 ^ (15 + 3 * (j / 11)) * (2 * 2 ^ (3 * AbcCriteria.depthExponent j)) :=
-        Nat.mul_le_mul (Nat.mul_le_mul_left _ (polynomial_factor_bound j)) ResidueVector
+        Nat.mul_le_mul (Nat.mul_le_mul_left _ (polynomial_factor_bound j)) hCubicBound
     _ = 2 ^ (54 + (15 + 3 * (j / 11)) + (1 + 3 * AbcCriteria.depthExponent j)) := by
         rw [pow_add 2 (54 + _), pow_add 2 54, pow_add 2 1, pow_one]
     _ ≤ 2 ^ (12 * j + 65) := Nat.pow_le_pow_right (by norm_num) (by unfold AbcCriteria.depthExponent; omega)

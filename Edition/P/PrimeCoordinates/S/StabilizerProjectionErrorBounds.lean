@@ -71,9 +71,9 @@ variable {p : ℕ} [Fact p.Prime] [NeZero p] {W : ResidueClosureModel p} [W.IsDe
   (hIndexJ : 2 ≤ s.J) (hl : Real.log (Fintype.card Γ) ≤ s.J) {δ : ℝ} {x : (SampleDomain → Γ) → W.M.F} (hx : Eqv x) {ϱ : ℝ≥0}
   (h : ApproxLe δ x fun E => ϱ • partitionValue W E)
 include hIndexJ hl hx h
-theorem controlled_approx_of_same_point {E E' : SampleDomain → Γ} (hE : Uniform2 E) (hEPrime : Uniform2 E') (hpr : prob (fun ω => E ω ≠ E' ω) ≤ s.J⁻¹ ^ 3) :
+theorem controlled_approx_of_same_point {E E' : SampleDomain → Γ} (hE : Uniform2 E) (hRenamed : Uniform2 E') (hpr : prob (fun ω => E ω ≠ E' ω) ≤ s.J⁻¹ ^ 3) :
     dist (x E) (x E') ≤ 2 * δ + 4 * ϱ * ackermannBound2 s := by
-  refine (dist_le_of_close_partitions hx h hE hEPrime hpr (inv_cube_le_half hIndexJ)).trans ?_
+  refine (dist_le_of_close_partitions hx h hE hRenamed hpr (inv_cube_le_half hIndexJ)).trans ?_
   have : 0 < s.J := by linarith
   unfold ackermannBound2
   gcongr

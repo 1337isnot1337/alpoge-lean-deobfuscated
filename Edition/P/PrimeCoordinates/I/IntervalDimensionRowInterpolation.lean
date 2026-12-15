@@ -27,29 +27,29 @@ structure IntervalDimensionModel (D : WeightedSupportSystem W) (n : ℕ) (η l :
   q : ℕ → LevelFunction W n
   generator_zero_level : ∀ E, G 0 E = 0
   up_symmetric : ∀ j ≤ n, EquivariantPolarFamily (G j)
-  congrMod : ∀ j ≤ n, ∀ E E', (∀ ω, (p : ZMod (p ^ n)) ^ j ∣ E ω - E' ω) → G j E = G j E'
+  G_eq_of_congr : ∀ j ≤ n, ∀ E E', (∀ ω, (p : ZMod (p ^ n)) ^ j ∣ E ω - E' ω) → G j E = G j E'
   generator_unit_invariant : ∀ j ≤ n, ∀ (β : (ZMod (p ^ n))ˣ) E, Uniform2 E → G j (fun ω => β * E ω) = G j E
   generator_mono : ∀ j j', j ≤ j' → j' ≤ n → Le (G j) (G j')
   generator_le_smul_partition : ∀ j ≤ n, Le (G j) (partitionValue W)
   gram_partition_generator : ∀ j ≤ n, ∀ E, Uniform2 E → pairing2 (partitionValue W E) (G j E) = j * dyadicScale η ∧ norm2 (G j E) ^ 2 = j * dyadicScale η
   generator_controlled_by_digit_sum : ∀ j ≤ n, ∀ E, Uniform2 E →
     ControlledApprox (prefixPartitionSum W n E) (G j E) (weighted_digit_sum_mem D n (fun i => if i < j then windowIndicator η l else 0) E)
-  pairProperty : ∀ j < n, ∀ L L', Uniform2 (pair2 L L') →
+  shiftAdd : ∀ j < n, ∀ L L', Uniform2 (pair2 L L') →
     G (j + 1) (fun ω => L ω + p * L' ω) ⊞₂ G j L' = G (j + 1) L ⊞₂ G j L'
   prepend_digit_symmetric : ∀ j < n, EquivariantPolarFamily (f j)
   prepend_digit_le_partition : ∀ j < n, Le (f j) (partitionValue W)
-  f_norm_sq : ∀ j < n, ∀ E, Uniform2 E → norm2 (f j E) ^ 2 = Real.log p + j * dyadicScale η
+  f_norm_sq_eq : ∀ j < n, ∀ E, Uniform2 E → norm2 (f j E) ^ 2 = Real.log p + j * dyadicScale η
   fCongr : ∀ j < n, ∀ E E', (∀ ω, (p : ZMod (p ^ n)) ^ (j + 1) ∣ E ω - E' ω) → f j E = f j E'
   prepend_digit_flat : ∀ j < n, Le (f j) (f j)
   prepend_box_up_shear_invariant : ∀ j < n, ∀ L L', Uniform2 (pair2 L L') → f j (fun ω => L ω + p * L' ω) ⊞₂ G j L' = f j L ⊞₂ G j L'
-  gLeF : ∀ j < n, Le (G (j + 1)) (f j)
-  q_symmetric : ∀ j < n, EquivariantPolarFamily (q j)
+  stepLe : ∀ j < n, Le (G (j + 1)) (f j)
+  q_equivariant : ∀ j < n, EquivariantPolarFamily (q j)
   qCongr : ∀ j < n, ∀ E E', (∀ ω, (p : ZMod (p ^ n)) ^ (j + 1) ∣ E ω - E' ω) → q j E = q j E'
-  unit_invariant : ∀ j < n, ∀ (β : (ZMod (p ^ n))ˣ) E, Uniform2 E → q j (fun ω => β * E ω) = q j E
-  qFlat : ∀ j < n, Le (q j) (q j)
+  unitInvariant : ∀ j < n, ∀ (β : (ZMod (p ^ n))ˣ) E, Uniform2 E → q j (fun ω => β * E ω) = q j E
+  qLe : ∀ j < n, Le (q j) (q j)
   q_le_integrated_column_dimension : ∀ j < n, Le (q j) fun E => upperThreshold η l • partitionValue W E
   q_norm_le : ∀ j < n, ∀ E, Uniform2 E → norm2 (q j E) ≤ 2 * l * √(n + 1)
-  qShift : ∀ j < n, ∀ L L', Uniform2 (pair2 L L') →
+  prime_shift_invariant : ∀ j < n, ∀ L L', Uniform2 (pair2 L L') →
     q j (fun ω => L ω + p * L' ω) ⊞₂ upperThreshold η l • G j L' = q j L ⊞₂ upperThreshold η l • G j L'
   mix_rows_admissible_and_bounds : ∀ j < n, ∀ α ≤ 1, EquivariantPolarFamily (mixRows (G j) (G (j + 1)) α) ∧ Le (mixRows (G j) (G (j + 1)) α) (partitionValue W) ∧
     Le (G j) (mixRows (G j) (G (j + 1)) α)
@@ -68,7 +68,7 @@ structure IntervalDimensionModel (D : WeightedSupportSystem W) (n : ℕ) (η l :
     cut2 W (doubleLowerThreshold η l) (fibreInterp p (zeroTwoThreePoints p) X (6 : ZMod p)) = component2 (q j) (LevelFunction.mul (upperThreshold η l) (G j)) E₁ E₂ (6 : ZMod p)
   lift_projected_row_approximation : ∀ j < n, ∀ ρ : ℝ≥0, 1 ≤ ρ → EquivariantPolarFamily (meet2 W l.toNNReal (LevelFunction.mul ρ (q j))) ∧ ∀ E, Uniform2 E →
     dist (meet2 W l.toNNReal (LevelFunction.mul ρ (q j)) E) (l.toNNReal • G (j + 1) E) ^ 2 ≤ l ^ 2 / ρ
-  scaledPair : ∀ j < n, ∀ c ϱ : ℝ≥0, c ≤ ϱ → ∀ E E' : SampleDomain → ZMod (p ^ n), Uniform2 (pair2 E E') →
+  stabilizerProj_eq_smul_prepend_up2 : ∀ j < n, ∀ c ϱ : ℝ≥0, c ≤ ϱ → ∀ E E' : SampleDomain → ZMod (p ^ n), Uniform2 (pair2 E E') →
     stabilizerProj E (c • partitionValue W (fun ω => E ω + p * E' ω) ⊞₂ ϱ • G j E') = c • f j E
   mix_rows_large_set_estimate : ∀ j < n, ∀ α : ℝ≥0, α ≤ 1 → ∀ (C : Finset (OnePoint (ZMod p))) E₁ E₂ s, Uniform2 (pair2 E₁ E₂) →
     2 * Real.exp (dyadicScale η) ≤ C.card * (α : ℝ) →
@@ -117,7 +117,7 @@ private theorem exists_lift_mix_rows (hG' : O.Lift 1 (windowIndicator η l) G') 
   ⟨_, lift_mix_window h hG hG' hα, by rw [← up_up j.le_succ hj G, mix_rows_up]; rfl⟩
 
 variable (hG' : O.Lift 1 (windowIndicator η l) G') (hq : O.Lift (upperThreshold η l) (energy η l) q)
-section Tower2
+section Parameters
 variable {α α' : ℝ≥0} (hα : α ≤ 1)
 include hG' hα
 private theorem mix_rows_admissible_and_bounds : EquivariantPolarFamily (mixRows (G.up n) (G'.up n) α) ∧ Le (mixRows (G.up n) (G'.up n) α) (partitionValue W) ∧
@@ -152,7 +152,7 @@ private theorem mix_rows_large_set_estimate (C : Finset (OnePoint (ZMod p))) (s)
       (mixRows (G.up n) (G'.up n) (C.card : ℝ≥0)⁻¹) E₁ E₂ s) ≤ η * √(2 * dyadicScale η) / C.card := by
   rw [← up_up j.le_succ hj G, mix_rows_up, mix_rows_up, mix_rows_up, shiftedStep_up hj, shiftedStep_up hj]
   exact hG'.lift_levelStep_bound h hG (nondegenerate_pair_reduce hj hj hE) C hα hC s
-end Tower2
+end Parameters
 
 include hq
 include hG' in

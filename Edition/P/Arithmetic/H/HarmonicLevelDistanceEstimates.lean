@@ -59,17 +59,17 @@ theorem intermediate_bounds_of_final_bound {t u L K : ℝ} (ht : 10 ^ 6 ≤ t) (
     have hSeventhPowerBound : 88 * t ^ 7 ≤ t ^ 7 * t ^ 10 / 2 := by nlinarith
     nlinarith
   have hu3 : u ^ 3 ≤ u := by nlinarith [pow_pos hu0 2]
-  have hLBound : 0 ≤ L := by nlinarith [pow_pos hu0 3]
-  exact ⟨hu0, hu1, hKu, by linarith, hKLeLCube, hKLeLCube.trans (mul_le_mul_of_nonneg_left hu3 hLBound)⟩
+  have hLNonneg5 : 0 ≤ L := by nlinarith [pow_pos hu0 3]
+  exact ⟨hu0, hu1, hKu, by linarith, hKLeLCube, hKLeLCube.trans (mul_le_mul_of_nonneg_left hu3 hLNonneg5)⟩
 
-theorem weighted_pairing_lower_bound {u L K ν D μ S gamma2 gammaLower beta2 : ℝ} (hu0 : 0 < u) (hu1 : u ≤ 1) (hK : 10 ^ 6 ≤ K)
-    (hM3 : 44 * K ≤ L * u ^ 3) (hM : 44 * K ≤ L * u) (hRadiusLower : L * u / 2 ≤ ν) (hRadiusUpper : ν ≤ L) (hD0 : 0 ≤ D)
+theorem weighted_pairing_lower_bound {u L K ν D μ S gamma2 weightedPairing normValue2 : ℝ} (hu0 : 0 < u) (hu1 : u ≤ 1) (hK : 10 ^ 6 ≤ K)
+    (hM3 : 44 * K ≤ L * u ^ 3) (hM : 44 * K ≤ L * u) (hNuLower : L * u / 2 ≤ ν) (hNuLeL : ν ≤ L) (hD0 : 0 ≤ D)
     (hD : D ≤ 2 * (L * u) ^ 2) (hμ : ν - 3 * u ≤ μ) (hS : (2 + K / 2) * ν - (K + 2) * (6 * u) ≤ S)
-    (hγ : μ * (S - D / (ν - 1)) ≤ gamma2) (hq : gamma2 - gammaLower ≤ beta2 * (3 * u)) (hNormStep : beta2 ≤ (2 + K / 2) * ν) :
-    (2 + K / 2) * ν ^ 2 - D - L ^ 2 * u ^ 4 ≤ gammaLower := by
+    (hγ : μ * (S - D / (ν - 1)) ≤ gamma2) (hq : gamma2 - weightedPairing ≤ normValue2 * (3 * u)) (hNormUpper2 : normValue2 ≤ (2 + K / 2) * ν) :
+    (2 + K / 2) * ν ^ 2 - D - L ^ 2 * u ^ 4 ≤ weightedPairing := by
   set M := L * u with hMDef
   set δ := D / (ν - 1) with hδ
-  have hNuSq : 2 ≤ ν := by nlinarith
+  have hTwoLeNu : 2 ≤ ν := by nlinarith
   have hNuDeltaEq : ν * δ = D + δ := by
     rw [hδ]
     field_simp [show ν - 1 ≠ 0 by linarith]
@@ -88,10 +88,10 @@ theorem weighted_pairing_lower_bound {u L K ν D μ S gamma2 gammaLower beta2 : 
   have hμ0 : 0 ≤ μ := by nlinarith
   have e1 : μ * B ≤ gamma2 := le_trans (mul_le_mul_of_nonneg_left (by linarith) hμ0) hγ
   have e2 : (ν - 3 * u) * B ≤ μ * B := mul_le_mul_of_nonneg_right hμ hB0
-  have e3 : 3 * u * B ≤ 3 * u * (k * ν) := mul_le_mul_of_nonneg_left hBLeKNu (by linarith)
-  have hScaledBLe : beta2 * (3 * u) ≤ k * ν * (3 * u) := mul_le_mul_of_nonneg_right hNormStep (by linarith)
-  have hKTermLe : (K + 2) * (6 * u) * ν ≤ (K + 2) * (6 * u) * L := mul_le_mul_of_nonneg_left hRadiusUpper (by positivity)
-  have hkTermLe : 6 * u * k * ν ≤ 6 * u * k * L := mul_le_mul_of_nonneg_left hRadiusUpper (by positivity)
+  have hScaledBound9 : 3 * u * B ≤ 3 * u * (k * ν) := mul_le_mul_of_nonneg_left hBLeKNu (by linarith)
+  have hScaledBLe : normValue2 * (3 * u) ≤ k * ν * (3 * u) := mul_le_mul_of_nonneg_right hNormUpper2 (by linarith)
+  have hKTermLe : (K + 2) * (6 * u) * ν ≤ (K + 2) * (6 * u) * L := mul_le_mul_of_nonneg_left hNuLeL (by positivity)
+  have hkTermLe : 6 * u * k * ν ≤ 6 * u * k * L := mul_le_mul_of_nonneg_left hNuLeL (by positivity)
   have hKMLeLCubeM : 44 * K * M ≤ L * u ^ 3 * M := mul_le_mul_of_nonneg_right hM3 (by linarith)
   have hLCubeMEq : L * u ^ 3 * M = L ^ 2 * u ^ 4 := by rw [hMDef]; ring
   have hSumLeKM : (K + 2) * (6 * u) * L + 8 * M + 6 * u * k * L ≤ 44 * K * M := by
@@ -138,21 +138,21 @@ theorem scale_transfer_props {p n j : ℕ} {t η l : ℝ} (hR : HarmonicBalance 
     lo η l * t⁻¹ / 2 ≤ lineNorm η l j ∧ lineNorm η l j ≤ lo η l ∧ 0 ≤ scaleGapProduct η l ∧
     scaleGapProduct η l ≤ lo η l ^ 2 * dyadicScale η + lo η l ^ 2 * t⁻¹ ^ 4 ∧ scaleGapProduct η l ≤ 2 * (lo η l * t⁻¹) ^ 2 ∧
     dyadicScale η ≤ t⁻¹ ^ 2 ∧ ceilSeventhPower t + 2 ≤ p := by
-  have joinShiftedUnit : LevelStepLifting.UnitIntervalModel η l := LevelStepLifting.joinShiftedUnit hR.par.hEtaPos hR.par.hEtaLt (by linarith [hR.par.routing_lower_bound])
+  have joinShiftedUnit : LevelStepLifting.UnitIntervalModel η l := LevelStepLifting.joinShiftedUnit hR.par.hEtaNonneg3 hR.par.eta_lt_quarter (by linarith [hR.par.routing_lower_bound])
   have htPos : (0 : ℝ) < t := by linarith [hR.hundred_le_lam]
   have htu : t * t⁻¹ = 1 := mul_inv_cancel₀ htPos.ne'
   have hPowLeCeil : t ^ 7 ≤ (ceilSeventhPower t : ℝ) := Nat.le_ceil _
   have hCeilLePowAddOne : (ceilSeventhPower t : ℝ) ≤ t ^ 7 + 1 := (Nat.ceil_lt_add_one (by positivity)).le
-  have hHalfPowLeLo : t ^ 20 / 2 ≤ lo η l := le_trans (by linarith [hR.pow]) joinShiftedUnit.lower_scale_ge_fifteen_sixteenths
+  have hHalfPowLeLo : t ^ 20 / 2 ≤ lo η l := le_trans (by linarith [hR.pow]) joinShiftedUnit.lamLower
   obtain ⟨hu0, hu1, hKu, hK, hM3, hM⟩ := intermediate_bounds_of_final_bound hR.hundred_le_lam htu hPowLeCeil hCeilLePowAddOne hHalfPowLeLo
   have hu2 : t⁻¹ ≤ 1 / 2 := by nlinarith [hR.hundred_le_lam]
   have hw0 : t⁻¹ ^ 2 / 2 ≤ dyadicScale η := by
     calc t⁻¹ ^ 2 / 2 = η / 2 := by rw [hR.width]
-      _ ≤ dyadicScale η := joinShiftedUnit.bot_le2
+      _ ≤ dyadicScale η := joinShiftedUnit.hLowerLe
   have hw1 : dyadicScale η ≤ t⁻¹ ^ 2 := by
     calc dyadicScale η ≤ η := joinShiftedUnit.variance_le_two
       _ = t⁻¹ ^ 2 := hR.width
-  have hLBound : 0 ≤ lo η l := by nlinarith [pow_pos hu0 3]
+  have hLNonneg5 : 0 ≤ lo η l := by nlinarith [pow_pos hu0 3]
   have hInvHalfLeSqrt : t⁻¹ / 2 ≤ √((2 * j + 1) * dyadicScale η) := Real.le_sqrt_of_sq_le (by nlinarith [pow_pos hu0 2])
   have hSqrtLeOne : √((2 * j + 1) * dyadicScale η) ≤ 1 := by
     refine Real.sqrt_le_iff.2 ⟨zero_le_one, ?_⟩
@@ -160,19 +160,19 @@ theorem scale_transfer_props {p n j : ℕ} {t η l : ℝ} (hR : HarmonicBalance 
     have hOrderLeTwoT : 2 * (j : ℝ) + 1 ≤ 2 * t := by linarith [hR.order]
     have := mul_le_mul hOrderLeTwoT hw1 (by linarith) (by linarith)
     nlinarith
-  have hRadiusLower : lo η l * t⁻¹ / 2 ≤ lineNorm η l j := by
-    have := mul_le_mul_of_nonneg_left hInvHalfLeSqrt hLBound
+  have hNuLower : lo η l * t⁻¹ / 2 ≤ lineNorm η l j := by
+    have := mul_le_mul_of_nonneg_left hInvHalfLeSqrt hLNonneg5
     rw [lineNorm]
     linarith
-  have hRadiusUpper : lineNorm η l j ≤ lo η l := by
-    have := mul_le_mul_of_nonneg_left hSqrtLeOne hLBound
+  have hNuLeL : lineNorm η l j ≤ lo η l := by
+    have := mul_le_mul_of_nonneg_left hSqrtLeOne hLNonneg5
     rw [lineNorm]
     linarith
   have hD0 : 0 ≤ scaleGapProduct η l := by
-    have : 0 ≤ upperWindow η l - lo η l := by unfold upperWindow lo; nlinarith [hR.par.hEtaPos, hR.par.routing_lower_bound]
-    exact mul_nonneg hLBound this
-  have hDiffAux : scaleGapProduct η l ≤ lo η l ^ 2 * dyadicScale η + lo η l ^ 2 * t⁻¹ ^ 4 := by
-    have h₁ := mul_le_mul_of_nonneg_left joinShiftedUnit.len hLBound
+    have : 0 ≤ upperWindow η l - lo η l := by unfold upperWindow lo; nlinarith [hR.par.hEtaNonneg3, hR.par.routing_lower_bound]
+    exact mul_nonneg hLNonneg5 this
+  have hDUpper : scaleGapProduct η l ≤ lo η l ^ 2 * dyadicScale η + lo η l ^ 2 * t⁻¹ ^ 4 := by
+    have h₁ := mul_le_mul_of_nonneg_left joinShiftedUnit.len hLNonneg5
     have h₂ : η * dyadicScale η ≤ t⁻¹ ^ 4 := by
       have e : η * dyadicScale η = t⁻¹ ^ 2 * dyadicScale η := congrArg (· * dyadicScale η) hR.width
       rw [e]
@@ -185,26 +185,26 @@ theorem scale_transfer_props {p n j : ℕ} {t η l : ℝ} (hR : HarmonicBalance 
     have : lo η l ^ 2 * t⁻¹ ^ 4 ≤ lo η l ^ 2 * t⁻¹ ^ 2 :=
       mul_le_mul_of_nonneg_left (by nlinarith [pow_pos hu0 2]) (sq_nonneg _)
     nlinarith
-  have hIndexLeZ : ceilSeventhPower t + 2 ≤ p := by
+  have hKAddTwoLeP : ceilSeventhPower t + 2 ≤ p := by
     have hPowSevenLePowTwenty : t ^ 7 ≤ t ^ 20 := pow_le_pow_right₀ (by linarith [hR.hundred_le_lam]) (by norm_num)
     have h3 : (3 : ℝ) ≤ t ^ 7 := by linarith
     have : (ceilSeventhPower t : ℝ) + 2 ≤ p := by linarith [hR.pow, hR.par.lp]
     exact_mod_cast this
-  exact ⟨hu0, hu2, hKu, hK, hM3, hM, hLBound, hRadiusLower, hRadiusUpper, hD0, hDiffAux, hD, hw1, hIndexLeZ⟩
+  exact ⟨hu0, hu2, hKu, hK, hM3, hM, hLNonneg5, hNuLower, hNuLeL, hD0, hDUpper, hD, hw1, hKAddTwoLeP⟩
 
 end harmonicLevelEstimate
 
 open harmonicLevelEstimate in
 theorem normalized_average_distance : harmonicLevelEstimate := by
   intro hT hH stepCount hSectionProperties hPairing p _ _ baseAmbient n j t η l S E₁ E₂ σ hR hF hj hE
-  obtain ⟨hu0, hu2, hKu, hK, hM3, hM, hLBound, hRadiusLower, hRadiusUpper, hD0, hDiffAux, hD, hw1, hIndexLeZ⟩ := scale_transfer_props hR hj
+  obtain ⟨hu0, hu2, hKu, hK, hM3, hM, hLNonneg5, hNuLower, hNuLeL, hD0, hDUpper, hD, hw1, hKAddTwoLeP⟩ := scale_transfer_props hR hj
   have htPos : (0 : ℝ) < t := by linarith [hR.hundred_le_lam]
   have hu1 : t⁻¹ ≤ 1 := by linarith
   set ν := lineNorm η l j with hν
-  have hNuSq : 2 ≤ ν := by nlinarith
+  have hTwoLeNu : 2 ≤ ν := by nlinarith
   set q := joinedRays S.T j E₁ E₂ with hq
   have hSection := (hSectionProperties S hR hj hE).1
-  obtain ⟨γ, μ, hγ⟩ := hT hR hNuSq hSection
+  obtain ⟨γ, μ, hγ⟩ := hT hR hTwoLeNu hSection
   have hThreeDiv : 3 / t = 3 * t⁻¹ := div_eq_mul_inv _ _
   have hμ : ν - 3 * t⁻¹ ≤ μ := by
     have := norm_le_norm_add_dist (q σ) (γ σ)
@@ -237,7 +237,7 @@ theorem normalized_average_distance : harmonicLevelEstimate := by
     simp only [Fin.val_zero, Fin.val_succ]
     simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
     ring
-  have two := stepCount a (ν / 2) σ hIndexLeZ fun v hWitness => by
+  have two := stepCount a (ν / 2) σ hKAddTwoLeP fun v hWitness => by
     simp only [ha, exists_rounded_average, show ¬ (v : ℕ) < 2 by omega, ite_false]
     rw [normOf_smul, (hSection _).1]
     norm_num
@@ -250,14 +250,14 @@ theorem normalized_average_distance : harmonicLevelEstimate := by
   obtain ⟨h, hh⟩ : ∃ h, h = hDataZ p (branchSpace (ceilSeventhPower t + 2)) a σ := ⟨_, rfl⟩
   rw [← hh] at two
   rw [← hh]
-  have hNormStep : norm2 h ≤ (2 + (ceilSeventhPower t : ℝ) / 2) * ν := by
+  have hNormUpper2 : norm2 h ≤ (2 + (ceilSeventhPower t : ℝ) / 2) * ν := by
     have := norm_le_norm_add_dist h V
     linarith
   have hIq : pairing2 h (γ σ) - pairing2 h (q σ) ≤ norm2 h * (3 * t⁻¹) :=
     (inner_sub_le_norm_mul_dist h (γ σ) (q σ)).trans (mul_le_mul_of_nonneg_left (hThreeDiv ▸ (hγ σ).2.1) (normOf_nonneg h))
   have hGammaAtA := (hγ σ).2.2 a hCoordZero
   rw [← hh] at hGammaAtA
-  have hip := weighted_pairing_lower_bound hu0 hu1 hK hM3 hM hRadiusLower hRadiusUpper hD0 hD hμ hsum hGammaAtA hIq hNormStep
+  have hip := weighted_pairing_lower_bound hu0 hu1 hK hM3 hM hNuLower hNuLeL hD0 hD hμ hsum hGammaAtA hIq hNormUpper2
   obtain ⟨W, hW⟩ : ∃ W : ℝ≥0, W = (ceilSeventhPower t : ℝ≥0) / 2 := ⟨_, rfl⟩
   have hWr : (W : ℝ) = (ceilSeventhPower t : ℝ) / 2 := by rw [hW]; push_cast; ring
   have hLayoutSizeEq : total_layout_size_le t = W + 2 := by rw [hW, total_layout_size_le, add_comm]
@@ -267,7 +267,7 @@ theorem normalized_average_distance : harmonicLevelEstimate := by
     have e1 := mul_le_mul_of_nonneg_left hip (show 0 ≤ (ceilSeventhPower t : ℝ) / 2 by positivity)
     have e2 : dist h V ^ 2 ≤ ((ceilSeventhPower t : ℝ) / 2 * ν) ^ 2 :=
       pow_le_pow_left₀ dist_nonneg (by linarith) 2
-    have e3 := mul_le_mul_of_nonneg_left hDiffAux (show 0 ≤ (ceilSeventhPower t : ℝ) / 2 by positivity)
+    have hScaledBound9 := mul_le_mul_of_nonneg_left hDUpper (show 0 ≤ (ceilSeventhPower t : ℝ) / 2 by positivity)
     linarith
   have hB : dist V ((2 : ℝ≥0) • q σ) ^ 2 ≤ 2 * lo η l ^ 2 * t⁻¹ ^ 2 := by
     rw [hPairingRight]
@@ -285,6 +285,6 @@ theorem normalized_average_distance : harmonicLevelEstimate := by
         mul_le_mul_of_nonneg_left hdist (by positivity)
     _ ≤ 3 * lo η l * (inductionError t + t⁻¹ ^ 8) := by
         rw [NNReal.coe_inv, hLayoutSizeCastEq, inductionError]
-        exact normalized_error_sum_bound htPos rfl hKu (by positivity) hLBound hA' hB
+        exact normalized_error_sum_bound htPos rfl hKu (by positivity) hLNonneg5 hA' hB
 
 end ArithmeticCore.E.PrimeLifting

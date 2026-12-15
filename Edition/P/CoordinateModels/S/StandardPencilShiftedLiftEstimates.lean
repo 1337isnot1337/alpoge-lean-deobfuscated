@@ -43,8 +43,8 @@ theorem lift_first_shift_limit (hq : O.Lift c γ q) {s : OnePoint (PrimeFieldClo
   have fst := cycleLabelStep_first h hG hq g
   have snd := cycleLabelStep_second h hG hq g
   rw [scaledShiftFamily, component2, projectiveForm_zero] at mid
-  rw [f.line, f.dist0Eq, projectiveForm_one] at fst
-  rw [f.lineCombine, f.dist1Eq] at snd
+  rw [f.line, f.first_reduction, projectiveForm_one] at fst
+  rw [f.second_line, f.second_reduction] at snd
   exact saturated_of_lift_base h hG hq.weight3 f.span mid fst snd (add_zero _) (by rw [add_zero]) hs
 
 theorem finite_slope_sum_growth_and_graph (hq : O.Lift c γ q) (s : ZMod p) :
@@ -55,20 +55,20 @@ theorem finite_slope_sum_growth_and_graph (hq : O.Lift c γ q) (s : ZMod p) :
     simpa only [nsmul_eq_mul, scaledShiftFamily, component2, projectiveForm, projectiveCompanion] using
       (hq.mono h hG hq le_rfl fun _ _ => le_rfl).shift_nsmul hq.symmetric2.eqv hq.symmetric2.eqv s.val (nondegenerate_transformed_pair 1)
   obtain ⟨mem, inducedMap⟩ := lifted_shift_growth_and_image h hG hq hq 1 (s : OnePoint (ZMod p))
-  obtain ⟨mem', hClass⟩ := single_lift_shift_growth_and_image h hG hq 1 (s : OnePoint (ZMod p))
+  obtain ⟨mem', hMem29⟩ := single_lift_shift_growth_and_image h hG hq 1 (s : OnePoint (ZMod p))
   have ind := pencil_companion_independent (generator_forms_independent (1 : LinearGroup p j)) (s : OnePoint (ZMod p))
   have d₀ := ind.ne_zero 0
   have d₁ := ind.ne_zero 1
   have F₀ := O.transported_isOrtho h hG 1 hq.weight3 d₀
-  have hWeightedRange := (orthogonal_subcones_box_identities (weighted_support_range_subcone O.Z d₀) (weighted_support_range_subcone O.Z d₁)
+  have hWeightedRange := (orthogonal_subcones_box_identities (hZero13 O.Z d₀) (hZero13 O.Z d₁)
     (by rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩; exact O.Z.gram_F_F_indep ha hb ind)
-    ⟨γ, hq.weight3, rfl⟩ ⟨γ, hq.weight3, rfl⟩ ⟨γ, hq.weight3, rfl⟩ (weighted_support_range_subcone O.Z d₁).zero).2.2
+    ⟨γ, hq.weight3, rfl⟩ ⟨γ, hq.weight3, rfl⟩ ⟨γ, hq.weight3, rfl⟩ (hZero13 O.Z d₁).zero).2.2
   have prod := (O.gram_two_generator_combo h hG ((O.ortho_set_closed h hG 1).box _ F₀ _ (O.transported_isOrtho h hG 1 hq.weight3 d₁)) F₀ c c c c).2
   rw [box_zero, box_zero, ← O.Z.F_add_weight hq.weight3 hq.weight3 d₀] at hWeightedRange
   rw [← smul_box, smul_box_smul_same] at prod
   rw [← flat]
   refine ⟨EventuallyMatchesGrowth.mem_growth_matching_closure (mem.box h hG mem'), ?_⟩
-  rw [O.graphSubgroup_box h hG (EventuallyMatchesGrowth.mem_growth_matching_closure mem) (EventuallyMatchesGrowth.mem_growth_matching_closure mem'), inducedMap, hClass, box_comm _ (c • V' O 1), box_comm _ (c • V' O 1)]
+  rw [O.graphSubgroup_box h hG (EventuallyMatchesGrowth.mem_growth_matching_closure mem) (EventuallyMatchesGrowth.mem_growth_matching_closure mem'), inducedMap, hMem29, box_comm _ (c • V' O 1), box_comm _ (c • V' O 1)]
   exact prod.trans ((box_comm _ _).trans (congrArg (· ⊞₂ _) hWeightedRange))
 
 theorem dist_interpField_le (s : ZMod p) :
@@ -82,13 +82,13 @@ theorem dist_interpField_le (s : ZMod p) :
   have three : 2 * Real.exp (dyadicScale η) ≤ (zeroOneInfinity2 p).card * ((1 : ℝ≥0) : ℝ) := by
     rw [card_zeroOneInfinity]
     push_cast
-    linarith [h.variance_le_two.2.2, h.hEtaLt]
-  have weight3 := scaled_window_weight_formulas h le_rfl three eγ
+    linarith [h.variance_le_two.2.2, h.eta_lt_quarter]
+  have weight3 := hWeight9 h le_rfl three eγ
   have ind := pencil_companion_independent (generator_forms_independent (1 : LinearGroup p j)) (s : OnePoint (ZMod p))
   have on := scaled_weight_excess_admissible hγ (zeroOneInfinity2 p).card
   have off := support_identity_weight_admissible hγ
-  have size : 0 ≤ η * l := mul_nonneg h.hEtaPos.le (by linarith [h.routing_lower_bound])
-  have hScaleNonneg : 0 ≤ dyadicScale η := by linarith [h.variance_le_two.1, h.hEtaPos]
+  have size : 0 ≤ η * l := mul_nonneg h.hEtaNonneg3.le (by linarith [h.routing_lower_bound])
+  have hScaleNonneg : 0 ≤ dyadicScale η := by linarith [h.variance_le_two.1, h.hEtaNonneg3]
   have hWindowBound : ∀ μ, |(μ - lo η l) * windowIndicator η l μ| ≤ η * l * windowIndicator η l μ := fun μ => by
     by_cases hw : μ ∈ joinShiftedUnit η l
     · rw [window_indicator_of_mem hw, NNReal.coe_one, mul_one, mul_one, abs_of_nonneg (sub_nonneg.2 hw.1.le)]
@@ -118,10 +118,10 @@ theorem window_lift_finite_slope_estimate (hq : O.Lift (lo η l).toNNReal ((lo �
     dist (supportFiberLimit p (threePoints p) (threePointFun (q (firstStandardForm p j)) (q (fun ω => firstStandardForm p j ω + secondStandardForm p j ω) ⊞₂ y (secondStandardForm p j)) (q (secondStandardForm p j)))
       (embed2 p s)) ((q (firstStandardForm p j) ⊞₂ q (secondStandardForm p j)) ⊞₂ scaledShiftFamily q y 1 s) ^ 2 ≤ 2 * (η * l) ^ 2 * dyadicScale η := by
   obtain ⟨mem, inducedMap⟩ := lift_middle_shift_limit h hG hq (.inr ⟨(s : OnePoint (ZMod p)), rfl⟩)
-  obtain ⟨mem', hClass⟩ := finite_slope_sum_growth_and_graph h hG hq s
+  obtain ⟨mem', hMem29⟩ := finite_slope_sum_growth_and_graph h hG hq s
   have T := eq_zero_of_zsmul_eq_zero O h hG 1
   intro y
-  rw [← O.graphSubgroup_dist h hG mem mem', inducedMap, hClass, pencilSupportLimit_eq_ratIndicator, T.dist_box_eq_of_compatible (rat_indicator_orthogonal_to_pair h hG hq.weight3 1 _ _)
+  rw [← O.graphSubgroup_dist h hG mem mem', inducedMap, hMem29, pencilSupportLimit_eq_ratIndicator, T.dist_box_eq_of_compatible (rat_indicator_orthogonal_to_pair h hG hq.weight3 1 _ _)
     (T.orthogonal_to_both_box (weighted_form_orthogonal_to_pair O h hG 1 (hq.weight3.add hq.weight3) (generator_pencil_ne_zero _ _)) (weighted_form_orthogonal_to_pair O h hG 1 hq.weight3 (generator_pencil_ne_zero _ _)))]
   exact dist_interpField_le h hG s
 

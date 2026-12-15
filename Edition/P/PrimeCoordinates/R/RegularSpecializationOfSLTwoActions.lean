@@ -1,5 +1,5 @@
 /- Reading edition
-Extends polynomially specified SL₂ actions over infinite fields to rational functions and
+Extends polynomially specified SL2 actions over infinite fields to rational functions and
 proves compatibility with specialization at points where the matrix entries are regular.
 -/
 
@@ -23,9 +23,9 @@ structure GradedSLTwoRepresentation (K W : Type) [Field K] [AddCommGroup W] [Mod
   U : ℕ → Module.End K W
   V : ℕ → Module.End K W
   ρ : SpecialLinearGroup (Fin 2) K →* (Module.End K W)ˣ
-  rhoUpper : ∀ α, (ρ (lowerUnipotent α)).1 = ∑ l ∈ Finset.range (2 * n + 1), α ^ l • U l
-  rhoLower : ∀ β, (ρ (upperUnipotent β)).1 = ∑ l ∈ Finset.range (2 * n + 1), β ^ l • V l
-  rhoDiag : ∀ t : Kˣ, (ρ (diagonalTorus t)).1 = ∑ i ∈ Finset.Ico (-(n : ℤ)) n, (t : K) ^ (-2 * i - 1) • π i
+  rho_lower_unipotent : ∀ α, (ρ (lowerUnipotent α)).1 = ∑ l ∈ Finset.range (2 * n + 1), α ^ l • U l
+  rho_upper_unipotent : ∀ β, (ρ (upperUnipotent β)).1 = ∑ l ∈ Finset.range (2 * n + 1), β ^ l • V l
+  rho_diagonal_torus : ∀ t : Kˣ, (ρ (diagonalTorus t)).1 = ∑ i ∈ Finset.Ico (-(n : ℤ)) n, (t : K) ^ (-2 * i - 1) • π i
 def RegularAt3 (s : OnePoint K) (r : RatFunc K) : Prop := s.elim (r.intDegree ≤ 0) fun c => r.denom.eval c ≠ 0
 def regularTensorSubmodule (s : OnePoint K) (S : Submodule K W) : Submodule K (RatFunc K ⊗[K] W) :=
   Submodule.span K {w | ∃ r x, RegularAt3 s r ∧ x ∈ S ∧ w = r ⊗ₜ x}
@@ -127,10 +127,10 @@ private theorem exists_lift_to_regular {s : OnePoint K} (g : SpecialLinearGroup 
   exact g.det_coe
 private def GradedSLTwoRepresentation.rep {n : ℕ} (R : GradedSLTwoRepresentation K W n) : GenericSL2Extension.DegreeCompatible K (Module.End K W) where
   ρ := R.ρ
-  u := ⟨2 * n + 1, R.U, fun a => R.ρ (lowerUnipotent a), fun a b => by rw [GenericSL2Extension.lowerUnipotent_add, map_mul], R.rhoUpper⟩
-  v := ⟨2 * n + 1, R.V, fun a => R.ρ (upperUnipotent a), fun a b => by rw [GenericSL2Extension.upperUnipotent_add, map_mul], R.rhoLower⟩
-  hUEq _ := rfl
-  hVEq2 _ := rfl
+  u := ⟨2 * n + 1, R.U, fun a => R.ρ (lowerUnipotent a), fun a b => by rw [GenericSL2Extension.lowerUnipotent_add, map_mul], R.rho_lower_unipotent⟩
+  v := ⟨2 * n + 1, R.V, fun a => R.ρ (upperUnipotent a), fun a b => by rw [GenericSL2Extension.upperUnipotent_add, map_mul], R.rho_upper_unipotent⟩
+  lowerAction _ := rfl
+  upperAction _ := rfl
 private theorem GradedSLTwoRepresentation.exists_scalar_extension [Infinite K] {n : ℕ} (R : GradedSLTwoRepresentation K W n) (F : Type) [Field F] [Algebra K F] :
     ∃ ϱ : SpecialLinearGroup (Fin 2) F →* (Module.End F (F ⊗[K] W))ˣ,
       (∀ g : SpecialLinearGroup (Fin 2) K,
@@ -148,7 +148,7 @@ private theorem GradedSLTwoRepresentation.exists_scalar_extension [Infinite K] {
     exact Finset.sum_congr rfl fun l _ => hΘ _ _
   · rw [hMapRep, hWitness, GenericSL2Extension.PolynomialOneParamFamily.scaleParameter_val, GenericSL2Extension.PolynomialOneParamFamily.tensorEval, map_sum]
     exact Finset.sum_congr rfl fun l _ => hΘ _ _
-  · rw [hMapRep, hd, R.rep.torusUnit_val_of_weights _ (fun i => -2 * i - 1) R.π R.rhoDiag, map_sum]
+  · rw [hMapRep, hd, R.rep.torusUnit_val_of_weights _ (fun i => -2 * i - 1) R.π R.rho_diagonal_torus, map_sum]
     exact Finset.sum_congr rfl fun i _ => by rw [hΘ, Units.val_zpow_eq_zpow_val]
 theorem GradedSLTwoRepresentation.exists_graded_extension_with_bounds [Infinite K] {n : ℕ} (R : GradedSLTwoRepresentation K W n) :
     ∃ ϱ : SpecialLinearGroup (Fin 2) (RatFunc K) →* (Module.End (RatFunc K) (RatFunc K ⊗[K] W))ˣ,
@@ -187,11 +187,11 @@ theorem GradedSLTwoRepresentation.exists_graded_extension_with_bounds [Infinite 
     induction g using sl_two_induction_local_ring with
     | hl a =>
       intro w x hw
-      rw [GenericSL2Extension.map_lowerUnipotent, GenericSL2Extension.map_lowerUnipotent, hu, R.rhoUpper]
+      rw [GenericSL2Extension.map_lowerUnipotent, GenericSL2Extension.map_lowerUnipotent, hu, R.rho_lower_unipotent]
       exact hw.polynomial_action a _ _
     | hu a =>
       intro w x hw
-      rw [GenericSL2Extension.map_upperUnipotent, GenericSL2Extension.map_upperUnipotent, hWitness, R.rhoLower]
+      rw [GenericSL2Extension.map_upperUnipotent, GenericSL2Extension.map_upperUnipotent, hWitness, R.rho_upper_unipotent]
       exact hw.polynomial_action a _ _
     | hm g h hg hh =>
       intro w x hw

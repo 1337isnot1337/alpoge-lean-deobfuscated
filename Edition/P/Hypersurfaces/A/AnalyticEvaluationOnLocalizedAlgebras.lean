@@ -51,15 +51,15 @@ theorem shiftDerivation {A Y ι : Type} [CommRing A] [Algebra k A] [NormedAddCom
       Finset.sum_add_distrib, Finset.mul_sum, mul_left_comm]
 
 omit [Algebra k ℂ] in
-theorem degreeBlock {E ι : Type} [Field E] [Algebra k E] [Fintype ι] {R : Subalgebra k E} (a b : ι → R) : ((∑ i, a i * b i : R) : E) = ∑ i, (b i : E) * a i := by simp [mul_comm]
+theorem coe_sum_mul_eq_sum_mul_swap {E ι : Type} [Field E] [Algebra k E] [Fintype ι] {R : Subalgebra k E} (a b : ι → R) : ((∑ i, a i * b i : R) : E) = ∑ i, (b i : E) * a i := by simp [mul_comm]
 
 theorem det_eval_ne_zero_of_left_inverse {E ι : Type} [Field E] [Algebra k E] [Fintype ι] [DecidableEq ι] {R : Subalgebra k E} (ev : R →ₐ[k] ℂ) (V W : ι → ι → R)
     (h : ∀ i l, ∑ j, (V j l : E) * W i j = if i = l then 1 else 0) : (Matrix.of fun j i => ev (V j i)).det ≠ 0 := by
   refine Matrix.det_ne_zero_of_left_inverse (B := .of fun i j => ev (W i j)) (Matrix.ext fun i l => ?_)
-  have : ∑ j, W i j * V j l = if i = l then 1 else 0 := Subtype.ext (by rw [degreeBlock, h]; split_ifs <;> rfl)
+  have : ∑ j, W i j * V j l = if i = l then 1 else 0 := Subtype.ext (by rw [coe_sum_mul_eq_sum_mul_swap, h]; split_ifs <;> rfl)
   simp only [Matrix.mul_apply, Matrix.of_apply, ← map_mul, ← map_sum, this, Matrix.one_apply, apply_ite ev, map_one, map_zero]
 
-theorem continuous_level_four_map {Y ι : Type} [TopologicalSpace Y] {U : Set Y} {f : Y → ι → ι → ℂ} (h : ∀ j i, ContinuousOn (f · j i) U) : ContinuousOn (fun y => Matrix.of (f y)) U :=
+theorem continuous_on_matrix_of_entries {Y ι : Type} [TopologicalSpace Y] {U : Set Y} {f : Y → ι → ι → ℂ} (h : ∀ j i, ContinuousOn (f · j i) U) : ContinuousOn (fun y => Matrix.of (f y)) U :=
   continuousOn_pi.2 fun j => continuousOn_pi.2 (h j)
 
 variable {p : ℕ}
@@ -68,7 +68,7 @@ theorem hCoeffEq7 (S : Polynomial (MvPolynomial (Fin p) k)) (y : Fin p → ℂ) 
   rw [Polynomial.eval₂_map]
   exact congrArg (S.eval₂ · t) (RingHom.ext fun g => (MvPolynomial.eval_map _ y g).symm)
 
-theorem hAnalytic2 (S : Polynomial (MvPolynomial (Fin p) k)) {σ : (Fin p → ℂ) → ℂ} {y : Fin p → ℂ} (h : AnalyticAt ℂ σ y) :
+theorem analytic_at_aeval_tower (S : Polynomial (MvPolynomial (Fin p) k)) {σ : (Fin p → ℂ) → ℂ} {y : Fin p → ℂ} (h : AnalyticAt ℂ σ y) :
     AnalyticAt ℂ (fun y => Polynomial.aevalTower (MvPolynomial.aeval y : MvPolynomial (Fin p) k →ₐ[k] ℂ) (σ y) S) y := by
   simp only [hCoeffEq7, Polynomial.eval₂_eq_sum_range]
   exact Finset.analyticAt_fun_sum _ fun i _ => (AnalyticOnNhd.eval_mvPolynomial _ y trivial).mul (h.pow i)

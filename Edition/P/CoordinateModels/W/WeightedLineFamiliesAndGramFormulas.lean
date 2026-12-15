@@ -146,7 +146,7 @@ private theorem isAdmissibleWeight_low (hγ : isWindowWeight p γ) (j i : ℕ) :
 include S in
 private theorem gram_weightedDigitSum_low (hγ : isWindowWeight p γ) (hE : Uniform2 E) {j j' : ℕ} (hj : j ≤ n) :
     pairing2 (weighted_digit_sum_mem D n (low γ j) E) (weighted_digit_sum_mem D n (low γ j') E) = (min j j' : ℕ) * logInner p γ γ := by
-  rw [(weighted_digit_sum_linear_and_gram (isAdmissibleWeight_low hγ j) (isAdmissibleWeight_low hγ j') 1 hE).2.2, D.measure_eq_canonical (le_trans (by norm_num) S.hLarge),
+  rw [(weighted_digit_sum_linear_and_gram (isAdmissibleWeight_low hγ j) (isAdmissibleWeight_low hγ j') 1 hE).2.2, D.measure_eq_canonical (le_trans (by norm_num) S.hScaledBound8),
     ← Finset.sum_subset (Finset.range_mono ((min_le_left j j').trans hj)) fun i _ hi => by
       rcases min_le_iff.1 (not_lt.1 (Finset.mem_range.not.1 hi)) with h | h <;> simp [low, h.not_gt],
     Finset.sum_congr rfl (g := fun _ => logInner p γ γ) fun i hi => by

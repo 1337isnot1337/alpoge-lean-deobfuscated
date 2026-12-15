@@ -50,15 +50,15 @@ def sum_product_of_injective_placement (r : ℕ) : ℕ → AuxVar2 r
   | _ + 1 => AuxVar2.c
 
 def baseMultiplicity (m : ℕ) : ℕ := 8 * (m + 1) ^ 2
-def finiteRenamingGroup (d κ j : ℕ) : ℕ := (8 * d) ^ j * (κ + 1)
+def degreeStepFactor (d κ j : ℕ) : ℕ := (8 * d) ^ j * (κ + 1)
 def vanishingOrders (d s l m κ : ℕ) : ℕ → ℕ
   | 0 => baseMultiplicity m * (l - (2 * s + 1))
-  | j + 1 => finiteRenamingGroup d κ (j + 1)
+  | j + 1 => degreeStepFactor d κ (j + 1)
 def indicatorWeight (d r s l m κ : ℕ) (τ : AuxVar2 r → ℝ) : ℕ → ℝ
   | 0 => d * baseMultiplicity m * ((τ AuxVar2.prodA + τ AuxVar2.prodB) * (l + s) + (τ AuxVar2.unitA + τ AuxVar2.unitB) * (l + 2 * s * r))
   | j + 1 => d * κ * max (τ AuxVar2.a) (max (τ AuxVar2.b) (τ AuxVar2.c)) +
-      ((d - 1) * τ AuxVar2.c + τ AuxVar2.m) * ∑ i ∈ Finset.range (j + 1), (finiteRenamingGroup d κ (i + 1) : ℝ)
-def requiredDegree (d r s l m κ : ℕ) : ℕ := 100 * d * r ^ 4 * (baseMultiplicity m * (l + s + 1) + finiteRenamingGroup d κ (d + 1))
+      ((d - 1) * τ AuxVar2.c + τ AuxVar2.m) * ∑ i ∈ Finset.range (j + 1), (degreeStepFactor d κ (i + 1) : ℝ)
+def requiredDegree (d r s l m κ : ℕ) : ℕ := 100 * d * r ^ 4 * (baseMultiplicity m * (l + s + 1) + degreeStepFactor d κ (d + 1))
 
 def auxiliaryPolynomialExists (s l m κ : ℕ) : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [Infinite K] [CharP K p] (r : ℕ), r < p → κ < p →
@@ -80,7 +80,7 @@ def nullMembershipStatement : Prop :=
 section Field
 variable {F : Type} [Field F] [NumberField F]
 def logHouse (x : 𝓞 F) : ℝ := Real.log (max 1 (house (x : F)))
-def lD2 (F : Type) [Field F] [NumberField F] : ℝ := 1 + Real.log |(discr F : ℝ)|
+def onePlusLogAbsDiscriminant (F : Type) [Field F] [NumberField F] : ℝ := 1 + Real.log |(discr F : ℝ)|
 
 structure FactorizationData (d r : ℕ) (δ h o : ℝ) (z : AuxVar2 r → 𝓞 F) : Prop where
   rel : ∀ i, aeval z (rel r i) = 0
@@ -89,7 +89,7 @@ structure FactorizationData (d r : ℕ) (δ h o : ℝ) (z : AuxVar2 r → 𝓞 F
   hundred_le_lam : ∀ x ∈ ({AuxVar2.prodA, AuxVar2.prodB, AuxVar2.a, AuxVar2.b, AuxVar2.c} : Set (AuxVar2 r)), logHouse (z x) ≤ h + o
   unit : logHouse (z AuxVar2.unitA) ≤ h / r + o ∧ logHouse (z AuxVar2.unitB) ≤ h / r + o
   small : logHouse (z AuxVar2.m) ≤ o
-  hNormHeight2 : d * (h - o) ≤ integerLogHeight (Algebra.norm ℤ (z AuxVar2.c))
+  nc : d * (h - o) ≤ integerLogHeight (Algebra.norm ℤ (z AuxVar2.c))
   lo : d * (logHouse (z AuxVar2.prodA) + logHouse (z AuxVar2.prodB) + h * (δ - 6 / r) - o) ≤ integerLogHeight (Algebra.norm ℤ (z AuxVar2.energy))
   hi : integerLogHeight (Algebra.norm ℤ (z AuxVar2.energy)) ≤ 10 * d * h
 end Field
@@ -97,16 +97,16 @@ end Field
 def factorizationStatement (cF : ℕ → ℕ → ℕ) : Prop :=
   ∀ (F : Type) [Field F] [NumberField F] (d r : ℕ), Module.finrank ℚ F = d → 2 ≤ r →
     ∀ (δ : ℝ) (x : F), 0 < δ → δ ≤ 1 → x ≠ 0 → x ≠ 1 → StatementData.logarithmicRadical2 x ≤ (1 - δ) * StatementData.ht x →
-      cF d r * lD2 F ≤ StatementData.ht x →
-      ∃ (h : ℝ) (z : AuxVar2 r → 𝓞 F), StatementData.ht x ≤ h ∧ FactorizationData d r (δ / 2 ^ (d + 2)) h (cF d r * lD2 F) z
+      cF d r * onePlusLogAbsDiscriminant F ≤ StatementData.ht x →
+      ∃ (h : ℝ) (z : AuxVar2 r → 𝓞 F), StatementData.ht x ≤ h ∧ FactorizationData d r (δ / 2 ^ (d + 2)) h (cF d r * onePlusLogAbsDiscriminant F) z
 
 def exponentR (d t : ℕ) : ℕ := 22 * (t + 2) * 2 ^ (d + 2)
-def lambdaNNReal (s d t : ℕ) : ℕ := 40 * (s + 1) * (t + 2) * 2 ^ (d + 2)
+def certificateScaleIndex (s d t : ℕ) : ℕ := 40 * (s + 1) * (t + 2) * 2 ^ (d + 2)
 def heightThreshold2 (cF : ℕ → ℕ → ℕ) (d t J₀ Q : ℕ) : ℕ := exponentR d t * cF d (exponentR d t) + J₀ + Q + 1
 
 def mainHeightStatement : Prop :=
-  ∀ (cF : ℕ → ℕ → ℕ), factorizationStatement cF → nullMembershipStatement → ∀ s m κ d t J₀ Q : ℕ, 1 ≤ d → auxiliaryPolynomialExists s (lambdaNNReal s d t) m κ →
-    NumberFieldPrimeSelectionBound d (AuxVar2 (exponentR d t)) (Fin 7) (m + 1) (d + 1) (requiredDegree d (exponentR d t) s (lambdaNNReal s d t) m κ) J₀ Q →
+  ∀ (cF : ℕ → ℕ → ℕ), factorizationStatement cF → nullMembershipStatement → ∀ s m κ d t J₀ Q : ℕ, 1 ≤ d → auxiliaryPolynomialExists s (certificateScaleIndex s d t) m κ →
+    NumberFieldPrimeSelectionBound d (AuxVar2 (exponentR d t)) (Fin 7) (m + 1) (d + 1) (requiredDegree d (exponentR d t) s (certificateScaleIndex s d t) m κ) J₀ Q →
     StatementData.FieldInequalityAt d (1 / (t + 1)) (heightThreshold2 cF d t J₀ Q)
 
 end ArithmeticCore.HeightElimination

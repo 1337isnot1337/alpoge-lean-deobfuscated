@@ -11,7 +11,7 @@ open CategoryTheory AlgebraicGeometry Matrix AbelianVarietyArithmetic
 variable {f f' : ℂ → ℂ → ℂ}
 namespace ComplexPointBaseChange
 
-theorem ev_map_algHom {Y : Scheme.{0}} (σ : ℂ →+* ℂ) (x : Spec (.of ℂ) ⟶ Y) (U : Y.Opens)
+theorem eval_commutes_with_ring_hom {Y : Scheme.{0}} (σ : ℂ →+* ℂ) (x : Spec (.of ℂ) ⟶ Y) (U : Y.Opens)
     (h' : ⊤ ≤ (Hypotheses.specMap2 σ ≫ x) ⁻¹ᵁ U) :
     ⊤ ≤ x ⁻¹ᵁ U ∧ ∀ s, Hypotheses.ev (Hypotheses.specMap2 σ ≫ x) U s = σ (Hypotheses.ev x U s) := by
   have h : ⊤ ≤ x ⁻¹ᵁ U := fun y _ => by

@@ -75,12 +75,12 @@ variable {K : Type} [Field K] {W : EquivariantModel K} {σ Γ : Type} {Z : σ �
 theorem zero_inFixedPolar : InFixedPolar (0 : W.M.F) := fun p _ => (inner_zero_left2 p).le
 structure PolarFixedPair (E : SampleDomain → Γ) (x x' : W.M.F) : Prop where
   outputNode : InFixedPolar x
-  hxPrime : InFixedPolar x'
+  polarRight : InFixedPolar x'
   box : InFixedPolar (x ⊞₂ x')
   fix : Invariant2 E x
   fix' : Invariant2 E x'
 theorem PolarFixedPair.symm {E : SampleDomain → Γ} {x x' : W.M.F} (h : PolarFixedPair E x x') : PolarFixedPair E x' x :=
-  ⟨h.hxPrime, h.outputNode, box_comm x x' ▸ h.box, h.fix', h.fix⟩
+  ⟨h.polarRight, h.outputNode, box_comm x x' ▸ h.box, h.fix', h.fix⟩
 theorem polarFixedPair_zero {E : SampleDomain → Γ} {x : W.M.F} (h : InFixedPolar x) (hx : Invariant2 E x) : PolarFixedPair E x 0 :=
   ⟨h, zero_inFixedPolar, by rwa [box_zero], hx, (stabilizer_fixed_closed_subcone E).1.zero⟩
 theorem polarFixedPair_self {E : SampleDomain → Γ} {x : W.M.F} (h : InFixedPolar x) (hx : Invariant2 E x) : PolarFixedPair E x x :=
@@ -106,7 +106,7 @@ theorem finsetBoxSum_polarFixed_of_indep (hDataZ : mutuallyIndep fun i : s => Z 
     (x := fun i => x i) (x' := fun i => x' i) (fun i => ⟨1, 0, by simp⟩) (fun i => ⟨0, 1, by simp⟩)
     (stabilizer_fixed_closed_subcone E).1.zero (stabilizer_fixed_closed_subcone E).1.zero
   rw [(hasCommonFlatCone_of_indep hDataZ fun i hi => ⟨(hx i hi).outputNode, (hx i hi).fix⟩).coe,
-    (hasCommonFlatCone_of_indep hDataZ fun i hi => ⟨(hx i hi).hxPrime, (hx i hi).fix'⟩).coe,
+    (hasCommonFlatCone_of_indep hDataZ fun i hi => ⟨(hx i hi).polarRight, (hx i hi).fix'⟩).coe,
     (hasCommonFlatCone_of_indep hDataZ (x := fun i => x i ⊞₂ x' i) fun i hi =>
       ⟨(hx i hi).box, (stabilizer_fixed_closed_subcone _).1.box _ (hx i hi).fix _ (hx i hi).fix'⟩).coe, ← Finset.sum_coe_sort]
   exact ⟨h₁, by simpa using h₂, h₃⟩

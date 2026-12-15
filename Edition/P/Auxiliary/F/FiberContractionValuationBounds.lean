@@ -84,9 +84,9 @@ theorem exists_contraction_val_ge (F : TensorValuation P₀) (p₀ : P₀) {R : 
   rw [hR]
   exact (congrArg (applyKernel K') hz).trans (applyKernel_zero _)
 
-theorem contractFibers_vectorTimesRow {embed4 : V' → P₀} {y : V → P₀ ⊕ J} {φ : J → (∀ p, sumFamily X' X p) → ℚ}
-    (hφ : DependsOnFibers (Sum.elim (Sum.inl ∘ embed4) y) φ) (a₀ : ∀ v, X' v) (U : (∀ v, X' v) → ℚ) (S : (∀ v, X v) → ℚ) :
-    contractFibers (Sum.elim (Sum.inl ∘ embed4) y) φ (tensorProduct U S) = tensorProduct U (contractFibers y (fun j x => φ j (exists_pow_eval_lower_bound a₀ x)) S) := by
+theorem contractFibers_vectorTimesRow {yPrime3 : V' → P₀} {y : V → P₀ ⊕ J} {φ : J → (∀ p, sumFamily X' X p) → ℚ}
+    (hφ : DependsOnFibers (Sum.elim (Sum.inl ∘ yPrime3) y) φ) (a₀ : ∀ v, X' v) (U : (∀ v, X' v) → ℚ) (S : (∀ v, X v) → ℚ) :
+    contractFibers (Sum.elim (Sum.inl ∘ yPrime3) y) φ (tensorProduct U S) = tensorProduct U (contractFibers y (fun j x => φ j (exists_pow_eval_lower_bound a₀ x)) S) := by
   classical
   funext x
   simp only [contractFibers, tensorProduct, sum_appendCoordinates, mul_sum]
@@ -104,13 +104,13 @@ theorem val_vectorTimesRow (F : TensorValuation P) {S : (∀ v, X v) → ℚ} {T
   F.val_disjoint_prod_eq_add (W := sumFamily X X') S T hS hT (fun _ => .refl _) (fun _ => .refl _) (Sum.elim y y')
 
 theorem exists_restriction_val_le_add (F : TensorValuation P₀) (p₀ : P₀) {E : Type} {Y : E → Type} [Fintype E] [DecidableEq E]
-    [∀ v, Fintype (Y v)] {R : (∀ v, Y v) → ℚ} {yR : E → P₀} {U : (∀ v, X' v) → ℚ} {embed4 : V' → P₀}
+    [∀ v, Fintype (Y v)] {R : (∀ v, Y v) → ℚ} {yR : E → P₀} {U : (∀ v, X' v) → ℚ} {yPrime3 : V' → P₀}
     {T : StructuralData B Z W V X} {y : V → P₀ ⊕ J}
-    (h : LocallyRestricts (StructuralData.trivialGrading B R) (Sum.inl ∘ yR) (gradedOuterProduct (StructuralData.trivialGrading B U) T) (Sum.elim (Sum.inl ∘ embed4) y)) (h0 : R ≠ 0) :
+    (h : LocallyRestricts (StructuralData.trivialGrading B R) (Sum.inl ∘ yR) (gradedOuterProduct (StructuralData.trivialGrading B U) T) (Sum.elim (Sum.inl ∘ yPrime3) y)) (h0 : R ≠ 0) :
     ∃ R' : (∀ v, X v) → ℚ, R' ≠ 0 ∧ LocallyRestricts (StructuralData.trivialGrading B R') (Sum.inl ∘ to_combined_input p₀ y) T y ∧
-      F.val (mkLabeled R yR) ≤ F.val (mkLabeled U embed4) + F.val (mkLabeled R' (to_combined_input p₀ y)) := by
-  have h' : LocallyRestricts (gradedOuterProduct (StructuralData.trivialGrading B U) T) (Sum.elim (Sum.inl ∘ embed4) y)
-      (fun z w => tensorProduct U (T z w) : StructuralData B Z W _ _) (Sum.elim (Sum.inl ∘ embed4) y) :=
+      F.val (mkLabeled R yR) ≤ F.val (mkLabeled U yPrime3) + F.val (mkLabeled R' (to_combined_input p₀ y)) := by
+  have h' : LocallyRestricts (gradedOuterProduct (StructuralData.trivialGrading B U) T) (Sum.elim (Sum.inl ∘ yPrime3) y)
+      (fun z w => tensorProduct U (T z w) : StructuralData B Z W _ _) (Sum.elim (Sum.inl ∘ yPrime3) y) :=
     LocallyRestricts.reindex_pullback (Equiv.punitProd Z) Prod.snd (g := id) (fun v _ _ h => h v rfl) fun _ _ _ => rfl
   obtain ⟨u, θ, φ, hφ, hBound, hle⟩ := exists_contraction_val_ge F p₀ (h.trans h') h0
   have hc : StructuralData.weightedContraction (fun z w => tensorProduct U (T z w) : StructuralData B Z W _ _) u θ = tensorProduct U (T.weightedContraction u θ) := by

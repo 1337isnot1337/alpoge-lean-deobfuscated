@@ -11,7 +11,7 @@ theorem branchSelector : Primrec Nat.factorial := (Primrec.nat_rec₁ (f := fun 
   induction n with
   | zero => rfl
   | succ n ih => rw [Nat.factorial_succ, ← ih]
-theorem constantLift {C : ℕ → ℕ → ℕ} (auxiliaryOffset : Computable₂ C) {B : ℕ → ℕ} (modelInst : Computable B) : ∃ f : ℕ → ℕ → ℕ, Computable₂ f ∧ ∀ n m, 0 < f n m ∧ ∃ s, n ≤ s ∧ 2 * (C n m + 1) * (n + 3) ≤ s ∧
+theorem exists_computable_common_multiple {C : ℕ → ℕ → ℕ} (auxiliaryOffset : Computable₂ C) {B : ℕ → ℕ} (modelInst : Computable B) : ∃ f : ℕ → ℕ → ℕ, Computable₂ f ∧ ∀ n m, 0 < f n m ∧ ∃ s, n ≤ s ∧ 2 * (C n m + 1) * (n + 3) ≤ s ∧
     (n + 1) * (2 * (C n m + 1) * (n + 3) * (n + 1)) ^ n ≤ s ∧ ∀ l > 0, l ≤ 2 * C n m ∨ l ≤ B s → l ∣ f n m := by
   have hPowPrimrec : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) := Primrec₂.unpaired'.1 Nat.Primrec.pow
   have n1 : Primrec fun p : ℕ × ℕ => p.1 + 1 := Primrec.succ.comp Primrec.fst

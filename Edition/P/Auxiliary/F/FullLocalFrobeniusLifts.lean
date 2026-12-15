@@ -38,7 +38,7 @@ variable {Z : Full2} {ℓ : ℕ} (hℓ : ℓ.Prime) (D : Z.Local2 ℓ)
 include hℓ
 
 private theorem placeEmbedding_isEnvelope {x : PartitionPath CoordSlot} (hx : x.IsAdapted2) : D.placeEmbedding.IsFiltrationLift (Z.F x) (D.R.U x) := by
-  simpa only [PlaceEmbedding.IsFiltrationLift, D.hFrobStep x _ hx] using
+  simpa only [PlaceEmbedding.IsFiltrationLift, D.step_eq_of_adapted x _ hx] using
     D.R.isClosedLUB_shifted_upper_rays finite_support_chain_closure (Z.model.nestedBound_at_prime hℓ).additionLawsExistIff (Z.adapted_delta_condition_of_realization hℓ D.R) hx
 
 private theorem measure_sup_shift_eq {x x' : PartitionPath CoordSlot} (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) (β β' : ℝ) :
@@ -75,7 +75,7 @@ theorem frobeniusLift_sup_eq {x x' : PartitionPath CoordSlot} (hx : x.IsAdapted2
   have mem : ∀ S : Z.M.Sub Unit, D.placeEmbedding.transferMap S ∈ D.R.T.C Unit := fun S => (D.placeEmbedding.pure S).1.1
   refine le_antisymm (Closed2.le_of_le_joinShiftedUnit (mem _) ((D.R.T.C _).sup_mem (mem _) (mem _)) fun φ => ?_)
     (D.placeEmbedding.transferMap.mono.le_map_sup _ _)
-  rw [D.hFrobStep x b hx, D.hFrobStep x' b' hx', Closed2.joinShiftedUnit, sup_sup_distrib_right]
+  rw [D.step_eq_of_adapted x b hx, D.step_eq_of_adapted x' b' hx', Closed2.joinShiftedUnit, sup_sup_distrib_right]
   exact D.R.T.toStrictMeasuredSystem.le_of_asymptotic_const (((D.adapted_path_eventual_comparison hℓ hx b φ).sup2 (D.adapted_path_eventual_comparison hℓ hx' b' φ)).mono
     (.of_forall (D.frobeniusLift_sup_le hℓ hx hx' b b')) (.of_forall fun _ => le_rfl))
 
@@ -84,7 +84,7 @@ theorem growthRate_span_pow_eq_listSum {m : ℕ} (c : DisjointCopySystem m) {ρ 
     D.R.T.growthRate (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => D.R.upperRay (c.pow (x i)) (a i)) =
       D.R.T.growthRate (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => D.R.upperRay (PartitionPath.listSum2 (List.ofFn (x i))) (a i)) := by
   have key := D.R.ray_span_shift_overlap_scale finite_support_chain_closure (Z.model.nestedBound_at_prime hℓ).additionLawsExistIff (Z.adapted_delta_condition_of_realization hℓ D.R)
-    (kappa := {y : Fin m → PartitionPath CoordSlot // ∀ j, (y j).Adapted2 (c.I j)}) (fun y => PartitionPath.listSum2 (List.ofFn y.1))
+    (integerShift := {y : Fin m → PartitionPath CoordSlot // ∀ j, (y j).Adapted2 (c.I j)}) (fun y => PartitionPath.listSum2 (List.ofFn y.1))
     (fun y => c.pow y.1) (fun y => (c.finite_support_pow_and_list_sum y.2).2) (fun y => (c.finite_support_pow_and_list_sum y.2).1)
     ⟨⟨fun _ => PartitionPath.topPath, fun _ => PartitionPath.supported_zero⟩, c.pow_and_list_sum_zero.2, c.pow_and_list_sum_zero.1⟩ 1 one_pos
     (fun v y ξ β hξ hBeta => by

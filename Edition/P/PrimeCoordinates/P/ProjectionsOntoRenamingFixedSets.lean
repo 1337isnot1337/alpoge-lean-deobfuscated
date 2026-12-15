@@ -61,14 +61,14 @@ theorem proj_fixedOutside_eq_empty {o : X} (ho : ∀ g : RenamingGroup, g • o 
     refine proj_closure_mem_of_dist_le (L := {y | g • y = y}) hD
       (isClosed_eq (isometry_smul X g).continuous continuous_id) u fun y hy => ?_
     obtain ⟨J, hy⟩ := Set.mem_iUnion.1 hy
-    obtain ⟨σ, J', remove_basic_tensor, hσ⟩ := exists_involutive_swap_disjoint (J \ A) (A ∪ I')
-    simp only [Finset.disjoint_union_right] at remove_basic_tensor
-    have hA : Disjoint A (J \ A ∪ J') := Finset.disjoint_union_right.2 ⟨Finset.disjoint_sdiff, remove_basic_tensor.2.1.symm⟩
+    obtain ⟨σ, J', hJPrimeSpec, hσ⟩ := exists_involutive_swap_disjoint (J \ A) (A ∪ I')
+    simp only [Finset.disjoint_union_right] at hJPrimeSpec
+    have hA : Disjoint A (J \ A ∪ J') := Finset.disjoint_union_right.2 ⟨Finset.disjoint_sdiff, hJPrimeSpec.2.1.symm⟩
     have mem := swap_smul_mem_fixedOutside hQ hσ hA hy
-    refine ⟨σ • y, sub J' remove_basic_tensor.2.1 mem, mem g I' q hg remove_basic_tensor.2.2.symm, le_of_eq ?_⟩
+    refine ⟨σ • y, sub J' hJPrimeSpec.2.1 mem, mem g I' q hg hJPrimeSpec.2.2.symm, le_of_eq ?_⟩
     rw [← dist_smul σ u y, hu σ _ hσ.renaming.1 hA]
-  have target_matches : ∀ J, Disjoint J A → proj (fixedOutside X Q J) u = proj (closure D) u := fun J hIndexJ =>
+  have hProjEq : ∀ J, Disjoint J A → proj (fixedOutside X Q J) u = proj (closure D) u := fun J hIndexJ =>
     proj_eq_of_subset_of_proj_mem (cc J) hD ((sub J hIndexJ).trans subset_closure) (fixedOutside_mono Q (Finset.empty_subset J) fixed)
-  rw [target_matches J hIndexJ, target_matches ∅ (Finset.disjoint_empty_left A)]
+  rw [hProjEq J hIndexJ, hProjEq ∅ (Finset.disjoint_empty_left A)]
 
 end AuxiliaryTheory.PrimeCoordinates.RenamingInvariance

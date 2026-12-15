@@ -39,7 +39,7 @@ theorem card_mul_triple_le_gram_combine (hNonzero : α ≠ γ) {b : σ × Λ × 
   refine Finset.sum_congr rfl fun v _ => ?_
   rw [const s, ← const v, gram_comb_eq_triple_form 𝒥 (nondegenerate_shear hE hNonzero v), triple_form_comm]
 
-theorem decomposed_pair_estimate (hNonzero : α ≠ γ) (hK : 𝒥.SatisfiesFiberIdentity) (hη : 0 < η) (hHalf : η < 1 / 4) {L : ℝ}
+theorem decomposed_pair_estimate (hNonzero : α ≠ γ) (hK : 𝒥.SatisfiesFiberIdentity) (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) {L : ℝ}
     (hl : ∀ x ∈ Λ, 0 < x ∧ upperWindow η x ≤ L) {b w : σ × Λ × Fin n → ℝ≥0} (hb : ∀ l m, importedHeightGapProof α γ b l m = 0)
     {c : Fin n → ℝ≥0} (hc : ∀ j, c j ≤ 1)
     (hw : w = b + ∑ x : Λ × Fin n, c x.2 • (lo η x.1).toNNReal • squareInterp α γ x.1 x.2)
@@ -58,7 +58,7 @@ theorem decomposed_pair_estimate (hNonzero : α ≠ γ) (hK : 𝒥.SatisfiesFibe
     have hEraseSumEq : ∀ l m, importedHeightGapProof α γ (b + ∑ y ∈ Finset.univ.erase x, P y) l m = ∑ y ∈ Finset.univ.erase x,
         (c y.2 : ℝ) * ((lo η y.1).toNNReal * if l = y.1 ∧ m = y.2 then 1 else 0) := fun l m => by
       simp only [tail_diff_add, hb, tail_diff_finset_sum, P, tail_diff_smul, tail_diff_pair_weight hNonzero, zero_add]
-    have := pair_step_lower_bound 𝒥 hE hNonzero hK hη hHalf x.1 x.2 (hl _ x.1.2) (hc x.2) (fun l m => by rw [hEraseSumEq]; positivity)
+    have := pair_step_lower_bound 𝒥 hE hNonzero hK hη eta_le_one_div_fifty x.1 x.2 (hl _ x.1.2) (hc x.2) (fun l m => by rw [hEraseSumEq]; positivity)
       (by
         rw [hEraseSumEq]
         refine Finset.sum_eq_zero fun y hy => ?_
@@ -82,28 +82,28 @@ theorem decomposed_pair_estimate (hNonzero : α ≠ γ) (hK : 𝒥.SatisfiesFibe
   rw [norm, mul_add]
   linarith
 
-theorem norm_comb_patch_le (hη : 0 < η) (hHalf : η < 1 / 4) {L : ℝ} (hl : ∀ x ∈ Λ, 0 < x ∧ upperWindow η x ≤ L)
+theorem norm_comb_patch_le (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) {L : ℝ} (hl : ∀ x ∈ Λ, 0 < x ∧ upperWindow η x ≤ L)
     (a : σ × Fin n → ℝ≥0) : MetricCone.norm2 (𝒥.comb E (patchState η Λ a)) ≤ n * ((∑ q, a q : ℝ) * (Λ.card * L)) := by
-  refine (norm_comb_le_total_weight 𝒥 hE (log_nonneg2 hη hHalf) (variance_le_one hη hHalf) _).trans ?_
+  refine (norm_comb_le_total_weight 𝒥 hE (log_nonneg2 hη eta_le_one_div_fifty) (variance_le_one hη eta_le_one_div_fifty) _).trans ?_
   gcongr
   have exists_bounded_tagged_contractions : ∑ l : Λ, lo η l ≤ Λ.card * L := by
     rw [Finset.sum_coe_sort Λ, ← nsmul_eq_mul]
     exact Finset.sum_le_card_nsmul _ _ _ fun x hx => (lo_le_upper hη (hl x hx).1).trans (hl x hx).2
   refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left exists_bounded_tagged_contractions (by positivity))
-  simp only [Fintype.sum_prod_type, patchState, NNReal.coe_mul, coe_to_nnreal_lo hHalf fun x hx => (hl x hx).1, Finset.sum_mul]
+  simp only [Fintype.sum_prod_type, patchState, NNReal.coe_mul, coe_to_nnreal_lo eta_le_one_div_fifty fun x hx => (hl x hx).1, Finset.sum_mul]
   refine Finset.sum_congr rfl fun δ _ => ?_
   rw [Finset.sum_comm]
   simp only [Finset.mul_sum]
 
 omit hE
 
-theorem card_mul_bound_nonneg (hη : 0 < η) (hHalf : η < 1 / 4) {L : ℝ} (hl : ∀ x ∈ Λ, 0 < x ∧ upperWindow η x ≤ L) :
+theorem card_mul_bound_nonneg (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) {L : ℝ} (hl : ∀ x ∈ Λ, 0 < x ∧ upperWindow η x ≤ L) :
     0 ≤ Λ.card * L := by
   rw [← nsmul_eq_mul]
-  refine (Finset.sum_nonneg fun x hx => (lo_pos hHalf (hl x hx).1).le).trans ?_
+  refine (Finset.sum_nonneg fun x hx => (lo_pos eta_le_one_div_fifty (hl x hx).1).le).trans ?_
   exact Finset.sum_le_card_nsmul _ _ _ fun x hx => (lo_le_upper hη (hl x hx).1).trans (hl x hx).2
 
-theorem combined_error_le_geometric {n k m p : ℕ} {S H L : ℝ} (hS : 0 ≤ S) (hLogQLe : 0 ≤ m * L) (hH : H ≤ k * (n * (S * (m * L)))) :
+theorem combined_error_le_geometric {n k m p : ℕ} {S H L : ℝ} (hS : 0 ≤ S) (hMulNonneg4 : 0 ≤ m * L) (hH : H ≤ k * (n * (S * (m * L)))) :
     m * n * (2 * (k * (2 + 2 * n) * L ^ 2 + H * L) / p) ≤
       2 * n * k * (2 + 2 * n + n * S) * (m + 1) ^ 2 * L ^ 2 / p := by
   have hm : (0 : ℝ) ≤ m := m.cast_nonneg

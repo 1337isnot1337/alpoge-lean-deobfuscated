@@ -17,7 +17,7 @@ variable {P Q : ℕ → (ℕ → Prop) → Prop} {f : ℕ → ℕ}
 
 theorem primrec_two_pow : Primrec fun a : ℕ => 2 ^ a := (Primrec₂.unpaired'.1 Nat.Primrec.pow).comp (.const 2) .id
 
-theorem Good.pairSub (hf : Primrec f) : Good fun e t => t (f e) :=
+theorem Good.oracle_query (hf : Primrec f) : Good fun e t => t (f e) :=
   ⟨fun e => f e + 1, fun e u => u / 2 ^ f e % 2 = 1, Primrec.succ.comp hf, Primrec.eq.comp (Primrec.nat_mod.comp
     (Primrec.nat_div.comp .snd (primrec_two_pow.comp (hf.comp .fst))) (.const 2)) (.const 1), fun _ _ _ h => h _ (Nat.lt_succ_self _)⟩
 
@@ -35,15 +35,15 @@ theorem Good.comp (hf : Primrec f) : Good P → Good fun e t => P (f e) t
 theorem Good.congr (h : Good P) (e : ∀ e t, P e t ↔ Q e t) : Good Q :=
   (funext fun a => funext fun t => propext (e a t) : P = Q) ▸ h
 
-theorem Good.imp_of_const (h : Good P) (h' : Good Q) : Good fun e t => P e t → Q e t :=
+theorem Good.imp2 (h : Good P) (h' : Good Q) : Good fun e t => P e t → Q e t :=
   (h.conj2 h'.negation).negation.congr fun _ _ => by tauto
 
 theorem Good.iff (h : Good P) (h' : Good Q) : Good fun e t => P e t ↔ Q e t :=
-  ((h.imp_of_const h').conj2 (h'.imp_of_const h)).congr fun _ _ => iff_iff_implies_and_implies.symm
+  ((h.imp2 h').conj2 (h'.imp2 h)).congr fun _ _ => iff_iff_implies_and_implies.symm
 
-theorem Good.true : Good fun _ _ => True := ((Good.pairSub .id).imp_of_const (Good.pairSub .id)).congr fun _ _ => by simp
+theorem Good.true : Good fun _ _ => True := ((Good.oracle_query .id).imp2 (Good.oracle_query .id)).congr fun _ _ => by simp
 
-theorem Good.basis_form_evaluation_consequence (h : Good P) (H : ∀ k t, ∃ e, ¬ P (Nat.pair k e) t) :
+theorem Good.exists_computable_counterexample_bound (h : Good P) (H : ∀ k t, ∃ e, ¬ P (Nat.pair k e) t) :
     ∃ G : ℕ → ℕ, Computable G ∧ ∀ k t, ∃ e ≤ G k, ¬ P (Nat.pair k e) t := by
   classical
   obtain ⟨b, p, hb, hp, h⟩ := h
@@ -79,16 +79,16 @@ theorem Good.basis_form_evaluation_consequence (h : Good P) (H : ∀ k t, ∃ e,
   rw [Nat.testBit_eq_decide_div_mod_eq, decide_eq_decide] at this
   exact this.symm
 
-def selectByRank (e i : ℕ) : ℕ := ((fun e : ℕ => e.unpair.2)^[i] e).unpair.1
-theorem decodeArg_succ (e i : ℕ) : selectByRank e (i + 1) = selectByRank e.unpair.2 i := rfl
-@[simp] theorem decodeArg_pair_zero (x e : ℕ) : selectByRank (Nat.pair x e) 0 = x := by simp [selectByRank]
-@[simp] theorem decodeArg_pair_succ (x e i : ℕ) : selectByRank (Nat.pair x e) (i + 1) = selectByRank e i := by rw [decodeArg_succ, Nat.unpair_pair]
-theorem decodeArg_le (e i : ℕ) : selectByRank e i ≤ e := by
+def decodeEntry2 (e i : ℕ) : ℕ := ((fun e : ℕ => e.unpair.2)^[i] e).unpair.1
+theorem decodeArg_succ (e i : ℕ) : decodeEntry2 e (i + 1) = decodeEntry2 e.unpair.2 i := rfl
+@[simp] theorem decodeArg_pair_zero (x e : ℕ) : decodeEntry2 (Nat.pair x e) 0 = x := by simp [decodeEntry2]
+@[simp] theorem decodeArg_pair_succ (x e i : ℕ) : decodeEntry2 (Nat.pair x e) (i + 1) = decodeEntry2 e i := by rw [decodeArg_succ, Nat.unpair_pair]
+theorem decodeArg_le (e i : ℕ) : decodeEntry2 e i ≤ e := by
   induction i generalizing e with
   | zero => exact Nat.unpair_left_le e
   | succ i ih => exact (ih _).trans (Nat.unpair_right_le e)
 theorem primrec_unpair_right : Primrec fun e : ℕ => e.unpair.2 := Primrec.snd.comp .unpair
-theorem primrec_decodeArg (i : ℕ) : Primrec fun e => selectByRank e i := by
+theorem primrec_decodeArg (i : ℕ) : Primrec fun e => decodeEntry2 e i := by
   induction i with
   | zero => exact Primrec.fst.comp .unpair
   | succ i ih => exact ih.comp primrec_unpair_right
@@ -97,21 +97,21 @@ variable {U : Type}
 abbrev depth4 (U : Type) : Type := ((ℕ → U) → U) × (U → U → Prop)
 def val (D : ℕ → depth4 U) (B : U) : ℕ → U
   | 0 => B
-  | n + 1 => (D n.unpair.1).1 fun i => val D B (selectByRank n.unpair.2 i)
+  | n + 1 => (D n.unpair.1).1 fun i => val D B (decodeEntry2 n.unpair.2 i)
 decreasing_by exact Nat.lt_succ_of_le ((decodeArg_le _ _).trans (Nat.unpair_right_le _))
-def teichScale (c e : ℕ) : ℕ := Nat.pair c e + 1
+def encodeCons (c e : ℕ) : ℕ := Nat.pair c e + 1
 def relationCode (c x y : ℕ) : ℕ := Nat.pair c (Nat.pair x y)
 def atomicTruth (D : ℕ → depth4 U) (B : U) (a : ℕ) : Prop := (D a.unpair.1).2 (val D B a.unpair.2.unpair.1) (val D B a.unpair.2.unpair.2)
 theorem val_zero2 (D : ℕ → depth4 U) (B : U) : val D B 0 = B := by rw [val]
 theorem val_of_symbol_code {D : ℕ → depth4 U} {c : ℕ} {y : depth4 U} (h : D c = y) (B : U) (e : ℕ) :
-    val D B (teichScale c e) = y.1 fun i => val D B (selectByRank e i) := by rw [teichScale, val, Nat.unpair_pair, h]
+    val D B (encodeCons c e) = y.1 fun i => val D B (decodeEntry2 e i) := by rw [encodeCons, val, Nat.unpair_pair, h]
 theorem atomicTruth_relationCode {D : ℕ → depth4 U} {c : ℕ} {y : depth4 U} (h : D c = y) (B : U) (x x' : ℕ) :
     atomicTruth D B (relationCode c x x') ↔ y.2 (val D B x) (val D B x') := by simp only [atomicTruth, relationCode, Nat.unpair_pair, h]
-theorem primrec_term_code (c : ℕ) (hf : Primrec f) : Primrec fun e => teichScale c (f e) := Primrec.succ.comp (Primrec₂.natPair.comp (.const c) hf)
+theorem primrec_term_code (c : ℕ) (hf : Primrec f) : Primrec fun e => encodeCons c (f e) := Primrec.succ.comp (Primrec₂.natPair.comp (.const c) hf)
 theorem primrec_binary_args {g : ℕ → ℕ} (hf : Primrec f) (hg : Primrec g) : Primrec fun e => Nat.pair (f e) (Nat.pair (g e) 0) :=
   Primrec₂.natPair.comp hf (Primrec₂.natPair.comp hg (.const 0))
 theorem Good.relationCode (c : ℕ) {g : ℕ → ℕ} (hf : Primrec f) (hg : Primrec g) : Good fun e t => t (relationCode c (f e) (g e)) :=
-  .pairSub (Primrec₂.natPair.comp (.const c) (Primrec₂.natPair.comp hf hg))
+  .oracle_query (Primrec₂.natPair.comp (.const c) (Primrec₂.natPair.comp hf hg))
 
 def withinBounds (C : (depth4 U → ℕ) → (ℕ → Prop) → Prop) (C₀ : (depth4 U → ℕ) → (ℕ → depth4 U) → U → Prop) : Prop :=
   ∃ S : Set (depth4 U), S.Finite ∧ ∀ c, ∃ P, Good P ∧ (∀ t, (∀ e, P e t) → C c t) ∧
@@ -132,13 +132,13 @@ theorem withinBounds.sym (y : depth4 U) : withinBounds (fun _ _ => True) fun c D
   ⟨{y}, Set.finite_singleton y, fun _ => ⟨_, .true, fun _ _ => trivial, fun _ _ k => ⟨fun _ => trivial, k y rfl⟩⟩⟩
 theorem withinBounds.triv (h : ∀ c t, C c t) (h₀ : ∀ c D B, C₀ c D B) : withinBounds C C₀ :=
   ⟨∅, Set.finite_empty, fun c => ⟨_, .true, fun t _ => h c t, fun D B _ => ⟨fun _ => trivial, h₀ c D B⟩⟩⟩
-theorem withinBounds.horizontalPoints (h : withinBounds C C₀) {A : (depth4 U → ℕ) → ℕ → (ℕ → Prop) → Prop} (g : ∀ c, Good (A c))
+theorem withinBounds.and_forall (h : withinBounds C C₀) {A : (depth4 U → ℕ) → ℕ → (ℕ → Prop) → Prop} (g : ∀ c, Good (A c))
     (s : ∀ c D B, C₀ c D B → ∀ e, A c e (atomicTruth D B)) : withinBounds (fun c t => C c t ∧ ∀ e, A c e t) C₀ :=
   h.imp fun _ h => ⟨h.1, fun c =>
     let ⟨_, a, b, d⟩ := h.2 c
     ⟨_, a.conj2 (g c), fun t k => ⟨b t fun e => (k e).1, fun e => (k e).2⟩, fun D B k =>
       ⟨fun e => ⟨(d D B k).1 e, s c D B (d D B k).2 e⟩, (d D B k).2⟩⟩⟩
-theorem withinBounds.outputMatrix [Nonempty U] (h : withinBounds C C₀) : ∃ c D P, Good P ∧ (∀ t, (∀ e, P e t) → C c t) ∧
+theorem withinBounds.exists_oracle_constraints [Nonempty U] (h : withinBounds C C₀) : ∃ c D P, Good P ∧ (∀ t, (∀ e, P e t) → C c t) ∧
     ∀ B, (∀ e, P e (atomicTruth D B)) ∧ C₀ c D B := by
   obtain ⟨S, f, h⟩ := h
   obtain ⟨D, hD⟩ := Set.countable_iff_exists_subset_range.1 f.countable
@@ -147,6 +147,6 @@ theorem withinBounds.outputMatrix [Nonempty U] (h : withinBounds C C₀) : ∃ c
 
 theorem apply_quot_out_eq {β : Type} {r : ℕ → ℕ → Prop} (h : ℕ → β) (H : ∀ x y, r x y → h x = h y) (x : ℕ) :
     h (Quot.mk r x).out = h x := congrArg (Quot.lift h H) (Quot.out_eq (Quot.mk r x))
-theorem forall_triple_of_encoded {A : ℕ → ℕ → ℕ → Prop} (h : ∀ e, A (selectByRank e 0) (selectByRank e 1) (selectByRank e 2)) (x y z : ℕ) : A x y z := by
+theorem forall_triple_of_encoded {A : ℕ → ℕ → ℕ → Prop} (h : ∀ e, A (decodeEntry2 e 0) (decodeEntry2 e 1) (decodeEntry2 e 2)) (x y z : ℕ) : A x y z := by
   simpa using h (Nat.pair x (Nat.pair y (Nat.pair z 0)))
 end EffectiveCompactness.OracleCoding

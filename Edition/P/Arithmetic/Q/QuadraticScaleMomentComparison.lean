@@ -18,7 +18,7 @@ theorem inflated_moment_le_two_fifths {η : ℝ} (h0 : 0 ≤ η) (h1 : η ≤ 1 
 
 theorem scale_moment_bounds : scaleMomentBounds := by
   intro A d n W
-  have hB := W.hGrowth3
+  have hB := W.explicitBounds
   have hTwentyLeT : (20 : ℝ) ≤ W.t := by
     have h := hB.htLarge.2.1
     have : (0 : ℝ) ≤ 11 * (n : ℝ) := by positivity
@@ -55,9 +55,9 @@ theorem scale_moment_bounds : scaleMomentBounds := by
   have hCeilLtTPowBAddOne : ((ceilLogPow W.b W.t : ℕ) : ℝ) < W.t ^ W.b + 1 := Nat.ceil_lt_add_one hTPowBPos.le
   set L := W.t ^ W.b with hL
   set K := ackermannBound2 W.t W.Λ with hK
-  set X := CoordinateModels.intervalFirstMomentSum (etaOfScale W.t) W.Λ with hLiftEq
+  set X := CoordinateModels.intervalFirstMomentSum (etaOfScale W.t) W.Λ with hDef8
   set η := etaOfScale W.t with hEtaDef
-  set lam := ((ceilLogPow W.b W.t : ℕ) : ℝ) with hLamBound
+  set lam := ((ceilLogPow W.b W.t : ℕ) : ℝ) with hLamLowerBound
   rw [abs_le] at hs
   obtain ⟨hs₁, hs₂⟩ := hs
   have hEtaMulLSqLe : η * L ^ 2 ≤ L ^ 2 / 400 := by nlinarith [sq_nonneg L]

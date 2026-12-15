@@ -199,8 +199,8 @@ theorem rank_increment_block_bounds (τ : ι → RankPresentation C R) (τ' : ι
 
 def presentationGradedRank : GradedRankFunction ℚ (RankPresentation C R) where
   rk _ τ t := residueCount r τ t
-  rk_zero _ τ := rank_increment_zero r τ
-  compose _ σ τ s t _ h := rank_mul_le_both2 r σ τ s t h
-  tensorBound _ _ τ τ' t t' w _ _ _ := rank_increment_block_bounds r τ τ' t t' w
+  rank_zero3 _ τ := rank_increment_zero r τ
+  rank_comp _ σ τ s t _ h := rank_mul_le_both2 r σ τ s t h
+  rank_add _ _ τ τ' t t' w _ _ _ := rank_increment_block_bounds r τ τ' t t' w
 
 end AuxiliaryTheory.PlanarValuation.OrderedRankRealization

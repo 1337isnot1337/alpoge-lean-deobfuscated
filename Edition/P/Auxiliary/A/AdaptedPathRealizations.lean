@@ -23,7 +23,7 @@ def IsAdmissible (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) : Prop
 def quantileNorm (I : Finset BinaryIndex) (x : PartitionPath BinaryIndex) : ℝ := √(PartitionPath.quantileInner I x x)
 
 structure PartitionFiltrationModel (r : TaggedMatrixRank (PartitionPath BinaryIndex) (PartitionPath BinaryIndex)) : Prop where
-  stackedShiftMatrix : r.IsEigen
+  symmetry2 : r.IsEigen
   move : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → Tag (PartitionPath BinaryIndex)) (a : ι → Tag (PartitionPath BinaryIndex))
     (m : Matrix κ ι ℚ) (g : Equiv.Perm (Config BinaryIndex)), (∀ k, (b k).c.ImportedChain) → (∀ i, (a i).c.ImportedChain) → IsLocalRenaming g →
     r.N (Tag.map (PartitionPath.move g) ∘ b) (Tag.map (PartitionPath.move g) ∘ a) m = r.N b a m
@@ -41,18 +41,18 @@ structure CoordinateExtension (r₀ : TaggedMatrixRank (PartitionPath BinaryInde
   r : TaggedMatrixRank C R
   pc : PartitionPath BinaryIndex → C
   pr : PartitionPath BinaryIndex → R
-  pathValue : PartitionPath BinaryIndex → ℝ → C
+  cellChoice : PartitionPath BinaryIndex → ℝ → C
   sτ : PartitionPath BinaryIndex → ℝ → R
-  stackedShiftMatrix : r.IsEigen
+  symmetry2 : r.IsEigen
   agree : ∀ {ι κ : Type} [Fintype ι] [Fintype κ] (b : κ → Tag (PartitionPath BinaryIndex)) (a : ι → Tag (PartitionPath BinaryIndex))
     (m : Matrix κ ι ℚ), (∀ k, IsAdmissible I (b k).c) → (∀ i, IsAdmissible I (a i).c) →
     r.N (Tag.map pr ∘ b) (Tag.map pc ∘ a) m = r₀.N b a m
   source : ∀ x b, IsAdmissible I x → 0 < quantileNorm I x →
-    LowerCut r (pc PartitionPath.topPath) (fun y => pr (shift3 x y)) (quantileNorm I x) b (pathValue x b)
+    LowerCut r (pc PartitionPath.topPath) (fun y => pr (shift3 x y)) (quantileNorm I x) b (cellChoice x b)
   target : ∀ x b, IsAdmissible I x → 0 < quantileNorm I x →
     UpperCut r (pr PartitionPath.topPath) (fun y => pc (shift3 x y)) (quantileNorm I x) b (sτ x b)
   identity_columns_formula : ∀ {ι ρ : Type} [Fintype ι] [Fintype ρ] [DecidableEq ρ] (a : ι → C) (v : Matrix ρ ι ℚ) (c : ℝ), 0 ≤ c →
-    (∀ i, a i = pc PartitionPath.topPath ∨ ∃ x b, IsAdmissible I x ∧ 0 < quantileNorm I x ∧ a i = pathValue x b) →
+    (∀ i, a i = pc PartitionPath.topPath ∨ ∃ x b, IsAdmissible I x ∧ 0 < quantileNorm I x ∧ a i = cellChoice x b) →
     (r.N (fun _ : ρ => ⟨pr PartitionPath.topPath, 0⟩) (Sum.elim (fun i => ⟨a i, c⟩) fun _ : ρ => ⟨pc PartitionPath.topPath, 0⟩)
         (Matrix.fromCols v 1) : ℝ) =
       (Real.exp c - 1) * r.N (fun _ : ρ => ⟨pr PartitionPath.topPath, 0⟩) (fun i => ⟨a i, 0⟩) v + Fintype.card ρ
@@ -66,7 +66,7 @@ structure ProductExtension (r₀ : TaggedMatrixRank (PartitionPath BinaryIndex) 
   A : CoordinateExtension r₀ I
   B : CoordinateExtension r₀ I'
   r : TaggedMatrixRank (A.C × B.C) (A.R × B.R)
-  stackedShiftMatrix : r.IsEigen
+  symmetry2 : r.IsEigen
   mul : ∀ {ι κ ι' κ' : Type} [Fintype ι] [Fintype κ] [Fintype ι'] [Fintype κ'] (b : κ → Tag A.R) (a : ι → Tag A.C)
     (m : Matrix κ ι ℚ) (b' : κ' → Tag B.R) (a' : ι' → Tag B.C) (m' : Matrix κ' ι' ℚ),
     r.N (fun k : κ × κ' => (b k.1).mul (b' k.2)) (fun i : ι × ι' => (a i.1).mul (a' i.2))
@@ -76,8 +76,8 @@ structure ProductExtension (r₀ : TaggedMatrixRank (PartitionPath BinaryIndex) 
     (∀ i, IsAdmissible I (a i).c.1 ∧ IsAdmissible I' (a i).c.2) →
     r.N (Tag.map (Prod.map A.pr B.pr) ∘ b) (Tag.map (Prod.map A.pc B.pc) ∘ a) m =
       r₀.N (Tag.map (fun p => p.1.add p.2) ∘ b) (Tag.map (fun p => p.1.add p.2) ∘ a) m
-  product_column_le_left : ∀ x b u', IsAdmissible I x → 0 < quantileNorm I x → r.ColumnDominatedBy (A.pathValue x b, u') (A.pc PartitionPath.topPath, u')
-  product_column_le_right : ∀ x b u, IsAdmissible I' x → 0 < quantileNorm I' x → r.ColumnDominatedBy (u, B.pathValue x b) (u, B.pc PartitionPath.topPath)
+  product_column_le_left : ∀ x b u', IsAdmissible I x → 0 < quantileNorm I x → r.ColumnDominatedBy (A.cellChoice x b, u') (A.pc PartitionPath.topPath, u')
+  product_column_le_right : ∀ x b u, IsAdmissible I' x → 0 < quantileNorm I' x → r.ColumnDominatedBy (u, B.cellChoice x b) (u, B.pc PartitionPath.topPath)
   product_row_le_left : ∀ x b τ', IsAdmissible I x → 0 < quantileNorm I x → r.RowDominatedBy (A.sτ x b, τ') (A.pr PartitionPath.topPath, τ')
   product_row_le_right : ∀ x b τ, IsAdmissible I' x → 0 < quantileNorm I' x → r.RowDominatedBy (τ, B.sτ x b) (τ, B.pr PartitionPath.topPath)
 

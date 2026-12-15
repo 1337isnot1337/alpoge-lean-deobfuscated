@@ -210,14 +210,14 @@ theorem zmod_val_cast_modEq {m : ℕ} (hm : m ≤ n) (y : ℤ) :
   push_cast
   exact Int.emod_emod_of_dvd y (pow_dvd_pow _ hm)
 
-theorem translatedWeight_val_reduce (hOneLe : ∀ l, dep l ≤ n) (y : ι → ℤ) (w : ι → ℝ) (θ : ℝ) :
+theorem translatedWeight_val_reduce (hCoordinateDependence : ∀ l, dep l ≤ n) (y : ι → ℤ) (w : ι → ℝ) (θ : ℝ) :
     CoordinateModels.WittPolynomials.translatedWeightAbove dep (PrimeCoordinates.PrimeFieldClosure p)
         (CoordinateModels.WittPolynomials.integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p) y) w θ =
       CoordinateModels.WittPolynomials.translatedWeightAbove dep (PrimeCoordinates.PrimeFieldClosure p)
         (CoordinateModels.WittPolynomials.integerWittPoint p (PrimeCoordinates.PrimeFieldClosure p)
           fun l => ((y l : ZMod (p ^ n)).val : ℤ)) w θ :=
   CoordinateModels.WittPolynomials.vanishing_eq_of_truncate_eq fun l _ =>
-    CoordinateModels.WittPolynomials.truncate_integer_family_of_mod_eq (zmod_val_cast_modEq (hOneLe l) _).symm
+    CoordinateModels.WittPolynomials.truncate_integer_family_of_mod_eq (zmod_val_cast_modEq (hCoordinateDependence l) _).symm
 
 variable (p dep) {V : Type} (N : ℝ)
 

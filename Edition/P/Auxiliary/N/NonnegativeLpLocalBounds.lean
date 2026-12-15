@@ -41,13 +41,13 @@ def indicator2 (n : Measure ℝ) [IsFiniteMeasure n] {S : Set ℝ} (hS : Measura
 theorem inner_indicator_eq_setIntegral {S : Set ℝ} (hS : MeasurableSet S) (g : Lp ℝ 2 n) : ⟪indicator2 n hS, g⟫_ℝ = ∫ x in S, g x ∂n := by
   rw [indicator2, L2.inner_indicatorConstLp_one]
 
-theorem closed_cone_of_Ioc_indicators {C : Set (Lp ℝ 2 n)} (hc : IsClosed C) (hAdd2 : ∀ f ∈ C, ∀ g ∈ C, f + g ∈ C)
+theorem closed_cone_of_Ioc_indicators {C : Set (Lp ℝ 2 n)} (hc : IsClosed C) (hAddRelation : ∀ f ∈ C, ∀ g ∈ C, f + g ∈ C)
     (hSmulCompat : ∀ (c : ℝ≥0), ∀ f ∈ C, (c : ℝ) • f ∈ C)
     (hI : ∀ s t, s ≤ t → indicator2 n (measurableSet_Ioc (a := s) (b := t)) ∈ C) {f : Lp ℝ 2 n} (hf : 0 ≤ᵐ[n] f) :
     f ∈ C := by
   let C' : ProperCone ℝ (Lp ℝ 2 n) :=
     { carrier := C
-      add_mem' := fun {f g} hf hg => hAdd2 f hf g hg
+      add_mem' := fun {f g} hf hg => hAddRelation f hf g hg
       zero_mem' := by simpa using hSmulCompat 0 _ (hI 0 0 le_rfl)
       smul_mem' := fun c f hf => hSmulCompat ⟨c.1, c.2⟩ f hf
       isClosed' := hc }
@@ -85,7 +85,7 @@ theorem const {c : ℝ} (hc : 0 ≤ c) : IsAdmissibleExtension n fun _ => c :=
 end IsAdmissibleExtension
 
 theorem global_bound_of_local_Ioc_bound {lo hi δ ε : ℝ} (hlo : lo ≤ hi) (hδ : 0 < δ) (hs : ∀ᵐ x ∂n, x ∈ Icc lo hi) (F : (ℝ → ℝ) → ℝ)
-    (hAdd2 : ∀ φ ψ χ, IsAdmissibleExtension n φ → IsAdmissibleExtension n ψ → IsAdmissibleExtension n χ → (∀ x, χ x = φ x + ψ x) → F χ ≤ F φ + F ψ)
+    (hAddRelation : ∀ φ ψ χ, IsAdmissibleExtension n φ → IsAdmissibleExtension n ψ → IsAdmissibleExtension n χ → (∀ x, χ x = φ x + ψ x) → F χ ≤ F φ + F ψ)
     (hloc : ∀ t ∈ Icc lo hi, ∀ ψ, IsAdmissibleExtension n ψ → (∀ᵐ x ∂n, ψ x ≠ 0 → x ∈ Ioc (t - δ) t) → F ψ ≤ ε * ∫ x, ψ x ∂n)
     {ψ : ℝ → ℝ} (hψ : IsAdmissibleExtension n ψ) : F ψ ≤ ε * ∫ x, ψ x ∂n := by
   have key : ∀ k : ℕ, ∀ ψ, IsAdmissibleExtension n ψ → (∀ᵐ x ∂n, ψ x ≠ 0 → x ≤ lo + k * δ) → F ψ ≤ ε * ∫ x, ψ x ∂n := by
@@ -110,7 +110,7 @@ theorem global_bound_of_local_Ioc_bound {lo hi δ ε : ℝ} (hlo : lo ≤ hi) (h
           have := min_le_left (lo + (k + 1 : ℕ) * δ) hi
           push_cast at this ⊢
           linarith)
-      have h₃ := hAdd2 _ _ ψ (hψ.indicator3 hS) (hψ.indicator3 hS.compl) hψ
+      have h₃ := hAddRelation _ _ ψ (hψ.indicator3 hS) (hψ.indicator3 hS.compl) hψ
         fun x => (Set.indicator_self_add_compl_apply _ _ _).symm
       rw [integral_indicator hS] at h₁
       rw [integral_indicator hS.compl] at h₂
@@ -124,13 +124,13 @@ theorem global_bound_of_local_Ioc_bound {lo hi δ ε : ℝ} (hlo : lo ≤ hi) (h
 
 theorem nonpos_of_local_linear_bound {lo hi δ₀ C : ℝ} (hlo : lo ≤ hi) (hδ : 0 < δ₀) (hs : ∀ᵐ x ∂n, x ∈ Icc lo hi)
     (F : (ℝ → ℝ) → ℝ)
-    (hAdd2 : ∀ φ ψ χ, IsAdmissibleExtension n φ → IsAdmissibleExtension n ψ → IsAdmissibleExtension n χ → (∀ x, χ x = φ x + ψ x) → F χ ≤ F φ + F ψ)
+    (hAddRelation : ∀ φ ψ χ, IsAdmissibleExtension n φ → IsAdmissibleExtension n ψ → IsAdmissibleExtension n χ → (∀ x, χ x = φ x + ψ x) → F χ ≤ F φ + F ψ)
     (hloc : ∀ δ ∈ Ioo 0 δ₀, ∀ t ∈ Icc lo hi, ∀ ψ, IsAdmissibleExtension n ψ → (∀ᵐ x ∂n, ψ x ≠ 0 → x ∈ Ioc (t - δ) t) →
       F ψ ≤ C * δ * ∫ x, ψ x ∂n) {ψ : ℝ → ℝ} (hψ : IsAdmissibleExtension n ψ) : F ψ ≤ 0 := by
   have hc : Continuous fun δ : ℝ => C * δ * ∫ x, ψ x ∂n := by fun_prop
   have ht := (hc.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
   rw [mul_zero, zero_mul] at ht
   refine ge_of_tendsto ht ?_
-  filter_upwards [Ioo_mem_nhdsGT hδ] with δ hδ using global_bound_of_local_Ioc_bound hlo hδ.1 hs F hAdd2 (hloc δ hδ) hψ
+  filter_upwards [Ioo_mem_nhdsGT hδ] with δ hδ using global_bound_of_local_Ioc_bound hlo hδ.1 hs F hAddRelation (hloc δ hδ) hψ
 
 end AuxiliaryTheory.NonnegativeLp

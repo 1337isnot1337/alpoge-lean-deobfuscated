@@ -24,19 +24,19 @@ def identityColumnDefect {C : Type} (r : TaggedMatrixRank C Unit) (c₀ : C) {ι
     r.N (fun _ : ρ => ⟨(), 0⟩) (Sum.elim a fun _ : ρ => ⟨c₀, 0⟩) (Matrix.fromCols v 1)
 
 open UltralimitNorms in
-theorem defect_mul_le_kronecker {C C' : Type} {r : TaggedMatrixRank C Unit} {r' : TaggedMatrixRank C' Unit} {r₂ : TaggedMatrixRank (C × C') Unit} {c₀ : C} {baseY : C'}
-    (h₀ : r.one2 ⟨(), 0⟩ ⟨c₀, 0⟩ = 1) (h₀' : r'.one2 ⟨(), 0⟩ ⟨baseY, 0⟩ = 1)
+theorem defect_mul_le_kronecker {C C' : Type} {r : TaggedMatrixRank C Unit} {r' : TaggedMatrixRank C' Unit} {r₂ : TaggedMatrixRank (C × C') Unit} {c₀ : C} {baseColRight : C'}
+    (h₀ : r.one2 ⟨(), 0⟩ ⟨c₀, 0⟩ = 1) (h₀' : r'.one2 ⟨(), 0⟩ ⟨baseColRight, 0⟩ = 1)
     (mul : ∀ {ι ρ ι' ρ' : Type} [Fintype ι] [Fintype ρ] [Fintype ι'] [Fintype ρ'] (a : ι → Tag C) (v : Matrix ρ ι ℚ)
       (a' : ι' → Tag C') (v' : Matrix ρ' ι' ℚ),
       r₂.N (fun _ : ρ × ρ' => ⟨(), 0⟩) (fun i : ι × ι' => (a i.1).mul (a' i.2)) (Matrix.kroneckerMap (· * ·) v v') =
         r.N (fun _ => ⟨(), 0⟩) a v * r'.N (fun _ => ⟨(), 0⟩) a' v')
     {ι ρ ι' ρ' : Type} [Fintype ι] [Fintype ρ] [DecidableEq ρ] [Fintype ι'] [Fintype ρ'] [DecidableEq ρ']
     (a : ι → Tag C) (v : Matrix ρ ι ℚ) (a' : ι' → Tag C') (v' : Matrix ρ' ι' ℚ) :
-    identityColumnDefect r c₀ a v * identityColumnDefect r' baseY a' v' ≤ identityColumnDefect r₂ (c₀, baseY) (fun i : ι × ι' => (a i.1).mul (a' i.2))
+    identityColumnDefect r c₀ a v * identityColumnDefect r' baseColRight a' v' ≤ identityColumnDefect r₂ (c₀, baseColRight) (fun i : ι × ι' => (a i.1).mul (a' i.2))
       (Matrix.kroneckerMap (· * ·) v v') := by
   obtain ⟨ω⟩ := r₂.nonempty_associated_structure
   let e : ρ → Tag C := fun _ => ⟨c₀, 0⟩
-  let e' : ρ' → Tag C' := fun _ => ⟨baseY, 0⟩
+  let e' : ρ' → Tag C' := fun _ => ⟨baseColRight, 0⟩
   let k : Tag Unit := ⟨(), 0⟩
   have he : (r.N (fun _ : ρ => k) e 1 : ℝ) = Fintype.card ρ := by rw [norm_const_one_eq_card_mul, h₀, mul_one]
   have hNormOneEqCard : (r'.N (fun _ : ρ' => k) e' 1 : ℝ) = Fintype.card ρ' := by rw [norm_const_one_eq_card_mul, h₀', mul_one]
@@ -57,7 +57,7 @@ theorem defect_mul_le_kronecker {C C' : Type} {r : TaggedMatrixRank C Unit} {r' 
     (pow_le_kronecker ω k e 1 e' 1) (by rw [kronecker_sup_right, kronecker_sup_right, kronecker_sup_left]; exact fin _ _ _ _)
   rw [kronecker_sup_right, kronecker_sup_right, meet, meet, meet, hNormOneEqCard] at four
   have unit : kroneckerIdentity (σ := ρ) (σ' := ρ') ω k e 1 e' 1 =
-      span_bounded_elements_eq_top ω k (fun _ : ρ × ρ' => ⟨(c₀, baseY), 0⟩) (1 : Matrix (ρ × ρ') (ρ × ρ') ℚ) := by
+      span_bounded_elements_eq_top ω k (fun _ : ρ × ρ' => ⟨(c₀, baseColRight), 0⟩) (1 : Matrix (ρ × ρ') (ρ × ρ') ℚ) := by
     simp only [kroneckerIdentity, e, e', Tag.mul, add_zero, Matrix.one_kronecker_one]
   have hLenUnit := len e 1 e' 1
   rw [unit, relHeight_columnSpan, he, hNormOneEqCard] at hLenUnit

@@ -67,9 +67,9 @@ private theorem weighted_shifted_rel_le_sum_dist (m : ℕ) {w w' : S.A.M.F} (hw 
 private theorem DegreeCompatible.centered_step_rel_nonpos {u : ℕ → ℕ} (hu : (Place2.fin u).withinBounds R) {g : ℝ} (hg : 0 ≤ g)
     (e : S.exists_geometric_base_change.ν (.fin u) x = S.exists_geometric_base_change.ν (.fin u) x') (h : S.DegreeCompatible y x.1) (h' : S.DegreeCompatible y' x'.1) (b : ℝ) :
     S.residueCount u g (fun i => (y i).center2.step (b * S.lam i)) (fun i => (y' i).center2.step (b * S.lam i - g * S.lam i)) ≤ 0 := by
-  obtain ⟨hFactorLeft, pt⟩ := (S.finite_stage_factor_spec hu).factorizationSpec x y h
-  obtain ⟨hFactorLeft2, hFactorRight⟩ := (S.finite_stage_factor_spec hu).factorizationSpec x' y' h'
-  have small := (S.finite_stage_factor_spec hu).dist_pointToModel_eq _ _ hFactorLeft hFactorLeft2
+  obtain ⟨hFactorLeft, pt⟩ := (S.finite_stage_factor_spec hu).nu_family_spec x y h
+  obtain ⟨hFactorLeft2, hFactorRight⟩ := (S.finite_stage_factor_spec hu).nu_family_spec x' y' h'
+  have small := (S.finite_stage_factor_spec hu).tendsto_dist_sq _ _ hFactorLeft hFactorLeft2
   rw [← pt, ← hFactorRight, show (S.stageFactor (.fin u)).ν x = (S.stageFactor (.fin u)).ν x' from e, dist_self] at small
   have lim := hu.2.1.tendsto_log_div.1.mul small.sqrt
   rw [zero_pow two_ne_zero, Real.sqrt_zero, mul_zero] at lim

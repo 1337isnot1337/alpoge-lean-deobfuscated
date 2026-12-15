@@ -108,7 +108,7 @@ theorem rel_sigmaMatrices_le_sum (q : Matrix σ ι ℚ) (U X : ι → M.toSubmod
     (sum_le_sum fun i _ => (M.rel_anti_right _ (h i)).trans (M.rel_map_le _ _ _))
 end rel
 
-section projectiveGauge
+section RationalSubmoduleSystems
 variable {M : StrictMeasuredSystem.{0} ℚ} {A B : M.toSubmoduleModel.Sub Unit} (W : IntervalDimensionModel M A B) {ι σ : Type} [Fintype ι] [Fintype σ]
 
 omit [Fintype ι] in
@@ -118,9 +118,9 @@ theorem read_sup_column_images (hBA : B ≤ A) (q : Matrix σ ι ℚ) {U : ι �
   classical
   have up : ∀ i, mapVector (fun m => q m i) (U i) ≤ pow σ A := fun i => (vectorImage_mono _ (hA i)).trans (map_vector_le_pow2 _ _)
   induction s using Finset.induction_on with
-  | empty => rw [sup_empty, sup_empty, bot_sup_eq, W.read_bot]
+  | empty => rw [sup_empty, sup_empty, bot_sup_eq, W.read_pow_bot]
   | insert j s hj ih =>
-    rw [sup_insert, sup_insert, sup_sup_distrib_right, W.read_sup _ _ _ le_sup_right (sup_le (up j) (pow_mono hBA))
+    rw [sup_insert, sup_insert, sup_sup_distrib_right, W.read_inf _ _ _ le_sup_right (sup_le (up j) (pow_mono hBA))
       le_sup_right (sup_le (Finset.sup_le fun i _ => up i) (pow_mono hBA)), ih]
     exact congrArg (· ⊔ _) (W.read_map _ _ (by rw [pow_unit]; exact hB j) (by rw [pow_unit]; exact hA j))
 
@@ -128,11 +128,11 @@ theorem dim_columnSpan_eq_rel (hBA : B ≤ A) (v : Matrix σ ι ℤ) {U : ι →
     (hA : ∀ i, U i ≤ A) : FiniteRankModel.size2 (columnSpan v fun i => W.read Unit (U i)) =
       (M.rel (span2 (v.map (↑)) U ⊔ pow σ B) (pow σ B)).toReal := by
   rw [← W.rel_read_eq _ _ _ le_sup_right (sup_le (sigmaMatrices_le_pow _ hA) (pow_mono hBA)) le_rfl (pow_mono hBA), span2,
-    read_sup_column_images W hBA _ hB hA, W.read_bot, columnSpan, ← Finset.sup_univ_eq_iSup]
+    read_sup_column_images W hBA _ hB hA, W.read_pow_bot, columnSpan, ← Finset.sup_univ_eq_iSup]
   rfl
-end projectiveGauge
+end RationalSubmoduleSystems
 
-section negPrefixExpProduct
+section RankRealizations
 variable {C R : Type} [Preorder C] [Preorder R] {r r' : OrderedMatrixRank C R} {ρ : RankRealization r} {ρ' : RankRealization r'}
   {ι σ : Type} [Fintype ι] [Fintype σ]
 
@@ -155,6 +155,6 @@ theorem corresponding_sigmaMatrices_sup {k : R} (q : Matrix σ ι ℚ) {U : ι �
     rw [sup_insert, sup_insert, sup_sup_distrib_right, sup_sup_distrib_right (mapVector _ (U' j))]
     refine .sup ?_ ih
     simpa only [low_unit_eq2, mapVector] using (h j).map (Matrix.of fun m _ => q m j)
-end negPrefixExpProduct
+end RankRealizations
 
 end AuxiliaryTheory.PlanarValuation.PartitionRankIntegral

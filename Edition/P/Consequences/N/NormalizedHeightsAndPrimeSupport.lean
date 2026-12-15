@@ -15,7 +15,7 @@ open NumberField IsDedekindDomain StatementData
 
 variable {F : Type} [Field F] [NumberField F]
 
-private lemma finrank_pos_real : (0 : ℝ) < Module.finrank ℚ F := by
+private lemma finrank_rat_cast_pos2 : (0 : ℝ) < Module.finrank ℚ F := by
   exact_mod_cast Module.finrank_pos
 
 theorem ht_nonneg (x : F) : 0 ≤ ht x :=
@@ -45,14 +45,14 @@ theorem ht_div_le (x y : F) : ht (x / y) ≤ ht x + ht y := by
   exact ht_mul_le x y⁻¹
 
 theorem ht_add_le (x y : F) : ht (x + y) ≤ ht x + ht y + Real.log 2 := by
-  have hd := finrank_pos_real (F := F)
+  have hd := finrank_rat_cast_pos2 (F := F)
   have h := Height.logHeight₁_add_le x y
   rw [NumberField.totalWeight_eq_finrank] at h
   rw [ht, ht, ht, div_le_iff₀ hd, add_mul, add_mul, div_mul_cancel₀ _ hd.ne',
     div_mul_cancel₀ _ hd.ne']
   linarith
 
-theorem height_sub_le (x y : F) : ht (x - y) ≤ ht x + ht y + Real.log 2 := by
+theorem ht_sub_le (x y : F) : ht (x - y) ≤ ht x + ht y + Real.log 2 := by
   rw [sub_eq_add_neg, ← ht_neg y]
   exact ht_add_le x (-y)
 
@@ -69,7 +69,7 @@ theorem ht_intCast2 (n : ℤ) : ht (n : F) = Real.log (max |(n : ℝ)| 1) := by
   rw [ht, NumberField.logHeight₁_eq]
   simp only [hfin, finsum_zero, add_zero, InfinitePlace.map_intCast, Int.norm_eq_abs,
     Real.posLog_abs]
-  rw [← Finset.sum_mul, hsum, mul_div_cancel_left₀ _ finrank_pos_real.ne', ← Real.posLog_abs,
+  rw [← Finset.sum_mul, hsum, mul_div_cancel_left₀ _ finrank_rat_cast_pos2.ne', ← Real.posLog_abs,
     Real.posLog_eq_log_max_one (abs_nonneg _), max_comm]
 
 theorem normalized_log_norm_nonneg (S : Finset (HeightOneSpectrum (𝓞 F))) : 0 ≤ normalizedLogNormSum S :=
@@ -111,13 +111,13 @@ private lemma finite_place_ne_one_finite {x : F} (hx : x ≠ 0) :
     {v : HeightOneSpectrum (𝓞 F) | FinitePlace.mk v x ≠ 1}.Finite :=
   Set.Finite.preimage (f := FinitePlace.mk) finite_place_mk_injective.injOn (FinitePlace.hasFiniteMulSupport hx)
 
-private lemma finite_valuation_ne_one {x : F} (hx : x ≠ 0) :
+private lemma finite_set_of_valuation_ne_one {x : F} (hx : x ≠ 0) :
     {v : HeightOneSpectrum (𝓞 F) | v.valuation F x ≠ 1}.Finite := by
   simpa only [ne_eq, finite_place_eq_one_iff] using finite_place_ne_one_finite hx
 
 theorem mem_valuationSupport_iff {x : F} (hx : x ≠ 0) {v : HeightOneSpectrum (𝓞 F)} :
     v ∈ valuationSupport x ↔ v.valuation F x ≠ 1 := by
-  simp only [valuationSupport, finite_valuation_ne_one hx, ↓reduceDIte,
+  simp only [valuationSupport, finite_set_of_valuation_ne_one hx, ↓reduceDIte,
     Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
 
 private lemma exists_finite_place_nat_lt_one (p : ℕ) (hp : 2 ≤ p) :

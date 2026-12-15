@@ -54,7 +54,7 @@ theorem fiber_norm_sq_opposite_shifts (h : Filtration2.IsOpposite n n') (hk : �
   rw [support_fiber_add_smul p N _ s (is_opposite_symm h) hk' b, support_fiber_add_smul p N z s h hk a,
     norm_sq_box_opposite_shifts h ((compatible_iff_params_ok h).1 (support_fiber_cancels_on_steps p N z s h hk)), gram_fiber_limit_eq_sum h hk]
 
-section FrameSection
+section ClassicalArguments
 open Classical
 variable {a : OnePoint K}
 omit [Field K] [Infinite K] in
@@ -98,20 +98,20 @@ theorem fiber_norm_sq_le_of_constant_gram {q : ℕ} (hq : N.card = q + 1) (h0 : 
   have h₁ := fiber_norm_le_sum_erase_shift (p := p) (z := fun v => d.toFiltration3 (z v)) hd.of_equiv2 (fun v _ => hd.eval_pairing_cancels _) ha rfl
     (c := (q : ℝ≥0)⁻¹) (by rw [hq]; push_cast; field_simp; ring) s
   set r := √(m + m / q ^ 2 + 2 * t / q) with hr
-  have hSumEstimate4 : ∀ v ∈ N.erase a, norm2 (d.toFiltration3 (z v) ⊞₂ (q : ℝ≥0)⁻¹ • d.toFiltration3 (z a)) ^ 2 = m + m / q ^ 2 + 2 * t / q := by
+  have hNormSqErase : ∀ v ∈ N.erase a, norm2 (d.toFiltration3 (z v) ⊞₂ (q : ℝ≥0)⁻¹ • d.toFiltration3 (z a)) ^ 2 = m + m / q ^ 2 + 2 * t / q := by
     intro v hWitness
-    have hV5 := Finset.mem_of_mem_erase hWitness
-    rw [normOf_box_sq, normOf_smul, inner_smul_right2, hd.inner_eq_integral_mul, norm_toFiltration, norm_toFiltration, mul_pow, hm v hV5, hm a ha,
-      ht v hV5 a ha (Finset.ne_of_mem_erase hWitness)]
+    have hvMem := Finset.mem_of_mem_erase hWitness
+    rw [normOf_box_sq, normOf_smul, inner_smul_right2, hd.inner_eq_integral_mul, norm_toFiltration, norm_toFiltration, mul_pow, hm v hvMem, hm a ha,
+      ht v hvMem a ha (Finset.ne_of_mem_erase hWitness)]
     push_cast
     ring
   obtain ⟨b, hb⟩ := Finset.card_pos.1 (show 0 < (N.erase a).card by rw [Finset.card_erase_of_mem ha]; omega)
-  have hR5 : r ^ 2 = m + m / q ^ 2 + 2 * t / q := Real.sq_sqrt (hSumEstimate4 b hb ▸ sq_nonneg _)
-  rw [Finset.sum_congr rfl (g := fun _ => r) fun v hWitness => by rw [hr, ← hSumEstimate4 v hWitness, Real.sqrt_sq (normOf_nonneg _)],
+  have hrSq : r ^ 2 = m + m / q ^ 2 + 2 * t / q := Real.sq_sqrt (hNormSqErase b hb ▸ sq_nonneg _)
+  rw [Finset.sum_congr rfl (g := fun _ => r) fun v hWitness => by rw [hr, ← hNormSqErase v hWitness, Real.sqrt_sq (normOf_nonneg _)],
     Finset.sum_const, Finset.card_erase_of_mem ha, hq, Nat.add_sub_cancel, nsmul_eq_mul] at h₁
   calc norm2 (supportFiberLimit p N z s) ^ 2 ≤ (q * r) ^ 2 :=
         pow_le_pow_left₀ (normOf_nonneg _) ((norm_support_fiber_le_of_map p N z s d s).trans h₁) 2
-    _ = (q ^ 2 + 1) * m + 2 * q * t := by rw [mul_pow, hR5]; field_simp
+    _ = (q ^ 2 + 1) * m + 2 * q * t := by rw [mul_pow, hrSq]; field_simp
 
 theorem fiber_norm_sq_one_opposite_shift (h : Filtration2.IsOpposite n n') (hk : ∀ v ∈ N, Filtration2.CancelsOnSteps n n' (z v)) (h0 : ∀ v ∈ N, pairing2 (z v) n = 0)
     (ha : a ∈ N) (hya : y a = z a ⊞₂ n) (hy : ∀ v ∈ N, v ≠ a → y v = z v ⊞₂ n') (s) :
@@ -124,7 +124,7 @@ theorem fiber_norm_sq_one_opposite_shift (h : Filtration2.IsOpposite n n') (hk :
   rw [supportFiberLimit_congr p N y _ s e, fiber_norm_sq_opposite_shifts h hk, sum_single_indicator_eq_one ha, sum_constant_except_one ha, Finset.sum_eq_zero h0]
   push_cast
   ring
-end FrameSection
+end ClassicalArguments
 
 omit [Infinite K] in
 theorem exists_dim_preserving_hom_of_opposite (hM : M.mass2 = 1) {b b' : TriBits M} (h : Filtration2.IsOpposite b b') :
@@ -132,7 +132,7 @@ theorem exists_dim_preserving_hom_of_opposite (hM : M.mass2 = 1) {b b' : TriBits
       (c : FiniteRankModel.DimensionPreservingMap M M'), FiniteRankModel.AsymptoticCompatibility c b (FiniteRankModel.mapFiltration φ hφ b') ∧
         ∀ x, Filtration2.CancelsOnSteps b b' x → c.toFiltration3 x = FiniteRankModel.mapFiltration φ hφ x := by
   let a : GroupAction2 PUnit.{1} M :=
-    { hom _ := { app ι _ := BoundedLatticeHom.id _, mapCompat _ _ := rfl, comapComm _ _ := rfl }
+    { hom _ := { app ι _ := BoundedLatticeHom.id _, mapComm _ _ := rfl, comapComm _ _ := rfl }
       one _ _ _ := rfl, mul _ _ _ _ _ := rfl, size2 _ _ _ _ := rfl }
   obtain ⟨T, E, c, h₁, h₂, -⟩ := exists_ext_compat_pair (AdmissibleData.scaledGermValuation ⟨M, a, hM⟩) b b' h (fun _ => rfl) fun _ => rfl
   exact ⟨T.src.M, E.i.hom, E.i.size2 Unit, c.toDimensionPreservingMap, h₁, h₂⟩
@@ -143,21 +143,21 @@ theorem fiber_norm_sq_le_add_opposite_family (hM : M.mass2 = 1) {m : ℝ} (hy : 
   obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.1 (show 1 < N.card from h2)
   have ho := hy.of_equiv2 a ha b hb hab
   obtain ⟨M', φ, hφ, c, hc, hi⟩ := exists_dim_preserving_hom_of_opposite hM ho
-  have hCompat9 : ∀ v ∈ N, Filtration2.CancelsOnSteps (y a) (y b) (z v) := fun v hWitness =>
+  have hFiltProp : ∀ v ∈ N, Filtration2.CancelsOnSteps (y a) (y b) (z v) := fun v hWitness =>
     (ho.compatible_iff_inner_add_eq_zero _).2 (by rw [h0 v hWitness a ha, h0 v hWitness b hb, add_zero])
-  have hAgreement2 : c.toFiltration3 (y a) = FiniteRankModel.mapFiltration φ hφ (y a) := hi _ ((compatible_iff_params_ok ho).2 (compatible_self_of_box_eq_zero ho))
-  have intCast_mulVec_eq : ∀ v ∈ N, v ≠ a → c.toFiltration3 (y v) = FiniteRankModel.mapFiltration φ hφ (y b) := fun v hWitness hva => by
+  have hMapYa : c.toFiltration3 (y a) = FiniteRankModel.mapFiltration φ hφ (y a) := hi _ ((compatible_iff_params_ok ho).2 (compatible_self_of_box_eq_zero ho))
+  have hMapYv : ∀ v ∈ N, v ≠ a → c.toFiltration3 (y v) = FiniteRankModel.mapFiltration φ hφ (y b) := fun v hWitness hva => by
     have hav := hy.of_equiv2 a ha v hWitness hva.symm
     have h₁ := (opposite_cancels_map hc hav ((compatible_iff_params_ok hav).2 (compatible_self_of_box_eq_zero hav))).1
     exact hc.of_equiv2.field_point_ext_of_base_change (hc.eval_pairing_cancels _) ((compatible_iff_params_ok hc.of_equiv2).2 (compatible_self_of_box_eq_zero (is_opposite_symm hc.of_equiv2)).symm)
       (Eq.trans (is_opposite_symm h₁) (Eq.symm (is_opposite_symm hc.of_equiv2)))
   have box : ∀ v ∈ N, ∀ u ∈ N, c.toFiltration3 (y v) = FiniteRankModel.mapFiltration φ hφ (y u) →
       c.toFiltration3 (z v ⊞₂ y v) = FiniteRankModel.mapFiltration φ hφ (z v) ⊞₂ FiniteRankModel.mapFiltration φ hφ (y u) := fun v hWitness u hu e => by
-    rw [toFiltration_box_of_gram_le c (by rw [hi _ (hCompat9 v hWitness), e, gram_mapFiltration, h0 v hWitness u hu, h0 v hWitness v hWitness]), hi _ (hCompat9 v hWitness), e]
+    rw [toFiltration_box_of_gram_le c (by rw [hi _ (hFiltProp v hWitness), e, gram_mapFiltration, h0 v hWitness u hu, h0 v hWitness v hWitness]), hi _ (hFiltProp v hWitness), e]
   have h₁ := fiber_norm_sq_one_opposite_shift (p := p) (z := fun v => FiniteRankModel.mapFiltration φ hφ (z v)) (y := fun v => c.toFiltration3 (z v ⊞₂ y v))
-    ((isoTransfer_equiv φ hφ).2 ho) (fun v hWitness => (mapFiltration_cancelsOnSteps_iff φ hφ).2 (hCompat9 v hWitness))
-    (fun v hWitness => (gram_mapFiltration φ hφ _ _).trans (h0 v hWitness a ha)) ha (box a ha a ha hAgreement2)
-    (fun v hWitness hva => box v hWitness b hb (intCast_mulVec_eq v hWitness hva)) s
+    ((isoTransfer_equiv φ hφ).2 ho) (fun v hWitness => (mapFiltration_cancelsOnSteps_iff φ hφ).2 (hFiltProp v hWitness))
+    (fun v hWitness => (gram_mapFiltration φ hφ _ _).trans (h0 v hWitness a ha)) ha (box a ha a ha hMapYa)
+    (fun v hWitness hva => box v hWitness b hb (hMapYv v hWitness hva)) s
   rw [supportFiberLimit_map, norm_mapFiltration, norm_mapFiltration, hy.norm a ha] at h₁
   exact h₁ ▸ pow_le_pow_left₀ (normOf_nonneg _) (norm_support_fiber_le_of_map p N _ s c s) 2
 

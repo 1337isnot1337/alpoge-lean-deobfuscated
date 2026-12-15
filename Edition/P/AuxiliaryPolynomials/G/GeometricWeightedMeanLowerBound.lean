@@ -28,11 +28,11 @@ theorem tsum_nat_mul_geometric {r : ℝ≥0∞} (hr : r < 1) :
   have hn : ‖r.toReal‖ < 1 := by rwa [Real.norm_of_nonneg h0]
   have hs : Summable (fun k : ℕ => (k : ℝ) * r.toReal ^ k) := by
     simpa using summable_pow_mul_geometric_of_norm_lt_one 1 hn
-  have hPointwise : ∀ k : ℕ, (k : ℝ≥0∞) * r ^ k = ENNReal.ofReal ((k : ℝ) * r.toReal ^ k) := by
+  have hOfReal : ∀ k : ℕ, (k : ℝ≥0∞) * r ^ k = ENNReal.ofReal ((k : ℝ) * r.toReal ^ k) := by
     intro k
     rw [ENNReal.ofReal_mul (Nat.cast_nonneg k), ENNReal.ofReal_natCast, ENNReal.ofReal_pow h0,
       ENNReal.ofReal_toReal hrNeTop]
-  simp_rw [hPointwise]
+  simp_rw [hOfReal]
   rw [← ENNReal.ofReal_tsum_of_nonneg (fun k => by positivity) hs,
     tsum_coe_mul_geometric_of_norm_lt_one hn, inv_one_sub_eq_ofReal_inv hr,
     ← ENNReal.ofReal_toReal hrNeTop, ENNReal.toReal_ofReal h0,
@@ -76,7 +76,7 @@ theorem sum_succ_powers_le_two_mul_pow {p : ℝ} (hp : 2 ≤ p) (m : ℕ) :
     nlinarith [mul_le_mul_of_nonneg_left hp (by positivity : (0 : ℝ) ≤ p ^ m)]
 
 private noncomputable def coordinateRatio (p m : ℕ) (T : ℝ) (j : Fin m) : ℝ≥0∞ :=
-  ratio_const_of_sq_eq p m T ^ (((j : ℕ) + 1) * p ^ ((j : ℕ) + 1))
+  geometricRatio p m T ^ (((j : ℕ) + 1) * p ^ ((j : ℕ) + 1))
 
 private noncomputable def coordinateMean (p m : ℕ) (T : ℝ) (j : Fin m) : ℝ :=
   (p : ℝ) ^ ((j : ℕ) + 1) * ((coordinateRatio p m T j).toReal / (1 - (coordinateRatio p m T j).toReal))
@@ -87,25 +87,25 @@ private theorem coordinate_ratio_lt_one {p m : ℕ} {T : ℝ} (hp : 2 ≤ p) (hT
     (Nat.mul_pos (Nat.succ_pos _) (pow_pos (by omega) _)).ne'
 
 private theorem total_weight_eq_prod_inv (p m : ℕ) (T : ℝ) :
-    total_layout_size_le p m T = ∏ j, (1 - coordinateRatio p m T j)⁻¹ :=
+    geometricWeightSum p m T = ∏ j, (1 - coordinateRatio p m T j)⁻¹ :=
   tsum_weighted_pow_eq_prod_inv _ fun j => ((j : ℕ) + 1) * p ^ ((j : ℕ) + 1)
 
 private theorem weighted_moment_eq_sum_prod {p m : ℕ} {T : ℝ} (hp : 2 ≤ p) (hT : 0 < T) :
-    ∑' α : Fin m → ℕ, (model_integral_le_pow p α : ℝ≥0∞) * ratio_const_of_sq_eq p m T ^ residueRatio p α =
+    ∑' α : Fin m → ℕ, (tailSlotDegree p α : ℝ≥0∞) * geometricRatio p m T ^ tailLevelWeightedDegree p α =
       ∑ j : Fin m, (p : ℝ≥0∞) ^ ((j : ℕ) + 1) *
         (coordinateRatio p m T j * (1 - coordinateRatio p m T j)⁻¹) *
         ∏ v, (1 - coordinateRatio p m T v)⁻¹ := by
-  have hPowProd : ∀ α : Fin m → ℕ, ratio_const_of_sq_eq p m T ^ residueRatio p α = ∏ j, coordinateRatio p m T j ^ α j := by
+  have hPowProd : ∀ α : Fin m → ℕ, geometricRatio p m T ^ tailLevelWeightedDegree p α = ∏ j, coordinateRatio p m T j ^ α j := by
     intro α
-    simp only [residueRatio, coordinateRatio, ← pow_mul, prod_pow_eq_pow_sum]
-  have hGramUpper : ∀ α : Fin m → ℕ, (model_integral_le_pow p α : ℝ≥0∞) * ratio_const_of_sq_eq p m T ^ residueRatio p α =
+    simp only [tailLevelWeightedDegree, coordinateRatio, ← pow_mul, prod_pow_eq_pow_sum]
+  have hTermEq : ∀ α : Fin m → ℕ, (tailSlotDegree p α : ℝ≥0∞) * geometricRatio p m T ^ tailLevelWeightedDegree p α =
       ∑ j : Fin m, (p : ℝ≥0∞) ^ ((j : ℕ) + 1) * ((α j : ℝ≥0∞) * ∏ v, coordinateRatio p m T v ^ α v) := by
     intro α
-    rw [hPowProd, model_integral_le_pow, Nat.cast_sum, sum_mul]
+    rw [hPowProd, tailSlotDegree, Nat.cast_sum, sum_mul]
     refine sum_congr rfl fun j _ => ?_
     push_cast
     ring
-  simp_rw [hGramUpper]
+  simp_rw [hTermEq]
   rw [Summable.tsum_finsetSum fun _ _ => ENNReal.summable]
   refine sum_congr rfl fun j _ => ?_
   rw [ENNReal.tsum_mul_left, tsum_coord_mul_prod_geometric _ (coordinate_ratio_lt_one hp hT) j]
@@ -119,7 +119,7 @@ private theorem coordinate_mean_nonneg {p m : ℕ} {T : ℝ} (hp : 2 ≤ p) (hT 
 private theorem coordinate_ratio_toReal (p m : ℕ) (T : ℝ) (j : Fin m) :
     (coordinateRatio p m T j).toReal =
       Real.exp (-((((j : ℕ) : ℝ) + 1) * (p : ℝ) ^ ((j : ℕ) + 1) / (T * p ^ m))) := by
-  simp only [coordinateRatio, ratio_const_of_sq_eq, ENNReal.toReal_pow, ENNReal.toReal_ofReal (Real.exp_pos _).le,
+  simp only [coordinateRatio, geometricRatio, ENNReal.toReal_pow, ENNReal.toReal_ofReal (Real.exp_pos _).le,
     ← Real.exp_nat_mul]
   congr 1
   push_cast
@@ -137,14 +137,14 @@ private theorem coordinate_mean_lower_bound {p m : ℕ} {T : ℝ} (hp : 2 ≤ p)
 
 private theorem sum_coordinate_mean_lower_bound {p m : ℕ} {T : ℝ} (hp : 2 ≤ p) (hT : 0 < T) :
     p ^ m * (T * (harmonic m : ℝ) - 2) ≤ ∑ j, coordinateMean p m T j := by
-  have hSumBound4 := sum_le_sum fun (j : Fin m) (_ : j ∈ univ) => coordinate_mean_lower_bound hp hT j
+  have hSumLe := sum_le_sum fun (j : Fin m) (_ : j ∈ univ) => coordinate_mean_lower_bound hp hT j
   have hrange : ∑ j : Fin m, (T * p ^ m / (((j : ℕ) : ℝ) + 1) - (p : ℝ) ^ ((j : ℕ) + 1)) =
       ∑ i ∈ range m, (T * p ^ m / ((i : ℝ) + 1) - (p : ℝ) ^ (i + 1)) :=
     Fin.sum_univ_eq_sum_range (fun i => T * p ^ m / ((i : ℝ) + 1) - (p : ℝ) ^ (i + 1)) m
   have hHarmonic : ∑ i ∈ range m, T * (p : ℝ) ^ m / ((i : ℝ) + 1) = T * p ^ m * harmonic m := by
     simp [harmonic, mul_sum, div_eq_mul_inv]
-  have hGeom := sum_succ_powers_le_two_mul_pow (show (2 : ℝ) ≤ p by exact_mod_cast hp) m
-  rw [hrange, sum_sub_distrib, hHarmonic] at hSumBound4
+  have hHarmBound := sum_succ_powers_le_two_mul_pow (show (2 : ℝ) ≤ p by exact_mod_cast hp) m
+  rw [hrange, sum_sub_distrib, hHarmonic] at hSumLe
   linarith
 
 theorem weightedMeanLowerBound : meanWeightEstimate := by

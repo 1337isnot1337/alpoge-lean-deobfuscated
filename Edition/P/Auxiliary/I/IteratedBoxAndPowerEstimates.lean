@@ -22,7 +22,7 @@ namespace StageRecursion
 variable {V : Val} {Frame2 : Frame} {T h i₀ i₁ K : ℕ}
 
 lemma basic_companion {b μ e A E D k₀ W₀ v₁ : ℕ} (H : recursiveStep V Frame2 T h i₀ i₁ K b μ e A E D k₀ W₀ v₁) (hF : Frame2.Flat i₀ i₁ h)
-    (K1 : 1 ≤ K) (hMuPos2 : 0 < μ) (hE5 : e ≤ E) (A2 : 2 ≤ A) (hD : 4000 * (b + 1) ≤ D) (j : ℕ) : ∀ i W k, i₀ ≤ i →
+    (K1 : 1 ≤ K) (hMuPos2 : 0 < μ) (heLeE : e ≤ E) (A2 : 2 ≤ A) (hD : 4000 * (b + 1) ≤ D) (j : ℕ) : ∀ i W k, i₀ ≤ i →
     i + j * E ≤ i₁ → k < μ ^ j → k ≤ T → W₀ ≤ W → v₁ ≤ stageWidth W k → A ^ j * D * stageWidth W k ≤ 2 ^ T →
     DeductionBoxBound Frame2 T h i ⟨j * E, K * (A ^ j * D * stageWidth W k), K * (A ^ j * D * stageWidth W k) * (k₀ + 1) ^ 2, 0, A ^ j * D * stageWidth W k⟩
       W (2 ^ (2 * k)) (b * k) := by
@@ -41,30 +41,30 @@ lemma basic_companion {b μ e A E D k₀ W₀ v₁ : ℕ} (H : recursiveStep V F
   induction j with
   | zero => exact fun i W k hi hi' hk _ _ _ _ => plain 0 i W k hi hi' (by simp at hk; omega)
   | succ j ih =>
-    intro i W k hi hi' hk hT hW hWitness hvol
+    intro i W k hi hi' hk hT hW hV hvol
     rcases le_or_gt k k₀ with hk₀ | hk₀
     · exact plain _ i W k hi hi' hk₀
     have A1 : 1 ≤ A ^ j := Nat.one_le_pow _ _ (by omega)
     have a1 : 2 * (D * stageWidth W k) ≤ A ^ (j + 1) * D * stageWidth W k :=
       calc 2 * (D * stageWidth W k) = 1 * 2 * D * stageWidth W k := by ring
         _ ≤ A ^ j * A * D * stageWidth W k := by gcongr
-    obtain ⟨W', hWidthBound, two_mul_dist_le_of_geodesics, hMul7, B⟩ := H i W k hi hk₀ hT hW hWitness (by omega)
+    obtain ⟨W', hWidthBound, hDistBound, hMul, B⟩ := H i W k hi hk₀ hT hW hV (by omega)
     have a2 : 2 * (A ^ j * D * stageWidth W' (k / μ)) ≤ A ^ (j + 1) * D * stageWidth W k :=
       calc 2 * (A ^ j * D * stageWidth W' (k / μ)) = A ^ j * D * (2 * stageWidth W' (k / μ)) := by ring
         _ ≤ A ^ j * D * (A * stageWidth W k) := by gcongr
         _ = _ := by ring
     rw [add_one_mul] at hi'
     have B' := B _ (by simpa only [add_assoc] using hi') (ih (i + e) W' (k / μ) (by omega) (by omega)
-      ((Nat.div_lt_iff_lt_mul hMuPos2).2 hk) ((Nat.div_le_self _ _).trans hT) (hW.trans hWidthBound) (hWitness.trans two_mul_dist_le_of_geodesics) (by omega))
+      ((Nat.div_lt_iff_lt_mul hMuPos2).2 hk) ((Nat.div_le_self _ _).trans hT) (hW.trans hWidthBound) (hV.trans hDistBound) (by omega))
     refine DeductionBoxBound.mono B' ?_ (flat_subinterval hF hi (by simpa only [add_one_mul] using hi')) le_rfl le_rfl le_rfl
     generalize A ^ (j + 1) * D * stageWidth W k = y, A ^ j * D * stageWidth W' (k / μ) = y', D * stageWidth W k = y'' at *
     have a3 : y' + y'' ≤ y := by omega
-    have hMulLeftLe := Nat.mul_le_mul_left K a3
-    have hMulRightLe := Nat.mul_le_mul_right ((k₀ + 1) ^ 2) hMulLeftLe
-    have hGrowth10 : K * y'' ≤ K * y'' * (k₀ + 1) ^ 2 := Nat.le_mul_of_pos_right _ (by positivity)
+    have hMulK := Nat.mul_le_mul_left K a3
+    have hMulSquare := Nat.mul_le_mul_right ((k₀ + 1) ^ 2) hMulK
+    have hLeMulSquare : K * y'' ≤ K * y'' * (k₀ + 1) ^ 2 := Nat.le_mul_of_pos_right _ (by positivity)
     simp only [BoxBudget.Le, add_span, add_cm, add_s, add_alpha, add_aux_size, scaledBoxBudget, add_one_mul]
-    rw [mul_add] at hMulLeftLe hMulRightLe
-    rw [add_mul] at hMulRightLe
+    rw [mul_add] at hMulK hMulSquare
+    rw [add_mul] at hMulSquare
     omega
 
 lemma exists_power_scale_parameters {e x c : ℕ} (a d : ℕ) (a0 : 0 < a) (d0 : 0 < d) (scaled_C_zero_add_beta_le_C_zero_aux : 2 ≤ x) (h : c ^ e ≤ x) :

@@ -22,9 +22,9 @@ set_option linter.unusedVariables false
 noncomputable section
 attribute [local instance] Val.empty2
 
-variable {ι κ A G Q J J' CodeBit RightIndex Kv : Type} {T s : ℕ}
+variable {ι κ A G Q J J' CodeBit BlockIndex2 Kv : Type} {T s : ℕ}
 
-lemma pairConsistency_eq_of_embedding {e : J → J'} (he : e.Injective) {y : J × ((Bool ⊕ CodeBit) ⊕ Kv) → F} {y' : J' × ((Bool ⊕ RightIndex) ⊕ Kv) → F}
+lemma pairConsistency_eq_of_embedding {e : J → J'} (he : e.Injective) {y : J × ((Bool ⊕ CodeBit) ⊕ Kv) → F} {y' : J' × ((Bool ⊕ BlockIndex2) ⊕ Kv) → F}
     (h0 : ∀ j, y' (j, .inl (.inl true)) = 1 → ∃ i, e i = j)
     (h1 : ∀ j b, y' (e j, .inl (.inl b)) = y (j, .inl (.inl b))) (h2 : ∀ j k, y' (e j, .inr k) = y (j, .inr k))
     (h3 : ∀ i j, (∀ k, y' (e i, .inl (.inr k)) = y' (e j, .inl (.inr k))) ↔
@@ -34,26 +34,26 @@ lemma pairConsistency_eq_of_embedding {e : J → J'} (he : e.Injective) {y : J �
   obtain ⟨i, rfl⟩ := h0 j a
   exact ⟨(), i, (h1 i _).symm.trans a, rfl⟩
 
-def extendAlongEmbeddings (e : J → J') (e' : CodeBit → RightIndex) (y : J × ((Bool ⊕ CodeBit) ⊕ Kv) → F) : J' × ((Bool ⊕ RightIndex) ⊕ Kv) → F :=
+def extendAlongEmbeddings (e : J → J') (e' : CodeBit → BlockIndex2) (y : J × ((Bool ⊕ CodeBit) ⊕ Kv) → F) : J' × ((Bool ⊕ BlockIndex2) ⊕ Kv) → F :=
   Function.extend (Prod.map e (Sum.map (Sum.map id e') id)) y 0
 
 section
-variable {e : J → J'} {e' : CodeBit → RightIndex} {y y' : J × ((Bool ⊕ CodeBit) ⊕ Kv) → F}
-lemma extendAlongEmbeddings_apply (he : e.Injective) (heBound2 : e'.Injective) (j t) :
+variable {e : J → J'} {e' : CodeBit → BlockIndex2} {y y' : J × ((Bool ⊕ CodeBit) ⊕ Kv) → F}
+lemma extendAlongEmbeddings_apply (he : e.Injective) (hOneLeE4 : e'.Injective) (j t) :
     extendAlongEmbeddings e e' y (e j, Sum.map (Sum.map id e') id t) = y (j, t) :=
-  (he.prodMap ((Function.injective_id.sumMap heBound2).sumMap Function.injective_id)).extend_apply y 0 (j, t)
+  (he.prodMap ((Function.injective_id.sumMap hOneLeE4).sumMap Function.injective_id)).extend_apply y 0 (j, t)
 lemma exists_preimage_of_active {j} (h : extendAlongEmbeddings e e' y (j, .inl (.inl true)) = 1) : ∃ i, e i = j := by
   by_contra n
   rw [extendAlongEmbeddings, Function.extend_apply' _ _ _ fun ⟨p, hp⟩ => n ⟨p.1, congrArg Prod.fst hp⟩] at h
   exact zero_ne_one h
-lemma extend_tags_eq_iff (he : e.Injective) (heBound2 : e'.Injective) (i j) :
+lemma extend_tags_eq_iff (he : e.Injective) (hOneLeE4 : e'.Injective) (i j) :
     (∀ k, extendAlongEmbeddings e e' y (e i, .inl (.inr k)) = extendAlongEmbeddings e e' y' (e j, .inl (.inr k))) ↔
       ∀ k, y (i, .inl (.inr k)) = y' (j, .inl (.inr k)) := by
-  refine ⟨fun h k => (extendAlongEmbeddings_apply he heBound2 i (.inl (.inr k))).symm.trans ((h _).trans (extendAlongEmbeddings_apply he heBound2 j (.inl (.inr k)))),
+  refine ⟨fun h k => (extendAlongEmbeddings_apply he hOneLeE4 i (.inl (.inr k))).symm.trans ((h _).trans (extendAlongEmbeddings_apply he hOneLeE4 j (.inl (.inr k)))),
     fun h k => ?_⟩
   by_cases q : ∃ t, e' t = k
   · obtain ⟨t, rfl⟩ := q
-    exact (extendAlongEmbeddings_apply he heBound2 i (.inl (.inr t))).trans ((h _).trans (extendAlongEmbeddings_apply he heBound2 j (.inl (.inr t))).symm)
+    exact (extendAlongEmbeddings_apply he hOneLeE4 i (.inl (.inr t))).trans ((h _).trans (extendAlongEmbeddings_apply he hOneLeE4 j (.inl (.inr t))).symm)
   · have z : ∀ (y : J × ((Bool ⊕ CodeBit) ⊕ Kv) → F) i, extendAlongEmbeddings e e' y (i, .inl (.inr k)) = 0 := fun y i =>
       Function.extend_apply' _ _ _ (by
         rintro ⟨⟨j, (b | t) | t⟩, h⟩ <;> simp at h
@@ -71,11 +71,11 @@ lemma reduction_of_coordRemap {f : (BinaryVector T → ι → F) → LaurentPoly
   rw [prod_boolIndicator]
   exact congrArg (· * _) (bool_indicator_congr (by simp [funext_iff, Unique.forall_iff]))
 
-variable [Fintype Q] [Fintype J] [Fintype J'] [Fintype CodeBit] [Fintype RightIndex]
+variable [Fintype Q] [Fintype J] [Fintype J'] [Fintype CodeBit] [Fintype BlockIndex2]
 
-lemma blockProduct_reduction_mono_card (hIndexJ : card J ≤ card J') (hK : card CodeBit ≤ card RightIndex) :
+lemma blockProduct_reduction_mono_card (hIndexJ : card J ≤ card J') (hK : card CodeBit ≤ card BlockIndex2) :
     ExactReduction 1 0 1 (flaggedConsistencyProduct (T := T) (Q := Q) (J := J) (CodeBit := CodeBit) (Kv := Kv))
-      (flaggedConsistencyProduct (Q := Q) (J := J') (CodeBit := RightIndex) (Kv := Kv)) := by
+      (flaggedConsistencyProduct (Q := Q) (J := J') (CodeBit := BlockIndex2) (Kv := Kv)) := by
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le hIndexJ
   obtain ⟨e'⟩ := Function.Embedding.nonempty_of_card_le hK
   refine reduction_of_coordRemap (fun x p => extendAlongEmbeddings e e' (fun o => x (.inl (p.1, o))) p.2) (fun p => dependsOnOneCoord_extend _ _ _) fun x => ?_

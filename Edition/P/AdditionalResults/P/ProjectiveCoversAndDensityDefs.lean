@@ -12,13 +12,13 @@ open CategoryTheory AlgebraicGeometry MvPolynomial AbelianVarietyArithmetic Hypo
 section
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
-def IsLowerUnitriangular {J : Type} {ι : J → Type} (U : Set E) (g : ∀ j, E → ι j → ℂ) : Prop :=
+def IsLocallyOpenModuloScalars {J : Type} {ι : J → Type} (U : Set E) (g : ∀ j, E → ι j → ℂ) : Prop :=
   ∀ u ∈ U, ∀ u' ∈ U, (∀ j, ∃ c : ℂ, g j u' = c • g j u) →
     ∀ N ∈ 𝓝 u, ∀ᶠ w in 𝓝 u', ∃ w' ∈ N, ∀ j, ∃ c : ℂ, g j w = c • g j w'
 
 end
 
-def BoxEstimates {A Ω α J κ : Type} [CommRing A] [Field Ω] {ι : J → Type} (e : A →+* Ω)
+def HasMultihomogeneousRepresentation {A Ω α J κ : Type} [CommRing A] [Field Ω] {ι : J → Type} (e : A →+* Ω)
     (x : α → ∀ j, ι j → Ω) (y : α → κ → Ω) : Prop :=
   ∀ a₀, ∃ (p : κ → MvPolynomial (Σ j, ι j) A) (d : J →₀ ℕ),
     (∀ k, IsWeightedHomogeneous (fun s : Σ j, ι j => Finsupp.single s.1 1) (p k) d) ∧

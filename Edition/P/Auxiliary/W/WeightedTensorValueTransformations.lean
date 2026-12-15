@@ -17,7 +17,7 @@ namespace AuxiliaryTheory.PlanarValuation.SchemeValueInequalities
 open PartitionTensorValues
 variable {V : Type} [Fintype V] [DecidableEq V] (φ : WeightedValuationBounds V)
 
-section ConeMetricSection
+section Fibres2
 variable {X Y : V → Type} [∀ v, Fintype (X v)] [∀ v, Fintype (Y v)]
 
 theorem weightedValue_min_degree_le {S T : (∀ v, X v) → ℚ} (d : ∀ v, X v → ℕ) (e : ℕ) (hT : ∀ x, T x ≠ 0 → e ≤ ∑ v, d v (x v))
@@ -57,9 +57,9 @@ theorem val_pow_smul_eq_sub {a : ℚ} (ha : a ≠ 0) (h : ∀ T : (∀ v, X v) �
   | succ k ih =>
     rw [pow_succ', mul_smul, h _ (smul_ne_zero (pow_ne_zero k ha) h0), ih, Nat.cast_succ, sub_sub]
 
-end ConeMetricSection
+end Fibres2
 
-section hRepr
+section Local3
 variable {N N' : LabeledTensor2 V} (o : V)
 
 theorem val_add_const_weight (h0 : ∃ u, N.c u ≠ 0) (w : N.X → ℝ) (c : ℝ) :
@@ -113,5 +113,5 @@ theorem val_le_of_integer_transform (A : V → N'.X → N.X → ℤ) (k : N'.U �
     obtain ⟨rfl, hk⟩ := ite_ne_right_iff.1 hu'
     simpa using hw u' u hk
 
-end hRepr
+end Local3
 end AuxiliaryTheory.PlanarValuation.SchemeValueInequalities

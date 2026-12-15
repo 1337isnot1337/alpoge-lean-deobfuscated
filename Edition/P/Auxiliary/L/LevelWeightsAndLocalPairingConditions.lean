@@ -33,9 +33,9 @@ variable {R : GrowthScale} (W : HeightModel R)
 
 def levelPoint (o : Fin R.n) (t : ℝ≥0) (Z : IntegerProcess) : W.X := W.K (fun _ : Unit => Z) fun p => levelWeight o t p.2
 
-def InfiniteDepthScaling : Prop := ∀ (u u' : ℕ → ℕ) (ξ combined : ℝ≥0) (x z : W.X), (Place2.inf u).withinBounds R → (Place2.inf u').withinBounds R →
-  ξ * (Place2.inf u).depth R = combined * (Place2.inf u').depth R →
-  (Place2.inf u).depth R * W.busemannSlope _ x (W.ν (.inf u) (ξ • z)) = (Place2.inf u').depth R * W.busemannSlope _ x (W.ν (.inf u') (combined • z))
+def InfiniteDepthScaling : Prop := ∀ (u u' : ℕ → ℕ) (ξ compositeMap : ℝ≥0) (x z : W.X), (Place2.inf u).withinBounds R → (Place2.inf u').withinBounds R →
+  ξ * (Place2.inf u).depth R = compositeMap * (Place2.inf u').depth R →
+  (Place2.inf u).depth R * W.busemannSlope _ x (W.ν (.inf u) (ξ • z)) = (Place2.inf u').depth R * W.busemannSlope _ x (W.ν (.inf u') (compositeMap • z))
 
 def Top (𝔭 : Place2) (w : W.X) : Prop := ∀ x, W.busemannSlope 𝔭 x (W.ν 𝔭 w) ≤ W.D x
 

@@ -44,9 +44,9 @@ theorem GaussianStepIntersections.normalized_model_identities {K : Type} [Field 
     ⟨TransportEntropy.inner_eq_integral_mul h hx hx' hc, TransportEntropy.dist_eq2 h hx hx' hc, TransportEntropy.integratedColumnDimension_pair h hm hx hx' hc⟩⟩
   obtain ⟨I, hI⟩ := hQ.plus hx
   exact ⟨TransportEntropy.state_comparison_of_same_subset h hx hI, TransportEntropy.norm_eq2 h hx hI, TransportEntropy.val_step_embed h hx hI, fun _ => TransportEntropy.scale_eq_smul h hQ hx⟩
-private theorem lift_preserves_chain {I : Finset N} {x : PartitionPath N} (hx : x.ImportedChain) (h : x.Adapted2 I) {ϱ : ℝ} (hRhoBound : 0 ≤ ϱ) :
+private theorem lift_preserves_chain {I : Finset N} {x : PartitionPath N} (hx : x.ImportedChain) (h : x.Adapted2 I) {ϱ : ℝ} (hGammaLe10 : 0 ≤ ϱ) :
     (x.lift ϱ I).ImportedChain :=
-  ⟨⟨I, h.lift hRhoBound⟩, fun t ht => by
+  ⟨⟨I, h.lift hGammaLe10⟩, fun t ht => by
     rw [PartitionPath.lift, ite_eq_left ht, PartitionPath.joinAt, hx.2 _ (by linarith), bot_sup_eq, PartitionQuantiles.agreeOn_inf_agreeOff]⟩
 theorem PointModel.map_lift_eq_box (m : PointModel N) {I : Finset N} {x : PartitionPath N} (hx : x.ImportedChain) (h : x.Adapted2 I) (ϱ : ℝ≥0) :
     m.F (x.lift ϱ I) = (ϱ • m.F (PartitionPath.F (agreeOn I))) ⊞₂ m.F x := by
@@ -65,13 +65,13 @@ private theorem PointModel.eval_move_eq (m : PointModel N) {ρ κ : Type} [Finty
   exact congrArg (· - _) (m.move s.v s.x (fun i => b - s.β i) g hs hg)
 private theorem PointModel.eval_add_disjoint_eq (m : PointModel N) {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ]
     (s : Scheme2 N ρ κ) (I I' : Finset N) (x' : PartitionPath N) (hs : s.IsStandard PartitionPath.ImportedChain) (on : s.On2 I) (hx' : x'.ImportedChain)
-    (hGenerated : x'.Adapted2 I') (hd : Disjoint I I') : integratedColumnDimension m.F (s.mapPaths fun x => x.add x') = integratedColumnDimension m.F s := by
+    (hOnOther : x'.Adapted2 I') (hd : Disjoint I I') : integratedColumnDimension m.F (s.mapPaths fun x => x.add x') = integratedColumnDimension m.F s := by
   have box := TransportEntropy.integral_box_independent_common m.mass hs.2 (m.prod.linear_independent_of_cover hd) (SubmoduleModel.closed_generated _) (SubmoduleModel.closed_generated _)
     (y := fun i => m.F (s.x i)) (z := m.F x') (fun i a => .gen ⟨_, a, hs.1 i, on i, rfl⟩)
-    (fun a => .gen ⟨_, a, hx', hGenerated, rfl⟩) s.β
-  rw [TransportEntropy.state_comparison_of_same_subset m.normal hx' hGenerated, mul_zero, add_zero] at box
+    (fun a => .gen ⟨_, a, hx', hOnOther, rfl⟩) s.β
+  rw [TransportEntropy.state_comparison_of_same_subset m.normal hx' hOnOther, mul_zero, add_zero] at box
   rw [integrated_column_dimension_eq_integral, integrated_column_dimension_eq_integral, ← box]
-  simp only [Scheme2.mapPaths, fun i => m.add I I' _ _ (hs.1 i) hx' (on i) hGenerated hd]
+  simp only [Scheme2.mapPaths, fun i => m.add I I' _ _ (hs.1 i) hx' (on i) hOnOther hd]
 private theorem PointModel.imported_chain_properties (m : PointModel N) : BoxEstimates PartitionPath.ImportedChain (integratedColumnDimension m.F) where
   add := integrated_column_dimension_sum m.mass _ _
   diag x β hx := by

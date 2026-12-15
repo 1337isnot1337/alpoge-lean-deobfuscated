@@ -39,20 +39,20 @@ lemma intermediate_bounds_of_final_bound {c d a I : ℕ} (hI : 1 ≤ I) (ha : (c
   have e : (c + 3) * I = c * I + 3 * I := add_mul ..
   have hTwoPowLe : 2 ^ I ≤ z ^ 1 := by rw [pow_one, hz]; exact two_pow_mono (by omega)
   have zc : c ^ I ≤ z ^ 1 := by rw [pow_one, hz]; exact (pow_le_two_pow_mul c I).trans (two_pow_mono (by omega))
-  have topGram : 2 ≤ z := le_trans (two_pow_mono hI : 2 ^ 1 ≤ _) (hTwoPowLe.trans_eq (pow_one z))
-  have : Fact (2 ≤ z) := ⟨topGram⟩
-  have traceOrthogonalCenter : z ≤ z ^ 1 := (pow_one z).ge
-  have zLast : I ≤ z ^ 1 := Nat.lt_two_pow_self.le.trans hTwoPowLe
-  have doubleD : d * 2 ≤ z ^ (d + 2) := mul_le_pow_add (self_le_pow_self _) (self_le_pow_self _)
+  have hTwoLeZ : 2 ≤ z := le_trans (two_pow_mono hI : 2 ^ 1 ≤ _) (hTwoPowLe.trans_eq (pow_one z))
+  have : Fact (2 ≤ z) := ⟨hTwoLeZ⟩
+  have hzLePowOne : z ≤ z ^ 1 := (pow_one z).ge
+  have hILeZPow : I ≤ z ^ 1 := Nat.lt_two_pow_self.le.trans hTwoPowLe
+  have hdMulTwoLe : d * 2 ≤ z ^ (d + 2) := mul_le_pow_add (self_le_pow_self _) (self_le_pow_self _)
   have top : ∀ {t i}, t ≤ z ^ i → i ≤ 2 * c + 2 * d + 20 → t ≤ 2 ^ (a * I) := fun h h' =>
     (h.trans (pow_mono_exponent h')).trans (by
       rw [hz, ← pow_mul, mul_right_comm]
       exact two_pow_mono (Nat.mul_le_mul_right _ ha))
   rw [← hz]
-  refine ⟨topGram, fun α hα => ?_, hTwoPowLe.trans_eq (pow_one z), top (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (self_le_pow_self c) zLast) doubleD) traceOrthogonalCenter) (by omega),
-    top (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add zc (self_le_pow_self c)) doubleD) (add_le_pow_add_succ traceOrthogonalCenter le_rfl)) (by omega),
-    top (mul_le_pow_add (mul_le_pow_add (self_le_pow_self c) hTwoPowLe) traceOrthogonalCenter) (by omega), top (mul_le_pow_add (mul_le_pow_add (self_le_pow_self d) doubleD) traceOrthogonalCenter) (by omega),
-    top (add_le_pow_add_succ (add_le_pow_add_succ (add_le_pow_add_succ (mul_le_pow_add zc (add_le_pow_add_succ traceOrthogonalCenter le_rfl)) (self_le_pow_self 1)) (mul_le_pow_add (self_le_pow_self d) (mul_le_pow_add (self_le_pow_self 2) traceOrthogonalCenter))) le_rfl)
+  refine ⟨hTwoLeZ, fun α hα => ?_, hTwoPowLe.trans_eq (pow_one z), top (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (self_le_pow_self c) hILeZPow) hdMulTwoLe) hzLePowOne) (by omega),
+    top (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add zc (self_le_pow_self c)) hdMulTwoLe) (add_le_pow_add_succ hzLePowOne le_rfl)) (by omega),
+    top (mul_le_pow_add (mul_le_pow_add (self_le_pow_self c) hTwoPowLe) hzLePowOne) (by omega), top (mul_le_pow_add (mul_le_pow_add (self_le_pow_self d) hdMulTwoLe) hzLePowOne) (by omega),
+    top (add_le_pow_add_succ (add_le_pow_add_succ (add_le_pow_add_succ (mul_le_pow_add zc (add_le_pow_add_succ hzLePowOne le_rfl)) (self_le_pow_self 1)) (mul_le_pow_add (self_le_pow_self d) (mul_le_pow_add (self_le_pow_self 2) hzLePowOne))) le_rfl)
       (by omega)⟩
   rw [hz, e, pow_add]
   refine Nat.mul_le_mul (pow_le_two_pow_mul c I) (le_trans ?_ (two_pow_mono (by omega : I + 2 ≤ _)))

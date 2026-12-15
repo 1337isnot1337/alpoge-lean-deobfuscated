@@ -25,7 +25,7 @@ structure ScaledEmbedding (A : M.Sub κ) (c : ℝ) where
   rep_mem : ∀ y, rep y ∈ A.1
   lift : M.Sub Unit → N.Sub Unit
   mem_lift : ∀ S y, y ∈ (lift S).1 ↔ ∀ k, (fun _ : Unit => rep (y ()) k) ∈ S.1
-  dim_lift_bounds : ∀ S, size2 (lift S) = c * size2 (S.pow κ ⊓ A)
+  dim_lift : ∀ S, size2 (lift S) = c * size2 (S.pow κ ⊓ A)
   op : ∀ t : Matrix κ κ M.toSubmoduleModel.endomorphismAlgebra, A.mapEndMatrix t ≤ A → ∃ g : N.toSubmoduleModel.endomorphismAlgebra, ∀ y, rep (g.1 y) = endMatrixAction t (rep y)
 
 section Construction
@@ -84,7 +84,7 @@ theorem scaled_embedding_nonempty (c : ℝ≥0) (hc : c ≠ 0) : Nonempty (Scale
        exact x.2
      lift := subspaceLift A
      mem_lift := mem_subspace_lift_iff A
-     dim_lift_bounds S := (dimension_rescale _ c hc _).trans (congrArg _ (dim_subspace_lift A S))
+     dim_lift S := (dimension_rescale _ c hc _).trans (congrArg _ (dim_subspace_lift A S))
      op := exists_op_of_invariant A }⟩
 end Construction
 
@@ -100,7 +100,7 @@ theorem endo_ext_of_rep {g g' : Z.N.toSubmoduleModel.endomorphismAlgebra} (h : �
   Subtype.ext (LinearMap.ext fun y => Z.inj (h y))
 
 theorem dim_lift_le_measure_add (hc : 0 ≤ c) (S : M.Sub Unit) : size2 (Z.lift S) ≤ c * (Fintype.card κ * size2 S) := by
-  rw [Z.dim_lift_bounds, ← dim_pow]
+  rw [Z.dim_lift, ← dim_pow]
   exact mul_le_mul_of_nonneg_left (dim_strictMono.monotone inf_le_left) hc
 
 theorem measure_le_dim_lift (hc : 0 ≤ c) {ι : Type} [Fintype ι] {f : ι → κ} (hf : Function.Injective f)
@@ -116,7 +116,7 @@ theorem measure_le_dim_lift (hc : 0 ≤ c) {ι : Type} [Fintype ι] {f : ι → 
       · rw [Function.extend_apply' _ _ _ hk]
         exact S.1.zero_mem
     · exact Function.extend_apply' _ _ _ hk
-  rw [Z.dim_lift_bounds, ← dim_pow]
+  rw [Z.dim_lift, ← dim_pow]
   exact mul_le_mul_of_nonneg_left ((dim_strictMono.monotone hPowLeMapInf).trans (dim_map_le _ _)) hc
 end ScaledEmbedding
 

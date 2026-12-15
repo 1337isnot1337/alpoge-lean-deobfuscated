@@ -26,31 +26,31 @@ namespace PartitionPath
 open PartitionQuantiles
 variable {I I' : Finset N} {x x' y : PartitionPath N}
 theorem Comparable3.symm (h : Comparable3 I x x') : Comparable3 I x' x := comparable_symm h
-theorem Adapted2.compatible_scales (h : x.Adapted2 I) {ξ combined : ℝ} (hξ : 0 < ξ) (hXi : 0 < combined) :
-    Comparable3 I (x.scale_transfer_props ξ) (x.scale_transfer_props combined) :=
-  ⟨h.scale_transfer_props hξ, h.scale_transfer_props hXi, fun _ _ => (comparable_self2 h).2.2 _ _⟩
+theorem Adapted2.compatible_scales (h : x.Adapted2 I) {ξ compositeMap : ℝ} (hξ : 0 < ξ) (hXiNonzero : 0 < compositeMap) :
+    Comparable3 I (x.scale_transfer_props ξ) (x.scale_transfer_props compositeMap) :=
+  ⟨h.scale_transfer_props hξ, h.scale_transfer_props hXiNonzero, fun _ _ => (comparable_self2 h).2.2 _ _⟩
 theorem Adapted2.compatible_zero2 (h : x.Adapted2 I) : Comparable3 I x topPath :=
   ⟨h, supported_zero, fun s t => join_at_top_path (I := I) t ▸ comparable_with_agree_on_or_top (join_at_on x I s) _⟩
-theorem Comparable3.lift' (h : Comparable3 I x x') {ϱ rhoPrime : ℝ} (hRhoBound : 0 ≤ ϱ) (hRho : 0 ≤ rhoPrime) :
-    Comparable3 I (x.lift ϱ I) (x'.lift rhoPrime I) :=
-  ⟨h.1.lift hRhoBound, h.2.1.lift hRho, fun s t => by rw [join_at_lift, join_at_lift]; exact h.2.2 _ _⟩
-theorem Adapted2.compatible_lifts_and_steps (h : x.Adapted2 I) {ϱ rhoPrime : ℝ} (hRhoBound : 0 ≤ ϱ) (hRho : 0 ≤ rhoPrime) :
-    Comparable3 I (x.lift ϱ I) (x.lift rhoPrime I) ∧ Comparable3 I (x.lift ϱ I) (F (agreeOn I)) ∧
+theorem Comparable3.lift' (h : Comparable3 I x x') {ϱ secondWeight : ℝ} (hGammaLe10 : 0 ≤ ϱ) (hRhoPrimeNonneg : 0 ≤ secondWeight) :
+    Comparable3 I (x.lift ϱ I) (x'.lift secondWeight I) :=
+  ⟨h.1.lift hGammaLe10, h.2.1.lift hRhoPrimeNonneg, fun s t => by rw [join_at_lift, join_at_lift]; exact h.2.2 _ _⟩
+theorem Adapted2.compatible_lifts_and_steps (h : x.Adapted2 I) {ϱ secondWeight : ℝ} (hGammaLe10 : 0 ≤ ϱ) (hRhoPrimeNonneg : 0 ≤ secondWeight) :
+    Comparable3 I (x.lift ϱ I) (x.lift secondWeight I) ∧ Comparable3 I (x.lift ϱ I) (F (agreeOn I)) ∧
       Comparable3 I x (negStep ⊤ I) :=
-  ⟨(comparable_self2 h).lift' hRhoBound hRho,
-    ⟨h.lift hRhoBound, supported_F le_rfl, fun s t => join_at_agree_on_step (I := I) t ▸ comparable_with_agree_on_or_top (join_at_on _ I s) _⟩,
+  ⟨(comparable_self2 h).lift' hGammaLe10 hRhoPrimeNonneg,
+    ⟨h.lift hGammaLe10, supported_F le_rfl, fun s t => join_at_agree_on_step (I := I) t ▸ comparable_with_agree_on_or_top (join_at_on _ I s) _⟩,
     ⟨h, supported_negative_step le_top, fun s t => join_at_neg_step_top (I := I) t ▸ comparable_with_agree_on_or_top (join_at_on x I s) _⟩⟩
-theorem Comparable3.lift (h : Comparable3 I x x') {ϱ : ℝ} (hRhoBound : 0 ≤ ϱ) :
+theorem Comparable3.lift (h : Comparable3 I x x') {ϱ : ℝ} (hGammaLe10 : 0 ≤ ϱ) :
     Comparable3 I (x.lift ϱ I) (x'.lift ϱ I) ∧ quantileDist I (x.lift ϱ I) (x'.lift ϱ I) = quantileDist I x x' := by
-  refine ⟨h.lift' hRhoBound hRhoBound, congrArg Real.sqrt (PartitionQuantiles.entropy_integral_congr fun r hr => ?_)⟩
+  refine ⟨h.lift' hGammaLe10 hGammaLe10, congrArg Real.sqrt (PartitionQuantiles.entropy_integral_congr fun r hr => ?_)⟩
   rw [quantile_lift h.1 ϱ hr, quantile_lift h.2.1 ϱ hr, add_sub_add_left_eq_sub]
-theorem pairing_scale_scale (x x' : PartitionPath N) {ξ combined : ℝ} (hξ : 0 < ξ) (hXi : 0 < combined) :
-    quantileInner I (x.scale_transfer_props ξ) (x'.scale_transfer_props combined) = ξ * combined * quantileInner I x x' := by
-  simp only [quantileInner, quantile_scale _ hξ, quantile_scale _ hXi, mul_mul_mul_comm ξ _ combined,
+theorem pairing_scale_scale (x x' : PartitionPath N) {ξ compositeMap : ℝ} (hξ : 0 < ξ) (hXiNonzero : 0 < compositeMap) :
+    quantileInner I (x.scale_transfer_props ξ) (x'.scale_transfer_props compositeMap) = ξ * compositeMap * quantileInner I x x' := by
+  simp only [quantileInner, quantile_scale _ hξ, quantile_scale _ hXiNonzero, mul_mul_mul_comm ξ _ compositeMap,
     intervalIntegral.integral_const_mul]
-theorem Comparable3.scale_transfer_props (h : Comparable3 I x x') {ξ combined : ℝ} (hξ : 0 < ξ) (hXi : 0 < combined) :
-    Comparable3 I (x.scale_transfer_props ξ) (x'.scale_transfer_props combined) ∧ quantileInner I (x.scale_transfer_props ξ) (x'.scale_transfer_props combined) = ξ * combined * quantileInner I x x' :=
-  ⟨⟨h.1.scale_transfer_props hξ, h.2.1.scale_transfer_props hXi, fun _ _ => h.2.2 _ _⟩, pairing_scale_scale x x' hξ hXi⟩
+theorem Comparable3.scale_transfer_props (h : Comparable3 I x x') {ξ compositeMap : ℝ} (hξ : 0 < ξ) (hXiNonzero : 0 < compositeMap) :
+    Comparable3 I (x.scale_transfer_props ξ) (x'.scale_transfer_props compositeMap) ∧ quantileInner I (x.scale_transfer_props ξ) (x'.scale_transfer_props compositeMap) = ξ * compositeMap * quantileInner I x x' :=
+  ⟨⟨h.1.scale_transfer_props hξ, h.2.1.scale_transfer_props hXiNonzero, fun _ _ => h.2.2 _ _⟩, pairing_scale_scale x x' hξ hXiNonzero⟩
 theorem compatible_F_and_pairing_of_le {Y Y' : CoordIndex N} (h : Y.On2 I) (le : Y ≤ Y') :
     Comparable3 I (F Y) (F Y') ∧ quantileInner I (F Y) (F Y') = partitionEntropy I Y' := by
   have h' : Y'.On2 I := h.trans le
@@ -72,7 +72,7 @@ theorem dist_sq_eq_pairings (h : x.Adapted2 I) (h' : x'.Adapted2 I) :
 theorem pairing_sq_le_mul_self (h : x.Adapted2 I) (h' : x'.Adapted2 I) :
     quantileInner I x x' ^ 2 ≤ quantileInner I x x * quantileInner I x' x' := (antitone_of_adapted h).integral_quantile_mul_sq_le (antitone_of_adapted h')
 set_option linter.unusedVariables false in
-theorem pairing_lift_left (h : x.Adapted2 I) (h' : x'.Adapted2 I) {ϱ : ℝ} (hRhoBound : 0 ≤ ϱ) :
+theorem pairing_lift_left (h : x.Adapted2 I) (h' : x'.Adapted2 I) {ϱ : ℝ} (hGammaLe10 : 0 ≤ ϱ) :
     quantileInner I (x.lift ϱ I) x' = ϱ * quantileInner I (F (agreeOn I)) x' + quantileInner I x x' := by
   have top := ((antitone_of_adapted (supported_F (I := I) le_rfl)).interval_integrable_quantile_mul (antitone_of_adapted h')).const_mul ϱ
   have pair := (antitone_of_adapted h).interval_integrable_quantile_mul (antitone_of_adapted h')
@@ -110,17 +110,17 @@ theorem IsAdapted2.norm_move (h : x.IsAdapted2) {g : Equiv.Perm (Config N)} (hg 
   obtain ⟨I, h⟩ := h
   obtain ⟨J, hg⟩ := hg
   have on : x.Adapted2 (I ∪ J) := h.mono2 Finset.subset_union_left
-  have reindex2 : Renaming g (I ∪ J) := hg.mono Finset.subset_union_right
+  have hRenamingUnion : Renaming g (I ∪ J) := hg.mono Finset.subset_union_right
   rw [← pow_left_inj₀ (norm_nonneg2 _) (norm_nonneg2 _) two_ne_zero, on.norm_sq_eq_pairing,
-    (on.move reindex2.move_coordinate_relations.1 reindex2.move_coordinate_relations.2).norm_sq_eq_pairing, quantileInner, quantileInner, quantile_move reindex2]
+    (on.move hRenamingUnion.move_coordinate_relations.1 hRenamingUnion.move_coordinate_relations.2).norm_sq_eq_pairing, quantileInner, quantileInner, quantile_move hRenamingUnion]
 theorem norm_sq_add_of_disjoint (h : x.Adapted2 I) (h' : x'.Adapted2 I') (hd : Disjoint I I') :
     (x.add x').norm ^ 2 = x.norm ^ 2 + x'.norm ^ 2 := by
   rw [(h.add h' hd).norm_sq_eq_pairing, h.norm_sq_eq_pairing, h'.norm_sq_eq_pairing, quantile_inner_self_add_of_disjoint h h' hd]
-theorem Adapted2.dist_scale_scale2 (h : x.Adapted2 I) {ξ combined : ℝ} (hξ : 0 < ξ) (hXi : 0 < combined) :
-    quantileDist I (x.scale_transfer_props ξ) (x.scale_transfer_props combined) = |ξ - combined| * x.norm := by
+theorem Adapted2.dist_scale_scale2 (h : x.Adapted2 I) {ξ compositeMap : ℝ} (hξ : 0 < ξ) (hXiNonzero : 0 < compositeMap) :
+    quantileDist I (x.scale_transfer_props ξ) (x.scale_transfer_props compositeMap) = |ξ - compositeMap| * x.norm := by
   rw [← pow_left_inj₀ (show 0 ≤ quantileDist I _ _ from Real.sqrt_nonneg _) (mul_nonneg (abs_nonneg _) (norm_nonneg2 _))
-    two_ne_zero, dist_sq_eq_pairings (h.scale_transfer_props hξ) (h.scale_transfer_props hXi), pairing_scale_scale x x hξ hξ, pairing_scale_scale x x hXi hXi,
-    pairing_scale_scale x x hξ hXi, mul_pow, sq_abs, h.norm_sq_eq_pairing]
+    two_ne_zero, dist_sq_eq_pairings (h.scale_transfer_props hξ) (h.scale_transfer_props hXiNonzero), pairing_scale_scale x x hξ hξ, pairing_scale_scale x x hXiNonzero hXiNonzero,
+    pairing_scale_scale x x hξ hXiNonzero, mul_pow, sq_abs, h.norm_sq_eq_pairing]
   ring
 theorem Adapted2.dist_zero_eq_norm (h : x.Adapted2 I) : quantileDist I x topPath = x.norm := by
   rw [← pow_left_inj₀ (show 0 ≤ quantileDist I _ _ from Real.sqrt_nonneg _) (norm_nonneg2 _) two_ne_zero,
@@ -149,17 +149,17 @@ theorem DisjointCopySystem.norm_pow_eq_norm_list_sum {m : ℕ} (c : DisjointCopy
       Disjoint (c.I' j k) (c.I' j' k') := fun _ _ ne => c.hDisjoint3 ne
   have inner : ∀ j, ((Finset.univ : Finset (Fin (c.q j))) : Set _).PairwiseDisjoint (c.I' j) :=
     fun j k _ k' _ ne => pairwise_first_rows_independent k k' fun e => ne (by simpa using e)
-  have copy : ∀ j k, ((x j).move (c.g j k).1).Adapted2 (c.I' j k) := fun j k => (h j).move (c.exists_uniform_gram_eq j k) (c.move_agree j k)
+  have copy : ∀ j k, ((x j).move (c.g j k).1).Adapted2 (c.I' j k) := fun j k => (h j).move (c.exists_uniform_gram_eq j k) (c.hMove4 j k)
   have block : ∀ j, (sum2 Finset.univ fun k => (x j).move (c.g j k).1).Adapted2 (Finset.univ.biUnion (c.I' j)) :=
     fun j => supported_sum_of_pairwise_disjoint _ _ _ (fun k _ => copy j k) (inner j)
   have q_pos : ∀ j, (0 : ℝ) < c.q j := fun j => Nat.cast_pos.2 (c.pos j)
   have hPos6 : ∀ j, 0 < 1 / √(c.q j) := fun j => one_div_pos.2 (Real.sqrt_pos.2 (q_pos j))
-  have levelUltrafilter : ((Finset.univ : Finset (Fin m)) : Set _).PairwiseDisjoint fun j => Finset.univ.biUnion (c.I' j) :=
+  have hPairwiseDisjointUnions : ((Finset.univ : Finset (Fin m)) : Set _).PairwiseDisjoint fun j => Finset.univ.biUnion (c.I' j) :=
     fun j _ j' _ ne => (Finset.disjoint_biUnion_left _ _ _).2 fun k _ => (Finset.disjoint_biUnion_right _ _ _).2
       fun k' _ => pairwise_first_rows_independent k k' fun e => ne (congrArg Sigma.fst e)
   simp only [DisjointCopySystem.pow, list_sum_of_fn_eq_sum]
   rw [← pow_left_inj₀ (PartitionPath.norm_nonneg2 _) (PartitionPath.norm_nonneg2 _) two_ne_zero,
-    norm_sq_sum_of_pairwise_disjoint _ _ _ (fun j _ => (block j).scale_transfer_props (hPos6 j)) levelUltrafilter,
+    norm_sq_sum_of_pairwise_disjoint _ _ _ (fun j _ => (block j).scale_transfer_props (hPos6 j)) hPairwiseDisjointUnions,
     norm_sq_sum_of_pairwise_disjoint _ _ c.I (fun j _ => h j) fun j _ j' _ ne => c.hDisjoint7 ne]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [IsAdapted2.norm_scale ⟨_, block j⟩ (hPos6 j), mul_pow, norm_sq_sum_of_pairwise_disjoint _ _ _ (fun k _ => copy j k) (inner j)]

@@ -1,23 +1,26 @@
 projects	original	reading	layout	locals
-project-01 project-04	P.M72264	P.UniformPoints.A.AffineLineCoprimalityCriterion	-	-
-project-04	P.M31108	P.UniformPoints.B.BoundedPolynomialsAndCriticalValues	-	-
-project-01	P.M67057	P.UniformPoints.C.ComplexPointSpecialization	-	-
-project-01 project-04	P.M12038	P.UniformPoints.C.ComputableCommonMultipleConstruction	-	w857491:hPowPrimrec
-project-01 project-04	P.M63292	P.UniformPoints.C.ComputableSpanPowerExponent	-	-
-project-04	P.M50957	P.UniformPoints.D.DeterminantValuationEstimates	-	-
-project-04	P.M79677	P.UniformPoints.D.DoubleExponentialInductionBounds	-	-
-project-01 project-04	P.M61875	P.UniformPoints.E.EffectiveNullstellensatzDegreeBounds	-	w277002:base_specialization w857491:hPowPrimrec
-project-04	P.M84306	P.UniformPoints.G.GenericPointAndTensorSpecialization	-	-
+project-04	P.M53824	P.UniformPoints.A.AckermannBoundsForMultiplicativeRecursion	-	v308409:ack_iterate_le_ack_of_mul_recurrence
+project-01 project-04	P.M72264	P.UniformPoints.A.AffineLineCoprimalityCriterion	-	v037707:lineShift_neg_lineSubst v156606:lineSubstitution v532100:exists_line_coprime_restriction v791575:isUnit_of_lineSubst_dvd_one w073250:isUnit_of_dvd_lineSubst_image w290733:exists_const_mem_span_of_monic w388209:exists_bounded_bezout_coeffs w603763:translateLine
+project-04	P.M31108	P.UniformPoints.B.BoundedPolynomialsAndCriticalValues	-	v485831:is_integral_inv_mul_of_coeff_bound v509008:mul_inv_pow_mem_of_valuation_le w650654:minpoly_coeff_bound_of_scaled_integral
+project-01	P.M67057	P.UniformPoints.C.ComplexPointSpecialization	-	v072991:exists_transcendence_basis_of_prime_relation v758983:eventually_exists_bounded_ideal_generators w029846:exists_aeval_clear_denominators w646030:exists_eval_eq_zero_and_ne_zero_of_not_dvd
+project-01 project-04	P.M12038	P.UniformPoints.C.ComputableCommonMultipleConstruction	-	w220534:exists_computable_common_multiple w857491:hPowPrimrec
+project-01 project-04	P.M45353	P.UniformPoints.C.ComputableSimultaneousInduction	-	w842031:exists_computable_uniform_index
+project-01 project-04	P.M63292	P.UniformPoints.C.ComputableSpanPowerExponent	-	v337716:langFieldDegreeBound
+project-04	P.M50957	P.UniformPoints.D.DeterminantValuationEstimates	-	v310244:valuation_le_pow_of_scaled_power_mem v585129:degree_bound_ne_zero_of_relation_at_one v873229:scaled_power_mem_of_valuation_le_pow
+project-04	P.M79677	P.UniformPoints.D.DoubleExponentialInductionBounds	-	v777704:pow_ex_of_product_recurrence w222813:pow_ex_le_double_exponential w375358:cubic_add_sum_ex_eq_ex
+project-01 project-04	P.M61875	P.UniformPoints.E.EffectiveNullstellensatzDegreeBounds	-	v387518:computable_degree_bound w029846:exists_clear_denominator w277002:base_specialization w312980:exists_finite_defining_subset w857491:hPowPrimrec w995356:totalDegree_rename_succ_mul_le
+project-04	P.M84306	P.UniformPoints.G.GenericPointAndTensorSpecialization	-	v164908:tensor_eval_ne_zero v325187:contractRight2 v430934:linear_independent_tensor_eval_of_specialization v657442:tensor_eval_eq_zero_iff_on_specializations w072722:polynomial_independence_lift_of_ratios w287700:PolynomiallyIndependentCoefficients w456816:tensorEval2
 project-04	P.M66159	P.UniformPoints.G.GenericPointsInLargeFields	-	-
-project-04	P.M50417	P.UniformPoints.G.GradedPowerSpansAndDimensionGrowth	-	-
-project-04	P.M36474	P.UniformPoints.I.IndependentCoefficientDecomposition	-	-
-project-04	P.M90400	P.UniformPoints.I.IteratedAckermannBounds	-	-
-project-01 project-04	P.M42770	P.UniformPoints.L.LastVariableSpecialization	-	-
-project-01 project-04	P.M88208	P.UniformPoints.N.NormPolynomialPrimitiveDescent	-	-
-project-04	P.M23253	P.UniformPoints.R.RationalFunctionPlaceExtension	-	-
-project-01	P.M74091	P.UniformPoints.R.RationalGraphVanishing	-	-
+project-04	P.M50417	P.UniformPoints.G.GradedPowerSpansAndDimensionGrowth	-	v509008:monomial_mem_truncated_power_span v704198:fg_truncated_power_span w907786:exists_generating_span_with_finrank_growth
+project-04	P.M36474	P.UniformPoints.I.IndependentCoefficientDecomposition	-	v989340:exists_independent_coeff_decomposition2
+project-04	P.M90400	P.UniformPoints.I.IteratedAckermannBounds	-	v728589:isLinearApproach_succ_of_le_sq v847862:two_pow_le_ack_three2
+project-01 project-04	P.M42770	P.UniformPoints.L.LastVariableSpecialization	-	v046139:exists_factor_with_nonvanishing_ev v201174:eventually_sup_coeff_total_degree_ev_eq v418731:eventually_primitive_ev v751435:aeval_option_elim_eq_ev w194685:ev_C3 w201548:ev_map2 w388209:exists_nonzero_constant_mem_of_no_common_root w968919:map_ev
+project-01 project-04	P.M88208	P.UniformPoints.N.NormPolynomialPrimitiveDescent	-	v418731:exists_primitive_polynomial_scalar_multiple
+project-04	P.M23253	P.UniformPoints.R.RationalFunctionPlaceExtension	-	v784864:isAlgebraic_of_transcendenceBasis_mem v807956:exists_localization_hom w006725:cast_le_of_double_exp_bound
+project-01	P.M74091	P.UniformPoints.R.RationalGraphVanishing	-	v759039:valuation_aeval_le_pow_of_coord_le w029846:exists_clear_denominators_on_graph
 project-01 project-04	P.M39647	P.UniformPoints.S.SmoothAffineChartsStatement	-	-
-project-04	P.M09188	P.UniformPoints.S.SubsetProductValuationCharts	-	-
-project-04	P.M82783	P.UniformPoints.T.TranscendenceBasisFromSubspace	-	-
+project-04	P.M09188	P.UniformPoints.S.SubsetProductValuationCharts	-	v072991:exists_transcendence_basis_subfamily2 v452872:exists_family_with_bounded_power_ratios w667821:exists_common_denominator_for_subproducts
+project-01	P.M37859	P.UniformPoints.T.TangentCoordinatesViaFormalSmoothness	-	v469795:exists_subfamily_with_algebraic_adjoin v709014:exists_annihilator_derivative_ne_zero v757872:aeval_dual_number_fst_snd
+project-04	P.M82783	P.UniformPoints.T.TranscendenceBasisFromSubspace	-	v081207:scalar_substitution v704198:fg_of_nonzero_mul_mem_fg
 project-01 project-04	P.M52257	P.UniformPoints.U.UniformValuationDenominator	-	-
-project-01 project-04	P.M56209	P.UniformPoints.V.ValuationExtensionsAndProductBounds	-	-
+project-01 project-04	P.M56209	P.UniformPoints.V.ValuationExtensionsAndProductBounds	-	v113116:prod_bound_and_factor_bound v171196:valuation_le_iff_div_mem v321794:pow_comparison_of_mul_eq

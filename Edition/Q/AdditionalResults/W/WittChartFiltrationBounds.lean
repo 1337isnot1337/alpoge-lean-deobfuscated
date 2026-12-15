@@ -71,8 +71,8 @@ theorem arithmeticAction_eval_supported {m : ℕ} {z : Fin n → WittVector p (M
   have : ev k (act2 B z) P ∈ (truncatedSupportFiltration k n m).F 0 := by
     refine Filtration2.aeval_mem_of_weight_le (truncatedSupportFiltration k n m) (truncatedSupportFiltration_mono m) (algebraMap_mem_truncatedSupport m) (fun _ => 0) _ 0 P ?_ ?_
     · intro v hWitness
-      have hVSpec3 : v.2 ≤ m := (mem_supported.1 hP) hWitness
-      exact mem_truncatedSupportFiltration_iff.2 (mem_truncatedSupportFiltration_iff.1 (hact v.1 v.2 hVSpec3))
+      have hIndexLeM : v.2 ≤ m := (mem_supported.1 hP) hWitness
+      exact mem_truncatedSupportFiltration_iff.2 (mem_truncatedSupportFiltration_iff.1 (hact v.1 v.2 hIndexLeM))
     · intro a _; simp [Finsupp.weight_apply]
   exact mem_truncatedSupportFiltration_iff.1 this
 
@@ -191,7 +191,7 @@ open WittChartBounds in
 theorem chart_eval_slot_weight_ge (B : Matrix (Fin n) (Fin n) (WittVector p k)) (e : Fin n → ℕ) (i0 i : Fin n)
     {P : MvPolynomial (V n) k} {μ : ℕ} (hP : WeightedOrderAtLeast (copyWeight p i) μ (ev k (act2 B (wittVariables p k)) P)) :
     WeightedOrderAtLeast (w0 i) μ (ev k (act2 B (chart2 p e i0 (X : V n → MvPolynomial (V n) k))) P) := by
-  set z := chart2 p e i0 (X : V n → MvPolynomial (V n) k) with hzDef
+  set z := chart2 p e i0 (X : V n → MvPolynomial (V n) k) with hDef9
   have heq : ev k (act2 B z) P = ev k z (ev k (act2 B (wittVariables p k)) P) := by
     rw [ev_map_eq]; simp only [map_arithmeticAction, map_ev_wittVariables]
   rw [heq]

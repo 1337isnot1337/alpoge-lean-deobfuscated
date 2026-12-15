@@ -203,7 +203,7 @@ omit [Infinite K] in
 private theorem capped_index_le_shifted_length (e : ℕ) {e' : ℕ} (h : e' ≠ 0) : min e (2 * D.degree2 + 1) ≤ e' + 2 * D.degree2 := by omega
 
 theorem saturatedFamily_isSaturated (e : ℕ) : (D.product_le_saturatedFamily e).IsSaturated2 := fun α β e' h => by
-  rcases eq_or_ne e' 0 with rfl | heBound2
+  rcases eq_or_ne e' 0 with rfl | hOneLeE4
   · exact SubmoduleModel.Sub.eq_of_isEmpty _ _
   have deg := D.productPolynomial_natDegree_le
   have lin := PolynomialTruncation.natDegree_linear_le_one α β
@@ -212,13 +212,13 @@ theorem saturatedFamily_isSaturated (e : ℕ) : (D.product_le_saturatedFamily e)
     rw [shiftMatrix_eq_multMatrix, shiftMatrix_eq_multMatrix, PolynomialTruncation.mulMatrix_mul_mulMatrix _ (by omega), PolynomialTruncation.mulMatrix_mul_mulMatrix _ (by omega),
       mul_comm D.productPolynomial_mul]
   rw [product_le_saturatedFamily, product_le_saturatedFamily, add_right_comm e' 1, SubmoduleModel.Sub.comap_comap2, comm, ← SubmoduleModel.Sub.comap_comap2,
-    ← D.comap_linear_shiftSpan_inf_sections h (D.capped_index_le_shifted_length e heBound2), SubmoduleModel.Sub.comap_inf2, comap_mul_product_sections_eq_top, inf_top_eq]
+    ← D.comap_linear_shiftSpan_inf_sections h (D.capped_index_le_shifted_length e hOneLeE4), SubmoduleModel.Sub.comap_inf2, comap_mul_product_sections_eq_top, inf_top_eq]
 
 set_option linter.unusedSectionVars false in
 theorem saturatedFamily_monotone : Monotone D.product_le_saturatedFamily := fun e₁ e₂ h e' => by
-  rcases eq_or_ne e' 0 with rfl | heBound2
+  rcases eq_or_ne e' 0 with rfl | hOneLeE4
   · exact (SubmoduleModel.Sub.eq_of_isEmpty _ _).le
-  · exact SubmoduleModel.Sub.comap_mono2 _ (D.shiftSpan_mono_source (min_le_min_right _ h) (D.capped_index_le_shifted_length e₂ heBound2))
+  · exact SubmoduleModel.Sub.comap_mono2 _ (D.shiftSpan_mono_source (min_le_min_right _ h) (D.capped_index_le_shifted_length e₂ hOneLeE4))
 
 set_option linter.unusedSectionVars false in
 theorem saturatedFamily_zero_eq_bot (e' : ℕ) : D.product_le_saturatedFamily 0 e' = ⊥ := by
@@ -227,9 +227,9 @@ theorem saturatedFamily_zero_eq_bot (e' : ℕ) : D.product_le_saturatedFamily 0 
   rw [product_le_saturatedFamily, Nat.zero_min, bot, comap_mul_product_bot]
 
 theorem saturatedFamily_eq_top_of_large {e : ℕ} (he : 2 * D.degree2 < e) (e' : ℕ) : D.product_le_saturatedFamily e e' = ⊤ := by
-  rcases eq_or_ne e' 0 with rfl | heBound2
+  rcases eq_or_ne e' 0 with rfl | hOneLeE4
   · exact SubmoduleModel.Sub.eq_of_isEmpty _ _
-  · rw [product_le_saturatedFamily, D.shiftSpan_eq_sections_of_large (by omega) (D.capped_index_le_shifted_length e heBound2), comap_mul_product_sections_eq_top]
+  · rw [product_le_saturatedFamily, D.shiftSpan_eq_sections_of_large (by omega) (D.capped_index_le_shifted_length e hOneLeE4), comap_mul_product_sections_eq_top]
 
 theorem shiftSpan_le_saturatedFamily {e e' : ℕ} (h : e ≤ e') : D.product_le_shiftSpan e e' ≤ D.product_le_saturatedFamily e e' := by
   rcases lt_or_ge (2 * D.degree2) e with he | he
@@ -257,12 +257,12 @@ private theorem productPolynomial_eval_ne_zero {p : K × K} (hp : D.IsAdapted p)
 omit [Infinite K] in
 private theorem eval_saturatedFamily_le_sections {p : K × K} (hp : D.IsAdapted p) (e e' : ℕ) :
     (D.product_le_saturatedFamily e e').map (evalRow p e') ≤ (D.product_le_sections e).map (evalRow p e) := by
-  rcases eq_or_ne e' 0 with rfl | heBound2
+  rcases eq_or_ne e' 0 with rfl | hOneLeE4
   · exact (eval_zero_length_eq_bot p _).trans_le bot_le
   rw [← SubmoduleModel.Sub.map_smul_of_isUnit (D.productPolynomial_eval_ne_zero hp).isUnit, ← MonotoneStepFamilies.eval_row_mul_mult_matrix p D.productPolynomial_natDegree_le rfl,
     ← SubmoduleModel.Sub.map_map2]
   refine (SubmoduleModel.Sub.map_mono2 _ (SubmoduleModel.Sub.map_comap_le2 _ _)).trans ?_
-  rw [D.eval_shiftSpan_eq_eval_sections hp.1 (D.capped_index_le_shifted_length e heBound2)]
+  rw [D.eval_shiftSpan_eq_eval_sections hp.1 (D.capped_index_le_shifted_length e hOneLeE4)]
   exact D.eval_sections_monotone hp.1 (min_le_left _ _)
 
 private theorem eval_diagonal_eq_eval_sections {p : K × K} (hp : D.IsAdapted p) (e : ℕ) :
@@ -329,11 +329,11 @@ theorem generatedFamily_le_of_sections_le {e : ℕ} {𝔟 : SaturatedFamily M} (
     rw [← D.sections_comap_point_linear hp, ← 𝔟.sat _ _ d (GradedSaturation.perp_pair_ne_zero hp.1)]
     exact SubmoduleModel.Sub.comap_mono2 _ ih) h hd
   refine SaturatedFamily.le_iff_pointwise.2 fun e' => ?_
-  rcases eq_or_ne e' 0 with rfl | heBound2
+  rcases eq_or_ne e' 0 with rfl | hOneLeE4
   · exact (SubmoduleModel.Sub.eq_of_isEmpty _ _).le
   rw [← (PolynomialTruncation.exactComap_linearFormProduct 𝔟 (fun v => 2 * D.R v) D.det).comap_eq e' (e' + 2 * D.degree2) (by rw [twice_totalRadius_eq_sum])]
   exact SubmoduleModel.Sub.comap_mono2 _ ((MonotoneStepFamilies.shift_span_mono (below _ (min_le_left _ _)) _).trans
-    (MonotoneStepFamilies.shift_span_le_of_shift_stable 𝔟.sat.mul (D.capped_index_le_shifted_length e heBound2)))
+    (MonotoneStepFamilies.shift_span_le_of_shift_stable 𝔟.sat.mul (D.capped_index_le_shifted_length e hOneLeE4)))
 
 set_option linter.unusedSectionVars false in
 theorem word_saturatedFamily_and_sections {𝒰 : Set (M.Sub Unit)} (h : ∀ v a, SubmoduleModel.Generated 𝒰 Unit ((D.z v).step a)) (e e' : ℕ) :

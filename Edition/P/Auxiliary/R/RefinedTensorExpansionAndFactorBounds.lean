@@ -143,7 +143,7 @@ theorem sum_log_le {m : ℕ} (hIndexJ : 0 < J) (hm : m ≤ k) (P : ℕ) :
     ∑ e : Fin 4, Real.log (((J + 1) ^ k) ^ ![1, 1, 1, 0] e * 2 ^ (![min P (u * m), min P (u * m), u * m - P,
       u * m - P] e + u * (k - m) * ![1, 1, 2, 0] e) : ℕ) ≤
       (2 * u * k + 2 * u * (k - m) + 3 * k) * Real.log 2 + 3 * k * Real.log J := by
-  have hlog : ∀ a b : ℕ, Real.log (((J + 1) ^ k) ^ a * 2 ^ b : ℕ) = a * (k * Real.log (J + 1)) + b * Real.log 2 :=
+  have hLogProduct : ∀ a b : ℕ, Real.log (((J + 1) ^ k) ^ a * 2 ^ b : ℕ) = a * (k * Real.log (J + 1)) + b * Real.log 2 :=
     fun a b => by
       push_cast
       rw [Real.log_mul (by positivity) (by positivity), Real.log_pow, Real.log_pow, Real.log_pow]
@@ -153,7 +153,7 @@ theorem sum_log_le {m : ℕ} (hIndexJ : 0 < J) (hm : m ≤ k) (P : ℕ) :
     exact Real.log_le_log (by positivity) (by linarith)
   have h2 : ((min P (u * m) : ℕ) : ℝ) + (u * m - P : ℕ) = u * m := by
     exact_mod_cast (by omega : min P (u * m) + (u * m - P) = u * m)
-  simp only [hlog]
+  simp only [hLogProduct]
   simp only [Fin.sum_univ_four, Matrix.cons_val, Nat.cast_add, Nat.cast_mul, Nat.cast_sub hm]
   have h3 := mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg k)
   have h4 := congrArg (· * Real.log 2) h2

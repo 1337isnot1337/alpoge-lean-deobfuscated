@@ -114,7 +114,7 @@ theorem AlmostSuperadditive.cost_rule_split_le (L : AlmostSuperadditive T s m dp
     have h2 := atomCount_lifted_expression_le T s m h false (.atom (.t T.o {f.ϖ} (f.g +
         r.θ)))
     have h3 : 7 * m ^ 2 * atomCount f.P ≤ 7 * m ^ 2 * m :=
-      Nat.mul_le_mul_left _ (hAtomCount.trans h.hkLeM2)
+      Nat.mul_le_mul_left _ (hAtomCount.trans h.k_le_m)
     have h4 : 7 * m ^ 2 * 1 ≤ 7 * m ^ 2 * m := Nat.mul_le_mul_left _ hm
     simp only [atomCount] at h2
     nlinarith

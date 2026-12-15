@@ -30,7 +30,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_goodPrime_ge_seven (h₀ : 10 �
   filter_upwards [ArithmeticCore.Scales.eventually_le_J 7 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hIndexJ p
   exact_mod_cast (hIndexJ.trans (le_self_pow₀ (by linarith) (by omega))).trans p.2.1
 theorem _root_.ArithmeticCore.Scales.exists_rat_threePoint_approx (hA : DegreeEstimates d C) (h₀ : 10 ≤ C₀) (c : ℕ)
-    [ArithmeticCore.Scales.Control (C : ℝ)] (hOffNe : 3 * c + 8 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 3 * c + 4 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (y : Fin 3 → A.M.F) (R D : ℝ),
+    [ArithmeticCore.Scales.Control (C : ℝ)] (hBeLower : 3 * c + 8 ≤ ArithmeticCore.Scales.logT.be) : ∃ C' : ℕ, C' = 3 * c + 4 ∧ (∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ (y : Fin 3 → A.M.F) (R D : ℝ),
     (∀ v, IsRat d (y v) R D) → R ≤ s.lam ^ c → D ≤ s.J →
     ∃ w, IsRat d w (3 * R + 15) (3 * D + s.lam ^ C') ∧ norm2 w ≤ ∑ v, norm2 (y v) + 6 ∧
       ForMostGoodPrimes (s.invLambdaPow c) fun p : PowerOfTwoConstraints C₀ s.J => ∀ yb : Fin 3 → (A.res p.1).M.F,
@@ -43,8 +43,8 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_threePoint_approx (hA : DegreeEs
     ArithmeticCore.Scales.eventually_le_lambda (6 + 6 * C) (ArithmeticCore.Scales.six_add_six_mul_le_T C),
     ArithmeticCore.Scales.eventually_le_J 3 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_invPowers_pos_antitone]
-    with s fib hSevenLe hl hCastNe hIndexJ ⟨_, _, _, anti⟩ y R D hy hR hD
-  clear hOffNe
+    with s fib seven_le_p hl hFibreCondition hIndexJ ⟨_, _, _, anti⟩ y R D hy hR hD
+  clear hBeLower
   have hRNonneg : 0 ≤ R := (normOf_nonneg _).trans ((hy 0).range.norm_le_of_boundedBy A.mass).1
   have h1 : 1 ≤ s.lam ^ c := one_le_pow₀ (by linarith)
   set ρ := ⌈R⌉₊ + 2 with hρ
@@ -94,11 +94,11 @@ theorem _root_.ArithmeticCore.Scales.exists_rat_threePoint_approx (hA : DegreeEs
       linarith
     have htJ : ∑ v, d.D (E.z v) ≤ s.J ^ 4 := hSumLe.trans (by nlinarith [pow_le_pow_left₀ (by norm_num) hIndexJ 3])
     refine (fib E (by rw [degree2]; linarith) log htJ).mono (anti (by omega)) fun p hp yb => ?_
-    obtain ⟨E', red, hReduced, e⟩ := exists_threePoint_reduction p.1 (hSevenLe p) int fin
+    obtain ⟨E', red, hReduced, e⟩ := exists_threePoint_reduction p.1 (seven_le_p p) int fin
     have h₁ : dist (A.restrictValue p.1 (E.eval2 (intPairToRat (6, 1))).center2) (A.restrictValue p.1 (E.eval2 (intPairToRat (6, 1)))) ≤ 6 :=
       (lipschitz_reduce _ _ _).trans ((dist_centered_eq_abs_first_moment (L := A.M.Sub Unit) A.mass _).trans_le hAbsLe)
     have h₂ := (hp E' red (6, 1) hReduced).trans (anti (Nat.zero_le _))
-    have h₃ := dist_eval_int_le_sum p.1 (injective_cast_zero_two_three (hSevenLe p)) (fun v => A.restrictValue p.1 (z v)) yb 6
+    have h₃ := dist_eval_int_le_sum p.1 (injective_cast_zero_two_three (seven_le_p p)) (fun v => A.restrictValue p.1 (z v)) yb 6
     have h₄ : ∀ v, dist (A.restrictValue p.1 (z v)) (yb v) ≤ 2 + dist (A.restrictValue p.1 (y v)) (yb v) := fun v =>
       (dist_triangle _ (A.restrictValue p.1 (y v)) _).trans (by linarith [lipschitz_reduce p.1 (z v) (y v), controlled_approx_of_same_point v])
     rw [e, Sc.invLambdaPow, pow_zero] at h₂

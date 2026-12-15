@@ -50,7 +50,7 @@ theorem eventually_shear_eval_gram_lower (hn : 0 < R.n) (hE : R.PrimePowerApprox
     (hw : InterlacingTails (fun j => w (α, j)) fun j => w (γ, j)) (h₂ : R.ExpBounded s₂)
     (unit : ∀ᶠ i in (R.U : Filter ℕ), s₂ i ≠ 0) (ε : ℝ) (hε : 0 < ε) : ∀ᶠ p in R.indexedPrimeFilter,
     k * MetricCone.norm2 (linearUpdateFrame S E α γ w s₁ s₂ p) ^ 2 -
-        (mass2 R.n (S.hCeilLe p.1) (fun j => w (α, j)) - mass2 R.n (S.hCeilLe p.1) fun j => w (γ, j)) - ε * (S.lam p.1 : ℝ) ^ 2 ≤
+        (mass2 R.n (S.numerator p.1) (fun j => w (α, j)) - mass2 R.n (S.numerator p.1) fun j => w (γ, j)) - ε * (S.lam p.1 : ℝ) ^ 2 ≤
       MetricCone.pairing2 (twice_score_sub_norm_sq_le N (fun v => integerShearFrame S E α γ w (N v)) s₁ s₂ p) (linearUpdateFrame S E α γ w s₁ s₂ p) := by
   filter_upwards [S.auxiliary_arithmetic_input α γ w k ε hNonzero hw hε, S.scheme_tensor_admissible, hE.1, (hE.shearMatrix hNonzero (χ := s₁) h₂ unit).1,
     eventually_injective_int_cast R hN, cast_coprime_pair_ne_zero h₂ unit, R.eventually_primes_not_dvd s₂ h₂ unit] with p c2 zeta exists_uniform_multiplier_of_lifts point inj ne hNotDvdSub

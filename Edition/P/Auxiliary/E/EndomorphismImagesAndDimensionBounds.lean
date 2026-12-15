@@ -69,18 +69,18 @@ theorem endoMap_top_le_iff_mul_eq {e f : M.endomorphismAlgebra} (he : e * e = e)
   refine ⟨fun h => Subtype.ext (LinearMap.ext fun w => ?_), fun h => h ▸ endoMap_mul_top_le e f⟩
   exact (mem_endoMap_top_iff_fixed he).1 (h ⟨fun _ => w, trivial, rfl⟩) ()
 
-theorem inf_endoMap_top_eq_mul {e e' : M.endomorphismAlgebra} (he : e * e = e) (heBound2 : e' * e' = e') (h : e * e' = e' * e) :
+theorem inf_endoMap_top_eq_mul {e e' : M.endomorphismAlgebra} (he : e * e = e) (hOneLeE4 : e' * e' = e') (h : e * e' = e' * e) :
     (⊤ : M.Sub ι).mapEnd e ⊓ (⊤ : M.Sub ι).mapEnd e' = (⊤ : M.Sub ι).mapEnd (e * e') := by
   refine le_antisymm (fun x hx => ⟨x, trivial, funext fun i => ?_⟩)
     (le_inf (endoMap_mul_top_le e e') (h ▸ endoMap_mul_top_le e' e))
   change e.1 (e'.1 (x i)) = x i
-  rw [(mem_endoMap_top_iff_fixed heBound2).1 hx.2, (mem_endoMap_top_iff_fixed he).1 hx.1]
+  rw [(mem_endoMap_top_iff_fixed hOneLeE4).1 hx.2, (mem_endoMap_top_iff_fixed he).1 hx.1]
 
 theorem isCompl_endoMap_one_sub {e : M.endomorphismAlgebra} (he : e * e = e) :
     IsCompl ((⊤ : M.Sub ι).mapEnd e) ((⊤ : M.Sub ι).mapEnd (1 - e)) := by
-  have heBound2 : IsIdempotentElem e := he
+  have hOneLeE4 : IsIdempotentElem e := he
   refine ⟨disjoint_iff.2 ?_, codisjoint_iff.2 (top_le_iff.1 ?_)⟩
-  · rw [inf_endoMap_top_eq_mul he heBound2.one_sub (by noncomm_ring), heBound2.mul_one_sub_self, mapEnd_zero]
+  · rw [inf_endoMap_top_eq_mul he hOneLeE4.one_sub (by noncomm_ring), hOneLeE4.mul_one_sub_self, mapEnd_zero]
   · simpa only [add_sub_cancel, mapEnd_one] using mapEnd_add_le e (1 - e) (⊤ : M.Sub ι)
 
 end Sub

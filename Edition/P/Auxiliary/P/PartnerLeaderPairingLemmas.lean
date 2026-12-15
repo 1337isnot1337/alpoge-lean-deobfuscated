@@ -42,17 +42,17 @@ lemma pairing_iff_of_involution (σ : I → I) (p : I → G) (k : I → N) {fa :
     obtain ⟨j, hj, pj, rfl⟩ := (ha _ _).1 hn
     exact ((ht i j hi hj pj.symm).1 e).imp (congrArg k) (congrArg k)
 
-lemma two_sided_pairing_iff (p : I → G) (haAux7 : I → A) (hFirstCoord2 : I → B) {fa : G → A → F} {fb : G → B → F} {ta : G → A → T}
+lemma two_sided_pairing_iff (p : I → G) (indexA : I → A) (indexB : I → B) {fa : G → A → F} {fb : G → B → F} {ta : G → A → T}
     {tb : G → B → T} {va : G → A → V} {vb : G → B → V}
-    (ha : ∀ g n, fa g n = 1 ↔ ∃ i, ac i ∧ p i = g ∧ haAux7 i = n)
-    (hb : ∀ g n, fb g n = 1 ↔ ∃ i, ac i ∧ p i = g ∧ hFirstCoord2 i = n)
-    (ht : ∀ i, ac i → tb (p i) (hFirstCoord2 i) = ta (p i) (haAux7 i))
-    (hi : ∀ i j, ac i → ac j → p i = p j → ta (p i) (haAux7 i) = ta (p j) (haAux7 j) → i = j) :
+    (ha : ∀ g n, fa g n = 1 ↔ ∃ i, ac i ∧ p i = g ∧ indexA i = n)
+    (hb : ∀ g n, fb g n = 1 ↔ ∃ i, ac i ∧ p i = g ∧ indexB i = n)
+    (ht : ∀ i, ac i → tb (p i) (indexB i) = ta (p i) (indexA i))
+    (hi : ∀ i j, ac i → ac j → p i = p j → ta (p i) (indexA i) = ta (p j) (indexA j) → i = j) :
     (∀ g, TaggedPairing (fun n => Sum.elim (fa g) (fb g) n = 1) (Sum.elim (fun _ => 0) fun _ => 1) (Sum.elim (ta g) (tb g))
-      (Sum.elim (va g) (vb g))) ↔ ∀ i, ac i → va (p i) (haAux7 i) = vb (p i) (hFirstCoord2 i) := by
-  have tag : ∀ i j, ac i → ac j → p i = p j → (ta (p i) (haAux7 i) = ta (p j) (haAux7 j) ↔ j = i) :=
+      (Sum.elim (va g) (vb g))) ↔ ∀ i, ac i → va (p i) (indexA i) = vb (p i) (indexB i) := by
+  have tag : ∀ i j, ac i → ac j → p i = p j → (ta (p i) (indexA i) = ta (p j) (indexA j) ↔ j = i) :=
     fun i j a b e => ⟨fun t => (hi i j a b e t).symm, by rintro rfl; rfl⟩
-  refine (pairing_iff_of_involution (ac := Sum.elim ac ac) Sum.swap (Sum.elim p p) (Sum.map haAux7 hFirstCoord2) ?_ ?_ ?_).trans ?_
+  refine (pairing_iff_of_involution (ac := Sum.elim ac ac) Sum.swap (Sum.elim p p) (Sum.map indexA indexB) ?_ ?_ ?_).trans ?_
   · rintro g (n | n)
     · simpa using ha g n
     · simpa using hb g n
@@ -88,7 +88,7 @@ lemma scatter_flag_eq_one_iff {R : Type} {v : I → R → F} {r : R} (hWitness :
   split_ifs with h <;> simp [h, hWitness]
 end mv
 
-section partner2
+section mapInvariant
 variable {J CodeBit Kv L : Type} {c : J → Bool ⊕ CodeBit → F} {i j : J}
 
 abbrev GroupAction2 (c : J → Bool ⊕ CodeBit → F) (i : J) : Prop := c i (.inl true) = 1
@@ -169,7 +169,7 @@ lemma leader_pairing_iff {G X IsPlaneNorm V : Type} [Zero L] (h : hasOppositePai
     · rw [leader_label_eq_zero h a, leader_label_eq_zero h b]
     · rintro (rfl | rfl)
       exacts [rfl, by rw [leader_partner h a]]
-end partner2
+end mapInvariant
 
 end
 end AuxiliaryTheory.SignedSumProduct.PairingNetwork

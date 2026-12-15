@@ -8,12 +8,12 @@ set_option autoImplicit false
 
 namespace SmoothHypersurfaces2.HomogenizationAndValuations
 open MvPolynomial NumberField IsDedekindDomain
-theorem weightedProductSum {σ k F : Type} [Fintype σ] [Field k] [Field F] [Algebra k F] {E : MvPolynomial σ k} {D : ℕ} (h : E.IsHomogeneous D) (z : σ → F) (c : F) :
+theorem aeval_div_of_homogeneous {σ k F : Type} [Fintype σ] [Field k] [Field F] [Algebra k F] {E : MvPolynomial σ k} {D : ℕ} (h : E.IsHomogeneous D) (z : σ → F) (c : F) :
     aeval (fun i => z i / c) E = aeval z E / c ^ D := by
   simp only [aeval_def, eval₂_eq', div_pow, Finset.prod_div_distrib, Finset.prod_pow_eq_pow_sum, Finset.sum_div]
   refine Finset.sum_congr rfl fun α m => ?_
   rw [← Finsupp.degree_eq_sum, by_contra fun n => mem_support_iff.1 m (h.coeff_eq_zero n), mul_div_assoc]
-theorem of_le_const_level {σ k : Type} [Field k] (o : σ) (ψ : MvPolynomial σ k) {D : ℕ} (l : ψ.totalDegree ≤ D) : ∃ E : MvPolynomial σ k, E.IsHomogeneous D ∧
+theorem exists_isHomogeneous_eval_eq_of_eq_one {σ k : Type} [Field k] (o : σ) (ψ : MvPolynomial σ k) {D : ℕ} (l : ψ.totalDegree ≤ D) : ∃ E : MvPolynomial σ k, E.IsHomogeneous D ∧
     ∀ (F : Type) [Field F] [Algebra k F] (z : σ → F), z o = 1 → aeval z E = aeval z ψ := by
   refine ⟨∑ m ∈ Finset.range (D + 1), X o ^ (D - m) * homogeneousComponent m ψ, .sum _ _ _ fun m q => ?_, fun F _ _ z h => ?_⟩
   · have := (isHomogeneous_X_pow o (D - m)).mul (homogeneousComponent_isHomogeneous m ψ)
@@ -27,7 +27,7 @@ theorem exists_geometric_base_change {K ι : Type} [Field K] [CharZero K] [Finit
   classical
   obtain ⟨M, ⟨e⟩⟩ := Finite.exists_equiv_fin {i // x i ≠ 0}
   let ρ : ι → MvPolynomial (Fin (M + 1)) ℚ := fun i => if h : x i = 0 then 0 else X (e ⟨i, h⟩).succ
-  choose E h1 h2 using fun l => of_le_const_level 0 (bind₁ ρ (ψ l)) (Finset.le_sup (f := fun l => (bind₁ ρ (ψ l)).totalDegree) (Finset.mem_univ l))
+  choose E h1 h2 using fun l => exists_isHomogeneous_eval_eq_of_eq_one 0 (bind₁ ρ (ψ l)) (Finset.le_sup (f := fun l => (bind₁ ρ (ψ l)).totalDegree) (Finset.mem_univ l))
   refine ⟨M, _, Fin.cons 1 fun a => X (e.symm a), E, rfl, Fin.cases ⟨by simp, .inl rfl⟩ fun a => ⟨(aeval_X x _).trans_ne (e.symm a).2, .inr ⟨_, rfl⟩⟩,
     fun i => or_iff_not_imp_left.2 fun h => ⟨(e ⟨i, h⟩).succ, by simp⟩, h1, fun F _ _ y k l => ?_⟩
   rw [map_mul, aeval_X, h2 l F _ (by simp), aeval_bind₁, Fin.cons_zero, map_one, one_mul]
@@ -48,7 +48,7 @@ theorem val [CharZero F] (O : ValuationSubring F) (valuation_condition_algebraic
   refine or_iff_not_imp_right.2 fun c => ?_
   have u := not_lt.1 fun q => c ⟨b, l, m, q, hl⟩
   have u' := u
-  rw [← weightedProductSum ((isHomogeneous_X ℚ 0).mul (h l)), map_mul, map_mul, aeval_X] at u'
+  rw [← aeval_div_of_homogeneous ((isHomogeneous_X ℚ 0).mul (h l)), map_mul, map_mul, aeval_X] at u'
   have w : O.valuation (z b) = 1 := by
     have := le_antisymm ((O.valuation_le_one_iff _).2 (m 0)) (u'.trans (mul_le_of_le_one_right' e))
     rwa [z0, one_div, map_inv₀, inv_eq_one] at this
@@ -59,7 +59,7 @@ theorem one_le_valuation_unit_div_pow (O : ValuationSubring F) {a c : F} (h : O.
   rw [map_div₀, h, map_pow, one_div]
   exact (one_le_inv₀ (pow_pos (zero_lt_iff.2 ((map_ne_zero _).2 n)) D)).2 (pow_le_one' ((O.valuation_le_one_iff c).2 m) D)
 variable [NumberField F]
-theorem valuation_aeval_le_one (w : FinitePlace F) {a : F} (h : a ∈ (w.maximalIdeal.valuation F).valuationSubring) : w a ≤ 1 := by
+theorem valuation_le_one_of_mem_valuationSubring (w : FinitePlace F) {a : F} (h : a ∈ (w.maximalIdeal.valuation F).valuationSubring) : w a ≤ 1 := by
   obtain ⟨n, d, e⟩ := w.maximalIdeal.exists_primeCompl_mul_eq_of_integer a h
   have u := congrArg w e
   rw [map_mul, ← w.norm_embedding_eq (algebraMap _ F d.1), (FinitePlace.norm_eq_one_iff_notMem F w.maximalIdeal d.1).2 d.2, mul_one] at u
@@ -69,12 +69,12 @@ theorem badLocus (z0 : z 0 = 1) (a : Fin s → F) {N : ℕ} (h : ∀ O : Valuati
   by_contra n
   obtain ⟨m, l, e⟩ := h (w.maximalIdeal.valuation F).valuationSubring ((w.maximalIdeal.valuation F).isEquiv_valuation_valuationSubring.eq_one_iff_eq_one.1
     (map_natCast (algebraMap (𝓞 F) F) N ▸ w.maximalIdeal.valuation_eq_one_iff_notMem.2 n))
-  have u := valuation_aeval_le_one w (a := (a l)⁻¹) (ValuationSubring.mem_of_valuation_le_one _ _ (by rw [map_inv₀, e, inv_one]))
+  have u := valuation_le_one_of_mem_valuationSubring w (a := (a l)⁻¹) (ValuationSubring.mem_of_valuation_le_one _ _ (by rw [map_inv₀, e, inv_one]))
   rw [map_inv₀, inv_le_one₀ (FinitePlace.pos_iff.2 fun q => by simp [q] at e)] at u
-  rw [show ⨆ b, w (z b) = 1 from le_antisymm (ciSup_le fun b => valuation_aeval_le_one w (m b)) ((z0 ▸ map_one w : w (z 0) = 1).ge.trans
+  rw [show ⨆ b, w (z b) = 1 from le_antisymm (ciSup_le fun b => valuation_le_one_of_mem_valuationSubring w (m b)) ((z0 ▸ map_one w : w (z 0) = 1).ge.trans
     (le_ciSup (f := fun b => w (z b)) (Set.finite_range _).bddAbove 0)), one_pow, div_one] at k
   exact k.not_ge (u.trans (le_ciSup (f := fun l => w (a l)) (Set.finite_range _).bddAbove l))
-theorem left_independent_input_proof {N : ℕ} (hPos13 : 0 < N) (S : Set (FinitePlace F)) (h : ∀ w ∈ S, (N : 𝓞 F) ∈ w.maximalIdeal.asIdeal) :
+theorem sum_log_absNorm_le_finrank_mul_log {N : ℕ} (hPos13 : 0 < N) (S : Set (FinitePlace F)) (h : ∀ w ∈ S, (N : 𝓞 F) ∈ w.maximalIdeal.asIdeal) :
     ∑ᶠ w ∈ S, Real.log (Ideal.absNorm w.maximalIdeal.asIdeal) ≤ Module.finrank ℚ F * Real.log N := by
   replace h : ∀ w ∈ S, w.maximalIdeal.asIdeal ∣ Ideal.span {(N : 𝓞 F)} := fun w q => Ideal.dvd_span_singleton.2 (h w q)
   have n0 : Ideal.span {(N : 𝓞 F)} ≠ 0 := fun z => Nat.cast_ne_zero.2 hPos13.ne' (Ideal.span_singleton_eq_bot.1 z)

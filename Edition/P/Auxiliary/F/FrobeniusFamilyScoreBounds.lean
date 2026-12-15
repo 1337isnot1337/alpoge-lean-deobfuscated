@@ -104,10 +104,10 @@ theorem familyScore_eq_integral (nd : Fin k → OnePoint K) (z : Fin k → M.F) 
     intervalIntegral.integral_finsetSum fun v _ => intervalIntegrable_localPairing 𝔟 (nd v) (z v)]
   simp only [𝔟.localPairing_eq_integral_discretize (chartMatrix_det_ne_zero _) (z _), shiftDiscretize, intervalIntegral.integral_const, sub_zero, one_smul]
 
-variable [Infinite K] {nd : Fin k → OnePoint K} {z : Fin k → M.F} {R : ℝ} {𝔟 other2 : SaturatedFamily M}
+variable [Infinite K] {nd : Fin k → OnePoint K} {z : Fin k → M.F} {R : ℝ} {𝔟 otherFamily2 : SaturatedFamily M}
 
-theorem familyScore_add_le_join_inf (inj : Function.Injective nd) (hz : ∀ v, (z v).SupportedIn R) (h : 𝔟.HasFiniteDegree) (h' : other2.HasFiniteDegree) :
-    familyScore nd z 𝔟 + familyScore nd z other2 ≤ familyScore nd z (𝔟.join2 other2) + familyScore nd z (𝔟.inf2 other2) := by
+theorem familyScore_add_le_join_inf (inj : Function.Injective nd) (hz : ∀ v, (z v).SupportedIn R) (h : 𝔟.HasFiniteDegree) (h' : otherFamily2.HasFiniteDegree) :
+    familyScore nd z 𝔟 + familyScore nd z otherFamily2 ≤ familyScore nd z (𝔟.join2 otherFamily2) + familyScore nd z (𝔟.inf2 otherFamily2) := by
   simp only [familyScore_eq_integral nd z,
     ← intervalIntegral.integral_add (intervalIntegrable_familyScore nd z _) (intervalIntegrable_familyScore nd z _)]
   refine intervalIntegral.integral_mono_on zero_le_one
@@ -145,8 +145,8 @@ theorem PointEnumeration.frobeniusFamilyScore_eq_div (hN : PointEnumeration N nd
   rw [frobeniusFamilyScore, familyScore, hN.sum_eq_sum_enum, sub_div, Finset.sum_div]
   rfl
 
-theorem frobeniusFamilyScore_supermodular (hz : ∀ v, (z v).SupportedIn R) (f : ℕ) (h : 𝔟.HasFiniteDegree) (h' : other2.HasFiniteDegree) :
-    frobeniusFamilyScore Λ N z f 𝔟 + frobeniusFamilyScore Λ N z f other2 ≤ frobeniusFamilyScore Λ N z f (𝔟.join2 other2) + frobeniusFamilyScore Λ N z f (𝔟.inf2 other2) := by
+theorem frobeniusFamilyScore_supermodular (hz : ∀ v, (z v).SupportedIn R) (f : ℕ) (h : 𝔟.HasFiniteDegree) (h' : otherFamily2.HasFiniteDegree) :
+    frobeniusFamilyScore Λ N z f 𝔟 + frobeniusFamilyScore Λ N z f otherFamily2 ≤ frobeniusFamilyScore Λ N z f (𝔟.join2 otherFamily2) + frobeniusFamilyScore Λ N z f (𝔟.inf2 otherFamily2) := by
   simp only [(canonical_point_enumeration N).frobeniusFamilyScore_eq_div, ← add_div]
   exact div_le_div_of_nonneg_right (familyScore_add_le_join_inf ((frobeniusRoot_injective Λ f).comp (canonical_point_enumeration N).inj)
     (fun _ => (hz _).smul _) h h') (Λ.Q f).coe_nonneg

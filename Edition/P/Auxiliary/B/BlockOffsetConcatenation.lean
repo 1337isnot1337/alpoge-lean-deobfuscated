@@ -21,7 +21,7 @@ noncomputable section
 
 namespace OneHotPermutationExpansion
 
-section Fibre
+section FiniteWeights
 variable {I : Type} [Fintype I] {w : I → ℕ} {i i' : I} {k k' s : ℕ}
 
 def agreeOff (w : I → ℕ) (i : I) : ℕ := ∑ i', if Fintype.equivFin I i' < Fintype.equivFin I i then w i' else 0
@@ -64,7 +64,7 @@ lemma exists_offset_add_eq (hs : s < ∑ i, w i) : ∃ i k, k < w i ∧ agreeOff
     rw [Fin.ext (Nat.add_left_cancel h)]
   obtain ⟨⟨i, k⟩, h⟩ := ((Fintype.bijective_iff_injective_and_card f).2 ⟨hf, by simp⟩).2 ⟨s, hs⟩
   exact ⟨i, k, k.2, congrArg Fin.val h⟩
-end Fibre
+end FiniteWeights
 
 variable {𝓦 : LocalFunctionFamily} {V P E I S Λ U C : Type} [Fintype V] [Fintype P] [Fintype I] [Fintype S] [Fintype U] [Fintype C]
   {z M N : ℕ} {en : P → Bool → V}
@@ -121,9 +121,9 @@ lemma shiftedBlockOp_admissible (eg : V → E → P) {m : ℕ} {A : V → (Λ �
   · simpa only [h, ite_true] using LocalFunctionFamily.comp (hA v) _
   · simpa only [h, ite_false] using 𝓦.constantLift 1 (.inr rfl)
 
-lemma concat_gadget_of_blocks (eg : V → E → P) (hHeight2 : ∀ v e, ∃ b, en (eg v e) b = v) (on : I → Prop) (m : I → ℕ)
+lemma concat_gadget_of_blocks (eg : V → E → P) (hEndpoint3 : ∀ v e, ∃ b, en (eg v e) b = v) (on : I → Prop) (m : I → ℕ)
     (A : ∀ i, V → (Λ ⊕ E × Fin (m i) → 𝓦.W) → LaurentPoly) (hA : ∀ i v, 𝓦.FieldInequalityAt _ (A i v)) {wd : I → ℕ}
-    (hw : ∀ i, wd i = if on i then m i else 0) (hM : M = ∑ i, wd i) (hMz : M ≤ z) :
+    (hw : ∀ i, wd i = if on i then m i else 0) (hM : M = ∑ i, wd i) (hMLeZ2 : M ≤ z) :
     HasLinkedLocalExpansion (card V * (card P * M + o097893 on)) en (fun _ => M)
       (fun x => ∏ i, if on i then
         ∑ θ : P → Fin (m i) → 𝓦.W, ∏ v, A i v (Sum.elim (x v) fun q => θ (eg v q.1) q.2) else 1)
@@ -140,7 +140,7 @@ lemma concat_gadget_of_blocks (eg : V → E → P) (hHeight2 : ∀ v e, ∃ b, e
   have lt : ∀ a : Σ i : {i // on i}, Fin (m i), a.2 < wd a.1 := fun a => by rw [hw, ite_eq_left a.1.2]; exact a.2.2
   have hOffsetLt : ∀ a : Σ i : {i // on i}, Fin (m i), agreeOff wd a.1 + a.2 < M := fun a =>
     (Nat.add_lt_add_left (lt a) _).trans_le (hM ▸ offset_add_le_sum wd a.1)
-  have val : ∀ a, (sl a : ℕ) = agreeOff wd a.1 + a.2 := fun a => boxCoord_val_of_lt ((hOffsetLt a).trans_le hMz)
+  have val : ∀ a, (sl a : ℕ) = agreeOff wd a.1 + a.2 := fun a => boxCoord_val_of_lt ((hOffsetLt a).trans_le hMLeZ2)
   have hi : sl.Injective := fun a a' h => by
     have h := congrArg Fin.val h
     rw [val, val] at h
@@ -170,7 +170,7 @@ lemma concat_gadget_of_blocks (eg : V → E → P) (hHeight2 : ∀ v e, ∃ b, e
   refine prod_congr rfl fun v _ => prod_congr rfl fun i _ => congrArg _ (funext ?_)
   rintro (l | ⟨e, k⟩)
   · rfl
-  · exact (patchState_apply_slot hi θ (hHeight2 v e) ⟨i, k⟩).symm
+  · exact (patchState_apply_slot hi θ (hEndpoint3 v e) ⟨i, k⟩).symm
 
 lemma HasLinkedLocalExpansion.guard [Nonempty V] {n : P → ℕ} {g : (V → Λ → 𝓦.W) → LaurentPoly} {cl : P × Fin z → U} {lv : V → U → Prop}
     {op : V → C → (Λ ⊕ U → 𝓦.W) → LaurentPoly} (h : HasLinkedLocalExpansion N en n g cl lv op) (badLocus : I → Prop) :

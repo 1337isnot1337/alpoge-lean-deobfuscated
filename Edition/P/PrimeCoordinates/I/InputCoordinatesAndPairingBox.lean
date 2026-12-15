@@ -36,10 +36,10 @@ theorem controlled_approx_prefix_sum_of_unit (hp : 3 ≤ p) (h : Uniform2 (pair2
       (weighted_digit_sum_mem D (j + 1) γ (bracket2 (slotCompression p 0 (g 0 0)) (slotCompression p 0 (g 0 1)) E₁ E₂) ⊞₂
         weighted_digit_sum_mem D (j + 1) γ' (bracket2 (slotCompression p 0 (g 1 0)) (slotCompression p 0 (g 1 1)) E₁ E₂)) := by
   obtain ⟨u, u', -⟩ := nondegenerate_pair_iff.1 (nondegenerate_unit_matrix_transform h hg)
-  have weight3 : ∀ α i, isAdmissibleWeight p (![γ, γ'] α i) := Fin.forall_fin_two.2 ⟨hγ, hγ'⟩
-  have := chart2 (D := D) (nondegenerate_fin_two h) g hg ![γ, γ'] weight3
+  have hGammaPair : ∀ α i, isAdmissibleWeight p (![γ, γ'] α i) := Fin.forall_fin_two.2 ⟨hγ, hγ'⟩
+  have := chart2 (D := D) (nondegenerate_fin_two h) g hg ![γ, γ'] hGammaPair
     (fun α => weighted_digit_sum_mem D (j + 1) (![γ, γ'] α) (ratio_scalar_descends (g α) ![E₁, E₂]))
-    (fun α => (weighted_digit_sum_symmetric (weight3 α)).eqv.perm_apply_eq_of_fixes_torsion ((Fin.forall_fin_two (p := fun α => Uniform2 (ratio_scalar_descends (g α) ![E₁, E₂]))).2
+    (fun α => (weighted_digit_sum_symmetric (hGammaPair α)).eqv.perm_apply_eq_of_fixes_torsion ((Fin.forall_fin_two (p := fun α => Uniform2 (ratio_scalar_descends (g α) ![E₁, E₂]))).2
       ⟨u, u'⟩ α)) (fun _ => controlled_refl _ _) hp
   rw [familyPrefixPartitionSum, finsetBoxSum_split_pair, finsetBoxSum_split_pair, finsetBoxSum_split_pair] at this
   have e : ∀ α (γ : ℕ → ℝ → ℝ≥0), (coneSum (Finset.range (j + 1)) fun i => D.fibre_interp_indicator_eq_box_add (γ i) (digitLinearCombination i (g α) ![E₁, E₂])) =
@@ -93,15 +93,15 @@ theorem disjoint_pairIndexSet {a b c d : ℕ} (h : a ≠ c ∧ a ≠ d ∧ b ≠
   simp only [pairIndexSet, Finset.disjoint_union_left, Finset.disjoint_union_right, Finset.disjoint_singleton, ne_eq, evenPairIndex_inj]
   tauto
 
-structure PairingBoxLowerBound (W : ResidueClosureModel p) (j d : ℕ) (Ξ stepLevel : W.M.F) : Prop where
-  of_equiv2 : Filtration2.IsOpposite Ξ stepLevel
-  inv : ∀ x : W.M.F, GloballyFixed x → Filtration2.CancelsOnSteps Ξ stepLevel x ∧ pairing2 Ξ x = 0
+structure PairingBoxLowerBound (W : ResidueClosureModel p) (j d : ℕ) (Ξ targetFiltration : W.M.F) : Prop where
+  of_equiv2 : Filtration2.IsOpposite Ξ targetFiltration
+  inv : ∀ x : W.M.F, GloballyFixed x → Filtration2.CancelsOnSteps Ξ targetFiltration x ∧ pairing2 Ξ x = 0
   two : ∀ a < d, ∀ b < d, a ≠ b → ∀ x y : W.M.F, SupportedOn (pairIndexSet p j a b) x → SupportedOn (pairIndexSet p j a b) y →
     asymptoticDist Ξ x y = asymptoticDist (prefixPartitionSum W (j + 1) (inputCoord p j a) ⊞₂ prefixPartitionSum W (j + 1) (inputCoord p j b)) x y
   slotCompression : ∀ (D : WeightedSupportSystem W) (γ : ℕ → ℝ → ℝ≥0), (∀ i, isAdmissibleWeight p (γ i)) → ∀ L, Uniform2 L →
     (∀ i < j + 1, determinedBy (slotCompression p i ∘ L) fun ω (α : Fin d) => slotCompression p i (inputCoord p j α ω)) →
-    Filtration2.CancelsOnSteps Ξ stepLevel (weighted_digit_sum_mem D (j + 1) γ L)
-  neg : ∀ I ⊆ initialCoordSet (p ^ (j + 1)) evenEmbedding d, Filtration2.CancelsOnSteps Ξ stepLevel (indexElement W I)
+    Filtration2.CancelsOnSteps Ξ targetFiltration (weighted_digit_sum_mem D (j + 1) γ L)
+  neg : ∀ I ⊆ initialCoordSet (p ^ (j + 1)) evenEmbedding d, Filtration2.CancelsOnSteps Ξ targetFiltration (indexElement W I)
 
 variable [W.IsDense]
 theorem inFixedPolar_and_fixed_prefix {n : ℕ} {E : SampleDomain → ZMod (p ^ n)} (hE : Uniform2 E) : InFixedPolar (prefixPartitionSum W n E) ∧ Invariant2 E (prefixPartitionSum W n E) := by
@@ -110,43 +110,43 @@ theorem inFixedPolar_and_fixed_prefix {n : ℕ} {E : SampleDomain → ZMod (p ^ 
   obtain ⟨B, hB, -⟩ := hE.exists_representative_of_blocks i.symm
   exact (digit_sums_opposite_and_cancel (D := D) hE hB).2.1
 
-theorem exists_pairing_box_lower_bound (W : ResidueClosureModel p) [W.IsDense] (j d : ℕ) : ∃ Ξ stepLevel, PairingBoxLowerBound W j d Ξ stepLevel := by
+theorem exists_pairing_box_lower_bound (W : ResidueClosureModel p) [W.IsDense] (j d : ℕ) : ∃ Ξ targetFiltration, PairingBoxLowerBound W j d Ξ targetFiltration := by
   have hE : Uniform2 fun ω (α : Fin d) => inputCoord p j α ω := nondegenerate_generator_family (1 : LinearGroup p j) Fin.valEmbedding
   have hB : (SignedDigitExpansion.copySupport (initialCoordSet (p ^ (j + 1)) evenEmbedding d)).Is fun ω (α : Fin d) => inputCoord p j α ω := by
     simpa only [inputCoord_eq_coord] using initial_coords_is_copySupport evenEmbedding (two_le_prime_pow_succ p j) d
-  obtain ⟨stepLevel, of_equiv2, hXiSpec, hXiAux, -, slotCompression⟩ := exists_digitSum_opposite (W := W) hE hB
-  have residue_partition_sum_mem : ∀ l, InFixedPolar (prefixPartitionSum W (j + 1) (inputCoord p j l)) ∧ Invariant2 (inputCoord p j l) (prefixPartitionSum W (j + 1) (inputCoord p j l)) := fun l =>
+  obtain ⟨targetFiltration, of_equiv2, hEAux, hBAux, -, slotCompression⟩ := exists_digitSum_opposite (W := W) hE hB
+  have hInputCoordFixed : ∀ l, InFixedPolar (prefixPartitionSum W (j + 1) (inputCoord p j l)) ∧ Invariant2 (inputCoord p j l) (prefixPartitionSum W (j + 1) (inputCoord p j l)) := fun l =>
     inFixedPolar_and_fixed_prefix (generalPosition_inputCoord l).exists_uniform_multiplier_of_lifts
   have hNondegAll2 : ∀ (D : WeightedSupportSystem W) (γ : ℕ → ℝ → ℝ≥0), (∀ i, isAdmissibleWeight p (γ i)) → ∀ L, Uniform2 L →
       (∀ i < j + 1, determinedBy (PrimeCoordinates.slotCompression p i ∘ L) fun ω (α : Fin d) => PrimeCoordinates.slotCompression p i (inputCoord p j α ω)) →
-      Filtration2.CancelsOnSteps (familyPrefixPartitionSum W (j + 1) fun α : Fin d => inputCoord p j α) stepLevel (weighted_digit_sum_mem D (j + 1) γ L) := fun D γ hγ L hL h =>
+      Filtration2.CancelsOnSteps (familyPrefixPartitionSum W (j + 1) fun α : Fin d => inputCoord p j α) targetFiltration (weighted_digit_sum_mem D (j + 1) γ L) := fun D γ hγ L hL h =>
     (flat_cancels_on_steps of_equiv2).coneSum fun i hi => slotCompression i (Finset.mem_range.1 hi) _
       (((D.eqv _ (hγ i)).perm_apply_eq_of_fixes_torsion (hL.comp (balanced_digit (Finset.mem_range.1 hi)))).mono (h i (Finset.mem_range.1 hi)))
-  refine ⟨_, stepLevel, of_equiv2, fun x hx => ?_, fun a ha b hb hab x y hx hy => ?_, hNondegAll2, fun I hI => ?_⟩
-  · have := cancellation_and_gram_of_invariant of_equiv2 ⟨hXiSpec.1, hXiSpec.2.finitely_supported⟩ ⟨hXiAux.1, hXiAux.2.finitely_supported⟩ hx
+  refine ⟨_, targetFiltration, of_equiv2, fun x hx => ?_, fun a ha b hb hab x y hx hy => ?_, hNondegAll2, fun I hI => ?_⟩
+  · have := cancellation_and_gram_of_invariant of_equiv2 ⟨hEAux.1, hEAux.2.finitely_supported⟩ ⟨hBAux.1, hBAux.2.finitely_supported⟩ hx
     exact ⟨this.1, this.2.1⟩
-  · obtain ⟨𝒦, flat, mem, outputNode⟩ := exists_flatSubcone_of_indep (nondegenerate_family_iff.1 hE).2 fun α : Fin d => residue_partition_sum_mem α
+  · obtain ⟨𝒦, flat, mem, hFamilySpec⟩ := exists_flatSubcone_of_indep (nondegenerate_family_iff.1 hE).2 fun α : Fin d => hInputCoordFixed α
     let s : Finset (Fin d) := (Finset.univ.erase ⟨a, ha⟩).erase ⟨b, hb⟩
     have cone : IsBoxCone 𝒦 := ⟨flat.zero, flat.smul, flat.box⟩
-    have hNonzero : (⟨b, hb⟩ : Fin d) ≠ ⟨a, ha⟩ := by simpa using hab.symm
+    have hFinBNeA : (⟨b, hb⟩ : Fin d) ≠ ⟨a, ha⟩ := by simpa using hab.symm
     have e : Finset.univ = insert ⟨a, ha⟩ (insert ⟨b, hb⟩ s) := by
-      rw [Finset.insert_erase (by simpa using hNonzero), Finset.insert_erase (Finset.mem_univ _)]
-    rw [familyPrefixPartitionSum, e, finset_box_sum_insert_of_flat flat (by simp [s, hNonzero.symm]) fun i _ => mem i,
+      rw [Finset.insert_erase (by simpa using hFinBNeA), Finset.insert_erase (Finset.mem_univ _)]
+    rw [familyPrefixPartitionSum, e, finset_box_sum_insert_of_flat flat (by simp [s, hFinBNeA.symm]) fun i _ => mem i,
       finset_box_sum_insert_of_flat flat (by simp [s]) fun i _ => mem i,
       ← flat.box_assoc2 (mem _) (mem _) (cone.coneSum fun i _ => mem i)]
-    refine asymptoticDist_box_disjoint (J := s.image fun α : Fin d => evenPairIndex p j α) ?_ (outputNode _ (cone.coneSum fun i _ => mem i))
-      ((supported_on_closed_subcone _).1.coneSum fun α hα => ((generalPosition_inputCoord α).supported_on_of_depends_on (residue_partition_sum_mem α).2).mono
+    refine asymptoticDist_box_disjoint (J := s.image fun α : Fin d => evenPairIndex p j α) ?_ (hFamilySpec _ (cone.coneSum fun i _ => mem i))
+      ((supported_on_closed_subcone _).1.coneSum fun α hα => ((generalPosition_inputCoord α).supported_on_of_depends_on (hInputCoordFixed α).2).mono
         (Finset.singleton_subset_iff.2 (Finset.mem_image_of_mem _ hα)))
-      ((supported_on_closed_subcone _).1.box _ (((generalPosition_inputCoord a).supported_on_of_depends_on (residue_partition_sum_mem a).2).mono Finset.subset_union_left) _
-        (((generalPosition_inputCoord b).supported_on_of_depends_on (residue_partition_sum_mem b).2).mono Finset.subset_union_right)) hx hy
+      ((supported_on_closed_subcone _).1.box _ (((generalPosition_inputCoord a).supported_on_of_depends_on (hInputCoordFixed a).2).mono Finset.subset_union_left) _
+        (((generalPosition_inputCoord b).supported_on_of_depends_on (hInputCoordFixed b).2).mono Finset.subset_union_right)) hx hy
     simp +contextual [evenPairIndex_inj, s, Fin.ext_iff]
   · obtain ⟨D⟩ := exists_pow_two_decay_bound (W := W)
-    have all : Filtration2.CancelsOnSteps _ stepLevel (indexElement W (initialCoordSet (p ^ (j + 1)) evenEmbedding d)) := (of_equiv2.compatible_iff_inner_add_eq_zero _).2 (by
-      rw [← copySupport_neg, ← MetricCone.Orthogonal2.inner_box_of_compatible (neg_box_top2 _) (orthogonal_top_neg hXiSpec.2).symm (orthogonal_top_neg hXiAux.2).symm, of_equiv2,
+    have all : Filtration2.CancelsOnSteps _ targetFiltration (indexElement W (initialCoordSet (p ^ (j + 1)) evenEmbedding d)) := (of_equiv2.compatible_iff_inner_add_eq_zero _).2 (by
+      rw [← copySupport_neg, ← MetricCone.Orthogonal2.inner_box_of_compatible (neg_box_top2 _) (orthogonal_top_neg hEAux.2).symm (orthogonal_top_neg hBAux.2).symm, of_equiv2,
         inner_zero_right2])
     have step : ∀ J ⊆ initialCoordSet (p ^ (j + 1)) evenEmbedding d, Disjoint I J →
-        Filtration2.CancelsOnSteps (familyPrefixPartitionSum W (j + 1) fun α : Fin d => inputCoord p j α) stepLevel (indexElement W (I ∪ J)) →
-        Filtration2.CancelsOnSteps (familyPrefixPartitionSum W (j + 1) fun α : Fin d => inputCoord p j α) stepLevel (indexElement W I) := fun J => by
+        Filtration2.CancelsOnSteps (familyPrefixPartitionSum W (j + 1) fun α : Fin d => inputCoord p j α) targetFiltration (indexElement W (I ∪ J)) →
+        Filtration2.CancelsOnSteps (familyPrefixPartitionSum W (j + 1) fun α : Fin d => inputCoord p j α) targetFiltration (indexElement W I) := fun J => by
       induction J using Finset.induction_on with
       | empty => simp
       | insert n J hn ih =>

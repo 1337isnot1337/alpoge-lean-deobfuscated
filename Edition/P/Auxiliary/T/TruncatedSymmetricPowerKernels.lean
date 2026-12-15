@@ -111,7 +111,7 @@ theorem isCoprime_linearForm_of_cross_ne {g' : Matrix (Fin 2) (Fin 2) K} (h : g 
   ring
 end One
 
-section DimensionSection
+section InvertibleMatrices
 variable {k : ℕ} {g : Fin k → Matrix (Fin 2) (Fin 2) K} (hg : ∀ v, (g v).det ≠ 0) (q : Fin k → ℕ)
 
 theorem natDegree_prod_erase_linearForm_le (v : Fin k) :
@@ -157,6 +157,6 @@ theorem factor_prod_of_all_truncations_zero (pairwise_first_rows_independent : P
     rw [← mul_left_cancel₀ (pow_ne_zero _ (linearForm_zero_ne_zero (hg v))) e', degree_mul,
       hP _ fun w hw hw₀ => pairwise_first_rows_independent (Finset.ne_of_mem_erase hw) (by rw [hv₀, hw₀, zero_mul, mul_zero])] at hu'
     exact key _ hu'
-end DimensionSection
+end InvertibleMatrices
 
 end AuxiliaryTheory.LocalModels.PolynomialAction2

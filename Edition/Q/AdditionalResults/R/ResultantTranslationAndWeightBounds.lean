@@ -124,7 +124,7 @@ theorem resultant_ne_zero_of_isRelPrime {B : Type*} [CommRing B] [IsDomain B] [U
   simp only [IsRelPrime, not_forall] at h1
   obtain ⟨d, ⟨a', ha'⟩, ⟨b', hb'⟩, hdu⟩ := h1
   have hfK : f.map ι ≠ 0 := (Polynomial.map_ne_zero_iff inj).mpr hf
-  have hdNonneg : d ≠ 0 := by rintro rfl; simp at ha'; exact hfK ha'
+  have hDNeZero : d ≠ 0 := by rintro rfl; simp at ha'; exact hfK ha'
   have ha0 : a' ≠ 0 := by rintro rfl; simp at ha'; exact hfK ha'
   have hDDegreePos : 0 < d.natDegree := by
     by_contra hc
@@ -133,10 +133,10 @@ theorem resultant_ne_zero_of_isRelPrime {B : Type*} [CommRing B] [IsDomain B] [U
     apply isUnit_C.mpr
     apply Ne.isUnit
     intro hc0
-    apply hdNonneg
+    apply hDNeZero
     rw [eq_C_of_natDegree_eq_zero (by omega : d.natDegree = 0), hc0, map_zero]
   have hADegreeLtF : a'.natDegree < f.natDegree := by
-    rw [← e1, ha', natDegree_mul hdNonneg ha0]; omega
+    rw [← e1, ha', natDegree_mul hDNeZero ha0]; omega
   have hrel : g.map ι * a' = f.map ι * b' := by rw [ha', hb']; ring
   obtain ⟨c1, hc1, hANormalization⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors B) a'
   obtain ⟨c2, hBScaleNonZeroDivisor, hBNormalization⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors B) b'

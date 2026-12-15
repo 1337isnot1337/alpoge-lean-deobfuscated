@@ -32,7 +32,7 @@ def ContractiveSupHom.ofLinearMap2 (f : M.W →ₗ[K] N.W)
     ContractiveSupHom M N where
   app ι _ := ⟨fun A => ⟨_, mem ι A⟩, fun _ _ h => Submodule.map_mono h⟩
   app_sup A B := Subtype.ext (Submodule.map_sup _ _ _)
-  mapCompat t A := Subtype.ext <| by
+  mapComm t A := Subtype.ext <| by
     change (A.1.map _).map _ = (A.1.map _).map _
     rw [← Submodule.map_comp, ← Submodule.map_comp, arithmetic_action_comp_left]
   distBound2 {ι} _ A B h := by

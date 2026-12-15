@@ -24,20 +24,20 @@ theorem lo_pos (hη : η < 1 / 4) (hx : 0 < x) : 0 < lo η x := mul_pos hx (by l
 
 theorem lo_le_upper (hη : 0 < η) (hx : 0 < x) : lo η x ≤ upperWindow η x := mul_le_mul_of_nonneg_left (by linarith) hx.le
 
-theorem log_nonneg2 (hη : 0 < η) (hHalf : η < 1 / 4) : 0 ≤ dyadicScale η :=
+theorem log_nonneg2 (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) : 0 ≤ dyadicScale η :=
   Real.log_nonneg ((one_le_div (by linarith)).2 (by linarith))
 
-theorem exp_variance_le (hη : 0 < η) (hHalf : η < 1 / 4) : Real.exp (dyadicScale η) ≤ 1 + η := by
+theorem exp_variance_le (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) : Real.exp (dyadicScale η) ≤ 1 + η := by
   rw [dyadicScale, Real.exp_log (div_pos (by linarith) (by linarith)), div_le_iff₀ (by linarith)]
   nlinarith
 
-theorem variance_le_one (hη : 0 < η) (hHalf : η < 1 / 4) : dyadicScale η ≤ 1 := by
-  linarith [Real.add_one_le_exp (dyadicScale η), exp_variance_le hη hHalf]
+theorem variance_le_one (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) : dyadicScale η ≤ 1 := by
+  linarith [Real.add_one_le_exp (dyadicScale η), exp_variance_le hη eta_le_one_div_fifty]
 
-theorem upper_sub_lo_le (hη : 0 < η) (hHalf : η < 1 / 4) (hx : 0 < x) :
+theorem upper_sub_lo_le (hη : 0 < η) (eta_le_one_div_fifty : η < 1 / 4) (hx : 0 < x) :
     upperWindow η x - lo η x ≤ (1 + η) * lo η x * dyadicScale η := by
-  have hl := lo_pos hHalf hx
-  have hw := log_nonneg2 hη hHalf
+  have hl := lo_pos eta_le_one_div_fifty hx
+  have hw := log_nonneg2 hη eta_le_one_div_fifty
   have ratio : upperWindow η x = lo η x * Real.exp (dyadicScale η) := by
     rw [dyadicScale, Real.exp_log (div_pos (by linarith) (by linarith)), lo, upperWindow, mul_assoc,
       mul_div_cancel₀ _ (by linarith)]
@@ -45,7 +45,7 @@ theorem upper_sub_lo_le (hη : 0 < η) (hHalf : η < 1 / 4) (hx : 0 < x) :
     have h := mul_le_mul_of_nonneg_left (Real.add_one_le_exp (-dyadicScale η)) (Real.exp_pos (dyadicScale η)).le
     rw [← Real.exp_add, add_neg_cancel, Real.exp_zero] at h
     linarith
-  have := mul_le_mul_of_nonneg_right (exp_variance_le hη hHalf) hw
+  have := mul_le_mul_of_nonneg_right (exp_variance_le hη eta_le_one_div_fifty) hw
   rw [ratio]
   nlinarith
 end Windows
@@ -137,13 +137,13 @@ theorem scheme_tensor_admissible (𝒥 : PrimeCoordinates.CombinationSystem W n 
       have := mul_le_mul_left (h m) (lo η x).toNNReal
       rwa [← tail_sum_patch_weights, ← tail_sum_patch_weights] at this
     simpa [tensor_eq_comb_patch] using this
-  hApproxShift E Z f a hE hDataZ h := 𝒥.hApproxShift E Z f _ l hE hDataZ fun x =>
+  independent_shift E Z f a hE hDataZ h := 𝒥.independent_shift E Z f _ l hE hDataZ fun x =>
     (sum_patch_weights_le hη.1 hl a () x).trans (mul_le_of_le_one_right' h)
-  mod E E' a hE hEPrime := 𝒥.nondegeneratePairBound E E' (patchState η Λ a) _ hE hEPrime (sum_patch_weights_le hη.1 hl a ())
-  indep_fiber E Z a hE hDataZ := by
+  mod E E' a hE hRenamed := 𝒥.combination_bound E E' (patchState η Λ a) _ hE hRenamed (sum_patch_weights_le hη.1 hl a ())
+  independentZeta E Z a hE hDataZ := by
     rw [component2, one_smul]
-    exact (𝒥.hIndepTransform E Z _ hE hDataZ).trans (patch_weighted_sum_eq_mass hη.2 (fun x hx => (hl x hx).1) a)
-  family_mem E a hE := 𝒥.family_mem E _ hE
+    exact (𝒥.independent_combination E Z _ hE hDataZ).trans (patch_weighted_sum_eq_mass hη.2 (fun x hx => (hl x hx).1) a)
+  combination_mem E a hE := 𝒥.combination_mem E _ hE
   prod E Z a b y y' hE hDataZ hy hy' := 𝒥.prod E Z _ _ y y' hE hDataZ hy hy'
   mean E a hE := 𝒥.mean E _ hE
   tail E a A hE := by

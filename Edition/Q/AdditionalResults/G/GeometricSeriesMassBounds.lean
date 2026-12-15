@@ -72,12 +72,12 @@ theorem mul_pow_one_sub_pow_le (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1) (α β : 
 theorem inv_one_sub_pow_eq_ofReal {x : ℝ≥0∞} (hx : x < 1) {k : ℕ} (hk : 0 < k) :
     (1 - x ^ k)⁻¹ = ENNReal.ofReal ((1 - x.toReal ^ k)⁻¹) := by
   have hxt : x ≠ ⊤ := (hx.trans ENNReal.one_lt_top).ne
-  have hPos12 : 0 ≤ x.toReal := ENNReal.toReal_nonneg
-  have htLower : x.toReal < 1 := by
+  have hScalarCondition : 0 ≤ x.toReal := ENNReal.toReal_nonneg
+  have hOneLeT4 : x.toReal < 1 := by
     rw [← ENNReal.toReal_one]; exact (ENNReal.toReal_lt_toReal hxt ENNReal.one_ne_top).2 hx
-  have hp : x.toReal ^ k < 1 := pow_lt_one₀ hPos12 htLower hk.ne'
+  have hp : x.toReal ^ k < 1 := pow_lt_one₀ hScalarCondition hOneLeT4 hk.ne'
   rw [ENNReal.ofReal_inv_of_pos (by linarith), ENNReal.ofReal_sub _ (by positivity),
-    ENNReal.ofReal_one, ENNReal.ofReal_pow hPos12, ENNReal.ofReal_toReal hxt]
+    ENNReal.ofReal_one, ENNReal.ofReal_pow hScalarCondition, ENNReal.ofReal_toReal hxt]
 
 theorem pow_eq_of_real_to_real_pow {x : ℝ≥0∞} (hx : x < 1) (k : ℕ) : x ^ k = ENNReal.ofReal (x.toReal ^ k) := by
   have hxt : x ≠ ⊤ := (hx.trans ENNReal.one_lt_top).ne
@@ -113,44 +113,44 @@ theorem mass_univ_eq_prod {n m : ℕ} (x : ℝ≥0∞) (w : V n → ℕ) :
 
 theorem mul_inv_one_sub_pow_mono {x : ℝ≥0∞} (hx : x < 1) {α β : ℕ} (hβ : 0 < β) (h : β ≤ α) :
     (β : ℝ≥0∞) * (1 - x ^ β)⁻¹ ≤ α * (1 - x ^ α)⁻¹ := by
-  have hPos12 : 0 ≤ x.toReal := ENNReal.toReal_nonneg
-  have htLower := toReal_lt_one_of_lt_one hx
+  have hScalarCondition : 0 ≤ x.toReal := ENNReal.toReal_nonneg
+  have hOneLeT4 := toReal_lt_one_of_lt_one hx
   rw [inv_one_sub_pow_eq_ofReal hx hβ, inv_one_sub_pow_eq_ofReal hx (lt_of_lt_of_le hβ h), ← ENNReal.ofReal_natCast,
     ← ENNReal.ofReal_natCast (α : ℕ), ← ENNReal.ofReal_mul (by positivity),
     ← ENNReal.ofReal_mul (by positivity)]
   apply ENNReal.ofReal_le_ofReal
-  have hb : 0 < 1 - x.toReal ^ β := by have := pow_lt_one₀ hPos12 htLower hβ.ne'; linarith
+  have hb : 0 < 1 - x.toReal ^ β := by have := pow_lt_one₀ hScalarCondition hOneLeT4 hβ.ne'; linarith
   have ha : 0 < 1 - x.toReal ^ α := by
-    have := pow_lt_one₀ hPos12 htLower (lt_of_lt_of_le hβ h).ne'; linarith
+    have := pow_lt_one₀ hScalarCondition hOneLeT4 (lt_of_lt_of_le hβ h).ne'; linarith
   rw [← div_eq_mul_inv, ← div_eq_mul_inv, div_le_div_iff₀ hb ha]
-  exact mul_one_sub_pow_le_of_le _ hPos12 htLower.le h
+  exact mul_one_sub_pow_le_of_le _ hScalarCondition hOneLeT4.le h
 
 theorem mul_pow_inv_one_sub_pow_le {x : ℝ≥0∞} (hx : x < 1) {α β : ℕ} (hα : 0 < α) (hβ : 0 < β) :
     (β : ℝ≥0∞) * x ^ β * (1 - x ^ β)⁻¹ ≤ α * (1 - x ^ α)⁻¹ := by
-  have hPos12 : 0 ≤ x.toReal := ENNReal.toReal_nonneg
-  have htLower := toReal_lt_one_of_lt_one hx
+  have hScalarCondition : 0 ≤ x.toReal := ENNReal.toReal_nonneg
+  have hOneLeT4 := toReal_lt_one_of_lt_one hx
   rw [inv_one_sub_pow_eq_ofReal hx hβ, inv_one_sub_pow_eq_ofReal hx hα, pow_eq_of_real_to_real_pow hx, ← ENNReal.ofReal_natCast,
     ← ENNReal.ofReal_natCast (α : ℕ), ← ENNReal.ofReal_mul (by positivity),
     ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
   apply ENNReal.ofReal_le_ofReal
-  have hb : 0 < 1 - x.toReal ^ β := by have := pow_lt_one₀ hPos12 htLower hβ.ne'; linarith
-  have ha : 0 < 1 - x.toReal ^ α := by have := pow_lt_one₀ hPos12 htLower hα.ne'; linarith
+  have hb : 0 < 1 - x.toReal ^ β := by have := pow_lt_one₀ hScalarCondition hOneLeT4 hβ.ne'; linarith
+  have ha : 0 < 1 - x.toReal ^ α := by have := pow_lt_one₀ hScalarCondition hOneLeT4 hα.ne'; linarith
   rw [← div_eq_mul_inv, ← div_eq_mul_inv, div_le_div_iff₀ hb ha]
-  exact mul_pow_one_sub_pow_le _ hPos12 htLower.le α β
+  exact mul_pow_one_sub_pow_le _ hScalarCondition hOneLeT4.le α β
 
 theorem scaled_mass_bound_of_pow_eq_half {n m p T l : ℕ} (hp : 0 < p) {x : ℝ≥0∞} (hx : x ^ T = 2⁻¹)
     (hT : (m + 1) * (m + 2) * p ^ m ≤ T) (i : Fin n) :
     ((m + 2 : ℕ) : ℝ≥0∞) * mass2 (m := m) x (linearSlotWeight p) (fun a => a.wt (copyWeight p i) < l * T) ≤
       2 * 2 ^ l * mass2 (n := n) (m := m) x (linearSlotWeight p) (fun _ => True) := by
   classical
-  have hT0 : 0 < T := lt_of_lt_of_le (by positivity) hT
+  have hTPos : 0 < T := lt_of_lt_of_le (by positivity) hT
   have hx1 : x < 1 := by
     by_contra h
     push Not at h
     have h1 := one_le_pow₀ (n := T) h
     rw [hx] at h1
     exact absurd h1 (not_le.2 (ENNReal.inv_lt_one.2 (by norm_num : (1 : ℝ≥0∞) < 2)))
-  have pathRayCut : mass2 (m := m) x (linearSlotWeight p) (fun a => a.wt (copyWeight p i) < l * T) ≤
+  have hLowWeightMassLe : mass2 (m := m) x (linearSlotWeight p) (fun a => a.wt (copyWeight p i) < l * T) ≤
       2 ^ l * mass2 (m := m) x (fun v => linearSlotWeight p v + copyWeight p i v) (fun _ => True) := by
     simp only [mass2, if_true]
     rw [← ENNReal.tsum_mul_left]
@@ -158,7 +158,7 @@ theorem scaled_mass_bound_of_pow_eq_half {n m p T l : ℕ} (hp : 0 < p) {x : ℝ
     split_ifs with h
     · have hwt : a.wt (fun v => linearSlotWeight p v + copyWeight p i v) = a.wt (linearSlotWeight p) + a.wt (copyWeight p i) := by
         simp only [WittMultiIndex.wt, mul_add, Finset.sum_add_distrib]
-      have hBase4 : (1 : ℝ≥0∞) ≤ x ^ a.wt (copyWeight p i) * 2 ^ l := by
+      have hOneLeWeightedPow : (1 : ℝ≥0∞) ≤ x ^ a.wt (copyWeight p i) * 2 ^ l := by
         calc (1 : ℝ≥0∞) = x ^ (l * T) * 2 ^ l := by
               rw [mul_comm l T, pow_mul, hx, ← ENNReal.inv_pow,
                 ENNReal.inv_mul_cancel (pow_ne_zero _ two_ne_zero)
@@ -185,8 +185,8 @@ theorem scaled_mass_bound_of_pow_eq_half {n m p T l : ℕ} (hp : 0 < p) {x : ℝ
       rw [heq]
       push_cast at hg ⊢
       have hp0 : (p : ℝ≥0∞) ^ (j : ℕ) ≠ 0 := pow_ne_zero _ (by exact_mod_cast hp.ne')
-      have hPoint4 : (p : ℝ≥0∞) ^ (j : ℕ) ≠ ⊤ := ENNReal.pow_ne_top (ENNReal.natCast_ne_top p)
-      rw [← ENNReal.mul_le_mul_iff_right hp0 hPoint4]
+      have hPPowNeTop : (p : ℝ≥0∞) ^ (j : ℕ) ≠ ⊤ := ENNReal.pow_ne_top (ENNReal.natCast_ne_top p)
+      rw [← ENNReal.mul_le_mul_iff_right hp0 hPPowNeTop]
       convert hg using 1 <;> ring
     · simp [hi, copyWeight]
   have hProdLe := Finset.prod_le_prod (fun v (_ : v ∈ Finset.univ) => hf v)
@@ -201,13 +201,13 @@ theorem scaled_mass_bound_of_pow_eq_half {n m p T l : ℕ} (hp : 0 < p) {x : ℝ
       intro i'; split_ifs <;> simp
     rw [Finset.prod_congr rfl (fun i' _ => this i'), Finset.prod_ite_eq' Finset.univ i]
     simp [Fin.prod_univ_eq_prod_range (fun k => k + c)]
-  have hFactorial : ∀ N : ℕ, ∏ k ∈ Finset.range N, (k + 2) = (N + 1).factorial := by
+  have hProdEqFactorial : ∀ N : ℕ, ∏ k ∈ Finset.range N, (k + 2) = (N + 1).factorial := by
     intro N
     induction N with
     | zero => simp
     | succ N ih => rw [Finset.prod_range_succ, ih, Nat.factorial_succ (N + 1)]; ring
-  have hProdFact : ∏ k ∈ Finset.range (m + 1), (k + 2) = (m + 2).factorial := hFactorial (m + 1)
-  rw [hC 2, hC 1, hProdFact, Finset.prod_range_add_one_eq_factorial] at hProdLe
+  have hProdEqSuccFactorial : ∏ k ∈ Finset.range (m + 1), (k + 2) = (m + 2).factorial := hProdEqFactorial (m + 1)
+  rw [hC 2, hC 1, hProdEqSuccFactorial, Finset.prod_range_add_one_eq_factorial] at hProdLe
   have hE : ∑ v : Fin n × Fin (m + 1), (if v.1 = i then (v.2.val + 2) * p ^ v.2.val else 0) ≤ T := by
     rw [Fintype.sum_prod_type]
     have : ∀ i' : Fin n, ∑ j : Fin (m + 1), (if i' = i then (j.val + 2) * p ^ j.val else 0) =
@@ -226,26 +226,26 @@ theorem scaled_mass_bound_of_pow_eq_half {n m p T l : ℕ} (hp : 0 < p) {x : ℝ
     hx ▸ pow_le_pow_of_le_one zero_le hx1.le hE
   have hfac : (m + 2).factorial = (m + 2) * (m + 1).factorial := Nat.factorial_succ (m + 1)
   have hF0 : ((m + 1).factorial : ℝ≥0∞) ≠ 0 := by exact_mod_cast (Nat.factorial_pos _).ne'
-  have hFBound2 : ((m + 1).factorial : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _
-  set geomProduct := ∏ v : Fin n × Fin (m + 1), (1 - x ^ (linearSlotWeight p (v.1, v.2.val) + copyWeight p i (v.1, v.2.val)))⁻¹
+  have hFactorialNeTop : ((m + 1).factorial : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _
+  set weightProd := ∏ v : Fin n × Fin (m + 1), (1 - x ^ (linearSlotWeight p (v.1, v.2.val) + copyWeight p i (v.1, v.2.val)))⁻¹
   set PB := ∏ v : Fin n × Fin (m + 1), (1 - x ^ linearSlotWeight p (v.1, v.2.val))⁻¹
-  set mappedX := x ^ ∑ v : Fin n × Fin (m + 1), (if v.1 = i then (v.2.val + 2) * p ^ v.2.val else 0)
-  have h3 : mappedX * (((m + 2 : ℕ) : ℝ≥0∞) * geomProduct) ≤ PB := by
-    rw [← ENNReal.mul_le_mul_iff_right hF0 hFBound2]
-    calc ((m + 1).factorial : ℝ≥0∞) * (mappedX * (((m + 2 : ℕ) : ℝ≥0∞) * geomProduct)) =
-        (((m + 2).factorial : ℕ) : ℝ≥0∞) * mappedX * geomProduct := by rw [hfac]; push_cast; ring
+  set copyPower := x ^ ∑ v : Fin n × Fin (m + 1), (if v.1 = i then (v.2.val + 2) * p ^ v.2.val else 0)
+  have h3 : copyPower * (((m + 2 : ℕ) : ℝ≥0∞) * weightProd) ≤ PB := by
+    rw [← ENNReal.mul_le_mul_iff_right hF0 hFactorialNeTop]
+    calc ((m + 1).factorial : ℝ≥0∞) * (copyPower * (((m + 2 : ℕ) : ℝ≥0∞) * weightProd)) =
+        (((m + 2).factorial : ℕ) : ℝ≥0∞) * copyPower * weightProd := by rw [hfac]; push_cast; ring
       _ ≤ _ := hProdLe
-  have key : ((m + 2 : ℕ) : ℝ≥0∞) * geomProduct ≤ 2 * PB := by
-    calc ((m + 2 : ℕ) : ℝ≥0∞) * geomProduct = 2 * (2⁻¹ * (((m + 2 : ℕ) : ℝ≥0∞) * geomProduct)) := by
+  have key : ((m + 2 : ℕ) : ℝ≥0∞) * weightProd ≤ 2 * PB := by
+    calc ((m + 2 : ℕ) : ℝ≥0∞) * weightProd = 2 * (2⁻¹ * (((m + 2 : ℕ) : ℝ≥0∞) * weightProd)) := by
           rw [← mul_assoc, ENNReal.mul_inv_cancel two_ne_zero ENNReal.ofNat_ne_top, one_mul]
       _ ≤ 2 * PB := by
           gcongr
-          calc 2⁻¹ * (((m + 2 : ℕ) : ℝ≥0∞) * geomProduct) ≤ mappedX * (((m + 2 : ℕ) : ℝ≥0∞) * geomProduct) := by gcongr
+          calc 2⁻¹ * (((m + 2 : ℕ) : ℝ≥0∞) * weightProd) ≤ copyPower * (((m + 2 : ℕ) : ℝ≥0∞) * weightProd) := by gcongr
             _ ≤ PB := h3
   calc ((m + 2 : ℕ) : ℝ≥0∞) * mass2 (m := m) x (linearSlotWeight p) (fun a => a.wt (copyWeight p i) < l * T)
       ≤ ((m + 2 : ℕ) : ℝ≥0∞) * (2 ^ l * mass2 (m := m) x (fun v => linearSlotWeight p v + copyWeight p i v)
           (fun _ => True)) := by gcongr
-    _ = 2 ^ l * (((m + 2 : ℕ) : ℝ≥0∞) * geomProduct) := by rw [mass_univ_eq_prod]; ring
+    _ = 2 ^ l * (((m + 2 : ℕ) : ℝ≥0∞) * weightProd) := by rw [mass_univ_eq_prod]; ring
     _ ≤ 2 ^ l * (2 * PB) := by gcongr
     _ = 2 * 2 ^ l * mass2 (n := n) (m := m) x (linearSlotWeight p) (fun _ => True) := by rw [mass_univ_eq_prod]; ring
 

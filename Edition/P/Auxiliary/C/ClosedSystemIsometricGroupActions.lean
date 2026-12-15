@@ -56,11 +56,11 @@ theorem rel_base_app (g : Γ) (hS : S ∈ T.C ι) : T.rel (T.o.pow ι) (a.app g 
 theorem rel_app_base (g : Γ) (hS : S ∈ T.C ι) : T.rel (a.app g S) (T.o.pow ι) = T.rel S (T.o.pow ι) := by
   rw [← a.rel g S hS _ base_pow_mem_closed, a.o]
 theorem action_mem_lattice (g : Γ) (hS : S ∈ T.L ι) : a.app g S ∈ T.L ι := by
-  have hC := T.baseLe ι hS
+  have hC := T.closure3 ι hS
   rw [mem_lattice_iff_rel_ne_top (a.mem g S hC), a.rel_base_app g hC]
   exact (T.fin S hS).2
 theorem volume3 (g : Γ) (hS : S ∈ T.L ι) : T.toMeasuredLattice.volume3 (a.app g S) = T.toMeasuredLattice.volume3 S := by
-  rw [MeasuredLattice.volume3, MeasuredLattice.volume3, a.rel_base_app g (T.baseLe ι hS), a.rel_app_base g (T.baseLe ι hS)]
+  rw [MeasuredLattice.volume3, MeasuredLattice.volume3, a.rel_base_app g (T.closure3 ι hS), a.rel_app_base g (T.closure3 ι hS)]
 theorem app_tensorPow_base (g : Γ) (t : ℝ) : a.app g (T.scale2 t (T.o.pow ι)) = T.scale2 t (T.o.pow ι) := by rw [a.scale2 g t _ base_pow_mem_closed, a.o]
 theorem preserves_normalization_and_value (g : Γ) (h : T.isIntegralSaturated S) : T.isIntegralSaturated (a.app g S) ∧ T.growthRate (a.app g S) = T.growthRate S := by
   refine ⟨⟨a.mem g S h.1, ?_, fun t ht => ?_⟩, ?_⟩
@@ -89,25 +89,25 @@ theorem preserves_family_relation (g : Γ) {s : Set (T.Sub ι)} (hs : ∀ A ∈ 
 
 def actOnLattice (g : Γ) (A : T.L Unit) : T.L Unit := ⟨a.app g A.1, a.action_mem_lattice g A.2⟩
 theorem actOnLattice_inf (g : Γ) (A B : T.L Unit) : a.actOnLattice g (A ⊓ B) = a.actOnLattice g A ⊓ a.actOnLattice g B :=
-  Subtype.ext (a.inf2 g (T.baseLe _ A.2) (T.baseLe _ B.2))
+  Subtype.ext (a.inf2 g (T.closure3 _ A.2) (T.closure3 _ B.2))
 theorem val_actOnLattice (g : Γ) (A : T.L Unit) : val (a.actOnLattice g A) = val A := a.volume3 g A.2
 theorem actOnLattice_shift (g : Γ) (s : ℝ) (A : T.L Unit) : a.actOnLattice g (ShiftValuedLattice.shift s A) = ShiftValuedLattice.shift s (a.actOnLattice g A) := by
   have e : ∀ B : T.L Unit, (ShiftValuedLattice.shift s B).1 = T.scale2 (-s) B.1 := fun B => by rw [T.tensorPowEqShift, neg_neg]; rfl
-  exact Subtype.ext ((congrArg (a.app g) (e A)).trans ((a.scale2 g _ _ (T.baseLe _ A.2)).trans (e (a.actOnLattice g A)).symm))
+  exact Subtype.ext ((congrArg (a.app g) (e A)).trans ((a.scale2 g _ _ (T.closure3 _ A.2)).trans (e (a.actOnLattice g A)).symm))
 theorem actOnLattice_base (g : Γ) : a.actOnLattice g ShiftValuedLattice.base = ShiftValuedLattice.base := Subtype.ext (a.o g Unit)
 theorem actOnLattice_le_shift (g : Γ) (n : T.X) (s : ℝ) (hs : 0 ≤ s) :
     a.actOnLattice g n.pt ≤ ShiftValuedLattice.shift s (a.actOnLattice g n.pt) :=
   (ImportedChain.mapChain _ (a.actOnLattice_inf g) (a.val_actOnLattice g) (a.actOnLattice_shift g) (a.actOnLattice_base g) n).chain s hs
 theorem integrable_app_rel_shift_base (g : Γ) (n : T.X) : IntegrableOn
     (fun r => ValuedLattice.rel (a.actOnLattice g n.pt) (ShiftValuedLattice.shift r ShiftValuedLattice.base)) (Set.Ioi 0) :=
-  (ImportedChain.mapChain _ (a.actOnLattice_inf g) (a.val_actOnLattice g) (a.actOnLattice_shift g) (a.actOnLattice_base g) n).hClosed
+  (ImportedChain.mapChain _ (a.actOnLattice_inf g) (a.val_actOnLattice g) (a.actOnLattice_shift g) (a.actOnLattice_base g) n).integrableShift
 theorem integrable_base_rel_shift_app (g : Γ) (n : T.X) : IntegrableOn
     (fun r => ValuedLattice.rel ShiftValuedLattice.base (ShiftValuedLattice.shift r (a.actOnLattice g n.pt))) (Set.Ioi 0) :=
-  (ImportedChain.mapChain _ (a.actOnLattice_inf g) (a.val_actOnLattice g) (a.actOnLattice_shift g) (a.actOnLattice_base g) n).hTrunc
+  (ImportedChain.mapChain _ (a.actOnLattice_inf g) (a.val_actOnLattice g) (a.actOnLattice_shift g) (a.actOnLattice_base g) n).integrablePt
 def actOnChains (g : Γ) (n : T.X) : T.X := ⟨a.actOnLattice g n.pt, a.actOnLattice_le_shift g n, a.integrable_app_rel_shift_base g n, a.integrable_base_rel_shift_app g n⟩
-theorem actOnChains_one (n : T.X) : a.actOnChains 1 n = n := ImportedChain.ext (Subtype.ext (a.one _ (T.baseLe _ n.pt.2)))
+theorem actOnChains_one (n : T.X) : a.actOnChains 1 n = n := ImportedChain.ext (Subtype.ext (a.one _ (T.closure3 _ n.pt.2)))
 theorem actOnChains_mul (g h : Γ) (n : T.X) : a.actOnChains (g * h) n = a.actOnChains g (a.actOnChains h n) :=
-  ImportedChain.ext (Subtype.ext (a.mul g h _ (T.baseLe _ n.pt.2)))
+  ImportedChain.ext (Subtype.ext (a.mul g h _ (T.closure3 _ n.pt.2)))
 theorem isometry_actOnChains (g : Γ) : Isometry (a.actOnChains g) :=
   ImportedChain.isometry_mapChain _ (a.actOnLattice_inf g) (a.val_actOnLattice g) (a.actOnLattice_shift g) (a.actOnLattice_base g)
 theorem actOnChains_origin (g : Γ) : a.actOnChains g ImportedChain.o = ImportedChain.o := ImportedChain.ext (a.actOnLattice_base g)

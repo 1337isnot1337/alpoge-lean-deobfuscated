@@ -73,9 +73,9 @@ theorem limitDensity_of_slope_ne (h : limitSlopeMap N ω ≠ limitSlopeMap N ω'
   obtain ⟨t, hφ⟩ := limitDensity_spec N ω F G hFG
   obtain ⟨t', hφ'⟩ := limitDensity_spec N ω' F' G' hFGSpec
   refine le_of_tendsto_of_tendsto (t.add t') (DiagonalPairOptimization.tendsto_sum_abs_normalized_wt_diff ω ω') ?_
-  filter_upwards [hφ h1, hφ' h2] with e he heBound2
+  filter_upwards [hφ h1, hφ' h2] with e he hOneLeE4
   have hle := (DiagonalPairOptimization.eval_eq_or_score_le_neg_max (DiagonalPairOptimization.even_wt ω' e) (hFGSpec e) (hFG e).1).resolve_left
-    fun hEq => h (he.symm.trans (hEq.symm.trans heBound2))
+    fun hEq => h (he.symm.trans (hEq.symm.trans hOneLeE4))
   have hle' : (diagonalPairScore (wt p ω' e) N (F e) (G e) : ℝ) / p ^ e ≤ -(diagonalPairScore (wt p ω' e) N (F' e) (G' e) / p ^ e) := by
     rw [← neg_div]
     exact div_le_div_of_nonneg_right (by exact_mod_cast hle) (DiagonalPairOptimization.prime_pow_real_pos e).le

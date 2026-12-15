@@ -13,7 +13,7 @@ open scoped BigOperators NNReal
 noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates
 namespace ProjectiveStarData
-open LocalModels LocalModels.ProjectiveStarData SubmoduleModel.Sub FiniteRankModel TernaryPolynomial MetricCone
+open LocalModels LocalModels.ProjectiveStarData SubmoduleModel.Sub FiniteRankModel GradedReduction MetricCone
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K} {p : ℕ} [Fact p.Prime] [Algebra (ZMod p) K]
 variable (P : planeCurveHeightBound p M) {n : ℕ}
 

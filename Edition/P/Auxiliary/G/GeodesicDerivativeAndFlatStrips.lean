@@ -111,7 +111,7 @@ theorem exists_isometric_strip {Q₁ : Type} {G₁ : GeodesicValuation Q₁} {up
     (h : TangentRealization G (G.interp a b r) G₁.toTensorValuation upperRay) (hr : r ∈ Set.Ioo (0 : ℝ) 1) (hab : 0 < G.d a b)
     (hd : HasDerivAt (fun s => G.d q (G.interp a b s)) (-Real.cos θ * G.d a b) r) {A B Q : EuclideanPlane}
     (hA : A = !₂[-(r * G.d a b), 0]) (hB : B = !₂[(1 - r) * G.d a b, 0])
-    (hQ : Q = G.d q (G.interp a b r) • !₂[Real.cos θ, Real.sin θ]) (hQLower : 0 < Q 1) {T : ℝ} (hT : 1 < T) :
+    (hQ : Q = G.d q (G.interp a b r) • !₂[Real.cos θ, Real.sin θ]) (hQPos7 : 0 < Q 1) {T : ℝ} (hT : 1 < T) :
     ∃ f : EuclideanPlane → Q₁, (∀ p ∈ {w : EuclideanPlane | 0 ≤ w 1 ∧ w 1 < T * Q 1}, ∀ p' ∈ {w : EuclideanPlane | 0 ≤ w 1 ∧ w 1 < T * Q 1},
       G₁.d (f p) (f p') = dist p p') ∧ ∀ i, G₁.d (f (![A, B, Q] i)) (upperRay (![a, b, q] i) 1) = 0 := by
   have hr' : r ∈ Set.Icc (0 : ℝ) 1 := Set.Ioo_subset_Icc_self hr
@@ -124,7 +124,7 @@ theorem exists_isometric_strip {Q₁ : Type} {G₁ : GeodesicValuation Q₁} {up
   rw [ha, hb] at hγ
   have hEstimate9 := h.joinedRays_cosine_comparison hr hd hab hγ hTPos.le
   rw [← hQ] at hEstimate9
-  obtain ⟨f, hf, hfSpec2⟩ := exists_isometric_half_strip G₁ hγ (Q := T • Q) (mul_pos hTPos hQLower) hEstimate9
+  obtain ⟨f, hf, hfSpec2⟩ := exists_isometric_half_strip G₁ hγ (Q := T • Q) (mul_pos hTPos hQPos7) hEstimate9
   have hDistZero : ∀ s, G₁.d (f !₂[s, 0]) (joinedRays upperRay a b (r * G.d a b) ((1 - r) * G.d a b) s) = 0 := fun s => by
     have := hfSpec2 s 0 one_pos
     rw [sub_zero, one_smul, zero_smul, add_zero] at this
@@ -167,18 +167,18 @@ theorem exists_flat_of_geodesic_deriv (G : GeodesicValuation P) (a b q : P) (r �
           dist (∑ j, l v j • ![A, B, Q] j) (![A, B, Q] i) ^ 2) ≤ ε ^ 2) →
         F'.val { x with y := fun v => ∑ j, l v j • ![A, B, Q] j - c } ≤ G.val x + ε * N := by
   obtain ⟨Q₁, G₁, upperRay, hCover, hQ1Spec, hcone⟩ := exists_tangent_cone G (G.interp a b r)
-  have hQLower : 0 < Q 1 := by simpa [hQ] using mul_pos hq (Real.sin_pos_of_pos_of_lt_pi hθ.1 hθ.2)
-  have hT : 1 < 1 + c 1 / Q 1 := lt_add_of_pos_right _ (div_pos hc hQLower)
+  have hQPos7 : 0 < Q 1 := by simpa [hQ] using mul_pos hq (Real.sin_pos_of_pos_of_lt_pi hθ.1 hθ.2)
+  have hT : 1 < 1 + c 1 / Q 1 := lt_add_of_pos_right _ (div_pos hc hQPos7)
   have hMulEq : (1 + c 1 / Q 1) * Q 1 = Q 1 + c 1 := by field_simp
-  obtain ⟨f, hf, hfSpec⟩ := exists_isometric_strip hcone hr hab hd hA hB hQ hQLower hT
+  obtain ⟨f, hf, hfSpec⟩ := exists_isometric_strip hcone hr hab hd hA hB hQ hQPos7 hT
   rw [hMulEq] at hf
   have hH := convex_horizontal_strip (Q 1 + c 1)
   have hmem : ∀ i, ![A, B, Q] i ∈ {w : EuclideanPlane | 0 ≤ w 1 ∧ w 1 < Q 1 + c 1} := fun i => by
     fin_cases i
-    · simpa [hA] using add_pos hQLower hc
-    · simpa [hB] using add_pos hQLower hc
-    · simpa [hQLower.le] using hc
-  obtain ⟨F', hhom, hBound, hle⟩ := G₁.exists_homogeneous_flat_of_isometry f _ hH c (horizontal_strip_mem_nhds hc (lt_add_of_pos_left _ hQLower)) hf
+    · simpa [hA] using add_pos hQPos7 hc
+    · simpa [hB] using add_pos hQPos7 hc
+    · simpa [hQPos7.le] using hc
+  obtain ⟨F', hhom, hBound, hle⟩ := G₁.exists_homogeneous_flat_of_isometry f _ hH c (horizontal_strip_mem_nhds hc (lt_add_of_pos_left _ hQPos7)) hf
   refine ⟨F', hhom, fun O hO => hBound O (hCover O hO), fun x N ε l hN hε hl hx => ?_⟩
   have hDistLe : ∀ v, G₁.d (upperRay (x.y v) 1) (f (∑ j, l v j • ![A, B, Q] j)) ≤ ε := fun v => by
     refine d_le_of_sq_le_sq _ hε ((dist_sq_barycenter_le _ f _ hH hf _ hmem _ (hl v).1 (hl v).2 _).trans (le_trans ?_ (hx v)))

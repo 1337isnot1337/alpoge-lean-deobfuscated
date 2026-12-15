@@ -57,17 +57,17 @@ theorem exists_dominating_upper_level_weights [PartialOrder ι] {g : Finset ι �
     have to_combined_input : ∑ i ∈ D ∩ P, Function.update m a (g (insert a P) - g P) i = ∑ i ∈ D ∩ P, m i :=
       Finset.sum_congr rfl fun i hi => Function.update_of_ne (ne_of_mem_of_not_mem (Finset.mem_inter.1 hi).2 ha) _ _
     have low := le (D ∩ P) Finset.inter_subset_right (Finset.coe_inter D P ▸ hD'.inter up)
-    by_cases haBound : a ∈ D
+    by_cases haLeD : a ∈ D
     · have union : D ∪ P = insert a P := (Finset.union_subset hD (Finset.subset_insert a P)).antisymm
-        (Finset.insert_subset (Finset.mem_union_left P haBound) Finset.subset_union_right)
-      have inter : insert a (D ∩ P) = D := by rw [← Finset.inter_insert_of_mem haBound, Finset.inter_eq_left.2 hD]
+        (Finset.insert_subset (Finset.mem_union_left P haLeD) Finset.subset_union_right)
+      have inter : insert a (D ∩ P) = D := by rw [← Finset.inter_insert_of_mem haLeD, Finset.inter_eq_left.2 hD]
       have step := sup D P hD' up
       have sum := Finset.sum_insert (s := D ∩ P) (a := a) (f := Function.update m a (g (insert a P) - g P))
         (by simp [ha])
       rw [union] at step
       rw [inter, to_combined_input, Function.update_self] at sum
       linarith
-    · have inter : D ∩ P = D := Finset.inter_eq_left.2 ((Finset.subset_insert_iff_of_notMem haBound).1 hD)
+    · have inter : D ∩ P = D := Finset.inter_eq_left.2 ((Finset.subset_insert_iff_of_notMem haLeD).1 hD)
       rwa [← to_combined_input, inter] at low
 
 variable [Fintype ι]

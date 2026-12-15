@@ -33,7 +33,7 @@ def ofFlat : WeightedValuationBounds V where
   g_nonneg _ := F.g_nonneg2 _
   le_bound _ := F.g_mono_of_range_subset (by rintro _ ⟨v, rfl⟩; exact ⟨v, rfl⟩)
   mono h h0 := F.mono _ _ y h.upper_companion h0
-  mulBound hS hT := (F.mul _ _ y hS hT).le
+  product2 hS hT := (F.mul _ _ y hS hT).le
   pow n _ := F.pow _ y n
   sum_le T _ h h0 := F.val_sum_le_log_card T y h h0
   val_le_of_degenerates_with h _ := F.val_le_of_degenerates_with h y
@@ -57,16 +57,16 @@ theorem weighted_zero_eq_val {T : (∀ v, X v) → ℚ} (h0 : T ≠ 0) : φ.weig
   simpa using φ.masked_pullback_le_weighted_value (T := T) (wt := 0) (w := 0) (n := 1) (fun _ a _ => a) (fun _ _ => True)
     (fun _ _ => by simp [scale2]) (by simp) (by simp) h0
 
-theorem weighted_le_add_of_le {T : (∀ v, X v) → ℚ} (h0 : T ≠ 0) {wt wtPrime : ∀ v, X v → ℝ} {c : ℝ}
-    (h : ∀ x, T x ≠ 0 → ∑ v, wt v (x v) ≤ ∑ v, wtPrime v (x v) + c) : φ.weightedValue T wt ≤ φ.weightedValue T wtPrime + c := by
+theorem weighted_le_add_of_le {T : (∀ v, X v) → ℚ} (h0 : T ≠ 0) {wt otherWeight2 : ∀ v, X v → ℝ} {c : ℝ}
+    (h : ∀ x, T x ≠ 0 → ∑ v, wt v (x v) ≤ ∑ v, otherWeight2 v (x v) + c) : φ.weightedValue T wt ≤ φ.weightedValue T otherWeight2 + c := by
   refine φ.weighted_value_le h0 fun n τ hp => ?_
   obtain ⟨z, hz⟩ := Function.ne_iff.1 hp
-  have hw : frequencyWeight wt τ ≤ frequencyWeight wtPrime τ + n * c := by
-    rw [frequency_weight_eq_sum wt (counts_eq_of_slice_ne_zero hz), frequency_weight_eq_sum wtPrime (counts_eq_of_slice_ne_zero hz), sum_comm,
-      sum_comm (s := univ) (t := univ) (f := fun v i => wtPrime v (z v i))]
+  have hw : frequencyWeight wt τ ≤ frequencyWeight otherWeight2 τ + n * c := by
+    rw [frequency_weight_eq_sum wt (counts_eq_of_slice_ne_zero hz), frequency_weight_eq_sum otherWeight2 (counts_eq_of_slice_ne_zero hz), sum_comm,
+      sum_comm (s := univ) (t := univ) (f := fun v i => otherWeight2 v (z v i))]
     refine (sum_le_sum fun i _ => h _ (prod_ne_zero_iff.1 (pow_ne_zero_of_slice_ne_zero hz) i (mem_univ i))).trans_eq ?_
     simp [sum_add_distrib]
-  linarith [φ.val_typeClass_add_le (fun _ a => a) wtPrime T n τ hp]
+  linarith [φ.val_typeClass_add_le (fun _ a => a) otherWeight2 T n τ hp]
 
 private theorem weighted_le_of_dominates {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ} {ws : ∀ v, X v → ℝ} {wt : ∀ v, Y v → ℝ}
     (h : WeightedDegeneration S (fun x => ∑ v, ws v (x v)) T fun z => ∑ v, wt v (z v)) (h0 : S ≠ 0) : φ.weightedValue S ws ≤ φ.weightedValue T wt := by
@@ -113,7 +113,7 @@ theorem weighted_tensor_le {S : (∀ v, X v) → ℚ} {T : (∀ v, Y v) → ℚ}
       (tensor2 (coordinateSubmodule (fun _ a => a) S n τ) (coordinateSubmodule (fun _ a => a) T n τ')) :=
     int_restricts_of_masked_pullback (fun _ a => (fun i => (a i).1, fun i => (a i).2)) (fun v a => left_independent_input_proof (fun a => a) a = σ v) hsplit
       fun _ => slice_eq_zero_of_counts_ne _ _
-  have hPhiBound := (φ.mono hres hp).trans (φ.mulBound h1 h2)
+  have hPhiBound := (φ.mono hres hp).trans (φ.product2 h1 h2)
   have hw : frequencyWeight (fun v a => ws v a.1 + wt v a.2) σ = frequencyWeight ws τ + frequencyWeight wt τ' := by
     rw [frequency_weight_eq_sum _ hσ, frequency_weight_eq_sum ws (counts_eq_of_slice_ne_zero hFactorsNeZero.1), frequency_weight_eq_sum wt (counts_eq_of_slice_ne_zero hFactorsNeZero.2)]
     simp only [sum_add_distrib]

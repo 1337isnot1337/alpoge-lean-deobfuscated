@@ -129,7 +129,7 @@ theorem weightedCoeffBound.dim_inf_sub_finset_iUnion {G : respectsWeights M ι} 
     rw [Finset.set_biUnion_insert, h.dim_inf_sub_disjoint_union hDisjointUnion, Finset.sum_insert hk, ih (hs.subset (by simp))]
 end respectsWeights
 
-section Sections2
+section FiniteIndices
 variable {ι : Type} [Fintype ι]
 theorem exists_tensor_span (b : Submodule K (ι → K)) (U : M.Sub Unit) : ∃ S : M.Sub ι,
     S.1 = Submodule.span K {x | ∃ v ∈ b, ∃ w : M.toSubmoduleModel.W, (fun _ : Unit => w) ∈ U.1 ∧ x = fun i => v i • w} :=
@@ -158,7 +158,7 @@ theorem dim_tensor_span (b : Submodule K (ι → K)) (U : M.Sub Unit) : size2 (t
   obtain ⟨t, s, h⟩ := QuotientDescent.exists_section_pair b
   rw [← h.dim_map_pow_eq U]
   exact congrArg size2 (Subtype.ext ((vectorTimesRow_val b U).trans (h.map_pow_eq_tensor_span U).symm))
-end Sections2
+end FiniteIndices
 
 section SubmoduleSequence
 variable {κ : Type} [Fintype κ] {A B : M.Sub κ}

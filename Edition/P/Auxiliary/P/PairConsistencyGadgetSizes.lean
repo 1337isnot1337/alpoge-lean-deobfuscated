@@ -22,7 +22,7 @@ set_option linter.unusedVariables false
 noncomputable section
 attribute [local instance] Val.empty2
 
-variable {ι I J S N T V R Label2 CodeBit leftConstraintExpr : Type}
+variable {ι I J S N T V R NameIndex CodeBit leftConstraintExpr : Type}
 
 def packPairData (fa isAscending : N → F) (tg : N → T → F) (evalCoeffs : N → V → F) (p : N × ((Bool ⊕ T) ⊕ V)) : F :=
   p.2.elim (Sum.elim (fun b => cond b (fa p.1) (isAscending p.1)) (tg p.1)) (evalCoeffs p.1)
@@ -34,7 +34,7 @@ lemma dependsOnOneCoord_packPairData {fa isAscending : (ι → F) → N → F} {
   rcases p with ⟨n, ((_ | _) | k) | k⟩
   exacts [h2 n, h1 n, h3 n k, h4 n k]
 
-variable [Fintype I] [Fintype J] [Fintype S] [Fintype N] [Fintype T] [Fintype V] [Fintype R] [Fintype Label2] [Fintype CodeBit]
+variable [Fintype I] [Fintype J] [Fintype S] [Fintype N] [Fintype T] [Fintype V] [Fintype R] [Fintype NameIndex] [Fintype CodeBit]
   [Fintype leftConstraintExpr] {M k b : ℕ}
 
 lemma auxSpace_pairConsistency_bound {fa isAscending : (ι → F) → N → F} {tg : (ι → F) → N → T → F} {evalCoeffs : (ι → F) → N → V → F}
@@ -51,12 +51,12 @@ lemma card_mul_le_mul_pow_three (h1 : card N ≤ M) {a : ℕ} (h : a ≤ b) : ca
 
 def optionValOrOne (v : R → F) (o : Option R) : F := o.elim 1 v
 
-def IsScatteredOutput (act : I → F) (ν : I → S) (val : I → R → F) (nm : S → Label2 → F) (out : S → Option R → F) : Prop :=
+def IsScatteredOutput (act : I → F) (ν : I → S) (val : I → R → F) (nm : S → NameIndex → F) (out : S → Option R → F) : Prop :=
   TaggedPairing (fun n => Sum.elim act (fun s => out s none) n = 1) (Sum.elim (fun _ => 0) fun _ => 1)
     (Sum.elim (fun i => nm (ν i)) nm) (Sum.elim val fun s r => out s (some r)) ∧
   ∀ s r, out s none ≠ 1 → out s (some r) = 0
 
-lemma isScatteredOutput_iff {act : I → F} {ν : I → S} {val : I → R → F} {nm : S → Label2 → F} {out : S → Option R → F}
+lemma isScatteredOutput_iff {act : I → F} {ν : I → S} {val : I → R → F} {nm : S → NameIndex → F} {out : S → Option R → F}
     (hn : nm.Injective) (hν : ∀ i j, act i = 1 → act j = 1 → ν i = ν j → i = j) :
     IsScatteredOutput act ν val nm out ↔ out = activeFiberValue (act · = 1) ν fun i => optionValOrOne (val i) := by
   have hOfOutNone := fun hb : ∀ s, out s none = 1 ↔ ∃ i, act i = 1 ∧ ν i = s =>
@@ -85,9 +85,9 @@ lemma isScatteredOutput_iff {act : I → F} {ν : I → S} {val : I → R → F}
       fun s r a => congrFun (e2 s (a ∘ (hb s).2)) _⟩
 
 lemma auxSpace_isScatteredOutput_bound [Nonempty ι] {act : (ι → F) → I → F} {ν : (ι → F) → I → S} {val : (ι → F) → I → R → F}
-    (nm : S → Label2 → F) {out : (ι → F) → S → Option R → F} (h1 : ∀ i, DependsOnOneCoord (act · i))
+    (nm : S → NameIndex → F) {out : (ι → F) → S → Option R → F} (h1 : ∀ i, DependsOnOneCoord (act · i))
     (h2 : ∀ i t, DependsOnOneCoord fun x => nm (ν x i) t) (h3 : ∀ i r, DependsOnOneCoord (val · i r)) (h4 : ∀ s o, DependsOnOneCoord (out · s o))
-    (hN : card I + card S ≤ M) (hM : M ≤ 2 ^ k) (hb : card Label2 + card R + 2 * k + 4 ≤ b) :
+    (hN : card I + card S ≤ M) (hM : M ≤ 2 ^ k) (hb : card NameIndex + card R + 2 * k + 4 ≤ b) :
     hasSizeBound (1003 * (M * b ^ 3)) fun x => indicator2 (IsScatteredOutput (act x) (ν x) (val x) nm (out x)) := by
   refine of_size_le (indicator_and (auxSpace_pairConsistency_bound (fa := fun x => Sum.elim (act x) fun s => out x s none) ?_ ?_ ?_ ?_ (by simpa) hM hb)
     (indicator_forall fun s => indicator_forall fun r => atom_relation (h4 s none) (h4 s (some r)) (h4 s none) fun a b _ => a ≠ 1 → b = 0)) ?_

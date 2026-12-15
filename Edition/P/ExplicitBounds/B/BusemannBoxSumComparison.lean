@@ -17,20 +17,20 @@ namespace ArithBounds.LocalDegreeBounds
 open AuxiliaryTheory AuxiliaryTheory.ArithmeticModel MetricCone CompleteCATZeroSpace ArithBounds.FiltrationCentering
 
 private theorem comparison_sq_le_twice_gap {r c N a b D d : ℝ} (hr : 0 < r) (hc : 0 ≤ c)
-    (hN : 1 ≤ N) (hLeading : c ≤ N * r ^ 2) (ha0 : 0 ≤ a) (ha : a ≤ r) (hNonneg6 : 0 ≤ b)
+    (hN : 1 ≤ N) (hCLe10 : c ≤ N * r ^ 2) (ha0 : 0 ≤ a) (ha : a ≤ r) (hBNonneg4 : 0 ≤ b)
     (hb : b ≤ (N - 1) * r) (hD : N * r ^ 2 - c ≤ r * D)
     (hcmp : d ^ 2 ≤ (1 - 1 / N) * a ^ 2 + 1 / N * b ^ 2 - 1 / N * (1 - 1 / N) * D ^ 2) :
     d ^ 2 ≤ 2 * c := by
-  have hNBound : 0 < N := by linarith
+  have hNPos7 : 0 < N := by linarith
   have hInvNNonneg : 0 ≤ 1 / N := by positivity
-  have hs : 0 ≤ 1 - 1 / N := by rw [sub_nonneg, div_le_one hNBound]; exact hN
+  have hs : 0 ≤ 1 - 1 / N := by rw [sub_nonneg, div_le_one hNPos7]; exact hN
   have hSubDivLeD : N * r - c / r ≤ D := by
     have h : N * r - D ≤ c / r := by rw [le_div_iff₀ hr]; nlinarith
     linarith
   have hSubDivNonneg : 0 ≤ N * r - c / r := by rw [sub_nonneg, div_le_iff₀ hr]; nlinarith
   have hSquareBound := pow_le_pow_left₀ hSubDivNonneg hSubDivLeD 2
   have hASqLe := pow_le_pow_left₀ ha0 ha 2
-  have hb2 := pow_le_pow_left₀ hNonneg6 hb 2
+  have hb2 := pow_le_pow_left₀ hBNonneg4 hb 2
   have key : (1 - 1 / N) * r ^ 2 + 1 / N * ((N - 1) * r) ^ 2
       - 1 / N * (1 - 1 / N) * (N * r - c / r) ^ 2 =
         (1 - 1 / N) * (2 * c - 1 / N * (c ^ 2 / r ^ 2)) := by
@@ -89,14 +89,14 @@ private theorem busemann_box_sum_lower (x Θ T : Filtration2 𝔏) :
   set K := v.b T (v.nu2 x) - pairing2 T.center2 x.center2
   have bound : ∀ N : ℕ, 1 ≤ (N : ℝ) → c ≤ N * r ^ 2 →
       v.b T (v.nu2 x) + pairing2 T.center2 Θ.center2 - norm2 T.center2 * √(2 * c) - K / N ≤ v.b T (v.nu2 (x ⊞₂ Θ)) := by
-    intro N hN hLeading
-    have hNBound : (0 : ℝ) < N := by linarith
+    intro N hN hCLe10
+    have hNPos7 : (0 : ℝ) < N := by linarith
     set p₀ := v.nu2 x
     set p₁ := v.nu2 (x ⊞₂ Θ)
     set shiftedPoint := v.nu2 (x ⊞₂ (N : ℝ≥0) • Θ)
     have hCenteredAdd : (x ⊞₂ (N : ℝ≥0) • Θ).center2 = x.center2 ⊞₂ (N : ℝ≥0) • Θ.center2 := by
       rw [← centered_box_centered, Filtration2.truncation_smul]
-    have ht : (1 / N : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨by positivity, by rw [div_le_one hNBound]; exact hN⟩
+    have ht : (1 / N : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨by positivity, by rw [div_le_one hNPos7]; exact hN⟩
     set m := interp p₀ shiftedPoint (1 / N)
     have hDistLe : dist p₁ shiftedPoint ≤ (N - 1) * r := by
       refine (v.center_properties _ _).1.trans ?_
@@ -118,7 +118,7 @@ private theorem busemann_box_sum_lower (x Θ T : Filtration2 𝔏) :
       rw [dist_comm]
       linarith
     have hm : dist p₁ m ≤ √(2 * c) := Real.le_sqrt_of_sq_le <|
-      comparison_sq_le_twice_gap hr hc hN hLeading dist_nonneg hNuEstimate dist_nonneg hDistLe hLowerBound
+      comparison_sq_le_twice_gap hr hc hN hCLe10 dist_nonneg hNuEstimate dist_nonneg hDistLe hLowerBound
         (dist_sq_interp_le p₀ shiftedPoint p₁ ht)
     have hScaledBound := v.busemann_regular T p₀ shiftedPoint (1 / N) ht
     have hGramSumLe : pairing2 T.center2 x.center2 + N * pairing2 T.center2 Θ.center2 ≤ v.b T shiftedPoint := by

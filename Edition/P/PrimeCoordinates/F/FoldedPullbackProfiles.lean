@@ -47,7 +47,7 @@ theorem indicator_image_extremal [IsAlgClosed K] (hM : M.mass2 = 1) {A : Set ℝ
     (S.J.I (A.indicator fun _ => 1)).IsExtremal := by
   have a₁ : IsAdmissibleExtension S.n fun _ => 1 := .const zero_le_one
   refine IsExtremal.coordinateSubmodule hM (S.J.sum_certificate_of_ae_add (a₁.indicator3 hA) (a₁.indicator3 hA.compl) a₁
-    (.of_forall fun x => (indicator_self_add_compl_apply A (fun _ => 1) x).symm)) ?_ S.compat6
+    (.of_forall fun x => (indicator_self_add_compl_apply A (fun _ => 1) x).symm)) ?_ S.hPreservesExtremal
   rw [S.J.pairing2 (a₁.indicator3 hA) (a₁.indicator3 hA.compl)]
   refine integral_eq_zero_of_ae (.of_forall fun x => ?_)
   by_cases hx : x ∈ A <;> simp [hx]
@@ -76,19 +76,19 @@ theorem pull_indicator_extremal [IsAlgClosed K] (hM : M.mass2 = 1) (I : Set ℝ)
       (eqv_symm (S.J.eqv_smul _ (a₁.indicator3 hB) hInvPSmul (.of_forall fun _ => rfl))))
   · filter_upwards [S.supp] with x hx
     have hx0 : x ≠ 0 := by linarith [hx.1]
-    by_cases hxScale : x ∈ T
+    by_cases hNeZero17 : x ∈ T
     · have hw : (γ.1 (foldToWindow p x) : ℝ) = foldToWindow p x := by
-        have hI : foldToWindow p x ∈ I := mem_of_indicator_ne_zero (h _ ▸ show γ.1 (foldToWindow p x) ≠ 0 from hxScale)
+        have hI : foldToWindow p x ∈ I := mem_of_indicator_ne_zero (h _ ▸ show γ.1 (foldToWindow p x) ≠ 0 from hNeZero17)
         rw [h, indicator_of_mem hI, Real.coe_toNNReal _ (zero_le_one.trans (foldToWindow_mem_Ico h₁ h₂ hx).1)]
       rw [pull, hw, foldToWindow]
       by_cases hxp : x < p
-      · simp [hxScale, hxp, hx0]
-      · simp only [hxp, ite_false, mem_inter_iff, hxScale, mem_Iio, and_false, not_false_eq_true, indicator_of_notMem,
+      · simp [hNeZero17, hxp, hx0]
+      · simp only [hxp, ite_false, mem_inter_iff, hNeZero17, mem_Iio, and_false, not_false_eq_true, indicator_of_notMem,
           mem_Ici, not_lt.1 hxp, and_self, indicator_of_mem, zpow_neg, zpow_one, NNReal.coe_inv, NNReal.coe_natCast]
         field_simp
         ring
-    · have h0 : γ.1 (foldToWindow p x) = 0 := not_not.1 hxScale
-      simp [pull, hxScale, h0]
+    · have h0 : γ.1 (foldToWindow p x) = 0 := not_not.1 hNeZero17
+      simp [pull, hNeZero17, h0]
   · rw [S.J.pairing2 (a₁.indicator3 hA) hInvPSmul]
     refine integral_eq_zero_of_ae (.of_forall fun x => ?_)
     by_cases hx : x < p <;> simp [hx]
@@ -108,7 +108,7 @@ theorem coordinateTransport [IsAlgClosed K] (hM : M.mass2 = 1) : Nonempty (Profi
             smul := fun c γ γ' h => S.J.eqv_smul c (hγ _) (hγ _) (.of_forall fun x => by simp [pull, h, mul_assoc])
             inner_eq_integral_mul := fun γ γ' => (S.J.pairing2 (hγ _) (hγ _)).trans (S.integral_pull_mul_eq γ γ')
             one := eqv_trans (S.J.torsion_eq_iff_mod_eq hz (hγ _) (.of_forall fun x => by simp [pull, BoundedProfile.const])) (S.inv_image_eqv hlo)
-            mapIco := S.pull_indicator_extremal h₁ h₂ hM }⟩
+            indicator_profile := S.pull_indicator_extremal h₁ h₂ hM }⟩
   rw [m, Measure.map_apply measurable_foldToWindow measurableSet_Ico.compl]
   exact withDensity_absolutelyContinuous _ _ (S.supp.mono fun x hx => foldToWindow_mem_Ico h₁ h₂ hx)
 end Spec

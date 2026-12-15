@@ -20,19 +20,19 @@ set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 noncomputable section
 
-variable {X Seed : Type} [Fintype X] [Fintype Seed]
+variable {X LocalIndex : Type} [Fintype X] [Fintype LocalIndex]
 
-def HasBoundedEqualityExpansion {D : Type} [Fintype D] (𝒜 : ExpansionContext) (c nR N : ℕ) (en : D → Bool → Seed → X) (K : ℕ) (Ψ : ℝ) : Prop :=
+def HasBoundedEqualityExpansion {D : Type} [Fintype D] (𝒜 : ExpansionContext) (c nR N : ℕ) (en : D → Bool → LocalIndex → X) (K : ℕ) (Ψ : ℝ) : Prop :=
   ∃ (R Λ : Type) (_ : Fintype R) (_ : Fintype Λ) (cl : D → Bool → Fin 𝒜.z → Λ)
-    (n : D → Seed → (R → F) → ℕ) (component2 : R → Option (ℕ × Bool)) (V : (R → F) → (𝒜.BoxInputIndex → 𝒜.W) → LaurentPoly), card R ≤ nR ∧
+    (n : D → LocalIndex → (R → F) → ℕ) (component2 : R → Option (ℕ × Bool)) (V : (R → F) → (𝒜.ExtraInput → 𝒜.W) → LaurentPoly), card R ≤ nR ∧
     boundedProductExpansion 𝒜.P 𝒜.k 𝒜.f component2 V ∧
     HasLocalProductExpansion 𝒜 c N (Good 𝒜.σ₁ component2) V (fun ω (a : X → Λ → 𝒜.W) => indicator2 (∀ k o (j : Fin 𝒜.z), j < n k o ω →
       a (en k false o) (cl k false j) = a (en k true o) (cl k true j))) ∧
     (∀ k o, IsCheapDecodable 𝒜.Γ c (n k o)) ∧ (∀ k o ω, n k o ω ≤ K) ∧
     ∀ ω, Good 𝒜.σ₁ component2 ω → ∑ k, ∑ o, (n k o ω : ℝ) ^ 2 ≤ Ψ
-def HasPermutationExpansion (𝒜 : ExpansionContext) (c : ℕ) (D : Type) [Fintype D] (nR N K hSymm s : ℕ) (hXBound Φ : ℝ) : Prop :=
+def HasPermutationExpansion (𝒜 : ExpansionContext) (c : ℕ) (D : Type) [Fintype D] (nR N K level4 s : ℕ) (realBound Φ : ℝ) : Prop :=
   ∃ (X : Type) (_ : Fintype X) (_ : Nonempty X) (π : D → Equiv.Perm X) (Ψ : ℝ),
-    card X ≤ hXBound ∧ LevelIndex hSymm s π ∧ HasBoundedEqualityExpansion 𝒜 c nR N (normalize_permutation_endpoints π) K Ψ ∧ card X * card D * Ψ ≤ Φ
+    card X ≤ realBound ∧ LevelIndex level4 s π ∧ HasBoundedEqualityExpansion 𝒜 c nR N (normalize_permutation_endpoints π) K Ψ ∧ card X * card D * Ψ ≤ Φ
 
 def sideVertex (row side b : Bool) : Fin 4 :=
   cond side (cond b 2 (cond row 1 3)) (cond b 0 (cond row 3 1))
@@ -72,16 +72,16 @@ def ApproxClosureExistence : Prop := ∀ C, ∃ lam, ∀ (k a d β ld : ℕ), k 
 def ExpansionContext.satisfiesStageHypotheses (𝒜 : ExpansionContext) (hyp : GradedFunctionFamily → GadgetParams → ℕ → Prop) : Prop :=
   ∀ j, 𝒜.P.i₀ ≤ j → j < 𝒜.P.i₀ + 𝒜.km → hyp 𝒜.𝓕 𝒜.p j
 def SingleStepContraction (hyp : GradedFunctionFamily → GadgetParams → ℕ → Prop) (D D' : Type) [Fintype D] [Fintype D'] (e : ℕ) (l w : ℝ) : Prop :=
-  ∀ c, ∃ c' f, ∀ (𝒜 : ExpansionContext) nR N K hSymm s (B : ℕ) (hXBound Φ : ℝ), 𝒜.withinBounds → 𝒜.satisfiesStageHypotheses hyp → 𝒜.k + e ≤ 𝒜.km →
-    c' * (K + 1) < 𝒜.z → c' * hSymm < 2 ^ s → hXBound ≤ B → Φ ≤ B ^ 2 → nR + c' * B * 𝒜.z ≤ 𝒜.nb →
-    c' * B * 𝒜.Γ.budget c' ≤ 𝒜.nb → (c' * (𝒜.z * 𝒜.σ₁) : ℕ) ≤ hXBound → HasPermutationExpansion 𝒜 c D nR N K hSymm (s + f) hXBound Φ →
-    HasPermutationExpansion (𝒜.next e) c' D' (nR + c' * B * 𝒜.z) (N + c' * B) (c' * (K + 1)) (c' * hSymm) s (w * hXBound) (l * Φ + c' * hXBound ^ 2)
+  ∀ c, ∃ c' f, ∀ (𝒜 : ExpansionContext) nR N K level4 s (B : ℕ) (realBound Φ : ℝ), 𝒜.withinBounds → 𝒜.satisfiesStageHypotheses hyp → 𝒜.k + e ≤ 𝒜.km →
+    c' * (K + 1) < 𝒜.z → c' * level4 < 2 ^ s → realBound ≤ B → Φ ≤ B ^ 2 → nR + c' * B * 𝒜.z ≤ 𝒜.nb →
+    c' * B * 𝒜.Γ.budget c' ≤ 𝒜.nb → (c' * (𝒜.z * 𝒜.σ₁) : ℕ) ≤ realBound → HasPermutationExpansion 𝒜 c D nR N K level4 (s + f) realBound Φ →
+    HasPermutationExpansion (𝒜.next e) c' D' (nR + c' * B * 𝒜.z) (N + c' * B) (c' * (K + 1)) (c' * level4) s (w * realBound) (l * Φ + c' * realBound ^ 2)
 def IteratedContraction (hyp : GradedFunctionFamily → GadgetParams → ℕ → Prop) (D : Type) [Fintype D] (C f e : ℕ) : Prop :=
-  ∀ I (𝒜 : ExpansionContext) (nR N K hSymm s B : ℕ), 𝒜.withinBounds → 𝒜.satisfiesStageHypotheses hyp → 𝒜.k + e * I ≤ 𝒜.km → C ^ I * (K + 2) ≤ 𝒜.z →
-    C ^ I * hSymm < 2 ^ s → nR + C * I * B * 𝒜.z ≤ 𝒜.nb → C ^ (I + 1) * B * (𝒜.Γ.S + 𝒜.z ^ C) ≤ 𝒜.nb →
-    C * 2 ^ I * (𝒜.z * 𝒜.σ₁) ≤ B → HasPermutationExpansion 𝒜 0 D nR N K hSymm (s + f * I) B (B ^ 2) →
+  ∀ I (𝒜 : ExpansionContext) (nR N K level4 s B : ℕ), 𝒜.withinBounds → 𝒜.satisfiesStageHypotheses hyp → 𝒜.k + e * I ≤ 𝒜.km → C ^ I * (K + 2) ≤ 𝒜.z →
+    C ^ I * level4 < 2 ^ s → nR + C * I * B * 𝒜.z ≤ 𝒜.nb → C ^ (I + 1) * B * (𝒜.Γ.S + 𝒜.z ^ C) ≤ 𝒜.nb →
+    C * 2 ^ I * (𝒜.z * 𝒜.σ₁) ≤ B → HasPermutationExpansion 𝒜 0 D nR N K level4 (s + f * I) B (B ^ 2) →
     ∃ Γ : ValueContext (Fin 𝒜.z) 𝒜.z, Γ.S ≤ C ^ I * (𝒜.Γ.S + 𝒜.z ^ C) ∧
-      HasPermutationExpansion { 𝒜.next (e * I) with Γ := Γ } 0 D (nR + C * I * B * 𝒜.z) (N + C * I * B) (𝒜.z - 1) (C ^ I * hSymm) s
+      HasPermutationExpansion { 𝒜.next (e * I) with Γ := Γ } 0 D (nR + C * I * B * 𝒜.z) (N + C * I * B) (𝒜.z - 1) (C ^ I * level4) s
         (B / 2 ^ I) ((C * B / 2 ^ I) ^ 2)
 def PermutationContractionExistence : Prop := ∀ C, ∃ n k₀, ∀ k ≥ k₀, ∀ (G : Type) [Fintype G] (fl : G → Equiv.Perm (BinaryVector k))
   (β ld : ℕ), 0 < card G → card G ^ n ≤ 2 ^ k → 0 < β → (ld + 1) * card G ≤ C * β →

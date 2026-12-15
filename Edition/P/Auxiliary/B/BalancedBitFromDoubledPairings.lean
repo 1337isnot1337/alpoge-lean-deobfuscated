@@ -11,7 +11,7 @@ public import P.Auxiliary.S.SignedReductionsAndSortingChecks
 
 @[expose] public section
 
-namespace AuxiliaryTheory.SignedSumProduct.LocalFactors
+namespace AuxiliaryTheory.SignedSumProduct.Coloring
 open Finset FiniteConstructions Classical
 open W (F)
 open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
@@ -176,7 +176,7 @@ lemma exists_balanced_key_labeling {σ : ℕ} (hIndexJ : card J ≤ 2 ^ σ) : �
   rcases isEmpty_or_nonempty J with _ | _
   · exact ⟨0, congr_fun2 representable_one fun x => by simp [funext_iff], fun c _ => ⟨fun i => isEmptyElim i, by simp⟩⟩
   choose π hπ using fun c : J × ((Bool ⊕ CodeBit) ⊕ Kg) → F => inv2 fun j k => c (j, .inl k)
-  choose ν hLowerBound2 hRLe hNuSq2 using fun c : J × ((Bool ⊕ CodeBit) ⊕ Kg) → F => exists_key_preserving_rank_pairing (fun j => binaryEncode (change_support_weight_bound c j)) doubledIndex_injective
+  choose ν hLowerBound2 hSpec21 hNuSq2 using fun c : J × ((Bool ⊕ CodeBit) ⊕ Kg) → F => exists_key_preserving_rank_pairing (fun j => binaryEncode (change_support_weight_bound c j)) doubledIndex_injective
     (W := 2 ^ (σ + 2)) (fun z => (doubledIndex_lt_twice_card z).trans (width_params_exist hIndexJ).1) fun i j => by
       have := finiteIndex_lt_card i
       simp only [doubledIndex, cond]; omega
@@ -209,7 +209,7 @@ lemma exists_balanced_key_labeling {σ : ℕ} (hIndexJ : card J ≤ 2 ^ σ) : �
     exact this ▸ two _ _ _ r
   · refine twice_color_class_card_le (v := v - ρ) (Function.Involutive.injective hWidthAux.pairing_involutive) (fun z => (fl z).2) (fun j h => ?_)
       (fun i a j b => ?_) fun j h => ?_ <;> simp only [mem_filter, mem_univ, true_and] at *
-    · have := (encoded_class_eq_iff c _ _).1 (hRLe c (j, false))
+    · have := (encoded_class_eq_iff c _ _).1 (hSpec21 c (j, false))
       simpa only [this.1, this.2] using h
     · refine hNuSq2 c i j ((encoded_class_eq_iff c _ _).2 ⟨?_, fun t => (a.2.2 t).trans (b.2.2 t).symm⟩)
       rintro (_ | _)
@@ -217,4 +217,4 @@ lemma exists_balanced_key_labeling {σ : ℕ} (hIndexJ : card J ≤ 2 ^ σ) : �
     · exact ⟨h.1, by rw [← h.2, h.1.2.1, add_sub_cancel_right]⟩
 
 end
-end AuxiliaryTheory.SignedSumProduct.LocalFactors
+end AuxiliaryTheory.SignedSumProduct.Coloring

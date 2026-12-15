@@ -34,7 +34,7 @@ theorem scaled_step_lift_le_scaled_point (hz : (Set.range z.step).Finite) (q : �
   have mem : ∀ S, v.transferMap S ∈ v.T.C Unit := fun S => (v.pure S).1
   have h := (v.lubMapSpec _ (Filtration2.finite_range_smul hz q)).1 ⟨q * (R - i), rfl⟩
   rw [show i * q = R * q + -(q * (R - i)) by ring, shift_add5 _ _ (mem _),
-    shift_le_shift_iff _ (v.T.tensorPow_mem _ _ (mem _)) (v.T.baseLe _ (v.lubMap (q • z)).pt.2)]
+    shift_le_shift_iff _ (v.T.tensorPow_mem _ _ (mem _)) (v.T.closure3 _ (v.lubMap (q • z)).pt.2)]
   exact ((shift_le_shift_iff _ (mem _) (mem _)).2 (v.transferMap.mono (step_le_smul_step z q _))).trans h
 
 theorem first_moment_rel_le_height {S : v.T.Sub Unit} (hS : v.T.isIntegralSaturated S) (z : Filtration2 𝔏) (q : ℝ≥0) (R : ℝ) :
@@ -46,7 +46,7 @@ theorem first_moment_rel_le_height {S : v.T.Sub Unit} (hS : v.T.isIntegralSatura
     (inf_le_right.trans_eq (Closed2.pow_unit _).symm) (by rw [neg_zero, shift_zero hS.1]; exact inf_le_left)
     (by rw [v.T.rel_refl]; exact LatticeMetric.rel_ne_top hS.1 hScaledRadius)
   rw [LatticeMetric.stepIndex_of_le inf_le_left, v.T.rel_refl] at h
-  rw [v.center_pt, Filtration2.degree_smul, show q * z.mean2 = -((R - z.mean2) * q) + R * q by ring, shift_add5 _ _ (v.T.baseLe _ hL),
+  rw [v.center_pt, Filtration2.degree_smul, show q * z.mean2 = -((R - z.mean2) * q) + R * q by ring, shift_add5 _ _ (v.T.closure3 _ hL),
     heightAt_shift hS hScaledRadius]
   linarith
 end IndexSet

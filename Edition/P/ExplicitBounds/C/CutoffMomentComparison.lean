@@ -23,9 +23,9 @@ private theorem small_eta_poly_le {η : ℝ} (h₀ : 0 ≤ η) (h₁ : η ≤ 1 
 theorem cutoff_sum_comparison : CutoffSumComparison := by
   intro A d n W
   have ht : (20 : ℝ) ≤ W.logScale := by
-    have := W.exists_cubic_dominant.htLarge.2.1
+    have := W.hLogLarge.htLarge.2.1
     exact le_of_add_le_of_nonneg_right this (by positivity)
-  have hb : W.exponent3 ≠ 0 := by have := W.exists_cubic_dominant.hbLarge; omega
+  have hb : W.exponent3 ≠ 0 := by have := W.hLogLarge.hbLarge; omega
   set t := W.logScale
   set L := t ^ W.exponent3
   set η := etaOfScale W.scale

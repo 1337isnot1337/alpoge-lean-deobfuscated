@@ -98,16 +98,16 @@ def GridExtensionOfVanishing : Prop := (∀ d, GridVanishing d) → GridExtensio
 def ClosedEliminationOfBasePower : Prop := BaseSupportedEliminationPower → SupportedIdealPowerReduction → BaseHomogeneousLiftExtraction → AlgebraicallyClosedElimination
 def EliminationOfClosedFields : Prop := AlgebraicallyClosedElimination → Elimination
 
-theorem elimination_of_auxiliary_bounds (dep : PolynomialTranscendenceBound) (left_combined_of_linear_input : ProjectionPreservingNormalization) (rem : UniqueBoxRemainder) (wt : WeightedBoxRemainder)
+theorem elimination_of_auxiliary_bounds (dep : PolynomialTranscendenceBound) (hProjectionNormalization : ProjectionPreservingNormalization) (rem : UniqueBoxRemainder) (wt : WeightedBoxRemainder)
     (dvd : SupportedDivisor) (two : TwoPolynomialElimination) (mon : NormalizationToElimination) (det : RemaindersToWeightedElimination) (red : NormalizationToIdealReduction)
-    (hTransfer5 : IdealReductionToWeightBound) (shiftDerivation : DerivativePreservesSupport) (mul3 : ComplementDerivativeShear) (pow : SupportedPowerOfShear) (hSum4 : IdealPowerDerivativeBound)
-    (ext : ProductWeightExtrema) (hAuxiliary3 : FactorBoundOfProductExtrema) (hExistsDirection : IrreducibleBaseDerivativeNonzero) (hDerivation : CoordinateRemovalCriterion) (hPrimeCase : BasePowerOfCoordinateRemoval)
-    (low : BaseHomogeneousLiftExtraction) (hBox4 : BaseUnivariateGridVanishing) (hScaledBound : TranslationCompatibleCoeffSlice) (g₁ : UnivariateGridOfBasePower) (hRelation3 : GridVanishingOfCoeffSlices) (consequence_of_torsion_point_inputs : GridExtensionOfVanishing)
-    (hCoeffEq7 : ClosedEliminationOfBasePower) (el : EliminationOfClosedFields) :
+    (hWeightBoundOfIdealReduction : IdealReductionToWeightBound) (hDerivativeSupport2 : DerivativePreservesSupport) (hComplementShear2 : ComplementDerivativeShear) (pow : SupportedPowerOfShear) (hIdealPowerDerivatives : IdealPowerDerivativeBound)
+    (ext : ProductWeightExtrema) (hFactorBoundOfExtrema : FactorBoundOfProductExtrema) (hNonzeroBaseDerivative : IrreducibleBaseDerivativeNonzero) (hRemoveCoordinate : CoordinateRemovalCriterion) (hReduceToLevelZero : BasePowerOfCoordinateRemoval)
+    (low : BaseHomogeneousLiftExtraction) (hUnivariateGrid : BaseUnivariateGridVanishing) (hTranslationCompatibleSlices : TranslationCompatibleCoeffSlice) (g₁ : UnivariateGridOfBasePower) (hGridVanishingOfSlices : GridVanishingOfCoeffSlices) (hExtendGrid : GridExtensionOfVanishing)
+    (hClosedFieldElimination : ClosedEliminationOfBasePower) (el : EliminationOfClosedFields) :
     GridExtension gridBound ∧ Elimination :=
-  have hp := pow (det rem wt dvd (mon dep left_combined_of_linear_input)) mul3
-  have hz := hPrimeCase hp (hDerivation shiftDerivation dvd two ext hp hSum4 (hAuxiliary3 ext) hExistsDirection)
-  have he := el (hCoeffEq7 hz (hTransfer5 (red dep left_combined_of_linear_input)) low)
-  ⟨consequence_of_torsion_point_inputs (hRelation3 hScaledBound (g₁ hz hSum4 hBox4)), he⟩
+  have hp := pow (det rem wt dvd (mon dep hProjectionNormalization)) hComplementShear2
+  have hz := hReduceToLevelZero hp (hRemoveCoordinate hDerivativeSupport2 dvd two ext hp hIdealPowerDerivatives (hFactorBoundOfExtrema ext) hNonzeroBaseDerivative)
+  have he := el (hClosedFieldElimination hz (hWeightBoundOfIdealReduction (red dep hProjectionNormalization)) low)
+  ⟨hExtendGrid (hGridVanishingOfSlices hTranslationCompatibleSlices (g₁ hz hIdealPowerDerivatives hUnivariateGrid)), he⟩
 
 end ArithmeticCore.PolynomialElimination

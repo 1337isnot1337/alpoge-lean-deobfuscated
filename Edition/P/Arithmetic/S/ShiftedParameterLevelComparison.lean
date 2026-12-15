@@ -46,7 +46,7 @@ open ShiftedParameterComparison
 
 theorem choose_intermediate_model : ShiftedParameterComparison := by
   intro p _ _ W _ n j l ρ t J η η' D L hN hη hEtaAux hρ he hj
-  have hp := hN.hSevenLe
+  have hp := hN.seven_le_p
   obtain ⟨O, hG', -, -⟩ := L.step j
   have hG := L.good j
   have hx₀ : O.Lift (l : ℝ).toNNReal ((joinShiftedUnit η' l).indicator fun _ => (l : ℝ).toNNReal)
@@ -64,7 +64,7 @@ theorem choose_intermediate_model : ShiftedParameterComparison := by
   have ht : 0 ≤ t := by linarith [hN.partitionEntropy.2.1]
   have mono : Le (fun E => l • L.G (j + 1) E) fun E => ρ • q E := by
     refine hx.mono hEtaAux hG (hq.smul hEtaAux hG ρ) ?_ fun μ _ => ?_
-    · have e0 := hη.hEtaPos
+    · have e0 := hη.hEtaNonneg3
       have hi₀ : 0 ≤ upperWindow η l := by rw [upperWindow]; nlinarith [l.2]
       rw [← NNReal.coe_le_coe, NNReal.coe_mul, upperThreshold, Real.coe_toNNReal _ hi₀]
       have a : (l : ℝ) ≤ upperWindow η l := by rw [upperWindow]; nlinarith [l.2]

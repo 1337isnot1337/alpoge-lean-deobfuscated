@@ -66,7 +66,7 @@ theorem kernel_map_eq_map_kernel_mul (s : Matrix μ κ ℤ) (t : Matrix κ ι �
   · rintro ⟨x, ⟨hx, h0⟩, rfl⟩
     exact ⟨⟨x, hx, rfl⟩, h0⟩
 
-section Fibres
+section BlockMatrices
 variable {p : Matrix (ι ⊕ κ') (ι ⊕ κ) ℤ} {q : Matrix κ' κ ℤ}
   (h₁ : projLeft ι κ' * p = projLeft ι κ) (h₂ : p * inclRight ι κ = inclRight ι κ' * q) (S : A.M.Sub (ι ⊕ κ))
 include h₁
@@ -96,7 +96,7 @@ theorem global_defect_block_le :
     A.globalMapDefect (projLeft ι κ) S + A.globalMapDefect q (flat S) ≤ A.globalMapDefect (projLeft ι κ') (commutant_bound_of_pow_sub p S) + A.globalMapDefect p S :=
   tsum_log_weighted_add_le (local_defect_block_le h₁ h₂ S)
 
-end Fibres
+end BlockMatrices
 
 def optionSumEquiv2 (ι : Type) {κ κ' : Type} (e : Option κ' ≃ κ) : Option (ι ⊕ κ') ≃ ι ⊕ κ where
   toFun o := o.elim (.inr (e none)) (Sum.map id fun k => e (some k))
@@ -137,9 +137,9 @@ theorem of_flat_and_projection {T : A.M.Sub κ} {a' : κ → ℝ} {c' : κ → �
       rcases j with i' | k
       · by_cases hi : i' = i <;> simp [projLeft, equivMatrix, hi]
       · exact isEmptyElim k
-    obtain ⟨h0, hApplication⟩ := defect_zero_of_reindex (Equiv.sumEmpty ι κ).symm ht h
+    obtain ⟨h0, hEstimate38⟩ := defect_zero_of_reindex (Equiv.sumEmpty ι κ).symm ht h
     refine ⟨X, by simp [h0], ?_⟩
-    convert hApplication using 1
+    convert hEstimate38 using 1
     · funext j
       rcases j with i' | k
       · rfl
@@ -153,13 +153,13 @@ theorem of_flat_and_projection {T : A.M.Sub κ} {a' : κ → ℝ} {c' : κ → �
     subst hT
     have h₁ := projection_mul_block_elimination (ι := ι) e v
     have h₂ := block_elimination_mul_inr (ι := ι) e v
-    obtain ⟨X₁, hX, hApplication⟩ := ih (commutant_bound_of_pow_sub (eliminationMatrix (optionSumEquiv2 ι e) (Sum.elim 0 v)) S) (flat_map_eq_map_flat h₁ h₂ S).symm
+    obtain ⟨X₁, hX, hEstimate38⟩ := ih (commutant_bound_of_pow_sub (eliminationMatrix (optionSumEquiv2 ι e) (Sum.elim 0 v)) S) (flat_map_eq_map_flat h₁ h₂ S).symm
       (by rwa [projection_map_eq h₁])
     have hStep := Elimination2.step (optionSumEquiv2 ι e) (Sum.elim 0 v) S (Sum.elim a a') (Sum.elim c c') X₁ (y + y')
       (by rintro (i | k) hj
           · exact absurd rfl hj
           · exact hWitness k hj)
-      (by convert hApplication using 1 <;> funext j <;> cases j <;> rfl)
+      (by convert hEstimate38 using 1 <;> funext j <;> cases j <;> rfl)
     refine ⟨A.globalMapDefect (eliminationMatrix (optionSumEquiv2 ι e) (Sum.elim 0 v)) S + X₁, ?_, ?_⟩
     · calc A.globalMapDefect (eliminationMatrix e v) (flat S) + X' + A.globalMapDefect (projLeft ι κ) S + X
           = A.globalMapDefect (projLeft ι κ) S + A.globalMapDefect (eliminationMatrix e v) (flat S) + (X' + X) := by ring

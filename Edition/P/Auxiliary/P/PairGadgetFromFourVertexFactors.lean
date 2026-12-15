@@ -39,7 +39,7 @@ lemma pair_vertex_factor_bound [Nonempty ι] (hs : w ≤ s) (c : Fin (x' + 1)) (
   have k : ∀ (v : Fin 4) (e : Bool), BoundedRepresentation D i s fun u : ι ⊕ BlockCoordinate (x' + 1 - c) w → F =>
       S.P c v (fun k => z (fun j => u (.inl j)) (none, k)) (fun q => y (fun j => u (.inl j)) (e, q))
         (fun q => z (fun j => u (.inl j)) (some (e, q.1), q.2)) fun q => u (.inr q) := fun v e =>
-    S.auxiliaryComp c v (fun _ => (hz _).reindex2 _) (fun _ => (hy _).reindex2 _) (fun _ => (hz _).reindex2 _) fun _ => .coord3 _
+    S.coordinate_rule c v (fun _ => (hz _).reindex2 _) (fun _ => (hy _).reindex2 _) (fun _ => (hz _).reindex2 _) fun _ => .coord3 _
   refine ((k (cond b 1 0) false).mul (k (cond b 2 3) true)).sum2.mono ?_ fun _ => rfl
   have : (x' + 1 - c) * w ≤ (x' + 1) * s := Nat.mul_le_mul (Nat.sub_le ..) hs
   simp only [Fintype.card_prod, Fintype.card_fin]
@@ -144,7 +144,7 @@ theorem has_pair_gadget_of_vertex_data (hx : x' ≤ x) (hs : w ≤ s) : HasPairG
   have e := fun c : Fin (x' + 1) => (Function.Embedding.nonempty_of_card_le (α := Option (Bool × Fin c))
     (β := Fin (2 * x + 1)) (by simp; omega)).some
   obtain ⟨e'⟩ := Function.Embedding.nonempty_of_card_le (α := Bool × Fin x') (β := Fin (2 * x + 1)) (by simp; omega)
-  have combinedTensor : ∀ b, BoundedRepresentation D i (1000 * (x + 2) ^ 2 * (s + 1)) fun u : (_ ⊕ _) ⊕ _ → F => pairFactor S e e' b
+  have hBoundForAllB : ∀ b, BoundedRepresentation D i (1000 * (x + 2) ^ 2 * (s + 1)) fun u : (_ ⊕ _) ⊕ _ → F => pairFactor S e e' b
       (fun j => u (.inl (.inl j))) (fun q => u (.inl (.inr q))) fun q => u (.inr q) := fun b => by
     refine ((selector_support_indicator_bound (fun _ => .coord3 _) fun _ => .coord3 _).mul (representative_or_zero_bound (s := (2 * x' + 3) * s) (fun _ => .coord3 _)
       ?_)).mono ?_ fun _ => rfl
@@ -155,7 +155,7 @@ theorem has_pair_gadget_of_vertex_data (hx : x' ≤ x) (hs : w ≤ s) : HasPairG
       calc _ ≤ (2 + (2 * x + 1)) * s +
             ((x + 1 + 2) * (x + 1 + 2 + 11 + 10 * (2 + (2 * x + 1) + (2 * x + 3) * s)) + 11) := by gcongr
         _ ≤ _ := by nlinarith [Nat.zero_le (x * s), Nat.zero_le (x * x * s), Nat.zero_le (x * x)]
-  refine ⟨_, fun b => (combinedTensor b).1, fun b => (combinedTensor b).2, fun b a θ y h => ?_, fun y => ?_, fun a => ?_⟩
+  refine ⟨_, fun b => (hBoundForAllB b).1, fun b => (hBoundForAllB b).2, fun b a θ y h => ?_, fun y => ?_, fun a => ?_⟩
   · obtain ⟨h1, m, rfl⟩ := pair_factor_ne_zero_conditions S e e' (a := a) (θ := θ) h
     refine ⟨fun j k q => h1 (j, k) (.inl q), ?_⟩
     rcases m with c | h

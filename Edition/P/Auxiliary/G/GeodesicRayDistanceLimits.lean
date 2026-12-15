@@ -72,9 +72,9 @@ omit [CompleteCATZeroSpace X] in
 theorem isConstSpeedGeodesic.corrected_rayPairingApprox_lower_bound (h : isConstSpeedGeodesic γ c) (n : X) {t : ℝ≥0} (ht : 0 < t) :
     -(c * dist n (γ 0)) ≤ rayPairingApprox γ n t + dist n (γ 0) ^ 2 / (2 * t) := by
   have ht' : (0 : ℝ) < t := ht
-  have degree_blockSum_ge := dist_triangle n (γ 0) (γ t)
-  rw [h.dist_zero_left2] at degree_blockSum_ge
-  have sq := pow_le_pow_left₀ dist_nonneg degree_blockSum_ge 2
+  have hDistTriangle := dist_triangle n (γ 0) (γ t)
+  rw [h.dist_zero_left2] at hDistTriangle
+  have sq := pow_le_pow_left₀ dist_nonneg hDistTriangle 2
   rw [rayPairingApprox, h.dist_zero_left2, ← add_div, le_div_iff₀ (by positivity)]
   nlinarith
 
@@ -136,10 +136,10 @@ theorem isConstSpeedGeodesic.continuous_rayPairing (h : isConstSpeedGeodesic γ 
 theorem isConstSpeedGeodesic.rayPairing_reparametrize (h : isConstSpeedGeodesic γ c) (ξ : ℝ≥0) (n : X) : busemannSlope (fun t => γ (t * ξ)) n = ξ * busemannSlope γ n := by
   rcases eq_zero_or_pos ξ with rfl | hξ
   · simp only [mul_zero, rayPairing_const, NNReal.coe_zero, zero_mul]
-  have hXi : (0 : ℝ) < ξ := hξ
+  have hXiPos : (0 : ℝ) < ξ := hξ
   have lim : Tendsto (fun t : ℝ≥0 => t * ξ) atTop atTop := by
     rw [← NNReal.tendsto_coe_atTop]
-    simpa using (NNReal.tendsto_coe_atTop.2 tendsto_id).atTop_mul_const hXi
+    simpa using (NNReal.tendsto_coe_atTop.2 tendsto_id).atTop_mul_const hXiPos
   refine rayPairing_eq_of_tendsto ((((h.tendsto_rayPairingApprox n).comp lim).const_mul (ξ : ℝ)).congr fun t => ?_)
   simp only [rayPairingApprox, Function.comp, zero_mul, NNReal.coe_mul]
   rcases eq_or_lt_of_le t.coe_nonneg with e | e

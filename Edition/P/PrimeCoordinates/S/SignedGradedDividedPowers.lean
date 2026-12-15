@@ -36,28 +36,28 @@ structure SignedGradedFamily (G : IntegerGrading M) (ε : ℤ) (U : ℕ → M.to
 theorem GradedSL2Data.upper_signed_family (S : GradedSL2Data M) : SignedGradedFamily S.toIntegerGrading 1 S.U S.u where
   sign := .inl rfl
   zero := S.U_zero
-  deg i l := by rw [one_mul, S.pi_mul_U]
-  matrixBlock α i l := by rw [one_mul, S.uBlock]
-  off α i j h := S.upper_triangular α i j (by omega)
-  add := S.uAdd
+  deg i l := by rw [one_mul, S.proj_mul_U]
+  matrixBlock α i l := by rw [one_mul, S.proj_u_proj_add]
+  off α i j h := S.proj_u_proj_zero_of_gt α i j (by omega)
+  add := S.u_add
 
 theorem GradedSL2Data.lower_signed_family (S : GradedSL2Data M) : SignedGradedFamily S.toIntegerGrading (-1) S.V S.v where
   sign := .inr rfl
-  zero := S.map_zero6
-  deg i l := by simpa using S.commute2 (i + -1 * l) l
-  matrixBlock α i l := by simpa using S.vBlock α (i + -1 * l) l
-  off α i j h := S.vUpperZero α i j (by omega)
-  add := S.vAdd
+  zero := S.V_zero
+  deg i l := by simpa using S.proj_add_mul_V (i + -1 * l) l
+  matrixBlock α i l := by simpa using S.proj_add_v_proj α (i + -1 * l) l
+  off α i j h := S.proj_v_proj_zero_of_lt α i j (by omega)
+  add := S.v_add
 
 namespace SignedGradedFamily
 variable {G : IntegerGrading M} {ε : ℤ} {U : ℕ → M.toSubmoduleModel.endomorphismAlgebra} {u : K → M.toSubmoduleModel.endomorphismAlgebra} (h : SignedGradedFamily G ε U u)
 include h
 
 theorem cases (i j : ℤ) : ε * (j - i) < 0 ∨ ∃ l : ℕ, j = i + ε * l := by
-  rcases lt_or_ge (ε * (j - i)) 0 with hlt | hControl4
+  rcases lt_or_ge (ε * (j - i)) 0 with hlt | hNegOne2
   · exact .inl hlt
   · refine .inr ⟨(ε * (j - i)).toNat, ?_⟩
-    rw [Int.toNat_of_nonneg hControl4]
+    rw [Int.toNat_of_nonneg hNegOne2]
     rcases h.sign with rfl | rfl <;> ring
 
 theorem diagonal2 (α : K) (i : ℤ) : G.π i * u α * G.π i = G.π i := by

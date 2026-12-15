@@ -48,16 +48,16 @@ theorem iterated_prepend_symmetric_le [NeZero p] [W.IsDense] (hPreBounds : PreTr
 end IteratedPreEstimate
 
 open IteratedPreEstimate in
-theorem iterate_pre (hPreStep : PrependDigitLevelComparison) (hPreBounds : PreTransformBounds)
-    (hPreserve : PrependDigitComparisonLift) (hCommute3 : ProjectionPreCommutation) : IteratedPreEstimate := by
+theorem iterate_pre (hLevelComparison : PrependDigitLevelComparison) (hPreBounds : PreTransformBounds)
+    (hComparisonLift : PrependDigitComparisonLift) (hProjectionCommutes : ProjectionPreCommutation) : IteratedPreEstimate := by
   intro p _ _ W _ n i j l ρ t J η D L hN growthLabelVertex hρ hij hjn
   induction i generalizing j with
-  | zero => exact ⟨L.q j, hPreStep L hN growthLabelVertex hjn hρ⟩
+  | zero => exact ⟨L.q j, hLevelComparison L hN growthLabelVertex hjn hρ⟩
   | succ i ih =>
     obtain ⟨j, rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
     obtain ⟨q, hq, hm, hle⟩ := ih (j := j) (by omega) (by omega)
-    refine ⟨pre (upperScaleNN η l) q, hPreserve hN.hSevenLe hN.sum hq, ?_⟩
-    have eq := hCommute3 (hN.le.2.1.trans (le_mul_of_one_le_left (by positivity) hρ)) hq.symmetric2.2.2
+    refine ⟨pre (upperScaleNN η l) q, hComparisonLift hN.seven_le_p hN.sum hq, ?_⟩
+    have eq := hProjectionCommutes (hN.le.2.1.trans (le_mul_of_one_le_left (by positivity) hρ)) hq.symmetric2.2.2
     have hu := iterated_prepend_symmetric_le hPreBounds growthLabelVertex L i (j + 1)
     have h := hPreBounds hm (projected_shift_le_scaled_partition (hq.symmetric2.2.2.eqv.smul ρ) l)
     refine ⟨symmetric_congr_nondegenerate eq h.1, le_congr_nondegenerate eq ?_⟩

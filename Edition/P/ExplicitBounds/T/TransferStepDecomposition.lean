@@ -96,7 +96,7 @@ private theorem partialTransfer_add_single (u : ℤ) (c : SignedDigitExpansion d
 
 private theorem approxRealizes_partialTransfer (hs : DepthWeightBounds K dep τ) {q : Nat.Primes}
     {Z : ExtendedFrameIndex K dep → IntRandomVariable} {pt : A.X q} {u : ℤ} {p δ : ℝ} (hDataZ : ∀ α, Loc (Z α))
-    (hStep17 : ∀ (β : SignedDigitExpansion dep) (i : ℕ), i + 1 ≤ chainLength2 K τ (G.SignedDigitExpansion.slot β) →
+    (hStepDistLe : ∀ (β : SignedDigitExpansion dep) (i : ℕ), i + 1 ≤ chainLength2 K τ (G.SignedDigitExpansion.slot β) →
       realizesMove Z pt (chainStepShear K dep u β i) p δ) (N : ℕ) :
     ∀ c : SignedDigitExpansion dep → ℕ, (∀ β, c β ≤ chainLength2 K τ (G.SignedDigitExpansion.slot β)) → ∑ β, c β = N →
       realizesMove Z pt (partialTransfer K dep u c) (N * p) (N * δ) := by
@@ -131,8 +131,8 @@ private theorem approxRealizes_partialTransfer (hs : DepthWeightBounds K dep τ)
     have hQ : c₀ β < K.Q ^ 13 + 1 := by
       have := (stepCount_bounds hs (G.SignedDigitExpansion.slot β)).2.1
       omega
-    have hMapEq := (ih c₀ hReducedCountBound hReducedSumEqN).comp hDataZ (hStep17 β (c₀ β) htop)
-    rw [← partialTransfer_add_single u c₀ β hQ, ← hsplit] at hMapEq
+    have hComposite3 := (ih c₀ hReducedCountBound hReducedSumEqN).comp hDataZ (hStepDistLe β (c₀ β) htop)
+    rw [← partialTransfer_add_single u c₀ β hQ, ← hsplit] at hComposite3
     rwa [Nat.cast_succ, add_one_mul, add_one_mul]
 
 end Partial
@@ -140,7 +140,7 @@ end Partial
 theorem approxRealizes_transfer (h : K.NumericalBounds3) (hs : DepthWeightBounds K dep τ) {q : Nat.Primes}
     {Z : ExtendedFrameIndex K dep → IntRandomVariable} {pt : A.X q} {u : ℤ} {p δ : ℝ} (hDataZ : ∀ α, Loc (Z α))
     (hp : 0 ≤ p) (hδ : 0 ≤ δ)
-    (hStep17 : ∀ (β : SignedDigitExpansion dep) (i : ℕ), i + 1 ≤ chainLength2 K τ (G.SignedDigitExpansion.slot β) → realizesMove Z pt
+    (hStepDistLe : ∀ (β : SignedDigitExpansion dep) (i : ℕ), i + 1 ≤ chainLength2 K τ (G.SignedDigitExpansion.slot β) → realizesMove Z pt
       (fun v => Function.update v (chainIndex K dep β (i + 1))
         (v (chainIndex K dep β (i + 1)) + u * v (chainIndex K dep β i))) p δ) :
     realizesMove Z pt (chainPrefixTransform K dep τ u) ((K.Q : ℝ) ^ 15 * p) ((K.Q : ℝ) ^ 15 * δ) := by
@@ -151,8 +151,8 @@ theorem approxRealizes_transfer (h : K.NumericalBounds3) (hs : DepthWeightBounds
       _ ≤ K.Q ^ 15 := (card_indexTypes_le_pow h hs).2.1
   have hN' : ((∑ β : SignedDigitExpansion dep, chainLength2 K τ (G.SignedDigitExpansion.slot β) : ℕ) : ℝ) ≤ (K.Q : ℝ) ^ 15 := by
     exact_mod_cast hN
-  have hMapEq := approxRealizes_partialTransfer hs hDataZ hStep17 _ _ (fun _ => le_rfl) rfl
-  rw [partialTransfer_stepCount_eq_transfer] at hMapEq
-  exact hMapEq.mono (mul_le_mul_of_nonneg_right hN' hp) (mul_le_mul_of_nonneg_right hN' hδ)
+  have hComposite3 := approxRealizes_partialTransfer hs hDataZ hStepDistLe _ _ (fun _ => le_rfl) rfl
+  rw [partialTransfer_stepCount_eq_transfer] at hComposite3
+  exact hComposite3.mono (mul_le_mul_of_nonneg_right hN' hp) (mul_le_mul_of_nonneg_right hN' hδ)
 
 end ArithBounds.InfiniteDepthScaling

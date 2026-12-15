@@ -196,18 +196,18 @@ theorem homogeneousLiftFromLevelZero : BaseHomogeneousLiftExtraction := by
     rw [transferMap, aeval_X, ← PolynomialElimination.witt_variable_coeff_of_lt (p := p) (PolynomialElimination.map_const_bot h0 l)]
     rfl
   obtain ⟨h, hh, hsupp⟩ := PolynomialElimination.exists_preimage_of_support_in_range hFrobeniusLiftX (R := H) fun b hb => by
-    obtain ⟨a, ha, hLe4, rfl⟩ := hHs b hb
+    obtain ⟨a, ha, hBetaLe9, rfl⟩ := hHs b hb
     refine PolynomialElimination.exists_up_of_ne_zero (fun l l' hl => congrArg (fun w : CoordIndex (constantDepth r (m + 1)) => w.1.1) hl)
       (fun w hw => ?_) fun l => ?_
     · have hw0 : w.1.2 ≠ 0 := fun h => hw ⟨w.1.1, Subtype.ext (Prod.ext rfl h.symm)⟩
       rw [tsub_apply, hOffZeroLevelVanish a ha w hw0, zero_tsub]
-    · rw [tsub_apply, ← hLe4]
+    · rw [tsub_apply, ← hBetaLe9]
       simp only [constantDepth, Nat.add_sub_cancel, indexMod, mapRange_apply]
       exact Nat.dvd_sub_mod _
   have hHSupportIndexWeight : ∀ b ∈ H.support, indexWeight p 1 b = γ - indexWeight p 1 β := fun b hb => by
-    obtain ⟨a, ha, hLe4, rfl⟩ := hHs b hb
+    obtain ⟨a, ha, hBetaLe9, rfl⟩ := hHs b hb
     have e : indexWeight p 1 a = indexWeight p 1 (a - β) + indexWeight p 1 β := by
-      conv_lhs => rw [← tsub_add_cancel_of_le (hBetaLePreimage hLe4)]
+      conv_lhs => rw [← tsub_add_cancel_of_le (hBetaLePreimage hBetaLe9)]
       exact map_add _ _ _
     have := mem_exactWeight_iff.1 hγ a ha
     linarith

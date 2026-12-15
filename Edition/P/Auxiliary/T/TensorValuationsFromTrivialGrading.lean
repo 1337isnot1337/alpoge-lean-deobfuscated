@@ -64,7 +64,7 @@ theorem val_trivialGrading_add_le (hG : 0 < G) {S T : (∀ v, X v) → ℚ} (y :
     ψ.val (StructuralData.trivialGrading B (S + T)) y ≤ max (ψ.val (StructuralData.trivialGrading B S) y) (ψ.val (StructuralData.trivialGrading B T) y) +
       ψ.val (StructuralData.trivialGrading B (diagonalIndicator (A := Bool) (univ : Finset V))) y := by
   rcases isEmpty_or_nonempty V with _ | _
-  · rw [ψ.zero_of_forall _ y fun u => isEmptyElim u]
+  · rw [ψ.preservesRelation2 _ y fun u => isEmptyElim u]
     exact add_nonneg (le_max_of_le_left (nonneg2 ..)) (nonneg2 ..)
   refine le_of_nat_mul_le_add_log 1 hG.le fun n => ?_
   let t : (Fin n → Bool) → (∀ v, Fin n → X v) → ℚ := fun σ => bigTensor (X := fun _ => X) fun i => cond (σ i) S T
@@ -110,7 +110,7 @@ theorem exists_tensorValuation_of_point (hG : 0 < G) : ∃ F : TensorValuation P
      mul := fun _ _ y hS hT => val_trivialGrading_tensor ψ hS hT y
      push := fun h _ y h0 => ψ.push h y (trivialGrading_ne_zero_iff.2 h0)
      add := fun _ _ y hS hT h => val_trivialGrading_add_le ψ hG y hS hT h
-     zero_of_forall := fun T y h => ψ.zero_of_forall T y h }, fun _ _ => rfl⟩
+     preservesRelation2 := fun T y h => ψ.preservesRelation2 T y h }, fun _ _ => rfl⟩
 
 omit [Fintype W] [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] in
 theorem eval_tensorPow_eq_prod (T : StructuralData B Z W V X) (m ν : ℕ)

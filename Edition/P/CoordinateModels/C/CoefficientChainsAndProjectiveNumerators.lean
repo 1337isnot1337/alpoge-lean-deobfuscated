@@ -26,7 +26,7 @@ def scaleChain (χ : MulGroupRing (ι → PrimeFieldClosure p)) (w : LevelVector
 theorem toFinsupp_toList (x : CoeffChains p m ι) : toFinsupp2 (dyadicScale x) = x := by
   rw [toFinsupp2, dyadicScale, List.map_map]
   exact (Finset.sum_map_toList _ _).trans (Finsupp.sum_single x)
-theorem toFinsupp_append (𝔴 wOther : IndexedLevelList p m ι) : toFinsupp2 (𝔴 ++ wOther) = toFinsupp2 𝔴 + toFinsupp2 wOther := by simp [toFinsupp2]
+theorem toFinsupp_append (𝔴 suffix : IndexedLevelList p m ι) : toFinsupp2 (𝔴 ++ suffix) = toFinsupp2 𝔴 + toFinsupp2 suffix := by simp [toFinsupp2]
 theorem scaleChain_add (χ χ' : MulGroupRing (ι → PrimeFieldClosure p)) (w : LevelVector p m) : scaleChain (χ + χ') w = scaleChain χ w + scaleChain χ' w := by
   ext1 t
   simp [scaleChain, add_smul]
@@ -96,8 +96,8 @@ private theorem stable_toList_toFinsupp (𝔴 : IndexedLevelList p m ι) : Unifo
       ((UniformGeometricApprox.of_eq2 fun D i => ?_).trans (X.stable_toList_erase (toFinsupp2 (l :: 𝔴)) l.2).symm)
     rw [toFinsupp_cons, word_point_cons, word_point_cons, Finsupp.erase_add, Finsupp.erase_single, zero_add, Finsupp.add_apply,
       Finsupp.single_eq_same, torusConjugate_add, mul_smul]
-theorem stable_of_toFinsupp_eq {𝔴 wOther : IndexedLevelList p m ι} (h : toFinsupp2 𝔴 = toFinsupp2 wOther) : UniformGeometricApprox p (X.orbitPoint 𝔴) (X.orbitPoint wOther) :=
-  (X.stable_toList_toFinsupp 𝔴).trans (h ▸ (X.stable_toList_toFinsupp wOther).symm)
+theorem stable_of_toFinsupp_eq {𝔴 suffix : IndexedLevelList p m ι} (h : toFinsupp2 𝔴 = toFinsupp2 suffix) : UniformGeometricApprox p (X.orbitPoint 𝔴) (X.orbitPoint suffix) :=
+  (X.stable_toList_toFinsupp 𝔴).trans (h ▸ (X.stable_toList_toFinsupp suffix).symm)
 def chainAction (x : CoeffChains p m ι) : ℕ → ι → ValPreservingAut (Ω.Sub Unit) := X.orbitAt (dyadicScale x)
 def projectiveNumerator (x : CoeffChains p m ι) : ℕ → ι → Ω.F := X.orbitPoint (dyadicScale x)
 theorem stable_projectiveNumerator (𝔴 : IndexedLevelList p m ι) : UniformGeometricApprox p (X.orbitPoint 𝔴) (X.projectiveNumerator (toFinsupp2 𝔴)) := X.stable_of_toFinsupp_eq (toFinsupp_toList _).symm

@@ -10,7 +10,7 @@ import Mathlib.RingTheory.WittVector.Truncated
 noncomputable section
 namespace ArithBounds
 
-section Estimates7
+section PrimeRing
 variable {p : ℕ} [Fact p.Prime] {R : Type*} [CommRing R]
 
 theorem coeff_iterate_verschiebung_eq_zero (x : WittVector p R) {i j : ℕ} (h : j < i) :
@@ -53,7 +53,7 @@ theorem truncate_intCast_of_modEq [CharP R p] (n : ℕ) {a b : ℤ}
   push_cast
   rw [map_add, map_mul, hp, zero_mul, zero_add]
 
-end Estimates7
+end PrimeRing
 
 theorem one_add_nilpotent_inv_sum {A : Type*} [CommRing A] {m : A} {n : ℕ} (hm : m ^ n = 0)
     (k : ℕ) :

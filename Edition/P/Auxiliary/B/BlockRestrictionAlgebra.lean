@@ -18,15 +18,15 @@ open Flat (halfSupportIntegral)
 structure LabelSpace : Type 1 where
   L : Type
   X : L → Type
-  [addCommGroup2 : Fintype L]
-  [moduleValue : DecidableEq L]
-  [hFiniteSupport : ∀ l, Fintype (X l)]
+  [instFintypeL : Fintype L]
+  [instDecidableEqL : DecidableEq L]
+  [coordinateInstance : ∀ l, Fintype (X l)]
   d : L → EuclideanPlane
   wt : ∀ l, X l → ℝ
   blank : ∀ l, X l
-  wt_blank : ∀ l, wt l (blank l) = 0
+  weight_blank : ∀ l, wt l (blank l) = 0
 
-attribute [instance] LabelSpace.addCommGroup2 LabelSpace.moduleValue LabelSpace.hFiniteSupport
+attribute [instance] LabelSpace.instFintypeL LabelSpace.instDecidableEqL LabelSpace.coordinateInstance
 
 inductive CellSide (L : Type) : Type
   | o | z | t
@@ -72,12 +72,12 @@ def LabelSpace.stageFactor (H : LabelSpace) (h s : ℝ) : CellSide H.L → Eucli
 structure Condition (H : LabelSpace) (K : Type) : Type 1 where
   O : Type
   Z : Type
-  [instFintype4 : Fintype O]
-  [finEquivZMod : Fintype Z]
+  [instFintypeO : Fintype O]
+  [instFintypeZ : Fintype Z]
   T : O → Z → K → (∀ l, H.X l) → ℚ
   w : O → ℝ
 
-attribute [instance] Condition.instFintype4 Condition.finEquivZMod
+attribute [instance] Condition.instFintypeO Condition.instFintypeZ
 
 namespace Condition
 variable {H : LabelSpace} {K : Type} [Fintype K]
@@ -85,7 +85,7 @@ variable {H : LabelSpace} {K : Type} [Fintype K]
 @[reducible] def toTensor3 (A : Condition H K) (h s : ℝ) : WeightedTensor where
   V := CellSide H.L
   X := CellSide.weightedColumnBlocks A.O A.Z K H.X
-  hFiniteSupport := CellSide.rec A.instFintype4 A.finEquivZMod inferInstance H.hFiniteSupport
+  coordinateInstance := CellSide.rec A.instFintypeO A.instFintypeZ inferInstance H.coordinateInstance
   T x := A.T (x .o) (x .z) (x .t) fun l => x (.auxiliaryBlockCompatibility l)
   y := H.stageFactor h s
   wt := CellSide.rec A.w (fun _ => 0) (fun _ => 0) H.wt
@@ -100,7 +100,7 @@ theorem weight_toTensor_assemble (A : Condition H K) (h s : ℝ) (a b k x) :
   simpa using this
 
 theorem weight_toTensor_blank (A : Condition H K) (h s : ℝ) (a b k) : (A.toTensor3 h s).UpperStack (CellSide.assemble2 a b k H.blank) = A.w a := by
-  simp [weight_toTensor_assemble, H.wt_blank]
+  simp [weight_toTensor_assemble, H.weight_blank]
 
 def RatRestricts (A B : Condition H K) : Prop :=
   ∃ (P : A.O → B.O → ℚ) (Q : A.Z → B.Z → ℚ),

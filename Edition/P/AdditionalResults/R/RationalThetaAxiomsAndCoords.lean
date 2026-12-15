@@ -33,7 +33,7 @@ structure AbstractTheta (r : ℕ) (e : ℚ → k) (θ : RatCharSpace n → k) : 
     r ^ Fintype.card n * ∏ i, θ (a i - (r : ℚ)⁻¹ • ∑ j, a j) =
       ∑ b, e (c b + hyPolar (hpq2 b) (∑ j, a j)) * ∏ i, θ (a i + hpq2 b)
 
-def PartitionPathRenaming (r : ℕ) (θ : RatCharSpace n → k) : Prop := ∀ a, ∃ b, r • b ∈ intLattice n ∧ θ (a + b) ≠ 0
+def NonvanishingOnTorsionCosets (r : ℕ) (θ : RatCharSpace n → k) : Prop := ∀ a, ∃ b, r • b ∈ intLattice n ∧ θ (a + b) ≠ 0
 
 def levelThetaCoord (m : ℕ) (e : ℚ → k) (θ : RatCharSpace n → k) (a : RatCharSpace n) (b : LayeredIndex n m) : k :=
   e (hyPolar (hpq2 b) (m • a)) * θ (m • a + hpq2 b)

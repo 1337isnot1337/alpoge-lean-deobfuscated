@@ -38,7 +38,7 @@ theorem approximable_G_near_startRadius {j a c : ℕ} (hj : j ≤ n) (h : HasBou
     HasBoxLawLifts d 𝒮 (fun p => (𝒮 p).T.G j) z (s.invLogPow a) (s.lam ^ c) := by
   filter_upwards [h, LevelStepLifting.approximable_of_good_approx (n := n) hA h₀, BoxLaw.eventually_sizeParams_of_large_radius n (C₀ := C₀) (by omega),
     eventually_size_and_log_bounds n (C₀ := C₀) (by omega), eventually_log_power_absorption 2 0 a, eventually_invLambda_le_invLogPow 1 (a + 1), eventually_invPowers_pos_antitone, eventually_le_log 1, eventually_le_J 1]
-    with s h hStepError eventually_sizeParams_of_large_radius ⟨hΔ, _, hbase⟩ preliminary_input_proof hti ⟨pos, _⟩ ht hIndexJ 𝒮 z hz hz'
+    with s h hLim3 eventually_sizeParams_of_large_radius ⟨hΔ, _, hbase⟩ preliminary_input_proof hti ⟨pos, _⟩ ht hIndexJ 𝒮 z hz hz'
   have hL := centeredCoord_nearly_uniform (J := s.J) (z := z) (by linarith) (by linarith) 0
   have one : (1 : ℝ) ≤ s.base_proof n C₀ := le_trans (one_le_mul_of_one_le_of_one_le
     (one_le_pow₀ (by linarith [one_le_pow₀ (n := C₀) hIndexJ])) (one_le_pow₀ hIndexJ)) hbase
@@ -49,7 +49,7 @@ theorem approximable_G_near_startRadius {j a c : ℕ} (hj : j ≤ n) (h : HasBou
       _ ≤ _ := by exact_mod_cast Nat.le_add_right _ 2
   obtain ⟨y, hy, hl⟩ := h 𝒮 _ (eventually_sizeParams_of_large_radius z _ hz hL) fun ω => (abs_centeredCoord_le_exp (by linarith) 0 ω).trans size
   rw [pow_zero, mul_one] at preliminary_input_proof
-  exact hStepError 𝒮 _ y _ z _ _ _ _ (fun p => ⟨((𝒮 p).T.up_symmetric j hj).eqv, (𝒮 p).T.generator_mono j hj⟩) hz hL hy hl
+  exact hLim3 𝒮 _ y _ z _ _ _ _ (fun p => ⟨((𝒮 p).T.up_symmetric j hj).eqv, (𝒮 p).T.generator_mono j hj⟩) hz hL hy hl
     (by linarith [pos (a + 1)]) (by linarith)
 theorem graded_approximation_succ (C₁ : ℝ) {j : ℕ} (hj : j < n) (a' : ℕ) : ∃ a : ℕ, ∀ c : ℕ, ∃ C' : ℕ,
     HasBoundedInputLifts d n C₀ (j + 1) a c → HasLinearBoxLiftBound d n C₀ C₁ j a c → HasLinearBoxLiftBound d n C₀ C₁ (j + 1) a' C' := by
@@ -60,7 +60,7 @@ theorem graded_approximation_succ (C₁ : ℝ) {j : ℕ} (hj : j < n) (a' : ℕ)
   filter_upwards [hcSpec, hM, hT, approximable_G_near_startRadius h₀ hj threshold hA, LevelStepLifting.eventually_mul_J_le_geometric_growth C₁, LevelStepLifting.eventually_ceil_pow_bounds (κ := a' + 3) (by omega),
     LevelStepLifting.eventually_scaled_iteration_error_le (Nat.zero_lt_of_lt hj) (a' + 3), LevelStepLifting.eventually_total_iteration_error_le a', LevelStepLifting.eventually_scaled_variance_bounds, LevelStepLifting.eventually_unitIntervalModel, eventually_invPowers_pos_antitone,
     eventually_size_and_log_bounds n (C₀ := C₀) (by omega), eventually_scale_pos]
-    with s hcSpec ⟨hB, hM⟩ hT hbase hDepthOne ⟨_, hk, hk'⟩ hStep17 productConfig ⟨σ, _⟩ hw ⟨pos, _⟩ ⟨hΔ, _⟩ ⟨ht, hLe3, _⟩ 𝒮 z hz hzJ
+    with s hcSpec ⟨hB, hM⟩ hT hbase hPos20 ⟨_, hk, hk'⟩ hStepDistLe productConfig ⟨σ, _⟩ hw ⟨pos, _⟩ ⟨hΔ, _⟩ ⟨ht, hLe3, _⟩ 𝒮 z hz hzJ
   change 0 ≤ s.residueRatio at σ
   change s.t ^ (a' + 3) ≤ s.levelStepCount (a' + 3) at hk
   change (s.levelStepCount (a' + 3) : ℝ) ≤ _ at hk'
@@ -91,7 +91,7 @@ theorem graded_approximation_succ (C₁ : ℝ) {j : ℕ} (hj : j < n) (a' : ℕ)
     have cellsFromWires := (productConfig k r hk r.cast_nonneg hr').1
     have hShiftedBound := (hM j (z - Real.log (halfExpFloor z)) 0 (by linarith) (by linarith) (by linarith) (by linarith)).2
     refine LevelStepLifting.approximable_mono (hcSpec 𝒮 j hj α z _ _ _ _ h₁ h₂ (by linarith) a₂ H
-      (hT 𝒮 _ (by linarith) (by linarith)) (hStep17 k r hk₀ hk' hr')
+      (hT 𝒮 _ (by linarith) (by linarith)) (hStepDistLe k r hk₀ hk' hr')
       (hM _ _ r hj' (by linarith) (by linarith) hr').2 (by linarith [hLamPowNonneg c'])) (le_of_eq ?_) ?_
     · simp only [LevelStepLifting.lowDigitSum, Nat.cast_succ]
       ring
@@ -100,7 +100,7 @@ theorem graded_approximation_succ (C₁ : ℝ) {j : ℕ} (hj : j < n) (a' : ℕ)
       push_cast
       linarith
   obtain ⟨α, hα, hα', H⟩ := LevelStepLifting.induction_by_halving_with_error (by linarith) (by positivity) base step _ le_rfl z hz hzJ
-    (hzJ.trans (hDepthOne.trans (le_mul_of_one_le_left (by positivity) (by linarith))))
+    (hzJ.trans (hPos20.trans (le_mul_of_one_le_left (by positivity) (by linarith))))
   intro L hL
   obtain ⟨y, hy, hl⟩ := H L hL
   obtain ⟨cellsFromWires, fin⟩ := productConfig k _ hk (Nat.cast_nonneg _) (hN _ le_rfl)

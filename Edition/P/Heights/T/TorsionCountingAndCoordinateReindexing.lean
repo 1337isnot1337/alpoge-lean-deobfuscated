@@ -7,10 +7,10 @@ injective additive map.
 import Mathlib
 set_option autoImplicit false
 
-namespace CanonicalHeights2.P.DiagonalTorsion
+namespace CanonicalHeights2.P.ThetaCoordinateProperties
 open MvPolynomial
 
-theorem discriminant_estimates_le_bound {a y d : ℕ} (h2 : 2 ≤ a) (h : (a ^ a ^ a ^ a ^ a).factorial ≤ y) (d0 : 0 < d) : (a * d) ^ a ≤ (2 * d) ^ y := by
+theorem mul_pow_le_two_mul_pow_of_factorial_le {a y d : ℕ} (h2 : 2 ≤ a) (h : (a ^ a ^ a ^ a ^ a).factorial ≤ y) (d0 : 0 < d) : (a * d) ^ a ≤ (2 * d) ^ y := by
   have a0 : 0 < a := by omega
   have h1 : a * d ≤ (2 * d) ^ a := by
     rw [mul_pow]
@@ -46,4 +46,4 @@ theorem count2 {G T : Type} [AddCommGroup G] [AddCommGroup T] (f : G →+ T) (hf
   obtain ⟨P, rfl⟩ := h a h1
   exact ⟨P, isOfFinAddOrder_iff_nsmul_eq_zero.1 (hf.isOfFinAddOrder_iff.1 h2), rfl⟩
 
-end CanonicalHeights2.P.DiagonalTorsion
+end CanonicalHeights2.P.ThetaCoordinateProperties

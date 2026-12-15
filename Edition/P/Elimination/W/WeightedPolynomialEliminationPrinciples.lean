@@ -59,10 +59,10 @@ structure EliminationData {σ φ K : Type} [Field K] (w : σ → ℕ) (f : φ �
     (a : φ → ℕ) (γ g : ℕ) : Prop where
   shift : WeightedTriangularSubstitution w f τ
   fg : U.FG
-  admissible2 : ∀ Q ∈ U, HasWeightBound w Q γ
+  weightBound3 : ∀ Q ∈ U, HasWeightBound w Q γ
   lt : γ < g
   box : ∀ v, a v * w (f v) = g
-  rowSupportSize : ∃ R ∈ Ideal.span (U : Set (MvPolynomial σ K)), R ≠ 0 ∧ R ∈ supported K (Set.range f)ᶜ
+  exists_nonzero_supported : ∃ R ∈ Ideal.span (U : Set (MvPolynomial σ K)), R ≠ 0 ∧ R ∈ supported K (Set.range f)ᶜ
 
 def LeadingCoefficientElimination : Prop :=
   ∀ (σ φ K : Type) [Fintype σ] [Fintype φ] [Field K] [Infinite K] (w : σ → ℕ) (f : φ ↪ σ)

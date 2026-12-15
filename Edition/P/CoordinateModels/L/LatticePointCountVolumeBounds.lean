@@ -63,7 +63,7 @@ theorem exists_lattice_count_two_sided (dep : ι → ℕ) : ∃ C : ℝ, 0 ≤ C
   have hNonneg6 : 0 ≤ b := Nat.cast_nonneg _
   refine ⟨C * b, mul_nonneg hC hNonneg6, fun S => ⟨scaled_volume_le_ncard_points (one_le_prime_pow S) (fun _ => le_rfl) 0 _, ?_⟩⟩
   have hN := S.N_pos
-  have hΔ : 8 ≤ S.P.ε * S.P.N := S.ok.deltaEq ▸ S.eight_le_delta
+  have hΔ : 8 ≤ S.P.ε * S.P.N := S.ok.delta_eq_eps_mul_N ▸ S.eight_le_delta
   have hDivNLeMulEps : b / S.P.N ≤ b * S.P.ε := by
     rw [div_le_iff₀ hN]
     nlinarith
@@ -87,7 +87,7 @@ theorem exists_shrunk_lattice_count_lower (dep : ι → ℕ) : ∃ C : ℝ, 0 �
   set s := 4 * b * S.P.Δ with hs
   have hN := S.N_pos
   have hε := S.ok.ε_pos
-  have hs' : s = 4 * (b * S.P.ε) * S.P.N := by rw [hs, S.ok.deltaEq]; ring
+  have hs' : s = 4 * (b * S.P.ε) * S.P.N := by rw [hs, S.ok.delta_eq_eps_mul_N]; ring
   have hs0 : 0 ≤ s := by rw [hs']; positivity
   have hsN : s ≤ S.P.N / 2 := by rw [hs']; nlinarith [card_mul_epsilon_le_hundredth S]
   have hN' : 0 < S.P.N - s := by linarith

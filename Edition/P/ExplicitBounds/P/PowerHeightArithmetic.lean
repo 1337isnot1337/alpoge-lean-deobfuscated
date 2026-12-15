@@ -32,17 +32,17 @@ theorem height_mono2 : HeightMono := fun _ _ _ _ hQ hx hw =>
 
 theorem height_mul : HeightMul := by
   intro Q x y w w' hQ hx hy
-  have hQNonneg : 0 < Q := zero_lt_one.trans_le hQ.out
+  have hQPos8 : 0 < Q := zero_lt_one.trans_le hQ.out
   refine ⟨?_⟩
-  rw [abs_mul, zpow_add₀ hQNonneg.ne']
-  exact mul_le_mul hx.abs_le hy.abs_le (abs_nonneg _) (zpow_nonneg hQNonneg.le _)
+  rw [abs_mul, zpow_add₀ hQPos8.ne']
+  exact mul_le_mul hx.abs_le hy.abs_le (abs_nonneg _) (zpow_nonneg hQPos8.le _)
 
 theorem height_add : HeightAdd := by
   intro Q x y w w' hQ hx hy
   have hTwoLeQ : (2 : ℝ) ≤ Q := hQ.out
-  have hQLower : (1 : ℝ) ≤ Q := by linarith
-  have h1 := hx.abs_le.trans (zpow_le_zpow_right₀ hQLower (le_max_left w w'))
-  have h2 := hy.abs_le.trans (zpow_le_zpow_right₀ hQLower (le_max_right w w'))
+  have hOneLeQ3 : (1 : ℝ) ≤ Q := by linarith
+  have h1 := hx.abs_le.trans (zpow_le_zpow_right₀ hOneLeQ3 (le_max_left w w'))
+  have h2 := hy.abs_le.trans (zpow_le_zpow_right₀ hOneLeQ3 (le_max_right w w'))
   have h3 : 0 ≤ Q ^ max w w' := zpow_nonneg (by linarith) _
   refine ⟨?_⟩
   rw [zpow_add_one₀ (by linarith)]
@@ -57,15 +57,15 @@ theorem height_pow : HeightPow := by
 
 theorem height_sqrt : HeightSqrt := by
   intro Q x w hQ hx
-  have hQLower : (1 : ℝ) ≤ Q := hQ.out
-  have hQNonneg : 0 < Q := zero_lt_one.trans_le hQLower
+  have hOneLeQ3 : (1 : ℝ) ≤ Q := hQ.out
+  have hQPos8 : 0 < Q := zero_lt_one.trans_le hOneLeQ3
   set m : ℤ := (w + 1) / 2
   have hx' : x ≤ Q ^ m * Q ^ m := by
-    rw [← zpow_add₀ hQNonneg.ne']
-    exact (le_abs_self x).trans (hx.abs_le.trans (zpow_le_zpow_right₀ hQLower (by omega)))
+    rw [← zpow_add₀ hQPos8.ne']
+    exact (le_abs_self x).trans (hx.abs_le.trans (zpow_le_zpow_right₀ hOneLeQ3 (by omega)))
   refine ⟨?_⟩
   rw [abs_of_nonneg (Real.sqrt_nonneg x)]
-  exact (Real.sqrt_le_sqrt hx').trans_eq (Real.sqrt_mul_self (zpow_nonneg hQNonneg.le m))
+  exact (Real.sqrt_le_sqrt hx').trans_eq (Real.sqrt_mul_self (zpow_nonneg hQPos8.le m))
 
 theorem height_natCast : HeightNatCast := by
   intro Q k hQ
@@ -76,12 +76,12 @@ theorem height_natCast : HeightNatCast := by
 
 theorem height_finset_sum : HeightFinsetSum := by
   intro ι Q s f w k hQ hcard hf
-  have hQNonneg : 0 < Q := zero_lt_one.trans_le hQ
+  have hQPos8 : 0 < Q := zero_lt_one.trans_le hQ
   refine ⟨?_⟩
   calc |∑ i ∈ s, f i| ≤ ∑ i ∈ s, |f i| := Finset.abs_sum_le_sum_abs f s
     _ ≤ ∑ _i ∈ s, Q ^ w := Finset.sum_le_sum fun i hi => (hf i hi).abs_le
     _ = s.card * Q ^ w := by rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ Q ^ k * Q ^ w := by gcongr
-    _ = Q ^ ((k : ℤ) + w) := by rw [zpow_add₀ hQNonneg.ne', zpow_natCast]
+    _ = Q ^ ((k : ℤ) + w) := by rw [zpow_add₀ hQPos8.ne', zpow_natCast]
 
 end ArithBounds

@@ -98,7 +98,7 @@ theorem map_copy_power_single_update {m : ℕ} (c : DisjointCopySystem m) (j : F
     W.F (c.pow (Function.update (fun _ => .topPath) j x)) =
       (NNReal.sqrt (c.q j))⁻¹ • coneSum Finset.univ fun k => c.g j k • W.F x := by
   have pos : ∀ i, 0 < 1 / √(c.q i) := fun i => by have := c.pos i; positivity
-  have on : ∀ k, (x.move (c.g j k).1).Adapted2 (c.I' j k) := fun k => hx.move (c.exists_uniform_gram_eq j k) (c.move_agree j k)
+  have on : ∀ k, (x.move (c.g j k).1).Adapted2 (c.I' j k) := fun k => hx.move (c.exists_uniform_gram_eq j k) (c.hMove4 j k)
   have hDisjoint7 : Pairwise fun k k' => Disjoint (c.I' j k) (c.I' j k') := fun k k' ne =>
     c.hDisjoint3 (i := ⟨j, k⟩) (j := ⟨j, k'⟩) (by simpa using ne)
   have scale : 1 / √(c.q j) = ((NNReal.sqrt (c.q j))⁻¹ : ℝ≥0) := by simp

@@ -49,8 +49,8 @@ theorem IsSupportPoint.support_eq_projection {y : V → EuclideanPlane} {θ : �
   le_antisymm (range_support_le hp.2) (projection_le_support (bounded_finite_range y) hp.1 θ)
 
 theorem exists_periodic_path (y : V → EuclideanPlane) : ∃ P : ℝ → EuclideanPlane, (∀ θ, IsSupportPoint y θ (P θ)) ∧ P (2 * π) = P 0 := by
-  choose pick hPick using fun g : EuclideanPlane → ℝ => Finite.exists_max fun v => g (y v)
-  refine ⟨fun θ => y (pick (directionalProjection θ)), fun θ => ⟨⟨_, rfl⟩, hPick _⟩, ?_⟩
+  choose pick hPickMax using fun g : EuclideanPlane → ℝ => Finite.exists_max fun v => g (y v)
+  refine ⟨fun θ => y (pick (directionalProjection θ)), fun θ => ⟨⟨_, rfl⟩, hPickMax _⟩, ?_⟩
   have : directionalProjection (2 * π) = directionalProjection 0 := by
     funext p
     simp [directionalProjection]

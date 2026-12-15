@@ -65,9 +65,9 @@ variable {ι κ φ : Type} [Fintype ι] [Fintype κ] [Fintype φ] {n s k : ℕ}
 
 theorem stage_member_lifts (hn : 0 < n) (hι : Fintype.card ι ≤ k)
     (hκ : Fintype.card κ ≤ k) (hφ : Fintype.card φ ≤ k) (hnk : n ≤ k) (hs : s ≤ k)
-    {heightScale : ℕ} {J : ℝ} {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ}
+    {degreeBound7 : ℕ} {J : ℝ} {z : ι → ℤ} {ρ : κ → MvPolynomial ι ℤ}
     {u : ℕ → φ → MvPolynomial ι ℤ} {g : ℕ → φ → ℕ} {τ : ι → ℝ} {γ : ℕ → ℝ} (hIndexJ : 0 < J)
-    (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k heightScale J z ρ u g τ γ) (p : ℕ) [Fact p.Prime] {i : ℕ} (hi : i <
+    (hC : ArithmeticCore.ConstantTuple2.arithmeticHypotheses s k degreeBound7 J z ρ u g τ γ) (p : ℕ) [Fact p.Prime] {i : ℕ} (hi : i <
         s)
     {P : CoordPolynomial (PrimeCoordinates.PrimeFieldClosure p) fun _ : ι => n}
     (hP : P ∈ PrimeDefectBounds.nullStage p n k (relationFamily p n ρ) τ γ (liftPowers p n u g) i) :
@@ -165,9 +165,9 @@ theorem stage_member_lifts (hn : 0 < n) (hι : Fintype.card ι ≤ k)
     intro j hj
     induction j with
     | zero => exact (Submodule.bot_mul _).le.trans bot_le
-    | succ j hPrev =>
+    | succ j ihStep =>
       rw [PrimeDefectBounds.null_succ_eq_sup_stage, Submodule.sup_mul]
-      refine sup_le (hPrev (by omega)) (Submodule.mul_le.2 fun Q hQ A hA => ?_)
+      refine sup_le (ihStep (by omega)) (Submodule.mul_le.2 fun Q hQ A hA => ?_)
       obtain ⟨w, hw⟩ := ih j hj (by omega) hQ
       have hNullStep := stageDegree_le_budget (n := n) hk (gammaSize j (by omega)).2.1
       obtain ⟨b, hb⟩ : ∃ b, extendedDegreeBound n k = roundedStageDegree n k γ j + b :=

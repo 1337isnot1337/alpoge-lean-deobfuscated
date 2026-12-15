@@ -36,12 +36,12 @@ theorem pow_mem_scaled_span {U : M.Sub Unit} (h : U ∈ 𝒲 Unit) : U.pow ι �
 end SubmoduleModel.Closed2
 
 namespace FiniteRankModel
-variable {M : FiniteRankModel.{u} R} {𝒲 secondSubmoduleFamily : ∀ (ι : Type) [Fintype ι], Set (M.Sub ι)}
+variable {M : FiniteRankModel.{u} R} {𝒲 otherFamily : ∀ (ι : Type) [Fintype ι], Set (M.Sub ι)}
 
 namespace Indep
-variable (h : M.Indep 𝒲 secondSubmoduleFamily) (c : SubmoduleModel.Closed2 𝒲) (c' : SubmoduleModel.Closed2 secondSubmoduleFamily)
+variable (h : M.Indep 𝒲 otherFamily) (c : SubmoduleModel.Closed2 𝒲) (c' : SubmoduleModel.Closed2 otherFamily)
 include h c c'
-theorem sup_inf_pow_distrib {S S' : M.Sub ι} (hS : S ∈ 𝒲 ι) (hS' : S' ∈ 𝒲 ι) {U : M.Sub Unit} (hU : U ∈ secondSubmoduleFamily Unit) :
+theorem sup_inf_pow_distrib {S S' : M.Sub ι} (hS : S ∈ 𝒲 ι) (hS' : S' ∈ 𝒲 ι) {U : M.Sub Unit} (hU : U ∈ otherFamily Unit) :
     (S ⊔ S') ⊓ U.pow ι = S ⊓ U.pow ι ⊔ S' ⊓ U.pow ι := by
   refine (eq_of_le_of_dim_le (sup_le (inf_le_inf_right _ le_sup_left) (inf_le_inf_right _ le_sup_right)) ?_).symm
   have h₁ := dim_sup_add_dim_inf (S ⊓ U.pow ι) (S' ⊓ U.pow ι)
@@ -49,7 +49,7 @@ theorem sup_inf_pow_distrib {S S' : M.Sub ι} (hS : S ∈ 𝒲 ι) (hS' : S' ∈
     h.val_inf_pow_eq_mul c c' (c.inf _ hS _ hS') hU] at h₁
   rw [h.val_inf_pow_eq_mul c c' (c.sup _ hS _ hS') hU, eq_sub_of_add_eq h₁, eq_sub_of_add_eq (dim_sup_add_dim_inf S S')]
   exact le_of_eq (by ring)
-theorem map_inf_pow (t : Matrix κ ι R) {S : M.Sub ι} (hS : S ∈ 𝒲 ι) {U : M.Sub Unit} (hU : U ∈ secondSubmoduleFamily Unit) :
+theorem map_inf_pow (t : Matrix κ ι R) {S : M.Sub ι} (hS : S ∈ 𝒲 ι) {U : M.Sub Unit} (hU : U ∈ otherFamily Unit) :
     S.map t ⊓ U.pow κ = (S ⊓ U.pow ι).map t := by
   refine (eq_of_le_of_dim_le (le_inf (map_mono2 t inf_le_left) ((map_mono2 t inf_le_right).trans (map_pow_le t U)))
     ?_).symm
@@ -126,9 +126,9 @@ theorem gradedFamily_product_gradedMap (S : Fin C.n → M.Sub ι) (T : M.Sub κ)
   · exact forall_congr' fun k => C.quotient_mem_graded_family_iff (x := fun i => x (i, k))
   · exact forall_congr' fun i => C.quotient_mem_graded_family_iff (x := fun k => x (i, k))
 
-variable (h : M.Indep 𝒲 secondSubmoduleFamily) (c : SubmoduleModel.Closed2 𝒲) (c' : SubmoduleModel.Closed2 secondSubmoduleFamily) (hC : ∀ j, C.c j ∈ 𝒲 Unit)
+variable (h : M.Indep 𝒲 otherFamily) (c : SubmoduleModel.Closed2 𝒲) (c' : SubmoduleModel.Closed2 otherFamily) (hC : ∀ j, C.c j ∈ 𝒲 Unit)
 include h c hC
-theorem indep_gradedFamilies_gradedImages : C.inducedMap.Indep (C.gradedFamilies 𝒲) (C.gradedImages secondSubmoduleFamily) := by
+theorem indep_gradedFamilies_gradedImages : C.inducedMap.Indep (C.gradedFamilies 𝒲) (C.gradedImages otherFamily) := by
   rintro ι κ _ _ _ ⟨S, hS, rfl⟩ _ ⟨T, hT, rfl⟩
   rw [gradedFamily_product_gradedMap, measure_graded_family, measure_graded_family, measure_graded, Finset.sum_mul]
   refine Finset.sum_congr rfl fun j _ => ?_
@@ -137,31 +137,31 @@ theorem indep_gradedFamilies_gradedImages : C.inducedMap.Indep (C.gradedFamilies
   exact fun y hy => mem_step_iff_fixed.2 fun p => mem_step_iff_fixed.1 (C.interval_projection_le_up j _ ((mem_rowColumnProduct.1 hy).1 p.2)) p.1
 
 include c'
-theorem gradedMap_sup {S S' : M.Sub ι} (hS : S ∈ secondSubmoduleFamily ι) (hS' : S' ∈ secondSubmoduleFamily ι) :
+theorem gradedMap_sup {S S' : M.Sub ι} (hS : S ∈ otherFamily ι) (hS' : S' ∈ otherFamily ι) :
     C.gradedMap ι (S ⊔ S') = C.gradedMap ι S ⊔ C.gradedMap ι S' := by
   rw [graded_eq_constant_family, graded_eq_constant_family, graded_eq_constant_family, graded_family_sup, ← graded_family_projection]
   congr 1
   funext j
   rw [leadingCoefficientSpace, leadingCoefficientSpace, leadingCoefficientSpace, Indep.sup_inf_pow_distrib h.symm c' c hS hS' (hC _), sup_sup_distrib_right]
-theorem gradedMap_inf {S S' : M.Sub ι} (hS : S ∈ secondSubmoduleFamily ι) (hS' : S' ∈ secondSubmoduleFamily ι) :
+theorem gradedMap_inf {S S' : M.Sub ι} (hS : S ∈ otherFamily ι) (hS' : S' ∈ otherFamily ι) :
     C.gradedMap ι (S ⊓ S') = C.gradedMap ι S ⊓ C.gradedMap ι S' := by
   refine eq_of_le_of_dim_le ((C.gradedMap ι).monotone.map_inf_le S S') ?_
   have h₁ := dim_sup_add_dim_inf (C.gradedMap ι S) (C.gradedMap ι S')
   rw [← gradedMap_sup h c c' hC hS hS', measure_graded, measure_graded, measure_graded, ← dim_sup_add_dim_inf S S'] at h₁
   rw [measure_graded]
   linarith
-theorem gradedMap_map (t : Matrix κ ι R) {S : M.Sub ι} (hS : S ∈ secondSubmoduleFamily ι) :
+theorem gradedMap_map (t : Matrix κ ι R) {S : M.Sub ι} (hS : S ∈ otherFamily ι) :
     C.gradedMap κ (S.map t) = (C.gradedMap ι S).map t := by
   rw [graded_eq_constant_family, graded_eq_constant_family, map_graded_family]
   refine C.graded_family_eq_of_projection_eq fun j => ?_
   rw [← Indep.map_inf_pow h.symm c' c t hS (hC _), leadingCoefficientSpace, leadingCoefficientSpace, inf_assoc, inf_idem]
-theorem gradedMap_comap (t : Matrix κ ι R) {S : M.Sub κ} (hS : S ∈ secondSubmoduleFamily κ) :
+theorem gradedMap_comap (t : Matrix κ ι R) {S : M.Sub κ} (hS : S ∈ otherFamily κ) :
     C.gradedMap ι (S.comap2 t) = (C.gradedMap κ S).comap2 t := by
   refine eq_of_le_of_dim_le (C.gradedTransformation.le_comap t S) ?_
   rw [dim_comap_eq_dim_inf_add, measure_graded, dim_comap_eq_dim_inf_add, ← graded_top, ← gradedMap_map h c c' hC t (c'.top_mem2 ι),
     ← gradedMap_inf h c c' hC (c'.map t _ (c'.top_mem2 ι)) hS, measure_graded, measure_graded, measure_graded]
 
-theorem closed_gradedImages : SubmoduleModel.Closed2 (C.gradedImages secondSubmoduleFamily) where
+theorem closed_gradedImages : SubmoduleModel.Closed2 (C.gradedImages otherFamily) where
   bot ι _ := ⟨⊥, c'.bot ι, C.graded_bot.symm⟩
   inf := by
     rintro ι _ _ ⟨S, hS, rfl⟩ _ ⟨S', hS', rfl⟩
@@ -176,7 +176,7 @@ theorem closed_gradedImages : SubmoduleModel.Closed2 (C.gradedImages secondSubmo
     rintro ι κ _ _ t _ ⟨S, hS, rfl⟩
     exact ⟨_, c'.comap t _ hS, (gradedMap_comap h c c' hC t hS).symm⟩
 
-theorem inf_leading_le_leading_inf (j : Fin C.n) {U V : M.Sub Unit} (hU : U ∈ 𝒲 Unit) (hV : V ∈ secondSubmoduleFamily Unit) :
+theorem inf_leading_le_leading_inf (j : Fin C.n) {U V : M.Sub Unit} (hU : U ∈ 𝒲 Unit) (hV : V ∈ otherFamily Unit) :
     C.leadingCoefficientSpace j U ⊓ C.leadingCoefficientSpace j V ≤ C.leadingCoefficientSpace j (U ⊓ V) := by
   have h₁ : C.leadingCoefficientSpace j U ⊓ C.leadingCoefficientSpace j V ≤ C.leadingCoefficientSpace j U ⊓ V ⊔ C.low Unit j := by
     refine (inf_le_inf_left _ (sup_le_sup_right inf_le_left _ : C.leadingCoefficientSpace j V ≤ V ⊔ C.low Unit j)).trans ?_

@@ -35,7 +35,7 @@ theorem norm_le_norm_add_dist (x y : X) : norm2 x ≤ norm2 y + dist x y := (dis
 theorem norm_box_le_add (x y : X) : norm2 (x ⊞₂ y) ≤ norm2 x + norm2 y := by
   simpa [norm2] using dist_box_eq_of_compatible x y 0 0
 
-theorem norm_proj_sq_lower_of_gram (h : IsBoxCone 𝒦) (hc : IsClosed 𝒦) {u g : X} (hg : g ∈ 𝒦) {ϱ κ : ℝ} (hRhoBound : 0 ≤ ϱ) (hκ : 0 ≤ κ)
+theorem norm_proj_sq_lower_of_gram (h : IsBoxCone 𝒦) (hc : IsClosed 𝒦) {u g : X} (hg : g ∈ 𝒦) {ϱ κ : ℝ} (hGammaLe10 : 0 ≤ ϱ) (hκ : 0 ≤ κ)
     (low : ϱ * norm2 g ^ 2 - κ * norm2 g ≤ pairing2 u g) : ϱ ^ 2 * norm2 g ^ 2 - 2 * κ * ϱ * norm2 g ≤ norm2 (proj 𝒦 u) ^ 2 := by
   have up : pairing2 u g ≤ norm2 (proj 𝒦 u) * norm2 g :=
     ((subcone_projection_estimates h hc u).2.2.1 g hg).trans ((le_abs_self _).trans (abs_inner_le_norm_mul_norm _ _))
@@ -63,10 +63,10 @@ theorem fixed_proj (Z : SampleDomain → Γ) (x : W.M.F) : Invariant2 Z (stabili
 theorem firstMoment_stabilizerProj_eq_zero (Z : SampleDomain → Γ) {x : W.M.F} (hx : x.mean2 = 0) : (stabilizerProj Z x).mean2 = 0 := by
   have fix : Invariant2 Z (stabilizerProj Z x).center2 := fun g hg => by
     rw [Filtration2.center2, W.smul_eq_actOn, W.actOn_shift, ← W.smul_eq_actOn, fixed_proj Z x g hg]
-  have controlled_approx_of_same_point : dist x (stabilizerProj Z x).center2 ≤ dist x (stabilizerProj Z x) := by
+  have hProjDistLe : dist x (stabilizerProj Z x).center2 ≤ dist x (stabilizerProj Z x) := by
     rw [dist_comm, dist_comm x]
     exact (dist_truncation_le (mass_eq_one W) _ hx).1
-  have e : (stabilizerProj Z x).center2 = stabilizerProj Z x := eq_proj_of_dist_le ((stabilizer_fixed_closed_subcone Z).1.closed_convex_nonempty (stabilizer_fixed_closed_subcone Z).2) fix controlled_approx_of_same_point
+  have e : (stabilizerProj Z x).center2 = stabilizerProj Z x := eq_proj_of_dist_le ((stabilizer_fixed_closed_subcone Z).1.closed_convex_nonempty (stabilizer_fixed_closed_subcone Z).2) fix hProjDistLe
   rw [← e, Filtration2.degree_truncation (mass_eq_one W)]
 
 theorem norm_global_proj_le_add_dist {A : ArithmeticModel} (u : A.M.F) : norm2 (fixedProj u) ≤ |u.mean2| := by

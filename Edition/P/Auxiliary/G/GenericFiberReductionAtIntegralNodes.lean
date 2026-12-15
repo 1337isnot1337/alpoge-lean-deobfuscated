@@ -52,10 +52,10 @@ theorem residue_point_injective : Function.Injective (residueProjectivePoint (p 
   (algebraMap (ZMod p) (AlgebraicClosure (ZMod p))).injective (OnePoint.coe_injective h)
 
 theorem frame_norm_eq_of_nondegenerate {ζ : PrimePowerCombination W n} {κ κ₁ : ℝ} {l : ℝ≥0} (h : PrimePowerCombinationLaws ζ κ κ₁ l) {σ : Type} [Fintype σ] [DecidableEq σ]
-    {E E' : σ → SampleDomain → ZMod (p ^ n)} (hE : Uniform2 fun ω α => E α ω) (hEPrime : Uniform2 fun ω α => E' α ω) (a) :
+    {E E' : σ → SampleDomain → ZMod (p ^ n)} (hE : Uniform2 fun ω α => E α ω) (hRenamed : Uniform2 fun ω α => E' α ω) (a) :
     MetricCone.norm2 (ζ E a) = MetricCone.norm2 (ζ E' a) := by
   rw [← sq_eq_sq₀ (MetricCone.normOf_nonneg _) (MetricCone.normOf_nonneg _), ← MetricCone.inner_self, ← MetricCone.inner_self, h.gram E a a hE,
-    h.gram E' a a hEPrime]
+    h.gram E' a a hRenamed]
 
 omit [NeZero p] in
 theorem generic_fiber_eq_eval_ratio (D : LocalModels.Data2 W.M k) {N : Fin k → ℤ} (hg : ∀ v, D.g v = intMatrixCast _ (branchSpace (N v)))
@@ -77,7 +77,7 @@ end Field
 
 theorem dist_reduced_fiber_eval_sq_le {A : ArithmeticModel} {k : ℕ} (E : ArithmeticModel.IntegralSupportData A k) {N : Fin k → ℤ} (hg : ∀ v, E.mappedLift v = branchSpace (N v))
     (P : Nat.Primes) {s₁ s₂ : ℤ} {b : ℝ}
-    (hFiberDistSq : ∀ E', E.IsReduction P E' → E'.IsAdapted (s₁, s₂) → dist (A.restrictValue P (E.eval2 (intPairToRat (s₁, s₂)))) (E'.eval2 (s₁, s₂)) ^ 2 ≤ b)
+    (hReducedDistSq : ∀ E', E.IsReduction P E' → E'.IsAdapted (s₁, s₂) → dist (A.restrictValue P (E.eval2 (intPairToRat (s₁, s₂)))) (E'.eval2 (s₁, s₂)) ^ 2 ≤ b)
     (hN : Function.Injective fun v => (N v : ZMod P)) (h₂ : (s₂ : ZMod P) ≠ 0)
     (h₁ : ∀ v, ((s₁ - N v * s₂ : ℤ) : ZMod P) ≠ 0) :
     dist (A.restrictValue P (E.eval2 (intPairToRat (s₁, s₂)))) (perfectFieldFiltration (K := AlgebraicClosure (ZMod P)) P (fun v => residueProjectivePoint (N v : ZMod P))
@@ -90,6 +90,6 @@ theorem dist_reduced_fiber_eval_sq_le {A : ArithmeticModel} {k : ℕ} (E : Arith
   have off : E'.IsAdapted (s₁, s₂) :=
     ⟨fun e => up h₂ (congrArg Prod.snd e), fun v => (node_linear_form_eq_sub_mul E' (importedIteratedJumpAckermannBound v) s₁ s₂).trans_ne (up (h₁ v))⟩
   rw [← funext red.2.1, ← generic_fiber_eq_eval_ratio (W := A.res P) E' importedIteratedJumpAckermannBound hN h₂ off]
-  exact hFiberDistSq E' red off
+  exact hReducedDistSq E' red off
 
 end AuxiliaryTheory.EffectiveMixedShimuraModelForm.ClassWordReduction

@@ -44,7 +44,7 @@ theorem line_average_distance : InterpolationLineSplit := by
     exact (ext i).symm ▸ hy i
   · have hk' : 2 * Real.exp (dyadicScale η) ≤ ((threeBranchMatrices p c).card : ℝ) * ((1 : ℝ≥0) : ℝ) := by
       have e := h.variance_le_two.2.2
-      have hAuxBound := h.hEtaLt
+      have hAuxBound := h.eta_lt_quarter
       have hThreeLeK : (3 : ℝ) ≤ k := by exact_mod_cast hk
       rw [card_prime_projective_line hc, NNReal.coe_one, mul_one]
       linarith

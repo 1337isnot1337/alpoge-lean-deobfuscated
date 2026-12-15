@@ -41,7 +41,7 @@ theorem threePointLimit_swap_one_sub (s : PrimeFieldClosure p) : threePointLimit
   · rw [inv_smul_eq_iff.2 e₀.symm, projectiveTriple_zero, projectiveTriple_one]
   · rw [inv_smul_eq_iff.2 e.symm, projectiveTriple_infty, projectiveTriple_infty]
 
-section Setup3
+section Cancellation
 variable {a b c} {N : GradingRep M} (ha : N.CancelsOnSteps a) (hb : N.CancelsOnSteps b) (hc : N.CancelsOnSteps c) (s : OnePoint (PrimeFieldClosure p))
 include ha hb hc
 private theorem threePointFun_cancels_on_threePoints : ∀ v ∈ threePoints p, N.CancelsOnSteps (threePointFun a b c v) :=
@@ -55,7 +55,7 @@ theorem threePointLimit_add_up_right : threePointLimit a b (c ⊞₂ N.up) s = t
   · rw [projectiveTriple_zero, projectiveTriple_zero, ite_eq_right (OnePoint.coe_ne_infty _), MetricCone.zero_smul2, box_zero]
   · rw [projectiveTriple_one, projectiveTriple_one, ite_eq_right (OnePoint.coe_ne_infty _), MetricCone.zero_smul2, box_zero]
   · rw [projectiveTriple_infty, projectiveTriple_infty, ite_eq_left rfl, one_smul]
-end Setup3
+end Cancellation
 
 theorem smul_threePointLimit {m : ℕ} {κ : ℝ} (X : TorusOrbits m M κ) (g : LinearGroup p m) (s : OnePoint (PrimeFieldClosure p)) :
     X.a g • threePointLimit a b c s = threePointLimit (X.a g • a) (X.a g • b) (X.a g • c) s := by

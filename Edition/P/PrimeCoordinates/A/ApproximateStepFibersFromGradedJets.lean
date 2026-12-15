@@ -24,7 +24,7 @@ variable {M N : FiniteRankModel.{0} K} {a : GroupAction2 (finitaryGL p) M} {b : 
 open EquivariantFiltrationPair VectorJetEstimates
 variable [IsAlgClosed K] (hM : M.mass2 = 1) (X : EquivariantFiltrationPair a)
 include hM
-theorem exists_uniform_approx_step_fiber {ε : ℝ} (hε : 0 < ε) : ∃ j₀ rho5, ∀ j ≥ j₀, ∀ ϱ ≥ rho5, ∀ θ ∈ Set.Ico (0 : ℝ) 1,
+theorem exists_uniform_approx_step_fiber {ε : ℝ} (hε : 0 < ε) : ∃ j₀ rhoThreshold, ∀ j ≥ j₀, ∀ ϱ ≥ rhoThreshold, ∀ θ ∈ Set.Ico (0 : ℝ) 1,
     ∃ Φ : EquivariantFamilyData X ε, Φ.H = X.gradedPencilPoint j θ ϱ ∧ (∀ Z, Φ.SlotIndex 0 Z) ∧ (∀ Y, Φ.CoordIndex ε Y) ∧ Φ.BoundedTensorSublattice 0 := by
   have hS := normOf_nonneg X.vectorStarAtInfinity
   obtain ⟨η, hLeftEstimate, hRightEstimate, hη⟩ := ((eventually_le_of_continuous_zero (E := fun η => 4 * (p + 1) * η * norm2 X.vectorStarAtInfinity)
@@ -33,27 +33,27 @@ theorem exists_uniform_approx_step_fiber {ε : ℝ} (hε : 0 < ε) : ∃ j₀ rh
         2 * ((2 * p + 1) * η) * ((p + 1) * norm2 X.vectorStarAtInfinity + p * norm2 (X.f 0)) + ((2 * p + 1) * η) ^ 2)
     (by fun_prop) (by simp) hε).and self_mem_nhdsWithin)).exists
   have hη : 0 < η := hη
-  have hEtaBound2 : 2 * η * norm2 X.vectorStarAtInfinity ≤ ε := by nlinarith [mul_nonneg hη.le hS, Nat.cast_nonneg (α := ℝ) p]
+  have hEtaBound : 2 * η * norm2 X.vectorStarAtInfinity ≤ ε := by nlinarith [mul_nonneg hη.le hS, Nat.cast_nonneg (α := ℝ) p]
   have hTendstoZero : Tendsto (fun j : ℕ => 2 / (p : ℝ) ^ j) atTop (𝓝 0) :=
     (tendsto_pow_atTop_atTop_of_one_lt (Nat.one_lt_cast.2 (Fact.out : p.Prime).one_lt)).const_div_atTop 2
-  obtain ⟨j₀, hjZero⟩ := eventually_atTop.1 (hTendstoZero.eventually (eventually_le_nhds (half_pos hη)))
-  obtain ⟨rho5, hEventually2⟩ :=
+  obtain ⟨j₀, hTailLeHalfEta⟩ := eventually_atTop.1 (hTendstoZero.eventually (eventually_le_nhds (half_pos hη)))
+  obtain ⟨rhoThreshold, hDistLeHalfEta⟩ :=
     eventually_atTop.1 ((Filtration2.tendsto_dist_truncate (X.f 0)).eventually (eventually_le_nhds (half_pos hη)))
-  refine ⟨j₀, rho5, fun j hj ϱ hRhoBound θ hθ => ?_⟩
-  have agreeOn := chosen_weights_vanishing hM X j hθ ϱ
-  have le : dist (X.f 0) ((X.f 0).truncate2 ϱ) + 2 / p ^ j ≤ η := by linarith [hjZero j hj, hEventually2 ϱ hRhoBound]
-  have h : InvariantJetApproximation X j (primePowerCell p X.of_equiv2 j θ ϱ) η := ⟨agreeOn.inv, agreeOn.eval_pairing_cancels, agreeOn.controlled_approx_of_same_point.trans le, agreeOn.hApproxBound2.trans le⟩
+  refine ⟨j₀, rhoThreshold, fun j hj ϱ hRhoLower θ hθ => ?_⟩
+  have hApproxAux := chosen_weights_vanishing hM X j hθ ϱ
+  have le : dist (X.f 0) ((X.f 0).truncate2 ϱ) + 2 / p ^ j ≤ η := by linarith [hTailLeHalfEta j hj, hDistLeHalfEta ϱ hRhoLower]
+  have h : InvariantJetApproximation X j (primePowerCell p X.of_equiv2 j θ ϱ) η := ⟨hApproxAux.inv, hApproxAux.eval_pairing_cancels, hApproxAux.controlled_approx_of_same_point.trans le, hApproxAux.targetPredicate.trans le⟩
   refine ⟨{ H := vectorJet X j (primePowerCell p X.of_equiv2 j θ ϱ)
-            actionEq := fun g _ => h.vectorJet_equivariant g
+            G_equivariant := fun g _ => h.vectorJet_equivariant g
             H_smul_weight := fun _ v hr => vectorJet_smul X j _ hr v
             tail := fun A => by rw [vectorJet_dist_truncate]; linarith
             norm := by rw [vectorJet_basis_zero_norm, sub_self, abs_zero]; exact hε.le
             mean := by rw [vectorJet_basis_zero_firstMoment, abs_zero]; exact hε.le
-            admissibleMultiplicityFamilies := fun i hi => (h.admissibleMultiplicityFamilies i hi).trans hEtaBound2
-            leftEstimate := h.vectorJet_gram_sum_error_le.trans hEtaBound2
-            importedPlaneHeightTheorem := h.importedPlaneHeightTheorem.trans (add_le_add le_rfl hRightEstimate) }, rfl, fun Z hDataZ => ?_, fun Y hY => ?_,
+            admissibleMultiplicityFamilies := fun i hi => (h.admissibleMultiplicityFamilies i hi).trans hEtaBound
+            compatibility := h.vectorJet_gram_sum_error_le.trans hEtaBound
+            importedPlaneHeightTheorem := h.importedPlaneHeightTheorem.trans (add_le_add le_rfl hRightEstimate) }, rfl, fun Z hZ => ?_, fun Y hY => ?_,
     fun N φ hφ n n' hn hk => ?_⟩
-  · simpa using h.scaled_adjoint_product_nonneg hDataZ
+  · simpa using h.scaled_adjoint_product_nonneg hZ
   · refine (h.coord3 hY).trans (add_le_add le_rfl (hLeftEstimate.trans ?_))
     exact le_mul_of_one_le_right hε.le (one_le_pow₀ (le_add_of_nonneg_right (normOf_nonneg _)))
   · simpa using chosen_weights_map X j θ ϱ φ (hφ Unit) hn hk
@@ -72,9 +72,9 @@ theorem swapped_basis_value_eq_graded_jet (h : Filtration2.IsOpposite (X.h 1) (X
   have hf : a.toFiltration3 (swapCoords p 0 1) (X.dualValuation.f 0) = X.h 1 := by rw [dual_f, swap_action_h, Equiv.swap_apply_left]
   have hh : a.toFiltration3 (swapCoords p 0 1) (X.dualValuation.h 0) = X.f 1 := by rw [dual_h, swap_action_f, Equiv.swap_apply_left]
   rw [chosen_weights_congr (p := p) of_equiv2 h hf hh] at cells
-  have sumFamily : (fun s => FiniteRankModel.mapFiltration (a.hom (swapCoords p 0 1)) (a.size2 _ Unit) (X.dualValuation.coordinateSetoid s)) = fun s => X.coordinateSetoid (γ • s) :=
+  have hActionEq : (fun s => FiniteRankModel.mapFiltration (a.hom (swapCoords p 0 1)) (a.size2 _ Unit) (X.dualValuation.coordinateSetoid s)) = fun s => X.coordinateSetoid (γ • s) :=
     funext (swap_dual_line_neg_reparam X h₁ h₂)
-  rw [corrected_basis_value_eq_graded_jet hM, GroupAction2.toFiltration3, graded_jet_space_map _ _ _ _ _ _ _ cells.1 cells.2, sumFamily, ← projective_embedding_zero (p := p), graded_jet_space_change_coordinates,
+  rw [corrected_basis_value_eq_graded_jet hM, GroupAction2.toFiltration3, graded_jet_space_map _ _ _ _ _ _ _ cells.1 cells.2, hActionEq, ← projective_embedding_zero (p := p), graded_jet_space_change_coordinates,
     h₂, mul_zero]
 theorem EquivariantFamilyData.exists_glb_finite_approx {ε : ℝ} (hε : 0 < ε) : ∃ η > 0, ∀ (Φ : EquivariantFamilyData X η) (c : LocalModels.CellDecomposition M),
     (∀ g, a.toFiltration3 (reindexHom p succEmbedding g) c.z = c.z ∧ a.toFiltration3 (reindexHom p succEmbedding g) c.z' = c.z') →
@@ -90,15 +90,15 @@ theorem EquivariantFamilyData.exists_glb_finite_approx {ε : ℝ} (hε : 0 < ε)
   have tail (A : ℝ≥0) : dist (c.pushforward2.toFiltration3 Φ.H₀) ((c.pushforward2.toFiltration3 Φ.H₀).truncate2 A) = dist Φ.H₀ (Φ.H₀.truncate2 A) := by
     rw [← pow_left_inj₀ dist_nonneg dist_nonneg two_ne_zero, Filtration2.dist_truncate_sq, Filtration2.dist_truncate_sq, law_toFiltration]
   refine ⟨{ H := fun v => c.pushforward2.toFiltration3 (Φ.H v)
-            actionEq := fun g v hWitness => by rw [h.action_pushforward_comm, Φ.actionEq g v hWitness]
+            G_equivariant := fun g v hV => by rw [h.action_pushforward_comm, Φ.G_equivariant g v hV]
             H_smul_weight := fun r v hr => by rw [Φ.H_smul_weight r v hr]
             tail := fun A => (tail A).trans_le ((Φ.tail A).trans (add_le_add le_rfl le))
             norm := by rw [norm_toFiltration]; exact Φ.norm.trans le
             mean := by rw [firstMoment_toFiltration]; exact Φ.mean.trans le
             admissibleMultiplicityFamilies := fun i hi => (h.admissibleMultiplicityFamilies Φ i hi).trans le
-            leftEstimate := (h.vectorJet_gram_sum_error_le Φ).trans hLeftEstimate
+            compatibility := (h.vectorJet_gram_sum_error_le Φ).trans hLeftEstimate
             importedPlaneHeightTheorem := (h.importedPlaneHeightTheorem Φ hM).trans (add_le_add le_rfl hRightEstimate) }, fun _ => rfl,
-    fun δ bounded_images_form_sublattice N φ hφ n n' hn hk => ?_⟩
-  exact (bounded_images_form_sublattice N φ hφ n n' hn hk).trans (pushforward_hom_compatibility c φ (hφ Unit) hn hk _)
+    fun δ hDeltaBound N φ hφ n n' hn hk => ?_⟩
+  exact (hDeltaBound N φ hφ n n' hn hk).trans (pushforward_hom_compatibility c φ (hφ Unit) hn hk _)
 
 end AuxiliaryTheory.PrimeCoordinates

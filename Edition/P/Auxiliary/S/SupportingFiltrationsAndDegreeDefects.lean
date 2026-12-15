@@ -30,7 +30,7 @@ structure DegreeAxioms (deg : L → EReal) : Prop where
   top : deg ⊤ ≠ ⊥
   ne_top : ∀ a, deg a ≠ ⊤
   sup : ∀ a b, deg a + deg b ≤ deg (a ⊔ b) + deg (a ⊓ b)
-  closed2 : @UpperSemicontinuous L _ (ValuedLattice.toMetricSpace2 (L := L)).toUniformSpace.toTopologicalSpace _ deg
+  upperSemicontinuous2 : @UpperSemicontinuous L _ (ValuedLattice.toMetricSpace2 (L := L)).toUniformSpace.toTopologicalSpace _ deg
 private theorem DegreeAxioms.exists_finite_degree_sublattice {deg : L → EReal} (hd : DegreeAxioms deg) : ∃ P : Sublattice L, (∀ S, S ∈ P ↔ deg S ≠ ⊥) ∧
     ∀ a ∈ P, ∀ b ∈ P, (deg a).toReal + (deg b).toReal ≤ (deg (a ⊔ b)).toReal + (deg (a ⊓ b)).toReal := by
   have fin : ∀ a b, deg a ≠ ⊥ → deg b ≠ ⊥ → deg (a ⊔ b) ≠ ⊥ ∧ deg (a ⊓ b) ≠ ⊥ := fun a b ha hb =>
@@ -46,7 +46,7 @@ private theorem DegreeAxioms.le_of_approx {deg : L → EReal} (hd : DegreeAxioms
   let _ := ValuedLattice.toMetricSpace2 (L := L)
   by_contra! lt
   obtain ⟨c', h₁, h₂⟩ := EReal.lt_iff_exists_real_btwn.1 lt
-  obtain ⟨δ, hδ, controlled_approx_of_same_point⟩ := Metric.eventually_nhds_iff.1 (hd.closed2 T c' h₁)
+  obtain ⟨δ, hδ, controlled_approx_of_same_point⟩ := Metric.eventually_nhds_iff.1 (hd.upperSemicontinuous2 T c' h₁)
   obtain ⟨S, h₃, h₄⟩ := h (min δ (c - c')) (lt_min hδ (sub_pos.2 (EReal.coe_lt_coe_iff.1 h₂)))
   have := EReal.coe_lt_coe_iff.1 (h₄.trans (controlled_approx_of_same_point (h₃.trans_le (min_le_left _ _))))
   linarith [min_le_right δ (c - c')]
@@ -82,12 +82,12 @@ private theorem sum_coe_ereal {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
   | insert i s hi ih => rw [Finset.sum_insert hi, Finset.sum_insert hi, ih, EReal.coe_add]
 theorem exists_supportingFiltration (deg : L → EReal) (h0 : deg ⊥ = 0) (h1 : deg ⊤ ≠ ⊥) (hT : ∀ a, deg a ≠ ⊤)
     (sup : ∀ a b, deg a + deg b ≤ deg (a ⊔ b) + deg (a ⊓ b))
-    (closed2 : @UpperSemicontinuous L _ (ValuedLattice.toMetricSpace2 (L := L)).toUniformSpace.toTopologicalSpace _ deg)
+    (upperSemicontinuous2 : @UpperSemicontinuous L _ (ValuedLattice.toMetricSpace2 (L := L)).toUniformSpace.toTopologicalSpace _ deg)
     (B : ℝ) (hB : ∀ (n : ℕ) (S : Fin n → L) (w : Fin n → ℝ≥0) (c : ℝ≥0) (x : Filtration2 L), Antitone S →
       (∀ z, pairing2 z x = ∑ i, w i * pairing2 z (indicator2 (S i)) - c * z.mean2) →
       ∑ i, ((w i : ℝ) : EReal) * deg (S i) - ((c : ℝ) : EReal) * deg ⊤ ≤ (B * norm2 x : ℝ)) :
     ∃ h : Filtration2 L, IsSupportingFiltration deg h := by
-  refine (DegreeAxioms.exists_supportingFiltration ⟨h0, h1, hT, sup, closed2⟩ B fun x fin hx => ?_).imp fun _ => And.left
+  refine (DegreeAxioms.exists_supportingFiltration ⟨h0, h1, hT, sup, upperSemicontinuous2⟩ B fun x fin hx => ?_).imp fun _ => And.left
   obtain ⟨n, β, hβ, top, chain⟩ := exists_finite_step_representation fin
   let w : Fin (n + 1) → ℝ≥0 := Fin.cons (β 0).toNNReal fun i => (β i.succ - β i.castSucc).toNNReal
   have sum : ∀ f : L → ℝ, f ⊥ = 0 →
@@ -105,9 +105,9 @@ theorem exists_supportingFiltration (deg : L → EReal) (h0 : deg ⊥ = 0) (h1 :
   exact congrArg (· - _) (Finset.sum_congr rfl fun i _ => by rw [EReal.coe_mul, EReal.coe_toReal (hT _) (hx _)])
 def sectionMassDefect (deg : L → EReal) (h x : Filtration2 L) : ℝ≥0∞ :=
   ∫⁻ a, (((pairing2 (indicator2 (x.step a)) h : ℝ) : EReal) - deg (x.step a)).toENNReal
-variable {deg hDeg6 : L → EReal} {h h' : Filtration2 L}
+variable {deg otherDegree : L → EReal} {h h' : Filtration2 L}
 theorem IsSupportingFiltration.state_comparison_of_same_subset (H : IsSupportingFiltration deg h)
-    (closed2 : @UpperSemicontinuous L _ (ValuedLattice.toMetricSpace2 (L := L)).toUniformSpace.toTopologicalSpace _ deg) :
+    (upperSemicontinuous2 : @UpperSemicontinuous L _ (ValuedLattice.toMetricSpace2 (L := L)).toUniformSpace.toTopologicalSpace _ deg) :
     deg ⊤ = (h.mean2 : ℝ) := by
   let _ := ValuedLattice.toMetricSpace2 (L := L)
   refine le_antisymm (inner_indicator_top h ▸ H.1 ⊤) (le_of_forall_gt_imp_ge_of_dense fun c hc => ?_)
@@ -118,7 +118,7 @@ theorem IsSupportingFiltration.state_comparison_of_same_subset (H : IsSupporting
       (fun n => inner_indicator_top h ▸ abs_inner_indicator_sub_le (h.step (-n)) ⊤ h) ?_)
     simpa using d1.sqrt.const_mul (norm2 h)
   refine le_of_tendsto ((continuous_coe_real_ereal.tendsto _).comp lim) ?_
-  filter_upwards [(tendsto_iff_dist_tendsto_zero.2 d1).eventually (closed2 ⊤ c hc)] with n hn
+  filter_upwards [(tendsto_iff_dist_tendsto_zero.2 d1).eventually (upperSemicontinuous2 ⊤ c hc)] with n hn
   exact (H.2 _).ge.trans hn.le
 private theorem sub_toENNReal_le_ofReal_iff {e : ℝ} {g : EReal} {r : ℝ} (hr : 0 ≤ r) :
     ((e : EReal) - g).toENNReal ≤ ENNReal.ofReal r ↔ ((e - r : ℝ) : EReal) ≤ g := by
@@ -129,7 +129,7 @@ private theorem sub_toENNReal_le_ofReal_iff {e : ℝ} {g : EReal} {r : ℝ} (hr 
       sub_le_comm]
 private theorem IsSupportingFiltration.step_defect_properties (hd : DegreeAxioms deg) (H : IsSupportingFiltration deg h) :
     FiltrationCost.IsAdmissibleCost fun S => (((pairing2 (indicator2 S) h : ℝ) : EReal) - deg S).toENNReal := by
-  refine ⟨by simp [FiltrationCost.gram_indicator_bot, hd.bot], by simp [H.state_comparison_of_same_subset hd.closed2, inner_indicator_top], ?_⟩
+  refine ⟨by simp [FiltrationCost.gram_indicator_bot, hd.bot], by simp [H.state_comparison_of_same_subset hd.upperSemicontinuous2, inner_indicator_top], ?_⟩
   let _ := ValuedLattice.toMetricSpace2 (L := L)
   have cont : Continuous fun S : L => pairing2 (indicator2 S) h := continuous_iff_continuousAt.2 fun T => by
     refine tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg) (fun S => abs_inner_indicator_sub_le S T h) ?_)
@@ -139,7 +139,7 @@ private theorem IsSupportingFiltration.step_defect_properties (hd : DegreeAxioms
   induction c with
   | top => simp
   | coe r =>
-    convert (upperSemicontinuous_iff_IsClosed_hypograph.1 hd.closed2).preimage
+    convert (upperSemicontinuous_iff_IsClosed_hypograph.1 hd.upperSemicontinuous2).preimage
       (continuous_id.prodMk (continuous_coe_real_ereal.comp (cont.sub (continuous_const (y := (r : ℝ)))))) using 1
     ext S
     simpa using sub_toENNReal_le_ofReal_iff r.coe_nonneg

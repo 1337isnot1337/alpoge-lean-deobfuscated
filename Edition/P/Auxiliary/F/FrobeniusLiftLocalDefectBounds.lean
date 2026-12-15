@@ -29,7 +29,7 @@ theorem frobeniusLift_step_le_tensorPow {z : A.M.F} (hz : A.isFiniteBasic z) (q 
   have mem : ∀ S : A.M.Sub Unit, A.transferMap ℓ S ∈ (A.pl ℓ).T.C Unit := fun S => (A.pure2 ℓ S).1.1
   have lub := ((A.pl ℓ).lubMapSpec _ (hz.smul q).1).1 ⟨(R - j) * q, rfl⟩
   rw [show j * q = R * q + -((R - j) * q) by ring, shift_add5 _ _ (mem _),
-    shift_le_shift_iff _ ((A.pl ℓ).T.tensorPow_mem _ _ (mem _)) ((A.pl ℓ).T.baseLe _ ((A.pl ℓ).lubMap _).pt.2)]
+    shift_le_shift_iff _ ((A.pl ℓ).T.tensorPow_mem _ _ (mem _)) ((A.pl ℓ).T.closure3 _ ((A.pl ℓ).lubMap _).pt.2)]
   refine le_trans ((shift_le_shift_iff _ (mem _) (mem _)).2 ((A.transferMap ℓ).mono step)) ?_
   rwa [A.embeddingEq]
 
@@ -76,7 +76,7 @@ theorem local_defect_lower_bound2 (d : DegreeTheory A) (hp : E.IsAdapted (intPai
       A.localHeight ℓ (commutant_bound_of_pow_sub (evalRow p e) (E.product_le_sections e)) ((A.pl ℓ).nu2 ((padicValInt ℓ (E.u v p) : ℝ≥0) • E.z v)) ≤
     A.localDefect ℓ (evalRow p e) (E.product_le_sections e) := by
   refine local_defect_lower_bound ℓ d (generated_sections_of_finite_basic _ E.fin e) ((frobeniusLift_product_map_le ℓ E hp v e).trans_eq ?_)
-  rw [IndexSet.center_pt, ← shift_add5 _ _ ((A.pl ℓ).T.baseLe _ ((A.pl ℓ).lubMap _).pt.2), Filtration2.degree_smul, NNReal.coe_natCast]
+  rw [IndexSet.center_pt, ← shift_add5 _ _ ((A.pl ℓ).T.closure3 _ ((A.pl ℓ).lubMap _).pt.2), Filtration2.degree_smul, NNReal.coe_natCast]
   congr 1
   ring
 

@@ -109,7 +109,7 @@ theorem deriv_pow_mem_ideal_span (I : WittMultiIndex dep) (i : ℕ) {c : ℝ} (h
     obtain ⟨J, hJMem, rfl⟩ := hE
     exact Ideal.subset_span ⟨J, (indexWeight_of_scaled_degree hJMem).trans_le h, rfl⟩
   | zero => exact zero_mem _
-  | add E E' _ _ hE hEPrime => exact add_mem hE hEPrime
+  | add E E' _ _ hE hRenamed => exact add_mem hE hRenamed
   | smul a E _ hE =>
     rw [LinearMap.smul_apply, smul_eq_C_mul]
     exact Ideal.mul_mem_left _ _ hE

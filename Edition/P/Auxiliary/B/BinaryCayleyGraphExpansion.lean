@@ -12,7 +12,7 @@ import Q.AdditionalResults.B.BinaryFourierExpansionAndCharacterBounds
 
 open Finset
 
-namespace AuxiliaryTheory.FourPointObstruction.OneHotPermutationExpansion
+namespace AuxiliaryTheory.FourPointObstruction.ExpansionBounds
 
 open TensorRestrictions SignedSumProduct
 
@@ -102,4 +102,4 @@ theorem exists_expander_generators (a : ℕ) : ∃ g : Fin (4 ^ a) → Fin (a * 
     (zero_mem _)
   exact (Submodule.add_mem_iff_left _ (Submodule.subset_span (Set.mem_range_self p))).symm
 
-end AuxiliaryTheory.FourPointObstruction.OneHotPermutationExpansion
+end AuxiliaryTheory.FourPointObstruction.ExpansionBounds

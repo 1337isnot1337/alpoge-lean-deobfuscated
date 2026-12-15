@@ -40,7 +40,7 @@ theorem scaled_path_log_count_eq_integral (x : PartitionPath BinaryIndex) (I : F
     smul_eq_mul]
   ring
 
-theorem support_integral_le_path_cost_sum (hx : ∀ c, (s.x c).Adapted2 I) {M : ℝ} (hMBound : 0 ≤ M) (hM : ∀ e ∈ E, e ≤ M) (hn : 0 < n)
+theorem support_integral_le_path_cost_sum (hx : ∀ c, (s.x c).Adapted2 I) {M : ℝ} (hMNonneg5 : 0 ≤ M) (hM : ∀ e ∈ E, e ≤ M) (hn : 0 < n)
     (h : typeModel s I E j n τ ≠ 0) : layerIntegral (typeModel s I E j n τ) (fun e : E => e * dyadicScale j) ≤
       ∑ c, colCount τ c * scaledPathLogCount (s.x c) I j + M * Real.log (Fintype.card κ) * n := by
   have hw := dyadic_scale_pos j
@@ -71,7 +71,7 @@ theorem support_integral_le_path_cost_sum (hx : ∀ c, (s.x c).Adapted2 I) {M : 
     · exact add_nonneg (ha0 t) (hSumBNonneg t)
   have hA : ∫ t in Set.Ioi (0 : ℝ), a t = M * dyadicScale j * (n * Real.log (Fintype.card κ)) := by
     rw [ha, setIntegral_indicator measurableSet_Ioc, Set.inter_eq_right.2 Set.Ioc_subset_Ioi_self, setIntegral_const,
-      Real.volume_real_Ioc_of_le (mul_nonneg hMBound hw.le), sub_zero, smul_eq_mul]
+      Real.volume_real_Ioc_of_le (mul_nonneg hMNonneg5 hw.le), sub_zero, smul_eq_mul]
   have hB : ∑ c, ∫ t in Set.Ioi (0 : ℝ), b c t = 2 * ∑ c, colCount τ c * scaledPathLogCount (s.x c) I j := by
     rw [mul_sum]
     refine sum_congr rfl fun c _ => ?_
@@ -80,6 +80,6 @@ theorem support_integral_le_path_cost_sum (hx : ∀ c, (s.x c).Adapted2 I) {M : 
   rw [integral_add hai (integrable_finsetSum _ fun c _ => hBIntegrableOn c), integral_finsetSum _ fun c _ => hBIntegrableOn c,
     hA, hB] at hle
   rw [layerIntegral]
-  nlinarith [mul_le_mul_of_nonneg_left (variance_le_two j) (mul_nonneg hMBound hκ)]
+  nlinarith [mul_le_mul_of_nonneg_left (variance_le_two j) (mul_nonneg hMNonneg5 hκ)]
 
 end AuxiliaryTheory.PlanarValuation.SchemeSliceEstimates

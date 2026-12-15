@@ -1,3 +1,90 @@
 projects	original	reading	layout	locals
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10	P.M91750	P.Vojta.A.AdelicShortVectorDichotomyProof	-	-
+project-01 project-02 project-04 project-05 project-06 project-07 project-08 project-09 project-12 project-zilber-pink	P.M70657	P.Vojta.A.AlgebraicSizeArithmeticReduction	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-12 project-zilber-pink	P.M34407	P.Vojta.A.AlgebraicSizeEstimateAssembly	-	w556550:SpanOfLiftAndSizeBounds w560482:AlgebraicSizeOfRegularRelation w625959:CountOfLift
+project-02 project-04 project-05 project-07 project-08 project-09	P.M85850	P.Vojta.A.AlgebraicSizeUnderBasisChange	-	-
+project-02 project-05	P.M16151	P.Vojta.A.ArithmeticAndEvaluationBoundProjections	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-09 project-10 project-zilber-pink	P.M88644	P.Vojta.B.BoundedIntegerPolynomialClosure	-	w728137:hProductSqBound w795580:hSumSupport
+project-02 project-04 project-05 project-09 project-10	P.M99342	P.Vojta.B.BoundedLinearSystemSolutions	-	-
+project-13	P.M10481	P.Vojta.B.BoundedPolynomialArithmeticLemmas	-	w795580:hSumSupport
 project-02 project-04 project-05 project-07 project-08 project-09 project-10 project-12	P.M29224	P.Vojta.C.ComputabilityOfGrowthAmplification	-	-
+project-05	P.M56221	P.Vojta.C.ComputableLeastCertificateSums	-	-
+project-06 project-07 project-08 project-12	P.M25993	P.Vojta.C.CoordinateBoundsFromPolynomialEstimates	-	-
+project-02 project-04 project-05 project-07 project-08 project-09 project-10 project-12	P.M58619	P.Vojta.C.CoordinateIntegralityFromIdealPowers	-	-
+project-02 project-04 project-05 project-06 project-09	P.M11986	P.Vojta.D.DerivationCoordinatesForPluriForms	-	-
+project-01 project-02 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-12	P.M98637	P.Vojta.D.DerivationDimensionBoundsIndependence	-	-
+project-01 project-02 project-03 project-04 project-05 project-09 project-10	P.M92417	P.Vojta.D.DerivationSizeViaPolynomialRelations	-	-
+project-01 project-02 project-03 project-04 project-05 project-09 project-10	P.M20996	P.Vojta.D.DerivationsOnFractionFields	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-zilber-pink	P.M30813	P.Vojta.D.DeterminantVolumeAndDerivationAlgebra	-	-
+project-11	P.M82343	P.Vojta.D.DiophantineHeightBoundStatements	-	v732650:IsRegularSystemWithTangentFrame v748001:ChartPresentation w370835:logPrimeNorm2 w449595:localHeightSum w497879:numCharts w536890:HasSmallPolynomialRelation
+project-11	P.M08193	P.Vojta.D.DominantSummandsAndIdealNorms	-	v801307:QuotientAndDeterminantSizeBounds w005260:ePlaces w038942:finite_place_integer_le_one3 w039206:weighted_log_sum_le_log_abs_norm w066048:hLPlacePos w101389:hBetaOutsideS w137697:hPlaceLogSumBound w153357:hNPlacePos w224482:hEOutsidePlaces w309742:hSupMEqN w373132:hCastNNeZero w387680:hThetaOutsideS w391890:hNormEq11 w424931:hLogPlaceDiffEq w440636:hLZeroNeZero w463900:hLogUpperUnitNormEq w484739:hThetaPlacePos w536155:hThetaPlaceEstimate w551013:hRLeHalfExp w578794:hThetaOutsidePlaces w581009:exists_finset_forall_eq_one_outside w613383:hLZeroOutsideS w631905:hTermLeSumAddR w649985:nPlaces w706792:hL0Eq w723073:hLZeroPlaceEstimate w735537:hSelectedLLeSup w757398:log_abs_norm_span_eq_neg_sum_log_sup w831177:thetaPlaces w851368:hUpperUnitNormNeZero w855649:hLogSupMNonpos w998055:hSpanXNormNeZero
+project-01 project-02 project-03 project-06 project-zilber-pink	P.M19990	P.Vojta.E.EffectiveAlgebraicDependenceBounds	-	w625959:CountOfLift
+project-11	P.M34407	P.Vojta.E.EffectiveAlgebraicSizeReductions	-	v074912:IsBounded3 v801307:QuotientAndDeterminantSizeBounds v834387:BoundedAlgebraicDependence w068381:BoundedLinearNormalization w536890:HasSmallPolynomialRelation w556550:SpanOfLiftAndSizeBounds w560482:AlgebraicSizeOfRegularRelation w625959:CountOfLift
+project-11	P.M51105	P.Vojta.E.EffectiveGrowthAndPolynomialBounds	-	w126701:diagonal3 w536890:HasSmallPolynomialRelation
 project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-12 project-zilber-pink	P.M51105	P.Vojta.E.EffectiveGrowthAndPolynomialPredicates	-	-
+project-01 project-02 project-03 project-04 project-05 project-09 project-10	P.M80889	P.Vojta.E.EffectiveNoetherNormalization	-	-
+project-06 project-07 project-08 project-12	P.M50987	P.Vojta.E.EffectiveNormalizationByLinearProjection	-	-
+project-07 project-08 project-12	P.M06258	P.Vojta.E.EffectivePolynomialBoundClosure	-	w220495:hValLe7 w618006:hFactorialLeTwoPowSq
+project-13	P.M83604	P.Vojta.E.EffectivePolynomialSizePredicates	-	-
+project-02 project-04 project-05 project-07 project-08 project-09	P.M55332	P.Vojta.E.EffectiveSpanBoundReduction	-	w556550:SpanOfLiftAndSizeBounds
+project-02 project-04 project-05 project-06 project-09	P.M67032	P.Vojta.E.EncodedPolynomialAndAtlasCertificates	-	-
+project-11	P.M54094	P.Vojta.E.ExceptionalHeightBoundStatements	-	v732650:IsRegularSystemWithTangentFrame v748001:ChartPresentation w214750:GaussianRayBounds w370835:logPrimeNorm2 w449595:localHeightSum w536890:HasSmallPolynomialRelation
+project-02 project-04 project-05 project-09	P.M08212	P.Vojta.F.FiniteSubalgebraLocalization	-	v108557:adjoinCoordinatesAndInv w389097:inv_aeval_mem_adjoin_coordinates_and_inv
+project-01 project-02 project-04 project-05 project-06 project-09	P.M17540	P.Vojta.G.GeneralTypeDegeneracyStatements	-	-
+project-13	P.M80674	P.Vojta.G.GrowthIterateAndLiftBounds	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-12 project-zilber-pink	P.M35996	P.Vojta.G.GrowthIterationAndJumpClosure	-	-
+project-11	P.M41329	P.Vojta.G.GrowthIterationAndJumpClosurePart2	-	v049081:pow_le_iterate_succ2 v073861:apply_le_of_bound v435866:factorial_le_iterate_succ2 v707039:add_le_of_common_bound v904578:mul_le_iterate_succ w001703:billion_le_third_iterate w016201:le_iterate w049585:holds_above_of_single_iterated_lift w059522:lift_of_next_power_iterate_le w089393:two_pow_le_iterate_succ w109543:growthAmplification_computable w111181:power_iterate_le_diagonal w126701:diagonal3 w188650:add_two_le_apply w230601:iterate_sequence_le_diagonal w375972:diagonal_iterate_le_iterate_add w397981:thousand_le_second_iterate w464388:apply_le_diagonal w519721:iterate_le_diagonal_of_le w598163:sequence_le_iterate_mul_add w726273:computable_iterate w738684:pow_le_iterate_succ_of_le_add_two w812168:is_growth_function_iterate_diagonal w858901:holds_above_next_iterate_of_lift w907279:iterate_le_iterate_add2
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-12 project-zilber-pink	P.M09773	P.Vojta.H.HeightInequalityStatements	-	v108557:adjoinCoordinatesAndInv
+project-01 project-02 project-03 project-05 project-06 project-07 project-08 project-09 project-zilber-pink	P.M04040	P.Vojta.H.HeightsUnderPolynomialMaps	-	w083233:hNatCastAbsLe w201631:hCoeffAbsSumNonneg w262670:PrimeUnder w463900:hLogBound
+project-13	P.M19430	P.Vojta.H.HomogenizationAndRootHeightBounds	-	w000881:hRoot w075085:hMaxProd w083233:hNatCastAbsLe w201631:hCoeffAbsSumNonneg w239453:hNormalizedCoeffs w262670:PrimeUnder w432456:hCoeffEstimate w728137:hCoeffSupProdNonneg w877358:AuxSection3 w969259:hPowMulSubLe
+project-04	P.M69403	P.Vojta.H.HyperellipticGeneralTypeModel	-	-
+project-01 project-02 project-04 project-05 project-06 project-10	P.M82910	P.Vojta.H.HypersurfaceCoordinateEvaluation	-	-
+project-11	P.M30125	P.Vojta.I.IdealElementsAndDominantPowerSums	-	v801307:QuotientAndDeterminantSizeBounds w143865:hnLower4 w220495:hValQuotientEq w375759:exists_mem_ideal_with_infinite_place_bounds w463900:hLogSumBound w694113:hYAtF w752010:hUCastNeZero w800715:hExpLeExpCDiv w814361:hExpNegLeInvBeta w940164:hExpCEq w974735:hValQuotientBound
+project-01 project-02 project-03 project-04 project-06 project-zilber-pink	P.M06258	P.Vojta.I.IntegerPolynomialBoundProperties	-	w220495:hValLe7 w618006:hFactorialLeTwoPowSq
+project-06 project-07 project-08 project-12	P.M38784	P.Vojta.I.IntegralRelationsFromBoundedSpans	-	-
+project-01 project-02 project-03 project-06	P.M68537	P.Vojta.I.IntegralityAfterIntegerShifts	-	-
+project-06 project-07 project-08 project-12	P.M84715	P.Vojta.I.IteratedAlgebraicSizeEstimates	-	-
+project-01 project-02 project-03 project-04 project-05 project-09 project-10	P.M31518	P.Vojta.I.IteratedArithmeticBoundsForEvaluation	-	-
+project-01 project-02 project-03 project-06	P.M77993	P.Vojta.I.IteratedNormalizationWithBoundedShifts	-	-
+project-02 project-04 project-05 project-09	P.M60377	P.Vojta.K.KaehlerTranscendenceDegree	-	-
+project-01 project-02 project-03 project-04 project-05 project-09 project-10	P.M99776	P.Vojta.L.LiftedCoordinateSizeBounds	-	-
+project-02 project-04 project-05 project-07 project-08 project-09 project-10 project-12	P.M05745	P.Vojta.L.LiftedMultipointWeightEstimates	-	w220781:hTotalBound
+project-05 project-09	P.M83234	P.Vojta.L.LinearAlgebraForCramerQuotients	-	w382661:hColEmbedding w487726:hColProperty w759487:hIdLeG
+project-11	P.M33114	P.Vojta.L.LocalHeightsAndIdealProductFormula	-	v801307:QuotientAndDeterminantSizeBounds w038942:finite_place_integer_le_one3 w356853:hSupPos w581009:exists_finset_forall_eq_one_outside w735537:hCoordLeSup w757398:log_abs_norm_span_eq_neg_sum_log_sup w872998:hSupLeOne
+project-04 project-05	P.M33793	P.Vojta.L.LocalPluriFormGenerator	-	-
+project-01 project-02 project-04 project-05 project-07 project-08 project-10	P.M61191	P.Vojta.L.LocalToGlobalPolynomialHeightBounds	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-zilber-pink	P.M49236	P.Vojta.L.LogHeightSubadditivity	-	-
+project-11	P.M84101	P.Vojta.L.LogHouseAndDenominatorIdeals	-	v801307:QuotientAndDeterminantSizeBounds w014629:hMem32 w047811:integer_log_height_norm_le_finrank_mul_house w159769:hLogHeightD w218934:exists_denominator_ideal_with_norm_bound w280082:hNormLe w300728:hmmNeBot w344011:hNormMem w391890:hFactor w409957:hDProp w416294:hUNeZero w440727:log_house_le_of_forall_infinite_place_le w476996:traceCenter w477261:hSpanMul w492223:hINormNeZero w561220:integer_log_height_norm_eq_sum_log w579870:hFinrankNonneg w692062:hNormNeZero w763320:log_house_le_iff_forall_infinite_place_le w767005:hDEq5 w770191:hSpanNeBot w779849:log_house_nonneg4 w808970:hzMem w809025:hDoNeZero w825967:infinite_place_le_exp_log_house2 w827351:hDNeZero w873682:log_abs_norm_span_eq_integer_log_height_norm
+project-11	P.M45836	P.Vojta.L.LogHouseBoundsForPolynomialEvaluation	-	v801307:QuotientAndDeterminantSizeBounds w047811:integer_log_height_norm_le_finrank_mul_house w092630:wittEval w177862:log_house_det_le_card_mul_add_factorial w205629:CharacteristicP w220495:hSignedProdBound w238956:log_house_eval_monomial_le_degree_mul w291279:integer_log_height_mul_le3 w291650:LogHouseProperties w474616:AdditionLaws w500956:integer_log_height_norm_eq_sum_log2 w640513:integer_log_height_eq_log_abs_of_ne_zero2 w676886:integer_log_height_mul_of_ne_zero w710942:coeff_eq_zero_of_no_small_relation w763320:log_house_le_iff_forall_infinite_place_le w779849:log_house_nonneg4 w796135:integer_log_height_nonneg w915451:log_house_le_log_house_mul_add w956097:integer_log_height_pow
+project-11	P.M83433	P.Vojta.M.MinimalPolynomialCoefficientRigidity	-	-
+project-04	P.M61857	P.Vojta.M.ModelRegularityImpliesValuativeRegularity	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-09 project-10 project-zilber-pink	P.M25757	P.Vojta.M.MonicRelationOverIndependentParameters	-	-
+project-01 project-02 project-03 project-06 project-zilber-pink	P.M84983	P.Vojta.M.MonicRemainderCoefficientBounds	-	-
+project-01 project-02 project-03 project-04 project-05 project-09 project-10	P.M57370	P.Vojta.M.MonicRootBoundsByFourierExtraction	-	-
+project-06 project-07 project-08 project-12	P.M50911	P.Vojta.M.MonicRootBoundsByFourierInversion	-	-
+project-13	P.M51896	P.Vojta.M.MultivariatePolynomialSizeBounds	-	w220495:hValLe7 w618006:hFactorialLeTwoPowSq
+project-01 project-02 project-03 project-06	P.M68602	P.Vojta.N.NonvanishingAtSmallIntegerPoints	-	-
+project-01 project-02 project-03 project-06	P.M44117	P.Vojta.N.NormalizationStepStatements	-	-
+project-04 project-05	P.M67662	P.Vojta.P.PluriFormSpanningRegularity	-	-
+project-06 project-07 project-08 project-12	P.M16114	P.Vojta.P.PolynomialBoundsViaRationalFunctionFields	-	-
+project-02 project-04 project-05 project-07 project-08 project-09 project-10 project-12	P.M98119	P.Vojta.P.PolynomialCoefficientSumCalculus	-	-
+project-01 project-02 project-03 project-04 project-05 project-09 project-10	P.M56796	P.Vojta.P.PolynomialDependenceViaFractionFields	-	-
+project-05 project-09	P.M06258	P.Vojta.P.PolynomialNormAndCoefficientBounds	-	w220495:hValLe7 w618006:hFactorialLeTwoPowSq
+project-02 project-03 project-04 project-05 project-07 project-08 project-09 project-12	P.M73354	P.Vojta.P.PrincipalOpenStatements	-	v108557:adjoinCoordinatesAndInv
+project-13	P.M23272	P.Vojta.P.ProductBoundForGrowthIterates	-	-
+project-01 project-02 project-04 project-05 project-06 project-09	P.M56807	P.Vojta.P.ProjectiveModelsAndGeneralType	-	-
+project-02 project-04 project-05 project-06 project-09	P.M31601	P.Vojta.R.RationalDerivationsFromDifferentials	-	-
+project-01 project-02 project-04 project-05 project-10	P.M99100	P.Vojta.R.RationalFunctionDerivationBasis	-	-
+project-11	P.M90466	P.Vojta.R.RationalMinorBoundsAndColoredPairs	-	v015178:selectedColumnDet w289413:PlacewiseDeterminantBound w300727:classifyCoords w440787:ratPlaceAbs w449595:localHeightSum
+project-01 project-02 project-03 project-04 project-05 project-09 project-10	P.M20268	P.Vojta.R.RegularSystemRelationExtraction	-	w560482:AlgebraicSizeOfRegularRelation
+project-01 project-02 project-03 project-04 project-05 project-09 project-10	P.M85732	P.Vojta.R.RelativeRelationsByPartialDifferentiation	-	-
+project-13	P.M19936	P.Vojta.R.RootAndPointHeightStatements	-	-
+project-01 project-02 project-03 project-04 project-05 project-06 project-07 project-08 project-09 project-10 project-zilber-pink	P.M46334	P.Vojta.R.RootHeightBounds	-	w000881:hRoot w075085:hMaxProd w239453:hNormalizedCoeffs w262670:PrimeUnder w432456:hCoeffEstimate w728137:hCoeffSupProdNonneg w969259:hPowMulSubLe
+project-11	P.M88220	P.Vojta.R.RootVariationAndRigidityEstimates	-	v879065:Elimination3 w199536:rootData2 w407061:growth3 w836271:AuxiliaryEstimates3
+project-02 project-04 project-05 project-09	P.M76159	P.Vojta.S.SignedPolynomialEncodingCorrectness	-	-
+project-06 project-07 project-08 project-12	P.M25546	P.Vojta.S.SpecializationBoundsFromRelations	-	-
+project-11	P.M31305	P.Vojta.S.SpecializationOfAuxiliaryEquations	-	v801307:QuotientAndDeterminantSizeBounds w071000:specialize_rename_inr_comp w081924:hSpecializeAdd w101214:auxiliaryRelations2 w317882:eval_two_specialize w377777:map_joint_eval w380003:specialize_rename_right w462571:hSpecializePow w575590:auxiliaryAssignment2 w621375:eval_auxiliary_equation_eq_zero w824710:parametricAuxiliaryEquation w878584:specialize_parametric_auxiliary_equation
+project-01 project-02 project-03 project-04 project-05 project-07 project-08 project-09 project-10 project-12	P.M78351	P.Vojta.S.SplitVariablePolynomialSizeBounds	-	-
+project-02 project-04 project-05 project-06 project-09	P.M98780	P.Vojta.T.TranscendenceDegreeOverRationals	-	-
+project-03 project-07 project-08 project-12	P.M68805	P.Vojta.U.UniformCountingByBoundedPolynomials	-	w428092:hMinpolyEq
+project-03 project-07 project-08 project-12	P.M78449	P.Vojta.U.UniformHeightCountingStatements	-	-

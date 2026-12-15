@@ -49,9 +49,9 @@ def modApproxLinearUpdate : Prop :=
 
 theorem mod_approx_linear_update : modApproxLinearUpdate := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hBoundC, -⟩ := coupling_laws_hold
-  obtain ⟨-, -, -, -, -, -, -, hMono, hAnd, -, -, -, -, hLast, -⟩ := height_prime_laws_hold
+  obtain ⟨-, -, -, -, -, -, -, hMem30, hAnd, -, -, -, -, hLast, -⟩ := height_prime_laws_hold
   intro A d n S σ _ _ Z p m α γ β χ T hDataZ hαγ hβ hT
-  refine hMono S _ _ _ _ (hAnd S _ _ _ _ hDataZ (hLast S β T hβ hT)) le_rfl ?_
+  refine hMem30 S _ _ _ _ (hAnd S _ _ _ _ hDataZ (hLast S β T hβ hT)) le_rfl ?_
   rintro P - ⟨⟨E, hE⟩, -, hu⟩
   exact ⟨_, hBoundC _ Z E p α γ β χ hE hαγ hu⟩
 
@@ -65,9 +65,9 @@ def modApproxMatrixImage : Prop :=
 
 theorem mod_approx_matrix_image : modApproxMatrixImage := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hBoundD, -⟩ := coupling_laws_hold
-  obtain ⟨-, -, -, -, -, -, -, hMono, hAnd, -⟩ := height_prime_laws_hold
+  obtain ⟨-, -, -, -, -, -, -, hMem30, hAnd, -⟩ := height_prime_laws_hold
   intro A d n S σ _ _ τ _ _ Z p m m' M hDataZ hM
-  refine hMono S _ _ _ _ (hAnd S _ _ _ _ hDataZ hM) le_rfl ?_
+  refine hMem30 S _ _ _ _ (hAnd S _ _ _ _ hDataZ hM) le_rfl ?_
   rintro P - ⟨⟨E, hE⟩, hs⟩
   let Φ := (M.map (Int.cast : ℤ → ZMod ((P : ℕ) ^ n))).mulVecLin.toAddMonoidHom
   refine ⟨_, hBoundD _ Z E p _ Φ hE hs fun ω => ?_⟩
@@ -75,7 +75,7 @@ theorem mod_approx_matrix_image : modApproxMatrixImage := by
   simp [Φ, Matrix.mulVec, dotProduct]
 
 private lemma sum_exp_errors_le_inv {σ : Type} [Fintype σ] {n : ℕ} {J t : ℝ} {z : σ → ℝ}
-    (hIndexJ : 20 ≤ J) (hlog : Real.log J ≤ t) (ht : 11 * (n : ℝ) + 20 ≤ t) (hz : ∀ α, t ^ 2 ≤ z α)
+    (hIndexJ : 20 ≤ J) (hLogBound28 : Real.log J ≤ t) (ht : 11 * (n : ℝ) + 20 ≤ t) (hz : ∀ α, t ^ 2 ≤ z α)
     (hcard : (Fintype.card σ : ℝ) ≤ J) :
     ∑ α, 2 * Real.exp (n * (11 * t) - z α) ≤ J⁻¹ := by
   have hJPos : 0 < J := by linarith
@@ -85,7 +85,7 @@ private lemma sum_exp_errors_le_inv {σ : Type} [Fintype σ] {n : ℕ} {J t : �
     gcongr
     rw [Real.log_pow]
     push_cast
-    nlinarith [hz α, mul_nonneg (hLogJNonneg.trans hlog) (by linarith : (0 : ℝ) ≤ t - 11 * n - 20)]
+    nlinarith [hz α, mul_nonneg (hLogJNonneg.trans hLogBound28) (by linarith : (0 : ℝ) ≤ t - 11 * n - 20)]
   calc ∑ α, 2 * Real.exp (n * (11 * t) - z α)
       ≤ Fintype.card σ * (2 * (J ^ 3)⁻¹) := by
         have h := Finset.sum_le_card_nsmul Finset.univ _ _ fun α _ => hExpBound α
@@ -97,13 +97,13 @@ private lemma sum_exp_errors_le_inv {σ : Type} [Fintype σ] {n : ℕ} {J t : �
 def scaleModApproxExistence : Prop :=
   ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n) {σ : Type} [Fintype σ] [DecidableEq σ]
       (b C : ℕ) (J t : ℝ) (Z : σ → IntRandomVariable) (z : σ → ℝ) (π : ℝ),
-    PrimeFrameScaleBounds S b J t → LargeScaleConditions n b C S.scaleParameter2 J t → ApproxProductUniform Z z π → (∀ α, t
+    PrimeFrameScaleBounds S b J t → LargeScaleConditions n b C S.degreeEstimateConstant J t → ApproxProductUniform Z z π → (∀ α, t
         ^ 2 ≤ z α) → (Fintype.card σ : ℝ) ≤ J →
     primeBlockLiftExistence S Z (π + J⁻¹) 0
 
 theorem scale_mod_approx_existence : scaleModApproxExistence := by
   intro A d n S σ _ _ b C J t Z z π hS hC hDataZ hz hcard
-  have hsum := sum_exp_errors_le_inv hC.hJLarge hC.log_two_le hC.htLarge.2.1 hz hcard
+  have hsum := sum_exp_errors_le_inv hC.hJLarge hC.hLogJLe2 hC.htLarge.2.1 hz hcard
   rw [← hS.width2] at hsum
   obtain ⟨B, hB, hE⟩ := mod_approx_of_product_uniform S Z z π hDataZ
   refine ⟨B, hB, fun P hP hPGood => ?_⟩

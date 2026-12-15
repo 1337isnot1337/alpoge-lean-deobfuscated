@@ -13,7 +13,7 @@ open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryThe
 
 theorem centered_coordinate_certificates : centeredCoordinateCertificates := by
   intro A d n W j z hz hz'
-  have hB := W.hGrowth3
+  have hB := W.explicitBounds
   have hTwentyLeT2 : (20 : ℝ) ≤ W.t := by
     have := hB.htLarge.2.1
     have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
@@ -22,8 +22,8 @@ theorem centered_coordinate_certificates : centeredCoordinateCertificates := by
   have hTMulBound := mul_le_mul_of_nonneg_right hB.htLarge.1 (by linarith : (0 : ℝ) ≤ W.t)
   have hC : (W.C : ℝ) * W.t ≤ z := by linarith
   have hJNonneg : (0 : ℝ) ≤ W.J := by linarith [hB.hJLarge]
-  have hZero : 0 ≤ z := by nlinarith
-  exact W.hValid4.exists_certificate W.hA j hC hz' (PrimeCoordinates.centeredCoord_nearly_uniform hJNonneg hZero 0)
+  have hZNonneg3 : 0 ≤ z := by nlinarith
+  exact W.scaleHyp.exists_certificate W.hA j hC hz' (PrimeCoordinates.centeredCoord_nearly_uniform hJNonneg hZNonneg3 0)
 
 theorem sixteen_mul_pow_le_scale {t J : ℝ} {b : ℕ} (ht : 20 ≤ t) (hpb : t ^ (10 * (b + 30)) ≤ J) (k : ℕ)
     (hk : k + 4 ≤ 10 * (b + 30)) : 16 * t ^ k ≤ J := by
@@ -64,9 +64,9 @@ theorem quadratic_scale_sum_bounds {t : ℝ} {b : ℕ} {Λ : Finset ℝ} (ht : 0
     _ ≤ 2 * t ^ 2 * (t ^ b) ^ 2 := mul_le_mul_of_nonneg_right hcard (by positivity)
     _ = 2 * t ^ 2 * t ^ (2 * b) := by ring
 
-theorem certificate_height_le_sq {t J κ z c₀ x : ℝ} {b C : ℕ} (ht : 20 ≤ t) (hb : 20 ≤ b) (hIndexJ : 20 ≤ J) (hZero : 0 ≤ z)
-    (hz : z ≤ 2 * J) (hKappaPos : 0 ≤ κ) (hκ : κ ≤ 2 * t ^ 2 * t ^ (2 * b)) (hx0 : 0 ≤ x) (hx : x + 1 ≤ t)
-    (hc0 : c₀ ≤ t ^ 2) (hCp : t ^ C ≤ J) (hpb : t ^ (10 * (b + 30)) ≤ J) :
+theorem certificate_height_le_sq {t J κ z c₀ x : ℝ} {b C : ℕ} (ht : 20 ≤ t) (hb : 20 ≤ b) (hIndexJ : 20 ≤ J) (hZNonneg3 : 0 ≤ z)
+    (hz : z ≤ 2 * J) (hKappaNonneg2 : 0 ≤ κ) (hκ : κ ≤ 2 * t ^ 2 * t ^ (2 * b)) (hx0 : 0 ≤ x) (hx : x + 1 ≤ t)
+    (hc0 : c₀ ≤ t ^ 2) (hPowCLe : t ^ C ≤ J) (hpb : t ^ (10 * (b + 30)) ≤ J) :
     (1 + 3 / √t) * (x + 1) * κ * z + 2 * t ^ 2 * (t ^ b * t ^ C + 2 * c₀ * (t ^ (b + 5)) ^ 2) ≤ J ^ 2 := by
   have hThreeLeSqrtT : (3 : ℝ) ≤ √t := by
     have : √(9 : ℝ) ≤ √t := Real.sqrt_le_sqrt (by linarith)
@@ -75,9 +75,9 @@ theorem certificate_height_le_sq {t J κ z c₀ x : ℝ} {b C : ℕ} (ht : 20 �
     rw [div_le_one (by linarith)]; exact hThreeLeSqrtT
   have e1 : (1 + 3 / √t) * (x + 1) ≤ 2 * t :=
     mul_le_mul (by linarith) hx (by positivity) (by norm_num)
-  have e2 := mul_le_mul e1 hκ hKappaPos (by positivity)
-  have hProductBound := mul_le_mul e2 hz hZero (by positivity)
-  have hTPowMulLeTPowJ : t ^ b * t ^ C ≤ t ^ b * J := mul_le_mul_of_nonneg_left hCp (by positivity)
+  have e2 := mul_le_mul e1 hκ hKappaNonneg2 (by positivity)
+  have hProductBound := mul_le_mul e2 hz hZNonneg3 (by positivity)
+  have hTPowMulLeTPowJ : t ^ b * t ^ C ≤ t ^ b * J := mul_le_mul_of_nonneg_left hPowCLe (by positivity)
   have hReplaceCZeroByTSq : 2 * c₀ * (t ^ (b + 5)) ^ 2 ≤ 2 * t ^ 2 * (t ^ (b + 5)) ^ 2 :=
     mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
   have hScaledSumBound : 2 * t ^ 2 * (t ^ b * t ^ C + 2 * c₀ * (t ^ (b + 5)) ^ 2) ≤
@@ -90,7 +90,7 @@ theorem certificate_height_le_sq {t J κ z c₀ x : ℝ} {b C : ℕ} (ht : 20 �
   have hTwoBAddThreePowMulJ := mul_le_mul_of_nonneg_right (sixteen_mul_pow_le_scale ht hpb (2 * b + 3) (by omega)) hJNonneg
   have hBAddTwoPowMulJ := mul_le_mul_of_nonneg_right (sixteen_mul_pow_le_scale ht hpb (b + 2) (by omega)) hJNonneg
   have hTwoBAddFourteenPow := sixteen_mul_pow_le_scale ht hpb (2 * b + 14) (by omega)
-  have hJLe : 4 * J ≤ J ^ 2 := by nlinarith
+  have hJLeSq : 4 * J ≤ J ^ 2 := by nlinarith
   have hsq : J ^ 2 = J * J := sq J
   linarith
 
@@ -114,7 +114,7 @@ theorem card_le_twice_fourth_power {c J : ℝ} (hIndexJ : 0 < J) (h : c * (J⁻�
   calc _ ≤ J ^ 2 * (2 * J ^ 2) := mul_le_mul_of_nonneg_right h (by positivity)
     _ = 2 * J ^ 4 := by ring
 
-theorem modular_error_le_inv_fourth {J t z : ℝ} {n p : ℕ} (hIndexJ : 20 ≤ J) (hlog : Real.log J ≤ t) (ht : 11 * (n : ℝ) + 20 ≤ t)
+theorem modular_error_le_inv_fourth {J t z : ℝ} {n p : ℕ} (hIndexJ : 20 ≤ J) (hLogBound28 : Real.log J ≤ t) (ht : 11 * (n : ℝ) + 20 ≤ t)
     (hz : t ^ 2 ≤ z) (hp : (p : ℝ) ≤ 2 * J ^ 10) :
     2 * (((p ^ n : ℕ)) : ℝ) / Real.exp z ≤ J⁻¹ ^ 4 := by
   have hJNonneg : 0 < J := by linarith
@@ -138,7 +138,7 @@ theorem modular_error_le_inv_fourth {J t z : ℝ} {n p : ℕ} (hIndexJ : 20 ≤ 
           rw [Real.exp_le_exp]
           push_cast
           have : (11 * (n : ℝ) + 5) * Real.log J ≤ t * t :=
-            mul_le_mul (by linarith) hlog (Real.log_nonneg (by linarith)) (by linarith)
+            mul_le_mul (by linarith) hLogBound28 (Real.log_nonneg (by linarith)) (by linarith)
           nlinarith
   rw [div_le_iff₀ (Real.exp_pos z)]
   calc 2 * (((p ^ n : ℕ)) : ℝ) = J⁻¹ ^ 4 * (2 * (((p ^ n : ℕ)) : ℝ) * J ^ 4) := by
@@ -156,7 +156,7 @@ theorem certificate_reduction_error_bound {t J e : ℝ} {b : ℕ} (ht : 20 ≤ t
   have hBAddFivePow := sixteen_mul_pow_le_scale ht hpb (b + 5) (by omega)
   have hp1 : (1 : ℝ) ≤ t ^ (b + 5) := one_le_pow₀ (by linarith)
   have hIndexJ : 1 ≤ J := by linarith
-  have hJLe : J ≤ J ^ 2 := by nlinarith
+  have hJLeSq : J ≤ J ^ 2 := by nlinarith
   have hJ2 : 8 * t ^ (b + 5) ≤ J ^ 2 := by linarith
   have hs : 8 * t ^ (b + 5) * e ≤ 1 := by
     calc 8 * t ^ (b + 5) * e ≤ J ^ 2 * J⁻¹ ^ 2 := mul_le_mul hJ2 he he0 (by positivity)
@@ -170,18 +170,18 @@ open Classical in
 theorem coordinate_approx_of_certificates : certificateToCoordinateApprox := by
   intro relativeDegreeError A d n W j z hz hz'
   obtain ⟨y, badLocus, err, ⟨fin, shiftedStep⟩, sl⟩ := relativeDegreeError W j z hz hz'
-  have hB := W.hGrowth3
+  have hB := W.explicitBounds
   simp only [Setup2.relativeDegreeError, Setup2.additiveDegreeError, Setup2.reductionError, Setup2.stepRadius]
   have hnNonneg : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hTwentyLeT : (20 : ℝ) ≤ W.t := by linarith [hB.htLarge.2.1]
   have hJNonneg : 0 < W.J := by linarith [hB.hJLarge]
-  have hZero : 0 ≤ z := by nlinarith
+  have hZNonneg3 : 0 ≤ z := by nlinarith
   have hκ : 0 ≤ ackermannBound2 W.t W.Λ ∧ ackermannBound2 W.t W.Λ ≤ 2 * W.t ^ 2 * W.t ^ (2 * W.b) :=
-    quadratic_scale_sum_bounds (by linarith) (eta_of_scale_bounds W.hValid4.exists_cubic_dominant) W.hValid4.mem W.hValid4.card
+    quadratic_scale_sum_bounds (by linarith) (eta_of_scale_bounds W.scaleHyp.hLogLarge) W.scaleHyp.mem W.scaleHyp.card
   have hj : ((j : ℕ) : ℝ) + 1 ≤ W.t := by
     have : ((j : ℕ) : ℝ) + 1 ≤ n := by exact_mod_cast Nat.succ_le_of_lt j.isLt
     linarith [hB.htLarge.2.1]
-  have hH := certificate_height_le_sq hTwentyLeT hB.hbLarge hB.hJLarge hZero hz' hκ.1 hκ.2 (Nat.cast_nonneg _) hj hB.htLarge.2.2
+  have hH := certificate_height_le_sq hTwentyLeT hB.hbLarge hB.hJLarge hZNonneg3 hz' hκ.1 hκ.2 (Nat.cast_nonneg _) hj hB.htLarge.2.2
     hB.hPowC hB.hPowB
   have hD := d.D_nonneg fin
   have hsum : ∑ P ∈ ArithBounds.scalePrimes W.J, err P * Real.log ((P : ℕ) : ℝ) ≤ W.J ^ 2 := by
@@ -222,7 +222,7 @@ theorem coordinate_approx_of_certificates : certificateToCoordinateApprox := by
     have h2 : ((P : ℕ) : ℝ) ≤ 2 * W.J ^ 10 := (Nat.le_floor_iff (by positivity)).1 hPInterval.2
     haveI : NeZero ((P : ℕ) ^ n) := ⟨pow_ne_zero _ P.2.ne_zero⟩
     obtain ⟨E, hENondegenerate, hPairBound⟩ := exists_nondegenerate_approx z ((P : ℕ) ^ n)
-    have hResultBound := (hPairBound hZero).trans (modular_error_le_inv_fourth hB.hJLarge hB.log_two_le hB.htLarge.2.1 hz h2)
+    have hResultBound := (hPairBound hZNonneg3).trans (modular_error_le_inv_fourth hB.hJLarge hB.hLogJLe2 hB.htLarge.2.1 hz h2)
     refine ⟨E, by unfold ArithBounds.NondegenerateModApprox; exact ⟨hENondegenerate, hResultBound⟩, ?_⟩
     exact (sl.red P h1 h2 hnot.1 E hENondegenerate hResultBound).trans
       (certificate_reduction_error_bound hTwentyLeT hB.hbLarge hB.hPowB (sl.low_digit_sum_nonneg P) hnot.2)

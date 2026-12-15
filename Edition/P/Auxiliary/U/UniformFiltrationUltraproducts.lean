@@ -32,7 +32,7 @@ variable {x y : ∀ i, Filtration2 (L i)}
 theorem ultraproduct_step (h : Filtration2.uniformlyApproximableAlong 𝒰 x) (a : ℝ) : (U.ultralimitFiltration x).step a = ⨅ b ∈ Set.Iio a, U.cls fun i => (x i).step b := by
   rw [ultralimitFiltration, dite_eq_left h]
 private theorem isUltraproductFiltration_limit (h : Filtration2.uniformlyApproximableAlong 𝒰 x) : FiltrationUltraproduct.isUltraproductFiltration U x (U.ultralimitFiltration x) := ⟨h, U.ultraproduct_step h⟩
-private theorem approximable_and_limit_eq {z : Filtration2 N} (h : FiltrationUltraproduct.isUltraproductFiltration U x z) : Filtration2.uniformlyApproximableAlong 𝒰 x ∧ U.ultralimitFiltration x = z := ⟨h.uniformly_approximable_translates, (U.isUltraproductFiltration_limit h.uniformly_approximable_translates).unique2 h⟩
+private theorem approximable_and_limit_eq {z : Filtration2 N} (h : FiltrationUltraproduct.isUltraproductFiltration U x z) : Filtration2.uniformlyApproximableAlong 𝒰 x ∧ U.ultralimitFiltration x = z := ⟨h.hNonzero14, (U.isUltraproductFiltration_limit h.hNonzero14).unique2 h⟩
 theorem ultraproduct_congr (h : ∀ᶠ i in (𝒰 : Filter I), x i = y i) : U.ultralimitFiltration x = U.ultralimitFiltration y := by
   by_cases hx : Filtration2.uniformlyApproximableAlong 𝒰 x
   · exact (U.approximable_and_limit_eq ((U.isUltraproductFiltration_limit hx).congr h)).2.symm

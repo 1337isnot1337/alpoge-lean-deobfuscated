@@ -104,7 +104,7 @@ theorem local_model_log_estimate {Z : σ → SampleDomain → ℤ} (l : ∀ α, 
   obtain ⟨g, hg⟩ := exists_renaming_coupling lF hLocMod
   rw [hF, total_variation_symm] at hg
   refine ⟨g, fun b α hb h hh => ?_⟩
-  set badLocus : SampleDomain → Prop := fun ω => rename2 g F ω ≠ fun α => Z α ω % (∏ b with c b = matrixBlock α, Q b : ℕ) with hBadCard
+  set badLocus : SampleDomain → Prop := fun ω => rename2 g F ω ≠ fun α => Z α ω % (∏ b with c b = matrixBlock α, Q b : ℕ) with hProb3
   have hLocBad : Loc badLocus := ((lF.rename2 g).pair2 hLocMod).comp fun v => v.1 ≠ v.2
   have hModEq : ∀ ω, ¬ badLocus ω → F (g.1.symm ω) α ≡ Z α ω [ZMOD Q b] := fun ω hω => by
     rw [show F (g.1.symm ω) α = _ from congrFun (not_not.1 hω) α]

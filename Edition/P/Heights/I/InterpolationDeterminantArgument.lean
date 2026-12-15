@@ -10,7 +10,7 @@ noncomputable section
 namespace CanonicalHeights2.P.InterpolationDeterminantArgument
 open Set Module Matrix
 
-theorem additional_joint_input_proof {T : Type} (W : Set T) (hW : W.Finite) (φ : T → ℂ) (N : Set T → Prop) (mono : ∀ A B, A ⊆ B → N B → N A) (emp : N ∅)
+theorem exists_radius_separating_two_large_sets {T : Type} (W : Set T) (hW : W.Finite) (φ : T → ℂ) (N : Set T → Prop) (mono : ∀ A B, A ⊆ B → N B → N A) (emp : N ∅)
     (pt : ∀ c ∈ W, N {w ∈ W | φ w = φ c}) (cast_val_of_dvd : ∀ s : Option (Fin 8 × Fin 8) → Set T, (∀ i, N (s i)) → ¬ W ⊆ ⋃ i, s i) :
     ∃ c ∈ W, ∃ ρ > (0 : ℝ), ¬ N {w ∈ W | 2 * ρ ≤ ‖φ w - φ c‖} ∧ ¬ N {w ∈ W | ‖φ w - φ c‖ ≤ ρ} := by
   let P : Set (T × T) := {p ∈ W ×ˢ W | ¬ N {w ∈ W | ‖φ w - φ p.1‖ ≤ ‖φ p.2 - φ p.1‖}}
@@ -51,7 +51,7 @@ theorem additional_joint_input_proof {T : Type} (W : Set T) (hW : W.Finite) (φ 
     obtain ⟨j, hj⟩ := key _ ((Complex.abs_im_le_norm _).trans_lt (not_le.1 h2))
     exact mem_iUnion.2 ⟨some (i, j), hy, hi, hj⟩
 
-theorem discriminant_estimates_le_bound (R C Z : ℕ) (hR : 1 ≤ R) (hC : R + 65536 ≤ C) (hDataZ : 2 ≤ Z) : ∃ ν J A : ℕ, 48 * Z ^ 2 * (C + 2) < A ∧ J * A ≤ 4 ^ ν ∧
+theorem exists_interpolation_parameters (R C Z : ℕ) (hR : 1 ≤ R) (hC : R + 65536 ≤ C) (hDataZ : 2 ≤ Z) : ∃ ν J A : ℕ, 48 * Z ^ 2 * (C + 2) < A ∧ J * A ≤ 4 ^ ν ∧
     (C * 4 ^ ν + J * 1 * (A * 4 ^ ν) + 1) ^ R < 2 ^ J ∧ ∀ K ≤ C * 4 ^ ν + J * 1 * (A * 4 ^ ν), (2 ^ ν * (2 * (1 + 65 * K) + 1) ^ R) ^ 2 ≤ Z ^ C ^ 4 := by
   obtain ⟨A, hA⟩ : ∃ A, A = 48 * Z ^ 2 * (C + 2) + 1 := ⟨_, rfl⟩
   have topGram : 1 ≤ Z ^ 2 := Nat.one_le_pow _ _ (by omega)
@@ -140,7 +140,7 @@ theorem fin {r r' A s C Z J : ℕ} {ρ D D' H w : ℝ} (hRhoPositive : 0 < ρ) (
   have t8 : (0 : ℝ) ≤ (Z - 1) * (r' * s) := mul_nonneg (by linarith) p.le
   nlinarith
 
-theorem int_dvd_of_zsmul_eq_cast {C : ℕ} (h : 4 ≤ C) : C ^ 4 ≤ (C ^ C ^ C ^ C ^ C).factorial :=
+theorem pow_four_le_tower_factorial {C : ℕ} (h : 4 ≤ C) : C ^ 4 ≤ (C ^ C ^ C ^ C ^ C).factorial :=
   (Nat.pow_le_pow_right (show 0 < C by omega) (h.trans (Nat.le_self_pow (pow_ne_zero _ (show C ≠ 0 by omega)) C))).trans (Nat.self_le_factorial _)
 
 theorem pairing5 {J : Type} (I : Finset J) (f g : J → ℝ) {a b : ℝ} (ha : 0 ≤ a) (h : ∀ i, a ≤ f i) (h0 : ∀ i, 0 ≤ g i) (h' : ∀ i, g i ≤ b) :
@@ -172,7 +172,7 @@ theorem hGramZero2 (y : Z → ι → K) (h : ∀ P : MvPolynomial ι K, (∀ a (
   have h5 := ev (Pi.single j 1)
   rw [h4, map_zero, Pi.single_eq_same, Pi.single_eq_of_ne n, mul_zero, add_zero] at h5
   exact zero_ne_one h5
-theorem upper_companion {J Z' : Type} [Finite J] (f : J → Z → K) (σ : Z' → Z) :
+theorem finrank_span_comp_le {J Z' : Type} [Finite J] (f : J → Z → K) (σ : Z' → Z) :
     finrank K (Submodule.span K (range fun j z => f j (σ z))) ≤ finrank K (Submodule.span K (range f)) := by
   have := Module.Finite.span_of_finite K (finite_range f)
   have e : Submodule.span K (range fun j z => f j (σ z)) = (Submodule.span K (range f)).map (LinearMap.funLeft K K σ) := by
@@ -181,24 +181,24 @@ theorem upper_companion {J Z' : Type} [Finite J] (f : J → Z → K) (σ : Z' �
   rw [e]
   exact Submodule.finrank_map_le _ _
 
-abbrev hasGraphSizeBound (e : ℕ) (y : Z → ι → K) : Submodule K (Z → K) := .span K (range fun (w : Fin e → ι) z => ∏ s, y z (w s))
+abbrev homogeneousMonomialSpan (e : ℕ) (y : Z → ι → K) : Submodule K (Z → K) := .span K (range fun (w : Fin e → ι) z => ∏ s, y z (w s))
 variable {y : Z → ι → K}
-theorem mul_mem_monomialSpan_add {a b : ℕ} {g g' : Z → K} (h : g ∈ hasGraphSizeBound a y) (h' : g' ∈ hasGraphSizeBound b y) : g * g' ∈ hasGraphSizeBound (a + b) y := by
-  have : hasGraphSizeBound a y * hasGraphSizeBound b y ≤ hasGraphSizeBound (a + b) y := by
+theorem mul_mem_monomialSpan_add {a b : ℕ} {g g' : Z → K} (h : g ∈ homogeneousMonomialSpan a y) (h' : g' ∈ homogeneousMonomialSpan b y) : g * g' ∈ homogeneousMonomialSpan (a + b) y := by
+  have : homogeneousMonomialSpan a y * homogeneousMonomialSpan b y ≤ homogeneousMonomialSpan (a + b) y := by
     rw [Submodule.span_mul_span]
     refine Submodule.span_mono ?_
     rintro _ ⟨_, ⟨w, rfl⟩, _, ⟨w', rfl⟩, rfl⟩
     exact ⟨Fin.append w w', funext fun z => by simp [Fin.prod_univ_add]⟩
   exact this (Submodule.mul_mem_mul h h')
-theorem coord_mem_monomialSpan_one (i : ι) : (fun z => y z i) ∈ hasGraphSizeBound 1 y := Submodule.subset_span ⟨fun _ => i, by simp⟩
-theorem exists_poly_of_mem_monomialSpan {e : ℕ} {g : Z → K} (h : g ∈ hasGraphSizeBound e y) : ∃ P : MvPolynomial ι K, ∀ z (c : K), P.eval (c • y z) = c ^ e * g z := by
+theorem coord_mem_monomialSpan_one (i : ι) : (fun z => y z i) ∈ homogeneousMonomialSpan 1 y := Submodule.subset_span ⟨fun _ => i, by simp⟩
+theorem exists_poly_of_mem_monomialSpan {e : ℕ} {g : Z → K} (h : g ∈ homogeneousMonomialSpan e y) : ∃ P : MvPolynomial ι K, ∀ z (c : K), P.eval (c • y z) = c ^ e * g z := by
   induction h using Submodule.span_induction with
   | mem g h => obtain ⟨w, rfl⟩ := h; exact ⟨∏ s, .X (w s), by simp [Finset.prod_mul_distrib]⟩
   | zero => exact ⟨0, by simp⟩
   | add g g' _ _ a b => exact a.elim fun P p => b.elim fun P' p' => ⟨P + P', by simp [p, p', mul_add]⟩
   | smul c g _ a => exact a.elim fun P p => ⟨.C c * P, fun z d => by simp [p, mul_left_comm]⟩
-def spanProductsNonzero (y : Z → ι → K) : Prop := ∀ a b, ∀ g ∈ hasGraphSizeBound a y, ∀ g' ∈ hasGraphSizeBound b y, g ≠ 0 → g' ≠ 0 → g * g' ≠ 0
-theorem hermitianDomain2 (exists_torsion_mul_eval_ne_zero : ∀ P P' : MvPolynomial ι K, (∀ a (c : K), (P * P').eval (c • y a) = 0) → (∀ a (c : K), P.eval (c • y a) = 0) ∨ ∀ a (c : K), P'.eval (c • y a) = 0) :
+def spanProductsNonzero (y : Z → ι → K) : Prop := ∀ a b, ∀ g ∈ homogeneousMonomialSpan a y, ∀ g' ∈ homogeneousMonomialSpan b y, g ≠ 0 → g' ≠ 0 → g * g' ≠ 0
+theorem span_products_nonzero_of_prime_vanishing (exists_torsion_mul_eval_ne_zero : ∀ P P' : MvPolynomial ι K, (∀ a (c : K), (P * P').eval (c • y a) = 0) → (∀ a (c : K), P.eval (c • y a) = 0) ∨ ∀ a (c : K), P'.eval (c • y a) = 0) :
     spanProductsNonzero y := by
   intro a b g h g' h' n n' e
   obtain ⟨P, p⟩ := exists_poly_of_mem_monomialSpan h
@@ -206,8 +206,8 @@ theorem hermitianDomain2 (exists_torsion_mul_eval_ne_zero : ∀ P P' : MvPolynom
   rcases exists_torsion_mul_eval_ne_zero P P' fun z c => by rw [map_mul, p, p', mul_mul_mul_comm, show g z * g' z = 0 from congrFun e z, mul_zero] with k | k
   · exact n (funext fun z => by simpa using (p z 1).symm.trans (k z 1))
   · exact n' (funext fun z => by simpa using (p' z 1).symm.trans (k z 1))
-theorem mul_prod_mem_and_ne_zero (d : spanProductsNonzero y) {I : Type} {a e : ℕ} {θ : Z → K} (h : θ ∈ hasGraphSizeBound a y) (s : Finset I) (g : I → Z → K) (hg : ∀ i, g i ∈ hasGraphSizeBound e y) :
-    θ * ∏ i ∈ s, g i ∈ hasGraphSizeBound (a + s.card * e) y ∧ (θ ≠ 0 → (∀ i, g i ≠ 0) → θ * ∏ i ∈ s, g i ≠ 0) := by
+theorem mul_prod_mem_and_ne_zero (d : spanProductsNonzero y) {I : Type} {a e : ℕ} {θ : Z → K} (h : θ ∈ homogeneousMonomialSpan a y) (s : Finset I) (g : I → Z → K) (hg : ∀ i, g i ∈ homogeneousMonomialSpan e y) :
+    θ * ∏ i ∈ s, g i ∈ homogeneousMonomialSpan (a + s.card * e) y ∧ (θ ≠ 0 → (∀ i, g i ≠ 0) → θ * ∏ i ∈ s, g i ≠ 0) := by
   induction s using Finset.cons_induction with
   | empty =>
     rw [Finset.prod_empty, mul_one, Finset.card_empty, zero_mul]
@@ -215,21 +215,21 @@ theorem mul_prod_mem_and_ne_zero (d : spanProductsNonzero y) {I : Type} {a e : �
   | cons i s hi ih =>
     rw [Finset.prod_cons, Finset.card_cons, add_mul, one_mul, ← add_assoc, mul_comm (g i), ← mul_assoc]
     exact ⟨mul_mem_monomialSpan_add ih.1 (hg i), fun a b => d _ _ _ ih.1 _ (hg i) (ih.2 a b) (b i)⟩
-theorem span_monomials_eq_coordinateSpan_pow (d : spanProductsNonzero y) {a : ℕ} {η θ : Z → K} (h : η ∈ hasGraphSizeBound a y) (h' : θ ∈ hasGraphSizeBound 1 y) (m : ℕ) : η * θ ^ m ∈ hasGraphSizeBound (a + m) y ∧ (η ≠ 0 → θ ≠ 0 → η * θ ^ m ≠ 0) := by
+theorem mul_pow_mem_and_ne_zero (d : spanProductsNonzero y) {a : ℕ} {η θ : Z → K} (h : η ∈ homogeneousMonomialSpan a y) (h' : θ ∈ homogeneousMonomialSpan 1 y) (m : ℕ) : η * θ ^ m ∈ homogeneousMonomialSpan (a + m) y ∧ (η ≠ 0 → θ ≠ 0 → η * θ ^ m ≠ 0) := by
   have := mul_prod_mem_and_ne_zero d h (Finset.range m) (fun _ => θ) fun _ => h'
   rw [Finset.prod_const, Finset.card_range, mul_one] at this
   exact ⟨this.1, fun a b => this.2 a fun _ => b⟩
 
-theorem intStep [Finite ι] (d : spanProductsNonzero y) {k m r : ℕ} (f : Fin r → Z → K) (B : Set Z) {ξ θ : Z → K} (hξ : ξ ∈ hasGraphSizeBound 1 y) (hθ : θ ∈ hasGraphSizeBound 1 y) (hPos14 : θ ≠ 0)
-    (sp : ∀ g ∈ hasGraphSizeBound (k + m) y, ∃ c : Fin r → K, ∀ w ∈ B, g w = ∑ l, c l * f l w) (gen : ∀ g ∈ hasGraphSizeBound (k + m) y, (∀ w ∈ B, g w = 0) → g = 0) :
-    ∃ S T : Matrix (Fin r) (Fin (finrank K (hasGraphSizeBound k y))) K, Function.Injective T.mulVec ∧ ∀ z : Fin r → Z, (∀ i, z i ∈ B ∧ θ (z i) ≠ 0) →
+theorem exists_matrices_for_eval_ratio_pow [Finite ι] (d : spanProductsNonzero y) {k m r : ℕ} (f : Fin r → Z → K) (B : Set Z) {ξ θ : Z → K} (hξ : ξ ∈ homogeneousMonomialSpan 1 y) (hθ : θ ∈ homogeneousMonomialSpan 1 y) (hPos14 : θ ≠ 0)
+    (sp : ∀ g ∈ homogeneousMonomialSpan (k + m) y, ∃ c : Fin r → K, ∀ w ∈ B, g w = ∑ l, c l * f l w) (gen : ∀ g ∈ homogeneousMonomialSpan (k + m) y, (∀ w ∈ B, g w = 0) → g = 0) :
+    ∃ S T : Matrix (Fin r) (Fin (finrank K (homogeneousMonomialSpan k y))) K, Function.Injective T.mulVec ∧ ∀ z : Fin r → Z, (∀ i, z i ∈ B ∧ θ (z i) ≠ 0) →
       (of fun i l => f l (z i)) * S = diagonal (fun i => (ξ (z i) / θ (z i)) ^ m) * (of fun i l => f l (z i)) * T := by
-  have : Module.Finite K (hasGraphSizeBound k y) := Module.Finite.span_of_finite K (finite_range _)
-  let η := Module.finBasis K (hasGraphSizeBound k y)
-  choose S hS using fun l => sp _ (span_monomials_eq_coordinateSpan_pow d (η l).2 hξ m).1
-  choose T hT using fun l => sp _ (span_monomials_eq_coordinateSpan_pow d (η l).2 hθ m).1
+  have : Module.Finite K (homogeneousMonomialSpan k y) := Module.Finite.span_of_finite K (finite_range _)
+  let η := Module.finBasis K (homogeneousMonomialSpan k y)
+  choose S hS using fun l => sp _ (mul_pow_mem_and_ne_zero d (η l).2 hξ m).1
+  choose T hT using fun l => sp _ (mul_pow_mem_and_ne_zero d (η l).2 hθ m).1
   refine ⟨(of S)ᵀ, (of T)ᵀ, (injective_iff_map_eq_zero (of T)ᵀ.mulVecLin).2 fun u hu => ?_, fun z hz => ?_⟩
-  · have p := span_monomials_eq_coordinateSpan_pow d (∑ l, u l • η l).2 hθ m
+  · have p := mul_pow_mem_and_ne_zero d (∑ l, u l • η l).2 hθ m
     refine funext (Fintype.linearIndependent_iff.1 η.linearIndependent u (Subtype.ext (by_contra fun n => p.2 n hPos14 (gen _ p.1 fun w hw => ?_))))
     have e : ∀ q, ∑ l, T l q * u l = 0 := congrFun hu
     have : ∑ l, u l * ((η l : Z → K) * θ ^ m) w = ∑ q, (∑ l, T l q * u l) * f q w := by
@@ -238,7 +238,7 @@ theorem intStep [Finite ι] (d : spanProductsNonzero y) {k m r : ℕ} (f : Fin r
       exact Finset.sum_congr rfl fun q _ => Finset.sum_congr rfl fun l _ => by ring
     simpa [e, Finset.sum_mul, mul_assoc] using this
   · ext i l
-    have e : ∀ S : Fin (finrank K (hasGraphSizeBound k y)) → Fin r → K, ((of fun i l => f l (z i)) * (of S)ᵀ) i l = ∑ q, S l q * f q (z i) := fun S => by
+    have e : ∀ S : Fin (finrank K (homogeneousMonomialSpan k y)) → Fin r → K, ((of fun i l => f l (z i)) * (of S)ᵀ) i l = ∑ q, S l q * f q (z i) := fun S => by
       rw [Matrix.mul_apply]
       exact Finset.sum_congr rfl fun q _ => mul_comm _ _
     have := (hz i).2

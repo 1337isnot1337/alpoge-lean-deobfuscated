@@ -132,14 +132,14 @@ theorem exists_chain_shiftedGlue_norm_le (V : M.F) {η : ℝ} (hη : 0 < η) : �
     (∀ j, C.c j = ⊤ ∨ C.c j = ⊥ ∨ ∃ a, C.c j = V.step a) ∧ norm2 (C.shift2 c V) ≤ η := by
   obtain ⟨n, hn⟩ := ((Filtration2.tendsto_dist_truncate V).eventually_lt_const (half_pos hη)).exists
   have hm : 0 < √(AuxiliaryTheory.mass2 (M.Sub Unit)) + 1 := by positivity
-  set δ := η / 2 / (√(AuxiliaryTheory.mass2 (M.Sub Unit)) + 1) with hDeltaPos
+  set δ := η / 2 / (√(AuxiliaryTheory.mass2 (M.Sub Unit)) + 1) with hDiffPos
   have hδ : 0 < δ := by positivity
   set Z := (V.truncate2 n).discretize δ 0 hδ with hDataZ
   have hDistLeEta : dist V Z ≤ η := by
     have h₁ := dist_triangle V (V.truncate2 n) Z
     have h₂ := Filtration2.dist_discretize_le (θ := 0) hδ (V.truncate2 n)
     have h₃ : δ * √(AuxiliaryTheory.mass2 (M.Sub Unit)) ≤ η / 2 := by
-      rw [hDeltaPos, div_mul_eq_mul_div, div_le_iff₀ hm]
+      rw [hDiffPos, div_mul_eq_mul_div, div_le_iff₀ hm]
       exact mul_le_mul_of_nonneg_left (by linarith) (half_pos hη).le
     linarith
   have step : ∀ a, Z.step a = (V.truncate2 n).step (δ * ⌈a / δ⌉) := fun a => by simp [hDataZ]

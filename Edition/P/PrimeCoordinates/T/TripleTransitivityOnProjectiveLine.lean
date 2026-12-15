@@ -1,6 +1,6 @@
 /- Reading edition
 Represents projective line points by vectors, uses a 2×2 determinant form to detect
-equality and track matrix action, and proves GL₂ acts triply transitively on distinct
+equality and track matrix action, and proves GL2 acts triply transitively on distinct
 points.
 -/
 

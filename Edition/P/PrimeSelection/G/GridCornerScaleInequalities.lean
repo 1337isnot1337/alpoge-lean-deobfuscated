@@ -15,8 +15,8 @@ private theorem grid_corner_numeric_bounds (b n : ℕ) (a e σ : ℝ) (hb' : (1 
     24 * (e / (2 * b) / (n * a) * σ) ≤ σ ∧ 3 * σ ≤ n * a * σ ∧
     8 * b * (n * a * σ * (e / (2 * b) / (n * a) * σ)) ≤ σ ^ 2 ∧ 1000 * b * n ≤ σ ∧
     b * (σ ^ 2 + e / (2 * b) * (e / (2 * b) / (n * a) * σ) + 2) < σ ^ 3 := by
-  set N := e / (2 * b) / (n * a) * σ with hNSpec
-  set Δ := e / (2 * b) * N with hDeltaAux3
+  set N := e / (2 * b) / (n * a) * σ with hNDef4
+  set Δ := e / (2 * b) * N with hDeltaDef3
   have hBPos : (0 : ℝ) < b := by linarith
   have ha0 : 0 < a := by linarith
   have hna : (3 : ℝ) ≤ n * a := by nlinarith
@@ -25,8 +25,8 @@ private theorem grid_corner_numeric_bounds (b n : ℕ) (a e σ : ℝ) (hb' : (1 
   have hSigmaPos : 0 < σ := by
     have : 0 < e ^ 2 * σ := lt_of_lt_of_le (by positivity) hK
     exact pos_of_mul_pos_right this (by positivity)
-  have hN : N = e * σ / (2 * b * (n * a)) := by rw [hNSpec]; field_simp
-  have hΔ : Δ = e ^ 2 * σ / (4 * b ^ 2 * (n * a)) := by rw [hDeltaAux3, hNSpec]; field_simp; ring
+  have hN : N = e * σ / (2 * b * (n * a)) := by rw [hNDef4]; field_simp
+  have hΔ : Δ = e ^ 2 * σ / (4 * b ^ 2 * (n * a)) := by rw [hDeltaDef3, hNDef4]; field_simp; ring
   have hNNonneg : 0 ≤ N := by positivity
   have hu : e / (2 * b) ≤ 1 / 8 := by
     rw [div_le_iff₀ (by positivity)]; nlinarith
@@ -39,10 +39,10 @@ private theorem grid_corner_numeric_bounds (b n : ℕ) (a e σ : ℝ) (hb' : (1 
     have : 16 * (320 * (b : ℝ) ^ 3 * n * a) ≤ σ := by
       nlinarith [mul_le_mul_of_nonneg_right hESqLeSixteenth hSigmaPos.le]
     nlinarith [mul_le_mul_of_nonneg_right hBLeCube (by positivity : (0 : ℝ) ≤ n)]
-  have hEightDeltaLe : 8 * Δ ≤ N := by rw [hDeltaAux3]; nlinarith
+  have hEightDeltaLe : 8 * Δ ≤ N := by rw [hDeltaDef3]; nlinarith
   refine ⟨?_, hEightDeltaLe, ?_, hTwentyFourNLeSigma, by nlinarith, ?_, by nlinarith, ?_⟩
   · rw [hΔ, le_div_iff₀ (by positivity)]; nlinarith
-  · rw [hDeltaAux3]; field_simp
+  · rw [hDeltaDef3]; field_simp
   · rw [hN]
     have : n * a * σ * (e * σ / (2 * b * (n * a))) = e * σ ^ 2 / (2 * b) := by field_simp
     rw [this, mul_div_assoc', div_le_iff₀ (by positivity)]

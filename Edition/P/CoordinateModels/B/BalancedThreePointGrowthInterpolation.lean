@@ -110,9 +110,9 @@ theorem saturated_of_lift_base (hγ : isAdmissibleWeight p γ) (hg : planeCurveH
     rcases hs with hs | ⟨t, rfl⟩
     exacts [graph_supportFiberLimit_off_support h hG O card_zeroOneInfinity.ge mem hs, graph_supportFiberLimit_primeField h hG O mem t]
   rw [bot, supportFiberLimit_congr p _ _ _ s fun v _ => (all v).2.2,
-    supportFiberLimit_even_weights T.hFirstCancel fun v _ => MetricCone.Orthogonal2.box T.hFirstCancel (hPointwise v).1 (T.keep.smul _),
-    supportFiberLimit_even_weights T.opposite fun v _ => (hPointwise v).2, sum_threePointValues, sum_threePointValues, ha, hb, ← pair_term_eq_of_same_subfamily h hG hg,
-    ← T.shift (supportFiberLimit_orthogonal T.hFirstCancel (fun v _ => (hPointwise v).1) s)]
+    supportFiberLimit_even_weights T.first_join_eq_zero fun v _ => MetricCone.Orthogonal2.box T.first_join_eq_zero (hPointwise v).1 (T.keep.smul _),
+    supportFiberLimit_even_weights T.second_opposite fun v _ => (hPointwise v).2, sum_threePointValues, sum_threePointValues, ha, hb, ← pair_term_eq_of_same_subfamily h hG hg,
+    ← T.shift (supportFiberLimit_orthogonal T.first_join_eq_zero (fun v _ => (hPointwise v).1) s)]
   rfl
 
 end AuxiliaryTheory.CoordinateModels.ThreePointGrowth

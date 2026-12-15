@@ -32,16 +32,16 @@ theorem exists_step_fibers_with_defect_bounds (hM : M.mass2 = 1) {ι : Type} [Fi
   set X := 𝒢 i₀
   have hc : ∀ i, Compatible3 X (𝒢 i) := h i₀
   obtain ⟨η, hη, hEtaBound⟩ := exists_truncated_step_projections hM hc h hε Finset.univ hε
-  obtain ⟨j₁, thresholdLeft, fibre⟩ := exists_uniform_approx_step_fiber hM X hη
-  obtain ⟨j₂, thresholdRight, fibreRight⟩ := exists_uniform_approx_step_fiber hM X.dualValuation hε
+  obtain ⟨j₁, threshold2, fibre⟩ := exists_uniform_approx_step_fiber hM X hη
+  obtain ⟨j₂, dualThreshold, fibreRight⟩ := exists_uniform_approx_step_fiber hM X.dualValuation hε
   set B := norm2 X.dualValuation.vectorStarAtInfinity + ε + (p + 1) / 2 * norm2 (X.dualValuation.f 0)
   have hB : 0 < B := add_pos_of_pos_of_nonneg (add_pos_of_nonneg_of_pos (normOf_nonneg _) hε)
     (mul_nonneg (by positivity) (normOf_nonneg _))
-  obtain ⟨ϱ, hScale, j, hj, j', hj', θ', hInt2, hJetDistLe⟩ := exists_scales_jet_pushforward_dist_le (p := p) hM (primeFieldProjectivePoints p K) (extendProjectiveFamily p X.coordinateSetoid) (first_two_slots_structure X)
+  obtain ⟨ϱ, hScale, j, hj, j', hj', θ', hThetaCondition, hJetDistLe⟩ := exists_scales_jet_pushforward_dist_le (p := p) hM (primeFieldProjectivePoints p K) (extendProjectiveFamily p X.coordinateSetoid) (first_two_slots_structure X)
     (isOpposite_f_h X 1).symm (forall_mem_prime_projective_image fun s => by rw [extend_apply_projective_embedding]; exact (X.compatible_refl.cancels_plane_projective_values s).1)
-    (div_pos hε hB) (max j₁ j₂) (max thresholdLeft thresholdRight)
+    (div_pos hε hB) (max j₁ j₂) (max threshold2 dualThreshold)
   obtain ⟨Φ₀, H₀, pos, -, bounded_images_form_sublattice⟩ := fibre j' (le_of_max_le_left hj') ϱ (le_of_max_le_left hScale) 0 ⟨le_rfl, one_pos⟩
-  obtain ⟨Ψ, hPsiMem2, pos', -, -⟩ := fibreRight j (le_of_max_le_right hj) ϱ (le_of_max_le_right hScale) θ' hInt2
+  obtain ⟨Ψ, hPsiMem2, pos', -, -⟩ := fibreRight j (le_of_max_le_right hj) ϱ (le_of_max_le_right hScale) θ' hThetaCondition
   rw [← projective_sum_eq_support_limit, ← corrected_basis_value_eq_graded_jet hM, ← swapped_basis_value_eq_graded_jet hM, ← H₀, ← hPsiMem2, ← EquivariantFamilyData.sig, ← EquivariantFamilyData.sig] at hJetDistLe
   obtain ⟨Φ, D, cut, small⟩ := hEtaBound Φ₀
   refine ⟨Φ, Ψ, step_bound_mono (cut.bounded_images_form_sublattice 0 bounded_images_form_sublattice) hε.le, fun i n hn => ?_, ?_⟩
@@ -69,11 +69,11 @@ theorem exists_step_fibers_map_gram_bound (hM : M.mass2 = 1) (d : EquivariantDim
   obtain ⟨hV, hV'⟩ := affine_compatible_map_V hX
   obtain ⟨witness, Fibre⟩ := exists_shifts_gram_jet_le hM (first_two_slots_structure X) (isOpposite_f_h X 1).symm (primeFieldInterp X.coordinateSetoid) (cancels_on_steps_genericFiber X) (0 : K)
     d.toDimensionPreservingMap (hV ▸ hV' ▸ X'.opposite_V :) z (hV ▸ hV' ▸ hz :) hε
-  obtain ⟨j₁, thresholdLeft, fibre⟩ := exists_uniform_approx_step_fiber hM X hε
-  obtain ⟨j₂, thresholdRight, fibreRight⟩ := exists_uniform_approx_step_fiber hM X.dualValuation hε
-  obtain ⟨θ, hθ, θ', hInt2, le⟩ := Fibre (max witness (max thresholdLeft thresholdRight)) (le_max_left _ _) (max j₁ j₂)
-  obtain ⟨Φ, hPhiMem2, pos, var, -⟩ := fibre _ (le_max_left j₁ j₂) _ (le_max_of_le_right (le_max_left thresholdLeft thresholdRight)) θ hθ
-  obtain ⟨Ψ, hPsiMem2, pos', var', -⟩ := fibreRight _ (le_max_right j₁ j₂) _ (le_max_of_le_right (le_max_right thresholdLeft thresholdRight)) θ' hInt2
+  obtain ⟨j₁, threshold2, fibre⟩ := exists_uniform_approx_step_fiber hM X hε
+  obtain ⟨j₂, dualThreshold, fibreRight⟩ := exists_uniform_approx_step_fiber hM X.dualValuation hε
+  obtain ⟨θ, hθ, θ', hThetaCondition, le⟩ := Fibre (max witness (max threshold2 dualThreshold)) (le_max_left _ _) (max j₁ j₂)
+  obtain ⟨Φ, hPhiMem2, pos, var, -⟩ := fibre _ (le_max_left j₁ j₂) _ (le_max_of_le_right (le_max_left threshold2 dualThreshold)) θ hθ
+  obtain ⟨Ψ, hPsiMem2, pos', var', -⟩ := fibreRight _ (le_max_right j₁ j₂) _ (le_max_of_le_right (le_max_right threshold2 dualThreshold)) θ' hThetaCondition
   rw [← corrected_basis_value_eq_graded_jet hM, ← swapped_basis_value_eq_graded_jet hM, ← hPhiMem2, ← hPsiMem2] at le
   exact ⟨Φ, Ψ, fun Z => slot_mono (pos Z) hε.le, var, fun Z => slot_mono (pos' Z) hε.le, var', le⟩
 

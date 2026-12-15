@@ -50,16 +50,16 @@ instance instProbabilityIteratedSymmetricLaw (c : ℕ → ℝ) : ∀ n, IsProbab
   | 0 => inferInstanceAs (IsProbabilityMeasure (Measure.dirac 0))
   | n + 1 => have := instProbabilityIteratedSymmetricLaw c n; inferInstanceAs (IsProbabilityMeasure (iteratedSymmetricLaw c n ∗ _))
 
-variable {c : ℕ → ℝ} (pos : ∀ n, 0 ≤ c n) (hStep5 : ∀ n, 2 * c (n + 1) ≤ c n)
-include pos hStep5
+variable {c : ℕ → ℝ} (pos : ∀ n, 0 ≤ c n) (hTwiceSuccLe : ∀ n, 2 * c (n + 1) ≤ c n)
+include pos hTwiceSuccLe
 
 theorem iteratedLaw_interval_bound (n : ℕ) : HasBoundedFibers (iteratedSymmetricLaw c n) (2 * c n) (2⁻¹ ^ n) := by
   induction n with
   | zero => exact fun _ => by simpa using prob_le_one
-  | succ n ih => exact pow_succ (2⁻¹ : ℝ≥0∞) n ▸ (ih.conv_symmetricLaw_half (pos n)).mono (hStep5 n)
+  | succ n ih => exact pow_succ (2⁻¹ : ℝ≥0∞) n ▸ (ih.conv_symmetricLaw_half (pos n)).mono (hTwiceSuccLe n)
 
 theorem iteratedLaw_interval_bound_of_le {n m : ℕ} (h : n ≤ m) : HasBoundedFibers (iteratedSymmetricLaw c m) (2 * c n) (2⁻¹ ^ n) := by
   induction m, h using Nat.le_induction with
-  | base => exact iteratedLaw_interval_bound pos hStep5 n
+  | base => exact iteratedLaw_interval_bound pos hTwiceSuccLe n
   | succ m _ ih => rw [iteratedSymmetricLaw, Measure.conv_comm]; exact ih.conv_probability_left _
 end AuxiliaryTheory.PrimeCoordinates.ProjectiveTripleExtensions

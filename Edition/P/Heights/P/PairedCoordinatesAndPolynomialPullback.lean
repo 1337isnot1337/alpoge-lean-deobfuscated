@@ -11,7 +11,7 @@ namespace CanonicalHeights2.P.ThetaPairRecognition
 open MvPolynomial
 section
 variable {k I I' : Type} [Field k] (e : k →+* ℂ)
-theorem degree_scaleCols_le [Infinite k] {x : I → k} {x' : I' → k} {P : MvPolynomial (I ⊕ I') k} (h : ∀ c c' : k, eval (Sum.elim (c • x) (c' • x')) P = 0) (s s' : ℂ) :
+theorem eval_two_smul_eq_zero_of_base_field [Infinite k] {x : I → k} {x' : I' → k} {P : MvPolynomial (I ⊕ I') k} (h : ∀ c c' : k, eval (Sum.elim (c • x) (c' • x')) P = 0) (s s' : ℂ) :
     eval₂ e (Sum.elim (s • (e ∘ x)) (s' • (e ∘ x'))) P = 0 := by
   obtain ⟨R, hR⟩ : ∃ R : MvPolynomial Bool k, ∀ (L : Type) [Field L] (j : k →+* L) (v : Bool → L),
       eval₂ j v R = eval₂ j (Sum.elim (v true • (j ∘ x)) (v false • (j ∘ x'))) P :=
@@ -29,7 +29,7 @@ theorem hEvalEq7 {x : I → k} {x' : I' → k} {P : MvPolynomial (I ⊕ I') k} (
 theorem nz {η : I → k} (h : η ≠ 0) : e ∘ η ≠ 0 := fun z => h (funext fun i => (map_eq_zero e).1 (congrFun z i))
 theorem inv2 {x y : I → ℂ} {c : ℂ} (h : x ≠ 0) (q : x = c • y) : y = c⁻¹ • x := by
   rw [q, inv_smul_smul₀ fun z => h (by rw [q, z, zero_smul])]
-theorem admissible_of_choice {η x : I → k} (h : η ≠ 0) {s s' : ℂ} {p : I → ℂ} (q : e ∘ η = s • p) (r : p = s' • (e ∘ x)) : ∃ c : k, c ≠ 0 ∧ η = c • x := by
+theorem exists_nonzero_smul_of_proportional_chain {η x : I → k} (h : η ≠ 0) {s s' : ℂ} {p : I → ℂ} (q : e ∘ η = s • p) (r : p = s' • (e ∘ x)) : ∃ c : k, c ≠ 0 ∧ η = c • x := by
   obtain ⟨i, hi⟩ := Function.ne_iff.1 h
   rw [r, smul_smul] at q
   have q' : ∀ j, e (η j) = s * s' * e (x j) := congrFun q
@@ -68,7 +68,7 @@ theorem pull (m : MvPolynomial (Σ _ : Bool, I ⊕ I') ℂ) (c : Bool → ℂ) :
     fun p p' => (eval₂Hom_bind₁ (RingHom.id ℂ) _ _ m).trans (congrArg (eval₂ (RingHom.id ℂ) · m) (funext fun ⟨b, i⟩ => by cases b <;> cases i <;> simp [selectCoordinateBlock]))
   exact ⟨_, a, fun p p' s s' => by simp only [a, select_coordinate_block_smul, Pi.smul_apply, smul_eq_mul, mul_assoc]⟩
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [Fintype I] {f : E → I → ℂ}
-theorem joinedRays (h : Differentiable ℂ f) (u t : E) : DifferentiableAt ℂ (fun s : ℂ => f (u + s • t)) 0 := by fun_prop
+theorem differentiable_at_zero_along_line (h : Differentiable ℂ f) (u t : E) : DifferentiableAt ℂ (fun s : ℂ => f (u + s • t)) 0 := by fun_prop
 theorem differentiable_select_coordinate_block [Fintype I'] {f' : E → I' → ℂ} (h : Differentiable ℂ f) (h' : Differentiable ℂ f') (b : Bool) : Differentiable ℂ fun z => selectCoordinateBlock (f z) (f' z) b :=
   differentiable_pi.2 fun i => by
     cases b <;> cases i
@@ -77,7 +77,7 @@ end
 
 variable {g : ℕ} {Λ : AddSubgroup (Fin g → ℂ)} (h : Submodule.span ℝ (Λ : Set (Fin g → ℂ)) = ⊤)
 include h
-theorem dense_torsion : Dense {z : Fin g → ℂ | ∃ n : ℕ, n ≠ 0 ∧ n • z ∈ Λ} := fun z => by
+theorem dense_lattice_divisible_hull : Dense {z : Fin g → ℂ | ∃ n : ℕ, n ≠ 0 ∧ n • z ∈ Λ} := fun z => by
   induction (h.ge Submodule.mem_top : z ∈ _) using Submodule.span_induction with
   | mem x m => exact subset_closure ⟨1, one_ne_zero, by rwa [one_smul]⟩
   | zero => exact subset_closure ⟨1, one_ne_zero, by rw [smul_zero]; exact Λ.zero_mem⟩

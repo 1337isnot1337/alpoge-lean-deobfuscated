@@ -27,7 +27,7 @@ theorem fin (A : AddSubgroup K) {m : ℕ} (m0 : 0 < m) : Finite (A ⧸ (nsmulAdd
     rw [map_nsmul, map_sub, b.equivFun.apply_symm_apply]
     exact funext fun l => (nsmul_eq_mul _ _).trans (w l).symm)
   exact (congrArg Subtype.val this).trans (sub_eq_neg_add _ _)
-theorem reduction_main {n t : ℕ} {O : Type} [CommRing O] [Algebra O K] (R : Subalgebra O K) (t0 : 0 < t) : ∃ T : Finset (GL (Fin n) K), ∀ g : GL (Fin n) K,
+theorem exists_finite_coset_cover_of_denominators {n t : ℕ} {O : Type} [CommRing O] [Algebra O K] (R : Subalgebra O K) (t0 : 0 < t) : ∃ T : Finset (GL (Fin n) K), ∀ g : GL (Fin n) K,
     (∀ i j, (t : K) * g.val i j ∈ R ∧ (t : K) * (g⁻¹).val i j ∈ R) → ∃ g₀ ∈ T, ∃ u : GL (Fin n) R, g.val = g₀.val * u.val.map (algebraMap _ K) := by
   let A := R.toSubring.toAddSubgroup
   have := fin A (Nat.mul_pos t0 t0)

@@ -89,9 +89,9 @@ theorem exp_scale_shift {i : ℕ} (hIndexJ : 1 ≤ R.J i) : Real.exp (chainIndex
   Real.exp_log (zero_lt_one.trans_le (one_le_scale_shift_factor hIndexJ))
 
 theorem tendsto_scale_shift_div_J : Tendsto (fun i => chainIndex R i / R.J i) (R.U : Filter ℕ) (𝓝 0) := by
-  have hlog : Tendsto (fun i => 14 * (Real.log (R.J i) / R.J i)) (R.U : Filter ℕ) (𝓝 0) := by
+  have hLogBound28 : Tendsto (fun i => 14 * (Real.log (R.J i) / R.J i)) (R.U : Filter ℕ) (𝓝 0) := by
     simpa using (Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp (tendsto_scale_atTop (R := R))).const_mul 14
-  refine squeeze_zero' ?_ ?_ hlog
+  refine squeeze_zero' ?_ ?_ hLogBound28
   · filter_upwards [tendsto_scale_atTop.eventually_ge_atTop 1] with i hIndexJ
     exact div_nonneg (Real.log_nonneg (one_le_scale_shift_factor hIndexJ)) (zero_le_one.trans hIndexJ)
   · filter_upwards [tendsto_scale_atTop.eventually_ge_atTop 2] with i hIndexJ
@@ -133,7 +133,7 @@ theorem withinBounds_fin_of_eventually (hP : ∀ᶠ i in (R.U : Filter ℕ), P i
 theorem eventually_prime_pow_exp_bounds (hP : ∀ᶠ i in (R.U : Filter ℕ), P i ∈ R.joinShiftedUnit i) {z : ℕ → ℝ} (hz : R.AdmissibleLogWidth z) (r : ℕ) :
     ∀ᶠ i in (R.U : Filter ℕ), 1 ≤ P i ^ r ∧ R.J i * (P i ^ r : ℕ) ≤ Real.exp (z i) := by
   filter_upwards [hP, hz.1, tendsto_scale_atTop.eventually_ge_atTop 2,
-    (Real.tendsto_log_atTop.comp tendsto_scale_atTop).eventually_ge_atTop ((11 * r + 1 : ℕ) : ℝ)] with i hi hz hIndexJ hlog
+    (Real.tendsto_log_atTop.comp tendsto_scale_atTop).eventually_ge_atTop ((11 * r + 1 : ℕ) : ℝ)] with i hi hz hIndexJ hLogBound28
   obtain ⟨hprime, -, hPrimeAux, -⟩ := R.mem_coefficient_window_iff hi (one_le_two.trans hIndexJ)
   have hpos : 0 < R.J i := two_pos.trans_le hIndexJ
   refine ⟨Nat.one_le_pow _ _ hprime.pos, ?_⟩
@@ -143,7 +143,7 @@ theorem eventually_prime_pow_exp_bounds (hP : ∀ᶠ i in (R.U : Filter ℕ), P 
     _ = Real.exp ((11 * r + 1 : ℕ) * Real.log (R.J i)) := by rw [Real.exp_nat_mul, Real.exp_log hpos]
     _ ≤ Real.exp (Real.log (R.J i) ^ 2) := by
       rw [sq]
-      exact Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hlog (Real.log_nonneg (one_le_two.trans hIndexJ)))
+      exact Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hLogBound28 (Real.log_nonneg (one_le_two.trans hIndexJ)))
     _ ≤ Real.exp (z i) := Real.exp_le_exp.2 hz
 
 def differenceQuotient (Q : ℕ → ℕ) (X X₂ : IntegerProcess) : IntegerProcess := fun i ω => (X₂ i ω - X i ω) / Q i

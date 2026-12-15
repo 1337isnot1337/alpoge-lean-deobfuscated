@@ -50,9 +50,9 @@ theorem copied_val_le_regrouped_val {Q : Type} (F : TensorValuation Q) [Fintype 
   · rw [ite_eq_left hz, one_mul]
     exact congrArg (replicate3 T A) (funext fun p => hz _ p.1 p.2 rfl)
   · rw [ite_eq_right hz, zero_mul, push, replicated_tensor_apply T a₀]
-    refine ite_eq_right fun imported_bound_spec => hz fun p v a ha => ?_
-    have h1 := imported_bound_spec v a
-    have h2 := imported_bound_spec v (σ p v)
+    refine ite_eq_right fun hCondition => hz fun p v a ha => ?_
+    have h1 := hCondition v a
+    have h2 := hCondition v (σ p v)
     rw [ha] at h1
     rw [hσ p v a ha] at h2
     exact h1.trans h2.symm
@@ -101,17 +101,17 @@ theorem flat_val_fiber_diagonal (G : Flat) [Fintype A] [Fintype P] [DecidableEq 
   simp [nodePositions]
 
 theorem flat_val_le_average_translates (G : Flat) {ι : Type} [Fintype ι] [Nonempty ι] (T : (∀ v, X v) → ℚ) (y : ι → V → EuclideanPlane)
-    (o : ι → EuclideanPlane) (meanVector : V → EuclideanPlane) (hm : ∀ v, ∑ i, (y i v - o i) = (Fintype.card ι : ℝ) • meanVector v) :
-    Fintype.card ι * G.val (mkLabeled T meanVector) ≤ ∑ i, G.val (mkLabeled T (y i)) := by
+    (o : ι → EuclideanPlane) (meanDisplacement : V → EuclideanPlane) (hm : ∀ v, ∑ i, (y i v - o i) = (Fintype.card ι : ℝ) • meanDisplacement v) :
+    Fintype.card ι * G.val (mkLabeled T meanDisplacement) ≤ ∑ i, G.val (mkLabeled T (y i)) := by
   have hN : (0 : ℝ) < Fintype.card ι := by exact_mod_cast Fintype.card_pos
   have h := (G.convexOn_val T).map_sum_le (t := univ) (w := fun _ => (Fintype.card ι : ℝ)⁻¹)
     (p := fun i v => y i v + -o i) (fun _ _ => by positivity) (by simp [hN.ne']) fun _ _ => trivial
-  have hIntegralZero : ∑ i, (Fintype.card ι : ℝ)⁻¹ • (fun v => y i v + -o i) = meanVector := funext fun v => by
+  have hAverageEq : ∑ i, (Fintype.card ι : ℝ)⁻¹ • (fun v => y i v + -o i) = meanDisplacement := funext fun v => by
     simp only [Finset.sum_apply, Pi.smul_apply, ← smul_sum, ← sub_eq_add_neg, hm, smul_smul,
       inv_mul_cancel₀ hN.ne', one_smul]
-  have hStepError : ∀ i, G.val (mkLabeled T fun v => y i v + -o i) = G.val (mkLabeled T (y i)) := fun i =>
+  have hValTranslate : ∀ i, G.val (mkLabeled T fun v => y i v + -o i) = G.val (mkLabeled T (y i)) := fun i =>
     G.val_translate (mkLabeled T (y i)) _
-  simp only [hIntegralZero, hStepError, smul_eq_mul, ← mul_sum] at h
+  simp only [hAverageEq, hValTranslate, smul_eq_mul, ← mul_sum] at h
   rwa [le_inv_mul_iff₀ hN] at h
 
 end AuxiliaryTheory.PlanarValuation.FlatValuationAveraging

@@ -53,7 +53,7 @@ theorem upperTail_le_coordinateTail : S.toIntegerGrading.upperTail N ≤ S.aggre
 
 theorem lowerTail_le_coordinateTail : S.toIntegerGrading.lowerTail (-N) ≤ S.aggregate N := by
   rw [coordinateTail_eq_lower]
-  exact iSup₂_mono fun l _ => le_iSup_of_le 0 (by rw [S.map_zero6, one_mul])
+  exact iSup₂_mono fun l _ => le_iSup_of_le 0 (by rw [S.V_zero, one_mul])
 
 theorem dim_lowerTail_eq_upperTail (i : ℤ) : FiniteRankModel.size2 (S.toIntegerGrading.lowerTail (-i)) = FiniteRankModel.size2 (S.toIntegerGrading.upperTail i) := by
   rw [← dim_endoMap_unit (S.lower_signed_family.scaleParameter 1), ← dim_endoMap_unit (S.upper_signed_family.scaleParameter 1) (S.toIntegerGrading.upperTail i)]

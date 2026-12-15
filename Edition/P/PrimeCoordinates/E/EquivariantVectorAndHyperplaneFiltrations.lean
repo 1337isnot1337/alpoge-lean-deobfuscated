@@ -148,24 +148,24 @@ theorem hyperplane_add_shear_invariant : hyperplaneElement W ι (coordForm2 p 0 
 def final_consequence (W : ResidueClosureModel p) [W.IsDense] (ι : ℕ ↪ ℕ) : EquivariantFiltrationPair (act2 W ι) where
   F d := partitionValue W (tripleForm p ι d)
   H := hyperplaneElement W ι
-  actionEqLeft g d _ := by rw [arithmeticAction_apply2, smul_partitionElement _ (triple_form_loc d), reindex_apply_linear_form]
-  actionEq g _ hφ := reindex_smul_hyperplaneElement g hφ
+  F_equivariant g d _ := by rw [arithmeticAction_apply2, smul_partitionElement _ (triple_form_loc d), reindex_apply_linear_form]
+  G_equivariant g _ hφ := reindex_smul_hyperplaneElement g hφ
   F_smul_weight c d hc := by rw [linear_form_smul, partitionElement_mul_nonzero hc]
   H_smul_weight _ φ hc := hyperplaneElement_smul hc φ
   mean := (polar_partitionElement (triple_form_loc _)).mean2
   of_equiv2 := by
     rw [basis_partition_eq_singleton, hyperplaneElement_coord_dual]
     exact partition_index_opposite _
-  hLineRel := (partitionElement_pair_of_indep (nondegenerate_pair_iff.1 (nondegenerate_pair_linear_forms linearIndependent_first_two)).2.2).2
-  hFirstInner := by
+  inner_zero_left3 := (partitionElement_pair_of_indep (nondegenerate_pair_iff.1 (nondegenerate_pair_linear_forms linearIndependent_first_two)).2.2).2
+  inner_zero_middle := by
     rw [hyperplaneElement_coord_dual]
     exact gram_eq_zero_of_disjoint_support (disjoint_copy_support ι (by simp)) (polar_partitionElement (triple_form_loc _))
       (supported_partition_triple_form Finsupp.support_single_subset) (supported_index_element _)
-  hSecondInner := by
+  inner_zero_right3 := by
     rw [hyperplaneElement_coord_dual, hyperplaneElement_coord_dual]
     exact gram_eq_zero_of_disjoint_support (disjoint_copy_support ι (by simp)) (polar_index_element _) (supported_index_element _) (supported_index_element _)
   F_add_box_eq := partition_add_shear_invariant linearIndependent_first_two
-  hAddCompat := hyperplane_add_shear_invariant
+  G_add_box_eq := hyperplane_add_shear_invariant
 end VectorHyperplaneConstruction
 
 end AuxiliaryTheory.PrimeCoordinates

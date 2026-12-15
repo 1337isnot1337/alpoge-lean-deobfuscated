@@ -56,10 +56,10 @@ theorem FrobeniusPointReduction.reduction_baseChange {A : EquivariantModel ℚ} 
             dim_red S := (B.hDimPreserved _ _).trans (r.dim_red S)
             redStep x c hx := congrArg (B.app Unit) (r.redStep x c hx)
             map_renaming_eq_action g ι _ S := (congrArg (B.app ι) (r.map_renaming_eq_action g ι S)).trans (ha g ι _).symm
-            composed_sum S S' := (congrArg (B.app _) (r.composed_sum S S')).trans (B.app_prod _ _)
-            composed_map_le t S := ?_ }⟩
-  obtain ⟨le, rel⟩ := r.composed_map_le t S
-  have e := B.mapCompat (intMatrixCast K t) (r.red S)
+            red_add S S' := (congrArg (B.app _) (r.red_add S S')).trans (B.app_prod _ _)
+            red_shift_bounds t S := ?_ }⟩
+  obtain ⟨le, rel⟩ := r.red_shift_bounds t S
+  have e := B.mapComm (intMatrixCast K t) (r.red S)
   rw [intMatrix_map_algebraMap] at e
   exact ⟨e.symm.trans_le (OrderHomClass.mono (B.app _) le),
     (congrArg (N.rel _) e.symm).trans_le ((B.rel_baseChange _ _).trans_le rel)⟩

@@ -15,7 +15,7 @@ noncomputable section
 namespace AuxiliaryTheory.PrimeCoordinates.ProfileRoundingAnalysis
 open BoundedProfile
 
-section Auxiliary3
+section Periodic2
 variable {T a : ℝ} [Fact (0 < T)]
 theorem exists_circle_approx_sq_integral_lt (L : Set C(AddCircle T, ℝ)) (hL : closure L = ⊤) {m : Measure ℝ} [IsFiniteMeasure m]
     (h : m (Ico a (a + T))ᶜ = 0) {f : ℝ → ℝ} (hf : Measurable f) {C : ℝ} (hC : ∀ μ ∈ Ico a (a + T), |f μ| ≤ C)
@@ -41,7 +41,7 @@ theorem exists_circle_approx_sq_integral_lt (L : Set C(AddCircle T, ℝ)) (hL : 
     rw [h₁, Pi.sub_apply, h₂, h₃, real_inner_self_eq_norm_sq, Real.norm_eq_abs, sq_abs]
   rw [e₁, e₂]
   exact (Real.lt_sqrt dist_nonneg).1 hd
-end Auxiliary3
+end Periodic2
 
 variable {p : ℕ} (R : BoundedProfile (p := p) → BoundedProfile (p := p) → Prop)
 def DegreeCompatible (θ : ℝ → ℝ) : Prop := ∃ γ γ', R γ γ' ∧ ∀ μ ∈ Ico (1 : ℝ) p, θ μ = γ.1 μ - γ'.1 μ

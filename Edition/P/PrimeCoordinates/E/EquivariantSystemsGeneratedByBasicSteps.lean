@@ -30,7 +30,7 @@ theorem exists_factor_through_injective_hom (j : N.toSubmoduleModel.Hom M.toSubm
   · exact (hf ι _).trans (by rw [j.app_inf, φ.app_inf]; exact congrArg₂ _ (hf ι A).symm (hf ι B).symm)
   · exact (hf ι _).trans (by rw [j.app_top, φ.app_top])
   · exact (hf ι _).trans (by rw [j.app_bot, φ.app_bot])
-  · exact (hf _ _).trans (by rw [j.mapCompat, φ.mapCompat]; exact congrArg _ (hf _ A).symm)
+  · exact (hf _ _).trans (by rw [j.mapComm, φ.mapComm]; exact congrArg _ (hf _ A).symm)
   · exact (hf _ _).trans (by rw [j.comapComm, φ.comapComm]; exact congrArg _ (hf _ A).symm)
 
 theorem exists_action_on_generated_system (a : GroupAction2 G M) (𝒰 : Set (M.Sub Unit)) (h : ∀ g, ∀ U ∈ 𝒰, (a.hom g).app Unit U ∈ 𝒰) :
@@ -65,26 +65,26 @@ theorem EquivariantFiltrationPair.nonempty_lift_int (j : EquivariantEmbedding b 
     exact admissible_vectorToForm e₀₁
   refine ⟨{ F v := Function.invFun j.toFiltration3 (X.F v)
             H φ := Function.invFun j.toFiltration3 (X.H φ)
-            actionEqLeft g d hd := inj ?_
-            actionEq g φ hφ := inj ?_
+            F_equivariant g d hd := inj ?_
+            G_equivariant g φ hφ := inj ?_
             F_smul_weight c d hc := by rw [X.F_smul_weight c d hc]
             H_smul_weight c φ hc := by rw [X.H_smul_weight c φ hc]
             mean := ?_
             of_equiv2 := (isoTransfer_equiv j.hom (j.size2 Unit)).1 ?_
-            hLineRel := ?_
-            hFirstInner := ?_
-            hSecondInner := ?_
+            inner_zero_left3 := ?_
+            inner_zero_middle := ?_
+            inner_zero_right3 := ?_
             F_add_box_eq := inj ?_
-            hAddCompat := inj ?_ }, hInvFunRightInvF (e_ne_zero2 0), hInvFunRightInvH (admissible_coordForm 0)⟩
-  · rw [j.toFiltration_equivariant, hInvFunRightInvF hd, hInvFunRightInvF (g.1.map_ne_zero_iff.2 hd), X.actionEqLeft g d hd]
-  · rw [j.toFiltration_equivariant, hInvFunRightInvH hφ, hInvFunRightInvH (hφ.dualAction g), X.actionEq g φ hφ]
+            G_add_box_eq := inj ?_ }, hInvFunRightInvF (e_ne_zero2 0), hInvFunRightInvH (admissible_coordForm 0)⟩
+  · rw [j.toFiltration_equivariant, hInvFunRightInvF hd, hInvFunRightInvF (g.1.map_ne_zero_iff.2 hd), X.F_equivariant g d hd]
+  · rw [j.toFiltration_equivariant, hInvFunRightInvH hφ, hInvFunRightInvH (hφ.dualAction g), X.G_equivariant g φ hφ]
   · exact (firstMoment_mapFiltration j.hom (j.size2 Unit) _).symm.trans ((congrArg Filtration2.mean2 (hInvFunRightInvF (e_ne_zero2 0))).trans X.mean)
   · exact (congrArg₂ Filtration2.IsOpposite (hInvFunRightInvF (e_ne_zero2 0)) (hInvFunRightInvH (admissible_coordForm 0))).mpr X.of_equiv2
-  · rw [hGramPreserved, hInvFunRightInvF (e_ne_zero2 0), hInvFunRightInvF (e_ne_zero2 1), X.hLineRel]
-  · rw [hGramPreserved, hInvFunRightInvF (e_ne_zero2 0), hInvFunRightInvH (admissible_coordForm 1), X.hFirstInner]
-  · rw [hGramPreserved, hInvFunRightInvH (admissible_coordForm 0), hInvFunRightInvH (admissible_coordForm 1), X.hSecondInner]
+  · rw [hGramPreserved, hInvFunRightInvF (e_ne_zero2 0), hInvFunRightInvF (e_ne_zero2 1), X.inner_zero_left3]
+  · rw [hGramPreserved, hInvFunRightInvF (e_ne_zero2 0), hInvFunRightInvH (admissible_coordForm 1), X.inner_zero_middle]
+  · rw [hGramPreserved, hInvFunRightInvH (admissible_coordForm 0), hInvFunRightInvH (admissible_coordForm 1), X.inner_zero_right3]
   · rw [box, box, hInvFunRightInvF e₀₁, hInvFunRightInvF (e_ne_zero2 0), hInvFunRightInvF (e_ne_zero2 1), X.F_add_box_eq]
-  · rw [box, box, hInvFunRightInvH hSumMem, hInvFunRightInvH (admissible_coordForm 0), hInvFunRightInvH (admissible_coordForm 1), X.hAddCompat]
+  · rw [box, box, hInvFunRightInvH hSumMem, hInvFunRightInvH (admissible_coordForm 0), hInvFunRightInvH (admissible_coordForm 1), X.G_add_box_eq]
 
 variable {ι : Type}
 def basicSubs (𝒢 : ι → EquivariantFiltrationPair a) : Set (M.Sub Unit) :=
@@ -92,21 +92,21 @@ def basicSubs (𝒢 : ι → EquivariantFiltrationPair a) : Set (M.Sub Unit) :=
 
 theorem basic_subs_stable (𝒢 : ι → EquivariantFiltrationPair a) (g : finitaryGL p) : ∀ U ∈ basicSubs 𝒢, (a.hom g).app Unit U ∈ basicSubs 𝒢 := by
   rintro _ ⟨i, t, ⟨v, hWitness, rfl⟩ | ⟨φ, hφ, rfl⟩⟩
-  · exact ⟨i, t, .inl ⟨g.1 v, g.1.map_ne_zero_iff.2 hWitness, by rw [← (𝒢 i).actionEqLeft g v hWitness]; rfl⟩⟩
-  · exact ⟨i, t, .inr ⟨_, hφ.dualAction g, by rw [← (𝒢 i).actionEq g φ hφ]; rfl⟩⟩
+  · exact ⟨i, t, .inl ⟨g.1 v, g.1.map_ne_zero_iff.2 hWitness, by rw [← (𝒢 i).F_equivariant g v hWitness]; rfl⟩⟩
+  · exact ⟨i, t, .inr ⟨_, hφ.dualAction g, by rw [← (𝒢 i).G_equivariant g φ hφ]; rfl⟩⟩
 
 theorem exists_generated_equivariant_lift (O : AdmissibleData K (finitaryGL p)) (𝒢 : ι → EquivariantFiltrationPair O.a) :
-    ∃ (valSub : AdmissibleData K (finitaryGL p)) (j : EquivariantEmbedding valSub.a O.a) (pts : ι → EquivariantFiltrationPair valSub.a), (∀ i, Eqv ((pts i).transfer3 j) (𝒢 i)) ∧
+    ∃ (valuationRing4 : AdmissibleData K (finitaryGL p)) (j : EquivariantEmbedding valuationRing4.a O.a) (germ2 : ι → EquivariantFiltrationPair valuationRing4.a), (∀ i, Eqv ((germ2 i).transfer3 j) (𝒢 i)) ∧
       (∀ S, j.hom.app Unit S ∈ O.M.approxClosure (basicSubs 𝒢) Unit) ∧
-      ∀ κ [Fintype κ], valSub.M.approxClosure {S | j.hom.app Unit S ∈ basicSubs 𝒢} κ = Set.univ := by
+      ∀ κ [Fintype κ], valuationRing4.M.approxClosure {S | j.hom.app Unit S ∈ basicSubs 𝒢} κ = Set.univ := by
   obtain ⟨a₀, j, hj⟩ := exists_action_on_generated_system O.a (basicSubs 𝒢) (basic_subs_stable 𝒢)
   have mem : ∀ U ∈ basicSubs 𝒢, U ∈ Set.range (j.hom.app Unit) := fun U hU => by
     rw [hj]
     exact (FiniteRankModel.mem_range_closureInclusion_iff _ _).2 (FiniteRankModel.generated_mem_closure (.gen hU))
-  choose pts hWitness3 using fun i => (𝒢 i).nonempty_lift_int j
+  choose germ2 hWitness3 using fun i => (𝒢 i).nonempty_lift_int j
     (fun v hWitness => FiniteRankModel.exists_mapFiltration_of_steps_in_range _ _ fun t => mem _ ⟨i, t, .inl ⟨v, hWitness, rfl⟩⟩)
     fun φ hφ => FiniteRankModel.exists_mapFiltration_of_steps_in_range _ _ fun t => mem _ ⟨i, t, .inr ⟨φ, hφ, rfl⟩⟩
-  refine ⟨⟨_, a₀, O.one⟩, j, pts, hWitness3, fun S => ?_, fun κ _ => FiniteRankModel.approxClosure_eq_univ_of_lifts fun U hU => ?_⟩
+  refine ⟨⟨_, a₀, O.one⟩, j, germ2, hWitness3, fun S => ?_, fun κ _ => FiniteRankModel.approxClosure_eq_univ_of_lifts fun U hU => ?_⟩
   · rw [hj]
     exact (FiniteRankModel.mem_range_closureInclusion_iff _ _).1 ⟨S, rfl⟩
   · obtain ⟨V, rfl⟩ := mem U hU

@@ -150,7 +150,7 @@ theorem isFiltration_leftLimitStep (hx : uniformlyApproximableAlong 𝒰 x) : Is
     rcases min_choice p.1 p.2 with h | h <;> rw [h] <;> linarith [sq_nonneg p.1, sq_nonneg p.2]
 
 structure isUltraproductFiltration (x : ∀ i, Filtration2 (L i)) (z : Filtration2 N) : Prop where
-  uniformly_approximable_translates : uniformlyApproximableAlong 𝒰 x
+  hNonzero14 : uniformlyApproximableAlong 𝒰 x
   step : ∀ a, z.step a = leftLimitStep U x a
 
 theorem exists_ultraproduct_filtration (hx : uniformlyApproximableAlong 𝒰 x) : ∃ z, isUltraproductFiltration U x z := ⟨.of_dist_le2 _ (isFiltration_leftLimitStep U hx), hx, fun _ => rfl⟩
@@ -163,10 +163,10 @@ theorem isUltraproductFiltration.unique2 (h : isUltraproductFiltration U x z) (h
 theorem isUltraproductFiltration.tendsto_integral_jointMeasure (hx : isUltraproductFiltration U x z) (hy : isUltraproductFiltration U y w) {f : ℝ × ℝ → ℝ} (hf : Continuous f) {C : ℝ}
     (hC : ∀ p, |f p| ≤ C * (1 + p.1 ^ 2 + p.2 ^ 2)) :
     Tendsto (fun i => ∫ p, f p ∂jointMeasure (x i) (y i)) 𝒰 (𝓝 (∫ p, f p ∂jointMeasure z w)) := by
-  obtain ⟨γ, _, hγ, int⟩ := exists_joint_limit_integrable_sq U hx.uniformly_approximable_translates hy.uniformly_approximable_translates
+  obtain ⟨γ, _, hγ, int⟩ := exists_joint_limit_integrable_sq U hx.hNonzero14 hy.hNonzero14
   have hCNonneg : 0 ≤ C := by simpa using (abs_nonneg _).trans (hC 0)
   rw [jointMeasure_unique z w fun a b => by rw [limit_measure_Ici_prod_eq U hγ, hx.step, hy.step]]
-  refine hγ.tendsto_integral_of_quadratic_growth (fun i => integrable_norm_sq_jointMeasure _ _) int (hx.uniformly_approximable_translates.exists_joint_tail_bound hy.uniformly_approximable_translates) hf (K := 2 * C)
+  refine hγ.tendsto_integral_of_quadratic_growth (fun i => integrable_norm_sq_jointMeasure _ _) int (hx.hNonzero14.exists_joint_tail_bound hy.hNonzero14) hf (K := 2 * C)
     fun p => (hC p).trans ?_
   nlinarith [mul_le_mul_of_nonneg_left (sq_add_sq_le_two_norm_sq p) hCNonneg]
 

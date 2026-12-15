@@ -92,10 +92,10 @@ private theorem zero_has_label_symmetry (R : (CoordIndex dep → ℕ) → (Coord
 private theorem label_symmetry_add {R : (CoordIndex dep → ℕ) → (CoordIndex dep → ℕ) → Prop} {f g : Z.N.toSubmoduleModel.endomorphismAlgebra}
     (hf : Z.HasBlockRelation R f) (hg : Z.HasBlockRelation R g) : Z.HasBlockRelation R (f + g) := fun t u h => by
   rw [mul_add, add_mul] at h
-  by_cases hfNeZero2 : Z.G.π u * f * Z.G.π t = 0
-  · rw [hfNeZero2, zero_add] at h
+  by_cases hProductZero : Z.G.π u * f * Z.G.π t = 0
+  · rw [hProductZero, zero_add] at h
     exact hg t u h
-  · exact hf t u hfNeZero2
+  · exact hf t u hProductZero
 
 private theorem label_symmetry_sum {R : (CoordIndex dep → ℕ) → (CoordIndex dep → ℕ) → Prop} {κ : Type} (s : Finset κ)
     (f : κ → Z.N.toSubmoduleModel.endomorphismAlgebra) (h : ∀ k ∈ s, Z.HasBlockRelation R (f k)) : Z.HasBlockRelation R (∑ k ∈ s, f k) :=

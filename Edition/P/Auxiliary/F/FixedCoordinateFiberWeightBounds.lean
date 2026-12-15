@@ -54,7 +54,7 @@ lemma combined_consistency_factorization (h1 : HasSparseSupport A) (z : Combined
 
 structure IsValidTaggedAssignment (c : J → Bool ⊕ CodeBit → F) (m : J → CombinedMaskIndex x → F) (Y : squareCoords x → MaskPayloadIndex J T x w → F) (f₁ f₂ : Bool × TriBits J x → F) :
     Prop where
-  hOpp3 : hasOppositePairs c
+  hConfig : hasOppositePairs c
   ok : ∀ j, AdmissibleMask (c j (.inl true)) (m j)
   eq : ∀ j, m j = m (partner2 c j)
   one : f₁ = firstWeightFlags c m
@@ -76,7 +76,7 @@ lemma IsValidTaggedAssignment.second_flags_eq_of_true_bits_eq (h4 : HasFixedFals
   rw [h.two]
   ext ⟨b, j | ⟨κ, j, s⟩⟩
   · rfl
-  obtain ⟨ρ, hρ⟩ := h4 κ.2 _ (slot_mask_pairing_consistency (L := Unit) (chosen_pairing_is_involution c h.hOpp3) h.ok h.eq κ).1
+  obtain ⟨ρ, hρ⟩ := h4 κ.2 _ (slot_mask_pairing_consistency (L := Unit) (chosen_pairing_is_involution c h.hConfig) h.ok h.eq κ).1
   exact congrArg₂ (· * ·) (a ..).symm ((hρ _ _ (h₀ κ) (j, s, b)).trans (hρ _ _ (h' κ) (j, s, b)).symm)
 
 lemma supported_fiber_sum_eq_core (h1 : HasSparseSupport A) (h4 : HasFixedFalseBits paddedTensor) {z₀ : CombinedInputIndex J CodeBit T x w → F} (h : combinedStageValue A paddedTensor z₀ * pairConsistencyIndicator (taggedConsistencyRows intervalProjection2 em e z₀) ≠ 0)
@@ -113,7 +113,7 @@ lemma supported_fiber_sum_eq_core (h1 : HasSparseSupport A) (h4 : HasFixedFalseB
   refine sum_congr rfl fun θ _ => sum_congr rfl fun Y _ => ?_
   have e1 : (∀ j, Sum.elim (m j) (θ j) = Sum.elim (m (partner2 c j)) (θ (partner2 c j))) ↔ ∀ j, θ j = θ (partner2 c j) :=
     forall_congr' fun j => Sum.elim_eq_iff.trans (and_iff_right (L.eq j))
-  rw [prod_mul_distrib (f := fun _ => indicator2 _), prod_boolIndicator, bool_indicator_of_true L.one, bool_indicator_of_true L.hOpp3, bool_indicator_congr e1]
+  rw [prod_mul_distrib (f := fun _ => indicator2 _), prod_boolIndicator, bool_indicator_of_true L.one, bool_indicator_of_true L.hConfig, bool_indicator_congr e1]
   by_cases a : ∀ κ j, Y κ (j, .inl (.inl true)) = z₀ (.inr (.inl (κ, j, .inl (.inl true))))
   swap
   · simp only [bool_indicator_of_false a, zero_mul, mul_zero]
@@ -136,7 +136,7 @@ lemma cut_out_coordinate_fiber_sum (h0 : TrueBranchIndependent A) (h1 : HasSpars
   have loc : CutOutInWeight2 (Sum.elim (fun _ => false) fun q : Bool × J × BlockCoordinate x w => q.1 == h) 0 fun z : BaseInputIndex J CodeBit x w → F =>
       indicator2 ((fun j k => z (.inl (j, .inl k))) = fun j k => z₀ (.inl (.inl (.inl (j, .inl k))))) :=
     CutOutInWeight2.compare_of_coordinate_dependence false fun y y' o => by simp only [fun i => o (.inl i) rfl]
-  exact ((loc.mul (cut_out_core h0 h2 h3 L.hOpp3 L.ok L.eq (fun κ j => z₀ (.inr (.inl (κ, j, .inl (.inl true))))) h)).mono
+  exact ((loc.mul (cut_out_core h0 h2 h3 L.hConfig L.ok L.eq (fun κ j => z₀ (.inr (.inl (κ, j, .inl (.inl true))))) h)).mono
     (zero_add _).le).congr (supported_fiber_sum_eq_core paddedTensor intervalProjection2 em e h1 h4 n)
 
 end

@@ -21,7 +21,7 @@ namespace LocalModels
 variable {K : Type} [Field K] {M : FiniteRankModel.{0} K}
 
 namespace SaturatedFamily
-variable (𝔟 other2 : SaturatedFamily M)
+variable (𝔟 otherFamily2 : SaturatedFamily M)
 theorem jet_const (S : M.Sub Unit) {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det ≠ 0) (q : ℕ) :
     (const S).jets g q = productSub fun _ => S := PolynomialTruncation.jet_const hg S q
 section
@@ -38,7 +38,7 @@ theorem comap_X_pow_jets (q i : ℕ) : (𝔟.jets g (q + i)).comap2 (multMatrix 
 theorem map_poly_jets_le (r : K[X]) (q : ℕ) : (𝔟.jets g q).map (multMatrix r q q) ≤ 𝔟.jets g q :=
   PolynomialTruncation.map_poly_truncatedFamily_le (PolynomialTruncation.chart2 𝔟 hg) r q
 end
-theorem jets_mono {𝔟 other2 : SaturatedFamily M} (h : 𝔟 ≤ other2) (g : Matrix (Fin 2) (Fin 2) K) (q : ℕ) : 𝔟.jets g q ≤ other2.jets g q :=
+theorem jets_mono {𝔟 otherFamily2 : SaturatedFamily M} (h : 𝔟 ≤ otherFamily2) (g : Matrix (Fin 2) (Fin 2) K) (q : ℕ) : 𝔟.jets g q ≤ otherFamily2.jets g q :=
   iSup_mono fun e => SubmoduleModel.Sub.map_mono2 _ (SubmoduleModel.Sub.comap_mono2 _ (h e))
 theorem tendsto_dim_distinct_jet_constraints {k : ℕ} (g : Fin k → Matrix (Fin 2) (Fin 2) K) (hg : ∀ v, (g v).det ≠ 0)
     (pairwise_first_rows_independent : Pairwise fun v w => g v 0 0 * g w 0 1 ≠ g v 0 1 * g w 0 0) (q : Fin k → ℕ)
@@ -55,10 +55,10 @@ theorem _root_.AuxiliaryTheory.LocalModels.dim_app_eq (ι : Type) [Fintype ι] (
   PolynomialTruncation.dim_app_eq φ hφ A
 theorem generic_fiber_hom (p : K × K) : (𝔟.hom φ).eval2 p = φ.app Unit (𝔟.eval2 p) := by
   rw [eval2, eval2, PolynomialTruncation.app_iSup φ hφ]
-  exact iSup_congr fun e => (φ.mapCompat _ _).symm
+  exact iSup_congr fun e => (φ.mapComm _ _).symm
 theorem jets_hom (g : Matrix (Fin 2) (Fin 2) K) (q : ℕ) : (𝔟.hom φ).jets g q = φ.app (Fin q) (𝔟.jets g q) := by
   rw [jets, jets, PolynomialTruncation.app_iSup φ hφ]
-  exact iSup_congr fun e => by rw [φ.mapCompat, φ.comapComm]; rfl
+  exact iSup_congr fun e => by rw [φ.mapComm, φ.comapComm]; rfl
 theorem hom_growth_and_degree : (𝔟.hom φ).growthRate = 𝔟.growthRate ∧ ((𝔟.hom φ).HasFiniteDegree ↔ 𝔟.HasFiniteDegree) ∧ (𝔟.hom φ).degree4 = 𝔟.degree4 :=
   PolynomialTruncation.invariants_eq_of_values_eq fun e => PolynomialTruncation.dim_app_eq φ hφ (𝔟.b e)
 end

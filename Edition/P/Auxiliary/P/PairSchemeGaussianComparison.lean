@@ -82,13 +82,13 @@ theorem tailDiff_eq_add_shiftOverlap (R : Realization Q f) (h : BoxEstimates Q f
   funext fun ϑ => by rw [pairing_eq_of_comparable R h hx hx' hn hn', pairing_eq_of_comparable R h hx' hx hn' hn, importedHeightGapProof]
 end AdmissiblePathPair
 
-section InterpolationData
+section AuxiliaryProperties
 variable {L : Type*} [Lattice L] [ShiftValuedLattice L] (F G : ImportedChain L)
 theorem shiftOverlap_nonneg (r : ℝ) : 0 ≤ ImportedChain.shiftOverlap F G r := ValuedLattice.rel_nonneg _ _
 theorem shiftOverlap_antitone : Antitone (ImportedChain.shiftOverlap F G) := fun _ _ h => ValuedLattice.rel_anti_right _ (G.monotone_shift_pt h)
 theorem dist_sq_eq_integral_shiftOverlap2 : dist F G ^ 2 = 2 * ∫ r in Ioi (0 : ℝ), (ImportedChain.shiftOverlap F G r + ImportedChain.shiftOverlap G F r) :=
   Real.sq_sqrt (mul_nonneg zero_le_two (integral_nonneg fun r => add_nonneg (shiftOverlap_nonneg F G r) (shiftOverlap_nonneg G F r)))
-end InterpolationData
+end AuxiliaryProperties
 
 section Cube
 variable {q : ℕ} {I : Finset CoordSlot} {x : Bool → PartitionPath CoordSlot}
@@ -246,7 +246,7 @@ theorem integral_tailDiff_J_le_delta {I : Finset CoordSlot} {x : Bool → Partit
   simp only [edge, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow] at ResidueVector
   linarith [le_of_mul_le_mul_left ResidueVector (Nat.cast_pos.2 Fintype.card_pos)]
 
-theorem delta_pair_eq_J_of_nonneg (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) {ϑ : ℝ} (hComparisonStep : 0 ≤ ϑ) :
+theorem delta_pair_eq_J_of_nonneg (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) {ϑ : ℝ} (hTheta13 : 0 ≤ ϑ) :
     Z.Δ ℓ (Scheme2.pair2 x x' ϑ) = Z.J (Scheme2.pair2 x x' ϑ) := by
   have le : ∀ {x x' : PartitionPath CoordSlot}, x.IsAdapted2 → x'.IsAdapted2 → ∀ ϑ, Z.Δ ℓ (Scheme2.pair2 x x' ϑ) ≤ Z.J (Scheme2.pair2 x x' ϑ) :=
     fun hx hx' ϑ => Z.model.transfer_prime_family_laws.le ℓ hℓ _ (isStandard_pair hx hx' ϑ)
@@ -255,7 +255,7 @@ theorem delta_pair_eq_J_of_nonneg (hx : x.IsAdapted2) (hx' : x'.IsAdapted2) {ϑ 
   obtain ⟨int, anti, -⟩ := hn ⟨x, hx⟩ ⟨x', hx'⟩
   have e := eq_of_le_of_integral_ge_on_Ioi int (integrable_tailDiff_J_and_dist_sq Z hx hx').1
     (fun t => add_le_add (sub_le_sub_right (le hx hx' t) t) (sub_le_sub_right (le hx' hx t) t))
-    (integral_tailDiff_J_le_delta Z hℓ R hI) anti (tailDiff_J_eq_two_mul_gaussianHinge Z hx hx' ▸ (continuous_gaussianHinge _).const_mul 2) hComparisonStep
+    (integral_tailDiff_J_le_delta Z hℓ R hI) anti (tailDiff_J_eq_two_mul_gaussianHinge Z hx hx' ▸ (continuous_gaussianHinge _).const_mul 2) hTheta13
   rw [importedHeightGapProof, importedHeightGapProof] at e
   linarith [le hx hx' ϑ, le hx' hx ϑ]
 end Prime

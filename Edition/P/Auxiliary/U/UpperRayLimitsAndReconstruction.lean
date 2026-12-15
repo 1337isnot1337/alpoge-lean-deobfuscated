@@ -108,23 +108,23 @@ private theorem tendsto_ray_span_shift_overlap {ρ κ : Type} [Fintype ρ] [Fint
     (fun t => Finset.sup_mono_fun fun i _ => SubmoduleModel.Sub.vectorImage_mono _ (R.upper_ray_le_approx hQ hf hp (hy i) _ t))
     (Closed2.controlledApprox_matrix_span v fun i => R.controlled_approx_upper_ray_join hQ hf hp (hy i) _ φ)
 set_option linter.unusedVariables false in
-theorem ray_span_shift_overlap_scale {kappa : Type} (x x' : kappa → PartitionPath N) (hx : ∀ a, Q (x a)) (hx' : ∀ a, Q (x' a))
+theorem ray_span_shift_overlap_scale {integerShift : Type} (x x' : integerShift → PartitionPath N) (hx : ∀ a, Q (x a)) (hx' : ∀ a, Q (x' a))
     (z : ∃ a, x a = PartitionPath.topPath ∧ x' a = PartitionPath.topPath) (c : ℝ) (hc : 0 < c)
-    (e : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → kappa) (ξ β : κ → ℝ),
+    (e : ∀ {ρ κ : Type} [Fintype ρ] [DecidableEq ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → integerShift) (ξ β : κ → ℝ),
       (∀ i, 0 < ξ i) → HasStandardBasisColumns v → f ⟨v, fun i => (x' (a i)).scale_transfer_props (ξ i), fun i => c * β i⟩ =
         c * f ⟨v, fun i => (x (a i)).scale_transfer_props (ξ i), β⟩)
-    {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → kappa) (b : κ → ℝ) {φ : ℝ} (hφ : 0 ≤ φ) :
+    {ρ κ : Type} [Fintype ρ] [Fintype κ] (v : Matrix ρ κ ℤ) (a : κ → integerShift) (b : κ → ℝ) {φ : ℝ} (hφ : 0 ≤ φ) :
     R.T.shiftOverlap (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.upperRay (x' (a i)) (c * b i)) (c * φ) =
       c * R.T.shiftOverlap (SubmoduleModel.Sub.span_bounded_elements_eq_top v fun i => R.upperRay (x (a i)) (b i)) φ := by
   obtain ⟨a₀, h₀, h₀'⟩ := z
   refine tendsto_nhds_unique (R.tendsto_ray_span_shift_overlap hQ hf hp v (fun i => hx' (a i)) _ _)
     (((R.tendsto_ray_span_shift_overlap hQ hf hp v (fun i => hx (a i)) _ _).const_mul c).congr fun t => ?_)
-  let y (x : kappa → PartitionPath N) (p : kappa × Set.Ioi (0 : ℝ)) : PartitionPath N := (x p.1).scale_transfer_props p.2
-  let U (p : (kappa × Set.Ioi (0 : ℝ)) × ℝ) := R.T.scale2 p.2 (R.U (y x p.1))
-  let U' (p : (kappa × Set.Ioi (0 : ℝ)) × ℝ) := R.T.scale2 (c * p.2) (R.U (y x' p.1))
+  let y (x : integerShift → PartitionPath N) (p : integerShift × Set.Ioi (0 : ℝ)) : PartitionPath N := (x p.1).scale_transfer_props p.2
+  let U (p : (integerShift × Set.Ioi (0 : ℝ)) × ℝ) := R.T.scale2 p.2 (R.U (y x p.1))
+  let U' (p : (integerShift × Set.Ioi (0 : ℝ)) × ℝ) := R.T.scale2 (c * p.2) (R.U (y x' p.1))
   have hy : ∀ p, Q (y x p) := fun p => hQ.scale (hx _) p.2.2
   have hy' : ∀ p, Q (y x' p) := fun p => hQ.scale (hx' _) p.2.2
-  let p₀ : kappa × Set.Ioi (0 : ℝ) := (a₀, ⟨1, one_pos⟩)
+  let p₀ : integerShift × Set.Ioi (0 : ℝ) := (a₀, ⟨1, one_pos⟩)
   have z : y x p₀ = PartitionPath.topPath ∧ y x' p₀ = PartitionPath.topPath := by simp only [y, p₀, PartitionPath.scale_one, h₀, h₀', and_self]
   have ho := R.origin_mem_cone hQ
   obtain ⟨B, hB⟩ := BlockExpr.exists_eval_eq_pow.{0} (R := ℤ) (p₀, φ) ρ

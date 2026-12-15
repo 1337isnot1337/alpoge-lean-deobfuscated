@@ -18,13 +18,13 @@ namespace AuxiliaryTheory.PrimeCoordinates
 open MetricCone
 variable {p : ℕ} [Fact p.Prime]
 
-theorem fibre_interp_norm_le_and_control {M : FiniteRankModel.{0} (PrimeFieldClosure p)} {Ξ stepLevel : M.F} (hXiSpec : Filtration2.IsOpposite Ξ stepLevel) (C : Finset (OnePoint (ZMod p)))
-    {x y : OnePoint (ZMod p) → M.F} (hy : ∀ v ∈ C, Filtration2.CancelsOnSteps Ξ stepLevel (y v)) (h : ∀ v ∈ C, ControlledApprox Ξ (x v) (y v)) (s) :
+theorem fibre_interp_norm_le_and_control {M : FiniteRankModel.{0} (PrimeFieldClosure p)} {Ξ targetFiltration : M.F} (hFiltrationRelation : Filtration2.IsOpposite Ξ targetFiltration) (C : Finset (OnePoint (ZMod p)))
+    {x y : OnePoint (ZMod p) → M.F} (hy : ∀ v ∈ C, Filtration2.CancelsOnSteps Ξ targetFiltration (y v)) (h : ∀ v ∈ C, ControlledApprox Ξ (x v) (y v)) (s) :
     norm2 (fibreInterp p C x s) ≤ norm2 (fibreInterp p C y s) ∧
       (norm2 (fibreInterp p C y s) ≤ norm2 (fibreInterp p C x s) → 3 ≤ C.card → s ∉ C → ControlledApprox Ξ (fibreInterp p C x s) (fibreInterp p C y s)) := by
   obtain ⟨N, d, V', inducedMap, bot⟩ := exists_asymptotic_fibre_transfer Ξ
   have hFibreInterpEq : fibreInterp p C (fun v => d.toFiltration3 (x v)) s = d.toFiltration3 (fibreInterp p C y s) := by
-    rw [bot C y s (gram_fibre_interp_eq_sum hXiSpec hy s).le]
+    rw [bot C y s (gram_fibre_interp_eq_sum hFiltrationRelation hy s).le]
     exact projective_op_congr (fun v hVMem => dist_eq_zero.1 ((asymptotic_dist_eq_map_dist inducedMap _ _).symm.trans (h v hVMem))) s
   have norm_graph_map : norm2 (fibreInterp p C (fun v => d.toFiltration3 (x v)) s) = norm2 (fibreInterp p C y s) := by
     rw [hFibreInterpEq]

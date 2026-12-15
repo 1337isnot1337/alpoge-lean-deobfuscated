@@ -9,7 +9,7 @@ public import P.Auxiliary.C.ConditionalGraphBoundsForPairedValues
 
 @[expose] public section
 
-namespace AuxiliaryTheory.SignedSumProduct.LocalFactors
+namespace AuxiliaryTheory.SignedSumProduct.Coloring
 open Finset FiniteConstructions Classical
 open W (F)
 open Comp (DependsOnOneCoord binaryEncode binaryDecode binaryEncode_binaryDecode binaryEncode_lt_two_pow binaryEncode_injective binaryEncode_eq_sum)
@@ -150,4 +150,4 @@ lemma exists_key_preserving_rank_pairing (k : J → ℕ) {e : J × Bool → ℕ}
     split_ifs at h1 h2 <;> omega
 
 end
-end AuxiliaryTheory.SignedSumProduct.LocalFactors
+end AuxiliaryTheory.SignedSumProduct.Coloring

@@ -15,7 +15,7 @@ open NumberField IsDedekindDomain StatementData Module
 variable {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L] [Algebra F L]
 
 omit [NumberField F] in
-private theorem finite_torsion_over_number_ring (v : HeightOneSpectrum (𝓞 F)) :
+private theorem finite_primes_above2 (v : HeightOneSpectrum (𝓞 F)) :
     {w : HeightOneSpectrum (𝓞 L) |
       w.asIdeal.comap (algebraMap (𝓞 F) (𝓞 L)) = v.asIdeal}.Finite := by
   have hMapEq12 : v.asIdeal.map (algebraMap (𝓞 F) (𝓞 L)) ≠ ⊥ := by
@@ -29,22 +29,22 @@ omit [NumberField F] in
 private theorem finite_primes_above_finset (S : Finset (HeightOneSpectrum (𝓞 F))) :
     {w : HeightOneSpectrum (𝓞 L) |
       ∃ v ∈ S, w.asIdeal.comap (algebraMap (𝓞 F) (𝓞 L)) = v.asIdeal}.Finite := by
-  refine (S.finite_toSet.biUnion fun v _ => finite_torsion_over_number_ring (L := L) v).subset fun w hw => ?_
+  refine (S.finite_toSet.biUnion fun v _ => finite_primes_above2 (L := L) v).subset fun w hw => ?_
   obtain ⟨v, hWitness, h⟩ := hw
   exact Set.mem_biUnion hWitness h
 
-private noncomputable def nestedBound_self (w : HeightOneSpectrum (𝓞 L)) : HeightOneSpectrum (𝓞 F) where
+private noncomputable def restrictPrime (w : HeightOneSpectrum (𝓞 L)) : HeightOneSpectrum (𝓞 F) where
   asIdeal := w.asIdeal.comap (algebraMap (𝓞 F) (𝓞 L))
   isPrime := Ideal.comap_isPrime _ _
   ne_bot := Ideal.IsIntegral.under_ne_bot (𝓞 F) w.ne_bot
 
 private theorem valuation_algebraMap_eq_pow (w : HeightOneSpectrum (𝓞 L)) (x : F) :
     w.valuation L (algebraMap F L x) =
-      (nestedBound_self (F := F) w).valuation F x ^ (nestedBound_self (F := F) w).asIdeal.ramificationIdx' w.asIdeal := by
-  have : w.asIdeal.LiesOver (nestedBound_self (F := F) w).asIdeal := ⟨rfl⟩
-  exact (HeightOneSpectrum.valuation_liesOver L (nestedBound_self w) w x).symm
+      (restrictPrime (F := F) w).valuation F x ^ (restrictPrime (F := F) w).asIdeal.ramificationIdx' w.asIdeal := by
+  have : w.asIdeal.LiesOver (restrictPrime (F := F) w).asIdeal := ⟨rfl⟩
+  exact (HeightOneSpectrum.valuation_liesOver L (restrictPrime w) w x).symm
 
-private theorem sum_log_prime_norm_le_log_norm (T : Finset (HeightOneSpectrum (𝓞 L)))
+private theorem sum_log_abs_norm_above_le (T : Finset (HeightOneSpectrum (𝓞 L)))
     (v : HeightOneSpectrum (𝓞 F))
     (hT : ∀ w ∈ T, w.asIdeal.comap (algebraMap (𝓞 F) (𝓞 L)) = v.asIdeal) :
     ∑ w ∈ T, Real.log (Ideal.absNorm w.asIdeal : ℝ) ≤
@@ -82,8 +82,8 @@ theorem mem_primesAbove_iff {S : Finset (HeightOneSpectrum (𝓞 F))} {w : Heigh
 
 omit [NumberField F] in
 private theorem comap_not_mem_of_not_mem_primesAbove {S : Finset (HeightOneSpectrum (𝓞 F))} {w : HeightOneSpectrum (𝓞 L)}
-    (hw : w ∉ primesAbove L S) : nestedBound_self w ∉ S :=
-  fun h => hw (mem_primesAbove_iff.mpr ⟨nestedBound_self w, h, rfl⟩)
+    (hw : w ∉ primesAbove L S) : restrictPrime w ∉ S :=
+  fun h => hw (mem_primesAbove_iff.mpr ⟨restrictPrime w, h, rfl⟩)
 
 theorem normalized_log_norm_primesAbove_le (S : Finset (HeightOneSpectrum (𝓞 F))) :
     normalizedLogNormSum (primesAbove L S) ≤ normalizedLogNormSum S := by
@@ -98,7 +98,7 @@ theorem normalized_log_norm_primesAbove_le (S : Finset (HeightOneSpectrum (𝓞 
     rw [Finset.mul_sum, ← Finset.sum_fiberwise_of_maps_to hmaps,
       Finset.sum_image fun a _ b _ h => HeightOneSpectrum.ext h]
     exact Finset.sum_le_sum fun v _ =>
-      sum_log_prime_norm_le_log_norm _ v fun w hw => (Finset.mem_filter.mp hw).2
+      sum_log_abs_norm_above_le _ v fun w hw => (Finset.mem_filter.mp hw).2
   have hF : (0 : ℝ) < finrank ℚ F := by exact_mod_cast finrank_pos
   have hFinrankPos : (0 : ℝ) < finrank F L := by exact_mod_cast finrank_pos
   have hL : (finrank ℚ L : ℝ) = finrank ℚ F * finrank F L := by

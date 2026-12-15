@@ -10,9 +10,9 @@ noncomputable section
 namespace ArithBounds
 open AuxiliaryTheory AuxiliaryTheory.EffectiveMixedShimuraModelForm AuxiliaryTheory.EffectiveMixedShimuraModelForm.ScaleAssembly MetricCone
 
-private lemma binEntropy_le_mul_log_inv {q : ℝ} (hqLower : q < 1) :
+private lemma binEntropy_le_mul_log_inv {q : ℝ} (hqLtOne : q < 1) :
     Real.binEntropy q ≤ q * (Real.log q⁻¹ + 1) := by
-  have hOneSubPos : 0 < 1 - q := sub_pos.2 hqLower
+  have hOneSubPos : 0 < 1 - q := sub_pos.2 hqLtOne
   have h : (1 - q) * Real.log (1 - q)⁻¹ ≤ q :=
     calc (1 - q) * Real.log (1 - q)⁻¹ ≤ (1 - q) * ((1 - q)⁻¹ - 1) :=
           mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos (inv_pos.2 hOneSubPos)) hOneSubPos.le
@@ -21,7 +21,7 @@ private lemma binEntropy_le_mul_log_inv {q : ℝ} (hqLower : q < 1) :
   linarith
 
 def GoodSystemErrorBounds : Prop := ∀ {A : ArithmeticModel} {d : DegreeTheory A} {n : ℕ} (S : PrimeFrameData d n)
-  (b C : ℕ) (J t : ℝ), PrimeFrameScaleBounds S b J t → LargeScaleConditions n b C S.scaleParameter2 J t →
+  (b C : ℕ) (J t : ℝ), PrimeFrameScaleBounds S b J t → LargeScaleConditions n b C S.degreeEstimateConstant J t →
   S.degreeErrorBudget ≤ 5 * J ^ 5 ∧ S.stepApproximationError ≤ 3 * J ^ (-7 / 8 : ℝ) ∧
     ∀ p : ℝ, 0 ≤ p → p ≤ 2 * J ^ (-1 / 3 : ℝ) → S.entropyErrorBound p ≤ S.lam / t ^ 6
 
@@ -45,27 +45,27 @@ theorem good_system_error_bounds : GoodSystemErrorBounds := by
     rw [hw, ← Real.rpow_natCast, ← Real.rpow_mul hJNonneg, ← Real.rpow_neg hJNonneg]; norm_num
   have hJNegThird : J ^ (-1 / 3 : ℝ) = (w ^ 8)⁻¹ := by
     rw [hw, ← Real.rpow_natCast, ← Real.rpow_mul hJNonneg, ← Real.rpow_neg hJNonneg]; norm_num
-  have hR : (S.absSum : ℝ) ≤ w ^ 6 := by
-    rw [hS.absSum, ← hJQuarter]; exact Nat.floor_le (by positivity)
+  have hR : (S.quarterRootScale : ℝ) ≤ w ^ 6 := by
+    rw [hS.quarterRootScale, ← hJQuarter]; exact Nat.floor_le (by positivity)
   refine ⟨?_, ?_, ?_⟩
   ·
-    have hAbsSumSq : (S.absSum : ℝ) ^ 2 ≤ J :=
-      calc (S.absSum : ℝ) ^ 2 ≤ (w ^ 6) ^ 2 := by gcongr
+    have hAbsSumSq : (S.quarterRootScale : ℝ) ^ 2 ≤ J :=
+      calc (S.quarterRootScale : ℝ) ^ 2 ≤ (w ^ 6) ^ 2 := by gcongr
         _ ≤ w ^ 24 := by rw [← pow_mul]; exact pow_le_pow_right₀ hw1 (by norm_num)
         _ = J := hwPow
-    have hc : S.scaleParameter2 * (S.absSum : ℝ) ^ 2 ≤ J ^ 2 :=
-      calc S.scaleParameter2 * (S.absSum : ℝ) ^ 2 ≤ t ^ 2 * (S.absSum : ℝ) ^ 2 := by
-            gcongr; exact hS.scaleParameter2
+    have hc : S.degreeEstimateConstant * (S.quarterRootScale : ℝ) ^ 2 ≤ J ^ 2 :=
+      calc S.degreeEstimateConstant * (S.quarterRootScale : ℝ) ^ 2 ≤ t ^ 2 * (S.quarterRootScale : ℝ) ^ 2 := by
+            gcongr; exact hS.degreeEstimateConstant
         _ ≤ J * J := by gcongr
         _ = J ^ 2 := by ring
     rw [PrimeFrameData.degreeErrorBudget, hS.cutoffAt, hS.η, inv_pow, div_inv_eq_mul]
-    calc 4 * (J ^ 3 + S.scaleParameter2 * (S.absSum : ℝ) ^ 2) * J ^ 2
+    calc 4 * (J ^ 3 + S.degreeEstimateConstant * (S.quarterRootScale : ℝ) ^ 2) * J ^ 2
         ≤ 4 * (J ^ 3 + J ^ 2) * J ^ 2 := by gcongr
       _ ≤ 5 * J ^ 5 := by linarith [mul_nonneg (pow_nonneg hJNonneg 4) (by linarith : (0 : ℝ) ≤ J - 4)]
   ·
     rw [PrimeFrameData.stepApproximationError, hS.η, hJNeg78, ← hwPow]
     refine Real.sqrt_le_iff.mpr ⟨by positivity, ?_⟩
-    calc 8 * (S.absSum : ℝ) * ((w ^ 24)⁻¹) ^ 2 ≤ 9 * w ^ 6 * ((w ^ 24)⁻¹) ^ 2 := by
+    calc 8 * (S.quarterRootScale : ℝ) * ((w ^ 24)⁻¹) ^ 2 ≤ 9 * w ^ 6 * ((w ^ 24)⁻¹) ^ 2 := by
           gcongr; norm_num
       _ = (3 * (w ^ 21)⁻¹) ^ 2 := by field_simp; ring
   ·
@@ -95,7 +95,7 @@ theorem good_system_error_bounds : GoodSystemErrorBounds := by
             Real.binEntropy_strictMonoOn.monotoneOn ⟨hp0, hp.trans hqHalf⟩ ⟨hqPos.le, hqHalf⟩ hp
         _ ≤ q * (Real.log q⁻¹ + 1) := binEntropy_le_mul_log_inv (by linarith)
         _ ≤ q * (t + 1) := by
-            gcongr; exact (Real.log_le_log (by positivity) hqInvLe).trans hL.log_two_le
+            gcongr; exact (Real.log_le_log (by positivity) hqInvLe).trans hL.hLogJLe2
     have hsum : Real.binEntropy p + p * (n * S.width2) ≤ (1 / (4 * t ^ 6)) ^ 2 := by
       rw [hS.width2]
       have hpn : p * (n * (11 * t)) ≤ q * (n * (11 * t)) := by gcongr

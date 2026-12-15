@@ -36,8 +36,8 @@ theorem univariate_triangular_eq_taylor {σ k : Type*} [CommRing k] [Nontrivial 
       ((exceptionRateNNReal y P).map (τ : MvPolynomial σ k →+* MvPolynomial σ k)) := by
   set c := τ (X y) - X y with hc
   have hcs : c ∈ supported k {v | rk v < l} := by have := hτ y; rwa [hy] at this
-  have hyAux3 : y ∉ {v | rk v < l} := by simp [hy]
-  have hTauLe2 : ∀ a, τ (C a) = C a := fun a => by rw [← MvPolynomial.algebraMap_eq]; exact τ.commutes a
+  have hYNotMemLower : y ∉ {v | rk v < l} := by simp [hy]
+  have hTauFixesConstants : ∀ a, τ (C a) = C a := fun a => by rw [← MvPolynomial.algebraMap_eq]; exact τ.commutes a
   rw [supported_eq_range_rename] at hP
   obtain ⟨P', rfl⟩ := hP
   have : ((exceptionRateNNReal y).comp (τ : MvPolynomial σ k →+* MvPolynomial σ k)).comp
@@ -47,22 +47,22 @@ theorem univariate_triangular_eq_taylor {σ k : Type*} [CommRing k] [Nontrivial 
       (rename ((↑) : {v | rk v < l + 1} → σ)).toRingHom := by
     apply MvPolynomial.ringHom_ext
     · intro a
-      simp [hTauLe2, polyInVar_C]
+      simp [hTauFixesConstants, polyInVar_C]
     · intro u
       by_cases huy : (u : σ) = y
-      · have hTau2 : τ (X y) = X y + c := by rw [hc]; ring
-        simp [huy, hTau2, polyInVar_X_self, polyInVar_of_supported    hyAux3 hcs]
+      · have hTauXY : τ (X y) = X y + c := by rw [hc]; ring
+        simp [huy, hTauXY, polyInVar_X_self, polyInVar_of_supported    hYNotMemLower hcs]
       · have hul : rk (u : σ) < l := by
           have h1 : rk (u : σ) < l + 1 := u.2
           have h2 : rk (u : σ) ≠ l := fun h => huy (hrk (h.trans hy.symm))
           omega
-        have hTau : τ (X (u : σ)) ∈ supported k {v | rk v < l} := by
+        have hTauXSupported : τ (X (u : σ)) ∈ supported k {v | rk v < l} := by
           have h1 := hτ (u : σ)
           have h2 : X (u : σ) ∈ supported k {v | rk v < l} := X_mem_supported.mpr hul
           have h3 : τ (X (u : σ)) - X (u : σ) ∈ supported k {v | rk v < l} :=
             supported_mono (fun v (hWitness : rk v < rk (u : σ)) => (lt_trans hWitness hul : rk v < l)) h1
           simpa using add_mem h3 h2
-        simp [polyInVar_X_of_ne huy, polyInVar_of_supported hyAux3 hTau]
+        simp [polyInVar_X_of_ne huy, polyInVar_of_supported hYNotMemLower hTauXSupported]
   have := congrArg (fun f => f P') this
   simpa using this
 
@@ -74,7 +74,7 @@ variable {σ α k : Type*} [Field k] {w rk : σ → ℕ}
 theorem elim (hw : ∀ v, 0 < w v) (hrk : Function.Injective rk) {P Q : MvPolynomial σ k}
     {N s M l : ℕ} (hP : P ≠ 0) (hPQ : IsRelPrime P Q)
     (hPl : P ∈ supported k {v | rk v < l + 1}) (hQl : Q ∈ supported k {v | rk v < l + 1})
-    (hPN : WeightedDegeneration w N P) (hNUpper : WeightedDegeneration w N Q) (hs : 0 < s) (hM : N ≤ M * s) :
+    (hPN : WeightedDegeneration w N P) (hQDegeneration : WeightedDegeneration w N Q) (hs : 0 < s) (hM : N ≤ M * s) :
     ∃ (R : MvPolynomial σ k) (N' s' : ℕ), R ≠ 0 ∧ R ∈ supported k {v | rk v < l} ∧ WeightedDegeneration w N' R ∧
       0 < s' ∧ N' ≤ 8 * (M + 1) ^ 2 * s' ∧
       ∀ τ, IsSplitGadget rk τ → WeightedOrderAtLeast w s (τ P) → WeightedOrderAtLeast w s (τ Q) → WeightedOrderAtLeast w s' (τ R) := by
@@ -113,7 +113,7 @@ theorem elim (hw : ∀ v, 0 < w v) (hrk : Function.Injective rk) {P Q : MvPolyno
     show rk u < l
     omega
   have hdP := Elimination.natDegree_polyInVar_mul_le (y := y) hPN
-  have hDvd2 := Elimination.natDegree_polyInVar_mul_le (y := y) hNUpper
+  have hElimY := Elimination.natDegree_polyInVar_mul_le (y := y) hQDegeneration
   set F := Elimination.exceptionRateNNReal y P with hF
   set G := Elimination.exceptionRateNNReal y Q with hG
   have hsum := Elimination.weight_sum_pos_and_degree_bound (δ := F.natDegree + G.natDegree) (W := w y) (M := M) (N := N)
@@ -129,30 +129,30 @@ theorem elim (hw : ∀ v, 0 < w v) (hrk : Function.Injective rk) {P Q : MvPolyno
       simpa using hu.map (Elimination.splitVariableEquiv y)
     have hP' : Elimination.splitVariableEquiv (k := k) y P ≠ 0 :=
       fun h => hP ((Elimination.splitVariableEquiv y).injective (h.trans (map_zero _).symm))
-    have hNonzero := Elimination.resultant_ne_zero_of_isRelPrime hP' hrel
-    have hBezout2 : Polynomial.resultant F G F.natDegree G.natDegree =
+    have hElimRelation := Elimination.resultant_ne_zero_of_isRelPrime hP' hrel
+    have hResultantEq : Polynomial.resultant F G F.natDegree G.natDegree =
         rename (Subtype.val : {u // u ≠ y} → σ) (Polynomial.resultant (Elimination.splitVariableEquiv y P) (Elimination.splitVariableEquiv y Q)) := by
       rw [hF, hG, Elimination.natDegree_polyInVar, Elimination.natDegree_polyInVar, Elimination.polyInVar_eq_map, Elimination.polyInVar_eq_map,
         Polynomial.resultant_map_map]
       rfl
-    rw [hBezout2]
+    rw [hResultantEq]
     intro h0
-    apply hNonzero
+    apply hElimRelation
     exact rename_injective _ Subtype.val_injective (h0.trans (map_zero _).symm)
   ·
     exact Elimination.resultant_mem_subring (supported k {v | rk v < l}).toSubring
       (fun i => Elimination.polyInVar_coeff_supported_lower_rank hrk hy hPl i) (fun i => Elimination.polyInVar_coeff_supported_lower_rank hrk hy hQl i) _ _
   ·
     exact Elimination.resultant_weighted_degree_le (fun i => (Elimination.polyInVar_coeff_degree_bound hPN i).mono (Nat.sub_le _ _))
-      (fun i => (Elimination.polyInVar_coeff_degree_bound hNUpper i).mono (Nat.sub_le _ _)) _ _
+      (fun i => (Elimination.polyInVar_coeff_degree_bound hQDegeneration i).mono (Nat.sub_le _ _)) _ _
   ·
-    intro τ hτ hTauMem3 hTauQ
+    intro τ hτ hTauF hTauG
     have e1 : τ (Polynomial.resultant F G F.natDegree G.natDegree) =
         Polynomial.resultant (Elimination.exceptionRateNNReal y (τ P)) (Elimination.exceptionRateNNReal y (τ Q)) F.natDegree G.natDegree := by
       rw [Elimination.univariate_triangular_eq_taylor hrk hy hτ hPl, Elimination.univariate_triangular_eq_taylor hrk hy hτ hQl, Elimination.resultant_taylor_eq _ _ _
         (Polynomial.natDegree_map_le) (Polynomial.natDegree_map_le), Polynomial.resultant_map_map]
       rfl
     rw [e1]
-    exact Elimination.resultant_weight_ge_sum (fun i => Elimination.polyInVar_coeff_order_bound hTauMem3 i) (fun i => Elimination.polyInVar_coeff_order_bound hTauQ i) _ _
+    exact Elimination.resultant_weight_ge_sum (fun i => Elimination.polyInVar_coeff_order_bound hTauF i) (fun i => Elimination.polyInVar_coeff_order_bound hTauG i) _ _
 
 end WittAuxiliary

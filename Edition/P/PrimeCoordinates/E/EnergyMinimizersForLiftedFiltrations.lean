@@ -24,14 +24,14 @@ variable {ι : Type} [Fintype ι] [Nonempty ι] {ν : ι → K} {ϑ π R : ℝ}
 private theorem evalAt_step (s : K) (ξ : Filtration2 L.S) (a : ℝ) : (L.evalAt s ξ).step a = L.ev s (ξ.step a) := rfl
 
 theorem evalAt_constantFiltration (s : K) (x : M.F) : L.evalAt s (L.constantFiltration x) = x :=
-  Filtration2.ext (funext fun a => L.ev_constantLift s (x.step a))
+  Filtration2.ext (funext fun a => L.evalConstantLift s (x.step a))
 
 theorem totalDegree_constantFiltration (x : M.F) : L.totalDegree2 (L.constantFiltration x) = 0 :=
   (lintegral_congr fun a => L.energy_basic_eq_zero (x.step a)).trans lintegral_zero
 
 private theorem evalAt_zero (s : K) : L.evalAt s 0 = 0 := by
   ext a
-  rw [evalAt_step, Filtration2.zero_step, Filtration2.zero_step, apply_ite (L.ev s), L.evTop, L.eval_bot]
+  rw [evalAt_step, Filtration2.zero_step, Filtration2.zero_step, apply_ite (L.ev s), L.evalTop, L.eval_bot]
 
 private theorem totalDegree_zero2 : L.totalDegree2 0 = 0 := by
   refine (lintegral_congr fun a => ?_).trans lintegral_zero
@@ -56,9 +56,9 @@ theorem dist_evalAt_le (s : K) (ξ ζ : Filtration2 L.S) : dist (L.evalAt s ξ) 
 
 theorem evalAt_bounded_iff (s : K) {ξ : Filtration2 L.S} : IsBoundedBy (L.evalAt s ξ) R ↔ IsBoundedBy ξ R := by
   refine ⟨fun h => ⟨CompleteValuedLattice.eq_top_of_mass_le_val ?_, fun a ha => CompleteValuedLattice.eq_bot_of_val_nonpos2 ?_⟩, fun h => ⟨?_, fun a ha => ?_⟩⟩
-  · rw [mass2, ← L.val_apply2 s, ← L.val_apply2 s, ← evalAt_step, h.1, L.evTop]
+  · rw [mass2, ← L.val_apply2 s, ← L.val_apply2 s, ← evalAt_step, h.1, L.evalTop]
   · rw [← L.val_apply2 s, ← evalAt_step, h.2 a ha, CompleteValuedLattice.val_bot]
-  · rw [evalAt_step, h.1, L.evTop]
+  · rw [evalAt_step, h.1, L.evalTop]
   · rw [evalAt_step, h.2 a ha, L.eval_bot]
 
 theorem totalDegree_smul (c : ℝ≥0) (ξ : Filtration2 L.S) : L.totalDegree2 (c • ξ) = c * L.totalDegree2 ξ := by
@@ -74,7 +74,7 @@ theorem totalDegree_translate (c : ℝ) (ξ : Filtration2 L.S) : L.totalDegree2 
   lintegral_sub_right_eq_self (fun a => L.dg (ξ.step a)) c
 
 theorem totalDegree_box_le {ξ ζ : Filtration2 L.S} (hξ : IsBoundedBy ξ R) (hζ : IsBoundedBy ζ R) : L.totalDegree2 (ξ ⊞₂ ζ) ≤ L.totalDegree2 ξ + L.totalDegree2 ζ :=
-  L.degree_is_submodular.lintegral_add_le L.mass_eq_one2 hξ hζ
+  L.degree_is_submodular.lintegral_add_le L.massOne hξ hζ
 
 private theorem sum_gram_indicator_defect_le {ξ : Filtration2 L.S} (hR : 0 ≤ R) (hξ : IsBoundedBy ξ R) (h₁ : L.totalDegree2 ξ ≠ ∞) {y : L.S}
     (hy : L.dg y ≠ ∞) (T : Finset K) : ∑ s ∈ T, (pairing2 (Filtration2.indicator2 (L.ev s y)) (L.evalAt s ξ) - pairing2 (Filtration2.indicator2 y) ξ) ≤
@@ -193,12 +193,12 @@ private theorem penalizedCorrelation_eq_integral (z : ι → M.F) {ξ : Filtrati
   rw [intervalIntegral.integral_sub (L.intervalIntegrable_shiftedStep z ξ _ _)
     ((integrable_degree_step h).intervalIntegrable.const_mul ϑ), intervalIntegral.integral_const_mul,
     interval_integral_degree_step hξ h, penalizedCorrelation, ← add_sub_assoc]
-  simp only [tensorPowBinomTerm, component2, L.evTop, Finset.expect_add_distrib, ← Finset.mul_expect, inner_comm (z _) (Filtration2.indicator2 (L.ev _ _))]
+  simp only [tensorPowBinomTerm, component2, L.evalTop, Finset.expect_add_distrib, ← Finset.mul_expect, inner_comm (z _) (Filtration2.indicator2 (L.ev _ _))]
   simp only [Fintype.expect_eq_sum_div_card, intervalIntegral.integral_div]
   rw [intervalIntegral.integral_finsetSum fun i _ => L.intervalIntegrable_gram_indicator (ν i) ξ (z i) _ _]
 
 omit [Nonempty ι] in
-private theorem correlation_le_of_bounded (hComparisonStep : 0 ≤ ϑ) {z : ι → M.F} {h : Filtration2 L.S}
+private theorem correlation_le_of_bounded (hTheta13 : 0 ≤ ϑ) {z : ι → M.F} {h : Filtration2 L.S}
     (H : ∀ (ζ : Filtration2 L.S) (A : ℝ≥0), IsBoundedBy ζ A → L.totalDegree2 ζ ≠ ∞ → L.penalizedCorrelation ν ϑ z ζ ≤ pairing2 h ζ) {ζ : Filtration2 L.S}
     (hζ : L.totalDegree2 ζ ≠ ∞) : L.penalizedCorrelation ν ϑ z ζ ≤ pairing2 h ζ := by
   have ev : ∀ s, Continuous (L.evalAt s) := fun s =>
@@ -209,11 +209,11 @@ private theorem correlation_le_of_bounded (hComparisonStep : 0 ≤ ϑ) {z : ι �
   refine le_of_tendsto_of_tendsto' ((cont.tendsto ζ).comp (tendsto_truncate ζ))
     (((continuous_gram h).tendsto ζ).comp (tendsto_truncate ζ)) fun n => ?_
   refine le_trans ?_ (H _ n (IsBoundedBy.truncate2 n ζ) (ne_top_of_le_ne_top hζ (filtration_degree_truncate_le n ζ)))
-  exact sub_le_sub_left (mul_le_mul_of_nonneg_left (ENNReal.toReal_mono hζ (filtration_degree_truncate_le n ζ)) hComparisonStep) _
+  exact sub_le_sub_left (mul_le_mul_of_nonneg_left (ENNReal.toReal_mono hζ (filtration_degree_truncate_le n ζ)) hTheta13) _
 
-theorem exists_strict_minimizer (hν : HasBoundedFibers ν π) (hComparisonStep : 0 < ϑ) (hR : 0 ≤ R) (hπ : 2 * R * π ≤ ϑ) (z : ι → M.F)
+theorem exists_strict_minimizer (hν : HasBoundedFibers ν π) (hTheta13 : 0 < ϑ) (hR : 0 ≤ R) (hπ : 2 * R * π ≤ ϑ) (z : ι → M.F)
     (hz : ∀ i, IsBoundedBy (z i) R) : ∃ ξ, L.IsStrictMinimizer ν ϑ z ξ ∧ IsBoundedBy ξ R := by
-  obtain ⟨h, hh, hle, heq⟩ := L.exists_supporting_filtration hν hComparisonStep hR hπ hz
+  obtain ⟨h, hh, hle, heq⟩ := L.exists_supporting_filtration hν hTheta13 hR hπ hz
   have top : L.component2 ν z ⊤ = h.mean2 := by
     have e := (heq (-R)).2
     rwa [hh.1, L.degree_is_submodular.top, ENNReal.toReal_zero, mul_zero, sub_zero, gram_top_eq_first_moment] at e
@@ -221,19 +221,19 @@ theorem exists_strict_minimizer (hν : HasBoundedFibers ν π) (hComparisonStep 
     refine filtration_degree_ne_top hh (fun a => (heq a).1) ?_
     have int := ((L.intervalIntegrable_shiftedStep (ν := ν) z h (-R) R).sub
       (Filtration2.intervalIntegrable_inner_indicator h h (-R) R)).div_const ϑ
-    simpa only [← (heq _).2, sub_sub_cancel, mul_div_cancel_left₀ _ hComparisonStep.ne'] using int
+    simpa only [← (heq _).2, sub_sub_cancel, mul_div_cancel_left₀ _ hTheta13.ne'] using int
   have self : L.penalizedCorrelation ν ϑ z h = norm2 h ^ 2 := by
     simp only [L.penalizedCorrelation_eq_integral z hR hh fin, ← inner_self, Filtration2.inner_eq_integral_of_step_bounds hR hh.1 hh.2, top, (heq _).2]
   refine ⟨h, L.isStrictMinimizer_iff.2 ⟨fin, fun ζ hζ => ?_⟩, hh⟩
   rw [self, sub_self, sub_nonpos, inner_comm]
-  refine L.correlation_le_of_bounded hComparisonStep.le (fun ζ A hA hζ => ?_) hζ
+  refine L.correlation_le_of_bounded hTheta13.le (fun ζ A hA hζ => ?_) hζ
   rw [L.penalizedCorrelation_eq_integral z A.coe_nonneg hA hζ, inner_comm, Filtration2.inner_eq_integral_of_step_bounds A.coe_nonneg hA.1 hA.2, top]
   refine add_le_add le_rfl (intervalIntegral.integral_mono_ae_restrict (by linarith [A.coe_nonneg])
     ((L.intervalIntegrable_shiftedStep z ζ _ _).sub ((integrable_degree_step hζ).intervalIntegrable.const_mul ϑ))
     (Filtration2.intervalIntegrable_inner_indicator ζ h _ _) ?_)
   exact ae_restrict_of_ae ((degree_step_ne_top_ae hζ).mono fun a ha => hle _ ha)
 
-variable {L} {z z' : ι → M.F} {ξ combined : Filtration2 L.S}
+variable {L} {z z' : ι → M.F} {ξ compositeMap : Filtration2 L.S}
 
 theorem IsStrictMinimizer.correlation_eq_norm_sq (h : L.IsStrictMinimizer ν ϑ z ξ) : L.penalizedCorrelation ν ϑ z ξ = norm2 ξ ^ 2 := by
   obtain ⟨fin, h⟩ := L.isStrictMinimizer_iff.1 h
@@ -255,9 +255,9 @@ theorem IsStrictMinimizer.energy_le_mean_norm_sq (h : L.IsStrictMinimizer ν ϑ 
   rw [penalizedEnergy_eq, h.correlation_eq_norm_sq]
   linarith [sq_nonneg (norm2 ξ)]
 
-theorem IsStrictMinimizer.distBound2 (h : L.IsStrictMinimizer ν ϑ z ξ) (h' : L.IsStrictMinimizer ν ϑ z' combined) : dist ξ combined ≤ 𝔼 i, dist (z i) (z' i) := by
-  have hGramAvg : (𝔼 i, (pairing2 (z i) (L.evalAt (ν i) ξ) - pairing2 (z' i) (L.evalAt (ν i) ξ) - pairing2 (z i) (L.evalAt (ν i) combined) +
-      pairing2 (z' i) (L.evalAt (ν i) combined))) ≤ 𝔼 i, dist (z i) (z' i) * dist ξ combined :=
+theorem IsStrictMinimizer.distBound2 (h : L.IsStrictMinimizer ν ϑ z ξ) (h' : L.IsStrictMinimizer ν ϑ z' compositeMap) : dist ξ compositeMap ≤ 𝔼 i, dist (z i) (z' i) := by
+  have hGramAvg : (𝔼 i, (pairing2 (z i) (L.evalAt (ν i) ξ) - pairing2 (z' i) (L.evalAt (ν i) ξ) - pairing2 (z i) (L.evalAt (ν i) compositeMap) +
+      pairing2 (z' i) (L.evalAt (ν i) compositeMap))) ≤ 𝔼 i, dist (z i) (z' i) * dist ξ compositeMap :=
     Finset.expect_le_expect fun i _ =>
       (inner_four_point_le _ _ _ _).trans (mul_le_mul_of_nonneg_left (L.dist_evalAt_le _ _ _) dist_nonneg)
   simp only [Finset.expect_add_distrib, Finset.expect_sub_distrib, ← Finset.expect_mul] at hGramAvg
@@ -265,12 +265,12 @@ theorem IsStrictMinimizer.distBound2 (h : L.IsStrictMinimizer ν ϑ z ξ) (h' : 
   have h₂ := h'.correlation_le_gram h.1
   have h₃ := h.correlation_eq_norm_sq
   have h₄ := h'.correlation_eq_norm_sq
-  have sq : dist ξ combined * dist ξ combined ≤ (𝔼 i, dist (z i) (z' i)) * dist ξ combined := by
+  have sq : dist ξ compositeMap * dist ξ compositeMap ≤ (𝔼 i, dist (z i) (z' i)) * dist ξ compositeMap := by
     rw [← sq, dist_sq_eq_norm_sq_sub_inner]
     rw [inner_comm] at h₁
     simp only [penalizedCorrelation] at h₁ h₂ h₃ h₄
     linarith
-  rcases (dist_nonneg (x := ξ) (y := combined)).eq_or_lt with e | pos
+  rcases (dist_nonneg (x := ξ) (y := compositeMap)).eq_or_lt with e | pos
   · exact e.ge.trans (Finset.expect_nonneg fun i _ => dist_nonneg)
   · exact le_of_mul_le_mul_right sq pos
 
@@ -300,7 +300,7 @@ theorem lifted_endomorphisms_compatible (L : EvaluationTransfer M hM) (φ φ' : 
         L.IsStrictMinimizer ν ϑ z ζ → L.IsStrictMinimizer ν ϑ (fun i => FiniteRankModel.mapFiltration φ (hφ Unit) (z i)) ζ' → ζ' = Ψ ζ := by
   obtain ⟨Ψ, iso, ev, dg, range⟩ := L.exists_lifted_endomorphism φ hφ
   obtain ⟨auxMap, -, hLiftEval, hLiftCompat, -⟩ := L.exists_lifted_endomorphism φ' hφ'
-  refine ⟨Ψ, iso, ev, dg, range, fun ν ϑ z ζ ζ' hComparisonStep h h' => ?_⟩
+  refine ⟨Ψ, iso, ev, dg, range, fun ν ϑ z ζ ζ' hTheta13 h h' => ?_⟩
   have back : ∀ x, FiniteRankModel.mapFiltration φ' (hφ' Unit) (FiniteRankModel.mapFiltration φ (hφ Unit) x) = x := fun x =>
     Filtration2.ext (funext fun a => inv _)
   have h₁ : L.penalizedEnergy ν ϑ (fun i => FiniteRankModel.mapFiltration φ (hφ Unit) (z i)) (Ψ ζ) ≤ L.penalizedEnergy ν ϑ z ζ := by

@@ -1,5 +1,5 @@
 /- Reading edition
-Splits coordinates of 𝔽₂ vectors into two halves, defines two-layer shifted names and
+Splits coordinates of 𝔽2 vectors into two halves, defines two-layer shifted names and
 target nodes, and characterizes when routed two-layer data matches pairings with opposite
 labels.
 -/
@@ -95,7 +95,7 @@ lemma mid_names_distinct {m : NodeSpace T η → BinaryVector η} (h : EncodesPe
   exact h i j a b e r d
 
 structure withinBounds (G : GeometricPoint2 T η) (c : NodeSpace T η → Bool ⊕ CodeBit → F) (m : Bool → NodeSpace T η → BinaryVector η) : Prop where
-  partner2 : ∀ s i, GroupAction2 c i → m s (partner c i) = m s i
+  mapInvariant : ∀ s i, GroupAction2 c i → m s (partner c i) = m s i
   names : ∀ s, EncodesPermutation c (G.stagePosition m s) (m s)
 
 lemma withinBounds.eq_of_active_box_coord_eq2 (h : G.withinBounds c m) (s : Bool) (i j : NodeSpace T η) (a : GroupAction2 c i) (b : GroupAction2 c j)
@@ -159,7 +159,7 @@ lemma two_layer_pairing_iff {V : Type} [Zero V] (h : hasOppositePairs c) (ok : G
     · simp [r] at a
   · exact fun i a => congrArg (fun w => centeredMatrixOfCode (pairLabel c i, w)) (funext fun t => congrFun (hStep true i a) (some (false, t)))
   · exact fun i j a b e e' => nm false i j a b e (centered_matrix_of_code_injective e')
-  · exact fun i a => funext fun t => by rw [target_node_true_apply, target_node_true_apply, ok.partner2 _ i a]
+  · exact fun i a => funext fun t => by rw [target_node_true_apply, target_node_true_apply, ok.mapInvariant _ i a]
   · intro i a
     rw [eval_shifted_target, hStep true i a]
     simp only [lead, ite_eq_left a]

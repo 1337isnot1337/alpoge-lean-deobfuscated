@@ -52,7 +52,7 @@ theorem isMeasuredSystem_of_surjective {M : MeasuredSystem.{u} R} {N : Submodule
   rel_map {ι κ _ _} t X Y := by
     obtain ⟨A, rfl⟩ := hs ι X
     obtain ⟨B, rfl⟩ := hs κ Y
-    rw [← φ.mapCompat, ← φ.app_sup, ← φ.comapComm, hr, hr, M.rel_map]
+    rw [← φ.mapComm, ← φ.app_sup, ← φ.comapComm, hr, hr, M.rel_map]
 
 theorem complete_of_surjective_rel_preserving {M N : MeasuredSystem.{u} R} (hM : M.Complete2) (φ : M.toSubmoduleModel.Hom N.toSubmoduleModel)
     (hs : ∀ ι [Fintype ι], Function.Surjective (φ.app ι))
@@ -131,10 +131,10 @@ theorem reduction_baseChange (hφ : ∀ ι [Fintype ι] (B : N.toSubmoduleModel.
             simpa using tendsto_val_inf_apply (hf ι X A hA) (hf ι Y B hB)
           map_top' := by simpa using ext ι ⊤
           map_bot' := by simpa using ext ι ⊥ }
-      mapCompat {ι κ _ _} t X := by
+      mapComm {ι κ _ _} t X := by
         obtain ⟨A, hA⟩ := seq ι X
-        refine tendsto_unique_of_strict (hf κ _ (fun n => (A n).map t) (by simpa only [φ.mapCompat] using tendsto_map2 t hA)) ?_
-        simp only [ψ.mapCompat]
+        refine tendsto_unique_of_strict (hf κ _ (fun n => (A n).map t) (by simpa only [φ.mapComm] using tendsto_map2 t hA)) ?_
+        simp only [ψ.mapComm]
         exact tendsto_map2 t (hf ι X A hA)
       comapComm {ι κ _ _} t X := by
         obtain ⟨A, hA⟩ := seq κ X

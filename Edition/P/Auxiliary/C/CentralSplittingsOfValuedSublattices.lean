@@ -101,7 +101,7 @@ theorem iInf_mem_center_of_antitone (closed : ValuedLattice.valClosure (K : Set 
   choose e' he using h
   exact ⟨_, (HasUniversalOppositesForFixedPoints.iSup_of_monotone closed (fun n => (he n).symm) fun m n l => (he n).lower_left_trace_eq_zero (he m) (anti l)).symm⟩
 
-theorem sublattice_complete.{u} {L : Type u} [CompleteValuedLattice L] {K : Sublattice L} (hb : ⊥ ∈ K) (ht : ⊤ ∈ K)
+theorem exists_cell_decomposition.{u} {L : Type u} [CompleteValuedLattice L] {K : Sublattice L} (hb : ⊥ ∈ K) (ht : ⊤ ∈ K)
     (closed : ValuedLattice.valClosure (K : Set L) ⊆ K) : ∃ (Ω : Type u) (_ : MeasurableSpace Ω) (C : MeasureLattice Ω L),
       (∀ e ∈ centerIdeal K, ∃ E, MeasurableSet E ∧ C.cell E = e) ∧ ∀ S ∈ K, C.IsCellSplit S := by
   let _ : BoundedOrder (centerIdeal K) := Subtype.boundedOrder ⟨_, (HasUniversalOppositesForFixedPoints.top hb ht).symm⟩ ⟨_, HasUniversalOppositesForFixedPoints.top hb ht⟩

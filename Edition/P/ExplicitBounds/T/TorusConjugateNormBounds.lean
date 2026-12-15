@@ -76,9 +76,9 @@ theorem eight_mul_le_deg_param (d t : ℕ) : 8 * d ≤ ArithmeticCore.HeightElim
   nlinarith [Nat.zero_le (t * 2 ^ d)]
 
 theorem two_mul_add_one_le_level_param (s d t : ℕ) :
-    2 * s + 1 ≤ ArithmeticCore.HeightElimination.lambdaNNReal s d t := by
+    2 * s + 1 ≤ ArithmeticCore.HeightElimination.certificateScaleIndex s d t := by
   have := Nat.le_mul_of_pos_right (40 * (s + 1)) (by positivity : 0 < (t + 2) * 2 ^ (d + 2))
-  rw [ArithmeticCore.HeightElimination.lambdaNNReal, mul_assoc]
+  rw [ArithmeticCore.HeightElimination.certificateScaleIndex, mul_assoc]
   omega
 
 variable {F : Type} [Field F] [NumberField F]
@@ -87,9 +87,9 @@ theorem torus_conjugate_add_le {s m κ d t : ℕ} {h o : ℝ}
     {z : ArithmeticCore.HeightElimination.AuxVar2 (ArithmeticCore.HeightElimination.exponentR d t) → 𝓞 F} (hd : 1 ≤ d)
     (fd : ArithmeticCore.HeightElimination.FactorizationData d (ArithmeticCore.HeightElimination.exponentR d t) (1 / (t + 2) / 2 ^ (d + 2)) h o z) (ho : 0 ≤ o)
     (hr : ArithmeticCore.HeightElimination.exponentR d t * o ≤ h) (j : ℕ) :
-    ArithmeticCore.HeightElimination.indicatorWeight d (ArithmeticCore.HeightElimination.exponentR d t) s (ArithmeticCore.HeightElimination.lambdaNNReal s d t) m κ (fun x => ArithmeticCore.HeightElimination.logHouse (z x)) j +
+    ArithmeticCore.HeightElimination.indicatorWeight d (ArithmeticCore.HeightElimination.exponentR d t) s (ArithmeticCore.HeightElimination.certificateScaleIndex s d t) m κ (fun x => ArithmeticCore.HeightElimination.logHouse (z x)) j +
         h ≤
-      ArithmeticCore.HeightElimination.vanishingOrders d s (ArithmeticCore.HeightElimination.lambdaNNReal s d t) m κ j *
+      ArithmeticCore.HeightElimination.vanishingOrders d s (ArithmeticCore.HeightElimination.certificateScaleIndex s d t) m κ j *
         ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z (ArithmeticCore.HeightElimination.sum_product_of_injective_placement (ArithmeticCore.HeightElimination.exponentR d t) j))) := by
   have hd' : (1 : ℝ) ≤ d := Nat.one_le_cast.2 hd
   cases j with
@@ -98,8 +98,8 @@ theorem torus_conjugate_add_le {s m κ d t : ℕ} {h o : ℝ}
     have hw1 : 1 ≤ w := hw ▸ one_le_mul_of_one_le_of_one_le
       (by linarith [t.cast_nonneg (α := ℝ)]) (one_le_pow₀ one_le_two)
     have hDegParamEq : (ArithmeticCore.HeightElimination.exponentR d t : ℝ) = 22 * w := by rw [hw, ArithmeticCore.HeightElimination.exponentR]; push_cast; ring
-    have el : (ArithmeticCore.HeightElimination.lambdaNNReal s d t : ℝ) = 40 * (s + 1) * w := by
-      rw [hw, ArithmeticCore.HeightElimination.lambdaNNReal]; push_cast; ring
+    have el : (ArithmeticCore.HeightElimination.certificateScaleIndex s d t : ℝ) = 40 * (s + 1) * w := by
+      rw [hw, ArithmeticCore.HeightElimination.certificateScaleIndex]; push_cast; ring
     obtain ⟨y, hy⟩ : ∃ y : ℝ, y = h / (22 * w) := ⟨_, rfl⟩
     have hoLeY : o ≤ y := by rwa [hy, le_div_iff₀ (by positivity), mul_comm, ← hDegParamEq]
     have hy0 : 0 ≤ y := ho.trans hoLeY
@@ -120,7 +120,7 @@ theorem torus_conjugate_add_le {s m κ d t : ℕ} {h o : ℝ}
       (N := ArithmeticCore.integerLogHeight (Algebra.norm ℤ (z .energy))) hd' hT (Nat.cast_nonneg s) hw1 hy0
       (by linarith) (by linarith)
       ((mul_le_mul_of_nonneg_left (by linarith) (by linarith)).trans h5)
-    have hCastProductEq : ((ArithmeticCore.HeightElimination.baseMultiplicity m * (ArithmeticCore.HeightElimination.lambdaNNReal s d t - (2 * s + 1)) : ℕ) : ℝ) =
+    have hCastProductEq : ((ArithmeticCore.HeightElimination.baseMultiplicity m * (ArithmeticCore.HeightElimination.certificateScaleIndex s d t - (2 * s + 1)) : ℕ) : ℝ) =
         ArithmeticCore.HeightElimination.baseMultiplicity m * (40 * (s + 1) * w - (2 * s + 1)) := by
       rw [Nat.cast_mul, Nat.cast_sub (two_mul_add_one_le_level_param s d t), el]
       push_cast
@@ -138,6 +138,6 @@ theorem torus_conjugate_add_le {s m κ d t : ℕ} {h o : ℝ}
     exact degree_budget_ineq hd' κ.cast_nonneg (by exact_mod_cast weight_succ_lower_bound hd κ j)
       (by exact_mod_cast scaled_sum_le_next_weight hd κ j) (by positivity) ho
       ((mul_le_mul_of_nonneg_right h4 ho).trans hr) (max_le h1 (max_le h2 h3)) h3
-      fd.small fd.hNormHeight2
+      fd.small fd.nc
 
 end ArithBounds

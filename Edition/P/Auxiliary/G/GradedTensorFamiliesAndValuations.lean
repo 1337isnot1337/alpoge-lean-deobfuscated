@@ -95,7 +95,7 @@ structure GradedValuation (P B : Type) [Fintype B] [DecidableEq B] (G : ℝ) whe
   push : ∀ {Z W V V' : Type} {X : V → Type} [Fintype Z] [Fintype W] [Fintype V] [DecidableEq V] [Fintype V']
     [DecidableEq V'] [∀ v, Fintype (X v)]
     (h : V → V') {T : StructuralData B Z W V X} (y : V' → P), T ≠ 0 → val (T.push h) y = val T (y ∘ h)
-  zero_of_forall : ∀ {V : Type} {X : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] (T : (∀ v, X v) → ℚ)
+  preservesRelation2 : ∀ {V : Type} {X : V → Type} [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] (T : (∀ v, X v) → ℚ)
     (y : V → P), (∀ u v, y u = y v) → val (StructuralData.trivialGrading B T) y = 0
   add : ∀ {Z W V : Type} {X : V → Type} [Fintype Z] [Fintype W] [Fintype V] [DecidableEq V]
     [∀ v, Fintype (X v)]
@@ -122,7 +122,7 @@ def comap2 {P' : Type} (f : P' → P) : GradedValuation P' B G where
   step _ := ψ.step _
   mul _ := ψ.mul _
   push h _ _ := ψ.push h _
-  zero_of_forall T _ h := ψ.zero_of_forall T _ fun u v => congrArg f (h u v)
+  preservesRelation2 T _ h := ψ.preservesRelation2 T _ fun u v => congrArg f (h u v)
   add _ := ψ.add _
 
 end GradedValuation

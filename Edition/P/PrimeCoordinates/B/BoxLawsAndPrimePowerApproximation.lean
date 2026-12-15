@@ -46,7 +46,7 @@ private theorem _root_.ArithmeticCore.Scales.eventually_shifted_lift_mod_approx 
   filter_upwards [ArithmeticCore.Scales.eventually_base_dominates_prime_powers n h,
     ArithmeticCore.Scales.eventually_le_J 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hs hIndexJ q _ X c hq hX p
   have hq' : (s.base_proof n C₀ : ℝ) ≤ q := by exact_mod_cast hq
-  have hPowLe2 : s.J ^ 15 ≤ s.J ^ 20 := pow_le_pow_right₀ (by linarith) (by norm_num)
+  have hPowerBound13 : s.J ^ 15 ≤ s.J ^ 20 := pow_le_pow_right₀ (by linarith) (by norm_num)
   obtain ⟨hm, hτ⟩ := ratio_bound_of_mul_pow_le hIndexJ (Nat.cast_nonneg ((p.1 : ℕ) ^ n)) (q := q)
     (le_trans (by gcongr) ((hs.2 p).trans hq')) (by exact_mod_cast NeZero.pos q)
   obtain ⟨E, hE, -, hEProp⟩ := FiniteProbability.exists_subquotient_orderHom (Nat.cast_le.1 hm) hX (FiniteProbability.indep_const_unit hX.1)
@@ -70,12 +70,12 @@ theorem _root_.ArithmeticCore.Scales.eventually_exists_prime_power_approx : ∀�
   calc 2 * s.J⁻¹ ^ 5 ≤ s.J * s.J⁻¹ ^ 5 := by gcongr
     _ = s.J⁻¹ ^ 4 := by field_simp
 theorem _root_.ArithmeticCore.Scales.eventually_entropy_error_le (c : ℕ)
-    (hOffNe : 4 * c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ τ N : ℝ, 0 ≤ τ → τ ≤ s.J⁻¹ ^ 3 → N ≤ s.J →
+    (hBeLower : 4 * c + 1 ≤ ArithmeticCore.Scales.logT.be) : ∀ᶠ s : Sc in ArithmeticCore.Scales.scaleFilter, ∀ τ N : ℝ, 0 ≤ τ → τ ≤ s.J⁻¹ ^ 3 → N ≤ s.J →
     s.lam ^ c * √(Real.binEntropy τ + τ * N) ≤ s.invLambdaPow c := by
   filter_upwards [ArithmeticCore.Scales.eventually_mul_lambda_pow_le_J 3 (4 * c) (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)) (ArithmeticCore.Scales.affineLineGrading (by intro _ _; omega)),
     ArithmeticCore.Scales.eventually_le_J 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_le_lambda 1 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num))] with s hc hIndexJ hl τ N h0 hτ hN
-  clear hOffNe
+  clear hBeLower
   have hJNonneg : 0 < s.J := by linarith
   have hi : s.J⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hIndexJ
   have h32 : s.J⁻¹ ^ 3 ≤ s.J⁻¹ ^ 2 := pow_le_pow_of_le_one (by positivity) hi (by norm_num)
@@ -158,7 +158,7 @@ theorem _root_.ArithmeticCore.Scales.eventually_split_scale_coords (n : ℕ) {C�
     ArithmeticCore.Scales.eventually_le_J 2 (ArithmeticCore.Scales.le_T_of_le_million (by norm_num)),
     ArithmeticCore.Scales.eventually_scale_pos] with s hs hIndexJ hpos z l l' hz ne X Y L
   set D : ℝ := (s.base_proof n C₀ : ℝ)
-  have hPowLe2 : ∀ a : ℝ, a ≤ s.J ^ 5 → a * s.J ^ 15 ≤ D := fun a ha =>
+  have hPowerBound13 : ∀ a : ℝ, a ≤ s.J ^ 5 → a * s.J ^ 15 ≤ D := fun a ha =>
     le_trans (by rw [show 20 = 5 + 15 from rfl, pow_add]; gcongr) hs.1
   have hJLePow : s.J ≤ s.J ^ 5 := le_self_pow₀ (by linarith) (by norm_num)
   have hD : 2 ≤ D := (hIndexJ.trans (le_self_pow₀ (by linarith) (by norm_num))).trans hs.1
@@ -179,14 +179,14 @@ theorem _root_.ArithmeticCore.Scales.eventually_split_scale_coords (n : ℕ) {C�
     linarith⟩
   have hXY := nondegenerate_pair_iff.2 ⟨FiniteProbability.nondegenerate_coord (l := l) (by omega), FiniteProbability.nondegenerate_coord (l := l') (by omega),
     FiniteProbability.indep_coord_of_digit_index_ne ne⟩
-  have small := (ratio_bound_of_mul_pow_le hIndexJ zero_le_one (hPowLe2 1 (by linarith)) hD0).2
+  have small := (ratio_bound_of_mul_pow_le hIndexJ zero_le_one (hPowerBound13 1 (by linarith)) hD0).2
   have hSixDiv : 6 / D = 6 * (1 / D) := by ring
   have h0 : 0 ≤ 1 / D := by positivity
   refine ⟨boxLaw_iff.2 ⟨FiniteProbability.loc_comp_binary (loc_uniform _ l) (loc_uniform _ l') fun a b => a + halfExpFloor z * b, fun A =>
     (FiniteProbability.centered_sum_prob_sub_average_le rfl hXY hM₁ hM₂ A).trans (by linarith)⟩, fun v hvMem => ?_, fun p => ?_⟩
   · obtain ⟨g, hg⟩ := FiniteProbability.exists_approx_centered_shear_renaming hXY v
     refine ⟨g, hg.trans ?_⟩
-    have hv' := (ratio_bound_of_mul_pow_le hIndexJ (abs_nonneg (v : ℝ)) (hPowLe2 _ (by linarith [hpos.2.2])) hD0).2
+    have hv' := (ratio_bound_of_mul_pow_le hIndexJ (abs_nonneg (v : ℝ)) (hPowerBound13 _ (by linarith [hpos.2.2])) hD0).2
     calc _ ≤ |(v : ℝ)| * (2 / D) := by rw [mul_div_assoc]; gcongr
       _ = 2 * (|(v : ℝ)| / D) := by ring
       _ ≤ _ := by linarith [(by positivity : 0 ≤ |(v : ℝ)| / D)]

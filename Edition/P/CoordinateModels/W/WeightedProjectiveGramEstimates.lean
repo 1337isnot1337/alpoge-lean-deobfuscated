@@ -35,7 +35,7 @@ abbrev schemeTensor (η l : ℝ) : ℝ → ℝ≥0 := (lo η l).toNNReal • win
 omit [Fact p.Prime] in
 theorem half_le_lo (h : PrimeCoordinates.Orthogonal2 p η l) : l / 2 ≤ lo η l := by
   rw [lo]
-  nlinarith [h.hEtaLt, h.routing_lower_bound]
+  nlinarith [h.eta_lt_quarter, h.routing_lower_bound]
 theorem weightPairing_window_self (h : PrimeCoordinates.Orthogonal2 p η l) : logInner p (schemeTensor η l) (schemeTensor η l) = lo η l ^ 2 * dyadicScale η := by
   have hLoNonneg : 0 ≤ lo η l := by linarith [half_le_lo h, h.routing_lower_bound]
   rw [← h.window_indicator_moments.1, ← MeasureTheory.integral_const_mul, logInner]
@@ -60,10 +60,10 @@ theorem scaledWindow_le_restrictedWeight {U : Set ℝ} (h : joinShiftedUnit η l
   by_cases hμ : μ ∈ joinShiftedUnit η l
   · simpa [windowIndicator, indicatorWeight, hμ, h hμ] using Real.toNNReal_le_toNNReal hμ.1.le
   · simp [windowIndicator, hμ]
-theorem window_errors_le_weightPairing (h : PrimeCoordinates.Orthogonal2 p η l) {t : ℝ} (ht : 0 < t) (htLower : t ≤ 1) (hη : η ≤ t ^ 2) :
+theorem window_errors_le_weightPairing (h : PrimeCoordinates.Orthogonal2 p η l) {t : ℝ} (ht : 0 < t) (hOneLeT4 : t ≤ 1) (hη : η ≤ t ^ 2) :
     √(2 * (η * l) ^ 2 * dyadicScale η) ≤ 4 * t * logInner p (schemeTensor η l) (schemeTensor η l) ∧
       2 * (η * l) ^ 2 * dyadicScale η ≤ 8 * t * logInner p (schemeTensor η l) (schemeTensor η l) := by
-  have hEtaPos := h.hEtaPos
+  have hEtaNonneg3 := h.hEtaNonneg3
   have hEtaFactorNonneg : 0 ≤ dyadicScale η := by linarith [h.variance_le_two.1]
   have hHalfLeLo := half_le_lo h
   have one : 1 ≤ lo η l ^ 2 := one_le_pow₀ (by linarith [h.routing_lower_bound])
@@ -76,9 +76,9 @@ theorem window_errors_le_weightPairing (h : PrimeCoordinates.Orthogonal2 p η l)
   have P0 : 0 ≤ P := by linarith
   have hEtaLeT : η ≤ t := hη.trans (by nlinarith)
   refine ⟨Real.sqrt_le_iff.2 ⟨by positivity, err.trans ?_⟩, err.trans (mul_le_mul_of_nonneg_right ?_ P0)⟩
-  · have : η ^ 2 ≤ t ^ 2 * (2 * P) := by rw [pow_two η]; exact mul_le_mul hη (by linarith) hEtaPos.le (sq_nonneg t)
+  · have : η ^ 2 ≤ t ^ 2 * (2 * P) := by rw [pow_two η]; exact mul_le_mul hη (by linarith) hEtaNonneg3.le (sq_nonneg t)
     nlinarith [mul_le_mul_of_nonneg_right this P0]
-  · nlinarith [h.hEtaLt]
+  · nlinarith [h.eta_lt_quarter]
 end NumericalBounds2
 
 variable {W : ResidueClosureModel p} {D : WeightedSupportSystem W} [W.IsDense] (S : Scheme2 D) {γ γ' : ℝ → ℝ≥0} {n : ℕ}
@@ -145,11 +145,11 @@ theorem projective_triples_property {P : W.M.F → Prop} (box : ∀ x y, P x →
 
 theorem projective_triples_fixedByPair (hγ : isWindowWeight p γ) (v) : Invariant2 (pair2 X Y) (weightedProjectiveTriple S γ X Y v) ∧ Invariant2 (pair2 X Y) (subspaceLiftSum S γ X Y v) :=
   projective_triples_property S hE (fun x y hx hy => (stabilizer_fixed_closed_subcone _).1.box x hx y hy)
-    (fun _ hj _ hEPrime fn => ((S.up_symmetric hγ hj).eqv.perm_apply_eq_of_fixes_torsion hEPrime).mono fn) v
+    (fun _ hj _ hRenamed fn => ((S.up_symmetric hγ hj).eqv.perm_apply_eq_of_fixes_torsion hRenamed).mono fn) v
 theorem gram_projective_triples_nonneg (hγ : isWindowWeight p γ) {u : W.M.F} (hu : FixedByFiniteCoordStabilizer u) (v) :
     0 ≤ pairing2 u (weightedProjectiveTriple S γ X Y v) ∧ 0 ≤ pairing2 u (subspaceLiftSum S γ X Y v) :=
   projective_triples_property S hE (P := fun x => 0 ≤ pairing2 u x) (fun x y hx hy => (add_nonneg hx hy).trans (inner_box_left_of_compatible u x y))
-    (fun _ hj _ hEPrime _ => gram_growth_nonneg S hγ hj hEPrime hu) v
+    (fun _ hj _ hRenamed _ => gram_growth_nonneg S hγ hj hRenamed hu) v
 
 theorem norm_sq_le_gram_projectiveLimits (hγ : isWindowWeight p γ) (hγ' : isWindowWeight p γ') (le : γ ≤ γ') :
     norm2 (projectiveLimit p (threePoints p) (weightedProjectiveTriple S γ X Y)) ^ 2 ≤ pairing2 (projectiveLimit p (threePoints p) (weightedProjectiveTriple S γ X Y)) (projectiveLimit p (threePoints p) (weightedProjectiveTriple S γ' X Y)) ∧
@@ -168,12 +168,12 @@ theorem norm_sq_le_gram_projectiveLimits (hγ : isWindowWeight p γ) (hγ' : isW
 
 theorem gram_weightedSlopeSum (hγ : isWindowWeight p γ) (hγ' : isWindowWeight p γ') (s : ZMod p) :
     pairing2 (weightedSlopeSum S γ X Y s) (weightedSlopeSum S γ' X Y s) = (8 * m + 5) * logInner p γ γ' := by
-  have hEPrime := DigitCombination.nondegenerate_shear2 hE (s.val : ZMod (p ^ (m + 1)))
+  have hRenamed := DigitCombination.nondegenerate_shear2 hE (s.val : ZMod (p ^ (m + 1)))
   have frame : ∀ {γ}, isWindowWeight p γ → S.G γ (m + 1) (m + 1) X ⊞₂ S.G γ (m + 1) (m + 1) Y =
       S.G γ (m + 1) (m + 1) (fun ω => X ω + (s.val : ZMod (p ^ (m + 1))) * Y ω) ⊞₂ S.G γ (m + 1) (m + 1) Y :=
     fun hγ => by simpa only [pow_zero, one_mul] using (S.generator_digit_relation_pow_mul (i := 0) hγ le_rfl le_rfl le_rfl s.val X Y hE).symm
-  obtain ⟨ℒ, flat, mem, trace_zero_on_real_span⟩ := exists_renaming_transport S hEPrime
-  obtain ⟨hA, hY, -⟩ := nondegenerate_pair_iff.1 hEPrime
+  obtain ⟨ℒ, flat, mem, trace_zero_on_real_span⟩ := exists_renaming_transport S hRenamed
+  obtain ⟨hA, hY, -⟩ := nondegenerate_pair_iff.1 hRenamed
   simp only [weightedSlopeSum, finiteSlopeSum]
   rw [frame hγ, frame hγ']
   generalize (fun ω => X ω + (s.val : ZMod (p ^ (m + 1))) * Y ω) = A at *

@@ -100,14 +100,14 @@ end MixedLift
 open MixedLift
 
 variable [W.IsDense] {D : WeightedSupportSystem W} {η l : ℝ} (h : Orthogonal2 p η l) {G : LevelFunction W j} (hG : Good D η l j G)
-  {ExpansionTermIndex subspace : Submodule (ZMod p) (CoordSpace p)}
+  {ExpansionTermIndex auxSpace : Submodule (ZMod p) (CoordSpace p)}
 include h hG
 theorem shearCompatible_base (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d) {g : LinearGroup p j} (hg : finitaryLinearGroup.Support2 g d) (β : ℕ →₀ ℝ)
     (hβ : ∀ i, β i = if i < d then 1 else 0) :
     IsShearCompatible d g β (subspaceLiftSum G ExpansionTermIndex d) ∧ pairing2 (truncatedSum G d) (subspaceLiftSum G ExpansionTermIndex d) = pairing2 (truncatedSum G d) (signedCoordinateSum W evenEmbedding g β) :=
   shearCompatible_base_of_le h hG hB hg hβ le_rfl
-theorem gram_pairs_add_base (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d) (hB' : subspace ≤ firstCoordsSubmodule p d) :
-    pairing2 (truncatedSum G d) (subspaceLiftSum G ExpansionTermIndex d ⊞₂ subspaceLiftSum G subspace d) = pairing2 (truncatedSum G d) (subspaceLiftSum G ExpansionTermIndex d) + pairing2 (truncatedSum G d) (subspaceLiftSum G subspace d) := by
+theorem gram_pairs_add_base (hB : ExpansionTermIndex ≤ firstCoordsSubmodule p d) (hB' : auxSpace ≤ firstCoordsSubmodule p d) :
+    pairing2 (truncatedSum G d) (subspaceLiftSum G ExpansionTermIndex d ⊞₂ subspaceLiftSum G auxSpace d) = pairing2 (truncatedSum G d) (subspaceLiftSum G ExpansionTermIndex d) + pairing2 (truncatedSum G d) (subspaceLiftSum G auxSpace d) := by
   obtain ⟨β, supp, hβ⟩ := exists_indicator_finsupp (Finset.range d)
   obtain ⟨p₁, i₁⟩ := shearCompatible_base h hG hB (one_supported_in_range d) β (by simpa using hβ)
   obtain ⟨p₂, i₂⟩ := shearCompatible_base h hG hB' (one_supported_in_range d) β (by simpa using hβ)

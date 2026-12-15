@@ -14,7 +14,7 @@ public import P.PrimeCoordinates.E.EvaluationResidualAndHeightEstimates
 open Filter Topology MeasureTheory
 open scoped NNReal ENNReal BigOperators
 noncomputable section
-namespace AuxiliaryTheory.PrimeCoordinates.IteratedContraction
+namespace AuxiliaryTheory.PrimeCoordinates.EventMeasure
 open MetricCone
 
 section SaturatedFiltration
@@ -99,4 +99,4 @@ theorem exists_bounded_integer_interpolant {K : Type} [Field K] [Infinite K] {M 
     linarith [dist_triangle (hDataZ p (fun v : Fin k => (v : ℕ)) D.z s)
       (hDataZ p (fun v : Fin k => (v : ℕ)) (fun v => Φ (v : ℕ)) s) ((k : ℝ≥0) • Φ s), hβ s]
 
-end AuxiliaryTheory.PrimeCoordinates.IteratedContraction
+end AuxiliaryTheory.PrimeCoordinates.EventMeasure

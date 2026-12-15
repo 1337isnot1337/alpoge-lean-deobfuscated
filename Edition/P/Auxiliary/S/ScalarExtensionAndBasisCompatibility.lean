@@ -114,7 +114,7 @@ theorem up {M : FiniteRankModel.{u} K} {E m : Type} [Field E] [Algebra K E] [Alg
   exact ⟨_, hY, by rw [card_mul_dim_restrict_matrix_embed φ b c, hX]⟩
 end EvalHeightRestricts
 
-section Reduction4
+section SubmoduleSystems
 variable {M : SubmoduleModel.{u} K}
 
 theorem scalar_extension_inf (A B : M.Sub ι) : quarterMin K' (A ⊓ B).1 = quarterMin K' A.1 ⊓ quarterMin K' B.1 :=
@@ -142,6 +142,6 @@ theorem scalar_extension_comap (t : Matrix κ ι K) (B : M.Sub κ) :
     quarterMin K' (B.comap2 t).1 = (quarterMin K' B.1).comap (act2 _ (t.map (algebraMap K K'))) := by
   refine Submodule.ext fun y => forall_congr' fun l => iff_of_eq (congrArg (· ∈ B.1) (funext fun k => ?_))
   simp [arithmeticAction_apply]
-end Reduction4
+end SubmoduleSystems
 
 end AuxiliaryTheory.ScalarExtension

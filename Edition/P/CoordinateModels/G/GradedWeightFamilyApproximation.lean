@@ -42,12 +42,12 @@ theorem gram_partition_low (hp : 7 ≤ p) (hE : Uniform2 E) (h : isAdmissibleWei
   simp [logInner, logIntegral]
 
 variable (D) in
-theorem exists_controlled_span_data (hp : 7 ≤ p) (hE : Uniform2 E) : ∃ stepLevel, ControlledSpanData (prefixPartitionSum W n E) stepLevel (DigitCombination.digitSumSet D E) (GeneralPosition2 D E) := by
-  obtain ⟨stepLevel, hOppositeOn, hPairingCancels⟩ := exists_opposite_orthogonal_on D hE
+theorem exists_controlled_span_data (hp : 7 ≤ p) (hE : Uniform2 E) : ∃ targetFiltration, ControlledSpanData (prefixPartitionSum W n E) targetFiltration (DigitCombination.digitSumSet D E) (GeneralPosition2 D E) := by
+  obtain ⟨targetFiltration, hOppositeOn, hPairingCancels⟩ := exists_opposite_orthogonal_on D hE
   have mass : ∀ {η l : ℝ} (h : PrimeCoordinates.Orthogonal2 p η l) (L : OrderedLevels D η l) {j : ℕ} (hj : j ≤ n),
       pairing2 (partitionValue W E) (low D n (windowIndicator η l) j E) = pairing2 (partitionValue W E) ((L.G j).up n E) := fun h L j hj => by
     rw [gram_partition_low hp hE (window_indicator_admissible _ _) hj, ((L.good j).up_properties h hj).2.2.2.2.1 E hE, logIntegral, h.window_indicator_moments.1]
-  refine ⟨stepLevel, hOppositeOn, DigitCombination.digitSumSet_flat hE, hPairingCancels, fun x y hx => ?_, fun x y hx => ?_, fun x y x' y' hx hx' => ?_⟩
+  refine ⟨targetFiltration, hOppositeOn, DigitCombination.digitSumSet_flat hE, hPairingCancels, fun x y hx => ?_, fun x y hx => ?_, fun x y x' y' hx hx' => ?_⟩
   · cases hx with
     | jets h hI L hj => exact low_mem2 (window_indicator_admissible _ _) _
     | top => exact ⟨_, fun _ => DigitCombination.is_admissible_weight_one, (weighted_digit_sum_one hE).symm⟩

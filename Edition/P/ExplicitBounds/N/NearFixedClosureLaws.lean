@@ -43,13 +43,13 @@ theorem near_fixed_pullback (hV : CouplingLaws) : NearFixedPullback := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hH, -⟩ := hV
   obtain ⟨B, hB, hT⟩ := hT
   obtain ⟨B', hB', hM⟩ := hM
-  refine ⟨B ∪ B', ?_, fun P hP hBControl E hE => ?_⟩
+  refine ⟨B ∪ B', ?_, fun P hP hNotMem17 E hE => ?_⟩
   · calc ((B ∪ B').card : ℝ) ≤ B.card + B'.card := by exact_mod_cast Finset.card_union_le _ _
       _ ≤ m + m' := add_le_add hB hB'
-  rw [Finset.mem_union, not_or] at hBControl
-  obtain ⟨hs, hc⟩ := hM P hP hBControl.2
+  rw [Finset.mem_union, not_or] at hNotMem17
+  obtain ⟨hs, hc⟩ := hM P hP hNotMem17.2
   have hPhiSpec := hH _ F E p Z (Φ P) hE hs hc
-  refine ⟨w P fun β ω => Φ P (fun α => E α ω) β, fun g hg => ?_, hT P hP hBControl.1 _ hPhiSpec⟩
+  refine ⟨w P fun β ω => Φ P (fun α => E α ω) β, fun g hg => ?_, hT P hP hNotMem17.1 _ hPhiSpec⟩
   rw [hw P hP _ g hPhiSpec.1]
   congr 1
   funext β ω
@@ -61,13 +61,13 @@ theorem near_fixed_add (hR : TowerApproximation2.generalApproximationStatements)
   obtain ⟨B, hB, hw⟩ := h
   obtain ⟨B', hB', hw'⟩ := h'
   obtain ⟨C, hC, hc⟩ := hT S y y' hy hy'
-  refine ⟨B ∪ B' ∪ C, ?_, fun P hP hBControl E hE => ?_⟩
+  refine ⟨B ∪ B' ∪ C, ?_, fun P hP hNotMem17 E hE => ?_⟩
   · calc ((B ∪ B' ∪ C).card : ℝ) ≤ B.card + B'.card + C.card := by
           exact_mod_cast (Finset.card_union_le _ _).trans
             (Nat.add_le_add_right (Finset.card_union_le _ _) _)
       _ ≤ m + m' + S.degreeErrorBudget := by gcongr
-  simp only [Finset.mem_union, not_or] at hBControl
-  obtain ⟨⟨hP₁, hP₂⟩, hP₃⟩ := hBControl
+  simp only [Finset.mem_union, not_or] at hNotMem17
+  obtain ⟨⟨hP₁, hP₂⟩, hP₃⟩ := hNotMem17
   obtain ⟨u, hu, d₁⟩ := hw P hP hP₁ E hE
   obtain ⟨u', hu', d₂⟩ := hw' P hP hP₂ E hE
   refine ⟨u ⊞₂ u', fun g hg => ?_, ?_⟩
@@ -81,8 +81,8 @@ theorem near_fixed_add (hR : TowerApproximation2.generalApproximationStatements)
 
 theorem near_fixed_smul : NearFixedSmul := by
   intro A d n S σ _ _ F y e p m ξ ⟨B, hB, hw⟩
-  refine ⟨B, hB, fun P hP hBControl E hE => ?_⟩
-  obtain ⟨u, hu, hd⟩ := hw P hP hBControl E hE
+  refine ⟨B, hB, fun P hP hNotMem17 E hE => ?_⟩
+  obtain ⟨u, hu, hd⟩ := hw P hP hNotMem17 E hE
   refine ⟨ξ • u, fun g hg => ?_, ?_⟩
   · change (A.res P).modularAction g (ξ • u) = ξ • u
     rw [EquivariantModel.actOn_smul]
@@ -92,8 +92,8 @@ theorem near_fixed_smul : NearFixedSmul := by
 
 theorem near_fixed_of_dist : NearFixedOfDist := by
   intro A d n S σ _ _ F y y' e e' p m ⟨B, hB, hw⟩ hd
-  refine ⟨B, hB, fun P hP hBControl E hE => ?_⟩
-  obtain ⟨u, hu, hu'⟩ := hw P hP hBControl E hE
+  refine ⟨B, hB, fun P hP hNotMem17 E hE => ?_⟩
+  obtain ⟨u, hu, hu'⟩ := hw P hP hNotMem17 E hE
   refine ⟨u, hu, ?_⟩
   have hReduceDistLe : dist (A.restrictValue P y') (A.restrictValue P y) ≤ dist y' y := by
     simpa using (AuxiliaryTheory.ArithmeticModel.lipschitz_reduce (A := A) P).dist_le_mul y' y
@@ -101,8 +101,8 @@ theorem near_fixed_of_dist : NearFixedOfDist := by
 
 theorem near_fixed_comp : NearFixedComp := by
   intro A d n S σ _ _ F y e p m φ hφ hL ⟨B, hB, hw⟩
-  refine ⟨B, hB, fun P hP hBControl E hE => ?_⟩
-  obtain ⟨u, hu, hd⟩ := hw P hP hBControl E hE
+  refine ⟨B, hB, fun P hP hNotMem17 E hE => ?_⟩
+  obtain ⟨u, hu, hd⟩ := hw P hP hNotMem17 E hE
   refine ⟨Filtration2.comp φ hφ u, fun g hg => ?_, ?_⟩
   · exact (map_comp_comm ⟨((A.res P).act.hom g).app Unit, OrderHomClass.mono _⟩
       ((A.res P).hActDim g Unit) (((A.res P).act.hom g).app Unit).map_top' hφ hL.continuous

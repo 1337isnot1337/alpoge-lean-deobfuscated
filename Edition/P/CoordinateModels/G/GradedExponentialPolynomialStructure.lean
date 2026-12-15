@@ -35,9 +35,9 @@ theorem slotDegree_single_coord (l : ι) (k : ℕ) (h : k < dep l) (s : ℕ) :
   slot_degree_single _ _
 
 theorem exists_one_le_slotDegree (hp : 0 < p) {I : WittMultiIndex dep} (hI : I ≠ 0) : ∃ l, 1 ≤ slotDegree p I l := by
-  obtain ⟨v, hWitness⟩ := Finsupp.ne_iff.1 hI
+  obtain ⟨v, hCoordNe⟩ := Finsupp.ne_iff.1 hI
   have e : I - Finsupp.single v 1 + Finsupp.single v 1 = I :=
-    tsub_add_cancel_of_le (Finsupp.single_le_iff.2 (Nat.one_le_iff_ne_zero.2 hWitness))
+    tsub_add_cancel_of_le (Finsupp.single_le_iff.2 (Nat.one_le_iff_ne_zero.2 hCoordNe))
   refine ⟨v.1.1, ?_⟩
   rw [← e, slot_degree_add, slot_degree_single, Pi.add_apply, Pi.single_eq_same, one_mul]
   exact le_add_left (Nat.pow_pos hp)

@@ -121,14 +121,14 @@ private theorem descend_one_depth_step [CharP K p] [Infinite K] {l : ι} (hl : 2
   let y : CoordIndex dep := ⟨(l, dep l - 1), by dsimp only; omega⟩
   have hy : y.1.2 + 1 = dep y.1.1 := by dsimp only [y]; omega
   have hy0 : y.1.2 ≠ 0 := by dsimp only [y]; omega
-  obtain ⟨Q₁, γ₁, hQ₁, hGammaSpec, hle₁, hElimAux, hs₁⟩ := exists_eliminant_top_coord hy hy0 hQ hγ (hN.trans_lt (Nat.cast_lt.2 hp))
-  obtain ⟨Q', γ', hQ', hγ', hle', hD'⟩ := descend_of_top_coord_absent hy hy0 hQ₁ hGammaSpec hs₁
+  obtain ⟨Q₁, γ₁, hQ₁, hEliminantWeight, hle₁, hEliminantInDerivativeIdeal, hs₁⟩ := exists_eliminant_top_coord hy hy0 hQ hγ (hN.trans_lt (Nat.cast_lt.2 hp))
+  obtain ⟨Q', γ', hQ', hγ', hle', hD'⟩ := descend_of_top_coord_absent hy hy0 hQ₁ hEliminantWeight hs₁
   refine ⟨Q', γ', hQ', hγ', ?_, ?_⟩
   · have h0 := PolynomialElimination.weight_nonneg_of_ne_zero hQ hγ
     push_cast
     nlinarith
   · rw [← one_add_one_eq_two]
-    exact derivative_ideal_le_of_mem hElimAux hD'
+    exact derivative_ideal_le_of_mem hEliminantInDerivativeIdeal hD'
 
 theorem exists_bounded_homogeneous_lift (S N₁ : ℕ) : ∃ κ : ℕ, ∀ (p : ℕ) [Fact p.Prime], κ < p →
     ∀ (K : Type) [Field K] [CharP K p] [Infinite K] (ι : Type) [Fintype ι] [DecidableEq ι] (dep : ι → ℕ)
@@ -141,14 +141,14 @@ theorem exists_bounded_homogeneous_lift (S N₁ : ℕ) : ∃ κ : ℕ, ∀ (p : 
       have := (Finset.single_le_sum (f := fun l => dep l - 1) (fun _ _ => Nat.zero_le _) (Finset.mem_univ l)).trans hS
       have := h0 l
       omega
-    obtain ⟨h, δ, hh, hδ, hUpper8, rfl⟩ := exists_homogeneous_lift_depth_one h1 hQ hγ
-    exact ⟨h, δ, hh, hδ, Nat.cast_le.1 (hUpper8.trans_le hN), PolynomialElimination.self_mem_eliminationSpace (by positivity) _⟩
+    obtain ⟨h, δ, hh, hδ, hDegreeEqWeight, rfl⟩ := exists_homogeneous_lift_depth_one h1 hQ hγ
+    exact ⟨h, δ, hh, hδ, Nat.cast_le.1 (hDegreeEqWeight.trans_le hN), PolynomialElimination.self_mem_eliminationSpace (by positivity) _⟩
   | succ S ih =>
     obtain ⟨κ, hκ⟩ := ih ((N₁ + 1) * N₁)
     refine ⟨max N₁ κ, fun p _ hp K _ _ _ ι _ _ dep Q γ h0 hS hQ hγ hN => ?_⟩
     by_cases h1 : ∀ l, dep l = 1
-    · obtain ⟨h, δ, hh, hδ, hUpper8, rfl⟩ := exists_homogeneous_lift_depth_one h1 hQ hγ
-      exact ⟨h, δ, hh, hδ, le_max_of_le_left (Nat.cast_le.1 (hUpper8.trans_le hN)), PolynomialElimination.self_mem_eliminationSpace (by positivity) _⟩
+    · obtain ⟨h, δ, hh, hδ, hDegreeEqWeight, rfl⟩ := exists_homogeneous_lift_depth_one h1 hQ hγ
+      exact ⟨h, δ, hh, hδ, le_max_of_le_left (Nat.cast_le.1 (hDegreeEqWeight.trans_le hN)), PolynomialElimination.self_mem_eliminationSpace (by positivity) _⟩
     obtain ⟨l, hl⟩ := not_forall.1 h1
     have hTwoLeDepth : 2 ≤ dep l := by have := h0 l; omega
     obtain ⟨Q', γ', hQ', hγ', hN', hD⟩ := descend_one_depth_step hTwoLeDepth hQ hγ hN ((le_max_left _ _).trans_lt hp)

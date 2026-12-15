@@ -46,7 +46,7 @@ theorem const_isBigO_J_tenth (R : GrowthScale) (c : ℝ) :
 
 theorem lambda_isBigO_J_tenth : (fun i => (S.lam i : ℝ)) =O[(R.U : Filter ℕ)] fun i => R.J i ^ (1 / 10 : ℝ) := by
   refine .of_bound' ?_
-  filter_upwards [R.hU S.eventually_lam_le, eventually_one_le_J R] with i hi hIndexJ
+  filter_upwards [R.hU S.eventualGrowthBound, eventually_one_le_J R] with i hi hIndexJ
   rw [Real.norm_natCast]
   exact hi.trans ((Real.rpow_le_rpow_of_exponent_le hIndexJ (by norm_num)).trans (le_abs_self _))
 

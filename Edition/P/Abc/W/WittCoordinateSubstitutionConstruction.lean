@@ -25,7 +25,7 @@ private theorem totalDegree_substPoly_le (r : ℕ) (v : Fin 3) (e : Fin r) (l : 
       := fun x => by
     rw [totalDegree_X]; omega
   have h2 : ∑ e' : Fin r, ((e' : ℕ) + 1) ≤ r ^ 2 := by
-    calc ∑ e' : Fin r, ((e' : ℕ) + 1) ≤ ∑ linearMaps : Fin r, r := Finset.sum_le_sum fun e' _ => e'.2
+    calc ∑ e' : Fin r, ((e' : ℕ) + 1) ≤ ∑ exponentIndex : Fin r, r := Finset.sum_le_sum fun e' _ => e'.2
       _ = r ^ 2 := by simp [sq]
   fin_cases l
   · exact hX _

@@ -150,7 +150,7 @@ theorem single_pre_step : PrependDigitLevelComparison := by
   rw [hl] at nm hNorm
   refine ⟨⟨⟨(O.lift_successor_one h hG).symmetric2, hG.symmetric2, hq.symmetric2⟩, ⟨by simpa using (O.lift_successor_one h hG).le, PrependDigitLevelComparison.le_partition L j, hq.le⟩,
     fun A₁ A₂ Z c hE hi hc => ?_⟩, nm, hNorm⟩
-  have e := PrependDigitLevelComparison.split h L hN.hSevenLe hj hN.partitionEntropy.1 (by linarith [hN.partitionEntropy.2.1]) (by exact_mod_cast hN.le.1)
+  have e := PrependDigitLevelComparison.split h L hN.seven_le_p hj hN.partitionEntropy.1 (by linarith [hN.partitionEntropy.2.1]) (by exact_mod_cast hN.le.1)
     A₁ A₂ Z c hE hi hc
   simpa only [PrependDigitLevelComparison.to_classWord, hl] using e
 
