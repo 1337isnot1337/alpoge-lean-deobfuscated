@@ -1,6 +1,20 @@
 /- Reading edition
-Shows that a degree l extension over a Henselian discretely valued field has a generator
-whose powers give a valuation-adapted basis, via ultrametric estimates on sums of terms.
+P.M04014 · From a generator criterion to a power basis
+
+Assume henselianPrimeDegreeGenerator and uniqueness of the Henselian valuation
+extension. For M/F of prime degree ℓ as in lines 13–23, the criterion supplies
+a nonzero α in M. In either case every term aⱼαʲ has valuation at most that
+of the whole sum, for coefficients in F and 0 ≤ j < ℓ.
+
+• Distinct classes (lines 32–80). A tie between nonzero terms i < j would
+  give v(α^(j − i)) = v(aᵢ / aⱼ), excluded by the criterion. A unique
+  largest term therefore controls any sum with a nonzero term.
+• Unit case (lines 82–105). Here v(α) = 1. Unless all coefficients vanish,
+  divide by one of maximal valuation. The criterion gives the normalized sum
+  valuation one. Scaling back gives the bound even when several terms tie.
+
+In a zero sum the bound forces every coefficient to vanish. These ℓ powers
+are independent, so the degree makes them a basis (lines 107–151).
 -/
 
 module
@@ -46,10 +60,10 @@ private theorem valuation_le_sum_of_distinct (s : Finset ℕ) (t : ℕ → K)
   have hlt : v (∑ i ∈ s.erase m, t i) < v (t m) := by
     refine v.map_sum_lt ((v.ne_zero_iff).2 h0) fun i hi => ?_
     obtain ⟨hNonzero, his⟩ := Finset.mem_erase.1 hi
-    by_cases hZero22 : t i = 0
-    · rw [hZero22, v.map_zero]
+    by_cases hTermZero : t i = 0
+    · rw [hTermZero, v.map_zero]
       exact zero_lt_iff.2 ((v.ne_zero_iff).2 h0)
-    · exact lt_of_le_of_ne (hmax i his) (hdist i his m hm hNonzero hZero22 h0)
+    · exact lt_of_le_of_ne (hmax i his) (hdist i his m hm hNonzero hTermZero h0)
   rw [← Finset.add_sum_erase s t hm, v.map_add_eq_of_lt_left hlt]
   exact hmax j hj
 
@@ -71,18 +85,18 @@ private theorem valuation_pow_eq_ratio_of_eq (O : ValuationSubring K) {α : K} (
   rw [hsplit, map_div₀, map_mul, heq, mul_div_assoc, div_self hNonzero, mul_one]
 
 private theorem term_le_sum_of_distinct_classes (F : IntermediateField L' K) (O : ValuationSubring K) (l : ℕ)
-    {α : K} (hα : α ≠ 0) (hValEq14 : ∀ i ∈ Ioo 0 l, ∀ c ∈ F, O.valuation (α ^ i) ≠ O.valuation c) :
+    {α : K} (hα : α ≠ 0) (hPowValNeBase : ∀ i ∈ Ioo 0 l, ∀ c ∈ F, O.valuation (α ^ i) ≠ O.valuation c) :
     ∀ a : ℕ → K, (∀ i, a i ∈ F) → ∀ j ∈ range l,
       O.valuation (a j * α ^ j) ≤ O.valuation (∑ i ∈ range l, a i * α ^ i) := by
   intro a ha
   refine valuation_le_sum_of_distinct O.valuation _ (fun i => a i * α ^ i)
-    fun i hi j hj hij hZero22 hj0 heq => ?_
+    fun i hi j hj hij hTermNeZero hj0 heq => ?_
   simp only [Finset.mem_range] at hi hj
   rcases lt_or_gt_of_ne hij with h | h
-  · exact hValEq14 (j - i) (Finset.mem_Ioo.2 ⟨by omega, by omega⟩) _ (F.div_mem (ha i) (ha j))
+  · exact hPowValNeBase (j - i) (Finset.mem_Ioo.2 ⟨by omega, by omega⟩) _ (F.div_mem (ha i) (ha j))
       (valuation_pow_eq_ratio_of_eq O hα a h hj0 heq)
-  · exact hValEq14 (i - j) (Finset.mem_Ioo.2 ⟨by omega, by omega⟩) _ (F.div_mem (ha j) (ha i))
-      (valuation_pow_eq_ratio_of_eq O hα a h hZero22 heq.symm)
+  · exact hPowValNeBase (i - j) (Finset.mem_Ioo.2 ⟨by omega, by omega⟩) _ (F.div_mem (ha j) (ha i))
+      (valuation_pow_eq_ratio_of_eq O hα a h hTermNeZero heq.symm)
 
 private theorem term_le_sum_of_unit_residue (F : IntermediateField L' K) (O : ValuationSubring K)
     (l : ℕ) {α : K} (hα1 : O.valuation α = 1)
@@ -109,20 +123,20 @@ private theorem term_le_sum_of_unit_residue (F : IntermediateField L' K) (O : Va
   rw [hsum, O.valuation.map_mul (a m), hc, mul_one, hvt]
   exact hmax j hj
 
-private theorem exists_power_basis_expansion (F M : IntermediateField L' K) (hLe24 : F ≤ M)
+private theorem exists_power_basis_expansion (F M : IntermediateField L' K) (hFM : F ≤ M)
     (O : ValuationSubring K) (l : ℕ) (hl : 0 < l) (hrank : IntermediateField.relfinrank F M = l)
     {α : K}
-    (hAlphaMem11 : α ∈ M) (hα : α ≠ 0)
-    (hValLe15 : ∀ a : ℕ → K, (∀ i, a i ∈ F) → ∀ j ∈ range l,
+    (hAlphaMem : α ∈ M) (hα : α ≠ 0)
+    (hTermBound : ∀ a : ℕ → K, (∀ i, a i ∈ F) → ∀ j ∈ range l,
       O.valuation (a j * α ^ j) ≤ O.valuation (∑ i ∈ range l, a i * α ^ i)) :
     ∀ y ∈ M, ∃ a : ℕ → K, (∀ i, a i ∈ F) ∧ y = ∑ i ∈ range l, a i * α ^ i := by
-  set E := IntermediateField.extendScalars hLe24
+  set E := IntermediateField.extendScalars hFM
   have hfin : Module.finrank F E = l := by
-    rw [← IntermediateField.relfinrank_eq_finrank_of_le hLe24]
+    rw [← IntermediateField.relfinrank_eq_finrank_of_le hFM]
     exact hrank
   have : FiniteDimensional F E := Module.finite_of_finrank_pos (hfin ▸ hl)
-  let b : Fin l → E := fun i => ⟨α ^ (i : ℕ), (IntermediateField.mem_extendScalars hLe24).2
-    (pow_mem hAlphaMem11 _)⟩
+  let b : Fin l → E := fun i => ⟨α ^ (i : ℕ), (IntermediateField.mem_extendScalars hFM).2
+    (pow_mem hAlphaMem _)⟩
   let seq : (Fin l → F) → ℕ → K := fun c k => if h : k < l then ((c ⟨k, h⟩ : F) : K) else 0
   have hSeqMem2 : ∀ c i, seq c i ∈ F := fun c i => by
     simp only [seq]
@@ -140,7 +154,7 @@ private theorem exists_power_basis_expansion (F M : IntermediateField L' K) (hLe
     intro c hc i
     have h0 := hseq c
     rw [hc] at h0
-    have hi := hValLe15 (seq c) (hSeqMem2 c) i (Finset.mem_range.2 i.2)
+    have hi := hTermBound (seq c) (hSeqMem2 c) i (Finset.mem_range.2 i.2)
     rw [← h0] at hi
     simp only [ZeroMemClass.coe_zero, map_zero, le_zero_iff, map_eq_zero, mul_eq_zero,
       pow_eq_zero_iff', hα, false_and, or_false] at hi
@@ -158,13 +172,13 @@ private theorem exists_power_basis_expansion (F M : IntermediateField L' K) (hLe
 end Orthogonal
 
 theorem henselian_generator_implication : henselianGeneratorImplication := by
-  intro hG hU L' K _ _ _ _ l hl F M O hLe24 hMCond hOCond hrank
-  obtain ⟨α, hAlphaMem11, hα, hAlphaSpec⟩ := hG hU L' K l hl F M O hLe24 hMCond hOCond hrank
-  have hValLe15 : ∀ a : ℕ → K, (∀ i, a i ∈ F) → ∀ j ∈ range l,
+  intro hG hU L' K _ _ _ _ l hl F M O hFM hDVR hHenselian hrank
+  obtain ⟨α, hAlphaMem, hα, hAlphaSpec⟩ := hG hU L' K l hl F M O hFM hDVR hHenselian hrank
+  have hTermBound : ∀ a : ℕ → K, (∀ i, a i ∈ F) → ∀ j ∈ range l,
       O.valuation (a j * α ^ j) ≤ O.valuation (∑ i ∈ range l, a i * α ^ i) := by
     rcases hAlphaSpec with h | ⟨h1, h⟩
     · exact term_le_sum_of_distinct_classes F O l hα h
     · exact term_le_sum_of_unit_residue F O l h1 h
-  exact ⟨α, hAlphaMem11, hα, exists_power_basis_expansion F M hLe24 O l hl.pos hrank hAlphaMem11 hα hValLe15, hValLe15⟩
+  exact ⟨α, hAlphaMem, hα, exists_power_basis_expansion F M hFM O l hl.pos hrank hAlphaMem hα hTermBound, hTermBound⟩
 
 end ArithmeticCore.AbelianHeights2
