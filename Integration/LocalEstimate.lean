@@ -43,9 +43,9 @@ vanishing of low-weight projections. Integration.GridShifts proves the
 monomial shift law and invertibility for constant coefficient one.
 Integration.CoefficientProjections constructs the operators used in
 the low-weight projection proof. Integration.LiftWordBounds propagates
-the two atomic error estimates through joins and meets.
+the threshold error through joins and meets, keeping weight atoms exact.
 Integration.LiftWeightBounds and Integration.LiftThresholdBounds
-supply those two atomic estimates. The other inputs come from project 11.
+prove these two facts. The other inputs come from project 11.
 -/
 
 namespace RationalAbcReading.Original
