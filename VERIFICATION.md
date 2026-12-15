@@ -1920,6 +1920,14 @@ The `abc-slot-products` replay checks all 17 declarations of P.M25686. [Slot est
 | --- | --- |
 | P.M25686 | [Multiply operators on different slots](RationalAbc/LocalEstimate/SlotProducts.lean#L109) — Double commutation and the cancellation hypotheses allow swaps between distinct slots. This yields a product unit with its inverse factors in the same order. |
 
+## Gaussian steps and their distances
+
+The [six declarations](data/abc-gaussian-cuts.tsv) use the distribution of one coordinate at a time. The [replay](scripts/check_gaussian_cuts.py) compares their types and four supporting definitions on the common model.
+
+| Source | Proof review |
+| --- | --- |
+| P.M72871 | [Gaussian steps and lattice distance](RationalAbc/LocalEstimate/GaussianCuts.lean#L120). At variance v > 0, moving the cut by r costs at most r / √(2πv). Comparing two filtrations at distance at most e then costs at most 2(e/r)² + 2r / √(2πv). The last theorem projects the global model to a reduction that preserves filtration steps. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2084,6 +2092,7 @@ python3 scripts/verification.py abc-estimate-assembly ARCHIVE_DIR
 python3 scripts/verification.py abc-local-estimate-proof ARCHIVE_DIR
 python3 scripts/verification.py abc-slot-polynomial ARCHIVE_DIR
 python3 scripts/verification.py abc-slot-products ARCHIVE_DIR
+python3 scripts/verification.py abc-gaussian-cuts ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
