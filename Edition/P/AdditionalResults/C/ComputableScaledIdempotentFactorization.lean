@@ -1,6 +1,27 @@
 /- Reading edition
-Defines a computable bound and factors a factorial multiple of e satisfying e² = ce
-through adjoint products of elements satisfying xe = cx.
+P.M87177 · What changes in P.M71550 when e² = c e?
+
+The ring R and its Euclidean embedding are as in P.M71550, with dimension at most t and the same
+condition GeneratedByShort t. Now e² = c e for a natural number c with 1 ≤ c ≤ t. The element
+e / c would be idempotent, but it need not lie in R. The theorem (source lines 27–80) finds x k
+in R with x k e = c x k, and some w in R, such that
+  w · Σ (x k)* (x k) = D e,        D = (combinedBoundWithExtraFactor t)!.
+
+The left ideal is M = {m : m e = c m}, and it contains e (lines 30–32). Let y be the integral
+coordinates on M. For m in M the elements χ l now satisfy ⟨m, χ l⟩ = N c · y(m) l (lines 34–37).
+Compared with P.M71550 there is one more factor c, and it matters in two places.
+
+- The determinant of the matrix with rows y(χ l s), where s = Σ (x k)* (x k), is still nonzero.
+  The argument ends with N c n z k = 0, and c ≠ 0 gives z k = 0 (lines 52–66).
+- The bound for the absolute values of the entries gets an extra factor c ≤ t (lines 44–49 and
+  67–74). This is the extra t in the definition of combinedBoundWithExtraFactor (lines 11–12), so
+  D still depends only on t.
+
+The other steps are the same. For c = 1 this is the situation of P.M71550, with a bound D that is
+at least as large.
+
+Lines 18–25 prove that approximationBound and combinedBoundWithExtraFactor are computable
+functions of t.
 -/
 
 import P.AdditionalResults.B.BoundedIdempotentAdjointSums

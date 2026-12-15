@@ -1,7 +1,35 @@
 /- Reading edition
-Contracts orthogonal complements of invariant subspaces to construct an equivariant
-embedding with a short independent spanning family while preserving the unit lower norm
-bound.
+P.M08941 · How can a lattice embedding be changed so that it has short independent vectors?
+
+M is a commutative group with maps A a, and ι is an additive map from M to a Euclidean space V of
+dimension at most t. Linear maps B a on V satisfy ι(A a m) = B a (ι m), the adjoint of each B a
+is again one of them, and ‖ι m‖ ≥ 1 for m ≠ 0. Under one more condition, called generate and
+explained in case 2, the last theorem (source lines 121–152) gives an additive map ι' with the
+same properties and elements x 1, …, x r of M, r ≤ t. Their images under ι' are linearly
+independent, have norm at most (t + 2)^t, and contain every ι' m in their real span.
+
+The basic change keeps a subspace W fixed and multiplies its orthogonal complement by a number s
+(lines 10–11). If every B a maps W into W, it commutes with this change. The adjoint of B a also
+preserves W, so B a preserves the complement (lines 42–49). Halving s at most halves the norm of
+a vector (lines 36–40).
+
+Let W be the span of the vectors found so far, r vectors of norm at most ρ.
+
+1. If W is preserved by every B a, halve s until some ι m outside W gets norm at most rρ + 2.
+   Such a vector exists because integer multiples of the known vectors can be subtracted until
+   the part in W has norm at most rρ (lines 51–67). Before the last halving all ι m outside W are
+   longer than rρ + 2, so after it they are still longer than 1 (lines 87–98).
+2. Otherwise some B a takes a known vector out of W, and this image is the next vector. Its norm
+   must be bounded as well, so only those B a with ‖B a v‖ ≤ t ‖v‖ for all v are tested (line
+   109). The hypothesis called generate says that this is enough: a subspace preserved by these
+   maps is preserved by every B a.
+
+In both cases the new vector has norm at most (t + 2)ρ (lines 100–119). Starting with ρ = 1 and
+no vectors, r steps give the bound (t + 2)^r, and the dimension allows at most t steps.
+
+In P.M71550 the index a runs through a whole ring, and generate is proved from generators of norm
+at most t. P.M88458 uses the private lemmas for quadratic forms, where every B a is bounded.
+There the change is also recorded as a contraction.
 -/
 
 import P.AdditionalResults.I.IntegralRingAndShortBasisStructures
@@ -46,12 +74,12 @@ private theorem norm_scaleOrth_le_two_mul_half (W : Submodule ℝ V) (s : ℝ) (
   nlinarith [sq_nonneg ‖W.starProjection v‖]
 
 private theorem scaleOrth_comm_action (adjoint : ∀ a, ∃ a', ∀ u v, ⟪B a u, v⟫ = ⟪u, B a' v⟫) {W : Submodule ℝ V}
-    (bounded_images_form_sublattice : ∀ a, ∀ v ∈ W, B a v ∈ W) (s : ℝ) (a : σ) (v : V) : scaleOrthComplement W s (B a v) = B a (scaleOrthComplement W s v) := by
+    (hStable : ∀ a, ∀ v ∈ W, B a v ∈ W) (s : ℝ) (a : σ) (v : V) : scaleOrthComplement W s (B a v) = B a (scaleOrthComplement W s v) := by
   obtain ⟨a', ha⟩ := adjoint a
   have h : W.starProjection (B a v) = B a (W.starProjection v) :=
-    Submodule.eq_starProjection_of_mem_of_inner_eq_zero (bounded_images_form_sublattice a _ (W.starProjection_apply_mem v)) fun w hw => by
+    Submodule.eq_starProjection_of_mem_of_inner_eq_zero (hStable a _ (W.starProjection_apply_mem v)) fun w hw => by
       rw [← map_sub, ha]
-      exact W.starProjection_inner_eq_zero v _ (bounded_images_form_sublattice a' w hw)
+      exact W.starProjection_inner_eq_zero v _ (hStable a' w hw)
   simp only [scaleOrthComplement, h, map_add, map_smul, map_sub]
 
 private theorem exists_outside_vector_short_projection {ι : M →+ V} {r ρ : ℕ} {x : Fin r → M} (hx : ∀ k, ‖ι (x k)‖ ≤ ρ)
@@ -74,7 +102,7 @@ private theorem exists_outside_vector_short_projection {ι : M →+ V} {r ρ : �
 
 theorem exists_equivariant_short_extension (adjoint : ∀ a, ∃ a', ∀ u v, ⟪B a u, v⟫ = ⟪u, B a' v⟫) {ι : M →+ V}
     (hA : ∀ a m, ι (A a m) = B a (ι m)) (hι : IsSeparated3 ι) {r ρ : ℕ} {x : Fin r → M} (hx : ∀ k, ‖ι (x k)‖ ≤ ρ)
-    {W : Submodule ℝ V} (hW : W = Submodule.span ℝ (Set.range fun k => ι (x k))) (bounded_images_form_sublattice : ∀ a, ∀ v ∈ W, B a v ∈ W)
+    {W : Submodule ℝ V} (hW : W = Submodule.span ℝ (Set.range fun k => ι (x k))) (hStable : ∀ a, ∀ v ∈ W, B a v ∈ W)
     (out : ∃ m, ι m ∉ W) : ∃ (ι' : M →+ V) (y : M), (∀ a m, ι' (A a m) = B a (ι' m)) ∧ IsSeparated3 ι' ∧
       (∀ k, ι' (x k) = ι (x k)) ∧ ι' y ∉ W ∧ ‖ι' y‖ ≤ r * ρ + 2 := by
   classical
@@ -90,7 +118,7 @@ theorem exists_equivariant_short_extension (adjoint : ∀ a, ∃ a', ∀ u v, �
   refine ⟨AddMonoidHom.mk' (fun m => scaleOrthComplement W ((1 / 2) ^ Nat.find ex) (ι m)) fun a b => by rw [map_add, scaleOrth_add],
     y, fun a m => ?_, fun m hm => ?_, fun k => scaleOrth_of_mem _ (hW ▸ Submodule.subset_span ⟨k, rfl⟩),
     fun h => hy (mem_of_scaleOrth_mem (by positivity) h), hn⟩
-  · simp only [AddMonoidHom.mk'_apply, hA, scaleOrth_comm_action adjoint bounded_images_form_sublattice]
+  · simp only [AddMonoidHom.mk'_apply, hA, scaleOrth_comm_action adjoint hStable]
   · rw [AddMonoidHom.mk'_apply]
     by_cases hmMem5 : ι m ∈ W
     · rw [scaleOrth_of_mem _ hmMem5]; exact hι m hm
@@ -143,14 +171,14 @@ theorem exists_equivariant_short_basis (adjoint : ∀ a, ∃ a', ∀ u v, ⟪B a
         push Not at h
         exact H ⟨ι', r, x, by omega, h1, h2, h3, h, fun k => (h4 k).trans
           (Nat.cast_le.2 (Nat.pow_le_pow_right (by omega) (by omega)))⟩
-      obtain ⟨j, y, hAdjointPairs, hkAddTwo, hLower, hWeightedMul, hDiffMem⟩ :=
+      obtain ⟨j, y, hEquivariant, hSeparated, hFixed, hOutside, hShort⟩ :=
         exists_equivariant_shrink_new_short_vector adjoint generate h1 h2 (by omega) (Nat.one_le_pow _ _ (by omega)) h4 out
       have e : (fun k => j ((Fin.cons y x : Fin (r + 1) → M) k)) = Fin.cons (j y) fun k => ι' (x k) := by
         funext k
-        refine Fin.cases rfl (fun k => hLower k) k
-      refine ⟨j, Fin.cons y x, hAdjointPairs, hkAddTwo, e ▸ linearIndependent_finCons.2 ⟨h3, hWeightedMul⟩, fun k => ?_⟩
-      refine Fin.cases (hDiffMem.trans_eq (by push_cast; ring)) (fun k => ?_) k
-      rw [Fin.cons_succ, hLower]
+        refine Fin.cases rfl (fun k => hFixed k) k
+      refine ⟨j, Fin.cons y x, hEquivariant, hSeparated, e ▸ linearIndependent_finCons.2 ⟨h3, hOutside⟩, fun k => ?_⟩
+      refine Fin.cases (hShort.trans_eq (by push_cast; ring)) (fun k => ?_) k
+      rw [Fin.cons_succ, hFixed]
       exact (h4 k).trans (Nat.cast_le.2 (Nat.pow_le_pow_right (by omega) (by omega)))
   obtain ⟨ι', x, -, -, h, -⟩ := key (t + 1) le_rfl
   have := h.fintype_card_le_finrank
