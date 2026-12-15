@@ -1,6 +1,26 @@
 /- Reading edition
-Proves 1/m + 1/n ≤ 5/6 and an elementary square gap estimate, then derives lower bounds on
-gaps between perfect powers from a weighted power gap hypothesis.
+P.M61600 · Why are perfect powers u < v at least c v^(1/6 − δ) apart?
+
+The hypothesis is the weighted gap of P.M21766 for every ε > 0. Write u = xᵐ and v = yⁿ with
+m, n ≥ 2. There are two cases, and only the second uses the hypothesis.
+
+Two squares (source lines 19–36, used at 45–49). If m = n = 2, then x + 1 ≤ y and
+v − u = (y − x)(y + x) ≥ y = v^(1/2). This is more than needed, because v ≥ 1 and
+1/6 − δ ≤ 1/2. The weighted gap says nothing useful for these exponents, as 1/2 + 1/2 = 1.
+
+All other exponents (lines 50–76). Now one exponent is at least 3, so 1/m + 1/n ≤ 5/6 (lines
+8–17). Here v is the larger power, so M = v. With A = B = 1 and ε = δ the weighted gap reads
+  v^(1 − (1 + δ)(1/n + 1/m)) ≤ K (v − u)^(1 + δ).
+The exponent on the left is at least 1 − (5/6)(1 + δ) = 1/6 − 5δ/6. The (1 + δ)-th power of
+the claim needs the exponent (1/6 − δ)(1 + δ) = 1/6 − 5δ/6 − δ², which is smaller by δ². Since
+v ≥ 1, the smaller exponent gives the smaller power (lines 71–74). So ε = δ can be used
+directly, for every δ > 0.
+
+The constant is c = max(K, 1)^(−1/(1 + δ)). Raising it to the power 1 + δ gives 1/max(K, 1),
+which cancels K. The maximum with 1 gives c ≤ 1, which is what the case of two squares needs.
+The assumption 0 < u < v makes x and y nonzero, as the weighted gap requires.
+
+The number 1/6 is 1 − (1/2 + 1/3): the extreme exponents are 2 and 3, the case of P.M13916.
 -/
 
 module

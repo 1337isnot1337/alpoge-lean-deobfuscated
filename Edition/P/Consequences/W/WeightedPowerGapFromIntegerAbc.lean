@@ -1,6 +1,32 @@
 /- Reading edition
-Combines radical estimates for gcd-reduced triples and a power-to-exponent conversion to
-derive the weighted gap between perfect-power values from an integer abc hypothesis.
+P.M21766 · How does abc keep Axᵐ and Byⁿ apart?
+
+Let k = Axᵐ − Byⁿ be nonzero, let M be the larger of |Axᵐ| and |Byⁿ|, and let rad denote the
+product of the distinct primes dividing a number. The integer abc inequality at ε with
+constant K gives
+  M^(1 − (1 + ε)(1/m + 1/n)) ≤ K (rad(AB) |k|)^(1 + ε).
+
+Apply abc to the three numbers Axᵐ, −Byⁿ and −k, which have sum 0. They may share a factor.
+Let g be the gcd of the first two and ρ the radical of the product of the three quotients by
+g. The hypothesis then reads M ≤ K g ρ^(1 + ε).
+
+Where the factor g goes (source lines 10–36). Since g divides k, we have |k| = g · |k/g|. The
+quotient k/g enters ρ only through the trivial bound rad(k/g) ≤ |k/g|, and multiplying by g
+turns this into |k|. The quotients of Axᵐ and Byⁿ contribute at most the radical of Axᵐ · Byⁿ.
+Powers do not change a radical, so this is at most rad(AB) |x| |y| (lines 38–53). Together
+  g ρ ≤ rad(AB) |k| · |x| |y|.
+For 3³ − 3² = 18 we have g = 9 and the quotients 3, −1, −2, so ρ = 6. The left side is 54 and
+the right side is 18 · 3 · 3 = 162.
+
+Back to M (lines 55–65 and 94–125). As |A| ≥ 1 and |B| ≥ 1, |x| ≤ M^(1/m) and |y| ≤ M^(1/n).
+Also g ≤ g^(1 + ε), so M ≤ K (gρ)^(1 + ε). Inserting the bounds for g ρ, |x| and |y| gives
+  M ≤ K (rad(AB) |k|)^(1 + ε) · M^((1 + ε)(1/m + 1/n)),
+and dividing by the last power of M finishes the proof. Multiplying the inequalities needs
+K ≥ 0, which follows from 0 < M ≤ K g ρ^(1 + ε) (lines 88–93).
+
+The bound limits M only when (1 + ε)(1/m + 1/n) < 1. This never happens for m = n = 2. The
+next modules choose ε with this in mind: P.M13916 for cubes and squares, P.M27249 for a fixed
+difference k and P.M61600 for all perfect powers.
 -/
 
 module
