@@ -13,3 +13,17 @@ project-11	P.M16142	63	w439130.w873140.w668826	theorem	RationalAbcReading.Origin
 project-11	P.M16142	74	w439130.w873140.w064260	theorem	RationalAbcReading.Original.translated_length_difference	Integration/LiftThresholdBounds.lean	120
 project-11	P.M16142	82	w439130.w873140.w170257	theorem	RationalAbcReading.Original.injective_of_unit	Integration/LiftThresholdBounds.lean	131
 project-11	P.M16142	90	w439130.w873140.w951539	theorem	RationalAbcReading.Original.liftThresholdBounds	Integration/LiftThresholdBounds.lean	141
+project-11	P.M28370	13	w439130.w873140.w870226	theorem	RationalAbcReading.Original.length_inf_le_of_split	Integration/CoordinateKernel.lean	54
+project-11	P.M28370	30	w439130.w873140.w750709	theorem	RationalAbcReading.Original.measurableSet_forall_coordinates	Integration/CoordinateKernel.lean	73
+project-11	P.M28370	38	w439130.w873140.w416304	theorem	RationalAbcReading.Original.image_aeval_le_of_killed	Integration/CoordinateKernel.lean	84
+project-11	P.M28370	49	w439130.w873140.w242075	theorem	RationalAbcReading.Original.image_aeval_le_of_stable	Integration/CoordinateKernel.lean	95
+project-11	P.M28370	61	w439130.w873140.w841902	theorem	RationalAbcReading.Original.image_project_le_of_graded	Integration/CoordinateKernel.lean	109
+project-11	P.M28370	70	w439130.w873140.w877779	theorem	RationalAbcReading.Original.length_project_aeval_eq	Integration/CoordinateKernel.lean	121
+project-11	P.M28370	118	w439130.w873140.w095085	theorem	RationalAbcReading.Original.coordinateWeight_add_single	Integration/CoordinateKernel.lean	171
+project-11	P.M28370	130	w439130.w873140.w210395	theorem	RationalAbcReading.Original.shift_pow_project_single	Integration/CoordinateKernel.lean	183
+project-11	P.M28370	138	w439130.w873140.w229621	theorem	RationalAbcReading.Original.image_gridRange_le_of_coordinate_shift	Integration/CoordinateKernel.lean	191
+project-11	P.M28370	150	w439130.w873140.w250036	theorem	RationalAbcReading.Original.coordinateKernelBound	Integration/CoordinateKernel.lean	206
+project-11	P.M43350	14	w439130.w873140.w045199	theorem	RationalAbcReading.Original.kernel_and_image_of_product	Integration/BoxKernel.lean	44
+project-11	P.M43350	47	w439130.w873140.w962067	theorem	RationalAbcReading.Original.shift_pow_project_smul	Integration/BoxKernel.lean	79
+project-11	P.M43350	55	w439130.w873140.w546481	theorem	RationalAbcReading.Original.image_shifted_box_le_insert	Integration/BoxKernel.lean	87
+project-11	P.M43350	83	w439130.w873140.w824233	theorem	RationalAbcReading.Original.boxKernelLowerBound	Integration/BoxKernel.lean	118
