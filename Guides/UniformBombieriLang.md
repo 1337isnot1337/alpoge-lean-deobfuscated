@@ -29,19 +29,55 @@ The definitions in `Statements.UniformBombieriLang 19–23, 42–48` explain the
 3. **Cut repeatedly.** In `P.M24442 43–101, 120–131` the induction requires $N<\operatorname{ht}(I_Z)+n$ on each irreducible piece. Split into components. Keep a component with no dominance witness. Otherwise intersect it with the new equation, preserving all relevant points. This is a proper cut because the equation is nonzero somewhere on the component. Every resulting irreducible piece has a strictly larger prime vanishing ideal, so the height increases by at least one and the recursion can use $n-1$. The call starts at $s+1$ for ambient dimension at most $s$.
 4. **Recover the finite extension.** In `P.M93769 111–120` a linear map from $k^{N\sigma}$ to $k^N$ lets each $K$-coordinate tuple lift to an $\Omega$-coordinate tuple. Cover the inverse image and take the Zariski closures of the linear images. The proof transports any hypothetical dominance witness on such a closure back to the corresponding piece. The separate bound on the equations of these closures appears in `P.M16746 64–66`. Finally `P.M87477 7–20` obtains a cover with at most $a$ pieces of degree bound $b$ and $ab+a+b\le B$.
 
+### Why the separating polynomial need not assume equations over the small field
+
+Before the recursion, [P.M24442 12–37](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M24442.lean#L12-L37) (original `v879284`, reading `exists_vanishing_polynomial2`) removes a coefficient-field restriction on the separating-polynomial input. Put $\Omega=\mathbb Q(t)$. The input $H$ supplies a degree-$c$ separator for a dominated set defined by equations of degree at most $\delta$ whose coefficients lie in $\Omega$. The set $Z$ in the conclusion is only cut out in degree $\delta$ over $k$. The conclusion retains its dominance hypothesis and gives a separator of degree at most $\max(\delta,c)$.
+
+Let $\mathcal S$ be the set of all polynomials over $k$ of degree at most $\delta$ whose coefficients belong to $\Omega$ and which vanish at every point of $Z(\Omega)$. This is the set named `coeffSubalgebra` in the reading module (original `w719710`); the proof uses it as a set, not as a subalgebra. There are two cases, corresponding exactly to the `by_cases` at original line 18.
+
+* If some $B\in\mathcal S$ is nonzero at a point of $Z$, it is already the required separator. Its degree is at most $\delta\le\max(\delta,c)$ (lines 34–37).
+* Otherwise every member of $\mathcal S$ vanishes on all of $Z$. The proof shows that the common zero set of $\mathcal S$ is exactly $Z$ (lines 19–31). The inclusion from $Z$ is this case hypothesis. For the reverse inclusion, take any one of the original defining polynomials $A$ of $Z$ and apply the coefficient decomposition below.
+
+In [P.M36474 8–38](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M36474.lean#L8-L38) (original `v989340`), the finitely many nonzero coefficients of $A$ span a finite-dimensional $\Omega$-subspace of $k$. Choose a basis $(u_i)_{i<n}$ of this subspace and write the coefficient of each monomial as $\sum_i r_{\alpha i}u_i$ with $r_{\alpha i}\in\Omega$. The polynomials
+
+$$
+B_i=\sum_{\alpha\in\operatorname{supp}A}r_{\alpha i}X^\alpha
+$$
+
+satisfy $\deg B_i\le\deg A$ and
+
+$$
+A=\sum_{i<n}u_i\,\iota_*(B_i),
+$$
+
+where $\iota_*:\Omega[X]\to k[X]$ is coefficient extension. This requires no finiteness assumption on $k/\Omega$: only the coefficient span of the particular polynomial is finite-dimensional. The zero polynomial is included by allowing an empty basis. The proof reconstructs $A$ coefficient by coefficient using the basis expansion and the vanishing of coefficients outside its support.
+
+The companion lemma [P.M36474 39–45](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M36474.lean#L39-L45) (original `w268712`) says that at a point $x\in\Omega^N$,
+
+$$
+A(\iota x)=0\quad\Longleftrightarrow\quad
+B_i(x)=0\text{ for every }i<n.
+$$
+
+Evaluation gives the sum $\sum_i B_i(x)u_i$, and linear independence over $\Omega$ gives the forward direction; zero coefficients give the converse. It is essential here that the evaluated coordinates lie in $\Omega$, not just in $k$.
+
+Returning to P.M24442, each $\iota_*(B_i)$ belongs to $\mathcal S$: its degree is at most $\deg A\le\delta$, its coefficients lie in $\Omega$, and the evaluation lemma applies to every point of $Z(\Omega)$ because $A$ vanishes there. Thus any common zero of $\mathcal S$ annihilates every summand of $A$, hence annihilates $A$. Doing this for every original defining equation proves the reverse inclusion. The same set $Z$ is now presented by $\mathcal S$ with the coefficient restriction required by $H$. Apply $H$ with the original dominance witness, and enlarge its degree bound $c$ to $\max(\delta,c)$ (lines 32–33).
+
+This is a descent of the **defining equations in one branch**, not an assumption that every set over $k$ is defined over $\Omega$. In the other branch no descent is needed because the separating polynomial has already been found. See the corresponding [reading proof](../Edition/P/UniformPoints/R/RecursiveNondominatingPointCovers.lean#L18-L43) and [coefficient lemmas](../Edition/P/UniformPoints/I/IndependentCoefficientDecomposition.lean).
+
 ### How the recursive cut controls both the number and the degree
 
 The recurrence in project 04, [P.M24442 lines 39–41](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M24442.lean#L39-L41) (`w732326`, reading name `DegreeBound2`) uses two functions $c_1,c_2$. The first bounds the number and defining degrees of irreducible components, the second bounds the degree of a separating polynomial. Write $D(n,\delta)=\mathrm{DegreeBound2}(c_1,c_2,n,\delta)$. Then
 
-$
+$$
 D(0,\delta)=c_1(\delta),\qquad
 B_1=\max(\delta,c_1(\delta)),\quad
 B_2=\max(B_1,c_2(B_1)),\quad
 B_3=D(n,B_2),
-$
-$
+$$
+$$
 D(n+1,\delta)=B_1(B_3+1)+B_1+B_3.
-$
+$$
 
 In the [induction](../Edition/P/UniformPoints/R/RecursiveNondominatingPointCovers.lean)
 (original `w545244`, P.M24442 43–101), the invariant is
@@ -50,9 +86,9 @@ At $n=0$, the component decomposition and the bound $\operatorname{ht}(I_Z)\le N
 
 For the successor case, first decompose $X$ into at most $c_1(\delta)\le B_1$ components, with defining degrees at most $B_1$. For a component $Z$ admitting a dominance witness, choose the separator $P$ of degree at most $B_2$. Its zero set inside $Z$ contains all the relevant $\Omega$-points of $Z$, but not a point at which $P\ne 0$. In particular, for each irreducible component $Y$ of this cut,
 
-$
+$$
 I_Z\subsetneq I_Y.
-$
+$$
 
 Indeed, inclusion follows from $Y\subseteq Z$; strictness is witnessed by $P\in I_Y\setminus I_Z$. The height inequality for comparable prime ideals gives $\operatorname{ht}(I_Z)+1\le\operatorname{ht}(I_Y)$, so the successor invariant implies $N<\operatorname{ht}(I_Y)+n$. The original proof therefore invokes the induction hypothesis with input degree $B_2$, and it obtains at most $B_3$ pieces of degree at most $B_3$. Each resulting piece is irreducible relative to $X$: the proof combines its equations with containment in the original component, retaining its nonemptiness and product criterion.
 
