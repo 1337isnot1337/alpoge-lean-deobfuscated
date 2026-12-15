@@ -20,13 +20,34 @@ theorem archivedCopy : type_of% @exists_diagonalColor_degeneration := by
   rw [mul_assoc]
   omega
 
--- Two vertices, two colors. For the top color, three nodes give zero
--- at every node, whereas four recover the requested cubic moment.
-example (ρ : Fin 3) : (lagrangeBasis ρ).coeff (1 + 2) = 0 :=
-  missingMoment (by decide) ρ
+-- Both vertices in S have color 1. The third vertex records 1, and
+-- the auxiliary indices on S agree. The target entry is therefore 1.
+namespace TwoColors
 
-example : ∑ ρ : Fin 4, (lagrangeBasis ρ).coeff 3 * branchSpace ρ ^ 3 = 1 := by
-  simpa using sum_basis_coeff_mul_node_pow (show 3 < 4 by decide) 3
+private def S : Finset (Fin 3) := {0, 1}
+private def colors (_ : Fin 3) (_ : Unit) : Fin 2 := 1
+private def x (_ : Fin 3) : Unit × Fin 2 := ((), 1)
+
+private noncomputable def entry (n : ℕ) : ℚ :=
+  (∑ ρ : Fin n, ∏ v ∈ insert (2 : Fin 3) S,
+    degenerationFactor n 2 2 0 colors v (x v) ρ).coeff 12
+
+-- At q the cubic coefficient of every three-node basis polynomial vanishes.
+example : entry 3 = 0 := by
+  unfold entry
+  have hzero (ρ : Fin 3) : degenerationFactor 3 2 2 0 colors 2 (x 2) ρ = 0 := by
+    rw [degenerationFactor, ite_eq_left rfl, missingMoment (by decide)]
+    simp
+  simp only [prod_insert (show (2 : Fin 3) ∉ S by decide), hzero, zero_mul,
+    sum_const_zero, Polynomial.coeff_zero]
+
+example : entry 4 = 1 := by
+  unfold entry
+  rw [SampledColors.indicator (show (2 : Fin 3) ∉ S by decide) (show (0 : Fin 3) ∈ S by decide)
+    colors x (fun _ _ _ _ => rfl) (by decide) (by decide) (by decide)]
+  simp [colors, x]
+
+end TwoColors
 
 open Lean in
 run_cmd do

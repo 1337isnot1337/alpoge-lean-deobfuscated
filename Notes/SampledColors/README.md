@@ -54,8 +54,10 @@ and pads the new coordinate with zero.
 
 For $M=2$, $|S|=2$ and $h=\tau=1$, we have $D=2$, $e=12$ and $k=3$.
 With three nodes all basis polynomials have degree two. Every weight
-at $q$ is zero, even for an entry that should survive. Four nodes recover
-the cubic moment. In general, choosing $h=M-1$ requires reading
+at $q$ is zero, even for an entry that should survive. With both auxiliary
+indices equal to 1, the
+[coefficient of $X^{12}$](Check.lean#L23-L48) is 0 with three nodes and 1
+with four. In general, choosing $h=M-1$ requires reading
 coefficient $D+M-1$. [The same obstruction](Proof.lean#L71) applies to
 any smaller alphabet for these weights. Other constructions might differ.
 
@@ -72,7 +74,7 @@ numbers below refer to the original files. The links open the reading edition.
 
 [Check.lean](Check.lean) compares the target definition by definitional
 equality, derives both original theorem types by specialization, checks
-the three- and four-node moments and audits axioms and proof dependencies.
+the full entry at three and four nodes and audits axioms and dependencies.
 
 ```sh
 lake env python3 scripts/check_examples.py Notes/SampledColors
