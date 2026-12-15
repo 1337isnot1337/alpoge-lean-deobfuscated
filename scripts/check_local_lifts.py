@@ -68,9 +68,6 @@ def comparisons(directory):
 
     pairs = checked_pairs(lambda module: original(directory, module),
                           "coefficient-projections.tsv", PROJECTION_MODULES)
-    # Unfold the private recursion helpers generated for both ordered products.
-    # The two definitions reduce to the same List.brecOn term at full transparency.
-    projection_check = CHECK_PAIRS.replace("run_meta do", "run_meta withTransparency .all do")
     parts.extend([
         source("P.M96269", (9, 42), (66, 68), close="end w322504\nend w357961"),
         source("P.M25147", (11, 27), (131, 131), close="end w420018\nend w357961"),
@@ -103,7 +100,7 @@ def comparisons(directory):
         "end",
         *(integration_proof(file) + "\nend" for file in
           ("GridBlocks", "ProjectionFactors", "CoefficientProjections")),
-        projection_check.replace("PAIRS", ",\n    ".join(pairs)),
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
         source("P.M76083"),
         source("P.M45432"),
         source("P.M83716"),
