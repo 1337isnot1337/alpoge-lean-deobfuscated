@@ -119,7 +119,7 @@ theorem step_indicator_of_pos_le_one (S : L) {a : ℝ} (h₀ : 0 < a) (h₁ : a 
 theorem step_indicator_of_one_lt (S : L) {a : ℝ} (h : 1 < a) : (indicator2 S).step a = ⊥ := by
   rw [step_indicator, ite_eq_right (by linarith), ite_eq_right h.not_ge]
 @[simp] theorem translate_zero (x : Filtration2 L) : x.translate2 0 = x := by ext a; simp
-theorem translate_translate (x : Filtration2 L) (c d : ℝ) : (x.translate2 c).translate2 d = x.translate2 (c + d) := by
+theorem translate2_translate2 (x : Filtration2 L) (c d : ℝ) : (x.translate2 c).translate2 d = x.translate2 (c + d) := by
   ext a; simp only [step_translate]; congr 1; ring
 @[simp] theorem step_map_bounded {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (C hWitness ht hb) (x : Filtration2 L) (a : ℝ) :
     (mapBounded f C hWitness ht hb x).step a = f (x.step a) := rfl

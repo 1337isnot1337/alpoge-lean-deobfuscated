@@ -142,7 +142,7 @@ theorem step_indicator_of_one_lt (S : L) {a : ℝ} (h : 1 < a) : (indicator2 S).
   (if_neg (one_pos.trans h).not_ge).trans (if_neg h.not_ge)
 @[simp] theorem translate_zero (x : Filtration2 L) : x.translate2 0 = x := by
   ext; simp
-theorem translate_translate (x : Filtration2 L) (c d : ℝ) :
+theorem translate2_translate2 (x : Filtration2 L) (c d : ℝ) :
     (x.translate2 c).translate2 d = x.translate2 (c + d) := by
   ext; simp [sub_sub, add_comm]
 @[simp] theorem step_map_bounded {L' : Type*} [CompleteValuedLattice L'] (f : L →o L') (C hWitness ht hb) (x : Filtration2 L) (a : ℝ) :

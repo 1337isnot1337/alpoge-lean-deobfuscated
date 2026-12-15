@@ -14,7 +14,7 @@ open ArithmeticCore.G (SignedDigitExpansion IsPlaneNorm)
 
 private theorem centered_add2 {L : Type*} [CompleteValuedLattice L] (u w : Filtration2 L) : u.center2 ⊞₂ w.center2 = (u ⊞₂ w).center2 := by
   rw [Filtration2.center2, Filtration2.center2, Filtration2.center2, Filtration2.box_translate_left, MetricCone.box_comm, Filtration2.box_translate_left, MetricCone.box_comm,
-    Filtration2.translate_translate, Filtration2.degree_box, neg_add_rev]
+    Filtration2.translate2_translate2, Filtration2.degree_box, neg_add_rev]
 
 theorem sqrt_two_mul_le {Q m t c : ℝ} (hQ : 0 < Q) (hm : 1 ≤ m) (ht : 0 ≤ t)
     (hc : 2 * c ≤ 2 * m / Q ^ 60 + m ^ 2 * t ^ 2 / Q ^ 24) :

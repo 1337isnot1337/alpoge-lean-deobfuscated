@@ -101,7 +101,7 @@ theorem centered_lines_triple_extension : IsProjectiveTripleExtension p (shiftOv
   of_equiv2 s s' h := opposite_centered_lines hM ((embed2 p).injective.ne h)
   hPreservesExtremal s := by
     refine (supportFiberLimit_translate p (threeBranchMatrices K) (fun v => Filtration2.indicator2 (joinedRays M v)) (embed2 p s) fun _ => -(1 / 2)).trans ?_
-    rw [lineFamily_triple_eq_translate p hM, Filtration2.translate_translate, Finset.sum_const, card_prime_projective_line, shiftOverlap, cellsFromWires]
+    rw [lineFamily_triple_eq_translate p hM, Filtration2.translate2_translate2, Finset.sum_const, card_prime_projective_line, shiftOverlap, cellsFromWires]
     norm_num
 
 omit [IsAlgClosed K] in

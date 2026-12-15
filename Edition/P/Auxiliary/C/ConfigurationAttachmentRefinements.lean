@@ -237,7 +237,7 @@ private theorem ex_attach_le {M Q : Type} [Fintype M] [Fintype Q] (component2 : 
     rintro ⟨⟨v, hWitness⟩, rfl⟩
     obtain ⟨l, hl, rfl⟩ := (mem_filter.1 hWitness).2
     exact ⟨l, hl, rfl⟩
-  have h₁ : (contract2 s t (u.attach2 (fun _ => M) (fun _ => component2) q) k).Reaches (a.extendAssignment (.inr l₀)
+  have h₁ : (contract2 s t (u.attach2 (fun _ => M) (fun _ => component2) q) k).Reaches (a.diagonalColorTensor (.inr l₀)
       (c (.inr l₀)) q) := by
     refine WeightedTensor.Reaches.of_local_factorization (Sum.elim (Sum.map id .inl) fun p => .inr (.inr p)) ?_ (fun _ _ => 1)
       (fun | .inl (.inl _) => id | .inl (.inr _) => id | .inr _ => id) (fun z => ?_) fun z _ => ?_
