@@ -28,7 +28,7 @@ $$
 
 The proof first treats positive inputs within a factor $d+2$ of each other, with $F(1,0)\ne0$. In this version the size is the **minimum** of the inputs (`P.M10391 79–87`).
 
-1. **Encode the value.** Put $z=(x,y,F(x,y))$, so $X_2-F(X_0,X_1)$ vanishes at $z$ (`P.M05058 23–28`). Under the negation of the desired bound, set $H=\min(x,y)$ and $J=4(d+2)\log H$. `P.M07083 11–30` and `P.M07083 131–144` use coordinate log sizes divided by $J$ as weights. The two pairs of polynomials used in the argument evaluate to $(y,1)$ and $(x,y)$ (`P.M10391 36–42`). Coprimality is needed within each pair.
+1. **Encode the value.** Put $z=(x,y,F(x,y))$, so $X_2-F(X_0,X_1)$ vanishes at $z$ (`P.M05058 23–28`). Under the negation of the desired bound, set $H=\min(x,y)$ and $J=4(d+2)\log H$. `P.M07083 11–30, 51–52` and `P.M07083 131–144` use coordinate log sizes divided by $J$ as weights. The two pairs of polynomials used in the argument evaluate to $(y,1)$ and $(x,y)$ (`P.M10391 36–42`). Coprimality is needed within each pair.
 2. **Select a prime.** The auxiliary construction supplies a nonzero integer $D$ depending on the form. `P.M07083 168–182` applies the selection rule with excluded integer $xyD$. The rule in `P.M56484 90–101` gives a prime $p>k$ avoiding that integer. Every polynomial in the specified `null` space evaluates to zero at the Witt-coordinate point obtained from $z$. The quantifier over polynomials comes **after** the choice of $p$.
 3. **Contradict vanishing.** The other input, `w428036` in `P.M10391 48–62`, supplies a polynomial in that very space with nonzero evaluation for any such prime once its weight inequalities hold. `P.M07083 232–247` verifies the remaining coordinate bounds and applies the universal vanishing result to this witness. `P.M02176 37–46` assembles the parameter, positive-input and change-of-variables lemmas. The construction of the nonvanishing witness is a substantial input here.
 
@@ -62,7 +62,7 @@ $$
 
 Here $d-\kappa-\beta\ge0$ matters when replacing $M$ by $y$ (`P.M16800 160–187` and `P.M16800 201–243`). The remaining $1/(12T)$ in the public exponent absorbs $B$.
 
-**Unreduced fractions require a separate check.** Reducing to $x'/y'$ can leave $y'$ below the required threshold. `P.M16800 100–130` applies the stronger bound when $d\ge3$ and $y'$ is large enough, using $\log B\le(\log y)/(12T)$. Otherwise the nonzero integer $F(x',y')$ has absolute value at least one, giving $|\alpha-x'/y'|\ge 1/(B(y')^d)$ (`P.M13979 44–51`). `P.M16800 131–158` handles small $y'$ and the entire quadratic case with this estimate.
+**Unreduced fractions require a separate check.** Reducing to $x'/y'$ can leave $y'$ below the required threshold. `P.M16800 100–130` applies the stronger bound when $d\ge3$ and $y'$ is large enough, using $\log B\le(\log y)/(12T)$. Otherwise the nonzero integer $F(x',y')$ has absolute value at least one, giving $|\alpha-x'/y'|\ge 1/(B(y')^d)$ (`P.M13979 44–72`). `P.M16800 131–158` handles small $y'$ and the entire quadratic case with this estimate.
 
 Finally set $P=\ell(dT)+2$. `P.M00090 25–27` and `P.M00090 75–76` control the auxiliary parameter by $2^{45PN}$ and the selection bound by $2^{2^{51}P^2N^3}$. Since $N\le12PT^2$, we have $P^2N^3\le1728P^5T^6$. `P.M00090 110–142` includes the remaining factors in the stated multiplier. This accounts for the sixth and fifth powers without claiming they are optimal.
 

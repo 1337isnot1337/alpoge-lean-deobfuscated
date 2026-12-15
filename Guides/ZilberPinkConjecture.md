@@ -127,9 +127,9 @@ A mixed cutoff also bounds character indices in the stated rational height.
 The definition allows a set of equations of unspecified cardinality. The component clause leaves open whether $W$ itself admits equations of that weight.
 
 The pure proof passes through `P.M16072 4`, `P.M26614 4–6` and `P.M65686 1938–1941`.
-In `P.M72038 48–62` and `P.M72038 75–89` look for the choice of point in the same component, the level-three subgroup and the return to $\Gamma$.
+In `P.M72038 48–62` and `P.M72038 75–89` look for the choice of point in the same component, the level-three subgroup (`P.M72038 9–20`) and the return to $\Gamma$.
 The mixed proof goes through `P.M43514 24–30` and `P.M84147 98–102`.
-`P.M27493 91–123` uses an auxiliary embedding, a factorial level divisible by three and a bound on the number of coordinates.
+`P.M27493 87–123` uses an auxiliary embedding, a factorial level divisible by three and a bound on the number of coordinates.
 
 ## Which arithmetic assumptions are discharged
 
@@ -140,7 +140,7 @@ The mixed proof goes through `P.M43514 24–30` and `P.M84147 98–102`.
   $p\le ([L:\mathbb Q]+\log|\operatorname{disc}L|+\log r+2)^{24}$.
 
 The source imports the analytic input through `P.M85766 10` and `P.M26845 17–22`.
-`P.M90265 12–16` provides the prime-counting estimate used in `P.M45190 155–185` and `P.M45190 187–208`.
+`P.M90265 12–16` provides the prime-counting estimate used in `P.M45190 155–208`.
 The qualitative route weakens the fixed exponent to an existential one (`P.M59422 4` and `P.M53917 7–16`). The effective results in `P.M08372 7` and `P.M08372 19` use the original package.
 A caller of the public statement supplies neither arithmetic theorem.
 
