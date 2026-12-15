@@ -9,6 +9,7 @@ import subprocess
 
 import check_abc
 import check_mordell
+import check_classgroups
 import check_roth
 import check_subspace
 import check_subspace_branches
@@ -21,7 +22,7 @@ from check_abc import ROOT
 RECORDS = ROOT / "data/checked.tsv"
 FIELDS = ("suite", "module", "declarations", "values", "sha256")
 ABC_SUITES = check_reductions.SUITES | check_elimination.SUITES | check_selection.SUITES | check_uniform.SUITES
-SUITES = ("mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
+SUITES = ("classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those
 # supporting declarations do not earn additional whole-module credit.
 HELPERS = {
@@ -136,6 +137,10 @@ def replay(suite, directory, write):
                           for mapped in table.values() for r in mapped})
         code = "\n".join("import " + target for target in imports + ["Lean"]) + "\n"
         code += check_mordell.arithmetic_comparisons(directory)
+    elif suite == "classgroups":
+        imports = ["ClassGroupsAndFields"]
+        code = "import ClassGroupsAndFields\nimport Lean\n" + check_classgroups.AUDIT
+        code += check_classgroups.comparisons(directory)
     elif suite == "mordell-geometry":
         # Import only the mapped geometry files. Other Mordell modules
         # also have private lemmas named val_aeval_le_one.

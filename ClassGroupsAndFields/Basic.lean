@@ -13,8 +13,8 @@ These five modules contain only definitions. They fix what is counted, the five 
 the published statement and the implications that later files prove.
 
 A field is a finite-dimensional subfield of one algebraic closure of `ℚ`, so conjugate fields
-count separately. `AtMost S x` asks for a finite family with at most `x` members. Every count
-below has a constant `C d g` and a saving `1 / (g + 1)` in the exponent.
+count separately. `AtMost S x` requires finiteness as well as a bound on cardinality. The
+qualitative estimates allow any positive ε. The explicit ones use ε = 1 / (g + 1).
 -/
 
 noncomputable section
@@ -125,7 +125,7 @@ def RadicalClassesPerExtension : Prop := ∀ (K M ι : Type) [Field K] [CharZero
 -- Project 11 · P.M41859 · line 51
 def IndexPowerDvdOfInertia : Prop := RamifiedHasInertia → InertiaIndexPowerDvd → RamifiedIndexPowerDvd
 
-/-! ## The five counts with explicit constants -/
+/-! ## Counts with explicit constants and auxiliary bounds -/
 
 -- Project 11 · P.M23269 · lines 11–13
 def CutoffCount (C : ℕ → ℕ → ℕ) : Prop := ∀ d g m M : ℕ, 0 < m → m ≤ M →

@@ -5,8 +5,8 @@ import Mathlib.Data.Set.Card.Arithmetic
 # Summing over discriminants
 
 Reading edition of project 11, `P.M58567` (lines 12–51). A field with `|disc K| ≤ X` has
-discriminant `D` for some integer `1 ≤ D ≤ ⌊X⌋`. Each of these at most `X` values contributes
-at most `C d g D ^ ε ≤ C d g X ^ ε` fields, so the total is at most `C d g X ^ (1 + ε)`.
+absolute discriminant `D` for some integer `1 ≤ D ≤ ⌊X⌋`. Each such family is finite
+with size at most `C d g X ^ ε`. Their union is finite with size at most `C d g X ^ (1 + ε)`.
 -/
 
 noncomputable section

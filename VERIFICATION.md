@@ -1003,6 +1003,26 @@ The comparison checks the two strengthened weight lemmas after removing the unus
 | P.M33011 | [`nullFiltration_chain`](EffectiveSubspace/MultivariateSpecialization.lean#L219) — Iterate filtration membership under the budget 2kStep ≤ k. The first two weight helpers discard an unused primality assumption in the reading. |
 | P.M20152 | [`multivariateSpecializationSpec`](EffectiveSubspace/MultivariateSpecialization.lean#L736) — Use the step ideal identity to specialize the individual binary forms and the filtration chain to combine the steps. |
 
+## Counting number fields
+
+The [seven-module map](data/classgroups.tsv) covers 41 named declarations
+including 37 definitions and abbreviations. The replay separately checks
+the anonymous number field instance from P.M51584, the export in P.M26212
+as a dependency and the 20 declarations of the [published statement](ClassGroupsAndFields/Statement.lean).
+Only the seven complete proof modules enter the ledger. The last proof
+in [the overview](ClassGroupsAndFields.lean) composes the two reductions.
+The counting bound for fields unramified outside m remains a hypothesis.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M51584 | [Embedded fields](ClassGroupsAndFields/Basic.lean#L27) are finite-dimensional subfields of one algebraic closure. Distinct conjugates count separately. Each qualitative bound allows every positive ε and requires a finite set. |
+| P.M78240 | [Adding a cutoff](ClassGroupsAndFields/Basic.lean#L65) introduces a second parameter M with m ≤ M. The constant must work for every such pair. |
+| P.M41859 | [Discriminants and inertia](ClassGroupsAndFields/Basic.lean#L77) are linked by propositions. One combines the existence of an inertia element with divisibility controlled by its permutation index. These are definitions of the inputs to later proofs. |
+| P.M23269 | [Explicit bounds](ClassGroupsAndFields/Basic.lean#L131) take ε = 1/(g+1). A separate transformation of the constant accounts for the extra power parameter in the torsion estimate. |
+| P.M47634 | [Implications between counts](ClassGroupsAndFields/Basic.lean#L184) identify where a change of constant or a discriminant hypothesis enters. Multiplicity and the nearly linear bound both use the original constant. |
+| P.M50657 | [A fixed absolute discriminant](ClassGroupsAndFields/FixedDiscriminant.lean#L16) D forces every prime divisor of the discriminant to divide D. Apply the bound with m = D for D positive and pass finiteness and the cardinality bound to the subset. |
+| P.M58567 | [Grouping by absolute discriminant](ClassGroupsAndFields/NearlyLinear.lean#L23) gives at most ⌊X⌋ finite families because the discriminant is nonzero. For 1 ≤ X each contributes at most C d g times X^ε, giving exponent 1 + ε after summation. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1072,6 +1092,7 @@ python3 scripts/verification.py subspace-minors ARCHIVE_DIR
 python3 scripts/verification.py subspace-series ARCHIVE_DIR
 python3 scripts/verification.py subspace-shifts ARCHIVE_DIR
 python3 scripts/verification.py subspace-specialization ARCHIVE_DIR
+python3 scripts/verification.py classgroups ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

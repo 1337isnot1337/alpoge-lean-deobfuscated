@@ -6,7 +6,7 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 **All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents
 
-**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 365 whole-file translations · [275 checked translations](VERIFICATION.md) · 90 drafts remaining
+**[Teaching progress](PROGRESS.md#teaching-translations-by-source-module)** · 365 whole-file translations · [282 checked translations](VERIFICATION.md) · 83 drafts remaining
 
 ![Checked teaching translations](.github/teaching-progress.svg)
 
@@ -27,6 +27,8 @@ Coverage measures byte-for-byte source recovery. It includes the 41 unchanged st
 **[Effective Subspace](EffectiveSubspace.lean)** · The [reduction](EffectiveSubspace/Reduction.lean#L121) constructs an auxiliary polynomial and proves a Witt vector estimate. The implication from those two inputs to the core bound remains a hypothesis. The [verification notes](VERIFICATION.md#effective-subspace) trace the checked parts to the archive.
 
 **[Effective Mordell for plane curves](MordellPlaneCurves/README.md)** · The [geometric change of model](MordellPlaneCurves.lean#L111-L123) and [arithmetic reduction](MordellPlaneCurves.lean#L148-L155) now give the [plane-curve theorem](MordellPlaneCurves.lean#L161-L164) assuming one [prime-selection estimate with two cutoffs](MordellPlaneCurves/README.md#why-two-cutoffs-matter). The two additional height corollaries use the same assumption.
+
+**[Class groups and number fields](ClassGroupsAndFields.lean)** · A bound for fields unramified outside m gives a bound for [one absolute discriminant](ClassGroupsAndFields/FixedDiscriminant.lean#L23), then a nearly linear bound [after summing over discriminants](ClassGroupsAndFields/NearlyLinear.lean#L33). The [seven checked modules](VERIFICATION.md#counting-number-fields) leave the initial field count and the torsion bound open.
 
 ## Rational abc progress
 

@@ -4,7 +4,7 @@ import ClassGroupsAndFields.Basic
 # A fixed discriminant
 
 Reading edition of project 11, `P.M50657` (lines 11–23). If `|disc K| = D`, every prime
-dividing `disc K` divides `D`. The fields with discriminant `D` therefore form a subfamily of
+dividing `disc K` divides `D`. The fields of absolute discriminant `D` thus form a subfamily of
 the fields unramified outside `m = D`, and the same bound applies.
 -/
 
