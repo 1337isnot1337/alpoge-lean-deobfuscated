@@ -15,8 +15,8 @@ apply to the original project. This is a source-level account of the reading edi
 | Start here | What to look for |
 | --- | --- |
 | [The original entry point, renamed](EntryPoints/project-11/AbcInequalityRationals.lean#L1-L33) | It imports the final result from P.M51623 and compares the public definitions with the internal ones. |
-| [The standalone theorem](RationalAbc.lean) | Elimination, second-stage membership and uniform prime selection imply both estimates with the original vanishing test. |
-| [The optional integration](Integration/RationalAbc.lean#L40-L78) | It supplies the three inputs using project 11 lemmas, takes the first estimate, and transports it to the public statement. |
+| [The standalone theorem](RationalAbc.lean) | Elimination and uniform prime selection imply both estimates with the original vanishing test. |
+| [The optional integration](Integration/RationalAbc.lean#L40-L78) | It supplies both inputs using project 11 lemmas, takes the first estimate, and transports it to the public statement. |
 
 Read the [original modules](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) alongside this guide.
 The [inventory instructions](CONTRIBUTING.md#trace-the-mathematics) explain how to display numbered lines from the archives.
@@ -79,7 +79,10 @@ $$
 Here $j^2(j+300)\le2^{15+3\lfloor j/11\rfloor}$ and $(m+1)^3\le2^{1+3h}$. The floor terms cancel. The displayed exponent actually simplifies to $12j+64$, so the final bound has one unit of slack.
 This rearrangement only explains the arithmetic of the bound. It does not establish prime selection.
 
-## 3. The three mathematical inputs
+## 3. From the certificate and prime selection to the radical bound
+
+The [standalone theorem](RationalAbc.lean) assumes elimination for the certificate construction and a uniform prime-selection bound.
+The [membership proof](RationalAbc/Membership.lean) connects them to the radical estimate.
 
 ### Build a certificate
 
@@ -143,11 +146,15 @@ The cutoff ensures $\log c\ge2$, hence $c\ge4$. Take $J=4\log c$ and $M=bc$.
    $(2\kappa+1)/2$ by at least $(\kappa+2)/8\ge 1/k$, since $k\ge4$.
 3. [Apply prime selection](RationalAbc/WeightedPoint/Selection.lean#L41-L74). The prime avoids $bc$ and exceeds $k$,
    so it exceeds both $r$ and $\kappa$. The certificate is therefore available at this very prime.
-4. [The first stage](Integration/FirstStage.lean#L63-L105) embeds the auxiliary space using the
-   [factor membership argument](Integration/FactorMembership.lean#L122-L224).
-   [The second stage](Integration/SecondStage.lean#L79-L163) puts the lift of $P=(Y(X+Y))^{2\kappa+1}$ in the terminal space.
-   For each $\ell\in\{Y,X+Y\}$ it uses an identity $P=fq_1+\ell^{3\kappa+2}q_2$.
-   These are separate decompositions, one per required factor.
+4. [The first stage](RationalAbc/Membership/FirstStage.lean) embeds the certificate space.
+   For each factor, [substitute its coordinates](RationalAbc/Membership/CoordinateSubstitution.lean) and
+   [expand in Taylor terms](RationalAbc/Membership/FactorMembership.lean). Above weight $N$ the derivative is zero.
+   From $1$ to $N$ the evaluated monomial lies in the relation space. Below $1$ vanishing supplies the required power of the factor.
+   [The second stage](RationalAbc/Membership/SecondStage.lean) puts the lift of $P=(Y(X+Y))^{2\kappa+1}$ in the terminal space.
+   For each $\ell\in\{Y,X+Y\}$ it uses a [decomposition](RationalAbc/Membership/BinaryForms.lean) $P=fq_1+\ell^{3\kappa+2}q_2$.
+   The cofactors may differ between the two tests. In both, the degree $4\kappa+2-\delta$ of $q_1$ leaves
+   $\delta$ for the multiplier in the certificate. The total fits under $k$, and the point weights of at most $1/4$
+   give the bound $(2\kappa+1)/2$ on the lift of $P$.
 5. [Evaluate in characteristic $p$](RationalAbc/WeightedPoint.lean#L51-L80). The vanishing test forces
 
 $$
@@ -170,6 +177,11 @@ This gives $80=5\cdot4^2$ and $81=9^2$, with all unused bases and residuals equa
 To test only the final field arithmetic, choose $p=7$, $m=1$, $\kappa=1$.
 Then $b\equiv3$ and $c\equiv4$, so the displayed value is $(3\cdot4)^3\equiv6\pmod7$.
 This prime is too small for the actual construction. No certificate or vanishing claim is being made for this example.
+
+For a separate check of the [two decompositions](RationalAbc/Membership/BinaryForms.lean), take $\kappa=1$ and $f=X$.
+Then $P=Y^3(X+Y)^3$ has degree six and the required power is five. Modulo $X$, both $Y^6$ and $(X+Y)^6$ equal $P$.
+Thus for either choice of $\ell$ we can take $q_2=\ell$ and $q_1=(P-\ell^6)/X$.
+The two cofactors have degrees one and five, respectively.
 
 ## 5. Read further
 

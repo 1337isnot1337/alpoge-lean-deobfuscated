@@ -1,11 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="540" height="22" viewBox="0 0 540 22" role="img" aria-labelledby="label">
-  <title id="label">Rational abc roadmap, six milestones drafted and four open</title>
+  <title id="label">Rational abc roadmap, seven milestones drafted and three open</title>
   <defs><rect id="step" width="50" height="16" y="3" rx="4"/></defs>
   <g fill="#168580">
     <use href="#step"/><use href="#step" x="54"/><use href="#step" x="108"/>
     <use href="#step" x="162"/><use href="#step" x="216"/><use href="#step" x="270"/>
+    <use href="#step" x="378"/>
   </g>
   <g fill="#94a3b8" fill-opacity=".25" stroke="#94a3b8">
-    <use href="#step" x="324"/><use href="#step" x="378"/><use href="#step" x="432"/><use href="#step" x="486"/>
+    <use href="#step" x="324"/><use href="#step" x="432"/><use href="#step" x="486"/>
   </g>
 </svg>

@@ -18,7 +18,7 @@ The separate teaching drafts below reorganize selected proofs around the mathema
 
 ## Drafts covering entire source passages
 
-There are **111 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **55** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
+There are **112 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **56** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -27,9 +27,9 @@ There are **111 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M03901 | [Prime selection](RationalAbc/WeightedPoint/Selection.lean) and [terminal contradiction](RationalAbc/WeightedPoint.lean) |
 | P.M06157 | [Height estimates](RationalAbc/Height.lean) |
 | P.M09440 | [Transporting weights through evaluation](RationalAbc/Weights/Frame.lean) |
-| P.M10113 | [First-stage membership](Integration/FirstStage.lean) |
+| P.M10113 | [First-stage membership](RationalAbc/Membership/FirstStage.lean) |
 | P.M12122 | [Harmonic estimate](RationalAbc/Harmonic.lean) |
-| P.M12917 | [Factor membership by Taylor expansion](Integration/FactorMembership.lean) |
+| P.M12917 | [Factor membership by Taylor expansion](RationalAbc/Membership/FactorMembership.lean) |
 | P.M13026 | [Algebraic dependence in a polynomial extension](RationalAbc/Elimination/PolynomialDependence.lean) |
 | P.M14500 | [Coordinate variables](RationalAbc/Weights/Frame.lean) and [Witt expansion and truncation](RationalAbc/Auxiliary/Calculus.lean) |
 | P.M17311 | [Derivatives of powers of an ideal](RationalAbc/Elimination/IdealPowerDerivative.lean) |
@@ -39,12 +39,13 @@ There are **111 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M29515 | [The derivative ideal and its weight components](RationalAbc/Certificates/Ideal.lean) |
 | P.M29792 | [Auxiliary polynomial](RationalAbc/Auxiliary.lean) and [certificate family](RationalAbc/Certificates.lean) |
 | P.M31342 | [Unique remainders for weighted monic generators](RationalAbc/Elimination/BoxRemainder.lean) |
-| P.M34862 | [Second-stage membership](Integration/SecondStage.lean) |
+| P.M34862 | [Second-stage membership](RationalAbc/Membership/SecondStage.lean) |
 | P.M35664 | [Harmonic balance for the certificate family](RationalAbc/Weights/CertificateScale.lean) |
 | P.M36453 | [Witt coordinate polynomials](Integration/WittCoordinates.lean) |
 | P.M39999 | [Eliminate one variable from a polynomial pair](RationalAbc/Elimination/EliminateVariable.lean) |
-| P.M41035 | [Weights under substitution](Integration/SubstitutionWeights.lean) |
+| P.M41035 | [Weights under substitution](RationalAbc/Membership/SubstitutionWeights.lean) |
 | P.M41697 | [Definitions of both stages](Integration/Predicates.lean) |
+| P.M42316 | [Two decompositions of a binary form](RationalAbc/Membership/BinaryForms.lean) |
 | P.M42692 | [Vanishing in three frames](RationalAbc/Auxiliary/Vanishing.lean) |
 | P.M48633 | [Weights under a Witt matrix](RationalAbc/Weights/Frame.lean) |
 | P.M53227 | [Weighted point from a small radical](RationalAbc/WeightedPoint/PointWeights.lean) |
@@ -56,7 +57,7 @@ There are **111 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M59357 | [Admissibility](RationalAbc/Parameters.lean) |
 | P.M60500 | [Geometric sums in independent coordinates](RationalAbc/Weights/Geometric.lean) |
 | P.M63695 | [Factorization by prime exponents](RationalAbc/Factorization.lean) |
-| P.M65465 | [Transfer of weights](Integration/WeightTransfer.lean) |
+| P.M65465 | [Transfer of weights](RationalAbc/Membership/WeightTransfer.lean) |
 | P.M66244 | [A nonzero polynomial with prescribed support](RationalAbc/Weights/Support.lean) |
 | P.M68349 | [Divisibility after differentiation](RationalAbc/Auxiliary/Derivative.lean) |
 | P.M70114 | [Exponential tail for the degree](RationalAbc/Weights/Tail.lean) |
@@ -64,7 +65,7 @@ There are **111 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M74503 | [Strict weighted dimension inequality](RationalAbc/Weights/Dimension.lean) |
 | P.M76242 | [Sum over excess constraints](RationalAbc/Weights/Excess.lean) |
 | P.M77181 | [Logarithmic gap](RationalAbc/LogGap.lean) |
-| P.M77618 | [Witt coordinate substitution](Integration/CoordinateSubstitution.lean) |
+| P.M77618 | [Witt coordinate substitution](RationalAbc/Membership/CoordinateSubstitution.lean) |
 | P.M82031 | [Degree, weights and index sets](RationalAbc/Weights/Basic.lean) and [harmonic balance](RationalAbc/Harmonic.lean) |
 | P.M84377 | [Divisibility from a gap in the support](RationalAbc/Auxiliary/Divisibility.lean) |
 | P.M85002 | [Grid extension and elimination](Integration/Elimination.lean) |
