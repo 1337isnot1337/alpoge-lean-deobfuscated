@@ -158,6 +158,186 @@ This is why the Lean proof states agreement with the raw product only where the 
 `P.M29129 178–195` checks the zero condition and recovers the series identity.
 `P.M20676 49–52` transfers that identity back to the original Euler product. Irreducibility removes the remaining power of $s-1$.
 
+## Line-anchored passage translations
+
+<!-- passage-translation:start -->
+The two passages below are translated directly from the archive source. Every citation
+`P.Mxxxxx:a–b` refers to lines `a–b` of the original obfuscated module in project-zeros,
+recoverable byte-for-byte (SHA-256 checked against the source inventory) with
+`python3 scripts/edition.py --restore project-zeros P.Mxxxxx`. No Lean build is claimed
+here; the verification is source-level. Renamed counterparts live in the reading edition
+and are cited as `Edition/...lean:a–b`.
+
+### Identifier dictionary
+
+| Symbol | Source anchor | Lean excerpt or abbreviated form | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w725925` | `P.M30959:15–18` | `theorem w725925 {ι : Type} [Fintype ι] (F : ι → ℂ → ℂ) (n : ι → ℤ)` | entire continuation of an integer-power product with nonnegative total order |
+| `w203289` | `P.M30959:16` | `∀ i, ∀ s : ℂ, 1 < s.re → F i s ≠ 0` | each factor is nonzero on the half-plane $\Re s>1$ |
+| `w472461` | `P.M30959:17` | `∀ z : ℂ, 0 ≤ ∑ i, n i * (analyticOrderNatAt (F i) z : ℤ)` | the total order $N(z)=\sum_i n_i\operatorname{ord}_z(F_i)$ is nonnegative everywhere |
+| `w220495` | `P.M30959:36–42` | `meromorphicOrderAt (fun x => F i x ^ n i) z = (n i * (analyticOrderNatAt (F i) z : ℤ) : WithTop ℤ)` | an integer power multiplies the order by its signed exponent |
+| `w728137` | `P.M30959:51–52` | `AnalyticAt ℂ (∏ i ∈ Finset.univ, F i ^ n i) s` | the raw product is analytic where every factor is nonzero |
+| `v478720` | `P.M98670:21–35` | `structure v478720 (sh : G → ℕ → ℝ) where idx; fn; coef; C; B; ...` | record of entire functions with a prime-power logarithmic-derivative identity |
+| `v384309` | `P.M98670:38–39` | `∑ k, D.coef σ k * (analyticOrderNatAt (D.fn k) (1 / 2 + γ * I) : ℂ)` | $\theta_\gamma(\sigma)=\sum_k c_{\sigma k}\operatorname{ord}_{1/2+i\gamma}(D_k)$ |
+| `w959766` | `P.M41277:26–27` | `∀ φ : G → ℂ, 0 ≤ (∑ σ : G, θ σ * ∑ τ : G, φ (σ * τ) * starRingEnd ℂ (φ τ)).re` | positive-definiteness of $\theta$ against all autocorrelations |
+| `w897420` | `P.M41277:35–38` | `w959766 θ → 0 ≤ (∑ g : G, θ g * ρ.character g).re` | positivity transfers to the pairing with any character |
+| `w780900` | `P.M41277:23–24` | `w376962 H (fun h => (ψ h : ℂ)) g` | the induced character $\operatorname{Ind}_H^G\psi$ |
+| `w184098` | `P.M71019:22–23` | `theorem v478720.w184098 (D : v478720 sh) (hq : w285283 sh) ... (h0 : ∑ σ : G, D.v384309 0 σ = 0) (γ : ℝ) : w959766 (D.v384309 γ)` | critical-line positivity from the central-value vanishing and the arithmetic estimate |
+| `w423961` | `P.M90937:16–24` | `¬ w959766 (D.v384309 γ) → ∃ ψ, (∀ τ, ‖ψ τ‖ ≤ 1) ∧ ∃ κ > 0, ...` | failure of positivity produces a bounded test function and a quadratic negative upper bound |
+| `target` | `P.M04716:32–33` | `if 0 ≤ u ∧ u ≤ T then u0 / (u0 + u) * (1 + (ψ τ * cexp (γ * u * I)).re) else 0` | the test function $u_0(1+\Re(\psi(\tau)e^{i\gamma u}))/(u_0+u)$ on $[0,T]$ |
+| `w089582` | `P.M04716:35–36` | `u0 * Real.log (1 + T / u0)` | the scale $R=u_0\log(1+T/u_0)$ |
+| `w229162` | `P.M04716:26–30` | `∑ p ... ∑ j ... Real.log p * Real.exp (-(δ * j * Real.log p)) * ...` | damped prime-power sum with Frobenius weights `sh` |
+| `w334233` | `P.M04716:23–24` | `fun τ u => Real.exp (u / 2) * F τ u` | the damping $e^{u/2}$ moving the critical line to the imaginary axis |
+| `w553128` | `P.M04716:19–21` | `∀ τ, Measurable (F τ) ∧ BoundedVariationOn (F τ) (Set.Icc 0 T) ∧ ...` | admissibility: measurable, bounded variation, supported on $[0,T]$ |
+| `w857576` | `P.M04716:16–17` | `∫ u in (0 : ℝ)..T, (F u : ℂ) * cexp (t * u * I)` | truncated Fourier transform $\widehat F_T(t)$ |
+| `w874905` | `P.M04716:46–47` | `∑ k, ∫ t : ℝ, D.v668546 k δ t * (D.v137121 T k F F t).re` | the logarithmic-derivative integral along $\Re s=1/2+\delta$ |
+| `w172219` | `P.M04716:49–50` | `∑ k, ∫⁻ t, ENNReal.ofReal (\|D.v668546 k δ t\| * ∑ τ, ‖w857576 T (F τ) t‖ ^ 2)` | error lintegral controlled by squared Fourier norms |
+| `w502354` | `P.M04716:52–53` | `∑ k, ∑ σ : G, ‖D.coef σ k‖` | total coefficient norm, nonnegative by construction |
+| `w809984` | `P.M50667:102–109` | `w229162 sh 0 T δ (w334233 F) = ... - 1 / (2 * Real.pi) * D.w874905 T δ F` | the explicit identity: the damped prime sum **subtracts** the log-derivative integral |
+| `w789340` | `P.M32764:21–37` | `∃ C0 > 0, ∀ m β, 4 ≤ m → ... ∃ K0 A C1, ∀ ε δ ..., ∃ T ≥ ..., ∃ F ...` | quantifier package supplying admissible test data at arbitrarily large $T$ |
+| `v490586` | `P.M28572:16–19` | `(analyticOrderNatAt F (1 / 2 + γ * I) : ℂ) = ∑ g, D.v384309 γ g * w780900 H ψ g` | bridge: orders of induced-character factors are pairings with $\theta_\gamma$ |
+| `w991658` | `P.M29129:87–95` | `... (hE : ∀ D, ∑ σ, D.v384309 0 σ = 0 → ... → ∀ γ, w959766 (D.v384309 γ)) ...` | assembly: nonnegative total order everywhere, then the entire continuation |
+| `w113187` | `P.M29129:24` | `(k : ℂ) = z → 0 ≤ z.re → 0 ≤ k` | an integer with nonnegative real part is nonnegative |
+
+### Passage 1: the meromorphic normal form is entire (`P.M30959:15–58`)
+
+Exact statement, in namespace `w920300.w930170` (`P.M30959:11`), with hypotheses named as in the source (`P.M30959:15–18`):
+
+```lean
+theorem w725925 {ι : Type} [Fintype ι] (F : ι → ℂ → ℂ) (n : ι → ℤ)
+    (hF : ∀ i, Differentiable ℂ (F i)) (w203289 : ∀ i, ∀ s : ℂ, 1 < s.re → F i s ≠ 0)
+    (w472461 : ∀ z : ℂ, 0 ≤ ∑ i, n i * (analyticOrderNatAt (F i) z : ℤ)) :
+    ∃ f : ℂ → ℂ, Differentiable ℂ f ∧ ∀ s : ℂ, (∀ i, F i s ≠ 0) → f s = ∏ i, F i s ^ n i
+```
+
+No hypothesis is added or dropped: the index type is finite, the factors are entire, they are nonzero somewhere on $\Re s>1$ (the proof uses only $s=2$), and the signed total order is nonnegative at **every** complex point. The conclusion asserts agreement with the raw product only where all factors are nonzero, because Lean's `zpow` evaluates $0^{-1}=0$ and the raw value at a zero can differ from the analytic extension.
+
+Proof walk-through, anchored to the restored source:
+
+1. Differentiability gives analyticity on all of `Set.univ` (`P.M30959:20`).
+2. Every order is finite: if `analyticOrderAt (F i) z = ⊤`, the identity principle on the preconnected universe forces `F i ≡ 0`, contradicting `w203289` at `s = 2` (`P.M30959:21–26`). This is the only place the half-plane hypothesis is used.
+3. Each integer power is meromorphic, and so is the product `g` (`P.M30959:27–30`).
+4. The witness is the meromorphic normal form `toMeromorphicNFOn g Set.univ`; its order at each point equals the order of `g`, because the normal form agrees with `g` off a discrete set (`P.M30959:31–35`).
+5. The signed-order computation `w220495` rewrites `meromorphicOrderAt (F i ^ n i) z` as `n i * analyticOrderNatAt (F i) z`, using finiteness from step 2 (`P.M30959:36–42`).
+6. Summing over the finite product and casting `w472461` into `WithTop ℤ` gives `0 ≤ meromorphicOrderAt g z`; a meromorphic function in normal form with nonnegative order is analytic, hence differentiable (`P.M30959:43–49`).
+7. Where every factor is nonzero, the raw product is analytic (`w728137`), so the normal form equals it pointwise (`P.M30959:50–58`).
+
+The reading edition names this theorem `exists_entire_prod_zpow`, with `w203289` renamed `hNonvanish8` and `w472461` renamed `hOrderNonneg8` (`P.M30959:16–17`); the type is unchanged (`Edition/P/Zeta/E/EntireIntegerPowerProduct.lean:20–23`). A standalone teaching proof and definitional-equality check already exist in [ArtinHolomorphy/](../ArtinHolomorphy/README.md).
+
+In the assembly, the nonnegativity hypothesis is exactly the output of the critical-line argument: `w991658` (`P.M29129:87`) builds `w472461` by cases on `z.re = 1/2` (`P.M29129:134–136`), then applies `w725925` (`P.M29129:178`).
+
+### Passage 2: critical-line positivity by contradiction (`P.M71019:22–149`, `P.M50667:102–109`)
+
+The record `v478720` packages the analytic input (`P.M98670:21–35`):
+
+```lean
+structure v478720 (sh : G → ℕ → ℝ) where
+  idx : Type
+  [fin : Fintype idx]
+  fn : idx → ℂ → ℂ
+  coef : G → idx → ℂ
+  C : ℝ
+  B : ℝ
+  w112260 : ∀ k, Differentiable ℂ (fn k)
+  w566979 : ∀ k s, 1 / 2 < s.re → fn k s ≠ 0
+  w127987 : ∀ k s, 0 ≤ s.re → ‖fn k s‖ ≤ C * (1 + ‖s‖) ^ B
+  lower : ∀ k (t : ℝ), 1 / C ≤ ‖fn k (2 + t * I)‖
+  w611589 : ∀ σ k, coef σ⁻¹ k = starRingEnd ℂ (coef σ k)
+  w930249 : ∀ σ s, 1 < s.re → HasSum (w150584 sh σ s)
+    (1 / ((Fintype.card G : ℂ) * (s - 1)) - ∑ k, coef σ k * (deriv (fn k) s / fn k s))
+```
+
+The last field is the prime-power identity: for $\Re s>1$ the weighted prime-power series `w150584` (`P.M98670:16–20`) sums to the pole term $1/(|G|(s-1))$ minus the coefficient-weighted logarithmic derivatives. The coefficients are conjugate-symmetric under inversion (`w611589`, `P.M98670:32`), the functions are entire, nonzero on $\Re s>1/2$, of polynomial growth on $\Re s\ge0$, and bounded below on $\Re s=2$. The order pairing is `v384309` (`P.M98670:38–39`).
+
+The target predicate and the character lemma (`P.M41277:26–27`, `P.M41277:35–38`):
+
+```lean
+def w959766 (θ : G → ℂ) : Prop :=
+  ∀ φ : G → ℂ, 0 ≤ (∑ σ : G, θ σ * ∑ τ : G, φ (σ * τ) * starRingEnd ℂ (φ τ)).re
+
+def w897420 : Prop :=
+  ∀ (G : Type) [Group G] [Fintype G] (V : Type) [AddCommGroup V] [Module ℂ V]
+    [FiniteDimensional ℂ V] (ρ : Representation ℂ G V) (θ : G → ℂ),
+    w959766 θ → 0 ≤ (∑ g : G, θ g * ρ.character g).re
+```
+
+Exact statement of the passage (`P.M71019:22–23`), for a finite group `G` and weights `sh : G → ℕ → ℝ`:
+
+```lean
+theorem v478720.w184098 (D : v478720 sh) (hq : w285283 sh) (w800729 : w883580.w909312 sh)
+    (h0 : ∑ σ : G, D.v384309 0 σ = 0) (γ : ℝ) : w959766 (D.v384309 γ)
+```
+
+The hypotheses are: the record `D`; the arithmetic estimate `hq` (the weighted correlation bound `w285283`, used at `P.M71019:22`); the weight-normalization input `w800729`; and the central-value vanishing `h0`, which the assembly obtains from the nonvanishing of the Riemann zeta function at $1/2$ (`P.M29129:106–118`). The conclusion is positivity of $\theta_\gamma$ for **every** real $\gamma$, not merely nonnegativity of the single pairing with $\chi$.
+
+The explicit identity that fixes the sign (`P.M50667:102–109`), for admissible `F` and $0<\delta\le1/4$:
+
+```lean
+theorem v478720.w809984 (D : v478720 sh) (w800729 : w883580.w909312 sh) {T δ : ℝ} (hT : 0 < T)
+    (hδ : 0 < δ) (hδ1 : δ ≤ 1 / 4) {F : G → ℝ → ℝ} (hF : w553128 T F) :
+    w229162 sh 0 T δ (w334233 F) =
+      (∑ τ : G, ∫ u in (0 : ℝ)..T, F τ u * Real.exp (-((1 / 2 - δ) * u))) *
+          (∑ τ : G, ∫ u in (0 : ℝ)..T, F τ u * Real.exp ((1 / 2 - δ) * u)) / Fintype.card G +
+        1 / (2 * Real.pi) * (∫ t : ℝ, ((1 / 2 + δ + t * I - 1)⁻¹).re *
+          ‖∑ τ : G, w857576 T (F τ) t‖ ^ 2 / Fintype.card G) -
+        1 / (2 * Real.pi) * D.w874905 T δ F
+```
+
+The damped prime-power sum equals a product of two damped integrals, plus a pole-term integral with a **positive** sign, **minus** the logarithmic-derivative integral `w874905` (`P.M04716:46–47`) divided by $2\pi$. This subtraction is why a negative upper bound on `w874905` forces the prime sum to be large, and it is the only place the sign of the order enters the arithmetic.
+
+The failure-of-positivity package (`P.M90937:16–24`) turns `¬ w959766 (D.v384309 γ)` into a bounded function `ψ : G → ℂ`, a constant `κ > 0`, and constants `C, T1` such that for all `T ≥ T1` and `1 ≤ u0 ≤ T`, the test function `target γ ψ u0 T` is interval-integrable and, for all sufficiently small positive shifts `δ`,
+
+```lean
+D.w874905 T δ (target γ ψ u0 T) ≤ -(κ * w089582 u0 T ^ 2) + C * (w089582 u0 T + u0)
+```
+
+with the companion error bound `D.w172219 T δ (target γ ψ u0 T) ≤ ENNReal.ofReal (C * w089582 u0 T ^ 2)` for `0 < δ ≤ 1` (`P.M90937:22–24`). The upper bound is negative quadratic in $R$ `w089582` (`P.M04716:35–36`) with only linear error.
+
+Proof walk-through of `w184098` (`P.M71019:22`):
+
+1. Assume positivity fails and extract `ψ, κ, C, T1` from `D.w423961` (`P.M71019:24–25`).
+2. The quantifier package `w789340` supplies `C0` and, for each integer `m ≥ 4` and tolerance `0 < β ≤ 1/(4m)`, a prime cutoff `K0`, constants `A', C1`, and — for every `0 < ε < 1/8` and `δ > 0` — a time `T` beyond any threshold with an admissible nonnegative `F` decomposing as `target + w047994 + w260135`, whose Fourier transforms obey the two decay bounds and whose truncated prime sum `w417772` is bounded by the product term plus an explicit error (`P.M71019:26`, `P.M32764:21–37`).
+3. Fix the numerical constants: `w668633` gives the pole/error coefficient `w145145` (`P.M71019:27`); `w893701` converts `κ`, the coefficient norm `D.w502354` and `C` into the slack constant `w873201` (`P.M71019:28–30`).
+4. First choose `e2` using `D.w395792` at scale `w873201/(4(C0(1+|γ|))²)`. Next choose an integer `m > max 4 (1/e2)`, so `1/m ≤ e2`. Only now is the second scale `w873201/(4(C0 m)²)` fixed. Use it to choose `e1` (`P.M71019:32–43`).
+5. Instantiate the package at `m` and `min e1 (1/(4m))` to get `K0, A', C1, hK`; `w760272` supplies the prime-sum lower-bound data at `K0`, and `w783792` fixes the shift thresholds (`P.M71019:45–48`).
+6. Run `hK` at `ε, δ` beyond `max w744651 T1` to obtain `T`, the admissible `F`, its decomposition, the squared-norm bound `∑ τ, ∫ F τ² ≤ C0·u0` and the instantiated prime-sum upper bound `w540136` (`P.M71019:49–50`).
+7. Set `u0 := 2εT` and `R := w089582 u0 T ≥ 0`; the test-function package applies because `T1 ≤ T` and `1 ≤ u0 ≤ T` (`P.M71019:55–61`).
+8. Choose `δ' := min (min δ0 (1/4)) (1/(T(|w620971|+1)))`, where `w620971` is the product of the two damped transforms divided by `|G|`; this forces `δ'·T·|w620971| ≤ 1` (`P.M71019:62–71`).
+9. Apply the explicit identity `D.w809984` at `δ'` (`P.M71019:79`), and collect the lower bounds: the prime-sum lower bound `w222260`, the pole-integral comparison `w906346`, and the product comparison `w723341` (`P.M71019:80–82`).
+10. Since `exp(-δ'T)·w620971 ≤` the product term and `exp(-x)r ≥ r−1` when `x|r| ≤ 1` (`w509761`), the product term is at least `w620971 − 1` (`P.M71019:84–89`).
+11. The two approximation pieces have error lintegrals each at most `w873201/4·R²`, by the tolerance choices of step 4 and the Fourier decay bounds of step 2; together `D.w172219 T δ' (w047994 + w260135) ≤ w873201·R²` (`P.M71019:94–105`).
+12. Transfer the test-function upper bound across the decomposition `F = target + (w047994 + w260135)` using `D.w689551`: `D.w874905 T δ' F ≤ −κR² + C(R+u0) + κ/4·R²` (`P.M71019:114–121`).
+13. The squared-norm bound of step 6 controls both the prime-sum error coefficient and the pole coefficient: `(w686899 + w145145/(2π))·∑∫F² ≤ (|w686899| + |w145145|/(2π))·C0·u0` (`P.M71019:128–135`).
+14. Substitute the identity and the bounds: the prime sum is at least `w620971 − 1` minus the pole term minus `(1/2π)(−κR² + C(R+u0) + κ/4·R²)` (`P.M71019:139–143`), while the upper bound of step 2 gives `(1/2π)(3κ/4)R² ≤ 1 + (1/2π)C(R+u0) + (w417772 − w620971) +` the controlled error (`P.M71019:144–148`).
+15. The upper bound `w540136` controls the difference `w417772 − w620971`. Use `hS` for the squared-norm contribution. The resulting right side is strictly below the left side by `w619423`, the numerical estimate chosen in step 5 and applied in `P.M71019:53`. Lean finishes by linear arithmetic (`P.M71019:149`).
+
+**Why the parameter order matters.** The minus sign in `w809984` turns the negative quadratic term into a positive contribution $3\kappa R^2/(8\pi)$ to the lower bound. The arithmetic upper bound also has a quadratic term. Put $L=\log(1+1/(2\varepsilon))$, so $R=u_0L$ and $u_0=2\varepsilon T$. The quadratic error in `P.M32764:34–37` is
+
+$$
+A' u_0^2\bigl(|C_1|L+\delta e^L\bigr).
+$$
+
+Choose $L$ large enough that $3\kappa L^2/(8\pi)$ exceeds $|A'||C_1|L$ with room to spare. This fixes $\varepsilon$. Next choose $\delta$ so that $|A'|\delta e^L\le1$. Increasing $T$ now absorbs the constant and linear terms into the remaining gap (`P.M45707:66–146`). The later shift $\delta'$ in step 8 controls the explicit identity separately.
+
+### How the passages close the proof
+
+The assembly `w991658` (`P.M29129:87–95`) takes the critical-line positivity as the hypothesis `hE`, instantiated upstream with `w184098` (`P.M71019:22`). It derives the central vanishing `h0` and the real-part nonnegativity from the order of the trivial-character factor (`P.M29129:106–122`), obtains `B ≥ 0` and `A ≥ m` from the eigenspace multiplicities (`P.M29129:127–133`), and proves the total order nonnegative by cases: on the critical line the bridge `v490586` (`P.M28572:16`) rewrites the order sum as `∑ g, θ_γ(g)·χ(g)` and the character positivity closes it (`P.M29129:139–147`); off the line the exact-order table and the sign bounds close it (`P.M29129:148–177`). Passage 1 then supplies the entire continuation `w725925` (`P.M29129:178`), and the zero-location and series-identity conclusions follow (`P.M29129:179–195`).
+
+### Un-inspected upstream dependencies (explicit disclosure)
+
+This translation verifies every cited line above directly from the recovered source, but the following inputs are used as black boxes at the cited call sites; their own proofs were not inspected:
+
+- The construction of `ψ` and `κ` from failed positivity: `w983485.w393973` and `w983485.w199773`, called at `P.M90937:25–26`.
+- The record-level approximation and error-transfer lemmas `D.w395792`, `D.w454395`, `D.w689551`, called at `P.M71019:33`, `P.M71019:107`, `P.M71019:119`.
+- The numerical and comparison constants `w668633`, `w893701`, `w760272` (called at `P.M71019:27`, `P.M71019:30`, `P.M71019:46`) and `w509761`, `w723341`, `w917169`, `v296260` (called at `P.M71019:89`, `P.M71019:82`, `P.M71019:67`).
+- The arithmetic estimate `w285283` and the weight inputs `w883580.w909312`, `w883580.w761053` (hypotheses at `P.M71019:22`, `P.M29129:89`), and the truncated prime sum `w417772` (used at `P.M32764:34`).
+- The assembly inputs `w772709`, `w201118`, `w112399`, `w685711`, `w131417`, `w566170`, `w961033`, `w074658`, `w254530` (called at `P.M29129:97`, `P.M29129:98`, `P.M29129:100`, `P.M29129:102`, `P.M29129:104`, `P.M29129:113`, `P.M29129:129`, `P.M29129:148`, `P.M29129:93`).
+- The prime-power series `w150584` is read at `P.M98670:16–20`, but its summability theory upstream of the record field `w930249` (`P.M98670:33–34`) was not inspected.
+- The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
+
+The final `linarith` at `P.M71019:149` was verified at the level of the named inequalities fed to it; the internal arithmetic of the quantifier package `w789340` beyond its statement (`P.M32764:21–37`) was not re-derived.
+<!-- passage-translation:end -->
+
 ## Read the original
 
 All numbered modules here are in `Arithmetic_part12of14.tar.gz`. With the archive in the repository root, use the [inventory reader](../CONTRIBUTING.md#trace-the-mathematics).
