@@ -8,12 +8,20 @@ For a larger translation, look for an existing claim and comment on the issue be
 
 ## Trace the mathematics
 
-The [MIT source page](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) hosts 14 archives split across project boundaries. Project 11 spans parts 10 and 11. Verify the two archives against the [published checksums](data/tarballs.sha256) and read one module without extracting the tree. For example, from the repository root with part 10 downloaded there, run
+The [MIT source page](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) hosts 14 archives split across project boundaries. Project 11 spans parts 10 and 11. To find the archive for a module and check whether another project has the same file, run
+
+```sh
+python3 scripts/inventory.py --copies project-11 P.M51623
+```
+
+Download just the archive for the chosen project. For example, with part 10 in the repository root, run
 
 ```sh
 grep '  Arithmetic_part10of14.tar.gz$' data/tarballs.sha256 | sha256sum -c -
-tar -xOzf Arithmetic_part10of14.tar.gz Arithmetic/project-11/src/P/M51623.lean | cat -n
+python3 scripts/inventory.py --read . project-11 P.M51623 | cat -n
 ```
+
+The second command checks the file against the [source inventory](data/source-files.tsv.gz) before printing it. It leaves the archive compressed. The same command works for any project and module in the inventory. The [progress table](PROGRESS.md) links each entry draft to the corresponding project, and each draft gives its original module name.
 
 Record the source above each translated block, for example `-- Project 11 · P.M58480 · lines 6–93`. Mark a changed proof or statement with `· adapted` and explain the difference. Keep renames separate from new mathematical arguments. A local hypothesis can share a name with a global function. Check the scope before renaming.
 

@@ -4,6 +4,7 @@ import csv
 import gzip
 import hashlib
 from pathlib import Path
+import sys
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,24 +39,49 @@ def rebuild(directory):
             out.write(("\t".join(map(str, (*key, *rows[key]))) + "\n").encode())
 
 
+def source_path(row):
+    path = row["module"].replace(".", "/")
+    return f"Arithmetic/{row['project']}/src/{path}.lean"
+
+
+def read_module(directory, row):
+    archive = directory / row["archive"]
+    path = source_path(row)
+    if not archive.is_file():
+        raise SystemExit(f"Download {archive.name} to {directory} to read {path}")
+    with tarfile.open(archive, "r|gz") as tar:
+        for member in tar:
+            if member.name == path and member.isfile():
+                source = tar.extractfile(member).read()
+                if hashlib.sha256(source).hexdigest() != row["sha256"]:
+                    raise SystemExit(f"Checksum mismatch for {path}")
+                sys.stdout.buffer.write(source)
+                return
+    raise SystemExit(f"Missing {path} in {archive}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rebuild", type=Path, metavar="ARCHIVE_DIR")
-    parser.add_argument("--copies", nargs=2, metavar=("PROJECT", "MODULE"))
+    query = parser.add_mutually_exclusive_group()
+    query.add_argument("--read", nargs=3, metavar=("ARCHIVE_DIR", "PROJECT", "MODULE"),
+                       help="write the original Lean file to stdout after checking its SHA-256")
+    query.add_argument("--copies", nargs=2, metavar=("PROJECT", "MODULE"))
     args = parser.parse_args()
     if args.rebuild:
         rebuild(args.rebuild)
     with gzip.open(INDEX, "rt") as f:
         rows = list(csv.DictReader(f, delimiter="\t"))
-    if args.copies:
-        project, module = args.copies
+    if args.copies or args.read:
+        project, module = args.copies or args.read[1:]
         matches = [r for r in rows if (r["project"], r["module"]) == (project, module)]
         if not matches:
             parser.error(f"Unknown module {project} {module}")
+        if args.read:
+            return read_module(Path(args.read[0]), matches[0])
         for row in rows:
             if row["sha256"] == matches[0]["sha256"]:
-                path = row["module"].replace(".", "/")
-                print(row["archive"], f"Arithmetic/{row['project']}/src/{path}.lean")
+                print(row["archive"], source_path(row))
         return
     print(f"{len(rows):,} paths in {len({r['project'] for r in rows})} projects")
     print(f"{len({r['sha256'] for r in rows}):,} distinct contents by SHA-256")
