@@ -1,6 +1,41 @@
 /- Reading edition
-Splits integral idempotents and lifts lattice endomorphisms to integral matrices to
-transfer polarization bounds to retracts of period lattices.
+P.M27224 · How does a direct summand of a period lattice get its own period matrix?
+
+Let Ω be symmetric with positive definite imaginary part, of size h. Its lattice L(Ω) consists of
+all Ω m + n with m, n integral, so its period matrix is (Ω 1). Let Λ be a subgroup of ℂ^g, and
+let M : ℂ^g → ℂ^h and Q : ℂ^h → ℂ^g be linear with Q M = 1, Q(L(Ω)) ⊆ Λ, and z in Λ exactly when
+M z is in L(Ω). The matrix j gives multiplication by i in the real coordinates of (Ω 1). Let
+k ≠ 0, and suppose that every idempotent e of End(j) has a form G as in P.M85154 with this k. The
+main theorem (source lines 160–228) finds Ω', symmetric with positive definite imaginary part, and
+an invertible complex matrix N, both of size g, such that
+  N z ∈ Λ implies z ∈ L(Ω'),    and z ∈ L(Ω') implies k N z ∈ Λ.
+
+1. An idempotent (lines 124–139 and 165–174). M Q maps L(Ω) into itself, so it is given there by
+   an integer matrix e. Both maps are complex linear, so e commutes with j, and Q M = 1 gives
+   e² = e.
+2. A basis (lines 10–30). The vectors e m with m integral form a free group of some rank r. Let
+   the columns of B be a basis, and let A give the coordinates of e m. Then B A = e and A B = 1.
+3. Periods of Λ (lines 190–207 and 219–228). P' = Q (Ω 1) B is a period matrix for Λ, and A j B
+   is its matrix for multiplication by i.
+4. The form (lines 177–189 and 208–218). Put E' = Bᵀ G B. From G e = G and Gᵀ = −G we get
+   Aᵀ E' = G B. So if E' x is integral, G B x is integral, hence k e B x = k B x is, and applying
+   A shows that k x is integral.
+5. Positivity (lines 141–158). The symmetric matrix (A j B)ᵀ E' is positive semidefinite. To see
+   that E' is invertible, suppose E' x = 0 and x i ≠ 0. Then E' also kills x / (2k x i). By step
+   4, k times this vector is integral, yet its i-th coordinate is 1/2. Since (A j B)² = −1,
+   A j B is also invertible. Thus (A j B)ᵀ E' is positive definite.
+6. The normal form (lines 95–122). Let J be the matrix with blocks 0, −1 in the first row and
+   1, 0 in the second. P.M40100 writes P' = N (Ω' 1) C with C integral and E' = −Cᵀ J C. If
+   N z = P' m, then z = (Ω' 1) C m is in L(Ω'). Conversely, let z = (Ω' 1) m and take the real x
+   with P' x = N z. Then C x = m, so E' x = −Cᵀ J m is integral. By step 4 k x is integral, and
+   k N z = P'(k x) is in Λ.
+
+Lines 230–234 restate this for IsSiegelLatticeEmbedding, the name for the conditions on Ω, M
+and Q. P.M29564 uses that version, and P.M80776 uses the lemmas of steps 1, 2 and 5.
+
+Lines 53–67 are separate and used by P.M29779 and P.M11919. If T z − z lies in one countable
+group for every complex vector z, then T = 1. Otherwise s ↦ s (T z − z) would map ℂ injectively
+into a countable set for some z.
 -/
 
 import P.Periods.P.PolarizedPeriodMatrixNormalForm
@@ -98,14 +133,14 @@ theorem intCast_matrix_mulVec (R : Type) [Ring R] (X : Matrix α β ℤ) (x : β
 end MatrixInverses
 
 theorem IsComplexStructure.exists_bounded_period_realization {P : Matrix (Fin g) κ ℂ} {Λ : AddSubgroup (Fin g → ℂ)} (p : IsComplexStructure P j)
-    (alt : Eᵀ = -E) (pos : (jᵀ * E.map ((↑) : ℤ → ℝ)).PosDef) (localShiftPoint : ∀ z, z ∈ Λ ↔ ∃ m : κ → ℤ, P *ᵥ ((↑) ∘ m) = z)
+    (alt : Eᵀ = -E) (pos : (jᵀ * E.map ((↑) : ℤ → ℝ)).PosDef) (hLattice : ∀ z, z ∈ Λ ↔ ∃ m : κ → ℤ, P *ᵥ ((↑) ∘ m) = z)
     (ker : ∀ (x : κ → ℝ) (y : κ → ℤ), E.map (↑) *ᵥ x = (↑) ∘ y → ∃ z : κ → ℤ, k • x = (↑) ∘ z) :
     IsogenousToSiegelLattice Λ k := by
   obtain ⟨Ω, M, C, hAlt, hM, hP, hE⟩ := exists_polarized_period_normal_form p alt pos
   have inj : Function.Injective M.mulVec := mulVec_injective_iff_isUnit.2
     ((isUnit_iff_isUnit_det M).2 (isUnit_iff_ne_zero.2 hM))
   refine ⟨Ω, M, hAlt, hM, fun z hz => ?_, fun z hz => ?_⟩
-  · obtain ⟨m, hm⟩ := (localShiftPoint _).1 hz
+  · obtain ⟨m, hm⟩ := (hLattice _).1 hz
     rw [← hP, ← mulVec_mulVec, ← mulVec_mulVec, intCast_matrix_mulVec] at hm
     exact ⟨C *ᵥ m, inj hm⟩
   · obtain ⟨m, rfl⟩ := mem_periodLattice_iff5.1 hz
@@ -118,7 +153,7 @@ theorem IsComplexStructure.exists_bounded_period_realization {P : Matrix (Fin g)
       simpa using inj hx'
     obtain ⟨w, hw⟩ := ker x ((Cᵀ * -J (Fin g) ℤ) *ᵥ m) (by
       rw [← hE, map_intCast_mul5, ← mulVec_mulVec x, hC, intCast_matrix_mulVec])
-    refine (localShiftPoint _).2 ⟨w, ?_⟩
+    refine (hLattice _).2 ⟨w, ?_⟩
     rw [← hx', ← mulVec_smul]
     congr 1
     funext i
@@ -167,7 +202,7 @@ theorem bounded_period_of_split_lattice {h : ℕ} {Λ : AddSubgroup (Fin g → �
     (hQ : ∀ z ∈ periodLattice3 Ω, Q *ᵥ z ∈ Λ) (hM : ∀ z, z ∈ Λ ↔ M *ᵥ z ∈ periodLattice3 Ω) {j}
     (p : IsComplexStructure (periodMatrix Ω) j) (k₀ : k ≠ 0)
     (all : ∀ e ∈ endomorphismRing j, e * e = e → HasBoundedSplitting j e k) : IsogenousToSiegelLattice Λ k := by
-  obtain ⟨e, hRank, he⟩ := p.exists_integral_lift_of_lattice_map (T := M * Q) fun z hz => by
+  obtain ⟨e, hEnd, he⟩ := p.exists_integral_lift_of_lattice_map (T := M * Q) fun z hz => by
     rw [← mulVec_mulVec]; exact (hM _).1 (hQ z hz)
   set P := periodMatrix Ω with hP
   have hProjFix : Q * P * e.map ((↑) : ℤ → ℂ) = Q * P := by
@@ -177,11 +212,11 @@ theorem bounded_period_of_split_lattice {h : ℕ} {Λ : AddSubgroup (Fin g → �
     change _ * Matrix.map (Matrix.map _ _) _ = _ * Matrix.map (Matrix.map _ _) _
     rw [ofReal_map_intCast_matrix, ofReal_map_intCast_matrix, map_intCast_mul5, ← Matrix.mul_assoc, he, Matrix.mul_assoc M,
       Matrix.mul_assoc M, hProjFix]
-  obtain ⟨G, alt, hPos, hPosSemidef2, ker⟩ := all e hRank idem
+  obtain ⟨G, alt, hAbsorb, hPosSemidef2, ker⟩ := all e hEnd idem
   obtain ⟨r, A, B, hEB, AB⟩ := exists_integral_idempotent_splitting idem
   have eB : e * B = B := by rw [← hEB, Matrix.mul_assoc, AB, Matrix.mul_one]
   have hTransposeFix : eᵀ * G = G := by
-    have := congrArg transpose hPos
+    have := congrArg transpose hAbsorb
     rwa [transpose_mul, alt, Matrix.mul_neg, neg_inj] at this
   have hLeftInv : ∀ x : Fin r → ℝ, A.map ((↑) : ℤ → ℝ) *ᵥ B.map ((↑) : ℤ → ℝ) *ᵥ x = x := fun x => by
     rw [mulVec_mulVec, ← map_intCast_mul5, AB, Matrix.map_one _ Int.cast_zero Int.cast_one, one_mulVec]
@@ -192,7 +227,7 @@ theorem bounded_period_of_split_lattice {h : ℕ} {Λ : AddSubgroup (Fin g → �
     obtain ⟨z, hz⟩ := ker _ y hy
     refine ⟨A *ᵥ z, ?_⟩
     rw [← intCast_matrix_mulVec, ← hz, hProjB, mulVec_smul, hLeftInv]
-  have hEquiv : IsComplexStructure (Q * P * B.map ((↑) : ℤ → ℂ)) (A.map ((↑) : ℤ → ℝ) * j * B.map ((↑) : ℤ → ℝ)) := by
+  have hComplex : IsComplexStructure (Q * P * B.map ((↑) : ℤ → ℂ)) (A.map ((↑) : ℤ → ℝ) * j * B.map ((↑) : ℤ → ℝ)) := by
     refine ⟨?_, fun x y hxy => ?_, fun z => ?_⟩
     · rw [map_ofReal_mul5, map_ofReal_mul5, ofReal_map_intCast_matrix, ofReal_map_intCast_matrix, ← Matrix.mul_assoc,
         ← Matrix.mul_assoc, Matrix.mul_assoc (Q * P), ← map_intCast_mul5, hEB, hProjFix, Matrix.mul_assoc Q, p.1,
@@ -215,7 +250,7 @@ theorem bounded_period_of_split_lattice {h : ℕ} {Λ : AddSubgroup (Fin g → �
   have hGramIntegral : ∀ (x : Fin r → ℝ) (y : Fin r → ℤ), (Bᵀ * G * B).map (↑) *ᵥ x = ((↑) : ℤ → ℝ) ∘ y →
       ∃ z : Fin r → ℤ, k • x = (↑) ∘ z := fun x y hy => hIntegral x (Aᵀ *ᵥ y) (by
     rw [mulVec_mulVec, ← map_intCast_mul5, ← AE, map_intCast_mul5, ← mulVec_mulVec x, hy, intCast_matrix_mulVec])
-  refine hEquiv.exists_bounded_period_realization (E := Bᵀ * G * B) ?_ (posDef_of_semidef_of_integral_bound hEquiv.mul_self_eq_neg_one k₀ ?_ hGramIntegral) (fun z => ?_) hGramIntegral
+  refine hComplex.exists_bounded_period_realization (E := Bᵀ * G * B) ?_ (posDef_of_semidef_of_integral_bound hComplex.mul_self_eq_neg_one k₀ ?_ hGramIntegral) (fun z => ?_) hGramIntegral
   · rw [transpose_mul, transpose_mul, transpose_transpose, alt, Matrix.neg_mul, Matrix.mul_neg, Matrix.mul_assoc]
   · have := hPosSemidef2.conjTranspose_mul_mul_same (B.map ((↑) : ℤ → ℝ))
     rw [conjTranspose_eq_transpose_of_trivial] at this

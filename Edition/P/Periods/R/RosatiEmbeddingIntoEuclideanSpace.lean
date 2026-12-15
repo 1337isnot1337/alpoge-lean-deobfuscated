@@ -1,7 +1,29 @@
 /- Reading edition
-Identifies real matrices with Euclidean space so that the inner product is the trace of
-A·Bᵀ. Uses this to build trace-form embeddings of rings carrying a transpose-compatible
-involution.
+P.M63514 · How does the endomorphism ring of a polarized period lattice sit in Euclidean space?
+
+j is a real square matrix and End(j) is the ring of integer matrices that commute with j. Let E be
+a principal polarization: an integer matrix with Eᵀ = −E, jᵀE positive definite and det E = ±1
+(P.M65233). Put a* = E⁻¹ aᵀ E. The theorem (source lines 54–92) embeds End(j) additively in the
+real matrices of the same size, with their entries as Euclidean coordinates. The adjoint map is
+a ↦ a*, and ‖a‖² = trace(a a*), which is called rosatiTrace E a.
+
+For example, let j = E be the matrix of rotation by 90 degrees. Then End(j) consists of the
+matrices x + y j with x, y integers, (x + y j)* = x − y j, and ‖x + y j‖² = 2(x² + y²).
+
+1. The space (lines 12–27). On real matrices ⟨A, B⟩ = trace(A Bᵀ) is the sum of the products of
+   the entries, and ‖A B‖ ≤ ‖A‖ ‖B‖ by the Cauchy–Schwarz inequality for each entry.
+2. A criterion (lines 29–52). Let φ be an injective ring homomorphism from R to the real matrices
+   such that φ(a*) = φ(a)ᵀ and every φ(a) has an integer trace. Then φ gives an
+   AdjointEmbedding (P.M97936). Left multiplication by φ(a) is the linear map that belongs to a,
+   and ⟨a, b⟩ = trace φ(a b*) is an integer.
+3. a* is in End(j) (lines 64–76). It is an integer matrix because det E = ±1. The matrix jᵀE is
+   symmetric and E is alternating, so jᵀE = −E j. With E a* = aᵀE this gives
+   E j a* = −jᵀaᵀE = −aᵀjᵀE = E a* j, and E can be cancelled.
+4. The change of basis (lines 61–63 and 77–92). Write jᵀE = UᵀU with U invertible and take
+   φ(a) = U a U⁻¹. Conjugation does not change the trace, which is an integer. From
+   UᵀU a* = jᵀE a* = aᵀ jᵀE = aᵀ UᵀU we get φ(a*) = φ(a)ᵀ.
+
+P.M85154, P.M80776 and P.M29564 use this to apply the bounds of P.M71550 to End(j).
 -/
 
 import P.AdditionalResults.I.IntegralRingAndShortBasisStructures

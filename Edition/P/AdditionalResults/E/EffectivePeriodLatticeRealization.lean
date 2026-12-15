@@ -1,7 +1,37 @@
 /- Reading edition
-Combines bounded idempotent factorizations, positive semidefinite alternating-form
-constructions, and lattice retractions to obtain a period matrix realization with
-computable factorial bounds.
+P.M80776 · How does the new period matrix come with a bounded family of maps to the old one?
+
+Λ, M, Q and Ω are as in P.M27224, with Ω called W here. Let W have size h with 2h ≤ t, let j be
+its matrix for multiplication by i, and let End(j) satisfy GeneratedBySmallTrace for E = −J and t
+(P.M85154). J is the standard alternating matrix, as in step 6 of P.M27224. Write L(W) for the
+lattice of W and put k = (finalCoordinateBound(t²))!. The last theorem (source lines 223–274)
+finds Ω and an invertible N as in P.M27224 with this k. In addition it finds r ≤ k complex
+matrices T' i and integer matrices Φ i with
+  T' i (Ω 1) = (W 1) Φ i   and   Σ (Φ i)ᵀ J (Φ i) = k² J.
+So each T' i maps the lattice of Ω into L(W), and together the pulled back forms are k² times the
+standard form J.
+
+1. The equation with a bounded number of terms (lines 18–111). The proof of P.M71550 is repeated,
+   and now it records r ≤ t in the statement. Applied to End(j) as in P.M85154, it gives r ≤ t²
+   matrices x i and w such that x i e = x i and w G = k e, with G = Σ (x i)ᵀ E (x i). Lines 91–92
+   show t² ≤ k.
+2. The summand (lines 171–221). As in P.M27224 there are integer matrices with B A = e and
+   A B = 1, and a period matrix P of Λ. It satisfies M P = (W 1) B.
+3. An integral inverse up to k (lines 147–169 and 235–249). Put E' = Bᵀ G B and S = A w Aᵀ. Since
+   Aᵀ E' = G B, we have S E' = A w G B = k A e B = k · 1. Thus E' is invertible and the symmetric
+   matrix (A j B)ᵀ E' is positive definite. As before, P = N (Ω 1) C with E' = −Cᵀ J C. Put
+   D = −S Cᵀ J. Then C D = k · 1 and P D = k N (Ω 1).
+4. From integer matrices to complex ones (lines 124–145 and 256). Put P₀ = (W 1). Choose real X with
+   P₀ X = 1. Every complex matrix Y with Y j = i Y satisfies Y = (Y X) P₀. For a in End(j),
+   take Y = P₀ a. Then P₀ a = T P₀ with T = P₀ a X. Applying this to x i gives T i with
+   T i (W 1) = (W 1)(x i).
+5. The maps (lines 257–274). Take Φ i = (x i) B D and T' i = k (T i) M N. Then
+     (W 1) Φ i = T i (W 1) B D = T i M P D = k T i M N (Ω 1) = T' i (Ω 1),
+     Σ (Φ i)ᵀ E (Φ i) = Dᵀ E' D = −(C D)ᵀ J (C D) = −k² J,
+   and E = −J gives the claim.
+
+The bound is computable in t (lines 82–89). P.M82562 uses these maps to transfer bounds for theta
+heights from W to Ω. P.M41256 proves the same kind of relation for an Ω that is given in advance.
 -/
 
 import P.Periods.I.IsogenyCorrespondenceStatements
@@ -195,7 +225,7 @@ theorem exists_retract_period_basis {h : ℕ} {Λ : AddSubgroup (Fin g → ℂ)}
   have eB : e * B = B := by rw [← hEB, Matrix.mul_assoc, AB, Matrix.mul_one]
   have hLeftInv : ∀ x : Fin r → ℝ, A.map ((↑) : ℤ → ℝ) *ᵥ B.map ((↑) : ℤ → ℝ) *ᵥ x = x := fun x => by
     rw [mulVec_mulVec, ← map_intCast_mul5, AB, Matrix.map_one _ Int.cast_zero Int.cast_one, one_mulVec]
-  have remaining_condition : IsComplexStructure (Q * P * B.map ((↑) : ℤ → ℂ)) (A.map ((↑) : ℤ → ℝ) * j * B.map ((↑) : ℤ → ℝ)) := by
+  have hComplex : IsComplexStructure (Q * P * B.map ((↑) : ℤ → ℂ)) (A.map ((↑) : ℤ → ℝ) * j * B.map ((↑) : ℤ → ℝ)) := by
     refine ⟨?_, fun x y hxy => ?_, fun z => ?_⟩
     · rw [map_ofReal_mul5, map_ofReal_mul5, ofReal_map_intCast_matrix, ofReal_map_intCast_matrix, ← Matrix.mul_assoc,
         ← Matrix.mul_assoc, Matrix.mul_assoc (Q * P), ← map_intCast_mul5, hEB, hProjFix, Matrix.mul_assoc Q, p.1,
@@ -213,7 +243,7 @@ theorem exists_retract_period_basis {h : ℕ} {Λ : AddSubgroup (Fin g → ℂ)}
       change _ *ᵥ (fun i => ((A.map ((↑) : ℤ → ℝ) *ᵥ y) i : ℂ)) = z
       rw [← intCast_mulVec_ofReal, mulVec_mulVec, Matrix.mul_assoc (Q * P), ← map_intCast_mul5, hEB, hProjFix,
         ← mulVec_mulVec, hy', mulVec_mulVec, hLeftInv10, one_mulVec]
-  refine ⟨r, A, B, _, hEB ▸ hIdem4, AB, remaining_condition, ?_, fun z => ?_⟩
+  refine ⟨r, A, B, _, hEB ▸ hIdem4, AB, hComplex, ?_, fun z => ?_⟩
   · rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← he, Matrix.mul_assoc, ← map_intCast_mul5, eB]
   · constructor
     · intro hz
@@ -231,7 +261,7 @@ theorem effective_period_lattice_realization : ComputableLatticeNormalization :=
     fun g h t Λ W j ht ⟨hW, M, Q, hLeftInv10, hQ, hM⟩ p hS => ?_⟩
   obtain ⟨j', p', hE⟩ := exists_polarized_complex_structure hW
   obtain rfl : j = j' := p.real_matrix_eq_of_mul_eq (p.1.trans p'.1.symm)
-  obtain ⟨n, A, B, P, hIdem4, AB, remaining_condition, hPRel, hPSpec⟩ := exists_retract_period_basis hLeftInv10 hQ hM p
+  obtain ⟨n, A, B, P, hIdem4, AB, hComplex, hPRel, hPSpec⟩ := exists_retract_period_basis hLeftInv10 hQ hM p
   obtain ⟨r, hr, x, w, hx, hxw, hw⟩ := hE.exists_bounded_idempotent_form_sum (by simpa [two_mul] using ht) hS hIdem4
     (by rw [Matrix.mul_assoc, ← Matrix.mul_assoc A, AB, Matrix.one_mul])
   replace hr := hr.trans (le_combined_bound_factorial _)
@@ -244,7 +274,7 @@ theorem effective_period_lattice_realization : ComputableLatticeNormalization :=
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← transpose_mul, ← hG, Finset.mul_sum]
     simp only [← mul_assoc, ← transpose_mul, hxw]
   rw [hG] at hw hPosSemidef2
-  obtain ⟨Ω, N, C, D, hPos22, hN, hP, hC, hD⟩ := remaining_condition.exists_normalized_period_factorization (E := Bᵀ * G * B) (S := A * w * Aᵀ)
+  obtain ⟨Ω, N, C, D, hPos22, hN, hP, hC, hD⟩ := hComplex.exists_normalized_period_factorization (E := Bᵀ * G * B) (S := A * w * Aᵀ)
     (by rw [transpose_mul, transpose_mul, transpose_transpose, alt, Matrix.neg_mul, Matrix.mul_neg, Matrix.mul_assoc])
     (by
       have := hPosSemidef2.conjTranspose_mul_mul_same (B.map ((↑) : ℤ → ℝ))

@@ -1,6 +1,39 @@
 /- Reading edition
-Combines integral intertwiners, positivity of pulled-back forms and polynomial matrix
-identities to obtain a computable factorial bound for polarized period comparisons.
+P.M41256 · How are the maps of P.M80776 found for a period matrix that is given in advance?
+
+Let W be symmetric with positive definite imaginary part, of size h with 2h ≤ t. Its matrix j' for
+multiplication by i satisfies GeneratedBySmallTrace for t (P.M85154). Λ is a summand of the
+lattice L(W) through maps M and Q with Q M = 1, as in P.M27224. Let Ω, of size g, also be
+symmetric with positive definite imaginary part, and let N be an invertible complex matrix with
+N⁻¹Λ ⊆ L(Ω) and t! N L(Ω) ⊆ Λ. The last theorem (source lines 85–135) gives a computable H that
+does not depend on these data. For K = H(t)! there is a family of at most K pairs, each
+comprising a complex matrix T i and an integer matrix Φ i, with
+  T i (Ω 1) = (W 1) Φ i   and   Σ (Φ i)ᵀ J (Φ i) = K² J.
+P.M80776 proves the same relation for an Ω that it constructs. Here Ω is given.
+
+1. Two homomorphisms (lines 90–109). Let j belong to Ω. The maps N⁻¹ Q and t! M N take one lattice
+   into the other, so in lattice bases they have integer matrices A in Hom(j', j) and
+   B in Hom(j, j') (P.M61202). From Q M = 1 we get A B = t! · 1 and g ≤ h, so j and j' both
+   have size at most t.
+2. Short homomorphisms (lines 103–109). End(j') has trace duality with factor
+   factorialPowerFactorial(t²) by step 1 of P.M29564. With E = E' = −J of sizes 2g and 2h,
+   P.M61202 gives at most t² elements a i of Hom(j, j') without a common kernel. Put
+   s = Σ (a i)* (a i). Its trace is at most squaredProductBound t (lines 111–115).
+3. Positivity (lines 38–55). (jᵀE) s = Σ (a i)ᵀ (j'ᵀE') (a i) is a sum of semidefinite terms. A
+   real vector x ≠ 0 is not killed by every a i, so one term is positive at x. Thus (jᵀE) s is
+   positive definite.
+4. The square (lines 110–115). P.M15167 with P = jᵀE and h = s gives integer polynomials q l with
+   Σ q l(s) s q l(s) = L² · 1, where L = H₀(squaredProductBound t)! and H₀ is the function of
+   P.M15167. There are at most L of them.
+5. The sum of pullbacks (lines 58–73). From sᵀE = E s we get q(s)ᵀE = E q(s). Hence
+   Σ (a i q(s))ᵀ E' (a i q(s)) = E q(s) s q(s). Summed over the q l this is L² E.
+6. The common factor (lines 120–135). Let H(t) = H₀(squaredProductBound t) + t². Then L divides K.
+   Take Φ = (K/L) a i q l(s) for all pairs of i and l. The sum becomes K² E, where E = −J and
+   E' = −J, so the signs cancel. There are at most L · (t²)! ≤ K pairs. Since Φ is in Hom(j, j'),
+   it comes from a complex matrix T (lines 16–36), by the argument in step 4 of P.M80776.
+
+P.M92148 uses this, under the hypothesis EffectiveEightfoldThetaHeight, to bound the theta
+heights of every such Ω when Λ is the period lattice of an abelian variety as in P.M29564.
 -/
 
 import P.Periods.I.IntegralIntertwinersAndTraceBounds
