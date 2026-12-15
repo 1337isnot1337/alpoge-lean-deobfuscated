@@ -448,7 +448,7 @@ theorem high_points_finite {n : ℕ} (P : ModularUnlikelyIntersections.UpperHalf
   by_cases hNonzero : (highIsogenySet P i k C X).Nonempty
   · obtain ⟨u0, hu0⟩ := hNonzero
     obtain ⟨numZero, d0, hD0NeZero, hdZeroSpec, hChi0, -, hApprox0⟩ := hRationalApprox u0 hu0
-    have hEst := gradient_stability μ κ (1 / 4) _ 0 (by norm_num) (hShiftBound (normalizedPhiDifference P i k (ModularUnlikelyIntersections.hIdem4 u0)))
+    have hEst := zero_count_bound μ κ (1 / 4) _ 0 (by norm_num) (hShiftBound (normalizedPhiDifference P i k (ModularUnlikelyIntersections.hIdem4 u0)))
     have hsub : highIsogenySet P i k C X ⊆ ModularUnlikelyIntersections.R ∩ ModularUnlikelyIntersections.hIdem4 ⁻¹'
         {z | z ∈ ball (0 : ℂ) (doubleLowerThreshold μ κ * (1 / 4)) ∧
           (fun q => ∑ j, (![-(normalizedPhiDifference P i k (ModularUnlikelyIntersections.hIdem4 u0)), 1] : Fin 2 → ℂ) j *

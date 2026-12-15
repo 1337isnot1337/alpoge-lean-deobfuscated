@@ -103,7 +103,7 @@ namespace ModularUnlikelyIntersections.A
 open Metric ModularUnlikelyIntersections.A.DiskCovering ModularUnlikelyIntersections.A.StripRestriction
 
 set_option maxHeartbeats 400000 in
-theorem strip_restriction_of_local (jacobianTransfer : AnalyticRigidity) (h7 : UniformTaylorDomOnStrip) : StripRestrictionCount := by
+theorem strip_restriction_of_local (jacobianTransfer : LocalRestrictionCount) (h7 : UniformTaylorDomOnStrip) : StripRestrictionCount := by
   intro N δ g m p hg
   classical
   obtain ⟨K, auxConst, hConstProp, hT⟩ := q_expansion_truncation N δ g hg

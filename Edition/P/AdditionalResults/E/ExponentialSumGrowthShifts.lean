@@ -1,7 +1,24 @@
 /- Reading edition
-Proves that parameters where no exponential term dominates lie within log L of finitely
-many points, and that some shift among a bounded number achieves dominance for all
-families simultaneously.
+P.M88524 · Finding a scale at which one term dominates
+
+Fix L > 1 and a nonempty finite family bₗ exp(Nₗ s) with bₗ ≥ 0 and distinct integers Nₗ.
+A number s is good if some term is at least L times every other term. The first theorem covers
+all bad s by open intervals of radius log L about m² centres, where m is the number of terms
+(source lines 9–76).
+
+Let s be bad and let k be a largest term. Some other term l is then more than 1/L times the
+k-th. Both are positive, and the difference of their logarithms X = (log b_k + N_k s) − (log
+bₗ + Nₗ s) lies between 0 and log L. Now X is affine in s with slope d = N_k − Nₗ, and |d| ≥ 1
+because the Nₗ are distinct integers. The centre for the pair (k, l) is the point where X =
+(log L)/2, so s is within (log L)/2 of it (lines 14–76). The pairs (k, l) give the count m².
+
+The second theorem treats several families at once (lines 78–113). Let P be at least the total
+number of centres. The P + 1 points s₀ + 3i log L with 0 ≤ i ≤ P are 3 log L apart, so each
+interval contains at most one of them. If all were bad, they would need P + 1 different
+centres. Hence one of them is good for every family.
+
+P.M78620 and P.M98662 take Nₗ = l, bₗ = |aₗ| and s = log r. The terms are then the sizes
+|aₗ|rˡ of the Taylor terms at distance r.
 -/
 
 import Mathlib

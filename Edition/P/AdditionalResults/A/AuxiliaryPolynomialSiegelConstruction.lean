@@ -459,7 +459,7 @@ theorem generic_point_models_holds : EqualizerValuationBound := by
       exact ⟨φ, fun _ => h⟩
     · exact ⟨fun _ _ => 0, fun h => absurd h hβ⟩
   choose φ hφ using hExistsPhi
-  have hCoeffBound : ∀ β ∈ B, ∀ γ ∈ Γ, ∀ l : ℕ, ‖ModularUnlikelyIntersections.complexAdjoint l (φ β γ) 0‖ * R ^ l ≤ 1 := by
+  have hCoeffBound : ∀ β ∈ B, ∀ γ ∈ Γ, ∀ l : ℕ, ‖ModularUnlikelyIntersections.taylorCoeff l (φ β γ) 0‖ * R ^ l ≤ 1 := by
     intro β hβ γ hγ l
     obtain ⟨hd, hs, -⟩ := hφ β (hBSubset hβ)
     refine ModularUnlikelyIntersections.A.cauchy_coeff_estimate (φ β γ) 0 R 1 hR ?_ ?_ l
@@ -472,16 +472,16 @@ theorem generic_point_models_holds : EqualizerValuationBound := by
       exact (Finset.single_le_sum (fun γ' _ => norm_nonneg (φ β γ' w)) hγ).trans (hs w hw')
   set lp : (Fin 8 → ℕ) → ℂ := fun β => ∏ j, ((lam j : ℝ) : ℂ) ^ β j with hLpDef2
   set cc : ↥Γ × Fin n → (Fin 8 → ℕ) → ℂ := fun k β =>
-    lp β * ModularUnlikelyIntersections.complexAdjoint (k.2 : ℕ) (φ β k.1) 0 * ((R : ℂ)) ^ (k.2 : ℕ) with hCcDef
+    lp β * ModularUnlikelyIntersections.taylorCoeff (k.2 : ℕ) (φ β k.1) 0 * ((R : ℂ)) ^ (k.2 : ℕ) with hCcDef
   have hcc : ∀ k, ∀ β ∈ B, ‖cc k β‖ ≤ Λ ^ D := by
     intro k β hβ
     rw [hCcDef]
-    show ‖lp β * ModularUnlikelyIntersections.complexAdjoint (k.2 : ℕ) (φ β k.1) 0 * ((R : ℂ)) ^ (k.2 : ℕ)‖ ≤ Λ ^ D
+    show ‖lp β * ModularUnlikelyIntersections.taylorCoeff (k.2 : ℕ) (φ β k.1) 0 * ((R : ℂ)) ^ (k.2 : ℕ)‖ ≤ Λ ^ D
     rw [norm_mul, norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg hR.le]
     have h1 := norm_prod_pow_le_pow_total_degree lam Λ hLamGe D β (hBSubset hβ)
     have h2 := hCoeffBound β hβ k.1 k.1.2 k.2
-    calc ‖lp β‖ * ‖ModularUnlikelyIntersections.complexAdjoint (k.2 : ℕ) (φ β k.1) 0‖ * R ^ (k.2 : ℕ)
-        = ‖lp β‖ * (‖ModularUnlikelyIntersections.complexAdjoint (k.2 : ℕ) (φ β k.1) 0‖ * R ^ (k.2 : ℕ)) := by ring
+    calc ‖lp β‖ * ‖ModularUnlikelyIntersections.taylorCoeff (k.2 : ℕ) (φ β k.1) 0‖ * R ^ (k.2 : ℕ)
+        = ‖lp β‖ * (‖ModularUnlikelyIntersections.taylorCoeff (k.2 : ℕ) (φ β k.1) 0‖ * R ^ (k.2 : ℕ)) := by ring
       _ ≤ Λ ^ D * 1 := mul_le_mul h1 h2 (by positivity) hLambdaPowNonneg
       _ = Λ ^ D := mul_one _
   have hMainBound2 := scaled_card_le_monomial_card lowRank_count_holds supported_count_holds δ' ε hδ hε z hz3 hzLe2 J hCardJ
@@ -541,7 +541,7 @@ theorem generic_point_models_holds : EqualizerValuationBound := by
       exact Nat.pow_le_pow_left (Nat.lt_two_pow_self).le _
     exact_mod_cast h1
   have hEstimate := normalize_with_positions B Γ n w lp (fun γ => scaledMonomial2 x lam u γ) (fun β => scaledMonomial2 x lam u β)
-    (fun β γ => φ β γ (t u)) (fun β γ l => ModularUnlikelyIntersections.complexAdjoint l (φ β γ) 0) (t u) (R : ℂ)
+    (fun β γ => φ β γ (t u)) (fun β γ l => ModularUnlikelyIntersections.taylorCoeff l (φ β γ) 0) (t u) (R : ℂ)
     ((1 + 4 * m) * η * (T : ℝ) ^ D) (2 * η) ((T : ℝ) ^ D) X (Λ ^ D) (2 / X)
     (fun β hβ => ((hφ β (hBSubset hβ)).2.2 u hu).trans (by
       have : (0 : ℝ) ≤ (T : ℝ) ^ D := by positivity

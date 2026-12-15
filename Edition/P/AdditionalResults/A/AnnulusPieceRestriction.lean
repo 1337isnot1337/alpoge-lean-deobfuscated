@@ -1,6 +1,7 @@
 /- Reading edition
-Proves that points in a dyadic annulus around a nearest zero, inside the small ball of a
-dominated family, can be covered by about 100 σ⁻² r⁻² pieces of controlled approximation.
+Consider points u in the small disc with h ≤ |u − ζ| < 2h, where ζ is at least as close
+to u as every zero in the given finite set. The annulus estimate covers these points by
+at most 100 σ⁻² r⁻² pieces on which the scaled vectors admit a common parametrization.
 -/
 
 import Mathlib
@@ -19,13 +20,13 @@ open Metric
 
 theorem restricts_on_annulus_piece {ι : Type} [Fintype ι] {J : ι → Type} [∀ a, Fintype (J a)]
     (c : ∀ a, ℂ → J a → ℂ) (P : ∀ a, J a → Prop) (μ : ℕ) (κ ρ r η h : ℝ) (zeta7 ζ : ℂ)
-    (UniformDedekindZetaZeroFreeRegion : Finset ℂ) (nearestPoint : ℂ → ℂ) (U : Set ℂ) (hρ : 0 < ρ) (hθ : 0 < doubleLowerThreshold μ κ)
+    (zeroSet : Finset ℂ) (nearestPoint : ℂ → ℂ) (U : Set ℂ) (hρ : 0 < ρ) (hθ : 0 < doubleLowerThreshold μ κ)
     (hTheta8 : doubleLowerThreshold μ κ ≤ 1 / 16) (hr : 0 < r) (hRLe19 : r ≤ 1 / 4) (hη : 0 < η) (hh : 0 < h)
     (hLocalEstimate5 : ∀ a α, P a α → ∀ z ∈ ball zeta7 (doubleLowerThreshold μ κ * ρ), IsTaylorDominated μ κ ρ (fun z => c a z α) z)
     (hVanish38 : ∀ a α, ¬ P a α → ∀ z ∈ ball zeta7 (3 * ρ), c a z α = 0)
     (hExists11 : ∀ a, ∃ α, P a α)
-    (hZeroSet : ∀ a α z, P a α → z ∈ ball zeta7 (doubleLowerThreshold μ κ * ρ) → c a z α = 0 → z ∈ UniformDedekindZetaZeroFreeRegion)
-    (hLocalBound13 : ∀ u, ∀ z ∈ UniformDedekindZetaZeroFreeRegion, ‖u - nearestPoint u‖ ≤ ‖u - z‖)
+    (hZeroSet : ∀ a α z, P a α → z ∈ ball zeta7 (doubleLowerThreshold μ κ * ρ) → c a z α = 0 → z ∈ zeroSet)
+    (hLocalBound13 : ∀ u, ∀ z ∈ zeroSet, ‖u - nearestPoint u‖ ≤ ‖u - z‖)
     (hU : ∀ u ∈ U, u ∈ ball zeta7 (doubleLowerThreshold μ κ * ρ / 2) ∧ nearestPoint u = ζ ∧ h ≤ ‖u - ζ‖ ∧
       ‖u - ζ‖ < 2 * h ∧ ‖u - ζ‖ < doubleLowerThreshold μ κ * ρ / 2) :
     RestrictsWithDiagonal c r η U (100 / sig μ ^ 2 * r⁻¹ ^ 2) := by
@@ -79,7 +80,7 @@ theorem restricts_on_annulus_piece {ι : Type} [Fintype ι] {J : ι → Type} [�
     · intro z hz
       refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun α => ?_
       by_cases hP : P a α
-      · refine (transcendence_derivations μ κ ρ (fun z => c a z α) u0 h hρ (hLocalEstimate5 a α hP u0 huMemBall) hh
+      · refine (zero_free_doubling μ κ ρ (fun z => c a z α) u0 h hρ (hLocalEstimate5 a α hP u0 huMemBall) hh
           (by nlinarith) (hCoeffNeZero α hP) z hz).trans ?_
         exact mul_le_mul_of_nonneg_left (norm_le_pi_norm (c a u0) α) (by norm_num)
       · rw [hVanish38 a α hP z (hBallSubset (hBallSubset3 (ball_subset_ball hSigHLe hz))), norm_zero]

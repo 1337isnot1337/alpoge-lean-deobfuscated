@@ -1,7 +1,29 @@
 /- Reading edition
-Uses continuity of jet norms and compactness to show linear combinations of holomorphic
-functions on a connected domain are uniformly Taylor-dominated, with coefficient norms
-controlled by a low-order Taylor coefficient.
+P.M28201 · One pair (μ, κ) that works for every linear combination
+
+Write aₗ(f, ζ) for the l-th Taylor coefficient of f at ζ. P.M11339 calls f Taylor-dominated at
+ζ with data (μ, κ, ρ) when κ ≥ 1, f is holomorphic on |t − ζ| < 2ρ, and some l ≤ μ has
+aₗ ≠ 0 and |f(t)| ≤ κ|aₗ|ρˡ for |t − ζ| ≤ ρ. Let g₁, …, g_N be holomorphic on a connected
+open set Ω, let K be compact, and let 0 < ρ ≤ 1 with the disc of radius 2ρ about each point of
+K inside Ω. Then one pair (μ, κ) serves every combination f_v = ∑ vⱼgⱼ that is not zero on Ω,
+at every ζ in K (source lines 239–284).
+
+Lower bound. If f_v is not zero on Ω, the identity theorem gives a nonzero Taylor coefficient
+at each ζ (lines 60–81). The pairs (ζ, v) for which one of a₀, …, a_μ is nonzero form an open
+set, and these sets grow with μ. Hence a single μ covers a compact set of pairs (lines 83–109).
+There |a₀| + … + |a_μ| has a positive minimum, so some l ≤ μ has |aₗ| ≥ δ, where δ is that
+minimum divided by μ + 1 (lines 115–130).
+
+Choice of v. If the gⱼ are dependent, f_v can vanish on the unit sphere. The proof therefore
+takes a complement C of the space {v : f_v = 0} and uses the unit sphere of C
+(lines 161–180 and 242–258). Every f_v agrees on Ω with f_c for some c in C, and scaling
+removes the condition |c| = 1.
+
+Upper bound. |f_c| ≤ B|c| on the discs of radius ρ (lines 132–159). This gives
+κ = 1 + 1/δ + B/(δρ^μ) (line 185). The condition ρ ≤ 1 is used as ρ^μ ≤ ρˡ (line 214).
+Lines 286–307 treat independent gⱼ and add |v| ≤ κ|aₗ|.
+
+P.M25400 uses the result with ρ = 1/8 on the unit disc.
 -/
 
 import Mathlib
@@ -18,7 +40,7 @@ open scoped Pointwise
 noncomputable section
 
 def jetCombination {N : ℕ} (g : Fin N → ℂ → ℂ) (l : ℕ) (p : ℂ × (Fin N → ℂ)) : ℂ :=
-  ∑ j, p.2 j * complexAdjoint l (g j) p.1
+  ∑ j, p.2 j * taylorCoeff l (g j) p.1
 
 def jetNorm {N : ℕ} (g : Fin N → ℂ → ℂ) (μ : ℕ) (p : ℂ × (Fin N → ℂ)) : ℝ :=
   ∑ l ∈ Finset.range (μ + 1), ‖jetCombination g l p‖
@@ -30,10 +52,10 @@ theorem differentiableOn_lin_comb {N : ℕ} (g : Fin N → ℂ → ℂ) (Ω : Se
 
 theorem taylorCoeff_lin_comb {N : ℕ} (g : Fin N → ℂ → ℂ) (Ω : Set ℂ) (hOpen12 : IsOpen Ω)
     (hg : ∀ j, DifferentiableOn ℂ (g j) Ω) (l : ℕ) (v : Fin N → ℂ) {ζ : ℂ} (hζ : ζ ∈ Ω) :
-    complexAdjoint l (fun u => ∑ j, v j * g j u) ζ = ∑ j, v j * complexAdjoint l (g j) ζ := by
+    taylorCoeff l (fun u => ∑ j, v j * g j u) ζ = ∑ j, v j * taylorCoeff l (g j) ζ := by
   have hc : ∀ j, ContDiffAt ℂ l (g j) ζ := fun j =>
     ((hg j).contDiffOn hOpen12).contDiffAt (hOpen12.mem_nhds hζ)
-  unfold complexAdjoint
+  unfold taylorCoeff
   rw [iteratedDeriv_fun_sum (fun j _ => contDiffAt_const.mul (hc j))]
   simp only [iteratedDeriv_const_mul (v _) (hc _), smul_eq_mul, Finset.mul_sum]
   refine Finset.sum_congr rfl (fun j _ => ?_)
@@ -41,9 +63,9 @@ theorem taylorCoeff_lin_comb {N : ℕ} (g : Fin N → ℂ → ℂ) (Ω : Set ℂ
 
 theorem continuousOn_taylorCoeff {N : ℕ} (g : Fin N → ℂ → ℂ) (Ω : Set ℂ) (hOpen12 : IsOpen Ω)
     (hg : ∀ j, DifferentiableOn ℂ (g j) Ω) (l : ℕ) (j : Fin N) :
-    ContinuousOn (fun ζ => complexAdjoint l (g j) ζ) Ω := by
+    ContinuousOn (fun ζ => taylorCoeff l (g j) ζ) Ω := by
   have h := ((hg j).analyticOnNhd hOpen12).iterated_deriv l
-  simp only [complexAdjoint, iteratedDeriv_eq_iterate, smul_eq_mul]
+  simp only [taylorCoeff, iteratedDeriv_eq_iterate, smul_eq_mul]
   exact continuousOn_const.mul h.continuousOn
 
 theorem continuousOn_jetCombination {N : ℕ} (g : Fin N → ℂ → ℂ) (Ω : Set ℂ) (hOpen12 : IsOpen Ω)
@@ -65,13 +87,13 @@ theorem continuousOn_jetNormSum {N : ℕ} (g : Fin N → ℂ → ℂ) (Ω : Set 
 
 theorem exists_taylorCoeff_ne_zero {f : ℂ → ℂ} {Ω : Set ℂ} (hOpen12 : IsOpen Ω) (hc : IsConnected Ω)
     (hf : DifferentiableOn ℂ f Ω) (hNonzero : ∃ u ∈ Ω, f u ≠ 0) {ζ : ℂ} {r : ℝ}
-    (hb : ball ζ r ⊆ Ω) (hr : 0 < r) : ∃ l, complexAdjoint l f ζ ≠ 0 := by
+    (hb : ball ζ r ⊆ Ω) (hr : 0 < r) : ∃ l, taylorCoeff l f ζ ≠ 0 := by
   by_contra h
   push_neg at h
   have hd : ∀ n, iteratedDeriv n f ζ = 0 := by
     intro n
     have h1 := h n
-    unfold complexAdjoint at h1
+    unfold taylorCoeff at h1
     rcases smul_eq_zero.1 h1 with h2 | h2
     · exact absurd h2 (inv_ne_zero (Nat.cast_ne_zero.2 (Nat.factorial_ne_zero n)))
     · exact h2
@@ -169,10 +191,10 @@ theorem combine4 {N : ℕ} (g : Fin N → ℂ → ℂ) (Ω K : Set ℂ) (ρ : �
     (hRhoLe14 : ρ ≤ 1) (hb : ∀ ζ ∈ K, ball ζ (2 * ρ) ⊆ Ω) (C : Submodule ℂ (Fin N → ℂ))
     (hC : ∀ c ∈ C, c ≠ 0 → ∃ u ∈ Ω, ∑ j, c j * g j u ≠ 0) :
     ∃ (μ : ℕ) (κ : ℝ), 1 ≤ κ ∧ ∀ c ∈ C, c ≠ 0 → ∀ ζ ∈ K, ∃ l ≤ μ,
-      complexAdjoint l (fun u => ∑ j, c j * g j u) ζ ≠ 0 ∧
+      taylorCoeff l (fun u => ∑ j, c j * g j u) ζ ≠ 0 ∧
       (∀ t ∈ closedBall ζ ρ,
-        ‖∑ j, c j * g j t‖ ≤ κ * ‖complexAdjoint l (fun u => ∑ j, c j * g j u) ζ‖ * ρ ^ l) ∧
-      ‖c‖ ≤ κ * ‖complexAdjoint l (fun u => ∑ j, c j * g j u) ζ‖ := by
+        ‖∑ j, c j * g j t‖ ≤ κ * ‖taylorCoeff l (fun u => ∑ j, c j * g j u) ζ‖ * ρ ^ l) ∧
+      ‖c‖ ≤ κ * ‖taylorCoeff l (fun u => ∑ j, c j * g j u) ζ‖ := by
   have hKSubset : K ⊆ Ω := fun ζ hζ => hb ζ hζ (mem_ball_self (by linarith))
   have hS : IsCompact (sphere (0 : Fin N → ℂ) 1 ∩ (C : Set (Fin N → ℂ))) :=
     (isCompact_sphere 0 1).inter_right C.closed_of_finiteDimensional
@@ -200,12 +222,12 @@ theorem combine4 {N : ℕ} (g : Fin N → ℂ → ℂ) (Ω K : Set ℂ) (ρ : �
     field_simp
   have hcEqSmul : c = ((‖c‖ : ℝ) : ℂ) • c' := by rw [hc', smul_inv_smul₀ hNormNeZero]
   obtain ⟨l, hlLe2, hl⟩ := hμ ζ hζ c' hUnitMem
-  have hAdjointScale : complexAdjoint l (fun u => ∑ j, c j * g j u) ζ =
-      ((‖c‖ : ℝ) : ℂ) * ∑ j, c' j * complexAdjoint l (g j) ζ := by
+  have hAdjointScale : taylorCoeff l (fun u => ∑ j, c j * g j u) ζ =
+      ((‖c‖ : ℝ) : ℂ) * ∑ j, c' j * taylorCoeff l (g j) ζ := by
     rw [taylorCoeff_lin_comb g Ω hOpen12 hg l c (hKSubset hζ)]
     conv_lhs => rw [hcEqSmul]
     simp only [Pi.smul_apply, smul_eq_mul, Finset.mul_sum, mul_assoc]
-  have hnorm : ‖complexAdjoint l (fun u => ∑ j, c j * g j u) ζ‖ = ‖c‖ * ‖jetCombination g l (ζ, c')‖ := by
+  have hnorm : ‖taylorCoeff l (fun u => ∑ j, c j * g j u) ζ‖ = ‖c‖ * ‖jetCombination g l (ζ, c')‖ := by
     rw [hAdjointScale, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hNormPos]
     rfl
   have ha : 0 < ‖jetCombination g l (ζ, c')‖ := lt_of_lt_of_le hδ hl
@@ -242,7 +264,7 @@ namespace ModularUnlikelyIntersections.A
 
 open Metric Filter Topology
 
-theorem uniform_bound_on_compact : RealSpanRationalCriterion := by
+theorem uniform_bound_on_compact : UniformTaylorDominance := by
   intro N g Ω K ρ hOpen12 hc hg hK hρ hRhoLe14 hb
   have hKSubset : K ⊆ Ω := fun ζ hζ => hb ζ hζ (mem_ball_self (by linarith))
   let T : (Fin N → ℂ) →ₗ[ℂ] (Ω → ℂ) :=
@@ -281,8 +303,8 @@ theorem uniform_bound_on_compact : RealSpanRationalCriterion := by
   obtain ⟨l, hlLe2, hNonzero, hDerivBound5, -⟩ := hCombine10 c hcMem6 hc0 ζ hζ
   have hEventuallyEq9 : (fun u => ∑ j, v j * g j u) =ᶠ[𝓝 ζ] (fun u => ∑ j, c j * g j u) := by
     filter_upwards [hOpen12.mem_nhds (hKSubset hζ)] with u hu using heq u hu
-  have hAdjointEq : complexAdjoint l (fun u => ∑ j, v j * g j u) ζ = complexAdjoint l (fun u => ∑ j, c j * g j u) ζ := by
-    unfold complexAdjoint
+  have hAdjointEq : taylorCoeff l (fun u => ∑ j, v j * g j u) ζ = taylorCoeff l (fun u => ∑ j, c j * g j u) ζ := by
+    unfold taylorCoeff
     rw [hEventuallyEq9.iteratedDeriv_eq l]
   refine ⟨hκ, (UniformDominance.differentiableOn_lin_comb g Ω hg v).mono (hb ζ hζ), l, hlLe2, hAdjointEq ▸ hNonzero, fun t ht => ?_⟩
   show ‖∑ j, v j * g j t‖ ≤ _

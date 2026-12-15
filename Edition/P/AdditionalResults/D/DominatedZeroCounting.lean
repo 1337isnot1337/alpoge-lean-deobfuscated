@@ -1,6 +1,23 @@
 /- Reading edition
-Shows a Taylor-dominated function has at most μ zeros in a small ball, by factoring out
-zeros and applying Cauchy coefficient estimates.
+P.M26999 · At most μ zeros near the centre
+
+Let f be Taylor-dominated at ζ with data (μ, κ, ρ), so |f| ≤ M = κ|aₗ|ρˡ for |t − ζ| ≤ ρ, with
+l ≤ μ and aₗ ≠ 0. Put θ = 1/(16κ · 8^(μ + 1)) (`doubleLowerThreshold`). Then f has at most μ
+distinct zeros with |t − ζ| < θρ (source lines 51–139).
+
+Suppose there are μ + 1 of them. Dividing them out one at a time gives f = g · ∏(t − zᵢ) with g
+holomorphic for |t − ζ| < 2ρ (lines 12–35). On the circle |t − ζ| = ρ each factor is at least
+ρ/2, so |g| ≤ M/(ρ/2)^(μ + 1), and the maximum principle extends this to the disc
+(lines 75–97). For |t − ζ| ≤ θρ each factor is at most 2θρ. Hence |f| ≤ (4θ)^(μ + 1) M on this
+small disc (lines 98–111).
+
+Cauchy's estimate on the small disc gives |aₗ|(θρ)ˡ ≤ (4θ)^(μ + 1) κ|aₗ|ρˡ, that is
+θˡ ≤ κ(4θ)^(μ + 1) (lines 113–126). Since l ≤ μ, the right side has at least one more factor θ
+than the left. It is at most κ · 8^(μ + 1) · θ · θˡ = θˡ/16 by the choice of θ, a contradiction
+(lines 127–139).
+
+P.M04292 applies this to the dominated components of a family and collects their zeros in one
+finite set.
 -/
 
 import Mathlib
@@ -53,7 +70,7 @@ namespace ModularUnlikelyIntersections.A
 
 open ModularUnlikelyIntersections.A.ZeroCounting
 
-theorem zero_count_of_cauchy (h0 : CauchyCoeffEstimate) : hHost := by
+theorem zero_count_of_cauchy (h0 : CauchyCoeffEstimate) : ZeroCountBound := by
   intro μ κ ρ f ζ hρ hFunctionData
   obtain ⟨hκ, hdiff, l, hl, hDerivativeBound, hFunctionBound⟩ := hFunctionData
   set θ := doubleLowerThreshold μ κ with hThetaDef
@@ -75,7 +92,7 @@ theorem zero_count_of_cauchy (h0 : CauchyCoeffEstimate) : hHost := by
     exact ⟨by simpa [mem_ball, dist_eq_norm] using h.1, h.2⟩
   obtain ⟨g, hg, hfg⟩ := exists_factor_out_zeros f (ball ζ (2 * ρ)) isOpen_ball hdiff F (fun z hz =>
     ⟨by rw [mem_ball, dist_eq_norm]; nlinarith [(hFNearZeros z hz).1], (hFNearZeros z hz).2⟩)
-  set M := κ * ‖complexAdjoint l f ζ‖ * ρ ^ l with hM
+  set M := κ * ‖taylorCoeff l f ζ‖ * ρ ^ l with hM
   have hHalfRhoPowPos : 0 < (ρ / 2) ^ (μ + 1) := by positivity
   have hGNormBoundSphere : ∀ t ∈ sphere ζ ρ, ‖g t‖ ≤ M / (ρ / 2) ^ (μ + 1) := by
     intro t ht
@@ -118,15 +135,15 @@ theorem zero_count_of_cauchy (h0 : CauchyCoeffEstimate) : hHost := by
   have key := h0 f ζ (θ * ρ) _ hThetaRhoPos
     (hdiff.diffContOnCl_ball (closedBall_subset_ball (by nlinarith))) hFNormBoundSmallBall l
   have he : (2 * θ * ρ) ^ (μ + 1) * (M / (ρ / 2) ^ (μ + 1)) =
-      (4 * θ) ^ (μ + 1) * κ * (‖complexAdjoint l f ζ‖ * ρ ^ l) := by
+      (4 * θ) ^ (μ + 1) * κ * (‖taylorCoeff l f ζ‖ * ρ ^ l) := by
     rw [hM, mul_div_assoc', ← div_mul_eq_mul_div, ← div_pow]
     have : 2 * θ * ρ / (ρ / 2) = 4 * θ := by field_simp; ring
     rw [this]
     ring
   rw [he, mul_pow] at key
-  have hA : 0 < ‖complexAdjoint l f ζ‖ * ρ ^ l := mul_pos (norm_pos_iff.mpr hDerivativeBound) (by positivity)
+  have hA : 0 < ‖taylorCoeff l f ζ‖ * ρ ^ l := mul_pos (norm_pos_iff.mpr hDerivativeBound) (by positivity)
   have hThetaPowLe : θ ^ l ≤ (4 * θ) ^ (μ + 1) * κ := by
-    have : θ ^ l * (‖complexAdjoint l f ζ‖ * ρ ^ l) ≤ ((4 * θ) ^ (μ + 1) * κ) * (‖complexAdjoint l f ζ‖ * ρ ^ l) := by
+    have : θ ^ l * (‖taylorCoeff l f ζ‖ * ρ ^ l) ≤ ((4 * θ) ^ (μ + 1) * κ) * (‖taylorCoeff l f ζ‖ * ρ ^ l) := by
       nlinarith
     exact le_of_mul_le_mul_right this hA
   have hThetaPowLe2 : θ ^ (μ + 1) ≤ θ ^ (l + 1) :=
@@ -143,6 +160,6 @@ theorem zero_count_of_cauchy (h0 : CauchyCoeffEstimate) : hHost := by
   rw [hKappaThetaEq] at hThetaPowLeMul
   linarith
 
-theorem gradient_stability : hHost := zero_count_of_cauchy cauchy_coeff_estimate
+theorem zero_count_bound : ZeroCountBound := zero_count_of_cauchy cauchy_coeff_estimate
 
 end ModularUnlikelyIntersections.A

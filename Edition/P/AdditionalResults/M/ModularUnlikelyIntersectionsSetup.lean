@@ -26,7 +26,7 @@ def jComplex (z : ℂ) : ℂ := jScaled (UpperHalfPlane.ofComplex z)
 
 def jMap {n : ℕ} (z : Fin n → ℂ) : Fin n → ℂ := fun k => jComplex (z k)
 
-def complexAdjoint {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] (l : ℕ) (f : ℂ → F) (ζ : ℂ) : F :=
+def taylorCoeff {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] (l : ℕ) (f : ℂ → F) (ζ : ℂ) : F :=
   ((l.factorial : ℂ)⁻¹) • iteratedDeriv l f ζ
 
 structure UpperHalfPlaneParametrization (n : ℕ) where
