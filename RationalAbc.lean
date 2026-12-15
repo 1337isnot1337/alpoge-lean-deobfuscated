@@ -27,6 +27,7 @@ import RationalAbc.Elimination.IrreducibleFactor
 import RationalAbc.Elimination.OneSlotGrid
 import RationalAbc.Elimination.FrobeniusObstruction
 import RationalAbc.Elimination.HomogeneousLiftLevelZero
+import RationalAbc.Elimination.SingleCoordinateWitt
 import RationalAbc.UniformTransfer
 
 /-!
