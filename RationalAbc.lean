@@ -218,6 +218,9 @@ import RationalAbc.Lifts.ModelComparison
 import RationalAbc.Lifts.EnergyStepCore
 import RationalAbc.Lifts.InitialBoxComparison
 import RationalAbc.Lifts.TowerEquivariance
+import RationalAbc.Lifts.AdjacentLevelOrder
+import RationalAbc.Lifts.TransferModelError
+import RationalAbc.Lifts.LiftSelectionContract
 import RationalAbc.UniformTransfer.Assembly
 import RationalAbc.SingleExchange
 import RationalAbc.ExchangeUniformity
