@@ -1596,6 +1596,26 @@ The [ledger](data/abc-gaussian-grid-lifts.tsv) tracks all declarations of P.M317
 | --- | --- |
 | P.M31764 | [From a Gaussian approximation to a graded grid](RationalAbc/LocalEstimate/GaussianGridLifts.lean#L39) — For a source cell h the allowed labels lie in a forward interval of width s starting at h times the prime power. Movement uses c instead of s. The separate strip lift has additive error ε²rΔ^(card B), with labels within two of the reflected coordinates. These records specify lifts without asserting their existence. |
 
+## Shift operators for the pointed lift
+
+The [shift ledger](data/abc-pointed-shifts.tsv) compares the 18 declarations of these two modules. The coefficient commutation result uses the [equivalence of operator representations](RationalAbc/LocalEstimate/WittLiftData.lean#L90) to apply the earlier elimination proof.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M42264 | [Commutation on degree spans](RationalAbc/LocalEstimate/PointedCoefficients.lean#L58). Reduce to generators twice. The coefficient theorem applies at arbitrary indices, so the degree restrictions on the two spans can be different. |
+| P.M83421 | [Shifting a union of blocks](RationalAbc/LocalEstimate/PointedShifts.lean#L59). Once the shift rule holds on each individual projector, a set inclusion for indices gives a subspace inclusion. The two concluding submodules express a mapping condition and a vanishing condition. |
+
+## An integral Witt character
+
+The [character ledger](data/abc-witt-character.tsv) compares 50 declarations with their isolated counterparts, including seven definition values and the constructor of the final record. This supplies the single sequence of coefficients used by both sides of the Witt lift.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M81490 | [Uniqueness of a truncated solution](RationalAbc/LocalEstimate/EulerCongruence.lean#L87). Given X F′ ≡ F L modulo X^N with L(0) = 0, at degree m the right side uses only earlier coefficients of F. Equal constant terms start the induction, and characteristic zero with no zero divisors permits cancellation of positive m. |
+| P.M05734 | [The Artin–Hasse congruence](RationalAbc/LocalEstimate/ArtinHasseCoefficients.lean#L117). Matching Euler equations gives F(X)^p ≡ F(X^p) exp(pX) through any specified precision. Apply the polynomial Frobenius congruence to the already integral prefix and use divisibility of the exponential tail by p to prove integrality of the next coefficient. |
+| P.M17840 | [A product over Witt coordinates](RationalAbc/LocalEstimate/WittCharacter.lean#L78). Each ghost component is additive. Apply uniqueness to the resulting equation for the product, then specialize universal coordinates at a nilpotent parameter. |
+| P.M61187 | [One sequence for every target ring](RationalAbc/LocalEstimate/WittCharacter.lean#L140). Reduce the integral coefficients modulo p and use their natural representatives. The induced ring map works for every commutative ring where p vanishes, with the nilpotence bound ν^(p^n) = 0. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1726,6 +1746,8 @@ python3 scripts/verification.py abc-gaussian-grid-lifts ARCHIVE_DIR
 python3 scripts/verification.py abc-vector-translations ARCHIVE_DIR
 python3 scripts/verification.py abc-grid-coefficients ARCHIVE_DIR
 python3 scripts/verification.py abc-trace-grid ARCHIVE_DIR
+python3 scripts/verification.py abc-pointed-shifts ARCHIVE_DIR
+python3 scripts/verification.py abc-witt-character ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

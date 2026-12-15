@@ -43,6 +43,8 @@ import check_trace_polynomials
 import check_trace_products
 import check_valued_subspaces
 import check_vector_translations
+import check_pointed_shifts
+import check_witt_character
 import check_standalone_local
 import check_mordell
 import check_classgroups
@@ -100,6 +102,8 @@ ABC_SUITES = (
     | check_trace_products.SUITES
     | check_valued_subspaces.SUITES
     | check_vector_translations.SUITES
+    | check_pointed_shifts.SUITES
+    | check_witt_character.SUITES
 )
 SUITES = ("classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those
