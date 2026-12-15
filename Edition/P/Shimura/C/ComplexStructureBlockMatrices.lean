@@ -6,6 +6,11 @@ shifts change the components.
 The key cancellation follows from H² = −1. Set P = H − i·1 and Q = H + i·1.
 Then PH = −iP and HQ = iQ, so P(HZ − ZH)Q = −2iPZQ. Adding 2iZ to the
 commutator therefore gives P(HZ − ZH + 2iZ)Q = 0.
+
+If HX − XH = −2iX, multiply this equation on the left and on the right by H.
+Adding the two resulting equations gives H²X − XH² = −2i(HX + XH).
+Since H² = −1, we get HX + XH = 0. Combining this sum with the original
+difference gives HX = −iX and XH = iX.
 -/
 
 import P.MixedShimura.A.AnalyticUniformizationFramework
@@ -42,7 +47,7 @@ theorem shifted_commutator_vanishes_between_factors (h : H * H = -1) (Z : 𝒜) 
   rw [mul_add, mul_sub, ← mul_assoc, a, add_mul, sub_mul, mul_assoc P (Z * H), mul_assoc Z, b]
   simp only [smul_mul_assoc, mul_smul_comm, mul_assoc]
   module
-theorem k2 (h : H * H = -1) (e : H * X - X * H = -(2 * I) • X) : H * X = -I • X ∧ X * H = I • X := by
+theorem left_right_eigenvalues_of_commutator (h : H * H = -1) (e : H * X - X * H = -(2 * I) • X) : H * X = -I • X ∧ X * H = I • X := by
   have a : H * _ = H * _ := congrArg (H * ·) e
   have b : _ * H = _ * H := congrArg (· * H) e
   rw [mul_sub, ← mul_assoc, h, mul_smul_comm, neg_one_mul] at a

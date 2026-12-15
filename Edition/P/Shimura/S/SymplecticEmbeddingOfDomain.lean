@@ -137,7 +137,7 @@ theorem normalize_with_positions (f : IsAdaptedFrame2 D μ₀ μ F) (x : ad D.L 
   obtain ⟨z, q⟩ := nsmul_eq_zero_of_mem_kernel idealUnit h₀ f h
   obtain ⟨a1, a2, a3, hPointSpec⟩ := point2 e f.1
   obtain ⟨b1, b2, hPointModel, hPointEval⟩ := point2 e (mem_connectedComponentIn h₀)
-  obtain ⟨c1, c2⟩ := k2 (X := X) (complex_structure_eigenvalue_identities hwLe b1).1 (by
+  obtain ⟨c1, c2⟩ := left_right_eigenvalues_of_commutator (X := X) (complex_structure_eigenvalue_identities hwLe b1).1 (by
     rw [hPointEval, smul_mul_assoc, mul_smul_comm _ X, ← smul_sub, mul_smul_comm, smul_mul_assoc, ← smul_sub, ← lieEmbed_bracket, x, map_neg, smul_neg, smul_neg,
       neg_smul])
   refine ⟨by rw [add_mul, c1, smul_one_mul, neg_smul, neg_add_cancel], hLower8 (complex_structure_eigenvalue_identities hwLe a1).1 (complex_structure_eigenvalue_identities hwLe b1).1 (isUnit_graph_sum l M hwLe a1 b1) c2 ?_, ?_⟩
