@@ -110,3 +110,7 @@ project-11	P.M44118	91	w357961.w560388.w846893.w171339	theorem	RationalAbcReadin
 project-11	P.M44118	101	w357961.w560388.w846893.w383494	theorem	RationalAbcReading.Certificates.evalWitt_variables_extend	RationalAbc/Certificates/Derivative.lean	44
 project-11	P.M44118	142	w357961.w560388.w846893.w772152	theorem	RationalAbcReading.Certificates.evalWitt_derivative	RationalAbc/Certificates/Derivative.lean	53
 project-11	P.M44118	233	w357961.w560388.w846893.w308340	theorem	RationalAbcReading.Elimination.derivative_map_ringHom	RationalAbc/Elimination/DerivativeBaseChange.lean	25
+project-11	P.M44118	294	w357961.w560388.w846893.w794605	theorem	RationalAbcReading.Elimination.first_derivative_variable	RationalAbc/Elimination/FirstDerivativeOriginal.lean	26
+project-11	P.M44118	311	w357961.w560388.w846893.w240751	theorem	RationalAbcReading.Elimination.first_derivative_mul	RationalAbc/Elimination/FirstDerivativeOriginal.lean	46
+project-11	P.M44118	317	w357961.w560388.w846893.w755816	theorem	RationalAbcReading.Elimination.first_derivative_partial_sum	RationalAbc/Elimination/FirstDerivativeOriginal.lean	55
+project-11	P.M44118	340	w357961.w560388.w846893.w279293	theorem	RationalAbcReading.Elimination.partial_zero_of_first_derivatives_zero	RationalAbc/Elimination/FirstDerivativeOriginal.lean	86
