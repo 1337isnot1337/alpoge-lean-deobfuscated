@@ -13,6 +13,8 @@ comparison uses abc. It takes three local facts about Tate forms as hypotheses. 
 the abc inequality and the comparison. Two more files
 [bound the Tamagawa product](#the-tamagawa-product-in-terms-of-the-conductor) by the conductor
 under the same hypotheses and a bound for the Tamagawa product by the number of divisors of `|Δ|`.
+Five further files [bound `faltingsHeightInt`](#faltingsheightint-in-terms-of-the-conductor) by
+the conductor under the abc inequality and the comparison.
 
 For an integral Weierstrass equation `W`, write `c₄`, `c₆` and `Δ` for its invariants, so that
 `c₄³ − c₆² = 1728 Δ`. For integers `x` and `k`, `weightedRadical x k` is the product over primes
@@ -327,9 +329,10 @@ lines 63–97), proved at lines 80–97 from lines 65–75. The source binds the
 at line 64 and uses it only at line 89, through its second component. The adaptation keeps the
 binders of the source in its order and its conclusion is the third conjunct. Lines 65–70 are
 re-derived in the proof, and lines 71–75 are the call to `invariantBound_of_abc_of_conductor`. It
-is checked by the axiom audit only. The second conclusion is not translated. This reading does not
-prove the sharp statement `OverRationals` of `Statements.SzpiroConjectureSharp` (lines 241–247 in
-the numbering of the archive), which uses `tamagawaProduct`.
+is checked by the axiom audit only. The second conclusion is adapted
+[below](#faltingsheightint-in-terms-of-the-conductor). This reading does not prove the sharp
+statement `OverRationals` of `Statements.SzpiroConjectureSharp` (lines 241–247 in the numbering
+of the archive), which uses `tamagawaProduct`.
 
 **For `[0, −1, 1, −10, −20]`.** With `Δ = −11⁵`, `|Δ| = 161051` has the six divisors `1`, `11`,
 `121`, `1331`, `14641` and `161051`. The [worked examples](#worked-examples) argue that the equation
@@ -337,6 +340,131 @@ is globally minimal (in this guide, not in Lean). So `TamagawaProductBound`, a h
 `tamagawaProduct W ≤ 6`. With `k = 1` the divisor bound gives only `6 ≤ 2² · 161051 = 644204`.
 The source states that `tamagawaProduct W = 5` (`w546309`, `P.M47790`, lines 98–100). That is not
 proved here.
+
+## `faltingsHeightInt` in terms of the conductor
+
+Five files adapt the second conclusion of `w689739` and translate what it uses. None is imported
+by the root module.
+
+* [CurveArea.lean](CurveArea.lean) imports `Basic.lean` and translates nine definitions of
+  `P.M22568`.
+* [CubicIntegrability.lean](CubicIntegrability.lean),
+  [CurveAreaLowerBound.lean](CurveAreaLowerBound.lean) and
+  [FaltingsHeightIntBound.lean](FaltingsHeightIntBound.lean) import it and translate all of
+  `P.M45237`, `P.M21472` and `P.M16585`.
+* [AnalyticBound.lean](AnalyticBound.lean) imports these three and `ConductorBound.lean`.
+
+**The definitions** (`P.M22568`). The first three have the names of
+`SzpiroConjectureSharp.Corollaries` in `Statements.SzpiroConjectureSharp` (lines 89–90, 92 and
+94–95 in the numbering of the archive). `Statements.SzpiroConjectureSharpProvedQ` proves by `rfl`
+that they equal the source definitions (lines 20, 22 and 24).
+
+* [`twoCubic W x`](CurveArea.lean#L27-L28) (lines 10–11) is `4x³ + b₂x² + 2b₄x + b₆` for `W` over
+  a commutative ring `R` and `x : R`.
+* [`curveArea W`](CurveArea.lean#L33) (line 13) is `2 * ∫ x : ℂ, ‖twoCubic W x‖⁻¹` for `W` over
+  `ℂ`. By the convention of `∫` it is `0` when the integrand is not integrable.
+* [`faltingsHeightInt W`](CurveArea.lean#L41-L42) (lines 25–26) is
+  `-(1/2) * log (curveArea W')` for `W` over `ℤ`, where `W'` is `W` mapped to `ℂ`.
+* [`invariantMax W`](CurveArea.lean#L37) (line 23) is `max (‖c₄‖³) (‖c₆‖²)` for `W` over `ℂ`.
+
+The other five are statements:
+
+* [`CurveAreaIntegrable`](CurveArea.lean#L57-L58) (lines 89–90): for every `W` over `ℂ` with
+  `Δ ≠ 0`, `x ↦ ‖twoCubic W x‖⁻¹` is `Integrable`.
+* [`CurveAreaLowerBound`](CurveArea.lean#L62-L63) (lines 92–93): for every such `W`,
+  `invariantMax W ^ (-1/6) ≤ curveArea W`.
+* [`IntegrableImpliesCurveAreaLowerBound`](CurveArea.lean#L67) (line 95): the first implies the
+  second.
+* [`AbcImpliesFaltingsHeightIntBound`](CurveArea.lean#L49-L53) (lines 81–85): for `0 < ε < 1/5`,
+  `1 ≤ K` and `NaturalInequalityAt ε K`, every globally minimal integral `W` with `Δ ≠ 0`
+  satisfies
+
+      faltingsHeightInt W ≤ log 6 + (log K + (1 + ε) log (36 Q)) / (2 (1 − 5ε)),
+
+  where `Q = curveWeightedRadical W`.
+* [`CurveAreaBoundImpliesFaltingsHeightIntBound`](CurveArea.lean#L73-L77) (lines 187–188):
+  `CurveAreaLowerBound`, together with `ExplicitInvariantPowerBound ε K` for all `ε` and `K` as
+  above, implies `AbcImpliesFaltingsHeightIntBound`.
+
+**The three proofs.**
+
+* [`curveAreaIntegrable`](CubicIntegrability.lean#L128-L174) (`P.M45237`, lines 96–142) proves
+  `CurveAreaIntegrable`. For `Δ ≠ 0`,
+  [`twoCubic_eq_four_mul_roots`](CubicIntegrability.lean#L31-L49) (lines 10–28) writes
+  `twoCubic W t = 4 (t − x)(t − y)(t − z)` with `x`, `y`, `z` pairwise distinct.
+  [`inv_norm_cubic_le_sum`](CubicIntegrability.lean#L54-L80) (lines 30–56) bounds
+  `‖(t − x)(t − y)(t − z)‖⁻¹` by `‖(x − y)(x − z)‖⁻¹ ‖t − x‖⁻¹` plus the two similar terms.
+  [`inv_norm_four_mul_cubic_le`](CubicIntegrability.lean#L85-L111) (lines 58–84) gives
+  `‖4 (t − x)(t − y)(t − z)‖⁻¹ ≤ 16 (1 + ‖t‖)^(-3)` when `1 + 2 (‖x‖ + ‖y‖ + ‖z‖) < ‖t‖`.
+  [`integrable_indicator_inv_norm`](CubicIntegrability.lean#L116-L124) (lines 86–94) shows that
+  `‖t‖⁻¹`, cut off outside a closed ball about `0`, is `Integrable` on `ℂ`. Together they bound
+  `‖twoCubic W t‖⁻¹` by a sum of integrable functions.
+* [`curveAreaLowerBound_of_integrable`](CurveAreaLowerBound.lean#L78-L124) (`P.M21472`, lines
+  50–96) proves `IntegrableImpliesCurveAreaLowerBound`. With `R = invariantMax W ^ (1/6)`,
+  [`norm_twoCubic_le_on_ball`](CurveAreaLowerBound.lean#L56-L74) (lines 30–48) gives
+  `‖twoCubic W x‖ ≤ 5R³` on the open ball of radius `R` about `−b₂/12`. That lemma uses
+  [`twoCubic_shift`](CurveAreaLowerBound.lean#L31-L34) (lines 10–13):
+  `twoCubic W (u − b₂/12) = 4u³ − (c₄/12) u − c₆/216`.
+  [`twoCubic_ne_zero_ae`](CurveAreaLowerBound.lean#L38-L51) (lines 15–28) shows that
+  `twoCubic W x ≠ 0` for almost every `x`. The integral of `‖twoCubic W x‖⁻¹` over `ℂ` is at
+  least its integral over the ball, which is at least `π R² · (5R³)⁻¹ = (π/5) R⁻¹`. So
+  `curveArea W ≥ (2π/5) R⁻¹`, and this is at least `R⁻¹ = invariantMax W ^ (-1/6)` because
+  `π > 3`.
+* [`faltingsHeightIntBound_of_curveAreaBound`](FaltingsHeightIntBound.lean#L66-L104) (`P.M16585`,
+  lines 40–77) proves `CurveAreaBoundImpliesFaltingsHeightIntBound`. For integral `W` with
+  `Δ ≠ 0` and `W'` its image over `ℂ`,
+  [`invariantMax_map`](FaltingsHeightIntBound.lean#L28-L31) (lines 10–13) identifies
+  `invariantMax W'` with `max(|c₄|³, c₆²)`, and
+  [`discriminant_le_two_mul_max`](FaltingsHeightIntBound.lean#L35-L46) (lines 15–26) shows
+  `1728 |Δ| ≤ 2 max(|c₄|³, c₆²)`, so this maximum is positive. Under `CurveAreaLowerBound`,
+  [`faltingsHeightInt_le_log_invariantMax`](FaltingsHeightIntBound.lean#L51-L62) (lines 28–38)
+  gives `faltingsHeightInt W ≤ (1/12) log (invariantMax W')`. For `0 < ε < 1/5`, `1 ≤ K`,
+  `NaturalInequalityAt ε K` and globally minimal `W`, the assumed
+  `ExplicitInvariantPowerBound ε K` bounds the maximum by `6¹² (K (36 Q)^(1+ε))^(6/(1−5ε))`, and
+  taking logarithms gives the bound of `AbcImpliesFaltingsHeightIntBound`.
+
+**The composition.** [`faltingsHeightIntBound_of_steps`](AnalyticBound.lean#L34-L41)
+(`P.M74488`, lines 54–58) deduces `AbcImpliesFaltingsHeightIntBound` from:
+
+* `CurveAreaIntegrable` and `IntegrableImpliesCurveAreaLowerBound`;
+* the statements of the four steps, `AbcBoundImpliesGcdScaledBound`,
+  `GcdScaledAbcImpliesRadicalPowerBound`, `MinimalModelCommonScaleBound` and
+  `RadicalPowerImpliesInvariantPower`;
+* `CurveAreaBoundImpliesFaltingsHeightIntBound`.
+
+[`abcImpliesFaltingsHeightIntBound`](AnalyticBound.lean#L45-L49) (`P.M74234`, lines 58–60)
+applies it to the proofs of these statements, so `AbcImpliesFaltingsHeightIntBound` holds. That
+statement keeps `NaturalInequalityAt ε K` among its hypotheses.
+
+**The logarithm of the size root.** [`log_sizeRoot`](AnalyticBound.lean#L54-L64) (`P.M75345`,
+lines 51–61): for `1 ≤ K` and a natural number `a ≥ 1`,
+
+    log (sizeRoot ε K a) = log 6 + (log K + (1 + ε) log (36 a)) / (2 (1 − 5ε)).
+
+For example, take `ε = 1/6`, `K = 1` and `a = 1`. Then `1 + ε = 7/6` and
+`2 (1 − 5ε) = 2 · 1/6 = 1/3`, so the exponent in `sizeRoot` is `1/(1/3) = 3`. Thus
+`sizeRoot (1/6) 1 1 = 6 · (36^(7/6))³ = 6 · 36^(7/2) = 6 · 6⁷ = 6⁸ = 1679616`. On the right side,
+`log 1 = 0` and `(7/6) log 36 = (7/3) log 6`, and dividing by `1/3` gives `7 log 6`. So both sides
+equal `8 log 6`.
+
+**The bound.** [`faltingsHeightInt_le_log_sizeRoot`](AnalyticBound.lean#L72-L84) assumes
+`WeightedRadicalDividesConductor`, `0 < ε`, `ε < 1/5`, `1 ≤ K` and `NaturalInequalityAt ε K`. For
+every globally minimal integral `W` with `Δ ≠ 0` and every `N` equal to
+`conductor (W.baseChange ℚ)`, it proves
+
+    faltingsHeightInt W ≤ log (sizeRoot ε K N).
+
+The comparison gives `1 ≤ curveWeightedRadical W ≤ N`. `abcImpliesFaltingsHeightIntBound` bounds
+`faltingsHeightInt W` by the right side of `log_sizeRoot` at `a = curveWeightedRadical W`, that is
+by `log (sizeRoot ε K (curveWeightedRadical W))`. Then `sizeRoot_pos` and `sizeRoot_mono` give
+`log (sizeRoot ε K (curveWeightedRadical W)) ≤ log (sizeRoot ε K N)`.
+
+This theorem is adapted. It is the second of the three conclusions of `w689739` (`P.M75345`,
+lines 63–97), proved at lines 77–79 from lines 65–69, which are re-derived in the proof. The source
+binds the Tamagawa bound as `hD` at line 64 and uses it only at line 89, so it is not a hypothesis
+here. The other hypotheses are those of line 64 in the source order. The theorem is checked by
+the axiom audit only. This reading does not prove the sharp statement `OverRationals` of
+`Statements.SzpiroConjectureSharp` (lines 241–247 in the numbering of the archive).
 
 ## Replay from the repository root
 
@@ -347,23 +475,28 @@ python3 scripts/check_szpiro.py ARCHIVE_DIR
 
 `ARCHIVE_DIR` contains `Arithmetic_part10of14.tar.gz`. The replay imports all of Mathlib because
 `P.M07174` does. The script compiles the six files of the four steps, the three conductor
-files, `ConductorBound.lean`, `DivisorCount.lean` and `TamagawaBound.lean` with `lake env lean`,
-as for [LogGrowth](../LogGrowth/README.md), and checks that every theorem uses only `propext`,
-`Classical.choice` and `Quot.sound`. It stops if a Lean file of the reading, other than the
-`Check*.lean` example checks, which `scripts/check_examples.py` handles, is missing from that
-list; it looks at `SzpiroRationals.lean` and the files directly in `SzpiroRationals/`, not in
-subfolders. After checking all eighteen source files against the inventory, it replays:
+files, `ConductorBound.lean`, `DivisorCount.lean`, `TamagawaBound.lean` and the five files of
+the previous section with `lake env lean`, as for [LogGrowth](../LogGrowth/README.md), and
+checks that every theorem uses only `propext`, `Classical.choice` and `Quot.sound`. It stops if
+a Lean file of the reading, other than the `Check*.lean` example checks, which
+`scripts/check_examples.py` handles, is missing from that list; it looks at
+`SzpiroRationals.lean` and the files directly in `SzpiroRationals/`, not in subfolders. After
+checking all twenty-four source files against the inventory, it replays:
 
 1. the eight source files `P.M07174`, `P.M71087`, `P.M24050`, `P.M44073`, `P.M86726`, `P.M72165`,
    `P.M15763` and `P.M63382`;
 2. lines 14–15 of `P.M66928`;
-3. lines 16–19 and 21–49 of `P.M75345`;
+3. lines 16–19, 21–49 and 51–61 of `P.M75345`;
 4. lines 13–78 of `P.M72228`;
 5. lines 16–22, 24–41 and 58–65 of `P.M47790`;
 6. lines 64–67 of `P.M38960`;
 7. lines 55–64 of `P.M60503`;
 8. lines 85–86 of `P.M22359`;
-9. the three source files `P.M15595`, `P.M93117` and `P.M47223`.
+9. lines 10–11, 13, 23, 25–26, 81–85, 89–90, 92–93, 95 and 187–188 of `P.M22568`;
+10. lines 54–58 of `P.M74488`;
+11. the six source files `P.M15595`, `P.M93117`, `P.M47223`, `P.M45237`, `P.M21472` and
+    `P.M16585`;
+12. lines 58–60 of `P.M74234`, which use theorems of the last three.
 
 Each excerpt is replayed in the namespace and with the open commands of its module. Line 9 of
 `P.M38960` also opens `w387988.w304991`, and line 11 of `P.M66928` also opens
@@ -396,22 +529,22 @@ alone cannot establish that elaboration in the original project was identical.
 The text check only guards the inductive declaration and the specified words
 in `Conductor.lean`.
 
-Lean compares 81 of the 82 rows of the
-[declaration map](../data/szpiro-rationals.tsv) with `Meta.isDefEq`: 39 definitions by type and
-value, and 42 theorems by type. `Meta.isDefEq` ignores whether a binder is explicit or implicit,
+Lean compares 106 of the 107 rows of the
+[declaration map](../data/szpiro-rationals.tsv) with `Meta.isDefEq`: 48 definitions by type and
+value, and 58 theorems by type. `Meta.isDefEq` ignores whether a binder is explicit or implicit,
 so the script also compares these annotations along the binders that both types write out. The
-82nd row, the inductive, is established by the comparison of the two inductive declarations
+107th row, the inductive, is established by the comparison of the two inductive declarations
 described above. The map covers every
-declaration of `P.M86726`, `P.M72165`, `P.M15763`, `P.M63382`, `P.M15595`, `P.M93117` and
-`P.M47223`.
+declaration of `P.M86726`, `P.M72165`, `P.M15763`, `P.M63382`, `P.M15595`, `P.M93117`,
+`P.M47223`, `P.M45237`, `P.M21472` and `P.M16585`.
 Without `ARCHIVE_DIR` the script checks the map against the teaching proof and runs the axiom
-audit. The four compositions that are not source declarations,
+audit. The five compositions that are not source declarations,
 `explicitInvariantPowerBound_of_abcInequality`, `conductorComparison_of_tateData`,
-`invariantBound_of_abc_of_conductor` and `tamagawaProduct_le_of_abc_of_conductor`, are checked by
-the axiom audit only. Outside comments, every
+`invariantBound_of_abc_of_conductor`, `tamagawaProduct_le_of_abc_of_conductor` and
+`faltingsHeightInt_le_log_sizeRoot`, are checked by the axiom audit only. Outside comments, every
 `theorem` or `lemma` command of the compiled files that begins its line, after indentation,
 attributes written on the same line and the modifiers `private`, `protected`, `nonrec` and
-`public`, must name one of these four or a row: its name, qualified by the namespaces opened
+`public`, must name one of these five or a row: its name, qualified by the namespaces opened
 with `namespace` (or written with `_root_.`), must be the full name of the row. The coverage
 check reads the text line by line. It does not recognize a declaration made with another
 keyword, such as `def` or `instance`; a `theorem` that does not begin its line, for example after
@@ -429,10 +562,10 @@ or a `pp.` option outside comments. This scan reads the text in the same way as 
 check, so it does not see such an option after a string literal containing `/-`.
 
 The private lemmas of the source are public here so that their types can be compared.
-Of `P.M75345` lines 16–19 and 21–49 are translated, and
-`invariantBound_of_abc_of_conductor` and `tamagawaProduct_le_of_abc_of_conductor` adapt the first
-and third conclusions of `w689739`. The lemma `w467298` (lines 51–61), the theorem `w689739` and
-its second conclusion are not part of this draft. Neither are the proof of the Tamagawa bound
+Of `P.M75345` lines 16–19, 21–49 and 51–61 are translated, and
+`invariantBound_of_abc_of_conductor`, `faltingsHeightInt_le_log_sizeRoot` and
+`tamagawaProduct_le_of_abc_of_conductor` adapt the three conclusions of `w689739`. The theorem
+`w689739` itself is not part of this draft. Neither are the proof of the Tamagawa bound
 `w093067`, the proofs of the three local hypotheses (Tate's algorithm), the
 identification of `conductor` with the conductor of the statement
 (`Statements.SzpiroConjectureProvedB`, lines 29–68), the sharp statement and part A.
