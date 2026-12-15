@@ -94,6 +94,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/ProjectiveTriples` | [How can a matrix send three projective points to three prescribed targets?](Notes/ProjectiveTriples/README.md) |
 | `Notes/FiniteIntegralFibres` | [How can a finite integral fibre be separated by one element?](Notes/FiniteIntegralFibres/README.md) |
 | `Notes/UnitDerivatives` | [Why is the logarithmic derivative bounded by one?](Notes/UnitDerivatives/README.md) |
+| `Notes/PowerTraces` | [When do small traces force an element to be small?](Notes/PowerTraces/README.md) |
 | `Notes/LagrangeCoefficients` | [How can samples pick out a single coefficient?](Notes/LagrangeCoefficients/README.md) |
 | `Notes/PrimeBlocks` | [How can five primes supply two disjoint blocks when the count bound asks for sixteen?](Notes/PrimeBlocks/README.md) |
 | `Notes/PrimeFactorization` | [Why does a sum over all primes recover a logarithm?](Notes/PrimeFactorization/README.md) |
