@@ -79,6 +79,52 @@ For example, if $H(Y)=Y_0^2-2$, this gives $X_b(X_{T(0)}^2-2X_b^2)$. On $x_b=0$ 
 
 `Statements.BombieriLangHypersurfaceProved 36–62` converts the variety records both ways and combines `w800559`, `w457810`, `w521295` and `w853209` into `w702949.w765667`. Compare the [fixed-field argument](BombieriLangConjecture.md), which can multiply minimal polynomials of elements of one field.
 
+### How `P.M79390` builds `SizedDataExist`
+
+`importedSizedDataExist` (`P.M79390 8–15`) asks for $\theta,b,hb,m,T,f,g_0$ such that
+for every $g\ge g_0$, with $w=\mathtt{indeterminateValues2}\ V\ \theta\ hb$ and
+$t_l=w(\mathtt{some}\,(T\,l))$: `IntermediateField.adjoin ℚ {θ} = ⊤`,
+`AlgebraicIndependent ℚ t`, `AlgOfSize2 g t (w o)` for all `o`,
+`QuotOfSize2 g w (f i)` for all `i`, `V.M+m≤g`, and `BigDivisorial2 k m t f`.
+The proof is `importedSizedDataExistenceTheorem` (`P.M79390 261–281`).
+
+**Chart.** The [proof](../Edition/P/Vojta/G/GeneralTypeChartPresentation.lean#L267-L278)
+starts with a dimension `n`. The `level` it obtains from `IsGeneralType2` is the proof of
+`HasTrdeg2 k V.functionField2 n`. It also obtains `m, ω, hω, hreg` (`P.M79390 263`).
+`V.relevant` gives `⟨b,hb⟩` with `X b ∉ V.ideal` (`P.M79390 264`). In the fraction field of $k[X]/I$,
+`generic_coord_ne_zero` (`P.M79390 35–38`) gives `V.coord2 j≠0` whenever `X j∉I`, so the
+chart coordinate at $b$ is a usable denominator. `chart_ratios_generate` (`P.M79390 40–59`)
+then gets every generator `V.coord2 i/V.coord2 j` as a quotient of chart ratios, since
+$(x_i/x_b)/(x_j/x_b)=x_i/x_j$ (`P.M79390 56`); hence chart ratios generate over $k$.
+
+**$\theta$ and $T$.** `Field.exists_primitive_element ℚ k` gives `θ` (`P.M79390 265`).
+As `w none` is $\theta$ in the function field, `chart_generators_adjoin_eq_top`
+(`P.M79390 101–117`), via `base_mem_of_primitive_element_mem` (`P.M79390 89–99`), puts all
+of $k$ in the $\mathbb Q$-adjoin of $\mathrm{range}(w)$. From `HasTrdeg2 k _ n`,
+`exists_chart_transcendence_basis` (`P.M79390 61–87`) extracts a basis inside the chart
+ratios and, by cardinal equality with `Fin n`, chooses `T` with each $t_l$ a ratio
+$X_{T(l)}/X_b$. Over $\mathbb Q$, `Algebra.IsAlgebraic.isTranscendenceBasis_iff ℚ k`
+(`P.M79390 269–270`) converts it to `IsTranscendenceBasis ℚ t`.
+
+**Bounds.** For each `o`, `exists_relation_bound_over_basis` (`P.M79390 162–176`) gives
+`ga o` with `AlgOfSize2 (ga o) t (w o)`: a transcendence basis over $\mathbb Q$ leaves a
+nonzero relation $H$ for $w(o)$, sized by `exists_polynomial_size` (`P.M79390 31–33`).
+For each `i`, `exists_rational_expression_bound` (`P.M79390 119–160`), applied with
+$\mathbb Q(\mathrm{range}(w))=\top$, gives `size3 i` with `QuotOfSize2 (size3 i) w (f i)`:
+$f_i=a(w)/c(w)$ with $c(w)\ne0$. The [dual derivation basis](../Edition/P/Vojta/G/GeneralTypeChartPresentation.lean#L207-L245)
+extracts the coefficient $f_i$ of $(dt_1\wedge\cdots\wedge dt_n)^{\otimes m}$ in $\omega_i$.
+The [coefficient argument](../Edition/P/Vojta/G/GeneralTypeChartPresentation.lean#L247-L265)
+uses these identities and regularity of the forms to obtain `BigDivisorial2 k m t f`.
+
+**Threshold.** Take $g_0=V.M+m+\sum_o ga(o)+\sum_i size3(i)$ (`P.M79390 275–281`).
+For $g\ge g_0$, each summand is at most the sum (`Finset.single_le_sum`), so
+`bounded_relation_mono` (`P.M79390 21–24`) and `rational_expression_mono` (`P.M79390 26–29`)
+lift both bounds to $g$, and `omega` gives $V.M+m\le g$.
+
+`Statements.BombieriLangHypersurfaceProved 57–67` converts `SizedDataExist` to the imported
+form by `sizedDataExist_iff_imported`, puts `importedSizedDataExistenceTheorem` in the
+final conjunct of `iff`, and supplies it in `published_result`.
+
 Use parts 5 and 6 of the [source archives](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) with the [inventory command](../CONTRIBUTING.md#trace-the-mathematics) to see the product and the two height budgets.
 
 ```sh
