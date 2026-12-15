@@ -10,14 +10,17 @@ The [rational abc walkthrough](../RATIONAL_ABC.md) follows the argument beyond t
 
 ## Checking an entry
 
-From the repository root, use Lake to build the modules in the entry's imports. Then check the entry in that environment. For [rational abc](project-11/AbcInequalityRationals.lean) the commands are
+To check [rational abc](project-11/AbcInequalityRationals.lean), run this from the repository root.
 
 ```sh
-lake build Statements.AbcInequalityRationals P.Arithmetic.E.ExplicitAbcAndPrimeSelection
-lake env lean --stdin < EntryPoints/project-11/AbcInequalityRationals.lean
+python3 scripts/verify_entry.py project-11 AbcInequalityRationals
 ```
 
-The first command can require thousands of modules. The [build notes](../Edition/README.md) describe the proof library. A successful check of the entry establishes that the imported proof has the stated type. The mathematical interpretation of the definitions also needs review.
+The [target table](../data/entry-targets.tsv) lists the two theorem names and the exact conclusion for every entry. For a multipart result, use the name of the individual entry, including its suffix. For instance, `FueterPolyaConjectureB` proves the rational case. Its theorem about the full conjecture takes the integer case as a hypothesis.
+
+The [checker](../scripts/verify_entry.py) follows the imports back to the archive hashes, verifies the unchanged public statement and builds the renamed wrapper. It checks the entry separately using only its own imports. For both proofs Lean compares the type of the named theorem to the public claim and rejects dependencies beyond `propext`, `Classical.choice` and `Quot.sound`. This includes a check that each theorem is declared in the expected file. The mathematical interpretation of the definitions still needs review.
+
+An entry can require thousands of modules. Read the [build notes](../Edition/README.md) first. The repository's ordinary Python checks validate the target inventory. They do not run these Lean builds.
 
 | Published target | Project | Original module |
 | --- | --- | --- |
