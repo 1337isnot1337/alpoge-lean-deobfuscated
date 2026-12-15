@@ -25,6 +25,8 @@ LOCAL_BOUNDS = (
     ("P.M16142", "LiftThresholdBounds"),
     ("P.M28370", "CoordinateKernel"),
     ("P.M43350", "BoxKernel"),
+    ("P.M76110", "RelativeUpperBound"),
+    ("P.M68730", "RelativeLowerBound"),
 )
 
 
@@ -57,9 +59,22 @@ def projection_source(module, text):
     return "".join(lines)
 
 
+def projection_bound_source(text):
+    """Keep P.M79791's private indicator formula separate from the one in P.M76110."""
+    # Lean normally distinguishes these helpers by their module. In a single stdin
+    # replay they have the same private name. Rename the declaration and its only use.
+    pattern = r"\bw843908\b"
+    lines = [i for i, line in enumerate(text.splitlines(), 1) if re.search(pattern, line)]
+    if lines != [91, 266] or "private theorem w843908 " not in text:
+        raise ValueError("Unexpected private indicator formula in P.M79791")
+    return re.sub(pattern, "w843908_projection", text)
+
+
 def comparisons(directory):
     def source(module, *ranges, close=""):
         text = original(directory, module, *ranges)
+        if module == "P.M79791":
+            text = projection_bound_source(text)
         if module in PROJECTION_MODULES:
             text = projection_source(module, text)
         text = re.sub(r"^(?:module|(?:public )?import [\w.]+|@\[expose\] public section|"
@@ -89,7 +104,7 @@ def comparisons(directory):
         source("P.M31764", (8, 40), (59, 59), (63, 82), (85, 85), (89, 90), (93, 95),
                (101, 101), (165, 167)),
         source("P.M29448", (12, 19), (84, 84)),
-        source("P.M41727", (11, 34), (104, 104), (172, 172)),
+        source("P.M41727", (11, 35), (104, 104), (172, 172)),
         source("P.M56484", (7, 9), (15, 17), (121, 121)),
         source("P.M62496", (7, 10), (14, 14), (18, 25), (34, 34), (44, 53), (69, 69)),
         "open scoped NNReal BigOperators\nopen w357961.w560388.w779380 w357961.w560388.w846893",
@@ -97,7 +112,7 @@ def comparisons(directory):
         "open w357961.w560388 (w689164)",
         source("P.M35199", (3, 6), (33, 46)),
         source("P.M38138", (8, 8), (13, 13), (48, 50), close="end w439130.G"),
-        source("P.M67108", (18, 18), (25, 26), (29, 31), (52, 52), (99, 99)),
+        source("P.M67108", (18, 18), (25, 31), (52, 52), (99, 99)),
         source("P.M31216", (10, 15), (19, 29), (42, 53), (60, 154)),
         source("P.M52671", (11, 17), close="end w357961.w560388.w779380"),
         # Coordinate measurability, fixed cells, and length under an injective map.
@@ -112,7 +127,9 @@ def comparisons(directory):
         source("P.M18542", (10, 20), close="end v747052\nend w357961"),
         source("P.M50951", (7, 27), (37, 40), (56, 60), (81, 93), (99, 100), (110, 112)),
         source("P.M50206", (7, 37), (47, 53), (61, 66), (77, 77)),
-        source("P.M57609", (3, 8), (27, 75), (91, 97), (104, 110), (130, 130)),
+        # Dual weight of a monomial at the constant vector 1.
+        source("P.M19143", (10, 18), (102, 102)),
+        source("P.M57609", (3, 8), (27, 97), (104, 114), (130, 130)),
         source("P.M59360", (7, 10), (16, 22), (27, 30),
                close="end w357961.w560388.w846893.w458571"),
         *(source(module) for module, _ in LOCAL_BOUNDS),
@@ -146,6 +163,8 @@ run_cmd do
       ``RationalAbcReading.Original.liftThresholdBounds,
       ``RationalAbcReading.Original.coordinateKernelBound,
       ``RationalAbcReading.Original.boxKernelLowerBound,
+      ``RationalAbcReading.Original.upperRelativeBound,
+      ``RationalAbcReading.Original.lowerRelativeBound,
       ``RationalAbcReading.Original.liftWordBounds,
       ``RationalAbcReading.Original.lowWeightProjectionVanishes] do
     let axioms ← Lean.collectAxioms decl

@@ -9,12 +9,12 @@ import P.M86419
 import P.M73290
 import Integration.BoxKernel
 import Integration.LowWeightProjection
-import P.M68730
+import Integration.RelativeLowerBound
 import Integration.LiftThresholdBounds
 import Integration.TranslatedSpan
 import Integration.GridShifts
 import P.M55470
-import P.M76110
+import Integration.RelativeUpperBound
 import P.M75652
 import Integration.LiftWordBounds
 import Integration.CoefficientProjections
@@ -47,7 +47,9 @@ the threshold error through joins and meets, keeping weight atoms exact.
 Integration.LiftWeightBounds and Integration.LiftThresholdBounds
 supply the two atomic bounds. Integration.CoordinateKernel and
 Integration.BoxKernel bound the length lost to one shift and to the
-product of all shifts. Other inputs come from project 11.
+product of all shifts. Integration.RelativeUpperBound and
+Integration.RelativeLowerBound turn the span and kernel estimates
+into bounds on relative length. Other inputs come from project 11.
 -/
 
 namespace RationalAbcReading.Original
@@ -64,8 +66,6 @@ open w439130.w873140 renaming
   w150068 → traceOfCellSets,               -- P.M55470, line 64
   w825460 → assembleApproximateLifts,      -- P.M73290, line 232
   w662427 → constructCellRepresentation,   -- P.M72799, line 384
-  w468892 → upperRelativeBound,            -- P.M76110, line 104
-  w309904 → lowerRelativeBound,            -- P.M68730, line 32
   w081014 → combineLocalBounds             -- P.M77216, line 86
 
 -- Project 11 · P.M02305 · lines 28–31
