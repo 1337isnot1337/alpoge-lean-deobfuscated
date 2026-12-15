@@ -1962,6 +1962,15 @@ The `abc-slot-series` replay checks all 18 declarations of P.M01316 including th
 | --- | --- |
 | P.M01316 | [Expand one coordinate at a time](RationalAbc/LocalEstimate/SlotSeries.lean#L165) — Assemble the coefficient of degree i from the blocks in row b − i of each column b. The multiplication rule is convolution because intermediate indices are bounded by the endpoints. |
 
+## Summing costs over the prime divisors
+
+The [source ledger](data/abc-prime-costs.tsv) covers all ten declarations of P.M22911 and P.M87996. [The comparison](scripts/check_prime_costs.py) uses the per-prime inequalities in the teaching model as hypotheses. It does not construct the local model.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M22911 | [Costs over prime factors](RationalAbc/LocalEstimate/PrimeCosts.lean#L129). The single-place bounds are assumptions of `Places`. Multiplying by log ℓ and summing over prime factors gives the upper bound φ log m times the relative rank and a triangle inequality. |
+| P.M87996 | [Integer costs away from q](RationalAbc/LocalEstimate/PrimeCosts.lean#L166). At q the assumed height inequality cancels the q term of the degree defect. Pairwise coprimality keeps the remaining local losses disjoint, so their sum fits into one defect away from q. The replay specializes the degree bound to one coordinate and projects the shifted-index monotonicity after taking real values. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2131,6 +2140,7 @@ python3 scripts/verification.py abc-trace-interval ARCHIVE_DIR
 python3 scripts/verification.py abc-grid-assembly ARCHIVE_DIR
 python3 scripts/verification.py abc-slot-motion ARCHIVE_DIR
 python3 scripts/verification.py abc-slot-series ARCHIVE_DIR
+python3 scripts/verification.py abc-prime-costs ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
