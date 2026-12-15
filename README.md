@@ -84,14 +84,20 @@ python3 scripts/edition.py --restore project-11 P.M51623 | cat -n
 
 The [project 11 import tree](data/rational-abc-imports.tsv) lists the dependencies of rational abc. [Source lookup](Edition/README.md#follow-a-source-citation) explains how to move between the two sets of line numbers.
 
+## Contributors
+
+Levent Alpöge, Anonymous and Claude wrote the original [Lean proofs](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html). Andrew Sutherland published the [verification records at MIT](https://math.mit.edu/~drew/alpoge-anon-claude/).
+
+GPT Astra and [Cinna Davis](https://github.com/1337isnot1337) prepared this reading edition with help from the community.
+
+Thank you to [555tery](https://github.com/555tery), [aadrianvv](https://github.com/aadrianvv), [ahrazzle](https://github.com/ahrazzle), [arihantbansal](https://github.com/arihantbansal), [deepqntm](https://github.com/deepqntm), [EpsilonPhoenix](https://github.com/EpsilonPhoenix), [georgiiic](https://github.com/georgiiic), [innov8ion](https://github.com/innov8ion), [mack-dot](https://github.com/mack-dot), [navinor](https://github.com/navinor), [orda-aska](https://github.com/orda-aska), [RobertBarnettProjects](https://github.com/RobertBarnettProjects), [sangxsh](https://github.com/sangxsh), and [wamlat](https://github.com/wamlat) for [contributing pull requests](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/pulls?q=is%3Apr+is%3Amerged). The [commit history](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/graphs/contributors) also credits [mackiannii](https://github.com/mackiannii) and [mithrax-exo](https://github.com/mithrax-exo).
+
 ## License
 
 Original contributions to the reading edition are licensed under [Apache-2.0](LICENSE). The [upstream source](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) retains its own terms. See [NOTICE](NOTICE) for attribution and scope.
 
 <details>
 <summary>Credit and citation</summary>
-
-The original proofs are credited to Alpöge–Anonymous–Claude. Andrew Sutherland published the verification records at MIT. GPT Astra and Cinna Davis prepared this reading edition.
 
 If you use this edition, please credit its authors and cite [itsdavis.com](https://itsdavis.com/) and [this repository](https://github.com/1337isnot1337/alpoge-lean-deobfuscated), ideally linking the exact revision and declaration you used. For mathematical claims, cite the [original proofs](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) and the relevant [verification record](https://math.mit.edu/~drew/alpoge-anon-claude/). For author context, see Cinna Davis on [GitHub](https://github.com/1337isnot1337) and [X](https://x.com/1337isnot1337).
 
