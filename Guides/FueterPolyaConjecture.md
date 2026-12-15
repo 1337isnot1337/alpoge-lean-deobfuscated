@@ -71,6 +71,8 @@ Clearing the polynomial denominators gives a common period for the integrality c
 Signs determining membership in the quadrant eventually stabilize (`07/P.M06544 106–123`).
 An uncovered sufficiently large integer would therefore give an entire uncovered arithmetic progression, contradicting the count (`07/P.M22772 79–122`).
 
+See the line-anchored passage translation below for the count, the periodicity, and the contradiction read in full.
+
 Under injectivity each of these representatives is the unique preimage.
 Add constant pairs for the finitely many remaining values.
 The resulting finite list still misses a point of $\mathbb N^2$ by `07/P.M62816 20–30`.
@@ -83,6 +85,107 @@ For a pairing on $\mathbb N^2$, `07/P.M85500 24–63` applies this argument in t
 The remaining cases contradict injectivity, coverage or nonnegativity. Hence the degree is at most two.
 For a hypothetical pairing on $\mathbb Z^2$, `07/P.M29229 22–67` uses the argument for **both $f$ and $-f$**, treating the positive and negative tails, then adds the preimages of the finite middle interval.
 An upper bound for values of a bounded-below polynomial alone could not exclude an image equal to $\mathbb Z$.
+
+### Line-anchored passage translation: from sublinear count to coverage
+
+<!-- passage-translation:start -->
+The subtle step quoted above is three lemmas in project-07. A count of missed
+values, split by an auxiliary polynomial. Eventual periodicity of the
+covered-by-section predicate. A threshold after which a sublinear count
+cannot contain a full arithmetic progression. This passage reads all three in
+full. Every citation `07/P.Mxxxxx:a–b` refers to lines `a–b` of the original
+obfuscated module in project-07, recoverable byte-for-byte (SHA-256 checked
+against the source inventory) with
+`python3 scripts/edition.py --restore project-07 P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level. Renamed
+counterparts live in the reading edition and are cited as `Edition/...lean:a–b`.
+
+#### Identifier dictionary
+
+| Symbol | Source anchor | Exact Lean signature (excerpt) | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w886152` | `07/P.M06544:86–89` | `def w886152 (f) (S) (L) (n) : Prop := ∃ l ∈ L, ∃ z : ℤ × ℤ, ((z.1 : ℚ), (z.2 : ℚ)) ∈ S ∧ val f z = n ∧ (l.1.eval (n : ℚ), l.2.eval (n : ℚ)) = ((z.1 : ℚ), (z.2 : ℚ))` | `n` is covered by a section from the list `L`: reading name `CoveredBySection` |
+| `w573707` | `07/P.M06544:106–123` | `theorem w573707 (hS : S = quadrant ∨ S = univ) (hL : ∀ l ∈ L, aeval ![l.1, l.2] f = X) : ∃ D n₁, 0 < D ∧ ∀ n ≥ n₁, ∀ k, (Covered n ↔ Covered (n + k * D))` | eventual periodicity with period `D`: reading name `section_coverage_eventually_periodic2` |
+| `w171817` | `07/P.M22772:14–53` | `theorem w171817 (hSp : count bound off H = 0) (w634210 : count bound on H = 0) (w264725 : every n ≥ 0 has a representative) (N) (1 ≤ N) : (missed ≤ N).card ≤ C * N^(1-δ) + C' * N^(1/2)` | the sublinear count: reading name `card_not_covered_by_sections_le2` |
+| `w357192` | `07/P.M22772:55–77` | `theorem w357192 (0 < δ) (0 < P) : ∃ x₀, ∀ N ≥ x₀, 1 ≤ N → C * N^(1-δ) + C' * N^(1/2) < N / P` | the count is eventually below any linear function: reading name `eventually_power_saving_add_sqrt_lt_div2` |
+| `w502141` | `07/P.M22772:79–122` | `theorem w502141 : w779797` (the coverage statement, assembled from `hSp` and `w634210`) | one uncovered value gives a whole uncovered progression: reading name `section_coverage_of_sparse_count` |
+
+#### The predicate and its period (`07/P.M06544:86–123`)
+
+`w886152 f S L n` (at `07/P.M06544:86–89`) says that some section `l ∈ L`
+evaluated at `n` gives an integral point `z` in `S` with `f(z) = n`. The
+characterization `w497408` at `07/P.M06544:92–95` rewrites it, for a section
+satisfying `aeval ![l.1, l.2] f = X`, as: the two section coordinates at `n`
+are integral and the section point lies in `S`. Periodicity is
+`w573707`. The period is `D := ∏ l ∈ L, (denominators of l.1) * (denominators
+of l.2)` (`07/P.M06544:109-110`), positive since every denominator counts a
+nonzero entry (`w757548`). Every coefficient denominator divides `D`
+(`w590678`, `w330795`), so translating the parameter by `D` preserves
+integrality of every section coordinate (`eval_add_denominator_sub_eval_mem_int2`
+plus `section_covers_iff_exists_integral_eval2` in the reading edition).
+Membership in `S` is eventually periodic for the same reason: either `S` is
+the whole plane, in which case there is nothing to check, or `S` is the
+quadrant, where the signs of polynomial values in `n` stabilize past some
+`n₁` (`eventually_eval_nonneg_or_eventually_neg2` applied coordinatewise,
+`07/P.M06544:113–123`). Hence past `n₁`, covered at `n` is equivalent to
+covered at `n + k * D` for every `k`, by induction on `k`.
+
+#### The count (`07/P.M22772:14–53`)
+
+`w171817` assumes the two sparse-count inputs of the guide: off the exceptional
+polynomial `H = 0`, at most `C * N^(1−δ)` integral points have value at most
+`N` (`hSp`); on `H = 0`, at most `C' * N^(1/2)` distinct rational values occur
+that are not already covered by a section (`w634210`). It also assumes every
+`n` has some representative (`w264725`, surjectivity onto `ℕ` from the
+coverage assumption for this section of the guide). It then chooses a
+representative `z n` for each `n` and splits the missed set `M` according to
+whether `H (z n) = 0`. Off `H = 0`, the map `n ↦ z n` is injective on the
+filtered set (equal representatives would have equal `f`-values, hence equal
+`n`), so `hSp` bounds that part by `C * N^(1−δ)`. On `H = 0`, the map
+`n ↦ (n : ℚ)` is injective into the value set of `w634210`, and the filter
+condition in `M` says precisely that these values are not covered by any
+section, so that part is at most `C' * N^(1/2)`. Adding the two parts
+(`Finset.card_filter_add_card_filter_not`) gives the guide's bound
+`C N^(1−δ) + C' √N` for the number of integers up to `N` with no valid
+representative on the list. Note that `w886152` is used here only through its
+definition: missed means no section representative at all.
+
+#### The contradiction (`07/P.M22772:55–122`)
+
+`w357192` is pure real analysis: `C * N^(1−δ) + C' * N^(1/2)` divided by `N`
+tends to `0` (each term is a constant times a negative power of `N`), so past
+some threshold `x₀` the count is below `N / P` for any prescribed `P > 0`.
+The assembly `w502141` now argues by contradiction. Suppose some
+`m ≥ n₁ + 1` is not covered. Take `x₀` from `w357192` with
+`P := (m : ℝ) + D`, take `k = ⌈x₀⌉₊`, and put `N := m + k * D`. By
+periodicity every `m + j * D` for `j ≤ k` is still uncovered, and all lie
+below `N`. So the missed count up to `N` is at least `k + 1`, hence at least
+`(N : ℝ) / ((m : ℝ) + D)` (the final `linarith`/`nlinarith` step,
+`07/P.M22772:109–122`). But `w171817` bounds the same count by
+`C * N^(1−δ) + C' * N^(1/2) < N / ((m : ℝ) + D)` past `x₀ ≤ N`. Contradiction.
+Therefore every `n ≥ n₁ + 1` is covered. This is the precise content of "an
+uncovered sufficiently large integer would give an entire uncovered arithmetic
+progression, contradicting the count". The finitely many integers below
+`n₁ + 1`, and the list completion by constant pairs, are handled after this
+point in the guide body and are not repeated here.
+
+#### Un-inspected upstream dependencies (explicit disclosure)
+
+This translation verifies every cited line above directly from the recovered
+source, but the following inputs are used as black boxes at the cited call
+sites. Their own proofs were not inspected here:
+
+- The integrality translation lemma `eval_add_denominator_sub_eval_mem_int2`
+  and the characterization `section_covers_iff_exists_integral_eval2`
+  (`07/P.M06544:92` and dependencies), used inside `w573707`.
+- The sign stabilization input `eventually_eval_nonneg_or_eventually_neg2`
+  and `w039599`, used at `07/P.M06544:113–123`.
+- The two sparse-count inputs `hSp` and `w634210` of `w171817`
+  (`07/P.M22772:15–24`). Their proofs (from the curve estimates of the
+  preceding section of the guide) are outside this passage.
+- The statements `w779797` (the coverage conclusion of `w502141`) and
+  `w260135` (the binary-polynomial type). Used at their types only.
+<!-- passage-translation:end -->
 
 ## Finding the two quadratics
 

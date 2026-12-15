@@ -148,6 +148,8 @@ This is `w959766`. Its proof needs an additional arithmetic estimate beyond the 
 
 Two error terms are controlled by the same sum of squared norms. `P.M35945 16–21` bounds the integral from the pole term below, while `P.M99978 130–133` bounds the damped prime sum above by the sum with small primes omitted plus this kind of error. The approximation bounds, the error estimates in this comparison and the proof of `w314569` deserve separate translations.
 
+See Passage 3 below for those three translations.
+
 ## Filling in the removable singularities
 
 `w725925` (`P.M30959 15–58`) uses the meromorphic normal form of the integer product.
@@ -336,6 +338,110 @@ This translation verifies every cited line above directly from the recovered sou
 - The ERH-guide inputs (completion and right half-plane nonvanishing) remain upstream hypotheses, as in the existing guide text.
 
 The final `linarith` at `P.M71019:149` was verified at the level of the named inequalities fed to it; the internal arithmetic of the quantifier package `w789340` beyond its statement (`P.M32764:21–37`) was not re-derived.
+<!-- passage-translation:end -->
+
+### Passage 3: the two error estimates and the additional estimate
+
+<!-- passage-translation:start -->
+This passage translates the three items named above. Every citation
+`P.Mxxxxx:a–b` refers to lines `a–b` of the original obfuscated module in
+project-zeros, recoverable byte-for-byte (SHA-256 checked against the source
+inventory) with `python3 scripts/edition.py --restore project-zeros P.Mxxxxx`.
+No Lean build is claimed here. The verification is source-level. Renamed
+counterparts live in the reading edition and are cited as `Edition/...lean:a–b`.
+
+Both error terms are charged to the same sum `∑ τ, ∫ u in 0..T, F τ u ^ 2`.
+The lower estimate says a certain integral is at least minus a constant
+(`8π`) times that sum. The upper estimate says the damped prime sum is at most
+the small-primes-omitted sum plus a (different) constant times the same sum.
+If the two constants and the two main terms are compatible, the comparison in
+step 4 of the guide closes. What is read here is the exact shape of the two
+bounds and of the additional estimate `w314569` that feeds the prime-power
+bound of step 2.
+
+#### Identifier dictionary
+
+| Symbol | Source anchor | Exact Lean signature (excerpt) | Mathematical meaning |
+| --- | --- | --- | --- |
+| `w668633` | `P.M35945:16–21` | `theorem w668633 : ∃ C, ∀ (T δ) (F), 0 < T → 0 < δ → δ ≤ 1/4 → w553128 T F → -(C * ∑ τ, ∫ u in 0..T, F τ u ^ 2) ≤ ∫ t, ((1/2 + δ + t*I - 1)⁻¹).re * ‖∑ τ, w857576 T (F τ) t‖^2 / card G` | the pole-term integral from below, with `C = 8π` chosen in the proof: reading name `real_kernel_integral_lower_bound` |
+| `w760272` | `P.M99978:130–134` | `theorem w760272 (w800729) (K0) : ∃ C, ∀ T δ F, 0 < T → 0 ≤ δ → w553128 T F → (∀ τ u, 0 ≤ F τ u) → w229162 sh 0 T δ (w334233 F) ≤ w417772 sh K0 T (w334233 F) + C * ∑ τ, ∫ u in 0..T, F τ u ^ 2` | the damped prime sum from above: reading name `shifted_twist_correlation_le` |
+| `w417596` | `P.M99978:122–125` | `theorem w417596 (0 ≤ r) (r < 1) (N) : ∑ j ∈ Finset.Icc 1 N, r ^ j ≤ r / (1 - r)` | the geometric bound behind the small-prime tail |
+| `w314569` | `P.M42831:18–23` | `theorem w314569 : w850815 := w665743.w953440 w501828 (...) (...) (...)` | the additional estimate: reading name `auxiliary_statement_proof`, type `profileFamilyStatement` |
+| `w789340` | `P.M32764:21–52` | `theorem w789340 (hq : w285283 sh) (w800729) (γ) (ψ) (hψ) : ∃ C0 > 0, ∀ m ≥ 4, ∀ β ≤ 1/(4m), ∃ K0 A C1, ∀ ε < 1/8, ∀ δ > 0, ∃ T ≥ ..., ∃ F w047994 w260135, ...` | admissible approximations with two bounded error terms: reading name `exists_test_function_prime_correlation_bound` |
+
+#### The lower estimate (`P.M35945:16–21`)
+
+`w668633` states that there is a constant `C` such that for every `T > 0`,
+every `δ` with `0 < δ ≤ 1/4`, and every test family `F` satisfying the support
+and regularity package `w553128 T F`, the integral of the real part of
+`(δ − 1/2 + tI)⁻¹` against the squared norm of the summed transforms
+`∑ τ, w857576 T (F τ) t`, divided by `card G`, is at least
+`−C * ∑ τ, ∫ u in 0..T, F τ u ^ 2`. The proof opens by choosing `C = 8 * π`
+(`P.M35945:22`). So the pole term can be negative, but only by a constant
+multiple of the squared-norm error budget. This is the sense of the guide's
+phrase "bounds the integral from the pole term below". The rest of the proof
+(inside `P.M35945` after line 22) is the Cauchy–Schwarz and support argument
+already traced at statement level in Passages 1–2 above, and is a black box
+here.
+
+#### The upper estimate (`P.M99978:122–134`)
+
+`w760272` gives the matching upper bound. For nonnegative test families `F`,
+the damped prime sum `w229162 sh 0 T δ (w334233 F)` is at most the
+small-primes-omitted sum `w417772 sh K0 T (w334233 F)` plus `C` times the same
+squared-norm sum. The proof sets the damping weights to `r p = exp(−log p / 2)
+= p^(−1/2)` and takes the constant to be the finite sum
+over primes `p ≤ K0` of `log p * (r p / (1 − r p))` (`P.M99978:135–146`). The
+tail beyond `K0` is controlled by the geometric bound `w417596`
+(`P.M99978:122–125`, proved from `geom_sum_Ico_le_of_lt_one`), applied with
+`r = p^(−1/2) < 1`. So the constant `C` is explicit and depends only on the
+cutoff `K0`, not on `T`, `δ`, or `F`. The remainder of the proof (after
+`P.M99978:146`) is a black box here.
+
+#### The additional estimate (`P.M42831:18–23`)
+
+`w314569 : w850815` is proved by a single assembly:
+`w665743.w953440 w501828` applied to three components, each built from
+`w501828` (`P.M42831:18–23`). In the reading edition the statement type is
+`profileFamilyStatement` and the proof is `auxiliary_statement_proof` at
+`Edition/P/Zeta/A/AuxiliaryStatementProof.lean:23`. The components
+`v468098.w784141.w942170`, `v193216.w864162`, `w771498.w293010`, `w502244`,
+and `v468098.v426013.w659873` are black boxes here. This is the estimate
+`w314569` cited in step 2 of the guide, combined there through `P.M92361
+17–20` with the arithmetic record.
+
+#### The approximation bounds (`P.M32764:21–52`)
+
+`w789340` is the statement behind "admissible approximations with error
+bounds" in step 4. Given the prime-power correlation bound `w285283 sh`, the
+record `w800729`, a shift `γ`, and weights `ψ` of norm at most `1`, it produces
+a constant `C0 > 0` such that for every `m ≥ 4` and `0 < β ≤ 1/(4m)` there are
+`K0, A, C1` with: for every `0 < ε < 1/8` and `δ > 0` there exist arbitrarily
+large `T` and test functions `F, w047994, w260135` satisfying the package
+`w553128 T F`, nonnegativity, the squared-norm budget
+`∑ τ, ∫ F τ u ^ 2 ≤ C0 * (2 * ε * T)`, the decomposition
+`F τ u = target γ ψ (2 * ε * T) T τ u + w047994 τ u + w260135 τ u`, pointwise
+transform bounds on the two error terms (of order `C0 * m * w089582 * β` and
+`C0 * (1 + |γ|) * w089582 / m`, with the usual `1/|t|` decay away from `0`),
+and the final correlation bound with the two error contributions displayed
+explicitly. The proof (from `P.M32764:53`) is a black box here. The guide's
+step 4 uses exactly these two error terms: one is made small by `β`, the other
+by `1/m`, and both are charged against the budget `C0 * (2 * ε * T)`.
+
+#### Un-inspected upstream dependencies (explicit disclosure)
+
+This translation verifies every cited line above directly from the recovered
+source, but the following inputs are used as black boxes at the cited call
+sites. Their own proofs were not inspected here:
+
+- The proofs of `w668633` after line 22 (`P.M35945`) and of `w760272` after
+  `P.M99978:146`.
+- The three components of `w314569` (`P.M42831:18–23`) and the definition of
+  its type `w850815`.
+- The proof of `w789340` (`P.M32764:53` onward), including `target`,
+  `w089582`, `w553128`, and `w334233`.
+- The definitions `w553128`, `w857576`, `w229162`, `w417772`, and `v296260`,
+  used at their types only.
 <!-- passage-translation:end -->
 
 ## Read the original
