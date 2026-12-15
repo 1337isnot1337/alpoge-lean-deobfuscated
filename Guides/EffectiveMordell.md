@@ -20,7 +20,7 @@ The actual `Statement` is a conjunction (`Statements.EffectiveMordell 101–107`
 Both conditions require $G$ to be irreducible after mapping its coefficients into $k$. Both ask for $x,y$ in a function field $L=k(x,y)$ with $x$ transcendental over $k$ and $G(x,y)=0$. These generators are distinct in role from the coordinates of $P$.
 
 * **Divisors.** A place is a surjective discrete valuation trivial on $k^\times$. For a divisor $D$, let $\mathcal L(D)$ be the span of the functions $f$ with $\operatorname{ord}_v(f)\ge-D_v$ at every place. The condition asks for $g\ge2$ such that for every $D$ of sufficiently large degree, $\dim_k\mathcal L(D)+g=\deg D+1$. Lean writes the bound in multiplicative notation as `v.1 f ≤ WithZero.exp (D v)` (`Statements.EffectiveMordell 29–37`).
-* **Differentials.** Here $L=k(C)$ for a smooth, proper, geometrically integral curve over $k$. For each point $q$ take the subspace of $\Omega_{L/k}$ spanned by $c\,du$ for $c,u$ in the image of the local ring at $q$. The intersection over all $q$ must have dimension at least two (`Statements.EffectiveMordell 62–77` and `Statements.EffectiveMordell 83–91`). Smoothness is required of $C$. The plane equation itself may have singularities.
+* **Differentials.** Here $L=k(C)$ for a smooth, proper, geometrically integral curve over $k$. For each point $q$ take the subspace of $\Omega_{L/k}$ spanned by $c\,du$ for $c,u$ in the image of the local ring at $q$. The intersection over all $q$ must have dimension at least two (`Statements.EffectiveMordell 62–77` and `Statements.EffectiveMordell 83–91, 102`). Smoothness is required of $C$. The plane equation itself may have singularities.
 
 ## Obtaining a smooth model
 
