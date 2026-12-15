@@ -1,7 +1,23 @@
 /- Reading edition
-Defines integral congruence of real matrices, the symplectic action on Siegel space and a
-quarter-turn transformation, stating that some integral symplectic matrix realizes this
-transformation with determinant factor τ00.
+P.M97218 · What does it mean to reduce a positive definite matrix over the integers?
+
+congr U Y (source line 17) is UᵀYU, the quadratic form of Y written in the basis given by
+the columns of U. The condition IsUnit U.det says det U = ±1, so the columns are a basis
+of ℤᵍ. Two statements concern every positive definite Y.
+
+ReducedDecompositionExists (lines 20–25). Some such U gives UᵀYU = NᵀDN. Here N is upper
+triangular with ones on the diagonal and all other entries at most 1/2 in absolute value.
+D is diagonal with positive entries and dᵢ ≤ 2dᵢ₊₁. P.M20817 proves this by induction on g.
+
+ReducedBasisExists (lines 27–32). Some such U gives a matrix B = UᵀYU whose diagonal does
+not decrease, with 2|Bᵢⱼ| ≤ Bᵢᵢ for i < j and mᵀBm ≥ c Σ Bᵢᵢmᵢ² for all real m. The positive
+constant c is chosen before Y, so it depends only on g. P.M37766 derives this from the
+first statement.
+
+Lines 34–56 define τ ↦ (Aτ + B)(Cτ + D)⁻¹. P.M32865 constructs integral symplectic matrices
+that add an integer k to τ₀₀, send τ to UᵀτU or implement the partial inversion of lines
+42–44. In the last case det(Cτ + D) = τ₀₀ for every τ. The formula for the transformed
+matrix requires τ₀₀ ≠ 0.
 -/
 
 module

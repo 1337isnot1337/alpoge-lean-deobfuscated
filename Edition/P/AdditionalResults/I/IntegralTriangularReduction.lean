@@ -1,7 +1,30 @@
 /- Reading edition
-Proves by induction that every positive definite real matrix admits a unimodular integral
-congruence with bounded upper triangular factors and controlled successive diagonal
-weights.
+P.M20817 · Triangular reduction by induction on the dimension
+
+The proof of ReducedDecompositionExists passes from g to g + 1 in four steps.
+borderedMatrix a u v B (source line 25) is the matrix with corner a, first row u, first
+column v and remaining block B.
+
+1. Choose a unimodular U₀ for which the first diagonal entry y of U₀ᵀYU₀ is as small as
+possible (lines 157–190). The minimum exists because xᵀYx ≥ m‖x‖² with m > 0 (lines
+132–155), so only finitely many integer columns have a value below a given bound.
+
+2. Let r be the rest of the first row and T the remaining block. Completing the square
+leaves S = T − rᵀr/y, which is positive definite (lines 233–250). The induction hypothesis
+gives a unimodular V with VᵀSV = N'ᵀD'N' (line 251).
+
+3. Let W have first row (1, t), zeros below the 1 and block V, where t is an integer vector.
+The first row of the new N is (1, n) with n = t + rV/y. Rounding −rV/y to the nearest
+integers gives |nⱼ| ≤ 1/2 (lines 254–262). With D = (y, D') the block product is
+(U₀W)ᵀY(U₀W) = NᵀDN (lines 271–296).
+
+4. Compare y with the first entry d of D'. The second diagonal entry of NᵀDN is yn₁² + d.
+Swapping the first two columns of U₀W moves it to the first place, so it is at least y by
+the choice of U₀. Since n₁² ≤ 1/4, this gives 3y/4 ≤ d and hence y ≤ 2d (lines 321–336). The
+later inequalities dᵢ ≤ 2dᵢ₊₁ come from the induction hypothesis.
+
+For Y with rows (2, 1) and (1, 2) the smallest first entry is y = 2. With U₀ = 1, V = 1 and
+t = 0 one finds n = 1/2 and d = 2 − 1/2 = 3/2.
 -/
 
 module
@@ -28,7 +51,7 @@ namespace PolynomialHeightBounds.levelReduction2
 
 open Matrix
 
-def genericFiberMap {R : Type*} {g : ℕ} (a : R) (u v : Fin g → R) (B : Matrix (Fin g) (Fin g) R) :
+def borderedMatrix {R : Type*} {g : ℕ} (a : R) (u v : Fin g → R) (B : Matrix (Fin g) (Fin g) R) :
     Matrix (Fin (g + 1)) (Fin (g + 1)) R :=
   Matrix.of fun i j =>
     Fin.cases (motive := fun _ => R) (Fin.cases (motive := fun _ => R) a u j)
@@ -39,16 +62,16 @@ section Block
 variable {R : Type*} {g : ℕ}
 
 @[simp] theorem bordered_zero_zero (a : R) (u v : Fin g → R) (B : Matrix (Fin g) (Fin g) R) :
-    genericFiberMap a u v B 0 0 = a := by simp [genericFiberMap]
+    borderedMatrix a u v B 0 0 = a := by simp [borderedMatrix]
 
 @[simp] theorem bordered_zero_succ (a : R) (u v : Fin g → R) (B : Matrix (Fin g) (Fin g) R) (j : Fin g) :
-    genericFiberMap a u v B 0 j.succ = u j := by simp [genericFiberMap]
+    borderedMatrix a u v B 0 j.succ = u j := by simp [borderedMatrix]
 
 @[simp] theorem bordered_succ_zero (a : R) (u v : Fin g → R) (B : Matrix (Fin g) (Fin g) R) (i : Fin g) :
-    genericFiberMap a u v B i.succ 0 = v i := by simp [genericFiberMap]
+    borderedMatrix a u v B i.succ 0 = v i := by simp [borderedMatrix]
 
 @[simp] theorem bordered_succ_succ (a : R) (u v : Fin g → R) (B : Matrix (Fin g) (Fin g) R) (i j : Fin g) :
-    genericFiberMap a u v B i.succ j.succ = B i j := by simp [genericFiberMap]
+    borderedMatrix a u v B i.succ j.succ = B i j := by simp [borderedMatrix]
 
 theorem matrix_ext_zero_succ {A B : Matrix (Fin (g + 1)) (Fin (g + 1)) R} (hCornerEq : A 0 0 = B 0 0)
     (h0s : ∀ j : Fin g, A 0 j.succ = B 0 j.succ) (hs0 : ∀ i : Fin g, A i.succ 0 = B i.succ 0)
@@ -61,29 +84,29 @@ theorem matrix_ext_zero_succ {A B : Matrix (Fin (g + 1)) (Fin (g + 1)) R} (hCorn
   · exact hss i j
 
 @[simp] theorem bordered_submatrix_succ (a : R) (u v : Fin g → R) (B : Matrix (Fin g) (Fin g) R) :
-    (genericFiberMap a u v B).submatrix Fin.succ Fin.succ = B := by
+    (borderedMatrix a u v B).submatrix Fin.succ Fin.succ = B := by
   ext i j; simp
 
 theorem transpose_bordered (a : R) (u v : Fin g → R) (B : Matrix (Fin g) (Fin g) R) :
-    (genericFiberMap a u v B)ᵀ = genericFiberMap a v u Bᵀ := by
+    (borderedMatrix a u v B)ᵀ = borderedMatrix a v u Bᵀ := by
   apply matrix_ext_zero_succ <;> intros <;> simp
 
 theorem blockMatrix_map2 {S : Type*} (f : R → S) (a : R) (u v : Fin g → R) (B : Matrix (Fin g) (Fin g) R) :
-    (genericFiberMap a u v B).map f = genericFiberMap (f a) (fun j => f (u j)) (fun i => f (v i)) (B.map f) := by
+    (borderedMatrix a u v B).map f = borderedMatrix (f a) (fun j => f (u j)) (fun i => f (v i)) (B.map f) := by
   apply matrix_ext_zero_succ <;> intros <;> simp
 
 theorem blockMatrix_mul2 [CommRing R] (a a' : R) (u v u' v' : Fin g → R) (B B' : Matrix (Fin g) (Fin g) R) :
-    genericFiberMap a u v B * genericFiberMap a' u' v' B' =
-      genericFiberMap (a * a' + u ⬝ᵥ v') (a • u' + u ᵥ* B') (a' • v + B *ᵥ v') (vecMulVec v u' + B * B') := by
+    borderedMatrix a u v B * borderedMatrix a' u' v' B' =
+      borderedMatrix (a * a' + u ⬝ᵥ v') (a • u' + u ᵥ* B') (a' • v + B *ᵥ v') (vecMulVec v u' + B * B') := by
   apply matrix_ext_zero_succ <;> intros <;>
     (simp [Matrix.mul_apply, Fin.sum_univ_succ, dotProduct, vecMul, mulVec, vecMulVec_apply]; try ring)
 
 theorem det_bordered_zero_column [CommRing R] (a : R) (u : Fin g → R) (B : Matrix (Fin g) (Fin g) R) :
-    (genericFiberMap a u 0 B).det = a * B.det := by
+    (borderedMatrix a u 0 B).det = a * B.det := by
   rw [det_succ_column_zero, Fin.sum_univ_succ]
   simp [Fin.succAbove_zero]
 
-theorem one_eq_bordered [CommRing R] : (1 : Matrix (Fin (g + 1)) (Fin (g + 1)) R) = genericFiberMap 1 0 0 1 := by
+theorem one_eq_bordered [CommRing R] : (1 : Matrix (Fin (g + 1)) (Fin (g + 1)) R) = borderedMatrix 1 0 0 1 := by
   apply matrix_ext_zero_succ
   · simp
   · intro j; simp [one_apply, (Fin.succ_ne_zero j).symm]
@@ -91,7 +114,7 @@ theorem one_eq_bordered [CommRing R] : (1 : Matrix (Fin (g + 1)) (Fin (g + 1)) R
   · intro i j; simp [one_apply]
 
 theorem diagonal_cons_eq_bordered [CommRing R] (y : R) (d : Fin g → R) :
-    diagonal (Fin.cons y d : Fin (g + 1) → R) = genericFiberMap y 0 0 (diagonal d) := by
+    diagonal (Fin.cons y d : Fin (g + 1) → R) = borderedMatrix y 0 0 (diagonal d) := by
   apply matrix_ext_zero_succ
   · simp
   · intro j; simp [(Fin.succ_ne_zero j).symm]
@@ -141,7 +164,7 @@ theorem exists_pos_quadratic_lower_bound {n : ℕ} (Y : Matrix (Fin n) (Fin n) �
     continuous_id.dotProduct (continuous_const.matrix_mulVec continuous_id)
   rcases isEmpty_or_nonempty (Fin n) with hn | hn
   · exact ⟨1, one_pos, fun x => by simp [Subsingleton.elim x 0]⟩
-  · obtain ⟨x0, hx0, hUnimodular⟩ := (isCompact_sphere (0 : Fin n → ℝ) 1).exists_isMinOn
+  · obtain ⟨x0, hx0, hMinimal⟩ := (isCompact_sphere (0 : Fin n → ℝ) 1).exists_isMinOn
       (NormedSpace.sphere_nonempty.mpr zero_le_one) hc.continuousOn
     have hNormEqOne : ‖x0‖ = 1 := by simpa using hx0
     have hX0NeZero : x0 ≠ 0 := fun h => by simp [h] at hNormEqOne
@@ -152,7 +175,7 @@ theorem exists_pos_quadratic_lower_bound {n : ℕ} (Y : Matrix (Fin n) (Fin n) �
     have hnx : 0 < ‖x‖ := norm_pos_iff.mpr hx
     have hu : ‖x‖⁻¹ • x ∈ Metric.sphere (0 : Fin n → ℝ) 1 := by
       rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hnx.ne']
-    have h1 := isMinOn_iff.mp hUnimodular _ hu
+    have h1 := isMinOn_iff.mp hMinimal _ hu
     have key : (‖x‖⁻¹ • x) ⬝ᵥ Y *ᵥ (‖x‖⁻¹ • x) = ‖x‖⁻¹ ^ 2 * (x ⬝ᵥ Y *ᵥ x) := by
       simp [Matrix.mulVec_smul, smul_eq_mul]; ring
     simp only [key] at h1
@@ -222,7 +245,7 @@ theorem first_diagonal_eq_weight {g : ℕ} (N : Matrix (Fin g) (Fin g) ℝ) (d :
 
 theorem triangular_reduction_succ (g : ℕ) (ih : TriangularReductionInDimension g) : TriangularReductionInDimension (g + 1) := by
   intro Y hY
-  obtain ⟨matU, hU2, hUnimodular⟩ := exists_minimal_first_diagonal Y hY
+  obtain ⟨matU, hU2, hMinimal⟩ := exists_minimal_first_diagonal Y hY
   obtain ⟨congrY, hCongrDef⟩ : ∃ congrY, congrY = congr matU Y := ⟨_, rfl⟩
   have hCongrPosDef : congrY.PosDef := by rw [hCongrDef]; exact posDef_integral_congr matU hU2 hY
   obtain ⟨y, hyDef⟩ : ∃ y, y = congrY 0 0 := ⟨_, rfl⟩
@@ -230,7 +253,7 @@ theorem triangular_reduction_succ (g : ℕ) (ih : TriangularReductionInDimension
   obtain ⟨T, hTDef⟩ : ∃ T, T = congrY.submatrix Fin.succ Fin.succ := ⟨_, rfl⟩
   have hy : 0 < y := by rw [hyDef]; exact hCongrPosDef.diag_pos
   have hsym : ∀ i j, congrY j i = congrY i j := fun i j => by simpa using hCongrPosDef.isHermitian.apply i j
-  have hCongrEq : congrY = genericFiberMap y r r T := by
+  have hCongrEq : congrY = borderedMatrix y r r T := by
     apply matrix_ext_zero_succ
     · simp [hyDef]
     · intro j; simp [hrDef]
@@ -238,7 +261,7 @@ theorem triangular_reduction_succ (g : ℕ) (ih : TriangularReductionInDimension
     · intro i j; simp [hTDef]
   obtain ⟨S, hSDef⟩ : ∃ S : Matrix (Fin g) (Fin g) ℝ, S = T - vecMulVec (y⁻¹ • r) r := ⟨_, rfl⟩
   have hcan : y • (y⁻¹ • r) = r := smul_inv_smul₀ hy.ne' r
-  have hSchurCongr : (genericFiberMap 1 (-(y⁻¹ • r)) 0 1)ᵀ * congrY * genericFiberMap 1 (-(y⁻¹ • r)) 0 1 = genericFiberMap y 0 0 S := by
+  have hSchurCongr : (borderedMatrix 1 (-(y⁻¹ • r)) 0 1)ᵀ * congrY * borderedMatrix 1 (-(y⁻¹ • r)) 0 1 = borderedMatrix y 0 0 S := by
     rw [hCongrEq, transpose_bordered, blockMatrix_mul2, blockMatrix_mul2]
     have hz : y • -(y⁻¹ • r) + r = 0 := by rw [smul_neg, hcan, neg_add_cancel]
     congr 1
@@ -249,7 +272,7 @@ theorem triangular_reduction_succ (g : ℕ) (ih : TriangularReductionInDimension
       simp only [transpose_one, one_mulVec, smul_neg, hcan,
         neg_add_cancel, Matrix.mul_one, Matrix.one_mul]
       ext i j; simp [vecMulVec_apply]; ring
-  have hPosDef3 : (genericFiberMap y 0 0 S).PosDef := by
+  have hPosDef3 : (borderedMatrix y 0 0 S).PosDef := by
     rw [← hSchurCongr]
     refine posDef_congr_of_isUnit_det ?_ hCongrPosDef
     rw [det_bordered_zero_column, det_one, mul_one]; exact isUnit_one
@@ -266,20 +289,20 @@ theorem triangular_reduction_succ (g : ℕ) (ih : TriangularReductionInDimension
     have he : n j = -(-(y⁻¹ * w j) - (round (-(y⁻¹ * w j)) : ℝ)) := by
       simp [hnDef, htrDef, ht]
     rw [he, abs_neg]; exact h
-  obtain ⟨W, hW⟩ : ∃ W : Matrix (Fin (g + 1)) (Fin (g + 1)) ℤ, W = genericFiberMap 1 t 0 V := ⟨_, rfl⟩
+  obtain ⟨W, hW⟩ : ∃ W : Matrix (Fin (g + 1)) (Fin (g + 1)) ℤ, W = borderedMatrix 1 t 0 V := ⟨_, rfl⟩
   have hWDetUnit : IsUnit W.det := by rw [hW, det_bordered_zero_column, one_mul]; exact hV
   have hProdDetUnit : IsUnit (matU * W).det := by rw [det_mul]; exact hU2.mul hWDetUnit
-  have hWr : W.map ((↑) : ℤ → ℝ) = genericFiberMap 1 tr 0 vReal := by
+  have hWr : W.map ((↑) : ℤ → ℝ) = borderedMatrix 1 tr 0 vReal := by
     rw [hW, hVr, htrDef]
     apply matrix_ext_zero_succ <;> intros <;> simp
-  obtain ⟨N, hN⟩ : ∃ N : Matrix (Fin (g + 1)) (Fin (g + 1)) ℝ, N = genericFiberMap 1 n 0 N' := ⟨_, rfl⟩
+  obtain ⟨N, hN⟩ : ∃ N : Matrix (Fin (g + 1)) (Fin (g + 1)) ℝ, N = borderedMatrix 1 n 0 N' := ⟨_, rfl⟩
   obtain ⟨d, hd⟩ : ∃ d : Fin (g + 1) → ℝ, d = Fin.cons y d' := ⟨_, rfl⟩
   have hQ : N'ᵀ * diagonal d' * N' = vRealᵀ * T * vReal - vecMulVec (y⁻¹ • w) w := by
     rw [← hIhLast, congr, ← hVr, hSDef, Matrix.mul_sub, Matrix.sub_mul, mul_vecMulVec, vecMulVec_mul,
       mulVec_transpose, hw]
     congr 2
     ext j; simp [vecMul, dotProduct, Finset.mul_sum, mul_assoc]
-  have hNDNBlockEq : Nᵀ * diagonal d * N = genericFiberMap y (y • n) (y • n) (vecMulVec (y • n) n + N'ᵀ * diagonal d' * N') := by
+  have hNDNBlockEq : Nᵀ * diagonal d * N = borderedMatrix y (y • n) (y • n) (vecMulVec (y • n) n + N'ᵀ * diagonal d' * N') := by
     rw [hN, hd, diagonal_cons_eq_bordered, transpose_bordered, blockMatrix_mul2, blockMatrix_mul2]
     congr 1
     · simp
@@ -326,7 +349,7 @@ theorem triangular_reduction_succ (g : ℕ) (ih : TriangularReductionInDimension
     · simp at hij
     · have hj : (j : ℕ) = 0 := by simp [Fin.val_succ] at hij; omega
       have hle : congr matU Y 0 0 ≤ congr (matU * W) Y j.succ j.succ := by
-        have h := hUnimodular ((matU * W).submatrix id (Equiv.swap 0 j.succ)) (by
+        have h := hMinimal ((matU * W).submatrix id (Equiv.swap 0 j.succ)) (by
           rw [det_permute']; exact IsUnit.mul (by simp) hProdDetUnit)
         rw [congr_diag_eq_column_quadratic, congr_diag_eq_column_quadratic]      at h
         rw [congr_diag_eq_column_quadratic, congr_diag_eq_column_quadratic]

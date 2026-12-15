@@ -1,6 +1,24 @@
 /- Reading edition
-Derives a lower bound for a quadratic form from its diagonal product and determinant, then
-applies triangular reduction to obtain a uniform comparison.
+P.M37766 · From a small diagonal product to a lower bound for the form
+
+First theorem (source lines 15–107). Let B be symmetric and positive semidefinite, with
+positive diagonal and determinant, and let the product of the Bᵢᵢ be at most C det B.
+Rescale it to Zᵢⱼ = Bᵢⱼ/√(BᵢᵢBⱼⱼ) (line 22). Then Z has ones on the diagonal, and det Z is
+det B divided by the product of the Bᵢᵢ, so det Z ≥ 1/C (lines 50–61).
+
+The eigenvalues of Z are nonnegative with sum g, so each is at most g + 1 (lines 67–74).
+Their product is at least 1/C, and all factors but one multiply to at most (g + 1)ᵍ. Hence
+no eigenvalue is below 1/(C(g + 1)ᵍ) (lines 80–97).
+Substituting xᵢ = √Bᵢᵢ mᵢ in xᵀZx gives mᵀBm ≥ Σ Bᵢᵢmᵢ² / (C(g + 1)ᵍ) (lines 98–107).
+If B has rows (2, 1) and (1, 2), then Z has eigenvalues 1/2 and 3/2 and determinant 3/4.
+
+Second theorem (lines 109–140). Two unimodular matrices play different parts. U minimizes
+the diagonal product (P.M76377). Sorting its columns orders the diagonal (lines 113–122),
+and minimality gives 2|Bᵢⱼ| ≤ Bᵢᵢ (lines 123–124). V comes from the triangular reduction
+through P.M67329 and supplies only a number. The diagonal product of U is at most that of V,
+so at most C det Y with C = ((g + 1)2ᵍ)ᵍ (lines 126–129). The first theorem applies to
+B = UᵀYU, since det B = det Y. The constant is 1/(C(g + 1)ᵍ), which depends only on g
+(line 112).
 -/
 
 module
@@ -19,7 +37,7 @@ open Matrix
 
 theorem weighted_diag_sum_le_quadratic_form {g : ℕ} {Y : Matrix (Fin g) (Fin g) ℝ} (C : ℝ)
     (hsym : ∀ i j, Y j i = Y i j) (hnn : ∀ m : Fin g → ℝ, 0 ≤ m ⬝ᵥ Y *ᵥ m) (hdiag : ∀ i, 0 < Y i i)
-    (hDetOne5 : 0 < Y.det) (hP : ∏ i, Y i i ≤ C * Y.det) (m : Fin g → ℝ) :
+    (hDetPos : 0 < Y.det) (hP : ∏ i, Y i i ≤ C * Y.det) (m : Fin g → ℝ) :
     1 / (C * ((g : ℝ) + 1) ^ g) * ∑ i, Y i i * m i ^ 2 ≤ m ⬝ᵥ Y *ᵥ m := by
   set s : Fin g → ℝ := fun i => Real.sqrt (Y i i) with hs
   have hSPos : ∀ i, 0 < s i := fun i => Real.sqrt_pos.2 (hdiag i)
@@ -63,7 +81,7 @@ theorem weighted_diag_sum_le_quadratic_form {g : ℕ} {Y : Matrix (Fin g) (Fin g
       calc Y.det = Z.det * ∏ i, Y i i := hDetZMulDiagProd.symm
         _ ≤ Z.det * (C * Y.det) := mul_le_mul_of_nonneg_left hP hDetNonneg
     have h2 : Y.det * 1 ≤ Y.det * (C * Z.det) := by nlinarith
-    exact le_of_mul_le_mul_left h2 hDetOne5
+    exact le_of_mul_le_mul_left h2 hDetPos
   set μ := hZHermitian.eigenvalues with hμ
   have hμ0 : ∀ i, 0 ≤ μ i := fun i => hZPosSemidef.eigenvalues_nonneg i
   have hDetProd2 : Z.det = ∏ i, μ i := by
@@ -141,7 +159,7 @@ theorem diagonal_comparison_of_reduction (h : ReducedDecompositionExists) : Redu
       have := (hY.posSemidef.conjTranspose_mul_mul_same (U.map ((↑) : ℤ → ℝ))).dotProduct_mulVec_nonneg x
       rw [← hcast, star_trivial] at this
       exact this
-    have hDetOne5 : 0 < (congr U Y).det := by rw [det_congr_of_isUnit hU]; exact hY.det_pos
-    exact weighted_diag_sum_le_quadratic_form C hsym hnn (congr_diag_pos hY hU) hDetOne5 hP m
+    have hDetPos : 0 < (congr U Y).det := by rw [det_congr_of_isUnit hU]; exact hY.det_pos
+    exact weighted_diag_sum_le_quadratic_form C hsym hnn (congr_diag_pos hY hU) hDetPos hP m
 
 end PolynomialHeightBounds.levelReduction2
