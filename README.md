@@ -4,7 +4,7 @@ This independent reading edition gives the Alpöge–Anonymous–Claude proofs d
 
 > **Work in progress.** [Complete source trees for 41 of 41 statements](Edition/STATUS.md) are available as reading drafts. **0 of 41** have a full Lean build and mathematical review here. The [rational abc teaching draft](RationalAbc.lean) still assumes elimination and uniform prime selection. [MIT’s checks](https://math.mit.edu/~drew/alpoge-anon-claude/) cover the original projects.
 
-**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 195 whole-file drafts in the teaching materials
+**All-source goal** · [100,481 Lean files across 15 projects](PROGRESS.md) · 39,600 distinct file contents · 208 whole-file drafts in the teaching materials
 
 <!-- edition-coverage -->
 **[Proof library drafts](Edition/)** · 100,481 of 100,481 original paths (100.00%) · 44,128 reading modules · 282,390 proposed names
@@ -17,6 +17,8 @@ Coverage measures byte-for-byte source recovery. It includes the 41 unchanged st
 [Walk through rational abc](RATIONAL_ABC.md) · [Read the guides to all 41 statements](Guides/) · [Browse all 56 proof entry points](EntryPoints/) · [Read the final argument](RationalAbc.lean) · [Start with the cutoff](RationalAbc/Reduction.lean) · [Contribute](CONTRIBUTING.md) · [Open tasks](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/issues)
 
 **[Effective Roth](EffectiveRoth.lean#L168-L177)** · The teaching proof derives the published bound from the same two open inputs as rational abc. It [constructs the witnesses](EffectiveRoth.lean#L129-L147) using elimination, applies prime selection at [specific levels](EffectiveRoth.lean#L152-L163) and [bounds the cutoff](EffectiveRoth/ExplicitCutoff.lean#L283). [See the assumptions and source comparisons](EffectiveRoth/README.md) or [replay the checks](CONTRIBUTING.md#report-what-you-checked).
+
+**[Effective Mordell for plane curves](MordellPlaneCurves/README.md)** · The [conditional proof](MordellPlaneCurves.lean#L49-L59) turns five geometric inputs and one arithmetic height bound into the published estimate for both coordinates. The [arithmetic table](data/mordell-arithmetic.tsv) maps 159 declarations to the original proofs.
 
 ## Rational abc progress
 
@@ -89,7 +91,7 @@ The lift of $(Y(X+Y))^{2\kappa+1}$ belongs to the second space, so the vanishing
 
 ## How much of elimination can I read on its own?
 
-The [assembly proof](Integration/Elimination.lean#L57-L108) supplies 27 inputs to a single argument. 17 of 27 now have standalone proofs. Their numbers below follow the order in the source.
+The [assembly proof](Integration/Elimination.lean#L57-L108) supplies 27 inputs to a single argument. 18 of 27 now have standalone proofs. Their numbers below follow the order in the source.
 
 | Input | What it gives |
 | --- | --- |
@@ -110,6 +112,7 @@ The [assembly proof](Integration/Elimination.lean#L57-L108) supplies 27 inputs t
 | [21. Vanishing on a one-slot grid](RationalAbc/Elimination/OneSlotGrid.lean) | Count root multiplicities in a single-variable polynomial to extend vanishing from the integers $0$ through $B$ when $B < p$. |
 | [22. Commute a slot slice with translation](RationalAbc/Elimination/SlotSlice.lean) | Fix the exponents in the other slots. A translation in the chosen slot fixes those variables, so we can extract their coefficient before translating. |
 | [23. Reduce the one-slot zero criterion to level zero](RationalAbc/Elimination/OneSlotCriterion.lean) | Raise to a power, round the weight and vanishing bounds, then use the level-zero reduction. The reduction itself is still a hypothesis. |
+| [24. Extend the grid criterion to every dimension](RationalAbc/Elimination/MultislotCriterion.lean) | Induct on the slots, taking coefficient slices and applying the one-slot bound. The one-slot criterion still uses level-zero reduction. |
 
 Input 7 uses a [weighted filtration](RationalAbc/Elimination/WeightedFiltration.lean). Reducing high powers puts every element of the quotient into a bounded part of the filtration. This makes the quotient finite as a module, so the auxiliary variable satisfies a monic polynomial.
 

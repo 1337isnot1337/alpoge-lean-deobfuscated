@@ -18,7 +18,7 @@ The separate teaching drafts below reorganize selected proofs around the mathema
 
 ## Drafts covering entire source passages
 
-There are **195 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **139** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
+There are **208 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **152** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -27,12 +27,16 @@ There are **195 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M03202 | [Support under power substitution](RationalAbc/Weights/Substitution.lean) |
 | P.M03901 | [Prime selection](RationalAbc/WeightedPoint/Selection.lean) and [terminal contradiction](RationalAbc/WeightedPoint.lean) |
 | P.M06157 | [Height estimates](RationalAbc/Height.lean) |
+| P.M06486 | [Homogenization, coefficient recovery and degree bounds](MordellPlaneCurves/Arith/PolynomialHeights.lean) |
 | P.M07083 | [Positive-input bounds from two-stage prime selection and a witness](EffectiveRoth/PrimeContradiction.lean) |
 | P.M07410 | [Discretizing the weights and keeping the factor margin](RationalAbc/Fixed/Choices.lean) |
 | P.M09440 | [Transporting weights through evaluation](RationalAbc/Weights/Frame.lean) |
+| P.M09888 | [Building the weighted model from the norm denominator bound](MordellPlaneCurves/ModelAssembly.lean) |
 | P.M09895 | [Scales and slots](RationalAbc/PreliminaryBounds.lean) · [Stage tests](RationalAbc/PreliminarySelection.lean) · [Full grid](RationalAbc/Product/GridTransfers.lean) · [Expanded point](RationalAbc/Fixed/Data.lean) · [Embedding](RationalAbc/TerminalReduction.lean) |
 | P.M10111 | [Grid blocks and weights of an operator polynomial](Integration/GridBlocks.lean) |
 | P.M10113 | [First-stage membership](RationalAbc/Membership/FirstStage.lean) |
+| P.M10991 | [Carry polynomials for the second Witt coordinate](MordellPlaneCurves/Arith/WeightedHomogeneous.lean) |
+| P.M10993 | [Function-field genus and the cubic-exponent bound](MordellPlaneCurves/Basic.lean) |
 | P.M11173 | [Reduction to positive coprime inputs](EffectiveRoth/PositiveReduction.lean) |
 | P.M12122 | [Harmonic estimate](RationalAbc/Harmonic.lean) |
 | P.M12917 | [Factor membership by Taylor expansion](RationalAbc/Membership/FactorMembership.lean) |
@@ -49,6 +53,7 @@ There are **195 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M19983 | [Computability of arithmetic operations on natural numbers](EffectiveRoth/Computability.lean) |
 | P.M20129 | [Monotonicity of the recursive grid bound](RationalAbc/PreliminaryBounds.lean) |
 | P.M20280 | [Reducing a finite-dimensional subspace](RationalAbc/Elimination/SubspaceReduction.lean) |
+| P.M20366 | [Differentiation and the product differential equation](MordellPlaneCurves/Arith/PolynomialHeights.lean) |
 | P.M20664 | [Slack, grid order and counting bounds](RationalAbc/PreliminaryBounds.lean) |
 | P.M21505 | [The regular representation on strict weight sublevels](RationalAbc/Elimination/StrictRegularRepresentation.lean) and [convolution](RationalAbc/Elimination/WittRepresentationConvolution.lean) |
 | P.M21827 | [Power substitutions on monomials](RationalAbc/Certificates/Lift.lean) |
@@ -58,6 +63,7 @@ There are **195 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M28573 | [Transferring powers of lifted factors](RationalAbc/Transfers/Factor.lean) |
 | P.M29167 | [Dehomogenization of squarefree binary forms](EffectiveRoth/Dehomogenize.lean) |
 | P.M29515 | [The derivative ideal and its weight components](RationalAbc/Certificates/Ideal.lean) |
+| P.M29764 | [Partial derivatives of weighted homogeneous polynomials](MordellPlaneCurves/Arith/WeightedHomogeneous.lean) |
 | P.M29792 | [Auxiliary polynomial](RationalAbc/Auxiliary.lean) and [certificate family](RationalAbc/Certificates.lean) |
 | P.M30137 | [Homogeneous Sylvester determinants and nonzero resultants](EffectiveRoth/Resultant.lean) |
 | P.M30284 | [From common vanishing to a translated span](RationalAbc/LocalEstimate/TranslatedSpan.lean) |
@@ -73,6 +79,7 @@ There are **195 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M36259 | [Commute a slot slice with translation](RationalAbc/Elimination/SlotSlice.lean) |
 | P.M36453 | [Witt coordinate polynomials](Integration/WittCoordinates.lean) |
 | P.M36572 | [Translate on the complementary coordinates](RationalAbc/Elimination/ComplementTranslation.lean) |
+| P.M36846 | [Bounded-degree coefficients in homogeneous ideal membership](MordellPlaneCurves/Arith/WeightedHomogeneous.lean) |
 | P.M37136 | [Bounding the weight of a box remainder](RationalAbc/Elimination/WeightedRemainder.lean) |
 | P.M38082 | [Choosing a nonvanishing shear direction](EffectiveRoth/ShearChoice.lean) |
 | P.M38660 | [Inner and shifted Gaussian boxes](RationalAbc/LocalEstimate/Boxes.lean) |
@@ -93,6 +100,7 @@ There are **195 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M48219 | [Division up to a strict weight cutoff](RationalAbc/LocalEstimate/Division.lean) |
 | P.M48633 | [Weights under a Witt matrix](RationalAbc/Weights/Frame.lean) |
 | P.M50915 | [Separation and truncation at the local scale](RationalAbc/LocalEstimate/Scale.lean) |
+| P.M51868 | [Sylvester rank and degree of the gcd](MordellPlaneCurves/Arith/PolynomialHeights.lean) |
 | P.M53202 | [Transferring a polynomial to a coordinate copy](RationalAbc/Transfers/Copy.lean) |
 | P.M53227 | [Weighted point from a small radical](RationalAbc/WeightedPoint/PointWeights.lean) |
 | P.M53904 | [Frame conditions](RationalAbc/Weights/Coordinates.lean), [vanishing](RationalAbc/Auxiliary/Basic.lean), [family parameters](RationalAbc/Certificates/Family.lean) and [assembly](RationalAbc/Certificates.lean) |
@@ -101,6 +109,8 @@ There are **195 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M55705 | [Reducing powers of a polynomial ideal](RationalAbc/Elimination/IdealPowerReduction.lean) |
 | P.M56484 | [Vanishing and prime selection](Integration/Vanishing.lean) |
 | P.M56978 | [Representatives of the expanded point](RationalAbc/Fixed/Data.lean) |
+| P.M57201 | [Clearing differential poles from local expansions](MordellPlaneCurves/PoleClearing.lean) |
+| P.M58460 | [Extend the grid criterion to every dimension](RationalAbc/Elimination/MultislotCriterion.lean) |
 | P.M58480 | [Size bound](RationalAbc/Size.lean) |
 | P.M58491 | [Expanded numerators and denominator exponents](RationalAbc/Fixed/Data.lean) |
 | P.M58663 | [Range and cardinality of the prescribed sizes](RationalAbc/RuleSizes.lean) |
@@ -153,10 +163,13 @@ There are **195 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M86911 | [Cutoff reduction](RationalAbc/Reduction.lean) |
 | P.M90617 | [Descend from an ideal power](RationalAbc/Elimination/IdealPowerDescent.lean) |
 | P.M93701 | [Reduce the one-slot zero criterion to level zero](RationalAbc/Elimination/OneSlotCriterion.lean) |
+| P.M94190 | [House bounds and divisibility of algebraic norms](MordellPlaneCurves/Arith/NumberFieldHeights.lean) |
 | P.M94397 | [Polynomial degree and coefficients](RationalAbc/WeightedPoint/PolynomialBounds.lean) |
 | P.M94612 | [Lower bound on the norm of a nonzero form](EffectiveRoth/Basic.lean) |
 | P.M95651 | [Witt-adic completeness and lifting simple roots](EffectiveRoth/WittHensel.lean) |
+| P.M96308 | [Branch locus and the change of model](MordellPlaneCurves/BranchLocus.lean) |
 | P.M96790 | [Mean degree and harmonic sum](RationalAbc/Weights/Mean.lean) |
+| P.M98036 | [Decomposing homogeneous binary forms](MordellPlaneCurves/Arith/WeightedHomogeneous.lean) |
 | P.M98521 | [Lifts](Integration/Lifts.lean) |
 | Q.M31110 | [Witt coefficient bounds via Laurent polynomials](RationalAbc/Weights/DegreeBound.lean) |
 | Q.M49862 | [Weighted counts and the kernel of a matrix](RationalAbc/Weights/Kernel.lean) |
@@ -219,7 +232,7 @@ A statement can have multiple [proof entry points](data/targets.tsv). The table 
 | [FueterPolyaExplicit](Guides/FueterPolyaExplicit.md) | [03](EntryPoints/project-03/FueterPolyaExplicit.lean) | [3,008 modules](Edition/Statements/FueterPolyaExplicitProved.lean) |
 | [HeightConjecture](Guides/HeightConjecture.md) | [03](EntryPoints/project-03/HeightConjecture.lean) | [6,211 modules](Edition/Statements/HeightConjectureProved.lean) |
 | [LangSilvermanConjecture](Guides/LangSilvermanConjecture.md) | [01](EntryPoints/project-01/LangSilvermanConjecture.lean) | [9,943 modules](Edition/Statements/LangSilvermanConjectureProved.lean) |
-| [MordellPlaneCurves](Guides/MordellPlaneCurves.md) | [11](EntryPoints/project-11/MordellPlaneCurves.lean) | [2,696 modules](Edition/Statements/MordellPlaneCurvesProved.lean) |
+| [MordellPlaneCurves](Guides/MordellPlaneCurves.md) | [11](EntryPoints/project-11/MordellPlaneCurves.lean) | [2,696 modules](Edition/Statements/MordellPlaneCurvesProved.lean) · [Conditional proof and assumptions](MordellPlaneCurves/README.md) |
 | [PolynomialValues](Guides/PolynomialValues.md) | [07 · A](EntryPoints/project-07/PolynomialValuesA.lean), [07 · B](EntryPoints/project-07/PolynomialValuesB.lean) | [Part A, 3,800 modules](Edition/Statements/PolynomialValuesProvedA.lean) · [Part B, 3,818 modules](Edition/Statements/PolynomialValuesProvedB.lean) |
 | [SerreUniformityQuestion](Guides/SerreUniformityQuestion.md) | [04 · WB](EntryPoints/project-04/SerreUniformityQuestionWB.lean), [06 · WA](EntryPoints/project-06/SerreUniformityQuestionWA.lean), [07 · WD](EntryPoints/project-07/SerreUniformityQuestionWD.lean), [08 · WC](EntryPoints/project-08/SerreUniformityQuestionWC.lean) | [Part WA, 4,255 modules](Edition/Statements/SerreUniformityQuestionProvedWA.lean) · [Part WB, 3,993 modules](Edition/Statements/SerreUniformityQuestionProvedWB.lean) · [Part WC, 3,446 modules](Edition/Statements/SerreUniformityQuestionProvedWC.lean) · [Part WD, 3,480 modules](Edition/Statements/SerreUniformityQuestionProvedWD.lean) |
 | [ShafarevichVarieties](Guides/ShafarevichVarieties.md) | [01 · A](EntryPoints/project-01/ShafarevichVarietiesA.lean), [01 · B](EntryPoints/project-01/ShafarevichVarietiesB.lean) | [Part A, 5,781 modules](Edition/Statements/ShafarevichVarietiesProvedA.lean) · [Part B, 7,391 modules](Edition/Statements/ShafarevichVarietiesProvedB.lean) |

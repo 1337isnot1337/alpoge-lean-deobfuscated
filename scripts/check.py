@@ -7,6 +7,7 @@ import re
 
 import check_abc
 import check_local_lifts
+import check_mordell
 import edition
 import routes
 
@@ -170,6 +171,10 @@ def main():
     projections = check_abc.checked_pairs(
         source, "coefficient-projections.tsv", check_local_lifts.PROJECTION_MODULES
     )
+    arithmetic = check_abc.checked_pairs(
+        source, "mordell-arithmetic.tsv", check_mordell.ARITHMETIC_MODULES
+    )
+    print(f"Checked {len(arithmetic)} plane-curve arithmetic pairs")
     local_bounds = check_local_lifts.bound_pairs(source)
     print(f"Checked {len(local_bounds)} local bound pairs")
     grid_lifts = check_local_lifts.grid_lift_pairs(source)

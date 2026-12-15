@@ -67,6 +67,13 @@ lake exe cache get Mathlib.Computability.Partrec $(grep -rh '^import Mathlib\.' 
 python3 scripts/check_roth.py ARCHIVE_DIR
 ```
 
+For [Effective Mordell on plane curves](MordellPlaneCurves/README.md), the archive replay checks the reductions, four record comparisons and the arithmetic declaration table. Omit `ARCHIVE_DIR` for a standalone build and axiom check.
+
+```sh
+lake exe cache get Mathlib.Computability.Partrec $(grep -rh '^import Mathlib\.' MordellPlaneCurves | cut -d' ' -f2 | sort -u)
+python3 scripts/check_mordell.py ARCHIVE_DIR
+```
+
 Give the revision, commands and outcome in your pull request. If a build failed, include the first error. Clearly marked uncompiled drafts and documentation changes are welcome. A successful build of a conditional result still leaves its hypotheses to prove.
 
 Keep original author credit and link the exact upstream declaration. See [NOTICE](NOTICE) for the scope of Apache-2.0.
