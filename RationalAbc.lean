@@ -36,6 +36,8 @@ import RationalAbc.LocalEstimate.TraceApproximation
 import RationalAbc.LocalEstimate.TraceCells
 import RationalAbc.LocalEstimate.TraceLimits
 import RationalAbc.LocalEstimate.TraceProducts
+import RationalAbc.LocalEstimate.FiltrationCuts
+import RationalAbc.LocalEstimate.SpectralCells
 import RationalAbc.LocalEstimate.SlotExpansion
 import RationalAbc.LocalEstimate.PrimeCosts
 import RationalAbc.LocalEstimate.SlotSeries

@@ -1985,6 +1985,22 @@ The `abc-slot-expansion` replay compares all 14 archive declarations of P.M71116
 | --- | --- |
 | P.M71116 | [Expand the ordered digit product](RationalAbc/LocalEstimate/SlotExpansion.lean#L137) — Both sign operators are diagonal in their own resolutions. Matching lower spaces gives triangular blocks. Conjugate each digit, multiply the expansions and reverse the order for the inverse. |
 
+## Strict complementary cuts and floor moments
+
+The `abc-filtration-cuts` replay checks all four archive P.M49463 lemmas. The first two bound an integral by a summable second moment and the valuation of a join by a convergent sum. Opposite steps split a cancelling subspace at every real threshold when the complementary side is strict. The final result supplies the summability condition in an integer resolution at spacing δ > 0.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M49463 | [Group the floor masses by integer](RationalAbc/LocalEstimate/FiltrationCuts.lean#L91) — Integrate the square of the rounded variable on each bin. The step valuation drops by exactly the mass of the bin. |
+
+## Fiber cells and tests on closed rays
+
+The `abc-spectral-cells` replay checks the 17 theorem types of archive P.M14511. [SpectralRank](RationalAbc/LocalEstimate/SpectralRank.lean) supplies partial readings of archive P.M09775 and P.M41338. It works over a field in universe zero and reuses the proof of completeness in rank from TraceLimits. Those helpers are compiled prerequisites outside this comparison.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M14511 | [Pass an image bound to the limit](RationalAbc/LocalEstimate/SpectralCells.lean#L142) — Finite approximations send S into T. Their rank error bounds the extra image left over. Earlier lemmas establish that the unselected fiber cells have vanishing length and that closed rays suffice for Borel induction. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2156,6 +2172,8 @@ python3 scripts/verification.py abc-slot-motion ARCHIVE_DIR
 python3 scripts/verification.py abc-slot-series ARCHIVE_DIR
 python3 scripts/verification.py abc-prime-costs ARCHIVE_DIR
 python3 scripts/verification.py abc-slot-expansion ARCHIVE_DIR
+python3 scripts/verification.py abc-filtration-cuts ARCHIVE_DIR
+python3 scripts/verification.py abc-spectral-cells ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
