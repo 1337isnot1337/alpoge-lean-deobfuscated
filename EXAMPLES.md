@@ -81,6 +81,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/CurveNorthcott` | [Why does a height bound give finitely many points on a plane curve?](Notes/CurveNorthcott/README.md) |
 | `Notes/SkolemSigns` | [Can a recurrence have only finitely many negative terms?](Notes/SkolemSigns/README.md) |
 | `Notes/EqualitySelector` | [How can one coefficient test whether all labels agree?](Notes/EqualitySelector/README.md) |
+| `Notes/SeparatingDifferentials` | [When do the coordinate differentials form a basis?](Notes/SeparatingDifferentials/README.md) |
 | `Notes/HyperplaneCover` | [Why can a finite set of hyperplanes work for every exponent loss?](Notes/HyperplaneCover/README.md) |
 | `Notes/CopyCost` | [What does it cost to copy a common color?](Notes/CopyCost/README.md) |
 | `Notes/SkolemPeriod` | [How does a list of progressions give a periodic zero set?](Notes/SkolemPeriod/README.md) |
