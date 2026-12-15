@@ -61,7 +61,7 @@ divisor. [Lean checks this example](Check.lean#L27).
 every $\theta$, and it has only finitely many prime divisors.
 
 **The bound for 2-full numbers is not needed.** The source statement also
-assumes $\operatorname{rad}(n)^k\le n$ whenever every prime dividing $n$
+assumes $\operatorname{rad}(n)^k\le n$ for $n\ge1$ whenever every prime dividing $n$
 divides it at least $k$ times. Its proof multiplies $F_n$ by $P^2$, where
 $P$ is the product of the supposedly finite set of simple primes, so that
 the case $k=2$ applies. Comparing exponents directly removes this
