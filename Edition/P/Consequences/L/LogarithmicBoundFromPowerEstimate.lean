@@ -1,6 +1,20 @@
 /- Reading edition
-Derives a logarithmic estimate from a positive ε power bound using the constant log(max K
-1) + (1 + ε) log 4.
+P.M69002 · From a + b ≤ K · 4^(y(1 + ε)) to a + b ≤ exp(Cy)
+
+The hypothesis is the bound a + b ≤ K · 4^(y(1 + ε)) of P.M96538 for one ε > 0 and one K. It
+holds for coprime positive integers a, b whenever every prime dividing ab(a + b) is at most y.
+The result replaces it by a + b ≤ exp(Cy), with
+  C = log(max(K, 1)) + (1 + ε) log 4,
+which does not depend on a, b or y (source line 12).
+
+Since 4^(y(1 + ε)) = exp((1 + ε) y log 4), only the factor K has to be moved into the exponent.
+Replacing K by max(K, 1) makes its logarithm nonnegative (lines 17 and 19). Also y ≥ 1,
+because a + b ≥ 2 has a prime factor and that prime is at most y (lines 13–16).
+Hence log(max(K, 1)) ≤ y log(max(K, 1)), and the whole exponent is at most Cy (lines 20–25).
+
+For coprime positive a and b, let y be the largest prime dividing ab(a + b). Taking
+logarithms gives log(a + b) ≤ Cy, so this prime is at least log(a + b)/C. Here C > 0 because
+ε > 0.
 -/
 
 module

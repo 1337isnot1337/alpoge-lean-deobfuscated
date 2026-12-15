@@ -1,6 +1,25 @@
 /- Reading edition
-Bounds the radical of the reduced triple formed from n!, b and n! + b, then derives the
-stated consequence for shifted factorials under radical and smoothness hypotheses.
+P.M33532 · What does abc say about the radical of n! + b?
+
+Let b and n! + b be nonzero integers, and assume the integer abc inequality for some ε > 0 with
+constant K. The result is
+  n! ≤ K|b| (4ⁿ |b| rad(n! + b))^(1 + ε).
+
+Apply abc to n! + b − (n! + b) = 0 (source line 43). All three terms are nonzero by hypothesis.
+They may have a common factor, so let g = gcd(n!, b). The integer form of abc contains g as a
+factor and the radical of the product of the three quotients by g. Since b ≠ 0, g ≤ |b|
+(lines 49–51), which gives the first |b|.
+
+The quotients are treated one at a time (lines 18–32).
+  n!/g divides n!, so its primes are at most n and its radical is at most 4ⁿ by P.M30532.
+  b/g divides b, so its radical is at most |b|.
+  (n! + b)/g divides n! + b, so its radical is at most rad(n! + b).
+The radical of a product is at most the product of the radicals (lines 35–38). These bounds may
+be inserted into abc because K ≥ 0: abc bounds a positive number by K times a nonnegative one
+(lines 55–60).
+
+For n = 4 and b = 3 the triple is 24, 3, −27 and g = 3. The quotients 8, 1, −9 have radical 6,
+while 4⁴ · 3 · rad(27) = 2304. P.M41169 uses the inequality when n! + b is powerful.
 -/
 
 module
@@ -13,12 +32,12 @@ namespace ArithmeticResults
 
 open StatementData Nat
 
-private lemma radical_factorial_shift_triple_le (hBound146 : NaturalRadicalProperties) (hprim : SmoothRadicalBound) {b : ℤ} {n : ℕ}
+private lemma radical_factorial_shift_triple_le (hRadicalProperties : NaturalRadicalProperties) (hprim : SmoothRadicalBound) {b : ℤ} {n : ℕ}
     (hb : b ≠ 0) (hnb : (n ! : ℤ) + b ≠ 0) :
     integerRadical ((n ! : ℤ) / (Int.gcd (n ! : ℤ) b : ℤ) * (b / (Int.gcd (n ! : ℤ) b : ℤ)) *
         (-((n ! : ℤ) + b) / (Int.gcd (n ! : ℤ) b : ℤ))) ≤
       4 ^ n * b.natAbs * integerRadical ((n ! : ℤ) + b) := by
-  obtain ⟨hmul, -, hle, hdvd⟩ := hBound146
+  obtain ⟨hmul, -, hle, hdvd⟩ := hRadicalProperties
   set g : ℤ := (Int.gcd (n ! : ℤ) b : ℤ)
   have hfac : ((n ! : ℤ) / g).natAbs ∣ n ! :=
     Int.natAbs_dvd_natAbs.mpr (Int.ediv_dvd_of_dvd (Int.gcd_dvd_left _ _))
@@ -43,10 +62,10 @@ private lemma radical_factorial_shift_triple_le (hBound146 : NaturalRadicalPrope
     _ ≤ _ := by gcongr
 
 theorem factorial_shift_radical_consequence : ShiftedFactorialBoundOfIntegerAbc := by
-  intro hBound146 hprim ε K hε hE b n hb hnb
+  intro hRadicalProperties hprim ε K hε hE b n hb hnb
   have hfac : (n ! : ℤ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
   have key := hE (n ! : ℤ) b (-((n ! : ℤ) + b)) (by ring) hfac hb (neg_ne_zero.mpr hnb)
-  have hR := radical_factorial_shift_triple_le hBound146 hprim hb hnb
+  have hR := radical_factorial_shift_triple_le hRadicalProperties hprim hb hnb
   have hFactLeMax : (n ! : ℝ) ≤ ((max |(n ! : ℤ)| (max |b| |-((n ! : ℤ) + b)|) : ℤ) : ℝ) := by
     have : (n ! : ℤ) ≤ max |(n ! : ℤ)| (max |b| |-((n ! : ℤ) + b)|) :=
       (le_abs_self _).trans (le_max_left _ _)
