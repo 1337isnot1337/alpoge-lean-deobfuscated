@@ -65,6 +65,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/CyclicCharacterOrthogonality` | [How do cyclic induced characters count a conjugator fibre?](Notes/CyclicCharacterOrthogonality/README.md) |
 | `Notes/CyclicClassFunctionInversion` | [How do induced cyclic characters recover a class-function value?](Notes/CyclicClassFunctionInversion/README.md) |
 | `Notes/FiniteOrderTraceLog` | [Why does the trace logarithmic series give an inverse determinant?](Notes/FiniteOrderTraceLog/README.md) |
+| `Notes/CharacterPairingPositivity` | [Why does a positive-type function pair nonnegatively with a character?](Notes/CharacterPairingPositivity/README.md) |
 | `Notes/SkolemCutoffComputability` | [How can the Skolem period and both cutoffs be computed from A and C?](Notes/SkolemCutoffComputability/README.md) |
 | `Notes/ExplicitSkolemTowerCutoff` | [How do both internal Skolem cutoffs fit under the published tower bound?](Notes/ExplicitSkolemTowerCutoff/README.md) |
 | `Notes/SkolemClassIndexCutoff` | [Why can neither kind of late zero survive in a residue class?](Notes/SkolemClassIndexCutoff/README.md) |
