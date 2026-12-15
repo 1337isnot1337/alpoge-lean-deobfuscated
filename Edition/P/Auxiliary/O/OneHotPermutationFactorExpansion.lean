@@ -51,10 +51,10 @@ variable {H G Λ : Type} [Fintype H] [Fintype G] {z β ld r : ℕ} {𝓦 : Local
 abbrev UniformBounds2 (z : ℕ) (H : Type) := (Fin z × H) × (Bool ⊕ Unit)
 def activeChoiceLoad (β ld r : ℕ) (b : UniformBounds2 z H → F) (i : UniformBounds2 z H) : ℕ :=
   if i.1.1 < r ∧ b i = 1 then translationEdgeArity (card H) β ld (decodeChoice i.2) else 0
-def activeBoolBitCount (r : ℕ) (b : UniformBounds2 z H → F) : ℕ := o097893 fun p : (Fin z × H) × Bool => p.1.1 < r ∧ b (p.1, .inl p.2) = 1
+def activeBoolBitCount (r : ℕ) (b : UniformBounds2 z H → F) : ℕ := countWhere fun p : (Fin z × H) × Bool => p.1.1 < r ∧ b (p.1, .inl p.2) = 1
 
-lemma count_prefix_triples_le (T : Type) [Fintype T] : o097893 (fun p : (Fin z × H) × T => p.1.1 < r) ≤ r * card H * card T := by
-  have : o097893 (fun i : Fin z => i < r) ≤ r := by simp [count_eq_card_filter, Fin.card_filter_val_lt]
+lemma count_prefix_triples_le (T : Type) [Fintype T] : countWhere (fun p : (Fin z × H) × T => p.1.1 < r) ≤ r * card H * card T := by
+  have : countWhere (fun i : Fin z => i < r) ≤ r := by simp [count_eq_card_filter, Fin.card_filter_val_lt]
   refine le_trans (le_of_eq ?_) (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ this))
   simp only [count_eq_sum_indicator, Fintype.sum_prod_type, sum_mul]
   exact sum_congr rfl fun i _ => by split_ifs <;> simp
@@ -93,7 +93,7 @@ def badLocus (r : ℕ) (b : UniformBounds2 z H → F) : Option (Fin z × H) → 
   | none => #{i : UniformBounds2 z H | ¬ i.1.1 < r ∧ b i = 1} ≠ 0
   | some j => j.1 < r ∧ ¬ IsOneHot fun t => b (j, t)
 
-lemma bad_locus_count_le (b : UniformBounds2 z H → F) : o097893 (badLocus r b) ≤ 1 + r * card H := by
+lemma bad_locus_count_le (b : UniformBounds2 z H → F) : countWhere (badLocus r b) ≤ 1 + r * card H := by
   rw [count_eq_sum_indicator, Fintype.sum_option]
   refine add_le_add (by split_ifs <;> simp) ?_
   rw [← count_eq_sum_indicator fun j => badLocus r b (some j)]
@@ -123,7 +123,7 @@ lemma encoded_product_linked_expansion [Nonempty H] (fl : G → Equiv.Perm H) (A
     (fun i => translationEdgeArity (card H) β ld (decodeChoice i.2)) (fun i v w => A i.1.2 (decodeChoice i.2) v fun l => w (l.map (slotLabel v i.1) id))
     (fun i v => LocalFunctionFamily.comp (hA ..) _) (wd := activeChoiceLoad β ld r b) (fun i => by rw [activeChoiceLoad]; congr) rfl hz) (badLocus r b)
   refine ⟨h1, h2.trans ?_, fun x => Eq.trans ?_ (h3 x)⟩
-  · have hPrefixOnesBound : o097893 (fun i : UniformBounds2 z H => i.1.1 < r ∧ b i = 1) ≤ r * card H * 3 :=
+  · have hPrefixOnesBound : countWhere (fun i : UniformBounds2 z H => i.1.1 < r ∧ b i = 1) ≤ r * card H * 3 :=
       (count_mono2 fun _ h => h.1).trans ((count_prefix_triples_le _).trans_eq (by simp))
     have hCardMulBound := Nat.mul_le_mul_left (card H * card G) (sum_active_choice_load_le (β := β) (ld := ld) (r := r) b)
     have hCountBound := bad_locus_count_le (r := r) b

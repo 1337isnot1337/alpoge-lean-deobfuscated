@@ -46,7 +46,7 @@ def auxConsistent {W : Type} (row : Bool) (c len : ℕ) (cl : Fin 4 → ℕ → 
 
 variable {row : Bool} {c : ℕ} {st : Fin z → Bool ⊕ Bool}
 
-lemma count_active_slot_eq_sum : o097893 (activeSlot row c st) = ∑ j : Fin z, if j < c then sideSharedArity row (st j) else 0 := by
+lemma count_active_slot_eq_sum : countWhere (activeSlot row c st) = ∑ j : Fin z, if j < c then sideSharedArity row (st j) else 0 := by
   rw [count_prod2]
   refine sum_congr rfl fun j _ => ?_
   have := row_width_le_eight row (st j)
@@ -55,12 +55,12 @@ lemma count_active_slot_eq_sum : o097893 (activeSlot row c st) = ∑ j : Fin z, 
   · simp [activeSlot, h]
 lemma sum_ite_lt_const (hc : c ≤ z) (m : ℕ) : (∑ j : Fin z, if j < c then m else 0) = m * c := by
   rw [← sum_filter, sum_const, Fin.card_filter_val_lt, smul_eq_mul, min_eq_right hc, mul_comm]
-lemma count_active_slot_le (hc : c ≤ z) : o097893 (activeSlot row c st) ≤ 8 * c := by
+lemma count_active_slot_le (hc : c ≤ z) : countWhere (activeSlot row c st) ≤ 8 * c := by
   rw [count_active_slot_eq_sum, ← sum_ite_lt_const hc]
   exact sum_le_sum fun j _ => by split_ifs; exacts [row_width_le_eight .., le_rfl]
-lemma exists_row_count_relation (hc : c ≤ z) (st : Fin z → Bool ⊕ Bool) : ∃ J : ℕ, J ≤ c ∧ o097893 (activeSlot true c st) + J = 8 * c ∧
-    o097893 (activeSlot false c st) = 3 * c + 5 * J + 5 * o097893 fun j : Fin z => j < c ∧ (st j).isRight := by
-  refine ⟨o097893 fun j : Fin z => j < c ∧ st j = .inl true,
+lemma exists_row_count_relation (hc : c ≤ z) (st : Fin z → Bool ⊕ Bool) : ∃ J : ℕ, J ≤ c ∧ countWhere (activeSlot true c st) + J = 8 * c ∧
+    countWhere (activeSlot false c st) = 3 * c + 5 * J + 5 * countWhere fun j : Fin z => j < c ∧ (st j).isRight := by
+  refine ⟨countWhere fun j : Fin z => j < c ∧ st j = .inl true,
     (count_mono2 fun _ h => h.1).trans (by simp [count_eq_card_filter, Fin.card_filter_val_lt]), ?_, ?_⟩ <;>
   · rw [count_active_slot_eq_sum]
     simp only [count_eq_sum_indicator, ← sum_ite_lt_const hc, mul_sum, ← sum_add_distrib]
@@ -72,8 +72,8 @@ abbrev SlotIndex2 := Σ j : {j : Fin z // j < c}, Fin (sideSharedArity row (st j
 def boxCoord (t : SlotIndex2 row c st) : Fin z := .ofNat z (growthRate (activeSlot row c st) (t.1, t.2.castLE (row_width_le_eight ..)))
 lemma box_coord_eq_rank_and_lt_card (hc : 8 * c ≤ z) (t : SlotIndex2 row c st) :
     boxCoord t = growthRate (activeSlot row c st) (t.1, t.2.castLE (row_width_le_eight ..)) ∧
-        boxCoord t < o097893 (activeSlot row c st) := by
-  have h1 : _ < o097893 _ := rank_lt_card (S := activeSlot row c st) (j := (t.1, t.2.castLE (row_width_le_eight ..))) ⟨t.1.2, t.2.2⟩
+        boxCoord t < countWhere (activeSlot row c st) := by
+  have h1 : _ < countWhere _ := rank_lt_card (S := activeSlot row c st) (j := (t.1, t.2.castLE (row_width_le_eight ..))) ⟨t.1.2, t.2.2⟩
   have h2 := count_active_slot_le (row := row) (c := c) (st := st) (by omega)
   simp only [boxCoord, Fin.val_ofNat]
   rw [Nat.mod_eq_of_lt (by omega)]; exact ⟨rfl, h1⟩
@@ -84,7 +84,7 @@ lemma position_injective (hc : 8 * c ≤ z) : (boxCoord : SlotIndex2 row c st �
   obtain ⟨rfl, h⟩ := Prod.ext_iff.1 this
   congr 1; exact Fin.ext (congrArg Fin.val h :)
 lemma exists_position_iff_lt (hc : 8 * c ≤ z) (p : Fin z) : (∃ t : SlotIndex2 row c st, boxCoord t = p) ↔
-    p < o097893 (activeSlot row c st) :=
+    p < countWhere (activeSlot row c st) :=
   ⟨fun ⟨t, h⟩ => h ▸ (box_coord_eq_rank_and_lt_card hc t).2, fun h => by
     obtain ⟨⟨j, i⟩, a, b⟩ := exists_rank_eq h
     exact ⟨⟨⟨j, a.1⟩, ⟨i, a.2⟩⟩, Fin.ext ((box_coord_eq_rank_and_lt_card hc _).1.trans b)⟩⟩
@@ -98,7 +98,7 @@ variable {cl : Fin 4 → ℕ → Λ} {x : Fin 4 → Λ → 𝓦.W}
 lemma fill_injective (hc : 8 * c ≤ z) : (extendAssignment2 cl x : (SlotIndex2 row c st → 𝓦.W) → _).Injective := fun θ θ' H =>
   funext fun t => by simpa [extendAssignment2, (position_injective hc).extend_apply] using congrFun₂ H 0 (true, boxCoord t)
 lemma fill_eq_zero_off_support (hc : 8 * c ≤ z) (θ : SlotIndex2 row c st → 𝓦.W) (v u) (h : ¬ auxSupport c
-    (o097893 (activeSlot row c st)) v u) :
+    (countWhere (activeSlot row c st)) v u) :
     extendAssignment2 cl x θ v u = 0 := by
   obtain ⟨b, p⟩ := u
   by_cases a : v = 0 ∨ v = 2
@@ -108,11 +108,11 @@ lemma fill_eq_zero_off_support (hc : 8 * c ≤ z) (θ : SlotIndex2 row c st → 
   exacts [ite_eq_right fun h' => h ⟨a, h'⟩,
     Function.extend_apply' _ (0 : Fin z → 𝓦.W) _ fun h' => h ⟨a, (exists_position_iff_lt hc p).1 h'⟩]
 lemma fill_consistent (θ : SlotIndex2 row c st → 𝓦.W) :
-    auxConsistent row c (o097893 (activeSlot row c st)) cl fun v => Sum.elim (x v) (extendAssignment2 cl x θ v) :=
+    auxConsistent row c (countWhere (activeSlot row c st)) cl fun v => Sum.elim (x v) (extendAssignment2 cl x θ v) :=
   ⟨by rintro (_ | _) p hp <;> exact ite_eq_left hp, fun _ _ => rfl⟩
 lemma exists_fill_eq (hc : 8 * c ≤ z) {y : Fin 4 → Bool × Fin z → 𝓦.W}
-    (hZero11 : ∀ v u, ¬ auxSupport c (o097893 (activeSlot row c st)) v u → y v u = 0)
-    (hConsistent : auxConsistent row c (o097893 (activeSlot row c st)) cl fun v => Sum.elim (x v) (y v)) :
+    (hZero11 : ∀ v u, ¬ auxSupport c (countWhere (activeSlot row c st)) v u → y v u = 0)
+    (hConsistent : auxConsistent row c (countWhere (activeSlot row c st)) cl fun v => Sum.elim (x v) (y v)) :
     ∃ θ : SlotIndex2 row c st → 𝓦.W, extendAssignment2 cl x θ = y := by
   refine ⟨fun t => y 0 (true, boxCoord t), funext₂ fun v ⟨b, p⟩ => ?_⟩
   simp only [extendAssignment2]
@@ -155,9 +155,9 @@ def optionVertexFactor (A : SideFactorFamily 𝓦.W) (row : Bool) (c : ℕ) (cl 
 
 lemma segment_product_eq_sum (h : ∀ s x, ψ s x = ∑ θ, ∏ side, A row s side (Sum.elim (fun p => x (sideVertex row side p.1) p.2) θ))
     (hc : 8 * c ≤ z) (ok : Prop) : segmentProduct ψ c cl st ok x = ∑ y : Fin 4 → Bool × Fin z → 𝓦.W,
-      (∏ v, indicator2 (∀ u, ¬ auxSupport c (o097893 (activeSlot row c st)) v u → y v u = 0) *
+      (∏ v, indicator2 (∀ u, ¬ auxSupport c (countWhere (activeSlot row c st)) v u → y v u = 0) *
         ∏ j, optionVertexFactor A row c cl st ok v j (Sum.elim (x v) (y v))) *
-      indicator2 (auxConsistent row c (o097893 (activeSlot row c st)) cl fun v => Sum.elim (x v) (y v)) := by
+      indicator2 (auxConsistent row c (countWhere (activeSlot row c st)) cl fun v => Sum.elim (x v) (y v)) := by
   by_cases hOk : ok
   swap; · simp [segmentProduct, optionVertexFactor, hOk, Fintype.prod_option]
   have embedBranch : ∀ f : Fin z → LaurentPoly, (∏ j, if j.1 < c then f j else 1) = ∏ j : {j : Fin z // j < c}, f j := fun f => by
@@ -178,8 +178,8 @@ lemma segment_product_decomposition (hA : ∀ s side, 𝓦.FieldInequalityAt _ (
     (h : ∀ s x, ψ s x = ∑ θ, ∏ side, A row s side (Sum.elim (fun p => x (sideVertex row side p.1) p.2) θ))
     (hc : 8 * c ≤ z) (cl : Fin 4 → ℕ → Λ) (st : Fin z → Bool ⊕ Bool) (ok : Prop) :
     HasLocalAuxiliaryExpansion (U := Bool × Fin z) (52 * c + 4) (segmentProduct ψ c cl st ok)
-        (auxConsistent row c (o097893 (activeSlot row c st)) cl)
-      (auxSupport c (o097893 (activeSlot row c st))) (optionVertexFactor A row c cl st ok) := by
+        (auxConsistent row c (countWhere (activeSlot row c st)) cl)
+      (auxSupport c (countWhere (activeSlot row c st))) (optionVertexFactor A row c cl st ok) := by
   have hS := count_active_slot_le (row := row) (c := c) (st := st) (by omega)
   refine ⟨?_, (sum_le_card_nsmul _ _ (12 * c + (1 + c)) fun v _ => add_le_add ?_ ?_).trans (by simp; omega),
     fun x => segment_product_eq_sum h hc ok⟩
@@ -188,7 +188,7 @@ lemma segment_product_decomposition (hA : ∀ s side, 𝓦.FieldInequalityAt _ (
     · unfold optionVertexFactor vertexFactor; dsimp only [Option.elim]; split_ifs; exacts [LocalFunctionFamily.comp
         (hA ..) _, 𝓦.constantLift _ (.inr rfl)]
   · refine (count_mono2 fun _ h => h.2).trans ?_
-    generalize o097893 (activeSlot row c st) = r at *
+    generalize countWhere (activeSlot row c st) = r at *
     rw [count_prod2]; simp [count_eq_card_filter, Fin.card_filter_val_lt]; omega
   · rw [count_eq_sum_indicator, Fintype.sum_option, ← count_eq_sum_indicator]
     refine add_le_add (by split_ifs <;> simp) ((count_mono2 (q := fun j : Fin z => j < c) fun j h => by_contra

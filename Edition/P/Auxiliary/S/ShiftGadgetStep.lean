@@ -84,7 +84,7 @@ abbrev extendedSlots (component2 : R → Option (ℕ × Bool)) (U : Type) (i : �
 lemma growth_of_extended {ω} (h : Good σ (extendedSlots component2 U i) ω) : Good σ component2 fun r => ω (.inl r) := fun j =>
   le_trans (card_le_card_of_injOn Sum.inl (fun r hr => by simpa using hr) Sum.inl_injective.injOn) (h j)
 
-lemma count_active_le {ω} (h : Good σ (extendedSlots component2 U i) ω) (c : Bool) : o097893 (fun u : U =>
+lemma count_active_le {ω} (h : Good σ (extendedSlots component2 U i) ω) (c : Bool) : countWhere (fun u : U =>
     ω (.inr (u, .inl c)) = 1) ≤ σ :=
   le_trans (card_le_card_of_injOn (fun u => .inr (u, .inl c)) (fun r hr => by simpa using hr)
     fun _ _ _ _ e => by simpa using e) (h (i, c))
@@ -92,7 +92,7 @@ lemma count_active_le {ω} (h : Good σ (extendedSlots component2 U i) ω) (c : 
 lemma sum_count_le {ω} (h : Good σ (extendedSlots component2 (X' × Fin z × H) i) ω) (r : X' → ℕ) :
     ∑ o, activeBoolBitCount (r o) (fun i : UniformBounds2 z H => ω (.inr ((o, i.1), i.2))) ≤ 2 * σ := by
   have k : ∀ o, activeBoolBitCount (r o) (fun i : UniformBounds2 z H => ω (.inr ((o, i.1), i.2))) ≤
-      ∑ c : Bool, o097893 fun j : Fin z × H => ω (.inr ((o, j), .inl c)) = 1 := fun o =>
+      ∑ c : Bool, countWhere fun j : Fin z × H => ω (.inr ((o, j), .inl c)) = 1 := fun o =>
     (count_mono2 fun _ h => h.2).trans_eq (by simp only [count_eq_sum_indicator]; exact Fintype.sum_prod_type_right _)
   refine (sum_le_sum fun o _ => k o).trans ?_
   rw [sum_comm]

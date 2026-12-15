@@ -69,7 +69,7 @@ lemma original_slot_unique {o : ExtraInput} (h : ∃! p : X × Λ, st p.1 p.2 = 
   · simp [extendedSlotState, edgeSlotState] at hq
 
 variable [Fintype D] [Fintype X] [Fintype Λ] [Fintype C]
-lemma active_endpoint_count_le : ∑ v, o097893 (fun i : D × Bool × Fin z =>
+lemma active_endpoint_count_le : ∑ v, countWhere (fun i : D × Bool × Fin z =>
     i.2.2 < m i.1 (inverseEndpoint π i.1 i.2.1 v)) ≤ 2 * ∑ k, ∑ o, m k o := by
   simp only [count_prod2]
   rw [sum_comm, mul_sum]
@@ -77,12 +77,12 @@ lemma active_endpoint_count_le : ∑ v, o097893 (fun i : D × Bool × Fin z =>
   rw [← Equiv.sum_comp (inverseEndpoint π k b) fun o => m k o]
   exact sum_le_sum fun v _ => by rw [count_eq_card_filter, Fin.card_filter_val_lt]; exact min_le_right ..
 
-lemma extended_state_factor_count_le : o097893 (fun p : X × _ => extendedSlotState (z := z) π m st p.1 p.2 ≠ none) +
-    o097893 (fun p : X × _ => extendedLocalFactor π cl m op p.1 p.2 ≠ 1) ≤
-      ∑ v, (o097893 (st v · ≠ none) + o097893 (op v · ≠ 1)) + 4 * ∑ k, ∑ o, m k o := by
+lemma extended_state_factor_count_le : countWhere (fun p : X × _ => extendedSlotState (z := z) π m st p.1 p.2 ≠ none) +
+    countWhere (fun p : X × _ => extendedLocalFactor π cl m op p.1 p.2 ≠ 1) ≤
+      ∑ v, (countWhere (st v · ≠ none) + countWhere (op v · ≠ 1)) + 4 * ∑ k, ∑ o, m k o := by
   have := active_endpoint_count_le (z := z) π m
   refine le_trans ?_ ((Nat.add_le_add_left (add_le_add this this)
-    (∑ v, (o097893 (st v · ≠ none) + o097893 (op v · ≠ 1)))).trans (by omega))
+    (∑ v, (countWhere (st v · ≠ none) + countWhere (op v · ≠ 1)))).trans (by omega))
   simp only [count_prod2 (α := X), count_sum2, ← sum_add_distrib]
   refine sum_le_sum fun v _ => (add_add_add_comm ..).trans_le (add_le_add (add_le_add (count_mono2 (by simp [extendedSlotState]))
     (count_mono2 fun j => mt fun e => ?_)) (add_le_add (count_mono2 (by simp [extendedSlotState, edgeSlotState])) (count_mono2 fun i h =>
@@ -90,7 +90,7 @@ lemma extended_state_factor_count_le : o097893 (fun p : X × _ => extendedSlotSt
   simp only [extendedLocalFactor, Sum.elim_inl, e]
   rfl
 
-lemma edge_slot_count_le : o097893 (fun p : X × _ => ∃ t, extendedSlotState (z := z) π m st p.1 p.2 = some (some (.inr t))) ≤
+lemma edge_slot_count_le : countWhere (fun p : X × _ => ∃ t, extendedSlotState (z := z) π m st p.1 p.2 = some (some (.inr t))) ≤
     2 * ∑ k, ∑ o, m k o := by
   refine le_trans ?_ (active_endpoint_count_le (z := z) π m)
   simp only [count_prod2 (α := X), count_sum2]

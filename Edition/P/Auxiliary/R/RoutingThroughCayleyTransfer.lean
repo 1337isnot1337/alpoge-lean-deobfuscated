@@ -93,7 +93,7 @@ lemma exists_routing {P₀ : Type} [Fintype P₀] {endpoints : P₀ → Bool →
   obtain ⟨r, be, h0, h1, h2, h3⟩ := hC (Σ p, Fin (al p)) (endpoints ·.1 false) (endpoints ·.1 true)
   simp only [Fintype.card_sigma, Fintype.card_fin] at h0 h1 h3
   refine ⟨r, be, h0, h1, h2.trans ?_, fun 𝓦 Λ z cl hz hz' => ?_⟩
-  · have k : ∀ b, ∑ u, o097893 (fun t : Σ p, Fin (al p) => endpoints t.1 b = u) ^ 2 ≤ h * ∑ p, al p ^ 2 := fun b => by
+  · have k : ∀ b, ∑ u, countWhere (fun t : Σ p, Fin (al p) => endpoints t.1 b = u) ^ 2 ≤ h * ∑ p, al p ^ 2 := fun b => by
       rw [← Nat.cast_le (α := ℝ)]
       push_cast
       refine (sum_le_sum fun u _ => (le_of_eq ?_).trans ((filtered_sum_sq_le (endpoints · b = u) fun p => (al p : ℝ)).trans

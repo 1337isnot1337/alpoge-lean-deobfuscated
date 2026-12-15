@@ -70,7 +70,7 @@ def HasBoundedTranslationRouting {H G₁ : Type} [Fintype H] [Fintype G₁] [Add
     Equiv.Perm H) (d β ld lam : ℕ) : Prop :=
   ∃ c, ∀ (J : Type) [Fintype J] (a b : J → H), ∃ (r : ℕ) (n : H × G₁ → ℕ), r ≤ c * (card J + 1) ∧
     (∀ p, n p ≤ c * (card J + 1)) ∧ card G₁ * ∑ u, ∑ g, n (u, g) ^ 2 + d * (card H * (d * (r * card H * ld) ^ 2))
-      ≤ lam * (∑ u, o097893 (a · = u) ^ 2 + ∑ u, o097893 (b · = u) ^ 2) + c ∧
+      ≤ lam * (∑ u, countWhere (a · = u) ^ 2 + ∑ u, countWhere (b · = u) ^ 2) + c ∧
     ∀ (𝓦 : LocalFunctionFamily) (Λ : Type) (cl hClosure2 : J → Λ), ∃ g : (H → Λ ⊕ (Fin r × H) × Bool × Fin β → 𝓦.W) → LaurentPoly,
       HasLocalFactorNetwork (c * (card J + 1)) (permutationEdgeEndpoint f₁) n g ∧ ∀ x : H → Λ →
           𝓦.W, indicator2 (∀ j, x (a j) (cl j) = x (b j) (hClosure2 j)) =

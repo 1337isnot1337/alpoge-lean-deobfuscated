@@ -18,8 +18,8 @@ noncomputable section
 attribute [local instance] Val.empty2
 variable {J E H : Type} [Fintype J] [Fintype E] [Fintype H]
 
-lemma count_rank_mod_le (S : J → Prop) (h i : ℕ) : h * o097893 (fun j => S j ∧ growthRate S j % h = i) ≤ o097893 S + h := by
-  have count : #{j | S j ∧ growthRate S j % h = i} ≤ #(range (o097893 S / h + 1)) := by
+lemma count_rank_mod_le (S : J → Prop) (h i : ℕ) : h * countWhere (fun j => S j ∧ growthRate S j % h = i) ≤ countWhere S + h := by
+  have count : #{j | S j ∧ growthRate S j % h = i} ≤ #(range (countWhere S / h + 1)) := by
     refine card_le_card_of_injOn (growthRate S · / h) (fun j hj => ?_) fun a ha b hb e => ?_
     · have hS : S j := (mem_filter.1 hj).2.1
       exact mem_range.2 (Nat.lt_succ_of_le (Nat.div_le_div_right (rank_lt_card hS).le))
@@ -29,26 +29,26 @@ lemma count_rank_mod_le (S : J → Prop) (h i : ℕ) : h * o097893 (fun j => S j
   rw [card_range, ← count_eq_card_filter] at count
   exact (Nat.mul_le_mul_left _ count).trans (Nat.add_le_add_right (Nat.mul_div_le ..) _)
 
-lemma count_eq_sum_fibers (S : J → Prop) (b : J → H) : o097893 S = ∑ v, o097893 fun j => S j ∧ b j = v := by
+lemma count_eq_sum_fibers (S : J → Prop) (b : J → H) : countWhere S = ∑ v, countWhere fun j => S j ∧ b j = v := by
   simp only [count_eq_sum_indicator]
   rw [sum_comm]
   exact sum_congr rfl fun j _ => by by_cases S j <;> simp [*]
 
-lemma count_prod_bool (p : J × Bool → Prop) : o097893 p = o097893 (fun j => p (j, true)) + o097893 fun j => p (j, false) := by
+lemma count_prod_bool (p : J × Bool → Prop) : countWhere p = countWhere (fun j => p (j, true)) + countWhere fun j => p (j, false) := by
   simp only [count_eq_sum_indicator, Fintype.sum_prod_type_right, Fintype.sum_bool]
 
 private lemma count_rank_mod_fiber_le (a b : J → H) (u : H) (i : ℕ) :
-    card H * o097893 (fun j => a j = u ∧ growthRate (fun i => a i = a j ∧ b i = b j) j % card H = i) ≤
-      o097893 (a · = u) + card H * card H := by
+    card H * countWhere (fun j => a j = u ∧ growthRate (fun i => a i = a j ∧ b i = b j) j % card H = i) ≤
+      countWhere (a · = u) + card H * card H := by
   rw [count_eq_sum_fibers _ b, count_eq_sum_fibers (a · = u) b, mul_sum]
-  calc _ ≤ ∑ v, (o097893 (fun j => a j = u ∧ b j = v) + card H) := by
+  calc _ ≤ ∑ v, (countWhere (fun j => a j = u ∧ b j = v) + card H) := by
         refine sum_le_sum fun v _ => (Nat.mul_le_mul_left _ (count_mono2 ?_)).trans (count_rank_mod_le _ _ i)
         rintro j ⟨⟨rfl, h⟩, rfl⟩
         exact ⟨⟨rfl, rfl⟩, h⟩
     _ = _ := by simp [sum_add_distrib]
 
 lemma exists_balanced_coloring2 [Nonempty H] (p : J × Bool → H) : ∃ c : J → H, ∀ u w,
-    card H * o097893 (fun e => p e = u ∧ c e.1 = w) ≤ o097893 (p · = u) + 2 * (card H * card H) := by
+    card H * countWhere (fun e => p e = u ∧ c e.1 = w) ≤ countWhere (p · = u) + 2 * (card H * card H) := by
   refine ⟨fun j => (Fintype.equivFin H).symm
     ⟨growthRate (fun i => p (i, true) = p (j, true) ∧ p (i, false) = p (j, false)) j % card H,
       Nat.mod_lt _ Fintype.card_pos⟩, fun u w => ?_⟩
@@ -58,7 +58,7 @@ lemma exists_balanced_coloring2 [Nonempty H] (p : J × Bool → H) : ∃ c : J �
   simp only [count_prod_bool, Equiv.symm_apply_eq, Fin.ext_iff, mul_add]
   omega
 
-lemma exists_injective_shift_slots [AddCommGroup H] {r β : ℕ} {p c : E → H} (h : ∀ u w, o097893 (fun e => p e = u ∧ c e = w) ≤ r * β) :
+lemma exists_injective_shift_slots [AddCommGroup H] {r β : ℕ} {p c : E → H} (h : ∀ u w, countWhere (fun e => p e = u ∧ c e = w) ≤ r * β) :
     ∃ s : E → (Fin r × H) × Fin β, (fun e => (p e, s e)).Injective ∧ ∀ e, p e + (s e).1.2 = c e := by
   let σ : E → Fin r × Fin β := fun e => finProdFinEquiv.symm
     ⟨growthRate (fun i => p i = p e ∧ c i = c e) e, (rank_lt_card ⟨rfl, rfl⟩).trans_le (h ..)⟩
@@ -87,8 +87,8 @@ lemma square_budget_bound {h r β d ld C M t : ℕ} (hC : ld * d ≤ C * β) (hr
         exact (Nat.pow_le_pow_left hr 2).trans add_sq_le
     _ = _ := by ring
 
-lemma sum_sq_count_cond_le (a b : J → H) : ∑ u, o097893 (fun e : J × Bool => cond e.2 a b e.1 = u) ^ 2 ≤
-    2 * (∑ u, o097893 (a · = u) ^ 2 + ∑ u, o097893 (b · = u) ^ 2) := by
+lemma sum_sq_count_cond_le (a b : J → H) : ∑ u, countWhere (fun e : J × Bool => cond e.2 a b e.1 = u) ^ 2 ≤
+    2 * (∑ u, countWhere (a · = u) ^ 2 + ∑ u, countWhere (b · = u) ^ 2) := by
   rw [← sum_add_distrib, mul_sum]
   refine sum_le_sum fun u _ => ?_
   rw [count_prod_bool]

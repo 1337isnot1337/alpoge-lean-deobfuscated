@@ -72,7 +72,7 @@ def HasLocalProductExpansion (𝒜 : ExpansionContext) (c N : ℕ) (TaggedIndex 
   ∃ (C : Type) (_ : Fintype C) (st : X → Λ → (R → F) → Option (Option 𝒜.ExtraInput))
     (op : X → C → (R → F) → (Λ → 𝒜.W) → LaurentPoly), card Λ ≤ 𝒜.Γ.budget c ∧ card C ≤ 𝒜.Γ.budget c ∧
     (∀ v i, IsBudgetDecodable 𝒜.Γ c (st v i)) ∧ (∀ v j, IsBudgetDecodable 𝒜.Γ c (op v j)) ∧ (∀ v j κ, 𝒜.FieldInequalityAt _ (op v j κ)) ∧
-    (∀ κ, TaggedIndex κ → ∑ v, (o097893 (st v · κ ≠ none) + o097893 (op v · κ ≠ 1)) ≤ N) ∧
+    (∀ κ, TaggedIndex κ → ∑ v, (countWhere (st v · κ ≠ none) + countWhere (op v · κ ≠ 1)) ≤ N) ∧
     (∀ κ o, ∃! p : X × Λ, st p.1 p.2 κ = some (some o)) ∧
     ∀ κ x, V κ x = ∑ a : X → Λ → 𝒜.W,
       (∏ v, indicator2 (∀ i, IsSaturated2 x (st v i κ) (a v i)) * ∏ j, op v j κ (a v)) * shareChannel κ a
@@ -168,11 +168,11 @@ theorem HasLocalProductExpansion.exists_power_series_correction {U B : Type} [Fi
     fun ω hω => hN _ hω.restrict_inl, fun ω => hAuxBound2 _, fun ω x => ?_⟩
   simp only [M, mul_assoc]
 
-lemma count_prod2 {α β : Type} [Fintype α] [Fintype β] (p : α × β → Prop) : o097893 p = ∑ a, o097893 fun b => p (a, b) := by
+lemma count_prod2 {α β : Type} [Fintype α] [Fintype β] (p : α × β → Prop) : countWhere p = ∑ a, countWhere fun b => p (a, b) := by
   simp only [count_eq_sum_indicator, Fintype.sum_prod_type]
 lemma count_sum2 {α β : Type} [Fintype α] [Fintype β] (p : α ⊕ β → Prop) :
-    o097893 p = o097893 (fun a => p (.inl a)) + o097893 fun b => p (.inr b) := by simp only [count_eq_sum_indicator, Fintype.sum_sum_type]
-lemma count_mono2 {α : Type} [Fintype α] {p q : α → Prop} (h : ∀ a, p a → q a) : o097893 p ≤ o097893 q :=
+    countWhere p = countWhere (fun a => p (.inl a)) + countWhere fun b => p (.inr b) := by simp only [count_eq_sum_indicator, Fintype.sum_sum_type]
+lemma count_mono2 {α : Type} [Fintype α] {p q : α → Prop} (h : ∀ a, p a → q a) : countWhere p ≤ countWhere q :=
   count_le_of_surjective_on id fun a ha => ⟨a, h a ha, rfl⟩
 
 lemma sum_product_of_injective_placement {Y S U : Type} [Fintype Y] [Fintype S] [Fintype U] {W : Type} [Fintype W] [Inhabited W] (d : W)
@@ -236,7 +236,7 @@ variable {Q LocalIndex Channel P : Type} [Fintype Q] [Fintype LocalIndex] [Finty
 def HasLocalAuxiliaryExpansion {𝓦 : LocalFunctionFamily} {Λ U C : Type} [Fintype U] [Fintype C] (N : ℕ) (g : (Channel →
     Λ → 𝓦.W) → LaurentPoly)
     (g' : (Channel → Λ ⊕ U → 𝓦.W) → Prop) (lv : Channel → U → Prop) (op : Channel → C → (Λ ⊕ U → 𝓦.W) → LaurentPoly) : Prop :=
-  (∀ v c, 𝓦.FieldInequalityAt _ (op v c)) ∧ ∑ v, (o097893 (lv v) + o097893 (op v · ≠ 1)) ≤ N ∧
+  (∀ v c, 𝓦.FieldInequalityAt _ (op v c)) ∧ ∑ v, (countWhere (lv v) + countWhere (op v · ≠ 1)) ≤ N ∧
     ∀ x, g x = ∑ y : Channel → U → 𝓦.W, (∏ v, indicator2 (∀ u, ¬ lv v u → y v u = 0) *
       ∏ c, op v c (Sum.elim (x v) (y v))) * indicator2 (g' fun v => Sum.elim (x v) (y v))
 lemma HasLocalProductExpansion.expand_local_factors {U C' : Type} [Fintype U] [Fintype C'] (hU : Condition 𝒜.z c₂ U)
@@ -293,7 +293,7 @@ lemma HasLocalProductExpansion.expand_local_factors {U C' : Type} [Fintype U] [F
     rw [sum_congr rfl fun v _ => by rw [add_add_add_comm, ← sum_add_distrib], sum_add_distrib]
     refine add_le_add (le_trans (sum_le_sum fun v _ => add_le_add le_rfl
       (count_mono2 fun j => mt fun e => by rw [e]; rfl)) (h6 κ hκ)) (le_trans (sum_le_of_injective_placement pl hi (fun s =>
-      o097893 (lv s.1.1 s.1.2 κ s.2) + o097893 (op' s.1.1 s.1.2 κ s.2 · ≠ 1)) _ (fun y => ?_) fun x s h => ?_)
+      countWhere (lv s.1.1 s.1.2 κ s.2) + countWhere (op' s.1.1 s.1.2 κ s.2 · ≠ 1)) _ (fun y => ?_) fun x s h => ?_)
       (le_trans ?_ (hm κ hκ)))
     · simp only [Prod.mk.eta, L1]
       exact add_le_add (count_mono2 (by simp)) (count_mono2 fun j => mt fun e => by rw [e]; rfl)

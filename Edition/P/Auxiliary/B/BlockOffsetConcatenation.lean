@@ -124,7 +124,7 @@ lemma shiftedBlockOp_admissible (eg : V → E → P) {m : ℕ} {A : V → (Λ �
 lemma concat_gadget_of_blocks (eg : V → E → P) (hEndpoint3 : ∀ v e, ∃ b, en (eg v e) b = v) (on : I → Prop) (m : I → ℕ)
     (A : ∀ i, V → (Λ ⊕ E × Fin (m i) → 𝓦.W) → LaurentPoly) (hA : ∀ i v, 𝓦.FieldInequalityAt _ (A i v)) {wd : I → ℕ}
     (hw : ∀ i, wd i = if on i then m i else 0) (hM : M = ∑ i, wd i) (hMLeZ2 : M ≤ z) :
-    HasLinkedLocalExpansion (card V * (card P * M + o097893 on)) en (fun _ => M)
+    HasLinkedLocalExpansion (card V * (card P * M + countWhere on)) en (fun _ => M)
       (fun x => ∏ i, if on i then
         ∑ θ : P → Fin (m i) → 𝓦.W, ∏ v, A i v (Sum.elim (x v) fun q => θ (eg v q.1) q.2) else 1)
       (id : P × Fin z → P × Fin z) (fun v s => (∃ b, en s.1 b = v) ∧ s.2 < M)
@@ -174,7 +174,7 @@ lemma concat_gadget_of_blocks (eg : V → E → P) (hEndpoint3 : ∀ v e, ∃ b,
 
 lemma HasLinkedLocalExpansion.guard [Nonempty V] {n : P → ℕ} {g : (V → Λ → 𝓦.W) → LaurentPoly} {cl : P × Fin z → U} {lv : V → U → Prop}
     {op : V → C → (Λ ⊕ U → 𝓦.W) → LaurentPoly} (h : HasLinkedLocalExpansion N en n g cl lv op) (badLocus : I → Prop) :
-    HasLinkedLocalExpansion (N + card V * o097893 badLocus) en n (fun x => indicator2 (∀ i, ¬ badLocus i) * g x) cl lv
+    HasLinkedLocalExpansion (N + card V * countWhere badLocus) en n (fun x => indicator2 (∀ i, ¬ badLocus i) * g x) cl lv
       fun v (c : C ⊕ I) => c.elim (op v) fun i _ => indicator2 (¬ badLocus i) := by
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨?_, ?_, fun x => ?_⟩

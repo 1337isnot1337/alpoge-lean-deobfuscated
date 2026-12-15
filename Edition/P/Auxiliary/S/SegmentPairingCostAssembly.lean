@@ -31,9 +31,9 @@ variable {z : ℕ} [Fact (2 ≤ z)] (n) (bit : (TaggedIndex D depth4 × X) × Fi
     F) (g : TaggedIndex D depth4)
 def assembleBits (j : Fin z) : TriBits := fun b => ω (bit ((g, o), j) b)
 def segmentProfile : rowProfile :=
-  (pairCounts (n · · ω) o g, fun row => o097893 (activeSlot row (quarterMin (pairCounts (n · · ω) o g)) fun j =>
+  (pairCounts (n · · ω) o g, fun row => countWhere (activeSlot row (quarterMin (pairCounts (n · · ω) o g)) fun j =>
       centeredMatrixOfCode (assembleBits bit o ω g j)))
-def activeBoolBitCount : ℕ := o097893 fun j : Fin z => j < quarterMin (pairCounts (n · · ω) o g) ∧
+def activeBoolBitCount : ℕ := countWhere fun j : Fin z => j < quarterMin (pairCounts (n · · ω) o g) ∧
     (centeredMatrixOfCode (assembleBits bit o ω g j)).isRight
 
 variable {n} {Γ : ValueContext (Fin z) z}
@@ -161,19 +161,19 @@ section good
 variable {U : Type} [Fintype U] {component2 : R → Option (ℕ × Bool)} {i σ : ℕ} {ω : R ⊕ U × (Bool ⊕ Unit) → F}
 lemma growth_restrict_inl (h : Good σ (extendedStep component2 i) ω) : Good σ component2 fun r => ω (.inl r) := fun j =>
   le_trans (card_le_card_of_injOn Sum.inl (fun r hr => by simpa using hr) Sum.inl_injective.injOn) (h j)
-lemma growth_inr_count_le (h : Good σ (extendedStep component2 i) ω) (b : Bool) : o097893 (fun u => ω (.inr (u, .inl b)) = 1) ≤ σ :=
+lemma growth_inr_count_le (h : Good σ (extendedStep component2 i) ω) (b : Bool) : countWhere (fun u => ω (.inr (u, .inl b)) = 1) ≤ σ :=
   le_trans (card_le_card_of_injOn (fun u => .inr (u, .inl b)) (fun r hr => by simpa using hr)
     fun _ _ _ _ e => by simpa using e) (h (i, b))
 end good
 
-lemma active_bool_bit_count_le {σ : ℕ} {ω : R → F} (h : ∀ b, o097893 (fun u => ω (bit u (.inl b)) = 1) ≤ σ) :
+lemma active_bool_bit_count_le {σ : ℕ} {ω : R → F} (h : ∀ b, countWhere (fun u => ω (bit u (.inl b)) = 1) ≤ σ) :
     ∑ o, ∑ g, activeBoolBitCount n bit o ω g ^ 2 ≤ 2 * (𝒜.z * σ) := by
-  have one : ∀ o g, activeBoolBitCount n bit o ω g ≤ ∑ b, o097893 fun j => ω (bit ((g, o), j) (.inl b)) = 1 := fun o g => by
+  have one : ∀ o g, activeBoolBitCount n bit o ω g ≤ ∑ b, countWhere fun j => ω (bit ((g, o), j) (.inl b)) = 1 := fun o g => by
     simp only [activeBoolBitCount, count_eq_sum_indicator, Fintype.sum_bool, ← sum_add_distrib]
     refine sum_le_sum fun j _ => ?_
     split_ifs with h0 h1 h2 <;> first | omega | exact absurd (flag_of_isRight h0.2) (by simp [assembleBits, *])
   have all : ∑ o, ∑ g, activeBoolBitCount n bit o ω g ≤ 2 * σ := calc
-    _ ≤ ∑ b, o097893 fun u => ω (bit u (.inl b)) = 1 := by
+    _ ≤ ∑ b, countWhere fun u => ω (bit u (.inl b)) = 1 := by
       simp only [count_prod2 (α := TaggedIndex D depth4 × X), Fintype.sum_prod_type (α₂ := X)]
       rw [sum_comm, sum_comm (γ := Bool)]
       exact sum_le_sum fun g _ => by rw [sum_comm]; exact sum_le_sum fun o _ => one o g
@@ -183,7 +183,7 @@ lemma active_bool_bit_count_le {σ : ℕ} {ω : R → F} (h : ∀ b, o097893 (fu
     _ ≤ _ := by simp only [← mul_sum]; nlinarith
 
 lemma link_length_square_sum_le {δ Ψ : ℝ} (hδ : 0 < δ) {σ : ℕ} {ω : R → F} (hn : ∀ k o, n k o ω ≤ 𝒜.z)
-    (h : ∀ b, o097893 (fun u => ω (bit u (.inl b)) = 1) ≤ σ) (hΨ : ∑ k, ∑ o, (n k o ω : ℝ) ^ 2 ≤ Ψ) :
+    (h : ∀ b, countWhere (fun u => ω (bit u (.inl b)) = 1) ≤ σ) (hΨ : ∑ k, ∑ o, (n k o ω : ℝ) ^ 2 ≤ Ψ) :
     ∑ q, ∑ o, (∑ p, ((rowSchedule π cl (n · · ω) (segmentProfile n bit · ω) (fun o =>
         opt (segmentProfile n bit o ω)) q p o).effectiveLength : ℝ)) ^ 2 / convolveMatrix q ≤
       (1 + δ) * (Ψ / 640 + card (TaggedIndex D depth4) * card X) + (1 + δ⁻¹) * (2 * (𝒜.z * σ)) := by
