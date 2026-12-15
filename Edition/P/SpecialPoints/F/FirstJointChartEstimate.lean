@@ -50,7 +50,7 @@ theorem first_joint_of_inputs (cN : scaleFactor5 F) : LinearDescentOfTrivialTors
   obtain ⟨z, hzDef⟩ : ∃ z : Fin a.m → ℂ, z = fun j => I * t j + ((((6 * u j : ℕ) : ℚ) / v j : ℚ) : ℂ) := ⟨_, rfl⟩
   rw [← hzDef] at sh
   have hzImNonneg : ∀ j, 0 ≤ (z j).im := fun j => by rw [hzDef, add_im, ratCast_im, add_zero]; exact im j
-  have f670928 : chartExponential z = p := funext fun j => by
+  have hChartExpEq : chartExponential z = p := funext fun j => by
     rw [hEq36, chartExponential, chartExponential, Siegel2.ex, Siegel2.ex, IsProductDecomp.seq2, ← exp_nat_mul, ← exp_add, hzDef]
     congr 1
     push_cast
@@ -64,7 +64,7 @@ theorem first_joint_of_inputs (cN : scaleFactor5 F) : LinearDescentOfTrivialTors
     rw [Rat.cast_div, Rat.cast_natCast, Rat.cast_natCast, norm_div, Complex.norm_natCast, Complex.norm_natCast, Nat.cast_add, Nat.cast_ofNat]
     linarith [(norm_le_pi_norm (fun j => I * t j) j).trans (norm_imaginary_vector_le t)]) (linear_le_growth (by omega))
   have B := tensorPow_le (k := k) ((matrix_point_norm_two_sided n hx hzImNonneg).2.trans (mul_le_mul_of_nonneg_right (growth_comp_le hzNormLe (o153732 g s 6)) (norm_nonneg _))) (norm_nonneg (Θ (chartExponential z)))
-  rw [← e z _ hzImNonneg sh, f670928] at B
+  rw [← e z _ hzImNonneg sh, hChartExpEq] at B
   have c : ((F^[15] R * F^[15] R + G * (2 * F^[1] R) : ℕ) : ℝ) ≤ b := Nat.cast_le.2 ((o153732 g s 17).trans (iterate_le_of_scale_le g l))
   refine ⟨α, boundedEquivariant_mono hα (iterate_le_of_scale_le g l), le_of_mul_le_mul_right ?_ (Real.exp_pos ((F^[15] R : ℕ) * (F^[15] R : ℕ) * (1 + ‖y‖)))⟩
   calc _ ≤ σ * (F^[9] R : ℕ) * Real.exp (-(2 * ‖t‖)) ^ G := by

@@ -27,10 +27,10 @@ lemma sector_and_auxiliary_inputs (exists_singleton_norm_lower_bound : hCoordBou
     (∀ A ∈ 𝔥, intToRat ε * A * intToRat ε' ∈ 𝔨) → 𝔥 ≤ 𝔨 := by
   by_cases c : 𝔥 ≤ 𝔨
   · exact ⟨1, one_pos, fun _ _ _ _ _ => c⟩
-  obtain ⟨A, hA, n746359⟩ := SetLike.not_le_iff_exists.1 c
+  obtain ⟨A, hA, hANotMem⟩ := SetLike.not_le_iff_exists.1 c
   obtain ⟨T, hT⟩ := ((exists_singleton_norm_lower_bound g).1 𝔨.toSubmodule).2
   obtain ⟨B, hB, t0⟩ : ∃ B ∈ T, (B * A).trace ≠ 0 := by
-    by_contra! h; exact n746359 ((hT A).2 h)
+    by_contra! h; exact hANotMem ((hT A).2 h)
   obtain ⟨a, a0, A', eA⟩ := exists_int_multiple2 A
   obtain ⟨b, hbSpec, B', eB⟩ := exists_int_multiple2 B
   refine ⟨(B' * A').trace.natAbs + 1, Nat.succ_pos _, fun ε ε' h1 h2 h => (t0 ?_).elim⟩

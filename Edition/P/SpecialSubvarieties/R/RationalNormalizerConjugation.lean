@@ -46,13 +46,13 @@ theorem published_result (l1 : coefficientNorm2) : ArithmeticDatumReduction := b
   rintro act exists_nonzero_coefficient g 𝔥 Γ hSubspaceCond hExistsTau hn ⟨F, hF⟩ ⟨N₀, hBaseFactorPos, hN⟩
   obtain ⟨a1, a2, a3, hActionAux⟩ := act g
   have hTauMatrixIff : ∀ τ ∈ siegelProof g, ∀ A, isComplexStructureAt τ A ↔ A = hcLe2 τ := fun τ hτ => ((l1 g).1 τ hτ).2.2.2.2
-  have m768693 : ∀ u : Γ, u.1.1 * u⁻¹.1.1 = 1 := fun u => congrArg (fun x : Γ => x.1.1) (mul_inv_cancel u)
+  have hMulInvEqOne : ∀ u : Γ, u.1.1 * u⁻¹.1.1 = 1 := fun u => congrArg (fun x : Γ => x.1.1) (mul_inv_cancel u)
   have rat : ∀ u : Γ, ∃ (φ : 𝔥 ≃ₗ⁅ℚ⁆ 𝔥) (θ : MatrixFamily g ℝ →ₗ[ℝ] MatrixFamily g ℝ), (∀ A : 𝔥, θ (ψ A.1) = ψ (φ A).1) ∧
       ∀ τ ∈ domain2 𝔥, ∀ Y, isComplexStructureAt τ Y → isComplexStructureAt (symplecticAction u.1.1 τ) (θ Y) := fun u => by
-    obtain ⟨φ, hφ⟩ := exists_lie_equiv_conj (m768693 u) (hn _ u.2) (hn _ u⁻¹.2)
+    obtain ⟨φ, hφ⟩ := exists_lie_equiv_conj (hMulInvEqOne u) (hn _ u.2) (hn _ u⁻¹.2)
     refine ⟨φ, LinearMap.mulLeftRight ℝ (u.1.1, u⁻¹.1.1), hφ, fun τ hτ Y hY => ?_⟩
     obtain ⟨hMem60, hMatEq2, -⟩ := (hActionAux _ u.1.2).2.2 τ hτ.1
-    rw [hTauMatrixIff _ hMem60, hMatEq2, (hTauMatrixIff τ hτ.1 Y).1 hY, inv_eq_right_inv (m768693 u)]
+    rw [hTauMatrixIff _ hMem60, hMatEq2, (hTauMatrixIff τ hτ.1 Y).1 hY, inv_eq_right_inv (hMulInvEqOne u)]
     rfl
   let ι : SubFamily g →* symplecticGroup (Fin g) ℝ := MonoidHom.mk' (fun δ => ⟨graphPoint δ, a2 δ⟩) fun _ _ =>
     Subtype.ext (Matrix.map_mul (f := Int.castRingHom ℝ))
@@ -93,7 +93,7 @@ theorem published_result (l1 : coefficientNorm2) : ArithmeticDatumReduction := b
     have m1 := hH _ ε e1
     have hConjugateSpec := hH (v * γ * v⁻¹) δ' (by
       change v.1.1 * γ.1.1 * v⁻¹.1.1 = _
-      rw [show γ.1.1 = graphPoint δ from e, e2, mul_assoc, m768693, mul_one])
+      rw [show γ.1.1 = graphPoint δ from e, e2, mul_assoc, hMulInvEqOne, mul_one])
     convert H.mul_mem (H.mul_mem m1 hConjugateSpec) (H.inv_mem m1) using 1
     group
 end Siegel4.NormalizerConjugation

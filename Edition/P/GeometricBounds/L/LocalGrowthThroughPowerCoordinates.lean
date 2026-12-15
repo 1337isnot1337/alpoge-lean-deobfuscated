@@ -141,15 +141,15 @@ theorem local_growth_of_gram_and_coordinates : LocalGrowthOfGramAndCoordinates :
     set X := (‖s‖ ^ N) ^ (2 * (((∑ a, scaled_adjoint_product_nonneg (C 0) a : ℕ) : ℝ) * ((e : ℝ) / N) - (m : ℝ) / N))
     set Y := ‖s‖ ^ m
     set A2 := (‖s‖ ^ (e : ℝ)) ^ (2 * ∑ a, scaled_adjoint_product_nonneg (C 0) a)
-    set m768693 := ‖columnMinor (C' s) (C 0)‖
+    set minorNorm := ‖columnMinor (C' s) (C 0)‖
     have hA : A2 * c ≤ A2 * H'.det.re := mul_le_mul_of_nonneg_left hc' (by positivity)
-    have hSqLe : m768693 ^ 2 ≤ (b * Y) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hab'.2 2
+    have hSqLe : minorNorm ^ 2 ≤ (b * Y) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hab'.2 2
     have hbNeZero : b ≠ 0 := hb.ne'
     refine le_of_mul_le_mul_right ?_ (pow_pos hNormPos 2)
-    calc c / b ^ 2 * X * m768693 ^ 2 ≤ c / b ^ 2 * X * (b * Y) ^ 2 := by gcongr
+    calc c / b ^ 2 * X * minorNorm ^ 2 ≤ c / b ^ 2 * X * (b * Y) ^ 2 := by gcongr
       _ = c * (X * Y ^ 2) := by field_simp
       _ = A2 * c := by rw [key]; ring
       _ ≤ A2 * H'.det.re := hA
-      _ = H.det.re * m768693 ^ 2 := heq.symm
+      _ = H.det.re * minorNorm ^ 2 := heq.symm
 
 end ArithmeticCore.MilnorWood2.FiltrationDifferentials

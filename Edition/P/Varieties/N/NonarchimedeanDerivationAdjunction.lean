@@ -21,14 +21,14 @@ theorem sum_le_of_forall_le4 (s : Finset ι) (f : ι → L) {c : ℝ} (c0 : 0 �
 theorem le_sum_of_distinct_valuations (s : Finset ι) (f : ι → L) (h : ∀ j ∈ s, ∀ l ∈ s, f j ≠ 0 → v (f j) = v (f l) → l = j) {j : ι} (m : j ∈ s) :
     v (f j) ≤ v (∑ j ∈ s, f j) := by
   classical
-  obtain ⟨i, m768693, hi⟩ := s.exists_max_image (fun j => v (f j)) ⟨j, m⟩
+  obtain ⟨i, hIMem, hi⟩ := s.exists_max_image (fun j => v (f j)) ⟨j, m⟩
   refine (hi j m).trans ?_
   by_cases z : f i = 0
   · rw [z, map_zero]; exact v.nonneg _
   have r := sum_lt_of_forall_lt3 hNonarch6 (s.erase i) f (v.pos z) fun l hMemErase5 => (hi l (Finset.mem_of_mem_erase hMemErase5)).lt_of_ne fun e =>
-    Finset.ne_of_mem_erase hMemErase5 (h i m768693 l (Finset.mem_of_mem_erase hMemErase5) z e.symm)
+    Finset.ne_of_mem_erase hMemErase5 (h i hIMem l (Finset.mem_of_mem_erase hMemErase5) z e.symm)
   have := hNonarch6 (∑ j ∈ s, f j) (-∑ j ∈ s.erase i, f j)
-  rw [← Finset.add_sum_erase s f m768693, add_neg_cancel_right, map_neg_eq_map, Finset.add_sum_erase s f m768693] at this
+  rw [← Finset.add_sum_erase s f hIMem, add_neg_cancel_right, map_neg_eq_map, Finset.add_sum_erase s f hIMem] at this
   exact (le_max_iff.1 this).resolve_right r.not_ge
 
 theorem derivation_mul_le_one (ξ : Derivation k L L) {a b : L} (p : v a ≤ 1) (q : v b ≤ 1) (p' : v (ξ a) ≤ 1) (q' : v (ξ b) ≤ 1) : v (ξ (a * b)) ≤ 1 := by

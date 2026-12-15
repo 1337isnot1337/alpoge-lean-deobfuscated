@@ -2949,7 +2949,7 @@ theorem basic_bound_from_admissible_frame : BasicBoundFromAdmissibleFrame := by
   have e1 := congrArg (aeval z) hMulDivLeft
   have e2 := congrArg (aeval z) hMulDivRight
   simp only [map_mul, hP0, hQNe27, aeval_C, map_pow, aeval_X] at e1 e2
-  have f670928 : aeval z (P0 / GCDMonoid.gcd P0 denomPoly11) = algebraMap (PadicAlgCl p) F κ * aeval z Ps * z ^ kt /
+  have hEvalQuotEq : aeval z (P0 / GCDMonoid.gcd P0 denomPoly11) = algebraMap (PadicAlgCl p) F κ * aeval z Ps * z ^ kt /
       aeval z (GCDMonoid.gcd P0 denomPoly11) := by
     rw [eq_div_iff ha, mul_comm]; exact e1
   have eq : aeval z (denomPoly11 / GCDMonoid.gcd P0 denomPoly11) = aeval z polyT * z ^ expS / aeval z (GCDMonoid.gcd P0 denomPoly11) := by
@@ -2957,10 +2957,10 @@ theorem basic_bound_from_admissible_frame : BasicBoundFromAdmissibleFrame := by
   refine ⟨P0 / GCDMonoid.gcd P0 denomPoly11, denomPoly11 / GCDMonoid.gcd P0 denomPoly11, isCoprime_div_gcd_div_gcd hQ0Ne, hP, hQ,
     ?_, ?_⟩
   · convert FrameNormalization.mul_mem_frame p h1 h4 using 1
-    rw [f670928, eq]
+    rw [hEvalQuotEq, eq]
     field_simp
   · convert FrameNormalization.mul_mem_frame p h2 h3 using 1
-    rw [f670928, eq]
+    rw [hEvalQuotEq, eq]
     field_simp
 
 end ArithmeticCore.PadicCubicGrowth

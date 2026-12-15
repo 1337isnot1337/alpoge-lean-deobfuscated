@@ -73,7 +73,7 @@ theorem norm_dist_estimates (o : AuxiliaryHypotheses) (hN : NefPairingStatement)
   linarith [hn.hSelfPairingGe]
 
 theorem no_concentration_proof : SelfIntersectionBoundOfInputs := by
-  intro o hPrev m768693 hS L Ω K _ _ _ _ _ t x hb hK A A' hA r κ ν P G D baseVec2 orthVec h B z G' D' hI hn n1 hsub hst
+  intro o hPrev hQuadBound hS L Ω K _ _ _ _ _ t x hb hK A A' hA r κ ν P G D baseVec2 orthVec h B z G' D' hI hn n1 hsub hst
   obtain ⟨hT, hG, hN, hF⟩ : SuccessiveMinimaSplit ∧ ExistsGeneralCaseBasis ∧ UniformBoxBoundStatement ∧ TaggedSpanAndBasis := ⟨o.transversal, o.generation3, o.thin, o.flag⟩
   have hS := norm_dist_estimates o hS L Ω K t x hb hK A A' hA r κ ν P G D baseVec2 orthVec h B z G' D' hI hn n1 hsub
   obtain ⟨a, ha0, ha⟩ := h.flat
@@ -105,7 +105,7 @@ theorem no_concentration_proof : SelfIntersectionBoundOfInputs := by
       Finset.sum_congr rfl fun i _ => by rw [ev, (hBoundEps i).1, (hBoundEps i).2, mul_zero, add_zero]]
     ring
   have hH : 0 < B baseVec2 baseVec2 + 2 * q * B (eval2 K t) baseVec2 := by positivity
-  have key := m768693 L Ω K t x hb hK B hI _ _ G e e' M M' D (baseVec2 + q • eval2 K t) hM hM'.1 (fun i => ?_) (fun N hN' => ?_)
+  have key := hQuadBound L Ω K t x hb hK B hI _ _ G e e' M M' D (baseVec2 + q • eval2 K t) hM hM'.1 (fun i => ?_) (fun N hN' => ?_)
     (HH ▸ hH) (hN L Ω K t x hb hK A A' hA r κ ν P G D baseVec2 orthVec h)
   · rw [HH, Hc] at key
     have hSqLe : (B baseVec2 baseVec2 + (q + δ) * B (eval2 K t) baseVec2) ^ 2 ≤ (B baseVec2 baseVec2 + 2 * q * B (eval2 K t) baseVec2) ^ 2 :=

@@ -39,18 +39,18 @@ theorem logDeriv_completed_hecke_eq {K : Type} [Field K] [NumberField K] (c : He
     funext z
     rw [gammaFactor_eq_gammaR_powers]
   rw [hProdEq]
-  have n746359 := pow_ne_zero (nrRealPlaces K - c.supportSet2.card + nrComplexPlaces K)
+  have hGammaPowNeZero := pow_ne_zero (nrRealPlaces K - c.supportSet2.card + nrComplexPlaces K)
     (Gammaℝ_ne_zero_of_re_pos h0)
   have hPowNeZero := pow_ne_zero (c.supportSet2.card + nrComplexPlaces K) (Gammaℝ_ne_zero_of_re_pos h1)
   have dA := (hGammaDiff2 h0).pow (nrRealPlaces K - c.supportSet2.card + nrComplexPlaces K)
   have hPowDiff := hGammaDiff.pow (c.supportSet2.card + nrComplexPlaces K)
   rw [logDeriv_fun_mul (f := fun z => Gammaℝ z ^ (nrRealPlaces K - c.supportSet2.card +
       nrComplexPlaces K) * Gammaℝ (z + 1) ^ (c.supportSet2.card + nrComplexPlaces K))
-      (g := c.lSeries) s (mul_ne_zero n746359 hPowNeZero) (HeckeCharacter.lSeries_ne_zero c hs) (dA.mul hPowDiff)
+      (g := c.lSeries) s (mul_ne_zero hGammaPowNeZero hPowNeZero) (HeckeCharacter.lSeries_ne_zero c hs) (dA.mul hPowDiff)
       (HeckeCharacter.differentiableAt_lSeries c hs)]
   rw [logDeriv_fun_mul (f := fun z => Gammaℝ z ^ (nrRealPlaces K - c.supportSet2.card +
       nrComplexPlaces K)) (g := fun z => Gammaℝ (z + 1) ^ (c.supportSet2.card + nrComplexPlaces K))
-      s n746359 hPowNeZero dA hPowDiff, logDeriv_fun_pow (hGammaDiff2 h0), logDeriv_fun_pow hGammaDiff]
+      s hGammaPowNeZero hPowNeZero dA hPowDiff, logDeriv_fun_pow (hGammaDiff2 h0), logDeriv_fun_pow hGammaDiff]
   have hB : logDeriv (fun z => Gammaℝ (z + 1)) s = logDeriv Gammaℝ (s + 1) := by
     rw [logDeriv_apply, logDeriv_apply, deriv_comp_add_const]
   have hL : logDeriv c.lSeries s = -LSeries c.twistedMangoldt s := by

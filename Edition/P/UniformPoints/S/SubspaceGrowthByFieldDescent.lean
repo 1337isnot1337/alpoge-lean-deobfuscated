@@ -37,7 +37,7 @@ theorem chain_of_normal [CharZero k] (sum_option_split : BoxStabilityProperties)
   obtain ⟨F', ne, g', j', aevalAlgClosure, r, hRelZero, cn, J', hComplexStruct, N', hThetaBounds, b', l'⟩ := hInduct11 F d down2 g e d0
   obtain ⟨d', lt, e'⟩ := BoxDimensionInduction.drop g F' ne e
   obtain ⟨p, rfl⟩ := Nat.exists_eq_add_of_le' lt.le
-  have f670928 : Algebra.trdeg F F' = p := by
+  have hTrdegEq : Algebra.trdeg F F' = p := by
     have a := trdeg_add_eq F F' (A := K)
     rw [e, e', Nat.cast_add] at a
     exact (Cardinal.add_nat_inj d').1 a
@@ -74,9 +74,9 @@ theorem chain_of_normal [CharZero k] (sum_option_split : BoxStabilityProperties)
   have : IsScalarTower k F' K := .of_algebraMap_eq fun x => by
     rw [IsScalarTower.algebraMap_apply k F F', ← IsScalarTower.algebraMap_apply F F' K, ← IsScalarTower.algebraMap_apply]
   refine ih d' lt F' (by omega) g' e' (j * j') _ _ s (by positivity) (by positivity) s0 hParityK hWeightedBound
-    (fun i i0 v => ((hFieldBound F' p f670928 i i0 v).trans (key i 0 _ (Nat.cast_nonneg _))).trans_eq (by rw [pow_zero, one_mul])) fun _ E q t i i0 v =>
+    (fun i i0 v => ((hFieldBound F' p hTrdegEq i i0 v).trans (key i 0 _ (Nat.cast_nonneg _))).trans_eq (by rw [pow_zero, one_mul])) fun _ E q t i i0 v =>
       (hFieldBound (E.restrictScalars F) (p + q) ?_ i i0 v).trans (key i q _ (Nat.cast_nonneg _))
   have := (faithfulSMul_iff_algebraMap_injective F' E).2 (algebraMap F' E).injective
-  rw [Nat.cast_add, ← f670928, ← t]
+  rw [Nat.cast_add, ← hTrdegEq, ← t]
   exact (trdeg_add_eq F F' (A := E)).symm
 end UniformPoints2.SubspaceGrowth.C

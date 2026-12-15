@@ -147,7 +147,7 @@ theorem height_bound_reduction : SpreadGainImpliesEmbeddingRelation → Homogene
   obtain ⟨i₀, p₀⟩ := hPowW 9
   obtain ⟨i₁, p₁⟩ := hPowW 247
   obtain ⟨J, hJSpec⟩ := hPowW 413
-  obtain ⟨P, weightDenominator, ratIntegersEquivInt, e₀, e₁, pairingBound, f670928, inverseToleranceBound⟩ := f2 W hWGe
+  obtain ⟨P, weightDenominator, ratIntegersEquivInt, e₀, e₁, pairingBound, hP0Eq, inverseToleranceBound⟩ := f2 W hWGe
   obtain ⟨n₁, -, n₃, n₄, hHeightSpec⟩ := large_power_bounds hWGe
   obtain ⟨secondMap, hBound⟩ := hStep K de J f
   have small : ∀ y ∈ T ∪ T.image (commutant_bound_of_pow_sub f), canonicalHeight4 f y ≤ W * (size f / W ^ 1000) := by
@@ -166,7 +166,7 @@ theorem height_bound_reduction : SpreadGainImpliesEmbeddingRelation → Homogene
     rw [canonicalHeight_eq_limit, projCoords] at a
     exact pow_mul_height_le_of_decay hWLowerBound s0 hC a
   obtain ⟨a, b, c, e, hNonzero, X', hX', hCardLe64, rel⟩ := key K σ σ' P _ _ _ (weightDenominator.symm ▸ Nat.pow_le_pow_left hFinrankLe 2) hOneLeDiv
-    (by rw [f670928, ratIntegersEquivInt, Nat.cast_pow]; exact hRest)
+    (by rw [hP0Eq, ratIntegersEquivInt, Nat.cast_pow]; exact hRest)
     ((sup K f _ s2).2 P i₀ i₁ J _ (e₀.trans p₀.symm) (e₁.trans p₁.symm) (pairingBound.trans hJSpec.symm) hIterNe)
   have hHeightGap := card_le_good_image_pairs_add_error fibreCard f secondMap hDeOne (Nat.one_le_pow _ _ hDeOne) hDegLeW (hJSpec.le.trans n₁) n₃ T hX'
     (hCardLe64.trans (Nat.add_le_add_left inverseToleranceBound _))

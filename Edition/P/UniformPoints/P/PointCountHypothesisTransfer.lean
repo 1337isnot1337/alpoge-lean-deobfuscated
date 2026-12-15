@@ -25,10 +25,10 @@ theorem snd (computable_limit_approximation : UniformPoints2.computableHasPrimre
     exact pointCountHypotheses_map φ hl.2.2.2.1
   obtain ⟨n, ln, o⟩ := h.2 σ m C N s r _ (ψ ∘ ρ ∘ e) _ _ _ H l
   have hElimComp : Sum.elim (ψ ∘ κ) (pre (ψ ∘ ρ ∘ e) n) = ψ ∘ Sum.elim κ (pre (ρ ∘ e) n) := (Sum.comp_elim ψ κ (pre (ρ ∘ e) n)).symm
-  have f670928 : ∀ i, point2 N (ψ ∘ κ) (ψ ∘ ρ ∘ e) i = ψ ∘ point2 N κ (ρ ∘ e) i := fun i => funext fun _ => by simp only [point2, Function.comp, map_sum, map_mul]
+  have hPointMapEq : ∀ i, point2 N (ψ ∘ κ) (ψ ∘ ρ ∘ e) i = ψ ∘ point2 N κ (ρ ∘ e) i := fun i => funext fun _ => by simp only [point2, Function.comp, map_sum, map_mul]
   have cf := (exists_finite_generators3 k K χ _ (Sum.elim κ (pre (ρ ∘ e) n))).2
   have e0 := fun x Q => eval_map_comp_eq_zero_iff (ι := Fin N) ψ (ψ := ψ) (RingHom.comp_id ψ).symm x Q
-  simp only [PointCountAlternatives, hElimComp, f670928] at o
+  simp only [PointCountAlternatives, hElimComp, hPointMapEq] at o
   obtain ⟨A, a, b, o⟩ | ⟨u, o⟩ | ⟨P, b, o⟩ | ⟨b, -, a, o⟩ := o
   · obtain ⟨Q, -, rfl⟩ := (cf _).1 n A b
     refine (a ?_).elim

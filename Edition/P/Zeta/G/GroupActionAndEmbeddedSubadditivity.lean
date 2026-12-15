@@ -88,7 +88,7 @@ theorem relBusemann_split_bound_of_close {Λ : X} (hΛ : Λ ∈ S.baseSubmodule)
       dist (S.R Λ (A • a)) (S.R Λ (A • b)) ≤ A * dist a b := fun ha hb => by
     rw [← MetricCone.dist_smul_smul]
     exact S.hNonexpansiveRight Λ hΛ _ _ (cs ha) (cs hb)
-  have n746359 : (0 : ℝ) ≤ A := A.2
+  have hANonneg : (0 : ℝ) ≤ A := A.2
   have hNormY2 : norm2 y ≤ ρ + θ := by linarith [norm_from_zero_le_norm_add_dist3 y y']
   have hZPrimeNormLe : norm2 z' ≤ ρ + θ := by linarith [norm_from_zero_le_norm_add_dist3 z' z, dist_comm z z']
   have hNormBoxUW : norm2 (u ⊞₂ w) ≤ 2 * ρ + θ := by
@@ -100,29 +100,29 @@ theorem relBusemann_split_bound_of_close {Λ : X} (hΛ : Λ ∈ S.baseSubmodule)
   have hDistBoxUW : dist (u ⊞₂ w) (u' ⊞₂ w') ≤ 2 * θ := by linarith [dist_box_eq_of_compatible u w u' w']
   have hSumAux := abs_relBusemann_sub_le_dist_mul S hLambdaMem (mem (cs (hCenteredAdd hRouteSlots hWWeightBound))) (hCenteredAdd hChainY2 hZWeightBound) (hCenteredAdd hYPrime2 hRangeBound3)
   rw [isBetweenAt_self (hCenteredAdd hRouteSlots hWWeightBound)] at hSumAux
-  have hSumProductBound := hSumAux.trans (mul_le_mul hDistBoxYZ (mul_le_mul_of_nonneg_left hNormBoxUW n746359)
-    (mul_nonneg n746359 (normOf_nonneg _)) (by linarith))
+  have hSumProductBound := hSumAux.trans (mul_le_mul hDistBoxYZ (mul_le_mul_of_nonneg_left hNormBoxUW hANonneg)
+    (mul_nonneg hANonneg (normOf_nonneg _)) (by linarith))
   have hSumLambdaAux := abs_relBusemann_sub_point_le S (n := Λ) (mem (cs (hCenteredAdd hRouteSlots hWWeightBound))) (mem (cs (hCenteredAdd hUPrimeWeightBound hConjMap))) (hCenteredAdd hYPrime2 hRangeBound3)
   have hLambdaProductBound := hSumLambdaAux.trans (mul_le_mul hNormBoxYZPrime ((hDistBound7 (hCenteredAdd hRouteSlots hWWeightBound) (hCenteredAdd hUPrimeWeightBound hConjMap)).trans
-    (mul_le_mul_of_nonneg_left hDistBoxUW n746359)) dist_nonneg (by linarith))
+    (mul_le_mul_of_nonneg_left hDistBoxUW hANonneg)) dist_nonneg (by linarith))
   have hFirstAux := abs_relBusemann_sub_le_dist_mul S hLambdaMem (mem (cs hUPrimeWeightBound)) hYPrime2 hChainY2
   rw [isBetweenAt_self hUPrimeWeightBound] at hFirstAux
-  have hYDistBound := hFirstAux.trans (mul_le_mul ((dist_comm y' y).trans_le hDegY4) (mul_le_mul_of_nonneg_left hNormUPrimeLe n746359)
-    (mul_nonneg n746359 (normOf_nonneg _)) hθ)
+  have hYDistBound := hFirstAux.trans (mul_le_mul ((dist_comm y' y).trans_le hDegY4) (mul_le_mul_of_nonneg_left hNormUPrimeLe hANonneg)
+    (mul_nonneg hANonneg (normOf_nonneg _)) hθ)
   have hLambdaAux := abs_relBusemann_sub_point_le S (n := Λ) (mem (cs hUPrimeWeightBound)) (mem (cs hRouteSlots)) hChainY2
   have hYProdBound := hLambdaAux.trans (mul_le_mul hNormY2 ((hDistBound7 hUPrimeWeightBound hRouteSlots).trans
-    (mul_le_mul_of_nonneg_left ((dist_comm u' u).trans_le du) n746359)) dist_nonneg (by linarith))
+    (mul_le_mul_of_nonneg_left ((dist_comm u' u).trans_le du) hANonneg)) dist_nonneg (by linarith))
   have hSecondSumAux := abs_relBusemann_sub_le_dist_mul S hLambdaMem (mem (cs (hCenteredAdd hUPrimeWeightBound hConjMap))) hRangeBound3 hZWeightBound
   rw [isBetweenAt_self (hCenteredAdd hUPrimeWeightBound hConjMap)] at hSecondSumAux
-  have hZDistBound := hSecondSumAux.trans (mul_le_mul ((dist_comm z' z).trans_le hDistZLe2) (mul_le_mul_of_nonneg_left hNormBoxUWPrime n746359)
-    (mul_nonneg n746359 (normOf_nonneg _)) hθ)
+  have hZDistBound := hSecondSumAux.trans (mul_le_mul ((dist_comm z' z).trans_le hDistZLe2) (mul_le_mul_of_nonneg_left hNormBoxUWPrime hANonneg)
+    (mul_nonneg hANonneg (normOf_nonneg _)) hθ)
   have eg := abs_relBusemann_sub_point_le S (n := Λ) (mem (cs (hCenteredAdd hUPrimeWeightBound hConjMap))) (mem (cs (hCenteredAdd hRouteSlots hWWeightBound))) hZWeightBound
   have hZProdBound := eg.trans (mul_le_mul nz ((hDistBound7 (hCenteredAdd hUPrimeWeightBound hConjMap) (hCenteredAdd hRouteSlots hWWeightBound)).trans
-    (mul_le_mul_of_nonneg_left ((dist_comm _ _).trans_le hDistBoxUW) n746359)) dist_nonneg hρ)
+    (mul_le_mul_of_nonneg_left ((dist_comm _ _).trans_le hDistBoxUW) hANonneg)) dist_nonneg hρ)
   have hfin : 2 * θ * (A * (2 * ρ + θ)) + (2 * ρ + θ) * (A * (2 * θ)) + θ * (A * ρ) +
       (ρ + θ) * (A * θ) + θ * (A * (2 * ρ + θ)) + ρ * (A * (2 * θ)) ≤
       A * θ * (20 * ρ + 10 * θ) := by
-    nlinarith [mul_nonneg (mul_nonneg n746359 hθ) hρ, mul_nonneg (mul_nonneg n746359 hθ) hθ]
+    nlinarith [mul_nonneg (mul_nonneg hANonneg hθ) hρ, mul_nonneg (mul_nonneg hANonneg hθ) hθ]
   linarith [(abs_sub_le_iff.1 hSumProductBound).1, (abs_sub_le_iff.1 hLambdaProductBound).1, (abs_sub_le_iff.1 hYDistBound).1,
     (abs_sub_le_iff.1 hYProdBound).1, (abs_sub_le_iff.1 hZDistBound).1, (abs_sub_le_iff.1 hZProdBound).1]
 

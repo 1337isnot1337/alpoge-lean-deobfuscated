@@ -236,7 +236,7 @@ theorem eval_degree_from_pair_bounds : evalDegreeFromPairBounds := by
     simpa only [hEquivSpec, hμ] using this
   obtain ⟨Y, t1, t2, hEstimate13⟩ := hExistsY2 G g r d e h S Γ hc hconn X v₀
   have hPiEq : Y.π = X.π := congrArg PeriodicAnalyticData.π t1
-  have f670928 : Y.pr = X.pr := congrArg PeriodicAnalyticData.pr t1
+  have hPrEq : Y.pr = X.pr := congrArg PeriodicAnalyticData.pr t1
   obtain ⟨y, hyMem, y2⟩ := hExistsKer G g r d e h S Γ hc hconn Y B (hPiEq ▸ hst) fun γ => (hEstimate13 γ).1 ▸ h0 γ
   refine ⟨v₀, Y, B, y, ⟨t1, t2, hEstimate13⟩, hPiEq ▸ hst, fun γ => (hEstimate13 γ).1 ▸ h0 γ, fun ν hν x hx => ?_, hyMem,
     fun p hp => ⟨y2 p hp, fun x hx => ?_⟩⟩
@@ -246,6 +246,6 @@ theorem eval_degree_from_pair_bounds : evalDegreeFromPairBounds := by
     have h2 := (n1 _).2 h1 _ (hB ▸ real_matrix_mem_rational_span hx)
     rwa [trace_cast, Rat.cast_eq_zero, ← hμ] at h2
   · rw [hB] at hx ⊢
-    exact f670928 ▸ (hj x hx).2 p hp
+    exact hPrEq ▸ (hj x hx).2 p hp
 
 end MixedShimura2.AnalyticUniformization

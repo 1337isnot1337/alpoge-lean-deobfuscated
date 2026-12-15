@@ -3486,7 +3486,7 @@ theorem valuation_comap_aux {L F Γ : Type} [Field L] [Field F] [Algebra F L]
   obtain ⟨i, hi, j, hj, hij, heq⟩ := hex
   have hci : p.coeff i ≠ 0 := Polynomial.mem_support_iff.mp hi
   have hcj : p.coeff j ≠ 0 := Polynomial.mem_support_iff.mp hj
-  obtain ⟨m768693, hmi⟩ := hF _ hci
+  obtain ⟨mi, hmi⟩ := hF _ hci
   obtain ⟨mj, hmj⟩ := hF _ hcj
   set x := w a with hx
   have hx0 : x ≠ 0 := by simpa [hx] using ha
@@ -3501,7 +3501,7 @@ theorem valuation_comap_aux {L F Γ : Type} [Field L] [Field F] [Algebra F L]
       rw [← hx] at this
       rw [this, show x ^ j = x ^ i * x ^ d by rw [← pow_add, ← hjEqAdd]]; ac_rfl
     exact mul_right_cancel₀ (pow_ne_zero _ hx0) h1
-  have hxPowEq : x ^ (d * M) = g ^ (m768693 - mj) := by
+  have hxPowEq : x ^ (d * M) = g ^ (mi - mj) := by
     rw [zpow_sub₀ hg, ← hmi, ← hmj, key, mul_pow, pow_mul]
     field_simp
   have hDPos14 : 0 < d := by omega
@@ -3509,7 +3509,7 @@ theorem valuation_comap_aux {L F Γ : Type} [Field L] [Field F] [Algebra F L]
     have := Polynomial.le_natDegree_of_mem_supp j hj
     omega
   obtain ⟨q, hq⟩ := Nat.dvd_factorial hDPos14 hdLeN
-  refine ⟨(m768693 - mj) * q, ?_⟩
+  refine ⟨(mi - mj) * q, ?_⟩
   rw [hq, show d * q * M = d * M * q by ring, pow_mul, hxPowEq, zpow_mul, zpow_natCast]
 
 theorem aeval_option_eq3 {σ : Type} (s : σ → K) (z : K) (P : MvPolynomial (Option σ) k) :

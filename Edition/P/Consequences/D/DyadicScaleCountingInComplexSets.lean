@@ -389,7 +389,7 @@ theorem complex_dyadic_counting_bound : ArchimedeanScaleBound := by
     have pj : (2 : ℝ) ^ (l + j) = 2 ^ l * 2 ^ j := zpow_add₀ two_ne_zero l j
     have hPowTwoSplit : (2 : ℝ) ^ (l + j + 5) = 32 * (2 ^ l * 2 ^ j) := by
       rw [zpow_add₀ two_ne_zero, pj]; norm_num; ring
-    have n746359 : ‖(σ - a) - (σ - b)‖ = ‖a - b‖ := by
+    have hNormSubEq : ‖(σ - a) - (σ - b)‖ = ‖a - b‖ := by
       rw [show (σ - a) - (σ - b) = b - a by ring, norm_sub_rev]
     have hSubDist : ‖(σ - b) - (σ - a)‖ = ‖a - b‖ := by rw [show (σ - b) - (σ - a) = a - b by ring]
     have hMulDist : ‖a * c - b * c‖ = ‖a - b‖ * ‖c‖ := by rw [← sub_mul, norm_mul]
@@ -402,7 +402,7 @@ theorem complex_dyadic_counting_bound : ArchimedeanScaleBound := by
       rw [pj, hPowTwoSplit]
       have : ‖a - b‖ * ‖c‖ ≤ 4 * 2 ^ l * ‖c‖ := mul_le_mul_of_nonneg_right hDistLe hc0.le
       nlinarith
-    have hA := disjoint_ball_masses_le hNu1Nonneg (x := σ - a) (x' := σ - b) (n746359 ▸ r₁) (n746359 ▸ r₂)
+    have hA := disjoint_ball_masses_le hNu1Nonneg (x := σ - a) (x' := σ - b) (hNormSubEq ▸ r₁) (hNormSubEq ▸ r₂)
     have hA' := disjoint_ball_masses_le hNu1Nonneg (x := σ - b) (x' := σ - a) (hSubDist ▸ r₁) (hSubDist ▸ r₂)
     have hB := disjoint_ball_masses_le hNu2Nonneg (x := a * c) (x' := b * c) (hMulDist ▸ r₃) (hMulDist ▸ r₄)
     have hB' := disjoint_ball_masses_le hNu2Nonneg (x := b * c) (x' := a * c) (hMulDistRev ▸ r₃) (hMulDistRev ▸ r₄)

@@ -57,8 +57,8 @@ theorem leftLeaf (a₀ : OptimalSubvarietyInputs) (lv : F.CanonicalHeights2) (tr
       rw [actOn_mul a₀ (MixedShimura2.fixes_low_of_mem_level_group a₀.l hIterateLe) (MixedShimura2.fixes_low_inv a₀.l hRel) _ _ (((L _ p).2 (nm p hp)).2.1 hAckFourLe),
         show modularAction γ₂ δ₂ b₂ = modularAction γ₁ δ₁ b₁ from e2.symm.trans e1, action_inv_cancel4 a₀ hRel _ (lx.2.1 a3)])
   obtain ⟨b, hb, hbSpec, -⟩ := exists_mutual_orbit_mem a₀ (fun _ z => lx.2.1 z.1) (hMemPair hpMem10)
-  obtain ⟨γ', u', δ', v', p₀, f670928, hPeriodEq⟩ := id hbSpec
-  rw [show p₀ = p from f670928] at hPeriodEq
+  obtain ⟨γ', u', δ', v', p₀, hP0EqP, hPeriodEq⟩ := id hbSpec
+  rw [show p₀ = p from hP0EqP] at hPeriodEq
   obtain ⟨b1, b2, first_index_card_le_two_pow_T, hNormPowBound2⟩ := hOrbitMem γ u δ v b hb
   have hbMem2 := lx.2.1 hb.1
   have hPeriodEq2 : hFinMod (specialHull 𝔲 b) b = hFinMod (specialHull 𝔲 p) p := by rw [hPeriodEq]; exact (mm γ' u' δ' v').2.2

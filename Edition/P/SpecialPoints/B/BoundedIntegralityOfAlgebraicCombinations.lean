@@ -151,8 +151,8 @@ theorem bounded_algebraic_relation : scaledIntegralityTransitivity := by
     exact ⟨K, _, this, ‹_›, _, by
       convert (isTranscendenceBasis_equiv (Fintype.equivFin σ)).2 hx using 1; exact Subsingleton.elim _ _⟩
   obtain ⟨φ, hφ⟩ := (BoxAuxIndex.projective_height_properties σ K x hx L).1 T
-  choose p hp f670928 using hw
-  choose u u1 hLeMul3 hProdLe23 using fun i => exists_lift_of_monic_root hx φ (var_mem_rational_hull x) (hp i).1 (a := ν * w i) (by rw [_root_.funext hφ]; exact f670928 i)
+  choose p hp hRootEval using hw
+  choose u u1 hLeMul3 hProdLe23 using fun i => exists_lift_of_monic_root hx φ (var_mem_rational_hull x) (hp i).1 (a := ν * w i) (by rw [_root_.funext hφ]; exact hRootEval i)
   have nu : ∀ i, (ν : K) * (u i / ν) = u i := fun i => mul_div_cancel₀ _ (Nat.cast_ne_zero.2 hCoeffMem.ne')
   have hQuotMem : ∀ i, u i / ν ∈ integralClosureSubring x := fun i => mem_of_natCast_mul_mem2 hCoeffMem (by rw [nu]; exact u1 i)
   obtain ⟨b, hTagBound, hCapacityBound, hCardBound⟩ := exists_lift_of_monic_root hx φ hQuotMem hq.1 (a := a) (by

@@ -244,13 +244,13 @@ theorem normalize_with_positions {K F R L : Type} [Field K] [Field F] [Field R] 
     by_cases z : aeval x l₀ = 0
     · rw [z, zero_mul]
     let p : Fin (n + 1) → K := fun i => aeval x (l i) / aeval x l₀
-    have f670928 : ∀ i, aeval x (l i) = aeval x l₀ * p i := fun i => (mul_div_cancel₀ _ z).symm
+    have hEvalScale : ∀ i, aeval x (l i) = aeval x l₀ * p i := fun i => (mul_div_cancel₀ _ z).symm
     have sp : ∀ Q : MvPolynomial (Fin (n + 1)) K, aeval w Q = 0 → aeval p Q = 0 := fun Q q => by
       obtain ⟨G, hGMem, hG⟩ := hom Q le_rfl l₀ l d₀ d
       have : aeval x G = 0 := hx _ G hGMem (by rw [hG R (aeval ψ) w e', q, mul_zero])
-      rw [hG K (aeval x) p f670928] at this
+      rw [hG K (aeval x) p hEvalScale] at this
       exact (mul_eq_zero.1 this).resolve_left (pow_ne_zero _ z)
-    rw [hH K (aeval x) p f670928, (eval_base_change_eq_zero_iff p P).1 (hP p ((eval_base_change_eq_zero_iff p P₀).2 fun ν => sp _ ((ci P₀).1 ((h₀ P₀).2 dvd_rfl) ν))) μ, mul_zero, mul_zero]
+    rw [hH K (aeval x) p hEvalScale, (eval_base_change_eq_zero_iff p P).1 (hP p ((eval_base_change_eq_zero_iff p P₀).2 fun ν => sp _ ((ci P₀).1 ((h₀ P₀).2 dvd_rfl) ν))) μ, mul_zero, mul_zero]
 
 open IntermediateField in
 theorem up {K F R L σ : Type} [Field K] [Field F] [Field R] [Field L] [Algebra K F] [Algebra K R] [Algebra F L] [Algebra K L] [IsScalarTower K F L]

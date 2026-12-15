@@ -318,19 +318,19 @@ theorem aeval_mem_valuation2 {O : ValuationSubring Ω} (hO : Over k O) (ξ : O �
     have e : (⟨aeval x (C c : MvPolynomial σ k), hc⟩ : O) = ⟨_, hO c⟩ := Subtype.ext (aeval_C _ _)
     rw [e, hξ, aeval_C]
   | add p q ihp ihq =>
-    obtain ⟨hp, f670928⟩ := ihp
+    obtain ⟨hp, hpEq⟩ := ihp
     obtain ⟨hq, eq⟩ := ihq
     have hpq : aeval x (p + q) ∈ O := by rw [map_add]; exact add_mem hp hq
     refine ⟨hpq, ?_⟩
     have e : (⟨aeval x (p + q), hpq⟩ : O) = ⟨_, hp⟩ + ⟨_, hq⟩ := Subtype.ext (map_add _ _ _)
-    rw [e, map_add, f670928, eq, map_add]
+    rw [e, map_add, hpEq, eq, map_add]
   | mul_X p n ihp =>
-    obtain ⟨hp, f670928⟩ := ihp
+    obtain ⟨hp, hpEq⟩ := ihp
     have hpn : aeval x (p * X n) ∈ O := by rw [map_mul, aeval_X]; exact mul_mem hp (hx n)
     refine ⟨hpn, ?_⟩
     have e : (⟨aeval x (p * X n), hpn⟩ : O) = ⟨_, hp⟩ * ⟨x n, hx n⟩ := by
       apply Subtype.ext; simp only [map_mul, aeval_X]; rfl
-    rw [e, map_mul, f670928, map_mul, aeval_X]
+    rw [e, map_mul, hpEq, map_mul, aeval_X]
 theorem exists_graded_extension_with_bounds (k Ω : Type) [Field k] [Field Ω] [Algebra k Ω] : ∃ (K : Type) (_ : Field K) (_ : Algebra k K) (_ : Algebra Ω K)
     (_ : IsScalarTower k Ω K) (_ : IsAlgClosed K) (t : Fin 2 → K), AlgebraicIndependent Ω t := by
   let R := MvPolynomial (Fin 2) Ω

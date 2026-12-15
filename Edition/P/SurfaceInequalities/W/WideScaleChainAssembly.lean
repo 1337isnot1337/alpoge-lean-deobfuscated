@@ -127,10 +127,10 @@ theorem global_bound_of_auxiliary_estimates (exponent_choice_holds : TangentSolu
     (gap_change_proof : GapChangeCriterionOfInputs) (monotonicity_proof : monotoneSubadditiveReduction) (scaling_invariance_proof : InfiniteDepthScalingOfInputs) (plain_facts_proof : CofiniteExtensionDataOfInputs) (large_defect_reduction2 : BoundednessReduction)
     (growth_approximation_of_inputs : GrowthApproximationOfInputs) (growth_bound_of_local_witnesses : globalModelReduction) (pointed_curve_existence_of_inputs : PointedCurveExistenceOfInputs) (logarithmic_data_of_extension_inputs : LogarithmicDataOfExtensionInputs) (finite_sup_bounded_closure : DivisorConeGenerationStatement)
     (finite_span_combination : FiniteSpanCombinationStatement) (wide_scale_reduction_of_inputs : WideScaleReductionOfInputs) (nef_pairing_proof : NefPairingStep) (no_concentration_proof : SelfIntersectionBoundOfInputs) :
-    AuxiliaryHypotheses → IntersectionPairingExistence → LeadingDivisorExistence → LeadingDivisorQuadraticBound → GlobalBoundOfLocalDrop := fun o it state m768693 =>
+    AuxiliaryHypotheses → IntersectionPairingExistence → LeadingDivisorExistence → LeadingDivisorQuadraticBound → GlobalBoundOfLocalDrop := fun o it state hQuadBound =>
   global_bound_of_local_drop_of_inputs o it (growth_approximation_of_inputs o (exponent_choice_holds o) (zero_of_forall o (base_indicator_bound_holds o) (differential_powers_of_jacobian_holds o) (lift_step_holds2 o (separated_by_points_proof o) (lift_step_proof o))
     (scaled_drop_estimate_holds o) (scale_constraint_step_holds o (prefix_scale_bound_holds o)) (package_drop_bound_proof o) (weighted_divisor_step_holds o) (shift_compatible_holds o)) (gap_change_proof o))
     (growth_bound_of_local_witnesses o (gap_change_proof o) (monotonicity_proof o) (scaling_invariance_proof o) (plain_facts_proof o) (large_defect_reduction2 o)) (pointed_curve_existence_of_inputs o) (logarithmic_data_of_extension_inputs o) finite_sup_bounded_closure
-    (wide_scale_reduction_of_inputs o finite_sup_bounded_closure finite_span_combination) (nef_pairing_proof o) (no_concentration_proof o state m768693 (nef_pairing_proof o))
+    (wide_scale_reduction_of_inputs o finite_sup_bounded_closure finite_span_combination) (nef_pairing_proof o) (no_concentration_proof o state hQuadBound (nef_pairing_proof o))
 
 end ArithmeticCore.BogomolovMiyaokaYauTheory.LocalDropAssembly.IsAdmissible9

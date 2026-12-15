@@ -26,9 +26,9 @@ theorem discriminant_estimates_le_bound (g : ℕ) : (g + 1) * (g + 1) ^ g + (g +
 
 theorem degreeGenerated_of_minimal_prime (right_base_of_compatible_forms : polynomialClosureProperties) (hFiberBounds4 : fiberIdealAndSubspaceBounds) (hundred_le_lam : boundedCommonFieldExtension) [Fintype σ] [Fintype τ] (a : card σ ≤ g) (b : card τ ≤ g) (H : σ → MvPolynomial τ Qbar)
     (d : ∀ l, (H l).totalDegree ≤ g) (p : Ideal (MvPolynomial τ Qbar)) [p.IsPrime] (hH : ∀ l, H l ∈ p)
-    (m768693 : ∀ p' : Ideal (MvPolynomial τ Qbar), p'.IsPrime → (∀ l, H l ∈ p') → p' ≤ p → p ≤ p') : degreeGenerated (U 11 g) p := by
+    (hMinimal : ∀ p' : Ideal (MvPolynomial τ Qbar), p'.IsPrime → (∀ l, H l ∈ p') → p' ≤ p → p ≤ p') : degreeGenerated (U 11 g) p := by
   obtain ⟨K, _, _, cl, -, -, un, -⟩ := hundred_le_lam Qbar Qbar
-  obtain ⟨q, hq, hLiftCondition, hLiftRelation⟩ := lift K H p hH m768693
+  obtain ⟨q, hq, hLiftCondition, hLiftRelation⟩ := lift K H p hH hMinimal
   have n := discriminant_estimates_le_bound g
   have s : ∀ l, card (H l).support ≤ (g + 1) ^ g := fun l =>
     (Fintype.card_coe _).trans_le ((support_card_and_exponent_bounds (d l)).trans (Nat.pow_le_pow_right g.succ_pos b))

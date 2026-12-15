@@ -20,21 +20,21 @@ theorem insertion_preserves_reduction : InsertionReductionStep := by
     have := (hEProp e).lower_bound.2 (hE _ e.2).1
     rw [h0, map_zero] at this
     simp at this
-  have m768693 := fun e : E => hMI L Ω F t hB X b S M hM e.1 (c e.1) (C e).m (hc e) (hEProp e).lower_bound (hEProp e).mid
+  have hMidSpec := fun e : E => hMI L Ω F t hB X b S M hM e.1 (c e.1) (C e).m (hc e) (hEProp e).lower_bound (hEProp e).mid
   refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
   · rintro (i | e) c0
     · exact hM.ext i c0
     · exact (hEProp e).verts.ext () c0
   · rintro (i | e) (i' | e') h
     · exact congrArg Sum.inl (hM.inj h)
-    · exact absurd h.symm ((m768693 e').2.1 i)
-    · exact absurd h ((m768693 e).2.1 i')
+    · exact absurd h.symm ((hMidSpec e').2.1 i)
+    · exact absurd h ((hMidSpec e).2.1 i')
     · have h2 : M.IsMidValuation b.1 e'.1 (c e'.1) (C e).m := by
         have := (hEProp e').mid
         change (C e).m = (C e').m at h
         rw [h]
         exact this
-      rcases (m768693 e).2.2.1 e'.1 (c e'.1) (hc e') (hEProp e').lower_bound h2 with h3 | h3
+      rcases (hMidSpec e).2.2.1 e'.1 (c e'.1) (hc e') (hEProp e').lower_bound h2 with h3 | h3
       · exact congrArg Sum.inr (Subtype.ext h3.symm)
       · exact absurd (h3 ▸ e'.2) (hEquivNotMem e)
   · rintro (i | e)

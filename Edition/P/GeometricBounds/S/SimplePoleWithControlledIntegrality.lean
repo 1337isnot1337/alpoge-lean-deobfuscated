@@ -51,15 +51,15 @@ theorem exists_simple_pole_integral_mul [PerfectField k] (c : IntegralClosurePro
   let T : integralClosure (Algebra.adjoin k {t}) K :=
     ⟨t, isIntegral_algebraMap (x := (⟨t, Algebra.self_mem_adjoin_singleton k t⟩ : Algebra.adjoin k {t}))⟩
   obtain ⟨a, ha⟩ := Ideal.dvd_iff_le.2 ((Ideal.span_singleton_le_iff_mem p).2 (show T ∈ p from hValTOne.ge))
-  obtain ⟨e, he, f670928⟩ : ∃ e ∈ a, e ∉ p := by
+  obtain ⟨e, he, heNotMem⟩ : ∃ e ∈ a, e ∉ p := by
     by_contra! H
     have : 1 + 1 ≤ v T.1 := Submodule.mul_induction_on (C := fun x => 1 + 1 ≤ v x.1)
       (ha.le (Ideal.mem_span_singleton_self T))
       (fun r hr s hs => (v.map_mul r.1 s.1).ge.trans' (add_le_add hr (H s hs))) fun _ _ => v.map_le_add
     exact absurd (this.trans hValTOne.le) (by decide)
-  have e0 : e.1 ≠ 0 := fun e0 => f670928 (by rw [show e = 0 from Subtype.ext e0]; exact p.zero_mem)
+  have e0 : e.1 ≠ 0 := fun e0 => heNotMem (by rw [show e = 0 from Subtype.ext e0]; exact p.zero_mem)
   have h1 : (0 : ℤ) ≤ (j e).order := by exact_mod_cast hValOrder _ e0 ▸ hR e
-  have h2 : (j e).order < (1 : ℤ) := by exact_mod_cast hValOrder _ e0 ▸ not_le.1 (show ¬ 1 ≤ v e.1 from f670928)
+  have h2 : (j e).order < (1 : ℤ) := by exact_mod_cast hValOrder _ e0 ▸ not_le.1 (show ¬ 1 ≤ v e.1 from heNotMem)
   refine ⟨e * t⁻¹, by rw [order_map_mul j e0 (inv_ne_zero t0), order_map_inv]; omega,
     by rw [inv_mul_cancel_right₀ t0]; exact e.2, fun P hk hP ⟨y, hy, hyEq⟩ => ?_⟩
   have hyNeZero : y ≠ 0 := by rintro rfl; simp at hyEq
