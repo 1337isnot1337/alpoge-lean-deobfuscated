@@ -234,7 +234,7 @@ theorem isGeodesicRay_smul (x : X) :
   rename_i hrad
   exact hrad s t x
 
--- Project 11 · P.M70436 · lines 30–31
+-- Project 11 · P.M70436 · lines 30–30
 /-- The polar pairings of `n` and `n'` with `z` cancel. The name refers
 to the pair taken together. Its two individual pairings can be nonzero. -/
 def IsConeOrthogonal (n n' z : X) : Prop :=
@@ -242,7 +242,7 @@ def IsConeOrthogonal (n n' z : X) : Prop :=
 
 variable {n n' z : X}
 
--- Project 11 · P.M70436 · lines 30–30
+-- Project 11 · P.M19375 · lines 29–29
 theorem IsConeOrthogonal.symm (h : IsConeOrthogonal n n' z) :
     IsConeOrthogonal n' n z := by
   unfold IsConeOrthogonal at h ⊢
@@ -259,7 +259,7 @@ private theorem coneInner_smul_second (z x : X) (a : ℝ≥0) :
     rw [dist_comm u v, add_comm]
   rw [hcomm z (a • x), coneInner_smul_left, hcomm x z]
 
--- Project 11 · P.M70436 · lines 30–30
+-- Project 11 · P.M19375 · lines 32–33
 -- Project 11 · P.M10674 · lines 70–73
 /-- Scaling the test point preserves orthogonality. -/
 theorem IsConeOrthogonal.smul_right (h : IsConeOrthogonal n n' z)
@@ -267,7 +267,7 @@ theorem IsConeOrthogonal.smul_right (h : IsConeOrthogonal n n' z)
   unfold IsConeOrthogonal at h ⊢
   rw [coneInner_smul_left, coneInner_smul_left, ← mul_add, h, mul_zero]
 
--- Project 11 · P.M70436 · lines 30–30
+-- Project 11 · P.M19375 · lines 34–35
 -- Project 11 · P.M10674 · lines 70–73
 /-- A common scale factor on the pair preserves orthogonality. -/
 theorem IsConeOrthogonal.smul_left (h : IsConeOrthogonal n n' z)
@@ -275,7 +275,7 @@ theorem IsConeOrthogonal.smul_left (h : IsConeOrthogonal n n' z)
   unfold IsConeOrthogonal at h ⊢
   rw [coneInner_smul_second, coneInner_smul_second, ← mul_add, h, mul_zero]
 
--- Project 11 · P.M70436 · lines 30–30
+-- Project 11 · P.M19375 · lines 32–35
 -- Project 11 · P.M10674 · lines 46–46
 theorem IsConeOrthogonal.smul (h : IsConeOrthogonal n n' z)
     (a b : ℝ≥0) : IsConeOrthogonal (a • n) (a • n') (b • z) :=

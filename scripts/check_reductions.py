@@ -445,6 +445,65 @@ end
     ])
 
 
+def opposite_comparisons(directory):
+    """Replay all proofs in P.M19375 with the shared metric-cone operations."""
+    pairs = checked_pairs(lambda module: original(directory, module), "abc-opposite.tsv", ("P.M19375",))
+    aliases = {
+        "w225675": "coneNorm", "w530770": "coneInner", "w809199": "dist_self_box",
+        "w909958": "coneNorm_box_sq", "w986523": "coneNorm_zero", "w603083": "coneNorm_nonneg",
+        "v758105": "dist_sq_eq", "w658576": "smul_box", "v171606": "MetricCone.smul_zero",
+        "w828581": "coneInner_add_le_box", "w206583": "coneInner_self", "w126598": "coneInner_smul_left",
+        "w659468": "coneInner_smul_right", "w044525": "coneInner_comm", "w661912": "box_comm",
+        "w966426": "eq_box_of_coneNorm_le_of_coneInner", "w224828": "box_smul_add",
+        "w087532": "coneInner_zero_right", "w918220": "geodesic_eq_box",
+    }
+
+    def common(text):
+        # Dot notation on the local orthogonality predicate uses the same
+        # numbers as two global inequalities. Preserve those member names.
+        text = text.replace("w903466.w828581", "coneInner_add_le_box").replace("w903466.w933315", "dist_box_le")
+        text = text.replace("v767560.w248633", "ClosedConvex").replace("v767560.w258758", "GeodesicallyConvex")
+        return re.sub(r"(?<!\.)\b\w+\b", lambda m: aliases.get(m[0], m[0]), text)
+
+    # Give the reading versions the archive's precise section telescope.
+    # Three results need no Hadamard space. The other two introduce that
+    # instance after the points. Each wrapper applies its named theorem.
+    adapted = {
+        "IsConeOrthogonal.symm": "(h : IsConeOrthogonal n n' z) : IsConeOrthogonal n' n z := IsConeOrthogonal.symm h",
+        "orthogonal_zero": "(n n' : X) : IsConeOrthogonal n n' 0 := orthogonal_zero n n'",
+        "isClosed_orthogonal": "(n n' : X) : IsClosed {z | IsConeOrthogonal n n' z} := isClosed_orthogonal n n'",
+        "IsConeOrthogonal.smul_right": "(h : IsConeOrthogonal n n' z) (a : ℝ≥0) : IsConeOrthogonal n n' (a • z) := IsConeOrthogonal.smul_right h a",
+        "IsConeOrthogonal.smul_left": "(h : IsConeOrthogonal n n' z) (a : ℝ≥0) : IsConeOrthogonal (a • n) (a • n') z := IsConeOrthogonal.smul_left h a",
+    }
+    wrappers = []
+    for i, (name, proof) in enumerate(adapted.items()):
+        target = "`RationalAbcReading.Lifts.MetricCone." + name + ")"
+        if sum(pair.endswith(target) for pair in pairs) != 1:
+            raise ValueError(f"Missing or ambiguous opposite point comparison for {name}")
+        pairs = [pair.replace(target, f"`compareOpposite{i})") for pair in pairs]
+        wrappers.append(f"theorem compareOpposite{i} {proof}")
+
+    return "\n".join([
+        """
+open RationalAbcReading.Lifts RationalAbcReading.Lifts.HadamardSpace RationalAbcReading.Lifts.MetricCone
+open scoped NNReal
+noncomputable section
+attribute [local simp] coneInner_zero_right coneInner_zero_left
+namespace w357961.w903466
+variable {X : Type*} [MetricSpace X] [MetricCone X]
+""",
+        common(original(directory, "P.M70436", (30, 30))),
+        common(original(directory, "P.M10674", (25, 25), (41, 41))),
+        "variable [HadamardSpace X] {n n' x y z : X}",
+        common(original(directory, "P.M10674", (82, 84))),
+        common(original(directory, "P.M19375", (15, 121))),
+        "end w357961.w903466",
+        "variable {X : Type*} [MetricSpace X] [MetricCone X] [HadamardSpace X] {n n' z : X}",
+        *wrappers,
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
+    ])
+
+
 def metric_comparisons(directory):
     """Bind the existing metric proof replay to the three whole-module ledgers."""
     from check_abc import metric_lifts_comparisons
@@ -521,4 +580,5 @@ SUITES = {
        for name in TRANSFER_GROUPS},
     "metric-lifts": metric_comparisons,
     "abc-orthogonal": orthogonal_comparisons,
+    "abc-opposite": opposite_comparisons,
 }

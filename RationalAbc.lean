@@ -19,6 +19,7 @@ import RationalAbc.LocalEstimate.Pairing
 import RationalAbc.LocalEstimate.GridShifts
 import RationalAbc.LocalEstimate.LiftLength
 import RationalAbc.LocalEstimate.GeometryLifts
+import RationalAbc.LocalEstimate.MeasuredCompletion
 import RationalAbc.LocalEstimate.LowWeightProjection
 import RationalAbc.Certificates
 import RationalAbc.Elimination.Support
@@ -87,6 +88,7 @@ import RationalAbc.Lifts.EquivariantChoice
 import RationalAbc.Lifts.ConeAlgebra
 import RationalAbc.Lifts.ConvexBalls
 import RationalAbc.Lifts.OrthogonalCones
+import RationalAbc.Lifts.OppositePoints
 import RationalAbc.Lifts.SumDefect
 import RationalAbc.Lifts.CompareScales
 import RationalAbc.Lifts.LogScaleBounds

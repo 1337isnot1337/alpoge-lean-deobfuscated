@@ -1117,6 +1117,33 @@ The [four proofs](data/abc-removal.tsv) use [ten further predicates](data/abc-re
 | P.M04806 | [Algebraically closed fields](RationalAbc/Elimination/ClosedFieldElimination.lean#L50). Clear the normalized weights by multiplying by $p^m$ and descend from the ideal power to the ideal. Choosing a nonzero homogeneous component preserves the support and ideal conditions. Its lift needs at most $r$ more units of derivative weight. |
 | P.M63074 | [Descent to the base field](RationalAbc/Elimination/BaseFieldElimination.lean#L127). Choose a linear functional detecting a nonzero coefficient. It commutes with lifting and with multiplication by the original derivative generators, which suffices to descend the certificate. |
 
+## Opposite points and box translations
+
+The [19 opposite-point mappings](data/abc-opposite.tsv) replay P.M19375 with its own predicate for cancellation of the two pairings.
+Five comparisons apply the reading theorems under the original binders.
+Symmetry, the zero test and closedness omit an unused Hadamard hypothesis.
+The two scaling lemmas introduce that hypothesis after the three points.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M19375 | [Opposite points](RationalAbc/Lifts/OppositePoints.lean#L85). Superadditivity gives a nonpositive sum of the two pairings. Where it vanishes, the inequalities for the two signs force additivity. Adding one sign and then the other recovers the point. Translation in either direction cannot increase distances, so each translation is an isometry on this set. |
+
+## Completing measured systems
+
+The [completion ledger](data/abc-measured-completion.tsv) covers 182 declarations in nine modules. The [replay](scripts/check_measured_completion.py) reconstructs the archived proofs in a second namespace with the same 17 concrete [lattice prerequisites](data/abc-lattice-model.tsv). It compares 182 declaration types, 37 definition values and three constructor types after aligning the namespaces. Three explicit namespace resets are preserved, including the dense image predicate and its extension theorem in P.M76425. The lattice prerequisites earn no extra credit in this suite.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M72098 | [Forgetting fresh coordinates](RationalAbc/LocalEstimate/MeasuredCompletion.lean#L159) — A compatible preorder extends to submodules given by finitely many coordinates. If the conclusion and the remaining constraints avoid a fresh injective family, project that family out of the extra constraint. |
+| P.M11853 | [Eliminating formal witnesses](RationalAbc/LocalEstimate/MeasuredCompletion.lean#L341) — Every generator requires its inputs to satisfy a condition implied by generators at smaller depth. Removing a maximal generator preserves each consequence supported away from its outputs. Iterate this step over a finite set. |
+| P.M12098 | [Presenting the quotient model](RationalAbc/LocalEstimate/MeasuredCompletion.lean#L535) — The proposed image of the bottom submodule may be nonzero. Quotient the coefficient module by its one-coordinate null space. The resulting map preserves joins, meets and matrix operations and reflects inclusion of the proposed images. |
+| P.M16174 | [Realizing the compatible order](RationalAbc/LocalEstimate/MeasuredCompletion.lean#L606) — Take tuples of finite linear combinations of formal coordinates whose membership is derivable. To reflect the preorder, introduce a nullary generator and eliminate other witnesses. This gives the surjective morphism via the quotient presentation. |
+| P.M93497 | [Surjectivity on every finite power](RationalAbc/LocalEstimate/MeasuredCompletion.lean#L635) — Expose the realization theorem on submodule models. For each finite index type the map is surjective on admissible submodules, and the given preorder is exactly the pullback of inclusion. |
+| P.M71159 | [Relative length and Cauchy sequences](RationalAbc/LocalEstimate/MeasuredCompletion.lean#L785) — The two directed lengths sum to an extended pseudometric. Order completeness gives convergence for sequences with finite total step length and then completeness for the pseudometric. Conversely, bounded monotone and antitone sequences satisfy the needed Cauchy bounds. |
+| P.M54279 | [The quotient by zero relative length](RationalAbc/LocalEstimate/MeasuredCompletion.lean#L889) — If the model is complete, realize zero directed length as inclusion and descend the lengths along the surjection. Separately, two morphisms to strict complete models admit a unique comparison when the first has dense image and the second rescales lengths by a fixed nonnegative factor. |
+| P.M68011 | [Dense extension by ultralimits](RationalAbc/LocalEstimate/MeasuredCompletion.lean#L1137) — Take the diagonal morphism into a constant ultraproduct along an ultrafilter refining the tail filter on the naturals. Every Cauchy sequence from the original system has a limit there. Pass to the image closure and then the strict quotient. |
+| P.M76425 | [Completion and dense morphisms](RationalAbc/LocalEstimate/MeasuredCompletion.lean#L1198) — The public theorem gives a morphism with dense image into a strict complete model, preserving all relative lengths. A second statement forgets density. The unique extension theorem requires the scaling identity on every finite power. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1197,6 +1224,8 @@ python3 scripts/verification.py abc-constraints ARCHIVE_DIR
 python3 scripts/verification.py abc-lattice-model ARCHIVE_DIR
 python3 scripts/verification.py abc-geometry-lifts ARCHIVE_DIR
 python3 scripts/verification.py abc-removal ARCHIVE_DIR
+python3 scripts/verification.py abc-opposite ARCHIVE_DIR
+python3 scripts/verification.py abc-measured-completion ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
