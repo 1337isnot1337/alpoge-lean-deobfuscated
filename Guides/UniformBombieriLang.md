@@ -2629,6 +2629,408 @@ $$
 where $\nu$ indexes $\xi$ and $\tau$ indexes $z$. This explains why the support cardinality occurs twice: once in the new variables and once in the finite family of summands. The conclusion is $S_{U(2,G)}(z,a(\xi))$.
 For division (lines 350–352), the same quotient closure input at size $G$ is applied directly to the pair $(a,b)$ and the two coordinate polynomials, with the explicit hypothesis $b\ne0$ and the variable-count bound $|\tau|+2\le G$. It gives $S_{U(1,G)}(z,a/b)$, not $S_G(z,a/b)$. In the preparatory theorem the polynomial evaluations have already acquired size $U(2,G)$, so the division raises that budget to $U(3,G)$. Compare [reading evaluation and division lemmas](../Edition/P/UniformPoints/E/EffectiveFieldAndRelationDescent.lean#L327-L357).
 
+### The bounded relation-transfer lemmas for parameter fibres
+
+The transfer in P.M29087 uses three separate conclusions of P.M86320:
+the target fibre has a prime vanishing ideal, the ratio independence
+and relation survive the transfer, and the new coefficient tuple
+can be chosen with the required full kernel inclusion. In the following
+write $k_0=\overline{\mathbb Q}$ and $I(t)=\ker(\operatorname{ev}_t)$
+for evaluation over $k_0$. Write $z\sim_b z'$ for agreement on the
+vanishing of all polynomials satisfying the size predicate at $b$.
+This bounded agreement is not equality of full kernels.
+
+**Polynomial arrays and their evaluations.**
+In [P.M86320 16–54](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86320.lean#L16-L54), for a finite set $M$ of
+finitely supported exponent vectors, the source defines
+$
+[M;e](X)=\sum_{m\in M}e_m X^m.
+$
+If the support of $A$ is contained in $M$, taking $e_m=A_m$
+recovers $A$: the extra summands have zero coefficients.
+Mapping coefficients commutes with this sum of monomials
+(`w524719`), and the corresponding evaluation identity
+`w134021` allows the coefficient array to be viewed in
+the field containing the evaluation tuple.
+The support of the sum is contained in $M$, hence a bound
+on the exponents at one coordinate bounds its individual
+variable degree (`w686402`).
+Evaluation of the coefficient variables in the polynomial
+array with formal coefficients $X_m$ specializes it to
+the array with coefficients $e_m$ (`w578193`).
+An injective field map preserves an evaluation kernel exactly,
+by commutation with evaluation and reflection of zero
+(`w879837`).
+
+If every $m\in M$ has total exponent at most $B$,
+map $m$ to the function $j\mapsto m_j$ into $\operatorname{Fin}(B+1)$.
+Every exponent has the required bound and the map is injective
+by extensionality of finitely supported functions.
+Consequently $|M|\le(B+1)^{|\nu|}$ for the variable index set $\nu$.
+The lemma `box` uses the union of the supports of an entire
+finite polynomial family as $M$, not a separate full exponent box
+for each polynomial. Each member of $M$ actually occurs in some
+support. This latter property is used to bound the distinguished
+exponent of the relation in P.M29087 115–116.
+
+**Vanishing of rational expressions on the nonzero-denominator locus.**
+In [P.M86320 56–85](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86320.lean#L56-L85), take numerators $a_i$,
+one denominator $b$, and a polynomial $P$ on the ratio indices.
+Polynomial induction gives $n$ and a polynomial $Q$ in the
+original variables, chosen independently of the extension field
+and evaluation tuple $\xi$, such that for $b(\xi)\ne0$,
+$
+Q(\xi)=b(\xi)^n P\big((a_i(\xi)/b(\xi))_i\big).
+$
+For constants the pair is $(0,P)$, with the constant interpreted
+in the original variable ring.
+For addition the pairs $(n,Q),(n',Q')$ give
+$(n+n',Qb^{n'}+Q'b^n)$.
+For multiplication by the ratio variable $X_i$ the new pair
+is $(n+1,Qa_i)$.
+The evaluation identity follows from multiplication and cancellation
+in the field under the nonvanishing hypothesis.
+
+Assume $\xi$ realizes the full vanishing ideal of a set $X$
+and $b(\xi)\ne0$.
+Apply the generic-point test to $bQ$, rather than just $Q$.
+At $\xi$, the factor $b(\xi)^{n+1}$ is nonzero, so
+$(bQ)(\xi)=0$ is equivalent to vanishing of the original ratio
+polynomial. At a point $x\in X$ with $b(x)=0$, the extra factor
+makes $(bQ)(x)=0$ automatically. At every other point cancel
+the nonzero power of $b(x)$.
+Thus `v343061` identifies vanishing of the ratio polynomial at
+the generic tuple with vanishing at every $x\in X$ with $b(x)\ne0$.
+The proof does not require the denominator to be nonzero
+everywhere on $X$.
+
+**Realizing a prime kernel with a common fraction field.**
+The lemma `v424036` in [P.M86320 87–106](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86320.lean#L87-L106)
+starts with a prime ideal $\mathfrak p$ of $K[X_\nu]$.
+The field $E$ is the fraction field of the domain
+$K[X_\nu]/\mathfrak p$.
+The tuple $\zeta$ consists of the images of the variable classes.
+Equality of algebra homomorphisms on variables shows that
+evaluation at $\zeta$ is the composite of the quotient map
+and the domain's inclusion into its fraction field.
+The inclusion is injective, so $I_K(\zeta)=\mathfrak p$.
+If the coefficient field and the variable index set are countable,
+the polynomial ring is countable, its quotient is countable,
+and the localization cardinality bound gives countability of $E$.
+For any tuple $x$ in a field $F/K$ with exactly this kernel,
+evaluation factors through an injective homomorphism
+$K[X_\nu]/\mathfrak p\to F$ and extends to its fraction field.
+The resulting map sends $P(\zeta)$ to $P(x)$ for every $P$.
+The equality of kernels, not just one inclusion, is what
+permits this extension to a field embedding.
+
+**Encoding variable coefficients as bounded tests.**
+For a polynomial on parameter and point variables, partial
+evaluation $\operatorname{ev}_z P$ replaces parameter variables
+by their values and leaves the point variables as indeterminates.
+In [P.M86320 110–127](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86320.lean#L110-L127), equality of the
+two algebra maps on both variable blocks gives
+$
+(\operatorname{ev}_z P)(x)=P(z,x).
+$
+In a monomial, substitution of a constant contributes degree zero
+and substitution of a variable contributes degree at most one.
+The degree estimate for the sum of the substituted monomials
+therefore gives $\deg\operatorname{ev}_z P\le\deg P$.
+
+The next construction, [P.M86320 129–149](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86320.lean#L129-L149),
+takes maps $i:M\to\tau$ and $j:\nu\to\tau$ and forms
+a polynomial over $k_0$ in the combined tuple variables:
+$
+G_{i,j}(Z)=\sum_{m\in M}Z_{i(m)}\prod_{l\in\nu}Z_{j(l)}^{m_l}.
+$
+Evaluation at $z$ equals the polynomial array with coefficients
+$z_{i(m)}$, evaluated at the coordinates $z_{j(l)}$.
+The exponent of each encoded monomial is
+$\operatorname{single}(i(m),1)+m.\operatorname{mapDomain}(j)$.
+Even if $j$ identifies indices, the total exponent of the
+second term equals the total exponent of $m$, by the sum formula
+for `mapDomain`. Hence the total degree of each encoded monomial
+is at most $g$ if $|m|<g$.
+Its coefficient is $1$, satisfying the bounded-coefficient predicate.
+If $|\tau|+|M|+2\le g$, the polynomial-closure sum bound gives
+size $U(1,g)$ for $G_{i,j}$ (`w675137`).
+No independent-variable assumption on the chosen coordinate
+maps is needed for this evaluation identity.
+
+In [P.M86320 151–179](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86320.lean#L151-L179), assume
+$z\sim_{U(3,g)}z'$.
+The renaming closure bound transfers a size-$g$ equation
+on two selected coordinate blocks: rename it along the
+map assembling those blocks, then apply the bounded test.
+This is `w568198` and requires the sum of the original
+and combined index counts to be at most $g$.
+The encoded array identity transfers its vanishing and nonvanishing
+(`w801325`).
+For the ratio equations, the source transfers an equality of
+the form
+$
+[M;z\circ i](z\circ j)\,z_l=[M;z\circ i'](z\circ j).
+$
+It applies product closure to $G_{i,j}Z_l$ and to
+$-G_{i',j}$, then sum closure to the difference.
+The two products have size $U(1,U(1,g))$ after enlarging
+the smaller inputs; the sum is bounded by $U(3,g)$
+using the growth composition inequalities.
+This gives `w678029`. In particular quotient identities are
+transferred by equations after clearing the denominator, rather
+than treating division as an operation on bounded polynomials.
+
+**Transporting the zero partial polynomial.**
+In [P.M86320 187–190](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86320.lean#L187-L190), suppose
+$z\sim_{U(9,g)}z'$ and $\operatorname{ev}_{z'} P=0$
+for a size-$g$ polynomial $P$.
+For every point tuple $v$ over the algebraically closed field,
+the equivalence-extension input gives a tuple $v'$ with
+$(z,v)\sim_g(z',v')$, provided the coordinate-count bound holds.
+Since $\operatorname{ev}_{z'}P$ is the zero polynomial,
+$P(z',v')=0$.
+Transfer this equation back to obtain $P(z,v)=0$.
+The polynomial evaluation extensionality theorem over the
+algebraically closed field gives $\operatorname{ev}_z P=0$.
+Thus the conclusion is a polynomial identity, not just
+vanishing at one selected tuple.
+
+**Primality of the target fibre's vanishing ideal.**
+In [P.M86320 195–248](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86320.lean#L195-L248), let $X$ be the
+fibre over $\kappa$ with generic tuple $\xi$, and put
+$X'=\{x:A(\eta,x)=0\ \forall A\in T\}$.
+The size of the equations is at most $s$.
+Write $J=I_K(X')$ for its vanishing ideal over $K$.
+The supplied fibre-ideal bound applies to the set of joint
+parameter/point tuples satisfying the equations of $T$,
+because that set is invariant under size-$s$ agreement.
+It gives at most $U(9,s)$ minimal primes of $J$ and generators
+of degree at most $U(9,s)$ for each of those primes.
+Assume for a contradiction that $J$ is not prime.
+For each minimal prime $\mathfrak q$ choose
+$f_{\mathfrak q}\in\mathfrak q$ with degree at most $U(9,s)$
+and a point $x_{\mathfrak q}\in X'$ at which $f_{\mathfrak q}$
+does not vanish.
+Such a choice is forced by the bounded-generator conclusion:
+if every bounded generator of $\mathfrak q$ vanished on $X'$,
+then $\mathfrak q\subseteq J$, and since $J\subseteq\mathfrak q$
+the equality would make $J$ prime.
+
+Use the common monomial support $M$ of the $f_{\mathfrak q}$,
+with coefficient arrays $e_{\mathfrak q}$.
+The bound on the number of monomials gives
+$
+|M|\le (U(9,s)+1)^s.
+$
+The joint block of all coefficient arrays and all point witnesses
+has index set $\operatorname{MinPrimes}(J)\times(M\sqcup\nu)$
+and size at most $U(9,s)((U(9,s)+1)^s+s)$.
+This is the block to be extended, rather than a single point
+or a single polynomial.
+The explicit hypothesis on $g$ in line 196 allows equivalence
+extension from $\eta$ to $\kappa$ with this whole block.
+Denote the resulting arrays by $\widetilde e_{\mathfrak q}$
+and points by $\widetilde x_{\mathfrak q}$.
+The transferred agreement is at $U(9,U(3,g))$,
+which in particular supplies the size $U(3,g)$ tests.
+
+By the renamed-equation test, each $\widetilde x_{\mathfrak q}$
+is a point of $X$.
+Put $\widetilde f_{\mathfrak q}=[M;\widetilde e_{\mathfrak q}]$.
+The encoded-array test transfers
+$f_{\mathfrak q}(x_{\mathfrak q})\ne0$ to
+$\widetilde f_{\mathfrak q}(\widetilde x_{\mathfrak q})\ne0$.
+Therefore $\widetilde f_{\mathfrak q}(\xi)\ne0$ by the
+generic-point property of $\xi$.
+The product of these values in the field is nonzero,
+so the same generic-point property supplies one point $v\in X$
+at which all $\widetilde f_{\mathfrak q}$ are nonzero.
+It is important that this common point is chosen after
+transferring every polynomial and its witness.
+
+Apply equivalence extension a second time, in the opposite
+direction, from the enlarged tuple at $\kappa$ to the enlarged
+tuple at $\eta$, now adjoining $v$.
+The resulting point $v'$ is in $X'$ by the equation test.
+The product $\prod_{\mathfrak q} f_{\mathfrak q}$ lies in every
+minimal prime of $J$ and hence in its radical.
+Some power of that product belongs to $J$; it vanishes at $v'$.
+Since the evaluation field has no nonzero nilpotents,
+the product itself vanishes, so one factor does.
+The encoded-array test transfers this vanishing back to
+$\widetilde f_{\mathfrak q}(v)=0$.
+This contradicts the common nonvanishing at $v$.
+The proof also handles an empty minimal-prime family:
+the product is then $1$, and the asserted radical vanishing
+at $v'$ is already impossible.
+This establishes `w403806`, with the larger budget needed for
+two successive witness extensions.
+
+**Transferring independence of the selected ratios.**
+In [P.M86320 250–294](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86320.lean#L250-L294), take the two
+parameter/coefficient tuples $z,z'$ and generic tuples $\xi,\xi'$
+for their fibres. The maps $e,i,i'$ select respectively
+the defining-equation parameters, the numerator/denominator
+coefficient arrays on $M$, and the relation coefficients on $M'$.
+Write $A_o=[M;z\circ i(o)]$ and $A'_o=[M;z'\circ i(o)]$.
+Let $b=A_{\mathrm{none}}$, $b'=A'_{\mathrm{none}}$.
+The hypothesis is $b(\xi)\ne0$ together with independence
+of the ratios indexed by the second `some` block, and
+vanishing of the relation on the full option-indexed ratio tuple.
+The joint tuples agree at $U(9,U(9,U(3,g)))$.
+
+First $b'(\xi')\ne0$. Otherwise $b'$ vanishes on all of $X'$.
+For every $y\in X$, extend the parameter agreement by $y$
+to obtain $x\in X'$ with the smaller bounded agreement.
+The membership follows from the defining-equation test,
+and the encoded-array test gives $b(y)=0$.
+The generic-point test would imply $b(\xi)=0$,
+contrary to the hypothesis.
+
+Suppose now that a nonzero polynomial $P'$ over $K$ vanishes
+on the selected ratios at $\xi'$.
+There is no size restriction on $P'$.
+Consider the finite family $\mathcal H$ of all polynomials
+on the parameter/coefficient block and a new ratio block
+satisfying the size predicate at $U(9,U(3,g))$
+whose partial evaluation at $z'$ is not the zero polynomial.
+The finiteness is the supplied bounded-polynomial count,
+used with empty auxiliary index set.
+Over $K$, the product
+$
+P'\prod_{H\in\mathcal H}\operatorname{ev}_{z'}H
+$
+is a nonzero polynomial. Polynomial evaluation extensionality
+therefore supplies a tuple $u$ at which the product is nonzero.
+In particular $P'(u)\ne0$ and all the indicated partial
+polynomials are nonzero at $u$.
+The choice is made using the arbitrary $P'$ as one extra
+factor, not by assuming that $P'$ is one of the bounded tests.
+
+Let $r$ be the selected independent ratio tuple at $\xi$.
+The source establishes agreement at $U(9,U(3,g))$ between
+$(z,r)$ in the field containing $\xi$ and $(z',u)$ in $K$.
+For a bounded joint polynomial $H$, vanishing at $(z,r)$
+implies that $\operatorname{ev}_z H=0$, by independence over $K$.
+The zero-partial-polynomial lemma gives
+$\operatorname{ev}_{z'}H=0$, hence $H(z',u)=0$.
+Conversely, if $H(z',u)=0$, the choice of $u$ forces
+$\operatorname{ev}_{z'}H=0$. The same lemma in reverse
+gives $\operatorname{ev}_z H=0$, and evaluation at $r$ gives zero.
+This proves both directions of agreement, including tests
+that have identically zero partial evaluation.
+
+Use equivalence extension at input size $U(3,g)$ on these
+two enlarged tuples, adjoining the original generic point $\xi$.
+It gives a point $x$ over $K$ on the new side with the
+required smaller agreement.
+Renamed defining equations show $x\in X'$.
+The array nonvanishing test ensures $b'(x)\ne0$.
+For each selected ratio the original identity
+$b(\xi)r_i=A_{\mathrm{some}(\mathrm{some}(i))}(\xi)$
+transfers by the multiplication-equation test to
+$
+b'(x)u_i=A'_{\mathrm{some}(\mathrm{some}(i))}(x).
+$
+Cancel the nonzero denominator.
+The generic ratio vanishing lemma applied to $P'$ and $\xi'$
+now gives $P'(u)=0$, contradicting its selection.
+Therefore the new selected ratios are algebraically independent.
+This argument rules out relations of arbitrary degree, using
+only bounded tests and the additional witness extension.
+
+**Transferring the specified relation.**
+For the second conclusion, [P.M86320 295–305](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86320.lean#L295-L305),
+fix any $x\in X'$ at which $b'(x)\ne0$.
+Extend the bounded agreement from $z'$ to $z$ with both
+$x$ and its full option-indexed tuple of ratios.
+The corresponding point $y$ is in $X$ by the defining equations,
+and $b(y)\ne0$ by the encoded-array test.
+The accompanying ratio block at $y$ equals the true ratios there,
+by the transferred multiplication equations and cancellation.
+The original relation vanishes on this tuple by the generic
+ratio vanishing lemma for $X$.
+Encode the relation using the coefficient array on $M'$.
+Its vanishing transfers to the full ratio tuple at $x$.
+This holds for every $x\in X'$ with nonzero denominator,
+so the generic ratio vanishing lemma for $X'$ gives the
+specified transferred relation at $\xi'$.
+Together these are the two conclusions of `v159054`.
+
+**Choosing coefficient tuples with full kernel inclusion.**
+The remaining lemma `w700363` in
+[P.M86320 308–343](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M86320.lean#L308-L343) begins with a coefficient
+tuple $c$ at $\kappa$, a bounded-defect tuple $\eta$ at $G$,
+and the framework condition at $U(35,U(20,G))$.
+Here $2|\iota|+|\pi|+2\le G$, where $\pi$ indexes $c$.
+The set of joint tuples equivalent to $(\kappa,c)$ at $G$
+is invariant at $G$, by transitivity of bounded agreement.
+The supplied prime-selection input at $G$ therefore gives
+a prime $\mathfrak p\subseteq I(\kappa,c)$ with bounded
+generators at $U(20,G)$, and ensures that tuples satisfying
+the framework condition at $G$ relative to $\mathfrak p$
+belong to that equivalence class.
+
+Realize $\mathfrak p$ as $I(\zeta)$ in a countable fraction
+field $E$ by `v424036`.
+Write $\zeta_0=\zeta\circ\operatorname{inl}$ for the parameter
+block. The source proves the exact equality
+$
+I(\zeta_0)=I(\eta).
+$
+For the forward inclusion, the tuple-and-ideal closure input
+at $U(20,G)$ applies to $\zeta$ and its coordinate projection.
+The projection coordinates are bounded rational expressions
+in $\zeta$ (the corresponding coordinate variables suffice).
+It gives bounded generators of $I(\zeta_0)$ at $U(35,U(20,G))$.
+Each of these vanishes at $\kappa$: rename it to the parameter
+block of $\zeta$, use $\mathfrak p\subseteq I(\kappa,c)$,
+and evaluate. The framework condition at $\kappa$ transfers
+these bounded generators into $I(\eta)$.
+Thus the entire ideal $I(\zeta_0)$ is contained in $I(\eta)$.
+
+For the reverse inclusion, use the bounded generators at $G$
+of $I(\eta)$ itself.
+The full kernel inclusion in the framework condition gives
+vanishing of each such generator at $\kappa$.
+Embed $E$ in $K$ over $k_0$ by the given embedding input;
+the embedded $\zeta$ has kernel exactly $\mathfrak p$.
+The prime-selection conclusion gives size-$G$ agreement
+of this embedded tuple with $(\kappa,c)$.
+Injective renaming of the generator into the joint variables
+preserves its size bound. Its vanishing at $(\kappa,c)$
+therefore transfers to the embedded $\zeta$, hence to $\zeta$.
+This proves inclusion of the bounded generators, and thus
+$I(\eta)\subseteq I(\zeta_0)$.
+
+Realize this common prime kernel in its own countable fraction
+field $k$. The universal maps of `v424036` give embeddings
+$k\to E$ and $k\to K$ sending every polynomial evaluation of
+its generic tuple to the corresponding evaluation at
+$\zeta_0$ and $\eta$.
+Use these embeddings as the $k$-algebra structures.
+The embedding input now supplies $\psi:E\to K$ **over $k$**.
+For every parameter polynomial $P$, compatibility with these
+structures gives $\psi(P(\zeta_0))=P(\eta)$.
+Taking $P$ constant shows compatibility over $k_0$;
+taking $P=X_i$ shows $\psi(\zeta_{0,i})=\eta_i$.
+Consequently the image of the entire tuple is $(\eta,c')$,
+where $c'$ is the image of the other block of $\zeta$.
+Its full kernel is $\mathfrak p$, by injectivity.
+The prime-selection conclusion yields
+$(\kappa,c)\sim_G(\eta,c')$, and the choice of $\mathfrak p$
+gives $I(\eta,c')\subseteq I(\kappa,c)$.
+This is stronger than choosing any tuple satisfying the
+bounded agreement. In P.M29087 the inclusion is restricted
+to the relation-coefficient block before applying general-type
+specialization.
+
+See the [reading array and fraction-field lemmas](../Edition/P/UniformPoints/B/BoundedPolynomialRelationTransfer.lean#L22-L141),
+[encoded tests](../Edition/P/UniformPoints/B/BoundedPolynomialRelationTransfer.lean#L149-L196),
+[primality and ratio transfer](../Edition/P/UniformPoints/B/BoundedPolynomialRelationTransfer.lean#L201-L311),
+and [compatible coefficient realization](../Edition/P/UniformPoints/B/BoundedPolynomialRelationTransfer.lean#L314-L349).
+
 ### Transferring dominance between parameter fibres
 
 The result in [P.M29087 205–221](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-04/src/P/M29087.lean#L205-L221), original `w087040`, reading `uniform_dominance_transfer`, takes a bounded family of equations $T$ and two parameter tuples $\kappa,\eta$ in an algebraically closed uncountable field $K$ over $\overline{\mathbb Q}$. For the parameter index set $\iota$ and ambient dimension $N$, assume $|\iota|+N\le s$ and that every $A\in T$ satisfies `productCoeff s` (P.M16746 24–25). Write $X_\lambda$ for the fibre at $\lambda$. The tuple $\eta$ satisfies the bounded-defect predicate and $\kappa$ satisfies the framework conditions relative to $I(\eta)$ at the prescribed larger budget. The conclusion is that a dominance witness for $X_\kappa$ implies a dominance witness for $X_\eta$. The fibres may differ, and the index of the new witness may change.
