@@ -269,7 +269,7 @@ theorem one_le_gauss_sub_const {t : F} {w : Valuation F Γ} (hw : w ∈ gaussVal
 
 theorem both (S : DirectionalValuationSystem 2 K F D) {A B : F} {M : ℝ} (hA : A ≠ 0) (hDimA : size2 (S.projectedUnitValuation A) = M) (hM : 0 < M)
     (hB : B = 0 ∨ size2 (S.projectedUnitValuation B) ≤ M) (hs : S.projectedUnitValuation (A + B) ≤ 1) : B ≠ 0 ∧ size2 (S.projectedUnitValuation B) = M := by
-  have n746359 : S.projectedUnitValuation A ≠ 0 := (Valuation.ne_zero_iff _).2 hA
+  have hValANeZero : S.projectedUnitValuation A ≠ 0 := (Valuation.ne_zero_iff _).2 hA
   by_contra hc
   have lt : S.projectedUnitValuation B = 0 ∨ size2 (S.projectedUnitValuation B) < size2 (S.projectedUnitValuation A) := by
     by_cases hAltValNe : B = 0
@@ -279,7 +279,7 @@ theorem both (S : DirectionalValuationSystem 2 K F D) {A B : F} {M : ℝ} (hA : 
       · rw [hDimA]; exact lt_of_le_of_ne h fun e => hc ⟨hAltValNe, e⟩
   have := (valuations_add_eq_of_dim_lt S hA lt).1
   rw [this] at hs
-  have := dim_nonpos_of_le_one n746359 hs
+  have := dim_nonpos_of_le_one hValANeZero hs
   linarith
 
 theorem false_of_max_attained_and_sum_small {altIndicator : (F → F) → F} (hF : StructuralData C shiftMap4 t 3 θ) (hF' : StructuralData C altIndicator t 3 θ) (hθ : θ < 0) (htNeZero22 : t ≠ 0)

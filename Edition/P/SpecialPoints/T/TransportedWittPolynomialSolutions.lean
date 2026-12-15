@@ -159,7 +159,7 @@ theorem exists_bounded_algebraic_lift (hx : x ∈ D.X) (hy : y ∈ D.X) : Submod
       rw [RingHom.map_det, show (c.σ : ℂ →+* ℂ).mapMatrix _ = c.s ^ (k * G.1) • of fun a b => G' a b c.y' from Matrix.ext fun a b =>
         ((H.hBlockEnd D K c).2.2.2.1 _ _ _ (hEntry10 a b)).2.2.1, det_smul]
       exact mul_eq_zero_of_right _ z))
-  obtain ⟨O, o, weight_one, hImageEq20, hOSpec⟩ := o097893 H l.m (((l.controlled_approx_of_same_point H).and n).and ((eventually_all.2 fun i => ((H.it D _).2.1 _ l.m (monomialProduct H (j i)).2.1).2.1).and
+  obtain ⟨O, o, weight_one, hImageEq20, hOSpec⟩ := exists_preconnected_polynomialAction_nhds H l.m (((l.controlled_approx_of_same_point H).and n).and ((eventually_all.2 fun i => ((H.it D _).2.1 _ l.m (monomialProduct H (j i)).2.1).2.1).and
     (eventually_all.2 fun a => eventually_all.2 fun b => (h a b).2.1)))
   have t : ∀ x ∈ O, ∀ y ∈ O, ∀ z, polyQbar K k θ θ' ψ J x z ξ → polyQbar K k θ θ' ψ J y z ξ := fun x m y m' z p i =>
     mem_of_superset (weight_one y m').2 ((H.it D _).2.2 _ _ weight_one hImageEq20 (fun u v => ⟨mapped_derivative_holomorphic H (weight_one u v).1 ((o v).2.1 i),

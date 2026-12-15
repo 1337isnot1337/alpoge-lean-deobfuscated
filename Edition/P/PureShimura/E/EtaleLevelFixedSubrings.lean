@@ -51,11 +51,11 @@ theorem exists_right_inverse2 {n : ℕ} {P : matrixSubring2.isChartPlace R N n} 
   simp only [Matrix.mul_apply, of_apply, mul_sub, Finset.sum_sub_distrib, mulVec, dotProduct, one_apply, eq_comm (a := b)]
   split_ifs at k ⊢ <;> linear_combination e - k
 end
-def e721402 (S : Subring W.F) (f : W.F →+* W.F) : S ≃+* S.map f := S.equivMapOfInjective f f.injective
-theorem equivMap_symm_apply {f : W.F →+* W.F} (a : S.map f) : f ((e721402 S f).symm a) = a := congrArg Subtype.val ((e721402 S f).apply_symm_apply a)
+def subringEquivMap (S : Subring W.F) (f : W.F →+* W.F) : S ≃+* S.map f := S.equivMapOfInjective f f.injective
+theorem equivMap_symm_apply {f : W.F →+* W.F} (a : S.map f) : f ((subringEquivMap S f).symm a) = a := congrArg Subtype.val ((subringEquivMap S f).apply_symm_apply a)
 theorem etale_inclusion_of_map_le {f : W.F →+* W.F} {φ : S →+* T} (h : ∀ a, (φ a).1 = f a) (e : S.map f ≤ T) (t : φ.Etale) : (inclusion e).Etale := by
-  rw [show inclusion e = φ.comp (e721402 S f).symm.toRingHom from RingHom.ext fun a => Subtype.ext ((h _).trans (equivMap_symm_apply a)).symm]
-  exact etale_comp4 (.of_bijective (e721402 S f).symm.bijective) t
+  rw [show inclusion e = φ.comp (subringEquivMap S f).symm.toRingHom from RingHom.ext fun a => Subtype.ext ((h _).trans (equivMap_symm_apply a)).symm]
+  exact etale_comp4 (.of_bijective (subringEquivMap S f).symm.bijective) t
 
 theorem sameValue_of_mul_inverse {n : ℕ} {a b c : SquareMatrix n ℤ} (h : sameValueAt M (a * b) 1) (h' : sameValueAt M (b * c) 1) : sameValueAt M a c := by
   have := sameValueAt_trans (sameValueAt_symm (sameValueAt_mul (sameValueAt_refl (A := a)) h')) (mul_assoc a b c ▸ sameValueAt_mul h (sameValueAt_refl (A := c)))

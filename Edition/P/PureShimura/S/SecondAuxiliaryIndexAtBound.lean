@@ -34,7 +34,7 @@ theorem secondAux_of_firstAux {ℱ : ℕ → ℕ} {S : Scheme2} (hGrowth37 : Pur
     rw [hA (fun c p => f c (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem p))) hFixZetaM m₀ c scaleChain.2.1 mv hΨ] at this
     exact ⟨⟨_, _, _, m₀, c⟩, fun x x' v z mk c' => this x x' v z mk (sameValueAt_trans c' (sameValueAt_symm c))⟩
   have hSigmaFixes : ∀ c ∈ PureShimuraBounds2.M.boundedAlgField (ℱ R), σ c = c := fun c p => fx c (le p)
-  obtain ⟨Φ, scaleChain, hPhiSpec, mv⟩ := z₀.positivePowerValues_transport σ _ _ u (fun c p => hSigmaFixes c (PureShimuraBounds2.M.boundedField_mono (hGrowth37.m768693 R) p)) m₀ (C.wf _ _ _ _ m₀).2.2.1
+  obtain ⟨Φ, scaleChain, hPhiSpec, mv⟩ := z₀.positivePowerValues_transport σ _ _ u (fun c p => hSigmaFixes c (PureShimuraBounds2.M.boundedField_mono (hGrowth37.le_apply_self R) p)) m₀ (C.wf _ _ _ _ m₀).2.2.1
   obtain ⟨Ψ, hΨ⟩ := lift (W := W) (ψ := ψ) scaleChain.2.1
   have hPsiCompat : ∀ {M a}, FrobeniusData M → a ∈ W.logT M → W.HasBoundedDuplicationModel σ M (u M) a (Ψ a) := powAct hNCond m₀ scaleChain.2.1 mv hΨ
   have hFiniteExtension : ∀ (a b : W.F) (S : Finset W.F) (L : ℕ), 0 < L → (∀ x x' v, (∀ c ∈ S, ∃ z, W.consistentBlockSum x c z) → C.GaloisCompatibleData σ x x' v →

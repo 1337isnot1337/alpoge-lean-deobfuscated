@@ -26,11 +26,11 @@ theorem selectorValue : MinusculeSetsNormalize := fun r A 𝓜 hActive sym l m z
   obtain ⟨N, hNSpec⟩ := exists_dualPairing hActive sym
   have h : ExpansionTermIndex A := ⟨sym, hActive.two, hActive.neg, hNSpec.pos, by simpa using l, fun S _ n c =>
     coe_eq_univ.1 (hActive.con S n fun i a j => c i a j (mem_univ j))⟩
-  have m768693 : ∀ μ ∈ 𝓜, MultiIndex2 A μ := fun μ a v q => m μ a v (hNSpec.isRoot_of_norm_eq_two q.1)
+  have hMinuscule : ∀ μ ∈ 𝓜, MultiIndex2 A μ := fun μ a v q => m μ a v (hNSpec.isRoot_of_norm_eq_two q.1)
   suffices hReduce A 𝓜 by
     obtain ⟨e, f, a, t⟩ := this
     refine ⟨e, f, fun μ k => (h.withTensor e).induction_on_congruent (fun x => ⟨0, .z, by rw [mulVec_zero, sub_zero]⟩) (fun x _ i => related_trans2 (reflection_step_related x i))
-      (fun x y i p => ?_) ((m768693 μ k).withTensor e) ?_ (a μ k), t⟩
+      (fun x y i p => ?_) ((hMinuscule μ k).withTensor e) ?_ (a μ k), t⟩
     · convert related_trans2 p (reflection_step_related _ i) using 1
       rw [sub_sub, ← mulVec_add, ← Pi.single_add, Pi.sub_apply, show (A.submatrix e e *ᵥ Pi.single i (y i)) i = 2 * y i from
         (dotProduct_single _ _ _).trans (congrArg (· * _) (hActive.two _)), show y i + (y i - 2 * y i) = 0 by ring, Pi.single_zero,
@@ -42,7 +42,7 @@ theorem selectorValue : MinusculeSetsNormalize := fun r A 𝓜 hActive sym l m z
     obtain rfl := Fin.equiv_iff_eq.1 ⟨e⟩
     subst q
     obtain ⟨x, a, d⟩ := z
-    exact of_submatrix_reindex e.symm (t (h.withTensor _) (Set.forall_mem_image.2 fun x a => (m768693 x a).withTensor _)
+    exact of_submatrix_reindex e.symm (t (h.withTensor _) (Set.forall_mem_image.2 fun x a => (hMinuscule x a).withTensor _)
       ⟨_, ⟨x, a, rfl⟩, fun o => d (funext fun i => by simpa using congrFun o (e i))⟩)
   obtain ⟨n, rfl⟩ : ∃ n, r = n + 1 + 1 := ⟨r - 2, by omega⟩
   rcases cartan_matrix_classification _ A hActive with q | q | q | ⟨l, q⟩ | q | q | q | q | q

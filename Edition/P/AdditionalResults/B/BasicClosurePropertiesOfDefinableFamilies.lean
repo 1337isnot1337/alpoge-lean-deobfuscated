@@ -22,7 +22,7 @@ theorem le {M : Γ.α → ℕ} (h : bigN Γ N) (h' : bigN Γ M) : IsFormula Γ f
 theorem sort_unit : IsPrimrecBoundedIndex Γ fun _ => Unit := (K.sort_closure_properties Γ (fun _ => Unit) (fun _ => Unit) fun _ => 0).1
 theorem sort_fin_succ (h : bigN Γ N) : IsPrimrecBoundedIndex Γ fun a => Fin (N a + 1) := (K.sort_closure_properties Γ (fun _ => Unit) (fun _ => Unit) _).2.1 (bound_succ h)
 theorem sort_sum2 (h : IsPrimrecBoundedIndex Γ ι) (h' : IsPrimrecBoundedIndex Γ κ) : IsPrimrecBoundedIndex Γ fun a => ι a ⊕ κ a := (((K.sort_closure_properties Γ ι κ fun _ => 0).2.2.1 h).2.2 h').2
-theorem m768693 : HomogeneousSelfMap Γ (Γ.finiteIndex ι) Sigma.fst := (K.mor Γ ι).2.1
+theorem morphism_finiteIndex_fst : HomogeneousSelfMap Γ (Γ.finiteIndex ι) Sigma.fst := (K.mor Γ ι).2.1
 theorem morphism_sigma_fst2 : HomogeneousSelfMap Γ (Γ.flattenMatrix ι) Sigma.fst := (K.mor Γ ι).2.2.1
 theorem family_snd : Vec2 (Γ.flattenMatrix ι) fun z => z.2 := (K.mor Γ ι).2.2.2.2.1
 theorem morphism_comp3 (m : HomogeneousSelfMap Γ Δ σ) (m' : HomogeneousSelfMap Δ Θ τ) : HomogeneousSelfMap Γ Θ fun c => σ (τ c) := ((K.mor Γ fun _ => Unit).2.2.2.2.2 Δ σ m).1 Θ τ m'
@@ -36,12 +36,12 @@ theorem finiteIndex (m : HomogeneousSelfMap Γ Δ σ) {v : ∀ b, ι (σ b)} (h 
 variable {S T : ∀ a, Set (ι a → ℂ)} {x y : ∀ a, ι a → ℂ}
 theorem constructible_comp (m : HomogeneousSelfMap Γ Δ σ) (h : DefinableSetFamily Γ S) : DefinableSetFamily Δ fun b => S (σ b) := isFormula_comp2 K ((K.mor Γ ι).2.2.2.2.2 Δ σ m).2.2.1 h
 theorem flattenMatrix (m : HomogeneousSelfMap Γ Δ σ) (h : Vec2 Γ x) : Vec2 Δ fun b => x (σ b) :=
-  definable_comp K (finiteIndex K (morphism_comp3 K m (m768693 K (ι := fun b => ι (σ b)))) (K.mor Δ fun b => ι (σ b)).2.2.2.1) h
+  definable_comp K (finiteIndex K (morphism_comp3 K m (morphism_finiteIndex_fst K (ι := fun b => ι (σ b)))) (K.mor Δ fun b => ι (σ b)).2.2.2.1) h
 theorem evalCoeffs {p : ∀ a, ι a ⊕ κ a → ℂ} (h : Vec2 Γ p) : Vec2 Γ fun a => p a ∘ .inl :=
-  definable_comp K (finiteIndex K (ι := fun a => ι a ⊕ κ a) (m768693 K (ι := ι))
+  definable_comp K (finiteIndex K (ι := fun a => ι a ⊕ κ a) (morphism_finiteIndex_fst K (ι := ι))
     ((K.sort_closure_properties (Γ.finiteIndex ι) (fun z => ι z.1) (fun z => κ z.1) fun _ => 0).2.2.2.2.2.2.1 _ (K.mor Γ ι).2.2.2.1).2.1) h
 theorem family_comp_inr {p : ∀ a, ι a ⊕ κ a → ℂ} (h : Vec2 Γ p) : Vec2 Γ fun a => p a ∘ .inr :=
-  definable_comp K (finiteIndex K (ι := fun a => ι a ⊕ κ a) (m768693 K (ι := κ))
+  definable_comp K (finiteIndex K (ι := fun a => ι a ⊕ κ a) (morphism_finiteIndex_fst K (ι := κ))
     ((K.sort_closure_properties (Γ.finiteIndex κ) (fun z => κ z.1) (fun z => ι z.1) fun _ => 0).2.2.2.2.2.2.1 _ (K.mor Γ κ).2.2.2.1).2.2.1) h
 theorem isFormula_eq_zero {F : Γ.α → ℂ} (h : AdmissibleSubspaceSequence Γ F) : IsFormula Γ fun a => F a = 0 :=
   isFormula_of_iff2 (K.termClosure_of_core.1 Γ _ _ h (K.termClosure_of_core.1 Γ F F h h).2.2.2.1).1 fun _ => by rw [sub_self]

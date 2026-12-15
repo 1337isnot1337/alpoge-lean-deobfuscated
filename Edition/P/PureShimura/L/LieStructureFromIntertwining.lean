@@ -111,7 +111,7 @@ theorem gen (ch : PureShimura2.N.BoundedFrobeniusPrime) (idealUnit : PureShimura
     rw [vecMul_eq_sum, ← inv_smul_smul₀ (fun z => hiSpec (z ▸ (consistentBlockSum.topPath hy).2) : ψ (g i) ≠ 0) (c.row u e), this, smul_sum, hEMatrixDef, hφ]
     exact sum_congr rfl fun j _ => by simp [mul_smul]; rfl
   choose ρ hρ using hRowRepresentation
-  obtain ⟨S, hS⟩ := e721402 (μ := μ) hy
+  obtain ⟨S, hS⟩ := exists_specializing_frame (μ := μ) hy
   have nb := regular_eventually_nhds r
   have hFixedPointProp : ∀ y, c.weightedSimplex y → ∀ x, D.bracket2 y *ᵥ x = x → c.AnnihilatesRows y 1 x := fun y r x e =>
     (hLocalProp y r x).2.1.2 fun _ _ => by rw [e, sub_self, mulVec_zero]

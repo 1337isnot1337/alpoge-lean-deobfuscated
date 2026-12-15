@@ -66,8 +66,8 @@ theorem segment_outputs_of_top_no_admissible_block {K F : Type} [Field K] [Field
 
 
 theorem val_const_mul_le {F : Type} [Field F] (w : Valuation F Γ) (c : Fin 4 → F) :
-    n746359 w c = max (max (w (c 0)) (w (c 1))) (max (w (c 2)) (w (c 3))) := by
-  unfold n746359
+    maxCoordValuation w c = max (max (w (c 0)) (w (c 1))) (max (w (c 2)) (w (c 3))) := by
+  unfold maxCoordValuation
   apply le_antisymm
   · refine Finset.sup_le fun i _ => ?_
     fin_cases i <;> simp
@@ -106,12 +106,12 @@ theorem quartic_eval_zeta_expand {F : Type} [Field F] (a : Fin 4 → F) (ζ : F)
       fun i => by fin_cases i <;> simp, fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]⟩
 
 theorem val_coeff_le_max {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F) (ζ : F)
-    (hζ : w ζ = 1) (q : Fin 3 × Bool) : n746359 w (selectedColumn a ζ q) = n746359 w a := by
+    (hζ : w ζ = 1) (q : Fin 3 × Bool) : maxCoordValuation w (selectedColumn a ζ q) = maxCoordValuation w a := by
   obtain ⟨σ, τ, c, hστ, hc, hb⟩ := quartic_eval_zeta_expand a ζ q
   have hw : ∀ i, w (selectedColumn a ζ q i) = w (a (σ i)) := fun i => by
     rw [hb, map_mul]
     rcases hc i with h | h <;> simp [h, hζ]
-  unfold n746359
+  unfold maxCoordValuation
   apply le_antisymm
   · exact Finset.sup_le fun i _ =>
       (hw i).trans_le (Finset.le_sup (f := fun i => w (a i)) (Finset.mem_univ _))
@@ -323,12 +323,12 @@ theorem singular_root_val_eq {K F : Type} [Field K] [Field F] [Algebra K F] (D :
 
 theorem singular_root_unique {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (δ : F → F) (b : Fin 4 → F) (X : Γ)
-    (hs : NondegenerateSolution D b) (hMulLe33 : (8 : F) ≠ 0) (ht : w 2 < 1) (hX : X ≠ 0) (hM : e721402 w b < 1)
+    (hs : NondegenerateSolution D b) (hMulLe33 : (8 : F) ≠ 0) (ht : w 2 < 1) (hX : X ≠ 0) (hM : firstPairMaxRatio w b < 1)
     (hR : ¬ IsAdmissibleBlock D w δ b) (hx : max (normalizedFirstMinor D w b * f670928 D w b) (normalizedCubicMinor D w δ b 2 ^ 2) = X)
     (hn : chartBoundSup D w δ b ≤ w 2 * X) : False := by
   obtain ⟨heq, hNonzero, -, -⟩ := hs
   have hb : ∀ i, w (b i) ≠ 0 := fun i => (Valuation.ne_zero_iff w).mpr (hNonzero i)
-  obtain ⟨n, hnA⟩ : ∃ n, n746359 w b = n := ⟨_, rfl⟩
+  obtain ⟨n, hnA⟩ : ∃ n, maxCoordValuation w b = n := ⟨_, rfl⟩
   obtain ⟨μ, hMu⟩ : ∃ μ, max (w (b 0)) (w (b 1)) = μ := ⟨_, rfl⟩
   have h0 : w (b 0) ≤ μ := hMu ▸ le_max_left _ _
   have h1 : w (b 1) ≤ μ := hMu ▸ le_max_right _ _
@@ -336,7 +336,7 @@ theorem singular_root_unique {K F : Type} [Field K] [Field F] [Algebra K F]
   rw [hnA, hMu] at hBound2
   have hBaseLe14 : w (b 0) ≤ n := hBound2 ▸ le_max_of_le_left h0
   have hnPos21 : 0 < n := lt_of_lt_of_le (zero_lt_iff.mpr (hb 0)) hBaseLe14
-  have hem : e721402 w b = μ / n := by unfold e721402; rw [hnA, hMu]
+  have hem : firstPairMaxRatio w b = μ / n := by unfold firstPairMaxRatio; rw [hnA, hMu]
   have hμ : μ < n := by
     have h := hM
     rw [hem, div_lt_iff₀ hnPos21, one_mul] at h
@@ -408,7 +408,7 @@ theorem singular_root_unique {K F : Type} [Field K] [Field F] [Algebra K F]
   have f1 : w (b 3 * secondChartExpression D δ ![b 1, b 0, b 3, b 2]) ≤ w 2 * X := by
     have h := hk 1
     rw [show kleinFourPermute 1 b = ![b 1, b 0, b 3, b 2] from rfl] at h
-    have hA : n746359 w ![b 1, b 0, b 3, b 2] = n := by
+    have hA : maxCoordValuation w ![b 1, b 0, b 3, b 2] = n := by
       rw [val_const_mul_le]
       show max (max (w (b 1)) (w (b 0))) (max (w (b 3)) (w (b 2))) = n
       rw [h2n, hbThree, max_self, max_eq_right (max_le (h1.trans hMuLeN) (h0.trans hMuLeN))]
@@ -420,7 +420,7 @@ theorem singular_root_unique {K F : Type} [Field K] [Field F] [Algebra K F]
   have f2 : w (b 2 * firstChartExpression D δ ![b 2, b 3, b 0, b 1]) ≤ w 2 * X := by
     have h := hk 2
     rw [show kleinFourPermute 2 b = ![b 2, b 3, b 0, b 1] from rfl] at h
-    have hA : n746359 w ![b 2, b 3, b 0, b 1] = n := by
+    have hA : maxCoordValuation w ![b 2, b 3, b 0, b 1] = n := by
       rw [val_const_mul_le]
       show max (max (w (b 2)) (w (b 3))) (max (w (b 0)) (w (b 1))) = n
       rw [h2n, hbThree, max_self, max_eq_left (max_le (h0.trans hMuLeN) (h1.trans hMuLeN))]
@@ -431,7 +431,7 @@ theorem singular_root_unique {K F : Type} [Field K] [Field F] [Algebra K F]
   have hFrameBound : w (b 3 * firstChartExpression D δ ![b 3, b 2, b 1, b 0]) ≤ w 2 * X := by
     have h := hk 3
     rw [show kleinFourPermute 3 b = ![b 3, b 2, b 1, b 0] from rfl] at h
-    have hA : n746359 w ![b 3, b 2, b 1, b 0] = n := by
+    have hA : maxCoordValuation w ![b 3, b 2, b 1, b 0] = n := by
       rw [val_const_mul_le]
       show max (max (w (b 3)) (w (b 2))) (max (w (b 1)) (w (b 0))) = n
       rw [h2n, hbThree, max_self, max_eq_left (max_le (h1.trans hMuLeN) (h0.trans hMuLeN))]
@@ -512,7 +512,7 @@ theorem singular_root_unique {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem step_height_bound (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
     (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X) (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X) :
-    ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1 := by
+    ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1 := by
   intro q hq
   have hz' : (algebraMap K F z) ^ 8 = -1 := by rw [← map_pow, hz, map_neg, map_one]
   have hζ : S.projectedUnitValuation (algebraMap K F z) = 1 := val_zeta_eq_one _ _ hz'
@@ -520,7 +520,7 @@ theorem step_height_bound (translationBound2 : DyadicOcticApproximationBounds) (
   have hMulLe33 : (8 : F) ≠ 0 := by
     have h : algebraMap K F 8 ≠ 0 := (map_ne_zero _).mpr (by norm_num)
     rwa [map_ofNat] at h
-  have hex : ∃ q, e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1 := ⟨q, hq⟩
+  have hex : ∃ q, firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1 := ⟨q, hq⟩
   obtain ⟨hnR, hxi, hCoverEq3⟩ := ho
   unfold selectedPrimaryBoundSquared at hxi
   unfold selectedSecondaryBound at hCoverEq3
@@ -600,8 +600,8 @@ theorem coeff_shift_val_lt {K F : Type} [Field K] [Field F] [Algebra K F] (D : D
     ring
 
 theorem val_sum_coeff_le {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F)
-    (σ : Fin 4 → Fin 4) (hσ : ∀ i, σ (σ i) = i) : n746359 w (a ∘ σ) = n746359 w a := by
-  unfold n746359
+    (σ : Fin 4 → Fin 4) (hσ : ∀ i, σ (σ i) = i) : maxCoordValuation w (a ∘ σ) = maxCoordValuation w a := by
+  unfold maxCoordValuation
   apply le_antisymm
   · exact Finset.sup_le fun i _ => Finset.le_sup (f := fun i => w (a i)) (Finset.mem_univ (σ i))
   · refine Finset.sup_le fun i _ => ?_
@@ -616,22 +616,22 @@ theorem height_root_val_bound (translationBound2 : DyadicOcticApproximationBound
     (a : Fin 4 → F) (h2 : w 2 < 1) (hap : IsApproximateDerivation2 2 w δ) (hs : NondegenerateSolution D a)
     (hlt : f670928 D w a < normalizedCubicMinorSup D w δ a) : normalizedCubicMinorSup D w δ a ^ 2 ≤ chartBoundSup D w δ a := by
   have hCF : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
-  have hle : ∀ i, w (a i) ≤ n746359 w a := fun i =>
+  have hle : ∀ i, w (a i) ≤ maxCoordValuation w a := fun i =>
     Finset.le_sup (f := fun i => w (a i)) (Finset.mem_univ i)
-  have hMaxNeZero3 : n746359 w a ≠ 0 := by
+  have hMaxNeZero3 : maxCoordValuation w a ≠ 0 := by
     intro h0
     have h := hle 0
     rw [h0] at h
     exact hs.ne 0 ((map_eq_zero w).mp (le_antisymm h zero_le'))
-  have hMaxPowPos3 : ∀ n : ℕ, 0 < n746359 w a ^ n := fun n => zero_lt_iff.mpr (pow_ne_zero n hMaxNeZero3)
+  have hMaxPowPos3 : ∀ n : ℕ, 0 < maxCoordValuation w a ^ n := fun n => zero_lt_iff.mpr (pow_ne_zero n hMaxNeZero3)
   obtain ⟨i0, -, hiMax⟩ :=
     Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty (fun i => w (a i))
-  have hMaxAttained2 : w (a i0) = n746359 w a := hiMax.symm
+  have hMaxAttained2 : w (a i0) = maxCoordValuation w a := hiMax.symm
   obtain ⟨maxIndex6, -, hj0⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty (normalizedCubicMinor D w δ a)
-  have hMinorVal2 : w (m768693 D δ a maxIndex6) = normalizedCubicMinorSup D w δ a * n746359 w a ^ 3 := by
+  have hMinorVal2 : w (m768693 D δ a maxIndex6) = normalizedCubicMinorSup D w δ a * maxCoordValuation w a ^ 3 := by
     have h : normalizedCubicMinorSup D w δ a = normalizedCubicMinor D w δ a maxIndex6 := hj0
     rw [h, normalizedCubicMinor, div_mul_cancel₀ _ (pow_ne_zero 3 hMaxNeZero3)]
-  have hComboBound : ∀ k l, w (derivativeBracket D a k l) ≤ f670928 D w a * n746359 w a ^ 2 := by
+  have hComboBound : ∀ k l, w (derivativeBracket D a k l) ≤ f670928 D w a * maxCoordValuation w a ^ 2 := by
     intro k l
     rw [f670928, div_mul_cancel₀ _ (pow_ne_zero 2 hMaxNeZero3)]
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D a q.1 q.2)) (Finset.mem_univ (k, l))
@@ -656,9 +656,9 @@ theorem height_root_val_bound (translationBound2 : DyadicOcticApproximationBound
     · exact h
   obtain ⟨Y, hY⟩ : ∃ Y : F, Y = 4 * (a 0 ^ 7 * δ (a 0) + a 3 ^ 7 * δ (a 3) - a 1 ^ 7 * δ (a 1) -
       a 2 ^ 7 * δ (a 2)) := ⟨_, rfl⟩
-  have hFourthPowLe2 : ∀ i, w (a i ^ 4) ≤ n746359 w a ^ 4 := fun i => by
+  have hFourthPowLe2 : ∀ i, w (a i ^ 4) ≤ maxCoordValuation w a ^ 4 := fun i => by
     rw [map_pow]; exact pow_le_pow_left' (hle i) 4
-  have hQ : w ((a 0 ^ 4 + a 3 ^ 4 - a 1 ^ 4 - a 2 ^ 4) ^ 2 / 2) ≤ n746359 w a ^ 8 := by
+  have hQ : w ((a 0 ^ 4 + a 3 ^ 4 - a 1 ^ 4 - a 2 ^ 4) ^ 2 / 2) ≤ maxCoordValuation w a ^ 8 := by
     have hIdentity20 : (a 0 ^ 4 + a 3 ^ 4 - a 1 ^ 4 - a 2 ^ 4) ^ 2 / 2 = (a 0 ^ 4 - a 1 ^ 4) *
         (a 0 ^ 4 - a 2 ^ 4) + (a 0 ^ 4 + a 3 ^ 4 - a 1 ^ 4 - a 2 ^ 4) * a 3 ^ 4 := by
       rw [div_eq_iff two_ne_zero]; linear_combination (-1 : F) * hs.eq
@@ -666,11 +666,11 @@ theorem height_root_val_bound (translationBound2 : DyadicOcticApproximationBound
     have hP := w.map_sub_le (hFourthPowLe2 0) (hFourthPowLe2 1)
     have hR := w.map_sub_le (hFourthPowLe2 0) (hFourthPowLe2 2)
     have hSumLe62 := w.map_sub_le (w.map_sub_le (w.map_add_le (hFourthPowLe2 0) (hFourthPowLe2 3)) (hFourthPowLe2 1)) (hFourthPowLe2 2)
-    have hFourthPowBound5 : n746359 w a ^ 4 * n746359 w a ^ 4 = n746359 w a ^ 8 := by rw [← pow_add]
+    have hFourthPowBound5 : maxCoordValuation w a ^ 4 * maxCoordValuation w a ^ 4 = maxCoordValuation w a ^ 8 := by rw [← pow_add]
     refine w.map_add_le ?_ ?_
     · rw [map_mul, ← hFourthPowBound5]; exact mul_le_mul' hP hR
     · rw [map_mul, ← hFourthPowBound5]; exact mul_le_mul' hSumLe62 (hFourthPowLe2 3)
-  have hYBound2 : w Y ≤ n746359 w a ^ 8 := by
+  have hYBound2 : w Y ≤ maxCoordValuation w a ^ 8 := by
     have hRelBounds := (translationBound2 K F w δ h2 hap).1 a hs.eq
     have hsplit : Y = (Y + (a 0 ^ 4 + a 3 ^ 4 - a 1 ^ 4 - a 2 ^ 4) ^ 2 / 2) -
         (a 0 ^ 4 + a 3 ^ 4 - a 1 ^ 4 - a 2 ^ 4) ^ 2 / 2 := by ring
@@ -687,65 +687,65 @@ theorem height_root_val_bound (translationBound2 : DyadicOcticApproximationBound
     linear_combination 4 * hIdentity20
   have hsVal : w s = 1 := by rcases hs1 with rfl | rfl <;> simp
   have htv : w t = 1 := by rcases hDeltaLt3 with rfl | rfl <;> simp
-  have hlhs : w (E i0 * m768693 D δ a maxIndex6) = n746359 w a ^ 7 * (normalizedCubicMinorSup D w δ a * n746359 w a ^ 3) := by
+  have hlhs : w (E i0 * m768693 D δ a maxIndex6) = maxCoordValuation w a ^ 7 * (normalizedCubicMinorSup D w δ a * maxCoordValuation w a ^ 3) := by
     rw [map_mul, hEVal2, hMaxAttained2, hMinorVal2]
-  have hMinorTermBound : w (t * (Y * derivativeBracket D a k l)) ≤ n746359 w a ^ 8 * (f670928 D w a * n746359 w a ^ 2) := by
+  have hMinorTermBound : w (t * (Y * derivativeBracket D a k l)) ≤ maxCoordValuation w a ^ 8 * (f670928 D w a * maxCoordValuation w a ^ 2) := by
     rw [map_mul, htv, one_mul, map_mul]; exact mul_le_mul' hYBound2 (hComboBound k l)
-  have hstrict : n746359 w a ^ 8 * (f670928 D w a * n746359 w a ^ 2) <
-      n746359 w a ^ 7 * (normalizedCubicMinorSup D w δ a * n746359 w a ^ 3) := by
+  have hstrict : maxCoordValuation w a ^ 8 * (f670928 D w a * maxCoordValuation w a ^ 2) <
+      maxCoordValuation w a ^ 7 * (normalizedCubicMinorSup D w δ a * maxCoordValuation w a ^ 3) := by
     rw [pow_eight_mul_rearrange]
     exact mul_lt_mul_of_pos_left (mul_lt_mul_of_pos_right hlt (hMaxPowPos3 3)) (hMaxPowPos3 7)
-  have hDiffEq17 : normalizedCubicMinorSup D w δ a * n746359 w a ^ 3 ≤ w (m768693 D δ a i0) := by
+  have hDiffEq17 : normalizedCubicMinorSup D w δ a * maxCoordValuation w a ^ 3 ≤ w (m768693 D δ a i0) := by
     by_contra hcon
     rw [not_le] at hcon
-    have h1 : w (s * (E maxIndex6 * m768693 D δ a i0)) < n746359 w a ^ 7 * (normalizedCubicMinorSup D w δ a * n746359 w a ^ 3) := by
+    have h1 : w (s * (E maxIndex6 * m768693 D δ a i0)) < maxCoordValuation w a ^ 7 * (normalizedCubicMinorSup D w δ a * maxCoordValuation w a ^ 3) := by
       rw [map_mul, hsVal, one_mul, map_mul, hEVal2]
-      calc w (a maxIndex6) ^ 7 * w (m768693 D δ a i0) ≤ n746359 w a ^ 7 * w (m768693 D δ a i0) :=
+      calc w (a maxIndex6) ^ 7 * w (m768693 D δ a i0) ≤ maxCoordValuation w a ^ 7 * w (m768693 D δ a i0) :=
             mul_le_mul_of_nonneg_right (pow_le_pow_left' (hle maxIndex6) 7) zero_le'
-        _ < n746359 w a ^ 7 * (normalizedCubicMinorSup D w δ a * n746359 w a ^ 3) := mul_lt_mul_of_pos_left hcon (hMaxPowPos3 7)
+        _ < maxCoordValuation w a ^ 7 * (normalizedCubicMinorSup D w δ a * maxCoordValuation w a ^ 3) := mul_lt_mul_of_pos_left hcon (hMaxPowPos3 7)
     have h2' := w.map_add (s * (E maxIndex6 * m768693 D δ a i0)) (t * (Y * derivativeBracket D a k l))
     rw [← hMinorIdentity, hlhs] at h2'
     exact absurd h2' (not_le.mpr (max_lt h1 (lt_of_le_of_lt hMinorTermBound hstrict)))
   obtain ⟨σ, hSigma, hInvolutive, hPermCoord, hmi⟩ := coeff_shift_val_lt D δ a i0
-  have hb : n746359 w (kleinFourPermute i0 a) = n746359 w a := by rw [hPermCoord]; exact val_sum_coeff_le w a σ hInvolutive
-  have hBaseLe14 : w (kleinFourPermute i0 a 0) = n746359 w (kleinFourPermute i0 a) := by
+  have hb : maxCoordValuation w (kleinFourPermute i0 a) = maxCoordValuation w a := by rw [hPermCoord]; exact val_sum_coeff_le w a σ hInvolutive
+  have hBaseLe14 : w (kleinFourPermute i0 a 0) = maxCoordValuation w (kleinFourPermute i0 a) := by
     rw [hb, hPermCoord, Function.comp_apply, hSigma, hMaxAttained2]
-  have hCVarLower : normalizedCubicMinorSup D w δ a * n746359 w a ^ 3 ≤ w (m768693 D δ (kleinFourPermute i0 a) 0) := by
+  have hCVarLower : normalizedCubicMinorSup D w δ a * maxCoordValuation w a ^ 3 ≤ w (m768693 D δ (kleinFourPermute i0 a) 0) := by
     rcases hmi with h | h <;> rw [h]
     · exact hDiffEq17
     · rw [Valuation.map_neg]; exact hDiffEq17
-  have hbx : ∀ i, w (kleinFourPermute i0 a i) ≤ n746359 w a := fun i => by rw [hPermCoord]; exact hle (σ i)
-  have hPermutedMinorBound : ∀ x y, w (derivativeBracket D (kleinFourPermute i0 a) x y) ≤ f670928 D w a * n746359 w a ^ 2 := fun x y => by
+  have hbx : ∀ i, w (kleinFourPermute i0 a i) ≤ maxCoordValuation w a := fun i => by rw [hPermCoord]; exact hle (σ i)
+  have hPermutedMinorBound : ∀ x y, w (derivativeBracket D (kleinFourPermute i0 a) x y) ≤ f670928 D w a * maxCoordValuation w a ^ 2 := fun x y => by
     rw [hPermCoord]; exact hComboBound (σ x) (σ y)
   have hDivBound7 : w (kleinFourPermute i0 a 1 * kleinFourPermute i0 a 2 * derivativeBracket D (kleinFourPermute i0 a) 1 3 * derivativeBracket D (kleinFourPermute i0 a) 2 3) <
       w (m768693 D δ (kleinFourPermute i0 a) 0 ^ 2) := by
     rw [map_pow]
     calc w (kleinFourPermute i0 a 1 * kleinFourPermute i0 a 2 * derivativeBracket D (kleinFourPermute i0 a) 1 3 * derivativeBracket D (kleinFourPermute i0 a) 2 3)
-        ≤ n746359 w a * n746359 w a * (f670928 D w a * n746359 w a ^ 2) * (f670928 D w a * n746359 w a ^ 2) := by
+        ≤ maxCoordValuation w a * maxCoordValuation w a * (f670928 D w a * maxCoordValuation w a ^ 2) * (f670928 D w a * maxCoordValuation w a ^ 2) := by
           simp only [map_mul]
           exact mul_le_mul' (mul_le_mul' (mul_le_mul' (hbx 1) (hbx 2)) (hPermutedMinorBound 1 3)) (hPermutedMinorBound 2 3)
-      _ = (f670928 D w a * n746359 w a ^ 3) ^ 2 := by simp only [pow_succ, pow_zero, one_mul]; ac_rfl
-      _ < (normalizedCubicMinorSup D w δ a * n746359 w a ^ 3) ^ 2 :=
+      _ = (f670928 D w a * maxCoordValuation w a ^ 3) ^ 2 := by simp only [pow_succ, pow_zero, one_mul]; ac_rfl
+      _ < (normalizedCubicMinorSup D w δ a * maxCoordValuation w a ^ 3) ^ 2 :=
           pow_lt_pow_left₀ (mul_lt_mul_of_pos_right hlt (hMaxPowPos3 3)) zero_le' two_ne_zero
       _ ≤ w (m768693 D δ (kleinFourPermute i0 a) 0) ^ 2 := pow_le_pow_left' hCVarLower 2
   have hCVarLe2 : normalizedCubicMinorSup D w δ a ^ 2 ≤ chartBound5 D w δ (kleinFourPermute i0 a) := by
     rw [chartBound5, if_pos hBaseLe14, hb, firstChartExpression, map_div₀, w.map_add_eq_of_lt_left hDivBound7,
       map_pow (w) (kleinFourPermute i0 a 0),
       hBaseLe14, hb, ← mul_div_assoc, le_div_iff₀ (hMaxPowPos3 7)]
-    calc normalizedCubicMinorSup D w δ a ^ 2 * n746359 w a ^ 7 = n746359 w a * (normalizedCubicMinorSup D w δ a * n746359 w a ^ 3) ^ 2 := by
+    calc normalizedCubicMinorSup D w δ a ^ 2 * maxCoordValuation w a ^ 7 = maxCoordValuation w a * (normalizedCubicMinorSup D w δ a * maxCoordValuation w a ^ 3) ^ 2 := by
           simp only [pow_succ, pow_zero, one_mul]; ac_rfl
-      _ ≤ n746359 w a * w (m768693 D δ (kleinFourPermute i0 a) 0 ^ 2) := by
+      _ ≤ maxCoordValuation w a * w (m768693 D δ (kleinFourPermute i0 a) 0 ^ 2) := by
           rw [map_pow]; exact mul_le_mul' le_rfl (pow_le_pow_left' hCVarLower 2)
   exact le_trans hCVarLe2 (Finset.le_sup (f := fun k => chartBound5 D w δ (kleinFourPermute k a)) (Finset.mem_univ i0))
 
 theorem step_coeff_bound (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
     (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X) (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) :
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) :
     X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4 := by
   have h2 : S.projectedUnitValuation 2 < 1 := by simpa using S.small
   have hR := ho.1
-  have hE : ¬ ∃ q, e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1 := fun ⟨q, hq⟩ => hA q hq
+  have hE : ¬ ∃ q, firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1 := fun ⟨q, hq⟩ => hA q hq
   have hxi : selectedPrimaryBoundSquared D S.projectedUnitValuation S.δ0 a (algebraMap K F z) =
       max (f670928 D S.projectedUnitValuation a) (normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a) ^ 4 := by
     unfold selectedPrimaryBoundSquared; rw [dif_neg hR, dif_neg hE]
@@ -796,11 +796,11 @@ theorem alg_eval_val_eq {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem charP_deriv_val_le {p : ℕ} {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem p K F D) (a : Fin 4 → F) (hs : ∀ i, a i ≠ 0)
-    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a) (d : S.Dir) :
+    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a) (d : S.Dir) :
     ∃ N : Γ, N ≠ 0 ∧ ∀ i, S.w d (a i) = N := by
   obtain ⟨j, -, hj⟩ :=
     Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty (fun i => S.projectedUnitValuation (a i))
-  have hj' : n746359 S.projectedUnitValuation a = S.projectedUnitValuation (a j) := hj
+  have hj' : maxCoordValuation S.projectedUnitValuation a = S.projectedUnitValuation (a j) := hj
   refine ⟨S.w d (a j), (Valuation.ne_zero_iff _).mpr (hs j), fun i => ?_⟩
   by_cases hij : a i - a j = 0
   · rw [sub_eq_zero.mp hij]
@@ -816,12 +816,12 @@ theorem charP_deriv_val_le {p : ℕ} {K F : Type} [Field K] [Field F] [Algebra K
     _ = S.w d (a j) := Valuation.map_add_eq_of_lt_right _ h3
 
 theorem val_sub_le_of_b {F : Type} [Field F] (w : Valuation F Γ) (b : Fin 4 → F) (N : Γ)
-    (hN : N ≠ 0) (hb : ∀ k, w (b k) = N) : e721402 w b = 1 := by
-  have hA : n746359 w b = N := by
-    unfold n746359
+    (hN : N ≠ 0) (hb : ∀ k, w (b k) = N) : firstPairMaxRatio w b = 1 := by
+  have hA : maxCoordValuation w b = N := by
+    unfold maxCoordValuation
     simp only [hb]
     exact Finset.sup_const Finset.univ_nonempty N
-  unfold e721402
+  unfold firstPairMaxRatio
   rw [hA, hb 0, hb 1, max_self]
   exact div_self hN
 
@@ -837,9 +837,9 @@ theorem val_add_lt_of_a {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 →
 theorem step_disc_bound (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
     (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X) (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a) :
-    ∀ d q, ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1 := by
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a) :
+    ∀ d q, ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1 := by
   intro d q
   obtain ⟨N, hN, hw⟩ := charP_deriv_val_le S a hs.ne hO d
   rw [val_sub_le_of_b (S.w d) _ N hN
@@ -860,11 +860,11 @@ theorem le_of_dim_eq_of_ord_le {γ γ' : Γ} (h : γ ≠ 0) (h' : γ' ≠ 0) (ho
   · exact absurd (lt_of_dim_lt_right h hl) (not_lt_of_gt hlt)
 
 theorem root_val_ge_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
-    (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a) (d : S.Dir)
-    (i : Fin 4) : S.w d (a i) = n746359 (S.w d) a := by
+    (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a) (d : S.Dir)
+    (i : Fin 4) : S.w d (a i) = maxCoordValuation (S.w d) a := by
   obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
     (fun i => S.projectedUnitValuation (a i))
-  have hk' : n746359 S.projectedUnitValuation a = S.projectedUnitValuation (a k) := hk
+  have hk' : maxCoordValuation S.projectedUnitValuation a = S.projectedUnitValuation (a k) := hk
   have hak : a k ≠ 0 := by
     intro h0
     have := hO k k
@@ -880,22 +880,22 @@ theorem root_val_ge_bound {K F : Type} [Field K] [Field F] [Algebra K F] {D : De
     apply le_of_dim_eq_of_ord_le (by simpa using hz) (by simpa using hak)
       (by rw [S.real2, S.real2])
     rw [← hk']; exact hO j k
-  have hs : n746359 (S.w d) a = S.w d (a k) := by
-    unfold n746359
+  have hs : maxCoordValuation (S.w d) a = S.w d (a k) := by
+    unfold maxCoordValuation
     simp only [hj]
     exact Finset.sup_const Finset.univ_nonempty _
   rw [hj i, hs]
 
 theorem root_val_le_bound {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (ζ : F) (X : Γ) (ht : Top S a ζ X)
-    (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4) (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hC : ∀ d q, ¬ e721402 (S.w d) (selectedColumn a ζ q) < 1)
+    (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4) (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hC : ∀ d q, ¬ firstPairMaxRatio (S.w d) (selectedColumn a ζ q) < 1)
     (hR : ∀ d q, ¬ IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a ζ q)) (d : S.Dir) :
     X ^ 2 ≤ f670928 D (S.w d) a ^ 4 := by
-  have hEqualVal : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a := by
+  have hEqualVal : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a := by
     obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun i => S.projectedUnitValuation (a i))
-    have hk' : n746359 S.projectedUnitValuation a = S.projectedUnitValuation (a k) := hk
+    have hk' : maxCoordValuation S.projectedUnitValuation a = S.projectedUnitValuation (a k) := hk
     intro i
     rw [hk']
     apply Valuation.map_eq_of_sub_lt
@@ -910,14 +910,14 @@ theorem root_val_le_bound {K F : Type} [Field K] [Field F] [Algebra K F]
   obtain ⟨q, -, hq⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
     (fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2))
   set g := derivativeBracket D a q.1 q.2 / (a q.1 * a q.2) with hg
-  have hgBound : ∀ v : Valuation F Γ, (∀ i, v (a i) = n746359 v a) → v g ≤ f670928 D v a := by
+  have hgBound : ∀ v : Valuation F Γ, (∀ i, v (a i) = maxCoordValuation v a) → v g ≤ f670928 D v a := by
     intro v hWitness
     rw [hg, map_div₀, map_mul, hWitness, hWitness, ← pow_two, f670928, div_eq_mul_inv, div_eq_mul_inv]
     exact mul_le_mul_left (Finset.le_sup (f := fun q : Fin 4 × Fin 4 => v (derivativeBracket D a q.1 q.2))
       (Finset.mem_univ q)) _
   have hg0 : S.projectedUnitValuation g = f670928 D S.projectedUnitValuation a := by
     rw [hg, map_div₀, map_mul, hEqualVal, hEqualVal, ← pow_two, f670928]
-    exact congrArg (· / n746359 S.projectedUnitValuation a ^ 2) hq.symm
+    exact congrArg (· / maxCoordValuation S.projectedUnitValuation a ^ 2) hq.symm
   have hY : f670928 D S.projectedUnitValuation a ≠ 0 := by
     intro h0
     apply ht.1.1
@@ -941,8 +941,8 @@ theorem root_val_le_bound {K F : Type} [Field K] [Field F] [Algebra K F]
   exact hgBound (S.w d) (root_val_ge_bound S a hO d)
 
 theorem val_mul_const_eq {F : Type} [Field F] (v : Valuation F Γ) (c : Fin 4 → F) (t : Γ)
-    (h : ∀ i, v (c i) = t) : n746359 v c = t := by
-  unfold n746359
+    (h : ∀ i, v (c i) = t) : maxCoordValuation v c = t := by
+  unfold maxCoordValuation
   simp only [h]
   exact Finset.sup_const Finset.univ_nonempty _
 
@@ -972,7 +972,7 @@ theorem choice_root_exists (choiceAxiom : Choice) {K F : Type} [Field K] [IsAlgC
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K)
     (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4) (d : S.Dir) (q : Fin 3 × Bool)
-    (hem : ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) (g : F)
+    (hem : ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) (g : F)
     (hg : S.w d g = f670928 D S.projectedUnitValuation a) (hgn : S.w d g ≤ o153732 D (S.w d) (selectedColumn a (algebraMap K F z) q)) :
     ¬ IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) q) := by
   intro hR
@@ -1029,14 +1029,14 @@ theorem choice_root_val_bound (choiceAxiom : Choice) {K F : Type} [Field K] [IsA
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D)
     (a : Fin 4 → F) (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a)
     (ht : Top S a (algebraMap K F z) X) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hC : ∀ d q, ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
+    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hC : ∀ d q, ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
     (hL : ∀ d (f : Fin 3), S.w d (![derivativeBracket D a 2 3 / (a 2 * a 3), derivativeBracket D a 1 3 / (a 1 * a 3),
       derivativeBracket D a 1 2 / (a 1 * a 2)] f) = f670928 D S.projectedUnitValuation a) :
     ∀ d q, ¬ IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) q) := by
   intro d q
   have ht' := root_val_ge_bound S a hO d
-  have hCoeffVal3 := ext_coeff_val_eq D (S.w d) a z (n746359 (S.w d) a) (ext_norm_val_le _ z hz) ht' q
+  have hCoeffVal3 := ext_coeff_val_eq D (S.w d) a z (maxCoordValuation (S.w d) a) (ext_norm_val_le _ z hz) ht' q
   refine choice_root_exists choiceAxiom D S a z X hz hs ht hB d q (hC d q) _ (hL d q.1) ?_
   refine le_trans (le_of_eq ?_) hCoeffVal3
   obtain ⟨i, s⟩ := q
@@ -1074,7 +1074,7 @@ theorem prod_equiv_perm_eq {ι : Type} [Fintype ι] (e : ι ≃ ι) (f : ι → 
 theorem coeff_val_lt_root {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (a c u : Fin 4 → F) (e : Fin 4 ≃ Fin 4)
     (hu : ∀ i, D (u i) = 0) (hw : ∀ i, w (u i) = 1) (hc : ∀ i, c i = u i * a (e i)) :
-    n746359 w c = n746359 w a ∧ f670928 D w c = f670928 D w a := by
+    maxCoordValuation w c = maxCoordValuation w a ∧ f670928 D w c = f670928 D w a := by
   have hWitness : ∀ i, w (c i) = w (a (e i)) := fun i => by rw [hc, map_mul, hw, one_mul]
   have hp : ∀ i j, w (derivativeBracket D c i j) = w (derivativeBracket D a (e i) (e j)) := by
     intro i j
@@ -1082,8 +1082,8 @@ theorem coeff_val_lt_root {K F : Type} [Field K] [Field F] [Algebra K F]
       simp only [derivativeBracket, hc, Derivation.leibniz, hu, smul_zero, add_zero, smul_eq_mul]
       ring
     rw [h, map_mul, map_mul, hw, hw, one_mul, one_mul]
-  have hn : n746359 w c = n746359 w a := by
-    unfold n746359
+  have hn : maxCoordValuation w c = maxCoordValuation w a := by
+    unfold maxCoordValuation
     simp only [hWitness]
     exact prod_equiv_perm_eq e (fun i => w (a i))
   refine ⟨hn, ?_⟩
@@ -1095,7 +1095,7 @@ theorem coeff_val_lt_root {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem coeff_val_le_root {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (a : Fin 4 → F) (z : K) (hz : w (algebraMap K F z) = 1) (q : Fin 3 × Bool) :
-    n746359 w (selectedColumn a (algebraMap K F z) q) = n746359 w a ∧ f670928 D w (selectedColumn a (algebraMap K F z) q) = f670928 D w a := by
+    maxCoordValuation w (selectedColumn a (algebraMap K F z) q) = maxCoordValuation w a ∧ f670928 D w (selectedColumn a (algebraMap K F z) q) = f670928 D w a := by
   have hD : D (algebraMap K F z) = 0 := D.map_algebraMap z
   have hu1 : ∀ i, D ((1 : Fin 4 → F) i) = 0 := fun i => by simp
   have hw1 : ∀ i, w ((1 : Fin 4 → F) i) = 1 := fun i => by simp
@@ -1121,19 +1121,19 @@ theorem coeff_val_le_root {K F : Type} [Field K] [Field F] [Algebra K F] (D : De
 theorem step_root_bound (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
     (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X) (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a) (hC : ∀ d q, ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) :
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a) (hC : ∀ d q, ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) :
     S.projectedUnitValuation ((m768693 D S.δ0 a 0 / a 0 ^ 3) ^ 2 + (derivativeBracket D a 1 3 / (a 1 * a 3)) * (derivativeBracket D a 2 3 / (a 2 * a 3))) < f670928 D S.projectedUnitValuation a ^ 2 := by
   have hNonzero := hs.ne
-  have hEqualVal : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a := by
+  have hEqualVal : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a := by
     obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun i => S.projectedUnitValuation (a i))
-    have hk' : n746359 S.projectedUnitValuation a = S.projectedUnitValuation (a k) := hk
+    have hk' : maxCoordValuation S.projectedUnitValuation a = S.projectedUnitValuation (a k) := hk
     intro i
     rw [hk']
     apply Valuation.map_eq_of_sub_lt
     rw [← hk']; exact hO i k
-  have hnA : n746359 S.projectedUnitValuation a ≠ 0 := by rw [← hEqualVal 0]; simpa using hNonzero 0
+  have hnA : maxCoordValuation S.projectedUnitValuation a ≠ 0 := by rw [← hEqualVal 0]; simpa using hNonzero 0
   have h2 : S.projectedUnitValuation 2 < 1 := by simpa using S.small
   have hXLe : X ≤ f670928 D S.projectedUnitValuation a ^ 2 := by
     have h : X ^ 2 ≤ (f670928 D S.projectedUnitValuation a ^ 2) ^ 2 := by rw [hB, ← pow_mul]
@@ -1150,7 +1150,7 @@ theorem step_root_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
   have hCVarLe2 : chartBound5 D S.projectedUnitValuation S.δ0 a ≤ chartBoundSup D S.projectedUnitValuation S.δ0 a := by
     unfold chartBoundSup
     exact Finset.le_sup (f := fun k => chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a)) (Finset.mem_univ 0)
-  have hDecomp : chartBound5 D S.projectedUnitValuation S.δ0 a = n746359 S.projectedUnitValuation a * S.projectedUnitValuation (firstChartExpression D S.δ0 a) := by
+  have hDecomp : chartBound5 D S.projectedUnitValuation S.δ0 a = maxCoordValuation S.projectedUnitValuation a * S.projectedUnitValuation (firstChartExpression D S.δ0 a) := by
     unfold chartBound5; rw [if_pos (hEqualVal 0)]
   have hProdLt10 : S.projectedUnitValuation (firstChartExpression D S.δ0 a * a 0) < f670928 D S.projectedUnitValuation a ^ 2 := by
     rw [map_mul, hEqualVal 0, mul_comm, ← hDecomp]
@@ -1317,30 +1317,30 @@ theorem val_pow_eq_of {F : Type} [Field F] (v : Valuation F Γ) (x y M M0 η P s
 theorem step_val_estimate (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
     (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X) (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a) (hC : ∀ d q, ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) :
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a) (hC : ∀ d q, ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) :
     ∀ q : Fin 3 × Bool, q.1 ≠ 2 → ∀ k,
-      S.projectedUnitValuation (m768693 D S.δ0 (selectedColumn a (algebraMap K F z) q) k - m768693 D S.δ0 a 0) < f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 3 := by
+      S.projectedUnitValuation (m768693 D S.δ0 (selectedColumn a (algebraMap K F z) q) k - m768693 D S.δ0 a 0) < f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3 := by
   intro q hq k
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
-  have hWitness : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a := by
+  have hWitness : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a := by
     obtain ⟨m, -, hm⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun i => S.projectedUnitValuation (a i))
-    have hm' : n746359 S.projectedUnitValuation a = S.projectedUnitValuation (a m) := hm
+    have hm' : maxCoordValuation S.projectedUnitValuation a = S.projectedUnitValuation (a m) := hm
     intro i
     rw [hm']
     apply Valuation.map_eq_of_sub_lt
     rw [← hm']; exact hO i m
-  have hN : n746359 S.projectedUnitValuation a ≠ 0 := by rw [← hWitness 0]; simpa using hs.ne 0
+  have hN : maxCoordValuation S.projectedUnitValuation a ≠ 0 := by rw [← hWitness 0]; simpa using hs.ne 0
   have hep : f670928 D S.projectedUnitValuation a ≠ 0 := by
     intro h0; apply ht.1.1
     have : X ^ 2 = 0 := by rw [hB, h0]; simp
     exact (pow_eq_zero_iff two_ne_zero).mp this
-  have hE : 0 < f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 3 :=
+  have hE : 0 < f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3 :=
     zero_lt_iff.mpr (mul_ne_zero hep (pow_ne_zero _ hN))
   have h2 : S.projectedUnitValuation (2 : F) < 1 := by simpa using S.small
   have h2p : 0 < S.projectedUnitValuation (2 : F) := zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr two_ne_zero)
-  have hjm : ∀ j, S.projectedUnitValuation (m768693 D S.δ0 a j) ≤ f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 3 := by
+  have hjm : ∀ j, S.projectedUnitValuation (m768693 D S.δ0 a j) ≤ f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3 := by
     have hxi := ho.2.1
     unfold selectedPrimaryBoundSquared at hxi
     rw [dif_neg ho.1, dif_neg (fun ⟨q, hq⟩ => hA q hq), hB] at hxi
@@ -1353,50 +1353,50 @@ theorem step_val_estimate (translationBound2 : DyadicOcticApproximationBounds) (
     unfold normalizedCubicMinor at hmn
     exact (div_le_iff₀ (zero_lt_iff.mpr (pow_ne_zero 3 hN))).mp hmn
   obtain ⟨e, he⟩ : ∃ e : F, e = a 0 ^ 4 + a 3 ^ 4 - a 1 ^ 4 - a 2 ^ 4 := ⟨_, rfl⟩
-  have hFourthPowLe2 : ∀ i j, S.projectedUnitValuation (a i ^ 4 - a j ^ 4) < n746359 S.projectedUnitValuation a ^ 4 := fun i j =>
+  have hFourthPowLe2 : ∀ i j, S.projectedUnitValuation (a i ^ 4 - a j ^ 4) < maxCoordValuation S.projectedUnitValuation a ^ 4 := fun i j =>
     val_inv_eq_of S.projectedUnitValuation _ _ _ (hWitness i).le (hWitness j).le (hO i j) 4 (by norm_num)
-  have hPowBound2 : ∀ i, S.projectedUnitValuation (a i ^ 4) ≤ n746359 S.projectedUnitValuation a ^ 4 := fun i => by rw [map_pow, hWitness]
-  have hc : S.projectedUnitValuation (a 1 ^ 4 + a 2 ^ 4 - a 0 ^ 4) ≤ n746359 S.projectedUnitValuation a ^ 4 :=
+  have hPowBound2 : ∀ i, S.projectedUnitValuation (a i ^ 4) ≤ maxCoordValuation S.projectedUnitValuation a ^ 4 := fun i => by rw [map_pow, hWitness]
+  have hc : S.projectedUnitValuation (a 1 ^ 4 + a 2 ^ 4 - a 0 ^ 4) ≤ maxCoordValuation S.projectedUnitValuation a ^ 4 :=
     Valuation.map_sub_le _ (Valuation.map_add_le _ (hPowBound2 1) (hPowBound2 2)) (hPowBound2 0)
   have hIdentity20 : e ^ 2 = 2 * -(e * (a 1 ^ 4 + a 2 ^ 4 - a 0 ^ 4) +
       (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4)) := by
     rw [he]; linear_combination hs.eq
-  have hSqLt7 : S.projectedUnitValuation e ^ 2 < S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation a ^ 8 := by
-    have hb : S.projectedUnitValuation e ^ 2 ≤ S.projectedUnitValuation 2 * max (S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 4)
+  have hSqLt7 : S.projectedUnitValuation e ^ 2 < S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation a ^ 8 := by
+    have hb : S.projectedUnitValuation e ^ 2 ≤ S.projectedUnitValuation 2 * max (S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 4)
         (S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) * S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4)) := by
       rw [← map_pow, hIdentity20, map_mul, Valuation.map_neg]
       refine mul_le_mul_of_nonneg_left ?_ zero_le
       refine le_trans (Valuation.map_add _ _ _) (max_le_max ?_ (le_of_eq (map_mul _ _ _)))
       rw [map_mul]
       exact mul_le_mul_of_nonneg_left hc zero_le
-    have hProdLt9 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) * S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) < n746359 S.projectedUnitValuation a ^ 8 := by
+    have hProdLt9 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) * S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) < maxCoordValuation S.projectedUnitValuation a ^ 8 := by
       have := mul_lt_mul'' (hFourthPowLe2 0 1) (hFourthPowLe2 0 2) zero_le zero_le
       rwa [← pow_add] at this
-    have hMaxEighthPos : 0 < S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation a ^ 8 :=
+    have hMaxEighthPos : 0 < S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation a ^ 8 :=
       mul_pos h2p (zero_lt_iff.mpr (pow_ne_zero _ hN))
-    rcases le_total (S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 4)
+    rcases le_total (S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 4)
         (S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) * S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4)) with hm | hm
     · rw [max_eq_right hm] at hb
       exact lt_of_le_of_lt hb (mul_lt_mul_of_pos_left hProdLt9 h2p)
     · rw [max_eq_left hm] at hb
       by_cases he0 : S.projectedUnitValuation e = 0
       · rw [he0, zero_pow two_ne_zero]; exact hMaxEighthPos
-      have h1 : S.projectedUnitValuation e ≤ S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation a ^ 4 := by
-        have h3 : S.projectedUnitValuation e * S.projectedUnitValuation e ≤ S.projectedUnitValuation e * (S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation a ^ 4) := by
+      have h1 : S.projectedUnitValuation e ≤ S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation a ^ 4 := by
+        have h3 : S.projectedUnitValuation e * S.projectedUnitValuation e ≤ S.projectedUnitValuation e * (S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation a ^ 4) := by
           rw [← sq, mul_left_comm]; exact hb
         by_contra hlt
         exact absurd h3
           (not_le.mpr (mul_lt_mul_of_pos_left (not_le.mp hlt) (zero_lt_iff.mpr he0)))
-      have hSqSq2 : (S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation a ^ 4) ^ 2 = S.projectedUnitValuation 2 * (S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation a ^ 8) := by
+      have hSqSq2 : (S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation a ^ 4) ^ 2 = S.projectedUnitValuation 2 * (S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation a ^ 8) := by
         rw [mul_pow, ← pow_mul, sq, mul_assoc]
-      calc S.projectedUnitValuation e ^ 2 ≤ (S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation a ^ 4) ^ 2 := pow_le_pow_left' h1 2
-        _ = S.projectedUnitValuation 2 * (S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation a ^ 8) := hSqSq2
-        _ < S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation a ^ 8 := mul_lt_of_lt_one_left hMaxEighthPos h2
+      calc S.projectedUnitValuation e ^ 2 ≤ (S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation a ^ 4) ^ 2 := pow_le_pow_left' h1 2
+        _ = S.projectedUnitValuation 2 * (S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation a ^ 8) := hSqSq2
+        _ < S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation a ^ 8 := mul_lt_of_lt_one_left hMaxEighthPos h2
   obtain ⟨η, hη⟩ : ∃ η : F, η = 4 * (a 0 ^ 7 * S.δ0 (a 0) + a 3 ^ 7 * S.δ0 (a 3) -
       a 1 ^ 7 * S.δ0 (a 1) - a 2 ^ 7 * S.δ0 (a 2)) := ⟨_, rfl⟩
   have hR1 := (translationBound2 K F S.projectedUnitValuation S.δ0 h2 S.generatorPencil2).1 a hs.eq
   rw [← hη, ← he] at hR1
-  have hEtaLt : S.projectedUnitValuation η < n746359 S.projectedUnitValuation a ^ 8 := by
+  have hEtaLt : S.projectedUnitValuation η < maxCoordValuation S.projectedUnitValuation a ^ 8 := by
     have hsplit : η = (η + e ^ 2 / 2) - e ^ 2 / 2 := by ring
     rw [hsplit]
     refine lt_of_le_of_lt (Valuation.map_sub _ _ _) (max_lt ?_ ?_)
@@ -1412,13 +1412,13 @@ theorem step_val_estimate (translationBound2 : DyadicOcticApproximationBounds) (
     linear_combination h
   obtain ⟨hEvalLt, hAlphaPow, hOneL⟩ := alg_eval_val_lt_one D S.δ0 a hs.eq hd
   rw [← hη] at hEvalLt hAlphaPow hOneL
-  have hComboBound : ∀ r s, S.projectedUnitValuation (derivativeBracket D a r s) ≤ f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2 := by
+  have hComboBound : ∀ r s, S.projectedUnitValuation (derivativeBracket D a r s) ≤ f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2 := by
     intro r s
     unfold f670928
     rw [div_mul_cancel₀ _ (pow_ne_zero 2 hN)]
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2))
       (Finset.mem_univ (r, s))
-  have hPairMax : ∀ j, S.projectedUnitValuation (m768693 D S.δ0 a j - m768693 D S.δ0 a 0) < f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 3 := by
+  have hPairMax : ∀ j, S.projectedUnitValuation (m768693 D S.δ0 a j - m768693 D S.δ0 a 0) < f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3 := by
     intro j
     have hj : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by fin_cases j <;> simp
     rcases hj with rfl | rfl | rfl | rfl
@@ -1429,8 +1429,8 @@ theorem step_val_estimate (translationBound2 : DyadicOcticApproximationBounds) (
         (hO 2 0) hN hep h2 (hjm 0) hEtaLt (hComboBound 1 3) (by rw [← hAlphaPow]; ring)
     · exact val_pow_eq_of S.projectedUnitValuation (a 0) (a 3) _ _ _ _ 1 _ _ (Or.inl rfl) (hWitness 0) (hWitness 3)
         (hO 3 0) hN hep h2 (hjm 0) hEtaLt (hComboBound 1 2) (by rw [← hOneL]; ring)
-  have hBound158 : ∀ j, S.projectedUnitValuation (m768693 D S.δ0 a j - m768693 D S.δ0 a 0) < f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 3 ∧
-      S.projectedUnitValuation (-m768693 D S.δ0 a j - m768693 D S.δ0 a 0) < f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 3 := by
+  have hBound158 : ∀ j, S.projectedUnitValuation (m768693 D S.δ0 a j - m768693 D S.δ0 a 0) < f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3 ∧
+      S.projectedUnitValuation (-m768693 D S.δ0 a j - m768693 D S.δ0 a 0) < f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3 := by
     intro j
     refine ⟨hPairMax j, ?_⟩
     have e1 : -m768693 D S.δ0 a j - m768693 D S.δ0 a 0 =
@@ -1626,12 +1626,12 @@ theorem newton_step_val_le {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem step_newton_bound (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
     (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X) (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a) (hC : ∀ d q, ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a) (hC : ∀ d q, ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
     (hM : ∀ q : Fin 3 × Bool, q.1 ≠ 2 → ∀ k,
-      S.projectedUnitValuation (m768693 D S.δ0 (selectedColumn a (algebraMap K F z) q) k - m768693 D S.δ0 a 0) < f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 3) :
+      S.projectedUnitValuation (m768693 D S.δ0 (selectedColumn a (algebraMap K F z) q) k - m768693 D S.δ0 a 0) < f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3) :
     ∀ s k, S.projectedUnitValuation (m768693 D S.δ0 (selectedColumn a (algebraMap K F z) (2, s)) k - (m768693 D S.δ0 a 0 + a 0 ^ 3 * (derivativeBracket D a 1 3 / (a 1 * a 3)))) <
-      f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 3 := by
+      f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3 := by
   have hζ1 : S.projectedUnitValuation (algebraMap K F z) = 1 := ext_norm_val_le _ z hz
   have hz' : (algebraMap K F z) ^ 8 = -1 := by rw [← map_pow, hz, map_neg, map_one]
   have hDz : D (algebraMap K F z) = 0 := D.map_algebraMap z
@@ -1646,17 +1646,17 @@ theorem step_newton_bound (translationBound2 : DyadicOcticApproximationBounds) (
   have hNeOne6 := hs.ne 1
   have haTwoNe := hs.ne 2
   have hNeThree := hs.ne 3
-  have hEqualVal : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a := by
+  have hEqualVal : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a := by
     obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun i => S.projectedUnitValuation (a i))
-    have hk' : n746359 S.projectedUnitValuation a = S.projectedUnitValuation (a k) := hk
+    have hk' : maxCoordValuation S.projectedUnitValuation a = S.projectedUnitValuation (a k) := hk
     intro i
     rw [hk']
     apply Valuation.map_eq_of_sub_lt
     rw [← hk']; exact hO i k
-  have hN : n746359 S.projectedUnitValuation a ≠ 0 := by rw [← hEqualVal 0]; simpa using ha0
-  have hMaxPowPos3 : 0 < n746359 S.projectedUnitValuation a := zero_lt_iff.mpr hN
-  have hComboBound : ∀ i j, S.projectedUnitValuation (derivativeBracket D a i j) ≤ f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2 := by
+  have hN : maxCoordValuation S.projectedUnitValuation a ≠ 0 := by rw [← hEqualVal 0]; simpa using ha0
+  have hMaxPowPos3 : 0 < maxCoordValuation S.projectedUnitValuation a := zero_lt_iff.mpr hN
+  have hComboBound : ∀ i j, S.projectedUnitValuation (derivativeBracket D a i j) ≤ f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2 := by
     intro i j
     rw [f670928, div_mul_cancel₀ _ (pow_ne_zero 2 hN)]
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2))
@@ -1666,7 +1666,7 @@ theorem step_newton_bound (translationBound2 : DyadicOcticApproximationBounds) (
     have h := hComboBound 0 1
     rw [h0, zero_mul] at h
     exact hs.exists_nondegenerate_index 0 1 (by decide) (by simpa using le_antisymm h zero_le)
-  set E := f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 3 with hSupEq11
+  set E := f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3 with hSupEq11
   have hE : E ≠ 0 := mul_ne_zero hep (pow_ne_zero 3 hN)
   have hEPos14 : 0 < E := zero_lt_iff.mpr hE
   have hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a := by
@@ -1689,9 +1689,9 @@ theorem step_newton_bound (translationBound2 : DyadicOcticApproximationBounds) (
     height_coeff_val_bound translationBound2 (K := K) S.projectedUnitValuation S.δ0 h2 S.generatorPencil2 hTwoSmall2 _ hz' hζ1 hZNearOne
   have hr : ∀ i, S.projectedUnitValuation (a i / a 0 - 1) < 1 := fun i =>
     val_sq_le_of S.projectedUnitValuation ha0 (by rw [hEqualVal 0]; exact hO i 0)
-  have hNN : ∀ x : Γ, x ≤ f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2 → n746359 S.projectedUnitValuation a * x ≤ E := by
+  have hNN : ∀ x : Γ, x ≤ f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2 → maxCoordValuation S.projectedUnitValuation a * x ≤ E := by
     intro x hx
-    calc n746359 S.projectedUnitValuation a * x ≤ n746359 S.projectedUnitValuation a * (f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2) := mul_le_mul' le_rfl hx
+    calc maxCoordValuation S.projectedUnitValuation a * x ≤ maxCoordValuation S.projectedUnitValuation a * (f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2) := mul_le_mul' le_rfl hx
       _ = E := by rw [hSupEq11, mul_left_comm, ← pow_succ']
   have hProdLe37 : ∀ i j l, S.projectedUnitValuation (a i * derivativeBracket D a j l) ≤ E := by
     intro i j l
@@ -1701,7 +1701,7 @@ theorem step_newton_bound (translationBound2 : DyadicOcticApproximationBounds) (
   have hTLe2 : S.projectedUnitValuation T ≤ E := by
     rw [hT, map_mul, map_pow, map_div₀, map_mul]
     simp only [hEqualVal]
-    have h1 : S.projectedUnitValuation (derivativeBracket D a 1 3) / (n746359 S.projectedUnitValuation a * n746359 S.projectedUnitValuation a) ≤ f670928 D S.projectedUnitValuation a := by
+    have h1 : S.projectedUnitValuation (derivativeBracket D a 1 3) / (maxCoordValuation S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a) ≤ f670928 D S.projectedUnitValuation a := by
       rw [div_le_iff₀ (zero_lt_iff.mpr (mul_ne_zero hN hN)), ← sq]
       exact hComboBound 1 3
     rw [hSupEq11, mul_comm (f670928 D S.projectedUnitValuation a)]
@@ -1728,14 +1728,14 @@ theorem step_newton_bound (translationBound2 : DyadicOcticApproximationBounds) (
       (a 1 ^ 8 - a 0 ^ 8) * (a 2 * derivativeBracket D a 1 3) - (a 0 ^ 8 - a 2 ^ 8) * (a 1 * derivativeBracket D a 2 3) := by
     simp only [derivativeBracket]
     linear_combination (-(a 1 * a 2 * a 3)) * hSd + (a 1 * a 2 * D (a 3)) * hs.eq
-  have hMulLe33 : ∀ i, S.projectedUnitValuation (a i ^ 8 - a 0 ^ 8) < n746359 S.projectedUnitValuation a ^ 8 := by
+  have hMulLe33 : ∀ i, S.projectedUnitValuation (a i ^ 8 - a 0 ^ 8) < maxCoordValuation S.projectedUnitValuation a ^ 8 := by
     intro i
     have e : a i ^ 8 = (a i / a 0) ^ 8 * a 0 ^ 8 := by field_simp
     rw [e]
     exact val_ne_of_c_ne S.projectedUnitValuation (val_eq_of_c_eq S.projectedUnitValuation (hr i) 8)
       (le_of_eq (by rw [map_pow, hEqualVal])) (pow_ne_zero 8 hN)
   have hCrossLt : S.projectedUnitValuation (a 0 ^ 7 * a 1 * a 3 * derivativeBracket D a 0 2 - a 0 ^ 8 * a 2 * derivativeBracket D a 1 3) <
-      n746359 S.projectedUnitValuation a ^ 8 * E := by
+      maxCoordValuation S.projectedUnitValuation a ^ 8 * E := by
     rw [hW]
     refine S.projectedUnitValuation.map_sub_lt ?_ ?_
     · rw [map_mul]; exact mul_lt_mul_of_lt_of_le4 (hMulLe33 1) (hProdLe37 2 1 3) hEPos14
@@ -1753,9 +1753,9 @@ theorem step_newton_bound (translationBound2 : DyadicOcticApproximationBounds) (
     rw [map_div₀, map_mul, map_mul, map_mul, map_pow]
     simp only [hEqualVal]
     rw [div_lt_iff₀ (zero_lt_iff.mpr (by simp [hN]))]
-    calc n746359 S.projectedUnitValuation a * S.projectedUnitValuation (a 0 ^ 7 * a 1 * a 3 * derivativeBracket D a 0 2 - a 0 ^ 8 * a 2 * derivativeBracket D a 1 3)
-        < n746359 S.projectedUnitValuation a * (n746359 S.projectedUnitValuation a ^ 8 * E) := mul_lt_mul_of_pos_left hCrossLt hMaxPowPos3
-      _ = E * (n746359 S.projectedUnitValuation a ^ 7 * n746359 S.projectedUnitValuation a * n746359 S.projectedUnitValuation a) := by
+    calc maxCoordValuation S.projectedUnitValuation a * S.projectedUnitValuation (a 0 ^ 7 * a 1 * a 3 * derivativeBracket D a 0 2 - a 0 ^ 8 * a 2 * derivativeBracket D a 1 3)
+        < maxCoordValuation S.projectedUnitValuation a * (maxCoordValuation S.projectedUnitValuation a ^ 8 * E) := mul_lt_mul_of_pos_left hCrossLt hMaxPowPos3
+      _ = E * (maxCoordValuation S.projectedUnitValuation a ^ 7 * maxCoordValuation S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a) := by
         simp only [pow_succ, pow_zero, one_mul]; ac_rfl
   have hDeltaLinear : ∀ i j l, S.projectedUnitValuation ((S.δ0 (algebraMap K F z * a i) - algebraMap K F z * S.δ0 (a i) -
       a i * S.δ0 (algebraMap K F z)) * derivativeBracket D a j l) ≤ S.projectedUnitValuation 2 * E := by
@@ -1764,8 +1764,8 @@ theorem step_newton_bound (translationBound2 : DyadicOcticApproximationBounds) (
     simp only [Nat.cast_ofNat] at h
     rw [hζ1, one_mul, hEqualVal] at h
     rw [map_mul, hSupEq11]
-    calc _ ≤ S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation a * (f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2) := mul_le_mul' h (hComboBound j l)
-      _ = S.projectedUnitValuation 2 * (f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 3) := by
+    calc _ ≤ S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation a * (f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2) := mul_le_mul' h (hComboBound j l)
+      _ = S.projectedUnitValuation 2 * (f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3) := by
         simp only [pow_succ, pow_zero, one_mul]; ac_rfl
   have hFourLeOne : S.projectedUnitValuation (4 : F) ≤ 1 := by
     rw [show (4 : F) = 2 * 2 by norm_num, map_mul]
@@ -1850,7 +1850,7 @@ theorem alg_lift_val_eq {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem height_root_val_lt (translationBound2 : DyadicOcticApproximationBounds) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (w : Valuation F Γ) (δ : F → F) (h2 : w 2 < 1)
     (hap : IsApproximateDerivation2 2 w δ) (b : Fin 4 → F) (heq : b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8)
-    (hNonzero : ∀ i, b i ≠ 0) (hbe : b 0 ^ 8 ≠ b 1 ^ 8) (hWitness : ∀ i, w (b i) = n746359 w b)
+    (hNonzero : ∀ i, b i ≠ 0) (hbe : b 0 ^ 8 ≠ b 1 ^ 8) (hWitness : ∀ i, w (b i) = maxCoordValuation w b)
     (hB : w (b 2 / b 3 - 1) < 1) (hep : f670928 D w b ≠ 0) :
     w (weightedSymbol D δ b + derivativeBracket D b 1 3 / (b 1 * b 3) * (m768693 D δ b 0 / (b 1 * b 2 * b 3)) *
       (b 2 ^ 8 / (b 1 ^ 4 * b 3 ^ 4))) < f670928 D w b ^ 2 := by
@@ -1890,7 +1890,7 @@ theorem height_root_val_lt (translationBound2 : DyadicOcticApproximationBounds) 
     field_simp
     ring
   rw [key]
-  have hNeZero99 : n746359 w b ≠ 0 := by rw [← hWitness 0]; simpa using hNonzero 0
+  have hNeZero99 : maxCoordValuation w b ≠ 0 := by rw [← hWitness 0]; simpa using hNonzero 0
   have hh : w (b 1 / b 3) = 1 := by rw [map_div₀, hWitness, hWitness, div_self hNeZero99]
   have hRatioValOne3 : w (b 2 / b 3) = 1 := by rw [map_div₀, hWitness, hWitness, div_self hNeZero99]
   have hComboBound : ∀ i j : Fin 4, w (derivativeBracket D b i j / (b i * b j)) ≤ f670928 D w b := by
@@ -1913,8 +1913,8 @@ theorem height_root_val_lt (translationBound2 : DyadicOcticApproximationBounds) 
     have hm := hmul (b i / b 3) (b 3)
     rw [div_mul_cancel₀ _ h3, map_div₀, hWitness i, hWitness 3, div_self hNeZero99, one_mul] at hm
     rw [map_div₀, hWitness i, div_eq_mul_inv]
-    calc w (δ (b i) - b i / b 3 * δ (b 3) - b 3 * δ (b i / b 3)) * (n746359 w b)⁻¹
-        ≤ w 2 * n746359 w b * (n746359 w b)⁻¹ := mul_le_mul' hm le_rfl
+    calc w (δ (b i) - b i / b 3 * δ (b 3) - b 3 * δ (b i / b 3)) * (maxCoordValuation w b)⁻¹
+        ≤ w 2 * maxCoordValuation w b * (maxCoordValuation w b)⁻¹ := mul_le_mul' hm le_rfl
       _ = w 2 := mul_inv_cancel_right₀ hNeZero99 _
   have hSqNe : f670928 D w b ^ 2 ≠ 0 := pow_ne_zero 2 hep
   have hP1 : w ((derivativeBracket D b 1 3 / (b 1 * b 3)) ^ 2 / (b 1 / b 3) ^ 4) ≤ f670928 D w b ^ 2 := by
@@ -1948,8 +1948,8 @@ theorem height_root_val_lt (translationBound2 : DyadicOcticApproximationBounds) 
   · rw [map_mul]; exact mul_lt_of_le_of_lt_one hP2 hSumLe62 hSqNe
 
 theorem alg_root_dist_lt {K F : Type} [Field K] [Field F] [Algebra K F]
-    (D : Derivation K F F) (v : Valuation F Γ) (b : Fin 4 → F) (hn : n746359 v b ≠ 0)
-    (i j : Fin 4) : v (derivativeBracket D b i j) ≤ f670928 D v b * n746359 v b ^ 2 := by
+    (D : Derivation K F F) (v : Valuation F Γ) (b : Fin 4 → F) (hn : maxCoordValuation v b ≠ 0)
+    (i j : Fin 4) : v (derivativeBracket D b i j) ≤ f670928 D v b * maxCoordValuation v b ^ 2 := by
   rw [f670928, div_mul_cancel₀ _ (pow_ne_zero 2 hn)]
   exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => v (derivativeBracket D b q.1 q.2)) (Finset.mem_univ (i, j))
 
@@ -2005,16 +2005,16 @@ theorem val_rho_mul_eq {F : Type} [Field F] (v : Valuation F Γ) (topLeft2 topRi
 
 theorem ext_poly_sep {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivation K F F}
     (S : DirectionalValuationSystem 2 K F D) (d : S.Dir) (b : Fin 4 → F) (hNonzero : ∀ i, b i ≠ 0)
-    (hWitness : ∀ i, S.projectedUnitValuation (b i) = n746359 S.projectedUnitValuation b) (hep : f670928 D S.projectedUnitValuation b ≠ 0) (hnb : o097893 S.projectedUnitValuation b < 1) :
-    (∀ k, S.projectedUnitValuation (m768693 D (S.δ d) b k - m768693 D S.δ0 b k) < f670928 D S.projectedUnitValuation b * n746359 S.projectedUnitValuation b ^ 3) ∧
+    (hWitness : ∀ i, S.projectedUnitValuation (b i) = maxCoordValuation S.projectedUnitValuation b) (hep : f670928 D S.projectedUnitValuation b ≠ 0) (hnb : normalizedOcticDifference S.projectedUnitValuation b < 1) :
+    (∀ k, S.projectedUnitValuation (m768693 D (S.δ d) b k - m768693 D S.δ0 b k) < f670928 D S.projectedUnitValuation b * maxCoordValuation S.projectedUnitValuation b ^ 3) ∧
     S.projectedUnitValuation (weightedSymbol D (S.δ d) b - weightedSymbol D S.δ0 b) < f670928 D S.projectedUnitValuation b ^ 2 := by
   obtain ⟨φ, hφ⟩ := S.compat d
   have hE : ∀ g, S.projectedUnitValuation (S.δ d g - S.δ0 g - φ * D g) ≤ S.projectedUnitValuation 2 * S.projectedUnitValuation g := fun g => by
     have := hφ g
     rwa [Nat.cast_ofNat] at this
   have h2 : S.projectedUnitValuation (2 : F) < 1 := by simpa using S.small
-  have hn : n746359 S.projectedUnitValuation b ≠ 0 := by rw [← hWitness 0]; simpa using hNonzero 0
-  have hnpos : 0 < n746359 S.projectedUnitValuation b := zero_lt_iff.mpr hn
+  have hn : maxCoordValuation S.projectedUnitValuation b ≠ 0 := by rw [← hWitness 0]; simpa using hNonzero 0
+  have hnpos : 0 < maxCoordValuation S.projectedUnitValuation b := zero_lt_iff.mpr hn
   have hDefectPos : 0 < f670928 D S.projectedUnitValuation b := zero_lt_iff.mpr hep
   have hComboBound := alg_root_dist_lt D S.projectedUnitValuation b hn
   constructor
@@ -2024,7 +2024,7 @@ theorem ext_poly_sep {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivat
       simp only [m768693]; ring
     rw [e, alg_root_dist_le D (S.δ d) S.δ0 φ b k, map_mul]
     have hM : ∀ i j l : Fin 4, S.projectedUnitValuation ((S.δ d (b i) - S.δ0 (b i) - φ * D (b i)) * derivativeBracket D b j l) ≤
-        S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation b * (f670928 D S.projectedUnitValuation b * n746359 S.projectedUnitValuation b ^ 2) := by
+        S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation b * (f670928 D S.projectedUnitValuation b * maxCoordValuation S.projectedUnitValuation b ^ 2) := by
       intro i j l
       rw [map_mul]
       exact mul_le_mul' (by rw [← hWitness i]; exact hE _) (hComboBound j l)
@@ -2032,8 +2032,8 @@ theorem ext_poly_sep {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivat
     rw [h4]
     refine lt_of_le_of_lt (mul_le_mul' le_rfl
       (Valuation.map_add_le _ (Valuation.map_sub_le _ (hM _ _ _) (hM _ _ _)) (hM _ _ _))) ?_
-    have e2 : S.projectedUnitValuation 2 ^ 2 * (S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation b * (f670928 D S.projectedUnitValuation b * n746359 S.projectedUnitValuation b ^ 2)) =
-        S.projectedUnitValuation 2 ^ 3 * (f670928 D S.projectedUnitValuation b * n746359 S.projectedUnitValuation b ^ 3) := by
+    have e2 : S.projectedUnitValuation 2 ^ 2 * (S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation b * (f670928 D S.projectedUnitValuation b * maxCoordValuation S.projectedUnitValuation b ^ 2)) =
+        S.projectedUnitValuation 2 ^ 3 * (f670928 D S.projectedUnitValuation b * maxCoordValuation S.projectedUnitValuation b ^ 3) := by
       simp only [pow_succ, pow_zero, one_mul]
       ac_rfl
     rw [e2]
@@ -2062,8 +2062,8 @@ theorem ext_poly_sep {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivat
       exact hComboBound 3 1
     have hH : S.projectedUnitValuation (b 1 / b 3) = 1 := by
       rw [map_div₀, hWitness 1, hWitness 3, div_self hn]
-    have hG : S.projectedUnitValuation (octicDifference b / b 3 ^ 8) = o097893 S.projectedUnitValuation b := by
-      rw [map_div₀, map_pow, hWitness 3, o097893]
+    have hG : S.projectedUnitValuation (octicDifference b / b 3 ^ 8) = normalizedOcticDifference S.projectedUnitValuation b := by
+      rw [map_div₀, map_pow, hWitness 3, normalizedOcticDifference]
     have hDerivLe3 : S.projectedUnitValuation (D (b 1 / b 3)) ≤ f670928 D S.projectedUnitValuation b := by
       rw [ext_val_mul_le D b h3, map_div₀, map_pow, hWitness 3,
         div_le_iff₀ (pow_pos hnpos 2)]
@@ -2073,19 +2073,19 @@ theorem ext_poly_sep {K F : Type} [Field K] [Field F] [Algebra K F] {D : Derivat
       rw [ext_val_mul_lt D b h3, map_div₀, map_mul, hMulLe33, map_pow, hWitness 3, mul_div_assoc]
       refine mul_le_mul' le_rfl ?_
       rw [div_le_iff₀ (pow_pos hnpos 9)]
-      have hq : ∀ i j, S.projectedUnitValuation (b i ^ 7 * derivativeBracket D b 3 j) ≤ f670928 D S.projectedUnitValuation b * n746359 S.projectedUnitValuation b ^ 9 := by
+      have hq : ∀ i j, S.projectedUnitValuation (b i ^ 7 * derivativeBracket D b 3 j) ≤ f670928 D S.projectedUnitValuation b * maxCoordValuation S.projectedUnitValuation b ^ 9 := by
         intro i j
         rw [map_mul, map_pow, hWitness i]
-        calc n746359 S.projectedUnitValuation b ^ 7 * S.projectedUnitValuation (derivativeBracket D b 3 j) ≤ n746359 S.projectedUnitValuation b ^ 7 * (f670928 D S.projectedUnitValuation b * n746359 S.projectedUnitValuation b ^ 2) :=
+        calc maxCoordValuation S.projectedUnitValuation b ^ 7 * S.projectedUnitValuation (derivativeBracket D b 3 j) ≤ maxCoordValuation S.projectedUnitValuation b ^ 7 * (f670928 D S.projectedUnitValuation b * maxCoordValuation S.projectedUnitValuation b ^ 2) :=
               mul_le_mul' le_rfl (hComboBound 3 j)
-          _ = f670928 D S.projectedUnitValuation b * n746359 S.projectedUnitValuation b ^ 9 := by
+          _ = f670928 D S.projectedUnitValuation b * maxCoordValuation S.projectedUnitValuation b ^ 9 := by
               rw [mul_left_comm, ← pow_add]
       exact Valuation.map_sub_le _ (hq 0 0) (hq 1 1)
     have hY := val_rho_mul_eq S.projectedUnitValuation
       (S.δ d (octicDifference b / b 3 ^ 8) - S.δ0 (octicDifference b / b 3 ^ 8) - φ * D (octicDifference b / b 3 ^ 8))
       (S.δ d (b 1 / b 3) - S.δ0 (b 1 / b 3) - φ * D (b 1 / b 3))
       (D (octicDifference b / b 3 ^ 8)) (D (b 1 / b 3)) (S.projectedUnitValuation 2) (f670928 D S.projectedUnitValuation b) (S.projectedUnitValuation 2 ^ 3)
-      (o097893 S.projectedUnitValuation b) hTwoPos hDefectPos (by rw [← hG]; exact hE _)
+      (normalizedOcticDifference S.projectedUnitValuation b) hTwoPos hDefectPos (by rw [← hG]; exact hE _)
       (by have := hE (b 1 / b 3); rwa [hH, mul_one] at this)
       hDerivLe3 hDerivBound18 hnb (pow_lt_one₀ zero_le h2 (by norm_num))
     calc S.projectedUnitValuation (lam D b) * S.projectedUnitValuation _ ≤ f670928 D S.projectedUnitValuation b * S.projectedUnitValuation _ := mul_le_mul' hLamLe10 le_rfl
@@ -2104,17 +2104,17 @@ theorem ext_root_val_ne {K F : Type} [Field K] [Field F] [Algebra K F]
     (hn : n ≠ 0) (hWitness : ∀ i, w (b i) = n) (hbe : w (octicDifference b) < n ^ 8)
     (hComboFirstLe : w (derivativeBracket D b 0 1) < e * n ^ 2) (h23 : w (derivativeBracket D b 2 3) < e * n ^ 2)
     (hm : ∀ k, w (m768693 D δ b k) < e * n ^ 3) (hep : f670928 D w b = e) : IsAdmissibleBlock D w δ b := by
-  have hA : n746359 w b = n := val_mul_const_eq w b n hWitness
-  have hA' : n746359 w (swapPairs3 b) = n :=
+  have hA : maxCoordValuation w b = n := val_mul_const_eq w b n hWitness
+  have hA' : maxCoordValuation w (swapPairs3 b) = n :=
     val_mul_const_eq w _ n (fun i => by fin_cases i <;> simp [swapPairs3, hWitness])
-  have hem : e721402 w b = 1 := by
-    unfold e721402; rw [hWitness, hWitness, hA, max_self, div_self hn]
-  have hNormOne : e721402 w (swapPairs3 b) = 1 := by
-    unfold e721402; rw [hA']; simp [swapPairs3, hWitness, div_self hn]
+  have hem : firstPairMaxRatio w b = 1 := by
+    unfold firstPairMaxRatio; rw [hWitness, hWitness, hA, max_self, div_self hn]
+  have hNormOne : firstPairMaxRatio w (swapPairs3 b) = 1 := by
+    unfold firstPairMaxRatio; rw [hA']; simp [swapPairs3, hWitness, div_self hn]
   unfold IsAdmissibleBlock
   rw [if_neg (by rw [hem]; exact lt_irrefl _)]
   refine ⟨hNormOne, ?_, ?_, ?_⟩
-  · unfold o097893; rw [hA]
+  · unfold normalizedOcticDifference; rw [hA]
     exact mul_inv_lt_of_lt_mul2 (pow_ne_zero _ hn) (by rwa [one_mul])
   · unfold o153732; rw [hA, hep]
     exact mul_inv_lt_of_lt_mul2 (pow_ne_zero _ hn) (max_lt hComboFirstLe h23)
@@ -2127,24 +2127,24 @@ theorem ext_root_val_ne {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem step_singular_bound (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
     (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X) (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a) (hC : ∀ d q, ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a) (hC : ∀ d q, ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
     (hN : S.projectedUnitValuation ((m768693 D S.δ0 a 0 / a 0 ^ 3) ^ 2 + (derivativeBracket D a 1 3 / (a 1 * a 3)) * (derivativeBracket D a 2 3 / (a 2 * a 3))) < f670928 D S.projectedUnitValuation a ^ 2)
     (hM : ∀ q : Fin 3 × Bool, q.1 ≠ 2 → ∀ k,
-      S.projectedUnitValuation (m768693 D S.δ0 (selectedColumn a (algebraMap K F z) q) k - m768693 D S.δ0 a 0) < f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 3)
+      S.projectedUnitValuation (m768693 D S.δ0 (selectedColumn a (algebraMap K F z) q) k - m768693 D S.δ0 a 0) < f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3)
     (hM2 : ∀ s k, S.projectedUnitValuation (m768693 D S.δ0 (selectedColumn a (algebraMap K F z) (2, s)) k - (m768693 D S.δ0 a 0 + a 0 ^ 3 * (derivativeBracket D a 1 3 / (a 1 * a 3)))) <
-      f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 3) :
+      f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3) :
     S.projectedUnitValuation (derivativeBracket D a 1 3 / (a 1 * a 3)) = f670928 D S.projectedUnitValuation a ∧ S.projectedUnitValuation (derivativeBracket D a 2 3 / (a 2 * a 3)) = f670928 D S.projectedUnitValuation a ∧ S.projectedUnitValuation ((derivativeBracket D a 1 3 / (a 1 * a 3)) - (derivativeBracket D a 2 3 / (a 2 * a 3))) = f670928 D S.projectedUnitValuation a := by
   have hNonzero := hs.ne
-  have hWitness : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a := by
+  have hWitness : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a := by
     obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun i => S.projectedUnitValuation (a i))
-    have hk' : n746359 S.projectedUnitValuation a = S.projectedUnitValuation (a k) := hk
+    have hk' : maxCoordValuation S.projectedUnitValuation a = S.projectedUnitValuation (a k) := hk
     intro i
     rw [hk']
     apply Valuation.map_eq_of_sub_lt
     rw [← hk']; exact hO i k
-  set n := n746359 S.projectedUnitValuation a with hnDef
+  set n := maxCoordValuation S.projectedUnitValuation a with hnDef
   set e := f670928 D S.projectedUnitValuation a with heDef2
   set ζ := algebraMap K F z with hZetaDef3
   have hn : n ≠ 0 := by rw [← hWitness 0]; exact (Valuation.ne_zero_iff _).mpr (hNonzero 0)
@@ -2355,14 +2355,14 @@ theorem charZero_deriv_ne_zero {K F : Type} [Field K] [CharZero K] [Field F] [Al
 theorem step_coeff_estimate (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
     (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X) (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a) (hC : ∀ d q, ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a) (hC : ∀ d q, ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
     (hF : S.projectedUnitValuation (derivativeBracket D a 1 3 / (a 1 * a 3)) = f670928 D S.projectedUnitValuation a ∧ S.projectedUnitValuation (derivativeBracket D a 2 3 / (a 2 * a 3)) = f670928 D S.projectedUnitValuation a ∧ S.projectedUnitValuation ((derivativeBracket D a 1 3 / (a 1 * a 3)) - (derivativeBracket D a 2 3 / (a 2 * a 3))) = f670928 D S.projectedUnitValuation a) :
     ∀ d, f670928 D (S.w d) a = max (S.w d (derivativeBracket D a 1 3 / (a 1 * a 3))) (S.w d (derivativeBracket D a 2 3 / (a 2 * a 3))) := by
   intro d
-  have hN : ∀ i, S.w d (a i) = n746359 (S.w d) a := root_val_ge_bound S a hO d
-  have hMaxNeZero3 : n746359 (S.w d) a ≠ 0 := by rw [← hN 0]; simpa using hs.ne 0
-  have hMaxEighthPos : 0 < n746359 (S.w d) a ^ 8 := zero_lt_iff.mpr (pow_ne_zero 8 hMaxNeZero3)
+  have hN : ∀ i, S.w d (a i) = maxCoordValuation (S.w d) a := root_val_ge_bound S a hO d
+  have hMaxNeZero3 : maxCoordValuation (S.w d) a ≠ 0 := by rw [← hN 0]; simpa using hs.ne 0
+  have hMaxEighthPos : 0 < maxCoordValuation (S.w d) a ^ 8 := zero_lt_iff.mpr (pow_ne_zero 8 hMaxNeZero3)
   have hL : ∀ i, S.w d (derivativeBracket D a i 3 / (a i * a 3)) ≤
       max (S.w d (derivativeBracket D a 1 3 / (a 1 * a 3))) (S.w d (derivativeBracket D a 2 3 / (a 2 * a 3))) := by
     intro i
@@ -2379,7 +2379,7 @@ theorem step_coeff_estimate (translationBound2 : DyadicOcticApproximationBounds)
     · have : derivativeBracket D a 3 3 = 0 := by unfold derivativeBracket; ring
       simp [this]
   have hComboBound : ∀ i j, S.w d (derivativeBracket D a i j) =
-      S.w d (derivativeBracket D a i 3 / (a i * a 3) - derivativeBracket D a j 3 / (a j * a 3)) * n746359 (S.w d) a ^ 2 := by
+      S.w d (derivativeBracket D a i 3 / (a i * a 3) - derivativeBracket D a j 3 / (a j * a 3)) * maxCoordValuation (S.w d) a ^ 2 := by
     intro i j
     have h3 := hs.ne 3
     have hi := hs.ne i
@@ -2393,7 +2393,7 @@ theorem step_coeff_estimate (translationBound2 : DyadicOcticApproximationBounds)
   unfold f670928
   have hsup : (Finset.univ.sup fun q : Fin 4 × Fin 4 => S.w d (derivativeBracket D a q.1 q.2)) =
       max (S.w d (derivativeBracket D a 1 3 / (a 1 * a 3))) (S.w d (derivativeBracket D a 2 3 / (a 2 * a 3))) *
-        n746359 (S.w d) a ^ 2 := by
+        maxCoordValuation (S.w d) a ^ 2 := by
     apply le_antisymm
     · apply Finset.sup_le
       intro q _
@@ -2410,29 +2410,29 @@ theorem step_coeff_estimate (translationBound2 : DyadicOcticApproximationBounds)
   rw [hsup, mul_div_cancel_right₀ _ (pow_ne_zero 2 hMaxNeZero3)]
 
 theorem val_quartic_coeff_le {F : Type} [Field F] (v : Valuation F Γ) (a : Fin 4 → F)
-    (hWitness : ∀ i, v (a i) = n746359 v a) (hComboFirstLe : v (a 0 - a 1) < n746359 v a) : o097893 v a < 1 := by
-  have hpos : 0 < n746359 v a := lt_of_le_of_lt zero_le hComboFirstLe
+    (hWitness : ∀ i, v (a i) = maxCoordValuation v a) (hComboFirstLe : v (a 0 - a 1) < maxCoordValuation v a) : normalizedOcticDifference v a < 1 := by
+  have hpos : 0 < maxCoordValuation v a := lt_of_le_of_lt zero_le hComboFirstLe
   have e : octicDifference a = (a 0 - a 1) * ((a 0 + a 1) * (a 0 ^ 2 + a 1 ^ 2) * (a 0 ^ 4 + a 1 ^ 4)) := by
     unfold octicDifference; ring
-  have h1 : v (a 0 + a 1) ≤ n746359 v a := v.map_add_le (le_of_eq (hWitness 0)) (le_of_eq (hWitness 1))
-  have h2 : v (a 0 ^ 2 + a 1 ^ 2) ≤ n746359 v a ^ 2 :=
+  have h1 : v (a 0 + a 1) ≤ maxCoordValuation v a := v.map_add_le (le_of_eq (hWitness 0)) (le_of_eq (hWitness 1))
+  have h2 : v (a 0 ^ 2 + a 1 ^ 2) ≤ maxCoordValuation v a ^ 2 :=
     v.map_add_le (by rw [map_pow, hWitness]) (by rw [map_pow, hWitness])
-  have h4 : v (a 0 ^ 4 + a 1 ^ 4) ≤ n746359 v a ^ 4 :=
+  have h4 : v (a 0 ^ 4 + a 1 ^ 4) ≤ maxCoordValuation v a ^ 4 :=
     v.map_add_le (by rw [map_pow, hWitness]) (by rw [map_pow, hWitness])
-  have hr : v ((a 0 + a 1) * (a 0 ^ 2 + a 1 ^ 2) * (a 0 ^ 4 + a 1 ^ 4)) ≤ n746359 v a ^ 7 := by
+  have hr : v ((a 0 + a 1) * (a 0 ^ 2 + a 1 ^ 2) * (a 0 ^ 4 + a 1 ^ 4)) ≤ maxCoordValuation v a ^ 7 := by
     rw [map_mul, map_mul]
-    calc _ ≤ n746359 v a * n746359 v a ^ 2 * n746359 v a ^ 4 := mul_le_mul' (mul_le_mul' h1 h2) h4
-      _ = n746359 v a ^ 7 := by rw [← pow_succ', ← pow_add]
-  have hb : v (octicDifference a) < n746359 v a ^ 8 := by
+    calc _ ≤ maxCoordValuation v a * maxCoordValuation v a ^ 2 * maxCoordValuation v a ^ 4 := mul_le_mul' (mul_le_mul' h1 h2) h4
+      _ = maxCoordValuation v a ^ 7 := by rw [← pow_succ', ← pow_add]
+  have hb : v (octicDifference a) < maxCoordValuation v a ^ 8 := by
     rw [e, map_mul]
-    calc _ ≤ v (a 0 - a 1) * n746359 v a ^ 7 := mul_le_mul' le_rfl hr
-      _ < n746359 v a * n746359 v a ^ 7 := mul_lt_mul_of_pos_right hComboFirstLe (pow_pos hpos 7)
-      _ = n746359 v a ^ 8 := (pow_succ' _ 7).symm
-  unfold o097893
+    calc _ ≤ v (a 0 - a 1) * maxCoordValuation v a ^ 7 := mul_le_mul' le_rfl hr
+      _ < maxCoordValuation v a * maxCoordValuation v a ^ 7 := mul_lt_mul_of_pos_right hComboFirstLe (pow_pos hpos 7)
+      _ = maxCoordValuation v a ^ 8 := (pow_succ' _ 7).symm
+  unfold normalizedOcticDifference
   exact (div_lt_one₀ (pow_pos hpos 8)).mpr hb
 
 theorem ext_root_norm_eq {K F : Type} [Field K] [Field F] [Algebra K F]
-    (D : Derivation K F F) (v : Valuation F Γ) (a : Fin 4 → F) (hWitness : ∀ i, v (a i) = n746359 v a)
+    (D : Derivation K F F) (v : Valuation F Γ) (a : Fin 4 → F) (hWitness : ∀ i, v (a i) = maxCoordValuation v a)
     (i j : Fin 4) : v (derivativeBracket D a i j / (a i * a j)) ≤ f670928 D v a := by
   rw [map_div₀, map_mul, hWitness, hWitness, ← pow_two, f670928, div_eq_mul_inv, div_eq_mul_inv]
   exact mul_le_mul_left (Finset.le_sup (f := fun q : Fin 4 × Fin 4 => v (derivativeBracket D a q.1 q.2))
@@ -2442,14 +2442,14 @@ theorem ext_root_norm_eq {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem step_error_bound (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
     (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X) (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a) (hC : ∀ d q, ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) :
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a) (hC : ∀ d q, ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) :
     ∀ d, (∀ q, ¬ IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) q)) → S.w d ((m768693 D S.δ0 a 0 / a 0 ^ 3) * ((m768693 D S.δ0 a 0 / a 0 ^ 3) - (derivativeBracket D a 1 3 / (a 1 * a 3)))) ≤ f670928 D S.projectedUnitValuation a ^ 2 ∧ S.w d ((m768693 D S.δ0 a 0 / a 0 ^ 3) * ((m768693 D S.δ0 a 0 / a 0 ^ 3) - (derivativeBracket D a 2 3 / (a 2 * a 3)))) ≤ f670928 D S.projectedUnitValuation a ^ 2 := by
   intro d hR
-  have hEqualVal : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a := by
+  have hEqualVal : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a := by
     obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun i => S.projectedUnitValuation (a i))
-    have hk' : n746359 S.projectedUnitValuation a = S.projectedUnitValuation (a k) := hk
+    have hk' : maxCoordValuation S.projectedUnitValuation a = S.projectedUnitValuation (a k) := hk
     intro i
     rw [hk']
     apply Valuation.map_eq_of_sub_lt
@@ -2465,13 +2465,13 @@ theorem step_error_bound (translationBound2 : DyadicOcticApproximationBounds) (c
     (fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2))
   have hg0 : S.projectedUnitValuation (derivativeBracket D a q.1 q.2 / (a q.1 * a q.2)) = f670928 D S.projectedUnitValuation a := by
     rw [map_div₀, map_mul, hEqualVal, hEqualVal, ← pow_two, f670928]
-    exact congrArg (· / n746359 S.projectedUnitValuation a ^ 2) hq.symm
+    exact congrArg (· / maxCoordValuation S.projectedUnitValuation a ^ 2) hq.symm
   have hY : f670928 D S.projectedUnitValuation a ≠ 0 := by
     intro h0
     apply ht.1.1
     have : X ^ 2 = 0 := by rw [hB, h0]; simp
     exact pow_eq_zero_iff (two_ne_zero) |>.mp this
-  have hnA : 0 < n746359 S.projectedUnitValuation a := lt_of_le_of_lt zero_le (hO 0 0)
+  have hnA : 0 < maxCoordValuation S.projectedUnitValuation a := lt_of_le_of_lt zero_le (hO 0 0)
   have hnb := val_quartic_coeff_le S.projectedUnitValuation a hEqualVal (hO 0 1)
   have hF := (ext_poly_sep S d a hs.ne hEqualVal hY hnb).1 0
   have hDeltaQuotLt : S.projectedUnitValuation ((m768693 D (S.δ d) a 0 - m768693 D S.δ0 a 0) / a 0 ^ 3) < f670928 D S.projectedUnitValuation a := by
@@ -2596,19 +2596,19 @@ theorem lambda_coeff_identity {F : Type} [Field F] (la m m0 a0 c1 c2 thirdCoeff 
 theorem step_unique_root (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
     (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X) (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a) (hC : ∀ d q, ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a) (hC : ∀ d q, ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
     (hN : S.projectedUnitValuation ((m768693 D S.δ0 a 0 / a 0 ^ 3) ^ 2 + (derivativeBracket D a 1 3 / (a 1 * a 3)) * (derivativeBracket D a 2 3 / (a 2 * a 3))) < f670928 D S.projectedUnitValuation a ^ 2)
     (hM : ∀ q : Fin 3 × Bool, q.1 ≠ 2 → ∀ k,
-      S.projectedUnitValuation (m768693 D S.δ0 (selectedColumn a (algebraMap K F z) q) k - m768693 D S.δ0 a 0) < f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 3)
+      S.projectedUnitValuation (m768693 D S.δ0 (selectedColumn a (algebraMap K F z) q) k - m768693 D S.δ0 a 0) < f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3)
     (hF : S.projectedUnitValuation (derivativeBracket D a 1 3 / (a 1 * a 3)) = f670928 D S.projectedUnitValuation a ∧ S.projectedUnitValuation (derivativeBracket D a 2 3 / (a 2 * a 3)) = f670928 D S.projectedUnitValuation a ∧ S.projectedUnitValuation ((derivativeBracket D a 1 3 / (a 1 * a 3)) - (derivativeBracket D a 2 3 / (a 2 * a 3))) = f670928 D S.projectedUnitValuation a)
     (hE : ∀ d, f670928 D (S.w d) a = max (S.w d (derivativeBracket D a 1 3 / (a 1 * a 3))) (S.w d (derivativeBracket D a 2 3 / (a 2 * a 3)))) :
     ∀ d (q : Fin 3 × Bool), q.1 ≠ 2 → IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) q) → S.w d ((m768693 D S.δ0 a 0 / a 0 ^ 3) * ((m768693 D S.δ0 a 0 / a 0 ^ 3) - (derivativeBracket D a 1 3 / (a 1 * a 3)))) ≤ f670928 D S.projectedUnitValuation a ^ 2 ∧ S.w d ((m768693 D S.δ0 a 0 / a 0 ^ 3) * ((m768693 D S.δ0 a 0 / a 0 ^ 3) - (derivativeBracket D a 2 3 / (a 2 * a 3)))) ≤ f670928 D S.projectedUnitValuation a ^ 2 := by
   intro d q hq hR
-  have hEqualVal : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a := by
+  have hEqualVal : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a := by
     obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun i => S.projectedUnitValuation (a i))
-    have hk' : n746359 S.projectedUnitValuation a = S.projectedUnitValuation (a k) := hk
+    have hk' : maxCoordValuation S.projectedUnitValuation a = S.projectedUnitValuation (a k) := hk
     intro i
     rw [hk']
     apply Valuation.map_eq_of_sub_lt
@@ -2629,25 +2629,25 @@ theorem step_unique_root (translationBound2 : DyadicOcticApproximationBounds) (c
   have hTwoSmall2 : S.projectedUnitValuation (2 : F) < 1 := by simpa using S.small
   have hz' : (algebraMap K F z) ^ 8 = -1 := by rw [← map_pow, hz, map_neg, map_one]
   have hRepresentation10 := choiceAxiom K F D (S.w d) (S.δ d) a (algebraMap K F z) h2 (S.ap d) hz' hs q
-  have hValSpec := ext_root_val_unique D (S.w d) a z (n746359 (S.w d) a) hud htd q hq
+  have hValSpec := ext_root_val_unique D (S.w d) a z (maxCoordValuation (S.w d) a) hud htd q hq
   have hRel := quartic_eval_zeta_eq a (algebraMap K F z) q hq
-  have hc0 := ext_poly_eval_zero S.projectedUnitValuation a z (n746359 S.projectedUnitValuation a) hu0 hEqualVal q
-  have hcd := ext_poly_eval_zero (S.w d) a z (n746359 (S.w d) a) hud htd q
+  have hc0 := ext_poly_eval_zero S.projectedUnitValuation a z (maxCoordValuation S.projectedUnitValuation a) hu0 hEqualVal q
+  have hcd := ext_poly_eval_zero (S.w d) a z (maxCoordValuation (S.w d) a) hud htd q
   have hSecond := (coeff_val_le_root D (S.w d) a z hud q).2
   have hFactorNeZero10 := (coeff_val_le_root D S.projectedUnitValuation a z hu0 q).2
   have hCoordDiffLt := hM q hq 0
   have hxb := ht.1.2.2.2 d
   set ζ := algebraMap K F z with hζ
   set c := selectedColumn a ζ q with hcAux
-  set t0 := n746359 S.projectedUnitValuation a with hNeZero99
-  set t := n746359 (S.w d) a with hTMul
+  set t0 := maxCoordValuation S.projectedUnitValuation a with hNeZero99
+  set t := maxCoordValuation (S.w d) a with hTMul
   set e0 := f670928 D S.projectedUnitValuation a with he0
   set A := derivativeBracket D a 1 3 / (a 1 * a 3) with hA
   set C := derivativeBracket D a 2 3 / (a 2 * a 3) with hCEq
   set N := m768693 D S.δ0 a 0 / a 0 ^ 3 with hNDef17
   have hDc : NondegenerateSolution D c := hRepresentation10.1
-  have hNormCZero : n746359 S.projectedUnitValuation c = t0 := val_mul_const_eq _ _ _ hc0
-  have hNormCd : n746359 (S.w d) c = t := val_mul_const_eq _ _ _ hcd
+  have hNormCZero : maxCoordValuation S.projectedUnitValuation c = t0 := val_mul_const_eq _ _ _ hc0
+  have hNormCd : maxCoordValuation (S.w d) c = t := val_mul_const_eq _ _ _ hcd
   have htZeroNe : t0 ≠ 0 := by rw [← hEqualVal 0]; simpa using hs.ne 0
   have htNe : t ≠ 0 := by rw [← htd 0]; simpa using hs.ne 0
   have heNeZero2 : e0 ≠ 0 := by
@@ -2661,8 +2661,8 @@ theorem step_unique_root (translationBound2 : DyadicOcticApproximationBounds) (c
   unfold IsAdmissibleBlock at hR'
   rw [if_neg (hC d q)] at hR'
   obtain ⟨-, hnb, hnn, -⟩ := hR'
-  have hem : e721402 (S.w d) c = 1 := by
-    unfold e721402; rw [hcd, hcd, max_self, hNormCd]; exact div_self htNe
+  have hem : firstPairMaxRatio (S.w d) c = 1 := by
+    unfold firstPairMaxRatio; rw [hcd, hcd, max_self, hNormCd]; exact div_self htNe
   have hSqLeD : (o153732 D (S.w d) c * f670928 D (S.w d) c) ^ 2 ≤ primaryBoundSquared D (S.w d) (S.δ d) c := by
     unfold primaryBoundSquared; exact le_trans (le_max_left _ _) (le_max_left _ _)
   have hSymbolSqLePrimary : S.w d (weightedSymbol D (S.δ d) c) ^ 2 ≤ primaryBoundSquared D (S.w d) (S.δ d) c := by
@@ -2721,14 +2721,14 @@ theorem step_unique_root (translationBound2 : DyadicOcticApproximationBounds) (c
     obtain ⟨j', hj⟩ := hRel j
     obtain ⟨k', hk⟩ := hRel k
     rw [hj, hk]; exact hO j' k'
-  have hValEqMax3 : ∀ i, S.projectedUnitValuation (c i) = n746359 S.projectedUnitValuation c := fun i => by rw [hNormCZero, hc0]
+  have hValEqMax3 : ∀ i, S.projectedUnitValuation (c i) = maxCoordValuation S.projectedUnitValuation c := fun i => by rw [hNormCZero, hc0]
   have hBaseDefectNe : f670928 D S.projectedUnitValuation c ≠ 0 := by rw [hFactorNeZero10]; exact heNeZero2
   have hRatioClose : S.projectedUnitValuation (c 2 / c 3 - 1) < 1 := by
     have e : c 2 / c 3 - 1 = (c 2 - c 3) / c 3 := by rw [sub_div, div_self (hDc.ne 3)]
     rw [e, map_div₀, hc0 3, div_lt_one₀ (zero_lt_iff.mpr htZeroNe)]
     exact hdiff 2 3
-  have hRatioLt7 : o097893 S.projectedUnitValuation c < 1 := by
-    unfold o097893 octicDifference
+  have hRatioLt7 : normalizedOcticDifference S.projectedUnitValuation c < 1 := by
+    unfold normalizedOcticDifference octicDifference
     rw [hNormCZero, div_lt_one₀ (zero_lt_iff.mpr (pow_ne_zero _ htZeroNe)), ← geom_sum₂_mul, map_mul]
     calc _ ≤ t0 ^ 7 * S.projectedUnitValuation (c 0 - c 1) := by
           apply mul_le_mul_left ?_ _
@@ -2813,7 +2813,7 @@ theorem ext_deriv_val_eq {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem ext_deriv_val_ne {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (c : Fin 4 → F)
-    (hc : ∀ i, w (c i) = n746359 w c) (i j : Fin 4) :
+    (hc : ∀ i, w (c i) = maxCoordValuation w c) (i j : Fin 4) :
     w (derivativeBracket D c i j / (c j * c i)) ≤ f670928 D w c := by
   have hle : w (derivativeBracket D c i j) ≤ Finset.univ.sup fun q : Fin 4 × Fin 4 => w (derivativeBracket D c q.1 q.2) :=
     Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D c q.1 q.2)) (Finset.mem_univ (i, j))
@@ -2822,14 +2822,14 @@ theorem ext_deriv_val_ne {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem ext_deriv_val_lt {K F : Type} [Field K] [Field F] [Algebra K F] (D : Derivation K F F)
     (w : Valuation F Γ) (δ : F → F) (hap : IsApproximateDerivation2 2 w δ) (c : Fin 4 → F) (hNonzero : ∀ i, c i ≠ 0)
-    (hc : ∀ i, w (c i) = n746359 w c) :
+    (hc : ∀ i, w (c i) = maxCoordValuation w c) :
     w (4 * symbol D δ (c 2 / c 3) (c 1 / c 3) * (c 1 * c 2 * c 3) - m768693 D δ c 0) ≤
-      w 8 * f670928 D w c * n746359 w c ^ 3 := by
+      w 8 * f670928 D w c * maxCoordValuation w c ^ 3 := by
   have hA := val_delta_le_one w δ hap (c 2) (c 3) (hNonzero 2) (hNonzero 3)
   have hB := val_delta_le_one w δ hap (c 1) (c 3) (hNonzero 1) (hNonzero 3)
   have hX1 := ext_deriv_val_ne D w c hc 3 1
   have hX2 := ext_deriv_val_ne D w c hc 3 2
-  have hP : w (c 1 * c 2 * c 3) = n746359 w c ^ 3 := by
+  have hP : w (c 1 * c 2 * c 3) = maxCoordValuation w c ^ 3 := by
     rw [Valuation.map_mul, Valuation.map_mul, hc, hc, hc, pow_three, mul_assoc]
   have hMulLe33 : w 8 = w 4 * w 2 := by
     rw [← Valuation.map_mul]; norm_num
@@ -2841,8 +2841,8 @@ theorem ext_deriv_val_lt {K F : Type} [Field K] [Field F] [Algebra K F] (D : Der
     apply Valuation.map_sub_le
     · rw [Valuation.map_mul]; exact mul_le_mul' hA hX1
     · rw [Valuation.map_mul]; exact mul_le_mul' hB hX2
-  calc w 4 * n746359 w c ^ 3 * _ ≤ w 4 * n746359 w c ^ 3 * (w 2 * f670928 D w c) := mul_le_mul' le_rfl hS
-    _ = w 8 * f670928 D w c * n746359 w c ^ 3 := by rw [hMulLe33]; ac_rfl
+  calc w 4 * maxCoordValuation w c ^ 3 * _ ≤ w 4 * maxCoordValuation w c ^ 3 * (w 2 * f670928 D w c) := mul_le_mul' le_rfl hS
+    _ = w 8 * f670928 D w c * maxCoordValuation w c ^ 3 := by rw [hMulLe33]; ac_rfl
 
 theorem ext_deriv_val_le {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (δ : F → F) (hMulLe33 : (8 : F) ≠ 0) (h0 : δ 0 = 0) (B h : F)
@@ -3025,25 +3025,25 @@ theorem val_half_le {F : Type} [Field F] (w : Valuation F Γ) (h2 : w 2 < 1) :
 theorem height_disc_bound (translationBound2 : DyadicOcticApproximationBounds) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (w : Valuation F Γ) (δ : F → F) (c : Fin 4 → F)
     (h2 : w 2 < 1) (hap : IsApproximateDerivation2 2 w δ) (heq : c 0 ^ 8 + c 3 ^ 8 = c 1 ^ 8 + c 2 ^ 8)
-    (hNonzero : ∀ i, c i ≠ 0) (hc : ∀ i, w (c i) = n746359 w c) (hb : o097893 w c < 1) :
-    (w (lam D c * m768693 D δ c 0) / n746359 w c ^ 3) ^ 2 ≤ max (primaryBoundSquared D w δ c) ((w 2 * f670928 D w c ^ 2) ^ 2) := by
+    (hNonzero : ∀ i, c i ≠ 0) (hc : ∀ i, w (c i) = maxCoordValuation w c) (hb : normalizedOcticDifference w c < 1) :
+    (w (lam D c * m768693 D δ c 0) / maxCoordValuation w c ^ 3) ^ 2 ≤ max (primaryBoundSquared D w δ c) ((w 2 * f670928 D w c ^ 2) ^ 2) := by
   have hMulLe33 : (8 : F) ≠ 0 := by
     exact_mod_cast charZero_root_simple (K := K) (F := F) 8 (by norm_num)
   have hTwoSmall2 : (2 : F) ≠ 0 := by
     exact_mod_cast charZero_root_simple (K := K) (F := F) 2 (by norm_num)
   have h0 : δ 0 = 0 := by simpa using hap.add 0 0
-  have hMaxNeZero3 : n746359 w c ≠ 0 := by rw [← hc 0]; exact (map_ne_zero w).mpr (hNonzero 0)
+  have hMaxNeZero3 : maxCoordValuation w c ≠ 0 := by rw [← hc 0]; exact (map_ne_zero w).mpr (hNonzero 0)
   have hRatioValOne2 : ∀ i j, w (c i / c j) = 1 := fun i j => by rw [map_div₀, hc, hc, div_self hMaxNeZero3]
   have hwB : w (c 2 / c 3) = 1 := hRatioValOne2 2 3
   have hRatioOne : w (c 3 / c 1) = 1 := hRatioValOne2 3 1
-  have hTripleVal : w (c 1 * c 2 * c 3) = n746359 w c ^ 3 := by rw [map_mul, map_mul, hc, hc, hc, pow_three']
+  have hTripleVal : w (c 1 * c 2 * c 3) = maxCoordValuation w c ^ 3 := by rw [map_mul, map_mul, hc, hc, hc, pow_three']
   have hbe : octicDifference c = c 3 ^ 8 * ((c 2 / c 3) ^ 8 - 1) := by
     rw [octicDifference, mul_sub, mul_one, ← mul_pow, mul_div_cancel₀ _ (hNonzero 3)]
     linear_combination heq
-  have hnb : o097893 w c = w ((c 2 / c 3) ^ 8 - 1) := by
-    rw [o097893, hbe, map_mul, map_pow, hc 3, mul_comm, mul_div_assoc, div_self (pow_ne_zero 8 hMaxNeZero3),
+  have hnb : normalizedOcticDifference w c = w ((c 2 / c 3) ^ 8 - 1) := by
+    rw [normalizedOcticDifference, hbe, map_mul, map_pow, hc 3, mul_comm, mul_div_assoc, div_self (pow_ne_zero 8 hMaxNeZero3),
       mul_one]
-  have hem : e721402 w c = 1 := by rw [e721402, hc, hc, max_self, div_self hMaxNeZero3]
+  have hem : firstPairMaxRatio w c = 1 := by rw [firstPairMaxRatio, hc, hc, max_self, div_self hMaxNeZero3]
   have hL : w (lam D c) ≤ f670928 D w c := by
     rw [lam, map_div₀, map_mul, hc, hc, ← pow_two, f670928, div_eq_mul_inv, div_eq_mul_inv]
     exact mul_le_mul_left (Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D c q.1 q.2))
@@ -3051,12 +3051,12 @@ theorem height_disc_bound (translationBound2 : DyadicOcticApproximationBounds) {
   have hValMul8 : w (weightedSymbol D δ c) ^ 2 ≤ primaryBoundSquared D w δ c := by
     rw [primaryBoundSquared, if_pos (by rw [hem, one_pow]; exact hb)]
     exact le_max_right _ _
-  have hz2 : p531163 D w c ≤ primaryBoundSquared D w δ c := by
+  have hz2 : octicPairingBoundTerm D w c ≤ primaryBoundSquared D w δ c := by
     rw [primaryBoundSquared]
     exact le_trans (le_max_right _ _) (le_max_left _ _)
-  have hpos : p531163 D w c =
+  have hpos : octicPairingBoundTerm D w c =
       f670928 D w c ^ 4 * w ((c 2 / c 3) ^ 8 - 1) ^ 2 / max (w ((c 2 / c 3) ^ 8 - 1)) (w 4) := by
-    rw [p531163, hem, hnb]
+    rw [octicPairingBoundTerm, hem, hnb]
     simp only [one_pow, one_mul, mul_one]
   have hB1 := val_two_eq_one w h2 (c 2 / c 3) (by rw [← hnb]; exact hb)
   have hr := (translationBound2 K F w δ h2 hap).2 (c 2 / c 3) hB1
@@ -3076,9 +3076,9 @@ theorem height_disc_bound (translationBound2 : DyadicOcticApproximationBounds) {
     ring
   have hx : w ((c 2 / c 3) ^ 8 * (lam D c * m768693 D δ c 0)) = w (lam D c * m768693 D δ c 0) := by
     rw [map_mul, map_pow, hwB, one_pow, one_mul]
-  have h1 : w (lam D c * m768693 D δ c 0) ≤ max (n746359 w c ^ 3 * max (w (weightedSymbol D δ c))
+  have h1 : w (lam D c * m768693 D δ c 0) ≤ max (maxCoordValuation w c ^ 3 * max (w (weightedSymbol D δ c))
       (w (δ ((c 2 / c 3) ^ 8 - 1) / 2 - 4 * (c 2 / c 3) ^ 7 * δ (c 2 / c 3)) * f670928 D w c ^ 2))
-      (f670928 D w c * (w 8 * f670928 D w c * n746359 w c ^ 3)) := by
+      (f670928 D w c * (w 8 * f670928 D w c * maxCoordValuation w c ^ 3)) := by
     rw [← hx, hDiffEq17]
     refine le_trans (Valuation.map_sub _ _ _) (max_le_max ?_ ?_)
     · rw [map_mul, hTripleVal, hP]
@@ -3087,12 +3087,12 @@ theorem height_disc_bound (translationBound2 : DyadicOcticApproximationBounds) {
       exact mul_le_mul_right (pow_le_pow_left' hL 2) _
     · rw [map_mul, map_mul, map_pow, hwB, one_pow, one_mul]
       exact mul_le_mul' hL hP3
-  have hY : w (lam D c * m768693 D δ c 0) ≤ n746359 w c ^ 3 * max (w (weightedSymbol D δ c))
+  have hY : w (lam D c * m768693 D δ c 0) ≤ maxCoordValuation w c ^ 3 * max (w (weightedSymbol D δ c))
       (max (w (δ ((c 2 / c 3) ^ 8 - 1) / 2 - 4 * (c 2 / c 3) ^ 7 * δ (c 2 / c 3)) * f670928 D w c ^ 2)
         (w 2 * f670928 D w c ^ 2)) := by
     refine le_trans h1 (max_le ?_ ?_)
     · exact mul_le_mul_right (max_le_max le_rfl (le_max_left _ _)) _
-    · have e : f670928 D w c * (w 8 * f670928 D w c * n746359 w c ^ 3) = n746359 w c ^ 3 * (w 8 * f670928 D w c ^ 2) := by
+    · have e : f670928 D w c * (w 8 * f670928 D w c * maxCoordValuation w c ^ 3) = maxCoordValuation w c ^ 3 * (w 8 * f670928 D w c ^ 2) := by
         rw [pow_two]; ac_rfl
       rw [e]
       refine mul_le_mul_right (le_trans ?_ (le_trans (le_max_right _ _) (le_max_right _ _))) _
@@ -3133,13 +3133,13 @@ theorem ext_eval_val_bound {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem step_deriv_bound (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
     (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X) (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a) (hC : ∀ d q, ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a) (hC : ∀ d q, ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
     (hF : S.projectedUnitValuation (derivativeBracket D a 1 3 / (a 1 * a 3)) = f670928 D S.projectedUnitValuation a ∧ S.projectedUnitValuation (derivativeBracket D a 2 3 / (a 2 * a 3)) = f670928 D S.projectedUnitValuation a ∧ S.projectedUnitValuation ((derivativeBracket D a 1 3 / (a 1 * a 3)) - (derivativeBracket D a 2 3 / (a 2 * a 3))) = f670928 D S.projectedUnitValuation a)
     (hE : ∀ d, f670928 D (S.w d) a = max (S.w d (derivativeBracket D a 1 3 / (a 1 * a 3))) (S.w d (derivativeBracket D a 2 3 / (a 2 * a 3)))) :
     ∀ d s, IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)) →
       S.w d (derivativeBracket D a 1 3 / (a 1 * a 3) * m768693 D (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)) 0) ≤
-        f670928 D S.projectedUnitValuation a ^ 2 * n746359 (S.w d) a ^ 3 := by
+        f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation (S.w d) a ^ 3 := by
   intro d s hR
   have hζ1 : S.w d (algebraMap K F z) = 1 := ext_norm_val_le _ z hz
   have h2 : S.w d 2 < 1 := by
@@ -3156,13 +3156,13 @@ theorem step_deriv_bound (translationBound2 : DyadicOcticApproximationBounds) (c
   have hRepresentation10 := choiceAxiom K F D (S.w d) (S.δ d) a (algebraMap K F z) h2 (S.ap d) hz' hs (2, s)
   have hxi := (hRepresentation10.2 hR).1
   have htop := root_val_ge_bound S a hO d
-  have hSelectVal : ∀ i, S.w d (selectedColumn a (algebraMap K F z) (2, s) i) = n746359 (S.w d) a := by
+  have hSelectVal : ∀ i, S.w d (selectedColumn a (algebraMap K F z) (2, s) i) = maxCoordValuation (S.w d) a := by
     intro i
     fin_cases i <;> cases s <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, map_mul, hζ1, htop]
-  have hnc : n746359 (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) = n746359 (S.w d) a :=
+  have hnc : maxCoordValuation (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) = maxCoordValuation (S.w d) a :=
     val_mul_const_eq _ _ _ hSelectVal
   have hDA := coeff_val_le_root D (S.w d) a z hζ1 (2, s)
-  have hb : o097893 (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) < 1 := by
+  have hb : normalizedOcticDifference (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) < 1 := by
     have hR' := hR
     unfold IsAdmissibleBlock at hR'
     rw [if_neg (hC d (2, s))] at hR'
@@ -3207,13 +3207,13 @@ theorem step_deriv_bound (translationBound2 : DyadicOcticApproximationBounds) (c
   have hsq : (S.w d 2 * f670928 D (S.w d) a ^ 2) ^ 2 ≤ f670928 D S.projectedUnitValuation a ^ 4 := by
     rw [← hSqSq2]; exact pow_le_pow_left' (le_of_lt hlt) 2
   have hk : (S.w d (derivativeBracket D a 1 3 / (a 1 * a 3) * m768693 D (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)) 0) /
-      n746359 (S.w d) a ^ 3) ^ 2 ≤ (f670928 D S.projectedUnitValuation a ^ 2) ^ 2 := by
+      maxCoordValuation (S.w d) a ^ 3) ^ 2 ≤ (f670928 D S.projectedUnitValuation a ^ 2) ^ 2 := by
     rw [hSqSq2]; exact le_trans hF' (max_le hX hsq)
   have hkLe2 := (pow_le_pow_iff_left₀ zero_le zero_le two_ne_zero).mp hk
-  have hnPos21 : n746359 (S.w d) a ^ 3 ≠ 0 :=
+  have hnPos21 : maxCoordValuation (S.w d) a ^ 3 ≠ 0 :=
     pow_ne_zero 3 (by rw [← htop 0]; simpa using hs.ne 0)
   calc _ = S.w d (derivativeBracket D a 1 3 / (a 1 * a 3) * m768693 D (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)) 0) /
-        n746359 (S.w d) a ^ 3 * n746359 (S.w d) a ^ 3 := (div_mul_cancel₀ _ hnPos21).symm
+        maxCoordValuation (S.w d) a ^ 3 * maxCoordValuation (S.w d) a ^ 3 := (div_mul_cancel₀ _ hnPos21).symm
     _ ≤ _ := mul_le_mul_of_nonneg_right hkLe2 zero_le
 
 theorem dim_coe_eq_fst2 (u : Multiplicative (ℝ ×ₗ ℤ)) :
@@ -3248,61 +3248,61 @@ theorem ext_val_sum_le {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem step_sum_bound (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
     (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X) (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a) (hC : ∀ d q, ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a) (hC : ∀ d q, ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
     (hF : S.projectedUnitValuation (derivativeBracket D a 1 3 / (a 1 * a 3)) = f670928 D S.projectedUnitValuation a ∧ S.projectedUnitValuation (derivativeBracket D a 2 3 / (a 2 * a 3)) = f670928 D S.projectedUnitValuation a ∧ S.projectedUnitValuation ((derivativeBracket D a 1 3 / (a 1 * a 3)) - (derivativeBracket D a 2 3 / (a 2 * a 3))) = f670928 D S.projectedUnitValuation a)
     (hE : ∀ d, f670928 D (S.w d) a = max (S.w d (derivativeBracket D a 1 3 / (a 1 * a 3))) (S.w d (derivativeBracket D a 2 3 / (a 2 * a 3)))) :
     ∀ d s, S.w d (derivativeBracket D a 1 3 / (a 1 * a 3) * (m768693 D (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)) 0 -
-      m768693 D S.δ0 (selectedColumn a (algebraMap K F z) (2, s)) 0)) < f670928 D S.projectedUnitValuation a ^ 2 * n746359 (S.w d) a ^ 3 := by
+      m768693 D S.δ0 (selectedColumn a (algebraMap K F z) (2, s)) 0)) < f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation (S.w d) a ^ 3 := by
   intro d s
   have hu0 : S.projectedUnitValuation (algebraMap K F z) = 1 := ext_norm_val_le _ z hz
   obtain ⟨hnA, hep⟩ := coeff_val_le_root D S.projectedUnitValuation a z hu0 (2, s)
   obtain ⟨φ, hφ⟩ := S.compat d
-  have hEqualVal : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a := by
+  have hEqualVal : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a := by
     obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun i => S.projectedUnitValuation (a i))
-    have hk' : n746359 S.projectedUnitValuation a = S.projectedUnitValuation (a k) := hk
+    have hk' : maxCoordValuation S.projectedUnitValuation a = S.projectedUnitValuation (a k) := hk
     intro i
     rw [hk']
     apply Valuation.map_eq_of_sub_lt
     rw [← hk']; exact hO i k
   set c := selectedColumn a (algebraMap K F z) (2, s) with hc
   set g := derivativeBracket D a 1 3 / (a 1 * a 3) with hg
-  have hSelectVal : ∀ i, S.projectedUnitValuation (c i) = n746359 S.projectedUnitValuation a := by
+  have hSelectVal : ∀ i, S.projectedUnitValuation (c i) = maxCoordValuation S.projectedUnitValuation a := by
     intro i
     cases s <;> fin_cases i <;> simp [hc, selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, map_mul, hu0, hEqualVal]
-  have hnz : n746359 S.projectedUnitValuation a ≠ 0 := by rw [← hEqualVal 0]; simpa using hs.ne 0
+  have hnz : maxCoordValuation S.projectedUnitValuation a ≠ 0 := by rw [← hEqualVal 0]; simpa using hs.ne 0
   have hg0 : g ≠ 0 :=
     div_ne_zero (hs.exists_nondegenerate_index 1 3 (by decide)) (mul_ne_zero (hs.ne 1) (hs.ne 3))
   have hGVal2 : f670928 D S.projectedUnitValuation a ≠ 0 := by rw [← hF.1]; simpa using hg0
-  have hComboBound : ∀ j k, S.projectedUnitValuation (derivativeBracket D c j k) ≤ f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2 := by
+  have hComboBound : ∀ j k, S.projectedUnitValuation (derivativeBracket D c j k) ≤ f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2 := by
     intro j k
     have h1 : S.projectedUnitValuation (derivativeBracket D c j k) ≤
         Finset.univ.sup (fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D c q.1 q.2)) :=
       Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D c q.1 q.2)) (Finset.mem_univ (j, k))
     have h2 : Finset.univ.sup (fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D c q.1 q.2)) =
-        f670928 D S.projectedUnitValuation c * n746359 S.projectedUnitValuation c ^ 2 := by
+        f670928 D S.projectedUnitValuation c * maxCoordValuation S.projectedUnitValuation c ^ 2 := by
       rw [f670928, div_mul_cancel₀ _ (pow_ne_zero _ (by rw [hnA]; exact hnz))]
     rw [h2, hep, hnA] at h1
     exact h1
   have h2 : S.projectedUnitValuation (2 : F) < 1 := by simpa using S.small
-  have he : ∀ i, S.projectedUnitValuation (S.δ d (c i) - S.δ0 (c i) - φ * D (c i)) ≤ S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation a := by
+  have he : ∀ i, S.projectedUnitValuation (S.δ d (c i) - S.δ0 (c i) - φ * D (c i)) ≤ S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation a := by
     intro i
     have := hφ (c i)
     rw [hSelectVal i] at this
     simpa using this
   have hComboTermBound : ∀ i j k, S.projectedUnitValuation ((S.δ d (c i) - S.δ0 (c i) - φ * D (c i)) * derivativeBracket D c j k) ≤
-      S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation a * (f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2) := by
+      S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation a * (f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2) := by
     intro i j k
     rw [map_mul]
     exact mul_le_mul' (he i) (hComboBound j k)
   have hdiff : S.projectedUnitValuation (m768693 D (S.δ d) c 0 - m768693 D S.δ0 c 0) ≤
-      S.projectedUnitValuation 4 * (S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation a * (f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2)) := by
+      S.projectedUnitValuation 4 * (S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation a * (f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2)) := by
     rw [ext_val_sum_le D (S.δ d) S.δ0 c φ, map_mul]
     refine mul_le_mul' le_rfl ?_
     exact Valuation.map_add_le _ (Valuation.map_sub_le _ (hComboTermBound 1 2 3) (hComboTermBound 2 1 3)) (hComboTermBound 3 1 2)
   set y := g ^ 2 * a 0 ^ 3 with hy
-  have hwy : S.projectedUnitValuation y = f670928 D S.projectedUnitValuation a ^ 2 * n746359 S.projectedUnitValuation a ^ 3 := by
+  have hwy : S.projectedUnitValuation y = f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation S.projectedUnitValuation a ^ 3 := by
     rw [hy, map_mul, map_pow, map_pow, hF.1, hEqualVal]
   have hy0 : S.projectedUnitValuation y ≠ 0 := by
     rw [hwy]; exact mul_ne_zero (pow_ne_zero _ hGVal2) (pow_ne_zero _ hnz)
@@ -3314,23 +3314,23 @@ theorem step_sum_bound (translationBound2 : DyadicOcticApproximationBounds) (cho
   have hValLt31 : S.projectedUnitValuation (g * (m768693 D (S.δ d) c 0 - m768693 D S.δ0 c 0)) < S.projectedUnitValuation y := by
     rw [map_mul, hF.1]
     calc f670928 D S.projectedUnitValuation a * S.projectedUnitValuation (m768693 D (S.δ d) c 0 - m768693 D S.δ0 c 0)
-        ≤ f670928 D S.projectedUnitValuation a * (S.projectedUnitValuation 4 * (S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation a * (f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2))) :=
+        ≤ f670928 D S.projectedUnitValuation a * (S.projectedUnitValuation 4 * (S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation a * (f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2))) :=
           mul_le_mul' le_rfl hdiff
       _ = S.projectedUnitValuation (8 : F) * S.projectedUnitValuation y := by
           rw [hMulLe33, hwy]
           simp only [pow_succ, pow_zero, one_mul]
           ac_rfl
       _ < S.projectedUnitValuation y := mul_lt_of_lt_one_left (zero_lt_iff.mpr hy0) hEightSmall
-  have hnd : S.w d (a 0) = n746359 (S.w d) a := root_val_ge_bound S a hO d 0
-  have hNormANeZero : n746359 (S.w d) a ≠ 0 := by rw [← hnd]; simpa using hs.ne 0
-  have hDiffNeZero2 : f670928 D S.projectedUnitValuation a ^ 2 * n746359 (S.w d) a ^ 3 ≠ 0 :=
+  have hnd : S.w d (a 0) = maxCoordValuation (S.w d) a := root_val_ge_bound S a hO d 0
+  have hNormANeZero : maxCoordValuation (S.w d) a ≠ 0 := by rw [← hnd]; simpa using hs.ne 0
+  have hDiffNeZero2 : f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation (S.w d) a ^ 3 ≠ 0 :=
     mul_ne_zero (pow_ne_zero _ hGVal2) (pow_ne_zero _ hNormANeZero)
   by_cases hx : g * (m768693 D (S.δ d) c 0 - m768693 D S.δ0 c 0) = 0
   · rw [hx, map_zero]; exact zero_lt_iff.mpr hDiffNeZero2
   apply lt_of_dim_lt_right hDiffNeZero2
   rw [S.size]
   have hl := le_of_dim_eq_of_ord_le (by simpa using hx) hy0 (by rw [S.real2, S.real2]) hValLt31
-  have hlg : size2 (n746359 (S.w d) a) = size2 (n746359 S.projectedUnitValuation a) := by rw [← hnd, ← hEqualVal 0, S.size]
+  have hlg : size2 (maxCoordValuation (S.w d) a) = size2 (maxCoordValuation S.projectedUnitValuation a) := by rw [← hnd, ← hEqualVal 0, S.size]
   rw [hwy, dim_div4 (pow_ne_zero _ hGVal2) (pow_ne_zero _ hnz),
     dim_pow8 hnz, ← hlg, ← dim_pow8 hNormANeZero,
     ← dim_div4 (pow_ne_zero _ hGVal2) (pow_ne_zero _ hNormANeZero)] at hl
@@ -3339,17 +3339,17 @@ theorem step_sum_bound (translationBound2 : DyadicOcticApproximationBounds) (cho
 theorem step_prod_bound (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
     (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X) (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a) (hC : ∀ d q, ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a) (hC : ∀ d q, ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
     (hF : S.projectedUnitValuation (derivativeBracket D a 1 3 / (a 1 * a 3)) = f670928 D S.projectedUnitValuation a ∧ S.projectedUnitValuation (derivativeBracket D a 2 3 / (a 2 * a 3)) = f670928 D S.projectedUnitValuation a ∧ S.projectedUnitValuation ((derivativeBracket D a 1 3 / (a 1 * a 3)) - (derivativeBracket D a 2 3 / (a 2 * a 3))) = f670928 D S.projectedUnitValuation a)
     (hE : ∀ d, f670928 D (S.w d) a = max (S.w d (derivativeBracket D a 1 3 / (a 1 * a 3))) (S.w d (derivativeBracket D a 2 3 / (a 2 * a 3))))
     (hM2 : ∀ s k, S.projectedUnitValuation (m768693 D S.δ0 (selectedColumn a (algebraMap K F z) (2, s)) k - (m768693 D S.δ0 a 0 + a 0 ^ 3 * (derivativeBracket D a 1 3 / (a 1 * a 3)))) <
-      f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 3)
+      f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3)
     (hK : ∀ d s, IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)) →
       S.w d (derivativeBracket D a 1 3 / (a 1 * a 3) * m768693 D (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)) 0) ≤
-        f670928 D S.projectedUnitValuation a ^ 2 * n746359 (S.w d) a ^ 3)
+        f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation (S.w d) a ^ 3)
     (hK' : ∀ d s, S.w d (derivativeBracket D a 1 3 / (a 1 * a 3) * (m768693 D (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)) 0 -
-      m768693 D S.δ0 (selectedColumn a (algebraMap K F z) (2, s)) 0)) < f670928 D S.projectedUnitValuation a ^ 2 * n746359 (S.w d) a ^ 3) :
+      m768693 D S.δ0 (selectedColumn a (algebraMap K F z) (2, s)) 0)) < f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation (S.w d) a ^ 3) :
     ∀ d s, IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)) →
       S.w d (derivativeBracket D a 1 3 / (a 1 * a 3) * (m768693 D S.δ0 a 0 / a 0 ^ 3 + derivativeBracket D a 1 3 / (a 1 * a 3))) ≤
         f670928 D S.projectedUnitValuation a ^ 2 := by
@@ -3361,32 +3361,32 @@ theorem step_prod_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
     apply ht.1.1
     have : X ^ 2 = 0 := by rw [hB, h0]; simp
     exact (pow_eq_zero_iff two_ne_zero).mp this
-  have hEqualVal : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a := by
+  have hEqualVal : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a := by
     obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun i => S.projectedUnitValuation (a i))
-    have hk' : n746359 S.projectedUnitValuation a = S.projectedUnitValuation (a k) := hk
+    have hk' : maxCoordValuation S.projectedUnitValuation a = S.projectedUnitValuation (a k) := hk
     intro i
     rw [hk']
     apply Valuation.map_eq_of_sub_lt
     rw [← hk']; exact hO i k
-  have hNormNe2 : n746359 S.projectedUnitValuation a ≠ 0 := ne_of_gt (lt_of_le_of_lt zero_le (hO 0 0))
+  have hNormNe2 : maxCoordValuation S.projectedUnitValuation a ≠ 0 := ne_of_gt (lt_of_le_of_lt zero_le (hO 0 0))
   have ha0 : a 0 ≠ 0 := fun h => hNormNe2 (by rw [← hEqualVal 0, h, map_zero])
-  have hValZero10 : S.w d (a 0) = n746359 (S.w d) a := root_val_ge_bound S a hO d 0
-  have hNormNe : n746359 (S.w d) a ≠ 0 := by rw [← hValZero10]; simpa using ha0
-  have h1 : S.w d (A * m768693 D S.δ0 c 0) ≤ f670928 D S.projectedUnitValuation a ^ 2 * n746359 (S.w d) a ^ 3 := by
+  have hValZero10 : S.w d (a 0) = maxCoordValuation (S.w d) a := root_val_ge_bound S a hO d 0
+  have hNormNe : maxCoordValuation (S.w d) a ≠ 0 := by rw [← hValZero10]; simpa using ha0
+  have h1 : S.w d (A * m768693 D S.δ0 c 0) ≤ f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation (S.w d) a ^ 3 := by
     have e : A * m768693 D S.δ0 c 0 =
         A * m768693 D (S.δ d) c 0 - A * (m768693 D (S.δ d) c 0 - m768693 D S.δ0 c 0) := by ring
     rw [e]
     exact le_trans (Valuation.map_sub _ _ _) (max_le (hK d s hR) (le_of_lt (hK' d s)))
   have h2 : S.w d (A * (m768693 D S.δ0 c 0 - (m768693 D S.δ0 a 0 + a 0 ^ 3 * A))) <
-      f670928 D S.projectedUnitValuation a ^ 2 * n746359 (S.w d) a ^ 3 := by
+      f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation (S.w d) a ^ 3 := by
     have hw0 : S.projectedUnitValuation (A * (m768693 D S.δ0 c 0 - (m768693 D S.δ0 a 0 + a 0 ^ 3 * A))) <
-        f670928 D S.projectedUnitValuation a ^ 2 * n746359 S.projectedUnitValuation a ^ 3 := by
+        f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation S.projectedUnitValuation a ^ 3 := by
       rw [map_mul, hF.1]
       calc f670928 D S.projectedUnitValuation a * S.projectedUnitValuation (m768693 D S.δ0 c 0 - (m768693 D S.δ0 a 0 + a 0 ^ 3 * A))
-          < f670928 D S.projectedUnitValuation a * (f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 3) :=
+          < f670928 D S.projectedUnitValuation a * (f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3) :=
             mul_lt_mul_of_pos_left (hM2 s 0) (zero_lt_iff.mpr hFactorNeZero12)
-        _ = f670928 D S.projectedUnitValuation a ^ 2 * n746359 S.projectedUnitValuation a ^ 3 := by rw [← mul_assoc, ← sq]
+        _ = f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation S.projectedUnitValuation a ^ 3 := by rw [← mul_assoc, ← sq]
     obtain ⟨κ, hκ⟩ := S.scale A
     have hKappaVal4 : S.projectedUnitValuation (algebraMap K F κ) = f670928 D S.projectedUnitValuation a := hκ.symm.trans hF.1
     have hKappaNe2 : algebraMap K F κ ≠ 0 := fun h => hFactorNeZero12 (by rw [← hKappaVal4, h, map_zero])
@@ -3396,9 +3396,9 @@ theorem step_prod_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
         (by rw [S.const, S.real2])
     have hProdNe2 : algebraMap K F κ ^ 2 * a 0 ^ 3 ≠ 0 :=
       mul_ne_zero (pow_ne_zero _ hKappaNe2) (pow_ne_zero _ ha0)
-    have hDerivRelation2 : S.w d (algebraMap K F κ ^ 2 * a 0 ^ 3) = f670928 D S.projectedUnitValuation a ^ 2 * n746359 (S.w d) a ^ 3 := by
+    have hDerivRelation2 : S.w d (algebraMap K F κ ^ 2 * a 0 ^ 3) = f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation (S.w d) a ^ 3 := by
       rw [map_mul, map_pow, map_pow, hKappaVal, hValZero10]
-    have hDeltaQuotLt : S.projectedUnitValuation (algebraMap K F κ ^ 2 * a 0 ^ 3) = f670928 D S.projectedUnitValuation a ^ 2 * n746359 S.projectedUnitValuation a ^ 3 := by
+    have hDeltaQuotLt : S.projectedUnitValuation (algebraMap K F κ ^ 2 * a 0 ^ 3) = f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation S.projectedUnitValuation a ^ 3 := by
       rw [map_mul, map_pow, map_pow, hKappaVal4, hEqualVal 0]
     rw [← hDerivRelation2]
     by_cases hProdZero9 : A * (m768693 D S.δ0 c 0 - (m768693 D S.δ0 a 0 + a 0 ^ 3 * A)) = 0
@@ -3407,7 +3407,7 @@ theorem step_prod_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
     rw [S.size, S.size]
     exact le_of_dim_eq_of_ord_le (by simpa using hProdZero9) (by simpa using hProdNe2) (by rw [S.real2, S.real2])
       (hDeltaQuotLt ▸ hw0)
-  have h3 : S.w d (A * (m768693 D S.δ0 a 0 + a 0 ^ 3 * A)) ≤ f670928 D S.projectedUnitValuation a ^ 2 * n746359 (S.w d) a ^ 3 := by
+  have h3 : S.w d (A * (m768693 D S.δ0 a 0 + a 0 ^ 3 * A)) ≤ f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation (S.w d) a ^ 3 := by
     have e : A * (m768693 D S.δ0 a 0 + a 0 ^ 3 * A) =
         A * m768693 D S.δ0 c 0 - A * (m768693 D S.δ0 c 0 - (m768693 D S.δ0 a 0 + a 0 ^ 3 * A)) := by ring
     rw [e]
@@ -3433,8 +3433,8 @@ theorem dim_one7 : size2 (1 : Γ) = 0 := by
 theorem step_root_unique (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
     (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X) (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a) (hC : ∀ d q, ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a) (hC : ∀ d q, ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
     (hF : S.projectedUnitValuation (derivativeBracket D a 1 3 / (a 1 * a 3)) = f670928 D S.projectedUnitValuation a ∧ S.projectedUnitValuation (derivativeBracket D a 2 3 / (a 2 * a 3)) = f670928 D S.projectedUnitValuation a ∧ S.projectedUnitValuation ((derivativeBracket D a 1 3 / (a 1 * a 3)) - (derivativeBracket D a 2 3 / (a 2 * a 3))) = f670928 D S.projectedUnitValuation a)
     (hE : ∀ d, f670928 D (S.w d) a = max (S.w d (derivativeBracket D a 1 3 / (a 1 * a 3))) (S.w d (derivativeBracket D a 2 3 / (a 2 * a 3)))) :
     ∀ d s, IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)) →
@@ -3475,7 +3475,7 @@ theorem step_root_unique (translationBound2 : DyadicOcticApproximationBounds) (c
         f670928 D (S.w d) (selectedColumn a (algebraMap K F z) (2, s))) ^ 2 ≤ (f670928 D S.projectedUnitValuation a ^ 2) ^ 2 := by
       rw [← pow_mul]; exact le_trans hz2 hb
     exact (pow_le_pow_iff_left₀ zero_le zero_le two_ne_zero).mp h4
-  have hCoeffVal3 := ext_coeff_val_eq D (S.w d) a z (n746359 (S.w d) a) hu ht' (2, s)
+  have hCoeffVal3 := ext_coeff_val_eq D (S.w d) a z (maxCoordValuation (S.w d) a) hu ht' (2, s)
   have hNonzero := hs.ne
   have e : derivativeBracket D a 1 3 / (a 1 * a 3) - derivativeBracket D a 2 3 / (a 2 * a 3) = derivativeBracket D a 1 2 / (a 1 * a 2) := by
     have h1 := hNonzero 1
@@ -3528,9 +3528,9 @@ theorem ext_val_lt_of_ne {K F : Type} [Field K] [Field F] [Algebra K F]
     (fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2))
   obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
     (fun i => S.projectedUnitValuation (a i))
-  have hk' : n746359 S.projectedUnitValuation a = S.projectedUnitValuation (a k) := hk
+  have hk' : maxCoordValuation S.projectedUnitValuation a = S.projectedUnitValuation (a k) := hk
   refine ⟨(derivativeBracket D a q.1 q.2 / a k ^ 2) ^ 2, ?_⟩
-  have he : f670928 D S.projectedUnitValuation a = S.projectedUnitValuation (derivativeBracket D a q.1 q.2) / n746359 S.projectedUnitValuation a ^ 2 := by
+  have he : f670928 D S.projectedUnitValuation a = S.projectedUnitValuation (derivativeBracket D a q.1 q.2) / maxCoordValuation S.projectedUnitValuation a ^ 2 := by
     unfold f670928; rw [hq]
   rw [he, hk', map_pow, map_div₀, map_pow]
 
@@ -3618,11 +3618,11 @@ end Auxiliary26
 theorem step_final_estimate (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
     (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X) (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a) (hC : ∀ d q, ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a) (hC : ∀ d q, ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
     (hN : S.projectedUnitValuation ((m768693 D S.δ0 a 0 / a 0 ^ 3) ^ 2 + (derivativeBracket D a 1 3 / (a 1 * a 3)) * (derivativeBracket D a 2 3 / (a 2 * a 3))) < f670928 D S.projectedUnitValuation a ^ 2)
     (hM2 : ∀ s k, S.projectedUnitValuation (m768693 D S.δ0 (selectedColumn a (algebraMap K F z) (2, s)) k - (m768693 D S.δ0 a 0 + a 0 ^ 3 * (derivativeBracket D a 1 3 / (a 1 * a 3)))) <
-      f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 3)
+      f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3)
     (hF : S.projectedUnitValuation (derivativeBracket D a 1 3 / (a 1 * a 3)) = f670928 D S.projectedUnitValuation a ∧ S.projectedUnitValuation (derivativeBracket D a 2 3 / (a 2 * a 3)) = f670928 D S.projectedUnitValuation a ∧ S.projectedUnitValuation ((derivativeBracket D a 1 3 / (a 1 * a 3)) - (derivativeBracket D a 2 3 / (a 2 * a 3))) = f670928 D S.projectedUnitValuation a)
     (hE : ∀ d, f670928 D (S.w d) a = max (S.w d (derivativeBracket D a 1 3 / (a 1 * a 3))) (S.w d (derivativeBracket D a 2 3 / (a 2 * a 3)))) :
     ∀ d s, IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)) → S.w d ((m768693 D S.δ0 a 0 / a 0 ^ 3) * ((m768693 D S.δ0 a 0 / a 0 ^ 3) - (derivativeBracket D a 1 3 / (a 1 * a 3)))) ≤ f670928 D S.projectedUnitValuation a ^ 2 ∧ S.w d ((m768693 D S.δ0 a 0 / a 0 ^ 3) * ((m768693 D S.δ0 a 0 / a 0 ^ 3) - (derivativeBracket D a 2 3 / (a 2 * a 3)))) ≤ f670928 D S.projectedUnitValuation a ^ 2 := by
@@ -3798,8 +3798,8 @@ theorem charP_frobenius_val {p : ℕ} {K F : Type} [Field K] [Field F] [Algebra 
 theorem step_frob_bound (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
     (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X) (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a) (hC : ∀ d q, ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a) (hC : ∀ d q, ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
     (hN : S.projectedUnitValuation ((m768693 D S.δ0 a 0 / a 0 ^ 3) ^ 2 + (derivativeBracket D a 1 3 / (a 1 * a 3)) * (derivativeBracket D a 2 3 / (a 2 * a 3))) < f670928 D S.projectedUnitValuation a ^ 2)
     (hF : S.projectedUnitValuation (derivativeBracket D a 1 3 / (a 1 * a 3)) = f670928 D S.projectedUnitValuation a ∧ S.projectedUnitValuation (derivativeBracket D a 2 3 / (a 2 * a 3)) = f670928 D S.projectedUnitValuation a ∧ S.projectedUnitValuation ((derivativeBracket D a 1 3 / (a 1 * a 3)) - (derivativeBracket D a 2 3 / (a 2 * a 3))) = f670928 D S.projectedUnitValuation a)
     (hS : ∀ d, S.w d ((m768693 D S.δ0 a 0 / a 0 ^ 3) * ((m768693 D S.δ0 a 0 / a 0 ^ 3) - (derivativeBracket D a 1 3 / (a 1 * a 3)))) ≤ f670928 D S.projectedUnitValuation a ^ 2 ∧ S.w d ((m768693 D S.δ0 a 0 / a 0 ^ 3) * ((m768693 D S.δ0 a 0 / a 0 ^ 3) - (derivativeBracket D a 2 3 / (a 2 * a 3)))) ≤ f670928 D S.projectedUnitValuation a ^ 2) :
@@ -3827,8 +3827,8 @@ end Proof2
 theorem step_char_bound (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
     (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X) (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a) (hC : ∀ d q, ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) :
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a) (hC : ∀ d q, ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) :
     ∀ d, (∀ q, ¬ IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) q)) ∧ X ^ 2 ≤ f670928 D (S.w d) a ^ 4 := by
   have hN := Proof2.step_root_bound translationBound2 choiceAxiom nondegeneracy4 D S a z X hz hs ht ho hA hB hO hC
   have hM := Proof2.step_val_estimate translationBound2 choiceAxiom nondegeneracy4 D S a z X hz hs ht ho hA hB hO hC
@@ -3881,16 +3881,16 @@ theorem charP_poly_sep {p : ℕ} {K F : Type} [Field K] [Field F] [Algebra K F]
     exact mul_lt_of_lt_one_left hpos hc'
 
 theorem ext_poly_eval_ne {K F : Type} [Field K] [Field F] [Algebra K F]
-    {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hN : n746359 S.projectedUnitValuation a ≠ 0)
-    (hP : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (hR : S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (hQ : S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
+    {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hN : maxCoordValuation S.projectedUnitValuation a ≠ 0)
+    (hP : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (hR : S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (hQ : S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
     (hd : ∀ d, S.w d ((a 0 ^ 4 - a 1 ^ 4) / (a 0 ^ 4 - a 2 ^ 4)) ≤ 1) :
     ∃ c : K, S.projectedUnitValuation (algebraMap K F c) = 1 ∧ S.projectedUnitValuation (algebraMap K F c - 1) = 1 ∧
-      S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
       S.projectedUnitValuation ((a 0 ^ 4 - a 1 ^ 4) - algebraMap K F c * (a 0 ^ 4 - a 2 ^ 4)) <
-        n746359 S.projectedUnitValuation a ^ 4 := by
-  have hMaxFourthNeZero : n746359 S.projectedUnitValuation a ^ 4 ≠ 0 := pow_ne_zero _ hN
+        maxCoordValuation S.projectedUnitValuation a ^ 4 := by
+  have hMaxFourthNeZero : maxCoordValuation S.projectedUnitValuation a ^ 4 ≠ 0 := pow_ne_zero _ hN
   have hDiffNeZero2 : a 0 ^ 4 - a 2 ^ 4 ≠ 0 := by
     intro h; rw [h, map_zero] at hR; exact hMaxFourthNeZero hR.symm
   have hP0 : a 0 ^ 4 - a 1 ^ 4 ≠ 0 := by
@@ -3916,10 +3916,10 @@ theorem ext_poly_eval_ne {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem ext_poly_eval_val {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hs : NondegenerateSolution D a)
-    (h : ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a →
+    (h : ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a →
       S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j)) = f670928 D S.projectedUnitValuation a ∧
       ∀ d, S.w d (derivativeBracket D a i j / (a i * a j)) ≤ f670928 D S.projectedUnitValuation a) :
-    ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → ∃ κ : K,
+    ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → ∃ κ : K,
       S.projectedUnitValuation (algebraMap K F κ) = f670928 D S.projectedUnitValuation a ∧
       S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - algebraMap K F κ) < f670928 D S.projectedUnitValuation a := by
   intro i j hij hi hj
@@ -3932,23 +3932,23 @@ theorem ext_poly_eval_val {K F : Type} [Field K] [Field F] [Algebra K F]
 namespace Construction13
 
 theorem val_c_lt_one {F : Type} [Field F] (w : Valuation F Γ) (c : Fin 4 → F)
-    (h : ¬ e721402 w c < 1) : max (w (c 0)) (w (c 1)) = n746359 w c := by
-  have hle : max (w (c 0)) (w (c 1)) ≤ n746359 w c :=
+    (h : ¬ firstPairMaxRatio w c < 1) : max (w (c 0)) (w (c 1)) = maxCoordValuation w c := by
+  have hle : max (w (c 0)) (w (c 1)) ≤ maxCoordValuation w c :=
     max_le (Finset.le_sup (f := fun i => w (c i)) (Finset.mem_univ 0))
       (Finset.le_sup (f := fun i => w (c i)) (Finset.mem_univ 1))
-  by_cases h0 : n746359 w c = 0
+  by_cases h0 : maxCoordValuation w c = 0
   · exfalso
     apply h
-    simp only [e721402, h0, div_zero]
+    simp only [firstPairMaxRatio, h0, div_zero]
     exact zero_lt_one
   · refine le_antisymm hle ?_
     have h1 := not_lt.mp h
-    unfold e721402 at h1
+    unfold firstPairMaxRatio at h1
     exact (one_le_div₀ (zero_lt_iff.mpr h0)).mp h1
 
 theorem val_c_le_one {F : Type} [Field F] (w : Valuation F Γ) (c : Fin 4 → F) :
-    n746359 w c = max (max (w (c 0)) (w (c 1))) (max (w (c 2)) (w (c 3))) := by
-  simp only [n746359]
+    maxCoordValuation w c = max (max (w (c 0)) (w (c 1))) (max (w (c 2)) (w (c 3))) := by
+  simp only [maxCoordValuation]
   rw [show (Finset.univ : Finset (Fin 4)) = {0, 1, 2, 3} from by decide]
   simp [Finset.sup_insert, max_assoc]
 
@@ -3961,37 +3961,37 @@ theorem step_zeta_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a) :
-    (∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a) ∧
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a) :
+    (∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a) ∧
     X = f670928 D S.projectedUnitValuation a ^ 2 ∧ normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a ∧
     ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2 := by
   set ζ := algebraMap K F z with hζ
   have hu : S.projectedUnitValuation ζ = 1 :=
     val_zeta_pow_eq S.projectedUnitValuation ζ (by rw [hζ, ← map_pow, hz, map_neg, map_one])
-  have hA' : ¬ ∃ q, e721402 S.projectedUnitValuation (selectedColumn a ζ q) < 1 := fun ⟨q, hq⟩ => hA q hq
-  have hq : ∀ q, max (S.projectedUnitValuation (selectedColumn a ζ q 0)) (S.projectedUnitValuation (selectedColumn a ζ q 1)) = n746359 S.projectedUnitValuation (selectedColumn a ζ q) :=
+  have hA' : ¬ ∃ q, firstPairMaxRatio S.projectedUnitValuation (selectedColumn a ζ q) < 1 := fun ⟨q, hq⟩ => hA q hq
+  have hq : ∀ q, max (S.projectedUnitValuation (selectedColumn a ζ q 0)) (S.projectedUnitValuation (selectedColumn a ζ q 1)) = maxCoordValuation S.projectedUnitValuation (selectedColumn a ζ q) :=
     fun q => val_c_lt_one S.projectedUnitValuation _ (hA q)
-  have key : ∀ q, n746359 S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (selectedColumn a ζ q 0)) (S.projectedUnitValuation (selectedColumn a ζ q 1)) := by
+  have key : ∀ q, maxCoordValuation S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (selectedColumn a ζ q 0)) (S.projectedUnitValuation (selectedColumn a ζ q 1)) := by
     intro q
     rw [hq q, val_c_le_one S.projectedUnitValuation a, val_c_le_one S.projectedUnitValuation (selectedColumn a ζ q)]
     rcases q with ⟨i, s⟩
     simp only [max_le_iff]
     fin_cases i <;> cases s <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hu, le_max_iff]
-  have hle : ∀ i j, max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) ≤ n746359 S.projectedUnitValuation a := fun i j =>
+  have hle : ∀ i j, max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) ≤ maxCoordValuation S.projectedUnitValuation a := fun i j =>
     max_le (Finset.le_sup (f := fun i => S.projectedUnitValuation (a i)) (Finset.mem_univ i))
       (Finset.le_sup (f := fun i => S.projectedUnitValuation (a i)) (Finset.mem_univ j))
-  have hMaxLeFirstPair : n746359 S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (a 0)) (S.projectedUnitValuation (a 1)) := by
+  have hMaxLeFirstPair : maxCoordValuation S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (a 0)) (S.projectedUnitValuation (a 1)) := by
     simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hu] using key (0, false)
-  have hMaxLeLastPair : n746359 S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (a 2)) (S.projectedUnitValuation (a 3)) := by
+  have hMaxLeLastPair : maxCoordValuation S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (a 2)) (S.projectedUnitValuation (a 3)) := by
     simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hu] using key (0, true)
-  have hMaxLeFirstThird : n746359 S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (a 0)) (S.projectedUnitValuation (a 2)) := by
+  have hMaxLeFirstThird : maxCoordValuation S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (a 0)) (S.projectedUnitValuation (a 2)) := by
     simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hu] using key (1, false)
-  have hNormMaxOneThree : n746359 S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (a 1)) (S.projectedUnitValuation (a 3)) := by
+  have hNormMaxOneThree : maxCoordValuation S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (a 1)) (S.projectedUnitValuation (a 3)) := by
     simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hu] using key (1, true)
-  have hNormMaxZeroThree : n746359 S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (a 0)) (S.projectedUnitValuation (a 3)) := by
+  have hNormMaxZeroThree : maxCoordValuation S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (a 0)) (S.projectedUnitValuation (a 3)) := by
     simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hu] using key (2, false)
-  have hNormMaxTwoOne : n746359 S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (a 2)) (S.projectedUnitValuation (a 1)) := by
+  have hNormMaxTwoOne : maxCoordValuation S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (a 2)) (S.projectedUnitValuation (a 1)) := by
     simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hu] using key (2, true)
   have hX : X = f670928 D S.projectedUnitValuation a ^ 2 :=
     (pow_left_inj₀ zero_le zero_le two_ne_zero).mp (by rw [hB, ← pow_mul])
@@ -4006,7 +4006,7 @@ theorem step_zeta_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
   have hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a := by
     rw [← hmax]
     exact le_max_right _ _
-  have hij : ∀ i j, i ≠ j → n746359 S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) := by
+  have hij : ∀ i j, i ≠ j → maxCoordValuation S.projectedUnitValuation a ≤ max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) := by
     intro i j hij
     fin_cases i <;> fin_cases j
     all_goals first
@@ -4283,7 +4283,7 @@ theorem ext_root_sub_val {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem ext_root_sq_val {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (δ : F → F) (b : Fin 4 → F) (N E : Γ)
-    (hN : N ≠ 0) (hBaseLe14 : w (b 0) = N) (hnA : n746359 w b = N) (h : chartBound5 D w δ b ≤ w 2 * E ^ 2) :
+    (hN : N ≠ 0) (hBaseLe14 : w (b 0) = N) (hnA : maxCoordValuation w b = N) (h : chartBound5 D w δ b ≤ w 2 * E ^ 2) :
     w (m768693 D δ b 0 ^ 2 + b 1 * b 2 * derivativeBracket D b 1 3 * derivativeBracket D b 2 3) ≤ w 2 * (E ^ 2 * N ^ 6) := by
   rw [chartBound5, if_pos (by rw [hnA, hBaseLe14]), hnA, firstChartExpression, map_div₀, map_pow, hBaseLe14] at h
   have hSeventhPos : N ^ 7 ≠ 0 := pow_ne_zero _ hN
@@ -4298,40 +4298,40 @@ theorem step_sq_bound (translationBound2 : DyadicOcticApproximationBounds) (choi
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
     (hX : X = f670928 D S.projectedUnitValuation a ^ 2) (hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a)
     (hCVarLe2 : ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2)
-    (hBound158 : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a) :
+    (hBound158 : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a) :
     ∀ k, S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute k a) 0 ^ 2 +
       (kleinFourPermute k a 2 * derivativeBracket D (kleinFourPermute k a) 1 3) * (kleinFourPermute k a 1 * derivativeBracket D (kleinFourPermute k a) 2 3)) <
-        f670928 D S.projectedUnitValuation a ^ 2 * n746359 S.projectedUnitValuation a ^ 6 ∧
+        f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation S.projectedUnitValuation a ^ 6 ∧
     S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute k a) 0 * (kleinFourPermute k a 0 ^ 4 - kleinFourPermute k a 2 ^ 4) -
       (kleinFourPermute k a 0 ^ 4 - kleinFourPermute k a 1 ^ 4) * (kleinFourPermute k a 2 * derivativeBracket D (kleinFourPermute k a) 1 3)) <
-        f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 7 := by
+        f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 7 := by
   intro k
   have hCF : CharZero F := ⟨fun x y hxy => by
     have h' : algebraMap K F (x : K) = algebraMap K F (y : K) := by simpa using hxy
     exact Nat.cast_injective ((algebraMap K F).injective h')⟩
-  have hMaxNeZero3 : n746359 S.projectedUnitValuation a ≠ 0 := by
+  have hMaxNeZero3 : maxCoordValuation S.projectedUnitValuation a ≠ 0 := by
     rw [← hBound158 0]; exact (Valuation.ne_zero_iff _).mpr (hs.ne 0)
   have hPermCoord : ∀ k i, ∃ j, kleinFourPermute k a i = a j := by
     intro k i
     fin_cases k <;> fin_cases i
     all_goals
       first | exact ⟨0, rfl⟩ | exact ⟨1, rfl⟩ | exact ⟨2, rfl⟩ | exact ⟨3, rfl⟩
-  have hPermVal2 : ∀ k i, S.projectedUnitValuation (kleinFourPermute k a i) = n746359 S.projectedUnitValuation a := fun k i => by
+  have hPermVal2 : ∀ k i, S.projectedUnitValuation (kleinFourPermute k a i) = maxCoordValuation S.projectedUnitValuation a := fun k i => by
     obtain ⟨j, hj⟩ := hPermCoord k i; rw [hj, hBound158]
-  have hPermNorm : ∀ k, n746359 S.projectedUnitValuation (kleinFourPermute k a) = n746359 S.projectedUnitValuation a := by
+  have hPermNorm : ∀ k, maxCoordValuation S.projectedUnitValuation (kleinFourPermute k a) = maxCoordValuation S.projectedUnitValuation a := by
     intro k
     show Finset.univ.sup (fun i => S.projectedUnitValuation (kleinFourPermute k a i)) = _
-    rw [show (fun i => S.projectedUnitValuation (kleinFourPermute k a i)) = fun _ => n746359 S.projectedUnitValuation a from funext (hPermVal2 k)]
+    rw [show (fun i => S.projectedUnitValuation (kleinFourPermute k a i)) = fun _ => maxCoordValuation S.projectedUnitValuation a from funext (hPermVal2 k)]
     exact Finset.sup_const Finset.univ_nonempty _
   have hsup : (Finset.univ.sup fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2)) =
-      f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2 := by
+      f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2 := by
     rw [f670928, div_mul_cancel₀ _ (pow_ne_zero _ hMaxNeZero3)]
-  have hComboBound : ∀ i j, S.projectedUnitValuation (derivativeBracket D a i j) ≤ f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2 := fun i j => by
+  have hComboBound : ∀ i j, S.projectedUnitValuation (derivativeBracket D a i j) ≤ f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2 := fun i j => by
     rw [← hsup]
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2))
       (Finset.mem_univ (i, j))
@@ -4340,10 +4340,10 @@ theorem step_sq_bound (translationBound2 : DyadicOcticApproximationBounds) (choi
     have h1 := hComboBound 0 1
     rw [h0, zero_mul, le_zero_iff, Valuation.zero_iff] at h1
     exact hs.exists_nondegenerate_index 0 1 (by decide) h1
-  have hmi : ∀ j, S.projectedUnitValuation (m768693 D S.δ0 a j) ≤ f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 3 := fun j => by
+  have hmi : ∀ j, S.projectedUnitValuation (m768693 D S.δ0 a j) ≤ f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3 := fun j => by
     have h1 : normalizedCubicMinor D S.projectedUnitValuation S.δ0 a j ≤ f670928 D S.projectedUnitValuation a :=
       le_trans (Finset.le_sup (f := normalizedCubicMinor D S.projectedUnitValuation S.δ0 a) (Finset.mem_univ j)) hjm
-    have h2 : S.projectedUnitValuation (m768693 D S.δ0 a j) = normalizedCubicMinor D S.projectedUnitValuation S.δ0 a j * n746359 S.projectedUnitValuation a ^ 3 := by
+    have h2 : S.projectedUnitValuation (m768693 D S.δ0 a j) = normalizedCubicMinor D S.projectedUnitValuation S.δ0 a j * maxCoordValuation S.projectedUnitValuation a ^ 3 := by
       rw [normalizedCubicMinor, div_mul_cancel₀ _ (pow_ne_zero _ hMaxNeZero3)]
     rw [h2]; exact mul_le_mul' h1 le_rfl
   have hFermatPerm : ∀ k, kleinFourPermute k a 0 ^ 8 + kleinFourPermute k a 3 ^ 8 = kleinFourPermute k a 1 ^ 8 + kleinFourPermute k a 2 ^ 8 := by
@@ -4373,21 +4373,21 @@ theorem step_sq_bound (translationBound2 : DyadicOcticApproximationBounds) (choi
   rw [ext_root_mul_val] at hA2
   have hMinorVal : S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute k a) 2 ^ 2 + kleinFourPermute k a 3 * kleinFourPermute k a 0 *
       derivativeBracket D (kleinFourPermute k a) 3 1 * derivativeBracket D (kleinFourPermute k a) 0 1) ≤
-      S.projectedUnitValuation 2 * (f670928 D S.projectedUnitValuation a ^ 2 * n746359 S.projectedUnitValuation a ^ 6) := hA2
+      S.projectedUnitValuation 2 * (f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation S.projectedUnitValuation a ^ 6) := hA2
   have hCoeffAux16 : S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute k a) 0 ^ 2 +
       kleinFourPermute k a 2 * derivativeBracket D (kleinFourPermute k a) 1 3 * (kleinFourPermute k a 1 * derivativeBracket D (kleinFourPermute k a) 2 3)) ≤
-      S.projectedUnitValuation 2 * (f670928 D S.projectedUnitValuation a ^ 2 * n746359 S.projectedUnitValuation a ^ 6) := by
+      S.projectedUnitValuation 2 * (f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation S.projectedUnitValuation a ^ 6) := by
     rw [show m768693 D S.δ0 (kleinFourPermute k a) 0 ^ 2 +
       kleinFourPermute k a 2 * derivativeBracket D (kleinFourPermute k a) 1 3 * (kleinFourPermute k a 1 * derivativeBracket D (kleinFourPermute k a) 2 3) =
       m768693 D S.δ0 (kleinFourPermute k a) 0 ^ 2 + kleinFourPermute k a 1 * kleinFourPermute k a 2 * derivativeBracket D (kleinFourPermute k a) 1 3 *
         derivativeBracket D (kleinFourPermute k a) 2 3 by ring]
     exact hRatioNeZero3
-  have hq : S.projectedUnitValuation (derivativeBracket D (kleinFourPermute k a) 1 3) ≤ f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2 := by
+  have hq : S.projectedUnitValuation (derivativeBracket D (kleinFourPermute k a) 1 3) ≤ f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2 := by
     obtain ⟨j, hj⟩ := hPermCoord k 1
     obtain ⟨j', hj'⟩ := hPermCoord k 3
     rw [show derivativeBracket D (kleinFourPermute k a) 1 3 = derivativeBracket D a j j' by simp only [derivativeBracket, hj, hj']]
     exact hComboBound j j'
-  have hn : S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute k a) 0) ≤ f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 3 := by
+  have hn : S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute k a) 0) ≤ f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3 := by
     obtain ⟨j, hj | hj⟩ := ext_root_sub_val D S.δ0 a k
     · rw [hj]; exact hmi j
     · rw [hj, Valuation.map_neg]; exact hmi j
@@ -4582,19 +4582,19 @@ theorem step_two_adic_bound (translationBound2 : DyadicOcticApproximationBounds)
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
     (hX : X = f670928 D S.projectedUnitValuation a ^ 2) (hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a)
     (hCVarLe2 : ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2)
-    (hBound158 : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a) :
+    (hBound158 : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a) :
     ∀ k, S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute k a) 0 * (kleinFourPermute k a 0 ^ 4 - kleinFourPermute k a 1 ^ 4) -
       (kleinFourPermute k a 0 ^ 4 - kleinFourPermute k a 2 ^ 4) * (kleinFourPermute k a 1 * derivativeBracket D (kleinFourPermute k a) 2 3)) <
-        f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 7 := by
+        f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 7 := by
   intro k
   have h2 : S.projectedUnitValuation 2 < 1 := by simpa using S.small
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
-  have hnA : n746359 S.projectedUnitValuation a ≠ 0 := by rw [← hBound158 0]; exact (Valuation.ne_zero_iff _).2 (hs.ne 0)
+  have hnA : maxCoordValuation S.projectedUnitValuation a ≠ 0 := by rw [← hBound158 0]; exact (Valuation.ne_zero_iff _).2 (hs.ne 0)
   have hPermIdx : ∀ k' i, ∃ j, kleinFourPermute k' a i = a j := by
     intro k' i
     fin_cases k' <;> fin_cases i <;> simp [kleinFourPermute, swapPairs3]
@@ -4631,7 +4631,7 @@ theorem step_two_adic_bound (translationBound2 : DyadicOcticApproximationBounds)
     rw [← hq']
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2))
       (Finset.mem_univ (i, j))
-  have hep : f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2 = S.projectedUnitValuation (derivativeBracket D a q.1 q.2) := by
+  have hep : f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2 = S.projectedUnitValuation (derivativeBracket D a q.1 q.2) := by
     rw [← hq']
     exact div_mul_cancel₀ _ (pow_ne_zero _ hnA)
   have he : derivativeBracket D a q.1 q.2 ≠ 0 := by
@@ -4639,7 +4639,7 @@ theorem step_two_adic_bound (translationBound2 : DyadicOcticApproximationBounds)
     have hComboFirstLe := hle 0 1
     rw [h0, Valuation.map_zero] at hComboFirstLe
     exact hs.exists_nondegenerate_index 0 1 (by decide) ((Valuation.zero_iff _).1 (le_antisymm hComboFirstLe zero_le))
-  have hwb : ∀ i, S.projectedUnitValuation (kleinFourPermute k a i) = n746359 S.projectedUnitValuation a := fun i => by
+  have hwb : ∀ i, S.projectedUnitValuation (kleinFourPermute k a i) = maxCoordValuation S.projectedUnitValuation a := fun i => by
     obtain ⟨j, hj⟩ := hPermIdx k i
     rw [hj, hBound158]
   have hBaseLe14 : kleinFourPermute k a 0 ≠ 0 := (Valuation.ne_zero_iff _).1 (by rw [hwb 0]; exact hnA)
@@ -4650,12 +4650,12 @@ theorem step_two_adic_bound (translationBound2 : DyadicOcticApproximationBounds)
     have h : derivativeBracket D (kleinFourPermute k a) i j = derivativeBracket D a i' j' := by simp only [derivativeBracket, hi, hj]
     rw [h]
     exact hle i' j'
-  have hc1 : f670928 D S.projectedUnitValuation a ^ 2 * n746359 S.projectedUnitValuation a ^ 6 =
+  have hc1 : f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation S.projectedUnitValuation a ^ 6 =
       (S.projectedUnitValuation (derivativeBracket D a q.1 q.2) * S.projectedUnitValuation (kleinFourPermute k a 0)) ^ 2 := by
     rw [← hep, hwb 0]
     simp only [pow_succ, pow_zero, one_mul]
     ac_rfl
-  have hSelectEq2 : f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 7 =
+  have hSelectEq2 : f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 7 =
       S.projectedUnitValuation (derivativeBracket D a q.1 q.2) * S.projectedUnitValuation (kleinFourPermute k a 0) ^ 5 := by
     rw [← hep, hwb 0]
     simp only [pow_succ, pow_zero, one_mul]
@@ -4667,10 +4667,10 @@ theorem step_two_adic_bound (translationBound2 : DyadicOcticApproximationBounds)
   rw [hk'] at H1
   have hMinorPerm : S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute 1 (kleinFourPermute k a)) 0 ^ 2 +
       kleinFourPermute k a 3 * derivativeBracket D (kleinFourPermute k a) 0 2 * (kleinFourPermute k a 0 * derivativeBracket D (kleinFourPermute k a) 3 2)) <
-        f670928 D S.projectedUnitValuation a ^ 2 * n746359 S.projectedUnitValuation a ^ 6 := H1.1
+        f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation S.projectedUnitValuation a ^ 6 := H1.1
   have hMinorMix : S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute 1 (kleinFourPermute k a)) 0 * (kleinFourPermute k a 1 ^ 4 - kleinFourPermute k a 3 ^ 4) -
       (kleinFourPermute k a 1 ^ 4 - kleinFourPermute k a 0 ^ 4) * (kleinFourPermute k a 3 * derivativeBracket D (kleinFourPermute k a) 0 2)) <
-        f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 7 := H1.2
+        f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 7 := H1.2
   rw [show derivativeBracket D (kleinFourPermute k a) 3 2 = -derivativeBracket D (kleinFourPermute k a) 2 3 by simp only [derivativeBracket]; ring] at hMinorPerm
   rw [hc1] at hMinorPerm
   rw [hSelectEq2] at hMinorMix
@@ -4734,24 +4734,24 @@ theorem step_scaling_bound (translationBound2 : DyadicOcticApproximationBounds) 
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
     (hX : X = f670928 D S.projectedUnitValuation a ^ 2) (hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a)
     (hCVarLe2 : ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2)
-    (hk : ∃ k, S.projectedUnitValuation (a k) < n746359 S.projectedUnitValuation a) :
-    S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 := by
+    (hk : ∃ k, S.projectedUnitValuation (a k) < maxCoordValuation S.projectedUnitValuation a) :
+    S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 := by
   have h2 : S.projectedUnitValuation 2 < 1 := by exact_mod_cast S.small
   obtain ⟨k, hk⟩ := hk
-  have hNormOthers : ∀ i, i ≠ k → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a := fun i hi => by
+  have hNormOthers : ∀ i, i ≠ k → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a := fun i hi => by
     have h := hPairMax i k hi
     rcases le_total (S.projectedUnitValuation (a k)) (S.projectedUnitValuation (a i)) with hki | hik
     · rwa [max_eq_left hki] at h
     · rw [max_eq_right hik] at h; exact absurd h hk.ne
-  have hle : ∀ i, S.projectedUnitValuation (a i) ≤ n746359 S.projectedUnitValuation a := fun i =>
+  have hle : ∀ i, S.projectedUnitValuation (a i) ≤ maxCoordValuation S.projectedUnitValuation a := fun i =>
     Finset.le_sup (f := fun i => S.projectedUnitValuation (a i)) (Finset.mem_univ i)
-  have hN : n746359 S.projectedUnitValuation a ≠ 0 := by
+  have hN : maxCoordValuation S.projectedUnitValuation a ≠ 0 := by
     obtain ⟨i, hi⟩ := exists_ne k
     rw [← hNormOthers i hi]; simpa using hs.ne i
   have hOthers := fun i (hi : i ≠ k) => val_le_N_of_coeff S.projectedUnitValuation (hNormOthers i hi) hk
@@ -4842,17 +4842,17 @@ theorem val_pow_n_le {F : Type} [Field F] (w : Valuation F Γ) (n P R A C : F)
   exact ⟨hC, lt_of_pow_lt_pow_left₀ 2 hM.le hn2⟩
 
 theorem val_b_sq_le {F : Type} [Field F] (w : Valuation F Γ) (b : Fin 4 → F) (N : Γ)
-    (h : ∀ i, w (b i) = N) : n746359 w b = N := by
-  unfold n746359
+    (h : ∀ i, w (b i) = N) : maxCoordValuation w b = N := by
+  unfold maxCoordValuation
   apply le_antisymm (Finset.sup_le fun i _ => (h i).le)
   rw [← h 0]
   exact Finset.le_sup (f := fun i => w (b i)) (Finset.mem_univ 0)
 
 theorem ext_scaled_root_val {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (a : Fin 4 → F) (σ : Fin 4 → Fin 4)
-    (hσ : ∀ x, σ (σ x) = x) : n746359 w (a ∘ σ) = n746359 w a ∧ f670928 D w (a ∘ σ) = f670928 D w a := by
-  have hn : n746359 w (a ∘ σ) = n746359 w a := by
-    unfold n746359
+    (hσ : ∀ x, σ (σ x) = x) : maxCoordValuation w (a ∘ σ) = maxCoordValuation w a ∧ f670928 D w (a ∘ σ) = f670928 D w a := by
+  have hn : maxCoordValuation w (a ∘ σ) = maxCoordValuation w a := by
+    unfold maxCoordValuation
     apply le_antisymm
     · exact Finset.sup_le fun i _ =>
         Finset.le_sup (f := fun i => w (a i)) (Finset.mem_univ (σ i))
@@ -4942,17 +4942,17 @@ theorem ext_scaled_disc_val {K F : Type} [Field K] [Field F] [Algebra K F]
     (hbe : w (b 0 ^ 8 - b 1 ^ 8) < N ^ 8) (hComboFirstLe : w (derivativeBracket D b 0 1) < E * N ^ 2)
     (h23 : w (derivativeBracket D b 2 3) < E * N ^ 2) (hmi : ∀ k, w (m768693 D δ b k) < E * N ^ 3) :
     IsAdmissibleBlock D w δ b := by
-  have hnA : n746359 w b = N := val_b_sq_le w b N hb
-  have hem : e721402 w b = 1 := by
-    rw [e721402, hnA, hb 0, hb 1, max_self, div_self hN.ne']
+  have hnA : maxCoordValuation w b = N := val_b_sq_le w b N hb
+  have hem : firstPairMaxRatio w b = 1 := by
+    rw [firstPairMaxRatio, hnA, hb 0, hb 1, max_self, div_self hN.ne']
   unfold IsAdmissibleBlock
   rw [if_neg (by rw [hem]; exact lt_irrefl 1)]
   refine ⟨?_, ?_, ?_, ?_⟩
   · have hx : ∀ i, w (swapPairs3 b i) = N := by
       intro i
       fin_cases i <;> simp [swapPairs3, hb]
-    rw [e721402, val_b_sq_le w _ N hx, hx 0, hx 1, max_self, div_self hN.ne']
-  · rw [o097893, octicDifference, hnA, div_lt_iff₀ (pow_pos hN 8), one_mul]
+    rw [firstPairMaxRatio, val_b_sq_le w _ N hx, hx 0, hx 1, max_self, div_self hN.ne']
+  · rw [normalizedOcticDifference, octicDifference, hnA, div_lt_iff₀ (pow_pos hN 8), one_mul]
     exact hbe
   · refine lt_of_lt_of_le ?_ hep
     rw [o153732, hnA, div_lt_iff₀ (pow_pos hN 2)]
@@ -4968,23 +4968,23 @@ theorem step_scaled_bound (translationBound2 : DyadicOcticApproximationBounds) (
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
     (hX : X = f670928 D S.projectedUnitValuation a ^ 2) (hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a)
     (hCVarLe2 : ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2)
-    (hBound158 : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a)
+    (hBound158 : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a)
     (hrAux8 : ∀ k, S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute k a) 0 ^ 2 +
         (kleinFourPermute k a 2 * derivativeBracket D (kleinFourPermute k a) 1 3) * (kleinFourPermute k a 1 * derivativeBracket D (kleinFourPermute k a) 2 3)) <
-          f670928 D S.projectedUnitValuation a ^ 2 * n746359 S.projectedUnitValuation a ^ 6 ∧
+          f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation S.projectedUnitValuation a ^ 6 ∧
       S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute k a) 0 * (kleinFourPermute k a 0 ^ 4 - kleinFourPermute k a 2 ^ 4) -
         (kleinFourPermute k a 0 ^ 4 - kleinFourPermute k a 1 ^ 4) * (kleinFourPermute k a 2 * derivativeBracket D (kleinFourPermute k a) 1 3)) <
-          f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 7)
+          f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 7)
     (hStepBound31 : ∀ k, S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute k a) 0 * (kleinFourPermute k a 0 ^ 4 - kleinFourPermute k a 1 ^ 4) -
         (kleinFourPermute k a 0 ^ 4 - kleinFourPermute k a 2 ^ 4) * (kleinFourPermute k a 1 * derivativeBracket D (kleinFourPermute k a) 2 3)) <
-          f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 7) :
-    S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 := by
-  obtain ⟨N, hNormEq42⟩ : ∃ N, n746359 S.projectedUnitValuation a = N := ⟨_, rfl⟩
+          f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 7) :
+    S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 := by
+  obtain ⟨N, hNormEq42⟩ : ∃ N, maxCoordValuation S.projectedUnitValuation a = N := ⟨_, rfl⟩
   obtain ⟨E, hDerivRelation2⟩ : ∃ E, f670928 D S.projectedUnitValuation a = E := ⟨_, rfl⟩
   rw [hNormEq42] at hBound158 hO hrAux8 hStepBound31 ⊢
   rw [hDerivRelation2] at hjm hrAux8 hStepBound31
@@ -5151,34 +5151,34 @@ theorem mul_lt_mul_bound_left {x y X Y : Γ} (hx : x ≤ X) (hy : y < Y) (hX : X
   lt_of_le_of_lt (mul_le_mul' hx le_rfl) (mul_lt_mul_of_pos_left hy (zero_lt_iff.2 hX))
 
 theorem val_c_mul_lt {F : Type} [Field F] (w : Valuation F Γ) (c : Fin 4 → F) (N : Γ)
-    (h : ∀ i, w (c i) = N) : n746359 w c = N := by
-  unfold n746359
+    (h : ∀ i, w (c i) = N) : maxCoordValuation w c = N := by
+  unfold maxCoordValuation
   simp only [h]
   exact Finset.sup_const Finset.univ_nonempty N
 
 theorem val_c_mul_le {F : Type} [Field F] (w : Valuation F Γ) (c : Fin 4 → F) (N : Γ)
-    (h : ∀ i, w (c i) = N) (hN : N ≠ 0) : e721402 w c = 1 := by
-  unfold e721402
+    (h : ∀ i, w (c i) = N) (hN : N ≠ 0) : firstPairMaxRatio w c = 1 := by
+  unfold firstPairMaxRatio
   rw [val_c_mul_lt w c N h, h 0, h 1, max_self, div_self hN]
 
 theorem ext_eval_lt_one {K F : Type} [Field K] [Field F] [Algebra K F]
-    (D : Derivation K F F) (w : Valuation F Γ) (a : Fin 4 → F) (hN : n746359 w a ≠ 0) (i j : Fin 4) :
-    w (derivativeBracket D a i j) ≤ f670928 D w a * n746359 w a ^ 2 := by
+    (D : Derivation K F F) (w : Valuation F Γ) (a : Fin 4 → F) (hN : maxCoordValuation w a ≠ 0) (i j : Fin 4) :
+    w (derivativeBracket D a i j) ≤ f670928 D w a * maxCoordValuation w a ^ 2 := by
   unfold f670928
   rw [div_mul_cancel₀ _ (pow_ne_zero 2 hN)]
   exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D a q.1 q.2)) (Finset.mem_univ (i, j))
 
 theorem ext_eval_le_one {K F : Type} [Field K] [Field F] [Algebra K F]
-    (D : Derivation K F F) (w : Valuation F Γ) (a : Fin 4 → F) (Y : Γ) (hN : n746359 w a ≠ 0)
-    (h : ∀ i j, w (derivativeBracket D a i j) ≤ Y * n746359 w a ^ 2) : f670928 D w a ≤ Y := by
+    (D : Derivation K F F) (w : Valuation F Γ) (a : Fin 4 → F) (Y : Γ) (hN : maxCoordValuation w a ≠ 0)
+    (h : ∀ i j, w (derivativeBracket D a i j) ≤ Y * maxCoordValuation w a ^ 2) : f670928 D w a ≤ Y := by
   unfold f670928
   rw [div_le_iff₀ (zero_lt_iff.2 (pow_ne_zero 2 hN))]
   exact Finset.sup_le fun q _ => h q.1 q.2
 
 theorem ext_eval_eq_one {K F : Type} [Field K] [Field F] [Algebra K F]
-    (D : Derivation K F F) (w : Valuation F Γ) (a c : Fin 4 → F) (hN : n746359 w a ≠ 0)
+    (D : Derivation K F F) (w : Valuation F Γ) (a c : Fin 4 → F) (hN : maxCoordValuation w a ≠ 0)
     (hc : ∀ i, ∃ j, c i = a j) (i j : Fin 4) :
-    w (derivativeBracket D c i j) ≤ f670928 D w a * n746359 w a ^ 2 := by
+    w (derivativeBracket D c i j) ≤ f670928 D w a * maxCoordValuation w a ^ 2 := by
   obtain ⟨i', hi⟩ := hc i
   obtain ⟨j', hj⟩ := hc j
   have e : derivativeBracket D c i j = derivativeBracket D a i' j' := by simp only [derivativeBracket, hi, hj]
@@ -5385,26 +5385,26 @@ theorem step_poly_root_bound (translationBound2 : DyadicOcticApproximationBounds
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
     (hX : X = f670928 D S.projectedUnitValuation a ^ 2) (hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a)
     (hCVarLe2 : ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2)
-    (hBound158 : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a)
+    (hBound158 : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a)
     (hrAux8 : ∀ k, S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute k a) 0 ^ 2 +
         (kleinFourPermute k a 2 * derivativeBracket D (kleinFourPermute k a) 1 3) * (kleinFourPermute k a 1 * derivativeBracket D (kleinFourPermute k a) 2 3)) <
-          f670928 D S.projectedUnitValuation a ^ 2 * n746359 S.projectedUnitValuation a ^ 6 ∧
+          f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation S.projectedUnitValuation a ^ 6 ∧
       S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute k a) 0 * (kleinFourPermute k a 0 ^ 4 - kleinFourPermute k a 2 ^ 4) -
         (kleinFourPermute k a 0 ^ 4 - kleinFourPermute k a 1 ^ 4) * (kleinFourPermute k a 2 * derivativeBracket D (kleinFourPermute k a) 1 3)) <
-          f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 7)
+          f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 7)
     (hStepBound31 : ∀ k, S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute k a) 0 * (kleinFourPermute k a 0 ^ 4 - kleinFourPermute k a 1 ^ 4) -
         (kleinFourPermute k a 0 ^ 4 - kleinFourPermute k a 2 ^ 4) * (kleinFourPermute k a 1 * derivativeBracket D (kleinFourPermute k a) 2 3)) <
-          f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 7) :
-    S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 := by
+          f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 7) :
+    S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 := by
   set w := S.projectedUnitValuation with hw
   set δ := S.δ0 with hδ
   set ζ : F := algebraMap K F z with hZetaDef2
-  set N := n746359 w a with hNDef17
+  set N := maxCoordValuation w a with hNDef17
   set E := f670928 D w a with hSupEq11
   have h2 : w 2 < 1 := by simpa only [Nat.cast_ofNat] using S.small
   have hTwoSmall2 : (2 : F) ≠ 0 := by
@@ -5555,8 +5555,8 @@ theorem step_poly_root_bound (translationBound2 : DyadicOcticApproximationBounds
   have hValEq78 : ∀ i, w (b i) = N := by
     intro i
     fin_cases i <;> simp [hbDef, hValMul8, hBound158]
-  have hNorm : n746359 w b = N := val_c_mul_lt w b N hValEq78
-  have hem : e721402 w b = 1 := val_c_mul_le w b N hValEq78 hN
+  have hNorm : maxCoordValuation w b = N := val_c_mul_lt w b N hValEq78
+  have hem : firstPairMaxRatio w b = 1 := val_c_mul_le w b N hValEq78 hN
   have hPermExists : ∀ i, w (swapPairs3 b i) = N := by
     intro i
     fin_cases i <;> simp [swapPairs3, hValEq78]
@@ -5611,7 +5611,7 @@ theorem step_poly_root_bound (translationBound2 : DyadicOcticApproximationBounds
   unfold IsAdmissibleBlock
   rw [if_neg (by rw [hem]; exact lt_irrefl 1)]
   refine ⟨val_c_mul_le w (swapPairs3 b) N hPermExists hN, ?_, hnn, hCVarLt2⟩
-  unfold o097893
+  unfold normalizedOcticDifference
   rw [hNorm, div_lt_one₀ hMaxEighthPos]
   have hbe : octicDifference b = a 1 ^ 8 + a 2 ^ 8 := by
     show a 0 ^ 8 - (ζ * a 3) ^ 8 = a 1 ^ 8 + a 2 ^ 8
@@ -5736,28 +5736,28 @@ theorem step_two_pow_bound (translationBound2 : DyadicOcticApproximationBounds) 
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
     (hX : X = f670928 D S.projectedUnitValuation a ^ 2) (hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a)
     (hCVarLe2 : ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2)
-    (hBound158 : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a)
+    (hBound158 : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a)
     (hrAux8 : ∀ k, S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute k a) 0 ^ 2 +
         (kleinFourPermute k a 2 * derivativeBracket D (kleinFourPermute k a) 1 3) * (kleinFourPermute k a 1 * derivativeBracket D (kleinFourPermute k a) 2 3)) <
-          f670928 D S.projectedUnitValuation a ^ 2 * n746359 S.projectedUnitValuation a ^ 6 ∧
+          f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation S.projectedUnitValuation a ^ 6 ∧
       S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute k a) 0 * (kleinFourPermute k a 0 ^ 4 - kleinFourPermute k a 2 ^ 4) -
         (kleinFourPermute k a 0 ^ 4 - kleinFourPermute k a 1 ^ 4) * (kleinFourPermute k a 2 * derivativeBracket D (kleinFourPermute k a) 1 3)) <
-          f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 7)
+          f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 7)
     (hStepBound31 : ∀ k, S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute k a) 0 * (kleinFourPermute k a 0 ^ 4 - kleinFourPermute k a 1 ^ 4) -
         (kleinFourPermute k a 0 ^ 4 - kleinFourPermute k a 2 ^ 4) * (kleinFourPermute k a 1 * derivativeBracket D (kleinFourPermute k a) 2 3)) <
-          f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 7)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4) :
-    ∃ e : F, S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+          f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 7)
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4) :
+    ∃ e : F, S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a := by
   have h2 : S.projectedUnitValuation 2 < 1 := by simpa using S.small
-  set N := n746359 S.projectedUnitValuation a with hNormEq42
+  set N := maxCoordValuation S.projectedUnitValuation a with hNormEq42
   set E := f670928 D S.projectedUnitValuation a with hDerivRelation2
   have hN : N ≠ 0 := by rw [← hBound158 0]; exact (Valuation.ne_zero_iff _).mpr (hs.ne 0)
   have hsup : E * N ^ 2 = Finset.univ.sup fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2) := by
@@ -6090,8 +6090,8 @@ theorem exists_fin4_other {F : Type} (a : Fin 4 → F) (k i : Fin 4) :
     | (refine ⟨3, ?_⟩; simp [kleinFourPermute, swapPairs3]; done)
 
 theorem val_a_lt_max {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F)
-    (k : Fin 4) : n746359 w (kleinFourPermute k a) = n746359 w a := by
-  unfold n746359
+    (k : Fin 4) : maxCoordValuation w (kleinFourPermute k a) = maxCoordValuation w a := by
+  unfold maxCoordValuation
   apply le_antisymm
   · apply Finset.sup_le
     intro i _
@@ -6131,26 +6131,26 @@ theorem val_y_le_max {F : Type} [Field F] (w : Valuation F Γ) (y : Fin 4 → F)
 
 theorem ext_max_val_le {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (δ : F → F) (a : Fin 4 → F) (k : Fin 4)
-    (h2 : w 2 < 1) (hN : 0 < n746359 w a) (hep : 0 < f670928 D w a) (hk : w (a k) = n746359 w a)
+    (h2 : w 2 < 1) (hN : 0 < maxCoordValuation w a) (hep : 0 < f670928 D w a) (hk : w (a k) = maxCoordValuation w a)
     (h : chartBound5 D w δ (kleinFourPermute k a) ≤ w 2 * f670928 D w a ^ 2) :
     w (m768693 D δ (kleinFourPermute k a) 0 ^ 2 + kleinFourPermute k a 1 * kleinFourPermute k a 2 * derivativeBracket D (kleinFourPermute k a) 1 3 *
-      derivativeBracket D (kleinFourPermute k a) 2 3) < f670928 D w a ^ 2 * n746359 w a ^ 6 := by
+      derivativeBracket D (kleinFourPermute k a) 2 3) < f670928 D w a ^ 2 * maxCoordValuation w a ^ 6 := by
   have hBaseLe14 : kleinFourPermute k a 0 = a k := by fin_cases k <;> simp [kleinFourPermute, swapPairs3]
-  have hMaxNeZero3 : n746359 w a ≠ 0 := hN.ne'
+  have hMaxNeZero3 : maxCoordValuation w a ≠ 0 := hN.ne'
   unfold chartBound5 at h
   rw [val_a_lt_max, if_pos (by rw [hBaseLe14, hk])] at h
   unfold firstChartExpression at h
   rw [map_div₀, map_pow, hBaseLe14, hk] at h
-  have hPowSplit19 : n746359 w a * n746359 w a ^ 6 = n746359 w a ^ 7 := by
+  have hPowSplit19 : maxCoordValuation w a * maxCoordValuation w a ^ 6 = maxCoordValuation w a ^ 7 := by
     simp only [pow_succ, pow_zero, one_mul]; ac_rfl
   calc _ = w (m768693 D δ (kleinFourPermute k a) 0 ^ 2 + kleinFourPermute k a 1 * kleinFourPermute k a 2 * derivativeBracket D (kleinFourPermute k a) 1 3 *
-          derivativeBracket D (kleinFourPermute k a) 2 3) / n746359 w a ^ 7 * n746359 w a ^ 7 :=
+          derivativeBracket D (kleinFourPermute k a) 2 3) / maxCoordValuation w a ^ 7 * maxCoordValuation w a ^ 7 :=
         (div_mul_cancel₀ _ (pow_ne_zero 7 hMaxNeZero3)).symm
-    _ = n746359 w a * (w (m768693 D δ (kleinFourPermute k a) 0 ^ 2 + kleinFourPermute k a 1 * kleinFourPermute k a 2 *
-          derivativeBracket D (kleinFourPermute k a) 1 3 * derivativeBracket D (kleinFourPermute k a) 2 3) / n746359 w a ^ 7) * n746359 w a ^ 6 := by
+    _ = maxCoordValuation w a * (w (m768693 D δ (kleinFourPermute k a) 0 ^ 2 + kleinFourPermute k a 1 * kleinFourPermute k a 2 *
+          derivativeBracket D (kleinFourPermute k a) 1 3 * derivativeBracket D (kleinFourPermute k a) 2 3) / maxCoordValuation w a ^ 7) * maxCoordValuation w a ^ 6 := by
         rw [← hPowSplit19]; ac_rfl
-    _ ≤ w 2 * f670928 D w a ^ 2 * n746359 w a ^ 6 := mul_le_mul_of_nonneg_right h zero_le
-    _ < f670928 D w a ^ 2 * n746359 w a ^ 6 := by
+    _ ≤ w 2 * f670928 D w a ^ 2 * maxCoordValuation w a ^ 6 := mul_le_mul_of_nonneg_right h zero_le
+    _ < f670928 D w a ^ 2 * maxCoordValuation w a ^ 6 := by
       rw [mul_assoc]; exact mul_lt_of_lt_one_left (mul_pos (pow_pos hep 2) (pow_pos hN 6)) h2
 
 theorem ext_max_val_lt {K F : Type} [Field K] [Field F] [Algebra K F]
@@ -6259,58 +6259,58 @@ theorem step_max_bound (translationBound2 : DyadicOcticApproximationBounds) (cho
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
     (hX : X = f670928 D S.projectedUnitValuation a ^ 2) (hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a)
     (hCVarLe2 : ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2)
-    (hk : ∃ k, S.projectedUnitValuation (a k) < n746359 S.projectedUnitValuation a)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4) :
-    ∃ e : F, S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (hk : ∃ k, S.projectedUnitValuation (a k) < maxCoordValuation S.projectedUnitValuation a)
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4) :
+    ∃ e : F, S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a := by
   have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
   have h2 : S.projectedUnitValuation 2 < 1 := by simpa using S.small
   have hpos : ∀ x : F, x ≠ 0 → 0 < S.projectedUnitValuation x := fun x hx =>
     zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr hx)
-  have hle : ∀ i, S.projectedUnitValuation (a i) ≤ n746359 S.projectedUnitValuation a := fun i =>
+  have hle : ∀ i, S.projectedUnitValuation (a i) ≤ maxCoordValuation S.projectedUnitValuation a := fun i =>
     Finset.le_sup (f := fun i => S.projectedUnitValuation (a i)) (Finset.mem_univ i)
-  have hN : 0 < n746359 S.projectedUnitValuation a := lt_of_lt_of_le (hpos _ (hs.ne 0)) (hle 0)
+  have hN : 0 < maxCoordValuation S.projectedUnitValuation a := lt_of_lt_of_le (hpos _ (hs.ne 0)) (hle 0)
   obtain ⟨s, hDivPowLe⟩ := hk
-  have htop : ∀ i, i ≠ s → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a := fun i hi => by
+  have htop : ∀ i, i ≠ s → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a := fun i hi => by
     have h := hPairMax i s hi
     rcases le_total (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a s)) with h' | h'
     · rw [max_eq_right h'] at h
       exact absurd h (ne_of_lt hDivPowLe)
     · rwa [max_eq_left h'] at h
-  have hSupEq11 : f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2 =
+  have hSupEq11 : f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2 =
       Finset.univ.sup fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2) := by
     unfold f670928
     exact div_mul_cancel₀ _ (pow_ne_zero 2 hN.ne')
-  have hComboBound : ∀ i j, S.projectedUnitValuation (derivativeBracket D a i j) ≤ f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2 := fun i j => by
+  have hComboBound : ∀ i j, S.projectedUnitValuation (derivativeBracket D a i j) ≤ f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2 := fun i j => by
     rw [hSupEq11]
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2))
       (Finset.mem_univ (i, j))
-  have hDeltaQuotLt : 0 < f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2 :=
+  have hDeltaQuotLt : 0 < f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2 :=
     lt_of_lt_of_le (hpos _ (hs.exists_nondegenerate_index 0 1 (by decide))) (hComboBound 0 1)
   have hep : 0 < f670928 D S.projectedUnitValuation a := zero_lt_iff.mpr fun h => by
     rw [h, zero_mul] at hDeltaQuotLt
     exact lt_irrefl _ hDeltaQuotLt
-  have hNotAllLt : (∀ i j, S.projectedUnitValuation (derivativeBracket D a i j) < f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2) → False := fun h => by
+  have hNotAllLt : (∀ i j, S.projectedUnitValuation (derivativeBracket D a i j) < f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2) → False := fun h => by
     obtain ⟨q, -, hq⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2))
     have h' := h q.1 q.2
     rw [hSupEq11, hq] at h'
     exact lt_irrefl _ h'
-  have hmi : ∀ k, S.projectedUnitValuation (m768693 D S.δ0 a k) ≤ f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 3 := fun k => by
+  have hmi : ∀ k, S.projectedUnitValuation (m768693 D S.δ0 a k) ≤ f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3 := fun k => by
     have h := le_trans (Finset.le_sup (f := normalizedCubicMinor D S.projectedUnitValuation S.δ0 a) (Finset.mem_univ k)) hjm
     unfold normalizedCubicMinor at h
     exact (div_le_iff₀ (pow_pos hN 3)).mp h
   have hPerIndexBound := fun k hk => ext_max_val_le D S.projectedUnitValuation S.δ0 a k h2 hN hep hk (hCVarLe2 k)
   fin_cases s
-  · have hs0 : S.projectedUnitValuation (a 0) < n746359 S.projectedUnitValuation a := hDivPowLe
-    obtain ⟨e, hwe, hLeftAux2, hTPowThirteen, hInvBound7⟩ := val_N_inv_le S.projectedUnitValuation (n746359 S.projectedUnitValuation a)
+  · have hs0 : S.projectedUnitValuation (a 0) < maxCoordValuation S.projectedUnitValuation a := hDivPowLe
+    obtain ⟨e, hwe, hLeftAux2, hTPowThirteen, hInvBound7⟩ := val_N_inv_le S.projectedUnitValuation (maxCoordValuation S.projectedUnitValuation a)
       (f670928 D S.projectedUnitValuation a) hN hep h2 (a 0) (a 1) (a 2) (a 3) (derivativeBracket D a 1 2)
       (derivativeBracket D a 1 3) (derivativeBracket D a 2 3) (derivativeBracket D a 0 1) (derivativeBracket D a 0 2)
       (derivativeBracket D a 0 3) (m768693 D S.δ0 a 0) (m768693 D S.δ0 a 1) (m768693 D S.δ0 a 2)
@@ -6371,8 +6371,8 @@ theorem step_max_bound (translationBound2 : DyadicOcticApproximationBounds) (cho
       | exact hExtMin.2
       | exact hExtMinAux.1
       | exact hExtMinAux.2
-  · have hs0 : S.projectedUnitValuation (a 1) < n746359 S.projectedUnitValuation a := hDivPowLe
-    obtain ⟨e, hwe, hLeftAux2, hTPowThirteen, hInvBound7⟩ := val_N_inv_le S.projectedUnitValuation (n746359 S.projectedUnitValuation a)
+  · have hs0 : S.projectedUnitValuation (a 1) < maxCoordValuation S.projectedUnitValuation a := hDivPowLe
+    obtain ⟨e, hwe, hLeftAux2, hTPowThirteen, hInvBound7⟩ := val_N_inv_le S.projectedUnitValuation (maxCoordValuation S.projectedUnitValuation a)
       (f670928 D S.projectedUnitValuation a) hN hep h2 (a 1) (a 0) (a 3) (a 2) (derivativeBracket D a 0 3)
       (derivativeBracket D a 0 2) (derivativeBracket D a 3 2) (derivativeBracket D a 1 0) (derivativeBracket D a 1 3)
       (derivativeBracket D a 1 2) (m768693 D S.δ0 a 1) (m768693 D S.δ0 a 0) (m768693 D S.δ0 a 3)
@@ -6433,8 +6433,8 @@ theorem step_max_bound (translationBound2 : DyadicOcticApproximationBounds) (cho
       | exact hExtMin.2
       | exact hExtMinAux.1
       | exact hExtMinAux.2
-  · have hs0 : S.projectedUnitValuation (a 2) < n746359 S.projectedUnitValuation a := hDivPowLe
-    obtain ⟨e, hwe, hLeftAux2, hTPowThirteen, hInvBound7⟩ := val_N_inv_le S.projectedUnitValuation (n746359 S.projectedUnitValuation a)
+  · have hs0 : S.projectedUnitValuation (a 2) < maxCoordValuation S.projectedUnitValuation a := hDivPowLe
+    obtain ⟨e, hwe, hLeftAux2, hTPowThirteen, hInvBound7⟩ := val_N_inv_le S.projectedUnitValuation (maxCoordValuation S.projectedUnitValuation a)
       (f670928 D S.projectedUnitValuation a) hN hep h2 (a 2) (a 0) (a 3) (a 1) (derivativeBracket D a 0 3)
       (derivativeBracket D a 0 1) (derivativeBracket D a 3 1) (derivativeBracket D a 2 0) (derivativeBracket D a 2 3)
       (derivativeBracket D a 2 1) (m768693 D S.δ0 a 2) (m768693 D S.δ0 a 0) (m768693 D S.δ0 a 3)
@@ -6495,8 +6495,8 @@ theorem step_max_bound (translationBound2 : DyadicOcticApproximationBounds) (cho
       | exact hExtMin.2
       | exact hExtMinAux.1
       | exact hExtMinAux.2
-  · have hs0 : S.projectedUnitValuation (a 3) < n746359 S.projectedUnitValuation a := hDivPowLe
-    obtain ⟨e, hwe, hLeftAux2, hTPowThirteen, hInvBound7⟩ := val_N_inv_le S.projectedUnitValuation (n746359 S.projectedUnitValuation a)
+  · have hs0 : S.projectedUnitValuation (a 3) < maxCoordValuation S.projectedUnitValuation a := hDivPowLe
+    obtain ⟨e, hwe, hLeftAux2, hTPowThirteen, hInvBound7⟩ := val_N_inv_le S.projectedUnitValuation (maxCoordValuation S.projectedUnitValuation a)
       (f670928 D S.projectedUnitValuation a) hN hep h2 (a 3) (a 1) (a 2) (a 0) (derivativeBracket D a 1 2)
       (derivativeBracket D a 1 0) (derivativeBracket D a 2 0) (derivativeBracket D a 3 1) (derivativeBracket D a 3 2)
       (derivativeBracket D a 3 0) (m768693 D S.δ0 a 3) (m768693 D S.δ0 a 1) (m768693 D S.δ0 a 2)
@@ -6615,10 +6615,10 @@ theorem ext_pow_val_eq {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem ext_pow_val_le {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (e : F)
-    (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
-    (i j : Fin 4) (hij : i ≠ j) (hi : S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a) (hj : S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a)
+    (i j : Fin 4) (hij : i ≠ j) (hi : S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a) (hj : S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a)
     (d : S.Dir) : S.w d (e * (a i ^ 8 + a j ^ 8)) = S.w d (derivativeBracket D a i j / (a i * a j)) := by
   obtain ⟨hu, hl⟩ := he.2 i j hij hi hj
   refine (charP_pow_val_le S ?_ d).symm
@@ -6667,7 +6667,7 @@ theorem ext_prod_val_eq {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (a b : Fin 4 → F) (σ : Equiv.Perm (Fin 4))
     (c : Fin 4 → K) (hc : ∀ i, w (algebraMap K F (c i)) = 1)
     (hb : ∀ i, b i = algebraMap K F (c i) * a (σ i)) :
-    n746359 w b = n746359 w a ∧ f670928 D w b = f670928 D w a := by
+    maxCoordValuation w b = maxCoordValuation w a ∧ f670928 D w b = f670928 D w a := by
   have hWitness : ∀ i, w (b i) = w (a (σ i)) := fun i => by rw [hb, map_mul, hc, one_mul]
   have hp : ∀ i j, w (derivativeBracket D b i j) = w (derivativeBracket D a (σ i) (σ j)) := by
     intro i j
@@ -6676,7 +6676,7 @@ theorem ext_prod_val_eq {K F : Type} [Field K] [Field F] [Algebra K F]
       simp only [derivativeBracket, hb, Derivation.leibniz, Derivation.map_algebraMap, smul_eq_mul]
       ring
     rw [e, map_mul, map_mul, hc, hc, one_mul, one_mul]
-  have hN : n746359 w b = n746359 w a := prod_le_prod_perm _ _ σ hWitness
+  have hN : maxCoordValuation w b = maxCoordValuation w a := prod_le_prod_perm _ _ σ hWitness
   refine ⟨hN, ?_⟩
   unfold f670928
   rw [hN, prod_le_prod_perm (fun q : Fin 4 × Fin 4 => w (derivativeBracket D b q.1 q.2))
@@ -6703,7 +6703,7 @@ theorem ext_prod_val_le {K F : Type} [Field K] [Field F] [Algebra K F] (a : Fin 
 theorem ext_prod_val_lt {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (a : Fin 4 → F) (z : K) (hz : z ^ 8 = -1)
     (q : Fin 3 × Bool) :
-    n746359 w (selectedColumn a (algebraMap K F z) q) = n746359 w a ∧ f670928 D w (selectedColumn a (algebraMap K F z) q) = f670928 D w a := by
+    maxCoordValuation w (selectedColumn a (algebraMap K F z) q) = maxCoordValuation w a ∧ f670928 D w (selectedColumn a (algebraMap K F z) q) = f670928 D w a := by
   obtain ⟨σ, c, hc, hb⟩ := ext_prod_val_le a z q
   have hu : w (algebraMap K F z) = 1 :=
     val_zeta_eq_of w (by rw [← map_pow, hz, map_neg, map_one])
@@ -6714,34 +6714,34 @@ theorem ext_prod_val_lt {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem charP_prod_val_eq {p : ℕ} {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem p K F D) (a : Fin 4 → F) (i j : Fin 4) :
-    S.projectedUnitValuation (a i ^ 4 * a j ^ 4) ≤ n746359 S.projectedUnitValuation a ^ 8 := by
-  have hi : S.projectedUnitValuation (a i) ≤ n746359 S.projectedUnitValuation a :=
+    S.projectedUnitValuation (a i ^ 4 * a j ^ 4) ≤ maxCoordValuation S.projectedUnitValuation a ^ 8 := by
+  have hi : S.projectedUnitValuation (a i) ≤ maxCoordValuation S.projectedUnitValuation a :=
     Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ i)
-  have hj : S.projectedUnitValuation (a j) ≤ n746359 S.projectedUnitValuation a :=
+  have hj : S.projectedUnitValuation (a j) ≤ maxCoordValuation S.projectedUnitValuation a :=
     Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ j)
   rw [map_mul, map_pow, map_pow, show 8 = 4 + 4 from rfl, pow_add]
   exact mul_le_mul' (pow_le_pow_left' hi 4) (pow_le_pow_left' hj 4)
 
 theorem ext_sum_val_eq {K F : Type} [Field K] [Field F] [Algebra K F]
-    {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (x y c : F) (hN : n746359 S.projectedUnitValuation a ≠ 0)
-    (hy : S.projectedUnitValuation y = n746359 S.projectedUnitValuation a ^ 8) (hc : S.projectedUnitValuation c ≤ n746359 S.projectedUnitValuation a ^ 8) (hxy : x - y = 2 * c)
+    {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (x y c : F) (hN : maxCoordValuation S.projectedUnitValuation a ≠ 0)
+    (hy : S.projectedUnitValuation y = maxCoordValuation S.projectedUnitValuation a ^ 8) (hc : S.projectedUnitValuation c ≤ maxCoordValuation S.projectedUnitValuation a ^ 8) (hxy : x - y = 2 * c)
     (d : S.Dir) : S.w d x = S.w d y := by
   refine charP_pow_val_le S ?_ d
   have h2 : S.projectedUnitValuation 2 < 1 := by
     have := S.small
     exact_mod_cast this
-  have hpos : 0 < n746359 S.projectedUnitValuation a ^ 8 := zero_lt_iff.mpr (pow_ne_zero _ hN)
+  have hpos : 0 < maxCoordValuation S.projectedUnitValuation a ^ 8 := zero_lt_iff.mpr (pow_ne_zero _ hN)
   rw [hxy, hy, map_mul]
-  calc S.projectedUnitValuation 2 * S.projectedUnitValuation c ≤ S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation a ^ 8 := mul_le_mul' le_rfl hc
-    _ < n746359 S.projectedUnitValuation a ^ 8 := mul_lt_of_lt_one_left hpos h2
+  calc S.projectedUnitValuation 2 * S.projectedUnitValuation c ≤ S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation a ^ 8 := mul_le_mul' le_rfl hc
+    _ < maxCoordValuation S.projectedUnitValuation a ^ 8 := mul_lt_of_lt_one_left hpos h2
 
 theorem ext_sum_val_lt {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8)
-    (hN : n746359 S.projectedUnitValuation a ≠ 0) (hP : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4) (i j : Fin 4)
+    (hN : maxCoordValuation S.projectedUnitValuation a ≠ 0) (hP : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4) (i j : Fin 4)
     (hij : i = 0 ∧ j = 1 ∨ i = 2 ∧ j = 3) (d : S.Dir) :
     S.w d (a i ^ 8 + a j ^ 8) = S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 := by
-  have hy : S.projectedUnitValuation ((a 0 ^ 4 - a 1 ^ 4) ^ 2) = n746359 S.projectedUnitValuation a ^ 8 := by rw [map_pow, hP, ← pow_mul]
+  have hy : S.projectedUnitValuation ((a 0 ^ 4 - a 1 ^ 4) ^ 2) = maxCoordValuation S.projectedUnitValuation a ^ 8 := by rw [map_pow, hP, ← pow_mul]
   rw [← map_pow]
   rcases hij with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact ext_sum_val_eq S a _ _ _ hN hy (charP_prod_val_eq S a 0 1) (by ring) d
@@ -6753,10 +6753,10 @@ theorem ext_sum_val_lt {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem ext_sum_val_le_max {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8)
-    (hN : n746359 S.projectedUnitValuation a ≠ 0) (hR : S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4) (i j : Fin 4)
+    (hN : maxCoordValuation S.projectedUnitValuation a ≠ 0) (hR : S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4) (i j : Fin 4)
     (hij : i = 0 ∧ j = 2 ∨ i = 1 ∧ j = 3) (d : S.Dir) :
     S.w d (a i ^ 8 + a j ^ 8) = S.w d (a 0 ^ 4 - a 2 ^ 4) ^ 2 := by
-  have hy : S.projectedUnitValuation ((a 0 ^ 4 - a 2 ^ 4) ^ 2) = n746359 S.projectedUnitValuation a ^ 8 := by rw [map_pow, hR, ← pow_mul]
+  have hy : S.projectedUnitValuation ((a 0 ^ 4 - a 2 ^ 4) ^ 2) = maxCoordValuation S.projectedUnitValuation a ^ 8 := by rw [map_pow, hR, ← pow_mul]
   rw [← map_pow]
   rcases hij with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact ext_sum_val_eq S a _ _ _ hN hy (charP_prod_val_eq S a 0 2) (by ring) d
@@ -6768,10 +6768,10 @@ theorem ext_sum_val_le_max {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem ext_sum_val_ne {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8)
-    (hN : n746359 S.projectedUnitValuation a ≠ 0) (hQ : S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4) (i j : Fin 4)
+    (hN : maxCoordValuation S.projectedUnitValuation a ≠ 0) (hQ : S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4) (i j : Fin 4)
     (hij : i = 1 ∧ j = 2 ∨ i = 0 ∧ j = 3) (d : S.Dir) :
     S.w d (a i ^ 8 + a j ^ 8) = S.w d (a 1 ^ 4 - a 2 ^ 4) ^ 2 := by
-  have hy : S.projectedUnitValuation ((a 1 ^ 4 - a 2 ^ 4) ^ 2) = n746359 S.projectedUnitValuation a ^ 8 := by rw [map_pow, hQ, ← pow_mul]
+  have hy : S.projectedUnitValuation ((a 1 ^ 4 - a 2 ^ 4) ^ 2) = maxCoordValuation S.projectedUnitValuation a ^ 8 := by rw [map_pow, hQ, ← pow_mul]
   rw [← map_pow]
   rcases hij with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact ext_sum_val_eq S a _ _ _ hN hy (charP_prod_val_eq S a 1 2) (by ring) d
@@ -6790,17 +6790,17 @@ theorem val_e_lt_one {F : Type} [Field F] (w : Valuation F Γ)
 
 theorem ext_root_e_bound {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
-    (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hN : n746359 S.projectedUnitValuation a ≠ 0) (X : Γ)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hN : maxCoordValuation S.projectedUnitValuation a ≠ 0) (X : Γ)
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (d : S.Dir) (i j k l m n : Fin 4) (hij : i = 0 ∧ j = 1 ∨ i = 2 ∧ j = 3)
     (hPermCoord : k = 0 ∧ l = 2 ∨ k = 1 ∧ l = 3) (hmn : m = 1 ∧ n = 2 ∨ m = 0 ∧ n = 3)
-    (hi : S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a) (hj : S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a)
-    (hk : S.projectedUnitValuation (a k) = n746359 S.projectedUnitValuation a) (hl : S.projectedUnitValuation (a l) = n746359 S.projectedUnitValuation a)
-    (hm : S.projectedUnitValuation (a m) = n746359 S.projectedUnitValuation a) (hn : S.projectedUnitValuation (a n) = n746359 S.projectedUnitValuation a)
+    (hi : S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a) (hj : S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a)
+    (hk : S.projectedUnitValuation (a k) = maxCoordValuation S.projectedUnitValuation a) (hl : S.projectedUnitValuation (a l) = maxCoordValuation S.projectedUnitValuation a)
+    (hm : S.projectedUnitValuation (a m) = maxCoordValuation S.projectedUnitValuation a) (hn : S.projectedUnitValuation (a n) = maxCoordValuation S.projectedUnitValuation a)
     (hG : S.w d (derivativeBracket D a i j / (a i * a j)) ^ 2 * S.w d (derivativeBracket D a k l / (a k * a l)) *
       S.w d (derivativeBracket D a m n / (a m * a n)) ≤ X ^ 2)
     (hG' : S.w d (derivativeBracket D a i j / (a i * a j)) * S.w d (derivativeBracket D a k l / (a k * a l)) ^ 2 *
@@ -6821,11 +6821,11 @@ theorem ext_root_e_bound {K F : Type} [Field K] [Field F] [Algebra K F]
     (pow_le_pow_iff_left₀ zero_le zero_le two_ne_zero).mp (s2 ▸ hG')⟩
 
 theorem val_a_mul_b_le {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F)
-    (hPairMax : ∀ i j, i ≠ j → max (w (a i)) (w (a j)) = n746359 w a) :
-    (∃ i j : Fin 4, (i = 0 ∧ j = 1 ∨ i = 2 ∧ j = 3) ∧ w (a i) = n746359 w a ∧ w (a j) = n746359 w a) ∧
-    (∃ i j : Fin 4, (i = 0 ∧ j = 2 ∨ i = 1 ∧ j = 3) ∧ w (a i) = n746359 w a ∧ w (a j) = n746359 w a) ∧
-    (∃ i j : Fin 4, (i = 1 ∧ j = 2 ∨ i = 0 ∧ j = 3) ∧ w (a i) = n746359 w a ∧ w (a j) = n746359 w a) := by
-  have t : ∀ i j : Fin 4, i ≠ j → w (a i) = n746359 w a ∨ w (a j) = n746359 w a := fun i j h => by
+    (hPairMax : ∀ i j, i ≠ j → max (w (a i)) (w (a j)) = maxCoordValuation w a) :
+    (∃ i j : Fin 4, (i = 0 ∧ j = 1 ∨ i = 2 ∧ j = 3) ∧ w (a i) = maxCoordValuation w a ∧ w (a j) = maxCoordValuation w a) ∧
+    (∃ i j : Fin 4, (i = 0 ∧ j = 2 ∨ i = 1 ∧ j = 3) ∧ w (a i) = maxCoordValuation w a ∧ w (a j) = maxCoordValuation w a) ∧
+    (∃ i j : Fin 4, (i = 1 ∧ j = 2 ∨ i = 0 ∧ j = 3) ∧ w (a i) = maxCoordValuation w a ∧ w (a j) = maxCoordValuation w a) := by
+  have t : ∀ i j : Fin 4, i ≠ j → w (a i) = maxCoordValuation w a ∨ w (a j) = maxCoordValuation w a := fun i j h => by
     rcases max_choice (w (a i)) (w (a j)) with e | e <;> rw [hPairMax i j h] at e
     · exact Or.inl e.symm
     · exact Or.inr e.symm
@@ -6836,18 +6836,18 @@ theorem val_a_mul_b_le {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → 
   have hPairLt3 := t 1 3 (by decide)
   have hPairTwoThree := t 2 3 (by decide)
   refine ⟨?_, ?_, ?_⟩
-  · by_cases h0 : w (a 0) = n746359 w a
-    · by_cases h1 : w (a 1) = n746359 w a
+  · by_cases h0 : w (a 0) = maxCoordValuation w a
+    · by_cases h1 : w (a 1) = maxCoordValuation w a
       · exact ⟨0, 1, Or.inl ⟨rfl, rfl⟩, h0, h1⟩
       · exact ⟨2, 3, Or.inr ⟨rfl, rfl⟩, hImplies3.resolve_left h1, hPairLt3.resolve_left h1⟩
     · exact ⟨2, 3, Or.inr ⟨rfl, rfl⟩, hChain2_2.resolve_left h0, hPairZeroThree2.resolve_left h0⟩
-  · by_cases h0 : w (a 0) = n746359 w a
-    · by_cases h2 : w (a 2) = n746359 w a
+  · by_cases h0 : w (a 0) = maxCoordValuation w a
+    · by_cases h2 : w (a 2) = maxCoordValuation w a
       · exact ⟨0, 2, Or.inl ⟨rfl, rfl⟩, h0, h2⟩
       · exact ⟨1, 3, Or.inr ⟨rfl, rfl⟩, hImplies3.resolve_right h2, hPairTwoThree.resolve_left h2⟩
     · exact ⟨1, 3, Or.inr ⟨rfl, rfl⟩, hPairZeroOne3.resolve_left h0, hPairZeroThree2.resolve_left h0⟩
-  · by_cases h1 : w (a 1) = n746359 w a
-    · by_cases h2 : w (a 2) = n746359 w a
+  · by_cases h1 : w (a 1) = maxCoordValuation w a
+    · by_cases h2 : w (a 2) = maxCoordValuation w a
       · exact ⟨1, 2, Or.inl ⟨rfl, rfl⟩, h1, h2⟩
       · exact ⟨0, 3, Or.inr ⟨rfl, rfl⟩, hChain2_2.resolve_right h2, hPairTwoThree.resolve_left h2⟩
     · exact ⟨0, 3, Or.inr ⟨rfl, rfl⟩, hPairZeroOne3.resolve_right h1, hPairLt3.resolve_left h1⟩
@@ -6878,12 +6878,12 @@ theorem gamma_estimate_chain {N m S p q ε X : Γ} (hN : N ≠ 0) (hm : m ≠ 0)
     _ = ε ^ 2 * p * (N ^ 4) ^ 2 * N ^ 4 := by simp only [mul_assoc]
 
 theorem val_a_sub_b_le {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F) :
-    ∃ k, n746359 w a = w (a k) := by
+    ∃ k, maxCoordValuation w a = w (a k) := by
   obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty fun i => w (a i)
   exact ⟨k, hk⟩
 
 theorem val_a_sub_b_lt {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F)
-    (ha : a 0 ≠ 0) : n746359 w a ≠ 0 := by
+    (ha : a 0 ≠ 0) : maxCoordValuation w a ≠ 0 := by
   intro h0
   have h := Finset.le_sup (f := fun k => w (a k)) (Finset.mem_univ (0 : Fin 4))
   have h' : w (a 0) = 0 := le_antisymm (le_of_le_of_eq h h0) zero_le
@@ -6937,7 +6937,7 @@ theorem ext_mul_val_lt {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem ext_mul_val_le {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (t : Fin 4) (d : S.Dir)
-    (ht : S.w d (a t) = n746359 (S.w d) a) : S.projectedUnitValuation (a t) = n746359 S.projectedUnitValuation a := by
+    (ht : S.w d (a t) = maxCoordValuation (S.w d) a) : S.projectedUnitValuation (a t) = maxCoordValuation S.projectedUnitValuation a := by
   obtain ⟨k, hk⟩ := val_a_sub_b_le S.projectedUnitValuation a
   refine le_antisymm (Finset.le_sup (f := fun i => S.projectedUnitValuation (a i)) (Finset.mem_univ t)) ?_
   rw [hk]
@@ -6947,70 +6947,70 @@ theorem ext_mul_val_le {K F : Type} [Field K] [Field F] [Algebra K F]
   exact absurd (Finset.le_sup (f := fun i => S.w d (a i)) (Finset.mem_univ k)) (not_le.mpr hd)
 
 theorem ext_mul_val_eq {K F : Type} [Field K] [Field F] [Algebra K F]
-    {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hN : n746359 S.projectedUnitValuation a ≠ 0)
-    (hP : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4) (d : S.Dir) :
+    {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hN : maxCoordValuation S.projectedUnitValuation a ≠ 0)
+    (hP : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4) (d : S.Dir) :
     S.w d (a 0 ^ 8 - a 1 ^ 8) = S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 := by
-  have hy : S.projectedUnitValuation ((a 0 ^ 4 - a 1 ^ 4) ^ 2) = n746359 S.projectedUnitValuation a ^ 8 := by rw [map_pow, hP, ← pow_mul]
-  have h1 : S.projectedUnitValuation (a 1) ≤ n746359 S.projectedUnitValuation a :=
+  have hy : S.projectedUnitValuation ((a 0 ^ 4 - a 1 ^ 4) ^ 2) = maxCoordValuation S.projectedUnitValuation a ^ 8 := by rw [map_pow, hP, ← pow_mul]
+  have h1 : S.projectedUnitValuation (a 1) ≤ maxCoordValuation S.projectedUnitValuation a :=
     Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ 1)
-  have hc : S.projectedUnitValuation (a 1 ^ 4 * (a 0 ^ 4 - a 1 ^ 4)) ≤ n746359 S.projectedUnitValuation a ^ 8 := by
+  have hc : S.projectedUnitValuation (a 1 ^ 4 * (a 0 ^ 4 - a 1 ^ 4)) ≤ maxCoordValuation S.projectedUnitValuation a ^ 8 := by
     rw [map_mul, map_pow, hP, show 8 = 4 + 4 from rfl, pow_add]
     exact mul_le_mul' (pow_le_pow_left' h1 4) le_rfl
   rw [← map_pow]
   exact ext_sum_val_eq S a _ _ _ hN hy hc (by ring) d
 
 theorem ext_mul_val_ne {K F : Type} [Field K] [Field F] [Algebra K F]
-    {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hN : n746359 S.projectedUnitValuation a ≠ 0)
-    (hP : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4) (c : Fin 4) (d : S.Dir) :
+    {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hN : maxCoordValuation S.projectedUnitValuation a ≠ 0)
+    (hP : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4) (c : Fin 4) (d : S.Dir) :
     S.w d 4 * S.w d (a c) ^ 8 < S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 := by
   have h2 : S.projectedUnitValuation 2 < 1 := by
     have := S.small
     exact_mod_cast this
-  have hc : S.projectedUnitValuation (a c) ≤ n746359 S.projectedUnitValuation a :=
+  have hc : S.projectedUnitValuation (a c) ≤ maxCoordValuation S.projectedUnitValuation a :=
     Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ c)
-  have hpos : 0 < n746359 S.projectedUnitValuation a ^ 8 := zero_lt_iff.mpr (pow_ne_zero _ hN)
+  have hpos : 0 < maxCoordValuation S.projectedUnitValuation a ^ 8 := zero_lt_iff.mpr (pow_ne_zero _ hN)
   have h0 : S.projectedUnitValuation (4 * a c ^ 8) < S.projectedUnitValuation ((a 0 ^ 4 - a 1 ^ 4) ^ 2) := by
     rw [map_pow, hP, ← pow_mul, map_mul, map_pow, show (4 : F) = 2 * 2 by norm_num, map_mul]
-    calc S.projectedUnitValuation 2 * S.projectedUnitValuation 2 * S.projectedUnitValuation (a c) ^ 8 ≤ S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation a ^ 8 :=
+    calc S.projectedUnitValuation 2 * S.projectedUnitValuation 2 * S.projectedUnitValuation (a c) ^ 8 ≤ S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation a ^ 8 :=
           mul_le_mul' ((mul_le_mul' le_rfl h2.le).trans_eq (mul_one _)) (pow_le_pow_left' hc 8)
-      _ < n746359 S.projectedUnitValuation a ^ 8 := mul_lt_of_lt_one_left hpos h2
+      _ < maxCoordValuation S.projectedUnitValuation a ^ 8 := mul_lt_of_lt_one_left hpos h2
   have hd := charP_pow_val_lt S h0 d
   rwa [map_mul, map_pow, map_pow] at hd
 
 theorem ext_mul_val_ge {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (a b : Fin 4 → F) (e : F) (X : Γ) (i j : Fin 4)
-    (hN : n746359 w a ≠ 0) (hValEq78 : n746359 w b = n746359 w a) (hFactorEq22 : f670928 D w b = f670928 D w a)
+    (hN : maxCoordValuation w a ≠ 0) (hValEq78 : maxCoordValuation w b = maxCoordValuation w a) (hFactorEq22 : f670928 D w b = f670928 D w a)
     (hbe : w (octicDifference b) = w (a 0 ^ 4 - a 1 ^ 4) ^ 2) (hm0 : max (w (b 0)) (w (b 1)) ≠ 0)
-    (hc : max (w (b 0)) (w (b 1)) * n746359 w a = w (a i) * w (a j))
+    (hc : max (w (b 0)) (w (b 1)) * maxCoordValuation w a = w (a i) * w (a j))
     (hai : a i ≠ 0) (haj : a j ≠ 0)
-    (hL : w (derivativeBracket D a i j / (a i * a j)) = w e * n746359 w a ^ 8)
-    (hR : w (a 0 ^ 4 - a 2 ^ 4) = n746359 w a ^ 4) (hR' : w (a 1 ^ 4 - a 2 ^ 4) = n746359 w a ^ 4)
+    (hL : w (derivativeBracket D a i j / (a i * a j)) = w e * maxCoordValuation w a ^ 8)
+    (hR : w (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation w a ^ 4) (hR' : w (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation w a ^ 4)
     (hP : a 0 ^ 4 - a 1 ^ 4 ≠ 0)
     (hq : w 4 * max (w (b 0)) (w (b 1)) ^ 8 < w (a 0 ^ 4 - a 1 ^ 4) ^ 2)
-    (hDataZ : p531163 D w b ≤ X ^ 2) :
+    (hDataZ : octicPairingBoundTerm D w b ≤ X ^ 2) :
     w (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X ∧
       w (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) ≤ X := by
   have hp : w (a 0 ^ 4 - a 1 ^ 4) ≠ 0 := by simpa using hP
-  have hDiffFourthLe : w (a 0 ^ 4 - a 1 ^ 4) ≤ n746359 w a ^ 4 := by
-    have h0 : w (a 0) ≤ n746359 w a := Finset.le_sup (f := fun k => w (a k)) (Finset.mem_univ 0)
-    have h1 : w (a 1) ≤ n746359 w a := Finset.le_sup (f := fun k => w (a k)) (Finset.mem_univ 1)
+  have hDiffFourthLe : w (a 0 ^ 4 - a 1 ^ 4) ≤ maxCoordValuation w a ^ 4 := by
+    have h0 : w (a 0) ≤ maxCoordValuation w a := Finset.le_sup (f := fun k => w (a k)) (Finset.mem_univ 0)
+    have h1 : w (a 1) ≤ maxCoordValuation w a := Finset.le_sup (f := fun k => w (a k)) (Finset.mem_univ 1)
     refine (Valuation.map_sub _ _ _).trans (max_le ?_ ?_)
     · rw [map_pow]; exact pow_le_pow_left' h0 4
     · rw [map_pow]; exact pow_le_pow_left' h1 4
-  have hij : w (derivativeBracket D a i j) = w e * n746359 w a ^ 8 * (w (a i) * w (a j)) := by
+  have hij : w (derivativeBracket D a i j) = w e * maxCoordValuation w a ^ 8 * (w (a i) * w (a j)) := by
     rw [map_div₀, map_mul, div_eq_iff (mul_ne_zero (by simpa using hai) (by simpa using haj))]
       at hL
     exact hL
-  have hε : w e * n746359 w a ^ 8 * max (w (b 0)) (w (b 1)) * n746359 w a ≤
+  have hε : w e * maxCoordValuation w a ^ 8 * max (w (b 0)) (w (b 1)) * maxCoordValuation w a ≤
       Finset.univ.sup fun q : Fin 4 × Fin 4 => w (derivativeBracket D a q.1 q.2) := by
     rw [mul_assoc _ (max _ _), hc, ← hij]
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => w (derivativeBracket D a q.1 q.2))
       (Finset.mem_univ (i, j))
-  have hq' : w 4 * (max (w (b 0)) (w (b 1)) / n746359 w a) ^ 8 <
-      w (a 0 ^ 4 - a 1 ^ 4) ^ 2 / n746359 w a ^ 8 := by
+  have hq' : w 4 * (max (w (b 0)) (w (b 1)) / maxCoordValuation w a) ^ 8 <
+      w (a 0 ^ 4 - a 1 ^ 4) ^ 2 / maxCoordValuation w a ^ 8 := by
     rw [div_pow, ← mul_div_assoc]
     exact div_lt_div_of_pos_right hq (zero_lt_iff.mpr (pow_ne_zero _ hN))
-  unfold p531163 o097893 e721402 at hDataZ
+  unfold octicPairingBoundTerm normalizedOcticDifference firstPairMaxRatio at hDataZ
   rw [hFactorEq22, hValEq78, hbe] at hDataZ
   have h := gamma_estimate_chain hN hm0 hp hDiffFourthLe hε hq' hDataZ
   simp only [map_mul, map_pow, hR, hR']
@@ -7020,20 +7020,20 @@ theorem step_mul_bound (translationBound2 : DyadicOcticApproximationBounds) (cho
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
     (hX : X = f670928 D S.projectedUnitValuation a ^ 2) (hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a)
     (hCVarLe2 : ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (d : S.Dir)
     (s : Bool)
     (hr : IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (0, s)))
-    (hc : e721402 (S.w d) (selectedColumn a (algebraMap K F z) (0, s)) < 1)
+    (hc : firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (0, s)) < 1)
     (hDataZ : primaryBoundSquared D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (0, s)) ≤ X ^ 2)
     (hSecondaryBound : secondaryBound D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (0, s)) ≤ S.w d 2 * X) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X ∧
@@ -7046,15 +7046,15 @@ theorem step_mul_bound (translationBound2 : DyadicOcticApproximationBounds) (cho
     have h' := h1.1
     rw [h, map_zero] at h'
     exact pow_ne_zero 4 hMaxNeZero3 h'.symm
-  have hpos : p531163 D (S.w d) (selectedColumn a (algebraMap K F z) (0, s)) ≤ X ^ 2 :=
+  have hpos : octicPairingBoundTerm D (S.w d) (selectedColumn a (algebraMap K F z) (0, s)) ≤ X ^ 2 :=
     le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hDataZ
   have hem : max (S.w d (selectedColumn a (algebraMap K F z) (0, s) 0))
-      (S.w d (selectedColumn a (algebraMap K F z) (0, s) 1)) < n746359 (S.w d) a := by
-    unfold e721402 at hc
+      (S.w d (selectedColumn a (algebraMap K F z) (0, s) 1)) < maxCoordValuation (S.w d) a := by
+    unfold firstPairMaxRatio at hc
     rw [hValEq78, div_lt_one₀ (zero_lt_iff.mpr hN)] at hc
     exact hc
   have hBoundSpec := ext_mul_val_eq S a hMaxNeZero3 h1.1 d
-  have hle : ∀ i, S.w d (a i) ≤ n746359 (S.w d) a := fun i =>
+  have hle : ∀ i, S.w d (a i) ≤ maxCoordValuation (S.w d) a := fun i =>
     Finset.le_sup (f := fun k => S.w d (a k)) (Finset.mem_univ i)
   have hw0 : ∀ i, S.w d (a i) ≠ 0 := fun i => by simpa using hs.ne i
   obtain ⟨k, hk⟩ := val_a_sub_b_le (S.w d) a
@@ -7062,10 +7062,10 @@ theorem step_mul_bound (translationBound2 : DyadicOcticApproximationBounds) (cho
   cases s
   · have hb : selectedColumn a (algebraMap K F z) (0, false) = a := by simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
     rw [hb] at hem hpos hValEq78 hFactorEq22
-    have hx : S.w d (a 0) < n746359 (S.w d) a := (le_max_left _ _).trans_lt hem
-    have hy : S.w d (a 1) < n746359 (S.w d) a := (le_max_right _ _).trans_lt hem
-    have hex : S.w d (a 0) = n746359 (S.w d) a ∨ S.w d (a 1) = n746359 (S.w d) a ∨
-        S.w d (a 2) = n746359 (S.w d) a ∨ S.w d (a 3) = n746359 (S.w d) a := by
+    have hx : S.w d (a 0) < maxCoordValuation (S.w d) a := (le_max_left _ _).trans_lt hem
+    have hy : S.w d (a 1) < maxCoordValuation (S.w d) a := (le_max_right _ _).trans_lt hem
+    have hex : S.w d (a 0) = maxCoordValuation (S.w d) a ∨ S.w d (a 1) = maxCoordValuation (S.w d) a ∨
+        S.w d (a 2) = maxCoordValuation (S.w d) a ∨ S.w d (a 3) = maxCoordValuation (S.w d) a := by
       rcases hFinCases2 with rfl | rfl | rfl | rfl
       · exact Or.inl hk.symm
       · exact Or.inr (Or.inl hk.symm)
@@ -7075,14 +7075,14 @@ theorem step_mul_bound (translationBound2 : DyadicOcticApproximationBounds) (cho
       (hle 3) hx hy (by linear_combination (-1 : F) * hs.eq)
     have hTwoSmall3 := ext_mul_val_le S a 2 d h2
     obtain ⟨c, hContDiff2, hc0, hcd⟩ := ext_mul_val_lt                     S a 0 1 _ (hPairMax 0 1 (by decide)) d
-    have hR : S.w d (a 0 ^ 4 - a 2 ^ 4) = n746359 (S.w d) a ^ 4 := by
+    have hR : S.w d (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation (S.w d) a ^ 4 := by
       rw [Valuation.map_sub_eq_of_lt_right _ (by
         rw [map_pow, map_pow, h2]; exact pow_lt_pow_left₀ hx     zero_le (by norm_num)), map_pow, h2]
-    have hR' : S.w d (a 1 ^ 4 - a 2 ^ 4) = n746359 (S.w d) a ^ 4 := by
+    have hR' : S.w d (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation (S.w d) a ^ 4 := by
       rw [Valuation.map_sub_eq_of_lt_right _ (by
         rw [map_pow, map_pow, h2]; exact pow_lt_pow_left₀ hy     zero_le (by norm_num)), map_pow, h2]
     have hSelectEq2 : c ≠ 2 := by rcases hContDiff2 with rfl | rfl <;> decide
-    have hL : S.w d (derivativeBracket D a c 2 / (a c * a 2)) = S.w d e * n746359 (S.w d) a ^ 8 := by
+    have hL : S.w d (derivativeBracket D a c 2 / (a c * a 2)) = S.w d e * maxCoordValuation (S.w d) a ^ 8 := by
       rw [← ext_pow_val_le S a e he c 2 hSelectEq2 hc0 hTwoSmall3 d,          map_mul]
       rcases hContDiff2 with rfl | rfl
       · rw [ext_sum_val_le_max S a hs.eq hMaxNeZero3 h1.2.1 0 2 (Or.inl         ⟨rfl, rfl⟩) d, hR, ← pow_mul]
@@ -7096,10 +7096,10 @@ theorem step_mul_bound (translationBound2 : DyadicOcticApproximationBounds) (cho
     have hb1 : swapPairs3 a 1 = a 3 := rfl
     rw [hb] at hem hpos hValEq78 hFactorEq22
     rw [hBaseLe14, hb1] at hem
-    have hx : S.w d (a 2) < n746359 (S.w d) a := (le_max_left _ _).trans_lt hem
-    have hy : S.w d (a 3) < n746359 (S.w d) a := (le_max_right _ _).trans_lt hem
-    have hex : S.w d (a 2) = n746359 (S.w d) a ∨ S.w d (a 3) = n746359 (S.w d) a ∨
-        S.w d (a 0) = n746359 (S.w d) a ∨ S.w d (a 1) = n746359 (S.w d) a := by
+    have hx : S.w d (a 2) < maxCoordValuation (S.w d) a := (le_max_left _ _).trans_lt hem
+    have hy : S.w d (a 3) < maxCoordValuation (S.w d) a := (le_max_right _ _).trans_lt hem
+    have hex : S.w d (a 2) = maxCoordValuation (S.w d) a ∨ S.w d (a 3) = maxCoordValuation (S.w d) a ∨
+        S.w d (a 0) = maxCoordValuation (S.w d) a ∨ S.w d (a 1) = maxCoordValuation (S.w d) a := by
       rcases hFinCases2 with rfl | rfl | rfl | rfl
       · exact Or.inr (Or.inr (Or.inl hk.symm))
       · exact Or.inr (Or.inr (Or.inr hk.symm))
@@ -7109,15 +7109,15 @@ theorem step_mul_bound (translationBound2 : DyadicOcticApproximationBounds) (cho
       (hle 1) hx hy (by linear_combination hs.eq)
     have hBound0 := ext_mul_val_le S a 0 d h0
     obtain ⟨c, hContDiff2, hc0, hcd⟩ := ext_mul_val_lt S a 2                      3 _ (hPairMax 2 3 (by decide)) d
-    have hR : S.w d (a 0 ^ 4 - a 2 ^ 4) = n746359 (S.w d) a ^ 4 := by
+    have hR : S.w d (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation (S.w d) a ^ 4 := by
       rw [Valuation.map_sub_eq_of_lt_left _ (by
         rw [map_pow, map_pow, h0]; exact pow_lt_pow_left₀ hx zero_le    (by norm_num)), map_pow, h0]
-    have hR' : S.w d (a 1 ^ 4 - a 2 ^ 4) = n746359 (S.w d) a ^ 4 := by
+    have hR' : S.w d (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation (S.w d) a ^ 4 := by
       rw [Valuation.map_sub_eq_of_lt_left _ (by
         rw [map_pow, map_pow, hSumLt8]; exact pow_lt_pow_left₀ hx zero_le (by norm_num)), map_pow,
         hSumLt8]
     have hSelectEq2 : (0 : Fin 4) ≠ c := by rcases hContDiff2 with rfl | rfl <;> decide
-    have hL : S.w d (derivativeBracket D a 0 c / (a 0 * a c)) = S.w d e * n746359 (S.w d) a ^ 8 := by
+    have hL : S.w d (derivativeBracket D a 0 c / (a 0 * a c)) = S.w d e * maxCoordValuation (S.w d) a ^ 8 := by
       rw [← ext_pow_val_le S a e he 0 c hSelectEq2 hBound0 hc0 d, map_mul]
       rcases hContDiff2 with rfl | rfl
       · rw [ext_sum_val_le_max S a hs.eq hMaxNeZero3 h1.2.1 0 2 (Or.inl                ⟨rfl, rfl⟩) d, hR, ← pow_mul]
@@ -7179,28 +7179,28 @@ theorem gamma_scaled_bound (ε N m r p q f670928 denomFactor twoVal X : Γ) (hN 
 
 theorem ext_quot_val_le {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a) (d : S.Dir)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a) (d : S.Dir)
     (k l u v : Fin 4) (hku : k ≠ u) (hkv : k ≠ v) (hlu : l ≠ u) (hlv : l ≠ v) (hPermCoord : k ≠ l)
     (huv : u ≠ v) (hBound158 : ∀ t, t = k ∨ t = l ∨ t = u ∨ t = v)
     (heq : a k ^ 8 - a l ^ 8 = a u ^ 8 - a v ^ 8)
-    (hc : max (S.w d (a k)) (S.w d (a l)) < n746359 (S.w d) a) :
-    ∃ i j, i ≠ j ∧ S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a ∧ S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a ∧
-      S.w d (a j) = n746359 (S.w d) a ∧ S.w d (a i) < n746359 (S.w d) a ∧
+    (hc : max (S.w d (a k)) (S.w d (a l)) < maxCoordValuation (S.w d) a) :
+    ∃ i j, i ≠ j ∧ S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a ∧ S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a ∧
+      S.w d (a j) = maxCoordValuation (S.w d) a ∧ S.w d (a i) < maxCoordValuation (S.w d) a ∧
       max (S.w d (a k)) (S.w d (a l)) = S.w d (a i) := by
-  have hle : ∀ t, S.w d (a t) ≤ n746359 (S.w d) a := fun t =>
+  have hle : ∀ t, S.w d (a t) ≤ maxCoordValuation (S.w d) a := fun t =>
     Finset.le_sup (f := fun k => S.w d (a k)) (Finset.mem_univ t)
-  have hValLeMax : ∀ t, S.projectedUnitValuation (a t) ≤ n746359 S.projectedUnitValuation a := fun t =>
+  have hValLeMax : ∀ t, S.projectedUnitValuation (a t) ≤ maxCoordValuation S.projectedUnitValuation a := fun t =>
     Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ t)
-  have hk : S.w d (a k) < n746359 (S.w d) a := lt_of_le_of_lt (le_max_left _ _) hc
-  have hl : S.w d (a l) < n746359 (S.w d) a := lt_of_le_of_lt (le_max_right _ _) hc
-  have hMulLe33 : ∀ t, S.w d (a t) < n746359 (S.w d) a → S.w d (a t ^ 8) < n746359 (S.w d) a ^ 8 :=
+  have hk : S.w d (a k) < maxCoordValuation (S.w d) a := lt_of_le_of_lt (le_max_left _ _) hc
+  have hl : S.w d (a l) < maxCoordValuation (S.w d) a := lt_of_le_of_lt (le_max_right _ _) hc
+  have hMulLe33 : ∀ t, S.w d (a t) < maxCoordValuation (S.w d) a → S.w d (a t ^ 8) < maxCoordValuation (S.w d) a ^ 8 :=
     fun t h => by rw [map_pow]; exact pow_lt_pow_left₀ h zero_le (by norm_num)
-  have hK : S.w d (a u ^ 8 - a v ^ 8) < n746359 (S.w d) a ^ 8 :=
+  have hK : S.w d (a u ^ 8 - a v ^ 8) < maxCoordValuation (S.w d) a ^ 8 :=
     heq ▸ lt_of_le_of_lt (Valuation.map_sub _ _ _) (max_lt (hMulLe33 k hk) (hMulLe33 l hl))
-  have hK' : S.w d (a v ^ 8 - a u ^ 8) < n746359 (S.w d) a ^ 8 := by
+  have hK' : S.w d (a v ^ 8 - a u ^ 8) < maxCoordValuation (S.w d) a ^ 8 := by
     rw [Valuation.map_sub_swap]; exact hK
-  have key : ∀ x y, S.w d (a x ^ 8 - a y ^ 8) < n746359 (S.w d) a ^ 8 →
-      S.w d (a x) = n746359 (S.w d) a → S.w d (a y) = n746359 (S.w d) a := fun x y hxy hx => by
+  have key : ∀ x y, S.w d (a x ^ 8 - a y ^ 8) < maxCoordValuation (S.w d) a ^ 8 →
+      S.w d (a x) = maxCoordValuation (S.w d) a → S.w d (a y) = maxCoordValuation (S.w d) a := fun x y hxy hx => by
     by_contra hy
     have hy' := hMulLe33 y (lt_of_le_of_ne (hle y) hy)
     have e := Valuation.map_sub_eq_of_lt_left (S.w d)
@@ -7209,28 +7209,28 @@ theorem ext_quot_val_le {K F : Type} [Field K] [Field F] [Algebra K F]
     exact lt_irrefl _ hxy
   obtain ⟨t, -, ht⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
     (fun i => S.w d (a i))
-  have ht' : n746359 (S.w d) a = S.w d (a t) := ht
-  have htop : S.w d (a u) = n746359 (S.w d) a ∧ S.w d (a v) = n746359 (S.w d) a := by
+  have ht' : maxCoordValuation (S.w d) a = S.w d (a t) := ht
+  have htop : S.w d (a u) = maxCoordValuation (S.w d) a ∧ S.w d (a v) = maxCoordValuation (S.w d) a := by
     rcases hBound158 t with rfl | rfl | rfl | rfl
     · exact absurd ht'.symm (ne_of_lt hk)
     · exact absurd ht'.symm (ne_of_lt hl)
     · exact ⟨ht'.symm, key _ v hK ht'.symm⟩
     · exact ⟨key _ u hK' ht'.symm, ht'.symm⟩
-  have top : ∀ x y, x ≠ y → S.w d (a y) ≤ S.w d (a x) → S.projectedUnitValuation (a x) = n746359 S.projectedUnitValuation a :=
+  have top : ∀ x y, x ≠ y → S.w d (a y) ≤ S.w d (a x) → S.projectedUnitValuation (a x) = maxCoordValuation S.projectedUnitValuation a :=
     fun x y hxy h => by
     by_contra hx
-    have hlt : S.projectedUnitValuation (a x) < n746359 S.projectedUnitValuation a := lt_of_le_of_ne (hValLeMax x) hx
-    have hy : S.projectedUnitValuation (a y) = n746359 S.projectedUnitValuation a := by
+    have hlt : S.projectedUnitValuation (a x) < maxCoordValuation S.projectedUnitValuation a := lt_of_le_of_ne (hValLeMax x) hx
+    have hy : S.projectedUnitValuation (a y) = maxCoordValuation S.projectedUnitValuation a := by
       rcases max_choice (S.projectedUnitValuation (a x)) (S.projectedUnitValuation (a y)) with e | e <;> rw [hPairMax x y hxy] at e
       · exact absurd e.symm (ne_of_lt hlt)
       · exact e.symm
     exact absurd h (not_le.mpr (charP_pow_val_lt S
       (show S.projectedUnitValuation (a x) < S.projectedUnitValuation (a y) by rw [hy]; exact hlt) d))
-  obtain ⟨j, hjUV, hj0⟩ : ∃ j, (j = u ∨ j = v) ∧ S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a := by
+  obtain ⟨j, hjUV, hj0⟩ : ∃ j, (j = u ∨ j = v) ∧ S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a := by
     rcases max_choice (S.projectedUnitValuation (a u)) (S.projectedUnitValuation (a v)) with e | e <;> rw [hPairMax u v huv] at e
     · exact ⟨u, Or.inl rfl, e.symm⟩
     · exact ⟨v, Or.inr rfl, e.symm⟩
-  have hjMax : S.w d (a j) = n746359 (S.w d) a := by
+  have hjMax : S.w d (a j) = maxCoordValuation (S.w d) a := by
     rcases hjUV with rfl | rfl
     exacts [htop.1, htop.2]
   rcases le_total (S.w d (a k)) (S.w d (a l)) with h | h
@@ -7242,10 +7242,10 @@ theorem ext_quot_val_le {K F : Type} [Field K] [Field F] [Algebra K F]
     exacts [hku, hkv]
 
 theorem ext_quot_val_lt {K F : Type} [Field K] [Field F] [Algebra K F]
-    {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hN : n746359 S.projectedUnitValuation a ≠ 0)
-    (hR : S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4) (d : S.Dir) :
+    {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hN : maxCoordValuation S.projectedUnitValuation a ≠ 0)
+    (hR : S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4) (d : S.Dir) :
     S.w d (a 0 ^ 8 - a 2 ^ 8) = S.w d (a 0 ^ 4 - a 2 ^ 4) ^ 2 := by
-  have hy : S.projectedUnitValuation ((a 0 ^ 4 - a 2 ^ 4) ^ 2) = n746359 S.projectedUnitValuation a ^ 8 := by rw [map_pow, hR, ← pow_mul]
+  have hy : S.projectedUnitValuation ((a 0 ^ 4 - a 2 ^ 4) ^ 2) = maxCoordValuation S.projectedUnitValuation a ^ 8 := by rw [map_pow, hR, ← pow_mul]
   rw [← map_pow]
   exact ext_sum_val_eq S a _ _ (a 0 ^ 4 * a 2 ^ 4 - a 2 ^ 4 * a 2 ^ 4) hN hy
     (Valuation.map_sub_le _ (charP_prod_val_eq S a 0 2) (charP_prod_val_eq S a 2 2))
@@ -7253,21 +7253,21 @@ theorem ext_quot_val_lt {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem ext_quot_val_eq {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hNonzero : ∀ i, a i ≠ 0) (e : F)
-    (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
-    (i j : Fin 4) (hij : i ≠ j) (hiMax : S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a) (hj0 : S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a)
-    (d : S.Dir) (hjMax : S.w d (a j) = n746359 (S.w d) a) (hIdentity20 : S.w d (a i) < n746359 (S.w d) a) :
-    S.w d e * n746359 (S.w d) a ^ 8 * S.w d (a i) * n746359 (S.w d) a ≤
-      f670928 D (S.w d) a * n746359 (S.w d) a ^ 2 := by
+    (i j : Fin 4) (hij : i ≠ j) (hiMax : S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a) (hj0 : S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a)
+    (d : S.Dir) (hjMax : S.w d (a j) = maxCoordValuation (S.w d) a) (hIdentity20 : S.w d (a i) < maxCoordValuation (S.w d) a) :
+    S.w d e * maxCoordValuation (S.w d) a ^ 8 * S.w d (a i) * maxCoordValuation (S.w d) a ≤
+      f670928 D (S.w d) a * maxCoordValuation (S.w d) a ^ 2 := by
   have hl := ext_pow_val_le S a e he i j hij hiMax hj0 d
-  have hs : S.w d (a i ^ 8 + a j ^ 8) = n746359 (S.w d) a ^ 8 := by
+  have hs : S.w d (a i ^ 8 + a j ^ 8) = maxCoordValuation (S.w d) a ^ 8 := by
     rw [Valuation.map_add_eq_of_lt_right, map_pow, hjMax]
     rw [map_pow, map_pow, hjMax]
     exact pow_lt_pow_left₀ hIdentity20 zero_le (by norm_num)
-  have hN : n746359 (S.w d) a ≠ 0 := by rw [← hjMax]; simpa using hNonzero j
+  have hN : maxCoordValuation (S.w d) a ≠ 0 := by rw [← hjMax]; simpa using hNonzero j
   have hComboBound : S.w d (derivativeBracket D a i j) =
-      S.w d e * n746359 (S.w d) a ^ 8 * S.w d (a i) * n746359 (S.w d) a := by
+      S.w d e * maxCoordValuation (S.w d) a ^ 8 * S.w d (a i) * maxCoordValuation (S.w d) a := by
     have hm : a i * a j ≠ 0 := mul_ne_zero (hNonzero i) (hNonzero j)
     rw [map_mul, hs] at hl
     rw [← div_mul_cancel₀ (derivativeBracket D a i j) hm, map_mul, ← hl, map_mul, hjMax]
@@ -7283,32 +7283,32 @@ theorem step_quot_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
     (hX : X = f670928 D S.projectedUnitValuation a ^ 2) (hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a)
     (hCVarLe2 : ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (d : S.Dir)
     (s : Bool)
     (hr : IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (1, s)))
-    (hc : e721402 (S.w d) (selectedColumn a (algebraMap K F z) (1, s)) < 1)
+    (hc : firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (1, s)) < 1)
     (hDataZ : primaryBoundSquared D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (1, s)) ≤ X ^ 2)
     (hSecondaryBound : secondaryBound D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (1, s)) ≤ S.w d 2 * X) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X ∧
       S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) ≤ X := by
   have hNonzero := hs.ne
   obtain ⟨hValEqMax, hELe20⟩ := ext_prod_val_lt D (S.w d) a z hz (1, s)
-  have hMaxNeZero3 : n746359 S.projectedUnitValuation a ≠ 0 :=
+  have hMaxNeZero3 : maxCoordValuation S.projectedUnitValuation a ≠ 0 :=
     (lt_of_lt_of_le (zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr (hNonzero 0)))
       (Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ 0))).ne'
-  have hle : ∀ t, S.w d (a t) ≤ n746359 (S.w d) a := fun t =>
+  have hle : ∀ t, S.w d (a t) ≤ maxCoordValuation (S.w d) a := fun t =>
     Finset.le_sup (f := fun k => S.w d (a k)) (Finset.mem_univ t)
-  have hNormEq42 : n746359 (S.w d) a ≠ 0 :=
+  have hNormEq42 : maxCoordValuation (S.w d) a ≠ 0 :=
     (lt_of_lt_of_le (zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr (hNonzero 0))) (hle 0)).ne'
   have hDiffNeZero2 : a 0 ^ 4 - a 2 ^ 4 ≠ 0 := by
     intro h
@@ -7316,13 +7316,13 @@ theorem step_quot_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
     rw [h, map_zero] at h'
     exact hMaxNeZero3 ((pow_eq_zero_iff (by norm_num)).mp h'.symm)
   have hc' : max (S.w d (selectedColumn a (algebraMap K F z) (1, s) 0))
-      (S.w d (selectedColumn a (algebraMap K F z) (1, s) 1)) < n746359 (S.w d) a := by
+      (S.w d (selectedColumn a (algebraMap K F z) (1, s) 1)) < maxCoordValuation (S.w d) a := by
     have h' := hc
-    unfold e721402 at h'
+    unfold firstPairMaxRatio at h'
     rwa [hValEqMax, div_lt_one₀ (zero_lt_iff.mpr hNormEq42)] at h'
   obtain ⟨i, j, hij, hiMax, hj0, hjMax, hIdentity20, hMaxEq16, hbe⟩ : ∃ i j, i ≠ j ∧
-      S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a ∧ S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a ∧
-      S.w d (a j) = n746359 (S.w d) a ∧ S.w d (a i) < n746359 (S.w d) a ∧
+      S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a ∧ S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a ∧
+      S.w d (a j) = maxCoordValuation (S.w d) a ∧ S.w d (a i) < maxCoordValuation (S.w d) a ∧
       max (S.w d (selectedColumn a (algebraMap K F z) (1, s) 0))
         (S.w d (selectedColumn a (algebraMap K F z) (1, s) 1)) = S.w d (a i) ∧
       S.w d (octicDifference (selectedColumn a (algebraMap K F z) (1, s))) = S.w d (a 0 ^ 4 - a 2 ^ 4) ^ 2 := by
@@ -7349,13 +7349,13 @@ theorem step_quot_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
         (by decide) (by decide) (by decide) (by decide) (by decide)   (by decide)
         (by linear_combination (-1 : F) * hs.eq) hc'
       exact ⟨i, j, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2, rfl⟩
-  have hPairLeX2 : p531163 D (S.w d) (selectedColumn a (algebraMap K F z) (1, s)) ≤ X ^ 2 :=
+  have hPairLeX2 : octicPairingBoundTerm D (S.w d) (selectedColumn a (algebraMap K F z) (1, s)) ≤ X ^ 2 :=
     le_trans (by unfold primaryBoundSquared; exact le_max_of_le_left (le_max_right _ _)) hDataZ
-  unfold p531163 e721402 at hPairLeX2
+  unfold octicPairingBoundTerm firstPairMaxRatio at hPairLeX2
   rw [hELe20, hValEqMax, hMaxEq16] at hPairLeX2
-  have hnb : o097893 (S.w d) (selectedColumn a (algebraMap K F z) (1, s)) * n746359 (S.w d) a ^ 8 =
+  have hnb : normalizedOcticDifference (S.w d) (selectedColumn a (algebraMap K F z) (1, s)) * maxCoordValuation (S.w d) a ^ 8 =
       S.w d (a 0 ^ 4 - a 2 ^ 4) ^ 2 := by
-    unfold o097893
+    unfold normalizedOcticDifference
     rw [hValEqMax, div_mul_cancel₀ _ (pow_ne_zero _ hNormEq42), hbe]
   have h4 : S.w d 4 * S.w d (a i) ^ 8 ≤ S.w d (a 0 ^ 4 - a 2 ^ 4) ^ 2 := by
     have h2 : S.projectedUnitValuation (2 : F) < 1 := by
@@ -7370,14 +7370,14 @@ theorem step_quot_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
     have h' := charP_pow_val_lt S hlt d
     rw [map_mul, map_pow, map_pow] at h'
     exact h'.le
-  have hFourthPowBound5 : ∀ x y : Fin 4, S.w d (a x ^ 4 - a y ^ 4) ≤ n746359 (S.w d) a ^ 4 := fun x y =>
+  have hFourthPowBound5 : ∀ x y : Fin 4, S.w d (a x ^ 4 - a y ^ 4) ≤ maxCoordValuation (S.w d) a ^ 4 := fun x y =>
     Valuation.map_sub_le _ (by rw [map_pow]; exact pow_le_pow_left₀ zero_le (hle x) 4)
       (by rw [map_pow]; exact pow_le_pow_left₀ zero_le (hle y) 4)
   have hm0 : S.w d (a i) ≠ 0 := (Valuation.ne_zero_iff _).mpr (hNonzero i)
   have hr0 : S.w d (a 0 ^ 4 - a 2 ^ 4) ≠ 0 := (Valuation.ne_zero_iff _).mpr hDiffNeZero2
-  have hValIneq := gamma_scaled_bound (S.w d e) (n746359 (S.w d) a) (S.w d (a i))
+  have hValIneq := gamma_scaled_bound (S.w d e) (maxCoordValuation (S.w d) a) (S.w d (a i))
     (S.w d (a 0 ^ 4 - a 2 ^ 4)) (S.w d (a 0 ^ 4 - a 1 ^ 4)) (S.w d (a 1 ^ 4 - a 2 ^ 4))
-    (f670928 D (S.w d) a) (o097893 (S.w d) (selectedColumn a (algebraMap K F z) (1, s))) (S.w d 4) X hNormEq42 hm0 hr0
+    (f670928 D (S.w d) a) (normalizedOcticDifference (S.w d) (selectedColumn a (algebraMap K F z) (1, s))) (S.w d 4) X hNormEq42 hm0 hr0
     (ext_quot_val_eq S a hNonzero e he i j hij hiMax hj0 d hjMax hIdentity20) hnb h4 hPairLeX2
     (hFourthPowBound5 0 1) (hFourthPowBound5 1 2) (hFourthPowBound5 0 2)
   simp only [map_mul, map_pow]
@@ -7441,37 +7441,37 @@ theorem charP_quot_val_eq {p : ℕ} {K F : Type} [Field K] [Field F] [Algebra K 
 theorem ext_quot_ne_zero {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hNonzero : ∀ i, a i ≠ 0) (X : Γ)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
-    (hQ : S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
+    (hQ : S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (d : S.Dir) (c1 c2 t1 t2 : Fin 4)
     (hidx : c1 = 0 ∧ c2 = 3 ∧ t1 = 1 ∧ t2 = 2 ∨ c1 = 2 ∧ c2 = 1 ∧ t1 = 0 ∧ t2 = 3)
-    (hc : max (S.w d (a c1)) (S.w d (a c2)) < n746359 (S.w d) a)
-    (hpos : f670928 D (S.w d) a ^ 4 * (S.w d (a 1 ^ 8 + a 2 ^ 8) / n746359 (S.w d) a ^ 8) ^ 2 /
-      ((max (S.w d (a c1)) (S.w d (a c2)) / n746359 (S.w d) a) ^ 4 *
-        max (S.w d (a 1 ^ 8 + a 2 ^ 8) / n746359 (S.w d) a ^ 8)
-          (S.w d 4 * (max (S.w d (a c1)) (S.w d (a c2)) / n746359 (S.w d) a) ^ 8)) ≤ X ^ 2) :
+    (hc : max (S.w d (a c1)) (S.w d (a c2)) < maxCoordValuation (S.w d) a)
+    (hpos : f670928 D (S.w d) a ^ 4 * (S.w d (a 1 ^ 8 + a 2 ^ 8) / maxCoordValuation (S.w d) a ^ 8) ^ 2 /
+      ((max (S.w d (a c1)) (S.w d (a c2)) / maxCoordValuation (S.w d) a) ^ 4 *
+        max (S.w d (a 1 ^ 8 + a 2 ^ 8) / maxCoordValuation (S.w d) a ^ 8)
+          (S.w d 4 * (max (S.w d (a c1)) (S.w d (a c2)) / maxCoordValuation (S.w d) a) ^ 8)) ≤ X ^ 2) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X ∧
       S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) ≤ X := by
-  have hMaxNeZero3 : n746359 S.projectedUnitValuation a ≠ 0 :=
+  have hMaxNeZero3 : maxCoordValuation S.projectedUnitValuation a ≠ 0 :=
     (lt_of_lt_of_le (zero_lt_iff.mpr (by simpa using hNonzero 0))
       (Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ 0))).ne'
-  have hNormEq42 : n746359 (S.w d) a ≠ 0 :=
+  have hNormEq42 : maxCoordValuation (S.w d) a ≠ 0 :=
     (lt_of_lt_of_le (zero_lt_iff.mpr (by simpa using hNonzero 0))
       (Finset.le_sup (f := fun k => S.w d (a k)) (Finset.mem_univ 0))).ne'
-  have hLeMax : ∀ i, S.w d (a i) ≤ n746359 (S.w d) a := fun i =>
+  have hLeMax : ∀ i, S.w d (a i) ≤ maxCoordValuation (S.w d) a := fun i =>
     Finset.le_sup (f := fun k => S.w d (a k)) (Finset.mem_univ i)
-  have hc1 : S.w d (a c1) < n746359 (S.w d) a := lt_of_le_of_lt (le_max_left _ _) hc
-  have hSelectEq2 : S.w d (a c2) < n746359 (S.w d) a := lt_of_le_of_lt (le_max_right _ _) hc
+  have hc1 : S.w d (a c1) < maxCoordValuation (S.w d) a := lt_of_le_of_lt (le_max_left _ _) hc
+  have hSelectEq2 : S.w d (a c2) < maxCoordValuation (S.w d) a := lt_of_le_of_lt (le_max_right _ _) hc
   obtain ⟨i0, -, hiMax⟩ :=
     Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty (fun k => S.w d (a k))
-  have hMaxAttained2 : n746359 (S.w d) a = S.w d (a i0) := hiMax
+  have hMaxAttained2 : maxCoordValuation (S.w d) a = S.w d (a i0) := hiMax
   have hBound158 : ∀ i, i = c1 ∨ i = c2 ∨ i = t1 ∨ i = t2 := by
     rcases hidx with ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ <;> intro i <;> fin_cases i <;>
       decide
-  have hN' : S.w d (a t1) = n746359 (S.w d) a ∨ S.w d (a t2) = n746359 (S.w d) a := by
+  have hN' : S.w d (a t1) = maxCoordValuation (S.w d) a ∨ S.w d (a t2) = maxCoordValuation (S.w d) a := by
     rcases hBound158 i0 with h | h | h | h <;> subst h
     · exact absurd hMaxAttained2.symm (ne_of_lt hc1)
     · exact absurd hMaxAttained2.symm (ne_of_lt hSelectEq2)
@@ -7483,8 +7483,8 @@ theorem ext_quot_ne_zero {K F : Type} [Field K] [Field F] [Algebra K F]
     · linear_combination -heq
   obtain ⟨hDeltaLt3, hWitnessSpec⟩ := val_x_quot_le (S.w d) _ _ _ _ _ heq' hc1 hSelectEq2 (hLeMax t1)
     (hLeMax t2) hN'
-  have hPR : S.w d (a 0 ^ 4 - a 1 ^ 4) = n746359 (S.w d) a ^ 4 ∧
-      S.w d (a 0 ^ 4 - a 2 ^ 4) = n746359 (S.w d) a ^ 4 := by
+  have hPR : S.w d (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation (S.w d) a ^ 4 ∧
+      S.w d (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation (S.w d) a ^ 4 := by
     rcases hidx with ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩
     · exact ⟨(val_x_quot_lt _ _ _ _ hc1 hDeltaLt3).1,
         (val_x_quot_lt _ _ _ _ hc1 hWitnessSpec).1⟩
@@ -7497,9 +7497,9 @@ theorem ext_quot_ne_zero {K F : Type} [Field K] [Field F] [Algebra K F]
   have hct : c ≠ t := by
     rcases hidx with ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ <;>
       rcases hcMem with rfl | rfl <;> rcases htm with rfl | rfl <;> decide
-  have htd : S.w d (a t) = n746359 (S.w d) a := by rcases htm with rfl | rfl <;> assumption
+  have htd : S.w d (a t) = maxCoordValuation (S.w d) a := by rcases htm with rfl | rfl <;> assumption
   set M := max (S.w d (a c1)) (S.w d (a c2)) with hMDef
-  set maxVal2 := n746359 (S.w d) a with hMaxDef3
+  set maxVal2 := maxCoordValuation (S.w d) a with hMaxDef3
   have hM : M ≠ 0 := by rw [← hcd]; simpa using hNonzero c
   have hCoordCLt : S.w d (a c) < maxVal2 := by rw [hcd]; exact hc
   have hMulLe33 : S.w d (a c ^ 8) < S.w d (a t ^ 8) := by
@@ -7560,20 +7560,20 @@ theorem step_ne_zero (translationBound2 : DyadicOcticApproximationBounds) (choic
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
     (hX : X = f670928 D S.projectedUnitValuation a ^ 2) (hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a)
     (hCVarLe2 : ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (d : S.Dir)
     (s : Bool)
     (hr : IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)))
-    (hc : e721402 (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) < 1)
+    (hc : firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) < 1)
     (hDataZ : primaryBoundSquared D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)) ≤ X ^ 2)
     (hSecondaryBound : secondaryBound D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)) ≤ S.w d 2 * X) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X ∧
@@ -7581,11 +7581,11 @@ theorem step_ne_zero (translationBound2 : DyadicOcticApproximationBounds) (choic
   have hz' : (algebraMap K F z) ^ 8 = -1 := by rw [← map_pow, hz, map_neg, map_one]
   have hu : S.w d (algebraMap K F z) = 1 := val_zeta_eq_of _ hz'
   obtain ⟨hnA, hep⟩ := ext_prod_val_lt D (S.w d) a z hz (2, s)
-  have hpos : p531163 D (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) ≤ X ^ 2 :=
+  have hpos : octicPairingBoundTerm D (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) ≤ X ^ 2 :=
     le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hDataZ
-  unfold p531163 at hpos
+  unfold octicPairingBoundTerm at hpos
   rw [hep] at hpos
-  have hNormEq42 : n746359 (S.w d) a ≠ 0 :=
+  have hNormEq42 : maxCoordValuation (S.w d) a ≠ 0 :=
     (lt_of_lt_of_le (zero_lt_iff.mpr (by simpa using hs.ne 0))
       (Finset.le_sup (f := fun k => S.w d (a k)) (Finset.mem_univ 0))).ne'
   cases s
@@ -7594,12 +7594,12 @@ theorem step_ne_zero (translationBound2 : DyadicOcticApproximationBounds) (choic
       simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
     have hbe : a 0 ^ 8 - (algebraMap K F z * a 3) ^ 8 = a 1 ^ 8 +         a 2 ^ 8 := by
       rw [mul_pow, hz']; linear_combination hs.eq
-    have hem : e721402 (S.w d) (selectedColumn a (algebraMap K F z) (2, false)) =
-        max (S.w d (a 0)) (S.w d (a 3)) / n746359 (S.w d) a := by
-      unfold e721402; rw [hBaseLe14, hb1, map_mul, hu, one_mul, hnA]
-    have hnb : o097893 (S.w d) (selectedColumn a (algebraMap K F z) (2, false)) =
-        S.w d (a 1 ^ 8 + a 2 ^ 8) / n746359 (S.w d) a ^ 8 := by
-      unfold o097893 octicDifference; rw [hBaseLe14, hb1, hbe, hnA]
+    have hem : firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (2, false)) =
+        max (S.w d (a 0)) (S.w d (a 3)) / maxCoordValuation (S.w d) a := by
+      unfold firstPairMaxRatio; rw [hBaseLe14, hb1, map_mul, hu, one_mul, hnA]
+    have hnb : normalizedOcticDifference (S.w d) (selectedColumn a (algebraMap K F z) (2, false)) =
+        S.w d (a 1 ^ 8 + a 2 ^ 8) / maxCoordValuation (S.w d) a ^ 8 := by
+      unfold normalizedOcticDifference octicDifference; rw [hBaseLe14, hb1, hbe, hnA]
     rw [hem, hnb] at hpos
     rw [hem] at hc
     exact ext_quot_ne_zero S a hs.eq hs.ne X hPairMax h1.2.2                        e he d 0 3 1 2
@@ -7609,12 +7609,12 @@ theorem step_ne_zero (translationBound2 : DyadicOcticApproximationBounds) (choic
       simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
     have hbe : a 2 ^ 8 - (algebraMap K F z * a 1) ^ 8 = a 1 ^ 8          + a 2 ^ 8 := by
       rw [mul_pow, hz']; ring
-    have hem : e721402 (S.w d) (selectedColumn a (algebraMap K F z) (2, true)) =
-        max (S.w d (a 2)) (S.w d (a 1)) / n746359 (S.w d) a := by
-      unfold e721402; rw [hBaseLe14, hb1, map_mul, hu, one_mul, hnA]
-    have hnb : o097893 (S.w d) (selectedColumn a (algebraMap K F z) (2, true)) =
-        S.w d (a 1 ^ 8 + a 2 ^ 8) / n746359 (S.w d) a ^ 8 := by
-      unfold o097893 octicDifference; rw [hBaseLe14, hb1, hbe, hnA]
+    have hem : firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (2, true)) =
+        max (S.w d (a 2)) (S.w d (a 1)) / maxCoordValuation (S.w d) a := by
+      unfold firstPairMaxRatio; rw [hBaseLe14, hb1, map_mul, hu, one_mul, hnA]
+    have hnb : normalizedOcticDifference (S.w d) (selectedColumn a (algebraMap K F z) (2, true)) =
+        S.w d (a 1 ^ 8 + a 2 ^ 8) / maxCoordValuation (S.w d) a ^ 8 := by
+      unfold normalizedOcticDifference octicDifference; rw [hBaseLe14, hb1, hbe, hnA]
     rw [hem, hnb] at hpos
     rw [hem] at hc
     exact ext_quot_ne_zero S a hs.eq hs.ne X hPairMax h1.2.2                       e he d 2 1 0 3
@@ -7637,11 +7637,11 @@ theorem val_x_ne_zero {F : Type} [Field F] (w : Valuation F Γ) (x y : F) (N : �
     exact lt_irrefl _ h
 
 theorem val_c_ne_zero {F : Type} [Field F] (w : Valuation F Γ) (c : Fin 4 → F)
-    (hN : n746359 w c ≠ 0) (h : ¬ e721402 w c < 1) : max (w (c 0)) (w (c 1)) = n746359 w c := by
-  have h0 : w (c 0) ≤ n746359 w c := Finset.le_sup (f := fun k => w (c k)) (Finset.mem_univ 0)
-  have h1 : w (c 1) ≤ n746359 w c := Finset.le_sup (f := fun k => w (c k)) (Finset.mem_univ 1)
+    (hN : maxCoordValuation w c ≠ 0) (h : ¬ firstPairMaxRatio w c < 1) : max (w (c 0)) (w (c 1)) = maxCoordValuation w c := by
+  have h0 : w (c 0) ≤ maxCoordValuation w c := Finset.le_sup (f := fun k => w (c k)) (Finset.mem_univ 0)
+  have h1 : w (c 1) ≤ maxCoordValuation w c := Finset.le_sup (f := fun k => w (c k)) (Finset.mem_univ 1)
   refine le_antisymm (max_le h0 h1) (not_lt.mp fun hlt => h ?_)
-  unfold e721402
+  unfold firstPairMaxRatio
   exact (div_lt_one₀ (zero_lt_iff.mpr hN)).mpr hlt
 
 theorem dim_pow_nsmul {γ : Γ} (h : γ ≠ 0) (n : ℕ) : size2 (γ ^ n) = n * size2 γ := by
@@ -7655,43 +7655,43 @@ theorem ext_unit_val_eq {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a b : Fin 4 → F) (δ : F → F) (X : Γ)
     (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hNonzero : ∀ i, a i ≠ 0)
     (hP0 : a 0 ^ 4 - a 1 ^ 4 ≠ 0) (h2 : (2 : F) ≠ 0)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (d : S.Dir)
-    (hcFirst : max (S.w d (a 0)) (S.w d (a 1)) = n746359 (S.w d) a)
-    (hcSecond : max (S.w d (a 2)) (S.w d (a 3)) = n746359 (S.w d) a)
-    (hbe : S.w d (a 0 ^ 8 - a 1 ^ 8) < n746359 (S.w d) a ^ 8)
-    (hDataZ : primaryBoundSquared D (S.w d) δ b ≤ X ^ 2) (hFactorEqOne : e721402 (S.w d) b = 1)
-    (hNormEq16 : o097893 (S.w d) b = S.w d (a 0 ^ 8 - a 1 ^ 8) / n746359 (S.w d) a ^ 8)
+    (hcFirst : max (S.w d (a 0)) (S.w d (a 1)) = maxCoordValuation (S.w d) a)
+    (hcSecond : max (S.w d (a 2)) (S.w d (a 3)) = maxCoordValuation (S.w d) a)
+    (hbe : S.w d (a 0 ^ 8 - a 1 ^ 8) < maxCoordValuation (S.w d) a ^ 8)
+    (hDataZ : primaryBoundSquared D (S.w d) δ b ≤ X ^ 2) (hFactorEqOne : firstPairMaxRatio (S.w d) b = 1)
+    (hNormEq16 : normalizedOcticDifference (S.w d) b = S.w d (a 0 ^ 8 - a 1 ^ 8) / maxCoordValuation (S.w d) a ^ 8)
     (hOrderEq29 : o153732 D (S.w d) b =
-      max (S.w d (derivativeBracket D a 0 1)) (S.w d (derivativeBracket D a 2 3)) / n746359 (S.w d) a ^ 2)
+      max (S.w d (derivativeBracket D a 0 1)) (S.w d (derivativeBracket D a 2 3)) / maxCoordValuation (S.w d) a ^ 2)
     (hMaxAux3 : f670928 D (S.w d) b = f670928 D (S.w d) a)
-    (hoff : ¬ (S.w d (a 0 ^ 4 - a 1 ^ 4) < n746359 (S.w d) a ^ 4 ∧
-      S.w d (a 0 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4 ∧
-      S.w d (a 1 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4)) :
+    (hoff : ¬ (S.w d (a 0 ^ 4 - a 1 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧
+      S.w d (a 0 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧
+      S.w d (a 1 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4)) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X ∧
       S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) ≤ X := by
-  have hMaxNeZero3 : n746359 S.projectedUnitValuation a ≠ 0 := by
-    have : S.projectedUnitValuation (a 0) ≤ n746359 S.projectedUnitValuation a :=
+  have hMaxNeZero3 : maxCoordValuation S.projectedUnitValuation a ≠ 0 := by
+    have : S.projectedUnitValuation (a 0) ≤ maxCoordValuation S.projectedUnitValuation a :=
       Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ 0)
     exact ne_of_gt (lt_of_lt_of_le (zero_lt_iff.mpr (by simpa using hNonzero 0)) this)
-  have hEighthLt : S.w d (a 2 ^ 8 - a 3 ^ 8) < n746359 (S.w d) a ^ 8 := by
+  have hEighthLt : S.w d (a 2 ^ 8 - a 3 ^ 8) < maxCoordValuation (S.w d) a ^ 8 := by
     rw [show a 2 ^ 8 - a 3 ^ 8 = a 0 ^ 8 - a 1 ^ 8 by linear_combination -heq]
     exact hbe
   obtain ⟨hFirstNe, hFirstVal⟩ := val_x_ne_zero (S.w d) _ _ _ hcFirst hbe
   obtain ⟨hSecondNe, hSecondVal⟩ := val_x_ne_zero (S.w d) _ _ _ hcSecond hEighthLt
-  have hBound158 : ∀ i, S.w d (a i) = n746359 (S.w d) a := fun i => by fin_cases i <;> assumption
-  have hN : n746359 (S.w d) a ≠ 0 := by rw [← hFirstNe]; simpa using hNonzero 0
-  have hMaxPowPos3 : 0 < n746359 (S.w d) a := zero_lt_iff.mpr hN
+  have hBound158 : ∀ i, S.w d (a i) = maxCoordValuation (S.w d) a := fun i => by fin_cases i <;> assumption
+  have hN : maxCoordValuation (S.w d) a ≠ 0 := by rw [← hFirstNe]; simpa using hNonzero 0
+  have hMaxPowPos3 : 0 < maxCoordValuation (S.w d) a := zero_lt_iff.mpr hN
   have hDimOne : size2 (1 : Γ) = 0 := by simp [size2]; rfl
   obtain ⟨⟨i0, maxIndex6, -, hiMax, -⟩, -, -⟩ := val_a_mul_b_le S.projectedUnitValuation a hPairMax
-  have hDimMaxEq : size2 (n746359 (S.w d) a) = size2 (n746359 S.projectedUnitValuation a) := by rw [← hBound158 i0, ← hiMax, S.size]
+  have hDimMaxEq : size2 (maxCoordValuation (S.w d) a) = size2 (maxCoordValuation S.projectedUnitValuation a) := by rw [← hBound158 i0, ← hiMax, S.size]
   have hp0 : S.w d (a 0 ^ 4 - a 1 ^ 4) ≠ 0 := by simpa using hP0
-  have hDimDiff01 : size2 (S.w d (a 0 ^ 4 - a 1 ^ 4)) = 4 * size2 (n746359 (S.w d) a) := by
+  have hDimDiff01 : size2 (S.w d (a 0 ^ 4 - a 1 ^ 4)) = 4 * size2 (maxCoordValuation (S.w d) a) := by
     rw [S.size, h1.1, dim_pow_nsmul hMaxNeZero3, hDimMaxEq]; norm_num
   have hTwoSmall2 : S.w d 2 ≠ 0 := by simpa using h2
   have hDimTwoNeg : size2 (S.w d 2) < 0 := by
@@ -7713,13 +7713,13 @@ theorem ext_unit_val_eq {K F : Type} [Field K] [Field F] [Algebra K F]
   have hDiff8Eq : S.w d (a 0 ^ 8 - a 1 ^ 8) = S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 := by
     rw [show a 0 ^ 8 - a 1 ^ 8 = (a 0 ^ 4 - a 1 ^ 4) * ((a 0 ^ 4 - a 1 ^ 4) + 2 * a 1 ^ 4) by ring,
       map_mul, Valuation.map_add_eq_of_lt_left _ hTwoA1Lt, sq]
-  have hDiffFourthLe : S.w d (a 0 ^ 4 - a 1 ^ 4) < n746359 (S.w d) a ^ 4 := by
-    have : S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 < (n746359 (S.w d) a ^ 4) ^ 2 := by
+  have hDiffFourthLe : S.w d (a 0 ^ 4 - a 1 ^ 4) < maxCoordValuation (S.w d) a ^ 4 := by
+    have : S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 < (maxCoordValuation (S.w d) a ^ 4) ^ 2 := by
       rw [← hDiff8Eq, ← pow_mul]; exact hbe
     exact lt_of_pow_lt_pow_left₀ 2 zero_le this
-  have hL : ∀ i j, S.w d (derivativeBracket D a i j / (a i * a j)) = S.w d (derivativeBracket D a i j) / n746359 (S.w d) a ^ 2 :=
+  have hL : ∀ i j, S.w d (derivativeBracket D a i j / (a i * a j)) = S.w d (derivativeBracket D a i j) / maxCoordValuation (S.w d) a ^ 2 :=
     fun i j => by rw [map_div₀, map_mul, hBound158, hBound158, sq]
-  have hN2 : 0 < n746359 (S.w d) a ^ 2 := zero_lt_iff.mpr (pow_ne_zero 2 hN)
+  have hN2 : 0 < maxCoordValuation (S.w d) a ^ 2 := zero_lt_iff.mpr (pow_ne_zero 2 hN)
   have hNormalizedComboLe : ∀ i j, S.w d (derivativeBracket D a i j / (a i * a j)) ≤ f670928 D (S.w d) a := fun i j => by
     rw [hL]
     exact (div_le_div_iff_of_pos_right hN2).mpr
@@ -7736,33 +7736,33 @@ theorem ext_unit_val_eq {K F : Type} [Field K] [Field F] [Algebra K F]
   rw [map_mul, ext_sum_val_lt S a heq hMaxNeZero3 h1.1 i j hij d] at hExtValLe
   rw [map_mul, ext_sum_val_le_max S a heq hMaxNeZero3 h1.2.1 k l hPermCoord d] at lR
   rw [map_mul, ext_sum_val_ne S a heq hMaxNeZero3 h1.2.2 m n hmn d] at hExtMN
-  have hDiffLe9 : S.w d (a 0 ^ 4 - a 2 ^ 4) ≤ n746359 (S.w d) a ^ 4 :=
+  have hDiffLe9 : S.w d (a 0 ^ 4 - a 2 ^ 4) ≤ maxCoordValuation (S.w d) a ^ 4 :=
     Valuation.map_sub_le _ (by rw [map_pow, hBound158]) (by rw [map_pow, hBound158])
-  have hq4 : S.w d (a 1 ^ 4 - a 2 ^ 4) ≤ n746359 (S.w d) a ^ 4 :=
+  have hq4 : S.w d (a 1 ^ 4 - a 2 ^ 4) ≤ maxCoordValuation (S.w d) a ^ 4 :=
     Valuation.map_sub_le _ (by rw [map_pow, hBound158]) (by rw [map_pow, hBound158])
-  have hMax4Sq : (n746359 (S.w d) a ^ 4) ^ 2 = n746359 (S.w d) a ^ 8 := by rw [← pow_mul]
-  have hBoundNeZero : S.w d e * n746359 (S.w d) a ^ 8 ≤ f670928 D (S.w d) a := by
-    by_cases hr : S.w d (a 0 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4
-    · have hq : S.w d (a 1 ^ 4 - a 2 ^ 4) = n746359 (S.w d) a ^ 4 :=
+  have hMax4Sq : (maxCoordValuation (S.w d) a ^ 4) ^ 2 = maxCoordValuation (S.w d) a ^ 8 := by rw [← pow_mul]
+  have hBoundNeZero : S.w d e * maxCoordValuation (S.w d) a ^ 8 ≤ f670928 D (S.w d) a := by
+    by_cases hr : S.w d (a 0 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4
+    · have hq : S.w d (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation (S.w d) a ^ 4 :=
         le_antisymm hq4 (not_lt.mp fun hq => hoff ⟨hDiffFourthLe, hr, hq⟩)
       rw [hq, hMax4Sq] at hExtMN
       rw [hExtMN]; exact hNormalizedComboLe m n
-    · have hr' : S.w d (a 0 ^ 4 - a 2 ^ 4) = n746359 (S.w d) a ^ 4 := le_antisymm hDiffLe9 (not_lt.mp hr)
+    · have hr' : S.w d (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation (S.w d) a ^ 4 := le_antisymm hDiffLe9 (not_lt.mp hr)
       rw [hr', hMax4Sq] at lR
       rw [lR]; exact hNormalizedComboLe k l
   unfold primaryBoundSquared at hDataZ
   have hA := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hDataZ
   have hB := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hDataZ
   rw [hOrderEq29, hMaxAux3] at hA
-  unfold p531163 at hB
+  unfold octicPairingBoundTerm at hB
   rw [hMaxAux3, hFactorEqOne, hNormEq16, hDiff8Eq] at hB
   simp only [one_pow, one_mul, mul_one] at hB
-  have hMaxEighthPos : n746359 (S.w d) a ^ 8 ≠ 0 := pow_ne_zero 8 hN
-  have hRatioNeZero4 : S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 / n746359 (S.w d) a ^ 8 ≠ 0 :=
+  have hMaxEighthPos : maxCoordValuation (S.w d) a ^ 8 ≠ 0 := pow_ne_zero 8 hN
+  have hRatioNeZero4 : S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 / maxCoordValuation (S.w d) a ^ 8 ≠ 0 :=
     div_ne_zero (pow_ne_zero 2 hp0) hMaxEighthPos
-  have hCancelNormPow : S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 / n746359 (S.w d) a ^ 8 * n746359 (S.w d) a ^ 8 =
+  have hCancelNormPow : S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 / maxCoordValuation (S.w d) a ^ 8 * maxCoordValuation (S.w d) a ^ 8 =
       S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 := div_mul_cancel₀ _ hMaxEighthPos
-  have h4 : S.w d 4 < S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 / n746359 (S.w d) a ^ 8 := by
+  have h4 : S.w d 4 < S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 / maxCoordValuation (S.w d) a ^ 8 := by
     have hSqSq2 : (4 : F) = 2 * 2 := by norm_num
     rw [hSqSq2, map_mul]
     apply ne_of_dim_lt (mul_ne_zero hTwoSmall2 hTwoSmall2) hRatioNeZero4
@@ -7771,37 +7771,37 @@ theorem ext_unit_val_eq {K F : Type} [Field K] [Field F] [Algebra K F]
     rw [(ord_mul2 hTwoSmall2 hTwoSmall2).2]
     push_cast at hx
     linarith
-  rw [max_eq_left (le_of_lt h4), sq (S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 / n746359 (S.w d) a ^ 8),
+  rw [max_eq_left (le_of_lt h4), sq (S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 / maxCoordValuation (S.w d) a ^ 8),
     ← mul_assoc, mul_div_cancel_right₀ _ hRatioNeZero4] at hB
   have hComboLe4 : S.w d (derivativeBracket D a i j / (a i * a j)) ≤
-      max (S.w d (derivativeBracket D a 0 1)) (S.w d (derivativeBracket D a 2 3)) / n746359 (S.w d) a ^ 2 := by
+      max (S.w d (derivativeBracket D a 0 1)) (S.w d (derivativeBracket D a 2 3)) / maxCoordValuation (S.w d) a ^ 2 := by
     rw [hL]
     refine (div_le_div_iff_of_pos_right hN2).mpr ?_
     rcases hij with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact le_max_left _ _
     · exact le_max_right _ _
   have hDigitLe : S.w d (derivativeBracket D a i j / (a i * a j)) ≤
-      S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 / n746359 (S.w d) a ^ 8 * f670928 D (S.w d) a := by
+      S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 / maxCoordValuation (S.w d) a ^ 8 * f670928 D (S.w d) a := by
     rw [← hExtValLe]
     calc S.w d e * S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2
-        = S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 / n746359 (S.w d) a ^ 8 * (S.w d e * n746359 (S.w d) a ^ 8) := by
+        = S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 / maxCoordValuation (S.w d) a ^ 8 * (S.w d e * maxCoordValuation (S.w d) a ^ 8) := by
           rw [mul_left_comm, hCancelNormPow]
       _ ≤ _ := mul_le_mul' le_rfl hBoundNeZero
   refine ext_root_e_bound S a heq hMaxNeZero3 X h1 e he d i j k l m n hij hPermCoord hmn hi hj hk hl hm hn
     ?_ ?_
   · calc S.w d (derivativeBracket D a i j / (a i * a j)) ^ 2 * S.w d (derivativeBracket D a k l / (a k * a l)) *
           S.w d (derivativeBracket D a m n / (a m * a n))
-        ≤ (max (S.w d (derivativeBracket D a 0 1)) (S.w d (derivativeBracket D a 2 3)) / n746359 (S.w d) a ^ 2) ^ 2 *
+        ≤ (max (S.w d (derivativeBracket D a 0 1)) (S.w d (derivativeBracket D a 2 3)) / maxCoordValuation (S.w d) a ^ 2) ^ 2 *
           f670928 D (S.w d) a * f670928 D (S.w d) a :=
           mul_le_mul' (mul_le_mul' (pow_le_pow_left' hComboLe4 2) (hNormalizedComboLe k l)) (hNormalizedComboLe m n)
       _ = _ := by rw [mul_pow, sq (f670928 D (S.w d) a), mul_assoc]
       _ ≤ X ^ 2 := hA
   · calc S.w d (derivativeBracket D a i j / (a i * a j)) * S.w d (derivativeBracket D a k l / (a k * a l)) ^ 2 *
           S.w d (derivativeBracket D a m n / (a m * a n))
-        ≤ S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 / n746359 (S.w d) a ^ 8 * f670928 D (S.w d) a *
+        ≤ S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 / maxCoordValuation (S.w d) a ^ 8 * f670928 D (S.w d) a *
           f670928 D (S.w d) a ^ 2 * f670928 D (S.w d) a :=
           mul_le_mul' (mul_le_mul' hDigitLe (pow_le_pow_left' (hNormalizedComboLe k l) 2)) (hNormalizedComboLe m n)
-      _ = f670928 D (S.w d) a ^ 4 * (S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 / n746359 (S.w d) a ^ 8) := by
+      _ = f670928 D (S.w d) a ^ 4 * (S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 / maxCoordValuation (S.w d) a ^ 8) := by
           simp only [pow_succ, pow_zero, one_mul]; ac_rfl
       _ ≤ X ^ 2 := hB
 
@@ -7810,24 +7810,24 @@ theorem step_unit_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
     (hX : X = f670928 D S.projectedUnitValuation a ^ 2) (hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a)
     (hCVarLe2 : ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (d : S.Dir)
     (s : Bool)
     (hr : IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (0, s)))
-    (hc : ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) (0, s)) < 1)
+    (hc : ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (0, s)) < 1)
     (hDataZ : primaryBoundSquared D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (0, s)) ≤ X ^ 2)
     (hSecondaryBound : secondaryBound D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (0, s)) ≤ S.w d 2 * X)
-    (hoff : ¬ (S.w d (a 0 ^ 4 - a 1 ^ 4) < n746359 (S.w d) a ^ 4 ∧ S.w d (a 0 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4 ∧
-      S.w d (a 1 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4)) :
+    (hoff : ¬ (S.w d (a 0 ^ 4 - a 1 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧ S.w d (a 0 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧
+      S.w d (a 1 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4)) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X ∧
       S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) ≤ X := by
   have hb : selectedColumn a (algebraMap K F z) (0, s) = homogeneous_vanish_of_generic s a := by simp [selectedColumn, reorderCoordinates]
@@ -7837,8 +7837,8 @@ theorem step_unit_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
     rwa [map_ofNat] at h
   have hP0 : a 0 ^ 4 - a 1 ^ 4 ≠ 0 := fun h =>
     hs.off.1 (by linear_combination (a 0 ^ 4 + a 1 ^ 4) * h)
-  have hMaxNe : n746359 (S.w d) a ≠ 0 := by
-    have : S.w d (a 0) ≤ n746359 (S.w d) a :=
+  have hMaxNe : maxCoordValuation (S.w d) a ≠ 0 := by
+    have : S.w d (a 0) ≤ maxCoordValuation (S.w d) a :=
       Finset.le_sup (f := fun k => S.w d (a k)) (Finset.mem_univ 0)
     exact ne_of_gt (lt_of_lt_of_le (zero_lt_iff.mpr (by simpa using hs.ne 0)) this)
   have hPermExists : selectedColumn a (algebraMap K F z) (0, true) = swapPairs3 a := by simp [selectedColumn, reorderCoordinates, homogeneous_vanish_of_generic]
@@ -7849,7 +7849,7 @@ theorem step_unit_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
   unfold IsAdmissibleBlock at hr
   rw [if_neg hc] at hr
   obtain ⟨hrBound, hnb, -, -⟩ := hr
-  have hMaxEighthPos : 0 < n746359 (S.w d) a ^ 8 := zero_lt_iff.mpr (pow_ne_zero 8 hMaxNe)
+  have hMaxEighthPos : 0 < maxCoordValuation (S.w d) a ^ 8 := zero_lt_iff.mpr (pow_ne_zero 8 hMaxNe)
   cases s
   · simp only [homogeneous_vanish_of_generic, Bool.false_eq_true, if_false] at hrBound hnb hc hDataZ
     have hcFirst := val_c_ne_zero (S.w d) a hMaxNe hc
@@ -7858,9 +7858,9 @@ theorem step_unit_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
     rw [hProdLt4] at hcSecond
     refine ext_unit_val_eq S a a (S.δ d) X hs.eq hs.ne hP0 h2 hPairMax h1 e he d hcFirst
       hcSecond ?_ hDataZ ?_ rfl rfl rfl hoff
-    · unfold o097893 octicDifference at hnb
+    · unfold normalizedOcticDifference octicDifference at hnb
       exact (div_lt_one₀ hMaxEighthPos).mp hnb
-    · unfold e721402
+    · unfold firstPairMaxRatio
       rw [hcFirst, div_self hMaxNe]
   · simp only [homogeneous_vanish_of_generic, if_true] at hrBound hnb hc hDataZ
     rw [hInvolutive2] at hrBound
@@ -7869,14 +7869,14 @@ theorem step_unit_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
     rw [hProdLt4] at hcSecond
     refine ext_unit_val_eq S a (swapPairs3 a) (S.δ d) X hs.eq hs.ne hP0 h2 hPairMax h1 e he d
       hcFirst hcSecond ?_ hDataZ ?_ ?_ ?_ hFactorMax hoff
-    · unfold o097893 octicDifference at hnb
+    · unfold normalizedOcticDifference octicDifference at hnb
       rw [hProdLt4] at hnb
       rw [← hd]
       exact (div_lt_one₀ hMaxEighthPos).mp hnb
-    · unfold e721402
+    · unfold firstPairMaxRatio
       rw [hProdLt4]
-      exact (congrArg (· / n746359 (S.w d) a) hcSecond).trans (div_self hMaxNe)
-    · unfold o097893 octicDifference
+      exact (congrArg (· / maxCoordValuation (S.w d) a) hcSecond).trans (div_self hMaxNe)
+    · unfold normalizedOcticDifference octicDifference
       rw [hProdLt4, ← hd]
       rfl
     · unfold o153732
@@ -7902,24 +7902,24 @@ theorem val_N_pow_le {F : Type} [Field F] (w : Valuation F Γ) (N : Γ) (x y : F
 
 theorem ext_lift_val_le {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (δ : F → F) (b : Fin 4 → F) (hb : b 0 ≠ 0)
-    (heq : b 0 ^ 8 - b 1 ^ 8 = b 2 ^ 8 - b 3 ^ 8) (hr : IsAdmissibleBlock D w δ b) (hc : ¬ e721402 w b < 1) :
-    (∀ i, w (b i) = n746359 w b) ∧ w (b 0 ^ 8 - b 1 ^ 8) < n746359 w b ^ 8 := by
-  have hle : ∀ i, w (b i) ≤ n746359 w b := fun i =>
+    (heq : b 0 ^ 8 - b 1 ^ 8 = b 2 ^ 8 - b 3 ^ 8) (hr : IsAdmissibleBlock D w δ b) (hc : ¬ firstPairMaxRatio w b < 1) :
+    (∀ i, w (b i) = maxCoordValuation w b) ∧ w (b 0 ^ 8 - b 1 ^ 8) < maxCoordValuation w b ^ 8 := by
+  have hle : ∀ i, w (b i) ≤ maxCoordValuation w b := fun i =>
     Finset.le_sup (f := fun k => w (b k)) (Finset.mem_univ i)
-  have hN : n746359 w b ≠ 0 := by
+  have hN : maxCoordValuation w b ≠ 0 := by
     intro h
     have := hle 0
     rw [h, le_zero_iff] at this
     exact hb (by simpa using this)
-  have hpos : 0 < n746359 w b := zero_lt_iff.mpr hN
-  have hac : n746359 w (swapPairs3 b) = n746359 w b :=
+  have hpos : 0 < maxCoordValuation w b := zero_lt_iff.mpr hN
+  have hac : maxCoordValuation w (swapPairs3 b) = maxCoordValuation w b :=
     prod_le_prod_perm _ _ ⟨![2, 3, 0, 1], ![2, 3, 0, 1], by decide, by decide⟩
       fun i => by fin_cases i <;> rfl
   unfold IsAdmissibleBlock at hr
   simp only [hc, ↓reduceIte] at hr
   obtain ⟨h2, h3, -, -⟩ := hr
-  unfold e721402 at hc h2
-  unfold o097893 octicDifference at h3
+  unfold firstPairMaxRatio at hc h2
+  unfold normalizedOcticDifference octicDifference at h3
   rw [div_lt_one₀ hpos, not_lt] at hc
   rw [hac, div_eq_one_iff_eq hN] at h2
   rw [div_lt_one₀ (pow_pos hpos 8)] at h3
@@ -7932,15 +7932,15 @@ theorem ext_lift_val_le {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem ext_lift_val_lt {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (δ : F → F) (b : Fin 4 → F) (X : Γ)
-    (ht : ∀ i, w (b i) = n746359 w b) (hN : n746359 w b ≠ 0) (h4 : w 4 < o097893 w b)
+    (ht : ∀ i, w (b i) = maxCoordValuation w b) (hN : maxCoordValuation w b ≠ 0) (h4 : w 4 < normalizedOcticDifference w b)
     (hDataZ : primaryBoundSquared D w δ b ≤ X ^ 2) :
-    f670928 D w b ^ 4 * o097893 w b ≤ X ^ 2 ∧ o153732 D w b * f670928 D w b ≤ X := by
-  have hem : e721402 w b = 1 := by
-    unfold e721402
+    f670928 D w b ^ 4 * normalizedOcticDifference w b ≤ X ^ 2 ∧ o153732 D w b * f670928 D w b ≤ X := by
+  have hem : firstPairMaxRatio w b = 1 := by
+    unfold firstPairMaxRatio
     rw [ht 0, ht 1, max_self, div_self hN]
-  have hnb : o097893 w b ≠ 0 := ne_of_gt (lt_of_le_of_lt zero_le h4)
-  have hp : p531163 D w b = f670928 D w b ^ 4 * o097893 w b := by
-    unfold p531163
+  have hnb : normalizedOcticDifference w b ≠ 0 := ne_of_gt (lt_of_le_of_lt zero_le h4)
+  have hp : octicPairingBoundTerm D w b = f670928 D w b ^ 4 * normalizedOcticDifference w b := by
+    unfold octicPairingBoundTerm
     rw [hem, one_pow, one_pow, one_mul, mul_one, max_eq_left h4.le, pow_two, ← mul_assoc,
       mul_div_assoc, div_self hnb, mul_one]
   have hz := hDataZ
@@ -7953,76 +7953,76 @@ theorem ext_lift_val_lt {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem ext_lift_val_eq {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (d : S.Dir)
-    (htop : ∀ i, S.w d (a i) = n746359 (S.w d) a) (hNonzero : ∀ i, a i ≠ 0) :
-    ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a := by
+    (htop : ∀ i, S.w d (a i) = maxCoordValuation (S.w d) a) (hNonzero : ∀ i, a i ≠ 0) :
+    ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a := by
   obtain ⟨m, -, hm⟩ :=
     Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty (fun k => S.projectedUnitValuation (a k))
   intro i
-  unfold n746359
+  unfold maxCoordValuation
   rw [hm]
   exact eq_of_dim_eq_of_valuation_order_eq8 (by simpa using hNonzero i) (by simpa using hNonzero m)
     (by rw [← S.size d, ← S.size d, htop, htop]) (by rw [S.real2, S.real2])
 
 theorem ext_lift_ne_zero {K F : Type} [Field K] [Field F] [Algebra K F]
-    {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hN : n746359 S.projectedUnitValuation a ≠ 0)
-    (hR : S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4) (d : S.Dir) :
+    {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hN : maxCoordValuation S.projectedUnitValuation a ≠ 0)
+    (hR : S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4) (d : S.Dir) :
     S.w d (a 0 ^ 8 - a 2 ^ 8) = S.w d ((a 0 ^ 4 - a 2 ^ 4) ^ 2) := by
   refine ext_sum_val_eq S a _ _ ((a 0 ^ 4 - a 2 ^ 4) * a 2 ^ 4) hN
     (by rw [map_pow, hR, ← pow_mul]) ?_ (by ring) d
-  have h2 : S.projectedUnitValuation (a 2) ≤ n746359 S.projectedUnitValuation a := Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ 2)
+  have h2 : S.projectedUnitValuation (a 2) ≤ maxCoordValuation S.projectedUnitValuation a := Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ 2)
   rw [map_mul, hR, map_pow, show 8 = 4 + 4 from rfl, pow_add]
   exact mul_le_mul_right (pow_le_pow_left' h2 4) _
 
 theorem ext_lift_root {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hs : NondegenerateSolution D a) (X : Γ)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
-    (d : S.Dir) (htop : ∀ i, S.w d (a i) = n746359 (S.w d) a) (hValEqMax2 : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a)
-    (hDivPowLe : S.w d (a 0 ^ 8 - a 2 ^ 8) < n746359 (S.w d) a ^ 8)
-    (hB : f670928 D (S.w d) a ^ 4 * (S.w d (a 0 ^ 8 - a 2 ^ 8) / n746359 (S.w d) a ^ 8) ≤ X ^ 2)
-    (hC : S.w d (derivativeBracket D a 0 2) / n746359 (S.w d) a ^ 2 * f670928 D (S.w d) a ≤ X)
-    (hoff : ¬ (S.w d (a 0 ^ 4 - a 1 ^ 4) < n746359 (S.w d) a ^ 4 ∧
-      S.w d (a 0 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4 ∧
-        S.w d (a 1 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4)) :
+    (d : S.Dir) (htop : ∀ i, S.w d (a i) = maxCoordValuation (S.w d) a) (hValEqMax2 : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a)
+    (hDivPowLe : S.w d (a 0 ^ 8 - a 2 ^ 8) < maxCoordValuation (S.w d) a ^ 8)
+    (hB : f670928 D (S.w d) a ^ 4 * (S.w d (a 0 ^ 8 - a 2 ^ 8) / maxCoordValuation (S.w d) a ^ 8) ≤ X ^ 2)
+    (hC : S.w d (derivativeBracket D a 0 2) / maxCoordValuation (S.w d) a ^ 2 * f670928 D (S.w d) a ≤ X)
+    (hoff : ¬ (S.w d (a 0 ^ 4 - a 1 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧
+      S.w d (a 0 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧
+        S.w d (a 1 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4)) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X ∧
       S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) ≤ X := by
-  have hMaxNeZero3 : n746359 S.projectedUnitValuation a ≠ 0 := by rw [← hValEqMax2 0]; simpa using hs.ne 0
-  have hN : n746359 (S.w d) a ≠ 0 := by rw [← htop 0]; simpa using hs.ne 0
-  have hM : n746359 (S.w d) a ^ 4 ≠ 0 := pow_ne_zero _ hN
-  have hMax4Pos : 0 < n746359 (S.w d) a ^ 4 := zero_lt_iff.mpr hM
-  have hMulLe33 : n746359 (S.w d) a ^ 8 = n746359 (S.w d) a ^ 4 * n746359 (S.w d) a ^ 4 := by rw [← pow_add]
+  have hMaxNeZero3 : maxCoordValuation S.projectedUnitValuation a ≠ 0 := by rw [← hValEqMax2 0]; simpa using hs.ne 0
+  have hN : maxCoordValuation (S.w d) a ≠ 0 := by rw [← htop 0]; simpa using hs.ne 0
+  have hM : maxCoordValuation (S.w d) a ^ 4 ≠ 0 := pow_ne_zero _ hN
+  have hMax4Pos : 0 < maxCoordValuation (S.w d) a ^ 4 := zero_lt_iff.mpr hM
+  have hMulLe33 : maxCoordValuation (S.w d) a ^ 8 = maxCoordValuation (S.w d) a ^ 4 * maxCoordValuation (S.w d) a ^ 4 := by rw [← pow_add]
   have hDiff02Eq : S.w d (a 0 ^ 8 - a 2 ^ 8) = S.w d (a 0 ^ 4 - a 2 ^ 4) ^ 2 := by
     rw [← map_pow]; exact ext_lift_ne_zero S a hMaxNeZero3 h1.2.1 d
-  have hr : S.w d (a 0 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4 := by
+  have hr : S.w d (a 0 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4 := by
     have := hDivPowLe
     rw [hDiff02Eq, hMulLe33, ← pow_two] at this
     exact (pow_lt_pow_iff_left₀ zero_le zero_le two_ne_zero).mp this
-  have hDiffLe : ∀ i j, S.w d (a i ^ 4 - a j ^ 4) ≤ n746359 (S.w d) a ^ 4 := fun i j => by
+  have hDiffLe : ∀ i j, S.w d (a i ^ 4 - a j ^ 4) ≤ maxCoordValuation (S.w d) a ^ 4 := fun i j => by
     refine le_trans (Valuation.map_sub _ _ _) (max_le ?_ ?_) <;> rw [map_pow, htop]
-  have hPQ : S.w d (a 0 ^ 4 - a 1 ^ 4) = n746359 (S.w d) a ^ 4 ∧
-      S.w d (a 1 ^ 4 - a 2 ^ 4) = n746359 (S.w d) a ^ 4 := by
+  have hPQ : S.w d (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation (S.w d) a ^ 4 ∧
+      S.w d (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation (S.w d) a ^ 4 := by
     have hDiff01Split : a 0 ^ 4 - a 1 ^ 4 = (a 0 ^ 4 - a 2 ^ 4) - (a 1 ^ 4 - a 2 ^ 4) := by ring
     have hDiff12Split : a 1 ^ 4 - a 2 ^ 4 = (a 0 ^ 4 - a 2 ^ 4) - (a 0 ^ 4 - a 1 ^ 4) := by ring
-    by_cases hp : S.w d (a 0 ^ 4 - a 1 ^ 4) < n746359 (S.w d) a ^ 4
-    · have hq : ¬ S.w d (a 1 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4 := fun hq => hoff ⟨hp, hr, hq⟩
-      have eq' : S.w d (a 1 ^ 4 - a 2 ^ 4) = n746359 (S.w d) a ^ 4 :=
+    by_cases hp : S.w d (a 0 ^ 4 - a 1 ^ 4) < maxCoordValuation (S.w d) a ^ 4
+    · have hq : ¬ S.w d (a 1 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4 := fun hq => hoff ⟨hp, hr, hq⟩
+      have eq' : S.w d (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation (S.w d) a ^ 4 :=
         le_antisymm (hDiffLe 1 2) (not_lt.mp hq)
       refine ⟨?_, eq'⟩
       rw [hDiff01Split, Valuation.map_sub_eq_of_lt_right _ (by rw [eq']; exact hr), eq']
-    · have eq' : S.w d (a 0 ^ 4 - a 1 ^ 4) = n746359 (S.w d) a ^ 4 :=
+    · have eq' : S.w d (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation (S.w d) a ^ 4 :=
         le_antisymm (hDiffLe 0 1) (not_lt.mp hp)
       refine ⟨eq', ?_⟩
       rw [hDiff12Split, Valuation.map_sub_eq_of_lt_right _ (by rw [eq']; exact hr), eq']
-  have hq : ∀ i j, S.w d (derivativeBracket D a i j / (a i * a j)) = S.w d (derivativeBracket D a i j) / n746359 (S.w d) a ^ 2 :=
+  have hq : ∀ i j, S.w d (derivativeBracket D a i j / (a i * a j)) = S.w d (derivativeBracket D a i j) / maxCoordValuation (S.w d) a ^ 2 :=
     fun i j => by rw [map_div₀, map_mul, htop, htop, pow_two]
-  have hep : ∀ i j, S.w d (derivativeBracket D a i j) / n746359 (S.w d) a ^ 2 ≤ f670928 D (S.w d) a := fun i j => by
+  have hep : ∀ i j, S.w d (derivativeBracket D a i j) / maxCoordValuation (S.w d) a ^ 2 ≤ f670928 D (S.w d) a := fun i j => by
     unfold f670928
     exact div_le_div_of_nonneg_right (Finset.le_sup
       (f := fun q : Fin 4 × Fin 4 => S.w d (derivativeBracket D a q.1 q.2)) (Finset.mem_univ (i, j))) zero_le
-  have hA : S.w d e * (n746359 (S.w d) a ^ 4 * n746359 (S.w d) a ^ 4) ≤ f670928 D (S.w d) a := by
+  have hA : S.w d e * (maxCoordValuation (S.w d) a ^ 4 * maxCoordValuation (S.w d) a ^ 4) ≤ f670928 D (S.w d) a := by
     have l := ext_pow_val_le S a e he 0 1 (by decide) (hValEqMax2 0) (hValEqMax2 1) d
     have u := ext_sum_val_lt S a hs.eq hMaxNeZero3 h1.1 0 1 (Or.inl ⟨rfl, rfl⟩) d
     rw [map_mul, u, hPQ.1, hq, pow_two] at l
@@ -8033,15 +8033,15 @@ theorem ext_lift_root {K F : Type} [Field K] [Field F] [Algebra K F]
     rw [map_mul, u, hq] at l
     rw [l]; exact hC
   have hSqBound15 : f670928 D (S.w d) a ^ 4 * S.w d (a 0 ^ 4 - a 2 ^ 4) ^ 2 ≤
-      X ^ 2 * (n746359 (S.w d) a ^ 4 * n746359 (S.w d) a ^ 4) := by
+      X ^ 2 * (maxCoordValuation (S.w d) a ^ 4 * maxCoordValuation (S.w d) a ^ 4) := by
     rw [hDiff02Eq, hMulLe33] at hB
-    have := mul_le_mul_left hB (n746359 (S.w d) a ^ 4 * n746359 (S.w d) a ^ 4)
+    have := mul_le_mul_left hB (maxCoordValuation (S.w d) a ^ 4 * maxCoordValuation (S.w d) a ^ 4)
     rwa [mul_assoc, div_mul_cancel₀ _ (mul_ne_zero hM hM)] at this
   simp only [map_mul, map_pow, hPQ.1, hPQ.2]
   generalize S.w d e = E at hA hProdLeX hSqBound15 ⊢
   generalize S.w d (a 0 ^ 4 - a 2 ^ 4) = r at hProdLeX hSqBound15 ⊢
   generalize f670928 D (S.w d) a = p at hA hProdLeX hSqBound15
-  generalize n746359 (S.w d) a ^ 4 = M at hA hSqBound15 hMax4Pos hM ⊢
+  generalize maxCoordValuation (S.w d) a ^ 4 = M at hA hSqBound15 hMax4Pos hM ⊢
   constructor
   · have key : (E ^ 2 * M ^ 2 * r * M) ^ 2 * (M * M) = (E * (M * M)) ^ 4 * r ^ 2 := by
       simp only [pow_succ, pow_zero, one_mul]; ac_rfl
@@ -8061,24 +8061,24 @@ theorem step_lift_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
     (hX : X = f670928 D S.projectedUnitValuation a ^ 2) (hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a)
     (hCVarLe2 : ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (d : S.Dir)
     (s : Bool)
     (hr : IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (1, s)))
-    (hc : ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) (1, s)) < 1)
+    (hc : ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (1, s)) < 1)
     (hDataZ : primaryBoundSquared D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (1, s)) ≤ X ^ 2)
     (hSecondaryBound : secondaryBound D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (1, s)) ≤ S.w d 2 * X)
-    (hoff : ¬ (S.w d (a 0 ^ 4 - a 1 ^ 4) < n746359 (S.w d) a ^ 4 ∧ S.w d (a 0 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4 ∧
-      S.w d (a 1 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4)) :
+    (hoff : ¬ (S.w d (a 0 ^ 4 - a 1 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧ S.w d (a 0 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧
+      S.w d (a 1 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4)) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X ∧
       S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) ≤ X := by
   obtain ⟨hN, hE⟩ := ext_prod_val_lt D (S.w d) a z hz (1, s)
@@ -8096,7 +8096,7 @@ theorem step_lift_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
   have hBaseLe14 : b 0 ≠ 0 := by
     rcases hbv with ⟨h0, -⟩ | ⟨h0, -⟩ <;> rw [h0] <;> exact hs.ne _
   obtain ⟨hBound158, hDivPowLe⟩ := ext_lift_val_le D (S.w d) (S.δ d) b hBaseLe14 heq hr hc
-  have htop : ∀ i, S.w d (a i) = n746359 (S.w d) a := by
+  have htop : ∀ i, S.w d (a i) = maxCoordValuation (S.w d) a := by
     have e0 := hBound158 0
     have e1 := hBound158 1
     have e2 := hBound158 2
@@ -8106,10 +8106,10 @@ theorem step_lift_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
       rw [h2] at e2 <;> rw [h3] at hValFactor <;> intro i <;> fin_cases i
     exacts [e0, e2, e1, hValFactor, e2, e0, hValFactor, e1]
   have hValEqMax2 := ext_lift_val_eq S a d htop hs.ne
-  have hMaxNeZero3 : n746359 S.projectedUnitValuation a ≠ 0 := by rw [← hValEqMax2 0]; simpa using hs.ne 0
-  have hNormEq42 : n746359 (S.w d) a ≠ 0 := by rw [← htop 0]; simpa using hs.ne 0
-  have h4 : S.w d 4 < o097893 (S.w d) b := by
-    unfold o097893 octicDifference
+  have hMaxNeZero3 : maxCoordValuation S.projectedUnitValuation a ≠ 0 := by rw [← hValEqMax2 0]; simpa using hs.ne 0
+  have hNormEq42 : maxCoordValuation (S.w d) a ≠ 0 := by rw [← htop 0]; simpa using hs.ne 0
+  have h4 : S.w d 4 < normalizedOcticDifference (S.w d) b := by
+    unfold normalizedOcticDifference octicDifference
     rw [hDiffEq17, hN, lt_div_iff₀ (pow_pos (zero_lt_iff.mpr hNormEq42) 8)]
     have h2 : S.projectedUnitValuation 2 < 1 := by
       have := S.small
@@ -8130,7 +8130,7 @@ theorem step_lift_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
   rw [hN] at hDivPowLe
   rw [hDiffEq17] at hDivPowLe
   refine ext_lift_root S a hs X h1 e he d htop hValEqMax2 hDivPowLe ?_ ?_ hoff
-  · unfold o097893 octicDifference at hZ1
+  · unfold normalizedOcticDifference octicDifference at hZ1
     rwa [hE, hDiffEq17, hN] at hZ1
   · unfold o153732 at hZ2
     rw [hE, hN] at hZ2
@@ -8164,19 +8164,19 @@ theorem val_x_pow_le {F : Type} [Field F] (w : Valuation F Γ) (x y : F) (N : Γ
     exact lt_irrefl _ hs
 
 theorem val_b_pow_le {F : Type} [Field F] (w : Valuation F Γ) (b : Fin 4 → F)
-    (N : Γ) (hN : n746359 w b = N) (hMaxNeZero3 : N ≠ 0) (h : ¬ e721402 w b < 1) :
+    (N : Γ) (hN : maxCoordValuation w b = N) (hMaxNeZero3 : N ≠ 0) (h : ¬ firstPairMaxRatio w b < 1) :
     max (w (b 0)) (w (b 1)) = N := by
-  have h0 : w (b 0) ≤ n746359 w b := Finset.le_sup (f := fun k => w (b k)) (Finset.mem_univ 0)
-  have h1 : w (b 1) ≤ n746359 w b := Finset.le_sup (f := fun k => w (b k)) (Finset.mem_univ 1)
+  have h0 : w (b 0) ≤ maxCoordValuation w b := Finset.le_sup (f := fun k => w (b k)) (Finset.mem_univ 0)
+  have h1 : w (b 1) ≤ maxCoordValuation w b := Finset.le_sup (f := fun k => w (b k)) (Finset.mem_univ 1)
   rw [hN] at h0 h1
   refine le_antisymm (max_le h0 h1) (not_lt.mp fun hlt => h ?_)
-  rw [e721402, hN]
+  rw [firstPairMaxRatio, hN]
   exact (div_lt_one₀ (zero_lt_iff.mpr hMaxNeZero3)).mpr hlt
 
 theorem val_a_pow_le {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F)
-    (ha : a 0 ≠ 0) : n746359 w a ≠ 0 := by
+    (ha : a 0 ≠ 0) : maxCoordValuation w a ≠ 0 := by
   intro h0
-  have h : w (a 0) ≤ n746359 w a := Finset.le_sup (f := fun k => w (a k)) (Finset.mem_univ 0)
+  have h : w (a 0) ≤ maxCoordValuation w a := Finset.le_sup (f := fun k => w (a k)) (Finset.mem_univ 0)
   rw [h0] at h
   exact ha ((Valuation.zero_iff _).mp (le_antisymm h zero_le))
 
@@ -8201,32 +8201,32 @@ theorem step_gamma_bound (translationBound2 : DyadicOcticApproximationBounds) (c
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
     (hX : X = f670928 D S.projectedUnitValuation a ^ 2) (hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a)
     (hCVarLe2 : ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (d : S.Dir)
     (s : Bool)
     (hr : IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)))
-    (hc : ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) < 1)
+    (hc : ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) < 1)
     (hDataZ : primaryBoundSquared D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)) ≤ X ^ 2)
     (hSecondaryBound : secondaryBound D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)) ≤ S.w d 2 * X)
-    (hoff : ¬ (S.w d (a 0 ^ 4 - a 1 ^ 4) < n746359 (S.w d) a ^ 4 ∧ S.w d (a 0 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4 ∧
-      S.w d (a 1 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4)) :
+    (hoff : ¬ (S.w d (a 0 ^ 4 - a 1 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧ S.w d (a 0 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧
+      S.w d (a 1 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4)) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X ∧
       S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) ≤ X := by
   have hz' : (algebraMap K F z) ^ 8 = -1 := by rw [← map_pow, hz, map_neg, map_one]
   have hu : S.w d (algebraMap K F z) = 1 := val_zeta_eq_of (S.w d) hz'
   have heq := hs.eq
-  have hMaxNeZero3 : n746359 S.projectedUnitValuation a ≠ 0 := val_a_pow_le S.projectedUnitValuation a (hs.ne 0)
+  have hMaxNeZero3 : maxCoordValuation S.projectedUnitValuation a ≠ 0 := val_a_pow_le S.projectedUnitValuation a (hs.ne 0)
   obtain ⟨hProdLt2, hProdSpec⟩ := ext_prod_val_lt D (S.w d) a z hz (2, s)
-  have hMaxPreserved : n746359 (S.w d) (swapPairs3 (selectedColumn a (algebraMap K F z) (2, s))) = n746359 (S.w d) a := by
+  have hMaxPreserved : maxCoordValuation (S.w d) (swapPairs3 (selectedColumn a (algebraMap K F z) (2, s))) = maxCoordValuation (S.w d) a := by
     cases s
     · exact (ext_prod_val_lt D (S.w d) a z hz (2, true)).1
     · have e : swapPairs3 (selectedColumn a (algebraMap K F z) (2, true)) = selectedColumn a (algebraMap K F z) (2, false) := by
@@ -8234,22 +8234,22 @@ theorem step_gamma_bound (translationBound2 : DyadicOcticApproximationBounds) (c
         fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
       rw [e]
       exact (ext_prod_val_lt D (S.w d) a z hz (2, false)).1
-  obtain ⟨N, hNDef17⟩ : ∃ N, n746359 (S.w d) a = N := ⟨_, rfl⟩
+  obtain ⟨N, hNDef17⟩ : ∃ N, maxCoordValuation (S.w d) a = N := ⟨_, rfl⟩
   rw [hNDef17] at hProdLt2 hMaxPreserved hoff
   have hNormEq42 : N ≠ 0 := hNDef17 ▸ val_a_pow_le (S.w d) a (hs.ne 0)
-  have hr' : e721402 (S.w d) (swapPairs3 (selectedColumn a (algebraMap K F z) (2, s))) = 1 ∧
-      o097893 (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) < 1 := by
+  have hr' : firstPairMaxRatio (S.w d) (swapPairs3 (selectedColumn a (algebraMap K F z) (2, s))) = 1 ∧
+      normalizedOcticDifference (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) < 1 := by
     have h := hr
     unfold IsAdmissibleBlock at h
     rw [if_neg hc] at h
     exact ⟨h.1, h.2.1⟩
   have hm1 := val_b_pow_le (S.w d) _ N hProdLt2 hNormEq42 hc
-  have hem : e721402 (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) = 1 := by
-    rw [e721402, hProdLt2, hm1, div_self hNormEq42]
+  have hem : firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) = 1 := by
+    rw [firstPairMaxRatio, hProdLt2, hm1, div_self hNormEq42]
   have hScaledEq7 : max (S.w d (swapPairs3 (selectedColumn a (algebraMap K F z) (2, s)) 0))
       (S.w d (swapPairs3 (selectedColumn a (algebraMap K F z) (2, s)) 1)) = N := by
     have h := hr'.1
-    rw [e721402, hMaxPreserved, div_eq_one_iff_eq hNormEq42] at h
+    rw [firstPairMaxRatio, hMaxPreserved, div_eq_one_iff_eq hNormEq42] at h
     exact h
   have hMaxPairs : max (S.w d (a 0)) (S.w d (a 3)) = N ∧ max (S.w d (a 1)) (S.w d (a 2)) = N ∧
       octicDifference (selectedColumn a (algebraMap K F z) (2, s)) = a 1 ^ 8 + a 2 ^ 8 := by
@@ -8281,9 +8281,9 @@ theorem step_gamma_bound (translationBound2 : DyadicOcticApproximationBounds) (c
   obtain ⟨hA, hB, hbe⟩ := hMaxPairs
   have hValDiffNeZero : S.w d (a 1 ^ 8 + a 2 ^ 8) = S.w d (a 1 ^ 4 - a 2 ^ 4) ^ 2 :=
     ext_sum_val_ne S a heq hMaxNeZero3 h1.2.2 1 2 (Or.inl ⟨rfl, rfl⟩) d
-  have hSymEq : o097893 (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) =
+  have hSymEq : normalizedOcticDifference (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) =
       S.w d (a 1 ^ 4 - a 2 ^ 4) ^ 2 / N ^ 8 := by
-    rw [o097893, hProdLt2, hbe, hValDiffNeZero]
+    rw [normalizedOcticDifference, hProdLt2, hbe, hValDiffNeZero]
   have hnb : S.w d (a 1 ^ 8 + a 2 ^ 8) < N ^ 8 := by
     have h := hr'.2
     rw [hSymEq, div_lt_one₀ (zero_lt_iff.mpr (pow_ne_zero _ hNormEq42)), ← hValDiffNeZero] at h
@@ -8332,22 +8332,22 @@ theorem step_gamma_bound (translationBound2 : DyadicOcticApproximationBounds) (c
     calc S.projectedUnitValuation 2 * S.projectedUnitValuation 2 ≤ S.projectedUnitValuation 2 * 1 := mul_le_mul_right hTwoSmall3.le _
       _ < 1 := by rw [mul_one]; exact hTwoSmall3
   have hValLt31 : S.projectedUnitValuation (4 * a 0 ^ 8) < S.projectedUnitValuation ((a 1 ^ 4 - a 2 ^ 4) ^ 2) := by
-    have ha : S.projectedUnitValuation (a 0) ≤ n746359 S.projectedUnitValuation a := Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ 0)
+    have ha : S.projectedUnitValuation (a 0) ≤ maxCoordValuation S.projectedUnitValuation a := Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ 0)
     rw [map_mul, map_pow, map_pow, h1.2.2, ← pow_mul]
-    calc S.projectedUnitValuation 4 * S.projectedUnitValuation (a 0) ^ 8 ≤ S.projectedUnitValuation 4 * n746359 S.projectedUnitValuation a ^ (4 * 2) :=
+    calc S.projectedUnitValuation 4 * S.projectedUnitValuation (a 0) ^ 8 ≤ S.projectedUnitValuation 4 * maxCoordValuation S.projectedUnitValuation a ^ (4 * 2) :=
           mul_le_mul_right (pow_le_pow_left' ha _) _
-      _ < n746359 S.projectedUnitValuation a ^ (4 * 2) := mul_lt_of_lt_one_left (zero_lt_iff.mpr (pow_ne_zero _ hMaxNeZero3)) hFourLtOne
+      _ < maxCoordValuation S.projectedUnitValuation a ^ (4 * 2) := mul_lt_of_lt_one_left (zero_lt_iff.mpr (pow_ne_zero _ hMaxNeZero3)) hFourLtOne
   have hlt := charP_pow_val_lt S hValLt31 d
   rw [map_mul, map_pow, map_pow, h0d] at hlt
   have hr0 : S.w d (a 1 ^ 4 - a 2 ^ 4) ^ 2 ≠ 0 := (lt_of_le_of_lt zero_le hlt).ne'
   have hFourLeOne : S.w d 4 ≤ S.w d (a 1 ^ 4 - a 2 ^ 4) ^ 2 / N ^ 8 :=
     (le_div_iff₀ (zero_lt_iff.mpr (pow_ne_zero _ hNormEq42))).mpr hlt.le
   have hRatioLt7 : S.w d (a 1 ^ 4 - a 2 ^ 4) ^ 2 / N ^ 8 ≠ 0 := div_ne_zero hr0 (pow_ne_zero _ hNormEq42)
-  have hZ2 : p531163 D (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) ≤ X ^ 2 := by
+  have hZ2 : octicPairingBoundTerm D (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) ≤ X ^ 2 := by
     have h := hDataZ
     unfold primaryBoundSquared at h
     exact le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) h
-  rw [p531163, hem, hProdSpec, hSymEq, one_pow, one_pow, mul_one, one_mul, max_eq_left hFourLeOne,
+  rw [octicPairingBoundTerm, hem, hProdSpec, hSymEq, one_pow, one_pow, mul_one, one_mul, max_eq_left hFourLeOne,
     pow_two (S.w d (a 1 ^ 4 - a 2 ^ 4) ^ 2 / N ^ 8), ← mul_assoc,
     mul_div_cancel_right₀ _ hRatioLt7, show N ^ 8 = (N ^ 4) ^ 2 by rw [← pow_mul]] at hZ2
   have hF := gamma_A_M_bound (S.w d e) (N ^ 4) (S.w d (a 1 ^ 4 - a 2 ^ 4))
@@ -8357,32 +8357,32 @@ theorem step_gamma_bound (translationBound2 : DyadicOcticApproximationBounds) (c
 
 theorem val_a_pow_lt {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F)
     (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8)
-    (hP : w (a 0 ^ 4 - a 1 ^ 4) < n746359 w a ^ 4) (hR : w (a 0 ^ 4 - a 2 ^ 4) < n746359 w a ^ 4) :
-    ∀ i, w (a i) = n746359 w a := by
-  have hle : ∀ i, w (a i) ≤ n746359 w a := fun i =>
+    (hP : w (a 0 ^ 4 - a 1 ^ 4) < maxCoordValuation w a ^ 4) (hR : w (a 0 ^ 4 - a 2 ^ 4) < maxCoordValuation w a ^ 4) :
+    ∀ i, w (a i) = maxCoordValuation w a := by
+  have hle : ∀ i, w (a i) ≤ maxCoordValuation w a := fun i =>
     Finset.le_sup (f := fun k => w (a k)) (Finset.mem_univ i)
-  have hPowRootEq : ∀ (n : ℕ) (x : F), n ≠ 0 → w (x ^ n) = n746359 w a ^ n → w x = n746359 w a := by
+  have hPowRootEq : ∀ (n : ℕ) (x : F), n ≠ 0 → w (x ^ n) = maxCoordValuation w a ^ n → w x = maxCoordValuation w a := by
     intro n x hn h
     rw [map_pow] at h
     exact le_antisymm (le_of_pow_le_pow_left₀ hn zero_le h.le)
       (le_of_pow_le_pow_left₀ hn zero_le h.ge)
-  have tr : ∀ x y : F, w (y ^ 4 - x ^ 4) < n746359 w a ^ 4 → w x = n746359 w a → w y = n746359 w a := by
+  have tr : ∀ x y : F, w (y ^ 4 - x ^ 4) < maxCoordValuation w a ^ 4 → w x = maxCoordValuation w a → w y = maxCoordValuation w a := by
     intro x y h hx
     apply hPowRootEq 4 y (by norm_num)
-    have hFourthVal : w (x ^ 4) = n746359 w a ^ 4 := by rw [map_pow, hx]
+    have hFourthVal : w (x ^ 4) = maxCoordValuation w a ^ 4 := by rw [map_pow, hx]
     rw [Valuation.map_eq_of_sub_lt w (by rw [hFourthVal]; exact h), hFourthVal]
   have hSymm20 : ∀ x y : F, w (x - y) = w (y - x) := fun x y => by
     rw [← Valuation.map_neg, neg_sub]
-  have hP' : w (a 1 ^ 4 - a 0 ^ 4) < n746359 w a ^ 4 := by rw [hSymm20]; exact hP
-  have hR' : w (a 2 ^ 4 - a 0 ^ 4) < n746359 w a ^ 4 := by rw [hSymm20]; exact hR
-  have h0 : w (a 0) = n746359 w a := by
+  have hP' : w (a 1 ^ 4 - a 0 ^ 4) < maxCoordValuation w a ^ 4 := by rw [hSymm20]; exact hP
+  have hR' : w (a 2 ^ 4 - a 0 ^ 4) < maxCoordValuation w a ^ 4 := by rw [hSymm20]; exact hR
+  have h0 : w (a 0) = maxCoordValuation w a := by
     by_contra h0
-    have h1 : w (a 1) ≠ n746359 w a := fun h => h0 (tr _ _ hP h)
-    have h2 : w (a 2) ≠ n746359 w a := fun h => h0 (tr _ _ hR h)
+    have h1 : w (a 1) ≠ maxCoordValuation w a := fun h => h0 (tr _ _ hP h)
+    have h2 : w (a 2) ≠ maxCoordValuation w a := fun h => h0 (tr _ _ hR h)
     obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun k => w (a k))
-    have hk' : n746359 w a = w (a k) := hk
-    have lt : ∀ i, w (a i) ≠ n746359 w a → w (a i ^ 8) < n746359 w a ^ 8 := fun i hi => by
+    have hk' : maxCoordValuation w a = w (a k) := hk
+    have lt : ∀ i, w (a i) ≠ maxCoordValuation w a → w (a i ^ 8) < maxCoordValuation w a ^ 8 := fun i hi => by
       rw [map_pow]
       exact pow_lt_pow_left₀ (lt_of_le_of_ne (hle i) hi) zero_le (by norm_num)
     fin_cases k
@@ -8390,16 +8390,16 @@ theorem val_a_pow_lt {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F)
     · exact h1 hk'.symm
     · exact h2 hk'.symm
     · have hValFactor : a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8 - a 0 ^ 8 := by rw [← heq]; ring
-      have h3 : w (a 3 ^ 8) = n746359 w a ^ 8 := by rw [map_pow]; exact congrArg (· ^ 8) hk'.symm
-      have : w (a 3 ^ 8) < n746359 w a ^ 8 := by
+      have h3 : w (a 3 ^ 8) = maxCoordValuation w a ^ 8 := by rw [map_pow]; exact congrArg (· ^ 8) hk'.symm
+      have : w (a 3 ^ 8) < maxCoordValuation w a ^ 8 := by
         rw [hValFactor]
         exact lt_of_le_of_lt (Valuation.map_sub _ _ _)
           (max_lt (lt_of_le_of_lt (Valuation.map_add _ _ _) (max_lt (lt 1 h1) (lt 2 h2)))
             (lt 0 h0))
       exact absurd h3 (ne_of_lt this)
-  have h1 : w (a 1) = n746359 w a := tr _ _ hP' h0
-  have h2 : w (a 2) = n746359 w a := tr _ _ hR' h0
-  have hN : n746359 w a ≠ 0 := by
+  have h1 : w (a 1) = maxCoordValuation w a := tr _ _ hP' h0
+  have h2 : w (a 2) = maxCoordValuation w a := tr _ _ hR' h0
+  have hN : maxCoordValuation w a ≠ 0 := by
     intro h
     rw [h] at hP
     simp at hP
@@ -8408,10 +8408,10 @@ theorem val_a_pow_lt {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F)
   · exact h0
   · exact h1
   · exact h2
-  · show w (a 3) = n746359 w a
+  · show w (a 3) = maxCoordValuation w a
     apply hPowRootEq 8 _ (by norm_num)
-    have hEighthVal : w (a 2 ^ 8) = n746359 w a ^ 8 := by rw [map_pow, h2]
-    have hS : w (a 0 ^ 4 + a 1 ^ 4) ≤ n746359 w a ^ 4 := by
+    have hEighthVal : w (a 2 ^ 8) = maxCoordValuation w a ^ 8 := by rw [map_pow, h2]
+    have hS : w (a 0 ^ 4 + a 1 ^ 4) ≤ maxCoordValuation w a ^ 4 := by
       refine le_trans (Valuation.map_add _ _ _) (max_le ?_ ?_) <;> rw [map_pow]
       · exact pow_le_pow_left' (hle 0) 4
       · exact pow_le_pow_left' (hle 1) 4
@@ -8420,29 +8420,29 @@ theorem val_a_pow_lt {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F)
     have hlt : w (a 3 ^ 8 - a 2 ^ 8) < w (a 2 ^ 8) := by
       rw [hValFactor, Valuation.map_neg, map_mul, hEighthVal, show 8 = 4 + 4 from rfl, pow_add]
       calc w (a 0 ^ 4 - a 1 ^ 4) * w (a 0 ^ 4 + a 1 ^ 4)
-          ≤ w (a 0 ^ 4 - a 1 ^ 4) * n746359 w a ^ 4 := mul_le_mul' le_rfl hS
-        _ < n746359 w a ^ 4 * n746359 w a ^ 4 :=
+          ≤ w (a 0 ^ 4 - a 1 ^ 4) * maxCoordValuation w a ^ 4 := mul_le_mul' le_rfl hS
+        _ < maxCoordValuation w a ^ 4 * maxCoordValuation w a ^ 4 :=
           mul_lt_mul_of_pos_right hP (zero_lt_iff.mpr (pow_ne_zero _ hN))
     rw [Valuation.map_eq_of_sub_lt w hlt, hEighthVal]
 
 theorem ext_root_pow_le {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hNonzero : ∀ i, a i ≠ 0) (d : S.Dir)
-    (h : ∀ i, S.w d (a i) = n746359 (S.w d) a) : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a := by
+    (h : ∀ i, S.w d (a i) = maxCoordValuation (S.w d) a) : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a := by
   have e : ∀ i, S.projectedUnitValuation (a i) = S.projectedUnitValuation (a 0) := fun i =>
     eq_of_dim_eq_of_valuation_order_eq8 (by simpa using hNonzero i) (by simpa using hNonzero 0)
       (by rw [← S.size d, ← S.size d, h, h]) (by rw [S.real2, S.real2])
   intro i
   rw [e i]
-  unfold n746359
+  unfold maxCoordValuation
   exact le_antisymm (Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ 0))
     (Finset.sup_le fun k _ => (e k).le)
 
 theorem ext_root_pow_lt {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (e Y : F) (d : S.Dir) (i j : Fin 4)
-    (hNonzero : ∀ i, a i ≠ 0) (htop : ∀ i, S.w d (a i) = n746359 (S.w d) a)
+    (hNonzero : ∀ i, a i ≠ 0) (htop : ∀ i, S.w d (a i) = maxCoordValuation (S.w d) a)
     (hl : S.w d (e * (a i ^ 8 + a j ^ 8)) = S.w d (derivativeBracket D a i j / (a i * a j)))
     (hu : S.w d (a i ^ 8 + a j ^ 8) = S.w d Y ^ 2) :
-    S.w d (derivativeBracket D a i j) = S.w d e * S.w d Y ^ 2 * n746359 (S.w d) a ^ 2 := by
+    S.w d (derivativeBracket D a i j) = S.w d e * S.w d Y ^ 2 * maxCoordValuation (S.w d) a ^ 2 := by
   have e1 : derivativeBracket D a i j = derivativeBracket D a i j / (a i * a j) * (a i * a j) := by
     rw [div_mul_cancel₀ _ (mul_ne_zero (hNonzero i) (hNonzero j))]
   rw [e1, map_mul, ← hl]
@@ -8450,21 +8450,21 @@ theorem ext_root_pow_lt {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem ext_root_pow_eq {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (hz : z ^ 8 = -1)
-    (X : Γ) (hs : NondegenerateSolution D a) (hMaxNeZero3 : n746359 S.projectedUnitValuation a ≠ 0)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (X : Γ) (hs : NondegenerateSolution D a) (hMaxNeZero3 : maxCoordValuation S.projectedUnitValuation a ≠ 0)
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
-    (d : S.Dir) (s : Bool) (hBound158 : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a)
-    (htop : ∀ i, S.w d (a i) = n746359 (S.w d) a)
+    (d : S.Dir) (s : Bool) (hBound158 : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a)
+    (htop : ∀ i, S.w d (a i) = maxCoordValuation (S.w d) a)
     (hnx : o153732 D (S.w d) (selectedColumn a (algebraMap K F z) (0, s)) *
       f670928 D (S.w d) (selectedColumn a (algebraMap K F z) (0, s)) ≤ X) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X := by
   have hNonzero := hs.ne
   have heq := hs.eq
-  have hN : n746359 (S.w d) a ≠ 0 := by rw [← htop 0]; simpa using hNonzero 0
-  have hM : 0 < n746359 (S.w d) a ^ 2 := zero_lt_iff.mpr (pow_ne_zero _ hN)
+  have hN : maxCoordValuation (S.w d) a ≠ 0 := by rw [← htop 0]; simpa using hNonzero 0
+  have hM : 0 < maxCoordValuation (S.w d) a ^ 2 := zero_lt_iff.mpr (pow_ne_zero _ hN)
   have hExtProdLt := ext_prod_val_lt D (S.w d) a z hz (0, s)
   rw [hExtProdLt.2] at hnx
   have hRoot01Lt := ext_root_pow_lt S a e _ d 0 1 hNonzero htop
@@ -8477,13 +8477,13 @@ theorem ext_root_pow_eq {K F : Type} [Field K] [Field F] [Algebra K F]
     (ext_pow_val_le S a e he 1 2 (by decide) (hBound158 1) (hBound158 2) d)
     (ext_sum_val_ne S a heq hMaxNeZero3 h1.2.2 1 2 (Or.inl ⟨rfl, rfl⟩) d)
   have hep : ∀ q : Fin 4 × Fin 4,
-      S.w d (derivativeBracket D a q.1 q.2) ≤ f670928 D (S.w d) a * n746359 (S.w d) a ^ 2 := by
+      S.w d (derivativeBracket D a q.1 q.2) ≤ f670928 D (S.w d) a * maxCoordValuation (S.w d) a ^ 2 := by
     intro q
     unfold f670928
     rw [div_mul_cancel₀ _ (pow_ne_zero _ hN)]
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.w d (derivativeBracket D a q.1 q.2)) (Finset.mem_univ q)
   have hnn : S.w d (derivativeBracket D a 0 1) ≤
-      o153732 D (S.w d) (selectedColumn a (algebraMap K F z) (0, s)) * n746359 (S.w d) a ^ 2 := by
+      o153732 D (S.w d) (selectedColumn a (algebraMap K F z) (0, s)) * maxCoordValuation (S.w d) a ^ 2 := by
     unfold o153732
     rw [hExtProdLt.1, div_mul_cancel₀ _ (pow_ne_zero _ hN)]
     cases s <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, derivativeBracket]
@@ -8600,16 +8600,16 @@ theorem ext_deriv_root_val {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem ext_deriv_root_lt {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hs : NondegenerateSolution D a)
-    (hMaxNeZero3 : n746359 S.projectedUnitValuation a ≠ 0)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (hMaxNeZero3 : maxCoordValuation S.projectedUnitValuation a ≠ 0)
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
-    (d : S.Dir) (hBound158 : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a)
-    (htop : ∀ i, S.w d (a i) = n746359 (S.w d) a) (q : Fin 4 × Fin 4) :
+    (d : S.Dir) (hBound158 : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a)
+    (htop : ∀ i, S.w d (a i) = maxCoordValuation (S.w d) a) (q : Fin 4 × Fin 4) :
     S.w d (derivativeBracket D a q.1 q.2) ≤ S.w d e * max (max (S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2)
-      (S.w d (a 0 ^ 4 - a 2 ^ 4) ^ 2)) (S.w d (a 1 ^ 4 - a 2 ^ 4) ^ 2) * n746359 (S.w d) a ^ 2 := by
+      (S.w d (a 0 ^ 4 - a 2 ^ 4) ^ 2)) (S.w d (a 1 ^ 4 - a 2 ^ 4) ^ 2) * maxCoordValuation (S.w d) a ^ 2 := by
   have hNonzero := hs.ne
   have heq := hs.eq
   have hRoot01Lt := ext_root_pow_lt S a e _ d 0 1 hNonzero htop
@@ -8632,17 +8632,17 @@ theorem ext_deriv_root_lt {K F : Type} [Field K] [Field F] [Algebra K F]
     (ext_sum_val_ne S a heq hMaxNeZero3 h1.2.2 0 3 (Or.inr ⟨rfl, rfl⟩) d)
   have hSymm20 : ∀ i j, S.w d (derivativeBracket D a i j) = S.w d (derivativeBracket D a j i) := fun i j => by
     rw [ext_deriv_root_val D a i j, Valuation.map_neg]
-  have hBound01 : S.w d e * S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 * n746359 (S.w d) a ^ 2 ≤ S.w d e *
+  have hBound01 : S.w d e * S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 * maxCoordValuation (S.w d) a ^ 2 ≤ S.w d e *
       max (max (S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2) (S.w d (a 0 ^ 4 - a 2 ^ 4) ^ 2))
-        (S.w d (a 1 ^ 4 - a 2 ^ 4) ^ 2) * n746359 (S.w d) a ^ 2 :=
+        (S.w d (a 1 ^ 4 - a 2 ^ 4) ^ 2) * maxCoordValuation (S.w d) a ^ 2 :=
     mul_le_mul' (mul_le_mul' le_rfl (le_trans (le_max_left _ _) (le_max_left _ _))) le_rfl
-  have hBound02 : S.w d e * S.w d (a 0 ^ 4 - a 2 ^ 4) ^ 2 * n746359 (S.w d) a ^ 2 ≤ S.w d e *
+  have hBound02 : S.w d e * S.w d (a 0 ^ 4 - a 2 ^ 4) ^ 2 * maxCoordValuation (S.w d) a ^ 2 ≤ S.w d e *
       max (max (S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2) (S.w d (a 0 ^ 4 - a 2 ^ 4) ^ 2))
-        (S.w d (a 1 ^ 4 - a 2 ^ 4) ^ 2) * n746359 (S.w d) a ^ 2 :=
+        (S.w d (a 1 ^ 4 - a 2 ^ 4) ^ 2) * maxCoordValuation (S.w d) a ^ 2 :=
     mul_le_mul' (mul_le_mul' le_rfl (le_trans (le_max_right _ _) (le_max_left _ _))) le_rfl
-  have bQ : S.w d e * S.w d (a 1 ^ 4 - a 2 ^ 4) ^ 2 * n746359 (S.w d) a ^ 2 ≤ S.w d e *
+  have bQ : S.w d e * S.w d (a 1 ^ 4 - a 2 ^ 4) ^ 2 * maxCoordValuation (S.w d) a ^ 2 ≤ S.w d e *
       max (max (S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2) (S.w d (a 0 ^ 4 - a 2 ^ 4) ^ 2))
-        (S.w d (a 1 ^ 4 - a 2 ^ 4) ^ 2) * n746359 (S.w d) a ^ 2 :=
+        (S.w d (a 1 ^ 4 - a 2 ^ 4) ^ 2) * maxCoordValuation (S.w d) a ^ 2 :=
     mul_le_mul' (mul_le_mul' le_rfl (le_max_right _ _)) le_rfl
   obtain ⟨i, j⟩ := q
   fin_cases i <;> fin_cases j
@@ -8666,18 +8666,18 @@ theorem ext_deriv_root_lt {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem charZero_deriv_root_val {K F : Type} [Field K] [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (hz : z ^ 8 = -1)
-    (hs : NondegenerateSolution D a) (hMaxNeZero3 : n746359 S.projectedUnitValuation a ≠ 0)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (hs : NondegenerateSolution D a) (hMaxNeZero3 : maxCoordValuation S.projectedUnitValuation a ≠ 0)
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
-    (d : S.Dir) (s : Bool) (hBound158 : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a)
-    (htop : ∀ i, S.w d (a i) = n746359 (S.w d) a) (b : Fin 4 → F)
+    (d : S.Dir) (s : Bool) (hBound158 : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a)
+    (htop : ∀ i, S.w d (a i) = maxCoordValuation (S.w d) a) (b : Fin 4 → F)
     (hb : b = selectedColumn a (algebraMap K F z) (0, s))
     (hnn : o153732 D (S.w d) b < f670928 D (S.w d) b)
     (hmi : S.w d (m768693 D (S.δ d) b 0) =
-      S.w d e * S.w d (a 0 ^ 4 - a 1 ^ 4) * S.w d (a 0 ^ 4 - a 2 ^ 4) * n746359 (S.w d) a ^ 3)
+      S.w d e * S.w d (a 0 ^ 4 - a 1 ^ 4) * S.w d (a 0 ^ 4 - a 2 ^ 4) * maxCoordValuation (S.w d) a ^ 3)
     (hExprBound2 : S.w d ((((b 2 / b 3) ^ 4 - 1) + (S.δ d ((b 2 / b 3) ^ 8 - 1) / 2 -
         4 * (b 2 / b 3) ^ 7 * S.δ d (b 2 / b 3) - ((b 2 / b 3) ^ 4 - 1))) * D (b 1 / b 3) -
         (b 2 / b 3) ^ 7 * (4 * b 3 ^ 2 *
@@ -8690,8 +8690,8 @@ theorem charZero_deriv_root_val {K F : Type} [Field K] [CharZero K] [Field F] [A
       S.w d (weightedSymbol D (S.δ d) b) := by
   have hNonzero := hs.ne
   have heq := hs.eq
-  have hN : n746359 (S.w d) a ≠ 0 := by rw [← htop 0]; simpa using hNonzero 0
-  have hM : 0 < n746359 (S.w d) a ^ 2 := zero_lt_iff.mpr (pow_ne_zero _ hN)
+  have hN : maxCoordValuation (S.w d) a ≠ 0 := by rw [← htop 0]; simpa using hNonzero 0
+  have hM : 0 < maxCoordValuation (S.w d) a ^ 2 := zero_lt_iff.mpr (pow_ne_zero _ hN)
   have hExtProdLt := ext_prod_val_lt D (S.w d) a z hz (0, s)
   rw [← hb] at hExtProdLt
   have hOcticEq : b 0 ^ 8 + b 3 ^ 8 = b 1 ^ 8 + b 2 ^ 8 := by
@@ -8701,7 +8701,7 @@ theorem charZero_deriv_root_val {K F : Type} [Field K] [CharZero K] [Field F] [A
     · simp only [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, if_true]
       simp
       linear_combination (-1 : F) * heq
-  have hValEq78 : ∀ i, S.w d (b i) = n746359 (S.w d) a := by
+  have hValEq78 : ∀ i, S.w d (b i) = maxCoordValuation (S.w d) a := by
     intro i
     rw [hb]
     cases s <;> fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, htop]
@@ -8719,7 +8719,7 @@ theorem charZero_deriv_root_val {K F : Type} [Field K] [CharZero K] [Field F] [A
       intro h
       apply hs.off.1
       linear_combination h + heq
-  have hA := charZero_deriv_root_ne D (S.δ d) (S.w d) b (n746359 (S.w d) a) hOcticEq (hBaseLe14 1) (hBaseLe14 3)
+  have hA := charZero_deriv_root_ne D (S.δ d) (S.w d) b (maxCoordValuation (S.w d) a) hOcticEq (hBaseLe14 1) (hBaseLe14 3)
     hbe hValEq78 _ rfl hExprBound2
   have hRoot01Lt := ext_root_pow_lt S a e _ d 0 1 hNonzero htop
     (ext_pow_val_le S a e he 0 1 (by decide) (hBound158 0) (hBound158 1) d)
@@ -8756,14 +8756,14 @@ theorem charZero_deriv_root_val {K F : Type} [Field K] [CharZero K] [Field F] [A
     have hmax : max (max (S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2) (S.w d (a 0 ^ 4 - a 2 ^ 4) ^ 2))
         (S.w d (a 1 ^ 4 - a 2 ^ 4) ^ 2) = S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 := by
       rw [hPQ, max_eq_left (pow_le_pow_left' hlt.le 2), max_self]
-    have hep : f670928 D (S.w d) a * n746359 (S.w d) a ^ 2 ≤
-        S.w d e * S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 * n746359 (S.w d) a ^ 2 := by
+    have hep : f670928 D (S.w d) a * maxCoordValuation (S.w d) a ^ 2 ≤
+        S.w d e * S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 * maxCoordValuation (S.w d) a ^ 2 := by
       unfold f670928
       rw [div_mul_cancel₀ _ (pow_ne_zero _ hN)]
       refine Finset.sup_le fun q _ => ?_
       have := ext_deriv_root_lt S a hs hMaxNeZero3 h1 e he d hBound158 htop q
       rwa [hmax] at this
-    have hDigit01Le : S.w d (derivativeBracket D a 0 1) ≤ o153732 D (S.w d) b * n746359 (S.w d) a ^ 2 := by
+    have hDigit01Le : S.w d (derivativeBracket D a 0 1) ≤ o153732 D (S.w d) b * maxCoordValuation (S.w d) a ^ 2 := by
       unfold o153732
       rw [hExtProdLt.1, div_mul_cancel₀ _ (pow_ne_zero _ hN), hb]
       cases s <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, derivativeBracket]
@@ -8920,8 +8920,8 @@ theorem height_lift_bound (translationBound2 : DyadicOcticApproximationBounds) {
 
 theorem ext_height_val_le {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
-    (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hMaxNeZero3 : n746359 S.projectedUnitValuation a ≠ 0)
-    (hP : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4) (hBound158 : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a)
+    (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hMaxNeZero3 : maxCoordValuation S.projectedUnitValuation a ≠ 0)
+    (hP : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4) (hBound158 : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a)
     (d : S.Dir) :
     S.w d (a 2 ^ 4 - a 3 ^ 4) ≤ S.w d (a 0 ^ 4 - a 1 ^ 4) := by
   have hTwoSmall3 : S.projectedUnitValuation 2 < 1 := by
@@ -8950,32 +8950,32 @@ theorem ext_height_val_le {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem height_eval_bound (translationBound2 : DyadicOcticApproximationBounds) {K F : Type} [Field K] [IsAlgClosed K]
     [CharZero K] [Field F] [Algebra K F]
     (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (hz : z ^ 8 = -1)
-    (hs : NondegenerateSolution D a) (hMaxNeZero3 : n746359 S.projectedUnitValuation a ≠ 0) (hFactorNeZero11 : f670928 D S.projectedUnitValuation a ≠ 0)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (hs : NondegenerateSolution D a) (hMaxNeZero3 : maxCoordValuation S.projectedUnitValuation a ≠ 0) (hFactorNeZero11 : f670928 D S.projectedUnitValuation a ≠ 0)
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
-    (d : S.Dir) (s : Bool) (hBound158 : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a)
-    (htop : ∀ i, S.w d (a i) = n746359 (S.w d) a)
-    (hon : S.w d (a 0 ^ 4 - a 1 ^ 4) < n746359 (S.w d) a ^ 4 ∧
-      S.w d (a 0 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4) (b : Fin 4 → F)
+    (d : S.Dir) (s : Bool) (hBound158 : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a)
+    (htop : ∀ i, S.w d (a i) = maxCoordValuation (S.w d) a)
+    (hon : S.w d (a 0 ^ 4 - a 1 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧
+      S.w d (a 0 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4) (b : Fin 4 → F)
     (hb : b = selectedColumn a (algebraMap K F z) (0, s))
     (hnn : o153732 D (S.w d) b < f670928 D (S.w d) b)
     (hmi : S.w d (m768693 D (S.δ d) b 0) =
-      S.w d e * S.w d (a 0 ^ 4 - a 1 ^ 4) * S.w d (a 0 ^ 4 - a 2 ^ 4) * n746359 (S.w d) a ^ 3)
+      S.w d e * S.w d (a 0 ^ 4 - a 1 ^ 4) * S.w d (a 0 ^ 4 - a 2 ^ 4) * maxCoordValuation (S.w d) a ^ 3)
     (hQb : S.w d (b 2 ^ 4 - b 3 ^ 4) ≤ S.w d (a 0 ^ 4 - a 1 ^ 4)) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) ≤
       S.w d (weightedSymbol D (S.δ d) b) := by
   have hNonzero := hs.ne
   have heq := hs.eq
-  have hN : n746359 (S.w d) a ≠ 0 := by rw [← htop 0]; simpa using hNonzero 0
-  have hMaxFourthNeZero : 0 < n746359 (S.w d) a ^ 4 := zero_lt_iff.mpr (pow_ne_zero _ hN)
-  have hValEq78 : ∀ i, S.w d (b i) = n746359 (S.w d) a := by
+  have hN : maxCoordValuation (S.w d) a ≠ 0 := by rw [← htop 0]; simpa using hNonzero 0
+  have hMaxFourthNeZero : 0 < maxCoordValuation (S.w d) a ^ 4 := zero_lt_iff.mpr (pow_ne_zero _ hN)
+  have hValEq78 : ∀ i, S.w d (b i) = maxCoordValuation (S.w d) a := by
     intro i
     rw [hb]
     cases s <;> fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, htop]
-  have hbMax : ∀ i, S.projectedUnitValuation (b i) = n746359 S.projectedUnitValuation a := by
+  have hbMax : ∀ i, S.projectedUnitValuation (b i) = maxCoordValuation S.projectedUnitValuation a := by
     intro i
     rw [hb]
     cases s <;> fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hBound158]
@@ -9004,13 +9004,13 @@ theorem height_eval_bound (translationBound2 : DyadicOcticApproximationBounds) {
       S.w d (e * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4)) := fun i => by
     refine charP_pow_val_lt S ?_ d
     rw [hT, map_mul, hDQuot, map_div₀, map_pow, hbMax]
-    have hle : S.projectedUnitValuation (derivativeBracket D b 3 i) / n746359 S.projectedUnitValuation a ^ 2 ≤ f670928 D S.projectedUnitValuation a := by
+    have hle : S.projectedUnitValuation (derivativeBracket D b 3 i) / maxCoordValuation S.projectedUnitValuation a ^ 2 ≤ f670928 D S.projectedUnitValuation a := by
       rw [div_le_iff₀ (zero_lt_iff.mpr (pow_ne_zero _ hMaxNeZero3)), ← hNormData.2, ← hNormData.1]
       unfold f670928
       rw [div_mul_cancel₀ _ (pow_ne_zero _ (by rw [hNormData.1]; exact hMaxNeZero3))]
       exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D b q.1 q.2))
         (Finset.mem_univ (3, i))
-    calc S.projectedUnitValuation 2 * (S.projectedUnitValuation (derivativeBracket D b 3 i) / n746359 S.projectedUnitValuation a ^ 2) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a :=
+    calc S.projectedUnitValuation 2 * (S.projectedUnitValuation (derivativeBracket D b 3 i) / maxCoordValuation S.projectedUnitValuation a ^ 2) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a :=
           mul_le_mul' le_rfl hle
       _ < f670928 D S.projectedUnitValuation a := mul_lt_of_lt_one_left (zero_lt_iff.mpr hFactorNeZero11) hTwoSmall3
   have hDerivDiv : S.w d (D (b 1 / b 3)) = S.w d e * S.w d (a 0 ^ 4 - a 2 ^ 4) ^ 2 := by
@@ -9027,7 +9027,7 @@ theorem height_eval_bound (translationBound2 : DyadicOcticApproximationBounds) {
         simp [derivativeBracket]
     rw [hDQuot, map_div₀, map_pow, hValEq78, e1, hRoot13Lt, mul_div_assoc, div_self (pow_ne_zero _ hN),
       mul_one]
-  have hRatioFourthDiff : S.w d ((b 2 / b 3) ^ 4 - 1) * n746359 (S.w d) a ^ 4 = S.w d (b 2 ^ 4 - b 3 ^ 4) := by
+  have hRatioFourthDiff : S.w d ((b 2 / b 3) ^ 4 - 1) * maxCoordValuation (S.w d) a ^ 4 = S.w d (b 2 ^ 4 - b 3 ^ 4) := by
     rw [← hValEq78 3, ← map_pow, ← map_mul]
     congr 1
     have h3 := hBaseLe14 3
@@ -9039,7 +9039,7 @@ theorem height_eval_bound (translationBound2 : DyadicOcticApproximationBounds) {
       S.w d (e * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4)) := by
     rw [map_mul, hDerivDiv, ← mul_lt_mul_iff_of_pos_right hMaxFourthNeZero]
     calc S.w d ((b 2 / b 3) ^ 4 - 1) * (S.w d e * S.w d (a 0 ^ 4 - a 2 ^ 4) ^ 2) *
-          n746359 (S.w d) a ^ 4
+          maxCoordValuation (S.w d) a ^ 4
         = S.w d (b 2 ^ 4 - b 3 ^ 4) * (S.w d e * S.w d (a 0 ^ 4 - a 2 ^ 4) ^ 2) := by
           rw [← hRatioFourthDiff]; simp only [pow_succ, pow_zero, one_mul]; ac_rfl
       _ ≤ S.w d (a 0 ^ 4 - a 1 ^ 4) * (S.w d e * S.w d (a 0 ^ 4 - a 2 ^ 4) ^ 2) :=
@@ -9048,8 +9048,8 @@ theorem height_eval_bound (translationBound2 : DyadicOcticApproximationBounds) {
             S.w d (a 0 ^ 4 - a 2 ^ 4) := by
           simp only [pow_succ, pow_zero, one_mul]; ac_rfl
       _ < (S.w d e * S.w d (a 0 ^ 4 - a 1 ^ 4) * S.w d (a 0 ^ 4 - a 2 ^ 4)) *
-            n746359 (S.w d) a ^ 4 := mul_lt_mul_of_pos_left hon.2 hpos
-      _ = S.w d (e * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4)) * n746359 (S.w d) a ^ 4 := by
+            maxCoordValuation (S.w d) a ^ 4 := mul_lt_mul_of_pos_left hon.2 hpos
+      _ = S.w d (e * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4)) * maxCoordValuation (S.w d) a ^ 4 := by
           simp only [map_mul]
   have hFourthSubLt : S.w d ((b 2 / b 3) ^ 4 - 1) < 1 := by
     rw [← mul_lt_mul_iff_of_pos_right hMaxFourthNeZero, hRatioFourthDiff, one_mul]
@@ -9155,8 +9155,8 @@ theorem ext_height_val_eq {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem ext_height_root_le {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
-    (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hMaxNeZero3 : n746359 S.projectedUnitValuation a ≠ 0)
-    (hP : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4) (hBound158 : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a)
+    (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hMaxNeZero3 : maxCoordValuation S.projectedUnitValuation a ≠ 0)
+    (hP : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4) (hBound158 : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a)
     (d : S.Dir) :
     S.w d (a 2 ^ 4 - a 3 ^ 4) = S.w d (a 0 ^ 4 - a 1 ^ 4) := by
   refine le_antisymm (ext_height_val_le S a heq hMaxNeZero3 hP hBound158 d) ?_
@@ -9185,19 +9185,19 @@ theorem ext_height_root_le {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem ext_height_root_lt {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
-    (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hMaxNeZero3 : n746359 S.projectedUnitValuation a ≠ 0)
-    (hP : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4) (hBound158 : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a) :
-    S.projectedUnitValuation (a 2 ^ 4 - a 3 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 := by
+    (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hMaxNeZero3 : maxCoordValuation S.projectedUnitValuation a ≠ 0)
+    (hP : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4) (hBound158 : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a) :
+    S.projectedUnitValuation (a 2 ^ 4 - a 3 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 := by
   have hTwoSmall3 : S.projectedUnitValuation 2 < 1 := by
     have := S.small
     exact_mod_cast this
   have hle : ∀ x y : Fin 4, ∀ t : F, t = 1 ∨ t = -1 →
-      S.projectedUnitValuation (a x ^ 4 + t * a y ^ 4) ≤ n746359 S.projectedUnitValuation a ^ 4 :=
+      S.projectedUnitValuation (a x ^ 4 + t * a y ^ 4) ≤ maxCoordValuation S.projectedUnitValuation a ^ 4 :=
     fun x y t ht => by
       refine le_trans (Valuation.map_add _ _ _) (max_le ?_ ?_)
       · rw [map_pow, hBound158]
       · rcases ht with rfl | rfl <;> simp [hBound158]
-  have hs1 : S.projectedUnitValuation (a 0 ^ 4 + a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 := by
+  have hs1 : S.projectedUnitValuation (a 0 ^ 4 + a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 := by
     rw [show a 0 ^ 4 + a 1 ^ 4 = (a 0 ^ 4 - a 1 ^ 4) + 2 * a 1 ^ 4 by ring,
       Valuation.map_add_eq_of_lt_left _ (by
         rw [map_mul, map_pow, hBound158, hP]
@@ -9214,7 +9214,7 @@ theorem ext_height_root_lt {K F : Type} [Field K] [Field F] [Algebra K F]
     congr 1
     linear_combination (-1 : F) * heq
   rw [hP, hs1] at prod
-  have : S.projectedUnitValuation (a 2 ^ 4 - a 3 ^ 4) * S.projectedUnitValuation (a 2 ^ 4 + a 3 ^ 4) < n746359 S.projectedUnitValuation a ^ 4 * n746359 S.projectedUnitValuation a ^ 4 :=
+  have : S.projectedUnitValuation (a 2 ^ 4 - a 3 ^ 4) * S.projectedUnitValuation (a 2 ^ 4 + a 3 ^ 4) < maxCoordValuation S.projectedUnitValuation a ^ 4 * maxCoordValuation S.projectedUnitValuation a ^ 4 :=
     lt_of_le_of_lt (mul_le_mul' le_rfl hS)
       (mul_lt_mul_of_pos_right hlt (zero_lt_iff.mpr (pow_ne_zero _ hMaxNeZero3)))
   exact absurd prod (ne_of_lt this)
@@ -9223,36 +9223,36 @@ theorem step_height_root (translationBound2 : DyadicOcticApproximationBounds) (c
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
     (hX : X = f670928 D S.projectedUnitValuation a ^ 2) (hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a)
     (hCVarLe2 : ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (d : S.Dir)
     (s : Bool)
     (hr : IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (0, s)))
-    (hc : ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) (0, s)) < 1)
+    (hc : ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (0, s)) < 1)
     (hDataZ : primaryBoundSquared D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (0, s)) ≤ X ^ 2)
     (hSecondaryBound : secondaryBound D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (0, s)) ≤ S.w d 2 * X)
-    (hon : S.w d (a 0 ^ 4 - a 1 ^ 4) < n746359 (S.w d) a ^ 4 ∧ S.w d (a 0 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4 ∧
-      S.w d (a 1 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4) :
+    (hon : S.w d (a 0 ^ 4 - a 1 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧ S.w d (a 0 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧
+      S.w d (a 1 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X ∧
       S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) ≤ X := by
   have hNonzero := hs.ne
   have htop := val_a_pow_lt (S.w d) a hs.eq hon.1 hon.2.1
   have hBound158 := ext_root_pow_le S a hNonzero d htop
-  have hMaxNeZero3 : n746359 S.projectedUnitValuation a ≠ 0 := by rw [← hBound158 0]; simpa using hNonzero 0
-  have hem : 1 ≤ e721402 (S.w d) (selectedColumn a (algebraMap K F z) (0, s)) := not_lt.mp hc
+  have hMaxNeZero3 : maxCoordValuation S.projectedUnitValuation a ≠ 0 := by rw [← hBound158 0]; simpa using hNonzero 0
+  have hem : 1 ≤ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (0, s)) := not_lt.mp hc
   have hR := hr
   unfold IsAdmissibleBlock at hR
   rw [if_neg hc] at hR
-  have hnb : o097893 (S.w d) (selectedColumn a (algebraMap K F z) (0, s)) <
-      e721402 (S.w d) (selectedColumn a (algebraMap K F z) (0, s)) ^ 8 :=
+  have hnb : normalizedOcticDifference (S.w d) (selectedColumn a (algebraMap K F z) (0, s)) <
+      firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (0, s)) ^ 8 :=
     lt_of_lt_of_le hR.2.1 (one_le_pow₀ hem)
   have hZ' := hDataZ
   unfold primaryBoundSquared at hZ'
@@ -9269,17 +9269,17 @@ theorem step_height_root (translationBound2 : DyadicOcticApproximationBounds) (c
     ⟨hon.1, hon.2.1⟩ _ rfl hR.2.2.1 ?_ ?_) hSymbolBound
   · have hStepSq := Construction13.step_sq_bound translationBound2 choiceAxiom nondegeneracy4 D S a z X hz hs ht ho hA hB hO
       hPairMax hX hjm hCVarLe2 hBound158
-    have hN : n746359 (S.w d) a ≠ 0 := by rw [← htop 0]; simpa using hNonzero 0
+    have hN : maxCoordValuation (S.w d) a ≠ 0 := by rw [← htop 0]; simpa using hNonzero 0
     have hNormData := ext_prod_val_lt D S.projectedUnitValuation a z hz (0, s)
     have hComboBound : ∀ i j, S.projectedUnitValuation (derivativeBracket D (selectedColumn a (algebraMap K F z) (0, s)) i j) ≤
-        f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2 := fun i j => by
+        f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2 := fun i j => by
       rw [← hNormData.2, ← hNormData.1]
       unfold f670928
       rw [div_mul_cancel₀ _ (pow_ne_zero _ (by rw [hNormData.1]; exact hMaxNeZero3))]
       exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 =>
         S.projectedUnitValuation (derivativeBracket D (selectedColumn a (algebraMap K F z) (0, s)) q.1 q.2)) (Finset.mem_univ (i, j))
     have hFactorNeZero10 : f670928 D S.projectedUnitValuation a ≠ 0 := fun h => ht.1.1 (by rw [hX, h]; exact zero_pow two_ne_zero)
-    have hValLe42 : S.projectedUnitValuation (a 1 ^ 8 - a 0 ^ 8 + a 0 ^ 4 * a 2 ^ 4) ≤ n746359 S.projectedUnitValuation a ^ 8 := by
+    have hValLe42 : S.projectedUnitValuation (a 1 ^ 8 - a 0 ^ 8 + a 0 ^ 4 * a 2 ^ 4) ≤ maxCoordValuation S.projectedUnitValuation a ^ 8 := by
       refine le_trans (Valuation.map_add _ _ _) (max_le (le_trans (Valuation.map_sub _ _ _)
         (max_le ?_ ?_)) ?_)
       · rw [map_pow, hBound158]
@@ -9294,7 +9294,7 @@ theorem step_height_root (translationBound2 : DyadicOcticApproximationBounds) (c
     · have hk : kleinFourPermute 0 a = selectedColumn a (algebraMap K F z) (0, false) := by
         funext i; fin_cases i <;> simp [kleinFourPermute, selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates]
       have hm := ext_height_val_eq S (selectedColumn a (algebraMap K F z) (0, false)) e
-        (a 1 ^ 8 - a 0 ^ 8 + a 0 ^ 4 * a 2 ^ 4) (n746359 S.projectedUnitValuation a) (f670928 D S.projectedUnitValuation a) hMaxNeZero3 hFactorNeZero10
+        (a 1 ^ 8 - a 0 ^ 8 + a 0 ^ 4 * a 2 ^ 4) (maxCoordValuation S.projectedUnitValuation a) (f670928 D S.projectedUnitValuation a) hMaxNeZero3 hFactorNeZero10
         (fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, hBound158])
         (fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, hNonzero])
         (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates] using h1.1) (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates] using h1.2.1) hComboBound he.1
@@ -9313,13 +9313,13 @@ theorem step_height_root (translationBound2 : DyadicOcticApproximationBounds) (c
     · have hk : kleinFourPermute 2 a = selectedColumn a (algebraMap K F z) (0, true) := by
         funext i; fin_cases i <;> simp [kleinFourPermute, selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3]
       have hm := ext_height_val_eq S (selectedColumn a (algebraMap K F z) (0, true)) e
-        (a 1 ^ 8 - a 0 ^ 8 + a 0 ^ 4 * a 2 ^ 4) (n746359 S.projectedUnitValuation a) (f670928 D S.projectedUnitValuation a) hMaxNeZero3 hFactorNeZero10
+        (a 1 ^ 8 - a 0 ^ 8 + a 0 ^ 4 * a 2 ^ 4) (maxCoordValuation S.projectedUnitValuation a) (f670928 D S.projectedUnitValuation a) hMaxNeZero3 hFactorNeZero10
         (fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hBound158])
         (fun i => by fin_cases i <;> simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hNonzero])
         (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3] using
           ext_height_root_lt S a hs.eq hMaxNeZero3 h1.1 hBound158)
         (by
-          have : S.projectedUnitValuation (a 2 ^ 4 - a 0 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 := by
+          have : S.projectedUnitValuation (a 2 ^ 4 - a 0 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 := by
             rw [← Valuation.map_neg, neg_sub]; exact h1.2.1
           simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3] using this) hComboBound he.1
         (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, derivativeBracket] using (he.2 3 1 (by decide) (hBound158 3) (hBound158 1)).2)
@@ -9344,42 +9344,42 @@ theorem step_height_root (translationBound2 : DyadicOcticApproximationBounds) (c
 
 theorem val_a_add_le {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F)
     (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8)
-    (hon : w (a 0 ^ 4 - a 1 ^ 4) < n746359 w a ^ 4 ∧ w (a 0 ^ 4 - a 2 ^ 4) < n746359 w a ^ 4 ∧
-      w (a 1 ^ 4 - a 2 ^ 4) < n746359 w a ^ 4) :
-    ∀ i, w (a i) = n746359 w a := by
-  have hle : ∀ i, w (a i) ≤ n746359 w a := fun i =>
+    (hon : w (a 0 ^ 4 - a 1 ^ 4) < maxCoordValuation w a ^ 4 ∧ w (a 0 ^ 4 - a 2 ^ 4) < maxCoordValuation w a ^ 4 ∧
+      w (a 1 ^ 4 - a 2 ^ 4) < maxCoordValuation w a ^ 4) :
+    ∀ i, w (a i) = maxCoordValuation w a := by
+  have hle : ∀ i, w (a i) ≤ maxCoordValuation w a := fun i =>
     Finset.le_sup (f := fun k => w (a k)) (Finset.mem_univ i)
-  have h4 : ∀ i, w (a i) ^ 4 = n746359 w a ^ 4 → w (a i) = n746359 w a := fun i h =>
+  have h4 : ∀ i, w (a i) ^ 4 = maxCoordValuation w a ^ 4 → w (a i) = maxCoordValuation w a := fun i h =>
     le_antisymm (hle i) ((pow_le_pow_iff_left₀ zero_le zero_le (by norm_num : 4 ≠ 0)).mp h.ge)
-  have hp : ∀ i j, w (a i ^ 4 - a j ^ 4) < n746359 w a ^ 4 → w (a i) = n746359 w a →
-      w (a j) = n746359 w a := by
+  have hp : ∀ i j, w (a i ^ 4 - a j ^ 4) < maxCoordValuation w a ^ 4 → w (a i) = maxCoordValuation w a →
+      w (a j) = maxCoordValuation w a := by
     intro i j hd hi
     apply h4
-    have hAi4Eq : w (a i ^ 4) = n746359 w a ^ 4 := by rw [map_pow, hi]
+    have hAi4Eq : w (a i ^ 4) = maxCoordValuation w a ^ 4 := by rw [map_pow, hi]
     have e : a j ^ 4 = a i ^ 4 - (a i ^ 4 - a j ^ 4) := by ring
     rw [← map_pow, e, Valuation.map_sub_eq_of_lt_left _ (by rw [hAi4Eq]; exact hd), hAi4Eq]
-  have hSymLt : ∀ i j, w (a i ^ 4 - a j ^ 4) < n746359 w a ^ 4 → w (a j ^ 4 - a i ^ 4) < n746359 w a ^ 4 :=
+  have hSymLt : ∀ i j, w (a i ^ 4 - a j ^ 4) < maxCoordValuation w a ^ 4 → w (a j ^ 4 - a i ^ 4) < maxCoordValuation w a ^ 4 :=
     fun i j h => by rwa [Valuation.map_sub_swap]
-  have hPowLt8 : ∀ i, w (a i) < n746359 w a → w (a i ^ 8) < n746359 w a ^ 8 := fun i h => by
+  have hPowLt8 : ∀ i, w (a i) < maxCoordValuation w a → w (a i ^ 8) < maxCoordValuation w a ^ 8 := fun i h => by
     rw [map_pow]; exact pow_lt_pow_left₀ h zero_le (by norm_num)
   obtain ⟨hComboFirstLe, hStepAux27, h12⟩ := hon
-  have h0 : w (a 0) = n746359 w a := by
+  have h0 : w (a 0) = maxCoordValuation w a := by
     by_contra h0
     have hFirstLt2 := lt_of_le_of_ne (hle 0) h0
     have l1 := lt_of_le_of_ne (hle 1) fun h => h0 (hp 1 0 (hSymLt 0 1 hComboFirstLe) h)
     have hTwoLe32 := lt_of_le_of_ne (hle 2) fun h => h0 (hp 2 0 (hSymLt 0 2 hStepAux27) h)
-    have hThreeLt2 : w (a 3) < n746359 w a := by
+    have hThreeLt2 : w (a 3) < maxCoordValuation w a := by
       refine lt_of_le_of_ne (hle 3) fun h3 => ?_
       have e : a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8 - a 0 ^ 8 := by linear_combination heq
-      have hlt : w (a 1 ^ 8 + a 2 ^ 8 - a 0 ^ 8) < n746359 w a ^ 8 :=
+      have hlt : w (a 1 ^ 8 + a 2 ^ 8 - a 0 ^ 8) < maxCoordValuation w a ^ 8 :=
         lt_of_le_of_lt (Valuation.map_sub _ _ _) (max_lt (lt_of_le_of_lt (Valuation.map_add _ _ _)
           (max_lt (hPowLt8 1 l1) (hPowLt8 2 hTwoLe32))) (hPowLt8 0 hFirstLt2))
       rw [← e, map_pow, h3] at hlt
       exact lt_irrefl _ hlt
     obtain ⟨t, -, ht⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun k => w (a k))
-    have ht' : n746359 w a = w (a t) := ht
-    have hBound158 : ∀ t, w (a t) < n746359 w a := by intro t; fin_cases t <;> assumption
+    have ht' : maxCoordValuation w a = w (a t) := ht
+    have hBound158 : ∀ t, w (a t) < maxCoordValuation w a := by intro t; fin_cases t <;> assumption
     have hlt := hBound158 t
     rw [← ht'] at hlt
     exact lt_irrefl _ hlt
@@ -9390,20 +9390,20 @@ theorem val_a_add_le {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F)
   · exact h0
   · exact h1
   · exact h2
-  · have hpos : 0 < n746359 w a ^ 4 := lt_of_le_of_lt zero_le hComboFirstLe
-    have hP : w ((a 1 ^ 4 - a 0 ^ 4) * (a 1 ^ 4 + a 0 ^ 4)) < n746359 w a ^ 8 := by
-      have hy : w (a 1 ^ 4 + a 0 ^ 4) ≤ n746359 w a ^ 4 :=
+  · have hpos : 0 < maxCoordValuation w a ^ 4 := lt_of_le_of_lt zero_le hComboFirstLe
+    have hP : w ((a 1 ^ 4 - a 0 ^ 4) * (a 1 ^ 4 + a 0 ^ 4)) < maxCoordValuation w a ^ 8 := by
+      have hy : w (a 1 ^ 4 + a 0 ^ 4) ≤ maxCoordValuation w a ^ 4 :=
         le_trans (Valuation.map_add _ _ _)
           (max_le (by rw [map_pow]; exact pow_le_pow_left' (hle 1) 4)
           (by rw [map_pow]; exact pow_le_pow_left' (hle 0) 4))
       rw [map_mul, show 8 = 4 + 4 from rfl, pow_add]
       calc w (a 1 ^ 4 - a 0 ^ 4) * w (a 1 ^ 4 + a 0 ^ 4)
-          ≤ w (a 1 ^ 4 - a 0 ^ 4) * n746359 w a ^ 4 := mul_le_mul' le_rfl hy
-        _ < n746359 w a ^ 4 * n746359 w a ^ 4 := mul_lt_mul_of_pos_right (hSymLt 0 1 hComboFirstLe) hpos
-    have hEighthVal : w (a 2 ^ 8) = n746359 w a ^ 8 := by rw [map_pow, h2]
+          ≤ w (a 1 ^ 4 - a 0 ^ 4) * maxCoordValuation w a ^ 4 := mul_le_mul' le_rfl hy
+        _ < maxCoordValuation w a ^ 4 * maxCoordValuation w a ^ 4 := mul_lt_mul_of_pos_right (hSymLt 0 1 hComboFirstLe) hpos
+    have hEighthVal : w (a 2 ^ 8) = maxCoordValuation w a ^ 8 := by rw [map_pow, h2]
     have e : a 3 ^ 8 = a 2 ^ 8 + (a 1 ^ 4 - a 0 ^ 4) * (a 1 ^ 4 + a 0 ^ 4) := by
       linear_combination heq
-    have hA3Pow8 : w (a 3) ^ 8 = n746359 w a ^ 8 := by
+    have hA3Pow8 : w (a 3) ^ 8 = maxCoordValuation w a ^ 8 := by
       rw [← map_pow, e, Valuation.map_add_eq_of_lt_left _ (by rw [hEighthVal]; exact hP), hEighthVal]
     exact le_antisymm (hle 3)
       ((pow_le_pow_iff_left₀ zero_le zero_le (by norm_num : 8 ≠ 0)).mp hA3Pow8.ge)
@@ -9412,23 +9412,23 @@ theorem ext_add_val_le {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (a : Fin 4 → F) (z : K) (hz : z ^ 8 = -1)
     (s : Bool) :
     o153732 D w (selectedColumn a (algebraMap K F z) (1, s)) =
-      max (w (derivativeBracket D a 0 2)) (w (derivativeBracket D a 1 3)) / n746359 w a ^ 2 := by
+      max (w (derivativeBracket D a 0 2)) (w (derivativeBracket D a 1 3)) / maxCoordValuation w a ^ 2 := by
   have hA := (ext_prod_val_lt D w a z hz (1, s)).1
   unfold o153732
   rw [hA]
   cases s
   · rfl
-  · exact congrArg (· / n746359 w a ^ 2) (max_comm _ _)
+  · exact congrArg (· / maxCoordValuation w a ^ 2) (max_comm _ _)
 
 theorem ext_add_val_lt {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (d : S.Dir)
-    (htop : ∀ i, S.w d (a i) = n746359 (S.w d) a) : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a := by
+    (htop : ∀ i, S.w d (a i) = maxCoordValuation (S.w d) a) : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a := by
   obtain ⟨t, -, ht⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
     (fun k => S.projectedUnitValuation (a k))
   intro i
-  have hle : S.projectedUnitValuation (a i) ≤ n746359 S.projectedUnitValuation a := Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ i)
+  have hle : S.projectedUnitValuation (a i) ≤ maxCoordValuation S.projectedUnitValuation a := Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ i)
   refine le_antisymm hle (not_lt.mp fun hlt => ?_)
-  have ht' : n746359 S.projectedUnitValuation a = S.projectedUnitValuation (a t) := ht
+  have ht' : maxCoordValuation S.projectedUnitValuation a = S.projectedUnitValuation (a t) := ht
   rw [ht'] at hlt
   have h := charP_pow_val_lt S hlt d
   rw [htop i, htop t] at h
@@ -9437,13 +9437,13 @@ theorem ext_add_val_lt {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem ext_add_val_eq {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ) (d : S.Dir)
     (s : Bool) (hr : IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (1, s)))
-    (hc : ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) (1, s)) < 1)
+    (hc : ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (1, s)) < 1)
     (hDataZ : primaryBoundSquared D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (1, s)) ≤ X ^ 2) :
     S.w d (weightedSymbol D (S.δ d) (selectedColumn a (algebraMap K F z) (1, s))) ≤ X := by
   unfold IsAdmissibleBlock at hr
   rw [if_neg hc] at hr
-  have hnb : o097893 (S.w d) (selectedColumn a (algebraMap K F z) (1, s)) <
-      e721402 (S.w d) (selectedColumn a (algebraMap K F z) (1, s)) ^ 8 :=
+  have hnb : normalizedOcticDifference (S.w d) (selectedColumn a (algebraMap K F z) (1, s)) <
+      firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (1, s)) ^ 8 :=
     lt_of_lt_of_le hr.2.1 (one_le_pow_of_one_le' (not_lt.mp hc) 8)
   have h2 : S.w d (weightedSymbol D (S.δ d) (selectedColumn a (algebraMap K F z) (1, s))) ^ 2 ≤ X ^ 2 := by
     refine le_trans ?_ hDataZ
@@ -9454,17 +9454,17 @@ theorem ext_add_val_eq {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem ext_add_val_ne {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ) (hz : z ^ 8 = -1)
-    (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hN : n746359 S.projectedUnitValuation a ≠ 0)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8) (hN : maxCoordValuation S.projectedUnitValuation a ≠ 0)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (d : S.Dir) (s : Bool)
     (hDataZ : primaryBoundSquared D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (1, s)) ≤ X ^ 2)
-    (hon : S.w d (a 0 ^ 4 - a 1 ^ 4) < n746359 (S.w d) a ^ 4 ∧
-      S.w d (a 0 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4 ∧ S.w d (a 1 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4)
+    (hon : S.w d (a 0 ^ 4 - a 1 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧
+      S.w d (a 0 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧ S.w d (a 1 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4)
     (hCaseBound : S.w d (a 0 ^ 4 - a 2 ^ 4) < S.w d (a 0 ^ 4 - a 1 ^ 4) →
       S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X ∧
@@ -9475,7 +9475,7 @@ theorem ext_add_val_ne {K F : Type} [Field K] [Field F] [Algebra K F]
   have hklNe : k ≠ l := by rcases hPermCoord with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> decide
   have hmnNe : m ≠ n := by rcases hmn with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> decide
   have htop := val_a_add_le (S.w d) a heq hon
-  have hL : ∀ u v, S.w d (derivativeBracket D a u v / (a u * a v)) = S.w d (derivativeBracket D a u v) * (n746359 (S.w d) a ^ 2)⁻¹ :=
+  have hL : ∀ u v, S.w d (derivativeBracket D a u v / (a u * a v)) = S.w d (derivativeBracket D a u v) * (maxCoordValuation (S.w d) a ^ 2)⁻¹ :=
     fun u v => by rw [map_div₀, map_mul, htop u, htop v, sq, div_eq_mul_inv]
   have hDigitLeAll : ∀ u v, S.w d (derivativeBracket D a u v / (a u * a v)) ≤ f670928 D (S.w d) a := fun u v => by
     rw [hL, f670928, div_eq_mul_inv]
@@ -9997,37 +9997,37 @@ theorem val_a_mul_le {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F)
 theorem height_mul_bound (translationBound2 : DyadicOcticApproximationBounds) {K F : Type} [Field K] [IsAlgClosed K]
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (hStepSq : ∀ k, S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute k a) 0 ^ 2 +
       (kleinFourPermute k a 2 * derivativeBracket D (kleinFourPermute k a) 1 3) * (kleinFourPermute k a 1 * derivativeBracket D (kleinFourPermute k a) 2 3)) <
-        f670928 D S.projectedUnitValuation a ^ 2 * n746359 S.projectedUnitValuation a ^ 6 ∧
+        f670928 D S.projectedUnitValuation a ^ 2 * maxCoordValuation S.projectedUnitValuation a ^ 6 ∧
     S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute k a) 0 * (kleinFourPermute k a 0 ^ 4 - kleinFourPermute k a 2 ^ 4) -
       (kleinFourPermute k a 0 ^ 4 - kleinFourPermute k a 1 ^ 4) * (kleinFourPermute k a 2 * derivativeBracket D (kleinFourPermute k a) 1 3)) <
-        f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 7)
+        f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 7)
     (d : S.Dir) (s : Bool)
     (hr : IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (1, s)))
-    (hc : ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) (1, s)) < 1)
+    (hc : ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (1, s)) < 1)
     (hDataZ : primaryBoundSquared D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (1, s)) ≤ X ^ 2)
-    (hon : S.w d (a 0 ^ 4 - a 1 ^ 4) < n746359 (S.w d) a ^ 4 ∧
-      S.w d (a 0 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4 ∧ S.w d (a 1 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4)
+    (hon : S.w d (a 0 ^ 4 - a 1 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧
+      S.w d (a 0 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧ S.w d (a 1 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4)
     (hPR : S.w d (a 0 ^ 4 - a 2 ^ 4) < S.w d (a 0 ^ 4 - a 1 ^ 4)) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X := by
-  have hN : n746359 S.projectedUnitValuation a ≠ 0 := by
+  have hN : maxCoordValuation S.projectedUnitValuation a ≠ 0 := by
     intro h0
     have h := Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ 0)
-    change S.projectedUnitValuation (a 0) ≤ n746359 S.projectedUnitValuation a at h
+    change S.projectedUnitValuation (a 0) ≤ maxCoordValuation S.projectedUnitValuation a at h
     rw [h0] at h
     exact hs.ne 0 ((Valuation.zero_iff _).mp (le_antisymm h zero_le))
   have htd := val_a_add_le (S.w d) a hs.eq hon
   have hBound158 := ext_add_val_lt S a d htd
-  have hNormEq42 : n746359 (S.w d) a ≠ 0 := by rw [← htd 0]; simpa using hs.ne 0
+  have hNormEq42 : maxCoordValuation (S.w d) a ≠ 0 := by rw [← htd 0]; simpa using hs.ne 0
   have hTwoLt2 : S.projectedUnitValuation 2 < 1 := by have := S.small; exact_mod_cast this
-  have hle : ∀ i, S.projectedUnitValuation (a i) ≤ n746359 S.projectedUnitValuation a := fun i => le_of_eq (hBound158 i)
-  have aeval_le_pow_bound : ∀ i j, S.projectedUnitValuation (derivativeBracket D a i j) ≤ f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2 := fun i j => by
+  have hle : ∀ i, S.projectedUnitValuation (a i) ≤ maxCoordValuation S.projectedUnitValuation a := fun i => le_of_eq (hBound158 i)
+  have aeval_le_pow_bound : ∀ i j, S.projectedUnitValuation (derivativeBracket D a i j) ≤ f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2 := fun i j => by
     unfold f670928
     rw [div_mul_cancel₀ _ (pow_ne_zero _ hN)]
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2))
@@ -10039,7 +10039,7 @@ theorem height_mul_bound (translationBound2 : DyadicOcticApproximationBounds) {K
     exact hs.exists_nondegenerate_index 0 1 (by decide) ((Valuation.zero_iff _).mp (le_antisymm this zero_le))
   have he0 : e ≠ 0 := by
     intro h0; rw [h0, map_zero, zero_mul] at he; exact hep he.1.symm
-  have hN2 : S.projectedUnitValuation (a 0) * S.projectedUnitValuation (a 0) = n746359 S.projectedUnitValuation a ^ 2 := by rw [hBound158 0, sq]
+  have hN2 : S.projectedUnitValuation (a 0) * S.projectedUnitValuation (a 0) = maxCoordValuation S.projectedUnitValuation a ^ 2 := by rw [hBound158 0, sq]
   have pdiv : ∀ i j k l, S.projectedUnitValuation (derivativeBracket D a i j / (a k * a l)) ≤ f670928 D S.projectedUnitValuation a := fun i j k l => by
     rw [map_div₀, map_mul, hBound158 k, hBound158 l, ← sq, div_le_iff₀ (zero_lt_iff.mpr (pow_ne_zero _ hN))]
     exact aeval_le_pow_bound i j
@@ -10047,10 +10047,10 @@ theorem height_mul_bound (translationBound2 : DyadicOcticApproximationBounds) {K
     have e1 : D (a i) / a i - D (a j) / a j = derivativeBracket D a j i / (a j * a i) := by
       unfold derivativeBracket; field_simp [hs.ne i, hs.ne j]
     rw [e1]; exact pdiv j i j i
-  have hValAMul := val_a_mul_le S.projectedUnitValuation a (n746359 S.projectedUnitValuation a) hN hTwoLt2 hle hs.eq h1.2.1
+  have hValAMul := val_a_mul_le S.projectedUnitValuation a (maxCoordValuation S.projectedUnitValuation a) hN hTwoLt2 hle hs.eq h1.2.1
   have hDiff13Eq02 : S.w d (a 1 ^ 4 - a 3 ^ 4) = S.w d (a 0 ^ 4 - a 2 ^ 4) :=
     charP_pow_val_le S (by rw [h1.2.1]; exact hValAMul) d
-  have hDiff13Max : S.projectedUnitValuation (a 1 ^ 4 - a 3 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 := by
+  have hDiff13Max : S.projectedUnitValuation (a 1 ^ 4 - a 3 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 := by
     rw [← h1.2.1]; exact Valuation.map_eq_of_sub_lt _ (by rw [h1.2.1]; exact hValAMul)
   have hDiff12Eq01 : S.w d (a 1 ^ 4 - a 2 ^ 4) = S.w d (a 0 ^ 4 - a 1 ^ 4) := by
     have e' : a 1 ^ 4 - a 2 ^ 4 = (a 0 ^ 4 - a 2 ^ 4) - (a 0 ^ 4 - a 1 ^ 4) := by ring
@@ -10068,10 +10068,10 @@ theorem height_mul_bound (translationBound2 : DyadicOcticApproximationBounds) {K
       intro h; apply hs.off.2.1; linear_combination (a 0 ^ 4 + a 2 ^ 4) * h
     simpa using this
   have hed : S.w d e ≠ 0 := by simpa using he0
-  have hDiff10 : S.projectedUnitValuation (a 1 ^ 4 - a 0 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 := by rw [Valuation.map_sub_swap, h1.1]
-  have hSumMaxCase : ∀ u v : F, S.projectedUnitValuation u = n746359 S.projectedUnitValuation a ^ 4 → S.projectedUnitValuation v = n746359 S.projectedUnitValuation a ^ 4 →
+  have hDiff10 : S.projectedUnitValuation (a 1 ^ 4 - a 0 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 := by rw [Valuation.map_sub_swap, h1.1]
+  have hSumMaxCase : ∀ u v : F, S.projectedUnitValuation u = maxCoordValuation S.projectedUnitValuation a ^ 4 → S.projectedUnitValuation v = maxCoordValuation S.projectedUnitValuation a ^ 4 →
       S.projectedUnitValuation (u * e * v) = f670928 D S.projectedUnitValuation a := fun u v hu hWitness => by
-    rw [map_mul, map_mul, hu, hWitness, ← he.1, mul_comm (n746359 S.projectedUnitValuation a ^ 4), mul_assoc, ← pow_add]
+    rw [map_mul, map_mul, hu, hWitness, ← he.1, mul_comm (maxCoordValuation S.projectedUnitValuation a ^ 4), mul_assoc, ← pow_add]
   have hE := ext_add_val_eq S a z X d s hr hc hDataZ
   have hgoal : S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) =
       S.w d e * S.w d (a 0 ^ 4 - a 1 ^ 4) ^ 2 *
@@ -10084,9 +10084,9 @@ theorem height_mul_bound (translationBound2 : DyadicOcticApproximationBounds) {K
       ext i; fin_cases i <;> rfl
     rw [hch] at hE
     have hRel1 : S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute 1 a) 0 * (a 1 ^ 4 - a 3 ^ 4) -
-        (a 1 ^ 4 - a 0 ^ 4) * (a 3 * derivativeBracket D a 0 2)) < f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 7 := (hStepSq 1).2
+        (a 1 ^ 4 - a 0 ^ 4) * (a 3 * derivativeBracket D a 0 2)) < f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 7 := (hStepSq 1).2
     rw [ext_eps_root_lt] at hRel1
-    have hn := val_N_mul_le S.projectedUnitValuation (n746359 S.projectedUnitValuation a) (f670928 D S.projectedUnitValuation a) _ (a 1 ^ 4 - a 3 ^ 4)
+    have hn := val_N_mul_le S.projectedUnitValuation (maxCoordValuation S.projectedUnitValuation a) (f670928 D S.projectedUnitValuation a) _ (a 1 ^ 4 - a 3 ^ 4)
       (a 1 ^ 4 - a 0 ^ 4) e (derivativeBracket D a 0 2) (a 0 ^ 8 + a 2 ^ 8)
       (a 2 ^ 4 * a 2 ^ 4 - a 3 ^ 4 * a 3 ^ 4 + a 1 ^ 4 * a 3 ^ 4) (a 0) (a 2) (a 3) hN hTwoLt2 hDiff13Max
       hDiff10 he.1 hep (hBound158 0) (hBound158 2) (hBound158 3) (hs.ne 0) (hs.ne 2) hRel1
@@ -10095,7 +10095,7 @@ theorem height_mul_bound (translationBound2 : DyadicOcticApproximationBounds) {K
         (charP_prod_val_eq S a 3 3)) (charP_prod_val_eq S a 1 3))
     have hLamPerm : lam D ![a 0, a 2, a 1, a 3] = -(derivativeBracket D a 2 3 / (a 2 * a 3)) := by
       unfold lam derivativeBracket; simp; ring
-    have hFourthVal2 : S.w d ((a 0 / a 2) ^ 4 - 1) = S.w d (a 0 ^ 4 - a 2 ^ 4) / n746359 (S.w d) a ^ 4 := by
+    have hFourthVal2 : S.w d ((a 0 / a 2) ^ 4 - 1) = S.w d (a 0 ^ 4 - a 2 ^ 4) / maxCoordValuation (S.w d) a ^ 4 := by
       have e1 : (a 0 / a 2) ^ 4 - 1 = (a 0 ^ 4 - a 2 ^ 4) / a 2 ^ 4 := by
         field_simp [hs.ne 2]
       rw [e1, map_div₀, map_pow, htd 2]
@@ -10121,9 +10121,9 @@ theorem height_mul_bound (translationBound2 : DyadicOcticApproximationBounds) {K
       ext i; fin_cases i <;> rfl
     rw [hch] at hE
     have hRel0 : S.projectedUnitValuation (m768693 D S.δ0 (kleinFourPermute 0 a) 0 * (a 0 ^ 4 - a 2 ^ 4) -
-        (a 0 ^ 4 - a 1 ^ 4) * (a 2 * derivativeBracket D a 1 3)) < f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 7 := (hStepSq 0).2
+        (a 0 ^ 4 - a 1 ^ 4) * (a 2 * derivativeBracket D a 1 3)) < f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 7 := (hStepSq 0).2
     rw [ext_eps_root_le] at hRel0
-    have hn := val_N_mul_le S.projectedUnitValuation (n746359 S.projectedUnitValuation a) (f670928 D S.projectedUnitValuation a) _ (a 0 ^ 4 - a 2 ^ 4)
+    have hn := val_N_mul_le S.projectedUnitValuation (maxCoordValuation S.projectedUnitValuation a) (f670928 D S.projectedUnitValuation a) _ (a 0 ^ 4 - a 2 ^ 4)
       (a 0 ^ 4 - a 1 ^ 4) e (derivativeBracket D a 1 3) (a 1 ^ 8 + a 3 ^ 8)
       (a 1 ^ 4 * a 1 ^ 4 - a 0 ^ 4 * a 0 ^ 4 + a 0 ^ 4 * a 2 ^ 4) (a 1) (a 3) (a 2) hN hTwoLt2 h1.2.1
       h1.1 he.1 hep (hBound158 1) (hBound158 3) (hBound158 2) (hs.ne 1) (hs.ne 3) hRel0
@@ -10132,7 +10132,7 @@ theorem height_mul_bound (translationBound2 : DyadicOcticApproximationBounds) {K
         (charP_prod_val_eq S a 0 0)) (charP_prod_val_eq S a 0 2))
     have hLamPerm : lam D ![a 1, a 3, a 0, a 2] = derivativeBracket D a 2 3 / (a 2 * a 3) := by
       unfold lam derivativeBracket; simp; ring
-    have hFourthVal2 : S.w d ((a 1 / a 3) ^ 4 - 1) = S.w d (a 0 ^ 4 - a 2 ^ 4) / n746359 (S.w d) a ^ 4 := by
+    have hFourthVal2 : S.w d ((a 1 / a 3) ^ 4 - 1) = S.w d (a 0 ^ 4 - a 2 ^ 4) / maxCoordValuation (S.w d) a ^ 4 := by
       have e1 : (a 1 / a 3) ^ 4 - 1 = (a 1 ^ 4 - a 3 ^ 4) / a 3 ^ 4 := by
         field_simp [hs.ne 3]
       rw [e1, map_div₀, map_pow, htd 3, hDiff13Eq02]
@@ -10159,30 +10159,30 @@ theorem step_height_mul (translationBound2 : DyadicOcticApproximationBounds) (ch
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
     (hX : X = f670928 D S.projectedUnitValuation a ^ 2) (hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a)
     (hCVarLe2 : ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (d : S.Dir)
     (s : Bool)
     (hr : IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (1, s)))
-    (hc : ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) (1, s)) < 1)
+    (hc : ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (1, s)) < 1)
     (hDataZ : primaryBoundSquared D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (1, s)) ≤ X ^ 2)
     (hSecondaryBound : secondaryBound D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (1, s)) ≤ S.w d 2 * X)
-    (hon : S.w d (a 0 ^ 4 - a 1 ^ 4) < n746359 (S.w d) a ^ 4 ∧ S.w d (a 0 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4 ∧
-      S.w d (a 1 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4) :
+    (hon : S.w d (a 0 ^ 4 - a 1 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧ S.w d (a 0 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧
+      S.w d (a 1 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X ∧
       S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) ≤ X := by
-  have hN : n746359 S.projectedUnitValuation a ≠ 0 := by
+  have hN : maxCoordValuation S.projectedUnitValuation a ≠ 0 := by
     intro h0
     have h := Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ 0)
-    change S.projectedUnitValuation (a 0) ≤ n746359 S.projectedUnitValuation a at h
+    change S.projectedUnitValuation (a 0) ≤ maxCoordValuation S.projectedUnitValuation a at h
     rw [h0] at h
     exact hs.ne 0 ((Valuation.zero_iff _).mp (le_antisymm h zero_le))
   exact ext_add_val_ne S a z X hz hs.eq hN hPairMax h1 e he d s hDataZ hon
@@ -10193,54 +10193,54 @@ theorem step_height_mul (translationBound2 : DyadicOcticApproximationBounds) (ch
 
 theorem val_a_mul_lt {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F)
     (heq : a 0 ^ 8 + a 3 ^ 8 = a 1 ^ 8 + a 2 ^ 8)
-    (hon : w (a 0 ^ 4 - a 1 ^ 4) < n746359 w a ^ 4 ∧ w (a 0 ^ 4 - a 2 ^ 4) < n746359 w a ^ 4 ∧
-      w (a 1 ^ 4 - a 2 ^ 4) < n746359 w a ^ 4) :
-    ∀ i, w (a i) = n746359 w a := by
-  have hle : ∀ i, w (a i) ≤ n746359 w a := fun i =>
+    (hon : w (a 0 ^ 4 - a 1 ^ 4) < maxCoordValuation w a ^ 4 ∧ w (a 0 ^ 4 - a 2 ^ 4) < maxCoordValuation w a ^ 4 ∧
+      w (a 1 ^ 4 - a 2 ^ 4) < maxCoordValuation w a ^ 4) :
+    ∀ i, w (a i) = maxCoordValuation w a := by
+  have hle : ∀ i, w (a i) ≤ maxCoordValuation w a := fun i =>
     Finset.le_sup (f := fun k => w (a k)) (Finset.mem_univ i)
-  have hlt : ∀ i (n : ℕ), n ≠ 0 → w (a i) ≠ n746359 w a → w (a i ^ n) < n746359 w a ^ n :=
+  have hlt : ∀ i (n : ℕ), n ≠ 0 → w (a i) ≠ maxCoordValuation w a → w (a i ^ n) < maxCoordValuation w a ^ n :=
     fun i n hn h => by
       rw [map_pow]
       refine not_le.mp fun hc => h (le_antisymm (hle i) ?_)
       exact (pow_le_pow_iff_left₀ zero_le zero_le hn).mp hc
-  have hd : ∀ i j, w (a i) = n746359 w a → w (a j) ≠ n746359 w a →
-      w (a i ^ 4 - a j ^ 4) = n746359 w a ^ 4 := fun i j hi hj => by
+  have hd : ∀ i j, w (a i) = maxCoordValuation w a → w (a j) ≠ maxCoordValuation w a →
+      w (a i ^ 4 - a j ^ 4) = maxCoordValuation w a ^ 4 := fun i j hi hj => by
     have hji : w (a j ^ 4) < w (a i ^ 4) := by
       rw [map_pow w (a i), hi]; exact hlt j 4 (by norm_num) hj
     rw [Valuation.map_sub_eq_of_lt_left _ hji, map_pow, hi]
-  have hd' : ∀ i j, w (a i) = n746359 w a → w (a j) ≠ n746359 w a →
-      w (a j ^ 4 - a i ^ 4) = n746359 w a ^ 4 := fun i j hi hj => by
+  have hd' : ∀ i j, w (a i) = maxCoordValuation w a → w (a j) ≠ maxCoordValuation w a →
+      w (a j ^ 4 - a i ^ 4) = maxCoordValuation w a ^ 4 := fun i j hi hj => by
     rw [Valuation.map_sub_swap]; exact hd i j hi hj
   obtain ⟨hComboFirstLe, hStepAux27, h12⟩ := hon
-  have c0 : w (a 0) = n746359 w a → w (a 1) = n746359 w a ∧ w (a 2) = n746359 w a := fun h0 =>
+  have c0 : w (a 0) = maxCoordValuation w a → w (a 1) = maxCoordValuation w a ∧ w (a 2) = maxCoordValuation w a := fun h0 =>
     ⟨by_contra fun hc => by rw [hd 0 1 h0 hc] at hComboFirstLe; exact lt_irrefl _ hComboFirstLe,
       by_contra fun hc => by rw [hd 0 2 h0 hc] at hStepAux27; exact lt_irrefl _ hStepAux27⟩
-  have c1 : w (a 1) = n746359 w a → w (a 0) = n746359 w a := fun h1 =>
+  have c1 : w (a 1) = maxCoordValuation w a → w (a 0) = maxCoordValuation w a := fun h1 =>
     by_contra fun hc => by rw [hd' 1 0 h1 hc] at hComboFirstLe; exact lt_irrefl _ hComboFirstLe
-  have c2 : w (a 2) = n746359 w a → w (a 0) = n746359 w a := fun h2 =>
+  have c2 : w (a 2) = maxCoordValuation w a → w (a 0) = maxCoordValuation w a := fun h2 =>
     by_contra fun hc => by rw [hd' 2 0 h2 hc] at hStepAux27; exact lt_irrefl _ hStepAux27
   obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
     (fun k => w (a k))
-  have hk' : w (a k) = n746359 w a := hk.symm
-  have hN : n746359 w a ≠ 0 := by
+  have hk' : w (a k) = maxCoordValuation w a := hk.symm
+  have hN : maxCoordValuation w a ≠ 0 := by
     intro h0
     have h4 := hComboFirstLe
     rw [h0, zero_pow (by norm_num)] at h4
     exact not_lt_zero h4
-  by_cases h0 : w (a 0) = n746359 w a
+  by_cases h0 : w (a 0) = maxCoordValuation w a
   · obtain ⟨h1, h2⟩ := c0 h0
-    have h3 : w (a 3) = n746359 w a := by
+    have h3 : w (a 3) = maxCoordValuation w a := by
       by_contra hc
       have e : a 3 ^ 8 = a 2 ^ 8 - (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 + a 1 ^ 4) := by
         linear_combination heq
-      have hS : w (a 0 ^ 4 + a 1 ^ 4) ≤ n746359 w a ^ 4 :=
+      have hS : w (a 0 ^ 4 + a 1 ^ 4) ≤ maxCoordValuation w a ^ 4 :=
         Valuation.map_add_le _ (by rw [map_pow, h0]) (by rw [map_pow, h1])
-      have hpos : 0 < n746359 w a ^ 4 := zero_lt_iff.mpr (pow_ne_zero _ hN)
+      have hpos : 0 < maxCoordValuation w a ^ 4 := zero_lt_iff.mpr (pow_ne_zero _ hN)
       have hDivBound7 : w ((a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 + a 1 ^ 4)) < w (a 2 ^ 8) := by
-        rw [map_mul, map_pow, h2, show n746359 w a ^ 8 = n746359 w a ^ 4 * n746359 w a ^ 4 by rw [← pow_add]]
+        rw [map_mul, map_pow, h2, show maxCoordValuation w a ^ 8 = maxCoordValuation w a ^ 4 * maxCoordValuation w a ^ 4 by rw [← pow_add]]
         calc w (a 0 ^ 4 - a 1 ^ 4) * w (a 0 ^ 4 + a 1 ^ 4)
-            ≤ w (a 0 ^ 4 - a 1 ^ 4) * n746359 w a ^ 4 := mul_le_mul' le_rfl hS
-          _ < n746359 w a ^ 4 * n746359 w a ^ 4 := mul_lt_mul_of_pos_right hComboFirstLe hpos
+            ≤ w (a 0 ^ 4 - a 1 ^ 4) * maxCoordValuation w a ^ 4 := mul_le_mul' le_rfl hS
+          _ < maxCoordValuation w a ^ 4 * maxCoordValuation w a ^ 4 := mul_lt_mul_of_pos_right hComboFirstLe hpos
       have hMulLe33 := hlt 3 8 (by norm_num) hc
       rw [e, Valuation.map_sub_eq_of_lt_left _ hDivBound7, map_pow, h2] at hMulLe33
       exact lt_irrefl _ hMulLe33
@@ -10251,9 +10251,9 @@ theorem val_a_mul_lt {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F)
     · exact h2
     · exact h3
   · exfalso
-    have n1 : w (a 1) ≠ n746359 w a := fun h => h0 (c1 h)
-    have hA2Ne : w (a 2) ≠ n746359 w a := fun h => h0 (c2 h)
-    have h3 : w (a 3) = n746359 w a := by
+    have n1 : w (a 1) ≠ maxCoordValuation w a := fun h => h0 (c1 h)
+    have hA2Ne : w (a 2) ≠ maxCoordValuation w a := fun h => h0 (c2 h)
+    have h3 : w (a 3) = maxCoordValuation w a := by
       fin_cases k
       · exact absurd hk' h0
       · exact absurd hk' n1
@@ -10261,9 +10261,9 @@ theorem val_a_mul_lt {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F)
       · exact hk'
     have hA0Lt : w (a 0 ^ 8) < w (a 3 ^ 8) := by
       rw [map_pow w (a 3), h3]; exact hlt 0 8 (by norm_num) h0
-    have hl : w (a 0 ^ 8 + a 3 ^ 8) = n746359 w a ^ 8 := by
+    have hl : w (a 0 ^ 8 + a 3 ^ 8) = maxCoordValuation w a ^ 8 := by
       rw [Valuation.map_add_eq_of_lt_right _ hA0Lt, map_pow, h3]
-    have hr : w (a 1 ^ 8 + a 2 ^ 8) < n746359 w a ^ 8 :=
+    have hr : w (a 1 ^ 8 + a 2 ^ 8) < maxCoordValuation w a ^ 8 :=
       Valuation.map_add_lt _ (hlt 1 8 (by norm_num) n1) (hlt 2 8 (by norm_num) hA2Ne)
     rw [← heq, hl] at hr
     exact lt_irrefl _ hr
@@ -10299,7 +10299,7 @@ theorem ext_min_val_lt {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (w : Valuation F Γ) (a : Fin 4 → F) (z : K) (hz : z ^ 8 = -1)
     (s : Bool) :
     o153732 D w (selectedColumn a (algebraMap K F z) (2, s)) =
-      max (w (derivativeBracket D a 0 3)) (w (derivativeBracket D a 1 2)) / n746359 w a ^ 2 := by
+      max (w (derivativeBracket D a 0 3)) (w (derivativeBracket D a 1 2)) / maxCoordValuation w a ^ 2 := by
   have hu : w (algebraMap K F z) = 1 :=
     val_zeta_eq_of w (by rw [← map_pow, hz, map_neg, map_one])
   have h21 : w (derivativeBracket D a 2 1) = w (derivativeBracket D a 1 2) := by
@@ -10326,21 +10326,21 @@ theorem choice_min_bound (choiceAxiom : Choice) {K F : Type} [Field K] [IsAlgClo
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D)
     (a : Fin 4 → F) (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a)
     (ht : Top S a (algebraMap K F z) X)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (d : S.Dir) (s : Bool)
     (hr : IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)))
-    (hon : S.w d (a 0 ^ 4 - a 1 ^ 4) < n746359 (S.w d) a ^ 4 ∧
-      S.w d (a 0 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4 ∧ S.w d (a 1 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4)
+    (hon : S.w d (a 0 ^ 4 - a 1 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧
+      S.w d (a 0 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧ S.w d (a 1 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4)
     (hq : min (S.w d (a 0 ^ 4 - a 1 ^ 4)) (S.w d (a 0 ^ 4 - a 2 ^ 4)) ≤
       S.w d (a 1 ^ 4 - a 2 ^ 4)) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X ∧
       S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) ≤ X := by
-  have hN : n746359 S.projectedUnitValuation a ≠ 0 := by
+  have hN : maxCoordValuation S.projectedUnitValuation a ≠ 0 := by
     intro h0
     have h' : S.projectedUnitValuation (a 0) ≤ 0 := by
       rw [← h0]; exact Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ 0)
@@ -10351,8 +10351,8 @@ theorem choice_min_bound (choiceAxiom : Choice) {K F : Type} [Field K] [IsAlgClo
   have hijNe : i ≠ j := by rcases hij with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> decide
   have hklNe : k ≠ l := by rcases hPermCoord with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> decide
   have hmnNe : m ≠ n := by rcases hmn with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> decide
-  have hL : ∀ x y, x ≠ y → S.projectedUnitValuation (a x) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a y) = n746359 S.projectedUnitValuation a →
-      S.w d (derivativeBracket D a x y) / n746359 (S.w d) a ^ 2 = S.w d e * S.w d (a x ^ 8 + a y ^ 8) := by
+  have hL : ∀ x y, x ≠ y → S.projectedUnitValuation (a x) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a y) = maxCoordValuation S.projectedUnitValuation a →
+      S.w d (derivativeBracket D a x y) / maxCoordValuation (S.w d) a ^ 2 = S.w d e * S.w d (a x ^ 8 + a y ^ 8) := by
     intro x y hxy hx hy
     rw [← map_mul, ext_pow_val_le S a e he x y hxy hx hy d, map_div₀, map_mul, htop x,
       htop y, sq]
@@ -10365,7 +10365,7 @@ theorem choice_min_bound (choiceAxiom : Choice) {K F : Type} [Field K] [IsAlgClo
     rcases hmn with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact le_max_right _ _
     · exact le_max_left _ _
-  have hPairMax2 : ∀ x y, x ≠ y → S.projectedUnitValuation (a x) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a y) = n746359 S.projectedUnitValuation a →
+  have hPairMax2 : ∀ x y, x ≠ y → S.projectedUnitValuation (a x) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a y) = maxCoordValuation S.projectedUnitValuation a →
       S.w d e * S.w d (a x ^ 8 + a y ^ 8) ≤ f670928 D (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) := by
     intro x y hxy hx hy
     rw [(ext_prod_val_lt D (S.w d) a z hz (2, s)).2, ← hL x y hxy hx hy]
@@ -10408,16 +10408,16 @@ theorem choice_root_min_lt (choiceAxiom : Choice) {K F : Type} [Field K] [IsAlgC
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D)
     (a : Fin 4 → F) (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a)
     (ht : Top S a (algebraMap K F z) X)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (d : S.Dir) (s : Bool)
     (hr : IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)))
-    (hon : S.w d (a 0 ^ 4 - a 1 ^ 4) < n746359 (S.w d) a ^ 4 ∧
-      S.w d (a 0 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4 ∧ S.w d (a 1 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4)
+    (hon : S.w d (a 0 ^ 4 - a 1 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧
+      S.w d (a 0 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧ S.w d (a 1 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4)
     (hH : ¬ min (S.w d (a 0 ^ 4 - a 1 ^ 4)) (S.w d (a 0 ^ 4 - a 2 ^ 4)) ≤
       S.w d (a 1 ^ 4 - a 2 ^ 4) →
       S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X) :
@@ -10433,14 +10433,14 @@ theorem choice_root_min_le (choiceAxiom : Choice) {K F : Type} [Field K] [IsAlgC
     (a : Fin 4 → F) (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a)
     (ht : Top S a (algebraMap K F z) X) (d : S.Dir) (s : Bool)
     (hr : IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)))
-    (hc : ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) < 1) :
+    (hc : ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) < 1) :
     S.w d (weightedSymbol D (S.δ d) (selectedColumn a (algebraMap K F z) (2, s))) ≤ X := by
   have hDataZ := (choice_pow_val_bound choiceAxiom D S a z X hz hs ht d (2, s) hr).1
   have hR := hr
   unfold IsAdmissibleBlock at hR
   rw [if_neg hc] at hR
-  have hnb : o097893 (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) <
-      e721402 (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) ^ 8 :=
+  have hnb : normalizedOcticDifference (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) <
+      firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) ^ 8 :=
     lt_of_lt_of_le hR.2.1 (one_le_pow_of_one_le' (not_lt.mp hc) 8)
   refine (pow_le_pow_iff_left₀ zero_le zero_le two_ne_zero).mp (le_trans ?_ hDataZ)
   unfold primaryBoundSquared
@@ -10632,8 +10632,8 @@ theorem height_zeta_bound (translationBound2 : DyadicOcticApproximationBounds) {
     · exact absurd hMulLe33 (ne_of_lt (pow_lt_one₀ zero_le h (by norm_num)))
     · exact h
     · exact absurd hMulLe33 (ne_of_gt (one_lt_pow₀ h (by norm_num)))
-  have hN : n746359 w ![1, 0, 0, ζ] = 1 := by
-    unfold n746359
+  have hN : maxCoordValuation w ![1, 0, 0, ζ] = 1 := by
+    unfold maxCoordValuation
     refine le_antisymm (Finset.sup_le fun i _ => ?_) ?_
     · fin_cases i <;> simp [hValMul8]
     · have := Finset.le_sup (f := fun i => w (![1, 0, 0, ζ] i)) (Finset.mem_univ 0)
@@ -11171,8 +11171,8 @@ theorem height_unit_bound (translationBound2 : DyadicOcticApproximationBounds) {
   ring
 
 theorem val_b_lt_one {F : Type} [Field F] (w : Valuation F Γ) (b : Fin 4 → F) (N : Γ)
-    (hb : ∀ i, w (b i) = N) : n746359 w b = N := by
-  unfold n746359
+    (hb : ∀ i, w (b i) = N) : maxCoordValuation w b = N := by
+  unfold maxCoordValuation
   refine le_antisymm (Finset.sup_le fun i _ => le_of_eq (hb i)) ?_
   rw [← hb 0]
   exact Finset.le_sup (f := fun i => w (b i)) (Finset.mem_univ 0)
@@ -11183,7 +11183,7 @@ theorem eq_of_sq_eq_antisymm {x y : Γ} (h : x ^ 2 = y ^ 2) : x = y :=
 
 theorem ext_sq_val_le {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hNonzero : ∀ i, a i ≠ 0) (d : S.Dir)
-    (hd : ∀ i, S.w d (a i) = n746359 (S.w d) a) : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a := by
+    (hd : ∀ i, S.w d (a i) = maxCoordValuation (S.w d) a) : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a := by
   have hValZero10 : S.w d (a 0) ≠ 0 := by simpa using hNonzero 0
   have hRatioValOne2 : ∀ i, S.projectedUnitValuation (a i / a 0) = 1 := fun i => by
     have hDeltaOneLe : S.w d (a i / a 0) = 1 := by
@@ -11228,43 +11228,43 @@ theorem height_choice_root (translationBound2 : DyadicOcticApproximationBounds) 
     [IsAlgClosed K] [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D)
     (a : Fin 4 → F) (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a)
     (ht : Top S a (algebraMap K F z) X)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a)
     (hCVarLe2 : ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2)
     (d : S.Dir) (s : Bool)
     (hr : IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)))
-    (hc : ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) < 1)
-    (hon : S.w d (a 0 ^ 4 - a 1 ^ 4) < n746359 (S.w d) a ^ 4 ∧
-      S.w d (a 0 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4 ∧ S.w d (a 1 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4)
+    (hc : ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) < 1)
+    (hon : S.w d (a 0 ^ 4 - a 1 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧
+      S.w d (a 0 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧ S.w d (a 1 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4)
     (hq : ¬ min (S.w d (a 0 ^ 4 - a 1 ^ 4)) (S.w d (a 0 ^ 4 - a 2 ^ 4)) ≤
       S.w d (a 1 ^ 4 - a 2 ^ 4)) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X := by
   have hd := val_a_mul_lt (S.w d) a hs.eq hon
   have hw0 := ext_sq_val_le S a hs.ne d hd
-  have hMaxNeZero3 : n746359 S.projectedUnitValuation a ≠ 0 := by rw [← hw0 0]; simpa using hs.ne 0
-  have hN2 : n746359 S.projectedUnitValuation a ^ 2 ≠ 0 := pow_ne_zero _ hMaxNeZero3
+  have hMaxNeZero3 : maxCoordValuation S.projectedUnitValuation a ≠ 0 := by rw [← hw0 0]; simpa using hs.ne 0
+  have hN2 : maxCoordValuation S.projectedUnitValuation a ^ 2 ≠ 0 := pow_ne_zero _ hMaxNeZero3
   have hsup : ∀ i j, S.projectedUnitValuation (derivativeBracket D a i j) ≤
       Finset.univ.sup fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2) := fun i j =>
     Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2)) (Finset.mem_univ (i, j))
-  have hProdEq : f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2 =
+  have hProdEq : f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2 =
       Finset.univ.sup fun q : Fin 4 × Fin 4 => S.projectedUnitValuation (derivativeBracket D a q.1 q.2) := by
     unfold f670928
     exact div_mul_cancel₀ _ hN2
-  have hComboBound : ∀ i j, S.projectedUnitValuation (derivativeBracket D a i j) ≤ f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2 := fun i j => by
+  have hComboBound : ∀ i j, S.projectedUnitValuation (derivativeBracket D a i j) ≤ f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2 := fun i j => by
     rw [hProdEq]; exact hsup i j
   have hFactorNeZero11 : f670928 D S.projectedUnitValuation a ≠ 0 := by
     intro h0
     have h := hComboBound 0 1
     rw [h0, zero_mul] at h
     exact hs.exists_nondegenerate_index 0 1 (by decide) ((Valuation.zero_iff _).mp (le_antisymm h zero_le))
-  have hIndexBound19 : ∀ k, S.projectedUnitValuation (m768693 D S.δ0 a k) ≤ f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 3 := fun k => by
+  have hIndexBound19 : ∀ k, S.projectedUnitValuation (m768693 D S.δ0 a k) ≤ f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3 := fun k => by
     have h := le_trans (Finset.le_sup (f := normalizedCubicMinor D S.projectedUnitValuation S.δ0 a) (Finset.mem_univ k)) hjm
     unfold normalizedCubicMinor at h
-    have e : S.projectedUnitValuation (m768693 D S.δ0 a k) / n746359 S.projectedUnitValuation a ^ 3 * n746359 S.projectedUnitValuation a ^ 3 = S.projectedUnitValuation (m768693 D S.δ0 a k) :=
+    have e : S.projectedUnitValuation (m768693 D S.δ0 a k) / maxCoordValuation S.projectedUnitValuation a ^ 3 * maxCoordValuation S.projectedUnitValuation a ^ 3 = S.projectedUnitValuation (m768693 D S.δ0 a k) :=
       div_mul_cancel₀ _ (pow_ne_zero _ hMaxNeZero3)
     rw [← e]
     exact mul_le_mul' h le_rfl
@@ -11290,35 +11290,35 @@ theorem height_choice_root (translationBound2 : DyadicOcticApproximationBounds) 
     rw [hBaseLe14, hThirdNeZero2]
     intro h
     exact hs.off.2.2 (by linear_combination hs.eq + h)
-  have hValEqMax : ∀ i, S.projectedUnitValuation (swapPairs3 a i) = n746359 S.projectedUnitValuation a := fun i => by
+  have hValEqMax : ∀ i, S.projectedUnitValuation (swapPairs3 a i) = maxCoordValuation S.projectedUnitValuation a := fun i => by
     obtain ⟨k, hk⟩ := hσ i; rw [hk]; exact hw0 k
-  have hdb : ∀ i, S.w d (swapPairs3 a i) = n746359 (S.w d) a := fun i => by
+  have hdb : ∀ i, S.w d (swapPairs3 a i) = maxCoordValuation (S.w d) a := fun i => by
     obtain ⟨k, hk⟩ := hσ i; rw [hk]; exact hd k
-  have hComboLe : ∀ i j, S.projectedUnitValuation (derivativeBracket D (swapPairs3 a) i j) ≤ f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 2 := fun i j => by
+  have hComboLe : ∀ i j, S.projectedUnitValuation (derivativeBracket D (swapPairs3 a) i j) ≤ f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 2 := fun i j => by
     obtain ⟨k, hk⟩ := hσ i
     obtain ⟨l, hl⟩ := hσ j
     unfold derivativeBracket
     rw [hk, hl]
     exact hComboBound k l
-  have hmb : S.projectedUnitValuation (m768693 D S.δ0 (swapPairs3 a) 0) ≤ f670928 D S.projectedUnitValuation a * n746359 S.projectedUnitValuation a ^ 3 := by
+  have hmb : S.projectedUnitValuation (m768693 D S.δ0 (swapPairs3 a) 0) ≤ f670928 D S.projectedUnitValuation a * maxCoordValuation S.projectedUnitValuation a ^ 3 := by
     rw [ext_sq_val_eq]; exact hIndexBound19 2
   have hSwapBaseEstimate := ext_sq_val_lt D S.projectedUnitValuation S.δ0 (swapPairs3 a) _ _ hValEqMax hMaxNeZero3 (hCVarLe2 2)
   have hSwapExtEstimate := ext_unit_pow_val S d (swapPairs3 a) e _ _ hOcticEq hValEqMax hMaxNeZero3 he.1 hFactorNeZero11 hComboLe
     (he.2 3 1 (by decide) (hw0 3) (hw0 1)).2 (he.2 0 1 (by decide) (hw0 0) (hw0 1)).2 hmb hSwapBaseEstimate
   have hdiff : (a 3 ^ 4 - a 0 ^ 4) ^ 2 - (a 1 ^ 4 - a 2 ^ 4) ^ 2 =
       2 * (a 1 ^ 4 * a 2 ^ 4 - a 3 ^ 4 * a 0 ^ 4) := by linear_combination hs.eq
-  have hSqVal : S.projectedUnitValuation ((a 1 ^ 4 - a 2 ^ 4) ^ 2) = n746359 S.projectedUnitValuation a ^ 8 := by
+  have hSqVal : S.projectedUnitValuation ((a 1 ^ 4 - a 2 ^ 4) ^ 2) = maxCoordValuation S.projectedUnitValuation a ^ 8 := by
     rw [map_pow, h1.2.2, ← pow_mul]
   have hDivPowLe : S.projectedUnitValuation ((a 3 ^ 4 - a 0 ^ 4) ^ 2 - (a 1 ^ 4 - a 2 ^ 4) ^ 2) <
       S.projectedUnitValuation ((a 1 ^ 4 - a 2 ^ 4) ^ 2) := by
     have h2 : S.projectedUnitValuation 2 < 1 := by have := S.small; exact_mod_cast this
-    have hpos : 0 < n746359 S.projectedUnitValuation a ^ 8 := zero_lt_iff.mpr (pow_ne_zero _ hMaxNeZero3)
+    have hpos : 0 < maxCoordValuation S.projectedUnitValuation a ^ 8 := zero_lt_iff.mpr (pow_ne_zero _ hMaxNeZero3)
     rw [hdiff, hSqVal, map_mul]
-    calc S.projectedUnitValuation 2 * S.projectedUnitValuation (a 1 ^ 4 * a 2 ^ 4 - a 3 ^ 4 * a 0 ^ 4) ≤ S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation a ^ 8 :=
+    calc S.projectedUnitValuation 2 * S.projectedUnitValuation (a 1 ^ 4 * a 2 ^ 4 - a 3 ^ 4 * a 0 ^ 4) ≤ S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation a ^ 8 :=
           mul_le_mul' le_rfl (Valuation.map_sub_le _ (charP_prod_val_eq S a 1 2)
             (charP_prod_val_eq S a 3 0))
-      _ < n746359 S.projectedUnitValuation a ^ 8 := mul_lt_of_lt_one_left hpos h2
-  have hQb : S.projectedUnitValuation (swapPairs3 a 1 ^ 4 - swapPairs3 a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 := by
+      _ < maxCoordValuation S.projectedUnitValuation a ^ 8 := mul_lt_of_lt_one_left hpos h2
+  have hQb : S.projectedUnitValuation (swapPairs3 a 1 ^ 4 - swapPairs3 a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 := by
     rw [hb1, hb2]
     refine eq_of_sq_eq_antisymm ?_
     rw [← map_pow, Valuation.map_eq_of_sub_lt _ hDivPowLe, hSqVal, ← pow_mul]
@@ -11326,11 +11326,11 @@ theorem height_choice_root (translationBound2 : DyadicOcticApproximationBounds) 
     refine eq_of_sq_eq_antisymm ?_
     rw [← map_pow, ← map_pow]
     exact charP_pow_val_le S hDivPowLe d
-  have hRb : S.projectedUnitValuation (swapPairs3 a 0 ^ 4 - swapPairs3 a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 := by
+  have hRb : S.projectedUnitValuation (swapPairs3 a 0 ^ 4 - swapPairs3 a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 := by
     rw [hBaseLe14, hb2, Valuation.map_sub_swap]; exact h1.2.1
-  have hDiffLt3 : S.w d (swapPairs3 a 0 ^ 4 - swapPairs3 a 2 ^ 4) < n746359 (S.w d) a ^ 4 := by
+  have hDiffLt3 : S.w d (swapPairs3 a 0 ^ 4 - swapPairs3 a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4 := by
     rw [hBaseLe14, hb2, Valuation.map_sub_swap]; exact hon.2.1
-  have hSwapDiff12Lt : S.w d (swapPairs3 a 1 ^ 4 - swapPairs3 a 2 ^ 4) < n746359 (S.w d) a ^ 4 := by
+  have hSwapDiff12Lt : S.w d (swapPairs3 a 1 ^ 4 - swapPairs3 a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4 := by
     rw [hb1, hb2, hValDiffNeZero]; exact hon.2.2
   have hExt := height_unit_bound translationBound2 S d (swapPairs3 a) z hz e _ _ _ hOcticEq hneb hSwapSum03NeZero hValEqMax hMaxNeZero3
     he.1 hFactorNeZero11 hComboLe (he.2 3 1 (by decide) (hw0 3) (hw0 1)).2 hSwapExtEstimate hRb hQb hdb hDiffLt3 hSwapDiff12Lt
@@ -11360,24 +11360,24 @@ theorem step_sq_root_bound (translationBound2 : DyadicOcticApproximationBounds) 
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
     (hX : X = f670928 D S.projectedUnitValuation a ^ 2) (hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a)
     (hCVarLe2 : ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (d : S.Dir)
     (s : Bool)
     (hr : IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)))
-    (hc : ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) < 1)
+    (hc : ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (2, s)) < 1)
     (hDataZ : primaryBoundSquared D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)) ≤ X ^ 2)
     (hSecondaryBound : secondaryBound D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) (2, s)) ≤ S.w d 2 * X)
-    (hon : S.w d (a 0 ^ 4 - a 1 ^ 4) < n746359 (S.w d) a ^ 4 ∧ S.w d (a 0 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4 ∧
-      S.w d (a 1 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4) :
+    (hon : S.w d (a 0 ^ 4 - a 1 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧ S.w d (a 0 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧
+      S.w d (a 1 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X ∧
       S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) ≤ X := by
   exact choice_root_min_lt choiceAxiom D S a z X hz hs ht hPairMax h1 e he d s hr hon
@@ -11390,28 +11390,28 @@ theorem step_sq_eval_bound (translationBound2 : DyadicOcticApproximationBounds) 
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
     (hX : X = f670928 D S.projectedUnitValuation a ^ 2) (hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a)
     (hCVarLe2 : ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (d : S.Dir) (hd : ∃ q, IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) q)) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X ∧
       S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) ≤ X := by
   obtain ⟨⟨f, s⟩, hq⟩ := hd
   obtain ⟨hDataZ, hSecondaryBound⟩ := choice_pow_val_bound choiceAxiom D S a z X hz hs ht d (f, s) hq
-  by_cases hc : e721402 (S.w d) (selectedColumn a (algebraMap K F z) (f, s)) < 1
+  by_cases hc : firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) (f, s)) < 1
   · fin_cases f
     · exact Estimates22.step_mul_bound translationBound2 choiceAxiom nondegeneracy4 D S a z X hz hs ht ho hA hB hO hPairMax hX hjm hCVarLe2 h1 e he d s hq hc hDataZ hSecondaryBound
     · exact Estimates22.step_quot_bound translationBound2 choiceAxiom nondegeneracy4 D S a z X hz hs ht ho hA hB hO hPairMax hX hjm hCVarLe2 h1 e he d s hq hc hDataZ hSecondaryBound
     · exact Estimates22.step_ne_zero translationBound2 choiceAxiom nondegeneracy4 D S a z X hz hs ht ho hA hB hO hPairMax hX hjm hCVarLe2 h1 e he d s hq hc hDataZ hSecondaryBound
-  · by_cases hon : S.w d (a 0 ^ 4 - a 1 ^ 4) < n746359 (S.w d) a ^ 4 ∧ S.w d (a 0 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4 ∧
-        S.w d (a 1 ^ 4 - a 2 ^ 4) < n746359 (S.w d) a ^ 4
+  · by_cases hon : S.w d (a 0 ^ 4 - a 1 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧ S.w d (a 0 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4 ∧
+        S.w d (a 1 ^ 4 - a 2 ^ 4) < maxCoordValuation (S.w d) a ^ 4
     · fin_cases f
       · exact Estimates22.step_height_root translationBound2 choiceAxiom nondegeneracy4 D S a z X hz hs ht ho hA hB hO hPairMax hX hjm hCVarLe2 h1 e he d s hq hc hDataZ hSecondaryBound hon
       · exact Estimates22.step_height_mul translationBound2 choiceAxiom nondegeneracy4 D S a z X hz hs ht ho hA hB hO hPairMax hX hjm hCVarLe2 h1 e he d s hq hc hDataZ hSecondaryBound hon
@@ -11472,15 +11472,15 @@ theorem ext_cube_val_lt {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (V : Valuation F Γ) (a c u : Fin 4 → F) (σ τ : Fin 4 → Fin 4)
     (hστ : ∀ i, σ (τ i) = i) (hc : ∀ i, c i = u i * a (σ i)) (hu : ∀ i, V (u i) = 1)
     (hD : ∀ i, D (u i) = 0) :
-    (∀ i, V (c i) = V (a (σ i))) ∧ n746359 V c = n746359 V a ∧ f670928 D V c = f670928 D V a := by
+    (∀ i, V (c i) = V (a (σ i))) ∧ maxCoordValuation V c = maxCoordValuation V a ∧ f670928 D V c = f670928 D V a := by
   have h1 : ∀ i, V (c i) = V (a (σ i)) := fun i => by rw [hc, map_mul, hu, one_mul]
   have h2 : ∀ i j, V (derivativeBracket D c i j) = V (derivativeBracket D a (σ i) (σ j)) := fun i j => by
     have e : derivativeBracket D c i j = u i * u j * derivativeBracket D a (σ i) (σ j) := by
       simp only [derivativeBracket, hc, Derivation.leibniz, hD, smul_eq_mul, mul_zero, add_zero]
       ring
     rw [e, map_mul, map_mul, hu, hu, one_mul, one_mul]
-  have hn : n746359 V c = n746359 V a := by
-    unfold n746359
+  have hn : maxCoordValuation V c = maxCoordValuation V a := by
+    unfold maxCoordValuation
     apply le_antisymm
     · exact Finset.sup_le fun i _ => (h1 i).le.trans
         (Finset.le_sup (f := fun i => V (a i)) (Finset.mem_univ (σ i)))
@@ -11596,28 +11596,28 @@ theorem charP_cube_val_lt {p : ℕ} {K F : Type} [Field K] [Field F] [Algebra K 
 
 theorem ext_cube_val_eq {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (hs : NondegenerateSolution D a)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4) (d : S.Dir) (i j : Fin 4) (hij : i ≠ j) (m : Γ)
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4) (d : S.Dir) (i j : Fin 4) (hij : i ≠ j) (m : Γ)
     (hi : S.w d (a i) ≤ m) (hj : S.w d (a j) ≤ m) :
     S.w d ((a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤
-        m ^ 4 * n746359 (S.w d) a ^ 12 ∧
+        m ^ 4 * maxCoordValuation (S.w d) a ^ 12 ∧
       S.w d ((a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) ≤
-        m ^ 4 * n746359 (S.w d) a ^ 12 := by
-  have hle : ∀ k, S.w d (a k) ≤ n746359 (S.w d) a := fun k =>
+        m ^ 4 * maxCoordValuation (S.w d) a ^ 12 := by
+  have hle : ∀ k, S.w d (a k) ≤ maxCoordValuation (S.w d) a := fun k =>
     Finset.le_sup (f := fun k => S.w d (a k)) (Finset.mem_univ k)
-  have hValLeMax : ∀ k, S.projectedUnitValuation (a k) ≤ n746359 S.projectedUnitValuation a := fun k =>
+  have hValLeMax : ∀ k, S.projectedUnitValuation (a k) ≤ maxCoordValuation S.projectedUnitValuation a := fun k =>
     Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ k)
-  have hMaxNeZero3 : 0 < n746359 S.projectedUnitValuation a :=
+  have hMaxNeZero3 : 0 < maxCoordValuation S.projectedUnitValuation a :=
     lt_of_lt_of_le (zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr (hs.ne 0))) (hValLeMax 0)
   have h2 : S.projectedUnitValuation (2 : F) < 1 := by simpa using S.small
-  have hDivBound6 : ∀ y x : F, S.projectedUnitValuation y ≤ n746359 S.projectedUnitValuation a → S.projectedUnitValuation x = n746359 S.projectedUnitValuation a ^ 4 →
+  have hDivBound6 : ∀ y x : F, S.projectedUnitValuation y ≤ maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation x = maxCoordValuation S.projectedUnitValuation a ^ 4 →
       S.projectedUnitValuation (2 * y ^ 4) < S.projectedUnitValuation x := by
     intro y x hy hx
     rw [hx, map_mul, map_pow]
     exact lt_of_le_of_lt (mul_le_mul' le_rfl (pow_le_pow_left₀ zero_le hy 4))
       (mul_lt_of_lt_one_left (pow_pos hMaxNeZero3 4) h2)
-  have hDivBound8 : ∀ x y : F, S.projectedUnitValuation x ≤ n746359 S.projectedUnitValuation a → S.projectedUnitValuation y ≤ n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (x ^ 4 - y ^ 4) = n746359 S.projectedUnitValuation a ^ 4 →
+  have hDivBound8 : ∀ x y : F, S.projectedUnitValuation x ≤ maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation y ≤ maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (x ^ 4 - y ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 →
       S.projectedUnitValuation (2 * x ^ 4 * y ^ 4) < S.projectedUnitValuation ((x ^ 4 - y ^ 4) ^ 2) := by
     intro x y hx hy hΔ
     rw [map_pow, hΔ, map_mul, map_mul, map_pow, map_pow, mul_assoc, pow_two]
@@ -11658,40 +11658,40 @@ theorem ext_cube_val_eq {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem ext_cube_ne_zero {K F : Type} [Field K] [Field F] [Algebra K F]
     (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a c : Fin 4 → F) (X : Γ) (hs : NondegenerateSolution D a)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (d : S.Dir) (i j : Fin 4) (hij : i ≠ j)
     (hc0 : S.w d (c 0) = S.w d (a i)) (hc1 : S.w d (c 1) = S.w d (a j))
-    (hnA : n746359 (S.w d) c = n746359 (S.w d) a) (hep : f670928 D (S.w d) c = f670928 D (S.w d) a)
-    (hem : e721402 (S.w d) c < 1) (hR : ¬ IsAdmissibleBlock D (S.w d) (S.δ d) c)
+    (hnA : maxCoordValuation (S.w d) c = maxCoordValuation (S.w d) a) (hep : f670928 D (S.w d) c = f670928 D (S.w d) a)
+    (hem : firstPairMaxRatio (S.w d) c < 1) (hR : ¬ IsAdmissibleBlock D (S.w d) (S.δ d) c)
     (hxi : max (normalizedFirstMinor D (S.w d) c * f670928 D (S.w d) a) (normalizedCubicMinor D (S.w d) (S.δ d) c 2 ^ 2) ^ 2 ≤ X ^ 2)
     (hdiag : ∀ m, S.w d (a i) ≤ m → S.w d (a j) ≤ m →
       S.w d ((a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤
-          m ^ 4 * n746359 (S.w d) a ^ 12 ∧
+          m ^ 4 * maxCoordValuation (S.w d) a ^ 12 ∧
         S.w d ((a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) ≤
-          m ^ 4 * n746359 (S.w d) a ^ 12) :
+          m ^ 4 * maxCoordValuation (S.w d) a ^ 12) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X ∧
       S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) ≤ X := by
-  have hle : ∀ k, S.w d (a k) ≤ n746359 (S.w d) a := fun k =>
+  have hle : ∀ k, S.w d (a k) ≤ maxCoordValuation (S.w d) a := fun k =>
     Finset.le_sup (f := fun k => S.w d (a k)) (Finset.mem_univ k)
-  have hValLeMax : ∀ k, S.projectedUnitValuation (a k) ≤ n746359 S.projectedUnitValuation a := fun k =>
+  have hValLeMax : ∀ k, S.projectedUnitValuation (a k) ≤ maxCoordValuation S.projectedUnitValuation a := fun k =>
     Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ k)
   have hpos : ∀ k, 0 < S.w d (a k) := fun k =>
     zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr (hs.ne k))
-  have hMaxNeZero3 : 0 < n746359 (S.w d) a := lt_of_lt_of_le (hpos 0) (hle 0)
-  have hcRatio : e721402 (S.w d) c = max (S.w d (a i)) (S.w d (a j)) / n746359 (S.w d) a := by
-    rw [e721402, hc0, hc1, hnA]
-  have hmN : max (S.w d (a i)) (S.w d (a j)) < n746359 (S.w d) a := by
+  have hMaxNeZero3 : 0 < maxCoordValuation (S.w d) a := lt_of_lt_of_le (hpos 0) (hle 0)
+  have hcRatio : firstPairMaxRatio (S.w d) c = max (S.w d (a i)) (S.w d (a j)) / maxCoordValuation (S.w d) a := by
+    rw [firstPairMaxRatio, hc0, hc1, hnA]
+  have hmN : max (S.w d (a i)) (S.w d (a j)) < maxCoordValuation (S.w d) a := by
     rw [hcRatio] at hem
     exact (div_lt_one₀ hMaxNeZero3).mp hem
   have hX1 : max (normalizedFirstMinor D (S.w d) c * f670928 D (S.w d) a) (normalizedCubicMinor D (S.w d) (S.δ d) c 2 ^ 2) ≤ X :=
     le_of_pow_le_pow_left₀ (n := 2) (by norm_num) zero_le hxi
-  have hXe : (e721402 (S.w d) c * f670928 D (S.w d) a) ^ 2 ≤ X := by
+  have hXe : (firstPairMaxRatio (S.w d) c * f670928 D (S.w d) a) ^ 2 ≤ X := by
     rw [IsAdmissibleBlock, if_pos hem, hep] at hR
-    by_cases hp : normalizedFirstMinor D (S.w d) c < e721402 (S.w d) c * f670928 D (S.w d) a
-    · have hq : e721402 (S.w d) c * f670928 D (S.w d) a ≤ normalizedCubicMinor D (S.w d) (S.δ d) c 2 :=
+    by_cases hp : normalizedFirstMinor D (S.w d) c < firstPairMaxRatio (S.w d) c * f670928 D (S.w d) a
+    · have hq : firstPairMaxRatio (S.w d) c * f670928 D (S.w d) a ≤ normalizedCubicMinor D (S.w d) (S.δ d) c 2 :=
         not_lt.mp fun h => hR ⟨hp, h⟩
       exact (pow_le_pow_left₀ zero_le hq 2).trans ((le_max_right _ _).trans hX1)
     · refine le_trans ?_ ((le_max_left _ _).trans hX1)
@@ -11702,8 +11702,8 @@ theorem ext_cube_ne_zero {K F : Type} [Field K] [Field F] [Algebra K F]
     rcases le_total (S.w d (a i)) (S.w d (a j)) with h | h
     · exact ⟨j, (max_eq_right h).symm, Or.inr rfl⟩
     · exact ⟨i, (max_eq_left h).symm, Or.inl rfl⟩
-  have hi'0 : S.projectedUnitValuation (a i') = n746359 S.projectedUnitValuation a := by
-    obtain ⟨l', hlChoice, hl'⟩ : ∃ l', (l' = i ∨ l' = j) ∧ S.projectedUnitValuation (a l') = n746359 S.projectedUnitValuation a := by
+  have hi'0 : S.projectedUnitValuation (a i') = maxCoordValuation S.projectedUnitValuation a := by
+    obtain ⟨l', hlChoice, hl'⟩ : ∃ l', (l' = i ∨ l' = j) ∧ S.projectedUnitValuation (a l') = maxCoordValuation S.projectedUnitValuation a := by
       rcases le_total (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) with h | h
       · exact ⟨j, Or.inr rfl, (max_eq_right h).symm.trans (hPairMax i j hij)⟩
       · exact ⟨i, Or.inl rfl, (max_eq_left h).symm.trans (hPairMax i j hij)⟩
@@ -11715,8 +11715,8 @@ theorem ext_cube_ne_zero {K F : Type} [Field K] [Field F] [Algebra K F]
     exact (charP_sq_val_lt S d ((hValLeMax i').trans hl'.symm.le) hd').trans hl'
   obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
     fun k => S.w d (a k)
-  have hPermVal2 : S.w d (a k) = n746359 (S.w d) a := hk.symm
-  have hAkMax : S.projectedUnitValuation (a k) = n746359 S.projectedUnitValuation a := by
+  have hPermVal2 : S.w d (a k) = maxCoordValuation (S.w d) a := hk.symm
+  have hAkMax : S.projectedUnitValuation (a k) = maxCoordValuation S.projectedUnitValuation a := by
     obtain ⟨l, -, hl⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       fun k => S.projectedUnitValuation (a k)
     exact (charP_sq_val_lt S d ((hValLeMax k).trans hl.le)
@@ -11734,21 +11734,21 @@ theorem ext_cube_ne_zero {K F : Type} [Field K] [Field F] [Algebra K F]
     rw [hSumVal3]
     exact hdiff
   have hMapEq := Valuation.map_eq_of_sub_lt _ (charP_sq_val_le S h0 d)
-  have hsum : S.w d (a k ^ 8 + a i' ^ 8) = n746359 (S.w d) a ^ 8 := by
+  have hsum : S.w d (a k ^ 8 + a i' ^ 8) = maxCoordValuation (S.w d) a ^ 8 := by
     rw [Valuation.map_add_eq_of_lt_left, map_pow, hPermVal2]
     rw [map_pow, map_pow, hPermVal2, hMaxIndexEq]
     exact pow_lt_pow_left₀ hmN zero_le (by norm_num)
-  have hcMulMax : e721402 (S.w d) c * n746359 (S.w d) a = S.w d (a i') := by
+  have hcMulMax : firstPairMaxRatio (S.w d) c * maxCoordValuation (S.w d) a = S.w d (a i') := by
     rw [hcRatio, div_mul_cancel₀ _ hMaxNeZero3.ne', hMaxIndexEq]
-  have hNeZero99 : 0 < e721402 (S.w d) c := by
+  have hNeZero99 : 0 < firstPairMaxRatio (S.w d) c := by
     refine zero_lt_iff.mpr fun h0 => ?_
     rw [h0, zero_mul] at hcMulMax
     exact (hpos i').ne' hcMulMax.symm
-  have hP : S.w d (derivativeBracket D a k i') = S.w d e * n746359 (S.w d) a ^ 8 *
-      (n746359 (S.w d) a * (e721402 (S.w d) c * n746359 (S.w d) a)) := by
+  have hP : S.w d (derivativeBracket D a k i') = S.w d e * maxCoordValuation (S.w d) a ^ 8 *
+      (maxCoordValuation (S.w d) a * (firstPairMaxRatio (S.w d) c * maxCoordValuation (S.w d) a)) := by
     rw [Valuation.map_div, map_mul, map_mul, hsum, hPermVal2, ← hcMulMax] at hMapEq
     exact (div_eq_iff (mul_pos hMaxNeZero3 (mul_pos hNeZero99 hMaxNeZero3)).ne').mp hMapEq
-  have hComboBound : S.w d (derivativeBracket D a k i') ≤ f670928 D (S.w d) a * n746359 (S.w d) a ^ 2 := by
+  have hComboBound : S.w d (derivativeBracket D a k i') ≤ f670928 D (S.w d) a * maxCoordValuation (S.w d) a ^ 2 := by
     unfold f670928
     rw [div_mul_cancel₀ _ (pow_ne_zero 2 hMaxNeZero3.ne')]
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.w d (derivativeBracket D a q.1 q.2))
@@ -11771,18 +11771,18 @@ theorem step_cube_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
     (hX : X = f670928 D S.projectedUnitValuation a ^ 2) (hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a)
     (hCVarLe2 : ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (d : S.Dir) (hd : ¬ ∃ q, IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) q))
-    (hd' : ∃ q, e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) :
+    (hd' : ∃ q, firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X ∧
       S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) ≤ X := by
   have hxi : selectedPrimaryBoundSquared D (S.w d) (S.δ d) a (algebraMap K F z) ≤ X ^ 2 := ht.1.2.2.2 d
@@ -11834,21 +11834,21 @@ theorem charP_cube_val_eq {p : ℕ} {K F : Type} [Field K] [Field F] [Algebra K 
   exact (hLtIff hgd hhNe).mpr (Or.inl (by rw [S.size, S.size]; exact hl))
 
 theorem val_c_add_le {F : Type} [Field F] (w : Valuation F Γ) (c : Fin 4 → F)
-    (h : ¬ e721402 w c < 1) (k : Fin 4) : w (c k) ≤ max (w (c 0)) (w (c 1)) := by
-  have hk : w (c k) ≤ n746359 w c := Finset.le_sup (f := fun k => w (c k)) (Finset.mem_univ k)
+    (h : ¬ firstPairMaxRatio w c < 1) (k : Fin 4) : w (c k) ≤ max (w (c 0)) (w (c 1)) := by
+  have hk : w (c k) ≤ maxCoordValuation w c := Finset.le_sup (f := fun k => w (c k)) (Finset.mem_univ k)
   refine le_trans hk ?_
-  by_cases hN : n746359 w c = 0
+  by_cases hN : maxCoordValuation w c = 0
   · rw [hN]
     exact zero_le'
-  simp only [e721402, not_lt] at h
+  simp only [firstPairMaxRatio, not_lt] at h
   rwa [le_div_iff₀ (zero_lt_iff.mpr hN), one_mul] at h
 
 theorem val_a_sq_le {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F)
     (i j : Fin 4) (h0 : w (a 0) ≤ max (w (a i)) (w (a j)))
     (h1 : w (a 1) ≤ max (w (a i)) (w (a j))) (h2 : w (a 2) ≤ max (w (a i)) (w (a j)))
     (h3 : w (a 3) ≤ max (w (a i)) (w (a j))) :
-    w (a i) = n746359 w a ∨ w (a j) = n746359 w a := by
-  have hm : max (w (a i)) (w (a j)) = n746359 w a := by
+    w (a i) = maxCoordValuation w a ∨ w (a j) = maxCoordValuation w a := by
+  have hm : max (w (a i)) (w (a j)) = maxCoordValuation w a := by
     apply le_antisymm
     · exact max_le (Finset.le_sup (f := fun k => w (a k)) (Finset.mem_univ i))
         (Finset.le_sup (f := fun k => w (a k)) (Finset.mem_univ j))
@@ -11864,21 +11864,21 @@ theorem val_a_sq_le {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F)
 
 theorem ext_sq_ne_zero {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (e : F) (i j : Fin 4) (B y : F)
-    (hN : n746359 S.projectedUnitValuation a ≠ 0) (hB : S.projectedUnitValuation B = n746359 S.projectedUnitValuation a ^ 4) (hy : S.projectedUnitValuation y ≤ n746359 S.projectedUnitValuation a ^ 8)
-    (hby : a i ^ 8 + a j ^ 8 - B ^ 2 = 2 * y) (he0 : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a)
+    (hN : maxCoordValuation S.projectedUnitValuation a ≠ 0) (hB : S.projectedUnitValuation B = maxCoordValuation S.projectedUnitValuation a ^ 4) (hy : S.projectedUnitValuation y ≤ maxCoordValuation S.projectedUnitValuation a ^ 8)
+    (hby : a i ^ 8 + a j ^ 8 - B ^ 2 = 2 * y) (he0 : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a)
     (hl : S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
-    (d : S.Dir) (hai : a i ≠ 0) (hi : S.w d (a i) = n746359 (S.w d) a)
-    (hj : S.w d (a j) = n746359 (S.w d) a) :
+    (d : S.Dir) (hai : a i ≠ 0) (hi : S.w d (a i) = maxCoordValuation (S.w d) a)
+    (hj : S.w d (a j) = maxCoordValuation (S.w d) a) :
     S.w d e * S.w d B ^ 2 ≤ f670928 D (S.w d) a := by
   have h2 : S.projectedUnitValuation 2 < 1 := by simpa using S.small
-  have hMaxEighthPos : 0 < n746359 S.projectedUnitValuation a ^ 8 := zero_lt_iff.mpr (pow_ne_zero _ hN)
-  have hSqBound15 : S.projectedUnitValuation (B ^ 2) = n746359 S.projectedUnitValuation a ^ 8 := by
+  have hMaxEighthPos : 0 < maxCoordValuation S.projectedUnitValuation a ^ 8 := zero_lt_iff.mpr (pow_ne_zero _ hN)
+  have hSqBound15 : S.projectedUnitValuation (B ^ 2) = maxCoordValuation S.projectedUnitValuation a ^ 8 := by
     rw [Valuation.map_pow, hB, ← pow_mul]
   have hTwoYLt : S.projectedUnitValuation (2 * y) < S.projectedUnitValuation (B ^ 2) := by
     rw [hSqBound15, Valuation.map_mul]
     exact lt_of_le_of_lt (mul_le_mul' le_rfl hy) (mul_lt_of_lt_one_left hMaxEighthPos h2)
   have hs : a i ^ 8 + a j ^ 8 = B ^ 2 + 2 * y := by rw [← hby]; ring
-  have hs0 : S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 := by
+  have hs0 : S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 := by
     rw [hs, Valuation.map_add_eq_of_lt_left _ hTwoYLt, hSqBound15]
   have hSumEq : S.w d (a i ^ 8 + a j ^ 8) = S.w d B ^ 2 := by
     rw [hs, Valuation.map_add_eq_of_lt_left _ (charP_cube_val_eq S _ _ hTwoYLt d), Valuation.map_pow]
@@ -11894,17 +11894,17 @@ theorem ext_sq_ne_zero {K F : Type} [Field K] [Field F] [Algebra K F]
     rw [eq, Valuation.map_add_eq_of_lt_left _ (charP_cube_val_eq S _ _ hl' d),
       Valuation.map_mul, hSumEq]
   rw [← hDigitEq]
-  have hNormEq42 : n746359 (S.w d) a ≠ 0 := by
+  have hNormEq42 : maxCoordValuation (S.w d) a ≠ 0 := by
     rw [← hi]
     simpa using hai
-  have hp : S.w d (derivativeBracket D a i j) ≤ f670928 D (S.w d) a * n746359 (S.w d) a ^ 2 := by
+  have hp : S.w d (derivativeBracket D a i j) ≤ f670928 D (S.w d) a * maxCoordValuation (S.w d) a ^ 2 := by
     unfold f670928
     rw [div_mul_cancel₀ _ (pow_ne_zero _ hNormEq42)]
     exact Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.w d (derivativeBracket D a q.1 q.2))
       (Finset.mem_univ (i, j))
   rw [map_div₀, Valuation.map_mul, hi, hj, ← sq]
-  calc S.w d (derivativeBracket D a i j) / n746359 (S.w d) a ^ 2
-      ≤ f670928 D (S.w d) a * n746359 (S.w d) a ^ 2 / n746359 (S.w d) a ^ 2 := by
+  calc S.w d (derivativeBracket D a i j) / maxCoordValuation (S.w d) a ^ 2
+      ≤ f670928 D (S.w d) a * maxCoordValuation (S.w d) a ^ 2 / maxCoordValuation (S.w d) a ^ 2 := by
         rw [div_eq_mul_inv, div_eq_mul_inv]
         exact mul_le_mul' hp le_rfl
     _ = f670928 D (S.w d) a := mul_div_cancel_right₀ _ (pow_ne_zero _ hNormEq42)
@@ -11934,22 +11934,22 @@ theorem step_e_bound (translationBound2 : DyadicOcticApproximationBounds) (choic
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
     (hX : X = f670928 D S.projectedUnitValuation a ^ 2) (hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a)
     (hCVarLe2 : ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (d : S.Dir) (hd : ¬ ∃ q, IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) q))
-    (hd' : ¬ ∃ q, e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) :
+    (hd' : ¬ ∃ q, firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) :
     S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) ^ 2 * (a 0 ^ 4 - a 2 ^ 4) * (a 1 ^ 4 - a 2 ^ 4)) ≤ X ∧
       S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) ≤ X := by
-  have hN : n746359 S.projectedUnitValuation a ≠ 0 := by
-    have h0 : S.projectedUnitValuation (a 0) ≤ n746359 S.projectedUnitValuation a :=
+  have hN : maxCoordValuation S.projectedUnitValuation a ≠ 0 := by
+    have h0 : S.projectedUnitValuation (a 0) ≤ maxCoordValuation S.projectedUnitValuation a :=
       Finset.le_sup (f := fun i => S.projectedUnitValuation (a i)) (Finset.mem_univ 0)
     exact ne_of_gt (lt_of_lt_of_le (zero_lt_iff.mpr (by simpa using hs.ne 0)) h0)
   have hT : f670928 D (S.w d) a ^ 4 ≤ X ^ 2 := by
@@ -11998,37 +11998,37 @@ theorem step_e_bound (translationBound2 : DyadicOcticApproximationBounds) (choic
     (le_max_right _ _)
     (le_max_left _ _)
     (by simpa [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hValMul8] using hc (2, true) 3)
-  have hcd : ∀ i, S.w d (a i) = n746359 (S.w d) a → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a := by
+  have hcd : ∀ i, S.w d (a i) = maxCoordValuation (S.w d) a → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a := by
     intro i hi
     by_contra h0
     obtain ⟨maxIndex6, -, hj0⟩ :=
       Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty (fun k => S.projectedUnitValuation (a k))
-    have e0 : n746359 S.projectedUnitValuation a = S.projectedUnitValuation (a maxIndex6) := hj0
+    have e0 : maxCoordValuation S.projectedUnitValuation a = S.projectedUnitValuation (a maxIndex6) := hj0
     have hlt : S.projectedUnitValuation (a i) < S.projectedUnitValuation (a maxIndex6) := by
       rw [← e0]
       exact lt_of_le_of_ne (Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ i)) h0
     have h3 := charP_cube_val_eq S _ _ hlt d
-    have h4 : S.w d (a maxIndex6) ≤ n746359 (S.w d) a :=
+    have h4 : S.w d (a maxIndex6) ≤ maxCoordValuation (S.w d) a :=
       Finset.le_sup (f := fun k => S.w d (a k)) (Finset.mem_univ maxIndex6)
     rw [hi] at h3
     exact lt_irrefl _ (lt_of_lt_of_le h3 h4)
-  have key : ∀ i j, i ≠ j → ∀ B y : F, S.projectedUnitValuation B = n746359 S.projectedUnitValuation a ^ 4 → S.projectedUnitValuation y ≤ n746359 S.projectedUnitValuation a ^ 8 →
-      a i ^ 8 + a j ^ 8 - B ^ 2 = 2 * y → S.w d (a i) = n746359 (S.w d) a →
-      S.w d (a j) = n746359 (S.w d) a → S.w d e * S.w d B ^ 2 ≤ f670928 D (S.w d) a :=
+  have key : ∀ i j, i ≠ j → ∀ B y : F, S.projectedUnitValuation B = maxCoordValuation S.projectedUnitValuation a ^ 4 → S.projectedUnitValuation y ≤ maxCoordValuation S.projectedUnitValuation a ^ 8 →
+      a i ^ 8 + a j ^ 8 - B ^ 2 = 2 * y → S.w d (a i) = maxCoordValuation (S.w d) a →
+      S.w d (a j) = maxCoordValuation (S.w d) a → S.w d e * S.w d B ^ 2 ≤ f670928 D (S.w d) a :=
     fun i j hij B y hB hy hby hi hj => ext_sq_ne_zero S a e i j B y hN hB hy hby he.1
       (he.2 i j hij (hcd i hi) (hcd j hj)).2 d (hs.ne i) hi hj
-  have hle : ∀ i, S.projectedUnitValuation (a i) ≤ n746359 S.projectedUnitValuation a := fun i =>
+  have hle : ∀ i, S.projectedUnitValuation (a i) ≤ maxCoordValuation S.projectedUnitValuation a := fun i =>
     Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ i)
-  have hFourthProdLe : ∀ i j, S.projectedUnitValuation (a i ^ 4 * a j ^ 4) ≤ n746359 S.projectedUnitValuation a ^ 8 := fun i j => by
+  have hFourthProdLe : ∀ i j, S.projectedUnitValuation (a i ^ 4 * a j ^ 4) ≤ maxCoordValuation S.projectedUnitValuation a ^ 8 := fun i j => by
     rw [Valuation.map_mul, Valuation.map_pow, Valuation.map_pow,
       show (8 : ℕ) = 4 + 4 from rfl, pow_add]
     exact mul_le_mul' (pow_le_pow_left' (hle i) 4) (pow_le_pow_left' (hle j) 4)
-  have hPow8Le : ∀ i, S.projectedUnitValuation (a i ^ 8) ≤ n746359 S.projectedUnitValuation a ^ 8 := fun i => by
+  have hPow8Le : ∀ i, S.projectedUnitValuation (a i ^ 8) ≤ maxCoordValuation S.projectedUnitValuation a ^ 8 := fun i => by
     rw [Valuation.map_pow]
     exact pow_le_pow_left' (hle i) 8
-  have hMixedTermOneLe : S.projectedUnitValuation (a 1 ^ 8 - a 0 ^ 8 + a 0 ^ 4 * a 2 ^ 4) ≤ n746359 S.projectedUnitValuation a ^ 8 :=
+  have hMixedTermOneLe : S.projectedUnitValuation (a 1 ^ 8 - a 0 ^ 8 + a 0 ^ 4 * a 2 ^ 4) ≤ maxCoordValuation S.projectedUnitValuation a ^ 8 :=
     Valuation.map_add_le _ (Valuation.map_sub_le _ (hPow8Le 1) (hPow8Le 0)) (hFourthProdLe 0 2)
-  have hMixedTermTwoLe : S.projectedUnitValuation (a 2 ^ 8 - a 0 ^ 8 + a 0 ^ 4 * a 1 ^ 4) ≤ n746359 S.projectedUnitValuation a ^ 8 :=
+  have hMixedTermTwoLe : S.projectedUnitValuation (a 2 ^ 8 - a 0 ^ 8 + a 0 ^ 4 * a 1 ^ 4) ≤ maxCoordValuation S.projectedUnitValuation a ^ 8 :=
     Valuation.map_add_le _ (Valuation.map_sub_le _ (hPow8Le 2) (hPow8Le 0)) (hFourthProdLe 0 1)
   have h01 := key 0 1 (by decide) _ _ h1.1 (hFourthProdLe 0 1) (by ring)
   have h02 := key 0 2 (by decide) _ _ h1.2.1 (hFourthProdLe 0 2) (by ring)
@@ -12038,9 +12038,9 @@ theorem step_e_bound (translationBound2 : DyadicOcticApproximationBounds) (choic
   have h23_2 := key 2 3 (by decide) _ _ h1.1 hMixedTermTwoLe (by linear_combination hs.eq)
   have fin := val_e_le_one (S.w d) e (a 0 ^ 4 - a 1 ^ 4) (a 0 ^ 4 - a 2 ^ 4)
     (a 1 ^ 4 - a 2 ^ 4) (f670928 D (S.w d) a) X
-  by_cases t0 : S.w d (a 0) = n746359 (S.w d) a
-  · by_cases t1 : S.w d (a 1) = n746359 (S.w d) a
-    · by_cases t2 : S.w d (a 2) = n746359 (S.w d) a
+  by_cases t0 : S.w d (a 0) = maxCoordValuation (S.w d) a
+  · by_cases t1 : S.w d (a 1) = maxCoordValuation (S.w d) a
+    · by_cases t2 : S.w d (a 2) = maxCoordValuation (S.w d) a
       · exact fin (h01 t0 t1) (h02 t0 t2) (h12_2 t1 t2) hT
       · have hTermLe20 := comboLast.resolve_left t2
         exact fin (h01 t0 t1) (h13_2 t1 hTermLe20) (h03 t0 hTermLe20) hT
@@ -12093,61 +12093,61 @@ theorem step_e_lt_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
     [CharZero K] [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F)
     (z : K) (X : Γ) (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X)
     (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
-    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
+    (hPairMax : ∀ i j, i ≠ j → max (S.projectedUnitValuation (a i)) (S.projectedUnitValuation (a j)) = maxCoordValuation S.projectedUnitValuation a)
     (hX : X = f670928 D S.projectedUnitValuation a ^ 2) (hjm : normalizedCubicMinorSup D S.projectedUnitValuation S.δ0 a ≤ f670928 D S.projectedUnitValuation a)
     (hCVarLe2 : ∀ k, chartBound5 D S.projectedUnitValuation S.δ0 (kleinFourPermute k a) ≤ S.projectedUnitValuation 2 * f670928 D S.projectedUnitValuation a ^ 2)
-    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4)
-    (e : F) (he : S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+    (h1 : S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4)
+    (e : F) (he : S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a)
     (hK : ∃ c : K, S.projectedUnitValuation (algebraMap K F c) = 1 ∧ S.projectedUnitValuation (algebraMap K F c - 1) = 1 ∧
-      S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation ((a 0 ^ 4 - a 1 ^ 4) - algebraMap K F c * (a 0 ^ 4 - a 2 ^ 4)) < n746359 S.projectedUnitValuation a ^ 4)
+      S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation ((a 0 ^ 4 - a 1 ^ 4) - algebraMap K F c * (a 0 ^ 4 - a 2 ^ 4)) < maxCoordValuation S.projectedUnitValuation a ^ 4)
     (hG : ∀ d, S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) = X) :
-    ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a →
+    ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a →
       ∀ d, S.w d (derivativeBracket D a i j / (a i * a j)) ≤ f670928 D S.projectedUnitValuation a := by
   intro i j hij hi hj d
   obtain ⟨c, hc1, hSelectEq2, hR, hPc⟩ := hK
-  have hai : ∀ k, S.projectedUnitValuation (a k) ≤ n746359 S.projectedUnitValuation a := fun k =>
+  have hai : ∀ k, S.projectedUnitValuation (a k) ≤ maxCoordValuation S.projectedUnitValuation a := fun k =>
     Finset.le_sup (f := fun i => S.projectedUnitValuation (a i)) (Finset.mem_univ k)
-  have hN : n746359 S.projectedUnitValuation a ≠ 0 := by
+  have hN : maxCoordValuation S.projectedUnitValuation a ≠ 0 := by
     intro h0
     have ha0_2 := hai 0
     rw [h0] at ha0_2
     exact hs.ne 0 ((Valuation.zero_iff _).mp (le_antisymm ha0_2 zero_le))
   have h2 : S.projectedUnitValuation (2 : F) < 1 := by simpa using S.small
-  have hMaxFourthNeZero : 0 < n746359 S.projectedUnitValuation a ^ 4 := zero_lt_iff.mpr (pow_ne_zero _ hN)
-  have hMaxEighthPos : 0 < n746359 S.projectedUnitValuation a ^ 8 := zero_lt_iff.mpr (pow_ne_zero _ hN)
-  have h4 : ∀ k, S.projectedUnitValuation (a k ^ 4) ≤ n746359 S.projectedUnitValuation a ^ 4 := fun k => by
+  have hMaxFourthNeZero : 0 < maxCoordValuation S.projectedUnitValuation a ^ 4 := zero_lt_iff.mpr (pow_ne_zero _ hN)
+  have hMaxEighthPos : 0 < maxCoordValuation S.projectedUnitValuation a ^ 8 := zero_lt_iff.mpr (pow_ne_zero _ hN)
+  have h4 : ∀ k, S.projectedUnitValuation (a k ^ 4) ≤ maxCoordValuation S.projectedUnitValuation a ^ 4 := fun k => by
     rw [map_pow]; exact pow_le_pow_left₀ zero_le (hai k) 4
-  have hMulLe33 : ∀ k l, S.projectedUnitValuation (a k ^ 4 * a l ^ 4) ≤ n746359 S.projectedUnitValuation a ^ 8 := fun k l =>
+  have hMulLe33 : ∀ k l, S.projectedUnitValuation (a k ^ 4 * a l ^ 4) ≤ maxCoordValuation S.projectedUnitValuation a ^ 8 := fun k l =>
     calc S.projectedUnitValuation (a k ^ 4 * a l ^ 4) = S.projectedUnitValuation (a k ^ 4) * S.projectedUnitValuation (a l ^ 4) := map_mul _ _ _
-      _ ≤ n746359 S.projectedUnitValuation a ^ 4 * n746359 S.projectedUnitValuation a ^ 4 := mul_le_mul' (h4 k) (h4 l)
-      _ = n746359 S.projectedUnitValuation a ^ 8 := by rw [← pow_add]
-  have hSumLt : S.projectedUnitValuation (a 0 ^ 4 + a 1 ^ 4 + a 2 ^ 4 + a 3 ^ 4) < n746359 S.projectedUnitValuation a ^ 4 := by
+      _ ≤ maxCoordValuation S.projectedUnitValuation a ^ 4 * maxCoordValuation S.projectedUnitValuation a ^ 4 := mul_le_mul' (h4 k) (h4 l)
+      _ = maxCoordValuation S.projectedUnitValuation a ^ 8 := by rw [← pow_add]
+  have hSumLt : S.projectedUnitValuation (a 0 ^ 4 + a 1 ^ 4 + a 2 ^ 4 + a 3 ^ 4) < maxCoordValuation S.projectedUnitValuation a ^ 4 := by
     have e : (a 0 ^ 4 + a 1 ^ 4 + a 2 ^ 4 + a 3 ^ 4) ^ 2 = 2 * (a 1 ^ 4 * a 1 ^ 4 +
         a 2 ^ 4 * a 2 ^ 4 + a 0 ^ 4 * a 1 ^ 4 + a 0 ^ 4 * a 2 ^ 4 + a 0 ^ 4 * a 3 ^ 4 +
         a 1 ^ 4 * a 2 ^ 4 + a 1 ^ 4 * a 3 ^ 4 + a 2 ^ 4 * a 3 ^ 4) := by
       linear_combination hs.eq
     have hu : S.projectedUnitValuation (a 1 ^ 4 * a 1 ^ 4 + a 2 ^ 4 * a 2 ^ 4 + a 0 ^ 4 * a 1 ^ 4 +
         a 0 ^ 4 * a 2 ^ 4 + a 0 ^ 4 * a 3 ^ 4 + a 1 ^ 4 * a 2 ^ 4 + a 1 ^ 4 * a 3 ^ 4 +
-        a 2 ^ 4 * a 3 ^ 4) ≤ n746359 S.projectedUnitValuation a ^ 8 := by
+        a 2 ^ 4 * a 3 ^ 4) ≤ maxCoordValuation S.projectedUnitValuation a ^ 8 := by
       repeat' apply Valuation.map_add_le
       all_goals exact hMulLe33 _ _
-    have hsq : S.projectedUnitValuation (a 0 ^ 4 + a 1 ^ 4 + a 2 ^ 4 + a 3 ^ 4) ^ 2 < (n746359 S.projectedUnitValuation a ^ 4) ^ 2 := by
+    have hsq : S.projectedUnitValuation (a 0 ^ 4 + a 1 ^ 4 + a 2 ^ 4 + a 3 ^ 4) ^ 2 < (maxCoordValuation S.projectedUnitValuation a ^ 4) ^ 2 := by
       rw [← map_pow, e, map_mul, ← pow_mul]
-      calc _ ≤ S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation a ^ 8 := mul_le_mul' le_rfl hu
-        _ < n746359 S.projectedUnitValuation a ^ 8 := mul_lt_of_lt_one_left hMaxEighthPos h2
+      calc _ ≤ S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation a ^ 8 := mul_le_mul' le_rfl hu
+        _ < maxCoordValuation S.projectedUnitValuation a ^ 8 := mul_lt_of_lt_one_left hMaxEighthPos h2
     exact (pow_lt_pow_iff_left₀ zero_le zero_le two_ne_zero).mp hsq
-  have hDivPowLe : ∀ t, S.projectedUnitValuation t ≤ n746359 S.projectedUnitValuation a ^ 4 →
-      S.projectedUnitValuation (a 0 ^ 4 + a 1 ^ 4 + a 2 ^ 4 + a 3 ^ 4 - 2 * t) < n746359 S.projectedUnitValuation a ^ 4 := fun t ht =>
+  have hDivPowLe : ∀ t, S.projectedUnitValuation t ≤ maxCoordValuation S.projectedUnitValuation a ^ 4 →
+      S.projectedUnitValuation (a 0 ^ 4 + a 1 ^ 4 + a 2 ^ 4 + a 3 ^ 4 - 2 * t) < maxCoordValuation S.projectedUnitValuation a ^ 4 := fun t ht =>
     lt_of_le_of_lt (Valuation.map_sub _ _ _) (max_lt hSumLt (by
       rw [map_mul]
-      calc _ ≤ S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation a ^ 4 := mul_le_mul' le_rfl ht
-        _ < n746359 S.projectedUnitValuation a ^ 4 := mul_lt_of_lt_one_left hMaxFourthNeZero h2))
+      calc _ ≤ S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation a ^ 4 := mul_le_mul' le_rfl ht
+        _ < maxCoordValuation S.projectedUnitValuation a ^ 4 := mul_lt_of_lt_one_left hMaxFourthNeZero h2))
   have hwc := charP_e_val_eq S c hc1
   have hc' : S.projectedUnitValuation (algebraMap K F (1 - c)) = 1 := by
     rw [map_sub, map_one, Valuation.map_sub_swap, hSelectEq2]
@@ -12201,8 +12201,8 @@ theorem step_e_lt_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
       have e : (a i ^ 4 - a j ^ 4) ^ 2 - (a i ^ 8 + a j ^ 8) = -(2 * (a i ^ 4 * a j ^ 4)) := by
         ring
       rw [e, Valuation.map_neg, map_mul, hy]
-      calc _ ≤ S.projectedUnitValuation 2 * n746359 S.projectedUnitValuation a ^ 8 := mul_le_mul' le_rfl (hMulLe33 i j)
-        _ < n746359 S.projectedUnitValuation a ^ 8 := mul_lt_of_lt_one_left hMaxEighthPos h2
+      calc _ ≤ S.projectedUnitValuation 2 * maxCoordValuation S.projectedUnitValuation a ^ 8 := mul_le_mul' le_rfl (hMulLe33 i j)
+        _ < maxCoordValuation S.projectedUnitValuation a ^ 8 := mul_lt_of_lt_one_left hMaxEighthPos h2
     exact charP_e_val_lt S h d
   have hE : S.projectedUnitValuation (e * (a i ^ 8 + a j ^ 8)) = f670928 D S.projectedUnitValuation a := by rw [map_mul, hy, he.1]
   have hla : S.w d (derivativeBracket D a i j / (a i * a j)) = S.w d e * S.w d (a 0 ^ 4 - a 2 ^ 4) ^ 2 := by
@@ -12221,30 +12221,30 @@ end Construction13
 theorem step_e_le_bound (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
     (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X) (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a) :
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a) :
     (∃ c : K, S.projectedUnitValuation (algebraMap K F c) = 1 ∧ S.projectedUnitValuation (algebraMap K F c - 1) = 1 ∧
-      S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation ((a 0 ^ 4 - a 1 ^ 4) - algebraMap K F c * (a 0 ^ 4 - a 2 ^ 4)) < n746359 S.projectedUnitValuation a ^ 4) ∧
-    (∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → ∃ κ : K,
+      S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation ((a 0 ^ 4 - a 1 ^ 4) - algebraMap K F c * (a 0 ^ 4 - a 2 ^ 4)) < maxCoordValuation S.projectedUnitValuation a ^ 4) ∧
+    (∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → ∃ κ : K,
       S.projectedUnitValuation (algebraMap K F κ) = f670928 D S.projectedUnitValuation a ∧
       S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - algebraMap K F κ) < f670928 D S.projectedUnitValuation a) := by
-  have hN : n746359 S.projectedUnitValuation a ≠ 0 := by
-    have h0 : S.projectedUnitValuation (a 0) ≤ n746359 S.projectedUnitValuation a :=
+  have hN : maxCoordValuation S.projectedUnitValuation a ≠ 0 := by
+    have h0 : S.projectedUnitValuation (a 0) ≤ maxCoordValuation S.projectedUnitValuation a :=
       Finset.le_sup (f := fun i => S.projectedUnitValuation (a i)) (Finset.mem_univ 0)
     exact ne_of_gt (lt_of_lt_of_le (zero_lt_iff.mpr (by simpa using hs.ne 0)) h0)
   obtain ⟨hPairMax, hX, hjm, hCVarLe2⟩ := Construction13.step_zeta_bound translationBound2 choiceAxiom nondegeneracy4 D S a z X hz hs ht ho hA hB hO
-  have key : (S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4) ∧ ∃ e : F, S.projectedUnitValuation e * n746359 S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a →
-      S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = n746359 S.projectedUnitValuation a ^ 8 ∧
+  have key : (S.projectedUnitValuation (a 0 ^ 4 - a 1 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧ S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation (a 1 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4) ∧ ∃ e : F, S.projectedUnitValuation e * maxCoordValuation S.projectedUnitValuation a ^ 8 = f670928 D S.projectedUnitValuation a ∧ ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a →
+      S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a i ^ 8 + a j ^ 8) = maxCoordValuation S.projectedUnitValuation a ^ 8 ∧
         S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - e * (a i ^ 8 + a j ^ 8)) < f670928 D S.projectedUnitValuation a := by
-    by_cases hBound158 : ∀ i, S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a
+    by_cases hBound158 : ∀ i, S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a
     · have hrAux8 := Construction13.step_sq_bound translationBound2 choiceAxiom nondegeneracy4 D S a z X hz hs ht ho hA hB hO hPairMax hX hjm hCVarLe2 hBound158
       have hStepBound31 := Construction13.step_two_adic_bound translationBound2 choiceAxiom nondegeneracy4 D S a z X hz hs ht ho hA hB hO hPairMax hX hjm hCVarLe2 hBound158
       obtain ⟨hP, hR⟩ := Construction13.step_scaled_bound translationBound2 choiceAxiom nondegeneracy4 D S a z X hz hs ht ho hA hB hO hPairMax hX hjm hCVarLe2 hBound158 hrAux8 hStepBound31
       have hQ := Construction13.step_poly_root_bound translationBound2 choiceAxiom nondegeneracy4 D S a z X hz hs ht ho hA hB hO hPairMax hX hjm hCVarLe2 hBound158 hrAux8 hStepBound31
       exact ⟨⟨hP, hR, hQ⟩, Construction13.step_two_pow_bound translationBound2 choiceAxiom nondegeneracy4 D S a z X hz hs ht ho hA hB hO hPairMax hX hjm hCVarLe2 hBound158 hrAux8 hStepBound31 ⟨hP, hR, hQ⟩⟩
-    · have hk : ∃ k, S.projectedUnitValuation (a k) < n746359 S.projectedUnitValuation a := by
+    · have hk : ∃ k, S.projectedUnitValuation (a k) < maxCoordValuation S.projectedUnitValuation a := by
         push_neg at hBound158
         obtain ⟨k, hk⟩ := hBound158
         exact ⟨k, lt_of_le_of_ne (Finset.le_sup (f := fun i => S.projectedUnitValuation (a i)) (Finset.mem_univ k)) hk⟩
@@ -12255,7 +12255,7 @@ theorem step_e_le_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
   have heRest := he.2
   have hT : f670928 D S.projectedUnitValuation a ≠ 0 := fun h => ht.1.1 (by rw [hX, h]; exact zero_pow two_ne_zero)
   have hXPos18 : 0 < X := zero_lt_iff.mpr ht.1.1
-  have hMaxFourthNeZero : n746359 S.projectedUnitValuation a ^ 4 ≠ 0 := pow_ne_zero _ hN
+  have hMaxFourthNeZero : maxCoordValuation S.projectedUnitValuation a ^ 4 ≠ 0 := pow_ne_zero _ hN
   have hP0 : a 0 ^ 4 - a 1 ^ 4 ≠ 0 := fun h => hMaxFourthNeZero (by rw [← h1.1, h, map_zero])
   have hDiffNeZero2 : a 0 ^ 4 - a 2 ^ 4 ≠ 0 := fun h => hMaxFourthNeZero (by rw [← h1.2.1, h, map_zero])
   have hValEq77 : a 1 ^ 4 - a 2 ^ 4 ≠ 0 := fun h => hMaxFourthNeZero (by rw [← h1.2.2, h, map_zero])
@@ -12273,7 +12273,7 @@ theorem step_e_le_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
     intro d
     by_cases hExistsBad : ∃ q, IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) q)
     · exact Construction13.step_sq_eval_bound translationBound2 choiceAxiom nondegeneracy4 D S a z X hz hs ht ho hA hB hO hPairMax hX hjm hCVarLe2 h1 e he d hExistsBad
-    · by_cases hTwoLtOne4 : ∃ q, e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1
+    · by_cases hTwoLtOne4 : ∃ q, firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1
       · exact Construction13.step_cube_bound translationBound2 choiceAxiom nondegeneracy4 D S a z X hz hs ht ho hA hB hO hPairMax hX hjm hCVarLe2 h1 e he d hExistsBad hTwoLtOne4
       · exact Construction13.step_e_bound translationBound2 choiceAxiom nondegeneracy4 D S a z X hz hs ht ho hA hB hO hPairMax hX hjm hCVarLe2 h1 e he d hExistsBad hTwoLtOne4
   have hProdValEq : ∀ d, S.w d (e ^ 2 * (a 0 ^ 4 - a 1 ^ 4) * (a 0 ^ 4 - a 2 ^ 4) ^ 2 * (a 1 ^ 4 - a 2 ^ 4)) = X := fun d =>
@@ -12454,8 +12454,8 @@ theorem val_b_le_of {F : Type} [Field F] (v : Valuation F Γ) (b : Fin 4 → F) 
 
 theorem val_a_le_of {F : Type} [Field F] (v : Valuation F Γ) (a b : Fin 4 → F)
     (h1 : ∀ k, ∃ l, v (b k) = v (a l)) (h2 : ∀ l, ∃ k, v (a l) = v (b k)) :
-    n746359 v b = n746359 v a := by
-  unfold n746359
+    maxCoordValuation v b = maxCoordValuation v a := by
+  unfold maxCoordValuation
   apply le_antisymm
   · refine Finset.sup_le fun k _ => ?_
     obtain ⟨l, hl⟩ := h1 k
@@ -12468,21 +12468,21 @@ theorem val_a_le_of {F : Type} [Field F] (v : Valuation F Γ) (a b : Fin 4 → F
 
 theorem val_a_lt_of {F : Type} [Field F] (v : Valuation F Γ) (a b : Fin 4 → F)
     (i j : Fin 4) (hij : i ≠ j) (hi : v (b 0) = v (a i)) (hj : v (b 1) = v (a j))
-    (hn : n746359 v b = n746359 v a) (ha : n746359 v a ≠ 0)
-    (hno : ∀ i j, i ≠ j → v (a i) < n746359 v a → v (a j) < n746359 v a → False) : ¬ e721402 v b < 1 := by
+    (hn : maxCoordValuation v b = maxCoordValuation v a) (ha : maxCoordValuation v a ≠ 0)
+    (hno : ∀ i j, i ≠ j → v (a i) < maxCoordValuation v a → v (a j) < maxCoordValuation v a → False) : ¬ firstPairMaxRatio v b < 1 := by
   intro h
-  unfold e721402 at h
+  unfold firstPairMaxRatio at h
   rw [hn, div_lt_one₀ (zero_lt_iff.mpr ha), max_lt_iff, hi, hj] at h
   exact hno i j hij h.1 h.2
 
 theorem step_coeff_lt_bound (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
     (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X) (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
     (hK : (∃ c : K, S.projectedUnitValuation (algebraMap K F c) = 1 ∧ S.projectedUnitValuation (algebraMap K F c - 1) = 1 ∧
-      S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation ((a 0 ^ 4 - a 1 ^ 4) - algebraMap K F c * (a 0 ^ 4 - a 2 ^ 4)) < n746359 S.projectedUnitValuation a ^ 4)) :
-    ∀ d q, ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1 := by
+      S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation ((a 0 ^ 4 - a 1 ^ 4) - algebraMap K F c * (a 0 ^ 4 - a 2 ^ 4)) < maxCoordValuation S.projectedUnitValuation a ^ 4)) :
+    ∀ d q, ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1 := by
   intro d
   obtain ⟨c, hc1, hSelectEq2, hB0, hlt⟩ := hK
   have h2 : S.w d 2 < 1 := by
@@ -12509,24 +12509,24 @@ theorem step_coeff_lt_bound (translationBound2 : DyadicOcticApproximationBounds)
         S.w d (a 0 ^ 4 - a 2 ^ 4) := by
       rw [map_mul, hcSubOne, one_mul]
     rw [e, Valuation.map_add_eq_of_lt_left _ (by rw [h']; exact hlt'), h']
-  have hle : ∀ k, S.w d (a k) ≤ n746359 (S.w d) a := fun k =>
+  have hle : ∀ k, S.w d (a k) ≤ maxCoordValuation (S.w d) a := fun k =>
     Finset.le_sup (f := fun i => S.w d (a i)) (Finset.mem_univ k)
-  have hnA : n746359 (S.w d) a ≠ 0 := by
+  have hnA : maxCoordValuation (S.w d) a ≠ 0 := by
     intro h
     have := hle 0
     rw [h] at this
     exact hs.ne 0 ((Valuation.zero_iff _).mp (le_antisymm this zero_le))
-  have hno : ∀ i j, i ≠ j → S.w d (a i) < n746359 (S.w d) a → S.w d (a j) < n746359 (S.w d) a →
+  have hno : ∀ i j, i ≠ j → S.w d (a i) < maxCoordValuation (S.w d) a → S.w d (a j) < maxCoordValuation (S.w d) a →
       False := by
     intro i j hij hi hj
     obtain ⟨m, -, hm⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun i => S.w d (a i))
-    refine val_b_le_of (S.w d) (fun k => a k ^ 4) (n746359 (S.w d) a ^ 4) (pow_ne_zero _ hnA)
+    refine val_b_le_of (S.w d) (fun k => a k ^ 4) (maxCoordValuation (S.w d) a ^ 4) (pow_ne_zero _ hnA)
       h2 (fun k => ?_) ⟨m, ?_⟩ ?_ e1 hValFactor i j hij ?_ ?_
     · simp only [map_pow]
       exact pow_le_pow_left₀ zero_le (hle k) 4
     · simp only [map_pow]
-      have hm' : n746359 (S.w d) a = S.w d (a m) := hm
+      have hm' : maxCoordValuation (S.w d) a = S.w d (a m) := hm
       rw [hm']
     · have := hs.eq
       linear_combination this
@@ -12657,8 +12657,8 @@ theorem ext_eval_zeta_val {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem val_a_le_one {F : Type} [Field F] (w : Valuation F Γ) (a b : Fin 4 → F)
     (σ : Fin 4 → Fin 4) (hσ : Function.Bijective σ) (hb : ∀ k, w (b k) = w (a (σ k))) :
-    n746359 w b = n746359 w a := by
-  unfold n746359
+    maxCoordValuation w b = maxCoordValuation w a := by
+  unfold maxCoordValuation
   apply le_antisymm
   · exact Finset.sup_le fun k _ => by
       rw [hb]
@@ -12669,9 +12669,9 @@ theorem val_a_le_one {F : Type} [Field F] (w : Valuation F Γ) (a b : Fin 4 → 
       exact Finset.le_sup (f := fun i => w (b i)) (Finset.mem_univ j)
 
 theorem val_b_le_one {F : Type} [Field F] (w : Valuation F Γ) (b : Fin 4 → F)
-    (N : Γ) (hN : N ≠ 0) (hnA : n746359 w b = N) (h0 : w (b 0) ≤ N) (h1 : w (b 1) ≤ N)
-    (h : ¬ e721402 w b < 1) : w (b 0) = N ∨ w (b 1) = N := by
-  unfold e721402 at h
+    (N : Γ) (hN : N ≠ 0) (hnA : maxCoordValuation w b = N) (h0 : w (b 0) ≤ N) (h1 : w (b 1) ≤ N)
+    (h : ¬ firstPairMaxRatio w b < 1) : w (b 0) = N ∨ w (b 1) = N := by
+  unfold firstPairMaxRatio at h
   rw [hnA, div_lt_one₀ (zero_lt_iff.mpr hN), not_lt] at h
   rcases max_choice (w (b 0)) (w (b 1)) with e | e
   · rw [e] at h
@@ -12701,15 +12701,15 @@ theorem ext_pair_val_le {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem step_pair_bound (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
     (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X) (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
     (hK : (∃ c : K, S.projectedUnitValuation (algebraMap K F c) = 1 ∧ S.projectedUnitValuation (algebraMap K F c - 1) = 1 ∧
-      S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation ((a 0 ^ 4 - a 1 ^ 4) - algebraMap K F c * (a 0 ^ 4 - a 2 ^ 4)) < n746359 S.projectedUnitValuation a ^ 4) ∧
-    (∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → ∃ κ : K,
+      S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation ((a 0 ^ 4 - a 1 ^ 4) - algebraMap K F c * (a 0 ^ 4 - a 2 ^ 4)) < maxCoordValuation S.projectedUnitValuation a ^ 4) ∧
+    (∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → ∃ κ : K,
       S.projectedUnitValuation (algebraMap K F κ) = f670928 D S.projectedUnitValuation a ∧
       S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - algebraMap K F κ) < f670928 D S.projectedUnitValuation a))
-    (hF : ∀ d q, ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) :
+    (hF : ∀ d q, ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) :
     ∀ d q, ¬ IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) q) := by
   intro d q0 hDiffNeZero2
   have hNonzero : ∀ i, a i ≠ 0 := hs.ne
@@ -12719,13 +12719,13 @@ theorem step_pair_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
     apply hX
     have : X ^ 2 = 0 := by rw [hB, h0]; simp
     exact pow_eq_zero_iff (by norm_num) |>.mp this
-  have hN : n746359 (S.w d) a ≠ 0 := by
+  have hN : maxCoordValuation (S.w d) a ≠ 0 := by
     intro h0
-    have : S.w d (a 0) ≤ n746359 (S.w d) a :=
+    have : S.w d (a 0) ≤ maxCoordValuation (S.w d) a :=
       Finset.le_sup (f := fun i => S.w d (a i)) (Finset.mem_univ 0)
     rw [h0] at this
     exact hNonzero 0 (by simpa using le_antisymm this zero_le)
-  have hsub : ∀ k, S.projectedUnitValuation (a k) ≠ n746359 S.projectedUnitValuation a → S.w d (a k) ≠ n746359 (S.w d) a := by
+  have hsub : ∀ k, S.projectedUnitValuation (a k) ≠ maxCoordValuation S.projectedUnitValuation a → S.w d (a k) ≠ maxCoordValuation (S.w d) a := by
     intro k hk
     obtain ⟨m, -, hm⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty
       (fun i => S.projectedUnitValuation (a i))
@@ -12735,8 +12735,8 @@ theorem step_pair_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
     have h2 := ext_coeff_le_bound S d h1
     exact ne_of_lt (lt_of_lt_of_le h2
       (Finset.le_sup (f := fun i => S.w d (a i)) (Finset.mem_univ m)))
-  have hG : ∀ q, S.w d (selectedColumn a (algebraMap K F z) q 0) = n746359 (S.w d) a ∨
-      S.w d (selectedColumn a (algebraMap K F z) q 1) = n746359 (S.w d) a := by
+  have hG : ∀ q, S.w d (selectedColumn a (algebraMap K F z) q 0) = maxCoordValuation (S.w d) a ∨
+      S.w d (selectedColumn a (algebraMap K F z) q 1) = maxCoordValuation (S.w d) a := by
     intro q
     obtain ⟨σ, hσ, hwb, -⟩ := ext_eval_zeta_val D (S.w d) a z hz q
     have hnA := val_a_le_one (S.w d) a _ σ hσ hwb
@@ -12747,7 +12747,7 @@ theorem step_pair_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
       exact Finset.le_sup (f := fun i => S.w d (a i)) (Finset.mem_univ _)
   have hzUnit : S.w d (algebraMap K F z) = 1 :=
     val_zeta_le_of _ (by rw [← map_pow, hz, map_neg, map_one])
-  have hOneOfPairMax : ∀ k l, k ≠ l → S.w d (a k) = n746359 (S.w d) a ∨ S.w d (a l) = n746359 (S.w d) a := by
+  have hOneOfPairMax : ∀ k l, k ≠ l → S.w d (a k) = maxCoordValuation (S.w d) a ∨ S.w d (a l) = maxCoordValuation (S.w d) a := by
     have e1 := hG (0, false)
     have e2 := hG (1, false)
     have hValFactor := hG (2, false)
@@ -12755,14 +12755,14 @@ theorem step_pair_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
     have hPairOneThree2 := hG (1, true)
     have hPairTwoOne := hG (2, true)
     simp [selectedColumn, homogeneous_vanish_of_generic, reorderCoordinates, swapPairs3, hzUnit] at e1 e2 hValFactor hSqSq2 hPairOneThree2 hPairTwoOne
-    exact fin4_exists_of_pairs (P := fun i => S.w d (a i) = n746359 (S.w d) a) e1 e2 hValFactor hSqSq2 hPairOneThree2 hPairTwoOne
-  have hPairMaxCase : ∀ i j, i ≠ j → S.w d (a i) = n746359 (S.w d) a → S.w d (a j) = n746359 (S.w d) a →
-      f670928 D S.projectedUnitValuation a * n746359 (S.w d) a ^ 2 ≤ S.w d (derivativeBracket D a i j) := by
+    exact fin4_exists_of_pairs (P := fun i => S.w d (a i) = maxCoordValuation (S.w d) a) e1 e2 hValFactor hSqSq2 hPairOneThree2 hPairTwoOne
+  have hPairMaxCase : ∀ i j, i ≠ j → S.w d (a i) = maxCoordValuation (S.w d) a → S.w d (a j) = maxCoordValuation (S.w d) a →
+      f670928 D S.projectedUnitValuation a * maxCoordValuation (S.w d) a ^ 2 ≤ S.w d (derivativeBracket D a i j) := by
     intro i j hij hi hj
-    have hiMax : S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a := by
+    have hiMax : S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a := by
       by_contra h
       exact hsub i h hi
-    have hj0 : S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a := by
+    have hj0 : S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a := by
       by_contra h
       exact hsub j h hj
     obtain ⟨κ, hκ, hl⟩ := hK.2 i j hij hiMax hj0
@@ -12772,14 +12772,14 @@ theorem step_pair_bound (translationBound2 : DyadicOcticApproximationBounds) (ch
     obtain ⟨σ, hσ, hwb, hComboBound⟩ := ext_eval_zeta_val D (S.w d) a z hz q
     have hnA := val_a_le_one (S.w d) a _ σ hσ hwb
     have hnn : o153732 D (S.w d) (selectedColumn a (algebraMap K F z) q) =
-        max (S.w d (derivativeBracket D a (σ 0) (σ 1))) (S.w d (derivativeBracket D a (σ 2) (σ 3))) / n746359 (S.w d) a ^ 2 := by
+        max (S.w d (derivativeBracket D a (σ 0) (σ 1))) (S.w d (derivativeBracket D a (σ 2) (σ 3))) / maxCoordValuation (S.w d) a ^ 2 := by
       unfold o153732
       rw [hnA, hComboBound, hComboBound]
     rw [hnn, le_div_iff₀ (zero_lt_iff.mpr (pow_ne_zero 2 hN))]
-    by_cases hComboFirstLe : S.w d (a (σ 0)) = n746359 (S.w d) a ∧ S.w d (a (σ 1)) = n746359 (S.w d) a
+    by_cases hComboFirstLe : S.w d (a (σ 0)) = maxCoordValuation (S.w d) a ∧ S.w d (a (σ 1)) = maxCoordValuation (S.w d) a
     · exact le_trans (hPairMaxCase _ _ (hσ.1.ne (by decide)) hComboFirstLe.1 hComboFirstLe.2) (le_max_left _ _)
-    · have hx : ∃ x, ¬ S.w d (a x) = n746359 (S.w d) a ∧ x ≠ σ 2 ∧ x ≠ σ 3 := by
-        by_cases h0 : S.w d (a (σ 0)) = n746359 (S.w d) a
+    · have hx : ∃ x, ¬ S.w d (a x) = maxCoordValuation (S.w d) a ∧ x ≠ σ 2 ∧ x ≠ σ 3 := by
+        by_cases h0 : S.w d (a (σ 0)) = maxCoordValuation (S.w d) a
         · exact ⟨σ 1, fun h => hComboFirstLe ⟨h0, h⟩, hσ.1.ne (by decide), hσ.1.ne (by decide)⟩
         · exact ⟨σ 0, h0, hσ.1.ne (by decide), hσ.1.ne (by decide)⟩
       obtain ⟨x, hx, hx2, hx3⟩ := hx
@@ -12854,7 +12854,7 @@ theorem ext_final_val_lt {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem ext_final_root_unique {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (d : S.Dir) (a : Fin 4 → F) (ha : ∀ i, a i ≠ 0)
-    (i : Fin 4) (hi : S.w d (a i) = n746359 (S.w d) a) : S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a := by
+    (i : Fin 4) (hi : S.w d (a i) = maxCoordValuation (S.w d) a) : S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a := by
   apply le_antisymm (Finset.le_sup (f := fun k => S.projectedUnitValuation (a k)) (Finset.mem_univ i))
   apply Finset.sup_le
   intro k _
@@ -12863,10 +12863,10 @@ theorem ext_final_root_unique {K F : Type} [Field K] [Field F] [Algebra K F]
   exact Finset.le_sup (f := fun k => S.w d (a k)) (Finset.mem_univ k)
 
 theorem val_a_final_le {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F)
-    (i j : Fin 4) (h : n746359 w a ≤ max (w (a i)) (w (a j))) :
-    w (a i) = n746359 w a ∨ w (a j) = n746359 w a := by
-  have hi : w (a i) ≤ n746359 w a := Finset.le_sup (f := fun k => w (a k)) (Finset.mem_univ i)
-  have hj : w (a j) ≤ n746359 w a := Finset.le_sup (f := fun k => w (a k)) (Finset.mem_univ j)
+    (i j : Fin 4) (h : maxCoordValuation w a ≤ max (w (a i)) (w (a j))) :
+    w (a i) = maxCoordValuation w a ∨ w (a j) = maxCoordValuation w a := by
+  have hi : w (a i) ≤ maxCoordValuation w a := Finset.le_sup (f := fun k => w (a k)) (Finset.mem_univ i)
+  have hj : w (a j) ≤ maxCoordValuation w a := Finset.le_sup (f := fun k => w (a k)) (Finset.mem_univ j)
   rcases max_choice (w (a i)) (w (a j)) with e | e
   · rw [e] at h
     exact Or.inl (le_antisymm hi h)
@@ -12874,16 +12874,16 @@ theorem val_a_final_le {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → 
     exact Or.inr (le_antisymm hj h)
 
 theorem val_a_final_lt {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F)
-    (ha : a 0 ≠ 0) (h : ¬ e721402 w a < 1) : n746359 w a ≤ max (w (a 0)) (w (a 1)) := by
-  have hpos : 0 < n746359 w a :=
+    (ha : a 0 ≠ 0) (h : ¬ firstPairMaxRatio w a < 1) : maxCoordValuation w a ≤ max (w (a 0)) (w (a 1)) := by
+  have hpos : 0 < maxCoordValuation w a :=
     lt_of_lt_of_le (zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr ha))
       (Finset.le_sup (f := fun k => w (a k)) (Finset.mem_univ 0))
-  unfold e721402 at h
+  unfold firstPairMaxRatio at h
   rw [div_lt_one₀ hpos] at h
   exact not_lt.mp h
 
 theorem val_a_final_eq {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → F) :
-    n746359 w a ≤ n746359 w (swapPairs3 a) := by
+    maxCoordValuation w a ≤ maxCoordValuation w (swapPairs3 a) := by
   apply Finset.sup_le
   intro k _
   have e : a k = swapPairs3 a (k + 2) := by fin_cases k <;> rfl
@@ -12893,11 +12893,11 @@ theorem val_a_final_eq {F : Type} [Field F] (w : Valuation F Γ) (a : Fin 4 → 
 theorem ext_final_root_exists {K F : Type} [Field K] [Field F] [Algebra K F]
     {D : Derivation K F F} (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (X : Γ) (ha : ∀ i, a i ≠ 0)
     (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hK : ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → ∃ κ : K,
+    (hK : ∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → ∃ κ : K,
       S.projectedUnitValuation (algebraMap K F κ) = f670928 D S.projectedUnitValuation a ∧
       S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - algebraMap K F κ) < f670928 D S.projectedUnitValuation a)
-    (d : S.Dir) (i j : Fin 4) (hij : i ≠ j) (hi : S.w d (a i) = n746359 (S.w d) a)
-    (hj : S.w d (a j) = n746359 (S.w d) a) : X ^ 2 ≤ f670928 D (S.w d) a ^ 4 := by
+    (d : S.Dir) (i j : Fin 4) (hij : i ≠ j) (hi : S.w d (a i) = maxCoordValuation (S.w d) a)
+    (hj : S.w d (a j) = maxCoordValuation (S.w d) a) : X ^ 2 ≤ f670928 D (S.w d) a ^ 4 := by
   rw [hB]
   apply pow_le_pow_left'
   obtain ⟨κ, hκ, hr⟩ :=
@@ -12916,11 +12916,11 @@ theorem ext_final_root_exists {K F : Type} [Field K] [Field F] [Algebra K F]
     · exact ext_final_val_lt S d hz hKappaVal4 (by rw [hκ]; exact hr)
   have hComboBound : derivativeBracket D a i j = derivativeBracket D a i j / (a i * a j) * (a i * a j) :=
     (div_mul_cancel₀ _ (mul_ne_zero (ha i) (ha j))).symm
-  have hN : n746359 (S.w d) a ≠ 0 := hi ▸ (Valuation.ne_zero_iff _).mpr (ha i)
+  have hN : maxCoordValuation (S.w d) a ≠ 0 := hi ▸ (Valuation.ne_zero_iff _).mpr (ha i)
   rw [← hκ, ← hKappaEq, ← hwr]
   unfold f670928
   rw [le_div_iff₀ (zero_lt_iff.mpr (pow_ne_zero 2 hN))]
-  calc S.w d (derivativeBracket D a i j / (a i * a j)) * n746359 (S.w d) a ^ 2 = S.w d (derivativeBracket D a i j) := by
+  calc S.w d (derivativeBracket D a i j / (a i * a j)) * maxCoordValuation (S.w d) a ^ 2 = S.w d (derivativeBracket D a i j) := by
         rw [hComboBound, map_mul, map_mul, hi, hj, sq, div_mul_cancel₀ _ (mul_ne_zero (ha i) (ha j))]
     _ ≤ _ := Finset.le_sup (f := fun q : Fin 4 × Fin 4 => S.w d (derivativeBracket D a q.1 q.2))
         (Finset.mem_univ (i, j))
@@ -12928,15 +12928,15 @@ theorem ext_final_root_exists {K F : Type} [Field K] [Field F] [Algebra K F]
 theorem step_final_bound (translationBound2 : DyadicOcticApproximationBounds) (choiceAxiom : Choice) (nondegeneracy4 : SelectionNondegeneracy) {K F : Type} [Field K] [IsAlgClosed K] [CharZero K]
     [Field F] [Algebra K F] (D : Derivation K F F) (S : DirectionalValuationSystem 2 K F D) (a : Fin 4 → F) (z : K) (X : Γ)
     (hz : z ^ 8 = -1) (hs : NondegenerateSolution D a) (ht : Top S a (algebraMap K F z) X) (ho : IsSelectionBound D S.projectedUnitValuation S.δ0 a (algebraMap K F z) X)
-    (hA : ∀ q, ¬ e721402 S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
-    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a)
+    (hA : ∀ q, ¬ firstPairMaxRatio S.projectedUnitValuation (selectedColumn a (algebraMap K F z) q) < 1) (hB : X ^ 2 = f670928 D S.projectedUnitValuation a ^ 4)
+    (hO : ¬ ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a)
     (hK : (∃ c : K, S.projectedUnitValuation (algebraMap K F c) = 1 ∧ S.projectedUnitValuation (algebraMap K F c - 1) = 1 ∧
-      S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = n746359 S.projectedUnitValuation a ^ 4 ∧
-      S.projectedUnitValuation ((a 0 ^ 4 - a 1 ^ 4) - algebraMap K F c * (a 0 ^ 4 - a 2 ^ 4)) < n746359 S.projectedUnitValuation a ^ 4) ∧
-    (∀ i j, i ≠ j → S.projectedUnitValuation (a i) = n746359 S.projectedUnitValuation a → S.projectedUnitValuation (a j) = n746359 S.projectedUnitValuation a → ∃ κ : K,
+      S.projectedUnitValuation (a 0 ^ 4 - a 2 ^ 4) = maxCoordValuation S.projectedUnitValuation a ^ 4 ∧
+      S.projectedUnitValuation ((a 0 ^ 4 - a 1 ^ 4) - algebraMap K F c * (a 0 ^ 4 - a 2 ^ 4)) < maxCoordValuation S.projectedUnitValuation a ^ 4) ∧
+    (∀ i j, i ≠ j → S.projectedUnitValuation (a i) = maxCoordValuation S.projectedUnitValuation a → S.projectedUnitValuation (a j) = maxCoordValuation S.projectedUnitValuation a → ∃ κ : K,
       S.projectedUnitValuation (algebraMap K F κ) = f670928 D S.projectedUnitValuation a ∧
       S.projectedUnitValuation (derivativeBracket D a i j / (a i * a j) - algebraMap K F κ) < f670928 D S.projectedUnitValuation a))
-    (hF : ∀ d q, ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
+    (hF : ∀ d q, ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1)
     (hG : ∀ d q, ¬ IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) q)) :
     ∀ d, X ^ 2 ≤ f670928 D (S.w d) a ^ 4 := by
   intro d
@@ -12948,7 +12948,7 @@ theorem step_final_bound (translationBound2 : DyadicOcticApproximationBounds) (c
   rw [e0] at hComboFirstLe
   rw [e1] at h23
   have hPairZeroOne3 := val_a_final_le (S.w d) a 0 1 (val_a_final_lt (S.w d) a (ha 0) hComboFirstLe)
-  have hPairTwoThree : S.w d (a 2) = n746359 (S.w d) a ∨ S.w d (a 3) = n746359 (S.w d) a := by
+  have hPairTwoThree : S.w d (a 2) = maxCoordValuation (S.w d) a ∨ S.w d (a 3) = maxCoordValuation (S.w d) a := by
     apply val_a_final_le (S.w d) a 2 3
     exact le_trans (val_a_final_eq (S.w d) a)
       (val_a_final_lt (S.w d) (swapPairs3 a) (ha 2) h23)
@@ -12965,10 +12965,10 @@ theorem main_frame_reduction : Hypotheses2 SegmentOutputsTransfer := by
   intro translationBound2 choiceAxiom nondegeneracy4 K F _ _ _ _ _ D S a z X hz hs ht ho
   have hA := main_frame_reduction.step_height_bound translationBound2 choiceAxiom nondegeneracy4 D S a z X hz hs ht ho
   have hB := main_frame_reduction.step_coeff_bound translationBound2 choiceAxiom nondegeneracy4 D S a z X hz hs ht ho hA
-  have key : (∀ d q, ¬ e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) ∧
+  have key : (∀ d q, ¬ firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1) ∧
       (∀ d, ¬ ∃ q, IsAdmissibleBlock D (S.w d) (S.δ d) (selectedColumn a (algebraMap K F z) q)) ∧
       ∀ d, X ^ 2 ≤ f670928 D (S.w d) a ^ 4 := by
-    by_cases hO : ∀ i j, S.projectedUnitValuation (a i - a j) < n746359 S.projectedUnitValuation a
+    by_cases hO : ∀ i j, S.projectedUnitValuation (a i - a j) < maxCoordValuation S.projectedUnitValuation a
     · have hC := main_frame_reduction.step_disc_bound translationBound2 choiceAxiom nondegeneracy4 D S a z X hz hs ht ho hA hB hO
       have hD := main_frame_reduction.step_char_bound translationBound2 choiceAxiom nondegeneracy4 D S a z X hz hs ht ho hA hB hO hC
       exact ⟨hC, fun d ⟨q, hq⟩ => (hD d).1 q hq, fun d => (hD d).2⟩
@@ -12979,7 +12979,7 @@ theorem main_frame_reduction : Hypotheses2 SegmentOutputsTransfer := by
       exact ⟨hF, fun d ⟨q, hq⟩ => hG d q hq, hH⟩
   intro d
   refine main_frame_reduction.segment_outputs_of_top_no_admissible_block S a _ X ht key.2.1 (fun d => ?_) d
-  have h2 : ¬ ∃ q, e721402 (S.w d) (selectedColumn a (algebraMap K F z) q) < 1 := fun ⟨q, hq⟩ => key.1 d q hq
+  have h2 : ¬ ∃ q, firstPairMaxRatio (S.w d) (selectedColumn a (algebraMap K F z) q) < 1 := fun ⟨q, hq⟩ => key.1 d q hq
   unfold selectedPrimaryBoundSquared
   rw [dif_neg (key.2.1 d), dif_neg h2]
   exact le_trans (key.2.2 d) (pow_le_pow_left' (le_max_left _ _) 4)

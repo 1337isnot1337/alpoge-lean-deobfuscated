@@ -18,10 +18,10 @@ variable {R Q : Type} [CommRing R] [CommRing Q] (δ : W.GaussianFiltrationData v
 theorem slotDegree (r : W.AdmissibleSubring v.V M δ.j (δ.S.map Ψ.toRingHom)) (fx : ∀ a ∈ W.S δ.j, Ψ a = a) {x₀ : R →+* v.V}
     (h : ∀ a : δ.S, W.consistentBlockSum y (Ψ a) (x₀ (δ.lam a))) : ∃ δ' : W.GaussianFiltrationData v M R, δ.Condition δ' (.id R) ∧
       ∀ (x : R →+* v.V) y, (∀ a : δ.S, W.consistentBlockSum y (Ψ a) (x (δ.lam a))) → δ'.FieldInequalityAt x y := by
-  have e : (δ.lam.comp (e721402 δ.S Ψ.toRingHom).symm.toRingHom).comp (inclusion r.le) = δ.φ := RingHom.ext fun a =>
+  have e : (δ.lam.comp (subringEquivMap δ.S Ψ.toRingHom).symm.toRingHom).comp (inclusion r.le) = δ.φ := RingHom.ext fun a =>
     congrArg δ.lam (Subtype.ext (Ψ.injective ((equivMap_symm_apply (f := Ψ.toRingHom) _).trans (fx a a.2).symm)))
   have q : ∀ (x : R →+* v.V) y, (∀ a : δ.S, W.consistentBlockSum y (Ψ a) (x (δ.lam a))) →
-      W.CoordinateFamily y ((flattenMatrix v x).comp (δ.lam.comp (e721402 δ.S Ψ.toRingHom).symm.toRingHom)) := fun x y h a => by
+      W.CoordinateFamily y ((flattenMatrix v x).comp (δ.lam.comp (subringEquivMap δ.S Ψ.toRingHom).symm.toRingHom)) := fun x y h a => by
     rw [← equivMap_symm_apply a]; exact h _
   exact ⟨⟨δ.j, _, r, δ.wittAdditionPullback, _, δ.g, e.symm ▸ δ.inducedMap, e.symm ▸ δ.iso, x₀, y, q _ _ h⟩, ⟨rfl, rfl, fun a => DFunLike.congr_fun e a⟩, q⟩
 theorem isAlgebraic_int_image_of_algebraic (μ : S →+* R) {b : S} {c : AlgNumbers} (e : b.1 = algebraMap _ _ c) : IsAlgebraic ℤ (μ b) :=
@@ -68,11 +68,11 @@ theorem valuation_point_comparison_holds (torsion_bound_of_projection_inputs : U
     obtain ⟨Ψ, t⟩ := A.act σ _ _ _ (fixes_field_of_valuation_fixed A P h) k
     have r := lowRank_map_automorphism A P δ.hModLoc h k t
     have fx : ∀ a ∈ W.S δ.j, Ψ a = a := S_le_eqLocus A (fixes_field_of_valuation_fixed A P h) t
-    obtain ⟨y₁, g⟩ := (q.2.2 _ _ _ ((flattenMatrix v x).comp (δ.lam.comp (e721402 δ.S Ψ.toRingHom).symm.toRingHom)) r).1 fun b c' f =>
+    obtain ⟨y₁, g⟩ := (q.2.2 _ _ _ ((flattenMatrix v x).comp (δ.lam.comp (subringEquivMap δ.S Ψ.toRingHom).symm.toRingHom)) r).1 fun b c' f =>
       (e _ (mapAlgebraic σ.symm c') (Ψ.injective ((equivMap_symm_apply b).trans (f.trans (t.cs _ c' (σ.apply_symm_apply _).symm).symm)))).trans
         (σ.apply_symm_apply _)
     have g' : ∀ a : δ.S, W.consistentBlockSum y₁ (Ψ a) (x (δ.lam a)) := fun a => by
-      have : W.consistentBlockSum y₁ (Ψ a) (x (δ.lam ((e721402 δ.S Ψ.toRingHom).symm (e721402 δ.S _ a)))) := g (e721402 δ.S Ψ.toRingHom a)
+      have : W.consistentBlockSum y₁ (Ψ a) (x (δ.lam ((subringEquivMap δ.S Ψ.toRingHom).symm (subringEquivMap δ.S _ a)))) := g (subringEquivMap δ.S Ψ.toRingHom a)
       rwa [RingEquiv.symm_apply_apply] at this
     obtain ⟨γ, m, rfl⟩ := ((q.2.1 _).2 y y₁ f).1 fun a => fx a a.2 ▸ g' (inclusion δ.hModLoc.le a)
     have g2 := fun a => (A.hasValue_action_iff m f.mem_hom_iff_intertwines).2 (g' a)

@@ -16,7 +16,7 @@ def isChartPlace (G : Matrix n n ℝ) : Prop := Gᵀ = G ∧ ∀ x, x ≠ 0 → 
 def PolynomialAction (G M : Matrix n n ℝ) (c : ℝ) : Prop := ∀ x, q G (M *ᵥ x) ≤ c * q G x
 def IsIntertwining {F : Type} [CommRing F] (G M M' : Matrix n n F) : Prop := Mᵀ * G = G * M'
 theorem posDef_iff_isPositiveForm : G.PosDef ↔ isChartPlace G := posDef_iff_dotProduct_mulVec
-theorem isChartPlace.o153732 (h : isChartPlace G) (x : n → ℝ) : 0 ≤ q G x := by
+theorem isChartPlace.q_nonneg (h : isChartPlace G) (x : n → ℝ) : 0 ≤ q G x := by
   by_cases z : x = 0
   · simp [q, z]
   · exact (h.2 x z).le
@@ -26,13 +26,13 @@ theorem pull (K : Matrix n n' ℝ) (x y : n' → ℝ) : x ⬝ᵥ (Kᵀ * G * K) 
   rw [← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec x, vecMul_transpose]
 theorem isChartPlace.abs_bilinear_le_add_quadratic (h : isChartPlace G) (x y : n → ℝ) : |x ⬝ᵥ G *ᵥ y| ≤ q G x + q G y := by
   have s : y ⬝ᵥ G *ᵥ x = x ⬝ᵥ G *ᵥ y := by rw [dotProduct_mulVec, ← mulVec_transpose, h.1, dotProduct_comm]
-  have a := h.o153732 (x + y)
-  have b := h.o153732 (x - y)
-  have := h.o153732 x
-  have := h.o153732 y
+  have a := h.q_nonneg (x + y)
+  have b := h.q_nonneg (x - y)
+  have := h.q_nonneg x
+  have := h.q_nonneg y
   simp only [q, mulVec_add, mulVec_sub, add_dotProduct, dotProduct_add, sub_dotProduct, dotProduct_sub, s] at *
   rw [abs_le]; constructor <;> linarith
-theorem PolynomialAction.mono (h : isChartPlace G) (a : PolynomialAction G M c) (l : c ≤ c') : PolynomialAction G M c' := fun x => (a x).trans (mul_le_mul_of_nonneg_right l (h.o153732 x))
+theorem PolynomialAction.mono (h : isChartPlace G) (a : PolynomialAction G M c) (l : c ≤ c') : PolynomialAction G M c' := fun x => (a x).trans (mul_le_mul_of_nonneg_right l (h.q_nonneg x))
 theorem PolynomialAction.mul (a : PolynomialAction G M c) (b : PolynomialAction G N c') (l : 0 ≤ c) : PolynomialAction G (M * N) (c * c') := fun x => by
   rw [← mulVec_mulVec, mul_assoc]; exact (a _).trans (mul_le_mul_of_nonneg_left (b x) l)
 theorem PolynomialAction.neg2 (a : PolynomialAction G M c) : PolynomialAction G (-M) c := fun x => by simpa [q, neg_mulVec, mulVec_neg] using a x
@@ -123,7 +123,7 @@ theorem isChartPlace.mul_eq_zero_of_pow_mul_eq_zero (h : isChartPlace G) (a : Is
     rw [q, ← mulVec_mulVec, a.adjoint_dotProduct, mulVec_mulVec x, mulVec_mulVec x, ih (by rwa [← mul_assoc, ← pow_succ])]; simp
 theorem isChartPlace.eq_zero_of_zsmul_eq_zero (h : isChartPlace G) (a : IsIntertwining G M M) (b : IsIntertwining G M' M') (i : M * M = M) (i' : M' * M' = M') (e : (M + M') * N = 0) : M * N = 0 :=
   PolynomialAction.eq_zero_of_bound_zero h fun x => by
-    have := h.o153732 (M' *ᵥ N *ᵥ x)
+    have := h.q_nonneg (M' *ᵥ N *ᵥ x)
     have z := congrArg (fun W => (N *ᵥ x) ⬝ᵥ G *ᵥ W *ᵥ x) e
     rw [q, b.adjoint_dotProduct, mulVec_mulVec _ M' M', i'] at this
     rw [q, ← mulVec_mulVec, a.adjoint_dotProduct, mulVec_mulVec _ M M, i]

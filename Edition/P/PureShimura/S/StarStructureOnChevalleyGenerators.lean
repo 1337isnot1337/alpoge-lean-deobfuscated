@@ -27,7 +27,7 @@ theorem eq_top_of_base_and_generator_mem [FiniteDimensional ℂ L] [IsKilling �
   obtain ⟨S', d⟩ := exists_isCompl S
   obtain ⟨y, m, z, m', rfl⟩ := (LieSubmodule.mem_sup _ _ x).1 (d.sup_eq_top.ge trivial)
   have k : ∀ w ∈ S, ⁅z, w⁆ = 0 := fun w q => d.inf_eq_bot.le ⟨S.lie_mem q, lie_mem_left ℂ L S' z w m'⟩
-  exact ⟨y, m, by rw [add_sub_cancel_left]; exact fun i => ⟨k _ (e721402 i).1, k _ (e721402 i).2⟩⟩
+  exact ⟨y, m, by rw [add_sub_cancel_left]; exact fun i => ⟨k _ (generators_mem_toFamily2 i).1, k _ (generators_mem_toFamily2 i).2⟩⟩
 theorem all (top : ∀ x, ∃ y ∈ toFamily2 e f, x - y ∈ matrixCentralizer e f) (W : Submodule ℂ L) (z : ∀ x ∈ matrixCentralizer e f, x ∈ W) (a : ∀ i, e i ∈ W ∧ f i ∈ W)
     (b : ∀ i, ∀ x ∈ W, ⁅e i, x⁆ ∈ W ∧ ⁅f i, x⁆ ∈ W) (x : L) : x ∈ W := by
   obtain ⟨y, m, q⟩ := top x
@@ -62,7 +62,7 @@ theorem star_mem_generated (m : x ∈ toFamily2 e f) : st x ∈ toFamily2 e f :=
   induction m using lieSpan_induction with
   | mem y m =>
     rcases m with ⟨i, rfl⟩ | ⟨i, rfl⟩
-    exacts [isFormula_set_eq i ▸ LieSubalgebra.smul_mem _ _ (e721402 i).2, (sf i).2.2 ▸ LieSubalgebra.smul_mem _ _ (e721402 i).1]
+    exacts [isFormula_set_eq i ▸ LieSubalgebra.smul_mem _ _ (generators_mem_toFamily2 i).2, (sf i).2.2 ▸ LieSubalgebra.smul_mem _ _ (generators_mem_toFamily2 i).1]
   | zero => simp
   | add _ _ _ _ u v => rw [map_add]; exact add_mem u v
   | smul _ _ _ u => rw [map_smulₛₗ]; exact LieSubalgebra.smul_mem _ _ u
@@ -126,7 +126,7 @@ omit z in
 theorem nsmul_eq_zero_of_mem_kernel [FiniteDimensional ℂ L] [IsKilling ℂ L] (r : IsTranslationBound A e f) (r' : IsTranslationBound A (IsRelated s) fun i => (IsRelated s i)ᵀ) (d : A.det ≠ 0)
     (t : ∀ i, A i i = 2) (ne : ∀ i, e i ≠ 0) (ne' : ∀ i, IsRelated s i ≠ 0) (q : ρ x = 0) : x ∈ matrixCentralizer e f := by
   have inv := LieModule.traceForm_apply_lie_apply ℂ L L
-  suffices ∀ y ∈ toFamily2 e f, ⁅x, y⁆ = 0 from fun i => ⟨this _ (e721402 i).1, this _ (e721402 i).2⟩
+  suffices ∀ y ∈ toFamily2 e f, ⁅x, y⁆ = 0 from fun i => ⟨this _ (generators_mem_toFamily2 i).1, this _ (generators_mem_toFamily2 i).2⟩
   refine fun y m => (IsKilling.killingForm_nondegenerate ℂ L).1 _ fun w => ?_
   obtain ⟨x', a, a'⟩ := top x
   obtain ⟨w', b, b'⟩ := top w

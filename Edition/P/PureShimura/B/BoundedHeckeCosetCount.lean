@@ -64,7 +64,7 @@ def SizeAtMost2 (F : ℕ → ℕ) (R j : ℕ) {l m : Type} (M : Matrix l m ℂ) 
 section
 variable (inducedMap : GroundRelation F) (B : PureShimuraBounds2.ContainsSpecialLinear2 R) {l m n : Type} {M M' : Matrix l m ℂ}
 include inducedMap
-theorem ground_iterate_mono_count {j' : ℕ} (h : j ≤ j' := by omega) : F^[j] R ≤ F^[j'] R := Function.monotone_iterate_of_id_le inducedMap.m768693 h R
+theorem ground_iterate_mono_count {j' : ℕ} (h : j ≤ j' := by omega) : F^[j] R ≤ F^[j'] R := Function.monotone_iterate_of_id_le inducedMap.le_apply_self h R
 theorem SizeAtMost2.up (h : SizeAtMost2 F R j M) {j' : ℕ} (e : j ≤ j' := by omega) : SizeAtMost2 F R j' M := fun a b => (h a b).up (ground_iterate_mono_count inducedMap e)
 include B
 theorem exists_model_with_given_periods (j : ℕ) : 65536 ≤ F^[j] R := le_trans B (ground_iterate_mono_count (j := 0) inducedMap)
@@ -125,8 +125,8 @@ theorem hecke_coset_count_bound_quant (ch : N.BoundedFrobeniusPrime) (t1 : Diago
   have U' := U 1 _ (PureShimuraBounds2.M.valData_to_split hS0Spec) (by decide)
   have hDegreeLtP : M + Fintype.card J * (Finset.univ.sup fun j => (Q j).totalDegree) < p := by
     have hCore : PureShimuraBounds2.ContainsSpecialLinear2 (F R) := exists_model_with_given_periods inducedMap hZBase 1
-    exact U 2 _ (PureShimuraBounds2.M.splitData_mono (PureShimuraBounds2.M.splitData_gt _) ((PureShimuraBounds2.Setup6.ad hCore (PureShimuraBounds2.Setup6.standardProductBasis (hM0DvdM.trans (inducedMap.m768693 R))) (PureShimuraBounds2.Setup6.segmentProfile hCore (PureShimuraBounds2.Setup6.standardProductBasis (by simpa [J] using s1))
-      ((Finset.sup_le fun j _ => lattice_expression_degree_le _ _ _ _).trans (PureShimuraBounds2.Setup6.segmentProfile (j := 0) hCore (PureShimuraBounds2.K.P.eq_zero_of_zsmul_eq_zero hCore) (nR.trans (inducedMap.m768693 R)))))).trans inducedMap.iter_le_of_le_nine)) (by decide)
+    exact U 2 _ (PureShimuraBounds2.M.splitData_mono (PureShimuraBounds2.M.splitData_gt _) ((PureShimuraBounds2.Setup6.ad hCore (PureShimuraBounds2.Setup6.standardProductBasis (hM0DvdM.trans (inducedMap.le_apply_self R))) (PureShimuraBounds2.Setup6.segmentProfile hCore (PureShimuraBounds2.Setup6.standardProductBasis (by simpa [J] using s1))
+      ((Finset.sup_le fun j _ => lattice_expression_degree_le _ _ _ _).trans (PureShimuraBounds2.Setup6.segmentProfile (j := 0) hCore (PureShimuraBounds2.K.P.eq_zero_of_zsmul_eq_zero hCore) (nR.trans (inducedMap.le_apply_self R)))))).trans inducedMap.iter_le_of_le_nine)) (by decide)
   have hRootMem : ∀ {x : ℂ}, flagWeightsSatisfy (F^[2] R) x → x ∈ IsRootOfBoundedPoly v := fun h => U 3 _ (PureShimuraBounds2.M.splitData_mono (fieldInput2.mem_reduction_domain h (exists_model_with_given_periods inducedMap hZBase 2))
     (max_le (ground_iterate_mono_count inducedMap) (Function.iterate_succ_apply' F 2 R).ge)) (by decide)
   have hClosedE : MultiIndex2 (IsRootOfBoundedPoly v) E := fun x y => hRootMem (hSizeBound.up inducedMap (by decide) x y)

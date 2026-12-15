@@ -100,8 +100,8 @@ def minorSup2 (D : Derivation K F F) (w : Valuation F Γ) (a : Fin 4 → F) : Γ
 
 def logDerivDiff2 (D : Derivation K F F) (a : Fin 4 → F) (i j : Fin 4) : F := derivativeBracket D a i j / (a i * a j)
 
-theorem coordinate_sup_eq_max_pair_maxima (w : Valuation F Γ) (a : Fin 4 → F) : n746359 w a = max (firstPairMax w a) (secondPairMax w a) := by
-  unfold n746359 firstPairMax secondPairMax
+theorem coordinate_sup_eq_max_pair_maxima (w : Valuation F Γ) (a : Fin 4 → F) : maxCoordValuation w a = max (firstPairMax w a) (secondPairMax w a) := by
+  unfold maxCoordValuation firstPairMax secondPairMax
   apply le_antisymm
   · apply Finset.sup_le
     intro i _
@@ -119,7 +119,7 @@ theorem pair_normalized_minor_bound_eq_div (w : Valuation F Γ) (a : Fin 4 → F
     (zero_lt_iff.mpr h1) (le_max_left _ _))
   have hn : min (firstPairMax w a) (secondPairMax w a) ≠ 0 := by
     rcases min_choice (firstPairMax w a) (secondPairMax w a) with e | e <;> rw [e] <;> assumption
-  show minorSup2 D w a / n746359 w a ^ 2 / (min (firstPairMax w a) (secondPairMax w a) / n746359 w a) = _
+  show minorSup2 D w a / maxCoordValuation w a ^ 2 / (min (firstPairMax w a) (secondPairMax w a) / maxCoordValuation w a) = _
   rw [coordinate_sup_eq_max_pair_maxima, ← max_mul_min (firstPairMax w a) (secondPairMax w a)]
   field_simp
 
@@ -200,7 +200,7 @@ theorem both_eq_max_of_eighth_diff_lt (w : Valuation F Γ) {x y : F} {N : Γ} (h
     rw [Valuation.map_sub_eq_of_lt_right w hlt, map_pow, hWyEq] at h
     exact lt_irrefl _ h
 
-theorem coordinate_sup_swap_pairs (w : Valuation F Γ) (a : Fin 4 → F) : n746359 w (swapPairs3 a) = n746359 w a := by
+theorem coordinate_sup_swap_pairs (w : Valuation F Γ) (a : Fin 4 → F) : maxCoordValuation w (swapPairs3 a) = maxCoordValuation w a := by
   rw [coordinate_sup_eq_max_pair_maxima, coordinate_sup_eq_max_pair_maxima, max_comm]
   rfl
 
@@ -233,22 +233,22 @@ theorem pair_minor_bounds_of_admissible_block [CharZero F] (w : Valuation F Γ) 
     w (derivativeBracket D b 0 1) < minorSup2 D w b ∧ w (derivativeBracket D b 2 3) < minorSup2 D w b := by
   have hx : ∀ i, 0 < w (b i) := fun i => (Valuation.pos_iff w).mpr (hNonzero i)
   have hm1 : 0 < firstPairMax w b := lt_of_lt_of_le (hx 0) (le_max_left _ _)
-  have hNe : n746359 w b = max (firstPairMax w b) (secondPairMax w b) := coordinate_sup_eq_max_pair_maxima w b
-  have hN : 0 < n746359 w b := by rw [hNe]; exact lt_of_lt_of_le hm1 (le_max_left _ _)
-  have hRhoLe : firstPairMax w b ≤ n746359 w b := hNe ▸ le_max_left _ _
-  have hRhoInvLe : secondPairMax w b ≤ n746359 w b := hNe ▸ le_max_right _ _
+  have hNe : maxCoordValuation w b = max (firstPairMax w b) (secondPairMax w b) := coordinate_sup_eq_max_pair_maxima w b
+  have hN : 0 < maxCoordValuation w b := by rw [hNe]; exact lt_of_lt_of_le hm1 (le_max_left _ _)
+  have hRhoLe : firstPairMax w b ≤ maxCoordValuation w b := hNe ▸ le_max_left _ _
+  have hRhoInvLe : secondPairMax w b ≤ maxCoordValuation w b := hNe ▸ le_max_right _ _
   unfold IsAdmissibleBlock at hR
   split_ifs at hR with hem
-  · have hRhoLt : firstPairMax w b < n746359 w b := by
+  · have hRhoLt : firstPairMax w b < maxCoordValuation w b := by
       have h := hem
-      unfold e721402 at h
+      unfold firstPairMaxRatio at h
       rw [div_lt_iff₀ hN, one_mul] at h
       exact h
-    have h1 : n746359 w b * w (derivativeBracket D b 0 1) < firstPairMax w b * minorSup2 D w b := by
+    have h1 : maxCoordValuation w b * w (derivativeBracket D b 0 1) < firstPairMax w b * minorSup2 D w b := by
       have h := hR.1
-      unfold normalizedFirstMinor e721402 f670928 at h
+      unfold normalizedFirstMinor firstPairMaxRatio f670928 at h
       exact (normalized_lt_iff_mul_lt hN).mp h
-    have hMaxEq20 : secondPairMax w b = n746359 w b := by
+    have hMaxEq20 : secondPairMax w b = maxCoordValuation w b := by
       rcases lt_max_iff.mp (hNe ▸ hRhoLt) with h | h
       · exact absurd h (lt_irrefl _)
       · rw [hNe, max_eq_right h.le]
@@ -259,13 +259,13 @@ theorem pair_minor_bounds_of_admissible_block [CharZero F] (w : Valuation F Γ) 
       refine (w.map_sub _ _).trans (max_le ?_ ?_) <;> rw [map_pow]
       · exact pow_le_pow_left' (le_max_left _ _) 8
       · exact pow_le_pow_left' (le_max_right _ _) 8
-    have hRhoPowLt : firstPairMax w b ^ 8 < n746359 w b ^ 8 := pow_lt_pow_left₀ hRhoLt zero_le (by norm_num)
-    have hPairBound := both_eq_max_of_eighth_diff_lt w (x := b 2) (y := b 3) (N := n746359 w b) hMaxEq20 (by
+    have hRhoPowLt : firstPairMax w b ^ 8 < maxCoordValuation w b ^ 8 := pow_lt_pow_left₀ hRhoLt zero_le (by norm_num)
+    have hPairBound := both_eq_max_of_eighth_diff_lt w (x := b 2) (y := b 3) (N := maxCoordValuation w b) hMaxEq20 (by
       rw [show b 2 ^ 8 - b 3 ^ 8 = octicDifference b by unfold octicDifference; linear_combination -he]
       exact hbe.trans_lt hRhoPowLt)
     have hD := differentiate_octic_eq (D := D) he
-    have hB : n746359 w b ^ 7 * (firstPairMax w b * w (derivativeBracket D b 2 3)) ≤ firstPairMax w b ^ 8 * minorSup2 D w b := by
-      have hMulLt : firstPairMax w b ^ 7 * (n746359 w b * w (derivativeBracket D b 0 1)) < firstPairMax w b ^ 8 * minorSup2 D w b := by
+    have hB : maxCoordValuation w b ^ 7 * (firstPairMax w b * w (derivativeBracket D b 2 3)) ≤ firstPairMax w b ^ 8 * minorSup2 D w b := by
+      have hMulLt : firstPairMax w b ^ 7 * (maxCoordValuation w b * w (derivativeBracket D b 0 1)) < firstPairMax w b ^ 8 * minorSup2 D w b := by
         rw [show firstPairMax w b ^ 8 * minorSup2 D w b = firstPairMax w b ^ 7 * (firstPairMax w b * minorSup2 D w b) by
           rw [pow_succ, mul_assoc]]
         exact mul_lt_mul_of_pos_left h1 (pow_pos hm1 7)
@@ -275,12 +275,12 @@ theorem pair_minor_bounds_of_admissible_block [CharZero F] (w : Valuation F Γ) 
         have hWitness := w.map_add (b 0 ^ 7 * b 3 * derivativeBracket D b 0 1) (octicDifference b * derivativeBracket D b 1 3)
         rw [← eq_add_of_sub_eq' e] at hWitness
         simp only [map_mul, map_pow, hPairBound.1, hPairBound.2, hx1] at hWitness
-        rw [show n746359 w b ^ 7 * (firstPairMax w b * w (derivativeBracket D b 2 3)) =
-          n746359 w b ^ 7 * firstPairMax w b * w (derivativeBracket D b 2 3) from (mul_assoc _ _ _).symm]
+        rw [show maxCoordValuation w b ^ 7 * (firstPairMax w b * w (derivativeBracket D b 2 3)) =
+          maxCoordValuation w b ^ 7 * firstPairMax w b * w (derivativeBracket D b 2 3) from (mul_assoc _ _ _).symm]
         refine hWitness.trans (max_le ?_ ?_)
         · refine le_trans ?_ hMulLt.le
-          rw [show firstPairMax w b ^ 7 * (n746359 w b * w (derivativeBracket D b 0 1)) =
-            firstPairMax w b ^ 7 * n746359 w b * w (derivativeBracket D b 0 1) from (mul_assoc _ _ _).symm]
+          rw [show firstPairMax w b ^ 7 * (maxCoordValuation w b * w (derivativeBracket D b 0 1)) =
+            firstPairMax w b ^ 7 * maxCoordValuation w b * w (derivativeBracket D b 0 1) from (mul_assoc _ _ _).symm]
           exact mul_le_mul' (mul_le_mul' (pow_le_pow_left' (le_max_left _ _) 7) le_rfl) le_rfl
         · exact mul_le_mul' hbe (minor_valuation_le_sup w b 1 3)
       · have hx0 : w (b 0) = firstPairMax w b := (max_eq_left (le_of_not_ge hk)).symm
@@ -288,18 +288,18 @@ theorem pair_minor_bounds_of_admissible_block [CharZero F] (w : Valuation F Γ) 
         have hWitness := w.map_add (b 1 ^ 7 * b 2 * derivativeBracket D b 0 1) (octicDifference b * derivativeBracket D b 0 2)
         rw [← eq_add_of_sub_eq' e] at hWitness
         simp only [map_mul, map_pow, hPairBound.1, hPairBound.2, hx0] at hWitness
-        rw [show n746359 w b ^ 7 * (firstPairMax w b * w (derivativeBracket D b 2 3)) =
-          n746359 w b ^ 7 * firstPairMax w b * w (derivativeBracket D b 2 3) from (mul_assoc _ _ _).symm]
+        rw [show maxCoordValuation w b ^ 7 * (firstPairMax w b * w (derivativeBracket D b 2 3)) =
+          maxCoordValuation w b ^ 7 * firstPairMax w b * w (derivativeBracket D b 2 3) from (mul_assoc _ _ _).symm]
         refine hWitness.trans (max_le ?_ ?_)
         · refine le_trans ?_ hMulLt.le
-          rw [show firstPairMax w b ^ 7 * (n746359 w b * w (derivativeBracket D b 0 1)) =
-            firstPairMax w b ^ 7 * n746359 w b * w (derivativeBracket D b 0 1) from (mul_assoc _ _ _).symm]
+          rw [show firstPairMax w b ^ 7 * (maxCoordValuation w b * w (derivativeBracket D b 0 1)) =
+            firstPairMax w b ^ 7 * maxCoordValuation w b * w (derivativeBracket D b 0 1) from (mul_assoc _ _ _).symm]
           exact mul_le_mul' (mul_le_mul' (pow_le_pow_left' (le_max_right _ _) 7) le_rfl) le_rfl
         · exact mul_le_mul' hbe (minor_valuation_le_sup w b 0 2)
-    have hNPow7Pos : 0 < n746359 w b ^ 7 := pow_pos hN 7
-    have hRhoPow7Lt : firstPairMax w b ^ 7 < n746359 w b ^ 7 := pow_lt_pow_left₀ hRhoLt zero_le (by norm_num)
+    have hNPow7Pos : 0 < maxCoordValuation w b ^ 7 := pow_pos hN 7
+    have hRhoPow7Lt : firstPairMax w b ^ 7 < maxCoordValuation w b ^ 7 := pow_lt_pow_left₀ hRhoLt zero_le (by norm_num)
     have hRightLt : w (derivativeBracket D b 2 3) < minorSup2 D w b := by
-      have h2 : n746359 w b ^ 7 * (firstPairMax w b * w (derivativeBracket D b 2 3)) < n746359 w b ^ 7 * (firstPairMax w b * minorSup2 D w b) := by
+      have h2 : maxCoordValuation w b ^ 7 * (firstPairMax w b * w (derivativeBracket D b 2 3)) < maxCoordValuation w b ^ 7 * (firstPairMax w b * minorSup2 D w b) := by
         refine hB.trans_lt ?_
         rw [show firstPairMax w b ^ 8 * minorSup2 D w b = firstPairMax w b ^ 7 * (firstPairMax w b * minorSup2 D w b) by
           rw [pow_succ, mul_assoc]]
@@ -307,22 +307,22 @@ theorem pair_minor_bounds_of_admissible_block [CharZero F] (w : Valuation F Γ) 
       exact (mul_lt_mul_iff_of_pos_left hm1).mp ((mul_lt_mul_iff_of_pos_left hNPow7Pos).mp h2)
     have A2 : firstPairMax w b * w (derivativeBracket D b 2 3) < secondPairMax w b * minorSup2 D w b := by
       rw [hMaxEq20]
-      have h2 : n746359 w b ^ 7 * (firstPairMax w b * w (derivativeBracket D b 2 3)) < n746359 w b ^ 7 * (n746359 w b * minorSup2 D w b) := by
+      have h2 : maxCoordValuation w b ^ 7 * (firstPairMax w b * w (derivativeBracket D b 2 3)) < maxCoordValuation w b ^ 7 * (maxCoordValuation w b * minorSup2 D w b) := by
         refine hB.trans_lt ?_
-        rw [show n746359 w b ^ 7 * (n746359 w b * minorSup2 D w b) = n746359 w b ^ 8 * minorSup2 D w b by
-          rw [pow_succ (n746359 w b) 7, mul_assoc]]
+        rw [show maxCoordValuation w b ^ 7 * (maxCoordValuation w b * minorSup2 D w b) = maxCoordValuation w b ^ 8 * minorSup2 D w b by
+          rw [pow_succ (maxCoordValuation w b) 7, mul_assoc]]
         exact mul_lt_mul_of_pos_right hRhoPowLt hT
       exact (mul_lt_mul_iff_of_pos_left hNPow7Pos).mp h2
     exact ⟨by rw [hMaxEq20]; exact h1, A2, hLeftLt, hRightLt⟩
-  · have hRhoMulEq : firstPairMax w b = n746359 w b := by
+  · have hRhoMulEq : firstPairMax w b = maxCoordValuation w b := by
       refine le_antisymm hRhoLe ?_
       have h := not_lt.mp hem
-      unfold e721402 at h
+      unfold firstPairMaxRatio at h
       rw [le_div_iff₀ hN, one_mul] at h
       exact h
-    have hRhoEqMax : secondPairMax w b = n746359 w b := by
+    have hRhoEqMax : secondPairMax w b = maxCoordValuation w b := by
       have h := hR.1
-      unfold e721402 at h
+      unfold firstPairMaxRatio at h
       rw [coordinate_sup_swap_pairs] at h
       exact (div_eq_one_iff_eq hN.ne').mp h
     have hnn : max (w (derivativeBracket D b 0 1)) (w (derivativeBracket D b 2 3)) < minorSup2 D w b := by

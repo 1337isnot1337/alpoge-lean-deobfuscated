@@ -18,9 +18,9 @@ theorem AdmissibleData3.hPowSevenLe (h : AdmissibleData3 D c 𝔱 R) : LatticeEx
 theorem poly_indep_of_linear_indep (progression2 : LatticeExpressionJoinBound.BoundedSubspaceCount F) : BoundedWeightEigenbasis F := fun D c 𝔱 R h => (progression2.1 D c 𝔱 R (h.hPowSevenLe sp)).2.2
 include g
 theorem torsionUniformization_of_boundedPoint (h : LatticeExpressionJoinBound.boundedPointAndTorus R D c 𝔱) : AdmissibleData3 D c 𝔱 (F R) :=
-  ⟨isBoundedDatum_mono2 h.1 (g.m768693 R), h.2.1, coords_bounded_mono (LatticeExpressionJoinBound.has_bounded_coords_iff.2 h.2.2.2) (g.m768693 R), (sp R _ 𝔱 h.1.1 h.1.2.1.1).1 h.2.2.1⟩
+  ⟨isBoundedDatum_mono2 h.1 (g.le_apply_self R), h.2.1, coords_bounded_mono (LatticeExpressionJoinBound.has_bounded_coords_iff.2 h.2.2.2) (g.le_apply_self R), (sp R _ 𝔱 h.1.1 h.1.2.1.1).1 h.2.2.1⟩
 theorem bounded_representation_of_integral (hBaseRep : LatticeExpressionJoinBound.ExistsBoundedBaseRep F) : ExistsBoundedBaseRep F := fun D 𝔱 R o h => (hBaseRep D 𝔱 R h.1 (h.hPowSevenLe sp).2.2.1 o).imp fun _ k =>
-  ⟨o, rowSpans_mono h.2.2.2 (g.m768693 R), fun i => LatticeExpressionJoinBound.has_bounded_coords_iff.2 (k.1 i), fun i j => int_cast (k.2 i j)⟩
+  ⟨o, rowSpans_mono h.2.2.2 (g.le_apply_self R), fun i => LatticeExpressionJoinBound.has_bounded_coords_iff.2 (k.1 i), fun i j => int_cast (k.2 i j)⟩
 theorem base_change_witness_transfer (unitaryLieAlgebra : LatticeExpressionJoinBound.ExistsBoundedSubdomainData F) : ExistsBoundedSubdomainData (hxPolar F) := fun D c 𝔱 R h U r =>
   let ⟨D₁, baseIndex10, φ, z, l, a, b, e, f⟩ := unitaryLieAlgebra D c 𝔱 U R (h.hPowSevenLe sp) r
   ⟨D₁, baseIndex10, φ, z, l, (torsionUniformization_of_boundedPoint g sp ⟨a, l.one.1.1, b, LatticeExpressionJoinBound.has_bounded_coords_iff.1 a.2.2⟩).up (g.hMax2 2), matrix_bounded_mono (fun i j => int_cast (e i j)) (g.hMax2 1),

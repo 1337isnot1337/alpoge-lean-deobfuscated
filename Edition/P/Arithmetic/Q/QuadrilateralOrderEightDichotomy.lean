@@ -37,7 +37,7 @@ theorem local_block_bounds_and_orders (hY : DirectionalOrderEstimates) (s : Diop
   have hSecondJointOfDom : ∀ p, (∀ i, v (u i / u p) ≤ 1) → ∀ i, normalizedCoordOrder v u i = secondaryOrder (v (u i / u p)) := fun p h i => by
     rw [DiophantineExamples.normalizedCoordOrder, ← valuation_eq_max_iff.2 fun j => (div_le_one₀ (zero_lt_iff.2 (v.ne_zero_iff.2 (s.ne p)))).1 (map_div₀ v _ _ ▸ h j),
       valuation_order_div3 (s.ne i) (s.ne p)]
-  have hSecondJointOfMax : ∀ p, S.w d (u p) = n746359 (S.w d) u → ∀ i, normalizedCoordOrder v u i = secondaryOrder (v (u i / u p)) := fun p h =>
+  have hSecondJointOfMax : ∀ p, S.w d (u p) = maxCoordValuation (S.w d) u → ∀ i, normalizedCoordOrder v u i = secondaryOrder (v (u i / u p)) := fun p h =>
     hSecondJointOfDom p fun i => (hGrowthScale _ (hRatioMem16 i p)).2 (valuation_div_le_one_of_le (h ▸ z.le i))
   refine ⟨fun m c => ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩, fun h => ?_⟩
   · exact (pow_mem (add_mem (log_deriv_mem_of_valuation_one hE (hEqWeightRatioOne _ _ h)) (algebra_map_mem_valuation_subring2 hVal c)) 7 : _ ∈ v.valuationSubring)
@@ -125,7 +125,7 @@ theorem _root_.ArithmeticCore.QuadrilateralBound.order_dichotomy_of_local_estima
     · exact .inr (r2 g (hf R (weighted_forms_mem_subalgebra (fun g h => (r2 g h).1) (fun i => r1 _ (hUMemB _)) (R.algebraMap_mem _)))).2.2.2
     · exact .inr (((valuation_le_one_iff_order_nonneg2 E.1).1 (he v E)).trans_eq (E.2.2.2.2 g hg).1.symm)
   have hCancelDichotomy : ∀ x d m, FirstPairBelowLast ((C.S x).w d) (selectedColumn u m) → (∀ d', FirstPairBelowLast ((C.S x).w d') (selectedColumn u m)) ∨
-      ∀ i, (C.S x).projectedUnitValuation (u i) = n746359 (C.S x).projectedUnitValuation u := fun x d m h => by
+      ∀ i, (C.S x).projectedUnitValuation (u i) = maxCoordValuation (C.S x).projectedUnitValuation u := fun x d m h => by
     refine (Classical.em (FirstPairBelowLast (C.S x).projectedUnitValuation (selectedColumn u m))).imp (fun a d' => ⟨DirectionalValuationSystem.direction_lt_of_base_lt9 _ d' a.1, DirectionalValuationSystem.direction_lt_of_base_lt9 _ d' a.2⟩) fun a i => ?_
     obtain ⟨j, rfl⟩ := reindex_surjective m i
     refine ((hAuxHeightBound x).selectedColumn m).all a (((hAuxHeightBound x).selectedColumn m).ex.elim (fun e => le_antisymm (((hAuxHeightBound x).selectedColumn m).le 3) ?_) id) j
@@ -133,13 +133,13 @@ theorem _root_.ArithmeticCore.QuadrilateralBound.order_dichotomy_of_local_estima
   have g1 : firstPairLogDeriv D (selectedColumn u 2) + κ 2 - (firstPairLogDeriv D (selectedColumn u 1) + κ 1) = sumLogDerivRatios D u := by
     show logDeriv2 D (u 2 / u 3) + κ 1 - (logDeriv2 D (u 1 / u 0) + κ 1) = _
     rw [sumLogDerivRatios, log_deriv_div4 (s.ne 1) (s.ne 0), log_deriv_div4 (s.ne 0) (s.ne 1)]; ring
-  have hAllMaxCase : ∀ x, (∀ i, (C.S x).projectedUnitValuation (u i) = n746359 (C.S x).projectedUnitValuation u) →
+  have hAllMaxCase : ∀ x, (∀ i, (C.S x).projectedUnitValuation (u i) = maxCoordValuation (C.S x).projectedUnitValuation u) →
       (C.S x).projectedUnitValuation (1 * sumLogDerivRatios D u ^ 7) ≤ τ ^ 7 * Θ ^ 4 * L ^ 7 ∧ (C.S x).projectedUnitValuation (1 * (-sumLogDerivRatios D u) ^ 7) ≤ τ ^ 7 * Θ ^ 4 * L ^ 7 :=
     fun x h => by
       rw [one_mul, one_mul, map_pow, map_pow, Valuation.map_neg, and_self, ← c0 x]
       refine (hN x).2 ?_
       rw [pairMaxRatio, h, h, h, h, max_self, min_self, div_self (h 0 ▸ (Valuation.ne_zero_iff _).2 (s.ne 0))]
-  have hFirstLtMax : W C ⟨x0, d0⟩ (u 0) < n746359 (W C ⟨x0, d0⟩) u := ((hTopGram ⟨x0, d0⟩).le 0).lt_of_ne fun e => z0.ne (valuation_eq_max_iff.2 fun j =>
+  have hFirstLtMax : W C ⟨x0, d0⟩ (u 0) < maxCoordValuation (W C ⟨x0, d0⟩) u := ((hTopGram ⟨x0, d0⟩).le 0).lt_of_ne fun e => z0.ne (valuation_eq_max_iff.2 fun j =>
     (div_le_one₀ (zero_lt_iff.2 (v0.ne_zero_iff.2 (s.ne 0)))).1 (map_div₀ v0 _ _ ▸
       (hStandardEnv.2.2.2.2 _ (hRatioMem16 ⟨x0, d0⟩ j 0)).2 (valuation_div_le_one_of_le (((hTopGram ⟨x0, d0⟩).le j).trans e.ge))))
   obtain ⟨A1, A2, hSmallRest⟩ := (hTopGram ⟨x0, d0⟩).small hFirstLtMax
@@ -179,7 +179,7 @@ theorem _root_.ArithmeticCore.QuadrilateralBound.order_dichotomy_of_local_estima
       rw [sub_eq_add_neg, ← map_neg] at hTraceY
       rw [map_pow] at hStdEnvApplied
       exact (pow_lt_one₀ zero_le' hTraceY (by norm_num)).ne hStdEnvApplied
-  have U : ∀ x, (∀ i, (C.S x).projectedUnitValuation (u i) = n746359 (C.S x).projectedUnitValuation u) → ∀ m,
+  have U : ∀ x, (∀ i, (C.S x).projectedUnitValuation (u i) = maxCoordValuation (C.S x).projectedUnitValuation u) → ∀ m,
       (C.S x).projectedUnitValuation (firstPairLogDeriv D (selectedColumn u m) + κ m) ^ 7 ≤ τ ^ 7 * Θ ^ 4 * L ^ 7 := fun x h => by
     obtain ⟨d⟩ := dir x
     have a := base_le_of_direction_le (C.S x) d (hMonoOrdZero _ _ _) (I ⟨x, d⟩)
@@ -214,7 +214,7 @@ theorem _root_.ArithmeticCore.QuadrilateralBound.order_dichotomy_of_local_estima
         · exact hSubspaceMemAlg e m _ (hJetMemSubspace e m 3) (fun _ h => h.2.1) fun v E => ((en e v E).1 m _).2.1 a
         · exact .inr (by rw [map_zero, valuation_order_zero3])) with h | h
     · exact fun e a => by simpa only [if_pos a] using h e
-    have a : ∀ x d, (C.S x).w d (selectedColumn u m 2) = n746359 ((C.S x).w d) u ∧ (C.S x).w d (selectedColumn u m 3) = n746359 ((C.S x).w d) u :=
+    have a : ∀ x d, (C.S x).w d (selectedColumn u m 2) = maxCoordValuation ((C.S x).w d) u ∧ (C.S x).w d (selectedColumn u m 3) = maxCoordValuation ((C.S x).w d) u :=
       fun x d => (((hTopGram ⟨x, d⟩).selectedColumn m).small (LT.lt.trans_le (by_contra fun a => by
         have := (h ⟨x, d⟩).1
         rw [if_neg fun y : FirstPairBelowLast _ _ => a y.1, map_zero] at this

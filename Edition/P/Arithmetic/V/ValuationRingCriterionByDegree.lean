@@ -89,7 +89,7 @@ theorem false_of_eval_one_of_nat_degree_zero {x : K} {p : B[X]} (hp : CoeffsInKe
   rw [e, map_one] at z
   exact one_ne_zero z
 
-theorem o097893 (hE : IsMaximalPartialHom B g) (N : ℕ) : ∀ x : K, x ≠ 0 → ∀ p q : B[X], CoeffsInKernel g p → CoeffsInKernel g q →
+theorem false_of_eval_one_of_nat_degree_add_le (hE : IsMaximalPartialHom B g) (N : ℕ) : ∀ x : K, x ≠ 0 → ∀ p q : B[X], CoeffsInKernel g p → CoeffsInKernel g q →
     eval₂ B.subtype x p = 1 → eval₂ B.subtype x⁻¹ q = 1 → p.natDegree + q.natDegree ≤ N → False := by
   induction N with
   | zero => intro x _ p q hp _ hpx _ hN; exact false_of_eval_one_of_nat_degree_zero hp hpx (by omega)
@@ -113,6 +113,6 @@ theorem val [IsAlgClosed Ω] (hE : IsMaximalPartialHom B g) {x : K} (x0 : x ≠ 
   · exact c.1 (hE x ω hω)
   rcases exists_common_root_or_kernel_eval_one hE x⁻¹ with ⟨ω, hω⟩ | ⟨q, hq, hqx⟩
   · exact c.2 (hE _ ω hω)
-  exact o097893 hE _ x x0 p q hp hq hpx hqx le_rfl
+  exact false_of_eval_one_of_nat_degree_add_le hE _ x x0 p q hp hq hpx hqx le_rfl
 
 end ArithmeticCore.Pipeline.ValuationExtension

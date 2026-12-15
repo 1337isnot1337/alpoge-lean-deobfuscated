@@ -108,7 +108,7 @@ theorem normalize_with_positions {V₀ : ValuationSubring ℚ} {ϖ : ℚˣ} (hϖ
     obtain ⟨j, hj⟩ := SecondAuxIndex.of_equiv2 γ.standard_statement i
     have := hWeightDotLeN j
     rw [SecondAuxIndex.dotProduct_neg_of_add_eq_zero hj] at this; omega, hWeightDotLeN i⟩
-  refine ⟨_, ⟨ν, ι.mapMatrix K, ⟨map_mem_group ι γ.two hK, Matrix.ext fun _ _ => hι _⟩, hAbsWeightDotLeN, rfl⟩, A, hA, m768693 hPullBounds ?_⟩
+  refine ⟨_, ⟨ν, ι.mapMatrix K, ⟨map_mem_group ι γ.two hK, Matrix.ext fun _ _ => hι _⟩, hAbsWeightDotLeN, rfl⟩, A, hA, mapMatrix_injective_of_injective hPullBounds ?_⟩
   have hScaledDiagonalEq : (p : F) ^ N • (H.scale2 (-ν) (Units.map c ϖ) * diagonal fun i => ((p : F) ^ (1 - H.wt i ⬝ᵥ μ).toNat) ^ N) = diagScale p H μ N ν F := by
     rw [WeightedLieData.scale2, diagonal_mul_diagonal, ← diagonal_smul]
     refine congrArg diagonal (funext fun i => ?_)

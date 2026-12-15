@@ -41,7 +41,7 @@ inductive HasDegreeAndCoeffBound : ℕ → ℝ → A → Prop
 
 variable {k y} {e e' : ℕ} {b b' : ℝ} {a a' : A}
 
-theorem HasDegreeAndCoeffBound.o153732 (h : HasDegreeAndCoeffBound k y e b a) : 0 ≤ b := by
+theorem HasDegreeAndCoeffBound.coeff_bound_nonneg (h : HasDegreeAndCoeffBound k y e b a) : 0 ≤ b := by
   induction h with
   | const7 c => exact norm_nonneg _
   | var _ _ p => exact p
@@ -59,7 +59,7 @@ theorem HasDegreeAndCoeffBound.mul (h : HasDegreeAndCoeffBound k y e b a) (h' : 
     | mono _ l m p => exact p.mono l (mul_le_mul_of_nonneg_left m (norm_nonneg _))
   | var i _ p => rw [mul_assoc, add_right_comm]; exact .var i p
   | add _ _ p q => rw [add_mul, add_mul]; exact p.add q
-  | mono _ l m p => exact p.mono (Nat.add_le_add_right l _) (mul_le_mul_of_nonneg_right m h'.o153732)
+  | mono _ l m p => exact p.mono (Nat.add_le_add_right l _) (mul_le_mul_of_nonneg_right m h'.coeff_bound_nonneg)
 
 theorem ex (t : Algebra.adjoin k (Set.range y) = ⊤) (a : A) : ∃ e b, HasDegreeAndCoeffBound k y e b a := by
   induction (t.ge Algebra.mem_top : a ∈ Algebra.adjoin k (Set.range y)) using Algebra.adjoin_induction with
@@ -83,7 +83,7 @@ theorem HasDegreeAndCoeffBound.val (h : HasDegreeAndCoeffBound k y e b a) (ψ : 
   | const7 c => rw [ψ.commutes, pow_zero, mul_one]
   | var i _ p => rw [map_mul, norm_mul, pow_succ', mul_left_comm]; exact mul_le_mul (l i) p (norm_nonneg _) (zero_le_one.trans r)
   | add _ _ p q => rw [map_add, add_mul]; exact (norm_add_le _ _).trans (add_le_add p q)
-  | mono h u m p => exact p.trans (mul_le_mul m (pow_le_pow_right₀ r u) (pow_nonneg (zero_le_one.trans r) _) (h.o153732.trans m))
+  | mono h u m p => exact p.trans (mul_le_mul m (pow_le_pow_right₀ r u) (pow_nonneg (zero_le_one.trans r) _) (h.coeff_bound_nonneg.trans m))
 
 variable {D : Derivation k A A} {c : ℕ} {B : ℝ}
 
@@ -96,7 +96,7 @@ theorem HasDegreeAndCoeffBound.shiftDerivation (hBNonneg14 : 0 ≤ B) (d : ∀ i
     rw [D.leibniz, smul_eq_mul, smul_eq_mul, add_right_comm, Nat.cast_succ, mul_add_one, mul_add]
     exact (p.var i).add ((h.mul (d i)).mono (Nat.le_succ _) le_rfl)
   | add _ _ p q => rw [map_add, add_mul]; exact p.add q
-  | mono h l m p => exact p.mono (Nat.add_le_add_right l _) (mul_le_mul m (mul_le_mul_of_nonneg_left (Nat.cast_le.2 l) hBNonneg14) (by positivity) (h.o153732.trans m))
+  | mono h l m p => exact p.mono (Nat.add_le_add_right l _) (mul_le_mul m (mul_le_mul_of_nonneg_left (Nat.cast_le.2 l) hBNonneg14) (by positivity) (h.coeff_bound_nonneg.trans m))
 
 theorem HasDegreeAndCoeffBound.summable_norm_iterated_derivation (hBNonneg14 : 0 < B) (d : ∀ i, HasDegreeAndCoeffBound k y c B (D (y i))) (h : HasDegreeAndCoeffBound k y e b a) (ψ : A →ₐ[k] ℂ) {R : ℝ} (r : 1 ≤ R) (l : ∀ i, ‖ψ (y i)‖ ≤ R) :
     Summable fun n => (2 * B * (c + 1) * R ^ c)⁻¹ ^ n / n ! * ‖ψ ((D.toLinearMap ^ n) a)‖ := by
@@ -109,7 +109,7 @@ theorem HasDegreeAndCoeffBound.summable_norm_iterated_derivation (hBNonneg14 : 0
   have hRPos := one_pos.trans_le r
   refine .of_nonneg_of_le (fun n => by positivity) (fun n => mul_le_mul_of_nonneg_left ((it n).val ψ r l) (by positivity))
     (summable_of_ratio_norm_eventually_le one_half_lt_one ((eventually_ge_atTop e).mono fun n hn => ?_))
-  have p := (it n).o153732
+  have p := (it n).coeff_bound_nonneg
   have q : ((e + n * c : ℕ) : ℝ) / ((c + 1) * (n + 1)) ≤ 1 := (div_le_one (by positivity)).2 (by exact_mod_cast (by nlinarith : e + n * c ≤ (c + 1) * (n + 1)))
   rw [Finset.prod_range_succ, ← mul_assoc b]
   generalize b * ∏ j ∈ Finset.range n, B * (e + j * c : ℕ) = P at p ⊢

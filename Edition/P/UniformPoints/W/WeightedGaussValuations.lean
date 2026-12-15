@@ -192,7 +192,7 @@ theorem derivation_apply_algebra_map (r : Option σ) (c : K) : E r (algebraMap K
   have e := chain_of_normal hHomog36.dual (IsScalarTower.toAlgHom k K M) (E r) c
   have d : ∀ b, E r (algebraMap K M (z b)) = if r = some b then 1 else 0 := fun b => hHomogExt3.dual r (some b)
   cases r <;> simpa [d] using e
-theorem f670928 (r : Option σ) (p : K[X]) : ∃ q : K[X], E r (aeval y p) = aeval y q ∧ (r = none → q = derivative p) := by
+theorem exists_derivation_aeval_eq_aeval (r : Option σ) (p : K[X]) : ∃ q : K[X], E r (aeval y p) = aeval y q ∧ (r = none → q = derivative p) := by
   have d : E r y = if r = none then 1 else 0 := hHomogExt3.dual r none
   induction p using Polynomial.induction_on' with
   | add p q a b => exact a.elim fun p' a => b.elim fun q' b => ⟨p' + q', by simp [a.1, b.1], fun h => by simp [a.2 h, b.2 h]⟩
@@ -203,7 +203,7 @@ theorem f670928 (r : Option σ) (p : K[X]) : ∃ q : K[X], E r (aeval y p) = aev
     | some a => exact ⟨monomial n (D a c), by simp [mul_comm], nofun⟩
 theorem translateWitt : Transcendental K y := fun h => by
   have := charZero_of_algebra k K
-  obtain ⟨q, a, b⟩ := f670928 hHomog36 hHomogExt3 none (minpoly K y)
+  obtain ⟨q, a, b⟩ := exists_derivation_aeval_eq_aeval hHomog36 hHomogExt3 none (minpoly K y)
   rw [minpoly.aeval, map_zero, b rfl] at a
   exact (minpoly.irreducible h.isIntegral).separable.aeval_derivative_ne_zero (minpoly.aeval K y) a.symm
 theorem hyPos : y ≠ 0 := fun h => translateWitt hHomog36 hHomogExt3 (h ▸ isAlgebraic_zero)
@@ -211,8 +211,8 @@ include g
 theorem fin {f : M} (h : ∀ O, satisfiesDifferentialBound E (y ^ 2)⁻¹ O → (∀ p : K[X], aeval y p ∈ O) → f ∈ O) : ∃ p : K[X], aeval y p = f :=
   exists_aeval_eq_of_finite_valuation_bounds (translateWitt hHomog36 hHomogExt3) g fun W ⟨ϖ, a⟩ b c => h _ (hFailure a (fun s => by simpa [← IsScalarTower.algebraMap_apply] using b (C (algebraMap k K s))) 1 (fun r x l => by
     obtain ⟨p, q, u, e⟩ := c x l
-    obtain ⟨p', a, -⟩ := f670928 hHomog36 hHomogExt3 r p
-    obtain ⟨q', d, -⟩ := f670928 hHomog36 hHomogExt3 r q
+    obtain ⟨p', a, -⟩ := exists_derivation_aeval_eq_aeval hHomog36 hHomogExt3 r p
+    obtain ⟨q', d, -⟩ := exists_derivation_aeval_eq_aeval hHomog36 hHomogExt3 r q
     rw [← e, Derivation.leibniz, d, smul_eq_mul, smul_eq_mul, ← eq_sub_iff_add_eq'] at a
     have := W.map_sub_le (b p') ((map_mul W x _).trans_le (mul_le_one' l (b q')))
     rw [← a, map_mul, u, one_mul] at this

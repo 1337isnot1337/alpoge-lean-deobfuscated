@@ -139,8 +139,8 @@ theorem coordinate_bounds_of_cross_pair : AuxiliaryBoundsReduction := by
       swap
       · simp [selectedSeventhPowerTerm, o, hDecodAll]
       obtain ⟨hScaleLe, hScaleBound⟩ := hDecodAll.last_two_eq_max hSigmaProp
-      have hLastEqMax : (C.S x).projectedUnitValuation (v 3) = n746359 (C.S x).projectedUnitValuation v := valuation_eq_max_iff.2 fun j => DirectionalValuationSystem.base_indicator_le_of_direction_le (C.S x) d (valuation_eq_max_iff.1 hScaleBound j)
-      have hThirdEqMax : (C.S x).projectedUnitValuation (v 2) = n746359 (C.S x).projectedUnitValuation v := valuation_eq_max_iff.2 fun j => DirectionalValuationSystem.base_indicator_le_of_direction_le (C.S x) d (valuation_eq_max_iff.1 (hScaleLe.trans hScaleBound) j)
+      have hLastEqMax : (C.S x).projectedUnitValuation (v 3) = maxCoordValuation (C.S x).projectedUnitValuation v := valuation_eq_max_iff.2 fun j => DirectionalValuationSystem.base_indicator_le_of_direction_le (C.S x) d (valuation_eq_max_iff.1 hScaleBound j)
+      have hThirdEqMax : (C.S x).projectedUnitValuation (v 2) = maxCoordValuation (C.S x).projectedUnitValuation v := valuation_eq_max_iff.2 fun j => DirectionalValuationSystem.base_indicator_le_of_direction_le (C.S x) d (valuation_eq_max_iff.1 (hScaleLe.trans hScaleBound) j)
       obtain ⟨-, hDecodeSnd, r⟩ := (hDyadicBase x).2 o
       simp only [selectedSeventhPowerTerm, o, hDecodAll, DirectionalValuationSystem.direction_lt_of_base_lt9 (C.S x) d (r hThirdEqMax hLastEqMax), if_true, if_false]
       have lt : (C.S x).w d (weightedLogDerivSeventhPower D v 2 3 1) < (C.S x).w d ((v 3 / v 1) ^ 2 * weightedLogDerivSeventhPower D v 2 3 1) := by

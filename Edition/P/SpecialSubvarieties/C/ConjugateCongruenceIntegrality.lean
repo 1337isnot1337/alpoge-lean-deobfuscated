@@ -18,7 +18,7 @@ abbrev ψ : MatrixFamily g ℚ →+* MatrixFamily g ℝ := (Rat.castHom ℝ).map
 theorem intMatrixCast_injective2 : Function.Injective (φ (g := g)) := Matrix.map_injective (Int.cast_injective (α := ℝ))
 theorem intCast_symplecticJ : φ (J (Fin g) ℤ) = J (Fin g) ℝ := by
   ext (i | i) (j | j) <;> simp [Matrix.J, Matrix.one_apply]
-theorem m768693 (γ : SubFamily g) : γ.1 * γ⁻¹.1 = 1 := congrArg Subtype.val (mul_inv_cancel γ)
+theorem val_mul_inv_eq_one (γ : SubFamily g) : γ.1 * γ⁻¹.1 = 1 := congrArg Subtype.val (mul_inv_cancel γ)
 theorem inv_mul_eq_one2 (γ : SubFamily g) : γ⁻¹.1 * γ.1 = 1 := congrArg Subtype.val (inv_mul_cancel γ)
 
 theorem trace_pos_of_posDef3 {n : Type} [Fintype n] [DecidableEq n] {P Q z : Matrix n n ℝ} (hP : P.PosDef) (hQ : Q.PosDef) (h : z ≠ 0) :
@@ -47,7 +47,7 @@ theorem trace_commuting_pos (l1 : coefficientNorm2) {τ : CoordinateFamily g} (h
 theorem perm_apply_eq_of_fixes_torsion (l1 : coefficientNorm2) (hIsomModFour : ThetaMatrixArithmetic.hFirstFamily) {𝔥 : Lie g} {τ : CoordinateFamily g} (h : IsAdmissibleExtension 𝔥 τ) {γ : SubFamily g} (h4 : CongruentMod 4 γ.1 1) (hn : IsPlaneNorm 𝔥 (graphPoint γ)) (z : MatrixFamily g ℤ)
     (hz : ∀ a ∈ 𝔥, φ z * ψ a = ψ a * φ z) : z * γ.1 = γ.1 * z := by
   have e1 : φ γ⁻¹.1 * φ γ.1 = 1 := by rw [← map_mul, inv_mul_eq_one2, map_one]
-  have e2 : φ γ.1 * φ γ⁻¹.1 = 1 := by rw [← map_mul, m768693, map_one]
+  have e2 : φ γ.1 * φ γ⁻¹.1 = 1 := by rw [← map_mul, val_mul_inv_eq_one, map_one]
   let A : AddSubgroup (MatrixFamily g ℤ) :=
     { carrier := {z | ∀ a ∈ 𝔥, φ z * ψ a = ψ a * φ z}
       add_mem' := fun a b τ h => by rw [map_add, add_mul, mul_add, a τ h, b τ h]
@@ -69,7 +69,7 @@ theorem perm_apply_eq_of_fixes_torsion (l1 : coefficientNorm2) (hIsomModFour : T
   have hB : ∀ x y, B x y = -(x.1ᵀ * J (Fin g) ℤ * y.1 * J (Fin g) ℤ).trace := fun _ _ => rfl
   have key := hIsomModFour A B (fun z => ⟨_, st z.1 z.2⟩) (fun a b => ?_) (fun a ha => ?_) (fun a b => ?_) (fun a => ?_) ⟨z, hz⟩
   · have := congrArg (γ.1 * ·) (congrArg Subtype.val key)
-    simpa only [← mul_assoc, m768693, one_mul] using this
+    simpa only [← mul_assoc, val_mul_inv_eq_one, one_mul] using this
   · rw [hB, hB, ← trace_transpose]
     simp only [transpose_mul, transpose_transpose, J_transpose, neg_mul, mul_neg, neg_neg]
     rw [trace_mul_comm]

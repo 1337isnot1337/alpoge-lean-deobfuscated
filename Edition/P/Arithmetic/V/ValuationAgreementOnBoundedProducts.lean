@@ -210,8 +210,8 @@ lemma ContainsComparisonValues.swapPairs3 {v : Fin 4 → F} (hWitness : Contains
 variable (hA : AgreeOnBoundedProducts L w w') {v : Fin 4 → F} (hWitness : ContainsComparisonValues D δ L v)
 include hA hWitness
 
-lemma related_coordinate_sup : R L w w' 1 (n746359 w v) (n746359 w' v) := by
-  unfold n746359; exact related_finite_sup hA (by norm_num) _ _ fun i => related_of_mem_list (hWitness i i i).1
+lemma related_coordinate_sup : R L w w' 1 (maxCoordValuation w v) (maxCoordValuation w' v) := by
+  unfold maxCoordValuation; exact related_finite_sup hA (by norm_num) _ _ fun i => related_of_mem_list (hWitness i i i).1
 
 lemma related_normalized_minor (i j : Fin 4) : R L w w' 11 (pp D w v i j) (pp D w' v i j) := by
   unfold pp; simp only [map_mul, map_pow]
@@ -378,10 +378,10 @@ section Final
 
 variable {K : Type} [Field K] [Algebra K F] {D : Derivation K F F} {δ q : F → F}
 
-lemma coord_max_ne_zero (w : Valuation F Γ) {v : Fin 4 → F} (hNonzero77 : ∀ i, v i ≠ 0) : n746359 w v ≠ 0 := by
+lemma coord_max_ne_zero (w : Valuation F Γ) {v : Fin 4 → F} (hNonzero77 : ∀ i, v i ≠ 0) : maxCoordValuation w v ≠ 0 := by
   intro h
   have := Finset.le_sup (f := fun i => w (v i)) (Finset.mem_univ 0)
-  change w (v 0) ≤ n746359 w v at this
+  change w (v 0) ≤ maxCoordValuation w v at this
   rw [h] at this
   exact (Valuation.ne_zero_iff w).mpr (hNonzero77 0) (le_zero_iff.mp this)
 
@@ -416,7 +416,7 @@ lemma total_radius_ne_zero (w : Valuation F Γ) {u : Fin 4 → F} (hu : Nondegen
       unfold pairMaxRatio
       exact div_ne_zero (lt_min (lt_of_lt_of_le (p 0) (le_max_left _ _))
         (lt_of_lt_of_le (p 2) (le_max_left _ _))).ne' (coord_max_ne_zero w hNonzero77)
-    have hX : ((w (permutePairing h.choose u 0 + permutePairing h.choose u 1) / n746359 w (permutePairing h.choose u)) ^ 7 *
+    have hX : ((w (permutePairing h.choose u 0 + permutePairing h.choose u 1) / maxCoordValuation w (permutePairing h.choose u)) ^ 7 *
         f670928 D w (permutePairing h.choose u) ^ 2 / pairMaxRatio w (permutePairing h.choose u) ^ 5) ^ 7 ≠ 0 :=
       pow_ne_zero _ (div_ne_zero (mul_ne_zero (pow_ne_zero _ (div_ne_zero
         ((Valuation.ne_zero_iff w).mpr hCoordSumNe) (coord_max_ne_zero w hNonzero77))) (pow_ne_zero _ (pair_max_ne_zero_of_deriv_ne_zero w hNonzero77 hm)))

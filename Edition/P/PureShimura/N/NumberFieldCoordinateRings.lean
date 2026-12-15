@@ -134,20 +134,20 @@ theorem eval2 (etale_coordinate_ring_properties : EtaleCoordinateProperties) (sh
       fun a b f => (DFunLike.congr_fun e2 a).symm.trans (congrArg (η₂.comp μ) (Subtype.ext f)), rfl, rfl⟩
   · have r := lowRank_sup_translate A P etale_coordinate_ring_properties shiftDerivation glue sigma_equivariant k h δ.hModLoc e δ'.hModLoc
     obtain ⟨le, n1, hMaxEq, hBoundSpec⟩ := translate_base_noetherian_etale (α := α) A etale_coordinate_ring_properties δ'.hModLoc
-    let μ := (η'.comp δ'.lam).comp (e721402 δ'.S (W.π α : W.F →+* W.F)).symm.toRingHom
+    let μ := (η'.comp δ'.lam).comp (subringEquivMap δ'.S (W.π α : W.F →+* W.F)).symm.toRingHom
     have a2 : W.CoordinateFamily y ((flattenMatrix v x).comp μ) := fun b => by rw [← equivMap_symm_apply b]; exact (A.pull d α k y a.mem_hom_iff_intertwines _ _).2 (a' _)
     have t := exists_point4 a.mem_hom_iff_intertwines (sup_le a.le a2.le)
     have := δ.inducedMap.2.1
     obtain ⟨ν, e1, e2⟩ := (glue _ _ _ _ h.1 le n1 hMaxEq (etale_inclusion_of_coordinates A etale_coordinate_ring_properties shiftDerivation k h δ.hModLoc) hBoundSpec).2 R ℂ δ.lam μ (flattenMatrix v x) _ (lam_injective A etale_coordinate_ring_properties δ)
       (RingHom.ext (by
         rintro ⟨_, b, m, rfl⟩
-        exact (f ⟨b, m⟩ _ rfl).symm.trans (congrArg (η'.comp δ'.lam) ((e721402 δ'.S _).symm_apply_apply ⟨b, δ'.hModLoc.le m⟩).symm)))
+        exact (f ⟨b, m⟩ _ rfl).symm.trans (congrArg (η'.comp δ'.lam) ((subringEquivMap δ'.S _).symm_apply_apply ⟨b, δ'.hModLoc.le m⟩).symm)))
       (a.model_hom_ext_of_projection (t.upper_companion _)) (a2.model_hom_ext_of_projection (t.upper_companion _))
     have e3 : δ.φ = ν.comp (inclusion r.le) := RingHom.ext fun a => (DFunLike.congr_fun e1 _).symm
     have t' : W.CoordinateFamily y ((flattenMatrix v x).comp ν) := CoordinateFamily.wittFamily_sup (by rw [RingHom.comp_assoc, e1]; exact a) (by rw [RingHom.comp_assoc, e2]; exact a2)
     have le' : δ.S ≤ δ.S ⊔ W.pS α δ'.S := le_sup_left
     exact ⟨⟨δ.j, _, r, δ.wittAdditionPullback, ν, δ.g, e3 ▸ δ.inducedMap, e3 ▸ δ.iso, x, y, t'⟩, ⟨⟨d, k⟩, fun b => ⟨le_sup_right (a := δ.S) ⟨b, b.2, rfl⟩,
-      (congrArg (η'.comp δ'.lam) ((e721402 δ'.S _).symm_apply_apply b).symm).trans (DFunLike.congr_fun e2 (e721402 δ'.S _ b)).symm⟩,
+      (congrArg (η'.comp δ'.lam) ((subringEquivMap δ'.S _).symm_apply_apply b).symm).trans (DFunLike.congr_fun e2 (subringEquivMap δ'.S _ b)).symm⟩,
       fun a b => (h.2 a b).imp (le' ·) (le' ·)⟩, t', fun _ _ _ _ _ _ m => ⟨m.1, fun a => let ⟨b, c⟩ := m.2.1 a
         ⟨le' b, c.trans (DFunLike.congr_fun e1 _).symm⟩, fun a b => (m.2.2 a b).imp (le' ·) (le' ·)⟩⟩
 end PureShimura2.extendLie.pointAtSix

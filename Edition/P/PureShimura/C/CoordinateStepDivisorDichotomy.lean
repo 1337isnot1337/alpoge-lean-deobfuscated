@@ -74,7 +74,7 @@ theorem main_assembly2 (lv : F.CanonicalHeights2) (eq : heightComparison3) (un :
         ⟨m, m0, m1, rho_inv_mul_rho, fun l q hl => base_ad_cube_mul_vec l q ?_⟩
     · have m' : Commute (toReal2 (ρ false T)⁻¹.1.1) z := inv_mem (show ρ false T ∈ congruenceCentralizer z from h _ (intCast_mem_realSpan mem_twoSidedOrbit_self))
       have := (h _ (hStabConjugates _ (intCast_mem_realSpan mem_twoSidedOrbit_self))).mul_left m'
-      rw [pairAd_apply, sub_mul, mul_assoc (ad D.L ℝ _), m768693, mul_one, ← ad_action_eq_conj lv, ← ad_sub] at this
+      rw [pairAd_apply, sub_mul, mul_assoc (ad D.L ℝ _), toReal2_mul_inv_eq_one, mul_one, ← ad_action_eq_conj lv, ← ad_sub] at this
       exact this
     · rw [mulVec_sub, ad_mulVec_self, zero_sub, neg_eq_zero] at k
       have e1 := ((eq _ hn.1).2 _ (PrimeFiltrationFamily.arithmetic_action_mem_domain (isAut_unipotent_real lv _) hn.1)).1 k

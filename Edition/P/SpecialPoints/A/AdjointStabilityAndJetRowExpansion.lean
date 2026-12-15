@@ -76,11 +76,11 @@ theorem eq_top_of_ad_stable_and_pm_range (ch : N.BoundedFrobeniusPrime) (idealUn
 section
 variable {σ : Type} [Fintype σ] [DecidableEq σ] {Γ : Fin n → Matrix σ σ μ.M} {A : Matrix σ σ μ.M} {l : Fin n → σ → μ.M}
 variable (c Γ) in
-def o097893 (i : Fin n) : (σ → μ.M) →ₗ[ℂ] σ → μ.M := (c.δ i).toLinearMap.compLeft σ + (Γ i).vecMulLinear.restrictScalars ℂ
+def covariantDerivative (i : Fin n) : (σ → μ.M) →ₗ[ℂ] σ → μ.M := (c.δ i).toLinearMap.compLeft σ + (Γ i).vecMulLinear.restrictScalars ℂ
 omit [DecidableEq σ] in
-theorem covariant_derivative_apply (i s) : o097893 c Γ i s = c.δ i ∘ s + s ᵥ* Γ i := rfl
+theorem covariant_derivative_apply (i s) : covariantDerivative c Γ i s = c.δ i ∘ s + s ᵥ* Γ i := rfl
 omit [DecidableEq σ] in
-theorem covariant_derivative_smul (i) (f : μ.M) (s) : o097893 c Γ i (f • s) = c.δ i f • s + f • o097893 c Γ i s := funext fun k => by
+theorem covariant_derivative_smul (i) (f : μ.M) (s) : covariantDerivative c Γ i (f • s) = c.δ i f • s + f • covariantDerivative c Γ i s := funext fun k => by
   simp [covariant_derivative_apply, smul_vecMul]; ring
 theorem value_of_action_at_fixed_point (p : μ.IsPullback2 α π) (f : realMatrix α *ᵥ y = y) (hy : y ∈ D.X) {a} (h : a ∈ μ.O y) : consistentBlockSum μ y (π a) (μ.val y a) :=
   have := ((p a).2 y hy).1.2 (f.symm ▸ h); ⟨this, (((p a).2 y hy).2 this).trans (congrArg (μ.val · a) f)⟩
@@ -90,14 +90,14 @@ theorem normalize_with_positions (r : c.weightedSimplex y) (p : μ.IsPullback2 �
     {x : Fin n → Vec2 D.n ℂ} {z : Fin n → ℂ} (hEigen10 : ∀ a, V.valuation (z a) = V.valuation e ∧ criterion_of_coordinate_denominators α *ᵥ x a = z a • x a)
     (d : (of fun b a => μ.val y (μ.ξ (x a) (c.t b))).det ≠ 0) {u : σ → ℂ} {z₀ : ℂ} {m : ℕ} (v : V.valuation z₀ = V.valuation e)
     (g : (A₀ - z₀ • 1) ^ m *ᵥ u = 0) (u0 : ∀ b, (μ.val y ∘ l b) ⬝ᵥ u = 0) : ∃ S : Submodule (μ.O y) (σ → μ.M),
-      (∀ b, l b ∈ S) ∧ ∀ s ∈ S, (∀ i, o097893 c Γ i s ∈ S) ∧ consistentBlockSum μ y (s ⬝ᵥ (complexScalarMap ∘ u)) 0 := by
+      (∀ b, l b ∈ S) ∧ ∀ s ∈ S, (∀ i, covariantDerivative c Γ i s ∈ S) ∧ consistentBlockSum μ y (s ⬝ᵥ (complexScalarMap ∘ u)) 0 := by
   have hy := r.1
   have hXiMem := fun b a => xi_mem_local_ring hy (r.2 b).1 (x a)
   obtain ⟨du, hInvLocal⟩ := entrywiseSpecializes.inv2 hy (S := of fun b a => μ.ξ (x a) (c.t b)) (fun b a => ⟨hXiMem b a, rfl⟩) d
   have hMulInv := mul_nonsing_inv _ du
   have hInvMul := nonsing_inv_mul _ du
   generalize (of fun b a => μ.ξ (x a) (c.t b))⁻¹ = G at hInvLocal hMulInv hInvMul
-  let weightedOperators : Fin n → (σ → μ.M) →ₗ[ℂ] σ → μ.M := fun a => ∑ i, μ.ξ (x a) (c.t i) • o097893 c Γ i
+  let weightedOperators : Fin n → (σ → μ.M) →ₗ[ℂ] σ → μ.M := fun a => ∑ i, μ.ξ (x a) (c.t i) • covariantDerivative c Γ i
   let Q : (σ → μ.M) →ₗ[ℂ] σ → μ.M := A.vecMulLinear.restrictScalars ℂ ∘ₗ π.toLinearMap.compLeft σ
   have hQ : ∀ s, Q s = (π ∘ s) ᵥ* A := fun _ => rfl
   have Qs : ∀ (f : μ.M) s, Q (f • s) = π f • Q s := fun f s => by
@@ -105,7 +105,7 @@ theorem normalize_with_positions (r : c.weightedSimplex y) (p : μ.IsPullback2 �
   have hSumDelta : ∀ a f, ∑ i, μ.ξ (x a) (c.t i) * c.δ i (π f) = z a • π (μ.ξ (x a) f) := fun a f => by
     rw [← c.ch, (p f).1, (hEigen10 a).2, map_smul, Derivation.smul_apply, map_smul]
   have cm : ∀ a s, weightedOperators a (Q s) = z a • Q (weightedOperators a s) := fun a s => by
-    have : ∀ i, o097893 c Γ i (Q s) = (c.δ i ∘ π ∘ s) ᵥ* A + ∑ j, c.δ i (π (c.t j)) • Q (s ᵥ* Γ j) := fun i => by
+    have : ∀ i, covariantDerivative c Γ i (Q s) = (c.δ i ∘ π ∘ s) ᵥ* A + ∑ j, c.δ i (π (c.t j)) • Q (s ᵥ* Γ j) := fun i => by
       rw [covariant_derivative_apply, hQ, show c.δ i ∘ ((π ∘ s) ᵥ* A) = (c.δ i ∘ π ∘ s) ᵥ* A + (π ∘ s) ᵥ* A.map (c.δ i) from funext fun k => by
         simp [vecMul, dotProduct, ← sum_add_distrib, add_comm, mul_comm], vecMul_vecMul, add_assoc, ← vecMul_add, fl, ← vecMul_vecMul,
         vecMul_sum, sum_vecMul]
@@ -145,8 +145,8 @@ theorem normalize_with_positions (r : c.weightedSimplex y) (p : μ.IsPullback2 �
     rw [sum_comm]
     simp [← sum_smul, fun i => (show ∑ a, μ.ξ (x a) (c.t b) * G a i = _ from congrFun₂ hMulInv b i), one_apply]
   induction h using Submodule.span_induction with
-  | zero => exact ⟨fun i => (map_zero (o097893 c Γ i)).symm ▸ zero_mem _, (zero_dotProduct (complexScalarMap ∘ u)).symm ▸ consistentBlockSum.topPath hy⟩
-  | add _ _ _ _ a b => exact ⟨fun i => (map_add (o097893 c Γ i) _ _).symm ▸ add_mem (a.1 i) (b.1 i), by simpa using a.2.add hy b.2⟩
+  | zero => exact ⟨fun i => (map_zero (covariantDerivative c Γ i)).symm ▸ zero_mem _, (zero_dotProduct (complexScalarMap ∘ u)).symm ▸ consistentBlockSum.topPath hy⟩
+  | add _ _ _ _ a b => exact ⟨fun i => (map_add (covariantDerivative c Γ i) _ _).symm ▸ add_mem (a.1 i) (b.1 i), by simpa using a.2.add hy b.2⟩
   | smul f t m a => exact ⟨fun i => (covariant_derivative_smul i f.1 t).symm ▸ add_mem (Submodule.smul_mem _ ⟨_, (r.2 i).2 _ f.2⟩ m)
       (Submodule.smul_mem _ f (a.1 i)), (smul_dotProduct f.1 t _).symm ▸ mul_zero (μ.val y f) ▸ consistentBlockSum.mul hy ⟨f.2, rfl⟩ a.2⟩
   | mem t m =>
@@ -291,7 +291,7 @@ theorem row_eq_jet_combination (ch : N.BoundedFrobeniusPrime) (idealUnit : N.dom
       cases j <;> cases k; exacts [zero_mem _, zero_mem _, zero_mem _, ((h2 _ _).2 _).1]⟩)
     (fun j k => by cases j <;> cases k; exacts [consistentBlockSum.const hy _, consistentBlockSum.topPath hy, consistentBlockSum.topPath hy, hEMatrixLocal _ _]) c1 c2 hBlockPowMulVecZero fun b => by
       rw [Sum.comp_elim, sumElim_dotProduct_sumElim]; exact add_eq_zero_iff_neg_eq.2 (congrFun a1 b).symm
-  have hBlockOperatorApply : ∀ i (s : Vec2 D.n μ.M) (t : Vec2 N μ.M), o097893 c (fun i => fromBlocks 0 0 0 (P.Γ i)) i (Sum.elim s t) =
+  have hBlockOperatorApply : ∀ i (s : Vec2 D.n μ.M) (t : Vec2 N μ.M), covariantDerivative c (fun i => fromBlocks 0 0 0 (P.Γ i)) i (Sum.elim s t) =
       Sum.elim (c.δ i ∘ s) (c.δ i ∘ t + t ᵥ* P.Γ i) := fun i s t => by ext (k | k) <;> simp [covariant_derivative_apply, vecMul_fromBlocks]
   have hRowJetMem : ∀ u a, Sum.elim (c.row u a) (P.jets u a) ∈ S := fun u a => by
     induction u with

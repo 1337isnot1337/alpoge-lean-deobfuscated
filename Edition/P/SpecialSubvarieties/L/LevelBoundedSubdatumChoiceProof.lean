@@ -20,10 +20,10 @@ open Siegel2 (MatrixFamily SymplecticIndex intToRat HasBoundedDuplicationModel)
 attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
 variable {g r R : ℕ} {B : MixedDatum g} {F : ℕ → ℕ}
 
-theorem m768693 {n : ℕ} (γ : IntGL n) (U : ShiftedBaseIndex n) : (U.map (castMap2 γ).mulVecLin).map (castMap2 γ⁻¹).mulVecLin = U := by
+theorem map_inv_map_castMap2 {n : ℕ} (γ : IntGL n) (U : ShiftedBaseIndex n) : (U.map (castMap2 γ).mulVecLin).map (castMap2 γ⁻¹).mulVecLin = U := by
   rw [← Submodule.map_comp, ← mulVecLin_mul, show castMap2 γ⁻¹ * castMap2 γ = 1 from (cast_integral_matrix_inv_products (R := ℚ) γ).2, mulVecLin_one, Submodule.map_id]
 theorem inj {n : ℕ} (γ : IntGL n) : Function.Injective (castMap2 γ).mulVecLin := LinearMap.ker_eq_bot.1
-  ((m768693 γ _).symm.trans (by rw [LinearMap.le_ker_iff_map.1 le_rfl, Submodule.map_bot]))
+  ((map_inv_map_castMap2 γ _).symm.trans (by rw [LinearMap.le_ker_iff_map.1 le_rfl, Submodule.map_bot]))
 
 theorem span_bounded_of_conjugate {G : ℕ} (γ : Siegel2.SubFamily G) {𝔩 liePrime : Siegel2.Lie G} (c : HasBoundedDuplicationModel (intToRat γ.1) 𝔩 liePrime) (h : 𝔩.toSubmodule ≤ Submodule.span ℚ
     {A ∈ 𝔩 | ∃ C : MatrixFamily G ℤ, (∀ i j, |C i j| ≤ R) ∧ intToRat C = intToRat γ.1 * A * intToRat γ⁻¹.1}) :
@@ -120,7 +120,7 @@ theorem level_bound_inf (x : LieAndAnalyticInputs) (scaleChain : PureShimuraBoun
   obtain ⟨m, m1, hMSpec⟩ := (GraphAvoidanceCharts.rowspan_bounds_step scaleChain g s (j := 7) (by decide) s1).1 _ (compatible_inf (PrimeFiltrationFamily.translateWitt x.lv x.map_arithmeticAction2 idealUnit n).1 (PrimeFiltrationFamily.translateWitt x.lv x.map_arithmeticAction2 idealUnit n').1)
   refine ⟨m, m1, ?_⟩
   have := PrimeFiltrationFamily.projection_level_map_aut (((x.lv E 3).1 _).1 (inv_mem hγ)).1 hMSpec
-  rwa [← Submodule.map_inf _ (inj γ), m768693] at this
+  rwa [← Submodule.map_inf _ (inj γ), map_inv_map_castMap2] at this
 
 theorem dim_inf_conj_eq (a : OptimalSubvarietyInputs) (tr : frameTransportUnderBasisChange) {γ} (i : MixedShimura2.FixesLowVectors γ) {x : B.P r} (m : x ∈ B.X r) {𝔩 liePrime} (n : MixedShimura2.TorsionMatrixCompatibility 𝔩 x.1) (c : HasBoundedDuplicationModel (intToRat γ.1) 𝔩 liePrime) :
     MixedShimura2.hFinMod (liePrime ⊓ o153732 g r) (Siegel2.act2 γ.1 x.1) = MixedShimura2.hFinMod (𝔩 ⊓ o153732 g r) x.1 := by
@@ -157,7 +157,7 @@ theorem secondary_main (a : OptimalSubvarietyInputs) (y : LieAndAnalyticInputs) 
   obtain ⟨u1, hTranslateSpec2, hTranslateAux2⟩ := PrimeFiltrationFamily.translateWitt y.lv y.map_arithmeticAction2 hInvMembership f1
   have u4 := PrimeFiltrationFamily.arithmetic_action_mem_mapped_span (γ := gamma⁻¹) (flip_mem_of_admissible a d (hNPrimeAux ad))
   rw [fx x m] at u1 hTranslateSpec2 hTranslateAux2 u4
-  have ul : (ignoreExtra l').map (castMap2 gamma⁻¹).mulVecLin ≤ l.2 := (Submodule.map_mono (inf_le_left.trans e.le)).trans (m768693 gamma _).le
+  have ul : (ignoreExtra l').map (castMap2 gamma⁻¹).mulVecLin ≤ l.2 := (Submodule.map_mono (inf_le_left.trans e.le)).trans (map_inv_map_castMap2 gamma _).le
   have hSComponent := s.2.2.1
   have hCombinedLeft := (left_projection_preserves_bracket B.levelPowerOperator_prod).left_combined_of_linear_input n'.2.1 (V := toGeometricPoint3 B l'.1) (by rw [flip_inl]; exact (projected_comap_dim_and_locus a d n'.1).1)
   obtain ⟨N', hNPrimeSpec, M2⟩ := (GraphAvoidanceCharts.rowspan_bounds_step scaleChain graphSubgroup hSComponent le_rfl (bounded_span_inl_embedding B.e (le_trans (by decide) (le_trans hSComponent.1 (iterate_mono_count graphSubgroup (Nat.zero_le 4) R)))

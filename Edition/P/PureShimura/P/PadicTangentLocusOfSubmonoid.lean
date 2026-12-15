@@ -256,7 +256,7 @@ theorem matrix_norm_mul_le (A B : Matrix (Fin n) (Fin n) ℚ_[l]) : ‖A * B‖ 
 end
 scoped instance padicMatrixNormedRing : NormedRing (Matrix (Fin n) (Fin n) ℚ_[l]) :=
   { Matrix.normedAddCommGroup, Matrix.instRing with norm_mul_le := matrix_norm_mul_le }
-scoped instance n746359 : NormedAlgebra ℚ_[l] (Matrix (Fin n) (Fin n) ℚ_[l]) := { Matrix.normedSpace, Matrix.instAlgebra with }
+scoped instance padicMatrixNormedAlgebra : NormedAlgebra ℚ_[l] (Matrix (Fin n) (Fin n) ℚ_[l]) := { Matrix.normedSpace, Matrix.instAlgebra with }
 scoped instance instIsUltrametricDistMatrix : IsUltrametricDist (Matrix (Fin n) (Fin n) ℚ_[l]) := inferInstanceAs (IsUltrametricDist (Fin n → Fin n → ℚ_[l]))
 scoped instance instProperSpaceMatrix : ProperSpace (Matrix (Fin n) (Fin n) ℚ_[l]) := inferInstanceAs (ProperSpace (Fin n → Fin n → ℚ_[l]))
 theorem matrix_norm_le_iff {A : Matrix (Fin n) (Fin n) ℚ_[l]} {r : ℝ} (h : 0 ≤ r) : ‖A‖ ≤ r ↔ ∀ i j, ‖A i j‖ ≤ r := Matrix.norm_le_iff h

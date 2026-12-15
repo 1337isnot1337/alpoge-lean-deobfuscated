@@ -31,8 +31,8 @@ theorem local_radical_order_bound_holds : LocalOrderDifferenceBoundReduction := 
     rw [sub_eq_zero.1 h] at this
     simp at this
   obtain ⟨T, mem⟩ : ∃ T : Finset S.ComponentPlace, ∀ γ, γ ∈ T ↔ V.Auxiliary3 Ω f β γ := ⟨_, fun γ => (hFull.fin β).mem_toFinset⟩
-  have hnb : V.o097893 Ω f β = T.card := by
-    rw [ReductionData5.o097893, ← Set.ncard_coe_finset]
+  have hnb : V.identifiedPlaceCount Ω f β = T.card := by
+    rw [ReductionData5.identifiedPlaceCount, ← Set.ncard_coe_finset]
     congr 1
     exact Set.ext fun γ => (mem γ).symm
   have slope : ∀ g, g ≠ 0 → ∑ᶠ (x) (_ : V.Compatibility2 b f β x), x.order3 g = ∑ γ ∈ T, V.normalizedReductionOrder Ω γ g := fun g hg => by

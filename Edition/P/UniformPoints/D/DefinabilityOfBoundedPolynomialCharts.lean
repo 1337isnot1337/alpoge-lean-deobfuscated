@@ -50,7 +50,7 @@ theorem polynomial_family_pullback_apply {Δ : EncodedContext} {σ : Δ.α → �
   have a := is_polynomial_comp K m h
   exact a
 theorem polynomial_family_pullback {Δ : EncodedContext} {σ : Δ.α → Γ.α} (μ : HomogeneousSelfMap Γ Δ σ) (h : HasIndexedScaledHomogeneousExpansion Γ A) : HasIndexedScaledHomogeneousExpansion Δ fun x => A (σ x) := by
-  have m := computable_comp3 K μ (m768693 K (Γ := Δ) (ι := fun x => κ (σ x)))
+  have m := computable_comp3 K μ (is_morphism_finiteIndex_fst K (Γ := Δ) (ι := fun x => κ (σ x)))
   have d := isIndex_fiber_snd K (Γ := Δ) (ι := fun x => κ (σ x))
   have a := polynomial_family_pullback_apply K m h d
   exact a
@@ -63,7 +63,7 @@ theorem isFormula_exists_bounded_polynomials (t : IsPrimrecBoundedIndex Γ ι) (
   refine isFormula_congr (isFormula_exists_matrix K y t' (Φ := fun a x => Φ a fun j => polyOfCoeffs9 (x j)) fun Δ σ μ x hx => ?_) fun a =>
     ⟨fun ⟨x, g⟩ => ⟨_, fun j => (e a _).2 ⟨x j, rfl⟩, g⟩, fun ⟨A, g, g'⟩ => ?_⟩
   · refine h Δ σ μ (fun u j => polyOfCoeffs9 (x u j)) ?_
-    have m := m768693 K (Γ := Δ) (ι := fun u => κ (σ u))
+    have m := is_morphism_finiteIndex_fst K (Γ := Δ) (ι := fun u => κ (σ u))
     have M := computable_comp3 K μ m
     have d := isIndex_fiber_snd K (Γ := Δ) (ι := fun u => κ (σ u))
     have x₁ := isMatrix_comp K m hx

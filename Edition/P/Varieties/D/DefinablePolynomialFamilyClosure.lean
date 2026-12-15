@@ -27,7 +27,7 @@ variable {Γ Δ : EncodedContext} {σ : Δ.α → Γ.α} {J J' V : Γ.α → Typ
 section
 variable (K : GaloisBasis)
 include K
-theorem hasScaledFamily_of_pointwise (h : ∀ Δ σ, HomogeneousSelfMap Γ Δ σ → ∀ i : ∀ b, J (σ b), Datum2 Δ i → IsDefinablePolynomialFamily Δ fun b => G (σ b) (i b)) : HasScaledHomogeneousFamily Γ G := h _ _ (m768693 K) _ (isIndex_fiber_snd K)
+theorem hasScaledFamily_of_pointwise (h : ∀ Δ σ, HomogeneousSelfMap Γ Δ σ → ∀ i : ∀ b, J (σ b), Datum2 Δ i → IsDefinablePolynomialFamily Δ fun b => G (σ b) (i b)) : HasScaledHomogeneousFamily Γ G := h _ _ (is_morphism_finiteIndex_fst K) _ (isIndex_fiber_snd K)
 theorem hasExpansion_apply_of_family (m : HomogeneousSelfMap Γ Δ σ) (h : HasScaledHomogeneousFamily Γ G) {i : ∀ b, J (σ b)} (hi : Datum2 Δ i) : IsDefinablePolynomialFamily Δ fun b => G (σ b) (i b) := by
   have a := is_polynomial_comp K (finiteIndex K m hi) h
   exact a

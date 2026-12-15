@@ -33,7 +33,7 @@ theorem centralizer_bracket_span_eq_zero {z y : L} (a : z ∈ matrixCentralizer 
   | smul _ _ _ u => simp [u]
   | lie _ _ _ _ u v => rw [leibniz_lie, u, v]; simp
 omit [Fintype ι] [DecidableEq ι] in
-theorem e721402 (i : ι) : e i ∈ toFamily2 e f ∧ f i ∈ toFamily2 e f := ⟨subset_lieSpan (.inl ⟨i, rfl⟩), subset_lieSpan (.inr ⟨i, rfl⟩)⟩
+theorem generators_mem_toFamily2 (i : ι) : e i ∈ toFamily2 e f ∧ f i ∈ toFamily2 e f := ⟨subset_lieSpan (.inl ⟨i, rfl⟩), subset_lieSpan (.inr ⟨i, rfl⟩)⟩
 omit [Fintype ι] [DecidableEq ι] in
 theorem indicator2 (W : Submodule ℂ L) (a : ∀ i, e i ∈ W ∧ f i ∈ W) (b : ∀ i, ∀ x ∈ W, ⁅e i, x⁆ ∈ W ∧ ⁅f i, x⁆ ∈ W) {y : L}
     (m : y ∈ toFamily2 e f) : y ∈ W ∧ ∀ x ∈ W, ⁅y, x⁆ ∈ W := by
@@ -123,7 +123,7 @@ theorem ideal_killing_orthogonal (top : toFamily2 e f = ⊤) (I : Submodule ℂ 
 theorem map_filter_compl (I : Submodule ℂ L) (hI : ∀ x ∈ toFamily2 e f, ∀ y ∈ toFamily2 e f, y ∈ I → ⁅x, y⁆ ∈ I)
     (z : ∀ c : ι → ℂ, ∑ j, c j • ⁅e j, f j⁆ ∈ I → c = 0) (B : L →ₗ[ℂ] L →ₗ[ℂ] ℂ) (inv : ∀ x y z, B ⁅x, y⁆ z = B x ⁅y, z⁆) :
     ∀ x ∈ toFamily2 e f, x ∈ I → ∀ y ∈ toFamily2 e f, B x y = 0 := fun x a b y c => by
-  refine ideal_killing_orthogonal (L := toFamily2 e f) (e := fun i => ⟨e i, (e721402 i).1⟩) (f := fun i => ⟨f i, (e721402 i).2⟩) ⟨fun i j => Subtype.ext (r.he i j),
+  refine ideal_killing_orthogonal (L := toFamily2 e f) (e := fun i => ⟨e i, (generators_mem_toFamily2 i).1⟩) (f := fun i => ⟨f i, (generators_mem_toFamily2 i).2⟩) ⟨fun i j => Subtype.ext (r.he i j),
     fun i j => Subtype.ext (r.hf i j), fun i j n => Subtype.ext (r.hEq6 i j n)⟩ d t (fun i q => ne i (congrArg Subtype.val q))
     (Eq.trans (congrArg (lieSpan ℂ _) ?_) lieSpan_lieSpan_coe_preimage) (I.comap (toFamily2 e f).incl.toLinearMap)
     (fun x y => hI _ x.2 _ y.2) (fun c q => z c ?_)
@@ -156,7 +156,7 @@ theorem hom [FiniteDimensional ℂ M] (r' : IsTranslationBound A E F) (B : M →
     simpa using sub_mem b' (b x)))
   refine ⟨⟨⟨⟨ρ, fun x y => u _ _ ⟨_, add_mem (a x) (a y), by rw [add_sub_add_comm]; exact add_mem (b x) (b y)⟩⟩,
     fun c x => u _ _ ⟨_, P.smul_mem c (a x), by rw [← smul_sub]; exact (matrixCentralizer e f).smul_mem c (b x)⟩⟩,
-    fun {x y} => u _ _ ⟨_, P.lie_mem (a x) (a y), ?_⟩⟩, fun i => ⟨u _ _ ⟨_, (e721402 i).1, by simp⟩, u _ _ ⟨_, (e721402 i).2, by simp⟩⟩,
+    fun {x y} => u _ _ ⟨_, P.lie_mem (a x) (a y), ?_⟩⟩, fun i => ⟨u _ _ ⟨_, (generators_mem_toFamily2 i).1, by simp⟩, u _ _ ⟨_, (generators_mem_toFamily2 i).2, by simp⟩⟩,
     fun x m => u _ _ ⟨0, zero_mem P, by simpa using m⟩⟩
   have s := centralizer_bracket_span_eq_zero (b x) (hMem _ (a y))
   have s' := centralizer_bracket_span_eq_zero (b y) (hMem _ (a x))
@@ -179,7 +179,7 @@ theorem IsTranslationBound.exists_matrix_rep [FiniteDimensional ℂ L] (r : IsTr
   induction m using lieSpan_induction with
   | mem y m =>
     rcases m with ⟨i, rfl⟩ | ⟨i, rfl⟩
-    exacts [s i ▸ (e721402 i).2, by rw [← s, conjTranspose_conjTranspose]; exact (e721402 i).1]
+    exacts [s i ▸ (generators_mem_toFamily2 i).2, by rw [← s, conjTranspose_conjTranspose]; exact (generators_mem_toFamily2 i).1]
   | zero => simp
   | add _ _ _ _ u v => rw [conjTranspose_add]; exact add_mem u v
   | smul _ _ _ u => rw [conjTranspose_smul]; exact LieSubalgebra.smul_mem _ _ u

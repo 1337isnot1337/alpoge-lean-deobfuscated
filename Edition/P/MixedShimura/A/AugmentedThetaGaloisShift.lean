@@ -24,10 +24,10 @@ theorem genericFiber_eq_valClosure (M : ℕ) (τ : CoordinateFamily g) (y : Symp
   rw [eval2, lowerTail_eq_shift, valClosure]
   congr 1
 
-abbrev e721402 {R : Type} (x : SymplecticIndex g → R) (b n : Fin r → R) : SymplecticIndex (g + r) → R := Sum.elim x (Sum.elim b n) ∘ (e3 g r).symm
+abbrev augment {R : Type} (x : SymplecticIndex g → R) (b n : Fin r → R) : SymplecticIndex (g + r) → R := Sum.elim x (Sum.elim b n) ∘ (e3 g r).symm
 
 theorem augment_symplectic_pairing (x x' : SymplecticIndex g → ℤ) (b n b' n' : Fin r → ℤ) :
-    e721402 x b n ⬝ᵥ J _ ℤ *ᵥ e721402 x' b' n' = x ⬝ᵥ J _ ℤ *ᵥ x' - b ⬝ᵥ n' + n ⬝ᵥ b' := by
+    augment x b n ⬝ᵥ J _ ℤ *ᵥ augment x' b' n' = x ⬝ᵥ J _ ℤ *ᵥ x' - b ⬝ᵥ n' + n ⬝ᵥ b' := by
   have : ∀ G (x y : SymplecticIndex G → ℤ), x ⬝ᵥ J _ ℤ *ᵥ y = ∑ i, x (.inr i) * y (.inl i) - ∑ i, x (.inl i) * y (.inr i) := fun G x y => by
     simp [J, dotProduct, mulVec, one_apply, sub_eq_neg_add]
   rw [this, this]
@@ -35,7 +35,7 @@ theorem augment_symplectic_pairing (x x' : SymplecticIndex g → ℤ) (b n b' n'
   ring
 
 theorem theta_augmented_shift_formula (b1 : hBOne) (N : ℕ) (n : Fin r → ℤ) (T : CoordinateFamily (g + r)) (hT : T ∈ siegelBlockMatrices g r) (j : ℤ) (x : SymplecticIndex g → ℤ)
-    (b : Fin r → ℤ) : (rankStructure T fun i => ((e721402 x b (j • -n) i : ℤ) : ℚ) / N) =
+    (b : Fin r → ℤ) : (rankStructure T fun i => ((augment x b (j • -n) i : ℤ) : ℚ) / N) =
       shift_invariant_of_le (-J (Fin g) ℤ) (survives N x) (hErrorNonneg2.realOrder (tau2 T)) (((j : ℝ) / N) • lowerUnit T *ᵥ augmentedCoords n) * (ex ((fun l => (j * n l / N : ℂ)) ⬝ᵥ
         hSignSq T *ᵥ (fun l => (j * n l / N : ℂ)) / 2) * ex (1 / (2 * N ^ 2 : ℕ)) ^ (j * n ⬝ᵥ b)) := by
   convert ((b1 g r).1 T hT).1 (fun i => x i / N) (fun i => b i / N) (fun l => j * n l / N) using 2
@@ -51,19 +51,19 @@ theorem theta_augmented_shift_formula (b1 : hBOne) (N : ℕ) (n : Fin r → ℤ)
     exact Finset.sum_congr rfl fun _ _ => by push_cast; ring
 
 theorem mulVec_augment_preserves_last {U : MatrixFamily (g + r) ℤ} (row : ∀ j, U (.inr (Fin.natAdd g j)) = Pi.single (.inr (Fin.natAdd g j)) 1) (x b n) :
-    ∃ x' b', U *ᵥ e721402 x b n = e721402 x' b' n :=
-  ⟨fun i => (U *ᵥ e721402 x b n) (e3 g r (.inl i)), fun i => (U *ᵥ e721402 x b n) (e3 g r (.inr (.inl i))),
+    ∃ x' b', U *ᵥ augment x b n = augment x' b' n :=
+  ⟨fun i => (U *ᵥ augment x b n) (e3 g r (.inl i)), fun i => (U *ᵥ augment x b n) (e3 g r (.inr (.inl i))),
     funext ((e3 g r).surjective.forall.2 (by
       rintro (i | i | i)
       · simp
       · simp
       · exact (congrArg (· ⬝ᵥ _) (row i)).trans ((single_dotProduct _ _ _).trans (by simp [e3]))))⟩
 
-theorem topLeft_mulVec_eq_augment (U : MatrixFamily (g + r) ℤ) (a i) : (castBlock U *ᵥ a) i = (U *ᵥ e721402 a 0 0) (e3 g r (.inl i)) := by
+theorem topLeft_mulVec_eq_augment (U : MatrixFamily (g + r) ℤ) (a i) : (castBlock U *ᵥ a) i = (U *ᵥ augment a 0 0) (e3 g r (.inl i)) := by
   rcases i with i | i <;> simp [castBlock, e3, mulVec, dotProduct, Fin.sum_univ_add]
 
 theorem augment_smul_add (j : ℤ) (n : Fin r → ℤ) (x x' : SymplecticIndex g → ℤ) (b b') :
-    e721402 (j • x' + x) (b + j • b') (j • -n) = e721402 x b 0 + j • e721402 x' b' (-n) :=
+    augment (j • x' + x) (b + j • b') (j • -n) = augment x b 0 + j • augment x' b' (-n) :=
   funext ((e3 g r).surjective.forall.2 (by rintro (i | i | i) <;> simp [add_comm]))
 
 theorem galois_transport_shifted_theta (b1 : hBOne) {σ} {T T' : CoordinateFamily (g + r)} {u} (mk : GaloisThetaTransport2 σ T T' u) {N : ℕ} (hPos13 : 0 < N) (n : Fin r → ℤ) :
@@ -91,12 +91,12 @@ theorem galois_transport_shifted_theta (b1 : hBOne) {σ} {T T' : CoordinateFamil
   simp only [mulVec_zero, dotProduct_zero, zero_dotProduct, sub_zero, add_zero, smul_zero, zero_add, dotProduct_neg,
     smul_eq_mul] at o
   have l := augment_smul_add (g := g) j n
-  have := h (e721402 (j • 0 + a) (0 + j • 0) (j • -n))
+  have := h (augment (j • 0 + a) (0 + j • 0) (j • -n))
   have z := isPrimitiveRoot_ex_inv (n := 2 * N ^ 2) (by positivity)
   have e := congrFun (shift_shift (E := -J (Fin g) ℤ) (survives N (j • c)) (survives N (castBlock U *ᵥ a)) (hErrorNonneg2.realOrder (tau2 T')))
     (((j : ℝ) / N) • lowerUnit T' *ᵥ augmentedCoords n)
   rw [shift_invariant_of_le, ← scaledChar_add, hErrorNonneg2.pairing_ex_pow, Pi.smul_apply, smul_eq_mul, show castBlock U *ᵥ a ⬝ᵥ (-J (Fin g) ℤ) *ᵥ j • c = j * n ⬝ᵥ b +
-    (2 * N ^ 2 : ℕ) * -(j * e721402 a 0 0 ⬝ᵥ m *ᵥ e721402 0 0 (-n)) by
+    (2 * N ^ 2 : ℕ) * -(j * augment a 0 0 ⬝ᵥ m *ᵥ augment 0 0 (-n)) by
       rw [neg_mulVec, mulVec_smul, dotProduct_neg, dotProduct_smul, dotProduct_comm n, smul_eq_mul]
       linear_combination j * o, zpow_add₀ (GaloisActionOnDomainPoints.ex_ne_zero _), _root_.zpow_mul _ (_ : ℕ), zpow_natCast, z.pow_eq_one,
     _root_.one_zpow, mul_one] at e

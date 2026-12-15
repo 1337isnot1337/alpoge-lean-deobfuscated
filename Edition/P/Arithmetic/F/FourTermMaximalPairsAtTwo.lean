@@ -17,14 +17,14 @@ theorem valuation_eq_of_add_lt2 {w : Valuation F Γ} {a b : F} (h : w (a + b) < 
 theorem NondegenerateSolution.sum_four_eq_zero {u : Fin 4 → F} (s : NondegenerateSolution D u) : u 0 + u 1 + u 2 + u 3 = 0 := by
   simpa [Fin.sum_univ_four] using s.eq
 
-theorem maximal_pairs_of_pair_sum_lt_sup {u : Fin 4 → F} (s : NondegenerateSolution D u) {w : Valuation F Γ} (h : w (u 0 + u 1) < n746359 w u) :
-    (w (u 0) = n746359 w u ∧ w (u 1) = n746359 w u) ∨
-      (w (u 0) < n746359 w u ∧ w (u 1) < n746359 w u ∧ w (u 2) = n746359 w u ∧ w (u 3) = n746359 w u) := by
+theorem maximal_pairs_of_pair_sum_lt_sup {u : Fin 4 → F} (s : NondegenerateSolution D u) {w : Valuation F Γ} (h : w (u 0 + u 1) < maxCoordValuation w u) :
+    (w (u 0) = maxCoordValuation w u ∧ w (u 1) = maxCoordValuation w u) ∨
+      (w (u 0) < maxCoordValuation w u ∧ w (u 1) < maxCoordValuation w u ∧ w (u 2) = maxCoordValuation w u ∧ w (u 3) = maxCoordValuation w u) := by
   obtain ⟨n, hn⟩ := exists_coordinate_eq_sup2 w u
   have le := fun i => (valuation_eq_max_iff.1 hn i).trans_eq hn
-  by_cases a : w (u 0) = n746359 w u
+  by_cases a : w (u 0) = maxCoordValuation w u
   · exact .inl ⟨a, (valuation_eq_of_add_lt2 (a ▸ h)).trans a⟩
-  by_cases b : w (u 1) = n746359 w u
+  by_cases b : w (u 1) = maxCoordValuation w u
   · exact absurd ((valuation_eq_of_add_lt2 (by rwa [add_comm, b])).trans b) a
   rw [show u 0 + u 1 = -(u 2 + u 3) by linear_combination s.sum_four_eq_zero, w.map_neg] at h
   refine .inr ⟨(le 0).lt_of_ne a, (le 1).lt_of_ne b, ?_⟩
@@ -36,7 +36,7 @@ theorem maximal_pairs_of_pair_sum_lt_sup {u : Fin 4 → F} (s : NondegenerateSol
 
 def FirstTwoBelowLast (w : Valuation F Γ) (v : Fin 4 → F) : Prop := w (v 0) < w (v 3) ∧ w (v 1) < w (v 3)
 theorem FirstTwoBelowLast.last_two_eq_max {v : Fin 4 → F} (s : NondegenerateSolution D v) {w : Valuation F Γ} (h : FirstTwoBelowLast w v) :
-    w (v 2) = w (v 3) ∧ w (v 3) = n746359 w v := by
+    w (v 2) = w (v 3) ∧ w (v 3) = maxCoordValuation w v := by
   have e : w (v 2) = w (v 3) := valuation_eq_of_add_lt2 (by
     rw [show v 3 + v 2 = -(v 0 + v 1) by linear_combination s.sum_four_eq_zero, w.map_neg]; exact w.map_add_lt h.1 h.2)
   refine ⟨e, valuation_eq_max_iff.2 fun j => ?_⟩
@@ -47,8 +47,8 @@ theorem dyadic_pair_cases_of_two_indices [IsAlgClosed K] [CharZero K] (hA : LowP
     {v : Fin 4 → F} (s : NondegenerateSolution D v) {w : Valuation F Γ} {δ q : F → F} (h2 : w 2 < 1) (ap : IsApproximateDerivation2 2 w δ)
     (fr : QuadraticCorrectionBounds w δ q) (r : ∀ k, IsActiveIndex D w δ q v k ↔ k = 0 ∨ k = 1) :
     (FirstTwoBelowLast w v → (w (weightedLogDerivSeventhPower D v 0 1 3) * w (weightedLogDerivSeventhPower D v 1 3 3)) ^ 7 = pairingGrowth D w δ v ∧ w (weightedLogDerivSeventhPower D v 0 3 3) = w (weightedLogDerivSeventhPower D v 1 3 3)) ∧
-    (¬ FirstTwoBelowLast w v → w (v 0) = n746359 w v ∧ w (v 1) = n746359 w v ∧
-      (w (v 2) = n746359 w v → w (v 3) = n746359 w v → w (logDeriv2 D (v 0 / v 1)) < w (logDeriv2 D (v 0 / v 3)))) := by
+    (¬ FirstTwoBelowLast w v → w (v 0) = maxCoordValuation w v ∧ w (v 1) = maxCoordValuation w v ∧
+      (w (v 2) = maxCoordValuation w v → w (v 3) = maxCoordValuation w v → w (logDeriv2 D (v 0 / v 1)) < w (logDeriv2 D (v 0 / v 3)))) := by
   have hLResult := hL.2.1 K F D v s w δ q h2 ap fr
   refine ⟨fun o => ?_, fun o => ?_⟩
   · have hEq := (o.last_two_eq_max s).2
@@ -61,8 +61,8 @@ theorem dyadic_pair_cases_of_two_indices [IsAlgClosed K] [CharZero K] (hA : LowP
     simp only [pp_eq_valuation_of_maximal_coord hEq] at a b
     exact ⟨a, mul_left_cancel₀ (fun z => hLResult.1 (by rw [← a, z]; simp)) ((pow_left_inj₀ zero_le' zero_le' (by norm_num)).1 b)⟩
   have kill : ∀ a b c d : Fin 4, (∃ τ : Equiv.Perm (Fin 4), τ 0 = a ∧ τ 1 = b ∧ τ 2 = c ∧ τ 3 = d) →
-      max (pp D w v a b) (pp D w v c d) < f670928 D w v → (w (v a) = n746359 w v → a = 0 ∨ a = 1 → b = 0 ∨ b = 1) ∧
-        (w (v a) = n746359 w v ∨ w (v c) = n746359 w v ∧ w (v d) = n746359 w v) := by
+      max (pp D w v a b) (pp D w v c d) < f670928 D w v → (w (v a) = maxCoordValuation w v → a = 0 ∨ a = 1 → b = 0 ∨ b = 1) ∧
+        (w (v a) = maxCoordValuation w v ∨ w (v c) = maxCoordValuation w v ∧ w (v d) = maxCoordValuation w v) := by
     rintro a b c d ⟨τ, rfl, rfl, rfl, rfl⟩ z
     have z' : o153732 D w (v ∘ τ) < f670928 D w (v ∘ τ) := by rwa [derivative_bound_comp_perm, o153732, pp_perm, pp_perm]
     have p := maximal_pairs_of_pair_sum_lt_sup (s.comp_perm τ) (hD K F D _ (s.comp_perm τ) w z').1

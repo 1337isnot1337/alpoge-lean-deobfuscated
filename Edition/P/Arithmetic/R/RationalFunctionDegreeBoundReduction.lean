@@ -431,7 +431,7 @@ lemma totalRadius_order_pos (D : Derivation K (RatFunc K) (RatFunc K)) (hD : D R
     set k := -secondaryOrder (v RatFunc.X) with hk
     have hkPos : 0 < k := by omega
     obtain ⟨i0, hDegI2⟩ := hDegEq36
-    have hnA : n746359 v U = v RatFunc.X ^ d := by
+    have hnA : maxCoordValuation v U = v RatFunc.X ^ d := by
       apply le_antisymm
       · apply Finset.sup_le
         intro i _
@@ -481,7 +481,7 @@ lemma totalRadius_order_pos (D : Derivation K (RatFunc K) (RatFunc K)) (hD : D R
       · push Not at h
         exact ⟨0, le_antisymm (place_poly_le_one_of_X_le_one hWitness hX1 _) (h 0)⟩
     obtain ⟨j, hj⟩ := hunit
-    have hnA : n746359 v U = 1 :=
+    have hnA : maxCoordValuation v U = 1 :=
       le_antisymm (Finset.sup_le fun i _ => place_poly_le_one_of_X_le_one hWitness hX1 _)
         (hj ▸ Finset.le_sup (f := fun i => v (U i)) (Finset.mem_univ j))
     set μ := secondaryOrder (v M) with hμ

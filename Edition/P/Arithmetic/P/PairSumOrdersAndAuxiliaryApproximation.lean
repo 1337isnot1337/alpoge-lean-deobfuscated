@@ -16,7 +16,7 @@ theorem pair_sum_mem_cone_generators (δ : F → F) (u : Fin 4 → F) (i j : Fin
     List.mem_append_left _ (List.mem_append_left _ (List.mem_ofFn.2 ⟨j, rfl⟩))⟩))
 
 theorem nu_corrected_difference_lt_radius [IsAlgClosed K] [CharZero K] (hS : RadiusProperties) {u : Fin 4 → F} (s : NondegenerateSolution D u) {w : Valuation F Γ}
-    {δ q : F → F} (h2 : w 2 < 1) (ap : IsApproximateDerivation2 2 w δ) (fr : QuadraticCorrectionBounds w δ q) (N : LocalConfiguration D w u) (un : ∀ i, w (u i) = n746359 w u)
+    {δ q : F → F} (h2 : w 2 < 1) (ap : IsApproximateDerivation2 2 w δ) (fr : QuadraticCorrectionBounds w δ q) (N : LocalConfiguration D w u) (un : ∀ i, w (u i) = maxCoordValuation w u)
     (hX : pairingGrowth D w δ u < f670928 D w u ^ 14) :
     nu2 w u (hAConditions D δ q u / u 0 - u 3 / u 2 * (logDeriv2 D (u 1 / u 3) * logDeriv2 D (u 0 / u 1) / u 2)) < pairingGrowth D w δ u := by
   have hSApplied := hS K F D u s w δ q h2 ap fr

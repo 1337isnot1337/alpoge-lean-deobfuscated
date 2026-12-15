@@ -113,15 +113,15 @@ theorem cancellation_of_pair_bound_gap : CrossPairBounds := by
     fun i j => cancellation_of_pair_bound_gap.block_vector_div D (hu.ne i) (hu.ne j)
   have e1 : u 0 + u 1 + u 2 + u 3 = 0 := by rw [← Fin.sum_univ_four]; exact hu.eq
   have e2 := cancellation_of_pair_bound_gap.sum_mul_block_vector_eq_zero D hu
-  have hle : ∀ i, w (u i) ≤ n746359 w u := fun i =>
+  have hle : ∀ i, w (u i) ≤ maxCoordValuation w u := fun i =>
     Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ i)
-  have hN : n746359 w u ≠ 0 := fun h0 =>
+  have hN : maxCoordValuation w u ≠ 0 := fun h0 =>
     (Valuation.ne_zero_iff w).2 (hu.ne 0) (le_antisymm (h0 ▸ hle 0) zero_le')
   constructor
   · by_contra hlt
-    have hs : w (u 0 + u 1) = n746359 w u :=
+    have hs : w (u 0 + u 1) = maxCoordValuation w u :=
       le_antisymm ((Valuation.map_add w _ _).trans (max_le (hle 0) (hle 1))) (not_lt.1 hlt)
-    have hSupMulLe : ∀ {x a b : F}, (u 0 + u 1) * x = a - b → n746359 w u * w x ≤ max (w a) (w b) := by
+    have hSupMulLe : ∀ {x a b : F}, (u 0 + u 1) * x = a - b → maxCoordValuation w u * w x ≤ max (w a) (w b) := by
       intro x a b h
       rw [← hs, ← Valuation.map_mul, h]
       exact Valuation.map_sub w a b

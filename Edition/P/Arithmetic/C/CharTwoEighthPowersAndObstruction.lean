@@ -13,7 +13,7 @@ open Classical ArithmeticCore.ValuationComplexes ArithmeticCore.PadicCubicGrowth
 
 theorem eq_of_pow_eight_eq_char_two {κ : Type} [Field κ] (two : (2 : κ) = 0) {x y : κ} (e : x ^ 8 = y ^ 8) : x = y :=
   sub_eq_zero.1 (pow_eq_zero_iff (by norm_num : 8 ≠ 0) |>.1 (by c2 two, e))
-theorem val_le_first_pair_max {F : Type} [Field F] {w : Valuation F Γ} {c : Fin 4 → F} (h : ¬ OcticBounds.e721402 w c < 1) (i : Fin 4) :
+theorem val_le_first_pair_max {F : Type} [Field F] {w : Valuation F Γ} {c : Fin 4 → F} (h : ¬ OcticBounds.firstPairMaxRatio w c < 1) (i : Fin 4) :
     w (c i) ≤ max (w (c 0)) (w (c 1)) := by
   refine le_of_not_gt fun b => h ?_
   have b' := b.trans_le (coord_valuation_le_max w c i)
@@ -72,7 +72,7 @@ theorem obstruction_of_decay_poly_growth (p1 : Statement2.NoSmallSelectedBlock) 
     · rwa [map_div₀, div_eq_one_iff_eq (hValPos _).ne'] at t1
     · exact le_antisymm (base_indicator_le_of_direction_le2 S d hValEq.le) (base_indicator_le_of_direction_le2 S d hValEq.ge)
     · rfl
-  have top : ∀ v : Valuation F Γ, (∀ i, v (a i) = v (a 3)) → ∀ i, v (a i) = n746359 v a := fun v h i => by
+  have top : ∀ v : Valuation F Γ, (∀ i, v (a i) = v (a 3)) → ∀ i, v (a i) = maxCoordValuation v a := fun v h i => by
     obtain ⟨j, hj⟩ := exists_coord_valuation_eq_max v a
     rw [← hj, h, h j]
   have all := top _ hValEqAll

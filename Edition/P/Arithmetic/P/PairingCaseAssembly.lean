@@ -35,8 +35,8 @@ theorem finset_sup_comp_equiv {α β : Type*} [Fintype α] [SemilatticeSup β] [
 variable {K F : Type} [Field K] [Field F] [Algebra K F]
 
 theorem coord_max_comp_perm2 (w : Valuation F Γ) (u : Fin 4 → F) (σ : Perm (Fin 4)) :
-    n746359 w (u ∘ σ) = n746359 w u := by
-  unfold n746359
+    maxCoordValuation w (u ∘ σ) = maxCoordValuation w u := by
+  unfold maxCoordValuation
   exact finset_sup_comp_equiv σ (fun i => w (u i))
 
 theorem pair_max_comp_perm2 (D : Derivation K F F) (w : Valuation F Γ) (u : Fin 4 → F) (σ : Perm (Fin 4)) :

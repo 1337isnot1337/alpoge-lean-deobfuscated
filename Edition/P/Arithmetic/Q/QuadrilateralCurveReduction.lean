@@ -297,7 +297,7 @@ theorem normalized_orders_eq_sub_min {L : Type} [Field L] [Algebra ℂ L] (t : L
     rw [hScaledEval5, map_mul, order_mul_of_ne_zero3 hVgNe (hNonzero i), hm]
   have hu0 : ∀ i, v (u i) ≠ 0 := fun i => by rw [hScaledEval5, map_mul]; exact mul_ne_zero hVgNe (hNonzero i)
   obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty fun i => v (u i)
-  have hA : n746359 v u = v (u k) := hk
+  have hA : maxCoordValuation v u = v (u k) := hk
   refine ⟨k, fun j => ?_, fun i => ?_⟩
   · have hle : v (u j) ≤ v (u k) := hk ▸ Finset.le_sup (f := fun i => v (u i)) (Finset.mem_univ j)
     have := order_antitone_of_dim_eq4 (hu0 j) (hu0 k) (by rw [hWitness.1, hWitness.1]) hle
@@ -515,7 +515,7 @@ theorem dim_divide_valuation_orders {L : Type} [Field L] (w : Valuation L Γ) (N
   rw [divide_valuation_orders_apply w N hN hlg hOrderDvd2 hg, dim_integer_value]
 
 theorem exists_coordinate_attaining_max {L : Type} [Field L] (w : Valuation L Γ) (u : Fin 4 → L) :
-    ∃ k, n746359 w u = w (u k) := by
+    ∃ k, maxCoordValuation w u = w (u k) := by
   obtain ⟨k, -, hk⟩ := Finset.exists_mem_eq_sup Finset.univ Finset.univ_nonempty fun i => w (u i)
   exact ⟨k, hk⟩
 
@@ -550,7 +550,7 @@ theorem order_gap_preserved_by_embedding {L K F : Type} [Field L] [Algebra ℂ L
     rw [hH, ← AddSubgroup.zmultiples_eq_closure, Int.mem_zmultiples_iff]
   have hdvd : ∀ g, g ≠ 0 → a ∣ secondaryOrder (w g) := fun g hg => (mem _).1 ⟨g, hg, rfl⟩
   obtain ⟨k, hk⟩ := exists_coordinate_attaining_max w u
-  have hJointDef : ∀ (w' : Valuation L Γ), normalizedCoordOrder w' u i = secondaryOrder (w' (u i)) - secondaryOrder (n746359 w' u) := fun _ => rfl
+  have hJointDef : ∀ (w' : Valuation L Γ), normalizedCoordOrder w' u i = secondaryOrder (w' (u i)) - secondaryOrder (maxCoordValuation w' u) := fun _ => rfl
   by_cases a0 : a = 0
   · subst a0
     left
@@ -566,7 +566,7 @@ theorem order_gap_preserved_by_embedding {L K F : Type} [Field L] [Algebra ℂ L
     refine ⟨dim_divide_valuation_orders w N hN hlg hOrderDvd2, fun c => ?_⟩
     rw [hOrdDiv, hwa, hj, hWitness.2, Int.zero_ediv]
   have h1 : ∃ t, secondaryOrder (w' t) = 1 := ⟨t, by rw [hOrdDiv, hTEq, Int.ediv_self hN']⟩
-  have hk' : n746359 w' u = w' (u k) := by
+  have hk' : maxCoordValuation w' u = w' (u k) := by
     refine le_antisymm (Finset.sup_le fun m _ => ?_)
       (Finset.le_sup (f := fun i => w' (u i)) (Finset.mem_univ k))
     have hm : w (u m) ≤ w (u k) := hk ▸ Finset.le_sup (f := fun i => w (u i)) (Finset.mem_univ m)
@@ -633,10 +633,10 @@ theorem order_ne_zero_of_one_lt_dim_zero {a : Γ} (h1 : 1 < a) (hl : size2 a = 0
 theorem normalized_order_div_first {F : Type} [Field F] (w : Valuation F Γ) (u : Fin 4 → F)
     (hu : ∀ i, u i ≠ 0) (i : Fin 4) : normalizedCoordOrder w (fun k => u k / u 0) i = normalizedCoordOrder w u i := by
   have hc : w (u 0)⁻¹ ≠ 0 := (map_ne_zero w).2 (inv_ne_zero (hu 0))
-  have hn : n746359 w u ≠ 0 := ((zero_lt_iff.2 ((map_ne_zero w).2 (hu 0))).trans_le
+  have hn : maxCoordValuation w u ≠ 0 := ((zero_lt_iff.2 ((map_ne_zero w).2 (hu 0))).trans_le
     (Finset.le_sup (f := fun k => w (u k)) (Finset.mem_univ 0))).ne'
-  have e1 : n746359 w (fun k => u k / u 0) = n746359 w u * w (u 0)⁻¹ := by
-    unfold n746359
+  have e1 : maxCoordValuation w (fun k => u k / u 0) = maxCoordValuation w u * w (u 0)⁻¹ := by
+    unfold maxCoordValuation
     simp only [div_eq_mul_inv, map_mul]
     exact (Finset.apply_sup_eq_sup_comp (· * w (u 0)⁻¹)
       (fun x y => Monotone.map_sup (f := (· * w (u 0)⁻¹)) (fun _ _ h => by dsimp only; gcongr) x y)

@@ -94,7 +94,7 @@ theorem hasEliminationPolynomials.mono {R R' : ℕ} (h : hasEliminationPolynomia
   let ⟨𝓔, a, b⟩ := h c
   ⟨𝓔, fun f x => ⟨(a f x).1.mono l (pow_le_pow_right₀ one_le_two l), (a f x).2⟩, b⟩
 
-theorem n746359 {R μ j v n e M : ℕ} (b : GrowthBounds.ContainsSpecialLinear2 R) (h1 : μ ≤ R) (h2 : j ≤ R) (h3 : v ≤ R) (h4 : n ≤ R) (h5 : e ≤ R) (h6 : M ≤ R) :
+theorem auxiliary_bounds_le_tower {R μ j v n e M : ℕ} (b : GrowthBounds.ContainsSpecialLinear2 R) (h1 : μ ≤ R) (h2 : j ≤ R) (h3 : v ≤ R) (h4 : n ≤ R) (h5 : e ≤ R) (h6 : M ≤ R) :
     8 * M ^ 2 ≤ E 1 R ∧ μ + j * v + 2 + j * n ≤ E 1 R ∧ (e + 1) ^ (v + 1) ≤ E 1 R ∧ 1 + (v + 1) * e ≤ E 1 R ∧ 1 + j ≤ E 1 R :=
   ⟨cross_layer_cons_zero b (Le.mul Le.discriminant_estimates_le_bound (Le.pow (Le.pairSub h6) Le.discriminant_estimates_le_bound)), cross_layer_cons_zero b (Le.add (Le.add (Le.add (Le.pairSub h1)
     (Le.mul (Le.pairSub h2) (Le.pairSub h3))) Le.discriminant_estimates_le_bound) (Le.mul (Le.pairSub h2) (Le.pairSub h4))),
