@@ -93,6 +93,7 @@ Use the name in the first column in place of `Doubling`.
 | `Notes/RecurrenceTails` | [How far must we search for the first negative term?](Notes/RecurrenceTails/README.md) |
 | `Notes/RidoutExamples` | [How does taking no finite places recover the real approximation bound?](Notes/RidoutExamples/README.md) |
 | `Notes/MordellCoordinates` | [How does a height bound give finitely many points?](Notes/MordellCoordinates/README.md) |
+| `Notes/NumberFieldHeightExtension` | [How does logarithmic tuple height scale under a field extension?](Notes/NumberFieldHeightExtension/README.md) |
 | `Notes/PathHeight` | [How much height can a detour add?](Notes/PathHeight/README.md) |
 | `Notes/BooleanDiagonals` | [Why does copying one bit give submodularity?](Notes/BooleanDiagonals/README.md) |
 | `Notes/TriangleSlice` | [How does a triangle of edge tests produce a diagonal?](Notes/TriangleSlice/README.md) |
