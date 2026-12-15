@@ -45,6 +45,13 @@ import check_valued_subspaces
 import check_vector_translations
 import check_pointed_shifts
 import check_witt_character
+import check_cell_filtrations
+import check_forward_grid
+import check_grid_blocks
+import check_grid_realization
+import check_grid_tensor
+import check_strip_grid
+import check_uniform_grid
 import check_standalone_local
 import check_mordell
 import check_classgroups
@@ -104,6 +111,13 @@ ABC_SUITES = (
     | check_vector_translations.SUITES
     | check_pointed_shifts.SUITES
     | check_witt_character.SUITES
+    | check_cell_filtrations.SUITES
+    | check_forward_grid.SUITES
+    | check_grid_blocks.SUITES
+    | check_grid_realization.SUITES
+    | check_grid_tensor.SUITES
+    | check_strip_grid.SUITES
+    | check_uniform_grid.SUITES
 )
 SUITES = ("classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those

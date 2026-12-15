@@ -1616,6 +1616,64 @@ The [character ledger](data/abc-witt-character.tsv) compares 50 declarations wit
 | P.M17840 | [A product over Witt coordinates](RationalAbc/LocalEstimate/WittCharacter.lean#L78). Each ghost component is additive. Apply uniqueness to the resulting equation for the product, then specialize universal coordinates at a nilpotent parameter. |
 | P.M61187 | [One sequence for every target ring](RationalAbc/LocalEstimate/WittCharacter.lean#L140). Reduce the integral coefficients modulo p and use their natural representatives. The induced ring map works for every commutative ring where p vanishes, with the nilpotence bound ν^(p^n) = 0. |
 
+## From measurable cells to joint laws
+
+The [ledger](data/abc-cell-filtrations.tsv) maps 43 declarations of P.M25147. Seven already belong to [GeometryModel](RationalAbc/LocalEstimate/GeometryModel.lean#L74), including the record and the predicate for splitting over cells. [CellFiltrations](RationalAbc/LocalEstimate/CellFiltrations.lean) supplies the other 36. The [replay](scripts/check_cell_filtrations.py) compares all types, four definition bodies and the record constructor. The original private disjointness lemma is checked in GeometryModel. Its later use repeats the one-line proof locally because it is private to the earlier file.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M25147 | [Coupling an additional filtration to L²](RationalAbc/LocalEstimate/CellFiltrations.lean#L282) — For every step of a filtration z respecting all cells, intersecting with cells gives a dominated measure. Their upper tails produce one measure on Ω × ℝ with the required marginals. For all square-integrable f and g the pair consisting of the filtration of f and the shift of z by g has the law of (f(ω), t + g(ω)) under this measure. |
+
+## From grid projections to tensor subspaces
+
+The [ledger](data/abc-grid-tensor.tsv) follows P.M32817 through six files. The [comparison](scripts/check_grid_tensor.py) reconstructs the full source in one namespace using the common valued space, tensor span and quotient machinery. It compares the grid record and constructor, the definitions and every theorem type. Four private projection lemmas repeated by RelativeStable are credited once in RelativeModel. The `GridProjections.orthogonal` field says that distinct projections multiply to zero.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M32817 | [Grid projections, tensor subspaces and quotient operators](RationalAbc/LocalEstimate/GridTensor.lean#L58) — A disjoint finite union splits the length of a stable subspace along the grid. For the tensor construction, a split presentation gives length dim(b) times length(U), and testing against linear functionals proves preservation of intersections in b. Operators preserving a nested pair descend to the quotient. |
+
+## Length bounds by coordinate selection
+
+The [replay](scripts/check_grid_realization.py) uses the shared grid, trace and subspace operators and compares all [listed declarations](data/abc-grid-realization.tsv), including the scaled subspace constructor and the maps that construct it. The [scaling lemmas](RationalAbc/LocalEstimate/RescaleValuedSpace.lean) come from two additional source excerpts, preserved in the checker without whole-module credit.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M08625 | [A scaled copy of a subspace of tuples](RationalAbc/LocalEstimate/GridRealization.lean#L121) — Represent A modulo zero by elements of A. The new length of a lifted S is the scale times the length of S^κ ∩ A. If A contains all tuples supported on the image of an injection ι → κ, extension by zero gives a lower bound in terms of the size of ι. |
+| P.M32697 | [When blocks preserve the selected grid space](RationalAbc/LocalEstimate/GridRealization.lean#L174) — A vector belongs to the selected grid space exactly when its projection equals itself. Show that the excluded components of its image vanish by checking blocks with source in the original selection and target outside the new one. |
+
+## The induced grid and its action
+
+The [replay](scripts/check_grid_blocks.py) compares both source files on the same coefficient model and scaled subspace. The [ledger](data/abc-grid-blocks.tsv) includes the shifted degree formula and the constructor specifying compatibility of the action. Neither the scale nor the inner box must be chosen yet.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M78226 | [Construct the graded action](RationalAbc/LocalEstimate/GridBlocks.lean#L143) — Each coefficient sees the original grid through a shifted degree map. The fibers on the finite projector support give the induced grading. Polynomial evaluation detects equality and proves the group law by cancelling the middle operators. |
+| P.M19940 | [Localize the lifted action](RationalAbc/LocalEstimate/GridBlocks.lean#L195) — The shifted degree lies between the scaled source label and that label plus the box bound. For movement, apply the defect estimate to the inverse action on evaluations. Membership of every evaluation in the target grid space implies membership of every coefficient. |
+
+## The uniform forward grid lift
+
+The [ledger](data/abc-forward-grid.tsv) maps the three theorems. The [comparison](scripts/check_forward_grid.py) uses the degree-box growth estimate from BoxGrowth, with an explicit definitional change of notation to the geometric coordinate model. It imports the concrete coefficient model, scaled quotient and graded action.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M21864 | [A common width for all cell grids](RationalAbc/LocalEstimate/ForwardGrid.lean#L37) — Choose the small box by its slow growth under adding c times the slot prime powers. Scale the invariant coefficient space by the reciprocal of the small box cardinality. Its lower and upper lengths are controlled by the two box sizes, and the supremum of the enlarged bounds is independent of the cell grid. |
+
+## Lifting the Gaussian strip
+
+The [ledger](data/abc-strip-grid.tsv) covers TraceModel, TraceGrid and StripGrid. The [replay](scripts/check_strip_grid.py) rebuilds the whole source, including the private lemmas, with separate identifiers on the shared grid. Both sides use the seven fields of the geometric box in order as parameters for FlatBoxes. The Gaussian grid replay compares those fields, the cylinders and the good-box predicate directly with P.M31764.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M17319 | [From a grid approximation to the lifted strip](RationalAbc/LocalEstimate/StripGrid.lean#L193) — The trace increases the defect from c to c + 1. For large D the power p^D dominates the forward width and c + 2. The floor error and the width then yield radius two. The length of the trace is at most one, converting multiplicative distortion into additive error. Existence of an initial approximation remains a premise. |
+
+## One tolerance for every finite grid
+
+The [uniform grid ledger](data/abc-uniform-grid.tsv) pairs all four declarations of P.M75652. With the [trace theorem](RationalAbc/LocalEstimate/TraceCells.lean#L78) this supplies both inputs to [the construction of approximate lifts](RationalAbc/LocalEstimate/TraceApproximation.lean#L246).
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M75652 | [Choosing a uniform bound](RationalAbc/LocalEstimate/UniformGrid.lean#L49). First choose a box whose enlargement by c · pʲ increases the monomial count by at most a factor of 1 + η. Take the maximum enlarged side before introducing a grid. Dividing lengths by the smaller count is legitimate because that box contains the zero monomial. The inclusion of the smaller box and the support restriction to the larger box then give the two length bounds. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1748,6 +1806,13 @@ python3 scripts/verification.py abc-grid-coefficients ARCHIVE_DIR
 python3 scripts/verification.py abc-trace-grid ARCHIVE_DIR
 python3 scripts/verification.py abc-pointed-shifts ARCHIVE_DIR
 python3 scripts/verification.py abc-witt-character ARCHIVE_DIR
+python3 scripts/verification.py abc-grid-blocks ARCHIVE_DIR
+python3 scripts/verification.py abc-forward-grid ARCHIVE_DIR
+python3 scripts/verification.py abc-strip-grid ARCHIVE_DIR
+python3 scripts/verification.py abc-uniform-grid ARCHIVE_DIR
+python3 scripts/verification.py abc-grid-realization ARCHIVE_DIR
+python3 scripts/verification.py abc-grid-tensor ARCHIVE_DIR
+python3 scripts/verification.py abc-cell-filtrations ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
