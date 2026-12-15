@@ -32,7 +32,7 @@ See `P.M39105 9–24`, `P.M39105 41–59` and the existence statement in `P.M391
 
 A second generator $s$ is integral over $k[t]$ and satisfies $\operatorname{ord}_Q(\partial s)=-(e_Q-1)$ whenever $Q$ lies over a finite $b$ with $e_Q=\operatorname{ord}_Q(t-b)\ge2$. This is the additive-order version of the `WithZero.exp` convention in `P.M39105 20–24`. The exact pole order matters.
 
-* At each ramified place, `P.M17647 30–46` isolates a proper subspace of choices to avoid. The proof uses coefficients $j^{i+\delta h}$ indexed by pairs $(h,i)$, with $0\le i<\delta$. The exponents are distinct. `P.M17647 47–82` chooses a single bounded $j$ avoiding the exceptional subspaces and produces an integral function $w$.
+* At each ramified place, `P.M17647 30–46` isolates a proper subspace of choices to avoid. The proof uses coefficients $j^{i+\delta h}$ indexed by pairs $(h,i)$, with $0\le i<\delta$. The exponents are distinct. `P.M17647 47–83` chooses a single bounded $j$ avoiding the exceptional subspaces and produces an integral function $w$.
 * Another finite exclusion chooses $0\le c\le\delta^2+2\delta^4$ so $s=w+cy_\ast$ generates the field over $k(t)$ and retains the required derivative poles (`P.M17647 109–124` and `P.M17647 156–175`). `P.M96308 133–139` uses a representation $s=A(t,y_\ast)/\Delta(t)^{2\delta^5+1}$.
 
 ## Why the denominator degree exceeds twice the covering degree
@@ -47,8 +47,8 @@ $$
 has $\deg B_0>2N$. Here is the role of the shift $l$.
 
 1. Form the divisor $R=\operatorname{div}(dt)+2(t)_\infty$. Simple poles give $R_Q=0$ over infinity. At a finite point its coefficient is $e_Q-1$. `P.M62953 61–89` calculates $\deg R=2g-2+2N$.
-2. When taking a norm, a zero on one sheet could cancel a pole on another. Over each $b\in S$ there are at most $N$ points. Avoid the negatives of the residue values of $\partial s$ at those points. Among $|S|N+1$ consecutive integers one works (`P.M62953 119–149`). Adding this constant leaves every existing pole of order $e_Q-1$ intact (`P.M62953 150–161`).
-3. At each $b\in S$ the order of the norm is at most the negative of the sum of the ramification contributions above $b$ (`P.M62953 178–197`). The corresponding powers of $T-b$ must divide $B_0(T)$. Summing over the distinct $b$ gives $\deg B_0\ge2g-2+2N>2N$ (`P.M62953 217–256`).
+2. When taking a norm, a zero on one sheet could cancel a pole on another. Over each $b\in S$ there are at most $N$ points. Avoid the negatives of the residue values of $\partial s$ at those points. Among $|S|N+1$ consecutive integers one works (`P.M62953 103–149`). Adding this constant leaves every existing pole of order $e_Q-1$ intact (`P.M62953 150–161`).
+3. At each $b\in S$ the order of the norm is at most the negative of the sum of the ramification contributions above $b$ (`P.M62953 178–198`). The corresponding powers of $T-b$ must divide $B_0(T)$. Summing over the distinct $b$ gives $\deg B_0\ge2g-2+2N>2N$ (`P.M62953 217–256`).
 
 This last strict inequality is where genus at least two makes a difference. For genus one the displayed degree calculation gives only $2N$.
 
@@ -81,7 +81,7 @@ $$
 
 when $F(1,t_0,s_0)=0$ (`P.M92723 8–9` and `P.M10611 167–192`). Its proof is another place to study the vanishing argument used in [Effective Roth](EffectiveRoth.md), now over a number field.
 
-* Assuming the height is too large, `P.M10611 113–128` invokes the construction specified in `P.M87940 27–46`. There are five integral coordinates and two relations. In the notation of `P.M58935 16–21` these are a transformed equation $\widetilde F(z_0,z_2,z_1)=0$ and $m_0=z_3z_0+z_4z_2$.
+* Assuming the height is too large, `P.M10611 113–128` invokes the construction specified in `P.M87940 27–61`. There are five integral coordinates and two relations. In the notation of `P.M58935 16–21` these are a transformed equation $\widetilde F(z_0,z_2,z_1)=0$ and $m_0=z_3z_0+z_4z_2$.
 * The selection rule `P.M56484 104–119` supplies a prime avoiding an excluded integer and $d$ maps from the ring of integers into Witt vectors. Their product on each element equals its norm. The rule forces vanishing for every polynomial in a prescribed space at the combined coordinate point.
 * `P.M10611 129–143` invokes local nonvanishing witnesses for each map. `P.M88021 244–263` multiplies the polynomials in their separate coordinate blocks. `P.M88021 289–293` checks membership and nonvanishing of the product. This contradicts the selection rule. The production of the local witnesses is a separate input to this argument.
 
