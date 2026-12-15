@@ -18,7 +18,7 @@ The separate teaching drafts below reorganize selected proofs around the mathema
 
 ## Drafts covering entire source passages
 
-There are **99 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **43** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
+There are **105 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **49** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -31,7 +31,10 @@ There are **99 whole-file drafts**. The [56 entry files](EntryPoints/) show how 
 | P.M12122 | [Harmonic estimate](RationalAbc/Harmonic.lean) |
 | P.M12917 | [Factor membership by Taylor expansion](Integration/FactorMembership.lean) |
 | P.M14500 | [Coordinate variables](RationalAbc/Weights/Frame.lean) and [Witt expansion and truncation](RationalAbc/Auxiliary/Calculus.lean) |
-| P.M29792 | [Auxiliary polynomial](Integration/AuxiliaryPolynomial.lean) |
+| P.M21827 | [Power substitutions on monomials](RationalAbc/Certificates/Lift.lean) |
+| P.M26744 | [Bidegrees of Witt monomials](RationalAbc/Certificates/Bidegree.lean) |
+| P.M29515 | [The derivative ideal and its weight components](RationalAbc/Certificates/Ideal.lean) |
+| P.M29792 | [Auxiliary polynomial](RationalAbc/Auxiliary.lean) and [certificate family](RationalAbc/Certificates.lean) |
 | P.M34862 | [Second-stage membership](Integration/SecondStage.lean) |
 | P.M35664 | [Harmonic balance for the certificate family](RationalAbc/Weights/CertificateScale.lean) |
 | P.M36453 | [Witt coordinate polynomials](Integration/WittCoordinates.lean) |
@@ -40,9 +43,11 @@ There are **99 whole-file drafts**. The [56 entry files](EntryPoints/) show how 
 | P.M42692 | [Vanishing in three frames](RationalAbc/Auxiliary/Vanishing.lean) |
 | P.M48633 | [Weights under a Witt matrix](RationalAbc/Weights/Frame.lean) |
 | P.M53227 | [Weighted point from a small radical](Integration/PointWeights.lean) |
+| P.M53904 | [Frame conditions](RationalAbc/Weights/Coordinates.lean), [vanishing](RationalAbc/Auxiliary/Basic.lean), [family parameters](RationalAbc/Certificates/Family.lean) and [assembly](RationalAbc/Certificates.lean) |
+| P.M55483 | [Certificates at dyadic depths](RationalAbc/Certificates/Family.lean) |
 | P.M56484 | [Vanishing and prime selection](Integration/Vanishing.lean) |
 | P.M58480 | [Size bound](RationalAbc/Size.lean) |
-| P.M58921 | [Certificate construction](Integration/Construction.lean) |
+| P.M58921 | [Certificate construction](RationalAbc/Certificates/Construction.lean) |
 | P.M59357 | [Admissibility](RationalAbc/Parameters.lean) |
 | P.M60500 | [Geometric sums in independent coordinates](RationalAbc/Weights/Geometric.lean) |
 | P.M63695 | [Factorization by prime exponents](RationalAbc/Factorization.lean) |
@@ -58,6 +63,7 @@ There are **99 whole-file drafts**. The [56 entry files](EntryPoints/) show how 
 | P.M82031 | [Degree, weights and index sets](RationalAbc/Weights/Basic.lean) and [harmonic balance](RationalAbc/Harmonic.lean) |
 | P.M84377 | [Divisibility from a gap in the support](RationalAbc/Auxiliary/Divisibility.lean) |
 | P.M85002 | [Grid extension and elimination](Integration/Elimination.lean) |
+| P.M85644 | [Variable support of divisors](RationalAbc/Elimination/Support.lean) |
 | P.M86911 | [Cutoff reduction](RationalAbc/Reduction.lean) |
 | P.M94397 | [Polynomial degree and coefficients](Integration/PolynomialBounds.lean) |
 | P.M96790 | [Mean degree and harmonic sum](RationalAbc/Weights/Mean.lean) |
