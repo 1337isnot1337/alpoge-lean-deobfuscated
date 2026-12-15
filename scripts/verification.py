@@ -8,6 +8,7 @@ import re
 import subprocess
 
 import check_abc
+import check_standalone_local
 import check_mordell
 import check_classgroups
 import check_roth
@@ -21,7 +22,7 @@ from check_abc import ROOT
 
 RECORDS = ROOT / "data/checked.tsv"
 FIELDS = ("suite", "module", "declarations", "values", "sha256")
-ABC_SUITES = check_reductions.SUITES | check_elimination.SUITES | check_selection.SUITES | check_uniform.SUITES
+ABC_SUITES = check_standalone_local.SUITES | check_reductions.SUITES | check_elimination.SUITES | check_selection.SUITES | check_uniform.SUITES
 SUITES = ("classgroups", "mordell-arithmetic", "mordell-geometry", "weighted-count", "effective-roth", "effective-subspace", *check_subspace_branches.SUITES, *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those
 # supporting declarations do not earn additional whole-module credit.
@@ -174,7 +175,11 @@ def replay(suite, directory, write):
     code += AUDIT.replace("NAMES", ",\n    ".join("`" + name for name in names))
     original = check_roth.original if suite == "effective-roth" else check_mordell.original
     result = [record(suite, m, mapped, sha256(original(directory, m).encode()).hexdigest(), notes[m])
-              for m, mapped in table.items() if m in notes]
+              for m, mapped in table.items() if m in notes
+              # Some source modules now have separate standalone suites.
+              # Their integration wrappers remain part of weighted-count,
+              # but do not qualify for a second record under that suite.
+              and not any(r["reading_file"].startswith("Integration/") for r in mapped)]
     subprocess.run(["lake", "build", *imports], cwd=ROOT, check=True)
     subprocess.run(["lake", "env", "lean", "--stdin"], input=code, encoding="utf-8", cwd=ROOT, check=True)
     if write:

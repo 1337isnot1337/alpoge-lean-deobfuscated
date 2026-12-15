@@ -2,7 +2,9 @@
 
 import re
 
-from check_abc import CHECK_PAIRS, checked_pairs, original
+from check_abc import (
+    CHECK_PAIRS, abc_certificate, certificate_definitions, checked_pairs, coordinate_definitions, original,
+)
 
 
 GAUSSIAN_MODULES = ("P.M11322", "P.M36161")
@@ -35,6 +37,23 @@ def gaussian_comparisons(directory):
         CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
     ])
     return "\n".join(code)
+
+
+def stage_predicate_comparisons(directory):
+    """Check the concrete predicates at both membership stages in P.M41697."""
+    pairs = checked_pairs(
+        lambda module: original(directory, module), "abc-stage-predicates.tsv", ("P.M41697",),
+        reading_abbrevs={"RationalAbcReading.Certificates.ConstructionFromBalance"},
+    )
+    return "\n".join([
+        original(directory, "P.M82031", (4, 5), (11, 13), (44, 44)),
+        coordinate_definitions(directory),
+        certificate_definitions(directory),
+        # Only the auxiliary polynomial predicate enters the reduction at line 110.
+        original(directory, "P.M53904", (14, 17), (56, 59), (72, 72)),
+        abc_certificate(directory),
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
+    ])
 
 
 ENDPOINT_MODULES = (
@@ -342,6 +361,7 @@ example {ι : Type} [Finite ι] (dep : ι → ℕ) :
 SUITES = {
     "abc-coordinates": coordinate_comparisons,
     "prime-selection": prime_replay,
+    "abc-stage-predicates": stage_predicate_comparisons,
     "abc-endpoints": endpoint_comparisons,
     "gaussian-height": gaussian_comparisons,
     **{name: (lambda directory, suite=name: transfer_comparisons(directory, suite))

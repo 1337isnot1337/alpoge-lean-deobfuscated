@@ -1,0 +1,12 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M38660	14	w439130.w873140.w372844	theorem	RationalAbcReading.LocalEstimate.pdf_antitone	RationalAbc/LocalEstimate/Boxes.lean	28
+project-11	P.M38660	19	w439130.w873140.w681828	theorem	RationalAbcReading.LocalEstimate.pdf_le_at_zero	RationalAbc/LocalEstimate/Boxes.lean	33
+project-11	P.M38660	25	w439130.w873140.w669055	theorem	RationalAbcReading.LocalEstimate.lower_bound_of_pdf	RationalAbc/LocalEstimate/Boxes.lean	39
+project-11	P.M38660	31	w439130.w873140.w906132	theorem	RationalAbcReading.LocalEstimate.upper_bound_of_pdf	RationalAbc/LocalEstimate/Boxes.lean	45
+project-11	P.M38660	37	w439130.w873140.w558828	theorem	RationalAbcReading.LocalEstimate.inner_strip_lower_bound	RationalAbc/LocalEstimate/Boxes.lean	53
+project-11	P.M38660	81	w439130.w873140.w050437	theorem	RationalAbcReading.LocalEstimate.shifted_strip_upper_bound	RationalAbc/LocalEstimate/Boxes.lean	99
+project-11	P.M38660	131	w439130.w873140.w447165	theorem	RationalAbcReading.LocalEstimate.shift_cost	RationalAbc/LocalEstimate/Boxes.lean	151
+project-11	P.M38660	180	w439130.w873140.w029942	theorem	RationalAbcReading.LocalEstimate.coordinate_mass_lower_bound	RationalAbc/LocalEstimate/Boxes.lean	202
+project-11	P.M38660	222	w439130.w873140.w643849	theorem	RationalAbcReading.LocalEstimate.measure_product_set	RationalAbc/LocalEstimate/Boxes.lean	245
+project-11	P.M38660	228	w439130.w873140.w430921	theorem	RationalAbcReading.LocalEstimate.truncated_strip_eq_pi	RationalAbc/LocalEstimate/Boxes.lean	253
+project-11	P.M38660	242	w439130.w873140.w281775	theorem	RationalAbcReading.LocalEstimate.box_bounds_of_scale	RationalAbc/LocalEstimate/Boxes.lean	268

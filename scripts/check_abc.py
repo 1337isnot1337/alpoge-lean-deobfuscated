@@ -375,6 +375,18 @@ run_cmd do
       ``Preliminary.Exchange.ProjectiveInterpolation.interpolation_test,
       ``Preliminary.Exchange.ProjectiveInterpolation.fibre_identity,
       ``Preliminary.Exchange.ProjectiveInterpolation.single_exchange,
+      ``Preliminary.Exchange.firstRow,
+      ``Preliminary.Exchange.secondRow,
+      ``Preliminary.Exchange.uniform_projective_rows,
+      ``Preliminary.Exchange.LevelSystem.unitValue_succ,
+      ``Preliminary.Exchange.LevelSystem.split_pair,
+      ``Preliminary.Exchange.LevelSystem.pair_norm_sq,
+      ``Preliminary.Exchange.segment_one,
+      ``Preliminary.Exchange.ProjectiveInterpolation.pair_identity_of_segments,
+      ``Preliminary.Exchange.ProjectiveInterpolation.single_exchange_of_segments,
+      ``Preliminary.Exchange.ProjectiveInterpolation.dense_sequence,
+      ``Preliminary.Exchange.ProjectiveInterpolation.probe_tendsto,
+      ``Preliminary.Exchange.ProjectiveInterpolation.off_nodes_of_density,
       ``Preliminary.Selection.shearMap_surjective, ``Preliminary.Selection.depthOf_lt,
       ``Preliminary.Selection.shearMap_apply_shift,
       ``Preliminary.chosen_relation_transfer, ``Preliminary.chosen_factor_transfer,
@@ -2633,6 +2645,35 @@ def single_exchange_comparisons(directory):
          "A.distance Q h (G.scale ((N.card : ℝ≥0) * (lo η l).toNNReal) (w389865 𝒥 l j E₁ E₂ s))"),
         ("v489123", "logRatio"), ("v579514", "levelHi"), ("lo η", "levelLo η"),
     ])
+    segment = project(original(directory, "P.M26719", (16, 16)), [
+        ("w583508 W n", "LevelOperator Ω X p n"),
+    ])
+    line_pair = project(original(directory, "P.M16159", (20, 21)), [
+        ("w583508 W n", "LevelOperator Ω X p n"), ("w131897", "Ω"), ("W.M.F", "X"),
+    ])
+    prime_field = project(original(directory, "P.M13756", (23, 25)), [
+        (" {M : w322504.{0} (w702044 p)}", ""), ("M.F", "A.Fibre Q"), ("ZMod p", "ZMod (Q : ℕ)"),
+        ("w926984 p", "J.interpolate"), ("v343061 p", "projectiveEmbedding Q"),
+    ])
+    # Keep the first two conclusions of w387517 with the full parameter range.
+    # The third conjunct of the archive is a separate error estimate.
+    segments = project(original(directory, "P.M26719", (68, 74)).strip(), [
+        ("w387517 :", "def w387517 (η l : ℝ) (T : ℕ → LevelOperator A.Ω (A.Fibre Q) Q n) : Prop :="),
+        ("ZMod p", "ZMod (Q : ℕ)"),
+        ("E₁ E₂ s,", "(E₁ E₂ : A.Ω → ZMod ((Q : ℕ) ^ n)) (s : OnePoint (ZMod (Q : ℕ))),"),
+        ("w369767 (v908891 E₁ E₂)", "A.uniform (fun ω => (E₁ ω, E₂ ω))"),
+        ("(G ", "(T "), ("v489123", "logRatio"), ("lo η", "levelLo η"), ("v579514", "levelHi"),
+        ("w225675", "coneNorm"), ("v812354 p", "v812354 J"),
+    ]).removesuffix(" ∧")
+    # Check the off-node conclusion independently of the completed record.
+    # The evaluation of a section is the interpolant at s (P.M81457:28).
+    off_nodes = example("P.M81457", 64, 65, "theorem w054824",
+        "ProjectiveInterpolation.off_nodes_of_density probe left right evaluate evalNorm evalInner "
+        "sectionOf stage limit realize dense finite_test N z h2 s hs ξ hξ h0 η", [
+        ("theorem w054824", "example"), ("w250134 p M", "Y"), ("w530770", "coneInner"),
+        ("v090231 p N z", "sectionOf N z"), ("w628217.v748064", "probe"),
+        ("w926984 p N z s", "evaluate s (sectionOf N z)"),
+    ])
     # The variational laws replace the concrete geometric setting including its
     # mass normalization. The mean-zero condition is unused by disjoint_test.
     projective_test = example("P.M49599", 20, 26, "theorem w229568", "J.disjoint_test hd h3 a r q ξ hξ s", [
@@ -2729,6 +2770,57 @@ include J in
 """,
         projective_test,
         "end",
+        "end",
+        "section",
+        "open RationalAbcReading.Lifts.MetricCone",
+        original(directory, "P.M07926", (314, 319)),
+        """
+example : @w339665 = @firstRow := rfl
+example : @w734374 = @secondRow := rfl
+section
+variable {Ω X : Type} [MetricSpace X] [MetricCone X] [HadamardSpace X] {p : ℕ}
+""",
+        segment,
+        line_pair,
+        """
+example {n : ℕ} (x y : LevelOperator Ω X p n) : w392675 x y = segment x y := rfl
+example {n : ℕ} (x y : LevelOperator Ω X p n) : w501155 x y = linePair x y := rfl
+end
+
+section
+variable {A : ArithmeticData} {Q : Nat.Primes} [Fact (Q : ℕ).Prime] {n : ℕ}
+  [MetricSpace (A.Fibre Q)] [MetricCone (A.Fibre Q)] [HadamardSpace (A.Fibre Q)]
+  {Y : Type} [MetricSpace Y] [MetricCone Y]
+  (J : ProjectiveInterpolation (AlgebraicClosure (ZMod (Q : ℕ))) (A.Fibre Q) Y)
+""",
+        prime_field,
+        segments,
+        """
+example : v812354 J = J.atPrimeField := rfl
+example (η l : ℝ) (T : ℕ → LevelOperator A.Ω (A.Fibre Q) Q n) :
+    w387517 J η l T ↔ J.SegmentEstimates η l T := Iff.rfl
+end
+
+open Filter Topology
+variable {K X Y C : Type} [MetricSpace X] [MetricCone X] [MetricSpace Y] [MetricCone Y]
+  (probe : OnePoint K → X → Y → ℝ)
+  (left : ∀ v x x' y, probe v x y - probe v x' y ≤ dist x x' * coneNorm y)
+  (right : ∀ v x y y', probe v x y - probe v x y' ≤ coneNorm x * dist y y')
+  (evaluate : OnePoint K → Y → X)
+  (evalNorm : ∀ v y, coneNorm (evaluate v y) = coneNorm y)
+  (evalInner : ∀ v y y', coneInner y y' ≤ coneInner (evaluate v y) (evaluate v y'))
+  (sectionOf : Finset (OnePoint K) → (OnePoint K → X) → Y)
+  (stage : Finset (OnePoint K) → (OnePoint K → X) → ℕ → Y)
+  (limit : ∀ N z, Tendsto (stage N z) atTop (𝓝 (sectionOf N z)))
+  (realize : ℕ → C → Y)
+  (dense : ∀ y : Y, ∀ {ε : ℝ}, 0 < ε → ∀ k : ℕ, ∃ f ≥ k, ∃ c, dist y (realize f c) ≤ ε)
+  (finite_test : ∀ (N : Finset (OnePoint K)) z, 2 ≤ N.card → ∀ v, v ∉ N → ∀ ξ : ℝ≥0,
+    (N.card : ℝ) - 2 ≤ ξ → ξ ≠ 0 → ∀ k c, coneInner (stage N z k) (realize k c) / ξ ≤
+      probe v (ξ⁻¹ • evaluate v (stage N z k)) (realize k c))
+  (N : Finset (OnePoint K)) (z : OnePoint K → X)
+include left right evalNorm evalInner limit dense finite_test
+""",
+        off_nodes,
         "end",
         quadruple,
         """
@@ -2887,7 +2979,7 @@ def declaration_pairs(source):
     return checked_pairs(source, "weighted-count.tsv", WEIGHT_MODULES)
 
 
-def checked_pairs(source, table, complete_modules=None):
+def checked_pairs(source, table, complete_modules=None, *, reading_abbrevs=()):
     """Check both ends of each mapping. Only some maps cover entire source modules."""
     sources = {module: declarations(module, source(module)) for module in complete_modules or ()}
     drafts = {}
@@ -2910,7 +3002,9 @@ def checked_pairs(source, table, complete_modules=None):
                 if path.suffix != ".lean" or not path.is_relative_to(ROOT):
                     raise SystemExit(f"Expected a project Lean file for {b}, got {file}")
                 drafts[file] = declarations(file, path.read_text(encoding="utf-8"))
-            check_reference(drafts[file], file, row["reading_line"], row["kind"], b)
+            # Explicitly listed def → abbrev readings still undergo both type and value checks.
+            kind = "abbrev" if row["kind"] == "def" and b in reading_abbrevs else row["kind"]
+            check_reference(drafts[file], file, row["reading_line"], kind, b)
             if b in readings:
                 raise SystemExit(f"Repeated reading declaration in {table}: {b}")
             readings.add(b)

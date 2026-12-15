@@ -73,3 +73,71 @@ and the agreement of the fibre operations with the metric cone, including
 box addition. It does not construct the archive's global filtration cone
 or prove that the limits in P.M67832 lines 41–43 and P.M81457 lines 16–18
 provide these inputs.
+
+## Why two consecutive levels appear
+
+Take a jointly uniform pair of rows $E_1,E_2$. For a finite point $s$
+the [new rows](ProjectiveRows.lean#L21-L53) are $E_1+sE_2,E_2$, using
+the least nonnegative representative of $s$. At infinity the rows swap.
+Both maps are bijections, so the two new rows $R_1,R_2$ remain jointly
+uniform. This uses the first conclusion of P.M07926 lines 320–329.
+
+Fix a level $l$. Write $T_m(E)$ for the value of a [one-row
+combination](ProjectiveRows.lean#L59-L72) whose only weight is a unit
+at index $m$, with indices counted from one. Thus $T_0$ has all weights
+zero. By additivity and restriction to each row, the [shifted pair
+combination](ProjectiveRows.lean#L108-L119) is
+$D(s)=T_{j+1}(R_1)\boxplus T_j(R_2)$. This works at $j=0$ too.
+The diagonal of the [Gram form](ProjectiveRows.lean#L121-L131) gives
+$\|D(s)\|^2=(2j+1)L$, where $L=\operatorname{logRatio}(\eta)$.
+P.M99009 lines 57–79 and 90–97 instead use the original level operators
+and their orthogonality.
+
+The [per-level hypothesis](LevelSegments.lean#L54-L67) takes the first
+two equalities from P.M26719 lines 68–77 for these $T_m$. It lets the
+first row move from $T_j$ to $T_{j+1}$ along a [segment](LevelSegments.lean#L24-L36)
+with parameter $0\le\alpha\le1$. The second stays at $T_j$.
+The condition on the node count $d$ is $2e^L\le d\alpha$. At $\alpha=1$
+we use the [definition](SizeWindow.lean#L23-L25)
+$L=\log((1+\eta/2)/(1-\eta/4))$. For $0<\eta<1/4$,
+[exp_logRatio_le](SizeMass.lean#L180-L182) gives $e^L\le1+\eta$.
+Thus $2e^L<5/2<3\le d$.
+Write $a,b$ for the lower and upper ends of the level window, and $h$
+for the interpolant of $aD$ evaluated at $s$. [Substitution](LevelSegments.lean#L72-L89)
+gives the two equalities of P.M89833 lines 71–79,
+
+$$
+\|h\|^2=d^2 a^2(2j+1)L-2da(b-a)+(b^2-a^2),
+\qquad d_X(h,daD(s))^2=b^2-a^2.
+$$
+
+This yields [one elementary exchange](LevelSegments.lean#L91-L95).
+The specialization follows P.M99009 lines 82–100. The segment laws
+still need a proof for the given level system. To use an external
+family $G_m$ as in the archive, one must identify $T_{j+1}(E)$ with
+$G_{j+1}(E)$ for uniform $E$ (P.M99009 lines 104–109), and check the
+zero index separately (lines 73–76). The internal splitting by unit
+spikes makes neither identification.
+
+## Passing the off-node estimate to the limit
+
+The [density argument](OffNodes.lean#L83-L114) can supply the
+`off_nodes` field before the projective record is constructed. Let
+$h_k\to h$ be the sections for the finite stages and assume the
+off-node estimate at stage $k$ holds for tests realized at stage $k$.
+For a prescribed test $y$, [choose](OffNodes.lean#L26-L37) a stage
+$f(n)\ge n$ and a test $y_n$ there within $1/(n+1)$ of $y$.
+This alignment matters because a test from another stage need not be
+admissible. The choice uses only one of the two approximations in
+P.M41177 lines 52–56.
+
+Now $h_{f(n)}\to h$. Evaluation preserves norms and increases pairings,
+so the distance formula makes it nonexpansive. The [two local bounds](OffNodes.lean#L39-L64)
+of P.M77331 lines 26 and 36–37 give joint continuity of the probe by
+squeezing from both sides, as in P.M41737 lines 16–35. Taking limits
+in the finite estimate gives
+$\langle h,y\rangle/\xi\le B_v(\xi^{-1}h(v),y)$ for $v\notin N$,
+$|N|\ge2$, $\xi>0$ and $\xi\ge |N|-2$.
+This is the passage in P.M25508 lines 92–107 to P.M81457 lines 64–66.
+The finite estimate of P.M25508 lines 80–90, density and section
+convergence remain hypotheses.

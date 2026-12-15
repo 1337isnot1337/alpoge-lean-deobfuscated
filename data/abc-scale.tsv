@@ -1,0 +1,3 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M50915	5	w439130.w873140.w222364	theorem	RationalAbcReading.LocalEstimate.bounds_of_large_scale	RationalAbc/LocalEstimate/Scale.lean	21
+project-11	P.M50915	49	w439130.w873140.w843778	theorem	RationalAbcReading.LocalEstimate.scale_inequalities	RationalAbc/LocalEstimate/Scale.lean	68

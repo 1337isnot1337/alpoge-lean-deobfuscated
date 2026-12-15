@@ -1,0 +1,4 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M30284	12	w439130.w873140.w938549	theorem	RationalAbcReading.LocalEstimate.index_eq_zero_of_nonpos_weight	RationalAbc/LocalEstimate/TranslatedSpan.lean	37
+project-11	P.M30284	26	w439130.w873140.w035612	theorem	RationalAbcReading.LocalEstimate.translatedWeightAbove_zero_of_eval_eq_zero	RationalAbc/LocalEstimate/TranslatedSpan.lean	51
+project-11	P.M30284	33	w439130.w873140.w221840	theorem	RationalAbcReading.LocalEstimate.point_in_translated_span	RationalAbc/LocalEstimate/TranslatedSpan.lean	59

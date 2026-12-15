@@ -1,4 +1,5 @@
 import RationalAbc.Membership
+import RationalAbc.WeightedPoint.StagePredicates
 import RationalAbc.Cutoff
 import RationalAbc.LogGap
 import RationalAbc.PrimeSelection
@@ -95,6 +96,8 @@ import RationalAbc.SelectionPredicates
 import RationalAbc.ChosenTransfers
 import RationalAbc.Weights.SevenSlots
 import RationalAbc.ProjectiveExchange
+import RationalAbc.LevelSegments
+import RationalAbc.OffNodes
 
 /-!
 # Rational abc and the logarithmic gap

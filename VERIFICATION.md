@@ -24,7 +24,7 @@ private helper as well as each public result, follow the
 
 ## Rational abc and local estimates
 
-The [weighted-count table](data/weighted-count.tsv) maps all 460 declarations in the replay. Four modules with code in the optional integration still await a build with their own imports. The 43 below build as standalone translations.
+The [weighted-count table](data/weighted-count.tsv) maps all 460 declarations in the replay. The 43 below build as standalone translations. Four more have [separate standalone comparisons](#standalone-local-estimates). Their integration wrappers still await a build with their original imports.
 
 ### Witt coordinates and substitutions
 
@@ -1023,6 +1023,29 @@ The counting bound for fields unramified outside m remains a hypothesis.
 | P.M50657 | [A fixed absolute discriminant](ClassGroupsAndFields/FixedDiscriminant.lean#L16) D forces every prime divisor of the discriminant to divide D. Apply the bound with m = D for D positive and pass finiteness and the cardinality bound to the subset. |
 | P.M58567 | [Grouping by absolute discriminant](ClassGroupsAndFields/NearlyLinear.lean#L23) gives at most ⌊X⌋ finite families because the discriminant is nonzero. For 1 ≤ X each contributes at most C d g times X^ε, giving exponent 1 + ε after summation. |
 
+## Stage predicates
+
+The [stage ledger](data/abc-stage-predicates.tsv) compares all 32 definitions and abbreviations in P.M41697, including their values.
+At line 52 the reading abbreviates the balance condition specialized to the homogeneous certificate. Lines 107 and 115 also fix prime selection with terminal vanishing.
+The [balance and cutoff definitions](RationalAbc/LargeCase.lean#L45-L54) retain the positivity and degree hypotheses. The cutoff uses two stages and the same bound B twice.
+[Certificate construction](RationalAbc/Certificates/Construction.lean#L69-L74) takes [auxiliary polynomial existence](RationalAbc/Auxiliary/Basic.lean#L116) and [elimination](RationalAbc/Certificates/Construction.lean#L30-L37) as inputs.
+In the weight transfer statement the [lift](RationalAbc/Certificates/Lift.lean#L148-L155) fixes coefficients and sends each variable to the pᵐ-th power of its zeroth digit at depth m + 1. This substitution makes sense over any field.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M41697 | [The two stages](RationalAbc/WeightedPoint/StagePredicates.lean#L22). Stage zero uses the bases in the factorizations. The next stage uses Y and X + Y. The second membership condition singles out the lift of (Y(X + Y))^(2κ + 1) for the vanishing test. |
+
+## Standalone local estimates
+
+The [scale](data/abc-scale.tsv), [box mass](data/abc-box-mass.tsv), [duality](data/abc-duality.tsv) and [congruence](data/abc-congruence.tsv) comparisons cover 17 theorem statements, including 13 private helpers. Lean applies the standalone proofs at the archived headers. The checks share the box and scale records, the two inductive types for constraints and their lattice expressions, and the recursive substitution and map after checking the corresponding source declarations under renaming. A separate equivalence transfers the translated-span hypothesis in both directions using all five fields of the duality record. These checks do not certify the optional integration files with their original imports.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M50915 | [Eight scale inequalities](RationalAbc/LocalEstimate/Scale.lean#L68) — For b coordinates set N = eσ/(2bna) and Δ = eN/(2b). The large-scale hypothesis σ ≥ 320b³na/e² forces Δ ≥ 80b. Together with e ≤ 1/4 and a ≥ 3 it controls the truncation and shift costs. |
+| P.M38660 | [Gaussian box masses](RationalAbc/LocalEstimate/Boxes.lean#L268) — Under the scale inequalities, bound the shifted-to-reference mass ratio by exp(1/(2b)) in each of b independent pairs. Their product stays below 3. The same statement bounds the probability of a large second coordinate by 1/σ. |
+| P.M30284 | [Common vanishing](RationalAbc/LocalEstimate/TranslatedSpan.lean#L59) — Assume the five duality laws and 0 < N ≤ p. The vanishing premise places the image of the point representative in the image of a sum of translated spaces. Lifting back costs a kernel term of dual weight at least N. |
+| P.M13441 | [Congruent points](RationalAbc/LocalEstimate/Transfer.lean#L29) — In slot l the two integer assignments agree modulo p raised to the slot depth. Opposite threshold shifts cancel at each leaf, and the induction transports membership through the reversed joins and meets. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -1093,6 +1116,11 @@ python3 scripts/verification.py subspace-series ARCHIVE_DIR
 python3 scripts/verification.py subspace-shifts ARCHIVE_DIR
 python3 scripts/verification.py subspace-specialization ARCHIVE_DIR
 python3 scripts/verification.py classgroups ARCHIVE_DIR
+python3 scripts/verification.py abc-scale ARCHIVE_DIR
+python3 scripts/verification.py abc-box-mass ARCHIVE_DIR
+python3 scripts/verification.py abc-duality ARCHIVE_DIR
+python3 scripts/verification.py abc-congruence ARCHIVE_DIR
+python3 scripts/verification.py abc-stage-predicates ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source
