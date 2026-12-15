@@ -19,7 +19,7 @@ namespace ArithmeticCore.FrobeniusProjectiveFiltration
 variable {S : Type} [CommRing S] {G : ℕ → ℕ} (hG : Good G) {i b : ℕ} {s : WeightedBasisSetup} {φ : Type} [Finite φ]
 include hG
 
-private theorem EquationTraceTable.PolynomialSizeBound.exists_bounded_lift {κ : Type} {N : ℕ} {t : EquationTraceTable κ N S}
+private theorem EquationTraceTable.PolynomialSizeBound.exists_small_lifting_set {κ : Type} {N : ℕ} {t : EquationTraceTable κ N S}
     (ht : t.PolynomialSizeBound (trivialSize S) (G^[i] b)) {R : Type} [CommRing R] {ν : RingSize2 R} {ρ : R →+* S}
     (h : ν.HasSmallLifts ρ t.constraintCoeffs) : ∃ t₀ : EquationTraceTable κ N R, t₀.filtrationRingMap ρ = t ∧ t₀.PolynomialSizeBound ν (G^[i + 5] b) := by
   choose χ hχ hχs using fun c => (h.mono fun x hx => Set.mem_union_left _ (Set.mem_iUnion.2 ⟨c, hx⟩)).exists_renaming_transport
@@ -30,7 +30,7 @@ private theorem EquationTraceTable.PolynomialSizeBound.exists_bounded_lift {κ :
   cases t
   simp only [EquationTraceTable.filtrationRingMap, hχ, hτ]
 
-theorem ScaledChartTables.PolynomialSizeBound.exists_bounded_lift {t : ScaledChartTables s φ S} (ht : t.PolynomialSizeBound (trivialSize S) (G^[i] b))
+theorem ScaledChartTables.PolynomialSizeBound.exists_small_lifting_set {t : ScaledChartTables s φ S} (ht : t.PolynomialSizeBound (trivialSize S) (G^[i] b))
     (hs : s.PolynomialSizeBound (G^[i] b)) (hφ : Nat.card φ ≤ G^[i] b) :
     ∃ Z : Set S, Z.encard ≤ (G^[i + 30] b : ℕ) ∧
       ∀ (R : Type) [CommRing R] (ν : RingSize2 R) (ρ : R →+* S), ν.HasSmallLifts ρ Z →
@@ -46,19 +46,19 @@ theorem ScaledChartTables.PolynomialSizeBound.exists_bounded_lift {t : ScaledCha
     exact hG.encard_le_iterate_mono (hG.encard_union_le_iterate h1 h2) (by omega)
   · choose sc hScaled8 hScale31 using fun f c =>
       h.exists_preimage_size_le_iterate hG (i := i) (Set.mem_union_right _ (Set.mem_iUnion.2 ⟨f, c, rfl⟩))
-    choose tb htBound5 hTable using fun f η => EquationTraceTable.PolynomialSizeBound.exists_bounded_lift hG (ht.table f η)
+    choose tb htBound5 hTable using fun f η => EquationTraceTable.PolynomialSizeBound.exists_small_lifting_set hG (ht.table f η)
       (h.mono fun x hx => Set.mem_union_left _ (Set.mem_iUnion.2 ⟨f, Set.mem_iUnion.2 ⟨η, hx⟩⟩))
     refine ⟨⟨sc, tb⟩, ?_, ⟨hScale31, hTable⟩⟩
     cases t
     simp only [ScaledChartTables.filtrationRingMap, hScaled8, htBound5]
 
-theorem LineClassChart.PolynomialSizeBound.exists_bounded_lift {t : LineClassChart s φ S} (ht : t.PolynomialSizeBound (trivialSize S) (G^[i] b))
+theorem LineClassChart.PolynomialSizeBound.exists_small_lifting_set {t : LineClassChart s φ S} (ht : t.PolynomialSizeBound (trivialSize S) (G^[i] b))
     (hs : s.PolynomialSizeBound (G^[i] b)) (hφ : Nat.card φ ≤ G^[i] b) :
     ∃ Z : Set S, Z.encard ≤ (G^[i + 40] b : ℕ) ∧
       ∀ (R : Type) [CommRing R] (ν : RingSize2 R) (ρ : R →+* S), ν.HasSmallLifts ρ Z →
         ∃ t₀ : LineClassChart s φ R, t₀.filtrationRingMap ρ = t ∧ t₀.PolynomialSizeBound ν (G^[i + 5] b) := by
-  obtain ⟨smallSet, hSmallBound, hb⟩ := ChartBranchData.PolynomialSizeBound.exists_bounded_lift hG ht.base hs
-  obtain ⟨classSet, hZc, hc⟩ := ScaledChartTables.PolynomialSizeBound.exists_bounded_lift hG ht.classes hs hφ
+  obtain ⟨smallSet, hSmallBound, hb⟩ := ChartBranchData.PolynomialSizeBound.exists_small_lifting_set hG ht.base hs
+  obtain ⟨classSet, hZc, hc⟩ := ScaledChartTables.PolynomialSizeBound.exists_small_lifting_set hG ht.classes hs hφ
   refine ⟨smallSet ∪ classSet ∪ (⋃ f, Set.range (t.θ f)) ∪ ⋃ f, Set.range (t.M f), ?_, fun R _ ν ρ h => ?_⟩
   · have hd : Nat.card (Fin (weightSpaceDimension s.σ.g 4)) ≤ G^[i + 31] b := hG.natCard_fin_le_iterate (hG.up
       (weightSpaceDimension_le_iterate hG (i := i + 2) (hG.up hs.model.genus2 (by omega)) (hG.le_iterate_add_two_of_le_thousand2 (by norm_num))) (by omega))
