@@ -17,6 +17,7 @@ class ProjectTest(unittest.TestCase):
         self.assertEqual(set(modules), {
             "project-10/P.M86726", "project-10/P.M72165",
             "project-10/P.M15763", "project-10/P.M63382",
+            "project-10/P.M15595", "project-10/P.M93117",
         })
 
 
