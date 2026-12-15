@@ -15,7 +15,7 @@ apply to the original project. This is a source-level account of the reading edi
 | Start here | What to look for |
 | --- | --- |
 | [The original entry point, renamed](EntryPoints/project-11/AbcInequalityRationals.lean#L1-L33) | It imports the final result from P.M51623 and compares the public definitions with the internal ones. |
-| [The standalone theorem](RationalAbc.lean) | Elimination, the radical bound and uniform prime selection imply both estimates for a given vanishing predicate. |
+| [The standalone theorem](RationalAbc.lean) | Elimination, second-stage membership and uniform prime selection imply both estimates with the original vanishing test. |
 | [The optional integration](Integration/RationalAbc.lean#L40-L78) | It supplies the three inputs using project 11 lemmas, takes the first estimate, and transports it to the public statement. |
 
 Read the [original modules](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) alongside this guide.
@@ -124,7 +124,7 @@ The [integration](Integration/UniformSelection.lean#L12-L51) combines a [local e
 with a [family of lifts](Integration/Lifts.lean#L155-L197). P.M67108 lines 54–61 and P.M54950 lines 17–19 state these inputs.
 Here $H$ bounds thresholds for input height and polynomial coefficients. It gives no upper bound on the selected prime.
 A coefficient $u$ must satisfy $Q\log\max(1,|u|)\le J$. Raising $Q$ makes this condition stronger.
-The concrete [terminal test](Integration/RationalAbc.lean#L40-L49) requires **every** element of a particular
+The concrete [terminal test](RationalAbc/WeightedPoint/Vanishing.lean#L57-L65) requires **every** element of a particular
 submodule to vanish at the Witt point determined by the integer data.
 
 ### Deduce the large-case inequality
@@ -135,20 +135,20 @@ The cutoff ensures $\log c\ge2$, hence $c\ge4$. Take $J=4\log c$ and $M=bc$.
 1. [Factor each entry](RationalAbc/Factorization.lean#L17-L56) as $x=W\prod_{e=1}^r U_e^e$, with pairwise coprime bases.
    The weighted sum $\sum_e(e-1)\log U_e$ is at least $(1-2/r)\log x-\log\operatorname{rad}(x)$.
    Lean indexes the group with exponent $e$ by $e-1$.
-2. [Construct an integer point](Integration/PointWeights.lean#L76-L135) from $a,b$, the three residuals and all the bases.
+2. [Construct an integer point](RationalAbc/WeightedPoint/PointWeights.lean#L61-L120) from $a,b$, the three residuals and all the bases.
    The first two weights are $\log a/J$ and $\log b/J$. All other weights equal $1/4$.
-   The small-radical assumption enters the first weighted inequality. The [second](Integration/PointWeights.lean#L296-L318)
+   The small-radical assumption enters the first weighted inequality. The [second](RationalAbc/WeightedPoint/PointWeights.lean#L281-L303)
    uses $c\le 2b\le b^2$. Both must clear their respective thresholds by at least $1/k$.
    For example, $(3\kappa+2)(\log b+\log c)/J\ge 3(3\kappa+2)/8$ exceeds
    $(2\kappa+1)/2$ by at least $(\kappa+2)/8\ge 1/k$, since $k\ge4$.
-3. [Apply prime selection](Integration/Contradiction.lean#L99-L131). The prime avoids $bc$ and exceeds $k$,
+3. [Apply prime selection](RationalAbc/WeightedPoint/Selection.lean#L41-L74). The prime avoids $bc$ and exceeds $k$,
    so it exceeds both $r$ and $\kappa$. The certificate is therefore available at this very prime.
 4. [The first stage](Integration/FirstStage.lean#L63-L105) embeds the auxiliary space using the
    [factor membership argument](Integration/FactorMembership.lean#L122-L224).
    [The second stage](Integration/SecondStage.lean#L79-L163) puts the lift of $P=(Y(X+Y))^{2\kappa+1}$ in the terminal space.
    For each $\ell\in\{Y,X+Y\}$ it uses an identity $P=fq_1+\ell^{3\kappa+2}q_2$.
    These are separate decompositions, one per required factor.
-5. [Evaluate in characteristic $p$](Integration/Contradiction.lean#L128-L158). The vanishing test forces
+5. [Evaluate in characteristic $p$](RationalAbc/WeightedPoint.lean#L51-L80). The vanishing test forces
 
 $$
 0=\left(b^{p^m}\big(a^{p^m}+b^{p^m}\big)\right)^{2\kappa+1}
@@ -182,9 +182,10 @@ P.M03901 lines 85–92 handle either ordering of the two summands.
 ## 6. Checks worth isolating in a contribution
 
 - **Boundary cases.** Test the factorization at $x=1$, and the first-stage exponent at $e=1$.
-  [Natural subtraction](Integration/Predicates.lean#L74-L83) truncates at zero, so a factor with exponent zero contributes one.
-- **Transfer of definitions.** Compare [the readable recursion](Integration/Vanishing.lean#L148-L162) with P.M56484 lines 82–87.
-  The integration uses the upstream predicate directly. A checked equivalence would allow independent replacement of this dependency.
+  [Natural subtraction](RationalAbc/WeightedPoint/Basic.lean#L35-L39) truncates at zero, so a factor with exponent zero contributes one.
+- **Transfer of definitions.** Compare [the standalone recursion](RationalAbc/WeightedPoint/Vanishing.lean#L35-L55) with P.M56484 lines 82–87.
+  [The two equalities](Integration/Contradiction.lean#L13-L20) compare the whole filtration and prime-selection predicate at arbitrary stage counts.
+  The [archive check](CONTRIBUTING.md#report-what-you-checked) tests both by definitional equality.
 - **Final statement.** Compare [the public target and axiom query](Integration/RationalAbc.lean#L70-L78) with the
   [original entry point](EntryPoints/project-11/AbcInequalityRationals.lean). Record the exact build and axiom output
   when available. The presence of a query in a source file does not establish its result.
