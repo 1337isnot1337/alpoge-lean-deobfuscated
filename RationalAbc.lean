@@ -4,6 +4,7 @@ import RationalAbc.LogGap
 import RationalAbc.PrimeSelection
 import RationalAbc.Certificates
 import RationalAbc.Elimination.Support
+import RationalAbc.Elimination.IdealPowerDerivative
 
 /-!
 # Rational abc and the logarithmic gap
