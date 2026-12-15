@@ -8,7 +8,7 @@ value according to its mass, then sample twice from its fibre. Each sample has t
 original law. In the archive's finite-sum model, the cancellation of the fibre mass
 needs a separate argument when that mass is zero.
 
-Adapted from the Alpöge–Anonymous–Claude archive, project-03, `P.M90108` 55–101.
+Adapted from the published archive, project-03, `P.M90108` 55–101.
 The definitions of a finite distribution, probability and conditional copying come
 unchanged from `P.M77800`.
 -/

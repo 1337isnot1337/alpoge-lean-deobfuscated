@@ -8,7 +8,7 @@ Its expected log loss still bounds the conditional entropy. The proof uses
 `log t ≤ t - 1` on positive-weight atoms. The linear error left by this
 inequality is controlled by regrouping the sum into observation fibres.
 
-Adapted from the Alpöge–Anonymous–Claude archive, project-03, `P.M96991` 13–99.
+Adapted from the published archive, project-03, `P.M96991` 13–99.
 The finite distribution and conditional entropy are the original `P.M77800`
 definitions.
 -/

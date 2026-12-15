@@ -47,4 +47,6 @@ lake env sh -ec '
 
 The checkers compare each complete type by `rfl` and reject axioms outside `propext`, `Classical.choice`, and `Quot.sound`. They traverse theorem dependencies and reject both reversible proof modules from each teaching module's transitive import closure, so an intermediary import cannot conceal reuse.
 
-The teaching proofs previously passed focused checks on cached Lean `v4.35.0` and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` using the exact relevant definition bodies and unchanged comparison declarations. All three complete types and standard axiom lists were confirmed. The new combined checker and the pinned normal-import replay are pending.
+The teaching proofs previously passed focused checks on cached Lean `v4.35.0` and Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` using the exact relevant definition bodies and unchanged comparison declarations. All three complete types and standard axiom lists were confirmed.
+
+The [pinned Lean 4.34.1 replay](https://github.com/aadrianvv/alpoge-lean-deobfuscated/actions/runs/49504473253) passed the exact type comparisons, standard-axiom audit, and proof-dependency checks.
