@@ -18,11 +18,11 @@ The separate teaching translations below reorganize selected proofs around the m
 
 ## Teaching translations by source module
 
-**616 whole-file translations** · **564 checked translations** · 52 drafts remaining
+**619 whole-file translations** · **567 checked translations** · 52 drafts remaining
 
 For each checked translation we build the Lean modules, compare every mapped declaration with the archive, audit the axioms and review the mathematical explanation. The [verification notes](VERIFICATION.md) describe the arguments and give replay commands.
 
-The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **556** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
+The [56 entry files](EntryPoints/) connect the published targets to their imported results. Each [checked entry](EntryPoints/README.md#results) counts once, even when it shares imports with another proof. The following **559** project 11 files have translations for every declaration. This count excludes partial translations, generalized arguments and duplicates in other projects. A checked module may still prove a conditional result.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -79,6 +79,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M09622 | [Indicator pairings on a grid](RationalAbc/LocalEstimate/FiltrationCentering.lean) · [Checked](VERIFICATION.md#centering-a-filtration-and-summing-its-grid-increments) |
 | P.M09632 | [Removing the discriminant cutoff from the field count](ClassGroupsAndFields/RemoveCutoff.lean) · [Checked](VERIFICATION.md#counting-number-fields) |
 | P.M09709 | [Controlling barycenter displacement](RationalAbc/Lifts/GeodesicMeans.lean) · [Checked](VERIFICATION.md#products-projections-and-barycenters) |
+| P.M09775 | [Estimate the distance between two operator images](RationalAbc/LocalEstimate/RankOperators.lean) · [Checked](VERIFICATION.md#operator-rank-on-the-valued-space) |
 | P.M09888 | [Building the weighted model from the norm denominator bound](MordellPlaneCurves/ModelAssembly.lean) · [Checked](VERIFICATION.md#planecurve-geometry) |
 | P.M09895 | [Scales and slots](RationalAbc/PreliminaryBounds.lean) · [Stage tests](RationalAbc/PreliminarySelection.lean) · [Full grid](RationalAbc/Product/GridTransfers.lean) · [Expanded point](RationalAbc/Fixed/Data.lean) · [Embedding](RationalAbc/TerminalReduction.lean) · [Checked](VERIFICATION.md#stage-parameters-and-grid-tests) |
 | P.M10111 | [Adding bounds under convolution](RationalAbc/LocalEstimate/RelativeGridBlocks.lean) · [Checked](VERIFICATION.md#constructing-the-coefficient-projections) |
@@ -89,6 +90,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M10939 | [Descending a stable operator](RationalAbc/LocalEstimate/TraceOperators.lean) · [Checked](VERIFICATION.md#operators-on-a-measured-subquotient) |
 | P.M10991 | [Carry polynomials for the second Witt coordinate](MordellPlaneCurves/Arith/WeightedHomogeneous.lean) · [Checked](VERIFICATION.md#mordell-arithmetic) |
 | P.M10993 | [Function-field genus and the cubic-exponent bound](MordellPlaneCurves/Basic.lean) · [Checked](VERIFICATION.md#planecurve-geometry) |
+| P.M11033 | [Generate from half-lines](RationalAbc/LocalEstimate/FiberInduction.lean) · [Checked](VERIFICATION.md#from-indicators-to-functions-with-countable-image) |
 | P.M11173 | [Reduction to positive coprime inputs](EffectiveRoth/PositiveReduction.lean) · [Checked](VERIFICATION.md#effective-roth) |
 | P.M11322 | [Moments of the standard normal law](RationalAbc/GaussianHeight.lean) · [Checked](VERIFICATION.md#gaussian-estimates-for-rational-abc) |
 | P.M11502 | [Approximation by finite ranges](RationalAbc/LocalEstimate/FiltrationMetric.lean) · [Checked](VERIFICATION.md#the-filtration-metric) |
@@ -533,6 +535,7 @@ The [56 entry files](EntryPoints/) connect the published targets to their import
 | P.M93886 | [General position and truncated proximity statements](EffectiveSubspace/SubspaceFiltrationCore.lean) · [Checked](VERIFICATION.md#effective-subspace) |
 | P.M94190 | [House bounds and divisibility of algebraic norms](MordellPlaneCurves/Arith/NumberFieldHeights.lean) · [Checked](VERIFICATION.md#mordell-arithmetic) |
 | P.M94229 | [Coupling the base space to a real coordinate](RationalAbc/LocalEstimate/CellMeasures.lean) · [Checked](VERIFICATION.md#recovering-a-measure-from-its-upper-tails) |
+| P.M94311 | [Move a filtration by a unit](RationalAbc/LocalEstimate/StepErrors.lean) · [Checked](VERIFICATION.md#step-errors-and-unit-actions) |
 | P.M94397 | [Polynomial degree and coefficients](RationalAbc/WeightedPoint/PolynomialBounds.lean) · [Checked](VERIFICATION.md#rational-abc-and-local-estimates) |
 | P.M94612 | [Lower bound on the norm of a nonzero form](EffectiveRoth/Basic.lean) · [Checked](VERIFICATION.md#effective-roth) |
 | P.M94782 | [Witt polynomial families and monomial shift derivatives](EffectiveSubspace/LinearFormReduction.lean) · [Checked](VERIFICATION.md#loss-of-weight-under-differentiation) |

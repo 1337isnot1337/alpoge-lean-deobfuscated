@@ -1,0 +1,12 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M11033	12	w357961.w560388.w079682.v556251	structure	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.FiberInduction	RationalAbc/LocalEstimate/FiberInduction.lean	27
+project-11	P.M11033	23	w357961.w560388.w079682.v556251.v665726	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.FiberInduction.zero	RationalAbc/LocalEstimate/FiberInduction.lean	38
+project-11	P.M11033	25	w357961.w560388.w079682.v556251.v774571	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.FiberInduction.indicator_compl	RationalAbc/LocalEstimate/FiberInduction.lean	40
+project-11	P.M11033	30	w357961.w560388.w079682.v556251.v003453	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.FiberInduction.indicator_inter	RationalAbc/LocalEstimate/FiberInduction.lean	45
+project-11	P.M11033	35	w357961.w560388.w079682.v556251.v005054	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.FiberInduction.indicator_union	RationalAbc/LocalEstimate/FiberInduction.lean	50
+project-11	P.M11033	40	w357961.w560388.w079682.v556251.v021713	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.FiberInduction.indicator_iUnion	RationalAbc/LocalEstimate/FiberInduction.lean	55
+project-11	P.M11033	55	w357961.w560388.w079682.v556251.v371112	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.FiberInduction.indicator_one	RationalAbc/LocalEstimate/FiberInduction.lean	70
+project-11	P.M11033	65	w357961.w560388.w079682.v556251.v327114	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.FiberInduction.restrict_to_finset	RationalAbc/LocalEstimate/FiberInduction.lean	80
+project-11	P.M11033	76	w357961.w560388.w079682.v556251.all	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.FiberInduction.all	RationalAbc/LocalEstimate/FiberInduction.lean	91
+project-11	P.M11033	87	w357961.w560388.w079682.v556251.w084300	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.FiberInduction.of_dense_rays	RationalAbc/LocalEstimate/FiberInduction.lean	102
+project-11	P.M11033	94	w357961.w560388.w079682.w152476	theorem	RationalAbcReading.LocalGeometry.LinearSystems.Coordinates.GaussianGrid.tendsto_operatorRank_cellEval_sub	RationalAbc/LocalEstimate/FiberInduction.lean	109

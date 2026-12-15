@@ -41,6 +41,11 @@ import RationalAbc.LocalEstimate.TraceApproximation
 import RationalAbc.LocalEstimate.TraceCells
 import RationalAbc.LocalEstimate.TraceLimits
 import RationalAbc.LocalEstimate.TraceProducts
+import RationalAbc.LocalEstimate.FiberInduction
+import RationalAbc.LocalEstimate.RankOperators
+import RationalAbc.LocalEstimate.StepErrors
+import RationalAbc.LocalEstimate.EmbeddedBlocks
+import RationalAbc.LocalEstimate.RenamingAction
 import RationalAbc.LocalEstimate.BlockLines
 import RationalAbc.LocalEstimate.PowerFiltrations
 import RationalAbc.LocalEstimate.SampledGrid

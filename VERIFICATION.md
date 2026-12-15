@@ -2223,6 +2223,30 @@ radical and still needs a conductor comparison for Szpiro.
 | project-10/P.M15763 | [Minimality](SzpiroRationals/MinimalScale.lean#L56-L76). If the fourth and sixth powers of a positive integer $u$ divide the respective invariants, a rational change of variables gives an integral short model with discriminant scaled by $(6/u)^{12}$. Minimality and nonzero discriminant force $u ≤ 6$. |
 | project-10/P.M63382 | [The maximal scale](SzpiroRationals/InvariantBound.lean#L75-L135). A prime dividing the reduced pair to orders at least four and six would enlarge the chosen scale. This proves primitivity. The identity $c₄^3-c₆^2=1728Δ$ then lets the same bound control all three invariants. |
 
+## Operator rank on the valued space
+
+The `abc-rank-operators` replay compares all 17 declaration types and both definitions of archive P.M09775, including the private rank seminorm. The [rank bounds and summation argument](RationalAbc/LocalEstimate/SpectralRank.lean#L26) use an arbitrary commutative ring as in the source. The [graph argument](RationalAbc/LocalEstimate/TraceLimits.lean#L217) gives completeness for the rank seminorm. The [cell projectors](RationalAbc/LocalEstimate/TraceModel.lean#L118) are shared with the trace proof. The [projector for opposite steps](RationalAbc/LocalEstimate/RankOperators.lean#L32) gives the intermediate lemma used by P.M55099. It uses the previously proved complement criterion on a general lattice.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M09775 | [Estimate the distance between two operator images](RationalAbc/LocalEstimate/RankOperators.lean#L45) — In each direction the relative length is bounded by the number of coordinates times the rank of the operator difference. Negating the difference preserves rank, giving the factor two. |
+
+## Step errors and unit actions
+
+The `abc-step-errors` replay covers all 54 declarations of archive P.M94311, including the anonymous action instance. It reuses the [value-preserving automorphisms](RationalAbc/LocalEstimate/SpectralTransport.lean#L74), the [one-sided estimates](RationalAbc/LocalEstimate/SlotEstimates.lean#L64) and the [transport of these estimates](RationalAbc/LocalEstimate/SlotTransport.lean#L44). The transport at P.M94311:155–157 is one-sided. The [two-sided result](RationalAbc/LocalEstimate/SlotTransport.lean#L54) applies it to a unit and its inverse. These two bounds together define [MovesSteps](RationalAbc/LocalEstimate/SlotEstimates.lean#L91), as in P.M94311:198–200. For a finite partition, [one constant works on all parts](RationalAbc/LocalEstimate/StepErrors.lean#L99) after a common starting resolution. No estimate specific to a chosen Witt action is assumed or supplied here.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M94311 | [Move a filtration by a unit](RationalAbc/LocalEstimate/StepErrors.lean#L167) — In the forward direction the operator sends the step at a into the target step at a − c. The reverse direction says the same for the inverse operator with the filtrations exchanged. This is the definition of MovesSteps. |
+
+## From indicators to functions with countable image
+
+The `abc-fiber-induction` replay compares the constructor, the proposition and all theorems of archive P.M11033, using the countable-image condition and cell evaluation from SpectralEvaluation. For the final convergence theorem the point after which the functions agree may vary with the input.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M11033 | [Generate from half-lines](RationalAbc/LocalEstimate/FiberInduction.lean#L102) — Indicators of rays [a, ∞) for a dense set of endpoints give all measurable indicators by complements and countable unions. Finite truncations of the image then give the result for arbitrary functions with countable image and measurable fibers. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -2235,6 +2259,9 @@ python3 scripts/verification.py abc-block-lines ARCHIVE_DIR
 python3 scripts/verification.py abc-valued-actions ARCHIVE_DIR
 python3 scripts/verification.py abc-sampled-blocks ARCHIVE_DIR
 python3 scripts/verification.py abc-power-filtrations ARCHIVE_DIR
+python3 scripts/verification.py abc-rank-operators ARCHIVE_DIR
+python3 scripts/verification.py abc-step-errors ARCHIVE_DIR
+python3 scripts/verification.py abc-fiber-induction ARCHIVE_DIR
 ```sh
 python3 scripts/verification.py mordell-arithmetic ARCHIVE_DIR
 python3 scripts/verification.py weighted-count ARCHIVE_DIR

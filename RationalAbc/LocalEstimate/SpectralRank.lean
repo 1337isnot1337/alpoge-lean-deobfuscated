@@ -4,7 +4,7 @@ import RationalAbc.LocalEstimate.IntegerResolution
 /-!
 # Summing operators by the lengths of their images
 
-Archive P.M09775:24–33,43–61 and P.M41338:42–48,60–63.
+Archive P.M09775:24–33,49–61 and P.M41338:42–48,60–63.
 Here rank means the real-valued length of the image. Additivity is
 unnecessary. Subadditivity supplies a seminorm, and completeness in
 that seminorm follows from the graph argument in TraceLimits.
@@ -19,9 +19,9 @@ open Filter Topology
 namespace RationalAbcReading.LocalGeometry.LinearSystems
 open SubmoduleModel
 
-variable {K : Type} [Field K] {M : ValuedSpace.{0} K}
-
+universe u
 namespace ValuedSpace
+variable {R : Type} [CommRing R] {M : ValuedSpace.{u} R}
 
 def operatorRank (f : M.toSubmoduleModel.endomorphismAlgebra) : ℝ :=
   subspaceLength (M := M) (Sub.mapEnd f (⊤ : M.Sub Unit))
@@ -46,7 +46,7 @@ theorem operatorRank_mul_le (f g : M.toSubmoduleModel.endomorphismAlgebra) :
   ⟨length_mono (M := M) (Sub.mapEnd_top_mul_le f g),
     by rw [operatorRank, Sub.mapEnd_mul]; exact length_mapEnd_le f _⟩
 
-private def rankSeminorm (M : ValuedSpace.{0} K) : AddGroupSeminorm M.toSubmoduleModel.endomorphismAlgebra where
+private def rankSeminorm (M : ValuedSpace.{u} R) : AddGroupSeminorm M.toSubmoduleModel.endomorphismAlgebra where
   toFun := operatorRank
   map_zero' := operatorRank_eq_zero.2 rfl
   add_le' := operatorRank_add_le
@@ -69,7 +69,7 @@ end ValuedSpace
 
 namespace Coordinates.GaussianGrid
 open ValuedSpace
-
+variable {K : Type} [Field K] {M : ValuedSpace.{0} K}
 variable {e f : M.toSubmoduleModel.endomorphismAlgebra}
 
 theorem operatorImage_mul (f g : M.toSubmoduleModel.endomorphismAlgebra) :

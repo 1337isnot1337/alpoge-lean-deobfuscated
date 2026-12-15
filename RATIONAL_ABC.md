@@ -21,7 +21,7 @@ apply to the original project.
 | Start here | What to look for |
 | --- | --- |
 | [The original entry point, renamed](EntryPoints/project-11/AbcInequalityRationals.lean#L1-L33) | It imports the final result from P.M51623 and compares the public definitions with the internal ones. |
-| [The standalone theorem](RationalAbc.lean#L327-L331) | Uniform prime selection implies both estimates with the original vanishing test. |
+| [The standalone theorem](RationalAbc.lean#L332-L336) | Uniform prime selection implies both estimates with the original vanishing test. |
 | [The optional integration](Integration/RationalAbc.lean#L40-L78) | It supplies both inputs using project 11 lemmas, takes the first estimate, and transports it to the public statement. |
 
 Read the [original modules](https://math.mit.edu/~drew/alpoge-anon-claude/source/index.html) alongside this guide.
@@ -87,7 +87,7 @@ This rearrangement only explains the arithmetic of the bound. It does not establ
 
 ## 3. From the certificate and prime selection to the radical bound
 
-The [standalone theorem](RationalAbc.lean#L327-L331) uses the [elimination proof](RationalAbc/Elimination/Assembly.lean#L83) and assumes a uniform prime-selection bound. The [more explicit reduction](RationalAbc.lean#L345-L349) uses both the [factorial](RationalAbc/Elimination/Assembly.lean#L80) and [recursive](RationalAbc/RecursiveGrid/Assembly.lean#L104) grid extensions. Two local estimates for the same model remain open.
+The [standalone theorem](RationalAbc.lean#L332-L336) uses the [elimination proof](RationalAbc/Elimination/Assembly.lean#L83) and assumes a uniform prime-selection bound. The [more explicit reduction](RationalAbc.lean#L350-L354) uses both the [factorial](RationalAbc/Elimination/Assembly.lean#L80) and [recursive](RationalAbc/RecursiveGrid/Assembly.lean#L104) grid extensions. Two local estimates for the same model remain open.
 The [membership proof](RationalAbc/Membership.lean) connects them to the radical estimate.
 
 ### Build a certificate
@@ -149,7 +149,7 @@ submodule to vanish at the Witt point determined by the integer data.
 
 ### The conditional rule estimate for one arithmetic model
 
-The [conditional moving-grid theorem](RationalAbc.lean#L374-L380) gives both the rational abc bound and the logarithmic gap. Its inputs still include an arithmetic model, a compatible unit space, the local level laws, a size construction and a grid. None of these is an existence conclusion of that theorem.
+The [conditional moving-grid theorem](RationalAbc.lean#L379-L385) gives both the rational abc bound and the logarithmic gap. Its inputs still include an arithmetic model, a compatible unit space, the local level laws, a size construction and a grid. None of these is an existence conclusion of that theorem.
 
 At one prime, take a pair of lattice expressions. The [rank calculation](RationalAbc/LocalEstimate/RankWords.lean#L79) and [evaluation identity](RationalAbc/LocalEstimate/PrimeArithmetic.lean#L104) identify their values in the two models. Applying the same relative length function to both values gives [the same length](RationalAbc/LocalEstimate/PrimeArithmetic.lean#L112). The models use [one residue experiment](RationalAbc/LocalEstimate/PrimeArithmetic.lean#L83).
 
@@ -187,8 +187,32 @@ the two signed coordinates. [Any compatible lattice](RationalAbc/LocalEstimate/B
 suffices for cancellation. The Gaussian law and estimates must still hold
 for the lattice used by the model.
 
-Run `python3 scripts/check_grid_support.py ARCHIVE_DIRECTORY` to check the sixteen
-support modules. It audits axioms, compares eight declarations with the archive,
+### From block pairings to the Gaussian model
+
+The [pairing assumptions](RationalAbc/LocalEstimate/BlockPairings.lean#L126) are the modularity, top and index laws of archive P.M30832:66–70, the zero cross pairings of lines 98–99 and the two lines identifying the negative halves in P.M73559:72,76. The [incidence test](RationalAbc/LocalEstimate/BlockIncidence.lean#L81) proves cancellation for a submodule lying in the hyperplane or containing the twisted line. For instance, the span of e₁ lies in the hyperplane omitting e₀. This gives one direction of cancellation. The [joint cell construction](RationalAbc/LocalEstimate/BlockCells.lean#L79) also needs the reverse direction and compatibility at distinct slots. It produces a measure lattice with all four signed rays and the common splitting property.
+
+The [last-digit calculation](RationalAbc/LocalEstimate/BlockShift.lean#L76) supplies the [shift identity and splitting](RationalAbc/LocalEstimate/BlockModel.lean#L62). For [dominated weights](RationalAbc/LocalEstimate/BlockTwist.lean#L99), write (s,t) as (s,s) + (0,t−s). At one slot, replacing e₀ by e₀ + w e₁ preserves both the join and the zero intersection with the second line. The modular law makes their two-filtration sum independent of w. This proves the needed instance of archive P.M73559:309 using the block geometry. The archive instead uses the more general change-of-residues rule in P.M46990:48–50.
+
+[Weighted sums at zero twist](RationalAbc/LocalEstimate/SignedCellSums.lean#L50) follow by adding and rescaling coordinate representatives in L². [Splitting at the shifted step](RationalAbc/LocalEstimate/BlockGaussian.lean#L64) follows from cancellation on events in the sum coordinates. The [model constructor](RationalAbc/LocalEstimate/BlockGaussian.lean#L83) asks for three facts about one signed lattice. The [sampled model](RationalAbc/LocalEstimate/SampledBlocks.lean#L232) supplies the [joint Gaussian law](RationalAbc/LocalEstimate/SampledBlocks.lean#L98) and the [bound on intersections](RationalAbc/LocalEstimate/SampledBlocks.lean#L203). It uses the [Gaussian regression estimate](RationalAbc/LocalEstimate/GaussianRegression.lean#L91) with variance bound 2κ.
+
+The third fact is [transport of twisted levels](RationalAbc/LocalEstimate/RenamingTransport.lean#L42). Both tuples are uniform, so for a common finite set of observed digits the number of preimages of each value is the same. [Match the fibers](RationalAbc/LocalEstimate/AlignSamples.lean#L21) and extend that permutation by the identity on all other digits. The [equivariance input](RationalAbc/LocalEstimate/RenamingTransport.lean#L31) then yields a single length-preserving order equivalence that works for all weights. This isolates the consequence of the prime action and archive P.M46990:46–47. The [sampling theorem](RationalAbc/LocalEstimate/RenamingTransport.lean#L73) still assumes this input, positive κ, Gaussianity for every uniform tuple, and embedded blocks with their pairing laws and matching motions for each admissible sample.
+
+The [support checker](scripts/check_grid_support.py) audits all constants in the listed files. Its selected comparisons include both directions of the signed cell record, the assembly with three distribution hypotheses, and the identification with the sampled model. The hyperplane in archive P.M16955:111 has frame parameter 1. The checker uses the original linear group from P.M07926:149–156 and the basis action in P.M60767:18–21 to reduce that identity frame to the span of the other basis vectors, as in P.M30832:32. The renaming comparison uses the carrier of the finite-support subgroup from P.M85227:42–43. These partial checks add no whole-file credit.
+
+The [subgroup of finite renamings](RationalAbc/LocalEstimate/RenamingAction.lean#L41) acts on the entire digit space. Each element changes finitely many slots and can permute a whole tuple of digits. The [equivariance adapter](RationalAbc/LocalEstimate/RenamingAction.lean#L55) takes the length-preserving action from archive P.M35644:27–28 and the residue equivariance field of P.M46990:46–47 as explicit inputs. A single application of that field gives the transport identity on every step. This is enough to supply `RespectsRenamings` in the sampling theorem. The checker compares the subgroup carrier, the product and inverse laws and this application of equivariance on the concrete sample type.
+
+### How the block estimates feed sampling
+
+[The embedded block data](RationalAbc/LocalEstimate/EmbeddedBlocks.lean#L63) expose the image and cross-pairing formulas of archive P.M30832:93–104. We project the richer single block at line 95 to an assignment and the laws of lines 62–70, then ask for two [motion bounds](RationalAbc/LocalEstimate/EmbeddedBlocks.lean#L36) when p ≠ 2. The additive defect in P.M90351:146–148 must be uniform in the two Witt vectors. The integer bound in lines 160–166 can depend on the integer. [Reducing modulo p^(m + 1)](RationalAbc/LocalEstimate/MotionResidues.lean#L38) makes the latter uniform over all integers. These two estimates remain assumptions.
+
+The [two mapped families](RationalAbc/LocalEstimate/EmbeddedBlocks.lean#L87) come from the actual local lines. Their negative halves and agreement with the motion are then definitional. The [sampling theorem](RationalAbc/LocalEstimate/EmbeddedBlocks.lean#L127) still requires this projected block data for each tuple, positivity, residue linear laws, renaming equivariance and Gaussianity for every uniform tuple.
+
+The grid support audit checks both directions of the projected P.M30832 record, the forms of the two assumed bounds via the step formulation of P.M94311:198–200, and the floor convention of P.M39365:302,315 using the spectral calculus. These checks do not reconstruct the additional geometric hypotheses of P.M30832:72–89.
+
+The [grid support checker](scripts/check_grid_support.py) now compares the two [motion bounds](RationalAbc/LocalEstimate/EmbeddedBlocks.lean#L36) as a pair with the original uniform estimates in P.M90351:146–148 and 168, using the spectral slot action and the block lines from the shared model. It compares both directions, including the passage from individual integers to a single uniform bound via [finite residues](RationalAbc/LocalEstimate/MotionResidues.lean#L38). It also checks the original fixed-integer claim at lines 160–161. These comparisons still assume the estimates on one side of each implication. Constructing them from the richer geometry remains separate.
+
+Run `python3 scripts/check_grid_support.py ARCHIVE_DIRECTORY` to check the thirty
+support modules. It audits axioms, compares twelve declarations with the archive,
 and tests the adapted conclusions with explicit arguments. These checks cover
 parts of the grid construction. Only complete translations count in the progress bar.
 
