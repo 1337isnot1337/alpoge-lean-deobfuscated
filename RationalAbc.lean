@@ -56,6 +56,7 @@ import RationalAbc.Elimination.NegativeDigitFiltration
 import RationalAbc.Elimination.GridVanishingTransport
 import RationalAbc.Elimination.GridExtensionCore
 import RationalAbc.Lifts.HalfScaleDistance
+import RationalAbc.Lifts.EquivariantChoice
 import RationalAbc.UniformTransfer.Assembly
 
 /-!
