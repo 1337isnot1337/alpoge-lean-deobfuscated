@@ -18,7 +18,7 @@ The separate teaching drafts below reorganize selected proofs around the mathema
 
 ## Drafts covering entire source passages
 
-There are **136 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **80** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
+There are **137 whole-file drafts**. The [56 entry files](EntryPoints/) show how published targets connect to their imported results. The following **81** project 11 files have reading drafts for every declaration. This conservative count excludes partial translations, generalized arguments and duplicates in other projects. **No file has been marked checked.** For that status we require a build, a comparison against the original declarations and a review of the explanation.
 
 | Original module | Reading edition |
 | --- | --- |
@@ -78,6 +78,7 @@ There are **136 whole-file drafts**. The [56 entry files](EntryPoints/) show how
 | P.M63695 | [Factorization by prime exponents](RationalAbc/Factorization.lean) |
 | P.M65465 | [Transfer of weights](RationalAbc/Membership/WeightTransfer.lean) |
 | P.M66244 | [A nonzero polynomial with prescribed support](RationalAbc/Weights/Support.lean) |
+| P.M66337 | [Counting lattice points in a weighted simplex](RationalAbc/Elimination/WeightedSimplexCount.lean) |
 | P.M68349 | [Divisibility after differentiation](RationalAbc/Auxiliary/Derivative.lean) |
 | P.M69746 | [Coordinate changes and the coefficient norm](EffectiveRoth/CoordChange.lean) |
 | P.M70114 | [Exponential tail for the degree](RationalAbc/Weights/Tail.lean) |
