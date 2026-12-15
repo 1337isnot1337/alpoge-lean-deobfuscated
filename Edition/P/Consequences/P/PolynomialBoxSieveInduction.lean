@@ -9,15 +9,17 @@ threshold. Then in every box B in [−X, X]^n with side lengths at least X^(1/(a
 
 The module proves that T(n) implies T(n + 1). Besides T(n) it assumes four statements: the
 estimate of P.M65829, a bound for common prime divisors, and two facts about F. The thresholds
-depend on the constants C of the height bound behind P.M65829.
+for X depend on the constants C of the height bound behind P.M65829.
 
-Write x = (t, y), where t is the first coordinate and y has n coordinates. The two
-facts about F are supplied by P.M71127 and P.M49527.
+Write x = (t, y), where t is the first coordinate and y has n coordinates. The two facts about F
+come with explicit bounds for degrees and coefficients.
 
   F = c(y) F₁(t, y), where c and F₁ are squarefree and coprime over ℚ, and F₁ has no nonconstant
-    factor over ℚ that depends on y alone.
+    factor over ℚ that depends on y alone. P.M71127 proves this from the bound for factors in
+    P.M17744.
   U F₁ + V ∂F₁/∂t = D(y) for integer polynomials U, V and a nonzero D. Moreover ℓ D is coprime
-    to F₁, where ℓ(y) is the leading coefficient of F₁ as a polynomial in t.
+    to F₁ over ℚ, where ℓ(y) is the leading coefficient of F₁ as a polynomial in t. P.M49527
+    proves this from the bound for products in P.M66713.
 
 Suppose that p² ∣ F(x) and p > z. One of four things happens (lines 413–444).
 
@@ -27,18 +29,21 @@ Suppose that p² ∣ F(x) and p > z. One of four things happens (lines 413–444
   3. p divides both ℓ(y) D(y) and F₁(x).
   4. p² ∣ F₁(x) and p ∤ ℓ(y) D(y).
 
-In cases 2 and 3 the prime p divides the values of two coprime polynomials. For this situation
-the hypothesis EffectiveCommonPrimeSieve bounds the number of points by E |B| / z, for z ≥ 1 and
-X above a threshold that depends on z. The number E does not depend on z (lines 260–276).
+In cases 2 and 3 the prime p divides the values of two polynomials that are coprime over ℚ. For
+this situation the hypothesis EffectiveCommonPrimeSieve bounds the number of points by
+E |B| / z, for z ≥ 1 and X above a threshold that depends on z. The number E does not depend on
+z (lines 260–276).
 
 In case 4 fix y and look at f(t) = F₁(t, y), a polynomial in one variable (lines 277–376). If
 ℓ(y) D(y) = 0, the case is empty. Otherwise f has leading coefficient ℓ(y), and the second fact
-becomes U f + V f' = D(y) with y fixed. The coefficients of f are at most (X + 1)^(e + 1) in
-absolute value, because y lies in the box. P.M65829, applied with X + 1 in place of X, allows
-coefficients of that size and bounds the number of t. The side of B in the direction t has
-length at least X^(1/(a + 1)), so it contains at least X^(1/(a + 1)) + 1 ≥ (X + 1)^(1/(a + 1))
-integers, as P.M65829 requires (lines 185–189 and 356–360). Summing over y gives the bound for
-B (lines 377–396).
+becomes U f + V f' = D(y) with y fixed. Let K bound the absolute values of the coefficients of
+F₁. As y lies in the box, its coordinates are at most X in absolute value, and the coefficients
+of f are at most (e + 1)^n K X^e. The threshold gives (e + 1)^n K ≤ X, so this is at most
+X^(e + 1) ≤ (X + 1)^(e + 1) (lines 221–224 and 315–323). P.M65829, applied with X + 1 in place
+of X, allows coefficients of that size and bounds the number of t. The side of B in the
+direction t has length at least X^(1/(a + 1)), so it contains at least
+X^(1/(a + 1)) + 1 ≥ (X + 1)^(1/(a + 1)) integers, as P.M65829 requires (lines 185–189 and
+356–360). Summing over y gives the bound for B (lines 377–396).
 
 Each case has at most |B| / (4(b + 1)) points, so together there are at most |B| / (b + 1). For
 this reason cases 1 and 4 are applied with 4b + 3 in place of b, since (4b + 3) + 1 = 4(b + 1).

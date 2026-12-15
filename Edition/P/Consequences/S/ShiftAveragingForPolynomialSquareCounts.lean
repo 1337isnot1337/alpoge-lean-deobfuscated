@@ -8,9 +8,13 @@ polynomials and D an integer with
 
   u f + v f' = D.
 
-Assume the shift bound stated below. Let the interval t < m ≤ t + H lie in [−X, X], with
-H ≥ X^(1/(a + 1)). Then at most H / (b + 1) integers m in it have p² ∣ f(m) for some prime p > z
-that divides neither D nor the leading coefficient of f. For D = 0 there is no such prime.
+Let t be an integer and H a natural number with −X ≤ t, t + H ≤ X and H ≥ X^(1/(a + 1)). Then
+at most H / (b + 1) integers m with t < m ≤ t + H have p² ∣ f(m) for some prime p > z that
+divides neither D nor the leading coefficient of f. The prime may vary with m. For D = 0 there
+is no such prime.
+
+The module takes three estimates as hypotheses: the bound for medium primes proved in P.M18087,
+the count along arithmetic progressions proved in P.M90788, and the shift bound stated below.
 
 The coefficients of f may grow with X. This matters in P.M18932, where f is the restriction of a
 polynomial in several variables to a line, and the line moves with the box.
@@ -21,14 +25,20 @@ which is at most H / (6(b + 1)).
 Primes with p z > H (lines 82–129). The threshold gives z ≤ X^(1/(2(a + 1))), and therefore
 p > X^(1/(2(a + 1))). Let S be the set of m in the interval with p² ∣ f(m) for such a prime p
 that divides neither D nor the leading coefficient of f. The shift bound is a hypothesis about
-these f and X. It says that if J consecutive values f(m), …, f(m + J − 1) are all nonzero and
-|m| ≤ 2X, then at most j₀ of them are divisible by p² for a prime p > X^(1/(2(a + 1))) that
-divides neither D nor the leading coefficient. The number j₀ depends on r, A and a, but not on
-J. P.M63495 derives the shift bound from a height bound with constants C, and the threshold for
-X depends on C too.
+f, u, v and D as above. It says that if J consecutive values f(m), …, f(m + J − 1) are all
+nonzero, |m| ≤ 2X, and X is at least a threshold depending on J, then at most j₀ of these values
+are divisible by p² for some prime p > X^(1/(2(a + 1))) that divides neither D nor the leading
+coefficient. The prime may be a different one for each value. The number j₀ depends on r, A and
+a, but not on J. The threshold also depends on r, a and the constants C of a height bound.
 
-So more than j₀ of the numbers m, …, m + J − 1 can lie in S only if one of the values is zero.
-As f is nonzero, this happens for at most r J integers m (lines 94–117).
+P.M63495 (line 122) derives the shift bound from five inputs: the lifting of a root modulo p² at
+a prime ideal, the choice of an irreducible factor of f with a root above p, a bound for shift
+valuations, a bound for the height of a root, and a bound for the discriminant of its field.
+P.M25550 (lines 28–31) obtains the third of these from the height bound with the constants C.
+
+The starting points m that matter satisfy t − J < m ≤ t + H, so |m| ≤ 2X because J ≤ X. More
+than j₀ of the numbers m, …, m + J − 1 can therefore lie in S only if one of the values is
+zero. As f is nonzero, this happens for at most r J integers m (lines 94–117).
 
 P.M90788 with l = 1 gives J |S| ≤ j₀ (H + J) + J · r J. Take J = 6 j₀ (b + 1) + 1. Then j₀ H / J
 is at most H / (6(b + 1)), and the threshold makes j₀ + r J at most H / (6(b + 1)) too. Hence

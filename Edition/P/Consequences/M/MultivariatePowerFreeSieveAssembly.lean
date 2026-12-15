@@ -4,16 +4,18 @@ P.M37003 · Counting power-free values of a polynomial in a box, under a height 
 Let F be an integer polynomial in n variables that is squarefree over ℚ, with total degree at
 most e and all coefficients at most H in absolute value. Let k ≥ 2, and let a and b be natural
 numbers, which may be zero. For a box B let N(B) be the number of x in B such that F(x) is
-nonzero and not divisible by p^k for any prime p. If X is at least an explicit threshold, then
-for every box B in [−X, X]^n with side lengths at least X^(1/(a + 1)),
+nonzero and not divisible by p^k for any prime p. Assume EffectiveProjectiveLineIndexBound C, a
+height bound with explicit constants C for integer polynomials in one variable that are
+separable over ℚ. If X is at least an explicit threshold, which depends on C, then for every
+box B in [−X, X]^n with side lengths at least X^(1/(a + 1)),
 
   | N(B) − c |B| | ≤ |B| / (b + 1).
 
-Here c is the density from P.M94607. The theorem assumes EffectiveProjectiveLineIndexBound C, a
-height bound with explicit constants C for integer polynomials in one variable that are
-separable over ℚ. The threshold depends on C. It is used only through the statement T(n) of
-P.M18932, which is also a hypothesis here and is proved in P.M25550. The other hypotheses of
-the module are proved in P.M19267, P.M46276 and P.M94607.
+Here c is the density from P.M94607. The height bound is used only to obtain the statement T(n)
+of P.M18932. The module takes as a hypothesis that this height bound implies T(n) for every n.
+P.M25550 (lines 18–31) derives this implication from the sieve and height inputs, and P.M40526
+(lines 76–86) supplies those inputs. The other hypotheses of the module are proved in P.M19267,
+P.M46276 and P.M94607.
 
 Let z be the cutoff of T(n) for 3b + 2 in place of b. Since (3b + 2) + 1 = 3(b + 1), T(n) says
 that in every box allowed for a large enough X at most |B| / (3(b + 1)) points have p² ∣ F(x)
@@ -26,12 +28,12 @@ for some prime p > z (lines 103–109). This one estimate is used twice.
   For all large boxes (lines 111–112). P.M94607 turns the estimate into
   0 ≤ P_z − c ≤ 1 / (3(b + 1)).
 
-It remains to compare A with P_z |B|. The condition p^k ∤ F(x) for all p ≤ z has period Q in
-each coordinate, where Q is the product of p^k over p ≤ z. By P.M19267 and P.M46276 the
-difference is at most (2nQ / L) |B| with L = X^(1/(a + 1)) (lines 85–100). Now Q ≤ 4^(kz)
-(lines 39–44), and the threshold contains (6n(b + 1) 4^(kz) + 1)^(a + 1), so L is larger than
-6n(b + 1) Q. This makes the third error at most |B| / (3(b + 1)) as well (lines 66–79 and
-143–152).
+It remains to compare A with P_z |B|, where P_z is the partial product over p ≤ z. The
+condition p^k ∤ F(x) for all p ≤ z has period Q in each coordinate, where Q is the product of
+p^k over p ≤ z. By P.M19267 and P.M46276 the difference is at most (2nQ / L) |B| with
+L = X^(1/(a + 1)) (lines 85–100). Now Q ≤ 4^(kz) (lines 39–44), and the threshold contains
+(6n(b + 1) 4^(kz) + 1)^(a + 1), so L is larger than 6n(b + 1) Q. This makes the third error at
+most |B| / (3(b + 1)) as well (lines 66–79 and 143–152).
 
 Each error is at most one third of |B| / (b + 1) (lines 153–162). The argument has the shape of
 P.M15945 for one variable. There the tail of the product is bounded by counting roots modulo
