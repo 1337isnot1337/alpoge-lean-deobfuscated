@@ -1,0 +1,9 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M39741	14	w403962.w089526.w378283	theorem	RationalAbcReading.UniformTransfer.mem_weightAtMost_combination	RationalAbc/UniformTransfer/StageLift.lean	32
+project-11	P.M39741	27	w403962.w089526.w802198	theorem	RationalAbcReading.UniformTransfer.one_weightAtMost	RationalAbc/UniformTransfer/StageLift.lean	46
+project-11	P.M39741	34	w403962.w089526.w264668	theorem	RationalAbcReading.UniformTransfer.nullFiltration_monotone	RationalAbc/UniformTransfer/StageLift.lean	54
+project-11	P.M39741	39	w403962.w089526.w653144	theorem	RationalAbcReading.UniformTransfer.stageDegree_le_budget	RationalAbc/UniformTransfer/StageLift.lean	60
+project-11	P.M39741	60	w403962.w089526.w310326	theorem	RationalAbcReading.UniformTransfer.stage_lift	RationalAbc/UniformTransfer/StageLift.lean	82
+project-11	P.M20350	12	w403962.w089526.w826001	theorem	RationalAbcReading.UniformTransfer.nullFiltration_mono	RationalAbc/UniformTransfer/Descent.lean	198
+project-11	P.M20350	17	w403962.w089526.w618697	theorem	RationalAbcReading.UniformTransfer.exists_compatibleRepresentative	RationalAbc/UniformTransfer/Descent.lean	205
+project-11	P.M20350	27	w403962.w089526.w695963	theorem	RationalAbcReading.UniformTransfer.vanishing_transfer_holds	RationalAbc/UniformTransfer/Assembly.lean	28

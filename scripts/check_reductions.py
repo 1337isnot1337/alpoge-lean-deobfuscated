@@ -172,6 +172,105 @@ def prime_replay(directory):
     return "\n".join(replay)
 
 
+# Each pair runs in a separate Lean process. Only the two modules named
+# in the suite count towards its coverage, even when they share definitions.
+TRANSFER_GROUPS = {
+    "abc-transfer": ("P.M44798", "P.M14996"),
+    "abc-transfer-point": ("P.M21381", "P.M65297"),
+    "abc-transfer-witt": ("P.M51259", "P.M93719"),
+    "abc-transfer-descent": ("P.M69338", "P.M35618"),
+    "abc-transfer-inverse": ("P.M05615", "P.M76538"),
+}
+
+
+def transfer_comparisons(directory, suite="abc-transfer"):
+    """Compare extended coordinates, input bounds, Witt weights and descent."""
+    def source(module):
+        return original(directory, module)
+
+    modules = TRANSFER_GROUPS[suite]
+    pairs = checked_pairs(source, suite + ".tsv", modules)
+    replay = []
+    support = []
+    # These two batches only need archived theorem types, with the reading
+    # proved at each such type. Keep all archived definitions, including
+    # the private linear map in P.M05615, with their original bodies.
+    headers = suite in ("abc-transfer-descent", "abc-transfer-inverse")
+    if headers:
+        import csv
+        from check_abc import ROOT
+        from check_uniform import REUSE_READING, uniform_headers
+
+        with (ROOT / "data" / (suite + ".tsv")).open(encoding="utf-8") as stream:
+            rows = list(csv.DictReader(stream, delimiter="\t"))
+        replay.extend([REUSE_READING, "set_option smartUnfolding false"])
+    if suite in ("abc-transfer", "abc-transfer-point", "abc-transfer-descent"):
+        support.extend(checked_pairs(source, "abc-transfer-heights.tsv"))
+        replay.extend([
+            "noncomputable section",
+            "open MvPolynomial",
+            "namespace w439130",
+            original(directory, "P.M56484", (13, 13), (88, 88)),
+            "namespace w949381",
+            original(directory, "P.M35199", (15, 24)),
+            "end", "end w949381", "end w439130", "end",
+        ])
+    if suite in ("abc-transfer-descent", "abc-transfer-inverse"):
+        support.extend(checked_pairs(source, "abc-transfer-coordinates.tsv"))
+        replay.extend([
+            "noncomputable section",
+            original(directory, "P.M36453", (8, 11), (26, 36), (40, 43), (55, 63), (68, 70)),
+            "end maps", "end w357961.w560388.w846893",
+            original(directory, "P.M13756", (16, 16), (18, 20), (334, 334)),
+            original(directory, "P.M58801", (9, 12), (17, 18), (162, 162)),
+            "end",
+        ])
+    # These two shared original files contain only definitions. Rebuild
+    # them when required by an importing module, without duplicating credit.
+    dependencies = {
+        "abc-transfer-point": ("P.M44798",),
+        "abc-transfer-descent": ("P.M44798",),
+        "abc-transfer-inverse": ("P.M44798", "P.M69338"),
+    }
+    if suite == "abc-transfer-descent":
+        # The type abbreviation in the dehomogenization map is also
+        # compared here before use, even though P.M44798 has its own suite.
+        variables = ("(`w403962.w089526.w443265, "
+                     "`RationalAbcReading.UniformTransfer.ExtendedVariables)")
+        if variables not in checked_pairs(source, "abc-transfer.tsv"):
+            raise ValueError("Missing extended variables")
+        support.append(variables)
+    for module in dependencies.get(suite, ()) + modules:
+        if headers and module in modules and module != "P.M69338":
+            replay.append(uniform_headers(module, source(module), rows))
+            continue
+        count = 2 if module == "P.M51259" else 1
+        text = source(module).split("\n", count)[-1]
+        if module == "P.M69338" and suite == "abc-transfer-descent":
+            # Share the names of three dependencies of aeval. All three
+            # type and value comparisons precede the one for w295700.
+            # This avoids reducing the entire substitution homomorphism.
+            header = original(directory, module, (82, 85)).strip()
+            renamed = header
+            for old, new in [
+                ("v129527", "RationalAbcReading.WeightedCount.Support.WittCoordinatePolynomial"),
+                ("w443265", "RationalAbcReading.UniformTransfer.ExtendedVariables"),
+                ("w727109", "RationalAbcReading.UniformTransfer.homogenizingCoordinate"),
+            ]:
+                renamed = re.sub(rf"\b{old}\b", new, renamed)
+            if text.count(header) != 1:
+                raise ValueError("Expected the original dehomogenization definition")
+            text = text.replace(header, renamed)
+        replay.extend([text.replace("open w357961 MvPolynomial", "open MvPolynomial"), "end"])
+    check = "set_option smartUnfolding false in\n" + CHECK_PAIRS.lstrip()
+    # These closed expressions include many nested Witt vector operations.
+    # Go straight to the kernel to avoid retaining the elaborator's reduction cache.
+    if headers:
+        check = check.replace("    if ← isDefEq a b then return true\n", "")
+    replay.append(check.replace("PAIRS", ",\n    ".join(support + pairs)))
+    return "\n".join(replay)
+
+
 METRIC_MODULES = ("P.M44698", "P.M27586", "P.M75696")
 
 
@@ -198,8 +297,10 @@ def metric_comparisons(directory):
 
 
 SUITES = {
-    "metric-lifts": metric_comparisons,
+    "prime-selection": prime_replay,
     "abc-endpoints": endpoint_comparisons,
     "gaussian-height": gaussian_comparisons,
-    "prime-selection": prime_replay,
+    **{name: (lambda directory, suite=name: transfer_comparisons(directory, suite))
+       for name in TRANSFER_GROUPS},
+    "metric-lifts": metric_comparisons,
 }

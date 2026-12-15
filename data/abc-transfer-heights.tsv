@@ -1,0 +1,4 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M56484	13	w439130.v023688	def	RationalAbcReading.integerLogHeight	RationalAbc/PrimeSelection.lean	22
+project-11	P.M56484	88	w439130.v665907	def	RationalAbcReading.PolynomialBound	RationalAbc/PrimeSelection.lean	29
+project-11	P.M35199	18	w439130.w949381.w776062	def	RationalAbcReading.UniformTransfer.SelectionInput	RationalAbc/UniformTransfer/ExtendedSystem.lean	53

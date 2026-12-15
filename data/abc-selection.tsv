@@ -1,0 +1,4 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M00169	8	w403962.w089526.w615242	theorem	RationalAbcReading.UniformTransfer.extended_card_bounds	RationalAbc/UniformTransfer.lean	92
+project-11	P.M00169	23	w403962.w089526.w126023	theorem	RationalAbcReading.UniformTransfer.pointwise_transfer_holds	RationalAbc/UniformTransfer/Assembly.lean	32
+project-11	P.M00169	51	w403962.w089526.w213371	theorem	RationalAbcReading.UniformTransfer.uniform_transfer	RationalAbc/UniformTransfer.lean	109

@@ -691,6 +691,121 @@ modulus or nonzero instances where needed.
   P.M46990, P.M68397 and P.M68977 also contain substantial unrelated
   declarations beyond their selected definitions.
 
+## Uniform transfer
+
+The ten modules have 144 mapped declarations. Five small replays keep
+the memory cost down and isolate repeated private names. The two
+support tables check [heights](data/abc-transfer-heights.tsv) and
+[Witt coordinates](data/abc-transfer-coordinates.tsv) separately.
+Follow the maps for [input bounds](data/abc-transfer.tsv),
+[point estimates](data/abc-transfer-point.tsv),
+[Witt products](data/abc-transfer-witt.tsv),
+[descent](data/abc-transfer-descent.tsv) and
+[inverse specialization](data/abc-transfer-inverse.tsv).
+
+The descent and inverse comparisons keep the archived definitions and
+apply the translated proofs to the original theorem statements. This
+checks that the new proofs have the required types without rerunning the
+archived tactics. The same method covers the stage and Bézout comparisons.
+
+In P.M69338, lines 82–85 set one coordinate to one by polynomial
+evaluation. The comparison uses the reading names of the polynomial
+type, extended variables and homogenizing coordinate in that definition.
+It checks the types and values of all three dependencies before checking
+[the substitution itself](RationalAbc/UniformTransfer/Descent.lean#L132).
+The inverse and Bézout statements then use the checked substitution
+directly. This avoids expanding two copies of the same algebra map.
+In P.M46574 the verifier uses the archived polynomial type for the
+result of the substitution. This lets Lean resolve multiplication
+by the existentially quantified polynomial factor.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M44798 | [Extended point](RationalAbc/UniformTransfer/ExtendedSystem.lean#L130). A positive factor value $v$ gets four coordinates. For $b=\lfloor\log_q v\rfloor$ with $q\ge2$ and common exponent $I$, they store $v$, $q^b$, and the remainder and quotient of $q^{I+b+1}$ divided by $v$. |
+| P.M14996 | [Input bounds](RationalAbc/UniformTransfer/InputBounds.lean#L106). Multiplying the modulus by every active factor value makes each value divide it. The logarithmic height cost is bounded by summing at most $k^2$ contributions of at most $J/4$ apiece, in addition to the original $kJ$ bound. |
+| P.M21381 | [Division relation](RationalAbc/UniformTransfer/Relations.lean#L184). The quotient times the value plus the remainder equals the power of $q$ being divided. After rescaling, the homogenizing coordinate puts the two products over this same denominator, so their sum is one. |
+| P.M65297 | [Coordinate estimates](RationalAbc/UniformTransfer/PointAdmissible.lean#L327). At height $4kJ$, each coordinate needs two estimates. The exponent times $\log q$ must fit the weight budget, and the residual height times $Q$ must fit the height budget. |
+| P.M51259 | [Truncation and inversion](RationalAbc/UniformTransfer/SubstitutionDescent.lean#L71). In characteristic $p$, the $n$th power of a Verschiebung vanishes after truncation to length $n$. A separate finite binomial identity inverts $(1+m)^k$ whenever $m^n=0$. |
+| P.M93719 | [Weights of a Witt product](RationalAbc/UniformTransfer/ProductWeights.lean#L91). In every monomial of the $j$th multiplication polynomial, each input separately contributes weight $p^j$ when coordinate $i$ gets weight $p^i$. No coordinate above $j$ occurs. |
+| P.M69338 | [Substitution](RationalAbc/UniformTransfer/Descent.lean#L83). Give the homogenizing variable weight one, the old variables their rounded weights and the factor variables weight zero. The substitution multiplies each old Witt variable by a truncated power series for $(1+T)^{-m}$, where $T$ is the homogenizing tail and $m$ is the rounded weight. |
+| P.M05615 | [Dehomogenization](RationalAbc/UniformTransfer/Homogenization.lean#L243). Once the total weighted degree is fixed at $N$, the exponent of the weight-one homogenizing coordinate is determined by all other exponents. Thus setting the coordinate to one and homogenizing back to $N$ recovers the original polynomial. |
+| P.M35618 | [Stage parameters](RationalAbc/UniformTransfer/CertificateParameters.lean#L60). At stage $i<s$, the height and multiplicity bounds on at most $k$ factors give $\gamma_i\le k^2/4$. This bounds the rounding cost in $E_i=\lceil D\gamma_i\rceil+nk$, where $D=4(n+1)k^2$, and gives $nk+E_i\le3Dk^3$. |
+| P.M76538 | [Specializing the inverse](RationalAbc/UniformTransfer/InverseSpecialization.lean#L201). For $j<n$, the $j$th coefficient of the substituted relation is that of a product of the inverse series and the specialized homogenized relation. The product is Witt multiplication, so this equality concerns a coefficient of the whole product. |
+
+## Substitution and lifting through the stages
+
+The four ledgers cover eight files and 96 declarations, including nine
+definitions and abbreviations. The verifier keeps the source definitions
+and checks the translated proofs against the original theorem headers,
+including the private lemmas. The shared filtration record uses the three
+fields in Q.M32042. The final vanishing implication in P.M20350 requires
+both the stage lift and the substitution descent. The comparison supplies
+both [proved inputs](RationalAbc/UniformTransfer/Assembly.lean#L28-L29)
+before checking it against the source statement. The separate P.M00169
+comparison supplies [pointwise transfer](RationalAbc/UniformTransfer/Assembly.lean#L32-L34)
+to the uniform selection theorem.
+
+The exact-degree spaces in P.M35661 form a grading. The general
+`Filtration` interface here does not require them to grow with the index.
+A variable of assigned degree d has a Witt coordinate of weight d pʲ at
+level j. Homogenizing a monomial uses the difference between the maximum
+weight and its own weight. This subtraction in the natural numbers is exact
+because the monomial belongs to the support and hence satisfies the maximum
+bound.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M35661 | [Two filtrations](RationalAbc/UniformTransfer/WeightFiltrations.lean#L125). At level j below n the inverse power series uses only positive levels of the homogenizing variable and has degree ≤ (n−1)pʲ. The lifted original relation instead has an exact degree, its rounded degree multiplied by pʲ. |
+| P.M51915 | [How substitution changes two bounds](RationalAbc/UniformTransfer/SubstitutionDegrees.lean#L261). If d bounds the ordinary weight and e bounds the rounded weight, the image has coordinate weight ≤ e + (n−1)d and ordinary weight ≤ nd. The level-zero homogenizing variable has exponent zero throughout the image. |
+| P.M86572 | [The auxiliary Bézout identity](RationalAbc/UniformTransfer/BezoutIdentities.lean#L181). Split a power of ST + CV between multiples of Tᵃ and Vᴳ. The correction term is a multiple of the lifted relation ST + CV − 1, and all three multipliers have ordinary weight at most 2(a + G). |
+| P.M46574 | [A relation times a multiplier](RationalAbc/UniformTransfer/RelationProducts.lean#L302). After substitution and homogenization to budget D = 12(n+1)k⁵, this product lies in the extended relation space multiplied by the weight-≤2D space. The paired product keeps track of which factors carry the relation. |
+| P.M67371 | [A lifted factor times a multiplier](RationalAbc/UniformTransfer/FrobeniusLifts.lean#L202). For j < s, the homogenized product lies in the sum of the distinguished factor span and extended relation space, multiplied by the weight-≤2D space. Here D = 12(n+1)k⁵ as for the relation term. |
+| P.M69435 | [Descent at one representative](RationalAbc/UniformTransfer/SubstitutionDescent.lean#L273). The congruence at the homogenizer gives a unit modulo p. Scaling cancels the homogenizing power, and equality of the truncated Witt coordinates transfers vanishing back to the original point. |
+| P.M39741 | [Lifting an increment](RationalAbc/UniformTransfer/StageLift.lean#L82). For i < s, a polynomial in the new part of stage i + 1 passes the substitution bound. Its homogenization at the stage budget lies in stage i + 1 of the enlarged system. |
+| P.M20350 | [Inducting on stages](RationalAbc/UniformTransfer/Descent.lean#L216). Choose a compatible representative modulo pⁿ using p ∤ q. The old summand vanishes by induction, while the new summand is lifted into the extended terminal space and descends from its vanishing there. |
+| P.M00169 | [Uniform thresholds](RationalAbc/UniformTransfer.lean#L109). The enlarged cardinality bound is (4s + 2)a. With b the preliminary bound at this cardinality and size 1000k⁸, the square (10⁴k⁸(b + 1))² dominates both thresholds. The replay supplies the proved pointwise implication to the uniform theorem. |
+
+## Witt polynomial calculus
+
+The [42 mappings](data/abc-calculus.tsv) include the private evaluation
+map in P.M44118. At line 55, evaluation at zero is the constant
+coefficient. The comparison takes the target algebra to be the base ring
+in the more general [zero-evaluation theorem](RationalAbc/Elimination/WittRepresentationConvolution.lean#L134).
+At lines 75 and 272 the comparison restores the archive’s binder order.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M44118 | [Composing Witt derivatives](RationalAbc/Certificates/Derivative.lean#L119). Extracting two coefficients in sequence amounts to expanding once in the sum of the two increments. Only indices whose slot degrees add correctly can contribute, giving a finite operator identity independent of the input polynomial. |
+
+## Shearing a pair of labels
+
+The [three source mappings](data/abc-shear.tsv) use the same shear over a commutative ring.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M17587 | [Shearing the frame](RationalAbc/RankShear.lean#L43). The second entry of each pair stays fixed, so subtracting the same multiple gives a preimage. The last lemma places the coordinate’s level strictly below the common depth bound. |
+
+## Restricting transfers to selected points
+
+The [five source mappings](data/abc-restriction.tsv) cover the full-grid tests and restrictions.
+The two helper proofs for [membership in a join](RationalAbc/Product/GridTransfers.lean#L140)
+and [the inclusion](RationalAbc/Product/GridTransfers.lean#L154) correspond to
+P.M18003 lines 12–24 and 26–38. The three applications on lines 40–63
+supply the full-grid proofs to the restriction lemmas.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M18003 | [Restricting the transfer proofs](RationalAbc/ChosenTransfers.lean#L22). A join of tests gives an intersection of spaces, so removing points weakens membership requirements. The three full-grid proofs now supply the chosen-grid statements, still conditional on congruence monotonicity. |
+
+## Selection predicates
+
+The [ten source mappings](data/abc-predicates.tsv) describe vanishing and prime selection.
+
+| Source | What to look for in the proof |
+| --- | --- |
+| P.M35199 | [Terminal vanishing](RationalAbc/SelectionPredicates.lean#L23) asks for zero evaluation on the final null space. The module also defines a recursive grid bound, size and relation conditions on the input, and a lattice interpretation in which a join imposes both tests. |
+| P.M44363 | [Preliminary selection](RationalAbc/UniformTransfer.lean#L36) chooses q before the numerators and relations, then p before the compatible representatives. The comparison also checks the one-variable squared threshold and transports the five admissibility fields both ways. |
+
 ## Reproduce the checks
 
 Use the pinned Lean toolchain and Mathlib dependency. With parts 10 and 11
@@ -732,6 +847,20 @@ python3 scripts/verification.py abc-character ARCHIVE_DIR
 python3 scripts/verification.py abc-complement ARCHIVE_DIR
 python3 scripts/verification.py abc-substitution ARCHIVE_DIR
 python3 scripts/verification.py abc-determinant ARCHIVE_DIR
+python3 scripts/verification.py abc-transfer ARCHIVE_DIR
+python3 scripts/verification.py abc-transfer-point ARCHIVE_DIR
+python3 scripts/verification.py abc-transfer-witt ARCHIVE_DIR
+python3 scripts/verification.py abc-transfer-descent ARCHIVE_DIR
+python3 scripts/verification.py abc-transfer-inverse ARCHIVE_DIR
+python3 scripts/verification.py abc-filtrations ARCHIVE_DIR
+python3 scripts/verification.py abc-homogenized ARCHIVE_DIR
+python3 scripts/verification.py abc-stages ARCHIVE_DIR
+python3 scripts/verification.py abc-bezout ARCHIVE_DIR
+python3 scripts/verification.py abc-selection ARCHIVE_DIR
+python3 scripts/verification.py abc-calculus ARCHIVE_DIR
+python3 scripts/verification.py abc-restriction ARCHIVE_DIR
+python3 scripts/verification.py abc-shear ARCHIVE_DIR
+python3 scripts/verification.py abc-predicates ARCHIVE_DIR
 ```
 
 Each command builds the translated Lean modules and replays the source

@@ -362,7 +362,12 @@ run_cmd do
       ``Preliminary.Exchange.pairMarginalUniform_of_coordinates,
       ``Preliminary.Exchange.single_exchange_of_sampling_laws,
       ``Preliminary.Exchange.single_exchange_of_coordinates,
-      ``Preliminary.Exchange.uniform_shear_of_localComposition] do
+      ``Preliminary.Exchange.uniform_shear_of_localComposition,
+      ``Preliminary.Selection.shearMap_surjective, ``Preliminary.Selection.depthOf_lt,
+      ``Preliminary.Selection.shearMap_apply_shift,
+      ``Preliminary.chosen_relation_transfer, ``Preliminary.chosen_factor_transfer,
+      ``Preliminary.chosen_copy_transfer, ``UniformTransfer.terminalAt_iff,
+      ``UniformTransfer.squareEnvelope_eq, ``UniformTransfer.vanishing_transfer_holds] do
     let axioms ← Lean.collectAxioms decl
     let unexpected := axioms.filter fun ax => !allowed.contains ax
     unless unexpected.isEmpty do

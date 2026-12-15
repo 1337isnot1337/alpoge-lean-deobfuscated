@@ -1,0 +1,12 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M36453	11	w357961.w560388.w846893.v973332	def	RationalAbcReading.WeightedCount.Support.WittCoordIdx	RationalAbc/Weights/Coordinates.lean	30
+project-11	P.M36453	26	w357961.w560388.w846893.v129527	abbrev	RationalAbcReading.WeightedCount.Support.WittCoordinatePolynomial	RationalAbc/Weights/Coordinates.lean	45
+project-11	P.M36453	28	w357961.w560388.w846893.v174850	abbrev	RationalAbcReading.WeightedCount.Support.WittMultiIndex	RationalAbc/Weights/Coordinates.lean	47
+project-11	P.M36453	30	w357961.w560388.w846893.w300491	abbrev	RationalAbcReading.WeightedCount.Support.WittFamily	RationalAbc/Weights/Coordinates.lean	49
+project-11	P.M36453	34	w357961.w560388.w846893.w269440	def	RationalAbcReading.WeightedCount.Support.coordWeight	RationalAbc/Weights/Coordinates.lean	53
+project-11	P.M36453	36	w357961.w560388.w846893.v957260	def	RationalAbcReading.WeightedCount.Support.indexWeight	RationalAbc/Weights/Coordinates.lean	55
+project-11	P.M36453	43	w357961.w560388.w846893.w271546	def	RationalAbcReading.Auxiliary.weightAtMost	RationalAbc/Auxiliary/Basic.lean	27
+project-11	P.M36453	62	w357961.w560388.w846893.ev	def	RationalAbcReading.WeightedCount.Support.evalWitt	RationalAbc/Weights/Coordinates.lean	79
+project-11	P.M36453	69	w357961.w560388.w846893.w317477	def	RationalAbcReading.WeightedCount.Support.wittVariables	RationalAbc/Weights/Coordinates.lean	86
+project-11	P.M13756	20	w357961.w080701.w702044	abbrev	RationalAbcReading.Certificates.PrimeFieldClosure	RationalAbc/Certificates/Construction.lean	56
+project-11	P.M58801	18	w357961.w560388.w846893.w199037	def	RationalAbcReading.Certificates.liftForm	RationalAbc/Certificates/Lift.lean	148

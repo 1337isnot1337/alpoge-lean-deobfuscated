@@ -1,0 +1,11 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M35199	9	w439130.w949381.w714063	def	RationalAbcReading.Preliminary.gridRecurrence	RationalAbc/PreliminaryBounds.lean	32
+project-11	P.M35199	13	w439130.w949381.w424983	def	RationalAbcReading.Preliminary.recursiveGridBound	RationalAbc/PreliminaryBounds.lean	36
+project-11	P.M35199	18	w439130.w949381.w776062	def	RationalAbcReading.UniformTransfer.SelectionInput	RationalAbc/UniformTransfer/ExtendedSystem.lean	53
+project-11	P.M35199	26	w439130.w949381.w071004	def	RationalAbcReading.UniformTransfer.TerminalAt	RationalAbc/SelectionPredicates.lean	23
+project-11	P.M35199	36	w439130.w949381.w440257	def	RationalAbcReading.LocalEstimate.truncatedConstraint	RationalAbc/LocalEstimate/Constraints.lean	49
+project-11	P.M35199	40	w439130.w949381.w465421	def	RationalAbcReading.LocalEstimate.truncatedConstraints	RationalAbc/LocalEstimate/Constraints.lean	55
+project-11	P.M44363	5	w439130.E.w295084	def	RationalAbcReading.UniformTransfer.squareThreshold	RationalAbc/SelectionPredicates.lean	40
+project-11	P.M44363	14	w439130.E.w077423	structure	RationalAbcReading.Preliminary.AdmissibleData	RationalAbc/PreliminaryRules.lean	128
+project-11	P.M44363	22	w439130.E.w093809	def	RationalAbcReading.UniformTransfer.CompatibleRepresentative	RationalAbc/UniformTransfer.lean	29
+project-11	P.M44363	25	w439130.E.w157367	def	RationalAbcReading.UniformTransfer.PreliminarySelection	RationalAbc/UniformTransfer.lean	36

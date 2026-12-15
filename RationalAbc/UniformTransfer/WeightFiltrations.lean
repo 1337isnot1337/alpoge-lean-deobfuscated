@@ -173,7 +173,7 @@ private theorem mem_homogeneous_of_weighted {F : WittCoordinatePolynomial K (fun
 
 -- Project 11 · P.M35661 · lines 143–154
 omit [Fact p.Prime] in
-private theorem variable_weight_one (l : ExtendedVariables ι φ s) (m : ℕ) :
+private theorem variable_coordinate_degree_bound (l : ExtendedVariables ι φ s) (m : ℕ) :
     DegreeBound (coordinateDegreeFiltration p K n k τ) (coordinateDegrees n k τ l) m
       (wittVariables p (fun _ : ExtendedVariables ι φ s => n) K l) := by
   intro j _
@@ -204,7 +204,7 @@ theorem liftedRelation_coeff_mem (n k : ℕ)
       Finset.le_sup (f := fun a => Finsupp.weight (roundedWeight n k τ) a) ha
     rw [aeval_monomial, eq_intCast, Finsupp.prod]
     refine ((has_witt_degree_bound_int_cast _).mul (degreeBound_prod_pow _ _ _ (fun v => (coordinateDegrees n k τ v : ℤ))
-      fun v _ => variable_weight_one v j)).congr ?_
+      fun v _ => variable_coordinate_degree_bound v j)).congr ?_
     have hw : Finsupp.weight (coordinateDegrees (φ := φ) (s := s) n k τ)
         (Finsupp.mapDomain Sum.inl a + Finsupp.single homogenizingVariable
           (maxWeight (roundedWeight n k τ) (ρ i) - Finsupp.weight (roundedWeight n k τ) a)) =

@@ -90,6 +90,9 @@ import RationalAbc.Lifts.PreOperator
 import RationalAbc.UniformTransfer.Assembly
 import RationalAbc.SingleExchange
 import RationalAbc.ExchangeUniformity
+import RationalAbc.RankShear
+import RationalAbc.SelectionPredicates
+import RationalAbc.ChosenTransfers
 
 /-!
 # Rational abc and the logarithmic gap

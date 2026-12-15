@@ -1,0 +1,11 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M51259	10	w403962.w892657	theorem	RationalAbcReading.UniformTransfer.iterate_verschiebung_coeff_lt	RationalAbc/UniformTransfer/SubstitutionDescent.lean	50
+project-11	P.M51259	20	w403962.w520746	theorem	RationalAbcReading.UniformTransfer.verschiebung_pow_eq_iterate	RationalAbc/UniformTransfer/SubstitutionDescent.lean	60
+project-11	P.M51259	31	w403962.w172910	theorem	RationalAbcReading.UniformTransfer.truncate_verschiebung_pow	RationalAbc/UniformTransfer/SubstitutionDescent.lean	71
+project-11	P.M51259	38	w403962.w053878	theorem	RationalAbcReading.UniformTransfer.truncate_intCast_of_modEq	RationalAbc/UniformTransfer/SubstitutionDescent.lean	78
+project-11	P.M51259	52	w403962.w574501	theorem	RationalAbcReading.UniformTransfer.one_add_pow_mul_inverse_sum	RationalAbc/UniformTransfer/SubstitutionDescent.lean	92
+project-11	P.M93719	11	w403962.w049290	def	RationalAbcReading.UniformTransfer.wittInputWeight	RationalAbc/UniformTransfer/ProductWeights.lean	30
+project-11	P.M93719	13	w403962.w908633	theorem	RationalAbcReading.UniformTransfer.weightedHomogeneous_witt_sum	RationalAbc/UniformTransfer/ProductWeights.lean	33
+project-11	P.M93719	21	w403962.w601389	theorem	RationalAbcReading.UniformTransfer.weightedHomogeneous_rename_wittPoly	RationalAbc/UniformTransfer/ProductWeights.lean	42
+project-11	P.M93719	32	w403962.w728203	theorem	RationalAbcReading.UniformTransfer.weightedHomogeneous_wittMul	RationalAbc/UniformTransfer/ProductWeights.lean	54
+project-11	P.M93719	68	w403962.w735634	theorem	RationalAbcReading.UniformTransfer.wittMul_support_weight_and_vanishing	RationalAbc/UniformTransfer/ProductWeights.lean	91

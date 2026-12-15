@@ -952,7 +952,79 @@ def rank_error_replay(directory):
     ])
 
 
+def restriction_comparisons(directory):
+    """Replay the restriction proofs with the archived chosen-grid predicates."""
+    def source(module):
+        return original(directory, module)
+
+    module = "P.M18003"
+    pairs = checked_pairs(source, "abc-restriction.tsv", (module,))
+    vocabulary = {
+        "v823908.w140159": "fullGridTest",
+        "w689164.v350108": "LatticeExpression.joinList",
+        "w689164": "LatticeExpression", "w667447": "Constraint",
+        "w978196": "embedGrid", "v823908.w983209": "relation_transfer",
+        "v823908.w749011": "factor_transfer", "v823908.w366803": "copy_transfer",
+        **CHOSEN_VOCABULARY,
+    }
+    body = "\n".join([
+        original(directory, module, (6, 7), (12, 24)),
+        original(directory, "P.M65210", (24, 88)),
+        original(directory, module, (26, 65)), "end",
+    ])
+    pattern = r"\b(?:" + "|".join(map(re.escape, vocabulary)) + r")\b"
+    body = re.sub(pattern, lambda m: vocabulary[m[0]], body).replace(".t ", ".atPoint ")
+    return "\n".join([
+        "open scoped NNReal BigOperators",
+        "open MvPolynomial RationalAbcReading RationalAbcReading.Preliminary",
+        "open RationalAbcReading.Auxiliary RationalAbcReading.Certificates",
+        "open RationalAbcReading.LocalEstimate RationalAbcReading.WeightedPoint",
+        "open RationalAbcReading.WeightedCount.Support",
+        "attribute [local instance] slotDecidableEq",
+        body,
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
+    ])
+
+
+def predicate_comparisons(directory):
+    """Check all nine definitions and both directions of the five-field record."""
+    def source(module):
+        return original(directory, module)
+
+    modules = ("P.M35199", "P.M44363")
+    pairs = checked_pairs(source, "abc-predicates.tsv", modules)
+    vocabulary = {
+        **GRID_VOCABULARY, "w439130.v023688": "integerLogHeight", "v023688": "integerLogHeight",
+        "v665907": "PolynomialBound", "w673368": "RuleSystem", "w667447": "Constraint",
+        "w689164": "LatticeExpression", "w240864": "weightBelow", "null": "nullFiltration",
+    }
+    body = "\n".join([
+        original(directory, "P.M35199", (3, 5), (9, 46)), "end",
+        original(directory, "P.M44363", (4, 10), (14, 38)), "end",
+    ])
+    pattern = r"\b(?:" + "|".join(map(re.escape, vocabulary)) + r")\b"
+    body = re.sub(pattern, lambda m: vocabulary[m[0]], body)
+    return "\n".join([
+        "open MvPolynomial RationalAbcReading RationalAbcReading.Preliminary",
+        "open RationalAbcReading.Auxiliary RationalAbcReading.Certificates",
+        "open RationalAbcReading.LocalEstimate RationalAbcReading.WeightedPoint",
+        "open RationalAbcReading.WeightedCount.Support",
+        body.replace("| .t ", "| .atPoint ").replace("| .c ", "| .weightCut "),
+        """
+example (T : RuleSystem) (Q : ℕ) (J : ℝ) (q : ℕ)
+    (y : T.V → T.ι → ℤ) (e : T.V → T.ι → ℕ) :
+    w439130.E.w077423 T Q J q y e ↔ AdmissibleData T Q J q y e :=
+  ⟨fun h => ⟨h.zero, h.adm, h.small, h.wt, h.w031609⟩,
+   fun h => ⟨h.zero, h.adm, h.small, h.wt, h.factors⟩⟩
+""",
+        "set_option smartUnfolding false",
+        CHECK_PAIRS.replace("PAIRS", ",\n    ".join(pairs)),
+    ])
+
+
 SUITES = {
+    "abc-predicates": predicate_comparisons,
+    "abc-restriction": restriction_comparisons,
     "selection-rules": selection_replay,
     "terminal-inputs": terminal_replay,
     "stage-slots": slots_replay,

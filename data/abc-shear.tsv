@@ -1,0 +1,4 @@
+project	source_module	source_line	source_name	kind	reading_name	reading_file	reading_line
+project-11	P.M17587	12	w439130.G.w182713	def	RationalAbcReading.Preliminary.Selection.shearMap	RationalAbc/RankShear.lean	30
+project-11	P.M17587	24	w439130.G.w855414	theorem	RationalAbcReading.Preliminary.Selection.shearMap_surjective	RationalAbc/RankShear.lean	43
+project-11	P.M17587	35	w439130.G.w838611	theorem	RationalAbcReading.Preliminary.Selection.depthOf_lt	RationalAbc/RankShear.lean	53

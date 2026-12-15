@@ -14,11 +14,12 @@ import check_subspace
 import check_reductions
 import check_elimination
 import check_selection
+import check_uniform
 from check_abc import ROOT
 
 RECORDS = ROOT / "data/checked.tsv"
 FIELDS = ("suite", "module", "declarations", "values", "sha256")
-ABC_SUITES = check_reductions.SUITES | check_elimination.SUITES | check_selection.SUITES
+ABC_SUITES = check_reductions.SUITES | check_elimination.SUITES | check_selection.SUITES | check_uniform.SUITES
 SUITES = ("mordell-arithmetic", "weighted-count", "effective-roth", "effective-subspace", *ABC_SUITES)
 # Replaying a lemma may require definitions from other files. Those
 # supporting declarations do not earn additional whole-module credit.
